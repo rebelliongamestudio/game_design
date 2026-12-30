@@ -36,10 +36,10 @@ func __rebels_rise() -> void:
 ## `of` sits down before the capital; the events of the day.
 func __besiege(of: String) -> Array:
 	host = of
-	for code in HostMind.columns_of(s, host):
+	for code in EnemyHost.columns_of(s, host):
 		Play.place(repo, s, code, Play.town_m(repo, capital), ArmySystem.ORDER_GARRISON)
-	HostIntent.turn(repo, s, host, HostMind.MODE_SIEGE, "test")
-	s.ai_hosts[host].aim(HostMind.KIND_TOWN, capital)
+	HostIntent.turn(repo, s, host, EnemyHost.MODE_SIEGE, "test")
+	s.force.hosts[host].aim(EnemyHost.KIND_TOWN, capital)
 	EnemyHostMarch.ensure_deployments(repo, s)
 	SiegeOpening.ensure_for(repo, s, host)
 	return HostSieges.settle_day(repo, s, [])

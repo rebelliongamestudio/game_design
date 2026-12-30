@@ -94,7 +94,7 @@ static func food_permille(repo: DataRepository, state: GameState, rec: Siege) ->
 
 ## The most gold that moves the town, whole tens.
 static func most_gold(repo: DataRepository, state: GameState, town: String) -> int:
-	var cell := MapManors.target_cell(repo, HostMind.KIND_TOWN, town)
+	var cell := MapManors.target_cell(repo, EnemyHost.KIND_TOWN, town)
 	var month := ManorBars.month_of(repo, state, cell) if cell >= 0 else 0
 	@warning_ignore("integer_division")
 	return maxi(0, month) * int(repo.bal("siege_terms_gold_permille")) / 10000 * 10
@@ -104,9 +104,9 @@ static func most_gold(repo: DataRepository, state: GameState, town: String) -> i
 ## town of the crown's, a regiment that marches on it or lies before it outside.
 static func relief_comes(repo: DataRepository, state: GameState, rec: Siege) -> bool:
 	if rec.defender != repo.resolve_realm("player_realm"):
-		return HostMind.host_codes(state).any(func(host: String) -> bool:
-			var mind := HostMind.of(state, host)
-			return mind.target_kind == HostMind.KIND_RELIEF and mind.target_id == rec.town \
+		return EnemyHost.host_codes(state).any(func(host: String) -> bool:
+			var record := EnemyHost.of(state, host)
+			return record.target_kind == EnemyHost.KIND_RELIEF and record.target_id == rec.town \
 				and SiegeSystem.kingdom_of(repo, state, host) == rec.defender)
 	var inside := ArmyGround.defenders_of(repo, state, rec.town)
 	return state.regiments.keys().any(func(code: String) -> bool:
@@ -129,7 +129,7 @@ static func help_at(repo: DataRepository, state: GameState, rec: Siege) -> Array
 	return __stand_by(repo, state, rec, ways).filter(func(code: String) -> bool:
 		var unit := Units.record(state, code)
 		return not code in rec.terms.inside and Units.can_fight(repo, state, code) and unit.garrison_of == "" \
-			and unit.tie.disengaging == 0 and not HostMind.homeward(state, code))
+			and unit.tie.disengaging == 0 and not EnemyHost.homeward(state, code))
 
 
 ## The men of its realm who are there on the day the town of `rec` agrees, in code order: those who hold it, and
@@ -236,7 +236,7 @@ static func march_out(repo: DataRepository, state: GameState, code: String, plac
 ## it put them today.
 static func host_offers(repo: DataRepository, state: GameState, id: String) -> bool:
 	var rec: Siege = state.sieges[id]
-	var garrison := HostMind.doctrine_of(repo, state, SiegeGround.lead_of(repo, state, rec.town)).terms_garrison
+	var garrison := EnemyHost.doctrine_of(repo, state, SiegeGround.lead_of(repo, state, rec.town)).terms_garrison
 	var starving := SiegeSystem.starving(repo, state, rec.town)
 	if garrison == "" or rec.terms != null and (rec.terms.hungry or not starving):
 		return false

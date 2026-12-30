@@ -252,12 +252,12 @@ func _king_besieged() -> void:
 	town = _own_town()
 	main = Play.host(repo, "main")
 	Play.park_army(repo, state, Play.town_m(repo, town))
-	for code: String in HostMind.regiments_of(state, main):
+	for code: String in EnemyHost.regiments_of(state, main):
 		Play.place(repo, state, code, Play.town_m(repo, town), ArmySystem.ORDER_GARRISON)
-	var mind: HostMind = state.ai_hosts[main]
+	var record: EnemyHost = state.force.hosts[main]
 	HostIntent.turn(repo, state, main, "SIEGE", "test")
-	mind.target_kind = "town"
-	mind.target_id = town
+	record.target_kind = "town"
+	record.target_id = town
 	EnemyHostMarch.ensure_deployments(repo, state)
 	state.sieges.clear()
 	SiegeOpening.ensure_for(repo, state, main)
@@ -404,7 +404,7 @@ func test_while_help_still_fights_the_gates_stay_shut() -> void:
 	Siege.edit_of(state, _id()).write_terms().agree(state.absolute_day(), ArmyGround.defenders_of(repo, state, town))
 	var help: String = Play.land_regiments(repo, 200)[0]
 	Play.place(repo, state, help, Play.town_m(repo, town), ArmySystem.ORDER_GARRISON)
-	var foe: String = HostMind.regiments_of(state, main)[0]
+	var foe: String = EnemyHost.regiments_of(state, main)[0]
 	state.battles.append(Battle.from_dict({"id": 990, "att": {"units": [help]}, "def": {"units": [foe]}, "town": "", "place_x_m": 0, "place_y_m": 0}))
 	assert_false(SiegeTerms.day(repo, state, _id(), "siege_", main, []))
 	assert_true(state.sieges[_id()].has_agreed(), "it is neither off nor due")

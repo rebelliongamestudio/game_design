@@ -27,11 +27,10 @@ func _run(closed: bool) -> Dictionary:
 	s.court.close_event()
 	s.tick = START_TICK
 	s.day = START_DAY
-	var foray: HostMind = s.ai_hosts[Play.host(repo, RaidHost.ROLE_RAIDER)]
-	foray.mode = HostMind.MODE_WITHDRAW
+	HostIntent.turn(repo, s, Play.host(repo, RaidHost.ROLE_RAIDER), EnemyHost.MODE_WITHDRAW, "test")
 	s.court.event_state_to_write().tell_of(Play.host(repo, RaidHost.ROLE_RAIDER), 1)
-	for c: String in HostMind.regiments_of(s, Play.host(repo, RaidHost.ROLE_RAIDER)):
-		Play.place(repo, s, c, HostMind.home_m(repo, s, Play.host(repo, RaidHost.ROLE_RAIDER)), ArmySystem.ORDER_STANDBY)
+	for c: String in EnemyHost.regiments_of(s, Play.host(repo, RaidHost.ROLE_RAIDER)):
+		Play.place(repo, s, c, EnemyHost.home_m(repo, s, Play.host(repo, RaidHost.ROLE_RAIDER)), ArmySystem.ORDER_STANDBY)
 	if closed:
 		s.court.event_state_to_write().flags.append("c0_smuggling_cut")
 	var beats: Array = []

@@ -179,9 +179,9 @@ func test_the_challenge_waits_until_the_raiders_are_out_of_the_realm() -> void:
 	DevelopmentSystem.move(repo, s, raider, "chivalry", 20, "vows")
 	assert_true(_flags().has(_flag_of("ev_30")))
 	var host := Play.host(repo, RaidHost.ROLE_RAIDER)
-	HostIntent.turn(repo, s, host, HostMind.MODE_ADVANCE, "test")
+	HostIntent.turn(repo, s, host, EnemyHost.MODE_ADVANCE, "test")
 	assert_eq(_roll(), "", "its riders are over the border")
-	HostIntent.turn(repo, s, host, HostMind.MODE_ASSEMBLE, "test")
+	HostIntent.turn(repo, s, host, EnemyHost.MODE_ASSEMBLE, "test")
 	var town: String = TownStores.realm_towns(repo, s)[0]
 	s.land.occupy(Occupation.make(town, raider, player, "", host, "", s.absolute_day(), {}))
 	assert_eq(_roll(), "", "it holds a town of the crown's")
@@ -222,7 +222,7 @@ func test_shipped_roster_reaches_tier_one_in_a_year() -> void:
 	var per := int(repo.bal("dev_ai_target_per_pref"))
 	# The invasion is not this test's: an empty town's militia fights the hosts in
 	# the first months, and its battle waits for the player's acknowledgement.
-	s.ai_hosts.clear()
+	SuiteData.clear_hosts(s)
 	s.foes.clear()
 	var eng := TickEngine.new(repo)
 	for i in 12:

@@ -87,7 +87,7 @@ func test_what_the_king_does_not_know_has_no_card() -> void:
 	__same(MapTarget.faction("half_brother"), FactionCards.card(k.data, k.state, "half_brother"), "told of")
 	assert_not_null(k.cards.card_of(MapTarget.faction("half_brother")))
 	assert_eq(k.people.factions_of("char_player_ansel_harrow"), FactionCards.shown_of(k.data, k.state, "char_player_ansel_harrow"))
-	for host: String in k.state.ai_hosts:
+	for host: String in k.state.force.hosts:
 		__same(MapTarget.camp(host), CampCards.card(k.data, k.state, host), host)
 	DevMode.on = true
 	assert_eq(k.people.truth_of("char_steward"), DevTruth.of_person(k.state, "char_steward"))

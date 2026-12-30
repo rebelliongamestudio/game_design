@@ -24,10 +24,10 @@ func _crown_town(walled: bool) -> String:
 
 
 func _sit(s: GameState, host: String, town: String, mode: String = "SIEGE") -> void:
-	var mind: HostMind = s.ai_hosts[host]
+	var record: EnemyHost = s.force.hosts[host]
 	HostIntent.turn(repo, s, host, mode, "test")
-	mind.target_kind = "town"
-	mind.target_id = town
+	record.target_kind = "town"
+	record.target_id = town
 
 
 func _two_hosts(s: GameState, town: String) -> Array:

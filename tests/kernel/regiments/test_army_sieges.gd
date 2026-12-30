@@ -283,8 +283,8 @@ func test_a_broken_host_on_its_way_home_starts_no_battle_at_the_camp() -> void:
 	var row: RaidHost = repo.raid_hosts.filter(func(h: RaidHost) -> bool: return h.host_code == host)[0]
 	row.start_px = MapCoords.metres_to_pack(repo, camp)
 	EnemyAi.spawn(repo, siege.state, row)
-	HostIntent.turn(siege.repo, siege.state, host, HostMind.MODE_RETREAT, "test")
-	var units := HostMind.regiments_of(siege.state, host)
+	HostIntent.turn(siege.repo, siege.state, host, EnemyHost.MODE_RETREAT, "test")
+	var units := EnemyHost.regiments_of(siege.state, host)
 	for i: int in units.size():
 		Play.place(repo, siege.state, units[i], camp + Vector2i(20000 + 3000 * i, 0), ArmySystem.ORDER_STANDBY)
 		Regiment.edit_of(siege.state, units[i]).morale = 0

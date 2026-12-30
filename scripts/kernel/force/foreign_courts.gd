@@ -173,7 +173,7 @@ static func __pay_tribute(repo: DataRepository, state: GameState, kingdom: Strin
 ## settled last before the host's appear_day (no month boundary between
 ## them). The main host and the foray always come.
 static func keeps_home(repo: DataRepository, state: GameState, host_code: String) -> String:
-	var row := HostMind.row_of(repo, state, host_code)
+	var row := EnemyHost.row_of(repo, state, host_code)
 	if row == null:
 		return ""
 	if row.host_code in state.story_hold.kept_home:
@@ -206,9 +206,9 @@ static func tribute_buys(repo: DataRepository, state: GameState, kingdom: String
 		var code := row.host_code
 		if row.role != RaidHost.ROLE_RESERVE or today >= row.appear_day:
 			continue
-		if state.ai_hosts.has(code):
-			var mind := HostMind.of(state, code)
-			if mind.mode != HostMind.MODE_ASSEMBLE or mind.kept_home != "":
+		if state.force.hosts.has(code):
+			var record := EnemyHost.of(state, code)
+			if record.mode != EnemyHost.MODE_ASSEMBLE or record.kept_home != "":
 				continue
 		elif today >= row.camp_day:
 			continue
@@ -245,7 +245,7 @@ static func __months_needed(repo: DataRepository, state: GameState, kingdom: Str
 
 ## The kingdom a host's columns serve, "" for a host with none.
 static func __realm_of_host(repo: DataRepository, state: GameState, host_code: String) -> String:
-	var codes := HostMind.regiments_of(state, host_code)
+	var codes := EnemyHost.regiments_of(state, host_code)
 	return "" if codes.is_empty() else ArmySystem.realm_of(repo, String(codes[0]), state)
 
 ## A plot (§7): a Rival or Enemy realm whose treasury holds more than

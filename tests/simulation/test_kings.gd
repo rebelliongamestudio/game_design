@@ -37,7 +37,7 @@ func test_each_king_reigns_and_the_same_seed_gives_the_same_reign(king: String =
 func test_a_nudge_moves_a_host_a_little_and_the_same_number_moves_it_the_same_way() -> void:
 	var repo := SuiteData.loaded()
 	var here := SuiteData.campaign(repo, SEED)
-	var host: String = HostMind.host_codes(here)[0]
+	var host: String = EnemyHost.host_codes(here)[0]
 	var again := here.copy()
 	var before := here.copy()
 	KingPlay.move_columns(repo, here, host, 1)

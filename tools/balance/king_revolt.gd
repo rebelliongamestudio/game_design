@@ -25,7 +25,7 @@ static func rise(repo: DataRepository, state: GameState, nudge: int) -> Dictiona
 	if nudge > 0:
 		KingPlay.move_columns(repo, state, state.revolt.host, nudge)
 	var invaders := {}
-	for host in HostMind.host_codes(state):
+	for host in EnemyHost.host_codes(state):
 		if host != state.revolt.host:
 			invaders[host] = __fit(repo, state, ArmySystem.live_regiments(repo, state, host))
 	return {"rebels": __fit(repo, state, ArmySystem.live_regiments(repo, state, state.revolt.host)),

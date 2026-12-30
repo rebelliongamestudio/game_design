@@ -46,7 +46,7 @@ static func open_on_invasion(repo: DataRepository) -> DataRepository:
 				row.camp_day = 1
 				row.appear_day = h[2]
 	for role: String in repo.ai_doctrines:
-		repo.ai_doctrines[role].target_kinds = [HostMind.KIND_TOWN, HostMind.KIND_MANOR]
+		repo.ai_doctrines[role].target_kinds = [EnemyHost.KIND_TOWN, EnemyHost.KIND_MANOR]
 		repo.ai_doctrines[role].leave_after_days = 0
 	return repo
 
@@ -294,7 +294,7 @@ static func park_army(repo: DataRepository, s: GameState, away_from: Vector2i) -
 
 ## A town's point in whole metres.
 static func town_m(repo: DataRepository, town: String) -> Vector2i:
-	return MapManors.target_point_m(repo, HostMind.KIND_TOWN, town)
+	return MapManors.target_point_m(repo, EnemyHost.KIND_TOWN, town)
 
 
 ## Sets unit `code` `by` metres from where it stands, its orders and its road untouched.

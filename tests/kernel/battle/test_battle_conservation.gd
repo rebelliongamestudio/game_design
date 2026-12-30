@@ -87,12 +87,12 @@ func test_shared_meal_phase_charges_current_holder_once() -> void:
 	if not ai.has_method("eat_day"):
 		return
 	var host: String = f.state.foes[f.enemy].host
-	HostIntent.turn(f.repo, f.state, host, HostMind.MODE_RETREAT, "test")
+	HostIntent.turn(f.repo, f.state, host, EnemyHost.MODE_RETREAT, "test")
 	f.state.day = 30
 	var enemy_before: int = f.state.foes[f.enemy].supplies
 	EnemyAi.step_day(f.repo, f.state)
 	assert_eq(f.state.foes[f.enemy].supplies, enemy_before, "AI anticipates its meal without charging before surrender")
-	HostMind.edit_of(f.state, host).put_depot(0)   # no wagons come (HostRoad)
+	f.state.force.host_to_write(host).put_depot(0)   # no wagons come (HostRoad)
 	assert_true(PrisonerSystem.capture(f.repo, f.state, PrisonerSystem.Capture.new("meal-captives", 5551, {f.enemy: 1},
 		[MenMove.OfCohort.new(String(f.code) + ":common", "fit", "captured_current", 60)], "Receiving prisoners before meal")).is_ok())
 	var expected := ArmyStores.day_bite(ArmyStores.supply_use(f.repo, Units.row(f.repo, f.enemy, f.state), f.state), 30)
@@ -193,7 +193,7 @@ func test_production_day_phases_feed_surrendered_people_only_at_the_new_holder()
 	Regiment.edit_of(f.state, f.code).y_m = 0
 	Regiment.edit_of(f.state, f.enemy).x_m = 1000
 	Regiment.edit_of(f.state, f.enemy).y_m = 0
-	HostIntent.turn(f.repo, f.state, f.state.foes[f.enemy].host, HostMind.MODE_RETREAT, "test")
+	HostIntent.turn(f.repo, f.state, f.state.foes[f.enemy].host, EnemyHost.MODE_RETREAT, "test")
 	f.state.march.supply_lines.clear()
 	Regiment.edit_of(f.state, f.code).supplies = 100000
 	var engine := TickEngine.new(f.repo)

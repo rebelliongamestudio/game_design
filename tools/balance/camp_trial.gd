@@ -64,8 +64,8 @@ func __find(seed_value: int) -> void:
 
 func __look_for_it() -> void:
 	var s := __reign.player.state()
-	var host := HostMind.main_host(__repo, s)
-	if __found.is_empty() and host != "" and s.ai_hosts[host].mode == HostMind.MODE_HOLD:
+	var host := EnemyHost.main_host(__repo, s)
+	if __found.is_empty() and host != "" and s.force.hosts[host].mode == EnemyHost.MODE_HOLD:
 		__found = s.to_dict()
 
 
@@ -78,26 +78,26 @@ func __try(way: String) -> Dictionary:
 	__days = []
 	__reign.each_day = __see_to_it
 	var went := __reign.go_on("quiet", __found, from.tick + ceili(int(__arg("--days", "280")) / float(Calendar.DAYS_PER_TICK)))
-	return {"way": way, "began": __began, "days": __days, "modes": went["hosts"][HostMind.hosts_in(__repo, from, RaidHost.ROLE_MAIN)[0]], "error": went["error"]}
+	return {"way": way, "began": __began, "days": __days, "modes": went["hosts"][EnemyHost.hosts_in(__repo, from, RaidHost.ROLE_MAIN)[0]], "error": went["error"]}
 
 
 func __see_to_it() -> void:
 	var s := __reign.player.state()
-	var host := HostMind.main_host(__repo, s)
+	var host := EnemyHost.main_host(__repo, s)
 	if host == "":
 		return
 	var day := s.absolute_day() - __began
 	if __way != "let be" and day <= CUT_DAYS:
 		__reign.player.run(&"fixture", [func(live: GameState) -> void: __keep_from_it(live, host, day)])
-	__days.append([day, HostHunger.days_of(__repo, s, host), s.ai_hosts[host].hunger])
+	__days.append([day, HostHunger.days_of(__repo, s, host), s.force.hosts[host].hunger])
 
 
 ## Its depot gives nothing until CUT_DAYS have passed; then it does as before, or burns.
 func __keep_from_it(live: GameState, host: String, day: int) -> void:
-	var mind := HostMind.edit_of(live, host)
+	var record := live.force.host_to_write(host)
 	if day == 1:
-		__kept = mind.units
-	mind.units = 0 if day < CUT_DAYS else __kept
+		__kept = record.units
+	record.units = 0 if day < CUT_DAYS else __kept
 	if day == CUT_DAYS and __way.begins_with("burnt"):
 		HostDepots.burn(live, host)
 

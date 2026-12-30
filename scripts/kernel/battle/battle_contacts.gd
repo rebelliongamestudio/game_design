@@ -4,19 +4,19 @@ extends RefCounted
 ## (BattleApproach), contact with a town, who joins which side, reinforcements, and the day's
 ## contact scan before the battles step.
 
-## The town a foe's host besieges: its host (GameState.ai_hosts) deploying or in a
+## The town a foe's host besieges: its host (EnemyHost) deploying or in a
 ## siege; "" any other time. Such a foe meets that town's GARRISON only in the storm its
 ## host is owed (SiegeStorm), but any other regiment of the player's as ever: a relief
 ## force in the open is fought in the field.
 static func siege_town_of(repo: DataRepository, state: GameState, code: String) -> String:
 	var foe: Regiment = state.foes.get(code)
 	var host := foe.host if foe != null else ""
-	if host == "" or not state.ai_hosts.has(host):
+	if host == "" or not state.force.hosts.has(host):
 		return ""
-	var mind := HostMind.of(state, host)
-	if mind.mode not in ["DEPLOYING", "SIEGE"]:
+	var record := EnemyHost.of(state, host)
+	if record.mode not in ["DEPLOYING", "SIEGE"]:
 		return ""
-	return mind.target_id
+	return record.target_id
 
 
 ## The town a foe assaults when it stands within the reach
@@ -389,7 +389,7 @@ static func _reinforce(repo: DataRepository, state: GameState, codes: Array, rea
 		if near_ids.is_empty(): continue
 		var e := Units.record(state, code)
 		if Battle.of(state, code) != null or e.tie.battle_retreat \
-				or e.tie.disengaging != 0 or e.tie.let_go_until >= 0 or HostMind.homeward(state, code) or ArmySeats.seated_in(repo, state, code) != "":
+				or e.tie.disengaging != 0 or e.tie.let_go_until >= 0 or EnemyHost.homeward(state, code) or ArmySeats.seated_in(repo, state, code) != "":
 			continue
 		if posts == null:
 			posts = _siege_posts(repo, state)
@@ -439,7 +439,7 @@ static func _siege_posts(repo: DataRepository, state: GameState) -> Dictionary:
 static func _holds_the_line(state: GameState, unit: String) -> bool:
 	var e := Units.record(state, unit)
 	var tie := e.tie if e != null else Regiment.BattleTie.new()
-	return not (tie.battle_retreat or tie.disengaging != 0 or HostMind.homeward(state, unit))
+	return not (tie.battle_retreat or tie.disengaging != 0 or EnemyHost.homeward(state, unit))
 
 
 ## What a start or a join reads of the battles, as one number: every battle whole, every unit
@@ -482,7 +482,7 @@ static func _contact_doctrine(repo: DataRepository, state: GameState, b: Battle)
 		var actor := String(b.side(side).units[0])
 		if Units.is_foe(state, actor):
 			var host := Units.record(state, actor).host
-			if host != "" and not HostMind.homeward(state, actor):
+			if host != "" and not EnemyHost.homeward(state, actor):
 				var take_fight := EnemyAnswer.takes_fight(repo, state, b, side)
 				b.side(side).order = Battle.Order.new("attack" if take_fight else "hold", Msg.make("battle.reason.doctrine"))
 
@@ -518,7 +518,7 @@ static func contact_skeleton_candidate(repo: DataRepository, state: GameState, p
 			or entry.march.halt_day == state.absolute_day()
 		if advanced or (crown_storms and actor == p):
 			kind = "attack"
-		if HostMind.homeward(state, actor) or entry.tie.battle_retreat:
+		if EnemyHost.homeward(state, actor) or entry.tie.battle_retreat:
 			kind = "retreat"
 		b.side(side).order = Battle.Order.new(kind, Msg.make("battle.reason.advance_plan") if kind == "attack" else Msg.make("battle.reason.keep_distance"))
 	BattleRules.freeze(repo, state, b)

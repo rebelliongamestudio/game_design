@@ -263,7 +263,7 @@ static func __head(repo: DataRepository, first: BattleNews.Field, battles: Array
 		return first
 	for news in sieges:
 		if news.town != "":
-			return BattleNews.Field.at_place(news.town, MapManors.target_point_m(repo, HostMind.KIND_TOWN, news.town))
+			return BattleNews.Field.at_place(news.town, MapManors.target_point_m(repo, EnemyHost.KIND_TOWN, news.town))
 	if not raids.is_empty():
 		return BattleNews.Field.at_place("", raids[0].at())
 	for news in battles:
@@ -475,7 +475,7 @@ static func _militia_fact(repo: DataRepository, state: GameState, e: SiegeNews.M
 ## the besiegers lost theirs in it), siege_terms_agreed, siege_terms_refused, siege_terms_off, siege_fallen
 ## (siege_fallen_slain when no one of the garrison marched out, siege_fallen_terms when the town opened
 ## its gates on terms), siege_lifted, siege_liberated), the enemy's as told of his host
-## (MissiveLog.told_of), with the town's name and the event's own figures.
+## (EnemyHost.told_of), with the town's name and the event's own figures.
 static func siege_fact(repo: DataRepository, state: GameState, e: SiegeNews.Before) -> Missive.Fact:
 	var kind := e.kind
 	var vars := {"town": repo.burg_label(e.town), "defend": 0, "days": 0, "ways": 0, "closed": 0, "reason": ""}
@@ -500,7 +500,7 @@ static func siege_fact(repo: DataRepository, state: GameState, e: SiegeNews.Befo
 	elif e is SiegeNews.Reasoned:
 		vars["reason"] = (e as SiegeNews.Reasoned).reason
 	return Missive.Said.new(MissiveLog.SIEGE_LINE % [kind, e.town, e.day], Msg.make("letter.label.siege"),
-		MissiveLog.letter_words(kind if kind.begins_with(SiegeSystem.OURS) else MissiveLog.told_of(state, e.host, kind), vars))
+		MissiveLog.letter_words(kind if kind.begins_with(SiegeSystem.OURS) else EnemyHost.told_of(state, e.host, kind), vars))
 
 
 ## --- Scouts and contact ---
@@ -541,13 +541,13 @@ static func host_news(repo: DataRepository, state: GameState, events: Array[Host
 			mode = "MOVES_ON"
 		if not mode in ["ADVANCE", "DEPLOYING", "SIEGE", "RAID", "WITHDRAW", "RETREAT", "MOVES_ON"]:
 			continue
-		var mind := HostMind.of(state, host)
+		var record := EnemyHost.of(state, host)
 		var at_m := _host_at_m(repo, state, host)
-		if mode in ["DEPLOYING", "SIEGE", "RAID"] and mind != null and mind.target_id != "":
-			at_m = MapManors.target_point_m(repo, mind.target_kind, mind.target_id)
+		if mode in ["DEPLOYING", "SIEGE", "RAID"] and record != null and record.target_id != "":
+			at_m = MapManors.target_point_m(repo, record.target_kind, record.target_id)
 			seen_close = true
 		elif mode == "MOVES_ON":
-			at_m = MapManors.target_point_m(repo, HostMind.KIND_TOWN, turn.left)
+			at_m = MapManors.target_point_m(repo, EnemyHost.KIND_TOWN, turn.left)
 			seen_close = true
 		elif mode == "RETREAT" and turn.why == EnemyAi.STARVED and __is_known_to_starve(state, host):
 			mode = "STARVED"
@@ -556,8 +556,8 @@ static func host_news(repo: DataRepository, state: GameState, events: Array[Host
 		if facts.is_empty():
 			first_at = at
 		facts.append(Missive.Said.new("host@%s.%s" % [host, mode.to_lower()], Msg.make("letter.label.enemy"),
-			MissiveLog.letter_words(MissiveLog.told_of(state, host, "host_news_" + mode.to_lower()), {"place": MapManors.place_label(repo, state, at)})))
-		if mode == "ADVANCE" and HostMind.is_rebels(state, host):
+			MissiveLog.letter_words(EnemyHost.told_of(state, host, "host_news_" + mode.to_lower()), {"place": MapManors.place_label(repo, state, at)})))
+		if mode == "ADVANCE" and EnemyHost.is_rebels(state, host):
 			var way := SightLetters.way_of(repo, state, host)
 			if not Msg.is_ok(way):
 				facts.append(Missive.Said.new("way@" + host, Msg.make("letter.label.enemy"), way))
@@ -574,7 +574,7 @@ static func __food_fact(repo: DataRepository, state: GameState, e: HostNews.Food
 		return null
 	var place: Variant = MapManors.place_label(repo, state, MapCoords.metres_to_pack(repo, __known_at_m(state, host)))
 	return Missive.Said.new("food@%s.%s" % [host, e.news], Msg.make("letter.label.enemy_food"),
-		MissiveLog.letter_words(MissiveLog.told_of(state, host, "host_food_" + e.news), {"place": place, "regiment": e.by}))
+		MissiveLog.letter_words(EnemyHost.told_of(state, host, "host_food_" + e.news), {"place": place, "regiment": e.by}))
 
 
 static func __known_at_m(state: GameState, host: String) -> Vector2i:
@@ -589,9 +589,9 @@ static func __is_known_to_starve(state: GameState, host: String) -> bool:
 
 ## A host's first foe's place in whole metres (code order); its home with none.
 static func _host_at_m(repo: DataRepository, state: GameState, host: String) -> Vector2i:
-	for c: String in HostMind.regiments_of(state, host):
+	for c: String in EnemyHost.regiments_of(state, host):
 		return state.foes[c].at()
-	return HostMind.home_m(repo, state, host)
+	return EnemyHost.home_m(repo, state, host)
 
 
 ## Where a battle was fought, in words ("" with no field to ask).
@@ -714,10 +714,10 @@ static func _end_key(repo: DataRepository, state: GameState, e: BattleNews.Over,
 	return __told_of_foe(repo, state, e, "battle_end_lost") if _is_theirs(repo, state, e, codes[0]) else "battle_end_won"
 
 
-## `key` as it is told of the enemy in the battle `e` ends (MissiveLog.told_of).
+## `key` as it is told of the enemy in the battle `e` ends (EnemyHost.told_of).
 static func __told_of_foe(repo: DataRepository, state: GameState, e: BattleNews, key: String) -> String:
 	var rebels := repo.resolve_realm("rebel_realm")
-	return MissiveLog.told_of(state, rebels, key) if (e.units_of("att") + e.units_of("def")).any(func(code: String) -> bool:
+	return EnemyHost.told_of(state, rebels, key) if (e.units_of("att") + e.units_of("def")).any(func(code: String) -> bool:
 		return String(_fighter(repo, state, e, code)["realm"]) == rebels) else key
 
 

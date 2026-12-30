@@ -125,11 +125,11 @@ func test_a_town_under_siege_gives_nothing() -> void:
 	var at := _dry_beside(town)
 	assert_true(TownsOnTheWay.gives(repo, s, nobody_near, town, at))
 	var host := Play.host(repo, "main")
-	for c: String in HostMind.regiments_of(s, host):
+	for c: String in EnemyHost.regiments_of(s, host):
 		Play.place(repo, s, c, Play.town_m(repo, town), ArmySystem.ORDER_GARRISON)
-	var mind: HostMind = s.ai_hosts[host]
-	HostIntent.turn(repo, s, host, HostMind.MODE_SIEGE, "test")
-	mind.aim(HostMind.KIND_TOWN, town)
+	var record: EnemyHost = s.force.hosts[host]
+	HostIntent.turn(repo, s, host, EnemyHost.MODE_SIEGE, "test")
+	record.aim(EnemyHost.KIND_TOWN, town)
 	EnemyHostMarch.ensure_deployments(repo, s)
 	assert_true(SiegeGround.besieged(repo, s, town), "the host besieges the town")
 	assert_false(TownsOnTheWay.gives(repo, s, nobody_near, town, at))

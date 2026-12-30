@@ -376,7 +376,7 @@ func test_a_redirect_rebuilds_tomorrows_waypoint_route_from_todays_final_positio
 		s.tick = 1
 		s.day = 10
 		s.foes.clear()
-		s.ai_hosts.clear()
+		SuiteData.clear_hosts(s)
 		repo.balance["army_clearance_on"] = 0.0
 		for arm in repo.arm_rules:
 			repo.arm_rules[arm].km_per_day = 1

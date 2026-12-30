@@ -1,7 +1,7 @@
 class_name EnemyRelief
 extends RefCounted
 ## A host comes to the help of a town of its realm that the crown besieges: the town is a target of its
-## own kind (HostMind.KIND_RELIEF), weighed like any other, its defence the besiegers the host sees. The
+## own kind (EnemyHost.KIND_RELIEF), weighed like any other, its defence the besiegers the host sees. The
 ## host marches on the nearest of them and meets them in the field.
 
 
@@ -9,19 +9,19 @@ extends RefCounted
 ## candidates are, without their distances. `seen`: the crown's units the host sees.
 static func candidates(repo: DataRepository, state: GameState, host_code: String, from: Vector2i, reach: int, seen: Array) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
-	var doctrine := HostMind.doctrine_of(repo, state, host_code)
-	if not HostMind.KIND_RELIEF in doctrine.target_kinds:
+	var doctrine := EnemyHost.doctrine_of(repo, state, host_code)
+	if not EnemyHost.KIND_RELIEF in doctrine.target_kinds:
 		return out
 	for town in besieged(repo, state, host_code):
 		if not MapCoords.within_m(from, MapManors.town_point_m(repo, town), reach):
 			continue
-		var cell := MapManors.target_cell(repo, HostMind.KIND_RELIEF, town)
+		var cell := MapManors.target_cell(repo, EnemyHost.KIND_RELIEF, town)
 		var defence := 0
 		for code: String in Siege.at_town(state, town).units:
 			if code in seen:
 				defence += ArmyPower.power(repo, state, code, "defend")
 		var worth := int(round(ManorPrice.base_value_of(repo, state, cell))) if cell >= 0 else 0
-		out.append({"kind": HostMind.KIND_RELIEF, "id": town, "cell": cell, "value": worth + doctrine.relief_bonus,
+		out.append({"kind": EnemyHost.KIND_RELIEF, "id": town, "cell": cell, "value": worth + doctrine.relief_bonus,
 			"distance_days": -1, "defence": defence})
 	return out
 
@@ -31,7 +31,7 @@ static func besieged(repo: DataRepository, state: GameState, host_code: String) 
 	var out: Array[String] = []
 	var realm := SiegeSystem.kingdom_of(repo, state, host_code)
 	for id: String in state.sieges:
-		if state.sieges[id].defender == realm and SiegeSystem.target_held(repo, state, HostMind.KIND_RELIEF, state.sieges[id].town):
+		if state.sieges[id].defender == realm and SiegeSystem.target_held(repo, state, EnemyHost.KIND_RELIEF, state.sieges[id].town):
 			out.append(state.sieges[id].town)
 	out.sort()
 	return out

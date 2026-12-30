@@ -79,9 +79,9 @@ static func draws_up(state: GameState, code: String) -> bool:
 	var entry := Units.record(state, code)
 	if entry == null or entry.tie.battle_retreat or entry.tie.disengaging != 0 or entry.garrison_of != "":
 		return false
-	if entry.host != "" and state.ai_hosts.has(entry.host):
-		var mode := HostMind.of(state, entry.host).mode
-		if mode in HostMind.HOMEWARD or mode == HostMind.MODE_HOLD:
+	if entry.host != "" and state.force.hosts.has(entry.host):
+		var mode := EnemyHost.of(state, entry.host).mode
+		if mode in EnemyHost.HOMEWARD or mode == EnemyHost.MODE_HOLD:
 			return false
 	var battle := Battle.of(state, code)
 	return battle == null or battle.town == ""

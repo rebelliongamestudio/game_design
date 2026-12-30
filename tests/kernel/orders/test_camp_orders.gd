@@ -16,7 +16,7 @@ func before_each() -> void:
 	data = SuiteData.repo()
 	s = SuiteData.campaign(data, 44)
 	s.foes.clear()
-	s.ai_hosts.clear()
+	SuiteData.clear_hosts(s)
 	s.metrics["treasury"] = 100000.0
 	orders = ActionSystem.new(data)
 	var serving := ArmyTraining.under_orders(data, s)

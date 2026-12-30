@@ -185,19 +185,19 @@ static func _clause(c: String, state: GameState, data: DataRepository, figures: 
 		return want.size() == 2 and EnemyAi.plunder_of(data, state, want[0]) >= int(want[1])
 	if c.begins_with("host_came_on="):
 		# host_came_on=<host role>: one of them fought, besieged or raided
-		return HostMind.hosts_in(data, state, c.substr(13)).any(func(h: String) -> bool:
-			return state.ai_hosts[h].came_on_day >= 0)
+		return EnemyHost.hosts_in(data, state, c.substr(13)).any(func(h: String) -> bool:
+			return state.enemy.minds[h].came_on_day >= 0)
 	if c.begins_with("host_out="):
 		# host_out=<host role>: one of them crossed the border and is not gone
-		return HostMind.hosts_in(data, state, c.substr(9)).any(func(h: String) -> bool:
-			return state.ai_hosts[h].mode != HostMind.MODE_ASSEMBLE and not WarBeats.gone(data, state, h))
+		return EnemyHost.hosts_in(data, state, c.substr(9)).any(func(h: String) -> bool:
+			return state.force.hosts[h].mode != EnemyHost.MODE_ASSEMBLE and not WarBeats.gone(data, state, h))
 	if c.begins_with("town_lost="):
 		# town_lost=<host role>: one of them took a town of the crown's, held still or not
-		var takers := HostMind.hosts_in(data, state, c.substr(10))
+		var takers := EnemyHost.hosts_in(data, state, c.substr(10))
 		return state.town_losses.any(func(l: TownTake.Loss) -> bool: return l.host in takers)
 	if c.begins_with("town_held="):
 		# town_held=<host role>: a town one of them took is still the enemy's, held or his for good (TownPasses)
-		var holders := HostMind.hosts_in(data, state, c.substr(10))
+		var holders := EnemyHost.hosts_in(data, state, c.substr(10))
 		return state.land.occupied_towns().any(func(town: String) -> bool: return state.land.occupation_of(town).host in holders) \
 			or state.town_losses.any(func(l: TownTake.Loss) -> bool:
 				return l.host in holders and MapOwnership.town_holder(data, state, l.town) == SiegeSystem.kingdom_of(data, state, l.host))
@@ -205,8 +205,8 @@ static func _clause(c: String, state: GameState, data: DataRepository, figures: 
 		# field_held_by=<character id>:<host role>: that person led the crown on a
 		# field one of them left
 		var led := c.substr(14).split(":")
-		return led.size() == 2 and HostMind.hosts_in(data, state, led[1]).any(func(h: String) -> bool:
-			return led[0] in state.ai_hosts[h].field_held_by)
+		return led.size() == 2 and EnemyHost.hosts_in(data, state, led[1]).any(func(h: String) -> bool:
+			return led[0] in state.enemy.minds[h].field_held_by)
 	if c.begins_with("faction_was="):
 		# faction_was=<faction>:<stage> — the stage it stood at before the one it stands at now
 		return FactionCourse.stage_before(data, state, c.substr(12).get_slice(":", 0)) == c.get_slice(":", 1)

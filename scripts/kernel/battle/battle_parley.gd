@@ -159,8 +159,8 @@ static func in_cooldown(state: GameState, battle: Battle, side: String) -> bool:
 	for code: String in battle.side(side).units:
 		var row: Regiment = state.foes.get(code)
 		var host := row.host if row != null else ""
-		var mind := HostMind.of(state, host)
-		if mind != null and mind.parley_after_day > state.absolute_day():
+		var record := EnemyHost.of(state, host)
+		if record != null and record.parley_after_day > state.absolute_day():
 			return true
 	return false
 
@@ -379,8 +379,8 @@ static func __settle(repo: DataRepository, state: GameState, battle: Battle, dec
 	for code: String in battle.side(foe).units:
 		var row: Regiment = state.foes.get(code)
 		var host := row.host if row != null else ""
-		if state.ai_hosts.has(host):
-			HostMind.talked(repo, state, host)
+		if state.force.hosts.has(host):
+			EnemyHost.talked(repo, state, host)
 	battle.talk.rites.pending = BattleKingsRite.decision(repo, state, battle)
 	return duel.clone() as BattleRite.Duel
 

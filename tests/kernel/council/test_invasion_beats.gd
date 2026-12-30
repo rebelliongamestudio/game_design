@@ -36,7 +36,7 @@ func _at_day(absolute: int) -> void:
 
 
 func _appear(host: String) -> int:
-	return HostMind.row_of(repo, s, host).appear_day
+	return EnemyHost.row_of(repo, s, host).appear_day
 
 
 func _due() -> Array:
@@ -57,16 +57,16 @@ func _crossed() -> void:
 ## Every host that crossed on its way home, over its own border.
 func _all_home() -> void:
 	for host: String in [main, reserve]:
-		if String(s.ai_hosts[host].mode) == HostMind.MODE_ASSEMBLE:
+		if String(s.force.hosts[host].mode) == EnemyHost.MODE_ASSEMBLE:
 			continue
-		HostIntent.turn(repo, s, host, HostMind.MODE_WITHDRAW, "test")
-		for c: String in HostMind.regiments_of(s, host):
-			Play.place(repo, s, c, HostMind.home_m(repo, s, host), ArmySystem.ORDER_STANDBY)
+		HostIntent.turn(repo, s, host, EnemyHost.MODE_WITHDRAW, "test")
+		for c: String in EnemyHost.regiments_of(s, host):
+			Play.place(repo, s, c, EnemyHost.home_m(repo, s, host), ArmySystem.ORDER_STANDBY)
 
 
 ## A battle of `code`'s with the main host, or its first `columns`, which left it the field.
 func _field_lost_to(code: String, columns := 99) -> Dictionary:
-	var theirs := HostMind.regiments_of(s, main).slice(0, columns)
+	var theirs := EnemyHost.regiments_of(s, main).slice(0, columns)
 	var at := Units.at_m(repo, s, code)
 	return {"kind": "end", "battle_id": 1, "why": "rout_attacker", "winner": "def", "rounds": 3, "att": theirs, "def": [code],
 		"town": "", "place_x_m": at.x, "place_y_m": at.y, "left": theirs.map(func(c: String) -> Dictionary:
@@ -126,7 +126,7 @@ func test_the_scene_knows_noras_place_and_the_column_that_stayed_home() -> void:
 			for host: String in [main, reserve]:
 				_at_day(_appear(host))
 				EnemyAi.step_day(repo, s)
-			assert_eq(s.ai_hosts[reserve].holds("kept_home"), short)
+			assert_eq(s.force.hosts[reserve].holds("kept_home"), short)
 			assert_eq(_beat(), "war_03" + nora.substr(5, 1) + ("s" if short else ""), "%s, short: %s" % [nora, short])
 
 
@@ -182,9 +182,9 @@ func test_a_town_still_held_is_the_border_lost() -> void:
 func _left_to_a_garrison(town: String, also := "") -> String:
 	repo.balance["ai_target_reach_km"] = 1000.0
 	__taken(town, s.absolute_day() - repo.ai_doctrines[RaidHost.ROLE_MAIN].hold_days)
-	HostIntent.turn(repo, s, main, HostMind.MODE_HOLD, "test")
-	s.ai_hosts[main].aim(HostMind.KIND_TOWN, town)
-	for c: String in HostMind.regiments_of(s, main):
+	HostIntent.turn(repo, s, main, EnemyHost.MODE_HOLD, "test")
+	s.force.hosts[main].aim(EnemyHost.KIND_TOWN, town)
+	for c: String in EnemyHost.regiments_of(s, main):
 		Play.place(repo, s, c, Play.town_m(repo, town), ArmySystem.ORDER_GARRISON)
 	EnemyAi.think_day(repo, s)
 	var garrison: String = s.land.occupation_of(town).host
@@ -217,9 +217,9 @@ func test_a_garrisons_town_won_back_is_the_border_burned_once_no_other_is_held()
 		var towns := TownStores.realm_towns(repo, s)
 		var garrison := _left_to_a_garrison(String(towns[0]), String(towns[1]))
 		s.land.end_occupation(towns[0])
-		HostIntent.turn(repo, s, garrison, HostMind.MODE_RETREAT, "test")
-		for c: String in HostMind.regiments_of(s, garrison):
-			Play.place(repo, s, c, HostMind.home_m(repo, s, garrison), ArmySystem.ORDER_STANDBY)
+		HostIntent.turn(repo, s, garrison, EnemyHost.MODE_RETREAT, "test")
+		for c: String in EnemyHost.regiments_of(s, garrison):
+			Play.place(repo, s, c, EnemyHost.home_m(repo, s, garrison), ArmySystem.ORDER_STANDBY)
 		if not held_still:
 			s.land.end_occupation(towns[1])
 		assert_eq(_beat(), "war_04l" if held_still else "war_04b", "the second town held: %s" % held_still)
@@ -236,9 +236,9 @@ func test_plunder_past_the_line_is_the_border_burned() -> void:
 	for gold: int in [149, 150]:
 		before_each()
 		_crossed()
-		s.ai_hosts[main].plunder = 100
-		s.ai_hosts[reserve].plunder = gold - 100
-		s.ai_hosts[main].came_on_day = 610
+		s.force.hosts[main].plunder = 100
+		s.force.hosts[reserve].plunder = gold - 100
+		s.enemy.minds[main].came_on_day = 610
 		_all_home()
 		assert_eq(_beat(), "war_04p" if gold == 150 else "war_04t", "%d gold, both hosts' together" % gold)
 
@@ -261,7 +261,7 @@ func test_the_field_is_whose_it_was() -> void:
 	_crossed()
 	_all_home()
 	assert_eq(_beat_of([_field_lost_to(hers)]), "war_04tn", "her regiment held it")
-	assert_has(s.ai_hosts[main].field_held_by, "char_princess")
+	assert_has(s.enemy.minds[main].field_held_by, "char_princess")
 
 
 ## A field left by a small part of the host is no defeat of the host, but whoever kept it kept it.
@@ -289,7 +289,7 @@ func test_only_who_stayed_held_the_field() -> void:
 
 
 func test_hosts_that_did_nothing_never_came_on() -> void:
-	for mode: String in ["", HostMind.MODE_SIEGE, HostMind.MODE_RAID]:
+	for mode: String in ["", EnemyHost.MODE_SIEGE, EnemyHost.MODE_RAID]:
 		before_each()
 		_crossed()
 		if mode != "":
@@ -318,7 +318,7 @@ func test_the_chest_is_found_by_a_king_who_beat_them_with_the_road_open() -> voi
 				s.court.event_state_to_write().flags.append("c0_smuggling_cut")
 			_crossed()
 			if beaten:
-				s.ai_hosts[main].field_lost_day = 610
+				s.enemy.minds[main].field_lost_day = 610
 			s.court.event_state_to_write().scheduled = [EventState.Beat.new("war_04tm", s.tick)]
 			var sys := EventSystem.new(repo)
 			sys.roll(s)

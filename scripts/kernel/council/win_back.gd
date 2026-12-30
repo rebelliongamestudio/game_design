@@ -73,7 +73,7 @@ static func __weakest(repo: DataRepository, state: GameState) -> Plan:
 	var best: Plan = null
 	for town: String in towns:
 		if state.land.occupation_of(town).from != realm or state.land.occupation_of(town).host == "" \
-				or HostMind.is_rebels(state, state.land.occupation_of(town).host) or not ArmySieges.can_besiege(repo, state, realm, town):
+				or EnemyHost.is_rebels(state, state.land.occupation_of(town).host) or not ArmySieges.can_besiege(repo, state, realm, town):
 			continue
 		var foes := __seen_about(repo, state, town)
 		if foes > 0 and (best == null or foes < best.foes):

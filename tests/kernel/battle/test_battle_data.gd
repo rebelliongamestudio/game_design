@@ -37,13 +37,13 @@ func test_doctrines_cover_every_host_role() -> void:
 	for role: String in ["main", "raider", "reserve"]:
 		var doctrine := repo.ai_doctrines[role]
 		for kind in doctrine.target_kinds:
-			assert_has([HostMind.KIND_TOWN, HostMind.KIND_MANOR, HostMind.KIND_RELIEF], kind, role + "'s target kind")
+			assert_has([EnemyHost.KIND_TOWN, EnemyHost.KIND_MANOR, EnemyHost.KIND_RELIEF], kind, role + "'s target kind")
 		var share := 0
 		for tactic in doctrine.siege_shares:
 			assert_gte(doctrine.siege_shares[tactic], 0, "%s: %s" % [role, tactic])
 			share += doctrine.siege_shares[tactic]
 		assert_eq(share, 1000, "%s's siege shares sum to 1000" % role)
-	assert_eq(repo.ai_doctrines["raider"].target_kinds, [HostMind.KIND_MANOR, HostMind.KIND_RELIEF] as Array[String],
+	assert_eq(repo.ai_doctrines["raider"].target_kinds, [EnemyHost.KIND_MANOR, EnemyHost.KIND_RELIEF] as Array[String],
 		"the foray takes manors, never a town, and relieves its own")
 	assert_gt(repo.ai_doctrines["raider"].leave_after_days, 0, "and does not stay")
 
@@ -97,17 +97,17 @@ func test_foes_never_in_player_iteration() -> void:
 func test_foe_fields_survive_the_save() -> void:
 	var s := SuiteData.campaign(repo, 11)
 	assert_false(s.foes.is_empty(), "the hosts are spawned with the campaign")
-	assert_false(s.ai_hosts.is_empty())
+	assert_false(s.force.hosts.is_empty())
 	s.foes.clear()
-	s.ai_hosts.clear()
+	SuiteData.clear_hosts(s)
 	assert_eq(s.battles, [])
 	assert_eq(s.battle.foe_next_id, 0)
 	s.foes["a"] = Regiment.from_dict({"morale": 80, "x_m": 12})
-	s.ai_hosts["h"] = HostMind.from_dict({"mode": "ADVANCE", "plunder": 3})
+	EnemyAi.raise(s, "h", EnemyHost.from_dict({"mode": "ADVANCE", "plunder": 3}))
 	s.battles.append(Battle.from_dict({"id": 1, "rounds": 2}))
 	s.battle.foe_next_id = 4
 	var back := SuiteData.reloaded(s)
 	assert_eq(StateRecord.save_table(back.foes), StateRecord.save_table(s.foes))
-	assert_eq(StateRecord.save_table(back.ai_hosts), StateRecord.save_table(s.ai_hosts))
+	assert_eq(StateRecord.save_table(back.force.hosts), StateRecord.save_table(s.force.hosts))
 	assert_eq(StateRecord.save_list(back.battles), StateRecord.save_list(s.battles))
 	assert_eq(back.battle.foe_next_id, 4)

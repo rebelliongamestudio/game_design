@@ -21,7 +21,7 @@ static func field(repo: DataRepository, seed_value: int, att: Array, def: Array,
 	var state := SuiteData.campaign(repo, seed_value)
 	state.day = START_DAY
 	SuiteData.no_seats(state)
-	state.ai_hosts.clear()
+	SuiteData.clear_hosts(state)
 	for arm: Arm in repo.arms.values():
 		arm.crew = 1
 	var battle := Battle.from_dict({"id": ID, "att": {"units": __units(repo, state, state.regiments, att, 1, people), "order": {"kind": "attack"}},
