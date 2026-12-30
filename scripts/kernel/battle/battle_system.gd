@@ -356,12 +356,12 @@ static func __own_odds(pending: PendingRound) -> Dictionary:
 ## order, which charges each id once. The first refusal is returned (the round ignores it).
 static func _settle_family_losses(repo: DataRepository, state: GameState, b: Battle, pending: PendingRound, n: int) -> Answer:
 	var refused := Answer.new()
-	var receipt: PersonnelReceipt = state.military_events.get("battle:%d:round:%d:personnel" % [b.id, n])
+	var receipt: PersonnelReceipt = state.force.military_events.get("battle:%d:round:%d:personnel" % [b.id, n])
 	if receipt == null:
 		return refused
 	var by_unit: Dictionary = {}   # code -> Array[MenMove.OfCohort]
 	for move in receipt.moves:
-		var cohort: MilitaryCohort = state.military_cohorts.get(move.cohort_id)
+		var cohort: MilitaryCohort = state.force.military_cohorts.get(move.cohort_id)
 		var code := cohort.unit_code if cohort != null else ""
 		if not by_unit.has(code):
 			var its: Array[MenMove.OfCohort] = []

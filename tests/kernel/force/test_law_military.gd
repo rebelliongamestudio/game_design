@@ -51,7 +51,7 @@ func _entry(state: GameState, key: String, law: String) -> LawVersion:
 ## infantry), every other land unit none.
 func _set_men(sizes: Dictionary) -> void:
 	for code: String in _land_units():
-		var row := Unit.edit_of(s, code)
+		var row := s.force.unit_to_write(code)
 		for arm: String in repo.arms:
 			row.set_men(arm, 0)
 		row.infantry = int(sizes.get(code, 0))

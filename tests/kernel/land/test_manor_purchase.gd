@@ -147,9 +147,9 @@ func test_an_annexation_survives_a_save() -> void:
 	var cell := _manor_of_kind("foreign")
 	assert_gt(cell, -1)
 	var target := ManorPrice.purchase_of(data, s, cell).province
-	assert_true(Annexation.join(data, s, [cell], target, "test: bought"))
-	assert_false(Annexation.join(data, s, [cell], target, "test: again"), "already there")
-	assert_false(Annexation.join(data, s, [cell], target, ""), "a move needs a reason")
+	assert_true(Annexation.join(data, s, [cell], target, "test: bought", MilitaryCohort.held_by_field(s, s.land.province_of(cell))))
+	assert_false(Annexation.join(data, s, [cell], target, "test: again", MilitaryCohort.held_by_field(s, s.land.province_of(cell))), "already there")
+	assert_false(Annexation.join(data, s, [cell], target, "", MilitaryCohort.held_by_field(s, s.land.province_of(cell))), "a move needs a reason")
 	var loaded := SuiteData.reloaded(s)
 	assert_eq(loaded.land.province_of(cell), target)
 	assert_eq(loaded.land.joined(), s.land.joined())

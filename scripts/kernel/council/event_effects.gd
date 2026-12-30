@@ -69,7 +69,7 @@ static func apply(ops: String, state: GameState, data: DataRepository,
 				# world:<path>:<delta>:<reason> — any ledger field; the
 				# ledger clamps, logs, and refuses the unlisted.
 				var w := WorldLedger.apply(data, state, p[1], float(p[2]),
-					why if not Msg.is_blank(why) else reason_label, "event", true)
+					why if not Msg.is_blank(why) else reason_label, "event", true, MilitaryCohort.held_at(data, state, p[1]))
 				if not w.moved():
 					push_error("EventEffects: %s" % [w.refused])
 				else:

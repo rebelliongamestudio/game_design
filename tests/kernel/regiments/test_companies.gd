@@ -61,10 +61,10 @@ func test_the_order_takes_the_gold_and_the_company_comes_on_its_day() -> void:
 	assert_lte(rule.days, 10, "within ten days")
 	var code := Companies.unit_of(s, FOOT)
 	for i in rule.days:
-		assert_false(s.army_roster.has(code), "not before its day")
+		assert_false(s.force.army_roster.has(code), "not before its day")
 		assert_eq(engine.resolve_day(s).status, "complete")
 	assert_eq(engine.resolve_day(s).status, "complete")
-	assert_true(s.army_roster.has(code))
+	assert_true(s.force.army_roster.has(code))
 	assert_eq(ArmySystem.living_count(data, s, code), rule.men)
 	assert_eq(s.regiments[code].camp_town, data.kingdoms[data.resolve_realm("player_realm")].capital_burg)
 	assert_eq(s.regiments[code].training, rule.training)
@@ -79,7 +79,7 @@ func test_it_takes_nobody_from_the_realm() -> void:
 		before[province] = MilitaryPopulation.available(data, s, province)
 	var code := __come()
 	for id: String in UnitRoster.cohort_ids_of(s, code):
-		assert_ne(s.land.realm_of(s.military_cohorts[id].source_province), realm)
+		assert_ne(s.land.realm_of(s.force.military_cohorts[id].source_province), realm)
 	for province: String in data.provinces:
 		if s.land.realm_of(province) == realm:
 			assert_eq(MilitaryPopulation.available(data, s, province), before[province], province)
@@ -249,5 +249,5 @@ func test_a_save_keeps_it() -> void:
 	var code := __come()
 	var back := SuiteData.reloaded(s)
 	assert_eq(back.army.companies[FOOT].to_dict(), s.army.companies[FOOT].to_dict())
-	assert_eq(back.army_roster[code].company, FOOT)
+	assert_eq(back.force.army_roster[code].company, FOOT)
 	assert_eq(JSON.stringify(back.to_dict()), JSON.stringify(s.to_dict()))

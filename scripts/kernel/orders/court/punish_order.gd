@@ -45,8 +45,8 @@ func __removal_refusal(who: String) -> Dictionary:
 			return Msg.make("order.refused.punish_unsettled", {"character": who})
 		if FactionSystem.known_of(data, state, who).is_empty():
 			return Msg.make("order.refused.punish_no_faction", {"character": who})
-	for id: String in MilitaryIndex.cohorts_of(state, who):
-		var place := state.military_cohorts[id]
+	for id: String in state.force.cohorts_of(who):
+		var place := state.force.military_cohorts[id]
 		if place.fit + place.wounded > 0 and HouseLevies.engaged(data, state, place.unit_code):
 			return Msg.make("order.refused.punish_engaged", {"character": who, "regiment": place.unit_code})
 	return Msg.ok()

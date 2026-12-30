@@ -158,7 +158,7 @@ func test_horse_that_holds_or_is_captured_charges_nobody() -> void:
 
 func test_a_unit_charges_when_half_of_its_people_ride() -> void:
 	var f := _field(["cavalry"], ["infantry"])
-	var row := Unit.edit_of(f.state, f.att[0])
+	var row: Unit = f.state.force.unit_to_write(f.att[0])
 	row.cavalry = 25
 	row.infantry = 25
 	assert_eq(BattleCharge._mounted_share(f.repo, f.state, f.att[0]), 500)

@@ -1,5 +1,5 @@
 extends GutTest
-## MilitaryIndex (person -> cohort ids) and MilitaryCommanders.pick's officer
+## ForceData.cohorts_of (person -> cohort ids) and MilitaryCommanders.pick's officer
 ## order memo: derived, never saved, always the answer a scan gives.
 
 const Corpus := preload("res://tests/state_corpus.gd")
@@ -8,8 +8,8 @@ const SuiteData := preload("res://tests/suite_data.gd")
 
 func _scan(state: GameState, person: String) -> Array:
 	var out: Array = []
-	for id: String in state.military_cohorts:
-		if state.military_cohorts[id].person_id == person:
+	for id: String in state.force.military_cohorts:
+		if state.force.military_cohorts[id].person_id == person:
 			out.append(id)
 	out.sort()
 	return out
@@ -29,31 +29,28 @@ func test_the_index_answers_what_a_scan_answers_on_the_corpus() -> void:
 			var scan := _scan(s, person)
 			if not scan.is_empty():
 				people += 1
-			assert_eq(_sorted(MilitaryIndex.cohorts_of(s, person)), scan, "%s: %s" % [name, person])
+			assert_eq(_sorted(s.force.cohorts_of(person)), scan, "%s: %s" % [name, person])
 		assert_gt(people, 0, name + ": some people serve")
 
 
 func test_writes_reported_to_the_index_keep_it_current() -> void:
 	var s := Corpus.build("opening")
 	var person := String(s.people.characters.keys()[0])
-	MilitaryIndex.cohorts_of(s, person)   # built
-	var some_id := String(s.military_cohorts.keys()[0])
-	var fresh := s.military_cohorts[some_id].clone()
+	s.force.cohorts_of(person)   # built
+	var some_id := String(s.force.military_cohorts.keys()[0])
+	var fresh := s.force.military_cohorts[some_id].clone()
 	fresh.id = "test:new"
 	fresh.person_id = person
-	s.military_cohorts["test:new"] = fresh
-	MilitaryIndex.added(s, "test:new")
-	assert_true("test:new" in MilitaryIndex.cohorts_of(s, person), "an added cohort is found")
-	var moved := s.military_cohorts["test:new"].clone()
+	s.force.put_cohort("test:new", fresh)
+	assert_true("test:new" in s.force.cohorts_of(person), "an added cohort is found")
+	var moved := s.force.military_cohorts["test:new"].clone()
 	var other := String(s.people.characters.keys()[1])
 	moved.person_id = other
-	s.military_cohorts["test:new"] = moved
-	MilitaryIndex.added(s, "test:new")
-	assert_false("test:new" in MilitaryIndex.cohorts_of(s, person), "a rewritten cohort leaves its old person")
-	assert_true("test:new" in MilitaryIndex.cohorts_of(s, other), "and is found under its new one")
-	s.military_cohorts.erase("test:new")
-	MilitaryIndex.removed(s)
-	assert_eq(_sorted(MilitaryIndex.cohorts_of(s, other)), _scan(s, other), "an erased cohort is gone")
+	s.force.put_cohort("test:new", moved)
+	assert_false("test:new" in s.force.cohorts_of(person), "a rewritten cohort leaves its old person")
+	assert_true("test:new" in s.force.cohorts_of(other), "and is found under its new one")
+	s.force.drop_cohort("test:new")
+	assert_eq(_sorted(s.force.cohorts_of(other)), _scan(s, other), "an erased cohort is gone")
 
 
 func test_a_replaced_or_resized_table_is_read_afresh() -> void:
@@ -63,21 +60,21 @@ func test_a_replaced_or_resized_table_is_read_afresh() -> void:
 		if not _scan(s, p).is_empty():
 			person = p
 			break
-	assert_false(MilitaryIndex.cohorts_of(s, person).is_empty())
-	s.military_cohorts = {}
-	assert_eq(MilitaryIndex.cohorts_of(s, person), [], "another table")
+	assert_false(s.force.cohorts_of(person).is_empty())
+	s.force.military_cohorts = {}
+	assert_eq(s.force.cohorts_of(person), [], "another table")
 	s = Corpus.build("opening")
-	MilitaryIndex.cohorts_of(s, person)
+	s.force.cohorts_of(person)
 	for id: String in _scan(s, person):
-		s.military_cohorts.erase(id)   # not reported: the size tells
-	assert_eq(MilitaryIndex.cohorts_of(s, person), [], "a table of another size")
+		s.force.military_cohorts.erase(id)   # past the methods: the size tells
+	assert_eq(s.force.cohorts_of(person), [], "a table of another size")
 
 
 func test_a_copy_starts_without_the_index() -> void:
 	var s := Corpus.build("opening")
-	MilitaryIndex.cohorts_of(s, String(s.people.characters.keys()[0]))
-	assert_false(s.military_index.is_empty())
-	assert_true(s.copy().military_index.is_empty())
+	s.force.cohorts_of(String(s.people.characters.keys()[0]))
+	assert_gt(s.force.indexed, 0)
+	assert_eq(s.copy().force.indexed, -1)
 
 
 func test_pick_follows_a_replaced_officer_table() -> void:

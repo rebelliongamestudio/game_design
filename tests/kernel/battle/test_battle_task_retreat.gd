@@ -191,7 +191,7 @@ func test_retreating_recipient_does_not_cancel_allied_attack_or_pay_attack_suppl
 	_fight(f)
 	assert_eq(BattleRounds.unit_action(f.repo, f.state, f.battle, f.other).kind, "attack")
 	assert_eq(f.battle.rounds, 1)
-	var costs: Array = f.state.military_events.keys().filter(func(id: String) -> bool:
+	var costs: Array = f.state.force.military_events.keys().filter(func(id: String) -> bool:
 		return id.begins_with("battle:%d:round:" % f.battle.id) and not id.ends_with(":personnel"))
 	assert_eq(costs.size(), 1, "one atomic round writer")
 	@warning_ignore("integer_division")

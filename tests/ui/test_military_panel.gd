@@ -79,8 +79,8 @@ func test_the_column_follows_the_state_while_it_is_up() -> void:
 			code = row.regiment_code
 			break
 	var cohort_id := ""
-	for id: String in session.kernel.state.military_rosters[code]["cohort_ids"]:
-		if int(session.kernel.state.military_cohorts[id]["fit"]) >= 8:
+	for id: String in session.kernel.state.force.military_rosters[code]["cohort_ids"]:
+		if int(session.kernel.state.force.military_cohorts[id]["fit"]) >= 8:
 			cohort_id = id
 			break
 	assert_ne(cohort_id, "")

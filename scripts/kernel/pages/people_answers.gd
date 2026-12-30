@@ -82,7 +82,7 @@ func fates_key() -> int:
 	if state == null:
 		return 0
 	# of hundreds, so in one pass; a health of 0 is Character.is_dead
-	return [state.get_instance_id(), MilitaryIndex.fallen(state), state.people.characters.values().map(func(who: Character) -> Array:
+	return [state.get_instance_id(), state.force.fallen(), state.people.characters.values().map(func(who: Character) -> Array:
 		return [who.flags, who.attributes.get("health", 1) <= 0])].hash()
 
 

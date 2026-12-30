@@ -213,7 +213,7 @@ func test_deterministic_and_copied() -> void:
 
 func test_a_new_campaign_carries_the_roster_and_seats() -> void:
 	var s := SuiteData.campaign(repo, 7)
-	assert_gte(s.army_roster.size(), ArmySplit.opening_sources(repo).roster.size())
+	assert_gte(s.force.army_roster.size(), ArmySplit.opening_sources(repo).roster.size())
 	# the split's seats, but for those a raid host's unit held: a raised unit
 	# leaves its seat, refilled from its old camp (EnemyAi.spawn), never a foe
 	var seats: Dictionary = ArmySplit.opening_sources(repo).seats
@@ -396,9 +396,9 @@ func test_split_preserves_equipment_origins_before_pooling_the_royal_train() -> 
 		{"regiment_code": "source_c", "province_code": provinces[1], "arm": "fleet", "equipment_count": 2, "crew_per_element": 100}])
 	var saved := GameState.new()
 	saved.rng = Rng.new(42)
-	saved.army_roster = units
+	saved.force.army_roster = units
 	var restored := SuiteData.reloaded(saved)
-	assert_eq(StateRecord.save_table(restored.army_roster), StateRecord.save_table(units), "origins are save facts, not reconstructed from the capital")
+	assert_eq(StateRecord.save_table(restored.force.army_roster), StateRecord.save_table(units), "origins are save facts, not reconstructed from the capital")
 
 func test_recursive_living_halves() -> void:
 	var script: GDScript = load("res://scripts/kernel/force/army_split.gd")
@@ -410,7 +410,7 @@ func test_recursive_living_halves() -> void:
 
 func test_preview_and_campaign_share_source_and_binary_leaf_ids() -> void:
 	var actual := SuiteData.campaign(repo, 42)
-	var expected := actual.army_roster.keys()
+	var expected := actual.force.army_roster.keys()
 	var preview := roster.keys()
 	expected.sort()
 	preview.sort()

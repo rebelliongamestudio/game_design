@@ -294,12 +294,12 @@ static func __commands(repo: DataRepository, state: GameState) -> Dictionary[Str
 			continue
 		var codes: Array = []
 		if row.command == "":
-			for id: String in MilitaryIndex.cohorts_of(state, row.person):
-				var place := state.military_cohorts[id]
+			for id: String in state.force.cohorts_of(row.person):
+				var place := state.force.military_cohorts[id]
 				if place.fit + place.wounded > 0:
 					codes.append(place.unit_code)
 		else:
-			codes = state.army_roster.keys().filter(func(code: String) -> bool:
+			codes = state.force.army_roster.keys().filter(func(code: String) -> bool:
 				return Units.province_of(repo, code, state) in repo.commands.get(row.command, []))
 		for code: String in codes:
 			out[code] = maxi(out.get(code, 0), state.realm.factions[row.faction_id].members[row.person].commitment)
@@ -358,7 +358,7 @@ static func __go_over(repo: DataRepository, state: GameState, code: String) -> v
 static func __send_loyal_officers_home(repo: DataRepository, state: GameState, code: String) -> void:
 	var why := Msg.make("army.personnel.would_not_rebel")
 	for id: String in UnitRoster.cohort_ids_of(state, code).duplicate():
-		var who := state.military_cohorts[id].person_id
+		var who := state.force.military_cohorts[id].person_id
 		if who == "" or __is_rebel(state, who) or not repo.commissions.has(who) or not repo.commissions[who].story_cast:
 			continue
 		if UnitRoster.commander_of(state, code) == who:

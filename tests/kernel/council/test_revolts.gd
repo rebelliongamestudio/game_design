@@ -221,7 +221,7 @@ func test_the_officers() -> void:
 	__rise([CORINA])
 	for code: String in codes.filter(func(c: String) -> bool: return s.foes.has(c)):
 		for id: String in UnitRoster.cohort_ids_of(s, code):
-			var place := s.military_cohorts[id]
+			var place := s.force.military_cohorts[id]
 			if data.commissions.has(place.person_id) and data.commissions[place.person_id].story_cast and place.held() > 0:
 				assert_true(s.realm.factions[PARTY].members.has(place.person_id), place.person_id)
 	for code in __rebels():
@@ -235,7 +235,7 @@ func test_the_western_command_follows_nora() -> void:
 	var west: Array = data.commands["western"]
 	var beyond: Array = west.filter(func(p: String) -> bool: return not p in __lands(HARROW))
 	assert_eq(beyond.size(), 1)
-	var raised := func(state: GameState) -> Array: return state.army_roster.keys().filter(func(code: String) -> bool:
+	var raised := func(state: GameState) -> Array: return state.force.army_roster.keys().filter(func(code: String) -> bool:
 		return Units.province_of(data, code, state) == beyond[0] and state.foes.has(code) and state.foes[code].host == theirs)
 	for hers: bool in [false, true]:
 		s = SuiteData.campaign(data, 7)

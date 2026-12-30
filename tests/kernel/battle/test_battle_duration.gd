@@ -22,9 +22,9 @@ func _battle(attack := true) -> GameState:
 	for attacker: String in state.battle.battles[0].att.units:
 		var people := ArmySystem.fit_count(repo, state, attacker)
 		for arm: String in repo.arms:
-			Unit.edit_of(state, attacker).set_men(arm, 0)
-		Unit.edit_of(state, attacker).infantry = people
-		Unit.edit_of(state, attacker).organization_arm = "infantry"
+			state.force.unit_to_write(attacker).set_men(arm, 0)
+		state.force.unit_to_write(attacker).infantry = people
+		state.force.unit_to_write(attacker).organization_arm = "infantry"
 	state.battle.battles[0].att.order = Battle.Order.new("attack" if attack else "hold")
 	state.battle.battles[0].def.order = Battle.Order.new("hold")
 	for entry: Regiment in state.regiments.values() + state.foes.values():
@@ -118,9 +118,9 @@ func test_failed_round_reuses_saved_draw_without_charging_attack_twice() -> void
 	var state := _battle()
 	var battle: Battle = state.battle.battles[0]
 	var code := String(battle.def.units[0])
-	var cohort := String(state.military_rosters[code]["cohort_ids"][0])
-	var origin := String(state.military_cohorts[cohort]["source_population_field"])
-	state.military_cohorts[cohort]["source_population_field"] = "invalid"
+	var cohort := String(state.force.military_rosters[code]["cohort_ids"][0])
+	var origin := String(state.force.military_cohorts[cohort]["source_population_field"])
+	state.force.military_cohorts[cohort]["source_population_field"] = "invalid"
 	var food := Units.record(state, String(battle.att.units[0])).supplies
 	var failed := BattleSystem.step_battle(repo, state, battle.id)
 	assert_eq(failed.status, "error")
@@ -132,8 +132,8 @@ func test_failed_round_reuses_saved_draw_without_charging_attack_twice() -> void
 	assert_eq(state.rng.to_dict(), held)
 	assert_eq(battle.pending_round.to_dict(), pending)
 	var twin := Scenario.roundtrip(state)
-	state.military_cohorts[cohort]["source_population_field"] = origin
-	twin.military_cohorts[cohort]["source_population_field"] = origin
+	state.force.military_cohorts[cohort]["source_population_field"] = origin
+	twin.force.military_cohorts[cohort]["source_population_field"] = origin
 	var twins := BattleSystem.step_battle(repo, twin, battle.id)
 	var step := BattleSystem.step_battle(repo, state, battle.id)
 	assert_eq([twins.status, twins.error, StateRecord.save_list(twins.events)], [step.status, step.error, StateRecord.save_list(step.events)])
@@ -148,9 +148,9 @@ func _force(state: GameState, code: String, heads: int, morale: int, token: Stri
 		assert_true(People.move(repo, state, code, "fit", "released", fit, token + ":release").is_ok())
 	assert_true(People.enlist(repo, state, code, heads, token + ":enlist").is_ok())
 	for arm: String in repo.arms:
-		Unit.edit_of(state, code).set_men(arm, 0)
-	Unit.edit_of(state, code).infantry = heads
-	Unit.edit_of(state, code).organization_arm = "infantry"
+		state.force.unit_to_write(code).set_men(arm, 0)
+	state.force.unit_to_write(code).infantry = heads
+	state.force.unit_to_write(code).organization_arm = "infantry"
 	var entry := Regiment.edit_of(state, code)
 	entry.morale = morale
 	entry.training = 60
@@ -175,12 +175,12 @@ func _benchmark(label: String, size: int, morale: int, reinforce := false) -> Di
 	_force(state, attacker, mini(size, cap), morale, label + ":att")
 	_force(state, defender, 1000, morale, label + ":def")
 	var remaining := maxi(0, size - cap)
-	var codes := state.army_roster.keys()
+	var codes := state.force.army_roster.keys()
 	codes.sort()
 	for reserve: String in codes:
 		if remaining == 0: break
-		var row := Unit.edit_of(state, reserve)
-		if reserve in battle.att.units + battle.def.units or row.kingdom_code != state.army_roster[attacker].kingdom_code or row.is_naval: continue
+		var row := state.force.unit_to_write(reserve)
+		if reserve in battle.att.units + battle.def.units or row.kingdom_code != state.force.army_roster[attacker].kingdom_code or row.is_naval: continue
 		state.foes[reserve] = ArmySystem.starting_state(repo, row)
 		var heads := mini(remaining, cap)
 		_force(state, reserve, heads, morale, label + ":att:" + reserve)
@@ -208,7 +208,7 @@ func _benchmark(label: String, size: int, morale: int, reinforce := false) -> Di
 						if code != defender:
 							reserve = code
 				if is_foe:
-					state.foes[reserve] = ArmySystem.starting_state(repo, state.army_roster[reserve])
+					state.foes[reserve] = ArmySystem.starting_state(repo, state.force.army_roster[reserve])
 				_force(state, reserve, 1000, 100, label + ":reserve:" + side)
 				var at := Units.at_m(repo, state, attacker if is_foe else defender)
 				Play.place(repo, state, reserve, at + Vector2i(-10 if is_foe else 10, 4), ArmySystem.ORDER_STANDBY)
@@ -227,7 +227,7 @@ func _benchmark(label: String, size: int, morale: int, reinforce := false) -> Di
 		assert_eq(state.battle.battles[0].id, id)
 		ArmyStores.eat_day(repo, state)
 		for code: String in state.foes:
-			ArmyStores.eat_one(repo, state, state.army_roster[code], state.foes[code])
+			ArmyStores.eat_one(repo, state, state.force.army_roster[code], state.foes[code])
 		state.day += 1
 	return {"days": 16, "fought": 16}
 

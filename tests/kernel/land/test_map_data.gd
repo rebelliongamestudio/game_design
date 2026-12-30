@@ -24,7 +24,7 @@ func test_every_burg_reference_resolves() -> void:
 		assert_true(repo.kingdoms.has(row.kingdom_code),
 			"%s kingdom %s" % [code, row.kingdom_code])
 
-## The kingdoms that open with land: all but the rebels' (MapOwnership.realms_in_play).
+## The kingdoms that open with land: all but the rebels' (ArmySystem.realms_in_play).
 func _landed() -> Array[String]:
 	return LandMap.of(repo).begins.realms_with_land()
 

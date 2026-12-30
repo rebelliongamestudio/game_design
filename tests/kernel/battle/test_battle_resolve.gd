@@ -243,11 +243,11 @@ func test_side_power_scales_by_height_against_the_mean_of_the_enemy() -> void:
 func test_a_tie_goes_to_the_earlier_code_whatever_order_the_side_is_listed_in() -> void:
 	var s := SuiteData.campaign(repo, 7)
 	var two := _land_codes().slice(0, 2)   # sorted: two[0] < two[1]
-	s.military_rosters.clear()
-	s.military_cohorts.clear()
-	s.military_events.clear()
+	s.force.military_rosters.clear()
+	s.force.military_cohorts.clear()
+	s.force.military_events.clear()
 	for c: String in two:
-		var reg := Unit.edit_of(s, c)
+		var reg := s.force.unit_to_write(c)
 		for arm: String in repo.arms:
 			reg.set_men(arm, 500 if arm == "infantry" else 0)
 		assert_true(People.enlist(repo, s, c, 500, "tie:" + c).is_ok())

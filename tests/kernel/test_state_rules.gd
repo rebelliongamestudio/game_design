@@ -16,7 +16,7 @@ func before_each() -> void:
 	var codes: Array = s.regiments.keys()
 	codes.sort()
 	unit = codes.filter(func(c: String) -> bool: return UnitRoster.commander_of(s, c) != "")[0]
-	foe = s.army_roster.keys().filter(func(c: String) -> bool:
+	foe = s.force.army_roster.keys().filter(func(c: String) -> bool:
 		return ArmySystem.realm_of(repo, c, s) == repo.resolve_realm("raider_realm") and MilitaryRoster.fit(s, c) > 100)[0]
 
 
@@ -25,13 +25,12 @@ func test_the_opening_state_breaks_no_rule() -> void:
 
 
 func test_a_state_with_one_thing_wrong_is_told_of_it() -> void:
-	var cohort := func() -> MilitaryCohort: return StateRecord.edit(
-		s.military_cohorts, UnitRoster.cohort_ids_of(s, unit)[0]) as MilitaryCohort
+	var cohort := func() -> MilitaryCohort: return s.force.cohort_to_write(UnitRoster.cohort_ids_of(s, unit)[0])
 	var wrongs := {
 		"does_not_conserve": func() -> void: cohort.call().fit += 1,
-		"in the rosters of": func() -> void: UnitRoster.edit_of(s, foe).add_cohort(cohort.call().id),
+		"in the rosters of": func() -> void: s.force.roster_to_write(foe).add_cohort(cohort.call().id),
 		"serves in two cohorts": func() -> void: __twin(),
-		"commands": func() -> void: UnitRoster.edit_of(s, foe).appoint(1, UnitRoster.commander_of(s, unit), "", "wrong"),
+		"commands": func() -> void: s.force.roster_to_write(foe).appoint(1, UnitRoster.commander_of(s, unit), "", "wrong"),
 		"are captive": func() -> void: __move(cohort.call(), "captured_current"),
 		"was moved by": func() -> void: s.land.set_people(cohort.call().source_province, "rural_population", 9000000),
 		"has supplies": func() -> void: Regiment.edit_of(s, unit).supplies = -1,
@@ -60,7 +59,7 @@ func test_a_state_with_one_thing_wrong_is_told_of_it() -> void:
 func test_people_who_go_without_a_word_are_told_of() -> void:
 	var before := StateRules.people(s)
 	assert_eq(StateRules.moved(before, s), [] as Array[String])
-	s.military_cohorts.erase(UnitRoster.cohort_ids_of(s, unit)[0])
+	s.force.drop_cohort(UnitRoster.cohort_ids_of(s, unit)[0])
 	assert_eq(StateRules.moved(before, s).size(), 1)
 
 
@@ -70,10 +69,10 @@ func __move(c: MilitaryCohort, to: String) -> void:
 
 
 func __twin() -> void:
-	var c := s.military_cohorts[s.military_rosters[unit].commander_cohort_id].clone()
+	var c := s.force.military_cohorts[s.force.military_rosters[unit].commander_cohort_id].clone()
 	c.id = "twin"
-	s.military_cohorts["twin"] = c
-	UnitRoster.edit_of(s, unit).add_cohort("twin")
+	s.force.put_cohort("twin", c)
+	s.force.roster_to_write(unit).add_cohort("twin")
 
 
 func __battle(att: Array, def: Array, id := 1) -> Battle:

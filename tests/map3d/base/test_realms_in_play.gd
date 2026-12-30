@@ -1,6 +1,6 @@
 extends SessionTest
 ## The rebels are a realm of the pack without land (data/maps/<id>/political/landless_realms.csv): nobody
-## meets them before a revolt gives them a province or a host (MapOwnership.realms_in_play). One test
+## meets them before a revolt gives them a province or a host (ArmySystem.realms_in_play). One test
 ## goes over every list of realms, and one over the source, so that a new list is seen.
 
 const FixtureWorld := preload("res://tests/map3d/fixture_world.gd")
@@ -33,7 +33,7 @@ func _met_in() -> Array[String]:
 	var state := session.kernel.state
 	var out: Array[String] = []
 	var lists := {
-		"in play": MapOwnership.realms_in_play(repo, state),
+		"in play": ArmySystem.realms_in_play(repo, state),
 		"borders": RealmBorders.of(repo, state).realms(),
 		"war sheet": __sheet_realms(),
 		"supposed hosts": WarGround.sides(repo, state),
@@ -92,7 +92,7 @@ func test_a_host_without_land_is_in_play_and_on_no_map() -> void:
 		var code: String = s.regiments.keys()[0]
 		s.foes[code] = s.regiments[code]
 		s.regiments.erase(code)
-		(StateRecord.edit(s.army_roster, code) as Unit).kingdom_code = _rebels)
+		(s.force.unit_to_write(code)).kingdom_code = _rebels)
 	assert_eq(_met_in(), ["in play", "supposed hosts"] as Array[String])
 
 
@@ -112,4 +112,4 @@ func test_no_other_script_goes_over_all_kingdoms() -> void:
 	found.sort()
 	var listed: Array = OVER_ALL.keys()
 	listed.sort()
-	assert_eq(found, listed, "a list of realms is made from MapOwnership.realms_in_play or RealmBorders.realms: " + ", ".join(found))
+	assert_eq(found, listed, "a list of realms is made from ArmySystem.realms_in_play or RealmBorders.realms: " + ", ".join(found))

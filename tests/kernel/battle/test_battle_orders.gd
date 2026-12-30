@@ -29,15 +29,15 @@ func test_orders_reserve_and_execute_once() -> void:
 	assert_eq(restored.regiments[code].morale, morale)
 
 func _thousand(state: GameState, code: String) -> void:
-	var roster := UnitRoster.edit_of(state, code)
+	var roster := state.force.roster_to_write(code)
 	var ids: Array = roster.cohort_ids
 	var first := String(ids[0])
 	for id: String in ids:
 		if id != first:
-			state.military_cohorts.erase(id)
+			state.force.drop_cohort(id)
 	roster.cohort_ids = [first]
 	roster.commander_id = ""
-	var cohort := StateRecord.edit(state.military_cohorts, first) as MilitaryCohort
+	var cohort := state.force.cohort_to_write(first)
 	cohort.person_id = ""
 	cohort.identity = "commoner"
 	cohort.initial = 1000
@@ -166,7 +166,7 @@ func test_surrender_refusal_preserves_action_acceptance_captures_wounded() -> vo
 	var refusal := BattleOrders.deliver(f.repo, f.state, "refused")
 	assert_eq(refusal.status, "refused")
 	assert_eq(BattleOrders.kind(f.battle, "att"), "attack")
-	var cohort_id := String(f.state.military_rosters[f.code].cohort_ids[0])
+	var cohort_id := String(f.state.force.military_rosters[f.code].cohort_ids[0])
 	MilitaryRoster.transition(f.repo, f.state, "wounded-before", [MenMove.OfCohort.new(cohort_id, "fit", "wounded", 1)], "Wounded before surrender.")
 	var living := MilitaryRoster.living(f.state, f.code)
 	f.battle.talk.parley = ParleyTerms.from_dict({"agreed": {"surrender": {"policy": "accept"}}, "parties": Battle._members_of(f.battle).to_dict()})
@@ -174,8 +174,8 @@ func test_surrender_refusal_preserves_action_acceptance_captures_wounded() -> vo
 	var accepted := BattleOrders.deliver(f.repo, f.state, "accepted")
 	assert_eq(accepted.status, "delivered")
 	var captured := 0
-	for id: String in f.state.military_rosters[f.code].cohort_ids:
-		captured += int(f.state.military_cohorts[id].captured_current)
+	for id: String in f.state.force.military_rosters[f.code].cohort_ids:
+		captured += int(f.state.force.military_cohorts[id].captured_current)
 	assert_eq(captured, living)
 	assert_eq(MilitaryRoster.living(f.state, f.code), 0)
 	assert_true(Battle.by_id(f.state, f.battle.id).att.units.is_empty())
@@ -252,7 +252,7 @@ func test_a_surrender_moves_the_captured_nobles_house() -> void:
 		if kin == null and id != "you" and person.kingdom == realm and not person.family_name.is_empty():
 			kin = person
 	var kin_id := kin.id
-	var cohort := StateRecord.edit(f.state.military_cohorts, f.state.military_rosters[f.code].cohort_ids[0]) as MilitaryCohort
+	var cohort: MilitaryCohort = f.state.force.cohort_to_write(f.state.force.military_rosters[f.code].cohort_ids[0])
 	cohort.identity = "noble"
 	cohort.family_name = kin.family_name
 	var before := kin.opinion
@@ -267,18 +267,18 @@ func test_a_surrender_moves_the_captured_nobles_house() -> void:
 ## regiment surrenders without them, and they stay with the crown.
 func test_a_regiment_surrenders_without_the_recruits_still_mustering() -> void:
 	var f := _fixture()
-	var first: MilitaryCohort = f.state.military_cohorts[f.state.military_rosters[f.code].cohort_ids[0]]
+	var first: MilitaryCohort = f.state.force.military_cohorts[f.state.force.military_rosters[f.code].cohort_ids[0]]
 	var recruits := first.clone()
 	recruits.stage = "assembling"
 	recruits.initial = 50
 	recruits.fit = 50
-	f.state.military_cohorts["recruits"] = recruits
-	f.state.military_rosters[f.code].cohort_ids.append("recruits")
+	f.state.force.put_cohort("recruits", recruits)
+	f.state.force.military_rosters[f.code].cohort_ids.append("recruits")
 	BattleOrders.issue(f.repo, f.state, _order(f, "with-recruits", "surrender"))
 	var done := BattleOrders.deliver(f.repo, f.state, "with-recruits")
 	assert_eq(done.status, "delivered", str(done.reason))
-	assert_eq(int(f.state.military_cohorts[f.state.military_rosters[f.code].cohort_ids[0]].captured_current), 1000)
-	assert_eq(int(f.state.military_cohorts["recruits"].fit), 50, "never taken")
+	assert_eq(int(f.state.force.military_cohorts[f.state.force.military_rosters[f.code].cohort_ids[0]].captured_current), 1000)
+	assert_eq(int(f.state.force.military_cohorts["recruits"].fit), 50, "never taken")
 
 func test_surrender_includes_an_army_with_only_wounded_survivors() -> void:
 	var f := _fixture()
@@ -288,8 +288,8 @@ func test_surrender_includes_an_army_with_only_wounded_survivors() -> void:
 	assert_eq(BattleOrders.deliver(f.repo, f.state, "wounded-surrender").status, "delivered")
 	assert_eq(MilitaryRoster.living(f.state, f.code), 0)
 	var count := 0
-	for id: String in f.state.military_rosters[f.code].cohort_ids:
-		count += int(f.state.military_cohorts[id].captured_current)
+	for id: String in f.state.force.military_rosters[f.code].cohort_ids:
+		count += int(f.state.force.military_cohorts[id].captured_current)
 	assert_eq(count, 1000)
 
 func test_free_local_surrender_survives_underfunded_reward_reservation() -> void:

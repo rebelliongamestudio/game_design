@@ -170,7 +170,7 @@ func test_the_month_is_deterministic() -> void:
 		a.tick += 1
 		b.tick += 1
 	assert_eq(StateRecord.save_table(a.regiments), StateRecord.save_table(b.regiments))
-	assert_eq(StateRecord.save_table(a.military_cohorts), StateRecord.save_table(b.military_cohorts))
+	assert_eq(StateRecord.save_table(a.force.military_cohorts), StateRecord.save_table(b.force.military_cohorts))
 
 
 func test_a_flood_slows_the_march_through_it() -> void:

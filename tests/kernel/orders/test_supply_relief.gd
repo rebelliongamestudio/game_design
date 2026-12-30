@@ -222,7 +222,7 @@ func __cut(town: String) -> void:
 		var foe: Unit = roster[code]
 		if foe.kingdom_code != repo.resolve_realm("player_realm") and not foe.is_naval:
 			ForeignRealm.edit_of(s, foe.kingdom_code).band = "Enemy"
-			var moved := Unit.edit_of(s, code)
+			var moved := s.force.unit_to_write(code)
 			moved.x = Burg.px_of(repo, town).x
 			moved.y = Burg.px_of(repo, town).y
 			break

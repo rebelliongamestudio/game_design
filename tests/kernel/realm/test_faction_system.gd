@@ -526,14 +526,14 @@ func test_the_strongbox_and_the_knife_are_settled() -> void:
 ## A duke taken in the night leads no regiment, and is given none.
 func test_who_leaves_the_court_leaves_his_command() -> void:
 	var code := ""
-	for unit: String in s.military_rosters:
-		if s.military_rosters[unit].commander_id == DUKE:
+	for unit: String in s.force.military_rosters:
+		if s.force.military_rosters[unit].commander_id == DUKE:
 			code = unit
 	if code == "":
 		code = MilitaryCommanders.serving(s).values()[0]
-		UnitRoster.edit_of(s, code).appoint(s.absolute_day(), DUKE, s.military_rosters[code].commander_cohort_id, "test")
+		s.force.roster_to_write(code).appoint(s.absolute_day(), DUKE, s.force.military_rosters[code].commander_cohort_id, "test")
 	EventEffects.apply("leave_court:%s:taken" % DUKE, s, data)
-	assert_eq(s.military_rosters[code].commander_id, "")
+	assert_eq(s.force.military_rosters[code].commander_id, "")
 	assert_false(Msg.is_ok(MilitaryCommanders.candidate_error(data, s, DUKE)))
 
 

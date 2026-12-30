@@ -59,11 +59,11 @@ func test_two_copies_of_the_same_data_share_a_campaign() -> void:
 func test_a_shared_record_written_in_place_is_found() -> void:
 	SuiteData.shared_records_written()
 	var repo := SuiteData.repo()
-	var first := func(state: GameState, field: String) -> StateRecord: return (state.get(field) as Dictionary).values()[0]
+	var first := func(state: GameState, field: String) -> StateRecord: return (state.force.get(field) as Dictionary).values()[0]
 	var state := SuiteData.campaign(repo, 42)
 	for field in SuiteData.SHARED_RECORDS:
 		assert_true(first.call(state, field).is_shared(), field)
-		var table: Dictionary = state.get(field)
+		var table: Dictionary = state.force.get(field)
 		StateRecord.edit(table, table.keys()[0]).extra["x"] = 1
 	assert_eq(SuiteData.shared_records_written(), [] as Array[String], "taken first: his own")
 	state = SuiteData.campaign(repo, 42)

@@ -384,7 +384,7 @@ func __capture(state: GameState, random: RandomOrders, day: int) -> void:
 		var takers := (state.regiments.keys() + state.foes.keys()).filter(func(c: String) -> bool:
 			return PrisonerSystem.live_holder(__repo, state, c) and (ArmySystem.realm_of(__repo, c, state) == random.realm) == ours)
 		var identity: String = random.of(["noble", "commoner", "commander"])
-		var from: Array = state.military_cohorts.values().filter(func(c: MilitaryCohort) -> bool:
+		var from: Array = state.force.military_cohorts.values().filter(func(c: MilitaryCohort) -> bool:
 			return c.stage == "active" and __can_be_taken(state, c, identity) and (ArmySystem.realm_of(__repo, c.unit_code, state) == random.realm) != ours)
 		if takers.is_empty() or from.is_empty():
 			continue

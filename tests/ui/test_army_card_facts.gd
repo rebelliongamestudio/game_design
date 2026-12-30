@@ -32,7 +32,7 @@ func _own_card() -> FactCard.Army:
 func _ghost_card() -> FactCard.Army:
 	var data := session.kernel.data
 	var state := session.kernel.state
-	var codes: Array = state.army_roster.keys()
+	var codes: Array = state.force.army_roster.keys()
 	codes.sort()
 	var foe := ""
 	for c: String in codes:

@@ -25,8 +25,8 @@ func _fixture(gap := 3300) -> Dictionary:
 		f2: Vector2i(4000 + gap, 1000), p2: Vector2i(7100 + gap, 1000)}
 	for code: String in positions:
 		for arm: String in repo.arms:
-			Unit.edit_of(state, code).set_men(arm, 0)
-		Unit.edit_of(state, code).set_men("archers" if code == p1 else "infantry", 40)
+			state.force.unit_to_write(code).set_men(arm, 0)
+		state.force.unit_to_write(code).set_men("archers" if code == p1 else "infantry", 40)
 		Personnel.replace(repo, state, code, 40)
 		var stored := Regiment.edit_of(state, code)
 		stored.x_m = positions[code].x
@@ -69,8 +69,8 @@ func test_units_out_of_range_and_non_ranged_units_do_not_merge() -> void:
 	var far := _fixture(3401)
 	assert_eq(BattleMerge.day(far.repo, far.state), [])
 	var melee := _fixture()
-	Unit.edit_of(melee.state, melee.p1).archers = 0
-	Unit.edit_of(melee.state, melee.p1).infantry = 40
+	melee.state.force.unit_to_write(melee.p1).archers = 0
+	melee.state.force.unit_to_write(melee.p1).infantry = 40
 	assert_eq(BattleMerge.day(melee.repo, melee.state), [])
 
 
@@ -89,18 +89,18 @@ func test_json_and_retry_preserve_once_only_daily_receipt() -> void:
 	var before := JSON.stringify(loaded.to_dict())
 	assert_eq(BattleMerge.day(f.repo, loaded), [])
 	assert_eq(JSON.stringify(loaded.to_dict()).sha256_text(), before.sha256_text())
-	var personnel := JSON.stringify(StateRecord.save_table(loaded.military_cohorts)).sha256_text()
+	var personnel := JSON.stringify(StateRecord.save_table(loaded.force.military_cohorts)).sha256_text()
 	var supplies := int(loaded.regiments[f.p1].supplies)
 	BattleSystem.step_battle(f.repo, loaded, 2)
 	assert_eq(loaded.battle.battles[0].rounds, 3)
-	assert_eq(JSON.stringify(StateRecord.save_table(loaded.military_cohorts)).sha256_text(), personnel)
+	assert_eq(JSON.stringify(StateRecord.save_table(loaded.force.military_cohorts)).sha256_text(), personnel)
 	assert_eq(int(loaded.regiments[f.p1].supplies), supplies)
 
 
 func test_incompatible_enemy_relations_do_not_merge() -> void:
 	var f := _fixture()
 	# A host with crown allegiance cannot be folded into the raider side.
-	Unit.edit_of(f.state, f.f2).kingdom_code = f.repo.resolve_realm("player_realm")
+	f.state.force.unit_to_write(f.f2).kingdom_code = f.repo.resolve_realm("player_realm")
 	assert_eq(BattleMerge.day(f.repo, f.state), [])
 
 

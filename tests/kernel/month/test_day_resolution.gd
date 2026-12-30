@@ -146,8 +146,8 @@ func test_each_first_contact_is_acknowledged_before_its_losses() -> void:
 	for code: String in s.foes:
 		var fit := ArmySystem.fit_count(repo, s, code)
 		for arm: String in repo.arms:
-			Unit.edit_of(s, code).set_men(arm, 0)
-		Unit.edit_of(s, code).infantry = fit
+			s.force.unit_to_write(code).set_men(arm, 0)
+		s.force.unit_to_write(code).infantry = fit
 	var engine := TickEngine.new(repo)
 	var first := engine.resolve_day(s)
 	assert_eq(first.status, "blocked")

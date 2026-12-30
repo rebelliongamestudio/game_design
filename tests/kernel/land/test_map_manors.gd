@@ -243,9 +243,9 @@ func test_people_are_the_provinces_shared_by_land_and_town() -> void:
 	assert_almost_eq(ManorFocus.rent_of(r, s, 2), float(RealmEconomy.line_of(r, s, 2)["tax"]), 0.0001,
 		"the card's rent is the cached line's tax")
 	# A ledger move on the province reaches its manors with nothing stored.
-	WorldLedger.apply(r, s, "economy.provinces.p.rural_population", -1000.0, "plague", "test")
+	WorldLedger.apply(r, s, "economy.provinces.p.rural_population", -1000.0, "plague", "test", false, MilitaryCohort.held_at(r, s, "economy.provinces.p.rural_population"))
 	assert_eq(MapManors.people_of(r, s, 1), 1000)
-	WorldLedger.apply(r, s, "economy.provinces.p.rural_population", 1, "test: one more", "test")
+	WorldLedger.apply(r, s, "economy.provinces.p.rural_population", 1, "test: one more", "test", false, MilitaryCohort.held_at(r, s, "economy.provinces.p.rural_population"))
 	assert_eq(MapManors.people_table(r, s, "p"), {1: 1001, 2: 2000},
 		"an odd one goes to the lower id; the cache keys on the figure")
 

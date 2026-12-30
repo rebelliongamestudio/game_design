@@ -51,7 +51,7 @@ class Paid:
 static func settle_month(repo: DataRepository, state: GameState) -> Paid:
 	var event_id := "military_wages:%d" % state.tick
 	var paid := Paid.new()
-	if state.military_events.has(event_id):
+	if state.force.military_events.has(event_id):
 		return paid
 	var crown := MapManors.crown(state)
 	var codes: Array = []

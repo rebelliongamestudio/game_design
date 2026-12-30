@@ -1076,7 +1076,7 @@ func test_the_last_night_holds_wherever_the_war_left_malvern() -> void:
 		for answer: String in ["tell_nora", "bury_it", "read_it_out"]:
 			var said := "%s, %s" % [place, answer]
 			var s := __council_of(DEATH, 24)
-			var cohort := String(MilitaryIndex.cohorts_of(s, OLD_MAN)[0])
+			var cohort := String(s.force.cohorts_of(OLD_MAN)[0])
 			var lost: Array[MenMove.OfCohort] = [MenMove.OfCohort.new(cohort, "fit", place, 1)]
 			if place == "dead":
 				assert_true(MilitaryRoster.transition(data, s, "field", lost, "the field").is_ok(), said)
@@ -1084,7 +1084,7 @@ func test_the_last_night_holds_wherever_the_war_left_malvern() -> void:
 				assert_true(__take(s, lost).is_ok(), said)
 			EventSystem.new(data).apply_choice(answer, s)
 			assert_true(MilitaryIndex.is_dead(s, OLD_MAN), said)
-			assert_eq(s.military_cohorts[cohort].dead, 1, said)
+			assert_eq(s.force.military_cohorts[cohort].dead, 1, said)
 			assert_eq(StateRules.broken(data, s), [] as Array[String], said)
 			assert_eq(TickEngine.new(data).resolve_day(s).status, "complete", said)
 
@@ -1092,9 +1092,9 @@ func test_the_last_night_holds_wherever_the_war_left_malvern() -> void:
 func __take(s: GameState, lost: Array[MenMove.OfCohort]) -> PrisonerSystem.Captured:
 	SuiteData.let_go_of(data, s, OLD_MAN)   # as in a reign from before the story kept its people (StoryPeople)
 	var raiders := data.resolve_realm("raider_realm")
-	var foe: String = s.army_roster.keys().filter(func(c: String) -> bool:
+	var foe: String = s.force.army_roster.keys().filter(func(c: String) -> bool:
 		return ArmySystem.realm_of(data, c, s) == raiders and MilitaryRoster.fit(s, c) > 100)[0]
-	s.foes[foe] = ArmySystem.starting_state(data, s.army_roster[foe], s)
+	s.foes[foe] = ArmySystem.starting_state(data, s.force.army_roster[foe], s)
 	return BattleCaptives._take(data, s, PrisonerSystem.Capture.new("taken", 900001, {foe: 1}, lost, "taken"))
 
 ## The three answers cost what §6b says: the one read out in the hall is paid

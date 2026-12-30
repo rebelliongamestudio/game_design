@@ -11,11 +11,15 @@ extends RefCounted
 ## and an aliased row (the player's treasury)
 ## has no copy at all — it reads and writes the metric. Kernel-pure.
 
+const UNSAID := -1
+
 ## Move a numeric field by delta, clamped to the schema range. Refuses an
 ## unlisted path, an enum, or an empty reason: the change it returns then says
 ## why (Change.OfWorld.refused) and moved nothing. `by_king`: his own order or answer (Purses).
+## `serving`: how many of the people at `path` are in the ranks or a captor's hands (MilitaryCohort.held_at). None of them
+## is there to be lost, so whoever takes people away must say it.
 static func apply(data: DataRepository, state: GameState, path: String, delta: float,
-		reason: Variant, source: String, by_king := false) -> Change.OfWorld:
+		reason: Variant, source: String, by_king := false, serving := UNSAID) -> Change.OfWorld:
 	var resolved := WorldField.resolve(data, path)
 	var row := WorldField.schema_for(data, resolved)
 	if row == null:
@@ -31,7 +35,7 @@ static func apply(data: DataRepository, state: GameState, path: String, delta: f
 	if alias != "":
 		var key := row.alias_scale_key
 		var scale := data.bal(key) if key != "" else 1.0
-		var out := apply(data, state, alias, delta * scale, reason, source, by_king)
+		var out := apply(data, state, alias, delta * scale, reason, source, by_king, serving)
 		if not out.moved():
 			return out
 		return __told(resolved, out.delta / scale, float(out.value) / scale, reason, source)
@@ -41,8 +45,10 @@ static func apply(data: DataRepository, state: GameState, path: String, delta: f
 	var target := clampf(float(current) + delta, row.lowest, row.highest)
 	if row.type == "int":
 		target = roundf(target)
-	if population.size() == 4 and population[0] == "economy" and population[1] == "provinces" and population[3] in WorldField.PEOPLE:
-		if int(target) < MilitaryCohort.held_from(state, population[2], population[3]):
+	if population.size() == 4 and population[0] == "economy" and population[1] == "provinces" and population[3] in WorldField.PEOPLE and delta < 0.0:
+		if serving == UNSAID:
+			push_error("WorldLedger: people are taken from %s, and nobody said how many of them serve" % resolved)
+		if serving == UNSAID or int(target) < serving:
 			return Change.OfWorld.refusal(Msg.make("world.refused.reserved_personnel"))
 	var applied := target - float(current)
 	_write(state, resolved, target, applied, reason, by_king)

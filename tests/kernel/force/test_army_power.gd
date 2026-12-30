@@ -106,7 +106,7 @@ func test_a_lone_kind_is_average() -> void:
 			fleets.append(r)
 	assert_gt(fleets.size(), 0, "the player's realm has a fleet")
 	for i in range(1, fleets.size()):
-		s.army_roster.erase(String(fleets[i]["regiment_code"]))
+		s.force.drop_unit(String(fleets[i]["regiment_code"]))
 		s.regiments.erase(String(fleets[i]["regiment_code"]))
 	var lone_code: String = String(fleets[0]["regiment_code"])
 	# Differ the lone fleet's power from its starting value so the assertion
@@ -158,7 +158,7 @@ func test_power_reads_the_ground_the_regiment_stands_on_now() -> void:
 	var moved := ArmyPower.power(repo, s, code, "defend")
 	# The same unit quartered there by the roster, with the same state.
 	var s2 := SuiteData.campaign(repo, 7)
-	var row2 := Unit.edit_of(s2, code)
+	var row2 := s2.force.unit_to_write(code)
 	row2.x = at.x
 	row2.y = at.y
 	s2.regiments.erase(code)   # no record: it stands where the roster quarters it
@@ -186,7 +186,7 @@ func test_archers_alone_on_hills_by_the_terrain_table() -> void:
 	var r := SuiteData.repo()
 	var s := SuiteData.campaign(r, 7)
 	var code: String = _land_codes()[0]
-	var row := Unit.edit_of(s, code)
+	var row := s.force.unit_to_write(code)
 	for arm in ["infantry", "cavalry", "artillery", "fleet"]:
 		row.set_men(arm, 0)
 	row.archers = 800
@@ -207,7 +207,7 @@ func test_fit_permille_and_power_count_the_dead() -> void:
 	var code: String = _land_codes()[0]
 	# a regiment of exactly 1000 heads, whatever the pack gave it (the
 	# campaign's own roster row: the kernel reads the state's)
-	var reg := Unit.edit_of(s, code)
+	var reg := s.force.unit_to_write(code)
 	for arm: String in repo.arms:
 		reg.set_men(arm, 0)
 	reg.infantry = 1000

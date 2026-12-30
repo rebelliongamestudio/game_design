@@ -280,7 +280,7 @@ func test_a_regiment_without_living_men_defends_nothing() -> void:
 	_foe_in(province)
 	var code := _crown_regiment_in(province)
 	for id: String in UnitRoster.cohort_ids_of(s, code):
-		var cohort := StateRecord.edit(s.military_cohorts, id) as MilitaryCohort
+		var cohort := s.force.cohort_to_write(id)
 		cohort.fit = 0
 		cohort.wounded = 0
 	HouseMen.step_day(data, s)
@@ -477,7 +477,7 @@ func test_a_foe_without_men_does_not_count() -> void:
 	_foe_in(_harrow_province())
 	for code: String in s.foes:
 		for id: String in UnitRoster.cohort_ids_of(s, code):
-			var cohort := StateRecord.edit(s.military_cohorts, id) as MilitaryCohort
+			var cohort := s.force.cohort_to_write(id)
 			cohort.fit = 0
 			cohort.wounded = 0
 	HouseMen.step_day(data, s)

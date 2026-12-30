@@ -67,9 +67,9 @@ func _stand(f: Dictionary, code: String, at: Vector2i) -> void:
 
 func _foot(f: Dictionary, code: String, men: int) -> void:
 	for arm: String in f.repo.arms:
-		Unit.edit_of(f.state, code).set_men(arm, 0)
-	Unit.edit_of(f.state, code).is_royal = false
-	Unit.edit_of(f.state, code).infantry = men
+		f.state.force.unit_to_write(code).set_men(arm, 0)
+	f.state.force.unit_to_write(code).is_royal = false
+	f.state.force.unit_to_write(code).infantry = men
 	assert_true(Personnel.replace(f.repo, f.state, code, men).is_ok())
 
 
@@ -130,7 +130,7 @@ func test_a_small_and_a_large_unit_close_into_contact_and_stay_there() -> void:
 func test_a_seated_or_captured_unit_does_not_step() -> void:
 	var f := _fixture()
 	_stand(f, f.a, Vector2i(12000, 0))
-	var kingdom: String = f.state.army_roster[f.a].kingdom_code
+	var kingdom: String = f.state.force.army_roster[f.a].kingdom_code
 	for town: String in f.repo.burgs:
 		if ArmySeats.holds(f.repo, f.state, kingdom, town):
 			SuiteData.no_seats(f.state)

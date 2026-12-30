@@ -269,7 +269,7 @@ static func _hand_over(repo: DataRepository, state: GameState, id: String, reaso
 	var changes: Array[MenMove.OfCohort] = []
 	for code: String in defs:
 		for cohort_id: String in UnitRoster.cohort_ids_of(state, code):
-			var cohort: MilitaryCohort = state.military_cohorts[cohort_id]
+			var cohort: MilitaryCohort = state.force.military_cohorts[cohort_id]
 			for from: String in ["fit", "wounded"]:
 				if cohort.count_of(from) > 0:
 					changes.append(MenMove.OfCohort.new(cohort_id, from, "captured_current", cohort.count_of(from)))

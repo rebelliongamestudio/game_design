@@ -42,7 +42,7 @@ static func rows_for(repo: DataRepository, state: GameState, moves: Array[MenMov
 	# family -> "cause|kind" -> heads
 	var tally: Dictionary = {}
 	for move in moves:
-		var cohort: MilitaryCohort = state.military_cohorts.get(move.cohort_id)
+		var cohort: MilitaryCohort = state.force.military_cohorts.get(move.cohort_id)
 		var cause: String = CAUSES.get(move.to, "")
 		if cohort == null or cohort.identity != "noble" or cause == "" or cohort.family_name == "" or not move.from in ["fit", "wounded"]:
 			continue

@@ -101,14 +101,14 @@ func test_reserved_gold_and_foreign_realm_cannot_fund_or_receive_task() -> void:
 	assert_ne(actions.validate(_request(f, "reserved"), f.state), Msg.ok())
 	Purses.let_go(f.state, "a promise")
 	f.state.metrics.treasury = 100
-	Unit.edit_of(f.state, f.a).kingdom_code = f.repo.resolve_realm("raider_realm")
+	f.state.force.unit_to_write(f.a).kingdom_code = f.repo.resolve_realm("raider_realm")
 	assert_ne(actions.validate(_request(f, "foreign"), f.state), Msg.ok())
 
 func test_receipt_rejects_a_changed_realm() -> void:
 	var f := _fixture()
 	WarrantGiven.give(f.repo, f.state, _request(f, "sent"))
 	assert_eq(f.state.battle.unit_tasks[f.a].orders.sent.status, "pending")
-	Unit.edit_of(f.state, f.a).kingdom_code = f.repo.resolve_realm("raider_realm")
+	f.state.force.unit_to_write(f.a).kingdom_code = f.repo.resolve_realm("raider_realm")
 	assert_eq(BattleTaskSystem.deliver_task(f.repo, f.state, "sent").status, "invalid")
 
 func test_non_text_request_ids_are_refused_without_mutation() -> void:
@@ -184,7 +184,7 @@ func test_a_cancellations_receipt_rechecks_control() -> void:
 		var f := _fixture()
 		WarrantGiven.give(f.repo, f.state, _cancel(f, problem))
 		match problem:
-			"foreign": Unit.edit_of(f.state, f.a).kingdom_code = f.repo.resolve_realm("raider_realm")
+			"foreign": f.state.force.unit_to_write(f.a).kingdom_code = f.repo.resolve_realm("raider_realm")
 			"missing": f.state.regiments.erase(f.a)
 			"battle": Battle.take_off(f.state, Battle.ids(f.state))
 		assert_eq(BattleTaskSystem.deliver_task(f.repo, f.state, problem).status, "invalid")

@@ -20,8 +20,8 @@ func _fixture(survivor: int) -> Dictionary:
 		e.x_m = at[code].x
 		e.y_m = at[code].y
 		assert_true(Personnel.replace(repo, state, code, 40).is_ok())
-		var cohort := String(state.military_rosters[code].cohort_ids.back())
-		(StateRecord.edit(state.military_cohorts, cohort) as MilitaryCohort).identity = "noble"
+		var cohort := String(state.force.military_rosters[code].cohort_ids.back())
+		state.force.cohort_to_write(cohort).identity = "noble"
 		if Units.is_foe(state, code):
 			e.received_laws["ransom"] = LawVersion.new("execute", 99)
 		else:
@@ -46,7 +46,7 @@ func _fixture(survivor: int) -> Dictionary:
 	return {"repo": repo, "state": state, "p1": p1, "p2": p2, "f1": f1, "f2": f2}
 
 func _cohort(f: Dictionary, source: String) -> String:
-	return String(f.state.military_rosters[source].cohort_ids.back())
+	return String(f.state.force.military_rosters[source].cohort_ids.back())
 
 func _request(f: Dictionary, holder: String, source: String, id := "scope") -> PrisonerSystem.Capture:
 	return PrisonerSystem.Capture.new(id, f.state.battle.battles[0].id, {holder: 1},
@@ -113,7 +113,7 @@ func test_named_custody_uses_its_assigned_holder_instead_of_another_receiver() -
 		person.category = "noble"
 		person.kingdom = ArmySystem.realm_of(f.repo, f.f1, f.state)
 		f.state.people.add_person(person.id, person)
-		var cohort := StateRecord.edit(f.state.military_cohorts, _cohort(f, f.f1)) as MilitaryCohort
+		var cohort: MilitaryCohort = f.state.force.cohort_to_write(_cohort(f, f.f1))
 		cohort.person_id = person.id
 		cohort.initial = 1
 		cohort.fit = 1

@@ -76,22 +76,22 @@ func test_the_caches_that_are_not_saved_start_empty() -> void:
 
 
 func _military(s: GameState) -> String:
-	return JSON.stringify([StateRecord.save_table(s.military_cohorts),
-		StateRecord.save_table(s.military_rosters)]).sha256_text()
+	return JSON.stringify([StateRecord.save_table(s.force.military_cohorts),
+		StateRecord.save_table(s.force.military_rosters)]).sha256_text()
 
 
 ## Some writes to both tables of records and a copied field, as a transaction makes them.
 func _write(work: GameState) -> void:
-	var ids: Array = work.military_cohorts.keys()
-	var c := work.military_cohorts[ids[0]].clone()
+	var ids: Array = work.force.military_cohorts.keys()
+	var c := work.force.military_cohorts[ids[0]].clone()
 	c.fit += 1
 	c.initial += 1
-	work.military_cohorts[ids[0]] = c
-	work.military_cohorts.erase(ids[1])
-	work.military_cohorts["test:new"] = c.clone()
-	var code: String = work.military_rosters.keys()[0]
-	UnitRoster.edit_of(work, code).add_cohort("test:new")
-	UnitRoster.edit_of(work, code).appoint(1, "", "", "test")
+	work.force.put_cohort(ids[0], c)
+	work.force.drop_cohort(ids[1])
+	work.force.put_cohort("test:new", c.clone())
+	var code: String = work.force.military_rosters.keys()[0]
+	work.force.roster_to_write(code).add_cohort("test:new")
+	work.force.roster_to_write(code).appoint(1, "", "", "test")
 	work.metrics["treasury"] = 0.0
 
 
@@ -100,7 +100,7 @@ func test_an_uncommitted_transaction_changes_nothing() -> void:
 	var before := SaveLoad.state_hash(s)
 	var tx := StateTx.begin(s)
 	_write(tx.work)
-	tx.work.military_cohorts.clear()
+	tx.work.force.military_cohorts.clear()
 	tx.rollback()
 	assert_eq(SaveLoad.state_hash(s), before)
 
@@ -122,11 +122,11 @@ func test_a_copy_has_its_own_tables_of_the_same_records() -> void:
 		if s.get(field) is Dictionary or s.get(field) is Array:   # a field that is one record has no table
 			assert_false(is_same(c.get(field), s.get(field)), field)
 		assert_eq(c.get(field), s.get(field), field + ": the records themselves")
-	var code: String = s.military_rosters.keys()[0]
-	UnitRoster.edit_of(c, code).add_cohort("x")
-	assert_false("x" in s.military_rosters[code].cohort_ids)
-	UnitRoster.edit_of(s, code).add_cohort("y")
-	assert_false("y" in c.military_rosters[code].cohort_ids, "and the original leaves the copy alone")
+	var code: String = s.force.military_rosters.keys()[0]
+	c.force.roster_to_write(code).add_cohort("x")
+	assert_false("x" in s.force.military_rosters[code].cohort_ids)
+	s.force.roster_to_write(code).add_cohort("y")
+	assert_false("y" in c.force.military_rosters[code].cohort_ids, "and the original leaves the copy alone")
 
 
 func test_a_commit_is_counted() -> void:
@@ -142,7 +142,7 @@ func test_a_commit_keeps_the_records_and_the_fields_named() -> void:
 	var tx := StateTx.begin(s)
 	_write(tx.work)
 	var written := _military(tx.work)
-	tx.commit(["military_cohorts", "military_rosters"], ["metrics"])
+	tx.commit([], ["metrics"])
 	assert_eq(_military(s), written)
 	assert_ne(float(s.metrics["treasury"]), 0.0, "metrics was not named")
 
@@ -196,7 +196,7 @@ func test_an_outer_rollback_undoes_an_inner_commit() -> void:
 	var outer := StateTx.begin(s)
 	var inner := StateTx.begin(outer.work)
 	_write(inner.work)
-	inner.commit(["military_cohorts", "military_rosters"], ["metrics"])
+	inner.commit([], ["metrics"])
 	outer.rollback()
 	assert_eq(_military(s), before)
 
@@ -204,28 +204,27 @@ func test_an_outer_rollback_undoes_an_inner_commit() -> void:
 func test_an_inner_rollback_keeps_the_outer_writes() -> void:
 	var s := Corpus.build("opening")
 	var outer := StateTx.begin(s)
-	var code: String = s.military_rosters.keys()[0]
-	UnitRoster.edit_of(outer.work, code).add_cohort("outer")
+	var code: String = s.force.military_rosters.keys()[0]
+	outer.work.force.roster_to_write(code).add_cohort("outer")
 	var kept := _military(s)
 	var inner := StateTx.begin(outer.work)
 	_write(inner.work)
 	inner.rollback()
 	assert_eq(_military(s), kept)
-	outer.commit(["military_rosters"])
-	assert_true("outer" in s.military_rosters[code].cohort_ids)
+	outer.commit([])
+	assert_true("outer" in s.force.military_rosters[code].cohort_ids)
 
 
 func test_a_rollback_refreshes_the_person_index() -> void:
 	var s := Corpus.build("opening")
-	var c: MilitaryCohort = s.military_cohorts.values()[0].clone()
+	var c: MilitaryCohort = s.force.military_cohorts.values()[0].clone()
 	c.id = "test:named"
 	c.person_id = "test:person"
-	MilitaryIndex.cohorts_of(s, "test:person")   # built
+	s.force.cohorts_of("test:person")   # built
 	var tx := StateTx.begin(s)
-	tx.work.military_cohorts[c.id] = c
-	MilitaryIndex.added(tx.work, c.id)
+	tx.work.force.put_cohort(c.id, c)
 	tx.rollback()
-	assert_eq(MilitaryIndex.cohorts_of(s, "test:person"), [])
+	assert_eq(s.force.cohorts_of("test:person"), [])
 
 
 ## A transaction copies through GameState.copy, never through the save format.

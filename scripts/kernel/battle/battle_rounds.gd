@@ -174,13 +174,13 @@ static func __plan_group(repo: DataRepository, state: GameState, codes: Array, l
 	var total_fit := 0
 	for code: String in codes:
 		var entry := Units.record(state, code)
-		if entry == null or not state.military_rosters.has(code):
+		if entry == null or not state.force.military_rosters.has(code):
 			return {"error": Msg.diag("battle_system.battle_participant_no_active_personnel", {"detail": code})}
-		var ids: Array = state.military_rosters[code].cohort_ids
+		var ids: Array = state.force.military_rosters[code].cohort_ids
 		if ids.is_empty():
 			return {"error": Msg.diag("battle_system.battle_participant_no_personnel_cohorts", {"detail": code})}
 		for id: String in ids:
-			if not state.military_cohorts.has(id):
+			if not state.force.military_cohorts.has(id):
 				return {"error": Msg.diag("battle_system.battle_participant_missing_personnel_cohort", {"detail": id})}
 		var fit := MilitaryRoster.fit(state, code)
 		fits.append(fit)
@@ -233,7 +233,7 @@ static func _take_men(repo: DataRepository, state: GameState, battle: Battle, id
 		return true
 	if not MilitaryRoster.transfer_units(repo, state, id, orders, reason).is_ok():
 		return false
-	var charged := FamilyLosses.consume(repo, state, id, state.military_events[id].moves,
+	var charged := FamilyLosses.consume(repo, state, id, state.force.military_events[id].moves,
 		{"place": MapManors.field_label(repo, state, battle.town, battle.at()), "order": order})
 	if charged.is_ok() and not battle.book.family_loss_ids.has(id):
 		battle.book.family_loss_ids.append(id)
@@ -261,7 +261,7 @@ static func _apply_round(repo: DataRepository, state: GameState, codes_att: Arra
 		"tier": tier.to_dict(), "reason": reason}
 	var repeated := PersonnelReceipt.repeated(state, event_id, request)
 	if repeated != null:
-		return state.military_events[event_id].losses.duplicate(true) if repeated.is_ok() else {"error": repeated.error}
+		return state.force.military_events[event_id].losses.duplicate(true) if repeated.is_ok() else {"error": repeated.error}
 	var out: Dictionary = {}
 	var orders: Array[MenMove.OfUnit] = []
 	for side: String in Battle.SIDES:

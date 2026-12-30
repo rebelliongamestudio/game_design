@@ -22,7 +22,7 @@ func before_each() -> void:
 	state.day = 1
 	state.metrics["legitimacy"] = 50.0
 	state.army.conduct_marks.clear()
-	state.men_marks.clear()
+	state.force.men_marks.clear()
 	state.army.grievance.clear()
 	Regiment.edit_of(state, code).house_service.house = MapManors.crown(state)   # the king's own: his name pays
 	_put(code, 20, 50, 50)
@@ -259,7 +259,7 @@ func test_havoc_spreads_unless_forbidden() -> void:
 	# no_havoc on: only the first
 	state.metrics["legitimacy"] = 50.0
 	state.army.conduct_marks.clear()
-	state.men_marks.clear()
+	state.force.men_marks.clear()
 	Regiment.edit_of(state, code).provisions.forage = ""
 	Regiment.edit_of(state, other).provisions.forage = ""
 	_law(code, "no_havoc", "on")
