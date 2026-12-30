@@ -332,7 +332,7 @@ func execute(req: ActionRequest, state: GameState) -> OrderOutcome:
 	var named: Variant = rule.named()   # the order's name, a message
 	var untouched: Dictionary[String, int] = {}
 	if OS.is_debug_build() and given != null and given.may_fail():
-		untouched = state.fingerprints()
+		untouched = state.fingerprints(false, false)
 	var cost := given.price() if given != null else rule.gold_cost(data)
 	if cost > 0.0:
 		_apply(state, effects, "treasury", -cost, Msg.make("outcome.paid_for", {"action_label": named}))
@@ -346,8 +346,8 @@ func execute(req: ActionRequest, state: GameState) -> OrderOutcome:
 		given.effects = effects
 		given.carry_out()
 		if not Msg.is_ok(given.failed):
-			assert(given.may_fail() and state.changed_since(untouched).is_empty(), "%s failed and has changed %s (CrownOrder.may_fail)"
-				% [req.action_code, state.changed_since(untouched)])
+			assert(given.may_fail() and state.changed_since(untouched, false).is_empty(), "%s failed and has changed %s (CrownOrder.may_fail)"
+				% [req.action_code, state.changed_since(untouched, false)])
 			return OrderOutcome.refused(req.action_code, given.failed)
 		sig_params = given.judged
 	match req.action_code:

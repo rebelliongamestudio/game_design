@@ -691,14 +691,16 @@ const OBJECTS: Array[String] = ["rng", "characters", "factions"]
 ## seal). Read from the live values, with nothing copied. An object hashes by
 ## identity, so the fields that hold objects hash each one's own fingerprint().
 ## With `known`, a record nobody has taken to write since it was last read keeps the hash it had
-## then (StateRecord.fingerprint_table).
-func fingerprints(known := false) -> Dictionary[String, int]:
+## then (StateRecord.fingerprint_table). A look in the middle of a step does not `remember`: else a record written
+## without a mark (StateRecord.touch) before it would pass the seal.
+func fingerprints(known := false, remember := true) -> Dictionary[String, int]:
 	var out: Dictionary[String, int] = {}
 	for p: Dictionary in get_property_list():
 		var name: String = p["name"]
 		if p["usage"] & PROPERTY_USAGE_SCRIPT_VARIABLE and not name in UNSAVED:
 			out[name] = 0 if name in OBJECTS \
-				else StateRecord.fingerprint_table(get(name), known) if name in RECORDS else hash(get(name))
+				else hash(get(name)) if not name in RECORDS \
+				else StateRecord.fingerprint_table(get(name), known) if remember else StateRecord.fingerprint_of(get(name))
 	out["rng"] = rng.fingerprint() if rng != null else 0
 	var parts: Array = []
 	for id: Variant in characters:
@@ -713,9 +715,9 @@ func fingerprints(known := false) -> Dictionary[String, int]:
 	return out
 
 ## The saved fields that differ from what `fingerprints` said before, by name.
-func changed_since(before: Dictionary[String, int]) -> Array[String]:
+func changed_since(before: Dictionary[String, int], remember := true) -> Array[String]:
 	var out: Array[String] = []
-	var now := fingerprints()
+	var now := fingerprints(false, remember)
 	for field in now:
 		if now[field] != before.get(field):
 			out.append(field)
