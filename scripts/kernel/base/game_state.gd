@@ -470,7 +470,7 @@ var resume_speed := 0
 ## A save is read only by the version that wrote it (#2289). Whoever changes what a save holds, a field more,
 ## fewer, renamed or meaning something else, raises this in the same pull request and writes no conversion. What
 ## `from_dict` still converts of versions before 16 is for no save that loads, and goes.
-const SAVE_VERSION := 22
+const SAVE_VERSION := 23
 ## The oldest save this build loads.
 const MIN_SAVE_VERSION := SAVE_VERSION
 ## The flag by which the story said, before version 13, that somebody was held -> whom.

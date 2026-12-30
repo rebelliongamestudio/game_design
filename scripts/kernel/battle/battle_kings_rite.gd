@@ -96,7 +96,7 @@ static func struck(state: GameState, battle: Battle) -> bool:
 static func perform(repo: DataRepository, state: GameState, battle: Battle, asked: BattleRite.Choice, choice: String) -> BattleNews.Rite:
 	if choice == PASS:
 		return null
-	var effects: Array = []
+	var effects: Array[BattleRite.Moved] = []
 	var man := choice.trim_prefix(RAISE) if choice.begins_with(RAISE) else ""
 	if man != "":
 		__raise(repo, state, battle, man, effects)
@@ -109,14 +109,14 @@ static func perform(repo: DataRepository, state: GameState, battle: Battle, aske
 	var done := BattleRite.KingsRite.new()
 	done.kind = "raise" if man != "" else choice
 	done.man = man
-	done.effects = effects.duplicate(true)
+	done.effects = BattleRite.Moved.copies_of(effects)
 	battle.talk.rites.king = done
 	var line := __line(state, battle, asked.token, done.kind, man, effects)
 	BattleReport.note(battle, [line])
 	return line
 
 
-static func __line(state: GameState, battle: Battle, token: String, rite: String, man: String, effects: Array) -> BattleNews.Rite:
+static func __line(state: GameState, battle: Battle, token: String, rite: String, man: String, effects: Array[BattleRite.Moved]) -> BattleNews.Rite:
 	var line := BattleNews.Rite.new(STEP, battle.id, BattleNews.Field.of(battle))
 	line.token = token
 	line.crown_side = BattleParley.crown_side(state, battle)
@@ -144,10 +144,12 @@ static func settle_banner(repo: DataRepository, state: GameState, battle: Battle
 	if not banner_flies(battle) or winner == "" \
 			or battle.side(winner).counted().any(func(code: String) -> bool: return state.regiments.has(code)):
 		return []
-	var effects: Array = []
+	var effects: Array[BattleRite.Moved] = []
 	var token := "banner:%d" % battle.id
-	BattleParley.charge_court(repo, state, token, Msg.make("battle.reason.rite_banner_lost"),
-		{"legitimacy": -int(repo.bal("rite_banner_lost_legitimacy")), "every": -int(repo.bal("rite_banner_lost_opinion"))}, effects)
+	var price := CourtPrice.new()
+	price.legitimacy = -int(repo.bal("rite_banner_lost_legitimacy"))
+	price.every = -int(repo.bal("rite_banner_lost_opinion"))
+	BattleParley.charge_court(repo, state, token, Msg.make("battle.reason.rite_banner_lost"), price, effects)
 	var line := __line(state, battle, token, BANNER_LOST, "", effects)
 	line.crown_side = BattleParley.other_side(winner)
 	return [line]
@@ -164,7 +166,7 @@ static func fold(survivor: Battle, gone: Battle) -> void:
 
 ## The tails are cut from the man's pennon: his regard and his house's, his prestige, his unit's
 ## heart, and the envy of those who stand as high.
-static func __raise(repo: DataRepository, state: GameState, battle: Battle, man: String, effects: Array) -> void:
+static func __raise(repo: DataRepository, state: GameState, battle: Battle, man: String, effects: Array[BattleRite.Moved]) -> void:
 	var c: Character = state.characters[man]
 	var crown := BattleParley.crown_side(state, battle)
 	var envious := slighted(repo, state, battle, man)
@@ -176,7 +178,7 @@ static func __raise(repo: DataRepository, state: GameState, battle: Battle, man:
 			BattleParley.move_opinion(state, id, int(repo.bal("rite_raise_house_opinion")), raised, effects)
 	var prestige := int(repo.bal("rite_raise_prestige"))
 	c.change_attribute("prestige", prestige, raised, state.tick)
-	effects.append({"kind": "prestige", "who": man, "delta": prestige, "reason": raised})
+	effects.append(BattleRite.Moved.of(BattleRite.Moved.PRESTIGE, man, prestige, raised))
 	BattleParley.move_morale(state, [BattleParley.unit_of(state, battle, crown, man)], int(repo.bal("rite_raise_morale")), raised, effects)
 	var passed := Msg.make("battle.reason.rite_slighted", {"character": man})
 	for id: String in envious:
@@ -184,36 +186,38 @@ static func __raise(repo: DataRepository, state: GameState, battle: Battle, man:
 
 
 ## The men kneel and pray: they and the church take heart from it, and the enemy has the first blow.
-static func __pray(repo: DataRepository, state: GameState, battle: Battle, token: String, effects: Array) -> void:
+static func __pray(repo: DataRepository, state: GameState, battle: Battle, token: String, effects: Array[BattleRite.Moved]) -> void:
 	var crown := BattleParley.crown_side(state, battle)
 	var prayed := Msg.make("battle.reason.rite_prayed")
 	BattleParley.move_morale(state, battle.side(crown).codes(), prayer_morale(repo, state), prayed, effects)
 	var church := WorldLedger.apply(repo, state, "metrics.church_opinion", repo.bal("rite_pray_church"), prayed, token)
 	if church.moved():
-		effects.append({"kind": "church", "who": repo.resolve_realm("player_realm"), "delta": roundi(church.delta), "reason": prayed})
+		effects.append(BattleRite.Moved.of(BattleRite.Moved.CHURCH, repo.resolve_realm("player_realm"), roundi(church.delta), prayed))
 	__first_round(repo, state, battle, token, int(repo.bal("rite_pray_foe_permille")), Msg.make("battle.reason.rite_first_blow"))
 
 
 ## The royal banner goes up: every man takes heart, and loses it more slowly to the end
 ## of the battle (morale_decay_permille). The price is due if the field is lost (settle_banner).
-static func __unfurl(repo: DataRepository, state: GameState, battle: Battle, effects: Array) -> void:
+static func __unfurl(repo: DataRepository, state: GameState, battle: Battle, effects: Array[BattleRite.Moved]) -> void:
 	BattleParley.move_morale(state, battle.side(BattleParley.crown_side(state, battle)).codes(),
 		int(repo.bal("rite_banner_morale")), Msg.make("battle.reason.rite_banner"), effects)
 
 
 ## The word is given before the heralds are back: the enemy is unready, his hosts never talk
 ## with the crown again, and the honour of it is the crown's to lose.
-static func __strike(repo: DataRepository, state: GameState, battle: Battle, token: String, effects: Array) -> void:
+static func __strike(repo: DataRepository, state: GameState, battle: Battle, token: String, effects: Array[BattleRite.Moved]) -> void:
 	var crown := BattleParley.crown_side(state, battle)
 	var reason := Msg.make("battle.reason.rite_struck")
 	battle.side(crown).order = Battle.Order.new("attack", reason)
 	__first_round(repo, state, battle, token + __STRUCK, int(repo.bal("rite_strike_foe_permille")), reason)
-	BattleParley.charge_court(repo, state, token, reason, {"legitimacy": -int(repo.bal("rite_strike_legitimacy")),
-		"upright": -int(repo.bal("rite_strike_upright_opinion"))}, effects)
+	var price := CourtPrice.new()
+	price.legitimacy = -int(repo.bal("rite_strike_legitimacy"))
+	price.upright = -int(repo.bal("rite_strike_upright_opinion"))
+	BattleParley.charge_court(repo, state, token, reason, price, effects)
 	var realm := repo.resolve_realm("player_realm")
 	var chivalry := DevelopmentSystem.move(repo, state, realm, "chivalry", -int(repo.bal("rite_strike_chivalry")), reason)
 	if chivalry != null:
-		effects.append({"kind": "chivalry", "who": realm, "delta": int(chivalry.delta), "reason": reason})
+		effects.append(BattleRite.Moved.of(BattleRite.Moved.CHIVALRY, realm, int(chivalry.delta), reason))
 	for code: String in battle.side(BattleParley.other_side(crown)).units:
 		var row: Regiment = state.foes.get(code)
 		if row != null and state.ai_hosts.has(row.host):

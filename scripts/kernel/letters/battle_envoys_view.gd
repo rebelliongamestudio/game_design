@@ -37,8 +37,7 @@ static func result(repo: DataRepository, state: GameState, talk: BattleNews.Talk
 		"days": int(repo.bal("parley_truce_days"))}) if out.over else __parted("battle.envoys.parted.", talk, {"character": talk.enemy})]
 	out.crown = BattlePresentation.man_view(repo, state, talk.crown)
 	out.enemy = BattlePresentation.man_view(repo, state, talk.enemy)
-	for row: Dictionary in talk.effects:
-		out.effects.append(BattleView.Moved.of(row))
+	out.effects = BattleRite.Moved.copies_of(talk.effects)
 	return out
 
 
@@ -118,10 +117,10 @@ static func __option(repo: DataRepository, state: GameState, battle: Battle, hos
 ## What `outcome` costs the king at court, as messages: what BattleEnvoys charges him.
 static func __price(repo: DataRepository, outcome: String) -> Array:
 	var court := BattleEnvoys.court_price(repo, outcome)
-	if court.is_empty():
+	if court.is_nothing():
 		return []
 	return [Msg.make("battle.envoys.price." + ("left" if outcome == BattleEnvoys.CROWN_LEAVES else "paid"),
-		{"legitimacy": -int(court["legitimacy"]), "bold": -int(court["bold"]), "cautious": int(court["cautious"])})]
+		{"legitimacy": -court.legitimacy, "bold": -court.bold, "cautious": court.cautious})]
 
 
 ## The men of `side` as the crown knows them (KnownStrength).

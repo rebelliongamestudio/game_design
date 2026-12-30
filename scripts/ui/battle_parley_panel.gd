@@ -351,7 +351,7 @@ func show_result(duel: BattleView.Duel) -> void:
 			"character_to": crown_id, "place": _place()}))
 	else:
 		lines.append(Words.say(session.kernel.names, "ui.battle.parley.no_duel"))
-	lines.append_array(__effect_lines(duel.effects.filter(func(e: BattleView.Moved) -> bool:
+	lines.append_array(__effect_lines(duel.effects.filter(func(e: BattleRite.Moved) -> bool:
 		return duel.winner == "" or not __is_of_winning(e))))
 	%Call.text = "\n".join(lines)
 	show_status("")
@@ -363,12 +363,12 @@ func show_result(duel: BattleView.Duel) -> void:
 	show()
 
 ## Whether `e` came of the duel being won or lost, which the outcome's first line says.
-static func __is_of_winning(e: BattleView.Moved) -> bool:
+static func __is_of_winning(e: BattleRite.Moved) -> bool:
 	return Msg.key_of(e.reason) in ["battle.reason.duel_won", "battle.reason.duel_lost"]
 
 ## `effects` under their reasons: each reason once, on a line (none with `reasoned` false: the line above says
 ## it), and under it what it moved, the regiments and the people who moved alike together.
-func __effect_lines(effects: Array[BattleView.Moved], reasoned := true) -> PackedStringArray:
+func __effect_lines(effects: Array[BattleRite.Moved], reasoned := true) -> PackedStringArray:
 	var reasons: Array = []
 	for e in effects:
 		if not reasons.has(e.reason):
@@ -378,7 +378,7 @@ func __effect_lines(effects: Array[BattleView.Moved], reasoned := true) -> Packe
 		if reasoned:
 			out.append(__words(reason))
 		var moved := PackedStringArray()
-		for alike: Array[BattleView.Moved] in __alike(effects.filter(func(e: BattleView.Moved) -> bool: return e.reason == reason)):
+		for alike: Array[BattleRite.Moved] in __alike(effects.filter(func(e: BattleRite.Moved) -> bool: return e.reason == reason)):
 			moved.append(__moved(alike))
 		moved = PackedStringArray(Array(moved).filter(func(line: String) -> bool: return line != ""))
 		if not moved.is_empty():
@@ -386,52 +386,52 @@ func __effect_lines(effects: Array[BattleView.Moved], reasoned := true) -> Packe
 	return out
 
 ## What moved alike, on one line.
-func __moved(alike: Array[BattleView.Moved]) -> String:
+func __moved(alike: Array[BattleRite.Moved]) -> String:
 	if alike.size() == 1:
 		return _effect_line(alike[0])
-	var told := {"n": alike.size(), "delta_signed": roundi(alike[0].delta)}
-	if alike[0].kind == "morale":
+	var told := {"n": alike.size(), "delta_signed": alike[0].delta}
+	if alike[0].kind == BattleRite.Moved.MORALE:
 		return __say("ui.battle.parley.effect_morale_many", told)
 	if alike.size() > MAX_NAMED:
 		return __say("ui.battle.parley.effect_opinion_count", told)
 	told.erase("n")   # they are named, not counted
-	told["items"] = alike.map(func(e: BattleView.Moved) -> Dictionary: return Msg.person(e.who))
+	told["items"] = alike.map(func(e: BattleRite.Moved) -> Dictionary: return Msg.person(e.who))
 	return __say("ui.battle.parley.effect_opinion_many", told)
 
 ## `effects` in their order, the regiments whose morale and the people whose opinion moved alike and
 ## for one reason together.
 static func __alike(effects: Array) -> Array:
 	var out: Array = []
-	for e: BattleView.Moved in effects:
-		var with: Array = out.filter(func(group: Array[BattleView.Moved]) -> bool:
-			return e.kind in ["morale", "opinion"] and group[0].kind == e.kind and group[0].delta == e.delta and group[0].reason == e.reason)
+	for e: BattleRite.Moved in effects:
+		var with: Array = out.filter(func(group: Array[BattleRite.Moved]) -> bool:
+			return e.kind in [BattleRite.Moved.MORALE, BattleRite.Moved.OPINION] and group[0].kind == e.kind and group[0].delta == e.delta and group[0].reason == e.reason)
 		if with.is_empty():
-			var group: Array[BattleView.Moved] = [e]
+			var group: Array[BattleRite.Moved] = [e]
 			out.append(group)
 		else:
 			with[0].append(e)
 	return out
 
 ## One effect: whose, what moved and by how much; "" for a fate, which its reason tells whole.
-func _effect_line(e: BattleView.Moved) -> String:
-	var p := {"delta_signed": roundi(e.delta)}
+func _effect_line(e: BattleRite.Moved) -> String:
+	var p := {"delta_signed": e.delta}
 	match e.kind:
-		"morale":
+		BattleRite.Moved.MORALE:
 			p["regiment"] = e.who
 			return Words.say(session.kernel.names, "ui.battle.parley.effect_morale", p)
-		"opinion":
+		BattleRite.Moved.OPINION:
 			p["character"] = e.who
 			return Words.say(session.kernel.names, "ui.battle.parley.effect_opinion", p)
-		"prestige":
+		BattleRite.Moved.PRESTIGE:
 			p["character"] = e.who
 			return Words.say(session.kernel.names, "ui.battle.parley.effect_prestige", p)
-		"gold":
+		BattleRite.Moved.GOLD:
 			return Words.say(session.kernel.names, "ui.battle.parley.effect_gold", p)
-		"legitimacy":
+		BattleRite.Moved.LEGITIMACY:
 			return Words.say(session.kernel.names, "ui.battle.parley.effect_legitimacy", p)
-		"church":
+		BattleRite.Moved.CHURCH:
 			return Words.say(session.kernel.names, "ui.battle.parley.effect_church", p)
-		"chivalry":
+		BattleRite.Moved.CHIVALRY:
 			return Words.say(session.kernel.names, "ui.battle.parley.effect_chivalry", p)
 	return ""
 

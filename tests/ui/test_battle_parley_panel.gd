@@ -74,8 +74,8 @@ func test_choosing_a_champion_shows_the_result_and_holds_the_clock() -> void:
 		duel.fate = fate
 		duel.effects.clear()
 		if fate != "unhorsed":
-			duel.effects.append(BattleView.Moved.of({"kind": fate, "who": loser.id, "delta": -1,
-				"reason": Msg.make("battle.reason.duel_fate", {"character": loser.id, "fate": fate})}))
+			duel.effects.append(BattleRite.Moved.of(fate, loser.id, -1,
+				Msg.make("battle.reason.duel_fate", {"character": loser.id, "fate": fate})))
 		parley.show_result(duel)
 		assert_string_contains(String((parley.find_child("Call", true, false) as Label).text),
 			tr("battle.duel.fate." + fate), "the loser's fate: " + fate)
@@ -514,7 +514,7 @@ static func _batch() -> KingReport.CustodyReading:
 ## A duel's view as the panel is handed it, with what it moved.
 static func _duel(row: Dictionary, effects: Array = []) -> BattleView.Duel:
 	var duel: BattleView.Duel = Rows.fill(BattleView.Duel.new(), row)
-	duel.effects.assign(effects.map(BattleView.Moved.of))
+	StateRecord.load_list(effects, duel.effects)
 	return duel
 
 

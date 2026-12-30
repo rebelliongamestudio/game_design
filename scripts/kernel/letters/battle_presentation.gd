@@ -157,8 +157,7 @@ static func duel_view(repo: DataRepository, state: GameState, battle: Battle) ->
 	view.crown = man_view(repo, state, duel.crown)
 	view.enemy = man_view(repo, state, duel.enemy)
 	view.fate = duel.fate
-	for row: Dictionary in duel.effects:
-		view.effects.append(BattleView.Moved.of(row))
+	view.effects = BattleRite.Moved.copies_of(duel.effects)
 	view.rite_waits = battle.talk.rites.pending != null
 	return view
 
