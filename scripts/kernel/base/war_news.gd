@@ -5,10 +5,6 @@ extends StateRecord
 ## whose it is.
 
 
-func _always() -> Array[String]:
-	return []
-
-
 func _as_saved(row: Dictionary) -> StateRecord:
 	if row.has("type"):
 		return HostNews.of_kind(String(row["type"]))

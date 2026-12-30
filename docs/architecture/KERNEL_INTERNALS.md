@@ -158,13 +158,26 @@ What the state keeps of one thing (a person, a regiment, a battle, a siege) is a
 object of a class that extends `StateRecord`. `GameState.RECORDS` names every field that holds
 some.
 
-A class names its saved fields in two lists, `_always` (in every save) and `_sometimes` (saved
-only when not at the value an untouched record has, or when `_hold` says so); `to_dict`, `read`,
-`clone`, `fingerprint` and the keys it does not know (`extra`) come from the base. To put one
-into the state:
+A class writes each field once. Every `var` is saved, copied and fingerprinted, in the order the
+class declares them, those of a class it extends first; `to_dict`, `read`, `clone`, `fingerprint`
+and the keys it does not know (`extra`) come from the base. A field that is something else stands
+under a heading, which holds to the next one:
 
-1. The class extends `StateRecord`: typed fields, the two lists, and the methods that read
-   or change it. `static func from_dict` and a typed `clone` are two lines each
+```gdscript
+class_name Siege extends StateRecord
+var town := ""
+var days := 0
+@export_group(UNLESS_AT_REST)   # saved only when not at the value an untouched record has, or held (`_hold`)
+var breach := 0
+```
+
+`FLAT_PARTS` and `SAVED_BY_HAND` are the other two. A misspelled heading does not compile, and a
+field that no save would carry is an error when the class is first used (`misnamed()`). So is a
+private `__` variable, which would be saved like any other: a cache goes into `state.cache`. Older
+classes name their fields in lists instead (`_always`, `_sometimes`, `_flat`); a class and the one
+it extends do it the same way. To put a record into the state:
+
+1. The class extends `StateRecord`: typed fields, and the methods that read or change it. `static func from_dict` and a typed `clone` are two lines each
    (`unit_roster.gd`). A field is saved as what it is: a flag as true or false, a number
    as a number. `read` also takes an old save's spelling of it (a flag as 0 or 1, or "0" or
    "1"; a number as text), as the type of the field. A saved form that is a different
@@ -191,8 +204,8 @@ into the state:
    saved and cloned with its owner, and written by the owner's methods, after the owner's
    `touch()`. A part that is null at rest needs `_new_part`.
    A *flat part* is a part whose keys lie in its owner's row instead of under a key of its
-   own, for a group of fields the save keeps flat (`_flat()` names its fields; the part's own
-   `_always` / `_sometimes` are its row keys). The class makes it with the record (Regiment's
+   own, for a group of fields the save keeps flat (under `FLAT_PARTS`; the part's own fields are
+   its row keys). The class makes it with the record (Regiment's
    groups), or leaves it null until the row holds any of its keys. A key claimed twice, by the owner and a flat part or by two flat
    parts, is an error when the class's plan is made (`clashes()`; `test_state_record.gd`
    checks every kernel record). How the save lies decides only `to_dict` and `read`, never
