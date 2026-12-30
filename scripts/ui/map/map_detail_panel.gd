@@ -1078,7 +1078,7 @@ func _give_order(request: ActionRequest) -> void:
 		for reason: Variant in outcome.reasons_under("intel"):
 			session.publish_news(reason)
 	else:
-		session.publish_news(CourtWords.done(session.kernel.data, session.kernel.state, request.action_code))
+		session.publish_news(CourtWords.done(session.kernel, request.action_code))
 
 
 func __say_refusal(refusal: Variant) -> void:

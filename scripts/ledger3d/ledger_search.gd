@@ -31,11 +31,11 @@ static func index(repo: DataRepository, state: GameState, ledger: LedgerAnswers,
 ## What a node is, in the player's words: its type's one-of-it name (`label_one`, else
 ## its label) in lower case; a type's own star is a "pool".
 static func kind_of(repo: DataRepository, id: String) -> String:
-	var row := Ledger.type_row(repo, Ledger.type_of(id))
+	var row := LedgerType.find(repo, LedgerType.id_of(id))
 	if id.begins_with("type:"):
 		return Words.say(repo, null, "ui.ledger.search.pool" if row != null and row.star == "pool" else "ui.ledger.search.type")
 	if row == null:
-		return Ledger.type_of(id)
+		return LedgerType.id_of(id)
 	return Words.text(repo, null, row.one()).to_lower()
 
 

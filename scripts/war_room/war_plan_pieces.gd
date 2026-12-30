@@ -20,9 +20,9 @@ func rebuild(state: GameState) -> void:
 
 ## The plans changed: a new piece built, a gone one freed, a changed arm or
 ## side rebuilt, every one stood at its place, faced and tagged.
-func update(state: GameState) -> void:
+func update(_state: GameState) -> void:
 	var keep: Dictionary = {}
-	var here := state.war_plans.pieces_in(_repo, _view.sheet_rect())
+	var here := _view.st.plans.paper().pieces_in(_repo, _view.sheet_rect())
 	for id: String in here:
 		var p := here[id]
 		keep[id] = true

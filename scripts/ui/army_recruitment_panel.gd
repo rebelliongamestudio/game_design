@@ -107,7 +107,7 @@ func _unhandled_input(event: InputEvent) -> void:
 func _next_id() -> String:
 	var id := ""
 	while id == "" or not session.kernel.muster.is_free(id):
-		id = "ui:%d:%d:%d" % [session.kernel.state.absolute_day(), session.kernel.state.recruitment_projects.size(), _serial]
+		id = "ui:%d:%d:%d" % [session.kernel.time.today(), session.kernel.state.recruitment_projects.size(), _serial]
 		_serial += 1
 	return id
 
@@ -125,7 +125,7 @@ func _selection_changed(_index: int) -> void:
 	var previous := _chosen(%Commander)
 	%Commander.clear()
 	for id in session.kernel.muster.commanders(_chosen(%Arm), code):
-		var person: Character = session.kernel.state.characters[id]
+		var person := session.kernel.people.person(id)
 		_add(%Commander, "%s · %s" % [Words.person_name(session.kernel.data, session.kernel.state, id), person.family_name], id)
 		if id == previous:
 			%Commander.select(%Commander.item_count - 1)

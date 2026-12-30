@@ -11,6 +11,27 @@ class Removal:
 	var cell := 0         ## the crown's legitimacy, 0 or less, for a cell
 	var exile := 0        ## the same for exile
 
+## The person `id`, a copy; null for nobody the realm knows.
+func person(id: String) -> Character:
+	var state := _state()
+	var who: Character = state.characters.get(id) if state != null else null
+	return who.clone() if who != null else null
+
+
+func has(id: String) -> bool:
+	return _state() != null and _state().characters.has(id)
+
+
+## Every person's id, the dead and the gone among them.
+func everybody() -> Array[String]:
+	return __ids(_state().characters.keys() if _state() != null else [])
+
+
+## The place the king stands in, "" with no reign.
+func king_is_at() -> String:
+	return _state().current_location if _state() != null else ""
+
+
 ## The ids of those at `place`, "" for where the king stands.
 func present(place := "") -> Array[String]:
 	var state := _state()
@@ -67,6 +88,11 @@ func removal_of(id: String) -> Removal:
 	out.cell = Punishments.legitimacy_of(_repo, state, id, Punishments.IMPRISON)
 	out.exile = Punishments.legitimacy_of(_repo, state, id, Punishments.EXILE)
 	return out
+
+
+## Whether the Spymaster looks into `id` now.
+func is_inquired_into(id: String) -> bool:
+	return _state().inquiry != null and _state().inquiry.who == id
 
 
 ## Whom the Spymaster looks into and when his letter comes, a message; asked while an inquiry stands.

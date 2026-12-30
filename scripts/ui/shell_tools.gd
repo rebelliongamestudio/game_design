@@ -403,7 +403,7 @@ func __open_ledger_on(flow: String) -> void:
 		toggle_ledger()
 	if not host.ledger_screen().visible:
 		return
-	var type := Ledger.type_row(host.session.kernel.data, flow)
+	var type := LedgerType.find(host.session.kernel.data, flow)
 	for c in host.session.kernel.data.ledger_clusters:
 		if type != null and c.cluster == type.cluster:
 			host.ledger_screen().set_lens(c.lens)

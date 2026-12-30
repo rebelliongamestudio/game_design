@@ -50,7 +50,7 @@ func test_an_id_is_named_when_it_is_shown() -> void:
 		label + " is not yours to command")
 	var cell: int = repo.manors.keys()[0]
 	assert_eq(Words.text(repo, state, Msg.make("order.refused.manor_outside_realm", {"manor": cell})),
-		MapManors.label_of(repo, cell) + " lies outside the realm")
+		ManorPlace.label_of(repo, cell) + " lies outside the realm")
 
 
 ## An enemy host is named by its role: the word, not the code, in every language.
@@ -799,7 +799,7 @@ func test_the_chinese_table_reads_its_lines_and_falls_back() -> void:
 	assert_eq(Words.say(null, null, "ui.settings.language", {"name": Words.say(null, null, "ui.settings.language_name")}), "语言：中文")
 	assert_eq(Words.text(null, null, Msg.make("words.days", {"n": 3})), "3 天")
 	assert_eq(Words.say(repo, null, "letter.label.good_a_month", {"good": "grain"}), "每月谷物")
-	assert_eq(Words.text(repo, null, MapEconomy.good_label(repo, "iron")), "铁")
+	assert_eq(Words.text(repo, null, GoodKind.label_of(repo, "iron")), "铁")
 	assert_eq(Words.text(null, null, Calendar.date_of_day(95)), "第 1 年夏季第 5 日")
 	TranslationServer.set_locale("xx")
 	assert_eq(Words.text(null, null, Calendar.date_of_day(95)), "Summer 5, Year 1", "no table: English")

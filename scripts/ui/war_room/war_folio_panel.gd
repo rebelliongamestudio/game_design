@@ -545,10 +545,10 @@ func _fill_formation() -> void:
 func _show_arm(arm: String) -> void:
 	_arm = arm
 	_set_apart(false)
-	(%TakeApart as Button).visible = WarFolio.modelled(session.kernel.data, arm) \
+	(%TakeApart as Button).visible = DrillKind.modelled(session.kernel.data, arm) \
 		and ResourceLoader.exists(WarExplode.parts_path(arm))
 	var fig: WarInkFigure = %Figure
-	var drills := WarFolio.drills_for(session.kernel.data, arm, fig.show_arm(session.kernel.data, arm))
+	var drills := DrillKind.drills_for(session.kernel.data, arm, fig.show_arm(session.kernel.data, arm))
 	var tabs: Container = %Drills
 	for c in tabs.get_children():
 		tabs.remove_child(c)
@@ -599,7 +599,7 @@ func _set_apart(on: bool, reset := true) -> void:
 ## Play the drill the regiment's order calls for, and light its tab.
 func _play_current() -> void:
 	var fig: WarInkFigure = %Figure
-	var drills := WarFolio.drills_for(session.kernel.data, _arm, fig.clips())
+	var drills := DrillKind.drills_for(session.kernel.data, _arm, fig.clips())
 	if drills.is_empty():
 		return
 	var cur := WarFolio.current_drill(drills, session.kernel.units.order_of(_code))

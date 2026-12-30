@@ -166,7 +166,7 @@ func test_a_newly_idle_building_is_announced() -> void:
 		session.kernel.data.manor_buildings["smithy"].inputs[i].units = int(need[i])
 	session.kernel.state.cache.drop(&"realm_economy")
 	var joined := "\n".join(got)
-	assert_string_contains(joined, "The smithy at %s stands idle: no iron." % MapManors.label_of(session.kernel.data, cell))
+	assert_string_contains(joined, "The smithy at %s stands idle: no iron." % ManorPlace.label_of(session.kernel.data, cell))
 
 
 ## The bar keeps a headline's message: the crawl, where it is, and the open log follow a

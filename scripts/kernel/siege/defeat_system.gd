@@ -39,21 +39,20 @@ const SOURCE := "defeat"
 
 
 ## The loss of `town_code` to `host_code` today: the four costs above. Returns
-## [] for a loss already paid, else one event {kind "defeat_town_lost", town,
-## host, day, gold (taken from the treasury), morale (points taken), opinion
-## [{character_id, delta, reason}], event_id (the beat scheduled, "" if one
-## already waited or the rebels took the town)}.
-static func on_town_lost(repo: DataRepository, state: GameState, town_code: String, host_code: String) -> Array:
+## null for a loss already paid, else what it cost; its event_id is the beat scheduled, "" if one
+## already waited or the rebels took the town.
+static func on_town_lost(repo: DataRepository, state: GameState, town_code: String, host_code: String) -> SiegeNews.Cost:
 	var day := state.absolute_day()
 	for l: TownTake.Loss in state.town_losses:
 		if l.is_loss(town_code, host_code, day):
-			return []
+			return null
 	state.town_losses.append(TownTake.Loss.lost(town_code, host_code, day))
-	return [{"kind": "defeat_town_lost", "town": town_code, "host": host_code, "day": state.absolute_day(),
-		"gold": _treasury(repo, state, town_code, host_code),
-		"morale": _morale(repo, state, town_code, host_code),
-		"opinion": StateRecord.save_list(_council(repo, state, town_code, host_code)),
-		"event_id": _schedule(state, host_code)}]
+	var cost: SiegeNews.Cost = SiegeNews.of(SiegeNews.COST, host_code, town_code, day)
+	cost.gold = _treasury(repo, state, town_code, host_code)
+	cost.morale = _morale(repo, state, town_code, host_code)
+	cost.opinion = StateRecord.save_list(_council(repo, state, town_code, host_code))
+	cost.event_id = _schedule(state, host_code)
+	return cost
 
 
 ## The gold a loss takes from `treasury`: permille of it, rounded down; 0 for

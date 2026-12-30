@@ -29705,9 +29705,6 @@ msgstr "MAR"
 msgid "ui.skill_short.sk_steward"
 msgstr "STW"
 
-msgid "ui.speaker.clerk"
-msgstr "The court clerk"
-
 msgid "ui.speaker.council"
 msgstr "The Council"
 

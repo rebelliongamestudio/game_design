@@ -36,7 +36,13 @@ const DUE_IN := 14
 const SAVED_AT := 3
 const LAST := 12
 
+## The months the other tests take the idle king's reign up from; the foray sets out in month 4.
+const TAKEN_UP_IN: Array[int] = [BORROW_IN, 4, TRIBUTE_FROM]
+
 var repo: DataRepository
+## The idle king's reign as it stood on the first day of a month, by the month. No test writes one: `_idle` hands
+## out copies.
+var __idle_in: Dictionary[int, GameState] = {}
 
 
 func before_each() -> void:
@@ -51,6 +57,7 @@ func test_a_king_who_does_nothing_borrows_nothing_and_sees_no_plot_before_the_fo
 	var crossed_on := -1
 	while k.state.tick < IDLE_MONTHS:
 		_day(k)
+		__keep_idle(k)
 		var s := k.state
 		assert_eq(s.loans, [], "day %d: no loan" % s.absolute_day())
 		if crossed_on < 0 and s.realms.values().any(func(r: ForeignRealm) -> bool: return r.host_day >= 0):
@@ -74,8 +81,9 @@ func test_a_king_who_does_nothing_borrows_nothing_and_sees_no_plot_before_the_fo
 
 
 func test_the_foray_makes_the_raider_an_enemy() -> void:
-	var k := _kernel(SuiteData.campaign(repo, 44))
+	var k := _idle(4)
 	var raider := repo.resolve_realm("raider_realm")
+	assert_lt(k.state.realms[raider].host_day, 0, "the foray is still to come")
 	while k.state.realms[raider].host_day < 0 and k.state.absolute_day() < FORAY_BY_DAY:
 		_day(k)
 	gut.p("the foray stands in the realm on day %d" % k.state.absolute_day())
@@ -91,10 +99,8 @@ func test_the_foray_makes_the_raider_an_enemy() -> void:
 ## columns stand there and never cross (EnemyAi.step_day), so "no reserve
 ## column on the map" is a reserve that never leaves its assembly.
 func test_three_months_of_tribute_keep_the_reserve_home() -> void:
-	var k := _kernel(SuiteData.campaign(repo, 44))
+	var k := _idle(TRIBUTE_FROM)
 	var raider := repo.resolve_realm("raider_realm")
-	while k.state.tick < TRIBUTE_FROM:
-		_day(k)
 	@warning_ignore("integer_division")
 	var gold := ForeignCourts.month_income(repo, k.state, raider) * int(repo.bal("tribute_default_permille")) / 1000
 	var out: OrderOutcome = _run(k, &"try_execute", [ActionRequest.make("TRIBUTE_SET",
@@ -113,9 +119,7 @@ func test_three_months_of_tribute_keep_the_reserve_home() -> void:
 
 
 func test_a_loan_repaid_on_time_and_a_loan_defaulted() -> void:
-	var k := _kernel(SuiteData.campaign(repo, 44))
-	while k.state.tick < BORROW_IN:
-		_day(k)
+	var k := _idle(BORROW_IN)
 	var s := k.state
 	# The guilds take a tariff only: the richest crown town's, up to GUILD_GOLD.
 	var tariff: CrownLoans.Pledge = CrownLoans.securities(repo, s, CrownLoans.GUILDS).back()
@@ -153,7 +157,7 @@ func test_a_loan_repaid_on_time_and_a_loan_defaulted() -> void:
 
 
 func test_two_runs_of_one_save_are_the_same() -> void:
-	var k := _kernel(SuiteData.campaign(repo, 44))
+	var k := _idle(BORROW_IN)
 	var raider := repo.resolve_realm("raider_realm")
 	var saved := ""
 	while k.state.tick < LAST:
@@ -204,6 +208,23 @@ func _borrow(k: Kernel, lender: String, gold: int, security: Dictionary) -> Dict
 	var out: OrderOutcome = _run(k, &"try_execute", [ActionRequest.make("LOAN_BORROW",
 		{"lender": lender, "gold": gold, "security": security})])
 	return out.error
+
+
+## A kernel at the first day of `month` of a reign whose king has given no order: played once for the file and
+## taken up from there, whichever test asks first.
+func _idle(month: int) -> Kernel:
+	if not __idle_in.has(month):
+		var before := __idle_in.keys().filter(func(m: int) -> bool: return m < month)
+		var k := _kernel(__idle_in[before.max()].copy() if not before.is_empty() else SuiteData.campaign(repo, 44))
+		while k.state.tick < month:
+			_day(k)
+			__keep_idle(k)
+	return _kernel(__idle_in[month].copy())
+
+
+func __keep_idle(k: Kernel) -> void:
+	if k.state.day == 1 and k.state.tick in TAKEN_UP_IN and not __idle_in.has(k.state.tick):
+		__idle_in[k.state.tick] = k.state.copy()
 
 
 ## A kernel running `s`, adopted as a load would.

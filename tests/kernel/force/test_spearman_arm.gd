@@ -73,9 +73,9 @@ func test_spearman_has_every_land_arm_row() -> void:
 	assert_true(Map3DTables.all().arm_gaits.has("spearman"), "unit_locomotion")
 	assert_not_null(repo.arm_rules["spearman"].split, "army_split")
 	assert_eq(String(TranslationServer.translate("army.arm.spearman")), "spears")
-	assert_eq(WarFolio.kit_of(repo, "spearman").map(func(p: KitPiece) -> String: return p.part),
+	assert_eq(KitPiece.kit_of(repo, "spearman").map(func(p: KitPiece) -> String: return p.part),
 		["helmet", "cuirass", "mail", "spear", "shield"])
-	assert_has(WarFolio.kit_of(repo, "infantry").map(func(p: KitPiece) -> String: return p.part), "sword")
+	assert_has(KitPiece.kit_of(repo, "infantry").map(func(p: KitPiece) -> String: return p.part), "sword")
 
 
 func test_no_realm_opens_with_spearmen() -> void:

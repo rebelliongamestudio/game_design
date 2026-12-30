@@ -22,7 +22,7 @@ func label() -> Dictionary:
 
 
 func news(session: Session, sent: ActionRequest, _outcome: OrderOutcome) -> Array[Dictionary]:
-	return [CourtWords.done(session.kernel.data, session.kernel.state, sent.action_code)]
+	return [CourtWords.done(session.kernel, sent.action_code)]
 
 
 ## The gold of the courier.

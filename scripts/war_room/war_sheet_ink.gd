@@ -234,7 +234,7 @@ static func graticule(repo: DataRepository, sheet: Dictionary, k: float, px_k :=
 ## A town's economic marks: the glyph of
 ## its works family ("" for none) and whether a market is centred on it.
 static func town_marks(repo: DataRepository, burg: String) -> Dictionary:
-	return {"works": String((WarEconomy.works(repo).get(burg, {}) as Dictionary).get("glyph", "")),
+	return {"works": String((TownOutput.works(repo).get(burg, {}) as Dictionary).get("glyph", "")),
 		"market": WarEconomy.market_of_town(repo, burg) != ""}
 
 
@@ -329,7 +329,7 @@ static func _manors(repo: DataRepository, land: LandAnswers, r: Rect2, k: float,
 			else:
 				first[key] = id
 		if r.has_point(centre):
-			var m := {"at": (centre - r.position) * k, "label": MapManors.label_of(repo, id)}
+			var m := {"at": (centre - r.position) * k, "label": ManorPlace.label_of(repo, id)}
 			var box := manor_label_box(repo, m, px_k).grow(clear)
 			var clash := false
 			for t: Dictionary in out["towns"]:

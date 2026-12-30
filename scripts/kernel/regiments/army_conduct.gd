@@ -74,7 +74,7 @@ static func lay_hazard(repo: DataRepository, state: GameState, province: String)
 	# a kernel-made hazard's label is a message (hazard.label.*); a map pack's is data
 	Hazards.add(state, id, HAZARD_KIND, Msg.make("hazard.label.foraging", {"province": province}),
 		MapManors.manors_of_province(repo, province, state), state.tick,
-		Hazards.kind_of(repo, HAZARD_KIND).end_from(state.tick), "forage")
+		HazardKind.find(repo, HAZARD_KIND).end_from(state.tick), "forage")
 
 
 static func _label(repo: DataRepository, state: GameState, code: String) -> String:

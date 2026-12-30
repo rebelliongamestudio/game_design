@@ -63,7 +63,7 @@ var __tune_repo: DataRepository
 func shots_of(ctx: Map3DContext, cam: Map3DCameraView, game: Map3DGameView, pieces: Dictionary, tune: Map3DVolleyTune, running: bool) -> Array[Shot]:
 	var out: Array[Shot] = []
 	var eye: Variant = cam.camera.global_position if cam.camera != null else null
-	var day := game.state().absolute_day()
+	var day := game.time.today()
 	var held: Dictionary = {}
 	_under_fire = {}
 	for code: String in pieces:

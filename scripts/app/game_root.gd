@@ -326,7 +326,7 @@ func _build_pause_menu() -> void:
 			b.pressed.connect(__ask_no_more)
 	__dev_tools = load("res://scenes/panels/dev_tools.tscn").instantiate()
 	__dev_tools.event_opened.connect(__hear_opened_event)
-	__dev_tools.ran_on.connect(__leave_the_talk)
+	__dev_tools.ran_on.connect(__catch_up)
 	_pause_menu.add_child(__dev_tools)
 	place_overlay(_pause_menu, func(new_state: State) -> void: if new_state == State.MENU: _pause_menu.hide())
 
@@ -335,6 +335,11 @@ func __hear_opened_event() -> void:
 	_pause_menu.visible = false
 	__leave_the_talk()
 	bring_event()
+
+## DEV MODE has run the reign on: what stood before the king is of days that are over.
+func __catch_up() -> void:
+	battles.catch_up()
+	__leave_the_talk()
 
 ## Back to the court from a talk that DEV MODE's orders have overtaken.
 func __leave_the_talk() -> void:
@@ -515,9 +520,9 @@ func toggle_pause_menu() -> void:
 
 ## The council proposes orders for ever, or only in its first year.
 func __turn_council_help() -> void:
-	var kept := session.kernel.state.council_phase_kept
+	var kept := session.kernel.court.keeps_to_a_phase()
 	var reminded := not session.kernel.court.proposes_orders()
-	await session.ask(&"keep_council_phase", ["" if kept != "" else CouncilPhase.GUIDED])
+	await session.ask(&"keep_council_phase", ["" if kept else CouncilPhase.GUIDED])
 	__word_council_help()
 	if current_screen is CourtScreen and session.kernel.current_report != null:   # its column shows what may be proposed now
 		(current_screen as CourtScreen).enter_court(session.kernel.current_report)
@@ -526,9 +531,8 @@ func __turn_council_help() -> void:
 
 
 func __word_council_help() -> void:
-	var state_now := session.kernel.state
-	if state_now != null:
-		__council_help.text = Words.say(null, null, "ui.settings.council_help_first_year" if state_now.council_phase_kept == "" \
+	if session.kernel.state != null:
+		__council_help.text = Words.say(null, null, "ui.settings.council_help_first_year" if not session.kernel.court.keeps_to_a_phase() \
 			else "ui.settings.council_help_always")
 
 

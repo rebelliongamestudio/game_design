@@ -97,3 +97,9 @@ func test_a_figure_by_its_name() -> void:
 	for metric: String in k.state.metrics.keys() + [ArmyTraining.FIGURE, "no such figure"]:
 		assert_eq([k.realm.figure(metric), k.realm.has_figure(metric)],
 			[RealmFigures.now(k.data, k.state, metric), RealmFigures.has(k.state, metric)], metric)
+
+
+func test_a_faction_is_there_once_it_is_founded() -> void:
+	assert_false(k.realm.has_faction("half_brother"))
+	__edit(func(s: GameState) -> void: FactionSystem.found(k.data, s, "half_brother", "conspiracy", 45, ["char_player_ansel_harrow"]))
+	assert_true(k.realm.has_faction("half_brother"))

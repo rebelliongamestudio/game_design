@@ -223,11 +223,10 @@ func _decree(law: String, value: String) -> void:
 
 ## The councillor who minds the decree most says so on the sheet, once, in a line of the templates.
 func __hear(outcome: OrderOutcome) -> void:
-	var state := session.kernel.state
 	__against = session.kernel.laws.objection(outcome)
 	if __against != null:
-		var who: Character = state.characters[__against.speaker]
-		__said = TemplateVoicer.line(session.kernel.data, "law_minds_" + __against.why, who.traits, state.tick,
+		var who := session.kernel.people.person(__against.speaker)
+		__said = TemplateVoicer.line(session.kernel.data, "law_minds_" + __against.why, who.traits, session.kernel.time.tick(),
 			{"law": outcome.params["law"]})
 	_refresh()
 

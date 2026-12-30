@@ -38,4 +38,4 @@ func open_for(seat: String, at: Vector2) -> void:
 func __ask(id: int) -> void:
 	var request := __offers[id].request
 	var outcome: OrderOutcome = await session.ask(&"try_execute", [request])
-	session.publish_news(CourtWords.done(session.kernel.data, session.kernel.state, request.action_code) if outcome.ok else outcome.error)
+	session.publish_news(CourtWords.done(session.kernel, request.action_code) if outcome.ok else outcome.error)

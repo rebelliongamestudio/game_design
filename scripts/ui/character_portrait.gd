@@ -75,9 +75,7 @@ func _clear_generated() -> void:
 			child.queue_free()
 
 func _character() -> Character:
-	if session.kernel.state != null and session.kernel.state.characters.has(character_id):
-		return session.kernel.state.characters[character_id]
-	return null
+	return session.kernel.people.person(character_id)
 
 func _seat_color() -> Color:
 	var c := _character()

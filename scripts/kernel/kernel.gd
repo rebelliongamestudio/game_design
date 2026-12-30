@@ -54,12 +54,16 @@ var letters: LetterAnswers
 var court: CourtAnswers
 ## What the views ask about orders before they are given, the WAR ROOM's drafts among them.
 var orders: OrderAnswers
+## The WAR ROOM's plans.
+var plans: PlanAnswers
 ## What the views ask about raising units.
 var muster: MusterAnswers
 ## What the WAR ROOM's table asks: its pieces, pennants and hints.
 var war_room: WarRoomAnswers
 ## The cards of the LEFT column.
 var cards: CardAnswers
+## What the views ask about the time of the reign.
+var time: TimeAnswers
 ## What the views ask about the month under way.
 var month: MonthAnswers
 ## What the LEDGER asks.
@@ -132,9 +136,11 @@ func _init(repo: DataRepository) -> void:
 	letters = LetterAnswers.new(data, __state_now)
 	court = CourtAnswers.new(data, __state_now)
 	orders = OrderAnswers.new(data, __state_now)
+	plans = PlanAnswers.new(data, __state_now)
 	muster = MusterAnswers.new(data, __state_now)
 	war_room = WarRoomAnswers.new(data, __state_now)
 	cards = CardAnswers.new(data, __state_now)
+	time = TimeAnswers.new(data, __state_now)
 	month = MonthAnswers.new(data, __state_now)
 	ledger = LedgerAnswers.new(data, __state_now)
 	__commands = {

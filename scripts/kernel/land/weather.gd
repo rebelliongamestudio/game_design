@@ -73,34 +73,21 @@ static func at(repo: DataRepository, state: GameState, pack_px: Vector2, abs_day
 	return of(repo, state, MapManors.province_of(repo, cell, state), abs_day)
 
 
-## A kind's row; one the table lacks is a blank one, which slows nobody.
-static func kind_of(repo: DataRepository, kind: String) -> WeatherKind:
-	var known: WeatherKind = repo.weather_kinds.get(kind)
-	return known if known != null else WeatherKind.new()
-
-
 static func speed_permille(repo: DataRepository, kind: String) -> int:
-	return kind_of(repo, kind).speed_permille
-
-
-## A kind's name: its mirrored cell (a message), the kind capitalised for one
-## the table lacks.
-static func label_of(repo: DataRepository, kind: String) -> Variant:
-	var known: WeatherKind = repo.weather_kinds.get(kind)
-	return known.named() if known != null else kind.capitalize()
+	return WeatherKind.find(repo, kind).speed_permille
 
 
 ## "Clear", or "Rain — the roads run slow" (weather.csv `road_words`; the
 ## card speaks in words, the pace stays in the march's own tooltips).
 static func describe_kind(repo: DataRepository, kind: String) -> Variant:
-	var roads: Variant = kind_of(repo, kind).on_the_roads()
+	var roads: Variant = WeatherKind.find(repo, kind).on_the_roads()
 	if speed_permille(repo, kind) >= 1000 or Msg.is_blank(roads):
-		return label_of(repo, kind)
-	return Msg.make("card.weather_roads", {"weather": label_of(repo, kind), "roads": roads})
+		return WeatherKind.label_of(repo, kind)
+	return Msg.make("card.weather_roads", {"weather": WeatherKind.label_of(repo, kind), "roads": roads})
 
 
 ## Today's weather over a province, described.
 static func describe(repo: DataRepository, state: GameState, province: String) -> Variant:
 	if state == null:
-		return label_of(repo, CLEAR)
+		return WeatherKind.label_of(repo, CLEAR)
 	return describe_kind(repo, of(repo, state, province, state.absolute_day()))

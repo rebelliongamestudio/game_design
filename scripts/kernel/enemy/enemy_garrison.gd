@@ -105,7 +105,7 @@ static func __town_of_ours(repo: DataRepository, state: GameState, host: String)
 
 static func __set_out(state: GameState, host: String, town: String, events: Array) -> void:
 	HostMind.set_mode(state, host, HostMind.MODE_ADVANCE, "leaves a garrison and goes on", events)
-	(events.back() as Dictionary)["left"] = town
+	(events.back() as HostNews.Turn).left = town
 	HostMind.edit_of(state, host).aim("", "")
 
 

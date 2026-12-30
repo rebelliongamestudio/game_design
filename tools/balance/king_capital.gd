@@ -84,7 +84,7 @@ func __let_go(state: GameState) -> void:
 func __leads_to_the_capital(state: GameState, letter: Missive) -> bool:
 	if letter.kind != "host_news" or state.revolt == null:
 		return false
-	var there := MapManors.burg_px(__repo, __town)
+	var there := Burg.px_of(__repo, __town)
 	var to := int(MapCoords.compass_words(MapCoords.facing_deg(there - Vector2(letter.subject.at)))["params"]["bearing"])
 	return letter.facts.any(func(fact: Missive.Fact) -> bool:
 		if fact.key != WAY + state.revolt.host or not fact.told()["params"].has("compass"):
@@ -106,9 +106,9 @@ func __soonest(state: GameState, able: Array) -> Array:
 
 
 func __days(state: GameState, code: String) -> int:
-	return MarchForecast.arrival_days(__repo, state, code, MapManors.burg_px(__repo, __town))
+	return MarchForecast.arrival_days(__repo, state, code, Burg.px_of(__repo, __town))
 
 
 func __march(code: String) -> ActionRequest:
-	var to := MapManors.burg_px(__repo, __town)
+	var to := Burg.px_of(__repo, __town)
 	return ActionRequest.make("ARMY_MARCH", {"regiment": code, "x": to.x, "y": to.y})

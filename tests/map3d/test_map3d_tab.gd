@@ -12,7 +12,7 @@ const FixtureWorld := preload("res://tests/map3d/fixture_world.gd")
 
 
 func before_all() -> void:
-	FixtureWorld.open_in_views("map3d_tab")
+	FixtureWorld.open_in_views()
 
 
 func before_each() -> void:

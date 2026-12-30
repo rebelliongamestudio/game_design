@@ -145,7 +145,8 @@ func _init() -> void:
 			elif defence != "none":
 				lines.append("  DEFENCE none set: the main host chose %s %s, not a town" % [
 					s.ai_hosts[main].target_kind, town])
-		for e: Dictionary in engine.day_ai:
+		for told in engine.day_ai:
+			var e := told.to_dict()
 			if String(e.get("type", "")) in ["host_mode", "host_advance"]:
 				lines.append("  AI     %s -> %s (%s)" % [e.get("host", ""), e.get("mode", "ADVANCE"), e.get("why", "sets out")])
 		for e in engine.day_battles:
@@ -164,7 +165,8 @@ func _init() -> void:
 					sums["won" if won == 1 else ("lost" if won == -1 else "drawn")] += 1
 					lines.append("  END    %d after %d rounds: %s, winner %s" % [e.battle_id, over.rounds,
 						over.why, SIDE.get(over.winner, over.winner)])
-		for e: Dictionary in engine.day_siege:
+		for news in engine.day_siege:
+			var e := news.to_dict()
 			var k := String(e.get("kind", ""))
 			if e.has("type"):
 				continue  # a host_mode, told above among the minds

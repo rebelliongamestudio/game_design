@@ -212,16 +212,16 @@ func intel_for(repo: DataRepository, state: GameState, room: WarRoomAnswers, lan
 ## the plans' revision turns; null when none is to be had (headless) or a
 ## later draw took the viewport over. The stroke `hidden` (being dragged) is
 ## left out.
-func plan_for(repo: DataRepository, state: GameState, row: Dictionary, viewport: SubViewport,
+func plan_for(repo: DataRepository, plans: PlanAnswers, row: Dictionary, viewport: SubViewport,
 		painter: WarInkPainter, font: Font, caps: Font, still_wanted: Callable, hidden := "") -> Texture2D:
 	var sheet := String(row["key"])
-	var key := WarPlanInk.cache_key(state, sheet)
+	var key := WarPlanInk.cache_key(plans.key(), sheet)
 	if int(plan.get("key", -1)) == key and String(plan.get("sheet", "")) == sheet and String(plan.get("hidden", "")) == hidden:
 		return plan.get("tex") as Texture2D
 	var rect: Rect2 = row["rect"]
 	var size := fit_size(int(repo.bal("war_plan_texture_px")), rect)
 	var table_w := WarRoomTable.width_for(repo, row)
-	var ink := WarPlanInk.strokes(repo, state, row, size.x, table_w, hidden)
+	var ink := WarPlanInk.strokes(repo, plans.paper(), row, size.x, table_w, hidden)
 	if ink.is_empty():
 		plan = {"sheet": sheet, "key": key, "hidden": hidden, "tex": __blank_layer()}
 		return plan["tex"]

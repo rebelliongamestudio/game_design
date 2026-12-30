@@ -144,6 +144,7 @@ func bind(repo: DataRepository, state_fn: Callable, paused_fn: Callable, drawn_f
 	st.sight = SightAnswers.new(repo, state_fn)
 	st.units = UnitAnswers.new(repo, state_fn, Callable(), st.sight)
 	st.orders = OrderAnswers.new(repo, state_fn)
+	st.plans = PlanAnswers.new(repo, state_fn)
 	st.couriers = CourierAnswers.new(repo, state_fn)
 	st.land = LandAnswers.new(repo, state_fn)
 	st.letters = LetterAnswers.new(repo, state_fn)
@@ -606,9 +607,9 @@ func _paint_intel(mat: ShaderMaterial) -> void:
 	if tex != null and sheet == sheet_key():
 		mat.set_shader_parameter("intel_tex", tex)
 	# the staff's plan layer after it, on the same viewport
-	var key := WarPlanInk.cache_key(state(), sheet)
+	var key := WarPlanInk.cache_key(st.plans.key(), sheet)
 	var plan_off := _plan_hidden
-	var plan := await _inks.plan_for(st.repo, state(), laid, _ink_viewport, _ink, lettering(), _caps,
+	var plan := await _inks.plan_for(st.repo, st.plans, laid, _ink_viewport, _ink, lettering(), _caps,
 		func() -> bool: return is_inside_tree() and sheet == sheet_key(), plan_off)
 	_intel_busy = false
 	if plan != null and sheet == sheet_key():
