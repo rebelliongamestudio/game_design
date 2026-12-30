@@ -40,14 +40,8 @@ func test_the_manors_tab_lists_the_realms_manors_biggest_first() -> void:
 	for i in range(1, rows.size()):
 		assert_true(float(rows[i - 1]["value"]) >= float(rows[i]["value"]), "value, biggest first")
 	assert_eq(panel.table().get_root().get_child_count(), rows.size(), "one table row each")
-	# The crown's manors are named as the crown's, the others as their house.
-	var crowns := 0
-	for row: Dictionary in rows:
-		if String(row["house"]) == "The crown":
-			crowns += 1
-		else:
-			assert_ne(String(row["family"]), MapManors.crown(session.kernel.state))
-	assert_gt(crowns, 0)
+	# The king's manors stand under his house's name, as every other house's do.
+	assert_true(rows.any(func(row: Dictionary) -> bool: return String(row["house"]) == MapManors.crown(session.kernel.state)))
 	# Sorting by name, then by name again, flips the order.
 	panel.sort_by(0)
 	var first := String(panel.rows()[0]["label"])

@@ -47,6 +47,9 @@ func test_the_first_relief_is_explained_from_what_it_moved() -> void:
 	assert_string_contains(words, "treasury down %s" % Msg.grouped(int(data.bal("relief_gold"))))
 	assert_string_contains(words, "peasant contentment up %d" % int(data.bal("relief_contentment")))
 	assert_string_contains(words, "%d months" % data.actions["ROYAL_RELIEF"].cooldown_ticks)
+	assert_false(words.contains("you ordered"), "it is of today")
+	told[0].day -= 3
+	assert_string_contains(__words(told[0]), "you ordered this: ", "told late, he says which order and when")
 	TranslationServer.set_locale("zh")
 	assert_string_contains(__words(told[0]), "国库少了%s" % Msg.grouped(int(data.bal("relief_gold"))))
 
@@ -101,7 +104,7 @@ func test_what_moved_is_called_by_its_name() -> void:
 	outcome.effects = [Change.OfMetric.new("lord_civil", -125.0, Msg.make("world.month.lord_civil")),
 		Change.OfMetric.new("lord_strategic", -20.0, Msg.make("world.month.lord_civil")), Change.OfMetric.new("treasury", -1.0, Msg.make("world.month.crown_tax"))]
 	assert_eq(Words.text(NameAnswers.of(data, state), OrderLessons.of(data, state, null, {}, outcome).changes[0]),
-		"So far this has moved: your civil goods down 6.3 carts, your strategic goods down 0.3 carts, treasury down 1.")
+		"It moved: your civil goods down 6.3 carts, your strategic goods down 0.3 carts, treasury down 1.")
 
 
 func test_it_names_whom_the_order_pleased_and_displeased() -> void:

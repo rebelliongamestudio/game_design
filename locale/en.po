@@ -1113,6 +1113,24 @@ msgstr "the {works} of {place} at {integrity}/1000"
 msgid "battle.refused.commander_unavailable"
 msgstr "The nominated battlefield commander is unavailable or absent"
 
+msgid "battle.report.end.foe_emptied"
+msgstr "the enemy has nobody left on the field"
+
+msgid "battle.report.end.foe_unfought"
+msgstr "the enemy left before the lines met"
+
+msgid "battle.report.end.foe_withdrawn"
+msgstr "the enemy drew off"
+
+msgid "battle.report.end.own_emptied"
+msgstr "we have nobody left on the field"
+
+msgid "battle.report.end.own_unfought"
+msgstr "our men left before the lines met"
+
+msgid "battle.report.end.own_withdrawn"
+msgstr "our men drew off"
+
 msgid "battle.report.event"
 msgstr "Battlefield event"
 
@@ -2478,6 +2496,9 @@ msgstr "The road from {town} is cut near {place} by {who}. {help}"
 msgid "card.supply.cutter.garrison"
 msgstr "the garrison of {town}"
 
+msgid "card.supply.cutter.hosts"
+msgstr "{count} hosts of {raider_realm}"
+
 msgid "card.supply.cutter.unseen"
 msgstr "an enemy we have not seen"
 
@@ -2573,9 +2594,6 @@ msgstr "{terrain} · coast"
 
 msgid "card.the_crown"
 msgstr "the crown"
-
-msgid "card.the_crown_cap"
-msgstr "The crown"
 
 msgid "card.tip.area"
 msgstr "Area — {area} {unit}²"
@@ -6245,9 +6263,12 @@ msgstr "{character} thinks worse of you for it."
 msgid "court.lesson.down"
 msgstr "{field_lower} down {num}"
 
+msgid "court.lesson.given_on"
+msgstr "On {date} you ordered this: {label}."
+
 #. what a minister says his king's order has moved (OrderLessons); items: council.lesson.up / .down
 msgid "court.lesson.moved"
-msgstr "So far this has moved: {items}."
+msgstr "It moved: {items}."
 
 msgid "court.lesson.pleased"
 msgstr "{character} thinks better of you for it."
@@ -21350,7 +21371,7 @@ msgid "law.places"
 msgstr "Places"
 
 msgid "law.price"
-msgstr "{couriers} · {gold} gold · {days} at most"
+msgstr "{couriers} · {gold} gold · about {days} in this weather"
 
 msgid "law.price_couriers"
 msgid_plural "law.price_couriers"
@@ -27630,9 +27651,6 @@ msgstr "Manor"
 msgid "ui.manors.column.value"
 msgstr "Value"
 
-msgid "ui.manors.crown_short"
-msgstr "Crown"
-
 msgid "ui.manors.every_house"
 msgstr "Every house"
 
@@ -27655,10 +27673,7 @@ msgid "ui.manors.subsistence"
 msgstr "subsistence"
 
 msgid "ui.manors.summary"
-msgstr "{count} manors in {scope} — the crown holds {crown} of them, for {gold} gold a month in taxes"
-
-msgid "ui.manors.the_crown"
-msgstr "The crown"
+msgstr "{count} manors in {scope} — your house holds {crown} of them, for {gold} gold a month in taxes"
 
 msgid "ui.manors.the_realm"
 msgstr "THE REALM"
@@ -28351,6 +28366,10 @@ msgstr "{name} read them rightly before the battle: {how}."
 msgid "ui.report.hint_wrong"
 msgstr "{name} was wrong before the battle: he looked for “{how}”."
 
+#. how: a clause without a stop, such as battle.report.end.foe_withdrawn
+msgid "ui.report.how_it_ended"
+msgstr "How it ended: {how}."
+
 #. the battle report panel's own lines (BattleReportPanel; I18N step 22d4)
 msgid "ui.report.item"
 msgstr "{place} — {date}"
@@ -28461,13 +28480,13 @@ msgid "ui.report.stake.night_raid_won"
 msgstr "Before dawn our men broke into the enemy's camp."
 
 msgid "ui.report.stake.pray"
-msgstr "The king knelt and prayed with his men."
+msgstr "Our commander knelt and prayed with the men in the king's name."
 
 msgid "ui.report.stake.raise"
-msgstr "The king raised {character} to banneret."
+msgstr "{character} was raised to banneret in the king's name."
 
 msgid "ui.report.stake.strike"
-msgstr "The king struck before the enemy was ready."
+msgstr "Our commander struck in the king's name before the enemy was ready."
 
 msgid "ui.report.storm.thrown_back"
 msgstr "The storm of {name} was thrown back."

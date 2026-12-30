@@ -79,12 +79,12 @@ static func burg_card(repo: DataRepository, state: GameState, code: String) -> F
 	var cell := int(MapEconomy.burg_cells(repo).get(code, -1))
 	var holder := MapManors.owner_of(repo, state, cell) if MapManors.is_manor(repo, cell) \
 		else MapManors.province_house(repo, state, province)
-	card.say("held_by", _holder(state, holder), house_page(repo, state, holder))
+	card.say("held_by", _holder(holder), house_page(repo, state, holder))
 	OccupationCard.say(card, repo, state)
 	var stand_in_it := OccupationCard.is_ours(repo, state, code)
 	if card.is_full() and not OccupationCard.is_taken(repo, state, code):   # it is said of the province, not of the town
 		var controller := MapManors.controller_of(repo, state, province)
-		card.say("controlled_by", _holder(state, controller), house_page(repo, state, controller))
+		card.say("controlled_by", _holder(controller), house_page(repo, state, controller))
 	if state != null:
 		__say_wall(card, repo, state)   # before the spy: the last order may stand under the card's fold
 	__say_spy(card, repo, state, card.center)
@@ -234,7 +234,7 @@ static func province_card(repo: DataRepository, state: GameState, code: String) 
 	# own land is known in this detail; abroad it is not.
 	card.say("manors", holdings_text(repo, state, code))
 	var controller := MapManors.controller_of(repo, state, code)
-	card.say("controlled_by", _holder(state, controller), house_page(repo, state, controller))
+	card.say("controlled_by", _holder(controller), house_page(repo, state, controller))
 	card.say("stance", Intel.stance_word(ForeignCourts.stance_of(repo, state, owner)), RealmCards.page_of(repo, state, owner))
 	if urban != null and rural != null:
 		card.say("population", Msg.make("card.population_towns", {"people": Msg.grouped(int(urban) + int(rural)), "in_towns": Msg.grouped(int(urban))}))
@@ -327,14 +327,14 @@ static func manor_card(repo: DataRepository, state: GameState, cell: int) -> Fac
 	card.ask = Msg.make("card.ask.what_known", {"name": label})
 	card.known = Intel.level(repo, state, about)
 	card.estate = estate_key(repo, state, cell)
-	card.say("held_by", Msg.make("card.the_crown_cap") if crowns else (Msg.make("card.house", {"house": house}) if house != "" else Msg.make("card.no_one")))
+	card.say("held_by", _holder(house))
 	card.say("province", repo.province_label(province))
 	if burg != "":
 		card.say("seat", repo.burg_label(burg))
 	var wx := Weather.of(repo, state, province, state.absolute_day()) if state != null else Weather.CLEAR
 	card.stats.append(FactCard.Stat.new("weather_" + wx, WeatherKind.label_of(repo, wx), Msg.make("card.tip.weather", {"what": Weather.describe_kind(repo, wx)})))
-	var held := FactCard.Stat.new("manor_owner", Msg.make("card.the_crown_cap") if crowns else (house if house != "" else Msg.make("card.no_one")),
-		Msg.make("card.tip.held_by", {"who": _holder(state, house)}))
+	var held := FactCard.Stat.new("manor_owner", house if house != "" else Msg.make("card.no_one"),
+		Msg.make("card.tip.held_by", {"who": _holder(house)}))
 	held.leads_to = house_page(repo, state, house)
 	card.stats.append(held)
 	card.stats.append(FactCard.Stat.new("manor_province", repo.province_label(province), Msg.make("card.tip.province", {"what": card.subtitle})))
@@ -698,19 +698,18 @@ static func holdings_text(repo: DataRepository, state: GameState, province_code:
 	houses.sort_custom(func(a: String, b: String) -> bool: return int(counts[a]) > int(counts[b]))
 	for h: String in houses:
 		total += int(counts[h])
-		parts.append(Msg.make("card.holding", {"who": _holder(state, h), "count": int(counts[h])}))
+		parts.append(Msg.make("card.holding", {"who": _holder(h), "count": int(counts[h])}))
 	if total == 0:
 		return Msg.make("card.none")
 	if parts.size() == 1:   # "12 — the crown 12" would say the number twice
-		return Msg.make("card.holdings_one", {"count": total, "who": _holder(state, String(houses[0]))})
+		return Msg.make("card.holdings_one", {"count": total, "who": _holder(String(houses[0]))})
 	return Msg.make("card.holdings", {"count": total, "items": parts})
 
 
-## A holder as words: the crown, a house, or no one.
-static func _holder(state: GameState, h: String) -> Dictionary:
-	if h == "":
-		return Msg.make("card.no_one")
-	return Msg.make("card.the_crown") if h == MapManors.crown(state) else Msg.make("card.house", {"house": h})
+## A holder of land as words: a house, the king's by its name like any other (his land is his house's and
+## fills his own purse, not the crown's), or no one.
+static func _holder(h: String) -> Dictionary:
+	return Msg.make("card.house", {"house": h}) if h != "" else Msg.make("card.no_one")
 
 
 ## Why a line stands in a house's log: a plot nobody has found out names no reason, but in DEV MODE.

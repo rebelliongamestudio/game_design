@@ -158,7 +158,7 @@ func test_choosing_a_value_shows_the_cost_from_the_preview() -> void:
 	await _choose(r, row, v)
 	var p := LawDecrees.preview(session.kernel.data, session.kernel.state, "tax_rate", v)
 	assert_true(p.is_ok())
-	assert_eq(screen.price_text(), "%d couriers · %d gold · %d days at most" % [p.couriers, p.fee + p.gold, p.max_days])
+	assert_eq(screen.price_text(), "%d couriers · %d gold · about %d days in this weather" % [p.couriers, p.fee + p.gold, p.max_days])
 	assert_false(screen.decree_button().disabled, "Decree may be pressed")
 	# a chest that cannot pay: Decree greys and the row says why
 	session.fixture(func(s: GameState) -> void: s.realm.treasury = 0.0)

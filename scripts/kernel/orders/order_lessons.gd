@@ -12,6 +12,8 @@ class Said:
 	extends RefCounted
 	var kind := ""      ## OrderLesson.kind
 	var speaker := ""   ## the person's id
+	var day := 0        ## the day the order was given
+	var order: Variant = ""  ## its name (OrderOutcome.notes)
 	var changes: Array = []  ## messages: what it moved and whom it pleased; [] when nothing changed yet
 	var lesson := ""    ## OrderLesson.lesson: what follows from it
 	var months := 0     ## for how long the order cannot be given again
@@ -33,6 +35,8 @@ static func of(data: DataRepository, state: GameState, report: TickReport, known
 		return null
 	var said := Said.new()
 	said.kind = row.kind()
+	said.day = state.absolute_day()
+	said.order = outcome.notes
 	said.speaker = state.people.council[seat]
 	said.changes = __moved(data, state, outcome) + __judged(state, outcome, said.speaker)
 	said.lesson = row.unfelt if row.unfelt != "" and not __won_regard(outcome) else row.lesson
