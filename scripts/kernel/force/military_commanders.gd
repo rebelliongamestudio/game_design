@@ -149,7 +149,7 @@ static func __service_error(repo: DataRepository, state: GameState, person: Stri
 		return Msg.make("order.refused.commander_cannot_enlist")
 	if character.kingdom != repo.resolve_realm(commission.realm_slot):
 		return Msg.make("order.refused.commander_other_realm")
-	if person in state.people.council.values() or not character.seat.is_empty() or int(character.attributes.get("health", 0)) <= 0:
+	if state.people.seat_of(person) != "" or int(character.attributes.get("health", 0)) <= 0:
 		return Msg.make("order.refused.commander_conflicting_office")
 	return MilitaryPopulation.service_refusal(state, person)
 

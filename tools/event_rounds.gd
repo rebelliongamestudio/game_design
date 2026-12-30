@@ -143,9 +143,8 @@ static func __set(repo: DataRepository, state: GameState, clause: String, wanted
 
 static func __seat(state: GameState, seat: String) -> void:
 	for id: String in state.people.characters:
-		var c := Character.edit_of(state, id)
-		if c.seat == "" and c.category in ["minister", "noble"] and not Character.LEFT_COURT in c.flags:
-			c.seat = seat
+		var c := state.people.characters[id]
+		if state.people.seat_of(id) == "" and c.category in ["minister", "noble"] and not Character.LEFT_COURT in c.flags:
 			state.people.fill_seat(seat, id)
 			return
 

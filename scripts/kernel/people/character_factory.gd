@@ -19,7 +19,6 @@ static func build(person: AuthoredPerson, data: DataRepository) -> Character:
 	var c := Character.new()
 	c.id = person.id
 	c.display_name = person.display_name
-	c.seat = person.seat
 	c.category = person.category
 	c.family_name = person.family_name
 	c.kingdom = person.kingdom

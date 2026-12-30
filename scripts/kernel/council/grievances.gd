@@ -34,6 +34,6 @@ static func _has(repo: DataRepository, state: GameState, who: String, rule: Fact
 	var c: Character = state.people.characters[who]
 	if c.opinion > int(repo.bal("grievance_max_opinion")):
 		return false
-	if c.seat == "":
+	if state.people.seat_of(who) == "":
 		return __leaning(state, who, rule.axis, rule.side) >= int(repo.bal("grievance_lean"))
 	return __leaning(state, who, rule.axis, rule.side) > 0 and _weight(repo, state, who, rule.axis) >= rule.least

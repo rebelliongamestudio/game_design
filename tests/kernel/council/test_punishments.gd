@@ -101,7 +101,7 @@ func test_a_minister_of_a_faction_the_king_knows_can_be_taken() -> void:
 		assert_eq(Msg.key_of(sys.validate(__exile(who), __settled(one))), "order.refused.punish_no_faction", "one who hides is not given away")
 		FactionSystem.end(data, one, PARTY, "it broke up")
 		assert_eq(Msg.key_of(sys.validate(__exile(who), __settled(one))), "order.refused.punish_no_faction")
-		var seat := (s.people.characters[who] as Character).seat
+		var seat := s.people.seat_of(who)
 		assert_true(sys.execute(__jail(who), __settled(s)).ok, who)
 		assert_has(CouncilSeats.to_fill(data, s), seat)
 		assert_eq(Msg.key_of(sys.validate(__free(who), __settled(s))), "", "the way out is open again")

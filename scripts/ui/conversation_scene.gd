@@ -753,7 +753,7 @@ func _note_presenter(b: ConversationBeats.Beat) -> void:
 		return
 	_presenter_id = ConversationBeats.presenter_of(matter.event, session.kernel)
 	if _presenter_id != "":
-		_presenter_seat = session.kernel.people.person(_presenter_id).seat
+		_presenter_seat = session.kernel.people.seat_of(_presenter_id)
 
 ## The person the sheet stands up: for an event its presenter; otherwise the
 ## one the player singled out, else the beat's speaker; null for the round
@@ -779,8 +779,9 @@ func _presenter_line(c: Character) -> String:
 func _seat_and_house(c: Character) -> String:
 	var data := session.kernel.data
 	var parts: Array = []
-	if data.seats.has(c.seat):
-		parts.append(Words.text(session.kernel.names, data.seats[c.seat].named()))
+	var seat := session.kernel.people.seat_of(c.id)
+	if data.seats.has(seat):
+		parts.append(Words.text(session.kernel.names, data.seats[seat].named()))
 	if c.family_name != "":
 		parts.append(Words.say(session.kernel.names, "card.house", {"house": c.family_name}))
 	return " · ".join(parts)

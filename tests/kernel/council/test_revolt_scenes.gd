@@ -232,7 +232,7 @@ func test_the_marshal_offers_his_baton_and_hale_can_take_it() -> void:
 	assert_eq(__answer("look"), "c0_34m")
 	assert_eq(__answer("hale"), "c0_34n", "nobody else has gone, and Nora is at court")
 	assert_eq(String(s.people.council["marshal"]), HALE)
-	assert_eq([(s.people.characters[HALE] as Character).seat, (s.people.characters[BRANDT] as Character).seat], ["marshal", ""])
+	assert_eq([s.people.seat_of(HALE), s.people.seat_of(BRANDT)], ["marshal", ""])
 	assert_eq(__answer("stay"), "")
 
 
