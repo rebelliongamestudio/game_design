@@ -23,7 +23,7 @@ func before_each() -> void:
 	s.metrics.merge({"grain": 0.0, "unrest": 80.0, "peasant_contentment": 20.0}, true)
 	s.court.story("spears").end("spears_turned", 23, Msg.make("ui.close"))
 	Revolts.open(data, s, PARTY)
-	Revolt.edit_of(s).day = Calendar.absolute_day(35, 1)   # the realm waits beyond month 40
+	s.realm.revolt_to_write().day = Calendar.absolute_day(35, 1)   # the realm waits beyond month 40
 
 
 ## The scenes of the councils from month `from` to `to`: month -> what was read, in order. `at`: month -> what
@@ -124,7 +124,7 @@ func test_a_war_without_end_closes_in_month_40() -> void:
 
 
 func test_a_reign_without_a_war_closes_in_month_36() -> void:
-	s.revolt = null
+	s.realm.revolt = null
 	s.realm.factions.erase(PARTY)
 	var pages := __closed(__play(34, 42, {}))
 	assert_eq(pages.keys(), [36])

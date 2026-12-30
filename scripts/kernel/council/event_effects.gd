@@ -361,11 +361,11 @@ static func apply(ops: String, state: GameState, data: DataRepository,
 			"revolt_march":
 				# revolt_march:<reason> — the rebels' host, still waiting, sets out today
 				if RevoltHostage.let_loose(data, state):
-					results.append(Effect.Deed.new("revolt_march", state.revolt.faction, "", why))
+					results.append(Effect.Deed.new("revolt_march", state.realm.revolt.faction, "", why))
 			"revolt_end":
 				# revolt_end:<won|lost|terms>:<reason> — the war is over by an answer
 				# of the king's; nothing where none is fought
-				if state.revolt != null and state.revolt.is_open():
+				if state.realm.revolt != null and state.realm.revolt.is_open():
 					Revolts.end(data, state, p[1], why)
 					results.append(Effect.Deed.new("revolt_end", p[1], "", why))
 			"faction_commit":

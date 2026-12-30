@@ -42,7 +42,7 @@ func kept() -> Array:
 func orders(state: GameState, able: Array) -> Array:
 	__let_go(state)
 	var out: Array = []
-	if CapitalGuard.warned_of(__repo, state) != "" or state.revolt != null and state.revolt.is_open() \
+	if CapitalGuard.warned_of(__repo, state) != "" or state.realm.revolt != null and state.realm.revolt.is_open() \
 			and CapitalGuard.stands_empty(__repo, state):
 		__wants_guard = true
 	if __wants_guard and __guard == "":
@@ -82,12 +82,12 @@ func __let_go(state: GameState) -> void:
 
 ## Whether `letter` says that the rebels march toward the capital, seen from where it tells of them.
 func __leads_to_the_capital(state: GameState, letter: Missive) -> bool:
-	if letter.kind != "host_news" or state.revolt == null:
+	if letter.kind != "host_news" or state.realm.revolt == null:
 		return false
 	var there := Burg.px_of(__repo, __town)
 	var to := int(MapCoords.compass_words(MapCoords.facing_deg(there - Vector2(letter.subject.at)))["params"]["bearing"])
 	return letter.facts.any(func(fact: Missive.Fact) -> bool:
-		if fact.key != WAY + state.revolt.host or not fact.told()["params"].has("compass"):
+		if fact.key != WAY + state.realm.revolt.host or not fact.told()["params"].has("compass"):
 			return false
 		var way := int(fact.told()["params"]["compass"]["params"]["bearing"])
 		return absi(posmod(way - to + 180, 360) - 180) <= POINT)

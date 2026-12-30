@@ -67,15 +67,15 @@ func __day() -> void:
 func test_a_house_with_an_open_member_goes_over_with_its_land() -> void:
 	var lands := {ASHVALE: __lands(ASHVALE), HARROW: __lands(HARROW)}
 	__rise()
-	assert_eq(s.revolt.houses, [ASHVALE, HARROW] as Array[String], "as committed as each other, so by name")
+	assert_eq(s.realm.revolt.houses, [ASHVALE, HARROW] as Array[String], "as committed as each other, so by name")
 	for family: String in lands:
 		assert_false(lands[family].is_empty())
 		for province: String in lands[family]:
 			assert_eq(s.land.realm_of(province), theirs, province)
 			assert_eq(ChangeLog.last(s.territory_log, province).reason, Msg.make("territory.reason.rose", {"house": family}))
 	assert_eq(HouseContract.houses(data, s).filter(func(h: String) -> bool: return h in [ASHVALE, HARROW]), [])
-	assert_eq(s.revolt.seat, data.provinces[lands[ASHVALE][0]].capital_burg)
-	assert_eq(s.revolt.day, s.absolute_day())
+	assert_eq(s.realm.revolt.seat, data.provinces[lands[ASHVALE][0]].capital_burg)
+	assert_eq(s.realm.revolt.day, s.absolute_day())
 	assert_eq(s.realm.factions[PARTY].stage, "open_revolt")
 
 
@@ -83,11 +83,11 @@ func test_the_most_committed_house_has_the_seat() -> void:
 	__party()
 	FactionSystem.commit(s, PARTY, EDGAR, 10, "sure of it")
 	Revolts.open(data, s, PARTY)
-	assert_eq(s.revolt.houses, [HARROW, ASHVALE] as Array[String])
-	assert_eq(data.burgs[s.revolt.seat].province_code, HouseContract.provinces_of(data, SuiteData.campaign(data, 7), HARROW)[0])
+	assert_eq(s.realm.revolt.houses, [HARROW, ASHVALE] as Array[String])
+	assert_eq(data.burgs[s.realm.revolt.seat].province_code, HouseContract.provinces_of(data, SuiteData.campaign(data, 7), HARROW)[0])
 	FactionSystem.leave(data, s, PARTY, EDGAR, "he had enough")
 	__day()
-	assert_eq(data.burgs[s.revolt.seat].province_code, HouseContract.provinces_of(data, SuiteData.campaign(data, 7), ASHVALE)[0], "the next house's town")
+	assert_eq(data.burgs[s.realm.revolt.seat].province_code, HouseContract.provinces_of(data, SuiteData.campaign(data, 7), ASHVALE)[0], "the next house's town")
 
 
 func test_a_party_without_land_cannot_rise() -> void:
@@ -98,7 +98,7 @@ func test_a_party_without_land_cannot_rise() -> void:
 	before = s.fingerprints()
 	assert_false(Revolts.open(data, s, PARTY), "the Duke is of the crown's own house, and the Chancellor has no land")
 	assert_eq(s.fingerprints(), before)
-	assert_null(s.revolt)
+	assert_null(s.realm.revolt)
 
 
 func test_one_revolt_at_a_time() -> void:
@@ -113,7 +113,7 @@ func test_a_hidden_member_comes_into_the_open_only_when_sure() -> void:
 	var f := s.realm.factions[PARTY]
 	assert_false(f.members[EDGAR].hidden)
 	assert_true(f.members[QUEEN].hidden, "at 55 she keeps still")
-	assert_eq(s.revolt.houses, [ASHVALE, HARROW] as Array[String], "not Weighhouse")
+	assert_eq(s.realm.revolt.houses, [ASHVALE, HARROW] as Array[String], "not Weighhouse")
 	assert_true(FactionSystem.at_court(s, QUEEN))
 
 
@@ -293,8 +293,8 @@ func test_a_house_comes_home() -> void:
 	assert_false(his.is_empty())
 	FactionSystem.leave(data, s, PARTY, EDGAR, "he had enough")
 	__day()
-	assert_eq(s.revolt.houses, [ASHVALE] as Array[String])
-	assert_true(s.revolt.is_open())
+	assert_eq(s.realm.revolt.houses, [ASHVALE] as Array[String])
+	assert_true(s.realm.revolt.is_open())
 	for province: String in lands:
 		assert_eq(s.land.realm_of(province), ours)
 		assert_eq(ChangeLog.last(s.territory_log, province).reason["key"], "territory.reason.came_home")
@@ -312,7 +312,7 @@ func test_the_last_house_home_ends_it() -> void:
 	__rise([CORINA])
 	FactionSystem.leave(data, s, PARTY, CORINA, "she had enough")
 	__day()
-	assert_eq([s.revolt.verdict, s.revolt.reason["key"]], [Revolt.WON, "revolt.reason.nobody_left"])
+	assert_eq([s.realm.revolt.verdict, s.realm.revolt.reason["key"]], [Revolt.WON, "revolt.reason.nobody_left"])
 	assert_eq(__rebels(), [])
 	assert_eq(StateRules.broken(data, s, false), [] as Array[String])
 
@@ -334,23 +334,23 @@ func test_a_dead_leader_ends_it() -> void:
 	__rise()
 	FactionSystem.end(data, s, PARTY, "nobody leads it")
 	__day()
-	assert_eq(s.revolt.reason["key"], "revolt.reason.leaderless")
+	assert_eq(s.realm.revolt.reason["key"], "revolt.reason.leaderless")
 	assert_eq(__rebels(), [])
 
 
 ## The save has the key only once there is a revolt, and reads back what it wrote. The kernel opens it.
 func test_the_save() -> void:
 	assert_false(s.to_dict().has("revolt"))
-	assert_null(s.copy().revolt)
+	assert_null(s.copy().realm.revolt)
 	__rise()
 	var saved := s.to_dict()
 	var back := SuiteData.load_save(data, JSON.parse_string(JSON.stringify(saved)))
 	assert_eq(back.to_dict(), saved)
-	assert_eq(back.revolt.houses, s.revolt.houses)
+	assert_eq(back.realm.revolt.houses, s.realm.revolt.houses)
 	var one := s.copy()
 	assert_eq(one.fingerprints(), s.fingerprints())
 	Revolts.end(data, one, Revolt.WON, "elsewhere")
-	assert_true(s.revolt.is_open(), "a copy is its own")
+	assert_true(s.realm.revolt.is_open(), "a copy is its own")
 	assert_ne(one.fingerprints()["revolt"], s.fingerprints()["revolt"])
 	__opens(s)
 	Revolts.end(data, s, Revolt.WON, "a test")
@@ -381,4 +381,4 @@ func test_a_month_with_a_revolt_in_it() -> void:
 		assert_eq(out.status, Progress.COMPLETE, "%s" % [out.decision])
 		assert_eq(StateRules.broken(data, s), [] as Array[String], "day %d" % i)
 	assert_eq(s.tick, month + 1)
-	assert_true(s.revolt.is_open())
+	assert_true(s.realm.revolt.is_open())
