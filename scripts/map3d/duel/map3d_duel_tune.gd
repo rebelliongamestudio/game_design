@@ -16,6 +16,7 @@ class Fall:
 var trample_size := 1.0  ## the dust of a man horse run into, to a blow's
 var charge_sparks := 0.0  ## the share of the men ridden down who show a spark
 var charge_spark_size := 1.0  ## and its size, to a parry's
+var meet_spark_size := 1.0  ## that of the spark between two riders who strike in passing
 var clips := Map3DClipTune.new()
 var fall := Fall.new()
 var steal := 0.0  ## the share of turns the attacker takes from his foe
@@ -40,6 +41,7 @@ static func of(repo: DataRepository) -> Map3DDuelTune:
 	out.trample_size = LookTables.number("map3d_throw_dust_size")
 	out.charge_sparks = LookTables.number("map3d_charge_spark_share")
 	out.charge_spark_size = LookTables.number("map3d_charge_spark_size")
+	out.meet_spark_size = LookTables.number("map3d_meet_spark_size")
 	out.fall.apart_s = LookTables.number("map3d_fall_apart_s")
 	out.fall.fan = deg_to_rad(LookTables.number("map3d_fall_fan_deg"))
 	out.fall.aside_h = LookTables.number("map3d_fall_aside_h")

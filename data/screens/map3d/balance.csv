@@ -326,6 +326,7 @@ map3d_shock_db,3,"The same: the first blow of a charge (Map3DUnitSound.play_impa
 map3d_shock_voices,2,"The same: at most this many first blows ring at once"
 map3d_charge_spark_share,0.4,"A charge's blow (view-only, Map3DDuelDriver): the share of the men ridden down who show a spark, as of a parry; the first always does"
 map3d_charge_spark_size,0.7,"The same: that spark's size, to a parry's; the first of a charge has a parry's whole"
+map3d_meet_spark_size,0.4,"The same: the spark between two riders who strike in passing (Map3DBattleMeet), to a parry's; every such blow has one, so they are small; the first of two rides that meet has a charge's (map3d_charge_spark_size)"
 map3d_trample_db,2,"The same: a man ridden down (Map3DUnitSound.play_impacts, TRAMPLE) over a marching loop's loudness, dB"
 map3d_trample_voices,6,"The same: at most this many men ridden down ring at once, apart from the duels' own cap (map3d_impact_voices)"
 map3d_swing_lead_s,0.15,"Melee swing (view-only): a duel strike's whoosh (Map3DDuelMelee.swing, GameArt.UNIT_IMPACT_SOUNDS SWING) starts this many turn-clock seconds before its blow's contact, so the weapon is heard cutting the air and then the clash or thud lands; the cut's swish peaks 0.08 s in"

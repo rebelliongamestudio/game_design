@@ -104,9 +104,11 @@ func __ridden_down(pieces: Dictionary) -> void:
 			_impacts.append(Map3DDuelBout.Blow.new("SHOCK" if first else "TRAMPLE", f, f, at))
 			if bursts == null:
 				continue
-			if contact.by == null:
-				bursts.burst("HIT", at + Vector3.UP * h * 0.15, h * __tune.trample_size)
-			if first or contact.by != null or Map3DMarchLag.unit("%s|%d|%d|spark" % [contact.code, contact.slot, ride.day]) < __tune.charge_sparks:
+			if contact.by != null:
+				bursts.burst("BLOCK", at + Vector3.UP * h * __tune.impact_at_h, h * (__tune.charge_spark_size if first else __tune.meet_spark_size))
+				continue
+			bursts.burst("HIT", at + Vector3.UP * h * 0.15, h * __tune.trample_size)
+			if first or Map3DMarchLag.unit("%s|%d|%d|spark" % [contact.code, contact.slot, ride.day]) < __tune.charge_sparks:
 				bursts.burst("BLOCK", at + Vector3.UP * h * __tune.impact_at_h, h * (1.0 if first else __tune.charge_spark_size))
 		ride.contacts.clear()
 
