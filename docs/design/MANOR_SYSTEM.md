@@ -33,7 +33,7 @@ All of it is worked out afresh from the land, the people and the buildings; none
 - **People.** A province's country folk are shared among its manors by area and land value, and its townsfolk among the manors with a town. The shares are whole people and add up to the province exactly, so what happens to a province's people reaches every manor in it.
 - **Tax** grows with the people (`manor_tax_per_1000`), the tax law in force in the province, and the manor's buildings (`tax_bonus`). A manor with a town adds the town's tariff on its goods, by the tariff law in force. A road adds to the crown's own manors ("A province's road").
 - **Goods** come from three places: the chief good, the buildings that make something, and the trades of the town. Each good's output grows slowly with the months (`growth_permille` in `data/economy/goods_economy.csv`).
-- **Defence** is `manor_defence_base` and what the buildings add. It is shown on the card, and no rule reads it yet.
+- **Defence** is `manor_defence_base` and what the buildings add. It is shown on the card, and no rule reads it yet, so no text says that it makes the manor harder to take or to raid.
 
 ### The chief good
 

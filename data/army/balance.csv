@@ -96,10 +96,8 @@ war_plan_name_chars,24,WAR ROOM plans: the longest name a phase line or an objec
 war_intel_hint_min_heads,1,WAR ROOM draw orders: a spy report counting at least this many foreign men (its span's high end) is an intel hint a red arrow may be drawn from
 forage_start_days,3,foraging: on an enemy's land a unit under no order to plunder takes to it unlawfully with fewer days in hand than this (ArmyConduct.lines)
 forage_start_morale,25,foraging: or with morale under this
-forage_start_training,5,foraging: or with training under this
 forage_start_days_obey,2,foraging: forage_start_days under the obey-command law
 forage_start_morale_obey,20,foraging: forage_start_morale under the obey-command law
-forage_start_training_obey,3,foraging: forage_start_training under the obey-command law
 forage_stop_days,10,"foraging: unlawful foraging stops with this many days in hand, and forage_stop_morale"
 forage_stop_morale,40,foraging: and with morale at this or over
 forage_supply_per_food_unit,30,foraging: supply units a month's food unit of the province gives a column (Forage.monthly_capacity)
@@ -128,7 +126,6 @@ forage_incident_legitimacy,3,"foraging: legitimacy lost in a month in which a un
 forage_grievance_month,10,"foraging: grievance of a kingdom not at war whose land is foraged, once a month"
 forage_grievance_month_protected,5,foraging: the same under the protect-women law
 desert_morale,20,desertion: men leave a unit with morale under this (Desertion.conditions)
-desert_training,3,desertion: or with training under this
 desert_supply_days,0,desertion: or with no more days in hand than this
 desert_permille_per_day,3,desertion: the share of its fit men a unit loses a day for each condition that holds
 desert_mult_fine,1000,desertion: that share times this under the law's fine

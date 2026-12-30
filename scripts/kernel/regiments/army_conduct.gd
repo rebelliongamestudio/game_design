@@ -15,13 +15,12 @@ const HAZARD_KIND := "Raided"
 const HAZARD_PREFIX := "forage_"
 
 
-## The start lines {days, morale, training}: the `_obey` set under obey_command.
+## The start lines {days, morale}: the `_obey` set under obey_command.
 static func lines(repo: DataRepository, state: GameState, code: String) -> Dictionary:
 	var sfx := "_obey" if CampLaws.value(repo, state, "obey_command", code) == "on" else ""
 	return {
 		"days": int(repo.bal("forage_start_days" + sfx)),
 		"morale": int(repo.bal("forage_start_morale" + sfx)),
-		"training": int(repo.bal("forage_start_training" + sfx)),
 	}
 
 
@@ -53,7 +52,7 @@ static func wants(repo: DataRepository, state: GameState, code: String, kind: St
 	if kind == Forage.GREY:
 		return DESPERATE if days <= 0 else ""
 	var l := lines(repo, state, code)
-	if days < int(l["days"]) or morale < int(l["morale"]) or entry.training < int(l["training"]):
+	if days < int(l["days"]) or morale < int(l["morale"]):
 		return DESPERATE
 	return ""
 

@@ -15,7 +15,7 @@ static func _is_fleet(repo: DataRepository, state: GameState, code: String) -> b
 	return Units.is_naval(repo, code, state)
 
 
-## Which of the four lines hold ("morale", "training", "hunger", "unpaid"): morale and training under their marks, the
+## Which of the three lines hold ("morale", "hunger", "unpaid"): morale under its mark, the
 ## days in hand at or under the supply mark (unless it was brought its whole ration
 ## today, `fed`), and pay owed for
 ## army_unpaid_desert_months or more. None for a unit that eats nothing. `use`: what it uses a month, where
@@ -30,8 +30,6 @@ static func reasons(repo: DataRepository, state: GameState, code: String, fed :=
 		return out
 	if entry.morale < int(repo.bal("desert_morale")):
 		out.append("morale")
-	if entry.training < int(repo.bal("desert_training")):
-		out.append("training")
 	if not fed and ArmyStores.days_in_hand(entry.supplies, use if use >= 0 else ArmyStores.supply_use(repo, reg, state)) <= int(repo.bal("desert_supply_days")):
 		out.append("hunger")
 	if entry.house_service.owed_months >= int(repo.bal("army_unpaid_desert_months")):

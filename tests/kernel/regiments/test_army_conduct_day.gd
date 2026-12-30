@@ -88,7 +88,7 @@ func _put(c: String, days: int, morale: int, training: int) -> void:
 func _starve(c: String) -> void:
 	Regiment.edit_of(state, c).supplies = 0
 	Regiment.edit_of(state, c).morale = 0
-	Regiment.edit_of(state, c).training = 0
+	Regiment.edit_of(state, c).house_service.owed_months = int(repo.bal("army_unpaid_desert_months"))
 
 
 func _types(events: Array) -> Array:
