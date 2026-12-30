@@ -10,28 +10,12 @@ const LAYERS := ["things", "people", "know"]   # bottom to top
 const STATUSES := ["live", "planned"]
 
 
-## The type `type_id`, or null for one the table does not name.
-static func type_row(repo: DataRepository, type_id: String) -> LedgerType:
-	for r in repo.ledger_types:
-		if r.type_id == type_id:
-			return r
-	return null
-
-
 ## The link type `link_id`, or null for one the table does not name.
 static func link_row(repo: DataRepository, link_id: String) -> LedgerLinkType:
 	for r in repo.ledger_links:
 		if r.link_id == link_id:
 			return r
 	return null
-
-
-static func type_of(node_id: String) -> String:
-	if node_id.contains("|"):
-		return ""
-	if node_id.begins_with("type:"):
-		return node_id.substr(5)
-	return node_id.get_slice(":", 0)
 
 
 static func validate(repo: DataRepository) -> Array[String]:
@@ -111,7 +95,7 @@ static func validate(repo: DataRepository) -> Array[String]:
 			errors.append("static node %s: unknown type %s" % [n.node_id, n.type_id])
 		elif types[n.type_id].instances != "static":
 			errors.append("static node %s: type %s does not list static instances" % [n.node_id, n.type_id])
-		elif type_of(n.node_id) != n.type_id:
+		elif LedgerType.id_of(n.node_id) != n.type_id:
 			errors.append("static node %s: its id must begin %s:" % [n.node_id, n.type_id])
 	for l in repo.ledger_static_links:
 		if not links.has(l.link_id):
@@ -120,9 +104,9 @@ static func validate(repo: DataRepository) -> Array[String]:
 		var type := links[l.link_id]
 		if type.resolver != "static":
 			errors.append("static link %s: its link type is not read from the table" % l.link_id)
-		if type_of(l.from) != type.from_type:
+		if LedgerType.id_of(l.from) != type.from_type:
 			errors.append("static link %s: from %s is not a %s" % [l.link_id, l.from, type.from_type])
-		if type_of(l.to) != type.to_type:
+		if LedgerType.id_of(l.to) != type.to_type:
 			errors.append("static link %s: to %s is not a %s" % [l.link_id, l.to, type.to_type])
 	return errors
 
@@ -204,7 +188,7 @@ static func galaxy(repo: DataRepository, state: GameState, opened: Dictionary) -
 	while i < queue.size():
 		var id: String = queue[i]
 		i += 1
-		for r: LedgerLinkType in rows_of.get(type_of(id), []):
+		for r: LedgerLinkType in rows_of.get(LedgerType.id_of(id), []):
 			for reading in LedgerResolvers.run(r, repo, state, id):
 				if not reading.touches(id):
 					continue
@@ -251,9 +235,9 @@ static func galaxy(repo: DataRepository, state: GameState, opened: Dictionary) -
 		if not nodes.has(pid):
 			nodes[pid] = _star(repo, state, pid)
 		var folds := nodes[pid].folds
-		folds[type_of(id)] = int(folds.get(type_of(id), 0)) + 1
+		folds[LedgerType.id_of(id)] = int(folds.get(LedgerType.id_of(id), 0)) + 1
 	for id: String in nodes:
-		var type := type_row(repo, type_of(id))
+		var type := LedgerType.find(repo, LedgerType.id_of(id))
 		if type != null and type.fold_to != "" and not fold.has(id):
 			nodes[id].home_id = "province:" + String(prov_of.call(id))
 	var merged: Dictionary[String, LedgerLink] = {}
@@ -293,7 +277,7 @@ static func _expands(repo: DataRepository, state: GameState, id: String, control
 		opened: Dictionary) -> bool:
 	if id.begins_with("type:"):
 		return false
-	var type := type_row(repo, type_of(id))
+	var type := LedgerType.find(repo, LedgerType.id_of(id))
 	if type == null or type.fold_to == "":
 		return true
 	var code := _province_code(repo, state, id)
@@ -310,7 +294,7 @@ const PLACED := ["manor", "building", "town"]
 ## The province a foldable node stands in (live state), or "".
 static func _province_code(repo: DataRepository, state: GameState, id: String) -> String:
 	var rest := id.substr(id.get_slice(":", 0).length() + 1)
-	match type_of(id):
+	match LedgerType.id_of(id):
 		"manor":
 			return MapManors.province_of(repo, int(rest), state)
 		"building":
@@ -326,7 +310,7 @@ static func _province_code(repo: DataRepository, state: GameState, id: String) -
 static func _fold_target(repo: DataRepository, state: GameState, id: String, opened: Dictionary) -> String:
 	if id.begins_with("type:"):
 		return ""
-	var type := type_row(repo, type_of(id))
+	var type := LedgerType.find(repo, LedgerType.id_of(id))
 	if type == null or type.fold_to == "":
 		return ""
 	var code := _province_code(repo, state, id)
@@ -338,8 +322,8 @@ static func _fold_target(repo: DataRepository, state: GameState, id: String, ope
 static func _star(repo: DataRepository, state: GameState, id: String) -> LedgerPicture.Star:
 	var s := LedgerPicture.Star.new()
 	s.id = id
-	s.type = type_of(id)
-	var row := type_row(repo, s.type)
+	s.type = LedgerType.id_of(id)
+	var row := LedgerType.find(repo, s.type)
 	s.label = LedgerResolvers.label_of(repo, state, id)
 	s.cluster = row.cluster if row != null else "economy"
 	s.gauges = LedgerResolvers.gauges_of(repo, state, id)
@@ -490,9 +474,9 @@ static func _loops(repo: DataRepository, state: GameState, out: LedgerPicture) -
 ## per councillor by seat, "<label> <name>", the flow's own governor left
 ## out; without a state there is no council to read, and no such row.
 static func actions_for(repo: DataRepository, node_id: String, state: GameState = null) -> Array[LedgerOrder]:
-	var target := node_id.get_slice("|", 0) if node_id.contains("|") else type_of(node_id)
+	var target := node_id.get_slice("|", 0) if node_id.contains("|") else LedgerType.id_of(node_id)
 	var on_type := node_id.begins_with("type:")
-	var type := type_row(repo, target)
+	var type := LedgerType.find(repo, target)
 	var has_list := type != null and type.star == "instance"
 	var out: Array[LedgerOrder] = []
 	for a in repo.ledger_actions:
@@ -534,7 +518,7 @@ static func hint_of(repo: DataRepository, state: GameState, order: LedgerOrder, 
 ## Whether a province or town node lies in a province the crown controls.
 static func _spy_needless(repo: DataRepository, state: GameState, node_id: String) -> bool:
 	var own := node_id.substr(node_id.get_slice(":", 0).length() + 1)
-	if type_of(node_id) == "province":
+	if LedgerType.id_of(node_id) == "province":
 		return SpySystem.province_controlled(repo, state, own)
 	var cells := MapEconomy.burg_cells(repo)
 	if not cells.has(own):

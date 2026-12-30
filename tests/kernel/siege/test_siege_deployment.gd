@@ -46,7 +46,7 @@ func test_columns_still_on_the_road_do_not_create_a_siege_or_blockade() -> void:
 	EnemyAi.step_day(repo, s)
 	assert_eq(s.ai_hosts[host].mode, "ADVANCE")
 	assert_false(SiegeGround.besieged(repo, s, town))
-	assert_true(SiegeSystem.capture(repo, s, host).is_empty())
+	assert_null(SiegeSystem.capture(repo, s, host))
 	assert_true(SupplyLines.siege_cut(repo, s, guard).is_empty())
 	HostSieges.settle_day(repo, s)
 	assert_null(SiegeSystem.record_of(s, host), "no record: no day and no progress")
@@ -181,7 +181,7 @@ func test_completed_deployment_with_no_column_present_cannot_blockade_or_capture
 	assert_false(SiegeGround.besieged(repo, s, town))
 	assert_true(SupplyLines.siege_cut(repo, s, guard).is_empty())
 	SiegeOpening.ensure_for(repo, s, host)
-	assert_true(SiegeSystem.capture(repo, s, host).is_empty())
+	assert_null(SiegeSystem.capture(repo, s, host))
 	var days := SiegeSystem.record_of(s, host).days
 	HostSieges.settle_day(repo, s)
 	assert_eq(SiegeSystem.record_of(s, host).days, days)
@@ -212,7 +212,7 @@ func test_a_storm_breaks_an_outer_camp_before_the_town_behind_it() -> void:
 	assert_gt(rounds[0].results[outer].dead + rounds[0].results[outer].wounded, 0, "the camp loses men")
 	assert_true(guard in ArmyGround.garrison_of(repo, s, town), "the town's own defender still holds")
 	var siege_events := HostSieges.settle_day(repo, s, events)
-	assert_true(siege_events.filter(func(e: Dictionary) -> bool: return e.get("kind", "") == "siege_fallen").is_empty())
+	assert_true(siege_events.filter(func(e: WarNews) -> bool: return e.get("kind") == "siege_fallen").is_empty())
 	assert_true(SiegeSystem.target_held(repo, s, "town", town))
 	assert_true(SiegeSystem.record_of(s, host).assault, "and the storm goes on tomorrow")
 
@@ -238,7 +238,7 @@ func test_the_columns_of_a_host_storm_together_and_take_the_town() -> void:
 		"neither stands on the other's ground")
 	var fought := BattleDay.settle_day(repo, s)
 	var fallen := HostSieges.settle_day(repo, s, fought).filter(
-		func(e: Dictionary) -> bool: return e.get("kind", "") == "siege_fallen")
+		func(e: WarNews) -> bool: return e.get("kind") == "siege_fallen")
 	assert_eq(fallen.size(), 1, "the rout of its last defender takes the town")
 
 

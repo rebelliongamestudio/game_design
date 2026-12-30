@@ -129,8 +129,8 @@ func test_a_wall_besieged_and_never_stormed_is_known_by_the_siege_or_its_letter(
 	assert_eq(__named(), "")
 	for told: Array in [[came - 20, ""], [came + 20, main]]:
 		__at_day(told[0])
-		var letter := MissiveWriter.battle_report(repo, s, [], [{"kind": "siege_lifted", "host": main, "town": town,
-			"day": s.absolute_day(), "why": "hungry"}])
+		var letter := MissiveWriter.battle_report(repo, s, [], SiegeNews.of_rows([{"kind": "siege_lifted", "host": main, "town": town,
+			"day": s.absolute_day(), "why": "hungry"}]))
 		MissiveLog.add(repo, s, letter)
 		__at_day(came + 40)
 		assert_eq(__named(), WarPreparation.WALL if told[1] != "" else "", "a siege on day %d" % told[0])
@@ -140,8 +140,8 @@ func test_a_letter_of_another_town_or_of_the_crowns_own_siege_is_none() -> void:
 	__wall(came - 5)
 	__at_day(came + 20)
 	for event: Array in [["siege_lifted", TownStores.realm_towns(repo, s)[1]], ["siege_ours_lifted", town]]:
-		MissiveLog.add(repo, s, MissiveWriter.battle_report(repo, s, [], [{"kind": event[0], "host": main, "town": event[1],
-			"day": s.absolute_day(), "why": "recalled"}]))
+		MissiveLog.add(repo, s, MissiveWriter.battle_report(repo, s, [], SiegeNews.of_rows([{"kind": event[0], "host": main, "town": event[1],
+			"day": s.absolute_day(), "why": "recalled"}])))
 	assert_eq(__named(), "")
 
 

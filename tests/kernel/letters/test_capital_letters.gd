@@ -77,9 +77,9 @@ func test_a_foreign_host_makes_the_same_letter_without_the_war_to_win() -> void:
 
 func test_another_town_and_the_days_after_make_none() -> void:
 	var events := __besiege(Play.host(repo, RaidHost.ROLE_MAIN))
-	for e: Dictionary in events:
-		if e.has("town"):
-			e["town"] = away
+	for e: WarNews in events:
+		if e is SiegeNews:
+			(e as SiegeNews).town = away
 	CapitalLetters.route(repo, s, events)
 	CapitalLetters.route(repo, s, HostSieges.settle_day(repo, s, []))
 	assert_eq(__letters(), [])
@@ -149,7 +149,6 @@ func test_a_regiment_on_its_way_is_offered_no_more_and_a_lifted_siege_offers_not
 
 ## The day as the kernel plays it: the capital's siege is told in this letter alone.
 func test_the_days_battle_letter_does_not_tell_it_a_second_time() -> void:
-	var e := {"kind": "siege_begin", "town": capital}
-	assert_true(CapitalLetters.tells(repo, e))
-	assert_false(CapitalLetters.tells(repo, {"kind": "siege_begin", "town": away}))
-	assert_false(CapitalLetters.tells(repo, {"kind": "siege_fallen", "town": capital}))
+	assert_true(CapitalLetters.tells(repo, SiegeNews.of("siege_begin", "", capital, 1)))
+	assert_false(CapitalLetters.tells(repo, SiegeNews.of("siege_begin", "", away, 1)))
+	assert_false(CapitalLetters.tells(repo, SiegeNews.of("siege_fallen", "", capital, 1)))

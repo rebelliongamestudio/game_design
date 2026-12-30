@@ -70,9 +70,9 @@ func test_a_realm_sums_the_provinces_it_holds_now() -> void:
 
 func test_a_good_is_filed_under_its_first_tag() -> void:
 	var repo := _repo()
-	assert_eq(MapEconomy.good_tag(repo, "iron"), "ore")
-	assert_eq(MapEconomy.good_tag(repo, "grain"), "food")
-	assert_eq(MapEconomy.good_tag(repo, "nothing"), "")
+	assert_eq(GoodKind.tag_of(repo, "iron"), "ore")
+	assert_eq(GoodKind.tag_of(repo, "grain"), "food")
+	assert_eq(GoodKind.tag_of(repo, "nothing"), "")
 
 ## --- Manors ---------------------------------------------------------------
 ## Two 10x10 land squares side by side and a water square east of them:

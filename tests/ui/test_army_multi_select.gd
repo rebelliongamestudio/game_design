@@ -6,10 +6,8 @@ const SuiteData := preload("res://tests/suite_data.gd")
 ## path (Map3DView._gui_input), the way tests/map3d/units/test_map3d_military.gd clicks its
 ## pieces, with the menu following the live view.
 
-const RunDir := preload("res://tests/run_dir.gd")
-var _fixture := RunDir.dir("army_multi_select").path_join("test_army_multi_select_world.tscn")
-const WORLD := {"m_per_px": 50.0, "pack_origin": [-64000.0, -23220.0],
-	"pack_px": [2560, 929], "sea_y": 5.0}
+const FixtureWorld := preload("res://tests/map3d/fixture_world.gd")
+var _fixture := FixtureWorld.empty()
 const AT_M := 20000.0
 ## Figures at AT_M: what is picked, boxed and lit here are the pieces; the far
 ## symbols have their own suite (test_map3d_unit_symbols.gd).
@@ -19,13 +17,6 @@ var _shipped: Dictionary = {}
 
 func before_all() -> void:
 	for key: String in FIGURES: _shipped[key] = session.kernel.data.bal(key)
-	var root := Node3D.new()
-	root.name = "Fixture"
-	root.set_meta("map3d_world", WORLD)
-	var packed := PackedScene.new()
-	packed.pack(root)
-	ResourceSaver.save(packed, _fixture)
-	root.free()
 	Map3DView.world_override = _fixture
 
 

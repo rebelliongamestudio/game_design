@@ -706,7 +706,7 @@ func _refresh_heading() -> void:
 		var event := (b as ConversationBeats.OfEvent).event
 		heading = Words.story_title(data, event.event_id)
 		if heading == "":
-			heading = TemplateVoicer.line_for(data, event.title_key, [], state.tick)
+			heading = TemplateVoicer.line_for(data, event.title_key, [], session.kernel.time.tick())
 		if who != null:
 			seat = _presenter_line(who)
 		who = null
@@ -1294,7 +1294,7 @@ func _play_minister(minister: ConversationBeats.OfMinister) -> void:
 		__explain(minister.speaker)
 	for sug: Dictionary in minister.suggestions:
 		var label: Variant = TemplateVoicer.line(session.kernel.data,
-			"reply_" + String(sug["pitch_key"]), [], session.kernel.state.tick)
+			"reply_" + String(sug["pitch_key"]), [], session.kernel.time.tick())
 		var line := _add_reply(label, _on_quick_reply.bind(sug), _option_cost(sug),
 			_costs_their_goodwill(sug))
 		line.set_meta("offer", sug)
@@ -1470,7 +1470,7 @@ func _on_quick_reply(sug: Dictionary) -> void:
 		child.queue_free()
 	await _react(since)
 	_say("herald", [TemplateVoicer.line(session.kernel.data,
-		"outcome_" + String(sug["request"].action_code), [], session.kernel.state.tick)] \
+		"outcome_" + String(sug["request"].action_code), [], session.kernel.time.tick())] \
 		+ outcome.reasons_under("promise"))
 	__explain()
 
@@ -1526,7 +1526,7 @@ func _resolve_event(out: OrderOutcome.OfEvent, since: int) -> void:
 		_beats.insert(_index + 1, ConversationBeats.OfEvent.of(next))
 	await _react(since, out.pose)
 	_say("herald", TemplateVoicer.line(session.kernel.data,
-		"event_%s_%s" % [out.event_id, out.choice_id], [], session.kernel.state.tick,
+		"event_%s_%s" % [out.event_id, out.choice_id], [], session.kernel.time.tick(),
 		session.kernel.court.scene_words()))
 	# A law the answer decreed: which, how many couriers and how long they ride.
 	# A loan it answered: what was paid, or the new terms.
@@ -1592,7 +1592,7 @@ func _on_free_text(text: String) -> void:
 			if res.said != null and outcome.action_code == "COUNCIL_CONSULT":
 				continue
 			spoken.append(TemplateVoicer.line(session.kernel.data,
-				"outcome_" + outcome.action_code, [], session.kernel.state.tick))
+				"outcome_" + outcome.action_code, [], session.kernel.time.tick()))
 			spoken.append_array(outcome.reasons_under("promise"))
 		# The face answers first: the kernel's changes of opinion, else the
 		# words' tone (TalkPose.after).

@@ -37,7 +37,7 @@ static func label(repo: DataRepository, target: MapTarget, state: GameState = nu
 				return "" if g == null else Sight.label_of(repo, state, g)
 			return Units.label_of(repo, target.code, state)
 		MapTarget.Kind.MANOR:
-			return MapManors.label_of(repo, target.cell)
+			return ManorPlace.label_of(repo, target.cell)
 		MapTarget.Kind.CAMP:
 			return Msg.make("card.camp.title")
 		MapTarget.Kind.LANDMARK:

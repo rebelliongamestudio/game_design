@@ -1,7 +1,7 @@
 extends SessionTest
 ## Map3DHud: the 3D map's scale bar and compass. Hand-computed values.
 
-const RunDir := preload("res://tests/run_dir.gd")
+const FixtureWorld := preload("res://tests/map3d/fixture_world.gd")
 
 
 func test_the_bar_takes_the_largest_round_distance_that_fits() -> void:
@@ -27,19 +27,11 @@ func test_the_needle_turns_with_the_view() -> void:
 	assert_eq(Map3DHud.needle_angle(0.0), 0.0)
 
 
-var _hud_fixture := RunDir.dir("map3d_hud").path_join("test_map3d_hud_world.tscn")
-const HUD_WORLD := {"m_per_px": 50.0, "pack_origin": [-64000.0, -23220.0],
-	"pack_px": [2560, 929], "sea_y": 5.0}
+var _hud_fixture := FixtureWorld.empty()
 
 
 func _hud_view() -> Map3DView:
 	session.run(&"start_campaign", [42])
-	var root := Node3D.new()
-	root.set_meta("map3d_world", HUD_WORLD)
-	var packed := PackedScene.new()
-	packed.pack(root)
-	ResourceSaver.save(packed, _hud_fixture)
-	root.free()
 	var v := map_view(_hud_fixture)
 	v.size = Vector2(800, 450)
 	add_child_autofree(v)

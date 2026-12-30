@@ -7,10 +7,10 @@ extends RefCounted
 
 ## Deduct after all battles, from the current custody holders, once per day. What the land gives the hungry (HostHunger)
 ## and what its road brings a host (HostRoad) come first, so that it eats today's bread today; then the day's hunger.
-## The day's events: {type: EnemyFood.EVENT, host, day, news, by} for a road cut today or open again, of a host that is
+## The day's news: a HostNews.Food for a road cut today or open again, of a host that is
 ## at war still: one beaten to the last man or on its way home has no more use for it.
-static func eat_day(repo: DataRepository, state: GameState) -> Array:
-	var events: Array = []
+static func eat_day(repo: DataRepository, state: GameState) -> Array[HostNews]:
+	var events: Array[HostNews] = []
 	HostHunger.forage_day(repo, state)
 	var foes: SupplyLines.Foes = null
 	for code: String in HostMind.host_codes(state):
@@ -24,8 +24,10 @@ static func eat_day(repo: DataRepository, state: GameState) -> Array:
 			var fed := HostRoad.deliver_day(repo, state, code, foes)
 			var cut := HostMind.of(state, code).cut
 			if (was == null) != (cut == null) and mind.mode in HostMind.TARGETING and HostRoad.lead_of(repo, state, code) != "":
-				events.append({"type": EnemyFood.EVENT, "host": code, "day": state.absolute_day(),
-					"news": EnemyFood.OPEN if cut == null else EnemyFood.CUT, "by": was.by if cut == null else cut.by})
+				var road: HostNews.Food = HostNews.of(HostNews.FOOD, code, state.absolute_day())
+				road.news = EnemyFood.OPEN if cut == null else EnemyFood.CUT
+				road.by = was.by if cut == null else cut.by
+				events.append(road)
 			_eat(repo, state, code, int(repo.bal("host_half_ration_permille")) if mind.is_weak() else 1000)
 			HostHunger.settle_day(repo, state, code, fed)
 		else:

@@ -183,7 +183,9 @@ static func settle_day(repo: DataRepository, state: GameState, battle_events: Ar
 		var why := _done_why(repo, state, h)
 		if why != "":
 			mind.choose_again()
-			HostMind.set_mode(state, h, ADVANCE, why, events)
+			var turned: Array[HostNews] = []
+			HostMind.set_mode(state, h, ADVANCE, why, turned)
+			events.append_array(StateRecord.save_list(turned))   # this list is of rows still
 	return events
 
 
@@ -317,7 +319,7 @@ static func _mark(repo: DataRepository, state: GameState, cell: int, h: String) 
 	if state.hazards.has(id):
 		return
 	Hazards.add(state, id, KIND, Msg.make("hazard.label.raid", {"manor": cell}), [cell], state.tick,
-		Hazards.kind_of(repo, KIND).end_from(state.tick), "raid:" + h)
+		HazardKind.find(repo, KIND).end_from(state.tick), "raid:" + h)
 
 
 ## The hosts the crown beat in today's battles: a column of theirs left a

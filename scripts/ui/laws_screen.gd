@@ -227,7 +227,7 @@ func __hear(outcome: OrderOutcome) -> void:
 	__against = session.kernel.laws.objection(outcome)
 	if __against != null:
 		var who: Character = state.characters[__against.speaker]
-		__said = TemplateVoicer.line(session.kernel.data, "law_minds_" + __against.why, who.traits, state.tick,
+		__said = TemplateVoicer.line(session.kernel.data, "law_minds_" + __against.why, who.traits, session.kernel.time.tick(),
 			{"law": outcome.params["law"]})
 	_refresh()
 

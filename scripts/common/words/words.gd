@@ -375,7 +375,7 @@ static func __shown(data: DataRepository, state: GameState, name: String, value:
 		"hazard":
 			return hazard_name(data, state, id)
 		"manor", "works_manor":
-			return MapManors.label_of(data, int(value))
+			return ManorPlace.label_of(data, int(value))
 		"building", "prereq", "works_building":
 			return building_name(data, id).to_lower()
 		"land":

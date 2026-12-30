@@ -295,9 +295,9 @@ func __event(kind: StringName, payload: Variant) -> void:
 			__advice_taken.clear()
 			__first_council.clear()
 			__forget_debate(-1)
-			if kernel.state != null and String(payload) == "loaded" and kernel.state.resume_speed > 0:
+			if String(payload) == "loaded" and kernel.time.saved_speed() > 0:
 				# A loaded reign opens stopped; Space resumes at its saved speed.
-				clock.set_resume_speed(kernel.state.resume_speed)
+				clock.set_resume_speed(kernel.time.saved_speed())
 	__deliver(kind, [] if payload == null else [payload])
 
 
@@ -314,12 +314,12 @@ func take_lessons(speaks: Callable) -> Array[OrderLessons.Said]:
 
 ## The king has given the order that `request` advised.
 func note_advice_taken(request: ActionRequest) -> void:
-	__advice_taken[SuggestionGenerator.order_key(request)] = kernel.state.absolute_day()
+	__advice_taken[SuggestionGenerator.order_key(request)] = kernel.time.today()
 
 
 ## The advice taken today (SuggestionGenerator.order_key): no minister offers it again before the day is out.
 func advice_taken_today() -> Array[String]:
-	return __advice_taken.keys().filter(func(key: String) -> bool: return __advice_taken[key] == kernel.state.absolute_day())
+	return __advice_taken.keys().filter(func(key: String) -> bool: return __advice_taken[key] == kernel.time.today())
 
 
 ## Takes into the first council's record what a talk said (GameShell: the story's talks of the
@@ -401,8 +401,8 @@ func has_model() -> bool:
 ## words reach (empty: whoever is at the player's location). `cb` gets an OrderReply.
 func submit_free_text(text: String, cb: Callable, speaker_hint: String = "",
 		audience: Array = []) -> void:
-	if __prompts_tick != kernel.state.tick:
-		__prompts_tick = kernel.state.tick
+	if __prompts_tick != kernel.time.tick():
+		__prompts_tick = kernel.time.tick()
 		__prompts_this_tick = 0
 	if __prompts_this_tick >= int(kernel.data.bal("prompt_calls_per_tick")):
 		cb.call(OrderReply.none(Msg.make("ui.court.prompt_cap")))

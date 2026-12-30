@@ -87,11 +87,11 @@ func test_a_town_taken_or_lost_and_a_wars_end_open_the_dialog() -> void:
 	var letters: Array[int] = session.fixture(func(st: GameState) -> Variant:
 		var data := session.kernel.data
 		var ids: Array[int] = []
-		SiegeLetters.route(data, st, [{"kind": "siege_ours_taken", "town": town, "day": st.absolute_day(), "days": 12, "sack": 0}])
+		SiegeLetters.route(data, st, WarNews.of_saved([{"kind": "siege_ours_taken", "town": town, "day": st.absolute_day(), "days": 12, "sack": 0}]))
 		CourierArrivals.deliver(data, st, st.couriers.pop_back())
 		ids.append(st.missives[-1].id)
-		ids.append(MissiveLog.add(data, st, MissiveWriter.battle_report(data, st, [], [{"kind": "siege_fallen", "host": "main", "town": town,
-			"day": st.absolute_day(), "days": 9, "garrison_out": 1}])))
+		ids.append(MissiveLog.add(data, st, MissiveWriter.battle_report(data, st, [], SiegeNews.of_rows([{"kind": "siege_fallen", "host": "main", "town": town,
+			"day": st.absolute_day(), "days": 9, "garrison_out": 1}]))))
 		st.revolt = Revolt.of("half_brother", data.resolve_realm("rebel_realm"), st.absolute_day(), [], town)
 		st.revolt.verdict = Revolt.WON
 		st.revolt.reason = Msg.make("revolt.reason.seat_held")

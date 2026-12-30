@@ -54,16 +54,16 @@ func _tiny() -> DataRepository:
 
 func test_lod_rule_from_balance() -> void:
 	var repo := _tiny()
-	assert_eq(MapObjects.min_burg_pop_for_scale(repo, 0.3), MapObjects.CAPITALS_ONLY)
-	assert_eq(MapObjects.min_burg_pop_for_scale(repo, 0.5), 5000)
-	assert_eq(MapObjects.min_burg_pop_for_scale(repo, 1.0), 0)
+	assert_eq(Burg.least_people_at(repo, 0.3), Burg.CAPITALS_ONLY)
+	assert_eq(Burg.least_people_at(repo, 0.5), 5000)
+	assert_eq(Burg.least_people_at(repo, 1.0), 0)
 
 func test_burg_visible_respects_capitals_and_population() -> void:
 	var repo := _tiny()
-	assert_true(MapObjects.burg_visible(repo.burgs["cap"], MapObjects.CAPITALS_ONLY))
-	assert_false(MapObjects.burg_visible(repo.burgs["vil"], MapObjects.CAPITALS_ONLY))
-	assert_false(MapObjects.burg_visible(repo.burgs["vil"], 5000))
-	assert_true(MapObjects.burg_visible(repo.burgs["vil"], 0))
+	assert_true(Burg.is_drawn(repo.burgs["cap"], Burg.CAPITALS_ONLY))
+	assert_false(Burg.is_drawn(repo.burgs["vil"], Burg.CAPITALS_ONLY))
+	assert_false(Burg.is_drawn(repo.burgs["vil"], 5000))
+	assert_true(Burg.is_drawn(repo.burgs["vil"], 0))
 
 func test_label_of_each_kind() -> void:
 	var repo := _tiny()

@@ -6,20 +6,13 @@ extends SessionTest
 ## a foe's, a ghost's. Hand-computed: 30000 x 50 / 1000 = 1500, 15000 -> 750.
 
 const SuiteData := preload("res://tests/suite_data.gd")
-const RunDir := preload("res://tests/run_dir.gd")
-var _fixture := RunDir.dir("map3d_unit_scout").path_join("test_map3d_unit_scout_world.tscn")
+const FixtureWorld := preload("res://tests/map3d/fixture_world.gd")
+var _fixture := FixtureWorld.empty()
 const WORLD := {"m_per_px": 50.0, "pack_origin": [-64000.0, -23220.0],
 	"pack_px": [2560, 929], "sea_y": 5.0}
 
 
 func before_all() -> void:
-	var root := Node3D.new()
-	root.name = "Fixture"
-	root.set_meta("map3d_world", WORLD)
-	var packed := PackedScene.new()
-	packed.pack(root)
-	ResourceSaver.save(packed, _fixture)
-	root.free()
 	Map3DView.world_override = _fixture
 
 

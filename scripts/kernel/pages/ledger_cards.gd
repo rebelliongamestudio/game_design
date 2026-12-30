@@ -145,7 +145,7 @@ static func _count_prefix(repo: DataRepository, l: LedgerLink) -> Variant:
 		return ""
 	var row := Ledger.link_row(repo, l.type)
 	for end: String in [row.from_type, row.to_type]:
-		var t := Ledger.type_row(repo, end)
+		var t := LedgerType.find(repo, end)
 		if t != null and t.fold_to != "":
 			return Msg.make("ledger.card.count_folded", {"count": n, "what_lower": _type_words(t, n)})
 	return Msg.make("ledger.card.count", {"count": n})

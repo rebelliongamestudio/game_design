@@ -57,7 +57,7 @@ func __cut_the_road() -> void:
 
 
 func __news(events: Array) -> Array:
-	return events.filter(func(e: Dictionary) -> bool: return e["host"] == main).map(func(e: Dictionary) -> String: return e["news"])
+	return events.filter(func(e: HostNews) -> bool: return e.host == main).map(func(e: HostNews.Food) -> String: return e.news)
 
 
 func test_nobody_knows_of_a_host_that_nobody_saw() -> void:
@@ -137,11 +137,13 @@ func test_our_regiment_on_the_road_cuts_it_in_two_and_the_letter_says_which() ->
 func test_no_letter_says_of_a_road_what_the_map_does_not_show() -> void:
 	__watch()
 	EnemyFood.note_day(repo, s)
-	var event := {"type": EnemyFood.EVENT, "host": main, "day": s.absolute_day(), "news": EnemyFood.CUT, "by": ours}
+	var event: HostNews.Food = HostNews.of(HostNews.FOOD, main, s.absolute_day())
+	event.news = EnemyFood.CUT
+	event.by = ours
 	assert_null(MissiveWriter.host_news(repo, s, [event]), "the road it knows of is open")
 	__cut_the_road()
 	assert_not_null(MissiveWriter.host_news(repo, s, [event]))
-	event["news"] = EnemyFood.OPEN
+	event.news = EnemyFood.OPEN
 	assert_null(MissiveWriter.host_news(repo, s, [event]), "and now it is cut")
 
 
@@ -173,14 +175,14 @@ func test_a_spy_who_finds_a_host_is_news_for_the_days_letter() -> void:
 
 
 func test_a_cut_road_of_a_host_the_crown_has_no_word_of_makes_no_letter() -> void:
-	assert_null(MissiveWriter.host_news(repo, s, [{"type": EnemyFood.EVENT, "host": main, "day": s.absolute_day(), "news": EnemyFood.CUT, "by": ours}]))
+	assert_null(MissiveWriter.host_news(repo, s, HostNews.of_rows([{"type": HostNews.FOOD, "host": main, "day": s.absolute_day(), "news": EnemyFood.CUT, "by": ours}])))
 
 
 func test_a_host_known_to_starve_is_told_to_go_home_for_hunger() -> void:
 	__watch()
 	HostMind.edit_of(s, main).end_hungry("none", true)
 	EnemyFood.note_day(repo, s)
-	var left := [{"type": "host_mode", "host": main, "mode": HostMind.MODE_RETREAT, "why": EnemyAi.STARVED, "day": s.absolute_day()}]
+	var left := HostNews.of_rows([{"type": "host_mode", "host": main, "mode": HostMind.MODE_RETREAT, "why": EnemyAi.STARVED, "day": s.absolute_day()}])
 	assert_string_contains(JSON.stringify(MissiveWriter.host_news(repo, s, left).facts[0].to_dict()), "host_news_starved")
 	s.enemy_food_news.clear()
 	assert_string_contains(JSON.stringify(MissiveWriter.host_news(repo, s, left).facts[0].to_dict()), "host_news_retreat")

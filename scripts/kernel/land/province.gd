@@ -45,3 +45,15 @@ func figure(field: String) -> Variant:
 		"rural_population":
 			return rural_population if rural_population >= 0 else null
 	return null
+
+
+## The house of a province by the pack, as a bare family name: what Character.family_name and
+## GameState.manor_owner carry.
+static func house_name_of(repo: DataRepository, province_code: String) -> String:
+	var bound := String(repo.house_bindings.get(province_code, ""))
+	if bound != "":
+		return bound
+	var province: Province = repo.provinces.get(province_code)
+	if province == null:
+		return province_code
+	return repo.burgs[province.capital_burg].label if repo.burgs.has(province.capital_burg) else province.label

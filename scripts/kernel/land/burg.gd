@@ -2,6 +2,8 @@ class_name Burg
 extends PackPlace
 ## A town of the map pack: political/burgs.csv and economy/burgs.csv.
 
+const CAPITALS_ONLY := -1   ## as the least people a town is drawn with: the capitals alone
+
 var province_code := ""
 var kingdom_code := ""       ## as the pack begins; who holds it now is MapOwnership's and SiegeSystem's
 var is_capital := false
@@ -54,3 +56,22 @@ func figure(field: String) -> Variant:
 		"product":
 			return product
 	return null
+
+
+## A town's own point in pack pixels; the origin for no such town.
+static func px_of(repo: DataRepository, town: String) -> Vector2:
+	return repo.burgs[town].at if repo.burgs.has(town) else Vector2.ZERO
+
+
+## Whether the map draws `b` while only towns of `min_pop` people or more are shown (least_people_at).
+static func is_drawn(b: Burg, min_pop: int) -> bool:
+	return b.is_capital or (min_pop >= 0 and b.population >= min_pop)
+
+
+## LOD rule from balance.csv. view_scale = screen px per native map px.
+static func least_people_at(repo: DataRepository, view_scale: float) -> int:
+	if view_scale >= repo.bal("map_lod_village_scale"):
+		return 0
+	if view_scale >= repo.bal("map_lod_town_scale"):
+		return int(repo.bal("map_lod_town_pop"))
+	return CAPITALS_ONLY

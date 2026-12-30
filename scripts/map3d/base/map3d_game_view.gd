@@ -19,6 +19,8 @@ var sight: SightAnswers
 var supply: SupplyAnswers
 ## And about the battles.
 var battles: BattleAnswers
+## And about the time of the reign.
+var time: TimeAnswers
 ## DEV MODE (the pause menu's switch): every realm's
 ## regiments on the map, not only the player's.
 var dev: bool:
@@ -53,6 +55,7 @@ func _init(p_repo: DataRepository) -> void:
 	rides = CourierAnswers.new(repo, state)
 	supply = SupplyAnswers.new(repo, state, revision)
 	battles = BattleAnswers.new(repo, state, revision)
+	time = TimeAnswers.new(repo, state)
 
 
 ## The kernel's revision, -1 when none is fed.
@@ -66,8 +69,7 @@ func march_share() -> float: return minf(float(day_fn.call()), 1.0) if day_fn.is
 ## `march_share` of the absolute day `day`. The state turns a little before the day is over on the
 ## map: a part still in the day before walks it out.
 func share_of(day: int) -> float:
-	var st := state()
-	var since := maxi(st.absolute_day() - day, 0) if st != null and not settling() else 0
+	var since := maxi(time.today() - day, 0) if not settling() else 0
 	return minf(march_share() + since, 1.0)
 
 

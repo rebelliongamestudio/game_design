@@ -113,7 +113,7 @@ static func army_card(repo: DataRepository, code: String, state: GameState = nul
 					text = Msg.make("card.supply.riding", {"n": days})
 					tip = Msg.make("card.supply.riding_tip", {"town": from, "n": days})
 				SupplyLines.FLOWING:
-					var fee := SupplyLines.gold_words(SupplyLines.day_fee_milli(repo, state, code,
+					var fee := Msg.milligold(SupplyLines.day_fee_milli(repo, state, code,
 						road.rate, road.length_km, road.loss_permille))
 					@warning_ignore("integer_division")
 					var lost := road.loss_permille / 10
@@ -180,7 +180,7 @@ static func army_card(repo: DataRepository, code: String, state: GameState = nul
 		# the base pace above is weather-free; the weather is its own line
 		var wx := Weather.at(repo, state, Units.position_of(repo, state, r), state.absolute_day())
 		# the word alone; its tooltip says what it does to the roads (no ×0.85 on the card)
-		card.stats.append(FactCard.Stat.new("army_weather", Weather.label_of(repo, wx),
+		card.stats.append(FactCard.Stat.new("army_weather", WeatherKind.label_of(repo, wx),
 			Msg.make("card.tip.weather_here", {"what": Weather.describe_kind(repo, wx)})))
 	__say_house(card, repo, state)
 	DevTruth.say_on(card, DevTruth.of_regiment(repo, state, code) + DevTruth.of_host(repo, state, code))
