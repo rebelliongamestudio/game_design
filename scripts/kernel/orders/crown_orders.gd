@@ -60,4 +60,7 @@ static func __new_one(code: String) -> CrownOrder:
 		"SUPPLY_POINT_CLEAR": return SupplyPointClearOrder.new()
 		"SUPPLY_CARRY_SET": return SupplyCarryOrder.new()
 		SupplyRelief.ORDER: return SupplyTownChangeOrder.new()
+		"BATTLE_ORDER": return BattleWarrantOrder.new()
+		"BATTLE_TASK": return BattleTaskOrder.new()
+		"BATTLE_TASK_CANCEL": return BattleTaskCancelOrder.new()
 	return null

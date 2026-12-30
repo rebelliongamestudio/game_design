@@ -7,12 +7,12 @@ extends RefCounted
 static func send(repo: DataRepository, state: GameState, req: ActionRequest) -> Courier:
 	var order: CourierOrder
 	if req.action_code == "BATTLE_ORDER":
-		var warrant := ActionValidators.battle_warrant(req, state)
+		var warrant := BattleWarrantOrder.warrant_of(state, req.params)
 		if not BattleOrders.issue(repo, state, warrant).is_ok():
 			return null
 		order = CourierOrder.BattleWarrant.new(warrant.id)
 	else:
-		var task := ActionValidators.task_warrant(repo, req)
+		var task := (CrownOrders.of(repo, state, req) as UnitTaskOrder).warrant()
 		if not BattleTaskSystem.issue_task(repo, state, task).is_ok():
 			return null
 		order = CourierOrder.UnitWarrant.new(String(task["id"]))

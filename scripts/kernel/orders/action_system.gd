@@ -24,15 +24,16 @@ static func check_offers(offers: Array[OrderOffer], repo: DataRepository, state:
 		offer.error = system.validate(offer.request, state)
 
 
-## Presentation may defer an unobserved task target's condition; execution uses the default.
-func validate(req: ActionRequest, state: GameState, task_target_observed := true) -> Dictionary:
+## Msg.ok(), or why `req` cannot be given now. `made` is the order it asks for, where the caller has made it to tell it
+## more than the request says (UnitTaskOrder.is_target_seen).
+func validate(req: ActionRequest, state: GameState, made: CrownOrder = null) -> Dictionary:
 	if not data.actions.has(req.action_code):
 		return Msg.make("order.refused.unknown_action", {"action": req.action_code})
 	if req.action_code in ActionRule.UNBUILT:
 		return Msg.make("order.refused.not_built", {"action": data.action_named(req.action_code)})
 	if FactionCourse.crown_is_lost(state):
 		return Msg.make("order.refused.crown_lost")
-	var given := CrownOrders.of(data, state, req)
+	var given := made if made != null else CrownOrders.of(data, state, req)
 	var tried := given.whole(false) if given != null else null
 	if tried != null:
 		return tried.error
@@ -59,8 +60,8 @@ func validate(req: ActionRequest, state: GameState, task_target_observed := true
 	# The cost row's gold counts too (the clerks' fees, the factor's fee...),
 	# so an order never leaves the chest below zero.
 	var needs := (given.price() if given != null else rule.gold_cost(data)) + OrderCost.gold_of(data, req.action_code)
-	if req.action_code == "BATTLE_ORDER" and req.params.get("kind", "") == "surrender":
-		needs = 0
+	if given != null and given.is_free():
+		needs = 0.0
 	if needs > 0 and Purses.available_gold(state) < needs:
 		return Purses.too_dear(state, needs, Msg.make("order.refused.no_gold", {"action": rule.named(), "gold": int(needs)}))
 	# A pool the cost row draws on cannot be spent below empty (the levy's
@@ -86,10 +87,6 @@ func validate(req: ActionRequest, state: GameState, task_target_observed := true
 			return ActionValidators.validate_manor(data, req, state)
 		"ARMY_SEAT", CampOrders.PITCH, CampOrders.STRIKE:
 			return ActionValidators.validate_army(data, req, state)
-		"BATTLE_ORDER":
-			return ActionValidators.validate_battle_order(data, req, state)
-		"BATTLE_TASK", "BATTLE_TASK_CANCEL":
-			return ActionValidators.validate_task(data, req, state, task_target_observed)
 		"ARMY_TASK", "ARMY_TASK_CANCEL":
 			return ActionValidators.validate_army_task(data, req, state)
 		"SIEGE_PLAN", "SIEGE_ASSAULT", "SIEGE_TERMS":
@@ -137,15 +134,11 @@ func cost_of(req: ActionRequest, state: GameState) -> EventSystem.Cost:
 	return EventSystem.Cost.between(state, after, execute(req, after).effects)
 
 
-## The answer to a battle's or a task's order that was given before under the same request id: what
+## The answer to an army task's order that was given before under the same request id: what
 ## it did then, or a refusal when the id stood for another order. Null for a new one.
 func __answered_before(req: ActionRequest, state: GameState) -> OrderOutcome:
-	if req.action_code in ["BATTLE_TASK", "BATTLE_TASK_CANCEL"]:
-		return ActionValidators.task_replay(req, state)
 	if req.action_code in ARMY_TASK_CODES:
 		return ActionValidators.army_task_replay(req, state)
-	if req.action_code == "BATTLE_ORDER":
-		return ActionValidators.battle_replay(req, state)
 	return null
 
 
@@ -159,8 +152,7 @@ func execute(req: ActionRequest, state: GameState) -> OrderOutcome:
 	if answered != null:
 		return answered
 	var err := validate(req, state)
-	if (req.action_code in ["BATTLE_ORDER", "BATTLE_TASK", "BATTLE_TASK_CANCEL"] or req.action_code in ARMY_TASK_CODES \
-			or given != null and given.may_fail()) and not Msg.is_ok(err):
+	if (req.action_code in ARMY_TASK_CODES or given != null and given.may_fail()) and not Msg.is_ok(err):
 		return OrderOutcome.refused(req.action_code, err)
 	assert(Msg.is_ok(err), "execute called with invalid request: " + str(err))
 	var rule := data.actions[req.action_code]
@@ -173,7 +165,8 @@ func execute(req: ActionRequest, state: GameState) -> OrderOutcome:
 	var untouched: Dictionary[String, int] = {}
 	if OS.is_debug_build() and given != null and given.may_fail():
 		untouched = state.fingerprints(false, false)
-	var cost := given.price() if given != null else rule.gold_cost(data)
+	var is_free := given != null and given.is_free()
+	var cost := 0.0 if is_free else given.price() if given != null else rule.gold_cost(data)
 	if cost > 0.0:
 		_apply(state, effects, "treasury", -cost, Msg.make("outcome.paid_for", {"action_label": named}))
 	# what the opinion drift reads: the request's params, a law's with its
@@ -254,23 +247,6 @@ func execute(req: ActionRequest, state: GameState) -> OrderOutcome:
 				c.change_opinion(-int(data.bal("manor_seize_outrage")),
 					Msg.make("opinion.reason.manor_seized", {"manor": cell}), state.tick)
 			effects.append(Change.OfMetric.new("manor", 1.0, Msg.make("outcome.manor.seized", {"manor": cell, "family": victim})))
-		"BATTLE_ORDER":
-			var warrant := ActionValidators.battle_warrant(req, state)
-			var issued := BattleOrders.issue(data, state, warrant)
-			assert(issued.is_ok())
-			var sent := _send_courier(state, effects, String(req.params["regiment"]),
-				CourierOrder.BattleWarrant.new(warrant.id),
-				Msg.make("outcome.carry.warrant", {"kind": BattleOrderRule.word(data, String(req.params["kind"]))}))
-			if sent.obeyed != null:
-				effects.append_array(BattleOrder.find(state, warrant.id).result.effects)
-		"BATTLE_TASK", "BATTLE_TASK_CANCEL":
-			var warrant := ActionValidators.task_warrant(data, req)
-			var issued := BattleTaskSystem.issue_task(data, state, warrant)
-			assert(issued.is_ok())
-			_send_courier(state, effects, String(req.params["regiment"]),
-				CourierOrder.UnitWarrant.new(String(warrant["id"])),
-				Msg.make("outcome.carry.task_cancel") if req.action_code == "BATTLE_TASK_CANCEL" else \
-				Msg.make("outcome.carry.task", {"task": BattleOrderRule.word(data, String(req.params["task"]))}))
 		"ARMY_TASK", "ARMY_TASK_CANCEL":
 			var rid := String(req.params["request_id"])
 			var issued: ArmyTasks.Issued
@@ -361,9 +337,11 @@ func execute(req: ActionRequest, state: GameState) -> OrderOutcome:
 			effects.append(Change.OfMetric.new("promise", data.bal("promise_kept_opinion"), Msg.make("outcome.promise_kept", {"action_label": named})))
 	# Every order carries a cost: always-rows ride along
 	# every time, the fallback row only when nothing above cost anything.
-	if OrderCosts.always(data, req.action_code):
+	if is_free:
+		pass
+	elif OrderCosts.always(data, req.action_code):
 		effects.append_array(OrderCosts.charge(data, state, req.action_code, req.target, adviser))
-	elif not (req.action_code == "BATTLE_ORDER" and req.params.get("kind", "") == "surrender"):
+	else:
 		OrderCosts.ensure(data, state, effects, drift, before, req.action_code, req.target, adviser)
 	if given != null:
 		given.conclude()
@@ -371,20 +349,14 @@ func execute(req: ActionRequest, state: GameState) -> OrderOutcome:
 	var outcome := OrderOutcome.new(req.action_code, named, req.target, req.params.duplicate())
 	outcome.effects = effects
 	outcome.drift = drift
-	if req.action_code in ["BATTLE_ORDER", "BATTLE_TASK", "BATTLE_TASK_CANCEL"] or req.action_code in ARMY_TASK_CODES:
+	if req.action_code in ARMY_TASK_CODES:
 		outcome = outcome.in_whole_numbers()
+	if given != null:
+		outcome = given.file(outcome)
 	state.orders.file(outcome)
-	if req.action_code == "BATTLE_ORDER":
-		BattleOrder.edit_of(state, String(req.params["request_id"])).action_outcome = outcome.to_dict()
-	if req.action_code in ["BATTLE_TASK", "BATTLE_TASK_CANCEL"]:
-		var task := BattleTaskSystem.edit_task(state, String(req.params["request_id"]))
-		task.action_params = req.params.duplicate(true)
-		task.action_outcome = outcome.to_dict()
 	if req.action_code in ARMY_TASK_CODES:
 		var rid := String(req.params["request_id"])
 		state.army.task_to_write(ArmyTasks.task_by_request(state, rid).id).requests[rid].outcome = outcome.to_dict()
-	if given != null:
-		given.file(outcome)
 	StoryWatch.settle(data, state)
 	return outcome
 
