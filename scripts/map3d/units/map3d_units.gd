@@ -31,7 +31,7 @@ static func symbol_mode(previous: bool, distance_m: float, enter_m: float, leave
 ## as the ground and the houses do while near models are shown.
 ## px x metres-per-px: the window's height cancels, since ref_m
 ## grows with it.
-static func height_m(repo: DataRepository, fov_deg: float, view_h_px: float, ref_m: float) -> float:
+static func height_m(fov_deg: float, view_h_px: float, ref_m: float) -> float:
 	return LookTables.number("map3d_unit_ref_px") * Map3DGeometry.metres_per_pixel(maxf(ref_m, 1.0), fov_deg, view_h_px)
 
 
@@ -55,11 +55,11 @@ static func as_counters(repo: DataRepository, meta: Dictionary, camera_distance_
 
 ## That height as a scale on the model's own metres, times `size`
 ## (data/screens/map3d/army_art.csv): one arm may stand bigger than the rest.
-static func scale_for(repo: DataRepository, fov_deg: float, view_h_px: float, ref_m: float,
+static func scale_for(fov_deg: float, view_h_px: float, ref_m: float,
 		model_h_m: float, size: float = 1.0) -> float:
 	if model_h_m <= 0.0:
 		return 1.0
-	return height_m(repo, fov_deg, view_h_px, ref_m) / model_h_m * size
+	return height_m(fov_deg, view_h_px, ref_m) / model_h_m * size
 
 
 ## The way a piece faces when it has never advanced and has no march: toward
@@ -167,7 +167,7 @@ static func seat(offsets: PackedVector2Array, heights: PackedFloat32Array,
 
 ## seat() on the ground `height_at` (world XZ -> metres) gives under a
 ## piece's footprint at `xz`, sampled per balance map3d_unit_seat_ring.
-static func seat_at(repo: DataRepository, height_at: Callable, xz: Vector2,
+static func seat_at(height_at: Callable, xz: Vector2,
 		extent: Vector2, yaw: float, k: float) -> Map3DFooting:
 	var offsets := footprint(extent, yaw, k, int(LookTables.number("map3d_unit_seat_ring")))
 	var heights := PackedFloat32Array()

@@ -468,7 +468,7 @@ func swap_to(index: int) -> void:
 	if st.sheet < 0 or not is_processing():
 		lay_sheet(index)
 		return
-	_swap.start(index, st.repo)
+	_swap.start(index)
 	__relief_work.begin(st.repo, __union_for(index), _relief)   # ready by the midpoint, where it is laid
 
 
@@ -990,7 +990,7 @@ func _gui_input(event: InputEvent) -> void:
 		_pointer.on_left(mb)
 	elif mm != null and not (mm.button_mask & (MOUSE_BUTTON_MASK_MIDDLE | MOUSE_BUTTON_MASK_RIGHT)):
 		_pointer.on_motion(mm)
-	var did := _gestures.handle(event, _rig, st.repo, _ground_under, _pointer.empty_press())
+	var did := _gestures.handle(event, _rig, _ground_under, _pointer.empty_press())
 	if did == WarRoomGestures.RIGHT_CLICK:
 		_plan_right_click(mb.position)
 		accept_event()

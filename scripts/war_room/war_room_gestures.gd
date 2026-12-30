@@ -14,7 +14,7 @@ var _rpress := Vector2.ZERO
 var _rdragged := false
 
 
-func handle(event: InputEvent, rig: WarCamera, repo: DataRepository, ground_at: Callable, left_pans: bool) -> int:
+func handle(event: InputEvent, rig: WarCamera, ground_at: Callable, left_pans: bool) -> int:
 	var slop := LookTables.number("war_click_slop_px")
 	if event is InputEventMouseButton:
 		var mb := event as InputEventMouseButton

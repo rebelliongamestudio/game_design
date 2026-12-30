@@ -220,7 +220,7 @@ func test_only_another_side_moves_a_stack_and_only_a_little() -> void:
 	var symbols := _symbols()
 	var at := Vector2(300, 300)
 	var stacks := Map3DUnitStacks.group([_point("a", at), _point("foe", at, "elsewhere"), _symbols().ghost_of("ghost:x", at)],
-		{}, symbols.cell(repo), symbols.cell(repo))
+		{}, symbols.cell(), symbols.cell())
 	var markers := symbols.layout(repo, stacks)
 	assert_eq(markers.map(func(m: Map3DSymbolMarker) -> String: return m.frame), ["own", "hostile", "ghost"])
 	assert_eq((markers[0]["symbol_rect"] as Rect2).get_center(), at, "the crown's own never moves")

@@ -58,14 +58,14 @@ var playing_at := -1.0  ## when it began, below 0 for a gait or a stand
 ## as every piece is, in the block's colours and with his crest; null when its model is missing.
 static func champion(ctx: Map3DContext, cam: Map3DCameraView, block: Map3DPiece, parent: Node3D) -> Map3DDuelRider:
 	var repo := ctx.repo
-	var knight := Map3DFormation.of_regiment(repo, UnitSign.of_figure(Map3DDuelShow.NAME, Map3DDuelShow.ARM), 1, 1.0)
+	var knight := Map3DFormation.of_regiment(UnitSign.of_figure(Map3DDuelShow.NAME, Map3DDuelShow.ARM), 1, 1.0)
 	if knight == null:
 		return null
 	var build := knight.build
 	var node := build.node
 	parent.add_child(node)  # no owner: never saved into the authored scene
 	var art := LookTables.all().figure_art(Map3DDuelShow.ARM)
-	var k := Map3DUnits.scale_for(repo, LookTables.number("map3d_fov_deg"), cam.view_size.y,
+	var k := Map3DUnits.scale_for(LookTables.number("map3d_fov_deg"), cam.view_size.y,
 		Map3DGeometry.distance_for_bar(repo, ctx.meta, LookTables.number("map3d_zoom_start_scale"), cam.view_size.y),
 		build.height_m, build.size)
 	if block.looks.has_tint:
@@ -188,7 +188,7 @@ func stand(ctx: Map3DContext, t: float) -> float:
 
 ## His clip at `t`: his last act while it lasts, else his gait paced to his `speed` on the ground,
 ## else STANDBY.
-func play(repo: DataRepository, t: float, speed: float) -> void:
+func play(t: float, speed: float) -> void:
 	if anim == null:
 		return
 	var doing := act_at(t)

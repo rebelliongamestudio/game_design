@@ -10,7 +10,7 @@ var floor_scale := 0.0
 var to := -1
 
 
-func start(index: int, repo: DataRepository) -> void:
+func start(index: int) -> void:
 	to = index
 	total = maxf(LookTables.number("war_sheet_swap_s"), 0.001)
 	floor_scale = LookTables.number("war_roll_floor")
