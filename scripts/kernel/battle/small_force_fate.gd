@@ -74,7 +74,7 @@ static func _settle_end(repo: DataRepository, state: GameState, battle: Battle, 
 	line.crown_side = winner
 	line.held = true
 	var leader := battle.side(winner).commander
-	if state.characters.get(leader) is Character:
+	if state.people.characters.get(leader) is Character:
 		var prestige := int(repo.bal(won_by + "_prestige"))
 		Character.edit_of(state, leader).change_attribute("prestige", prestige, reason, state.tick)
 		line.effects.append(BattleRite.Moved.of(BattleRite.Moved.PRESTIGE, leader, prestige, reason))

@@ -12,13 +12,13 @@ func before_each() -> void:
 
 func test_metric_gold_and_opinion_ops() -> void:
 	var t0: float = s.metrics["treasury"]
-	var o0: int = s.characters["char_chaplain"].opinion
+	var o0: int = s.people.characters["char_chaplain"].opinion
 	var res := EventEffects.apply(
 		"gold:-30; metric:church_opinion:8; opinion:chaplain:4:blessed the gift", s, data)
 	assert_eq(s.metrics["treasury"], t0 - 30.0)
-	assert_eq(s.characters["char_chaplain"].opinion, o0 + 4)
+	assert_eq(s.people.characters["char_chaplain"].opinion, o0 + 4)
 	assert_string_contains(
-		s.characters["char_chaplain"].opinion_log[-1].reason, "blessed the gift")
+		s.people.characters["char_chaplain"].opinion_log[-1].reason, "blessed the gift")
 	assert_eq(res.size(), 3)
 
 ## A branch rule that names no event opens nothing: neither a beat on the
@@ -65,7 +65,7 @@ func test_leave_court_vacates_the_seat_and_the_chamber() -> void:
 	var res := EventEffects.apply("leave_court:chancellor:the book was his", s, data)
 	assert_eq(StateRecord.save_list(res), [{"kind": "leave_court", "character_id": "char_chancellor", "about": "chancellor", "reason": "the book was his"}])
 	assert_false(s.people.council.has("chancellor"))
-	assert_eq((s.characters["char_chancellor"] as Character).seat, "")
+	assert_eq((s.people.characters["char_chancellor"] as Character).seat, "")
 	assert_does_not_have(LocationSystem.occupants(data, s, "council_chamber"), "char_chancellor")
 	assert_has(LocationSystem.occupants(data, s, "council_chamber"), "char_steward")
 	assert_eq(StateRecord.save_list(EventEffects.apply("leave_court:char_chancellor:again", s, data)), [], "he goes once")
@@ -114,7 +114,7 @@ func test_world_and_attribute_ops_go_through_the_ledger() -> void:
 	assert_true(results[0] is Change.OfWorld)
 	assert_eq(String(results[0].reason), "a plague in the barracks")
 	assert_true(results[1] is Change.OfAttribute)
-	assert_eq(String(s.characters["you"].attribute_log[-1].reason), "the court whispers")
+	assert_eq(String(s.people.characters["you"].attribute_log[-1].reason), "the court whispers")
 
 func test_gold_and_metric_ops_take_an_optional_reason() -> void:
 	var results := EventEffects.apply("gold:-5:the clerks;metric:grain:3:a gift", s, data)
@@ -149,12 +149,12 @@ func test_a_decree_is_the_laws_screens_order() -> void:
 ## and the law, which has not changed, is not paid for again.
 func test_a_decree_of_the_standing_law_is_proclaimed() -> void:
 	var purse := float(s.metrics["treasury"])
-	var steward := (s.characters["char_steward"] as Character).opinion
+	var steward := (s.people.characters["char_steward"] as Character).opinion
 	EventEffects.apply("decree:grain_ration:market", s, data)
 	assert_eq(s.post.couriers.size(), LawDecrees._recipients(data, s, "grain_ration").size())
 	assert_eq(purse - float(s.metrics["treasury"]), OrderCost.gold_of(data, "LAW_SET")
 		+ s.post.couriers.size() * CourierKind.fee_of(data, CourierKind.ORDINARY))
-	assert_eq((s.characters["char_steward"] as Character).opinion, steward)
+	assert_eq((s.people.characters["char_steward"] as Character).opinion, steward)
 
 
 ## A council's matter is answered whatever was decreed a month ago: the
@@ -183,14 +183,14 @@ func test_whom_the_crown_holds_and_lets_go() -> void:
 	assert_true(FactionSystem.at_court(s, who), "under the king's eye")
 	assert_eq(StateRecord.save_list(EventEffects.apply("hold:%s:again" % who, s, data)), [])
 	EventEffects.apply("leave_court:%s:to a cell" % who, s, data)
-	assert_true(SuiteData.reloaded(s).characters[who].is_held())
+	assert_true(SuiteData.reloaded(s).people.characters[who].is_held())
 	assert_eq(StateRecord.save_list(EventEffects.apply("free:%s:let go" % who, s, data)),
 		[{"kind": "free", "character_id": who, "reason": "let go"}])
 	assert_false(TriggerDsl.evaluate("held=" + who, s, data))
 	assert_eq(StateRecord.save_list(EventEffects.apply("free:%s:again" % who, s, data)), [])
 	assert_false(TriggerDsl.evaluate("held=nobody", s, data))
 	EventEffects.apply("hold:%s:taken; die:%s:a fever" % [who, who], s, data)
-	assert_false(s.characters[who].is_held(), "nobody holds the dead")
+	assert_false(s.people.characters[who].is_held(), "nobody holds the dead")
 
 
 ## The way back from `leave_court`: the court finds the person again, and no
@@ -202,7 +202,7 @@ func test_return_court_brings_a_person_home() -> void:
 		[{"kind": "return_court", "character_id": "char_lady_ysolde", "reason": "home for the funeral"},
 		{"kind": "return_court", "character_id": "char_chancellor", "reason": "forgiven"}])
 	assert_has(LocationSystem.occupants(data, s, "royal_apartments"), "char_lady_ysolde")
-	assert_does_not_have((s.characters["char_lady_ysolde"] as Character).flags, Character.LEFT_COURT)
+	assert_does_not_have((s.people.characters["char_lady_ysolde"] as Character).flags, Character.LEFT_COURT)
 	assert_false(s.people.council.has("chancellor"), "a seat is given, not kept")
 	assert_eq(SaveLoad.state_hash(SuiteData.reloaded(s)), SaveLoad.state_hash(s))
 
@@ -219,7 +219,7 @@ func test_die_takes_a_person_from_court_and_command() -> void:
 	assert_eq(HouseVoices.house_voice(data, s, "Malvern"), who)
 	assert_eq(StateRecord.save_list(EventEffects.apply("die:%s:he was old" % who, s, data)),
 		[{"kind": "die", "character_id": who, "reason": "he was old"}])
-	var c: Character = s.characters[who]
+	var c: Character = s.people.characters[who]
 	assert_true(c.is_dead())
 	assert_has(c.flags, Character.LEFT_COURT)
 	assert_eq(c.attribute_log[-1].reason, "he was old")

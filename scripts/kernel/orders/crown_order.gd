@@ -146,7 +146,7 @@ static func send(repo: DataRepository, live: GameState, told: Array[Effect], cod
 ## Every character of the house `family`; none for "".
 static func family_members(live: GameState, family: String) -> Array[Character]:
 	var out: Array[Character] = []
-	for id in live.characters:
-		if family != "" and (live.characters[id] as Character).family_name == family:
-			out.append(live.characters[id])
+	for id in live.people.characters:
+		if family != "" and (live.people.characters[id] as Character).family_name == family:
+			out.append(live.people.characters[id])
 	return out

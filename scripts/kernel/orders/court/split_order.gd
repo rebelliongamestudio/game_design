@@ -17,7 +17,7 @@ func carry_out() -> void:
 	var gold := __price()
 	pay("treasury", -gold, Msg.make("outcome.faction.price", {"character": who}))
 	var leader := FactionSystem.leader_of(data, state, faction)
-	var family := (state.characters[who] as Character).family_name
+	var family := (state.people.characters[who] as Character).family_name
 	if family != MapManors.crown(state):   # the crown's own purse does not pay itself
 		HouseContract.pay_in(data, state, family, gold)
 	FactionSystem.leave(data, state, faction, who, Msg.make("faction.reason.bought", {"gold": gold}))

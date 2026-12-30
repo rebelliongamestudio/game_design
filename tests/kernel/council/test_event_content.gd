@@ -121,7 +121,7 @@ func test_effect_op_arity_and_colon_safety() -> void:
 ## Target resolution. Every opinion:/promise: op's target (part 1)
 ## must resolve the same way EventEffects.__resolve resolves it at runtime:
 ## a founding seat code (state.people.council key) or an existing character id
-## (state.characters key): founding_council.csv's seat/id columns, or a
+## (state.people.characters key): founding_council.csv's seat/id columns, or a
 ## roles.csv id (the cast outside the council — Cassian, Ysolde, the Duke),
 ## so we validate against those files directly rather than duplicating
 ## kernel internals.

@@ -29,7 +29,7 @@ func test_main_menu_has_start_load_quit_and_starts_with_the_founding_names() -> 
 	menu.row("StartGame").pressed.emit()
 	await wait_process_frames(2)
 	assert_false(r.current_screen is MainMenu, "the reign began")
-	assert_eq(session.kernel.state.characters["you"].display_name, "King Aldric Valorin")
+	assert_eq(session.kernel.state.people.characters["you"].display_name, "King Aldric Valorin")
 
 ## The fullest the talk sheet gets: a chapter beat with four choices AND its
 ## painting above the sheet. The sheet, the painting and the last option have
@@ -110,11 +110,11 @@ func test_families_tab_lists_the_houses_of_the_realm() -> void:
 	for header in ["House", "Members", "Seats", "Standing"]:
 		assert_has(cells, header, "the table is headed")
 	# The king's own house is in the realm, so it must be listed.
-	var king: Character = session.kernel.state.characters["you"]
+	var king: Character = session.kernel.state.people.characters["you"]
 	assert_has(cells, king.family_name, "the royal house is listed")
 	assert_has(cells, "Crown", "and the king holds the crown")
 	# A foreign house must not be: this is the realm's own nobility.
-	var petra: Character = session.kernel.state.characters.get("char_envoy_petra")
+	var petra: Character = session.kernel.state.people.characters.get("char_envoy_petra")
 	if petra != null and petra.family_name != "":
 		assert_does_not_have(cells, petra.family_name,
 			"a foreign envoy's house is not one of the realm's")

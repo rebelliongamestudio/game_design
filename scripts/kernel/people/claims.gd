@@ -80,6 +80,6 @@ static func _reckon(data: DataRepository, state: GameState, claim: Claim, tick: 
 
 
 static func _display_name(state: GameState, char_id: String) -> String:
-	if state.characters.has(char_id):
-		return state.characters[char_id].display_name
+	if state.people.characters.has(char_id):
+		return state.people.characters[char_id].display_name
 	return char_id

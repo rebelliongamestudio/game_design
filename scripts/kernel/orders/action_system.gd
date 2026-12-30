@@ -71,7 +71,7 @@ func validate(req: ActionRequest, state: GameState, made: CrownOrder = null) -> 
 		if pool_needs > stock:
 			return Msg.make("order.refused.no_goods", {"action": rule.named(), "need": GoodsFigure.cost(pool, int(pool_needs)),
 				"pool": pool, "have": GoodsFigure.stored(pool, int(stock))})
-	if rule.on_character and not state.characters.has(req.target):
+	if rule.on_character and not state.people.characters.has(req.target):
 		return Msg.make("order.refused.no_target_character", {"action": rule.named()})
 	return given.refusal(needs)
 
@@ -160,7 +160,7 @@ func execute(req: ActionRequest, state: GameState) -> OrderOutcome:
 			String(decreed["law"]), String(decreed["value"]), adviser))
 	for promise in RoyalPromise.keep_by_order(state, req.action_code, req.target):
 		var who := promise.to
-		if state.characters.has(who):
+		if state.people.characters.has(who):
 			Character.edit_of(state, who).change_opinion(int(data.bal("promise_kept_opinion")),
 				Msg.make("opinion.reason.promise_kept", {"label": named}), state.tick)
 			# This pseudo-effect
@@ -208,7 +208,7 @@ func apply_court_reaction(answer: CourtAnswer, state: GameState) -> void:
 	var cap := int(data.bal("tone_delta_cap"))
 	var delta: int = clampi(TONE_DELTAS.get(answer.tone, 0), -cap, cap)
 	for id in answer.addressed:
-		if state.characters.has(id) and delta != 0:
+		if state.people.characters.has(id) and delta != 0:
 			Character.edit_of(state, id).change_opinion(delta, Msg.make(TONE_REASON, {"tone": answer.tone}), state.tick)
 	for promise in answer.promises:
 		if not ActionRule.executes(data, promise.code):

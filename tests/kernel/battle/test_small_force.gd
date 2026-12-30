@@ -25,7 +25,7 @@ func _field(ours: int, theirs: int, arms: Array = ["infantry"]) -> Dictionary:
 
 ## Somebody of the realm whom no table of the story speaks of, a plain man at everything.
 func _soldier(f: Dictionary) -> String:
-	var ids: Array = f.state.characters.keys().filter(func(id: String) -> bool: return id != "you" and not f.repo.story_needs.has(id))
+	var ids: Array = f.state.people.characters.keys().filter(func(id: String) -> bool: return id != "you" and not f.repo.story_needs.has(id))
 	ids.sort()
 	var man := Character.edit_of(f.state, ids[0])
 	man.skills["sk_martial"] = 50
@@ -225,13 +225,13 @@ func test_a_field_held_is_the_commanders_honour() -> void:
 		_take(f, row[0])
 		var events: Array[BattleNews] = []
 		BattleSystem.close(f.repo, f.state, f.battle, "rout_defender", events)
-		assert_eq(int(f.state.characters[f.battle.att.commander].attributes["prestige"]), 50 + int(row[2]), row[0])
+		assert_eq(int(f.state.people.characters[f.battle.att.commander].attributes["prestige"]), 50 + int(row[2]), row[0])
 		assert_eq(f.state.regiments[f.att[0]].training, mini(100, training + (10 if row[0] == SmallForce._LAST_STAND else 0)))
 		assert_eq(_of_kind(events, BattleNews.SMALL_FORCE).size(), int(row[2] > 0))
 	var lost := _field(150, 400)
 	_take(lost, SmallForce._LAST_STAND)
 	BattleSystem.close(lost.repo, lost.state, lost.battle, "rout_attacker", [])
-	assert_eq(int(lost.state.characters[lost.battle.att.commander].attributes["prestige"]), 50, "nothing for a field lost")
+	assert_eq(int(lost.state.people.characters[lost.battle.att.commander].attributes["prestige"]), 50, "nothing for a field lost")
 
 
 ## The enemy draws off from men sworn to stand: nobody is named the winner, but the field is theirs.
@@ -243,7 +243,7 @@ func test_a_field_the_enemy_left_to_a_last_stand_is_held() -> void:
 		var events: Array[BattleNews] = []
 		BattleSystem.close(f.repo, f.state, f.battle, "withdrawn", events, [BattleNews.Leaver.new(f.def[0], "def", "withdrawn")])
 		assert_eq(_of_kind(events, "end")[0].winner, "")
-		assert_eq(int(f.state.characters[f.battle.att.commander].attributes["prestige"]), 65 if rounds > 0 else 50, "%d rounds" % rounds)
+		assert_eq(int(f.state.people.characters[f.battle.att.commander].attributes["prestige"]), 65 if rounds > 0 else 50, "%d rounds" % rounds)
 		assert_eq(_of_kind(events, BattleNews.SMALL_FORCE).size(), int(rounds > 0))
 
 

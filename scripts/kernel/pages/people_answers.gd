@@ -14,17 +14,17 @@ class Removal:
 ## The person `id`, a copy; null for nobody the realm knows.
 func person(id: String) -> Character:
 	var state := _state()
-	var who: Character = state.characters.get(id) if state != null else null
+	var who: Character = state.people.characters.get(id) if state != null else null
 	return who.clone() if who != null else null
 
 
 func has(id: String) -> bool:
-	return _state() != null and _state().characters.has(id)
+	return _state() != null and _state().people.characters.has(id)
 
 
 ## Every person's id, the dead and the gone among them.
 func everybody() -> Array[String]:
-	return __ids(_state().characters.keys() if _state() != null else [])
+	return __ids(_state().people.characters.keys() if _state() != null else [])
 
 
 ## The place the king stands in, "" with no reign.
@@ -82,7 +82,7 @@ func fates_key() -> int:
 	if state == null:
 		return 0
 	# of hundreds, so in one pass; a health of 0 is Character.is_dead
-	return [state.get_instance_id(), MilitaryIndex.fallen(state), state.characters.values().map(func(who: Character) -> Array:
+	return [state.get_instance_id(), MilitaryIndex.fallen(state), state.people.characters.values().map(func(who: Character) -> Array:
 		return [who.flags, who.attributes.get("health", 1) <= 0])].hash()
 
 

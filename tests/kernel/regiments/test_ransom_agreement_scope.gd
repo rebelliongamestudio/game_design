@@ -112,7 +112,7 @@ func test_named_custody_uses_its_assigned_holder_instead_of_another_receiver() -
 		person.id = "scope_noble"
 		person.category = "noble"
 		person.kingdom = ArmySystem.realm_of(f.repo, f.f1, f.state)
-		f.state.characters[person.id] = person
+		f.state.people.add_person(person.id, person)
 		var cohort := StateRecord.edit(f.state.military_cohorts, _cohort(f, f.f1)) as MilitaryCohort
 		cohort.person_id = person.id
 		cohort.initial = 1

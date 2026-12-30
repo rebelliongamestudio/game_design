@@ -10,7 +10,7 @@ func _process(delta: float) -> void:
 		super._process(delta)
 		return
 	assert(_root != null and not _speaker.is_empty(), "Use --screen root --speaker CHARACTER")
-	assert(session.kernel.state.characters.has(_speaker), "Unknown character")
+	assert(session.kernel.state.people.characters.has(_speaker), "Unknown character")
 	var before: Dictionary = session.kernel.state.to_dict()
 	_root.battles.open_character_record(_speaker)
 	var dossier := _root.battles.dossier as CharacterDossier

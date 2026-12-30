@@ -78,4 +78,4 @@ func test_what_the_answers_do() -> void:
 		for who in MEMBERS:
 			assert_eq(one.realm.factions[PARTY].members[who].commitment < s.realm.factions[PARTY].members[who].commitment, case[2], case[0])
 		assert_eq(ArmyTraining.quality(data, one) > trained, case[3], case[0])
-		assert_eq(one.characters[DUKE].opinion > s.characters[DUKE].opinion, case[4], case[0])
+		assert_eq(one.people.characters[DUKE].opinion > s.people.characters[DUKE].opinion, case[4], case[0])

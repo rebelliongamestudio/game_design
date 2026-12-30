@@ -56,7 +56,7 @@ func test_no_overlay_of_the_old_reign_stands_over_a_loaded_one() -> void:
 	root.ledger_screen().open()
 	root.battles.open_prisoners()
 	root.battles.open_result_of_the_day(-1)
-	root.battles.open_character_record(session.kernel.state.characters.keys()[0])
+	root.battles.open_character_record(session.kernel.state.people.characters.keys()[0])
 	root.open_recruitment()
 	root.open_graphics_page()
 	session.clock.hold("parley_result")
@@ -76,7 +76,7 @@ func test_every_window_of_the_shell_is_an_overlay_in_order() -> void:
 	__make_pages(root)
 	root.battles.open_prisoners()
 	root.battles.open_reports()
-	root.battles.open_character_record(session.kernel.state.characters.keys()[0])
+	root.battles.open_character_record(session.kernel.state.people.characters.keys()[0])
 	root.open_recruitment()
 	root.open_graphics_page()
 	var known: Array[Node] = [root.current_screen, root.fps_counter()]

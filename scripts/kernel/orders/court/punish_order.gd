@@ -37,7 +37,7 @@ func __removal_refusal(who: String) -> Dictionary:
 		return Msg.make("order.refused.punish_out_of_reach", {"character": who})
 	if MilitaryIndex.is_captive(state, who):
 		return Msg.make("order.refused.punish_captive", {"character": who})
-	var seat := (state.characters[who] as Character).seat
+	var seat := (state.people.characters[who] as Character).seat
 	if seat != "" and not data.candidates.any(func(row: SeatCandidate) -> bool: return row.seat == seat):
 		return Msg.make("order.refused.punish_no_successor", {"character": who, "seat": seat})
 	if StoryPeople.needed(state, who):
@@ -56,7 +56,7 @@ func __take_away(who: String, mode: String) -> void:
 	var legitimacy := Punishments.legitimacy_of(data, state, who, mode)   # before he is out of his faction
 	var why := Msg.make("outcome.council.shown_why" if Punishments.is_proven(data, state, who) else "outcome.council.gave_no_reason", {"character": who})
 	var jailed := mode == Punishments.IMPRISON
-	Deeds.note(state, Deeds.IMPRISONED if jailed else Deeds.EXILED, who, (state.characters[who] as Character).seat)
+	Deeds.note(state, Deeds.IMPRISONED if jailed else Deeds.EXILED, who, (state.people.characters[who] as Character).seat)
 	__remove(who, Msg.make("army.personnel.imprisoned" if jailed else "army.personnel.exiled"))
 	var person := Character.edit_of(state, who)
 	person.hold(jailed)

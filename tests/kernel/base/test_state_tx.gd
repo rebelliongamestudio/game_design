@@ -14,7 +14,7 @@ func _fields(s: GameState) -> Dictionary:
 		if not (p["usage"] & PROPERTY_USAGE_SCRIPT_VARIABLE):
 			continue
 		var name: String = p["name"]
-		if name in ["characters", "rng", "cache", "commits", "news_posts"]:   # cache: unsaved, each its own
+		if name in ["rng", "cache", "commits", "news_posts"]:   # cache: unsaved, each its own
 			continue
 		if name in GameState.RECORDS:   # compared by what they hold
 			out[name] = StateRecord.records_in(s.get(name)).map(
@@ -24,10 +24,6 @@ func _fields(s: GameState) -> Dictionary:
 			out[name] = var_to_bytes((s.get(name) as SubjectData).to_dict())
 			continue
 		out[name] = var_to_bytes(s.get(name))
-	var people := {}
-	for id: Variant in s.characters:
-		people[id] = var_to_bytes((s.characters[id] as Character).to_dict())
-	out["characters"] = people
 	out["rng"] = s.rng.to_dict()
 	return out
 
@@ -58,7 +54,7 @@ func test_a_copy_is_independent_of_its_original() -> void:
 	c.metrics["treasury"] = float(c.metrics.get("treasury", 0.0)) + 1.0
 	var code := String(c.regiments.keys()[0])
 	Regiment.edit_of(c, code).morale = 1
-	Character.edit_of(c, c.characters.keys()[0]).change_opinion(5, "test", c.tick)
+	Character.edit_of(c, c.people.characters.keys()[0]).change_opinion(5, "test", c.tick)
 	Battle.edit_of(c, c.battle.battles[0].id).rounds = 99
 	c.rng.randf()
 	assert_eq(SaveLoad.state_hash(s), before, "the original is untouched")

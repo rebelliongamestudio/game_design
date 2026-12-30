@@ -64,7 +64,7 @@ func _options(stage: ConversationScene) -> Array:
 
 
 func _opinion(who: String) -> int:
-	return session.kernel.state.characters[who].opinion
+	return session.kernel.state.people.characters[who].opinion
 
 
 func test_an_order_given_in_the_talk_brings_the_two_to_the_sheet_and_the_king_rules() -> void:

@@ -37,14 +37,14 @@ static func governor_of(repo: DataRepository, state: GameState, flow: String) ->
 	# A governor given a flow who no longer sits on the council loses
 	# it: falls back to the seat holder, same as a governor who never
 	# existed.
-	if given != "" and state.characters.has(given) and given in state.people.council.values():
+	if given != "" and state.people.characters.has(given) and given in state.people.council.values():
 		return given
 	var seat := repo.ledger_governance[flow].seat if repo.ledger_governance.has(flow) else ""
 	var holder := String(state.people.council.get(seat, ""))
 	# A seat naming no living character governs nothing:
 	# every reader of a governor then sees an ungoverned flow, never a
 	# missing Character.
-	return holder if state.characters.has(holder) else ""
+	return holder if state.people.characters.has(holder) else ""
 
 
 static func skim_of(repo: DataRepository, c: Character) -> int:
@@ -68,7 +68,7 @@ static func factors(repo: DataRepository, state: GameState, flow: String) -> Dic
 	if gid == "":
 		return {"governor": "", "skill": 0, "opinion": 0, "efficiency": lo, "held_back": false, "skim": 0,
 			"reasons": [Msg.make("ledger.governance.no_governor")]}
-	var c: Character = state.characters[gid]
+	var c: Character = state.people.characters[gid]
 	var skill := int(c.skills.get(rule.skill, 0))
 	var by_skill := (skill - rule.skill_mid) * rule.skill_step_permille
 	var reasons: Array = [Msg.make("ledger.governance.skill", {"skill": skill, "delta_signed": by_skill})]

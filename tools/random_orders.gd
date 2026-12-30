@@ -47,7 +47,7 @@ func order(state: GameState, actions: ActionSystem) -> ActionRequest:
 	var code: String = of(OFTEN) if chance(OFTEN_SHARE) else of(repo.actions.keys())
 	var out: ActionRequest = null
 	for i in THROWS:
-		var target: String = of(state.characters.keys()) if repo.actions[code].on_character else ""
+		var target: String = of(state.people.characters.keys()) if repo.actions[code].on_character else ""
 		out = ActionRequest.make(code, params_of(code, state), target)
 		if chance(0.1) or Msg.is_ok(actions.validate(out, state)):  # some that are refused, too
 			break
@@ -217,7 +217,7 @@ func __off(most: int) -> Vector2i:
 func __recruits(state: GameState, id: String, unit: String) -> Dictionary:
 	var town: String = of(towns)
 	var free: Array = repo.commissions.keys().filter(func(c: String) -> bool:
-		return Msg.is_ok(MilitaryCommanders.candidate_error(repo, state, c)) and state.characters.has(c) and state.characters[c].kingdom == realm)
+		return Msg.is_ok(MilitaryCommanders.candidate_error(repo, state, c)) and state.people.characters.has(c) and state.people.characters[c].kingdom == realm)
 	if town == "" or free.is_empty():
 		return {}
 	var who: String = of(free)

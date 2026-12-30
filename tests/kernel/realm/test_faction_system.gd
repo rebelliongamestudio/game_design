@@ -487,8 +487,8 @@ func test_what_each_answer_to_the_conspiracy_does() -> void:
 		__answer(one, "c0_32", choice)
 		var f := one.realm.factions[PARTY]
 		assert_eq(f.stands(), choice in ["confront", "strike"], choice)
-		assert_eq(Character.LEFT_COURT in one.characters[DUKE].flags, choice == "arrest", choice)
-		assert_eq((one.characters[DUKE] as Character).is_held(), choice == "arrest", choice)
+		assert_eq(Character.LEFT_COURT in one.people.characters[DUKE].flags, choice == "arrest", choice)
+		assert_eq((one.people.characters[DUKE] as Character).is_held(), choice == "arrest", choice)
 		assert_eq("arc1_crushed" in one.court.event_state.flags, choice == "arrest", choice)
 		if choice == "strike":
 			assert_eq(f.member_ids(), [DUKE] as Array[String])
@@ -732,7 +732,7 @@ func test_how_the_story_of_the_duke_ends() -> void:
 			assert_eq(outcome in flags, outcome == case[2], "%s: %s" % [case, outcome])
 		assert_eq(one.realm.factions[PARTY].stands(), case[2] == "", str(case))
 		assert_eq("knife_answered" in flags, case[0] == "c0_36k", str(case))
-		assert_eq(Character.LEFT_COURT in one.characters[DUKE].flags, case[3], str(case))
+		assert_eq(Character.LEFT_COURT in one.people.characters[DUKE].flags, case[3], str(case))
 
 
 ## Each answer closes the Duke's story as the scene told it, in the last month a beat may

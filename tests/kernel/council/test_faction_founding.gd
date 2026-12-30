@@ -241,7 +241,7 @@ func test_its_page_is_its_leaders() -> void:
 	Faction.edit_of(s, "crown_rights").told = "petition"
 	Faction.edit_of(s, "crown_rights").heard["petition"] = s.tick
 	var page := FactionCards.card(data, s, "crown_rights")
-	assert_eq([page.house, page.initial], ["", (s.characters[SPYMASTER] as Character).display_name.left(1)])
+	assert_eq([page.house, page.initial], ["", (s.people.characters[SPYMASTER] as Character).display_name.left(1)])
 	assert_eq(page.actions.size(), 2, "its demand granted, or the Chaplain bought: a step of the severity has no half")
 
 

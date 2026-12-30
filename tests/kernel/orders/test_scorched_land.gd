@@ -27,8 +27,8 @@ func before_each() -> void:
 
 
 func __kin() -> Array:
-	return s.characters.keys().filter(func(id: String) -> bool:
-		return (s.characters[id] as Character).family_name == house and FactionSystem.at_court(s, id))
+	return s.people.characters.keys().filter(func(id: String) -> bool:
+		return (s.people.characters[id] as Character).family_name == house and FactionSystem.at_court(s, id))
 
 
 ## The main host has its camp, and the crown has seen it.
@@ -161,23 +161,23 @@ func test_what_it_costs_is_what_the_sheet_said() -> void:
 	var marshal: String = s.people.council["marshal"]
 	var before := {}
 	for who: String in [priest, marshal] + __kin():
-		before[who] = (s.characters[who] as Character).opinion
+		before[who] = (s.people.characters[who] as Character).opinion
 	var gold: float = s.metrics["treasury"]
 	assert_true(actions.execute(__order(), s).ok)
 	assert_eq(gold - float(s.metrics["treasury"]), float(CourierKind.fee_of(repo, CourierKind.ORDINARY)))
-	assert_eq((s.characters[priest] as Character).opinion - int(before[priest]), -6)
-	assert_eq((s.characters[marshal] as Character).opinion - int(before[marshal]), 3)
+	assert_eq((s.people.characters[priest] as Character).opinion - int(before[priest]), -6)
+	assert_eq((s.people.characters[marshal] as Character).opinion - int(before[marshal]), 3)
 	assert_eq(CourierSystem.days_left(repo, s, s.post.couriers[0]), ride)
 	var mood := {"peasant_contentment": s.metrics["peasant_contentment"], "unrest": s.metrics["unrest"]}
 	for who: String in __kin():
-		before[who] = (s.characters[who] as Character).opinion
+		before[who] = (s.people.characters[who] as Character).opinion
 	__ride()
 	assert_eq(float(mood["peasant_contentment"]) - float(s.metrics["peasant_contentment"]), float(people["contentment"]))
 	assert_eq(float(s.metrics["unrest"]) - float(mood["unrest"]), float(people["unrest"]))
 	assert_eq(grudge["house"], house)
 	for who: String in __kin():
-		assert_eq(int(before[who]) - (s.characters[who] as Character).opinion, int(grudge["points"]), who)
-		assert_eq(Msg.key_of((s.characters[who] as Character).opinion_log[-1].reason), "opinion.reason.land_wasted")
+		assert_eq(int(before[who]) - (s.people.characters[who] as Character).opinion, int(grudge["points"]), who)
+		assert_eq(Msg.key_of((s.people.characters[who] as Character).opinion_log[-1].reason), "opinion.reason.land_wasted")
 
 
 func test_what_is_refused() -> void:
@@ -209,12 +209,12 @@ func test_a_house_in_open_obstruction_lays_the_order_aside() -> void:
 		["waste_ride", "waste_aside", "waste_council", "waste_council"], "nothing that will not come of it")
 	var before := {"unrest": s.metrics["unrest"], "peasant_contentment": s.metrics["peasant_contentment"]}
 	assert_true(actions.execute(__order(), s).ok)
-	var mind := (s.characters[__kin()[0]] as Character).opinion
+	var mind := (s.people.characters[__kin()[0]] as Character).opinion
 	var events := __ride()
 	assert_eq(Forage.stripped(s, province), 0)
 	assert_false(Hazards.is_active(s, "wasted:" + province))
 	assert_eq({"unrest": s.metrics["unrest"], "peasant_contentment": s.metrics["peasant_contentment"]}, before)
-	assert_eq((s.characters[__kin()[0]] as Character).opinion, mind)
+	assert_eq((s.people.characters[__kin()[0]] as Character).opinion, mind)
 	assert_eq(__letters()[0].facts[0].text, Msg.make("letter.waste.aside", {"house": house, "province": province}))
 	assert_eq(CourierNews._headline(repo, events[-1]), Msg.make("news.courier.waste_laid_aside", {"province": province}))
 	assert_eq(__refused(), "", "he may send it again")
@@ -257,10 +257,10 @@ func test_it_is_offered_and_taken_only_while_an_enemy_is_known() -> void:
 func test_only_those_still_at_court_remember_it() -> void:
 	var gone: String = __kin()[0]
 	Character.edit_of(s, gone).flags.append(Character.LEFT_COURT)
-	var before := (s.characters[gone] as Character).opinion
+	var before := (s.people.characters[gone] as Character).opinion
 	actions.execute(__order(), s)
 	__ride()
-	assert_eq((s.characters[gone] as Character).opinion, before)
+	assert_eq((s.people.characters[gone] as Character).opinion, before)
 	for who: String in __kin():
 		Character.edit_of(s, who).flags.append(Character.LEFT_COURT)
 	assert_null(ScorchedLand.terms(repo, s, province).fact("waste_house"), "nobody of the house is left to mind")

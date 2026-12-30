@@ -34,7 +34,7 @@ func ahead_key(law: String) -> Array:
 	var seats: Array = state.people.council.keys()
 	seats.sort()
 	for seat: String in seats:
-		out.append([seat, (state.characters[state.people.council[seat]] as Character).fingerprint()])
+		out.append([seat, (state.people.characters[state.people.council[seat]] as Character).fingerprint()])
 	out.append(HouseContract.regards(_repo, state, HouseContract.houses(_repo, state)))
 	var held_back := FactionSystem.obstructing(_repo, state)
 	for family in held_back:

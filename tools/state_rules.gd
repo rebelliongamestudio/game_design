@@ -72,7 +72,7 @@ static func __cohorts(repo: DataRepository, state: GameState, out: Array[String]
 			out.append("cohort %s says it is of %s, the rosters say %s" % [id, c.unit_code, rostered.get(id, "nobody")])
 		if c.has_person() and c.held() > 0:
 			__want(out, not serves.has(c.person_id), "%s serves in two cohorts, %s and %s" % [c.person_id, serves.get(c.person_id), id])
-			__want(out, state.characters.has(c.person_id), "cohort %s is of nobody known, %s" % [id, c.person_id])
+			__want(out, state.people.characters.has(c.person_id), "cohort %s is of nobody known, %s" % [id, c.person_id])
 			serves[c.person_id] = id
 
 
@@ -246,7 +246,7 @@ static func __factions(repo: DataRepository, state: GameState, out: Array[String
 			__want(out, stage.rank <= repo.factions[id].stage_cap or (state.realm.revolt != null and state.realm.revolt.faction == id), "faction %s stands at %s, past its cap" % [id, f.stage])
 		for who: String in f.members:
 			var goes := f.members[who].commitment
-			__want(out, state.characters.has(who) and goes >= 0 and goes <= 100, "%s stands in faction %s with commitment %d" % [who, id, goes])
+			__want(out, state.people.characters.has(who) and goes >= 0 and goes <= 100, "%s stands in faction %s with commitment %d" % [who, id, goes])
 
 
 ## The rebel realm holds land and regiments only by a revolt that is not won. Its land is that of the houses
@@ -384,23 +384,23 @@ static func __manors(repo: DataRepository, state: GameState, out: Array[String])
 static func __court(repo: DataRepository, state: GameState, out: Array[String]) -> void:
 	for seat: String in state.people.council:
 		var who := String(state.people.council[seat])
-		__want(out, who == "" or state.characters.has(who), "%s is %s, nobody known" % [seat, who])
+		__want(out, who == "" or state.people.characters.has(who), "%s is %s, nobody known" % [seat, who])
 	for flow: String in state.realm.governors:
-		__want(out, state.characters.has(state.realm.governors[flow]) and repo.ledger_governance.has(flow), "%s is governed by %s" % [flow, state.realm.governors[flow]])
+		__want(out, state.people.characters.has(state.realm.governors[flow]) and repo.ledger_governance.has(flow), "%s is governed by %s" % [flow, state.realm.governors[flow]])
 	var tied := {}
 	for tie in state.people.relationships:
 		var two := "%s and %s" % [tie.from, tie.to]
-		__want(out, state.characters.has(tie.from) and state.characters.has(tie.to), "a tie between %s" % two)
+		__want(out, state.people.characters.has(tie.from) and state.people.characters.has(tie.to), "a tie between %s" % two)
 		__want(out, not tied.has(two), "two ties from one to the other: %s" % two)
 		__want(out, not Msg.is_blank(tie.why()), "a tie without a reason: %s" % two)
 		tied[two] = true
 	if state.court.debate != null:
 		var debate := state.court.debate
-		__want(out, state.characters.has(debate.favours) and state.characters.has(debate.opposes) and debate.favours != debate.opposes,
+		__want(out, state.people.characters.has(debate.favours) and state.people.characters.has(debate.opposes) and debate.favours != debate.opposes,
 			"a debate between %s and %s" % [debate.favours, debate.opposes])
 		__want(out, debate.axis in AuthoredPerson.AXES and debate.since_day <= state.absolute_day(), "a debate over %s since day %d" % [debate.axis, debate.since_day])
 	if state.court.inquiry != null:
-		__want(out, state.characters.has(state.court.inquiry.who), "an inquiry into %s, nobody known" % state.court.inquiry.who)
+		__want(out, state.people.characters.has(state.court.inquiry.who), "an inquiry into %s, nobody known" % state.court.inquiry.who)
 		__want(out, state.court.inquiry.due_day >= state.absolute_day(), "a letter on %s that was due on day %d" % [state.court.inquiry.who, state.court.inquiry.due_day])
 
 

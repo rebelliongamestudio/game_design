@@ -332,7 +332,7 @@ func test_the_council_judges_a_siege_once_a_month() -> void:
 	var moved := func() -> int:
 		var lines := 0
 		for seat: String in state.people.council:
-			lines += state.characters[state.people.council[seat]].opinion_log.size()
+			lines += state.people.characters[state.people.council[seat]].opinion_log.size()
 		return lines
 	var before: int = moved.call()
 	siege.besiege([near])

@@ -32,7 +32,7 @@ func before_each() -> void:
 	c.family_name = "Harrow"
 	c.kingdom = realm
 	c.opinion = 10
-	state.characters["h1"] = c
+	state.people.add_person("h1", c)
 
 ## Make every cohort of the player's unit a Harrow noble cadre (or commoners).
 func _make_nobles(noble: bool) -> void:
@@ -55,7 +55,7 @@ func test_round_death_moves_opinion_and_reports_place_and_order() -> void:
 	BattleDay._settle_day(repo, state)
 	var heads := _dead_heads()
 	assert_gt(heads, 0)
-	assert_eq((state.characters["h1"] as Character).opinion, 10 - 2 * heads)
+	assert_eq((state.people.characters["h1"] as Character).opinion, 10 - 2 * heads)
 	var rows: Array[BattleRecord.Grief] = state.battle.battles[0].book.family_changes
 	assert_gt(rows.size(), 0)
 	var reason := Words.text(NameAnswers.of(repo, state), rows[0].reason)
@@ -66,24 +66,24 @@ func test_same_round_replay_applies_and_appends_nothing_twice() -> void:
 	_make_nobles(true)
 	BattleDay._settle_day(repo, state)
 	var b: Battle = state.battle.battles[0]
-	var opinion := (state.characters["h1"] as Character).opinion
+	var opinion := (state.people.characters["h1"] as Character).opinion
 	var rows_before := StateRecord.save_list(b.book.family_changes)
 	# Replay the round as a failed-and-retried settlement would: pending kept, round not counted.
 	var pending := PendingRound.from_dict({"day": 10, "round": 1, "att": b.att.units.duplicate(), "def": b.def.units.duplicate(),
 		"tier": {"tier": "attacker_routed", "attacker_loss_permille": 150, "defender_loss_permille": 30, "wounded_share_permille": 600,
 			"attacker_morale": -20, "defender_morale": 5}, "reason": "r", "contexts": {"att": {"kind": "attack"}, "def": {"kind": "hold"}}})
 	BattleSystem._settle_family_losses(repo, state, b, pending, 1)
-	assert_eq((state.characters["h1"] as Character).opinion, opinion)
+	assert_eq((state.people.characters["h1"] as Character).opinion, opinion)
 	assert_eq(StateRecord.save_list(b.book.family_changes), rows_before)
 	var twin := Scenario.roundtrip(state)
 	BattleSystem._settle_family_losses(repo, twin, twin.battle.battles[0], pending, 1)
-	assert_eq((twin.characters["h1"] as Character).opinion, opinion)
+	assert_eq((twin.people.characters["h1"] as Character).opinion, opinion)
 	assert_eq(StateRecord.save_list(twin.battle.battles[0].book.family_changes), rows_before)
 
 func test_commoner_only_round_records_no_row() -> void:
 	_make_nobles(false)
 	BattleDay._settle_day(repo, state)
-	assert_eq((state.characters["h1"] as Character).opinion, 10)
+	assert_eq((state.people.characters["h1"] as Character).opinion, 10)
 	assert_eq(state.battle.battles[0].book.family_changes.size(), 0)
 
 func test_receipt_that_moved_nobody_reads_as_no_loss() -> void:

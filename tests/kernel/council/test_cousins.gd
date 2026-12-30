@@ -81,7 +81,7 @@ func test_every_answer_leaves_aymer_somewhere_and_the_offer_known() -> void:
 			one.court.event_state_to_write().flags.append_array(case[2])
 			__answer(one, event_id, case[0])
 			var flags := one.court.event_state.flags
-			var held := (one.characters["char_aymer"] as Character).is_held()
+			var held := (one.people.characters["char_aymer"] as Character).is_held()
 			assert_eq([held, FactionSystem.at_court(one, "char_aymer")], [case[1] == "held", true], "%s %s" % [event_id, case[0]])
 			for fate: String in ["aymer_home", "aymer_kings"]:
 				assert_eq(fate in flags, fate == case[1], "%s %s: %s" % [event_id, case[0], fate])
@@ -100,8 +100,8 @@ func test_the_offer_once_known_costs_the_faction() -> void:
 func test_the_princess_who_goes_over_stands_in_the_faction() -> void:
 	s.tick = 27
 	__answer(s, "c0_33n", "home")
-	assert_has(s.characters[NORA].flags, Character.LEFT_COURT)
-	assert_eq(s.characters[NORA].seat, "")
+	assert_has(s.people.characters[NORA].flags, Character.LEFT_COURT)
+	assert_eq(s.people.characters[NORA].seat, "")
 	assert_false(NORA in s.people.council.values())
 	assert_eq(s.realm.factions[PARTY].members[NORA].commitment, 70)
 	s = SuiteData.reloaded(s)
@@ -122,11 +122,11 @@ func test_leaving_and_going_over_are_two_things() -> void:
 	assert_eq(EventEffects.apply("go_over:char_princess:half_brother:70:she rode to him", s, data).size(), 1)
 	assert_true(s.realm.factions[PARTY].members.has(NORA))
 	EventEffects.apply("return_court:char_princess:called back", s, data)
-	assert_does_not_have(s.characters[NORA].flags, Character.LEFT_COURT)
-	assert_does_not_have(s.characters[NORA].flags, Character.WENT_OVER)
+	assert_does_not_have(s.people.characters[NORA].flags, Character.LEFT_COURT)
+	assert_does_not_have(s.people.characters[NORA].flags, Character.WENT_OVER)
 
 
 func test_nobody_goes_over_to_a_faction_that_does_not_stand() -> void:
 	FactionSystem.end(data, s, PARTY, "it is over")
 	assert_eq(EventEffects.apply("go_over:char_princess:half_brother:70:nowhere to go", s, data).size(), 0)
-	assert_does_not_have(s.characters[NORA].flags, Character.LEFT_COURT)
+	assert_does_not_have(s.people.characters[NORA].flags, Character.LEFT_COURT)

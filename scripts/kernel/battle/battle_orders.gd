@@ -253,7 +253,7 @@ static func _surrender(repo: DataRepository, state: GameState, battle: Battle, s
 		for cohort_id: String in fielded:
 			var cohort: MilitaryCohort = state.military_cohorts[cohort_id]
 			var person := cohort.person_id
-			var character: Character = state.characters.get(person) as Character
+			var character: Character = state.people.characters.get(person) as Character
 			if person == "you" or (character != null and character.category == "player"):
 				return Surrendered.refused(Msg.make("army.warrant.surrender_king"))
 			for from: String in ["fit", "wounded"]:
@@ -288,7 +288,7 @@ static func _surrender(repo: DataRepository, state: GameState, battle: Battle, s
 		if not custody.is_ok():
 			return Surrendered.refused(custody.error)
 	tx.commit(["military_cohorts", "military_rosters", "military_events", "prisoner_batches",
-		"prisoner_events", "characters"])
+		"prisoner_events"])
 	battle = Battle.edit_of(state, battle.id)   # the commit may have moved the record
 	var taken: Array[MenMove.OfCohort] = moves.filter(func(move: MenMove.OfCohort) -> bool: return not StoryPeople.moves_needed(state, move))
 	for code: String in codes:

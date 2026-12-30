@@ -91,7 +91,7 @@ func __battle(choice: String, foes: int, skill: int, number: int) -> Array:
 
 
 func __leader(f: Dictionary, skill: int) -> String:
-	var ids: Array = f.state.characters.keys().filter(func(id: String) -> bool: return id != "you")
+	var ids: Array = f.state.people.characters.keys().filter(func(id: String) -> bool: return id != "you")
 	ids.sort()
 	var man := Character.edit_of(f.state, ids[0])
 	man.skills["sk_martial"] = skill

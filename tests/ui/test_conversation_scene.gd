@@ -111,7 +111,7 @@ func test_the_presenter_stays_until_waved_on() -> void:
 	var c := _scene_with([ConversationBeats.OfEvent.of(session.kernel.state.court.pending_event)], report)
 	await wait_process_frames(3)
 	var said := func() -> String: return (c.get_node("%NameSeat") as Label).text
-	var steward: Character = session.kernel.state.characters["char_steward"]
+	var steward: Character = session.kernel.state.people.characters["char_steward"]
 	var line: String = said.call()
 	assert_eq(line, "%s · Steward" % steward.display_name)
 	c.reply_buttons()[1].pressed.emit()   # the first would close the talk on a manor
@@ -125,7 +125,7 @@ func test_the_presenter_stays_until_waved_on() -> void:
 	assert_eq(c.figure_id(), "char_steward")
 	c.continue_button().pressed.emit()
 	await wait_process_frames(3)
-	assert_string_starts_with(said.call(), session.kernel.state.characters[next].display_name, "then the next one's")
+	assert_string_starts_with(said.call(), session.kernel.state.people.characters[next].display_name, "then the next one's")
 	assert_eq(c.figure_id(), next)
 
 ## An answer that decrees a law says so under its outcome line: which law, how
@@ -384,14 +384,14 @@ func test_the_name_plate_wears_the_speakers_house_arms() -> void:
 	var c := _scene_with(beats, TickReport.new())
 	await wait_process_frames(2)
 	var arms: HeraldicShield = c.find_child("PlateArms", true, false)
-	var family: String = session.kernel.state.characters["char_marshal"].family_name
+	var family: String = session.kernel.state.people.characters["char_marshal"].family_name
 	assert_true(arms.visible)
 	assert_not_null(arms.texture)
 	assert_same(arms.texture, HouseArms.texture_of_house(session.kernel.data, session.kernel.land, family))
 	assert_eq(c.find_child("MinisterName", true, false).get_parent(), arms.get_parent(), "beside the name")
 	var seatless := ""
-	for id: String in session.kernel.state.characters:
-		if HouseArms.key_of_house(session.kernel.data, session.kernel.land, session.kernel.state.characters[id].family_name) == "":
+	for id: String in session.kernel.state.people.characters:
+		if HouseArms.key_of_house(session.kernel.data, session.kernel.land, session.kernel.state.people.characters[id].family_name) == "":
 			seatless = id
 			break
 	assert_ne(seatless, "", "some character's family holds no province")
@@ -413,7 +413,7 @@ func test_top_bar_and_dossier_reflect_speaker_and_order() -> void:
 	await wait_process_frames(2)
 	assert_lt(c.top_bar().global_position.y, 5.0, "TopBar hugs the top edge")
 	var name_label: Label = c.find_child("MinisterName", true, false)
-	assert_eq(name_label.text, session.kernel.state.characters["char_marshal"].display_name,
+	assert_eq(name_label.text, session.kernel.state.people.characters["char_marshal"].display_name,
 		"the dossier names the speaking minister")
 	var title_label: Label = c.find_child("MinisterTitle", true, false)
 	assert_eq(title_label.text, session.kernel.data.seats["marshal"].label,
@@ -586,7 +586,7 @@ func test_the_talk_box_stands_near_the_foot_of_the_map() -> void:
 	assert_gt(fig.end.y, sheet.position.y, "and behind it: the sheet's edge cuts the figure")
 	assert_lt(fig.get_center().x, sheet.get_center().x, "at its left")
 	assert_string_contains(c.speech_text(), "levies", "their words are on the sheet")
-	assert_eq(c.sheet_name(), session.kernel.state.characters["char_marshal"].display_name,
+	assert_eq(c.sheet_name(), session.kernel.state.people.characters["char_marshal"].display_name,
 		"the sheet names them")
 	c.enter_council()
 	await wait_process_frames(3)
@@ -666,7 +666,7 @@ func test_an_event_uses_the_same_window() -> void:
 	if presenter != "":
 		assert_true(c.get_node("%Figure").visible, "its presenter stands at the sheet")
 		assert_string_contains((c.get_node("%NameSeat") as Label).text,
-			session.kernel.state.characters[presenter].display_name, "and is named under the title")
+			session.kernel.state.people.characters[presenter].display_name, "and is named under the title")
 	assert_gt(c.reply_buttons().size(), 0)
 	for b in c.reply_buttons():
 		assert_true(c.audience_window().is_ancestor_of(b), "choices are options on the sheet")
@@ -760,12 +760,12 @@ func test_the_speaker_opens_speaking_and_the_face_answers_the_cost() -> void:
 	assert_eq(c.figure_pose(), "speaking")
 	assert_eq(c.figure_drawn_pose(), String(TalkPose.picture(
 		"char_steward", "speaking")["pose"]), "her own speaking picture, or its fallback")
-	var opinion0: int = session.kernel.state.characters["char_steward"].opinion
+	var opinion0: int = session.kernel.state.people.characters["char_steward"].opinion
 	c.reply_buttons()[0].pressed.emit()
 	await wait_process_frames(3)
-	var change: int = session.kernel.state.characters["char_steward"].opinion - opinion0
+	var change: int = session.kernel.state.people.characters["char_steward"].opinion - opinion0
 	assert_ne(change, 0, "the road moved her")
-	assert_eq(c.figure_pose(), TalkPose.banded(session.kernel.state.characters["char_steward"], change))
+	assert_eq(c.figure_pose(), TalkPose.banded(session.kernel.state.people.characters["char_steward"], change))
 	assert_not_null(c.get_node("%FigureArt").get_node_or_null("FullArt"))
 	session.fixture(func(s: GameState) -> void: s.court.close_debate())   # the Marshal's quarrel with her over it would come next
 	c.continue_button().pressed.emit()

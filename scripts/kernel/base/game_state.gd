@@ -9,10 +9,8 @@ var day: int = 1
 var rng: Rng
 ## The realm's figures by name; `default_metrics` has every one. The purses move through Purses alone.
 var metrics: Dictionary = {}
-## Id -> Character.
-var characters: Dictionary[String, Character] = {}
-## The family name the player once gave the royal house, and what the house was called before: only a
-## save from the days of character creation has them, "" in every other (MapManors, HouseArms).
+## The family name of the royal house, set as the reign is founded (CampaignFactory), and what the house was called
+## before, "" for no other name (MapManors, HouseArms).
 var family_name := ""
 var house_was := ""
 ## What has happened and each subject has still to read (NewsBus).
@@ -233,7 +231,7 @@ var enemy := EnemyData.new()
 var land := Land.new()
 ## The laws, the hazards, what the realms learn and where they stand, and what changed.
 var country := CountryData.new()
-## What the people feel, know and remember. (`characters` are the people themselves.)
+## The people of the reign, and what they feel, know and remember.
 var people := PeopleData.new()
 ## What the realm keeps of its own affairs. (`metrics` and `world` are its figures, `houses` the houses' books.)
 var realm := RealmData.new()
@@ -287,20 +285,17 @@ var resume_speed := 0
 
 ## A save is read only by the version that wrote it (#2289). Whoever changes what a save holds, a field more,
 ## fewer, renamed or meaning something else, raises this in the same pull request and writes no conversion.
-const SAVE_VERSION := 47
+const SAVE_VERSION := 48
 ## The oldest save this build loads.
 const MIN_SAVE_VERSION := SAVE_VERSION
 
 func to_dict() -> Dictionary:
-	var chars := {}
-	for id in characters:
-		chars[id] = characters[id].to_dict()
 	var saved := {
 		"version": SAVE_VERSION, "map_id": map_id,
 		"tick": encode_values(tick), "day": encode_values(day), "rng": rng.to_dict(),
 		"metrics": encode_values(metrics.duplicate()),
 		"purse_month": null, "gold_set_aside": null,
-		"characters": chars, "council": null,
+		"characters": null, "council": null,
 		"relationships": null,
 		"knowledge": null,
 		"source_trust": null,
@@ -395,7 +390,7 @@ const UNSAVED: Array[String] = ["military_index",
 
 ## The fields that hold records (StateRecord): a typed table or list of them, or one. A copy
 ## holds the same records, never written again (StateRecord, "SHARING").
-const RECORDS: Array[String] = ["characters", "military_cohorts", "military_rosters", "military_events", "prisoner_batches", "prisoner_events",
+const RECORDS: Array[String] = ["military_cohorts", "military_rosters", "military_events", "prisoner_batches", "prisoner_events",
 	"month_report", "story_hold",
 	"regiments", "foes",
 	"news_box", "day_resolution", "army_roster"]
@@ -506,8 +501,6 @@ static func from_dict(d: Dictionary) -> GameState:
 	for key: String in default_metrics().keys():
 		if not s.metrics.has(key):
 			s.metrics[key] = 0.0
-	for id: String in d["characters"]:
-		s.characters[id] = Character.from_dict(d["characters"][id])
 	s.family_name = String(d.get("family_name", ""))
 	s.house_was = String(d.get("house_was", ""))
 	s.story_hold.read(decode_values(d.get("story_hold", {})))

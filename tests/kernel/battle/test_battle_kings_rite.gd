@@ -95,7 +95,7 @@ func test_a_banneret_is_raised_once_in_his_life() -> void:
 	var f := _field()
 	var man := String(f.other)
 	var other := String(f.commander)
-	var c: Character = f.state.characters[man]
+	var c: Character = f.state.people.characters[man]
 	var envious := Character.edit_of(f.state, other)
 	var kinsman := Character.edit_of(f.state, "char_marshal")
 	kinsman.family_name = c.family_name
@@ -112,7 +112,7 @@ func test_a_banneret_is_raised_once_in_his_life() -> void:
 	assert_has(_told(line), "opinion %s -3" % other)
 	assert_true(f.battle.book.report_events.any(line._says_the_same))
 	assert_false(man in BattleKingsRite._may_be_raised(f.repo, f.state, f.battle), "once in his life")
-	assert_true(Scenario.roundtrip(f.state).characters[man].is_banneret(), "for good")
+	assert_true(Scenario.roundtrip(f.state).people.characters[man].is_banneret(), "for good")
 
 
 func test_the_commander_raises_others_never_himself() -> void:
@@ -122,7 +122,7 @@ func test_the_commander_raises_others_never_himself() -> void:
 	assert_false(commander in BattleKingsRite._may_be_raised(f.repo, f.state, f.battle))
 	var reply := BattleParley.choose(f.repo, f.state, String(asked["token"]), "raise:" + commander)
 	assert_eq([reply.status, reply.error.key], ["invalid", "battle.rite.refused.raise_self"])
-	assert_false((f.state.characters[commander] as Character).is_banneret())
+	assert_false((f.state.people.characters[commander] as Character).is_banneret())
 	assert_eq(BattleParley.offer(f.repo, f.state, f.battle.id).decision, asked, "the rite still waits")
 
 
@@ -194,13 +194,13 @@ func test_a_field_lost_under_the_banner_costs_the_king_and_no_other_does() -> vo
 	for case: Array in [["banner", "def", true], ["banner", "att", false], ["pray", "def", false]]:
 		var f := _field()
 		_do(f, case[0])
-		var seated: Array = f.state.people.council.values().filter(func(id: String) -> bool: return f.state.characters.get(id) is Character)
-		var before := seated.map(func(id: String) -> int: return (f.state.characters[id] as Character).opinion)
+		var seated: Array = f.state.people.council.values().filter(func(id: String) -> bool: return f.state.people.characters.get(id) is Character)
+		var before := seated.map(func(id: String) -> int: return (f.state.people.characters[id] as Character).opinion)
 		var legitimacy := float(f.state.metrics["legitimacy"])
 		var events := _routed(f, case[1])
 		var paid := 1 if case[2] else 0
 		assert_eq(float(f.state.metrics["legitimacy"]), legitimacy - 6.0 * paid, str(case))
-		assert_eq(seated.map(func(id: String) -> int: return (f.state.characters[id] as Character).opinion),
+		assert_eq(seated.map(func(id: String) -> int: return (f.state.people.characters[id] as Character).opinion),
 			before.map(func(was: int) -> int: return was - 3 * paid), str(case))
 		var told := events.filter(func(e: BattleNews) -> bool: return e.kind == "rite")
 		assert_eq(told.size(), paid, str(case))

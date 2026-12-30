@@ -296,7 +296,7 @@ static func weight_of(row: BattleChoice, character: Character, unit_morale: int)
 ## What the affected unit's commander does in a battle left to him, and what an unattended run answers for
 ## the player (DevOrders.unattended_choice): the scores use him and his own observable conditions only.
 static func commander_choice(repo: DataRepository, state: GameState, event: BattleEvent) -> String:
-	var character: Character = state.characters.get(UnitRoster.commander_of(state, event.unit)) as Character
+	var character: Character = state.people.characters.get(UnitRoster.commander_of(state, event.unit)) as Character
 	var best := ""
 	var best_score := -2147483648
 	var options := choices_for(repo, state, event)
@@ -411,7 +411,7 @@ static func __apply_special(repo: DataRepository, state: GameState, battle: Batt
 			if row.effect != "organize" or not current in BattleRules.legal_actions(repo, state, battle.id, event.side):
 				battle.side(event.side).order = Battle.Order.new("attack" if row.effect == "charge" else "hold", reason)
 			if row.effect == "organize":
-				var person: Character = state.characters.get(event.commander_id) as Character
+				var person: Character = state.people.characters.get(event.commander_id) as Character
 				if person != null and int(person.attributes.get("vanity", 0)) > int(repo.bal("battle_event_vanity_threshold")):
 					Character.edit_of(state, person.id).change_opinion(int(repo.bal("battle_event_refused_charge_opinion")), reason, state.tick)
 		"reserve":

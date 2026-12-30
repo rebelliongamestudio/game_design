@@ -93,7 +93,7 @@ func test_another_card_forgets_the_page() -> void:
 
 func test_the_house_of_a_member_leads_to_it() -> void:
 	var p := await _panel()
-	p.show_house(session.kernel.state.characters[EDGAR].family_name)
+	p.show_house(session.kernel.state.people.characters[EDGAR].family_name)
 	await wait_process_frames(1)
 	var link := p.find_child("FactionLink_party", true, false) as Button
 	assert_not_null(link)

@@ -82,4 +82,4 @@ static func describe_effects(effects: Array[Effect], data: DataRepository) -> Di
 	return Msg.make("court.effects", {"items": parts})
 
 static func _name(state: GameState, id: String) -> String:
-	return (state.characters[id] as Character).display_name if state.characters.has(id) else id
+	return (state.people.characters[id] as Character).display_name if state.people.characters.has(id) else id

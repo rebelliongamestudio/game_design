@@ -101,7 +101,7 @@ func test_stocks_runs_manor_to_town() -> void:
 func test_sells_to_reads_the_month_counters() -> void:
 	_flow()
 	var fam := ""
-	for c: Character in s.characters.values():
+	for c: Character in s.people.characters.values():
 		if c.family_name != "":
 			fam = c.family_name
 			break
@@ -126,7 +126,7 @@ func test_the_town_card_shows_its_stores() -> void:
 	assert_eq(Words.text(NameAnswers.of(repo, s), card.fact("supply_lines").text), "1 from here")
 
 func _a_family() -> String:
-	for c: Character in s.characters.values():
+	for c: Character in s.people.characters.values():
 		if c.family_name != "":
 			return c.family_name
 	return ""

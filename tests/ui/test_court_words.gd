@@ -7,7 +7,7 @@ func test_the_reply_is_named_from_the_speaker_id() -> void:
 	var repo := SuiteData.repo()
 	var state := SuiteData.campaign(repo, 7)
 	var kernel := SuiteData.kernel(repo, state)
-	var id: String = state.characters.keys()[0]
+	var id: String = state.people.characters.keys()[0]
 	var said := CourtWords.said_by(kernel, id, "Aye.")
 	assert_eq(said.speaker, id, "by id: the screen words the name")
 	assert_eq(said.text, "Aye.")
@@ -23,7 +23,7 @@ func test_the_reply_is_named_from_the_speaker_id() -> void:
 func test_the_order_prompt_asks_for_the_current_language() -> void:
 	var repo := SuiteData.repo()
 	var state := SuiteData.campaign(repo, 7)
-	var id: String = state.characters.keys()[0]
+	var id: String = state.people.characters.keys()[0]
 	TranslationServer.set_locale("en")
 	assert_string_contains(PromptBuilder.language_line(), "in English")
 	var prompts := PromptBuilder.order_prompts("How is the army?", id, SuiteData.kernel(repo, state))

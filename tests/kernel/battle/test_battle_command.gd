@@ -7,7 +7,7 @@ func _state() -> GameState:
 		character.id = row[0]
 		character.skills["sk_martial"] = row[1]
 		character.attributes["prestige"] = row[2]
-		state.characters[character.id] = character
+		state.people.add_person(character.id, character)
 	return state
 
 func test_selection_uses_martial_then_prestige_then_stable_id() -> void:

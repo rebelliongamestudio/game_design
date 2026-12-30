@@ -73,7 +73,7 @@ static func letter(done: BattleNews.Rite, place: Variant) -> Dictionary:
 
 
 static func __tell_raise(repo: DataRepository, state: GameState, battle: Battle, man: String, option: DecisionView.RiteAnswer) -> void:
-	var house := (state.characters[man] as Character).family_name
+	var house := (state.people.characters[man] as Character).family_name
 	option.man = BattlePresentation.man_view(repo, state, man)
 	option.gains = [Msg.make("battle.rite.gain.raise", {"character": man, "opinion": int(repo.bal("rite_raise_opinion")),
 		"prestige": int(repo.bal("rite_raise_prestige")), "morale": int(repo.bal("rite_raise_morale"))})]

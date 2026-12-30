@@ -5,18 +5,18 @@ extends RefCounted
 ## An explicit invalid nomination is refused, never silently replaced.
 static func _select(state: GameState, ids: Array[String], nominee: String) -> String:
 	if not nominee.is_empty():
-		if nominee in ids and state.characters.get(nominee) is Character:
+		if nominee in ids and state.people.characters.get(nominee) is Character:
 			return nominee
 		return ""
 	var selected := ""
 	for id: String in ids:
-		var candidate: Character = state.characters.get(id) as Character
+		var candidate: Character = state.people.characters.get(id) as Character
 		if candidate == null:
 			continue
 		if selected.is_empty():
 			selected = id
 			continue
-		var incumbent: Character = state.characters[selected]
+		var incumbent: Character = state.people.characters[selected]
 		var martial := int(candidate.skills.get("sk_martial", 0))
 		var incumbent_martial := int(incumbent.skills.get("sk_martial", 0))
 		var prestige := int(candidate.attributes.get("prestige", 0))

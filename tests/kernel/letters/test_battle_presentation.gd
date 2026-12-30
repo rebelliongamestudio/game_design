@@ -181,7 +181,7 @@ func test_parley_decision_view_names_men_odds_and_worst() -> void:
 	var id := String(pending.choices[0]).trim_prefix("champion:")
 	assert_eq(man.id, id)
 	assert_eq(man.name, Msg.person(id))
-	assert_eq(man.house, state.characters[id].family_name)
+	assert_eq(man.house, state.people.characters[id].family_name)
 	assert_ne(man.portrait_id, "")
 	assert_true(Msg.key_of(view.options[0].odds_word) in ["battle.duel.odds.better", "battle.duel.odds.even", "battle.duel.odds.worse"])
 	assert_true(Msg.is_message(view.options[0].worst))
@@ -265,7 +265,7 @@ func test_a_duel_reaches_the_kings_report() -> void:
 	assert_has(keys, "letter.battle.duel_refused_crown")
 	var words := Words.text(NameAnswers.of(repo, state), Msg.make("battle.reason.duel_fate", {"character": mine, "fate": "killed"}))
 	assert_string_contains(words, "killed")
-	assert_string_contains(words, state.characters[mine].display_name)
+	assert_string_contains(words, state.people.characters[mine].display_name)
 
 
 func test_the_odds_word_follows_the_odds_against_the_enemys_best_fighter() -> void:

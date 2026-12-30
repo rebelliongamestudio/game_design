@@ -292,8 +292,8 @@ static func instances(name: String, repo: DataRepository, state: GameState, type
 				var code := reg.regiment_code
 				out.append({"id": "regiment:" + code, "strain": 1000 - ArmySystem.bars_of(repo, state, code).x})
 		"characters":
-			for cid: String in state.characters:
-				out.append({"id": "character:" + cid, "strain": -(state.characters[cid] as Character).opinion})
+			for cid: String in state.people.characters:
+				out.append({"id": "character:" + cid, "strain": -(state.people.characters[cid] as Character).opinion})
 		"houses":
 			var seen := {}
 			for code: String in state.land.provinces_of(realm):
@@ -345,7 +345,7 @@ static func _sort_name(state: GameState, row: Dictionary) -> String:
 	if row["label"] is String:
 		return String(row["label"])
 	var who := String(row["id"]).trim_prefix("character:")
-	return (state.characters[who] as Character).display_name if state.characters.has(who) else String(row["id"])
+	return (state.people.characters[who] as Character).display_name if state.people.characters.has(who) else String(row["id"])
 
 
 ## A node's name, or "" when what it names no longer exists, cached per id
@@ -415,7 +415,7 @@ static func _label_of_raw(repo: DataRepository, state: GameState, id: String) ->
 					return Msg.make("ledger.label.trade_route", {"kingdom": rest})
 			return ""
 		"character":
-			return Msg.person(rest) if state.characters.has(rest) else ""
+			return Msg.person(rest) if state.people.characters.has(rest) else ""
 		"house":
 			return "" if rest == "" else Msg.make("ledger.label.house", {"house": rest})
 		"seat":

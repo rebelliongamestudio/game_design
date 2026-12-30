@@ -37,7 +37,7 @@ func test_a_thread_card_names_its_governor() -> void:
 	assert_eq(taxed.governor, chancellor)
 	var e := LedgerCards.thread_entry(data, s, taxed)
 	assert_string_ends_with(Words.text(NameAnswers.of(data, s), e.title), "pays tax Gold")
-	assert_has(Array(Words.each(NameAnswers.of(data, s), e.lines)), "Governed by " + (s.characters[chancellor] as Character).display_name)
+	assert_has(Array(Words.each(NameAnswers.of(data, s), e.lines)), "Governed by " + (s.people.characters[chancellor] as Character).display_name)
 
 func test_show_on_map_has_a_place_for_places_only() -> void:
 	var home := MapManors.home_province(data, s)

@@ -56,7 +56,7 @@ static func __field(repo: DataRepository, state: GameState, battle: Battle, real
 			var commander := UnitRoster.commander_of(state, code)
 			unit.code = code
 			unit.label = Units.label_of(repo, code, state, code)
-			unit.commander = Msg.person(commander) if state.characters.has(commander) else Msg.make("battle.field_officers")
+			unit.commander = Msg.person(commander) if state.people.characters.has(commander) else Msg.make("battle.field_officers")
 			unit.reading = BattleReports.known_unit(repo, state, code)
 			field.units.append(unit)
 	if field.units.is_empty():
@@ -341,7 +341,7 @@ static func __parley_view(repo: DataRepository, state: GameState, pending: Dicti
 		var word := "even"
 		var even := int(repo.bal("duel_odds_base_permille"))
 		if foe != "":
-			var odds := BattleParley.odds_permille(repo, state.characters[id], state.characters[foe])
+			var odds := BattleParley.odds_permille(repo, state.people.characters[id], state.people.characters[foe])
 			word = "better" if odds > even + margin else ("worse" if odds < even - margin else "even")
 		var story := BattleParley.is_story_cast(repo, id)
 		option.man = man_view(repo, state, id)
@@ -357,7 +357,7 @@ static func __parley_view(repo: DataRepository, state: GameState, pending: Dicti
 
 ## A man for the view: name, house, portrait key and the two stats a duel turns on; null for none.
 static func man_view(repo: DataRepository, state: GameState, id: String) -> BattleView.Man:
-	var c: Character = state.characters.get(id) as Character
+	var c: Character = state.people.characters.get(id) as Character
 	if c == null:
 		return null
 	var man := BattleView.Man.new()
@@ -662,7 +662,7 @@ static func custody_observations(repo: DataRepository, state: GameState, realm: 
 		reading.nobles = batch.nobles
 		reading.wounded_count = batch.wounded_subset
 		for person in batch.named_ids:
-			var character: Character = state.characters.get(person) as Character
+			var character: Character = state.people.characters.get(person) as Character
 			if person == "you" or (character != null and character.category == "player"): continue
 			var named := BattleRecord.Named.new()
 			named.id = person

@@ -796,8 +796,8 @@ static func house_card(repo: DataRepository, state: GameState, family: String) -
 
 
 static func __people_of(state: GameState, family: String) -> Array:
-	var ids: Array = state.characters.keys().filter(func(who: String) -> bool:
-		return (state.characters[who] as Character).family_name == family)
+	var ids: Array = state.people.characters.keys().filter(func(who: String) -> bool:
+		return (state.people.characters[who] as Character).family_name == family)
 	ids.sort()
 	return ids
 

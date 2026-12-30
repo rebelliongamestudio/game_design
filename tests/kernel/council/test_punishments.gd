@@ -58,9 +58,9 @@ func __free(who: String) -> ActionRequest:
 
 
 func test_an_order_without_a_mode_is_a_reprimand() -> void:
-	var before := (s.characters[ANSEL] as Character).opinion
+	var before := (s.people.characters[ANSEL] as Character).opinion
 	assert_true(sys.execute(ActionRequest.make(Punishments.ORDER, {}, ANSEL), __settled(s)).ok)
-	assert_eq((s.characters[ANSEL] as Character).opinion - before, int(data.bal("punish_opinion")))
+	assert_eq((s.people.characters[ANSEL] as Character).opinion - before, int(data.bal("punish_opinion")))
 	assert_true(FactionSystem.at_court(s, ANSEL))
 	assert_eq(Msg.key_of(sys.validate(ActionRequest.make(Punishments.ORDER, {"mode": "behead"}, EDGAR), __settled(s))), "order.refused.cooldown")
 	s.orders.cooldowns.clear()
@@ -101,7 +101,7 @@ func test_a_minister_of_a_faction_the_king_knows_can_be_taken() -> void:
 		assert_eq(Msg.key_of(sys.validate(__exile(who), __settled(one))), "order.refused.punish_no_faction", "one who hides is not given away")
 		FactionSystem.end(data, one, PARTY, "it broke up")
 		assert_eq(Msg.key_of(sys.validate(__exile(who), __settled(one))), "order.refused.punish_no_faction")
-		var seat := (s.characters[who] as Character).seat
+		var seat := (s.people.characters[who] as Character).seat
 		assert_true(sys.execute(__jail(who), __settled(s)).ok, who)
 		assert_has(CouncilSeats.to_fill(data, s), seat)
 		assert_eq(Msg.key_of(sys.validate(__free(who), __settled(s))), "", "the way out is open again")
@@ -203,9 +203,9 @@ func test_the_kins_feud_does_not_heal() -> void:
 	assert_does_not_have(kin, ANSEL)
 	assert_does_not_have(kin, CORINA, "another house")
 	assert_eq(kin, [EDGAR, BRANDT] as Array[String], "an officer of the house who is not close to him has no feud")
-	var before := (s.characters[EDGAR] as Character).opinion
+	var before := (s.people.characters[EDGAR] as Character).opinion
 	sys.execute(__exile(ANSEL), __settled(s))
-	assert_eq((s.characters[EDGAR] as Character).opinion - before, int(data.bal("feud_opinion")))
+	assert_eq((s.people.characters[EDGAR] as Character).opinion - before, int(data.bal("feud_opinion")))
 	var fell := Tie.feeling(s, EDGAR, KING)
 	assert_lte(fell, data.bal("feud_tie"))
 	RelationshipGraph.adjust(s, EDGAR, KING, 30.0, "a gift", s.tick)
@@ -241,7 +241,7 @@ func test_a_cell_and_the_way_out_of_it() -> void:
 	var before := float(s.metrics["legitimacy"])
 	assert_true(sys.execute(__jail(ANSEL), __settled(s)).ok)
 	assert_eq(float(s.metrics["legitimacy"]) - before, data.bal("imprison_legitimacy"))
-	assert_true((s.characters[ANSEL] as Character).is_held())
+	assert_true((s.people.characters[ANSEL] as Character).is_held())
 	assert_true(FactionSystem.in_a_cell(s, ANSEL))
 	assert_true(TriggerDsl.evaluate("held=" + ANSEL, s, data), "the story reads the same mark")
 	assert_eq(Tie.edge(s, EDGAR, KING).type, Tie.FEUD)
@@ -249,12 +249,12 @@ func test_a_cell_and_the_way_out_of_it() -> void:
 	assert_eq(__why(ANSEL), "order.refused.punish_in_a_cell")
 	assert_eq(StateRules.broken(data, s), [] as Array[String])
 	before = float(s.metrics["legitimacy"])
-	var opinion := (s.characters[ANSEL] as Character).opinion
+	var opinion := (s.people.characters[ANSEL] as Character).opinion
 	var fell := Tie.feeling(s, EDGAR, KING)
 	assert_true(sys.execute(__free(ANSEL), __settled(s)).ok)
 	assert_eq(float(s.metrics["legitimacy"]) - before, data.bal("free_legitimacy"))
-	assert_eq((s.characters[ANSEL] as Character).opinion - opinion, int(data.bal("free_opinion")))
-	assert_false((s.characters[ANSEL] as Character).is_held())
+	assert_eq((s.people.characters[ANSEL] as Character).opinion - opinion, int(data.bal("free_opinion")))
+	assert_false((s.people.characters[ANSEL] as Character).is_held())
 	assert_true(FactionSystem.at_court(s, ANSEL))
 	assert_eq(MilitaryIndex.cohorts_of(s, ANSEL).filter(func(id: String) -> bool:
 		return s.military_cohorts[id].fit + s.military_cohorts[id].wounded > 0), [], "no command comes back with him")

@@ -165,7 +165,7 @@ func test_a_beaten_party_moves_no_stage_before_its_scene() -> void:
 
 func test_a_party_without_land_never_rises() -> void:
 	__party("conspiracy", [])
-	for who: String in s.characters:   # nobody is drawn into it either
+	for who: String in s.people.characters:   # nobody is drawn into it either
 		if who != DUKE:
 			Character.edit_of(s, who).opinion = 100
 	__month()
@@ -232,7 +232,7 @@ func test_the_marshal_offers_his_baton_and_hale_can_take_it() -> void:
 	assert_eq(__answer("look"), "c0_34m")
 	assert_eq(__answer("hale"), "c0_34n", "nobody else has gone, and Nora is at court")
 	assert_eq(String(s.people.council["marshal"]), HALE)
-	assert_eq([(s.characters[HALE] as Character).seat, (s.characters[BRANDT] as Character).seat], ["marshal", ""])
+	assert_eq([(s.people.characters[HALE] as Character).seat, (s.people.characters[BRANDT] as Character).seat], ["marshal", ""])
 	assert_eq(__answer("stay"), "")
 
 
@@ -290,7 +290,7 @@ func test_the_son_is_sent_for_by_the_house_that_can_be_spared() -> void:
 	assert_eq(__a_month_in([CORINA, EDGAR], true), "c0_34s")
 	__answer("horse")
 	assert_eq(s.realm.revolt.houses, ["Ashvale"] as Array[String])
-	assert_false((s.characters[AYMER] as Character).is_held())
+	assert_false((s.people.characters[AYMER] as Character).is_held())
 	before_each()
 	assert_eq(__a_month_in([CORINA, QUEEN], true), "c0_34sh")
 	__answer("horse")
@@ -298,7 +298,7 @@ func test_the_son_is_sent_for_by_the_house_that_can_be_spared() -> void:
 	before_each()
 	assert_eq(__a_month_in([CORINA], true), "c0_34sg")
 	__answer("cloak")
-	assert_true((s.characters[AYMER] as Character).is_held())
+	assert_true((s.people.characters[AYMER] as Character).is_held())
 	before_each()
 	assert_eq(__a_month_in([CORINA, EDGAR], false), "")
 
@@ -314,7 +314,7 @@ func test_he_comes_under_a_white_cloth_where_the_law_protects_him() -> void:
 	__answer("cloak")
 	assert_eq(__month(), "c0_34ta")
 	__answer("home")
-	assert_eq([s.realm.revolt.verdict, FactionSystem.stands(s, PARTY), (s.characters[AYMER] as Character).is_held()],
+	assert_eq([s.realm.revolt.verdict, FactionSystem.stands(s, PARTY), (s.people.characters[AYMER] as Character).is_held()],
 		[Revolt.TERMS, false, false])
 	ChapterArcs.settle_month(data, s)
 	assert_eq(ChapterArcs.outcome_of(s, PARTY), "marginalized")
@@ -338,7 +338,7 @@ func test_a_son_who_is_held_goes_free_on_terms_and_stays_without_them() -> void:
 		__answer("cloak")
 		assert_eq(__month(), "c0_34ta")
 		__answer(answer)
-		assert_eq((s.characters[AYMER] as Character).is_held(), answer == "away")
+		assert_eq((s.people.characters[AYMER] as Character).is_held(), answer == "away")
 	assert_eq(__month(), "", "he does not bring the table twice")
 
 
@@ -351,8 +351,8 @@ func test_a_war_won_ends_the_party_whatever_the_answer() -> void:
 			assert_eq(__over(Revolt.WON), "c0_34va" if held else "c0_34v")
 			__answer(answer)
 			assert_false(FactionSystem.stands(s, PARTY))
-			assert_false((s.characters[AYMER] as Character).is_held())
-			assert_eq([MilitaryIndex.is_dead(s, DUKE), (s.characters[DUKE] as Character).is_held()], [answer == "block", answer == "cell"])
+			assert_false((s.people.characters[AYMER] as Character).is_held())
+			assert_eq([MilitaryIndex.is_dead(s, DUKE), (s.people.characters[DUKE] as Character).is_held()], [answer == "block", answer == "cell"])
 			assert_eq(ChapterArcs.outcome_of(s, PARTY), "crushed")
 
 
@@ -376,7 +376,7 @@ func test_those_who_had_gone_over_come_back() -> void:
 		assert_eq(__answer("watch"), "c0_34vn")
 		assert_eq(String(s.people.council.get("marshal", "")), road[4] if road[4] != "" else BRANDT)
 		__answer("answer")
-		assert_true((s.characters[NORA] as Character).is_held())
+		assert_true((s.people.characters[NORA] as Character).is_held())
 
 
 func test_after_terms_nobody_answers_for_it() -> void:

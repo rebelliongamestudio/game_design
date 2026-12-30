@@ -238,7 +238,7 @@ func test_ransom_reference_uses_identity_wealth_and_actual_payment_capacity() ->
 	person.category = "noble"
 	person.kingdom = buyer
 	person.attributes.wealth = 80
-	state.characters[person.id] = person
+	state.people.add_person(person.id, person)
 	_add_unit("named_source", buyer, 1, "noble")
 	state.military_cohorts.named_source.person_id = person.id
 	var captured := PrisonerSystem.capture(repo, state, PrisonerSystem.Capture.new("valued", 0, {"holder": 1},

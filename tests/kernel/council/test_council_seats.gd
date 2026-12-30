@@ -41,7 +41,7 @@ func __fill(who: String) -> OrderOutcome:
 
 
 func __opinion(who: String) -> int:
-	return (state.characters[who] as Character).opinion
+	return (state.people.characters[who] as Character).opinion
 
 
 func __asked() -> Array:
@@ -56,7 +56,7 @@ func __advice() -> Array:
 func test_every_row_names_a_person_a_seat_and_who_speaks_for_them() -> void:
 	assert_gt(data.candidates.size(), 1)
 	for row in data.candidates:
-		assert_true(state.characters.has(row.candidate), row.candidate)
+		assert_true(state.people.characters.has(row.candidate), row.candidate)
 		assert_true(data.seats.has(row.seat) and data.seats.has(row.put_forward_by), row.candidate)
 		assert_gt(row.from_tick, 12, "nobody is asked in the first year")
 
@@ -66,7 +66,7 @@ func test_the_chair_is_filled_and_paid_for() -> void:
 	var before := {QUEEN: __opinion(QUEEN), CORINA: __opinion(CORINA), TESSA: __opinion(TESSA)}
 	var out := __fill(QUEEN)
 	assert_eq(String(state.people.council[SEAT]), QUEEN)
-	assert_eq((state.characters[QUEEN] as Character).seat, SEAT)
+	assert_eq((state.people.characters[QUEEN] as Character).seat, SEAT)
 	assert_eq(purse - float(state.metrics["treasury"]),
 		OrderCost.gold_of(data, CouncilSeats.RECRUIT) + __price(__ask(QUEEN)))
 	assert_eq(__opinion(QUEEN) - int(before[QUEEN]), int(data.bal("recruit_opinion")))
@@ -83,8 +83,8 @@ func test_a_better_candidate_costs_more() -> void:
 	var skill := data.seats[SEAT].primary_skill
 	rows.sort_custom(func(a: SeatCandidate, b: SeatCandidate) -> bool: return a.gold < b.gold)
 	for i in range(1, rows.size()):
-		assert_true((state.characters[rows[i].candidate] as Character).skills[skill]
-			>= (state.characters[rows[i - 1].candidate] as Character).skills[skill], rows[i].candidate)
+		assert_true((state.people.characters[rows[i].candidate] as Character).skills[skill]
+			>= (state.people.characters[rows[i - 1].candidate] as Character).skills[skill], rows[i].candidate)
 
 
 func test_who_cannot_be_asked() -> void:
@@ -126,7 +126,7 @@ func test_the_council_raises_the_empty_chair() -> void:
 		var cost := Words.text(NameAnswers.of(data, state), sug["tradeoff"])
 		var paid := roundi(OrderCost.gold_of(data, CouncilSeats.RECRUIT)) + __price(sug["request"])
 		assert_string_contains(cost, str(paid), "the whole price, the order's own gold in it")
-		assert_string_contains(cost, (state.characters[sug["request"].params["candidate"]] as Character).display_name)
+		assert_string_contains(cost, (state.people.characters[sug["request"].params["candidate"]] as Character).display_name)
 	__fill(QUEEN)
 	assert_eq(ConcernScanner._scan(state, data), [])
 
@@ -140,7 +140,7 @@ func test_a_month_with_the_chair_empty_and_one_with_it_taken() -> void:
 	assert_true(spoken.call(TickEngine.new(data).advance(state)), "empty")
 	assert_eq(ActionSystem.new(data).execute(__ask(QUEEN), kept).ok, true)
 	assert_false(spoken.call(TickEngine.new(data).advance(kept)), "taken")
-	var skill := float((kept.characters[QUEEN] as Character).skills["sk_admin"]) * data.seats[SEAT].capacity_per_skill
+	var skill := float((kept.people.characters[QUEEN] as Character).skills["sk_admin"]) * data.seats[SEAT].capacity_per_skill
 	assert_almost_eq(float(kept.metrics["admin_capacity"]) - float(state.metrics["admin_capacity"]),
 		-data.seats[SEAT].vacancy_amount + skill, 0.001)
 

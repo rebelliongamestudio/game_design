@@ -10,7 +10,7 @@ func before_each() -> void:
 	s = SuiteData.campaign(data, 42)
 
 func _steward() -> Character:
-	return s.characters[String(s.people.council["steward"])]
+	return s.people.characters[String(s.people.council["steward"])]
 
 func _plain(c: Character, skill: String, value: int) -> void:
 	c.skills[skill] = value

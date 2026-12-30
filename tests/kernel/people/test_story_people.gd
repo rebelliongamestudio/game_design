@@ -93,9 +93,9 @@ func test_the_dukes_friends_can_be_taken_once_their_councils_are_over() -> void:
 func test_whoever_a_scene_names_has_a_row() -> void:
 	var realm := data.resolve_realm("player_realm")
 	for who: String in data.story_needs:
-		assert_true(s.characters.has(who), who)
-	for who: String in s.characters:
-		var c: Character = s.characters[who]
+		assert_true(s.people.characters.has(who), who)
+	for who: String in s.people.characters:
+		var c: Character = s.people.characters[who]
 		if c.kingdom != realm or c.category in ["player", "officer"] and not who in SIX:
 			continue
 		for scene: String in data.event_scenes_authored:
@@ -111,7 +111,7 @@ func test_no_scene_comes_after_the_story_is_done_with_somebody_in_it() -> void:
 	# it opens only while Lord Edgar is in arms (its rule asks), and who is in arms is at nobody's court to be sent away
 	var of_the_revolt := ["c0_34m"]
 	for who: String in data.story_needs:
-		var called := __called(s.characters[who])
+		var called := __called(s.people.characters[who])
 		for need: StoryNeed in data.story_needs[who]:
 			if need.from_tick > PROLOGUE_MONTHS or need.done_when == "never":
 				continue
@@ -130,7 +130,7 @@ func test_whoever_a_scene_of_the_war_names_is_needed_to_the_end() -> void:
 	var named := {}
 	for who: String in data.story_needs:
 		for scene: String in data.event_scenes_authored:
-			if scene.begins_with("war_") and String(data.event_scenes_authored[scene]).contains(__called(s.characters[who])):
+			if scene.begins_with("war_") and String(data.event_scenes_authored[scene]).contains(__called(s.people.characters[who])):
 				named[who] = scene
 				assert_true(_needed(s, who), "%s is in %s" % [who, scene])
 	assert_has(named, "char_lord_edgar")

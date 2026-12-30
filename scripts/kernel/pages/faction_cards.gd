@@ -17,7 +17,7 @@ static func card(repo: DataRepository, state: GameState, faction: String) -> Fac
 		return null
 	var rule := repo.factions[faction]
 	var title := Msg.make("card.faction", {"faction": rule.named()})
-	var leader: Character = state.characters[FactionSystem.leader_of(repo, state, faction)]
+	var leader: Character = state.people.characters[FactionSystem.leader_of(repo, state, faction)]
 	var page := FactCard.new("faction", faction, title, repo.resolve_realm("player_realm"), leader.display_name)
 	page.house = leader.family_name
 	page.ask = Msg.make("card.ask.what_known", {"name": title})
@@ -100,7 +100,7 @@ static func __by_weight(repo: DataRepository, state: GameState, faction: String)
 	var brings := {}
 	for who: String in ids:
 		brings[who] = 1 << 30 if who == leader else f.members[who].commitment * (FactionCourse.weight_of(repo, state, who)
-			+ FactionCourse.men_of(repo, state, (state.characters[who] as Character).family_name))
+			+ FactionCourse.men_of(repo, state, (state.people.characters[who] as Character).family_name))
 	ids.sort_custom(func(a: String, b: String) -> bool:
 		return int(brings[a]) > int(brings[b]) if brings[a] != brings[b] else a < b)
 	return ids
@@ -113,7 +113,7 @@ static func __member(repo: DataRepository, state: GameState, faction: String, wh
 	var resolve := FactionSystem.resolve_of(state, who, leader)
 	var said := {"character": who, "goes": Msg.make(__band(repo, goes)),
 		"heading": Msg.make("card.faction.rising" if resolve > goes else "card.faction.cooling" if resolve < goes else "card.faction.steady"),
-		"opinion_signed": int((state.characters[who] as Character).opinion)}
+		"opinion_signed": int((state.people.characters[who] as Character).opinion)}
 	if who == leader:
 		return Msg.make("card.faction.leader", said)
 	said["character_to"] = leader

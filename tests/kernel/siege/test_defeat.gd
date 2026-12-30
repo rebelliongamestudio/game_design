@@ -98,7 +98,7 @@ func _scheduled(s: GameState, id: String) -> Array:
 func _opinions(s: GameState) -> Dictionary:
 	var out := {}
 	for seat: String in s.people.council:
-		var c: Character = s.characters[s.people.council[seat]]
+		var c: Character = s.people.characters[s.people.council[seat]]
 		out[seat] = [c.opinion, c.opinion_log.size()]
 	return out
 
@@ -194,20 +194,20 @@ func test_every_councillor_opinion_change_has_a_reason() -> void:
 	var s := SuiteData.campaign(repo, 7)
 	var town := String(_town_and_garrison(s)[0])
 	# the hand-computation's inputs are the founding council's
-	var m: Character = s.characters[s.people.council["marshal"]]
+	var m: Character = s.people.characters[s.people.council["marshal"]]
 	assert_eq([int(m.ideology["militarism"]), int(m.ideology["expansionism"]),
 		int(m.ideology["policy_sensitivity"]), int(m.attributes["pragmatism"])], [70, 50, 70, 35])
-	var ch: Character = s.characters[s.people.council["chaplain"]]
+	var ch: Character = s.people.characters[s.people.council["chaplain"]]
 	assert_eq([int(ch.ideology["militarism"]), int(ch.ideology["expansionism"]),
 		int(ch.ideology["policy_sensitivity"]), int(ch.attributes["pragmatism"])], [-30, -20, 80, 30])
 	var before := _opinions(s)
 	var ev := DefeatSystem._on_town_lost(repo, s, town, _host("main"))
 	var want := {"marshal": -6, "chaplain": -4, "chancellor": -5}
 	for seat: String in want:
-		var c: Character = s.characters[s.people.council[seat]]
+		var c: Character = s.people.characters[s.people.council[seat]]
 		assert_eq(c.opinion - int(before[seat][0]), int(want[seat]), seat)
 	for seat: String in s.people.council:
-		var c: Character = s.characters[s.people.council[seat]]
+		var c: Character = s.people.characters[s.people.council[seat]]
 		var fresh: Array = c.opinion_log.slice(int(before[seat][1]))
 		assert_eq(fresh.size(), 1, seat + " has one opinion change for the loss")
 		for e: Change.Entry in fresh:

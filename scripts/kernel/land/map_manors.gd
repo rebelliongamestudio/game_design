@@ -122,15 +122,9 @@ static func province_shades(repo: DataRepository, levels: int) -> Dictionary:
 
 # ---- ownership --------------------------------------------------------------
 
-## The player's family: the crown. The player character's LIVE family name
-## (character creation may have renamed the house), else the setup's.
+## The royal house: the crown (GameState.family_name, set as the reign is founded).
 static func crown(state: GameState) -> String:
-	if state == null:
-		return ""
-	var you: Character = state.characters.get("you", null)
-	if you != null and you.family_name.strip_edges() != "":
-		return you.family_name.strip_edges()
-	return state.family_name.strip_edges()
+	return state.family_name if state != null else ""
 
 ## The house a manor belongs to when nobody has moved it: its province's —
 ## and when that is the royal house under the name it had before character
@@ -216,7 +210,7 @@ static func is_crowns(repo: DataRepository, state: GameState, cell_id: int) -> b
 static func in_players_realm(repo: DataRepository, state: GameState, cell_id: int) -> bool:
 	return state.land.realm_of(state.land.province_of(cell_id)) == repo.resolve_realm("player_realm")
 
-## A house the game knows: the crown, a bound family, a character's family,
+## A house the game knows: the crown, a bound family, the family of one of the people,
 ## or a province's default house.
 static func is_known_house(repo: DataRepository, state: GameState, family: String) -> bool:
 	if family == "":
@@ -226,8 +220,8 @@ static func is_known_house(repo: DataRepository, state: GameState, family: Strin
 	for province: String in repo.house_bindings:
 		if String(repo.house_bindings[province]) == family:
 			return true
-	for id in state.characters:
-		if (state.characters[id] as Character).family_name == family:
+	for list: Array[AuthoredPerson] in [repo.founding, repo.roles]:
+		if list.any(func(person: AuthoredPerson) -> bool: return person.family_name == family):
 			return true
 	for province: String in repo.provinces:
 		if MapProvince.house_name_of(repo, province) == family:

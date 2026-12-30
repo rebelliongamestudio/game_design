@@ -461,7 +461,7 @@ func test_a_king_with_an_empty_chest_sends_the_crowns_men_home() -> void:
 	s.metrics["treasury"] = -65.0
 	var offer := _offer(letter, "CROWN_SEND_HOME")
 	assert_eq(offer.error, Msg.ok(), "it costs no gold")
-	var marshal: Character = s.characters[s.people.council["marshal"]]
+	var marshal: Character = s.people.characters[s.people.council["marshal"]]
 	var regard := marshal.opinion
 	assert_true(ActionSystem.new(data).execute(offer.request, s).ok)
 	assert_eq(float(s.metrics["treasury"]), -65.0)

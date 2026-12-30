@@ -42,7 +42,7 @@ static func assign(repo: DataRepository, state: GameState, code: String, person:
 
 static func __eligibility(repo: DataRepository, state: GameState, code: String, person: String) -> Eligible:
 	var unit := Units.row(repo, code, state)
-	var character: Character = state.characters.get(person) as Character
+	var character: Character = state.people.characters.get(person) as Character
 	var commission: Commission = repo.commissions.get(person)
 	if unit == null or not state.military_rosters.has(code) or character == null:
 		return Eligible.not_for(Msg.diag("military_commanders.no_unit_or_person"))
@@ -123,7 +123,7 @@ static func serving(state: GameState) -> Dictionary:
 ## the king must never enter a cohort that ordinary surrender can capture.
 ## Msg.ok() when `person` may serve as a commander, else why not (a message).
 static func candidate_error(repo: DataRepository, state: GameState, person: String) -> Dictionary:
-	var character: Character = state.characters.get(person) as Character
+	var character: Character = state.people.characters.get(person) as Character
 	if character == null or Character.LEFT_COURT in character.flags:
 		return Msg.make("order.refused.commander_not_eligible")
 	return __service_error(repo, state, person)
@@ -132,7 +132,7 @@ static func candidate_error(repo: DataRepository, state: GameState, person: Stri
 ## serve. In a revolt the rebels' officers are the crown's own, who left its court or stayed with
 ## their regiment (Revolts).
 static func command_error(repo: DataRepository, state: GameState, person: String, realm: String) -> Dictionary:
-	var character: Character = state.characters.get(person) as Character
+	var character: Character = state.people.characters.get(person) as Character
 	var rebel := state.realm.revolt != null and state.realm.revolt.realm == realm
 	if character != null and character.kingdom != (repo.resolve_realm("player_realm") if rebel else realm):
 		return Msg.diag("military_commanders.other_realm")
@@ -141,7 +141,7 @@ static func command_error(repo: DataRepository, state: GameState, person: String
 	return candidate_error(repo, state, person)
 
 static func __service_error(repo: DataRepository, state: GameState, person: String) -> Dictionary:
-	var character: Character = state.characters[person]
+	var character: Character = state.people.characters[person]
 	var commission: Commission = repo.commissions.get(person)
 	if commission == null or not commission.eligible:
 		return Msg.make("order.refused.commander_not_eligible")

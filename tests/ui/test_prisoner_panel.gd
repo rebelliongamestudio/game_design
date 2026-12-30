@@ -158,7 +158,7 @@ func test_the_result_names_what_the_king_staked() -> void:
 	var old_data: DataRepository = session.kernel.data
 	session.use_data(SuiteData.repo())
 	session.run(&"adopt_state", [SuiteData.campaign(session.kernel.data, 91)])
-	var id: String = session.kernel.state.characters.keys()[0]
+	var id: String = session.kernel.state.people.characters.keys()[0]
 	result.stakes.assign([Rows.fill(BattleView.Stake.new(), {"kind": "duel_lost", "man": id, "enemy": id, "fate": "captured"}),
 		Rows.fill(BattleView.Stake.new(), {"kind": "banner_lost", "moved": [Msg.make("battle.moved.legitimacy", {"delta_signed": -6}),
 			Msg.make("battle.moved.councillors", {"n": 8, "delta_signed": -3})]})])
@@ -178,15 +178,15 @@ func test_read_only_dossier_keeps_character_identity_and_game_state() -> void:
 	var old_data: DataRepository = session.kernel.data
 	session.use_data(SuiteData.repo())
 	session.run(&"adopt_state", [SuiteData.campaign(session.kernel.data, 91)])
-	var id: String = session.kernel.state.characters.keys()[0]
-	var original: Character = session.kernel.state.characters[id]
+	var id: String = session.kernel.state.people.characters.keys()[0]
+	var original: Character = session.kernel.state.people.characters[id]
 	var before := JSON.stringify(session.kernel.state.to_dict())
 	var panel: Control = load("res://scenes/panels/character_dossier.tscn").instantiate()
 	add_child_autofree(panel)
 	panel.show_character(id)
 	assert_eq(panel.inspected_id, id)
 	assert_eq(panel.get_node("%MinisterName").text, original.display_name)
-	assert_same(session.kernel.state.characters[id], original)
+	assert_same(session.kernel.state.people.characters[id], original)
 	assert_eq(JSON.stringify(session.kernel.state.to_dict()), before, "Reading a captive's dossier cannot travel, speak or mutate the campaign")
 	assert_false(panel.get_node("%TalkRow").visible)
 	session.run(&"adopt_state", [old_state])

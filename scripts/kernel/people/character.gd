@@ -67,32 +67,10 @@ func hold(held: bool) -> void:
 	if held:
 		flags.append(HELD)
 
-func to_dict() -> Dictionary:
-	# Route every numeric field through GameState's hex-encoding walkers so
-	# floats survive JSON serialization bit-exactly (Godot 4.7.1 JSON
-	# float round-trip has a verified ~1-ULP bug; see GameState.encode_values).
-	return {
-		"id": id, "display_name": display_name, "seat": seat,
-		"category": category, "family_name": family_name, "kingdom": kingdom,
-		"attributes": GameState.encode_values(attributes.duplicate()),
-		"skills": GameState.encode_values(skills.duplicate()),
-		"ideology": GameState.encode_values(ideology.duplicate()),
-		"traits": traits.duplicate(),
-		"opinion": GameState.encode_values(opinion),
-		"opinion_log": GameState.encode_values(StateRecord.save_list(opinion_log)),
-		"attribute_log": GameState.encode_values(StateRecord.save_list(attribute_log)),
-		"flags": flags.duplicate(),
-	}
-
 static func from_dict(d: Dictionary) -> Character:
 	var c := Character.new()
 	c.read(d)
 	return c
-
-## Of a row as `to_dict` writes it, its numbers encoded.
-func read(d: Dictionary) -> void:
-	super(GameState.decode_values(d))
-
 
 func clone() -> Character:
 	return super() as Character
@@ -100,8 +78,4 @@ func clone() -> Character:
 
 ## The person `id` of `state`, to be written; null for none (StateRecord, "SHARING").
 static func edit_of(state: GameState, id: String) -> Character:
-	if not state.characters.has(id):
-		return null
-	var person := StateRecord.edit(state.characters, id) as Character
-	person.touch()
-	return person
+	return state.people.person_to_write(id)

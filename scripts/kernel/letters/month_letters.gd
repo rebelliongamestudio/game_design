@@ -131,7 +131,7 @@ static func __choice_said(repo: DataRepository, state: GameState, family: String
 ## The living member of the king's own family born to the house, "" for none.
 static func __kin_of(state: GameState, family: String) -> String:
 	for who: String in KIN:
-		var one: Character = state.characters.get(who)
+		var one: Character = state.people.characters.get(who)
 		if one != null and one.category == KINSFOLK and one.family_name == family and not MilitaryIndex.is_dead(state, who):
 			return who
 	return ""

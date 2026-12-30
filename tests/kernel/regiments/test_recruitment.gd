@@ -31,7 +31,7 @@ func before_each() -> void:
 	var ids := repo.commissions.keys()
 	ids.sort()
 	for id: String in ids:
-		if (state.characters[id] as Character).kingdom == realm \
+		if (state.people.characters[id] as Character).kingdom == realm \
 				and Msg.is_ok(MilitaryCommanders.candidate_error(repo, state, id)) \
 				and "infantry" in repo.commissions[id].arms:
 			officer = id
@@ -330,7 +330,7 @@ func test_released_commander_is_civilian_and_reenlists_only_after_promise_and_ne
 	for code: String in ["captured_unit", "captor"]:
 		state.army_roster[code] = Unit.from_row({"regiment_code": code, "kingdom_code": realm if code == "captured_unit" else enemy, "is_naval": "0"})
 		state.regiments[code] = Regiment.new()
-	var person: Character = state.characters[officer]
+	var person: Character = state.people.characters[officer]
 	var enlisted := MilitaryRoster.mobilize(repo, state, "old_service", [
 		MilitaryCohort.of("old_officer", "captured_unit", province, "rural_population",
 				"noble", 1, "active", person.family_name, officer),
@@ -357,7 +357,7 @@ func test_released_commander_is_civilian_and_reenlists_only_after_promise_and_ne
 	assert_true(settled.is_ok(), str(settled.error))
 	assert_eq(PrisonerProposal.find(state, "named_release").result.released, 60)
 	assert_eq(person.opinion, old_opinion, "Enemy release must not credit the player ruler")
-	var enemy_ruler := DevelopmentSystem.ruler_of(repo, state, enemy)
+	var enemy_ruler := ForeignRulers.ruler_of(repo, state, enemy)
 	assert_not_null(enemy_ruler)
 	assert_eq(int(Tie.feeling(state, officer, enemy_ruler.id)), 2)
 	assert_eq(state.military_rosters.captured_unit.commander_id, "")
@@ -377,7 +377,7 @@ func test_released_commander_is_civilian_and_reenlists_only_after_promise_and_ne
 	assert_eq(int(state.metrics.treasury), gold - quote.gold)
 	assert_eq(state.military_cohorts.old_officer.released, 1)
 	assert_eq(MilitaryRoster.living(state, "captured_unit"), 0)
-	assert_eq(person.family_name, (state.characters[officer] as Character).family_name)
+	assert_eq(person.family_name, (state.people.characters[officer] as Character).family_name)
 
 func test_all_arms_reserve_living_headroom_before_payment() -> void:
 	for arm: String in ["infantry", "artillery", "fleet"]:
@@ -552,7 +552,7 @@ func _named(id: String, total: int) -> String:
 	var ids := repo.commissions.keys()
 	ids.sort()
 	for other: String in ids:
-		if not other in busy and (state.characters[other] as Character).kingdom == repo.resolve_realm("player_realm") \
+		if not other in busy and (state.people.characters[other] as Character).kingdom == repo.resolve_realm("player_realm") \
 				and Msg.is_ok(MilitaryCommanders.candidate_error(repo, state, other)) and "infantry" in repo.commissions[other].arms:
 			form.commander_id = other
 			break

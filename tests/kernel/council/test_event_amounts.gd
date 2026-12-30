@@ -137,11 +137,11 @@ func test_the_loan_called_in_is_the_largest_not_in_default() -> void:
 func test_paying_in_full_pays_the_loan_the_crown_has() -> void:
 	var loan := _loan(1000)
 	s.metrics["treasury"] = 5000.0
-	var opinion := (s.characters[CrownLoans.GUILDMASTER] as Character).opinion
+	var opinion := (s.people.characters[CrownLoans.GUILDMASTER] as Character).opinion
 	var out := _answer("ev_18", "pay")
 	assert_eq(int(s.metrics["treasury"]), 5000 - loan.repay)
 	assert_eq(s.realm.loans, [])
-	assert_gt((s.characters[CrownLoans.GUILDMASTER] as Character).opinion, opinion, "a loan repaid is remembered")
+	assert_gt((s.people.characters[CrownLoans.GUILDMASTER] as Character).opinion, opinion, "a loan repaid is remembered")
 	assert_true(out.under("treasury").any(func(e: Change.OfMetric) -> bool: return int(e.delta) == -loan.repay))
 
 

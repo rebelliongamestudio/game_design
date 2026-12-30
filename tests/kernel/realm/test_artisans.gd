@@ -8,7 +8,7 @@ var s: GameState
 func before_each() -> void:
 	data = SuiteData.repo()
 	s = SuiteData.campaign(data, 42)
-	var mw: Character = s.characters.get(String(s.people.council.get("master_of_works", "")))
+	var mw: Character = s.people.characters.get(String(s.people.council.get("master_of_works", "")))
 	if mw != null:
 		mw.skills["sk_steward"] = 16
 		mw.opinion = 50

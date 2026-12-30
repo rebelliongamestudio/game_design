@@ -45,17 +45,17 @@ func test_direct_opinion_losses_count_through_the_snapshot() -> void:
 	assert_true(OrderCosts.has_cost(data, state, [], [], before))
 
 func test_charge_applies_the_row_with_its_reason() -> void:
-	var p: int = state.characters["you"].attributes["prestige"]
+	var p: int = state.people.characters["you"].attributes["prestige"]
 	var charged := OrderCosts.charge(data, state, "CHARACTER_CONFIDE", "")
 	assert_eq(charged.size(), 1)
-	assert_eq(int(state.characters["you"].attributes["prestige"]), p - 1)
+	assert_eq(int(state.people.characters["you"].attributes["prestige"]), p - 1)
 	assert_string_contains(Words.text(NameAnswers.of(data, state), charged[0].reason), "confides")
 	assert_true(OrderCosts.charge(data, state, "COUNCIL_CONSULT", "").is_empty(), "exempt")
 
 func test_charge_resolves_target_for_punishments() -> void:
-	var before: int = state.characters["char_marshal"].opinion
+	var before: int = state.people.characters["char_marshal"].opinion
 	OrderCosts.charge(data, state, "CHARACTER_PUNISH", "char_marshal")
-	assert_eq(state.characters["char_marshal"].opinion, before - 2)
+	assert_eq(state.people.characters["char_marshal"].opinion, before - 2)
 
 func test_ensure_charges_only_when_nothing_else_did() -> void:
 	var effects: Array[Effect] = [Change.OfMetric.new("treasury", -30.0, "paid")]

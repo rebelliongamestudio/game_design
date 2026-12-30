@@ -21,7 +21,7 @@ func test_every_seed_knower_exists_in_the_roster() -> void:
 	# actually caught.
 	for row: AuthoredFact in data.facts:
 		for id: String in row.knowers:
-			assert_true(state.characters.has(id),
+			assert_true(state.people.characters.has(id),
 				"%s knower %s is a real character" % [row.fact_code, id])
 
 func test_secret_is_known_only_to_its_knowers() -> void:
@@ -33,7 +33,7 @@ func test_secret_is_known_only_to_its_knowers() -> void:
 		"nor has the king — this is the plot")
 
 func test_common_sense_is_known_by_everyone_at_full_credibility() -> void:
-	for id in state.characters:
+	for id in state.people.characters:
 		assert_true(KnowledgeBase.knows(state, String(id), "common_dragons"),
 			String(id) + " has common sense")
 		assert_eq(KnowledgeBase.credibility_of(state, String(id), "common_dragons"), 100.0)

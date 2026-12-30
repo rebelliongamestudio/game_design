@@ -77,7 +77,7 @@ func test_who_proposed_an_order_thinks_no_less_of_the_king_for_it() -> void:
 		assert_eq(outcome.judged(), foretold)
 		moved[proposed] = {}
 		for id: String in s.people.council.values():
-			moved[proposed][id] = (s.characters[id] as Character).opinion - (before.characters[id] as Character).opinion
+			moved[proposed][id] = (s.people.characters[id] as Character).opinion - (before.people.characters[id] as Character).opinion
 	var steward := String(SuiteData.campaign(data, 42).people.council["steward"])
 	assert_lt(moved[false][steward], 0)
 	assert_gte(moved[true][steward], 0)

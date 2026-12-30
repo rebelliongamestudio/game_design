@@ -376,7 +376,7 @@ func test_weak_defence_loses_the_town_and_the_campaign_plays_on() -> void:
 	assert_eq(ops.size(), s.people.council.size(), "every seat of the council feels it")
 	for o: Dictionary in ops:
 		assert_lt(int(o["delta"]), 0, "a loss, never a gain")
-		var c: Character = s.characters[String(o["character_id"])]
+		var c: Character = s.people.characters[String(o["character_id"])]
 		var logged: Array = c.opinion_log.filter(func(l: Change.Entry) -> bool:
 			return l.reason == o["reason"] and int(l.delta) == int(o["delta"]))
 		assert_eq(logged.size(), 1, "%s's opinion moved once with its reason: %s" % [o["character_id"], str(o["reason"])])

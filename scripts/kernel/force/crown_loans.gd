@@ -56,7 +56,7 @@ static func lender_regard(repo: DataRepository, state: GameState, lender: String
 		"house":
 			return HouseContract.regard(repo, state, lender)
 		"guilds":
-			var c: Character = state.characters.get(GUILDMASTER, null)
+			var c: Character = state.people.characters.get(GUILDMASTER, null)
 			return c.opinion if c != null else 0
 		"realm":
 			return ForeignCourts.standing(state, lender)
@@ -313,7 +313,7 @@ static func settle_month(repo: DataRepository, state: GameState, income: int) ->
 			NewsBus.post(repo, state, LoanComesDue.of(loan, months))
 	var debt := owed_total(state)
 	var chaplain := String(state.people.council.get("chaplain", ""))
-	if debt > 0 and debt > int(repo.bal("loan_church_months")) * income and state.characters.has(chaplain):
+	if debt > 0 and debt > int(repo.bal("loan_church_months")) * income and state.people.characters.has(chaplain):
 		Character.edit_of(state, chaplain).change_opinion(int(repo.bal("loan_church_opinion")),
 			Msg.make("opinion.reason.crown_in_debt", {"gold": debt}), state.tick)
 	return lines
@@ -394,7 +394,7 @@ static func __remember(repo: DataRepository, state: GameState, lender: String, m
 			HouseContract.ensure(repo, state)
 			HouseContract.remember(repo, state, lender, memory, why)
 		"guilds":
-			if state.characters.has(GUILDMASTER):
+			if state.people.characters.has(GUILDMASTER):
 				Character.edit_of(state, GUILDMASTER).change_opinion(memory, why, state.tick)
 		"realm":
 			ForeignCourts.move(repo, state, lender, standing, why)

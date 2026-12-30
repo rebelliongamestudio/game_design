@@ -80,7 +80,7 @@ static func __draw_in(repo: DataRepository, state: GameState, faction: String, l
 	var f := state.realm.factions[faction]
 	var best := ""
 	var most := int(repo.bal("faction_join_resolve")) - 1
-	var ids: Array = state.characters.keys()
+	var ids: Array = state.people.characters.keys()
 	ids.sort()
 	for who: String in ids:
 		if not __may_be_drawn_in(repo, state, faction, leader, who):
@@ -110,7 +110,7 @@ static func _story_calls(repo: DataRepository, state: GameState, who: String) ->
 ## and not without ambition; one that formed by itself, whoever shares its grievance, stands in no other and
 ## is in nobody's hands.
 static func _may_join(repo: DataRepository, state: GameState, faction: String, leader: String, who: String) -> bool:
-	var c: Character = state.characters[who]
+	var c: Character = state.people.characters[who]
 	if not c.category in __SETTLED_BY or c.kingdom != repo.resolve_realm("player_realm") or not FactionSystem.may_stand(state, who) \
 			or (c.seat == "" and Tie.edge(state, who, leader) == null):
 		return false
@@ -143,7 +143,7 @@ static func __power(repo: DataRepository, state: GameState, faction: String, f: 
 	var houses := {}   # family -> the commitment of its most committed member
 	for who: String in f.members:
 		var goes := f.members[who].commitment
-		var family := (state.characters[who] as Character).family_name
+		var family := (state.people.characters[who] as Character).family_name
 		sum += weight_of(repo, state, who) * goes
 		houses[family] = maxi(int(houses.get(family, 0)), goes)
 	for family: String in houses:
@@ -173,7 +173,7 @@ static func cohesion_of(repo: DataRepository, state: GameState, f: Faction) -> i
 				rivals += 1
 	var spread := 0.0
 	for axis: String in AuthoredPerson.AXES:
-		var stands_at := ids.map(func(id: String) -> float: return float((state.characters[id] as Character).ideology.get(axis, 0)))
+		var stands_at := ids.map(func(id: String) -> float: return float((state.people.characters[id] as Character).ideology.get(axis, 0)))
 		spread += (float(stands_at.max()) - float(stands_at.min())) / 200.0 / AuthoredPerson.AXES.size()
 	var held := 1.0 - repo.bal("faction_cohesion_member") * (ids.size() - 1) \
 		- repo.bal("faction_cohesion_rivals") * rivals - repo.bal("faction_cohesion_spread") * spread
@@ -182,7 +182,7 @@ static func cohesion_of(repo: DataRepository, state: GameState, f: Faction) -> i
 
 ## What a person brings to a faction: intrigue, arms and the weight of a title.
 static func weight_of(repo: DataRepository, state: GameState, who: String) -> int:
-	var c: Character = state.characters[who]
+	var c: Character = state.people.characters[who]
 	return int(c.skills.get("sk_intrigue", 0)) + int(c.skills.get("sk_martial", 0)) \
 		+ (int(repo.bal("faction_title_" + c.category)) if c.category in __SETTLED_BY else 0)
 

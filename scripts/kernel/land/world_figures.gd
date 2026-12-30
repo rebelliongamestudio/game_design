@@ -1,7 +1,7 @@
 class_name WorldFigures
 extends RefCounted
-## What the world ledger's fields stand at now (WorldField says how a path reads). Read only; WorldLedger
-## moves them.
+## What the world ledger's fields stand at now (WorldField says how a path reads), but for what is a person's:
+## WorldLedger.figure_of has those too. Read only; WorldLedger moves them.
 
 
 ## The field's current value: an alias reads its truth (scaled), an override
@@ -58,15 +58,6 @@ static func __base_value(data: DataRepository, state: GameState, resolved: Strin
 			if state == null or not state.metrics.has(p[1]):
 				return null
 			return state.metrics[p[1]]
-		"opinion":
-			if state == null or not state.characters.has(p[1]):
-				return null
-			return (state.characters[p[1]] as Character).opinion
-		"attribute":
-			if state == null or p.size() < 3 or not state.characters.has(p[1]):
-				return null
-			var attrs: Dictionary = (state.characters[p[1]] as Character).attributes
-			return attrs.get(p[2]) if attrs.has(p[2]) else null
 	if p.size() != 4:
 		return null
 	var given: Variant = __in_pack(data, p[0], p[1], p[2], p[3])

@@ -244,11 +244,11 @@ func test_captured_unit_cannot_receive_regular_orders_or_march() -> void:
 func test_a_surrender_moves_the_captured_nobles_house() -> void:
 	var f := _fixture()
 	var realm: String = f.repo.resolve_realm("player_realm")
-	var ids: Array = f.state.characters.keys()
+	var ids: Array = f.state.people.characters.keys()
 	ids.sort()
 	var kin: Character = null
 	for id: String in ids:
-		var person: Character = f.state.characters[id]
+		var person: Character = f.state.people.characters[id]
 		if kin == null and id != "you" and person.kingdom == realm and not person.family_name.is_empty():
 			kin = person
 	var kin_id := kin.id
@@ -258,7 +258,7 @@ func test_a_surrender_moves_the_captured_nobles_house() -> void:
 	var before := kin.opinion
 	BattleOrders.issue(f.repo, f.state, _order(f, "given-up", "surrender"))
 	assert_eq(BattleOrders.deliver(f.repo, f.state, "given-up").status, "delivered")
-	assert_lt((f.state.characters[kin_id] as Character).opinion, before)
+	assert_lt((f.state.people.characters[kin_id] as Character).opinion, before)
 	var book := Battle.by_id(f.state, 993).book
 	assert_eq(book.family_loss_ids, ["capture:battle_surrender:given-up"] as Array[String])
 	assert_false(book.family_changes.is_empty())

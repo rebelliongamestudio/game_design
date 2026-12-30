@@ -169,8 +169,8 @@ static func __kin(repo: DataRepository, state: GameState, province: String) -> A
 	var house := MapManors.controller_of(repo, state, province)
 	if house == "" or house == MapManors.crown(state):
 		return out
-	for id: String in state.characters:
-		if (state.characters[id] as Character).family_name == house and FactionSystem.at_court(state, id):
+	for id: String in state.people.characters:
+		if (state.people.characters[id] as Character).family_name == house and FactionSystem.at_court(state, id):
 			out.append(id)
 	out.sort()
 	return out

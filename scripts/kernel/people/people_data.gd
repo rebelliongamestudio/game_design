@@ -1,8 +1,10 @@
 class_name PeopleData
 extends SubjectData
-## What the people of the reign feel for each other, know, believe and have been told, what stands against them, and
-## the room the king is in. The people themselves are GameState.characters.
+## The people of the reign and who of them holds which seat; what they feel for each other, know, believe and have been
+## told, what stands against them, and the room the king is in.
 
+## Id -> the person, in the order of the tables (CharacterFactory).
+var characters: Dictionary[String, Character] = {}
 ## Seat -> who holds it, in the order the seats were last filled; an empty seat is not in it (CouncilSeats).
 var council: Dictionary[String, String] = {}
 ## What people feel for each other, found and changed through RelationshipGraph.
@@ -19,6 +21,21 @@ var agent_memory: Dictionary[String, AgentMemory] = {}
 var current_location := Location.DEFAULT
 ## Character id -> what they were caught at.
 var records: Dictionary[String, PersonRecord] = {}
+
+
+## The reign's people (CharacterFactory).
+func bring(roster: Dictionary[String, Character]) -> void:
+	for id in roster:
+		add_person(id, roster[id])
+
+
+func add_person(id: String, person: Character) -> void:
+	_put(characters, id, person)
+
+
+## The person `id`, to be written; null for none.
+func person_to_write(id: String) -> Character:
+	return _edit(characters, id) as Character
 
 
 ## The reign's first ties, facts and trust (CampaignFactory).

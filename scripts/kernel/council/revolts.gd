@@ -120,12 +120,12 @@ static func _give_start(state: GameState, days: int) -> void:
 static func _send_home(repo: DataRepository, state: GameState, who: String, reason: Variant) -> String:
 	if state.realm.revolt == null or not state.realm.revolt.is_open() or state.realm.revolt.houses.size() < 2:
 		return ""
-	var house: String = (state.characters[who] as Character).family_name if state.characters.has(who) else ""
+	var house: String = (state.people.characters[who] as Character).family_name if state.people.characters.has(who) else ""
 	if not house in state.realm.revolt.houses:
 		house = __families(state, state.realm.revolt.faction, 101).keys().filter(
 			func(family: String) -> bool: return family in state.realm.revolt.houses).back()
 	for id in state.realm.factions[state.realm.revolt.faction].member_ids():
-		if (state.characters[id] as Character).family_name == house:
+		if (state.people.characters[id] as Character).family_name == house:
 			FactionSystem.leave(repo, state, state.realm.revolt.faction, id, reason)
 	__lose_houses(repo, state)
 	return house
@@ -214,7 +214,7 @@ static func __families(state: GameState, faction: String, hidden_from: int) -> D
 	var f := state.realm.factions[faction]
 	for who in f.member_ids():
 		var member := f.members[who]
-		var family := (state.characters[who] as Character).family_name
+		var family := (state.people.characters[who] as Character).family_name
 		if family != "" and family != MapManors.crown(state) and (not member.hidden or member.commitment >= hidden_from):
 			goes[family] = maxi(goes.get(family, 0), member.commitment)
 	var order: Array[String] = goes.keys()
@@ -479,8 +479,8 @@ static func __hosts(state: GameState) -> Array[String]:
 
 ## Those of `family` who had left the court for the rebels are found there again.
 static func __court_home(state: GameState, family: String) -> void:
-	for who: String in state.characters:
-		var c: Character = state.characters[who]
+	for who: String in state.people.characters:
+		var c: Character = state.people.characters[who]
 		if c.family_name == family and Character.WENT_OVER in c.flags and not __is_rebel(state, who) \
 				and not MilitaryIndex.is_dead(state, who):
 			CouncilSeats.come_back(state, who)
@@ -500,7 +500,7 @@ static func __bring_home(repo: DataRepository, state: GameState) -> void:
 			push_error("Revolts: %s" % [freed.error])
 		Regiment.go_over(state, code, repo.resolve_realm(__OUR_REALM), "").order = ArmySystem.ORDER_STANDBY
 		var leader := UnitRoster.commander_of(state, code)
-		if leader != "" and Character.LEFT_COURT in (state.characters[leader] as Character).flags:
+		if leader != "" and Character.LEFT_COURT in (state.people.characters[leader] as Character).flags:
 			MilitaryCommanders.relieve(state, leader, Msg.make("army.personnel.rebelled"))
 		ArmyGround.settle(repo, state, code)
 	if state.realm.revolt.is_open() or not EnemyHost.columns_of(state, state.realm.revolt.host).is_empty():

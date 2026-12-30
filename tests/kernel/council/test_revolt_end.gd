@@ -169,7 +169,7 @@ func test_a_house_that_comes_home_buys_time() -> void:
 	__pass(100)
 	var family: String = s.realm.revolt.houses[-1]
 	for who in s.realm.factions[PARTY].member_ids():
-		if (s.characters[who] as Character).family_name == family:
+		if (s.people.characters[who] as Character).family_name == family:
 			Faction.edit_of(s, PARTY).members.erase(who)
 	assert_eq(__judged()[0], "")
 	assert_false(family in s.realm.revolt.houses)
@@ -186,7 +186,7 @@ func test_a_lost_field_costs_the_lords_heart() -> void:
 	for who in f.member_ids():
 		before[who] = f.members[who].commitment
 	var rose := before.keys().filter(func(who: String) -> bool:
-		return (s.characters[who] as Character).family_name in s.realm.revolt.houses)
+		return (s.people.characters[who] as Character).family_name in s.realm.revolt.houses)
 	assert_between(rose.size(), 1, before.size() - 1)
 	__lose_a_battle(repo.capital_of(ours).code, "att")
 	assert_true(Revolts._is_beaten(s))

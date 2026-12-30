@@ -270,7 +270,7 @@ static func __source_refusal(repo: DataRepository, state: GameState, taking: Cap
 static func __can_be_captive(state: GameState, cohort: MilitaryCohort) -> bool:
 	if not cohort.has_person():
 		return true
-	var character: Character = state.characters.get(cohort.person_id)
+	var character: Character = state.people.characters.get(cohort.person_id)
 	return cohort.person_id != "you" and character != null and character.category != "player" \
 		and cohort.identity == "noble" and cohort.initial == 1
 

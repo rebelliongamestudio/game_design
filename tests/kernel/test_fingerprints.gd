@@ -71,7 +71,8 @@ func test_a_field_that_holds_objects_is_a_known_one() -> void:
 
 
 func test_a_write_to_any_field_of_a_held_object_shows() -> void:
-	for table: String in ["characters", "military_cohorts", "military_rosters"]:
+	_assert_every_write_shows("characters", state.people.characters.values()[-1])
+	for table: String in ["military_cohorts", "military_rosters"]:
 		var held: Dictionary = state.get(table)
 		if table in SuiteData.SHARED_RECORDS:
 			StateRecord.edit(held, held.keys()[-1])

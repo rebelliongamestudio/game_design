@@ -739,7 +739,7 @@ func __month_camp_laws(state: GameState, r: TickReport, only := "") -> void:
 func __month_development(state: GameState, r: TickReport) -> void:
 	# The development axes' month: the
 	# laws' drift and the untended decay, one DEVELOPMENT outcome.
-	var moved := DevelopmentSystem.lines_of(DevelopmentSystem.settle_month(data, state), data.resolve_realm("player_realm"))
+	var moved := DevelopmentSystem.lines_of(DevelopmentSystem.settle_month(data, state, ForeignRulers.lines(data, state)), data.resolve_realm("player_realm"))
 	if not moved.is_empty():
 		state.orders.file_lines(DevelopmentSystem.OUTCOME, Msg.make("law.development_moved"), moved)
 	# Their tier effects pay AFTER the settlement, so a tier reached this month
@@ -776,7 +776,7 @@ func __month_turn(state: GameState, r: TickReport) -> void:
 	r.claim_resolutions = ClaimLedger.resolve_due(data, state, state.tick)
 	for promise in RoyalPromise.break_overdue(state):
 		var who := promise.to
-		if state.characters.has(who):
+		if state.people.characters.has(who):
 			var c := Character.edit_of(state, who)
 			c.change_opinion(int(data.bal("promise_broken_opinion")),
 				Msg.make("opinion.reason.promise_broken", {"code": promise.order}), state.tick)
@@ -886,7 +886,7 @@ func _drift(state: GameState, r: TickReport) -> void:
 	var m := state.metrics
 	var cap := data.bal("admin_base")
 	if state.people.council.has("chancellor"):
-		var ch: Character = state.characters[state.people.council["chancellor"]]
+		var ch: Character = state.people.characters[state.people.council["chancellor"]]
 		var capacity_bonus_per_skill: float = data.seats["chancellor"].capacity_per_skill
 		cap += ch.skills["sk_admin"] * capacity_bonus_per_skill
 	cap += EmptySeats.vacancy_cost(data, state, "admin_capacity")

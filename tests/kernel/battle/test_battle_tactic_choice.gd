@@ -15,7 +15,7 @@ func _field(att: Array, def: Array) -> Dictionary:
 		if BattleTacticChoice._due(f.repo, f.state, f.battle):
 			break
 		Drawn.next_day(f)
-	var men: Array = f.state.characters.keys()
+	var men: Array = f.state.people.characters.keys()
 	men.sort()
 	f.battle.att.commander = men[0]
 	return f

@@ -225,11 +225,11 @@ func test_skill_and_loyalty_make_him_surer() -> void:
 
 ## One who hears of it takes it ill, and the letter owns up to it.
 func test_the_person_may_hear_of_it() -> void:
-	var opinion := int(s.characters[QUEEN].opinion)
+	var opinion := int(s.people.characters[QUEEN].opinion)
 	__quill(-60)   # as sure to be caught as he is to learn nothing
 	var letter := __letter_on(QUEEN)
-	assert_eq(int(s.characters[QUEEN].opinion), opinion + int(data.bal("inquiry_heard_opinion")))
-	assert_eq(Msg.key_of(s.characters[QUEEN].opinion_log[-1].reason), "opinion.reason.inquired")
+	assert_eq(int(s.people.characters[QUEEN].opinion), opinion + int(data.bal("inquiry_heard_opinion")))
+	assert_eq(Msg.key_of(s.people.characters[QUEEN].opinion_log[-1].reason), "opinion.reason.inquired")
 	assert_has(__says(letter), "letter.inquiry.heard")
 
 

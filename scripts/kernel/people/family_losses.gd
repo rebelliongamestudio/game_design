@@ -84,8 +84,8 @@ static func rows_for(repo: DataRepository, state: GameState, moves: Array[MenMov
 static func kin(repo: DataRepository, state: GameState, family: String) -> Array[String]:
 	var realm := repo.resolve_realm("player_realm")
 	var out: Array[String] = []
-	for person: String in state.characters:
-		var character: Character = state.characters[person]
+	for person: String in state.people.characters:
+		var character: Character = state.people.characters[person]
 		if character.family_name == family and character.kingdom == realm:
 			out.append(person)
 	out.sort()

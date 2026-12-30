@@ -76,7 +76,7 @@ static func apply(data: DataRepository, state: GameState, sig: Dictionary, label
 	seats.sort()
 	for seat: String in seats:
 		var char_id: String = state.people.council[seat]
-		var c: Character = state.characters[char_id]
+		var c: Character = state.people.characters[char_id]
 		var delta := roundi(weight(sig, c) * data.bal("opinion_drift_scale"))
 		if delta == 0 or (delta < 0 and char_id == adviser) or (monthly and __moved_this_month(state, c, label)):
 			continue
@@ -110,9 +110,9 @@ static func decree_opinions(repo: DataRepository, state: GameState, law: String,
 		seats.sort()   # the same order before and after a load: `out` is saved
 		for seat: String in seats:
 			var id := String(state.people.council[seat])
-			if not state.characters.has(id):
+			if not state.people.characters.has(id):
 				continue
-			var c: Character = state.characters[id]
+			var c: Character = state.people.characters[id]
 			var delta := roundi(DevelopmentSystem.preference(repo, c, axis) * s * per_100 / 100.0)
 			if delta == 0 or (delta < 0 and id == adviser):
 				continue

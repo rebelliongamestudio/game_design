@@ -35,7 +35,7 @@ static func apply(data: DataRepository, state: GameState, path: String, delta: f
 		if not out.moved():
 			return out
 		return __told(resolved, out.delta / scale, float(out.value) / scale, reason, source)
-	var current: Variant = WorldFigures.value_of(data, state, resolved)
+	var current: Variant = figure_of(data, state, resolved)
 	if current == null:
 		return Change.OfWorld.refusal(Msg.make("world.refused.no_value", {"path": path}))
 	var target := clampf(float(current) + delta, row.lowest, row.highest)
@@ -48,6 +48,19 @@ static func apply(data: DataRepository, state: GameState, path: String, delta: f
 	_write(state, resolved, target, applied, reason, by_king)
 	__log(state, resolved, applied, "", reason, source)
 	return __told(resolved, applied, target, reason, source)
+
+
+## What the field at `path` stands at now, a person's opinion and attributes too; null for one with no value behind it.
+static func figure_of(data: DataRepository, state: GameState, path: String) -> Variant:
+	var p := WorldField.resolve(data, path).split(WorldField.SEP)
+	if not p[0] in ["opinion", "attribute"]:
+		return WorldFigures.value_of(data, state, path)
+	if p.size() < 2 or not state.people.characters.has(p[1]):
+		return null
+	var person := state.people.characters[p[1]]
+	if p[0] == "opinion":
+		return person.opinion
+	return person.attributes.get(p[2]) if p.size() > 2 else null
 
 
 ## `becomes`: the word an enum field holds now.

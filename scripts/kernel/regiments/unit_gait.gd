@@ -132,7 +132,7 @@ static func _commander_runs(repo: DataRepository, state: GameState, code: String
 	var person := UnitRoster.commander_of(state, code)
 	if not MilitaryCommanders.eligible_for_unit(repo, state, code, person):
 		return false
-	var commander: Character = state.characters[person]
+	var commander: Character = state.people.characters[person]
 	var score := int(commander.skills.get("sk_martial", 0)) * int(repo.bal("army_run_martial_weight")) \
 		+ int(commander.attributes.get("boldness", 0))
 	return score >= int(repo.bal("army_run_min_score"))

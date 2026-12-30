@@ -90,9 +90,9 @@ func test_the_court_line_names_the_ruler_and_the_great_offices_and_counts_the_re
 	add_child_autofree(panel)
 	var state := session.kernel.state
 	var mine := session.kernel.data.resolve_realm("player_realm")
-	var names: Array = [(state.characters["you"] as Character).display_name]
+	var names: Array = [(state.people.characters["you"] as Character).display_name]
 	for seat: String in state.people.council:
-		names.append((state.characters[state.people.council[seat]] as Character).display_name)
+		names.append((state.people.characters[state.people.council[seat]] as Character).display_name)
 	assert_has(names, "Captain Hale Fenwick")
 	# of the roster, the king and Hale are named; the founding ministers are not on it
 	assert_eq(__court_line(panel, mine), "Court: %s, and %d more" % [", ".join(names), __court_size(mine) - 2])

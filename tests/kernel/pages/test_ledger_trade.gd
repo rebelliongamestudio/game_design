@@ -106,7 +106,7 @@ func test_a_caught_steward_skims_the_trade_on_his_ego() -> void:
 	assert_eq(skims.flow(), 12)
 
 func test_the_steward_governs_every_route() -> void:
-	var st: Character = s.characters[String(s.people.council["steward"])]
+	var st: Character = s.people.characters[String(s.people.council["steward"])]
 	var g := Ledger.galaxy(data, s, {})
 	var ties := _links(g, "governs_trade")
 	assert_eq(ties.size(), MarketSystem.routes(data, s).size())
@@ -148,7 +148,7 @@ func test_a_route_that_is_not_there_or_a_bad_flag_is_refused() -> void:
 
 func test_closing_a_route_angers_the_guildmaster_with_a_reason() -> void:
 	var k := String(_first_route()["kingdom"])
-	var g: Character = s.characters[CrownLoans.GUILDMASTER]
+	var g: Character = s.people.characters[CrownLoans.GUILDMASTER]
 	var was := g.opinion
 	sys.execute(ActionRequest.make("TRADE_ROUTE_SET", {"kingdom": k, "open": 0}), s)
 	assert_eq(g.opinion, was + int(data.bal("trade_close_opinion")))
