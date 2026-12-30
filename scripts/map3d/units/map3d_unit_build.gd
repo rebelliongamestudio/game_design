@@ -106,7 +106,7 @@ func __look_of(ctx: Map3DContext, game: Map3DGameView, code: String) -> Look:
 		return null
 	look.sampled = BattleGroupsView.sample(ctx, game, code)
 	if look.sampled == null:
-		look.figures = Map3DBlock.figures(ctx.repo, game.sight.men_drawn(code))
+		look.figures = Map3DBlock.figures(game.sight.men_drawn(code))
 	return look
 
 
@@ -135,7 +135,7 @@ func __make_spare(ctx: Map3DContext, code: String, look: Look) -> void:
 func __made(ctx: Map3DContext, look: Look) -> Map3DPiece:
 	if look.sampled != null:
 		return BattleGroupsView.build(ctx.repo, look.seen, look.sampled)
-	return Map3DFormation.of_regiment(ctx.repo, look.seen, look.figures, formation_gap)
+	return Map3DFormation.of_regiment(look.seen, look.figures, formation_gap)
 
 
 ## The piece for `look`, in the tree: the one made ahead, else made now; null for an arm with no model.
@@ -200,7 +200,7 @@ func _cut(ctx: Map3DContext, game: Map3DGameView) -> void:
 		var key := Sighting.GHOST_CODE + g.key
 		var men := Map3DBlock.full(ctx.repo)
 		if g.men > 0:
-			men = mini(men, Map3DBlock.figures(ctx.repo, g.men))
+			men = mini(men, Map3DBlock.figures(g.men))
 		if pieces.has(key) and (pieces[key] as Map3DPiece).build.figures != men:
 			drop(key)
 		if not pieces.has(key) and build(ctx, key, g.sign, men) != null:

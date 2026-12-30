@@ -150,7 +150,7 @@ func open(places: Array[Vector2] = []) -> void:
 		_view.camera_moved.connect((%Key as WarMarginKey).queue_redraw)
 		(%Key as WarMarginKey).north_pressed.connect(_view.start_north)
 		var slip := %HoverSlip as WarHoverSlip
-		slip.setup(session.kernel.data)
+		slip.setup()
 		_view.ground_hovered.connect(_on_ground_hovered)
 		_view.piece_hovered.connect(_on_piece_hovered)
 		_view.order_aimed.connect(_on_order_aimed)

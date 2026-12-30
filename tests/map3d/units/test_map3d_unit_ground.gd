@@ -22,7 +22,7 @@ class FakeUnits extends Map3DLayerUnits:
 
 
 func _piece(at: Vector2, figures := 2, k := 10.0) -> Map3DPiece:
-	var piece := Map3DFormation.of_regiment(SuiteData.repo(), UnitSign.of(SuiteData.repo(), Unit.from_row({"regiment_code": "r", "type": "infantry"})),
+	var piece := Map3DFormation.of_regiment(UnitSign.of(SuiteData.repo(), Unit.from_row({"regiment_code": "r", "type": "infantry"})),
 		figures, 1.0)
 	add_child_autofree(piece.build.node)
 	piece.build.node.transform = Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * k), Vector3(at.x, 0, at.y))
@@ -60,23 +60,23 @@ func test_the_boxes_follow_the_drawn_pieces() -> void:
 	units.pos = {"near": Vector2(100, 0), "far": Vector2(9000, 0)}
 	units.pieces = {"near": _piece(Vector2(100, 0), 1), "far": _piece(Vector2(9000, 0), 1)}
 	var ground := Map3DUnitGround.new()
-	var got := ground.boxes(units, SuiteData.repo(), Vector2.ZERO, 5000.0, 0.1)
+	var got := ground.boxes(units, Vector2.ZERO, 5000.0, 0.1)
 	assert_eq(got.size(), 1, "none past the farthest crown drawn")
 	assert_almost_eq(got[0].at.x, 100.0, 0.01)
 	assert_gt(got[0].pad, 0.0)
-	assert_eq(ground.boxes(units, SuiteData.repo(), Vector2.ZERO, 50000.0, 0.1).size(), 2)
+	assert_eq(ground.boxes(units, Vector2.ZERO, 50000.0, 0.1).size(), 2)
 	var camera := Camera3D.new()
 	add_child_autofree(camera)
 	camera.far = 50000.0
 	camera.look_at_from_position(Vector3(5000, 10, 0), Vector3(9000, 0, 0))
-	var seen := ground.boxes(units, SuiteData.repo(), Vector2.ZERO, 50000.0, 0.1, camera.get_frustum())
+	var seen := ground.boxes(units, Vector2.ZERO, 50000.0, 0.1, camera.get_frustum())
 	assert_eq(seen.map(func(b: Map3DUnitGround.Box) -> float: return roundf(b.at.x)), [9000.0], "none behind the camera")
 	units.camps = [Map3DUnitGround.Box.new(Vector2(200, 0), Vector2(40, 30), 0.0, 9.0, 0.0),
 		Map3DUnitGround.Box.new(Vector2(7000, 0), Vector2(40, 30), 0.0, 9.0, 0.0)]
-	var with_camps := ground.boxes(units, SuiteData.repo(), Vector2.ZERO, 5000.0, 0.1)
+	var with_camps := ground.boxes(units, Vector2.ZERO, 5000.0, 0.1)
 	assert_eq(with_camps.map(func(b: Map3DUnitGround.Box) -> float: return roundf(b.at.x)), [100.0, 200.0], "and a camp's ground")
 	units.shown = false
-	assert_eq(ground.boxes(units, SuiteData.repo(), Vector2.ZERO, 50000.0, 0.1), [] as Array[Map3DUnitGround.Box], "hidden pieces clear nothing")
+	assert_eq(ground.boxes(units, Vector2.ZERO, 50000.0, 0.1), [] as Array[Map3DUnitGround.Box], "hidden pieces clear nothing")
 
 
 func test_the_shader_holds_as_many_boxes_as_are_handed_over() -> void:

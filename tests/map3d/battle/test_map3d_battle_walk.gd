@@ -85,7 +85,7 @@ func test_no_two_lanes_out_of_a_crowd_run_into_one_another() -> void:
 	var repo := SuiteData.repo()
 	var room := Vector2(30, 40)
 	var targets := PackedVector2Array(range(Map3DBlock.full(repo)).map(func(slot: int) -> Vector2:
-		var place := Map3DBlock.place_of(repo, "", slot)
+		var place := Map3DBlock.place_of("", slot)
 		return Vector2(300, 0) + Vector2(place.across, place.back) * room))
 	for unit in 12:
 		for turned in 8:

@@ -52,7 +52,7 @@ func sync(ctx: Map3DContext, game: Map3DGameView, code: String, piece: Map3DPiec
 	piece.clip.blend_s = picked.blend_s  # its row's blend (map3d_animation.csv)
 	if piece.clip.action == action:
 		settle.cancel(code, piece)  # marching on: a held halt is dropped
-	elif piece.in_battle() or not settle.holds(ctx.repo, code, piece, action):  # a halt into GARRISON waits for the footfall
+	elif piece.in_battle() or not settle.holds(code, piece, action):  # a halt into GARRISON waits for the footfall
 		play(ctx.repo, code, piece, action)  # each figure's clip looked up only on a change
 
 

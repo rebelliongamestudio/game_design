@@ -102,7 +102,7 @@ func test_an_exact_regiment_stands_its_figures_at_their_statures() -> void:
 			reg = all[c]
 			break
 	assert_not_null(reg, "the suite has an infantry regiment")
-	var built := Map3DFormation.of_regiment(repo, UnitSign.of(repo, reg),
+	var built := Map3DFormation.of_regiment(UnitSign.of(repo, reg),
 		3, 1.0)
 	var spread := LookTables.number("map3d_march_stature_spread")
 	var figs: Array = built.build.figs

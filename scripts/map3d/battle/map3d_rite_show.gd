@@ -242,7 +242,7 @@ func __home_of(block: Map3DPiece, figure: Node3D) -> Home:
 	var gallop := stride / anim.get_animation(clip).length if clip != "" else stride
 	if own != null and own.is_visible_in_tree():
 		return Home.new(Vector2(own.global_position.x, own.global_position.z), own.global_rotation.y, half * k, gallop)
-	return Home.new(Map3DCommanderRider.behind(__ctx.repo, block, half.y, k),
+	return Home.new(Map3DCommanderRider.behind(block, half.y, k),
 		Map3DUnits.facing_yaw(MapCoords.facing_vector(block.battle.facing_deg)), half * k, gallop)
 
 
@@ -335,7 +335,7 @@ func __do_part(block: Map3DPiece) -> void:
 		__answers_at += __man.clip_s("SALUTE")
 		__part_ends += __man.clip_s("SALUTE")
 	if __row.kind == BattleKingsRite.STRIKE:
-		Map3DUnitSound.parley_call(__ctx.repo, __cam.camera, block.node(), "HORN")
+		Map3DUnitSound.parley_call(__cam.camera, block.node(), "HORN")
 
 
 ## The commander does his part; the lines cheer a banneret and the banner.
@@ -349,8 +349,8 @@ func __answer() -> void:
 	for code in __row.line_codes:
 		var piece: Map3DPiece = __pieces.get(code)
 		if Map3DDuelShow.lined(piece):
-			__cheer.add(__ctx.repo, piece, code, __t)
-	Map3DUnitSound.parley_call(__ctx.repo, __cam.camera, (__pieces[__row.lead_code] as Map3DPiece).node(), "CHEER")
+			__cheer.add(piece, code, __t)
+	Map3DUnitSound.parley_call(__cam.camera, (__pieces[__row.lead_code] as Map3DPiece).node(), "CHEER")
 
 
 ## Everyone rides back to where he came from.
@@ -375,7 +375,7 @@ func __go_back() -> void:
 ## The show's figures stood and played as they are now.
 func __pose() -> void:
 	if __man != null:
-		__man.play(__ctx.repo, __t, __man.stand(__ctx, __t))
+		__man.play(__t, __man.stand(__ctx, __t))
 	__stand(__lead)
 	if __bearer != null:
 		__stand(__bearer)

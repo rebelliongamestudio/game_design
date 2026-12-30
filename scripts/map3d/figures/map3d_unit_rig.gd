@@ -122,9 +122,9 @@ static func planted(piece: Map3DPiece, ground: Vector3, lift: float) -> void:
 ## raised by a clearance that grows with it — far out the ground is DRAWN by a
 ## coarser Terrain3D mesh than the heightmap sampled here. Keeps where it stands
 ## (`ground`) and how far over its seat (`lift`) on the piece.
-static func seat(repo: DataRepository, height_at: Callable, piece: Map3DPiece, xz: Vector2,
+static func seat(height_at: Callable, piece: Map3DPiece, xz: Vector2,
 		yaw: float, k: float) -> void:
-	var sit := Map3DUnits.seat_at(repo, height_at, xz, piece.build.extent, yaw, k)
+	var sit := Map3DUnits.seat_at(height_at, xz, piece.build.extent, yaw, k)
 	var high := piece.build.height_m * k
 	var ground := Vector3(xz.x, sit.y + high * LookTables.number("map3d_unit_seat_clear")
 		- LookTables.number("map3d_unit_sink_m"), xz.y)

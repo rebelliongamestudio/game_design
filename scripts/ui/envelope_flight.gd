@@ -28,19 +28,19 @@ func _enter_tree() -> void:
 	session = Session.of(self)
 
 
-static func fly(host: Control, from: Rect2, to: Rect2, big: bool, repo: DataRepository) -> EnvelopeFlight:
+static func fly(host: Control, from: Rect2, to: Rect2, big: bool) -> EnvelopeFlight:
 	var f := EnvelopeFlight.new()
 	f.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	f.top_level = true
 	host.add_child(f)
-	f._start(from, to, big, repo)
+	f._start(from, to, big)
 	return f
 
 
 ## The wax-sealed envelope that flies to the tab (library U-26).
 const ENVELOPE := preload("res://assets/2D/ui/missive_board/envelope.png")
 
-func _start(from: Rect2, to: Rect2, big: bool, repo: DataRepository) -> void:
+func _start(from: Rect2, to: Rect2, big: bool) -> void:
 	var env := ENVELOPE_PX if big else SMALL_PX
 	size = from.size if big else env
 	position = from.position if big else from.get_center() - env * 0.5

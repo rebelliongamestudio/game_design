@@ -15,7 +15,7 @@ class Shape:
 
 ## The place of `slot` under `tactic` (tactic_places.csv), or in the plain block of files and ranks
 ## for a unit with none ("").
-static func place_of(repo: DataRepository, tactic: String, slot: int) -> BlockPlace:
+static func place_of(tactic: String, slot: int) -> BlockPlace:
 	var rows := LookTables.all().places_of(tactic)
 	if slot < rows.size():
 		return rows[slot]
@@ -30,12 +30,12 @@ static func place_of(repo: DataRepository, tactic: String, slot: int) -> BlockPl
 
 ## The figures of the largest unit there is (`battle_unit_full_men`).
 static func full(repo: DataRepository) -> int:
-	return figures(repo, int(repo.bal("battle_unit_full_men")))
+	return figures(int(repo.bal("battle_unit_full_men")))
 
 
 ## How many figures stand for `men`, in a battle and outside one: one for each `map3d_figure_men`,
 ## the last of them for what is left over. The unit's commander is not among them (Map3DCommanderRider).
-static func figures(repo: DataRepository, men: int) -> int:
+static func figures(men: int) -> int:
 	return ceili(maxi(men, 0) / LookTables.number("map3d_figure_men"))
 
 
@@ -96,6 +96,6 @@ static func shape_of(repo: DataRepository, b: Map3DPieceBuild, art: FigureArt, k
 		maxf(minf(room, b.pitch.y * k), length))
 	var deepest := 0.0
 	for slot: int in full(repo):
-		deepest = maxf(deepest, place_of(repo, tactic, slot).back)
+		deepest = maxf(deepest, place_of(tactic, slot).back)
 	out.back = deepest * out.pitch.y + tail + rider - out.front
 	return out

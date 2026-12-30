@@ -13,7 +13,7 @@ var __ink := Color.WHITE
 
 func show_tactic(repo: DataRepository, tactic: String, ink: Color) -> void:
 	__places.assign(range(Map3DBlock.full(repo)).map(
-		func(slot: int) -> BlockPlace: return Map3DBlock.place_of(repo, tactic, slot)))
+		func(slot: int) -> BlockPlace: return Map3DBlock.place_of(tactic, slot)))
 	set_ink(ink)
 
 
