@@ -213,7 +213,7 @@ func __learn_of_a_town(nth: int) -> bool:
 		return false
 	var at := MapCoords.metres_to_pack(__repo, MapManors.town_point_m(__repo, __town))
 	for waited in SPY_DAYS:
-		if ArmyTasks.known_town(__repo, __state(), __town):
+		if ArmyTasks._known_town(__repo, __state(), __town):
 			__out["learnt"] = waited
 			return true
 		if not __state().post.couriers.any(func(rider: Courier) -> bool: return rider.kind == CourierKind.SPY):
@@ -280,11 +280,11 @@ func __strongest(most: int, guns: bool) -> Array:
 ## it stopped or the siege is over.
 func __goes_on() -> bool:
 	__feed()
-	var fought := __state().battle_records.size()
+	var fought := __state().battle.battle_records.size()
 	__out["error"] = __day()
 	if __out["error"] != "":
 		return false
-	return __look(__state().battle_records.slice(fought))
+	return __look(__state().battle.battle_records.slice(fought))
 
 
 ## The orders for the army's supply: what the marshal would offer each regiment that is low, or only what

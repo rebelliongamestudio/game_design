@@ -160,12 +160,6 @@ static func is_foe(state: GameState, code: String) -> bool:
 	return state != null and state.foes.has(code)
 
 
-## Whether the unit is free to march: in no battle, or withdrawing from one.
-static func may_withdraw(state: GameState, code: String) -> bool:
-	var battle := Battle.of(state, code)
-	return battle == null or record(state, code).tie.battle_retreat
-
-
 ## The province a regiment has REACHED (position_of), not the one
 ## the pack seeded it in.
 static func province_now(repo: DataRepository, state: GameState, reg: Unit) -> String:

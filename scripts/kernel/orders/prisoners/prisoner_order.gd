@@ -47,7 +47,7 @@ func whole(commit: bool) -> OrderOutcome:
 	outcome.effects.append(paid.in_order())
 	outcome.effects.append_array(done.effects)
 	outcome = outcome.in_whole_numbers()
-	tx.work.army.proposal_to_write(id).answered[__receipt()] = PrisonerProposal.Paid.of(request, outcome)
+	PrisonerCommunications.file_receipt(tx.work, id, __receipt(), PrisonerProposal.Paid.of(request, outcome))
 	if commit:
 		__commit(tx, outcome)
 	return outcome

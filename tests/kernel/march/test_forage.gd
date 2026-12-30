@@ -36,33 +36,33 @@ func test_food_units_counts_only_food_tagged() -> void:
 			other_food = c
 			break
 	assert_ne(other_food, "")
-	var before := Forage.food_units(repo, prov)
+	var before := Forage._food_units(repo, prov)
 	H.put_output(repo, burg, other_food, 7)
 	repo.derived_cache.drop(&"forage")
-	assert_eq(Forage.food_units(repo, prov), before + 7)
+	assert_eq(Forage._food_units(repo, prov), before + 7)
 	var other := H.other_good(repo)
 	H.put_output(repo, burg, other, 5)
 	repo.derived_cache.drop(&"forage")
-	assert_eq(Forage.food_units(repo, prov), before + 7)
+	assert_eq(Forage._food_units(repo, prov), before + 7)
 
 
 func test_load_map_forgets_the_food_counts() -> void:
-	assert_eq(Forage.food_units(repo, prov), 9)
+	assert_eq(Forage._food_units(repo, prov), 9)
 	assert_false(repo.derived_cache.bucket(&"forage").is_empty())
 	assert_true(MapPackLoader.load_map(repo, repo.map_id))
 	assert_true(repo.derived_cache.bucket(&"forage").is_empty(), "a new pack's production is counted afresh")
 
 
 func test_monthly_capacity_by_season() -> void:
-	assert_eq(Forage.monthly_capacity(repo, state, prov), 270)
+	assert_eq(Forage._monthly_capacity(repo, state, prov), 270)
 	repo.balance["forage_spring_permille"] = 600.0
 	repo.balance["forage_winter_permille"] = 300.0
 	state.tick = 2  # spring
 	assert_eq(Calendar.season_of_day(state.absolute_day()), "spring")
-	assert_eq(Forage.monthly_capacity(repo, state, prov), 162)
+	assert_eq(Forage._monthly_capacity(repo, state, prov), 162)
 	state.tick = 11  # winter
 	assert_eq(Calendar.season_of_day(state.absolute_day()), "winter")
-	assert_eq(Forage.monthly_capacity(repo, state, prov), 81)
+	assert_eq(Forage._monthly_capacity(repo, state, prov), 81)
 
 
 func test_daily_capacities_sum_to_the_month() -> void:
@@ -141,7 +141,7 @@ func test_protect_laws_cut_the_yield() -> void:
 	repo.balance["forage_protect_cut_permille"] = 100.0
 	for law: String in ["protect_church", "protect_women"]:
 		LawDecrees.impose(repo, state, law, "on")
-	assert_eq(Forage.cut_permille(repo, state, a), 800)
+	assert_eq(Forage._cut_permille(repo, state, a), 800)
 	assert_eq(Forage.shares(repo, state, prov, [a], 1)[a], 7)
 
 

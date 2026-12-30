@@ -20,9 +20,10 @@ func before_each() -> void:
 	state.metrics.treasury = 0
 	_add_unit("source", buyer, 60, "noble")
 	_add_unit("holder", seller, 20, "commoner")
-	state.battles.assign([Battle.from_dict({"id": 52, "att": {"units": ["source"]}, "def": {"units": ["holder"]}})])
-	BattleReport.enroll(state, state.battles[0], "source", "att")
-	var result := PrisonerSystem.capture(repo, state, PrisonerSystem.Capture.new("capture52", 52, {"holder": 1},
+	Battle.take_off(state, Battle.ids(state))
+	state.battle.add_battle(Battle.from_dict({"id": 52, "att": {"units": ["source"]}, "def": {"units": ["holder"]}}))
+	BattleReport.enroll(state, state.battle.battles[0], "source", "att")
+	var result := BattleCaptives.take(repo, state, PrisonerSystem.Capture.new("capture52", 52, {"holder": 1},
 		[MenMove.OfCohort.new("source", "fit", "captured_current", 60)], "Surrender accepted"))
 	assert_true(result.is_ok(), str(result.error))
 	batch_id = String(result.batch_ids[0])

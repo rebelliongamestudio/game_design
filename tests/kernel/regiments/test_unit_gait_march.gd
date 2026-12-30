@@ -16,7 +16,7 @@ func _fixture(supplies: int) -> Dictionary:
 	state.day = 10
 	state.foes.clear()
 	SuiteData.clear_hosts(state)
-	state.battles.clear()
+	Battle.take_off(state, Battle.ids(state))
 	for arm in repo.arm_rules:
 		repo.arm_rules[arm].km_per_day = 1
 	repo.balance["army_clearance_on"] = 0.0
@@ -47,7 +47,7 @@ func _begin(f: Dictionary) -> void:
 
 func _substeps(repo: DataRepository, state: GameState, from: int, to: int) -> void:
 	for i in range(from, to):
-		ArmyMarch.march_day_saved(repo, state, int(repo.bal("battle_substeps")), i,
+		ArmyMarch._march_day_saved(repo, state, int(repo.bal("battle_substeps")), i,
 			state.day_resolution.march_entries)
 
 func _walked(f: Dictionary, state: GameState = null) -> int:
@@ -78,7 +78,7 @@ func _join_fixture(martial: int, boldness: int) -> Dictionary:
 	f.repo.balance["army_run_martial_weight"] = 5
 	f.repo.balance["army_run_min_score"] = 100
 	var dest := (f.start as Vector2i) + Vector2i(2300, 0)
-	f.state.battles.append(Battle.from_dict({"id": 7, "att": {"units": [f.other]}, "def": {"units": []}, "place_x_m": dest.x, "place_y_m": dest.y}))
+	f.state.battle.add_battle(Battle.from_dict({"id": 7, "att": {"units": [f.other]}, "def": {"units": []}, "place_x_m": dest.x, "place_y_m": dest.y}))
 	return f
 
 func test_fixture_numbers() -> void:
@@ -158,7 +158,7 @@ func test_a_march_to_join_a_known_battle_runs_until_it_ends() -> void:
 	assert_eq(_walked(f), 460, "92 × 5")
 	assert_eq(f.state.regiments[f.code].gait.to_dict(),
 		{"mode": "run", "reason": "join_battle", "until": "battle_over", "battle_id": 7})
-	f.state.battles.clear()
+	Battle.take_off(f.state, Battle.ids(f.state))
 	_substeps(f.repo, f.state, 5, 10)
 	# 77 × 2 + 76 × 3 walked once the battle is over.
 	assert_eq(_walked(f), 842)
@@ -219,14 +219,14 @@ func test_tuning_changes_voluntary_choice_but_never_creates_a_reason() -> void:
 	f.repo.balance["army_run_martial_weight"] = 6
 	_substeps(f.repo, f.state, 1, 2)
 	assert_eq(_walked(f), 169, "60+50 reaches 101")
-	f.state.battles.clear()
+	Battle.take_off(f.state, Battle.ids(f.state))
 	_substeps(f.repo, f.state, 2, 3)
 	assert_eq(_walked(f), 246, "even a willing commander walks without a known reason")
 
 func test_a_battle_beyond_reach_of_the_destination_gives_no_reason() -> void:
 	var f := _fixture(1000)
 	var far := (f.start as Vector2i) + Vector2i(2300 + int(f.repo.bal("battle_contact_km") * 1000) + 1, 0)
-	f.state.battles.append(Battle.from_dict({"id": 7, "att": {"units": [f.other]}, "def": {"units": []}, "place_x_m": far.x, "place_y_m": far.y}))
+	f.state.battle.add_battle(Battle.from_dict({"id": 7, "att": {"units": [f.other]}, "def": {"units": []}, "place_x_m": far.x, "place_y_m": far.y}))
 	_begin(f)
 	_substeps(f.repo, f.state, 0, 10)
 	assert_eq(_walked(f), 767)
@@ -244,7 +244,7 @@ func test_packing_is_not_shortened() -> void:
 
 func _context_fixture(reason: String, martial := 10, boldness := 50, supplies := 1000) -> Dictionary:
 	var f := _join_fixture(martial, boldness)
-	f.state.battles.clear()
+	Battle.take_off(f.state, Battle.ids(f.state))
 	Regiment.edit_of(f.state, f.code).supplies = supplies
 	if reason == "withdrawal":
 		Regiment.edit_of(f.state, f.code).tie.disengaging = 1
@@ -289,11 +289,11 @@ func test_context_choice_rechecks_after_json_and_stops_with_context() -> void:
 		assert_eq(SaveLoad.state_hash(restored), SaveLoad.state_hash(f.state))
 		Character.edit_of(f.state, f.person).attributes["boldness"] = 50
 		var entry := Regiment.edit_of(f.state, f.code)
-		UnitGait.refresh(f.repo, f.state, f.code, entry)
+		UnitGait._refresh(f.repo, f.state, f.code, entry)
 		assert_eq(String(entry.gait.reason), reason)
 		entry.tie.unset("disengaging")
 		f.state.battle.unit_tasks.clear()
-		UnitGait.refresh(f.repo, f.state, f.code, entry)
+		UnitGait._refresh(f.repo, f.state, f.code, entry)
 		assert_false(entry.holds("gait"))
 
 func test_context_without_commander_or_incremental_supply_still_walks() -> void:
@@ -312,25 +312,25 @@ func test_context_eligibility_and_known_phase_exclude_hidden_truth() -> void:
 	for reason: String in ["pursuit", "withdrawal"]:
 		var f := _context_fixture(reason)
 		var entry := Regiment.edit_of(f.state, f.code)
-		UnitGait.refresh(f.repo, f.state, f.code, entry)
+		UnitGait._refresh(f.repo, f.state, f.code, entry)
 		assert_eq(String(entry.gait.reason), reason)
 		Character.edit_of(f.state, f.person).attributes["health"] = 0
-		UnitGait.refresh(f.repo, f.state, f.code, entry)
+		UnitGait._refresh(f.repo, f.state, f.code, entry)
 		assert_false(entry.holds("gait"))
 	var f := _context_fixture("pursuit")
 	var entry := Regiment.edit_of(f.state, f.code)
 	# Hidden real position, strength and supplies cannot change an already known follow phase.
 	f.state.foes["unseen"] = Regiment.from_dict({"x_m": -999999, "y_m": -999999, "supplies": 0})
-	UnitGait.refresh(f.repo, f.state, f.code, entry)
+	UnitGait._refresh(f.repo, f.state, f.code, entry)
 	assert_eq(String(entry.gait.reason), "pursuit")
 	f.state.battle.unit_tasks[f.code].current().track.phase = UnitTask.Track.SEARCH
-	UnitGait.refresh(f.repo, f.state, f.code, entry)
+	UnitGait._refresh(f.repo, f.state, f.code, entry)
 	assert_false(entry.holds("gait"), "a hidden target does not create a new run reason")
 
 
 func _key_point_fixture() -> Dictionary:
 	var f := _join_fixture(10, 50)
-	f.state.battles.clear()
+	Battle.take_off(f.state, Battle.ids(f.state))
 	f.state.sight.sightings.clear()
 	var town := String(TownStores.realm_towns(f.repo, f.state)[0])
 	for weather: WeatherKind in f.repo.weather_kinds.values():
@@ -388,14 +388,14 @@ func test_key_point_requires_known_evidence_and_live_willing_commander() -> void
 
 func test_key_point_never_uses_hidden_enemy_truth() -> void:
 	var f := _key_point_fixture()
-	UnitGait.refresh(f.repo, f.state, f.code, Regiment.edit_of(f.state, f.code))
+	UnitGait._refresh(f.repo, f.state, f.code, Regiment.edit_of(f.state, f.code))
 	var gait: Dictionary = f.state.regiments[f.code].gait.to_dict()
 	assert_false(gait.is_empty())
 	f.state.foes["known"] = Regiment.from_dict({"x_m": -999999, "y_m": -999999, "supplies": 0})
-	UnitGait.refresh(f.repo, f.state, f.code, Regiment.edit_of(f.state, f.code))
+	UnitGait._refresh(f.repo, f.state, f.code, Regiment.edit_of(f.state, f.code))
 	assert_eq(f.state.regiments[f.code].gait.to_dict(), gait)
 	f.state.sight.sightings.clear()
-	UnitGait.refresh(f.repo, f.state, f.code, Regiment.edit_of(f.state, f.code))
+	UnitGait._refresh(f.repo, f.state, f.code, Regiment.edit_of(f.state, f.code))
 	assert_false(f.state.regiments[f.code].holds("gait"))
 
 func test_key_point_running_fraction_and_food_survive_json() -> void:
@@ -428,13 +428,13 @@ func test_key_point_stops_on_new_destination_or_lost_commander() -> void:
 	for changed: String in ["destination", "commander", "arrival"]:
 		var f := _key_point_fixture()
 		var entry := Regiment.edit_of(f.state, f.code)
-		UnitGait.refresh(f.repo, f.state, f.code, entry)
+		UnitGait._refresh(f.repo, f.state, f.code, entry)
 		assert_true(entry.holds("gait"))
 		match changed:
 			"destination": entry.dest_x_m += 1000000
 			"commander": f.state.characters[f.person].attributes.health = 0
 			"arrival": entry.order = ArmySystem.ORDER_GARRISON
-		UnitGait.refresh(f.repo, f.state, f.code, entry)
+		UnitGait._refresh(f.repo, f.state, f.code, entry)
 		assert_false(entry.holds("gait"), changed)
 
 
@@ -442,16 +442,16 @@ func test_key_point_yields_to_new_higher_priority_contexts() -> void:
 	for reason: String in ["withdrawal", "pursuit", "join_battle"]:
 		var f := _key_point_fixture()
 		var entry := Regiment.edit_of(f.state, f.code)
-		UnitGait.refresh(f.repo, f.state, f.code, entry)
+		UnitGait._refresh(f.repo, f.state, f.code, entry)
 		assert_eq(String(entry.gait.reason), "key_point")
 		match reason:
 			"withdrawal": entry.tie.disengaging = 1
 			"pursuit":
 				f.state.battle.unit_tasks[f.code] = _pursuit()
 			"join_battle":
-				f.state.battles.append(Battle.from_dict({"id": 7, "att": {"units": [f.other]}, "def": {"units": []},
+				f.state.battle.add_battle(Battle.from_dict({"id": 7, "att": {"units": [f.other]}, "def": {"units": []},
 					"place_x_m": entry.dest_x_m, "place_y_m": entry.dest_y_m}))
-		UnitGait.refresh(f.repo, f.state, f.code, entry)
+		UnitGait._refresh(f.repo, f.state, f.code, entry)
 		assert_eq(String(entry.gait.reason), reason)
 
 func _camp(saved: Dictionary) -> Regiment.Camp:

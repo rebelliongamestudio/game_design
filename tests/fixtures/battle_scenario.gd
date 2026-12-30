@@ -45,7 +45,7 @@ static func formed(second := false) -> Dictionary:
 	var repo := SuiteData.with_standoff(SuiteData.loaded())
 	var s := contact(repo, 10)
 	BattleContacts.detect_contacts(repo, s)
-	var b: Battle = s.battles[0]
+	var b: Battle = s.battle.battles[0]
 	if second:
 		var code := String(Play.land_regiments(repo, 400)[2])
 		Play.place(repo, s, code, s.regiments[String(b.def.units[0])].at(), ArmySystem.ORDER_STANDBY)

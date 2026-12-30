@@ -117,7 +117,7 @@ func __port() -> String:
 func __stage(view: Map3DView) -> void:
 	var state := __siege.state
 	state.foes.clear()
-	state.battles.clear()
+	Battle.take_off(state, Battle.ids(state))
 	state.siege.sieges.clear()
 	var at := MapManors.town_point_m(session.kernel.data, __siege.town)
 	var codes := __siege.host(__host)

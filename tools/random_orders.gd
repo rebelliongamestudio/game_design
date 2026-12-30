@@ -185,8 +185,8 @@ func params_of(code: String, state: GameState) -> Dictionary:
 
 ## A crown unit, half the time one in a battle.
 func __unit(state: GameState) -> String:
-	if chance(0.5) and not state.battles.is_empty():
-		var battle: Battle = of(state.battles)
+	if chance(0.5) and not state.battle.battles.is_empty():
+		var battle: Battle = of(state.battle.battles)
 		var fighting: Array = (battle.att.units + battle.def.units).filter(func(c: String) -> bool: return ArmySystem.realm_of(repo, c, state) == realm)
 		if not fighting.is_empty():
 			return of(fighting)
@@ -194,7 +194,7 @@ func __unit(state: GameState) -> String:
 
 
 func __battle_of(state: GameState, unit: String) -> int:
-	for battle: Battle in state.battles:
+	for battle: Battle in state.battle.battles:
 		if unit in battle.att.units or unit in battle.def.units:
 			return battle.id
 	return -1

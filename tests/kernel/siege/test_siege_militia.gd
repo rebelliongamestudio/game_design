@@ -51,17 +51,17 @@ func test_size_by_works_and_population() -> void:
 	var b := repo.burgs[town]
 	b.population = 12551
 	b.features = ["walls"]
-	assert_eq(TownMilitia.size(repo, null, town), {"infantry": 251, "archers": 125},
+	assert_eq(TownMilitia._size(repo, null, town), {"infantry": 251, "archers": 125},
 		"walls: 12551 x 20/1000, x 10/1000")
 	b.features = ["walls", "citadel"]
-	assert_eq(TownMilitia.size(repo, null, town), {"infantry": 376, "archers": 188},
+	assert_eq(TownMilitia._size(repo, null, town), {"infantry": 376, "archers": 188},
 		"a citadel: x 30/1000, x 15/1000")
 	b.features = ["temple"]
-	assert_eq(TownMilitia.size(repo, null, town), {"infantry": 125, "archers": 62},
+	assert_eq(TownMilitia._size(repo, null, town), {"infantry": 125, "archers": 62},
 		"an open town: x 10/1000, x 5/1000")
 	b.features = ["walls"]
 	b.population = 40000
-	assert_eq(TownMilitia.size(repo, null, town), {"infantry": 400, "archers": 200}, "the caps")
+	assert_eq(TownMilitia._size(repo, null, town), {"infantry": 400, "archers": 200}, "the caps")
 
 
 func test_size_bounded_by_what_the_province_can_mobilise() -> void:
@@ -77,7 +77,7 @@ func test_size_bounded_by_what_the_province_can_mobilise() -> void:
 	# available = people x 250/1000 - held = 100
 	_set_urban(s, prov, (100 + held) * 4)
 	assert_eq(MilitaryPopulation.available(repo, s, prov, "urban_population"), 100)
-	assert_eq(TownMilitia.size(repo, s, town), {"infantry": 100}, "infantry first takes what is left")
+	assert_eq(TownMilitia._size(repo, s, town), {"infantry": 100}, "infantry first takes what is left")
 
 
 ## --- raised at the siege's open ---------------------------------------------
@@ -93,9 +93,9 @@ func _foreign() -> Dictionary:
 	var unit := String(Play.land_regiments(repo)[0])
 	Play.place(repo, s, unit, Play.town_m(repo, town), ArmySystem.ORDER_GARRISON)
 	var prov := _prov(town)
-	var want := TownMilitia.size(repo, s, town)
+	var want := TownMilitia._size(repo, s, town)
 	var urban := _urban(s, prov)
-	var held := MilitaryCohort.held_from(s, prov, TownMilitia.FIELD)
+	var held := MilitaryCohort.held_from(s, prov, TownMilitia._FIELD)
 	var id := SiegeOpening.open_units(repo, s, town, repo.resolve_realm("player_realm"), [unit], "task_test")
 	var militia: Array = s.siege.sieges[id].militia
 	return {"s": s, "town": town, "id": id, "code": "" if militia.is_empty() else String(militia[0]),
@@ -145,11 +145,11 @@ func test_empty_foreign_town_raises_militia() -> void:
 	var row: Unit = s.army_roster[code]
 	for arm: String in f.want:
 		assert_eq(int(row[arm]), int(f.want[arm]), "%s by the table" % arm)
-	assert_eq(String(row["figure"]), TownMilitia.FIGURE, "drawn with the militia's own figure")
+	assert_eq(String(row["figure"]), TownMilitia._FIGURE, "drawn with the militia's own figure")
 	assert_eq(Units.piece_of(repo, row), row.organization_arm, "its piece stays its first arm's")
 	assert_eq(ArmySystem.fit_count(repo, s, code), _total(f.want), "every man fit")
 	assert_eq(_urban(s, f.prov), int(f.urban), "no population debit for the levy")
-	assert_eq(MilitaryCohort.held_from(s, f.prov, TownMilitia.FIELD), int(f.held) + _total(f.want),
+	assert_eq(MilitaryCohort.held_from(s, f.prov, TownMilitia._FIELD), int(f.held) + _total(f.want),
 		"the men reserved at the town's province")
 	assert_eq(MilitaryBootstrap.integrity_error(repo, s), "", "the personnel model holds")
 
@@ -209,7 +209,7 @@ func test_people_conserved_raise_dead_stand_down() -> void:
 	assert_false(s.military_cohorts.has(code + ":commoner"), "and its people's record")
 	assert_eq(ArmySeats.seat_of(repo, s, f.town), "", "the seat empty again")
 	assert_eq(_urban(s, f.prov), int(f.urban) - 10, "release adds no one")
-	assert_eq(MilitaryCohort.held_from(s, f.prov, TownMilitia.FIELD), int(f.held), "nobody still reserved")
+	assert_eq(MilitaryCohort.held_from(s, f.prov, TownMilitia._FIELD), int(f.held), "nobody still reserved")
 	assert_eq(s.military_events[code + ":stood_down"].reason,
 		Msg.make("army.personnel.militia_stood_down", {"town": f.town}))
 	assert_eq(Words.text(NameAnswers.of(repo, s), s.military_events[code + ":stood_down"].reason),
@@ -221,11 +221,11 @@ func test_people_conserved_raise_dead_stand_down() -> void:
 func test_stand_down_waits_for_the_battle() -> void:
 	var f := _foreign()
 	var s: GameState = f.s
-	s.battles.append(Battle.from_dict({"id": 999, "att": {"units": [f.unit]}, "def": {"units": [f.code]}, "town": f.town}))
+	s.battle.add_battle(Battle.from_dict({"id": 999, "att": {"units": [f.unit]}, "def": {"units": [f.code]}, "town": f.town}))
 	s.siege.end(f.id)
 	assert_eq(TownMilitia.stand_down(repo, s), [], "not while it fights")
 	assert_true(s.foes.has(f.code))
-	s.battles.clear()
+	Battle.take_off(s, Battle.ids(s))
 	assert_eq(TownMilitia.stand_down(repo, s).size(), 1, "once the battle is over")
 	assert_false(s.foes.has(f.code))
 
@@ -293,7 +293,7 @@ func test_a_beaten_militia_breaks_up_instead_of_marching() -> void:
 	var foe := String(EnemyHost.regiments_of(s, f.main)[0])
 	var fit := ArmySystem.fit_count(repo, s, code)
 	var battle := Battle.from_dict({"id": 999, "att": {"units": [foe]}, "def": {"units": [code]}, "town": "", "place_x_m": 0, "place_y_m": 0})
-	s.battles.append(battle)
+	s.battle.add_battle(battle)
 	assert_false(BattleRetreat.start_retreat(repo, s, code, battle), "it withdraws nowhere")
 	assert_ne(String(s.regiments[code].order), ArmySystem.ORDER_MARCH, "and never marches")
 	assert_eq(ArmySystem.fit_count(repo, s, code), 0, "its men go home")
@@ -320,7 +320,7 @@ func test_the_letter_knows_a_militia_that_has_stood_down() -> void:
 		var battle := Battle.from_dict({"id": 999, "att": {"units": [f.unit]}, "def": {"units": [code]}, "town": f.town, "place_x_m": 0, "place_y_m": 0, "rounds": 1})
 		BattleReport.enroll(s, battle, f.unit, "att")
 		BattleReport.enroll(s, battle, code, "def")
-		s.battles.append(battle)
+		s.battle.add_battle(battle)
 		var left := [{"code": code, "why": "broken"}]
 		var row := {"dead": 7, "wounded": 0, "morale": 0, "reason": ""}
 		var events := [{"kind": "round", "battle_id": 999, "round": 1, "tier": "", "att": [f.unit], "def": [code],
@@ -330,7 +330,7 @@ func test_the_letter_knows_a_militia_that_has_stood_down() -> void:
 			events.append({"kind": "end", "battle_id": 999, "why": "withdrawn", "winner": "", "rounds": 1, "att": [f.unit], "def": [],
 				"left": left, "town": f.town, "place_x_m": 0, "place_y_m": 0})
 			BattleReport.snapshot(repo, s, 999)
-			s.battles.clear()
+			Battle.take_off(s, Battle.ids(s))
 		else:
 			BattleReport.leave(s, battle, code)
 			battle.def.units.assign([])
@@ -363,8 +363,8 @@ func test_the_letter_of_a_declined_contact_knows_the_militia() -> void:
 	var events: Array[BattleNews] = []
 	var closed := PackedByteArray()
 	closed.resize(500 * 500)
-	closed.fill(MarchPath.WATER)
-	MarchPath.use(repo, MarchPath.build(repo, 500, 500, 10000, closed))   # no ground to draw up on
+	closed.fill(MarchPath._WATER)
+	MarchPath._use(repo, MarchPath._build(repo, 500, 500, 10000, closed))   # no ground to draw up on
 	assert_false(BattleContacts.start_battle(repo, s, f.unit, code, "", events))
 	repo.derived_cache.drop(&"march_path")
 	assert_eq(events[0].kind, BattleNews.DECLINED)
@@ -472,7 +472,7 @@ func test_prisoners_of_a_militia_pass_to_the_regiment_at_the_town() -> void:
 		var told := Words.text(NameAnswers.of(repo, s), letter.facts[0].told())
 		assert_string_contains(told, "40", "the crown is told of its prisoners")
 		assert_string_contains(told, Units.label_of(repo, keeper, s) if beside else "let go")
-		PrisonerSystem.settle_unguarded(repo, s)
+		PrisonerSystem.settle_unguarded(repo, s, Battle.fighters(s))
 		assert_eq(PrisonerSystem.held_counts(s, keeper).total(), 40 if beside else 0)
 		assert_eq(int(s.military_cohorts[cohort].captured_current), 40 if beside else 0, "nobody is held by a unit that is gone")
 		assert_eq(BattlePresentation.prisoner_view(repo, s, crown).current_count, 40 if beside else 0, "and the crown's list says so")
@@ -483,6 +483,6 @@ func test_the_militia_of_every_town_stands_where_a_column_can_march_to_it() -> v
 	var grid := MarchPath.of_pack(repo)
 	var walled_in: Array[String] = []
 	for town: String in repo.burgs:
-		if not grid.joins(MapManors.town_point_m(repo, town), TownMilitia.camp_point(repo, s, "militia:test", town, "infantry")):
+		if not grid.joins(MapManors.town_point_m(repo, town), TownMilitia._camp_point(repo, s, "militia:test", town, "infantry")):
 			walled_in.append(town)
 	assert_eq(walled_in, [] as Array[String])

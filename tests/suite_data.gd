@@ -306,10 +306,10 @@ static func with_standoff(data: DataRepository) -> DataRepository:
 static func _install_grids(data: DataRepository) -> void:
 	for water_open in [false, true]:
 		if not _grids.has(water_open):
-			_grids[water_open] = MarchPath.load_pack(_pristine, water_open) \
+			_grids[water_open] = MarchPath._load_pack(_pristine, water_open) \
 				if int(_pristine.bal("army_march_grid_px")) > 0 else null
 		if _grids[water_open] != null:
-			MarchPath.use(data, _grids[water_open], water_open)
+			MarchPath._use(data, _grids[water_open], water_open)
 
 
 ## Every ground at the base pace (data/army/army_ground_speed.csv all 1000), for

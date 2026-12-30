@@ -116,7 +116,7 @@ func test_a_network_on_a_grid_built_by_hand_is_not_shared() -> void:
 	var shared := RoadGraph.courier_of_pack(SuiteData.repo())
 	assert_same(RoadGraph.courier_of_pack(SuiteData.repo()), shared)
 	var walled := SuiteData.repo()
-	MarchPath.use(walled, MarchPath.build(walled, 9, 5, 1000, PackedByteArray(range(45).map(func(_i: int) -> int: return 0)), true), true)
+	MarchPath._use(walled, MarchPath._build(walled, 9, 5, 1000, PackedByteArray(range(45).map(func(_i: int) -> int: return 0)), true), true)
 	assert_not_same(RoadGraph.courier_of_pack(walled), shared)
 	assert_same(RoadGraph.courier_of_pack(SuiteData.repo()), shared, "nor does it take the others' place")
 
@@ -127,7 +127,7 @@ func _alone(data: DataRepository, owner: StringName) -> DataRepository:
 	for table: StringName in SuiteData.SOURCES[owner]:
 		out.set(table, data.get(table))
 	if owner == &"road_graph":
-		MarchPath.use(out, MarchPath.of_pack(data, true), true)
+		MarchPath._use(out, MarchPath.of_pack(data, true), true)
 	return out
 
 

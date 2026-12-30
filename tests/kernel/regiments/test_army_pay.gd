@@ -362,7 +362,7 @@ func test_a_regiment_in_a_battle_leaves_when_the_battle_ends() -> void:
 	Regiment.edit_of(s, harrow_reg).house_service.owed = 300
 	Regiment.edit_of(s, harrow_reg).house_service.owed_months = 2
 	s.metrics["treasury"] = 0.0
-	s.battles.append(Battle.from_dict({"id": 900, "att": {"units": [harrow_reg]}, "def": {"units": []}}))
+	s.battle.add_battle(Battle.from_dict({"id": 900, "att": {"units": [harrow_reg]}, "def": {"units": []}}))
 	_days(30)
 	ArmyPay.settle_month(data, s)
 	ArmyPay.settle_arrears(data, s)
@@ -371,7 +371,7 @@ func test_a_regiment_in_a_battle_leaves_when_the_battle_ends() -> void:
 	assert_false(s.regiments[harrow_reg].house_service.going_home, "it fights on")
 	ArmyPay.unpaid_leave(data, s)
 	assert_true(_letters("left_unpaid").is_empty())
-	s.battles.clear()
+	Battle.take_off(s, Battle.ids(s))
 	ArmyPay.unpaid_leave(data, s)
 	assert_true(s.regiments[harrow_reg].house_service.going_home, "the battle over, it goes")
 	ArmyPay.unpaid_leave(data, s)
@@ -452,7 +452,7 @@ func test_the_letter_on_missed_pay_names_the_men_kept_in_the_field_for_nothing()
 	var facts := _facts(_a_month_owed())
 	assert_eq(facts["idle@" + crown_reg].told(),
 		Msg.make("letter.pay.idle_one", {"here": Msg.num(each.here), "home": Msg.num(each.at_home)}))
-	assert_eq(facts["idle"].told()["params"]["n"], IdleRegiments.of(data, s).size())
+	assert_eq(facts["idle"].told()["params"]["n"], IdleRegiments._of(data, s).size())
 
 
 func test_a_king_with_an_empty_chest_sends_the_crowns_men_home() -> void:
@@ -486,7 +486,7 @@ func test_a_houses_men_past_their_free_days_go_home_by_its_order() -> void:
 
 func test_men_at_home_or_near_an_enemy_are_not_idle() -> void:
 	var foes := _whole_campaign()
-	var idle := func() -> bool: return IdleRegiments.of(data, s).any(func(one: ArmyPay.Upkeep) -> bool: return one.code == crown_reg)
+	var idle := func() -> bool: return IdleRegiments._of(data, s).any(func(one: ArmyPay.Upkeep) -> bool: return one.code == crown_reg)
 	assert_true(idle.call())
 	var foe: String = foes.keys().filter(func(code: String) -> bool: return foes[code] != null)[0]
 	s.foes[foe] = foes[foe]

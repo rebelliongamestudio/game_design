@@ -52,7 +52,7 @@ func before_each() -> void:
 		if String(c) != code:
 			var use := ArmyStores.supply_use(repo, Units.row(repo, String(c)), s)
 			Regiment.edit_of(s, c).supplies = ArmyStores.max_units(repo, use) + use
-	s.march.set_line(code, SupplyLines.new_record(town, 1000, 1))
+	s.march.set_line(code, SupplyLines._new_record(town, 1000, 1))
 	s.march.line_to_write(code).state = SupplyLines.FLOWING
 	Regiment.edit_of(s, code).supplies = 0
 	s.day = 5
@@ -183,7 +183,7 @@ func test_the_home_town_refill_is_not_touched() -> void:
 		_stock(held, 100000)
 		if ahead != held:
 			_stock(ahead, 100000)
-		s.march.set_line(c, SupplyLines.new_record(ahead, 1000, 1))
+		s.march.set_line(c, SupplyLines._new_record(ahead, 1000, 1))
 		s.march.line_to_write(c).state = SupplyLines.FLOWING
 		var ev := SupplyLines.day_step(repo, s, s.post.couriers)
 		assert_eq(String(s.march.supply_lines[c].state), SupplyLines.FRONT)

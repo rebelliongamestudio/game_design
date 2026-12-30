@@ -24,7 +24,7 @@ func before_each() -> void:
 	codes.sort()
 	for c in codes:
 		if not Units.is_naval(data, String(c)):
-			s.march.set_line(c, SupplyLines.new_record(TownStores.realm_towns(data, s)[0], 1000, 1))
+			s.march.set_line(c, SupplyLines._new_record(TownStores.realm_towns(data, s)[0], 1000, 1))
 			s.march.line_to_write(c).state = SupplyLines.FLOWING
 			break
 
@@ -91,7 +91,7 @@ func test_a_garrison_stands_in_its_town() -> void:
 	var m := MapCoords.pack_to_metres(data, at)
 	Regiment.edit_of(s, code).x_m = m.x
 	Regiment.edit_of(s, code).y_m = m.y
-	ArmyMarch.march_day(data, s)
+	ArmyMarch._march_day(data, s)
 	var g := _link(Ledger.galaxy(data, s, {home: true}), "garrisons", "regiment:" + code)
 	assert_eq(g.to, "town:" + p.capital_burg)
 

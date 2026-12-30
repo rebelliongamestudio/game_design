@@ -81,6 +81,7 @@ static func __step_aside(repo: DataRepository, state: GameState, code: String, s
 	ArmyRoute.resume_road(repo, state, code)
 
 
+## Stands the unit of `entry` at `p_m`, bound nowhere.
 static func put(entry: Regiment, p_m: Vector2i) -> void:
 	entry.x_m = p_m.x
 	entry.y_m = p_m.y
@@ -88,7 +89,7 @@ static func put(entry: Regiment, p_m: Vector2i) -> void:
 	entry.dest_y_m = p_m.y
 
 
-## A unit has ARRIVED (ArmyMarch.march_day) or halted on the road
+## A unit has ARRIVED (ArmyMarch._march_day) or halted on the road
 ## (ArmyRoute.set_garrison): it takes an empty seat of a held town it
 ## stands in the reach of, else the first free slot round the town, or round
 ## the point it reached in the field — outside the town's reach, on any
@@ -285,7 +286,7 @@ static func defenders_of(repo: DataRepository, state: GameState, town: String) -
 
 ## The foes the crown shuts up in a town it besieges, unit code -> town: the town's defenders
 ## (defenders_of) once besiegers are stationed there, without a host that came to its relief.
-static func shut_in(repo: DataRepository, state: GameState) -> Dictionary[String, String]:
+static func _shut_in(repo: DataRepository, state: GameState) -> Dictionary[String, String]:
 	var out: Dictionary[String, String] = {}
 	for id in Siege.ids(state):
 		var rec := Siege.by_id(state, id)

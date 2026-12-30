@@ -357,7 +357,7 @@ func test_one_who_joins_a_storm_part_way_through_a_day_waits_for_its_end() -> vo
 		Play.place(repo, state, code, at, ArmySystem.ORDER_STANDBY)
 	var battle := Battle.from_dict({"id": 990, "att": {"units": [foes[0]]}, "def": {"units": [own]}, "town": town, "place_x_m": at.x, "place_y_m": at.y})
 	battle.att.order = Battle.Order.new("attack", "a test")
-	state.battles.append(battle)
+	state.battle.add_battle(battle)
 	var game := Map3DGameView.new(repo)
 	game.state_fn = func() -> GameState: return state
 	game.revision_fn = func() -> int: return 1

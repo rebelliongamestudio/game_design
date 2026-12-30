@@ -89,7 +89,7 @@ func test_reissue_gives_revision_two_and_a_late_revision_one_is_superseded() -> 
 	var r := ArmyTasks.receive(repo, s, id, 1, b)
 	assert_eq(r.status, ArmyTasks.Receipt.SUPERSEDED)
 	assert_eq(_unit(id, b).received_revision, 2)
-	assert_eq(ArmyTasks.acting(s, id, b).radius_m, 4000)
+	assert_eq(ArmyTasks._acting(s, id, b).radius_m, 4000)
 
 
 func test_an_older_revision_keeps_acting_until_the_new_one_arrives() -> void:
@@ -99,9 +99,9 @@ func test_an_older_revision_keeps_acting_until_the_new_one_arrives() -> void:
 	actions.execute(_req("r2", {"task_id": id, "radius_m": 5000}), s)
 	assert_eq(_unit(id, b).status, "pending")
 	assert_eq(_unit(id, b).received_revision, 1)
-	assert_eq(ArmyTasks.acting(s, id, b).radius_m, 3000)
+	assert_eq(ArmyTasks._acting(s, id, b).radius_m, 3000)
 	_ride_all()
-	assert_eq(ArmyTasks.acting(s, id, b).radius_m, 5000)
+	assert_eq(ArmyTasks._acting(s, id, b).radius_m, 5000)
 
 
 func test_cancel_is_a_revision_delivered_like_any_other() -> void:
@@ -115,10 +115,10 @@ func test_cancel_is_a_revision_delivered_like_any_other() -> void:
 	assert_eq(before - int(s.metrics["treasury"]), 1 + 2, "filing plus B's courier")
 	assert_eq(_unit(id, a).status, "cancelled")
 	assert_eq(_unit(id, b).status, "pending", "the recall is still riding")
-	assert_not_null(ArmyTasks.acting(s, id, b), "B still acts on revision 1")
+	assert_not_null(ArmyTasks._acting(s, id, b), "B still acts on revision 1")
 	_ride_all()
 	assert_eq(_unit(id, b).status, "cancelled")
-	assert_null(ArmyTasks.acting(s, id, b))
+	assert_null(ArmyTasks._acting(s, id, b))
 
 
 func test_a_refused_preview_changes_nothing_and_pays_nothing() -> void:
@@ -179,7 +179,7 @@ func test_a_lost_courier_leaves_the_unit_pending_with_a_reason() -> void:
 
 
 func test_two_remote_units_pay_a_courier_each_and_the_preview_agrees() -> void:
-	s.battles.clear()
+	Battle.take_off(s, Battle.ids(s))
 	var req := _req("r1")
 	var quote := ArmyTasks.preview(repo, s, repo.resolve_realm("player_realm"), req.params)
 	assert_true(quote.is_ok(), str(quote.error))

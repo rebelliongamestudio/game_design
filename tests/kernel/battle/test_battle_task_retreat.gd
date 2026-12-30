@@ -54,10 +54,10 @@ func test_receipt_starts_only_recipient_real_route_and_preserves_packing() -> vo
 	assert_eq(BattleOrders.kind(f.battle, "att"), "hold")
 	assert_true(f.unit in f.battle.att.units, "receipt cannot remove physical contact")
 	assert_eq(Units.at_m(f.repo, f.state, f.unit), f.at)
-	ArmyMarch.march_day(f.repo, f.state)
+	ArmyMarch._march_day(f.repo, f.state)
 	assert_eq(Units.at_m(f.repo, f.state, f.unit), f.at)
 	f.state.day += 1
-	ArmyMarch.march_day(f.repo, f.state)
+	ArmyMarch._march_day(f.repo, f.state)
 	assert_ne(Units.at_m(f.repo, f.state, f.unit), f.at)
 	_fight(f)
 	assert_false(f.unit in f.battle.att.units, "real separation removes only this unit")
@@ -109,7 +109,7 @@ func test_unreachable_retreat_stays_exposed_without_cost_and_retries_after_json(
 	twin.day += 1
 	var events: Array[BattleNews] = []
 	_fight(f)
-	BattleSystem.fight(f.repo, twin, twin.battles[0], events)
+	BattleSystem.fight(f.repo, twin, twin.battle.battles[0], events)
 	assert_true(bool(f.state.regiments[f.unit].tie.battle_retreat))
 	assert_eq(SaveLoad.state_hash(twin), SaveLoad.state_hash(f.state))
 
@@ -147,7 +147,7 @@ func test_failed_round_and_json_retry_preserve_single_withdrawal_cost() -> void:
 	Drawn.mend(twin, spoilt)
 	var events: Array[BattleNews] = []
 	_fight(f)
-	BattleSystem.fight(f.repo, twin, twin.battles[0], events)
+	BattleSystem.fight(f.repo, twin, twin.battle.battles[0], events)
 	assert_eq(SaveLoad.state_hash(twin), SaveLoad.state_hash(f.state))
 	assert_eq((f.battle.flight.withdrawal_costs as Array).size(), 1)
 	var final_hash := SaveLoad.state_hash(f.state)
@@ -214,19 +214,19 @@ func test_a_withdrawing_unit_walks_from_its_cell_once_a_substep() -> void:
 		entry.dest_y_m = at.y + 10 * step.y
 		entry.march.departure = null
 		entry.march.unset("route_m")
-		ArmyMarch.march_ahead(f.repo, f.state, code, entry.clone(),
+		ArmyMarch._march_ahead(f.repo, f.state, code, entry.clone(),
 			MarchGround.of(f.repo, f.state))
 		assert_eq(Units.at_m(f.repo, f.state, code), at, "a preview moves nobody")
 		if saved_walk:
 			f.state.day_resolution = DayResolution.begin(f.state.day, false, f.state.absolute_day(), 1)
 			f.state.day_resolution.march_entries[code] = DayColumn.of_unit(entry, 50)
-			ArmyMarch.march_day_saved(f.repo, f.state, 1, 0, f.state.day_resolution.march_entries)
+			ArmyMarch._march_day_saved(f.repo, f.state, 1, 0, f.state.day_resolution.march_entries)
 			var twin := Drawn.roundtrip(f.state)
-			ArmyMarch.march_day_saved(f.repo, twin, 1, 0, twin.day_resolution.march_entries)
+			ArmyMarch._march_day_saved(f.repo, twin, 1, 0, twin.day_resolution.march_entries)
 			assert_eq(SaveLoad.state_hash(twin), SaveLoad.state_hash(f.state), "JSON retains the consumed substep")
-			ArmyMarch.march_day_saved(f.repo, f.state, 1, 0, f.state.day_resolution.march_entries)
+			ArmyMarch._march_day_saved(f.repo, f.state, 1, 0, f.state.day_resolution.march_entries)
 		else:
-			ArmyMarch.march_day(f.repo, f.state, 1, 0, true, [code], {code: 50})
+			ArmyMarch._march_day(f.repo, f.state, 1, 0, true, [code], {code: 50})
 		assert_eq(Units.at_m(f.repo, f.state, code), at + step, "a completed substep is not walked twice")
 		BattleDeployment.deploy_day(f.repo, f.state, f.battle)
 		assert_eq(Units.at_m(f.repo, f.state, code), at + step, "nor does the line call it back")
@@ -257,7 +257,7 @@ func test_a_withdrawing_unit_is_not_held_by_its_own_battle() -> void:
 		assert_ne(verdict.call(), MarchClearance.Verdict.Kind.FREE, "%s: the second line stands on its road" % side)
 		entry.tie.battle_retreat = true
 		assert_eq(verdict.call(), MarchClearance.Verdict.Kind.FREE, "%s: nobody of its own battle holds it" % side)
-		ArmyMarch.march_day(repo, state, 1, 0, true, [code], {code: 8000})
+		ArmyMarch._march_day(repo, state, 1, 0, true, [code], {code: 8000})
 		var went := Units.at_m(repo, state, code) - here
 		assert_eq(Vector2i(absi(went.x), went.y), Vector2i(8000, 0), "%s: straight through, the whole day's march" % side)
 		assert_true(BattleRetreat.separated(repo, state, code, f["def" if side == "att" else "att"]))
@@ -282,7 +282,7 @@ func test_a_withdrawing_unit_goes_round_a_friend_on_the_side_away_from_the_foe()
 		entry.dest_x_m = here.x + 40000
 		entry.dest_y_m = here.y
 		entry.tie.battle_retreat = true
-		ArmyMarch.march_day(repo, state, 1, 0, true, [code], {code: 6500})
+		ArmyMarch._march_day(repo, state, 1, 0, true, [code], {code: 6500})
 		var aside := Units.at_m(repo, state, code).y - here.y
 		assert_gt(absi(aside), 1000, "it goes round him")
 		assert_eq(aside > 0, foe_there, "a foe there: %s" % foe_there)
@@ -323,7 +323,7 @@ func test_a_fled_unit_enters_no_battle_until_its_day() -> void:
 	var quiet := 0
 	for i: int in 4:
 		if i == 2:
-			state.battles.clear()   # the battle it fled, which never takes it back, is over
+			Battle.take_off(state, Battle.ids(state))   # the battle it fled, which never takes it back, is over
 		# The foe stands by it again each morning, as does its friends' battle on the second day.
 		Drawn.stand(state, f.unit, f.at + Vector2i(1000, 0) if i == 1 else f.at + Vector2i(0, 30000))
 		Drawn.stand(state, stranger, Units.at_m(f.repo, state, f.unit) + Vector2i(1000, 0))

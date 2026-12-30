@@ -22,8 +22,8 @@ func before_each() -> void:
 		Unit.edit_of(state, code).infantry = fit
 	realm = repo.resolve_realm("player_realm")
 	BattleContacts.detect_contacts(repo, state)
-	state.battles[0].att.order = Battle.Order.new("attack")
-	state.battles[0].def.order = Battle.Order.new("hold")
+	state.battle.battles[0].att.order = Battle.Order.new("attack")
+	state.battle.battles[0].def.order = Battle.Order.new("hold")
 	for entry: Regiment in state.regiments.values() + state.foes.values():
 		entry.morale = 80
 		entry.supplies = 10000
@@ -43,7 +43,7 @@ func _make_nobles(noble: bool) -> void:
 			cohort.family_name = "Harrow" if noble else ""
 
 func _dead_heads() -> int:
-	var receipt: PersonnelReceipt = state.military_events["battle:%d:round:1:personnel" % state.battles[0].id]
+	var receipt: PersonnelReceipt = state.military_events["battle:%d:round:1:personnel" % state.battle.battles[0].id]
 	var total := 0
 	for move in receipt.moves:
 		if move.to == "dead" and state.regiments.has(state.military_cohorts[move.cohort_id].unit_code):
@@ -52,20 +52,20 @@ func _dead_heads() -> int:
 
 func test_round_death_moves_opinion_and_reports_place_and_order() -> void:
 	_make_nobles(true)
-	BattleDay.settle_day(repo, state)
+	BattleDay._settle_day(repo, state)
 	var heads := _dead_heads()
 	assert_gt(heads, 0)
 	assert_eq((state.characters["h1"] as Character).opinion, 10 - 2 * heads)
-	var rows: Array[BattleRecord.Grief] = state.battles[0].book.family_changes
+	var rows: Array[BattleRecord.Grief] = state.battle.battles[0].book.family_changes
 	assert_gt(rows.size(), 0)
 	var reason := Words.text(NameAnswers.of(repo, state), rows[0].reason)
-	assert_true(reason.contains(MapManors.field_label(repo, state, state.battles[0].town, state.battles[0].at())), reason)
+	assert_true(reason.contains(MapManors.field_label(repo, state, state.battle.battles[0].town, state.battle.battles[0].at())), reason)
 	assert_true(reason.contains("(all-out attack)") or reason.contains("(hold position)"), reason)
 
 func test_same_round_replay_applies_and_appends_nothing_twice() -> void:
 	_make_nobles(true)
-	BattleDay.settle_day(repo, state)
-	var b: Battle = state.battles[0]
+	BattleDay._settle_day(repo, state)
+	var b: Battle = state.battle.battles[0]
 	var opinion := (state.characters["h1"] as Character).opinion
 	var rows_before := StateRecord.save_list(b.book.family_changes)
 	# Replay the round as a failed-and-retried settlement would: pending kept, round not counted.
@@ -76,19 +76,19 @@ func test_same_round_replay_applies_and_appends_nothing_twice() -> void:
 	assert_eq((state.characters["h1"] as Character).opinion, opinion)
 	assert_eq(StateRecord.save_list(b.book.family_changes), rows_before)
 	var twin := Scenario.roundtrip(state)
-	BattleSystem.settle_family_losses(repo, twin, twin.battles[0], pending, 1)
+	BattleSystem.settle_family_losses(repo, twin, twin.battle.battles[0], pending, 1)
 	assert_eq((twin.characters["h1"] as Character).opinion, opinion)
-	assert_eq(StateRecord.save_list(twin.battles[0].book.family_changes), rows_before)
+	assert_eq(StateRecord.save_list(twin.battle.battles[0].book.family_changes), rows_before)
 
 func test_commoner_only_round_records_no_row() -> void:
 	_make_nobles(false)
-	BattleDay.settle_day(repo, state)
+	BattleDay._settle_day(repo, state)
 	assert_eq((state.characters["h1"] as Character).opinion, 10)
-	assert_eq(state.battles[0].book.family_changes.size(), 0)
+	assert_eq(state.battle.battles[0].book.family_changes.size(), 0)
 
 func test_receipt_that_moved_nobody_reads_as_no_loss() -> void:
 	_make_nobles(true)
-	var b: Battle = state.battles[0]
+	var b: Battle = state.battle.battles[0]
 	PersonnelReceipt.file(state, "battle:%d:round:1:personnel" % b.id, {})
 	BattleSystem.settle_family_losses(repo, state, b, PendingRound.from_dict({"att": b.att.units, "def": b.def.units, "contexts": {}}), 1)
 	assert_eq(b.book.family_changes.size(), 0)

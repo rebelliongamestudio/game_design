@@ -85,7 +85,7 @@ func strengths() -> Dictionary[String, KnownStrength.Reading]:
 		var out: Dictionary[String, KnownStrength.Reading] = {}
 		var state := _state()
 		if state != null:
-			for battle: Battle in state.battles:
+			for battle: Battle in Battle.all(state):
 				for code: String in battle.att.units + battle.def.units:
 					out[code] = KnownStrength.of(_repo, state, battle, code)
 		return out)
@@ -115,7 +115,7 @@ func abandoned_camps() -> Array[Vector2i]:
 	if not DevMode.on:
 		return Sight.abandoned_camps(_repo, _state())
 	var out: Array[Vector2i] = []
-	for camp in _state().march.abandoned_camps:
+	for camp in AbandonedCamps.standing(_state()):
 		out.append(camp.at())
 	return out
 

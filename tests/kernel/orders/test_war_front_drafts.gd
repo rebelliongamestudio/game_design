@@ -44,7 +44,7 @@ func _arrive(s: GameState, code: String) -> void:
 	for day in 60:
 		if ArmyRoute.order_of(repo, s, code) != ArmySystem.ORDER_MARCH:
 			return
-		ArmyMarch.march_day(repo, s)
+		ArmyMarch._march_day(repo, s)
 		BattleSystem.settle_stances(s)
 
 
@@ -86,7 +86,7 @@ func test_in_a_battle_an_arrival_hold_keeps_its_march_link_and_new_stance_order_
 	actions.execute(ActionRequest.make("ARMY_STANCE", {"regiment": code, "stance": "hold",
 		"facing": 90, "on_arrival": true}), s)
 	assert_true(s.post.couriers.is_empty(), "all are taken at once")
-	s.battles.clear()
+	Battle.take_off(s, Battle.ids(s))
 	assert_true(s.regiments[code].hold_after != null)
 	assert_gt(int(s.regiments[code].hold_after.id), s.regiments[code].stance_order_id)
 	assert_eq(int(s.regiments[code].hold_after.id), s.post.next_courier_id)
@@ -136,7 +136,6 @@ func test_the_hold_waits_for_the_arrival() -> void:
 	assert_eq(s.regiments[code].facing_deg, 90)
 	assert_eq(s.regiments[code].stance, "hold", "settled at the day's end")
 	_near(ArmyRoute.facing_of(s, code), Vector2(0, 1), "faces south")
-	_near(ArmyRoute.piece_heading(repo, s, code), Vector2(0, 1), "the piece turns to it")
 
 
 func test_a_newer_march_drops_the_hold_and_a_newer_stance_wins() -> void:

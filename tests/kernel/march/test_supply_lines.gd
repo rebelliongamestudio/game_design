@@ -78,7 +78,7 @@ func test_a_hostile_regiment_on_the_road_cuts_it() -> void:
 	assert_eq(String(cut["by"]), foe_reg.kingdom_code)
 
 func test_the_lines_survive_the_save() -> void:
-	var line := SupplyLines.new_record("t", 1000, 0)
+	var line := SupplyLines._new_record("t", 1000, 0)
 	line.state = SupplyLines.FLOWING
 	s.march.set_line("x", line)
 	var back := SuiteData.reloaded(s)
@@ -196,7 +196,7 @@ func test_the_rear_order_puts_the_nearest_allowed_town_first_ties_toward_the_cap
 	var why := {"a": "", "b": "", "c": "ahead of the column", "d": "", "e": ""}
 	var km := {"a": 30, "b": 12, "c": 2, "d": 12, "e": 40}
 	var to_capital := {"a": 5.0, "b": 90.0, "c": 1.0, "d": 20.0, "e": 0.0}
-	assert_eq(SupplyLines.rear_sorted(why, km, to_capital), ["d", "b", "a", "e", "c"],
+	assert_eq(SupplyLines._rear_sorted(why, km, to_capital), ["d", "b", "a", "e", "c"],
 		"12 km twice: d is nearer the capital; the forbidden town last")
 
 
@@ -247,8 +247,8 @@ func _scarp_across(a: Vector2i, b: Vector2i, wall := 180) -> MarchPath:
 		var c := Vector2i((mid + across * float(i) * float(cell_m) * 0.25) / float(cell_m))
 		if not ends.has(c):
 			bytes[c.y * cols + c.x] = wall
-	var g := MarchPath.build(repo, cols, rows, cell_m, bytes, true)
-	MarchPath.use(repo, g, true)
+	var g := MarchPath._build(repo, cols, rows, cell_m, bytes, true)
+	MarchPath._use(repo, g, true)
 	return g
 
 
@@ -286,7 +286,7 @@ func test_water_across_the_leg_does_not_turn_the_wagons() -> void:
 	_flat_grid()
 	var before := SupplyLines.road_between_px(repo, town, far)
 	var last := MapCoords.pack_to_metres(repo, before[before.size() - 2])
-	_scarp_across(last, MapCoords.pack_to_metres(repo, far), MarchPath.WATER)
+	_scarp_across(last, MapCoords.pack_to_metres(repo, far), MarchPath._WATER)
 	var route := SupplyLines.road_between_px(repo, town, far)
 	assert_almost_eq(_px_length(route), _px_length(before), 0.01)
 

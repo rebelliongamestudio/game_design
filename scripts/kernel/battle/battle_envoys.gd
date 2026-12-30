@@ -313,7 +313,7 @@ static func __carry_out(repo: DataRepository, state: GameState, battle: Battle, 
 	for host: String in hosts:
 		EnemyHost.talked(repo, state, host)
 	BattleSystem.close(repo, state, battle, String(ENDS[outcome]), events)
-	Battle.take_off(state, [battle.id])
+	state.battle.take_off([battle.id])
 	if line.gold > 0:
 		state.force.host_to_write(leading_host(repo, state, hosts)).add_plunder(line.gold)
 	for host: String in hosts:

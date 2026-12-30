@@ -52,11 +52,11 @@ func test_a_raiding_host_leaves_its_raid_and_falls_on_the_besiegers() -> void:
 	var first: String = EnemyHost.regiments_of(siege.state, host)[0]
 	assert_eq(siege.state.foes[first].order, ArmySystem.ORDER_MARCH)
 	for _i: int in 6:
-		if not siege.state.battles.is_empty():
+		if not siege.state.battle.battles.is_empty():
 			break
 		siege.day()
-	assert_eq(siege.state.battles.size(), 1, "it meets them in the field")
-	assert_eq(siege.state.battles[0].town, "", "no storm")
+	assert_eq(siege.state.battle.battles.size(), 1, "it meets them in the field")
+	assert_eq(siege.state.battle.battles[0].town, "", "no storm")
 
 
 func test_a_town_of_another_realm_is_none_of_its_business() -> void:

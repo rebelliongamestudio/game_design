@@ -12,8 +12,13 @@ const HAZARD_KIND := "Raided"
 const HAZARD_PREFIX := "forage_"
 
 
+## The grievance points that the crown's foraging has stored in `kingdom`.
+static func grievance_of(state: GameState, kingdom: String) -> int:
+	return state.army.grievance.get(kingdom, 0)
+
+
 ## The start lines {days, morale}: the `_obey` set under obey_command.
-static func lines(repo: DataRepository, state: GameState, code: String) -> Dictionary:
+static func _lines(repo: DataRepository, state: GameState, code: String) -> Dictionary:
 	var sfx := "_obey" if CampLaws.value(repo, state, "obey_command", code) == "on" else ""
 	return {
 		"days": int(repo.bal("forage_start_days" + sfx)),
@@ -28,7 +33,7 @@ static func _days_of(repo: DataRepository, state: GameState, code: String) -> in
 
 
 ## The unit's new `forage` value from its current one on land of `kind`.
-static func wants(repo: DataRepository, state: GameState, code: String, kind: String) -> String:
+static func _wants(repo: DataRepository, state: GameState, code: String, kind: String) -> String:
 	if kind != Forage.ENEMY and kind != Forage.GREY:
 		return ""
 	var entry: Regiment = state.regiments.get(code)
@@ -48,14 +53,14 @@ static func wants(repo: DataRepository, state: GameState, code: String, kind: St
 		return DESPERATE
 	if kind == Forage.GREY:
 		return DESPERATE if days <= 0 else ""
-	var l := lines(repo, state, code)
+	var l := _lines(repo, state, code)
 	if days < int(l["days"]) or morale < int(l["morale"]):
 		return DESPERATE
 	return ""
 
 
 ## True the first time `key` is seen this month, false after.
-static func mark_once(_repo: DataRepository, state: GameState, key: String) -> bool:
+static func _mark_once(_repo: DataRepository, state: GameState, key: String) -> bool:
 	if state.army.is_marked(key, state.tick):
 		return false
 	state.army.mark(key, state.tick)
@@ -81,41 +86,41 @@ static func _label(repo: DataRepository, state: GameState, code: String) -> Stri
 ## Apply `wants` to a unit on land of `kind` in `province`. Returns the news
 ## of it: RegimentNews.Plunder, and HAVOC.
 ## `converted`, when given, collects the codes Havoc turned desperate.
-static func switch(repo: DataRepository, state: GameState, code: String, province: String,
+static func _switch(repo: DataRepository, state: GameState, code: String, province: String,
 		kind: String, converted: Array = []) -> Array[RegimentNews]:
 	var out: Array[RegimentNews] = []
 	var entry: Regiment = state.regiments.get(code)
 	if entry == null:
 		return out
 	var before := entry.provisions.forage
-	var after := wants(repo, state, code, kind)
+	var after := _wants(repo, state, code, kind)
 	Regiment.edit_of(state, code).provisions.forage = after
 	if after != DESPERATE or before == DESPERATE:
 		return out
 	var kingdom := state.land.realm_of(province)
-	if mark_once(repo, state, "incident:" + code):
+	if _mark_once(repo, state, "incident:" + code):
 		var plain := repo.province_label(province)
 		# the crown answers for the men it commands, once a month however many plunder
 		var fell := 0
-		if HouseMen.is_kings(repo, state, code) and mark_once(repo, state, "crown_answers"):
+		if HouseMen.is_kings(repo, state, code) and _mark_once(repo, state, "crown_answers"):
 			var paid := WorldLedger.apply(repo, state, "metrics.legitimacy", -float(repo.bal("forage_incident_legitimacy")),
 				Msg.make("world.reason.plundered_unlawfully", {"regiment": code, "province": province}), "conduct")
 			fell = -roundi(paid.delta)
-		var news: RegimentNews.Plunder = RegimentNews.of_conduct(
+		var news: RegimentNews.Plunder = RegimentNews._of_conduct(
 			RegimentNews.UNLAWFUL if kind == Forage.ENEMY else RegimentNews.INCIDENT, code, province)
 		news.kingdom = kingdom
 		news.legitimacy = fell
 		out.append(news)
 	if kind == Forage.GREY:
 		lay_hazard(repo, state, province)
-		if mark_once(repo, state, "grievance:" + kingdom):
+		if _mark_once(repo, state, "grievance:" + kingdom):
 			var key := "forage_grievance_month_protected" \
 				if CampLaws.value(repo, state, "protect_women", code) == "on" else "forage_grievance_month"
 			state.army.add_grievance(kingdom, int(repo.bal(key)))
 	if CampLaws.value(repo, state, "no_havoc", code) != "on":
 		var spread := _havoc(repo, state, code, province, converted)
-		if spread > 0 and mark_once(repo, state, "havoc:%s:%d" % [province, state.day]):
-			out.append(RegimentNews.of_conduct(RegimentNews.HAVOC, code, province))
+		if spread > 0 and _mark_once(repo, state, "havoc:%s:%d" % [province, state.day]):
+			out.append(RegimentNews._of_conduct(RegimentNews.HAVOC, code, province))
 	return out
 
 
@@ -147,7 +152,7 @@ static func _havoc(repo: DataRepository, state: GameState, starter: String, prov
 ## news of it: BARE, of the last taker in code order, when the stripping passes
 ## forage_bare_permille. Standing at or past forage_hazard_strip_permille (the _protected
 ## line when any taker keeps protect_church) lays (once) the "Raided" hazard.
-static func take_day(repo: DataRepository, state: GameState, province: String, codes: Array) -> Array[RegimentNews]:
+static func _take_day(repo: DataRepository, state: GameState, province: String, codes: Array) -> Array[RegimentNews]:
 	var out: Array[RegimentNews] = []
 	if codes.is_empty():
 		return out
@@ -176,7 +181,7 @@ static func take_day(repo: DataRepository, state: GameState, province: String, c
 		lay_hazard(repo, state, province)
 	var bare := int(repo.bal("forage_bare_permille"))
 	if before < bare and bare <= after:
-		out.append(RegimentNews.of_conduct(RegimentNews.BARE, sorted.back(), province))
+		out.append(RegimentNews._of_conduct(RegimentNews.BARE, sorted.back(), province))
 	return out
 
 
@@ -219,7 +224,7 @@ static func settle_units(repo: DataRepository, state: GameState) -> void:
 
 ## The month's last day (day 30, in day_step): the stripped lands recover and
 ## the old month's once-marks go.
-static func settle_provinces(repo: DataRepository, state: GameState) -> void:
+static func _settle_provinces(repo: DataRepository, state: GameState) -> void:
 	if state.day != Calendar.DAYS_PER_TICK:
 		return
 	for province in state.land.stripped_provinces():
@@ -253,20 +258,20 @@ static func day_step(repo: DataRepository, state: GameState, today := SupplyToda
 		if kind == Forage.HOME:
 			Regiment.edit_of(state, c).provisions.forage = ""
 			var lost := Desertion.daily_loss(repo, state, c, today.brought_ration(state, c), ArmyStores.use_today(repo, state, reg, today))
-			if lost > 0 and mark_once(repo, state, "desert_news:" + c):
-				var news: RegimentNews.Deserted = RegimentNews.of(RegimentNews.DESERTING, c)
+			if lost > 0 and _mark_once(repo, state, "desert_news:" + c):
+				var news: RegimentNews.Deserted = RegimentNews._of(RegimentNews.DESERTING, c)
 				news.lost = lost
 				out.append(news)
 			if lost > 0:
 				var total := Desertion.total(state, c)
 				var line := int(repo.bal("desert_news_cumulative_permille")) * ArmySystem.personnel_capacity(repo, reg)
 				if (total - lost) * 1000 <= line and line < total * 1000:
-					out.append(RegimentNews.of(RegimentNews.DESERTING_BIG, c))
+					out.append(RegimentNews._of(RegimentNews.DESERTING_BIG, c))
 			continue
 		places[c] = province
 		if c in converted:
 			continue
-		out.append_array(switch(repo, state, c, province, kind, converted))
+		out.append_array(_switch(repo, state, c, province, kind, converted))
 	var foragers: Dictionary = {}   # province -> [codes]
 	for c: String in codes:
 		if places.has(c) and state.regiments[c].provisions.forage != "":
@@ -277,8 +282,8 @@ static func day_step(repo: DataRepository, state: GameState, today := SupplyToda
 	var provs: Array = foragers.keys()
 	provs.sort()
 	for p: String in provs:
-		out.append_array(take_day(repo, state, p, foragers[p]))
-	settle_provinces(repo, state)
+		out.append_array(_take_day(repo, state, p, foragers[p]))
+	_settle_provinces(repo, state)
 	today.men_moved()   # those who deserted
 	MarshalNews.tell(repo, state, out)
 	return out

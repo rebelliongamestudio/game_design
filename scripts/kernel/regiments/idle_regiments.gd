@@ -2,14 +2,14 @@ class_name IdleRegiments
 extends RefCounted
 ## The regiments whose pay the crown could save (ECONOMY_SYSTEM.md §8): they stand in the realm, the
 ## crown pays them as men in the field (ArmyPay), and no enemy is near. The marshal's letter on missed
-## pay names the dearest (RegimentLetters.pay_missed) and offers the orders that send them all home.
+## pay names the dearest (RegimentLetters._pay_missed) and offers the orders that send them all home.
 
 ## The order that sends the crown's own among them home, all at once. It has no parameters.
 const CROWN_HOME := "CROWN_SEND_HOME"
 
 
 ## Every one of them, the dearest first.
-static func of(repo: DataRepository, state: GameState) -> Array[ArmyPay.Upkeep]:
+static func _of(repo: DataRepository, state: GameState) -> Array[ArmyPay.Upkeep]:
 	var out: Array[ArmyPay.Upkeep] = []
 	var pay := ArmyPay.month_of_each(repo, state)
 	for code: String in pay:
@@ -26,7 +26,7 @@ static func of(repo: DataRepository, state: GameState) -> Array[ArmyPay.Upkeep]:
 static func offers(repo: DataRepository, state: GameState) -> Array[OrderOffer]:
 	var out: Array[OrderOffer] = []
 	var of_house := {}   # family -> the codes of its men
-	for idle in of(repo, state):
+	for idle in _of(repo, state):
 		(of_house.get_or_add(HouseMen.house_of(repo, state, idle.code), []) as Array).append(idle.code)
 	for family: String in of_house:
 		if family == MapManors.crown(state):
@@ -40,7 +40,7 @@ static func offers(repo: DataRepository, state: GameState) -> Array[OrderOffer]:
 ## The crown's own among them, which CROWN_SEND_HOME sends home (CrownSendHomeOrder).
 static func of_crown(repo: DataRepository, state: GameState) -> Array[String]:
 	var out: Array[String] = []
-	for idle in of(repo, state):
+	for idle in _of(repo, state):
 		if HouseMen.house_of(repo, state, idle.code) == MapManors.crown(state):
 			out.append(idle.code)
 	return out
@@ -50,7 +50,7 @@ static func of_crown(repo: DataRepository, state: GameState) -> Array[String]:
 ## the realm, and no enemy with men under arms is within pay_letter_foe_km.
 static func __is_free(repo: DataRepository, state: GameState, code: String) -> bool:
 	if Units.is_naval(repo, code, state) or HouseLevies.engaged(repo, state, code) or __is_marching(state, code) \
-			or ArmyTasks.besieging(state, code) != "":
+			or ArmyTasks._besieging(state, code) != "":
 		return false
 	var province := Units.province_of_code(repo, state, code)
 	if province == "" or not MapOwnership.province_is_players(repo, state, province):
@@ -68,10 +68,10 @@ static func __is_marching(state: GameState, code: String) -> bool:
 			and c.orders.any(func(o: CourierOrder) -> bool: return o is CourierOrder.March))
 
 
-## The town it goes home to, "" for none: a house's its own (HouseLevies.home_town); the crown's the town
+## The town it goes home to, "" for none: a house's its own (HouseLevies._home_town); the crown's the town
 ## it camps by when that is the crown's land, else the nearest town that is.
 static func home_of(repo: DataRepository, state: GameState, code: String) -> String:
-	var own := HouseLevies.home_town(repo, state, code)
+	var own := HouseLevies._home_town(repo, state, code)
 	if HouseMen.house_of(repo, state, code) != MapManors.crown(state) or own != "" and __is_crowns(repo, state, own):
 		return own
 	var from := MapCoords.metres_to_pack(repo, Units.at_m(repo, state, code))

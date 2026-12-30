@@ -284,12 +284,12 @@ func test_a_house_that_obstructs_holds_back_half_its_dues() -> void:
 
 
 func test_a_house_that_obstructs_answers_a_summons_worse() -> void:
-	var before := HouseSummons.total_of(HouseSummons.score(data, s, "Ashvale"))
+	var before := HouseSummons._total_of(HouseSummons._score(data, s, "Ashvale"))
 	__obstruct()
-	assert_eq(HouseSummons.total_of(HouseSummons.score(data, s, "Ashvale")), before - 40)
+	assert_eq(HouseSummons._total_of(HouseSummons._score(data, s, "Ashvale")), before - 40)
 	s.court.event_state_to_write().flags.append("crown_officers")
 	StoryWatch.settle(data, s)
-	assert_eq(HouseSummons.total_of(HouseSummons.score(data, s, "Ashvale")), before - 40, "an officer raises no levy")
+	assert_eq(HouseSummons._total_of(HouseSummons._score(data, s, "Ashvale")), before - 40, "an officer raises no levy")
 
 
 func test_a_house_that_obstructs_lays_a_decree_aside() -> void:

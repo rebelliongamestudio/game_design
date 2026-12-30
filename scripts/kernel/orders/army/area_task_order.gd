@@ -53,7 +53,7 @@ func may_fail() -> bool:
 
 ## Files the task that was `issued` under the request, and sends its couriers. `what` they carry, in words.
 func ride_out(issued: ArmyTasks.Issued, what: Dictionary) -> void:
-	state.army.task_to_write(issued.id).requests[String(params["request_id"])].params = params.duplicate(true)
+	ArmyTasks.keep_request(state, issued.id, String(params["request_id"]), params)
 	for code in issued.units:
 		before_ride(code)
 		send(data, state, effects, code, CourierOrder.AreaWarrant.new(issued.id, issued.revision), what)
@@ -65,7 +65,6 @@ func before_ride(_code: String) -> void:
 
 
 func file(outcome: OrderOutcome) -> OrderOutcome:
-	var rid := String(params["request_id"])
 	var kept := outcome.in_whole_numbers()
-	state.army.task_to_write(ArmyTasks.task_by_request(state, rid).id).requests[rid].outcome = kept.to_dict()
+	ArmyTasks.file_receipt(state, String(params["request_id"]), kept)
 	return kept

@@ -64,7 +64,7 @@ func __letters() -> Array:
 
 func __month() -> void:
 	s.day = Calendar.DAYS_PER_TICK
-	ArmyConduct.settle_provinces(repo, s)
+	ArmyConduct._settle_provinces(repo, s)
 	s.day = 1
 	s.tick += 1
 

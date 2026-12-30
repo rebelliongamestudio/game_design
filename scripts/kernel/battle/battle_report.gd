@@ -40,6 +40,14 @@ static func enroll(state: GameState, battle: Battle, code: String, side: String)
 	else:
 		battle.book.unit_entries[code].unset("exit_supplies")
 
+## The wounded of `moves` are fit again (ArmySystem.recover_month): so says the book of the battle each stands in.
+static func recovered(state: GameState, moves: Array[MenMove.OfCohort]) -> void:
+	for move in moves:
+		var battle := Battle.of(state, state.military_cohorts[move.cohort_id].unit_code)
+		if battle != null and battle.book.personnel_entries.has(move.cohort_id):
+			Battle.edit_of(state, battle.id).book.personnel_entries[move.cohort_id].healed(move.count)
+
+
 ## What `code` carries; 0 for a unit with no record.
 static func __supplies(state: GameState, code: String) -> int:
 	var r := Regiment.of(state, code)
@@ -180,7 +188,7 @@ static func snapshot(repo: DataRepository, state: GameState, battle_id: int) -> 
 		stores.before = unit.supplies
 		stores.after = int(unit.exit_supplies) if unit.exit_supplies != null else __supplies(state, unit.code)
 		record.supplies.append(stores)
-	for order in state.battle_orders:
+	for order in state.battle.battle_orders:
 		if not order.is_of(state, battle_id):
 			continue
 		record.orders.append(order.clone() as BattleOrder)
@@ -204,7 +212,7 @@ static func snapshot(repo: DataRepository, state: GameState, battle_id: int) -> 
 			record.agreements.append(parley.clone() as ParleyTerms)
 	if battle.book.report_outcome != null:
 		record.outcome = battle.book.report_outcome.clone() as BattleRecord.Outcome
-	state.battle_records.append(record)
+	state.battle.add_record(record)
 	return record.clone() as BattleRecord
 
 ## The fit men of unit `code` who fled, 0 when it did not break. They live to fight again, so they are

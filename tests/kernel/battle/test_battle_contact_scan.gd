@@ -9,7 +9,7 @@ func test_a_quiet_scan_reads_far_less_than_a_town_check_per_pair() -> void:
 	var state := SuiteData.campaign(repo, 11)
 	assert_gt(state.foes.size(), 0, "the campaign raises the hosts")
 	BattleContacts.detect_contacts(repo, state)   # warm the grids and the roster
-	assert_eq(state.battles.size(), 0, "nobody is in contact as the reign opens")
+	assert_eq(state.battle.battles.size(), 0, "nobody is in contact as the reign opens")
 	var mine: Array = state.regiments.keys()
 	var theirs: Array = state.foes.keys()
 	repo.asked = 0
@@ -50,7 +50,7 @@ func _crowded() -> Dictionary:
 		Regiment.edit_of(state, foe).facing_deg = 270
 		Personnel.replace(repo, state, foe, 200)
 	repo.balance.army_march_grid_px = 1
-	MarchPath.use(repo, _grid(repo, false))
+	MarchPath._use(repo, _grid(repo, false))
 	return {"repo": repo, "state": state, "own": own}
 
 
@@ -60,7 +60,7 @@ func _grid(repo: DataRepository, open: bool) -> MarchPath:
 	cells.fill(0 if open else 255)
 	for cell: Vector2i in [Vector2i(100, 200), Vector2i(100, 400), Vector2i(100, 408)]:
 		cells[cell.y * 500 + cell.x] = 0
-	return MarchPath.build(repo, 500, 500, 10, cells)
+	return MarchPath._build(repo, 500, 500, 10, cells)
 
 
 ## How many contacts five more scans draw up. A contact drawn up and declined notes its foe on
@@ -85,7 +85,7 @@ func test_a_refused_contact_is_not_drawn_up_again_until_something_changes() -> v
 	var state: GameState = f.state
 	var first: Array[BattleNews] = []
 	BattleContacts.detect(repo, state, first)
-	assert_eq(state.battles, [], "no line can be drawn up: nobody fights")
+	assert_eq(state.battle.battles, [], "no line can be drawn up: nobody fights")
 	assert_eq(first.filter(func(e: BattleNews) -> bool: return e.kind == "declined").size(), state.foes.size(),
 		"every foe's contact is declined, and told once")
 	# the same scans with the memory wiped before each: every refusal retried
@@ -101,9 +101,9 @@ func test_a_refused_contact_is_not_drawn_up_again_until_something_changes() -> v
 	assert_eq(_drawn_up(repo, plain, String(f.own), true), 5 * state.foes.size(), "with the memory wiped, every scan draws every contact up")
 	assert_eq(_drawn_up(repo, state, String(f.own), false), 0, "a remembered refusal is not drawn up again")
 	# the ground opens: what the refusals read has changed, so the contact is drawn up again
-	MarchPath.use(repo, _grid(repo, true))
+	MarchPath._use(repo, _grid(repo, true))
 	BattleContacts.detect_contacts(repo, state)
-	assert_eq(state.battles.size(), 1, "a refusal is forgotten once its ground changes")
+	assert_eq(state.battle.battles.size(), 1, "a refusal is forgotten once its ground changes")
 
 
 const Play := preload("res://tests/invasion_play.gd")
@@ -127,7 +127,7 @@ func _standing() -> Dictionary:
 	_put(f, foe, FIELD + Vector2i(40000, 0))
 	for i: int in 3:
 		BattleContacts.detect_contacts(repo, state)
-	assert_eq(state.battles, [], "forty kilometres apart nobody meets")
+	assert_eq(state.battle.battles, [], "forty kilometres apart nobody meets")
 	assert_false(_looks_at(f, foe) or _looks_at(f, own), "a pair that stood is not looked at again")
 	return f
 
@@ -146,7 +146,7 @@ func _looks_at(f: Dictionary, code: String) -> bool:
 
 func _meets(f: Dictionary) -> bool:
 	BattleContacts.detect_contacts(f.repo, f.state)
-	return not f.state.battles.is_empty()
+	return not f.state.battle.battles.is_empty()
 
 
 func test_who_comes_within_reach_after_standing_is_met_in_that_very_scan() -> void:
@@ -192,4 +192,4 @@ func test_what_a_scan_reads_of_all_makes_it_look_again() -> void:
 		assert_true(_looks_at(f, f.foe) and _looks_at(f, f.own), what)
 		BattleContacts.detect_contacts(f.repo, state)
 		assert_false(_looks_at(f, f.foe) or _looks_at(f, f.own), "%s, scanned once" % what)
-	assert_eq(state.battles, [])
+	assert_eq(state.battle.battles, [])

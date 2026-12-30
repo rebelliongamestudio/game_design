@@ -52,7 +52,7 @@ func __draw_lines() -> void:
 		for town: String in TownStores.realm_towns(repo, trial):
 			SuiteData.store_in(trial, town, 0, 0, 0)
 		for code in codes:
-			trial.march.set_line(code, SupplyLines.new_record(low, 1000, 0))
+			trial.march.set_line(code, SupplyLines._new_record(low, 1000, 0))
 			trial.march.line_to_write(code).state = SupplyLines.FLOWING
 		TownStores.sync_metrics(repo, trial)
 		_drawn = trial

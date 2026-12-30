@@ -43,7 +43,8 @@ func test_a_repeated_mobilization_enlists_nobody_and_a_different_one_is_refused(
 func test_spent_receipts_are_dropped() -> void:
 	state.military_events.clear()
 	state.tick = 5
-	state.battles.assign([Battle.from_dict({"id": 7})])
+	Battle.take_off(state, Battle.ids(state))
+	state.battle.add_battle(Battle.from_dict({"id": 7}))
 	var last_month := Calendar.absolute_day(4, 1)
 	var spent := ["desertion:%d:x" % (last_month - 1), "military_wages:3", "forage:3:x", "hazard:3:x:h", "recovery:3:x",
 		"battle:6:round:1", "battle:6:round:1:personnel", "family:battle:6:round:1:x"]
@@ -52,7 +53,7 @@ func test_spent_receipts_are_dropped() -> void:
 		MilitaryBootstrap.INITIAL_EVENT]
 	for id: String in spent + kept:
 		PersonnelReceipt.file(state, id, {})
-	MilitaryRoster.forget_spent(state)
+	MilitaryRoster.forget_spent(state, Battle.ids(state))
 	assert_eq(state.military_events.keys(), kept)
 
 

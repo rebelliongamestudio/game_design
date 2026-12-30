@@ -84,7 +84,7 @@ func test_standing_units_wake_as_the_towns_defenders() -> void:
 	var s: GameState = f.s
 	var rec: Siege = s.siege.sieges[f.id]
 	assert_eq(rec.woken, f.standing, "every standing unit at the town, in code order")
-	assert_eq(TownMilitia.standing_at(repo, s, f.town, repo.resolve_realm("raider_realm")), [], "none left standing")
+	assert_eq(TownMilitia._standing_at(repo, s, f.town, repo.resolve_realm("raider_realm")), [], "none left standing")
 	for c: String in f.standing:
 		assert_true(s.foes.has(c), "%s is a foe now" % c)
 		assert_eq(String(s.foes[c].host), "", "in no host")
@@ -134,7 +134,7 @@ func test_the_woken_unit_returns_with_its_losses() -> void:
 		assert_true(s.army_roster.has(c), "its row kept")
 	assert_eq(MilitaryRoster.living(s, code), living - 10, "the roster row's men less the dead")
 	assert_eq(ArmySeats.seat_of(repo, s, f.town), code, "back on its seat")
-	assert_eq(TownMilitia.standing_at(repo, s, f.town, repo.resolve_realm("raider_realm")), f.standing,
+	assert_eq(TownMilitia._standing_at(repo, s, f.town, repo.resolve_realm("raider_realm")), f.standing,
 		"standing again, woken by the next siege")
 	assert_eq(TownMilitia.send_back(repo, s, s.sight.sightings), [], "once")
 
@@ -142,11 +142,11 @@ func test_the_woken_unit_returns_with_its_losses() -> void:
 func test_a_woken_unit_in_battle_waits() -> void:
 	var f := _woken()
 	var s: GameState = f.s
-	s.battles.append(Battle.from_dict({"id": 999, "att": {"units": [f.unit]}, "def": {"units": [f.seat]}, "town": f.town}))
+	s.battle.add_battle(Battle.from_dict({"id": 999, "att": {"units": [f.unit]}, "def": {"units": [f.seat]}, "town": f.town}))
 	s.siege.end(f.id)
 	TownMilitia.send_back(repo, s, s.sight.sightings)
 	assert_true(s.foes.has(f.seat), "not while it fights")
-	s.battles.clear()
+	Battle.take_off(s, Battle.ids(s))
 	TownMilitia.send_back(repo, s, s.sight.sightings)
 	assert_false(s.foes.has(f.seat), "once the battle is over")
 
@@ -189,7 +189,7 @@ func test_defend_power_is_the_militias_power() -> void:
 	var s := SuiteData.campaign(repo, 7)
 	var town := _empty_crown_town(s)
 	assert_ne(town, "", "an empty crown town")
-	var arms := TownMilitia.size(repo, s, town)
+	var arms := TownMilitia._size(repo, s, town)
 	var elements := {}
 	var men := 0
 	for arm: String in arms:

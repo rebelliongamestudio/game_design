@@ -11,7 +11,8 @@ func _fixture() -> Dictionary:
 	var foe := String(state.foes.keys()[0])
 	var battle := Battle.from_dict({"id": 430, "att": {"units": [code]}, "def": {"units": [foe]}, "rounds": 1,
 		"place_x_m": 0, "place_y_m": 0})
-	state.battles.assign([battle])
+	Battle.take_off(state, Battle.ids(state))
+	state.battle.add_battle(battle)
 	Regiment.edit_of(state, code).morale = 35
 	state.metrics.treasury = 100.0
 	return {"repo": repo, "state": state, "battle": battle, "code": code}
@@ -108,11 +109,10 @@ func test_reward_respects_reservations_and_reports_actual_clamp() -> void:
 	_only(f, "ev_31")
 	var event: Dictionary = BattleEvents.offer(f.repo, f.state, 430).decision
 	f.state.metrics.treasury = 10.0
-	f.state.battle_orders.append(BattleOrder.new(BattleOrder.Request.new("test")))
-	BattleOrder.find(f.state, "test").reserved_gold = 4
+	Purses.set_aside(f.state, "a promise", 4)
 	assert_eq(Purses.available_gold(f.state), 6)
 	assert_eq(BattleEvents.choose(f.repo, f.state, event.token, "rally").status, "invalid")
-	f.state.battle_orders.clear()
+	Purses.let_go(f.state, "a promise")
 	Regiment.edit_of(f.state, f.code).morale = 96
 	var result := BattleEvents.choose(f.repo, f.state, event.token, "rally")
 	assert_eq(result.status, "accepted")
@@ -379,9 +379,9 @@ func test_a_day_whose_events_carry_no_place_is_reported_from_the_battle() -> voi
 		f.battle.town = ""
 		f.battle.spot = Battle.Spot.new(Vector2i(480000, 310000))
 		if over:
-			state.battle_records.append(BattleRecord.from_dict(f.battle.to_dict()))
-			state.battle_records[0].battle_id = 430
-			state.battles.clear()
+			state.battle.add_record(BattleRecord.from_dict(f.battle.to_dict()))
+			state.battle.battle_records[0].battle_id = 430
+			Battle.take_off(state, Battle.ids(state))
 		BattleLetters.route(f.repo, state, BattleNews.of_rows([{"kind": "join", "battle_id": 430, "side": "att", "code": f.code},
 			{"kind": "break", "battle_id": 430, "codes": [f.code]}]), [], [])
 		assert_eq(state.post.missives.size(), 1)
@@ -479,7 +479,7 @@ func test_missing_or_captured_target_has_contextual_zero_cost_report_fallback() 
 		match change:
 			"removed": f.state.regiments.erase(f.code)
 			"captured": Regiment.edit_of(f.state, f.code).tie.captured = true
-			"battle_ended": f.state.battles.clear()
+			"battle_ended": Battle.take_off(f.state, Battle.ids(f.state))
 		var options := BattleEvents.choices_for(f.repo, f.state, BattleEvent.find(f.state, event.token))
 		var legal: Array = options.filter(func(option: DecisionView.Option) -> bool: return option.legal)
 		assert_eq(options.size(), 1, change + " projects only the terminal report")

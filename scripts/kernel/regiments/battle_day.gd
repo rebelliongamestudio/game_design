@@ -24,13 +24,13 @@ static func prepare_day(repo: DataRepository, state: GameState) -> Array[BattleN
 
 ## Non-interactive battle arithmetic helper. The game uses TickEngine's
 ## transaction and confirms all contacts before invoking step.
-static func settle_day(repo: DataRepository, state: GameState) -> Array[BattleNews]:
+static func _settle_day(repo: DataRepository, state: GameState) -> Array[BattleNews]:
 	if state.day_resolution != null:
 		return []  # an active daily transaction exclusively owns battle stepping
 	var events := prepare_day(repo, state)
-	var order: Array = state.battles.map(func(b: Battle) -> int: return b.id)
+	var order := Battle.ids(state)
 	order.sort()
-	for id: int in order:
+	for id in order:
 		var result := BattleSystem.step_battle(repo, state, id)
 		if not result.is_ok():
 			var failed := BattleNews.new(BattleNews.ERROR, id)

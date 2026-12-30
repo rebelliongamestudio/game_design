@@ -90,11 +90,11 @@ func test_its_pay_is_three_times_a_soldiers_wherever_it_stands() -> void:
 	var rule := data.companies[FOOT]
 	@warning_ignore("integer_division")
 	var common := rule.men * data.noble_quality["commoner"].wage_per_1000_per_month / 1000
-	assert_eq(Companies.month_gold(data, rule), 3 * common)
+	assert_eq(Companies._month_gold(data, rule), 3 * common)
 	var code := __come()
 	assert_eq(ArmyPay.month_of_each(data, s)[code].here, 3 * common, "at the capital, the crown's own land")
 	assert_eq(ArmyPay.month_of_each(data, s)[code].at_home, 3 * common, "it has no home")
-	for idle in IdleRegiments.of(data, s):
+	for idle in IdleRegiments._of(data, s):
 		assert_ne(idle.code, code)
 
 
@@ -102,7 +102,7 @@ func test_the_offer_says_both_costs() -> void:
 	for offer in Companies.offers(data):
 		var rule := data.companies[String(offer.request.params["company"])]
 		assert_eq(offer.label["params"]["gold"], Msg.grouped(rule.gold))
-		assert_eq(offer.label["params"]["month"], Msg.grouped(Companies.month_gold(data, rule)))
+		assert_eq(offer.label["params"]["month"], Msg.grouped(Companies._month_gold(data, rule)))
 
 
 func test_one_company_serves_at_a_time() -> void:
@@ -133,10 +133,10 @@ func test_a_month_short_of_pay_brings_the_captains_warning_and_the_next_one_the_
 	assert_eq(s.regiments[code].house_service.owed_months, 1)
 	assert_has(__letters(), "letter.title.company_unpaid")
 	Companies.step_day(data, s)
-	assert_true(s.army.companies[FOOT].lasts(), "it has the month to be paid in")
+	assert_true(s.army.companies[FOOT]._lasts(), "it has the month to be paid in")
 	__month(0.0)
 	Companies.step_day(data, s)
-	assert_false(s.army.companies[FOOT].lasts())
+	assert_false(s.army.companies[FOOT]._lasts())
 	assert_eq(s.army.companies[FOOT].left_why, CompanyService.UNPAID)
 	assert_eq(ArmySystem.living_count(data, s, code), 0)
 	assert_eq(s.regiments[code].house_service.owed, 0, "nothing is owed to one that has gone")
@@ -150,7 +150,7 @@ func test_a_month_short_of_pay_brings_the_captains_warning_and_the_next_one_the_
 func test_the_captain_names_the_day_it_goes() -> void:
 	var code := __come()
 	for month in 2:
-		assert_true(s.army.companies[FOOT].lasts())
+		assert_true(s.army.companies[FOOT]._lasts())
 		for i in Calendar.DAYS_PER_TICK:
 			ArmyPay.step_day(data, s)
 		s.metrics["treasury"] = -1000000.0
@@ -168,7 +168,7 @@ func test_paid_in_time_it_stays() -> void:
 	__month(0.0)
 	__month(100000.0)
 	Companies.step_day(data, s)
-	assert_true(s.army.companies[FOOT].lasts())
+	assert_true(s.army.companies[FOOT]._lasts())
 	assert_does_not_have(__letters(), "letter.title.company_left")
 
 
@@ -178,7 +178,7 @@ func test_sent_away_it_is_paid_to_the_day_and_may_come_again() -> void:
 		ArmyPay.step_day(data, s)
 	var due := Companies.farewell_gold(data, s)
 	@warning_ignore("integer_division")
-	assert_eq(due, Companies.month_gold(data, data.companies[FOOT]) / 3, "ten days of thirty")
+	assert_eq(due, Companies._month_gold(data, data.companies[FOOT]) / 3, "ten days of thirty")
 	assert_eq(Companies.farewell(data, s, code).label["params"]["gold"], Msg.grouped(due))
 	var gold := float(s.metrics["treasury"])
 	assert_true(orders.execute(ActionRequest.make(Companies.DISMISS, {}), s).ok)

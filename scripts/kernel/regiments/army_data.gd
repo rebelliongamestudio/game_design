@@ -20,7 +20,7 @@ var army_group_next_id := 0
 var army_group_log: Array[Change.Entry] = []
 ## Kingdom code -> grievance points the crown's foraging has stored there.
 var grievance: Dictionary[String, int] = {}
-## What was told or done once this month, by its key -> the month (ArmyConduct.mark_once).
+## What was told or done once this month, by its key -> the month (ArmyConduct._mark_once).
 var conduct_marks: Dictionary[String, int] = {}
 
 

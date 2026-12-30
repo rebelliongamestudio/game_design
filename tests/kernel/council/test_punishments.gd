@@ -170,7 +170,7 @@ func test_one_the_enemy_holds_is_not_punished() -> void:
 
 ## The raiders' main host lies in siege before the town the regiment `code` holds.
 func __besiege(one: GameState, code: String) -> void:
-	var town := HouseLevies.home_town(data, one, code)
+	var town := HouseLevies._home_town(data, one, code)
 	var at := Play.town_m(data, town)
 	var host := Play.host(data, "main")
 	Play.place(data, one, code, at, ArmySystem.ORDER_GARRISON)

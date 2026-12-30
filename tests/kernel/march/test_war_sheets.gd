@@ -20,13 +20,13 @@ func test_every_sheet_is_a_graticule_cell_grown_by_the_collar() -> void:
 		var cell: Rect2 = s["cell"]
 		assert_eq(cell, MapCoords.cell_rect(repo, Vector2i(int(s["col"]), int(s["row"])), deg))
 		assert_eq(s["rect"], cell.grow(collar))
-		assert_eq(String(s["id"]), WarSheets.id_of(int(s["col"]), int(s["row"])))
+		assert_eq(String(s["id"]), WarSheets._id_of(int(s["col"]), int(s["row"])))
 
 
 func test_ids_are_column_letters_and_row_numbers_from_the_north_west() -> void:
-	assert_eq(WarSheets.id_of(0, 0), "A1")
-	assert_eq(WarSheets.id_of(3, 3), "D4")
-	assert_eq(WarSheets.id_of(17, 8), "R9")
+	assert_eq(WarSheets._id_of(0, 0), "A1")
+	assert_eq(WarSheets._id_of(3, 3), "D4")
+	assert_eq(WarSheets._id_of(17, 8), "R9")
 
 
 func test_columns_past_z_are_lettered_like_a_ledger() -> void:
@@ -36,8 +36,8 @@ func test_columns_past_z_are_lettered_like_a_ledger() -> void:
 	assert_eq(MapCoords.column_letters(35), "AJ")
 	assert_eq(MapCoords.column_letters(51), "AZ")
 	assert_eq(MapCoords.column_letters(52), "BA")
-	assert_eq(WarSheets.id_of(26, 0), "AA1")
-	assert_eq(WarSheets.id_of(35, 17), "AJ18")
+	assert_eq(WarSheets._id_of(26, 0), "AA1")
+	assert_eq(WarSheets._id_of(35, 17), "AJ18")
 
 
 func test_only_cells_with_land_are_sheets_and_every_land_cell_is_on_one() -> void:
@@ -108,7 +108,7 @@ func test_the_place_names_sheet_square_and_degrees() -> void:
 
 func test_neighbours_are_the_grid_cells_beside_it() -> void:
 	var cells := {Vector2i(1, 1): 0, Vector2i(2, 1): 1, Vector2i(1, 0): 2}
-	assert_eq(WarSheets.grid_neighbours(cells, Vector2i(1, 1)), {"e": 1, "n": 2})
+	assert_eq(WarSheets._grid_neighbours(cells, Vector2i(1, 1)), {"e": 1, "n": 2})
 
 
 func test_the_series_is_cut_at_ten_degrees_and_its_ids_are_unique() -> void:

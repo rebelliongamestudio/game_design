@@ -144,7 +144,7 @@ func test_the_gates_open_the_same_day_and_the_garrison_leaves() -> void:
 	assert_eq(MapOwnership.town_holder(repo, state, town), repo.resolve_realm("player_realm"))
 	assert_true(state.prisoner_batches.is_empty(), "nobody is taken")
 	assert_false(inside.is_empty())
-	assert_true(state.battles.is_empty(), "nobody falls on those who leave")
+	assert_true(state.battle.battles.is_empty(), "nobody falls on those who leave")
 
 
 func test_the_town_taken_the_besiegers_camp_is_gone_and_leaves_nothing() -> void:
@@ -405,6 +405,6 @@ func test_while_help_still_fights_the_gates_stay_shut() -> void:
 	var help: String = Play.land_regiments(repo, 200)[0]
 	Play.place(repo, state, help, Play.town_m(repo, town), ArmySystem.ORDER_GARRISON)
 	var foe: String = EnemyHost.regiments_of(state, main)[0]
-	state.battles.append(Battle.from_dict({"id": 990, "att": {"units": [help]}, "def": {"units": [foe]}, "town": "", "place_x_m": 0, "place_y_m": 0}))
+	state.battle.add_battle(Battle.from_dict({"id": 990, "att": {"units": [help]}, "def": {"units": [foe]}, "town": "", "place_x_m": 0, "place_y_m": 0}))
 	assert_false(SiegeTerms._day(repo, state, _id(), "siege_", main, []))
 	assert_true(state.siege.sieges[_id()].has_agreed(), "it is neither off nor due")

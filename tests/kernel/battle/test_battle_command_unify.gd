@@ -25,10 +25,12 @@ func _fixture(a_skill := 5, b_skill := 7) -> Dictionary:
 		"place_x_m": 0, "place_y_m": 0, "parley": {"battle_id": 1, "agreed": {}, "parties": {"att": [f1], "def": [p1]}}})
 	var b2 := Battle.from_dict({"id": 2, "att": {"units": [p2]}, "def": {"units": [f2]}, "rounds": 3, "start_day": 3, "town": "",
 		"place_x_m": 80, "place_y_m": 0, "parley": {"battle_id": 2, "agreed": {}, "parties": {"att": [p2], "def": [f2]}}})
-	state.battles.assign([b1, b2])
+	Battle.take_off(state, Battle.ids(state))
+	state.battle.add_battle(b1)
+	state.battle.add_battle(b2)
 	state.tick = 1
 	state.day = 7
-	for b: Battle in state.battles:
+	for b: Battle in state.battle.battles:
 		BattleFormation.ensure(b)
 		BattleReport.enroll(state, b, String(b.att.units[0]), "att")
 		BattleReport.enroll(state, b, String(b.def.units[0]), "def")
@@ -43,8 +45,8 @@ func _fixture(a_skill := 5, b_skill := 7) -> Dictionary:
 
 func _merge(f: Dictionary) -> Battle:
 	BattleMerge.fold_battles(f.repo, f.state, f.b1, f.b2)   # the commander rule, not the contact test, is under test
-	assert_eq(f.state.battles.size(), 1)
-	return f.state.battles[0]
+	assert_eq(f.state.battle.battles.size(), 1)
+	return f.state.battle.battles[0]
 
 func test_better_martial_commander_wins_and_union_row_names_both() -> void:
 	var f := _fixture(5, 7)

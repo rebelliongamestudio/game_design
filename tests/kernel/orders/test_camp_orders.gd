@@ -34,7 +34,7 @@ func __ground(steep: bool) -> Vector2i:
 		for step in 24:
 			var at := centre + Vector2i((Vector2.from_angle(TAU * step / 24.0) * ring * 5000.0).round())
 			var px := MapCoords.metres_to_pack(data, at)
-			if MapEconomy.contains_land(data, px) and CampSystem.too_steep(data, at) == steep \
+			if MapEconomy.contains_land(data, px) and CampSystem._too_steep(data, at) == steep \
 					and not data.burgs.values().any(func(b: Burg) -> bool: return b.at.distance_to(px) < 6.0):
 				return at
 	fail_test("no such place")
@@ -119,9 +119,9 @@ func test_one_that_finds_steep_ground_writes_that_it_has_no_camp() -> void:
 func test_who_is_refused_a_camp() -> void:
 	__encamp(code)
 	assert_eq(__why(CampOrders.PITCH, code), "order.refused.camp_stands")
-	s.battles.append(Battle.from_dict({"id": 1, "att": {"units": ["foe"]}, "def": {"units": [other]}}))
+	s.battle.add_battle(Battle.from_dict({"id": 1, "att": {"units": ["foe"]}, "def": {"units": [other]}}))
 	assert_eq(__why(CampOrders.PITCH, other), "order.refused.camp_in_battle")
-	s.battles.clear()
+	Battle.take_off(s, Battle.ids(s))
 	Regiment.edit_of(s, other).militia_town = String(data.burgs.keys()[0])
 	assert_eq(__why(CampOrders.PITCH, other), "order.refused.militia_stays")
 	Regiment.edit_of(s, other).militia_town = ""
@@ -195,7 +195,7 @@ func test_who_cannot_drill_alone() -> void:
 	orders.execute(__order(CampOrders.DRILL, code), s)
 	assert_eq(s.regiments[code].training, int(data.bal("drill_training_most")))
 	__encamp(other)
-	s.battles.append(Battle.from_dict({"id": 1, "att": {"units": ["foe"]}, "def": {"units": [other]}}))
+	s.battle.add_battle(Battle.from_dict({"id": 1, "att": {"units": ["foe"]}, "def": {"units": [other]}}))
 	assert_eq(__why(CampOrders.DRILL, other), "order.refused.camp_in_battle")
 	assert_eq(__why(CampOrders.DRILL, "nobody"), "order.refused.no_regiment")
 

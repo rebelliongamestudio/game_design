@@ -8,7 +8,7 @@ extends RefCounted
 ## `waypoints` (pack px, along the curve it would walk) starting on
 ## `start_day` (today when -1) under the load `carry` (days; -1 its own):
 ## the march walked day by day exactly as march_day will walk it
-## (ArmyMarch.march_one), each day on the ground and in the weather where the column
+## (ArmyMarch._march_one), each day on the ground and in the weather where the column
 ## then stands — the weather is a seeded function of the day, so the figure
 ## is the day it will arrive, unless it meets a foe or a friend on the march.
 ## A regiment of the crown goes round its own side's camps (MarchGround.camps_beside). 0 for a regiment that cannot move. `max_days` >= 0
@@ -25,7 +25,7 @@ static func march_days_between(repo: DataRepository, state: GameState, code: Str
 	var b := MapCoords.pack_to_metres(repo, to)
 	if a == b and waypoints.is_empty():
 		return 0
-	if not Units.may_withdraw(state, code):
+	if not Battle.may_withdraw(state, code):
 		return __days_cap(repo, max_days)   # its battle keeps it: no day of the walk moves it
 	var entry := Regiment.from_dict({"x_m": a.x, "y_m": a.y, "dest_x_m": b.x, "dest_y_m": b.y,
 		"order": ArmySystem.ORDER_MARCH})
@@ -69,7 +69,7 @@ static func __days_walking(repo: DataRepository, state: GameState, code: String,
 	var cap := __days_cap(repo, max_days)
 	var ground: MarchGround = MarchGround.camps_beside(repo, state, code) if state != null and state.regiments.has(code) else null
 	for n in range(1, cap + 1):
-		var walked := ArmyMarch.march_one(repo, state, code, entry, day + n - 1, ground)
+		var walked := ArmyMarch._march_one(repo, state, code, entry, day + n - 1, ground)
 		way.append(entry.at())
 		if walked.arrived:
 			return n

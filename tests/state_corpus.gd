@@ -33,7 +33,7 @@ static func build(name: String) -> GameState:
 			var engine := TickEngine.new(repo)
 			for i in 5:
 				engine.resolve_day(s)
-				if not s.battles.is_empty():
+				if not s.battle.battles.is_empty():
 					break
 			return s
 		"paused_day":

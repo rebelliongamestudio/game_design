@@ -29,7 +29,7 @@ func before_each() -> void:
 	state.tick = 5
 	for t in range(0, 12):
 		state.tick = t
-		if Forage.season_permille(repo, state) == 1000:
+		if Forage._season_permille(repo, state) == 1000:
 			break
 	state.day = 1
 	SuiteData.grow_again(state)
@@ -308,7 +308,7 @@ func before_each_reset_for_mirror() -> void:
 	state.tick = 5
 	for t in range(0, 12):
 		state.tick = t
-		if Forage.season_permille(repo, state) == 1000:
+		if Forage._season_permille(repo, state) == 1000:
 			break
 	state.day = 1
 	for c: String in state.regiments:
