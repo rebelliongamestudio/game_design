@@ -71,7 +71,7 @@ func _arrive(s: GameState, kind: String, id: String, at: Vector2i) -> String:
 	for c: String in HostMind.regiments_of(s, main):
 		Play.place(repo, s, c, at, ArmySystem.ORDER_STANDBY)
 	var mind: HostMind = s.ai_hosts[main]
-	mind.mode = HostMind.MODE_ADVANCE
+	HostIntent.turn(repo, s, main, HostMind.MODE_ADVANCE, "test")
 	mind.target_kind = kind
 	mind.target_id = id
 	return main

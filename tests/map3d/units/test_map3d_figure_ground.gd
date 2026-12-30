@@ -35,7 +35,7 @@ func _piece(yaw: float) -> Map3DPiece:
 	piece.build.slots = slots
 	piece.build.height_m = 1.8
 	piece.build.extent = Vector2(4.5, 4.5)
-	Map3DUnitRig.seat(repo, _hill, piece, Vector2(100.0, 50.0), yaw, 2.0)  # no "figs" yet: the bare plane
+	Map3DUnitRig.seat(_hill, piece, Vector2(100.0, 50.0), yaw, 2.0)  # no "figs" yet: the bare plane
 	piece.build.figs = figs
 	return piece
 
@@ -83,7 +83,7 @@ func test_planted_after_a_lag_offset_still_on_the_ground() -> void:
 
 func test_seat_plants_the_figures_of_a_piece_that_has_them() -> void:
 	var piece := _piece(0.7)
-	Map3DUnitRig.seat(repo, _hill, piece, Vector2(100.0, 50.0), 0.7, 2.0)
+	Map3DUnitRig.seat(_hill, piece, Vector2(100.0, 50.0), 0.7, 2.0)
 	var clear := 1.8 * 2.0 * LookTables.number("map3d_unit_seat_clear") - LookTables.number("map3d_unit_sink_m")
 	for gap: float in _feet_over_ground(piece):
 		assert_almost_eq(gap, clear, 0.002)

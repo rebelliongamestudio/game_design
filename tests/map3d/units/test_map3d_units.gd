@@ -25,14 +25,14 @@ func _rule() -> void:
 func test_a_piece_is_its_ref_px_at_the_opening_distance() -> void:
 	_rule()
 	# 20 px x 25000 x 7.67063e-4 = 383.53 m
-	assert_almost_eq(Map3DUnits.height_m(repo, 45.0, 1080.0, 25000.0), 383.53, 0.05)
+	assert_almost_eq(Map3DUnits.height_m(45.0, 1080.0, 25000.0), 383.53, 0.05)
 
 
 func test_a_piece_is_one_world_height_at_every_zoom() -> void:
 	# No distance goes in: close in or far out the same miniature, so its size
 	# on screen follows the zoom exactly — 100 px at 5 km, 625 px at 800 m.
 	_rule()
-	var h := Map3DUnits.height_m(repo, 45.0, 1080.0, 25000.0)
+	var h := Map3DUnits.height_m(45.0, 1080.0, 25000.0)
 	assert_almost_eq(h / Map3DGeometry.metres_per_pixel(5000.0, 45.0, 1080.0), 100.0, 0.01)
 	assert_almost_eq(h / Map3DGeometry.metres_per_pixel(800.0, 45.0, 1080.0), 625.0, 0.01)
 
@@ -40,8 +40,8 @@ func test_a_piece_is_one_world_height_at_every_zoom() -> void:
 func test_the_window_height_does_not_change_a_pieces_world_size() -> void:
 	# ref_m grows with the view (distance_for_bar), so px x metres-per-px cancels.
 	_rule()
-	assert_almost_eq(Map3DUnits.height_m(repo, 45.0, 2160.0, 50000.0),
-		Map3DUnits.height_m(repo, 45.0, 1080.0, 25000.0), 0.01)
+	assert_almost_eq(Map3DUnits.height_m(45.0, 2160.0, 50000.0),
+		Map3DUnits.height_m(45.0, 1080.0, 25000.0), 0.01)
 
 
 ## A COURIER's mark by a rider's own px (a regiment piece has no mark):
@@ -92,18 +92,18 @@ func test_a_piece_walks_from_its_start_to_its_end() -> void:
 
 func test_the_scale_is_that_height_over_the_models_own() -> void:
 	var fov := LookTables.number("map3d_fov_deg")
-	var want := Map3DUnits.height_m(repo, fov, 1080.0, 25000.0)
-	assert_almost_eq(Map3DUnits.scale_for(repo, fov, 1080.0, 25000.0, 2.0), want / 2.0, 0.0001)
-	assert_eq(Map3DUnits.scale_for(repo, fov, 1080.0, 25000.0, 0.0), 1.0,
+	var want := Map3DUnits.height_m(fov, 1080.0, 25000.0)
+	assert_almost_eq(Map3DUnits.scale_for(fov, 1080.0, 25000.0, 2.0), want / 2.0, 0.0001)
+	assert_eq(Map3DUnits.scale_for(fov, 1080.0, 25000.0, 0.0), 1.0,
 		"a model with no height is left alone rather than scaled by infinity")
 
 
 func test_an_arm_can_stand_bigger_than_the_rest() -> void:
 	# army_art's size multiplies the drawn height; 1 leaves a piece as it was.
 	var fov := LookTables.number("map3d_fov_deg")
-	var one := Map3DUnits.scale_for(repo, fov, 1080.0, 25000.0, 2.0)
-	assert_almost_eq(Map3DUnits.scale_for(repo, fov, 1080.0, 25000.0, 2.0, 1.5), one * 1.5, 0.0001)
-	assert_almost_eq(Map3DUnits.scale_for(repo, fov, 1080.0, 25000.0, 2.0, 1.0), one, 0.0001)
+	var one := Map3DUnits.scale_for(fov, 1080.0, 25000.0, 2.0)
+	assert_almost_eq(Map3DUnits.scale_for(fov, 1080.0, 25000.0, 2.0, 1.5), one * 1.5, 0.0001)
+	assert_almost_eq(Map3DUnits.scale_for(fov, 1080.0, 25000.0, 2.0, 1.0), one, 0.0001)
 
 
 func test_a_marching_piece_faces_its_heading() -> void:

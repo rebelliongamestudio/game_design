@@ -1,0 +1,128 @@
+class_name CourtData
+extends SubjectData
+## What the council keeps of a reign: the king's promises, the quarrel that waits for his ruling, the inquiry under
+## way, whom he has heard this month, how the chapter's stories stand, and what is remembered of his deeds.
+
+## The orders the king has promised, in the order he promised them.
+var promises: Array[RoyalPromise] = []
+## Two ministers fallen out over what the king did, until he rules (CouncilDebates); null for none.
+var debate: CouncilDebate = null
+## The one person the Spymaster is looking into (Inquiries); null for nobody.
+var inquiry: Inquiry = null
+## Who has been heard on the matters of the last month closed: the ministers one by one, or with `heard_all` the
+## whole council.
+var heard_ids: Array[String] = []
+var heard_all := false
+## The chapter's stories (ChapterArcs): arc_id -> ChapterArc. A story none of whose
+## endings has begun to hold has no record.
+var arcs: Dictionary[String, ChapterArc] = {}
+## The phase of the council's help the king keeps whatever the month is (CouncilPhase), "" when it
+## follows the months.
+var council_phase_kept := ""
+@export_group(UNLESS_AT_REST)
+## What the king did that no record dates, an arrest, an exile or a fact of the story (Deeds).
+var deeds: Array[Change.Entry] = []
+## What his councillors have said since of any deed of his (Remarks): a line is about the deed, its `source` who
+## spoke, its reason the words.
+var remarks: Array[Change.Entry] = []
+
+
+func _new_part(field: String) -> StateRecord:
+	return CouncilDebate.new() if field == "debate" else Inquiry.new()
+
+
+# --- The king's word ---------------------------------------------------------------
+
+func promise(given: RoyalPromise) -> void:
+	_add(promises, given)
+
+
+## The promise at `at` of the list is settled, kept or broken (RoyalPromise).
+func settle_promise(at: int, how: String) -> RoyalPromise:
+	var settled := _edit_at(promises, at) as RoyalPromise
+	settled.status = how
+	return settled
+
+
+# --- What waits for an answer ------------------------------------------------------
+
+func open_debate(quarrel: CouncilDebate) -> void:
+	debate = _noted(quarrel) as CouncilDebate
+
+
+func close_debate() -> void:
+	touch()
+	debate = null
+
+
+func begin_inquiry(into: Inquiry) -> void:
+	inquiry = _noted(into) as Inquiry
+
+
+func end_inquiry() -> void:
+	touch()
+	inquiry = null
+
+
+# --- The council's month -----------------------------------------------------------
+
+## The ministers `ids` have been heard; with `all`, the whole council.
+func hear(ids: Array[String], all := false) -> void:
+	touch()
+	for id in ids:
+		if not id in heard_ids:
+			heard_ids.append(id)
+	heard_all = heard_all or all
+
+
+## A new month's matters: nobody has been heard on them.
+func hear_anew() -> void:
+	touch()
+	heard_ids.clear()
+	heard_all = false
+
+
+func keep_phase(phase: String) -> void:
+	touch()
+	council_phase_kept = phase
+
+
+# --- What is remembered ------------------------------------------------------------
+
+## The record of the story `arc`, to be written; made with the first.
+func story(arc: String) -> ChapterArc:
+	if not arcs.has(arc):
+		_put(arcs, arc, ChapterArc.new())
+	return _edit(arcs, arc) as ChapterArc
+
+
+func note_deed(entry: Change.Entry) -> void:
+	_add(deeds, entry)
+
+
+func note_remark(entry: Change.Entry) -> void:
+	_add(remarks, entry)
+
+
+## The last remark was not heard, so it was never made.
+func take_back_remark() -> void:
+	touch()
+	remarks.pop_back()
+
+
+# --- Saving ------------------------------------------------------------------------
+
+## The save has `{}` for a debate or an inquiry there is none of, and its stories plain.
+func save_into(saved: Dictionary) -> void:
+	super(saved)
+	for field: String in ["debate", "inquiry"]:
+		if get(field) == null:
+			saved[field] = {}
+	saved["arcs"] = save_table(arcs)
+
+
+func load_from(saved: Dictionary) -> void:
+	var own := saved.duplicate()
+	own.erase("arcs")
+	super(own)
+	load_table(GameState.whole(saved.get("arcs", {})), arcs)

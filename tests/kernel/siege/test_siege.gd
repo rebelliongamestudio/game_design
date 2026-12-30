@@ -70,7 +70,7 @@ func _besiege(s: GameState, host: String, garrison: Array) -> String:
 	for c: String in HostMind.regiments_of(s, host):
 		_place(s, c, at, ArmySystem.ORDER_GARRISON)
 	var mind: HostMind = s.ai_hosts[host]
-	mind.mode = "SIEGE"
+	HostIntent.turn(repo, s, host, "SIEGE", "test")
 	mind.target_kind = "town"
 	mind.target_id = town
 	EnemyHostMarch.ensure_deployments(repo, s)
@@ -220,7 +220,7 @@ func test_a_besieged_garrison_is_fed_only_by_its_town() -> void:
 	s.town_stock.erase(town)
 	Regiment.edit_of(s, g).supplies = 0
 	var free := SuiteData.reloaded(s)
-	free.ai_hosts[main].mode = "ADVANCE"
+	HostIntent.turn(repo, free, main, "ADVANCE", "test")
 	assert_true(SiegeGround.besieged(repo, s, town))
 	assert_false(SiegeGround.besieged(repo, free, town))
 	SupplyLines.day_step(repo, free)
@@ -608,7 +608,7 @@ func test_other_hosts_skip_an_occupied_town() -> void:
 	var town := _besiege(s, main, [g])
 	for c: String in HostMind.regiments_of(s, raiders):
 		_place(s, c, _town_m(town) + Vector2i(1000, 0), ArmySystem.ORDER_GARRISON)
-	s.ai_hosts[raiders].mode = "ADVANCE"
+	HostIntent.turn(repo, s, raiders, "ADVANCE", "test")
 	var ids := func() -> Array:
 		return EnemyTargets.candidates(repo, s, raiders).map(func(c: Dictionary) -> String: return String(c["id"]))
 	assert_true(town in ids.call(), "the town is a candidate before it falls")
@@ -627,7 +627,7 @@ func test_no_double_capture_and_no_siege_after_loss() -> void:
 	var manor_moves := s.manor_log.size()
 	assert_gt(manor_moves, 0)
 	assert_null(SiegeSystem.capture(repo, s, main), "a town taken is not taken twice")
-	s.ai_hosts[main].mode = "SIEGE"           # even a host put back to the siege
+	HostIntent.turn(repo, s, main, "SIEGE", "test")   # even a host put back to the siege
 	HostSieges.settle_day(repo, s, Play.storm_won(repo, s, town))
 	assert_eq(s.manor_log.size(), manor_moves, "no manor moves twice")
 	# a town lost some other way mid-siege: no siege, no capture
@@ -653,7 +653,7 @@ func test_a_host_whose_town_goes_over_to_the_rebels_looks_for_another() -> void:
 	var town := _besiege(s, main, [String(_town_and_garrison(s)[1])])
 	for c: String in HostMind.regiments_of(s, reserve):
 		_place(s, c, _town_m(town), ArmySystem.ORDER_GARRISON)
-	HostMind.edit_of(s, reserve).enter("SIEGE", false)
+	HostIntent.turn(repo, s, reserve, "SIEGE", "test")
 	HostMind.edit_of(s, reserve).aim("town", town)
 	SiegeOpening.ensure_for(repo, s, main)
 	SiegeOpening.ensure_for(repo, s, reserve)
@@ -767,7 +767,7 @@ func test_lifted_siege_leaves_no_record() -> void:
 	assert_eq(_of(ev, "siege_lifted").size(), 1, "the lift is told once")
 	assert_eq(Siege.of_town(s, town), "", "no record is left for the town")
 	assert_null(Siege.of_host(s, main))
-	s.ai_hosts[main].mode = "SIEGE"
+	HostIntent.turn(repo, s, main, "SIEGE", "test")
 	SiegeOpening.ensure_for(repo, s, main)
 	assert_eq(Siege.of_town(s, town), "s2", "a new siege opens a fresh record")
 
@@ -1066,7 +1066,7 @@ func _with_reserve(s: GameState) -> Array:
 	for c: String in HostMind.regiments_of(s, reserve):
 		_place(s, c, _town_m(town), ArmySystem.ORDER_GARRISON)
 	var m: HostMind = s.ai_hosts[reserve]
-	m.mode = "SIEGE"
+	HostIntent.turn(repo, s, reserve, "SIEGE", "test")
 	m.target_kind = "town"
 	m.target_id = town
 	EnemyHostMarch.ensure_deployments(repo, s)
@@ -1109,7 +1109,7 @@ func test_the_siege_follows_the_lead_host() -> void:
 	HostSieges.settle_day(repo, s, [])
 	SiegeSystem.record_of(s, reserve).set_ladders(123)
 	assert_eq(SiegeSystem.record_of(s, reserve).days, 2)
-	s.ai_hosts[main].mode = "SIEGE"           # the main host sits down beside it
+	HostIntent.turn(repo, s, main, "SIEGE", "test")   # the main host sits down beside it
 	var ev := HostSieges.settle_day(repo, s, [])
 	assert_gte(SiegeSystem.record_of(s, main).ladders, 123, "its work goes on")
 	assert_eq(SiegeSystem.record_of(s, main).days, 3, "and its days")
@@ -1505,7 +1505,7 @@ func test_capturing_one_town_does_not_take_a_nearby_towns_manor() -> void:
 	var old_owner := MapManors.owner_of(repo, s, other)
 	var main := _host("main")
 	var mind: HostMind = s.ai_hosts[main]
-	mind.mode = "SIEGE"
+	HostIntent.turn(repo, s, main, "SIEGE", "test")
 	mind.target_kind = "town"
 	mind.target_id = town
 	SiegeOpening.ensure_for(repo, s, main)

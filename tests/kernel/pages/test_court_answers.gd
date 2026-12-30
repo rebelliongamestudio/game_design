@@ -121,7 +121,7 @@ func test_a_debate_and_the_kings_answers() -> void:
 	__run(&"try_execute", [ActionRequest.make("LEVY_RAISE")])
 	__same_debate(false)
 	var rate := int(LawSystem.decreed(data, k.state, "tax_rate"))
-	__run(&"fixture", [func(s: GameState) -> void: s.debate = null])
+	__run(&"fixture", [func(s: GameState) -> void: s.court.close_debate()])
 	__run(&"try_execute", [ActionRequest.make("LAW_SET", {"law": "tax_rate", "value": str(rate + 1)})])
 	__run(&"fixture", [func(s: GameState) -> void:
 		var over := CouncilDebate.new()
@@ -133,14 +133,14 @@ func test_a_debate_and_the_kings_answers() -> void:
 		over.axis = AuthoredPerson.AXES[0]
 		over.since_day = s.law_decree["tax_rate"].day
 		over.label = LawRule.phrase("tax_rate", s.law_decree["tax_rate"].value)
-		s.debate = over])
+		s.court.open_debate(over)])
 	__same_debate(true)
 
 
 func __same_debate(withdraws: bool) -> void:
 	var debate := k.court.debate()
 	assert_not_null(debate)
-	assert_eq(debate.to_dict(), k.state.debate.to_dict())
+	assert_eq(debate.to_dict(), k.state.court.debate.to_dict())
 	var answers := k.court.debate_answers(debate.since_day)
 	assert_eq(__asked(answers), __asked(CouncilDebates.offers(k.state, debate.since_day)))
 	assert_eq(CouncilDebates.can_withdraw(answers), withdraws)
@@ -192,11 +192,11 @@ func test_the_event_before_the_crown() -> void:
 func test_whom_the_king_has_heard() -> void:
 	var marshal := k.court.holder_of("marshal")
 	assert_false(k.court.was_heard(marshal))
-	__run(&"fixture", [func(s: GameState) -> void: s.heard_ids.append(marshal)])
+	__run(&"fixture", [func(s: GameState) -> void: s.court.hear([marshal])])
 	assert_true(k.court.was_heard(marshal))
 	assert_false(k.court.was_heard(k.court.holder_of("steward")))
 	assert_false(k.court.is_heard_out())
-	__run(&"fixture", [func(s: GameState) -> void: s.heard_all = true])
+	__run(&"fixture", [func(s: GameState) -> void: s.court.hear([], true)])
 	assert_true(k.court.is_heard_out())
 	assert_true(k.court.was_heard(k.court.holder_of("steward")), "with the whole council")
 

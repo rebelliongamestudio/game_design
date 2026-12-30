@@ -24,7 +24,7 @@ var _pause_status: Label
 var __dev_tools: DevTools
 var _pause_said := Msg.ok()
 ## The pause menu's row for the council's help. No setting of the player's file: it belongs to the
-## reign and is saved with it (GameState.council_phase_kept).
+## reign and is saved with it (CourtData.council_phase_kept).
 var __council_help: Button
 var __score: MusicScore  ## null until the overlays stand
 ## The design viewport (project.godot window/size): all UI is authored

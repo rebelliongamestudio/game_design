@@ -183,7 +183,7 @@ func __people() -> void:
 
 
 ## The ring on the ground round a selected camp.
-func light(repo: DataRepository, on: bool) -> void:
+func light(on: bool) -> void:
 	if __glow == null and not on:
 		return
 	if __glow == null:

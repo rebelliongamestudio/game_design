@@ -65,7 +65,7 @@ func _occupied() -> Dictionary:
 	for c: String in HostMind.regiments_of(s, main):
 		Play.place(repo, s, c, at, ArmySystem.ORDER_GARRISON)
 	var mind: HostMind = s.ai_hosts[main]
-	mind.mode = "SIEGE"
+	HostIntent.turn(repo, s, main, "SIEGE", "test")
 	mind.target_kind = "town"
 	mind.target_id = town
 	EnemyHostMarch.ensure_deployments(repo, s)
@@ -115,7 +115,7 @@ func test_reserve_leaving_does_not_free_the_town() -> void:
 	var s: GameState = f.s
 	var reserve := Play.host(repo, "reserve")
 	var mind: HostMind = s.ai_hosts[reserve]
-	mind.mode = "HOLD"
+	HostIntent.turn(repo, s, reserve, "HOLD", "test")
 	mind.target_kind = "town"
 	mind.target_id = f.town
 	HostIntent.turn(repo, s, reserve, "WITHDRAW", "test: the reserve goes home")

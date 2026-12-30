@@ -2,7 +2,7 @@ class_name CouncilDebates
 extends RefCounted
 ## Council debates (COUNCIL_SYSTEM.md, "Council debates"): two ministers whom one decision of
 ## the king's moved opposite ways fall out over it, and he rules (DebateRuleOrder).
-## One stands at a time (GameState.debate); after it the council rests for the order's own
+## One stands at a time (CourtData.debate); after it the council rests for the order's own
 ## cooldown. No random number. The lines and what a ruling moves are the `debate_*` rows of
 ## data/council/balance.csv.
 
@@ -14,7 +14,7 @@ const NEITHER := "neither"
 ## The debate that waits for the king, null for none: one whose minister has left the council
 ## is over.
 static func standing(state: GameState) -> CouncilDebate:
-	var debate := state.debate
+	var debate := state.court.debate
 	if debate == null or not __sits(state, debate.favours) or not __sits(state, debate.opposes):
 		return null
 	return debate
@@ -37,7 +37,7 @@ static func open(data: DataRepository, state: GameState, at_rest: bool, order: S
 	if law != "":
 		debate.law = law
 		debate.was = int(law_before) if LawRule.def(data, law).is_range() else law_before
-	state.debate = debate
+	state.court.open_debate(debate)
 	MissiveLog.add(data, state, CouncilLetters.council_debate(debate))
 
 
@@ -114,12 +114,12 @@ static func is_unheard(state: GameState) -> bool:
 ## the month's report. The council then rests as after a ruling, which the caller sees to.
 static func settle_month(data: DataRepository, state: GameState) -> Array[Change.OfRelationship]:
 	var out: Array[Change.OfRelationship] = []
-	if state.debate == null:
+	if state.court.debate == null:
 		return out
 	var debate := standing(state)
 	if debate != null and not is_unheard(state):
 		return out
-	state.debate = null
+	state.court.close_debate()
 	if debate == null:
 		return out
 	for effect in undecided(data, state, debate, "opinion.reason.debate_unheard"):

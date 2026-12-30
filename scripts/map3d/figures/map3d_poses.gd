@@ -20,7 +20,7 @@ var __beats: Dictionary[int, Beat] = {}  ## by the player's instance id
 
 ## After the pieces are placed and their clips picked: poses those whose turn it is. A piece off
 ## the view is not posed; its clips go on from there when it is seen again.
-func step(repo: DataRepository, cam: Map3DCameraView, pieces: Dictionary, delta: float) -> void:
+func step(cam: Map3DCameraView, pieces: Dictionary, delta: float) -> void:
 	for code: String in pieces:
 		var piece: Map3DPiece = pieces[code]
 		if not piece.lag.running:
@@ -39,7 +39,7 @@ func step(repo: DataRepository, cam: Map3DCameraView, pieces: Dictionary, delta:
 
 
 ## The men of the camps in view, as the pieces' figures of their height.
-func step_camps(repo: DataRepository, cam: Map3DCameraView, camps: Array, delta: float) -> void:
+func step_camps(cam: Map3DCameraView, camps: Array, delta: float) -> void:
 	var view := Rect2(Vector2.ZERO, cam.view_size)
 	for camp: Map3DCamp in camps:
 		if camp.anims.is_empty() or cam.camera.is_position_behind(camp.ground()) or not view.intersects(

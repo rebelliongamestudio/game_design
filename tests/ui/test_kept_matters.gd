@@ -18,7 +18,7 @@ func _a_month_with_two_matters() -> Array[String]:
 	session.run(&"next_tick")
 	if session.kernel.state.pending_event != null:
 		session.run(&"apply_event_choice", [session.kernel.state.pending_event.choices[0].choice_id])
-	session.fixture(func(s: GameState) -> void: s.debate = null)
+	session.fixture(func(s: GameState) -> void: s.court.close_debate())
 	var waiting := _waiting()
 	assert_gt(waiting.size(), 1, "two ministers have a matter")
 	return waiting
@@ -75,7 +75,7 @@ func test_a_minister_heard_before_the_save_does_not_wait_after_it() -> void:
 func test_the_next_month_brings_its_own_matters_unheard() -> void:
 	var waiting := _a_month_with_two_matters()
 	session.run(&"mark_matters_heard", [waiting, true])
-	assert_true(session.kernel.state.heard_all)
+	assert_true(session.kernel.state.court.heard_all)
 	session.run(&"next_tick")
-	assert_false(session.kernel.state.heard_all)
-	assert_eq(session.kernel.state.heard_ids, [] as Array[String])
+	assert_false(session.kernel.state.court.heard_all)
+	assert_eq(session.kernel.state.court.heard_ids, [] as Array[String])

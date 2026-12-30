@@ -216,7 +216,7 @@ static func __measure_step(b: Map3DPieceBuild) -> void:
 ## A regiment's piece (piece) from its figure's model (army_models.tres, loaded once
 ## and kept between views) and army_art.csv row, `figures` strong; null for an
 ## empty row, no figures or an arm with no model (a fleet).
-static func of_regiment(repo: DataRepository, seen: UnitSign, figures: int, gap: float) -> Map3DPiece:
+static func of_regiment(seen: UnitSign, figures: int, gap: float) -> Map3DPiece:
 	if seen == null or figures <= 0:
 		return null
 	var model := figure_of(seen)

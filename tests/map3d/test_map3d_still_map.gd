@@ -56,7 +56,7 @@ func _worn(v: Map3DView) -> PackedVector4Array:
 func _anew(v: Map3DView) -> PackedVector4Array:
 	var camera := v._ctx.cam.camera
 	var out := PackedVector4Array()
-	for b in Map3DUnitGround.new().boxes(v._units, v._ctx.repo, Vector2(camera.global_position.x, camera.global_position.z),
+	for b in Map3DUnitGround.new().boxes(v._units, Vector2(camera.global_position.x, camera.global_position.z),
 			v._trees._far_m, 0.0, camera.get_frustum()):
 		out.append(Vector4(b.at.x, b.at.y, b.half.x, b.half.y))
 	return out

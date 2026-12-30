@@ -47,7 +47,7 @@ func test_a_foes_strength_is_the_estimate_in_quarters() -> void:
 		assert_eq(by_estimate.get_or_add(about, known.men), known.men, "two strengths the seers cannot tell apart look the same")
 		assert_eq(known.brought, 1000)
 		assert_false(known.shaken, "the crown does not know a foe's heart")
-		seen[known.men] = Map3DBlock.figures(repo, known.men)
+		seen[known.men] = Map3DBlock.figures(known.men)
 	assert_eq(seen, {1000: 10, 750: 8, 500: 5, 250: 3}, "his block falls by the quarter, as his bar does")
 
 

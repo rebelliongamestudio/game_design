@@ -540,8 +540,7 @@ func __next_tick() -> TickReport:
 func __close_month(report: TickReport) -> void:
 	current_report = report
 	state.month_report = report
-	state.heard_ids.clear()   # a new month's matters, none heard
-	state.heard_all = false
+	state.court.hear_anew()
 	__event(&"month_closed", report)
 
 ## The battle decision the day waits on ({token, kind, battle_id, ...}), or {}
@@ -807,12 +806,11 @@ func __mark_card_seen(card: String) -> bool:
 func __mark_matters_heard(ids: Array, all := false) -> void:
 	if state == null:
 		return
-	var fresh := ids.filter(func(id: Variant) -> bool: return not state.heard_ids.has(String(id)))
-	if fresh.is_empty() and (state.heard_all or not all):
+	var fresh: Array[String] = []
+	fresh.assign(ids.filter(func(id: Variant) -> bool: return not String(id) in state.court.heard_ids))
+	if fresh.is_empty() and (state.court.heard_all or not all):
 		return
-	for id: Variant in fresh:
-		state.heard_ids.append(String(id))
-	state.heard_all = state.heard_all or all
+	state.court.hear(fresh, all)
 	__changed = true
 
 

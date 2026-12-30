@@ -350,7 +350,7 @@ func _besieger(f: Dictionary, town: String, at: Vector2i) -> String:
 			e.y_m = at.y
 			e.order = ArmySystem.ORDER_GARRISON
 			var mind: HostMind = f.state.ai_hosts[host]
-			mind.mode = "SIEGE"
+			HostIntent.turn(f.repo, f.state, host, "SIEGE", "test")
 			mind.aim("town", town)
 			mind.start_deployment(f.state.absolute_day())
 			mind.deployment.complete = true
@@ -367,7 +367,7 @@ func test_a_besieging_host_column_is_not_drawn_off_its_siege() -> void:
 	var besieger := _besieger(f, _town_at(f, true, post), post)
 	BattleContacts.detect_contacts(f.repo, f.state)
 	assert_true(Battle.of(f.state, besieger) == null, "it keeps the siege")
-	for host: String in f.state.ai_hosts: f.state.ai_hosts[host].mode = "ADVANCE"
+	for host: String in f.state.ai_hosts: HostIntent.turn(f.repo, f.state, host, "ADVANCE", "test")
 	BattleContacts.detect_contacts(f.repo, f.state)
 	assert_true(besieger in f.battle.def.units, "with no siege to keep, the same column joins")
 

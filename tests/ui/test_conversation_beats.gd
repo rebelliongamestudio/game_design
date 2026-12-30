@@ -137,7 +137,7 @@ func test_a_remark_ends_its_ministers_matter() -> void:
 	s.tick = 10
 	var said := Change.Entry.of(10, Deeds.standing(data, s)[0].id, "wax_stopped", remark)
 	said.source = "char_steward"
-	ChangeLog.add(s.remarks, said)
+	s.court.note_remark(said)
 	for again in 2:
 		var beats := ConversationBeats.build(r, SuiteData.kernel(data, s))
 		var lines: Array = _beat_of("char_steward", beats).text

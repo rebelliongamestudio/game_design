@@ -516,7 +516,7 @@ func test_the_pause_menu_keeps_the_council_proposing() -> void:
 	assert_eq(row.text, "Council proposes orders: first year")
 	row.pressed.emit()
 	await wait_process_frames(2)
-	assert_eq(session.kernel.state.council_phase_kept, CouncilPhase.GUIDED)
+	assert_eq(session.kernel.state.court.council_phase_kept, CouncilPhase.GUIDED)
 	assert_eq(row.text, "Council proposes orders: always")
 	var status := r.pause_menu().find_child("Status", true, false) as Label
 	assert_eq(status.text, "", "in the first year nothing changes")
@@ -526,7 +526,7 @@ func test_the_pause_menu_keeps_the_council_proposing() -> void:
 	TranslationServer.set_locale("en")
 	row.pressed.emit()
 	await wait_process_frames(2)
-	assert_eq(session.kernel.state.council_phase_kept, "")
+	assert_eq(session.kernel.state.court.council_phase_kept, "")
 	session.fixture(func(s: GameState) -> void: s.tick = 14)
 	row.pressed.emit()
 	await wait_process_frames(2)

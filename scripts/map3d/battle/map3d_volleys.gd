@@ -197,7 +197,7 @@ func step(ctx: Map3DContext, cam: Map3DCameraView, game: Map3DGameView, pieces: 
 	run(shots, delta, running, __tune, ctx.height_at)
 	if is_instance_valid(node):
 		write(node.multimesh, __tune)
-		sound.play_points(ctx.repo, cam.camera, node, sounds)
+		sound.play_points(cam.camera, node, sounds)
 	sounds.clear()
 
 

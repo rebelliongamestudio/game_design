@@ -329,7 +329,7 @@ func test_the_enemys_road_and_camp_are_laid_by_the_news_of_them() -> void:
 	for row in repo.raid_hosts:
 		if row.host_code == main:
 			EnemyAi.spawn(repo, state, row)
-	HostMind.edit_of(state, main).enter(HostMind.MODE_ADVANCE, true)
+	HostIntent.turn(repo, state, main, HostMind.MODE_ADVANCE, "test")
 	for code: String in state.regiments.keys():
 		Regiment.edit_of(state, code).tie.captured = true
 	var camp := EnemyFood.camp_px(repo, state, main)

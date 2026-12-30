@@ -172,8 +172,8 @@ func test_the_save() -> void:
 	Deeds.note(s, Deeds.EXILED, ANSEL, "chaplain")
 	var said := Change.Entry.of(10, "battle:1", Deeds.BATTLE_LOST, Msg.make("words.person", {"character": ANSEL}))
 	said.source = "char_marshal"
-	ChangeLog.add(s.remarks, said)
+	s.court.note_remark(said)
 	var back := SuiteData.reloaded(s)
-	assert_eq(StateRecord.save_list(back.deeds), StateRecord.save_list(s.deeds))
-	assert_eq(StateRecord.save_list(back.remarks), StateRecord.save_list(s.remarks))
+	assert_eq(StateRecord.save_list(back.court.deeds), StateRecord.save_list(s.court.deeds))
+	assert_eq(StateRecord.save_list(back.court.remarks), StateRecord.save_list(s.court.remarks))
 	assert_eq(back.to_dict(), s.to_dict())

@@ -321,7 +321,7 @@ func test_somebody_is_asked_to_the_empty_chair_by_the_seal() -> void:
 		["Ask Queen Victoria · 340 gold", "Ask Lady Corina Ashvale · 290 gold", "Ask Guildmaster Tessa Marden · 240 gold"])
 	assert_true(menu.is_item_disabled(2), "one who thinks ill of the king")
 	assert_string_contains(menu.get_item_tooltip(2), "Tessa")
-	assert_false(__state().heard_all, "a click on the chair does not enter the council")
+	assert_false(__state().court.heard_all, "a click on the chair does not enter the council")
 	var gold: float = __state().metrics["treasury"]
 	menu.id_pressed.emit(0)
 	await wait_process_frames(2)

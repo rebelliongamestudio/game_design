@@ -1,7 +1,7 @@
 class_name CouncilDebate
 extends StateRecord
 ## Two ministers who have fallen out over what the king did, until he rules
-## (GameState.debate, null when none stands). CouncilDebates opens it and takes it off the
+## (CourtData.debate, null when none stands). CouncilDebates opens it and takes it off the
 ## table; between the two it is not written. How it ended is in the reasons on the two
 ## opinions and on the tie between them.
 

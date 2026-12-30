@@ -2,14 +2,14 @@ class_name CouncilPhase
 extends RefCounted
 ## How much the council helps (COUNCIL_SYSTEM.md, "Scaffolding decay"). Which phase it is now is
 ## worked out on each read, from the month and from the one the king keeps
-## (GameState.council_phase_kept).
+## (CourtData.council_phase_kept).
 
 const GUIDED := "guided"
 
 
 ## The phase the council is in now: the one the king keeps, else the last whose month has come.
 static func of(data: DataRepository, state: GameState) -> PhaseRule:
-	var kept := __row(data, state.council_phase_kept)
+	var kept := __row(data, state.court.council_phase_kept)
 	if kept != null:
 		return kept
 	var now := data.council_phases[0]
@@ -28,9 +28,9 @@ static func begins_to_remind(data: DataRepository, state: GameState) -> bool:
 ## The king keeps `phase` whatever the month is, or with "" lets it follow the months. Whether
 ## anything changed; a phase the table does not have changes nothing.
 static func keep(data: DataRepository, state: GameState, phase: String) -> bool:
-	if phase == state.council_phase_kept or (phase != "" and __row(data, phase) == null):
+	if phase == state.court.council_phase_kept or (phase != "" and __row(data, phase) == null):
 		return false
-	state.council_phase_kept = phase
+	state.court.keep_phase(phase)
 	return true
 
 
