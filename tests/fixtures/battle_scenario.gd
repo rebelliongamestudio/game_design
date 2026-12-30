@@ -44,7 +44,7 @@ static func contact(repo: DataRepository, day: int) -> GameState:
 static func formed(second := false) -> Dictionary:
 	var repo := SuiteData.with_standoff(SuiteData.loaded())
 	var s := contact(repo, 10)
-	BattleContacts.detect_contacts(repo, s)
+	BattleContacts._detect_contacts(repo, s)
 	var b: Battle = s.battle.battles[0]
 	if second:
 		var code := String(Play.land_regiments(repo, 400)[2])

@@ -45,7 +45,7 @@ func _arrive(s: GameState, code: String) -> void:
 		if ArmyRoute.order_of(repo, s, code) != ArmySystem.ORDER_MARCH:
 			return
 		ArmyMarch._march_day(repo, s)
-		BattleSystem.settle_stances(s)
+		BattleSystem._settle_stances(s)
 
 
 func test_the_draft_stands_for_a_march_and_a_hold_on_one_courier() -> void:
@@ -92,7 +92,7 @@ func test_in_a_battle_an_arrival_hold_keeps_its_march_link_and_new_stance_order_
 	assert_eq(int(s.regiments[code].hold_after.id), s.post.next_courier_id)
 	assert_eq(s.regiments[code].stance_next, "evade", "the new hold waits for arrival")
 	_arrive(s, code)
-	BattleSystem.settle_stances(s)
+	BattleSystem._settle_stances(s)
 	assert_eq(s.regiments[code].stance, "hold", "the newer arrival hold activates")
 
 
@@ -111,7 +111,7 @@ func test_a_halt_with_a_hold_takes_it_at_once() -> void:
 	assert_false(s.regiments[code].hold_after != null)
 	assert_eq(s.regiments[code].stance_next, "hold")
 	assert_eq(s.regiments[code].facing_deg, 270)
-	BattleSystem.settle_stances(s)
+	BattleSystem._settle_stances(s)
 	assert_eq(s.regiments[code].stance, "hold")
 	_near(ArmyRoute.facing_of(s, code), Vector2(0, -1), "faces north")
 
@@ -164,7 +164,7 @@ func test_a_newer_march_drops_the_hold_and_a_newer_stance_wins() -> void:
 	_deliver(t)
 	actions.execute(ActionRequest.make("ARMY_STANCE", {"regiment": code, "stance": "evade"}), t)
 	_deliver(t)
-	BattleSystem.settle_stances(t)
+	BattleSystem._settle_stances(t)
 	assert_eq(t.regiments[code].stance, "evade")
 	_arrive(t, code)
 	assert_eq(t.regiments[code].stance, "evade", "the newer stance order wins")

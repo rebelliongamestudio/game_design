@@ -34,7 +34,7 @@ func _fixture(protected_source: int, reverse := false) -> Dictionary:
 			"place_x_m": 0, "place_y_m": 0,
 			"parley": {"agreed": agreed, "parties": {"att": att.duplicate(), "def": def.duplicate()}}})
 		BattleFormation.ensure(battle)
-		BattleDeployment.lay_out(repo, state, battle)
+		BattleDeployment._lay_out(repo, state, battle)
 		state.battle.add_battle(battle)
 	BattleMerge.day(repo, state)
 	for side: String in Battle.SIDES:

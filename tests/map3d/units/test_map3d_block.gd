@@ -152,7 +152,7 @@ func test_the_men_walk_into_the_places_of_the_tactic_that_is_weighed() -> void:
 		var code: String = f.att[i]
 		var piece := layer.built_piece(code)
 		var seen := {}
-		for tactic: String in BattleTactics.of_arm(repo, own):
+		for tactic: String in BattleTactics._of_arm(repo, own):
 			layer.weigh({code: tactic}, {})
 			_play(f, layer, 12.0)
 			var middle := __middle(__stood(piece))
@@ -277,7 +277,7 @@ func __blows(f: Dictionary, piece: Map3DPiece, fights: Array[LinePair], seen: Se
 	for group in piece.battle.groups:
 		if String(group.figure.build.anims[0].current_animation).get_file() in strikes:
 			seen.blows[code] = int(seen.blows.get(code, 0)) + 1
-			if BattleEngagement.pair_of(fights, code) == null:
+			if BattleEngagement._pair_of(fights, code) == null:
 				seen.idle.append(code)
 
 
@@ -293,7 +293,7 @@ func __ground(f: Dictionary, layer: Map3DLayerUnits, piece: Map3DPiece, seen: Se
 				var hull := Geometry2D.convex_hull(__stood(foe))
 				for p in __stood(piece):
 					seen.inside += int(hull.size() > 3 and Geometry2D.is_point_in_polygon(p, hull))
-			elif BattleDeployment.formed(f.battle, code) and BattleDeployment.formed(f.battle, other) and f.battle.ground.cells[other]["line"] == f.battle.ground.cells[code]["line"]:
+			elif BattleDeployment._formed(f.battle, code) and BattleDeployment._formed(f.battle, other) and f.battle.ground.cells[other]["line"] == f.battle.ground.cells[code]["line"]:
 				var mine := __span(__stood(piece), across)
 				var theirs := __span(__stood(foe), across)
 				var gap := maxf(theirs.x - mine.y, mine.x - theirs.y)
@@ -374,7 +374,7 @@ func test_a_block_that_loses_men_as_it_closes_keeps_its_commander_clear() -> voi
 	__lead(f)
 	repo.balance["battle_standoff_days"] = 9
 	DrawnUp.draw_up(f)
-	BattleReport.enroll(f.state, f.battle, f.def[0], "def")  # the men it brought
+	BattleReport._enroll(f.state, f.battle, f.def[0], "def")  # the men it brought
 	var layer := _view(f)
 	_play(f, layer, 3.0)
 	repo.balance["battle_standoff_days"] = 1
@@ -461,7 +461,7 @@ func test_a_block_in_reserve_stands_and_does_not_strike() -> void:
 		var layer := _view(f)
 		var seen := _play(f, layer, 8.0)
 		assert_gt(seen.blows.size(), 0, "the line fights")
-		assert_eq(BattleEngagement.pair_of(DrawnUp.pairs(f), bows) == null, held)
+		assert_eq(BattleEngagement._pair_of(DrawnUp.pairs(f), bows) == null, held)
 		var piece := layer.built_piece(bows)
 		var ready := Map3DAnimator.row_of(Map3DTables.all().animation, Map3DSituations.BATTLE_PREFIX + "garrison", piece.build.model).action
 		assert_eq(String(piece.clip.action), ready if held else "ATTACK")

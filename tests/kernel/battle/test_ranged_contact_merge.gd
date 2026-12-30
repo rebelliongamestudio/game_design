@@ -45,7 +45,7 @@ func _fixture(gap := 3300) -> Dictionary:
 	for battle: Battle in state.battle.battles:
 		BattleFormation.ensure(battle)
 		BattleRules.freeze(repo, state, battle)
-		BattleDeployment.choose_ground(repo, state, battle)
+		BattleDeployment._choose_ground(repo, state, battle)
 		battle.ground.deployed_day = state.absolute_day()
 	return {"repo": repo, "state": state, "a": a, "b": b, "p1": p1, "p2": p2, "f1": f1, "f2": f2}
 
@@ -116,7 +116,7 @@ func test_source_terms_protect_actual_cross_battle_target() -> void:
 func test_a_refused_merge_writes_nothing() -> void:
 	var f := _fixture(3401)
 	var before := JSON.stringify(f.state.to_dict())
-	assert_false(BattleMerge.mergeable(f.repo, f.state, f.a, f.b))
+	assert_false(BattleMerge._mergeable(f.repo, f.state, f.a, f.b))
 	assert_eq(JSON.stringify(f.state.to_dict()), before)
 
 

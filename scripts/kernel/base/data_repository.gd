@@ -70,9 +70,9 @@ var army_carry_loads: Array[CarryLoad] = []
 var army_group_names: Array[String] = []
 ## data/army/army_hostile_stances.csv: the stances whose regiments cut supply lines.
 var army_hostile_stances: Array[String] = []
-## How a round can end, by what its eff begins at (BattleRounds.tier_of).
+## How a round can end, by what its eff begins at (BattleRounds._tier_of).
 var battle_outcomes: Array[RoundTier] = []
-## By stance (BattleSystem.stance_rule).
+## By stance (BattleSystem._stance_rule).
 var battle_stances: Dictionary[String, StanceRule] = {}
 ## By clause, in the file's order.
 var parley_clauses: Dictionary[String, ParleyClause] = {}
@@ -81,7 +81,7 @@ var duel_fates: Array[DuelFate] = []
 ## By kind: ransom, exchange, release.
 var prisoner_terms: Dictionary[String, PrisonerTerm] = {}
 var battle_formations: Dictionary[String, FormationRule] = {}
-## By the order's kind (BattleOrders.rule_of).
+## By the order's kind (BattleOrders._rule_of).
 var battle_orders: Dictionary[String, BattleOrderRule] = {}
 var battle_behaviors: Dictionary[String, BattleTaskKind] = {}
 ## In the order they are offered.

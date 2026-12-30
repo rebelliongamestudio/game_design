@@ -6,7 +6,7 @@ extends RefCounted
 ## The ways out of a battle after which a unit is let go for a while (BattleBreak.let_go), as is
 ## whoever leaves with a foe still in contact and whoever leaves a town, whose reach is wider than
 ## a unit's.
-const FLED: Array[String] = ["rout", "retreat", "evade"]
+const __FLED: Array[String] = ["rout", "retreat", "evade"]
 
 
 ## Turning home requests withdrawal while leaving the army exposed in contact.
@@ -17,7 +17,7 @@ static func withdraw_homeward(_repo: DataRepository, state: GameState, _events: 
 				battle.side(side).order = Battle.Order.new("retreat", Msg.make("battle.reason.host_withdraws"))
 
 
-static func mark_rout(repo: DataRepository, state: GameState, battle: Battle, side: String) -> void:
+static func _mark_rout(repo: DataRepository, state: GameState, battle: Battle, side: String) -> void:
 	battle.flight.routed_side = side
 	for code: String in battle.side(side).units:
 		var entry := Regiment.edit_of(state, code)
@@ -25,10 +25,10 @@ static func mark_rout(repo: DataRepository, state: GameState, battle: Battle, si
 			entry.tie.withdrawal_cause = "rout"
 	battle.side(side).order = Battle.Order.new("retreat", Msg.make("battle.reason.collapse"))
 	for code: String in battle.side(side).units:
-		start_retreat(repo, state, code, battle)
+		_start_retreat(repo, state, code, battle)
 
 
-static func stop_withdrawal(state: GameState, code: String) -> void:
+static func _stop_withdrawal(state: GameState, code: String) -> void:
 	var entry := Units.record(state, code)
 	if entry == null:
 		return
@@ -44,13 +44,13 @@ static func stop_withdrawal(state: GameState, code: String) -> void:
 	ArmyRoute.halt(state, code)
 
 
-static func separated(repo: DataRepository, state: GameState, code: String, enemies: Array) -> bool:
+static func _separated(repo: DataRepository, state: GameState, code: String, enemies: Array) -> bool:
 	var reach := int(repo.bal("battle_contact_km") * 1000)
 	return not enemies.any(func(enemy: String) -> bool:
 		return MapCoords.within_m(Units.at_m(repo, state, code), Units.at_m(repo, state, enemy), reach))
 
 
-static func start_retreat(repo: DataRepository, state: GameState, code: String, battle: Battle) -> bool:
+static func _start_retreat(repo: DataRepository, state: GameState, code: String, battle: Battle) -> bool:
 	var entry := Units.record(state, code)
 	if ServiceTerms.of(repo, state, code).breaks_up_when_beaten():
 		# a militia never marches: beaten, it breaks up into its town
@@ -60,13 +60,13 @@ static func start_retreat(repo: DataRepository, state: GameState, code: String, 
 			broken_up.tie.withdrawal_reason = Msg.make("battle.reason.militia_breaks")
 		return false
 	if entry.tie.battle_retreat:
-		return true if entry.order == ArmySystem.ORDER_MARCH else fall_back(repo, state, code, battle)
-	if entry.order != ArmySystem.ORDER_MARCH and not fall_back(repo, state, code, battle):
+		return true if entry.order == ArmySystem.ORDER_MARCH else _fall_back(repo, state, code, battle)
+	if entry.order != ArmySystem.ORDER_MARCH and not _fall_back(repo, state, code, battle):
 		return false
 	entry = Regiment.edit_of(state, code)
 	entry.tie.battle_retreat = true
 	entry.tie.disengaging = 1
-	if SmallForce.harries(battle, code) and entry.tie.withdrawal_cause != "rout":
+	if SmallForce._harries(battle, code) and entry.tie.withdrawal_cause != "rout":
 		return true   # men who harry draw off as they please
 	var loss := int(repo.bal("battle_retreat_morale_loss"))
 	entry.morale = maxi(0, entry.morale - loss)
@@ -87,15 +87,15 @@ static func start_retreat(repo: DataRepository, state: GameState, code: String, 
 ## Why a regiment leaves the battle, "" when it stays: "broken" (no fit man left), "ordered" (a
 ## march order reached it), "evade" (its stance leaves on contact), "retreat" (the odds of its own
 ## fight, `odds` per mille, below its stance's retreat_odds_permille). A unit or a side that broke
-## is on its way out already (BattleBreak, mark_rout).
-static func exit_why(repo: DataRepository, state: GameState, code: String, odds: int) -> String:
+## is on its way out already (BattleBreak, _mark_rout).
+static func _exit_why(repo: DataRepository, state: GameState, code: String, odds: int) -> String:
 	var e := Units.record(state, code)
 	if ArmySystem.fit_count(repo, state, code) <= 0:
 		return "broken"
 	if e.order == ArmySystem.ORDER_MARCH \
 			and CampSystem.can_march(state, code, state.absolute_day()):
 		return "ordered"
-	var stance := BattleSystem.stance_rule(repo, BattleSystem.stance_of(state, code))
+	var stance := BattleSystem._stance_rule(repo, BattleSystem.stance_of(state, code))
 	if stance.retreats_on_contact:
 		return "evade"
 	if odds < stance.retreat_odds_permille:
@@ -106,7 +106,7 @@ static func exit_why(repo: DataRepository, state: GameState, code: String, odds:
 ## Whether a withdrawing unit's march is over where it was bound: at its refuge, or halted before a
 ## unit of its own that camps there and is not itself on the road. Its own is one of its side in the
 ## war or of its realm: a raider's regiment in its peacetime quarters is no foe of the crown's.
-static func at_refuge(repo: DataRepository, state: GameState, code: String) -> bool:
+static func _at_refuge(repo: DataRepository, state: GameState, code: String) -> bool:
 	var entry := Units.record(state, code)
 	if not entry.tie.battle_retreat or entry.order == ArmySystem.ORDER_MARCH:
 		return false
@@ -124,9 +124,9 @@ static func at_refuge(repo: DataRepository, state: GameState, code: String) -> b
 ## nowhere to run is out of the battle where it stands. `odds`: code -> the odds it fought its
 ## round at; one that fought none has no odds to run from. `broke` marks one that broke here: the
 ## day it broke has told so (BattleSystem's `break` event). One to whom an ordinary retreat is closed
-## stays (SmallForce.retreat_refusal). One whom a foe strikes as it sets out (BattlePursuit) is here for the
+## stays (SmallForce._retreat_refusal). One whom a foe strikes as it sets out (BattlePursuit) is here for the
 ## day, however far apart they stand. Each is told of on the bus (UnitLeft).
-static func exits(repo: DataRepository, state: GameState, b: Battle, odds := {}) -> Array[BattleNews.Leaver]:
+static func _exits(repo: DataRepository, state: GameState, b: Battle, odds := {}) -> Array[BattleNews.Leaver]:
 	var left: Array[BattleNews.Leaver] = []
 	for side: String in Battle.SIDES:
 		var keep: Array = []
@@ -135,10 +135,10 @@ static func exits(repo: DataRepository, state: GameState, b: Battle, odds := {})
 		var other := "def" if side == "att" else "att"
 		for code: String in codes:
 			var broken: bool = b.flight.broken.has(code)
-			if not broken and not Msg.is_ok(SmallForce.retreat_refusal(repo, state, b, code)):
+			if not broken and not Msg.is_ok(SmallForce._retreat_refusal(repo, state, b, code)):
 				keep.append(code)
 				continue
-			var why := exit_why(repo, state, code, int(odds.get(code, 1000)))
+			var why := _exit_why(repo, state, code, int(odds.get(code, 1000)))
 			var ordered_off: bool = broken or BattleRounds.unit_action(repo, state, b, code).kind == "retreat"
 			if ServiceTerms.of(repo, state, code).breaks_up_when_beaten() and (why != "" or ordered_off):
 				# a militia leaves no other way: it breaks up where it stands
@@ -148,10 +148,10 @@ static func exits(repo: DataRepository, state: GameState, b: Battle, odds := {})
 				if not Units.record(state, code).tie.withdrawal_cause != "":
 					Regiment.edit_of(state, code).tie.withdrawal_cause = "rout" if broken else ("withdrawn" if EnemyHost.homeward(state, code) else (why if why != "" else "retreat"))
 				var on_its_way := Units.record(state, code).tie.battle_retreat
-				if at_refuge(repo, state, code):
+				if _at_refuge(repo, state, code):
 					ArmyGround.settle(repo, state, code, Units.at_m(repo, state, code))
-				elif (start_retreat(repo, state, code, b) or not broken) and (not separated(repo, state, code, b.side(other).units) \
-						or (not on_its_way and Units.record(state, code).tie.battle_retreat and BattlePursuit.would_be_struck(repo, state, b, code))):
+				elif (_start_retreat(repo, state, code, b) or not broken) and (not _separated(repo, state, code, b.side(other).units) \
+						or (not on_its_way and Units.record(state, code).tie.battle_retreat and BattlePursuit._would_be_struck(repo, state, b, code))):
 					keep.append(code)
 					continue
 				var now := Units.record(state, code)
@@ -163,15 +163,15 @@ static func exits(repo: DataRepository, state: GameState, b: Battle, odds := {})
 				if gone != null:
 					gone.tie.unset("battle_retreat")
 					gone.tie.unset("withdrawal_cause")
-				if ArmySystem.fit_count(repo, state, code) > 0 and (why in FLED or b.town != "" \
-						or not separated(repo, state, code, b.side(other).units)):
+				if ArmySystem.fit_count(repo, state, code) > 0 and (why in __FLED or b.town != "" \
+						or not _separated(repo, state, code, b.side(other).units)):
 					BattleBreak.let_go(repo, state, code, b.side(other).units)
-				BattleLines.release(b, code)
-				BattleReport.leave(state, b, code)
+				BattleLines._release(b, code)
+				BattleReport._leave(state, b, code)
 				left.append(BattleNews.Leaver.new(code, side, why, broken))
 		b.side(side).units.assign(keep)
 	for gone in left:
-		NewsBus.post(repo, state, UnitLeft.of(b, gone))
+		NewsBus.post(repo, state, UnitLeft._of(b, gone))
 	return left
 
 
@@ -179,8 +179,8 @@ static func exits(repo: DataRepository, state: GameState, b: Battle, odds := {})
 ## that lies beyond battle_contact_km of the battle's place (ties to the
 ## earlier town code), round the foes who hold their ground (BattleWayRound); it
 ## halts where it is when there is none. A march it was on is given up (BattleMarch).
-static func fall_back(repo: DataRepository, state: GameState, code: String, b: Battle) -> bool:
-	var bound := BattleMarch.give_up(state, code)
+static func _fall_back(repo: DataRepository, state: GameState, code: String, b: Battle) -> bool:
+	var bound := BattleMarch._give_up(state, code)
 	var place := b.at()
 	var kingdom := Units.realm_of(repo, code, state)
 	var reach := int(round(repo.bal("battle_contact_km") * 1000.0))
@@ -223,8 +223,8 @@ static func fall_back(repo: DataRepository, state: GameState, code: String, b: B
 			stuck.tie.withdrawal_reason = Msg.make("battle.reason.no_safe_destination")
 		return false
 	CampSystem.request_departure(repo, state, code)
-	ArmyRoute.aim_entry(repo, Regiment.edit_of(state, code), best_m, ArmyRoute.is_naval(repo, state, code), BattleWayRound.waypoints(repo, state, b, code, best_m))
-	BattleMarch.gave_up(state, code, bound)
+	ArmyRoute.aim_entry(repo, Regiment.edit_of(state, code), best_m, ArmyRoute.is_naval(repo, state, code), BattleWayRound._waypoints(repo, state, b, code, best_m))
+	BattleMarch._gave_up(state, code, bound)
 	if not Units.is_foe(state, code) and CampSystem.can_march(state, code, state.absolute_day()):
 		# a unit of the crown's leaves its camp and, holding a seat, empties it
 		ArmyGround.leave(repo, state, code)
@@ -241,7 +241,7 @@ static func march_out(repo: DataRepository, state: GameState, code: String, plac
 		return
 	var there := Battle.new()   # the place alone: nobody to keep clear of
 	there.spot = Battle.Spot.new(place_m)
-	fall_back(repo, state, code, there)
+	_fall_back(repo, state, code, there)
 	Regiment.edit_of(state, code).tie.disengaging = 1
 
 

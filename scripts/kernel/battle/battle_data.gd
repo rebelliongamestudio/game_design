@@ -23,12 +23,14 @@ var foe_next_id := 0
 
 # --- The battles -------------------------------------------------------------------
 
+## The number for a new foe or battle: none was given before.
 func next_id() -> int:
 	touch()
 	foe_next_id += 1
 	return foe_next_id
 
 
+## `battle` begins.
 func add_battle(battle: Battle) -> void:
 	_add(battles, battle)
 
@@ -53,6 +55,7 @@ func merge_into(gone: int, into: int) -> void:
 	battle_aliases[str(gone)] = into
 
 
+## The warrant `order` is given.
 func add_order(order: BattleOrder) -> void:
 	_add(battle_orders, order)
 
@@ -62,6 +65,7 @@ func order_to_write(id: String) -> BattleOrder:
 	return _edit_where(battle_orders, func(order: BattleOrder) -> bool: return order.request.id == id) as BattleOrder
 
 
+## What a battle that is over came to.
 func add_record(record: BattleRecord) -> void:
 	_add(battle_records, record)
 
@@ -75,10 +79,12 @@ func tasks_or_new(unit: String) -> UnitTasks:
 	return _edit(unit_tasks, unit) as UnitTasks
 
 
+## The same; null for a unit that was told nothing.
 func tasks_to_write(unit: String) -> UnitTasks:
 	return _edit(unit_tasks, unit) as UnitTasks
 
 
+## `event` was put to a commander.
 func add_event(event: BattleEvent) -> void:
 	_add(battle_events, event)
 

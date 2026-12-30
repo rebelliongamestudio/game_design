@@ -12,7 +12,7 @@ const SEED := 9471
 func _field(att: Array, def: Array) -> Dictionary:
 	var f := Drawn.field(SuiteData.with_standoff(SuiteData.repo()), SEED, att, def, 200)   # no small force (SmallForce)
 	for day: int in 4:
-		if BattleTacticChoice.due(f.repo, f.state, f.battle):
+		if BattleTacticChoice._due(f.repo, f.state, f.battle):
 			break
 		Drawn.next_day(f)
 	var men: Array = f.state.characters.keys()
@@ -89,8 +89,8 @@ func test_the_rest_of_the_battle_may_be_left_to_the_commander() -> void:
 				assert_eq(BattleTacticUse.of(f.battle, f.att[0]), "turtle")
 			for side: String in Battle.SIDES:
 				for code: String in f.battle.side(side).units:
-					BattleReport.enroll(f.state, f.battle, code, side)
-			var record := BattleReport.snapshot(f.repo, f.state, Drawn.ID)
+					BattleReport._enroll(f.state, f.battle, code, side)
+			var record := BattleReport._snapshot(f.repo, f.state, Drawn.ID)
 			assert_eq(BattleReport.for_realm(f.repo, record, String(f.repo.resolve_realm("player_realm"))).quiet, left)
 	var g := _field(["infantry"], ["cavalry"])
 	assert_eq(_choose(g, BattleTacticChoice.LEAVE + "%s=charge" % g.att[0]).status, "invalid")
@@ -190,9 +190,9 @@ func test_horse_of_the_second_line_ride_at_an_open_flank() -> void:
 func test_no_order_changes_a_tactic_but_the_unit_may_still_leave() -> void:
 	var f := _joined(["infantry"], ["infantry"], ["turtle", "advance"])
 	var order := BattleOrder.Request.new("w", Drawn.ID, "att", "attack", 0, {"regiment": f.att[0]})
-	assert_false(Msg.is_ok(BattleOrders.refusal(f.repo, f.state, order)))
+	assert_false(Msg.is_ok(BattleOrders._refusal(f.repo, f.state, order)))
 	order.kind = "retreat"
-	assert_true(Msg.is_ok(BattleOrders.refusal(f.repo, f.state, order)))
+	assert_true(Msg.is_ok(BattleOrders._refusal(f.repo, f.state, order)))
 	var task := {"id": "t", "unit": f.att[0], "battle_id": Drawn.ID, "task": "charge"}
 	assert_false(Msg.is_ok(BattleTaskSystem.refusal_of(f.repo, f.state, task)))
 	assert_true(Msg.is_ok(BattleTaskSystem.refusal_of(f.repo, f.state, task.merged({"task": "retreat"}, true))))
@@ -203,8 +203,8 @@ func test_the_record_names_each_units_tactic_and_the_hint() -> void:
 	_choose(f, "%s=turtle" % f.att[0])
 	for side: String in Battle.SIDES:
 		for code: String in f.battle.side(side).units:
-			BattleReport.enroll(f.state, f.battle, code, side)
-	var record := BattleReport.snapshot(f.repo, f.state, Drawn.ID)
+			BattleReport._enroll(f.state, f.battle, code, side)
+	var record := BattleReport._snapshot(f.repo, f.state, Drawn.ID)
 	assert_eq(Rows.of(record.hint), Rows.of(f.battle.conduct.hint))
 	for unit in record.participants:
 		assert_eq(unit.tactic, f.battle.conduct.tactics[unit.code])
@@ -222,16 +222,16 @@ func test_the_report_tells_every_foes_tactic() -> void:
 	var f := _joined(["infantry"], ["infantry", "cavalry"], ["advance", "turtle", "charge"])
 	for side: String in Battle.SIDES:
 		for code: String in f.battle.side(side).units:
-			BattleReport.enroll(f.state, f.battle, code, side)
+			BattleReport._enroll(f.state, f.battle, code, side)
 	var met: String = f.def[0]
 	var unmet: String = f.def[1]
 	f.battle.conduct.hint = Battle.Hint.from_dict({"by": "", "unit": unmet, "tactic": "raid_rear", "sure": 0})
 	f.battle["rounds"] = 1
-	var fights := BattlePairs.plan(f.battle, [f.att[0], met] as Array[String], [f.att[0]] as Array[String], [] as Array[String])
-	BattleReport.note(f.battle, BattleNews.of_rows([{"kind": "round", "battle_id": Drawn.ID, "pairs": StateRecord.save_list(fights)}]))
-	var end := BattleNews.of_row({"kind": "end", "battle_id": Drawn.ID, "rounds": 1, "why": "", "winner": "", "town": "",
+	var fights := BattlePairs._plan(f.battle, [f.att[0], met] as Array[String], [f.att[0]] as Array[String], [] as Array[String])
+	BattleReport._note(f.battle, BattleNews._of_rows([{"kind": "round", "battle_id": Drawn.ID, "pairs": StateRecord.save_list(fights)}]))
+	var end := BattleNews._of_row({"kind": "end", "battle_id": Drawn.ID, "rounds": 1, "why": "", "winner": "", "town": "",
 		"place_x_m": Drawn.PLACE.x, "place_y_m": Drawn.PLACE.y})
-	BattleReport.snapshot(f.repo, f.state, Drawn.ID)
+	BattleReport._snapshot(f.repo, f.state, Drawn.ID)
 	var seen := MissiveWriter.king_report_payload(f.repo, f.state, [end]).details
 	assert_eq(seen.foe_tactics, ["turtle", "charge"] as Array[String])
 	assert_eq(seen.hint.did, "charge")

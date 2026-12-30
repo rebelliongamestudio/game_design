@@ -101,7 +101,7 @@ func test_failed_round_keeps_day_transaction_at_same_battle() -> void:
 	var defender := Regiment.edit_of(state, "b")
 	defender.x_m = 140
 	defender.y_m = 0
-	BattleDeployment.lay_out(repo, state, state.battle.battles[0])
+	BattleDeployment._lay_out(repo, state, state.battle.battles[0])
 	BattleDeployment.deploy_day(repo, state, state.battle.battles[0])
 	state.day_resolution = DayResolution.begin(state.day, false, state.absolute_day())
 	state.day_resolution.phase = "FIXED_TACTICAL_SUBSTEPS"

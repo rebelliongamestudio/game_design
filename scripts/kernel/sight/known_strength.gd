@@ -42,7 +42,7 @@ static func fit_as_it_came(record: BattleRecord, code: String) -> int:
 
 
 ## What the crown knows of the foe on `side` once a battle is over, out of its record
-## (BattleReport.snapshot): what he brought and how many fled, unit by unit in the same whole steps as
+## (BattleReport._snapshot): what he brought and how many fled, unit by unit in the same whole steps as
 ## his bar; the dead and the wounded as our men count them on the field, a span; the captured as they
 ## are, for the crown holds them. A record that does not say who fled leaves `fled` out.
 static func of_record(repo: DataRepository, record: BattleRecord, side: String) -> Dictionary:
@@ -64,7 +64,7 @@ static func fallen(repo: DataRepository, men: int) -> Dictionary:
 	return {"lo": int(span[0]), "hi": int(span[1])}
 
 
-## The men of `code` in these `states` when it came to the battle with these `entries` (BattleReport.enroll).
+## The men of `code` in these `states` when it came to the battle with these `entries` (BattleReport._enroll).
 static func __brought(entries: Dictionary[String, BattleRecord.PersonnelEntry], code: String,
 		states: Array[String]) -> int:
 	var out := 0

@@ -52,7 +52,7 @@ func _march_by(code: String, at: Vector2i, by: Vector2i, to: Vector2i) -> void:
 func _met() -> bool:
 	Battle.take_off(state, Battle.ids(state))
 	state.cache.bucket(&"contacts_refused").clear()
-	BattleContacts.detect_contacts(repo, state)
+	BattleContacts._detect_contacts(repo, state)
 	return not state.battle.battles.is_empty()
 
 
@@ -76,7 +76,7 @@ func test_a_foe_who_comes_on_is_faced_as_soon_as_he_is_seen() -> void:
 	BattleDeployment.deploy_day(repo, state, battle)
 	assert_eq(Units.at_m(repo, state, own), AT + Vector2i(3000, 0), "and each goes to his line")
 	assert_eq(Units.at_m(repo, state, foe), AT + Vector2i(9000, 0))
-	assert_true(BattleDeployment.drawn_up(repo, state, battle), "the next day they stand off")
+	assert_true(BattleDeployment._drawn_up(repo, state, battle), "the next day they stand off")
 
 
 func test_the_crowns_own_march_brings_it_about_too() -> void:
@@ -102,7 +102,7 @@ func test_a_march_that_ends_elsewhere_faces_nobody_on_the_way() -> void:
 	var by := AT + Vector2i(3000, 0)
 	_stand(foe, AT + Vector2i(11000, 0))
 	_march_by(own, AT, by, by + Vector2i(0, 30000))
-	assert_eq(BattleApproach.way_of(state, own), Vector2(3000, 0), "this stretch leads straight at him")
+	assert_eq(BattleApproach._way_of(state, own), Vector2(3000, 0), "this stretch leads straight at him")
 	assert_false(_met(), "but the march ends elsewhere")
 	_march_by(own, AT, by, AT + Vector2i(30000, 3000))
 	assert_true(_met(), "this one goes on past him")
@@ -115,11 +115,11 @@ func test_who_is_on_his_way_out_is_not_faced_from_afar() -> void:
 	_stand(foe, AT + Vector2i(9000, 0))
 	_march(own, AT, AT + Vector2i(40000, 0))
 	Regiment.edit_of(state, foe).tie.disengaging = 1
-	assert_false(BattleApproach.faces(repo, state, own, foe), "he is ridden down, not faced")
+	assert_false(BattleApproach._faces(repo, state, own, foe), "he is ridden down, not faced")
 	Regiment.edit_of(state, foe).tie.unset("disengaging")
-	assert_true(BattleApproach.faces(repo, state, own, foe))
+	assert_true(BattleApproach._faces(repo, state, own, foe))
 	Regiment.edit_of(state, foe).garrison_of = "a town"
-	assert_false(BattleApproach.faces(repo, state, own, foe), "a garrison waits at its town")
+	assert_false(BattleApproach._faces(repo, state, own, foe), "a garrison waits at its town")
 
 
 func test_with_no_stand_off_they_meet_at_contact() -> void:
@@ -140,10 +140,10 @@ func test_a_second_pair_in_sight_joins_the_battle() -> void:
 	_march(foe, AT + Vector2i(11000, 0), AT)
 	assert_true(_met())
 	_stand(friend, AT + Vector2i(0, 9000))
-	assert_eq(BattleApproach.battle_in_sight(repo, state, friend, other), state.battle.battles[0])
+	assert_eq(BattleApproach._battle_in_sight(repo, state, friend, other), state.battle.battles[0])
 	_stand(friend, AT + Vector2i(0, 60000))
 	_stand(other, AT + Vector2i(11000, 60000))
-	assert_null(BattleApproach.battle_in_sight(repo, state, friend, other), "far away it is another matter")
+	assert_null(BattleApproach._battle_in_sight(repo, state, friend, other), "far away it is another matter")
 
 
 ## The day's road is the one he set out on: orders given while it runs turn nobody round before tomorrow.

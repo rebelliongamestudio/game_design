@@ -1,6 +1,6 @@
 extends GutTest
 ## A round is fought only when somebody is in contact or in range, and a pursuit closes on
-## the unit that withdraws or the battle ends (BattleSystem.fight, BattleDeployment.pursue).
+## the unit that withdraws or the battle ends (BattleSystem._fight, BattleDeployment._pursue).
 const SuiteData := preload("res://tests/suite_data.gd")
 const Personnel := preload("res://tests/kernel/personnel_helpers.gd")
 
@@ -33,7 +33,7 @@ func _fixture(apart_m := 4000, standoff := false) -> Dictionary:
 	Battle.take_off(state, Battle.ids(state))
 	state.battle.add_battle(battle)
 	BattleFormation.ensure(battle)
-	BattleDeployment.choose_ground(repo, state, battle)
+	BattleDeployment._choose_ground(repo, state, battle)
 	return {"repo": repo, "state": state, "a": a, "enemy": enemy, "battle": battle, "events": [] as Array[BattleNews]}
 
 
@@ -62,7 +62,7 @@ func _pursue(f: Dictionary) -> void:
 func _day(f: Dictionary) -> bool:
 	f.state.day += 1
 	BattleDeployment.deploy_day(f.repo, f.state, f.battle)
-	return bool(BattleSystem.fight(f.repo, f.state, f.battle, f.events).get("ended", false))
+	return bool(BattleSystem._fight(f.repo, f.state, f.battle, f.events).get("ended", false))
 
 
 func _rounds(f: Dictionary) -> Array:
@@ -80,7 +80,7 @@ func test_a_field_battle_fights_no_round_out_of_reach() -> void:
 	var f := _fixture()
 	var rng: Dictionary = f.state.rng.to_dict()
 	var supplies := Units.record(f.state, f.a).supplies
-	BattleSystem.fight(f.repo, f.state, f.battle, f.events)
+	BattleSystem._fight(f.repo, f.state, f.battle, f.events)
 	assert_eq(f.battle.rounds, 0, "4 km apart: no round")
 	assert_eq(f.state.rng.to_dict(), rng, "no draw")
 	assert_eq(Units.record(f.state, f.enemy).morale, 100, "no verdict on anyone's morale")
@@ -162,13 +162,13 @@ func test_pursuing_archers_stop_within_their_reach() -> void:
 	var f := _fixture()
 	Unit.edit_of(f.state, f.a).infantry = 0
 	Unit.edit_of(f.state, f.a).archers = 500
-	assert_eq(BattleRanged.share(f.repo, f.state, f.a), 1000)
+	assert_eq(BattleRanged._share(f.repo, f.state, f.a), 1000)
 	_held_withdrawal(f)
 	_pursue(f)
 	for i in 4:
 		_day(f)
 	assert_false(BattleCells.touch(f.repo, _at(f, f.a), _at(f, f.enemy)), "never into contact")
-	assert_true(BattleRanged.fires(f.repo, f.state, f.battle, f.a), "in range and shooting")
+	assert_true(BattleRanged._fires(f.repo, f.state, f.battle, f.a), "in range and shooting")
 	assert_gt(_rounds(f).size(), 0)
 	for round: BattleNews.Round in _rounds(f):
 		assert_gt(_lost(round), 0, "round %d costs men" % round.round)

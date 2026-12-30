@@ -2,7 +2,7 @@ class_name BattleStakes
 extends RefCounted
 ## What the king staked before the lines of a battle met, as its result and its letter tell it: his
 ## champion's duel (BattleParley), his rite (BattleKingsRite), the choice of a small force
-## (SmallForce) with what came of it, and the price of a field lost under his banner. Read from the lines the rules wrote of them (BattleReport.note), with what each moved of the
+## (SmallForce) with what came of it, and the price of a field lost under his banner. Read from the lines the rules wrote of them (BattleReport._note), with what each moved of the
 ## crown's; nothing is reckoned anew. Pure reads.
 
 ## The effects told one group at a time: all who moved alike.
@@ -10,8 +10,8 @@ const __SHARED: Array[String] = [BattleRite.Moved.MORALE, BattleRite.Moved.OPINI
 ## The effects told of one man or of the realm. A champion's fate is no figure: the sentence says it.
 const __SINGLE: Array[String] = [BattleRite.Moved.PRESTIGE, BattleRite.Moved.LEGITIMACY, BattleRite.Moved.CHURCH,
 	BattleRite.Moved.CHIVALRY, BattleRite.Moved.TRAINING]
-## The rites whose price every man on the council pays in regard (BattleParley.charge_court).
-const __COURT: Array[String] = [BattleKingsRite.STRIKE, BattleKingsRite.BANNER_LOST]
+## The rites whose price every man on the council pays in regard (BattleParley._charge_court).
+const __COURT: Array[String] = [BattleKingsRite.STRIKE, BattleKingsRite._BANNER_LOST]
 
 
 ## Whether `news` tells of a stake. The envoys' talk is none.
@@ -40,7 +40,7 @@ static func letter(news: BattleNews, text: Dictionary) -> Dictionary:
 static func of_force(news: BattleNews.SmallForceNews) -> String:
 	if news.held:
 		return news.choice + "_held"
-	if news.choice in [SmallForce.HARRY, SmallForce.LAST_STAND]:
+	if news.choice in [SmallForce._HARRY, SmallForce._LAST_STAND]:
 		return news.choice
 	return news.choice + ("_won" if news.won else "_failed")
 

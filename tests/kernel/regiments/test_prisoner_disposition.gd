@@ -22,12 +22,12 @@ func before_each() -> void:
 	_add_unit("holder", seller, 20, "commoner")
 	Battle.take_off(state, Battle.ids(state))
 	state.battle.add_battle(Battle.from_dict({"id": 52, "att": {"units": ["source"]}, "def": {"units": ["holder"]}}))
-	BattleReport.enroll(state, state.battle.battles[0], "source", "att")
-	var result := BattleCaptives.take(repo, state, PrisonerSystem.Capture.new("capture52", 52, {"holder": 1},
+	BattleReport._enroll(state, state.battle.battles[0], "source", "att")
+	var result := BattleCaptives._take(repo, state, PrisonerSystem.Capture.new("capture52", 52, {"holder": 1},
 		[MenMove.OfCohort.new("source", "fit", "captured_current", 60)], "Surrender accepted"))
 	assert_true(result.is_ok(), str(result.error))
 	batch_id = String(result.batch_ids[0])
-	BattleReport.snapshot(repo, state, 52)
+	BattleReport._snapshot(repo, state, 52)
 
 func _treasury(realm: String) -> String:
 	return "metrics.treasury" if realm == seller else "economy.kingdoms.%s.treasury" % realm
@@ -83,7 +83,7 @@ func test_settlement_releases_once_to_civilians() -> void:
 	var before := state.to_dict()
 	assert_eq(_settled("ransom52"), result)
 	assert_eq(state.to_dict(), before)
-	assert_eq(BattleReport.tally(state, state.battle.battles[0]).att.to_dict(), {"participants": 60, "fit": 0, "wounded": 0, "dead": 0, "captured": 60, "released": 0})
+	assert_eq(BattleReport._tally(state, state.battle.battles[0]).att.to_dict(), {"participants": 60, "fit": 0, "wounded": 0, "dead": 0, "captured": 60, "released": 0})
 
 func test_proposal_freezes_without_payment_and_needs_actual_acceptance() -> void:
 	var proposal := _proposal()

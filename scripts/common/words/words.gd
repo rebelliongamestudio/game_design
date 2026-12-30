@@ -55,7 +55,7 @@ extends RefCounted
 ##     development axis, its name; tick — a month by its tick, as its season,
 ##     days and year (Calendar.month); month — a month's place in its season
 ##     (Calendar.MONTH_ORDINALS), as its days (31–60); a number stays;
-##   phase — how a unit is fighting (BattleOrderRule.PHASES), its word;
+##   phase — how a unit is fighting (BattleOrderRule._PHASES), its word;
 ##   role — an enemy host's role (RaidHost.ROLE_*), its word ("siege.role.<code>"); a host with none is
 ##     given by its own code, which stands as it is;
 ##   anything else — shown as it is (numbers, codes, raw ids such as code,

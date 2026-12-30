@@ -34,7 +34,7 @@ func _draw_up(att: Array, def: Array, walls := {}) -> void:
 ## The road `f.att[0]` takes to a place `ahead_m` beyond the foe's side of the field, all of it.
 func _road(ahead_m: float) -> Array:
 	var to := at - Vector2i((out * ahead_m).round())
-	var round_it := BattleWayRound.waypoints(f.repo, f.state, f.battle, f.att[0], to)
+	var round_it := BattleWayRound._waypoints(f.repo, f.state, f.battle, f.att[0], to)
 	return ArmyRoute.route_m_of(f.repo, at, round_it, to)
 
 
@@ -60,13 +60,13 @@ func test_a_road_home_through_the_foe_goes_round_him() -> void:
 
 func test_a_road_away_from_the_foe_is_left_alone() -> void:
 	var to := at + Vector2i((out * 40000.0).round())
-	assert_eq(BattleWayRound.waypoints(f.repo, f.state, f.battle, f.att[0], to), [])
+	assert_eq(BattleWayRound._waypoints(f.repo, f.state, f.battle, f.att[0], to), [])
 
 
 func test_a_foe_who_leaves_bars_no_road() -> void:
 	for foe: String in f.def:
 		Regiment.edit_of(f.state, foe).tie.battle_retreat = true
-	assert_eq(BattleWayRound.waypoints(f.repo, f.state, f.battle, f.att[0], at - Vector2i((out * 40000.0).round())), [])
+	assert_eq(BattleWayRound._waypoints(f.repo, f.state, f.battle, f.att[0], at - Vector2i((out * 40000.0).round())), [])
 
 
 ## `at` of the fixture with nine foes, each set down at one of `places`, off it.
@@ -80,7 +80,7 @@ func _beset(places: Array) -> void:
 
 func test_with_foes_on_every_side_it_breaks_through_on_the_road() -> void:
 	_beset(range(6).map(func(i: int) -> Vector2: return out.rotated(TAU * i / 6) * 4000.0))
-	assert_eq(BattleWayRound.waypoints(f.repo, f.state, f.battle, f.att[0], at - Vector2i((out * 40000.0).round())), [])
+	assert_eq(BattleWayRound._waypoints(f.repo, f.state, f.battle, f.att[0], at - Vector2i((out * 40000.0).round())), [])
 
 
 func test_with_foes_before_and_behind_it_goes_out_by_the_side() -> void:
@@ -100,10 +100,10 @@ func test_a_foe_of_the_battle_beside_it_bars_the_road_too() -> void:
 
 
 func test_fall_back_lays_the_road_round_and_keeps_it_through_a_save() -> void:
-	assert_true(BattleRetreat.fall_back(f.repo, f.state, f.att[0], f.battle))
+	assert_true(BattleRetreat._fall_back(f.repo, f.state, f.att[0], f.battle))
 	var entry: Regiment = f.state.regiments[f.att[0]]
 	var to := Vector2i(int(entry.dest_x_m), int(entry.dest_y_m))
-	var planned := BattleWayRound.waypoints(f.repo, f.state, f.battle, f.att[0], to)
+	var planned := BattleWayRound._waypoints(f.repo, f.state, f.battle, f.att[0], to)
 	entry = f.state.regiments[f.att[0]]
 	assert_eq(StateRecord.from_pairs(entry.march.waypoints_m), planned)
 	assert_eq(StateRecord.from_pairs(entry.march.route_m), ArmyRoute.route_m_of(f.repo, at, planned, to) if not planned.is_empty() else [])
@@ -114,7 +114,7 @@ func test_fall_back_lays_the_road_round_and_keeps_it_through_a_save() -> void:
 func test_a_unit_that_packs_its_camp_first_keeps_the_way_round() -> void:
 	var entry: Regiment = f.state.regiments[f.att[0]]
 	var to := at - Vector2i((out * 40000.0).round())
-	var round_it := BattleWayRound.waypoints(f.repo, f.state, f.battle, f.att[0], to)
+	var round_it := BattleWayRound._waypoints(f.repo, f.state, f.battle, f.att[0], to)
 	assert_false(round_it.is_empty())
 	entry = Regiment.edit_of(f.state, f.att[0])
 	entry.march.departure = Regiment.Departure.new(Vector2i.ZERO, [], f.state.absolute_day())
@@ -188,6 +188,6 @@ func test_a_mountain_pass_the_foe_stands_in_is_gone_round_by_another() -> void:
 	theirs.x_m = pass_m.x
 	theirs.y_m = pass_m.y
 	var to := grid.centre_m(Vector2i(10, 25))
-	var road := ArmyRoute.route_m_of(f.repo, at, BattleWayRound.waypoints(f.repo, f.state, f.battle, f.att[0], to), to)
+	var road := ArmyRoute.route_m_of(f.repo, at, BattleWayRound._waypoints(f.repo, f.state, f.battle, f.att[0], to), to)
 	assert_gt(_nearest(road, f.def[0]), float(BattleCells.cell_m(f.repo) - 100))
 	assert_gt(road.map(func(p: Vector2i) -> int: return p.y).max(), 32 * CELL_M, "by the other pass")

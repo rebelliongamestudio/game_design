@@ -44,16 +44,16 @@ func test_battle_retains_general_then_replaces_an_incapacitated_one() -> void:
 	var codes: Array = state.regiments.keys()
 	codes.sort()
 	var battle := Battle.from_dict({"att": {"units": [codes[0]]}, "def": {"units": []}})
-	assert_false(BattleCommand.update_battle(repo, state, battle).has("error"))
+	assert_false(BattleCommand._update_battle(repo, state, battle).has("error"))
 	var incumbent := String(battle.att.commander)
 	assert_ne(incumbent, "")
 	battle.att.units.append(codes[1])
-	assert_false(BattleCommand.update_battle(repo, state, battle).has("error"))
+	assert_false(BattleCommand._update_battle(repo, state, battle).has("error"))
 	assert_eq(battle.att.commander, incumbent)
 	var incumbent_cohort := String(state.military_rosters[codes[0]].commander_cohort_id)
 	assert_true(MilitaryRoster.transition(repo, state, "general:captured", [
 		MenMove.OfCohort.new(incumbent_cohort, "fit", "captured_current", 1)], "General captured in battle").is_ok())
-	assert_false(BattleCommand.update_battle(repo, state, battle).has("error"))
+	assert_false(BattleCommand._update_battle(repo, state, battle).has("error"))
 	assert_ne(battle.att.commander, incumbent)
 
 func test_battle_round_failure_leaves_both_sides_and_morale_unchanged() -> void:
@@ -72,7 +72,7 @@ func test_battle_round_failure_leaves_both_sides_and_morale_unchanged() -> void:
 	var before := state.to_dict()
 	var tier := {"attacker_loss_permille": 100, "defender_loss_permille": 100,
 		"wounded_share_permille": 0, "attacker_morale": -10, "defender_morale": -10}
-	var result := BattleRounds.apply_round(repo, state, [p], [f], PendingRound.Toll.from_dict(tier), "invalid defender population", Callable(), "invalid-round")
+	var result := BattleRounds._apply_round(repo, state, [p], [f], PendingRound.Toll.from_dict(tier), "invalid defender population", Callable(), "invalid-round")
 	assert_true(result.has("error"))
 	assert_eq(state.to_dict(), before)
 
@@ -176,7 +176,7 @@ func test_invalid_defender_nomination_preserves_both_commander_choices() -> void
 	var battle := Battle.from_dict({"att": {"units": [players[0]]}, "def": {"units": [foes[0]], "nominee": "unknown"}})
 	var before := battle.to_dict()
 	var saved := state.to_dict()
-	assert_true(BattleCommand.update_battle(repo, state, battle).has("error"))
+	assert_true(BattleCommand._update_battle(repo, state, battle).has("error"))
 	assert_eq(battle.to_dict(), before)
 	assert_eq(state.to_dict(), saved)
 

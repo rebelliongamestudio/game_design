@@ -20,7 +20,7 @@ func _battle_of(state: GameState, code: String, at: Vector2i, facing := 0) -> Ba
 	Regiment.edit_of(state, code).y_m = at.y
 	var battle := Battle.from_dict({"id": 1, "town": "", "rounds": 0, "place_x_m": at.x, "place_y_m": at.y, "att": {"units": []}, "def": {"units": [code]},
 		"deployment_axis_deg": facing, "cells": {code: {"line": BattleCells.FRONT, "file": 0}}, "cells_version": 1})
-	BattleReport.enroll(state, battle, code, "def")
+	BattleReport._enroll(state, battle, code, "def")
 	return battle
 
 

@@ -394,7 +394,7 @@ func __capture(state: GameState, random: RandomOrders, day: int) -> void:
 		var named: Dictionary[String, String] = {}
 		if taken.has_person():
 			named[taken.person_id] = holder
-		BattleCaptives.take(__repo, state, PrisonerSystem.Capture.new(id, 900000 + day, {holder: 1},
+		BattleCaptives._take(__repo, state, PrisonerSystem.Capture.new(id, 900000 + day, {holder: 1},
 			[MenMove.OfCohort.new(taken.id, "fit", "captured_current", 1 if taken.has_person() else random.rng.randi_range(5, 40))], id, named))
 
 

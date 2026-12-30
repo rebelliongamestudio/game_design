@@ -174,7 +174,7 @@ func test_no_contact_no_battle() -> void:
 	BattleDay._settle_day(repo, s)
 	assert_eq(s.battle.battles.size(), 0, "a metre beyond battle_contact_km: no battle")
 	_foe(s, f, _spot(s) + Vector2i(reach, 0))
-	BattleContacts.detect_contacts(repo, s)
+	BattleContacts._detect_contacts(repo, s)
 	assert_eq(s.battle.battles.size(), 1, "at battle_contact_km exactly: contact")
 	assert_eq(s.battle.battles[0].rounds, 0, "detect_contacts fights no round")
 
@@ -305,16 +305,16 @@ func test_round_uses_the_outcome_table_tier_of_the_odds() -> void:
 	var f: String = _theirs()[0]
 	_place(s, p, _spot(s))
 	_foe(s, f, _spot(s) + Vector2i(1000, 0))
-	BattleContacts.detect_contacts(repo, s)
+	BattleContacts._detect_contacts(repo, s)
 	var steady := func(_c: String) -> String: return "steady"
 	var a := BattleRounds.side_power(repo, s, [f], steady, true, [p])
 	var d := BattleRounds.side_power(repo, s, [p], steady, false, [f])
 	var odds := BattleRounds.odds_permille(a, d)
-	var tier := BattleRounds.tier_of(repo, odds)
+	var tier := BattleRounds._tier_of(repo, odds)
 	var fit_f := ArmySystem.fit_count(repo, s, f)
 	var fit_p := ArmySystem.fit_count(repo, s, p)
-	var lost_f := BattleRounds.split_losses(fit_f, tier.attacker_loss_permille, tier.wounded_share_permille)
-	var lost_p := BattleRounds.split_losses(fit_p, tier.defender_loss_permille, tier.wounded_share_permille)
+	var lost_f := BattleRounds._split_losses(fit_f, tier.attacker_loss_permille, tier.wounded_share_permille)
+	var lost_p := BattleRounds._split_losses(fit_p, tier.defender_loss_permille, tier.wounded_share_permille)
 	var events := BattleDay._settle_day(repo, s)
 	var fought: BattleNews.Round = _kinds(events, "round")[0]
 	assert_eq(fought.drawn.odds, odds)
@@ -525,9 +525,9 @@ func test_reinforcement_joins_and_is_capped() -> void:
 	BattleDay._settle_day(repo, s)
 	assert_eq(s.battle.battles.size(), 1)
 	var id := s.battle.battles[0].id
-	assert_false(BattleContacts.join(repo, s, id, mine[0], "def"), "already in it")
-	assert_false(BattleContacts.join(repo, s, id + 99, mine[1], "def"), "no such battle")
-	assert_false(BattleContacts.join(repo, s, id, mine[1], "att"), "never on the enemy's side")
+	assert_false(BattleContacts._join(repo, s, id, mine[0], "def"), "already in it")
+	assert_false(BattleContacts._join(repo, s, id + 99, mine[1], "def"), "no such battle")
+	assert_false(BattleContacts._join(repo, s, id, mine[1], "att"), "never on the enemy's side")
 	# two columns come up to the field
 	_place(s, mine[1], _spot(s) + Vector2i(0, 1000))
 	_place(s, mine[2], _spot(s) + Vector2i(0, 2000))
@@ -537,7 +537,7 @@ func test_reinforcement_joins_and_is_capped() -> void:
 	assert_eq(s.battle.battles[0].def.units, [mine[0], mine[1]], "the first in code order joins; the cap is 2")
 	assert_false(_in_battle(s, mine[2]), "the side is full")
 	assert_eq(_kinds(events, "join").size(), 1)
-	assert_false(BattleContacts.join(repo, s, id, mine[2], "def"), "capped at battle_max_units")
+	assert_false(BattleContacts._join(repo, s, id, mine[2], "def"), "capped at battle_max_units")
 
 
 func test_march_away_mid_battle_removes_unit() -> void:

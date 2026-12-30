@@ -22,7 +22,7 @@ func _action(f: Dictionary, code: String) -> UnitAction:
 
 
 func _fires(f: Dictionary, code: String) -> bool:
-	return BattleRanged.fires(f.repo, f.state, f.battle, code)
+	return BattleRanged._fires(f.repo, f.state, f.battle, code)
 
 
 func test_second_line_archers_shoot_the_front_opposite() -> void:
@@ -33,7 +33,7 @@ func test_second_line_archers_shoot_the_front_opposite() -> void:
 	var pair := Drawn.pair_of(f, bows)
 	assert_eq([pair.att, pair.def, pair.att_shots], [front, f.def[0], [bows]])
 	assert_true(_fires(f, bows))
-	var powers := BattleEngagement.powers(f.repo, f.state, f.battle, pair)
+	var powers := BattleEngagement._powers(f.repo, f.state, f.battle, pair)
 	assert_gt(int(powers[bows]), 0)
 	Drawn.fixed_losses(f.repo, 100)
 	var round := Drawn.fight(f)
@@ -71,7 +71,7 @@ func test_the_day_of_contact_draws_archers_up_behind_their_front() -> void:
 
 func test_a_gun_fires_through_the_lane() -> void:
 	var f := _field(["infantry", "artillery"], ["infantry"])
-	assert_true(BattleRanged.flat(f.repo, f.state, f.att[1]))
+	assert_true(BattleRanged._flat(f.repo, f.state, f.att[1]))
 	assert_eq(BattleLines.cell_of(f.battle, f.att[1]), {"line": BattleCells.SECOND, "file": 0})
 	assert_eq(Drawn.pair_of(f, f.att[1]).att_shots, [f.att[1]], "past the block that stands before it")
 	assert_true(_fires(f, f.att[1]))
@@ -83,19 +83,19 @@ func test_a_friend_walking_through_the_lane_blocks_the_gun() -> void:
 		var shooter: String = f.att[1]
 		var comer := _comes_up(f, 8000)
 		assert_eq(int(BattleLines.cell_of(f.battle, comer).file), -1, "the file beside the shooter's")
-		assert_false(BattleDeployment.formed(f.battle, comer))
+		assert_false(BattleDeployment._formed(f.battle, comer))
 		assert_eq(_fires(f, shooter), arm == "archers", "arrows arc over a walking friend, a cannon ball does not: " + arm)
 		if arm == "archers":
 			continue
 		var pair := Drawn.pair_of(f, f.def[0])
 		assert_eq(pair.att_shots, [])
-		var front := int(BattleEngagement.powers(f.repo, f.state, f.battle, pair)[f.att[0]])
+		var front := int(BattleEngagement._powers(f.repo, f.state, f.battle, pair)[f.att[0]])
 		assert_eq(Drawn.fight(f).drawn.att_power, front, "a blocked gun adds nothing")
 		for i: int in 4:
-			if BattleDeployment.formed(f.battle, comer):
+			if BattleDeployment._formed(f.battle, comer):
 				break
 			Drawn.next_day(f)
-		assert_true(BattleDeployment.formed(f.battle, comer))
+		assert_true(BattleDeployment._formed(f.battle, comer))
 		assert_true(_fires(f, shooter), "the lane is open again once he stands in his cell")
 
 
@@ -122,7 +122,7 @@ func _comes_up(f: Dictionary, off_m: int) -> String:
 	drawn.supplies = 100000
 	drawn.morale = 100
 	drawn.stance = "hold"
-	assert_true(BattleContacts.join(f.repo, f.state, Drawn.ID, code, "att"))
+	assert_true(BattleContacts._join(f.repo, f.state, Drawn.ID, code, "att"))
 	return code
 
 
@@ -149,7 +149,7 @@ func test_archers_attacked_hand_to_hand_defend() -> void:
 	var action := _action(f, f.att[0])
 	assert_eq([action.kind, action.close_defence], ["hold", true], "whatever their side's order")
 	assert_false(_fires(f, f.att[0]))
-	var strength := BattleRounds.unit_strength(f.repo, f.state, f.att[0], Callable(), true, [f.def[0]])
+	var strength := BattleRounds._unit_strength(f.repo, f.state, f.att[0], Callable(), true, [f.def[0]])
 	assert_true(strength.factors.any(func(row: Dictionary) -> bool: return row.source == "stance:defence"))
 	assert_gt(int(strength.power), 0, "they still fight for their lives")
 	assert_eq(Drawn.context(f, f.att[0]).kind, "melee")
@@ -176,13 +176,13 @@ func test_a_withdrawing_shooter_never_fires() -> void:
 
 func test_terms_forbid_fire() -> void:
 	var f := _field(["infantry", "archers"], ["infantry"])
-	f.battle.talk.parley = ParleyTerms.from_dict({"agreed": {"ceasefire": {"policy": "protect"}}, "parties": Battle.members_of(f.battle).to_dict()})
+	f.battle.talk.parley = ParleyTerms.from_dict({"agreed": {"ceasefire": {"policy": "protect"}}, "parties": Battle._members_of(f.battle).to_dict()})
 	assert_eq(Drawn.pairs(f), [] as Array[LinePair])
 	assert_false(_fires(f, f.att[1]))
 	f = _field(["archers"], ["infantry"])
 	f.battle.def.order.kind = "retreat"
 	assert_eq(Drawn.pair_of(f, f.att[0]).kind, "pursuit", "archers shoot at the foe who leaves")
-	f.battle.talk.parley = ParleyTerms.from_dict({"agreed": {"safe_withdrawal": {"policy": "protect"}}, "parties": Battle.members_of(f.battle).to_dict()})
+	f.battle.talk.parley = ParleyTerms.from_dict({"agreed": {"safe_withdrawal": {"policy": "protect"}}, "parties": Battle._members_of(f.battle).to_dict()})
 	assert_eq(Drawn.pairs(f), [] as Array[LinePair])
 
 
@@ -234,12 +234,12 @@ func test_a_unit_shoots_when_half_of_its_people_do() -> void:
 	var row := Unit.edit_of(f.state, f.att[1])
 	row.archers = 25
 	row.infantry = 25
-	assert_eq(BattleRanged.share(f.repo, f.state, f.att[1]), 500)
+	assert_eq(BattleRanged._share(f.repo, f.state, f.att[1]), 500)
 	assert_true(BattleLines.is_shooter(f.repo, f.state, f.att[1]))
 	assert_true(_fires(f, f.att[1]))
 	row.archers = 24
 	row.infantry = 26
-	assert_eq(BattleRanged.share(f.repo, f.state, f.att[1]), 480)
+	assert_eq(BattleRanged._share(f.repo, f.state, f.att[1]), 480)
 	assert_false(BattleLines.is_shooter(f.repo, f.state, f.att[1]))
 	assert_false(_fires(f, f.att[1]))
 

@@ -74,7 +74,7 @@ func test_a_battle_that_made_no_stop_is_told_the_same_day() -> void:
 
 func test_a_struggle_ends_with_time_and_with_another_foe() -> void:
 	__two(20000)
-	BattleContacts.detect_contacts(repo, state)
+	BattleContacts._detect_contacts(repo, state)
 	var later := state.battle.battles[-1]
 	var first := state.battle.battles[0]
 	Battle.take_off(state, [first.id])
@@ -99,20 +99,20 @@ func test_a_struggle_ends_with_time_and_with_another_foe() -> void:
 
 func test_a_second_battle_at_one_place_is_numbered() -> void:
 	__two(20000)
-	BattleContacts.detect_contacts(repo, state)
+	BattleContacts._detect_contacts(repo, state)
 	var first := state.battle.battles[0]
 	var later := state.battle.battles[-1]
 	assert_eq(BattleStruggle.name_of(repo, state, first), MapManors.field_label(repo, state, "", first.at()))
 	later.spot = Battle.Spot.new(first.at())
 	var place: Variant = MapManors.field_label(repo, state, "", later.at())
 	assert_eq(BattleStruggle.name_of(repo, state, later), Msg.make("battle.name.again", {"place": place, "nth": 2}))
-	assert_eq(BattleReport.snapshot(repo, state, later.id).place, BattleStruggle.name_of(repo, state, later), "its report keeps the name")
+	assert_eq(BattleReport._snapshot(repo, state, later.id).place, BattleStruggle.name_of(repo, state, later), "its report keeps the name")
 
 
 ## The foe counts for the men he is seen to have.
 func test_the_odds_are_the_commanders_own() -> void:
 	__two(20000)
-	BattleContacts.detect_contacts(repo, state)
+	BattleContacts._detect_contacts(repo, state)
 	var battle := state.battle.battles[0]
 	var odds := BattleStruggle.crown_odds(repo, state, battle)
 	assert_between(odds, 1, 999)

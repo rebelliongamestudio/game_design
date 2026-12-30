@@ -2,7 +2,7 @@ extends SceneTree
 ## Every tactic of a field battle against every other, for tuning data/battle/tactics.csv and
 ## tactic_matchups.csv:
 ##   Godot --headless --path . -s tools/balance/tactic_sweep.gd [-- --seeds N --tables DIR --arms]
-## Two even units alone, foot, horse or archers, fight the kernel's own rounds (BattlePairs.resolve)
+## Two even units alone, foot, horse or archers, fight the kernel's own rounds (BattlePairs._resolve)
 ## until one breaks or battle_max_rounds is out, half the seeds with each of them the attacker. A side
 ## is open to both, so that every ride is ridden. Prints the wins in per cent, a draw as a half: a row a
 ## tactic, a column a foe's, then its mean over the other seven. --arms also counts what the arms are
@@ -62,21 +62,21 @@ func __fight(repo: DataRepository, att: String, def: String, number: int, arms: 
 	var morale := {"att": MORALE, "def": MORALE}
 	var ready := {"att": 0, "def": 0}
 	var none: Array[String] = []
-	var pair := LinePair.make(0, "att", "def")
+	var pair := LinePair._make(0, "att", "def")
 	for day: int in int(repo.bal("battle_max_rounds")):
 		var acting := {}
 		var powers := {}
 		for side: String in Battle.SIDES:
-			acting[side] = BattleTactics.acts(repo, tactic[side], true, ready[side], day)
+			acting[side] = BattleTactics._acts(repo, tactic[side], true, ready[side], day)
 		for side: String in Battle.SIDES:
 			var other := "def" if side == "att" else "att"
-			powers[side] = men[side] * BattleTactics.strength_permille(repo, tactic[side], tactic[other], acting[side])
+			powers[side] = men[side] * BattleTactics._strength_permille(repo, tactic[side], tactic[other], acting[side])
 			powers[side] = powers[side] * (int(repo.bal("army_morale_base_permille")) + morale[side] * int(repo.bal("army_morale_step_permille"))) / 1000
 			if arms:
 				powers[side] = powers[side] * __arms(repo, tactic[side], tactic[other], side == "att") / 1000
 			if acting[side]:
-				ready[side] = BattleTactics.ready_after(repo, tactic[side], day)
-		var out := BattlePairs.resolve(repo, pair, powers, rng.randi_range(0, 999))
+				ready[side] = BattleTactics._ready_after(repo, tactic[side], day)
+		var out := BattlePairs._resolve(repo, pair, powers, rng.randi_range(0, 999))
 		var broken: Array[String] = []
 		for side: String in Battle.SIDES:
 			men[side] -= men[side] * int(out.outcome.loss_permille[side]) / 1000

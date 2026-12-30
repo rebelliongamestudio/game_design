@@ -17,7 +17,7 @@ func _battle(attack := true) -> GameState:
 	# 1 + 1 m radii + 100 m edge reach: the initial bodies already touch.
 	for code: String in state.foes:
 		Play.place(repo, state, code, at + Vector2i(102, 0), ArmySystem.ORDER_STANDBY)
-	BattleContacts.detect_contacts(repo, state)
+	BattleContacts._detect_contacts(repo, state)
 	# Isolate duration/morale/retry arithmetic from ranged reach and deployment.
 	for attacker: String in state.battle.battles[0].att.units:
 		var people := ArmySystem.fit_count(repo, state, attacker)
@@ -30,7 +30,7 @@ func _battle(attack := true) -> GameState:
 	for entry: Regiment in state.regiments.values() + state.foes.values():
 		entry.morale = 80
 		entry.supplies = 10000
-	BattleDeployment.lay_out(repo, state, state.battle.battles[0])
+	BattleDeployment._lay_out(repo, state, state.battle.battles[0])
 	BattleDeployment.deploy_day(repo, state, state.battle.battles[0])
 	return state
 
@@ -185,7 +185,7 @@ func _benchmark(label: String, size: int, morale: int, reinforce := false) -> Di
 		var heads := mini(remaining, cap)
 		_force(state, reserve, heads, morale, label + ":att:" + reserve)
 		Play.place(repo, state, reserve, Units.at_m(repo, state, attacker) + Vector2i(-10, 4 * (battle.att.units.size() + 1)), ArmySystem.ORDER_STANDBY)
-		assert_true(BattleContacts.join(repo, state, id, reserve, "att"))
+		assert_true(BattleContacts._join(repo, state, id, reserve, "att"))
 		remaining -= heads
 	assert_eq(remaining, 0, "same total force distributed over existing capped units")
 	var start := state.absolute_day()
@@ -212,7 +212,7 @@ func _benchmark(label: String, size: int, morale: int, reinforce := false) -> Di
 				_force(state, reserve, 1000, 100, label + ":reserve:" + side)
 				var at := Units.at_m(repo, state, attacker if is_foe else defender)
 				Play.place(repo, state, reserve, at + Vector2i(-10 if is_foe else 10, 4), ArmySystem.ORDER_STANDBY)
-				assert_true(BattleContacts.join(repo, state, id, reserve, side))
+				assert_true(BattleContacts._join(repo, state, id, reserve, side))
 		var events := BattleDay._settle_day(repo, state)
 		for news in events:
 			if news is BattleNews.Round:
@@ -280,11 +280,11 @@ func test_context_losses_and_protected_withdrawal_hand_values() -> void:
 			Regiment.edit_of(state, code).received_laws = {"battle_tactics": LawVersion.new("unrestricted", 0)}
 	var pursuit := BattleEngagement.pairs(repo, state, b)
 	assert_eq(pursuit.map(func(pair: LinePair) -> String: return pair.kind), ["pursuit"])
-	var context := BattleEngagement.context(repo, state, b, pursuit[0], b.def.units[0])
+	var context := BattleEngagement._context(repo, state, b, pursuit[0], b.def.units[0])
 	assert_eq(context["kind"], "pursuit")
 	assert_eq(context["loss_permille"], 1500)
 	# 150 *1500/1000 =225; 333 *225/1000 =74; 74 *600/1000 =44 wounded,30 dead.
-	assert_eq(BattleRounds.split_losses(333, 225, 600), {"lost": 74, "wounded": 44, "dead": 30})
+	assert_eq(BattleRounds._split_losses(333, 225, 600), {"lost": 74, "wounded": 44, "dead": 30})
 	b.talk.parley.agreed["safe_withdrawal"] = ParleyTerms.Term.from_dict({"policy": "protect", "until_day": 0})
 	assert_eq(BattleEngagement.pairs(repo, state, b), [] as Array[LinePair], "a protected withdrawal is not struck")
 	b.talk.parley.agreed.erase("safe_withdrawal")
@@ -361,7 +361,7 @@ func test_withdrawal_has_no_straight_line_fallback_across_water() -> void:
 	repo.balance["army_march_grid_px"] = 1
 	var grid := MarchPath.build(repo, 3, 1, 10000, PackedByteArray([0, 255, 0]))
 	MarchPath.use(repo, grid)
-	assert_false(BattleRetreat.start_retreat(repo, state, code, b))
+	assert_false(BattleRetreat._start_retreat(repo, state, code, b))
 	assert_ne(state.regiments[code].order, ArmySystem.ORDER_MARCH)
 	assert_false(state.regiments[code].tie.battle_retreat)
 	assert_string_contains(Words.text(NameAnswers.of(repo, state), state.regiments[code].tie.withdrawal_reason), "Nowhere safe")
@@ -373,11 +373,11 @@ func test_a_blocked_withdrawal_replans_without_charging_its_cost_again() -> void
 	var entry := Regiment.edit_of(state, code)
 	var here := Vector2i(entry.x_m, entry.y_m)
 	ArmyRoute.aim_entry(repo, entry, here + Vector2i(100000, 0))
-	assert_true(BattleRetreat.start_retreat(repo, state, code, b))
+	assert_true(BattleRetreat._start_retreat(repo, state, code, b))
 	var food := entry.supplies
 	var morale := entry.morale
 	ArmyRoute.halt(state, code)
-	assert_true(BattleRetreat.start_retreat(repo, state, code, b))
+	assert_true(BattleRetreat._start_retreat(repo, state, code, b))
 	assert_eq(entry.order, ArmySystem.ORDER_MARCH, "a clearance halt must not permanently strand a withdrawal")
 	assert_eq(entry.supplies, food)
 	assert_eq(entry.morale, morale)
@@ -412,7 +412,7 @@ func test_a_column_let_go_from_a_quiet_battle_is_not_drawn_into_a_new_one_on_its
 
 
 ## The mark lasts only while the column is within battle_contact_km of those
-## it left (BattleRetreat.separated): once apart, a fresh enemy it meets on
+## it left (BattleRetreat._separated): once apart, a fresh enemy it meets on
 ## its march draws it into a battle.
 func test_a_column_let_go_and_apart_from_its_old_battle_meets_a_fresh_enemy() -> void:
 	var state := SuiteData.summoned(repo, Scenario.contact(repo, 10))

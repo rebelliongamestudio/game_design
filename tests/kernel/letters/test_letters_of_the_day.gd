@@ -60,6 +60,6 @@ func test_a_days_letters_are_written_in_their_order() -> void:
 
 func test_the_inbox_is_read_once_a_day() -> void:
 	s.day_resolution = DayResolution.begin(s.day, false, s.absolute_day(), 10)
-	NewsBus.post(repo, s, BattleOver.of(BattleNews.of_kind(BattleNews.END) as BattleNews.Over))
+	NewsBus.post(repo, s, BattleOver._of(BattleNews.of_kind(BattleNews.END) as BattleNews.Over))
 	LettersOfTheDay.write(repo, s, [], [])
 	assert_eq(NewsBus.collect(s, LettersListener.NAME), [] as Array[News])

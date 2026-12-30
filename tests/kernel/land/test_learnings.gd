@@ -247,7 +247,7 @@ func test_the_knights_oath_lets_the_crowns_men_stand_longer() -> void:
 ## A charge of the crown's horse costs the block it meets 15% more; a foe's costs what it did.
 func test_the_couched_lance_makes_the_charge_strike_harder() -> void:
 	var f := Drawn.draw_up(Drawn.field(repo, 9461, ["cavalry"], ["infantry"], 50))
-	assert_true(BattleCharge.charging(f.repo, f.state, f.battle, f.att[0], f.def[0]))
+	assert_true(BattleCharge._charging(f.repo, f.state, f.battle, f.att[0], f.def[0]))
 	var plain := Drawn.context(f, f.def[0]).loss_permille
 	SuiteData.master(repo, f.state, "couched_lance")
 	var crowns := ArmySystem.realm_of(f.repo, f.att[0], f.state) == player

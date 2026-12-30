@@ -7,7 +7,7 @@ extends News
 var end: BattleNews.Over = null
 
 
-static func of(p_end: BattleNews.Over) -> BattleOver:
+static func _of(p_end: BattleNews.Over) -> BattleOver:
 	var out := BattleOver.new()
 	out.end = p_end.clone() as BattleNews.Over
 	return out

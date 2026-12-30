@@ -118,7 +118,7 @@ static func at_any_town(repo: DataRepository, state: GameState, code: String) ->
 
 
 ## The town a unit of the crown's besieges (a record's `units`), "" for none. It meets the town's
-## defenders only in the storm the king orders (SiegeStorm), the mirror of BattleContacts.siege_town_of.
+## defenders only in the storm the king orders (SiegeStorm), the mirror of BattleContacts.__siege_town_of.
 static func investing(state: GameState, code: String) -> String:
 	var rec := crown_record_of(state, code)
 	return rec.town if rec != null else ""

@@ -52,7 +52,7 @@ func _morale(f: Dictionary, code: String) -> int:
 
 
 func _permille(f: Dictionary, code: String) -> Array:
-	return BattleEvents.factors(f.state, f.battle, code).map(func(row: Dictionary) -> int: return int(row["permille"]))
+	return BattleEvents._factors(f.state, f.battle, code).map(func(row: Dictionary) -> int: return int(row["permille"]))
 
 
 func test_the_step_follows_the_champions_and_waits_across_a_save() -> void:
@@ -110,8 +110,8 @@ func test_a_banneret_is_raised_once_in_his_life() -> void:
 	assert_eq(_morale(f, BattleParley.unit_of(f.state, f.battle, "def", other)), 60, "his unit alone")
 	assert_eq([line.rite, line.man], ["raise", man])
 	assert_has(_told(line), "opinion %s -3" % other)
-	assert_true(f.battle.book.report_events.any(line.says_the_same))
-	assert_false(man in BattleKingsRite.may_be_raised(f.repo, f.state, f.battle), "once in his life")
+	assert_true(f.battle.book.report_events.any(line._says_the_same))
+	assert_false(man in BattleKingsRite._may_be_raised(f.repo, f.state, f.battle), "once in his life")
 	assert_true(Scenario.roundtrip(f.state).characters[man].is_banneret(), "for good")
 
 
@@ -119,7 +119,7 @@ func test_the_commander_raises_others_never_himself() -> void:
 	var f := _field()
 	var asked := _to_rite(f)
 	var commander := String(f.commander)
-	assert_false(commander in BattleKingsRite.may_be_raised(f.repo, f.state, f.battle))
+	assert_false(commander in BattleKingsRite._may_be_raised(f.repo, f.state, f.battle))
 	var reply := BattleParley.choose(f.repo, f.state, String(asked["token"]), "raise:" + commander)
 	assert_eq([reply.status, reply.error.key], ["invalid", "battle.rite.refused.raise_self"])
 	assert_false((f.state.characters[commander] as Character).is_banneret())
@@ -183,11 +183,11 @@ func test_the_banner_lifts_the_men_to_the_end_of_the_battle() -> void:
 	var king: BattleRite.KingsRite = f.battle.talk.rites.king
 	assert_eq([king.kind, king.man, StateRecord.save_list(king.effects)], ["banner", "", StateRecord.save_list(line.effects)])
 	assert_ne(king.effects[0], line.effects[0], "each has its own")
-	assert_true(BattleKingsRite.banner_flies(Scenario.roundtrip(f.state).battle.battles[0]), "a save keeps it")
+	assert_true(BattleKingsRite._banner_flies(Scenario.roundtrip(f.state).battle.battles[0]), "a save keeps it")
 	f.state.day += 20
-	assert_eq(BattleKingsRite.morale_decay_permille(f.repo, f.state, f.battle, f.battle.def.units[0]),
+	assert_eq(BattleKingsRite._morale_decay_permille(f.repo, f.state, f.battle, f.battle.def.units[0]),
 		int(f.repo.bal("rite_banner_decay_permille")), "to the end of the battle")
-	assert_eq(BattleKingsRite.morale_decay_permille(f.repo, f.state, f.battle, f.battle.att.units[0]), 1000)
+	assert_eq(BattleKingsRite._morale_decay_permille(f.repo, f.state, f.battle, f.battle.att.units[0]), 1000)
 
 
 func test_a_field_lost_under_the_banner_costs_the_king_and_no_other_does() -> void:
@@ -220,8 +220,8 @@ func test_a_merged_line_keeps_the_banner() -> void:
 		if of_its_own != "":
 			survivor.talk.rites.king = BattleRite.KingsRite.new()
 			survivor.talk.rites.king.kind = of_its_own
-		BattleKingsRite.fold(survivor, gone)
-		assert_true(BattleKingsRite.banner_flies(survivor), "it flies over the whole line")
+		BattleKingsRite._fold(survivor, gone)
+		assert_true(BattleKingsRite._banner_flies(survivor), "it flies over the whole line")
 
 
 func test_a_strike_finds_the_enemy_unready_and_costs_the_kings_honour() -> void:
@@ -243,11 +243,11 @@ func test_a_strike_finds_the_enemy_unready_and_costs_the_kings_honour() -> void:
 	assert_eq(DevelopmentSystem.score(f.state, realm, "chivalry"), chivalry - 20)
 	assert_eq(_permille(f, String(f.battle.att.units[0])), [800])
 	assert_eq(BattleOrders.kind(f.battle, "def"), "attack")
-	assert_true(BattleKingsRite.struck(f.state, f.battle))
+	assert_true(BattleKingsRite._struck(f.state, f.battle))
 	f.state.force.hosts[HOST].hold_talks_until(f.state.absolute_day() + 10)
 	f.state.day += 20
-	assert_true(BattleParley.in_cooldown(f.state, f.battle, "att"), "that host never talks again")
-	assert_false(BattleKingsRite.struck(f.state, f.battle))
+	assert_true(BattleParley._in_cooldown(f.state, f.battle, "att"), "that host never talks again")
+	assert_false(BattleKingsRite._struck(f.state, f.battle))
 	for e in line.effects:
 		assert_true(Msg.is_message(e.reason), "every effect carries its reason")
 
@@ -311,15 +311,15 @@ func test_a_rite_tells_on_the_first_round_however_long_the_lines_wait() -> void:
 		for side: String in Battle.SIDES:
 			f.battle.side(side).order = Battle.Order.new("hold", Msg.make("test"))
 		for waited: int in 4:
-			assert_false(BattleSystem.fight(f.repo, f.state, f.battle, []).get("ended", true), "nobody attacks, nobody leaves")
+			assert_false(BattleSystem._fight(f.repo, f.state, f.battle, []).get("ended", true), "nobody attacks, nobody leaves")
 			f.state.day += 1
 			assert_eq(_permille(f, foe), [800 if struck_at_once else 1100], "%s, %d days on" % [choice, waited + 1])
-			assert_eq(BattleKingsRite.struck(f.state, f.battle), struck_at_once)
+			assert_eq(BattleKingsRite._struck(f.state, f.battle), struck_at_once)
 		assert_eq(f.battle.rounds, 0)
 		f.battle.rounds = 1   # the first round is fought on this day
 		f.state.day += 1
 		assert_eq(_permille(f, foe), [], "%s: the first round only" % choice)
-		assert_false(BattleKingsRite.struck(f.state, f.battle))
+		assert_false(BattleKingsRite._struck(f.state, f.battle))
 
 
 ## The crown's commander rides himself and is killed: another of its officers performs the rite.

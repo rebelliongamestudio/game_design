@@ -176,7 +176,7 @@ func __order_charge(state: GameState, battle: Battle) -> void:
 		return
 	for side: String in Battle.SIDES:
 		for code: String in battle.side(side).units:
-			if BattleTacticUse.arm_of(__repo, state, code) == BattleTactics.HORSE:
+			if BattleTacticUse.arm_of(__repo, state, code) == BattleTactics._HORSE:
 				battle.conduct.tactics[code] = "charge"
 
 
@@ -187,7 +187,7 @@ func __count_charges(state: GameState, news: BattleNews.Round, out: Dictionary, 
 			var code := pair.main(side)
 			var foe := pair.main("def" if side == "att" else "att")
 			var r := Units.record(state, code)
-			if r == null or r.tie.charge == null or r.tie.charge.ready_day != BattleTactics.ready_after(__repo, "charge", today):
+			if r == null or r.tie.charge == null or r.tie.charge.ready_day != BattleTactics._ready_after(__repo, "charge", today):
 				continue
 			for row: Array in [["riders", code], ["struck", foe]]:
 				var lost: BattleNews.Toll = news.results.get(row[1])
@@ -199,7 +199,7 @@ func __count_charges(state: GameState, news: BattleNews.Round, out: Dictionary, 
 ## Whether the morning has come on which the side that `--leaves` is ordered off.
 func __time_to_leave(state: GameState, id: int) -> bool:
 	var battle := Battle.by_id(state, id)
-	return battle != null and battle.rounds == __after and (__after > 0 or BattleDeployment.drawn_up(__repo, state, battle))
+	return battle != null and battle.rounds == __after and (__after > 0 or BattleDeployment._drawn_up(__repo, state, battle))
 
 
 func __fit(state: GameState, codes: Array) -> int:
@@ -308,7 +308,7 @@ func __row(state: GameState, battle: Battle, side: String, code: String) -> Dict
 		"tactic": BattleTacticUse.of(battle, code), "boldness": person.attributes.get("boldness", 50) if person != null else -1,
 		"training": Units.record(state, code).training}
 	var foe := BattleLines.opposite(battle, code)
-	var strength := BattleRounds.unit_strength(__repo, state, code, func(c: String) -> String: return BattleSystem.stance_of(state, c),
+	var strength := BattleRounds._unit_strength(__repo, state, code, func(c: String) -> String: return BattleSystem.stance_of(state, c),
 		BattleRounds.unit_action(__repo, state, battle, code).kind == "attack", [foe] if foe != "" else [])
 	row["base"] = strength.get("base", 0)
 	row["power"] = strength.get("power", 0)

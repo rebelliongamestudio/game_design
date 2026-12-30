@@ -8,7 +8,7 @@ func test_a_quiet_scan_reads_far_less_than_a_town_check_per_pair() -> void:
 	var repo := SuiteData.counting(SuiteData.repo())
 	var state := SuiteData.campaign(repo, 11)
 	assert_gt(state.foes.size(), 0, "the campaign raises the hosts")
-	BattleContacts.detect_contacts(repo, state)   # warm the grids and the roster
+	BattleContacts._detect_contacts(repo, state)   # warm the grids and the roster
 	assert_eq(state.battle.battles.size(), 0, "nobody is in contact as the reign opens")
 	var mine: Array = state.regiments.keys()
 	var theirs: Array = state.foes.keys()
@@ -18,7 +18,7 @@ func test_a_quiet_scan_reads_far_less_than_a_town_check_per_pair() -> void:
 			BattleContacts.town_contact(repo, state, ArmyGround.garrison_town(repo, state, p), f)
 	var per_pair := repo.asked
 	repo.asked = 0
-	BattleContacts.detect_contacts(repo, state)
+	BattleContacts._detect_contacts(repo, state)
 	var scan := repo.asked
 	gut.p("%d pairs: a scan reads %d balance values, a town check per pair %d" % [mine.size() * theirs.size(), scan, per_pair])
 	assert_gt(scan, 0, "the scan's reads are counted")
@@ -72,7 +72,7 @@ func _drawn_up(repo: DataRepository, state: GameState, own: String, forget: bool
 		if forget:
 			state.cache.bucket(&"contacts_refused").clear()
 		Regiment.edit_of(state, own).tie.unset("contact_declined")
-		BattleContacts.detect_contacts(repo, state)
+		BattleContacts._detect_contacts(repo, state)
 		drawn += (state.regiments[own].tie.contact_declined as Dictionary).size()
 	return drawn
 
@@ -92,7 +92,7 @@ func test_a_refused_contact_is_not_drawn_up_again_until_something_changes() -> v
 	var plain := SuiteData.reloaded(state)
 	for i: int in 5:
 		plain.cache.bucket(&"contacts_refused").clear()
-		BattleContacts.detect_contacts(repo, plain)
+		BattleContacts._detect_contacts(repo, plain)
 	var again: Array[BattleNews] = []
 	for i: int in 5:
 		BattleContacts.detect(repo, state, again)
@@ -102,7 +102,7 @@ func test_a_refused_contact_is_not_drawn_up_again_until_something_changes() -> v
 	assert_eq(_drawn_up(repo, state, String(f.own), false), 0, "a remembered refusal is not drawn up again")
 	# the ground opens: what the refusals read has changed, so the contact is drawn up again
 	MarchPath.use(repo, _grid(repo, true))
-	BattleContacts.detect_contacts(repo, state)
+	BattleContacts._detect_contacts(repo, state)
 	assert_eq(state.battle.battles.size(), 1, "a refusal is forgotten once its ground changes")
 
 
@@ -126,7 +126,7 @@ func _standing() -> Dictionary:
 	_put(f, own, FIELD)
 	_put(f, foe, FIELD + Vector2i(40000, 0))
 	for i: int in 3:
-		BattleContacts.detect_contacts(repo, state)
+		BattleContacts._detect_contacts(repo, state)
 	assert_eq(state.battle.battles, [], "forty kilometres apart nobody meets")
 	assert_false(_looks_at(f, foe) or _looks_at(f, own), "a pair that stood is not looked at again")
 	return f
@@ -141,18 +141,18 @@ func _put(f: Dictionary, code: String, at: Vector2i) -> void:
 
 
 func _looks_at(f: Dictionary, code: String) -> bool:
-	return QuietPairs.recall(f.repo, f.state, [f.own, f.foe]).has_stirred(code)
+	return QuietPairs._recall(f.repo, f.state, [f.own, f.foe])._has_stirred(code)
 
 
 func _meets(f: Dictionary) -> bool:
-	BattleContacts.detect_contacts(f.repo, f.state)
+	BattleContacts._detect_contacts(f.repo, f.state)
 	return not f.state.battle.battles.is_empty()
 
 
 func test_who_comes_within_reach_after_standing_is_met_in_that_very_scan() -> void:
 	for mover: String in ["own", "foe"]:
 		var f := _standing()
-		var reach := BattleApproach.contact_m(f.repo)
+		var reach := BattleApproach._contact_m(f.repo)
 		var other: Vector2i = Units.at_m(f.repo, f.state, f.foe if mover == "own" else f.own)
 		_put(f, f[mover], other + Vector2i(reach + 1, 0))
 		assert_false(_meets(f), "%s a metre out of reach" % mover)
@@ -190,6 +190,6 @@ func test_what_a_scan_reads_of_all_makes_it_look_again() -> void:
 	for what: String in changes:
 		changes[what].call()
 		assert_true(_looks_at(f, f.foe) and _looks_at(f, f.own), what)
-		BattleContacts.detect_contacts(f.repo, state)
+		BattleContacts._detect_contacts(f.repo, state)
 		assert_false(_looks_at(f, f.foe) or _looks_at(f, f.own), "%s, scanned once" % what)
 	assert_eq(state.battle.battles, [])

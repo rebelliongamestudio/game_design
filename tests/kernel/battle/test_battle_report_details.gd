@@ -24,11 +24,11 @@ func before_each() -> void:
 	state.regiments.erase("away")
 	battle = Battle.from_dict({"id": 53, "att": {"units": ["home"]}, "def": {"units": ["away"]}, "start_day": 0, "rounds": 2, "town": "", "place_x_m": 1000000, "place_y_m": 1000000})
 	state.battle.add_battle(battle)
-	BattleReport.enroll(state, battle, "home", "att")
-	BattleReport.enroll(state, battle, "away", "def")
+	BattleReport._enroll(state, battle, "home", "att")
+	BattleReport._enroll(state, battle, "away", "def")
 
 func _capture() -> void:
-	assert_true(BattleCaptives.take(repo, state, PrisonerSystem.Capture.new("p53", 53, {"home": 1},
+	assert_true(BattleCaptives._take(repo, state, PrisonerSystem.Capture.new("p53", 53, {"home": 1},
 		[MenMove.OfCohort.new("away", "fit", "captured_current", 60)], "Accepted surrender")).is_ok())
 
 func test_details_freeze_and_preserve_600_accounting() -> void:
@@ -37,10 +37,10 @@ func test_details_freeze_and_preserve_600_accounting() -> void:
 	state.military_cohorts.home.wounded = 70
 	state.military_cohorts.home.dead = 40
 	# The other sixty are captured by the enemy.
-	assert_true(BattleCaptives.take(repo, state, PrisonerSystem.Capture.new("p53-home", 53, {"away": 1},
+	assert_true(BattleCaptives._take(repo, state, PrisonerSystem.Capture.new("p53-home", 53, {"away": 1},
 		[MenMove.OfCohort.new("home", "fit", "captured_current", 60)], "Intercepted survivors")).is_ok())
 	assert_eq(int(state.military_cohorts.home.fit), 430, "capture transfers the remaining sixty from fit personnel")
-	var record := BattleReport.snapshot(repo, state, 53)
+	var record := BattleReport._snapshot(repo, state, 53)
 	for key: String in ["place", "duration_days", "participants", "formations", "orders", "events", "equipment", "supplies", "family_changes"]:
 		assert_has(record.to_dict(), key)
 	assert_null(record.outcome, "it is not over")
@@ -52,13 +52,13 @@ func test_details_freeze_and_preserve_600_accounting() -> void:
 	selection.batch_id = batch.id
 	selection.count = 10
 	assert_true(PrisonerSystem.release(repo, state, "p53-release", [selection], "Civilian release").is_ok())
-	assert_eq(JSON.stringify(BattleReport.snapshot(repo, state, 53).to_dict()), frozen)
+	assert_eq(JSON.stringify(BattleReport._snapshot(repo, state, 53).to_dict()), frozen)
 
 func test_result_is_visible_on_delivery() -> void:
 	_capture()
-	BattleReport.snapshot(repo, state, 53)
+	BattleReport._snapshot(repo, state, 53)
 	Battle.take_off(state, Battle.ids(state))
-	var payload := MissiveWriter.king_report_payload(repo, state, BattleNews.of_rows([{"kind": "end", "rounds": 2, "battle_id": 53, "why": "emptied", "winner": "att", "att": ["home"], "def": [], "town": "", "place_x_m": 1000000, "place_y_m": 1000000}]))
+	var payload := MissiveWriter.king_report_payload(repo, state, BattleNews._of_rows([{"kind": "end", "rounds": 2, "battle_id": 53, "why": "emptied", "winner": "att", "att": ["home"], "def": [], "town": "", "place_x_m": 1000000, "place_y_m": 1000000}]))
 	payload.battle_id = 53
 	payload.day = state.absolute_day()
 	var before := BattlePresentation.snapshot(repo, state, player)
@@ -81,7 +81,7 @@ func test_result_is_visible_on_delivery() -> void:
 
 func test_received_custody_tracks_actual_fulfilled_release_once() -> void:
 	_capture()
-	BattleReport.snapshot(repo, state, 53)
+	BattleReport._snapshot(repo, state, 53)
 	var sent := KingReport.new()
 	sent.battle_id = 53
 	sent.day = state.absolute_day()
@@ -107,16 +107,16 @@ func test_enemy_precision_is_an_estimate_and_snapshot_copies_are_detached() -> v
 	state.military_cohorts.away.dead = 123
 	repo.balance.battle_foe_estimate_quality = 1000
 	repo.intel_facts["foe_losses"].round_to = 10
-	var record := BattleReport.snapshot(repo, state, 53)
+	var record := BattleReport._snapshot(repo, state, 53)
 	var detail := BattleReport.for_realm(repo, record, player)
 	assert_eq(detail.personnel.enemy.dead.to_dict(), {"lo": 110, "hi": 140})
 	assert_false(detail.personnel.enemy.to_dict().has("participants"))
 	assert_eq(detail.participants.size(), 1)
 	record.personnel.att.fit = -1
-	assert_eq(BattleReport.snapshot(repo, state, 53).personnel.att.fit, 600)
+	assert_eq(BattleReport._snapshot(repo, state, 53).personnel.att.fit, 600)
 
 func test_a_field_the_foe_marched_off_is_told_as_ours() -> void:
-	BattleReport.leave(state, battle, "away")
+	BattleReport._leave(state, battle, "away")
 	BattleSystem.close(repo, state, battle, "withdrawn", [], [BattleNews.Leaver.new("away", "def", "withdrawn")])
 	var record := BattleRecord.find(state, 53)
 	assert_eq(record.outcome.winner, "", "its end names no winner")
@@ -131,7 +131,7 @@ func test_the_men_of_a_unit_that_broke_have_fled() -> void:
 	state.military_cohorts.away.dead = 120
 	state.military_cohorts.away.wounded = 100
 	battle.flight.broken = {"away": 2}
-	var record := BattleReport.snapshot(repo, state, 53)
+	var record := BattleReport._snapshot(repo, state, 53)
 	var ours := BattleReport.for_realm(repo, record, player)
 	assert_eq(ours.personnel.enemy.brought, 500, "six hundred men, to the nearest quarter of a full unit")
 	assert_eq(ours.personnel.enemy.fled, 500, "three hundred and eighty, reckoned the same way")
@@ -140,7 +140,7 @@ func test_the_men_of_a_unit_that_broke_have_fled() -> void:
 
 ## A save from before a record told who fled still opens: what it does not hold is not made up.
 func test_a_record_without_the_fled_tells_only_what_it_holds() -> void:
-	var record := BattleReport.snapshot(repo, state, 53)
+	var record := BattleReport._snapshot(repo, state, 53)
 	for unit in record.participants:
 		unit.unset("fled")
 	var told := BattleReport.for_realm(repo, record, player).personnel
@@ -166,24 +166,24 @@ func test_called_off_battle_freezes_and_can_be_delivered() -> void:
 
 func test_departed_unit_supplies_stay_at_departure_when_battle_ends_later() -> void:
 	Regiment.edit_of(state, "home").supplies = 80
-	BattleReport.leave(state, battle, "home")
+	BattleReport._leave(state, battle, "home")
 	Regiment.edit_of(state, "home").supplies = 20
-	var record := BattleReport.snapshot(repo, state, 53)
+	var record := BattleReport._snapshot(repo, state, 53)
 	assert_eq(record.supplies[0].to_dict(), {"unit_code": "home", "before": 100, "after": 80})
 
 func test_rejoining_unit_supplies_follow_its_returned_service() -> void:
 	Regiment.edit_of(state, "home").supplies = 80
-	BattleReport.leave(state, battle, "home")
+	BattleReport._leave(state, battle, "home")
 	Regiment.edit_of(state, "home").supplies = 20
-	BattleReport.enroll(state, battle, "home", "att")
+	BattleReport._enroll(state, battle, "home", "att")
 	Regiment.edit_of(state, "home").supplies = 15
-	BattleReport.leave(state, battle, "home")
+	BattleReport._leave(state, battle, "home")
 	Regiment.edit_of(state, "home").supplies = 5
-	assert_eq(BattleReport.snapshot(repo, state, 53).supplies[0].to_dict(), {"unit_code": "home", "before": 100, "after": 15})
+	assert_eq(BattleReport._snapshot(repo, state, 53).supplies[0].to_dict(), {"unit_code": "home", "before": 100, "after": 15})
 
 func _later_holder_defeat(controller_realm: String) -> KingReport:
 	_capture()
-	BattleReport.snapshot(repo, state, 53)
+	BattleReport._snapshot(repo, state, 53)
 	var first := _terminal_payload(53)
 	BattleReports.receive(state, first)
 	var original: String = JSON.stringify(BattleRecord.find(state, 53).to_dict())
@@ -194,12 +194,12 @@ func _later_holder_defeat(controller_realm: String) -> KingReport:
 		"town": "", "place_x_m": 1000000, "place_y_m": 1000000})
 	Battle.take_off(state, Battle.ids(state))
 	state.battle.add_battle(later)
-	BattleReport.enroll(state, later, "home", "att")
-	BattleReport.enroll(state, later, "away", "def")
+	BattleReport._enroll(state, later, "home", "att")
+	BattleReport._enroll(state, later, "away", "def")
 	state.military_cohorts.home.dead = 600
 	state.military_cohorts.home.fit = 0
-	assert_false(BattleSystem.settle_defeated_holders(repo, state, later).has("error"))
-	BattleReport.snapshot(repo, state, 54)
+	assert_false(BattleSystem._settle_defeated_holders(repo, state, later).has("error"))
+	BattleReport._snapshot(repo, state, 54)
 	Battle.take_off(state, Battle.ids(state))
 	var payload := _terminal_payload(54)
 	assert_eq(BattlePresentation.prisoner_view(repo, state, player).batches[0].holder_code, "home", "Remote defeat remains unknown until delivery")
@@ -212,7 +212,7 @@ func _later_holder_defeat(controller_realm: String) -> KingReport:
 	return payload
 
 func _terminal_payload(id: int) -> KingReport:
-	var payload := MissiveWriter.king_report_payload(repo, state, BattleNews.of_rows([{"kind": "end", "rounds": 0, "battle_id": id,
+	var payload := MissiveWriter.king_report_payload(repo, state, BattleNews._of_rows([{"kind": "end", "rounds": 0, "battle_id": id,
 		"why": "emptied", "winner": "def", "att": [], "def": ["away"], "town": "", "place_x_m": 1000000, "place_y_m": 1000000}]))
 	payload.battle_id = id
 	payload.day = state.absolute_day()
@@ -246,7 +246,7 @@ func test_later_remote_holder_defeat_delivers_transfer_and_freezes_its_observati
 
 func test_remote_fulfillment_is_hidden_until_its_receipt_arrives() -> void:
 	_capture()
-	BattleReport.snapshot(repo, state, 53)
+	BattleReport._snapshot(repo, state, 53)
 	Battle.take_off(state, Battle.ids(state))
 	var payload := KingReport.new()
 	payload.details = BattleReport.for_realm(repo, BattleRecord.find(state, 53), player)

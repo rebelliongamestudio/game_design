@@ -86,7 +86,7 @@ func test_quote_reason_is_action_system_validate_for_every_formation() -> void:
 func test_lapsed_task_shows_its_reason() -> void:
 	var f := _fixture()
 	var id: String = WarrantGiven.give(f.repo, f.state, BattlePresentation.task_quote(f.repo, f.state, f.a, "flank", f.enemy).request)
-	f.state.battle.battles[0].talk.parley = ParleyTerms.from_dict({"agreed": {"ceasefire": {"policy": "protect"}}, "parties": Battle.members_of(f.state.battle.battles[0]).to_dict()})
+	f.state.battle.battles[0].talk.parley = ParleyTerms.from_dict({"agreed": {"ceasefire": {"policy": "protect"}}, "parties": Battle._members_of(f.state.battle.battles[0]).to_dict()})
 	assert_eq(BattleTaskSystem.deliver_task(f.repo, f.state, id).status, "invalid")
 	var view := BattlePresentation.task_view(f.repo, f.state, f.a)
 	assert_eq(view.refused.status, "invalid")

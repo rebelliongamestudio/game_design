@@ -27,16 +27,16 @@ static func told(state: GameState, unit: String) -> UnitTasks:
 
 
 ## The task `unit` acts on, null for none. To read; a writer takes it from BattleData.tasks_to_write.
-static func current(state: GameState, unit: String) -> UnitTask:
+static func _current(state: GameState, unit: String) -> UnitTask:
 	var tasks: UnitTasks = state.battle.unit_tasks.get(unit)
 	return tasks.current() if tasks != null else null
 
 
 ## Resolve received tasks through existing combat and withdrawal effects.
-static func combat_action(repo: DataRepository, state: GameState, battle: Battle, unit: String) -> UnitAction:
+static func _combat_action(repo: DataRepository, state: GameState, battle: Battle, unit: String) -> UnitAction:
 	var side := Battle.side_of(battle, unit)
 	var fallback := BattleOrders.kind(battle, side)
-	var result := UnitAction.make(fallback, Msg.make("battle.reason.side_action", {"action": BattleOrderRule.word(repo, fallback)}))
+	var result := UnitAction._make(fallback, Msg.make("battle.reason.side_action", {"action": BattleOrderRule.word(repo, fallback)}))
 	var held := Units.record(state, unit)
 	if side == "":
 		return result
@@ -47,33 +47,33 @@ static func combat_action(repo: DataRepository, state: GameState, battle: Battle
 		return result
 	var standing: Variant = BattleDeployment.standing_off(repo, state, battle, unit)
 	if not Msg.is_blank(standing):
-		var waiting := UnitAction.make("hold", standing)
+		var waiting := UnitAction._make("hold", standing)
 		waiting.standoff = true
 		return waiting
 	var tactic := BattleTacticUse.of(battle, unit)
 	if tactic != "":
-		result = BattleTacticUse.action(repo, state, battle, unit)
-	var given := current(state, unit)
-	if given == null or (tactic != "" and not given.request.task in BattleTacticUse.TASKS_LEFT):
+		result = BattleTacticUse._action(repo, state, battle, unit)
+	var given := _current(state, unit)
+	if given == null or (tactic != "" and not given.request.task in BattleTacticUse._TASKS_LEFT):
 		return result
 	var request := given.request
-	if given.is_flank() and request.target_unit != "" \
-			and given.status in [UnitTask.RECEIVED, UnitTask.SEARCH_FAILED, UnitTask.COMPLETED]:
-		var paused := given.status != UnitTask.RECEIVED or not _interceptors(repo, state, battle, unit, request).is_empty() \
+	if given._is_flank() and request.target_unit != "" \
+			and given.status in [UnitTask.RECEIVED, UnitTask._SEARCH_FAILED, UnitTask._COMPLETED]:
+		var paused := given.status != UnitTask.RECEIVED or not __interceptors(repo, state, battle, unit, request).is_empty() \
 			or Battle.canonical(state, request.battle_id) != battle.id
 		if paused:
-			return UnitAction.make("hold", Msg.make("battle.reason.flank_holds") if given.status == UnitTask.RECEIVED else given.reason,
+			return UnitAction._make("hold", Msg.make("battle.reason.flank_holds") if given.status == UnitTask.RECEIVED else given.reason,
 				request.id)
-	if not given.status in [UnitTask.RECEIVED, UnitTask.BOUNDED]:
+	if not given.status in [UnitTask.RECEIVED, UnitTask._BOUNDED]:
 		return result
 	if Battle.canonical(state, request.battle_id) != battle.id:
 		return result
-	if given.status == UnitTask.BOUNDED:
-		return UnitAction.make("hold", Msg.make("army.task.pursuit_bound_reached", {"why": given.reason}), request.id)
+	if given.status == UnitTask._BOUNDED:
+		return UnitAction._make("hold", Msg.make("army.task.pursuit_bound_reached", {"why": given.reason}), request.id)
 	var action := __action_of(repo, request)
 	if not action in ["attack", "charge", "hold", "retreat", "pursue"]:
 		return result
-	result = UnitAction.make("hold", Msg.make("battle.reason.task_received", {"task": BattleOrderRule.word(repo, request.task)}), request.id)
+	result = UnitAction._make("hold", Msg.make("battle.reason.task_received", {"task": BattleOrderRule.word(repo, request.task)}), request.id)
 	var target := request.target_unit
 	var legal := BattleRules.legal_actions(repo, state, battle.id, side, unit, target)
 	if not action in legal or not Units.can_fight(repo, state, unit) \
@@ -112,7 +112,7 @@ static func combat_action(repo: DataRepository, state: GameState, battle: Battle
 
 ## The foes that keep a unit from its flank: on the way to it, in another battle, those within
 ## contact of it; in the battle itself the one that stands face to face with it. The target is none.
-static func _interceptors(repo: DataRepository, state: GameState, battle: Battle, unit: String, request: UnitTask.Request) -> Array:
+static func __interceptors(repo: DataRepository, state: GameState, battle: Battle, unit: String, request: UnitTask.Request) -> Array:
 	var side := Battle.side_of(battle, unit)
 	if side == "":
 		return []
@@ -128,24 +128,24 @@ static func _interceptors(repo: DataRepository, state: GameState, battle: Battle
 
 
 ## The units of a battle that go for a foe's flank today, code -> that foe.
-static func flanking(repo: DataRepository, state: GameState, battle: Battle) -> Dictionary:
+static func _flanking(repo: DataRepository, state: GameState, battle: Battle) -> Dictionary:
 	var out := {}
 	for code: String in battle.att.units + battle.def.units:
 		var action := BattleRounds.unit_action(repo, state, battle, code)
 		var task := task_by_id(state, action.task_id)
-		if action.kind == "attack" and task != null and task.is_flank() and task.request.target_unit != "":
+		if action.kind == "attack" and task != null and task._is_flank() and task.request.target_unit != "":
 			out[code] = task.request.target_unit
 	return out
 
 
 ## A fight of the day was fought: a unit whose task was the flank it struck there has made its
 ## contact, and never circles for it again.
-static func note_flank(state: GameState, pair: LinePair) -> void:
+static func _note_flank(state: GameState, pair: LinePair) -> void:
 	for side: String in Battle.SIDES:
-		for unit in pair.flank(side):
-			var task := current(state, unit)
-			if task == null or task.status != UnitTask.RECEIVED or not task.is_flank() \
-					or task.request.target_unit != pair.faced(side):
+		for unit in pair._flank(side):
+			var task := _current(state, unit)
+			if task == null or task.status != UnitTask.RECEIVED or not task._is_flank() \
+					or task.request.target_unit != pair._faced(side):
 				continue
 			task = state.battle.tasks_to_write(unit).current()
 			if task.flank == null:
@@ -155,11 +155,11 @@ static func note_flank(state: GameState, pair: LinePair) -> void:
 
 ## Save obstruction transitions once, outside read-only action/strength queries.
 ## A pending round keeps both its action and this receipt frozen through retries.
-static func note_interception(repo: DataRepository, state: GameState, battle: Battle, unit: String) -> void:
-	var task := current(state, unit)
-	if task == null or task.status != UnitTask.RECEIVED or not task.is_flank() or task.request.target_unit == "":
+static func _note_interception(repo: DataRepository, state: GameState, battle: Battle, unit: String) -> void:
+	var task := _current(state, unit)
+	if task == null or task.status != UnitTask.RECEIVED or not task._is_flank() or task.request.target_unit == "":
 		return
-	var enemies := _interceptors(repo, state, battle, unit, task.request) if battle != null else []
+	var enemies := __interceptors(repo, state, battle, unit, task.request) if battle != null else []
 	var was: Array = task.obstruction.units if task.obstruction != null and task.obstruction.active else []
 	if enemies == was:
 		return
@@ -195,11 +195,11 @@ static func edit_task(state: GameState, id: String) -> UnitTask:
 
 
 ## Whether `unit` stands in one of the provinces `region` names ("a|b"); "" names them all.
-static func in_region(repo: DataRepository, state: GameState, unit: String, region: String) -> bool:
+static func _in_region(repo: DataRepository, state: GameState, unit: String, region: String) -> bool:
 	return region == "" or ArmyTerrain.province_of(repo, state, Units.row(repo, unit, state)) in region.split("|")
 
 
-static func _format_error(order: Dictionary) -> Dictionary:
+static func __format_error(order: Dictionary) -> Dictionary:
 	var known := UnitTask.Request.new().row_keys()
 	for field: Variant in order:
 		if not field is String:
@@ -217,7 +217,7 @@ static func _format_error(order: Dictionary) -> Dictionary:
 	return Msg.ok()
 
 
-static func _refusal(repo: DataRepository, state: GameState, request: UnitTask.Request, target_observed := true) -> Dictionary:
+static func __refusal(repo: DataRepository, state: GameState, request: UnitTask.Request, target_observed := true) -> Dictionary:
 	var unit := request.unit
 	var battle := Battle.by_id(state, request.battle_id)
 	var side := Battle.side_of(battle, unit)
@@ -238,15 +238,15 @@ static func _refusal(repo: DataRepository, state: GameState, request: UnitTask.R
 		return Msg.ok()
 	if not repo.battle_behaviors.has(request.task):
 		return Msg.make("order.refused.unit_task_unknown_task")
-	if BattleTacticUse.of(battle, unit) != "" and not request.task in BattleTacticUse.TASKS_LEFT:
+	if BattleTacticUse.of(battle, unit) != "" and not request.task in BattleTacticUse._TASKS_LEFT:
 		return Msg.make("order.refused.unit_task_tactic_set")
 	if request.formation != "":
-		var why := BattleFormation.refusal(repo, state, request.battle_id, side, request.formation, unit)
+		var why := BattleFormation._refusal(repo, state, request.battle_id, side, request.formation, unit)
 		if not Msg.is_ok(why):
 			return why
 	var action := __action_of(repo, request)
 	if action == "retreat":
-		var closed := SmallForce.retreat_refusal(repo, state, battle, unit)
+		var closed := SmallForce._retreat_refusal(repo, state, battle, unit)
 		if not Msg.is_ok(closed):
 			return closed
 	if (request.max_route_m != 0 or request.region != "") and action != "pursue":
@@ -272,7 +272,7 @@ static func _refusal(repo: DataRepository, state: GameState, request: UnitTask.R
 				eligible = true
 		if not eligible:
 			return Msg.make("order.refused.unit_task_general_gone")
-		var active := current(state, unit)
+		var active := _current(state, unit)
 		if active != null and active.request.source == "player":
 			return Msg.make("order.refused.unit_task_general_over_crown")
 		# shortcut: accept only royal pursuit until contact-plan authority has a validated delivery path.
@@ -295,16 +295,17 @@ static func _refusal(repo: DataRepository, state: GameState, request: UnitTask.R
 	return Msg.ok()
 
 
+## Why the task `raw` asks for cannot be given; Msg.ok() when it can. `target_observed`: the crown sees its target.
 static func refusal_of(repo: DataRepository, state: GameState, raw: Dictionary, target_observed := true) -> Dictionary:
-	var why := _format_error(raw)
+	var why := __format_error(raw)
 	if not Msg.is_ok(why):
 		return why
-	return _refusal(repo, state, UnitTask.Request.of_row(raw), target_observed)
+	return __refusal(repo, state, UnitTask.Request.of_row(raw), target_observed)
 
 
 ## The unit's battle tasks end (its house sent it home): its current task is
 ## cancelled with `reason` and one it has not received is invalid.
-static func clear(state: GameState, unit: String, reason: Variant) -> void:
+static func _clear(state: GameState, unit: String, reason: Variant) -> void:
 	if not state.battle.unit_tasks.has(unit):
 		return
 	var tasks := state.battle.tasks_to_write(unit)
@@ -315,13 +316,13 @@ static func clear(state: GameState, unit: String, reason: Variant) -> void:
 		if task.status == UnitTask.PENDING:
 			task.turn(UnitTask.INVALID, reason, state.absolute_day())
 		elif id == tasks.current_id:
-			task.turn(UnitTask.CANCELLED, reason, state.absolute_day())
+			task.turn(UnitTask._CANCELLED, reason, state.absolute_day())
 	tasks.current_id = ""
 
 
 ## `raw`: a UnitTask.Request's fields, as an order's params name them (UnitTaskOrder.warrant).
 static func issue_task(repo: DataRepository, state: GameState, raw: Dictionary) -> Issued:
-	var why := _format_error(raw)
+	var why := __format_error(raw)
 	if not Msg.is_ok(why):
 		return Issued.refused(why)
 	var request := UnitTask.Request.of_row(raw)
@@ -329,7 +330,7 @@ static func issue_task(repo: DataRepository, state: GameState, raw: Dictionary) 
 	if old != null:
 		return Issued.new(old) if old.request.to_dict() == request.to_dict() \
 			else Issued.refused(Msg.make("order.refused.request_id_reused_unit_task"))
-	why = _refusal(repo, state, request)
+	why = __refusal(repo, state, request)
 	if not Msg.is_ok(why):
 		return Issued.refused(why)
 	return Issued.new(state.battle.tasks_or_new(request.unit).give(request, Msg.make("army.task.awaits_delivery"), state.absolute_day()))
@@ -348,7 +349,7 @@ static func deliver_task(repo: DataRepository, state: GameState, id: String) -> 
 	if task.sequence <= (tasks.player_received_sequence if request.source == "player" else tasks.received_sequence):
 		task.turn(UnitTask.SUPERSEDED, Msg.make("army.task.newer_arrived"), today)
 		return task
-	var why := _refusal(repo, state, request)
+	var why := __refusal(repo, state, request)
 	if not Msg.is_ok(why):
 		task.turn(UnitTask.INVALID, why, today)
 		return task
@@ -356,16 +357,16 @@ static func deliver_task(repo: DataRepository, state: GameState, id: String) -> 
 	var goes_on := previous != null and __same_aim(state, previous.request, request)
 	var pursuit: UnitTask.Pursuit = null
 	var bound: Variant = ""
-	if goes_on and previous.pursuit != null and previous.status in [UnitTask.RECEIVED, UnitTask.BOUNDED] \
+	if goes_on and previous.pursuit != null and previous.status in [UnitTask.RECEIVED, UnitTask._BOUNDED] \
 			and previous.request.max_route_m == request.max_route_m and previous.request.region == request.region:
 		pursuit = previous.pursuit.clone()
-		if previous.status == UnitTask.BOUNDED:
+		if previous.status == UnitTask._BOUNDED:
 			bound = previous.reason
-	if goes_on and previous.status == UnitTask.RECEIVED and request.task == "flank" and previous.has_struck():
+	if goes_on and previous.status == UnitTask.RECEIVED and request.task == "flank" and previous._has_struck():
 		task.flank = previous.flank.clone()
 	var cancelling := request.task == "cancel"
 	if previous != null:
-		previous.turn(UnitTask.CANCELLED if cancelling else UnitTask.REPLACED,
+		previous.turn(UnitTask._CANCELLED if cancelling else UnitTask._REPLACED,
 			Msg.make("army.task.cancelled_by_crown") if cancelling else Msg.make("army.task.replaced"), today)
 	tasks.current_id = "" if cancelling else id
 	tasks.received_sequence = maxi(tasks.received_sequence, task.sequence)
@@ -377,7 +378,7 @@ static func deliver_task(repo: DataRepository, state: GameState, id: String) -> 
 		var here := Units.record(state, request.unit)
 		task.pursuit = pursuit if pursuit != null else UnitTask.Pursuit.new(here.at() if here != null else Vector2i.ZERO)
 		if not Msg.is_blank(bound):
-			task.turn(UnitTask.BOUNDED, bound, today)
+			task.turn(UnitTask._BOUNDED, bound, today)
 	return task
 
 
@@ -400,7 +401,7 @@ static func __is_pursuit(repo: DataRepository, request: UnitTask.Request) -> boo
 ## the actual detoured polyline before publishing a stop, never move a receipt.
 static func pursuit_walk(repo: DataRepository, state: GameState, unit: String,
 		entry: Regiment, here: Vector2i, path: Array, step: int) -> MarchWalk:
-	var task := current(state, unit)
+	var task := _current(state, unit)
 	var active := task != null and task.status == UnitTask.RECEIVED and task.pursuit != null \
 		and not entry.tie.battle_retreat and entry.tie.disengaging != 1 \
 		and (task.request.max_route_m > 0 or task.request.region != "")
@@ -440,7 +441,7 @@ static func pursuit_walk(repo: DataRepository, state: GameState, unit: String,
 ## bounds (route metres, region). True when the task became `bounded` now: a
 ## marching unit then halts where it stands (ArmyRoute.halt).
 static func credit_pursuit(repo: DataRepository, state: GameState, unit: String, metres: int, boundary_reason: Variant = "") -> bool:
-	var task := current(state, unit)
+	var task := _current(state, unit)
 	if task == null or task.status != UnitTask.RECEIVED or task.pursuit == null:
 		return false
 	if metres > 0:
@@ -450,11 +451,11 @@ static func credit_pursuit(repo: DataRepository, state: GameState, unit: String,
 	var limit := task.request.max_route_m
 	if Msg.is_blank(why) and limit > 0 and task.pursuit.route_m >= limit:
 		why = Msg.make("army.task.pursuit_farthest", {"metres": task.pursuit.route_m})
-	if Msg.is_blank(why) and not in_region(repo, state, unit, task.request.region):
+	if Msg.is_blank(why) and not _in_region(repo, state, unit, task.request.region):
 		why = Msg.make("army.task.pursuit_region_edge_at", {"at": ArmyTerrain.province_of(repo, state, Units.row(repo, unit, state))})
 	if Msg.is_blank(why):
 		return false
-	state.battle.tasks_to_write(unit).current().turn(UnitTask.BOUNDED, why, state.absolute_day())
+	state.battle.tasks_to_write(unit).current().turn(UnitTask._BOUNDED, why, state.absolute_day())
 	var marching := Units.record(state, unit)
 	if marching != null and marching.order == ArmySystem.ORDER_MARCH:
 		ArmyRoute.halt(state, unit)
@@ -468,21 +469,21 @@ static func credit_pursuit(repo: DataRepository, state: GameState, unit: String,
 
 ## Whether the pursuit `unit` is on has gone as far as it may.
 static func is_bounded(state: GameState, unit: String) -> bool:
-	var task := current(state, unit)
-	return task != null and task.status == UnitTask.BOUNDED
+	var task := _current(state, unit)
+	return task != null and task.status == UnitTask._BOUNDED
 
 
 ## Whether it is a flank or a pursuit with a designated enemy that is still received: the kinds that
 ## follow the known target.
-static func _tracks(repo: DataRepository, task: UnitTask) -> bool:
+static func __tracks(repo: DataRepository, task: UnitTask) -> bool:
 	return task != null and task.status == UnitTask.RECEIVED and task.request.target_unit != "" \
-		and (task.is_flank() or __is_pursuit(repo, task.request))
+		and (task._is_flank() or __is_pursuit(repo, task.request))
 
 
 ## A received pursuit following a target it knows: the gait's `pursuit` reason.
 static func pursuing(repo: DataRepository, state: GameState, unit: String) -> bool:
-	var task := current(state, unit)
-	return _tracks(repo, task) and __is_pursuit(repo, task.request) \
+	var task := _current(state, unit)
+	return __tracks(repo, task) and __is_pursuit(repo, task.request) \
 		and task.track != null and task.track.phase == UnitTask.Track.FOLLOW
 
 
@@ -499,15 +500,15 @@ static func track_day(repo: DataRepository, state: GameState) -> void:
 	var codes: Array = state.battle.unit_tasks.keys()
 	codes.sort()
 	for unit: String in codes:
-		if not _tracks(repo, current(state, unit)) or not state.regiments.has(unit) or Units.is_foe(state, unit) \
+		if not __tracks(repo, _current(state, unit)) or not state.regiments.has(unit) or Units.is_foe(state, unit) \
 				or ArmySystem.realm_of(repo, unit, state) != repo.resolve_realm("player_realm") \
 				or Battle.of(state, unit) != null:
 			continue
-		note_interception(repo, state, null, unit)
+		_note_interception(repo, state, null, unit)
 		var entry := Units.record(state, unit)
 		if entry.tie.captured or not Units.can_fight(repo, state, unit):
 			continue
-		var track := current(state, unit).track
+		var track := _current(state, unit).track
 		if track != null and track.done_day == today:
 			continue
 		var task := state.battle.tasks_to_write(unit).current()
@@ -522,26 +523,26 @@ static func track_day(repo: DataRepository, state: GameState) -> void:
 			var range_m := int(repo.bal("battle_search_range_m"))
 			seen = (there - track.at()).length_squared() <= range_m * range_m
 		if seen:
-			if task.is_flank() and (not Units.can_fight(repo, state, target_code) or target.tie.captured):
-				task.turn(UnitTask.COMPLETED, Msg.make("army.task.enemy_cannot_fight"), today)
+			if task._is_flank() and (not Units.can_fight(repo, state, target_code) or target.tie.captured):
+				task.turn(UnitTask._COMPLETED, Msg.make("army.task.enemy_cannot_fight"), today)
 				ArmyRoute.halt(state, unit)
 				continue
 			task.track = UnitTask.Track.new(there, today)
-			if task.is_flank():
-				snapshot_flank(repo, state, unit, task)
-				_aim_flank(repo, state, unit, task)
+			if task._is_flank():
+				__snapshot_flank(repo, state, unit, task)
+				__aim_flank(repo, state, unit, task)
 			else:
 				aim(repo, state, unit, entry, there)
 		elif track != null and track.phase == UnitTask.Track.FOLLOW:
 			track.done_day = today
-			var arrived := _aim_flank(repo, state, unit, task) if task.is_flank() else here == track.at()
+			var arrived := __aim_flank(repo, state, unit, task) if task._is_flank() else here == track.at()
 			if arrived and Units.record(state, unit).order != ArmySystem.ORDER_MARCH:   # read again: the flank's aim writes
 				track.phase = UnitTask.Track.SEARCH
 				track.search_until_day = today + int(repo.bal("battle_search_days"))
-			elif not task.is_flank():
+			elif not task._is_flank():
 				aim(repo, state, unit, entry, track.at())
 		elif track != null and today > track.search_until_day:
-			task.turn(UnitTask.SEARCH_FAILED, Msg.make("army.task.search_found_nothing"), today)
+			task.turn(UnitTask._SEARCH_FAILED, Msg.make("army.task.search_found_nothing"), today)
 			ArmyRoute.halt(state, unit)
 
 
@@ -556,7 +557,7 @@ static func aim(repo: DataRepository, state: GameState, unit: String, entry: Reg
 
 
 ## Only the recipient's own sight publishes target geometry into its saved task: `task`, taken to write.
-static func snapshot_flank(repo: DataRepository, state: GameState, unit: String, task: UnitTask) -> void:
+static func __snapshot_flank(repo: DataRepository, state: GameState, unit: String, task: UnitTask) -> void:
 	var target := task.request.target_unit
 	var entry := Units.record(state, target)
 	if entry == null or Sight.men_of(repo, state, target) <= 0:
@@ -583,7 +584,7 @@ static func snapshot_flank(repo: DataRepository, state: GameState, unit: String,
 
 ## Two outboard approaches. Every leg uses the terrain router, then rejects its
 ## unreachable straight-line fallback and shortcuts through the known enemy.
-static func flank_route(repo: DataRepository, here: Vector2i, known: UnitTask.Foe) -> Array:
+static func _flank_route(repo: DataRepository, here: Vector2i, known: UnitTask.Foe) -> Array:
 	var centre := known.at()
 	var face := MapCoords.facing_vector(known.facing_deg)
 	var across := Vector2(-face.y, face.x)
@@ -642,12 +643,12 @@ static func flank_route(repo: DataRepository, here: Vector2i, known: UnitTask.Fo
 
 
 ## The way that is left round the foe of the flank `task`, taken to write; empty when there is none.
-static func _flank_path(repo: DataRepository, state: GameState, unit: String, task: UnitTask) -> Array:
+static func __flank_path(repo: DataRepository, state: GameState, unit: String, task: UnitTask) -> Array:
 	var flank := task.flank
 	if flank == null or flank.known == null:
 		return []
 	var here := Units.at_m(repo, state, unit)
-	var path: Array = StateRecord.from_pairs(flank.path_m) if flank.routed else flank_route(repo, here, flank.known)
+	var path: Array = StateRecord.from_pairs(flank.path_m) if flank.routed else _flank_route(repo, here, flank.known)
 	while not path.is_empty() and path[0] == here:
 		path.pop_front()
 	flank.take_road(path)
@@ -656,11 +657,11 @@ static func _flank_path(repo: DataRepository, state: GameState, unit: String, ta
 
 ## Field travel keeps camp packing and the ordinary saved march/substep budget.
 ## Return true on the last reachable side point for the existing finite search.
-static func _aim_flank(repo: DataRepository, state: GameState, unit: String, task: UnitTask) -> bool:
-	if task.has_struck():
+static func __aim_flank(repo: DataRepository, state: GameState, unit: String, task: UnitTask) -> bool:
+	if task._has_struck():
 		ArmyRoute.halt(state, unit)
 		return true
-	var path := _flank_path(repo, state, unit, task)
+	var path := __flank_path(repo, state, unit, task)
 	if path.is_empty():
 		ArmyRoute.halt(state, unit)
 		return true
