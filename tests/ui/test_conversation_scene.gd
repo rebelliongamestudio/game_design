@@ -622,8 +622,7 @@ func test_the_speech_is_this_beat_and_the_record_is_all() -> void:
 ## Invariant 4: hover the opinion, on the sheet or on the card, and read why.
 func test_opinion_tooltip_gives_the_reasons() -> void:
 	session.run(&"start_campaign", [42])
-	var m: Character = session.kernel.state.characters["char_marshal"]
-	session.fixture(func(_s: GameState) -> void: m.opinion_log.append(Change.Entry.new(1, -8, "revoked the noble tax exemption", true)))
+	session.fixture(func(s: GameState) -> void: Character.edit_of(s, "char_marshal").opinion_log.append(Change.Entry.new(1, -8, "revoked the noble tax exemption", true)))
 	var c := _scene_with([ConversationBeats.OfMinister.of("char_marshal", "hm")], TickReport.new())
 	await wait_process_frames(2)
 	for name: String in ["OpinionLine", "OpinionValue"]:
@@ -631,6 +630,7 @@ func test_opinion_tooltip_gives_the_reasons() -> void:
 		assert_string_contains(value.tooltip_text, "revoked the noble tax exemption", name)
 		assert_string_contains(value.tooltip_text, "-8", name)
 	var line: Label = c.get_node("%OpinionLine")
+	var m := session.kernel.people.person("char_marshal")
 	assert_string_contains(line.text, "%+d" % m.opinion, "the sheet's line gives the value")
 	assert_string_contains(line.text, Words.say(session.kernel.names,
 		"ui.talk.opinion_word." + ConversationScene.opinion_band(m.opinion)),

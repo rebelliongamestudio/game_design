@@ -195,9 +195,9 @@ func test_only_a_unit_in_a_battle_needs_no_courier() -> void:
 	assert_false(CourierSystem.needs_none(s, land[0]))
 	Play.in_battle(s, [land[0]])
 	assert_true(CourierSystem.needs_none(s, land[0]))
-	assert_false(KnownStrength.awaits_report(repo, s, land[0]))
+	assert_false(BattleReports.awaits_report(repo, s, land[0]))
 	assert_false(CourierSystem.needs_none(s, land[1]), "another unit is not in it")
-	assert_false(KnownStrength.local_unit(s, foe), "a foe is seen no better for it")
+	assert_false(BattleReports.local_unit(s, foe), "a foe is seen no better for it")
 
 
 ## The land as it is, with its hills and its weather: the need of a road is what its stretches ask one by one, on the first

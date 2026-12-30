@@ -36,7 +36,7 @@ static func report(state: GameState, id: int, won: bool, own_dead: int, foes_dea
 	var sent := KingReport.new()
 	sent.battle_id = id
 	sent.details = told
-	state.battle_reports.append(sent)
+	state.letters.battle_reports.append(sent)
 
 
 func __kinds() -> Array:
@@ -138,7 +138,7 @@ func test_a_hostage_at_court_is_no_deed() -> void:
 
 
 func test_an_exile_leaves_an_empty_seat() -> void:
-	(s.characters[ANSEL] as Character).seat = "chaplain"
+	Character.edit_of(s, ANSEL).seat = "chaplain"
 	CrownOrders.of(data, s, ActionRequest.make(Punishments.ORDER, {"mode": Punishments.EXILE}, ANSEL)).carry_out()
 	assert_eq(__kinds(), [Deeds.EXILED])
 	assert_eq(Deeds.standing(data, s)[0].seat, "chaplain")

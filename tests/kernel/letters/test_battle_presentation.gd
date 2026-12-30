@@ -60,7 +60,7 @@ func test_orders_explain_reservation_cooldown_and_law() -> void:
 func test_reports_only_become_visible_on_receipt_and_never_expose_payload_state() -> void:
 	state.battle.add_event(BattleEvent.from_dict({"token":"private", "event_id":"ev_31", "battle_id":1, "day":8, "selected":"rally", "received_day":-1, "secret":999, "receipt":{"reason":"The line rallied."}}))
 	assert_eq(_view().reports.size(), 0)
-	state.battle_reports = [KingReport.from_dict({"battle_id":1,"day":8,"received_day":10,"title":"A report", "secret":55,
+	state.letters.battle_reports = [KingReport.from_dict({"battle_id":1,"day":8,"received_day":10,"title":"A report", "secret":55,
 		"facts":[Missive.Said.new("round", "Result", "Our line held.").to_dict()]})]
 	var view := _view()
 	assert_eq(view.reports.size(), 1)
@@ -127,7 +127,7 @@ func test_a_seen_foe_in_a_fought_battle_fights_without_telling_its_order() -> vo
 ## The king far away: each unit of the crown's in the battle is told as it stands today.
 func test_a_unit_in_a_battle_is_told_as_it_stands() -> void:
 	var code := String(state.battles[0].def.units[0])
-	state.battle_reports = [KingReport.from_dict({"unit_readings": {code: {"fit": 321, "wounded": 12, "morale": 70, "supplies": 89, "day": 8}}})]
+	state.letters.battle_reports = [KingReport.from_dict({"unit_readings": {code: {"fit": 321, "wounded": 12, "morale": 70, "supplies": 89, "day": 8}}})]
 	var reading := _view().battles[0].units[0].reading
 	assert_eq([reading.fit, reading.day], [ArmySystem.fit_count(repo, state, code), state.absolute_day()])
 
@@ -138,7 +138,7 @@ func test_later_received_settlements_and_fulfilled_receipts_join_by_battle_witho
 	for row: Dictionary in [{"battle_id": 7, "details": frozen, "received_day": 8},
 			{"battle_id": 7, "settlements": [spoils], "received_day": 9},
 			{"battle_id": 7, "settlements": [spoils], "received_day": 9}]:
-		state.battle_reports.append(KingReport.from_dict(row))
+		state.letters.battle_reports.append(KingReport.from_dict(row))
 	StateRecord.load_list([
 		{"status": "fulfilled", "request": {"id": "paid", "kind": "ransom", "reason": "Agreed ransom"}, "frozen": {"required_parties": [realm]},
 			"result": {"id": "paid", "released": 10, "reason": "Ransom paid", "civilians": [{"batch_id": "batch", "count": 10}]}},
@@ -273,8 +273,8 @@ func test_the_odds_word_follows_the_odds_against_the_enemys_best_fighter() -> vo
 	var pending: Dictionary = BattleParley.offer(repo, state, b.id).decision
 	var id := String(pending.choices[0]).trim_prefix("champion:")
 	var foe := BattleParley.best_fighter(state, BattleParley.champions(repo, state, b, "att"))
-	var me: Character = state.characters[id]
-	var them: Character = state.characters[foe]
+	var me := Character.edit_of(state, id)
+	var them := Character.edit_of(state, foe)
 	for c: Character in [me, them]:
 		c.attributes["boldness"] = 50
 		c.attributes["health"] = 50

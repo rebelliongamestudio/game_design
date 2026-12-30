@@ -167,7 +167,7 @@ func test_a_party_without_land_never_rises() -> void:
 	__party("conspiracy", [])
 	for who: String in s.characters:   # nobody is drawn into it either
 		if who != DUKE:
-			(s.characters[who] as Character).opinion = 100
+			Character.edit_of(s, who).opinion = 100
 	__month()
 	assert_null(s.revolt)
 	assert_ne(s.realm.factions[PARTY].stage, "open_revolt")
@@ -194,7 +194,7 @@ func test_each_king_wakes_to_his_own_opening() -> void:
 	before_each()
 	assert_eq(__rise([CORINA, EDGAR], "obstruction"), "c0_34o", "there never was a plot")
 	before_each()
-	(s.characters[CORINA] as Character).opinion = 100
+	Character.edit_of(s, CORINA).opinion = 100
 	assert_eq(__rise([EDGAR]), "c0_34o", "Lady Corina warmed no cup")
 	before_each()
 	s.court.event_state_to_write().once.append("c0_32")
@@ -218,11 +218,11 @@ func test_the_king_who_walks_out_gives_them_three_days() -> void:
 
 
 func test_the_duke_lets_go_only_a_brother_he_thinks_well_of() -> void:
-	(s.characters[DUKE] as Character).opinion = 9
+	Character.edit_of(s, DUKE).opinion = 9
 	__rise()
 	assert_false(s.court.pending_event.offers("ask"))
 	before_each()
-	(s.characters[DUKE] as Character).opinion = 10
+	Character.edit_of(s, DUKE).opinion = 10
 	__rise()
 	assert_true(s.court.pending_event.offers("ask"))
 
@@ -280,7 +280,7 @@ func test_everybody_who_went_has_a_scene_behind_the_opening() -> void:
 
 ## A month after the rising, with the opening's council behind them.
 func __a_month_in(members: Array, held: bool) -> String:
-	(s.characters[AYMER] as Character).hold(held)
+	Character.edit_of(s, AYMER).hold(held)
 	__rise(members, "obstruction")
 	__clear()
 	return __month()
@@ -346,7 +346,7 @@ func test_a_war_won_ends_the_party_whatever_the_answer() -> void:
 	for answer: String in ["block", "cell", "border"]:
 		for held: bool in [false, true]:
 			before_each()
-			(s.characters[AYMER] as Character).hold(held)
+			Character.edit_of(s, AYMER).hold(held)
 			__rise()
 			assert_eq(__over(Revolt.WON), "c0_34va" if held else "c0_34v")
 			__answer(answer)
@@ -428,7 +428,7 @@ func test_the_deadline_never_calls_a_war_that_is_won_unsettled() -> void:
 
 ## No scene of the party's peace is looked for while it is in arms.
 func test_a_party_in_arms_comes_with_no_candle() -> void:
-	(s.characters[DUKE] as Character).opinion = 60
+	Character.edit_of(s, DUKE).opinion = 60
 	__raise(["nora_told"])
 	assert_eq(__a_month_in([CORINA, EDGAR], false), "")
 	assert_true(s.revolt.is_open())

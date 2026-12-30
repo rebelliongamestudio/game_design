@@ -256,7 +256,7 @@ func test_host_bars_and_summary_use_only_received_remote_readings() -> void:
 	assert_string_contains(panel.get_node("Scroll/Body/Summary").text.to_lower(), "unknown")
 	var unknown: Array = panel.regiments_chart().rows.filter(func(row: BarChart.Row) -> bool: return row.text.to_lower().contains("unknown"))
 	assert_eq(unknown.size(), 1)
-	session.fixture(func(s: GameState) -> void: s.battle_reports = [KingReport.from_dict({"unit_readings": {code: {"fit": 321, "wounded": 12, "morale": 70, "supplies": 89, "day": 8}}})])
+	session.fixture(func(s: GameState) -> void: s.letters.battle_reports = [KingReport.from_dict({"unit_readings": {code: {"fit": 321, "wounded": 12, "morale": 70, "supplies": 89, "day": 8}}})])
 	panel.refresh()
 	var arms := _shown(panel.arms_chart())
 	var regs := _shown(panel.regiments_chart())

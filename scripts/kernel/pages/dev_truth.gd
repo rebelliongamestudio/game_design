@@ -116,9 +116,9 @@ static func of_host(repo: DataRepository, state: GameState, code: String) -> Arr
 	out.append_array(__waits_for(repo, state, host, record))
 	if HostDepots.has_one(repo, state, host):
 		out.append(Msg.make("dev.host.food", {"depot": HostDepots.days_left(repo, state, host), "days": HostHunger.days_of(repo, state, host)}))
-	var cut := state.enemy.mind_of(host).cut
-	if cut != null:
-		out.append(Msg.make("dev.host.road_cut", {"regiment": cut.by}))
+	var cut_by := HostMemory.road_cut_by(state, host)
+	if cut_by != "":
+		out.append(Msg.make("dev.host.road_cut", {"regiment": cut_by}))
 	out.append_array(__turns_home(repo, state, host, record))
 	if record.plunder > 0:
 		out.append(Msg.make("dev.host.plunder", {"gold": Msg.grouped(record.plunder)}))
@@ -129,7 +129,7 @@ static func mode_word(mode: String) -> Dictionary:
 	return Msg.make("dev.mode." + mode.to_lower())
 
 
-## What it goes for, and what that is worth to it as things stand today (EnemyTargets.score).
+## What it goes for, and what that is worth to it as things stand today (EnemyTargets._score).
 static func __target(repo: DataRepository, state: GameState, host: String, record: EnemyHost) -> Dictionary:
 	var place := Msg.make("dev.place.town", {"town": record.target_id}) if record.target_kind in EnemyHost.AT_TOWNS \
 		else Msg.make("dev.place.manor", {"manor": record.target_id})
@@ -182,10 +182,10 @@ static func __storm(repo: DataRepository, state: GameState, host: String, record
 		"odds": SiegeStorm.odds(repo, state, id) / 10, "needed": doctrine.storm_odds_permille / 10})]
 
 
-## What sent it home, or what would (EnemyAi.should_retreat, and the days its doctrine gives it).
+## What sent it home, or what would (EnemyAi._should_retreat, and the days its doctrine gives it).
 static func __turns_home(repo: DataRepository, state: GameState, host: String, record: EnemyHost) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
-	var lost_day := state.enemy.mind_of(host).field_lost_day
+	var lost_day := HostMemory.beaten_on(state, host)
 	if lost_day >= 0:
 		out.append(Msg.make("dev.host.beaten", {"date": Calendar.date_of_day(lost_day)}))
 	if not record.mode in EnemyHost.TARGETING or ArmySystem.live_regiments(repo, state, host).is_empty():
@@ -193,7 +193,7 @@ static func __turns_home(repo: DataRepository, state: GameState, host: String, r
 	var doctrine := EnemyHost.doctrine_of(repo, state, host)
 	var morale := {"morale": ArmyStores.mean_morale(repo, state, host), "least": doctrine.retreat_morale}
 	if HostRoad.has_one(repo, state, host):
-		out.append(Msg.make("dev.host.turns_home_starved", morale.merged({"most": int(repo.bal("host_empty_days")), "empty": state.enemy.mind_of(host).empty_days})))
+		out.append(Msg.make("dev.host.turns_home_starved", morale.merged({"most": int(repo.bal("host_empty_days")), "empty": HostMemory.days_without_food(state, host)})))
 	else:
 		out.append(Msg.make("dev.host.turns_home", morale.merged({"days": ArmyStores.least_days(repo, state, host),
 			"least_days": int(repo.bal("ai_retreat_supply_days"))})))
@@ -239,7 +239,7 @@ static func armies_of_others(repo: DataRepository, state: GameState) -> Array[Ar
 
 ## Of a regiment of the crown's: that the king has yet to hear how its last battle went.
 static func of_regiment(repo: DataRepository, state: GameState, code: String) -> Array[Dictionary]:
-	if DevMode.on and state != null and state.regiments.has(code) and KnownStrength.word_is_on_its_way(repo, state, code):
+	if DevMode.on and state != null and state.regiments.has(code) and BattleReports.word_is_on_its_way(repo, state, code):
 		return [Msg.make("dev.regiment.no_word")]
 	return []
 

@@ -128,7 +128,7 @@ static func at_post(repo: DataRepository, state: GameState, code: String, town: 
 
 
 ## The defence the enemy reads in the militia `town` would raise
-## (EnemyTargets.gather): ArmyPower.power_of_arms "defend" of size's men
+## (EnemyTargets._gather): ArmyPower.power_of_arms "defend" of size's men
 ## (whole crews as elements), at the start training and morale, on the town's
 ## ground behind its works at full strength. 0 for no militia.
 static func defend_power(repo: DataRepository, state: GameState, town: String) -> int:

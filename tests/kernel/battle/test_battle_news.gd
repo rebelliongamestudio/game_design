@@ -154,15 +154,16 @@ func test_a_record_tells_its_news_from_its_choices() -> void:
 	assert_eq(BattleRecord.from_dict(record.to_dict()).fingerprint(), record.fingerprint())
 
 
-## The news no letter has told is saved under its battle as the bare list it always was.
-func test_the_untold_news_is_saved_as_a_list() -> void:
+## The news no letter has told is read back from a save in its own classes.
+func test_the_untold_news_is_saved_by_its_battle() -> void:
 	var state := GameState.new()
-	state.battle_untold["7"] = BattleNews.Untold.new(BattleNews.of_rows([rows()["start"], rows()["join"]]))
-	var saved := BattleNews.Untold.save_all(state.battle_untold)
-	assert_eq((saved["7"] as Array).map(func(row: Dictionary) -> String: return row["kind"]), ["start", "join"])
-	var back: Dictionary[String, BattleNews.Untold] = {}
-	BattleNews.Untold.load_all(saved, back)
-	assert_eq(BattleNews.Untold.save_all(back), saved)
+	state.letters.hold_news(7, BattleNews.of_rows([rows()["start"], rows()["join"]]))
+	var back := LettersData.new()
+	var saved := {}
+	state.letters.save_into(saved)
+	back.load_from(JSON.parse_string(JSON.stringify(saved)))
+	assert_eq(back.battle_untold["7"].news.map(func(news: BattleNews) -> String: return news.kind), ["start", "join"])
+	assert_eq(back.to_dict(), state.letters.to_dict())
 
 
 ## A battle's book has each news once, whoever says it again, and keeps a copy of its own.

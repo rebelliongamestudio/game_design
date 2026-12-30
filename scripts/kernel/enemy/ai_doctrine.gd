@@ -28,6 +28,7 @@ var terms_garrison := ""          ## how it lets a garrison leave that opens its
 var depot_days := 0               ## the most days of the whole host the depot at its camp holds (HostDepots), 0 for none
 
 
+## The doctrine of one row of data/battle/ai_doctrines.csv.
 static func of(line: CsvLine) -> AiDoctrine:
 	var out := AiDoctrine.new()
 	out.role = line.text("role")

@@ -42,11 +42,6 @@ static func is_naval(repo: DataRepository, code: String, state: GameState = null
 	var u := row(repo, code, state)
 	return u != null and u.is_naval
 
-## Whether the unit is the royal household; false when it has no row.
-static func is_royal(repo: DataRepository, code: String, state: GameState = null) -> bool:
-	var u := row(repo, code, state)
-	return u != null and u.is_royal
-
 ## A foe's stored record, else the crown's; null when it has none. Never seeds. To write it:
 ## Regiment.edit_of.
 static func record(state: GameState, code: String) -> Regiment:

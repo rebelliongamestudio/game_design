@@ -186,7 +186,7 @@ static func _clause(c: String, state: GameState, data: DataRepository, figures: 
 	if c.begins_with("host_came_on="):
 		# host_came_on=<host role>: one of them fought, besieged or raided
 		return EnemyHost.hosts_in(data, state, c.substr(13)).any(func(h: String) -> bool:
-			return state.enemy.minds[h].came_on_day >= 0)
+			return HostMemory.came_on(state, h))
 	if c.begins_with("host_out="):
 		# host_out=<host role>: one of them crossed the border and is not gone
 		return EnemyHost.hosts_in(data, state, c.substr(9)).any(func(h: String) -> bool:
@@ -206,7 +206,7 @@ static func _clause(c: String, state: GameState, data: DataRepository, figures: 
 		# field one of them left
 		var led := c.substr(14).split(":")
 		return led.size() == 2 and EnemyHost.hosts_in(data, state, led[1]).any(func(h: String) -> bool:
-			return led[0] in state.enemy.minds[h].field_held_by)
+			return HostMemory.left_a_field_to(state, h, led[0]))
 	if c.begins_with("faction_was="):
 		# faction_was=<faction>:<stage> — the stage it stood at before the one it stands at now
 		return FactionCourse.stage_before(data, state, c.substr(12).get_slice(":", 0)) == c.get_slice(":", 1)

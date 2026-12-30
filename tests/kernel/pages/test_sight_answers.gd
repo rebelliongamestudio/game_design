@@ -72,8 +72,8 @@ func __armies_agree(said: String) -> void:
 		var shape := Sight.scout_shape(repo, s, code)
 		var told: Sight.ScoutShape = k.sight.scouting().get(code)
 		if k.sight.sees(code) != (code in seen) or k.sight.reckoned_men(code) != men \
-				or k.sight.men_drawn(code) != KnownStrength.men_drawn(repo, s, code) \
-				or k.sight.awaits_report(code) != KnownStrength.awaits_report(repo, s, code) \
+				or k.sight.men_drawn(code) != BattleReports.men_drawn(repo, s, code) \
+				or k.sight.awaits_report(code) != BattleReports.awaits_report(repo, s, code) \
 				or __values(told) != __values(shape):
 			wrong.append(code)
 	assert_eq(wrong, [] as Array[String], said)

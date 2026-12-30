@@ -60,7 +60,7 @@ func _empty_crown_town(s: GameState) -> String:
 		if MapOwnership.town_holder(repo, s, t) == player and ArmySeats.seat_of(repo, s, t) == "" \
 				and not repo.burgs[t].is_capital \
 				and ArmyGround.defenders_of(repo, s, t).is_empty() \
-				and EnemyTargets.defenders_of(repo, s, "town", t, s.regiments.keys()).is_empty():
+				and EnemyTargets._defenders_of(repo, s, "town", t, s.regiments.keys()).is_empty():
 			return t
 	return ""
 
@@ -211,7 +211,7 @@ func test_the_enemy_weighs_an_empty_towns_militia() -> void:
 	repo = SuiteData.no_clearance(repo)
 	var town := _empty_crown_town(s)
 	var main := _arrive(s, EnemyHost.KIND_TOWN, town, Play.town_m(repo, town))
-	var found := (EnemyTargets.gather(repo, s, main) as Array).filter(func(c: Dictionary) -> bool:
+	var found := (EnemyTargets._gather(repo, s, main) as Array).filter(func(c: Dictionary) -> bool:
 		return String(c["kind"]) == EnemyHost.KIND_TOWN and String(c["id"]) == town)
 	assert_eq(found.size(), 1, "the town is a candidate")
 	assert_eq(int(found[0]["defence"]), TownMilitia.defend_power(repo, s, town), "its would-be militia")
@@ -225,7 +225,7 @@ func test_an_empty_town_is_besieged_not_raided() -> void:
 	var town := _empty_crown_town(s)
 	assert_ne(town, "", "an empty crown town")
 	var main := _arrive(s, EnemyHost.KIND_TOWN, town, Play.town_m(repo, town))
-	assert_eq(EnemyAi.arrival_mode(repo, s, main), EnemyHost.MODE_DEPLOYING, "besieged")
+	assert_eq(EnemyAi._arrival_mode(repo, s, main), EnemyHost.MODE_DEPLOYING, "besieged")
 	EnemyAi.step_day(repo, s)
 	assert_eq(String(s.force.hosts[main].mode) in [EnemyHost.MODE_DEPLOYING, EnemyHost.MODE_SIEGE], true)
 	var rec := Siege.of_host(s, main)
@@ -245,11 +245,11 @@ func test_a_plain_manor_is_still_raided() -> void:
 	for prov: String in s.land.provinces_of(player):
 		for c: int in s.land.manors_of(prov):
 			if MapManors.burg_of(repo, c) == "" and SiegeSystem.target_held(repo, s, EnemyHost.KIND_MANOR, str(c)) \
-					and EnemyTargets.defenders_of(repo, s, EnemyHost.KIND_MANOR, str(c), s.regiments.keys()).is_empty():
+					and EnemyTargets._defenders_of(repo, s, EnemyHost.KIND_MANOR, str(c), s.regiments.keys()).is_empty():
 				cell = c
 				break
 		if cell >= 0:
 			break
 	assert_gt(cell, -1, "an open crown manor")
 	var main := _arrive(s, EnemyHost.KIND_MANOR, str(cell), MapManors.target_point_m(repo, EnemyHost.KIND_MANOR, str(cell)))
-	assert_eq(EnemyAi.arrival_mode(repo, s, main), EnemyHost.MODE_RAID)
+	assert_eq(EnemyAi._arrival_mode(repo, s, main), EnemyHost.MODE_RAID)

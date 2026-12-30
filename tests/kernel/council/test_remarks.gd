@@ -123,7 +123,7 @@ func test_the_largest_deed_first_and_each_once_before_any_twice() -> void:
 
 func test_who_sits_in_the_exiles_chair_speaks_of_their_work() -> void:
 	Deeds.note(s, Deeds.EXILED, "char_aymer", "chancellor")
-	(s.characters["char_aymer"] as Character).flags.append(Character.LEFT_COURT)
+	Character.edit_of(s, "char_aymer").flags.append(Character.LEFT_COURT)
 	assert_null(__month(10, ["steward"]))
 	var said := __month(10, ["chancellor"])
 	assert_string_contains(Msg.key_of(said.reason), "deed_exiled_own_seat")

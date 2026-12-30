@@ -18,7 +18,7 @@ func before_each() -> void:
 func test_kingdom_people_are_live_province_sums_not_a_second_pool() -> void:
 	var provinces := state.land.provinces_of(repo.resolve_realm("player_realm"))
 	for code: String in provinces:
-		state.world["economy.provinces.%s.rural_population" % code] = 1000
+		state.land.set_people(code, "rural_population", 1000)
 	var path := "economy.kingdoms.%s.rural_population" % repo.resolve_realm("player_realm")
 	state.world[path] = 77  # an obsolete saved override must not shadow the sum
 	assert_eq(int(WorldFigures.value_of(repo, state, path)), provinces.size() * 1000)
@@ -32,7 +32,7 @@ func test_kingdom_people_are_live_province_sums_not_a_second_pool() -> void:
 
 func test_civil_population_change_cannot_delete_reserved_people() -> void:
 	var path := "economy.provinces.%s.rural_population" % province
-	state.world[path] = 1000
+	state.land.set_people(province, "rural_population", 1000)
 	Roster.mobilize(repo, state, "raise", [MilitaryCohort.of("c", "unit", province, "rural_population", "commoner", 600)], "levy raised")
 	var before := SaveLoad.state_hash(state)
 	assert_false(WorldLedger.apply(repo, state, path, -401, "civil losses", "test").moved())

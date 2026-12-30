@@ -25,7 +25,7 @@ func before_each() -> void:
 	SuiteData.clear_hosts(state)
 	state.metrics["treasury"] = 5000
 	repo.balance["recruitment_eligible_permille"] = 1000
-	state.world[WorldField.people_path(province, "rural_population")] = 1000
+	state.land.set_people(province, "rural_population", 1000)
 	var officers := RecruitmentSystem.available_commanders(repo, state, arm)
 	assert_gt(officers.size(), 0, "a commander may lead them")
 	request = {"request_id": "raise-them", "mode": "new", "arm": arm, "total": 300,

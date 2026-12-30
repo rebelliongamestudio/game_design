@@ -167,7 +167,7 @@ static func fold(survivor: Battle, gone: Battle) -> void:
 ## The tails are cut from the man's pennon: his regard and his house's, his prestige, his unit's
 ## heart, and the envy of those who stand as high.
 static func __raise(repo: DataRepository, state: GameState, battle: Battle, man: String, effects: Array[BattleRite.Moved]) -> void:
-	var c: Character = state.characters[man]
+	var c := Character.edit_of(state, man)
 	var crown := BattleParley.crown_side(state, battle)
 	var envious := slighted(repo, state, battle, man)
 	var raised := Msg.make("battle.reason.rite_raised", {"character": man})

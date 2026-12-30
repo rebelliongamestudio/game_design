@@ -71,7 +71,7 @@ func test_the_total_never_passes_the_cap() -> void:
 ## and every other regiment too full to draw — [code, town], or [] when the
 ## pack offers none.
 func _flowing_line(state: GameState) -> Array:
-	var m: Character = state.characters[String(state.council["marshal"])]
+	var m := Character.edit_of(state, String(state.council["marshal"]))
 	m.skills["sk_admin"] = 16
 	m.opinion = 50
 	m.traits = []

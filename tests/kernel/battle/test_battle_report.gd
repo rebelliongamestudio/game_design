@@ -110,7 +110,7 @@ func _told(facts: Array[Missive.Fact]) -> String:
 
 ## The last report the king has of a battle.
 func _king_was_told(s: GameState) -> String:
-	return _told(s.battle_reports.back().facts)
+	return _told(s.letters.battle_reports.back().facts)
 
 
 func _round_events(events: Array) -> Array:
@@ -144,7 +144,7 @@ func test_battle_day_writes_one_missive() -> void:
 	# day's report in his battle panel, and no letter
 	_day(engine, s)
 	assert_eq(_battle_letters(s).size(), 1, "no letter on a day like the last")
-	assert_eq(s.battle_reports.size(), 2, "the panel has each day's report")
+	assert_eq(s.letters.battle_reports.size(), 2, "the panel has each day's report")
 
 
 ## A battle's letters tell each day once: the rounds since the last one summed, on the day a unit
@@ -170,7 +170,7 @@ func test_the_next_letter_tells_the_days_between() -> void:
 	var label := Units.label_of(repo, m[1], s)
 	assert_string_contains(text, "Days 2 to 3 at")
 	assert_string_contains(text, "%s: %d dead, %d wounded" % [label, int(between["dead"]), int(between["wounded"])])
-	assert_true(s.battle_untold.is_empty(), "nothing is told again")
+	assert_true(s.letters.battle_untold.is_empty(), "nothing is told again")
 
 
 ## A militia that goes home as the battle at its town ends brings no letter of its own.
@@ -209,7 +209,7 @@ func test_two_battles_far_from_the_king_write_each_its_own_letter_at_once() -> v
 	assert_false(s.post.couriers.any(func(c: Courier) -> bool: return c.kind == CourierKind.KING_REPORT), "nobody rides with a report")
 	var fought: Array = s.battles.map(func(b: Battle) -> int: return b.id)
 	var letters: Array = _battle_letters(s).map(func(m: Missive) -> int: return m.battle.battle_id)
-	var reports: Array = s.battle_reports.map(func(report: KingReport) -> int: return report.battle_id)
+	var reports: Array = s.letters.battle_reports.map(func(report: KingReport) -> int: return report.battle_id)
 	for ids: Array in [fought, letters, reports]:
 		ids.sort()
 	assert_eq(letters, fought)

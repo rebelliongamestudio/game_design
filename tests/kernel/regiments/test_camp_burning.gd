@@ -20,7 +20,7 @@ func before_each() -> void:
 	s = SuiteData.summoned(repo, SuiteData.campaign(repo, 11))
 	engine = TickEngine.new(repo)
 	main = Play.host(repo, RaidHost.ROLE_MAIN)
-	guard = EnemyGarrison.key_of(main, EnemyGarrison.CAMP)
+	guard = EnemyGarrison._key_of(main, EnemyGarrison._CAMP)
 	var land := Play.by_size(repo, Play.land_regiments(repo), false)
 	ours = land[0]
 	other = land[1]
@@ -31,9 +31,9 @@ func before_each() -> void:
 			EnemyAi.spawn(repo, s, row)
 	s.tick = 20
 	s.day = 5
-	EnemyMuster.ensure_depots(repo, s)
+	EnemyMuster._ensure_depots(repo, s)
 	camp = EnemyHost.home_m(repo, s, main)
-	EnemyMuster.set_out(repo, s, main)
+	EnemyMuster._set_out(repo, s, main)
 	HostIntent.turn(repo, s, main, EnemyHost.MODE_ADVANCE, "test")
 	for code: String in EnemyHost.regiments_of(s, main):
 		Play.place(repo, s, code, Play.town_m(repo, TownStores.depot(repo, s)) + Vector2i(60000, 0), ArmySystem.ORDER_STANDBY)
@@ -83,7 +83,7 @@ func test_nothing_comes_from_a_burnt_camp_to_the_host_in_the_field() -> void:
 	for code: String in s.regiments.keys():   # nobody stands on its road
 		Play.place(repo, s, code, Play.town_m(repo, TownStores.depot(repo, s)) - Vector2i(90000, 0), ArmySystem.ORDER_STANDBY)
 	var before := EnemyHost.regiments_of(s, main).map(func(c: String) -> int: return s.foes[c].supplies)
-	assert_eq(EnemyHostMarch.bring_food(repo, s, main, HostRoad.blockers(repo, s)).size(), 0)
+	assert_eq(EnemyHostMarch._bring_food(repo, s, main, HostRoad.blockers(repo, s)).size(), 0)
 	assert_eq(EnemyHost.regiments_of(s, main).map(func(c: String) -> int: return s.foes[c].supplies), before)
 
 

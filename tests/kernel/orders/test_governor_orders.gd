@@ -21,7 +21,7 @@ func __caught(who: String) -> Array:
 
 
 func _steward() -> Character:
-	return s.characters[String(s.council["steward"])]
+	return Character.edit_of(s, String(s.council["steward"]))
 
 ## A month of the supply lines banked as the marshal's month banks it: the
 ## first land regiment ran a line that
@@ -110,9 +110,9 @@ func test_an_audit_letter_is_no_estimate_of_a_place() -> void:
 ## chancellor, and the audit of the supply lines still catches the marshal
 ## — the books are the lines', whoever kept them.
 func test_an_audit_catches_a_skimmer_the_flow_was_taken_from() -> void:
-	var ma: Character = s.characters[String(s.council["marshal"])]
+	var ma := Character.edit_of(s, String(s.council["marshal"]))
 	ma.traits = ["venal"]
-	var ch: Character = s.characters[String(s.council["chancellor"])]
+	var ch := Character.edit_of(s, String(s.council["chancellor"]))
 	ch.traits = ["honest"]
 	s.metrics["strategic"] = 1000000.0
 	for c in s.regiments.keys():

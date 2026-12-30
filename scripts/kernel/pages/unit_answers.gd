@@ -61,7 +61,7 @@ func drawn_key() -> int:
 			_table_key(state.regiments), _table_key(state.foes), state.force.revision,
 			state.military_rosters.hash(), state.military_cohorts.hash(),
 			Sight.sightings_key(state), StateRecord.revision_of_list(state.battles),
-			StateRecord.revision_of_list(state.battle_records), StateRecord.revision_of_list(state.battle_reports),
+			StateRecord.revision_of_list(state.battle_records), StateRecord.revision_of_list(BattleReports.received(state)),
 			StateRecord.revision_of_list(state.march.abandoned_camps), state.land.tree_revision,
 			__sight.taken_key()]))
 

@@ -81,16 +81,14 @@ static func crown_side(state: GameState, battle: Battle) -> String:
 
 
 ## The people who may ride for `side`, sorted by id: each unit's commander when he is a
-## character, may command that unit, is not the king and the unit is not royal.
+## character, may command that unit, is not the king and the unit may send one (ServiceTerms).
 static func champions(repo: DataRepository, state: GameState, battle: Battle, side: String) -> Array[String]:
 	var out: Array[String] = []
 	for code: String in battle.side(side).units:
 		var person := UnitRoster.commander_of(state, code)
 		if person == "" or person == "you" or out.has(person) or not state.characters.get(person) is Character:
 			continue
-		if Units.is_royal(repo, code, state):
-			continue
-		if MilitaryCommanders.eligible_for_unit(repo, state, code, person):
+		if ServiceTerms.of(repo, state, code).may_send_a_champion() and MilitaryCommanders.eligible_for_unit(repo, state, code, person):
 			out.append(person)
 	out.sort()
 	return out
@@ -187,7 +185,7 @@ static func stands_ready(repo: DataRepository, state: GameState, battle: Battle)
 	for side: String in Battle.SIDES:
 		var fit := 0
 		for code: String in battle.side(side).units:
-			if Units.record(state, code).tie.battle_retreat or Regiment.militia_town_of(state, code) != "":
+			if Units.record(state, code).tie.battle_retreat or ServiceTerms.of(repo, state, code).stays_in_its_town():
 				return false
 			fit += ArmySystem.fit_count(repo, state, code)
 		if fit < int(repo.bal("parley_min_fit_men")):
@@ -615,9 +613,9 @@ static func __after(repo: DataRepository, state: GameState, battle: Battle, duel
 	move_morale(state, battle.side(String(duel.winner)).codes(), morale, won, effects)
 	move_morale(state, battle.side(other_side(String(duel.winner))).codes(), -morale, lost, effects)
 	var prestige := int(repo.bal("duel_win_prestige"))
-	(state.characters[winner] as Character).change_attribute("prestige", prestige, won, state.tick)
+	Character.edit_of(state, winner).change_attribute("prestige", prestige, won, state.tick)
 	effects.append(BattleRite.Moved.of(BattleRite.Moved.PRESTIGE, winner, prestige, won))
-	(state.characters[loser] as Character).change_attribute("prestige", -prestige, lost, state.tick)
+	Character.edit_of(state, loser).change_attribute("prestige", -prestige, lost, state.tick)
 	effects.append(BattleRite.Moved.of(BattleRite.Moved.PRESTIGE, loser, -prestige, lost))
 	__charge(state, chosen_regard(repo, state, battle, String(duel.crown), String(duel.enemy)), effects)
 
@@ -635,7 +633,7 @@ static func move_morale(state: GameState, codes: Array, delta: int, reason: Dict
 
 
 static func move_opinion(state: GameState, id: String, delta: int, reason: Dictionary, effects: Array[BattleRite.Moved]) -> void:
-	(state.characters[id] as Character).change_opinion(delta, reason, state.tick)
+	Character.edit_of(state, id).change_opinion(delta, reason, state.tick)
 	effects.append(BattleRite.Moved.of(BattleRite.Moved.OPINION, id, delta, reason))
 
 

@@ -261,7 +261,7 @@ func test_assemble_waits_until_appear_day() -> void:
 		var events := Play.hosts_tell(s, EnemyAi.step_day.bind(repo, s))
 		assert_eq(String(s.force.hosts[code].mode), "ADVANCE", "%s sets out on its day" % code)
 		assert_true(events.any(func(e: HostNews) -> bool:
-			return e.kind == HostNews.ADVANCE and e.host == code and e.day == appear))
+			return e.kind == HostNews._ADVANCE and e.host == code and e.day == appear))
 		assert_eq(Play.hosts_tell(s, EnemyAi.step_day.bind(repo, s)), [], "an advancing host is not reported again")
 
 

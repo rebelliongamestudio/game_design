@@ -18,7 +18,7 @@ func before_each() -> void:
 ## An able, honest steward: efficiency 1000, no skim — so a toll is the
 ## plain arithmetic value × trade_toll_permille / 1000.
 func _able_honest_steward() -> void:
-	var st: Character = s.characters[String(s.council["steward"])]
+	var st := Character.edit_of(s, String(s.council["steward"]))
 	st.skills["sk_steward"] = 16
 	st.opinion = 50
 	st.traits = []
@@ -188,7 +188,7 @@ func test_a_toll_line_names_the_buyer_by_its_label() -> void:
 
 func test_a_venal_steward_skims_the_tolls_into_his_own_books() -> void:
 	var gid := String(s.council["steward"])
-	var st: Character = s.characters[gid]
+	var st := Character.edit_of(s, gid)
 	st.attributes["integrity"] = 0
 	var g := Governance.factors(data, s, "trade_route")
 	assert_gt(int(g["skim"]), 0, "a low-integrity steward skims")

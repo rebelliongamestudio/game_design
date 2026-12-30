@@ -46,7 +46,7 @@ func _before_the_fall() -> GameState:
 	var record: EnemyHost = s.force.hosts[main]
 	HostIntent.turn(repo, s, main, EnemyHost.MODE_SIEGE, "test")
 	record.aim(EnemyHost.KIND_TOWN, town)
-	EnemyHostMarch.ensure_deployments(repo, s)
+	EnemyHostMarch._ensure_deployments(repo, s)
 	before = {}
 	for cell: int in SiegeSystem.taken_cells(repo, s, town):
 		before[cell] = MapManors.owner_of(repo, s, cell)

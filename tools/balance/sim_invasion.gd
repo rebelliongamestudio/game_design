@@ -99,7 +99,7 @@ func _init() -> void:
 		"strategic": _metric(s, "strategic")}
 	var sums := {"battles": 0, "won": 0, "lost": 0, "drawn": 0, "taken": 0, "fell": -1, "town": "",
 		"garrison": [], "letters": 0, "days": 0}
-	var think_us: Array = []   # per day: EnemyAi.think_day's wall-clock cost (a TOOL may read the clock)
+	var think_us: Array = []   # per day: EnemyAi._think_day's wall-clock cost (a TOOL may read the clock)
 	var day_us: Array = []
 	for n in days:
 		var today := s.absolute_day()
@@ -111,7 +111,7 @@ func _init() -> void:
 		CourierArrivals.ride_day(repo, probe)
 		EnemyAi.step_day(repo, probe)
 		var t0 := Time.get_ticks_usec()
-		EnemyAi.think_day(repo, probe)
+		EnemyAi._think_day(repo, probe)
 		think_us.append(Time.get_ticks_usec() - t0)
 		var treasury := _metric(s, "treasury")
 		var content := _metric(s, "peasant_contentment")

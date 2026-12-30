@@ -45,8 +45,8 @@ func __why(who: String) -> String:
 
 ## The Spymaster at 60 of skill is sure whatever he rolls, and at -60 never.
 func __quill(skill: int, loyalty := 50) -> void:
-	s.characters[QUILL].skills["sk_intrigue"] = skill
-	s.characters[QUILL].attributes["loyalty"] = loyalty
+	Character.edit_of(s, QUILL).skills["sk_intrigue"] = skill
+	Character.edit_of(s, QUILL).attributes["loyalty"] = loyalty
 
 
 ## The letter that answers an order to look into `who`, given today; null when none came.
@@ -152,12 +152,12 @@ func test_one_the_king_knew_of_is_told_as_known() -> void:
 ## A loyal member is no contradiction: the letter tells the faction first, then says "even so".
 func test_a_loyal_member_reads_as_a_surprise() -> void:
 	__quill(60)
-	s.characters[QUEEN].attributes["loyalty"] = 90
+	Character.edit_of(s, QUEEN).attributes["loyalty"] = 90
 	var said := __says(__letter_on(QUEEN))
 	assert_does_not_have(said, "letter.inquiry.loyal")
 	assert_eq(said.find("letter.inquiry.loyal_even_so"), said.find("letter.inquiry.stands") + 1)
 	s.orders.cooldowns.clear()
-	s.characters["char_princess"].attributes["loyalty"] = 90
+	Character.edit_of(s, "char_princess").attributes["loyalty"] = 90
 	assert_has(__says(__letter_on("char_princess")), "letter.inquiry.loyal")
 
 
@@ -236,7 +236,7 @@ func test_the_person_may_hear_of_it() -> void:
 func test_an_inquiry_that_cannot_be_finished_says_so() -> void:
 	for case: Array in [["letter.inquiry.no_spymaster", func(one: GameState) -> void: one.council.erase("spymaster")],
 			["letter.inquiry.himself", func(one: GameState) -> void: one.council["spymaster"] = QUEEN],
-			["letter.inquiry.gone", func(one: GameState) -> void: one.characters[QUEEN].flags.append(Character.LEFT_COURT)]]:
+			["letter.inquiry.gone", func(one: GameState) -> void: Character.edit_of(one, QUEEN).flags.append(Character.LEFT_COURT)]]:
 		var kept := s
 		s = s.copy()
 		sys.execute(__ask(QUEEN), s)

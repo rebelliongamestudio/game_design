@@ -24,7 +24,7 @@ func test_a_person_is_called_as_the_reign_has_them() -> void:
 		assert_eq(names.person(id), (state.characters[id] as Character).display_name, id)
 	assert_eq(names.person("nobody"), "")
 	assert_eq(Words.person_name(names, "nobody"), "nobody", "the id for one neither holds")
-	(state.characters["char_steward"] as Character).display_name = "Somebody Else"
+	Character.edit_of(state, "char_steward").display_name = "Somebody Else"
 	assert_eq(Words.person_name(names, "char_steward"), "Somebody Else", "a name the tables did not write stands")
 
 

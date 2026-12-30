@@ -115,7 +115,7 @@ func _crown_town() -> Dictionary:
 	HostIntent.turn(repo, s, main, "SIEGE", "test")
 	record.target_kind = "town"
 	record.target_id = town
-	EnemyHostMarch.ensure_deployments(repo, s)
+	EnemyHostMarch._ensure_deployments(repo, s)
 	# the hand-set mind reads as an old save's (its `assault` key): forget that
 	# conversion, so the siege opens as a fresh one does
 	s.sieges.clear()
@@ -464,7 +464,7 @@ func test_prisoners_of_a_militia_pass_to_the_regiment_at_the_town() -> void:
 		var crown := repo.resolve_realm("player_realm")
 		var sent := KingReport.new()
 		sent.custody = BattlePresentation.custody_observations(repo, s, crown)
-		s.battle_reports = [sent]
+		s.letters.battle_reports = [sent]
 		assert_eq(BattlePresentation.prisoner_view(repo, s, crown).current_count, 40)
 		s.sieges.clear()
 		var letter := MissiveWriter.battle_report(repo, s, [], TownMilitia.stand_down(repo, s))

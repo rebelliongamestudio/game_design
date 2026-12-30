@@ -186,7 +186,7 @@ func _left_to_a_garrison(town: String, also := "") -> String:
 	s.force.hosts[main].aim(EnemyHost.KIND_TOWN, town)
 	for c: String in EnemyHost.regiments_of(s, main):
 		Play.place(repo, s, c, Play.town_m(repo, town), ArmySystem.ORDER_GARRISON)
-	EnemyAi.think_day(repo, s)
+	EnemyAi._think_day(repo, s)
 	var garrison: String = s.land.occupation_of(town).host
 	assert_ne(garrison, main, "the town is left to a garrison")
 	if also != "":

@@ -33,7 +33,7 @@ func before_each() -> void:
 			town = t
 	s.tick = 20
 	s.day = 5
-	EnemyMuster.ensure_depots(repo, s)
+	EnemyMuster._ensure_depots(repo, s)
 	HostIntent.turn(repo, s, main, EnemyHost.MODE_ADVANCE, "test")
 	__stand_at(Play.town_m(repo, town))
 
@@ -109,7 +109,7 @@ func test_what_nobody_saw_changes_no_word() -> void:
 	__watch()
 	EnemyFood.note_day(repo, s)
 	s.force.host_to_write(main).go_hungry("none")
-	s.enemy.mind_to_write(main).count_empty(true)
+	s.enemy.mind_to_write(main)._count_empty(true)
 	assert_eq(EnemyFood.news_of(s, main).word, EnemyFood.AMPLE)
 	assert_eq(__news(Play.hosts_tell(s, EnemyFood.note_day.bind(repo, s))), [EnemyFood.STARVING])
 	s.force.host_to_write(main).go_hungry("forage")
@@ -120,7 +120,7 @@ func test_our_regiment_on_the_road_cuts_it_in_two_and_the_letter_says_which() ->
 	__watch()
 	EnemyFood.note_day(repo, s)
 	__cut_the_road()
-	s.enemy.mind_to_write(main).owe_meal(s.absolute_day())
+	s.enemy.mind_to_write(main)._owe_meal(s.absolute_day())
 	var events := Play.hosts_tell(s, EnemyHostMarch.eat_day.bind(repo, s))
 	assert_eq(__news(events), [EnemyFood.CUT])
 	var road := EnemyFood.roads(repo, s)[0]
@@ -131,7 +131,7 @@ func test_our_regiment_on_the_road_cuts_it_in_two_and_the_letter_says_which() ->
 	assert_string_contains(JSON.stringify(letter.facts[0].to_dict()), "host_food_road_cut")
 	Play.place(repo, s, ours, Play.town_m(repo, TownStores.depot(repo, s)), ArmySystem.ORDER_STANDBY)
 	s.day += 1
-	s.enemy.mind_to_write(main).owe_meal(s.absolute_day())
+	s.enemy.mind_to_write(main)._owe_meal(s.absolute_day())
 	assert_eq(__news(Play.hosts_tell(s, EnemyHostMarch.eat_day.bind(repo, s))), [EnemyFood.OPEN])
 
 
@@ -152,12 +152,12 @@ func test_a_host_on_its_way_home_or_beaten_to_the_last_man_opens_no_road() -> vo
 	__watch()
 	EnemyFood.note_day(repo, s)
 	__cut_the_road()
-	s.enemy.mind_to_write(main).owe_meal(s.absolute_day())
+	s.enemy.mind_to_write(main)._owe_meal(s.absolute_day())
 	EnemyHostMarch.eat_day(repo, s)
 	Play.place(repo, s, ours, Play.town_m(repo, TownStores.depot(repo, s)), ArmySystem.ORDER_STANDBY)
 	s.day += 1
 	HostIntent.turn(repo, s, main, EnemyHost.MODE_RETREAT, "test")
-	s.enemy.mind_to_write(main).owe_meal(s.absolute_day())
+	s.enemy.mind_to_write(main)._owe_meal(s.absolute_day())
 	assert_eq(__news(Play.hosts_tell(s, EnemyHostMarch.eat_day.bind(repo, s))), [])
 	assert_null(s.enemy.minds[main].cut, "though it is open")
 	for code: String in EnemyHost.regiments_of(s, main):
@@ -181,7 +181,7 @@ func test_a_cut_road_of_a_host_the_crown_has_no_word_of_makes_no_letter() -> voi
 func test_a_host_known_to_starve_is_told_to_go_home_for_hunger() -> void:
 	__watch()
 	s.force.host_to_write(main).go_hungry("none")
-	s.enemy.mind_to_write(main).count_empty(true)
+	s.enemy.mind_to_write(main)._count_empty(true)
 	EnemyFood.note_day(repo, s)
 	var left := HostNews.of_rows([{"type": "host_mode", "host": main, "mode": EnemyHost.MODE_RETREAT, "why": EnemyAi.STARVED, "day": s.absolute_day()}])
 	assert_string_contains(JSON.stringify(MissiveWriter.host_news(repo, s, left).facts[0].to_dict()), "host_news_starved")
@@ -205,7 +205,7 @@ func test_the_card_of_a_host_says_what_is_known_of_its_food() -> void:
 	assert_eq(card.fact("foe_road").text, Msg.make("card.foe_food.road_cut", {"regiment": ours}))
 	assert_eq(card.fact("foe_judgement").text, Msg.make("card.foe_food.judge_starving_cut"))
 	assert_not_null(card.fact("foe_doing"))
-	var garrison := EnemyGarrison.key_of(main, town)
+	var garrison := EnemyGarrison._key_of(main, town)
 	EnemyAi.raise(s, garrison, EnemyHost.make(EnemyHost.MODE_HOLD, EnemyHost.KIND_TOWN, town, s.absolute_day(), main))
 	Regiment.edit_of(s, column).host = garrison
 	assert_null(MapRegiments.army_card(repo, column, s).fact("foe_food"), "of a garrison it left nothing is told")
