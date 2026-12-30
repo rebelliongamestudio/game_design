@@ -368,7 +368,7 @@ func test_capture_pays_the_cost_of_the_loss() -> void:
 	assert_eq(s.town_losses[0].town, town)
 	assert_eq(_scheduled(s, DefeatSystem.EVENT_ID).size(), 1, "the beat waits for the next roll")
 	# the battle letter gives the cost a line, with the event's own figure
-	var letter := MissiveWriter.battle_report(repo, s, [], SiegeSystem.news(ev))
+	var letter := MissiveWriter.battle_report(repo, s, [], LettersOfTheDay.told_in(repo, ev, LettersOfTheDay.Teller.BATTLE))
 	var text := "\n".join(letter.facts.map(func(f: Missive.Fact) -> String: return Words.text(NameAnswers.of_the_tables(repo), f.told())))
 	assert_false(text.contains("[missing template"), text)
 	assert_true(text.contains("1500"), "the gold lost is told: " + text)

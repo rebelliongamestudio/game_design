@@ -428,7 +428,7 @@ func _crown_town_with_prisoners() -> Dictionary:
 
 ## The lines a day of the sieges tells the king, as their message keys, and the words of them all.
 func _told(s: GameState, events: Array) -> Dictionary:
-	var facts: Array = MissiveWriter.battle_report(repo, s, [], SiegeSystem.news(events)).facts
+	var facts: Array = MissiveWriter.battle_report(repo, s, [], LettersOfTheDay.told_in(repo, events, LettersOfTheDay.Teller.BATTLE)).facts
 	return {"keys": facts.map(func(fact: Missive.Fact) -> String: return Msg.key_of(fact.told()).trim_prefix("letter.battle.")),
 		"text": "\n".join(facts.map(func(fact: Missive.Fact) -> String: return Words.text(NameAnswers.of(repo, s), fact.told())))}
 
