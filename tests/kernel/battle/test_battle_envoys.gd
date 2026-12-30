@@ -178,6 +178,21 @@ func test_the_guard_of_a_camp_keeps_a_truce_where_it_stands() -> void:
 	assert_true(HostMind.guards_camp(f.state, guard), "nor when the truce is out")
 
 
+## The king was at the talk: that the host turns for home on its terms is told on the bus, and no letter says it to him.
+func test_no_letter_tells_the_king_of_the_terms_he_made() -> void:
+	var f := _field(RaidHost.ROLE_RAIDER)
+	_mind(f, "truce", true)
+	assert_eq(_answer(f, "offer:leave")["reply"]["talk"]["agreed"], "foe_leaves")
+	var told := NewsBus.waiting(f.state, LettersNews.NAME).filter(func(news: News) -> bool:
+		return news is HostTold and (news as HostTold).what.host == f.host)
+	assert_eq(told.map(func(news: HostTold) -> Array: return [(news.what as HostNews.Turn).mode, (news.what as HostNews.Turn).cause]),
+		[[HostMind.MODE_WITHDRAW, HostNews.Turn.TERMS]])
+	var before: int = f.state.next_missive_id
+	assert_eq(Play.day(f.engine, f.state, true).status, "complete")
+	assert_eq(f.engine.host_news.filter(func(news: HostNews) -> bool: return news.host == f.host), [])
+	assert_eq(f.state.missives.filter(func(m: Missive) -> bool: return m.id > before and m.kind == "host_news"), [])
+
+
 func test_a_foray_bidden_goes_home_with_nothing() -> void:
 	var f := _field(RaidHost.ROLE_RAIDER)
 	_mind(f, "truce", true)
