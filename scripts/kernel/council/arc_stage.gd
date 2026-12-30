@@ -19,5 +19,6 @@ static func of(line: CsvLine) -> ArcStage:
 	return out
 
 
+## Why the story came to this stage, in the table's words.
 func explained() -> Variant:
 	return said("reason", reason)

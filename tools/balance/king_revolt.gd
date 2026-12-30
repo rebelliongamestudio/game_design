@@ -20,7 +20,7 @@ static func rise(repo: DataRepository, state: GameState, nudge: int) -> Dictiona
 		FactionSystem.found(repo, state, faction, "conspiracy", FAR, [])
 	for who in REBELS:
 		FactionSystem.join(state, faction, who, FAR, Msg.make("faction.reason.stronger"))
-	if not Revolts.open(repo, state, faction):
+	if not Revolts._open(repo, state, faction):
 		return {}
 	if nudge > 0:
 		KingPlay.move_columns(repo, state, state.realm.revolt.host, nudge)
@@ -51,7 +51,7 @@ static func record(repo: DataRepository, state: GameState) -> Dictionary:
 	var open := war.is_open()
 	return {"day": war.day, "seat": war.seat, "houses": war.houses.size(), "verdict": war.verdict,
 		"why": "" if open else Msg.key_of(war.reason), "ended": 0 if open else war.ended_day,
-		"left": RevoltClock.days_left(repo, state) if open else 0}
+		"left": RevoltClock._days_left(repo, state) if open else 0}
 
 
 static func __fit(repo: DataRepository, state: GameState, codes: Array) -> int:

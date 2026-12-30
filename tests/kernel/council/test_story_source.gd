@@ -41,14 +41,14 @@ func test_parses_a_minimal_document() -> void:
 	var doc := "### EV-03 · A Title — `court · mini`\n" \
 		+ "**Trigger:** always. **Scene:** The hall goes *quiet*.\n" \
 		+ "**Choices:** (1) Nothing.\n"
-	var out := StorySource.parse(doc)
+	var out := StorySource._parse(doc)
 	assert_eq(out.size(), 1)
 	assert_eq(String(out["ev_03"]), "The hall goes quiet.")
 
 func test_entry_without_a_scene_field_is_omitted_not_faked() -> void:
 	var doc := "### EV-04 · No Scene Here — `folk`\n**Trigger:** always.\n"
-	assert_eq(StorySource.parse(doc).size(), 0,
+	assert_eq(StorySource._parse(doc).size(), 0,
 		"a missing scene is absent, so the coverage test fails loudly")
 
 func test_missing_document_yields_no_scenes_rather_than_crashing() -> void:
-	assert_eq(StorySource.load_scenes("res://no_such_story.md").size(), 0)
+	assert_eq(StorySource._load_scenes("res://no_such_story.md").size(), 0)

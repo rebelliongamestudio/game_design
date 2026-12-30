@@ -43,7 +43,7 @@ func __party(members: Array = [CORINA, EDGAR]) -> Faction:
 
 func __rise(members: Array = [CORINA, EDGAR]) -> void:
 	__party(members)
-	assert_true(Revolts.open(data, s, PARTY))
+	assert_true(Revolts._open(data, s, PARTY))
 	assert_eq(StateRules.broken(data, s, false), [] as Array[String])
 
 
@@ -82,7 +82,7 @@ func test_a_house_with_an_open_member_goes_over_with_its_land() -> void:
 func test_the_most_committed_house_has_the_seat() -> void:
 	__party()
 	FactionSystem.commit(s, PARTY, EDGAR, 10, "sure of it")
-	Revolts.open(data, s, PARTY)
+	Revolts._open(data, s, PARTY)
 	assert_eq(s.realm.revolt.houses, [HARROW, ASHVALE] as Array[String])
 	assert_eq(data.burgs[s.realm.revolt.seat].province_code, HouseContract.provinces_of(data, SuiteData.campaign(data, 7), HARROW)[0])
 	FactionSystem.leave(data, s, PARTY, EDGAR, "he had enough")
@@ -92,24 +92,24 @@ func test_the_most_committed_house_has_the_seat() -> void:
 
 func test_a_party_without_land_cannot_rise() -> void:
 	var before := s.fingerprints()
-	assert_false(Revolts.open(data, s, PARTY), "no party")
+	assert_false(Revolts._open(data, s, PARTY), "no party")
 	assert_eq(s.fingerprints(), before)
 	__party(["char_chancellor"])
 	before = s.fingerprints()
-	assert_false(Revolts.open(data, s, PARTY), "the Duke is of the crown's own house, and the Chancellor has no land")
+	assert_false(Revolts._open(data, s, PARTY), "the Duke is of the crown's own house, and the Chancellor has no land")
 	assert_eq(s.fingerprints(), before)
 	assert_null(s.realm.revolt)
 
 
 func test_one_revolt_at_a_time() -> void:
 	__rise()
-	assert_false(Revolts.open(data, s, PARTY))
+	assert_false(Revolts._open(data, s, PARTY))
 
 
 func test_a_hidden_member_comes_into_the_open_only_when_sure() -> void:
 	__party([CORINA, "?" + QUEEN, "?" + EDGAR])
 	FactionSystem.commit(s, PARTY, QUEEN, -15, "in two minds")
-	Revolts.open(data, s, PARTY)
+	Revolts._open(data, s, PARTY)
 	var f := s.realm.factions[PARTY]
 	assert_false(f.members[EDGAR].hidden)
 	assert_true(f.members[QUEEN].hidden, "at 55 she keeps still")
@@ -137,19 +137,19 @@ func test_a_share_of_the_men_goes() -> void:
 
 func test_what_moves_the_share() -> void:
 	var code: String = HouseMen.regiments_of(data, s, ASHVALE)[0]
-	var plain := Revolts.share_permille(data, s, code, 60)
+	var plain := Revolts._share_permille(data, s, code, 60)
 	assert_eq(plain, 600)
 	s.metrics["peasant_contentment"] = 0.0
-	assert_eq(Revolts.share_permille(data, s, code, 60), 900)
-	assert_eq(Revolts.share_permille(data, s, code, 90), 1000, "never more than all")
+	assert_eq(Revolts._share_permille(data, s, code, 60), 900)
+	assert_eq(Revolts._share_permille(data, s, code, 90), 1000, "never more than all")
 	s.metrics["peasant_contentment"] = 65.0
-	assert_eq(Revolts.share_permille(data, s, code, 60), 510)
+	assert_eq(Revolts._share_permille(data, s, code, 60), 510)
 	s.metrics["peasant_contentment"] = 50.0
 	for law: Array in [["obey_command", "on", -150], ["no_feuds", "on", -75], ["desertion_penalty", "hanging", -75],
 			["desertion_penalty", "lenient", 75]]:
 		var one := s.copy()
 		LawsHeld.follow(one, LawsHeld.UNIT_PREFIX + code, law[0], LawVersion.new(law[1]))
-		assert_eq(Revolts.share_permille(data, one, code, 60), 600 + int(law[2]), "%s %s" % [law[0], law[1]])
+		assert_eq(Revolts._share_permille(data, one, code, 60), 600 + int(law[2]), "%s %s" % [law[0], law[1]])
 
 
 ## Those at home go before those that serve the king.
@@ -251,7 +251,7 @@ func test_a_nora_without_the_west_brings_the_regiment_she_led() -> void:
 	assert_eq(led.size(), 1)
 	EventEffects.apply("faction_found:half_brother:conspiracy:70:%s" % CORINA, s, data)
 	EventEffects.apply("go_over:%s:half_brother:70:she rode to the duke" % NORA, s, data)
-	assert_true(Revolts.open(data, s, PARTY))
+	assert_true(Revolts._open(data, s, PARTY))
 	assert_eq(s.foes.has(led[0]), not HouseMen.is_pinned(data, s, led[0]))
 	var others := __rebels().filter(func(code: String) -> bool: return s.foes[code].house_service.house != ASHVALE)
 	assert_true(others.all(func(code: String) -> bool: return code == led[0]))
@@ -279,8 +279,8 @@ func test_no_offer_when_the_war_is_over() -> void:
 		__party()
 		Faction.edit_of(s, PARTY).heard["petition"] = 1
 		assert_ne(FactionOrders.offers(data, s, PARTY), [], "before they rise there is something to offer")
-		assert_true(Revolts.open(data, s, PARTY))
-		Revolts.end(data, s, verdict, "a test")
+		assert_true(Revolts._open(data, s, PARTY))
+		Revolts._end(data, s, verdict, "a test")
 		assert_eq(FactionOrders.offers(data, s, PARTY), [], verdict)
 		assert_false(FactionOrders.is_open(data, s, PARTY), verdict)
 
@@ -322,7 +322,7 @@ func test_what_each_end_leaves() -> void:
 		s = SuiteData.campaign(data, 7)
 		__rise()
 		var count := __rebels().size()
-		Revolts.end(data, s, verdict, "a test")
+		Revolts._end(data, s, verdict, "a test")
 		__day()
 		var kept := verdict == Revolt.LOST
 		assert_eq(__rebels().size(), count if kept else 0, verdict)
@@ -349,11 +349,11 @@ func test_the_save() -> void:
 	assert_eq(back.realm.revolt.houses, s.realm.revolt.houses)
 	var one := s.copy()
 	assert_eq(one.fingerprints(), s.fingerprints())
-	Revolts.end(data, one, Revolt.WON, "elsewhere")
+	Revolts._end(data, one, Revolt.WON, "elsewhere")
 	assert_true(s.realm.revolt.is_open(), "a copy is its own")
 	assert_ne(one.fingerprints()["revolt"], s.fingerprints()["revolt"])
 	__opens(s)
-	Revolts.end(data, s, Revolt.WON, "a test")
+	Revolts._end(data, s, Revolt.WON, "a test")
 	__day()
 	__opens(s)
 

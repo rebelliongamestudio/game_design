@@ -7,8 +7,8 @@ extends RefCounted
 
 
 ## The day of an open revolt: the king is told when the realm's patience runs low.
-static func step_day(repo: DataRepository, state: GameState) -> void:
-	var left := days_left(repo, state)
+static func _step_day(repo: DataRepository, state: GameState) -> void:
+	var left := _days_left(repo, state)
 	if left in [int(repo.bal("revolt_first_warning_days")), int(repo.bal("revolt_last_warning_days"))]:
 		MissiveLog.add(repo, state, RealmLetters.revolt_drags_on(repo, state, left))
 
@@ -16,7 +16,7 @@ static func step_day(repo: DataRepository, state: GameState) -> void:
 ## The days the realm still waits for the king; 0 or less, it waits no longer. Counted from his last
 ## success: a chief town of a province in arms that he holds now, from the day he took it, or a province
 ## that came home since they rose; with neither, from the day they rose.
-static func days_left(repo: DataRepository, state: GameState) -> int:
+static func _days_left(repo: DataRepository, state: GameState) -> int:
 	var ours := repo.resolve_realm("player_realm")
 	var last := state.realm.revolt.day
 	for town: String in state.land.occupied_towns():
@@ -33,7 +33,7 @@ static func days_left(repo: DataRepository, state: GameState) -> int:
 ## `host` lost a field, or a town of its own (WarBeats; a storm that a town threw back is neither). If it is
 ## the rebels', those of a house in arms who stand with the faction for all to see go less far from today.
 ## One it leaves cold goes home as any other (FactionCourse), and his house after him (Revolts).
-static func lose_heart(repo: DataRepository, state: GameState, host: String) -> void:
+static func _lose_heart(repo: DataRepository, state: GameState, host: String) -> void:
 	if state.realm.revolt == null or not state.realm.revolt.is_open() or state.realm.revolt.host != host:
 		return
 	var f := state.realm.factions[state.realm.revolt.faction]

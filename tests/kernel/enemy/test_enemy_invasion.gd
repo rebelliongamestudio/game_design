@@ -436,9 +436,9 @@ func test_a_host_that_goes_home_leaves_the_crowns_land() -> void:
 		CampSlots.take(taken, at, CampSlots.unit_radius(repo, reg))
 		Play.place(repo, s, c, at, ArmySystem.ORDER_STANDBY)
 	HostIntent.turn(repo, s, main, EnemyHost.MODE_RETREAT, "test")
-	assert_false(WarBeats.gone(repo, s, main), "it stands on the crown's land")
+	assert_false(WarBeats._gone(repo, s, main), "it stands on the crown's land")
 	_play_through(engine, s, s.absolute_day() + 25)
 	for c: String in ArmySystem.live_regiments(repo, s, main):
 		assert_ne(s.land.realm_of(ArmyTerrain.province_of(repo, s, Units.row(repo, c, s))),
 			repo.resolve_realm("player_realm"), c + " is off the crown's land")
-	assert_true(WarBeats.gone(repo, s, main))
+	assert_true(WarBeats._gone(repo, s, main))

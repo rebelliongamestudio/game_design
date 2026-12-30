@@ -19,7 +19,7 @@ func before_each() -> void:
 	s.court.close_event()
 	s.court.event_state_to_write().scheduled = [] as Array[EventState.Beat]
 	FactionSystem.found(data, s, PARTY, "obstruction", 70, ["char_lady_corina", "char_lord_edgar"])
-	assert_true(Revolts.open(data, s, PARTY))
+	assert_true(Revolts._open(data, s, PARTY))
 	s.realm.factions[PARTY].heard = {"petition": 20, "obstruction": 27, "open_revolt": 33}
 
 
@@ -60,8 +60,8 @@ func test_it_takes_the_place_of_an_ambient_matter() -> void:
 
 
 func test_it_waits_behind_no_other_scene() -> void:
-	s.court.event_state_to_write().schedule("c0_38w", s.tick)
-	s.court.event_state_to_write().schedule("c0_34t", s.tick)
+	s.court.event_state_to_write()._schedule("c0_38w", s.tick)
+	s.court.event_state_to_write()._schedule("c0_34t", s.tick)
 	__out_of_patience()
 	__day()
 	assert_eq(__waits(), "c0_35")
@@ -72,7 +72,7 @@ func test_nothing_is_ordered_and_nothing_follows_after_it() -> void:
 	assert_ne(Msg.key_of(engine.actions.validate(order, s)), "order.refused.crown_lost")
 	__out_of_patience()
 	__day()
-	s.court.event_state_to_write().schedule("c0_38w", s.tick)
+	s.court.event_state_to_write()._schedule("c0_38w", s.tick)
 	assert_false(FactionCourse.crown_is_lost(s), "not before the answer")
 	assert_not_null(engine.events.apply_choice("door", s))
 	assert_true(FactionCourse.crown_is_lost(s))
@@ -82,7 +82,7 @@ func test_nothing_is_ordered_and_nothing_follows_after_it() -> void:
 
 
 func test_only_a_lost_war_opens_a_scene_within_the_month() -> void:
-	s.court.event_state_to_write().schedule("c0_38w", s.tick)
+	s.court.event_state_to_write()._schedule("c0_38w", s.tick)
 	__day()
 	assert_eq(__waits(), "")
 
@@ -98,8 +98,8 @@ func __last_night() -> void:
 	s.realm.revolt_to_write().day = Calendar.absolute_day(40, 1) - int(data.bal("revolt_patience_days"))
 	for arc in ChapterArcs.ids(data):
 		if arc != PARTY:
-			s.court.story(arc).end("unsettled", 38, Msg.make("ui.close"))
-			s.court.story(arc).tell(38)
+			s.court.story(arc)._end("unsettled", 38, Msg.make("ui.close"))
+			s.court.story(arc)._tell(38)
 
 
 func test_no_close_on_the_morning_of_the_day_the_war_is_lost() -> void:
@@ -122,10 +122,10 @@ func test_the_close_comes_a_month_later_to_a_king_who_turns_the_war() -> void:
 
 
 func test_what_is_due_is_what_the_night_brings() -> void:
-	assert_null(Revolts.due_end(data, s))
+	assert_null(Revolts._due_end(data, s))
 	assert_false(TriggerDsl.evaluate("revolt_due=lost", s, data))
 	__out_of_patience()
-	assert_eq(Revolts.due_end(data, s).verdict, Revolt.LOST)
+	assert_eq(Revolts._due_end(data, s).verdict, Revolt.LOST)
 	assert_true(TriggerDsl.evaluate("revolt_due=lost", s, data))
-	Revolts.end(data, s, Revolt.WON, Msg.make("faction.reason.stronger"))
+	Revolts._end(data, s, Revolt.WON, Msg.make("faction.reason.stronger"))
 	assert_false(TriggerDsl.evaluate("revolt_due=lost", s, data), "a war that is over is due nothing")

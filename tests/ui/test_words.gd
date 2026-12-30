@@ -225,7 +225,7 @@ func test_every_mirrored_data_cell_is_a_line_of_the_table() -> void:
 						continue
 					n += 1
 					var p := raw.strip_edges().split(":")
-					var at := int(EventEffects.REASON_AT.get(p[0], p.size()))
+					var at := int(EventEffects._REASON_AT.get(p[0], p.size()))
 					if p.size() <= at or p[at] == "":
 						continue
 					var line := "%s.%d" % [key_of_row + "." + op_col, n]

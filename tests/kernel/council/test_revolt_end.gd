@@ -24,7 +24,7 @@ func before_each() -> void:
 	s.day = 1
 	s.metrics["peasant_contentment"] = 30.0
 	FactionSystem.found(repo, s, PARTY, "conspiracy", 70, [CORINA, "char_lord_edgar"])
-	assert_true(Revolts.open(repo, s, PARTY))
+	assert_true(Revolts._open(repo, s, PARTY))
 
 
 func __pass(days: int) -> void:
@@ -157,10 +157,10 @@ func test_a_town_taken_buys_time() -> void:
 	var town: String = __chief_towns().filter(func(t: String) -> bool: return t != s.realm.revolt.seat)[0]
 	__pass(100)
 	__hold(town, ours)
-	assert_eq(RevoltClock.days_left(repo, s), 180)
+	assert_eq(RevoltClock._days_left(repo, s), 180)
 	__pass(100)
 	assert_eq(__judged()[0], "")
-	assert_eq(RevoltClock.days_left(repo, s), 80)
+	assert_eq(RevoltClock._days_left(repo, s), 80)
 	s.land.end_occupation(town)
 	assert_eq(__judged(), [Revolt.LOST, "revolt.reason.out_of_patience"])
 
@@ -173,7 +173,7 @@ func test_a_house_that_comes_home_buys_time() -> void:
 			Faction.edit_of(s, PARTY).members.erase(who)
 	assert_eq(__judged()[0], "")
 	assert_false(family in s.realm.revolt.houses)
-	assert_eq(RevoltClock.days_left(repo, s), 180)
+	assert_eq(RevoltClock._days_left(repo, s), 180)
 	__pass(100)
 	assert_eq(__judged()[0], "", "two hundred days after they rose")
 
@@ -189,7 +189,7 @@ func test_a_lost_field_costs_the_lords_heart() -> void:
 		return (s.characters[who] as Character).family_name in s.realm.revolt.houses)
 	assert_between(rose.size(), 1, before.size() - 1)
 	__lose_a_battle(repo.capital_of(ours).code, "att")
-	assert_true(Revolts.is_beaten(s))
+	assert_true(Revolts._is_beaten(s))
 	assert_eq(__fallen(before), [], "the walls did that, not the king")
 	__lose_a_battle("", "att")
 	assert_eq(__fallen(before), rose.map(func(who: String) -> Array: return [who, -12]))
@@ -217,7 +217,7 @@ func test_a_letter_tells_of_the_end() -> void:
 	for verdict: String in [Revolt.WON, Revolt.LOST, Revolt.TERMS]:
 		var before := s.post.missives.size()
 		s.realm.revolt.verdict = ""
-		Revolts.end(repo, s, verdict, Msg.make("revolt.reason.no_army"))
+		Revolts._end(repo, s, verdict, Msg.make("revolt.reason.no_army"))
 		assert_eq(s.post.missives.size(), before + 1, verdict)
 		var letter: Missive = s.post.missives[-1]
 		assert_eq([letter.title["key"], letter.facts[0].text["key"]], ["letter.title.revolt_over", "letter.text.revolt_" + verdict])
@@ -227,7 +227,7 @@ func test_a_letter_tells_of_the_end() -> void:
 ## His own letter tells of the end (above); the one of the enemy's hosts does not say besides that they go home.
 func test_the_hosts_of_a_revolt_that_is_over_go_home_without_another_letter() -> void:
 	LettersListener.of_the_day(s)
-	Revolts.end(repo, s, Revolt.WON, Msg.make("revolt.reason.no_army"))
+	Revolts._end(repo, s, Revolt.WON, Msg.make("revolt.reason.no_army"))
 	assert_eq(s.force.hosts[s.realm.revolt.host].mode, EnemyHost.MODE_WITHDRAW)
 	assert_gt(NewsBus.waiting(s, LettersListener.NAME).size(), 0, "it is told")
 	assert_eq(LettersListener.of_the_day(s).of_hosts, [] as Array[HostNews])
@@ -235,7 +235,7 @@ func test_the_hosts_of_a_revolt_that_is_over_go_home_without_another_letter() ->
 
 ## Months later his party may be dealt with again, but not from the letter that tells how the war ended.
 func test_the_letter_of_the_end_offers_no_bargain() -> void:
-	Revolts.end(repo, s, Revolt.WON, Msg.make("revolt.reason.no_army"))
+	Revolts._end(repo, s, Revolt.WON, Msg.make("revolt.reason.no_army"))
 	var letter: Missive = s.post.missives[-1]
 	Faction.edit_of(s, PARTY).stage = "conspiracy"
 	s.realm.factions[PARTY].heard[repo.factions[PARTY].bargain_after] = 1
@@ -251,7 +251,7 @@ func test_the_crowns_occupation_ends_with_the_war() -> void:
 	__hold(town, ours)
 	HostSieges.settle_day(repo, s, [])
 	assert_true(s.land.occupation_of(town) != null)
-	Revolts.end(repo, s, Revolt.WON, "a test")
+	Revolts._end(repo, s, Revolt.WON, "a test")
 	var ended := HostSieges.settle_day(repo, s, []).filter(func(e: WarNews) -> bool: return e.get("kind") == "siege_ours_liberated")
 	assert_eq(ended.map(func(e: SiegeNews.Ended) -> String: return e.why), [SiegeSystem.LAND_IS_OURS])
 	assert_false(s.land.occupation_of(town) != null)
@@ -268,7 +268,7 @@ func test_prisoners_of_each_other_go_free() -> void:
 	__take(theirs_one, our_one)
 	assert_eq(StateRules.broken(repo, s, false), [] as Array[String])
 	assert_true(PrisonerSystem.held_counts(s, our_one).commoners > 0 and PrisonerSystem.held_counts(s, theirs_one).commoners > 0)
-	Revolts.end(repo, s, Revolt.WON, "a test")
+	Revolts._end(repo, s, Revolt.WON, "a test")
 	Revolts.step_day(repo, s)
 	assert_true(s.regiments.has(theirs_one))
 	for code: String in [our_one, theirs_one]:
@@ -299,7 +299,7 @@ func test_what_the_story_can_ask() -> void:
 	assert_false(TriggerDsl.evaluate("faction_in=half_brother:" + CORINA, s, repo), "nobody has seen her in it")
 	__pass(30)
 	assert_true(TriggerDsl.evaluate("revolt=half_brother:open:1", s, repo))
-	Revolts.end(repo, s, Revolt.TERMS, "a test")
+	Revolts._end(repo, s, Revolt.TERMS, "a test")
 	assert_true(TriggerDsl.evaluate("revolt=half_brother:terms&!revolt=half_brother:open", s, repo))
 	assert_false(TriggerDsl.evaluate("revolt=half_brother:terms:1", s, repo), "counted from its end")
 

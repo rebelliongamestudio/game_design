@@ -45,6 +45,7 @@ func _new_part(field: String) -> StateRecord:
 
 # --- The king's word ---------------------------------------------------------------
 
+## The king promises.
 func promise(given: RoyalPromise) -> void:
 	_add(promises, given)
 
@@ -58,28 +59,34 @@ func settle_promise(at: int, how: String) -> RoyalPromise:
 
 # --- What waits for an answer ------------------------------------------------------
 
+## An event waits before the king.
 func open_event(event: PendingEvent) -> void:
 	pending_event = _noted(event) as PendingEvent
 
 
+## None waits any more.
 func close_event() -> void:
 	touch()
 	pending_event = null
 
 
+## Two ministers fall out.
 func open_debate(quarrel: CouncilDebate) -> void:
 	debate = _noted(quarrel) as CouncilDebate
 
 
+## Their quarrel is over.
 func close_debate() -> void:
 	touch()
 	debate = null
 
 
+## The Spymaster begins to look into somebody.
 func begin_inquiry(into: Inquiry) -> void:
 	inquiry = _noted(into) as Inquiry
 
 
+## He looks into nobody any more.
 func end_inquiry() -> void:
 	touch()
 	inquiry = null
@@ -103,6 +110,7 @@ func hear_anew() -> void:
 	heard_all = false
 
 
+## The king keeps to `phase`, or with "" to none.
 func keep_phase(phase: String) -> void:
 	touch()
 	council_phase_kept = phase
@@ -110,6 +118,7 @@ func keep_phase(phase: String) -> void:
 
 # --- What is remembered ------------------------------------------------------------
 
+## What the story remembers, to be written.
 func event_state_to_write() -> EventState:
 	event_state = _to_edit(event_state) as EventState
 	return event_state
@@ -127,14 +136,17 @@ func forget_story(arc: String) -> void:
 	_drop(arcs, arc)
 
 
+## The king did what no record dates.
 func note_deed(entry: Change.Entry) -> void:
 	_add(deeds, entry)
 
 
+## A councillor spoke of a deed of his.
 func note_remark(entry: Change.Entry) -> void:
 	_add(remarks, entry)
 
 
+## A man was caught skimming.
 func note_caught(once: CaughtSkim) -> void:
 	_add(caught, once)
 
@@ -154,7 +166,7 @@ func save_into(saved: Dictionary) -> void:
 		if get(field) == null:
 			saved[field] = {}
 	saved["arcs"] = save_table(arcs)
-	saved["caught"] = GameState.encode_values(CaughtSkim.save(caught))
+	saved["caught"] = GameState.encode_values(CaughtSkim._save(caught))
 
 
 func load_from(saved: Dictionary) -> void:
@@ -163,4 +175,4 @@ func load_from(saved: Dictionary) -> void:
 	own.erase("caught")
 	super(own)
 	load_table(GameState.whole(saved.get("arcs", {})), arcs)
-	CaughtSkim.load_saved(GameState.decode_values(saved.get("caught", {})), caught)
+	CaughtSkim._load_saved(GameState.decode_values(saved.get("caught", {})), caught)

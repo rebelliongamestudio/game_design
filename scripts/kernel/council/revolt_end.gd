@@ -18,11 +18,11 @@ func count() -> int:
 	return int(requires.get_slice(">=", 1).get_slice(":", 0)) if ">=" in requires else 0
 
 
-func asks_for_seat() -> bool:
+func _asks_for_seat() -> bool:
 	return "crown_holds=seat" in requires
 
 
-func asks_for_chief_towns() -> bool:
+func _asks_for_chief_towns() -> bool:
 	return "crown_holds=chief_towns" in requires
 
 

@@ -64,7 +64,7 @@ class Turn:
 	extends HostNews
 	## The causes that are noted: what the king knows already, for he was there.
 	const TERMS := "terms"         ## its commander agreed to it (BattleEnvoys)
-	const WAR_OVER := "war_over"   ## the revolt is over (Revolts.end)
+	const WAR_OVER := "war_over"   ## the revolt is over (Revolts._end)
 
 	var mode := ""
 	var why := ""

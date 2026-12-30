@@ -42,8 +42,8 @@ func kept() -> Array:
 func orders(state: GameState, able: Array) -> Array:
 	__let_go(state)
 	var out: Array = []
-	if CapitalGuard.warned_of(__repo, state) != "" or state.realm.revolt != null and state.realm.revolt.is_open() \
-			and CapitalGuard.stands_empty(__repo, state):
+	if CapitalGuard._warned_of(__repo, state) != "" or state.realm.revolt != null and state.realm.revolt.is_open() \
+			and CapitalGuard._stands_empty(__repo, state):
 		__wants_guard = true
 	if __wants_guard and __guard == "":
 		for code: String in __soonest(state, able).slice(0, 1):

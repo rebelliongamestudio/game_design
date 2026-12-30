@@ -108,13 +108,13 @@ static func __set(repo: DataRepository, state: GameState, clause: String, wanted
 			if wanted: CrownLoans.borrow(repo, state, CrownLoans.GUILDS, 1000,
 				CrownLoans.default_security(repo, state, CrownLoans.GUILDS, 1000))
 		"action_since":
-			state.court.event_state_to_write().note_action(value.get_slice(":", 0), state.tick)
+			state.court.event_state_to_write()._note_action(value.get_slice(":", 0), state.tick)
 		"opinion>":
 			var thinks := value.get_slice(":", 0)
 			thinks = String(state.council.get(thinks, thinks))
 			if state.characters.has(thinks): Character.edit_of(state, thinks).opinion = int(value.get_slice(":", 1)) - (0 if wanted else 1)
 		"arc":
-			state.court.story(value.get_slice(":", 0)).end(value.get_slice(":", 1) if wanted else "", state.tick, {})
+			state.court.story(value.get_slice(":", 0))._end(value.get_slice(":", 1) if wanted else "", state.tick, {})
 		"works_begun", "works_going_up":
 			var field: int = ManorBuildings.grain_manors(repo, state)[0]
 			if wanted: ManorBuildings.start_work(repo, state, field, "granary", "test")
@@ -127,7 +127,7 @@ static func __set(repo: DataRepository, state: GameState, clause: String, wanted
 			state.realm.factions.erase(value)
 			FactionSystem.found(repo, state, value, "petition", 60, [])
 		"faction_seen":
-			if wanted: FactionCourse.find_out(repo, state, value.get_slice(":", 0), value.get_slice(":", 1), "seen")
+			if wanted: FactionCourse._find_out(repo, state, value.get_slice(":", 0), value.get_slice(":", 1), "seen")
 		"law", "law>":
 			var law := value.get_slice(":", 0)
 			var held := value.get_slice(":", 1)

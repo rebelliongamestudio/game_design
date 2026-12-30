@@ -29,7 +29,7 @@ func test_each_is_told_of_once_as_the_battles_own_news_has_it() -> void:
 		for gone in event.leavers():
 			wrote[gone.code] = [event.battle_id, gone.side, gone.why]
 	assert_gt(wrote.size(), 0, "somebody left")
-	for told: Array[UnitLeft] in [EnemyListener._units_left(state), CouncilListener.of_battles(state).left]:
+	for told: Array[UnitLeft] in [EnemyListener._units_left(state), CouncilListener._of_battles(state).left]:
 		assert_eq(told.size(), wrote.size(), "each once")
 		for gone in told:
 			assert_eq([gone.battle_id, gone.side, gone.why], wrote.get(gone.code), gone.code)

@@ -74,7 +74,7 @@ static func faction_stage(repo: DataRepository, state: GameState, faction: Strin
 		Msg.make("letter.title.faction", {"faction": repo.factions[faction].named()}), facts)
 
 
-## How the revolt ended and why (Revolts.end). About the faction.
+## How the revolt ended and why (Revolts._end). About the faction.
 static func revolt_over(repo: DataRepository, state: GameState) -> Missive:
 	var facts: Array[Missive.Fact] = [
 		Missive.Said.new("verdict", Msg.make("letter.label.revolt_over"), Msg.make("letter.text.revolt_" + state.realm.revolt.verdict)),

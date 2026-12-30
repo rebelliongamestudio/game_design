@@ -448,12 +448,12 @@ func __answer(king: String) -> void:
 
 ## Which lines of the bond that stands the reckoning's figures miss.
 func __read_bond() -> void:
-	var page := Bond.standing(__state())
+	var page := Bond._standing(__state())
 	if page == null:
 		return
 	var branch: String = page.bond.branches[0]
-	var figures := Bond.figures_for(__state(), branch)
-	for line in Bond.lines(repo, __state(), branch):
+	var figures := Bond._figures_for(__state(), branch)
+	for line in Bond._lines(repo, __state(), branch):
 		if not line.holds(__state(), repo, figures):
 			__missed.append(line.metric)
 
@@ -508,7 +508,7 @@ func __heed_the_pay() -> void:
 
 ## The whole army at drill, when his habit has it so and the order is his to give.
 func __drill() -> void:
-	var last := __state().court.event_state.last_action(RealmOrders.DRILL)
+	var last := __state().court.event_state._last_action(RealmOrders.DRILL)
 	var order := ActionRequest.make(RealmOrders.DRILL)
 	if drill_every > 0 and (last < 0 or __state().tick - last >= drill_every) and __may(order):
 		__order(order)
@@ -647,7 +647,7 @@ func __raise(arm := "infantry", men := RECRUITS) -> bool:
 ## The king's regiments against the main host that makes for a town or holds it, or home; while they besiege a town,
 ## the siege.
 func __defend() -> void:
-	if WinBack.is_under_way(__state()):
+	if WinBack._is_under_way(__state()):
 		for town: String in __state().land.occupied_towns():
 			if ArmyTasks.besiegers(__state()).values().has(town):
 				__press_the_siege(town)

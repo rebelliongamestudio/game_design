@@ -16,7 +16,7 @@ const __SETTLED_BY := ["family", "relative", "noble", "council"]   # who may be 
 static func settle_month(repo: DataRepository, state: GameState) -> void:
 	for faction: String in __in_order(repo, state):
 		if not FactionSystem.stands(state, faction):
-			RevoltHostage.release(repo, state, faction)
+			RevoltHostage._release(repo, state, faction)
 			continue
 		var leader := FactionSystem.leader_of(repo, state, faction)
 		if not FactionSystem.may_stand(state, leader):
@@ -95,11 +95,11 @@ static func __draw_in(repo: DataRepository, state: GameState, faction: String, l
 
 static func __may_be_drawn_in(repo: DataRepository, state: GameState, faction: String, leader: String, who: String) -> bool:
 	var f := state.realm.factions[faction]
-	return not f.members.has(who) and not who in f.left and may_join(repo, state, faction, leader, who)
+	return not f.members.has(who) and not who in f.left and _may_join(repo, state, faction, leader, who)
 
 
 ## Whether a faction of the story stands that may yet draw `who` in, however far from it he is today.
-static func story_calls(repo: DataRepository, state: GameState, who: String) -> bool:
+static func _story_calls(repo: DataRepository, state: GameState, who: String) -> bool:
 	return state.realm.factions.keys().any(func(faction: String) -> bool:
 		return repo.factions.has(faction) and FactionSystem.stands(state, faction) and not repo.factions[faction].forms_by_itself() \
 			and __may_be_drawn_in(repo, state, faction, FactionSystem.leader_of(repo, state, faction), who))
@@ -109,14 +109,14 @@ static func story_calls(repo: DataRepository, state: GameState, who: String) -> 
 ## realm, who sits at the council or has a tie to the leader. One of the story wins only who is not loyal
 ## and not without ambition; one that formed by itself, whoever shares its grievance, stands in no other and
 ## is in nobody's hands.
-static func may_join(repo: DataRepository, state: GameState, faction: String, leader: String, who: String) -> bool:
+static func _may_join(repo: DataRepository, state: GameState, faction: String, leader: String, who: String) -> bool:
 	var c: Character = state.characters[who]
 	if not c.category in __SETTLED_BY or c.kingdom != repo.resolve_realm("player_realm") or not FactionSystem.may_stand(state, who) \
 			or (c.seat == "" and Tie.edge(state, who, leader) == null):
 		return false
 	var rule := repo.factions[faction]
 	if rule.forms_by_itself():
-		return Grievances.has(repo, state, who, rule) and FactionSystem.all_of(state, who).is_empty() \
+		return Grievances._has(repo, state, who, rule) and FactionSystem.all_of(state, who).is_empty() \
 			and not c.is_held() and not MilitaryIndex.is_captive(state, who)
 	return int(c.attributes.get("loyalty", 100)) <= int(repo.bal("faction_join_max_loyalty")) \
 		and int(c.attributes.get("ambition", 0)) >= int(repo.bal("faction_join_min_ambition"))
@@ -199,17 +199,17 @@ static func men_of(repo: DataRepository, state: GameState, family: String) -> in
 	return men / maxi(1, int(repo.bal("faction_men_per_point")))
 
 
-## The faction takes up arms (Revolts.open): it stands at open revolt, whatever its power and its
+## The faction takes up arms (Revolts._open): it stands at open revolt, whatever its power and its
 ## cap, and the king is told, with `news` of the day itself. No month moves its stage or draws anybody in until the war is over.
-static func rise(repo: DataRepository, state: GameState, faction: String, reason: Variant, news: Array[Missive.Fact]) -> void:
+static func _rise(repo: DataRepository, state: GameState, faction: String, reason: Variant, news: Array[Missive.Fact]) -> void:
 	__set_stage(repo, state, faction, FactionStage.OPEN_REVOLT, reason)
 	__tell(repo, state, faction, news)
 
 
 ## The faction has taken the crown: the game is lost (chapter_cards.csv, "The Crown Is Lost"). False,
 ## and nothing done, unless its revolt was lost by the king. No letter tells of it: the scene does.
-static func depose(repo: DataRepository, state: GameState, faction: String, reason: Variant) -> bool:
-	if not FactionSystem.stands(state, faction) or not Revolts.stands(state, faction, Revolt.LOST, 0):
+static func _depose(repo: DataRepository, state: GameState, faction: String, reason: Variant) -> bool:
+	if not FactionSystem.stands(state, faction) or not Revolts._stands(state, faction, Revolt.LOST, 0):
 		return false
 	__set_stage(repo, state, faction, FactionStage.DEPOSITION, reason)
 	Faction.edit_of(state, faction).told = FactionStage.DEPOSITION
@@ -249,11 +249,11 @@ static func __set_stage(repo: DataRepository, state: GameState, faction: String,
 ## One stage up once it has stood out the stage's months and has the next one's
 ## power, never past the faction's cap, nor past a stage whose beat the king has yet
 ## to hear; one stage down when it has lost the power of its own. It takes up arms once
-## (Revolts.open), by its power or because the story waits no longer; one without a landed house stays
+## (Revolts._open), by its power or because the story waits no longer; one without a landed house stays
 ## where it stands.
 static func __settle_stage(repo: DataRepository, state: GameState, faction: String) -> void:
 	var f := state.realm.factions[faction]
-	if __is_forced(repo, state, faction) and Revolts.open(repo, state, faction):
+	if __is_forced(repo, state, faction) and Revolts._open(repo, state, faction):
 		return
 	var at := repo.faction_stages[f.stage]
 	var power := power_of(repo, state, faction)
@@ -268,7 +268,7 @@ static func __settle_stage(repo: DataRepository, state: GameState, faction: Stri
 		return
 	if to.stage_code == FactionStage.OPEN_REVOLT:
 		if not __has_risen(state, faction):
-			Revolts.open(repo, state, faction)
+			Revolts._open(repo, state, faction)
 		return
 	f = Faction.edit_of(state, faction)
 	FactionSystem.log_line(state, f, Faction.Line.STAGE, "", to.rank - at.rank,
@@ -309,7 +309,7 @@ static func __has_risen(state: GameState, faction: String) -> bool:
 
 
 ## The stage `faction` stood at before the one it stands at now, "" where it has moved nowhere.
-static func stage_before(repo: DataRepository, state: GameState, faction: String) -> String:
+static func _stage_before(repo: DataRepository, state: GameState, faction: String) -> String:
 	var f: Faction = state.realm.factions.get(faction)
 	if f == null:
 		return ""
@@ -334,7 +334,7 @@ static func __tell(repo: DataRepository, state: GameState, faction: String, news
 	Faction.edit_of(state, faction).told = f.stage
 	var letter := RealmLetters.faction_stage(repo, state, faction)
 	if RevoltReport.is_open(state, faction):
-		letter.facts.append_array(RevoltReport.facts(repo, state))
+		letter.facts.append_array(RevoltReport._facts(repo, state))
 	letter.facts.append_array(news)
 	MissiveLog.add(repo, state, letter)
 
@@ -346,7 +346,7 @@ static func __tell(repo: DataRepository, state: GameState, faction: String, news
 ## ending, which closes the faction's story, not while the faction keeps a secret at
 ## its own. None is brought while an earlier one still waits for its council.
 static func __bring(repo: DataRepository, state: GameState, faction: String) -> void:
-	if scene_waits(repo, state, not repo.factions[faction].forms_by_itself()):
+	if _scene_waits(repo, state, not repo.factions[faction].forms_by_itself()):
 		return
 	var f := state.realm.factions[faction]
 	var stands_at := repo.faction_stages[f.stage].rank
@@ -382,7 +382,7 @@ static func __unheard(repo: DataRepository, state: GameState, faction: String, s
 
 ## The king learns that `who` stands in `faction`, and sees him there from now on. Of a faction
 ## he was never told of, he is told with it. Nothing for one who does not stand in it.
-static func find_out(repo: DataRepository, state: GameState, faction: String, who: String, reason: Variant) -> void:
+static func _find_out(repo: DataRepository, state: GameState, faction: String, who: String, reason: Variant) -> void:
 	if not FactionSystem.stands(state, faction) or not state.realm.factions[faction].members.has(who):
 		return
 	var f := Faction.edit_of(state, faction)
@@ -418,7 +418,7 @@ static func known_log(repo: DataRepository, state: GameState, faction: String) -
 
 ## Whether a beat that a faction brought has yet to be answered; `of_the_story` asks only for those
 ## of the factions the story founds.
-static func scene_waits(repo: DataRepository, state: GameState, of_the_story := false) -> bool:
+static func _scene_waits(repo: DataRepository, state: GameState, of_the_story := false) -> bool:
 	var waits := func(event_id: String) -> bool: return FactionSystem.is_beat(repo, event_id) \
 		and not (of_the_story and FactionBeat.brought_by(repo, event_id) != "")
 	return waits.call(PendingEvent.id_of(state.court.pending_event)) \

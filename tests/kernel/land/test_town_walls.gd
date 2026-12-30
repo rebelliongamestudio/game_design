@@ -137,7 +137,7 @@ func test_the_card_says_its_terms_and_how_far_it_is() -> void:
 ## The Marshal speaks of the open towns while a wall can still be finished in time, until one is ordered.
 func test_the_marshal_reminds_the_king_in_time() -> void:
 	var told := func() -> Array:
-		return ConcernScanner.scan(s, repo).filter(func(c: Dictionary) -> bool: return c["metric"] == ConcernScanner.OPEN_TOWNS)
+		return ConcernScanner._scan(s, repo).filter(func(c: Dictionary) -> bool: return c["metric"] == ConcernScanner.OPEN_TOWNS)
 	for month: int in [13, 17]:
 		s.tick = month
 		assert_eq(told.call(), [], "not in month %d" % month)

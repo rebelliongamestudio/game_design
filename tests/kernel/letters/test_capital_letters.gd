@@ -29,7 +29,7 @@ func before_each() -> void:
 
 func __rebels_rise() -> void:
 	FactionSystem.found(repo, s, PARTY, "conspiracy", 70, ["char_lady_corina", "char_lord_edgar"])
-	assert_true(Revolts.open(repo, s, PARTY))
+	assert_true(Revolts._open(repo, s, PARTY))
 	host = s.realm.revolt.host
 
 

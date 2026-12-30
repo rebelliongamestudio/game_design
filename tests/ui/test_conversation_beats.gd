@@ -26,7 +26,7 @@ func test_minister_beats_group_concern_with_pitch() -> void:
 	# test is about is the steward speaking to a low pool.
 	s.metrics["grain"] = 10.0
 	s.tick = 2   # the first month leaves the stores to the thin ledger (PROLOGUE_ACTS.md §3.8)
-	r.concerns = ConcernScanner.scan(s, data)
+	r.concerns = ConcernScanner._scan(s, data)
 	r.suggestions = engine.suggestions.generate(s, r.concerns)
 	if s.court.pending_event != null:
 		engine.events.apply_choice(s.court.pending_event.choices[0].choice_id, s)
@@ -135,7 +135,7 @@ func test_a_remark_ends_its_ministers_matter() -> void:
 	s.tick = 2
 	EventEffects.apply("flag:wax_stopped", s, data)
 	s.tick = 10
-	var said := Change.Entry.of(10, Deeds.standing(data, s)[0].id, "wax_stopped", remark)
+	var said := Change.Entry.of(10, Deeds._standing(data, s)[0].id, "wax_stopped", remark)
 	said.source = "char_steward"
 	s.court.note_remark(said)
 	for again in 2:

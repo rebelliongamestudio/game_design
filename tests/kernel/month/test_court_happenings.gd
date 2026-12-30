@@ -122,7 +122,7 @@ func test_a_month_has_one_event_and_none_beside_a_scene() -> void:
 
 func test_no_event_is_drawn_while_one_waits() -> void:
 	data.balance["event_base_chance"] = 1.0
-	s.court.open_event(PendingEvent.of("ev_test"))
+	s.court.open_event(PendingEvent._of("ev_test"))
 	var dice := s.rng.to_dict()
 	events.draw_in(s)
 	assert_eq([PendingEvent.id_of(s.court.pending_event), s.rng.to_dict()], ["ev_test", dice])
@@ -136,7 +136,7 @@ func test_a_tie_comes_on_a_day_and_one_a_month() -> void:
 				Character.edit_of(s, who).change_opinion(delta, Msg.make(OpinionDrift.REASON, {"label": "the salt duty %s" % pair[0],
 					"stance": "approves" if delta > 0 else "opposes", "axis": "militarism"}), s.tick)
 	var formed := func() -> int: return s.people.relationships.filter(func(tie: Tie) -> bool:
-		return tie.log.any(func(line: Change.Entry) -> bool: return Msg.key_of(line.reason) in CourtTies.REASONS)).size()
+		return tie.log.any(func(line: Change.Entry) -> bool: return Msg.key_of(line.reason) in CourtTies._REASONS)).size()
 	__ask("court_tie")
 	assert_eq(formed.call(), 2, "one pair, both ways")
 	s.people.tie_or_new(MARSHAL, CHANCELLOR).become(Tie.MET, 0.0)   # nothing but the month stands in the way of the next

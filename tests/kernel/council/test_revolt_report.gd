@@ -19,7 +19,7 @@ func before_each() -> void:
 	s.sight.sightings.clear()
 	FactionSystem.found(data, s, PARTY, "obstruction", 70, ["char_lady_corina", "char_lord_edgar"])
 	Faction.edit_of(s, PARTY).told = "obstruction"
-	assert_true(Revolts.open(data, s, PARTY))
+	assert_true(Revolts._open(data, s, PARTY))
 
 
 func __said(text: Variant) -> String:
@@ -34,7 +34,7 @@ func __rows(code: String) -> Array:
 ## The ministers' lines about the war, {metric: words}, as the talk says them.
 func __lines() -> Dictionary:
 	var out := {}
-	for c: Dictionary in ConcernScanner.scan(s, data):
+	for c: Dictionary in ConcernScanner._scan(s, data):
 		if String(c["metric"]).begins_with("revolt_"):
 			out[c["metric"]] = [c["seat"], c["told"], __said(TemplateVoicer.line(data, "concern_" + String(c["told"]), [], s.tick, c["said"]))]
 	return out
@@ -117,13 +117,13 @@ func test_the_spymaster_speaks_of_the_time() -> void:
 
 
 func test_the_war_comes_first_and_the_chancellors_line_goes() -> void:
-	var concerns := ConcernScanner.scan(s, data)
+	var concerns := ConcernScanner._scan(s, data)
 	assert_false(concerns.any(func(c: Dictionary) -> bool: return c["metric"] == "faction"))
 	assert_eq(concerns.filter(func(c: Dictionary) -> bool: return c["seat"] == "marshal")[0]["metric"], "revolt_field")
 
 
 func test_the_end_is_on_the_page_and_the_ministers_fall_silent() -> void:
-	Revolts.end(data, s, Revolt.LOST, Msg.make("revolt.reason.out_of_patience"))
+	Revolts._end(data, s, Revolt.LOST, Msg.make("revolt.reason.out_of_patience"))
 	assert_eq(__rows("revolt_over"), ["The king has lost."])
 	assert_eq(__rows("revolt_why").size(), 1)
 	assert_eq(__rows("revolt_win") + __rows("revolt_until"), [])
