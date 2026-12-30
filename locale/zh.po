@@ -3314,7 +3314,7 @@ msgid "council.template.event_c0_06p_split.any.0.text"
 msgstr "钥匙配了两套。总管当着众人的面签收了她的那套，并把所签的内容大声念了出来。"
 
 msgid "council.template.event_c0_07_lend.any.0.text"
-msgstr "从储备中拨出六千，在一年里最难熬的那一周沿 Louthton 河运下去，在磨坊的院子里分发。法令走在粮车前头，每个省份一名信使，他到的那一刻起，那里的粮仓便敞开了门。不管怎样，他们都不会忘记是谁送来的。"
+msgstr "从储备中拨出三百车，在一年里最难熬的那一周沿 Louthton 河运下去，在磨坊的院子里分发。法令走在粮车前头，每个省份一名信使，他到的那一刻起，那里的粮仓便敞开了门。不管怎样，他们都不会忘记是谁送来的。"
 
 msgid "council.template.event_c0_07_refuse.any.0.text"
 msgstr "粮仓依旧紧闭，每个省份都有一名信使去宣布配给。这就是那封信得到的唯一答复；到了礼拜日，宫廷神父就此布道，讲了很久。"
@@ -3629,16 +3629,16 @@ msgid "council.template.event_c0_24w_officers.any.0.text"
 msgstr "他们两人一组上路，带着一个书记和一只钱箱，到哪里都受到周到的接待，住的是马厩楼上那一间。晚饭时，他们在厅堂里站着，把你的法令从头到尾念一遍。从那以后，该缴的钱一文不少。跟着送来的还有不少消息，说的是谁和谁一起吃过饭；消息里的那些人，已经不再写漂亮的信了，什么信都不写了。"
 
 msgid "council.template.event_c0_25_open_stores.any.0.text"
-msgstr "一万二千沿着河边大道运下去，法令走在前头。兄弟会的车和王室的车在磨坊的院子里碰了面，一时弄不清该是谁谢谁。总管听说，最后他们谢了车夫。"
+msgstr "六百车粮沿着河边大道运下去，法令走在前头。兄弟会的车和王室的车在磨坊的院子里碰了面，一时弄不清该是谁谢谁。总管听说，最后他们谢了车夫。"
 
 msgid "council.template.event_c0_25_send_half.any.0.text"
-msgstr "六千在 Mandford 卸了车，一个拿着笔的小个子女人在旁边看着。她记下送来了多少，想了一会儿，又记下是谁送的。王室的名字头一次写进了那份名单。"
+msgstr "三百车粮在 Mandford 卸了下来，一个拿着笔的小个子女人在旁边看着。她记下送来了多少，想了一会儿，又记下是谁送的。王室的名字头一次写进了那份名单。"
 
 msgid "council.template.event_c0_25_stop_carts.any.0.text"
 msgstr "粮车在桥头被拦下，车上的东西由人押着，进了王室的储备。每个省份都有一名信使去宣布配给。再没有第二封信来。"
 
 msgid "council.template.event_c0_25g_open_stores.any.0.text"
-msgstr "一万二千沿着河边大道运下去，法令走在前头。从 Louthton 来的女人把面粉袋背了回去，来时多重，回去还是多重。Marden 会长说，行会大厅里的人有点失望。他们本来很想当一回主顾。"
+msgstr "六百车粮沿着河边大道运下去，法令走在前头。从 Louthton 来的女人把面粉袋背了回去，来时多重，回去还是多重。Marden 会长说，行会大厅里的人有点失望。他们本来很想当一回主顾。"
 
 msgid "council.template.event_c0_25g_sell_autumn.any.0.text"
 msgstr "总管数钱，那个女人数粮袋，然后两个人都签了字。这是这间屋子里一整年来最乏味的一件事。到了周末，河谷的面包里是王室的麦子，面包皮上是行会的印记。"
@@ -3647,13 +3647,13 @@ msgid "council.template.event_c0_25g_take_warehouse.any.0.text"
 msgstr "王室的官员给行会的仓库加了第二把锁，每个省份都有一名信使去宣布配给。那本账留在总管的桌上，还翻开在栏目断掉的那一页。"
 
 msgid "council.template.event_c0_25l_carry_it.any.0.text"
-msgstr "一万二千沿着河边大道运下去，法令走在前头。车夫在每一户门前照着那些廉价的纸念名字，每一户门前都有人问，这是谁的字。"
+msgstr "六百车粮沿着河边大道运下去，法令走在前头。车夫在每一户门前照着那些廉价的纸念名字，每一户门前都有人问，这是谁的字。"
 
 msgid "council.template.event_c0_25l_keep_list.any.0.text"
 msgstr "每个省份都有一名信使去宣布配给。名单进了文书院的一只抽屉。星期四，神父没有来吃晚饭。"
 
 msgid "council.template.event_c0_25l_let_him_out.any.0.text"
-msgstr "他们打开牢门，他先要回名单，才要面包。六千沿着河边大道运下去，走在前面的人没有穿鞋，沿路的每一户人家他都认得。他没有谢你。神父觉得，他本来是想谢的。"
+msgstr "他们打开牢门，他先要回名单，才要面包。三百车沿着河边大道下去，走在前面的人没有穿鞋，沿路的每一户人家他都认得。他没有谢你。神父觉得，他本来是想谢的。"
 
 msgid "council.template.event_c0_25m_clear_gate.any.0.text"
 msgstr "天亮之前，卫兵用耙子清空了大门。耙出来的东西在壕沟里烧，烧得很慢。书记官当天早上就抄好了更严的法律，送法令的信使骑着马，从那股烟里穿了出去。"
@@ -3662,19 +3662,19 @@ msgid "council.template.event_c0_25m_clear_gate_by_law.any.0.text"
 msgstr "天亮之前，卫兵用耙子清空了大门。用不着新的法律，现有的那一条就管得到。耙出来的东西在壕沟里烧，烧得很慢，那股气味在大厅里一直留到礼拜日。"
 
 msgid "council.template.event_c0_25m_open_stores.any.0.text"
-msgstr "一万二千沿着河边大道运下去，法令走在前头。面包吃完了。第二天早上，门口的鞋和前一天晚上一样多，而在它们中间，一块干净的布上，放着一只面包。"
+msgstr "六百车粮沿着河边大道运下去，法令走在前头。面包吃完了。第二天早上，门口的鞋和前一天晚上一样多，而在它们中间，一块干净的布上，放着一只面包。"
 
 msgid "council.template.event_c0_25m_pardon.any.0.text"
-msgstr "赦免书加盖国玺，从门里送出去，Cassian 也从门里走出去。他看见那些鞋，停住了。他一只手扶着石墙，从这一头走到那一头，然后要了几辆车。到了傍晚，六千已经上了河边大道，门口一只鞋也不剩。"
+msgstr "赦免书加盖国玺，从门里送出去，Cassian 也从门里走出去。他看见那些鞋，停住了。他一只手扶着石墙，从这一头走到那一头，然后要车。到了傍晚，三百车已经上了河边大道，门口一只鞋也不剩。"
 
 msgid "council.template.event_c0_25u_leave_carts.any.0.text"
-msgstr "六千，装了四十辆车。第二天早上，车空了，牛饮过了水，最后一辆车的尾板上，有人留下六个鸡蛋，用布包着。Quill 到底还是派了人盯着。那人发誓说，他一夜没有合眼。"
+msgstr "三百车。第二天早上，车空了，牛饮过了水，最后一辆车的尾板上，有人留下六个鸡蛋，用布包着。Quill 到底还是派了人盯着。那人发誓说，他一夜没有合眼。"
 
 msgid "council.template.event_c0_25u_open_cellars.any.0.text"
 msgstr "一夜就办完了。十一处都有粮袋，没有一处有人。粮袋运进了王室的储备，每个省份都有一名信使去宣布配给。小教堂活板门背面的那束麦子已经先被人刨掉了，刨得很平整，那个人知道你们要来。"
 
 msgid "council.template.event_c0_25u_open_stores.any.0.text"
-msgstr "一万二千沿着河边大道运下去，法令走在前头。每一户都收下了，道了谢，也有些意外。没有人提起地窖。Quill 说，里面的粮袋不再减少了，也还没有开始增多。"
+msgstr "六百车粮沿着河边大道运下去，法令走在前头。每一户都收下了，道了谢，也有些意外。没有人提起地窖。Quill 说，里面的粮袋不再减少了，也还没有开始增多。"
 
 msgid "council.template.event_c0_26_answer_him.any.0.text"
 msgstr "你站在比他低两级的地方，因为是他先来的。他问他的问题，你来回答，讲了将近一个钟头，中间有人递给你一杯水。事后谁也说不清是谁赢了。他们只说得出一件事：国王来过。"
@@ -9371,7 +9371,7 @@ msgid "data.chapter_choice.c0_25.open_stores.label"
 msgstr "打开粮仓，让他们记得还有谁可以求"
 
 msgid "data.chapter_choice.c0_25.send_half.effects.1"
-msgstr "按兄弟会的名单送去六千"
+msgstr "按兄弟会的名单送去三百车"
 
 msgid "data.chapter_choice.c0_25.send_half.effects.2"
 msgstr "王室的粮食写进了兄弟会的名单"
@@ -9389,7 +9389,7 @@ msgid "data.chapter_choice.c0_25.send_half.effects.6"
 msgstr "王室的名字写在别人的名单上"
 
 msgid "data.chapter_choice.c0_25.send_half.label"
-msgstr "送六千给那个寡妇，不要收据"
+msgstr "送三百车给那个寡妇，不要收据"
 
 msgid "data.chapter_choice.c0_25.stop_carts.effects.1"
 msgstr "兄弟会的粮车收进了储备"
@@ -9425,7 +9425,7 @@ msgid "data.chapter_choice.c0_25g.open_stores.label"
 msgstr "打开粮仓，给河谷，也给走到那里去的人"
 
 msgid "data.chapter_choice.c0_25g.sell_autumn.effects.1"
-msgstr "卖给 Louthton 行会六千"
+msgstr "卖给 Louthton 行会三百车"
 
 msgid "data.chapter_choice.c0_25g.sell_autumn.effects.2"
 msgstr "行会买王室粮食的钱"
@@ -9506,7 +9506,7 @@ msgid "data.chapter_choice.c0_25l.let_him_out.effects.11"
 msgstr "获释，去送自己名单上的粮"
 
 msgid "data.chapter_choice.c0_25l.let_him_out.effects.2"
-msgstr "六千随写名单的人运了下去"
+msgstr "三百车随写名单的人运了下去"
 
 msgid "data.chapter_choice.c0_25l.let_him_out.effects.3"
 msgstr "Cassian 获释，去送他自己名单上的粮"
@@ -9578,7 +9578,7 @@ msgid "data.chapter_choice.c0_25m.pardon.effects.11"
 msgstr "获得加盖国玺的赦免"
 
 msgid "data.chapter_choice.c0_25m.pardon.effects.2"
-msgstr "六千随一个获赦的人运了下去"
+msgstr "三百车随一个获赦的人运了下去"
 
 msgid "data.chapter_choice.c0_25m.pardon.effects.3"
 msgstr "Cassian 获得赦免"
@@ -9599,16 +9599,16 @@ msgid "data.chapter_choice.c0_25m.pardon.label"
 msgstr "赦免他，让他去送面包"
 
 msgid "data.chapter_choice.c0_25u.leave_carts.effects.1"
-msgstr "小教堂旁边留下的四十辆车"
+msgstr "小教堂旁边留下的三百车粮"
 
 msgid "data.chapter_choice.c0_25u.leave_carts.effects.2"
-msgstr "小教堂旁边留下的四十辆车"
+msgstr "小教堂旁边留下的三百车粮"
 
 msgid "data.chapter_choice.c0_25u.leave_carts.effects.3"
-msgstr "小教堂旁边留下的四十辆车"
+msgstr "小教堂旁边留下的三百车粮"
 
 msgid "data.chapter_choice.c0_25u.leave_carts.effects.4"
-msgstr "四十辆车，没有人看守"
+msgstr "三百车粮，没有人看守"
 
 msgid "data.chapter_choice.c0_25u.leave_carts.effects.5"
 msgstr "找到十一处地窖，却放着不管"
@@ -9617,7 +9617,7 @@ msgid "data.chapter_choice.c0_25u.leave_carts.effects.6"
 msgstr "夜里才肯给的王室"
 
 msgid "data.chapter_choice.c0_25u.leave_carts.label"
-msgstr "在小教堂旁边留下四十辆车，不派人看守"
+msgstr "在小教堂旁边留下三百车粮，不派人看守"
 
 msgid "data.chapter_choice.c0_25u.open_cellars.effects.1"
 msgstr "十一处地窖里的粮袋"
@@ -13271,7 +13271,7 @@ msgid "data.chapter_choice.c0_38w.send_it.effects.2"
 msgstr "冬天最后一批粮食，给河谷"
 
 msgid "data.chapter_choice.c0_38w.send_it.effects.3"
-msgstr "还没有开春，又去了六千"
+msgstr "还没有开春，又去了三百车"
 
 msgid "data.chapter_choice.c0_38w.send_it.label"
 msgstr "把能匀出来的都送下去"

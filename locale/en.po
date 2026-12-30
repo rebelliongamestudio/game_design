@@ -3555,7 +3555,7 @@ msgid "council.template.event_c0_06p_split.any.0.text"
 msgstr "Two sets of keys are cut. The Steward signs for hers in front of everyone, and reads what she is signing aloud."
 
 msgid "council.template.event_c0_07_lend.any.0.text"
-msgstr "Six thousand out of the stores, carted down the Louthton in the worst week of the year and handed out in the mill yards. The decree rides ahead of the carts, one rider to a province, and the stores stand open in each from the hour he gets there. They will not forget who sent it, one way or the other."
+msgstr "Three hundred carts out of the stores, down the Louthton in the worst week of the year and handed out in the mill yards. The decree rides ahead of the carts, one rider to a province, and the stores stand open in each from the hour he gets there. They will not forget who sent it, one way or the other."
 
 msgid "council.template.event_c0_07_refuse.any.0.text"
 msgstr "The stores stay shut, and a rider goes to every province to put its tables on the ration. That is the only answer the letter gets, and the Chaplain preaches on it, at length, on Sunday."
@@ -3870,16 +3870,16 @@ msgid "council.template.event_c0_24w_officers.any.0.text"
 msgstr "They go out in pairs, with a clerk and a strongbox, and they are received with every courtesy and given the room over the stables. They read your decrees out in the hall at supper, in full, standing up. The dues come in to the penny after that. So does a good deal of news about who has been dining with whom, and all of it is about people who have stopped writing beautiful letters and stopped writing altogether."
 
 msgid "council.template.event_c0_25_open_stores.any.0.text"
-msgstr "Twelve thousand goes down the river road, and the law rides ahead of it. The Brotherhood's carts meet the crown's in the mill yards, and there is some confusion about who is to thank whom. In the end, the Steward hears, they thanked the drivers."
+msgstr "Six hundred carts go down the river road, and the law rides ahead of them. The Brotherhood's carts meet the crown's in the mill yards, and there is some confusion about who is to thank whom. In the end, the Steward hears, they thanked the drivers."
 
 msgid "council.template.event_c0_25_send_half.any.0.text"
-msgstr "Six thousand is unloaded at Mandford under the eyes of a small woman with a pen. She writes down what came, and then, after thinking about it, who sent it. It is the first time that the crown has been on the list."
+msgstr "Three hundred carts are unloaded at Mandford under the eyes of a small woman with a pen. She writes down what came, and then, after thinking about it, who sent it. It is the first time that the crown has been on the list."
 
 msgid "council.template.event_c0_25_stop_carts.any.0.text"
 msgstr "The carts are stopped at the bridges, and what was in them goes into the crown's stores under guard. A rider goes to every province to put its tables on the ration. No second letter comes."
 
 msgid "council.template.event_c0_25g_open_stores.any.0.text"
-msgstr "Twelve thousand goes down the river road, and the law rides ahead of it. The woman from the Louthton carries her flour bag home as heavy as it came. They are a little put out at the Guildhall, Guildmaster Marden reports. They had been looking forward to being customers."
+msgstr "Six hundred carts go down the river road, and the law rides ahead of them. The woman from the Louthton carries her flour bag home as heavy as it came. They are a little put out at the Guildhall, Guildmaster Marden reports. They had been looking forward to being customers."
 
 msgid "council.template.event_c0_25g_sell_autumn.any.0.text"
 msgstr "The Steward counts the money, the woman counts the sacks, and both of them sign. It is the dullest thing that has happened in this room all year. By the end of the week the valley's bread has the crown's grain in it and the guild's mark on the crust."
@@ -3888,13 +3888,13 @@ msgid "council.template.event_c0_25g_take_warehouse.any.0.text"
 msgstr "The crown's officers put a second lock on the guild's warehouse, and a rider goes to every province to put its tables on the ration. The book stays on the Steward's desk. It is still open at the page where the columns stop."
 
 msgid "council.template.event_c0_25l_carry_it.any.0.text"
-msgstr "Twelve thousand goes down the river road, and the law rides ahead of it. The drivers read the names off the cheap paper at every door, and at every door somebody asks whose hand it is."
+msgstr "Six hundred carts go down the river road, and the law rides ahead of them. The drivers read the names off the cheap paper at every door, and at every door somebody asks whose hand it is."
 
 msgid "council.template.event_c0_25l_keep_list.any.0.text"
 msgstr "A rider goes to every province to put its tables on the ration. The list goes into a drawer in the chancery. On Thursday the Chaplain does not come in to supper."
 
 msgid "council.template.event_c0_25l_let_him_out.any.0.text"
-msgstr "They open the door, and he asks for the list back before he asks for his bread. Six thousand goes down the river road behind a man with no shoes on, who knows every house along it. He did not thank you. The Chaplain thinks that he meant to."
+msgstr "They open the door, and he asks for the list back before he asks for his bread. Three hundred carts go down the river road behind a man with no shoes on, who knows every house along it. He did not thank you. The Chaplain thinks that he meant to."
 
 msgid "council.template.event_c0_25m_clear_gate.any.0.text"
 msgstr "The guard clears the gate before light, with rakes. What they have raked up is burned in the ditch, and it burns badly. The clerks write out the harder law the same morning, and the couriers who carry it ride out through the smoke."
@@ -3903,19 +3903,19 @@ msgid "council.template.event_c0_25m_clear_gate_by_law.any.0.text"
 msgstr "The guard clears the gate before light, with rakes. No new law is needed; the one you have covers it. What they have raked up is burned in the ditch, and it burns badly, and the smell of it is in the hall until Sunday."
 
 msgid "council.template.event_c0_25m_open_stores.any.0.text"
-msgstr "Twelve thousand goes down the river road, and the law rides ahead of it. The bread is eaten. In the morning there are as many pairs at the gate as there were the night before, and in the middle of them, on a clean cloth, one loaf."
+msgstr "Six hundred carts go down the river road, and the law rides ahead of them. The bread is eaten. In the morning there are as many pairs at the gate as there were the night before, and in the middle of them, on a clean cloth, one loaf."
 
 msgid "council.template.event_c0_25m_pardon.any.0.text"
-msgstr "The pardon goes out under the great seal, and Cassian goes out under the gate. He stops when he sees them. He walks the whole length of the wall with one hand on the stone, and then he asks for carts. By evening six thousand is on the river road, and there is not a shoe left."
+msgstr "The pardon goes out under the great seal, and Cassian goes out under the gate. He stops when he sees them. He walks the whole length of the wall with one hand on the stone, and then he asks for carts. By evening three hundred are on the river road, and there is not a shoe left."
 
 msgid "council.template.event_c0_25u_leave_carts.any.0.text"
-msgstr "Six thousand, on forty carts. In the morning they are empty, the oxen have been watered, and on the tailboard of the last cart somebody has left six eggs in a cloth. Quill had a man watching after all. He swears that he never closed his eyes."
+msgstr "Three hundred carts. In the morning they are empty, the oxen have been watered, and on the tailboard of the last cart somebody has left six eggs in a cloth. Quill had a man watching after all. He swears that he never closed his eyes."
 
 msgid "council.template.event_c0_25u_open_cellars.any.0.text"
 msgstr "It takes one night. There are sacks in all eleven, and nobody in any of them. The sacks go up to the crown's stores, and a rider goes to every province to put its tables on the ration. Under the chapel trapdoor the sheaf had been planed off already, neatly, by somebody who knew that you were coming."
 
 msgid "council.template.event_c0_25u_open_stores.any.0.text"
-msgstr "Twelve thousand goes down the river road, and the law rides ahead of it. It is taken in at every door, with thanks and some surprise. Nobody mentions the cellars. The sacks in them have stopped going down, Quill reports, and they have not started going up."
+msgstr "Six hundred carts go down the river road, and the law rides ahead of them. It is taken in at every door, with thanks and some surprise. Nobody mentions the cellars. The sacks in them have stopped going down, Quill reports, and they have not started going up."
 
 msgid "council.template.event_c0_26_answer_him.any.0.text"
 msgstr "You stand two steps below him, because he was there first. He asks his question and you answer it, and it takes the better part of an hour, and somebody lends you a cup of water. Nobody could say afterwards who had won. They could say that the king came."
@@ -9664,7 +9664,7 @@ msgid "data.chapter_choice.c0_25.open_stores.label"
 msgstr "Open the stores, and let them remember who can be asked"
 
 msgid "data.chapter_choice.c0_25.send_half.effects.1"
-msgstr "six thousand sent to the Brotherhood's own list"
+msgstr "three hundred carts sent to the Brotherhood's own list"
 
 msgid "data.chapter_choice.c0_25.send_half.effects.2"
 msgstr "the crown's grain on the Brotherhood's list"
@@ -9682,7 +9682,7 @@ msgid "data.chapter_choice.c0_25.send_half.effects.6"
 msgstr "a crown on somebody else's list"
 
 msgid "data.chapter_choice.c0_25.send_half.label"
-msgstr "Send six thousand to the widow, and ask for no receipt"
+msgstr "Send three hundred carts to the widow, and ask for no receipt"
 
 msgid "data.chapter_choice.c0_25.stop_carts.effects.1"
 msgstr "the Brotherhood's carts taken into the stores"
@@ -9718,7 +9718,7 @@ msgid "data.chapter_choice.c0_25g.open_stores.label"
 msgstr "Open the stores, to the valley and to whoever walked there"
 
 msgid "data.chapter_choice.c0_25g.sell_autumn.effects.1"
-msgstr "six thousand sold to the Louthton guild"
+msgstr "three hundred carts sold to the Louthton guild"
 
 msgid "data.chapter_choice.c0_25g.sell_autumn.effects.2"
 msgstr "the guild's money for the crown's grain"
@@ -9799,7 +9799,7 @@ msgid "data.chapter_choice.c0_25l.let_him_out.effects.11"
 msgstr "let out to carry his own list"
 
 msgid "data.chapter_choice.c0_25l.let_him_out.effects.2"
-msgstr "six thousand sent down with the man who wrote the list"
+msgstr "three hundred carts sent down with the man who wrote the list"
 
 msgid "data.chapter_choice.c0_25l.let_him_out.effects.3"
 msgstr "Cassian let out to carry his own list"
@@ -9871,7 +9871,7 @@ msgid "data.chapter_choice.c0_25m.pardon.effects.11"
 msgstr "pardoned under the great seal"
 
 msgid "data.chapter_choice.c0_25m.pardon.effects.2"
-msgstr "six thousand sent down with a pardoned man"
+msgstr "three hundred carts sent down with a pardoned man"
 
 msgid "data.chapter_choice.c0_25m.pardon.effects.3"
 msgstr "Cassian pardoned"
@@ -9892,16 +9892,16 @@ msgid "data.chapter_choice.c0_25m.pardon.label"
 msgstr "Pardon him, and let him carry the bread"
 
 msgid "data.chapter_choice.c0_25u.leave_carts.effects.1"
-msgstr "forty carts left by a chapel"
+msgstr "three hundred carts left by a chapel"
 
 msgid "data.chapter_choice.c0_25u.leave_carts.effects.2"
-msgstr "forty carts left by a chapel"
+msgstr "three hundred carts left by a chapel"
 
 msgid "data.chapter_choice.c0_25u.leave_carts.effects.3"
-msgstr "forty carts left by a chapel"
+msgstr "three hundred carts left by a chapel"
 
 msgid "data.chapter_choice.c0_25u.leave_carts.effects.4"
-msgstr "forty carts and nobody watching"
+msgstr "three hundred carts and nobody watching"
 
 msgid "data.chapter_choice.c0_25u.leave_carts.effects.5"
 msgstr "eleven cellars found and left alone"
@@ -9910,7 +9910,7 @@ msgid "data.chapter_choice.c0_25u.leave_carts.effects.6"
 msgstr "a crown that gives by night"
 
 msgid "data.chapter_choice.c0_25u.leave_carts.label"
-msgstr "Leave forty carts by the chapel, and no guard on them"
+msgstr "Leave three hundred carts by the chapel, and no guard on them"
 
 msgid "data.chapter_choice.c0_25u.open_cellars.effects.1"
 msgstr "the sacks from eleven cellars"
@@ -13564,7 +13564,7 @@ msgid "data.chapter_choice.c0_38w.send_it.effects.2"
 msgstr "the winter's last grain for the valley"
 
 msgid "data.chapter_choice.c0_38w.send_it.effects.3"
-msgstr "six thousand gone before the spring"
+msgstr "three hundred carts gone before the spring"
 
 msgid "data.chapter_choice.c0_38w.send_it.label"
 msgstr "Send down what can be spared"
