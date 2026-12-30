@@ -63,7 +63,7 @@ The spies' order menu (`SpyOrderMenu`) follows the same view. The LEDGER has its
 
 - **A button, tab, list row or link needs no line**: the player listens to whatever enters the tree. A button that is more than a press says its kind (`InterfaceSounds.set_kind`).
 - **A sheet says so once** (`InterfaceSounds.watch`): it is heard to open and to close. An overlay placed by the shell is watched by `GameShell.set_switch_rule`.
-- **What is no press is asked for** (`InterfaceSounds.play`): a click on the map, by its view's signal; an order's answer, in `Session` (turned down, gold paid, an order to the army); a seal. A view below the game UI asks for nothing: it signals.
+- **What is no press is asked for** (`InterfaceSounds.play`): a click on the map, by its view's signal (what it chose, and a stack it opened); an order's answer, in `Session` (turned down, gold paid, an order to the army: what goes to the men sounds as an order though it takes gold, save what buys something, `Session.BOUGHT`); a seal. A view below the game UI asks for nothing: it signals.
 - **One press, one sound.** What is asked for within the hold (`ui_sound_hold_s`) is heard as the one of the highest priority.
 - **Silent**: hovering, the news ticker, the battle strip, the clock's steps.
 - **A file comes from `assets/audio/ui/`**, cut by `tools/audio/ui_sounds.py`, with its line in `SOURCES.md` there.

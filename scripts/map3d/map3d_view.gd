@@ -11,6 +11,8 @@ extends Map3DOrderView
 signal object_selected(target: MapTarget)
 ## The kingdom under the pointer, "" off the land: the screens put that
 ## country's card in the left column.
+## A click opened a stack of far symbols: it chooses nothing, so object_selected says nothing of it.
+signal stack_opened
 signal country_hovered(kingdom_code: String)
 
 ## The view's own authored scene (the tree, flags and anchors live there).
@@ -126,6 +128,7 @@ func _ready() -> void:
 	_selection.battle_clicked.connect(look_at_battle)
 	_selection.lit_changed.connect(_relight)
 	_hud.armies().stack_toggled.connect(_relight)
+	_hud.armies().stack_opened.connect(func() -> void: stack_opened.emit())
 	for part: Object in [_units, _themes, $Viewport/World/Sward]:
 		part.set("mode", _mode)
 	_input.route.bent.connect(func(wps: PackedVector2Array) -> void: route_bent.emit(wps))

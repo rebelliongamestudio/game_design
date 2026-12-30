@@ -16,6 +16,19 @@ func _grid_texts(p: MapDetailPanel) -> Array[String]:
 		out.append((l as Label).text)
 	return out
 
+## A stack of marks that opens chooses nothing, so the map says it by a signal of its own.
+func test_a_stack_that_opens_is_heard_as_men() -> void:
+	var sounds := InterfaceSounds.new({"ui_sound_hold_s": 0.0, "ui_sound_quiet_s": 0.0})
+	var heard: Array[String] = []
+	sounds.heard.connect(func(kind: String, _take: String) -> void: heard.append(kind))
+	add_child_autofree(sounds)
+	var view: Map3DView = autofree(Map3DView.new())
+	_panel().follow(view)
+	view.stack_opened.emit()
+	await wait_process_frames(3)
+	assert_eq(heard, ["unit"] as Array[String])
+
+
 func test_a_town_gets_a_card() -> void:
 	session.run(&"start_campaign", [42])
 	give_model()

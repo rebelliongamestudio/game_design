@@ -21,6 +21,8 @@ extends Map3DHudPiece
 @export var symbols: Map3DUnitSymbols
 ## A stack of far symbols opened or shut: what glows follows it.
 signal stack_toggled
+## A click opened a closed stack.
+signal stack_opened
 
 var _drawn := 0
 ## markers()' cut and the pose it was cut for (see there).
@@ -181,6 +183,7 @@ func opens_stack(picked: MapTarget) -> bool:
 	elif _open != "" and (picked == null or picked.kind != MapTarget.Kind.REGIMENT or _stacked.get(code, "") != _stacked.get(_open, "")):
 		_open = ""
 	if _open != was: stack_toggled.emit()
+	if closed: stack_opened.emit()
 	return closed
 
 

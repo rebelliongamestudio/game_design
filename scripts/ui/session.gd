@@ -228,16 +228,22 @@ func pump() -> Dictionary:
 		__deliver(&"revision", [])
 	return replies
 
+## The orders to the army that buy something: paid, they are heard as gold.
+const BOUGHT: Array[String] = ["ARMY_RECRUIT", "ARMY_DRILL"]
+
 ## What an order's answer is heard as, "" for nothing: turned down, gold paid, an order to the army.
+## An order to the men (ARMY_, SUPPLY_) is heard as one though it takes gold, its courier's and its
+## clerks'; one march sends several, and none of them may be the coins that would outrank it.
 static func heard_as(outcome: OrderOutcome) -> String:
 	var paid := outcome.effects.any(func(effect: Effect) -> bool:
 		var moved := effect as Change.OfMetric
 		return moved != null and moved.metric in ["treasury", "lord_gold"] and moved.delta < 0.0)
 	if not outcome.ok:
 		return "refused"
-	if paid:
+	var to_men := outcome.action_code.begins_with("ARMY_") or outcome.action_code.begins_with("SUPPLY_")
+	if paid and (not to_men or outcome.action_code in BOUGHT):
 		return "coin"
-	return "order" if outcome.action_code.begins_with("ARMY_") else ""
+	return "order" if to_men else ""
 
 ## The views read again what no command has changed: what they are to show of it has (DEV MODE).
 func redraw() -> void:
