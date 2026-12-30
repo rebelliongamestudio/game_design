@@ -487,7 +487,8 @@ faction that forms, moves or ends, a step of a story, a quarrel left alone, an e
 which days of a month it is asked about (`HappeningRule.EVERY`): at the turn alone, twice a month or on any day.
 - The turn of the month asks about all of them, whatever the table says, for what is counted by months is counted there.
   On the other days `CourtHappenings.of_the_day` asks, in one fixed order, as the day ends.
-- A chance is given for a month and shared out over the days on which it is drawn. What comes once a month at the most finds in the state
+- A chance is what a month brings the thing with, all its draws together, and it comes once at the most: none in a month whose turn
+  has opened a scene (`EventSystem.draw_in`). What comes once a month at the most finds in the state
   whether it has: nothing is kept of having asked, and a save inside a month goes on the same.
 - What needs the turn, such as the accounts that have just closed, is named with its reason in `HappeningRule.BOUND`, and its row can say nothing else.
 - A new happening is a row, a branch in `CourtHappenings` and its place in the month's turn.

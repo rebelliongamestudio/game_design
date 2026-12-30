@@ -79,32 +79,62 @@ func test_a_changed_cell_brings_it_on_a_day_of_the_engine() -> void:
 		var one := s.copy()
 		one.day = 15
 		__may_come("chance_event", when)
-		data.balance["event_pity_ticks"] = -1.0   # for certain, whatever its share
 		assert_not_null(TickEngine.new(data).resolve_day(one))
 		assert_eq(one.court.pending_event != null, when != HappeningRule.MONTH_END, when)
 
 
-## Drawn thirty times a month it comes as often in a month as drawn once.
-func test_a_months_chance_is_shared_out() -> void:
-	data.balance["event_pity_ticks"] = 1000.0
-	__may_come("chance_event", HappeningRule.ANY_DAY)
-	var months := 400
-	var came := 0
-	for i in months * Calendar.DAYS_PER_TICK:
-		came += int(events.draw(s) != null)
-		s.court.close_event()
-		var story := s.court.event_state_to_write()
-		story.once.clear()
-		story.cooldowns.clear()
-	assert_almost_eq(float(came) / months, data.bal("event_base_chance"), 0.09)
+## The month's events over whole reigns of the story, each answered as it comes: whatever its cell says, the pool brings as
+## many, one a month at the most, and none in a month whose turn opens a scene.
+func test_a_month_brings_as_many_events_with_any_cell() -> void:
+	var came: Dictionary[String, int] = {}
+	for when: String in HappeningRule.EVERY:
+		__may_come("chance_event", when)
+		came[when] = 0
+		for reign in 20:
+			came[when] += __events_of_a_reign(reign + 1)
+	for when: String in came:
+		gut.p("%s: %.3f a month" % [when, came[when] / 600.0])
+		assert_almost_eq(float(came[when]), float(came[HappeningRule.MONTH_END]), 0.3 * came[HappeningRule.MONTH_END], when)
+
+
+## How many of the pool come in thirty months.
+func __events_of_a_reign(reign: int) -> int:
+	var one := SuiteData.campaign(data, reign)
+	var count := 0
+	for month in 30:
+		one.tick += 1
+		one.day = 1
+		one.month_report = TickReport.new()
+		one.month_report.event = events.roll(one)
+		var in_the_month := __answered(one)
+		assert_true(in_the_month == 0 or one.month_report.event != null)
+		for day in range(1, Calendar.DAYS_PER_TICK):
+			one.day = day
+			if data.happenings["chance_event"].comes_on(day):
+				events.draw_in(one)
+				var drawn := __answered(one)
+				assert_true(drawn == 0 or one.month_report.event == null, "none after a scene of the turn")
+				in_the_month += drawn
+		assert_lte(in_the_month, 1)
+		count += in_the_month
+	return count
+
+
+## Every event that waits is answered; how many of them were the pool's.
+func __answered(one: GameState) -> int:
+	var count := 0
+	while one.court.pending_event != null:
+		count += int(not StoryEvent.is_beat(data, one.court.pending_event.event_id))
+		events.apply_choice(one.court.pending_event.choices[0].choice_id, one)
+	return count
 
 
 func test_no_event_is_drawn_while_one_waits() -> void:
-	data.balance["event_pity_ticks"] = -1.0
+	data.balance["event_base_chance"] = 1.0
 	s.court.open_event(PendingEvent.of("ev_test"))
 	var dice := s.rng.to_dict()
-	assert_null(events.draw(s))
-	assert_eq(s.rng.to_dict(), dice)
+	events.draw_in(s)
+	assert_eq([PendingEvent.id_of(s.court.pending_event), s.rng.to_dict()], ["ev_test", dice])
 
 
 func test_a_tie_comes_on_a_day_and_one_a_month() -> void:
@@ -156,6 +186,16 @@ func test_a_faction_moves_on_a_day_one_stage_a_month() -> void:
 	s.tick += 1
 	__ask("faction_moves", 1)
 	assert_eq(rank.call(), was - 2)
+
+
+## Another scene that is due waits for its council: what the day has laid is what opens.
+func test_a_scene_laid_on_a_day_opens_before_one_that_was_due() -> void:
+	FactionSystem.found(data, s, DUKES, "petition", 75, ["char_lady_corina"])
+	s.tick = 16
+	s.court.event_state_to_write().scheduled = [EventState.Beat.new("c0_22", 16)]
+	__ask("faction_moves")
+	assert_string_starts_with(PendingEvent.id_of(s.court.pending_event), "c0_23", "the petition")
+	assert_eq(s.court.event_state.scheduled.map(func(beat: EventState.Beat) -> String: return beat.event_id), ["c0_22"])
 
 
 func test_a_story_ends_on_a_day_and_its_scene_opens() -> void:
