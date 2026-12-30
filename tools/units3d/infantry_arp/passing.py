@@ -119,7 +119,7 @@ def _jolt(f, i, big=1.0):
     return big * math.sin(4 * math.pi * (f - 1) / STRIDE + i)
 
 
-NONE = (0.0, 0.0, 0.0, 0.0, 0.0)                        # lean, yaw, tip, the head's own yaw, the pelvis down (m)
+NONE = (0.0,) * 6                                       # lean, yaw, tip, the head's own yaw, the pelvis down (m), the head bowed
 LAST = STRIDE + 1
 
 RUNS = {
@@ -131,31 +131,31 @@ RUNS = {
     "CHARGE_STRIKE": {
         "sword": ((1, HIGH, ""), (5, ((-0.84, -0.19, 0.50), (0.14, 0.45, 0.88), -60, (-3, 10)), "ease"),
                   (7, ((-0.66, -0.62, 0.42), (0.02, 0.10, 0.99), -46, (-2, 14)), "ease"),
-                  (10, ((-0.36, -0.75, 0.56), (-0.24, -0.70, 0.68), -12, (-2, 24)), "go"),
-                  (13, ((0.05, -0.90, 0.40), (0.20, -0.80, 0.56), 8, (4, 20)), "ease"),
+                  (10, ((-0.30, -0.89, 0.33), (-0.23, -0.84, 0.48), -14, (0, 26)), "go"),
+                  (13, ((0.11, -0.97, 0.24), (0.27, -0.92, 0.29), -34, (0, 24)), "ease"),
                   (17, ((-0.55, -0.50, -0.30), (-0.05, -0.45, 0.88), -30, (0, 8)), "ease"), (LAST, HIGH, "ease")),
         "shield": ((1, COVER, ""), (5, ((0.40, -0.80, -0.45), (-0.62, -0.74, 0.28), 0, (0, 0)), "ease"),
-                   (10, ((0.62, -0.78, 0.02), (-0.60, -0.80, -0.03), -20, (8, 1)), "ease"),
-                   (13, ((0.80, -0.58, -0.10), (-0.42, -0.90, -0.10), -16, (8, 2)), "ease"), (LAST, COVER, "ease")),
-        "trunk": ((1, NONE, ""), (5, (-9.0, -22.0, 0.0, 14.0, 0.0), "ease"), (10, (8.0, 22.0, -3.0, -20.0, 0.02), "go"),
-                  (13, (8.0, 28.0, -3.0, -16.0, 0.03), "ease"), (LAST, NONE, "ease"))},
+                   (10, ((0.62, -0.78, 0.02), (-0.60, -0.80, -0.03), -16, (3, 0)), "ease"),
+                   (13, ((0.80, -0.58, -0.10), (-0.42, -0.90, -0.10), -12, (3, 0)), "ease"), (LAST, COVER, "ease")),
+        "trunk": ((1, NONE, ""), (5, (-9.0, -22.0, 0.0, 14.0, 0.0, 0.0), "ease"), (10, (12.0, 24.0, -3.0, -20.0, 0.03, 4.0), "go"),
+                  (13, (14.0, 30.0, -3.0, -16.0, 0.04, 4.0), "ease"), (LAST, NONE, "ease"))},
     # A foe's blow caught on the shield, put up to it on his left: it is driven back on him, his left shoulder gives and he
     # ducks behind the rim.
     "CHARGE_BLOCK": {
-        "sword": ((1, HIGH, ""), (7, HIGH, "ease"), (10, ((-0.88, -0.36, 0.0), (-0.08, 0.10, 0.99), -56, (-4, 12)), "ease"), (LAST, HIGH, "ease")),
-        "shield": ((1, COVER, ""), (8, ((0.55, -0.83, 0.09), (-0.39, -0.30, 0.87), -45, (8, 4)), "ease"),
-                   (10, ((0.47, -0.86, -0.17), (-0.80, -0.28, 0.53), -45, (8, 1)), "go"),
-                   (14, ((0.46, -0.86, -0.20), (-0.78, -0.36, 0.50), -36, (6, 1)), "ease"), (LAST, COVER, "ease")),
-        "trunk": ((1, NONE, ""), (8, (4.0, -6.0, 0.0, 4.0, 0.01), "ease"), (10, (-14.0, 24.0, -6.0, -20.0, 0.05), "go"),
-                  (14, (-7.0, 16.0, -4.0, -14.0, 0.05), "ease"), (LAST, NONE, "ease"))},
+        "sword": ((1, HIGH, ""), (9, HIGH, "ease"), (11, ((-0.84, -0.48, -0.26), (-0.12, -0.06, 0.99), -52, (-4, 12)), "go"), (LAST, HIGH, "ease")),
+        "shield": ((1, COVER, ""), (9, ((0.55, -0.83, 0.09), (-0.39, -0.30, 0.87), -45, (8, 4)), "ease"),
+                   (11, ((0.56, -0.78, -0.28), (-0.80, -0.40, 0.45), -40, (6, 1)), "go"),
+                   (15, ((0.40, -0.91, -0.10), (-0.70, -0.55, 0.46), -28, (5, 1)), "ease"), (LAST, COVER, "ease")),
+        "trunk": ((1, NONE, ""), (9, (9.0, -8.0, 0.0, 4.0, 0.01, 4.0), "ease"), (11, (-22.0, 34.0, -10.0, -14.0, 0.07, 16.0), "go"),
+                  (15, (-6.0, 20.0, -6.0, -14.0, 0.06, 8.0), "ease"), (LAST, NONE, "ease"))},
     # A foe's blow that gets past the shield, on the left shoulder: he is turned by it, the shield flung wide, and stumbles on.
     "CHARGE_HIT": {
-        "sword": ((1, HIGH, ""), (8, HIGH, "ease"), (10, ((-0.82, -0.55, -0.12), (-0.10, -0.28, 0.95), -50, (-3, 10)), "go"),
-                  (14, ((-0.74, -0.40, -0.54), (-0.25, -0.55, 0.80), -40, (0, 8)), "ease"), (LAST, HIGH, "ease")),
+        "sword": ((1, HIGH, ""), (8, HIGH, "ease"), (10, ((-0.86, -0.42, -0.28), (-0.30, -0.42, 0.86), -46, (-3, 10)), "go"),
+                  (13, ((-0.72, -0.20, -0.66), (-0.45, -0.84, 0.30), -32, (0, 6)), "ease"), (LAST, HIGH, "ease")),
         "shield": ((1, COVER, ""), (8, COVER, "ease"), (10, ((0.86, -0.25, -0.44), (0.05, -0.92, 0.38), 0, (0, 0)), "go"),
                    (14, ((0.74, -0.30, -0.60), (-0.25, -0.92, 0.30), 0, (0, 0)), "ease"), (LAST, COVER, "ease")),
-        "trunk": ((1, NONE, ""), (8, NONE, "ease"), (10, (-20.0, 32.0, -12.0, -12.0, 0.03), "go"),
-                  (14, (8.0, 22.0, -10.0, -8.0, 0.07), "ease"), (LAST, NONE, "ease"))},
+        "trunk": ((1, NONE, ""), (8, NONE, "ease"), (10, (-24.0, 36.0, -14.0, 34.0, 0.04, -14.0), "go"),
+                  (14, (16.0, 24.0, -12.0, 10.0, 0.11, 18.0), "ease"), (LAST, NONE, "ease"))},
 }
 
 
@@ -164,12 +164,12 @@ def poses(name):
     K, run, out = RUNS[name], stride(), []
     for f in range(1, LAST + 1):
         P = dict(run[(f - 1) % STRIDE])
-        lean, yaw, tip, look, down = _at(K["trunk"], f)
-        P = looking(bent(P, lean, yaw, tip), yaw=look * 0.6)
+        lean, yaw, tip, look, down, bow = _at(K["trunk"], f)
+        P = looking(bent(P, lean, yaw, tip), 6.0 + bow, look * 0.6)
         P["at"] = P["at"] - Vector((0, 0, down))
         for side, key, i in ((".r", "sword", 0.0), (".l", "shield", 1.2)):
             up, fore, twist, bend = _at(K[key], f)
-            q = Quaternion(X, math.radians(_jolt(f, i, 3.0)))
+            q = Quaternion(X, math.radians(_jolt(f, i, 7.0 if key == "sword" else 5.0)))
             P = _armed(P, side, (q @ Vector(up), q @ Vector(fore), twist, bend))
         out.append(P)
     return out
