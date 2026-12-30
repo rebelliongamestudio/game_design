@@ -1,7 +1,7 @@
 class_name ActionValidators
 extends RefCounted
 ## The per-kind checks behind ActionSystem.validate and the order classes (CrownOrder): a
-## regiment's orders and place, sieges, formations, manors, and a courier's fee. Static and pure; each takes the repository first.
+## regiment's orders and place, formations, manors, and a courier's fee. Static and pure; each takes the repository first.
 
 ## What refuses any order to a regiment, whatever it asks of it: no such regiment, not the crown's, a militia
 ## that stays, and with `check_purse` a courier the chest cannot pay.
@@ -43,30 +43,6 @@ static func place_refusal(data: DataRepository, reg: Unit, at: Vector2, off_map:
 		return Msg.make("order.refused.fleet_inland", {"regiment": reg.regiment_code})
 	if not naval and not on_land:
 		return Msg.make(into_sea, {"regiment": reg.regiment_code})
-	return Msg.ok()
-
-
-## An order for the king's siege of `town`: SiegeOrders says whether it can be, then the chancery must
-## afford its filing and the courier to the commander there.
-static func validate_siege(data: DataRepository, req: ActionRequest, state: GameState) -> Dictionary:
-	var town := str(req.params.get("town", ""))
-	var alloc: Variant = req.params.get("alloc", {})
-	if req.target != "" or not alloc is Dictionary:
-		return Msg.make("order.refused.task_bad_params")
-	var why: Dictionary
-	match req.action_code:
-		"SIEGE_PLAN":
-			why = SiegeOrders.plan_refusal(data, state, town, alloc as Dictionary)
-		"SIEGE_TERMS":
-			why = SiegeOrders.terms_refusal(data, state, town, SiegeOrders.offer_of(data, req.params))
-		_:
-			why = SiegeOrders.storm_refusal(data, state, town)
-	if not Msg.is_ok(why):
-		return why
-	var lead := SiegeOrders.commander(data, state, town)
-	var needs := OrderCost.gold_of(data, req.action_code) + float(fee_for(data, state, lead))
-	if Purses.available_gold(state) < needs:
-		return Purses.too_dear(state, needs, Msg.make("order.refused.courier_fee", {"regiment": lead}))
 	return Msg.ok()
 
 

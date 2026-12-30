@@ -81,8 +81,6 @@ func validate(req: ActionRequest, state: GameState, made: CrownOrder = null) -> 
 			return ProvinceRoads.refusal(data, state, str(req.params.get("province", "")))
 		"MANOR_SELL", "MANOR_SEIZE", "MANOR_FOCUS", "MANOR_DEMOLISH", "MANOR_RUSH", "WORKSHOP_RATE":
 			return ActionValidators.validate_manor(data, req, state)
-		"SIEGE_PLAN", "SIEGE_ASSAULT", "SIEGE_TERMS":
-			return ActionValidators.validate_siege(data, req, state)
 		"BATTLE_FORMATION":
 			return ActionValidators.validate_formation(data, req, state)
 		"TOWN_WALL":
@@ -227,18 +225,6 @@ func execute(req: ActionRequest, state: GameState) -> OrderOutcome:
 				c.change_opinion(-int(data.bal("manor_seize_outrage")),
 					Msg.make("opinion.reason.manor_seized", {"manor": cell}), state.tick)
 			effects.append(Change.OfMetric.new("manor", 1.0, Msg.make("outcome.manor.seized", {"manor": cell, "family": victim})))
-		"SIEGE_PLAN":
-			var town := String(req.params["town"])
-			_send_courier(state, effects, SiegeOrders.commander(data, state, town),
-				CourierOrder.SiegePlan.new(town, SiegeTactics.whole(req.params["alloc"])), Msg.make("outcome.carry.siege_plan", {"town": town}))
-		"SIEGE_ASSAULT":
-			var town := String(req.params["town"])
-			_send_courier(state, effects, SiegeOrders.commander(data, state, town), CourierOrder.Assault.new(town),
-				Msg.make("outcome.carry.siege_assault", {"town": town}))
-		"SIEGE_TERMS":
-			var town := String(req.params["town"])
-			_send_courier(state, effects, SiegeOrders.commander(data, state, town),
-				CourierOrder.Terms.new(town, SiegeOrders.offer_of(data, req.params)), Msg.make("outcome.carry.siege_terms", {"town": town}))
 		"TOWN_WALL":
 			var town := String(req.params["town"])
 			_apply(state, effects, "treasury", -float(TownWalls.price(data, state)), Msg.make("outcome.wall.paid", {"town": town}))
@@ -301,10 +287,6 @@ func execute(req: ActionRequest, state: GameState) -> OrderOutcome:
 
 static func _apply(state: GameState, effects: Array[Effect], metric: String, delta: float, reason: Variant) -> void:
 	CrownOrder.move(state, effects, metric, delta, reason)
-
-func _send_courier(state: GameState, effects: Array[Effect], code: String, order: CourierOrder, what: Variant) -> CourierArrivals.Sent:
-	return CrownOrder.send(data, state, effects, code, order, what)
-
 
 ## What the council thinks of an order `code` with `params` moves its opinions, and may set two
 ## ministers against each other (CouncilDebates), over the law itself where one was `decreed`: a
