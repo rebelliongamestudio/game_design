@@ -18,7 +18,7 @@ static func settle_month(repo: DataRepository, state: GameState, report: TickRep
 	var seats := __with_a_matter(repo, state, report)
 	if seats.is_empty():
 		return
-	var deeds := Deeds.standing(repo, state).filter(func(deed: Deeds.Deed) -> bool:
+	var deeds := Deeds._standing(repo, state).filter(func(deed: Deeds.Deed) -> bool:
 		var age := state.tick - deed.tick
 		return age >= int(repo.bal("deed_from_months")) and age <= int(repo.bal("deed_until_months")))
 	for often in int(repo.bal("deed_most_remarks")):   # those nobody has spoken of yet come first
@@ -45,11 +45,11 @@ static func __is_told(repo: DataRepository, state: GameState, deed: Deeds.Deed, 
 
 
 ## What `who` adds to their matter in the month `tick`, a message; "" for nothing, and once the deed
-## holds no longer (Deeds.standing).
+## holds no longer (Deeds._standing).
 static func of(repo: DataRepository, state: GameState, tick: int, who: String) -> Variant:
 	for entry in state.court.remarks:
 		if entry.tick == tick and entry.source == who \
-				and Deeds.standing(repo, state).any(func(deed: Deeds.Deed) -> bool: return deed.id == entry.about):
+				and Deeds._standing(repo, state).any(func(deed: Deeds.Deed) -> bool: return deed.id == entry.about):
 			return entry.reason
 	return ""
 
@@ -82,9 +82,9 @@ static func __with_a_matter(repo: DataRepository, state: GameState, report: Tick
 
 ## The key of the first line `seat` has about `deed` that nobody has said yet; "" for none.
 static func __line(repo: DataRepository, state: GameState, deed: Deeds.Deed, seat: String) -> String:
-	var keys: Array[String] = [Deeds.LINE % deed.kind + seat]
+	var keys: Array[String] = [Deeds._LINE % deed.kind + seat]
 	if deed.seat == seat:
-		keys.push_front(Deeds.LINE % deed.kind + __SUCCESSOR)
+		keys.push_front(Deeds._LINE % deed.kind + __SUCCESSOR)
 	for key in keys:
 		for row: TemplateLine in repo.templates:
 			if row.key == key:

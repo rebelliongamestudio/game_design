@@ -6,20 +6,20 @@ extends RefCounted
 
 
 ## On the day they rise: the host waits, if the king holds one of theirs.
-static func hold_back(repo: DataRepository, state: GameState) -> void:
+static func _hold_back(repo: DataRepository, state: GameState) -> void:
 	if __holds_one(repo, state):
 		EnemyHost.gather_until(repo, state, state.realm.revolt.host, __last_day(repo, state))
 
 
 ## The day of an open revolt: a host that waits for somebody the king no longer holds waits no longer.
-static func step_day(repo: DataRepository, state: GameState) -> void:
+static func _step_day(repo: DataRepository, state: GameState) -> void:
 	if __waits(repo, state) and not __holds_one(repo, state):
-		let_loose(repo, state)
+		_let_loose(repo, state)
 
 
 ## The rebels' host has gathered long enough and sets out today, if it is still at its first muster. True
 ## when it was waiting.
-static func let_loose(repo: DataRepository, state: GameState) -> bool:
+static func _let_loose(repo: DataRepository, state: GameState) -> bool:
 	if not __waits(repo, state):
 		return false
 	EnemyHost.gather_until(repo, state, state.realm.revolt.host, state.absolute_day())
@@ -27,7 +27,7 @@ static func let_loose(repo: DataRepository, state: GameState) -> bool:
 
 
 ## The kin of a faction that is over without a war, whom the king still holds: he lets them go.
-static func release(repo: DataRepository, state: GameState, faction: String) -> void:
+static func _release(repo: DataRepository, state: GameState, faction: String) -> void:
 	if state.realm.revolt != null and state.realm.revolt.faction == faction:
 		return
 	for kin in repo.revolt_kin:

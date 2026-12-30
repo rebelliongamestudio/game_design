@@ -192,7 +192,7 @@ func test_a_relief_is_kept_in_the_crowds_story() -> void:
 	assert_eq(__moves(CROWD), [{"tick": s.tick, "reason": Msg.make("outcome.relief.thanked")}])
 	assert_eq(ChapterArcs.stage_of(s, CROWD), "")
 	assert_eq(__moves(SPEARS), [])
-	s.court.story(CROWD).end("fed", s.tick, Msg.make("outcome.relief.thanked"))
+	s.court.story(CROWD)._end("fed", s.tick, Msg.make("outcome.relief.thanked"))
 	ChapterArcs.ordered(data, s, "ROYAL_RELIEF", Msg.make("outcome.relief.thanked"))
 	assert_eq(__moves(CROWD).size(), 1)
 

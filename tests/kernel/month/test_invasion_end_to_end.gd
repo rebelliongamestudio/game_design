@@ -202,7 +202,7 @@ func _run(engine: TickEngine, s: GameState, last: int, garrison: Array, seen: Di
 				"defeat_town_lost":
 					seen["defeat"] = e
 					seen["beat_scheduled"] = s.court.event_state.scheduled.any(
-						func(beat: EventState.Beat) -> bool: return beat.event_id == WarBeats.LOST_TOWN)
+						func(beat: EventState.Beat) -> bool: return beat.event_id == WarBeats._LOST_TOWN)
 				"siege_lifted":
 					seen["lifted"] = today
 				"siege_liberated":

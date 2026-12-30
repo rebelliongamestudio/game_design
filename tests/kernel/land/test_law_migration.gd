@@ -96,7 +96,7 @@ func test_the_old_signatures_survive_as_law_variants() -> void:
 
 func test_a_suggestion_is_a_law_set() -> void:
 	s.metrics["unrest"] = 55.0
-	var concerns := ConcernScanner.scan(s, repo)
+	var concerns := ConcernScanner._scan(s, repo)
 	var sugs := engine.suggestions.generate(s, concerns)
 	var now := int(LawSystem.decreed(repo, s, "justice_severity"))
 	var found := false

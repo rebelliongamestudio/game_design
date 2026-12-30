@@ -30,7 +30,7 @@ static func note(state: GameState, p_who: String, p_flow: String, p_amount: int)
 
 
 ## As the save keeps them: man -> [{flow, day, amount}].
-static func save(list: Array[CaughtSkim]) -> Dictionary:
+static func _save(list: Array[CaughtSkim]) -> Dictionary:
 	var out := {}
 	for once in list:
 		var row := once.to_dict()
@@ -39,7 +39,7 @@ static func save(list: Array[CaughtSkim]) -> Dictionary:
 	return out
 
 
-static func load_saved(saved: Dictionary, list: Array[CaughtSkim]) -> void:
+static func _load_saved(saved: Dictionary, list: Array[CaughtSkim]) -> void:
 	for man: String in saved:
 		for row: Dictionary in saved[man]:
 			var once := CaughtSkim.new(man)

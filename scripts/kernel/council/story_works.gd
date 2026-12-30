@@ -3,7 +3,7 @@ extends RefCounted
 ## The works that the story of the first month is told about (docs/design/PROLOGUE_ACTS.md §7.1): the
 ## mill or the granary on the crown's own grain land. Read from the state each time, never kept.
 
-const BUILDINGS: Array[String] = ["granary", "mill"]
+const _BUILDINGS: Array[String] = ["granary", "mill"]
 
 
 ## A manor of the crown's and what the story sees there.
@@ -22,13 +22,13 @@ static func site(repo: DataRepository, state: GameState) -> Site:
 		return out
 	out.cell = fields[0]
 	for cell: int in fields:
-		for code in BUILDINGS:
+		for code in _BUILDINGS:
 			if ManorBuildings.has_building(state, cell, code):
 				return __at(cell, code, true)
 	var first := -1
 	for cell: int in fields:
 		for work in ManorBuildings.works_of(state, cell):
-			if work.building in BUILDINGS and (first < 0 or work.start < first):
+			if work.building in _BUILDINGS and (first < 0 or work.start < first):
 				first = work.start
 				out = __at(cell, work.building, false)
 	return out
@@ -44,7 +44,7 @@ static func __at(cell: int, building: String, stands: bool) -> Site:
 
 ## The land regiments that take the king's orders and stand halted by the works, in code order: within
 ## `works_men_km` of it. With `arm`, those of that arm alone.
-static func men_there(repo: DataRepository, state: GameState, arm := "") -> Array[String]:
+static func _men_there(repo: DataRepository, state: GameState, arm := "") -> Array[String]:
 	var out: Array[String] = []
 	var works := site(repo, state)
 	if works.cell < 0:
@@ -75,17 +75,17 @@ static func nearest(repo: DataRepository, state: GameState, arm: String) -> Stri
 
 
 ## The first of the king's men by the works, in code order, "" for nobody.
-static func first_there(repo: DataRepository, state: GameState) -> String:
-	var there := men_there(repo, state)
+static func _first_there(repo: DataRepository, state: GameState) -> String:
+	var there := _men_there(repo, state)
 	return "" if there.is_empty() else there[0]
 
 
 ## Whether a regiment of the king's stands by the works, marches there, or has the order to on its way.
-static func men_bound(repo: DataRepository, state: GameState) -> bool:
+static func _men_bound(repo: DataRepository, state: GameState) -> bool:
 	var works := site(repo, state)
 	if works.cell < 0:
 		return false
-	if not men_there(repo, state).is_empty():
+	if not _men_there(repo, state).is_empty():
 		return true
 	var at := __point(repo, works.cell)
 	var reach := int(repo.bal("works_men_km") * 1000.0)
@@ -98,7 +98,7 @@ static func men_bound(repo: DataRepository, state: GameState) -> bool:
 
 ## The orders that send the nearest regiment of `arm` to the works: the capital feeds it, by a warrant that
 ## rides with the march. None where there is nobody to send.
-static func orders_to_go(repo: DataRepository, state: GameState, arm: String) -> Array[ActionRequest]:
+static func _orders_to_go(repo: DataRepository, state: GameState, arm: String) -> Array[ActionRequest]:
 	var out: Array[ActionRequest] = []
 	var code := nearest(repo, state, arm)
 	if code == "":
@@ -110,16 +110,16 @@ static func orders_to_go(repo: DataRepository, state: GameState, arm: String) ->
 	return out
 
 
-static func orders_to_camp(repo: DataRepository, state: GameState) -> Array[ActionRequest]:
+static func _orders_to_camp(repo: DataRepository, state: GameState) -> Array[ActionRequest]:
 	var out: Array[ActionRequest] = []
-	for code in men_there(repo, state):
+	for code in _men_there(repo, state):
 		out.append(ActionRequest.make(CampOrders.PITCH, {"regiment": code}))
 	return out
 
 
-static func orders_home(repo: DataRepository, state: GameState) -> Array[ActionRequest]:
+static func _orders_home(repo: DataRepository, state: GameState) -> Array[ActionRequest]:
 	var out: Array[ActionRequest] = []
-	for code in men_there(repo, state):
+	for code in _men_there(repo, state):
 		out.append(__march(repo, code, MapManors.town_point_m(repo, CapitalGuard.capital(repo))))
 	return out
 

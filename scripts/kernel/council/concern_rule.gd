@@ -3,7 +3,7 @@ extends RefCounted
 ## When a minister worries about one of the realm's figures: a row of
 ## data/council/concerns.csv (ConcernScanner).
 
-const MONTH_BILL := "month_bill"
+const __MONTH_BILL := "month_bill"
 
 var metric := ""
 var seat := ""                  ## who speaks of it
@@ -28,9 +28,9 @@ static func of(row: CsvLine) -> ConcernRule:
 	out.below = way == "below"
 	out.line = row.number("line")
 	var unit := row.text("unit")
-	if unit != "" and unit != MONTH_BILL:
+	if unit != "" and unit != __MONTH_BILL:
 		row.wrong("unit", "\"%s\" is no unit of a line" % unit)
-	out.in_months_pay = unit == MONTH_BILL
+	out.in_months_pay = unit == __MONTH_BILL
 	out.warn = row.number("warn")
 	if row.text("from_tick") != "":
 		out.from_tick = row.whole("from_tick")

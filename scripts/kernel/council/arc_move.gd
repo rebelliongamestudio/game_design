@@ -12,7 +12,7 @@ var stage := ""               # the stage it came to with this; "" where it stay
 var reason: Dictionary = {}   # the message that says why, where no answer does
 
 
-static func by_answer(month: int, event: String, choice: String, to: String) -> ArcMove:
+static func _by_answer(month: int, event: String, choice: String, to: String) -> ArcMove:
 	var out := ArcMove.new()
 	out.tick = month
 	out.event_id = event
@@ -21,7 +21,7 @@ static func by_answer(month: int, event: String, choice: String, to: String) -> 
 	return out
 
 
-static func to_stage(month: int, to: String, why: Dictionary) -> ArcMove:
+static func _to_stage(month: int, to: String, why: Dictionary) -> ArcMove:
 	var out := ArcMove.new()
 	out.tick = month
 	out.stage = to
@@ -30,5 +30,5 @@ static func to_stage(month: int, to: String, why: Dictionary) -> ArcMove:
 
 
 ## An order of the king's, told as `said`.
-static func by_order(month: int, said: Dictionary) -> ArcMove:
-	return to_stage(month, "", said)
+static func _by_order(month: int, said: Dictionary) -> ArcMove:
+	return _to_stage(month, "", said)

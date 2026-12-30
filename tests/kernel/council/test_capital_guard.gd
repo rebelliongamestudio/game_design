@@ -46,7 +46,7 @@ func __month(heard := true) -> Array:
 
 
 func __said() -> Array:
-	return ConcernScanner.scan(s, data).filter(func(c: Dictionary) -> bool: return c["told"] == "empty_capital")
+	return ConcernScanner._scan(s, data).filter(func(c: Dictionary) -> bool: return c["told"] == "empty_capital")
 
 
 func test_the_marshal_says_it_once() -> void:

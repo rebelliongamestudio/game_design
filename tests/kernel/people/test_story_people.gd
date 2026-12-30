@@ -45,17 +45,17 @@ func test_who_is_needed_until_when() -> void:
 			var over := month > LAST_CLOSE or closed and month > PROLOGUE_MONTHS
 			for who: String in SIX:
 				assert_eq(_needed(s, who), not over or who == "char_lord_malvern", "%s, month %d, closed: %s" % [who, month, closed])
-		s.court.event_state_to_write().raise_flag("chapter_closed")
+		s.court.event_state_to_write()._raise_flag("chapter_closed")
 
 
 ## The end of his war speaks of the Duke, and it may come after the close.
 func test_the_duke_is_needed_while_his_war_is_fought() -> void:
 	assert_true(FactionSystem.found(data, s, PARTY, "obstruction", 70, ["char_lady_corina", "char_lord_edgar"]))
-	Revolts.open(data, s, PARTY)
-	s.court.event_state_to_write().raise_flag("chapter_closed")
+	Revolts._open(data, s, PARTY)
+	s.court.event_state_to_write()._raise_flag("chapter_closed")
 	s.tick = LAST_CLOSE + 1
 	assert_eq([_needed(s, DUKE), _needed(s, "char_captain_hale")], [true, false])
-	Revolts.end(data, s, Revolt.WON, Msg.make("faction.reason.stronger"))
+	Revolts._end(data, s, Revolt.WON, Msg.make("faction.reason.stronger"))
 	assert_false(_needed(s, DUKE))
 
 
@@ -80,11 +80,11 @@ func test_the_dukes_friends_can_be_taken_once_their_councils_are_over() -> void:
 	s.tick = 24
 	var both := func() -> Array: return ["char_lady_corina", "char_lord_edgar"].map(func(who: String) -> bool: return _needed(s, who))
 	assert_eq(both.call(), [true, true])
-	s.court.event_state_to_write().raise_flag("petition_split")
+	s.court.event_state_to_write()._raise_flag("petition_split")
 	assert_eq(both.call(), [false, true])
-	s.court.event_state_to_write().raise_flag("border_burned")
+	s.court.event_state_to_write()._raise_flag("border_burned")
 	assert_eq(both.call(), [false, false])
-	s.court.event_state_to_write().schedule("c0_32", 25)
+	s.court.event_state_to_write()._schedule("c0_32", 25)
 	assert_eq(both.call(), [true, true], "the scene that is coming names them")
 
 
@@ -274,7 +274,7 @@ func __day_he_falls(done_when: String, on := 0) -> int:
 	var engine := TickEngine.new(data)
 	for day: int in range(1, 13):
 		if day == on:
-			s.court.event_state_to_write().raise_flag("let_go")
+			s.court.event_state_to_write()._raise_flag("let_go")
 		var out := engine.resolve_day(s)
 		while out.status == Progress.BLOCKED:
 			var asked := s.day_resolution.pending_decision

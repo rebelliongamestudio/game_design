@@ -6,6 +6,7 @@ extends NewsListener
 const NAME := "council"
 
 
+## The name it listens by.
 func subject() -> String:
 	return NAME
 
@@ -13,9 +14,9 @@ func subject() -> String:
 ## At once: what the king orders next may ask the story's flags already.
 func wake(repo: DataRepository, state: GameState, news: News) -> void:
 	if news is DevelopmentTierMoved:
-		DevelopmentFlags.raise(repo, state, news as DevelopmentTierMoved)
+		DevelopmentFlags._raise(repo, state, news as DevelopmentTierMoved)
 	elif news is TownFell:
-		WarBeats.hear_of_a_town(repo, state, news as TownFell)
+		WarBeats._hear_of_a_town(repo, state, news as TownFell)
 	else:
 		super(repo, state, news)
 
@@ -27,7 +28,7 @@ class Heard:
 	var left: Array[UnitLeft] = []
 
 
-static func of_battles(state: GameState) -> Heard:
+static func _of_battles(state: GameState) -> Heard:
 	var out := Heard.new()
 	for news in NewsBus.collect(state, NAME):
 		if news is UnitLeft:

@@ -29,7 +29,7 @@ func __new() -> void:
 func __rise(held: bool) -> void:
 	if held:
 		EventEffects.apply("hold:%s:for his father's sake" % AYMER, s, repo)
-	assert_true(Revolts.open(repo, s, PARTY))
+	assert_true(Revolts._open(repo, s, PARTY))
 
 
 func __pass(days: int) -> void:

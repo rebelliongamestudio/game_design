@@ -199,7 +199,7 @@ static func __percent(permille: int) -> int:
 
 
 ## Opens the Steward's report, not yet filed, with what he says: the matters of his among the
-## month's `concerns` (ConcernScanner.scan, the gravest first), or that nothing needs the king. They are
+## month's `concerns` (ConcernScanner._scan, the gravest first), or that nothing needs the king. They are
 ## figures to be minded: what to do about one is the council's to propose, not his letter's.
 static func steward_judges(state: GameState, letter: Missive, concerns: Array) -> void:
 	var matters: Array[Dictionary] = []

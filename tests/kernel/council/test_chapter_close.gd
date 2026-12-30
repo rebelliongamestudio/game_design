@@ -47,8 +47,8 @@ func __reign(act_one: String, brother: String, valley: String, west: String, nor
 	if brother.get_slice("|", 1) != "":
 		flags.append(brother.get_slice("|", 1))
 	for ending: Array in [["half_brother", brother.get_slice("|", 0)], ["hungry_crowd", valley], ["spears", west.get_slice("|", 0)]]:
-		one.court.story(ending[0]).end(ending[1], 30, Msg.make("ui.close"))
-		one.court.story(ending[0]).tell(31)
+		one.court.story(ending[0])._end(ending[1], 30, Msg.make("ui.close"))
+		one.court.story(ending[0])._tell(31)
 	var host: String = EnemyHost.hosts_in(data, one, "main|reserve")[0]
 	match west.get_slice("|", 1):
 		"held":
@@ -113,12 +113,12 @@ func test_no_sentence_is_said_twice() -> void:
 func test_it_comes_once_when_all_is_told() -> void:
 	var open := __reign("c0_end_just", "reconciled|arc1_reconciled", "fed", "spears_turned|", "emperor_answered")
 	open.court.forget_story("half_brother")
-	open.court.event_state_to_write().drop_flag("arc1_reconciled")
+	open.court.event_state_to_write()._drop_flag("arc1_reconciled")
 	ChapterArcs.settle_month(data, open)
 	assert_eq(__waiting(open), [], "a story is still open")
 
 	var one := __reign("c0_end_just", "reconciled|arc1_reconciled", "fed", "spears_turned|", "emperor_answered")
-	one.court.event_state_to_write().schedule(LETTER, 36)
+	one.court.event_state_to_write()._schedule(LETTER, 36)
 	ChapterArcs.settle_month(data, one)
 	assert_eq(__waiting(one), [LETTER], "the letter is still to come")
 	one.court.event_state_to_write().scheduled.clear()
@@ -156,7 +156,7 @@ func test_the_cards_of_the_close_and_of_the_lost_game() -> void:
 	var lost: TitleCard = row_of.call("lost")
 	assert_false(TriggerDsl.evaluate(close.requires, s, data))
 	assert_false(TriggerDsl.evaluate(lost.requires, s, data))
-	s.court.event_state_to_write().raise_flag(CLOSED)
+	s.court.event_state_to_write()._raise_flag(CLOSED)
 	assert_true(TriggerDsl.evaluate(close.requires, s, data))
 	assert_false(TriggerDsl.evaluate(lost.requires, s, data))
 

@@ -6,6 +6,7 @@ extends RefCounted
 ## promise pseudo-effect do not count. When an order carried none of its own,
 ## the action's row in data/realm/order_costs.csv is charged. Kernel-pure.
 
+## What everybody thinks of the king now, by person: `has_cost` holds the order's end against it.
 static func snapshot_opinions(state: GameState) -> Dictionary:
 	var out: Dictionary = {}
 	for id: String in state.characters:
@@ -39,7 +40,7 @@ static func charge(data: DataRepository, state: GameState, action_code: String,
 	var row: OrderCost = data.order_costs.get(action_code)
 	if row == null or row.cost == "":
 		return []
-	return EventEffects.apply(row.ops_for(target), state, data, "", row.line_of("cost"), adviser)
+	return EventEffects.apply(row._ops_for(target), state, data, "", row.line_of("cost"), adviser)
 
 ## The guarantee: charge the row when the order carried no cost of its own
 ## (always rows are charged by ActionSystem regardless). Charged results are
