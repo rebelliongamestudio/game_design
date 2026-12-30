@@ -371,7 +371,7 @@ func test_main_split_preserves_first_id_inventory_and_typed_references() -> void
 	Regiment.edit_of(s, "saved").extra["inventories"] = {"grain": 13}
 	Regiment.edit_of(s, "saved").extra["reserve_milli"] = 17
 	s.metrics.treasury = 87
-	s.ai_hosts = {"host": HostMind.from_dict({"unit_codes": ["saved"], "target_id": "town"})}
+	s.ai_hosts = {"host": HostMind.from_dict({"target_id": "town"})}
 	assert_true(_compat_ensure(f.repo, s).is_ok())
 	var ids: Array = s.military_migration.living_unit_mapping.get("saved", ["saved"])
 	assert_eq(ids.size(), 2)
@@ -379,7 +379,6 @@ func test_main_split_preserves_first_id_inventory_and_typed_references() -> void
 	assert_eq(int(s.army_roster[ids[0]].cavalry), 301)
 	assert_eq(int(s.army_roster[ids[1]].cavalry), 300)
 	assert_eq(s.battles[0].att.units, ["saved"], "ended battle is immutable history")
-	assert_eq(s.ai_hosts.host.extra.unit_codes, ids)
 	assert_eq(s.ai_hosts.host.target_id, "town")
 	assert_eq(s.war_drafts.size(), 1)
 	assert_true(LawsHeld.at(s, "unit:" + ids[1], "camp").same_as(LawsHeld.at(s, "unit:" + ids[0], "camp")), "split inherits saved laws")

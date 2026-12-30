@@ -140,6 +140,16 @@ static func edit_of(state: GameState, host: String) -> HostMind:
 	return edit(state.ai_hosts, host) as HostMind
 
 
+## A new host at its camp, where it begins to gather today.
+static func raise(state: GameState, host: String) -> void:
+	state.ai_hosts[host] = make(MODE_ASSEMBLE, "", "", state.absolute_day())
+
+
+## `host` is no more.
+static func dismiss(state: GameState, host: String) -> void:
+	state.ai_hosts.erase(host)
+
+
 # --- The hosts and their rows ---------------------------------------------------
 
 
@@ -244,6 +254,16 @@ static func sets_out_on(repo: DataRepository, state: GameState, host: String) ->
 	return maxi(day, since + muster) if muster > 0 and since > 0 else day
 
 
+## The day until which `host` gathers at its camp: from the day it began, as long as its doctrine says.
+static func gathers_until(repo: DataRepository, state: GameState, host: String) -> int:
+	return of(state, host).think_day + doctrine_of(repo, state, host).muster_days
+
+
+## `host`, at its camp, gathers until `day`, whenever it began.
+static func gather_until(repo: DataRepository, state: GameState, host: String, day: int) -> void:
+	edit_of(state, host).think_on(day - doctrine_of(repo, state, host).muster_days)
+
+
 ## The hosts whose role is one of `roles` ("main", or several: "main|reserve"), in code order. The guard at a camp has no
 ## part in the war its host makes, and is none of them.
 static func hosts_in(repo: DataRepository, state: GameState, roles: String) -> Array[String]:
@@ -318,6 +338,11 @@ func choose_again() -> void:
 	think_day = 0
 
 
+## It began to gather `days` sooner than it did.
+func gathered_sooner(days: int) -> void:
+	think_on(think_day - days)
+
+
 func keep_home(why: String) -> void:
 	touch()
 	kept_home = why
@@ -360,6 +385,19 @@ func put_depot(held: int) -> void:
 	units = held
 
 
+## `more` supply units come into the depot.
+func add_to_depot(more: int) -> void:
+	put_depot(maxi(units, 0) + more)
+
+
+## Takes up to `wanted` supply units out of the depot; what was there of them.
+func take_from_depot(wanted: int) -> int:
+	var got := clampi(wanted, 0, maxi(units, 0))
+	if got > 0:
+		put_depot(units - got)
+	return got
+
+
 ## The crown burned the depot at its camp on `day`: nothing is left in it.
 func depot_burnt(day: int) -> void:
 	put_depot(0)
@@ -384,6 +422,15 @@ func road_open() -> void:
 func add_plunder(gold: int) -> void:
 	touch()
 	plunder += gold
+
+
+## `host` pays `gold` out of its plunder. False, and nothing paid, when it has less, or is no host.
+static func pay(state: GameState, host: String, gold: int) -> bool:
+	var mind := of(state, host)
+	if mind == null or mind.plunder < gold:
+		return false
+	edit_of(state, host).add_plunder(-gold)
+	return true
 
 
 ## A day's `gold` off manor `cell`.
@@ -425,6 +472,11 @@ func forget_siege() -> void:
 
 
 # --- Parleys and war beats -------------------------------------------------------
+
+
+## `host` has talked with the crown today, and does not again for a while.
+static func talked(repo: DataRepository, state: GameState, host: String) -> void:
+	edit_of(state, host).hold_talks_until(state.absolute_day() + int(repo.bal("parley_cooldown_days")))
 
 
 ## A later day the host already keeps stands (FOR_GOOD: it never talks again).
@@ -494,8 +546,3 @@ func owe_old_assault() -> void:
 		extra["assault_due"] = 1
 	extra["assault"] = 0
 
-
-## A list of unit codes a mind may carry, renamed after a unit split (MilitaryReorganization).
-func set_unit_codes(codes: Variant) -> void:
-	touch()
-	extra["unit_codes"] = codes

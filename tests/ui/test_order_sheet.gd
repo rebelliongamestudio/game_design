@@ -20,7 +20,7 @@ func before_each() -> void:
 		for row in data.raid_hosts:
 			if row.host_code == __host:
 				EnemyAi.spawn(data, s, row)
-		HostDepots.ensure(data, s)
+		EnemyMuster.ensure_depots(data, s)
 		HostMind.edit_of(s, __host).enter(HostMind.MODE_ADVANCE, true)
 		s.sight.enemy_food_news.append(EnemyFoodNews.make(__host, s.absolute_day(), Sighting.SEEN, EnemyFood.AMPLE, HostMind.home_m(data, s, __host), "")))
 	session.clock.set_speed(0)
