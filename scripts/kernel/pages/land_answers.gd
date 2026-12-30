@@ -29,7 +29,8 @@ class RoadOffer:
 
 
 ## A manor in the list of them. Of land whose books the king does not see (`full` false) `people` and `tax`
-## hold only what a letter or common talk says, in words, `tax` "" for nothing, and `value` is 0.
+## hold only what a letter or common talk says, in words, `tax` "" for nothing; `value` and
+## `buildings` are 0 and `focus` "".
 class ManorRow:
 	var cell := -1
 	var house := ""
@@ -305,12 +306,13 @@ func __manor_row(state: GameState, cell: int, holder: String, line: Dictionary) 
 	row.cell = cell
 	row.house = holder
 	row.province = MapManors.province_of(_repo, cell, state)
-	row.buildings = ManorBuildings.buildings_of(state, cell).size()
-	row.focus = ManorFocus.focus_of(_repo, state, cell)
 	var people := int(line.get("people", 0))
 	var place := MapTargets.on_map(_repo, MapTarget.manor(cell))
 	row.full = Intel.level(_repo, state, place) == "full"
 	if row.full:
+		# of a manor whose books he does not see, neither its buildings nor its work (MapCards.manor_card)
+		row.buildings = ManorBuildings.buildings_of(state, cell).size()
+		row.focus = ManorFocus.focus_of(_repo, state, cell)
 		row.people = people
 		row.tax = int(line.get("tax", 0))
 		row.value = ManorPrice.value_of_line(_repo, state, cell, line)

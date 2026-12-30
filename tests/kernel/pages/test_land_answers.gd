@@ -129,6 +129,9 @@ func test_the_list_of_manors_tells_only_what_the_king_knows() -> void:
 	assert_false(row.people is int, "in words")
 	assert_eq(row.tax, "")
 	assert_eq(row.value, 0.0)
+	assert_eq([row.buildings, row.focus], [0, ""], "nor its buildings and work")
+	assert_true(all.rows.filter(func(r: LandAnswers.ManorRow) -> bool: return not r.full).all(
+		func(r: LandAnswers.ManorRow) -> bool: return r.buildings == 0 and r.focus == ""))
 
 
 func test_a_road_offer_has_its_price_and_its_gain() -> void:
