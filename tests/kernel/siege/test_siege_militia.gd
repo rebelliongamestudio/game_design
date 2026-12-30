@@ -515,6 +515,6 @@ func test_the_militia_of_every_town_stands_where_a_column_can_march_to_it() -> v
 	var grid := MarchPath.of_pack(repo)
 	var walled_in: Array[String] = []
 	for town: String in repo.burgs:
-		if not grid.joins(MapManors.town_point_m(repo, town), TownMilitia._stand(repo, s, "militia:test", town, "infantry")):
+		if not grid.joins(MapManors.town_point_m(repo, town), TownMilitia.camp_point(repo, s, "militia:test", town, "infantry")):
 			walled_in.append(town)
 	assert_eq(walled_in, [] as Array[String])
