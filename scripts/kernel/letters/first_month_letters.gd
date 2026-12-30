@@ -9,16 +9,9 @@ extends RefCounted
 const TOLD := "c0_works_told"
 
 
-## A day has ended: the letters due on it.
-static func settle_day(repo: DataRepository, state: GameState) -> void:
-	__settle_works(repo, state)
-	if state.absolute_day() == int(repo.bal("horse_fair_day")):
-		__settle_horse_fair(repo, state)
-
-
 ## The reeve writes once the first work has gone on for `works_letter_days`, if there are
 ## still more days to run than the masons can be hurried by.
-static func __settle_works(repo: DataRepository, state: GameState) -> void:
+static func settle_works(repo: DataRepository, state: GameState) -> void:
 	if TOLD in state.event_state.flags:
 		return
 	var works := StoryWorks.site(repo, state)
@@ -53,23 +46,35 @@ static func __of_the_works(repo: DataRepository, state: GameState, works: StoryW
 
 ## The Marshal names the open town of the march the raiders ride at (the pack's `western` command), while it
 ## is the realm's, has no wall and he sits at the council.
-static func __settle_horse_fair(repo: DataRepository, state: GameState) -> void:
-	var march: Array = repo.commands.get("western", [])
-	var town := repo.provinces[march[0]].capital_burg if not march.is_empty() else ""
-	if town == "" or not ArmySeats.holds(repo, state, repo.resolve_realm("player_realm"), town) or state.council.get("marshal", "") == "" or TownWalls.works_of(repo, state, town) != "town":
+## Called once the days to it are worked out (`horse_fair_days`): two long roads.
+static func settle_horse_fair(repo: DataRepository, state: GameState, horse: int, foot: int) -> void:
+	var town := __horse_fair_town(repo, state)
+	if town == "":
 		return
-	var said := {"town": town, "horse": __days_to(repo, state, "cavalry", town), "foot": __days_to(repo, state, "infantry", town),
-		"times": roundi(1000.0 / repo.bal("army_pay_home_permille"))}
+	var said := {"town": town, "horse": horse, "foot": foot, "times": roundi(1000.0 / repo.bal("army_pay_home_permille"))}
 	var facts: Array[Missive.Fact] = [Missive.Said.new("fair", "", Msg.make("letter.horse_fair.text"))]
-	if said["horse"] > 0 and said["foot"] > 0:
+	if horse > 0 and foot > 0:
 		facts.append(Missive.Said.new("town", "", Msg.make("letter.horse_fair.town", said)))
 	MissiveLog.add(repo, state, Missive.new(MissiveLog.HORSE_FAIR, "truth", state.absolute_day(),
 		MapTargets.on_map(repo, MapTarget.burg(town)), Msg.make("letter.title.horse_fair"), facts))
 
 
-## How long the nearest of the king's regiments of `arm` would be on the road to `town`, 0 for none.
-static func __days_to(repo: DataRepository, state: GameState, arm: String, town: String) -> int:
-	var code := StoryWorks.nearest(repo, state, arm)
+## The town today's letter names; "" on any other day and when there is none.
+static func __horse_fair_town(repo: DataRepository, state: GameState) -> String:
+	if state.absolute_day() != int(repo.bal("horse_fair_day")):
+		return ""
+	var march: Array = repo.commands.get("western", [])
+	var town := repo.provinces[march[0]].capital_burg if not march.is_empty() else ""
+	if town == "" or not ArmySeats.holds(repo, state, repo.resolve_realm("player_realm"), town) or state.council.get("marshal", "") == "" or TownWalls.works_of(repo, state, town) != "town":
+		return ""
+	return town
+
+
+## How long the nearest of the king's regiments of `arm` would be on the road to the town of today's letter, 0 for
+## none and on any other day.
+static func horse_fair_days(repo: DataRepository, state: GameState, arm: String) -> int:
+	var town := __horse_fair_town(repo, state)
+	var code := StoryWorks.nearest(repo, state, arm) if town != "" else ""
 	return 0 if code == "" else MarchForecast.arrival_days(repo, state, code,
 		MapCoords.metres_to_pack(repo, MapManors.town_point_m(repo, town)))
 
