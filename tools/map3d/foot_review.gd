@@ -11,43 +11,17 @@ extends "res://tools/screens/snapshot_screen.gd"
 ## A pair is `ours-theirs`, each one of charge, flanks, turtle. Every frame goes to DIR as <pair>_<distance>_<frame>.jpg;
 ## --foot-frames stops each after N, --foot-at shoots one pair on several grounds (<place>_<pair>_…). The map's other units are not drawn.
 
+const FootMan := preload("res://tools/map3d/foot_man.gd")
+const FootClash := preload("res://tools/map3d/foot_clash.gd")
 const FIRST := 90
 const WAIT := 150        ## frames a view stands before it is shot: the grass and the woods come
-const FPS := 30.0
-const STAND_S := 1.0
-const WALK := 0.0458     ## metres a frame, as the clips' own feet go (passing.py, PACE)
-const RUN := 0.118
 const BLOCK := 0.0366    ## a unit with men walking sideways goes at their pace
-const PACE: Dictionary[String, float] = {"CHARGE": RUN, "SIDE_RIGHT": 0.03665, "ROOF_RIGHT": 0.03665, "SIDE_LEFT": 0.03291, "ROOF_LEFT": 0.03291}
 const GAP := 13.0        ## metres between the two fronts at the start
 const RUN_FROM := 8.5    ## how far apart the fronts are when a charge breaks into its run
 const ROOM := 1.5        ## metres between two files, wide enough for a foe to go through
+const CLOSED := 1.2      ## the same in the closed formation
 const MEET := 1.2        ## metres between two men, along the road, when a blow lands
 const BLOW: Dictionary[String, int] = {"CHARGE": 9, "ADVANCE": 15, "LOW": 15, "ROOF": 15}
-
-## One man: his place, his road and what he does on it.
-class Man:
-	var fig: Node3D
-	var anim: AnimationPlayer
-	var side := 1.0        ## 1 ours (he goes to -Z), -1 theirs
-	var x := 0.0
-	var z := 0.0           ## where he starts
-	var loop := "MARCH"    ## what he walks in
-	var blow := ""         ## the family of blows he has: CHARGE, ADVANCE, LOW, ROOF, or none
-	var turn := 0.0        ## how far his front is turned from the unit's, degrees
-	var pace := WALK       ## metres a frame
-	var runs_at := -1      ## the frame he breaks into the run, -1 for never
-	var acts: Array[Array] = []  ## [first frame, clip] of his blows, in order
-	var free := 0          ## the first frame he is free for another
-	var clip := ""
-
-	func gone(f: int) -> float:
-		var walked := maxi(f - int(STAND_S * FPS), 0)
-		return walked * pace if runs_at < 0 or f <= runs_at else (runs_at - int(STAND_S * FPS)) * pace + (f - runs_at) * RUN
-
-	func at(f: int) -> float: return z - side * gone(f)
-
-	func running(f: int) -> bool: return runs_at >= 0 and f >= runs_at
 
 var __pairs := PackedStringArray(["charge-charge", "charge-flanks", "charge-turtle", "flanks-turtle"])
 var __from := PackedFloat64Array([350.0, 700.0])
@@ -60,7 +34,7 @@ var __f := 0
 var __last := 0
 var __next := 0
 var __pieces: Array[Map3DPiece] = []
-var __men: Array[Man] = []
+var __men: Array[FootMan] = []
 var __k := 1.0
 var __pitch := Vector2.ONE  ## a man's room in model metres: across, and back
 
@@ -151,26 +125,31 @@ func __stage(view: Map3DView, pair: PackedStringArray) -> void:
 		__draw_up(piece, pair[s], 1.0 if s == 0 else -1.0)
 	print("%s: a man %.1f m high, his room %s model metres, his scale %.1f" % ["-".join(pair), __pieces[0].build.height_m * __k, __pitch, __k])
 	__break_into_run()
-	__give_blows()
+	if "charge" in pair and "turtle" in pair:
+		FootClash.new(__men).run()
+	else:
+		__give_blows()
 	__last = 0
 	for man in __men:
-		while man.side * man.at(__last) > -2.5:
+		while __last < 700 and man.side * man.at(__last) > -2.5:
 			__last += 1
 
 
 func __draw_up(piece: Map3DPiece, way: String, side: float) -> void:
 	var b := piece.build
 	for i in b.figs.size():
-		var man := Man.new()
+		var man := FootMan.new()
 		@warning_ignore("integer_division")
 		var rank := i / 4
 		var file := i % 4
 		var end := -1 if file == 0 else (1 if file == 3 else 0)  # the unit's left end, its right end
+		man.file = file
+		man.rank = rank
 		man.fig = b.figs[i]
 		man.anim = b.anims[i]
 		Map3DAnimator.by_hand(man.anim, true)  # a frame of the film is a frame of the clip
 		man.side = side
-		var room := Vector2(ROOM, maxf(__pitch.y, 1.4)) if way != "turtle" else Vector2(__pitch.x * 0.9, __pitch.y * 0.72)
+		var room := Vector2(ROOM, maxf(__pitch.y, 1.4)) if way != "turtle" else Vector2(CLOSED, __pitch.y * 0.72)
 		var stagger := 0.0
 		if way == "charge":
 			man.blow = "CHARGE"
@@ -219,8 +198,8 @@ func __front(side: float, f: int) -> float:
 ## Every man strikes or takes a blow as a foe goes by on his left, whenever both are free for it.
 func __give_blows() -> void:
 	var meets: Array[Array] = []
-	for a in __men.filter(func(m: Man) -> bool: return m.side > 0.0 and m.blow != ""):
-		for b in __men.filter(func(m: Man) -> bool: return m.side < 0.0 and m.blow != ""):
+	for a in __men.filter(func(m: FootMan) -> bool: return m.side > 0.0 and m.blow != ""):
+		for b in __men.filter(func(m: FootMan) -> bool: return m.side < 0.0 and m.blow != ""):
 			var over: float = a.x - b.x  # ours look to -Z, so their left is -X
 			if over < 0.35 or over > 0.8 * ROOM:
 				continue
@@ -230,9 +209,9 @@ func __give_blows() -> void:
 			meets.append([f, a, b])
 	meets.sort_custom(func(p: Array, q: Array) -> bool: return p[0] < q[0])
 	for i in meets.size():
-		var men: Array[Man] = [meets[i][1], meets[i][2]]
+		var men: Array[FootMan] = [meets[i][1], meets[i][2]]
 		var f: int = meets[i][0]
-		if men.any(func(m: Man) -> bool: return f - BLOW[m.blow] < m.free):
+		if men.any(func(m: FootMan) -> bool: return f - BLOW[m.blow] < m.free):
 			continue
 		var striker := i % 2
 		var parried := Map3DMarchLag.unit("foot blow|%d" % i) < 0.5 or men[1 - striker].blow == "LOW"
@@ -244,7 +223,7 @@ func __give_blows() -> void:
 				continue
 			var clip: String = men[j].blow + ("_STRIKE" if j == striker else ("_PARRY" if parried else "_STRUCK"))
 			men[j].acts.append([f - BLOW[men[j].blow], clip])
-			men[j].free = f - BLOW[men[j].blow] + int(men[j].anim.get_animation(Map3DAnimator.clip_named(men[j].anim, clip)).length * FPS)
+			men[j].free = f - BLOW[men[j].blow] + int(men[j].anim.get_animation(Map3DAnimator.clip_named(men[j].anim, clip)).length * FootMan.FPS)
 
 
 func __pose(view: Map3DView, f: int) -> void:
@@ -252,29 +231,29 @@ func __pose(view: Map3DView, f: int) -> void:
 	for piece in __pieces:
 		piece.build.node.global_transform = Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * __k), Vector3(centre.x, view._ctx.height_at(centre), centre.y))
 	for man in __men:
-		man.fig.position = Vector3(man.x, 0.0, man.at(f))
-		man.fig.rotation.y = deg_to_rad(man.turn + (0.0 if man.side > 0.0 else 180.0))
+		man.fig.position = Vector3(man.across(f), 0.0, man.at(f))
+		man.fig.rotation.y = deg_to_rad(man.turned(f) + (0.0 if man.side > 0.0 else 180.0))
 		__play(man, f)
 		if f > 0:
-			Map3DAnimator.advance(man.anim, 1.0 / FPS)
+			Map3DAnimator.advance(man.anim, 1.0 / FootMan.FPS)
 	for piece in __pieces:
 		Map3DUnitRig.plant(view._ctx.height_at, piece)
 
 
 ## The clip he is in on frame `f`, taken up at the footfall his road has brought him to.
-func __play(man: Man, f: int) -> void:
+func __play(man: FootMan, f: int) -> void:
 	var want := "STANDBY" if man.gone(f) <= 0.0 and man.loop in ["MARCH", "SIDE_LEFT", "SIDE_RIGHT"] else man.loop
 	if man.running(f):
 		want = "CHARGE"
-	var since: float = man.gone(f) / float(PACE.get(want, WALK)) + 40.0 * Map3DMarchLag.unit("foot step|%f|%f" % [man.x, man.z])
+	var since: float = man.gone(f) / float(FootMan.PACE.get(want, FootMan.WALK)) + 40.0 * Map3DMarchLag.unit("foot step|%f|%f" % [man.x, man.z])
 	var blend := 0.2
-	for act in man.acts:
-		if f >= act[0]:
-			var n := int(man.anim.get_animation(Map3DAnimator.clip_named(man.anim, act[1])).length * FPS)
+	var begun := man.acts.filter(func(act: Array) -> bool: return f >= act[0])
+	if not begun.is_empty():
+		var act: Array = begun[-1]
+		if f - act[0] < man.frames(act[1]) or String(act[1]).contains("_FALL_"):  # he lies till he gets up
 			since = f - act[0]
-			if since < n:
-				want = act[1]
-				blend = 0.1
+			want = act[1]
+			blend = 0.1
 	if want == "STANDBY":
 		since = f + 40.0 * Map3DMarchLag.unit("foot stand|%f|%f" % [man.x, man.z])
 	if want == man.clip:
@@ -282,5 +261,5 @@ func __play(man: Man, f: int) -> void:
 	man.clip = want
 	var clip := Map3DAnimator.clip_named(man.anim, want)
 	var length := man.anim.get_animation(clip).length
-	man.anim.speed_scale = man.pace / float(PACE.get(want, WALK)) if want != "STANDBY" and not man.running(f) else 1.0
-	Map3DAnimator.play_at(man.anim, clip, blend, fmod(since / FPS, length))
+	man.anim.speed_scale = man.speed(want)
+	Map3DAnimator.play_at(man.anim, clip, blend, fmod(since / FootMan.FPS, length))
