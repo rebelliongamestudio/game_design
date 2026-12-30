@@ -27395,6 +27395,10 @@ msgstr "Learning"
 msgid "ui.book.section.manor"
 msgstr "Manors"
 
+#. who advises it, first in the small line under a line of THE COUNCIL ADVISES; the price and the effect follow
+msgid "ui.court.adviser"
+msgstr "{character}, {seat}"
+
 msgid "ui.court.busy"
 msgstr "The council is still at your last order. Wait for its answer."
 

@@ -1409,17 +1409,14 @@ func _add_reply(label: Variant, handler: Callable, cost: Array = [], rubric := f
 ## Writes `cost` under an option in place of what stood there; none, and no line stands.
 func __write_cost(option: Node, cost: Array, rubric: bool) -> void:
 	var btn := option.get_node("Pick") as Button
-	var under := option.get_node_or_null("Cost") as Label
+	var under := option.get_node_or_null("Cost") as CostLine
 	if under == null and not cost.is_empty():
-		under = Label.new()
-		under.name = "Cost"
+		under = CostLine.new()
 		under.size.x = btn.size.x
-		under.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		option.add_child(under)
 	if under != null:
-		under.set_meta("said", cost)
 		under.theme_type_variation = &"TalkCostRubric" if rubric else &"TalkCost"
-		under.visible = not cost.is_empty()
+		under.say(session.kernel.names, cost)
 	__word_option(option)
 
 
@@ -1427,9 +1424,9 @@ func __write_cost(option: Node, cost: Array, rubric: bool) -> void:
 func __word_option(option: Node) -> void:
 	var btn := option.get_node("Pick") as Button
 	btn.text = __worded(btn.get_meta("said"))
-	var under := option.get_node_or_null("Cost") as Label
+	var under := option.get_node_or_null("Cost") as CostLine
 	if under != null:
-		under.text = " · ".join(Words.each(session.kernel.names, under.get_meta("said")))
+		under.reword(session.kernel.names)
 
 ## Whether an answer (one of reply_buttons) has surfaced.
 static func surfaced(answer: Button) -> bool:
