@@ -4,16 +4,11 @@ extends StateRecord
 ## work had come. The day's news is measured from it, across a pause and a save. A part of
 ## DayJournal, made once and never written. A StateRecord (docs/architecture/KERNEL_INTERNALS.md §4).
 
-const ALWAYS: Array[String] = ["tick", "day", "missive_id", "works"]
 
 var tick := 0
 var day := 1
 var missive_id := 0  ## GameState.next_missive_id: a later letter came with the day
 var works: Array[ManorWork] = []
-
-
-func _always() -> Array[String]:
-	return ALWAYS
 
 
 ## An older save keeps the works by manor, as the state does.

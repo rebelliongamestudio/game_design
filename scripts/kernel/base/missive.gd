@@ -9,11 +9,6 @@ extends StateRecord
 ## as it stands; the screens word them. A fact with no label ("") is a sentence of the
 ## letter, printed alone (Words.fact_line).
 
-const ALWAYS: Array[String] = ["id", "kind", "column", "day", "title", "facts", "opened"]
-const SOMETIMES: Array[String] = ["seen", "bond"]
-const FLAT: Array[String] = ["supply", "battle"]
-const BY_HAND: Array[String] = ["subject", "orders"]
-
 
 ## One line of a letter, found by its `key`. `told` is what the line says after its label.
 @abstract class Fact:
@@ -47,7 +42,6 @@ const BY_HAND: Array[String] = ["subject", "orders"]
 ## A number the crown knows.
 class Exact:
 	extends Fact
-	const ALWAYS: Array[String] = ["key", "label", "exact"]
 
 	var exact := 0
 
@@ -56,9 +50,6 @@ class Exact:
 		label = p_label
 		exact = value
 
-	func _always() -> Array[String]:
-		return ALWAYS
-
 	func told() -> Variant:
 		return Msg.num(exact)
 
@@ -66,16 +57,12 @@ class Exact:
 ## The true figure of a governed flow, beside what its governor claims (AuditWriter).
 class Audited:
 	extends Exact
-	const WITH_CLAIM: Array[String] = ["key", "label", "exact", "claimed"]
 
 	var claimed := 0
 
 	func _init(p_key := "", p_label: Variant = "", truth := 0, his_word := 0) -> void:
 		super(p_key, p_label, truth)
 		claimed = his_word
-
-	func _always() -> Array[String]:
-		return WITH_CLAIM
 
 	## His word is named when the truth is not what he said.
 	func told() -> Variant:
@@ -87,7 +74,6 @@ class Audited:
 ## A number known only to lie between two.
 class Span:
 	extends Fact
-	const ALWAYS: Array[String] = ["key", "label", "lo", "hi"]
 
 	var lo := 0
 	var hi := 0
@@ -97,9 +83,6 @@ class Span:
 		label = p_label
 		lo = low
 		hi = high
-
-	func _always() -> Array[String]:
-		return ALWAYS
 
 	## With no width it is one number, and a count of nobody is "none", not "≈ 0–0".
 	func told() -> Variant:
@@ -111,7 +94,6 @@ class Span:
 ## A fact in words: a sentence, or a message the screen words.
 class Said:
 	extends Fact
-	const ALWAYS: Array[String] = ["key", "label", "text"]
 
 	var text: Variant = ""
 
@@ -120,9 +102,6 @@ class Said:
 		label = p_label
 		text = p_text
 
-	func _always() -> Array[String]:
-		return ALWAYS
-
 	func told() -> Variant:
 		return text
 
@@ -130,48 +109,30 @@ class Said:
 ## What the page of the king's bond binds (Bond.write): the branches that read it, and the month they do.
 class Terms:
 	extends StateRecord
-	const ALWAYS: Array[String] = ["branches", "due_tick"]
 
 	var branches: Array[String] = []
 	var due_tick := 0
-
-	func _always() -> Array[String]:
-		return ALWAYS
 
 
 ## What a letter of the Marshal's on supplies, deserters or plunder is about (ArmyLetters.about).
 ## `gathers` is only read and kept: letters of older saves have it.
 class SupplyNews:
 	extends StateRecord
-	const ALWAYS: Array[String] = ["about"]
-	const SOMETIMES: Array[String] = ["gathers"]
 
 	var about: Array[String] = []
+	@export_group(UNLESS_AT_REST)
 	var gathers := false
-
-	func _always() -> Array[String]:
-		return ALWAYS
-
-	func _sometimes() -> Array[String]:
-		return SOMETIMES
 
 
 ## The battle a report tells of: its `details` (BattleReport.for_realm, null until it is over) and
 ## what was settled after it, already only what the crown may know.
 class Fought:
 	extends StateRecord
-	const ALWAYS: Array[String] = ["battle_id", "settlements"]
-	const SOMETIMES: Array[String] = ["details"]
 
 	var battle_id := -1
-	var details: KingReport.Told = null
 	var settlements: Array[KingReport.Settlement] = []
-
-	func _always() -> Array[String]:
-		return ALWAYS
-
-	func _sometimes() -> Array[String]:
-		return SOMETIMES
+	@export_group(UNLESS_AT_REST)
+	var details: KingReport.Told = null
 
 	func _new_part(field: String) -> StateRecord:
 		return KingReport.Told.new() if field == "details" else super._new_part(field)
@@ -194,26 +155,25 @@ class Found:
 	var letter: Missive
 	var fact: Fact
 
-	func _init(p_letter: Missive, p_fact: Fact) -> void:
-		letter = p_letter
-		fact = p_fact
-
 
 var id := 0
 var kind := ""
 var column := ""  ## how far it is to be believed: one of MissiveLog.COLUMNS
 var day := 0
-var subject: MapTarget  ## what it is about, and where the map shows it; never changed
 var title: Variant = ""
 var facts: Array[Fact] = []
+var opened := false  ## the king has read it, on his desk or in its dialog
+@export_group(UNLESS_AT_REST)
+var seen := false    ## he knows of it from its dialog, not from the board (GameState.missives_seen_id)
+var bond: Terms = null         ## a bond's page while the bond stands
+@export_group(FLAT_PARTS)
+var supply: SupplyNews = null  ## a letter on supplies, deserters or plunder
+var battle: Fought = null      ## a report of one battle
+@export_group(SAVED_BY_HAND)
+var subject: MapTarget  ## what it is about, and where the map shows it; never changed
 ## The orders it offers, as they were written, saved as `actions`; never changed. A reader who checks
 ## them takes copies (MissiveBoard.orders_of).
 var orders: Array[OrderOffer] = []
-var opened := false  ## the king has read it, on his desk or in its dialog
-var seen := false    ## he knows of it from its dialog, not from the board (GameState.missives_seen_id)
-var bond: Terms = null         ## a bond's page while the bond stands
-var supply: SupplyNews = null  ## a letter on supplies, deserters or plunder
-var battle: Fought = null      ## a report of one battle
 
 
 func _init(p_kind := "", p_column := "", p_day := 0, about: MapTarget = null, p_title: Variant = "",
@@ -225,22 +185,6 @@ func _init(p_kind := "", p_column := "", p_day := 0, about: MapTarget = null, p_
 	title = p_title
 	facts = said
 	orders = offers
-
-
-func _always() -> Array[String]:
-	return ALWAYS
-
-
-func _sometimes() -> Array[String]:
-	return SOMETIMES
-
-
-func _flat() -> Array[String]:
-	return FLAT
-
-
-func _by_hand() -> Array[String]:
-	return BY_HAND
 
 
 func _new_part(field: String) -> StateRecord:

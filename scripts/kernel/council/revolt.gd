@@ -10,8 +10,6 @@ const WON := "won"       ## the crown's
 const LOST := "lost"
 const TERMS := "terms"
 
-const ALWAYS: Array[String] = ["faction", "realm", "day", "houses", "seat", "host"]
-const SOMETIMES: Array[String] = ["ended_day", "verdict", "reason"]
 
 var faction := ""
 var realm := ""                  ## the kingdom code their land and their regiments go under
@@ -19,17 +17,10 @@ var day := 0                     ## the day they rose, counted from the reign's 
 var houses: Array[String] = []   ## the families in arms, the most committed first
 var seat := ""                   ## the town they muster at, the chief town of the first house's land; "" with no house left
 var host := ""                   ## the host their regiments march with (Regiment.host)
+@export_group(UNLESS_AT_REST)
 var ended_day := 0
 var verdict := ""
 var reason: Variant = ""         ## why it ended, a message
-
-
-func _always() -> Array[String]:
-	return ALWAYS
-
-
-func _sometimes() -> Array[String]:
-	return SOMETIMES
 
 
 static func of(p_faction: String, p_realm: String, p_day: int, p_houses: Array[String],
@@ -59,4 +50,3 @@ func is_open() -> bool:
 ## which ends the faction or deposes the king, is still to be answered. After terms the faction is over already.
 static func keeps_stage(state: GameState, p_faction: String) -> bool:
 	return state.revolt != null and state.revolt.faction == p_faction and state.revolt.verdict != TERMS
-

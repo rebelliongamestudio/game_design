@@ -393,7 +393,8 @@ func test_spring_gives_forty_days_at_home_and_to_one_serving_when_it_is_home() -
 ## Harrow's summons, answered `ago` days ago.
 func _summoned(ago: int) -> void:
 	HouseContract.ensure(data, s)
-	var summons := HouseBook.Summons.new(s.absolute_day() - ago - 5)
+	var summons := HouseBook.Summons.new()
+	summons.sent_day = s.absolute_day() - ago - 5
 	summons.answer = "all"
 	summons.answered_day = s.absolute_day() - ago
 	HouseBook.edit_of(s, "Harrow").summons = summons
