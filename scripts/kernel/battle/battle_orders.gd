@@ -283,7 +283,7 @@ static func surrender(repo: DataRepository, state: GameState, battle: Battle, si
 	tx.commit(["military_cohorts", "military_rosters", "military_events", "prisoner_batches",
 		"prisoner_events", "characters"])
 	battle = Battle.edit_of(state, battle.id)   # the commit may have moved the record
-	var taken: Array[MenMove.OfCohort] = moves.filter(func(move: MenMove.OfCohort) -> bool: return not StoryPeople.moves_needed(repo, state, move))
+	var taken: Array[MenMove.OfCohort] = moves.filter(func(move: MenMove.OfCohort) -> bool: return not StoryPeople.moves_needed(state, move))
 	battle.book.personnel_entries.clear()
 	for cohort_id: String in candidate_battle.book.personnel_entries:
 		battle.book.personnel_entries[cohort_id] = candidate_battle.book.personnel_entries[cohort_id].clone() as BattleRecord.PersonnelEntry

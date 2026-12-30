@@ -320,6 +320,8 @@ var aids_outside: Array[int] = []
 var factions: Dictionary[String, Faction] = {}
 ## The faction in arms against the crown, or how its war ended (Revolts); null while there has been none.
 var revolt: Revolt = null
+## Whom the story protects now and which factions are put down, written by StoryWatch alone.
+var story_hold := StoryHold.new()
 ## The chapter's stories (ChapterArcs): arc_id -> ChapterArc. A story none of whose
 ## endings has begun to hold has no record.
 var arcs: Dictionary[String, ChapterArc] = {}
@@ -551,6 +553,7 @@ func to_dict() -> Dictionary:
 		"recent_outcomes": encode_values(StateRecord.save_list(recent_outcomes)),
 		"promises": encode_values(StateRecord.save_list(promises)),
 		"event_state": encode_values(event_state.to_dict()),
+		"story_hold": encode_values(story_hold.to_dict()),
 		"pending_event": encode_values(pending_event.to_dict()) if pending_event != null else {},
 		"debate": encode_values(debate.to_dict()) if debate != null else {},
 		"inquiry": encode_values(inquiry.to_dict()) if inquiry != null else {},
@@ -666,7 +669,7 @@ const UNSAVED: Array[String] = ["hazards_rev", "contact_refused", "military_inde
 ## holds the same records, never written again (StateRecord, "SHARING").
 const RECORDS: Array[String] = ["military_cohorts", "military_rosters", "military_events", "prisoner_batches", "prisoner_events",
 	"prisoner_proposals", "relationships", "sieges", "occupations", "abandoned_camps", "town_walls", "companies", "learning", "arcs",
-	"war_drafts", "war_plans", "recent_outcomes", "town_losses", "town_takes", "ai_hosts", "sightings", "pending_event", "debate", "inquiry", "month_report", "revolt",
+	"war_drafts", "war_plans", "recent_outcomes", "town_losses", "town_takes", "ai_hosts", "sightings", "pending_event", "debate", "inquiry", "month_report", "revolt", "story_hold",
 	"recruitment_projects", "purse_month", "regiments", "foes", "battles", "supply_lines", "army_groups",
 	"battle_orders", "unit_tasks", "army_tasks", "battle_events", "battle_records", "battle_reports", "battle_untold",
 	"houses", "realms", "loans", "enemy_food_news", "promises", "caught", "hazards", "town_stock", "manor_works", "couriers", "missives",
@@ -839,6 +842,7 @@ static func from_dict(d: Dictionary) -> GameState:
 	s.recent_outcomes = s.recent_outcomes.filter(__is_told)
 	StateRecord.load_list(decode_values(d["promises"]), s.promises)
 	s.event_state.read(decode_values(d.get("event_state", {})))
+	s.story_hold.read(decode_values(d.get("story_hold", {})))   # an older save has none: StoryWatch writes it as it loads
 	var waiting: Dictionary = decode_values(d.get("pending_event", {}))
 	if not waiting.is_empty():
 		s.pending_event = PendingEvent.new()

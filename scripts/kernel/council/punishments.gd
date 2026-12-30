@@ -44,7 +44,7 @@ static func carry_out(repo: DataRepository, state: GameState, who: String, param
 static func free_refusal(repo: DataRepository, state: GameState, who: String) -> Dictionary:
 	if not (state.characters[who] as Character).is_held():
 		return Msg.make("order.refused.free_not_held", {"character": who})
-	if in_a_cell(state, who) and StoryPeople.needed(repo, state, who) and not StoryPeople.may_be_taken(repo, state, who):
+	if in_a_cell(state, who) and StoryPeople.needed(state, who) and not StoryPeople.may_be_taken(state, who):
 		return Msg.make("order.refused.punish_unsettled", {"character": who})
 	return Msg.ok()
 
@@ -127,8 +127,8 @@ static func __removal_refusal(repo: DataRepository, state: GameState, who: Strin
 	var seat := (state.characters[who] as Character).seat
 	if seat != "" and not repo.candidates.any(func(row: SeatCandidate) -> bool: return row.seat == seat):
 		return Msg.make("order.refused.punish_no_successor", {"character": who, "seat": seat})
-	if StoryPeople.needed(repo, state, who):
-		if not StoryPeople.may_be_taken(repo, state, who):
+	if StoryPeople.needed(state, who):
+		if not StoryPeople.may_be_taken(state, who):
 			return Msg.make("order.refused.punish_unsettled", {"character": who})
 		if FactionSystem.known_of(repo, state, who).is_empty():
 			return Msg.make("order.refused.punish_no_faction", {"character": who})

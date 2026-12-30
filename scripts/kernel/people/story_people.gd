@@ -3,33 +3,32 @@ extends RefCounted
 ## The people the story still needs (data/council/story_people.csv): the council scenes speak of
 ## them as present. A commander among them can be wounded in war, as in a duel
 ## (BattleParley.is_story_cast), but neither killed nor taken. The story is done with a person as
-## soon as one of their rows holds; somebody without a row it does not need.
+## soon as one of their rows holds; somebody without a row it does not need. Who that is stands in
+## GameState.story_hold, which the story keeps (StoryWatch): nothing here asks the story.
 
 
-static func needed(repo: DataRepository, state: GameState, person: String) -> bool:
-	return repo.story_needs.has(person) and not repo.story_needs[person].any(func(need: StoryNeed) -> bool:
-		return state.tick >= need.from_tick and TriggerDsl.evaluate(need.done_when, state, repo))
+static func needed(state: GameState, person: String) -> bool:
+	return person in state.story_hold.needed
 
 
 ## Whether the king may take somebody the story needs away from the court (Punishments): its scenes have by
 ## then a text without them.
-static func may_be_taken(repo: DataRepository, state: GameState, person: String) -> bool:
-	return repo.story_needs.has(person) and repo.story_needs[person].any(func(need: StoryNeed) -> bool:
-		return need.taken_when != "" and TriggerDsl.evaluate(need.taken_when, state, repo))
+static func may_be_taken(state: GameState, person: String) -> bool:
+	return person in state.story_hold.may_be_taken
 
 
 ## Whether `move` moves somebody needed.
-static func moves_needed(repo: DataRepository, state: GameState, move: MenMove.OfCohort) -> bool:
+static func moves_needed(state: GameState, move: MenMove.OfCohort) -> bool:
 	var cohort: MilitaryCohort = state.military_cohorts.get(move.cohort_id)
-	return cohort != null and cohort.person_id != "" and needed(repo, state, cohort.person_id)
+	return cohort != null and cohort.person_id != "" and needed(state, cohort.person_id)
 
 
 ## Edits the moves of a unit-wide transfer so that none
 ## of its deaths is somebody needed: another man of the same unit falls in their
 ## place, so the unit loses as many. The last man standing is wounded instead.
-static func spare_the_dead(repo: DataRepository, state: GameState, moves: Array[MenMove.OfCohort]) -> void:
+static func spare_the_dead(state: GameState, moves: Array[MenMove.OfCohort]) -> void:
 	for move: MenMove.OfCohort in moves.duplicate():
-		if move.to != "dead" or not moves_needed(repo, state, move):
+		if move.to != "dead" or not moves_needed(state, move):
 			continue
 		var other := __stand_in(state, moves, state.military_cohorts[move.cohort_id].unit_code, move.from)
 		if other != "":

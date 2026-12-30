@@ -291,6 +291,7 @@ func test_a_house_that_obstructs_answers_a_summons_worse() -> void:
 	__obstruct()
 	assert_eq(HouseSummons.total_of(HouseSummons.score(data, s, "Ashvale")), before - 40)
 	EventState.edit_of(s).flags.append("crown_officers")
+	StoryWatch.settle(data, s)
 	assert_eq(HouseSummons.total_of(HouseSummons.score(data, s, "Ashvale")), before - 40, "an officer raises no levy")
 
 
@@ -312,6 +313,7 @@ func test_a_house_that_obstructs_lays_a_decree_aside() -> void:
 	var told := LawDecrees.delivery(data, s, "tax_rate")
 	assert_eq([told.laid_aside, told.lost], [hers.size(), 0], "counted as laid aside, not as lost")
 	EventState.edit_of(s).flags.append("crown_officers")
+	StoryWatch.settle(data, s)
 	LawDecrees.decree(data, s, "tax_rate", "3")
 	__ride_all()
 	for province: String in hers:
@@ -694,7 +696,8 @@ func test_an_ending_comes_before_the_chapter_is_over() -> void:
 		assert_eq(__due(one), ["c0_37"] if month == 35 else [], "month %d" % month)
 		EventState.edit_of(one).flags.append("spears_turned")
 		for lord: String in [CORINA, EDGAR]:
-			assert_eq(StoryPeople.needed(data, one, lord), month == 35, "%s in month %d" % [lord, month])
+			StoryWatch.settle(data, one)
+			assert_eq(StoryPeople.needed(one, lord), month == 35, "%s in month %d" % [lord, month])
 
 
 ## A faction that keeps a secret has no ending before it is found out, and brings nothing

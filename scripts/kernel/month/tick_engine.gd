@@ -141,6 +141,7 @@ func resolve_day(state: GameState, close_month := false, parts := 0) -> Day:
 			close_month or state.day >= Calendar.DAYS_PER_TICK, state.absolute_day(), int(data.bal("battle_substeps")))
 		state.day_resolution.journal.start = start
 	__restore_day(state.day_resolution.journal)
+	StoryWatch.settle(data, state)
 	return __run_phases(state, parts)
 
 
@@ -154,6 +155,7 @@ func __run_phases(state: GameState, parts: int) -> Day:
 		var cursor := state.day_resolution.phase_cursor
 		var outcome := _resolve_phase(state, DayResolution.PHASES[cursor], parts > 0)
 		if outcome.status != Progress.RUNNING:   # a phase under way keeps what it gathered
+			StoryWatch.settle(data, state)
 			__restore_day(state.day_resolution.journal)
 		if not outcome.is_ok():
 			return Day.stopped(outcome.error)
@@ -961,6 +963,7 @@ func __month_supply(state: GameState) -> void:
 func __month_turn(state: GameState, r: TickReport) -> void:
 	state.tick += 1
 	state.day = 1
+	StoryWatch.settle(data, state)   # what follows tonight already asks for the new month
 	month_hazard_news.append_array(Hazards.settle_month(data, state))
 	r.tick = state.tick
 	r.season = state.season()
@@ -989,6 +992,7 @@ func __month_turn(state: GameState, r: TickReport) -> void:
 	FactionCourse.settle_month(data, state)
 	FactionFounding.settle_month(data, state)
 	ChapterArcs.settle_month(data, state)
+	StoryWatch.settle(data, state)   # the factions and the stories have moved, and the council's worries ask
 	Bond.open_month(data, state)
 	CapitalGuard.settle_month(data, state)
 	r.concerns = ConcernScanner.today(state, data, r)

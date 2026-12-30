@@ -357,6 +357,14 @@ the towns' wealth and stores; the army's pay and recovery; the houses and the re
 laws and development; supply; then people, factions and the chapter's stories, and last what
 worries the council. Each change of a figure carries its reason in the `TickReport`.
 
+**What the story decides for the war stands in the state.** Whom the story still needs, whom of them the king may
+take all the same, and which factions are put down are written in `GameState.story_hold`. The battles, the prisoners,
+the rosters and the money read it there (`StoryPeople`, `FactionSystem.obstructing`), and none of them asks the
+story's conditions (`TriggerDsl`). `StoryWatch.settle` alone writes it, wherever a condition may have moved: as a reign
+begins, after every command that changed the state, as a day begins and after each of its phases, as the month turns
+and once that night's factions and stories are settled, and inside a command once an event is answered or an order carried out. A new condition in `story_people.csv` or
+`enforced_by` that moves at another moment needs a call there.
+
 ## 7. Subsystems
 
 A file stands in the folder of its subject (§1), and the comment at its top says what it does.
