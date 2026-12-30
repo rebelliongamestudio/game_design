@@ -1,6 +1,6 @@
 class_name HouseBook
 extends StateRecord
-## What stands between the crown and one house of the realm: a row of GameState.houses by its
+## What stands between the crown and one house of the realm: a row of RealmData.houses by its
 ## family (HouseContract keeps them; the crown's own house has none). A StateRecord
 ## (docs/architecture/KERNEL_INTERNALS.md §4): read it with `of`, write it on the one `edit_of`
 ## hands out. The rules: docs/design/ECONOMY_SYSTEM.md §4, §5.
@@ -36,14 +36,12 @@ func _new_part(_field: String) -> StateRecord:
 
 ## The family's book to read; an empty one for a family that has none.
 static func of(state: GameState, family: String) -> HouseBook:
-	return state.houses[family] if state.houses.has(family) else HouseBook.new()
+	return state.realm.houses[family] if state.realm.houses.has(family) else HouseBook.new()
 
 
 ## The family's book to write; it has one.
 static func edit_of(state: GameState, family: String) -> HouseBook:
-	var book: HouseBook = StateRecord.edit(state.houses, family)
-	book.touch()
-	return book
+	return state.realm.house_to_write(family)
 
 
 func remember(points: int) -> void:

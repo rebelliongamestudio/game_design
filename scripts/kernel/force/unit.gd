@@ -1,12 +1,12 @@
 class_name Unit
 extends StateRecord
-## One unit of a kingdom's army: a row of GameState.army_roster, keyed by its code (the pack's
+## One unit of a kingdom's army: a row of ForceData.force.army_roster, keyed by its code (the pack's
 ## regiments split into units once, ArmySplit). What a unit IS: its realm, its home province, its
 ## name, where the pack places it, its men by arm, whether it is a fleet or the royal household,
 ## the regiment it was split from, the town it camps by, and the pack rows its men came from.
 ## Where it stands and what it does now is its Regiment (GameState.regiments, foes).
 ## A StateRecord (docs/architecture/KERNEL_INTERNALS.md §4): read with Units.row (null for none),
-## assign after Unit.edit_of.
+## assign after ForceData.unit_to_write.
 ##
 ## Each field is saved as what it is.
 
@@ -41,7 +41,7 @@ var camp_town := ""
 var organization_arm := ""
 var organization_parent := ""
 var organization_reason: Variant = null
-## The figure it is drawn with when not its arm's (TownMilitia.FIGURE); "" for its arm's.
+## The figure it is drawn with when not its arm's (TownMilitia._FIGURE); "" for its arm's.
 var figure := ""
 var source_parts: Array[Part] = []
 ## Its company's code (data/army/companies.csv), "" for every other unit.
@@ -67,16 +67,6 @@ static func of(opening: OpeningRegiment) -> Unit:
 	for arm in opening.men:
 		u.set_men(arm, opening.men[arm])
 	u.is_naval = opening.is_naval
-	return u
-
-
-## The unit `code` to write, or null when the state has no row for it. Its change key has
-## moved already, so a plain assignment to a field after it is seen by every cache.
-static func edit_of(state: GameState, code: String) -> Unit:
-	if not state.army_roster.has(code):
-		return null
-	var u := StateRecord.edit(state.army_roster, code) as Unit
-	u.touch()
 	return u
 
 

@@ -10,7 +10,7 @@ extends RefCounted
 
 ## A manor's wealth a month, whole gold: what its line (ManorEconomy.line_of)
 ## pays in tax and makes in goods' worth, strategic and civil.
-static func worth_of(line: Dictionary) -> int:
+static func _worth_of(line: Dictionary) -> int:
 	return int(line.get("tax", 0)) + int(line.get("strategic", 0)) + int(line.get("civil", 0))
 
 
@@ -77,14 +77,14 @@ static func row_of(repo: DataRepository, state: GameState, cell: int) -> ManorBa
 static func __known(repo: DataRepository, state: GameState, cell: int) -> ManorBar:
 	var line := RealmEconomy.line_of(repo, state, cell)
 	var people := int(line.get("people", 0))
-	var worth := worth_of(line)
+	var worth := _worth_of(line)
 	return ManorBar.new(cell, false, ManorFigure.new(people, people), ManorFigure.new(worth, worth))
 
 
 ## The newest credible report on each manor that has one: cell -> letter.
 static func __reports(state: GameState) -> Dictionary[int, Missive]:
 	var out: Dictionary[int, Missive] = {}
-	for m in state.post.missives:
+	for m in MissiveLog.letters(state):
 		if m.column != "credible" or m.subject.kind != MapTarget.Kind.MANOR or m.subject.cell < 0:
 			continue
 		if not out.has(m.subject.cell) or m.id > out[m.subject.cell].id:
@@ -123,4 +123,4 @@ static func words_of(bar: ManorBar) -> Variant:
 
 ## A manor's month in whole gold: ManorEconomy.line_of's tax and goods' worth.
 static func month_of(repo: DataRepository, state: GameState, cell: int) -> int:
-	return worth_of(ManorEconomy.line_of(repo, state, cell, state.tick))
+	return _worth_of(ManorEconomy.line_of(repo, state, cell, state.tick))

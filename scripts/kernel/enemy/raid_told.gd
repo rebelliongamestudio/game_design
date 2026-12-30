@@ -10,6 +10,7 @@ var place_x_m := 0
 var place_y_m := 0
 
 
+## Where it was, in metres.
 func at() -> Vector2i:
 	return Vector2i(place_x_m, place_y_m)
 

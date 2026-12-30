@@ -4,7 +4,7 @@ extends StateRecord
 ## crossed the border.
 ## The save calls the kind `type`.
 
-const ADVANCE := "host_advance"
+const _ADVANCE := "host_advance"
 const TURN := "host_mode"
 const FOOD := "host_food"
 
@@ -14,6 +14,7 @@ var host := ""
 var day := 0
 
 
+## As the save and the day's journal keep it.
 func to_dict() -> Dictionary:
 	var row := super()
 	row["type"] = row["kind"]
@@ -21,6 +22,7 @@ func to_dict() -> Dictionary:
 	return row
 
 
+## Takes the fields of the saved row `d`.
 func read(d: Dictionary) -> void:
 	var row := d.duplicate()
 	row["kind"] = d.get("type", "")
@@ -39,6 +41,7 @@ static func of_kind(p_kind: String) -> HostNews:
 	return news
 
 
+## A piece of news of the kind `p_kind` about `p_host`; its own fields are the caller's to fill in.
 static func of(p_kind: String, p_host: String, p_day: int) -> HostNews:
 	var news := of_kind(p_kind)
 	news.host = p_host
@@ -46,6 +49,7 @@ static func of(p_kind: String, p_host: String, p_day: int) -> HostNews:
 	return news
 
 
+## The news of the saved `rows`, in their order.
 static func of_rows(rows: Array) -> Array[HostNews]:
 	var out: Array[HostNews] = []
 	for row: Dictionary in rows:
@@ -60,7 +64,7 @@ class Turn:
 	extends HostNews
 	## The causes that are noted: what the king knows already, for he was there.
 	const TERMS := "terms"         ## its commander agreed to it (BattleEnvoys)
-	const WAR_OVER := "war_over"   ## the revolt is over (Revolts.end)
+	const WAR_OVER := "war_over"   ## the revolt is over (Revolts._end)
 
 	var mode := ""
 	var why := ""

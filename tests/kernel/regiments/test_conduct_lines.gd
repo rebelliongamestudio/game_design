@@ -22,10 +22,10 @@ func before_each() -> void:
 	foreign = H.foreign_province(repo, state)
 	for t in range(0, 12):
 		state.tick = t
-		if Forage.season_permille(repo, state) == 1000:
+		if Forage._season_permille(repo, state) == 1000:
 			break
 	state.day = 1
-	state.forage_stripped.clear()
+	SuiteData.grow_again(state)
 	state.army.grievance.clear()
 	H.set_food(repo, foreign, 100)
 	H.set_food(repo, home, 100)
@@ -79,7 +79,7 @@ func test_word_of_at_its_thresholds() -> void:
 	# a day is (3000 x (1000 - stripped) / 1000) / 30 of a full 100: x10 per mille
 	var cases := {0: "rich", 250: "rich", 251: "fair", 600: "fair", 601: "thin", 990: "thin", 999: "stripped", 1000: "stripped"}
 	for x: int in cases:
-		state.forage_stripped[foreign] = x
+		state.land.strip_to(foreign, x)
 		assert_eq(Forage.word_of(repo, state, foreign), cases[x], "stripped %d" % x)
 
 
@@ -92,7 +92,7 @@ func test_word_of_winter_is_thin() -> void:
 	# winter 300 per mille of a full day: 30 of 100
 	for t in range(0, 12):
 		state.tick = t
-		if Forage.season_permille(repo, state) == int(repo.bal("forage_winter_permille")):
+		if Forage._season_permille(repo, state) == int(repo.bal("forage_winter_permille")):
 			break
 	assert_eq(Forage.word_of(repo, state, foreign), "thin")
 
@@ -105,11 +105,11 @@ func test_stripped_bare_list() -> void:
 	var a := String(codes[0])
 	var b := String(codes[1])
 	var c := String(codes[2])
-	state.forage_stripped[c] = 901
-	state.forage_stripped[a] = 1000
-	state.forage_stripped[b] = 900   # at the line is not past it
+	state.land.strip_to(c, 901)
+	state.land.strip_to(a, 1000)
+	state.land.strip_to(b, 900)   # at the line is not past it
 	assert_eq(Forage.stripped_bare(repo, state), [a, c] if a < c else [c, a])
-	state.forage_stripped.clear()
+	SuiteData.grow_again(state)
 	assert_eq(Forage.stripped_bare(repo, state), [])
 
 
@@ -123,7 +123,7 @@ func test_the_intel_ink_names_a_stripped_province() -> void:
 		for sh: Dictionary in WarSheets.series(repo):
 			if (sh["rect"] as Rect2).has_point(c):
 				sheet = sh
-				state.forage_stripped[p] = 950
+				state.land.strip_to(p, 950)
 				break
 		if not sheet.is_empty():
 			break
@@ -132,7 +132,7 @@ func test_the_intel_ink_names_a_stripped_province() -> void:
 	assert_gte((ink["stripped"] as Array).size(), 1)
 	var names: Array = (ink["stripped"] as Array).map(func(x: Dictionary) -> String: return String(x["text"]))
 	assert_has(names, String(TranslationServer.translate("conduct.ink_stripped")))
-	state.forage_stripped.clear()
+	SuiteData.grow_again(state)
 	assert_eq((WarIntelInk.strokes(repo, NameAnswers.of(repo, state), SuiteData.war_room(repo, state), SuiteData.land(repo, state), _letters(), sheet, 1024)["stripped"] as Array).size(), 0)
 
 
@@ -210,7 +210,7 @@ func test_slip_in_enemy_land() -> void:
 	H.set_stance(repo, state, state.land.realm_of(foreign), "Enemy")
 	assert_eq(Forage.land_kind(repo, state, foreign), Forage.ENEMY)
 	assert_has(_slip(foreign, ""), Msg.make("conduct.slip_forage", {"word": "rich", "day": 100}))
-	state.forage_stripped[foreign] = 500   # c = 1500, 50 a day, 500 per mille: fair
+	state.land.strip_to(foreign, 500)   # c = 1500, 50 a day, 500 per mille: fair
 	assert_has(_slip(foreign, ""), Msg.make("conduct.slip_forage", {"word": "fair", "day": 50}))
 
 
@@ -231,7 +231,7 @@ func test_slip_with_a_unit_chosen() -> void:
 	for c: String in state.regiments:
 		Regiment.edit_of(state, c).supplies = 0
 	# a host whose need is far above the 100 a day: the whole day is its share
-	var row := Unit.edit_of(state, code)
+	var row := state.force.unit_to_write(code)
 	for arm: String in repo.arms:
 		row.set_men(arm, 0)
 	row.infantry = 900
@@ -239,7 +239,7 @@ func test_slip_with_a_unit_chosen() -> void:
 	assert_true(Personnel.replace(repo, state, code, 900).is_ok())
 	var use := ArmyStores.supply_use(repo, Units.row(repo, code, state), state)
 	assert_gt(Forage.need_of(repo, state, code), 100)
-	assert_eq(Forage.cut_permille(repo, state, code), 1000)
+	assert_eq(Forage._cut_permille(repo, state, code), 1000)
 	@warning_ignore("integer_division")
 	var m := use / Calendar.DAYS_PER_TICK
 	assert_has(_slip(foreign, code), Msg.make("conduct.slip_feeds", {"got": 100, "use": m}))

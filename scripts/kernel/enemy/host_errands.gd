@@ -2,7 +2,7 @@ class_name HostErrands
 extends RefCounted
 ## The columns of a host that go about its food instead of its war: a party that opens the road again where the crown
 ## has cut it (HostRoad.cut), and foragers once it is hungry (HostHunger). A fight comes before either
-## (EnemyAnswer.called), either before the host's target (EnemyAi.march_host).
+## (EnemyAnswer.called), either before the host's target (EnemyAi._march_host).
 ##
 ## The column its wagons go to never leaves, nor do those that keep the town the host lies before or holds. Nothing of it
 ## is saved: who goes is worked out from where everybody stands, by code and distance alone, so the same
@@ -10,16 +10,16 @@ extends RefCounted
 
 
 ## Where each column of `host` that is on an errand marches today, in metres.
-static func of_day(repo: DataRepository, state: GameState, host: String) -> Dictionary[String, Vector2i]:
+static func _of_day(repo: DataRepository, state: GameState, host: String) -> Dictionary[String, Vector2i]:
 	var out: Dictionary[String, Vector2i] = {}
 	var record := EnemyHost.of(state, host)
 	if record == null or not record.mode in EnemyHost.TARGETING or not HostRoad.has_one(repo, state, host):
 		return out
-	for code in road_party(repo, state, host):
+	for code in _road_party(repo, state, host):
 		out[code] = state.regiments[state.enemy.mind_of(host).cut.by].at()
 	if record.hunger != "":
-		var ground := foraging_ground(repo, state, host)
-		for code in foragers(repo, state, host):
+		var ground := _foraging_ground(repo, state, host)
+		for code in _foragers(repo, state, host):
 			if ground != CampSlots.NONE and not out.has(code):
 				out[code] = ground
 	return out
@@ -27,7 +27,7 @@ static func of_day(repo: DataRepository, state: GameState, host: String) -> Dict
 
 ## Whether `code` has come to where its errand sends it: it stands, in contact with that place or in the province it is
 ## to live off.
-static func is_there(repo: DataRepository, state: GameState, code: String, to: Vector2i) -> bool:
+static func _is_there(repo: DataRepository, state: GameState, code: String, to: Vector2i) -> bool:
 	var column := state.foes[code]
 	if column.order == ArmySystem.ORDER_MARCH:
 		return false
@@ -42,7 +42,7 @@ static func is_there(repo: DataRepository, state: GameState, code: String, to: V
 ## would take the fight with (EnemyAnswer.engages). None where all it can spare would not do, on half rations, and none
 ## against men behind a town's walls: that is a siege, not an errand. Once its men are at them the party has gone, and
 ## whom they still need the fight calls (EnemyAnswer.called). Its carters have told him who stands there.
-static func road_party(repo: DataRepository, state: GameState, host: String) -> Array[String]:
+static func _road_party(repo: DataRepository, state: GameState, host: String) -> Array[String]:
 	var out: Array[String] = []
 	var cut := state.enemy.mind_of(host).cut
 	if cut == null or EnemyHost.of(state, host).is_weak() or not state.regiments.has(cut.by):
@@ -64,7 +64,7 @@ static func road_party(repo: DataRepository, state: GameState, host: String) -> 
 
 
 ## Half the columns `host` can spare, in code order.
-static func foragers(repo: DataRepository, state: GameState, host: String) -> Array[String]:
+static func _foragers(repo: DataRepository, state: GameState, host: String) -> Array[String]:
 	var free := __free(repo, state, host)
 	free.sort()
 	var out: Array[String] = []
@@ -76,14 +76,14 @@ static func foragers(repo: DataRepository, state: GameState, host: String) -> Ar
 ## Where its foragers go, in metres: of the `host_forage_provinces` of the crown's nearest to the column its wagons go to,
 ## not counting the one that column stands in and eats bare itself, the one with the most to give, and there the manor
 ## nearest to it that no town reaches. CampSlots.NONE where there is none.
-static func foraging_ground(repo: DataRepository, state: GameState, host: String) -> Vector2i:
+static func _foraging_ground(repo: DataRepository, state: GameState, host: String) -> Vector2i:
 	var lead := HostRoad.lead_of(repo, state, host)
 	if lead == "":
 		return CampSlots.NONE
 	var here := state.foes[lead].at()
 	# the search goes over every manor of the realm, and a host is sent on several times a day
 	var kept := StateCache.of(state, &"host_errands")
-	var key := [repo.get_instance_id(), here, state.absolute_day(), hash(state.forage_stripped),
+	var key := [repo.get_instance_id(), here, state.absolute_day(), state.land.forage_revision,
 		state.land.tree_revision]
 	if kept.get("key") != key:
 		kept["key"] = key

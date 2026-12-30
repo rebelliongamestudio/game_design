@@ -14,18 +14,18 @@ func before_each() -> void:
 	s = SuiteData.campaign(data, 42)
 	cell = int(s.land.manors_of(MapManors.home_province(data, s))[0])
 	ManorBuildings.build(data, s, cell, ManorBuildings.WORKSHOP, "a test workshop")
-	s.metrics["lord_civil"] = 100.0
+	s.realm.lord_civil = 100.0
 	# the supply lines are the regiments' own: the first land regiment
 	# runs one
 	var code := _first_land()
 	assert_ne(code, "", "a field unit has a reachable, unblocked rear supply town")
 	var town := _supply_town(code)
 	assert_ne(town, "")
-	s.march.set_line(code, SupplyLines.new_record(town, 1000, 1))
+	s.march.set_line(code, SupplyLines._new_record(town, 1000, 1))
 	s.march.line_to_write(code).state = SupplyLines.FLOWING
 
 func _govern(seat: String, skill: String, value: int, traits: Array) -> Character:
-	var c: Character = s.characters[String(s.council[seat])]
+	var c := Character.edit_of(s, String(s.people.council[seat]))
 	c.skills[skill] = value
 	c.opinion = 50
 	c.traits = traits
@@ -101,7 +101,7 @@ func test_a_venal_steward_skims_the_workshops_and_reports_them_whole() -> void:
 	var lines := WorkshopSystem.settle_month(data, s)
 	assert_eq(lines[1].to_dict(), {"metric": "lord_strategic", "delta": 23,
 		"reason": Msg.make("world.reason.war_workshops_make")}, "the lord's stores take only what reached them")
-	assert_eq(s.skims[st.id], {"workshop": 5}, "kept under the flow he skimmed")
+	assert_eq(s.realm.skims[st.id].to_dict(), {"workshop": 5}, "kept under the flow he skimmed")
 	WorkshopSystem.settle_month(data, s)
 	assert_eq(Governance.skimmed_on(s, st.id, "workshop"), 10, "a skim adds up month on month")
 
@@ -115,7 +115,7 @@ func test_a_clumsy_steward_makes_less_and_says_so() -> void:
 	assert_eq(int(row["claimed"]), 23)
 	assert_eq(int(row["skimmed"]), 0)
 	WorkshopSystem.settle_month(data, s)
-	assert_false(s.skims.has(st.id), "an honest man skims nothing")
+	assert_false(s.realm.skims.has(st.id), "an honest man skims nothing")
 
 ## Integrity 20 < gov_skim_integrity_below 30, no trait: skims 100‰.
 ## made 28 (skill 16); skimmed = 28 × 100 / 1000 = 2.8 → 2.
@@ -130,13 +130,13 @@ func test_a_man_of_low_integrity_skims_less() -> void:
 ## An empty seat: nobody governs, efficiency min_permille 600.
 ## made = 40 × 700 × 600 / 10⁶ = 16.8 → 16; nobody's purse is kept.
 func test_an_ungoverned_workshop_runs_at_the_floor_and_skims_for_nobody() -> void:
-	s.council["steward"] = ""
+	s.people.fill_seat("steward", "")
 	var row: Dictionary = WorkshopSystem.plan(data, s)[0]
 	assert_eq(String(row["governor"]), "")
 	assert_eq(int(row["made"]), 16)
 	assert_eq(int(row["skimmed"]), 0)
 	WorkshopSystem.settle_month(data, s)
-	assert_false(s.skims.has(""))
+	assert_false(s.realm.skims.has(""))
 
 ## Supply: skimmed = the draw × 200 / 1000; the town gives the full draw,
 ## less reaches the ranks than he reports (the claim as if nothing were skimmed).
@@ -174,7 +174,7 @@ func test_an_honest_able_marshal_delivers_what_he_says() -> void:
 	assert_gt(int(ln.m_drawn), 0)
 	assert_eq(int(ln.m_skim), 0)
 	assert_eq(int(ln.m_arrived), int(ln.m_claimed))
-	assert_false(s.skims.has(m.id))
+	assert_false(s.realm.skims.has(m.id))
 
 ## A clumsy marshal (skill 4: 850 − 80 = 770‰) takes more from the towns for the same
 ## load, and says so: the claim carries his efficiency too.
@@ -182,7 +182,7 @@ func test_a_clumsy_marshal_takes_more_from_the_towns_and_says_so() -> void:
 	_govern("marshal", "sk_admin", 16, [])
 	var able := SupplyRoad.months(data, s)[0]
 	_govern("marshal", "sk_admin", 4, [])
-	s.metrics["strategic"] = 1000000.0
+	s.realm.strategic = 1000000.0
 	for c in s.regiments.keys():
 		Regiment.edit_of(s, c).supplies = 0
 	var month := SupplyRoad.months(data, s)[0]

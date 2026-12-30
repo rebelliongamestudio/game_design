@@ -1,8 +1,8 @@
 class_name PrisonerSystem
 extends RefCounted
 ## Who holds whom. The men stay in the personnel ledger, among their cohort's captives
-## (MilitaryRoster.transition); `state.prisoner_batches` says in whose hands they are, and
-## `state.prisoner_events` that a capture, a handover or a release has been made (CustodyEvent).
+## (MilitaryRoster.transition); `state.force.prisoner_batches` says in whose hands they are, and
+## `state.force.prisoner_events` that a capture, a handover or a release has been made (CustodyEvent).
 
 ## Men to be taken, and who takes them.
 class Capture:
@@ -70,6 +70,9 @@ class Captured:
 
 	var batch_ids: Array[String] = []
 	var men := 0
+	## The loss the houses were charged with for it (FamilyLosses.consume), "" for none, and what each took ill.
+	var mourned := ""
+	var grief: Array[BattleRecord.Grief] = []
 
 
 	static func not_done(why: Variant) -> Captured:
@@ -124,7 +127,8 @@ static func allocate(receivers: Dictionary[String, int], count: int) -> Dictiona
 	return out
 
 
-static func capture(repo: DataRepository, state: GameState, taking: Capture) -> Captured:
+## Those of `taking` become prisoners. `battle`: the one they are taken in (BattleCaptives._take), null off any field.
+static func capture(repo: DataRepository, state: GameState, taking: Capture, battle: Battle = null) -> Captured:
 	var wrong := taking.refusal()
 	if not Msg.is_ok(wrong):
 		return Captured.not_done(wrong)
@@ -137,7 +141,6 @@ static func capture(repo: DataRepository, state: GameState, taking: Capture) -> 
 	for code: String in codes:
 		if not live_holder(repo, state, code):
 			return Captured.not_done(Msg.diag("prisoner_system.receiver_live_land_unit_fit", {"detail": code}))
-	var battle := Battle.by_id(state, taking.battle_id)
 	# Somebody the story still needs is not taken: they get away, out of the war (StoryPeople).
 	var escaped: Array[MenMove.OfCohort] = []
 	var taken: Array[MenMove.OfCohort] = []
@@ -157,7 +160,7 @@ static func capture(repo: DataRepository, state: GameState, taking: Capture) -> 
 	var people: Dictionary[String, String] = {}   # person -> cohort
 	var total := 0
 	for move in taken:
-		var cohort: MilitaryCohort = state.military_cohorts.get(move.cohort_id)
+		var cohort: MilitaryCohort = state.force.military_cohorts.get(move.cohort_id)
 		var refusal := __source_refusal(repo, state, taking, move, cohort)
 		if not Msg.is_ok(refusal):
 			return Captured.not_done(refusal)
@@ -176,7 +179,7 @@ static func capture(repo: DataRepository, state: GameState, taking: Capture) -> 
 		total += move.count
 	var pinned := taking.named_holders.duplicate()
 	for move in escaped:
-		pinned.erase(state.military_cohorts[move.cohort_id].person_id)
+		pinned.erase(state.force.military_cohorts[move.cohort_id].person_id)
 	for person: String in pinned:
 		if not people.has(person) or not taking.receivers.has(pinned[person]):
 			return Captured.not_done(Msg.diag("prisoner_system.named_custody_identify_captured_person"))
@@ -197,7 +200,7 @@ static func capture(repo: DataRepository, state: GameState, taking: Capture) -> 
 	var cohort_ids := sources.keys()
 	cohort_ids.sort()
 	for cohort_id: String in cohort_ids:
-		var cohort: MilitaryCohort = state.military_cohorts[cohort_id]
+		var cohort: MilitaryCohort = state.force.military_cohorts[cohort_id]
 		var source := sources[cohort_id]
 		for code: String in codes:
 			var count := 0
@@ -223,7 +226,7 @@ static func capture(repo: DataRepository, state: GameState, taking: Capture) -> 
 		if not transition.is_ok():
 			return Captured.not_done(transition.error)
 	for move in escaped:
-		var person := state.military_cohorts[move.cohort_id].person_id
+		var person := state.force.military_cohorts[move.cohort_id].person_id
 		var away := MilitaryRoster.transition(repo, state, "prisoner_escape:%s:%s" % [taking.id, person],
 			[MenMove.OfCohort.new(move.cohort_id, move.from, "released", 1)],
 			Msg.make("army.personnel.got_away", {"character": person}))
@@ -233,16 +236,16 @@ static func capture(repo: DataRepository, state: GameState, taking: Capture) -> 
 	var place: Variant = MapManors.field_label(repo, state, battle.town, battle.at()) if battle != null else Msg.make("prisoner.the_field")
 	var loss_id := "capture:" + taking.id
 	var charged := FamilyLosses.consume(repo, state, loss_id, taken, {"place": place, "order": Msg.make("battle.reason.capture")})
-	if charged.is_ok() and battle != null and not battle.book.family_loss_ids.has(loss_id):
-		battle = Battle.edit_of(state, taking.battle_id)
-		battle.book.family_loss_ids.append(loss_id)
-		battle.book.family_changes.append_array(charged.rows)
-	state.prisoner_batches.append_array(batches)
 	var ids: Array[String] = []
 	for batch in batches:
+		state.force.add_batch(batch)
 		ids.append(batch.id)
 	CustodyEvent.file(state, taking.id, request, ids)
-	return __captured(state, taking.id)
+	var captured := __captured(state, taking.id)
+	if charged.is_ok():
+		captured.mourned = loss_id
+		captured.grief = charged.rows
+	return captured
 
 
 ## Why the men of `move` cannot be taken by `taking`; Msg.ok() when they can.
@@ -267,7 +270,7 @@ static func __source_refusal(repo: DataRepository, state: GameState, taking: Cap
 static func __can_be_captive(state: GameState, cohort: MilitaryCohort) -> bool:
 	if not cohort.has_person():
 		return true
-	var character: Character = state.characters.get(cohort.person_id)
+	var character: Character = state.people.characters.get(cohort.person_id)
 	return cohort.person_id != "you" and character != null and character.category != "player" \
 		and cohort.identity == "noble" and cohort.initial == 1
 
@@ -275,7 +278,7 @@ static func __can_be_captive(state: GameState, cohort: MilitaryCohort) -> bool:
 ## What the capture `id` brought in.
 static func __captured(state: GameState, id: String) -> Captured:
 	var captured := Captured.new()
-	captured.batch_ids = state.prisoner_events[id].batch_ids.duplicate()
+	captured.batch_ids = state.force.prisoner_events[id].batch_ids.duplicate()
 	for batch_id in captured.batch_ids:
 		captured.men += PrisonerBatch.find(state, batch_id).initial_count
 	return captured
@@ -291,7 +294,7 @@ static func holder_defeated(repo: DataRepository, state: GameState, holder: Stri
 			codes.append(code)
 	codes.sort()
 	var held: Array[String] = []
-	for batch in state.prisoner_batches:
+	for batch in state.force.prisoner_batches:
 		if batch.held_by(holder):
 			held.append(batch.id)
 	held.sort()
@@ -307,10 +310,10 @@ static func holder_defeated(repo: DataRepository, state: GameState, holder: Stri
 	var in_source: Dictionary[String, int] = {}
 	for id in held:
 		var batch := PrisonerBatch.find(state, id)
-		if batch.held() <= 0 or not state.military_cohorts.has(batch.source_cohort):
+		if batch.held() <= 0 or not state.force.military_cohorts.has(batch.source_cohort):
 			return Answer.refused(Msg.diag("prisoner_system.held_prisoner_batch_no_valid"))
 		in_source[batch.source_cohort] = in_source.get(batch.source_cohort, 0) + batch.held()
-		if in_source[batch.source_cohort] > state.military_cohorts[batch.source_cohort].captured_current:
+		if in_source[batch.source_cohort] > state.force.military_cohorts[batch.source_cohort].captured_current:
 			return Answer.refused(Msg.diag("prisoner_system.held_prisoner_batches_exceed_captured"))
 	for code in codes:
 		if code == holder or not live_holder(repo, state, code):
@@ -335,7 +338,7 @@ static func holder_defeated(repo: DataRepository, state: GameState, holder: Stri
 		if not transition.is_ok():
 			return transition
 	for id in held:
-		var batch := PrisonerBatch.edit_of(state, id)
+		var batch := state.force.batch_to_write(id)
 		if id in rescued:
 			batch.set_free(reason)
 		else:
@@ -363,7 +366,7 @@ static func release(repo: DataRepository, state: GameState, event_id: String, se
 	if not transition.is_ok():
 		return transition
 	for some in selections:
-		PrisonerBatch.edit_of(state, some.batch_id).send_home(some, reason)
+		state.force.batch_to_write(some.batch_id).send_home(some, reason)
 	CustodyEvent.file(state, event_id, request, batch_ids)
 	return Answer.new()
 
@@ -372,10 +375,10 @@ static func release(repo: DataRepository, state: GameState, event_id: String, se
 ## holds of it, go free. What a third side holds of it stays held.
 static func make_peace(repo: DataRepository, state: GameState, code: String, realm: String, reason: Variant) -> Answer:
 	var out: Array[PrisonerBatch.Selection] = []
-	for batch in state.prisoner_batches:
+	for batch in state.force.prisoner_batches:
 		if not batch.is_held():
 			continue
-		var place: MilitaryCohort = state.military_cohorts.get(batch.source_cohort)
+		var place: MilitaryCohort = state.force.military_cohorts.get(batch.source_cohort)
 		if (batch.holder_code == code and batch.origin_realm == realm) \
 				or (place != null and place.unit_code == code and Units.realm_of(repo, batch.holder_code, state) == realm):
 			var some := PrisonerBatch.Selection.new()
@@ -394,19 +397,19 @@ static func make_peace(repo: DataRepository, state: GameState, code: String, rea
 ## it in the step that kills him (MilitaryRoster.person_died). `reason`: of the
 ## death; null keeps the batch's own.
 static func close_dead(state: GameState, reason: Variant = null) -> void:
-	for batch in state.prisoner_batches:
+	for batch in state.force.prisoner_batches:
 		if not batch.is_held() or batch.named_ids.is_empty():
 			continue
-		var place: MilitaryCohort = state.military_cohorts.get(batch.source_cohort)
+		var place: MilitaryCohort = state.force.military_cohorts.get(batch.source_cohort)
 		if place != null and place.dead > 0:
-			PrisonerBatch.edit_of(state, batch.id).died(reason)
+			state.force.batch_to_write(batch.id).died(reason)
 
 
 static func held_counts(state: GameState, holder: String) -> Held:
 	var counts := Held.new()
 	if state == null:
 		return counts
-	for batch in state.prisoner_batches:
+	for batch in state.force.prisoner_batches:
 		if batch.held_by(holder):
 			counts.commoners += batch.commoners
 			counts.nobles += batch.nobles
@@ -417,7 +420,7 @@ static func held_counts(state: GameState, holder: String) -> Held:
 ## What became of the prisoners `holder` lost with its last fit man or as it stood down.
 static func given_up(state: GameState, holder: String) -> GivenUp:
 	var out := GivenUp.new()
-	for event: CustodyEvent in state.prisoner_events.values():
+	for event: CustodyEvent in state.force.prisoner_events.values():
 		var lost := event.handover
 		if lost == null or lost.holder != holder or lost.released + lost.transferred == 0:
 			continue
@@ -426,16 +429,16 @@ static func given_up(state: GameState, holder: String) -> GivenUp:
 	return out
 
 
-## Noncombat losses have no battlefield controller to inherit custody.
-static func settle_unguarded(repo: DataRepository, state: GameState) -> Answer:
+## Noncombat losses have no battlefield controller to inherit custody. `fighters`: the units in a battle, as keys.
+static func settle_unguarded(repo: DataRepository, state: GameState, fighters: Dictionary[String, int]) -> Answer:
 	var holders := {}
-	for batch in state.prisoner_batches:
+	for batch in state.force.prisoner_batches:
 		if batch.is_held():
 			holders[batch.holder_code] = true
 	var codes := holders.keys()
 	codes.sort()
 	for code: String in codes:
-		if MilitaryRoster.fit(state, code) > 0 or Battle.of(state, code) != null:
+		if MilitaryRoster.fit(state, code) > 0 or fighters.has(code):
 			continue
 		var result := holder_defeated(repo, state, code, [], "unguarded:%d:%s" % [state.absolute_day(), code])
 		if not result.is_ok():

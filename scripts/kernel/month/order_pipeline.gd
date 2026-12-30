@@ -30,7 +30,7 @@ static func apply_order(data: DataRepository, state: GameState, engine: TickEngi
 	for req in answer.actions:
 		if req.action_code == "EVENT_CHOICE":
 			var answered: OrderOutcome.OfEvent = null
-			if answer.event_id == PendingEvent.id_of(state.court.pending_event):   # another may have taken its place since
+			if answer.event_id == PendingEvent.id_of(PendingEvent.waiting(state)):   # another may have taken its place since
 				answered = AnswerOrders.answer(engine.events, engine.actions, state, String(req.params.get("choice_id", "")))
 			if answered == null:
 				done.rejected.append(OrderOutcome.refused(req.action_code, Msg.make("order.refused.no_choice_awaits")))
@@ -44,7 +44,7 @@ static func apply_order(data: DataRepository, state: GameState, engine: TickEngi
 			done.executed.append(engine.actions.execute(req, state))
 	for impact in answer.world:
 		var out := WorldLedger.apply(data, state, impact.path, impact.delta,
-			Msg.model(impact.reason), source, true)   # the model's words, as written (I18N.md §6)
+			Msg.model(impact.reason), source, true, MilitaryCohort.held_at(data, state, impact.path))   # the model's words, as written (I18N.md §6)
 		if out.moved():
 			done.world_effects.append(out)
 		else:
@@ -82,4 +82,4 @@ static func describe_effects(effects: Array[Effect], data: DataRepository) -> Di
 	return Msg.make("court.effects", {"items": parts})
 
 static func _name(state: GameState, id: String) -> String:
-	return (state.characters[id] as Character).display_name if state.characters.has(id) else id
+	return (state.people.characters[id] as Character).display_name if state.people.characters.has(id) else id

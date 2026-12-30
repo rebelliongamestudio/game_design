@@ -14,7 +14,7 @@ static func can_besiege(repo: DataRepository, state: GameState, realm: String, t
 ## Why nobody can be sent to besiege `town`, a town of a realm we are at war with: the crown has no report
 ## of it, with the spy on his way to it when there is one; Msg.ok() when it can be.
 static func unknown_refusal(repo: DataRepository, state: GameState, town: String) -> Dictionary:
-	if ArmyTasks.known_town(repo, state, town):
+	if ArmyTasks._known_town(repo, state, town):
 		return Msg.ok()
 	var spy := CourierSystem.spy_bound_for(repo, state, repo.burgs[town].at)
 	if spy != null:
@@ -36,7 +36,7 @@ static func tasks_at(state: GameState, town: String) -> Array[ArmyTask]:
 	var out: Array[ArmyTask] = []
 	for task in state.army.army_tasks:
 		if task.live_units().any(func(code: String) -> bool:
-				return ArmyTasks.besieging(state, code) == town and ArmyTasks.current(state, code) == task):
+				return ArmyTasks._besieging(state, code) == town and ArmyTasks._current(state, code) == task):
 			out.append(task)
 	return out
 
@@ -44,26 +44,26 @@ static func tasks_at(state: GameState, town: String) -> Array[ArmyTask]:
 ## The crown's records follow its orders: a unit whose newest order is no longer to besiege the town
 ## (recalled, sent elsewhere, gone) is in the siege no more, and one whose order is joins it, from the
 ## day the first of them has camped at the town, while the rest still march.
-static func muster(repo: DataRepository, state: GameState) -> void:
+static func _muster(repo: DataRepository, state: GameState) -> void:
 	if state.army.army_tasks.is_empty():
 		return
 	var ordered: Dictionary[String, Array] = {}   # town -> the units told to besiege it, code order
 	var codes: Array = state.regiments.keys()
 	codes.sort()
 	for code: String in codes:
-		var town := ArmyTasks.besieging(state, code)
+		var town := ArmyTasks._besieging(state, code)
 		if town != "":
 			ordered.get_or_add(town, []).append(code)
 	var player := repo.resolve_realm("player_realm")
-	for id: String in state.sieges.keys():
-		var rec: Siege = state.sieges[id]
+	for id in Siege.ids(state):
+		var rec := Siege.by_id(state, id)
 		if rec.attacker != player or ArmyTask.find(state, rec.task_id) == null:
 			continue
 		var told: Array = ordered.get(rec.town, [])
 		var gone := rec.units.filter(func(code: String) -> bool: return not code in told)
 		if not gone.is_empty():
 			CampSystem.siege_over(repo, state, gone)
-			Siege.edit_of(state, id).keep_units(told)
+			Siege.keep_units(state, id, told)
 	var towns := ordered.keys()
 	towns.sort()
 	for town: String in towns:
@@ -73,13 +73,13 @@ static func muster(repo: DataRepository, state: GameState) -> void:
 				or (rec == null and not told.any(func(code: String) -> bool: return SiegeGround.deployed_at(repo, state, code, town))) \
 				or (rec != null and told.all(func(code: String) -> bool: return code in rec.units)):
 			continue
-		var opened := SiegeOpening.open_units(repo, state, town, player, told, ArmyTasks.current(state, String(told[0])).id)
+		var opened := SiegeOpening.open_units(repo, state, town, player, told, ArmyTasks._current(state, String(told[0])).id)
 		assert(opened != "")
 
 
 ## The day of `code` under `task`, whose newest order to it is to besiege `town`; both are taken to
 ## write. In a battle, or leaving one, it does nothing for the siege.
-static func day(repo: DataRepository, state: GameState, task: ArmyTask, code: String, town: String) -> void:
+static func _day(repo: DataRepository, state: GameState, task: ArmyTask, code: String, town: String) -> void:
 	var member := task.units[code]
 	if member.phase in [ArmyTask.Member.DONE, ArmyTask.Member.FAILED]:
 		return
@@ -93,7 +93,7 @@ static func day(repo: DataRepository, state: GameState, task: ArmyTask, code: St
 		return
 	var rec := Siege.at_town(state, town)
 	if rec != null and rec.attacker != repo.resolve_realm("player_realm"):
-		ArmyTasks.stop_travel(state, code)
+		ArmyTasks._stop_travel(state, code)
 		__say(member, ArmyTask.Member.FAILED, Msg.make("army.task.siege_anothers", {"town": town}))
 		return
 	var to := MapManors.town_point_m(repo, town)
@@ -109,7 +109,7 @@ static func day(repo: DataRepository, state: GameState, task: ArmyTask, code: St
 		return
 	var camp := __camp_for(repo, state, task, code, entry, town)
 	if camp == CampSlots.NONE:
-		ArmyTasks.stop_travel(state, code)
+		ArmyTasks._stop_travel(state, code)
 		__say(member, ArmyTask.Member.FAILED, Msg.make("army.task.siege_unreachable", {"town": town}))
 		return
 	if __kept_out_by_a_fellow(repo, state, entry, town):
@@ -123,10 +123,10 @@ static func day(repo: DataRepository, state: GameState, task: ArmyTask, code: St
 
 ## Whether the unit was halted on the road by one that already besieges `town`: where a town has a
 ## single road, the first camp on it would keep all who come after out of the siege. It takes its camp
-## round the town then, as a host's column does (ArmyMarch.spread_foe).
+## round the town then, as a host's column does (ArmyMarch._spread_foe).
 static func __kept_out_by_a_fellow(repo: DataRepository, state: GameState, entry: Regiment, town: String) -> bool:
 	var before := entry.march.halted_by
-	return entry.order == ArmySystem.ORDER_GARRISON and before != "" and ArmyTasks.besieging(state, before) == town \
+	return entry.order == ArmySystem.ORDER_GARRISON and before != "" and ArmyTasks._besieging(state, before) == town \
 		and SiegeGround.deployed_at(repo, state, before, town)
 
 
@@ -135,7 +135,7 @@ static func __kept_out_by_a_fellow(repo: DataRepository, state: GameState, entry
 static func __end(repo: DataRepository, state: GameState, task: ArmyTask, code: String, town: String) -> void:
 	var player := repo.resolve_realm("player_realm")
 	if not ArmySeats.holds(repo, state, player, town):
-		ArmyTasks.stop_travel(state, code)
+		ArmyTasks._stop_travel(state, code)
 		__say(task.units[code], ArmyTask.Member.DONE, Msg.make("army.task.siege_over", {"town": town}))
 		return
 	Regiment.edit_of(state, code).march.unset("travel_task_id")

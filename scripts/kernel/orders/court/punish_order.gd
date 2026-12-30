@@ -20,7 +20,7 @@ func carry_out() -> void:
 	if __mode() != Punishments.REPRIMAND:
 		__take_away(request.target, __mode())
 		return
-	(state.characters[request.target] as Character).change_opinion(int(data.bal("punish_opinion")),
+	Character.edit_of(state, request.target).change_opinion(int(data.bal("punish_opinion")),
 		Msg.make("opinion.reason.reprimanded"), state.tick)
 
 
@@ -37,7 +37,7 @@ func __removal_refusal(who: String) -> Dictionary:
 		return Msg.make("order.refused.punish_out_of_reach", {"character": who})
 	if MilitaryIndex.is_captive(state, who):
 		return Msg.make("order.refused.punish_captive", {"character": who})
-	var seat := (state.characters[who] as Character).seat
+	var seat := state.people.seat_of(who)
 	if seat != "" and not data.candidates.any(func(row: SeatCandidate) -> bool: return row.seat == seat):
 		return Msg.make("order.refused.punish_no_successor", {"character": who, "seat": seat})
 	if StoryPeople.needed(state, who):
@@ -45,8 +45,8 @@ func __removal_refusal(who: String) -> Dictionary:
 			return Msg.make("order.refused.punish_unsettled", {"character": who})
 		if FactionSystem.known_of(data, state, who).is_empty():
 			return Msg.make("order.refused.punish_no_faction", {"character": who})
-	for id: String in MilitaryIndex.cohorts_of(state, who):
-		var place := state.military_cohorts[id]
+	for id: String in state.force.cohorts_of(who):
+		var place := state.force.military_cohorts[id]
 		if place.fit + place.wounded > 0 and HouseLevies.engaged(data, state, place.unit_code):
 			return Msg.make("order.refused.punish_engaged", {"character": who, "regiment": place.unit_code})
 	return Msg.ok()
@@ -56,9 +56,9 @@ func __take_away(who: String, mode: String) -> void:
 	var legitimacy := Punishments.legitimacy_of(data, state, who, mode)   # before he is out of his faction
 	var why := Msg.make("outcome.council.shown_why" if Punishments.is_proven(data, state, who) else "outcome.council.gave_no_reason", {"character": who})
 	var jailed := mode == Punishments.IMPRISON
-	Deeds.note(state, Deeds.IMPRISONED if jailed else Deeds.EXILED, who, (state.characters[who] as Character).seat)
+	Deeds.note(state, Deeds.IMPRISONED if jailed else Deeds.EXILED, who, state.people.seat_of(who))
 	__remove(who, Msg.make("army.personnel.imprisoned" if jailed else "army.personnel.exiled"))
-	var person: Character = state.characters[who]
+	var person := Character.edit_of(state, who)
 	person.hold(jailed)
 	person.change_opinion(int(data.bal(mode + "_opinion")), Msg.make("opinion.reason.imprisoned" if jailed else "opinion.reason.exiled"), state.tick)
 	if jailed:
@@ -97,5 +97,5 @@ func __leave_feud(who: String, reason: Dictionary) -> void:
 		tie.move(minf(0.0, data.bal("feud_tie") - tie.sentiment), reason, state.tick)
 		tie.become(Tie.FEUD, tie.sentiment)
 		var line := OpinionDrift.move(state, id, int(data.bal("feud_opinion")), reason)
-		if id in state.council.values():
+		if id in state.people.council.values():
 			effects.append(line)

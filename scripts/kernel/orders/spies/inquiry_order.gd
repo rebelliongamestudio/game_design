@@ -13,8 +13,9 @@ func refusal(_fee: float) -> Dictionary:
 	var spymaster := Inquiries.spymaster_of(state)
 	if spymaster == "":
 		return Msg.make("order.refused.inquiry_no_spymaster")
-	if state.court.inquiry != null:
-		return Msg.make("order.refused.inquiry_under_way", {"character": state.court.inquiry.who})
+	var under_way := Inquiry.under_way(state)
+	if under_way != null:
+		return Msg.make("order.refused.inquiry_under_way", {"character": under_way.who})
 	if who == __KING:
 		return Msg.make("order.refused.inquiry_king")
 	if who == spymaster:
@@ -25,5 +26,5 @@ func refusal(_fee: float) -> Dictionary:
 
 
 func carry_out() -> void:
-	state.court.begin_inquiry(Inquiry.of(request.target, state.absolute_day() + int(data.bal("inquiry_days"))))
+	Inquiries.begin(data, state, request.target)
 	note("intel", Inquiries.begun(state))

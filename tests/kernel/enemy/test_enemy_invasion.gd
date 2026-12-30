@@ -156,7 +156,7 @@ func test_scout_report_names_a_credible_estimate() -> void:
 			cols += 1
 			men += ArmySystem.headcount(repo, Units.row(repo, String(c))) - int(e.dead)
 	assert_gt(men, 0)
-	var r := SpySystem.report(repo, s, at, 999, 0)
+	var r := SpySystem._report(repo, s, at, 999, 0)
 	assert_eq(r.column, "credible", "a good spy's report is credible")
 	var facts := {}
 	for f: Missive.Fact in r.facts:
@@ -181,7 +181,7 @@ func test_scout_report_names_a_credible_estimate() -> void:
 		var p := MapCoords.metres_to_pack(repo, Vector2i(int(e.x_m), int(e.y_m)))
 		near_any = near_any or p.distance_to(far) * float(MapCoords.metres_per_pack_px(repo)) <= float(reach)
 	if not near_any:
-		var keys: Array = SpySystem.report(repo, s, far, 999, 0).facts.map(
+		var keys: Array = SpySystem._report(repo, s, far, 999, 0).facts.map(
 			func(f: Missive.Fact) -> String: return f.key)
 		assert_false("foe_columns" in keys, "no foe in reach, no foe fact")
 
@@ -298,7 +298,7 @@ func test_invasion_runs_headless_for_thirty_five_days() -> void:
 	_floats_in(StateRecord.save_table(s.foes), "foes", floats)
 	_floats_in(StateRecord.save_table(s.force.hosts), "hosts", floats)
 	_floats_in(StateRecord.save_table(s.enemy.minds), "minds", floats)
-	_floats_in(s.battles, "battles", floats)
+	_floats_in(s.battle.battles, "battles", floats)
 	assert_eq(floats, [], "no float in the foes, the minds or the battles")
 	gut.p("invasion: modes %s, targets %s, battles %d, moved %d" % [modes.keys(), seen["targets"],
 		_letters(s, "battle").size(), moved])
@@ -328,13 +328,13 @@ func test_the_minds_and_their_letters_draw_no_random_number() -> void:
 		s.day = d
 		var before: Dictionary = s.rng.to_dict()
 		var ev := Play.hosts_tell(s, EnemyAi.step_day.bind(repo, s))
-		ev.append_array(Play.hosts_tell(s, EnemyAi.think_day.bind(repo, s)))
+		ev.append_array(Play.hosts_tell(s, EnemyAi._think_day.bind(repo, s)))
 		var letters: Array = EnemyAi.warnings(repo, s)
 		letters.append(MissiveWriter.host_news(repo, s, ev))
 		events += ev.size()
 		if s.rng.to_dict() != before:
 			drawn.append(d)
-		ArmyMarch.march_day(repo, s)
+		ArmyMarch._march_day(repo, s)
 	assert_gt(events, 0, "the hosts did something")
 	assert_eq(drawn, [], "no day drew from GameState.rng")
 
@@ -403,7 +403,7 @@ func test_a_garrisoned_target_is_besieged_on_arrival_without_a_battle() -> void:
 		if not siege.is_empty():
 			arrived = today
 			assert_eq(engine.day_battles, [] as Array[BattleNews], "no battle the day deployment begins")
-			assert_eq(s.battles, [], "no assault before SiegeSystem (Task 9)")
+			assert_eq(s.battle.battles, [], "no assault before SiegeSystem (Task 9)")
 			break
 		assert_eq(engine.day_battles, [] as Array[BattleNews], "no battle on the road, day %d" % today)
 	assert_gt(arrived, 0, "the leading columns reached the town and began deployment")
@@ -436,9 +436,9 @@ func test_a_host_that_goes_home_leaves_the_crowns_land() -> void:
 		CampSlots.take(taken, at, CampSlots.unit_radius(repo, reg))
 		Play.place(repo, s, c, at, ArmySystem.ORDER_STANDBY)
 	HostIntent.turn(repo, s, main, EnemyHost.MODE_RETREAT, "test")
-	assert_false(WarBeats.gone(repo, s, main), "it stands on the crown's land")
+	assert_false(WarBeats._gone(repo, s, main), "it stands on the crown's land")
 	_play_through(engine, s, s.absolute_day() + 25)
 	for c: String in ArmySystem.live_regiments(repo, s, main):
 		assert_ne(s.land.realm_of(ArmyTerrain.province_of(repo, s, Units.row(repo, c, s))),
 			repo.resolve_realm("player_realm"), c + " is off the crown's land")
-	assert_true(WarBeats.gone(repo, s, main))
+	assert_true(WarBeats._gone(repo, s, main))

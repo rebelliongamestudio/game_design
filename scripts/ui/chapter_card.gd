@@ -3,18 +3,18 @@ extends Control
 ## A card over the whole window (scenes/screens/chapter_card.tscn): a picture, a title, a
 ## line and one way on. One screen for every card of the chapter: a row of
 ## data/story/chapter_cards.csv (ChapterCards) gives the words and the picture.
-## The card that ends the reign has two ways instead, to the saved reign and to the title, and no key passes it.
+## The card that ends the reign has two ways instead, to the saved reigns and to the title, and no key passes it.
 ## ShellCards opens it and hears its signals.
 
 ## The player went on from the card.
 signal passed(card: String)
-## From the end of the reign: the saved reign, or the title.
+## From the end of the reign: the saved reigns, or the title.
 signal load_asked
 signal title_asked
 
 const ART_DIR := "res://assets/2D/"
 
-## What may stand over the card (the pause menu): while one of these shows, the keys are its.
+## What may stand over the card (the pause menu, the saves): while one of these shows, the keys are its.
 var above: Array[Control] = []
 var __shown: TitleCard
 var __names: NameAnswers

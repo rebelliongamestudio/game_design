@@ -1,5 +1,6 @@
 extends SessionTest
 
+const SavesList := preload("res://tests/ui/saves_list.gd")
 const BattleStage := preload("res://tools/screens/battle_stage.gd")
 
 
@@ -101,9 +102,9 @@ func test_a_town_taken_or_lost_and_a_wars_end_open_the_dialog() -> void:
 		ids.append(st.post.missives[-1].id)
 		ids.append(MissiveLog.add(data, st, MissiveWriter.battle_report(data, st, [], SiegeNews.of_rows([{"kind": "siege_fallen", "host": "main", "town": town,
 			"day": st.absolute_day(), "days": 9, "garrison_out": 1}]))))
-		st.revolt = Revolt.of("half_brother", data.resolve_realm("rebel_realm"), st.absolute_day(), [], town)
-		st.revolt.verdict = Revolt.WON
-		st.revolt.reason = Msg.make("revolt.reason.seat_held")
+		st.realm.rise(Revolt.of("half_brother", data.resolve_realm("rebel_realm"), st.absolute_day(), [], town))
+		st.realm.revolt.verdict = Revolt.WON
+		st.realm.revolt.reason = Msg.make("revolt.reason.seat_held")
 		ids.append(MissiveLog.add(data, st, RealmLetters.revolt_over(data, st)))
 		return ids)
 	session.clock.set_speed(4)
@@ -188,15 +189,14 @@ func test_a_restart_mid_report_clears_the_queue_without_crashing() -> void:
 ## genuinely stale, not just discarded.
 func test_a_load_mid_report_discards_a_stale_id_without_crashing() -> void:
 	var r: GameRoot = await _root()
-	session.run(&"save_campaign", [session.save_path, session.clock.resume_speed])
+	session.run(&"save_campaign", [save_path(), session.clock.resume_speed])
 	var a := _spy_letter()
 	var b := _spy_letter()
 	r.reports.on_new_missives([a, b])
 	assert_true(r.report_popup().visible)
 	assert_eq(r.reports.pending, [b])
 	session.menu_requested.emit()
-	_menu_btn(r, "LoadGame").pressed.emit()   # the letters are unsaved: this asks
-	_menu_btn(r, "LoadGame").pressed.emit()
+	await SavesList.go_on_with(r)
 	await wait_process_frames(2)
 	assert_null(MissiveLog.find(session.kernel.state, b), "the loaded realm never had this letter")
 	assert_false(r.report_popup().visible)
@@ -306,7 +306,7 @@ func _battle_letter(kind: String, battle_id: int, outcome := {"why": "rout_defen
 			"participants": [{"side": "att", "code": "x", "label": "First Foot", "commander": "A", "joined_day": 0}],
 			"outcome": outcome, "quiet": quiet}
 		var told := KingReport.from_dict({"battle_id": battle_id, "day": 1, "details": details})
-		BattleEvents.receive_report(st, told)
+		BattleReports.receive(st, told)
 		var letter := Missive.new(kind, "truth", 1, MapTarget.point(Vector2(500, 300)), "The ford", [])
 		letter.battle = Missive.Fought.of_report(told)
 		return MissiveLog.add(session.kernel.data, st, letter))

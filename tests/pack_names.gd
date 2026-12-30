@@ -20,7 +20,7 @@ static func of(repo: DataRepository, state: GameState) -> Array:
 		out[culture.label.to_lower()] = true
 	for religion: Religion in repo.religions.values():
 		out[religion.label.to_lower()] = true
-	for unit: Unit in state.army_roster.values():
+	for unit: Unit in state.force.army_roster.values():
 		out[unit.label.to_lower()] = true
 	for family: String in repo.house_bindings.values():
 		out[family.to_lower()] = true
@@ -29,11 +29,11 @@ static func of(repo: DataRepository, state: GameState) -> Array:
 	var zh: Translation = load("res://locale/zh.po")
 	var latin := RegEx.create_from_string("[A-Za-z][A-Za-z' \\-]*[A-Za-z]")
 	var lines: Array = []   # the Chinese lines whose Latin parts are names
-	for id: String in state.characters:
+	for id: String in state.people.characters:
 		var person := repo.authored_person(id)
 		if person != null:
 			lines.append(person.words_key + ".display_name")
-		out[(state.characters[id] as Character).family_name.to_lower()] = true
+		out[(state.people.characters[id] as Character).family_name.to_lower()] = true
 	# a hazard zone's label is a name and what it is: only the name stays
 	for zone: HazardZone in repo.zones.values():
 		lines.append(zone.words_key + ".label")

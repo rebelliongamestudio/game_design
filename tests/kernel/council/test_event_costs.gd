@@ -16,7 +16,7 @@ func before_each() -> void:
 ## A campaign with the choices `rows` of one event waiting.
 func __waiting(base: GameState, rows: Array[EventChoice]) -> GameState:
 	var s := base.copy()
-	s.court.open_event(PendingEvent.of(rows[0].event_id))
+	s.court.open_event(PendingEvent._of(rows[0].event_id))
 	for row in rows:
 		s.court.pending_event.offer(row.choice_id)
 	return s
@@ -25,14 +25,14 @@ func __waiting(base: GameState, rows: Array[EventChoice]) -> GameState:
 func __purses(s: GameState) -> Dictionary:
 	var out := {}
 	for pool: String in EventSystem.POOLS:
-		out[pool] = float(s.metrics.get(pool, 0.0))
+		out[pool] = s.realm.figure(pool)
 	return out
 
 
 func test_every_choice_costs_what_it_says() -> void:
 	var base := SuiteData.campaign(data, 42)
 	for pool: String in EventSystem.POOLS:
-		base.metrics[pool] = 50000.0
+		base.realm.set_figure(pool, 50000.0)
 	var rows := data.event_choices_all()
 	var priced := 0
 	var of_event: Dictionary[String, Array] = {}
@@ -77,8 +77,8 @@ func test_every_choice_costs_what_it_says() -> void:
 
 func test_a_choice_beyond_the_treasury_says_how_far_it_falls() -> void:
 	var s := SuiteData.campaign(data, 42)
-	s.metrics["treasury"] = 100.0
-	s.court.open_event(PendingEvent.of("c0_06"))
+	s.realm.treasury = 100.0
+	s.court.open_event(PendingEvent._of("c0_06"))
 	s.court.pending_event.offer("revoke")
 	s.court.pending_event.offer("accept")
 	var costs := events.costs(s)
@@ -91,7 +91,7 @@ func test_a_choice_beyond_the_treasury_says_how_far_it_falls() -> void:
 	assert_false(accept.paid.has("treasury"))
 	assert_eq(accept.minders, [] as Array[String], "nobody is wronged by it")
 	assert_eq(accept.short(), 0, "its goods leave the gold as it was")
-	assert_eq(s.metrics["treasury"], 100.0)
+	assert_eq(s.realm.treasury, 100.0)
 
 
 func test_no_event_costs_nothing() -> void:

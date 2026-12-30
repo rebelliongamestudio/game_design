@@ -100,14 +100,14 @@ func test_there_is_no_2d_mode() -> void:
 func test_an_order_on_a_pool_runs_through_the_engine() -> void:
 	var r: GameRoot = await _court()
 	var screen := await _open(r)
-	var before := float(session.kernel.state.metrics["treasury"])
+	var before := session.kernel.state.realm.treasury
 	var menu: LedgerOrderMenu = screen.find_child("Orders", true, false)
 	screen.view().orders_requested.emit("type:civil_goods", Vector2(100, 100))
 	await wait_process_frames(1)
 	menu.hide()                      # PopupMenu hides BEFORE id_pressed, as for real
 	menu.id_pressed.emit(0)          # the first row: Buy civil goods
 	await wait_process_frames(1)
-	assert_lt(float(session.kernel.state.metrics["treasury"]), before, "the purchase was paid")
+	assert_lt(session.kernel.state.realm.treasury, before, "the purchase was paid")
 
 
 ## Refreshes, an order's state change among them, are drained once in
@@ -200,7 +200,7 @@ func test_a_stars_card_asks_the_council() -> void:
 ## In an audience the box is on the sheet the LEDGER covers: the LEDGER closes on the question.
 func test_a_stars_card_asked_in_an_audience_shows_the_question() -> void:
 	var r: GameRoot = await _court()
-	r.audience_with(String(session.kernel.state.council["marshal"]))
+	r.audience_with(String(session.kernel.state.people.council["marshal"]))
 	await wait_process_frames(2)
 	var screen := await _open(r)
 	assert_true(screen.visible)
@@ -223,12 +223,12 @@ func test_a_regiments_card_opens_the_host_behind_the_ledger() -> void:
 
 func test_a_strand_opens_its_links_card() -> void:
 	var r: GameRoot = await _court()
-	var m: Character = session.kernel.state.characters[String(session.kernel.state.council["marshal"])]
+	var m := Character.edit_of(session.kernel.state, String(session.kernel.state.people.council["marshal"]))
 	session.fixture(func(_st: GameState) -> void:
 		m.traits = ["venal"]
 		m.skills["sk_admin"] = 16
 		m.opinion = 50)
-	session.fixture(func(s: GameState) -> void: s.metrics["strategic"] = 1000000.0)
+	session.fixture(func(s: GameState) -> void: s.realm.strategic = 1000000.0)
 	for c in session.kernel.state.regiments.keys():
 		session.fixture(func(s: GameState) -> void: Regiment.edit_of(s, c).supplies = 0)
 	# the supply lines are the regiments' own now: the first land regiment
@@ -237,7 +237,7 @@ func test_a_strand_opens_its_links_card() -> void:
 	codes.sort()
 	for c in codes:
 		if not Units.is_naval(session.kernel.data, String(c)):
-			session.fixture(func(st: GameState) -> void: st.march.set_line(c, SupplyLines.new_record(
+			session.fixture(func(st: GameState) -> void: st.march.set_line(c, SupplyLines._new_record(
 				TownStores.realm_towns(session.kernel.data, session.kernel.state)[0], 1000, 1)))
 			session.fixture(func(s: GameState) -> void: s.march.line_to_write(c).state = SupplyLines.FLOWING)
 			break

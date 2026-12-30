@@ -36,7 +36,7 @@ var militia_town := ""
 ## The crown's laws a foe has heard of, by the law's code.
 var received_laws: Dictionary[String, LawVersion] = {}
 ## The couriers' ids of the orders it was last given, -1 for none; 0 is an order placed on it
-## with no courier (HouseLevies.on_its_own).
+## with no courier (HouseLevies._on_its_own).
 var order_id := -1
 var stance_order_id := -1
 var carry_order_id := -1
@@ -134,7 +134,7 @@ static func go_over(state: GameState, code: String, realm: String, p_host: Strin
 	state.foes.erase(code)
 	state.regiments.erase(code)
 	(state.regiments if ours else state.foes)[code] = r
-	Unit.edit_of(state, code).kingdom_code = realm
+	state.force.unit_to_write(code).kingdom_code = realm
 	return r
 
 
@@ -349,7 +349,7 @@ class Provisions:
 		return Month.new()
 
 
-## The month's supply figures (SupplyLines.MONTH_KEYS) and what it bought from each house.
+## The month's supply figures (SupplyLines.__MONTH_KEYS) and what it bought from each house.
 class Month:
 	extends StateRecord
 	@export_group(UNLESS_AT_REST)

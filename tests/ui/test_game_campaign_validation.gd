@@ -33,7 +33,7 @@ func test_loading_a_day_half_done_replays_none_of_it() -> void:
 	state.day_resolution = DayResolution.begin(state.day, false, state.absolute_day())
 	state.day_resolution.phase = "SIEGES"
 	state.day_resolution.phase_cursor = DayResolution.PHASES.find("SIEGES")
-	state.day_resolution.journal.battles = BattleNews.of_rows([{"kind": "round", "battle_id": 99}])
+	state.day_resolution.journal.battles = BattleNews._of_rows([{"kind": "round", "battle_id": 99}])
 	var path := "user://half_day_load_test.json"
 	assert_true(SaveLoad.save_game(state, path))
 	assert_eq(session.run(&"load_campaign", [path]), Kernel.Result.OK, session.kernel.last_error_detail)
@@ -69,24 +69,24 @@ func test_failed_personnel_round_pauses_clock_and_preserves_transaction() -> voi
 	session.fixture(func(st: GameState) -> void:
 		for code: String in st.foes:
 			preload("res://tests/invasion_play.gd").place(session.kernel.data, st, code, at + Vector2i(140, 0), ArmySystem.ORDER_STANDBY))
-	session.fixture(func(st: GameState) -> void: BattleContacts.detect_contacts(session.kernel.data, st))
+	session.fixture(func(st: GameState) -> void: BattleContacts._detect_contacts(session.kernel.data, st))
 	session.fixture(func(st: GameState) -> void:
-		st.battles[0].att.order = Battle.Order.new("attack")
-		st.battles[0].def.order = Battle.Order.new("hold")
+		st.battle.battles[0].att.order = Battle.Order.new("attack")
+		st.battle.battles[0].def.order = Battle.Order.new("hold")
 		for code: String in st.regiments.keys() + st.foes.keys():
 			var entry := Regiment.edit_of(st, code)
 			entry.morale = 80
 			entry.supplies = 10000)
-	var battle: Battle = session.kernel.state.battles[0]
+	var battle: Battle = session.kernel.state.battle.battles[0]
 	var defender := String(battle.def.units[0])
-	var cohort := String(session.kernel.state.military_rosters[defender]["cohort_ids"][0])
-	session.fixture(func(s: GameState) -> void: (StateRecord.edit(s.military_cohorts, cohort) as MilitaryCohort).source_population_field = "invalid")
+	var cohort := String(session.kernel.state.force.military_rosters[defender]["cohort_ids"][0])
+	session.fixture(func(s: GameState) -> void: s.force.cohort_to_write(cohort).source_population_field = "invalid")
 	var attacker := String(battle.att.units[0])
 	# This injected write failure needs melee damage, independent of ranged reach.
 	var fit := ArmySystem.fit_count(session.kernel.data, session.kernel.state, attacker)
 	for arm: String in session.kernel.data.arms:
-		session.fixture(func(s: GameState) -> void: Unit.edit_of(s, attacker).set_men(arm, 0))
-	session.fixture(func(s: GameState) -> void: Unit.edit_of(s, attacker).infantry = fit)
+		session.fixture(func(s: GameState) -> void: s.force.unit_to_write(attacker).set_men(arm, 0))
+	session.fixture(func(s: GameState) -> void: s.force.unit_to_write(attacker).infantry = fit)
 	session.fixture(func(st: GameState) -> void: BattleDeployment.deploy_day(session.kernel.data, st, battle))
 	assert_false(BattleEngagement.pairs(session.kernel.data, session.kernel.state, battle).is_empty(), "the two fight today")
 	var food := Units.record(session.kernel.state, attacker).supplies
@@ -114,7 +114,7 @@ func test_a_save_whose_army_does_not_hold_together_does_not_replace_the_reign() 
 	session.run(&"adopt_state", [SuiteData.campaign(session.kernel.data, 42)])
 	var previous: GameState = session.kernel.state
 	var broken := SuiteData.campaign(session.kernel.data, 43)
-	broken.military_cohorts.erase(broken.military_cohorts.keys()[0])
+	broken.force.drop_cohort(broken.force.military_cohorts.keys()[0])
 	var path := "user://broken_army.json"
 	assert_true(SaveLoad.save_game(broken, path))
 	assert_ne(session.run(&"load_campaign", [path]), Kernel.Result.OK)

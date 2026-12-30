@@ -17,13 +17,13 @@ extends RefCounted
 ## comes home is the host's own columns again. Read from the state alone, no random number.
 
 
-static func musters(repo: DataRepository, state: GameState, host: String) -> bool:
+static func _musters(repo: DataRepository, state: GameState, host: String) -> bool:
 	return EnemyHost.doctrine_of(repo, state, host).muster_days > 0
 
 
 ## Whether `host`, at its camp, is still gathering there: men, heart, or food in its depot.
-static func gathers(repo: DataRepository, state: GameState, host: String) -> bool:
-	if not is_ready(repo, state, host):
+static func _gathers(repo: DataRepository, state: GameState, host: String) -> bool:
+	if not _is_ready(repo, state, host):
 		return true
 	var doctrine := EnemyHost.doctrine_of(repo, state, host)
 	var since := EnemyHost.of(state, host).think_day   # 0: it stands there as its row raised it, and has not been out
@@ -32,16 +32,16 @@ static func gathers(repo: DataRepository, state: GameState, host: String) -> boo
 
 
 ## Whether `host` is a reserve whose main host gathers at its camp, so that it stays at its own.
-static func waits_for_the_main(repo: DataRepository, state: GameState, host: String) -> bool:
+static func _waits_for_the_main(repo: DataRepository, state: GameState, host: String) -> bool:
 	return EnemyHost.role_of(repo, state, host) == RaidHost.ROLE_RESERVE \
 		and EnemyHost.hosts_in(repo, state, RaidHost.ROLE_MAIN).any(func(lead: String) -> bool:
-			return state.force.hosts[lead].mode == EnemyHost.MODE_ASSEMBLE and gathers(repo, state, lead))
+			return state.force.hosts[lead].mode == EnemyHost.MODE_ASSEMBLE and _gathers(repo, state, lead))
 
 
 ## Whether `host` was beaten in its camp and begins its muster anew, which costs a host of the invasion the
-## time and not the war. The rebels are at home there: they only need heart (gathers).
-static func beaten_in_camp(repo: DataRepository, state: GameState, host: String) -> bool:
-	if not musters(repo, state, host) or EnemyHost.is_rebels(state, host) \
+## time and not the war. The rebels are at home there: they only need heart (_gathers).
+static func _beaten_in_camp(repo: DataRepository, state: GameState, host: String) -> bool:
+	if not _musters(repo, state, host) or EnemyHost.is_rebels(state, host) \
 			or state.enemy.mind_of(host).field_lost_day <= EnemyHost.of(state, host).think_day:
 		return false
 	__muster_again(state, host, false)
@@ -50,8 +50,8 @@ static func beaten_in_camp(repo: DataRepository, state: GameState, host: String)
 
 ## A day of `host` at its camp, home from the war or beaten there: those of its columns that are there take
 ## heart.
-static func rest_day(repo: DataRepository, state: GameState, host: String) -> void:
-	if not musters(repo, state, host) or EnemyHost.of(state, host).think_day == 0:
+static func _rest_day(repo: DataRepository, state: GameState, host: String) -> void:
+	if not _musters(repo, state, host) or EnemyHost.of(state, host).think_day == 0:
 		return
 	var fed := int(repo.bal("army_morale_fed"))
 	for code: String in ArmySystem.live_regiments(repo, state, host):
@@ -61,23 +61,23 @@ static func rest_day(repo: DataRepository, state: GameState, host: String) -> vo
 
 
 ## `host` sets out from its camp, and leaves its guard there.
-static func set_out(repo: DataRepository, state: GameState, host: String) -> void:
-	EnemyGarrison.leave_guard(repo, state, host)
+static func _set_out(repo: DataRepository, state: GameState, host: String) -> void:
+	EnemyGarrison._leave_guard(repo, state, host)
 	__fill_stores(repo, state, host)
-	if musters(repo, state, host):
-		state.enemy.mind_to_write(host).lost_field(-1)
+	if _musters(repo, state, host):
+		state.enemy.mind_to_write(host)._lost_field(-1)
 
 
 ## A homeward `host` whose columns have all come home gathers there again, or is part of its host again.
 ## False while it is still on its way, and for a host that does not come again.
-static func come_home(repo: DataRepository, state: GameState, host: String) -> bool:
+static func _come_home(repo: DataRepository, state: GameState, host: String) -> bool:
 	if not __may_come_again(repo, state, host) or not __all_home(repo, state, host):
 		return false
 	__fill_stores(repo, state, host)
 	if EnemyGarrison.is_garrison(state, host):
-		EnemyGarrison.rejoin(state, host)
+		EnemyGarrison._rejoin(state, host)
 		return true
-	EnemyGarrison.call_in_guard(state, host)
+	EnemyGarrison._call_in_guard(state, host)
 	HostIntent.turn(repo, state, host, EnemyHost.MODE_ASSEMBLE, "home again")
 	__muster_again(state, host, EnemyHost.doctrine_of(repo, state, host).comes_again > 0)
 	return true
@@ -86,13 +86,13 @@ static func come_home(repo: DataRepository, state: GameState, host: String) -> b
 ## `host` is home and gathers again from today; a `counted` time is one of those its doctrine allows.
 static func __muster_again(state: GameState, host: String, counted: bool) -> void:
 	state.force.host_to_write(host).gather_again(state.absolute_day())
-	state.enemy.mind_to_write(host).come_home(counted)
+	state.enemy.mind_to_write(host)._come_home(counted)
 
 
 ## Whether a homeward `host` is to set out again. A garrison of the invasion's goes back to its host only
 ## while that gathers at the camp: until then it stays at home.
 static func __may_come_again(repo: DataRepository, state: GameState, host: String) -> bool:
-	if not musters(repo, state, host):
+	if not _musters(repo, state, host):
 		return false
 	var most := EnemyHost.doctrine_of(repo, state, host).comes_again
 	if most < 0:
@@ -106,7 +106,7 @@ static func __may_come_again(repo: DataRepository, state: GameState, host: Strin
 ## Whether the column `code` of `host` stands where its own people feed it: the rebels on their own land, and a host of
 ## the invasion at its camp or in a town that has become its realm's (TownPasses). Elsewhere that one eats what it carries
 ## and what its road brings (HostRoad).
-static func fed_by_the_land(repo: DataRepository, state: GameState, host: String, code: String) -> bool:
+static func _fed_by_the_land(repo: DataRepository, state: GameState, host: String, code: String) -> bool:
 	if not EnemyHost.is_rebels(state, host):
 		return HostRoad.has_one(repo, state, host) and (__is_home(repo, state, host, code) or __is_in_town_of_ours(repo, state, host, code))
 	var column := Units.row(repo, code, state)
@@ -117,9 +117,9 @@ static func fed_by_the_land(repo: DataRepository, state: GameState, host: String
 ## depot goes, and where it musters with no depot, off the land.
 static func __fill_stores(repo: DataRepository, state: GameState, host: String) -> void:
 	if HostDepots.has_one(repo, state, host):
-		stock_up(repo, state, host)
-	elif musters(repo, state, host):
-		EnemyHostMarch.fill_stores(repo, state, host)
+		_stock_up(repo, state, host)
+	elif _musters(repo, state, host):
+		EnemyHostMarch._fill_stores(repo, state, host)
 
 
 static func __all_home(repo: DataRepository, state: GameState, host: String) -> bool:
@@ -143,7 +143,7 @@ static func __is_home(repo: DataRepository, state: GameState, host: String, code
 # --- Its depot (HostDepots) -----------------------------------------------------
 
 ## A full depot for every host that should have one and has none on record: a host come to its camp.
-static func ensure_depots(repo: DataRepository, state: GameState) -> void:
+static func _ensure_depots(repo: DataRepository, state: GameState) -> void:
 	for host: String in EnemyHost.host_codes(state):
 		if state.force.hosts[host].units < 0 and HostDepots.has_one(repo, state, host):
 			state.force.host_to_write(host).put_depot(HostDepots.most(repo, state, host))
@@ -163,13 +163,13 @@ static func fill_depots(repo: DataRepository, state: GameState) -> void:
 
 
 ## Whether the depot, for a host that has one, holds enough for it to set out.
-static func is_ready(repo: DataRepository, state: GameState, host: String) -> bool:
+static func _is_ready(repo: DataRepository, state: GameState, host: String) -> bool:
 	return not HostDepots.has_one(repo, state, host) or HostDepots.days_left(repo, state, host) >= int(repo.bal("host_set_out_days"))
 
 
 ## Each of the host's columns is given what it lacks of the supplies it would start a campaign with, out of the
 ## depot; when that holds too little for all, each the same part of it.
-static func stock_up(repo: DataRepository, state: GameState, host: String) -> void:
+static func _stock_up(repo: DataRepository, state: GameState, host: String) -> void:
 	var live := ArmySystem.live_regiments(repo, state, host)
 	var lacks: Array = live.map(func(code: String) -> int:
 		var full := ArmySystem.starting_state(repo, Units.row(repo, code, state), state)

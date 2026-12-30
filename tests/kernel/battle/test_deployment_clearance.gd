@@ -27,9 +27,9 @@ func _mine() -> Array:
 
 func _alone(keep: Array) -> GameState:
 	var s := SuiteData.campaign(repo, 7)
-	for c: String in s.army_roster.keys():
+	for c: String in s.force.army_roster.keys():
 		if not c in keep:
-			s.army_roster.erase(c)
+			s.force.drop_unit(c)
 			s.regiments.erase(c)
 			s.foes.erase(c)
 	for t: String in s.land.seated.keys():
@@ -50,7 +50,8 @@ func _stand(s: GameState, code: String, at: Vector2i) -> void:
 
 
 func _in_battle(s: GameState, code: String) -> void:
-	s.battles.assign([Battle.from_dict({"id": 1, "att": {"units": [code]}, "def": {"units": []}, "rounds": 0, "town": ""})])
+	Battle.take_off(s, Battle.ids(s))
+	s.battle.add_battle(Battle.from_dict({"id": 1, "att": {"units": [code]}, "def": {"units": []}, "rounds": 0, "town": ""}))
 
 
 func _radius(s: GameState, code: String) -> int:
@@ -89,7 +90,7 @@ func test_the_block_ends_with_the_battle_or_the_retreat() -> void:
 	assert_eq(_radius(s, q), 1140, "a unit on its way out leaves its block")
 	Regiment.edit_of(s, q).tie.unset("battle_retreat")
 	assert_eq(_radius(s, q), 1500)
-	s.battles.clear()
+	Battle.take_off(s, Battle.ids(s))
 	assert_eq(_radius(s, q), 1140)
 
 
@@ -108,7 +109,7 @@ func _passer_detours(fighting: bool) -> bool:
 		_in_battle(s, q)
 	ArmyRoute.set_march_m(repo, s, r, o + Vector2i(20000, 0))
 	for day: int in 6:                       # the disc comes into the day's walk after a few days
-		ArmyMarch.march_day(repo, s)
+		ArmyMarch._march_day(repo, s)
 		s.day = mini(s.day + 1, Calendar.DAYS_PER_TICK)
 		if not (s.regiments[r].march.route_m as Array).is_empty():
 			return true

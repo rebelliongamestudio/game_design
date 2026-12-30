@@ -12,13 +12,13 @@ extends RefCounted
 ## the occupation is its own, and it ends as any holding host's does (SiegeSystem).
 ## It never sets out itself. Read from the state alone, no random number.
 ##
-## A host that sets out from a camp with a depot leaves a guard there in the same way (`leave_guard`): the least of its
+## A host that sets out from a camp with a depot leaves a guard there in the same way (`_leave_guard`): the least of its
 ## columns, a host of its own that stays in ASSEMBLE (EnemyHost.guards_camp), stands within `camp_burn_reach_m` of the
-## depot (EnemyAi.march_host) and is fed by its realm. It is the
+## depot (EnemyAi._march_host) and is fed by its realm. It is the
 ## host's own column again once that is home and gathers.
 
 ## What stands for the town in the key of a camp's guard.
-const CAMP := "camp"
+const _CAMP := "camp"
 
 
 ## An entry without `parent` is a host of the pack's raid_hosts.csv, or the rebels'.
@@ -28,13 +28,13 @@ static func is_garrison(state: GameState, host: String) -> bool:
 
 
 ## The code of the garrison `host` leaves in `town`: a name, which nothing reads apart.
-static func key_of(host: String, town: String) -> String:
+static func _key_of(host: String, town: String) -> String:
 	return "%s@%s" % [host, town]
 
 
 ## `host` sets out: its column with the fewest fit men, a tie to the earlier code, stays to guard the depot. None for a
 ## host of one column, nor for one without a depot.
-static func leave_guard(repo: DataRepository, state: GameState, host: String) -> void:
+static func _leave_guard(repo: DataRepository, state: GameState, host: String) -> void:
 	var live := ArmySystem.live_regiments(repo, state, host)
 	if live.size() < 2 or not HostDepots.has_one(repo, state, host):
 		return
@@ -42,21 +42,21 @@ static func leave_guard(repo: DataRepository, state: GameState, host: String) ->
 	for code: String in live:
 		men[code] = MilitaryRoster.fit(state, code)
 	live.sort_custom(func(a: String, b: String) -> bool: return a < b if men[a] == men[b] else men[a] < men[b])
-	var guard := key_of(host, CAMP)
+	var guard := _key_of(host, _CAMP)
 	EnemyAi.raise(state, guard, EnemyHost.make(EnemyHost.MODE_ASSEMBLE, "", "", state.absolute_day(), host))
 	Regiment.edit_of(state, live[0]).host = guard
 
 
 ## `host` is home and gathers: the guard it left at the camp, or what is left of it, is its own again.
-static func call_in_guard(state: GameState, host: String) -> void:
-	if state.force.hosts.has(key_of(host, CAMP)):
-		rejoin(state, key_of(host, CAMP))
+static func _call_in_guard(state: GameState, host: String) -> void:
+	if state.force.hosts.has(_key_of(host, _CAMP)):
+		_rejoin(state, _key_of(host, _CAMP))
 
 
 ## `host`, holding a town, sets out if it is time (above); that is told with
 ## the town it leaves (HostNews.Turn.left). The reserves that hold beside it
-## go with it: they are set to ADVANCE too, and follow its target (EnemyAi.think).
-static func move_on(repo: DataRepository, state: GameState, host: String) -> void:
+## go with it: they are set to ADVANCE too, and follow its target (EnemyAi._think).
+static func _move_on(repo: DataRepository, state: GameState, host: String) -> void:
 	var record := EnemyHost.of(state, host)
 	var days := EnemyHost.doctrine_of(repo, state, host).hold_days
 	var held := SiegeSystem.occupation_of_host(state, host)
@@ -70,10 +70,10 @@ static func move_on(repo: DataRepository, state: GameState, host: String) -> voi
 	var stay := __who_stays(repo, state, host, town)
 	if stay.is_empty():
 		return
-	var pick := EnemyTargets.choose_target(repo, state, host)
+	var pick := EnemyTargets._choose_target(repo, state, host)
 	if pick.is_empty():
 		return
-	var garrison := key_of(host, town)
+	var garrison := _key_of(host, town)
 	EnemyAi.raise(state, garrison, EnemyHost.make(EnemyHost.MODE_HOLD, EnemyHost.KIND_TOWN, town, today, host))
 	for code: String in stay:
 		Regiment.edit_of(state, code).host = garrison
@@ -81,7 +81,7 @@ static func move_on(repo: DataRepository, state: GameState, host: String) -> voi
 		state.land.occupation_to_write(town).hand_to(garrison)
 	__set_out(repo, state, host, town)
 	record.aim(String(pick["kind"]), String(pick["id"]))
-	EnemyAi.march_host(repo, state, host)
+	EnemyAi._march_host(repo, state, host)
 	for h: String in EnemyHost.host_codes(state):
 		var other := EnemyHost.of(state, h)
 		if EnemyHost.role_of(repo, state, h) == RaidHost.ROLE_RESERVE and other.mode == EnemyHost.MODE_HOLD and other.target_id == town:
@@ -89,7 +89,7 @@ static func move_on(repo: DataRepository, state: GameState, host: String) -> voi
 
 
 ## The garrison `host` is home and no garrison any longer: its columns are its parent's.
-static func rejoin(state: GameState, host: String) -> void:
+static func _rejoin(state: GameState, host: String) -> void:
 	var parent := EnemyHost.parent_of(state, host)
 	for code: String in EnemyHost.regiments_of(state, host):
 		Regiment.edit_of(state, code).host = parent

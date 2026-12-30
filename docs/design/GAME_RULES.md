@@ -210,7 +210,7 @@ A letter on hunger, a cut road or deserters keeps the news of its day, and below
 
 - It is full when the host comes to the camp: its doctrine's `depot_days` of the whole host's food. At each month's end its realm brings `host_depot_refill_days` more, up to that.
 - The columns come to the camp with a campaign's supplies in their own trains. What a host needs to fill them again before it sets out is taken from its depot, and it does not set out before that holds `host_set_out_days`. At the camp itself its realm feeds it, and the depot is not touched.
-- **A guard stays at the camp** when the host sets out: of its columns the one with the fewest fit men (`EnemyGarrison.leave_guard`). It marches nowhere, its realm feeds it, and it fights whoever comes to the camp. When the host is home again it is the host's own once more. A host of one column leaves none.
+- **A guard stays at the camp** when the host sets out: of its columns the one with the fewest fit men (`EnemyGarrison._leave_guard`). It marches nowhere, its realm feeds it, and it fights whoever comes to the camp. When the host is home again it is the host's own once more. A host of one column leaves none.
 
 **The road** (`HostRoad`). Over the border a host of the invasion eats by a road, the mirror of the crown's supply lines.
 
@@ -408,7 +408,8 @@ Authored decisions can arise during a battle (`data/battle/battle_events.csv`: r
 
 - **A contact stops the clock**, with a notice of both sides, only when it is the first of its struggle, or when the odds are bad for the crown: its share of the power, as its commander sees it, is `battle_stop_odds_permille` or less. Any other battle begins without a stop: its tag stands over the map at once, and its letter goes to the log. The rites, the tactics and the events of a battle stop the clock in every one of them, but for the events of one left to its commander.
 - **A struggle** is the crown's battles with one foe, each within `battle_struggle_km` of an earlier one and begun within `battle_struggle_days` of its end. Where a struggle has more than one battle at places of the same name, each after the first is numbered ("Battle at Maldock, no. 2"), on the map, on its windows and in its report.
-- **A battle's window waits for the reader.** It does not open over a scene of the talk or its outcome, a card of the chapter or a report: it opens when that is closed, and the clock is held until then.
+- **A battle's window waits for the reader.** It does not open over a scene of the talk or its outcome, a card of the chapter or a report: it opens when that is closed, and the clock is held until then. A page he opens lies over the battle's window and says that the battle waits; when it is closed the window stands as he left it.
+- **A battle's question names its battle**: the place stands in its title, and under it the crown's units there, the foe's men as the crown reckons them and the odds in tenths.
 - **The notice of a storm** says which town is stormed, by the breach, on ladders or by its unwalled streets, and how the crown's own storm stands, in tenths as the commander's letter gives it.
 - **Review deployment** puts the notice and the council's talk away and turns the camera so that every unit the crown sees in the battle, both lines and the ground between, stands in the view. The clock stays held, and **Back to the notice** over the map returns to it. Another screen or another question ends the review.
 - **A battle he looked at so begins before his eyes**: the camera stays, and the clock runs at 1x to the end of the first whole day, then at the speed it had. The crown's own storm of a town begins so on **Continue** too: the camera turns to it.

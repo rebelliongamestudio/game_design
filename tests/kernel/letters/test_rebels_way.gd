@@ -15,8 +15,8 @@ func before_each() -> void:
 	s.tick = 1
 	s.day = 1
 	FactionSystem.found(repo, s, "half_brother", "conspiracy", 70, ["char_lady_corina", "char_lord_edgar"])
-	assert_true(Revolts.open(repo, s, "half_brother"))
-	host = s.revolt.host
+	assert_true(Revolts._open(repo, s, "half_brother"))
+	host = s.realm.revolt.host
 	for code: String in s.regiments.keys():
 		Play.place(repo, s, code, Play.town_m(repo, TownStores.depot(repo, s)), ArmySystem.ORDER_STANDBY)
 
@@ -26,7 +26,7 @@ func __letter(km: float) -> Missive:
 	repo.balance["player_sight_km"] = km
 	s.day += repo.ai_doctrines[RaidHost.ROLE_REBEL].muster_days
 	var events := Play.hosts_tell(s, EnemyAi.step_day.bind(repo, s))
-	events.append_array(Play.hosts_tell(s, EnemyAi.think_day.bind(repo, s)))
+	events.append_array(Play.hosts_tell(s, EnemyAi._think_day.bind(repo, s)))
 	return MissiveWriter.host_news(repo, s, events)
 
 

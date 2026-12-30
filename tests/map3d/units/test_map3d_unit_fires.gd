@@ -175,7 +175,7 @@ func test_a_ghost_has_no_fire() -> void:
 	if foe == "":
 		pass_test("no foe in this reign")
 		return
-	session.fixture(func(st: GameState) -> void: Sighting.record(st, "unit:" + foe, Sighting.unit_entry(st, foe, "spy", 100)))
+	session.fixture(func(st: GameState) -> void: Sighting._record(st, "unit:" + foe, Sighting.unit_entry(st, foe, "spy", 100)))
 	layer.refresh()
 	layer.step(0.3)
 	for code in layer.fires.__units:

@@ -22,8 +22,14 @@ var tree_revision := 0        ## a province changed its realm, or a manor its pr
 var manors_revision := 0      ## a manor changed its province: what goes by the manors of each and not by whose it is; a conquest leaves it
 var houses_revision := 0      ## a manor changed its house
 var yields_revision := 0      ## a building, a focus or an idle mark moved: what the manors bring
+var roads_revision := 0       ## a province's road was built
+var forage_revision := 0      ## a province's land was stripped, or grew again
 var held_revision := 0        ## a town was taken by arms or is free again, or its occupation was written
 var people_revision := 0      ## the people of a province moved
+## The manors that lie in another province than the map's, by cell -> the province's id.
+var strayed: Dictionary[int, int] = {}
+## The provinces with a road, by id, the first built first.
+var roads: Array[int] = []
 ## The towns taken by arms, by id, the first taken first. Two may have taken the same manor.
 var occupied: Array[int] = []
 ## The towns whose walls a siege left damaged, by id, the first battered first.
@@ -41,17 +47,19 @@ var waiting: Dictionary[String, Dictionary] = {}
 ## the manors, by cell, those that joined another province -> its code, those given to a house -> its name, the buildings
 ## that stand -> their codes, the works, the focus set -> {focus, since}, a workshop's rate where it is not in full, the
 ## idle buildings -> their codes; and of the towns, by code, the regiment in the seat, the stores, the crown's wall, the
-## occupation.
+## occupation; and of the provinces, by code, the tick the road was built, how bare the land is, the wealth tier.
 const KEYS: Array[String] = ["province_owner", "manor_province", "manor_owner", "manor_buildings", "manor_works", "manor_focus",
-	"workshop_rate", "idle_buildings", "town_seat", "town_stock", "town_walls", "wall_damage", "occupations", "province_rural", "province_urban"]
-const OF_TOWNS: Array[String] = ["town_seat", "town_stock", "town_walls", "wall_damage", "occupations"]
-const LISTS: Array[String] = ["town_walls", "wall_damage"]   ## a list in the save: each row names its town
+	"workshop_rate", "idle_buildings", "town_seat", "town_stock", "town_walls", "wall_damage", "occupations",
+	"province_rural", "province_urban", "province_road", "forage_stripped", "wealth_tiers"]
 ## Which figure of a province each of these tables has, by the name the world ledger has for it.
 const OF_PEOPLE: Dictionary[String, String] = {"province_rural": "rural_population", "province_urban": "urban_population"}
+const OF_PROVINCES: Array[String] = ["province_road", "forage_stripped", "wealth_tiers"]
+const OF_TOWNS: Array[String] = ["town_seat", "town_stock", "town_walls", "wall_damage", "occupations"]
+const LISTS: Array[String] = ["town_walls", "wall_damage"]   ## a list in the save: each row names its town
 const ENCODED: Array[String] = ["manor_works", "workshop_rate", "town_stock", "town_walls", "wall_damage", "occupations",
-	"province_rural", "province_urban"]   ## a whole number of these is a word in the save
+	"province_rural", "province_urban", "forage_stripped", "wealth_tiers"]   ## a whole number of these is a word in the save
 const REVISIONS: Array[StringName] = [&"revision", &"tree_revision", &"manors_revision", &"houses_revision", &"yields_revision",
-	&"held_revision", &"people_revision"]
+	&"held_revision", &"people_revision", &"roads_revision", &"forage_revision"]
 
 
 # --- As a reign begins ---------------------------------------------------------------
@@ -67,6 +75,7 @@ func lay(under: LandMap) -> void:
 	provinces = under.begins.provinces.duplicate()
 	towns = under.begins.towns.duplicate()
 	manors = under.begins.manors.duplicate()
+	strayed = {}
 	moved = {}
 	changed = {}
 	written = []
@@ -83,6 +92,7 @@ func lay(under: LandMap) -> void:
 	for code: String in owners:
 		if under.province_ids.has(code) and (owners[code] == "" or under.realm_ids.has(owners[code])):
 			move_province(code, owners[code])
+	roads = []
 	occupied = []
 	battered = []
 	stocked = []
@@ -92,6 +102,9 @@ func lay(under: LandMap) -> void:
 			if key in OF_PEOPLE:
 				if under.province_ids.has(code):
 					set_people(code, OF_PEOPLE[key], int(said[key][code]))
+			elif key in OF_PROVINCES:
+				if under.province_ids.has(code):
+					__take_in_province(code, key, int(said[key][code]))
 			elif key in OF_TOWNS:
 				if under.town_ids.has(code):
 					__take_in_town(code, key, said[key][code])
@@ -120,6 +133,16 @@ func __take_in(here: Manor, key: String, what: Variant) -> void:
 			here.rate = int(what)
 		"idle_buildings":
 			here.idle.assign(what)
+
+
+func __take_in_province(code: String, key: String, what: int) -> void:
+	match key:
+		"province_road":
+			build_road(code, what)
+		"forage_stripped":
+			strip_to(code, what)
+		"wealth_tiers":
+			__province(code).wealth = what
 
 
 func __take_in_town(code: String, key: String, what: Variant) -> void:
@@ -226,12 +249,8 @@ func provinces_moved() -> Array[String]:
 ## The manors that lie in another province than the map's, by cell -> the province they joined.
 func joined() -> Dictionary[int, String]:
 	var out: Dictionary[int, String] = {}
-	for id in changed:
-		if id >= Place.PROVINCE and id < Place.TOWN:   # a manor may have come with its town, and not been written itself
-			var here := at(id) as Province
-			for cell in here.manors:
-				if map.lay_in.get(cell, Place.NONE) != id:
-					out[cell] = here.code
+	for cell in strayed:
+		out[cell] = provinces[strayed[cell] - Place.PROVINCE].code
 	out.sort()
 	return out
 
@@ -301,7 +320,7 @@ func move_province(code: String, realm: String) -> void:
 
 ## The people of the province `code` from now on; `field` is "rural_population" or "urban_population".
 func set_people(code: String, field: String, people: int) -> void:
-	var here := __write(__id(map.province_ids, code)) as Province
+	var here := __province(code)
 	if field == "rural_population":
 		here.rural = people
 	else:
@@ -315,6 +334,44 @@ func people_of(code: String, field: String) -> int:
 	if here == null:
 		return -1
 	return here.rural if field == "rural_population" else here.urban
+
+
+func __province(code: String) -> Province:
+	return __write(__id(map.province_ids, code)) as Province
+
+
+## The province `code` has a road, built at `tick`.
+func build_road(code: String, tick: int) -> void:
+	var here := __province(code)
+	here.road = tick
+	if not here.id in roads:
+		roads.append(here.id)
+	roads_revision = revision
+
+
+## The land of the province `code` is stripped to `permille` from now on, 0 for not at all.
+func strip_to(code: String, permille: int) -> void:
+	var bare := clampi(permille, 0, 1000)
+	if province(code).stripped != bare:
+		__province(code).stripped = bare
+		forage_revision = revision
+
+
+## The provinces whose land is stripped, in the map's order.
+func stripped_provinces() -> Array[String]:
+	var out: Array[String] = []
+	for here in provinces:
+		if here.stripped > 0:
+			out.append(here.code)
+	return out
+
+
+## The month's tiers, by province: one that is not among them has none.
+func set_wealth(tiers: Dictionary) -> void:
+	for here in provinces:
+		var tier: int = tiers.get(here.code, Place.NONE)
+		if here.wealth != tier:
+			__province(here.code).wealth = tier
 
 
 ## Brings the manors `cells` into the province `code`. A town goes with the manor it stands in; a manor hangs under the
@@ -353,6 +410,10 @@ func __bring(ids: Array, into: int) -> void:
 				(__write(lay_in[id]) as Province).manors.erase(cell)
 			var there := (__write(here) as Province).manors
 			there.insert(there.bsearch(cell), cell)
+			if map.lay_in.get(cell, Place.NONE) == here:
+				strayed.erase(cell)
+			else:
+				strayed[cell] = here
 
 
 # --- The manors' own ------------------------------------------------------------------------
@@ -681,6 +742,13 @@ func __of_the_manors() -> Dictionary[String, Dictionary]:
 			out["province_rural"][here.code] = here.rural
 		if here.urban != begun.urban:
 			out["province_urban"][here.code] = here.urban
+	for id in roads:
+		out["province_road"][at(id).code] = provinces[id - Place.PROVINCE].road
+	for here in provinces:
+		if here.stripped > 0:
+			out["forage_stripped"][here.code] = here.stripped
+		if here.wealth != Place.NONE:
+			out["wealth_tiers"][here.code] = here.wealth
 	var ids: Array[int] = []
 	ids.assign(changed.keys().filter(func(id: int) -> bool: return id >= Place.MANOR))
 	ids.sort()
@@ -733,6 +801,8 @@ func copy() -> SubjectData:
 	out.manors = manors.duplicate()
 	out.moved = moved.duplicate()
 	out.changed = changed.duplicate()
+	out.strayed = strayed.duplicate()
+	out.roads = roads.duplicate()
 	out.occupied = occupied.duplicate()
 	out.battered = battered.duplicate()
 	out.stocked = stocked.duplicate()

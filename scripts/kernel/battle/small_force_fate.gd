@@ -4,15 +4,15 @@ extends RefCounted
 ## are chosen, the death of those sworn to stand, and what a field held brings. A draw is one of the
 ## kernel's dice. Each is a line of the battle's day (`kind` KIND) with what it moved, for its report.
 
-const KIND := "small_force"
-## A battle's end by a break-out, by whether it came off (BattleSystem.ENDS).
+const __KIND := "small_force"
+## A battle's end by a break-out, by whether it came off (BattleSystem._ENDS).
 const BROKE_OUT := "broke_out"
 const WIPED_OUT := "wiped_out"
 
 
 ## The crown's side in `battle` takes `choice`, one it may take: every unit of it is told so, and what
 ## happens at once does. Returns the day's lines; a break-out ends the battle, by either way.
-static func take(repo: DataRepository, state: GameState, battle: Battle, choice: String) -> Array[BattleNews]:
+static func _take(repo: DataRepository, state: GameState, battle: Battle, choice: String) -> Array[BattleNews]:
 	var crown := BattleParley.crown_side(state, battle)
 	var chance := SmallForce.chance_permille(repo, state, battle, choice)
 	if battle.conduct.tactics == null:
@@ -20,41 +20,41 @@ static func take(repo: DataRepository, state: GameState, battle: Battle, choice:
 	for code in battle.side(crown).units:
 		if state.regiments.has(code):
 			battle.conduct.tactics[code] = choice
-	if choice == SmallForce.LAST_STAND:
+	if choice == SmallForce._LAST_STAND:
 		__turn_back(state, battle, crown)
 	var won := chance < 0 or state.rng.randi_range(0, 999) < chance
 	var line := __line(state, battle, choice, won)
 	var events: Array[BattleNews] = [line]
 	if choice == SmallForce.NIGHT_RAID:
 		__raid(repo, state, battle, won, line.effects)
-	if choice != SmallForce.BREAK_OUT:
-		BattleReport.note(battle, events)
+	if choice != SmallForce._BREAK_OUT:
+		BattleReport._note(battle, events)
 		return events
 	for side: String in Battle.SIDES:
 		for code in battle.side(side).units:
-			BattleReport.enroll(state, battle, code, side)
+			BattleReport._enroll(state, battle, code, side)
 	if won:
 		__get_away(repo, state, battle, crown, line.effects)
 	else:
 		__wipe_out(repo, state, battle, crown)
 	var there := battle.att.units + battle.def.units
 	BattleSystem.close(repo, state, battle, BROKE_OUT if won else WIPED_OUT, events, [], BattleParley.other_side(crown))
-	Battle.take_off(state, [battle.id])
+	state.battle.take_off([battle.id])
 	ArmyGround.open_out(repo, state, there)
 	return events
 
 
 ## `code`, sworn to stand, has no fit man left: its wounded die with the others, and nobody is taken.
-static func fall(repo: DataRepository, state: GameState, battle: Battle, code: String) -> void:
+static func _fall(repo: DataRepository, state: GameState, battle: Battle, code: String) -> void:
 	var reason := Msg.make("battle.reason.last_stand_fell")
-	var id := "%s:%d:%d:%s" % [KIND, battle.id, state.absolute_day(), code]
+	var id := "%s:%d:%d:%s" % [__KIND, battle.id, state.absolute_day(), code]
 	__send_story_people_away(repo, state, id, code)
-	BattleRounds.take_men(repo, state, battle, id, __all(state, [code]), reason, Msg.make("battle.tactic.name." + SmallForce.LAST_STAND))
+	BattleRounds._take_men(repo, state, battle, id, __all(state, [code]), reason, Msg.make("battle.tactic.name." + SmallForce._LAST_STAND))
 
 
 ## The end of `battle`, whose `end` is the day's line of it: what a small force that won it, or kept the field
 ## when the enemy drew off, has of it, as another line; [] when none did.
-static func settle_end(repo: DataRepository, state: GameState, battle: Battle, end: BattleNews.Over) -> Array[BattleNews]:
+static func _settle_end(repo: DataRepository, state: GameState, battle: Battle, end: BattleNews.Over) -> Array[BattleNews]:
 	var winner := end.winner
 	if winner == "":
 		winner = BattleRecord.side_that_kept(battle.rounds, "", end.why == "withdrawn", BattleRecord.sides_that_stood(end))
@@ -64,7 +64,7 @@ static func settle_end(repo: DataRepository, state: GameState, battle: Battle, e
 	var stood: Array[String] = []
 	for code in battle.side(winner).units:
 		var choice := BattleTacticUse.of(battle, code)
-		if state.regiments.has(code) and choice in [SmallForce.NIGHT_RAID, SmallForce.LAST_STAND]:
+		if state.regiments.has(code) and choice in [SmallForce.NIGHT_RAID, SmallForce._LAST_STAND]:
 			won_by = choice
 			stood.append(code)
 	if won_by == "":
@@ -74,11 +74,11 @@ static func settle_end(repo: DataRepository, state: GameState, battle: Battle, e
 	line.crown_side = winner
 	line.held = true
 	var leader := battle.side(winner).commander
-	if state.characters.get(leader) is Character:
+	if state.people.characters.get(leader) is Character:
 		var prestige := int(repo.bal(won_by + "_prestige"))
-		(state.characters[leader] as Character).change_attribute("prestige", prestige, reason, state.tick)
+		Character.edit_of(state, leader).change_attribute("prestige", prestige, reason, state.tick)
 		line.effects.append(BattleRite.Moved.of(BattleRite.Moved.PRESTIGE, leader, prestige, reason))
-	if won_by == SmallForce.LAST_STAND:
+	if won_by == SmallForce._LAST_STAND:
 		for code in stood:
 			var entry := Regiment.edit_of(state, code)
 			var before := entry.training
@@ -93,12 +93,12 @@ static func __turn_back(state: GameState, battle: Battle, crown: String) -> void
 	if BattleOrders.kind(battle, crown) == "retreat":
 		battle.side(crown).order = Battle.Order.new("hold", reason)
 	for code in __crown_units(state, battle, crown):
-		BattleTaskSystem.clear(state, code, reason)
-		BattleRetreat.stop_withdrawal(state, code)
+		BattleTaskSystem._clear(state, code, reason)
+		BattleRetreat._stop_withdrawal(state, code)
 
 
 static func __line(state: GameState, battle: Battle, choice: String, won: bool) -> BattleNews.SmallForceNews:
-	var line := BattleNews.SmallForceNews.new(KIND, battle.id, BattleNews.Field.of(battle))
+	var line := BattleNews.SmallForceNews.new(__KIND, battle.id, BattleNews.Field.of(battle))
 	line.crown_side = BattleParley.crown_side(state, battle)
 	line.choice = choice
 	line.won = won
@@ -111,12 +111,12 @@ static func __raid(repo: DataRepository, state: GameState, battle: Battle, won: 
 	var hurt := battle.side(BattleParley.other_side(crown) if won else crown).codes()
 	var way := "won" if won else "failed"
 	var reason := Msg.make("battle.reason.night_raid_won" if won else "battle.reason.night_raid_failed")
-	BattleParley.move_morale(state, hurt, -int(repo.bal("night_raid_%s_morale" % way)), reason, effects)
+	BattleParley._move_morale(state, hurt, -int(repo.bal("night_raid_%s_morale" % way)), reason, effects)
 	for code: String in hurt:
 		var modifier := Battle.Modifier.new()
-		modifier.token = "%s:%d:%d" % [KIND, battle.id, state.absolute_day()]
+		modifier.token = "%s:%d:%d" % [__KIND, battle.id, state.absolute_day()]
 		modifier.unit = code
-		# the first round is fought on the day the lines close; a later one moves the day (hold_raid)
+		# the first round is fought on the day the lines close; a later one moves the day (_hold_raid)
 		modifier.until_day = state.absolute_day() + int(repo.bal("battle_standoff_days")) + int(repo.bal("night_raid_%s_rounds" % way)) - 1
 		modifier.permille = int(repo.bal("night_raid_%s_permille" % way))
 		modifier.reason = reason
@@ -125,9 +125,9 @@ static func __raid(repo: DataRepository, state: GameState, battle: Battle, won: 
 
 ## Today's round of `battle` is about to be fought: what a night raid did lasts for its number of rounds,
 ## however long the lines waited for a unit that came late.
-static func hold_raid(repo: DataRepository, state: GameState, battle: Battle) -> void:
+static func _hold_raid(repo: DataRepository, state: GameState, battle: Battle) -> void:
 	for modifier in battle.happenings.event_modifiers:
-		if modifier.token.begins_with(KIND + ":"):
+		if modifier.token.begins_with(__KIND + ":"):
 			var way := "failed" if state.regiments.has(modifier.unit) else "won"
 			modifier.until_day = state.absolute_day() + int(repo.bal("night_raid_%s_rounds" % way)) - battle.rounds - 1
 
@@ -144,14 +144,14 @@ static func __get_away(repo: DataRepository, state: GameState, battle: Battle, c
 	for i: int in codes.size():
 		if int(lost[i]) > 0:
 			orders.append(MenMove.OfUnit.new(codes[i], "fit", "dead", int(lost[i])))
-	BattleRounds.take_men(repo, state, battle, "%s:%d:%d" % [KIND, battle.id, state.absolute_day()], orders, reason, Msg.make("battle.tactic.name." + SmallForce.BREAK_OUT))
+	BattleRounds._take_men(repo, state, battle, "%s:%d:%d" % [__KIND, battle.id, state.absolute_day()], orders, reason, Msg.make("battle.tactic.name." + SmallForce._BREAK_OUT))
 	for code in codes:
 		var entry := Regiment.edit_of(state, code)
 		@warning_ignore("integer_division")
 		var left_behind := entry.supplies * int(repo.bal("break_out_supplies_lost_permille")) / 1000
 		entry.supplies -= left_behind
 		effects.append(BattleRite.Moved.of(BattleRite.Moved.SUPPLIES, code, -left_behind, reason))
-		BattleRetreat.fall_back(repo, state, code, battle)
+		BattleRetreat._fall_back(repo, state, code, battle)
 		BattleBreak.let_go(repo, state, code, battle.side(BattleParley.other_side(crown)).codes())
 
 
@@ -159,7 +159,7 @@ static func __get_away(repo: DataRepository, state: GameState, battle: Battle, c
 ## the rest are his prisoners, else all of them die.
 static func __wipe_out(repo: DataRepository, state: GameState, battle: Battle, crown: String) -> void:
 	var reason := Msg.make("battle.reason.break_out_failed")
-	var id := "%s:%d:%d" % [KIND, battle.id, state.absolute_day()]
+	var id := "%s:%d:%d" % [__KIND, battle.id, state.absolute_day()]
 	var codes := __crown_units(state, battle, crown)
 	var captor := PrisonerSystem.nearest(repo, state, codes[0], battle.side(BattleParley.other_side(crown)).codes().filter(
 		func(code: String) -> bool: return MilitaryRoster.fit(state, code) > 0))
@@ -173,10 +173,10 @@ static func __wipe_out(repo: DataRepository, state: GameState, battle: Battle, c
 			var fell := MilitaryRoster.fit(state, code) * int(repo.bal("break_out_failed_dead_permille")) / 1000
 			if fell > 0:
 				orders.append(MenMove.OfUnit.new(code, "fit", "dead", fell))
-		BattleRounds.take_men(repo, state, battle, id, orders, reason, Msg.make("battle.tactic.name." + SmallForce.BREAK_OUT))
+		BattleRounds._take_men(repo, state, battle, id, orders, reason, Msg.make("battle.tactic.name." + SmallForce._BREAK_OUT))
 		quarter = __take_prisoners(repo, state, battle, id, codes, captor[0], reason)
 	if not quarter:
-		BattleRounds.take_men(repo, state, battle, id + ":no_quarter", __all(state, codes), reason, Msg.make("battle.tactic.name." + SmallForce.BREAK_OUT))
+		BattleRounds._take_men(repo, state, battle, id + ":no_quarter", __all(state, codes), reason, Msg.make("battle.tactic.name." + SmallForce._BREAK_OUT))
 	for code in codes:
 		PrisonerSystem.holder_defeated(repo, state, code, captor, "%s:%s:held" % [id, code])
 
@@ -187,11 +187,11 @@ static func __take_prisoners(repo: DataRepository, state: GameState, battle: Bat
 	var moves: Array[MenMove.OfCohort] = []
 	for code in codes:
 		for cohort_id: String in UnitRoster.cohort_ids_of(state, code):
-			var cohort: MilitaryCohort = state.military_cohorts[cohort_id]
+			var cohort: MilitaryCohort = state.force.military_cohorts[cohort_id]
 			for from: String in ["fit", "wounded"]:
 				if cohort.stage == "active" and cohort.count_of(from) > 0:
 					moves.append(MenMove.OfCohort.new(cohort_id, from, "captured_current", cohort.count_of(from)))
-	return moves.is_empty() or PrisonerSystem.capture(repo, state,
+	return moves.is_empty() or BattleCaptives._take(repo, state,
 		PrisonerSystem.Capture.new(id + ":capture", battle.id, {captor: 1}, moves, reason)).is_ok()
 
 
@@ -199,11 +199,11 @@ static func __take_prisoners(repo: DataRepository, state: GameState, battle: Bat
 ## they get away, out of the war (StoryPeople), as from any capture.
 static func __send_story_people_away(repo: DataRepository, state: GameState, id: String, code: String) -> void:
 	for cohort_id: String in UnitRoster.cohort_ids_of(state, code):
-		var cohort: MilitaryCohort = state.military_cohorts[cohort_id]
+		var cohort: MilitaryCohort = state.force.military_cohorts[cohort_id]
 		if cohort.person_id == "" or not StoryPeople.needed(state, cohort.person_id):
 			continue
 		for from: String in ["fit", "wounded"]:
-			if state.military_cohorts[cohort_id].count_of(from) > 0:
+			if state.force.military_cohorts[cohort_id].count_of(from) > 0:
 				MilitaryRoster.transition(repo, state, "%s:%s:%s" % [id, cohort.person_id, from],
 					[MenMove.OfCohort.new(cohort_id, from, "released", 1)], Msg.make("army.personnel.got_away", {"character": cohort.person_id}))
 

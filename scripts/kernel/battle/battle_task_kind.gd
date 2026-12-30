@@ -7,6 +7,7 @@ var label := ""
 var legal_action := ""   ## what it does in a round, one of BattleRules.legal_actions
 
 
+## A row of data/battle/behaviors.csv.
 static func of(line: CsvLine) -> BattleTaskKind:
 	var out := BattleTaskKind.new()
 	out.task = line.text("task")

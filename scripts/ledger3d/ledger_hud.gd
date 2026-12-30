@@ -97,10 +97,12 @@ func show_entries(entries: Array, obstacles: Array = [], walls: Array = [], boun
 
 
 ## "Supplies 64%" for a per-mille gauge, "Morale 70" out of 100, else the
-## whole figure grouped by thousands ("Stock 12,400").
+## figure the gauge tells itself ("Stock 620 carts"), or grouped by thousands.
 static func caption_of(of: LedgerPicture.Gauge) -> String:
 	var text := ""
-	if of.most == 1000:
+	if not Msg.is_blank(of.figure):
+		text = str(of.figure)
+	elif of.most == 1000:
 		@warning_ignore("integer_division")
 		text = "%d%%" % (clampi(of.value, 0, 1000) / 10)
 	else:

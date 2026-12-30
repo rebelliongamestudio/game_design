@@ -18,7 +18,7 @@ func refusal(_fee: float) -> Dictionary:
 
 func carry_out() -> void:
 	var flow := String(params["flow"])
-	(state.characters[Governance.governor_of(data, state, flow)] as Character).change_opinion(int(data.bal("gov_audited_opinion")),
+	Character.edit_of(state, Governance.governor_of(data, state, flow)).change_opinion(int(data.bal("gov_audited_opinion")),
 		Msg.make("opinion.reason.audited", {"flow_lower": flow}), state.tick)
 	var found := Governance.skimmers_of(state, flow)
 	for who: String in found:
@@ -37,18 +37,15 @@ func conclude() -> void:
 		Msg.make("letter.title.audit", {"flow": flow}), AuditWriter.facts(data, state, flow)))
 
 
-## One man caught skimming `flow`: his `caught` entry, his record line and the opinion it costs him; his count on
+## One man caught skimming `flow`: the note of it (CaughtSkim), his record line and the opinion it costs him; his count on
 ## that flow starts again.
 func __catch(who: String, flow: String) -> void:
 	var amount := Governance.skimmed_on(state, who, flow)
-	state.caught.append(CaughtSkim.new(who, flow, state.absolute_day(), amount))
+	CaughtSkim.note(state, who, flow, amount)
 	state.people.add_to_record(who, Msg.make("record.caught_skimming",
 		{"flow": flow, "season": state.season(), "year": state.year(), "gold": amount}))
-	var his: Dictionary = state.skims[who]
-	his.erase(flow)
-	if his.is_empty():
-		state.skims.erase(who)
-	if state.characters.has(who):
-		(state.characters[who] as Character).change_opinion(int(data.bal("gov_caught_opinion")),
+	Governance.start_again(state, who, flow)
+	if state.people.characters.has(who):
+		Character.edit_of(state, who).change_opinion(int(data.bal("gov_caught_opinion")),
 			Msg.make("opinion.reason.caught_skimming", {"flow_lower": flow}), state.tick)
 	note("council", Msg.make("outcome.council.caught_skimming", {"character": who, "flow_lower": flow, "gold": amount}))

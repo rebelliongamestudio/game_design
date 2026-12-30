@@ -116,7 +116,7 @@ func test_horse_that_charged_stand_in_their_cell_the_day_they_regroup() -> void:
 		_day(f, func() -> void: out[0] = out[0] or (f.layer._build.pieces[f.horse] as Map3DPiece).battle.ride != null)
 		rode.append(out[0])
 		_settle(f)
-		if f.state.battles.is_empty():
+		if f.state.battle.battles.is_empty():
 			break
 		__share = 0.0
 		f.layer.refresh()

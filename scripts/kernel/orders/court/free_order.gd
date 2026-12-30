@@ -8,7 +8,7 @@ extends CrownOrder
 ## Whom a scene of the chapter still counts on finding in a cell stays there until it has played.
 func refusal(_fee: float) -> Dictionary:
 	var who := request.target
-	if not (state.characters[who] as Character).is_held():
+	if not (state.people.characters[who] as Character).is_held():
 		return Msg.make("order.refused.free_not_held", {"character": who})
 	if FactionSystem.in_a_cell(state, who) and StoryPeople.needed(state, who) and not StoryPeople.may_be_taken(state, who):
 		return Msg.make("order.refused.punish_unsettled", {"character": who})
@@ -17,7 +17,7 @@ func refusal(_fee: float) -> Dictionary:
 
 func carry_out() -> void:
 	var who := request.target
-	var person: Character = state.characters[who]
+	var person := Character.edit_of(state, who)
 	person.hold(false)
 	CouncilSeats.come_back(state, who)
 	person.change_opinion(int(data.bal("free_opinion")), Msg.make("opinion.reason.freed"), state.tick)

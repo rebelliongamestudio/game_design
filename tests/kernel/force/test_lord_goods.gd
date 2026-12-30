@@ -15,8 +15,8 @@ func before_each() -> void:
 	data = SuiteData.repo()
 	s = SuiteData.campaign(data, 12345)
 	sys = ActionSystem.new(data)
-	s.metrics["lord_civil"] = 20000.0
-	s.metrics["treasury"] = 1000.0
+	s.realm.lord_civil = 20000.0
+	s.realm.treasury = 1000.0
 
 
 func __give(more: Dictionary) -> OrderOutcome:
@@ -28,21 +28,21 @@ func __refused(code: String, params: Dictionary) -> String:
 
 
 func test_his_own_goods_sell_into_the_treasury() -> void:
-	var grain: float = s.metrics["grain"]
+	var grain: float = s.realm.grain
 	var paid := LordGoods.worth(data, s, GIFT)
 	assert_true(sys.execute(ActionRequest.make("GOODS_SELL", {"pool": "civil", "gold": GIFT, "from": "lord"}), s).ok)
-	assert_eq(int(s.metrics["lord_civil"]), 20000 - GIFT)
-	assert_eq(float(s.metrics["grain"]), grain, "the crown's grain is not touched")
-	assert_eq(int(s.metrics["treasury"]), 1000 + paid - 1)
+	assert_eq(int(s.realm.lord_civil), 20000 - GIFT)
+	assert_eq(s.realm.grain, grain, "the crown's grain is not touched")
+	assert_eq(int(s.realm.treasury), 1000 + paid - 1)
 
 
 func test_the_people_thank_him_for_what_it_would_fetch() -> void:
-	var before: float = s.metrics["peasant_contentment"]
+	var before: float = s.realm.peasant_contentment
 	var first := LordGoods.thanks(data, s, GIFT)
 	assert_gt(first, 0.0)
 	assert_true(__give({"to": "people"}).ok)
-	assert_almost_eq(float(s.metrics["peasant_contentment"]), before + first, 0.001)
-	assert_eq(int(s.metrics["lord_civil"]), 20000 - GIFT)
+	assert_almost_eq(s.realm.peasant_contentment, before + first, 0.001)
+	assert_eq(int(s.realm.lord_civil), 20000 - GIFT)
 	assert_lt(LordGoods.thanks(data, s, GIFT), first, "the next gift is worth less")
 
 
@@ -50,18 +50,18 @@ func test_a_towns_stores_take_what_it_would_fetch() -> void:
 	TownStores.reconcile(data, s)
 	var town := TownStores.depot(data, s)
 	var units := TownStores.stock_of(s, town).crown
-	var stores := int(s.metrics["strategic"])
+	var stores := int(s.realm.strategic)
 	var worth := LordGoods.worth(data, s, GIFT)
 	assert_true(__give({"to": "town", "town": town}).ok)
 	assert_eq(TownStores.stock_of(s, town).crown, units + worth * TownStores.units_per_gold(data))
-	assert_eq(int(s.metrics["strategic"]), stores + worth)
+	assert_eq(int(s.realm.strategic), stores + worth)
 	TownStores.reconcile(data, s)
-	assert_eq(int(s.metrics["strategic"]), stores + worth, "the towns and the purse agree")
+	assert_eq(int(s.realm.strategic), stores + worth, "the towns and the purse agree")
 
 
 ## One market for the crown's grain, his own goods and his gifts.
 func test_gifts_and_sales_share_the_factors_barns() -> void:
-	s.metrics["grain"] = 50000.0
+	s.realm.grain = 50000.0
 	assert_true(__give({"to": "people"}).ok)
 	assert_eq(GoodsFactor.held(s, "civil"), GIFT)
 	var room := GoodsFactor.room(data, s, "civil")
@@ -74,14 +74,14 @@ func test_what_is_refused() -> void:
 	assert_eq(__refused("GOODS_GIVE", {"gold": 0, "to": "people"}), "order.refused.bad_gold_amount")
 	assert_eq(__refused("GOODS_GIVE", {"gold": 10}), "order.refused.give_to_whom")
 	assert_eq(__refused("GOODS_GIVE", {"gold": 10, "to": "town", "town": "nowhere"}), "order.refused.not_realm_town")
-	s.metrics["lord_civil"] = 5.0
+	s.realm.lord_civil = 5.0
 	assert_eq(__refused("GOODS_GIVE", {"gold": 10, "to": "people"}), "order.refused.lord_goods_low")
 	assert_eq(__refused("GOODS_SELL", {"pool": "civil", "gold": 10, "from": "lord"}), "order.refused.lord_goods_low")
 
 
 ## Every line the LEDGER offers says what it comes to, and is an order the kernel takes.
 func test_the_ledger_offers_all_three() -> void:
-	s.metrics["lord_civil"] = 20000.0
+	s.realm.lord_civil = 20000.0
 	var town := "town:" + TownStores.depot(data, s)
 	for node: String in ["type:civil_goods", town]:
 		var rows := Ledger.actions_for(data, node, s).filter(func(row: LedgerOrder) -> bool:
@@ -89,7 +89,7 @@ func test_the_ledger_offers_all_three() -> void:
 		assert_gt(rows.size(), 0, node)
 		for row: LedgerOrder in rows:
 			assert_eq(sys.validate(ActionRequest.make(row.action_code, row.params_on(node)), s), Msg.ok())
-			assert_string_contains(Words.text(NameAnswers.of(data, s), Ledger.hint_of(data, s, row, node)), "75 gold for 100")
+			assert_string_contains(Words.text(NameAnswers.of(data, s), Ledger.hint_of(data, s, row, node)), "75 gold for 100 gold's worth")
 			assert_true(sys.execute(ActionRequest.make(row.action_code, row.params_on(node)), s.copy()).ok)
 
 
@@ -110,7 +110,7 @@ func test_a_line_names_whose_goods_they_are() -> void:
 
 
 func test_the_council_proposes_them() -> void:
-	s.metrics["grain"] = 0.0
+	s.realm.grain = 0.0
 	var gen := SuggestionGenerator.new(data, sys)
 	var codes := func(metric: String) -> Array:
 		return gen._candidates_for({"metric": metric, "value": 0.0, "line": 1.0}, s).map(
@@ -120,11 +120,11 @@ func test_the_council_proposes_them() -> void:
 
 
 func test_his_own_gold_goes_to_the_treasury() -> void:
-	s.metrics["lord_gold"] = 1500.0
+	s.realm.lord_gold = 1500.0
 	var out := sys.execute(ActionRequest.make("TREASURY_GIFT", {"gold": 1200}), s)
 	assert_true(out.ok, str(out.error))
-	assert_eq(int(s.metrics["lord_gold"]), 300)
-	assert_eq(int(s.metrics["treasury"]), 2200, "all of it, and nothing for a fee")
+	assert_eq(int(s.realm.lord_gold), 300)
+	assert_eq(int(s.realm.treasury), 2200, "all of it, and nothing for a fee")
 	assert_eq(int(s.realm.purse_month["treasury"].moved()), 1200, "the month's lines say so")
 	assert_eq(int(s.realm.purse_month["treasury"].gained()), 0, "by his order, and not by the month")
 	assert_eq(__refused("TREASURY_GIFT", {"gold": 301}), "order.refused.own_gold_low")
@@ -136,7 +136,7 @@ func test_his_own_gold_goes_to_the_treasury() -> void:
 func test_the_realms_page_offers_his_gold() -> void:
 	var step := int(data.bal("own_gold_gift_step"))
 	var offered := func(gold: float) -> Array:
-		s.metrics["lord_gold"] = gold
+		s.realm.lord_gold = gold
 		return RealmCards.card(data, s, data.resolve_realm("player_realm")).actions.filter(
 			func(offer: OrderOffer) -> bool: return offer.request.action_code == "TREASURY_GIFT")
 	var sums := func(offers: Array) -> Array:
@@ -160,12 +160,12 @@ func test_the_steward_names_his_purse_when_the_pay_runs_out() -> void:
 		return gen._candidates_for({"metric": metric, "value": 1.0, "line": 1.0}, s, income).filter(
 			func(sug: Dictionary) -> bool: return (sug["request"] as ActionRequest).action_code == "TREASURY_GIFT").map(
 			func(sug: Dictionary) -> int: return (sug["request"] as ActionRequest).params["gold"])
-	s.metrics["treasury"] = 100.0
-	s.metrics["lord_gold"] = 50000.0
+	s.realm.treasury = 100.0
+	s.realm.lord_gold = 50000.0
 	var sum: int = named.call("treasury_months")[0]
 	assert_between(sum, ahead - 100, ahead - 100 + int(data.bal("advice_trade_step")))
-	s.metrics["lord_gold"] = 700.0
+	s.realm.lord_gold = 700.0
 	assert_lte(int(named.call("treasury_months")[0]), 700)
 	assert_eq(named.call("treasury"), [], "not while the treasury is only low")
-	s.metrics["lord_gold"] = 0.0
+	s.realm.lord_gold = 0.0
 	assert_eq(named.call("treasury_months"), [])

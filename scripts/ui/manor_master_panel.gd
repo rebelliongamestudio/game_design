@@ -175,9 +175,8 @@ func _rebuild() -> void:
 	var list := session.kernel.land.manors(_all, _house_filter)
 	var table_rows: Array = []
 	for row in list.rows:
-		var crowns := row.house == crown
 		table_rows.append({"cell": row.cell, "label": ManorPlace.label_of(repo, row.cell),
-			"house": Words.say(session.kernel.names, "ui.manors.the_crown") if crowns else row.house, "family": row.house, "crowns": crowns,
+			"house": row.house, "family": row.house,
 			"province": repo.province_label(row.province),
 			"people_text": str(row.people) if row.full else Words.text(session.kernel.names, row.people),
 			"rent": row.tax if row.full else "—" if row.tax is String and row.tax == "" else Words.text(session.kernel.names, row.tax),
@@ -187,7 +186,7 @@ func _rebuild() -> void:
 	var cap := int(LookTables.number("manor_master_max_rows"))
 	_left_out = maxi(table_rows.size() - cap, 0)
 	_rows = table_rows.slice(0, cap)
-	_fill_houses(list.houses, crown)
+	_fill_houses(list.houses)
 	_fill_tree()
 	var scope := Words.say(session.kernel.names, "ui.manors.scope_realm") if not _all else Words.say(session.kernel.names, "ui.manors.scope_map")
 	# Two figures side by side read as one ("holds 12, 364 gold"):
@@ -219,7 +218,7 @@ static func _value_num(r: Dictionary) -> float:
 	var v: Variant = r["value"]
 	return float(v) if (v is float or v is int) else 0.0
 
-func _fill_houses(houses: Dictionary, crown: String) -> void:
+func _fill_houses(houses: Dictionary) -> void:
 	_house.clear()
 	_house.add_item(Words.say(session.kernel.names, "ui.manors.every_house"))
 	_house.set_item_metadata(0, "")
@@ -229,7 +228,7 @@ func _fill_houses(houses: Dictionary, crown: String) -> void:
 	var selected := 0
 	for i in names.size():
 		var family: String = names[i]
-		_house.add_item(Words.say(session.kernel.names, "ui.manors.house_item", {"house": Words.say(session.kernel.names, "ui.manors.the_crown") if family == crown else Words.say(session.kernel.names, "ui.manors.house", {"family": family}), "count": int(houses[family])}))
+		_house.add_item(Words.say(session.kernel.names, "ui.manors.house_item", {"house": Words.say(session.kernel.names, "ui.manors.house", {"family": family}), "count": int(houses[family])}))
 		_house.set_item_metadata(i + 1, family)
 		if family == _house_filter:
 			selected = i + 1
@@ -243,9 +242,9 @@ func _fill_tree() -> void:
 	for r: Dictionary in _rows:
 		var item := _tree.create_item(root)
 		# The column is narrow: the table drops a trailing
-		# "Manor" and says "Crown"; the tooltip carries every word.
+		# "Manor"; the tooltip carries every word.
 		item.set_text(0, String(r["label"]).trim_suffix(" Manor"))
-		item.set_text(1, Words.say(session.kernel.names, "ui.manors.crown_short") if bool(r["crowns"]) else String(r["house"]))
+		item.set_text(1, String(r["house"]))
 		# The holding house's arms before its name.
 		var arms := HouseArms.texture_of_house(session.kernel.data, session.kernel.land, String(r["family"]))
 		if arms != null:

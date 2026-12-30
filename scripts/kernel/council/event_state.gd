@@ -4,14 +4,14 @@ extends StateRecord
 ## down, and what keeps an event from coming back. CourtData.event_state, one record. A
 ## StateRecord (docs/architecture/KERNEL_INTERNALS.md §4).
 
-const NEVER := -99999  ## the month of an order that was never given
+const _NEVER := -99999  ## the month of an order that was never given
 
 
 ## A beat that opens in its month, or in the first after it that is free; or on a day (`due_day`).
 class Beat:
 	extends StateRecord
 
-	const NO_LAST_DAY := -1
+	const _NO_LAST_DAY := -1
 
 
 	var event_id := ""
@@ -19,7 +19,7 @@ class Beat:
 	@export_group(UNLESS_AT_REST)
 	var note := {}  ## the message said before its scene; {} for none
 	## The absolute day it opens on, at the latest where its row waits for something
-	## (StoryEvent.awaits); NO_LAST_DAY for one that only waits; 0 for a beat of a month.
+	## (StoryEvent.awaits); _NO_LAST_DAY for one that only waits; 0 for a beat of a month.
 	var due_day := 0
 
 	func _init(p_event_id := "", p_due_tick := 0, p_note := {}) -> void:
@@ -28,7 +28,7 @@ class Beat:
 		note = p_note
 
 	## Whether the council of month `tick` may open it. A beat with a day of its own never waits for a council.
-	func is_due(tick: int) -> bool:
+	func _is_due(tick: int) -> bool:
 		return due_day == 0 and due_tick <= tick
 
 
@@ -69,21 +69,46 @@ static func has_heard(state: GameState, event_id: String) -> bool:
 	return event_id in state.court.event_state.once and event_id != PendingEvent.id_of(state.court.pending_event)
 
 
+## Whether the story has set down the fact `flag`.
+static func has_flag(state: GameState, flag: String) -> bool:
+	return flag in state.court.event_state.flags
+
+
+## The story sets down the fact `flag`.
+static func set_down(state: GameState, flag: String) -> void:
+	state.court.event_state_to_write()._raise_flag(flag)
+
+
+## The order `code` was given this month.
+static func note_order(state: GameState, code: String) -> void:
+	state.court.event_state_to_write()._note_action(code, state.tick)
+
+
+## When each order was last given: its code -> the month. A copy.
+static func orders_given(state: GameState) -> Dictionary[String, int]:
+	return state.court.event_state.last_action_tick.duplicate()
+
+
+## How many beats wait for their month or their day.
+static func beats_waiting(state: GameState) -> int:
+	return state.court.event_state.scheduled.size()
+
+
 ## The day the beat of `host` was laid, -1 while there has been none.
 func told_of(host: String) -> int:
 	return war_told[host].beat_day if war_told.has(host) else -1
 
 
 ## The day the beat of how it ended was laid, -1 while there has been none.
-func told_the_end_of(host: String) -> int:
+func _told_the_end_of(host: String) -> int:
 	return war_told[host].after_day if war_told.has(host) else -1
 
 
-func tell_of(host: String, day: int) -> void:
+func _tell_of(host: String, day: int) -> void:
 	__war_told(host).beat_day = day
 
 
-func tell_the_end_of(host: String, day: int) -> void:
+func _tell_the_end_of(host: String, day: int) -> void:
 	__war_told(host).after_day = day
 
 
@@ -95,37 +120,37 @@ func __war_told(host: String) -> WarTold:
 	return war_told[host]
 
 
-func last_action(code: String) -> int:
-	return last_action_tick.get(code, NEVER)
+func _last_action(code: String) -> int:
+	return last_action_tick.get(code, _NEVER)
 
 
-func schedule(event_id: String, due_tick: int, note := {}) -> void:
+func _schedule(event_id: String, due_tick: int, note := {}) -> void:
 	touch()
 	scheduled.append(Beat.new(event_id, due_tick, note))
 
 
-## Lays a beat that opens `days` days from now, or with Beat.NO_LAST_DAY on the day that what it
+## Lays a beat that opens `days` days from now, or with Beat._NO_LAST_DAY on the day that what it
 ## waits for holds.
-func schedule_day(event_id: String, today: int, days: int) -> void:
+func _schedule_day(event_id: String, today: int, days: int) -> void:
 	touch()
-	var last := Beat.NO_LAST_DAY if days == Beat.NO_LAST_DAY else today + days
+	var last := Beat._NO_LAST_DAY if days == Beat._NO_LAST_DAY else today + days
 	var beat := Beat.new(event_id, Calendar.tick_of_day(maxi(last, today)))
 	beat.due_day = last
 	scheduled.append(beat)
 
 
-func raise_flag(flag: String) -> void:
+func _raise_flag(flag: String) -> void:
 	touch()
 	if not flag in flags:
 		flags.append(flag)
 
 
-func drop_flag(flag: String) -> void:
+func _drop_flag(flag: String) -> void:
 	touch()
 	flags.erase(flag)
 
 
-func note_action(code: String, tick: int) -> void:
+func _note_action(code: String, tick: int) -> void:
 	touch()
 	last_action_tick[code] = tick
 

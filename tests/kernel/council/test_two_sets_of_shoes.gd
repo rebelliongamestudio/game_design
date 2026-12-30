@@ -24,7 +24,7 @@ func before_each() -> void:
 	FactionSystem.found(data, s, PARTY, "obstruction", 60, MEMBERS)
 	s.realm.factions[PARTY].heard.merge({"petition": 16, "obstruction": 25})
 	Faction.edit_of(s, PARTY).stage_tick = 25
-	s.characters[DUKE].opinion = -40
+	Character.edit_of(s, DUKE).opinion = -40
 	s.court.event_state_to_write().once.append("c0_24")
 
 
@@ -68,14 +68,14 @@ func test_what_the_answers_do() -> void:
 	for case: Array in [["smiths", -1000, true, false, false], ["ours", -600, false, true, false], ["ask", 0, true, false, true]]:
 		var one := s.copy()
 		one.tick = 28
-		one.metrics["treasury"] = 5000.0
+		one.realm.treasury = 5000.0
 		one.court.event_state_to_write().scheduled = [EventState.Beat.new(SCENE, 28)]
 		var events := EventSystem.new(data)
 		events.roll(one)
 		var trained := ArmyTraining.quality(data, one)
 		assert_not_null(events.apply_choice(case[0], one), case[0])
-		assert_eq(int(one.metrics["treasury"]) - 5000, case[1], case[0])
+		assert_eq(int(one.realm.treasury) - 5000, case[1], case[0])
 		for who in MEMBERS:
 			assert_eq(one.realm.factions[PARTY].members[who].commitment < s.realm.factions[PARTY].members[who].commitment, case[2], case[0])
 		assert_eq(ArmyTraining.quality(data, one) > trained, case[3], case[0])
-		assert_eq(one.characters[DUKE].opinion > s.characters[DUKE].opinion, case[4], case[0])
+		assert_eq(one.people.characters[DUKE].opinion > s.people.characters[DUKE].opinion, case[4], case[0])

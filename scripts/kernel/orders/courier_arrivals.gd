@@ -28,12 +28,12 @@ class Ahead:
 static func ride_day(repo: DataRepository, state: GameState) -> Array[CourierRide]:
 	var events: Array[CourierRide] = []
 	var today := state.absolute_day()
-	state.post.take_couriers_to_write()
+	CourierSystem.take_to_write(state)
 	var keep: Array[Courier] = []
 	for c in CourierSystem.in_order(state):
 		if ride_one(repo, state, c, today, events):
 			keep.append(c)
-	state.post.keep_couriers(keep)
+	CourierSystem.keep_riding(state, keep)
 	# a decree whose last courier is home files its reach letter
 	LawDecrees.close_rides(repo, state, events)
 	for ride in events:
@@ -150,7 +150,7 @@ static func deliver_local(repo: DataRepository, state: GameState, code: String, 
 	var stance := order as CourierOrder.Stance
 	if stance != null and stance.on_arrival:
 		stance.march_order_id = entry.order_given() if entry != null else 0
-	var by_hand := Courier.new(state.post.number_an_order(), "", code)
+	var by_hand := Courier.new(CourierSystem.number_an_order(state), "", code)
 	var supply := order as CourierOrder.Supply
 	if supply != null and supply.action_code == "SUPPLY_POINT_SET":
 		SupplyLines.order_set(state, code, supply.town, supply.rate, by_hand.id)
@@ -191,7 +191,7 @@ static func __carry_out(repo: DataRepository, state: GameState, c: Courier, orde
 		return __stale()
 	match order.action_code:
 		"ARMY_MARCH":
-			if state.military_rosters.has(code) and not MilitaryCommanders.is_led(repo, state, code):
+			if state.force.military_rosters.has(code) and not MilitaryCommanders.is_led(repo, state, code):
 				return Delivery.new(Delivery.LAPSED, Msg.make("courier.said.no_commander"))
 			__leave_tasks(state, code)
 			var march := order as CourierOrder.March
@@ -283,10 +283,10 @@ static func __deliver_warrant(repo: DataRepository, state: GameState, c: Courier
 
 ## A standing battle order (ARMY_STANCE) has its own newest-wins count
 ## (`stance_order_id`), apart from the march's: it waits in `stance_next` and
-## BattleSystem.settle_stances makes it the stance at the end of the day's
+## BattleSystem._settle_stances makes it the stance at the end of the day's
 ## battles, so it fights from the next day. A front's `on_arrival` stance is
 ## parked as `hold_after` {stance, facing, id} while its march (the same
-## courier's, delivered just before) runs, and ArmyMarch.march_day gives it
+## courier's, delivered just before) runs, and ArmyMarch._march_day gives it
 ## on the day the column arrives; a stale march (a newer order_id) makes it
 ## stale too, and a column not marching takes it at once.
 static func __deliver_stance(repo: DataRepository, state: GameState, c: Courier, order: CourierOrder.Stance, entry: Regiment) -> Delivery:

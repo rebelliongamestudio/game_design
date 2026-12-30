@@ -73,10 +73,9 @@ func test_a_unit_that_left_the_roster_part_way_through_a_day_is_no_unit() -> voi
 	assert_true(own in named and foe in named)
 	for code: String in [own, foe]:
 		for id: String in UnitRoster.cohort_ids_of(state, code):
-			state.military_cohorts.erase(id)
-		MilitaryIndex.removed(state)
-		state.military_rosters.erase(code)
-		state.army_roster.erase(code)
+			state.force.drop_cohort(id)
+		state.force.drop_roster(code)
+		state.force.drop_unit(code)
 		state.regiments.erase(code)
 		state.foes.erase(code)
 	var left := named.filter(func(code: String) -> bool: return not code in [own, foe])

@@ -21,7 +21,7 @@ func before_each() -> void:
 
 ## The unit's men set by hand: all infantry, every other arm none.
 func _men(n: int) -> void:
-	var row := Unit.edit_of(state, code)
+	var row := state.force.unit_to_write(code)
 	for arm: String in repo.arms:
 		row.set_men(arm, 0)
 	row.infantry = n
@@ -39,7 +39,7 @@ func _cond(morale: int, training: int, fed: bool) -> void:
 
 
 func _law(value: String) -> void:
-	state.law_in_force[LawsHeld.UNIT_PREFIX + code] = LawsHeld.new({"desertion_penalty": LawVersion.new(value, 1)})
+	state.country.hold(LawsHeld.UNIT_PREFIX + code, LawsHeld.new({"desertion_penalty": LawVersion.new(value, 1)}))
 
 
 func test_conditions_counts_each_line() -> void:

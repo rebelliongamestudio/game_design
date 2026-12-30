@@ -12,8 +12,10 @@ extends RefCounted
 ## the caller's. A consumer keeps the figure's player stopped while it is posed.
 
 
-## Plays `clip` at `time_s` and leaves the skeleton there (the player stopped, its state kept).
+## Plays `clip` at `time_s` and leaves the skeleton there (the player stopped, its state kept). From the rest: a
+## clip need not key every channel (clip_import.gd), and what `set_pose` left in one would stay and grow turn by turn.
 static func seek(player: AnimationPlayer, skeleton: Skeleton3D, clip: String, time_s: float) -> void:
+	skeleton.reset_bone_poses()
 	Map3DAnimator.pose(player, clip, time_s)
 	skeleton.force_update_all_bone_transforms()
 

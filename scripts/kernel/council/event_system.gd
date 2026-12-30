@@ -34,7 +34,7 @@ func roll(state: GameState) -> PendingEvent:
 func draw_in(state: GameState) -> void:
 	if state.court.pending_event != null or (state.month_report != null and state.month_report.event != null) \
 			or data.events.any(func(event: StoryEvent) -> bool:
-				return state.court.event_state.cooldowns.get(event.event_id, EventState.NEVER) == state.tick + event.cooldown_ticks):
+				return state.court.event_state.cooldowns.get(event.event_id, EventState._NEVER) == state.tick + event.cooldown_ticks):
 		return
 	@warning_ignore("return_value_discarded")  # it lies before the king
 	__draw(state, false)
@@ -67,6 +67,22 @@ func open_beat(state: GameState, event_id: String) -> void:
 			return
 
 
+## Opens the first beat laid since there were `waiting` of them (EventState.beats_waiting) that a council of this month may open.
+func open_laid_since(state: GameState, waiting: int) -> void:
+	for beat: EventState.Beat in state.court.event_state.scheduled.slice(waiting):
+		if beat._is_due(state.tick):
+			open_beat(state, beat.event_id)
+			break
+
+
+## Lays the prologue's beats, each for the month its row starts in: a new reign opens on the first council and not on
+## whatever the dice pick.
+static func lay_prologue(repo: DataRepository, state: GameState) -> void:
+	for beat in repo.chapter_events:
+		if beat.start_tick >= 0:
+			state.court.event_state_to_write()._schedule(beat.event_id, beat.start_tick)
+
+
 ## Opens the beat that this day brings, as the day begins: the first laid of those whose day has come or
 ## whose awaited matter holds (StoryEvent.awaits). One a day, and `beat_gap_days` lie between two of them.
 ## A scene of the main story that lies before the king is answered first; an ambient event is put off.
@@ -91,7 +107,7 @@ func open_day(state: GameState) -> void:
 func __opens_on(beat: EventState.Beat, today: int, state: GameState) -> bool:
 	if beat.due_day == 0 or not data.events_by_id.has(beat.event_id):
 		return false
-	if beat.due_day != EventState.Beat.NO_LAST_DAY and beat.due_day <= today:
+	if beat.due_day != EventState.Beat._NO_LAST_DAY and beat.due_day <= today:
 		return true
 	var awaits := data.events_by_id[beat.event_id].awaits
 	return awaits != "" and TriggerDsl.evaluate(awaits, state, data)
@@ -118,7 +134,7 @@ func open(event_id: String, state: GameState) -> PendingEvent:
 ## An event that another took the place of, on the queue again; null for none.
 func __put_off(unheard: PendingEvent, state: GameState) -> void:
 	if unheard != null:
-		state.court.event_state_to_write().schedule(unheard.event_id, state.tick, unheard.note)
+		state.court.event_state_to_write()._schedule(unheard.event_id, state.tick, unheard.note)
 
 
 ## Takes the beat to open this month off the queue, null when none is due; `only_story` leaves an
@@ -130,13 +146,13 @@ func __take_due(state: GameState, only_story: bool) -> EventState.Beat:
 		if not data.events_by_id.has(beat.event_id):
 			printerr("EventSystem: scheduled event %s not in events_by_id — dropped" % beat.event_id)
 			continue
-		if beat.is_due(state.tick) and __scene_of(beat.event_id, state) == "":
+		if beat._is_due(state.tick) and __scene_of(beat.event_id, state) == "":
 			continue
 		remaining.append(beat)
 	var pick := -1
 	for i in remaining.size():
 		var event_id := remaining[i].event_id
-		if not remaining[i].is_due(state.tick) or (only_story and not StoryEvent.is_beat(data, event_id)):
+		if not remaining[i]._is_due(state.tick) or (only_story and not StoryEvent.is_beat(data, event_id)):
 			continue
 		if pick < 0 or __rank_of(event_id) < __rank_of(remaining[pick].event_id):
 			pick = i
@@ -164,7 +180,7 @@ func eligible(state: GameState) -> Array[StoryEvent]:
 		var id := event.event_id
 		if id in state.court.event_state.once:
 			continue
-		if state.court.event_state.cooldowns.get(id, EventState.NEVER) > state.tick:
+		if state.court.event_state.cooldowns.get(id, EventState._NEVER) > state.tick:
 			continue
 		if TriggerDsl.evaluate(event.trigger, state, data):
 			out.append(event)
@@ -172,10 +188,10 @@ func eligible(state: GameState) -> Array[StoryEvent]:
 
 ## A beat that is not the chain's yields the council's first place to any other
 ## due beat: a war beat, a faction's demand (FactionSystem.is_beat), or the scene of an
-## ended story (ChapterArcs.is_beat).
+## ended story (ChapterArcs._is_beat).
 func _yields(event_id: String) -> bool:
-	return event_id.begins_with(WarBeats.BEAT_PREFIX) or FactionSystem.is_beat(data, event_id) \
-		or ChapterArcs.is_beat(data, event_id)
+	return event_id.begins_with(WarBeats._BEAT_PREFIX) or FactionSystem.is_beat(data, event_id) \
+		or ChapterArcs._is_beat(data, event_id)
 
 ## Opens the next matter of the council that has just answered one: the beat its
 ## answer scheduled for this same month (`schedule:<id>:0`, or a branch whose rule
@@ -189,7 +205,7 @@ func __open_next(state: GameState, effects: Array[Effect]) -> void:
 		if deed == null or deed.kind not in ["schedule", "branch"]:
 			continue
 		for i in scheduled.size():
-			if scheduled[i].event_id == deed.about and scheduled[i].is_due(state.tick):
+			if scheduled[i].event_id == deed.about and scheduled[i]._is_due(state.tick):
 				__fire_due(scheduled.pop_at(i), state)
 				if state.court.pending_event != null:
 					return
@@ -203,7 +219,7 @@ func __open_waiting_beat(state: GameState) -> void:
 	var scheduled := state.court.event_state_to_write().scheduled
 	for i in scheduled.size():
 		var event_id := scheduled[i].event_id
-		if _yields(event_id) and scheduled[i].is_due(state.tick) and data.events_by_id.has(event_id):
+		if _yields(event_id) and scheduled[i]._is_due(state.tick) and data.events_by_id.has(event_id):
 			__fire_due(scheduled.pop_at(i), state)
 			return
 
@@ -228,7 +244,7 @@ func __scene_of(event_id: String, state: GameState) -> String:
 func _fire(event_id: String, state: GameState, note := {}) -> PendingEvent:
 	var opened := data.events_by_id[event_id]
 	# Build choices FIRST to detect if any are eligible
-	var event := PendingEvent.of(event_id, opened.title_key, opened.voice)
+	var event := PendingEvent._of(event_id, opened.title_key, opened.voice)
 	event.note = note
 	for c in data.event_choices_all():
 		if c.event_id == event_id and _requires_met(c.requires, state):
@@ -272,10 +288,10 @@ class Cost extends RefCounted:
 	static func between(before: GameState, after: GameState, effects: Array[Effect]) -> Cost:
 		var cost := Cost.new()
 		for pool: String in POOLS:
-			var lost := roundi(float(before.metrics.get(pool, 0.0)) - float(after.metrics.get(pool, 0.0)))
+			var lost := roundi(before.realm.figure(pool) - after.realm.figure(pool))
 			if lost > 0:
 				cost.paid[pool] = lost
-		cost.treasury = roundi(float(after.metrics["treasury"]))
+		cost.treasury = roundi(after.realm.treasury)
 		for effect: Effect in effects:
 			var opinion := effect as Change.OfOpinion
 			if opinion != null and opinion.kind == "opinion" and opinion.delta < 0 \
@@ -319,17 +335,17 @@ func apply_choice(choice_id: String, state: GameState, council_rests := false) -
 			# (ConversationScene._on_event_choice narrates metric effects via
 			# TemplateVoicer — see event_effects.gd) and what the log of a typed
 			# answer says was done.
-			ChapterArcs.before_answer(data, state)
+			ChapterArcs._before_answer(data, state)
 			var answered := OrderOutcome.OfEvent.new("EVENT_CHOICE", c.named())
 			answered.event_id = event_id
 			answered.choice_id = choice_id
 			answered.pose = c.pose
 			answered.effects = EventEffects.apply(data.fill_realms(c.effects), state, data, c.named(), c.line_of("effects"))
-			if c.leans():
+			if c._leans():
 				answered.drift = OpinionDrift.apply(data, state, c.leaning, c.named())
 				CouncilDebates.open(data, state, council_rests, answered.action_code, c.named(), c.leaning, answered.drift)
 			state.court.close_event()
-			ChapterArcs.answered(data, state, event_id, choice_id)
+			ChapterArcs._answered(data, state, event_id, choice_id)
 			__open_next(state, answered.effects)
 			StoryWatch.settle(data, state)
 			return answered

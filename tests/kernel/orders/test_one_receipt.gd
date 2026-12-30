@@ -16,7 +16,7 @@ func before_each() -> void:
 	s = SuiteData.summoned(repo, SuiteData.campaign(repo, 42))
 	s.post.couriers.clear()
 	s.post.missives.clear()
-	s.metrics["treasury"] = 1000.0
+	s.realm.treasury = 1000.0
 	s.day = 5
 	actions = ActionSystem.new(repo)
 	army.assign(Play.land_regiments(repo, 200).filter(func(c: String) -> bool: return HouseMen.is_kings(repo, s, c)).slice(0, 8))

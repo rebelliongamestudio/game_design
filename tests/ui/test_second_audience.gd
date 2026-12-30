@@ -28,8 +28,8 @@ func after_each() -> void:
 func _court() -> GameRoot:
 	session.run(&"start_campaign", [42])
 	session.fixture(func(s: GameState) -> void:
-		s.metrics["church_opinion"] = 10.0   # the Chaplain's matter
-		s.metrics["unrest"] = 60.0)   # the Chancellor's
+		s.realm.church_opinion = 10.0   # the Chaplain's matter
+		s.realm.unrest = 60.0)   # the Chancellor's
 	for i in 24:
 		session.run(&"next_tick")
 		if session.kernel.state.court.pending_event != null:

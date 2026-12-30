@@ -44,8 +44,8 @@ static func contact(repo: DataRepository, day: int) -> GameState:
 static func formed(second := false) -> Dictionary:
 	var repo := SuiteData.with_standoff(SuiteData.loaded())
 	var s := contact(repo, 10)
-	BattleContacts.detect_contacts(repo, s)
-	var b: Battle = s.battles[0]
+	BattleContacts._detect_contacts(repo, s)
+	var b: Battle = s.battle.battles[0]
 	if second:
 		var code := String(Play.land_regiments(repo, 400)[2])
 		Play.place(repo, s, code, s.regiments[String(b.def.units[0])].at(), ArmySystem.ORDER_STANDBY)
@@ -127,9 +127,9 @@ static func moving_two_battles(repo: DataRepository, day: int) -> GameState:
 	if mine.size() < 2 and not mine.is_empty():
 		var source_player := String(mine[0])
 		var alias_player := source_player + "_fixture_2"
-		var player_row: Unit = state.army_roster[source_player].clone()
+		var player_row: Unit = state.force.army_roster[source_player].clone()
 		player_row.regiment_code = alias_player
-		state.army_roster[alias_player] = player_row
+		state.force.put_unit(alias_player, player_row)
 		state.regiments[alias_player] = state.regiments[source_player].clone() as Regiment
 		mine.append(alias_player)
 	var enemy_codes: Array = []
@@ -140,9 +140,9 @@ static func moving_two_battles(repo: DataRepository, day: int) -> GameState:
 	if enemy_codes.is_empty():
 		var source_foe := String(state.foes.keys()[0])
 		var alias_foe := source_foe + "_fixture_2"
-		var foe_row: Unit = state.army_roster[source_foe].clone()
+		var foe_row: Unit = state.force.army_roster[source_foe].clone()
 		foe_row.regiment_code = alias_foe
-		state.army_roster[alias_foe] = foe_row
+		state.force.put_unit(alias_foe, foe_row)
 		enemy_codes.append(alias_foe)
 	var second_player := String(mine[1])
 	var second_foe := String(enemy_codes[0])

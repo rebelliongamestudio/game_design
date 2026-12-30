@@ -12,7 +12,7 @@ func before_each() -> void:
 	super()
 	session.run(&"start_campaign", [44])
 	session.fixture(func(s: GameState) -> void:
-		s.metrics["treasury"] = 20000.0
+		s.realm.treasury = 20000.0
 		FactionSystem.found(session.kernel.data, s, PARTY, "petition", 75, [EDGAR, "?" + QUEEN])
 		Faction.edit_of(s, PARTY).told = "petition"
 		Faction.edit_of(s, PARTY).heard["petition"] = s.tick
@@ -93,7 +93,7 @@ func test_another_card_forgets_the_page() -> void:
 
 func test_the_house_of_a_member_leads_to_it() -> void:
 	var p := await _panel()
-	p.show_house(session.kernel.state.characters[EDGAR].family_name)
+	p.show_house(session.kernel.state.people.characters[EDGAR].family_name)
 	await wait_process_frames(1)
 	var link := p.find_child("FactionLink_party", true, false) as Button
 	assert_not_null(link)

@@ -46,7 +46,7 @@ func test_every_outcome_is_reached() -> void:
 		var one := s.copy()
 		one.tick = case[2]
 		one.court.event_state_to_write().flags.append_array(case[3])
-		one.metrics.merge(case[5], true)
+		SuiteData.figures(one, case[5])
 		if case[4] != "":
 			FactionSystem.found(data, one, BROTHER, case[4], 60, [])
 		ChapterArcs.settle_month(data, one)
@@ -65,7 +65,7 @@ func test_every_outcome_is_reached() -> void:
 func __crowd_after(months: int, flags: Array, metrics: Dictionary) -> String:
 	var one := s.copy()
 	one.court.event_state_to_write().flags.append_array(flags)
-	one.metrics.merge(metrics, true)
+	SuiteData.figures(one, metrics)
 	for i in mini(months, LAST_MONTH - 25):
 		one.tick = 25 + i
 		ChapterArcs.settle_month(data, one)
@@ -78,7 +78,7 @@ func test_an_outcome_that_has_to_last_begins_again_when_it_is_broken() -> void:
 	var need := rule.run_months
 	var month := func(contentment: float) -> void:
 		s.tick += 1
-		s.metrics.merge({"grain": 90000.0, "peasant_contentment": contentment}, true)
+		SuiteData.figures(s, {"grain": 90000.0, "peasant_contentment": contentment})
 		ChapterArcs.settle_month(data, s)
 	s.tick = rule.from_tick - need - 1   # so that the end is well before the last month
 	for i in need - 1:
@@ -115,7 +115,7 @@ func test_no_story_ends_before_the_second_year() -> void:
 
 func test_the_stories_are_saved_as_they_stand() -> void:
 	s.tick = 25
-	s.metrics.merge({"grain": 90000.0, "peasant_contentment": 70.0}, true)
+	SuiteData.figures(s, {"grain": 90000.0, "peasant_contentment": 70.0})
 	s.court.event_state_to_write().flags.append("border_burned")
 	ChapterArcs.settle_month(data, s)
 	assert_eq(s.court.arcs[CROWD].months_held, {"fed": 1} as Dictionary[String, int])
@@ -126,7 +126,7 @@ func test_the_stories_are_saved_as_they_stand() -> void:
 
 func test_a_copy_of_the_state_has_stories_of_its_own() -> void:
 	s.tick = 25
-	s.metrics.merge({"grain": 90000.0, "peasant_contentment": 70.0}, true)
+	SuiteData.figures(s, {"grain": 90000.0, "peasant_contentment": 70.0})
 	ChapterArcs.settle_month(data, s)
 	var one := s.copy()
 	one.tick = 26
@@ -157,7 +157,7 @@ func test_an_ended_story_brings_its_scene() -> void:
 	var first := beat.from_tick
 	s.court.event_state_to_write().flags.append("gap_shut")
 	s.court.event_state_to_write().scheduled.clear()
-	s.metrics.merge({"grain": 0.0, "unrest": 10.0}, true)
+	SuiteData.figures(s, {"grain": 0.0, "unrest": 10.0})
 	for month in range(first - 7, first):
 		s.tick = month
 		ChapterArcs.settle_month(data, s)
@@ -179,7 +179,7 @@ func test_an_ended_story_brings_its_scene() -> void:
 func test_the_deadline_has_its_scene_too() -> void:
 	s.court.event_state_to_write().scheduled.clear()
 	s.court.event_state_to_write().flags.append("gap_fed")
-	s.metrics.merge({"grain": 0.0, "unrest": 80.0}, true)
+	SuiteData.figures(s, {"grain": 0.0, "unrest": 80.0})
 	s.tick = LAST_MONTH
 	ChapterArcs.settle_month(data, s)
 	assert_eq(EventSystem.new(data).roll(s)["event_id"], "c0_38w")
@@ -210,8 +210,8 @@ func test_the_valleys_answer_is_the_one_the_reign_earned() -> void:
 		one.tick = 30
 		one.court.event_state_to_write().scheduled.clear()
 		one.court.event_state_to_write().flags.append_array(case[1].filter(func(fact: String) -> bool: return fact != CASSIAN))
-		(one.characters[CASSIAN] as Character).hold(CASSIAN in case[1])
-		one.court.story(CROWD).end(case[0], 29, Msg.make("ui.close"))
+		Character.edit_of(one, CASSIAN).hold(CASSIAN in case[1])
+		one.court.story(CROWD)._end(case[0], 29, Msg.make("ui.close"))
 		ChapterArcs.settle_month(data, one)
 		assert_eq(__due(one), [case[2]], str(case))
 

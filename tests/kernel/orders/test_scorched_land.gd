@@ -16,7 +16,7 @@ func before_each() -> void:
 	repo = SuiteData.repo()
 	s = SuiteData.campaign(repo, 44)
 	actions = ActionSystem.new(repo)
-	s.metrics["treasury"] = 1000.0
+	s.realm.treasury = 1000.0
 	__know_an_enemy()
 	for code: String in s.land.provinces_of(repo.resolve_realm("player_realm")):
 		house = MapManors.controller_of(repo, s, code)
@@ -27,8 +27,8 @@ func before_each() -> void:
 
 
 func __kin() -> Array:
-	return s.characters.keys().filter(func(id: String) -> bool:
-		return (s.characters[id] as Character).family_name == house and FactionSystem.at_court(s, id))
+	return s.people.characters.keys().filter(func(id: String) -> bool:
+		return (s.people.characters[id] as Character).family_name == house and FactionSystem.at_court(s, id))
 
 
 ## The main host has its camp, and the crown has seen it.
@@ -37,8 +37,8 @@ func __know_an_enemy() -> void:
 	for row in repo.raid_hosts:
 		if row.host_code == main:
 			EnemyAi.spawn(repo, s, row)
-	EnemyMuster.ensure_depots(repo, s)
-	s.sight.enemy_food_news.append(EnemyFoodNews.make(main, s.absolute_day(), Sighting.SEEN, EnemyFood.AMPLE, EnemyHost.home_m(repo, s, main), ""))
+	EnemyMuster._ensure_depots(repo, s)
+	s.sight.enemy_food_news.append(EnemyFoodNews._make(main, s.absolute_day(), Sighting.SEEN, EnemyFood.AMPLE, EnemyHost.home_m(repo, s, main), ""))
 
 
 func __order(of := province) -> ActionRequest:
@@ -64,7 +64,7 @@ func __letters() -> Array:
 
 func __month() -> void:
 	s.day = Calendar.DAYS_PER_TICK
-	ArmyConduct.settle_provinces(repo, s)
+	ArmyConduct._settle_provinces(repo, s)
 	s.day = 1
 	s.tick += 1
 
@@ -72,10 +72,10 @@ func __month() -> void:
 func test_nothing_burns_before_the_courier_arrives() -> void:
 	assert_true(actions.execute(__order(), s).ok)
 	assert_eq(s.post.couriers.size(), 1)
-	assert_false(s.forage_stripped.has(province))
+	assert_eq(Forage.stripped(s, province), 0)
 	assert_false(Hazards.is_active(s, "wasted:" + province))
 	__ride()
-	assert_eq(int(s.forage_stripped[province]), 1000)
+	assert_eq(Forage.stripped(s, province), 1000)
 	assert_true(Hazards.is_active(s, "wasted:" + province))
 	assert_eq(__letters().size(), 1)
 
@@ -86,10 +86,10 @@ func test_a_hungry_host_finds_nothing_and_the_land_recovers_in_ten_months() -> v
 	assert_eq(Forage.day_capacity(repo, s, province, 5), 0)
 	for i in 9:
 		__month()
-	assert_eq(int(s.forage_stripped[province]), 100)
+	assert_eq(Forage.stripped(s, province), 100)
 	assert_true(Hazards.is_active(s, "wasted:" + province))
 	__month()
-	assert_false(s.forage_stripped.has(province))
+	assert_eq(Forage.stripped(s, province), 0)
 	assert_false(Hazards.is_active(s, "wasted:" + province))
 
 
@@ -155,29 +155,29 @@ func test_what_it_costs_is_what_the_sheet_said() -> void:
 	var grudge: Dictionary = card.fact("waste_house").text["params"]
 	var court := card.facts.filter(func(f: FactCard.Fact) -> bool: return f.code == "waste_council").map(func(f: FactCard.Fact) -> Array:
 		return [f.label["params"]["character"], f.text["params"]["points"], f.warns])
-	assert_eq(court, [[s.council["chaplain"], 6, true], [s.council["marshal"], 3, false]])
+	assert_eq(court, [[s.people.council["chaplain"], 6, true], [s.people.council["marshal"], 3, false]])
 	var ride: int = card.fact("waste_ride").text["params"]["n"]
-	var priest: String = s.council["chaplain"]
-	var marshal: String = s.council["marshal"]
+	var priest: String = s.people.council["chaplain"]
+	var marshal: String = s.people.council["marshal"]
 	var before := {}
 	for who: String in [priest, marshal] + __kin():
-		before[who] = (s.characters[who] as Character).opinion
-	var gold: float = s.metrics["treasury"]
+		before[who] = (s.people.characters[who] as Character).opinion
+	var gold: float = s.realm.treasury
 	assert_true(actions.execute(__order(), s).ok)
-	assert_eq(gold - float(s.metrics["treasury"]), float(CourierKind.fee_of(repo, CourierKind.ORDINARY)))
-	assert_eq((s.characters[priest] as Character).opinion - int(before[priest]), -6)
-	assert_eq((s.characters[marshal] as Character).opinion - int(before[marshal]), 3)
+	assert_eq(gold - s.realm.treasury, float(CourierKind.fee_of(repo, CourierKind.ORDINARY)))
+	assert_eq((s.people.characters[priest] as Character).opinion - int(before[priest]), -6)
+	assert_eq((s.people.characters[marshal] as Character).opinion - int(before[marshal]), 3)
 	assert_eq(CourierSystem.days_left(repo, s, s.post.couriers[0]), ride)
-	var mood := {"peasant_contentment": s.metrics["peasant_contentment"], "unrest": s.metrics["unrest"]}
+	var mood := {"peasant_contentment": s.realm.peasant_contentment, "unrest": s.realm.unrest}
 	for who: String in __kin():
-		before[who] = (s.characters[who] as Character).opinion
+		before[who] = (s.people.characters[who] as Character).opinion
 	__ride()
-	assert_eq(float(mood["peasant_contentment"]) - float(s.metrics["peasant_contentment"]), float(people["contentment"]))
-	assert_eq(float(s.metrics["unrest"]) - float(mood["unrest"]), float(people["unrest"]))
+	assert_eq(float(mood["peasant_contentment"]) - s.realm.peasant_contentment, float(people["contentment"]))
+	assert_eq(s.realm.unrest - float(mood["unrest"]), float(people["unrest"]))
 	assert_eq(grudge["house"], house)
 	for who: String in __kin():
-		assert_eq(int(before[who]) - (s.characters[who] as Character).opinion, int(grudge["points"]), who)
-		assert_eq(Msg.key_of((s.characters[who] as Character).opinion_log[-1].reason), "opinion.reason.land_wasted")
+		assert_eq(int(before[who]) - (s.people.characters[who] as Character).opinion, int(grudge["points"]), who)
+		assert_eq(Msg.key_of((s.people.characters[who] as Character).opinion_log[-1].reason), "opinion.reason.land_wasted")
 
 
 func test_what_is_refused() -> void:
@@ -185,14 +185,14 @@ func test_what_is_refused() -> void:
 	var abroad: String = repo.provinces.keys().filter(func(code: String) -> bool:
 		return s.land.realm_of(code) == repo.resolve_realm("raider_realm"))[0]
 	assert_eq(__refused(abroad), "order.refused.waste_not_ours")
-	s.forage_stripped[province] = 500
+	s.land.strip_to(province, 500)
 	assert_eq(__refused(), "order.refused.waste_bare")
-	s.forage_stripped[province] = 499
+	s.land.strip_to(province, 499)
 	assert_eq(__refused(), "")
-	s.metrics["treasury"] = 0.0
-	s.metrics["lord_gold"] = 0.0
+	s.realm.treasury = 0.0
+	s.realm.lord_gold = 0.0
 	assert_ne(__refused(), "")
-	s.metrics["treasury"] = 1000.0
+	s.realm.treasury = 1000.0
 	actions.execute(__order(), s)
 	assert_eq(__refused(), "order.refused.waste_rides")
 
@@ -207,16 +207,16 @@ func test_a_house_in_open_obstruction_lays_the_order_aside() -> void:
 	assert_true(warning.warns)
 	assert_eq(ScorchedLand.terms(repo, s, province).facts.map(func(f: FactCard.Fact) -> String: return f.code),
 		["waste_ride", "waste_aside", "waste_council", "waste_council"], "nothing that will not come of it")
-	var before := {"unrest": s.metrics["unrest"], "peasant_contentment": s.metrics["peasant_contentment"]}
+	var before := {"unrest": s.realm.unrest, "peasant_contentment": s.realm.peasant_contentment}
 	assert_true(actions.execute(__order(), s).ok)
-	var mind := (s.characters[__kin()[0]] as Character).opinion
+	var mind := (s.people.characters[__kin()[0]] as Character).opinion
 	var events := __ride()
-	assert_false(s.forage_stripped.has(province))
+	assert_eq(Forage.stripped(s, province), 0)
 	assert_false(Hazards.is_active(s, "wasted:" + province))
-	assert_eq({"unrest": s.metrics["unrest"], "peasant_contentment": s.metrics["peasant_contentment"]}, before)
-	assert_eq((s.characters[__kin()[0]] as Character).opinion, mind)
+	assert_eq({"unrest": s.realm.unrest, "peasant_contentment": s.realm.peasant_contentment}, before)
+	assert_eq((s.people.characters[__kin()[0]] as Character).opinion, mind)
 	assert_eq(__letters()[0].facts[0].text, Msg.make("letter.waste.aside", {"house": house, "province": province}))
-	assert_eq(CourierNews.headline(repo, events[-1]), Msg.make("news.courier.waste_laid_aside", {"province": province}))
+	assert_eq(CourierNews._headline(repo, events[-1]), Msg.make("news.courier.waste_laid_aside", {"province": province}))
 	assert_eq(__refused(), "", "he may send it again")
 
 
@@ -224,9 +224,9 @@ func test_a_province_lost_while_he_rode_is_not_burned_and_a_letter_says_so() -> 
 	actions.execute(__order(), s)
 	s.land.move_province(province, repo.resolve_realm("raider_realm"))
 	var events := __ride()
-	assert_false(s.forage_stripped.has(province))
+	assert_eq(Forage.stripped(s, province), 0)
 	assert_eq(Msg.key_of(__letters()[0].facts[0].text), "letter.waste.too_late")
-	assert_eq(CourierNews.headline(repo, events[-1]), Msg.make("news.courier.waste_lost", {"province": province}))
+	assert_eq(CourierNews._headline(repo, events[-1]), Msg.make("news.courier.waste_lost", {"province": province}))
 
 
 ## The order is its name and the place its courier rides to: a save keeps nothing new.
@@ -256,11 +256,11 @@ func test_it_is_offered_and_taken_only_while_an_enemy_is_known() -> void:
 
 func test_only_those_still_at_court_remember_it() -> void:
 	var gone: String = __kin()[0]
-	(s.characters[gone] as Character).flags.append(Character.LEFT_COURT)
-	var before := (s.characters[gone] as Character).opinion
+	Character.edit_of(s, gone).flags.append(Character.LEFT_COURT)
+	var before := (s.people.characters[gone] as Character).opinion
 	actions.execute(__order(), s)
 	__ride()
-	assert_eq((s.characters[gone] as Character).opinion, before)
+	assert_eq((s.people.characters[gone] as Character).opinion, before)
 	for who: String in __kin():
-		(s.characters[who] as Character).flags.append(Character.LEFT_COURT)
+		Character.edit_of(s, who).flags.append(Character.LEFT_COURT)
 	assert_null(ScorchedLand.terms(repo, s, province).fact("waste_house"), "nobody of the house is left to mind")

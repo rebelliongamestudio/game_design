@@ -18,7 +18,7 @@ func before_each() -> void:
 ## An able, honest steward: efficiency 1000, no skim — so a toll is the
 ## plain arithmetic value × trade_toll_permille / 1000.
 func _able_honest_steward() -> void:
-	var st: Character = s.characters[String(s.council["steward"])]
+	var st := Character.edit_of(s, String(s.people.council["steward"]))
 	st.skills["sk_steward"] = 16
 	st.opinion = 50
 	st.traits = []
@@ -171,7 +171,7 @@ func test_the_toll_and_closing() -> void:
 	var lines := MarketSystem.settle_month(data, s)
 	assert_eq(lines[0].metric, "treasury")
 	assert_eq(int(lines[0].delta), int(r["toll"]))
-	s.closed_routes.append(String(r["kingdom"]))
+	s.realm.close_route(String(r["kingdom"]))
 	var closed: Dictionary = MarketSystem.routes(data, s)[0]
 	assert_eq(String(closed["kingdom"]), String(r["kingdom"]))
 	assert_false(closed["open"])
@@ -187,8 +187,8 @@ func test_a_toll_line_names_the_buyer_by_its_label() -> void:
 	assert_string_contains(Words.text(NameAnswers.of(data, s), lines[0].reason), label)
 
 func test_a_venal_steward_skims_the_tolls_into_his_own_books() -> void:
-	var gid := String(s.council["steward"])
-	var st: Character = s.characters[gid]
+	var gid := String(s.people.council["steward"])
+	var st := Character.edit_of(s, gid)
 	st.attributes["integrity"] = 0
 	var g := Governance.factors(data, s, "trade_route")
 	assert_gt(int(g["skim"]), 0, "a low-integrity steward skims")
@@ -252,8 +252,8 @@ func test_tolls_are_a_modest_share_of_the_crowns_tax() -> void:
 	assert_between(float(tolls) / float(maxi(tax, 1)), 0.05, 0.25)
 
 func test_closed_routes_survive_a_save() -> void:
-	s.closed_routes = ["x"]
-	assert_eq(SuiteData.reloaded(s).closed_routes, ["x"])
+	s.realm.closed_routes = ["x"]
+	assert_eq(SuiteData.reloaded(s).realm.closed_routes, ["x"])
 
 func test_routes_are_deterministic() -> void:
 	var a := MarketSystem.routes(data, s)
@@ -300,15 +300,15 @@ func test_buying_at_a_realm_market_pays_its_basket_price() -> void:
 	var id := String(MarketSystem.realm_markets(data, s)[0])
 	var basket := MarketSystem.basket_price_permille(data, id, "civil")
 	var floor_permille := int(roundf(1000.0 * (1.0 - data.bal("goods_trade_spread"))))
-	s.metrics["treasury"] = 1000.0
-	s.metrics["grain"] = 0.0
+	s.realm.treasury = 1000.0
+	s.realm.grain = 0.0
 	# A market id arrives as an int from the LEDGER (Ledger.params_of).
 	var out := sys.execute(ActionRequest.make("GOODS_BUY", {"pool": "civil", "gold": 100, "market": int(id)}), s)
 	assert_true(out.ok, str(out.error))
-	assert_eq(int(s.metrics["grain"]), 100)
+	assert_eq(int(s.realm.grain), 100)
 	var price := int(roundf(100.0 * float(maxi(basket, floor_permille)) / 1000.0))
 	assert_eq(MarketSystem.buy_price(data, id, "civil", 100), price)
-	assert_eq(int(s.metrics["treasury"]), 1000 - price - 1, "the market's price and the factor's paperwork fee")
+	assert_eq(int(s.realm.treasury), 1000 - price - 1, "the market's price and the factor's paperwork fee")
 	assert_lt(price, int(roundf(100.0 * (1.0 + data.bal("goods_trade_spread")))), "cheaper than the factor")
 
 ## A market trades at its own basket price, not the
@@ -320,8 +320,8 @@ func test_an_unaffordable_buy_at_a_market_does_not_blame_the_factors_cut() -> vo
 	# Just enough for the order's own flat fee (order_costs.csv), not for
 	# the goods themselves: the market-specific refusal below, not the
 	# generic "needs N gold" order-cost gate above it in validate().
-	s.metrics["treasury"] = float(OrderCost.gold_of(data, "GOODS_BUY"))
-	s.metrics["lord_gold"] = 0.0
+	s.realm.treasury = float(OrderCost.gold_of(data, "GOODS_BUY"))
+	s.realm.lord_gold = 0.0
 	var at_market := sys.validate(ActionRequest.make("GOODS_BUY",
 		{"pool": "civil", "gold": 100, "market": int(id)}), s)
 	assert_eq(Msg.key_of(at_market), "order.refused.goods_no_gold_market", "not the factor's cut")
@@ -332,14 +332,14 @@ func test_an_unaffordable_buy_at_a_market_does_not_blame_the_factors_cut() -> vo
 func test_selling_at_a_realm_market_pays_its_basket_less_the_spread() -> void:
 	var id := String(MarketSystem.realm_markets(data, s)[0])
 	var basket := MarketSystem.basket_price_permille(data, id, "civil")
-	s.metrics["treasury"] = 1000.0
-	s.metrics["grain"] = 100.0
+	s.realm.treasury = 1000.0
+	s.realm.grain = 100.0
 	var out := sys.execute(ActionRequest.make("GOODS_SELL", {"pool": "civil", "gold": 100, "market": id}), s)
 	assert_true(out.ok, str(out.error))
-	assert_eq(int(s.metrics["grain"]), 0)
+	assert_eq(int(s.realm.grain), 0)
 	var paid := MarketSystem.sell_price(data, s, id, "civil", 100)
 	assert_lte(paid, int(roundf(100.0 * float(basket) / 1000.0 * (1.0 - data.bal("goods_trade_spread")))))
-	assert_eq(int(s.metrics["treasury"]), 1000 + paid - 1)
+	assert_eq(int(s.realm.treasury), 1000 + paid - 1)
 
 ## No round trip is a profit: no sale anywhere (a realm market or the
 ## factor) pays more per mille than any purchase anywhere costs.
@@ -354,7 +354,7 @@ func test_no_round_trip_between_markets_pays() -> void:
 		assert_lte(int(sells.max()), int(buys.min()), pool + ": the dearest sale is no dearer than the cheapest buy")
 
 func test_a_market_outside_the_realm_is_refused() -> void:
-	s.metrics["treasury"] = 1000.0
+	s.realm.treasury = 1000.0
 	var foreign := ""
 	for id: String in data.market_towns:
 		if MarketSystem.kingdom_of_party(data, s, "market", id) != realm:

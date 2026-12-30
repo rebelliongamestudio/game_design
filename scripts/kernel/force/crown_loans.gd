@@ -1,6 +1,6 @@
 class_name CrownLoans
 extends RefCounted
-## The crown's loans (docs/design/ECONOMY_SYSTEM.md §6.1): GameState.loans, the
+## The crown's loans (docs/design/ECONOMY_SYSTEM.md §6.1): RealmData.loans, the
 ## only writer of it. A lender is named by one string: a house of the realm by
 ## its family, "guilds", or a foreign kingdom's code. A loan is answered at
 ## once. Its record is a CrownLoan, on a CrownLoan.Security.
@@ -22,7 +22,7 @@ static func find_lender(repo: DataRepository, state: GameState, text: String) ->
 	var want := text.strip_edges().to_lower()
 	if want == GUILDS:
 		return GUILDS
-	for kingdom: String in state.realms:
+	for kingdom: String in state.realm.realms:
 		if kingdom.to_lower() == want:
 			return kingdom
 	return ""
@@ -34,9 +34,9 @@ static func find_lender(repo: DataRepository, state: GameState, text: String) ->
 static func lender_kind(repo: DataRepository, state: GameState, lender: String) -> String:
 	if lender == GUILDS:
 		return "guilds"
-	if state.houses.has(lender) or lender in HouseContract.houses(repo, state):
+	if state.realm.houses.has(lender) or lender in HouseContract.houses(repo, state):
 		return "house"
-	if state.realms.has(lender):
+	if state.realm.realms.has(lender):
 		return "realm"
 	return ""
 
@@ -56,7 +56,7 @@ static func lender_regard(repo: DataRepository, state: GameState, lender: String
 		"house":
 			return HouseContract.regard(repo, state, lender)
 		"guilds":
-			var c: Character = state.characters.get(GUILDMASTER, null)
+			var c: Character = state.people.characters.get(GUILDMASTER, null)
 			return c.opinion if c != null else 0
 		"realm":
 			return ForeignCourts.standing(state, lender)
@@ -88,7 +88,7 @@ static func can_lend(repo: DataRepository, state: GameState, lender: String) -> 
 			return maxi(HouseContract.purse_of(state, lender) - int(repo.bal("house_lend_months")) * tax, 0)
 		"guilds":
 			var lent := 0
-			for loan in state.loans:
+			for loan in state.realm.loans:
 				if loan.to == GUILDS:
 					lent += loan.left if loan.is_broken() else loan.sum
 			return maxi(int(repo.bal("guild_loan_stock")) - lent, 0)
@@ -168,7 +168,7 @@ static func default_security(repo: DataRepository, state: GameState, lender: Str
 
 ## Whether a loan not yet repaid holds the security.
 static func pledged(state: GameState, security: CrownLoan.Security) -> bool:
-	return state.loans.any(func(loan: CrownLoan) -> bool: return security.same_as(loan.security))
+	return state.realm.loans.any(func(loan: CrownLoan) -> bool: return security.same_as(loan.security))
 
 ## The crown borrows: the gold leaves the lender (a house's purse, the guilds'
 ## stock, a realm's treasury) and the loan is made, repay = gold x (1000 +
@@ -186,15 +186,13 @@ static func borrow(repo: DataRepository, state: GameState, lender: String, gold:
 		"realm":
 			WorldLedger.apply(repo, state, __treasury_path(lender), -float(gold), why, "loan:" + lender)
 	var loan := CrownLoan.new()
-	loan.id = state.loan_next_id
 	loan.to = lender
 	loan.sum = gold
 	loan.repay = gold * (1000 + gift) / 1000
 	loan.from_tick = state.tick
 	loan.due_tick = state.tick + int(repo.bal("loan_term_months"))
 	loan.security = CrownLoan.Security.named(named)
-	state.loan_next_id += 1
-	state.loans.append(loan)
+	state.realm.add_loan(loan)
 	return loan
 
 ## Why the loan cannot be repaid now, Msg.ok() when it can: it must be open
@@ -241,7 +239,7 @@ static func settle_bad(repo: DataRepository, state: GameState, lender: String) -
 ## loans, or what is left of one after a default.
 static func owed_to(state: GameState, lender: String) -> int:
 	var sum := 0
-	for loan in state.loans:
+	for loan in state.realm.loans:
 		if loan.to == lender:
 			sum += loan.owed()
 	return sum
@@ -251,7 +249,7 @@ static func owed_to(state: GameState, lender: String) -> int:
 ## security), the earliest made on a tie; null for none.
 static func to_call(state: GameState) -> CrownLoan:
 	var most: CrownLoan = null
-	for loan in state.loans:
+	for loan in state.realm.loans:
 		if loan.is_open() and (most == null or loan.owed() > most.owed()):
 			most = loan
 	return most
@@ -282,7 +280,7 @@ static func renew(repo: DataRepository, state: GameState, id: int) -> CrownLoan:
 ## What the crown owes on every open loan, whole gold.
 static func owed_total(state: GameState) -> int:
 	var sum := 0
-	for loan in state.loans:
+	for loan in state.realm.loans:
 		sum += loan.owed()
 	return sum
 
@@ -304,7 +302,7 @@ static func owed_total(state: GameState) -> int:
 ## treasury's lines, for the month's report.
 static func settle_month(repo: DataRepository, state: GameState, income: int) -> Array[Change.OfMetric]:
 	var lines: Array[Change.OfMetric] = []
-	for loan: CrownLoan in state.loans.duplicate():
+	for loan: CrownLoan in state.realm.loans.duplicate():
 		var months := loan.months_left(state)
 		if loan.is_broken():
 			__collect(repo, state, loan.id, lines)
@@ -314,9 +312,9 @@ static func settle_month(repo: DataRepository, state: GameState, income: int) ->
 			CrownLoan.edit_of(state, loan.id).warned = months
 			NewsBus.post(repo, state, LoanComesDue.of(loan, months))
 	var debt := owed_total(state)
-	var chaplain := String(state.council.get("chaplain", ""))
-	if debt > 0 and debt > int(repo.bal("loan_church_months")) * income and state.characters.has(chaplain):
-		(state.characters[chaplain] as Character).change_opinion(int(repo.bal("loan_church_opinion")),
+	var chaplain := String(state.people.council.get("chaplain", ""))
+	if debt > 0 and debt > int(repo.bal("loan_church_months")) * income and state.people.characters.has(chaplain):
+		Character.edit_of(state, chaplain).change_opinion(int(repo.bal("loan_church_opinion")),
 			Msg.make("opinion.reason.crown_in_debt", {"gold": debt}), state.tick)
 	return lines
 
@@ -387,7 +385,7 @@ static func __pay_lender(repo: DataRepository, state: GameState, lender: String,
 			WorldLedger.apply(repo, state, __treasury_path(lender), float(gold), why, "loan:" + lender)
 
 static func __treasury(state: GameState) -> int:
-	return maxi(int(state.metrics.get("treasury", 0.0)), 0)
+	return maxi(int(state.realm.treasury), 0)
 
 static func __remember(repo: DataRepository, state: GameState, lender: String, memory: int, standing: int,
 		why: Dictionary) -> void:
@@ -396,8 +394,8 @@ static func __remember(repo: DataRepository, state: GameState, lender: String, m
 			HouseContract.ensure(repo, state)
 			HouseContract.remember(repo, state, lender, memory, why)
 		"guilds":
-			if state.characters.has(GUILDMASTER):
-				(state.characters[GUILDMASTER] as Character).change_opinion(memory, why, state.tick)
+			if state.people.characters.has(GUILDMASTER):
+				Character.edit_of(state, GUILDMASTER).change_opinion(memory, why, state.tick)
 		"realm":
 			ForeignCourts.move(repo, state, lender, standing, why)
 

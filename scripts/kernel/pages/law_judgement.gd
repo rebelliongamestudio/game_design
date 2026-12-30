@@ -27,7 +27,7 @@ static func foretell(repo: DataRepository, work: GameState, law: String, value: 
 	var row := OpinionDrift.row_for(repo, out.action_code, LawDecrees.judged_by(repo, law, was, value))
 	if row != null:
 		out.drift = OpinionDrift.apply(repo, work, row.leaning, repo.action_named(out.action_code), row.monthly, adviser)
-	out.drift.append_array(DevelopmentSystem.decree_opinions(repo, work, law, value, adviser))
+	out.drift.append_array(OpinionDrift.decree_opinions(repo, work, law, value, adviser))
 	return out
 
 
@@ -50,12 +50,12 @@ static func objection(state: GameState, outcome: OrderOutcome) -> Objection:
 	for id in in_order(outcome):
 		if sums[id] >= 0.0:
 			return null
-		if not id in state.council.values():
+		if not id in state.people.council.values():
 			continue
 		var out := Objection.new()
 		out.speaker = id
 		out.points = roundi(-sums[id])
-		out.why = __why(state.characters[id], outcome.opinions().filter(func(line: Change.OfOpinion) -> bool: return line.character_id == id))
+		out.why = __why(state.people.characters[id], outcome.opinions().filter(func(line: Change.OfOpinion) -> bool: return line.character_id == id))
 		return out
 	return null
 

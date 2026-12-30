@@ -24,7 +24,7 @@ func before_each() -> void:
 	s.court.event_state_to_write().scheduled.clear()
 	main = Play.host(repo, RaidHost.ROLE_MAIN)
 	reserve = Play.host(repo, RaidHost.ROLE_RESERVE)
-	s.court.event_state_to_write().tell_of(Play.host(repo, RaidHost.ROLE_RAIDER), 1)  # the foray is over and told
+	s.court.event_state_to_write()._tell_of(Play.host(repo, RaidHost.ROLE_RAIDER), 1)  # the foray is over and told
 
 
 ## --- helpers ----------------------------------------------------------------
@@ -90,7 +90,7 @@ func _noras() -> String:
 
 ## As _beat, after the battles these rows tell of.
 func _beat_of(rows: Array) -> String:
-	return _beat(BattleNews.of_rows(rows))
+	return _beat(BattleNews._of_rows(rows))
 
 
 ## Settles the day and gives the one beat it scheduled, "" for none.
@@ -171,7 +171,7 @@ func test_a_war_that_goes_on_is_told_before_malvern_dies() -> void:
 func test_a_town_still_held_is_the_border_lost() -> void:
 	_crossed()
 	var town := String(TownStores.realm_towns(repo, s)[0])
-	s.town_losses.append(TownTake.Loss.lost(town, main, s.absolute_day()))
+	s.siege.add_loss(TownTake.Loss.lost(town, main, s.absolute_day()))
 	s.land.occupy(Occupation.from_dict({"town": town, "host": main, "occupier": repo.resolve_realm("raider_realm"), "cells": {}}))
 	_all_home()
 	assert_eq(_beat(), "war_04l")
@@ -186,7 +186,7 @@ func _left_to_a_garrison(town: String, also := "") -> String:
 	s.force.hosts[main].aim(EnemyHost.KIND_TOWN, town)
 	for c: String in EnemyHost.regiments_of(s, main):
 		Play.place(repo, s, c, Play.town_m(repo, town), ArmySystem.ORDER_GARRISON)
-	EnemyAi.think_day(repo, s)
+	EnemyAi._think_day(repo, s)
 	var garrison: String = s.land.occupation_of(town).host
 	assert_ne(garrison, main, "the town is left to a garrison")
 	if also != "":
@@ -196,7 +196,7 @@ func _left_to_a_garrison(town: String, also := "") -> String:
 
 
 func __taken(town: String, day: int) -> void:
-	s.town_losses.append(TownTake.Loss.lost(town, main, day))
+	s.siege.add_loss(TownTake.Loss.lost(town, main, day))
 	s.land.occupy(Occupation.from_dict({"town": town, "host": main, "occupier": repo.resolve_realm("raider_realm"), "day": day,
 		"cells": {}}))
 
@@ -227,7 +227,7 @@ func test_a_garrisons_town_won_back_is_the_border_burned_once_no_other_is_held()
 
 func test_a_town_that_fell_and_came_back_is_the_border_burned() -> void:
 	_crossed()
-	s.town_losses.append(TownTake.Loss.lost(String(TownStores.realm_towns(repo, s)[0]), main, s.absolute_day()))
+	s.siege.add_loss(TownTake.Loss.lost(String(TownStores.realm_towns(repo, s)[0]), main, s.absolute_day()))
 	_all_home()
 	assert_eq(_beat_of([_field_lost_to(_not_noras())]), "war_04b", "whoever held a field")
 

@@ -24,6 +24,16 @@ static func received(repo: DataRepository, state: GameState, law: String, code: 
 	return LawVersion.new(d.default_value if d != null else "")
 
 
+## The foes of a new reign's first day follow the default of each law of the camps: crown decrees do not bind them.
+static func begin_for_foes(repo: DataRepository, state: GameState) -> void:
+	for code: String in state.foes:
+		var received_laws: Dictionary[String, LawVersion] = {}
+		for law in repo.laws:
+			if repo.laws[law].for_camps:
+				received_laws[law] = LawVersion.new(repo.laws[law].default_value)
+		Regiment.edit_of(state, code).received_laws = received_laws
+
+
 ## A unit has settled into a camp (ArmyGround.settle, take_seat): it takes,
 ## law by law, the newer of its own decree and the camp's. The town's entry
 ## is a courier's alone to write.
@@ -53,13 +63,13 @@ static func on_leave(repo: DataRepository, state: GameState, code: String) -> vo
 static func reconcile(repo: DataRepository, state: GameState) -> void:
 	var realm := repo.resolve_realm("player_realm")
 	var camped: Variant = null   # __camped_towns, read once a town has an entry
-	var keys := state.law_in_force.keys()
+	var keys := state.country.law_in_force.keys()
 	keys.sort()
 	for k in keys:
 		var key := String(k)
 		if key.begins_with(LawsHeld.PROVINCE_PREFIX):
 			if state.land.realm_of(key.trim_prefix(LawsHeld.PROVINCE_PREFIX)) != realm:
-				state.law_in_force.erase(key)
+				state.country.let_go_of_laws(key)
 		elif key.begins_with(LawsHeld.TOWN_PREFIX):
 			var town := key.trim_prefix(LawsHeld.TOWN_PREFIX)
 			if camped == null:
@@ -72,10 +82,10 @@ static func reconcile(repo: DataRepository, state: GameState) -> void:
 				if state.regiments[c].camp_town == town \
 						and __realm_land(repo, state, String(c)):
 					__take_camp(repo, state, String(c), town)
-			state.law_in_force.erase(key)
+			state.country.let_go_of_laws(key)
 		elif key.begins_with(LawsHeld.UNIT_PREFIX):
 			if not __realm_land(repo, state, key.trim_prefix(LawsHeld.UNIT_PREFIX)):
-				state.law_in_force.erase(key)
+				state.country.let_go_of_laws(key)
 
 
 ## Whether a held town has a camp: a land unit of the realm camped by it.

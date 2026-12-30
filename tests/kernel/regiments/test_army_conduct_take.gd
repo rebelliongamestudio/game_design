@@ -22,13 +22,13 @@ func before_each() -> void:
 	state.tick = 5
 	for t in range(0, 12):
 		state.tick = t
-		if Forage.season_permille(repo, state) == 1000:
+		if Forage._season_permille(repo, state) == 1000:
 			break
 	state.day = 1
-	state.forage_stripped.clear()
+	SuiteData.grow_again(state)
 	state.army.conduct_marks.clear()
-	state.men_marks.clear()
-	state.hazards.clear()
+	state.force.men_marks.clear()
+	SuiteData.no_hazards(state)
 	var entry := Regiment.edit_of(state, code)
 	entry.supplies = 0
 	entry.carry_days = 30
@@ -52,7 +52,7 @@ func _biggest(codes: Array) -> String:
 
 ## The unit's roster row pinned to `n` infantry (so fit is exactly n).
 func _men(n: int) -> void:
-	var row := Unit.edit_of(state, code)
+	var row := state.force.unit_to_write(code)
 	for arm: String in repo.arms:
 		row.set_men(arm, 0)
 	row.infantry = n
@@ -68,10 +68,10 @@ func test_take_adds_supplies_and_strips() -> void:
 	H.set_food(repo, prov, 9)   # 9 x 30 x 1000/1000 = 270 a month; day 1 = 270/30 = 9
 	assert_eq(Forage.day_capacity(repo, state, prov, 1), 9)
 	assert_gte(Forage.need_of(repo, state, code), 60)
-	var events := ArmyConduct.take_day(repo, state, prov, [code])
+	var events := ArmyConduct._take_day(repo, state, prov, [code])
 	assert_eq(state.regiments[code].supplies, 9)
 	assert_eq(state.regiments[code].provisions.forage_days, 1)
-	assert_eq(int(state.forage_stripped[prov]), 16, "9 x 500 / 270 = 16")
+	assert_eq(Forage.stripped(state, prov), 16, "9 x 500 / 270 = 16")
 	assert_eq(events.size(), 0)
 
 
@@ -81,33 +81,33 @@ func test_take_never_past_the_carry_cap() -> void:
 	var reg := Units.row(repo, code, state)
 	var cap := ArmyStores.max_units(repo, ArmyStores.supply_use(repo, reg, state))
 	entry.supplies = cap - 2
-	ArmyConduct.take_day(repo, state, prov, [code])
+	ArmyConduct._take_day(repo, state, prov, [code])
 	assert_eq(entry.supplies, cap)
 	assert_eq(entry.provisions.forage_days, 1)
 
 
 func test_stripped_land_yields_less() -> void:
 	H.set_food(repo, prov, 9)
-	ArmyConduct.take_day(repo, state, prov, [code])
+	ArmyConduct._take_day(repo, state, prov, [code])
 	state.day = 2
 	# 270 x (1000-16)/1000 = 265; day 2 = 265 x 2 / 30 - 265 / 30 = 17 - 8 = 9
 	assert_eq(Forage.stripped_capacity(repo, state, prov), 265)
 	assert_eq(Forage.day_capacity(repo, state, prov, 2), 9)
 	var before: int = state.regiments[code].supplies
-	ArmyConduct.take_day(repo, state, prov, [code])
+	ArmyConduct._take_day(repo, state, prov, [code])
 	assert_eq(state.regiments[code].supplies - before, 9)
-	assert_eq(int(state.forage_stripped[prov]), 32, "16 + 9 x 500 / 270")
+	assert_eq(Forage.stripped(state, prov), 32, "16 + 9 x 500 / 270")
 
 
 func test_hazard_past_half_stripped() -> void:
 	H.set_food(repo, prov, 90)   # 2700 a month
 	# 495: 2700 x 505/1000 = 1363, day 1 = 45, strip 45 x 500 / 2700 = 8 -> 503
-	state.forage_stripped[prov] = 495
-	ArmyConduct.take_day(repo, state, prov, [code])
-	assert_eq(int(state.forage_stripped[prov]), 503)
+	state.land.strip_to(prov, 495)
+	ArmyConduct._take_day(repo, state, prov, [code])
+	assert_eq(Forage.stripped(state, prov), 503)
 	var id := ArmyConduct.HAZARD_PREFIX + prov
-	assert_true(state.hazards.has(id))
-	var h := state.hazards[id]
+	assert_true(state.country.hazards.has(id))
+	var h := state.country.hazards[id]
 	assert_eq(h.kind, "Raided")
 	var months := HazardKind.find(repo, "Raided").months
 	assert_eq(h.end, state.tick + months)
@@ -118,31 +118,31 @@ func test_hazard_waits_for_the_protected_line() -> void:
 	H.set_food(repo, prov, 90)
 	_law(code, "protect_church", "on")
 	# 495: day 1 = 45, x 900/1000 = 40, strip 40 x 500 / 2700 = 7 -> 502, under 750
-	state.forage_stripped[prov] = 495
-	ArmyConduct.take_day(repo, state, prov, [code])
-	assert_eq(int(state.forage_stripped[prov]), 502)
-	assert_false(state.hazards.has(ArmyConduct.HAZARD_PREFIX + prov))
+	state.land.strip_to(prov, 495)
+	ArmyConduct._take_day(repo, state, prov, [code])
+	assert_eq(Forage.stripped(state, prov), 502)
+	assert_false(state.country.hazards.has(ArmyConduct.HAZARD_PREFIX + prov))
 	# 748: 2700 x 252/1000 = 680, day 1 = 22, x 900/1000 = 19, strip 19 x 500 / 2700 = 3 -> 751
-	state.forage_stripped[prov] = 748
+	state.land.strip_to(prov, 748)
 	Regiment.edit_of(state, code).supplies = 0
-	ArmyConduct.take_day(repo, state, prov, [code])
-	assert_eq(int(state.forage_stripped[prov]), 751)
-	assert_true(state.hazards.has(ArmyConduct.HAZARD_PREFIX + prov))
+	ArmyConduct._take_day(repo, state, prov, [code])
+	assert_eq(Forage.stripped(state, prov), 751)
+	assert_true(state.country.hazards.has(ArmyConduct.HAZARD_PREFIX + prov))
 
 
 func test_bare_news_once_per_crossing() -> void:
 	H.set_food(repo, prov, 90)
 	# 899: 2700 x 101/1000 = 272, day 1 = 9, strip 9 x 500 / 2700 = 1 -> 900
-	state.forage_stripped[prov] = 899
-	var events := ArmyConduct.take_day(repo, state, prov, [code])
-	assert_eq(int(state.forage_stripped[prov]), 900)
+	state.land.strip_to(prov, 899)
+	var events := ArmyConduct._take_day(repo, state, prov, [code])
+	assert_eq(Forage.stripped(state, prov), 900)
 	assert_eq(events.size(), 1)
 	assert_eq(events[0].kind, "stripped_bare")
 	assert_eq(events[0].regiment, code, "the last taker names the report")
 	assert_eq(events[0].province, prov)
-	state.forage_stripped[prov] = 950
+	state.land.strip_to(prov, 950)
 	Regiment.edit_of(state, code).supplies = 0
-	assert_eq(ArmyConduct.take_day(repo, state, prov, [code]).size(), 0)
+	assert_eq(ArmyConduct._take_day(repo, state, prov, [code]).size(), 0)
 
 
 func _settle_with(d: int) -> Dictionary:
@@ -201,12 +201,12 @@ func test_a_day_that_takes_nothing_is_no_forage_day() -> void:
 	var entry := Regiment.edit_of(state, code)
 	var reg := Units.row(repo, code, state)
 	entry.supplies = ArmyStores.max_units(repo, ArmyStores.supply_use(repo, reg, state))
-	ArmyConduct.take_day(repo, state, prov, [code])
+	ArmyConduct._take_day(repo, state, prov, [code])
 	assert_eq(entry.provisions.forage_days, 0)
 	# stripped bare land takes 0 too
 	entry.supplies = 0
-	state.forage_stripped[prov] = 1000
-	ArmyConduct.take_day(repo, state, prov, [code])
+	state.land.strip_to(prov, 1000)
+	ArmyConduct._take_day(repo, state, prov, [code])
 	assert_eq(entry.supplies, 0)
 	assert_eq(entry.provisions.forage_days, 0)
 
@@ -214,10 +214,10 @@ func test_a_day_that_takes_nothing_is_no_forage_day() -> void:
 func test_province_recovery_waits_for_the_month_end() -> void:
 	state.day = 29
 	Regiment.edit_of(state, code).provisions.forage_days = 12
-	state.forage_stripped[prov] = 500
-	ArmyConduct.settle_provinces(repo, state)
+	state.land.strip_to(prov, 500)
+	ArmyConduct._settle_provinces(repo, state)
 	assert_eq(state.regiments[code].provisions.forage_days, 12, "the units settle in TickEngine.advance")
-	assert_eq(int(state.forage_stripped[prov]), 500)
+	assert_eq(Forage.stripped(state, prov), 500)
 
 
 func test_settle_runs_after_marching_home() -> void:
@@ -238,19 +238,19 @@ func test_recovery_erases_zeros() -> void:
 		if p != prov:
 			other = p
 			break
-	state.forage_stripped[prov] = 100
-	state.forage_stripped[other] = 950
+	state.land.strip_to(prov, 100)
+	state.land.strip_to(other, 950)
 	state.day = Calendar.DAYS_PER_TICK
-	ArmyConduct.settle_provinces(repo, state)
-	assert_false(state.forage_stripped.has(prov))
-	assert_eq(int(state.forage_stripped[other]), 850)
+	ArmyConduct._settle_provinces(repo, state)
+	assert_eq(Forage.stripped(state, prov), 0)
+	assert_eq(Forage.stripped(state, other), 850)
 
 
 func test_settle_drops_old_marks() -> void:
 	state.army.conduct_marks["incident:a"] = state.tick - 1
 	state.army.conduct_marks["incident:b"] = state.tick
 	state.day = Calendar.DAYS_PER_TICK
-	ArmyConduct.settle_provinces(repo, state)
+	ArmyConduct._settle_provinces(repo, state)
 	assert_false(state.army.conduct_marks.has("incident:a"))
 	assert_true(state.army.conduct_marks.has("incident:b"))
 
@@ -286,27 +286,27 @@ func test_stripping_is_floored_per_taker() -> void:
 	for c: String in [a, b]:
 		Regiment.edit_of(state, c).supplies = int(targets[c]) - n
 		assert_eq(Forage.need_of(repo, state, c), n)
-	ArmyConduct.take_day(repo, state, prov, [a, b])
+	ArmyConduct._take_day(repo, state, prov, [a, b])
 	assert_eq(state.regiments[a].supplies, int(targets[a]) - n + 5)
 	assert_eq(state.regiments[b].supplies, int(targets[b]) - n + 5)
-	assert_eq(int(state.forage_stripped[prov]), 14)
+	assert_eq(Forage.stripped(state, prov), 14)
 
 
 func test_hazard_laid_when_already_past_the_line() -> void:
 	H.set_food(repo, prov, 90)
-	state.forage_stripped[prov] = 600
-	assert_false(state.hazards.has(ArmyConduct.HAZARD_PREFIX + prov))
-	ArmyConduct.take_day(repo, state, prov, [code])
-	assert_true(state.hazards.has(ArmyConduct.HAZARD_PREFIX + prov))
+	state.land.strip_to(prov, 600)
+	assert_false(state.country.hazards.has(ArmyConduct.HAZARD_PREFIX + prov))
+	ArmyConduct._take_day(repo, state, prov, [code])
+	assert_true(state.country.hazards.has(ArmyConduct.HAZARD_PREFIX + prov))
 
 
 func test_bare_news_with_protect_church_on() -> void:
 	H.set_food(repo, prov, 90)
 	_law(code, "protect_church", "on")
 	# 899: day 1 = 9, x 900/1000 = 8, strip 8 x 500 / 2700 = 1 -> 900
-	state.forage_stripped[prov] = 899
-	var events := ArmyConduct.take_day(repo, state, prov, [code])
-	assert_eq(int(state.forage_stripped[prov]), 900)
+	state.land.strip_to(prov, 899)
+	var events := ArmyConduct._take_day(repo, state, prov, [code])
+	assert_eq(Forage.stripped(state, prov), 900)
 	assert_eq(events.size(), 1)
 	assert_eq(events[0].kind, "stripped_bare")
 	assert_eq(events[0].regiment, code, "the last taker names the report")

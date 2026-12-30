@@ -24,9 +24,9 @@ func test_minister_beats_group_concern_with_pitch() -> void:
 	# The month's settlement fills the civil pool, so
 	# the stores are emptied after it and the concerns rescanned; what this
 	# test is about is the steward speaking to a low pool.
-	s.metrics["grain"] = 10.0
+	s.realm.grain = 10.0
 	s.tick = 2   # the first month leaves the stores to the thin ledger (PROLOGUE_ACTS.md §3.8)
-	r.concerns = ConcernScanner.scan(s, data)
+	r.concerns = ConcernScanner._scan(s, data)
 	r.suggestions = engine.suggestions.generate(s, r.concerns)
 	if s.court.pending_event != null:
 		engine.events.apply_choice(s.court.pending_event.choices[0].choice_id, s)
@@ -35,7 +35,7 @@ func test_minister_beats_group_concern_with_pitch() -> void:
 	assert_gt(beats.size(), 1)
 	var steward_beat := _beat_of("char_steward", beats)
 	assert_not_null(steward_beat, "steward speaks about grain")
-	assert_string_contains(_said(steward_beat.text, s), "Grain")
+	assert_string_contains(_said(steward_beat.text, s), "grain")
 	assert_gt(steward_beat.suggestions.size(), 0)
 	# no numeric metric values spoken beyond the template's own {value} fills:
 	assert_true(beats[-1] is ConversationBeats.OfSummary)
@@ -135,7 +135,7 @@ func test_a_remark_ends_its_ministers_matter() -> void:
 	s.tick = 2
 	EventEffects.apply("flag:wax_stopped", s, data)
 	s.tick = 10
-	var said := Change.Entry.of(10, Deeds.standing(data, s)[0].id, "wax_stopped", remark)
+	var said := Change.Entry.of(10, Deeds._standing(data, s)[0].id, "wax_stopped", remark)
 	said.source = "char_steward"
 	s.court.note_remark(said)
 	for again in 2:

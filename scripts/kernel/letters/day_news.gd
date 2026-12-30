@@ -48,9 +48,9 @@ static func lines(data: DataRepository, state: GameState, events: Array[KernelEv
 	# carries the whole story, the bar its one line.
 	for event in events:
 		if event is KernelEvent.RaidBegan:
-			said.append(Msg.make("news.raid.begin", {"place": event.place, "spoils": 0}))
+			said.append(Msg.make("news.raid.begin", {"place": event.place}))
 		elif event is KernelEvent.RaidSpoils:
-			said.append(Msg.make("news.raid.spoils", {"place": event.place, "spoils": event.spoils}))
+			said.append(Msg.make("news.raid.spoils", {"place": event.place, "spoils_as_strategic_carts": event.spoils}))
 	return said + __of_towns(data, state, events)
 
 

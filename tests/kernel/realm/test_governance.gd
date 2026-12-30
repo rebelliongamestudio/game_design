@@ -10,7 +10,7 @@ func before_each() -> void:
 	s = SuiteData.campaign(data, 42)
 
 func _steward() -> Character:
-	return s.characters[String(s.council["steward"])]
+	return s.people.characters[String(s.people.council["steward"])]
 
 func _plain(c: Character, skill: String, value: int) -> void:
 	c.skills[skill] = value
@@ -19,22 +19,22 @@ func _plain(c: Character, skill: String, value: int) -> void:
 	c.attributes["integrity"] = 50
 
 func test_the_seat_holder_governs_by_default() -> void:
-	assert_eq(Governance.governor_of(data, s, "workshop"), String(s.council["steward"]))
-	assert_eq(Governance.governor_of(data, s, "supply_line"), String(s.council["marshal"]))
+	assert_eq(Governance.governor_of(data, s, "workshop"), String(s.people.council["steward"]))
+	assert_eq(Governance.governor_of(data, s, "supply_line"), String(s.people.council["marshal"]))
 
 func test_a_gone_governor_falls_back_to_the_seat() -> void:
-	s.governors["workshop"] = "char_nobody"
-	assert_eq(Governance.governor_of(data, s, "workshop"), String(s.council["steward"]))
+	s.realm.governors["workshop"] = "char_nobody"
+	assert_eq(Governance.governor_of(data, s, "workshop"), String(s.people.council["steward"]))
 
 func test_a_governor_who_leaves_the_council_loses_the_flow() -> void:
 	# A governor given a flow who no longer sits on the
 	# council loses it, falling back to the seat holder, same as a governor
 	# who never existed.
-	var former := String(s.council["chancellor"])
-	s.governors["workshop"] = former
+	var former := String(s.people.council["chancellor"])
+	s.realm.governors["workshop"] = former
 	assert_eq(Governance.governor_of(data, s, "workshop"), former, "still on the council")
-	s.council.erase("chancellor")
-	assert_eq(Governance.governor_of(data, s, "workshop"), String(s.council["steward"]),
+	s.people.empty_seat("chancellor")
+	assert_eq(Governance.governor_of(data, s, "workshop"), String(s.people.council["steward"]),
 		"passed over a councillor, he loses the flow")
 
 func test_skill_sets_the_ceiling() -> void:
@@ -67,19 +67,19 @@ func test_the_venal_skim_the_low_skim_less_the_honest_never() -> void:
 	assert_eq(Governance.skim_of(data, c), 0, "honest never skims, whatever his integrity")
 
 func test_an_empty_seat_runs_at_the_floor() -> void:
-	s.council.erase("steward")
+	s.people.empty_seat("steward")
 	var f := Governance.factors(data, s, "workshop")
 	assert_eq(String(f["governor"]), "")
 	assert_eq(int(f["efficiency"]), 600)
 	assert_eq(int(f["skim"]), 0)
 
 func test_the_new_state_survives_a_save() -> void:
-	s.governors["workshop"] = "char_x"
-	s.skims["char_x"] = {"workshop": 12, "supply_line": 3}
-	s.caught.append(CaughtSkim.new("char_x", "workshop", 40, 12))
+	s.realm.governors["workshop"] = "char_x"
+	s.realm.skims_of("char_x").by_flow.assign({"workshop": 12, "supply_line": 3})
+	s.court.caught.append(CaughtSkim.new("char_x", "workshop", 40, 12))
 	s.people.add_to_record("char_x", Msg.make("record.caught_skimming", {"flow": "workshop"}))
 	var back := SuiteData.reloaded(s)
-	assert_eq(back.governors, s.governors)
+	assert_eq(back.realm.governors, s.realm.governors)
 	assert_eq(Governance.skimmed_on(back, "char_x", "workshop"), 12)
 	assert_eq(Governance.skimmed_on(back, "char_x", "supply_line"), 3)
 	assert_eq(s.to_dict()["caught"], {"char_x": [{"flow": "workshop", "day": "i40", "amount": "i12"}]}, "the save keeps them by man")
@@ -90,7 +90,7 @@ func test_the_new_state_survives_a_save() -> void:
 ## A man whose skill runs past the ceiling can sulk and still run the flow
 ## in full: his opinion holds nothing back (the card only says so when it does).
 func test_held_back_only_when_his_opinion_costs_something() -> void:
-	var c: Character = s.characters[String(s.council["steward"])]
+	var c := Character.edit_of(s, String(s.people.council["steward"]))
 	c.skills["sk_steward"] = 20  # 850 + 12 × 20 = 1090, over the 1000 ceiling
 	c.opinion = -1               # −5‰: 1085, still clamped to 1000
 	var f := Governance.factors(data, s, "workshop")

@@ -8,7 +8,7 @@ static func profile(repo: DataRepository, state: GameState, code: String) -> Dic
 	var wounded := {"commoner": 0, "noble": 0}
 	if state != null:
 		for id: String in UnitRoster.cohort_ids_of(state, code):
-			var cohort: MilitaryCohort = state.military_cohorts.get(id)
+			var cohort: MilitaryCohort = state.force.military_cohorts.get(id)
 			if cohort == null or cohort.stage != "active" or cohort.unit_code != code or not fit.has(cohort.identity):
 				continue
 			fit[cohort.identity] += cohort.fit
@@ -20,7 +20,7 @@ static func profile(repo: DataRepository, state: GameState, code: String) -> Dic
 static func supply_milli(repo: DataRepository, state: GameState, code: String) -> int:
 	var out := 0
 	for id: String in UnitRoster.cohort_ids_of(state, code):
-		var cohort: MilitaryCohort = state.military_cohorts.get(id)
+		var cohort: MilitaryCohort = state.force.military_cohorts.get(id)
 		if cohort != null and cohort.stage == "active" and cohort.unit_code == code and cohort.identity in ["commoner", "noble"]:
 			out += (cohort.fit + cohort.wounded) * repo.noble_quality[cohort.identity].supply_permille
 	return out

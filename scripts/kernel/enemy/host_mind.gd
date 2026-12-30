@@ -8,7 +8,7 @@ extends StateRecord
 ##
 ## `raided`, what it has had of each manor (RaidSystem). Its days, -1 until they happen: `meal_due_day` and
 ## `meal_eaten_day` (EnemyHostMarch), and the war beats' `came_on_day` and `field_lost_day`, with `field_held_by`,
-## who kept such a field (WarBeats). `returns` is how often it has come home to set out again (EnemyMuster). `cut`:
+## who kept such a field (HostMemory). `returns` is how often it has come home to set out again (EnemyMuster). `cut`:
 ## where the road it eats by is cut, null while it is open (HostRoad); `empty_days`, for how many days on end it has
 ## had no food (HostHunger).
 
@@ -16,18 +16,18 @@ extends StateRecord
 var meal_due_day := -1
 var meal_eaten_day := -1
 ## Manor cell (as a text) -> what the host has had of it.
-var raided: Dictionary[String, Raid] = {}
+var raided: Dictionary[String, _Raid] = {}
 var came_on_day := -1
 var field_lost_day := -1
 var field_held_by: Array[String] = []
 ## How many times it has come home to set out again (EnemyMuster), of those its doctrine counts.
 var returns := 0
-var cut: Cut = null
+var cut: __Cut = null
 var empty_days := 0
 
 
 ## Where the crown cuts a host's road: the point of the road, whole metres, and the regiment that stands by it.
-class Cut:
+class __Cut:
 	extends StateRecord
 	var x_m := 0
 	var y_m := 0
@@ -38,75 +38,69 @@ class Cut:
 
 
 ## A host's raid on one manor: the days it has lived off it and the gold it has taken.
-class Raid:
+class _Raid:
 	extends StateRecord
 	var days := 0
 	var taken := 0
 
 
 func _new_part(_field: String) -> StateRecord:
-	return Cut.new()
+	return __Cut.new()
 
 
-static func from_dict(d: Dictionary) -> HostMind:
-	var mind := HostMind.new()
-	mind.read(d)
-	return mind
-
-
-func owe_meal(day: int) -> void:
+func _owe_meal(day: int) -> void:
 	touch()
 	meal_due_day = day
 
 
 ## Whether a meal is due on `day` that it has not eaten yet.
-func eats_today(day: int) -> bool:
+func _eats_today(day: int) -> bool:
 	return meal_due_day == day and meal_eaten_day != day
 
 
-func ate(day: int) -> void:
+func _ate(day: int) -> void:
 	touch()
 	meal_eaten_day = day
 
 
 ## Its road is cut at `at` by the crown's regiment `by`.
-func road_cut(at: Vector2i, by: String) -> void:
+func _road_cut(at: Vector2i, by: String) -> void:
 	touch()
-	cut = Cut.new()
+	cut = __Cut.new()
 	cut.x_m = at.x
 	cut.y_m = at.y
 	cut.by = by
 
 
-func road_open() -> void:
+func _road_open() -> void:
 	touch()
 	cut = null
 
 
 ## A day's `gold` off manor `cell`.
-func note_raid(cell: String, gold: int) -> void:
+func _note_raid(cell: String, gold: int) -> void:
 	touch()
 	if not raided.has(cell):
-		raided[cell] = Raid.new()
-	var raid: Raid = raided[cell]
+		raided[cell] = _Raid.new()
+	var raid: _Raid = raided[cell]
 	raid.touch()
 	raid.days += 1
 	raid.taken += gold
 
 
-func came(day: int) -> void:
+func _came(day: int) -> void:
 	touch()
 	came_on_day = day
 
 
 ## It was beaten on `day`.
-func lost_field(day: int) -> void:
+func _lost_field(day: int) -> void:
 	touch()
 	field_lost_day = day
 
 
 ## It left the crown a battle's field, which `leaders` kept.
-func field_was_held_by(leaders: Array[String]) -> void:
+func _field_was_held_by(leaders: Array[String]) -> void:
 	touch()
 	for person: String in leaders:
 		if not person in field_held_by:
@@ -115,13 +109,13 @@ func field_was_held_by(leaders: Array[String]) -> void:
 
 
 ## The day ends with less than a day's food in hand (`empty`), or not.
-func count_empty(empty: bool) -> void:
+func _count_empty(empty: bool) -> void:
 	touch()
 	empty_days = empty_days + 1 if empty else 0
 
 
 ## It is home: no road, no hunger. A `counted` time is one of those its doctrine allows.
-func come_home(counted: bool) -> void:
-	road_open()
-	count_empty(false)
+func _come_home(counted: bool) -> void:
+	_road_open()
+	_count_empty(false)
 	returns += 1 if counted else 0

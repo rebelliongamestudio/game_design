@@ -1,6 +1,6 @@
 extends SessionTest
 ## What the screens do as a month closes falls into one frame, the one the day ends in. So the work is
-## counted: no offer is priced before its hint is shown, and each view fills itself once.
+## counted: no offer is priced before it can be seen or its hint is shown, and each view fills itself once.
 
 ## Counts the prices asked for.
 class CountingKernel extends Kernel:
@@ -68,19 +68,38 @@ func test_the_order_bar_asks_no_price_until_a_hint_is_shown() -> void:
 	assert_eq(_kernel.priced, 1, "once, however the mouse moves over it")
 
 
+## Read without the pointer: who advises it, the whole price and the effect, the price asked for once.
+func test_an_open_council_tells_under_each_advice_who_gives_it_and_what_it_costs() -> void:
+	var court := _court()
+	_close_a_month()
+	_kernel.priced = 0
+	court.enter_council()
+	var offers := court.suggestion_buttons()
+	var last := offers[offers.size() - 1] as OfferButton
+	await wait_until(func() -> bool: return last.is_visible_in_tree(), 3.0)
+	assert_eq(_kernel.priced, offers.size(), "each once")
+	for offer: OfferButton in offers:
+		var who := session.kernel.court.spokesman_for(String(offer.offer["seat"]))
+		assert_true(offer.under.is_visible_in_tree())
+		assert_true(offer.under.text.begins_with(Words.text(session.kernel.names, Msg.person(who))), offer.under.text)
+		for told in offer.get_tooltip().split("\n"):
+			assert_string_contains(offer.under.text, told)
+	assert_eq(_kernel.priced, offers.size(), "and the hint asks for none again")
+
+
 ## The order runs on another day than the one its offer was made on: the hint tells that day's price.
 func test_a_hint_prices_the_offer_again_once_the_state_has_moved() -> void:
 	var court := _court()
 	_close_a_month()
 	var offer := court.suggestion_buttons()[0] as OfferButton
 	offer.get_tooltip()
-	session.fixture(func(s: GameState) -> void: s.metrics["treasury"] += 5000.0)
+	session.fixture(func(s: GameState) -> void: s.realm.treasury += 5000.0)
 	_kernel.priced = 0
 	var hint := offer.get_tooltip()
 	assert_eq(_kernel.priced, 1, "the state moved")
-	var had: float = session.kernel.state.metrics["treasury"]
+	var had: float = session.kernel.state.realm.treasury
 	assert_true((session.run(&"try_execute", [offer.offer["request"]]) as OrderOutcome).ok)
-	var took := roundi(had - session.kernel.state.metrics["treasury"])
+	var took := roundi(had - session.kernel.state.realm.treasury)
 	if took > 0:
 		assert_string_contains(hint, "Costs %d gold" % took)
 

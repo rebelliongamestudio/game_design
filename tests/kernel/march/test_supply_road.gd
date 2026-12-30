@@ -18,7 +18,7 @@ func before_each() -> void:
 ## the plain arithmetic they were written against.
 func _able_honest_governors() -> void:
 	for pair in [["steward", "sk_steward"], ["marshal", "sk_admin"]]:
-		var c: Character = s.characters[String(s.council[pair[0]])]
+		var c := Character.edit_of(s, String(s.people.council[pair[0]]))
 		c.skills[pair[1]] = 16
 		c.opinion = 50
 		c.traits = []
@@ -60,7 +60,7 @@ func _arrive_at_home(code: String, seated: bool) -> MapProvince:
 		s.land.seat_unit(town, "")
 	assert_true(seated or ArmySeats.seat_of(data, s, town) != "", "another holds the seat")
 	_place(code, at)
-	assert_eq(ArmyMarch.march_day(data, s), [code], "it arrives")
+	assert_eq(ArmyMarch._march_day(data, s), [code], "it arrives")
 	assert_eq(ArmySeats.seated_in(data, s, code), town if seated else "")
 	assert_eq(ArmySeats.camped_by(data, s, code), town)
 	return p
@@ -84,7 +84,7 @@ func test_a_supply_road_reads_the_line() -> void:
 	assert_null(SupplyRoad.of(data, s, code), "no line yet")
 	assert_eq(SupplyRoad.route_px(data, s, code).size(), 0, "no line, no road")
 	var town: String = TownStores.realm_towns(data, s)[0]
-	s.march.set_line(code, SupplyLines.new_record(town, 800, 1))
+	s.march.set_line(code, SupplyLines._new_record(town, 800, 1))
 	var road := SupplyRoad.of(data, s, code)
 	assert_eq(road.town, town)
 	assert_eq(road.rate, 800)

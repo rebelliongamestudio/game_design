@@ -20,7 +20,7 @@ func before_each() -> void:
 
 
 func _event(type: String, regiment := 0, town := 0) -> RegimentNews:
-	return RegimentNews.of_rows([{"type": type, "regiment": codes[regiment], "town": towns[town], "days": 3, "depot": towns[0],
+	return RegimentNews._of_rows([{"type": type, "regiment": codes[regiment], "town": towns[town], "days": 3, "depot": towns[0],
 		"by": repo.kingdoms.keys()[0], "province": repo.provinces.keys()[0], "kingdom": repo.kingdoms.keys()[0]}])[0]
 
 
@@ -171,7 +171,7 @@ func test_a_hungry_regiment_in_the_field_is_offered_a_town_that_feeds_it() -> vo
 	var params := offered[0].request.params
 	ActionSystem.new(repo).execute(offered[0].request, s)
 	assert_eq(MissiveBoard.orders_of(repo, s, s.post.missives[0]), [], "the order is on its way")
-	s.march.set_line(code, SupplyLines.new_record(params["town"], 1000, 0))
+	s.march.set_line(code, SupplyLines._new_record(params["town"], 1000, 0))
 	s.march.line_to_write(code).state = SupplyLines.FLOWING
 	offered = MissiveBoard.orders_of(repo, s, s.post.missives[0])
 	assert_eq(int(offered[0].request.params["rate"]), 1200, "more from the town that feeds it")
@@ -264,7 +264,7 @@ func test_deserters_whose_town_runs_dry_are_offered_another() -> void:
 	_in_field(0)
 	var dry := TownStores.nearest(repo, Units.position_of(repo, s, Units.row(repo, codes[0], s)), towns)
 	SuiteData.store_in(s, dry, 0, 0, 0)
-	s.march.set_line(codes[0], SupplyLines.new_record(dry, 1000, 0))
+	s.march.set_line(codes[0], SupplyLines._new_record(dry, 1000, 0))
 	s.march.line_to_write(codes[0]).state = SupplyLines.FLOWING
 	ArmyLetters.file(repo, s, [_event("deserting")])
 	assert_string_contains(_now(s.post.missives[0], "today_")[0], " can feed them for ")
@@ -283,20 +283,19 @@ func test_the_decree_to_hang_costs_and_is_refused_as_any_other() -> void:
 	var quote := LawDecrees.preview(repo, s, ArmyPlight.LAW, ArmyPlight.HARSHEST)
 	var price := quote.gold + quote.fee
 	assert_gt(price, 0)
-	s.metrics["treasury"] = price - 1
+	s.realm.treasury = price - 1
 	var poor := _decree()
 	assert_false(poor.allowed(), "no gold for it")
 	assert_eq(poor.error, LawDecrees.refusal(repo, s, ArmyPlight.LAW, ArmyPlight.HARSHEST))
-	s.metrics["treasury"] = price + 100
+	s.realm.treasury = price + 100
 	var decree := _decree()
 	assert_true(decree.allowed(), Words.text(NameAnswers.of(repo, s), decree.error))
 	assert_string_contains(Words.text(NameAnswers.of(repo, s), decree.hint), "%d gold in all" % price)
 	assert_true(ActionSystem.new(repo).execute(decree.request, s).ok)
-	assert_eq(int(s.metrics["treasury"]), 100, "it pays what it said")
+	assert_eq(int(s.realm.treasury), 100, "it pays what it said")
 	assert_eq(LawSystem.decreed(repo, s, ArmyPlight.LAW), ArmyPlight.HARSHEST)
 	assert_null(_decree(), "it is the law already")
-	s.law_decree.erase(ArmyPlight.LAW)
-	LawSystem.mirror(s, ArmyPlight.LAW, "fine")
+	s.country.law_decree.erase(ArmyPlight.LAW)
 	assert_eq(_decree().error["key"], "order.refused.law_cooldown", "changed too lately")
 
 
@@ -360,6 +359,6 @@ func test_food_and_conduct_may_come_in_either_order() -> void:
 
 func test_the_order_for_the_unfed_refuses_one_that_is_fed() -> void:
 	_in_field(0)
-	s.march.set_line(codes[0], SupplyLines.new_record(towns[0], 1000, 0))
+	s.march.set_line(codes[0], SupplyLines._new_record(towns[0], 1000, 0))
 	var request := ActionRequest.make(SupplyRelief.ORDER, {"from": "", "town": towns[0], "regiments": [codes[0]]})
 	assert_eq(ActionSystem.new(repo).validate(request, s)["key"], "order.refused.is_fed")

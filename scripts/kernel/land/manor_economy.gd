@@ -99,8 +99,8 @@ static func line_of(repo: DataRepository, state: GameState, cell: int, tick: int
 	var yields := BuildingRule.Yield.new() if standing.is_empty() else ManorBuildings.yields_of(repo, state, cell)
 	var tax := __tax(repo, yields, people, rates, 0.0)
 	var road := 0
-	if state != null and not state.province_road.is_empty() \
-			and state.province_road.has(LandMap.land(repo, state).province_of(cell)) and MapManors.is_crowns(repo, state, cell):
+	if state != null and not state.land.roads.is_empty() \
+			and ProvinceRoads.stands(state, state.land.province_of(cell)) and MapManors.is_crowns(repo, state, cell):
 		road = road_tax(repo, state, cell, people, rates)
 	var units: Dictionary = {}
 	var f := focus_units(repo, state, cell, people, tick, works, settled, yields)
@@ -123,7 +123,7 @@ static func line_of(repo: DataRepository, state: GameState, cell: int, tick: int
 		if u <= 0:
 			continue
 		units[good] = int(units.get(good, 0)) + u
-		town_gold += u * repo.goods_economy_of(good).price_gold
+		town_gold += repo.goods_economy_of(good).worth_of(u)
 	var tariff := 0
 	if town_gold > 0:
 		tariff = int(roundf(float(town_gold) * float(rates.y)
@@ -155,7 +155,7 @@ static func line_of(repo: DataRepository, state: GameState, cell: int, tick: int
 	codes.sort()
 	for good: String in codes:
 		var ge := repo.goods_economy_of(good)
-		var gold := int(units[good]) * ge.price_gold
+		var gold := ge.worth_of(int(units[good]))
 		if ge.pool == "strategic":
 			strategic += gold
 		else:

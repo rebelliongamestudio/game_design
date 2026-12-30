@@ -135,7 +135,7 @@ func test_the_same_message_reads_in_another_language() -> void:
 ## checks, not by a literal.
 const COMPUTED := ["card.foe_food.", "card.foe_food.told_", "chronicle.story.", "chronicle.stage.", "chronicle.end.", "ui.book.section.", "ui.book.from.",
 	"army.order.", "army.arm.", "army.morale.", "goods.pool.", "order.limit.", "opinion.stance.", "ideology.axis.", "ideology.quarrel.", "calendar.season.", "letter.label.supply_", "letter.label.conduct_", "letter.supply.", "letter.now.leaving_", "letter.battle.", "letter.battle.envoys_opening_", "letter.battle.envoys_agreed_", "letter.battle.envoys_parted_",
-	"battle.envoys.opening.", "battle.envoys.agreed.", "battle.envoys.parted.", "battle.envoys.answer.", "battle.envoys.follows.", "battle.envoys.price.", "battle.rite.answer.", "battle.moved.", "ui.report.stake.",
+	"battle.envoys.opening.", "battle.envoys.agreed.", "battle.envoys.parted.", "battle.envoys.answer.", "battle.envoys.follows.", "battle.envoys.price.", "battle.rite.answer.", "battle.moved.", "battle.report.end.", "ui.report.stake.",
 	"ui.recruit.status.", "card.store.", "card.field.", "order.tradeoff.", "order.route.", "order.supply.", "ui.war.legend.", "ui.war.pennant.", "ui.war.plan.colour.", "ui.missive.column.", "ui.menu.number.", "ui.speaker.", "ui.scene.", "opinion.tie.type.",
 	"army.terrain.", "battle.outcome.", "battle.phase.", "supply.line.", "development.axis.", "dev.kind.", "battle.policy.", "battle.warrant_status.", "prisoner.status.", "card.king.travel.", "ui.settings.quality.", "ui.settings.daylight.",
 	"army.strength.", "army.compass.", "map.town_group.", "map.town_type.", "map.town_works.", "map.province_form.", "map.realm_form.", "ui.skill.", "ui.skill_short.",
@@ -225,7 +225,7 @@ func test_every_mirrored_data_cell_is_a_line_of_the_table() -> void:
 						continue
 					n += 1
 					var p := raw.strip_edges().split(":")
-					var at := int(EventEffects.REASON_AT.get(p[0], p.size()))
+					var at := int(EventEffects._REASON_AT.get(p[0], p.size()))
 					if p.size() <= at or p[at] == "":
 						continue
 					var line := "%s.%d" % [key_of_row + "." + op_col, n]
@@ -291,8 +291,8 @@ func test_a_template_line_reads_its_table_line() -> void:
 	var row: TemplateLine = repo.templates.filter(func(r: TemplateLine) -> bool:
 		return r.key == "concern_grain" and r.trait_code == "")[0]
 	assert_eq(row.words_key, "council.template.concern_grain.any.0")
-	assert_eq(TemplateVoicer.line_for(repo, "concern_grain", [], 0, {"value": 12, "pace": "We need 40."}),
-		"Grain stores stand at 12 — thinner than I would like with winter ahead. We need 40.")
+	assert_eq(TemplateVoicer.line_for(repo, "concern_grain", [], 0, {"value_as_civil_carts": 240, "pace": "We need 40."}),
+		"Grain stores stand at 12 carts — thinner than I would like with winter ahead. We need 40.")
 
 
 ## A language's table holds no line the English one lacks, and each of its
@@ -361,6 +361,8 @@ const CODE_PARAMS := {
 	"ui.map.army.siege_pencilled|town": "the town's code: the news bar words the line again",
 	"ui.map.army.waypoints_left_out|regiment": "the regiment's code: the news bar words the line again",
 	"ui.map.army.will_set_out|regiment": "the regiment's code: the news bar words the line again",
+	"ui.court.adviser|character": "the adviser's id",
+	"ui.court.adviser|seat": "the code of the adviser's seat",
 	"ui.shell.waits|character": "the presenter's id",
 	"ui.shell.waits_behind|character": "the presenter's id",
 	"ui.report.stake.duel_won|character": "the champion's id",
@@ -395,6 +397,133 @@ func test_a_screens_line_names_no_reserved_param() -> void:
 			if name in Words.RESERVED and not CODE_PARAMS.has(key + "|" + name):
 				offences.append("%s {%s}" % [key, m.get_string(1)])
 	assert_eq(offences, [], "a screen's line hands a plain value under its own name")
+
+
+## Amounts of goods are read in carts (Carts), so a line that shows one takes every figure of goods under a cart ending. These are
+## the lines that show an amount of civil or strategic goods; a line somebody else's figure may be in, one
+## worded for any pool, is handed it as a message (GoodsFigure) and is not listed.
+const GOODS_LINES := [
+	"card.order.build", "card.order.demolish", "card.order.granary", "card.order.granary_full", "card.taken.brings_us",
+	"court.stores.line", "court.stores.never", "court.stores.reached",
+	"council.template.concern_grain.any.0.text", "council.template.concern_grain.cynical.0.text",
+	"council.template.concern_grain_bond.any.0.text", "council.template.concern_grain_bond_counted.any.0.text",
+	"data.arc_text.hungry_crowd.gap_again.help.1.text", "data.arc_text.hungry_crowd.gap_again.help.4.text",
+	"data.arc_text.hungry_crowd.sermons.help.1.text", "data.arc_text.hungry_crowd.sermons.help.2.text",
+	"data.arc_text.hungry_crowd.sermons.help.7.text",
+	"data.book.grain_policy.lines", "data.book.granary.lines", "data.book.mill.lines",
+	"letter.battle.raid_spoils", "letter.first_account.crown", "letter.first_account.own", "letter.first_account.works",
+	"letter.held.ours", "letter.held.theirs", "letter.siege.sacked",
+	"letter.steward.grain", "letter.steward.grain_bond", "letter.steward.grain_bond_counted",
+	"letter.steward.held_town", "letter.steward.province", "letter.steward.well",
+	"news.raid.spoils", "order.army.drill.label", "order.refused.building_no_civil",
+	"order.tradeoff.buy_grain", "order.tradeoff.buy_grain_bond", "order.tradeoff.dear_grain",
+	"order.tradeoff.dear_grain_bond", "order.tradeoff.grain_ration", "order.tradeoff.granary_harvest",
+	"order.tradeoff.granary_once", "order.tradeoff.granary_works", "order.tradeoff.stores_enough",
+	"order.tradeoff.stores_short", "order.tradeoff.stores_short_bond",
+	"ui.map.build_entry", "ui.map.yield.civil", "ui.report.spoils",
+	"ui.talk.costs_from.grain", "ui.talk.costs_from.lord_civil", "ui.talk.costs_from.strategic",
+	"ui.talk.costs_from.lord_strategic", "war.ground.works_live",
+]
+## Params that hold no amount of goods, in whatever line they stand: gold, counts of other things, and names.
+const NO_GOODS_PARAMS: Array[String] = ["gold", "days", "days_as_days", "months", "n", "pct", "share", "people", "tax",
+	"manor", "town", "place", "player_realm", "raider_realm", "building", "building_upper"]
+## Params of one line that hold something else than an amount of goods, each with its reason.
+const NOT_GOODS := {
+	"ui.map.build_entry|brings": "lines worded each by its own maker",
+	"war.ground.works_live|items_lower": "the works' names",
+	"order.tradeoff.dear_grain|what": "a sentence",
+	"order.tradeoff.dear_grain_bond|what": "a sentence",
+	"order.tradeoff.dear_grain_bond|purse": "gold",
+	"order.tradeoff.dear_grain_bond|line": "gold",
+	"order.tradeoff.buy_grain_bond|purse": "gold",
+	"order.tradeoff.buy_grain_bond|line": "gold",
+	"card.taken.brings_us|next": "a sentence",
+	"letter.held.ours|last": "a percentage",
+	"letter.held.theirs|last": "a percentage",
+	"council.template.concern_grain.any.0.text|pace": "a sentence",
+	"council.template.concern_grain.cynical.0.text|pace": "a sentence",
+	"data.book.grain_policy.lines|ration_signed": "contentment",
+	"data.book.grain_policy.lines|open_signed": "contentment",
+	"data.book.granary.lines|output_signed": "a percentage",
+	"data.book.granary.lines|kept": "a percentage",
+	"data.book.granary.lines|sells": "gold",
+	"data.book.mill.lines|output_signed": "a percentage",
+	"data.book.mill.lines|tax_signed": "a percentage",
+	"data.arc_text.hungry_crowd.gap_again.help.1.text|peasant_contentment": "contentment",
+	"data.arc_text.hungry_crowd.gap_again.help.4.text|peasant_contentment": "contentment",
+	"data.arc_text.hungry_crowd.sermons.help.1.text|peasant_contentment": "contentment",
+	"data.arc_text.hungry_crowd.sermons.help.2.text|peasant_contentment": "contentment",
+	"data.arc_text.hungry_crowd.sermons.help.7.text|peasant_contentment": "contentment",
+	"order.tradeoff.give_to_people|goods": "gold's worth, told in gold",
+	"data.book.chief_good.lines|grain_gold": "gold",
+	"data.book.chief_good.lines|grain_wait_as_months": "months",
+}
+
+
+func test_no_line_shows_goods_uncounted_in_carts() -> void:
+	var slot := RegEx.create_from_string("\\{(\\w+)\\}")
+	var cart := RegEx.create_from_string("_as_(civil|strategic)_(cost|carts|carts_signed|figure)$")
+	var goods := RegEx.create_from_string("goods|civil|strategic|grain|spoils")
+	var table := _table()
+	var offences: Array = []
+	for key: String in GOODS_LINES:
+		assert_true(table.has(key), key + " is a line of the table")
+		var carted := false
+		for m: RegExMatch in slot.search_all(String(table.get(key, ""))):
+			var name := m.get_string(1)
+			if cart.search(name) != null:
+				carted = true
+			elif not name in NO_GOODS_PARAMS and not NOT_GOODS.has(key + "|" + name):
+				offences.append("%s {%s} has no cart ending" % [key, name])
+		if not carted:
+			offences.append(key + " shows no cart ending")
+	for key: String in table:
+		for m: RegExMatch in slot.search_all(String(table[key])):
+			var name := m.get_string(1)
+			if goods.search(name) != null and cart.search(name) == null and not NOT_GOODS.has(key + "|" + name):
+				offences.append("%s {%s}" % [key, name])
+	assert_eq(offences, [], "a goods figure is named for its cart ending")
+
+
+## Lines that state amounts of goods at their worth: every figure in the English names gold, or a player
+## who reads carts everywhere else would take it for carts.
+const GOLD_WORTH_LINES := ["goods.factor.barns_empty", "goods.factor.barns_fill", "goods.factor.barns_full",
+	"goods.factor.buildings", "order.refused.goods_factor_full"]
+## A figure that stands bare because the one before it has just named gold: "gives 51 gold for ..., not 75".
+const GOLD_ALREADY_NAMED: Array[String] = ["goods.factor.barns_fill: {full}"]
+
+
+func test_a_line_of_goods_worth_names_gold_at_every_figure() -> void:
+	var figure := RegEx.create_from_string("(\\{(?!pool\\})\\w+\\}|\\b\\d+\\b)(?! gold\\b)")
+	var table := _table()
+	var bare: Array = []
+	for key: String in GOLD_WORTH_LINES:
+		assert_true(table.has(key), key + " is a line of the table")
+		for m: RegExMatch in figure.search_all(String(table.get(key, ""))):
+			var found := "%s: %s" % [key, m.get_string(1)]
+			if not found in GOLD_ALREADY_NAMED:
+				bare.append(found)
+	assert_eq(bare, [], "a figure of goods' worth names no gold")
+
+
+## Whatever makes a line for any figure hands goods over in carts, never in units; goods' worth is named gold.
+func test_every_maker_of_a_line_for_any_figure_tells_goods_in_carts() -> void:
+	var names := NameAnswers.of(repo, state)
+	var spent := Change.OfMetric.new("lord_civil", -125.0, Msg.make("world.month.lord_civil"))
+	var outcome := OrderOutcome.new("MANOR_BUILD")
+	outcome.effects = [spent]
+	var report := Missive.Span.new("output", "", 54, 54)
+	report.of_good("civil", 1)
+	for said: Array in [
+			[Words.text(names, spent.line(repo)), "6.3 carts", "a change's line"],
+			[LawWords.amount(names, "lord_civil", -125.0), "6.3 carts", "a law's figure"],
+			[Words.text(names, OrderLessons.of(repo, state, null, {}, outcome).changes[0]), "6.3 carts", "a lesson"],
+			[Words.text(names, LedgerLink.Account.figure(125, "", 0, "civil").text), "6.2 carts", "the ledger's figure"],
+			[Words.text(names, LedgerLink.Account.figure(125, "", 0, LedgerLink.Account.WORTH).text), "125 gold", "the ledger's worth"],
+			[Words.text(names, report.told()), "2.7 carts", "a report's figure"]]:
+		assert_string_contains(said[0], said[1], said[2])
+		if said[1] != "125 gold":
+			assert_false(String(said[0]).contains("125") or String(said[0]).contains("54"), "%s: %s" % [said[2], said[0]])
 
 
 ## Words.RESERVED is exactly the names its formatter matches, so the list the
@@ -486,7 +615,7 @@ func test_every_code_word_is_in_the_table() -> void:
 		want.append("battle.outcome." + row.tier)
 	for tactic: String in repo.battle_tactics:
 		# only the crown's side makes a small force's choices: nobody says them of a foe
-		for part: String in ["name", "about"] + ([] if repo.battle_tactics[tactic].arm == SmallForce.ARM else ["foe"]):
+		for part: String in ["name", "about"] + ([] if repo.battle_tactics[tactic].arm == SmallForce._ARM else ["foe"]):
 			want.append("battle.tactic.%s.%s" % [part, tactic])
 	for sure: int in 3:
 		want.append("ui.battle.tactics.hint_%d" % sure)
@@ -508,8 +637,11 @@ func test_every_code_word_is_in_the_table() -> void:
 		want.append("ui.report.stake." + stake)
 	for moved: String in ["morale", "morale_many", "opinion", "opinion_many", "councillors", "prestige", "legitimacy", "church", "chivalry"]:
 		want.append("battle.moved." + moved)
-	for phase: String in BattleOrderRule.PHASES:
+	for phase: String in BattleOrderRule._PHASES:
 		want.append("battle.phase." + phase)
+	for gone: String in ["foe_", "own_"]:
+		for how: String in ["unfought", "withdrawn", "emptied"]:   # BattleReport.__end_words
+			want.append("battle.report.end." + gone + how)
 	for line_state: String in [SupplyLines.ORDERED, SupplyLines.RIDING, SupplyLines.FLOWING, SupplyLines.CUT, SupplyLines.FRONT]:
 		want.append("supply.line." + line_state)
 	for axis: String in DevelopmentTier.AXES:

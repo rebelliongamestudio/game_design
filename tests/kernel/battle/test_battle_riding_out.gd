@@ -15,7 +15,7 @@ func _battle(tactic: String, att := ["infantry", "cavalry"], def := ["infantry",
 
 ## Runs the day as the game does: the lines close and the round is fought in one step.
 func _day(f: Dictionary) -> void:
-	BattleDay.settle_day(f.repo, f.state)
+	BattleDay._settle_day(f.repo, f.state)
 	f.state.day += 1
 
 
@@ -25,7 +25,7 @@ func test_every_charge_is_foreseen_on_its_morning_the_closing_day_included() -> 
 	var foreseen: Array[int] = []
 	var ridden: Array[int] = []
 	for i: int in 8:
-		if f.state.battles.is_empty():
+		if f.state.battle.battles.is_empty():
 			break
 		var today: int = f.state.absolute_day()
 		var frozen := SaveLoad.state_hash(f.state)
@@ -42,7 +42,7 @@ func test_every_charge_is_foreseen_on_its_morning_the_closing_day_included() -> 
 
 func test_the_ride_names_the_foe_it_goes_for() -> void:
 	var f := _battle("strike_flank")
-	while not BattleDeployment.closes_today(f.repo, f.state, f.battle):
+	while not BattleDeployment._closes_today(f.repo, f.state, f.battle):
 		assert_eq(BattleTacticUse.riding_out(f.repo, f.state, f.battle), {}, "nobody rides out of the stand-off")
 		_day(f)
 	var foe := BattleLines.opposite(f.battle, f.att[1])
@@ -54,7 +54,7 @@ func test_the_ride_names_the_foe_it_goes_for() -> void:
 func test_a_charge_says_whether_spears_are_set_against_it() -> void:
 	for row: Array in [["charge", "spearman", true], ["charge", "infantry", false], ["wave_charge", "spearman", true], ["strike_flank", "spearman", false]]:
 		var f := _battle(row[0], ["infantry", "cavalry"], [row[1], row[1]])
-		while not BattleDeployment.closes_today(f.repo, f.state, f.battle):
+		while not BattleDeployment._closes_today(f.repo, f.state, f.battle):
 			_day(f)
 		var ride: BattleTacticUse.RideOut = BattleTacticUse.riding_out(f.repo, f.state, f.battle).get(f.att[1])
 		assert_not_null(ride, str(row))
@@ -64,7 +64,7 @@ func test_a_charge_says_whether_spears_are_set_against_it() -> void:
 ## Outside the kernel it is asked by the battle's id (BattleAnswers): the same ride, and none for a battle that is over.
 func test_the_kernels_answer_is_the_same_ride() -> void:
 	var f := _battle("charge", ["infantry", "cavalry"], ["spearman", "spearman"])
-	while not BattleDeployment.closes_today(f.repo, f.state, f.battle):
+	while not BattleDeployment._closes_today(f.repo, f.state, f.battle):
 		_day(f)
 	var answers := BattleAnswers.new(f.repo, func() -> GameState: return f.state)
 	var ride: BattleTacticUse.RideOut = answers.riding_out(f.battle.id).get(f.att[1])
@@ -78,7 +78,7 @@ func test_the_kernels_answer_is_the_same_ride() -> void:
 func _horse(own: String, foe: String, men := 1200) -> Dictionary:
 	var f := Drawn.field(SuiteData.with_standoff(SuiteData.repo()), SEED, ["cavalry"], ["cavalry"], men)
 	f.battle.conduct.tactics = {f.att[0]: own, f.def[0]: foe}
-	while not BattleDeployment.closes_today(f.repo, f.state, f.battle):
+	while not BattleDeployment._closes_today(f.repo, f.state, f.battle):
 		_day(f)
 	return f
 
@@ -87,7 +87,7 @@ func test_two_units_of_horse_both_ride_every_day_and_begin_anew_every_second() -
 	var f := _horse("charge", "wave_charge")
 	var days: Array[int] = []
 	for i: int in 4:
-		if f.state.battles.is_empty():
+		if f.state.battle.battles.is_empty():
 			break
 		var out := BattleTacticUse.riding_out(f.repo, f.state, f.battle)
 		if out.size() < 2:
@@ -112,18 +112,18 @@ func test_horse_that_meet_horse_lose_heart_and_few_men() -> void:
 
 func test_enveloping_horse_go_wide_of_the_waves_under_the_abler_commander_only() -> void:
 	var f := _horse("strike_flank", "wave_charge")
-	var own: Character = f.state.characters.values()[0]
-	f.state.military_rosters[f.att[0]].commander_id = f.state.characters.keys()[0]
+	var own: Character = f.state.people.characters.values()[0]
+	f.state.force.military_rosters[f.att[0]].commander_id = f.state.people.characters.keys()[0]
 	f.state.post.missives.clear()
 	for row: Array in [[100, true], [0, false]]:
 		own.skills["sk_martial"] = row[0]
-		assert_eq(BattleTacticUse.goes_wide(f.repo, f.state, f.battle, f.att[0], f.def[0]), row[1], "martial %d" % row[0])
-	assert_false(BattleTacticUse.goes_wide(f.repo, f.state, f.battle, f.def[0], f.att[0]), "waves have no wings")
+		assert_eq(BattleTacticUse._goes_wide(f.repo, f.state, f.battle, f.att[0], f.def[0]), row[1], "martial %d" % row[0])
+	assert_false(BattleTacticUse._goes_wide(f.repo, f.state, f.battle, f.def[0], f.att[0]), "waves have no wings")
 
 
 func test_enveloping_horse_whose_middle_is_gone_go_on_as_a_charge() -> void:
 	var f := _horse("strike_flank", "charge")
-	BattleReport.enroll(f.state, f.battle, f.att[0], "att")
+	BattleReport._enroll(f.state, f.battle, f.att[0], "att")
 	BattleTacticUse.settle(f.repo, f.state, f.battle)
 	assert_eq(BattleTacticUse.of(f.battle, f.att[0]), "strike_flank")
 	for id: String in f.battle.book.personnel_entries:

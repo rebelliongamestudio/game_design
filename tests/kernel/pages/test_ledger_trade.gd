@@ -24,7 +24,7 @@ func _links(g: LedgerPicture, type: String) -> Array:
 
 ## The steward runs the tolls in full and honestly (carry 7).
 func _able_honest_steward() -> Character:
-	var c: Character = s.characters[String(s.council["steward"])]
+	var c := Character.edit_of(s, String(s.people.council["steward"]))
 	c.skills["sk_steward"] = 16
 	c.opinion = 50
 	c.traits = []
@@ -98,7 +98,7 @@ func test_the_audit_letter_has_one_fact_per_route_and_the_total() -> void:
 func test_a_caught_steward_skims_the_trade_on_his_ego() -> void:
 	var st := _able_honest_steward()
 	st.traits = ["venal"]
-	s.skims[st.id] = {"trade_route": 12}
+	s.realm.skims_of(st.id).by_flow.assign({"trade_route": 12})
 	sys.execute(ActionRequest.make("LEDGER_AUDIT", {"flow": "trade_route"}), s)
 	var skims := _link(Ledger.galaxy(data, s, {}), "skims_trade", "character:" + st.id)
 	assert_not_null(skims, "caught, his skim is drawn")
@@ -106,7 +106,7 @@ func test_a_caught_steward_skims_the_trade_on_his_ego() -> void:
 	assert_eq(skims.flow(), 12)
 
 func test_the_steward_governs_every_route() -> void:
-	var st: Character = s.characters[String(s.council["steward"])]
+	var st: Character = s.people.characters[String(s.people.council["steward"])]
 	var g := Ledger.galaxy(data, s, {})
 	var ties := _links(g, "governs_trade")
 	assert_eq(ties.size(), MarketSystem.routes(data, s).size())
@@ -120,10 +120,10 @@ func test_closing_and_reopening_a_route() -> void:
 	var close := ActionRequest.make("TRADE_ROUTE_SET", {"kingdom": k, "open": 0})
 	assert_eq(sys.validate(close, s), Msg.ok())
 	sys.execute(close, s)
-	assert_true(k in s.closed_routes)
+	assert_true(k in s.realm.closed_routes)
 	assert_ne(sys.validate(close, s), Msg.ok(), "already closed")
 	sys.execute(ActionRequest.make("TRADE_ROUTE_SET", {"kingdom": k, "open": 1}), s)
-	assert_false(k in s.closed_routes)
+	assert_false(k in s.realm.closed_routes)
 
 func test_a_route_that_is_not_there_or_a_bad_flag_is_refused() -> void:
 	var k := String(_first_route()["kingdom"])
@@ -148,7 +148,7 @@ func test_a_route_that_is_not_there_or_a_bad_flag_is_refused() -> void:
 
 func test_closing_a_route_angers_the_guildmaster_with_a_reason() -> void:
 	var k := String(_first_route()["kingdom"])
-	var g: Character = s.characters[CrownLoans.GUILDMASTER]
+	var g: Character = s.people.characters[CrownLoans.GUILDMASTER]
 	var was := g.opinion
 	sys.execute(ActionRequest.make("TRADE_ROUTE_SET", {"kingdom": k, "open": 0}), s)
 	assert_eq(g.opinion, was + int(data.bal("trade_close_opinion")))
@@ -241,7 +241,7 @@ func test_the_artisans_build_their_provinces_buildings() -> void:
 	ManorBuildings.build(data, s, cell, "smithy", "a test forge")
 	var b := _link(Ledger.galaxy(data, s, {home: true}), "builds", "building:%d:smithy" % cell)
 	assert_eq(b.from, "artisans:" + home)
-	assert_eq(b.flow(), ManorBuildings.work_speed_permille(data, s, home) - 1000)
+	assert_eq(b.flow(), Artisans.work_speed_permille(data, s, home) - 1000)
 	assert_eq(Words.text(NameAnswers.of(data, s), LedgerResolvers.label_of(data, s, "artisans:" + home)),
 		"Artisans of " + data.provinces[home].label)
 
@@ -273,7 +273,7 @@ func test_a_work_in_hand_is_a_building_the_artisans_raise() -> void:
 ## flow); a fresh campaign seats none.
 func test_the_works_are_governed_once_given() -> void:
 	assert_eq(_links(Ledger.galaxy(data, s, {}), "governs_works"), [], "nobody has the works at the start")
-	var st := String(s.council["steward"])
+	var st := String(s.people.council["steward"])
 	sys.execute(ActionRequest.make("GOVERNOR_SET", {"flow": "works", "character": st}), s)
 	var home := MapManors.home_province(data, s)
 	ManorBuildings.build(data, s, int(s.land.manors_of(home)[0]), "smithy", "a test forge")
@@ -283,7 +283,7 @@ func test_the_works_are_governed_once_given() -> void:
 
 ## The `books` rule: the building works keep no books.
 func test_the_works_keep_no_books_to_audit() -> void:
-	var st := String(s.council["steward"])
+	var st := String(s.people.council["steward"])
 	sys.execute(ActionRequest.make("GOVERNOR_SET", {"flow": "works", "character": st}), s)
 	assert_eq(sys.validate(ActionRequest.make("LEDGER_AUDIT", {"flow": "works"}), s),
 		Msg.make("order.refused.audit_no_books", {"flow": "works"}))

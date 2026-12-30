@@ -176,7 +176,7 @@ func test_a_broken_supply_line_is_written_in_the_warning_ink() -> void:
 			code = r.regiment_code
 			break
 	var town := String(TownStores.realm_towns(session.kernel.data, session.kernel.state)[0])
-	var rec := SupplyLines.new_record(town, 1000, 1)
+	var rec := SupplyLines._new_record(town, 1000, 1)
 	rec.state = SupplyLines.FRONT
 	session.fixture(func(s: GameState) -> void: s.march.set_line(code, rec))
 	p.show_target(MapTarget.regiment(code))
@@ -229,11 +229,11 @@ func test_other_objects_keep_their_lines() -> void:
 ## the card as the crown's, with SELL and BUILD buttons in its place.
 func test_a_manor_card_buys_the_manor_from_its_button() -> void:
 	session.run(&"start_campaign", [42])
-	session.fixture(func(s: GameState) -> void: s.metrics["treasury"] = 100000.0)
+	session.fixture(func(s: GameState) -> void: s.realm.treasury = 100000.0)
 	# A manor the lord may buy: another house's, in a
 	# province bordering the crown's own, paid from the lord's purse.
-	session.fixture(func(s: GameState) -> void: s.metrics["lord_gold"] = 100000.0)
-	session.fixture(func(s: GameState) -> void: s.metrics["lord_civil"] = 100000.0)
+	session.fixture(func(s: GameState) -> void: s.realm.lord_gold = 100000.0)
+	session.fixture(func(s: GameState) -> void: s.realm.lord_civil = 100000.0)
 	var p := _panel()
 	await wait_process_frames(1)
 	var realm := session.kernel.data.resolve_realm("player_realm")
@@ -267,7 +267,7 @@ func test_a_manor_card_buys_the_manor_from_its_button() -> void:
 	(p.actions_box().get_child(0) as Button).pressed.emit()   # much gold: the second press gives it
 	await wait_process_frames(2)
 	assert_true(MapManors.is_crowns(session.kernel.data, session.kernel.state, cell), "the order ran")
-	assert_eq(p.card_stats.text_of("manor_owner"), "The crown", "the card redrew from the new state")
+	assert_eq(p.card_stats.text_of("manor_owner"), MapManors.crown(session.kernel.state), "the card redrew from the new state")
 	# The purchase alone does not hand the crown the whole province (its
 	# house still holds the rest), so the card stays "general" — but its
 	# orders stand exactly as a full card's would: SELL is always the
@@ -284,7 +284,7 @@ func test_a_manor_card_buys_the_manor_from_its_button() -> void:
 ## on the simplest land card there is.
 func test_a_towns_spy_button_is_disabled_when_the_treasury_cannot_pay() -> void:
 	session.run(&"start_campaign", [42])
-	session.fixture(func(s: GameState) -> void: s.metrics["treasury"] = 0.0)
+	session.fixture(func(s: GameState) -> void: s.realm.treasury = 0.0)
 	var p := _panel()
 	await wait_process_frames(1)
 	# A town outside the crown's controlled provinces (those are refused before the purse is asked).
@@ -310,9 +310,9 @@ func test_a_towns_spy_button_is_disabled_when_the_treasury_cannot_pay() -> void:
 ## the work's icon and its days, and the cross beneath it pulls it down.
 func test_a_manor_card_shows_its_slots_and_a_build_fills_one() -> void:
 	session.run(&"start_campaign", [42])
-	session.fixture(func(s: GameState) -> void: s.metrics["treasury"] = 100000.0)
-	session.fixture(func(s: GameState) -> void: s.metrics["lord_gold"] = 100000.0)
-	session.fixture(func(s: GameState) -> void: s.metrics["lord_civil"] = 100000.0)
+	session.fixture(func(s: GameState) -> void: s.realm.treasury = 100000.0)
+	session.fixture(func(s: GameState) -> void: s.realm.lord_gold = 100000.0)
+	session.fixture(func(s: GameState) -> void: s.realm.lord_civil = 100000.0)
 	var p := _panel()
 	await wait_process_frames(1)
 	var cell := -1
@@ -337,7 +337,7 @@ func test_a_manor_card_shows_its_slots_and_a_build_fills_one() -> void:
 	assert_ne(code, "", "something can be built on the crown's manor")
 	var rule := session.kernel.data.manor_buildings[code]
 	assert_true(p.card_slots.select(code))
-	assert_string_contains(p.card_slots.menu.get_item_text(p.card_slots.menu.selected), " %dd: " % ManorBuildings.days_to_build(session.kernel.data, session.kernel.state, cell, code),
+	assert_string_contains(p.card_slots.menu.get_item_text(p.card_slots.menu.selected), " %dd: " % Artisans.days_to_build(session.kernel.data, session.kernel.state, cell, code),
 		"the days are on the entry, and what it brings after them")
 	assert_eq((p.card_slots.menu.get_parent().get_node("Brings") as Label).text, CardSlots.building_tooltip(session.kernel.names, code),
 		"what the chosen one brings is said whole under the menu")
@@ -357,7 +357,7 @@ func test_a_manor_card_shows_its_slots_and_a_build_fills_one() -> void:
 	assert_eq(ghost_style.border_width_left, 0, "its edge is the drawn dashes, not a solid border")
 	var days: Label = p.card_slots.slots_node.find_child("Days", true, false)
 	assert_not_null(days, "a work shows its days")
-	var pace := ManorBuildings.days_to_build(session.kernel.data, session.kernel.state, cell, code)
+	var pace := Artisans.days_to_build(session.kernel.data, session.kernel.state, cell, code)
 	assert_eq(days.text, "%dd" % pace, "at the artisans' pace")
 	# Gold hurries the masons: one HURRY button per work.
 	var hurry: Button = p.actions_box().find_child("MANOR_RUSH_" + code, true, false)
@@ -368,7 +368,7 @@ func test_a_manor_card_shows_its_slots_and_a_build_fills_one() -> void:
 	assert_false(hurry.disabled)
 	hurry.pressed.emit()
 	await wait_process_frames(1)
-	assert_eq(ManorBuildings.work_days_left(session.kernel.data, session.kernel.state, cell, code),
+	assert_eq(Artisans.work_days_left(session.kernel.data, session.kernel.state, cell, code),
 		pace - per_click, "the days came off")
 	assert_eq(p.card_slots.slots_node.get_child_count(), slots)
 	assert_false(p.card_slots.menu_codes().has(code), "no second one offered")
@@ -404,7 +404,7 @@ func test_the_build_menu_opens_on_the_building_spoken_of() -> void:
 	var fields := ManorBuildings.grain_manors(session.kernel.data, session.kernel.state)
 	p.show_manor(fields[0], "granary")
 	assert_eq(p.card_slots.chosen(), "granary")
-	assert_string_contains(p.card_slots.menu.text, "%dd" % ManorBuildings.days_to_build(session.kernel.data, session.kernel.state, fields[0], "granary"))
+	assert_string_contains(p.card_slots.menu.text, "%dd" % Artisans.days_to_build(session.kernel.data, session.kernel.state, fields[0], "granary"))
 	assert_true(p.card_slots.select("mill"))
 	p.show_target(MapTarget.manor(fields[0]))
 	assert_eq(p.card_slots.chosen(), "mill", "read again, it stays")
@@ -458,7 +458,8 @@ func test_a_manor_card_shows_its_painting_its_facts_as_icons_and_its_output_rate
 		assert_not_null(row, "%s has its rate" % good)
 		if row != null:
 			# Under "Each Month" the figure alone (the heading says it).
-			assert_eq((row.find_child("Rate", true, false) as Label).text, UiPalette.format_int(int(units[good])))
+			assert_eq((row.find_child("Rate", true, false) as Label).text,
+				Words.text(session.kernel.names, GoodsFigure.of_good(session.kernel.data, good, int(units[good]))))
 			var icon_path := GameArt.path(GameArt.GOODS_ICONS, good)
 			if icon_path != "" and ResourceLoader.exists(icon_path):
 				var pic := row.get_child(0) as TextureRect
@@ -487,7 +488,7 @@ func test_a_reported_fact_wears_a_small_tag_under_its_estimate() -> void:
 			cell = c
 			break
 	var at := MapCoords.cell_center(session.kernel.data, session.kernel.data.cells[cell])
-	session.fixture(func(st: GameState) -> void: MissiveLog.add(session.kernel.data, st, SpySystem.report(session.kernel.data, st, at, 900, 0)))
+	session.fixture(func(st: GameState) -> void: MissiveLog.add(session.kernel.data, st, SpySystem._report(session.kernel.data, st, at, 900, 0)))
 	p.show_target(MapTarget.manor(cell))
 	await wait_process_frames(2)
 	var row := p.fields().get_node_or_null("Field_People") as HBoxContainer
@@ -552,7 +553,7 @@ func test_a_foreign_manor_card_offers_its_spy_first_and_wastes_no_room() -> void
 ## like the BUILD button beside it, with the whole line as its tooltip.
 func test_the_buy_button_fits_the_column_and_keeps_its_full_text_as_a_tooltip() -> void:
 	session.run(&"start_campaign", [42])
-	session.fixture(func(s: GameState) -> void: s.metrics["treasury"] = 100000.0)
+	session.fixture(func(s: GameState) -> void: s.realm.treasury = 100000.0)
 	var p := _panel()
 	await wait_process_frames(1)
 	var realm := session.kernel.data.resolve_realm("player_realm")
@@ -584,7 +585,7 @@ func test_the_buy_button_fits_the_column_and_keeps_its_full_text_as_a_tooltip() 
 		"BUY's short text fits the fixed column on one line (%d of %d px)" % [width, ScreenLayout.LEFT_WIDTH])
 
 
-## A report on the same spot as the card's subject, so Intel._latest's
+## A report on the same spot as the card's subject, so Intel.__latest's
 ## tier-3 "point" match hits a manor, province or burg query alike (distance
 ## 0, same province).
 func _point_report(centre: Vector2) -> void:

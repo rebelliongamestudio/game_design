@@ -25,7 +25,7 @@ func _foray() -> String:
 
 ## One day through the session: a parley and a battle's decision answered as the commander
 ## would, a face-off's notice acknowledged, every council beat answered with
-## its first choice. Noted in `seen`: the foray's beat (WarBeats.BEAT_PREFIX),
+## its first choice. Noted in `seen`: the foray's beat (WarBeats._BEAT_PREFIX),
 ## and each battle the foray fights, by id, as {codes: the player's regiments
 ## in it and their houses, last_day: the last day it stood}; and `lost_days`, each day it lost a field.
 func _day(seen: Dictionary) -> void:
@@ -52,7 +52,7 @@ func _day(seen: Dictionary) -> void:
 		(seen["lost_days"] as Array).append(lost)
 	while _state().court.pending_event != null:
 		var id := _state().court.pending_event.event_id
-		if id.begins_with(WarBeats.BEAT_PREFIX):
+		if id.begins_with(WarBeats._BEAT_PREFIX):
 			seen["beat"] = id
 		session.run(&"apply_event_choice", [_state().court.pending_event.choices[0].choice_id])
 
@@ -93,8 +93,8 @@ func test_left_alone_the_houses_turn_the_foray_back() -> void:
 	assert_false(codes.is_empty(), "the foray lost a field")
 	for code: String in codes:
 		assert_true(String(codes[code]) in HouseContract.houses(data, _state()), "%s is a house's" % code)
-	for family: String in _state().houses:
-		assert_null(_state().houses[family].summons, "nobody was summoned")
+	for family: String in _state().realm.houses:
+		assert_null(_state().realm.houses[family].summons, "nobody was summoned")
 
 
 ## The riders of the foray the crown sees now, those already turning for home left out.

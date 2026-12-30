@@ -189,16 +189,16 @@ func test_a_report_never_answers_a_different_manor_of_the_same_province() -> voi
 
 func test_tercile_of_ties_take_the_middle_rank() -> void:
 	var rates := [1, 1, 1, 1, 1, 2, 2, 2, 3]
-	assert_eq(Intel.tercile_of(rates, 1), 0)
-	assert_eq(Intel.tercile_of(rates, 2), 2)
-	assert_eq(Intel.tercile_of(rates, 3), 2)
+	assert_eq(Intel._tercile_of(rates, 1), 0)
+	assert_eq(Intel._tercile_of(rates, 2), 2)
+	assert_eq(Intel._tercile_of(rates, 3), 2)
 	var stepped := [1, 2, 3, 4, 5, 6]
-	assert_eq(Intel.tercile_of(stepped, 1), 0)
-	assert_eq(Intel.tercile_of(stepped, 2), 0)
-	assert_eq(Intel.tercile_of(stepped, 3), 1)
-	assert_eq(Intel.tercile_of(stepped, 4), 1)
-	assert_eq(Intel.tercile_of(stepped, 5), 2)
-	assert_eq(Intel.tercile_of(stepped, 6), 2)
+	assert_eq(Intel._tercile_of(stepped, 1), 0)
+	assert_eq(Intel._tercile_of(stepped, 2), 0)
+	assert_eq(Intel._tercile_of(stepped, 3), 1)
+	assert_eq(Intel._tercile_of(stepped, 4), 1)
+	assert_eq(Intel._tercile_of(stepped, 5), 2)
+	assert_eq(Intel._tercile_of(stepped, 6), 2)
 
 
 func test_place_label_names_the_manor_and_its_province() -> void:
@@ -304,9 +304,9 @@ func test_an_unclear_word_never_overrides_what_is_always_given() -> void:
 	var cell := _foreign_manor_cell(s)
 	var m := _manor_subj(cell)
 	MissiveLog.add(repo, s, Missive.new("spy", "rumour", 4, m, "x", [
-		Missive.Said.new("holder", "Held by", Intel.unclear()),
-		Missive.Said.new("stance", "Stance", Intel.unclear()),
-		Missive.Said.new("wealth", "Wealth", Intel.unclear())]))
+		Missive.Said.new("holder", "Held by", Intel._unclear()),
+		Missive.Said.new("stance", "Stance", Intel._unclear()),
+		Missive.Said.new("wealth", "Wealth", Intel._unclear())]))
 	assert_eq(Words.text(NameAnswers.of(repo, s), Intel.fact(repo, s, m, "holder", "House Vane")["text"]), "House Vane")
 	assert_eq(Words.text(NameAnswers.of(repo, s), Intel.fact(repo, s, m, "stance", "Neutral")["text"]), "Neutral")
 	var w := Intel.fact(repo, s, m, "wealth", 2)
@@ -317,7 +317,7 @@ func test_an_unclear_word_never_overrides_what_is_always_given() -> void:
 	MissiveLog.add(repo, s2, Missive.new("spy", "credible", 3, m, "old",
 		[Missive.Said.new("stance", "Stance", "Wary")]))
 	MissiveLog.add(repo, s2, Missive.new("spy", "rumour", 5, m, "new",
-		[Missive.Said.new("stance", "Stance", Intel.unclear())]))
+		[Missive.Said.new("stance", "Stance", Intel._unclear())]))
 	assert_eq(Words.text(NameAnswers.of(repo, s), Intel.fact(repo, s2, m, "stance", "Neutral")["text"]), "Wary")
 
 
@@ -340,7 +340,7 @@ func _tiers_by_hand(s: GameState) -> Dictionary:
 	rates.sort()
 	var out: Dictionary = {}
 	for c: String in per:
-		out[c] = Intel.tercile_of(rates, int(per[c]))
+		out[c] = Intel._tercile_of(rates, int(per[c]))
 	return out
 
 
@@ -386,10 +386,10 @@ func test_opening_a_card_mid_month_never_changes_a_report() -> void:
 	var prov := a.land.province_of(cell)
 	MapCards.province_card(repo, a, prov)  # the player looks, early in the month
 	_mid_month_change(a)
-	var report_a := JSON.stringify(SpySystem.report(repo, a, at, 900, 0).to_dict())
+	var report_a := JSON.stringify(SpySystem._report(repo, a, at, 900, 0).to_dict())
 	MapPackLoader.load_map(repo, repo.map_id)  # the game is reloaded mid-month
 	_mid_month_change(b)
-	var report_b := JSON.stringify(SpySystem.report(repo, b, at, 900, 0).to_dict())
+	var report_b := JSON.stringify(SpySystem._report(repo, b, at, 900, 0).to_dict())
 	assert_eq(report_a, report_b, "what a spy files never depends on when a card was opened")
 
 
@@ -397,16 +397,16 @@ func test_opening_a_card_mid_month_never_changes_a_report() -> void:
 ## month's economy, and they survive a save.
 func test_the_tick_settles_the_wealth_tiers_into_the_state() -> void:
 	var s := SuiteData.campaign(repo, 7)
-	assert_eq(s.wealth_tiers, _tiers_by_hand(s), "a new campaign starts with the tiers of its own state")
+	assert_eq(s.land.tables()["wealth_tiers"], _tiers_by_hand(s), "a new campaign starts with the tiers of its own state")
 	_mid_month_change(s)
 	var moved := _tiers_by_hand(s)
-	assert_ne(s.wealth_tiers, moved, "the change moves some tier, but not until the month is settled")
+	assert_ne(s.land.tables()["wealth_tiers"], moved, "the change moves some tier, but not until the month is settled")
 	var engine := TickEngine.new(repo)
 	engine.advance(s)
 	var back := SuiteData.reloaded(s)
-	assert_eq(back.wealth_tiers, s.wealth_tiers, "the tiers are saved")
+	assert_eq(back.land.tables()["wealth_tiers"], s.land.tables()["wealth_tiers"], "the tiers are saved")
 	var home := MapManors.home_province(repo, s)
-	assert_eq(Intel.wealth_tier(repo, s, home), int(s.wealth_tiers.get(home, 1)), "readers read the state")
+	assert_eq(Intel.wealth_tier(repo, s, home), s.land.province(home).wealth, "readers read the state")
 
 
 ## A manor with no province (the wildlands) is named without empty

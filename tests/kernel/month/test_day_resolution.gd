@@ -24,8 +24,8 @@ func test_encounter_blocks_before_any_round_and_retries_do_nothing() -> void:
 	var out := _resolve(engine, s)
 	assert_eq(out.status, "blocked")
 	assert_eq(s.day, 10)
-	assert_eq(s.battles.size(), 1)
-	assert_eq(s.battles[0].rounds, 0)
+	assert_eq(s.battle.battles.size(), 1)
+	assert_eq(s.battle.battles[0].rounds, 0)
 	for e: Regiment in s.foes.values():
 		assert_eq(int(e.dead), 0)
 	var held := SaveLoad.state_hash(s)
@@ -70,7 +70,7 @@ func test_acknowledge_resumes_same_day_once() -> void:
 	var out := _resolve(engine, s)
 	assert_eq(out.status, "complete")
 	assert_eq(s.day, 11)
-	assert_eq(s.battles[0].rounds, 1)
+	assert_eq(s.battle.battles[0].rounds, 1)
 	assert_eq(out.journal.battles.filter(func(e: BattleNews) -> bool: return e.kind == "start").size(), 1)
 	assert_null(s.day_resolution)
 
@@ -96,12 +96,12 @@ func test_month_end_blocks_before_settlement() -> void:
 	var engine := TickEngine.new(repo)
 	if not _ready_engine(engine):
 		return
-	var treasury: float = s.metrics["treasury"]
+	var treasury: float = s.realm.treasury
 	var blocked := _resolve(engine, s)
 	assert_eq(blocked.status, "blocked")
 	assert_eq(s.tick, 1)
 	assert_eq(s.day, 30)
-	assert_eq(s.metrics["treasury"], treasury)
+	assert_eq(s.realm.treasury, treasury)
 	engine.call("resolve_decision", s, String(blocked.decision["token"]), "continue")
 	var out := _resolve(engine, s)
 	assert_eq(out.status, "complete")
@@ -138,7 +138,7 @@ func test_acknowledged_save_does_not_ask_again() -> void:
 	var loaded := Scenario.roundtrip(s)
 	assert_eq(_resolve(TickEngine.new(repo), loaded).status, "complete")
 	assert_eq(loaded.day, 11)
-	assert_eq(loaded.battles[0].rounds, 1)
+	assert_eq(loaded.battle.battles[0].rounds, 1)
 
 func test_each_first_contact_is_acknowledged_before_its_losses() -> void:
 	var s := Scenario.two_battles(repo, 10)
@@ -146,12 +146,12 @@ func test_each_first_contact_is_acknowledged_before_its_losses() -> void:
 	for code: String in s.foes:
 		var fit := ArmySystem.fit_count(repo, s, code)
 		for arm: String in repo.arms:
-			Unit.edit_of(s, code).set_men(arm, 0)
-		Unit.edit_of(s, code).infantry = fit
+			s.force.unit_to_write(code).set_men(arm, 0)
+		s.force.unit_to_write(code).infantry = fit
 	var engine := TickEngine.new(repo)
 	var first := engine.resolve_day(s)
 	assert_eq(first.status, "blocked")
-	assert_eq(s.battles.size(), 2)
+	assert_eq(s.battle.battles.size(), 2)
 	engine.resolve_decision(s, String(first.decision["token"]), "continue")
 	var second := engine.resolve_day(s)
 	assert_eq(second.status, "blocked")

@@ -69,14 +69,14 @@ func __every_news() -> Array[News]:
 			for kind: String in __texts_of(RegimentNews):
 				out.append(RegimentTold.of(__filled(RegimentNews.of_kind(kind), ["kind"]) as RegimentNews))
 		elif script == HostTold:
-			for kind: String in [HostNews.ADVANCE, HostNews.TURN, HostNews.FOOD]:
+			for kind: String in [HostNews._ADVANCE, HostNews.TURN, HostNews.FOOD]:
 				out.append(HostTold.of(__filled(HostNews.of_kind(kind), ["kind"]) as HostNews))
 		elif script == CourierTold:
 			for ride: Script in [CourierRide, CourierRide.Orders, CourierRide.Decree, CourierRide.Summons, CourierRide.Waste, CourierRide.Report,
 					CourierRide.Spy]:
 				out.append(CourierTold.of(__filled(ride.new(), []) as CourierRide))
 		elif script == BattleOver:
-			out.append(BattleOver.of(__filled(BattleNews.of_kind(BattleNews.END), ["kind"]) as BattleNews.Over))
+			out.append(BattleOver._of(__filled(BattleNews.of_kind(BattleNews.END), ["kind"]) as BattleNews.Over))
 		elif script in [LoanComesDue, LoanDefaulted]:
 			var loan := __filled(CrownLoan.new(), ["_plan"]) as CrownLoan
 			loan.security = CrownLoan.Security.of_tariff("i5")

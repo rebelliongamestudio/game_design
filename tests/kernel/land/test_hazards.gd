@@ -39,8 +39,8 @@ func test_a_new_reign_seeds_every_zone_with_its_end() -> void:
 	var state := SuiteData.campaign(repo, 42)
 	for code in repo.zones:
 		var k := HazardKind.find(repo, repo.zones[code].type)
-		assert_true(state.hazards.has(code), code)
-		var h := state.hazards[code]
+		assert_true(state.country.hazards.has(code), code)
+		var h := state.country.hazards[code]
 		assert_eq(h.start, 0)
 		assert_eq(h.end, k.months if k.months > 0 else -1, code)
 		assert_eq(h.cells.size(), repo.zones[code].cells.size())
@@ -49,14 +49,14 @@ func test_a_new_reign_seeds_every_zone_with_its_end() -> void:
 func test_the_hazards_survive_the_save() -> void:
 	var state := SuiteData.campaign(repo, 42)
 	var back := SuiteData.reloaded(state)
-	assert_eq(StateRecord.save_table(back.hazards), StateRecord.save_table(state.hazards))
+	assert_eq(StateRecord.save_table(back.country.hazards), StateRecord.save_table(state.country.hazards))
 
 
 func test_a_hazard_is_active_until_its_end_and_its_ending_is_news_once() -> void:
 	var state := SuiteData.campaign(repo, 42)
 	Hazards.add(state, "t", "Flood", "Test Flood", [repo.cells.keys()[0]], state.tick, state.tick + 2, "test")
 	assert_true(Hazards.is_active(state, "t"))
-	assert_eq(state.hazards["t"].months_left(state), 2)
+	assert_eq(state.country.hazards["t"].months_left(state), 2)
 	state.tick += 1
 	assert_eq(Array(Words.each(NameAnswers.of(repo, state), Hazards.settle_month(repo, state))).filter(func(n: String) -> bool: return n.contains("Test Flood")), [])
 	state.tick += 1
@@ -122,9 +122,8 @@ func _cell_of(state: GameState, code: String) -> int:
 
 func test_a_plague_wounds_a_regiment_standing_in_it_and_says_so() -> void:
 	var state := SuiteData.campaign(repo, 42)
-	for id: String in state.hazards.keys():
-		state.hazards.erase(id)   # a clean field
-	state.hazards_rev += 1
+	for id: String in state.country.hazards.keys():
+		SuiteData.no_hazard(state, id)   # a clean field
 	var code := _crown_land_code(state)
 	Hazards.add(state, "p", "Disease", "Test Plague", [_cell_of(state, code)], state.tick, -1, "test")
 	var before := ArmySystem.wounded_count(repo, state, code)
@@ -138,9 +137,8 @@ func test_a_plague_wounds_a_regiment_standing_in_it_and_says_so() -> void:
 
 func test_two_hazards_both_take_their_toll_once() -> void:
 	var state := SuiteData.campaign(repo, 42)
-	for id: String in state.hazards.keys():
-		state.hazards.erase(id)
-	state.hazards_rev += 1
+	for id: String in state.country.hazards.keys():
+		SuiteData.no_hazard(state, id)
 	var code := _crown_land_code(state)
 	var cell := _cell_of(state, code)
 	Hazards.add(state, "p", "Disease", "Test Plague", [cell], state.tick, -1, "test")
@@ -153,9 +151,8 @@ func test_two_hazards_both_take_their_toll_once() -> void:
 
 func test_no_fit_men_no_toll_and_no_news() -> void:
 	var state := SuiteData.campaign(repo, 42)
-	for id: String in state.hazards.keys():
-		state.hazards.erase(id)
-	state.hazards_rev += 1
+	for id: String in state.country.hazards.keys():
+		SuiteData.no_hazard(state, id)
 	var code := _crown_land_code(state)
 	assert_true(Personnel.move(repo, state, code, "fit", "wounded", ArmySystem.fit_count(repo, state, code)).is_ok())
 	Hazards.add(state, "p", "Disease", "Test Plague", [_cell_of(state, code)], state.tick, -1, "test")
@@ -173,14 +170,13 @@ func test_the_month_is_deterministic() -> void:
 		a.tick += 1
 		b.tick += 1
 	assert_eq(StateRecord.save_table(a.regiments), StateRecord.save_table(b.regiments))
-	assert_eq(StateRecord.save_table(a.military_cohorts), StateRecord.save_table(b.military_cohorts))
+	assert_eq(StateRecord.save_table(a.force.military_cohorts), StateRecord.save_table(b.force.military_cohorts))
 
 
 func test_a_flood_slows_the_march_through_it() -> void:
 	var state := SuiteData.campaign(repo, 42)
-	for id: String in state.hazards.keys():
-		state.hazards.erase(id)
-	state.hazards_rev += 1
+	for id: String in state.country.hazards.keys():
+		SuiteData.no_hazard(state, id)
 	var code := _crown_land_code(state)
 	var reg := Units.row(repo, code)
 	var at := Units.position_of(repo, state, reg)
@@ -196,9 +192,8 @@ func test_a_morale_toll_is_held_not_announced_every_month() -> void:
 	# the drift toward the supply mark restores more than the toll takes, so the
 	# regiment sits that much lower; "falls" every month would be untrue
 	var state := SuiteData.campaign(repo, 42)
-	for id: String in state.hazards.keys():
-		state.hazards.erase(id)
-	state.hazards_rev += 1
+	for id: String in state.country.hazards.keys():
+		SuiteData.no_hazard(state, id)
 	var code := _crown_land_code(state)
 	Hazards.add(state, "r", "Rebels", "Test Rebels", [_cell_of(state, code)], state.tick, -1, "test")
 	var news := Array(Words.each(NameAnswers.of(repo, state), ArmySystem.settle_hazards(repo, state)))
@@ -208,9 +203,8 @@ func test_a_morale_toll_is_held_not_announced_every_month() -> void:
 
 func test_a_toll_from_a_hazard_we_do_not_know_does_not_name_it() -> void:
 	var state := SuiteData.campaign(repo, 42)
-	for id: String in state.hazards.keys():
-		state.hazards.erase(id)
-	state.hazards_rev += 1
+	for id: String in state.country.hazards.keys():
+		SuiteData.no_hazard(state, id)
 	var code := _crown_land_code(state)
 	var cell := _cell_of(state, code)
 	repo.hazard_kinds["Disease"].public = false
@@ -233,13 +227,13 @@ func test_a_toll_from_a_hazard_we_do_not_know_does_not_name_it() -> void:
 func test_the_opening_news_of_many_hazards_ends_in_one_line_for_the_rest() -> void:
 	var state := SuiteData.campaign(repo, 42)
 	var most := int(repo.bal("hazard_opening_news_lines"))
-	var own: Array = state.hazards["dearth"].cells.slice(0, 3)
+	var own: Array = state.country.hazards["dearth"].cells.slice(0, 3)
 	for i in most:
 		Hazards.add(state, "flood_%d" % i, "Flood", "Flood %d" % i, own, state.tick, -1, "event")
 	Hazards.add(state, "zz_raiders", "Invasion", "Raiders", [own[0]], state.tick, -1, "event")
 	var there := Hazards.active_ids(state).filter(func(id: String) -> bool:
-		return HazardKind.find(repo, state.hazards[id].kind).opening_rank > 0 \
-			and state.hazards[id].cells.any(func(c: int) -> bool:
+		return HazardKind.find(repo, state.country.hazards[id].kind).opening_rank > 0 \
+			and state.country.hazards[id].cells.any(func(c: int) -> bool:
 				return state.land.realm_of(state.land.province_of(c)) == repo.resolve_realm("player_realm")))
 	var news := Hazards.opening_news(repo, state)
 	assert_eq(news.size(), most)

@@ -7,10 +7,10 @@ extends RefCounted
 ## siege: a new siege begins with the works as they stand (SiegeOpening), and its defenders mend them (SiegeTactics).
 
 
-## One day's work on every damaged wall that nobody besieges.
-static func work_day(repo: DataRepository, state: GameState) -> void:
+## One day's work on every damaged wall but those of the `besieged` towns.
+static func work_day(repo: DataRepository, state: GameState, besieged: Array[String]) -> void:
 	for town in state.land.battered_towns():
-		if Siege.at_town(state, town) != null:
+		if town in besieged:
 			continue
 		var damage := state.land.damage_to_write(town)
 		damage.work(__days(repo), __closes(repo))
@@ -28,11 +28,11 @@ static func days_open(repo: DataRepository, damage: WallDamage) -> int:
 	return __days_to(repo, damage, __closes(repo)) if damage.breach else 0
 
 
-## The towns whose walls stand breached with nobody before them, in code order.
-static func breached(state: GameState) -> Array[String]:
+## The towns whose walls stand breached, in code order, but for the `besieged`.
+static func breached(state: GameState, besieged: Array[String]) -> Array[String]:
 	var out: Array[String] = []
 	for town in state.land.battered_towns():
-		if state.land.town(town).damage.breach and Siege.at_town(state, town) == null:
+		if state.land.town(town).damage.breach and not town in besieged:
 			out.append(town)
 	out.sort()
 	return out

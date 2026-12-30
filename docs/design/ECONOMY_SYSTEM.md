@@ -433,7 +433,7 @@ Rows named in this section and the next without a file are in `data/economy/bala
 
 ### Goods and their two kinds
 
-`data/economy/goods_economy.csv` gives each good a price in whole gold and one of two pools. **Strategic** goods feed and arm the soldiers and lie in the towns' stores ([GAME_RULES.md](GAME_RULES.md), "Supply, hunger and conduct"). **Civil** goods feed the court, are what buildings cost, and are what the king gives away. A pool is counted as its goods' worth in gold.
+`data/economy/goods_economy.csv` gives each good a price in whole gold and one of two pools. **Strategic** goods feed and arm the soldiers and lie in the towns' stores ([GAME_RULES.md](GAME_RULES.md), "Supply, hunger and conduct"). **Civil** goods feed the court, are what buildings cost, and are what the king gives away. A pool is counted in units of one gold's worth, and the player reads it in carts ([I18N.md](I18N.md) §5): a cart of civil goods is `cart_civil_units` of them, of strategic goods `cart_strategic_units`.
 
 The crown and the king's own house each have both pools. Who gets what is in §3.
 

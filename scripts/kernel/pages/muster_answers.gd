@@ -26,20 +26,20 @@ func units_to_fill() -> Array[Unit]:
 
 ## Whether `id` can name a new order: no levy was paid for by it, and no unit came of it.
 func is_free(id: String) -> bool:
-	return RecruitmentProject.find(_state(), id) == null and not _state().army_roster.has("recruited:" + id)
+	return RecruitmentProject.find(_state(), id) == null and not _state().force.army_roster.has("recruited:" + id)
 
 
 ## The levies that were paid for, copies, the oldest first.
 func projects() -> Array[RecruitmentProject]:
 	var out: Array[RecruitmentProject] = []
-	for project in _state().army.recruitment_projects:
+	for project in RecruitmentSystem.projects(_state()):
 		out.append(project.clone() as RecruitmentProject)
 	return out
 
 
 ## The name of the unit that `project` fills up, "" for one that is still to be raised.
 func unit_filled_by(project: RecruitmentProject) -> String:
-	var unit: Unit = _state().army_roster.get(project.quote.unit_code)
+	var unit: Unit = _state().force.army_roster.get(project.quote.unit_code)
 	return unit.label if unit != null else ""
 
 

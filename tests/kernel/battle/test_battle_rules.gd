@@ -1,11 +1,7 @@
 extends GutTest
 
 func test_clause_agreements_are_independent() -> void:
-	var rules: GDScript = load("res://scripts/kernel/battle/battle_rules.gd")
-	assert_not_null(rules, "battle rules exist")
-	if rules == null:
-		return
-	var result: ParleyTerms = rules.negotiate(
+	var result: ParleyTerms = BattleRules._negotiate(
 		_terms({"herald_safety": {"policy": "protect"}, "noble_ransom": {"policy": "allow"}, "surrender": {"policy": "accept"}}),
 		_terms({"herald_safety": {"policy": "protect"}, "noble_ransom": {"policy": "deny"}, "surrender": {"policy": "accept"}}))
 	assert_eq(result.agreed.keys(), ["herald_safety", "surrender"])
@@ -19,12 +15,9 @@ static func _terms(rows: Dictionary) -> Dictionary[String, ParleyTerms.Term]:
 	return out
 
 func test_conditions_must_match_in_full() -> void:
-	var rules: GDScript = load("res://scripts/kernel/battle/battle_rules.gd")
-	if rules == null:
-		return
 	var ours := {"wounded": {"policy": "protect", "until_day": 6, "scope": "wounded"}}
 	var theirs := {"wounded": {"policy": "protect", "until_day": 7, "scope": "wounded"}}
-	var result: ParleyTerms = rules.negotiate(_terms(ours), _terms(theirs))
+	var result: ParleyTerms = BattleRules._negotiate(_terms(ours), _terms(theirs))
 	assert_true(result.agreed.is_empty())
 	assert_eq(result.rejected["wounded"].ours.to_dict(), _terms(ours)["wounded"].to_dict())
 	assert_eq(result.rejected["wounded"].theirs.to_dict(), _terms(theirs)["wounded"].to_dict())
@@ -39,7 +32,7 @@ func _battle(repo: DataRepository, state: GameState) -> Battle:
 	enemies.sort()
 	var battle := Battle.from_dict({"id": 999, "att": {"units": [mine[0]]}, "def": {"units": [enemies[0]]}, "rounds": 0,
 		"place_x_m": 0, "place_y_m": 0, "town": ""})
-	state.battles.append(battle)
+	state.battle.add_battle(battle)
 	return battle
 
 func test_agreement_snapshot_survives_changes() -> void:
@@ -47,17 +40,17 @@ func test_agreement_snapshot_survives_changes() -> void:
 	var state := SuiteData.campaign(repo, 88)
 	var battle := _battle(repo, state)
 	var code := String(battle.att.units[0])
-	state.law_in_force["unit:" + code] = LawsHeld.new({"quarter": LawVersion.new("give", 4)})
+	state.country.hold("unit:" + code, LawsHeld.new({"quarter": LawVersion.new("give", 4)}))
 	BattleRules.freeze(repo, state, battle)
 	var frozen: Dictionary = battle.talk.parley.to_dict()
 	assert_eq(frozen["battle_id"], 999)
 	assert_eq(frozen["received"]["att"]["surrender"]["decree_id"], 4)
 	LawsHeld.follow(state, "unit:" + code, "quarter", LawVersion.new("refuse", 5))
-	UnitRoster.edit_of(state, code).commander_id = ""
+	state.force.roster_to_write(code).commander_id = ""
 	BattleRules.freeze(repo, state, battle)
 	assert_eq(battle.talk.parley.to_dict(), frozen, "new law and commander cannot renegotiate")
 	var restored := SuiteData.reloaded(state)
-	assert_eq(restored.battles.back().talk.parley.to_dict(), frozen)
+	assert_eq(restored.battle.battles.back().talk.parley.to_dict(), frozen)
 	assert_false("red_flag" in BattleRules.legal_actions(repo, restored, 999, "att"))
 	assert_true("surrender" in BattleRules.legal_actions(repo, restored, 999, "att"))
 	assert_false("renegotiate" in BattleRules.legal_actions(repo, restored, 999, "att"))
@@ -68,7 +61,7 @@ func test_new_law_may_strengthen_but_cannot_break_battle_obligations() -> void:
 	var battle := _battle(repo, state)
 	BattleRules.freeze(repo, state, battle)
 	var code := String(battle.att.units[0])
-	state.law_in_force["unit:" + code] = LawsHeld.new({"quarter": LawVersion.new("refuse", 3)})
+	state.country.hold("unit:" + code, LawsHeld.new({"quarter": LawVersion.new("refuse", 3)}))
 	assert_false("red_flag" in BattleRules.legal_actions(repo, state, 999, "att"))
 	battle.talk.parley.agreed.erase("surrender")
 	assert_true("red_flag" in BattleRules.legal_actions(repo, state, 999, "att"))
@@ -87,8 +80,8 @@ func test_reinforcements_inherit_existing_agreements() -> void:
 	var codes := state.regiments.keys()
 	codes.sort()
 	var joiner := String(codes[1])
-	state.law_in_force["unit:" + joiner] = LawsHeld.new({"quarter": LawVersion.new("refuse", 10)})
-	assert_true(BattleContacts.join(repo, state, 999, joiner, "att"))
+	state.country.hold("unit:" + joiner, LawsHeld.new({"quarter": LawVersion.new("refuse", 10)}))
+	assert_true(BattleContacts._join(repo, state, 999, joiner, "att"))
 	assert_true(joiner in battle.talk.parley.parties.att, "P4.4e3: the reinforcement becomes a party")
 	frozen["parties"]["att"].append(joiner)   # the only change the join makes to the frozen terms
 	assert_eq(battle.talk.parley.to_dict(), frozen)
@@ -99,12 +92,12 @@ func test_received_version_ignores_undelivered_decree_and_uses_newer_camp_versio
 	var state := SuiteData.campaign(repo, 93)
 	var battle := _battle(repo, state)
 	var code := String(battle.att.units[0])
-	state.law_decree["quarter"] = LawDecree.new("refuse", 10)
+	state.country.decree("quarter", LawDecree.new("refuse", 10))
 	assert_eq(CampLaws.received(repo, state, "quarter", code).value, "give")
 	var town := ArmySeats.camped_by(repo, state, code)
 	assert_ne(town, "", "opening unit has a real camp")
-	state.law_in_force["unit:" + code] = LawsHeld.new({"quarter": LawVersion.new("refuse", 2)})
-	state.law_in_force["town:" + town] = LawsHeld.new({"quarter": LawVersion.new("give", 3)})
+	state.country.hold("unit:" + code, LawsHeld.new({"quarter": LawVersion.new("refuse", 2)}))
+	state.country.hold("town:" + town, LawsHeld.new({"quarter": LawVersion.new("give", 3)}))
 	assert_eq(CampLaws.received(repo, state, "quarter", code).decree_id, 3)
 	BattleRules.freeze(repo, state, battle)
 	assert_eq(battle.talk.parley.received.att["surrender"].decree_id, 3)

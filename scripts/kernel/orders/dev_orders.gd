@@ -49,16 +49,16 @@ static func open_event(events: EventSystem, state: GameState, id: String) -> Dic
 		return refused
 	if not events.data.events_by_id.has(id):
 		return Msg.make("dev.refused.no_event", {"code": id})
-	if PendingEvent.id_of(state.court.pending_event) != id and events.open(id, state) == null:
+	if PendingEvent.id_of(PendingEvent.waiting(state)) != id and events.open(id, state) == null:
 		return Msg.make("dev.refused.no_answers", {"code": id})
 	return Msg.ok()
 
 
 ## Answers every event that waits with the first of its answers, so that the reign goes on.
 static func answer_events(events: EventSystem, actions: ActionSystem, state: GameState) -> void:
-	while state.court.pending_event != null:
-		if AnswerOrders.answer(events, actions, state, state.court.pending_event.choices[0].choice_id) == null:
-			push_error("DevOrders: event %s takes none of its answers" % state.court.pending_event.event_id)
+	while PendingEvent.waiting(state) != null:
+		if AnswerOrders.answer(events, actions, state, PendingEvent.waiting(state).choices[0].choice_id) == null:
+			push_error("DevOrders: event %s takes none of its answers" % PendingEvent.waiting(state).event_id)
 			return
 
 
@@ -77,9 +77,9 @@ static func unattended_choice(repo: DataRepository, state: GameState, decision: 
 			return BattleEvents.commander_choice(repo, state, BattleEvent.find(state, String(decision["token"])))
 		SiegeTerms.KIND:
 			var id := String(decision["siege"])
-			if state.sieges[id].terms.stands():
+			if Siege.by_id(state, id).terms.stands():
 				return SiegeTerms.ON
-			return SiegeTerms.ACCEPT if Msg.is_ok(SiegeTerms.objection(repo, state, id, state.sieges[id].terms)) else SiegeTerms.REFUSE
+			return SiegeTerms.ACCEPT if Msg.is_ok(SiegeTerms.objection(repo, state, id, Siege.by_id(state, id).terms)) else SiegeTerms.REFUSE
 		SiegeMine.KIND:
 			return SiegeMine.commander_choice(repo, state, String(decision["siege"]))
 	return ""

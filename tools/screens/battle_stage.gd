@@ -193,11 +193,11 @@ static func reinforce(session: Session, own: String, arm: String) -> Array:
 static func _fits(session: Session, at: Vector2i, foe_at: Vector2i) -> bool:
 	var repo: DataRepository = session.kernel.data
 	var gap := int(repo.bal("battle_standoff_gap_m"))
-	var ground := BattleCells.ground(repo, foe_at, at, gap)
+	var ground := BattleCells._ground(repo, foe_at, at, gap)
 	var grid := MarchPath.of_pack(repo)
 	return Battle.SIDES.all(func(side: String) -> bool:
 		var spot := BattleCells.centre(repo, ground["place"], MapCoords.facing_vector(int(ground["axis_deg"])), side,
-			BattleCells.FRONT, BattleCells.FILES[0], gap)
+			BattleCells.FRONT, BattleCells._FILES[0], gap)
 		return grid.clear(spot, spot) and not grid.is_water(grid.cell_of(spot)))
 
 
@@ -293,6 +293,6 @@ static func lay_waste(session: Session, province: String, ago: int) -> void:
 		var rider := ScorchedLand.send(repo, st, province)
 		st.post.couriers.erase(rider)
 		ScorchedLand.arrive(repo, st, rider)
-		var fire := st.hazards[ScorchedLand.hazard_of(province)]
+		var fire := st.country.hazards[ScorchedLand.hazard_of(province)]
 		fire.start -= ago
 		fire.end -= ago)

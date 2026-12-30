@@ -20,6 +20,7 @@ static func pitch_refusal(repo: DataRepository, state: GameState, code: String) 
 	return Msg.ok() if entry.order == ArmySystem.ORDER_MARCH else CampSystem.ground_refusal(repo, state, code)
 
 
+## Why the regiment `code` cannot strike its camp; Msg.ok() when it can.
 static func strike_refusal(state: GameState, code: String) -> Dictionary:
 	var entry: Regiment = state.regiments.get(code)
 	if entry != null and CampSystem.is_packing(entry):

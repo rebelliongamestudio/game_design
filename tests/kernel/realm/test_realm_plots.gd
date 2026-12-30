@@ -12,12 +12,12 @@ func before_each() -> void:
 	data = SuiteData.repo()
 	s = SuiteData.campaign(data, 44)
 	ForeignCourts.ensure(data, s)
-	s.closed_routes = data.kingdoms.keys()
+	s.realm.closed_routes.assign(data.kingdoms.keys())
 
 func _plots() -> Array:
 	var out: Array = []
-	for family: String in s.houses:
-		for e in s.houses[family].log:
+	for family: String in s.realm.houses:
+		for e in s.realm.houses[family].log:
 			if e.kind in [HouseBook.PLOT, HouseBook.PLOT_FOUND]:
 				out.append([family, e])
 	return out
@@ -47,12 +47,12 @@ func test_no_realm_plots_at_the_opening() -> void:
 
 func test_an_enemy_with_money_pays_the_house_with_the_lowest_regard() -> void:
 	var low := _enemy_with_money(1000)
-	var purse := s.houses[low].purse
-	var memory := s.houses[low].memory
+	var purse := s.realm.houses[low].purse
+	var memory := s.realm.houses[low].memory
 	ForeignCourts.settle_month(data, s)
 	var gold := 1000 * int(data.bal("plot_permille")) / 1000
-	assert_eq(s.houses[low].purse, purse + gold)
-	assert_eq(s.houses[low].memory, memory + int(data.bal("plot_memory")))
+	assert_eq(s.realm.houses[low].purse, purse + gold)
+	assert_eq(s.realm.houses[low].memory, memory + int(data.bal("plot_memory")))
 	var plots := _plots()
 	assert_eq(plots.size(), 1)
 	assert_eq(plots[0][0], low)
@@ -60,7 +60,7 @@ func test_an_enemy_with_money_pays_the_house_with_the_lowest_regard() -> void:
 
 func test_a_skilled_spymaster_finds_it_and_names_both() -> void:
 	var low := _enemy_with_money(1000)
-	s.characters[s.council["spymaster"]].skills["sk_intrigue"] = int(data.bal("plot_find_skill"))
+	Character.edit_of(s, s.people.council["spymaster"]).skills["sk_intrigue"] = int(data.bal("plot_find_skill"))
 	ForeignCourts.settle_month(data, s)
 	assert_eq(_plots()[0][1].kind, HouseBook.PLOT_FOUND)
 	var letters: Array = s.post.missives.filter(func(m: Missive) -> bool: return m.kind == "plot")
@@ -70,7 +70,7 @@ func test_a_skilled_spymaster_finds_it_and_names_both() -> void:
 
 func test_an_unfound_plot_hides_its_reason_on_the_house_page() -> void:
 	var low := _enemy_with_money(1000)
-	s.characters[s.council["spymaster"]].skills["sk_intrigue"] = int(data.bal("plot_find_skill")) - 1
+	Character.edit_of(s, s.people.council["spymaster"]).skills["sk_intrigue"] = int(data.bal("plot_find_skill")) - 1
 	ForeignCourts.settle_month(data, s)
 	assert_eq(_plots()[0][1].kind, HouseBook.PLOT)
 	assert_true(s.post.missives.filter(func(m: Missive) -> bool: return m.kind == "plot").is_empty())

@@ -15,7 +15,7 @@ func _fixture(task := "pursue") -> Dictionary:
 	var state := SuiteData.campaign(repo, 9444)
 	state.tick = 1
 	state.day = 10
-	state.battles.clear()
+	Battle.take_off(state, Battle.ids(state))
 	SuiteData.clear_hosts(state)
 	var enemy := String(state.foes.keys()[0])
 	var codes: Array = state.regiments.keys()
@@ -23,7 +23,8 @@ func _fixture(task := "pursue") -> Dictionary:
 	var a := String(codes[0])
 	var battle := Battle.from_dict({"id": 9444, "att": {"units": [a], "order": {"kind": "hold"}}, "def": {"units": [enemy], "order": {"kind": "retreat"}}, "rounds": 0, "town": "",
 		"place_x_m": 0, "place_y_m": 0})
-	state.battles.assign([battle])
+	Battle.take_off(state, Battle.ids(state))
+	state.battle.add_battle(battle)
 	var e := Regiment.edit_of(state, a)
 	e.x_m = BASE.x
 	e.y_m = BASE.y
@@ -35,7 +36,7 @@ func _fixture(task := "pursue") -> Dictionary:
 	var order := {"id": "t1", "unit": a, "battle_id": 9444, "task": task, "target_unit": enemy}
 	assert_true(BattleTaskSystem.issue_task(repo, state, order).is_ok())
 	assert_eq(BattleTaskSystem.deliver_task(repo, state, "t1").status, "received")
-	state.battles.clear()   # the unit stands in no battle now
+	Battle.take_off(state, Battle.ids(state))   # the unit stands in no battle now
 	return f
 
 func _place_foe(f: Dictionary, at: Vector2i) -> void:
@@ -43,7 +44,7 @@ func _place_foe(f: Dictionary, at: Vector2i) -> void:
 	Regiment.edit_of(f.state, f.enemy).y_m = at.y
 
 func _track(f: Dictionary) -> UnitTask.Track:
-	return BattleTaskSystem.current(f.state, f.a).track
+	return BattleTaskSystem._current(f.state, f.a).track
 
 func _next_day(f: Dictionary) -> void:
 	f.state.day += 1
@@ -113,15 +114,15 @@ func test_a_failed_search_ends_the_task_for_good() -> void:
 	_searching(f)
 	f.state.day += 2
 	BattleTaskSystem.track_day(f.repo, f.state)
-	assert_eq(BattleTaskSystem.current(f.state, f.a).status, "received", "day +2 is not past it")
+	assert_eq(BattleTaskSystem._current(f.state, f.a).status, "received", "day +2 is not past it")
 	f.state.day += 1
 	BattleTaskSystem.track_day(f.repo, f.state)
-	assert_eq(BattleTaskSystem.current(f.state, f.a).status, "search_failed")
+	assert_eq(BattleTaskSystem._current(f.state, f.a).status, "search_failed")
 	assert_eq(f.state.regiments[f.a].order, ArmySystem.ORDER_GARRISON)
 	assert_eq(_dest(f), BASE + Vector2i(5000, 0), "garrisoned where it stands: the point it searched")
 	_place_foe(f, BASE + Vector2i(5000 + 1000, 0))
 	_next_day(f)
-	assert_eq(BattleTaskSystem.current(f.state, f.a).status, "search_failed")
+	assert_eq(BattleTaskSystem._current(f.state, f.a).status, "search_failed")
 	assert_eq(_dest(f), BASE + Vector2i(5000, 0))
 
 func test_a_sighting_near_the_point_resumes_the_follow_a_far_one_does_not() -> void:
@@ -140,26 +141,27 @@ func test_the_gait_runs_a_followed_pursuit_but_never_a_flank() -> void:
 	var f := _fixture()
 	BattleTaskSystem.track_day(f.repo, f.state)
 	var e := Regiment.edit_of(f.state, f.a)
-	UnitGait.refresh(f.repo, f.state, f.a, e)
+	UnitGait._refresh(f.repo, f.state, f.a, e)
 	assert_eq(e.gait.to_dict(), {"mode": "run", "reason": "pursuit", "until": "task_end"})
 	_place_foe(f, BASE + Vector2i(20000, 0))
 	_arrive(f)
 	_next_day(f)   # search: the unit holds, the gait goes
 	e = Regiment.edit_of(f.state, f.a)
 	e.order = ArmySystem.ORDER_MARCH
-	UnitGait.refresh(f.repo, f.state, f.a, e)
+	UnitGait._refresh(f.repo, f.state, f.a, e)
 	assert_false(e.holds("gait"))
 	var g := _fixture("flank")
 	BattleTaskSystem.track_day(g.repo, g.state)
 	assert_eq(g.state.regiments[g.a].order, ArmySystem.ORDER_MARCH, "a flank is followed too")
 	var ge := Regiment.edit_of(g.state, g.a)
-	UnitGait.refresh(g.repo, g.state, g.a, ge)
+	UnitGait._refresh(g.repo, g.state, g.a, ge)
 	assert_false(ge.holds("gait"))
 
 func test_a_unit_in_a_battle_is_not_tracked() -> void:
 	var f := _fixture()
-	f.state.battles.assign([Battle.from_dict({"id": 9445, "att": {"units": [f.a]}, "def": {"units": []}, "rounds": 0, "town": "",
-		"place_x_m": 0, "place_y_m": 0})])
+	Battle.take_off(f.state, Battle.ids(f.state))
+	f.state.battle.add_battle(Battle.from_dict({"id": 9445, "att": {"units": [f.a]}, "def": {"units": []}, "rounds": 0, "town": "",
+		"place_x_m": 0, "place_y_m": 0}))
 	BattleTaskSystem.track_day(f.repo, f.state)
 	assert_null(_track(f))
 
@@ -183,5 +185,5 @@ func test_the_snapshot_survives_the_save() -> void:
 	var f := _fixture()
 	BattleTaskSystem.track_day(f.repo, f.state)
 	var back := SuiteData.reloaded(f.state)
-	var t := BattleTaskSystem.current(back, f.a).track
+	var t := BattleTaskSystem._current(back, f.a).track
 	assert_eq([int(t.x_m), int(t.y_m), t.phase], [BASE.x + 5000, BASE.y, "follow"])

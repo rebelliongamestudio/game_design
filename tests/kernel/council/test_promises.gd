@@ -16,7 +16,7 @@ func _promise(code: String, due: int) -> void:
 
 func test_kept_when_action_executes_before_due() -> void:
 	_promise("LEVY_RAISE", s.tick + 4)
-	var before: int = s.characters["char_marshal"].opinion
+	var before: int = s.people.characters["char_marshal"].opinion
 	var outcome := engine.actions.execute(ActionRequest.make("LEVY_RAISE"), s)
 	assert_eq(s.court.promises[0].status, RoyalPromise.KEPT)
 	# The outcome narrates it: `effects` carries the kept promise, for the
@@ -29,11 +29,11 @@ func test_kept_when_action_executes_before_due() -> void:
 	assert_true(narrated, "kept-promise outcome should carry a narratable 'promise' effect")
 	# +15 kept, minus whatever ideology drift the levy itself causes — assert the log entry
 	var found := false
-	for e in s.characters["char_marshal"].opinion_log:
+	for e in s.people.characters["char_marshal"].opinion_log:
 		if Msg.key_of(e.reason) == "opinion.reason.promise_kept" and e.delta == 15:
 			found = true
 	assert_true(found)
-	assert_gt(s.characters["char_marshal"].opinion, before)
+	assert_gt(s.people.characters["char_marshal"].opinion, before)
 
 
 func test_targeted_promise_needs_matching_target() -> void:
@@ -47,18 +47,18 @@ func test_targeted_promise_needs_matching_target() -> void:
 
 func test_broken_when_due_passes() -> void:
 	_promise("LEVY_RAISE", s.tick + 1)
-	var before: int = s.characters["char_marshal"].opinion
+	var before: int = s.people.characters["char_marshal"].opinion
 	engine.advance(s)   # tick == due: still open
 	assert_eq(s.court.promises[0].status, RoyalPromise.OPEN)
 	var r2 := engine.advance(s)   # past due -> broken
 	assert_eq(s.court.promises[0].status, RoyalPromise.BROKEN)
-	assert_eq(s.characters["char_marshal"].opinion, before + int(data.bal("promise_broken_opinion")))
-	assert_true("grudge" in s.characters["char_marshal"].flags)
+	assert_eq(s.people.characters["char_marshal"].opinion, before + int(data.bal("promise_broken_opinion")))
+	assert_true("grudge" in s.people.characters["char_marshal"].flags)
 	assert_eq(r2.promise_events.size(), 1)
 	assert_eq(r2.promise_events[0].status, RoyalPromise.BROKEN)
 
 func test_flags_survive_round_trip() -> void:
-	s.characters["char_marshal"].flags.append("grudge")
+	Character.edit_of(s, "char_marshal").flags.append("grudge")
 	var s2 := SuiteData.reloaded(s)
-	assert_true("grudge" in s2.characters["char_marshal"].flags)
+	assert_true("grudge" in s2.people.characters["char_marshal"].flags)
 	assert_eq(SaveLoad.state_hash(s2), SaveLoad.state_hash(s))

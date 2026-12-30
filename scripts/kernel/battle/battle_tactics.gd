@@ -5,13 +5,13 @@ extends RefCounted
 ## commander picks of himself, and how far his hint of the foe's is to be trusted. Pure
 ## arithmetic on the tables; it draws no dice and reads no state.
 
-const FOOT := "foot"
-const HORSE := "horse"
-const ARCHERS := "archers"
+const _FOOT := "foot"
+const _HORSE := "horse"
+const _ARCHERS := "archers"
 
 
 ## The tactics of an arm in the order they are offered; [] for guns, which have none.
-static func of_arm(repo: DataRepository, arm: String) -> Array[String]:
+static func _of_arm(repo: DataRepository, arm: String) -> Array[String]:
 	var out: Array[String] = []
 	for tactic: String in repo.battle_tactics:
 		if repo.battle_tactics[tactic].arm == arm:
@@ -22,8 +22,8 @@ static func of_arm(repo: DataRepository, arm: String) -> Array[String]:
 ## Per mille of its power a unit under `own` fights at against one under `foe`: its attack, changed
 ## by what it meets, by its defence. "" is a unit with no tactic, 1000. `acting` is false for horse
 ## on a day they regroup: they stand in their cell at 1000. `wide`: horse that envelop and go wide of
-## the foe's waves (BattleTacticUse.goes_wide).
-static func strength_permille(repo: DataRepository, own: String, foe: String, acting := true, wide := false) -> int:
+## the foe's waves (BattleTacticUse._goes_wide).
+static func _strength_permille(repo: DataRepository, own: String, foe: String, acting := true, wide := false) -> int:
 	if own == "" or not acting:
 		return 1000
 	var rule := repo.battle_tactics[own]
@@ -34,14 +34,14 @@ static func strength_permille(repo: DataRepository, own: String, foe: String, ac
 
 ## The tactics that `own` clearly beats (`strong`) and clearly loses to (`weak`) between even units:
 ## those its odds stand at least `battle_tactic_edge_permille` above or below even against. The choices
-## of a small force (SmallForce.ARM) are none of them.
+## of a small force (SmallForce._ARM) are none of them.
 static func edges(repo: DataRepository, own: String) -> Dictionary:
 	var out := {"strong": [], "weak": []}
 	var edge := int(repo.bal("battle_tactic_edge_permille"))
 	for foe: String in repo.battle_tactics:
-		if repo.battle_tactics[foe].arm == SmallForce.ARM:
+		if repo.battle_tactics[foe].arm == SmallForce._ARM:
 			continue
-		var odds := BattleRounds.odds_permille(strength_permille(repo, own, foe), strength_permille(repo, foe, own))
+		var odds := BattleRounds.odds_permille(_strength_permille(repo, own, foe), _strength_permille(repo, foe, own))
 		if odds >= 500 + edge:
 			out["strong"].append(foe)
 		elif odds <= 500 - edge:
@@ -50,25 +50,25 @@ static func edges(repo: DataRepository, own: String) -> Dictionary:
 
 
 ## Per mille of its strength a unit under `own` keeps while another strikes its flank or rear.
-static func flanked_permille(repo: DataRepository, own: String) -> int:
+static func _flanked_permille(repo: DataRepository, own: String) -> int:
 	return int(repo.bal("battle_flanked_permille")) if own == "" else repo.battle_tactics[own].flanked_permille
 
 
-## Whether a unit under `tactic` acts on it on `today`. Only horse ever wait: for the `ready_day` they
-## may ride again (BattleCharge.ready_day).
-static func acts(repo: DataRepository, tactic: String, ready_day: int, today: int) -> bool:
-	return tactic != "" and (repo.battle_tactics[tactic].arm != HORSE or today >= ready_day)
+## Whether a unit under `tactic` _acts on it on `today`. Only horse ever wait: for the `ready_day` they
+## may ride again (BattleCharge._ready_day).
+static func _acts(repo: DataRepository, tactic: String, ready_day: int, today: int) -> bool:
+	return tactic != "" and (repo.battle_tactics[tactic].arm != _HORSE or today >= ready_day)
 
 
 ## The first day a unit may ride again that rode under `tactic` on `day`.
-static func ready_after(repo: DataRepository, tactic: String, day: int) -> int:
+static func _ready_after(repo: DataRepository, tactic: String, day: int) -> int:
 	return day + 1 + repo.battle_tactics[tactic].rest_days
 
 
 ## The tactic a commander picks of himself among those `offered`, "" for none: the best odds on
 ## average over all that the `foe_arms` he faces might do, moved by his `boldness` and by his unit's
 ## `stance` (attack or hold). Equal ones go to the first offered.
-static func choose(repo: DataRepository, offered: Array[String], foe_arms: Array[String], boldness: int, stance: String) -> String:
+static func _choose(repo: DataRepository, offered: Array[String], foe_arms: Array[String], boldness: int, stance: String) -> String:
 	var best := ""
 	var best_score := 0
 	for tactic: String in offered:
@@ -87,8 +87,8 @@ static func __mean_odds(repo: DataRepository, tactic: String, foe_arms: Array[St
 	var sum := 0
 	var count := 0
 	for arm: String in foe_arms:
-		for foe: String in of_arm(repo, arm):
-			sum += BattleRounds.odds_permille(strength_permille(repo, tactic, foe), strength_permille(repo, foe, tactic))
+		for foe: String in _of_arm(repo, arm):
+			sum += BattleRounds.odds_permille(_strength_permille(repo, tactic, foe), _strength_permille(repo, foe, tactic))
 			count += 1
 	@warning_ignore("integer_division")
 	return sum / count if count > 0 else 500
@@ -96,7 +96,7 @@ static func __mean_odds(repo: DataRepository, tactic: String, foe_arms: Array[St
 
 ## Per mille at which a commander of `martial` skill is right about the foe's tactic; `spied`: the
 ## crulen's spies know that foe.
-static func hint_permille(repo: DataRepository, martial: int, spied: bool) -> int:
+static func _hint_permille(repo: DataRepository, martial: int, spied: bool) -> int:
 	var chance := int(repo.bal("battle_hint_permille")) + (martial - 50) * int(repo.bal("battle_hint_martial_permille"))
 	if spied:
 		chance += int(repo.bal("battle_hint_spied_permille"))
@@ -105,7 +105,7 @@ static func hint_permille(repo: DataRepository, martial: int, spied: bool) -> in
 
 ## How sure he sounds: 0 he guesses, 1 he thinks so, 2 he would swear to it. His skill alone says
 ## so, never whether he is right.
-static func hint_sureness(repo: DataRepository, martial: int) -> int:
+static func _hint_sureness(repo: DataRepository, martial: int) -> int:
 	if martial < int(repo.bal("battle_hint_unsure_martial")):
 		return 0
 	return 2 if martial >= int(repo.bal("battle_hint_sure_martial")) else 1
@@ -113,7 +113,7 @@ static func hint_sureness(repo: DataRepository, martial: int) -> int:
 
 ## The tactic he names: the `truth` when `right`, else the `pick`-th (any whole number) of the
 ## others of that arm. The truth when it has no other.
-static func hinted(repo: DataRepository, truth: String, right: bool, pick: int) -> String:
-	var others := of_arm(repo, repo.battle_tactics[truth].arm)
+static func _hinted(repo: DataRepository, truth: String, right: bool, pick: int) -> String:
+	var others := _of_arm(repo, repo.battle_tactics[truth].arm)
 	others.erase(truth)
 	return truth if right or others.is_empty() else others[posmod(pick, others.size())]

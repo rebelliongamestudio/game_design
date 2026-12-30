@@ -8,7 +8,7 @@ extends RefCounted
 const CHARGES: Array[String] = ["", "charge", "wave_charge"]
 
 
-static func mounted_share(repo: DataRepository, state: GameState, code: String) -> int:
+static func _mounted_share(repo: DataRepository, state: GameState, code: String) -> int:
 	var row := Units.row(repo, code, state)
 	if row == null:
 		return 0
@@ -25,11 +25,11 @@ static func mounted_share(repo: DataRepository, state: GameState, code: String) 
 
 ## Whether `code` charges `foe` today, the block it faces in the line. Where units have tactics, only
 ## those whose tactic is a charge do. Horse that meet horse are not among them (BattleTacticUse.clash).
-static func charging(repo: DataRepository, state: GameState, battle: Battle, code: String, foe: String) -> bool:
+static func _charging(repo: DataRepository, state: GameState, battle: Battle, code: String, foe: String) -> bool:
 	if not battle.ground.joined_day >= 0 or battle.town != "" or BattleTacticUse.clash(repo, state, battle, code, foe) \
-			or mounted_share(repo, state, code) < int(repo.bal("battle_context_arm_threshold_permille")) \
+			or _mounted_share(repo, state, code) < int(repo.bal("battle_context_arm_threshold_permille")) \
 			or BattleLines.cell_of(battle, code).get("line", BattleCells.SECOND) != BattleCells.FRONT \
-			or state.absolute_day() < ready_day(state, battle, code) or not BattleTacticUse.of(battle, code) in CHARGES:
+			or state.absolute_day() < _ready_day(state, battle, code) or not BattleTacticUse.of(battle, code) in CHARGES:
 		return false
 	var action := BattleRounds.unit_action(repo, state, battle, code)
 	return action.kind == "attack" and action.pursuit == null \
@@ -58,14 +58,14 @@ static func into_spears(repo: DataRepository, state: GameState, code: String, fo
 
 ## What the development of the riders' realm makes of the harm their charge does, per mille: `riders` are the
 ## units on one side of the fight.
-static func shock_permille(repo: DataRepository, state: GameState, riders: Array[String]) -> int:
+static func _shock_permille(repo: DataRepository, state: GameState, riders: Array[String]) -> int:
 	var realm := ArmySystem.realm_of(repo, riders[0], state)
 	return maxi(1000 + DevelopmentSystem.total(repo, state, realm, "charge_permille"), 0)
 
 
 ## The first day `code` may charge: the day the lines closed for horse that stood in them, the day
 ## after it formed for horse that came up later, and never sooner than its last charge lets it.
-static func ready_day(state: GameState, battle: Battle, code: String) -> int:
+static func _ready_day(state: GameState, battle: Battle, code: String) -> int:
 	var joined := int(battle.ground.joined_day)
 	var formed := int(battle.ground.formed_day.get(code, joined))
 	var r := Units.record(state, code)
@@ -73,7 +73,7 @@ static func ready_day(state: GameState, battle: Battle, code: String) -> int:
 
 
 ## `code` charged on `day`: it regroups the next, and may charge the day after.
-static func spent(repo: DataRepository, state: GameState, code: String, day: int) -> void:
+static func _spent(repo: DataRepository, state: GameState, code: String, day: int) -> void:
 	var r := Regiment.edit_of(state, code)
 	if r != null:
-		r.tie.charge = Regiment.Charge.new(BattleTactics.ready_after(repo, "charge", day))
+		r.tie.charge = Regiment.Charge.new(BattleTactics._ready_after(repo, "charge", day))

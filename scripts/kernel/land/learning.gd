@@ -1,7 +1,7 @@
 class_name Learning
 extends StateRecord
 ## What the king has chosen for his realm to learn at one tier of one axis: in the list
-## GameState.learning. A StateRecord (docs/architecture/KERNEL_INTERNALS.md §4), made with the order
+## CountryData.learning. A StateRecord (docs/architecture/KERNEL_INTERNALS.md §4), made with the order
 ## (Learnings.begin) and never written again: whether it is mastered is worked out from its days.
 
 
@@ -33,7 +33,7 @@ static func mastered(state: GameState) -> Array[String]:
 	var out: Array[String] = []
 	if state == null:
 		return out
-	for made in state.learning:
+	for made in state.country.learning:
 		if made.ready_day() <= state.absolute_day():
 			out.append(made.code)
 	return out

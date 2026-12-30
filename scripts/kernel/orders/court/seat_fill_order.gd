@@ -10,11 +10,11 @@ func refusal(fee: float) -> Dictionary:
 	var who := str(params.get("candidate", ""))
 	if not data.seats.has(seat):
 		return Msg.make("order.refused.no_such_seat")
-	if state.council.has(seat):
-		return Msg.make("order.refused.seat_held", {"seat": seat, "character": String(state.council[seat])})
+	if state.people.council.has(seat):
+		return Msg.make("order.refused.seat_held", {"seat": seat, "character": String(state.people.council[seat])})
 	if not CouncilSeats.open_rows(data, state, seat).any(func(row: SeatCandidate) -> bool: return row.candidate == who):
 		return Msg.make("order.refused.no_candidate", {"seat": seat})
-	if (state.characters[who] as Character).opinion < int(data.bal("recruit_min_opinion")):
+	if (state.people.characters[who] as Character).opinion < int(data.bal("recruit_min_opinion")):
 		return Msg.make("order.refused.will_not_serve", {"character": who})
 	return short_of(fee + __asked())
 

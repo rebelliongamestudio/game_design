@@ -34,7 +34,7 @@ class Exchange:
 static func remember(data: DataRepository, state: GameState, char_id: String,
 		speaker: String, text: String, audience: Array, location: String,
 		tick: int) -> void:
-	if not state.characters.has(char_id) or text.strip_edges() == "":
+	if not state.people.characters.has(char_id) or text.strip_edges() == "":
 		return
 	var heard := Exchange.new()
 	heard.tick = tick
@@ -71,7 +71,7 @@ static func describe_for(state: GameState, char_id: String) -> String:
 			lines.append('You replied, %s: "%s"' % [company, heard.text])
 		else:
 			var who := heard.speaker
-			if state.characters.has(who):
-				who = state.characters[who].display_name
+			if state.people.characters.has(who):
+				who = state.people.characters[who].display_name
 			lines.append('%s said, %s: "%s"' % [who, company, heard.text])
 	return "\n".join(lines)

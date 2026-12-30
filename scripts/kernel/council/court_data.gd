@@ -1,7 +1,8 @@
 class_name CourtData
 extends SubjectData
 ## What the council keeps of a reign: the event that waits for his answer and what the story remembers of itself, his
-## promises, the quarrel that waits for his ruling, the inquiry under way, whom he has heard this month, how the chapter's stories stand, and what is remembered of his deeds.
+## promises, the quarrel that waits for his ruling, the inquiry under way, whom he has heard this month, how the chapter's stories stand, what is
+## remembered of his deeds, and who was caught skimming.
 
 ## The orders the king has promised, in the order he promised them.
 var promises: Array[RoyalPromise] = []
@@ -23,6 +24,8 @@ var arcs: Dictionary[String, ChapterArc] = {}
 ## The phase of the council's help the king keeps whatever the month is (CouncilPhase), "" when it
 ## follows the months.
 var council_phase_kept := ""
+## Every time an audit caught a man skimming; their order says something for one man alone.
+var caught: Array[CaughtSkim] = []
 @export_group(UNLESS_AT_REST)
 ## What the king did that no record dates, an arrest, an exile or a fact of the story (Deeds).
 var deeds: Array[Change.Entry] = []
@@ -42,6 +45,7 @@ func _new_part(field: String) -> StateRecord:
 
 # --- The king's word ---------------------------------------------------------------
 
+## The king promises.
 func promise(given: RoyalPromise) -> void:
 	_add(promises, given)
 
@@ -55,28 +59,34 @@ func settle_promise(at: int, how: String) -> RoyalPromise:
 
 # --- What waits for an answer ------------------------------------------------------
 
+## An event waits before the king.
 func open_event(event: PendingEvent) -> void:
 	pending_event = _noted(event) as PendingEvent
 
 
+## None waits any more.
 func close_event() -> void:
 	touch()
 	pending_event = null
 
 
+## Two ministers fall out.
 func open_debate(quarrel: CouncilDebate) -> void:
 	debate = _noted(quarrel) as CouncilDebate
 
 
+## Their quarrel is over.
 func close_debate() -> void:
 	touch()
 	debate = null
 
 
+## The Spymaster begins to look into somebody.
 func begin_inquiry(into: Inquiry) -> void:
 	inquiry = _noted(into) as Inquiry
 
 
+## He looks into nobody any more.
 func end_inquiry() -> void:
 	touch()
 	inquiry = null
@@ -100,6 +110,7 @@ func hear_anew() -> void:
 	heard_all = false
 
 
+## The king keeps to `phase`, or with "" to none.
 func keep_phase(phase: String) -> void:
 	touch()
 	council_phase_kept = phase
@@ -107,6 +118,7 @@ func keep_phase(phase: String) -> void:
 
 # --- What is remembered ------------------------------------------------------------
 
+## What the story remembers, to be written.
 func event_state_to_write() -> EventState:
 	event_state = _to_edit(event_state) as EventState
 	return event_state
@@ -124,12 +136,19 @@ func forget_story(arc: String) -> void:
 	_drop(arcs, arc)
 
 
+## The king did what no record dates.
 func note_deed(entry: Change.Entry) -> void:
 	_add(deeds, entry)
 
 
+## A councillor spoke of a deed of his.
 func note_remark(entry: Change.Entry) -> void:
 	_add(remarks, entry)
+
+
+## A man was caught skimming.
+func note_caught(once: CaughtSkim) -> void:
+	_add(caught, once)
 
 
 ## The last remark was not heard, so it was never made.
@@ -140,17 +159,20 @@ func take_back_remark() -> void:
 
 # --- Saving ------------------------------------------------------------------------
 
-## The save has `{}` for an event, a debate or an inquiry there is none of, and its stories plain.
+## The save has `{}` for an event, a debate or an inquiry there is none of, its stories plain, and who was caught by man.
 func save_into(saved: Dictionary) -> void:
 	super(saved)
 	for field: String in ["pending_event", "debate", "inquiry"]:
 		if get(field) == null:
 			saved[field] = {}
 	saved["arcs"] = save_table(arcs)
+	saved["caught"] = GameState.encode_values(CaughtSkim._save(caught))
 
 
 func load_from(saved: Dictionary) -> void:
 	var own := saved.duplicate()
 	own.erase("arcs")
+	own.erase("caught")
 	super(own)
 	load_table(GameState.whole(saved.get("arcs", {})), arcs)
+	CaughtSkim._load_saved(GameState.decode_values(saved.get("caught", {})), caught)

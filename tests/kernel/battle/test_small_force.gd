@@ -15,19 +15,19 @@ func _field(ours: int, theirs: int, arms: Array = ["infantry"]) -> Dictionary:
 	var f := Drawn.field(SuiteData.with_standoff(SuiteData.repo()), SEED, arms, ["infantry"], ours / arms.size())
 	Drawn.set_arm(f.repo, f.state, f.def[0], "infantry", theirs)
 	for day: int in 4:
-		if BattleTacticChoice.due(f.repo, f.state, f.battle):
+		if BattleTacticChoice._due(f.repo, f.state, f.battle):
 			break
 		Drawn.next_day(f)
-	assert_true(BattleTacticChoice.due(f.repo, f.state, f.battle), "the lines stand drawn up")
+	assert_true(BattleTacticChoice._due(f.repo, f.state, f.battle), "the lines stand drawn up")
 	f.battle.att.commander = _soldier(f)
 	return f
 
 
 ## Somebody of the realm whom no table of the story speaks of, a plain man at everything.
 func _soldier(f: Dictionary) -> String:
-	var ids: Array = f.state.characters.keys().filter(func(id: String) -> bool: return id != "you" and not f.repo.story_needs.has(id))
+	var ids: Array = f.state.people.characters.keys().filter(func(id: String) -> bool: return id != "you" and not f.repo.story_needs.has(id))
 	ids.sort()
-	var man: Character = f.state.characters[ids[0]]
+	var man := Character.edit_of(f.state, ids[0])
 	man.skills["sk_martial"] = 50
 	man.attributes["boldness"] = 50
 	man.attributes["prestige"] = 50
@@ -37,17 +37,17 @@ func _soldier(f: Dictionary) -> String:
 ## Somebody the story still needs, now one of the first unit's men; who it is.
 func _raise_one_the_story_needs(f: Dictionary) -> String:
 	var ids: Array = f.repo.story_needs.keys().filter(func(id: String) -> bool: return StoryPeople.needed(f.state, id))
-	var origin: MilitaryCohort = f.state.military_cohorts[f.state.military_rosters[f.att[0]].cohort_ids[-1]]
+	var origin: MilitaryCohort = f.state.force.military_cohorts[f.state.force.military_rosters[f.att[0]].cohort_ids[-1]]
 	var cohort := MilitaryCohort.of("fixture:needed", f.att[0], origin.source_province, origin.source_population_field, "noble", 1)
-	Unit.edit_of(f.state, f.att[0]).set_men("infantry", 151)
+	f.state.force.unit_to_write(f.att[0]).set_men("infantry", 151)
 	var raised := MilitaryRoster.mobilize(f.repo, f.state, "fixture:needed:raised", [cohort], "Test captain")
 	assert_true(raised.is_ok(), str(raised.error))
-	(StateRecord.edit(f.state.military_cohorts, "fixture:needed") as MilitaryCohort).person_id = ids[0]
+	f.state.force.cohort_to_write("fixture:needed").person_id = ids[0]
 	return ids[0]
 
 
 func _take(f: Dictionary, choice: String) -> Array:
-	return SmallForceFate.take(f.repo, f.state, f.battle, choice)
+	return SmallForceFate._take(f.repo, f.state, f.battle, choice)
 
 
 ## The draw goes `won`'s way: the chance is set to all or nothing.
@@ -83,19 +83,19 @@ func _living(f: Dictionary) -> int:
 
 func test_the_boundary_numbers() -> void:
 	var repo := SuiteData.repo()
-	assert_true(SmallForce.is_small(repo, 199))
-	assert_false(SmallForce.is_small(repo, 200), "200 is no small force")
-	assert_false(SmallForce.outnumbered(repo, 150, 300), "twice our number is not more than twice")
-	assert_true(SmallForce.outnumbered(repo, 150, 301))
-	assert_true(Msg.is_ok(SmallForce.formation_refusal(repo, 200)))
-	assert_eq(Msg.key_of(SmallForce.formation_refusal(repo, 199)), "battle.tactic.refused.force_small")
+	assert_true(SmallForce._is_small(repo, 199))
+	assert_false(SmallForce._is_small(repo, 200), "200 is no small force")
+	assert_false(SmallForce._outnumbered(repo, 150, 300), "twice our number is not more than twice")
+	assert_true(SmallForce._outnumbered(repo, 150, 301))
+	assert_true(Msg.is_ok(SmallForce._formation_refusal(repo, 200)))
+	assert_eq(Msg.key_of(SmallForce._formation_refusal(repo, 199)), "battle.tactic.refused.force_small")
 
 
 func test_every_choice_is_shown_and_a_closed_one_says_why() -> void:
 	var f := _field(150, 200)
-	assert_eq(_open(f), [SmallForce.HARRY, SmallForce.NIGHT_RAID])
+	assert_eq(_open(f), [SmallForce._HARRY, SmallForce.NIGHT_RAID])
 	f = _field(150, 400)
-	assert_eq(_open(f), [SmallForce.BREAK_OUT, SmallForce.LAST_STAND])
+	assert_eq(_open(f), [SmallForce._BREAK_OUT, SmallForce._LAST_STAND])
 	f = _field(200, 400)
 	assert_eq(_open(f), [])
 	for option in SmallForce.options(f.repo, f.state, f.battle):
@@ -105,26 +105,26 @@ func test_every_choice_is_shown_and_a_closed_one_says_why() -> void:
 
 func test_the_whole_side_is_counted_and_not_one_unit() -> void:
 	assert_eq(_open(_field(240, 200, ["infantry", "infantry"])), [], "two of 120 are 240 men")
-	assert_eq(_open(_field(150, 200, ["infantry", "artillery"])), [SmallForce.HARRY, SmallForce.NIGHT_RAID])
+	assert_eq(_open(_field(150, 200, ["infantry", "artillery"])), [SmallForce._HARRY, SmallForce.NIGHT_RAID])
 
 
 func test_the_enemy_counts_as_the_scouts_reckon_him() -> void:
 	var f := _field(140, 270)
-	assert_eq(SmallForce.reckoned_foe(f.repo, f.state, f.battle), 300)
-	assert_eq(_open(f), [SmallForce.BREAK_OUT, SmallForce.LAST_STAND], "270 are not twice 140, but our men take them for 300")
-	assert_eq(_open(_field(60, 90)), [SmallForce.HARRY, SmallForce.NIGHT_RAID], "a handful is no host")
+	assert_eq(SmallForce._reckoned_foe(f.repo, f.state, f.battle), 300)
+	assert_eq(_open(f), [SmallForce._BREAK_OUT, SmallForce._LAST_STAND], "270 are not twice 140, but our men take them for 300")
+	assert_eq(_open(_field(60, 90)), [SmallForce._HARRY, SmallForce.NIGHT_RAID], "a handful is no host")
 
 
 func test_the_chances() -> void:
 	var repo := SuiteData.repo()
-	assert_eq(SmallForce.raid_permille(repo, 50, 50), 500)
-	assert_eq(SmallForce.raid_permille(repo, 60, 40), 520)
-	assert_eq([SmallForce.raid_permille(repo, 0, 0), SmallForce.raid_permille(repo, 100, 100)], [250, 750])
-	assert_eq(SmallForce.break_out_permille(repo, 100, 200, 0, 50), 550)
-	assert_eq(SmallForce.break_out_permille(repo, 100, 300, 0, 50), 450, "one multiple more")
-	assert_eq(SmallForce.break_out_permille(repo, 100, 250, 0, 50), 500, "half a one")
-	assert_eq(SmallForce.break_out_permille(repo, 100, 300, 1000, 60), 700, "all horse, and an able man")
-	assert_eq([SmallForce.break_out_permille(repo, 10, 5000, 0, 0), SmallForce.break_out_permille(repo, 100, 200, 1000, 100)], [150, 850])
+	assert_eq(SmallForce._raid_permille(repo, 50, 50), 500)
+	assert_eq(SmallForce._raid_permille(repo, 60, 40), 520)
+	assert_eq([SmallForce._raid_permille(repo, 0, 0), SmallForce._raid_permille(repo, 100, 100)], [250, 750])
+	assert_eq(SmallForce._break_out_permille(repo, 100, 200, 0, 50), 550)
+	assert_eq(SmallForce._break_out_permille(repo, 100, 300, 0, 50), 450, "one multiple more")
+	assert_eq(SmallForce._break_out_permille(repo, 100, 250, 0, 50), 500, "half a one")
+	assert_eq(SmallForce._break_out_permille(repo, 100, 300, 1000, 60), 700, "all horse, and an able man")
+	assert_eq([SmallForce._break_out_permille(repo, 10, 5000, 0, 0), SmallForce._break_out_permille(repo, 100, 200, 1000, 100)], [150, 850])
 
 
 func test_a_chance_is_told_in_words() -> void:
@@ -135,22 +135,22 @@ func test_a_chance_is_told_in_words() -> void:
 
 func test_the_commander_picks_of_himself() -> void:
 	var f := _field(150, 200)
-	assert_eq(SmallForce.pick(f.repo, f.state, f.battle), SmallForce.HARRY)
-	f.state.characters[f.battle.att.commander].skills["sk_martial"] = 80
+	assert_eq(SmallForce.pick(f.repo, f.state, f.battle), SmallForce._HARRY)
+	Character.edit_of(f.state, f.battle.att.commander).skills["sk_martial"] = 80
 	assert_eq(SmallForce.pick(f.repo, f.state, f.battle), SmallForce.NIGHT_RAID)
 	f = _field(150, 400)
-	assert_eq(SmallForce.pick(f.repo, f.state, f.battle), SmallForce.BREAK_OUT)
+	assert_eq(SmallForce.pick(f.repo, f.state, f.battle), SmallForce._BREAK_OUT)
 	f = _field(40, 1000)
-	assert_eq(SmallForce.pick(f.repo, f.state, f.battle), SmallForce.LAST_STAND, "there is no way through so many")
+	assert_eq(SmallForce.pick(f.repo, f.state, f.battle), SmallForce._LAST_STAND, "there is no way through so many")
 	f = _field(200, 400)
 	assert_eq(SmallForce.pick(f.repo, f.state, f.battle), "")
 
 
 func test_one_choice_is_every_units_guns_too() -> void:
 	var f := _field(150, 200, ["infantry", "artillery"])
-	_take(f, SmallForce.HARRY)
+	_take(f, SmallForce._HARRY)
 	for code: String in f.att:
-		assert_eq(BattleTacticUse.of(f.battle, code), SmallForce.HARRY)
+		assert_eq(BattleTacticUse.of(f.battle, code), SmallForce._HARRY)
 	assert_false(f.battle.conduct.tactics.has(f.def[0]))
 
 
@@ -159,7 +159,7 @@ func test_men_who_harry_lose_less_and_wear_the_enemy_down() -> void:
 	var plain := _field(150, 200)
 	for g: Dictionary in [f, plain]:
 		Drawn.fixed_losses(g.repo, 200)
-	_take(f, SmallForce.HARRY)
+	_take(f, SmallForce._HARRY)
 	plain.battle.conduct.tactics = {}
 	for g: Dictionary in [f, plain]:
 		Drawn.next_day(g)
@@ -173,12 +173,12 @@ func test_men_who_harry_lose_less_and_wear_the_enemy_down() -> void:
 
 func test_men_who_harry_leave_at_no_price() -> void:
 	var f := _field(150, 200)
-	_take(f, SmallForce.HARRY)
+	_take(f, SmallForce._HARRY)
 	Drawn.next_day(f)
 	var entry: Regiment = f.state.regiments[f.att[0]]
 	var before := [entry.morale, entry.supplies]
-	assert_true(Msg.is_ok(SmallForce.retreat_refusal(f.repo, f.state, f.battle, f.att[0])))
-	assert_true(BattleRetreat.start_retreat(f.repo, f.state, f.att[0], f.battle))
+	assert_true(Msg.is_ok(SmallForce._retreat_refusal(f.repo, f.state, f.battle, f.att[0])))
+	assert_true(BattleRetreat._start_retreat(f.repo, f.state, f.att[0], f.battle))
 	entry = f.state.regiments[f.att[0]]
 	assert_eq([entry.morale, entry.supplies], before)
 	assert_true(entry.tie.battle_retreat)
@@ -186,7 +186,7 @@ func test_men_who_harry_leave_at_no_price() -> void:
 
 func test_a_victory_of_men_who_harried_brings_no_plunder() -> void:
 	var f := _field(150, 200)
-	_take(f, SmallForce.HARRY)
+	_take(f, SmallForce._HARRY)
 	assert_true(SmallForce.harried(f.repo, f.state, Drawn.ID))
 	f.battle.conduct.tactics[f.att[0]] = "advance"
 	assert_false(SmallForce.harried(f.repo, f.state, Drawn.ID))
@@ -202,7 +202,7 @@ func test_a_night_raid_that_comes_off() -> void:
 	var permilles: Array = []
 	for day: int in 3:
 		Drawn.next_day(f)
-		permilles.append(BattleEvents.factors(f.state, f.battle, f.def[0]).map(func(row: Dictionary) -> int: return row["permille"]))
+		permilles.append(BattleEvents._factors(f.state, f.battle, f.def[0]).map(func(row: Dictionary) -> int: return row["permille"]))
 	assert_eq(permilles, [[700], [700], []], "his first two rounds")
 
 
@@ -214,36 +214,36 @@ func test_a_night_raid_that_fails() -> void:
 	var permilles: Array = []
 	for day: int in 2:
 		Drawn.next_day(f)
-		permilles.append(BattleEvents.factors(f.state, f.battle, f.att[0]).map(func(row: Dictionary) -> int: return row["permille"]))
+		permilles.append(BattleEvents._factors(f.state, f.battle, f.att[0]).map(func(row: Dictionary) -> int: return row["permille"]))
 	assert_eq(permilles, [[750], []], "our first round")
 
 
 func test_a_field_held_is_the_commanders_honour() -> void:
-	for row: Array in [[SmallForce.HARRY, 200, 0], [SmallForce.NIGHT_RAID, 200, 5], [SmallForce.LAST_STAND, 400, 15]]:
+	for row: Array in [[SmallForce._HARRY, 200, 0], [SmallForce.NIGHT_RAID, 200, 5], [SmallForce._LAST_STAND, 400, 15]]:
 		var f := _field(150, row[1])
 		var training: int = f.state.regiments[f.att[0]].training
 		_take(f, row[0])
 		var events: Array[BattleNews] = []
 		BattleSystem.close(f.repo, f.state, f.battle, "rout_defender", events)
-		assert_eq(int(f.state.characters[f.battle.att.commander].attributes["prestige"]), 50 + int(row[2]), row[0])
-		assert_eq(f.state.regiments[f.att[0]].training, mini(100, training + (10 if row[0] == SmallForce.LAST_STAND else 0)))
+		assert_eq(int(f.state.people.characters[f.battle.att.commander].attributes["prestige"]), 50 + int(row[2]), row[0])
+		assert_eq(f.state.regiments[f.att[0]].training, mini(100, training + (10 if row[0] == SmallForce._LAST_STAND else 0)))
 		assert_eq(_of_kind(events, BattleNews.SMALL_FORCE).size(), int(row[2] > 0))
 	var lost := _field(150, 400)
-	_take(lost, SmallForce.LAST_STAND)
+	_take(lost, SmallForce._LAST_STAND)
 	BattleSystem.close(lost.repo, lost.state, lost.battle, "rout_attacker", [])
-	assert_eq(int(lost.state.characters[lost.battle.att.commander].attributes["prestige"]), 50, "nothing for a field lost")
+	assert_eq(int(lost.state.people.characters[lost.battle.att.commander].attributes["prestige"]), 50, "nothing for a field lost")
 
 
 ## The enemy draws off from men sworn to stand: nobody is named the winner, but the field is theirs.
 func test_a_field_the_enemy_left_to_a_last_stand_is_held() -> void:
 	for rounds: int in [0, 2]:
 		var f := _field(150, 400)
-		_take(f, SmallForce.LAST_STAND)
+		_take(f, SmallForce._LAST_STAND)
 		f.battle.rounds = rounds
 		var events: Array[BattleNews] = []
 		BattleSystem.close(f.repo, f.state, f.battle, "withdrawn", events, [BattleNews.Leaver.new(f.def[0], "def", "withdrawn")])
 		assert_eq(_of_kind(events, "end")[0].winner, "")
-		assert_eq(int(f.state.characters[f.battle.att.commander].attributes["prestige"]), 65 if rounds > 0 else 50, "%d rounds" % rounds)
+		assert_eq(int(f.state.people.characters[f.battle.att.commander].attributes["prestige"]), 65 if rounds > 0 else 50, "%d rounds" % rounds)
 		assert_eq(_of_kind(events, BattleNews.SMALL_FORCE).size(), int(rounds > 0))
 
 
@@ -258,8 +258,8 @@ func test_a_night_raid_counts_by_rounds_and_not_by_days() -> void:
 		var felt: Array = []
 		for round_before: int in 3:
 			f.battle.rounds = round_before
-			SmallForceFate.hold_raid(f.repo, f.state, f.battle)
-			felt.append(BattleEvents.factors(f.state, f.battle, hurt).size())
+			SmallForceFate._hold_raid(f.repo, f.state, f.battle)
+			felt.append(BattleEvents._factors(f.state, f.battle, hurt).size())
 			f.state.day += 1
 		assert_eq(felt, [1, 1, 0] if won else [1, 0, 0])
 
@@ -268,20 +268,20 @@ func test_a_night_raid_counts_by_rounds_and_not_by_days() -> void:
 func test_a_last_stand_turns_back_who_was_leaving() -> void:
 	var f := _field(150, 200, ["infantry", "infantry", "infantry"])
 	Drawn.order(f, "off", f.att[0], "retreat")
-	BattleRetreat.start_retreat(f.repo, f.state, f.att[1], f.battle)
+	BattleRetreat._start_retreat(f.repo, f.state, f.att[1], f.battle)
 	assert_true(BattleEngagement.leaving(f.state, f.battle, f.att[1]))
 	Drawn.set_arm(f.repo, f.state, f.def[0], "infantry", 400)
-	_take(f, SmallForce.LAST_STAND)
+	_take(f, SmallForce._LAST_STAND)
 	for code: String in f.att:
 		assert_false(BattleEngagement.leaving(f.state, f.battle, code), code)
-		assert_null(BattleTaskSystem.current(f.state, code))
+		assert_null(BattleTaskSystem._current(f.state, code))
 		assert_ne(BattleRounds.unit_action(f.repo, f.state, f.battle, code).kind, "retreat")
 
 
 func test_a_break_out_that_comes_off() -> void:
 	var f := _field(150, 400, ["infantry", "infantry"])
-	_surely(f, SmallForce.BREAK_OUT, true)
-	var events := _take(f, SmallForce.BREAK_OUT)
+	_surely(f, SmallForce._BREAK_OUT, true)
+	var events := _take(f, SmallForce._BREAK_OUT)
 	assert_null(Battle.by_id(f.state, Drawn.ID), "the battle is over")
 	assert_eq(_living(f), 128, "15 per cent of 150 are lost")
 	for code: String in f.att:
@@ -296,9 +296,9 @@ func test_a_break_out_that_comes_off() -> void:
 func test_a_break_out_that_fails_leaves_nobody() -> void:
 	for quarter: String in ["give", "refuse"]:
 		var f := _field(150, 400, ["infantry", "infantry"])
-		_surely(f, SmallForce.BREAK_OUT, false)
+		_surely(f, SmallForce._BREAK_OUT, false)
 		Regiment.edit_of(f.state, f.def[0]).received_laws[LAW] = LawVersion.new(quarter, 100)
-		var events := _take(f, SmallForce.BREAK_OUT)
+		var events := _take(f, SmallForce._BREAK_OUT)
 		assert_eq(_living(f), 0, quarter)
 		assert_null(Battle.by_id(f.state, Drawn.ID))
 		var held := PrisonerSystem.held_counts(f.state, f.def[0]).total()
@@ -310,7 +310,7 @@ func test_a_break_out_that_fails_leaves_nobody() -> void:
 
 func test_a_last_stand_never_breaks_and_leaves_no_prisoner() -> void:
 	var f := _field(150, 1000, ["infantry", "archers"])
-	_take(f, SmallForce.LAST_STAND)
+	_take(f, SmallForce._LAST_STAND)
 	for code: String in f.att:
 		Regiment.edit_of(f.state, code).morale = 0
 		Regiment.edit_of(f.state, code).stance = "evade"
@@ -318,7 +318,7 @@ func test_a_last_stand_never_breaks_and_leaves_no_prisoner() -> void:
 	while Battle.by_id(f.state, Drawn.ID) != null and days < 90:
 		days += 1
 		Regiment.edit_of(f.state, f.def[0]).morale = 100
-		var fit: int = SmallForce.men(f.repo, f.state, f.battle, "att")
+		var fit: int = SmallForce._men(f.repo, f.state, f.battle, "att")
 		Drawn.next_day(f)
 		BattleSystem.step_battle(f.repo, f.state, Drawn.ID)
 		Drawn.flee(f)
@@ -333,7 +333,7 @@ func test_a_last_stand_never_breaks_and_leaves_no_prisoner() -> void:
 
 func test_a_last_stand_ends_when_the_enemy_breaks() -> void:
 	var f := _field(150, 400)
-	_take(f, SmallForce.LAST_STAND)
+	_take(f, SmallForce._LAST_STAND)
 	Regiment.edit_of(f.state, f.def[0]).morale = 22
 	_fight_out(f)
 	assert_eq(BattleRecord.find(f.state, Drawn.ID).outcome.winner, "att")
@@ -342,48 +342,48 @@ func test_a_last_stand_ends_when_the_enemy_breaks() -> void:
 
 func test_an_ordinary_retreat_is_closed_to_a_force_that_must_choose() -> void:
 	var f := _field(150, 400)
-	assert_eq(Msg.key_of(SmallForce.retreat_refusal(f.repo, f.state, f.battle, f.att[0])), "battle.tactic.refused.no_retreat")
+	assert_eq(Msg.key_of(SmallForce._retreat_refusal(f.repo, f.state, f.battle, f.att[0])), "battle.tactic.refused.no_retreat")
 	assert_eq(Msg.key_of(BattleTaskSystem.refusal_of(f.repo, f.state, {"id": "t", "unit": f.att[0], "battle_id": Drawn.ID, "task": "retreat"})),
 		"battle.tactic.refused.no_retreat")
 	Regiment.edit_of(f.state, f.att[0]).stance = "evade"
-	assert_eq(BattleRetreat.exits(f.repo, f.state, f.battle), [], "nor does its stance take it out")
+	assert_eq(BattleRetreat._exits(f.repo, f.state, f.battle), [], "nor does its stance take it out")
 	assert_eq(f.battle.att.units, [f.att[0]] as Array[String])
-	assert_true(Msg.is_ok(SmallForce.retreat_refusal(f.repo, f.state, f.battle, f.def[0])), "the enemy goes as he likes")
-	_take(f, SmallForce.LAST_STAND)
-	assert_eq(Msg.key_of(SmallForce.retreat_refusal(f.repo, f.state, f.battle, f.att[0])), "battle.tactic.refused.sworn")
+	assert_true(Msg.is_ok(SmallForce._retreat_refusal(f.repo, f.state, f.battle, f.def[0])), "the enemy goes as he likes")
+	_take(f, SmallForce._LAST_STAND)
+	assert_eq(Msg.key_of(SmallForce._retreat_refusal(f.repo, f.state, f.battle, f.att[0])), "battle.tactic.refused.sworn")
 	for open: Dictionary in [_field(150, 200), _field(200, 1000)]:
-		assert_true(Msg.is_ok(SmallForce.retreat_refusal(open.repo, open.state, open.battle, open.att[0])))
+		assert_true(Msg.is_ok(SmallForce._retreat_refusal(open.repo, open.state, open.battle, open.att[0])))
 
 
 func test_an_army_worn_down_to_a_few_may_still_retreat() -> void:
 	var f := _field(300, 1000)
 	f.battle.conduct.tactics = {f.att[0]: "turtle"}
 	Drawn.set_arm(f.repo, f.state, f.att[0], "infantry", 100)
-	assert_true(Msg.is_ok(SmallForce.retreat_refusal(f.repo, f.state, f.battle, f.att[0])), "it has made its choice")
+	assert_true(Msg.is_ok(SmallForce._retreat_refusal(f.repo, f.state, f.battle, f.att[0])), "it has made its choice")
 
 
 func test_somebody_the_story_needs_gets_away() -> void:
 	for quarter: String in ["give", "refuse"]:
 		var f := _field(150, 400)
-		_surely(f, SmallForce.BREAK_OUT, false)
+		_surely(f, SmallForce._BREAK_OUT, false)
 		Regiment.edit_of(f.state, f.def[0]).received_laws[LAW] = LawVersion.new(quarter, 100)
 		var who := _raise_one_the_story_needs(f)
 		assert_true(StoryPeople.needed(f.state, who), who)
-		_take(f, SmallForce.BREAK_OUT)
-		var after: MilitaryCohort = f.state.military_cohorts["fixture:needed"]
+		_take(f, SmallForce._BREAK_OUT)
+		var after: MilitaryCohort = f.state.force.military_cohorts["fixture:needed"]
 		assert_eq([after.dead, after.captured_current, after.released], [0, 0, 1], quarter)
 		assert_eq(_living(f), 0)
 
 
 func test_the_same_save_gives_the_same_end() -> void:
-	for choice: String in SmallForce.CHOICES:
-		var f := _field(150, 400 if choice in SmallForce.DESPERATE else 200)
+	for choice: String in SmallForce._CHOICES:
+		var f := _field(150, 400 if choice in SmallForce._DESPERATE else 200)
 		var back := {"repo": f.repo, "state": Drawn.roundtrip(f.state), "att": f.att, "def": f.def}
 		back["battle"] = Battle.edit_of(back.state, Drawn.ID)
 		var ends: Array = []
 		for g: Dictionary in [f, back]:
 			_take(g, choice)
-			if choice != SmallForce.BREAK_OUT:
+			if choice != SmallForce._BREAK_OUT:
 				_fight_out(g, 4)
 			ends.append(JSON.stringify(g.state.to_dict(), "", true))
 		assert_true(ends[0] == ends[1], "%s: the same dice, the same end" % choice)
@@ -391,7 +391,7 @@ func test_the_same_save_gives_the_same_end() -> void:
 
 func test_a_march_near_a_strong_enemy_is_warned_of() -> void:
 	var f := _field(150, 1000)
-	f.state.battles.clear()
+	Battle.take_off(f.state, Battle.ids(f.state))
 	for code: String in f.state.foes.keys():
 		if code != f.def[0]:
 			f.state.foes.erase(code)
@@ -407,8 +407,8 @@ func test_a_march_near_a_strong_enemy_is_warned_of() -> void:
 	for code: String in f.state.regiments:
 		Drawn.stand(f.state, code, away)
 	assert_true(Msg.is_ok(SmallForceMarch.warning(f.repo, f.state, f.att, past)), "nobody has seen him: nothing gives him away")
-	Sighting.record(f.state, f.def[0], Sighting.make(Sighting.KIND_UNIT, f.def[0], foe, 1, Sighting.SPY, 300))
+	Sighting._record(f.state, f.def[0], Sighting._make(Sighting.KIND_UNIT, f.def[0], foe, 1, Sighting.SPY, 300))
 	assert_true(Msg.is_ok(SmallForceMarch.warning(f.repo, f.state, f.att, past)), "a spy told of 300, no more than twice our number")
 	Drawn.set_arm(f.repo, f.state, f.att[0], "infantry", 200)
-	Sighting.record(f.state, f.def[0], Sighting.make(Sighting.KIND_UNIT, f.def[0], foe, 2, Sighting.SPY, 1000))
+	Sighting._record(f.state, f.def[0], Sighting._make(Sighting.KIND_UNIT, f.def[0], foe, 2, Sighting.SPY, 1000))
 	assert_true(Msg.is_ok(SmallForceMarch.warning(f.repo, f.state, f.att, past)), "200 men are no small force")

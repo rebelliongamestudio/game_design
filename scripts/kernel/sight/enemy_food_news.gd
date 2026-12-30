@@ -28,7 +28,7 @@ func _sometimes() -> Array[String]:
 	return SOMETIMES
 
 
-static func make(of_host: String, on_day: int, from: String, food: String, at: Vector2i, through: String) -> EnemyFoodNews:
+static func _make(of_host: String, on_day: int, from: String, food: String, at: Vector2i, through: String) -> EnemyFoodNews:
 	var news := EnemyFoodNews.new()
 	news.host = of_host
 	news.day = on_day

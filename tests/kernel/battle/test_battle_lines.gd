@@ -17,7 +17,7 @@ func _battle(att: Array, def: Array = []) -> Battle:
 
 
 func _fill(battle: Battle, side: String, able: Array, shooters: Array = [], files := ALL) -> void:
-	BattleLines.fill(battle, side, files, _codes(able), _codes(shooters))
+	BattleLines._fill(battle, side, files, _codes(able), _codes(shooters))
 
 
 func _line(battle: Battle, side: String, line: int) -> Array:
@@ -62,7 +62,7 @@ func test_relief_takes_the_empty_cell() -> void:
 	var battle := _battle(able)
 	_fill(battle, "att", able, ["bow"])
 	assert_eq(_line(battle, "att", SECOND), ["f4", "bow", "f5"])
-	BattleLines.release(battle, "f1")
+	BattleLines._release(battle, "f1")
 	able.erase("f1")
 	_fill(battle, "att", able, ["bow"])
 	assert_eq(_line(battle, "att", FRONT), ["f2", "f4", "f3"], "the nearest foot, of two the lower file, before the archers")
@@ -106,11 +106,11 @@ func test_opposite_and_open_side() -> void:
 	assert_eq(BattleLines.opposite(battle, "a1"), "d1")
 	assert_eq(BattleLines.opposite(battle, "d3"), "a3")
 	assert_eq(BattleLines.opposite(battle, "a4"), "", "the second line faces nobody")
-	assert_false(BattleLines.open_side(battle, "d1"), "the middle is covered on both sides")
-	assert_true(BattleLines.open_side(battle, "d2"), "an end of the line")
-	assert_false(BattleLines.open_side(battle, "a4"), "only a front unit has a flank to strike")
-	BattleLines.release(battle, "d2")
-	assert_true(BattleLines.open_side(battle, "d1"), "beside a hole")
+	assert_false(BattleLines._open_side(battle, "d1"), "the middle is covered on both sides")
+	assert_true(BattleLines._open_side(battle, "d2"), "an end of the line")
+	assert_false(BattleLines._open_side(battle, "a4"), "only a front unit has a flank to strike")
+	BattleLines._release(battle, "d2")
+	assert_true(BattleLines._open_side(battle, "d1"), "beside a hole")
 
 
 func test_fill_ignores_the_order_of_the_side_list() -> void:
@@ -127,7 +127,7 @@ func test_fill_ignores_the_order_of_the_side_list() -> void:
 func _in_order(battle: Battle, side: String, across: Dictionary, formed: Array = []) -> void:
 	for code: String in formed:
 		battle.ground.formed_day[code] = 1
-	BattleLines.in_order(battle, side, across)
+	BattleLines._in_order(battle, side, across)
 
 
 func test_the_units_of_a_line_take_its_files_as_they_come() -> void:

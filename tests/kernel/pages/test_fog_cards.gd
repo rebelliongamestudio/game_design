@@ -49,10 +49,10 @@ func _texts(s: GameState, card: FactCard) -> String:
 		var land: FactCard.OfLand = card
 		facts.append_array(land.estimates)
 		said.append_array([str(land.wealth), str(land.treasury)])
-		said.append_array(land.production.map(func(g: FactCard.Good) -> String: return str(g.units)))
+		said.append_array(land.production.map(func(g: FactCard.Output) -> String: return str(g.units)))
 	if card is FactCard.OfManor:
 		facts.append_array((card as FactCard.OfManor).stats)
-		said.append_array((card as FactCard.OfManor).rates.map(func(g: FactCard.Good) -> String: return str(g.units)))
+		said.append_array((card as FactCard.OfManor).rates.map(func(g: FactCard.Output) -> String: return str(g.units)))
 	if card is FactCard.Army:
 		facts.append_array((card as FactCard.Army).stats)
 	for f: FactCard.Fact in facts:
@@ -137,7 +137,7 @@ func test_a_report_shows_up_on_the_card_with_its_tag() -> void:
 	var s := SuiteData.campaign(repo, 7)
 	var cell := _foreign_manor(s)
 	var at := MapCoords.cell_center(repo, repo.cells[cell])
-	MissiveLog.add(repo, s, SpySystem.report(repo, s, at, 900, 0))
+	MissiveLog.add(repo, s, SpySystem._report(repo, s, at, 900, 0))
 	var card := MapCards.manor_card(repo, s, cell)
 	var people := _known(card, "people")
 	assert_string_contains(Words.text(NameAnswers.of(repo, s), people.text), "≈")
@@ -292,7 +292,7 @@ func test_the_cards_output_is_the_chief_good_the_spy_reports() -> void:
 	assert_eq(Words.text(NameAnswers.of(repo, s), output.text), Words.text(NameAnswers.of(repo, s), Intel.magnitude(repo, int(chief["units"]))),
 		"in words, the chief good's own units")
 	var at := MapCoords.cell_center(repo, repo.cells[cell])
-	var m := SpySystem.report(repo, s, at, 1000, 0)
+	var m := SpySystem._report(repo, s, at, 1000, 0)
 	MissiveLog.add(repo, s, m)
 	var said := m.fact("output") as Missive.Span
 	assert_eq(Words.text(NameAnswers.of(repo, s), said.label), label, "the report names the same good")

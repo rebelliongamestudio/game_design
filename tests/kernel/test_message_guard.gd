@@ -51,7 +51,7 @@ const ANSWERED := "\\.error\\s*=\\s*\"[^\"]* [^\"]*\"|\\.(refused|refused_for|no
 ## The validators are validate, validate_place, every validate_* (ActionValidators'), the refusals of an
 ## order's own class (CrownOrder), the place refusal and the request replays.
 static func _is_validator(name: String) -> bool:
-	return name.begins_with("validate") or name.begins_with("_validate") or name in ["_place_refusal", "place_refusal", "refusal", "__refusal", "whole", "not_his"] \
+	return name.begins_with("validate") or name.begins_with("_validate") or name in ["_place_refusal", "place_refusal", "refusal", "_refusal", "__refusal", "whole", "not_his"] \
 		or name.ends_with("_replay") or name.ends_with("_refusal")
 
 
@@ -94,9 +94,9 @@ func test_the_validators_return_no_sentence() -> void:
 ## function: none returns a sentence or sets one as a
 ## "reason" or an "error".
 const MOVED := {
-	"battle_task_system.gd": ["_format_error", "_refusal", "refusal_of"],
-	"battle_formation.gd": ["refusal"],
-	"battle_orders.gd": ["refusal", "preview", "issue", "surrender"],
+	"battle_task_system.gd": ["__format_error", "__refusal", "refusal_of"],
+	"battle_formation.gd": ["_refusal"],
+	"battle_orders.gd": ["_refusal", "preview", "issue", "_surrender"],
 	"manor_price.gd": ["purchase_of"],
 	"manor_buildings.gd": ["building_blocked"],
 	"supply_lines.gd": ["eligibility", "march_eligibility", "mark_ahead"],
@@ -104,7 +104,7 @@ const MOVED := {
 	"military_roster.gd": ["composition", "capacity_error"],
 	"military_commanders.gd": ["candidate_error"],
 	"military_population.gd": ["service_refusal"],
-	"prisoner_disposition.gd": ["propose", "respond", "settle", "__pay_ransom", "valuation_of", "__move", "__misshapen", "__look", "prisoner_refusal"],
+	"prisoner_disposition.gd": ["_propose", "_respond", "_settle", "__pay_ransom", "__valuation_of", "__move", "__misshapen", "__look", "_prisoner_refusal"],
 	"prisoner_communications.gd": ["__court", "__send", "__stands", "__decision"],
 }
 

@@ -13,7 +13,7 @@ var root: GameRoot
 func before_each() -> void:
 	super()
 	session.run(&"start_campaign", [42])
-	session.fixture(func(s: GameState) -> void: s.metrics["peasant_contentment"] = 20.0)
+	session.fixture(func(s: GameState) -> void: s.realm.peasant_contentment = 20.0)
 	session.run(&"next_tick")
 	if session.kernel.state.court.pending_event != null:
 		session.run(&"apply_event_choice", [session.kernel.state.court.pending_event.choices[0].choice_id])
@@ -34,7 +34,7 @@ func _asks_for_the_stores(suggestions: Array) -> bool:
 
 
 func _chaplain() -> String:
-	return String(session.kernel.state.council["chaplain"])
+	return String(session.kernel.state.people.council["chaplain"])
 
 
 func _stage() -> ConversationScene:
@@ -133,14 +133,14 @@ func test_advice_just_taken_is_not_offered_again_that_day() -> void:
 	session.fixture(func(s: GameState) -> void:
 		s.tick = 11   # the month that opens is a winter's: the stores do not fill by themselves in time
 		s.court.keep_phase(CouncilPhase.GUIDED)
-		s.metrics["grain"] = 2000.0
-		s.metrics["treasury"] = 8000.0
+		s.realm.grain = 2000.0
+		s.realm.treasury = 8000.0
 		s.orders.advice.clear())
 	session.run(&"next_tick")
 	session.fixture(func(s: GameState) -> void:
 		s.court.close_debate()
 		s.court.close_event())
-	var chancellor := String(session.kernel.state.council["chancellor"])
+	var chancellor := String(session.kernel.state.people.council["chancellor"])
 	await _hear(chancellor)
 	var buys := func(s: Dictionary) -> bool: return (s["request"] as ActionRequest).action_code == "GOODS_BUY"
 	var at := _matter_of(chancellor).suggestions.find_custom(buys)

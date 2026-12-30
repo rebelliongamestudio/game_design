@@ -40,8 +40,8 @@ static func reading(repo: DataRepository, state: GameState, at: Vector2, code: S
 		"weather": Weather.at(repo, state, at, state.absolute_day()) if state != null else Weather.CLEAR,
 		"places": _places_near(repo, at),
 		"hazards": Hazards.at_point(repo, state, at).filter(func(id: String) -> bool: return Hazards.shown(repo, state, id)).map(
-			func(id: String) -> Dictionary: return {"id": id, "label": state.hazards[id].label,
-				"kind": state.hazards[id].kind, "months_left": state.hazards[id].months_left(state)}) \
+			func(id: String) -> Dictionary: return {"id": id, "label": state.country.hazards[id].label,
+				"kind": state.country.hazards[id].kind, "months_left": state.country.hazards[id].months_left(state)}) \
 			if state != null else [],
 		"regiment": {},
 	}
@@ -96,6 +96,7 @@ static func _for_regiment(repo: DataRepository, state: GameState, at: Vector2, c
 	var step := ArmyRoute.day_march_at(repo, state, code, at)
 	out["km_day"] = float(maxi(step, 0)) / 1000.0
 	out["days"] = MarchForecast.march_days_between(repo, state, code, Units.position_of(repo, state, reg), at) if step > 0 else 0
+	out["never"] = MarchForecast.never_word(state, [code])
 	var forage: Dictionary = g.get("forage", {})
 	if forage.has("province"):
 		@warning_ignore("integer_division")  # whole supplies a day
@@ -203,7 +204,7 @@ static func _economy_lines(repo: DataRepository, r: Dictionary, out: Array) -> v
 		var parts: Array = []
 		for g: Dictionary in (mk["goods"] as Array).slice(0, 3):
 			parts.append(GoodKind.label_of(repo, String(g["good"])))   # the pack's units mean nothing to a reader: the gold below says how much
-		var p := {"items_lower": parts, "gold": Msg.num(int(mk["gold"])), "live": Msg.num(int(r.get("making_live", -1)))}
+		var p := {"items_lower": parts, "gold": Msg.num(int(mk["gold"])), "live_as_strategic_carts": int(r.get("making_live", -1))}
 		_add(out, Msg.make("war.ground.works_live", p) if int(r.get("making_live", -1)) >= 0 \
 			else Msg.make("war.ground.works", p))
 	var m: Dictionary = r.get("market", {})
@@ -284,7 +285,10 @@ static func _regiment_lines(_repo: DataRepository, r: Dictionary, raking: bool, 
 		_add(out, Msg.make("war.ground.cannot_march"))
 		return
 	var pace := {"times": "%.2f" % (float(g["ground"]) / 1000.0), "km": roundi(float(g["km_day"])), "n": int(g["days"])}
-	_add(out, Msg.make("war.ground.pace", pace) if raking else Msg.make("war.ground.pace_days", pace))
+	if int(g["days"]) == MarchForecast.NEVER:
+		_add(out, Msg.make("words.list", {"parts": [Msg.make("war.ground.pace", pace), g["never"]]}))
+	else:
+		_add(out, Msg.make("war.ground.pace", pace) if raking else Msg.make("war.ground.pace_days", pace))
 
 
 # --- a supposed piece
@@ -327,7 +331,8 @@ static func plan_reading(repo: DataRepository, state: GameState, arm: String, he
 	var step := ArmyRoute.day_march_at(repo, state, code, at)
 	out["regiment"] = {"code": code, "label": reg.label, "delta_m": delta,
 		"height": ArmyTerrain.height_factor(repo, delta), "ours": ours, "theirs": theirs,
-		"days": MarchForecast.march_days_between(repo, state, code, Units.position_of(repo, state, reg), at) if step > 0 else 0}
+		"days": MarchForecast.march_days_between(repo, state, code, Units.position_of(repo, state, reg), at) if step > 0 else 0,
+		"never": MarchForecast.never_word(state, [code])}
 	return out
 
 
@@ -346,7 +351,7 @@ static func _plan_factor(repo: DataRepository, arm: String, heads: int, stance: 
 ## The sides a supposed host may take: every realm in play but the crown's, by code, then Unknown.
 static func sides(repo: DataRepository, state: GameState) -> Array:
 	var mine := repo.resolve_realm("player_realm")
-	var out: Array = MapOwnership.realms_in_play(repo, state).filter(func(k: String) -> bool: return k != mine)
+	var out: Array = ArmySystem.realms_in_play(repo, state).filter(func(k: String) -> bool: return k != mine)
 	out.sort()
 	out.append(WarPlans.UNKNOWN)
 	return out
@@ -393,7 +398,9 @@ static func plan_lines(repo: DataRepository, r: Dictionary) -> Array:
 	else:
 		_add(out, Msg.make("war.plan.from_above", h) if d > 0 else Msg.make("war.plan.from_below", h))
 	_add(out, Msg.make("war.plan.theirs_ours", {"theirs": Msg.num(int(g["theirs"])), "ours": Msg.num(int(g["ours"]))}))
-	if int(g["days"]) > 0:
+	if int(g["days"]) == MarchForecast.NEVER:
+		_add(out, g["never"])
+	elif int(g["days"]) > 0:
 		_add(out, Msg.make("war.plan.march_days", {"n": int(g["days"])}))
 	return out
 

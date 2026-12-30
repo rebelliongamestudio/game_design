@@ -106,12 +106,12 @@ func _men_fall(men: int, plan: Dictionary) -> void:
 	session.fixture(func(s: GameState) -> void:
 		var left := men
 		for id: String in UnitRoster.cohort_ids_of(s, siege.near):
-			var cohort := StateRecord.edit(s.military_cohorts, id) as MilitaryCohort
+			var cohort := s.force.cohort_to_write(id)
 			var hurt := mini(left, cohort.fit)
 			cohort.fit -= hurt
 			cohort.wounded += hurt
 			left -= hurt
-		Siege.edit_of(s, Siege.of_town(s, siege.town)).set_plan(SiegeTactics.whole(plan)))
+		s.siege.siege_to_write(Siege.of_town(s, siege.town))._set_plan(SiegeTactics.whole(plan)))
 
 
 func test_fewer_men_leave_the_page_with_the_records_division() -> void:

@@ -275,7 +275,7 @@ func test_a_piece_no_longer_drawn_is_freed() -> void:
 	foes.sort()
 	var foe := String(foes[0])
 	var e: Regiment = session.kernel.state.foes[foe]
-	session.fixture(func(st: GameState) -> void: Sighting.record(st, "unit:" + foe, Sighting.unit_entry(st, foe, "spy", 100)))
+	session.fixture(func(st: GameState) -> void: Sighting._record(st, "unit:" + foe, Sighting.unit_entry(st, foe, "spy", 100)))
 	var key := Sighting.GHOST_CODE + "unit:" + foe
 	v.look_at_pack(MapCoords.metres_to_pack(session.kernel.data, e.at()), 2500.0)
 	var units := v._units as Map3DLayerUnits
@@ -287,7 +287,7 @@ func test_a_piece_no_longer_drawn_is_freed() -> void:
 	assert_false(units.has_piece(key), "its ghost gone, the piece is let go")
 	assert_true(node.is_queued_for_deletion(), "freed, not merely hidden")
 	assert_false(units.shown_positions().has(key), "nothing kept about it")
-	session.fixture(func(st: GameState) -> void: Sighting.record(st, "unit:" + foe, Sighting.unit_entry(st, foe, "spy", 100)))
+	session.fixture(func(st: GameState) -> void: Sighting._record(st, "unit:" + foe, Sighting.unit_entry(st, foe, "spy", 100)))
 	units.refresh()
 	assert_true(units.has_piece(key), "back again, it is built anew")
 
@@ -303,7 +303,7 @@ func test_a_ghost_has_the_men_it_was_reckoned_at() -> void:
 	var wants := {0: 12, 100: 1, 350: 4}  # 0: nobody knows
 	for reckoned: int in wants:
 		session.fixture(func(st: GameState) -> void:
-			Sighting.record(st, "unit:" + foe, Sighting.unit_entry(st, foe, "spy", reckoned)))
+			Sighting._record(st, "unit:" + foe, Sighting.unit_entry(st, foe, "spy", reckoned)))
 		units.refresh()
 		assert_eq((units._build.pieces[Sighting.GHOST_CODE + "unit:" + foe] as Map3DPiece).build.figures, wants[reckoned], "%d men" % reckoned)
 

@@ -7,8 +7,8 @@ func test_new_campaign_initializes_real_personnel_before_deploying() -> void:
 	assert_not_null(state)
 	if state == null:
 		return
-	assert_eq(state.military_rosters.size(), state.army_roster.size(), "every country has real personnel before play")
-	for code: String in state.army_roster:
+	assert_eq(state.force.military_rosters.size(), state.force.army_roster.size(), "every country has real personnel before play")
+	for code: String in state.force.army_roster:
 		assert_gt(MilitaryRoster.fit(state, code), 0, "a deployed unit cannot be a placeholder without personnel")
 		assert_lte(MilitaryRoster.assigned_living(state, code), int(repo.bal("army_living_cap_men")))
 		# a split-off leaf is commanded too, by an officer named among its own people
@@ -50,19 +50,19 @@ func test_opening_all_arms_preserve_source_people_equipment_and_seed() -> void:
 		var provenance := 0
 		var officers := 0
 		var royals := 0
-		for code: String in state.army_roster:
+		for code: String in state.force.army_roster:
 			sizes.append(MilitaryRoster.living(state, code))
-			equipment += int(state.army_roster[code].men(example[0]))
-			for part: Unit.Part in state.army_roster[code].source_parts: provenance += int(part.equipment_count)
-			if state.military_rosters[code].commander_id != "": officers += 1
-			if state.army_roster[code].is_royal: royals += 1
+			equipment += int(state.force.army_roster[code].men(example[0]))
+			for part: Unit.Part in state.force.army_roster[code].source_parts: provenance += int(part.equipment_count)
+			if state.force.military_rosters[code].commander_id != "": officers += 1
+			if state.force.army_roster[code].is_royal: royals += 1
 		assert_eq(sizes, example[3])
 		assert_eq(equipment, int(example[1]))
 		assert_eq(provenance, equipment)
 		assert_eq(officers, sizes.size(), "one officer a leaf, each among the people counted below")
 		assert_eq(royals, 0 if example[0] in ["fleet", "artillery"] else 1)
 		var occupied := 0
-		for cohort: MilitaryCohort in state.military_cohorts.values(): occupied += int(cohort.initial)
+		for cohort: MilitaryCohort in state.force.military_cohorts.values(): occupied += int(cohort.initial)
 		assert_eq(occupied, int(example[1]) * int(example[2]))
 		assert_eq(SaveLoad.state_hash(CampaignFactory.new_campaign(repo, 42)), SaveLoad.state_hash(state))
 		assert_eq(SaveLoad.state_hash(SuiteData.reloaded(state)), SaveLoad.state_hash(state))

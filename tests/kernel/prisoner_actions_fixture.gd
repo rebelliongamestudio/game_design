@@ -17,27 +17,28 @@ func before_each() -> void:
 	repo.balance.recruitment_eligible_permille = 1000
 	state.land.set_people(province, "rural_population", 1000)
 	state.world[_treasury(buyer)] = 500
-	state.metrics.treasury = 0
+	state.realm.treasury = 0
 	_add_unit("source", buyer, 60, "noble")
 	_add_unit("holder", seller, 20, "commoner")
-	state.battles.assign([Battle.from_dict({"id": 52, "att": {"units": ["source"]}, "def": {"units": ["holder"]}})])
-	BattleReport.enroll(state, state.battles[0], "source", "att")
-	var result := PrisonerSystem.capture(repo, state, PrisonerSystem.Capture.new("capture52", 52, {"holder": 1},
+	Battle.take_off(state, Battle.ids(state))
+	state.battle.add_battle(Battle.from_dict({"id": 52, "att": {"units": ["source"]}, "def": {"units": ["holder"]}}))
+	BattleReport._enroll(state, state.battle.battles[0], "source", "att")
+	var result := BattleCaptives._take(repo, state, PrisonerSystem.Capture.new("capture52", 52, {"holder": 1},
 		[MenMove.OfCohort.new("source", "fit", "captured_current", 60)], "Surrender accepted"))
 	assert_true(result.is_ok(), str(result.error))
 	batch_id = String(result.batch_ids[0])
-	BattleReport.snapshot(repo, state, 52)
+	BattleReport._close_book(repo, state, 52)
 
 func _treasury(realm: String) -> String:
 	return "metrics.treasury" if realm == seller else "economy.kingdoms.%s.treasury" % realm
 
 func _add_unit(code: String, realm: String, count: int, identity: String) -> void:
-	state.army_roster[code] = Unit.from_row({"regiment_code": code, "kingdom_code": realm, "is_naval": "0"})
+	state.force.put_unit(code, Unit.from_row({"regiment_code": code, "kingdom_code": realm, "is_naval": "0"}))
 	state.regiments[code] = Regiment.new()
-	state.military_rosters[code] = UnitRoster.from_dict({"commander_id": "", "cohort_ids": [code]})
-	state.military_cohorts[code] = MilitaryCohort.from_dict({"id": code, "unit_code": code, "source_province": province,
+	state.force.put_roster(code, UnitRoster.from_dict({"commander_id": "", "cohort_ids": [code]}))
+	state.force.put_cohort(code, MilitaryCohort.from_dict({"id": code, "unit_code": code, "source_province": province,
 		"source_population_field": "rural_population", "stage": "active", "identity": identity,
-		"initial": count, "fit": count, "wounded": 0, "captured_current": 0, "dead": 0, "released": 0})
+		"initial": count, "fit": count, "wounded": 0, "captured_current": 0, "dead": 0, "released": 0}))
 
 func _proposal(id := "ransom52", count := 10) -> Dictionary:
 	return {"id": id, "kind": "ransom", "batches": [{"batch_id": batch_id, "count": count, "wounded_count": 0}],

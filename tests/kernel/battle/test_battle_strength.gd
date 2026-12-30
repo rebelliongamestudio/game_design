@@ -1,5 +1,4 @@
 extends GutTest
-const Strength := preload("res://scripts/kernel/battle/battle_strength.gd")
 const SuiteData := preload("res://tests/suite_data.gd")
 
 func _factor(category: String, source: String, permille: int) -> Dictionary:
@@ -9,7 +8,7 @@ func _factor(category: String, source: String, permille: int) -> Dictionary:
 func test_fixed_category_order_truncates_each_stage_and_keeps_reasons() -> void:
 	var factors: Array[Dictionary] = [_factor("discipline", "discipline", 1000),
 		_factor("morale", "morale", 900), _factor("training", "training", 800)]
-	var result := Strength.combine(630, factors)
+	var result := BattleStrength._combine(630, factors)
 	assert_eq(result.get("power"), 453, "630 * 800 / 1000 = 504; 504 * 900 / 1000 = 453")
 	var returned: Array = result.get("factors", [])
 	assert_eq(returned.size(), factors.size(), "retain every explanatory source")
@@ -25,38 +24,38 @@ func test_fixed_category_order_truncates_each_stage_and_keeps_reasons() -> void:
 func test_same_category_adds_deviations_and_applies_only_once() -> void:
 	var factors: Array[Dictionary] = [_factor("formation_terrain", "terrain", 1100),
 		_factor("formation_terrain", "formation", 1200)]
-	var result := Strength.combine(630, factors)
+	var result := BattleStrength._combine(630, factors)
 	assert_eq(result.get("power"), 819, "630 * (1000 + 100 + 200) / 1000")
 	assert_eq((result.get("steps", []) as Array).size(), 1)
 	factors.reverse()
-	assert_eq(Strength.combine(630, factors).get("power"), 819)
+	assert_eq(BattleStrength._combine(630, factors).get("power"), 819)
 
 func test_category_clamps_once_after_merging() -> void:
 	var factors: Array[Dictionary] = [_factor("action", "positive", 5000), _factor("action", "negative", -1000)]
-	assert_eq(Strength.combine(630, factors).get("power"), 1890)
+	assert_eq(BattleStrength._combine(630, factors).get("power"), 1890)
 	factors = [_factor("action", "large", 9000)]
-	assert_eq(Strength.combine(630, factors).get("power"), 1890)
+	assert_eq(BattleStrength._combine(630, factors).get("power"), 1890)
 	factors = [_factor("supply", "empty", -100)]
-	assert_eq(Strength.combine(630, factors).get("power"), 0)
+	assert_eq(BattleStrength._combine(630, factors).get("power"), 0)
 
 func test_duplicate_sources_and_invalid_factors_return_errors() -> void:
 	var factors: Array[Dictionary] = [_factor("training", "same", 800), _factor("morale", "same", 900)]
-	assert_true(Strength.combine(630, factors).has("error"))
+	assert_true(BattleStrength._combine(630, factors).has("error"))
 	factors = [_factor("unknown", "bad_category", 1000)]
-	assert_true(Strength.combine(630, factors).has("error"))
+	assert_true(BattleStrength._combine(630, factors).has("error"))
 	factors = [_factor("training", "reason", 1000)]
 	factors[0]["reason"] = ""
-	assert_true(Strength.combine(630, factors).has("error"))
+	assert_true(BattleStrength._combine(630, factors).has("error"))
 	factors = [_factor("training", "one", 1000), _factor("training", "two", 1000)]
 	factors[1]["max_permille"] = 2000
-	assert_true(Strength.combine(630, factors).has("error"))
-	assert_true(Strength.combine(-1, []).has("error"))
+	assert_true(BattleStrength._combine(630, factors).has("error"))
+	assert_true(BattleStrength._combine(-1, []).has("error"))
 
 func test_no_factors_preserves_base_and_input_is_not_mutated() -> void:
-	assert_eq(Strength.combine(630, []).get("power"), 630)
+	assert_eq(BattleStrength._combine(630, []).get("power"), 630)
 	var factors: Array[Dictionary] = [_factor("action", "hold", 1000)]
 	var original := factors.duplicate(true)
-	Strength.combine(630, factors)
+	BattleStrength._combine(630, factors)
 	assert_eq(factors, original)
 
 ## A 600-man infantry regiment (570 commoners, 30 nobles: base 630) at training 30, morale 80,
@@ -66,9 +65,9 @@ func _unit_fixture() -> Array:
 	var state := SuiteData.campaign(repo, 7)
 	repo.balance["battle_strength_factor_min_permille"] = 0
 	repo.balance["battle_strength_factor_max_permille"] = 3000
-	state.military_rosters.clear()
-	state.military_cohorts.clear()
-	state.military_events.clear()
+	state.force.military_rosters.clear()
+	state.force.military_cohorts.clear()
+	state.force.military_events.clear()
 	var codes := state.regiments.keys()
 	codes.sort()
 	var code := ""
@@ -76,7 +75,7 @@ func _unit_fixture() -> Array:
 		if not Units.is_naval(repo, candidate, state):
 			code = candidate
 			break
-	var row := Unit.edit_of(state, code)
+	var row := state.force.unit_to_write(code)
 	for arm: String in repo.arms:
 		row.set_men(arm, 0)
 	row.infantry = 600
@@ -101,25 +100,25 @@ func test_unit_applies_identity_training_morale_discipline_supply_and_action_onc
 	var repo: DataRepository = fixture[0]
 	var state: GameState = fixture[1]
 	var code: String = fixture[2]
-	var row := Unit.edit_of(state, code)
+	var row := state.force.unit_to_write(code)
 	var extra: Array[Dictionary] = [{"category": "action", "source": "action:attack", "permille": 800,
 		"reason": "Attack exposes the line"}]
-	var result := Strength.unit(repo, state, code, true, extra)
+	var result := BattleStrength.unit(repo, state, code, true, extra)
 	assert_false(result.has("error"), str(result))
 	assert_eq(result.get("base"), 630, "570 commoners + 30 nobles at double equipment power")
 	assert_eq(result.get("power"), 380, "630 -> 504 training -> 453 morale -> 475 discipline -> 380 action")
 	Regiment.edit_of(state, code).supplies = 0
-	assert_eq(Strength.unit(repo, state, code, true).get("power"), 0)
+	assert_eq(BattleStrength.unit(repo, state, code, true).get("power"), 0)
 	Regiment.edit_of(state, code).supplies = 100000
 	row.infantry = 0
 	row.fleet = 20
 	repo.arms["fleet"].crew = 30
-	var fleet := Strength.unit(repo, state, code, true)
+	var fleet := BattleStrength.unit(repo, state, code, true)
 	assert_eq(fleet.get("base"), 21, "20 equipment * 1050 identity / 1000, never 600 crew power")
 	assert_eq(fleet.get("power"), 14, "21 -> 16 training -> 14 morale -> 14 discipline")
 	var duplicate: Array[Dictionary] = [{"category": "training", "source": "unit:training", "permille": 1000,
 		"reason": "A duplicate must be refused"}]
-	assert_true(Strength.unit(repo, state, code, true, duplicate).has("error"))
+	assert_true(BattleStrength.unit(repo, state, code, true, duplicate).has("error"))
 	assert_false(extra[0].has("min_permille"), "unit never mutates caller factors")
 
 ## A unit attacking a town
@@ -129,7 +128,7 @@ func test_unit_storming_weights_attack_permille_for_the_attacker_only() -> void:
 	var repo: DataRepository = fixture[0]
 	var state: GameState = fixture[1]
 	var code: String = fixture[2]
-	var row := Unit.edit_of(state, code)
+	var row := state.force.unit_to_write(code)
 	var towns := repo.burgs.keys()
 	towns.sort()
 	var town := String(towns[0])
@@ -139,10 +138,10 @@ func test_unit_storming_weights_attack_permille_for_the_attacker_only() -> void:
 	repo.army_town_defence["walls|axemen"] = SuiteData.filled(FightFactor.new(), {"defend": 1150, "attack": 1200})
 	repo.army_town_defence["walls|infantry"] = SuiteData.filled(FightFactor.new(), {"defend": 1300, "attack": 1000})
 	repo.arms["axemen"].crew = 1
-	state.battles.append(Battle.from_dict({"id": 1, "att": {"units": [code]}, "def": {"units": ["strength_foe"]}, "town": town}))
+	state.battle.add_battle(Battle.from_dict({"id": 1, "att": {"units": [code]}, "def": {"units": ["strength_foe"]}, "town": town}))
 	row.infantry = 0
 	row.axemen = 600
-	var axes := Strength.unit(repo, state, code, true)
+	var axes := BattleStrength.unit(repo, state, code, true)
 	assert_false(axes.has("error"), str(axes))
 	assert_eq(axes.get("power"), 570, "630 -> 504 training -> 453 morale -> 475 discipline -> 570 terrain 1000 + storming 1200")
 	var storm := _source(axes, "town:storming")
@@ -152,16 +151,16 @@ func test_unit_storming_weights_attack_permille_for_the_attacker_only() -> void:
 	assert_eq(Words.text(NameAnswers.of(repo, state), storm.get("reason")), "storming the walls of %s (axemen 1200)" % label)
 	row.axemen = 0
 	row.infantry = 600
-	var foot := Strength.unit(repo, state, code, true)
+	var foot := BattleStrength.unit(repo, state, code, true)
 	assert_eq(foot.get("power"), 475, "infantry storm at 1000: no change")
 	assert_eq(_source(foot, "town:storming").get("permille"), 1000)
 	assert_eq(_source(foot, "town:storming").get("reason"), Msg.make("battle.reason.storming", {"works": "walls", "town": town, "items": ["infantry 1000"]}))
-	assert_true(_source(Strength.unit(repo, state, code, false), "town:storming").is_empty(), "holding this round: no storming")
+	assert_true(_source(BattleStrength.unit(repo, state, code, false), "town:storming").is_empty(), "holding this round: no storming")
 	row.infantry = 0
 	row.axemen = 600
-	state.battles[0].att.units.assign(["strength_foe"])
-	state.battles[0].def.units.assign([code])
-	var sally := Strength.unit(repo, state, code, true)
+	state.battle.battles[0].att.units.assign(["strength_foe"])
+	state.battle.battles[0].def.units.assign([code])
+	var sally := BattleStrength.unit(repo, state, code, true)
 	assert_eq(sally.get("power"), 475, "a defender attacking out of its town gets no storming factor")
 	assert_true(_source(sally, "town:storming").is_empty())
 

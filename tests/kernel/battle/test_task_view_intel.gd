@@ -14,8 +14,8 @@ func _fixture() -> Dictionary:
 	return f
 
 func _remove_fit(f: Dictionary) -> void:
-	for id: String in f.state.military_rosters[f.enemy].cohort_ids:
-		var cohort := StateRecord.edit(f.state.military_cohorts, id) as MilitaryCohort
+	for id: String in f.state.force.military_rosters[f.enemy].cohort_ids:
+		var cohort: MilitaryCohort = f.state.force.cohort_to_write(id)
 		cohort.wounded = int(cohort.wounded) + int(cohort.fit)
 		cohort.fit = 0
 

@@ -5,7 +5,7 @@ extends SessionTest
 
 func before_each() -> void:
 	session.run(&"start_campaign", [42])
-	session.fixture(func(s: GameState) -> void: s.metrics["treasury"] = 60000.0)
+	session.fixture(func(s: GameState) -> void: s.realm.treasury = 60000.0)
 
 
 func __relief() -> void:
@@ -20,7 +20,7 @@ func __talk(beats: Array[ConversationBeats.Beat]) -> ConversationScene:
 
 
 func test_a_reply_in_the_talk_is_followed_by_the_explanation() -> void:
-	var chaplain: String = session.kernel.state.council["chaplain"]
+	var chaplain: String = session.kernel.state.people.council["chaplain"]
 	var sug := {"seat": "chaplain", "request": ActionRequest.make("ROYAL_RELIEF"), "pitch_key": "royal_relief", "tradeoff": ""}
 	var c := __talk([ConversationBeats.OfMinister.of(chaplain, "They are hungry.", [sug])])
 	await wait_process_frames(2)
@@ -32,8 +32,8 @@ func test_a_reply_in_the_talk_is_followed_by_the_explanation() -> void:
 
 
 func test_an_order_given_elsewhere_is_explained_by_its_minister_once() -> void:
-	var chaplain: String = session.kernel.state.council["chaplain"]
-	var marshal: String = session.kernel.state.council["marshal"]
+	var chaplain: String = session.kernel.state.people.council["chaplain"]
+	var marshal: String = session.kernel.state.people.council["marshal"]
 	__relief()
 	var c := __talk([ConversationBeats.OfMinister.of(marshal, "Majesty."), ConversationBeats.OfMinister.of(chaplain, "Majesty."),
 		ConversationBeats.OfMinister.of(chaplain, "Majesty.")])

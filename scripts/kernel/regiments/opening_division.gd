@@ -19,7 +19,7 @@ class Host:
 
 
 	## The cohorts of `code` with anybody in them, by id.
-	func ids_of(code: String) -> Array[String]:
+	func _ids_of(code: String) -> Array[String]:
 		var out: Array[String] = []
 		for id in people:
 			if people[id].unit_code == code and people[id].initial > 0:
@@ -46,7 +46,7 @@ static func divide(repo: DataRepository, state: GameState, host: Host) -> Answer
 	for person: String in host.officers.values():
 		spoken_for[person] = true
 	var taken := {}   # the ground held, found at the first division and kept up by each
-	var codes := state.army_roster.keys()
+	var codes := state.force.army_roster.keys()
 	codes.sort()
 	for code: String in codes:
 		var living: int = men.get(code, 0)
@@ -58,7 +58,7 @@ static func divide(repo: DataRepository, state: GameState, host: Host) -> Answer
 		var suffixes := ArmySplit.suffixes(living, cap)
 		var parts: Array[String] = []
 		for suffix in suffixes:
-			if suffix != "" and state.army_roster.has(code + suffix):
+			if suffix != "" and state.force.army_roster.has(code + suffix):
 				return Answer.refused(Msg.diag("opening_division.unit_exists", {"detail": code + suffix}))
 			parts.append(code + suffix)
 		var camped := __units(repo, state, code, parts, sizes, taken)
@@ -73,7 +73,7 @@ static func divide(repo: DataRepository, state: GameState, host: Host) -> Answer
 ## ground.
 static func __units(repo: DataRepository, state: GameState, code: String, parts: Array[String], sizes: Array[int],
 		taken: Dictionary) -> Answer:
-	var parent: Unit = state.army_roster[code]
+	var parent: Unit = state.force.army_roster[code]
 	var arm := "fleet" if parent.is_naval else Units.arm_of(repo, parent)
 	var at := MapCoords.pack_to_metres(repo, Units.position_of(repo, state, parent))
 	var town := ArmySeats.camped_by(repo, state, code)
@@ -116,7 +116,7 @@ static func __units(repo: DataRepository, state: GameState, code: String, parts:
 		if left != 0:
 			return Answer.refused(Msg.diag("opening_division.equipment_left_over", {"detail": code}))
 	for i: int in parts.size():
-		state.army_roster[parts[i]] = units[i]
+		state.force.put_unit(parts[i], units[i])
 	return Answer.new()
 
 
@@ -125,7 +125,7 @@ static func __units(repo: DataRepository, state: GameState, code: String, parts:
 static func __people(host: Host, code: String, parts: Array[String], suffixes: Array[String], sizes: Array[int]) -> void:
 	var room := sizes.duplicate()
 	var nameless: Array[String] = []
-	for id in host.ids_of(code):
+	for id in host._ids_of(code):
 		if host.people[id].has_person():
 			room[0] -= host.people[id].initial
 		else:
@@ -145,17 +145,17 @@ static func __people(host: Host, code: String, parts: Array[String], suffixes: A
 ## place before a commoner's is his. With no officer free it has none. `spoken_for`: those who serve; he joins them.
 static func __officers(repo: DataRepository, state: GameState, host: Host, parts: Array[String], spoken_for: Dictionary) -> void:
 	for part: String in parts.slice(1):
-		var ids := host.ids_of(part)
+		var ids := host._ids_of(part)
 		var nobles := ids.filter(func(id: String) -> bool: return host.people[id].identity == "noble")
 		var place: String = (nobles if not nobles.is_empty() else ids)[0]
-		var unit := state.army_roster[part]
+		var unit := state.force.army_roster[part]
 		var person := Commanders.pick(repo, state, unit.kingdom_code, Units.arm_of(repo, unit), spoken_for)
 		if person == "":
 			continue
 		var from := host.people[place]
 		var id := "living:v2:commander:" + part
 		host.people[id] = MilitaryCohort.of(id, part, from.source_province, from.source_population_field, "noble", 1,
-			from.stage, (state.characters[person] as Character).family_name, person)
+			from.stage, (state.people.characters[person] as Character).family_name, person)
 		host.put(place, part, from, from.initial - 1)
 		host.officers[part] = person
 		spoken_for[person] = true

@@ -317,7 +317,7 @@ func test_one_march_sends_a_courier_to_each() -> void:
 	assert_true(Rect2(Vector2.ZERO, v.size).has_point(at), "the destination is on screen")
 	_click(v, at)
 	assert_true(menu.pending().x >= 0.0, "the confirm is asked")
-	var before: float = session.kernel.state.metrics["treasury"]
+	var before: float = session.kernel.state.realm.treasury
 	var panel := menu.shown_confirm()
 	assert_not_null(panel, "the confirm panel stands")
 	if panel == null:
@@ -347,7 +347,7 @@ func test_one_march_sends_a_courier_to_each() -> void:
 	var one := OrderCost.gold_of(session.kernel.data, "ARMY_MARCH") \
 		+ float(CourierKind.fee_of(session.kernel.data, CourierKind.ORDINARY))
 	assert_gt(one, 0.0)
-	assert_almost_eq(before - float(session.kernel.state.metrics["treasury"]), 2.0 * one, 0.001,
+	assert_almost_eq(before - session.kernel.state.realm.treasury, 2.0 * one, 0.001,
 		"each order charged on its own")
 
 

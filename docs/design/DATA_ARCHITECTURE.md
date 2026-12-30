@@ -110,7 +110,7 @@ erDiagram
 
 每个字段是什么，写在 `game_state.gd` 里字段的上方；一条记录有哪些字段，写在记录的类里。只存和地图包不一样的部分、记录怎么写、哪些表是记录，见 `KERNEL_INTERNALS.md` §3、§4。
 
-模型的回答只有三种东西能动状态：校验过的命令、截过幅度的语气、`data/realm/world_schema.csv` 列出的世界字段（不变量 1、2）。其余的它都改不了。
+模型的回答只有三种东西能动状态：校验过的命令、截过幅度的语气、`data/realm/world_schema.csv` 列出的世界字段（不变量 1、2）。其余的它都改不了。货物（粮和物资）在给模型的提示里和模型的回答里按车计，`ResponseValidator` 在截幅度之前换回单位（[role_player.md](role_player.md)）。
 
 ### 2.4 存档
 
@@ -163,7 +163,7 @@ flowchart LR
   PPL & FOC & PROD & GE & BLD & RATE & MORE & BAL --> LINE["ManorEconomy.line_of<br/>★ 唯一取整"]
   LINE --> PROV["RealmEconomy 省份合计<br/>（缓存，键 = province_key）"]
   PROV --> PURSE["RealmEconomy.purses<br/>税按庄园持有家族分，物资按谁控制省份分"]
-  PURSE --> HOUSES["state.houses：各家族的钱袋、欠税"]
+  PURSE --> HOUSES["state.realm.houses：各家族的钱袋、欠税"]
   PURSE --> MET["metrics：lord_* / treasury / strategic / grain"]
   MET --> DOWN["城镇库存 → 补给线 → 存粮天数 → 士气<br/>建筑、买地、命令费用"]
   MET --> UI2["顶栏钱袋、庄园卡、账簿星图"]
@@ -215,7 +215,7 @@ DEV MODE 把国王不知道的也显示出来，只改变显示什么，不改�
 
 ### 例 1：提高税率（运行时状态）
 
-- **改了什么**：命令 `LAW_SET` 颁布法律 `tax_rate`。`metrics.tax_rate` 是颁布的值；一个省按哪个税率收税，要等信使把法令送到。
+- **改了什么**：命令 `LAW_SET` 颁布法律 `tax_rate`。王国的数字 `tax_rate` 读的是颁布的值；一个省按哪个税率收税，要等信使把法令送到。
 - **怎么传导**：在行的税率是省份缓存键的一部分，所以信使到一个省，就只有这个省重算。月末，王室家族所持庄园的税进领主钱袋，其他家族的进各自的钱袋，再按贡赋交给国库（§3.3）。
 - **最后看到**：两个钱袋的月增量、庄园卡的税额、账簿上缴税一线的数字。
 

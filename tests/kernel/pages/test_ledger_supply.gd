@@ -17,14 +17,14 @@ func before_each() -> void:
 	_able_honest_governors()
 	cell = int(s.land.manors_of(MapManors.home_province(data, s))[0])
 	ManorBuildings.build(data, s, cell, ManorBuildings.WORKSHOP, "a test workshop")
-	s.metrics["lord_civil"] = 100.0
+	s.realm.lord_civil = 100.0
 	# the supply lines are the regiments' own: the first land regiment
 	# runs one
 	var codes: Array = s.regiments.keys()
 	codes.sort()
 	for c in codes:
 		if not Units.is_naval(data, String(c)):
-			s.march.set_line(c, SupplyLines.new_record(TownStores.realm_towns(data, s)[0], 1000, 1))
+			s.march.set_line(c, SupplyLines._new_record(TownStores.realm_towns(data, s)[0], 1000, 1))
 			s.march.line_to_write(c).state = SupplyLines.FLOWING
 			break
 
@@ -35,7 +35,7 @@ func after_each() -> void:
 ## figures stay the plain arithmetic they were written against.
 func _able_honest_governors() -> void:
 	for pair in [["steward", "sk_steward"], ["marshal", "sk_admin"]]:
-		var c: Character = s.characters[String(s.council[pair[0]])]
+		var c := Character.edit_of(s, String(s.people.council[pair[0]]))
 		c.skills[pair[1]] = 16
 		c.opinion = 50
 		c.traits = []
@@ -91,7 +91,7 @@ func test_a_garrison_stands_in_its_town() -> void:
 	var m := MapCoords.pack_to_metres(data, at)
 	Regiment.edit_of(s, code).x_m = m.x
 	Regiment.edit_of(s, code).y_m = m.y
-	ArmyMarch.march_day(data, s)
+	ArmyMarch._march_day(data, s)
 	var g := _link(Ledger.galaxy(data, s, {home: true}), "garrisons", "regiment:" + code)
 	assert_eq(g.to, "town:" + p.capital_burg)
 
@@ -137,10 +137,10 @@ func test_a_regiment_carries_its_supplies_and_morale() -> void:
 	assert_eq(mor.most, 100)
 
 func test_a_pool_carries_its_stock_against_a_year_of_intake() -> void:
-	s.metrics["grain"] = 30.0
-	s.metrics["lord_civil"] = 70.0
-	s.metrics["strategic"] = 5.0
-	s.metrics["lord_strategic"] = 6.0
+	s.realm.grain = 30.0
+	s.realm.lord_civil = 70.0
+	s.realm.strategic = 5.0
+	s.realm.lord_strategic = 6.0
 	var g := Ledger.galaxy(data, s, {})
 	var months := int(data.bal("ledger_gauge_stock_months"))
 	var civ := _gauge(g.star("type:civil_goods"), "stock")

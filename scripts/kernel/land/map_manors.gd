@@ -122,15 +122,9 @@ static func province_shades(repo: DataRepository, levels: int) -> Dictionary:
 
 # ---- ownership --------------------------------------------------------------
 
-## The player's family: the crown. The player character's LIVE family name
-## (character creation may have renamed the house), else the setup's.
+## The royal house: the crown (GameState.family_name, set as the reign is founded).
 static func crown(state: GameState) -> String:
-	if state == null:
-		return ""
-	var you: Character = state.characters.get("you", null)
-	if you != null and you.family_name.strip_edges() != "":
-		return you.family_name.strip_edges()
-	return state.family_name.strip_edges()
+	return state.family_name if state != null else ""
 
 ## The house a manor belongs to when nobody has moved it: its province's —
 ## and when that is the royal house under the name it had before character
@@ -216,7 +210,7 @@ static func is_crowns(repo: DataRepository, state: GameState, cell_id: int) -> b
 static func in_players_realm(repo: DataRepository, state: GameState, cell_id: int) -> bool:
 	return state.land.realm_of(state.land.province_of(cell_id)) == repo.resolve_realm("player_realm")
 
-## A house the game knows: the crown, a bound family, a character's family,
+## A house the game knows: the crown, a bound family, the family of one of the people,
 ## or a province's default house.
 static func is_known_house(repo: DataRepository, state: GameState, family: String) -> bool:
 	if family == "":
@@ -226,8 +220,8 @@ static func is_known_house(repo: DataRepository, state: GameState, family: Strin
 	for province: String in repo.house_bindings:
 		if String(repo.house_bindings[province]) == family:
 			return true
-	for id in state.characters:
-		if (state.characters[id] as Character).family_name == family:
+	for list: Array[AuthoredPerson] in [repo.founding, repo.roles]:
+		if list.any(func(person: AuthoredPerson) -> bool: return person.family_name == family):
 			return true
 	for province: String in repo.provinces:
 		if MapProvince.house_name_of(repo, province) == family:
@@ -259,7 +253,7 @@ static func set_owner(repo: DataRepository, state: GameState, cell_id: int, fami
 	if not by_arms:
 		for town in Occupation.over(state, cell_id):
 			state.land.occupation_to_write(town).let_go_of(cell_id)
-	ChangeLog.add(state.manor_log, Change.Entry.of(state.tick, str(cell_id), ChangeLog.OWNER, reason).between(from, family))
+	state.country.log_manor(Change.Entry.of(state.tick, str(cell_id), ChangeLog.OWNER, reason).between(from, family))
 	# a war workshop's rate is the crown's order: it does not pass with the land
 	if family != crown(state):
 		ManorBuildings.forget_rate(state, cell_id)
@@ -407,10 +401,6 @@ static func weight_of(repo: DataRepository, cell_id: int) -> float:
 		c["weight"][cell_id] = area_of(repo, cell_id) * maxf(land_value_of(repo, cell_id), 0.01)
 	return c["weight"][cell_id]
 
-static func _ledger(repo: DataRepository, state: GameState, path: String) -> float:
-	var v: Variant = WorldFigures.value_of(repo, state, path)
-	return float(v) if v != null else 0.0
-
 ## --- Integer people -----------------------------------
 ## People are whole and sum exactly to their province — people_of and
 ## people_table are the only reading.
@@ -451,8 +441,8 @@ static func apportion(ids: Array, weights: PackedFloat64Array, total: int) -> Di
 	return out
 
 static func people_table(repo: DataRepository, state: GameState, province_code: String) -> Dictionary:
-	var rural := int(roundf(_ledger(repo, state, "economy.provinces.%s.rural_population" % province_code)))
-	var urban := int(roundf(_ledger(repo, state, "economy.provinces.%s.urban_population" % province_code)))
+	var rural := __folk_of(repo, state, province_code, "rural_population")
+	var urban := __folk_of(repo, state, province_code, "urban_population")
 	var key := "%d|%s|%d|%d|%d" % [repo.get_instance_id(), province_code, rural, urban,
 		0 if state == null else state.land.manors_revision]
 	var cache := _state_cache(state, "people")
@@ -480,8 +470,13 @@ static func people_by_field(repo: DataRepository, state: GameState, province_cod
 		if burg != "":
 			burg_cells.append(id)
 			burg_weights.append(float(repo.burgs[burg].population))
-	return {"rural_population": apportion(cells, weights, WorldFigures.whole(repo, state, WorldField.people_path(province_code, "rural_population"))),
-		"urban_population": apportion(burg_cells, burg_weights, WorldFigures.whole(repo, state, WorldField.people_path(province_code, "urban_population")))}
+	return {"rural_population": apportion(cells, weights, __folk_of(repo, state, province_code, "rural_population")),
+		"urban_population": apportion(burg_cells, burg_weights, __folk_of(repo, state, province_code, "urban_population"))}
+
+## The province's people of one kind (WorldField.PEOPLE), 0 where nothing says.
+static func __folk_of(repo: DataRepository, state: GameState, province_code: String, field: String) -> int:
+	return maxi(LandMap.land(repo, state).people_of(province_code, field), 0)
+
 
 ## A manor's people, whole. 0 for a cell that is no manor.
 static func people_of(repo: DataRepository, state: GameState, cell_id: int) -> int:
@@ -489,47 +484,6 @@ static func people_of(repo: DataRepository, state: GameState, cell_id: int) -> i
 	return 0 if province == "" else int(people_table(repo, state, province).get(cell_id, 0))
 
 # ---- price ------------------------------------------------------------------------
-
-## How a house feels about the crown, -100..100: its voice's opinion
-## (house_voice), 0 for a house with no voice at court (neither warm nor cold).
-static func house_opinion(repo: DataRepository, state: GameState, family: String) -> int:
-	var voice := house_voice(repo, state, family)
-	return 0 if voice == "" else state.characters[voice].opinion
-
-## The character whose opinion speaks for a house (house_voices), "" without one.
-static func house_voice(repo: DataRepository, state: GameState, family: String) -> String:
-	return String(house_voices(repo, state, [family]).get(family, ""))
-
-## Who speaks for each of `families`, family -> character id, the same before
-## and after a load: its councillor (the seats in the order of the seats table),
-## else its first member in the order of the roles table, else its member with
-## the first id; the dead speak for nobody, and a family without a voice has no
-## entry. Nothing here depends on the order of `state.council` or
-## `state.characters`. The court is read once for all of them and nothing is
-## kept, so an appointment is heard at once.
-static func house_voices(repo: DataRepository, state: GameState, families: Array) -> Dictionary:
-	var out := {}
-	for seat: String in repo.seats:
-		__let_speak(state, String(state.council.get(seat, "")), families, out)
-	for role in repo.roles:
-		if out.size() == families.size():
-			return out
-		__let_speak(state, role.id, families, out)
-	var first := {}
-	for id: String in state.characters:
-		var family: String = state.characters[id].family_name
-		if family in families and not out.has(family) and (not first.has(family) or id < String(first[family])) \
-				and not MilitaryIndex.is_dead(state, id):
-			first[family] = id
-	out.merge(first)
-	return out
-
-## Enters `id` as the voice of his family when it is asked for and has none.
-static func __let_speak(state: GameState, id: String, families: Array, out: Dictionary) -> void:
-	var c: Character = state.characters.get(id, null)
-	if c != null and c.family_name in families and not out.has(c.family_name) and not MilitaryIndex.is_dead(state, id):
-		out[c.family_name] = id
-
 
 ## A target's point in whole metres: a town's burg, a manor's cell centre.
 static func target_point_m(repo: DataRepository, kind: String, id: String) -> Vector2i:

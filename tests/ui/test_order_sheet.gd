@@ -16,13 +16,13 @@ func before_each() -> void:
 	__host = Play.host(data, RaidHost.ROLE_MAIN)
 	session.fixture(func(s: GameState) -> void:
 		SuiteData.summoned(data, s)
-		s.metrics["treasury"] = 1000
+		s.realm.treasury = 1000
 		for row in data.raid_hosts:
 			if row.host_code == __host:
 				EnemyAi.spawn(data, s, row)
-		EnemyMuster.ensure_depots(data, s)
+		EnemyMuster._ensure_depots(data, s)
 		HostIntent.turn(data, s, __host, EnemyHost.MODE_ADVANCE, "test")
-		s.sight.enemy_food_news.append(EnemyFoodNews.make(__host, s.absolute_day(), Sighting.SEEN, EnemyFood.AMPLE, EnemyHost.home_m(data, s, __host), "")))
+		s.sight.enemy_food_news.append(EnemyFoodNews._make(__host, s.absolute_day(), Sighting.SEEN, EnemyFood.AMPLE, EnemyHost.home_m(data, s, __host), "")))
 	session.clock.set_speed(0)
 	__panel = MapDetailPanel.create()
 	__panel.position = Vector2(10, 10)
@@ -90,11 +90,11 @@ func test_it_sends_the_one_chosen_and_the_price_is_what_it_said() -> void:
 	await __press(second)
 	assert_eq(sheet.get_node("%Choices").get_children().filter(func(c: Button) -> bool: return c.visible and c.button_pressed)
 		.map(func(c: Button) -> String: return c.get_meta("code")), [code])
-	var before := int(session.kernel.state.metrics["treasury"])
+	var before := int(session.kernel.state.realm.treasury)
 	var said: String = sheet.get_node("%Give").text
 	await __press(sheet.get_node("%Give"))
 	assert_eq(__marches(), [[code, __host]])
-	assert_string_contains(said, "%d gold" % (before - int(session.kernel.state.metrics["treasury"])))
+	assert_string_contains(said, "%d gold" % (before - int(session.kernel.state.realm.treasury)))
 	assert_false(sheet.visible)
 
 
@@ -162,9 +162,9 @@ func test_the_land_is_laid_waste_from_its_own_sheet() -> void:
 	assert_false(sheet.get_node("%Choice").visible, "nobody is to be chosen")
 	for fact in ["waste_forage", "waste_back", "waste_ride", "waste_yield", "waste_people", "waste_council"]:
 		assert_not_null(sheet.get_node("%Facts").get_node_or_null("Fact_" + fact), fact)
-	var before := int(session.kernel.state.metrics["treasury"])
+	var before := int(session.kernel.state.realm.treasury)
 	var said: String = sheet.get_node("%Give").text
 	await __press(sheet.get_node("%Give"))
 	assert_eq(session.kernel.state.post.couriers.map(func(c: Courier) -> String: return c.wastes()), [mine])
-	assert_string_contains(said, "%d gold" % (before - int(session.kernel.state.metrics["treasury"])))
+	assert_string_contains(said, "%d gold" % (before - int(session.kernel.state.realm.treasury)))
 	assert_false(sheet.visible)

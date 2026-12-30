@@ -1,7 +1,7 @@
 class_name BattleTacticChoice
 extends RefCounted
 ## Choosing the tactics of a field battle. Once in the stand-off, after the parley and on its day, each
-## commander picks for his unit (BattleTactics.choose). The day stops, and the player may pick others for
+## commander picks for his unit (BattleTactics._choose). The day stops, and the player may pick others for
 ## the crown's, with one hint of what the foe means to do. Then they are final: written
 ## to `battle.conduct.tactics` once a unit, and again only for a unit that joins later, by its own commander.
 ## A small force of the crown's (SmallForce) makes one choice of its own four for all its units instead,
@@ -11,7 +11,7 @@ const KIND := "tactics"
 ## The answer that takes every unit's own commander's pick. Any other answer names the tactic of each
 ## unit of the crown that has a choice, and the one foe it is to face where the player set one:
 ## "<unit>=<tactic>" or "<unit>=<tactic>@<foe>", joined by commas; of a small force it is one of
-## SmallForce.CHOICES.
+## SmallForce._CHOICES.
 const AS_PICKED := "commanders"
 ## Before either answer: the tactics stand so, and the rest of the battle is the commander's
 ## (Battle.Conduct.left_to_commander).
@@ -26,18 +26,18 @@ class Reply:
 
 
 ## The choice may be made now: a field battle's lines stand drawn up and have not closed.
-static func due(repo: DataRepository, state: GameState, battle: Battle) -> bool:
+static func _due(repo: DataRepository, state: GameState, battle: Battle) -> bool:
 	if not BattleDeployment.standoff_on(repo, battle) or battle.rounds != 0 or battle.ground.joined_day >= 0 \
 			or battle.flight.routed_side != "" or (battle.talk.rites != null and battle.talk.rites.pending != null):
 		return false
-	return BattleDeployment.drawn_up(repo, state, battle)
+	return BattleDeployment._drawn_up(repo, state, battle)
 
 
 ## Today's choice for `battle_id`: BLOCKED while the player has it, else
 ## NONE, with a tactic written for every unit that had none.
 static func offer(repo: DataRepository, state: GameState, battle_id: int) -> Progress:
 	var battle := Battle.edit_of(state, battle_id)
-	if battle == null or battle.town != "" or not (battle.conduct.tactics != null or due(repo, state, battle)):
+	if battle == null or battle.town != "" or not (battle.conduct.tactics != null or _due(repo, state, battle)):
 		return Progress.new(Progress.NONE)
 	if battle.conduct.tactics == null:
 		battle.conduct.tactics = {}
@@ -108,7 +108,7 @@ static func __choose_for_force(repo: DataRepository, state: GameState, battle: B
 		return Reply.new(DecisionReply.INVALID, offered[0].reason)
 	battle.conduct.left_to_commander = choice.begins_with(LEAVE)   # before a break-out writes the battle's record
 	var out := Reply.new()
-	out.events = SmallForceFate.take(repo, state, battle, chosen)
+	out.events = SmallForceFate._take(repo, state, battle, chosen)
 	return out
 
 
@@ -129,7 +129,7 @@ static func crown_units(repo: DataRepository, state: GameState, battle: Battle) 
 static func foes_to_face(battle: Battle, code: String) -> Array[String]:
 	var out: Array[String] = []
 	var side := "def" if code in battle.att.units else "att"
-	for file in BattleCells.FILES.size():
+	for file in BattleCells._FILES.size():
 		var foe := BattleLines.holder(battle, side, BattleCells.FRONT, file - 1)
 		if foe != "":
 			out.append(foe)
@@ -142,7 +142,7 @@ static func options(repo: DataRepository, state: GameState, battle: Battle, code
 	var out := __of_its_arm(repo, state, battle, code, DevMode.on and state.regiments.has(code))
 	if SmallForce.asked(repo, state, battle):
 		for option in out:
-			option.reason = SmallForce.formation_refusal(repo, SmallForce.men(repo, state, battle, BattleParley.crown_side(state, battle)))
+			option.reason = SmallForce._formation_refusal(repo, SmallForce._men(repo, state, battle, BattleParley.crown_side(state, battle)))
 	return out
 
 
@@ -151,7 +151,7 @@ static func __of_its_arm(repo: DataRepository, state: GameState, battle: Battle,
 	var out: Array[DecisionView.TacticOption] = []
 	var realm := ArmySystem.realm_of(repo, code, state)
 	var legal := BattleRules.legal_actions(repo, state, battle.id, Battle.side_of(battle, code), code)
-	for tactic: String in BattleTactics.of_arm(repo, BattleTacticUse.arm_of(repo, state, code)):
+	for tactic: String in BattleTactics._of_arm(repo, BattleTacticUse.arm_of(repo, state, code)):
 		var reason := Msg.ok()
 		var rule := repo.battle_tactics[tactic]
 		if rule.needs_axis != "" and not all and DevelopmentSystem.tier(state, realm, rule.needs_axis) < rule.needs_tier:
@@ -174,7 +174,7 @@ static func pick(repo: DataRepository, state: GameState, battle: Battle, code: S
 		if Msg.is_ok(row.reason):
 			offered.append(row.tactic)
 	var stance := BattleOrders.kind(battle, Battle.side_of(battle, code))
-	return BattleTactics.choose(repo, offered, __faced_arms(repo, state, battle, code),
+	return BattleTactics._choose(repo, offered, __faced_arms(repo, state, battle, code),
 		__stat(state, UnitRoster.commander_of(state, code), "boldness"), stance)
 
 
@@ -210,15 +210,15 @@ static func __draw_hint(repo: DataRepository, state: GameState, battle: Battle) 
 	for foe: String in __front(battle, "def" if crown == "att" else "att"):
 		if battle.conduct.tactics.has(foe) and (unit == "" or ArmySystem.fit_count(repo, state, foe) > ArmySystem.fit_count(repo, state, unit)):
 			unit = foe
-	if unit == "" or not state.characters.get(by) is Character:
+	if unit == "" or not state.people.characters.get(by) is Character:
 		return
-	var martial := int((state.characters[by] as Character).skills.get("sk_martial", 50))
+	var martial := int((state.people.characters[by] as Character).skills.get("sk_martial", 50))
 	var spied := SpySystem.reported_near(repo, state, battle.at())
-	var right := state.rng.randi_range(0, 999) < BattleTactics.hint_permille(repo, martial, spied)
-	battle.conduct.hint = Battle.Hint.from_dict({"by": by, "unit": unit, "sure": BattleTactics.hint_sureness(repo, martial),
-		"tactic": BattleTactics.hinted(repo, battle.conduct.tactics[unit], right, state.rng.randi_range(0, 999))})
+	var right := state.rng.randi_range(0, 999) < BattleTactics._hint_permille(repo, martial, spied)
+	battle.conduct.hint = Battle.Hint.from_dict({"by": by, "unit": unit, "sure": BattleTactics._hint_sureness(repo, martial),
+		"tactic": BattleTactics._hinted(repo, battle.conduct.tactics[unit], right, state.rng.randi_range(0, 999))})
 
 
 static func __stat(state: GameState, person: String, key: String) -> int:
-	var character: Character = state.characters.get(person) as Character
+	var character: Character = state.people.characters.get(person) as Character
 	return int(character.attributes.get(key, 50)) if character != null else 50

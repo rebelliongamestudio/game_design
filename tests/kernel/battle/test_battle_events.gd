@@ -11,9 +11,10 @@ func _fixture() -> Dictionary:
 	var foe := String(state.foes.keys()[0])
 	var battle := Battle.from_dict({"id": 430, "att": {"units": [code]}, "def": {"units": [foe]}, "rounds": 1,
 		"place_x_m": 0, "place_y_m": 0})
-	state.battles.assign([battle])
+	Battle.take_off(state, Battle.ids(state))
+	state.battle.add_battle(battle)
 	Regiment.edit_of(state, code).morale = 35
-	state.metrics.treasury = 100.0
+	state.realm.treasury = 100.0
 	return {"repo": repo, "state": state, "battle": battle, "code": code}
 
 ## A field battle after its first round: the crown's foot and its horse in their cells, both with
@@ -22,8 +23,8 @@ func _nobles_in_line() -> Dictionary:
 	var f := Drawn.draw_up(Drawn.field(SuiteData.repo(), 4302, ["infantry", "cavalry"], ["infantry", "infantry"], 600))
 	f["code"] = f.att[1]
 	for code: String in f.att:
-		for id: String in f.state.military_rosters[code].cohort_ids:
-			(StateRecord.edit(f.state.military_cohorts, id) as MilitaryCohort).identity = "noble"
+		for id: String in f.state.force.military_rosters[code].cohort_ids:
+			f.state.force.cohort_to_write(id).identity = "noble"
 	f.battle.rounds = 1
 	_only(f, "ev_32")
 	return f
@@ -38,58 +39,48 @@ func _fighting_day(state: GameState) -> DayResolution:
 	return tx
 
 func test_event_is_saved_and_reward_is_once() -> void:
-	var api: GDScript = load("res://scripts/kernel/battle/battle_events.gd")
-	assert_not_null(api)
-	if api == null:
-		return
 	var f := _fixture()
 	_leave(f, "ev_31")
 	f.repo.battle_events.ev_31.chance_permille = 1000
 	f.repo.battle_events.ev_31.weight = 100
 	var expected_rng := Rng.from_dict(f.state.rng.to_dict())
 	var draw := expected_rng.randi_range(0, 99999)
-	var event: Dictionary = api.offer(f.repo, f.state, 430).decision
+	var event: Dictionary = BattleEvents.offer(f.repo, f.state, 430).decision
 	assert_eq(event.event_id, "ev_31")
 	assert_eq(int(event.draw), draw)
 	assert_eq(int(BattleEvent.find(f.state, event.token).draw), draw)
 	assert_eq(int(f.battle.happenings.event_checks[str(f.state.absolute_day())].draw), draw)
 	assert_eq(f.state.rng.to_dict(), expected_rng.to_dict(), "one opportunity consumes exactly one shared-stream draw")
 	var rng: Dictionary = f.state.rng.to_dict()
-	assert_eq(api.offer(f.repo, f.state, 430).decision, event)
+	assert_eq(BattleEvents.offer(f.repo, f.state, 430).decision, event)
 	assert_eq(f.state.rng.to_dict(), rng)
 	var restored := SuiteData.reloaded(f.state)
-	assert_eq(api.offer(f.repo, restored, 430).decision, event)
+	assert_eq(BattleEvents.offer(f.repo, restored, 430).decision, event)
 	assert_eq(restored.rng.to_dict(), rng, "JSON replay consumes no additional opportunity draw")
-	var result: BattleEvents.Reply = api.choose(f.repo, restored, event.token, "rally")
+	var result: BattleEvents.Reply = BattleEvents.choose(f.repo, restored, event.token, "rally")
 	assert_eq(result.status, "accepted")
 	assert_eq(restored.regiments[f.code].morale, 43)
-	assert_eq(int(restored.metrics.treasury), 93)
-	assert_eq(api.choose(f.repo, restored, event.token, "rally").status, "duplicate")
-	assert_eq(int(restored.metrics.treasury), 93)
+	assert_eq(int(restored.realm.treasury), 93)
+	assert_eq(BattleEvents.choose(f.repo, restored, event.token, "rally").status, "duplicate")
+	assert_eq(int(restored.realm.treasury), 93)
 	assert_eq(restored.rng.to_dict(), rng, "reward and duplicate receipt consume no extra draw")
 
 func test_invalid_choice_keeps_event_and_legal_fallback() -> void:
-	var api: GDScript = load("res://scripts/kernel/battle/battle_events.gd")
-	if api == null:
-		return
 	var f := _fixture()
 	_leave(f, "ev_31")
 	f.repo.battle_events.ev_31.chance_permille = 1000
-	var event: Dictionary = api.offer(f.repo, f.state, 430).decision
-	f.state.metrics.treasury = 0.0
-	assert_eq(api.choose(f.repo, f.state, event.token, "rally").status, "invalid")
+	var event: Dictionary = BattleEvents.offer(f.repo, f.state, 430).decision
+	f.state.realm.treasury = 0.0
+	assert_eq(BattleEvents.choose(f.repo, f.state, event.token, "rally").status, "invalid")
 	assert_eq(BattleEvent.find(f.state, event.token).selected, "")
-	assert_eq(api.choose(f.repo, f.state, event.token, "contract").status, "accepted")
+	assert_eq(BattleEvents.choose(f.repo, f.state, event.token, "contract").status, "accepted")
 
 func test_no_trigger_and_no_event_do_not_reroll() -> void:
-	var api: GDScript = load("res://scripts/kernel/battle/battle_events.gd")
-	if api == null:
-		return
 	var f := _fixture()
 	_leave(f, "ev_36")
-	assert_eq(api.offer(f.repo, f.state, 430).status, "none")
+	assert_eq(BattleEvents.offer(f.repo, f.state, 430).status, "none")
 	var rng: Dictionary = f.state.rng.to_dict()
-	assert_eq(api.offer(f.repo, f.state, 430).status, "none")
+	assert_eq(BattleEvents.offer(f.repo, f.state, 430).status, "none")
 	assert_eq(f.state.rng.to_dict(), rng)
 
 ## The table keeps `id` alone.
@@ -107,12 +98,11 @@ func test_reward_respects_reservations_and_reports_actual_clamp() -> void:
 	var f := _fixture()
 	_only(f, "ev_31")
 	var event: Dictionary = BattleEvents.offer(f.repo, f.state, 430).decision
-	f.state.metrics.treasury = 10.0
-	f.state.battle_orders.append(BattleOrder.new(BattleOrder.Request.new("test")))
-	BattleOrder.find(f.state, "test").reserved_gold = 4
+	f.state.realm.treasury = 10.0
+	Purses.set_aside(f.state, "a promise", 4)
 	assert_eq(Purses.available_gold(f.state), 6)
 	assert_eq(BattleEvents.choose(f.repo, f.state, event.token, "rally").status, "invalid")
-	f.state.battle_orders.clear()
+	Purses.let_go(f.state, "a promise")
 	Regiment.edit_of(f.state, f.code).morale = 96
 	var result := BattleEvents.choose(f.repo, f.state, event.token, "rally")
 	assert_eq(result.status, "accepted")
@@ -133,7 +123,7 @@ func test_the_nobles_who_ask_to_charge_are_horse_in_their_line() -> void:
 			"its tactic is given":  # it keeps to it, so nobody could let them charge
 				g.battle.conduct.tactics = {g.code: "strike_flank"}
 			"a truce is agreed":
-				g.battle.talk.parley = ParleyTerms.from_dict({"agreed": {"ceasefire": {"policy": "protect"}}, "parties": Battle.members_of(g.battle).to_dict()})
+				g.battle.talk.parley = ParleyTerms.from_dict({"agreed": {"ceasefire": {"policy": "protect"}}, "parties": Battle._members_of(g.battle).to_dict()})
 		assert_eq(BattleEvents.offer(g.repo, g.state, Drawn.ID).status, "none", change)
 
 func test_a_battle_has_two_events_at_most_three_rounds_apart() -> void:
@@ -153,12 +143,12 @@ func test_a_battle_has_two_events_at_most_three_rounds_apart() -> void:
 
 func test_bold_commander_obeys_law_and_hidden_enemy_changes_are_inert() -> void:
 	var f := _nobles_in_line()
-	var commander := String(f.state.characters.keys()[0])
-	UnitRoster.edit_of(f.state, f.code).commander_id = commander
-	var person: Character = f.state.characters[commander]
+	var commander := String(f.state.people.characters.keys()[0])
+	f.state.force.roster_to_write(f.code).commander_id = commander
+	var person: Character = f.state.people.characters[commander]
 	person.attributes.boldness = 100
 	var battle: Battle = f.battle
-	battle.talk.parley = ParleyTerms.from_dict({"agreed": {"tactics": {"policy": "restrained"}}, "parties": Battle.members_of(battle).to_dict()})
+	battle.talk.parley = ParleyTerms.from_dict({"agreed": {"tactics": {"policy": "restrained"}}, "parties": Battle._members_of(battle).to_dict()})
 	var event := BattleEvent.from_dict({"token": "hand", "battle_id": Drawn.ID, "event_id": "ev_32", "side": "att", "unit": f.code, "commander_id": commander})
 	assert_eq(BattleEvents.commander_choice(f.repo, f.state, event), "organize")
 	battle.talk.parley = null
@@ -199,7 +189,7 @@ func test_local_decision_revalidates_before_consuming_day_token() -> void:
 	f.state.day_resolution = _fighting_day(f.state)
 	f.state.day_resolution.pending_decision = event
 	var engine := TickEngine.new(f.repo)
-	f.state.metrics.treasury = 0.0
+	f.state.realm.treasury = 0.0
 	assert_eq(engine.resolve_decision(f.state, event.token, "rally").status, "invalid")
 	assert_false(event.token in f.state.day_resolution.consumed_tokens)
 	assert_eq(engine.resolve_decision(f.state, event.token, "contract").status, "accepted")
@@ -216,11 +206,11 @@ func test_nobody_reinforces_on_the_day_of_contact() -> void:
 	f.battle.rounds = 0
 	var others: Array = f.state.regiments.keys().filter(func(code: String) -> bool:
 		return code != f.code and ArmySystem.fit_count(f.repo, f.state, code) > 0)
-	assert_true(BattleContacts.join(f.repo, f.state, 430, others[0], "att"))
+	assert_true(BattleContacts._join(f.repo, f.state, 430, others[0], "att"))
 	assert_eq(BattleEvents.offer(f.repo, f.state, 430).status, "none")
 	assert_eq(f.battle.happenings.event_reinforcements, [])
 	f.battle.rounds = 1
-	assert_true(BattleContacts.join(f.repo, f.state, 430, others[1], "att"))
+	assert_true(BattleContacts._join(f.repo, f.state, 430, others[1], "att"))
 	assert_eq(f.battle.happenings.event_reinforcements, [others[1]])
 
 
@@ -237,7 +227,7 @@ func test_a_joiner_kept_in_reserve_holds_until_it_is_committed() -> void:
 			break
 	assert_ne(other, "")
 	f.battle.start_day = f.state.absolute_day() - 1
-	assert_true(BattleContacts.join(f.repo, f.state, 430, other, "att"))
+	assert_true(BattleContacts._join(f.repo, f.state, 430, other, "att"))
 	assert_eq(f.battle.happenings.reinforcement_evidence[0].unit, other)
 	var event: Dictionary = BattleEvents.offer(f.repo, f.state, 430).decision
 	assert_eq(event.unit, other)
@@ -261,20 +251,20 @@ func test_event_factor_hand_calculation_and_expiry() -> void:
 	var f := _fixture()
 	f.battle.happenings.event_modifiers.clear()
 	StateRecord.load_list([{"unit": f.code, "token": "event-one", "until_day": f.state.absolute_day(), "permille": 1100, "exposure_permille": 1000, "reason": "An event reinforces the line."}], f.battle.happenings.event_modifiers)
-	var factors := BattleEvents.factors(f.state, f.battle, f.code)
+	var factors := BattleEvents._factors(f.state, f.battle, f.code)
 	for factor: Dictionary in factors:
 		factor.min_permille = 0
 		factor.max_permille = 3000
-	assert_eq(BattleStrength.combine(630, factors).power, 693)
+	assert_eq(BattleStrength._combine(630, factors).power, 693)
 	factors.append({"source": "order", "category": "action", "permille": 900, "min_permille": 0, "max_permille": 3000, "reason": "An order diverts the same action category."})
-	assert_eq(BattleStrength.combine(630, factors).power, 630)
+	assert_eq(BattleStrength._combine(630, factors).power, 630)
 	f.state.day += 1
-	assert_eq(BattleEvents.factors(f.state, f.battle, f.code), [])
+	assert_eq(BattleEvents._factors(f.state, f.battle, f.code), [])
 
 func test_wounded_delay_uses_real_march_gate() -> void:
 	var f := _fixture()
 	_only(f, "ev_34")
-	var cohort := StateRecord.edit(f.state.military_cohorts, f.state.military_rosters[f.code].cohort_ids[0]) as MilitaryCohort
+	var cohort: MilitaryCohort = f.state.force.cohort_to_write(f.state.force.military_rosters[f.code].cohort_ids[0])
 	cohort.fit -= 1
 	cohort.wounded += 1
 	f.battle.att.order = Battle.Order.new("retreat")
@@ -300,12 +290,12 @@ func test_abandoned_food_has_single_source_and_collection_conserves_it() -> void
 	var at := Units.at_m(f.repo, f.state, foe)
 	Regiment.edit_of(f.state, f.code).x_m = at.x
 	Regiment.edit_of(f.state, f.code).y_m = at.y
-	assert_true(BattleRetreat.start_retreat(f.repo, f.state, foe, f.battle))
+	assert_true(BattleRetreat._start_retreat(f.repo, f.state, foe, f.battle))
 	assert_eq(source.supplies, 75)
 	var caches: Dictionary = f.battle.flight.abandoned_supplies
 	var key := String(caches.keys()[0])
 	assert_eq(int(caches[key].amount), 25)
-	BattleRetreat.start_retreat(f.repo, f.state, foe, f.battle)
+	BattleRetreat._start_retreat(f.repo, f.state, foe, f.battle)
 	assert_eq(int(caches[key].amount), 25, "retreat replay creates no second cache")
 	var capacity := ArmyStores.max_units(f.repo, ArmyStores.supply_use(f.repo, Units.row(f.repo, f.code, f.state), f.state))
 	Regiment.edit_of(f.state, f.code).supplies = capacity - 20
@@ -334,7 +324,7 @@ func test_capture_revalidates_access_and_protected_withdrawal() -> void:
 	Regiment.edit_of(f.state, f.code).x_m = 0
 	Regiment.edit_of(f.state, f.code).y_m = 0
 	var event: Dictionary = BattleEvents.offer(f.repo, f.state, 430).decision
-	f.battle.talk.parley = ParleyTerms.from_dict({"agreed": {"safe_withdrawal": {"policy": "protect"}}, "parties": Battle.members_of(f.battle).to_dict()})
+	f.battle.talk.parley = ParleyTerms.from_dict({"agreed": {"safe_withdrawal": {"policy": "protect"}}, "parties": Battle._members_of(f.battle).to_dict()})
 	assert_eq(BattleEvents.choose(f.repo, f.state, event.token, "collect").status, "invalid")
 	assert_eq(int(f.battle.flight.abandoned_supplies.cache.amount), 25)
 	# A lawful report/leave choice must remain available if seizure becomes barred.
@@ -358,10 +348,10 @@ func test_each_battle_is_reported_at_once_in_its_own_letter() -> void:
 			"att": [f.code], "def": [f.battle.def.units[0]], "unit": f.code, "town": "", "place_x_m": 120000, "place_y_m": id - 430})
 		fights.append({"kind": "break", "battle_id": id, "codes": [f.code], "att": [f.code], "def": [f.battle.def.units[0]],
 			"town": "", "place_x_m": 120000, "place_y_m": id - 430})
-	BattleLetters.route(f.repo, state, BattleNews.of_rows(fights), [], [])
+	BattleLetters.route(f.repo, state, BattleNews._of_rows(fights), [], [])
 	assert_eq(state.post.couriers.size(), 0, "nobody rides with them")
 	assert_eq(state.post.missives.map(func(m: Missive) -> int: return m.battle.battle_id), [430, 431])
-	assert_eq(state.battle_reports.map(func(r: KingReport) -> int: return r.battle_id), [430, 431])
+	assert_eq(state.letters.battle_reports.map(func(r: KingReport) -> int: return r.battle_id), [430, 431])
 	for id: int in [430, 431]:
 		assert_eq(BattleEvent.find(state, "test-report-%d" % id).received_day, state.absolute_day())
 	for letter in state.post.missives:
@@ -379,10 +369,10 @@ func test_a_day_whose_events_carry_no_place_is_reported_from_the_battle() -> voi
 		f.battle.town = ""
 		f.battle.spot = Battle.Spot.new(Vector2i(480000, 310000))
 		if over:
-			state.battle_records.append(BattleRecord.from_dict(f.battle.to_dict()))
-			state.battle_records[0].battle_id = 430
-			state.battles.clear()
-		BattleLetters.route(f.repo, state, BattleNews.of_rows([{"kind": "join", "battle_id": 430, "side": "att", "code": f.code},
+			state.battle.add_record(BattleRecord.from_dict(f.battle.to_dict()))
+			state.battle.battle_records[0].battle_id = 430
+			Battle.take_off(state, Battle.ids(state))
+		BattleLetters.route(f.repo, state, BattleNews._of_rows([{"kind": "join", "battle_id": 430, "side": "att", "code": f.code},
 			{"kind": "break", "battle_id": 430, "codes": [f.code]}]), [], [])
 		assert_eq(state.post.missives.size(), 1)
 		if state.post.missives.is_empty():
@@ -407,7 +397,7 @@ func test_failed_round_retry_keeps_one_event_and_one_paid_receipt() -> void:
 	Drawn.stand(f.state, f.code, Vector2i(11550, 10000))
 	Drawn.stand(f.state, foe, Vector2i(8450, 10000))
 	BattleFormation.ensure(f.battle)
-	BattleDeployment.choose_ground(f.repo, f.state, f.battle)
+	BattleDeployment._choose_ground(f.repo, f.state, f.battle)
 	BattleDeployment.deploy_day(f.repo, f.state, f.battle)
 	assert_eq(BattleEngagement.pairs(f.repo, f.state, f.battle).size(), 1)
 	f.state.day_resolution = _fighting_day(f.state)
@@ -422,26 +412,26 @@ func test_failed_round_retry_keeps_one_event_and_one_paid_receipt() -> void:
 	assert_eq(engine.resolve_day(f.state).status, "error")
 	assert_eq(SaveLoad.state_hash(f.state), once)
 	assert_eq(f.state.day_resolution.journal.battles.size(), 1)
-	assert_eq(int(f.state.metrics.treasury), 93)
+	assert_eq(int(f.state.realm.treasury), 93)
 
 func test_newly_affordable_choice_revalidates_without_partial_consumption() -> void:
 	var f := _fixture()
 	_only(f, "ev_31")
-	f.state.metrics.treasury = 0.0
+	f.state.realm.treasury = 0.0
 	var event: Dictionary = BattleEvents.offer(f.repo, f.state, 430).decision
 	assert_false("rally" in event.choices)
 	f.state.day_resolution = _fighting_day(f.state)
 	f.state.day_resolution.pending_decision = event
-	f.state.metrics.treasury = 100.0
+	f.state.realm.treasury = 100.0
 	var engine := TickEngine.new(f.repo)
 	assert_eq(engine.resolve_decision(f.state, event.token, "rally").status, "accepted")
 	assert_true(event.token in f.state.day_resolution.consumed_tokens)
-	assert_eq(int(f.state.metrics.treasury), 93)
+	assert_eq(int(f.state.realm.treasury), 93)
 
 func test_commander_score_hand_values_and_stable_choice_tie() -> void:
 	var f := _fixture()
-	var commander := String(f.state.military_rosters[f.code].commander_id)
-	var person: Character = f.state.characters[commander]
+	var commander := String(f.state.force.military_rosters[f.code].commander_id)
+	var person: Character = f.state.people.characters[commander]
 	person.attributes.boldness = 10
 	person.attributes.compassion = 0
 	person.skills.sk_martial = 5
@@ -466,7 +456,7 @@ func test_charge_exposure_hand_calculation_and_protection() -> void:
 	f.battle.att.order = Battle.Order.new("retreat")
 	f.battle.def.order = Battle.Order.new("attack")
 	assert_eq(Drawn.context(f, code).loss_permille, 1725, "1500 * 1150 / 1000, as he is pursued")
-	f.battle.talk.parley = ParleyTerms.from_dict({"agreed": {"safe_withdrawal": {"policy": "protect"}}, "parties": Battle.members_of(f.battle).to_dict()})
+	f.battle.talk.parley = ParleyTerms.from_dict({"agreed": {"safe_withdrawal": {"policy": "protect"}}, "parties": Battle._members_of(f.battle).to_dict()})
 	assert_null(Drawn.pair_of(f, code), "Exposure cannot revive casualties forbidden by safe withdrawal")
 
 func test_missing_or_captured_target_has_contextual_zero_cost_report_fallback() -> void:
@@ -479,7 +469,7 @@ func test_missing_or_captured_target_has_contextual_zero_cost_report_fallback() 
 		match change:
 			"removed": f.state.regiments.erase(f.code)
 			"captured": Regiment.edit_of(f.state, f.code).tie.captured = true
-			"battle_ended": f.state.battles.clear()
+			"battle_ended": Battle.take_off(f.state, Battle.ids(f.state))
 		var options := BattleEvents.choices_for(f.repo, f.state, BattleEvent.find(f.state, event.token))
 		var legal: Array = options.filter(func(option: DecisionView.Option) -> bool: return option.legal)
 		assert_eq(options.size(), 1, change + " projects only the terminal report")
@@ -487,9 +477,9 @@ func test_missing_or_captured_target_has_contextual_zero_cost_report_fallback() 
 		assert_eq(legal[0].id, "report", change)
 		var engine := TickEngine.new(f.repo)
 		assert_eq(engine.resolve_decision(f.state, event.token, "rally").status, "invalid")
-		assert_eq(int(f.state.metrics.treasury), 100)
+		assert_eq(int(f.state.realm.treasury), 100)
 		assert_eq(engine.resolve_decision(f.state, event.token, "report").status, "accepted")
-		assert_eq(int(f.state.metrics.treasury), 100)
+		assert_eq(int(f.state.realm.treasury), 100)
 		assert_eq(BattleEvent.find(f.state, event.token).receipt.effects[0].cancelled, true)
 		assert_true(event.token in f.state.day_resolution.consumed_tokens)
 
@@ -499,7 +489,7 @@ func test_local_charge_law_revoked_keeps_ordered_safe_fallback() -> void:
 	f.battle.def.order = null
 	var event: Dictionary = BattleEvents.offer(f.repo, f.state, Drawn.ID).decision
 	assert_true("charge" in event.choices)
-	f.battle.talk.parley = ParleyTerms.from_dict({"agreed": {"ceasefire": {"policy": "protect"}}, "parties": Battle.members_of(f.battle).to_dict()})
+	f.battle.talk.parley = ParleyTerms.from_dict({"agreed": {"ceasefire": {"policy": "protect"}}, "parties": Battle._members_of(f.battle).to_dict()})
 	assert_eq(BattleEvents.choose(f.repo, f.state, event.token, "charge").status, "invalid")
 	assert_eq(BattleEvents.choose(f.repo, f.state, event.token, "organize").status, "accepted")
 	assert_eq(BattleOrders.kind(f.battle, "att"), "hold")
@@ -544,7 +534,7 @@ func test_noble_charge_cannot_resume_a_routed_line_and_fallback_preserves_retrea
 	f.battle.def.order = null
 	Regiment.edit_of(f.state, f.code).tie.battle_retreat = true
 	var warrant := BattleOrder.Request.new("routed-charge", Drawn.ID, "att", "attack", 0, {"regiment": f.code})
-	var refusal := BattleOrders.refusal(f.repo, f.state, warrant)
+	var refusal := BattleOrders._refusal(f.repo, f.state, warrant)
 	assert_eq(refusal, Msg.make("order.refused.warrant_side_broken"))
 	var options := BattleEvents.choices_for(f.repo, f.state, BattleEvent.find(f.state, event.token))
 	var charge: DecisionView.Option = options.filter(func(option: DecisionView.Option) -> bool: return option.id == "charge")[0]

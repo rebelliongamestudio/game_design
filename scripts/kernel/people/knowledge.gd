@@ -11,8 +11,8 @@ static func init_from_data(data: DataRepository, state: GameState) -> Dictionary
 	var out: Dictionary[String, KnownFact] = {}
 	for row: AuthoredFact in data.facts:
 		var fact := KnownFact.new(row.kind, Statement.new(row.claim_type, row.subject, row.text, row.truth))
-		for id: String in state.characters.keys() if row.everyone else row.knowers:
-			if state.characters.has(id):
+		for id: String in state.people.characters.keys() if row.everyone else row.knowers:
+			if state.people.characters.has(id):
 				fact.learn(id, float(row.base_credibility))
 		out[row.fact_code] = fact
 	return out

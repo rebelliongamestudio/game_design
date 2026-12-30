@@ -35,7 +35,7 @@ func _initialize() -> void:
 		for foes: int in enemies:
 			var pressed := foes > OURS * 2
 			var line := "  against %4d" % foes
-			for choice: String in ["eight"] + (SmallForce.DESPERATE if pressed else [SmallForce.HARRY, SmallForce.NIGHT_RAID] as Array[String]):
+			for choice: String in ["eight"] + (SmallForce._DESPERATE if pressed else [SmallForce._HARRY, SmallForce.NIGHT_RAID] as Array[String]):
 				line += "   %-10s %3.0f /%4.0f /%4.0f /%5.1f" % ([choice] + __mean(choice, foes, LEADERS[leader], seeds))
 			print(line)
 	quit()
@@ -66,18 +66,18 @@ func __battle(choice: String, foes: int, skill: int, number: int) -> Array:
 		f.battle.att = f.battle.def
 		f.battle.def = came
 	for day: int in 4:
-		if BattleTacticChoice.due(f.repo, f.state, f.battle):
+		if BattleTacticChoice._due(f.repo, f.state, f.battle):
 			break
 		Drawn.next_day(f)
 	var crown := BattleParley.crown_side(f.state, f.battle)
 	var leader := __leader(f, skill)
 	f.battle.side(crown).commander = leader
-	var foot := BattleTactics.of_arm(f.repo, BattleTactics.FOOT)
+	var foot := BattleTactics._of_arm(f.repo, BattleTactics._FOOT)
 	f.battle.conduct.tactics = {f.def[0]: foot[number / 2 % foot.size()]}
 	if choice == "eight":
-		f.battle.conduct.tactics[f.att[0]] = BattleTactics.choose(f.repo, foot, [BattleTactics.FOOT] as Array[String], skill, BattleOrders.kind(f.battle, crown))
+		f.battle.conduct.tactics[f.att[0]] = BattleTactics._choose(f.repo, foot, [BattleTactics._FOOT] as Array[String], skill, BattleOrders.kind(f.battle, crown))
 	else:
-		SmallForceFate.take(f.repo, f.state, f.battle, choice)
+		SmallForceFate._take(f.repo, f.state, f.battle, choice)
 	for day: int in DAYS:
 		if Battle.by_id(f.state, Drawn.ID) == null:
 			break
@@ -91,9 +91,9 @@ func __battle(choice: String, foes: int, skill: int, number: int) -> Array:
 
 
 func __leader(f: Dictionary, skill: int) -> String:
-	var ids: Array = f.state.characters.keys().filter(func(id: String) -> bool: return id != "you")
+	var ids: Array = f.state.people.characters.keys().filter(func(id: String) -> bool: return id != "you")
 	ids.sort()
-	var man: Character = f.state.characters[ids[0]]
+	var man := Character.edit_of(f.state, ids[0])
 	man.skills["sk_martial"] = skill
 	man.attributes["boldness"] = skill
 	return ids[0]

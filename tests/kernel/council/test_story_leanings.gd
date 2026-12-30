@@ -115,7 +115,7 @@ func test_the_same_deed_by_another_way_is_on_the_same_side() -> void:
 
 func test_the_chaplain_speaks_for_feeding_the_hungry() -> void:
 	var state := SuiteData.campaign(data, 42)
-	state.court.open_event(PendingEvent.of("c0_07"))
+	state.court.open_event(PendingEvent._of("c0_07"))
 	state.court.pending_event.offer("lend")
 	EventSystem.new(data).apply_choice("lend", state)
 	assert_eq([state.court.debate.favours, state.court.debate.opposes, state.court.debate.axis], [CHAPLAIN, MARSHAL, "tax_incidence"])

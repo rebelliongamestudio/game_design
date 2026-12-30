@@ -13,7 +13,7 @@ func before_each() -> void:
 	s = SuiteData.summoned(repo, SuiteData.campaign(repo, 42))
 	actions = ActionSystem.new(repo)
 	engine = TickEngine.new(repo)
-	s.metrics["treasury"] = 1000.0
+	s.realm.treasury = 1000.0
 
 func _land() -> String:
 	var codes: Array = s.regiments.keys()
@@ -86,11 +86,11 @@ func test_a_unit_in_a_battle_takes_its_supply_load_without_a_courier() -> void:
 	Play.in_battle(s, [code])
 	var req := ActionRequest.make("SUPPLY_CARRY_SET", {"regiment": code, "days": 30})
 	assert_eq(actions.validate(req, s), Msg.ok())
-	var before := float(s.metrics["treasury"])
+	var before := s.realm.treasury
 	actions.execute(req, s)
 	assert_eq(ArmyStores.carry_of(repo, s.regiments[code]), 30)
 	assert_true(s.post.couriers.is_empty())
-	assert_eq(before - float(s.metrics["treasury"]), OrderCost.gold_of(repo, "SUPPLY_CARRY_SET"))
+	assert_eq(before - s.realm.treasury, OrderCost.gold_of(repo, "SUPPLY_CARRY_SET"))
 
 func test_the_supply_order_of_a_unit_in_a_battle_starts_its_line_at_once() -> void:
 	var code := ""
@@ -116,12 +116,12 @@ func test_the_supply_order_of_a_unit_in_a_battle_starts_its_line_at_once() -> vo
 	var req := ActionRequest.make("SUPPLY_POINT_SET", {"regiment": code, "town": town,
 		"rate": 1000, "with_column": true})
 	assert_eq(actions.validate(req, s), Msg.ok())
-	var before := float(s.metrics["treasury"])
+	var before := s.realm.treasury
 	actions.execute(req, s)
 	assert_true(s.post.couriers.is_empty())
 	assert_eq(String(SupplyLines.line(s, code).state), SupplyLines.RIDING)
 	assert_eq(String(SupplyLines.line(s, code).town), town)
-	assert_eq(before - float(s.metrics["treasury"]), OrderCost.gold_of(repo, "SUPPLY_POINT_SET"))
+	assert_eq(before - s.realm.treasury, OrderCost.gold_of(repo, "SUPPLY_POINT_SET"))
 
 func test_clear_ends_the_line_when_its_courier_reaches_the_town() -> void:
 	var code := _land()
@@ -223,10 +223,10 @@ func test_a_town_bound_courier_is_named_by_its_town() -> void:
 	assert_eq(Words.text(NameAnswers.of(repo, s), CourierCard.card(repo, s, c.id).fact("carrying").text), "Supply orders for " + rl)
 	var e := CourierSystem.setting_out(repo, s, 0)[0] as CourierRide.Orders
 	assert_eq(e.town, town)
-	assert_eq(Words.text(NameAnswers.of(repo, s), CourierNews.headline(repo, e)), "A courier %s %s with supply orders for %s." % [
+	assert_eq(Words.text(NameAnswers.of(repo, s), CourierNews._headline(repo, e)), "A courier %s %s with supply orders for %s." % [
 		"leaves the capital for" if e.from_capital else "rides for", tl, rl])
 	assert_eq(SupplyLines.deliver(repo, s, c, c.first()).type, Delivery.DELIVERED)
-	assert_eq(Words.text(NameAnswers.of(repo, s), CourierNews.headline(repo, CourierSystem.event_of("delivered", c))), "Supply orders for %s delivered at %s." % [rl, tl])
+	assert_eq(Words.text(NameAnswers.of(repo, s), CourierNews._headline(repo, CourierSystem.event_of("delivered", c))), "Supply orders for %s delivered at %s." % [rl, tl])
 	actions.execute(ActionRequest.make("SUPPLY_CARRY_SET", {"regiment": code, "days": 25}), s)
 	var carry: Courier = s.post.couriers[s.post.couriers.size() - 1]
 	assert_eq(Words.text(NameAnswers.of(repo, s), CourierCard.card(repo, s, carry.id).fact("carrying").text), "Orders to carry 25 days")
@@ -303,7 +303,7 @@ func _ordered_to_another_town(with_column := false) -> Array[String]:
 	var feeds: String = towns[0]
 	var other: String = towns.filter(func(t: String) -> bool:
 		return repo.burgs[t].province_code != repo.burgs[feeds].province_code).back()  # days away
-	s.march.set_line(code, SupplyLines.new_record(feeds, 1000, 1))
+	s.march.set_line(code, SupplyLines._new_record(feeds, 1000, 1))
 	s.march.line_to_write(code).state = SupplyLines.FLOWING
 	actions.execute(ActionRequest.make("SUPPLY_POINT_SET", {"regiment": code, "town": other, "rate": 1200,
 		"with_column": with_column}), s)

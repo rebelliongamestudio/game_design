@@ -16,7 +16,7 @@ func before_each() -> void:
 ## figures stay the plain arithmetic they were written against.
 func _able_honest_governors() -> void:
 	for pair in [["steward", "sk_steward"], ["marshal", "sk_admin"]]:
-		var c: Character = s.characters[String(s.council[pair[0]])]
+		var c := Character.edit_of(s, String(s.people.council[pair[0]]))
 		c.skills[pair[1]] = 16
 		c.opinion = 50
 		c.traits = []
@@ -58,22 +58,22 @@ func test_the_building_row_exists() -> void:
 func test_one_workshop_at_full_takes_its_capacity() -> void:
 	var cell: int = _home_cells(1)[0]
 	_build(cell)
-	s.metrics["lord_civil"] = float(_take(1000) * 3)
+	s.realm.lord_civil = float(_take(1000) * 3)
 	var made := _made(_take(1000))
 	assert_lt(made, _take(1000), "at a loss")
 	assert_eq(WorkshopSystem.plan(data, s), [{"cell": cell, "rate": 1000, "take": _take(1000), "made": made, "skimmed": 0,
-		"make": made, "claimed": made, "efficiency": 1000, "skim": 0, "governor": String(s.council["steward"])}])
+		"make": made, "claimed": made, "efficiency": 1000, "skim": 0, "governor": String(s.people.council["steward"])}])
 
 func test_half_rate_halves_it() -> void:
 	var cell: int = _home_cells(1)[0]
 	_build(cell)
 	WorkshopSystem.set_rate(s, cell, 500)
-	s.metrics["lord_civil"] = float(_take(1000) * 3)
+	s.realm.lord_civil = float(_take(1000) * 3)
 	var made := _made(_take(500))
 	@warning_ignore("integer_division")
 	assert_eq(_take(500), _take(1000) / 2, "half the take")
 	assert_eq(WorkshopSystem.plan(data, s)[0], {"cell": cell, "rate": 500, "take": _take(500), "made": made, "skimmed": 0,
-		"make": made, "claimed": made, "efficiency": 1000, "skim": 0, "governor": String(s.council["steward"])})
+		"make": made, "claimed": made, "efficiency": 1000, "skim": 0, "governor": String(s.people.council["steward"])})
 
 func test_the_lords_civil_goods_run_out_in_cell_order() -> void:
 	var cells := _home_cells(2)
@@ -82,19 +82,19 @@ func test_the_lords_civil_goods_run_out_in_cell_order() -> void:
 	var full := _take(1000)
 	@warning_ignore("integer_division")
 	var rest := full / 4
-	s.metrics["lord_civil"] = float(full + rest)
+	s.realm.lord_civil = float(full + rest)
 	var p := WorkshopSystem.plan(data, s)
 	cells.sort()
 	assert_eq(p[0]["cell"], cells[0])
 	assert_eq([p[0]["take"], p[1]["take"]], [full, rest])
 	assert_eq([p[0]["make"], p[1]["make"]], [_made(full), _made(rest)])
-	s.metrics["lord_civil"] = -5.0
+	s.realm.lord_civil = -5.0
 	assert_eq(WorkshopSystem.plan(data, s)[0]["take"], 0, "a debt takes nothing")
 
 func test_settlement_moves_the_goods_with_reasons() -> void:
 	var cell: int = _home_cells(1)[0]
 	_build(cell)
-	s.metrics["lord_civil"] = float(_take(1000) * 3)
+	s.realm.lord_civil = float(_take(1000) * 3)
 	assert_eq(StateRecord.save_list(WorkshopSystem.settle_month(data, s)), [
 		{"metric": "lord_civil", "delta": -_take(1000), "reason": Msg.make("world.reason.war_workshops_take")},
 		{"metric": "lord_strategic", "delta": _made(_take(1000)), "reason": Msg.make("world.reason.war_workshops_make")}])
@@ -106,19 +106,19 @@ func test_the_tick_runs_the_workshops() -> void:
 	var cell: int = _home_cells(1)[0]
 	_build(cell)
 	for st: GameState in [s, twin]:
-		st.metrics["lord_civil"] = 1000.0
-		st.metrics["strategic"] = 100000.0
+		st.realm.lord_civil = 1000.0
+		st.realm.strategic = 100000.0
 	var eng := TickEngine.new(data)
 	eng.advance(s)
 	eng.advance(twin)
-	assert_eq(int(s.metrics["lord_strategic"]) - int(twin.metrics["lord_strategic"]), _made(_take(1000)))
-	assert_eq(int(s.metrics["lord_civil"]) - int(twin.metrics["lord_civil"]), -_take(1000))
+	assert_eq(int(s.realm.lord_strategic) - int(twin.realm.lord_strategic), _made(_take(1000)))
+	assert_eq(int(s.realm.lord_civil) - int(twin.realm.lord_civil), -_take(1000))
 
 func test_a_workshop_sold_away_works_for_nobody() -> void:
 	var cell: int = _home_cells(1)[0]
 	_build(cell)
 	WorkshopSystem.set_rate(s, cell, 500)
-	s.metrics["lord_civil"] = float(_take(1000) * 3)
+	s.realm.lord_civil = float(_take(1000) * 3)
 	var family := _another_family()
 	assert_ne(family, "", "the realm has another house to sell to")
 	assert_true(MapManors.set_owner(data, s, cell, family, "a test sale"))

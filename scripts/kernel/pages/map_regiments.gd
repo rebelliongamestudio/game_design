@@ -29,7 +29,7 @@ static func army_card(repo: DataRepository, code: String, state: GameState = nul
 	# reads the honest headcount word instead, everywhere the total would
 	# otherwise show, not just the per-arm muster below.
 	var reg_known := Intel.level(repo, state, MapTarget.regiment(code))
-	var pending_report := KnownStrength.awaits_report(repo, state, code)
+	var pending_report := BattleReports.awaits_report(repo, state, code)
 	if pending_report: reg_known = "general"
 	var total_text: Variant = Msg.make("card.army.awaiting_report") if pending_report else str(total) if reg_known == "full" else Intel.magnitude(repo, total)
 	if reg_known == "full":
@@ -169,7 +169,8 @@ static func army_card(repo: DataRepository, code: String, state: GameState = nul
 			marching = true   # its march order is on the road: the arrival counts the courier too
 		if marching:
 			var days := MarchForecast.days_to_arrival(repo, state, code)
-			card.stats.append(FactCard.Stat.new("army_march", Msg.make("card.army.days_out", {"n": days}),
+			card.stats.append(FactCard.Stat.new("army_march", MarchForecast.never_word(state, [code]),
+				MarchForecast.never_why(state, [code])) if days == MarchForecast.NEVER else FactCard.Stat.new("army_march", Msg.make("card.army.days_out", {"n": days}),
 				Msg.make("card.tip.arrives", {"n": days, "km": "%.1f" % km, "ground_lower": ArmyTerrain.ground_word(repo, state, r)})))
 		else:
 			card.stats.append(FactCard.Stat.new("army_march", Msg.make("card.army.km_day", {"km": roundi(km)}),

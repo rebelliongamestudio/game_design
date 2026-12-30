@@ -27,6 +27,10 @@ class Event:
 	var event_id := ""
 	## A data title, or a message.
 	var title: Variant = ""
+	## Where it happens, a message or a name; "" where the title says it.
+	var place: Variant = ""
+	## Our units there, the foe as he is known and the odds, a message; "" outside a battle.
+	var sides: Variant = ""
 	var scene: Variant = ""
 	var art_key := ""
 	var options: Array[Option] = []

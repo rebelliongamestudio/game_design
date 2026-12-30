@@ -107,7 +107,7 @@ func _launch_with_a_save() -> GameRoot:
 	GameShell.stepwise_overlays = true
 	session.run(&"start_campaign", [44])
 	session.fixture(func(s: GameState) -> void: s.tick = SAVED_TICK)
-	assert_true(session.run(&"save_campaign", [session.save_path, session.clock.resume_speed]), "a save for Continue to read")
+	assert_true(session.run(&"save_campaign", [save_path(), session.clock.resume_speed]), "a save for Continue to read")
 	session.run(&"restart")
 	_starts = 0
 	_loads = 0

@@ -3,7 +3,7 @@ extends RefCounted
 ## The letters of the crown's regiments and the houses': pay missed, a house's men leaving, cut off or near
 ## the end of their free days, a house's answer to a summons, a levy that ended unfinished.
 
-## The label of each part of a summons score (HouseSummons.score).
+## The label of each part of a summons score (HouseSummons._score).
 const SUMMONS_PART_LABELS := {"regard": "letter.label.summons_regard",
 	"enemy_realm": "letter.label.summons_enemy_realm", "enemy_house": "letter.label.summons_enemy_house",
 	"owed": "letter.label.summons_owed", "faction": "letter.label.summons_faction"}
@@ -19,7 +19,7 @@ const SUMMONS_UNPAID_WORDS := {"half": "letter.summons.half_unpaid", "money": "l
 ## take theirs home (`home_day`, a date). Then what is spent for nothing: the regiments paid as in the
 ## field with no enemy near (IdleRegiments), what a month of them costs there and at home, and the dearest
 ## by name. About the realm's home province.
-static func pay_missed(repo: DataRepository, state: GameState, owed: int, regiments: int,
+static func _pay_missed(repo: DataRepository, state: GameState, owed: int, regiments: int,
 		home_day: Dictionary) -> Missive:
 	var facts: Array[Missive.Fact] = [Missive.Exact.new("owed", Msg.make("letter.label.pay_owed"), owed),
 		Missive.Exact.new("regiments", Msg.make("letter.label.pay_regiments"), regiments)]
@@ -31,7 +31,7 @@ static func pay_missed(repo: DataRepository, state: GameState, owed: int, regime
 
 
 static func __idle_facts(repo: DataRepository, state: GameState) -> Array[Missive.Fact]:
-	var idle := IdleRegiments.of(repo, state)
+	var idle := IdleRegiments._of(repo, state)
 	var out: Array[Missive.Fact] = []
 	if idle.is_empty():
 		return out
@@ -50,7 +50,7 @@ static func __idle_facts(repo: DataRepository, state: GameState) -> Array[Missiv
 
 ## A house's letter as it takes home the regiments the crown left unpaid
 ## (ArmyPay.unpaid_leave): how many go and the pay the crown owes them.
-static func left_unpaid(repo: DataRepository, state: GameState, family: String, sent: Array) -> Missive:
+static func _left_unpaid(repo: DataRepository, state: GameState, family: String, sent: Array) -> Missive:
 	var house := {"house": family}
 	var owed := 0
 	for code: String in sent:
@@ -64,7 +64,7 @@ static func left_unpaid(repo: DataRepository, state: GameState, family: String, 
 ## The marshal's letter as a house's serving regiments near the end of their
 ## free days (HouseLevies.step_day): the fewest free days any has left and
 ## how many serve. About the house's province (house_province).
-static func free_days_ending(repo: DataRepository, state: GameState, family: String, fewest: int,
+static func _free_days_ending(repo: DataRepository, state: GameState, family: String, fewest: int,
 		regiments: int) -> Missive:
 	var house := {"house": family}
 	return Missive.new("free_days", "truth", state.absolute_day(),
@@ -73,11 +73,11 @@ static func free_days_ending(repo: DataRepository, state: GameState, family: Str
 		Missive.Exact.new("regiments@" + family, Msg.make("letter.label.free_days_regiments", house), regiments)])
 
 
-## A house's letter the day an enemy shuts its men's way home (HouseWayHome.step_day): a line for each of
+## A house's letter the day an enemy shuts its men's way home (HouseWayHome._step_day): a line for each of
 ## `cut`, {regiment, foe (who stands in the way), and with an enemy at its home, town (where it goes to
 ## wait, "" for where it stands)}; without `town` it goes round him.
 ## About the first of them, where it stands.
-static func cut_off(repo: DataRepository, state: GameState, family: String, cut: Array) -> Missive:
+static func _cut_off(repo: DataRepository, state: GameState, family: String, cut: Array) -> Missive:
 	var facts: Array[Missive.Fact] = []
 	for one: Dictionary in cut:
 		var code := String(one["regiment"])
@@ -94,32 +94,32 @@ static func cut_off(repo: DataRepository, state: GameState, family: String, cut:
 		Msg.make("letter.title.cut_off", {"house": family}), facts)
 
 
-## A house's reply to a summons (HouseSummons.answer's `result`), filed the day
+## A house's reply to a summons (HouseSummons._answer's `result`), filed the day
 ## it arrives: each part of its score exactly (`summons_<part>@<family>`), the
 ## answer in words (`answer@<family>`), the shield money it pays
 ## (`shield@<family>`) and the points to the next better answer (`gap@<family>`);
-## while the king may counter it, the counter-offers (HouseSummons.counter_offers).
-static func summons_answer(repo: DataRepository, state: GameState, family: String, result: HouseSummons.Reply) -> Missive:
+## while the king may counter it, the counter-offers (HouseSummons._counter_offers).
+static func _summons_answer(repo: DataRepository, state: GameState, family: String, result: HouseSummons.Reply) -> Missive:
 	var house := {"house": family}
 	var facts: Array[Missive.Fact] = []
 	for part: String in result.score:
 		facts.append(Missive.Exact.new("summons_%s@%s" % [part, family],
 			Msg.make(String(SUMMONS_PART_LABELS[part]), house), result.score[part]))
 	facts.append(Missive.Said.new("answer@" + family, Msg.make("letter.label.summons_answer", house),
-		summons_said(state, family, result)))
+		_summons_said(state, family, result)))
 	facts.append(Missive.Exact.new("shield@" + family, Msg.make("letter.label.summons_shield", house), result.shield_gold))
 	facts.append(Missive.Exact.new("gap@" + family, Msg.make("letter.label.summons_gap", house), result.next_gap))
 	var actions: Array[OrderOffer] = []
 	if Msg.is_ok(HouseSummons.counter_refusal(repo, state, family)):
-		actions = HouseSummons.counter_offers(repo, state, family, result.next_gap)
+		actions = HouseSummons._counter_offers(repo, state, family, result.next_gap)
 	return Missive.new("summons", "truth", state.absolute_day(),
 		RealmLetters.house_subject(repo, state, family), Msg.make("letter.title.summons", house), facts, actions)
 
 
-## A house's answer to a summons (HouseSummons.answer's `result`) in words: the
+## A house's answer to a summons (HouseSummons._answer's `result`) in words: the
 ## regiments it sends now and the gold it pays for the rest. A house with no
 ## regiment left to ask says so, unless it refuses; one that pays nothing says no gold.
-static func summons_said(state: GameState, family: String, result: HouseSummons.Reply) -> Dictionary:
+static func _summons_said(state: GameState, family: String, result: HouseSummons.Reply) -> Dictionary:
 	var answer := result.answer
 	var sent := result.sent.size()
 	var gold := result.shield_gold
@@ -138,11 +138,11 @@ static func summons_said(state: GameState, family: String, result: HouseSummons.
 ## regiment and why, the men gone home (`home`), the price of the gear
 ## (`gear`) and whether the stores have it (`kept`), and the gold that is not
 ## coming back. About the muster town.
-static func levy_ended(repo: DataRepository, state: GameState, project: RecruitmentProject, home: int, gear: int,
+static func _levy_ended(repo: DataRepository, state: GameState, project: RecruitmentProject, home: int, gear: int,
 		kept: bool) -> Missive:
 	var town := project.request.assembly_town
 	var facts: Array[Missive.Fact] = []
-	if state.army_roster.has(project.quote.unit_code):
+	if state.force.army_roster.has(project.quote.unit_code):
 		facts.append(Missive.Said.new("regiment", Msg.make("letter.label.levy_regiment"),
 			Msg.make("letter.levy.regiment", {"regiment": project.quote.unit_code})))
 	facts.append(Missive.Said.new("why", Msg.make("letter.label.levy_why"), project.pause_reason))
@@ -157,18 +157,18 @@ static func levy_ended(repo: DataRepository, state: GameState, project: Recruitm
 
 
 ## A hired company stands at the capital: its men and what a month of them costs.
-static func company_came(repo: DataRepository, state: GameState, company: String, code: String) -> Missive:
+static func _company_came(repo: DataRepository, state: GameState, company: String, code: String) -> Missive:
 	var rule := repo.companies[company]
 	return Missive.new("company", "truth", state.absolute_day(),
-		MapTargets.on_map(repo, MapTarget.burg(state.army_roster[code].camp_town)),
+		MapTargets.on_map(repo, MapTarget.burg(state.force.army_roster[code].camp_town)),
 		Msg.make("letter.title.company_came", {"company": rule.named()}),
 		[Missive.Exact.new("men", Msg.make("letter.label.company_men"), rule.men),
-		Missive.Exact.new("month", Msg.make("letter.label.company_month"), Companies.month_gold(repo, rule))])
+		Missive.Exact.new("month", Msg.make("letter.label.company_month"), Companies._month_gold(repo, rule))])
 
 
 ## Its captain's warning at the first month's end that leaves pay owing: what is owed, and the month
 ## at whose end the company goes if any still is.
-static func company_unpaid(repo: DataRepository, state: GameState, company: String, code: String) -> Missive:
+static func _company_unpaid(repo: DataRepository, state: GameState, company: String, code: String) -> Missive:
 	var last := Calendar.date(state.tick + int(repo.bal("company_unpaid_leave_months")) - 1)
 	return Missive.new("company", "truth", state.absolute_day(), MapManors.home_target(repo, state),
 		Msg.make("letter.title.company_unpaid", {"company": repo.companies[company].named()}),
@@ -177,7 +177,7 @@ static func company_unpaid(repo: DataRepository, state: GameState, company: Stri
 
 
 ## The company goes unpaid, with what the crown still owed it.
-static func company_left(repo: DataRepository, state: GameState, company: String, code: String) -> Missive:
+static func _company_left(repo: DataRepository, state: GameState, company: String, code: String) -> Missive:
 	return Missive.new("company", "truth", state.absolute_day(), MapManors.home_target(repo, state),
 		Msg.make("letter.title.company_left", {"company": repo.companies[company].named()}),
 		[Missive.Said.new("captain", "", Msg.make("letter.company.left")),

@@ -20,11 +20,11 @@ func before_each() -> void:
 
 
 func test_a_person_is_called_as_the_reign_has_them() -> void:
-	for id: String in state.characters:
-		assert_eq(names.person(id), (state.characters[id] as Character).display_name, id)
+	for id: String in state.people.characters:
+		assert_eq(names.person(id), (state.people.characters[id] as Character).display_name, id)
 	assert_eq(names.person("nobody"), "")
 	assert_eq(Words.person_name(names, "nobody"), "nobody", "the id for one neither holds")
-	(state.characters["char_steward"] as Character).display_name = "Somebody Else"
+	Character.edit_of(state, "char_steward").display_name = "Somebody Else"
 	assert_eq(Words.person_name(names, "char_steward"), "Somebody Else", "a name the tables did not write stands")
 
 
@@ -33,7 +33,7 @@ func test_a_unit_by_its_label_or_its_companys_name() -> void:
 	for code: String in ArmySystem.roster(data, state):
 		assert_eq(names.unit(code), Units.label_of(data, code, state, code), code)
 	var hired: String = state.regiments.keys()[0]
-	Unit.edit_of(state, hired).company = "ravens"
+	state.force.unit_to_write(hired).company = "ravens"
 	assert_eq(names.unit(hired), data.companies["ravens"].named())
 	assert_eq(names.unit("nobody"), "nobody")
 	assert_string_contains(Words.say(names, "ui.war.deploy.halt", {"who": Msg.make("words.person", {"character": "char_steward"})}),

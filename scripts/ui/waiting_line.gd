@@ -1,7 +1,7 @@
 class_name WaitingLine
 extends Control
-## One line over an open page while the clock stands for a scene that waits behind it
-## (ShellDay.bring_story): who waits, and that the page must be closed. It takes no click.
+## One line over an open page while the clock stands for a scene or a battle's question that waits behind it
+## (ShellDay.bring_story): who or which battle waits, and that the page must be closed. It takes no click.
 
 var __said := Msg.ok()
 

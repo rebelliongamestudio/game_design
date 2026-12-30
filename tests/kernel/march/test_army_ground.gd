@@ -226,7 +226,7 @@ func test_marching_out_empties_the_seat_and_the_camp_stays_put() -> void:
 	assert_eq(ArmySeats.seat_of(repo, s, town), "", "the seat stands empty as it leaves")
 	assert_eq(ArmySeats.camped_by(repo, s, old), "", "on the march it camps nowhere")
 	for day in 3:
-		ArmyMarch.march_day(repo, s)      # it marches well clear of the point
+		ArmyMarch._march_day(repo, s)      # it marches well clear of the point
 		ArmyGround.reconcile(repo, s)
 	assert_eq(ArmySeats.seat_of(repo, s, town), "", "nobody steps onto the empty seat")
 	for c: String in camped:
@@ -251,7 +251,7 @@ func test_with_clearance_off_marching_out_leaves_the_seat_empty() -> void:
 func _arrive(s: GameState, code: String, to: Vector2) -> void:
 	ArmyRoute.set_march(repo, s, code, to)
 	for i in 400:
-		if code in ArmyMarch.march_day(repo, s):
+		if code in ArmyMarch._march_day(repo, s):
 			return
 	fail_test("never arrived")
 
@@ -277,14 +277,14 @@ func _open_way(s: GameState, code: String, home := "") -> Vector2:
 		var to := _field_from(from, dir)
 		ArmyRoute.set_march(repo, copy, code, to)
 		for i in 400:
-			if code in ArmyMarch.march_day(repo, copy):
+			if code in ArmyMarch._march_day(repo, copy):
 				break
 		if Units.position_of(repo, copy, Units.row(repo, code, copy)).distance_to(to) >= 1.0:
 			continue
 		if home != "":
 			ArmyRoute.set_march(repo, copy, code, MapCoords.metres_to_pack(repo, MapManors.town_point_m(repo, home)))
 			for i in 400:
-				if code in ArmyMarch.march_day(repo, copy):
+				if code in ArmyMarch._march_day(repo, copy):
 					break
 			if ArmySeats.camped_by(repo, copy, code) != home:
 				continue
@@ -336,11 +336,11 @@ func test_a_unit_told_to_garrison_as_it_leaves_gives_up_the_seat_it_walks_away_f
 	var s := _state()
 	var columns := _garrisoned_as_it_leaves(s)
 	var code: String = columns.keys()[0]
-	ArmyMarch.march_day_saved(repo, s, 10, 0, columns)
+	ArmyMarch._march_day_saved(repo, s, 10, 0, columns)
 	assert_ne(Units.at_m(repo, s, code), _land_m(), "it has set out")
 	assert_eq(ArmySeats.seat_of(repo, s, _cap()), "", "the seat is free as soon as it has set out")
 	for substep in range(1, 10):
-		ArmyMarch.march_day_saved(repo, s, 10, substep, columns)
+		ArmyMarch._march_day_saved(repo, s, 10, substep, columns)
 	assert_false(MapCoords.within_m(Units.at_m(repo, s, code), _land_m(), int(CampSlots.town_reach_m(repo, _cap()))),
 		"the day's walk took it out of the town")
 	assert_eq(ArmySeats.seat_of(repo, s, _cap()), "")
@@ -485,7 +485,7 @@ func test_a_lost_town_loses_its_seat() -> void:
 ## its opening seats too (one way in).
 func test_a_state_with_no_roster_reads_the_packs_seats() -> void:
 	var s := SuiteData.blank(repo)
-	assert_true(s.army_roster.is_empty(), "premise: no roster")
+	assert_true(s.force.army_roster.is_empty(), "premise: no roster")
 	var seats := ArmySplit.seats_of(repo)
 	var towns := seats.keys()
 	towns.sort()

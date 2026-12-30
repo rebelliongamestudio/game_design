@@ -110,7 +110,9 @@ func unroll() -> void:
 			lab.theme_type_variation = &"DeployBad"
 		else:
 			var price: Array = [Msg.make("ui.war.deploy.gold", {"gold": WarRoom.group(l.gold)})]
-			if l.days > 0:
+			if l.days == MarchForecast.NEVER:
+				price.push_front(session.kernel.units.never_word([l.code]))
+			elif l.days > 0:
 				price.push_front(Msg.make("words.days", {"n": l.days}))
 			fig.text = Words.say(session.kernel.names, "words.list", {"parts": price})
 			lab.theme_type_variation = &"DeployText"

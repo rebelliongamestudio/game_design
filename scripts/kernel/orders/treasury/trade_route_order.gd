@@ -29,17 +29,16 @@ func refusal(_fee: float) -> Dictionary:
 func carry_out() -> void:
 	var kingdom := str(params["kingdom"])
 	if int(params["open"]) == 1:
-		state.closed_routes.erase(kingdom)
+		state.realm.open_route(kingdom)
 		note("trade", Msg.make("outcome.trade.opened", {"kingdom": kingdom}))
 		return
-	state.closed_routes.append(kingdom)
-	state.closed_routes.sort()
+	state.realm.close_route(kingdom)
 	note("trade", Msg.make("outcome.trade.closed", {"kingdom": kingdom}))
 	var closed := Msg.make("realm.reason.route_closed", {"kingdom": kingdom})
 	effects.append(Change.OfMetric.new("standing",
 		float(ForeignCourts.move(data, state, kingdom, int(data.bal("standing_trade_closed")), closed)), closed))
-	if state.characters.has(CrownLoans.GUILDMASTER):
-		(state.characters[CrownLoans.GUILDMASTER] as Character).change_opinion(
+	if state.people.characters.has(CrownLoans.GUILDMASTER):
+		Character.edit_of(state, CrownLoans.GUILDMASTER).change_opinion(
 			int(data.bal("trade_close_opinion")), Msg.make("opinion.reason.trade_closed", {"kingdom": kingdom}), state.tick)
 
 

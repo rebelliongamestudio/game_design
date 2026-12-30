@@ -49,7 +49,7 @@ func test_a_towns_country_and_what_is_near_it() -> void:
 		assert_eq(country, Array(TownStores.country_of(repo, town.code)), town.code)
 		strangers += town.near.filter(func(id: int) -> bool:
 			return not id in town.children and land.province_of(land.map.cells[id - Place.MANOR]) == land.province_of_town(town.code)).size()
-		assert_eq(__falls(town), SiegeSystem.taken_cells(repo, reign, town.code), "what falls with %s" % town.code)
+		assert_eq(__falls(town), SiegeSystem._taken_cells(repo, reign, town.code), "what falls with %s" % town.code)
 	assert_eq(strangers, 100, "of today's map: near one town, another's country")
 
 
@@ -219,6 +219,7 @@ func __move_something() -> void:
 	__work_a_town(repo.burgs.keys().pick_random())
 	if randi() % 2 == 0:
 		land.set_people(codes.pick_random(), WorldField.PEOPLE.pick_random(), randi() % 9000)
+	__work_a_province(codes.pick_random())
 	if randi() % 3 == 0:
 		land.move_province(codes.pick_random(), repo.kingdoms.keys().pick_random())
 	else:
@@ -258,6 +259,15 @@ func __work_a_town(town: String) -> void:
 		land.end_occupation(town)
 
 
+## The same to a province. A road stays; stripped land may grow again.
+func __work_a_province(code: String) -> void:
+	if randi() % 2 == 0:
+		land.build_road(code, randi() % 40)
+	land.strip_to(code, [0, 1 + randi() % 1000].pick_random())
+	if randi() % 3 == 0:
+		land.set_wealth({code: randi() % 3, repo.provinces.keys().pick_random(): 0})
+
+
 ## One write of each kind to a manor, each half the time.
 func __work_a_manor(cell: int) -> void:
 	if randi() % 2 == 0:
@@ -284,6 +294,15 @@ func __check_both_ways() -> void:
 				assert_eq(land.at(place.parent).children.count(place.id), 1, "%s in the one above it" % place.code)
 			for id in place.children:
 				assert_eq(land.at(id).parent, place.id, "%s in %s" % [land.at(id).code, place.code])
+	var strayed: Dictionary[int, int] = {}
+	for here in land.provinces:
+		assert_eq(here.id in land.roads, here.road != Place.NONE, here.code)
+		for cell in here.manors:
+			if land.map.lay_in.get(cell, Place.NONE) != here.id:
+				strayed[cell] = here.id
+	land.strayed.sort()
+	strayed.sort()
+	assert_eq(land.strayed, strayed, "the manors that lie elsewhere than on the map")
 	for province in land.provinces:
 		var cells: Array[int] = []
 		for cell: int in repo.manors:

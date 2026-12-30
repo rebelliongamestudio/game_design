@@ -19,7 +19,7 @@ func before_each() -> void:
 	s.tick = 1   # month 0 has the days of month 1 (Calendar.absolute_day)
 	sys = ActionSystem.new(repo)
 	player = repo.resolve_realm("player_realm")
-	s.metrics["treasury"] = 20000.0
+	s.realm.treasury = 20000.0
 
 
 ## The realm's score comes to the first tier of `axis`.
@@ -70,8 +70,8 @@ func test_nothing_is_open_below_the_tier() -> void:
 	__reach("renaissance")
 	assert_eq(Learnings.choices(repo, s).map(func(r: LearningRule) -> String: return r.code), ["bombard", "masons_school", "printing_house"])
 	assert_eq(__refusal("couched_lance"), "order.refused.learning_tier", "each side by its own score")
-	s.metrics["treasury"] = repo.learnings["bombard"].gold - 1.0
-	s.metrics["lord_gold"] = 0.0
+	s.realm.treasury = repo.learnings["bombard"].gold - 1.0
+	s.realm.lord_gold = 0.0
 	assert_eq(__refusal("bombard"), "order.refused.no_gold")
 
 
@@ -94,10 +94,10 @@ func test_a_choice_costs_its_gold_and_the_other_score_and_closes_the_tier() -> v
 	var chivalry := DevelopmentSystem.score(s, player, "chivalry")
 	var outcome := sys.execute(__ask("bombard"), s)
 	assert_true(outcome.ok)
-	assert_eq(int(s.metrics["treasury"]), 20000 - rule.gold, "its price and no fee")
+	assert_eq(int(s.realm.treasury), 20000 - rule.gold, "its price and no fee")
 	assert_eq(DevelopmentSystem.score(s, player, "chivalry"), chivalry + rule.other_score)
-	assert_eq(s.development_log[-1].reason["key"], "development.reason.learning_chosen")
-	assert_eq([s.learning.size(), s.learning[0].axis, s.learning[0].tier], [1, "renaissance", 1])
+	assert_eq(s.country.development_log[-1].reason["key"], "development.reason.learning_chosen")
+	assert_eq([s.country.learning.size(), s.country.learning[0].axis, s.country.learning[0].tier], [1, "renaissance", 1])
 	for code: String in ["bombard", "masons_school", "printing_house"]:
 		assert_eq(__refusal(code), "order.refused.learning_chosen", code)
 	__reach("chivalry")
@@ -177,20 +177,20 @@ func test_a_choice_made_at_once_brings_no_letter() -> void:
 func test_the_bombard_is_the_kings_choice_and_the_others_tier() -> void:
 	var raider := repo.resolve_realm("raider_realm")
 	for realm: String in [player, raider]:
-		s.development[realm]["tier_renaissance"] = 1
+		s.country.development_to_write(realm).tier_renaissance = 1
 	assert_false("bombard" in DevelopmentSystem.unlocked(repo, s, player))
 	assert_true("bombard" in DevelopmentSystem.unlocked(repo, s, raider))
 	SuiteData.master(repo, s, "printing_house")
 	assert_false("bombard" in DevelopmentSystem.unlocked(repo, s, player))
 	SuiteData.master(repo, s, "bombard")
 	assert_true("bombard" in DevelopmentSystem.unlocked(repo, s, player))
-	s.development[player]["tier_renaissance"] = 2
+	s.country.development_to_write(player).tier_renaissance = 2
 	assert_true("arquebus" in DevelopmentSystem.unlocked(repo, s, player), "what no choice offers comes with the tier")
 
 
 ## One place answers for the tiers and for what is mastered, and only the player's realm masters anything.
 func test_effect_rows_hold_the_tiers_and_the_mastered() -> void:
-	s.development[player]["tier_renaissance"] = 1
+	s.country.development_to_write(player).tier_renaissance = 1
 	SuiteData.master(repo, s, "printing_house")
 	var rows := DevelopmentSystem.effect_rows(repo, s, player, "church_opinion")
 	assert_eq(rows.map(func(r: DevelopmentEffect) -> bool: return r is LearningEffect), [false, true])
@@ -207,9 +207,9 @@ func test_the_masons_school_walls_a_town_cheaper_and_sooner() -> void:
 	assert_eq([gold, days], [int(repo.bal("town_wall_gold")), int(repo.bal("town_wall_days"))])
 	SuiteData.master(repo, s, "masons_school")
 	assert_eq([TownWalls.price(repo, s), TownWalls.days_of_work(repo, s)], [2800, 60])
-	var town := TownWalls.most_exposed(repo, s)
+	var town := TownWalls.most_exposed(repo, s, Siege.towns(s))
 	assert_true(sys.execute(ActionRequest.make("TOWN_WALL", {"town": town}), s).ok)
-	assert_eq([int(s.metrics["treasury"]), s.land.town(town).wall.days], [20000 - 2800, 60])
+	assert_eq([int(s.realm.treasury), s.land.town(town).wall.days], [20000 - 2800, 60])
 
 
 func test_the_college_of_arms_raises_every_houses_regard() -> void:
@@ -247,7 +247,7 @@ func test_the_knights_oath_lets_the_crowns_men_stand_longer() -> void:
 ## A charge of the crown's horse costs the block it meets 15% more; a foe's costs what it did.
 func test_the_couched_lance_makes_the_charge_strike_harder() -> void:
 	var f := Drawn.draw_up(Drawn.field(repo, 9461, ["cavalry"], ["infantry"], 50))
-	assert_true(BattleCharge.charging(f.repo, f.state, f.battle, f.att[0], f.def[0]))
+	assert_true(BattleCharge._charging(f.repo, f.state, f.battle, f.att[0], f.def[0]))
 	var plain := Drawn.context(f, f.def[0]).loss_permille
 	SuiteData.master(repo, f.state, "couched_lance")
 	var crowns := ArmySystem.realm_of(f.repo, f.att[0], f.state) == player

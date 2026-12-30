@@ -17,8 +17,8 @@ var spare := ""   ## another free officer who may lead the same arm
 func before_each() -> void:
 	repo = SuiteData.repo()
 	state = SuiteData.campaign(repo, 42)
-	state.military_cohorts.clear()
-	state.military_rosters.clear()
+	state.force.military_cohorts.clear()
+	state.force.military_rosters.clear()
 	state.regiments.clear()
 	var realm := repo.resolve_realm("player_realm")
 	province = state.land.provinces_of(realm)[0]
@@ -42,7 +42,7 @@ func _host(nobles: int, commoners: int) -> OpeningDivision.Host:
 		"source_parts": [{"regiment_code": "a", "province_code": province, "arm": "cavalry", "equipment_count": 700, "crew_per_element": 1},
 			{"regiment_code": "b", "province_code": province, "arm": "cavalry", "equipment_count": men - 700, "crew_per_element": 1}]})
 	row.put_px(repo.capital_of(repo.resolve_realm("player_realm")).at)
-	state.army_roster = {CODE: row}
+	state.force.army_roster = {CODE: row}
 	var host := OpeningDivision.Host.new()
 	host.officers = {CODE: officer}
 	for cohort: MilitaryCohort in [
@@ -67,13 +67,13 @@ func _shares(host: OpeningDivision.Host) -> Dictionary:
 func test_a_part_takes_its_officer_from_its_own_nobles() -> void:
 	var host := _host(4, 1196)
 	assert_true(OpeningDivision.divide(repo, state, host).is_ok())
-	assert_eq(state.army_roster.keys(), [CODE, SECOND])
+	assert_eq(state.force.army_roster.keys(), [CODE, SECOND])
 	var his := "living:v2:commander:" + SECOND
 	assert_eq(_shares(host), {CODE: {"officer": 1, "nobles": 0, "commoners": 600},
 		SECOND: {"nobles:living:v2:1": 3, "commoners:living:v2:1": 596, his: 1}})
 	assert_eq(host.officers, {CODE: officer, SECOND: spare})
 	assert_eq([host.people[his].person_id, host.people[his].identity, host.people[his].family_name],
-		[spare, "noble", (state.characters[spare] as Character).family_name])
+		[spare, "noble", (state.people.characters[spare] as Character).family_name])
 
 
 func test_a_part_without_nobles_makes_a_commoners_place_his() -> void:
@@ -99,10 +99,10 @@ func test_with_no_officer_free_the_part_has_none() -> void:
 ## The first keeps the regiment's ground and its name; every horse, and where it came from, is in one of the parts.
 func test_the_equipment_and_the_ground_are_shared_out() -> void:
 	var host := _host(4, 1196)
-	var at := state.army_roster[CODE].at_px()
+	var at := state.force.army_roster[CODE].at_px()
 	assert_true(OpeningDivision.divide(repo, state, host).is_ok())
-	var first := state.army_roster[CODE]
-	var second := state.army_roster[SECOND]
+	var first := state.force.army_roster[CODE]
+	var second := state.force.army_roster[SECOND]
 	assert_eq([first.cavalry, second.cavalry], [601, 600])
 	assert_eq([first.label, second.label], ["1st Horse I", "1st Horse II"])
 	assert_eq([first.is_royal, second.is_royal], [true, false])
@@ -115,7 +115,7 @@ func test_the_equipment_and_the_ground_are_shared_out() -> void:
 func test_as_many_as_the_cap_are_one_regiment() -> void:
 	var host := _host(4, 1195)
 	assert_true(OpeningDivision.divide(repo, state, host).is_ok())
-	assert_eq(state.army_roster.keys(), [CODE])
+	assert_eq(state.force.army_roster.keys(), [CODE])
 	assert_eq(_shares(host), {CODE: {"officer": 1, "nobles": 4, "commoners": 1195}})
 
 
@@ -131,7 +131,7 @@ func test_halves_that_are_still_too_many_are_halved_again() -> void:
 
 func test_a_new_campaign_has_no_two_regiments_of_one_name_in_a_realm() -> void:
 	var seen := {}
-	for row: Unit in SuiteData.campaign(SuiteData.repo(), 42).army_roster.values():
+	for row: Unit in SuiteData.campaign(SuiteData.repo(), 42).force.army_roster.values():
 		var name := "%s|%s" % [row.kingdom_code, row.label]
 		assert_false(seen.has(name), name)
 		seen[name] = true

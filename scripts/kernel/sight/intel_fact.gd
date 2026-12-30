@@ -8,6 +8,7 @@ var round_to := 1                ## an estimate is given in whole steps of this
 var tiers: Array[String] = []    ## codes, low to high, for a fact told in words
 
 
+## A row of the table of facts.
 static func of(line: CsvLine) -> IntelFact:
 	var out := IntelFact.new()
 	out.key = line.text("key")
@@ -17,5 +18,6 @@ static func of(line: CsvLine) -> IntelFact:
 	return out
 
 
+## What the fact is called on a card.
 func named() -> Variant:
 	return said("label", label)

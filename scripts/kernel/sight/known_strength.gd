@@ -31,31 +31,18 @@ static func of(repo: DataRepository, state: GameState, battle: Battle, code: Str
 	return out
 
 
-## The men the map draws `code` with in no battle: a foe's as in one, in the seers' whole steps; an
-## own unit's fit men, or, while word of its last battle is still on the road, what the king last
-## heard. 0 for one with no fit man, who is not drawn.
-static func men_drawn(repo: DataRepository, state: GameState, code: String) -> int:
-	var fit := ArmySystem.fit_count(repo, state, code)
-	if fit == 0 or DevMode.on:
-		return fit
-	if Units.is_foe(state, code):
-		return __stepped(repo, Sight.men_of(repo, state, code))
-	if not awaits_report(repo, state, code):
-		return fit
-	var known := known_unit(repo, state, code)
-	if known != null:
-		return known.fit
-	var last: BattleRecord = null
-	for record in state.battle_records:
-		if record.participants.any(func(unit: Variant) -> bool: return unit.code == code) \
-				and (last == null or record.battle_id > last.battle_id):
-			last = record
-	var came := __brought(last.entries, code, ["fit"]) if last != null else 0
-	return came if came > 0 else fit
+## The men of a foe in no battle, as the seers reckon them.
+static func of_a_foe(repo: DataRepository, state: GameState, code: String) -> int:
+	return __stepped(repo, Sight.men_of(repo, state, code))
+
+
+## The fit men `code` came to the battle of `record` with; 0 for one that was not in it.
+static func fit_as_it_came(record: BattleRecord, code: String) -> int:
+	return __brought(record.entries, code, ["fit"])
 
 
 ## What the crown knows of the foe on `side` once a battle is over, out of its record
-## (BattleReport.snapshot): what he brought and how many fled, unit by unit in the same whole steps as
+## (BattleReport._close_book): what he brought and how many fled, unit by unit in the same whole steps as
 ## his bar; the dead and the wounded as our men count them on the field, a span; the captured as they
 ## are, for the crown holds them. A record that does not say who fled leaves `fled` out.
 static func of_record(repo: DataRepository, record: BattleRecord, side: String) -> Dictionary:
@@ -72,12 +59,12 @@ static func of_record(repo: DataRepository, record: BattleRecord, side: String) 
 
 ## `men` of the foe who fell, dead or wounded, as our own men count them on the field: {lo, hi}.
 static func fallen(repo: DataRepository, men: int) -> Dictionary:
-	var span := SpySystem.estimate(repo, men, int(repo.bal("battle_foe_estimate_quality")), 0,
-		SpySystem.fact_of(repo, "foe_losses").round_to)
+	var span := SpySystem._estimate(repo, men, int(repo.bal("battle_foe_estimate_quality")), 0,
+		SpySystem._fact_of(repo, "foe_losses").round_to)
 	return {"lo": int(span[0]), "hi": int(span[1])}
 
 
-## The men of `code` in these `states` when it came to the battle with these `entries` (BattleReport.enroll).
+## The men of `code` in these `states` when it came to the battle with these `entries` (BattleReport._enroll).
 static func __brought(entries: Dictionary[String, BattleRecord.PersonnelEntry], code: String,
 		states: Array[String]) -> int:
 	var out := 0
@@ -98,51 +85,3 @@ static func __stepped(repo: DataRepository, men: int) -> int:
 	var steps := int(repo.bal("battle_foe_strength_steps"))
 	var about := Sight.about(repo, men, int(repo.bal("player_sight_estimate_quality")), 0)
 	return clampi((about * steps + full / 2) / full, 1, steps) * full / steps
-
-
-## Shared by the map's regiment card and the military panel: remote live losses are private, but in DEV MODE.
-static func awaits_report(repo: DataRepository, state: GameState, code: String) -> bool:
-	return not DevMode.on and word_is_on_its_way(repo, state, code)
-
-
-## Whether the king has yet to hear how `code`'s last battle went.
-static func word_is_on_its_way(repo: DataRepository, state: GameState, code: String) -> bool:
-	if state == null or local_unit(state, code): return false
-	for battle: Battle in state.battles:
-		for side: String in Battle.SIDES:
-			if code in battle.side(side).units: return true
-	for record in state.battle_records:
-		var involved := false
-		for row in record.participants:
-			if row.code == code: involved = true
-		if not involved: continue
-		var received := false
-		for report in state.battle_reports:
-			if report.details != null and report.details.battle_id == record.battle_id: received = true
-		if not received: return true
-	return false
-
-
-## What the king knows of `code`: how it stands, or, while its report has not come, the last
-## reading he has of it; null for none.
-static func known_unit(repo: DataRepository, state: GameState, code: String) -> KingReport.UnitReading:
-	var entry := Units.record_or_start(repo, state, code)
-	if not awaits_report(repo, state, code):
-		var now := KingReport.UnitReading.new()
-		now.fit = MilitaryRoster.fit(state, code)
-		now.wounded = MilitaryRoster.living(state, code) - now.fit
-		now.morale = entry.morale if entry != null else 0
-		now.supplies = entry.supplies if entry != null else 0
-		now.day = state.absolute_day()
-		return now
-	var known: KingReport.UnitReading = null
-	for report in state.battle_reports:
-		var reading: KingReport.UnitReading = report.unit_readings.get(code)
-		if reading != null and (known == null or reading.day > known.day):
-			known = reading.clone() as KingReport.UnitReading
-	return known
-
-
-## Whether `code` is seen as it stands, with no report to wait for: it is the crown's and in a battle.
-static func local_unit(state: GameState, code: String) -> bool:
-	return CourierSystem.needs_none(state, code)

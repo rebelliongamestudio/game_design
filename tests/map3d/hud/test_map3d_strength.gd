@@ -99,7 +99,7 @@ func test_a_bar_stands_over_its_block_and_goes_with_the_battle() -> void:
 	hud.src.mode.symbols = true
 	assert_eq(hud.bars().size(), 0, "none where units are symbols")
 	hud.src.mode.symbols = false
-	state.battles.assign([])
+	Battle.take_off(state, Battle.ids(state))
 	layer.refresh()
 	assert_eq(hud.bars().size(), 0, "none outside a battle")
 

@@ -31,7 +31,7 @@ static func consume(repo: DataRepository, state: GameState, loss_id: String, mov
 		return charged
 	charged.rows = rows_for(repo, state, moves, context)
 	for row in charged.rows:
-		(state.characters[row.person] as Character).change_opinion(row.delta, row.reason, state.tick)
+		Character.edit_of(state, row.person).change_opinion(row.delta, row.reason, state.tick)
 	PersonnelReceipt.file(state, key, request)
 	return charged
 
@@ -42,7 +42,7 @@ static func rows_for(repo: DataRepository, state: GameState, moves: Array[MenMov
 	# family -> "cause|kind" -> heads
 	var tally: Dictionary = {}
 	for move in moves:
-		var cohort: MilitaryCohort = state.military_cohorts.get(move.cohort_id)
+		var cohort: MilitaryCohort = state.force.military_cohorts.get(move.cohort_id)
 		var cause: String = CAUSES.get(move.to, "")
 		if cohort == null or cohort.identity != "noble" or cause == "" or cohort.family_name == "" or not move.from in ["fit", "wounded"]:
 			continue
@@ -84,8 +84,8 @@ static func rows_for(repo: DataRepository, state: GameState, moves: Array[MenMov
 static func kin(repo: DataRepository, state: GameState, family: String) -> Array[String]:
 	var realm := repo.resolve_realm("player_realm")
 	var out: Array[String] = []
-	for person: String in state.characters:
-		var character: Character = state.characters[person]
+	for person: String in state.people.characters:
+		var character: Character = state.people.characters[person]
 		if character.family_name == family and character.kingdom == realm:
 			out.append(person)
 	out.sort()

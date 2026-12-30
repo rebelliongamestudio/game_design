@@ -14,10 +14,10 @@ var code := ""
 func before_each() -> void:
 	repo = SuiteData.repo()
 	state = SuiteData.campaign(repo, 42)
-	state.metrics["strategic"] = 1000000.0
+	state.realm.strategic = 1000000.0
 	for c in state.regiments.keys():
 		Regiment.edit_of(state, c).supplies = 0
-	var m: Character = state.characters[String(state.council["marshal"])]
+	var m := Character.edit_of(state, String(state.people.council["marshal"]))
 	m.skills["sk_admin"] = 16
 	m.opinion = 50
 	m.traits = ["venal"]
@@ -28,7 +28,7 @@ func before_each() -> void:
 	codes.sort()
 	for c in codes:
 		if not Units.is_naval(repo, String(c)):
-			state.march.set_line(c, SupplyLines.new_record(TownStores.realm_towns(repo, state)[0], 1000, 1))
+			state.march.set_line(c, SupplyLines._new_record(TownStores.realm_towns(repo, state)[0], 1000, 1))
 			state.march.line_to_write(c).state = SupplyLines.FLOWING
 			break
 	code = SupplyRoad.months(repo, state)[0].code

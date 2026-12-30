@@ -54,7 +54,7 @@ func test_the_first_begun_is_the_storys_until_one_stands() -> void:
 
 func test_a_building_that_is_no_grain_work_is_not_the_storys() -> void:
 	for code: String in data.manor_buildings:
-		if not code in StoryWorks.BUILDINGS and ManorBuildings.start_work(data, s, fields[0], code, "test"):
+		if not code in StoryWorks._BUILDINGS and ManorBuildings.start_work(data, s, fields[0], code, "test"):
 			assert_eq(__seen(), [fields[0], "", false], code)
 			return
 	pending("no other building can go up there")
@@ -74,7 +74,7 @@ func test_men_are_there_once_they_have_halted_by_the_works() -> void:
 
 
 func test_a_houses_regiment_is_not_the_kings() -> void:
-	for code in StoryWorks.men_there(data, s) + [StoryWorks.nearest(data, s, "infantry"), StoryWorks.nearest(data, s, "cavalry")]:
+	for code in StoryWorks._men_there(data, s) + [StoryWorks.nearest(data, s, "infantry"), StoryWorks.nearest(data, s, "cavalry")]:
 		assert_true(HouseMen.is_kings(data, s, code), code)
 
 

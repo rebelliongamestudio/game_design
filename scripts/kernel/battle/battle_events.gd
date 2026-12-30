@@ -24,8 +24,9 @@ class Trigger:
 	var food_source := ""
 
 
+## The event of battle `battle_id` today: the king is asked, or its commander has decided. Progress.NONE for none.
 static func offer(repo: DataRepository, state: GameState, battle_id: int) -> Offer:
-	var event := _offer_record(repo, state, battle_id)
+	var event := __offer_record(repo, state, battle_id)
 	if event == null:
 		return Offer.new(Progress.NONE)
 	if event.selected == "" and __is_left(state, battle_id):
@@ -40,7 +41,7 @@ static func offer(repo: DataRepository, state: GameState, battle_id: int) -> Off
 
 
 ## The event of `battle_id` today, or an unanswered one; null when there is none.
-static func _offer_record(repo: DataRepository, state: GameState, battle_id: int) -> BattleEvent:
+static func __offer_record(repo: DataRepository, state: GameState, battle_id: int) -> BattleEvent:
 	var battle := Battle.edit_of(state, battle_id)
 	if battle == null:
 		return null
@@ -73,7 +74,7 @@ static func _offer_record(repo: DataRepository, state: GameState, battle_id: int
 	ids.sort()
 	for id: String in ids:
 		var rule := repo.battle_events[id]
-		if rule.phase == BattleEventRule.SIEGE:
+		if rule.phase == BattleEventRule._SIEGE:
 			continue
 		var cooling := false
 		for previous in state.battle.battle_events:
@@ -82,7 +83,7 @@ static func _offer_record(repo: DataRepository, state: GameState, battle_id: int
 				cooling = true
 		if cooling:
 			continue
-		var trigger := _trigger(repo, state, battle, rule)
+		var trigger := __trigger(repo, state, battle, rule)
 		if trigger != null:
 			candidates.append(trigger)
 	if candidates.is_empty():
@@ -111,7 +112,7 @@ static func _offer_record(repo: DataRepository, state: GameState, battle_id: int
 		cursor += band
 	record.known_context = BattleEvent.Known.new()
 	record.known_context.morale = state.regiments[record.unit].morale
-	StateRecord.load_table(StateRecord.save_table(state.sight.sightings), record.known_context.observations)
+	StateRecord.load_table(StateRecord.save_table(Sight.sightings(state)), record.known_context.observations)
 	record.commander_id = UnitRoster.commander_of(state, record.unit)
 	for option in choices_for(repo, state, record):
 		if option.legal:
@@ -136,6 +137,7 @@ static func __due(repo: DataRepository, state: GameState, battle: Battle) -> boo
 	return had < int(repo.bal("battle_event_max"))
 
 
+## What can be answered to `event`, each with what it costs and why it cannot be taken now.
 static func choices_for(repo: DataRepository, state: GameState, event: BattleEvent) -> Array[DecisionView.Option]:
 	var out: Array[DecisionView.Option] = []
 	var battle := Battle.by_id(state, event.battle_id)
@@ -165,9 +167,9 @@ static func choices_for(repo: DataRepository, state: GameState, event: BattleEve
 			reason = Msg.make("battle.choice.reinforcement_spent")
 		elif row.gold > Purses.available_gold(state):
 			reason = Msg.make("battle.choice.no_gold")
-		elif row.effect == "commit" and event.event_id != "ev_33" and _reserves(repo, state, battle, event.side).is_empty():
+		elif row.effect == "commit" and event.event_id != "ev_33" and __reserves(repo, state, battle, event.side).is_empty():
 			reason = Msg.make("battle.choice.no_reserve")
-		elif row.effect in ["collect", "destroy"] and not _can_take_food(repo, state, battle, event.side, unit, event.food_source):
+		elif row.effect in ["collect", "destroy"] and not __can_take_food(repo, state, battle, event.side, unit, event.food_source):
 			reason = Msg.make("battle.choice.food_gone")
 		var option := DecisionView.Option.new()
 		option.id = row.choice_id
@@ -183,7 +185,7 @@ static func choices_for(repo: DataRepository, state: GameState, event: BattleEve
 ## Why the nobles of `unit` may not be let charge: a charge is an attack, and a unit with a tactic keeps to it.
 static func __charge_refusal(repo: DataRepository, state: GameState, battle: Battle, side: String, unit: String,
 		token: String) -> Dictionary:
-	var out := BattleOrders.refusal(repo, state, BattleOrder.Request.new(token, battle.id, side, "attack", 0, {"regiment": unit}))
+	var out := BattleOrders._refusal(repo, state, BattleOrder.Request.new(token, battle.id, side, "attack", 0, {"regiment": unit}))
 	if Msg.is_ok(out) and not "charge" in BattleRules.legal_actions(repo, state, battle.id, side):
 		return Msg.make("battle.choice.barred")
 	return out
@@ -202,6 +204,7 @@ static func __choice(repo: DataRepository, event_id: String, choice: String) -> 
 	return null
 
 
+## `choice` is the answer to the event of `token`: it takes effect, once. A repeat gives the same receipt.
 static func choose(repo: DataRepository, state: GameState, token: String, choice: String) -> Reply:
 	var offered := BattleEvent.find(state, token)
 	if offered == null or offered.event_id == "":
@@ -223,7 +226,7 @@ static func choose(repo: DataRepository, state: GameState, token: String, choice
 	var row := __choice(repo, event.event_id, choice)
 	var battle := Battle.edit_of(state, event.battle_id)
 	var effects: Array[BattleEvent.Deed] = []
-	var reason: Variant = row.because()
+	var reason: Variant = row._because()
 	if row.gold > 0:
 		Purses.move(state, "treasury", -row.gold, reason, true)
 		effects.append(__moved("", "treasury", -row.gold, reason))
@@ -242,7 +245,7 @@ static func choose(repo: DataRepository, state: GameState, token: String, choice
 		modifier.exposure_permille = 1000 + row.amount if row.effect == "charge" else 1000
 		modifier.reason = reason
 		battle.happenings.event_modifiers.append(modifier)
-	_apply_special(repo, state, battle, event, row, effects)
+	__apply_special(repo, state, battle, event, row, effects)
 	event.selected = choice
 	event.reason = __told_reason(event, row, reason) if __is_left(state, event.battle_id) else reason
 	event.received_day = state.absolute_day()
@@ -293,7 +296,7 @@ static func weight_of(row: BattleChoice, character: Character, unit_morale: int)
 ## What the affected unit's commander does in a battle left to him, and what an unattended run answers for
 ## the player (DevOrders.unattended_choice): the scores use him and his own observable conditions only.
 static func commander_choice(repo: DataRepository, state: GameState, event: BattleEvent) -> String:
-	var character: Character = state.characters.get(UnitRoster.commander_of(state, event.unit)) as Character
+	var character: Character = state.people.characters.get(UnitRoster.commander_of(state, event.unit)) as Character
 	var best := ""
 	var best_score := -2147483648
 	var options := choices_for(repo, state, event)
@@ -310,7 +313,7 @@ static func commander_choice(repo: DataRepository, state: GameState, event: Batt
 	return best
 
 
-static func factors(state: GameState, battle: Battle, unit: String) -> Array[Dictionary]:
+static func _factors(state: GameState, battle: Battle, unit: String) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	for modifier in battle.happenings.event_modifiers:
 		if modifier.unit == unit and modifier.until_day >= state.absolute_day():
@@ -318,7 +321,7 @@ static func factors(state: GameState, battle: Battle, unit: String) -> Array[Dic
 	return out
 
 
-static func _trigger(repo: DataRepository, state: GameState, battle: Battle, rule: BattleEventRule) -> Trigger:
+static func __trigger(repo: DataRepository, state: GameState, battle: Battle, rule: BattleEventRule) -> Trigger:
 	for side: String in Battle.SIDES:
 		var codes: Array = battle.side(side).codes()
 		codes.sort()
@@ -330,7 +333,7 @@ static func _trigger(repo: DataRepository, state: GameState, battle: Battle, rul
 			var matches := false
 			match rule.trigger:
 				"flank":
-					matches = entry.morale <= rule.threshold or bool(BattleFormation.context(repo, state, battle, side).flanked)
+					matches = entry.morale <= rule.threshold or bool(BattleFormation._context(repo, state, battle, side).flanked)
 				"nobles":
 					matches = battle.rounds > 0 and __horse_in_line(repo, state, battle, code) \
 						and int(MilitaryQuality.profile(repo, state, code).fit_by_identity.noble) >= rule.threshold \
@@ -340,14 +343,14 @@ static func _trigger(repo: DataRepository, state: GameState, battle: Battle, rul
 				"wounded":
 					matches = BattleOrders.kind(battle, side) == "retreat" and ArmySystem.wounded_count(repo, state, code) >= rule.threshold and entry.order == "march" and not ArmyRoute.path_of(entry).is_empty()
 				"supplies":
-					matches = not food_source(repo, state, battle, side, code).is_empty()
+					matches = not _food_source(repo, state, battle, side, code).is_empty()
 			if matches:
 				var out := Trigger.new()
 				out.rule = rule
 				out.unit = code
 				out.side = side
 				if rule.trigger == "supplies":
-					out.food_source = food_source(repo, state, battle, side, code)
+					out.food_source = _food_source(repo, state, battle, side, code)
 				return out
 	return null
 
@@ -355,12 +358,12 @@ static func _trigger(repo: DataRepository, state: GameState, battle: Battle, rul
 ## Whether `code` is horse that could charge: it stands formed in its cell and is not leaving. A
 ## storm of a town has no cells, so nobody charges there.
 static func __horse_in_line(repo: DataRepository, state: GameState, battle: Battle, code: String) -> bool:
-	return BattleCharge.mounted_share(repo, state, code) >= int(repo.bal("battle_context_arm_threshold_permille")) \
-		and not BattleLines.cell_of(battle, code).is_empty() and BattleDeployment.formed(battle, code) \
+	return BattleCharge._mounted_share(repo, state, code) >= int(repo.bal("battle_context_arm_threshold_permille")) \
+		and not BattleLines.cell_of(battle, code).is_empty() and BattleDeployment._formed(battle, code) \
 		and not BattleEngagement.leaving(state, battle, code)
 
 
-static func _reserves(repo: DataRepository, state: GameState, battle: Battle, side: String) -> Array[String]:
+static func __reserves(repo: DataRepository, state: GameState, battle: Battle, side: String) -> Array[String]:
 	var out: Array[String] = []
 	for code: String in battle.side(side).units:
 		if state.regiments.has(code) and battle.ground.reserves.has(code) and ArmySystem.fit_count(repo, state, code) > 0:
@@ -370,22 +373,22 @@ static func _reserves(repo: DataRepository, state: GameState, battle: Battle, si
 
 
 ## The stores left on the field by the other side that `unit` may take or burn today; "" for none.
-static func food_source(repo: DataRepository, state: GameState, battle: Battle, side: String, unit: String) -> String:
+static func _food_source(repo: DataRepository, state: GameState, battle: Battle, side: String, unit: String) -> String:
 	var ids: Array = battle.flight.abandoned_supplies.keys()
 	ids.sort()
 	for id: String in ids:
 		var cache: Dictionary = battle.flight.abandoned_supplies[id]
 		if cache.side == side or int(cache.amount) <= 0:
 			continue
-		if _can_take_food(repo, state, battle, side, unit, id):
+		if __can_take_food(repo, state, battle, side, unit, id):
 			return id
 	return ""
 
 
-static func _can_take_food(repo: DataRepository, state: GameState, battle: Battle, side: String, unit: String,
+static func __can_take_food(repo: DataRepository, state: GameState, battle: Battle, side: String, unit: String,
 		source: String) -> bool:
 	var cache: Dictionary = battle.flight.abandoned_supplies.get(source, {})
-	if cache.is_empty() or int(cache.amount) <= 0 or SmallForce.harries(battle, unit):   # harriers take no plunder
+	if cache.is_empty() or int(cache.amount) <= 0 or SmallForce._harries(battle, unit):   # harriers take no plunder
 		return false
 	if not "pursue" in BattleRules.legal_actions(repo, state, battle.id, side):
 		return false
@@ -394,10 +397,10 @@ static func _can_take_food(repo: DataRepository, state: GameState, battle: Battl
 	return MapCoords.within_m(at, place, int(repo.bal("battle_event_capture_reach_m")))
 
 
-static func _apply_special(repo: DataRepository, state: GameState, battle: Battle, event: BattleEvent, row: BattleChoice,
+static func __apply_special(repo: DataRepository, state: GameState, battle: Battle, event: BattleEvent, row: BattleChoice,
 		effects: Array[BattleEvent.Deed]) -> void:
 	var unit := event.unit
-	var reason: Variant = row.because()
+	var reason: Variant = row._because()
 	match row.effect:
 		"report":
 			var noted := BattleEvent.Deed.new(unit, reason)
@@ -408,21 +411,21 @@ static func _apply_special(repo: DataRepository, state: GameState, battle: Battl
 			if row.effect != "organize" or not current in BattleRules.legal_actions(repo, state, battle.id, event.side):
 				battle.side(event.side).order = Battle.Order.new("attack" if row.effect == "charge" else "hold", reason)
 			if row.effect == "organize":
-				var person: Character = state.characters.get(event.commander_id) as Character
+				var person: Character = state.people.characters.get(event.commander_id) as Character
 				if person != null and int(person.attributes.get("vanity", 0)) > int(repo.bal("battle_event_vanity_threshold")):
-					person.change_opinion(int(repo.bal("battle_event_refused_charge_opinion")), reason, state.tick)
+					Character.edit_of(state, person.id).change_opinion(int(repo.bal("battle_event_refused_charge_opinion")), reason, state.tick)
 		"reserve":
 			battle.ground.reserves[unit] = {"since_day": state.absolute_day(), "reason": reason}
-			_consume_reinforcement(battle, unit)
+			__consume_reinforcement(battle, unit)
 			var held := BattleEvent.Deed.new(unit, reason)
 			held.reserve = true
 			effects.append(held)
 		"commit":
-			var reserves := _reserves(repo, state, battle, event.side)
+			var reserves := __reserves(repo, state, battle, event.side)
 			var committed := unit if event.event_id == "ev_33" else (reserves[0] if not reserves.is_empty() else "")
 			if committed != "":
 				battle.ground.reserves.erase(committed)
-				_consume_reinforcement(battle, committed)
+				__consume_reinforcement(battle, committed)
 				var sent := BattleEvent.Deed.new(committed, reason)
 				sent.reserve = false
 				effects.append(sent)
@@ -448,22 +451,13 @@ static func _apply_special(repo: DataRepository, state: GameState, battle: Battl
 			effects.append(waits)
 
 
-static func _consume_reinforcement(battle: Battle, unit: String) -> void:
+static func __consume_reinforcement(battle: Battle, unit: String) -> void:
 	if not unit in battle.happenings.event_reinforcements_consumed:
 		battle.happenings.event_reinforcements_consumed.append(unit)
 
 
-## Called as the king hears of the battle (BattleLetters). Payload stays frozen.
-static func receive_report(state: GameState, payload: KingReport) -> void:
-	var key := "%d:%d" % [payload.battle_id, payload.day]
-	for prior in state.battle_reports:
-		if prior.key == key:
-			return
-	var received := payload.clone() as KingReport
-	received.key = key
-	received.received_day = state.absolute_day()
-	received.keep("received_day")
-	state.battle_reports.append(received)
-	for token in payload.event_tokens:
+## The king has heard of the events `tokens` today, with the report of their battle.
+static func note_received(state: GameState, tokens: Array[String]) -> void:
+	for token in tokens:
 		if BattleEvent.find(state, token) != null:
 			state.battle.event_to_write(token).received_day = state.absolute_day()

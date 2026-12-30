@@ -28,7 +28,7 @@ func after_each() -> void:
 func test_the_answers_are_the_rules_own() -> void:
 	__agrees(Units.regiments_of(k.data, k.data.resolve_realm("player_realm"), k.state))
 	DevMode.on = true
-	__agrees(k.state.army_roster.values())
+	__agrees(k.state.force.army_roster.values())
 
 
 func __agrees(units: Array) -> void:
@@ -105,7 +105,7 @@ func test_another_realms_unit_tells_only_what_is_seen_of_it() -> void:
 	assert_true(k.sight.sees(foe), "premise: he stands beside us")
 	assert_eq(k.units.at_m(foe), k.state.foes[foe].at())
 	var seen := k.units.sign_of(foe)
-	var row := k.state.army_roster[foe]
+	var row := k.state.force.army_roster[foe]
 	assert_eq([seen.code, seen.realm, seen.label, seen.piece], [foe, row.kingdom_code, row.label, Units.piece_of(k.data, row)])
 	assert_true(k.units.has(foe) and k.units.has_fit(foe))
 	assert_true(k.units.signs().has(seen), "the same sign for everybody")
@@ -121,14 +121,14 @@ func test_another_realms_unit_tells_only_what_is_seen_of_it() -> void:
 	assert_eq(k.units.label_of(foe), row.label, "the king's letters name him")
 	DevMode.on = true
 	assert_eq([k.units.row(foe), k.units.fit(foe), k.units.at_m(foe)], [row, MilitaryRoster.fit(k.state, foe), k.state.foes[foe].at()])
-	assert_eq(k.units.signs().size(), k.state.army_roster.size())
+	assert_eq(k.units.signs().size(), k.state.force.army_roster.size())
 
 
 func __unknown(foe: String) -> bool:
 	return k.units.row(foe) == null and k.units.fit(foe) == 0 and k.units.carry_days(foe) == 0 and k.units.road_of(foe).is_empty() \
 		and k.units.waypoints_of(foe).is_empty() and k.units.destination_of(foe) == k.units.position_of(foe) \
 		and k.units.loads(foe, Vector2(9, 9), []).is_empty() and k.units.arrival_days(foe, Vector2(9, 9), []) == 0 \
-		and k.units.of_realm(k.state.army_roster[foe].kingdom_code).is_empty()
+		and k.units.of_realm(k.state.force.army_roster[foe].kingdom_code).is_empty()
 
 
 ## `foe` stands `off_m` from the crown's unit `code`, which stands where no town of its own is near.
@@ -143,7 +143,7 @@ func __park(foe: String, off_m: int) -> void:
 
 func test_a_sign_is_made_again_when_the_row_is_written() -> void:
 	var was := k.units.sign_of(code)
-	k.post(&"fixture", [func(state: GameState) -> void: Unit.edit_of(state, code).label = "The Renamed"])
+	k.post(&"fixture", [func(state: GameState) -> void: state.force.unit_to_write(code).label = "The Renamed"])
 	k.step()
 	assert_ne(k.units.sign_of(code), was)
 	assert_eq(k.units.sign_of(code).label, "The Renamed")
@@ -160,8 +160,8 @@ func test_a_march_is_reckoned_by_the_rules() -> void:
 
 func test_the_order_of_size_is_the_rolls() -> void:
 	var codes: Array[String] = []
-	codes.assign(k.state.army_roster.keys())
-	var men := k.units.largest_first(codes).map(func(unit: String) -> float: return ArmySystem.headcount(k.data, k.state.army_roster[unit]))
+	codes.assign(k.state.force.army_roster.keys())
+	var men := k.units.largest_first(codes).map(func(unit: String) -> float: return ArmySystem.headcount(k.data, k.state.force.army_roster[unit]))
 	var sorted := men.duplicate()
 	sorted.sort()
 	sorted.reverse()
@@ -191,7 +191,7 @@ func test_a_units_camp() -> void:
 func test_the_crowns_own_regiments() -> void:
 	assert_eq(k.units.ours(), Array(k.state.regiments.keys(), TYPE_STRING, &"", null))
 	assert_true(k.units.is_ours(code))
-	var stranger: String = k.state.army_roster.keys().filter(func(c: String) -> bool: return not k.state.regiments.has(c))[0]
+	var stranger: String = k.state.force.army_roster.keys().filter(func(c: String) -> bool: return not k.state.regiments.has(c))[0]
 	assert_false(k.units.is_ours(stranger), "another realm's")
 	assert_false(k.units.lives_in_camp(stranger))
 	assert_false(k.units.is_pitching(stranger))

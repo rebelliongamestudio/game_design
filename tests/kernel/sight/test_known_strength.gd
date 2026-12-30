@@ -54,7 +54,7 @@ func test_a_foes_strength_is_the_estimate_in_quarters() -> void:
 ## The crown's own unit in a battle is known to the man, the king however far.
 func test_an_own_unit_in_a_battle_is_known_to_the_man() -> void:
 	var battle := _battle(900)
-	assert_true(KnownStrength.local_unit(state, own))
+	assert_true(BattleReports.local_unit(state, own))
 	Personnel.move(repo, state, own, "fit", "wounded", 60)
 	Personnel.move(repo, state, own, "fit", "dead", 17)
 	var known := KnownStrength.of(repo, state, battle, own)

@@ -70,9 +70,9 @@ var army_carry_loads: Array[CarryLoad] = []
 var army_group_names: Array[String] = []
 ## data/army/army_hostile_stances.csv: the stances whose regiments cut supply lines.
 var army_hostile_stances: Array[String] = []
-## How a round can end, by what its eff begins at (BattleRounds.tier_of).
+## How a round can end, by what its eff begins at (BattleRounds._tier_of).
 var battle_outcomes: Array[RoundTier] = []
-## By stance (BattleSystem.stance_rule).
+## By stance (BattleSystem._stance_rule).
 var battle_stances: Dictionary[String, StanceRule] = {}
 ## By clause, in the file's order.
 var parley_clauses: Dictionary[String, ParleyClause] = {}
@@ -81,7 +81,7 @@ var duel_fates: Array[DuelFate] = []
 ## By kind: ransom, exchange, release.
 var prisoner_terms: Dictionary[String, PrisonerTerm] = {}
 var battle_formations: Dictionary[String, FormationRule] = {}
-## By the order's kind (BattleOrders.rule_of).
+## By the order's kind (BattleOrders._rule_of).
 var battle_orders: Dictionary[String, BattleOrderRule] = {}
 var battle_behaviors: Dictionary[String, BattleTaskKind] = {}
 ## In the order they are offered.
@@ -92,7 +92,7 @@ var battle_event_choices: Array[BattleChoice] = []
 var ai_doctrines: Dictionary[String, AiDoctrine] = {}
 ## The companies for hire (Companies), by code, in the file's order.
 var companies: Dictionary[String, CompanyRule] = {}
-## In the file's order (TownMilitia.size).
+## In the file's order (TownMilitia._size).
 var town_militia: Array[MilitiaRule] = []
 ## By a town's works (TownMilitia.works_rule).
 var siege_tactics: Dictionary[String, TownWorks] = {}
@@ -119,7 +119,7 @@ var war_plan_kinds: Dictionary[String, StrokeKind] = {}
 ## data/economy/workshop_rates.csv, the lowest rate first: the rates WORKSHOP_RATE accepts
 ## and how each is said (WorkshopSystem).
 var workshop_rates: Array[WorkshopRate] = []
-## By kind (CourierKind.find).
+## By kind (CourierKind._find).
 var courier_kinds: Dictionary[String, CourierKind] = {}
 ## data/realm/laws.csv by law_code, in file order: the order the pages and the couriers go by.
 var laws: Dictionary[String, LawRule] = {}
@@ -148,7 +148,7 @@ var ledger_static_nodes: Array[LedgerStaticNode] = []
 var ledger_static_links: Array[LedgerStaticLink] = []
 ## data/ledger/ledger_governance.csv by flow_type (Governance).
 var ledger_governance: Dictionary[String, GovernedFlow] = {}
-## By key (SpySystem.fact_of).
+## By key (SpySystem._fact_of).
 var intel_facts: Dictionary[String, IntelFact] = {}
 ## data/intel/spy_difficulty.csv: key -> per mille added to a spy's quality roll.
 var spy_difficulty: Dictionary = {}

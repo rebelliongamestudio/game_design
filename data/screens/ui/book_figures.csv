@@ -34,9 +34,9 @@ quarter,refuse_legitimacy_figure_tenths,law_effects,quarter|refuse|legitimacy,,0
 quarter,refuse_morale_signed,law_effects,quarter|refuse|morale_mark,,0,1
 tariff,point,balance,tariff_per_sales_tax,,0,1
 mill,output_signed,manor_buildings,mill,output,0,100
-mill,grain_signed,manor_buildings,mill,grain,0,1
+mill,grain_as_civil_carts_signed,manor_buildings,mill,grain,0,1
 granary,output_signed,manor_buildings,granary,output,0,100
-granary,grain_signed,manor_buildings,granary,grain,0,1
+granary,grain_as_civil_carts_signed,manor_buildings,granary,grain,0,1
 mill,tax_signed,manor_buildings,mill,tax,0,100
 granary,sells,manor_buildings,granary,market,0,1
 granary,kept,manor_buildings,granary,lean,0,0.1
@@ -115,7 +115,7 @@ tax,lost_figure_tenths,balance,tax_contentment_per_point_raised,,0,-10
 tax,given_figure_tenths,balance,tax_contentment_per_point_cut,,0,-10
 grain_policy,ration_signed,law_effects,grain_ration|ration|peasant_contentment,,0,1
 grain_policy,open_signed,law_effects,grain_ration|release|peasant_contentment,,0,1
-grain_policy,stores_signed,law_effects,grain_ration|release|grain,,0,1
+grain_policy,stores_as_civil_carts_signed,law_effects,grain_ration|release|grain,,0,1
 ransom,base,prisoner_terms,ransom,base_gold,0,1
 ransom,per,prisoner_terms,ransom,wealth_gold_per_point,0,1
 ransom,custom_figure_tenths,law_effects,ransom|ransom|legitimacy,,0,10

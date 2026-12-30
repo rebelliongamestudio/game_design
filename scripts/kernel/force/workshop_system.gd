@@ -46,7 +46,7 @@ static func rates(repo: DataRepository) -> Array:
 ## make, claimed, efficiency, skim, governor}.
 static func plan(repo: DataRepository, state: GameState) -> Array:
 	var out: Array = []
-	var left := maxi(int(state.metrics.get("lord_civil", 0.0)), 0)
+	var left := maxi(int(state.realm.lord_civil), 0)
 	var cap := int(repo.bal("workshop_capacity_gold"))
 	var ratio := int(repo.bal("workshop_ratio_permille"))
 	var g := Governance.factors(repo, state, "workshop")
@@ -68,7 +68,7 @@ static func plan(repo: DataRepository, state: GameState) -> Array:
 
 
 ## The month's lines for the tick to apply (it owns the report).
-## What the governor skims goes to his own purse (GameState.skims), never
+## What the governor skims goes to his own purse (RealmData.skims), never
 ## to the lord's stores.
 static func settle_month(repo: DataRepository, state: GameState) -> Array[Change.OfMetric]:
 	var took := 0

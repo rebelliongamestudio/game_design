@@ -57,15 +57,15 @@ static func subjects(repo: DataRepository, state: GameState, kind: String) -> Ar
 	var out: Array[String] = []
 	match kind:
 		REALM:
-			out.assign(MapOwnership.realms_in_play(repo, state))
+			out.assign(ArmySystem.realms_in_play(repo, state))
 		PROVINCE:
 			out.assign(repo.provinces.keys())
 		HOUSE:
-			out.assign(state.houses.keys())
+			out.assign(state.realm.houses.keys())
 		REGIMENT:
 			out.assign(state.regiments.keys() + state.foes.keys())
 		PERSON:
-			for id: String in state.characters:
+			for id: String in state.people.characters:
 				if not MilitaryIndex.is_dead(state, id):
 					out.append(id)
 		LAW:
@@ -144,7 +144,7 @@ static func set_to(repo: DataRepository, state: GameState, path: String, value: 
 		REGIMENT:
 			return __set_regiment(repo, state, parts[1], parts[2], int(to), why)
 		_:
-			return WorldLedger.apply(repo, state, path, to - figure.now, why, "dev").refused
+			return WorldLedger.apply(repo, state, path, to - figure.now, why, "dev", false, MilitaryCohort.held_at(repo, state, path)).refused
 	return Msg.ok()
 
 
@@ -164,7 +164,7 @@ static func __of_realm(repo: DataRepository, state: GameState, code: String) -> 
 
 
 static func __of_house(state: GameState, family: String) -> Array[Figure]:
-	if not state.houses.has(family):
+	if not state.realm.houses.has(family):
 		return []
 	var book := HouseBook.of(state, family)
 	return [
@@ -192,11 +192,11 @@ static func __of_regiment(repo: DataRepository, state: GameState, code: String) 
 
 
 static func __of_person(repo: DataRepository, state: GameState, id: String) -> Array[Figure]:
-	if not state.characters.has(id) or MilitaryIndex.is_dead(state, id):
+	if not state.people.characters.has(id) or MilitaryIndex.is_dead(state, id):
 		return []
 	var paths: Array[String] = ["opinion." + id]
 	for name in __ATTRIBUTES:
-		if (state.characters[id] as Character).attributes.has(name):
+		if (state.people.characters[id] as Character).attributes.has(name):
 			paths.append("attribute.%s.%s" % [id, name])
 	var out := __in_schema(repo, state, paths)
 	for figure in out:
@@ -223,7 +223,7 @@ static func __in_schema(repo: DataRepository, state: GameState, paths: Array[Str
 	var out: Array[Figure] = []
 	for path in paths:
 		var row := WorldField.schema_for(repo, path)
-		var now: Variant = WorldFigures.value_of(repo, state, path)
+		var now: Variant = WorldLedger.figure_of(repo, state, path)
 		if row != null and now != null:
 			out.append(Figure.of(path, row.named(), float(now), row.lowest, row.highest, row.type == "int"))
 	return out
@@ -269,7 +269,7 @@ static func __event_id(state: GameState, code: String) -> String:
 	var nth := 1
 	while true:
 		var id := "dev:%s:%d:%d" % [code, state.absolute_day(), nth]
-		if not state.military_events.has(id) and not state.military_cohorts.has(id):
+		if not state.force.military_events.has(id) and not state.force.military_cohorts.has(id):
 			return id
 		nth += 1
 	return ""
@@ -291,7 +291,7 @@ static func __leaving(state: GameState, code: String, count: int) -> Array[MenMo
 static func __ranks(state: GameState, code: String) -> Array[MilitaryCohort]:
 	var out: Array[MilitaryCohort] = []
 	for id: String in UnitRoster.cohort_ids_of(state, code):
-		var cohort: MilitaryCohort = state.military_cohorts[id]
+		var cohort: MilitaryCohort = state.force.military_cohorts[id]
 		if cohort.stage == "active" and not cohort.has_person():
 			out.append(cohort)
 	out.sort_custom(func(a: MilitaryCohort, b: MilitaryCohort) -> bool:

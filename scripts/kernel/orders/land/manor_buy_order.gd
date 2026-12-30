@@ -23,7 +23,7 @@ func refusal(fee: float) -> Dictionary:
 	if how.kind == "foreign":
 		if Purses.available_gold(state) < price + fee:
 			return Purses.too_dear(state, price + fee, Msg.make("order.refused.manor_treasury_short", asks))
-	elif float(state.metrics.get("lord_gold", 0.0)) < price:
+	elif state.realm.lord_gold < price:
 		return Msg.make("order.refused.manor_purse_short", asks)
 	return Msg.ok()
 
@@ -42,17 +42,19 @@ func carry_out() -> void:
 			Msg.make("manor.reason.bought", {"family": seller, "gold": int(price)}))
 		effects.append(Change.OfMetric.new("manor", 1.0, Msg.make("outcome.manor.crowns", {"manor": at, "family": seller})))
 	# A house paid well thinks better of the crown, and its councillor is the richer for it.
-	for c in family_members(state, seller):
+	for member in family_members(state, seller):
+		var c := Character.edit_of(state, member.id)
 		c.change_opinion(int(data.bal("manor_trade_goodwill")),
 			Msg.make("opinion.reason.manor_bought", {"manor": at}), state.tick)
-		if state.council.values().has(c.id):
+		if state.people.council.values().has(c.id):
 			c.change_attribute("wealth", int(data.bal("manor_trade_wealth")),
 				Msg.make("attribute.reason.manor_sold", {"manor": at}), state.tick)
 
 
 func __buy_abroad(at: int, seller: String, price: float, into: String) -> void:
 	pay("treasury", -price, Msg.make("outcome.manor.bought_abroad", {"manor": at, "family": seller}))
-	Annexation.join(data, state, [at], into, Msg.make("manor.reason.bought_abroad", {"gold": int(price)}))
+	Annexation.join(data, state, [at], into, Msg.make("manor.reason.bought_abroad", {"gold": int(price)}),
+		MilitaryCohort.held_by_field(state, state.land.province_of(at)))
 	var holder := MapManors.default_owner(data, state, at)
 	MapManors.set_owner(data, state, at, holder,
 		Msg.make("manor.reason.bought_joined", {"family": seller, "gold": int(price), "province": into}))

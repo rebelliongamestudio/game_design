@@ -20,7 +20,7 @@ func __refusal(check_purse: bool) -> Dictionary:
 		return why
 	var code := String(params.get("regiment", ""))
 	var reg := Units.row(data, code, state)
-	if state.military_rosters.has(code) and not MilitaryCommanders.is_led(data, state, code):
+	if state.force.military_rosters.has(code) and not MilitaryCommanders.is_led(data, state, code):
 		return Msg.make("order.refused.needs_commander", {"regiment": code})
 	if ArmyRoute.base_pace_km(data, reg) <= 0:
 		return Msg.make("order.refused.no_troops", {"regiment": code})
@@ -64,7 +64,9 @@ func carry_out() -> void:
 		send(data, state, effects, code, march, Msg.make("outcome.carry.march" if burn == "" else "outcome.carry.burn"))
 	else:
 		ArmyRoute.set_march(data, state, code, goal, through)
-		note("army", Msg.make("outcome.army.takes_the_road", {"regiment": code, "n": MarchForecast.days_out(data, state, code)}))
+		var days := MarchForecast.days_out(data, state, code)
+		note("army", MarchForecast.never_why(state, [code]) if days == MarchForecast.NEVER \
+			else Msg.make("outcome.army.takes_the_road", {"regiment": code, "n": days}))
 
 
 ## Where it is to go, in pack px: the camp it burns, the foe it attacks, or the ground nearest the named point.

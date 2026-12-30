@@ -55,7 +55,9 @@ static func _holds_object(v: Variant) -> bool:
 func test_every_saved_field_is_covered() -> void:
 	var covered := state.fingerprints()
 	for field: String in state.to_dict():
-		if field != "version":
+		if field == "metrics":   # RealmData saves its figures together
+			assert_true(RealmData.FIGURES.all(func(name: String) -> bool: return covered.has(name)), field)
+		elif field != "version":
 			assert_true(covered.has(field), field)
 
 
@@ -71,8 +73,9 @@ func test_a_field_that_holds_objects_is_a_known_one() -> void:
 
 
 func test_a_write_to_any_field_of_a_held_object_shows() -> void:
-	for table: String in ["characters", "military_cohorts", "military_rosters"]:
-		var held: Dictionary = state.get(table)
+	_assert_every_write_shows("characters", state.people.characters.values()[-1])
+	for table: String in ["military_cohorts", "military_rosters"]:
+		var held: Dictionary = state.force.get(table)
 		if table in SuiteData.SHARED_RECORDS:
 			StateRecord.edit(held, held.keys()[-1])
 		_assert_every_write_shows(table, held.values()[-1])
@@ -118,8 +121,8 @@ func test_a_draw_shows() -> void:
 
 
 func test_a_nested_write_shows() -> void:
-	state.skims["char_steward"] = {"tax": 1}
-	assert_eq(_changed_by(func() -> void: state.skims["char_steward"]["tax"] = 2), ["skims"])
+	state.realm.skims_of("char_steward").by_flow.assign({"tax": 1})
+	assert_eq(_changed_by(func() -> void: state.realm.skims_of("char_steward").by_flow["tax"] = 2), ["skims"])
 
 
 # --- What a class saves by hand (StateRecord._by_hand) --------------------------------------------
@@ -187,7 +190,9 @@ func test_a_move_in_the_land_shows() -> void:
 func test_the_fields_kept_by_hand_are_known_ones() -> void:
 	var known: Array[String] = ["whole", "subject", "orders", "suggestions", "claim_resolutions",
 		"request",   # Effect.Ordered's: no save holds it
-		"written", "rest_is_shared"]   # SubjectData's: what a copy goes by, no save holds it (test_subject_data.gd)
+		"written", "rest_is_shared",   # SubjectData's: what a copy goes by, no save holds it (test_subject_data.gd)
+		"hazards_revision",   # CountryData's: a change key, no save holds it (test_country_data.gd)
+		"by_person", "indexed"]   # ForceData's: an index of its cohorts, in no save (test_military_index.gd)
 	for c: Dictionary in ProjectSettings.get_global_class_list():
 		if String(c["path"]).begins_with("res://scripts/kernel/"):
 			var script: Script = load(c["path"])

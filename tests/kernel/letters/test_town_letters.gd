@@ -57,5 +57,5 @@ func test_a_town_no_land_of_his_reaches_is_told_so() -> void:
 func test_the_letter_of_the_fall_names_the_term_but_for_the_rebels() -> void:
 	s.land.occupy(Occupation.make("maldock_2", raider, ours, "", "", "a test", s.absolute_day(), {}))
 	assert_string_contains(Words.text(NameAnswers.of(repo, s), TownLetters.term(repo, s, "maldock_2")), "180 days")
-	s.revolt = Revolt.of("", raider, 1, [] as Array[String], "maldock_2")
+	s.realm.rise(Revolt.of("", raider, 1, [] as Array[String], "maldock_2"))
 	assert_true(Msg.is_ok(TownLetters.term(repo, s, "maldock_2")))

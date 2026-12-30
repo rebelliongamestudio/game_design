@@ -205,6 +205,8 @@ func _ready() -> void:
 ## "council". The fact card lives in the left column, so it never competes
 ## for this slot (left = facts, right = people).
 var _right := ""
+## Whether the audience window waits behind the council's handle (put_talk_away).
+var __talk_away := false
 var _handle: Button
 ## The table between the map and the council column while it is open, design
 ## px — the scene's (the layout is edited in the editor).
@@ -217,6 +219,9 @@ var __column_open := false
 
 func _set_right(mode: String) -> void:
 	_right = mode
+	if __talk_away and mode == "council":
+		__talk_away = false
+		%AudienceLayer.visible = true
 	%DialoguePanel.visible = mode == "council"
 	_handle.visible = mode == ""
 	_layout()
@@ -343,6 +348,11 @@ func _lay_sheet() -> void:
 
 func enter_council() -> void:
 	_set_right("council")
+
+## The audience window away from the map, for a look at the field; the council's handle brings it back.
+func put_talk_away() -> void:
+	__talk_away = __talk_away or %AudienceLayer.visible
+	%AudienceLayer.visible = false
 
 func leave_council() -> void:
 	if _right == "council":
@@ -753,7 +763,7 @@ func _note_presenter(b: ConversationBeats.Beat) -> void:
 		return
 	_presenter_id = ConversationBeats.presenter_of(matter.event, session.kernel)
 	if _presenter_id != "":
-		_presenter_seat = session.kernel.people.person(_presenter_id).seat
+		_presenter_seat = session.kernel.people.seat_of(_presenter_id)
 
 ## The person the sheet stands up: for an event its presenter; otherwise the
 ## one the player singled out, else the beat's speaker; null for the round
@@ -779,8 +789,9 @@ func _presenter_line(c: Character) -> String:
 func _seat_and_house(c: Character) -> String:
 	var data := session.kernel.data
 	var parts: Array = []
-	if data.seats.has(c.seat):
-		parts.append(Words.text(session.kernel.names, data.seats[c.seat].named()))
+	var seat := session.kernel.people.seat_of(c.id)
+	if data.seats.has(seat):
+		parts.append(Words.text(session.kernel.names, data.seats[seat].named()))
 	if c.family_name != "":
 		parts.append(Words.say(session.kernel.names, "card.house", {"house": c.family_name}))
 	return " · ".join(parts)
@@ -1208,6 +1219,7 @@ func _advance() -> void:
 	__clear_answers()
 	%EventPopup.visible = false
 	_fit_sheet()
+	__talk_away = false
 	if not %AudienceLayer.visible:
 		%AudienceLayer.visible = true
 		_lay_sheet()
@@ -1408,17 +1420,14 @@ func _add_reply(label: Variant, handler: Callable, cost: Array = [], rubric := f
 ## Writes `cost` under an option in place of what stood there; none, and no line stands.
 func __write_cost(option: Node, cost: Array, rubric: bool) -> void:
 	var btn := option.get_node("Pick") as Button
-	var under := option.get_node_or_null("Cost") as Label
+	var under := option.get_node_or_null("Cost") as CostLine
 	if under == null and not cost.is_empty():
-		under = Label.new()
-		under.name = "Cost"
+		under = CostLine.new()
 		under.size.x = btn.size.x
-		under.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		option.add_child(under)
 	if under != null:
-		under.set_meta("said", cost)
 		under.theme_type_variation = &"TalkCostRubric" if rubric else &"TalkCost"
-		under.visible = not cost.is_empty()
+		under.say(session.kernel.names, cost)
 	__word_option(option)
 
 
@@ -1426,9 +1435,9 @@ func __write_cost(option: Node, cost: Array, rubric: bool) -> void:
 func __word_option(option: Node) -> void:
 	var btn := option.get_node("Pick") as Button
 	btn.text = __worded(btn.get_meta("said"))
-	var under := option.get_node_or_null("Cost") as Label
+	var under := option.get_node_or_null("Cost") as CostLine
 	if under != null:
-		under.text = " · ".join(Words.each(session.kernel.names, under.get_meta("said")))
+		under.reword(session.kernel.names)
 
 ## Whether an answer (one of reply_buttons) has surfaced.
 static func surfaced(answer: Button) -> bool:

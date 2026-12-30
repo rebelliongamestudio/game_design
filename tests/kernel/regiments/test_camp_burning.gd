@@ -20,7 +20,7 @@ func before_each() -> void:
 	s = SuiteData.summoned(repo, SuiteData.campaign(repo, 11))
 	engine = TickEngine.new(repo)
 	main = Play.host(repo, RaidHost.ROLE_MAIN)
-	guard = EnemyGarrison.key_of(main, EnemyGarrison.CAMP)
+	guard = EnemyGarrison._key_of(main, EnemyGarrison._CAMP)
 	var land := Play.by_size(repo, Play.land_regiments(repo), false)
 	ours = land[0]
 	other = land[1]
@@ -31,14 +31,14 @@ func before_each() -> void:
 			EnemyAi.spawn(repo, s, row)
 	s.tick = 20
 	s.day = 5
-	EnemyMuster.ensure_depots(repo, s)
+	EnemyMuster._ensure_depots(repo, s)
 	camp = EnemyHost.home_m(repo, s, main)
-	EnemyMuster.set_out(repo, s, main)
+	EnemyMuster._set_out(repo, s, main)
 	HostIntent.turn(repo, s, main, EnemyHost.MODE_ADVANCE, "test")
 	for code: String in EnemyHost.regiments_of(s, main):
 		Play.place(repo, s, code, Play.town_m(repo, TownStores.depot(repo, s)) + Vector2i(60000, 0), ArmySystem.ORDER_STANDBY)
-	s.sight.enemy_food_news.append(EnemyFoodNews.make(main, s.absolute_day(), Sighting.SEEN, EnemyFood.AMPLE, camp, ""))
-	s.metrics["treasury"] = 1000
+	s.sight.enemy_food_news.append(EnemyFoodNews._make(main, s.absolute_day(), Sighting.SEEN, EnemyFood.AMPLE, camp, ""))
+	s.realm.treasury = 1000
 
 
 ## Our regiment stands `metres` from the camp with the errand on its record.
@@ -83,7 +83,7 @@ func test_nothing_comes_from_a_burnt_camp_to_the_host_in_the_field() -> void:
 	for code: String in s.regiments.keys():   # nobody stands on its road
 		Play.place(repo, s, code, Play.town_m(repo, TownStores.depot(repo, s)) - Vector2i(90000, 0), ArmySystem.ORDER_STANDBY)
 	var before := EnemyHost.regiments_of(s, main).map(func(c: String) -> int: return s.foes[c].supplies)
-	assert_eq(EnemyHostMarch.bring_food(repo, s, main, HostRoad.blockers(repo, s)).size(), 0)
+	assert_eq(EnemyHostMarch._bring_food(repo, s, main, HostRoad.blockers(repo, s)).size(), 0)
 	assert_eq(EnemyHost.regiments_of(s, main).map(func(c: String) -> int: return s.foes[c].supplies), before)
 
 
@@ -98,7 +98,7 @@ func test_a_battle_on_the_way_does_not_end_the_errand() -> void:
 	__at_the_camp(40000)
 	ArmyRoute.set_march_m(repo, s, ours, camp)
 	Regiment.edit_of(s, ours).burn_camp = main
-	BattleMarch.halt(s, ours)
+	BattleMarch._halt(s, ours)
 	assert_not_null(s.regiments[ours].march.departure)
 	BattleMarch.take_up(repo, s, ours)
 	assert_eq([s.regiments[ours].order, s.regiments[ours].burn_camp], [ArmySystem.ORDER_MARCH, main])
@@ -108,8 +108,8 @@ func test_one_beaten_back_gives_up_no_march_that_a_letter_could_offer_again() ->
 	__at_the_camp(40000)
 	ArmyRoute.set_march_m(repo, s, ours, camp)
 	Regiment.edit_of(s, ours).burn_camp = main
-	BattleMarch.halt(s, ours)
-	assert_eq(BattleMarch.give_up(s, ours), [])
+	BattleMarch._halt(s, ours)
+	assert_eq(BattleMarch._give_up(s, ours), [])
 	assert_eq(BattleMarch.given_up(repo, s, ours), CampSlots.NONE)
 
 
@@ -169,7 +169,7 @@ func test_the_order_rides_the_regiment_marches_and_the_letter_comes() -> void:
 	var courier: Courier = s.post.couriers.back()
 	var order: CourierOrder.March = courier.orders.back()
 	assert_eq([order.burn, order.dest()], [main, camp])
-	assert_eq((CourierOrder.of_row(order.to_dict()) as CourierOrder.March).burn, main)
+	assert_eq((CourierOrder._of_row(order.to_dict()) as CourierOrder.March).burn, main)
 	assert_eq(CampBurning.refusal(repo, s, ours, main), Msg.make("order.refused.camp_sent", {"regiment": ours}))
 	CourierArrivals.deliver(repo, s, s.post.couriers.pop_back())
 	assert_eq(s.regiments[ours].burn_camp, main)
@@ -189,7 +189,7 @@ func test_the_sheet_says_what_the_way_asks_and_what_the_fire_brings() -> void:
 	for code in ["burn_ride", "burn_march", "burn_food", "burn_guard", "burn_town", "burn_host", "burn_depot"]:
 		assert_not_null(sheet.fact(code), code)
 	assert_eq(sheet.fact("burn_guard").text, Msg.make("card.burn_camp.guard_unclear"))
-	Sighting.record(s, EnemyHost.regiments_of(s, guard)[0],
+	Sighting._record(s, EnemyHost.regiments_of(s, guard)[0],
 		Sighting.unit_entry(s, EnemyHost.regiments_of(s, guard)[0], Sighting.SPY, 300))
 	assert_eq(Msg.key_of(CampBurning.terms(repo, s, ours, main).fact("burn_guard").text), "card.burn_camp.guard")
 	assert_null(CampBurning.terms(repo, s, "", main).fact("burn_march"), "no way there before somebody is chosen")
@@ -205,13 +205,13 @@ func test_the_cards_say_that_the_camp_is_burned() -> void:
 
 func test_no_wagon_is_shown_on_the_road_from_a_burned_camp() -> void:
 	var town := Play.town_m(repo, TownStores.depot(repo, s))
-	s.sight.enemy_food_news.assign([EnemyFoodNews.make(main, s.absolute_day(), Sighting.SEEN, EnemyFood.AMPLE, town, "")])
+	s.sight.enemy_food_news.assign([EnemyFoodNews._make(main, s.absolute_day(), Sighting.SEEN, EnemyFood.AMPLE, town, "")])
 	assert_false(EnemyFood.roads(repo, s)[0].open.is_empty())
 	HostDepots.burn(s, main)
 	var road := EnemyFood.roads(repo, s)[0]
 	assert_eq([road.open.size(), road.beyond.size(), road.cut_by], [0, 1, ""])
 	var held: String = repo.burgs.keys().filter(func(b: String) -> bool: return b != TownStores.depot(repo, s))[0]
-	s.sight.enemy_food_news.assign([EnemyFoodNews.make(main, s.absolute_day(), Sighting.SEEN, EnemyFood.AMPLE, town, held)])
+	s.sight.enemy_food_news.assign([EnemyFoodNews._make(main, s.absolute_day(), Sighting.SEEN, EnemyFood.AMPLE, town, held)])
 	var card := FactCard.new("army", "x", "", "", "")
 	EnemyFood.say_on(card, repo, s, main)
 	assert_ne(card.fact("foe_road").text, Msg.make("card.foe_food.camp_burnt"), "a town it holds feeds it still")

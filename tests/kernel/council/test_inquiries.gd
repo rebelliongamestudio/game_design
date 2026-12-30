@@ -25,7 +25,7 @@ func before_all() -> void:
 func before_each() -> void:
 	s = SuiteData.campaign(data, 7)
 	s.tick = 17
-	s.metrics["treasury"] = 20000.0
+	s.realm.treasury = 20000.0
 	FactionSystem.found(data, s, PARTY, "petition", 45, [EDGAR, "?" + QUEEN])
 	Faction.edit_of(s, PARTY).heard["petition"] = 16
 	Faction.edit_of(s, PARTY).told = "petition"
@@ -45,8 +45,8 @@ func __why(who: String) -> String:
 
 ## The Spymaster at 60 of skill is sure whatever he rolls, and at -60 never.
 func __quill(skill: int, loyalty := 50) -> void:
-	s.characters[QUILL].skills["sk_intrigue"] = skill
-	s.characters[QUILL].attributes["loyalty"] = loyalty
+	Character.edit_of(s, QUILL).skills["sk_intrigue"] = skill
+	Character.edit_of(s, QUILL).attributes["loyalty"] = loyalty
 
 
 ## The letter that answers an order to look into `who`, given today; null when none came.
@@ -84,25 +84,25 @@ func test_it_needs_a_spymaster_and_takes_one_person_at_a_time() -> void:
 	s.orders.cooldowns.clear()
 	assert_eq(__why(EDGAR), "order.refused.inquiry_under_way")
 	s.court.end_inquiry()
-	s.council.erase("spymaster")
+	s.people.empty_seat("spymaster")
 	assert_eq(__why(QUEEN), "order.refused.inquiry_no_spymaster")
 
 
 ## Whatever the state, the answer for one who hides in a faction is the answer for one who is in none.
 func test_a_refusal_does_not_give_a_hidden_member_away() -> void:
 	var other := "char_princess"
-	for change: Callable in [func() -> void: pass, func() -> void: s.metrics["treasury"] = 0.0,
-			func() -> void: s.metrics["treasury"] = 20000.0; s.council.erase("spymaster")]:
+	for change: Callable in [func() -> void: pass, func() -> void: s.realm.treasury = 0.0,
+			func() -> void: s.realm.treasury = 20000.0; s.people.empty_seat("spymaster")]:
 		change.call()
 		assert_eq(sys.validate(__ask(QUEEN), s), sys.validate(__ask(other), s))
 	assert_eq(__why(QUEEN), "order.refused.inquiry_no_spymaster")
 
 
 func test_the_order_is_paid_and_saves_who_and_when_and_no_more() -> void:
-	var gold := float(s.metrics["treasury"])
+	var gold := s.realm.treasury
 	var out := sys.execute(__ask(QUEEN), s)
 	assert_true(out.ok)
-	assert_eq(gold - float(s.metrics["treasury"]), 15.0)
+	assert_eq(gold - s.realm.treasury, 15.0)
 	assert_eq(s.to_dict()["inquiry"], GameState.encode_values({"who": QUEEN,
 		"due_day": s.absolute_day() + int(data.bal("inquiry_days"))}))
 	assert_true(s.realm.factions[PARTY].members[QUEEN].hidden, "nothing is known before the letter")
@@ -152,12 +152,12 @@ func test_one_the_king_knew_of_is_told_as_known() -> void:
 ## A loyal member is no contradiction: the letter tells the faction first, then says "even so".
 func test_a_loyal_member_reads_as_a_surprise() -> void:
 	__quill(60)
-	s.characters[QUEEN].attributes["loyalty"] = 90
+	Character.edit_of(s, QUEEN).attributes["loyalty"] = 90
 	var said := __says(__letter_on(QUEEN))
 	assert_does_not_have(said, "letter.inquiry.loyal")
 	assert_eq(said.find("letter.inquiry.loyal_even_so"), said.find("letter.inquiry.stands") + 1)
 	s.orders.cooldowns.clear()
-	s.characters["char_princess"].attributes["loyalty"] = 90
+	Character.edit_of(s, "char_princess").attributes["loyalty"] = 90
 	assert_has(__says(__letter_on("char_princess")), "letter.inquiry.loyal")
 
 
@@ -225,18 +225,18 @@ func test_skill_and_loyalty_make_him_surer() -> void:
 
 ## One who hears of it takes it ill, and the letter owns up to it.
 func test_the_person_may_hear_of_it() -> void:
-	var opinion := int(s.characters[QUEEN].opinion)
+	var opinion := int(s.people.characters[QUEEN].opinion)
 	__quill(-60)   # as sure to be caught as he is to learn nothing
 	var letter := __letter_on(QUEEN)
-	assert_eq(int(s.characters[QUEEN].opinion), opinion + int(data.bal("inquiry_heard_opinion")))
-	assert_eq(Msg.key_of(s.characters[QUEEN].opinion_log[-1].reason), "opinion.reason.inquired")
+	assert_eq(int(s.people.characters[QUEEN].opinion), opinion + int(data.bal("inquiry_heard_opinion")))
+	assert_eq(Msg.key_of(s.people.characters[QUEEN].opinion_log[-1].reason), "opinion.reason.inquired")
 	assert_has(__says(letter), "letter.inquiry.heard")
 
 
 func test_an_inquiry_that_cannot_be_finished_says_so() -> void:
-	for case: Array in [["letter.inquiry.no_spymaster", func(one: GameState) -> void: one.council.erase("spymaster")],
-			["letter.inquiry.himself", func(one: GameState) -> void: one.council["spymaster"] = QUEEN],
-			["letter.inquiry.gone", func(one: GameState) -> void: one.characters[QUEEN].flags.append(Character.LEFT_COURT)]]:
+	for case: Array in [["letter.inquiry.no_spymaster", func(one: GameState) -> void: one.people.empty_seat("spymaster")],
+			["letter.inquiry.himself", func(one: GameState) -> void: one.people.fill_seat("spymaster", QUEEN)],
+			["letter.inquiry.gone", func(one: GameState) -> void: Character.edit_of(one, QUEEN).flags.append(Character.LEFT_COURT)]]:
 		var kept := s
 		s = s.copy()
 		sys.execute(__ask(QUEEN), s)

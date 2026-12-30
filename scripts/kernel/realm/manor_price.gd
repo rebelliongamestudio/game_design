@@ -85,7 +85,7 @@ static func value_of_line(repo: DataRepository, state: GameState, cell_id: int,
 ## The holding house's asking price to the crown: the value marked up by
 ## how little the house likes the crown (opinion -100..100 -> markup 0..max).
 static func price_of(repo: DataRepository, state: GameState, cell_id: int) -> float:
-	var opinion := MapManors.house_opinion(repo, state, MapManors.owner_of(repo, state, cell_id))
+	var opinion := HouseVoices.house_opinion(repo, state, MapManors.owner_of(repo, state, cell_id))
 	var coolness := clampf((100.0 - float(opinion)) / 200.0, 0.0, 1.0)
 	return round(base_value_of(repo, state, cell_id) * (1.0 + repo.bal("manor_markup_max") * coolness))
 

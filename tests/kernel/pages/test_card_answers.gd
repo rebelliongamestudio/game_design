@@ -71,7 +71,7 @@ func test_every_card_is_its_rules_own() -> void:
 		for realm: String in data.kingdoms:
 			__same(MapTarget.realm(realm), RealmCards.card(data, k.state, realm), "%s, %s" % [realm, said])
 			assert_eq(__held(k.cards.country(realm)), __held(MapObjects.kingdom_card(data, realm, k.state)), "%s, %s" % [realm, said])
-		for house: String in k.state.houses.keys().slice(0, 4):
+		for house: String in k.state.realm.houses.keys().slice(0, 4):
 			__same(MapTarget.house(house), MapCards.house_card(data, k.state, house), "%s, %s" % [house, said])
 	assert_null(k.cards.card_of(null))
 	assert_null(k.cards.card_of(MapTarget.burg("nowhere")))

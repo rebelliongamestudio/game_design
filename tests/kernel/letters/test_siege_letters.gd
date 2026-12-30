@@ -58,7 +58,7 @@ func test_quiet_days_make_a_letter_a_week() -> void:
 func test_the_letter_offers_the_storm_while_there_is_a_way_in() -> void:
 	var letter: Missive = _letters()[0]
 	assert_eq(MissiveBoard.orders_of(siege.repo, siege.state, letter).size(), 0, "no ladders and no breach")
-	Siege.edit_of(siege.state, Siege.of_town(siege.state, siege.town)).breach = true
+	siege.state.siege.siege_to_write(Siege.of_town(siege.state, siege.town)).breach = true
 	var offers := MissiveBoard.orders_of(siege.repo, siege.state, letter)
 	assert_eq(offers.size(), 1)
 	assert_eq(offers[0].request.action_code, "SIEGE_ASSAULT")
@@ -73,7 +73,7 @@ func test_it_says_how_the_besiegers_are_and_what_the_engines_cost() -> void:
 	var entry := Regiment.edit_of(siege.state, siege.near)
 	entry.supplies = 0
 	entry.morale = 23
-	Siege.edit_of(siege.state, Siege.of_town(siege.state, siege.town)).alloc = {"engines": 300}
+	siege.state.siege.siege_to_write(Siege.of_town(siege.state, siege.town)).alloc = {"engines": 300}
 	_route([_event("begin")])
 	var told: Array = _letters()[-1].facts.map(func(f: Missive.Fact) -> Variant: return f.told())
 	assert_has(told, Msg.make("letter.siege.camp_state", {"days": 0, "morale": 23}))
@@ -86,7 +86,7 @@ func test_no_engines_cost_is_told_before_a_citadel() -> void:
 	siege = CrownSiege.new("citadel")
 	siege.besiege([siege.near, siege.far])
 	siege.until_open()
-	Siege.edit_of(siege.state, Siege.of_town(siege.state, siege.town)).alloc = {"engines": 300}
+	siege.state.siege.siege_to_write(Siege.of_town(siege.state, siege.town)).alloc = {"engines": 300}
 	var told := SiegeLetters.camp_lines(siege.repo, siege.state, siege.record()).map(
 		func(m: Dictionary) -> String: return Msg.key_of(m))
 	assert_has(told, "letter.siege.camp_state")
@@ -96,9 +96,9 @@ func test_no_engines_cost_is_told_before_a_citadel() -> void:
 func test_it_says_how_many_days_the_ladders_want() -> void:
 	var id := Siege.of_town(siege.state, siege.town)
 	var need := TownMilitia.works_rule(siege.repo, siege.state, siege.town).ladder_man_days
-	var rec := Siege.edit_of(siege.state, id)
+	var rec := siege.state.siege.siege_to_write(id)
 	rec.alloc = {"ladders": 100}
-	rec.set_ladders(need - 250)
+	rec._set_ladders(need - 250)
 	_route([_event("begin")])
 	var told: Array = _letters()[-1].facts.map(func(f: Missive.Fact) -> Variant: return f.told())
 	assert_true(told.any(func(line: Variant) -> bool:
@@ -113,7 +113,7 @@ func test_a_storm_thrown_back_says_what_it_cost() -> void:
 	record.personnel.att.dead = 120
 	record.personnel.att.wounded = 80
 	record.personnel.att.captured = 9
-	siege.state.battle_records.append(record)
+	siege.state.battle.add_record(record)
 	_route([_event("repulsed", {"ladders": false})])
 	assert_eq(_lines(_letters()[-1]).slice(0, 2), ["letter.siege.repulsed", "letter.siege.storm_cost"])
 	assert_eq((_letters()[-1].facts[1] as Missive.Fact).told()["params"], {"dead": 120, "wounded": 80, "captured": 9})
@@ -124,7 +124,7 @@ func test_a_storm_thrown_back_says_what_it_cost() -> void:
 
 
 func test_each_end_has_its_own_words() -> void:
-	siege.state.sieges.clear()
+	siege.state.siege.sieges.clear()
 	for case: Array in [
 			[_event("taken", {"days": 12, "sack": 0}), "siege_taken", ["letter.siege.taken"]],
 			[_event("taken", {"days": 12, "sack": 40}), "siege_taken", ["letter.siege.taken", "letter.siege.sacked"]],

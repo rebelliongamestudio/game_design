@@ -18,5 +18,6 @@ func _init(at := Vector2i.ZERO, day := 0) -> void:
 	left_day = day
 
 
+## Where it stands, whole metres.
 func at() -> Vector2i:
 	return Vector2i(x_m, y_m)

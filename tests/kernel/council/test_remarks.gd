@@ -48,7 +48,7 @@ func test_a_deed_is_spoken_of_after_half_a_year_and_for_two() -> void:
 func test_the_words_name_the_place_and_the_dead() -> void:
 	TestDeeds.report(s, 1, false, 410)
 	var said := __month(10)
-	assert_eq(said.source, String(s.council["marshal"]))
+	assert_eq(said.source, String(s.people.council["marshal"]))
 	assert_eq(said.reason, Remarks.of(data, s, 10, said.source))
 	var words := Words.text(NameAnswers.of(data, s), said.reason)
 	assert_string_contains(words, TestDeeds.FIELD)
@@ -83,7 +83,7 @@ func test_only_one_who_has_a_matter_speaks() -> void:
 	TestDeeds.report(s, 1, false, 410)
 	assert_null(__month(10, []))
 	assert_null(__month(10, ["chaplain"]), "he has no line about a battle")
-	assert_eq(__month(10, ["steward"]).source, String(s.council["steward"]))
+	assert_eq(__month(10, ["steward"]).source, String(s.people.council["steward"]))
 
 
 ## The standing menu is no matter: the minister does not speak for it.
@@ -123,11 +123,11 @@ func test_the_largest_deed_first_and_each_once_before_any_twice() -> void:
 
 func test_who_sits_in_the_exiles_chair_speaks_of_their_work() -> void:
 	Deeds.note(s, Deeds.EXILED, "char_aymer", "chancellor")
-	(s.characters["char_aymer"] as Character).flags.append(Character.LEFT_COURT)
+	Character.edit_of(s, "char_aymer").flags.append(Character.LEFT_COURT)
 	assert_null(__month(10, ["steward"]))
 	var said := __month(10, ["chancellor"])
 	assert_string_contains(Msg.key_of(said.reason), "deed_exiled_own_seat")
-	assert_eq(said.source, String(s.council["chancellor"]))
+	assert_eq(said.source, String(s.people.council["chancellor"]))
 
 
 func test_the_same_save_says_the_same() -> void:
@@ -146,8 +146,8 @@ func test_the_same_save_says_the_same() -> void:
 
 ## Every line is about a deed there is, said by a seat there is, and leaves no placeholder open.
 func test_every_line_fills_in_both_languages() -> void:
-	var params := {Deeds.BATTLE_LOST: {"place": "Ford", "dead": "410"}, Deeds.BATTLE_WON: {"place": "Ford", "dead": "30"},
-		Deeds.LAND_LOST: {"place": "Ford"}, Deeds.LAND_GAINED: {"place": "Ford"},
+	var params := {Deeds._BATTLE_LOST: {"place": "Ford", "dead": "410"}, Deeds._BATTLE_WON: {"place": "Ford", "dead": "30"},
+		Deeds._LAND_LOST: {"place": "Ford"}, Deeds._LAND_GAINED: {"place": "Ford"},
 		Deeds.IMPRISONED: {"character": "char_aymer"}, Deeds.EXILED: {"character": "char_aymer"}, "wax_stopped": {}}
 	var spoken := {}
 	for row: TemplateLine in data.templates:
@@ -155,10 +155,10 @@ func test_every_line_fills_in_both_languages() -> void:
 			continue
 		var kind := ""
 		for one: String in params:
-			if row.key.begins_with(Deeds.LINE % one):
+			if row.key.begins_with(Deeds._LINE % one):
 				kind = one
 		assert_ne(kind, "", row.key)
-		var by := row.key.trim_prefix(Deeds.LINE % kind)
+		var by := row.key.trim_prefix(Deeds._LINE % kind)
 		assert_true(data.seats.has(by) or by == "own_seat", row.key)
 		spoken[kind] = true
 		var key := Msg.key_of(row.spoken())

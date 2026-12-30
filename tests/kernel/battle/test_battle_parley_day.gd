@@ -74,7 +74,7 @@ func test_an_unattended_run_answers_as_the_commander_and_the_day_tells_it() -> v
 		if out.status != "complete":
 			return
 		told.append_array(out.journal.battles.filter(func(e: BattleNews) -> bool: return e.kind == "duel"))
-	var battle: Battle = s.battles[0] if not s.battles.is_empty() else {}
+	var battle: Battle = s.battle.battles[0] if not s.battle.battles.is_empty() else {}
 	assert_not_null(battle.talk.rites, "the commander answered the parley")
 	if battle.talk.rites == null:
 		return
@@ -110,11 +110,11 @@ func test_answer_after_a_load_matches_answer_before() -> void:
 func test_merged_battle_keeps_its_duel_and_offers_no_second() -> void:
 	var repo := SuiteData.with_standoff(SuiteData.flat_ground(SuiteData.loaded()))
 	var s := Scenario.two_battles(repo, 10)
-	BattleContacts.detect_contacts(repo, s)
-	assert_eq(s.battles.size(), 2, "two battles")
-	if s.battles.size() != 2:
+	BattleContacts._detect_contacts(repo, s)
+	assert_eq(s.battle.battles.size(), 2, "two battles")
+	if s.battle.battles.size() != 2:
 		return
-	var ids: Array = s.battles.map(func(b: Battle) -> int: return b.id)
+	var ids: Array = s.battle.battles.map(func(b: Battle) -> int: return b.id)
 	ids.sort()
 	var survivor := Battle.by_id(s, int(ids[0]))
 	var gone := Battle.by_id(s, int(ids[1]))
@@ -131,8 +131,8 @@ func test_merged_battle_keeps_its_duel_and_offers_no_second() -> void:
 	assert_eq(answer.status, "accepted")
 	assert_eq(BattleParley.choose(repo, s, gone.talk.rites.pending.token, "pass").status, "accepted")
 	var rites := gone.talk.rites.clone() as BattleRite
-	BattleMerge.fold_battles(repo, s, survivor, gone)
-	assert_eq(s.battles.size(), 1)
+	BattleMerge._fold_battles(repo, s, survivor, gone)
+	assert_eq(s.battle.battles.size(), 1)
 	assert_eq(Rows.of(survivor.talk.rites), Rows.of(rites), "the merged battle keeps the duel")
 	var lines: Array = (survivor.book.report_events as Array).filter(func(e: BattleNews) -> bool: return e.kind == "duel")
 	assert_eq(lines.size(), 1 if BattleParley.is_news(rites.duel) else 0,
@@ -142,7 +142,7 @@ func test_merged_battle_keeps_its_duel_and_offers_no_second() -> void:
 		formed_all[code] = s.absolute_day()
 	survivor.ground.formed_day = formed_all
 	s.day += 1
-	assert_false(BattleParley.due(repo, s, survivor), "no second parley")
+	assert_false(BattleParley._due(repo, s, survivor), "no second parley")
 	assert_eq(BattleParley.offer(repo, s, survivor.id).status, "none")
 
 
@@ -158,7 +158,7 @@ func test_unattended_invasion_runs_through_parleys() -> void:
 		assert_ne(out.status, "blocked", "day %d: %s" % [s.absolute_day(), out.decision])
 		if out.status != "complete":
 			return
-		for battle: Battle in s.battles:
+		for battle: Battle in s.battle.battles:
 			parleys += 1 if battle.talk.rites != null else 0
 	assert_null(s.day_resolution, "no decision waits")
 	assert_gt(s.absolute_day(), last, "the run reached its last day")
@@ -168,5 +168,5 @@ func test_unattended_invasion_runs_through_parleys() -> void:
 	for i: int in DAYS:
 		var out := Play.day(f.engine, f.state, true)
 		assert_ne(String(out.decision.get("kind", "")), "parley", "day %d" % f.state.absolute_day())
-	assert_true(not f.state.battles.is_empty() and f.state.battles[0].talk.rites != null,
+	assert_true(not f.state.battle.battles.is_empty() and f.state.battle.battles[0].talk.rites != null,
 		"the parley was answered as the commander would")

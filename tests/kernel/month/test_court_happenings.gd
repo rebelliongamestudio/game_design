@@ -122,7 +122,7 @@ func test_a_month_has_one_event_and_none_beside_a_scene() -> void:
 
 func test_no_event_is_drawn_while_one_waits() -> void:
 	data.balance["event_base_chance"] = 1.0
-	s.court.open_event(PendingEvent.of("ev_test"))
+	s.court.open_event(PendingEvent._of("ev_test"))
 	var dice := s.rng.to_dict()
 	events.draw_in(s)
 	assert_eq([PendingEvent.id_of(s.court.pending_event), s.rng.to_dict()], ["ev_test", dice])
@@ -133,10 +133,10 @@ func test_a_tie_comes_on_a_day_and_one_a_month() -> void:
 		for i in 9:
 			for who: String in pair:
 				var delta := 3 if who == CHANCELLOR else -3
-				s.characters[who].change_opinion(delta, Msg.make(OpinionDrift.REASON, {"label": "the salt duty %s" % pair[0],
+				Character.edit_of(s, who).change_opinion(delta, Msg.make(OpinionDrift.REASON, {"label": "the salt duty %s" % pair[0],
 					"stance": "approves" if delta > 0 else "opposes", "axis": "militarism"}), s.tick)
 	var formed := func() -> int: return s.people.relationships.filter(func(tie: Tie) -> bool:
-		return tie.log.any(func(line: Change.Entry) -> bool: return Msg.key_of(line.reason) in CourtTies.REASONS)).size()
+		return tie.log.any(func(line: Change.Entry) -> bool: return Msg.key_of(line.reason) in CourtTies._REASONS)).size()
 	__ask("court_tie")
 	assert_eq(formed.call(), 2, "one pair, both ways")
 	s.people.tie_or_new(MARSHAL, CHANCELLOR).become(Tie.MET, 0.0)   # nothing but the month stands in the way of the next
@@ -152,12 +152,12 @@ func test_a_tie_comes_on_a_day_and_one_a_month() -> void:
 func test_a_faction_forms_and_ends_on_a_day() -> void:
 	s.tick = int(data.bal("faction_found_from_tick"))
 	for who: String in [STEWARD, CHAPLAIN]:
-		var c: Character = s.characters[who]
+		var c := Character.edit_of(s, who)
 		c.opinion = 35
 		c.change_opinion(-45, Msg.make(OpinionDrift.REASON, {"label": "the levy", "stance": "opposes", "axis": "militarism"}), s.tick)
 	__ask("faction_forms")
 	assert_true(FactionSystem.stands(s, "war_weary"))
-	s.characters[STEWARD].opinion = 100
+	Character.edit_of(s, STEWARD).opinion = 100
 	__ask("faction_ends", 13)
 	assert_false(FactionSystem.stands(s, "war_weary"), "its leader has made his peace")
 

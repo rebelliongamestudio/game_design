@@ -15,8 +15,8 @@ read `KERNEL_INTERFACE.md`; for the tables and where their data comes from,
   (`TickEngine`, `ActionSystem`, `EventSystem`, `StateTx`).
 - **One class per file**, `class_name` = the file name in PascalCase.
 - **A name says who may use it** (`test_no_private_reach.gd`). `__name`: its own file. `_name`: its own subject, the
-  files of one folder; the tests and the tools may too. No underscore: public, for everybody, with a line above it that
-  says what it answers or does.
+  files of one folder; the tests and the tools may too. Outside the kernel `_name` is its own file's alone. No underscore:
+  public, for everybody, with a line above it that says what it answers or does.
 - **Headless.** Nothing in the kernel touches a Node, a scene, the session or a view class
   (`tests/test_layers.gd`). Art, colours and terrain paint for kernel keys live in
   `scripts/common/art/`.
@@ -76,7 +76,7 @@ read `KERNEL_INTERFACE.md`; for the tables and where their data comes from,
 - `repo.resolve_realm(slot)` binds `player_realm`, `raider_realm`, `neighbor_realm`,
   `empire_realm`, `rebel_realm` to the pack's kingdoms. Authored text never names a kingdom.
 - The rebels' realm is a kingdom of the pack that holds no land until a revolt gives it some. So a
-  list of realms that a player or the model meets is made from `MapOwnership.realms_in_play` (it
+  list of realms that a player or the model meets is made from `ArmySystem.realms_in_play` (it
   holds a province or has a host) or `RealmBorders.realms` (it has a border), never from
   `repo.kingdoms`; `tests/map3d/base/test_realms_in_play.gd` holds every such list, and the few scripts
   that may go over all kingdoms. It is no foreign court, with land or without: `ForeignCourts.ensure`.
@@ -155,8 +155,8 @@ a clone (`StateRecord`, section 4). Unsaved caches start empty, the `StateCache`
 
 A subject keeps its data in one object on the state, of a class that extends `SubjectData`
 (`state.sight` is a `SightData`); its class stands in the subject's folder, and `GameState.subjects()` lists them. The field
-has the folder's name, but for `regiments`, which is the table of the regiments: what their days leave is `state.army`; and for `council`,
-which is the table of who holds which seat: what the council keeps is `state.court`. What the kernel keeps of a host at war with the crown is in two: `state.force.hosts` (`EnemyHost`) is what battles, sieges and the king's scouts may find of it, `state.enemy.minds` (`HostMind`) what it thinks and remembers. `EnemyAi.raise` and `EnemyAi.dismiss` make and drop both. The fields that are not yet with a subject stand in `GameState`
+has the folder's name, but for `regiments`, which is the table of the regiments: what their days leave is `state.army`; and for `council`:
+what the council keeps is `state.court`, and who holds which seat is `state.people.council`. The land keeps two: `state.land` (`Land`) is who has which place, `state.country` (`CountryData`) what holds there, the laws, the hazards, what is learned. What the kernel keeps of a host at war with the crown is in two: `state.force.hosts` (`EnemyHost`) is what battles, sieges and the king's scouts may find of it, `state.enemy.minds` (`HostMind`) what it thinks and remembers. `EnemyAi.raise` and `EnemyAi.dismiss` make and drop both. The armed men of every realm are `state.force` too: the units (`army_roster`), who serves in them (`military_rosters`, `military_cohorts`), the receipts of what was done to them, and the prisoners. The fields that are not yet with a subject stand in `GameState`
 itself, and what follows is not for them.
 
 - **The class declares its fields and no more**, as a record does (section 4). The save, the copy, the
@@ -169,7 +169,7 @@ itself, and what follows is not for them.
 - **Only its own methods write its fields. Who reads them goes by the layer** (§1): the data of the ground everybody; a
   peer's its own subject alone, and the others ask its public functions, which may hand out a record to be read. The
   files that still read a peer's are counted in `STILL_READ` in `tests/kernel/test_subject_data.gd`, which only
-  shrinks. A record goes into a field, and is taken to be
+  shrinks. `siege` is the model: `Siege.at_town`, `Siege.ids`, `SiegeGround.besieged`. A record goes into a field, and is taken to be
   written, by the base's functions alone (listed at the top of `subject_data.gd`), which note it: a copy marks as shared what was
   written since the last one, and does not go through the rest. A method that hands out a record to write is called
   `…_to_write`: the record's own change key has moved already, and where there is none it gives null and writes nothing.
@@ -273,7 +273,7 @@ into the state:
 3. A field may be assigned by whoever took the record with `edit` (or the class's `edit_of`,
    which touches it), and by nobody else; a method of the record's own that writes calls
    `touch()` first. The caller takes the record with `StateRecord.edit(table, key)` (`edit_in(list, record)` or `edit_at(list, i)` for a list, `to_write()` for
-   a field that is one record), which the class wraps once with its type (`UnitRoster.edit_of`). It clones a shared record the first
+   a field that is one record), which its subject wraps once with its type (`ForceData.roster_to_write`), or its class (`Regiment.edit_of`). It clones a shared record the first
    time, puts the clone in the table and hands out that one afterwards. A variable read
    before the edit still holds the old record.
 4. A field may hold a record, a typed array or a typed dictionary of records (a part). It is
@@ -321,12 +321,12 @@ campaign is no move.
 
 Derived indexes are never saved and are rebuilt when stale:
 
-- `MilitaryIndex` (`state.military_index`): person → cohort ids. Kept current by
-  `added` / `removed` after each write; rebuilt when the table object or its size
-  changes; a commit takes the work's along with its table. `cohorts_of` re-checks each id, so it
-  never returns a cohort that no longer holds the person.
-- `Hazards` cell index, keyed by the state object and `state.hazards_rev`.
-- `BattleContacts.contact_scan`: per-scan bounds and distances for contact detection.
+- `ForceData.by_person`: person → cohort ids, asked through `cohorts_of`. `put_cohort` and `drop_cohort` keep it
+  current; it is built when first asked for, and again when the table has another size than it was built from. A
+  commit brings the work's with its table. `cohorts_of` looks each id up, so it never returns a cohort that no longer
+  holds the person.
+- `Hazards` cell index, keyed by `CountryData.hazards_revision`.
+- `BattleContacts._contact_scan`: per-scan bounds and distances for contact detection.
 - `QuietPairs` (in `state.cache`): the pairs of foes the last contact scan passed over, with what it
   read of each unit and of them all; the next scan looks only at pairs with a unit that has stirred.
   What the scan newly reads to pass a pair over is added to what `QuietPairs` keeps.

@@ -38,8 +38,8 @@ func test_a_promise_settled_in_a_copy_stays_open_here() -> void:
 
 
 func test_a_story_has_one_record_from_the_first_write() -> void:
-	court.story("crowd").tell(3)
-	court.story("crowd").end("fed", 4, {})
+	court.story("crowd")._tell(3)
+	court.story("crowd")._end("fed", 4, {})
 	assert_eq([court.arcs.size(), court.arcs["crowd"].told, court.arcs["crowd"].outcome], [1, 3, "fed"])
 
 
@@ -49,13 +49,14 @@ func test_the_save_at_rest_and_filled() -> void:
 	assert_eq([rest["debate"], rest["inquiry"], rest["arcs"]], [{}, {}, {}])
 	assert_false(rest.has("deeds") or rest.has("remarks"))
 	court.open_debate(CouncilDebate.new())
-	court.begin_inquiry(Inquiry.of("a", 12))
+	court.begin_inquiry(Inquiry._of("a", 12))
 	court.promise(RoyalPromise.new("a", "LEVY_RAISE", 1, 5))
-	court.story("crowd").tell(3)
+	court.story("crowd")._tell(3)
 	court.keep_phase("guided")
 	court.hear(["a"], true)
 	court.note_deed(Change.Entry.of(1, "a", "exiled", ""))
 	court.note_remark(Change.Entry.of(2, "a", "exiled", "said"))
+	court.note_caught(CaughtSkim.new("a", "taxes", 3, 40))
 	var full := __saved(court)
 	assert_eq(typeof(full["arcs"]["crowd"]["told"]), TYPE_INT, "the stories stand plain in it")
 	for saved: Dictionary in [rest, full]:
@@ -66,3 +67,32 @@ func test_the_save_at_rest_and_filled() -> void:
 	court.end_inquiry()
 	court.take_back_remark()
 	assert_eq([court.debate, court.inquiry, court.remarks.size()], [null, null, 0])
+
+
+## An order keeps what was promised of it, to the one it is given to or, given to nobody, to all; the month breaks the rest.
+func test_an_order_keeps_a_promise_and_a_month_breaks_one() -> void:
+	var state := SuiteData.blank(SuiteData.repo())
+	state.tick = 2
+	for who: String in ["a", "b", "c"]:
+		RoyalPromise.give(state, who, "LEVY_RAISE", 4)
+	RoyalPromise.give(state, "d", "SET_TAX", 3)
+	var to := func(settled: Array[RoyalPromise]) -> Array: return settled.map(func(p: RoyalPromise) -> String: return p.to)
+	assert_eq(to.call(RoyalPromise.keep_by_order(state, "LEVY_RAISE", "b")), ["b"])
+	assert_eq(to.call(RoyalPromise.keep_by_order(state, "LEVY_RAISE", "")), ["a", "c"], "b's is kept already")
+	state.tick = 3
+	assert_eq(RoyalPromise.break_overdue(state).size(), 0, "its last month still runs")
+	state.tick = 4
+	assert_eq(to.call(RoyalPromise.break_overdue(state)), ["d"])
+	assert_eq(RoyalPromise.break_overdue(state).size(), 0)
+
+
+func test_the_same_ears_twice_are_nothing_new() -> void:
+	var state := SuiteData.blank(SuiteData.repo())
+	assert_true(MattersHeard.hear(state, ["a"], false))
+	assert_false(MattersHeard.hear(state, ["a"], false))
+	assert_eq([MattersHeard.was_heard(state, "a"), MattersHeard.was_heard(state, "b"), MattersHeard.all_heard(state)], [true, false, false])
+	assert_true(MattersHeard.hear(state, ["a"], true))
+	assert_false(MattersHeard.hear(state, [], true))
+	assert_true(MattersHeard.was_heard(state, "b"))
+	MattersHeard.hear_anew(state)
+	assert_false(MattersHeard.was_heard(state, "a"))

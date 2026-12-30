@@ -35,11 +35,11 @@ func test_what_the_units_are_drawn_by() -> void:
 		"its men": func() -> void: Personnel.move(repo, state, code, "fit", "wounded", 10),
 		"what was seen": func() -> void: state.sight.sightings["unit:x"] = Sighting.new(),
 		"seen again since": func() -> void: state.sight.sightings["unit:x"] = Sighting.new(),
-		"a battle": func() -> void: state.battles.append(Battle.new()),
-		"a battle that is over": func() -> void: state.battle_records.append(BattleRecord.new()),
-		"word of it": func() -> void: state.battle_reports.append(KingReport.new()),
+		"a battle": func() -> void: state.battle.add_battle(Battle.new()),
+		"a battle that is over": func() -> void: state.battle.add_record(BattleRecord.new()),
+		"word of it": func() -> void: state.letters.battle_reports.append(KingReport.new()),
 		"a camp": func() -> void: Regiment.edit_of(state, code).camp_state = Regiment.Camp.new(),
-		"a camp left behind": func() -> void: AbandonedCamps.leave(state, Vector2i(5, 5)),
+		"a camp left behind": func() -> void: AbandonedCamps._leave(state, Vector2i(5, 5)),
 		"a province": __give_a_province,
 		"a manor": __move_a_manor,
 		"a town taken": __take_a_town,
@@ -61,16 +61,16 @@ func test_who_holds_the_land() -> void:
 		"a province": __give_a_province,
 		"a manor's province": __move_a_manor,
 		"a manor's house": func() -> void: state.land.give(repo.manors.keys()[0], "Another House"),
-		"the crown's house": func() -> void: (state.characters["you"] as Character).family_name = "Another",
+		"the crown's house": func() -> void: state.family_name = "Another",
 	})
 
 
 func test_a_decrees_ride_and_price() -> void:
 	__turns(func() -> Variant: return CourierAnswers.new(repo, __now).decree_key(), {
 		"the day": __next_day,
-		"a decree": func() -> void: state.law_decree["tax_rate"] = LawDecree.new(),
-		"who holds it": func() -> void: state.law_in_force["province:x"] = LawsHeld.new(),
-		"a law's rest": func() -> void: state.law_cooldown["tax_rate"] = 99,
+		"a decree": func() -> void: state.country.decree("tax_rate", LawDecree.new()),
+		"who holds it": func() -> void: state.country.hold("province:x", LawsHeld.new()),
+		"a law's rest": func() -> void: state.country.law_cooldown["tax_rate"] = 99,
 		"a rider": func() -> void: state.post.couriers.append(Courier.new()),
 		"a province": __give_a_province,
 		"a manor": __move_a_manor,
@@ -78,7 +78,7 @@ func test_a_decrees_ride_and_price() -> void:
 		"a town taken": __take_a_town,
 		"a unit's row": func() -> void: __row(code).label = "Renamed",
 		"where one stands": func() -> void: Regiment.edit_of(state, code).x_m += 30,
-		"the purse": func() -> void: state.metrics["treasury"] = 3.0,
+		"the purse": func() -> void: state.realm.treasury = 3.0,
 	})
 
 
@@ -170,7 +170,7 @@ func __begin() -> void:
 
 ## A foe on the field, by code.
 func __foe() -> String:
-	var foe: String = state.army_roster.keys().filter(func(c: String) -> bool: return state.army_roster[c].kingdom_code == theirs)[0]
+	var foe: String = state.force.army_roster.keys().filter(func(c: String) -> bool: return state.force.army_roster[c].kingdom_code == theirs)[0]
 	state.foes[foe] = Regiment.new()
 	return foe
 
@@ -180,14 +180,14 @@ func __next_day() -> void:
 
 
 func __row(of: String) -> Unit:
-	var row := state.army_roster[of].to_write() as Unit
+	var row := state.force.army_roster[of].to_write() as Unit
 	row.touch()
-	state.army_roster[of] = row
+	state.force.put_unit(of, row)
 	return row
 
 
 func __person(id: String) -> Character:
-	return state.characters[id]
+	return Character.edit_of(state, id)
 
 
 func __give_a_province() -> void:

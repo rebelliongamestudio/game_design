@@ -6,7 +6,7 @@ extends RefCounted
 ##     var tx := StateTx.begin(state)
 ##     var work := tx.work            # change this, never `state`
 ##     if refused: return refusal     # not committed: `state` is as it was
-##     tx.commit(["military_events", "metrics"])
+##     tx.commit(["regiments", "world"])
 ##
 ## `work` is GameState.copy: its own dictionaries, and its own tables of the records it shares
 ## with the live state. A shared record is never written: a writer takes its own through
@@ -76,10 +76,6 @@ func commit(fields: Array, by_hand: Array = []) -> void:
 	for field in GameState.RECORDS:
 		if work.get(field) != live.get(field):   # compared record by record, by identity
 			live.set(field, work.get(field))
-			if field == "military_cohorts":
-				live.military_index = work.military_index   # built on the table that moved
-			elif field == "hazards":
-				live.hazards_rev += maxi(work.hazards_rev, 1)   # what is kept by cell was made of the table before
 	var into := live.subjects()
 	var of := work.subjects()
 	for i in into.size():

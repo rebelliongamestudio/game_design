@@ -29,15 +29,15 @@ func before_each() -> void:
 	state.tick = 5
 	for t in range(0, 12):
 		state.tick = t
-		if Forage.season_permille(repo, state) == 1000:
+		if Forage._season_permille(repo, state) == 1000:
 			break
 	state.day = 1
-	state.forage_stripped.clear()
+	SuiteData.grow_again(state)
 	state.army.conduct_marks.clear()
-	state.men_marks.clear()
-	state.hazards.clear()
+	state.force.men_marks.clear()
+	SuiteData.no_hazards(state)
 	state.army.grievance.clear()
-	state.metrics["legitimacy"] = 50.0
+	state.realm.legitimacy = 50.0
 	for c: String in state.regiments:
 		var e := Regiment.edit_of(state, c)
 		e.provisions.forage = ""
@@ -58,7 +58,7 @@ func _place(c: String, province: String) -> void:
 
 
 func _men(c: String, n: int) -> void:
-	var row := Unit.edit_of(state, c)
+	var row := state.force.unit_to_write(c)
 	for arm: String in repo.arms:
 		row.set_men(arm, 0)
 	row.infantry = n
@@ -184,10 +184,10 @@ func test_desertion_clamp_end_to_end() -> void:
 	assert_eq(ArmySystem.fit_count(repo, state, a), 0)
 	assert_eq(state.regiments[a].desertion.desert_rem, 0)
 	var snap: Regiment = state.regiments[a].clone()
-	var people_before: Dictionary = StateRecord.save_table(state.military_cohorts)
+	var people_before: Dictionary = StateRecord.save_table(state.force.military_cohorts)
 	var ev := ArmyConduct.day_step(repo, state)
 	assert_eq(state.regiments[a].to_dict(), snap.to_dict())
-	assert_eq(StateRecord.save_table(state.military_cohorts), people_before)
+	assert_eq(StateRecord.save_table(state.force.military_cohorts), people_before)
 	assert_false("deserting" in _types(ev))
 
 
@@ -308,7 +308,7 @@ func before_each_reset_for_mirror() -> void:
 	state.tick = 5
 	for t in range(0, 12):
 		state.tick = t
-		if Forage.season_permille(repo, state) == 1000:
+		if Forage._season_permille(repo, state) == 1000:
 			break
 	state.day = 1
 	for c: String in state.regiments:
@@ -343,7 +343,7 @@ func _check_havoc(starter: String, follower: String) -> void:
 	assert_eq(state.regiments[follower].provisions.forage_days, 1)
 	assert_eq(state.regiments[starter].provisions.forage_days, 1)
 	assert_true("forage_havoc" in _types(ev))
-	assert_almost_eq(float(state.metrics["legitimacy"]), 47.0, 0.001, "charged once, for the starter")
+	assert_almost_eq(state.realm.legitimacy, 47.0, 0.001, "charged once, for the starter")
 
 
 ## Two regiments on an enemy's land with no bread, under a law that forbids plunder.
@@ -359,12 +359,12 @@ func _plunder(codes: Array) -> Array:
 
 func test_the_crowns_name_pays_once_a_month_however_many_plunder() -> void:
 	assert_eq(_plunder([a, b]).size(), 2, "each is reported")
-	assert_almost_eq(float(state.metrics["legitimacy"]), 47.0, 0.001)
+	assert_almost_eq(state.realm.legitimacy, 47.0, 0.001)
 	state.tick += 1
 	for c: String in [a, b]:
 		Regiment.edit_of(state, c).provisions.forage = ""
 	_plunder([a, b])
-	assert_almost_eq(float(state.metrics["legitimacy"]), 44.0, 0.001, "and again the next month")
+	assert_almost_eq(state.realm.legitimacy, 44.0, 0.001, "and again the next month")
 
 
 func test_the_crown_does_not_answer_for_a_regiment_it_cannot_order() -> void:
@@ -373,9 +373,9 @@ func test_the_crown_does_not_answer_for_a_regiment_it_cannot_order() -> void:
 		Regiment.edit_of(state, c).house_service.service = Regiment.Service.new(state.absolute_day())
 	Regiment.edit_of(state, a).house_service.going_home = true
 	assert_eq(_plunder([a]).size(), 1, "it plunders all the same")
-	assert_almost_eq(float(state.metrics["legitimacy"]), 50.0, 0.001)
+	assert_almost_eq(state.realm.legitimacy, 50.0, 0.001)
 	_plunder([b])
-	assert_almost_eq(float(state.metrics["legitimacy"]), 47.0, 0.001, "one that serves him is his to answer for")
+	assert_almost_eq(state.realm.legitimacy, 47.0, 0.001, "one that serves him is his to answer for")
 
 
 func test_havoc_follower_takes_the_same_day_starter_first() -> void:

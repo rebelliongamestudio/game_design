@@ -27,7 +27,7 @@ func tables() -> DataRepository:
 ## The name the reign holds for a person, "" for one it does not hold.
 func person(id: String) -> String:
 	var state := _state()
-	var held: Character = state.characters.get(id) as Character if state != null else null
+	var held: Character = state.people.characters.get(id) as Character if state != null else null
 	return held.display_name if held != null else ""
 
 

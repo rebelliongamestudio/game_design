@@ -67,7 +67,7 @@ class Fact extends RefCounted:
 ## short value, and the whole of it in the tooltip.
 class Stat extends Fact:
 	var tooltip: Variant = ""
-	var bare := ""                ## a month's figure alone, for under a heading that says it is a month's
+	var bare: Variant = ""        ## a month's figure alone, for under a heading that says it is a month's
 
 	func _init(p_code: String, p_text: Variant, p_tooltip: Variant, p_named := "") -> void:
 		super(p_code, p_text)
@@ -75,10 +75,11 @@ class Stat extends Fact:
 		if p_named != "":
 			label = Msg.make("card.field." + p_named)
 
-	## Whole units a month ("217/mo").
-	static func month(p_code: String, amount: int, p_tooltip: Variant) -> Stat:
-		var s := Stat.new(p_code, Msg.make("card.per_month", {"count": amount}), p_tooltip)
-		s.bare = str(amount)
+	## Whole units a month ("217/mo"); goods of `pool` in carts ("10.8 carts/mo").
+	static func month(p_code: String, amount: int, p_tooltip: Variant, pool := "") -> Stat:
+		var figure: Variant = amount if pool == "" else GoodsFigure.stored(pool, amount)
+		var s := Stat.new(p_code, Msg.make("card.per_month", {"count": figure}), p_tooltip)
+		s.bare = str(amount) if pool == "" else figure
 		return s
 
 
@@ -88,15 +89,11 @@ class Estimate extends Fact:
 	var column := ""              ## the board's column the letter stands in, "" for none
 
 
-## A good a place makes.
-class Good extends RefCounted:
+## A good a place makes in a month: its units, and what they are worth to the pool they go into.
+class Output extends RefCounted:
 	var good := ""
 	var label: Variant = ""
 	var units := 0.0
-
-
-## A good a manor makes in a month (ManorEconomy): whole units, and what they are worth.
-class Output extends Good:
 	var gold := 0
 	var pool := ""
 
@@ -108,7 +105,7 @@ class OfLand extends FactCard:
 	var estimates: Array[Estimate] = []   ## what is known of land the crown does not see in full
 	var features: Array[String] = []      ## keys of resource_icons.csv
 	var towns: Array[String] = []         ## the names of a province's towns, of one the crown sees in full
-	var production: Array[Good] = []      ## most units first
+	var production: Array[Output] = []      ## most units first
 	var wealth := 0.0
 	var treasury := 0.0
 

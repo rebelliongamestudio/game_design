@@ -11,19 +11,19 @@ extends RefCounted
 ## How far apart two foes may draw up, whole metres. With no stand-off there is nothing to draw up for.
 static func sight_m(repo: DataRepository) -> int:
 	if int(repo.bal("battle_standoff_days")) <= 0:
-		return contact_m(repo)
-	return maxi(contact_m(repo), roundi(repo.bal("battle_sight_km") * 1000.0))
+		return _contact_m(repo)
+	return maxi(_contact_m(repo), roundi(repo.bal("battle_sight_km") * 1000.0))
 
 
-static func contact_m(repo: DataRepository) -> int:
+static func _contact_m(repo: DataRepository) -> int:
 	return roundi(repo.bal("battle_contact_km") * 1000.0)
 
 
 ## Whether the crown's `own` and the foe `foe`, farther apart than contact, draw up against each other
 ## where they stand.
-static func faces(repo: DataRepository, state: GameState, own: String, foe: String) -> bool:
-	return __faces_from(repo, state, own, foe, Units.at_m(repo, state, own), way_of(state, own),
-		Units.at_m(repo, state, foe), way_of(state, foe))
+static func _faces(repo: DataRepository, state: GameState, own: String, foe: String) -> bool:
+	return __faces_from(repo, state, own, foe, Units.at_m(repo, state, own), _way_of(state, own),
+		Units.at_m(repo, state, foe), _way_of(state, foe))
 
 
 ## `faces` for `own` at `at` going `way` (ZERO: it stands), and `foe` at `there` going `his_way`.
@@ -31,7 +31,7 @@ static func __faces_from(repo: DataRepository, state: GameState, own: String, fo
 		way: Vector2, there: Vector2i, his_way: Vector2) -> bool:
 	if not MapCoords.within_m(at, there, sight_m(repo)) \
 			or not (__comes_on(repo, state, own, way, at, there) or __comes_on(repo, state, foe, his_way, there, at)) \
-			or not draws_up(state, own) or not draws_up(state, foe) \
+			or not __draws_up(state, own) or not __draws_up(state, foe) \
 			or ArmyGround.garrison_town(repo, state, own) != "":
 		return false
 	var grid := MarchPath.of_pack(repo)
@@ -62,7 +62,7 @@ static func __today_of(state: GameState, code: String) -> Regiment:
 
 
 ## The way `code` goes today, along the next stretch of its road; ZERO for one that stands or packs.
-static func way_of(state: GameState, code: String) -> Vector2:
+static func _way_of(state: GameState, code: String) -> Vector2:
 	var entry := __today_of(state, code)
 	if entry == null or entry.order != ArmySystem.ORDER_MARCH \
 			or not CampSystem.can_march(state, code, state.absolute_day()):
@@ -75,7 +75,7 @@ static func way_of(state: GameState, code: String) -> Vector2:
 
 ## Whether `code` would go to a line of battle in the open: it is not on its way out of a battle or
 ## home, keeps no town, and fights for none.
-static func draws_up(state: GameState, code: String) -> bool:
+static func __draws_up(state: GameState, code: String) -> bool:
 	var entry := Units.record(state, code)
 	if entry == null or entry.tie.battle_retreat or entry.tie.disengaging != 0 or entry.garrison_of != "":
 		return false
@@ -90,7 +90,7 @@ static func draws_up(state: GameState, code: String) -> bool:
 ## Whether two foes near enough to fight, neither in a battle yet, begin one. One too worn to stand in a
 ## battle (MilitaryQuality.worn) seeks none: he is fought only by a foe who goes for him, and the two stand or
 ## pass by each other until then.
-static func begins(repo: DataRepository, state: GameState, own: String, foe: String) -> bool:
+static func _begins(repo: DataRepository, state: GameState, own: String, foe: String) -> bool:
 	return __goes_for(repo, state, own, foe) or __goes_for(repo, state, foe, own) \
 		or not (MilitaryQuality.worn(repo, state, own) or MilitaryQuality.worn(repo, state, foe))
 
@@ -101,20 +101,20 @@ static func __goes_for(repo: DataRepository, state: GameState, code: String, oth
 	if ArmyAttack.foe_of(state, code) == other:
 		return true
 	return not MilitaryQuality.worn(repo, state, code) \
-		and (way_of(state, code) != Vector2.ZERO or Units.record(state, code).march.halted_by == other)
+		and (_way_of(state, code) != Vector2.ZERO or Units.record(state, code).march.halted_by == other)
 
 
 ## The field battle in sight of `own` or `foe` that they join instead of opening one beside it: the
 ## earliest with a unit of either side's line that near; null for none.
-static func battle_in_sight(repo: DataRepository, state: GameState, own: String, foe: String) -> Battle:
+static func _battle_in_sight(repo: DataRepository, state: GameState, own: String, foe: String) -> Battle:
 	var reach := sight_m(repo)
 	var here: Array[Vector2i] = [Units.at_m(repo, state, own), Units.at_m(repo, state, foe)]
 	var out: Battle = null
-	for battle: Battle in state.battles:
+	for battle: Battle in state.battle.battles:
 		if battle.town != "" or (out != null and battle.id > out.id):
 			continue
 		if (battle.att.units + battle.def.units).any(func(code: String) -> bool:
-				return draws_up(state, code) and here.any(func(at: Vector2i) -> bool:
+				return __draws_up(state, code) and here.any(func(at: Vector2i) -> bool:
 					return MapCoords.within_m(at, Units.at_m(repo, state, code), reach))):
 			out = battle
 	return out
@@ -130,7 +130,7 @@ static func share_before_foes(repo: DataRepository, state: GameState, own: March
 		comers = foes.filter(func(foe: MarchDay) -> bool:
 			return foe.moves() or ArmyAttack.foe_of(state, own.code) == foe.code)
 	var steps := int(repo.bal("battle_substeps"))
-	var contact := contact_m(repo)
+	var contact := _contact_m(repo)
 	for step: int in range(1, steps):
 		var share := float(step) / steps
 		var before := float(step - 1) / steps

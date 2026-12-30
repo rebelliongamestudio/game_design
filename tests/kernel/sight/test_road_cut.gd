@@ -18,7 +18,7 @@ func before_each() -> void:
 	s.foes.clear()
 	s.sight.sightings.clear()
 	var realm := repo.resolve_realm("player_realm")
-	for kingdom: String in s.realms:
+	for kingdom: String in s.realm.realms:
 		repo.pack_stances["%s>%s" % [realm, kingdom]] = "Neutral"
 		ForeignRealm.edit_of(s, kingdom).band = "Neutral"
 	repo.pack_stances["%s>%s" % [realm, _raider()]] = "Enemy"
@@ -32,7 +32,7 @@ func before_each() -> void:
 			if SupplyLines.road_km(repo, road) > 60 and SupplyLines.cut_point(repo, s, road).is_empty():
 				code = unit
 				town = from
-				s.march.set_line(code, SupplyLines.new_record(town, 1000, 1))
+				s.march.set_line(code, SupplyLines._new_record(town, 1000, 1))
 				s.march.line_to_write(code).state = SupplyLines.FLOWING
 				return
 	fail_test("no quiet road in the pack")
@@ -48,8 +48,8 @@ func _raider() -> String:
 
 
 func _garrisons() -> Array:
-	var out: Array = s.army_roster.keys().filter(func(unit: String) -> bool:
-		return s.army_roster[unit].kingdom_code == _raider() and not s.army_roster[unit].is_naval and ArmySeats.camped_by(repo, s, unit) != "")
+	var out: Array = s.force.army_roster.keys().filter(func(unit: String) -> bool:
+		return s.force.army_roster[unit].kingdom_code == _raider() and not s.force.army_roster[unit].is_naval and ArmySeats.camped_by(repo, s, unit) != "")
 	out.sort()
 	return out
 
@@ -61,15 +61,15 @@ func _on_the_road(share: float) -> Vector2:
 
 
 func _stand(unit: String, share: float) -> void:
-	var moved := Unit.edit_of(s, unit)
+	var moved := s.force.unit_to_write(unit)
 	moved.x = _on_the_road(share).x
 	moved.y = _on_the_road(share).y
 
 
-## `unit` becomes a column of the main host, on the road.
-func _stand_as_host(unit: String, share: float) -> void:
-	var entry := ArmySystem.starting_state(repo, s.army_roster[unit], s)
-	entry.host = HOST
+## `unit` becomes a column of `host`, on the road.
+func _stand_as_host(unit: String, share: float, host := HOST) -> void:
+	var entry := ArmySystem.starting_state(repo, s.force.army_roster[unit], s)
+	entry.host = host
 	s.foes[unit] = entry
 	var at := MapCoords.pack_to_metres(repo, _on_the_road(share))
 	Regiment.edit_of(s, unit).x_m = at.x
@@ -105,6 +105,14 @@ func test_an_open_road_is_cut_by_nobody() -> void:
 	assert_null(RoadCut.of(repo, s, code))
 	assert_eq(RoadCut.broken_words(repo, s, code), "")
 	assert_true(RoadCut.roads(repo, s).is_empty())
+
+
+func test_two_hosts_of_one_realm_are_told_by_their_number() -> void:
+	var units := _garrisons().slice(0, 2)
+	_stand_as_host(units[0], 0.4)
+	_stand_as_host(units[1], 0.7, "raid_reserve")
+	_cut_day()
+	assert_eq(_who(RoadCut.of(repo, s, code, _seeing(units))), "2 hosts of %s" % repo.realm_label("raider_realm"))
 
 
 func test_a_garrison_is_named_by_its_town() -> void:
@@ -173,9 +181,9 @@ func test_the_last_word_of_a_foe_counts_while_he_stands_there() -> void:
 	_stand_as_host(unit, 0.5)
 	_cut_day()
 	var at := Units.at_m(repo, s, unit)
-	Sighting.record(s, unit, Sighting.make(Sighting.KIND_UNIT, unit, at, 1, Sighting.SPY, 500))
+	Sighting._record(s, unit, Sighting._make(Sighting.KIND_UNIT, unit, at, 1, Sighting.SPY, 500))
 	assert_eq(RoadCut.of(repo, s, code, _seeing()).known.size(), 1, "a spy told where he stands")
-	Sighting.record(s, unit, Sighting.make(Sighting.KIND_UNIT, unit, at + Vector2i(5000, 0), 2, Sighting.SPY, 500))
+	Sighting._record(s, unit, Sighting._make(Sighting.KIND_UNIT, unit, at + Vector2i(5000, 0), 2, Sighting.SPY, 500))
 	assert_true(RoadCut.of(repo, s, code, _seeing()).known.is_empty(), "he has moved since")
 
 
@@ -201,14 +209,14 @@ func test_roads_cut_alike_share_a_line() -> void:
 	var there := Regiment.edit_of(s, beside)
 	there.x_m = Units.at_m(repo, s, code).x
 	there.y_m = Units.at_m(repo, s, code).y
-	s.march.set_line(beside, SupplyLines.new_record(town, 1000, 1))
+	s.march.set_line(beside, SupplyLines._new_record(town, 1000, 1))
 	s.march.line_to_write(beside).state = SupplyLines.FLOWING
 	var letter := MissiveWriter.supply_dispatch(repo, s, _cut_day())
 	assert_eq(letter.facts.size(), 1)
 	for unit: String in [code, beside]:
 		assert_string_contains(Words.text(NameAnswers.of(repo, s), letter.facts[0].told()), Units.label_of(repo, unit, s))
 	Regiment.edit_of(s, beside).x_m += 60000
-	assert_eq(MissiveWriter.supply_dispatch(repo, s, RegimentNews.of_rows([{"type": "cut", "regiment": code, "town": town, "by": _raider()},
+	assert_eq(MissiveWriter.supply_dispatch(repo, s, RegimentNews._of_rows([{"type": "cut", "regiment": code, "town": town, "by": _raider()},
 		{"type": "low", "regiment": beside, "town": town, "days": 3}])).facts.size(), 2)
 
 

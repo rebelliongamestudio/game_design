@@ -1,6 +1,6 @@
 class_name CustodyEvent
 extends StateRecord
-## That captives were taken, passed on or sent home: a row of `state.prisoner_events`, under its
+## That captives were taken, passed on or sent home: a row of `state.force.prisoner_events`, under its
 ## event's id, so that none of it is done twice. PrisonerSystem files it and never writes it again.
 
 
@@ -35,13 +35,13 @@ static func file(state: GameState, id: String, request: Dictionary, batches: Arr
 	event.request_digest = PersonnelReceipt.digest_of(request)
 	event.batch_ids.assign(batches)
 	event.handover = lost
-	state.prisoner_events[id] = event
+	state.force.file_custody(id, event)
 
 
 ## The answer to `request` where the event `id` has happened: done, or refused when the id stood for
 ## something else. Null where it has not.
 static func repeated(state: GameState, id: String, request: Dictionary) -> Answer:
-	var event: CustodyEvent = state.prisoner_events.get(id)
+	var event: CustodyEvent = state.force.prisoner_events.get(id)
 	if event == null:
 		return null
 	if event.request_digest != PersonnelReceipt.digest_of(request):

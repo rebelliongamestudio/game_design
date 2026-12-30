@@ -1,7 +1,7 @@
 class_name BattleRecord
 extends StateRecord
-## What a battle came to: the record GameState.battle_records keeps under its id once it is over
-## (BattleReport.snapshot), never changed after. It is the kernel's truth; what a realm is told of
+## What a battle came to: the record BattleData.battle_records keeps under its id once it is over
+## (BattleReport._close_book), never changed after. It is the kernel's truth; what a realm is told of
 ## it is a filtered copy (BattleReport.for_realm). The entries a battle under way keeps of its men
 ## and units (Battle.Book) are its parts too. A StateRecord.
 
@@ -188,9 +188,14 @@ static func sides_that_stood(end: BattleNews.Over) -> Array:
 		return end.units_of(side).any(func(code: String) -> bool: return not code in gone))
 
 
+## What each battle that is over came to, in the order they ended.
+static func all(state: GameState) -> Array[BattleRecord]:
+	return state.battle.battle_records
+
+
 ## What the battle `id` came to, null while it is not over or when there is none.
 static func find(state: GameState, id: int) -> BattleRecord:
-	for record in state.battle_records:
+	for record in state.battle.battle_records:
 		if record.battle_id == id:
 			return record
 	return null

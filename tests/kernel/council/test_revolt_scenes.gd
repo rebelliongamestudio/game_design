@@ -31,7 +31,7 @@ func before_all() -> void:
 
 func before_each() -> void:
 	s = SuiteData.campaign(data, 7)
-	s.metrics["peasant_contentment"] = 50.0
+	s.realm.peasant_contentment = 50.0
 	s.tick = FORCED - 1
 	__clear()
 
@@ -88,7 +88,7 @@ func __rise(members: Array = [CORINA, EDGAR], stage := "conspiracy") -> String:
 ## The war is over so, and the month after it brings its council.
 func __over(verdict: String) -> String:
 	__clear()
-	Revolts.end(data, s, verdict, Msg.make("faction.reason.stronger"))
+	Revolts._end(data, s, verdict, Msg.make("faction.reason.stronger"))
 	return __month()
 
 
@@ -98,7 +98,7 @@ func __has(flag: String) -> bool:
 
 func __raise(flags: Array) -> void:
 	for flag: String in flags:
-		s.court.event_state_to_write().raise_flag(flag)
+		s.court.event_state_to_write()._raise_flag(flag)
 
 
 func test_the_party_rises_by_month_33_from_obstruction_on() -> void:
@@ -107,11 +107,11 @@ func test_the_party_rises_by_month_33_from_obstruction_on() -> void:
 		s.tick = FORCED - 2
 		__party(stage).stage_tick = s.tick
 		__month()
-		assert_null(s.revolt, stage + ", a month too early")
+		assert_null(s.realm.revolt, stage + ", a month too early")
 		__clear()
 		Faction.edit_of(s, PARTY).stage = stage
 		__month()
-		assert_eq(s.revolt != null, stage != "petition", stage)
+		assert_eq(s.realm.revolt != null, stage != "petition", stage)
 
 
 ## The story forces a party that the king has been warned of for three months, and none after month 35.
@@ -129,7 +129,7 @@ func test_a_conspiracy_given_up_does_not_begin_the_warning_again() -> void:
 	f.stage = "obstruction"
 	f.stage_tick = s.tick
 	__month()
-	assert_not_null(s.revolt)
+	assert_not_null(s.realm.revolt)
 
 
 ## The month in which a party of too little power, at `stage` since it came to obstruction in month `since`,
@@ -145,7 +145,7 @@ func __rises_in(stage: String, since: int) -> int:
 		one.tick = month
 		Faction.edit_of(one, PARTY).stage_tick = month - 1 if stage == "conspiracy" else since
 		FactionCourse.settle_month(data, one)
-		if one.revolt != null:
+		if one.realm.revolt != null:
 			return month
 	return 0
 
@@ -157,7 +157,7 @@ func test_a_beaten_party_moves_no_stage_before_its_scene() -> void:
 	__clear()
 	for who: String in s.realm.factions[PARTY].members:
 		Faction.edit_of(s, PARTY).members[who].commitment = 30
-	Revolts.end(data, s, Revolt.WON, Msg.make("faction.reason.stronger"))
+	Revolts._end(data, s, Revolt.WON, Msg.make("faction.reason.stronger"))
 	var letters := s.post.missives.size()
 	assert_eq(__month(), "c0_34v")
 	assert_eq([s.realm.factions[PARTY].stage, s.post.missives.size()], ["open_revolt", letters])
@@ -165,11 +165,11 @@ func test_a_beaten_party_moves_no_stage_before_its_scene() -> void:
 
 func test_a_party_without_land_never_rises() -> void:
 	__party("conspiracy", [])
-	for who: String in s.characters:   # nobody is drawn into it either
+	for who: String in s.people.characters:   # nobody is drawn into it either
 		if who != DUKE:
-			(s.characters[who] as Character).opinion = 100
+			Character.edit_of(s, who).opinion = 100
 	__month()
-	assert_null(s.revolt)
+	assert_null(s.realm.revolt)
 	assert_ne(s.realm.factions[PARTY].stage, "open_revolt")
 
 
@@ -178,9 +178,9 @@ func test_a_party_rises_once() -> void:
 	__over(Revolt.WON)
 	s.court.close_event()
 	Faction.edit_of(s, PARTY).stage = "conspiracy"
-	var day := s.revolt.day
+	var day := s.realm.revolt.day
 	__month()
-	assert_eq([s.revolt.day, s.revolt.is_open()], [day, false])
+	assert_eq([s.realm.revolt.day, s.realm.revolt.is_open()], [day, false])
 
 
 func test_each_king_wakes_to_his_own_opening() -> void:
@@ -194,7 +194,7 @@ func test_each_king_wakes_to_his_own_opening() -> void:
 	before_each()
 	assert_eq(__rise([CORINA, EDGAR], "obstruction"), "c0_34o", "there never was a plot")
 	before_each()
-	(s.characters[CORINA] as Character).opinion = 100
+	Character.edit_of(s, CORINA).opinion = 100
 	assert_eq(__rise([EDGAR]), "c0_34o", "Lady Corina warmed no cup")
 	before_each()
 	s.court.event_state_to_write().once.append("c0_32")
@@ -212,17 +212,17 @@ func test_the_king_who_signs_loses_the_crown() -> void:
 
 func test_the_king_who_walks_out_gives_them_three_days() -> void:
 	__rise()
-	var day := s.revolt.day
+	var day := s.realm.revolt.day
 	assert_eq(__answer("door"), "c0_34m")
-	assert_eq(s.revolt.day, day - 3)
+	assert_eq(s.realm.revolt.day, day - 3)
 
 
 func test_the_duke_lets_go_only_a_brother_he_thinks_well_of() -> void:
-	(s.characters[DUKE] as Character).opinion = 9
+	Character.edit_of(s, DUKE).opinion = 9
 	__rise()
 	assert_false(s.court.pending_event.offers("ask"))
 	before_each()
-	(s.characters[DUKE] as Character).opinion = 10
+	Character.edit_of(s, DUKE).opinion = 10
 	__rise()
 	assert_true(s.court.pending_event.offers("ask"))
 
@@ -231,8 +231,8 @@ func test_the_marshal_offers_his_baton_and_hale_can_take_it() -> void:
 	__rise([CORINA, EDGAR], "obstruction")
 	assert_eq(__answer("look"), "c0_34m")
 	assert_eq(__answer("hale"), "c0_34n", "nobody else has gone, and Nora is at court")
-	assert_eq(String(s.council["marshal"]), HALE)
-	assert_eq([(s.characters[HALE] as Character).seat, (s.characters[BRANDT] as Character).seat], ["marshal", ""])
+	assert_eq(String(s.people.council["marshal"]), HALE)
+	assert_eq([s.people.seat_of(HALE), s.people.seat_of(BRANDT)], ["marshal", ""])
 	assert_eq(__answer("stay"), "")
 
 
@@ -266,21 +266,21 @@ func test_a_lost_town_without_a_marshal() -> void:
 
 func test_everybody_who_went_has_a_scene_behind_the_opening() -> void:
 	__party("obstruction", [CORINA, EDGAR, BRANDT, QUEEN])
-	CouncilSeats.go_over(s, NORA)
+	CouncilSeats._go_over(s, NORA)
 	FactionSystem.join(s, PARTY, NORA, 70, Msg.make("faction.reason.stronger"))
 	__raise(["nora_defected"])
 	assert_eq(__month(), "c0_34o")
 	assert_eq(__answer("look"), "c0_34b")
-	assert_false(s.council.has("marshal"))
+	assert_false(s.people.council.has("marshal"))
 	assert_eq(__answer("leave"), "c0_34q")
-	assert_false(s.council.has("marshal"), "the baton stays on the table")
+	assert_false(s.people.council.has("marshal"), "the baton stays on the table")
 	assert_eq(__answer("ask"), "c0_34d")
 	assert_eq(__answer("send"), "")
 
 
 ## A month after the rising, with the opening's council behind them.
 func __a_month_in(members: Array, held: bool) -> String:
-	(s.characters[AYMER] as Character).hold(held)
+	Character.edit_of(s, AYMER).hold(held)
 	__rise(members, "obstruction")
 	__clear()
 	return __month()
@@ -289,16 +289,16 @@ func __a_month_in(members: Array, held: bool) -> String:
 func test_the_son_is_sent_for_by_the_house_that_can_be_spared() -> void:
 	assert_eq(__a_month_in([CORINA, EDGAR], true), "c0_34s")
 	__answer("horse")
-	assert_eq(s.revolt.houses, ["Ashvale"] as Array[String])
-	assert_false((s.characters[AYMER] as Character).is_held())
+	assert_eq(s.realm.revolt.houses, ["Ashvale"] as Array[String])
+	assert_false((s.people.characters[AYMER] as Character).is_held())
 	before_each()
 	assert_eq(__a_month_in([CORINA, QUEEN], true), "c0_34sh")
 	__answer("horse")
-	assert_eq(s.revolt.houses.size(), 1)
+	assert_eq(s.realm.revolt.houses.size(), 1)
 	before_each()
 	assert_eq(__a_month_in([CORINA], true), "c0_34sg")
 	__answer("cloak")
-	assert_true((s.characters[AYMER] as Character).is_held())
+	assert_true((s.people.characters[AYMER] as Character).is_held())
 	before_each()
 	assert_eq(__a_month_in([CORINA, EDGAR], false), "")
 
@@ -314,7 +314,7 @@ func test_he_comes_under_a_white_cloth_where_the_law_protects_him() -> void:
 	__answer("cloak")
 	assert_eq(__month(), "c0_34ta")
 	__answer("home")
-	assert_eq([s.revolt.verdict, FactionSystem.stands(s, PARTY), (s.characters[AYMER] as Character).is_held()],
+	assert_eq([s.realm.revolt.verdict, FactionSystem.stands(s, PARTY), (s.people.characters[AYMER] as Character).is_held()],
 		[Revolt.TERMS, false, false])
 	ChapterArcs.settle_month(data, s)
 	assert_eq(ChapterArcs.outcome_of(s, PARTY), "marginalized")
@@ -338,7 +338,7 @@ func test_a_son_who_is_held_goes_free_on_terms_and_stays_without_them() -> void:
 		__answer("cloak")
 		assert_eq(__month(), "c0_34ta")
 		__answer(answer)
-		assert_eq((s.characters[AYMER] as Character).is_held(), answer == "away")
+		assert_eq((s.people.characters[AYMER] as Character).is_held(), answer == "away")
 	assert_eq(__month(), "", "he does not bring the table twice")
 
 
@@ -346,13 +346,13 @@ func test_a_war_won_ends_the_party_whatever_the_answer() -> void:
 	for answer: String in ["block", "cell", "border"]:
 		for held: bool in [false, true]:
 			before_each()
-			(s.characters[AYMER] as Character).hold(held)
+			Character.edit_of(s, AYMER).hold(held)
 			__rise()
 			assert_eq(__over(Revolt.WON), "c0_34va" if held else "c0_34v")
 			__answer(answer)
 			assert_false(FactionSystem.stands(s, PARTY))
-			assert_false((s.characters[AYMER] as Character).is_held())
-			assert_eq([MilitaryIndex.is_dead(s, DUKE), (s.characters[DUKE] as Character).is_held()], [answer == "block", answer == "cell"])
+			assert_false((s.people.characters[AYMER] as Character).is_held())
+			assert_eq([MilitaryIndex.is_dead(s, DUKE), (s.people.characters[DUKE] as Character).is_held()], [answer == "block", answer == "cell"])
 			assert_eq(ChapterArcs.outcome_of(s, PARTY), "crushed")
 
 
@@ -363,7 +363,7 @@ func test_those_who_had_gone_over_come_back() -> void:
 			["c0_34qh", ["queen_sealed"], "c0_34bx", ["brandt_over", "brandt_struck"], HALE]]:
 		before_each()
 		__party("obstruction", [CORINA, EDGAR, BRANDT, QUEEN])
-		CouncilSeats.go_over(s, NORA)
+		CouncilSeats._go_over(s, NORA)
 		__month()
 		__raise(road[1] + road[3] + ["nora_defected"])
 		if road[4] != "":
@@ -374,15 +374,15 @@ func test_those_who_had_gone_over_come_back() -> void:
 		assert_eq(__answer("stay"), road[2])
 		assert_true(FactionSystem.at_court(s, QUEEN))
 		assert_eq(__answer("watch"), "c0_34vn")
-		assert_eq(String(s.council.get("marshal", "")), road[4] if road[4] != "" else BRANDT)
+		assert_eq(String(s.people.council.get("marshal", "")), road[4] if road[4] != "" else BRANDT)
 		__answer("answer")
-		assert_true((s.characters[NORA] as Character).is_held())
+		assert_true((s.people.characters[NORA] as Character).is_held())
 
 
 func test_after_terms_nobody_answers_for_it() -> void:
 	__decree_the_rites()
 	__raise(["queen_signed", "brandt_over", "nora_defected"])
-	CouncilSeats.go_over(s, NORA)
+	CouncilSeats._go_over(s, NORA)
 	assert_eq(__a_month_in([CORINA, EDGAR, BRANDT, QUEEN], false), "c0_34t")
 	assert_eq(__answer("home"), "c0_34qs")
 	assert_false(s.court.pending_event.offers("cost"))
@@ -395,7 +395,7 @@ func test_after_terms_nobody_answers_for_it() -> void:
 func test_the_dead_do_not_come_back() -> void:
 	__rise()
 	__raise(["brandt_over", "nora_defected"])
-	CouncilSeats.go_over(s, NORA)
+	CouncilSeats._go_over(s, NORA)
 	for who: String in [BRANDT, NORA]:
 		EventEffects.apply("die:%s:a test" % who, s, data)
 	assert_eq(__over(Revolt.WON), "c0_34v")
@@ -409,7 +409,7 @@ func test_a_war_lost_costs_the_crown() -> void:
 	assert_eq(s.realm.factions[PARTY].stage, "deposition")
 	before_each()
 	__party("obstruction")
-	CouncilSeats.go_over(s, NORA)
+	CouncilSeats._go_over(s, NORA)
 	FactionSystem.join(s, PARTY, NORA, 70, Msg.make("faction.reason.stronger"))
 	__month()
 	assert_eq(__over(Revolt.LOST), "c0_35n")
@@ -419,7 +419,7 @@ func test_a_war_lost_costs_the_crown() -> void:
 func test_the_deadline_never_calls_a_war_that_is_won_unsettled() -> void:
 	s.tick = 34
 	__rise()
-	Revolts.end(data, s, Revolt.WON, Msg.make("faction.reason.stronger"))
+	Revolts._end(data, s, Revolt.WON, Msg.make("faction.reason.stronger"))
 	for month: int in [36, 40, 41]:
 		s.tick = month
 		ChapterArcs.settle_month(data, s)
@@ -428,10 +428,10 @@ func test_the_deadline_never_calls_a_war_that_is_won_unsettled() -> void:
 
 ## No scene of the party's peace is looked for while it is in arms.
 func test_a_party_in_arms_comes_with_no_candle() -> void:
-	(s.characters[DUKE] as Character).opinion = 60
+	Character.edit_of(s, DUKE).opinion = 60
 	__raise(["nora_told"])
 	assert_eq(__a_month_in([CORINA, EDGAR], false), "")
-	assert_true(s.revolt.is_open())
+	assert_true(s.realm.revolt.is_open())
 
 
 ## The crown may have no Marshal once the revolt has begun: no later scene needs one.

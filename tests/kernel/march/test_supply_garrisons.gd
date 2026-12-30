@@ -26,8 +26,8 @@ func _check(repo: DataRepository, s: GameState, low: int) -> String:
 			return "%s has %d days on tick %d day %d" % [c, days, s.tick, s.day]
 	for pool: String in TownStores.METRIC:
 		var towns := TownStores.gold_of_units(repo, TownStores.total(s, pool))
-		if towns != int(s.metrics[TownStores.METRIC[pool]]):
-			return "%s: the towns hold %d, the metric reads %d" % [pool, towns, int(s.metrics[TownStores.METRIC[pool]])]
+		if towns != int(s.realm.figure(TownStores.METRIC[pool])):
+			return "%s: the towns hold %d, the metric reads %d" % [pool, towns, int(s.realm.figure(TownStores.METRIC[pool]))]
 	return ""
 
 ## This year-long simulation explicitly auto-confirms encounters so it can

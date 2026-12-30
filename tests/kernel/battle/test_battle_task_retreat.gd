@@ -32,7 +32,7 @@ func _receive(f: Dictionary, id: String) -> void:
 
 func _fight(f: Dictionary) -> Dictionary:
 	var events: Array[BattleNews] = []
-	return BattleSystem.fight(f.repo, f.state, f.battle, events)
+	return BattleSystem._fight(f.repo, f.state, f.battle, events)
 
 func test_receipt_starts_only_recipient_real_route_and_preserves_packing() -> void:
 	var f := _fixture()
@@ -54,10 +54,10 @@ func test_receipt_starts_only_recipient_real_route_and_preserves_packing() -> vo
 	assert_eq(BattleOrders.kind(f.battle, "att"), "hold")
 	assert_true(f.unit in f.battle.att.units, "receipt cannot remove physical contact")
 	assert_eq(Units.at_m(f.repo, f.state, f.unit), f.at)
-	ArmyMarch.march_day(f.repo, f.state)
+	ArmyMarch._march_day(f.repo, f.state)
 	assert_eq(Units.at_m(f.repo, f.state, f.unit), f.at)
 	f.state.day += 1
-	ArmyMarch.march_day(f.repo, f.state)
+	ArmyMarch._march_day(f.repo, f.state)
 	assert_ne(Units.at_m(f.repo, f.state, f.unit), f.at)
 	_fight(f)
 	assert_false(f.unit in f.battle.att.units, "real separation removes only this unit")
@@ -77,7 +77,7 @@ func test_cancel_and_replacement_do_not_reverse_physical_withdrawal_or_repeat_lo
 	var destination := Vector2i(int(entry.dest_x_m), int(entry.dest_y_m))
 	_issue(f, "cancel", "cancel")
 	_receive(f, "cancel")
-	assert_null(BattleTaskSystem.current(f.state, f.unit))
+	assert_null(BattleTaskSystem._current(f.state, f.unit))
 	_issue(f, "attack", "advance")
 	_receive(f, "attack")
 	f.state.day += 1
@@ -109,7 +109,7 @@ func test_unreachable_retreat_stays_exposed_without_cost_and_retries_after_json(
 	twin.day += 1
 	var events: Array[BattleNews] = []
 	_fight(f)
-	BattleSystem.fight(f.repo, twin, twin.battles[0], events)
+	BattleSystem._fight(f.repo, twin, twin.battle.battles[0], events)
 	assert_true(bool(f.state.regiments[f.unit].tie.battle_retreat))
 	assert_eq(SaveLoad.state_hash(twin), SaveLoad.state_hash(f.state))
 
@@ -118,7 +118,7 @@ func test_protected_unit_withdrawal_does_not_protect_fighting_allies() -> void:
 	_issue(f, "withdraw")
 	_receive(f, "withdraw")
 	f.battle.def.order.kind = "attack"
-	f.battle.talk.parley = ParleyTerms.from_dict({"agreed": {"safe_withdrawal": {"policy": "protect"}}, "parties": Battle.members_of(f.battle).to_dict()})
+	f.battle.talk.parley = ParleyTerms.from_dict({"agreed": {"safe_withdrawal": {"policy": "protect"}}, "parties": Battle._members_of(f.battle).to_dict()})
 	var withdrawing := MilitaryRoster.fit(f.state, f.unit)
 	var holding := MilitaryRoster.fit(f.state, f.other)
 	_fight(f)
@@ -147,7 +147,7 @@ func test_failed_round_and_json_retry_preserve_single_withdrawal_cost() -> void:
 	Drawn.mend(twin, spoilt)
 	var events: Array[BattleNews] = []
 	_fight(f)
-	BattleSystem.fight(f.repo, twin, twin.battles[0], events)
+	BattleSystem._fight(f.repo, twin, twin.battle.battles[0], events)
 	assert_eq(SaveLoad.state_hash(twin), SaveLoad.state_hash(f.state))
 	assert_eq((f.battle.flight.withdrawal_costs as Array).size(), 1)
 	var final_hash := SaveLoad.state_hash(f.state)
@@ -159,10 +159,10 @@ func test_frozen_round_waits_to_start_newly_received_retreat() -> void:
 	_issue(f, "withdraw")
 	f.battle.pending_round = PendingRound.from_dict({"unit_actions": {f.unit: {"kind": "hold", "task_id": "", "reason": "Frozen hold"}}})
 	_receive(f, "withdraw")
-	BattleRetreat.exits(f.repo, f.state, f.battle)
+	BattleRetreat._exits(f.repo, f.state, f.battle)
 	assert_false(bool(f.state.regiments[f.unit].tie.battle_retreat))
 	f.battle.pending_round = null
-	BattleRetreat.exits(f.repo, f.state, f.battle)
+	BattleRetreat._exits(f.repo, f.state, f.battle)
 	assert_true(bool(f.state.regiments[f.unit].tie.battle_retreat))
 
 func test_cancellation_before_execution_and_live_incapacity_prevent_start() -> void:
@@ -191,7 +191,7 @@ func test_retreating_recipient_does_not_cancel_allied_attack_or_pay_attack_suppl
 	_fight(f)
 	assert_eq(BattleRounds.unit_action(f.repo, f.state, f.battle, f.other).kind, "attack")
 	assert_eq(f.battle.rounds, 1)
-	var costs: Array = f.state.military_events.keys().filter(func(id: String) -> bool:
+	var costs: Array = f.state.force.military_events.keys().filter(func(id: String) -> bool:
 		return id.begins_with("battle:%d:round:" % f.battle.id) and not id.ends_with(":personnel"))
 	assert_eq(costs.size(), 1, "one atomic round writer")
 	@warning_ignore("integer_division")
@@ -214,19 +214,19 @@ func test_a_withdrawing_unit_walks_from_its_cell_once_a_substep() -> void:
 		entry.dest_y_m = at.y + 10 * step.y
 		entry.march.departure = null
 		entry.march.unset("route_m")
-		ArmyMarch.march_ahead(f.repo, f.state, code, entry.clone(),
+		ArmyMarch._march_ahead(f.repo, f.state, code, entry.clone(),
 			MarchGround.of(f.repo, f.state))
 		assert_eq(Units.at_m(f.repo, f.state, code), at, "a preview moves nobody")
 		if saved_walk:
 			f.state.day_resolution = DayResolution.begin(f.state.day, false, f.state.absolute_day(), 1)
 			f.state.day_resolution.march_entries[code] = DayColumn.of_unit(entry, 50)
-			ArmyMarch.march_day_saved(f.repo, f.state, 1, 0, f.state.day_resolution.march_entries)
+			ArmyMarch._march_day_saved(f.repo, f.state, 1, 0, f.state.day_resolution.march_entries)
 			var twin := Drawn.roundtrip(f.state)
-			ArmyMarch.march_day_saved(f.repo, twin, 1, 0, twin.day_resolution.march_entries)
+			ArmyMarch._march_day_saved(f.repo, twin, 1, 0, twin.day_resolution.march_entries)
 			assert_eq(SaveLoad.state_hash(twin), SaveLoad.state_hash(f.state), "JSON retains the consumed substep")
-			ArmyMarch.march_day_saved(f.repo, f.state, 1, 0, f.state.day_resolution.march_entries)
+			ArmyMarch._march_day_saved(f.repo, f.state, 1, 0, f.state.day_resolution.march_entries)
 		else:
-			ArmyMarch.march_day(f.repo, f.state, 1, 0, true, [code], {code: 50})
+			ArmyMarch._march_day(f.repo, f.state, 1, 0, true, [code], {code: 50})
 		assert_eq(Units.at_m(f.repo, f.state, code), at + step, "a completed substep is not walked twice")
 		BattleDeployment.deploy_day(f.repo, f.state, f.battle)
 		assert_eq(Units.at_m(f.repo, f.state, code), at + step, "nor does the line call it back")
@@ -257,10 +257,10 @@ func test_a_withdrawing_unit_is_not_held_by_its_own_battle() -> void:
 		assert_ne(verdict.call(), MarchClearance.Verdict.Kind.FREE, "%s: the second line stands on its road" % side)
 		entry.tie.battle_retreat = true
 		assert_eq(verdict.call(), MarchClearance.Verdict.Kind.FREE, "%s: nobody of its own battle holds it" % side)
-		ArmyMarch.march_day(repo, state, 1, 0, true, [code], {code: 8000})
+		ArmyMarch._march_day(repo, state, 1, 0, true, [code], {code: 8000})
 		var went := Units.at_m(repo, state, code) - here
 		assert_eq(Vector2i(absi(went.x), went.y), Vector2i(8000, 0), "%s: straight through, the whole day's march" % side)
-		assert_true(BattleRetreat.separated(repo, state, code, f["def" if side == "att" else "att"]))
+		assert_true(BattleRetreat._separated(repo, state, code, f["def" if side == "att" else "att"]))
 
 
 ## Another of the crown's stands on its road home, and past him the shorter way is on the side where a foe
@@ -282,7 +282,7 @@ func test_a_withdrawing_unit_goes_round_a_friend_on_the_side_away_from_the_foe()
 		entry.dest_x_m = here.x + 40000
 		entry.dest_y_m = here.y
 		entry.tie.battle_retreat = true
-		ArmyMarch.march_day(repo, state, 1, 0, true, [code], {code: 6500})
+		ArmyMarch._march_day(repo, state, 1, 0, true, [code], {code: 6500})
 		var aside := Units.at_m(repo, state, code).y - here.y
 		assert_gt(absi(aside), 1000, "it goes round him")
 		assert_eq(aside > 0, foe_there, "a foe there: %s" % foe_there)
@@ -294,10 +294,10 @@ func test_a_unit_is_apart_from_its_foes_beyond_5000_m() -> void:
 	Drawn.stand(f.state, f.def[1], here + Vector2i(-20000, 0))
 	for off: Vector2i in [Vector2i(-5000, 0), Vector2i(3000, 4000)]:
 		Drawn.stand(f.state, f.def[0], here + off)
-		assert_false(BattleRetreat.separated(f.repo, f.state, f.unit, f.def), "5000 m from centre to centre is contact")
+		assert_false(BattleRetreat._separated(f.repo, f.state, f.unit, f.def), "5000 m from centre to centre is contact")
 		Drawn.stand(f.state, f.def[0], here + off + Vector2i(signi(off.x), 0))
-		assert_true(BattleRetreat.separated(f.repo, f.state, f.unit, f.def))
-	assert_false(BattleRetreat.separated(f.repo, f.state, f.unit, [f.def[1], f.other]), "the nearest of them decides")
+		assert_true(BattleRetreat._separated(f.repo, f.state, f.unit, f.def))
+	assert_false(BattleRetreat._separated(f.repo, f.state, f.unit, [f.def[1], f.other]), "the nearest of them decides")
 
 
 ## A unit that fled its battle meets nobody for battle_disengage_days: no fresh contact, and no
@@ -306,9 +306,9 @@ func test_a_fled_unit_enters_no_battle_until_its_day() -> void:
 	var f := _fixture()
 	var state: GameState = f.state
 	Regiment.edit_of(state, f.unit).morale = 0
-	assert_eq(BattleBreak.settle(f.repo, state, f.battle), [f.unit] as Array[String])
+	assert_eq(BattleBreak._settle(f.repo, state, f.battle), [f.unit] as Array[String])
 	Drawn.stand(state, f.unit, f.at + Vector2i(0, 30000))
-	var left := BattleRetreat.exits(f.repo, state, f.battle)
+	var left := BattleRetreat._exits(f.repo, state, f.battle)
 	assert_eq(StateRecord.save_list(left), [{"code": f.unit, "side": "att", "why": "rout", "broke": true}])
 	var fled: int = state.absolute_day()
 	var until := int(state.regiments[f.unit].tie.let_go_until)
@@ -323,11 +323,11 @@ func test_a_fled_unit_enters_no_battle_until_its_day() -> void:
 	var quiet := 0
 	for i: int in 4:
 		if i == 2:
-			state.battles.clear()   # the battle it fled, which never takes it back, is over
+			Battle.take_off(state, Battle.ids(state))   # the battle it fled, which never takes it back, is over
 		# The foe stands by it again each morning, as does its friends' battle on the second day.
 		Drawn.stand(state, f.unit, f.at + Vector2i(1000, 0) if i == 1 else f.at + Vector2i(0, 30000))
 		Drawn.stand(state, stranger, Units.at_m(f.repo, state, f.unit) + Vector2i(1000, 0))
-		BattleContacts.detect_contacts(f.repo, state)
+		BattleContacts._detect_contacts(f.repo, state)
 		BattleDay.prepare_day(f.repo, state)
 		if state.absolute_day() <= until:
 			assert_true(Battle.of(state, f.unit) == null, "day %d after it fled" % i)
@@ -340,7 +340,7 @@ func test_a_fled_unit_enters_no_battle_until_its_day() -> void:
 	assert_false(Battle.of(state, f.unit) == null, "then it is fair game again")
 
 
-## BattleRetreat.fall_back's choice in its plain form: EVERY town the kingdom holds beyond the
+## BattleRetreat._fall_back's choice in its plain form: EVERY town the kingdom holds beyond the
 ## battle's reach tested for a way through, the nearest of those kept (ties: the town code).
 func _fall_back_reference(repo: DataRepository, state: GameState, code: String, place: Vector2i) -> Variant:
 	var kingdom := Units.realm_of(repo, code, state)
@@ -389,7 +389,7 @@ func test_fall_back_takes_the_nearest_reachable_town_without_searching_them_all(
 		var place := here + Vector2i(500, 0)
 		var probe := SuiteData.reloaded(state)
 		var before := grid._found.size()
-		var went := BattleRetreat.fall_back(repo, probe, code, Battle.from_dict({"place_x_m": place.x, "place_y_m": place.y}))
+		var went := BattleRetreat._fall_back(repo, probe, code, Battle.from_dict({"place_x_m": place.x, "place_y_m": place.y}))
 		searched += grid._found.size() - before
 		before = grid._found.size()
 		var want: Variant = _fall_back_reference(repo, state, code, place)

@@ -17,7 +17,7 @@ func before_each() -> void:
 	s = SuiteData.campaign(data, 44)
 	s.foes.clear()
 	SuiteData.clear_hosts(s)
-	s.metrics["treasury"] = 100000.0
+	s.realm.treasury = 100000.0
 	orders = ActionSystem.new(data)
 	var serving := ArmyTraining.under_orders(data, s)
 	code = serving[0]
@@ -34,7 +34,7 @@ func __ground(steep: bool) -> Vector2i:
 		for step in 24:
 			var at := centre + Vector2i((Vector2.from_angle(TAU * step / 24.0) * ring * 5000.0).round())
 			var px := MapCoords.metres_to_pack(data, at)
-			if MapEconomy.contains_land(data, px) and CampSystem.too_steep(data, at) == steep \
+			if MapEconomy.contains_land(data, px) and CampSystem._too_steep(data, at) == steep \
 					and not data.burgs.values().any(func(b: Burg) -> bool: return b.at.distance_to(px) < 6.0):
 				return at
 	fail_test("no such place")
@@ -119,15 +119,15 @@ func test_one_that_finds_steep_ground_writes_that_it_has_no_camp() -> void:
 func test_who_is_refused_a_camp() -> void:
 	__encamp(code)
 	assert_eq(__why(CampOrders.PITCH, code), "order.refused.camp_stands")
-	s.battles.append(Battle.from_dict({"id": 1, "att": {"units": ["foe"]}, "def": {"units": [other]}}))
+	s.battle.add_battle(Battle.from_dict({"id": 1, "att": {"units": ["foe"]}, "def": {"units": [other]}}))
 	assert_eq(__why(CampOrders.PITCH, other), "order.refused.camp_in_battle")
-	s.battles.clear()
+	Battle.take_off(s, Battle.ids(s))
 	Regiment.edit_of(s, other).militia_town = String(data.burgs.keys()[0])
 	assert_eq(__why(CampOrders.PITCH, other), "order.refused.militia_stays")
 	Regiment.edit_of(s, other).militia_town = ""
-	s.metrics["treasury"] = 0.0
+	s.realm.treasury = 0.0
 	assert_ne(__why(CampOrders.PITCH, other), "", "the courier and the stakes cost gold")
-	s.metrics["treasury"] = 1000.0
+	s.realm.treasury = 1000.0
 	var fleet := ""
 	for r: Unit in Units.regiments_of(data, data.resolve_realm("player_realm"), s):
 		if r.is_naval:
@@ -156,16 +156,16 @@ func test_one_regiment_drills_at_its_own_price_and_no_unrest_comes_of_it() -> vo
 	__encamp(code)
 	var before: int = s.regiments[code].training
 	var others: int = s.regiments[other].training
-	var unrest := float(s.metrics["unrest"])
+	var unrest := s.realm.unrest
 	var price := CampDrillOrder.price_of(data, s, code)
 	var men := ArmySystem.fit_count(data, s, code)
 	assert_almost_eq(float(price), men * data.bal("drill_gold_per_1000") / 1000.0, 10.0)
-	var gold := float(s.metrics["treasury"])
+	var gold := s.realm.treasury
 	assert_true(orders.execute(__order(CampOrders.DRILL, code), s).ok)
 	assert_eq(s.regiments[code].training, before + int(data.bal("drill_training")))
 	assert_eq(s.regiments[other].training, others)
-	assert_eq(roundi(gold - float(s.metrics["treasury"])), price)
-	assert_eq(float(s.metrics["unrest"]), unrest)
+	assert_eq(roundi(gold - s.realm.treasury), price)
+	assert_eq(s.realm.unrest, unrest)
 	assert_eq(s.post.couriers.size(), 0, "no courier carries it")
 
 
@@ -195,7 +195,7 @@ func test_who_cannot_drill_alone() -> void:
 	orders.execute(__order(CampOrders.DRILL, code), s)
 	assert_eq(s.regiments[code].training, int(data.bal("drill_training_most")))
 	__encamp(other)
-	s.battles.append(Battle.from_dict({"id": 1, "att": {"units": ["foe"]}, "def": {"units": [other]}}))
+	s.battle.add_battle(Battle.from_dict({"id": 1, "att": {"units": ["foe"]}, "def": {"units": [other]}}))
 	assert_eq(__why(CampOrders.DRILL, other), "order.refused.camp_in_battle")
 	assert_eq(__why(CampOrders.DRILL, "nobody"), "order.refused.no_regiment")
 
