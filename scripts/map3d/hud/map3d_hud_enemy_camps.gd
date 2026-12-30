@@ -39,12 +39,23 @@ func host_at(pos: Vector2) -> String:
 	return ""
 
 
+## Whether a road's label is at `pos`.
+func is_on_road_label(pos: Vector2) -> bool:
+	return PLATE.is_on_label(pos, plates(), __labels())
+
+
 func _draw() -> void:
-	if not bound() or not src.mode.military:
-		return
+	if bound() and src.mode.military:
+		PLATE.draw(self, plates(), __labels())
+
+
+## The roads' labels on the screen now.
+func __labels() -> Array[EnemySupplyPlate.RoadLabel]:
 	var labels: Array[EnemySupplyPlate.RoadLabel] = []
+	if not bound() or not src.mode.military:
+		return labels
 	for road in __roads:
 		var at: Variant = on_ground(road.at)
 		if at != null:
 			labels.append(EnemySupplyPlate.RoadLabel.new(at, road.age))
-	PLATE.draw(self, plates(), labels)
+	return labels

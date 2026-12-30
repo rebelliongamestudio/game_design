@@ -27062,6 +27062,9 @@ msgstr "敌军营地"
 msgid "ui.map.enemy_road"
 msgstr "敌军粮道"
 
+msgid "ui.map.enemy_road.hint"
+msgstr "派一个团站到这条路上，粮车就过不去。"
+
 msgid "ui.map.enemy_road_news"
 msgstr "敌军粮道 · {ago}的消息"
 

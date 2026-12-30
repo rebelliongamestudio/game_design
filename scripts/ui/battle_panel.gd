@@ -11,12 +11,14 @@ signal decision_selected(token: String, choice: String)
 ## The view as it was handed over, its messages not yet worded.
 var _handed: BattleView = null
 var _decision: DecisionView.Event = null
+var __height := 0.0
 
 func _enter_tree() -> void:
 	session = Session.of(self)
 
 
 func _ready() -> void:
+	__height = $Panel.offset_bottom - $Panel.offset_top
 	for index: int in %Choices.get_child_count():
 		get_node("%%Choice%d" % (index + 1)).pressed.connect(_choose.bind(index))
 
@@ -38,6 +40,7 @@ func show_view(view: BattleView) -> void:
 	%Summary.text = "" if _decision == null else __words(_decision.scene)
 	var path := GameArt.path(GameArt.BATTLE_EVENTS, "" if _decision == null else _decision.art_key)
 	%Illustration.texture = load(path) if path != "" else null
+	__fit(path != "")
 	var options := __options()
 	for index: int in %Choices.get_child_count():
 		var button: Button = get_node("%%Choice%d" % (index + 1))
@@ -53,6 +56,13 @@ func show_view(view: BattleView) -> void:
 		if why != "": detail.text += "\n" + why
 	%Status.text = ""
 	show()
+
+## The window at its scene's height, and shorter by the picture's room when there is no picture.
+func __fit(pictured: bool) -> void:
+	%Illustration.visible = pictured
+	var room: float = 0.0 if pictured else %Illustration.custom_minimum_size.y + $Panel/Body/Scroll/Content.get_theme_constant("separation")
+	$Panel.offset_top = (room - __height) / 2.0
+	$Panel.offset_bottom = -$Panel.offset_top
 
 func __options() -> Array[DecisionView.Option]:
 	var none: Array[DecisionView.Option] = []

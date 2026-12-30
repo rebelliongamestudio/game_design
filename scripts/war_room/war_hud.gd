@@ -89,6 +89,11 @@ func _ants(c: Vector2, r: float, colour: Color, width: float, dash: float, phase
 		a += step * 2.0
 
 
+## Whether the label of an enemy road is at `pos`.
+func is_on_road_label(pos: Vector2) -> bool:
+	return PLATE.is_on_label(pos, PLATE.boxes(__camps, Rect2(Vector2.ZERO, size)), __roads)
+
+
 func _draw() -> void:
 	if _repo == null:
 		return

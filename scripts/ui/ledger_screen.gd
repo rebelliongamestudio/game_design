@@ -5,9 +5,7 @@ extends Control
 ## column under it; its FACTS stand in a column of its own, laid over the chart
 ## as the screen's lies over the map, and the right column keeps the council
 ## (invariant 10). The only
-## LEDGER piece that touches the session: opening it STOPS the clock and holds it
-## still while it is open, and it stays stopped until the player starts it
-## again (the chart reflects the present); it reads the galaxy (Ledger.galaxy) again
+## LEDGER piece that touches the session: it reads the galaxy (Ledger.galaxy) again
 ## after a state change while open (an order, DEV MODE — at most once a
 ## frame), fills its column with a star's or a thread's card, and runs
 ## an order through the kernel's try_execute. Its search box finds a star — or an instance folded into a
@@ -27,6 +25,8 @@ signal siege_requested(town: String)
 ## A person's name on the card, or one like it (MapDetailPanel.person_requested).
 signal person_requested(id: String)
 
+## What stands above the LEDGER (the pause menu, a report): while one shows, Esc is its.
+var above: Array[Control] = []
 var _lens := "all"
 var _opened: Dictionary = {}       # province code -> true: opened this viewing (never saved)
 var _open_order: Array[String] = []
@@ -81,13 +81,6 @@ func _ready() -> void:
 			_search.release_focus())
 
 
-## Freed while open (the game quits, a test ends): the clock is let go, never
-## left held for whatever comes next.
-func _exit_tree() -> void:
-	if visible:
-		session.clock.release("ledger")
-
-
 func view() -> LedgerView3D:
 	return _view
 
@@ -117,13 +110,18 @@ func open() -> void:
 		_build_lenses()
 		_search.custom_minimum_size.x = LookTables.number("ledger_search_width_px")
 		session.on(&"revision", refresh)
-	# the clock stops and nothing starts it while the LEDGER is open
-	session.clock.hold("ledger")
 	visible = true
 	_dirty = false
 	_view.set_active(true)
 	_rebuild(false)
 	set_lens(_lens)
+
+
+## Esc closes it before it reaches the pause menu, as the Close of its tab does.
+func _unhandled_input(event: InputEvent) -> void:
+	if visible and event.is_action_pressed("ui_cancel") and not above.any(func(o: Control) -> bool: return o.visible):
+		close()
+		get_viewport().set_input_as_handled()
 
 
 func close() -> void:
@@ -136,14 +134,12 @@ func close() -> void:
 	_view.set_active(false)
 	clear_search()
 	_clear_card()
-	# let go, but not restarted: the player starts the clock again 
-	session.clock.release("ledger")
 	closed.emit()
 
 
 ## Draw the live state again, keeping the camera (an order, DEV MODE). Only
 ## marks the LEDGER dirty: several changes in one frame are one picture.
-## (The clock is held still while the LEDGER is open, so no day passes under
+## (The clock stands while a page is open, so no day passes under
 ## it.)
 func refresh() -> void:
 	if visible:

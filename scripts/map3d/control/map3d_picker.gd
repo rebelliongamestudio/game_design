@@ -32,6 +32,7 @@ var _hover_pos := Vector2.ZERO
 var _hover_pending := false
 var _hover_kingdom := ""
 var _hovered: MapTarget
+var __hint := ""   ## what the hover says instead of a name
 
 
 func bind(p_ctx: Map3DContext, p_cam: Map3DCameraView, p_game: Map3DGameView, p_tooltip: Label, p_borders: Map3DLayerBorders, p_hud: Map3DHud,
@@ -346,13 +347,14 @@ func repick() -> void:
 func step() -> void:
 	if _hover_pending:
 		_hover_pending = false
-		hover_pick(pick_at(_hover_pos), _hover_pos)
+		var hint := Words.say(null, "ui.map.enemy_road.hint") if hud.enemy_camps().is_on_road_label(_hover_pos) else ""
+		hover_pick(pick_at(_hover_pos), _hover_pos, hint)
 
 
 ## A pick at `pos` (design px) as the hover: the settlement's name beside the
 ## cursor, and — only when it changes — the kingdom's wider outline and
-## kingdom_changed. Public: tests drive it without a ray.
-func hover_pick(picked: MapTarget, pos: Vector2) -> void:
+## kingdom_changed. A `hint` stands in the name's place. Public: tests drive it without a ray.
+func hover_pick(picked: MapTarget, pos: Vector2, hint := "") -> void:
 	# Before bind there is no repo to name a pick with (the view clears the
 	# hover before its world loads): only the empty pick, which needs none.
 	if ctx == null and picked != null:
@@ -360,14 +362,17 @@ func hover_pick(picked: MapTarget, pos: Vector2) -> void:
 	var repo: DataRepository = ctx.repo if ctx != null else null
 	var names: NameAnswers = game.names if ctx != null else null
 	var named: MapTarget = picked if picked != null and picked.kind in NAMED_KINDS else null
-	if not (named == _hovered or (named != null and named.same_as(_hovered))):
+	if hint != "":
+		named = null
+	if hint != __hint or not (named == _hovered or (named != null and named.same_as(_hovered))):
 		_hovered = named
-		var label := __label_of(named, names) if named != null else ""
+		__hint = hint
+		var label := __label_of(named, names) if named != null else hint
 		# a landmark's hover reads its lines, worded here (LandAnswers.landmark_lines)
-		if label != "" and named.kind == MapTarget.Kind.LANDMARK:
+		if named != null and label != "" and named.kind == MapTarget.Kind.LANDMARK:
 			label += "\n" + "\n".join(Words.each(names, game.land.landmark_lines(named.cell)))
 		# under MANORS a manor's hover reads its bars too
-		if label != "" and named.kind == MapTarget.Kind.MANOR:
+		if named != null and label != "" and named.kind == MapTarget.Kind.MANOR:
 			var bars := Words.text(names, ManorBars.words_of(game.sight.manor_bar(named.cell)))
 			if bars != "":
 				label += "\n" + bars

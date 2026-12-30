@@ -266,7 +266,7 @@ func _space() -> void:
 	get_viewport().push_input(up)
 
 
-func test_opening_the_ledger_stops_the_clock_until_the_player_starts_it() -> void:
+func test_the_clock_stands_while_the_ledger_is_open() -> void:
 	var r: GameRoot = await _court()
 	var fast := int(LookTables.number("time_speed_fast"))
 	session.clock.set_speed(fast)
@@ -285,15 +285,9 @@ func test_opening_the_ledger_stops_the_clock_until_the_player_starts_it() -> voi
 	session.clock.set_speed(1)
 	assert_eq(session.clock.speed, 0, "nor does anyone else")
 	screen.close()
-	assert_eq(session.clock.speed, 0, "closing leaves it paused")
+	assert_eq(session.clock.speed, fast, "closing puts it back as it was")
 	assert_false(session.clock.held)
 	assert_false(bar.clock_button(1).disabled, "the play buttons are back")
-	_space()  # Space pauses and resumes play
-	await wait_process_frames(1)
-	assert_gt(session.clock.speed, 0, "after closing, Space starts it again")
-	session.clock.set_speed(0)
-	bar.clock_button(1).pressed.emit()
-	assert_eq(session.clock.speed, 1, "and so does the play button")
 	session.clock.set_speed(0)
 
 

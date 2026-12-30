@@ -30,7 +30,7 @@ The game's UI is layer 4, the flow (`scripts/app/`), and layer 3, the game UI (`
 
 **The overlays** live above whichever screen shows. Most are made once at launch, one per frame (`GameShell.overlay_steps`), others when they are first opened (the recruitment window, the Graphics page; and, where the overlays are made all at once, as in the tests, the WAR ROOM, LAWS and THE BOOKS), and all are kept across screen swaps. The accessor of one made late makes it (`GameShell.laws_screen`), so what only asks whether it is open asks that (`war_room_is_open`, `books_are_open`, `pages_made`):
 
-- the LEDGER, the WAR ROOM, the MISSIVE board, and the pages of LAWS, LEARNING and THE BOOKS (what they say: `docs/design/REFERENCE_BOOK.md`), each laid over the map panel. A name on any screen asks for its entry by `Session.book_requested`, marked by `BookTerm`, and `ShellTools.open_book` lays THE BOOKS over what is open. A page that a bookmark opens over the map and that holds no clock is a `MapPage` (`LawsScreen`, `LearningScreen`, `BooksScreen`): opening, shutting, Esc and reading the state again are there. The LEDGER covers the screen's left column too, so its cards stand in a column of its own (`LedgerScreen.card`);
+- the LEDGER, the WAR ROOM, the MISSIVE board, and the pages of LAWS, LEARNING and THE BOOKS (what they say: `docs/design/REFERENCE_BOOK.md`), each laid over the map panel. A name on any screen asks for its entry by `Session.book_requested`, marked by `BookTerm`, and `ShellTools.open_book` lays THE BOOKS over what is open. LAWS, LEARNING and THE BOOKS are each a `MapPage` (`LawsScreen`, `LearningScreen`, `BooksScreen`): opening, shutting, Esc and reading the state again are there. The LEDGER covers the screen's left column too, so its cards stand in a column of its own (`LedgerScreen.card`);
 - the report popup and the info screen (`InfoScreen`: the tables of FAMILIES and RELIGION, and the CHRONICLE, a `ChronicleStory` for each story that has opened);
 - the bottom bar, the news ticker, and the line that says over an open page who waits behind it (`WaitingLine`);
 - the pause menu, and the Graphics page (`GraphicsPage`) that it and the title open;
@@ -95,6 +95,7 @@ The frame a day ends in also delivers `month_closed` and `revision` to every scr
 | Which screen shows, the overlays and their stacking | `GameShell` |
 | Which tool is open over the map | `ShellTools` (one door) |
 | The clock's speed, holds and banked days | `PlayClock`, one per session (`Session.clock`) |
+| Which windows are pages, and the clock's hold (`page`) while one is open | `GameShell` (`__pages`): a new page goes in that list and says nothing of the clock itself |
 | Whether a running clock waits behind the pause menu, a card or a report (`PlayClock.waits`; `passing` is the speed days pass at, which the map is fed) | the flow, each frame, from `ShellDay.time_may_run` |
 | What is left of each frame, and what the scripts took of it (`scripts_ms`: the FPS counter says it in DEV MODE) | `FrameShare`, one per game ("What can wait") |
 | Whether time may run | `ShellDay.time_may_run` |

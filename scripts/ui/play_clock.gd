@@ -41,9 +41,12 @@ var __watch_until := 0
 ## change of speed leave it where it stands. Presentation only.
 var day_progress: float:
 	get: return clampf(__banked, 0.0, 1.0)
-## Who holds the clock still ("ledger", "war_room", "recruitment",
-## "battle_decision", "story_event", "simulation_error"): while anyone does, nothing starts it.
+## Who holds the clock still ("page", "battle_decision", "story_event", "simulation_error"): while anyone does,
+## nothing starts it.
 var __holders: Dictionary = {}
+## The speed the clock goes back to once nobody holds it, 0 to stand: what it ran at before the first hold,
+## as long as every hold since puts it back and nobody has stopped it meanwhile.
+var __speed_before := 0
 ## Whether anyone holds the clock still.
 var held: bool:
 	get: return not __holders.is_empty()
@@ -185,6 +188,8 @@ func __allowed() -> Array:
 func set_speed(value: int) -> bool:
 	if value != 0 and not value in __allowed():
 		return false
+	if value == 0:
+		__speed_before = 0
 	if value > 0 and held:
 		return false
 	if value > 0:
@@ -209,19 +214,22 @@ func set_resume_speed(value: int) -> void:
 func set_day_progress(share: float) -> void:
 	__banked = clampf(share, 0.0, 1.0)
 
-## Holds the clock still (stopping it) on behalf of `who`. Letting go starts
-## nothing; the player does.
-func hold(who: String) -> void:
+## Holds the clock still (stopping it) on behalf of `who`. Letting go starts nothing, the player does;
+## unless `puts_back`: then the clock goes on as it was (__speed_before).
+func hold(who: String, puts_back := false) -> void:
+	var before := __speed_before if held else __speed
 	set_speed(0)
+	__speed_before = before if puts_back else 0
 	__holders[who] = true
 	__say_held()
 
-## Lets go of `who`'s hold. False when refused: "battle_decision" stays held
+## Lets go of `who`'s hold; the last to let go puts the clock back. False when refused: "battle_decision" stays held
 ## while a decision is pending. `force` lets go of every hold except a
 ## pending decision's.
 func release(who: String, force := false) -> bool:
 	if force:
 		__holders.clear()
+		__speed_before = 0
 		if __deciding:
 			__holders["battle_decision"] = true
 			set_speed(0)
@@ -229,7 +237,10 @@ func release(who: String, force := false) -> bool:
 		return true
 	if who == "battle_decision" and __deciding:
 		return false
-	__holders.erase(who)
+	if not __holders.erase(who):
+		return true
+	if not held:
+		set_speed(__speed_before)
 	__say_held()
 	return true
 

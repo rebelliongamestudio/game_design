@@ -218,6 +218,7 @@ func test_a_decree_is_one_news_line_at_send() -> void:
 	assert_gt(n, 0)
 	await _click_on(r, screen.decree_button())
 	assert_eq(said, [], "nothing said on the press of a paused clock")
+	screen.close()
 	session.clock.set_speed(1)
 	await wait_process_frames(2)
 	session.clock.set_speed(0)
@@ -227,22 +228,19 @@ func test_a_decree_is_one_news_line_at_send() -> void:
 	assert_eq(about, ["The decree on %s is sent: %d couriers." % [label, n]], "one line: %s" % [said])
 
 
-func test_the_screen_works_while_the_clock_runs() -> void:
+func test_a_decree_is_given_while_the_open_page_holds_the_clock() -> void:
 	var r: GameRoot = await _court()
 	session.clock.set_speed(1)
-	assert_eq(session.clock.speed, 1)
-	var held := session.clock.held
 	var screen := await _open(r)
-	assert_true(screen.visible)
-	assert_eq(session.clock.speed, 1, "opening the laws stops nothing")
-	assert_eq(session.clock.held, held, "and holds nothing")
-	assert_false(session.clock.is_holding("laws"))
+	assert_eq(session.clock.speed, 0, "the open page stops the clock")
 	var row := screen.row("tax_rate")
 	await _choose(r, row, _other_tax())
 	watch_signals(screen)
 	await _click_on(r, screen.decree_button())
-	assert_signal_emit_count(screen, "decreed", 1, "an order is given on a running clock")
-	assert_eq(session.clock.speed, 1)
+	assert_signal_emit_count(screen, "decreed", 1)
+	assert_eq(session.clock.speed, 0, "an order starts nothing")
+	screen.close()
+	assert_eq(session.clock.speed, 1, "closing puts it back as it was")
 
 
 func test_esc_closes_it_before_the_pause_menu() -> void:

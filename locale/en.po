@@ -27861,6 +27861,9 @@ msgstr "Enemy camp"
 msgid "ui.map.enemy_road"
 msgstr "Enemy supply road"
 
+msgid "ui.map.enemy_road.hint"
+msgstr "A regiment of ours standing on this road stops the wagons."
+
 msgid "ui.map.enemy_road_news"
 msgstr "Enemy supply road · as of {ago}"
 
