@@ -114,7 +114,7 @@ erDiagram
 
 ### 2.4 存档
 
-一个 JSON 文件，就是 `GameState.to_dict()`（不变量 7）；格式、旧存档怎么升级，见 `KERNEL_INTERNALS.md` §3.2。
+一个 JSON 文件，就是 `GameState.to_dict()`（不变量 7）；格式见 `KERNEL_INTERNALS.md` §3.2。存档只由写它的那一版读，不升级旧存档。
 
 ## 3. 数据血缘
 
@@ -283,7 +283,7 @@ DEV MODE 把国王不知道的也显示出来，只改变显示什么，不改�
 | --- | --- |
 | 一张表的数值或新行 | 重启游戏；跑读它的测试 |
 | 一张新表 | 在 `data/tables.csv` 里加一行；行的类和读法见 `KERNEL_INTERNALS.md` §2 |
-| `GameState` 或一条记录加字段 | 按 `KERNEL_INTERNALS.md` §3.2、§4：进存档，给旧存档一个默认值；需要时提高 `SAVE_VERSION` |
+| `GameState` 或一条记录加字段 | 按 `KERNEL_INTERNALS.md` §3.2、§4：进存档，并提高 `SAVE_VERSION`；不为旧存档写转换 |
 | 一种新的状态变化 | 写一本带理由的日志（`Array[Change.Entry]`，见 `ChangeLog`），或复用现有的 |
 | 庄园账的一个新输入 | 必须进 `RealmEconomy.province_key`，否则缓存不会失效。`economy_check_full` 设为 1，每月全量核对缓存 |
 | 动到钱袋的月末新步骤 | 也要进 `MonthAhead`（`KERNEL_INTERNALS.md` §6） |

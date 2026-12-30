@@ -134,9 +134,15 @@ The state holds only what differs from the map pack, plus a log for each kind of
 ### 3.2 Save format
 
 `to_dict()` is the save (invariant 7): one JSON file, every table in the order its
-keys were added, floats as `"f"` + 16 hex digits. `SAVE_VERSION` stands in `game_state.gd` with what each version changed. `from_dict` migrates older saves: missing fields get
-defaults, a main-v7 military ledger waits, marked `import_main_v7` in `military_migration`,
-until `MilitaryBootstrap` has checked its counts, and removed body-layer keys are dropped. What only the data tables can fill, `load_campaign` adds
+keys were added, floats as `"f"` + 16 hex digits.
+
+**A save is read only by the version that wrote it.** `SaveLoad.load_game` refuses one of any other `SAVE_VERSION`
+(`game_state.gd`); of an older one the title says that it is too old. Whoever changes what a save holds (a field more, fewer,
+renamed, or meaning something else) raises `SAVE_VERSION` in the same pull request and writes no conversion. A field
+that this version itself leaves out while it is empty keeps its default in `from_dict`. The conversions that stand
+there from before this rule are for no save that loads, and go (#2289).
+
+What only the data tables can fill, `load_campaign` adds
 once the state has loaded: each system's `ensure(data, state)` seeds what the save lacks
 (a new row of `data/intel/facts.csv`: `KnowledgeBase.ensure`) and leaves what it holds.
 `PrisonerSystem.close_dead` closes the batch of a captive who died and is still held.
