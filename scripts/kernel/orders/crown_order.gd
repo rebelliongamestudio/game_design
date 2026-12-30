@@ -12,6 +12,8 @@ var params: Dictionary
 var effects: Array[Effect] = []
 ## What the council judges it by (data/realm/action_signatures.csv): its params, unless carry_out says otherwise.
 var judged := {}
+## Why it could not be done after all; Msg.ok() when it was. Only an order that `may_fail` sets it.
+var failed := Msg.ok()
 
 
 func setup(repo: DataRepository, live: GameState, req: ActionRequest) -> CrownOrder:
@@ -23,7 +25,26 @@ func setup(repo: DataRepository, live: GameState, req: ActionRequest) -> CrownOr
 	return self
 
 
-## Msg.ok(), or why it cannot be given now. `fee` is the gold its row of costs takes besides its own price.
+## What it did when it was given before under the same request id, or a refusal when it cannot be read or the id stands
+## for another order; null for a new one, and for every order that has no such id. A repeated order changes nothing.
+func answered_before() -> OrderOutcome:
+	return null
+
+
+## The gold it takes for itself, besides the fee of its row of costs, where that is known without a look at anything
+## else that may refuse it: ActionSystem asks for both together before `refusal`, and takes this one before `carry_out`.
+## A price that hangs on what the order names (a candidate, a company, a loan) is no price() but the order's own affair:
+## its `refusal` asks for it, by `short_of` where the words are the common ones, and its `carry_out` pays it.
+func price() -> float:
+	return data.actions[request.action_code].gold_cost(data)
+
+
+## What its rest is kept under in `state.cooldowns`.
+func rest_key() -> String:
+	return request.action_code
+
+
+## Msg.ok(), or why it cannot be given now. `fee` is the gold ActionSystem takes for it: price() and the fee.
 func refusal(_fee: float) -> Dictionary:
 	return Msg.ok()
 
@@ -38,6 +59,13 @@ func rests_itself() -> bool:
 	return false
 
 
+## Whether `carry_out` may find that it cannot be done, and say why in `failed`. It fails before it has changed anything,
+## or with all it did in a StateTx it does not commit: a debug build stops at one that fails and has changed the state.
+## `price()` is taken before it, so an order with one does not fail.
+func may_fail() -> bool:
+	return false
+
+
 ## Does it; `refusal` was Msg.ok() just before.
 func carry_out() -> void:
 	pass
@@ -45,6 +73,11 @@ func carry_out() -> void:
 
 ## What is left to do once the council has judged the order and its costs are paid.
 func conclude() -> void:
+	pass
+
+
+## Keeps the receipt of an order that `answered_before` finds again by its request id.
+func file(_outcome: OrderOutcome) -> void:
 	pass
 
 

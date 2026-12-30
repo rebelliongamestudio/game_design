@@ -119,6 +119,14 @@ func test_what_refuses_a_hiring() -> void:
 	assert_eq(__why(Companies.DISMISS), "order.refused.company_none")
 
 
+func test_a_company_whose_home_has_too_few_men_is_not_hired() -> void:
+	assert_eq(__why(Companies.HIRE, {"company": FOOT}), "")
+	for province: String in data.provinces:
+		if MapOwnership.owner_of(data, s, province) == data.resolve_realm(data.companies[FOOT].home_realm):
+			s.world[WorldField.people_path(province, "rural_population")] = 1
+	assert_eq(__why(Companies.HIRE, {"company": FOOT}), "order.refused.company_no_men")
+
+
 func test_a_month_short_of_pay_brings_the_captains_warning_and_the_next_one_the_end() -> void:
 	var code := __come()
 	__month(0.0)

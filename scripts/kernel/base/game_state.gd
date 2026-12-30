@@ -712,6 +712,16 @@ func fingerprints(known := false) -> Dictionary[String, int]:
 	out["factions"] = hash(parts)
 	return out
 
+## The saved fields that differ from what `fingerprints` said before, by name.
+func changed_since(before: Dictionary[String, int]) -> Array[String]:
+	var out: Array[String] = []
+	var now := fingerprints()
+	for field in now:
+		if now[field] != before.get(field):
+			out.append(field)
+	return out
+
+
 ## An independent copy of this state, for a transaction (StateTx) or a
 ## what-if run: changing either leaves the other as it was. Saved fields are
 ## copied as they are held (no save round trip: invariant 7 fixes the save
