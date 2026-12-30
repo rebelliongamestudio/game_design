@@ -69,8 +69,8 @@ func validate(req: ActionRequest, state: GameState, made: CrownOrder = null) -> 
 		var pool_needs := OrderCost.metric_cost_of(data, req.action_code, metric)
 		var stock := float(state.metrics.get(metric, 0.0))
 		if pool_needs > stock:
-			return Msg.make("order.refused.no_goods", {"action": rule.named(), "need": int(pool_needs),
-				"pool": pool, "have": int(stock)})
+			return Msg.make("order.refused.no_goods", {"action": rule.named(), "need": GoodsFigure.cost(pool, int(pool_needs)),
+				"pool": pool, "have": GoodsFigure.stored(pool, int(stock))})
 	if rule.on_character and not state.characters.has(req.target):
 		return Msg.make("order.refused.no_target_character", {"action": rule.named()})
 	return given.refusal(needs)

@@ -33,7 +33,7 @@ class Edge:
 
 ## One account of a LEDGER line's flow: a figure or words, whose they are and
 ## how old. A line has as many as there are people who tell it differently.
-## Made once and not changed afterwards but by `and_by`.
+## Made once and not changed afterwards but by `and_by` and `tell_worth`.
 class Account:
 	extends RefCounted
 	## `value` of a line that is a tie: it has no figure.
@@ -42,12 +42,16 @@ class Account:
 	const IN_WORDS := -2
 	## Intel's levels, the best first.
 	const LEVELS := ["full", "general", "basic"]
+	## The `pool` of a figure that is goods' worth at the market's prices: gold, and named as gold.
+	const WORTH := "gold"
 
 	var value := TIE
 	var text: Variant = ""     ## the figure or the words, a String or a message
 	var source: Variant = ""   ## who says so, a String or a message
 	var day := 0               ## GameState.absolute_day of the telling
 	var level := "full"
+	var pool := ""             ## the pool of goods the figure counts, "" for none (GoodsFigure)
+	var cost := false          ## goods that are taken, not held or brought: told rounded up
 
 	func _init(p_value: int, p_text: Variant, p_source: Variant, p_day: int, p_level := "full") -> void:
 		value = p_value
@@ -57,8 +61,23 @@ class Account:
 		level = p_level
 
 	## A figure somebody of the crown's own gives.
-	static func figure(p_value: int, p_source: Variant, p_day: int) -> Account:
-		return Account.new(p_value, Msg.num(p_value), p_source, p_day)
+	static func figure(p_value: int, p_source: Variant, p_day: int, p_pool := "", p_cost := false) -> Account:
+		var account := Account.new(p_value, told(p_pool, p_value, p_cost), p_source, p_day)
+		account.pool = p_pool
+		account.cost = p_cost
+		return account
+
+	## A figure of `p_pool` as its account says it: goods in carts (rounded up where they are taken), goods'
+	## worth named as gold (WORTH), any other as it stands.
+	static func told(p_pool: String, p_value: int, p_cost := false) -> Variant:
+		if p_pool == WORTH:
+			return GoodsFigure.worth(p_value)
+		return GoodsFigure.cost(p_pool, p_value) if p_cost else GoodsFigure.stored(p_pool, p_value)
+
+	## Says a figure of goods at its worth in gold, for a thread whose accounts differ. The pool stays: lines
+	## drawn as one are a sum, told in carts again.
+	func tell_worth() -> void:
+		text = told(WORTH, value)
 
 	## The same figure told by `other` too.
 	func and_by(other: Account) -> void:
@@ -78,7 +97,10 @@ class Account:
 		if words:
 			return Account.new(IN_WORDS, worse.text, worse.source, since, worse.level)
 		var sum := TIE if value < 0 and other.value < 0 else maxi(value, 0) + maxi(other.value, 0)
-		return Account.new(sum, Msg.num(sum) if sum >= 0 else "", source, since, level)
+		var out := Account.new(sum, told(pool, sum, cost) if sum >= 0 else "", source, since, level)
+		out.pool = pool
+		out.cost = cost
+		return out
 
 
 ## A line as its reader found it (LedgerResolvers.run): the truth, never shown.
@@ -88,6 +110,8 @@ class Reading:
 	var flow := Account.TIE   ## the true figure, Account.TIE for a tie
 	var subject: MapTarget    ## whom Intel is asked about; null: the crown's own books
 	var key := ""             ## the fact Intel is asked for
+	var pool := ""            ## the pool of goods the flow counts, "" for gold, supplies and ties
+	var cost := false         ## the goods are taken: its accounts round them up
 	## What each of those who keep a governed flow's books says it is, the governor
 	## first. Empty for any other flow.
 	var claims: Array[Account] = []
@@ -105,6 +129,21 @@ class Reading:
 	## A line that is only there or not, with no figure of its own.
 	static func tie(from_id: String, to_id: String, p_subject: MapTarget = null) -> Reading:
 		return between(from_id, to_id, Account.TIE, "count", p_subject)
+
+	## The same reading, of goods of `p_pool`, which its accounts tell in carts.
+	func of_goods(p_pool: String) -> Reading:
+		pool = p_pool
+		return self
+
+	## The same reading, of goods that are taken: eaten, consumed or worked up.
+	func as_cost() -> Reading:
+		cost = true
+		return self
+
+	## The same reading, of goods reckoned at what they are worth: its accounts say gold.
+	func in_gold() -> Reading:
+		pool = Account.WORTH
+		return self
 
 	func claimed(p_claims: Array[Account]) -> Reading:
 		claims = p_claims

@@ -91,13 +91,13 @@ static func __label(repo: DataRepository, key: String) -> Variant:
 ## What a manor's "output" fact measures — the one measure the spy's report
 ## and the fogged manor card share: its CHIEF good, named, and that good's
 ## units a month; land that works nothing keeps the plain output label over
-## `all_units`, every unit it makes. {label, units}.
+## `all_units`, every unit it makes. {label, units, good}: `good` is "" for the latter.
 static func chief_output(repo: DataRepository, state: GameState, cell: int, people: int,
 		all_units: int) -> Dictionary:
 	var chief := ManorEconomy.focus_units(repo, state, cell, people, state.tick)
 	if not repo.goods.has(String(chief["good"])):
-		return {"label": __label(repo, "output"), "units": all_units}
-	return {"label": Msg.make("letter.label.good_a_month", {"good": String(chief["good"])}), "units": int(chief["units"])}
+		return {"label": __label(repo, "output"), "units": all_units, "good": ""}
+	return {"label": Msg.make("letter.label.good_a_month", {"good": String(chief["good"])}), "units": int(chief["units"]), "good": String(chief["good"])}
 
 
 ## The report a spy at `at` files for quality q and bias (per mille). Pure. What the whole country knows
@@ -131,7 +131,11 @@ static func _report(repo: DataRepository, state: GameState, at: Vector2, q: int,
 		# The chief good by name and ITS units a month.
 		var made := chief_output(repo, state, cell, int(line["people"]), int(line.get("units", 0)))
 		var units := _estimate(repo, int(made["units"]), q, bias, __round_to(repo, "output"))
-		facts.append(Missive.Span.new("output", made["label"], int(units[0]), int(units[1])))
+		var output := Missive.Span.new("output", made["label"], int(units[0]), int(units[1]))
+		if made["good"] != "":
+			var ge := repo.goods_economy_of(made["good"])
+			output.of_good(ge.pool, ge.price_gold)
+		facts.append(output)
 		var prov := state.land.province_of(cell)
 		var holder := MapManors.owner_of(repo, state, cell)
 		# The purse of the house of the realm whose manor it is, an estimate.

@@ -131,7 +131,7 @@ static func __event_lines(e: SiegeNews.Before) -> Array:
 			var how: String = OPENED[fell.terms] if fell.terms != "" else "letter.siege.yielded" if fell.yielded > 0 else "letter.siege.taken"
 			var lines: Array = [Msg.make(how, {"town": town, "days": fell.days})]
 			if fell.sack > 0:
-				lines.append(Msg.make("letter.siege.sacked", {"town": town, "goods": fell.sack}))
+				lines.append(Msg.make("letter.siege.sacked", {"town": town, "goods_as_strategic_carts": fell.sack}))
 			return lines
 		"siege_ours_lifted":
 			return [Msg.make({"recalled": "letter.siege.lifted_recalled", "lost": "letter.siege.lifted_over"}.get((e as SiegeNews.Ended).why,

@@ -47,8 +47,8 @@ All event selection is **engine math on the seeded RNG stream — the LLM never 
 **Design rules** (inherited from `docs/design/COUNCIL_SYSTEM.md`, non-negotiable):
 
 - **No unforeseeable catastrophes.** A single event may sting; it may never cripple. Severe consequences only arrive at the *end of a chain* the player saw start and chose to ignore.
-- **Amounts are parts of the crown's month.** The crown takes in about 1,800 gold (dues and tolls) and 4,450 civil goods a month, measured in played reigns. An amount is a number of hundredths of that month, counted as 20 gold or 45 goods each: a small cost is 10 of them (200 gold), the dearest gift 70 (1,400), so nothing in the pool takes more than a month. Goods bought are the exception: they cost what the factor asks (`goods_trade_spread`). Points of unrest, contentment, legitimacy, church opinion, army quality and a person's opinion have a scale of 100 of their own.
-- **A chest or a granary is short under the line the prologue's bond draws for it**: 13,500 gold, 39,600 goods (`docs/design/CHAPTER_0.md` §6). `test_event_amounts.gd` holds both rules.
+- **Amounts are parts of the crown's month.** The crown takes in about 1,800 gold (dues and tolls) and 4,450 civil goods (222.5 carts) a month, measured in played reigns. An amount is a number of hundredths of that month, counted as 20 gold or 45 goods (2.25 carts) each: a small cost is 10 of them (200 gold), the dearest gift 70 (1,400), so nothing in the pool takes more than a month. Goods bought are the exception: they cost what the factor asks (`goods_trade_spread`). Points of unrest, contentment, legitimacy, church opinion, army quality and a person's opinion have a scale of 100 of their own.
+- **A chest or a granary is short under the line the prologue's bond draws for it**: 13,500 gold, 39,600 goods (1,980 carts) (`docs/design/CHAPTER_0.md` §6). `test_event_amounts.gd` holds both rules.
 - **Choices are buttons first** (zero LLM parse cost), free text always allowed.
 - **Ministers react through the standard opinion math.** Every choice carries a signature; a pious Chaplain resents your comet-scoffing for the same deterministic reason he resents a church tax. Reason strings on every delta.
 - **Repetition guard:** cooldowns + `once` flags (there is no voicing prompt — the prose is fixed, so variety comes from the pool itself). Roughly a third of the pool should be `once` set-pieces so campaigns stay surprising.
@@ -79,7 +79,7 @@ All event selection is **engine math on the seeded RNG stream — the LLM never 
 **Choices:** ① Hear her now — peasant contentment +3, legitimacy +1, Chancellor −3 *(resents: process bypassed)*; reeve punished (small gold recovered). ② Send it through channels — Chancellor +2; chain: 50/50 the case dies in paperwork → village grievance (+unrest in that province). ③ Hang the reeve by sundown, unexamined — `tax_incidence +40, centralism +30` signature; bold, popular, and `integrity`-heavy ministers −4 *(disapproves: no trial)*.
 
 ### EV-06 · Rats in the Granary — `realm · template`
-**Trigger:** the civil stores under 39,600, an autumn month, weight 4. **Scene:** The granary master reports droppings, gnawed sacks, and a cat found dead of overwork.
+**Trigger:** the civil stores under 39,600 (1,980 carts), an autumn month, weight 4. **Scene:** The granary master reports droppings, gnawed sacks, and a cat found dead of overwork.
 **Choices:** ① Buy grain abroad — gold cost, problem solved. ② Ration through winter — peasant contentment −4, grain stretched. ③ Borrow from church stores — grain solved, Chaplain −3 and `orthodoxy +20` signature debt: the church will mention this favor again (chain: repayment request in spring).
 
 ### EV-07 · The Salt Road Bandits — `realm · mini · chain-starter`

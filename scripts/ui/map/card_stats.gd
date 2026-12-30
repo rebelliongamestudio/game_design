@@ -159,8 +159,7 @@ func __row(st: FactCard.Stat, per_month := false) -> HBoxContainer:
 		return row
 	var value := Label.new()
 	value.name = "Stat_" + key
-	value.text = st.bare if per_month and st.bare != "" \
-		else Words.text(host.session.kernel.names, st.text)
+	value.text = Words.text(host.session.kernel.names, st.bare if per_month and not Msg.is_blank(st.bare) else st.text)
 	value.theme_type_variation = &"CardWarn" if st.warns else &"CardFigure"
 	value.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	value.clip_text = true
@@ -189,7 +188,7 @@ func fill_rates(rates: Array[FactCard.Output], into: VBoxContainer = null, heade
 		var good := r.good
 		var good_name := Words.text(host.session.kernel.names, r.label)
 		var tip := Words.say(host.session.kernel.names, "ui.map.card.rate_tip", {"name": good_name,
-			"units": int(r.units), "gold": r.gold, "pool_name": Words.word("goods.pool", r.pool)})
+			"carts": GoodsFigure.stored(r.pool, r.gold), "gold": r.gold, "pool_name": Words.word("goods.pool", r.pool)})
 		var row := HBoxContainer.new()
 		row.name = "Rate_" + good
 		row.add_theme_constant_override("separation", 6)
@@ -232,10 +231,10 @@ func fill_rates(rates: Array[FactCard.Output], into: VBoxContainer = null, heade
 		var rate_l := Label.new()
 		rate_l.name = "Rate"
 		if per_month:
-			rate_l.text = UiPalette.format_int(int(r.units))
+			rate_l.text = Words.text(host.session.kernel.names, GoodsFigure.stored(r.pool, r.gold))
 			rate_l.theme_type_variation = &"CardFigure"
 		else:
-			rate_l.text = Words.say(host.session.kernel.names, "ui.map.card.rate_short", {"units": int(r.units)})
+			rate_l.text = Words.say(host.session.kernel.names, "ui.map.card.rate_short", {"carts": GoodsFigure.stored(r.pool, r.gold)})
 			rate_l.theme_type_variation = &"CardGood"
 		rate_l.mouse_filter = Control.MOUSE_FILTER_PASS
 		rate_l.tooltip_text = tip

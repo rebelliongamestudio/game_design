@@ -548,9 +548,10 @@ func _fill_boxes(card: FactCard.OfLand) -> void:
 		_money.add_child(cell)
 
 
-## A good a place makes and how much of it.
-func __good_line(good: FactCard.Good) -> Label:
-	return card_line("%s %s" % [Words.text(session.kernel.names, good.label), _num(good.units)])
+## A good a place makes and how much of it, in carts.
+func __good_line(good: FactCard.Output) -> Label:
+	return card_line("%s %s" % [Words.text(session.kernel.names, good.label),
+		Words.text(session.kernel.names, GoodsFigure.stored(good.pool, good.gold))])
 
 
 ## A province's towns, a town's or province's features (named), goods (drawn by __goods_box) and purses as

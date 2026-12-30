@@ -10,6 +10,11 @@ var price_gold := 1
 var growth_permille := 0    ## what its output grows by in a month
 
 
+## What `units` of the good bring its pool, whole gold: the units a pool is counted in.
+func worth_of(units: int) -> int:
+	return units * price_gold
+
+
 static func of(line: CsvLine) -> GoodWorth:
 	var out := GoodWorth.new()
 	out.pool = line.text("pool")

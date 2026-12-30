@@ -4,8 +4,8 @@ extends RefCounted
 ## rates and the orders they offer, each a code or a message the panel words.
 ## Read only.
 
-## Goods produced by these burgs, summed by good, largest first.
-static func production_of(repo: DataRepository, burg_codes: Array) -> Array[FactCard.Good]:
+## Goods produced by these burgs, summed by good, the worthiest first (the order their carts read in).
+static func production_of(repo: DataRepository, burg_codes: Array) -> Array[FactCard.Output]:
 	var units: Dictionary = {}
 	var wanted: Dictionary = {}
 	for b in burg_codes:
@@ -15,18 +15,21 @@ static func production_of(repo: DataRepository, burg_codes: Array) -> Array[Fact
 			continue
 		var g := row.good_code
 		units[g] = float(units.get(g, 0.0)) + row.units
-	var out: Array[FactCard.Good] = []
+	var out: Array[FactCard.Output] = []
 	for g: String in units:
-		var made := FactCard.Good.new()
+		var made := FactCard.Output.new()
 		made.good = g
 		made.label = GoodKind.label_of(repo, g)
 		made.units = float(units[g])
+		var ge := repo.goods_economy_of(g)
+		made.pool = ge.pool
+		made.gold = roundi(made.units * float(ge.price_gold))
 		out.append(made)
 	out.sort_custom(__most_first)
 	return out
 
-static func __most_first(a: FactCard.Good, b: FactCard.Good) -> bool:
-	return a.units > b.units or (a.units == b.units and a.good < b.good)
+static func __most_first(a: FactCard.Output, b: FactCard.Output) -> bool:
+	return a.gold > b.gold or (a.gold == b.gold and a.good < b.good)
 
 ## A field whose value is a list joins its items with this; the card writes
 ## each on its own line (data/screens/ui/fact_card_sections.csv `list`).
@@ -392,10 +395,13 @@ static func __fill_foreign_manor(card: FactCard.OfManor, repo: DataRepository, s
 	# the chief good's units, named, as a spy's report measures them
 	var made := SpySystem.chief_output(repo, state, card.cell, int(line["people"]), output_total)
 	var province := LandMap.land(repo, state).province_of(card.cell)
+	var output_row: Array = ["output", made["label"], int(made["units"])]
+	if made["good"] != "":   # one good's figure: its own records tell it in carts
+		output_row.append(GoodsFigure.of_good(repo, made["good"], int(made["units"])))
 	card.estimates = __estimates(repo, state, about, [
 		["people", Msg.make("card.field.people"), int(line["people"])],
 		["tax", Msg.make("card.field.tax"), int(line["tax"])],
-		["output", made["label"], int(made["units"])],
+		output_row,
 		["wealth", Msg.make("card.field.wealth"), Intel.wealth_tier(repo, state, province)],
 		["stance", Msg.make("card.field.stance"), ForeignCourts.stance_of(repo, state, card.kingdom_code)]], card.kingdom_code)
 	__say_spy(card, repo, state, card.center)
@@ -440,7 +446,7 @@ static func __fill_work(card: FactCard.OfManor, repo: DataRepository, state: Gam
 		var ramp := ManorFocus.focus_ramp(repo, state, card.cell)
 		var settling: Variant = Msg.make("card.settling", {"pct": roundi(ramp * 100.0)}) if ramp < 1.0 else ""
 		card.say("chief_good", Msg.make("card.chief_good", {"focus": focus_code,
-			"units": int((line["units"] as Dictionary).get(good, 0)),
+			"carts": GoodsFigure.of_good(repo, good, int((line["units"] as Dictionary).get(good, 0))),
 			"good": good, "settling": settling}))
 	else:
 		card.say("chief_good", Msg.make("card.chief_good_none"))
@@ -511,8 +517,10 @@ static func __fill_stats(card: FactCard.OfManor, repo: DataRepository, state: Ga
 	card.stats.append(FactCard.Stat.month("manor_tax", int(line["tax"]), Msg.make("card.tip.tax", {"gold": int(line["tax"]),
 		"tariff": Msg.make("card.tip.tariff", {"gold": tariff}) if tariff > 0 else "",
 		"road": Msg.make("card.tip.road", {"gold": int(line["road"])}) if int(line["road"]) > 0 else ""})))
-	card.stats.append(FactCard.Stat.month("manor_strategic", int(line["strategic"]), Msg.make("card.tip.strategic", {"gold": int(line["strategic"])})))
-	card.stats.append(FactCard.Stat.month("manor_civil", int(line["civil"]), Msg.make("card.tip.civil", {"gold": int(line["civil"])})))
+	card.stats.append(FactCard.Stat.month("manor_strategic", int(line["strategic"]), Msg.make("card.tip.strategic", {"gold": int(line["strategic"])}),
+		"strategic"))
+	card.stats.append(FactCard.Stat.month("manor_civil", int(line["civil"]), Msg.make("card.tip.civil", {"gold": int(line["civil"])}),
+		"civil"))
 	var focus := ManorFocus.focus_of(repo, state, cell)
 	card.stats.append(FactCard.Stat.new("manor_focus", Msg.make("card.focus", {"focus": focus}) if repo.manor_focus.has(focus) else Msg.make("card.focus_none"),
 		Msg.make("card.tip.chief_good", {"what": card.fact("chief_good").text})))
@@ -554,6 +562,8 @@ static func __estimates(repo: DataRepository, state: GameState, about: MapTarget
 		var known := FactCard.Estimate.new(String(f[0]), got["text"])
 		known.label = f[1]
 		known.column = String(got["column"])
+		if f.size() > 3 and known.column == "truth":
+			known.text = f[3]
 		# a report's tag: where it came from and when; the crown's own records
 		# (the "truth" column) and common knowledge ("") carry none
 		if not known.column in ["", "truth"]:
@@ -585,8 +595,8 @@ static func estate_key(repo: DataRepository, state: GameState, cell: int) -> Str
 		float(MapManors.people_of(repo, state, cell)))
 	return estate.key() if estate != null else ""
 
-## A manor's output a month, good by good, from its ManorEconomy line: most
-## units first, ties by code — every good its chief work, its buildings and its
+## A manor's output a month, good by good, from its ManorEconomy line: the
+## worthiest first, ties by code — every good its chief work, its buildings and its
 ## town make.
 static func production_rates(repo: DataRepository, line: Dictionary) -> Array[FactCard.Output]:
 	var out: Array[FactCard.Output] = []
@@ -600,7 +610,7 @@ static func production_rates(repo: DataRepository, line: Dictionary) -> Array[Fa
 		made.good = good
 		made.label = GoodKind.label_of(repo, good)
 		made.units = float(n)
-		made.gold = n * ge.price_gold
+		made.gold = ge.worth_of(n)
 		made.pool = ge.pool
 		out.append(made)
 	out.sort_custom(__most_first)
@@ -620,7 +630,7 @@ static func __pull_down_offers(repo: DataRepository, state: GameState, cell: int
 		var paid := repo.manor_buildings[b].civil_cost if repo.manor_buildings.has(b) else 0
 		var refund := roundf(float(paid) * repo.bal("manor_demolish_refund"))
 		specs.append(OrderOffer.make("MANOR_DEMOLISH", {"manor": code, "building": b},
-			Msg.make("card.order.demolish", {"building": b, "civil": int(refund)})))
+			Msg.make("card.order.demolish", {"building": b, "civil_as_civil_carts": int(refund)})))
 	ActionSystem.check_offers(specs, repo, state)
 	return specs
 
@@ -655,7 +665,7 @@ static func manor_actions(repo: DataRepository, state: GameState, cell: int) -> 
 			# button says so; gold only hurries it (HURRY below).
 			specs.append(OrderOffer.make("MANOR_BUILD", {"manor": code, "building": b},
 				Msg.make("card.order.build", {"building_upper": b,
-					"civil": rule.civil_cost, "days": ManorBuildings.days_to_build(repo, state, cell, b)})))
+					"civil_as_civil_cost": rule.civil_cost, "days": ManorBuildings.days_to_build(repo, state, cell, b)})))
 		# One HURRY per work in progress: gold off the days still to run.
 		var per_click := int(repo.bal("manor_rush_days_per_click"))
 		var rush_gold := per_click * int(repo.bal("build_rush_gold_per_day"))

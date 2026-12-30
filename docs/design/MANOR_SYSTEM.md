@@ -57,7 +57,7 @@ The king can build one road in each province of the realm (`BUILD_ECONOMIC` with
 
 ### The manor's card
 
-A click on a manor opens its card: who holds it, its ground, people, tax, goods, chief good, building slots and price, and the orders the king could give there. An order he cannot give says why. Outside the realm the card tells only what the crown knows of the land ([GAME_RULES.md](GAME_RULES.md), "Sight, intelligence and the fog of knowledge"); a border manor still offers its purchase. A province's card says how many of its manors each house holds, and who controls it.
+A click on a manor opens its card: who holds it, its ground, people, tax, goods, chief good, building slots and price, and the orders the king could give there. What the manor, a building of it or a spy's word makes or uses up of one good is told in carts, by the good's pool: its units at the good's price ([ECONOMY_SYSTEM.md](ECONOMY_SYSTEM.md) §10). An order he cannot give says why. Outside the realm the card tells only what the crown knows of the land ([GAME_RULES.md](GAME_RULES.md), "Sight, intelligence and the fog of knowledge"); a border manor still offers its purchase. A province's card says how many of its manors each house holds, and who controls it.
 
 ## 4. Who controls a province
 
@@ -126,7 +126,7 @@ The crown builds on its own manors, in the provinces it controls (§4). A buildi
 - **The ground takes it** (`land`). The column lists what will do, and one of them is enough: the coast, high ground, a peak, a town, a chief good the manor works, or a kind of land. A fishing quay needs the sea, a sawmill a forest or a manor that works timber, a loom house sheep or a town.
 - **What it builds on stands** (`prereq`), all of it, on the same manor: a market needs a manor house, an armoury a smithy.
 - **There is room.** A manor has `manor_slots_base` slots, and `manor_slots_burg_bonus` more with a town. A finished building and one being built each take one. A building stands once on a manor.
-- **The king's own civil goods pay for it** (`civil_cost`). Buildings cost goods, not gold.
+- **The king's own civil goods pay for it** (`civil_cost`, in units; the player reads carts, [ECONOMY_SYSTEM.md](ECONOMY_SYSTEM.md) §10). Buildings cost goods, not gold.
 
 The card lists every building the ground takes; one that waits for another is shown with the reason.
 

@@ -339,11 +339,11 @@ static func _claimed(repo: DataRepository, state: GameState, r: LedgerLinkType, 
 	var told := t.claims.duplicate()
 	var flow := governed_flow(repo, r)
 	var node := t.from if t.from.begins_with(Governance.type_of_flow(repo, flow) + ":") else t.to
-	var audit := _audit_figure(state, flow, node, t.claims[0].value)
+	var audit := _audit_figure(state, flow, node, t.claims[0].value, t.pool)
 	if audit != null:
 		told.append(audit)
 	if DevMode.on and not told.any(func(account: LedgerLink.Account) -> bool: return account.value == t.flow):
-		told.append(LedgerLink.Account.figure(t.flow, Msg.make("dev.source.truth"), state.absolute_day()))
+		told.append(LedgerLink.Account.figure(t.flow, Msg.make("dev.source.truth"), state.absolute_day(), t.pool))
 	var out: Array[LedgerLink.Account] = []
 	for account in told:
 		var same := out.find_custom(func(o: LedgerLink.Account) -> bool: return o.value == account.value)
@@ -351,6 +351,10 @@ static func _claimed(repo: DataRepository, state: GameState, r: LedgerLinkType, 
 			out.append(account)
 		else:
 			out[same].and_by(account)
+	# accounts that differ by a few units of goods would read alike in carts
+	if out.size() > 1 and GoodsFigure.pool_of(t.pool) != "":
+		for account in out:
+			account.tell_worth()
 	return out
 
 
@@ -371,7 +375,7 @@ static func governed_flow(repo: DataRepository, r: LedgerLinkType) -> String:
 ## beside the truth. When his claim has moved — the civil goods rose, a
 ## regiment marched — the audit no longer speaks to it and is dropped, so an
 ## honest governor's thread never splits against a stale audit.
-static func _audit_figure(state: GameState, flow: String, node: String, claim: int) -> LedgerLink.Account:
+static func _audit_figure(state: GameState, flow: String, node: String, claim: int, pool: String) -> LedgerLink.Account:
 	var letters := MissiveLog.letters(state)
 	for i in range(letters.size() - 1, -1, -1):
 		var m := letters[i]
@@ -381,7 +385,7 @@ static func _audit_figure(state: GameState, flow: String, node: String, claim: i
 		if found == null or found.claimed != claim:
 			return null
 		return LedgerLink.Account.figure(found.exact,
-			Msg.make("ledger.source.audit", {"date": Calendar.date_of_day(m.day)}), m.day)
+			Msg.make("ledger.source.audit", {"date": Calendar.date_of_day(m.day)}), m.day, pool)
 	return null
 
 
@@ -399,9 +403,17 @@ static func _account(repo: DataRepository, state: GameState, t: LedgerLink.Readi
 			Msg.make("intel.source.own_records") if lvl == "full" else Msg.make("intel.source.common_knowledge"),
 			state.absolute_day(), lvl)
 	if t.subject == null:
-		return LedgerLink.Account.figure(t.flow, Msg.make("intel.source.own_records"), state.absolute_day())
-	var f := fact(repo, state, t.subject, t.key, t.flow)
-	return LedgerLink.Account.new(t.flow if lvl == "full" else LedgerLink.Account.IN_WORDS, f["text"], f["source"], int(f["day"]), lvl)
+		return LedgerLink.Account.figure(t.flow, Msg.make("intel.source.own_records"), state.absolute_day(), t.pool, t.cost)
+	# goods somebody only reckons are reckoned in carts ("hundreds"), as they are read
+	@warning_ignore("integer_division")
+	var reckoned := t.flow if GoodsFigure.pool_of(t.pool) == "" else t.flow / GoodsFigure.units_a_cart(t.pool, repo)
+	var f := fact(repo, state, t.subject, t.key, reckoned)
+	var account := LedgerLink.Account.new(t.flow if lvl == "full" else LedgerLink.Account.IN_WORDS, f["text"], f["source"], int(f["day"]), lvl)
+	if lvl == "full" and t.pool != "":
+		account.text = LedgerLink.Account.told(t.pool, t.flow, t.cost)
+	account.pool = t.pool
+	account.cost = t.cost
+	return account
 
 
 ## Who governs a link: for a link touching a governed flow (a type of
