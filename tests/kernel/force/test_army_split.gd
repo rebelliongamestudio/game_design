@@ -408,14 +408,6 @@ func test_recursive_living_halves() -> void:
 	for example: Array in [[0, []], [1000, [1000]], [1001, [501, 500]], [2001, [501, 500, 1000]], [2500, [625, 625, 625, 625]]]:
 		assert_eq(script.call("halves", example[0], 1000), example[1])
 
-func test_preview_fleet_children_keep_the_pack_parent_for_legacy_reconstruction() -> void:
-	for row: Unit in roster.values():
-		if not row.is_naval: continue
-		var d := row.to_dict()
-		d.erase("source_parts")
-		var saved := Unit.from_row(d)
-		assert_true(ArmySplit.saved_sources(repo, saved).is_ok(), saved.regiment_code)
-
 func test_preview_and_campaign_share_source_and_binary_leaf_ids() -> void:
 	var actual := SuiteData.campaign(repo, 42)
 	var expected := actual.army_roster.keys()

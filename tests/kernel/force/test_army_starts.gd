@@ -240,24 +240,3 @@ func test_a_new_campaign_raises_them() -> void:
 			if Units.arm_of(repo, reg) == arm:
 				units += 1
 		assert_gt(units, 0, "and its roster has %s units" % arm)
-
-
-func test_an_old_save_gains_none() -> void:
-	# A campaign begun on the pack before these rows: loaded with them, it keeps its own army.
-	var arms: Array = ArmyStarts.rules("res://data")["rules"].map(func(r: Dictionary) -> String: return String(r["arm"]))
-	var old := SuiteData.repo()
-	var regs := old.opening_regiments
-	for code: String in regs.keys():
-		for arm: String in arms:
-			if regs.has(code) and regs[code].men[arm] > 0:
-				regs.erase(code)
-	var data: Dictionary = JSON.parse_string(JSON.stringify(SuiteData.campaign(old, 42).to_dict()))
-	var repo := SuiteData.repo()
-	var loaded := SuiteData.load_save(repo, data)
-	var personnel := MilitaryBootstrap.migrate(repo, loaded)
-	assert_true(personnel.is_ok(), str(personnel.error))
-	var organization := MilitaryReorganization.reconcile(repo, loaded)
-	assert_true(organization.is_ok(), str(organization.error))
-	ArmySystem.ensure(repo, loaded)
-	for reg: Unit in Units.regiments_of(repo, repo.resolve_realm("player_realm"), loaded):
-		assert_false(arms.has(Units.arm_of(repo, reg)), reg.regiment_code)

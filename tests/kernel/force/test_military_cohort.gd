@@ -9,7 +9,6 @@ const OWNERS: Array[String] = [
 	"res://scripts/kernel/force/military_cohort.gd",
 	"res://scripts/kernel/base/game_state.gd",            # load, copy
 	"res://scripts/kernel/force/military_roster.gd",       # enlist, transition, activate
-	"res://scripts/kernel/regiments/military_reorganization.gd",
 	"res://scripts/kernel/month/military_bootstrap.gd",
 	"res://scripts/kernel/regiments/prisoner_disposition.gd",  # a release's promise
 	"res://scripts/kernel/march/town_militia.gd",          # a stood-down militia's cohorts go
@@ -45,8 +44,6 @@ func test_naming_and_promising_change_what_is_saved() -> void:
 	assert_false(c.to_dict().has("person_id"), "an unnamed cohort saves no person")
 	c.add_promise({"count": 1, "until_day": 9, "reason": "oath"})
 	assert_eq(c.to_dict()["civilian_promises"].size(), 1)
-	c.clear_promises()
-	assert_false(c.to_dict().has("civilian_promises"))
 
 
 func test_a_clone_shares_nothing() -> void:
@@ -66,7 +63,7 @@ func test_a_clone_shares_nothing() -> void:
 ## replaced but not one edited in place: nothing edits a stored cohort.
 func test_no_one_edits_a_stored_cohort_in_place() -> void:
 	var in_place := RegEx.create_from_string(
-		"military_cohorts(\\[[^\\]]+\\]|\\.[a-z_]+)\\.((" + FIELDS + ")\\s*(\\+|-)?=[^=]|(set_count|add_promise|clear_promises)\\()")
+		"military_cohorts(\\[[^\\]]+\\]|\\.[a-z_]+)\\.((" + FIELDS + ")\\s*(\\+|-)?=[^=]|(set_count|add_promise)\\()")
 	var found: Array[String] = []
 	for path: String in _scripts("res://scripts"):
 		var lines := SourceCode.of(path).split("\n")
@@ -78,7 +75,7 @@ func test_no_one_edits_a_stored_cohort_in_place() -> void:
 
 func test_only_the_owners_write_cohorts() -> void:
 	var writes := RegEx.create_from_string(
-		"\\b([a-z_]+)\\.(" + FIELDS + ")\\s*(\\+|-)?=[^=]|\\b([a-z_]+)\\.(set_count|add_promise|clear_promises)\\(|\\b([a-z_]+)\\.extra\\[")
+		"\\b([a-z_]+)\\.(" + FIELDS + ")\\s*(\\+|-)?=[^=]|\\b([a-z_]+)\\.(set_count|add_promise)\\(|\\b([a-z_]+)\\.extra\\[")
 	var table := RegEx.create_from_string("military_cohorts(\\[[^\\]]+\\])?\\s*=[^=]|military_cohorts(\\[[^\\]]+\\])?\\.(erase|clear|merge|assign)\\(")
 	var typed := RegEx.create_from_string("(?:var|for)\\s+([a-z_]+)\\s*:\\s*MilitaryCohort\\b|var\\s+([a-z_]+)\\s*:=\\s*MilitaryCohort\\.")
 	var found: Array[String] = []

@@ -12,8 +12,6 @@ func test_personnel_and_pending_recruitment_survive_json() -> void:
 		"military_events": {"battle:1:loss": {"request_digest": "d", "reason": "a loss",
 			"moves": [{"cohort_id": "cohort", "from": "fit", "to": "dead", "count": 40}]}},
 		"recruitment_projects": [__levy().to_dict()],
-		"military_migration": {"version": 1, "status": "main_v7_imported", "organization_version": 0,
-			"organization_pending": true, "unit_mapping": {"unit": ["unit", "unit_2"]}, "a_later_key": {"n": 1}},
 	}
 	for key: String in fields:   # in a subject's fields every number is written as "i5"
 		raw[key] = GameState.encode_values(fields[key]) if key == "recruitment_projects" else fields[key]
@@ -25,7 +23,7 @@ func test_personnel_and_pending_recruitment_survive_json() -> void:
 		assert_eq(GameState.decode_values(loaded.to_dict().get(key)), fields[key], key + " serializes")
 
 
-## A levy with something in every field: paid for, split in two while it waited, and over.
+## A levy with something in every field: paid for, and over.
 func __levy() -> RecruitmentProject:
 	var request := RecruitmentProject.Request.of({"request_id": "project", "mode": "new", "arm": "infantry", "unit_code": "",
 		"source_province": "p", "source_population_field": "rural_population", "assembly_town": "t", "commander_id": "noble",
@@ -40,7 +38,6 @@ func __levy() -> RecruitmentProject:
 	quote.final_composition = RecruitmentProject.People.of(570, 29, 1)
 	quote.build_days = 3
 	var levy := RecruitmentProject.of(request, quote, ["gathering", "waiting"], 12, Change.OfMetric.new("treasury", -1440, Msg.make("test.paid"), true))
-	levy.split(["recruited:project", "second"], ["gathering", "waiting"], {"recruited:project": 300, "second": 300})
 	levy.file_receipt(OrderOutcome.new("ARMY_RECRUIT"))
 	levy.complete(15, {"recruited:project": RecruitmentProject.People.of(285, 14, 1)})
 	return levy

@@ -657,37 +657,6 @@ func test_zero_fit_has_no_model_hit_box_and_fleet_keeps_counter_path() -> void:
 	fail_test("fixture needs a fleet")
 
 
-## A battle under way in a save from before the cells keeps rows of men the map does not read: its units
-## are drawn from their points before the battle is laid out anew and after.
-func test_an_older_saves_battle_is_drawn_from_its_units_points() -> void:
-	var repo := SuiteData.open_country(SuiteData.repo())
-	var state := Scenario.contact(repo, 10)
-	var foe := String(state.foes.keys()[0])
-	Personnel.replace(repo, state, foe, 1000)
-	assert_false(BattleContacts.discover_contacts(repo, state).is_empty())
-	var battle := Battle.of(state, foe)
-	battle.ground = Battle.Ground.new()
-	battle.pending_round = PendingRound.from_dict({"roll": 7})
-	battle.extra.merge({"groups": {foe: [{"slot": 0, "count": 1000, "role": "front", "x_m": 0, "y_m": 0}]},
-		"group_facing": {foe: 0}, "group_size_version": 2, "group_size_men": 1000})
-	var ctx := Map3DContext.new(repo, {"pack_origin": [0, 0], "m_per_px": 50.0})
-	ctx.game.state_fn = func() -> GameState: return state
-	var frozen := SaveLoad.state_hash(state)
-	var first := func(sampled: Map3DBattleGroups.Sample) -> Vector2i: return Vector2i(sampled.groups[0].x_m, sampled.groups[0].y_m)
-	for laid_out: bool in [false, true]:
-		if laid_out:
-			battle.pending_round = null
-			assert_eq(MilitaryReorganization.reconcile(repo, state).status, Progress.COMPLETE)
-			battle = Battle.of(state, foe)
-			assert_gt(battle.ground.cells_version, 0)
-			assert_false(battle.to_dict().has("groups"))
-		var sampled := Map3DBattleGroups.sample(ctx, ctx.game, foe)
-		assert_eq(sampled.groups.size(), 10, "a figure for each hundred men, whatever size the save names")
-		assert_eq(first.call(sampled), Units.at_m(repo, state, foe), "round the unit's point")
-		if not laid_out:
-			assert_eq(SaveLoad.state_hash(state), frozen, "drawing an older battle does not lay it out")
-
-
 func test_every_ordinary_arm_retains_original_readable_scale() -> void:
 	var repo := SuiteData.repo()
 	var state := SuiteData.campaign(repo, 7)

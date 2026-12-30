@@ -66,7 +66,7 @@ func _fight_out(f: Dictionary, most := 60) -> Array[BattleNews]:
 	var events: Array[BattleNews] = []
 	for day: int in most:
 		Drawn.next_day(f)
-		events = BattleDay.step(f.repo, f.state, Drawn.ID).events
+		events = BattleSystem.step_battle(f.repo, f.state, Drawn.ID).events
 		Drawn.flee(f)
 		if Battle.by_id(f.state, Drawn.ID) == null:
 			return events
@@ -320,7 +320,7 @@ func test_a_last_stand_never_breaks_and_leaves_no_prisoner() -> void:
 		Regiment.edit_of(f.state, f.def[0]).morale = 100
 		var fit: int = SmallForce.men(f.repo, f.state, f.battle, "att")
 		Drawn.next_day(f)
-		BattleDay.step(f.repo, f.state, Drawn.ID)
+		BattleSystem.step_battle(f.repo, f.state, Drawn.ID)
 		Drawn.flee(f)
 		if fit > 0 and Battle.by_id(f.state, Drawn.ID) != null:
 			assert_eq(f.battle.flight.routed_side, "", "day %d: nobody breaks while one of them stands" % days)

@@ -17,8 +17,6 @@ extends StateRecord
 ## where the road it eats by is cut, null while it is open (HostRoad); `hunger`: how short of food it is (HUNGER), and
 ## `empty_days`, for how many days on end it has had none (HostHunger). `burnt_day`: the day the crown last burned that
 ## depot (CampBurning).
-##
-## The keys an old save kept here stay in `extra` until SiegeOpening.migrate takes them.
 
 ## The modes.
 const MODE_ASSEMBLE := "ASSEMBLE"
@@ -500,25 +498,3 @@ func muster_again(day: int, counted: bool) -> void:
 	end_hungry("")
 	think_on(day)
 	returns += 1 if counted else 0
-
-
-# --- What an old save kept here --------------------------------------------------
-
-
-## The saved keys of `keys` the class does not know, taken out of the mind.
-func take_old(keys: Array) -> Dictionary:
-	touch()
-	var taken := {}
-	for key: String in keys:
-		if extra.has(key):
-			taken[key] = extra[key]
-			extra.erase(key)
-	return taken
-
-
-## An assault an old save had armed is owed by the deployment that replaces it.
-func owe_old_assault() -> void:
-	touch()
-	if int(extra.get("assault", 0)) == 1:
-		extra["assault_due"] = 1
-	extra["assault"] = 0

@@ -100,7 +100,7 @@ func set_men(arm: String, count: int) -> void:
 	set(arm, count)
 
 
-## Its source parts set from dictionaries shaped as a Part's save (ArmySplit.saved_sources).
+## Its source parts set from dictionaries shaped as a Part's save.
 func set_parts(parts: Array) -> void:
 	touch()
 	_hold("source_parts")

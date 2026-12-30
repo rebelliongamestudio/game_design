@@ -97,20 +97,13 @@ static func leave(repo: DataRepository, state: GameState, code: String, reason: 
 static func let_go(repo: DataRepository, state: GameState) -> void:
 	var gone := GroupsNews.gone(state)
 	if not gone.is_empty():
-		__drop(repo, state, func(code: String) -> bool: return code in gone and not eligible(repo, state, code))
+		__drop(repo, state, gone)
 
 
-## The same for a save that is loaded, whoever they are: an earlier one has no news of them. Those of whom there is
-## news leave in their turn, as in the reign that was saved.
-static func reconcile(repo: DataRepository, state: GameState) -> void:
-	var to_come := GroupsNews.to_come(state)
-	__drop(repo, state, func(code: String) -> bool: return not code in to_come and not eligible(repo, state, code))
-
-
-static func __drop(repo: DataRepository, state: GameState, leaves: Callable) -> void:
+static func __drop(repo: DataRepository, state: GameState, gone: Array[String]) -> void:
 	for group in state.army.army_groups.duplicate():   # one that is too small now leaves the list
 		for c in group.members.duplicate():
-			if leaves.call(c):
+			if c in gone and not eligible(repo, state, c):
 				state.army.group_to_write(group.id).lose(c)
 				_log(repo, state, group.id, "left", c, Msg.make("army.group.reason.not_under_arms"))
 		_dissolve_if_small(repo, state, group.id)

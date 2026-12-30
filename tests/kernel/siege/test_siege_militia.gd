@@ -189,22 +189,6 @@ func test_a_garrison_raises_none() -> void:
 	assert_false(s.army_roster.keys().any(func(c: String) -> bool: return c.begins_with("militia:")))
 
 
-func test_running_siege_from_an_old_save_raises_none() -> void:
-	var s := SuiteData.campaign(repo, 7)
-	var town := _empty_town(s, repo.resolve_realm("player_realm"))
-	var main := Play.host(repo, "main")
-	var mind: HostMind = s.ai_hosts[main]
-	mind.mode = "SIEGE"
-	mind.target_kind = "town"
-	mind.target_id = town
-	mind.extra["siege_progress"] = 300
-	mind.extra["siege_days"] = 4
-	SiegeOpening.migrate(repo, s)
-	var rec := Siege.of_host(s, main)
-	assert_eq(rec.days, 4, "the old siege carries on")
-	assert_eq(rec.militia, [], "no militia for a siege already running")
-
-
 ## --- the people, conserved ----------------------------------------------------
 
 func test_people_conserved_raise_dead_stand_down() -> void:

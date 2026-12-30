@@ -4,7 +4,7 @@ extends StateRecord
 ## `state.military_rosters` holds unit code -> UnitRoster; the save holds
 ## `to_dict()`. Fields are read directly and written only through
 ## the methods below (test_unit_roster.gd guards it), which the owners call:
-## MilitaryRoster, MilitaryCommanders, MilitaryReorganization, MilitaryBootstrap.
+## MilitaryRoster, MilitaryCommanders, MilitaryBootstrap.
 ##
 ## A roster is edited in place, so what keys a cache on the table adds StateRecord.revision_of.
 
@@ -18,8 +18,6 @@ var commander_cohort_id := ""
 var living_cap_men := 0
 ## Each change of command: {day, from, to, reason}.
 var appointments: Array = []
-## Why a split-off unit has no commander yet.
-var vacancy_reason: Variant = ""
 
 
 ## The commander of unit `code`, "" for none or no roster.
@@ -75,26 +73,6 @@ func set_living_cap(men: int) -> void:
 	touch()
 	living_cap_men = men
 	_hold("living_cap_men")
-
-
-## A split-off unit's fresh roster: no cohorts, no commander, an empty history,
-## and why it waits ("" for none).
-func vacate(reason: Variant) -> void:
-	touch()
-	cohort_ids = []
-	commander_id = ""
-	commander_cohort_id = ""
-	_hold("commander_cohort_id")
-	appointments = []
-	_hold("appointments")
-	vacancy_reason = "" if Msg.is_blank(reason) else reason.duplicate(true) if reason is Dictionary else reason
-	_let_go("vacancy_reason")
-
-
-func clear_vacancy() -> void:
-	touch()
-	vacancy_reason = ""
-	_let_go("vacancy_reason")
 
 
 static func from_dict(d: Dictionary) -> UnitRoster:

@@ -433,17 +433,3 @@ func test_a_camp_half_up_goes_on_after_a_save() -> void:
 	assert_eq(__camp().build_progress, 400)
 	__steps(3)
 	assert_true(CampSystem.lives_in(s.regiments[code]))
-
-
-func test_a_save_of_the_older_rule_loads() -> void:
-	__encamp()
-	var saved: Dictionary = JSON.parse_string(JSON.stringify(s.to_dict()))
-	var row: Dictionary = saved["regiments"][code]
-	row["hold_days"] = 6
-	row["camp_state"].merge({"phase": "packing", "build_progress": 1000, "pack_start_day": 3, "move_not_before_day": 4}, true)
-	var loaded := SuiteData.load_save(repo, saved)
-	assert_true(CampSystem.is_packing(loaded.regiments[code]), "it goes on coming down")
-	var again: Dictionary = loaded.to_dict()["regiments"][code]
-	assert_false(again.has("hold_days"))
-	assert_false(again["camp_state"].has("pack_start_day"))
-	assert_false(again["camp_state"].has("move_not_before_day"))

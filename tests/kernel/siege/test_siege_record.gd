@@ -140,76 +140,9 @@ func test_absent_keys_load_empty() -> void:
 	assert_eq(back.siege_next_id, 0)
 
 
-## --- an old save's minds --------------------------------------------------------
-
-func test_old_mind_converts_once() -> void:
-	var s := SuiteData.campaign(repo, 7)
-	var main := Play.host(repo, "main")
-	var town := _crown_town(true)
-	_sit(s, main, town)
-	var mind: HostMind = s.ai_hosts[main]
-	mind.extra["siege_progress"] = 250
-	mind.extra["siege_days"] = 4
-	mind.extra["siege_town"] = town
-	mind.extra["assault"] = 1
-	mind.extra["starved"] = 1
-	SiegeOpening.migrate(repo, s)
-	var rec := SiegeSystem.record_of(s, main)
-	assert_eq([rec.days, rec.assault, rec.assault_due, rec.starved, rec.integrity],
-		[4, false, true, true, 750])
-	for k: String in Siege.LEGACY:
-		assert_false(s.ai_hosts[main].extra.has(k), k + " leaves the mind")
-	assert_eq(s.military_migration.siege_record.minds, 1)
-	var hash := SaveLoad.state_hash(s)
-	SiegeOpening.migrate(repo, s)
-	assert_eq(SaveLoad.state_hash(s), hash, "a second run changes nothing")
-
-
 ## A record of a save from before had a figure by which the town gave way: it is read past.
 func test_an_older_records_progress_is_dropped() -> void:
 	var row := Siege.opened("t", "a", "d", 3, true).to_dict()
 	var older := row.duplicate()
 	older["progress"] = 412
 	assert_eq(Siege.from_dict(older).to_dict(), row)
-
-
-func test_reserve_and_main_minds_merge() -> void:
-	var s := SuiteData.campaign(repo, 7)
-	var hs := _two_hosts(s, _crown_town(true))
-	s.ai_hosts[hs[0]].extra["siege_progress"] = 100
-	s.ai_hosts[hs[0]].extra["siege_days"] = 2
-	s.ai_hosts[hs[1]].extra["siege_progress"] = 180
-	s.ai_hosts[hs[1]].extra["siege_days"] = 3
-	SiegeOpening.migrate(repo, s)
-	assert_eq(s.sieges.size(), 1, "one record for the town")
-	var rec := SiegeSystem.record_of(s, hs[0])
-	assert_eq([rec.integrity, rec.days], [820, 3], "the most done of each")
-	assert_same(Siege.of_host(s, hs[1]), Siege.of_host(s, hs[0]))
-
-
-func test_stray_keys_no_record() -> void:
-	var s := SuiteData.campaign(repo, 7)
-	var main := Play.host(repo, "main")
-	s.ai_hosts[main].mode = "ADVANCE"
-	s.ai_hosts[main].extra["assault"] = 0
-	SiegeOpening.migrate(repo, s)
-	assert_false(s.ai_hosts[main].extra.has("assault"))
-	assert_true(s.sieges.is_empty())
-	assert_null(s.military_migration.siege_record, "nothing converted, nothing logged")
-
-
-func test_pending_lift_kept() -> void:
-	var s := SuiteData.campaign(repo, 7)
-	var main := Play.host(repo, "main")
-	var town := _crown_town(true)
-	_sit(s, main, town, "RETREAT")
-	s.ai_hosts[main].extra["siege_town"] = town
-	SiegeOpening.migrate(repo, s)
-	var rec := SiegeSystem.record_of(s, main)
-	assert_eq(rec.town, town)
-	assert_eq(rec.hosts, [], "no host in it")
-	var ev := HostSieges.settle_day(repo, s)
-	var lifted := ev.filter(func(e: WarNews) -> bool:
-		return e.get("kind") == "siege_lifted" and (e as SiegeNews).town == town)
-	assert_eq(lifted.size(), 1, "the lift is told once")
-	assert_true(s.sieges.is_empty())

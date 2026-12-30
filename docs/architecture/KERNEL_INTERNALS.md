@@ -142,7 +142,7 @@ renamed, or meaning something else) raises `SAVE_VERSION` in the same pull reque
 that this version itself leaves out while it is empty keeps its default in `from_dict`. The conversions that stand
 there from before this rule are for no save that loads, and go (#2289).
 
-What only the data tables can fill, `load_campaign` adds
+`MilitaryBootstrap.check_loaded` refuses a save whose army does not hold together. What only the data tables can fill, `load_campaign` adds
 once the state has loaded: each system's `ensure(data, state)` seeds what the save lacks
 (a new row of `data/intel/facts.csv`: `KnowledgeBase.ensure`) and leaves what it holds.
 `PrisonerSystem.close_dead` closes the batch of a captive who died and is still held.
