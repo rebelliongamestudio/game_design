@@ -1,7 +1,7 @@
 class_name DataLoad
 extends RefCounted
 ## DataRepository's tables loaded into it, in five steps that _load runs in
-## order (court and story; the cards and the ground; laws and the LEDGER;
+## order (court and story; the goods and the ground; laws and the LEDGER;
 ## intelligence and battle; the army and the world). Each reads its tables
 ## through DataRepository.load_if_present and its sinks, and returns false with
 ## DataRepository.last_error set when one fails.
@@ -205,25 +205,7 @@ static func __read_arms(repo: DataRepository, dir: String, table: String, read: 
 			repo.arm_rules[arm] = ArmRule.new()
 		read.call(repo.arm_rules[arm], line))
 
-static func cards_and_ground(repo: DataRepository, dir: String) -> bool:
-	if not DataCsv.read_lines(DataCsv.table_path(dir, "manor_card_sections"), func(line: CsvLine) -> void:
-			repo.manor_card_sections.append(ManorCardSection.of(line))):
-		return false
-	if not DataCsv.read_lines(DataCsv.table_path(dir, "fact_card_sections"), func(line: CsvLine) -> void:
-			repo.fact_card_sections.append(FactCardSection.of(line))):
-		return false
-	if not DataCsv.read_lines(DataCsv.table_path(dir, "book_entries"), func(line: CsvLine) -> void:
-			repo.book_entries.append(BookEntry.of(line))):
-		return false
-	if not DataCsv.read_lines(DataCsv.table_path(dir, "book_figures"), func(line: CsvLine) -> void:
-			var figure := BookFigure.of(line)
-			for one in repo.book_entries:
-				if one.code == figure.entry:
-					one.figures.append(figure)):
-		return false
-	if not DataCsv.read_lines(DataCsv.table_path(dir, "book_terms"), func(line: CsvLine) -> void:
-			repo.book_terms[line.text("term")] = line.text("entry")):
-		return false
+static func goods_and_ground(repo: DataRepository, dir: String) -> bool:
 	if not DataCsv.read_lines(DataCsv.table_path("res://data", "goods_economy"), func(line: CsvLine) -> void:
 			repo.goods_economy[line.text("good_code")] = GoodWorth.of(line)):
 		return false
@@ -287,9 +269,6 @@ static func laws_and_ledger(repo: DataRepository, dir: String) -> bool:
 	if not repo.load_if_present(DataCsv.table_path(dir, "honour_bound_options"), ["law_code", "value", "notes"],
 			func(r): repo.honour_bound_options[String(r["law_code"])] = repo.honour_bound_options.get(String(r["law_code"]), []) + [String(r["value"])]):
 		return false
-	if not DataCsv.read_lines(DataCsv.table_path(dir, "ledger_lenses"), func(line: CsvLine) -> void:
-			repo.ledger_lenses.append(LedgerLens.of(line))):
-		return false
 	if not DataCsv.read_lines(DataCsv.table_path(dir, "ledger_clusters"), func(line: CsvLine) -> void:
 			repo.ledger_clusters.append(LedgerCluster.of(line))):
 		return false
@@ -310,9 +289,6 @@ static func laws_and_ledger(repo: DataRepository, dir: String) -> bool:
 		return false
 	if not DataCsv.read_lines(DataCsv.table_path(dir, "ledger_loops"), func(line: CsvLine) -> void:
 			repo.ledger_loops.append(LedgerLoop.of(line))):
-		return false
-	if not repo.load_if_present(DataCsv.table_path(dir, "ledger_palette"), ["key", "color"],
-			func(r): repo.ledger_palette[String(r["key"])] = Color(String(r["color"]))):
 		return false
 	if not DataCsv.read_lines(DataCsv.table_path(dir, "ledger_governance"), func(line: CsvLine) -> void:
 			var flow := GovernedFlow.of(line)
@@ -484,7 +460,7 @@ static func __load_army(repo: DataRepository, dir: String) -> bool:
 	return loaded
 
 
-## What the WAR ROOM inks, and what its folio says of a regiment.
+## The places, the works and the strokes of a plan that the WAR ROOM knows.
 static func __load_war_room(repo: DataRepository, dir: String) -> bool:
 	return DataCsv.read_lines(DataCsv.table_path(dir, "war_marks"), func(line: CsvLine) -> void:
 			var mark := MarkKind.of(line)
@@ -493,13 +469,7 @@ static func __load_war_room(repo: DataRepository, dir: String) -> bool:
 			var stroke := StrokeKind.of(line)
 			repo.war_plan_kinds[stroke.kind] = stroke) \
 		and DataCsv.read_lines(DataCsv.table_path(dir, "war_works"), func(line: CsvLine) -> void:
-			repo.war_works[line.text("good_code")] = WorksGood.of(line)) \
-		and DataCsv.read_lines(DataCsv.table_path(dir, "war_drills"), func(line: CsvLine) -> void:
-			repo.war_drills.append(DrillKind.of(line))) \
-		and DataCsv.read_lines(DataCsv.table_path(dir, "war_equipment"), func(line: CsvLine) -> void:
-			repo.war_equipment.append(KitPiece.of(line))) \
-		and DataCsv.read_lines(DataCsv.table_path(dir, "war_folio_sections"), func(line: CsvLine) -> void:
-			repo.war_folio_sections.append(FolioSection.of(line)))
+			repo.war_works[line.text("good_code")] = WorksGood.of(line))
 
 
 ## Why the loser's fate cannot be drawn from `fates`, "" when it can.

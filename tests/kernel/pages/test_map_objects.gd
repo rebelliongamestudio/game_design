@@ -94,7 +94,7 @@ func test_burg_card_carries_the_towns_facts_and_goods() -> void:
 		assert_not_null(card.fact(want), want)
 	assert_true(card.features.size() > 0, "a capital has walls or a citadel")
 	for f in card.features:
-		assert_true(session.kernel.data.resource_icons.has(f), "%s has a glyph" % f)
+		assert_true(LookTables.all().resource_icons.has(f), "%s has a glyph" % f)
 	assert_true(card.production.size() > 0, "the capital makes something")
 	assert_gt(card.treasury, 0.0)
 	assert_eq(card.center, session.kernel.data.burgs[code].at)
@@ -130,10 +130,10 @@ func test_province_card_is_full_at_home_and_basic_abroad() -> void:
 func test_goods_are_shown_under_a_tag_with_a_glyph() -> void:
 	session.run(&"start_campaign", [42])
 	var goods := session.kernel.data.goods
-	assert_eq(MapCards.good_tag(session.kernel.data, "grain"), "tag_food")
+	assert_eq(ResourceIcon.of_good(session.kernel.data, "grain"), "tag_food")
 	var tagged := 0
 	for g: String in goods:
-		if MapCards.good_tag(session.kernel.data, g) != "":
+		if ResourceIcon.of_good(session.kernel.data, g) != "":
 			tagged += 1
 	assert_gt(float(tagged), goods.size() / 2.0, "most goods fall under a tagged glyph")
 

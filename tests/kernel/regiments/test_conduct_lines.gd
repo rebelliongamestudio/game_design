@@ -42,10 +42,10 @@ func _name(x: Variant) -> String:
 
 
 func _supply_rows() -> Dictionary:
-	for s: Dictionary in WarFolio.sections(repo, state, code):
-		if String(s["key"]) == "supply":
+	for s in WarFolio.sections(repo, state, code):
+		if s.key == "supply":
 			var out := {}
-			for row: Dictionary in s["rows"]:
+			for row: Dictionary in s.rows:
 				out[_name(row["label"])] = row["text"]
 			return out
 	return {}
@@ -158,9 +158,9 @@ func test_under_arms_excludes_the_deserted() -> void:
 	var want := WarRoom.group(heads - 30)
 	assert_eq(_brief_rows()["war.folio.label.under_arms"], want)
 	var comp := {}
-	for s: Dictionary in WarFolio.sections(repo, state, code):
-		if String(s["key"]) == "composition":
-			for row: Dictionary in s["rows"]:
+	for s in WarFolio.sections(repo, state, code):
+		if s.key == "composition":
+			for row: Dictionary in s.rows:
 				comp[_name(row["label"])] = row["text"]
 	assert_eq(comp["war.folio.label.under_arms"], want)
 	assert_eq(MapRegiments.army_card(repo, code, state).fact("under_arms").text, str(heads - 30))

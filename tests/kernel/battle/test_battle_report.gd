@@ -494,9 +494,9 @@ func test_under_arms_does_not_count_the_dead() -> void:
 	assert_eq(Words.text(NameAnswers.of(repo, s), card.stat("army").text), "%d (45 wounded)" % (heads - 123))
 	assert_eq(card.fact("under_arms").text, str(heads - 123))
 	var rows: Dictionary = {}
-	for sec: Dictionary in WarFolio.sections(repo, s, code):
-		if String(sec["key"]) == "composition":
-			for r: Dictionary in sec["rows"]:
+	for sec in WarFolio.sections(repo, s, code):
+		if sec.key == "composition":
+			for r: Dictionary in sec.rows:
 				rows[Words.text(NameAnswers.of(repo, s), r["label"])] = Words.text(NameAnswers.of(repo, s), r["text"])
 	assert_eq(rows["Under arms"], WarRoom.group(heads - 123))
 	assert_eq(rows["Fit"], WarRoom.group(heads - 123 - 45))

@@ -5,6 +5,10 @@ extends RefCounted
 ## folders) and the balance files merged. Static; a failure sets
 ## DataRepository.last_error.
 
+## The folders of what the screens draw by begin so.
+const SCREENS := "screens/"
+
+
 ## The rows of the file at `path`; with `only`, those whose first cell is that and no others, which
 ## spares cutting up the rest of a long table.
 static func parse_csv(path: String, required_cols: Array, only := "") -> Array[Dictionary]:
@@ -123,7 +127,12 @@ static func table_folders(dir: String) -> Array[String]:
 
 ## The folders of what the screens draw by (LookTables.number), and the others, the rules' (DataRepository.bal).
 static func balance_folders(dir: String, of_the_screens: bool) -> Array[String]:
-	return table_folders(dir).filter(func(folder: String) -> bool: return folder.begins_with("screens/") == of_the_screens)
+	return table_folders(dir).filter(func(folder: String) -> bool: return folder.begins_with(SCREENS) == of_the_screens)
+
+
+## Whether `table` is one the screens draw by, which no rule reads.
+static func is_of_the_screens(dir: String, table: String) -> bool:
+	return String(_index(dir).get(table, "")).begins_with(SCREENS)
 
 
 ## The balance.csv of each of the indexed `folders` (all of them where none is named) merged into one

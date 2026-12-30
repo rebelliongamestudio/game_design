@@ -153,7 +153,7 @@ func brief_of(code: String) -> Dictionary:
 	return WarFolio.brief(_repo, _state(), code)
 
 
-func sections_of(code: String) -> Array:
+func sections_of(code: String) -> Array[WarFolio.Section]:
 	return WarFolio.sections(_repo, _state(), code)
 
 

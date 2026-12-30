@@ -1,7 +1,7 @@
 class_name BookFigure
 extends RefCounted
 ## A figure an entry of THE BOOKS names in its text: a row of data/screens/ui/book_figures.csv. It
-## says which table of the game holds it, so an entry never writes a rule's number of its own.
+## says which table of the rules holds it, so an entry never writes a rule's number of its own.
 
 var entry := ""
 var name := ""     ## its placeholder in the entry's text; what it ends in says how it is shown (Words)

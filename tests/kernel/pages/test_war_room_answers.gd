@@ -155,7 +155,7 @@ func test_the_slips_and_the_folio() -> void:
 		assert_eq(k.war_room.slip_of(code), WarPieceSlip.lines(k.data, WarPieceSlip.reading(k.data, k.state, [code])), code)
 		assert_gt(k.war_room.slip_of(code).size(), 0, code)
 		assert_eq(k.war_room.brief_of(code), WarFolio.brief(k.data, k.state, code), code)
-		assert_eq(k.war_room.sections_of(code), WarFolio.sections(k.data, k.state, code), code)
+		assert_eq(WarFolioPage.of(k.war_room.sections_of(code)), WarFolioPage.of(WarFolio.sections(k.data, k.state, code)), code)
 		assert_eq(k.war_room.arms_of(code), WarFolio.arms_of(k.data, k.state, code), code)
 	assert_eq(k.war_room.slip_of(foe), WarPieceSlip.lines(k.data, []))
 	assert_eq(k.war_room.arms_of(foe), [])

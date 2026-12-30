@@ -216,7 +216,7 @@ func test_a_land_regiment_cannot_march_into_the_sea() -> void:
 
 
 func test_the_slip_names_the_marks_near_the_pointer_nearest_first() -> void:
-	var all := WarMarks.inked(repo, "")
+	var all := MarkLook.inked(repo, "")
 	var m: Dictionary = all[0]
 	var at: Vector2 = (m["at"] as Vector2) + Vector2(0.3, 0.0)
 	var r := WarGround.reading(repo, state, at, "")
@@ -229,7 +229,7 @@ func test_the_slip_names_the_marks_near_the_pointer_nearest_first() -> void:
 
 
 func test_a_brigand_mark_states_its_toll() -> void:
-	for m: Dictionary in WarMarks.inked(repo, "sheet"):
+	for m: Dictionary in MarkLook.inked(repo, "sheet"):
 		if String(m["type"]) != "brigands":
 			continue
 		var r := WarGround.reading(repo, state, m["at"], "")
@@ -253,7 +253,7 @@ func test_no_marks_far_from_everything() -> void:
 
 
 func test_a_pointer_inside_a_hazards_reach_names_it() -> void:
-	for m: Dictionary in WarMarks.inked(repo, "sheet"):
+	for m: Dictionary in MarkLook.inked(repo, "sheet"):
 		if String(m["type"]) != "brigands":
 			continue
 		var reach := repo.war_mark_hazards["brigands"].reach_km

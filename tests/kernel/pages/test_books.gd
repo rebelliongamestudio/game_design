@@ -23,7 +23,7 @@ func after_each() -> void:
 
 func test_every_figure_is_read_from_a_table() -> void:
 	var rows := 0
-	for entry in data.book_entries:
+	for entry in LookTables.all().book_entries:
 		for figure in entry.figures:
 			assert_not_null(figure.shown(data), "%s: %s" % [entry.code, figure.name])
 			rows += 1
@@ -45,7 +45,7 @@ func test_a_figure_follows_the_table() -> void:
 func test_every_line_is_whole_in_both_languages() -> void:
 	for lang in LANGUAGES:
 		TranslationServer.set_locale(lang)
-		for entry in data.book_entries:
+		for entry in LookTables.all().book_entries:
 			for column: String in ["title", "rule", "lines", "quote", "history"]:
 				var told: Variant = entry.told(data, column)
 				var text := Words.text(NameAnswers.of_the_tables(data), told)
@@ -56,13 +56,13 @@ func test_every_line_is_whole_in_both_languages() -> void:
 
 func test_an_entry_writes_no_number_of_a_rule_itself() -> void:
 	var digits := RegEx.create_from_string("[0-9]")
-	for entry in data.book_entries:
+	for entry in LookTables.all().book_entries:
 		assert_null(digits.search(entry.rule + entry.lines), entry.code)
 
 
 func test_every_entry_points_at_others_there_are() -> void:
-	var codes := data.book_entries.map(func(e: BookEntry) -> String: return e.code)
-	for entry in data.book_entries:
+	var codes := LookTables.all().book_entries.map(func(e: BookEntry) -> String: return e.code)
+	for entry in LookTables.all().book_entries:
 		for code in entry.see:
 			assert_has(codes, code, entry.code)
 			assert_ne(code, entry.code)
@@ -71,28 +71,28 @@ func test_every_entry_points_at_others_there_are() -> void:
 
 
 func test_what_is_true_of_our_own_past_says_where_it_was_read() -> void:
-	for entry in data.book_entries:
+	for entry in LookTables.all().book_entries:
 		assert_eq(entry.history == "", entry.history_source == "", entry.code)
 
 
 func __entry(code: String) -> BookEntry:
-	return data.book_entries.filter(func(e: BookEntry) -> bool: return e.code == code)[0]
+	return LookTables.all().book_entries.filter(func(e: BookEntry) -> bool: return e.code == code)[0]
 
 
 ## Every name that leads to an entry (book_terms.csv) is one the game shows, and its entry is there.
 func test_every_term_is_a_name_of_the_game() -> void:
-	assert_gt(data.book_terms.size(), 0)
+	assert_gt(LookTables.all().book_terms.size(), 0)
 	var named: Dictionary[String, bool] = {}
-	for sec in data.fact_card_sections:
+	for sec in LookTables.all().fact_card_sections:
 		for field: String in sec.fields:
 			named["fact:" + field] = true
-	for sec in data.manor_card_sections:
+	for sec in LookTables.all().manor_card_sections:
 		for key: String in sec.keys:
 			named["fact:" + key] = true
 	for name: String in ["morale", "supplies", "in_hand", "line"]:
 		named["fact:war.folio.label." + name] = true
-	for term: String in data.book_terms:
-		assert_not_null(BookEntry.by_code(data, data.book_terms[term]), term)
+	for term: String in LookTables.all().book_terms:
+		assert_not_null(BookEntry.by_code(LookTables.all().book_terms[term]), term)
 		var code := term.get_slice(":", 1)
 		match term.get_slice(":", 0):
 			"fact":
@@ -118,6 +118,6 @@ func test_every_term_is_a_name_of_the_game() -> void:
 ## Both scores and everything the realm can master have an entry.
 func test_all_that_is_learned_has_an_entry() -> void:
 	for code: String in data.learnings:
-		assert_true(data.book_terms.has("learning:" + code), code)
+		assert_true(LookTables.all().book_terms.has("learning:" + code), code)
 	for axis: String in DevelopmentTier.AXES:
-		assert_true(data.book_terms.has("axis:" + axis), axis)
+		assert_true(LookTables.all().book_terms.has("axis:" + axis), axis)

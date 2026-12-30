@@ -75,7 +75,7 @@ func test_militia_has_every_land_arm_row() -> void:
 	assert_true(LookTables.all().army_art.has(arm), "army_art")
 	assert_not_null(repo.arm_rules[arm].split, "army_split")
 	assert_eq(String(TranslationServer.translate("army.arm." + arm)), "militia")
-	assert_eq(KitPiece.kit_of(repo, arm).size(), 4, "kettle hat, tunic, round shield, short sword")
+	assert_eq(KitPiece.kit_of(arm).size(), 4, "kettle hat, tunic, round shield, short sword")
 
 
 func test_the_pack_carries_a_militia_column() -> void:

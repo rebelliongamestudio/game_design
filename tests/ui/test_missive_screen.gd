@@ -230,7 +230,7 @@ func test_the_tab_uncovers_the_board_on_the_letter_being_read() -> void:
 	await _enter(r)
 	r.tools.toggle_missives()
 	assert_eq(r.missive_screen().selected(), reading)
-	session.book_requested.emit(session.kernel.data.book_entries[0].code)
+	session.book_requested.emit(LookTables.all().book_entries[0].code)
 	assert_true(r.books_screen().visible)
 	assert_true(r.missive_screen().visible, "the board stays under them")
 	r.tools.toggle_missives()
