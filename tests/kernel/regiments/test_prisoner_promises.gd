@@ -42,9 +42,13 @@ func _release(id: String, count: int) -> void:
 			[MenMove.OfCohort.new(id, move[0], move[1], count)], "Test prisoner release")
 		assert_true(result.is_ok(), str(result.error))
 
+func __oath() -> Dictionary:
+	return Msg.make("prisoner.agreed_not_to_fight", {"reason": "Go home in peace"})
+
+
 func _promise(id: String, count: int, until_day: int) -> void:
 	state.military_cohorts[id]["civilian_promises"] = [{"count": count, "until_day": until_day,
-		"reason": "Promised not to fight", "proposal_id": "release:" + id}]
+		"reason": __oath(), "proposal_id": "release:" + id}]
 
 func test_partial_release_restricts_source_after_conquest_and_json() -> void:
 	assert_true(_recruit("source", 60).is_ok())
@@ -77,7 +81,7 @@ func test_named_promise_blocks_reenlistment_pool_and_appointment() -> void:
 	_promise("old_officer", 1, 0)
 	state = SuiteData.reloaded(state)
 	var before := SaveLoad.state_hash(state)
-	assert_eq(MilitaryCommanders.candidate_error(repo, state, officer), Msg.make("order.refused.commander_promised", {"reason": Msg.legacy("Promised not to fight")}), "an open promise: indefinite")
+	assert_eq(MilitaryCommanders.candidate_error(repo, state, officer), Msg.make("order.refused.commander_promised", {"reason": __oath()}), "an open promise: indefinite")
 	assert_false(_recruit("new_officer", 1, officer).is_ok())
 	assert_eq(SaveLoad.state_hash(state), before, "refused reenlistment changes nothing")
 	var arm := repo.commissions[officer].arms[0]
@@ -88,7 +92,7 @@ func test_named_promise_blocks_reenlistment_pool_and_appointment() -> void:
 	before = SaveLoad.state_hash(state)
 	var result := MilitaryCommanders.assign(repo, state, code, officer, "Test appointment")
 	assert_false(result.is_ok())
-	assert_eq(result.get("error"), Msg.make("order.refused.commander_promised", {"reason": Msg.legacy("Promised not to fight")}))
+	assert_eq(result.get("error"), Msg.make("order.refused.commander_promised", {"reason": __oath()}))
 	assert_eq(SaveLoad.state_hash(state), before)
 
 func test_named_expiry_and_zero_promises_restore_service_eligibility() -> void:
@@ -97,7 +101,7 @@ func test_named_expiry_and_zero_promises_restore_service_eligibility() -> void:
 	_promise("old_officer", 1, state.absolute_day())
 	var refusal := MilitaryCommanders.candidate_error(repo, state, officer)
 	assert_eq(refusal, Msg.make("order.refused.commander_promised_until",
-		{"reason": Msg.legacy("Promised not to fight"), "day": Calendar.date_of_day(state.absolute_day())}))
+		{"reason": __oath(), "day": Calendar.date_of_day(state.absolute_day())}))
 	state.day += 1
 	assert_eq(MilitaryCommanders.candidate_error(repo, state, officer), Msg.ok())
 	_promise("old_officer", 0, 0)

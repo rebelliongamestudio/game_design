@@ -71,7 +71,7 @@ func _besiege(s: GameState, host: String) -> String:
 	for c: String in HostMind.regiments_of(s, host):
 		_place(s, c, at, ArmySystem.ORDER_GARRISON)
 	var mind: HostMind = s.ai_hosts[host]
-	mind.mode = "SIEGE"
+	HostIntent.turn(repo, s, host, "SIEGE", "test")
 	mind.target_kind = "town"
 	mind.target_id = town
 	EnemyHostMarch.ensure_deployments(repo, s)
@@ -448,10 +448,3 @@ func test_campaign_continues_after_losing_a_town() -> void:
 	assert_eq(back.absolute_day(), s.absolute_day())
 	_day(engine, back)
 	assert_eq(back.absolute_day(), s.absolute_day() + 1, "a loaded campaign plays on")
-
-
-func test_old_save_has_no_losses() -> void:
-	var s := SuiteData.campaign(repo, 7)
-	var d := s.to_dict()
-	d.erase("town_losses")
-	assert_true(GameState.from_dict(d).town_losses.is_empty(), "a save from before defeat: nothing lost")

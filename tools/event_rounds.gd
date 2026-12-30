@@ -114,7 +114,7 @@ static func __set(repo: DataRepository, state: GameState, clause: String, wanted
 			thinks = String(state.council.get(thinks, thinks))
 			if state.characters.has(thinks): state.characters[thinks].opinion = int(value.get_slice(":", 1)) - (0 if wanted else 1)
 		"arc":
-			ChapterArc.edit_of(state, value.get_slice(":", 0)).end(value.get_slice(":", 1) if wanted else "", state.tick, {})
+			state.court.story(value.get_slice(":", 0)).end(value.get_slice(":", 1) if wanted else "", state.tick, {})
 		"works_begun", "works_going_up":
 			var field: int = ManorBuildings.grain_manors(repo, state)[0]
 			if wanted: ManorBuildings.start_work(repo, state, field, "granary", "test")

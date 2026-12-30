@@ -144,7 +144,7 @@ func test_a_factions_stage_is_read_while_it_stands() -> void:
 func test_how_a_story_ended_is_read() -> void:
 	assert_false(TriggerDsl.evaluate("arc=spears:spears_turned", s, data))
 	assert_false(TriggerDsl.evaluate("arc=spears:", s, data), "an open story has no ending to ask for")
-	ChapterArc.edit_of(s, "spears").end("spears_turned", 23, Msg.make("data.chapter_arc.spears.3.reason"))
+	s.court.story("spears").end("spears_turned", 23, Msg.make("data.chapter_arc.spears.3.reason"))
 	assert_true(TriggerDsl.evaluate("arc=spears:spears_turned", s, data))
 	assert_false(TriggerDsl.evaluate("arc=spears:border_lost", s, data))
 

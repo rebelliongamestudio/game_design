@@ -28,7 +28,7 @@ func _filled() -> GameState:
 		"attackers": [code], "defenders": ["player_reg"], "stance": {"player_reg": "hold"},
 		"log": [{"round": 1, "eff": 640, "lines": ["The raiders press the ford."]}],
 		"decided": false, "tier": ""}))
-	s.foe_next_id = 4
+	s.battle.foe_next_id = 4
 	return s
 
 
@@ -62,7 +62,7 @@ func test_foes_ai_hosts_battles_round_trip() -> void:
 	assert_eq(StateRecord.save_table(back.foes), StateRecord.save_table(s.foes), "foes item for item")
 	assert_eq(StateRecord.save_table(back.ai_hosts), StateRecord.save_table(s.ai_hosts), "ai_hosts item for item")
 	assert_eq(StateRecord.save_list(back.battles), StateRecord.save_list(s.battles), "battles item for item")
-	assert_eq(back.foe_next_id, 4)
+	assert_eq(back.battle.foe_next_id, 4)
 	var code := String(ArmySystem.host_units(repo, null, repo.raid_hosts[0])[0])
 	assert_eq(back.foes[code].x_m, 5100)
 	assert_eq(back.foes[code].y_m, -620, "a negative metre survives")
@@ -90,7 +90,7 @@ func test_no_float_in_the_values_or_the_encoding() -> void:
 	_floats_in(StateRecord.save_table(back.ai_hosts), "ai_hosts", found)
 	_floats_in(back.battles, "battles", found)
 	assert_eq(found, [], "and none comes back from a load")
-	assert_eq(typeof(back.foe_next_id), TYPE_INT)
+	assert_eq(typeof(back.battle.foe_next_id), TYPE_INT)
 
 
 func test_save_is_stable() -> void:

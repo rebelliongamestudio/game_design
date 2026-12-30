@@ -50,7 +50,7 @@ func test_json_retry_preserves_original_request_receipt_and_sequence() -> void:
 	assert_false(BattleTaskSystem.issue_task(f.repo, restored, other).is_ok())
 	var legacy: Dictionary = f.state.to_dict()
 	legacy.erase("unit_tasks")
-	assert_eq(GameState.from_dict(legacy).get("unit_tasks"), {})
+	assert_eq(GameState.from_dict(legacy).battle.unit_tasks, {})
 
 func test_general_can_assign_b_but_cannot_replace_player_task_a() -> void:
 	var f := _fixture()
@@ -137,7 +137,7 @@ func test_replacement_is_single_and_every_transition_has_causality() -> void:
 	BattleTaskSystem.issue_task(f.repo, f.state, _order(f, "two", "advance"))
 	var replacement := BattleTaskSystem.deliver_task(f.repo, f.state, "two")
 	assert_eq(replacement.status, "received")
-	var ledger: UnitTasks = f.state.unit_tasks[f.a]
+	var ledger: UnitTasks = f.state.battle.unit_tasks[f.a]
 	assert_eq(ledger.current_id, "two")
 	assert_eq(ledger.orders.one.status, "replaced")
 	assert_eq(ledger.orders.two.status, "received")
@@ -176,7 +176,7 @@ func test_invalid_input_and_removed_targets_do_not_mutate_current_task() -> void
 	Regiment.edit_of(f.state, f.enemy).tie.captured = true
 	assert_eq(BattleTaskSystem.deliver_task(f.repo, f.state, "lost-target").status, "invalid")
 	assert_eq(BattleTaskSystem.current(f.state, f.a).request.id, "keep")
-	var ledger: UnitTasks = f.state.unit_tasks[f.a]
+	var ledger: UnitTasks = f.state.battle.unit_tasks[f.a]
 	assert_eq(ledger.orders["lost-target"].request.task, "flank", "issued request is frozen")
 	assert_eq(ledger.received_sequence, 1)
 

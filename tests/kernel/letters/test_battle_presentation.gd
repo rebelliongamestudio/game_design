@@ -58,7 +58,7 @@ func test_orders_explain_reservation_cooldown_and_law() -> void:
 	assert_false(Msg.is_blank(inspire.effects_text))
 
 func test_reports_only_become_visible_on_receipt_and_never_expose_payload_state() -> void:
-	state.battle_events.append(BattleEvent.from_dict({"token":"private", "event_id":"ev_31", "battle_id":1, "day":8, "selected":"rally", "received_day":-1, "secret":999, "receipt":{"reason":"The line rallied."}}))
+	state.battle.add_event(BattleEvent.from_dict({"token":"private", "event_id":"ev_31", "battle_id":1, "day":8, "selected":"rally", "received_day":-1, "secret":999, "receipt":{"reason":"The line rallied."}}))
 	assert_eq(_view().reports.size(), 0)
 	state.battle_reports = [KingReport.from_dict({"battle_id":1,"day":8,"received_day":10,"title":"A report", "secret":55,
 		"facts":[Missive.Said.new("round", "Result", "Our line held.").to_dict()]})]

@@ -188,7 +188,7 @@ func __end_day(state: GameState, ended: int, report: TickReport) -> Day:
 	var out := Day.new()
 	out.journal = over.journal
 	out.ended = ended
-	out.ticked = over.closes_month()
+	out.ticked = over.month_end
 	out.report = report
 	return out
 
@@ -253,7 +253,6 @@ func __restore_day(journal: DayJournal) -> void:
 	day_couriers = CourierRide.copies_of(journal.couriers)
 	day_battles = BattleNews.copy_of(journal.battles)
 	day_siege = WarNews.copies_of(journal.sieges)
-	day_raid = WarNews.copies_of(journal.raids)
 
 
 ## One phase; with `in_parts` the pieces of a long phase and of a tactical substep run one a call (RUNNING while more are left).
@@ -317,9 +316,7 @@ func _resolve_phase(state: GameState, phase: String, in_parts := false) -> Progr
 			day_siege = HostSieges.settle_day(data, state, day_battles)
 			DayResolution.edit_of(state).journal.sieges = WarNews.copies_of(day_siege)
 		"RAIDS":
-			var raids := RaidSystem.settle_day(data, state)
-			DayResolution.edit_of(state).journal.raids = raids
-			day_raid = WarNews.copies_of(raids)
+			takings = RaidSystem.settle_day(data, state)
 			# a raiding host that has left the crown's land leaves its beat
 			WarBeats.settle_day(data, state)
 		"CAMPS_AND_SIGHTING":
@@ -358,15 +355,15 @@ func _resolve_phase(state: GameState, phase: String, in_parts := false) -> Progr
 			], in_parts)
 		"REPORTS":
 			EnemyFood.note_day(data, state)
-			host_news = LettersOfTheDay.write(data, state, day_battles, day_siege, day_raid).of_hosts
+			host_news = LettersOfTheDay.write(data, state, day_battles, day_siege).of_hosts
 			Inquiries.step_day(data, state)
 		"MONTH_END_IF_NEEDED":
-			if state.day_resolution.closes_month():
+			if state.day_resolution.month_end:
 				var pieces := __month_pieces(state)
 				pieces.append(func() -> void: last_month_report.finished_works = state.day_resolution.journal.works.duplicate(true))
 				return __run_pieces(pieces, in_parts)
 		"CALENDAR":
-			if not state.day_resolution.closes_month():
+			if not state.day_resolution.month_end:
 				state.day = mini(state.day_resolution.day + 1, Calendar.DAYS_PER_TICK)
 		"COMPLETE":
 			return __run_pieces([
@@ -411,8 +408,7 @@ func _resolve_battles(state: GameState, in_parts := false) -> Progress:
 		if state.day_resolution.battle_step != "fighting":
 			var ids: Array[int] = []
 			for battle: Battle in state.battles:
-				if not battle.id in state.day_resolution.over_battle_ids \
-						and not battle.id in state.day_resolution.processed_battle_ids:
+				if not battle.id in state.day_resolution.processed_battle_ids:
 					ids.append(battle.id)
 			ids.sort()
 			var today := DayResolution.edit_of(state)
@@ -429,9 +425,6 @@ func _resolve_battles(state: GameState, in_parts := false) -> Progress:
 				return Progress.new(Progress.RUNNING)
 		for camp in CampSystem.work_substep(data, state, state.day_resolution.substep_count):
 			MissiveLog.add(data, state, OrderLetters.no_camp(data, state, camp))
-		var over := state.day_resolution.over_battle_ids
-		if not over.is_empty():
-			state.battles = state.battles.filter(func(b: Battle) -> bool: return not b.id in over)
 		DayResolution.edit_of(state).end_substep()
 		if in_parts and state.day_resolution.substep_index < state.day_resolution.substep_count:
 			return Progress.new(Progress.RUNNING)
@@ -549,10 +542,8 @@ var outside := OutsideListener.Heard.new()
 ## siege_day included; LettersOfTheDay says which letter tells of them.
 var day_siege: Array[WarNews] = []
 
-## The raids' events of the last day (RaidSystem.settle_day: raid_spoils,
-## raid_begin, the quiet raid_day); the battle letter carries
-## RaidSystem.news of them.
-var day_raid: Array[WarNews] = []
+## What the raiders took in the last day (RaidSystem.settle_day). Read by tools/balance and by tests; never saved.
+var takings: Array[RaidSystem.Taking] = []
 
 ## What the enemy's hosts did in the last day, as the letters heard it. Read by the tools that weigh a war
 ## (tools/balance) and by tests; never saved.
@@ -792,9 +783,9 @@ func __month_turn(state: GameState, r: TickReport) -> void:
 	_drift(state, r)
 	r.relationship_deltas = RelationshipGraph.drift(state, data)
 	r.claim_resolutions = ClaimLedger.resolve_due(data, state, state.tick)
-	for at in state.promises.size():
-		if state.promises[at].is_open() and state.promises[at].months_left(state) < 0:
-			var promise := RoyalPromise.settle(state, at, RoyalPromise.BROKEN)
+	for at in state.court.promises.size():
+		if state.court.promises[at].is_open() and state.court.promises[at].months_left(state) < 0:
+			var promise := state.court.settle_promise(at, RoyalPromise.BROKEN)
 			var who := promise.to
 			if state.characters.has(who):
 				var c: Character = state.characters[who]
@@ -850,7 +841,7 @@ func _settle_economy(state: GameState, r: TickReport) -> void:
 ## `began_withholding` with the families that began to withhold this month.
 func __month_income(state: GameState, r: TickReport) -> void:
 	# Every key is there: GameState.default_metrics is the one place a
-	# metric's presence is settled, for a fresh campaign and an old save alike.
+	# metric's presence is settled, for every campaign.
 	HouseContract.ensure(data, state)
 	var p := RealmEconomy.purses(data, state)
 	__month_split = p

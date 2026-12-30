@@ -148,24 +148,3 @@ func died(why: Variant) -> void:
 	holder_code = ""
 	if why != null:
 		reason = why
-
-
-## An older row may lack what it can be told from: who took them, how many, how many went home.
-func read(row: Dictionary) -> void:
-	super(row)
-	extra.erase("civilian")   # said that they were released
-	extra.erase("round")
-	if captor_code == "":
-		captor_code = __captor_in_id()
-	if not row.has("initial_count"):
-		initial_count = commoners + nobles
-	if disposition == "released" and not row.has("released_count"):
-		released_count = initial_count
-
-
-## The id is "prisoner:" and [capture, cohort, captor] as JSON.
-func __captor_in_id() -> String:
-	var parts: Variant = JSON.parse_string(id.trim_prefix("prisoner:")) if id.begins_with("prisoner:") else null
-	if parts is Array and parts.size() == 3 and parts[0] == capture_id and parts[1] == source_cohort and parts[2] is String:
-		return parts[2]
-	return holder_code

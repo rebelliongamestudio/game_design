@@ -33,30 +33,14 @@ func _unit_fixture() -> Dictionary:
 	BattleFormation.ensure(battle)
 	return {"repo": repo, "state": state, "battle": battle, "a": String(codes[0]), "b": String(codes[1])}
 
-func test_every_formation_order_is_refused_without_mutation() -> void:
+func test_every_formation_is_refused_without_mutation() -> void:
 	var f := _unit_fixture()
-	f.state.metrics["treasury"] = 10000.0
 	var before := SaveLoad.state_hash(f.state)
-	var actions := ActionSystem.new(f.repo)
 	for formation: String in f.repo.battle_formations:
-		var req := ActionRequest.make("BATTLE_FORMATION", {"regiment": f.a, "battle_id": 981, "formation": formation})
-		assert_eq(actions.validate(req, f.state), Msg.make(BattleFormation.RETIRED), formation)
 		assert_eq(BattleFormation.refusal(f.repo, f.state, 981, "att", formation, f.a), Msg.make(BattleFormation.RETIRED))
 	assert_eq(SaveLoad.state_hash(f.state), before)
 	assert_eq(BattleFormation.refusal(f.repo, f.state, 12345, "att", "line"), Msg.make("order.refused.formation_army_left"),
 		"a missing battlefield keeps its own reason")
-
-
-func test_an_old_formation_courier_lapses_on_arrival() -> void:
-	var f := _unit_fixture()
-	var before := [f.battle.att.formation.to_dict(), f.battle.def.formation.to_dict()]
-	var courier := Courier.new(7, "", f.a)
-	var order := CourierOrder.of_row({"action_code": "BATTLE_FORMATION", "battle_id": 981, "formation": "line"})
-	var result := CourierArrivals.deliver_one(f.repo, f.state, courier, order)
-	assert_eq(result.type, "lapsed")
-	assert_eq(result.said, Msg.make(BattleFormation.RETIRED))
-	assert_eq([f.battle.att.formation.to_dict(), f.battle.def.formation.to_dict()], before)
-
 
 func test_saved_deployments_add_no_combat_factor_and_round_trip() -> void:
 	var f := _unit_fixture()

@@ -255,7 +255,7 @@ func _king_besieged() -> void:
 	for code: String in HostMind.regiments_of(state, main):
 		Play.place(repo, state, code, Play.town_m(repo, town), ArmySystem.ORDER_GARRISON)
 	var mind: HostMind = state.ai_hosts[main]
-	mind.mode = "SIEGE"
+	HostIntent.turn(repo, state, main, "SIEGE", "test")
 	mind.target_kind = "town"
 	mind.target_id = town
 	EnemyHostMarch.ensure_deployments(repo, state)

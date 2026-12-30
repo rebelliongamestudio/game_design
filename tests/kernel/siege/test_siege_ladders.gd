@@ -42,7 +42,7 @@ func _besiege(features: Array[String]) -> String:
 	for c: String in HostMind.regiments_of(s, host):
 		Play.place(repo, s, c, Play.town_m(repo, town), ArmySystem.ORDER_GARRISON)
 	var mind: HostMind = s.ai_hosts[host]
-	mind.mode = HostMind.MODE_SIEGE
+	HostIntent.turn(repo, s, host, HostMind.MODE_SIEGE, "test")
 	mind.target_kind = HostMind.KIND_TOWN
 	mind.target_id = town
 	EnemyHostMarch.ensure_deployments(repo, s)
@@ -193,8 +193,3 @@ func test_a_save_keeps_the_ladders() -> void:
 	var back := SuiteData.reloaded(s)
 	assert_eq([back.sieges[id].ladders, back.sieges[id].quiet_days], [321, 1])
 	assert_eq(back.to_dict(), s.to_dict())
-	var old: Dictionary = s.sieges[id].to_dict()
-	old.erase("ladders")
-	old.erase("quiet_days")
-	assert_eq([Siege.from_dict(old).ladders, Siege.from_dict(old).quiet_days], [0, 0], "an older save has neither")
-	assert_eq(Siege.from_dict(old).to_dict(), old, "and is saved as it came")

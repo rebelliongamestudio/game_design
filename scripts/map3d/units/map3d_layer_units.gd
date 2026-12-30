@@ -260,7 +260,7 @@ func __recut_step() -> bool:
 		for code: String in _build.live:
 			if _build.pieces[code].in_battle():
 				_place(code, _build.pieces[code])
-		BattleGroupsView.set_off_together(ctx.repo, game.battles.fought(), _build.pieces)
+		BattleGroupsView.set_off_together(game.battles.fought(), _build.pieces)
 	return true
 
 
@@ -305,7 +305,7 @@ func refresh() -> void:
 	_rects.clear()
 	_unboxed.clear()
 	for code: String in _build.live: _place(code, _build.pieces[code])
-	BattleGroupsView.set_off_together(ctx.repo, game.battles.fought(), _build.pieces)
+	BattleGroupsView.set_off_together(game.battles.fought(), _build.pieces)
 
 
 ## The pieces to draw cut anew when the state they read moved; true when it did.
@@ -348,7 +348,7 @@ func _place(code: String, piece: Map3DPiece) -> void:
 		return
 	_walk.seat(ctx, cam, game, code, piece)
 	_box(code, piece)
-	Map3DUnitGlow.place(ctx.repo, ctx.height_at, piece, _selected.has(code), piece.seat.camp_scale)
+	Map3DUnitGlow.place(ctx.height_at, piece, _selected.has(code), piece.seat.camp_scale)
 
 
 ## The piece of the friend whose cell lies before `code`'s in its file; null with none.
@@ -467,7 +467,7 @@ func step(delta: float) -> bool:
 			_place(code, piece)
 			moved = true
 		if home != null:
-			home.light(repo, _selected.has(code))
+			home.light(_selected.has(code))
 	_engines.step(self, ctx, _walk, pieces, Map3DSiegeEngines.scale_of(ctx, cam))
 	_tents.step(self, ctx, _walk, pieces, Map3DSiegeTents.scale_of(ctx, cam), __cloth_of)
 	if _ways.step(ctx, _walk, _engines.engines):
@@ -480,9 +480,9 @@ func step(delta: float) -> bool:
 	if afoot:
 		stir()
 	if afoot or _sound.heard():
-		_sound.sync(repo, cam.camera, pieces, delta)  # the march's sound
+		_sound.sync(cam.camera, pieces, delta)  # the march's sound
 	if war or __charge_sound.heard():
-		__charge_sound.step(repo, cam.camera, pieces, game.clock_speed(), delta)
+		__charge_sound.step(cam.camera, pieces, game.clock_speed(), delta)
 	_act.settle.step(self, delta)  # held halts drop into their guard on the footfall
 	_sync_scouts()
 	_build.step_leaving(ctx, delta)
@@ -494,8 +494,8 @@ func step(delta: float) -> bool:
 			var rider := Map3DCommanderRider.of_piece(piece)
 			if rider != null:
 				rider.stand()
-	_poses.step(repo, cam, pieces, delta)
-	_poses.step_camps(repo, cam, _camps.camps.values(), delta)
+	_poses.step(cam, pieces, delta)
+	_poses.step_camps(cam, _camps.camps.values(), delta)
 	if moved:
 		_moves += 1
 	return moved

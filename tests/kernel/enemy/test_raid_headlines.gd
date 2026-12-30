@@ -1,9 +1,8 @@
 extends GutTest
 const SuiteData := preload("res://tests/suite_data.gd")
 ## The news bar's raid lines:
-## DayNews words the day's raid_begin and raid_spoils events (DayEvents) as
-## one message each (news.raid.*); in words the bound raider realm is filled
-## in. It says nothing for the quiet raid_day.
+## DayNews words a raid begun and spoils paid (DayEvents) as one message each
+## (news.raid.*); in words the bound raider realm is filled in.
 
 var repo: DataRepository
 
@@ -12,20 +11,17 @@ func before_each() -> void:
 	repo = SuiteData.repo()
 
 
-## The lines of a day whose journal has the raids' `rows`.
-func __lines(rows: Array) -> Array:
-	var journal := DayJournal.new()
-	journal.raids = WarNews.of_saved(rows)
-	return DayNews.lines(repo, null, DayEvents.of(journal, 40, [], []))
+## The lines of a day on which `told` was heard of the raids.
+func __lines(told: Array[RaidTold]) -> Array:
+	var outside := OutsideListener.Heard.new()
+	outside.raids = told
+	return DayNews.lines(repo, null, DayEvents.of(DayJournal.new(), 40, [], [], [], outside))
 
 
 func test_a_raid_begun_and_spoils_make_one_line_each() -> void:
 	var raider := String(repo.realm_vars()["raider_realm"])
-	var lines := Words.each(NameAnswers.of_the_tables(repo), __lines([
-		{"kind": "raid_begin", "host": "H1", "day": 40, "cell": 7, "place": "Walborough"},
-		{"kind": "raid_day", "host": "H1", "day": 40, "cell": 7, "take": 12},
-		{"kind": "raid_spoils", "host": "H2", "day": 40, "spoils": 340, "plunder": 500, "place": "Treton"},
-	]))
+	var lines := Words.each(NameAnswers.of_the_tables(repo), __lines([RaidBegun.of("H1", 7, "Walborough", Vector2i.ZERO),
+		SpoilsPaid.of("H2", 3, 340, 500, "Treton", Vector2i.ZERO)]))
 	assert_eq(lines.size(), 2)
 	assert_eq(lines[0], "%s's raiders are stripping Walborough." % raider)
 	assert_eq(lines[1], "Spoils at Treton: 340 in strategic goods come into the stores.")
@@ -33,4 +29,3 @@ func test_a_raid_begun_and_spoils_make_one_line_each() -> void:
 
 func test_no_raid_event_makes_no_line() -> void:
 	assert_eq(__lines([]).size(), 0)
-	assert_eq(__lines([{"kind": "raid_day", "host": "H1"}]).size(), 0)

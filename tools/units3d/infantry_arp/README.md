@@ -179,7 +179,7 @@ The infantry and artillery policy rows are in `data/army/unit_locomotion.csv`.
 
 ## Knocked down and up again, and the kneeling guard
 
-`falls.py` makes fifteen clips on the infantry's source: the fall under a horse and the rise from it, from each of his three guards, and the guard on one knee (issue #2256). They are in `assets/3D/units/infantry/infantry.glb`; nothing on the map plays them yet. The other shield arms on this contract take the same script.
+`falls.py` makes fifteen clips on the infantry's source: the fall under a horse and the rise from it, from each of his three guards, and the guard on one knee (issue #2256). They are in `assets/3D/units/infantry/infantry.glb`; nothing on the map plays them yet. The rest of the foot have them too; what differs is under the table.
 
 | Clip | Frames | Seconds | From | To |
 | --- | --- | --- | --- | --- |
@@ -200,9 +200,19 @@ The infantry and artillery policy rows are in `data/army/unit_locomotion.csv`.
 - **The map may hold a lying pose** as long as it needs: a fall's last key is its rise's first. Every clip begins and ends on the place he stands, so what moves a man over the ground (a throw) is the map's own.
 - **The names** end so that no other action's lookup (`Map3DAnimator.clip_named`) takes one of them. `CROUCH_IN`, `BRACE` and `CROUCH_OUT` are the spearman's names for the same three steps.
 
+| Arm | Clips | Work file (under `assets/3D/model_wip/blender_output/`) | What is its own |
+| --- | --- | --- | --- |
+| Heavy infantry | the fifteen | `heavy_infantry_parts/hip_shortsword_shield_falls_01.blend` | places by the length of his legs |
+| Axemen | the fifteen | `units/axemen/axemen_clips_24_falls.blend` | nothing |
+| Militia | the fifteen | `militia/militia_parts_14_horse_falls.blend` | the skirt (`tools/units3d/militia_arp/falls_cloth.py`) |
+| Spearman, halberdier | the twelve falls and rises | `units/spearman/spearman_rig_07_falls.blend`, `units/halberdier/halberdier_rig_03_falls.blend` | `tools/units3d/spearman/falls.py`: the pavise and the shaft; they fall from their own `BRACE` |
+| Archers | `STANDBY_` and `DEFEND_`, eight | `archer/arc_longbow_falls_01.blend` | `tools/units3d/archer_parts/falls.py`: the bow; `DEFEND_` starts and ends in the aim, his `GARRISON`, which the map plays for `DEFEND`; he does not kneel |
+
+The names, the lengths and the lying places are the infantry's for all of them, but for the pavise arms: from `DEFEND` they lie 0.20 m further forward, since that guard stands so much further forward, and from `BRACE` the pelvis is 0.28 m behind.
+
 How they are made is at the head of `falls.py`. The blow of a fall on the face, and where it ends, are from the captured death `DEATH_2`; the rest of both falls is posed by hand, on the heights a body falls through in that time. The rises and the kneel are posed by hand, since no capture gets up: a foot, a knee or the sword's fist that bears him stays where it is until the next one is down. A pass over the frames keeps the body, the sword and the shield out of the ground. `report()` measures each clip: ground, wrists, forearms, elbows, the largest turn in a frame, gear standing in the body. In the clips' own poses a wrist bends at most 20 degrees and a forearm is turned at most 65 from the thumb up; the first and last frames of the `DEFEND` clips are the installed shield wall, whose sword wrist is bent 50.
 
-The work file is `assets/3D/model_wip/blender_output/infantry/infantry_shortsword_shield_falls_01.blend`, a copy of the source with these clips; the export runs on it. `game_export.py` ships the clips for any source that holds them all, loops `BRACE` and sets the kneel on the ground as the game skins it (`SETTLE`). With them the export's other clips, mesh and atlases come out as they were. `BRACE`'s loop is set in `infantry.glb.import`. `falls_review.gd` draws the installed man in them as the map dresses him; `tests/map3d/units/test_infantry_falls.gd` holds that each clip meets the next.
+The work file is `assets/3D/model_wip/blender_output/infantry/infantry_shortsword_shield_falls_02.blend`, a copy of the source with these clips; the export runs on it. `game_export.py` ships the clips for any source that holds them all, loops `BRACE` and sets the kneel on the ground as the game skins it (`SETTLE`). With them the export's other clips, mesh and atlases come out as they were. `BRACE`'s loop is set in `infantry.glb.import`. `falls_review.gd` draws the installed man in them as the map dresses him; `tests/map3d/units/test_infantry_falls.gd` holds that each clip meets the next.
 
 ## Another body on the same contract: the heavy infantry (installed 2026-11-20)
 

@@ -98,7 +98,7 @@ static func step_battle(repo: DataRepository, state: GameState, battle_id: int) 
 		var out_of_it: Array = events.reduce(func(codes: Array, event: BattleNews) -> Array:
 			return codes + event.leavers().map(func(gone: BattleNews.Leaver) -> String: return gone.code), [])
 		if bool(result["ended"]):
-			state.battles = state.battles.filter(func(b: Battle) -> bool: return b.id != battle.id)
+			Battle.take_off(state, [battle.id])
 			out_of_it.append_array(battle.att.units + battle.def.units)
 		ArmyGround.open_out(repo, state, out_of_it)
 	var step := Step.new()

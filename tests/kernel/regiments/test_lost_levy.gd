@@ -227,8 +227,8 @@ func test_recruits_join_a_regiment_that_lost_its_commander() -> void:
 		assert_eq(UnitRoster.commander_of(state, code), spare)
 
 
-## An old save whose levy has waited for its commander, under a reason no longer given, goes on.
-func test_an_old_save_waiting_for_a_commander_goes_on() -> void:
+## A save whose levy has waited for its commander goes on.
+func test_a_save_waiting_for_a_commander_goes_on() -> void:
 	var code := _regiment_with_levy()
 	_lose_the_commander(code, "wounded")
 	state.army.project_to_write("levy").close_day(state.absolute_day(), Msg.make("order.refused.recruit_commander_gone"))
@@ -301,7 +301,7 @@ func test_a_levy_whose_people_already_went_home_ends() -> void:
 
 
 ## A save made while such a levy waited, hundreds of days ago.
-func test_an_old_save_with_a_waiting_levy_resolves() -> void:
+func test_a_save_with_a_waiting_levy_resolves() -> void:
 	var code := _regiment_with_levy()
 	Regiment.edit_of(state, code).tie.captured = true
 	state.army.project_to_write("levy").close_day(state.absolute_day(), Msg.make("order.refused.regiment_surrendered"))

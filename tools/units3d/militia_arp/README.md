@@ -89,6 +89,14 @@ dips into the ground at the moment of impact (2 / 8 cm), as in the infantry's ow
 is a stiff panel more than cloth (critic 2026-11-27: right at the game's 60 to 150 m, box-like folds nearer).
 A raised town militia never marches; a regiment of the `militia` arm does, on the pivot pair below.
 
+### Knocked down by horse, up again, and the kneeling guard
+
+The fifteen clips of `tools/units3d/infantry_arp/falls.py` (its table is in that folder's README, "Knocked down and up
+again"), made on `militia_parts_14_horse_falls.blend`, a copy of `militia_parts_13_falls.blend`. `falls_cloth.py` here
+drapes the skirt under them: this file's drape as far as his thighs point down and his hips are upright, and a skirt that falls by its weight,
+kept out of the legs and the ground, as far as they do not. It counts what is left of a leg in the cloth: in the
+rises up to 24 frames of one, about the moment he gets his foot under him.
+
 ## Pivots and the locomotion policy (2026-11-26)
 
 PIVOT_RIGHT / PIVOT_LEFT are appended to the installed GLB by the infantry's pipeline
@@ -163,6 +171,7 @@ set to loop, the atlas textures and the mask as the infantry's.
 ```
 
 `check_glb.py` re-imports the GLB and lists, per clip, the frames in which a leg crosses the skirt, with the
-chains those faces hang on. It must print none. The .blend's own gate cannot see this: the export's MARCH foot
+chains those faces hang on. It must print none. The exception is the clips of a man knocked down (`falls_cloth.py`)
+and `CROUCH_OUT`: there a leg stands in the cloth for a part of the clip, most in the rises, as a knee swings under him. The .blend's own gate cannot see this: the export's MARCH foot
 lock moves the legs after the skirt's keys were baked (one frame crossed on the first export; `nudge("WALK",
 26, (8, 9), 4.0)` in the source cured it). `FACES.json` is the source's `textures_parts/exposure_faces.json`.

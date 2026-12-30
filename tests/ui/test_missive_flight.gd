@@ -38,7 +38,7 @@ func _spy_letter() -> int:
 func test_an_envelope_lands_on_the_tab() -> void:
 	var r: GameRoot = await _root()
 	var tab := r.bottom_bar().button("MISSIVE")
-	var f := EnvelopeFlight.fly(r, Rect2(400, 300, 300, 200), tab.get_global_rect(), true, session.kernel.data)
+	var f := EnvelopeFlight.fly(r, Rect2(400, 300, 300, 200), tab.get_global_rect(), true)
 	# a flag, not watch_signals: at the test's 0.05 s timings one slow frame
 	# lets the flight land AND free itself before the awaiter resumes, and a
 	# freed object cannot be asked what it emitted

@@ -45,12 +45,12 @@ static func _offer_record(repo: DataRepository, state: GameState, battle_id: int
 	if battle == null:
 		return null
 	# An unresolved offer survives a new day.
-	for saved in state.battle_events:
+	for saved in state.battle.battle_events:
 		if saved.battle_id == battle_id and saved.event_id != "" and saved.selected == "":
 			return saved
 	var token := "battle-event:%d:%d" % [battle_id, state.absolute_day()]
 	# a merged-in battle's offer for today (BattleMerge re-pointed it here) is today's check
-	for saved in state.battle_events:
+	for saved in state.battle.battle_events:
 		if saved.battle_id == battle_id and saved.day == state.absolute_day() and saved.token != token:
 			return saved if saved.event_id != "" else null
 	var checked := BattleEvent.find(state, token)
@@ -62,7 +62,7 @@ static func _offer_record(repo: DataRepository, state: GameState, battle_id: int
 	record.battle_id = battle_id
 	record.day = state.absolute_day()
 	record.of_round = battle.rounds
-	state.battle_events.append(record)
+	state.battle.add_event(record)
 	var check := Battle.Check.new()
 	check.token = token
 	battle.happenings.event_checks[str(state.absolute_day())] = check
@@ -76,7 +76,7 @@ static func _offer_record(repo: DataRepository, state: GameState, battle_id: int
 		if rule.phase == BattleEventRule.SIEGE:
 			continue
 		var cooling := false
-		for previous in state.battle_events:
+		for previous in state.battle.battle_events:
 			if previous.battle_id == battle_id and previous.event_id == id \
 					and state.absolute_day() - previous.day < rule.cooldown_days:
 				cooling = true
@@ -127,7 +127,7 @@ static func _offer_record(repo: DataRepository, state: GameState, battle_id: int
 ## may not have one draws nothing.
 static func __due(repo: DataRepository, state: GameState, battle: Battle) -> bool:
 	var had := 0
-	for event in state.battle_events:
+	for event in state.battle.battle_events:
 		if event.battle_id != battle.id or event.event_id == "":
 			continue
 		had += 1
@@ -219,7 +219,7 @@ static func choose(repo: DataRepository, state: GameState, token: String, choice
 			legal = true
 	if not legal:
 		return Reply.new(DecisionReply.INVALID, Msg.make("battle.choice.not_this_event"))
-	var event := BattleEvent.edit_of(state, token)
+	var event := state.battle.event_to_write(token)
 	var row := __choice(repo, event.event_id, choice)
 	var battle := Battle.edit_of(state, event.battle_id)
 	var effects: Array[BattleEvent.Deed] = []
@@ -466,4 +466,4 @@ static func receive_report(state: GameState, payload: KingReport) -> void:
 	state.battle_reports.append(received)
 	for token in payload.event_tokens:
 		if BattleEvent.find(state, token) != null:
-			BattleEvent.edit_of(state, token).received_day = state.absolute_day()
+			state.battle.event_to_write(token).received_day = state.absolute_day()

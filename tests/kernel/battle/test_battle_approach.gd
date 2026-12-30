@@ -51,7 +51,7 @@ func _march_by(code: String, at: Vector2i, by: Vector2i, to: Vector2i) -> void:
 
 func _met() -> bool:
 	state.battles.clear()
-	state.contact_refused = {}
+	state.cache.bucket(&"contacts_refused").clear()
 	BattleContacts.detect_contacts(repo, state)
 	return not state.battles.is_empty()
 

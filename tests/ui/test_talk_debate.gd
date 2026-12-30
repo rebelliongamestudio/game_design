@@ -31,7 +31,7 @@ func before_each() -> void:
 	session.run(&"next_tick")
 	session.fixture(func(s: GameState) -> void:
 		s.pending_event = null
-		s.debate = null
+		s.court.close_debate()
 		s.orders.cooldowns.clear()
 		s.metrics["treasury"] = 10000.0
 		s.metrics["strategic"] = 10000.0)
@@ -56,7 +56,7 @@ func _talk(beats: Array[ConversationBeats.Beat]) -> ConversationScene:
 ## The Marshal and the Steward fall out over a levy, and the talk opens on them.
 func _debate() -> ConversationScene:
 	session.run(&"try_execute", [ActionRequest.make("LEVY_RAISE")])
-	return _talk(ConversationBeats.of_debate(session.kernel.state.debate))
+	return _talk(ConversationBeats.of_debate(session.kernel.state.court.debate))
 
 
 func _options(stage: ConversationScene) -> Array:
@@ -71,7 +71,7 @@ func test_an_order_given_in_the_talk_brings_the_two_to_the_sheet_and_the_king_ru
 	var levy := {"seat": "marshal", "request": ActionRequest.make("LEVY_RAISE"), "pitch_key": "raise_levies", "tradeoff": ""}
 	var stage := _talk([ConversationBeats.OfMinister.of(MARSHAL, "Levies?", [levy]), ConversationBeats.OfSummary.new()])
 	_options(stage)[0].pressed.emit()
-	await wait_until(func() -> bool: return session.kernel.state.debate != null, 1.0)
+	await wait_until(func() -> bool: return session.kernel.state.court.debate != null, 1.0)
 	stage.continue_button().pressed.emit()
 	await wait_until(func() -> bool: return _options(stage).size() == 1, 2.0)
 	assert_eq(stage.figure_id(), MARSHAL, "the one who approves speaks first")
@@ -83,7 +83,7 @@ func test_an_order_given_in_the_talk_brings_the_two_to_the_sheet_and_the_king_ru
 		assert_ne(stage.option_cost(option), "", "each ruling says what it does")
 	var was := [_opinion(MARSHAL), _opinion(STEWARD)]
 	_options(stage)[1].pressed.emit()
-	assert_null(session.kernel.state.debate)
+	assert_null(session.kernel.state.court.debate)
 	assert_lt(_opinion(MARSHAL), was[0])
 	assert_gt(_opinion(STEWARD), was[1], "the second button is for the second of the two")
 	await wait_seconds(0.4)
@@ -92,35 +92,21 @@ func test_an_order_given_in_the_talk_brings_the_two_to_the_sheet_and_the_king_ru
 	assert_true(stage.current_beat() is ConversationBeats.OfSummary, "the council goes on")
 
 
-func test_a_quarrel_over_a_decree_says_that_it_stands() -> void:
-	session.run(&"try_execute", [ActionRequest.make("LEVY_RAISE")])
-	session.fixture(func(s: GameState) -> void:
-		s.debate.order = "LAW_SET"
-		s.debate.label = LawRule.phrase("tax_rate", "10"))
-	var stage := _talk(ConversationBeats.of_debate(session.kernel.state.debate))
-	_options(stage)[0].pressed.emit()
-	await wait_until(func() -> bool: return _options(stage).size() == 3, 2.0)
-	var stands := Words.text(session.kernel.names,
-		Msg.make("ui.talk.debate_decree_stands", {"label": session.kernel.state.debate.label}))
-	for option: Button in _options(stage):
-		assert_string_contains(stage.option_cost(option), stands)
-
-
 func test_the_decree_quarrelled_over_can_be_taken_back_on_the_sheet() -> void:
 	var stood := LawSystem.decreed(session.kernel.data, session.kernel.state, "church_policy")
 	session.run(&"try_execute", [ActionRequest.make("LAW_SET", {"law": "church_policy", "value": "tithe"})])
-	var stage := _talk(ConversationBeats.of_debate(session.kernel.state.debate))
+	var stage := _talk(ConversationBeats.of_debate(session.kernel.state.court.debate))
 	_options(stage)[0].pressed.emit()
 	await wait_until(func() -> bool: return _options(stage).size() == 4, 2.0)
 	var stands := Words.text(session.kernel.names,
-		Msg.make("ui.talk.debate_decree_stands", {"label": session.kernel.state.debate.label}))
+		Msg.make("ui.talk.debate_decree_stands", {"label": session.kernel.state.court.debate.label}))
 	var withdraw: String = stage.option_cost(_options(stage)[2])
 	assert_false(withdraw.contains(stands), withdraw)
 	assert_string_contains(withdraw, "gold", "it names the price of the new decree")
 	for at: int in [0, 1, 3]:
 		assert_string_contains(stage.option_cost(_options(stage)[at]), stands)
 	_options(stage)[2].pressed.emit()
-	assert_null(session.kernel.state.debate)
+	assert_null(session.kernel.state.court.debate)
 	assert_eq(LawSystem.decreed(session.kernel.data, session.kernel.state, "church_policy"), stood)
 	await wait_seconds(0.4)
 	assert_string_contains(stage.said_text(), "couriers", "the clerk says the new decree rides")
@@ -128,12 +114,12 @@ func test_the_decree_quarrelled_over_can_be_taken_back_on_the_sheet() -> void:
 
 func test_a_law_decreed_anew_is_neither_offered_back_nor_said_to_stand() -> void:
 	session.run(&"try_execute", [ActionRequest.make("LAW_SET", {"law": "church_policy", "value": "tithe"})])
-	var label: Variant = session.kernel.state.debate.label
+	var label: Variant = session.kernel.state.court.debate.label
 	session.fixture(func(s: GameState) -> void:
 		s.orders.cooldowns.clear()
 		s.law_cooldown.clear())
 	session.run(&"try_execute", [ActionRequest.make("LAW_SET", {"law": "church_policy", "value": "endow"})])
-	var stage := _talk(ConversationBeats.of_debate(session.kernel.state.debate))
+	var stage := _talk(ConversationBeats.of_debate(session.kernel.state.court.debate))
 	_options(stage)[0].pressed.emit()
 	await wait_until(func() -> bool: return _options(stage).size() == 3, 2.0)
 	var stands := Words.text(session.kernel.names,
@@ -152,7 +138,7 @@ func test_the_model_gives_both_their_words_in_one_call_and_they_are_remembered()
 	_options(stage)[0].pressed.emit()
 	assert_string_contains(stage.speech_text(), "And who feeds them?")
 	assert_string_contains(AgentMemory.describe_for(session.kernel.state, MARSHAL), "And who feeds them?")
-	_talk(ConversationBeats.of_debate(session.kernel.state.debate))
+	_talk(ConversationBeats.of_debate(session.kernel.state.court.debate))
 	assert_eq(model.asked.size(), 1, "opened again, it asks nothing")
 
 
@@ -178,7 +164,7 @@ func test_the_kings_own_words_rule_and_wait_their_turn_with_the_model() -> void:
 	var was := _opinion(STEWARD)
 	model.answer({"narrative": "Then I am overruled.",
 		"impacts": {"actions": [{"action_code": CouncilDebates.RULE, "params": {"side": STEWARD}}]}})
-	assert_null(session.kernel.state.debate)
+	assert_null(session.kernel.state.court.debate)
 	assert_gt(_opinion(STEWARD), was)
 	await wait_until(func() -> bool: return stage.speech_text().contains("Then I am overruled."), 1.0)
 	assert_string_contains(stage.speech_text(), "Then I am overruled.")
@@ -203,7 +189,7 @@ func test_a_quarrel_waits_by_the_seal_until_he_rules() -> void:
 	var stage := root.current_screen as ConversationScene
 	assert_eq(stage.figure_id(), MARSHAL)
 	stage.continue_button().pressed.emit()
-	assert_not_null(session.kernel.state.debate, "left for now")
+	assert_not_null(session.kernel.state.court.debate, "left for now")
 	assert_false(stage.current_beat() is ConversationBeats.OfDebate, "left whole")
 
 
@@ -229,7 +215,7 @@ func test_a_click_on_one_of_the_two_brings_an_open_talk_to_the_quarrel_once() ->
 func test_a_quarrel_that_ends_under_the_open_sheet_closes_its_page() -> void:
 	var stage := _debate()
 	await wait_until(func() -> bool: return _options(stage).size() == 1, 2.0)
-	session.fixture(func(s: GameState) -> void: s.debate = null)
+	session.fixture(func(s: GameState) -> void: s.court.close_debate())
 	await wait_process_frames(2)
 	assert_eq(_options(stage).size(), 0)
 	assert_string_contains(stage.speech_text(), "over without your word")

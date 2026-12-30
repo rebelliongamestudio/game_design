@@ -225,13 +225,10 @@ func test_fit_permille_and_power_count_the_dead() -> void:
 	assert_eq(ArmyPower.power(repo, dead, code, "defend"), 0, "a regiment of dead has no power")
 	assert_eq(ArmySystem.fit_permille(repo, dead, code), 0)
 
-func test_a_fresh_regiment_has_no_dead_and_old_saves_default_to_none() -> void:
+func test_a_fresh_regiment_has_no_dead() -> void:
 	var code: String = _land_codes()[0]
 	assert_eq(ArmySystem.starting_state(repo, Units.row(repo, code)).dead, 0)
 	var s := SuiteData.campaign(repo, 7)
-	Regiment.edit_of(s, code).unset("dead")
-	assert_eq(ArmySystem.fit_permille(repo, s, code), 1000)
-	ArmySystem.settle_month(repo, s)   # an old entry settles without a dead field
 	assert_eq(ArmySystem.fit_permille(repo, s, code), 1000)
 
 func test_the_dead_never_recover() -> void:

@@ -71,8 +71,6 @@ func read(d: Dictionary) -> void:
 	if d.has("waypoints_m"):
 		typed["waypoints_m"] = StateRecord.from_pairs(d["waypoints_m"])
 	super(typed)
-	if d.get("refused") is String:   # an older save's sentence stays as written
-		refused = d["refused"]
 
 
 # --- Writing ---------------------------------------------------------------------

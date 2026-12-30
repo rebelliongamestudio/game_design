@@ -151,14 +151,14 @@ func test_he_stands_alone_ahead_of_the_first_rank_and_takes_no_place() -> void:
 		rider.stand()
 		assert_true(rider.visible)
 		# no formation place, no number: the piece's figures are its fit groups, he is none of them
-		var men := Map3DBlock.figures(repo, ArmySystem.fit_count(repo, state, code))
+		var men := Map3DBlock.figures(ArmySystem.fit_count(repo, state, code))
 		assert_eq((piece.build.figs as Array).size(), men)
 		assert_eq(int(piece.build.figures), men)
 		assert_false((piece.build.figs as Array).has(rider))
 		assert_false((piece.build.anims as Array).has(rider._anim))
 		# his horse at the cavalry's world scale, whatever arm he leads
 		var k := root.scale.x * rider.scale.x
-		var cavalry_k := Map3DUnits.scale_for(repo, LookTables.number("map3d_fov_deg"), ctx.cam.view_size.y, reference,
+		var cavalry_k := Map3DUnits.scale_for(LookTables.number("map3d_fov_deg"), ctx.cam.view_size.y, reference,
 			rider._height, LookTables.number("map3d_commander_size") * LookTables.number("map3d_piece_size"))
 		assert_almost_eq(k, cavalry_k, cavalry_k * 0.0001, code)
 		# centred on the files, ahead of the first rank (the piece's front is -z): the foremost slot,

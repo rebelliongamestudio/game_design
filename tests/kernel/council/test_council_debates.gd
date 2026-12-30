@@ -59,13 +59,13 @@ func test_a_levy_sets_the_marshal_against_the_steward() -> void:
 func test_one_debate_stands_at_a_time() -> void:
 	_order("LEVY_RAISE")
 	_order("LAW_SET", {"law": "church_policy", "value": "tithe"})
-	assert_eq(state.debate.order, "LEVY_RAISE")
+	assert_eq(state.court.debate.order, "LEVY_RAISE")
 
 
 func test_a_law_is_argued_over_by_its_own_name() -> void:
 	_order("LAW_SET", {"law": "church_policy", "value": "tithe"})
-	assert_eq([state.debate.favours, state.debate.opposes, state.debate.axis], [QUILL, CHAPLAIN, "orthodoxy"])
-	assert_eq(state.debate.label, LawRule.phrase("church_policy", "tithe"))
+	assert_eq([state.court.debate.favours, state.court.debate.opposes, state.court.debate.axis], [QUILL, CHAPLAIN, "orthodoxy"])
+	assert_eq(state.court.debate.label, LawRule.phrase("church_policy", "tithe"))
 
 
 func test_an_answer_in_council_is_argued_over_too() -> void:
@@ -77,9 +77,9 @@ func test_an_answer_in_council_is_argued_over_too() -> void:
 			var resting := state.copy()
 			resting.orders.rest(CouncilDebates.RULE, resting.tick + 1)
 			assert_not_null(AnswerOrders.answer(EventSystem.new(data), actions, state, row.choice_id))
-			assert_eq([state.debate.favours, state.debate.opposes, state.debate.order], [MARSHAL, STEWARD, "EVENT_CHOICE"])
+			assert_eq([state.court.debate.favours, state.court.debate.opposes, state.court.debate.order], [MARSHAL, STEWARD, "EVENT_CHOICE"])
 			assert_not_null(AnswerOrders.answer(EventSystem.new(data), actions, resting, row.choice_id))
-			assert_null(resting.debate, "but not while the council rests")
+			assert_null(resting.court.debate, "but not while the council rests")
 			return
 	fail_test("no choice of the chapter speaks for the army alone")
 
@@ -104,17 +104,17 @@ func test_a_ruling_leaves_its_reason_on_both_and_between_them() -> void:
 	assert_eq(Msg.key_of(Tie.edge(state, MARSHAL, STEWARD).why()), "opinion.reason.debate_beaten_by")
 	assert_eq(outcome.effects.size(), 4, "the ledger prints both opinions and both ties")
 	assert_eq(OrderOutcome.of_row(outcome.to_dict()).to_dict(), outcome.to_dict())
-	assert_null(state.debate)
+	assert_null(state.court.debate)
 
 
 func test_after_a_ruling_the_council_rests() -> void:
 	_order("LEVY_RAISE")
 	_order(CouncilDebates.RULE, {"side": CouncilDebates.NEITHER})
 	_order("LEVY_RAISE")
-	assert_null(state.debate)
+	assert_null(state.court.debate)
 	state.tick = int(state.orders.cooldowns[CouncilDebates.RULE])
 	_order("LEVY_RAISE")
-	assert_not_null(state.debate)
+	assert_not_null(state.court.debate)
 
 
 func test_neither_costs_a_little_with_both() -> void:
@@ -132,22 +132,22 @@ func test_a_debate_left_alone_for_a_month_settles_itself() -> void:
 	var before := [_opinion(MARSHAL), _opinion(STEWARD)]
 	state.day = 1
 	assert_eq(_month_passes(), [], "ten days are not a month")
-	assert_not_null(state.debate)
+	assert_not_null(state.court.debate)
 	assert_eq(_month_passes().size(), 2, "the two ties, for the month's report")
-	assert_null(state.debate)
+	assert_null(state.court.debate)
 	var lost := int(data.bal("debate_neither_opinion"))
 	assert_eq([_opinion(MARSHAL) - before[0], _opinion(STEWARD) - before[1]], [lost, lost])
 	assert_eq([_said(MARSHAL), _said(STEWARD)], ["opinion.reason.debate_unheard", "opinion.reason.debate_unheard"])
 	_order("LEVY_RAISE")
-	assert_null(state.debate, "it rests after this too")
+	assert_null(state.court.debate, "it rests after this too")
 
 
 func test_the_months_turn_has_the_council_rest_after_a_debate_it_settled() -> void:
 	_order("LEVY_RAISE")
 	var engine := TickEngine.new(data)
 	engine.advance(state)
-	assert_eq(state.orders.cooldowns.has(CouncilDebates.RULE), state.debate == null)
-	while state.debate != null:
+	assert_eq(state.orders.cooldowns.has(CouncilDebates.RULE), state.court.debate == null)
+	while state.court.debate != null:
 		state.pending_event = null
 		engine.advance(state)
 	assert_true(state.orders.is_resting(CouncilDebates.RULE, state.tick))
@@ -180,7 +180,7 @@ func test_a_minister_who_leaves_takes_the_debate_with_him() -> void:
 	assert_eq(_why_not(MARSHAL), "order.refused.no_debate")
 	var before := _opinion(MARSHAL)
 	_month_passes()
-	assert_null(state.debate)
+	assert_null(state.court.debate)
 	assert_eq(_opinion(MARSHAL), before, "nobody is left to argue with")
 
 
@@ -188,9 +188,9 @@ func test_the_same_save_with_the_same_orders_has_the_same_debate() -> void:
 	var twin := SuiteData.reloaded(state)
 	_order("LEVY_RAISE")
 	actions.execute(ActionRequest.make("LEVY_RAISE", {}), twin)
-	assert_eq(twin.debate.to_dict(), state.debate.to_dict())
+	assert_eq(twin.court.debate.to_dict(), state.court.debate.to_dict())
 	var loaded := SuiteData.reloaded(state)
-	assert_eq(loaded.debate.to_dict(), state.debate.to_dict(), "it is in the save")
+	assert_eq(loaded.court.debate.to_dict(), state.court.debate.to_dict(), "it is in the save")
 	assert_eq(SaveLoad.state_hash(loaded), SaveLoad.state_hash(state))
 
 
@@ -212,21 +212,21 @@ func test_a_quarrel_over_a_decree_holds_the_law_and_what_stood_before() -> void:
 
 func test_what_stood_before_a_range_law_is_held_as_a_number_through_a_save() -> void:
 	_order("LAW_SET", {"law": "tax_rate", "value": "10"})
-	assert_not_null(state.debate, "a doubled tax sets two of the council against each other")
-	assert_eq(typeof(state.debate.was), TYPE_INT)
-	assert_eq(state.debate.was, 5)
+	assert_not_null(state.court.debate, "a doubled tax sets two of the council against each other")
+	assert_eq(typeof(state.court.debate.was), TYPE_INT)
+	assert_eq(state.court.debate.was, 5)
 	var back := SuiteData.reloaded(state)
-	assert_eq(back.debate.law, "tax_rate")
-	assert_eq(typeof(back.debate.was), TYPE_INT)
-	assert_eq(back.debate.was, 5)
+	assert_eq(back.court.debate.law, "tax_rate")
+	assert_eq(typeof(back.court.debate.was), TYPE_INT)
+	assert_eq(back.court.debate.was, 5)
 
 
 func test_a_quarrel_over_no_law_holds_none() -> void:
 	_order("LEVY_RAISE")
-	assert_eq(state.debate.law, "")
-	assert_false(state.debate.to_dict().has("law"))
-	assert_false(state.debate.to_dict().has("was"))
-	assert_eq(CouncilDebates.offers(state, state.debate.since_day).size(), 3)
+	assert_eq(state.court.debate.law, "")
+	assert_false(state.court.debate.to_dict().has("law"))
+	assert_false(state.court.debate.to_dict().has("was"))
+	assert_eq(CouncilDebates.offers(state, state.court.debate.since_day).size(), 3)
 	assert_eq(_why_not_withdraw(MARSHAL), "order.refused.debate_nothing_to_withdraw")
 
 
@@ -251,7 +251,7 @@ func test_taking_the_decree_back_rules_the_quarrel_and_sends_a_new_decree_at_its
 	var decree := LawDecree.id_of(state, "church_policy")
 	var outcome := actions.execute(_withdraw(), state)
 	assert_true(outcome.ok, str(outcome.error))
-	assert_null(state.debate)
+	assert_null(state.court.debate)
 	assert_eq(LawSystem.decreed(data, state, "church_policy"), before)
 	assert_eq(LawDecree.id_of(state, "church_policy"), decree + 1, "a new decree, not the old one unsaid")
 	assert_lt(float(state.metrics["treasury"]), gold, "the chancery and the couriers are paid")

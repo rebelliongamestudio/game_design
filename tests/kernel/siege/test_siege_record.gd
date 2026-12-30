@@ -26,7 +26,7 @@ func _crown_town(walled: bool) -> String:
 
 func _sit(s: GameState, host: String, town: String, mode: String = "SIEGE") -> void:
 	var mind: HostMind = s.ai_hosts[host]
-	mind.mode = mode
+	HostIntent.turn(repo, s, host, mode, "test")
 	mind.target_kind = "town"
 	mind.target_id = town
 
@@ -128,16 +128,6 @@ func test_round_trip() -> void:
 	assert_eq(back.siege_next_id, s.siege_next_id)
 	assert_eq(typeof(GameState.decode_values(back.to_dict()["sieges"])["s1"]["days"]), TYPE_INT)
 	assert_eq(SaveLoad.state_hash(back), SaveLoad.state_hash(s))
-
-
-func test_absent_keys_load_empty() -> void:
-	var s := SuiteData.campaign(repo, 7)
-	var d := s.to_dict()
-	d.erase("sieges")
-	d.erase("siege_next_id")
-	var back := SuiteData.load_save(repo, JSON.parse_string(JSON.stringify(d)))
-	assert_true(back.sieges.is_empty())
-	assert_eq(back.siege_next_id, 0)
 
 
 ## A record of a save from before had a figure by which the town gave way: it is read past.

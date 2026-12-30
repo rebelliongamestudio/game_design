@@ -60,7 +60,7 @@ func _play(seconds: float) -> int:
 	var posed := 0
 	for i in roundi(seconds / FRAME):
 		var was := _bone.position
-		_poses.step(_repo, _cam, {"a": _piece}, FRAME)
+		_poses.step(_cam, {"a": _piece}, FRAME)
 		if _bone.position != was:
 			posed += 1
 	return posed
@@ -107,7 +107,7 @@ func test_the_poses_of_figures_side_by_side_fall_on_different_frames() -> void:
 	var most := 0
 	var last := players.map(func(a: AnimationPlayer) -> float: return a.current_animation_position)
 	for i in 60:
-		_poses.step(_repo, _cam, {"a": _piece}, FRAME)
+		_poses.step(_cam, {"a": _piece}, FRAME)
 		var now := players.map(func(a: AnimationPlayer) -> float: return a.current_animation_position)
 		most = maxi(most, range(40).filter(func(k: int) -> bool: return now[k] != last[k]).size())
 		last = now
@@ -132,10 +132,10 @@ func test_a_still_map_poses_a_new_figure_once_and_then_leaves_it() -> void:
 	_anim.play("STANDBY")
 	_anim.seek(2.0)
 	_bone.position = Vector3.ZERO
-	_poses.step(_repo, _cam, {"a": _piece}, 0.0)
+	_poses.step(_cam, {"a": _piece}, 0.0)
 	assert_almost_eq(_bone.position.y, 2.0, 0.001, "nobody stands in the shape his bones were built in")
 	_bone.position = Vector3.ZERO
-	_poses.step(_repo, _cam, {"a": _piece}, 0.0)
+	_poses.step(_cam, {"a": _piece}, 0.0)
 	assert_eq(_bone.position, Vector3.ZERO, "a figure that stands costs no pose")
 	_play(FRAME)
 	assert_almost_eq(_bone.position.y, 2.0 + FRAME, 0.001, "and goes on from there")
@@ -167,4 +167,4 @@ class Stepper:
 	var test: Node
 
 	func _process(delta: float) -> void:
-		test._poses.step(test._repo, test._cam, {"a": test._piece}, delta)
+		test._poses.step(test._cam, {"a": test._piece}, delta)

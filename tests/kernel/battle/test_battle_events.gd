@@ -354,7 +354,7 @@ func test_each_battle_is_reported_at_once_in_its_own_letter() -> void:
 	for id: int in [430, 431]:
 		var token := "test-report-%d" % id
 		var receipt := {"choice": "organize", "reason": "The commander obeyed the agreement.", "effects": [], "day": 10}
-		state.battle_events.append(BattleEvent.from_dict({"token": token, "battle_id": id, "event_id": "ev_32", "selected": "organize", "received_day": -1, "receipt": receipt}))
+		state.battle.add_event(BattleEvent.from_dict({"token": token, "battle_id": id, "event_id": "ev_32", "selected": "organize", "received_day": -1, "receipt": receipt}))
 		fights.append({"kind": "battle_event", "battle_id": id, "token": token, "event_id": "ev_32", "receipt": receipt.duplicate(true),
 			"att": [f.code], "def": [f.battle.def.units[0]], "unit": f.code, "town": "", "place_x_m": 120000, "place_y_m": id - 430})
 		fights.append({"kind": "break", "battle_id": id, "codes": [f.code], "att": [f.code], "def": [f.battle.def.units[0]],
@@ -406,7 +406,7 @@ func test_report_rides_two_real_days_and_json_resume_does_not_publish_early() ->
 	f.repo.balance.courier_base_km_per_day = 100
 	f.repo.road_speed.sea = 1000
 	var token := "two-day-report"
-	state.battle_events.append(BattleEvent.from_dict({"token": token, "received_day": -1, "selected": "organize", "event_id": "ev_32", "receipt": {"reason": "The commander held the nobles."}}))
+	state.battle.add_event(BattleEvent.from_dict({"token": token, "received_day": -1, "selected": "organize", "event_id": "ev_32", "receipt": {"reason": "The commander held the nobles."}}))
 	var payload := {"battle_id": 430, "day": 10, "event_tokens": [token], "title": "Frozen report", "facts": [Missive.Said.new("decision", "Decision", "The commander held the nobles.").to_dict()]}
 	var courier := ReportRider.send(f.repo, state, 430, KingReport.from_dict(payload), Vector2i(200000, 0))
 	courier.path = [[0, 0, "sea"]]

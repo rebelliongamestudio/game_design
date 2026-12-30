@@ -185,7 +185,7 @@ The axe lies 21 mm from where the source has it in the hand, The shield hand is 
 `game_export.py` is the foot soldiers' export (`tools/units3d/infantry_arp/game_export.py`) with the axemen's values: the four clips above join the infantry's twenty under their own names, `TURTLE` loops, and the four are set on the ground as the game skins them (`SETTLE`; `KNEEL` stood 5 mm off it). It runs headless on the last stage of the work file (`axemen_clips_23_arms.blend`) and saves nothing:
 
 ```
-Blender -b -y axemen_clips_23_arms.blend --python tools/units3d/axemen/game_export.py -- ROOT OUT.json
+Blender -b -y axemen_clips_24_falls.blend --python tools/units3d/axemen/game_export.py -- ROOT OUT.json
 Blender -b --factory-startup --python tools/units3d/axemen/check_glb.py -- GLB OUT.json
 ```
 

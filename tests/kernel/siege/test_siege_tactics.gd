@@ -183,7 +183,7 @@ func test_an_ai_siege_plans_by_its_doctrine_each_day() -> void:
 	for i in range(1, cols.size()):
 		Play.place(repo, s, cols[i], Play.town_m(repo, town) + Vector2i(0, 400000), ArmySystem.ORDER_STANDBY)
 	var mind: HostMind = s.ai_hosts[host]
-	mind.mode = "SIEGE"
+	HostIntent.turn(repo, s, host, "SIEGE", "test")
 	mind.target_kind = "town"
 	mind.target_id = town
 	EnemyHostMarch.ensure_deployments(repo, s)

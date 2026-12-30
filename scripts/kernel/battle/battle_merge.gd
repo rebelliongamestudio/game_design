@@ -222,10 +222,10 @@ static func absorb(repo: DataRepository, state: GameState, survivor: Battle, gon
 		if int(state.battle_aliases[key]) == gid:
 			state.battle_aliases[key] = sid
 	state.battle_aliases[str(gid)] = sid
-	state.battles = state.battles.filter(func(x: Battle) -> bool: return x.id != gid)
-	for offer in state.battle_events:   # offers made for the absorbed battle belong to the survivor now
+	Battle.take_off(state, [gid])
+	for offer in state.battle.battle_events:   # offers made for the absorbed battle belong to the survivor now
 		if offer.battle_id == gid:
-			BattleEvent.edit_of(state, offer.token).battle_id = sid
+			state.battle.event_to_write(offer.token).battle_id = sid
 	BattleCommand.unify(repo, state, survivor, source, side_map)
 	var event := BattleNews.Merged.new(BattleNews.MERGE, sid)
 	event.absorbed = gid

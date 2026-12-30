@@ -74,13 +74,13 @@ func test_the_kings_choice_is_written_through_the_kernel_and_kept_by_a_save() ->
 	assert_false(session.run(&"keep_council_phase", [""]), "it follows the months already")
 	assert_true(session.run(&"keep_council_phase", [CouncilPhase.GUIDED]))
 	var kept := session.kernel.state.to_dict()
-	assert_eq(GameState.from_dict(kept).council_phase_kept, CouncilPhase.GUIDED)
+	assert_eq(GameState.from_dict(kept).court.council_phase_kept, CouncilPhase.GUIDED)
 	kept.erase("council_phase_kept")
-	assert_eq(GameState.from_dict(kept).council_phase_kept, "", "a save from before it")
+	assert_eq(GameState.from_dict(kept).court.council_phase_kept, "", "a save from before it")
 
 
 func test_a_phase_the_table_no_longer_has_follows_the_months() -> void:
-	state.council_phase_kept = "gone"
+	state.court.keep_phase("gone")
 	assert_eq(CouncilPhase.of(data, state).phase, "assisted")
 
 
@@ -88,7 +88,7 @@ func test_a_phase_the_table_no_longer_has_follows_the_months() -> void:
 func test_the_month_that_ends_the_first_year() -> void:
 	state.tick = LAST_GUIDED
 	var kept := state.copy()
-	kept.council_phase_kept = CouncilPhase.GUIDED
+	kept.court.keep_phase(CouncilPhase.GUIDED)
 	var report := TickEngine.new(data).advance(state)
 	assert_eq(report.tick, LAST_GUIDED + 1)
 	assert_gt(report.concerns.size(), 0)

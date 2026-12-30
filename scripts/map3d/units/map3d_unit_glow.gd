@@ -42,7 +42,7 @@ static func node_of(piece: Map3DPiece) -> MeshInstance3D:
 ## the ring lies on the slope's own face, never a flat plane floating over its
 ## low side. Each point sits map3d_unit_glow_lift of the piece's height over the
 ## ground; `k` is the piece's scale. Re-draped only when the piece is re-seated.
-static func place(repo: DataRepository, height_at: Callable, piece: Map3DPiece, on: bool, k: float) -> void:
+static func place(height_at: Callable, piece: Map3DPiece, on: bool, k: float) -> void:
 	if not on:
 		__put_out(piece)
 		return
@@ -53,7 +53,7 @@ static func place(repo: DataRepository, height_at: Callable, piece: Map3DPiece, 
 ## The same for a battle's block: one oval round its men as they are drawn, turned the way its front lies. A man
 ## out on his unit's ride counts where he set off from, so the ring keeps the block's place for him. The band is a thin
 ## line and the ground inside it is left as it is: several stand side by side.
-static func place_block(repo: DataRepository, height_at: Callable, piece: Map3DPiece, on: bool) -> void:
+static func place_block(height_at: Callable, piece: Map3DPiece, on: bool) -> void:
 	var battle := piece.battle
 	if not on or battle.groups.is_empty():
 		__put_out(piece)

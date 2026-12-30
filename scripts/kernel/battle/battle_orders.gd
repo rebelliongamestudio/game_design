@@ -266,7 +266,7 @@ static func surrender(repo: DataRepository, state: GameState, battle: Battle, si
 	if moves.is_empty():
 		return Surrendered.refused(Msg.make("army.warrant.surrender_nobody"))
 	var reason := Msg.make("army.personnel.surrender_captured")
-	# Surrender and custody of previously held people commit together.
+	# Surrender and custody of previously held people commit together, with what both write in the battle's book.
 	var tx := StateTx.begin(state)
 	var candidate := tx.work
 	var candidate_battle := Battle.edit_of(candidate, battle.id)
@@ -282,20 +282,10 @@ static func surrender(repo: DataRepository, state: GameState, battle: Battle, si
 		var custody := PrisonerSystem.holder_defeated(repo, candidate, code, controllers, "surrender_custody:" + id + ":" + code)
 		if not custody.is_ok():
 			return Surrendered.refused(custody.error)
-	# Of what the work wrote on the battle only the book's personnel entries and family losses
-	# are taken, below. The capture moves the opinion of the captives' houses (FamilyLosses).
-	candidate.battles.assign(state.battles)
 	tx.commit(["military_cohorts", "military_rosters", "military_events", "prisoner_batches",
 		"prisoner_events", "characters"])
 	battle = Battle.edit_of(state, battle.id)   # the commit may have moved the record
 	var taken: Array[MenMove.OfCohort] = moves.filter(func(move: MenMove.OfCohort) -> bool: return not StoryPeople.moves_needed(state, move))
-	battle.book.personnel_entries.clear()
-	for cohort_id: String in candidate_battle.book.personnel_entries:
-		battle.book.personnel_entries[cohort_id] = candidate_battle.book.personnel_entries[cohort_id].clone() as BattleRecord.PersonnelEntry
-	battle.book.family_loss_ids.assign(candidate_battle.book.family_loss_ids)
-	battle.book.family_changes.clear()
-	for grief: BattleRecord.Grief in candidate_battle.book.family_changes:
-		battle.book.family_changes.append(grief.clone() as BattleRecord.Grief)
 	for code: String in codes:
 		var kept := __kept_row(repo, state, code)
 		if kept != null:

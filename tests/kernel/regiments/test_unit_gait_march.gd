@@ -250,7 +250,7 @@ func _context_fixture(reason: String, martial := 10, boldness := 50, supplies :=
 		Regiment.edit_of(f.state, f.code).tie.disengaging = 1
 	else:
 		# A received, authorized pursuit's known-target phase; no hidden target lookup.
-		f.state.unit_tasks[f.code] = _pursuit()
+		f.state.battle.unit_tasks[f.code] = _pursuit()
 	return f
 
 ## The tasks of a unit that follows a foe it has seen.
@@ -292,7 +292,7 @@ func test_context_choice_rechecks_after_json_and_stops_with_context() -> void:
 		UnitGait.refresh(f.repo, f.state, f.code, entry)
 		assert_eq(String(entry.gait.reason), reason)
 		entry.tie.unset("disengaging")
-		f.state.unit_tasks.clear()
+		f.state.battle.unit_tasks.clear()
 		UnitGait.refresh(f.repo, f.state, f.code, entry)
 		assert_false(entry.holds("gait"))
 
@@ -323,7 +323,7 @@ func test_context_eligibility_and_known_phase_exclude_hidden_truth() -> void:
 	f.state.foes["unseen"] = Regiment.from_dict({"x_m": -999999, "y_m": -999999, "supplies": 0})
 	UnitGait.refresh(f.repo, f.state, f.code, entry)
 	assert_eq(String(entry.gait.reason), "pursuit")
-	f.state.unit_tasks[f.code].current().track.phase = UnitTask.Track.SEARCH
+	f.state.battle.unit_tasks[f.code].current().track.phase = UnitTask.Track.SEARCH
 	UnitGait.refresh(f.repo, f.state, f.code, entry)
 	assert_false(entry.holds("gait"), "a hidden target does not create a new run reason")
 
@@ -447,7 +447,7 @@ func test_key_point_yields_to_new_higher_priority_contexts() -> void:
 		match reason:
 			"withdrawal": entry.tie.disengaging = 1
 			"pursuit":
-				f.state.unit_tasks[f.code] = _pursuit()
+				f.state.battle.unit_tasks[f.code] = _pursuit()
 			"join_battle":
 				f.state.battles.append(Battle.from_dict({"id": 7, "att": {"units": [f.other]}, "def": {"units": []},
 					"place_x_m": entry.dest_x_m, "place_y_m": entry.dest_y_m}))

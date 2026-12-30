@@ -283,15 +283,15 @@ func test_a_broken_host_on_its_way_home_starts_no_battle_at_the_camp() -> void:
 	var row: RaidHost = repo.raid_hosts.filter(func(h: RaidHost) -> bool: return h.host_code == host)[0]
 	row.start_px = MapCoords.metres_to_pack(repo, camp)
 	EnemyAi.spawn(repo, siege.state, row)
-	siege.state.ai_hosts[host].mode = HostMind.MODE_RETREAT
+	HostIntent.turn(siege.repo, siege.state, host, HostMind.MODE_RETREAT, "test")
 	var units := HostMind.regiments_of(siege.state, host)
 	for i: int in units.size():
 		Play.place(repo, siege.state, units[i], camp + Vector2i(20000 + 3000 * i, 0), ArmySystem.ORDER_STANDBY)
 		Regiment.edit_of(siege.state, units[i]).morale = 0
-	var first := siege.state.foe_next_id   # a battle takes the next number, however short it is
+	var first := siege.state.battle.foe_next_id   # a battle takes the next number, however short it is
 	for _day: int in 30:
 		siege.day()
-	assert_eq(siege.state.foe_next_id - first, 0, "battles in thirty days")
+	assert_eq(siege.state.battle.foe_next_id - first, 0, "battles in thirty days")
 	assert_true(MapCoords.within_m(Units.at_m(repo, siege.state, units[0]), camp, 10000), "it came to the camp")
 
 

@@ -46,7 +46,7 @@ static func sets_off(ride: Map3DPiece.Ride) -> float:
 
 
 ## One frame: each riding piece's hoofs at their loudness, silent while the clock stands (`speed` 0), and its roar once.
-func step(repo: DataRepository, camera: Camera3D, pieces: Dictionary, speed: int, delta: float) -> void:
+func step(camera: Camera3D, pieces: Dictionary, speed: int, delta: float) -> void:
 	var table := GameArt.table(GameArt.CHARGE_SOUNDS)
 	var fade := LookTables.number("map3d_unit_sound_fade_db_s") * delta
 	__quiet_s = maxf(__quiet_s - delta, 0.0)
@@ -57,14 +57,14 @@ func step(repo: DataRepository, camera: Camera3D, pieces: Dictionary, speed: int
 			__before.erase(code)
 			continue
 		var at := __middle(ride)
-		var near := Map3DUnitSound.gain_db(repo, camera.global_position.distance_to(at))
+		var near := Map3DUnitSound.gain_db(camera.global_position.distance_to(at))
 		var swell := swell_db(ride, LookTables.number("map3d_charge_far_db"))
 		if not __before.has(code) and __quiet_s <= 0.0 and speed > 0 and ride.t < sets_off(ride):
 			__quiet_s = LookTables.number("map3d_charge_horn_gap_s")
-			Map3DUnitSound.play_once(repo, camera, piece.build.node, table.of(HORN) as AudioStream, LookTables.number("map3d_charge_horn_db"), "HornSound", at)
+			Map3DUnitSound.play_once(camera, piece.build.node, table.of(HORN) as AudioStream, LookTables.number("map3d_charge_horn_db"), "HornSound", at)
 		var roars := ride.first_blow - LookTables.number("map3d_charge_roar_lead_s") * maxi(speed, 1)
 		if __before.get(code, INF) < roars and ride.t >= roars:
-			Map3DUnitSound.play_once(repo, camera, piece.build.node, table.of(ROAR) as AudioStream, LookTables.number("map3d_charge_roar_db"), "RoarSound", at)
+			Map3DUnitSound.play_once(camera, piece.build.node, table.of(ROAR) as AudioStream, LookTables.number("map3d_charge_roar_db"), "RoarSound", at)
 		__before[code] = ride.t
 		if speed == 0 or near <= Map3DUnitSound.SILENT_DB or swell <= Map3DUnitSound.SILENT_DB:
 			continue

@@ -2,7 +2,7 @@ class_name Inquiries
 extends RefCounted
 ## The Spymaster set on one person (COUNCIL_SYSTEM.md, "The Spymaster's inquiry"): what the
 ## order CHARACTER_INVESTIGATE (InquiryOrder) began, and the letter that answers it some days later. One stands at a time
-## (GameState.inquiry). Two rolls of state.rng, both on the day the letter is written: how much
+## (CourtData.inquiry). Two rolls of state.rng, both on the day the letter is written: how much
 ## the Spymaster found out, and whether the person came to hear of it. Figures: the `inquiry_*`
 ## rows of data/council/balance.csv, and the lines a spy's report is held to
 ## (`spy_credible_threshold`, `spy_text_threshold`).
@@ -28,15 +28,15 @@ static func offer(who: String) -> OrderOffer:
 ## Whom the Spymaster looks into, and the day his letter comes: the inquiry that stands.
 static func begun(state: GameState) -> Dictionary:
 	return Msg.make("outcome.inquiry.begun",
-		{"character": state.inquiry.who, "day": Calendar.date_of_day(state.inquiry.due_day)})
+		{"character": state.court.inquiry.who, "day": Calendar.date_of_day(state.court.inquiry.due_day)})
 
 
 ## The day of an inquiry: on its last the letter is written by whoever holds the seat now.
 static func step_day(repo: DataRepository, state: GameState) -> void:
-	if state.inquiry == null or state.absolute_day() < state.inquiry.due_day:
+	if state.court.inquiry == null or state.absolute_day() < state.court.inquiry.due_day:
 		return
-	var who := state.inquiry.who
-	state.inquiry = null
+	var who := state.court.inquiry.who
+	state.court.end_inquiry()
 	var spymaster := spymaster_of(state)
 	if spymaster == "":
 		__file(repo, state, InquiryLetter.ended(state, who, "letter.inquiry.no_spymaster"))

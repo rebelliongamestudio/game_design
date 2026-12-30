@@ -195,7 +195,7 @@ func test_unseen_position_and_facing_cannot_change_known_route_or_search() -> vo
 	var last: Array = task.flank.path_m.back()
 	Play.place(f.repo, f.state, f.a, Vector2i(int(last[0]), int(last[1])), ArmySystem.ORDER_GARRISON)
 	# Simulate having walked every saved corner; search starts at the side point.
-	f.state.unit_tasks[f.a].orders.flank.flank.path_m = []
+	f.state.battle.unit_tasks[f.a].orders.flank.flank.path_m = []
 	f.state.day += 1
 	BattleTaskSystem.track_day(f.repo, f.state)
 	assert_eq(BattleTaskSystem.current(f.state, f.a).track.phase, "search")
@@ -215,9 +215,9 @@ func test_actual_day_delivery_json_and_retry_strike_the_same_flank() -> void:
 	var courier := Courier.new(0, "", flanker)
 	var order := CourierOrder.UnitWarrant.new("flank")
 	assert_eq(CourierArrivals.deliver_one(f.repo, f.state, courier, order).type, "delivered")
-	var received: Dictionary = StateRecord.save_table(f.state.unit_tasks)
+	var received: Dictionary = StateRecord.save_table(f.state.battle.unit_tasks)
 	CourierArrivals.deliver_one(f.repo, f.state, courier, order)
-	assert_eq(StateRecord.save_table(f.state.unit_tasks), received)
+	assert_eq(StateRecord.save_table(f.state.battle.unit_tasks), received)
 	f.state.day += 1
 	var restored := Drawn.roundtrip(f.state)
 	for state: GameState in [f.state, restored]:

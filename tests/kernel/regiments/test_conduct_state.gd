@@ -30,14 +30,3 @@ func test_new_maps_round_trip() -> void:
 	assert_eq(Personnel.count(back, code, "released"), 12)
 	assert_eq(back.regiments[code].desertion.desert_rem, 3)
 	assert_eq(typeof(back.forage_stripped[prov]), TYPE_INT)
-
-func test_old_save_loads_empty() -> void:
-	var d := s.to_dict()
-	d.erase("forage_stripped")
-	d.erase("grievance")
-	d.erase("conduct_marks")
-	var back := SuiteData.load_save(repo, JSON.parse_string(JSON.stringify(d)))
-	assert_true(back.forage_stripped.is_empty())
-	assert_true(back.army.grievance.is_empty())
-	assert_true(back.army.conduct_marks.is_empty())
-	assert_eq(back.regiments.keys(), s.regiments.keys())

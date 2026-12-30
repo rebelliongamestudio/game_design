@@ -217,7 +217,7 @@ func __begin(row: BattleMapView.DuelShow, crown: Map3DPiece, enemy: Map3DPiece) 
 	__crown = crown.node()
 	__calls = [Call.new(0.0, "HORN"), Call.new(t, "CHEER" if won == 0 else "GROAN")]  # at the fate: his man won, or fell
 	__cheer.clear()
-	__cheer.add(repo, crown if won == 0 else enemy, row.crown_code if won == 0 else row.enemy_code, t)
+	__cheer.add(crown if won == 0 else enemy, row.crown_code if won == 0 else row.enemy_code, t)
 	__end = minf(__end, LookTables.number("map3d_duel_show_s"))
 	__pose()
 
@@ -305,7 +305,7 @@ func __pose() -> void:
 		if __t >= rider.thrown_at:
 			Map3DRiderFall.pose(rider.anim, rider.skeleton, rider.bones, "STANDBY", __t - rider.thrown_at, __t - rider.thrown_at)
 		else:
-			rider.play(repo, __t, speed)
+			rider.play(__t, speed)
 		if __t >= rider.fades_at:
 			Map3DCourierRide.apply(rider.look, Map3DFall.alpha(__t - rider.fades_at, LookTables.number("map3d_fall_hold_s"), LookTables.number("map3d_fall_fade_s")))
 	while not __blows.is_empty() and __blows[0].at <= __t:
@@ -314,7 +314,7 @@ func __pose() -> void:
 	while not __calls.is_empty() and __calls[0].at <= __t:
 		var parley: Call = __calls.pop_front()
 		if is_instance_valid(__crown):
-			Map3DUnitSound.parley_call(repo, __cam.camera, __crown, parley.kind)
+			Map3DUnitSound.parley_call(__cam.camera, __crown, parley.kind)
 	__cheer.play(__t)
 
 

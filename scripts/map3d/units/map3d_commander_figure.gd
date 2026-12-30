@@ -99,6 +99,6 @@ static func rides_for(repo: DataRepository, flags: ArtTable, realm: String, pare
 ## The scale of `figure`, not yet placed, that makes it as large as a commander among his men in a battle.
 static func battle_scale(ctx: Map3DContext, cam: Map3DCameraView, figure: Node3D) -> float:
 	var repo := ctx.repo
-	return Map3DUnits.scale_for(repo, LookTables.number("map3d_fov_deg"), cam.view_size.y,
+	return Map3DUnits.scale_for(LookTables.number("map3d_fov_deg"), cam.view_size.y,
 		Map3DGeometry.distance_for_bar(repo, ctx.meta, LookTables.number("map3d_zoom_start_scale"), cam.view_size.y),
 		maxf(Map3DUnits.model_size(figure).y, 0.01), LookTables.number("map3d_commander_size"))

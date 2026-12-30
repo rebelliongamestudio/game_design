@@ -166,7 +166,7 @@ class BattleWarrant:
 		battle_order_id = id
 
 
-## BATTLE_TASK: one of a unit's tasks (GameState.unit_tasks).
+## BATTLE_TASK: one of a unit's tasks (BattleData.unit_tasks).
 class UnitWarrant:
 	extends Warrant
 	var unit_task_id := ""

@@ -43,7 +43,7 @@ func _taken() -> GameState:
 		Play.place(repo, s, c, Play.town_m(repo, depot), ArmySystem.ORDER_STANDBY)
 	for c: String in HostMind.regiments_of(s, main):
 		Play.place(repo, s, c, Play.town_m(repo, town), ArmySystem.ORDER_GARRISON)
-	s.ai_hosts[main].mode = HostMind.MODE_SIEGE
+	HostIntent.turn(repo, s, main, HostMind.MODE_SIEGE, "test")
 	s.ai_hosts[main].aim(HostMind.KIND_TOWN, town)
 	EnemyHostMarch.ensure_deployments(repo, s)
 	HostSieges.settle_day(repo, s, Play.storm_won(repo, s, String(s.ai_hosts[main].target_id)))

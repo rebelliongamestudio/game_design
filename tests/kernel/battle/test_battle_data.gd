@@ -101,13 +101,13 @@ func test_foe_fields_survive_the_save() -> void:
 	s.foes.clear()
 	s.ai_hosts.clear()
 	assert_eq(s.battles, [])
-	assert_eq(s.foe_next_id, 0)
+	assert_eq(s.battle.foe_next_id, 0)
 	s.foes["a"] = Regiment.from_dict({"morale": 80, "x_m": 12})
 	s.ai_hosts["h"] = HostMind.from_dict({"mode": "ADVANCE", "plunder": 3})
 	s.battles.append(Battle.from_dict({"id": 1, "rounds": 2}))
-	s.foe_next_id = 4
+	s.battle.foe_next_id = 4
 	var back := SuiteData.reloaded(s)
 	assert_eq(StateRecord.save_table(back.foes), StateRecord.save_table(s.foes))
 	assert_eq(StateRecord.save_table(back.ai_hosts), StateRecord.save_table(s.ai_hosts))
 	assert_eq(StateRecord.save_list(back.battles), StateRecord.save_list(s.battles))
-	assert_eq(back.foe_next_id, 4)
+	assert_eq(back.battle.foe_next_id, 4)

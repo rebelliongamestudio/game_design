@@ -16,7 +16,7 @@ func before_each() -> void:
 	data = SuiteData.repo()
 	s = SuiteData.campaign(data, 42)
 	s.tick = 22
-	s.council_phase_kept = CouncilPhase.GUIDED
+	s.court.keep_phase(CouncilPhase.GUIDED)
 	s.metrics["treasury"] = 60000.0
 	sys = ActionSystem.new(data)
 	s.sight.sightings.clear()
@@ -117,7 +117,7 @@ func test_he_counts_those_who_could_come_to_its_help_and_takes_the_weakest_town(
 
 ## In the second year he says that it could be done, and the order is the king's to find.
 func test_a_council_that_only_reminds_names_the_town() -> void:
-	s.council_phase_kept = ""
+	s.court.keep_phase("")
 	__see(1, town)
 	assert_eq(__raised().size(), 1)
 	assert_eq(SuggestionGenerator.new(data, sys).generate(s, ConcernScanner.scan(s, data)), [])

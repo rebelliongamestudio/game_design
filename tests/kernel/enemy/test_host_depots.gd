@@ -107,17 +107,6 @@ func test_its_realm_brings_a_share_each_month_until_it_is_full() -> void:
 	assert_eq(s.ai_hosts[main].units, full + 50, "a host that shrank loses no food by it")
 
 
-func test_an_old_save_in_mid_war_gets_a_full_depot() -> void:
-	__step(__appear(main))
-	var saved := s.to_dict()
-	(saved["ai_hosts"][main] as Dictionary).erase("units")
-	s = SuiteData.load_save(repo, saved)
-	assert_eq(s.ai_hosts[main].units, -1)
-	__step(__appear(main) + 1)
-	assert_eq(s.ai_hosts[main].units, HostDepots.need_of(repo, s, main, repo.ai_doctrines["main"].depot_days))
-	assert_eq(SuiteData.reloaded(s).ai_hosts[main].units, s.ai_hosts[main].units)
-
-
 func test_a_host_with_nobody_left_needs_nothing_and_does_not_set_out() -> void:
 	for code: String in HostMind.regiments_of(s, main):
 		s.foes.erase(code)
@@ -165,7 +154,7 @@ func test_the_guard_is_no_part_of_the_war_the_story_counts() -> void:
 func test_the_guard_is_its_host_s_own_column_again_when_that_is_home() -> void:
 	var all := HostMind.regiments_of(s, main)
 	__step(__appear(main))
-	HostMind.edit_of(s, main).enter(HostMind.MODE_RETREAT, true)
+	HostIntent.turn(repo, s, main, HostMind.MODE_RETREAT, "test")
 	var events := __step(__appear(main) + 1)
 	assert_true(events.any(func(e: HostNews) -> bool: return e.host == main and e is HostNews.Turn and (e as HostNews.Turn).mode == HostMind.MODE_ASSEMBLE),
 		"it comes home, and the day goes on past the guard it had")

@@ -189,17 +189,13 @@ func _init() -> void:
 					int(e["gold"]), int(e["morale"]), (e["opinion"] as Array).size(), e["event_id"]])
 			elif k != "siege_begin":
 				lines.append("  SIEGE  %s %s%s" % [k, e.get("town", ""), " (%s)" % e["why"] if e.has("why") else ""])
-		for told in engine.day_raid:
-			var e := told.to_dict()
-			match String(e.get("kind", "")):
-				"raid_begin":
-					lines.append("  RAID   %s begins at %s" % [e["host"], e["place"]])
-				"raid_day":
-					sums["taken"] = int(sums["taken"]) + int(e["take"])
-					lines.append("  RAID   %s takes %d (food %d, plunder %d, %s -%d)" % [e["host"], int(e["take"]),
-						int(e["food"]), int(e["plunder"]), e["purse"], int(e["debit"])])
-				"raid_spoils":
-					lines.append("  SPOILS %d strategic from %s at %s" % [int(e["spoils"]), e["host"], e["place"]])
+		for took in engine.takings:
+			sums["taken"] = int(sums["taken"]) + took.worth
+			lines.append("  RAID   %s takes %d (food %d, plunder %d, %s -%d)" % [took.host, took.worth, took.food, took.plunder, took.purse, took.debit])
+		for raid in engine.outside.raids:
+			var paid := raid as SpoilsPaid
+			lines.append("  RAID   %s begins at %s" % [raid.host, raid.place] if paid == null
+				else "  SPOILS %d strategic from %s at %s" % [paid.spoils, paid.host, paid.place])
 		for m in s.missives:
 			if m.day == today and m.kind in ["rumour", "host_news"]:
 				lines.append("  LETTER %s (%s): %s" % [m.kind, m.column, m.title])

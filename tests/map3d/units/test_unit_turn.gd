@@ -6,11 +6,9 @@ const Fixture := preload("res://tests/map3d/piece_fixture.gd")
 const SuiteData := preload("res://tests/suite_data.gd")
 const ARMS := ["infantry", "heavy_infantry", "axemen", "militia", "archers", "spearman", "halberdier", "cavalry", "royal", "artillery"]
 
-var _repo: DataRepository
-
 
 func before_all() -> void:
-	_repo = SuiteData.repo()
+	SuiteData.repo()   # the look tables
 
 
 func _piece(arm: String) -> Map3DPiece:
@@ -48,13 +46,13 @@ func test_every_arm_steps_a_standing_turn() -> void:
 		var s := minf(Map3DUnitTurn.clip_s(piece, "PIVOT_LEFT"), LookTables.number("map3d_unit_pivot_max_s"))
 		assert_gt(s, 0.0, "%s has a PIVOT clip" % arm)
 		# a quarter turn left (+90 deg yaw): half way through, half way round, and the figure is posed
-		var yaw := Map3DUnitTurn.pivot(_repo, piece, 0.0, PI / 2, s * 0.5, 0.0)
+		var yaw := Map3DUnitTurn.pivot(piece, 0.0, PI / 2, s * 0.5, 0.0)
 		assert_true(Map3DUnitTurn.turning(piece), "%s is stepping" % arm)
 		assert_almost_eq(yaw, PI / 4, 1e-4, "%s turns with its step" % arm)
 		assert_eq(piece.turn.udeg, -90000000, "%s: a left turn is a negative pack turn" % arm)
 		assert_eq(piece.turn.clip, "PIVOT_LEFT")
 		assert_ne(_locals(anim), standing, "%s's figure is posed by its provider, not just turned" % arm)
-		yaw = Map3DUnitTurn.pivot(_repo, piece, yaw, PI / 2, s, 0.0)
+		yaw = Map3DUnitTurn.pivot(piece, yaw, PI / 2, s, 0.0)
 		assert_almost_eq(yaw, PI / 2, 1e-4, "%s ends on its new way" % arm)
 		assert_false(Map3DUnitTurn.turning(piece), "%s's step is over" % arm)
 		assert_eq(piece.clip.action, "", "%s replays its clip" % arm)
@@ -62,15 +60,15 @@ func test_every_arm_steps_a_standing_turn() -> void:
 
 func test_a_right_turn_plays_pivot_right_and_a_small_one_just_turns() -> void:
 	var piece := _piece("infantry")
-	Map3DUnitTurn.pivot(_repo, piece, 0.0, -PI / 2, 0.1, 0.0)
+	Map3DUnitTurn.pivot(piece, 0.0, -PI / 2, 0.1, 0.0)
 	assert_eq(piece.turn.clip, "PIVOT_RIGHT")
 	assert_eq(piece.turn.udeg, 90000000)
 	Map3DUnitTurn.stop(piece)
 	var small := deg_to_rad(LookTables.number("map3d_unit_pivot_min_deg") - 5.0)
-	assert_almost_eq(Map3DUnitTurn.pivot(_repo, piece, 0.0, small, 1.0, deg_to_rad(2.0)), deg_to_rad(2.0), 1e-5)
+	assert_almost_eq(Map3DUnitTurn.pivot(piece, 0.0, small, 1.0, deg_to_rad(2.0)), deg_to_rad(2.0), 1e-5)
 	assert_false(Map3DUnitTurn.turning(piece))
 	var none := Fixture.of_model("fleet", null, piece.build.anims)  # no locomotion policy: it turns at the rate
-	assert_almost_eq(Map3DUnitTurn.pivot(_repo, none, 0.0, PI / 2, 1.0, 0.5), 0.5, 1e-5)
+	assert_almost_eq(Map3DUnitTurn.pivot(none, 0.0, PI / 2, 1.0, 0.5), 0.5, 1e-5)
 	assert_false(Map3DUnitTurn.turning(none))
 
 
@@ -80,7 +78,7 @@ func test_an_about_turn_is_posed_by_the_provider() -> void:
 	for arm: String in ARMS:
 		var piece := _piece(arm)
 		var s := minf(Map3DUnitTurn.clip_s(piece, "PIVOT_LEFT"), LookTables.number("map3d_unit_pivot_max_s"))
-		var yaw := Map3DUnitTurn.pivot(_repo, piece, 0.0, deg_to_rad(179.8), s * 0.5, 0.0)
+		var yaw := Map3DUnitTurn.pivot(piece, 0.0, deg_to_rad(179.8), s * 0.5, 0.0)
 		assert_almost_eq(yaw, deg_to_rad(90.0), 1e-4, "%s is half way round its whole-degree turn" % arm)
 		var udeg := piece.turn.udeg
 		assert_true(udeg > -180000000 and udeg <= 180000000, "%s: the turn is inside the provider's domain" % arm)
@@ -96,16 +94,16 @@ func test_a_piece_off_screen_turns_without_the_provider() -> void:
 	var piece := _piece("infantry")
 	Map3DUnits.show_piece(piece, true, false)
 	var before := Map3DUnitTurn.solved.size()
-	var yaw := Map3DUnitTurn.pivot(_repo, piece, 0.0, deg_to_rad(63.0), 1.0, deg_to_rad(10.0))
+	var yaw := Map3DUnitTurn.pivot(piece, 0.0, deg_to_rad(63.0), 1.0, deg_to_rad(10.0))
 	assert_almost_eq(yaw, deg_to_rad(10.0), 1e-5, "it turns at the plain rate")
 	assert_false(Map3DUnitTurn.turning(piece), "no stepped turn off screen")
 	assert_eq(Map3DUnitTurn.solved.size(), before, "nothing was solved")
 	# one stepping as it leaves the screen ends its step where it stands
 	Map3DUnits.show_piece(piece, true, true)
-	yaw = Map3DUnitTurn.pivot(_repo, piece, 0.0, PI / 2, 0.5, deg_to_rad(10.0))
+	yaw = Map3DUnitTurn.pivot(piece, 0.0, PI / 2, 0.5, deg_to_rad(10.0))
 	assert_true(Map3DUnitTurn.turning(piece))
 	Map3DUnits.show_piece(piece, true, false)
-	Map3DUnitTurn.pivot(_repo, piece, yaw, PI / 2, 0.1, deg_to_rad(10.0))
+	Map3DUnitTurn.pivot(piece, yaw, PI / 2, 0.1, deg_to_rad(10.0))
 	assert_false(Map3DUnitTurn.turning(piece), "the step ends off screen")
 
 

@@ -76,8 +76,8 @@ func test_another_battle_does_not_replace_the_flank_with_the_sides_attack() -> v
 func test_search_exhaustion_cancellation_and_withdrawal_never_resume_old_flank() -> void:
 	var f := _fixture()
 	var at := Units.at_m(f.repo, f.state, f.a)
-	f.state.unit_tasks[f.a].orders.flank.status = "search_failed"
-	f.state.unit_tasks[f.a].orders.flank.reason = "The finite search found nothing"
+	f.state.battle.unit_tasks[f.a].orders.flank.status = "search_failed"
+	f.state.battle.unit_tasks[f.a].orders.flank.reason = "The finite search found nothing"
 	assert_eq(_action(f).kind, "hold")
 	Drawn.next_day(f)
 	assert_eq(Units.at_m(f.repo, f.state, f.a), at)
@@ -87,7 +87,7 @@ func test_search_exhaustion_cancellation_and_withdrawal_never_resume_old_flank()
 	assert_ne(f.state.regiments[f.a].order, ArmySystem.ORDER_MARCH)
 	assert_eq(BattleTaskSystem.current(f.state, f.a).status, "search_failed")
 	f.state.battles.assign([f.battle])
-	f.state.unit_tasks[f.a].orders.flank.status = "received"
+	f.state.battle.unit_tasks[f.a].orders.flank.status = "received"
 	Regiment.edit_of(f.state, f.a).tie.battle_retreat = true
 	assert_eq(_action(f).kind, "retreat")
 	Regiment.edit_of(f.state, f.a).tie.unset("battle_retreat")
@@ -175,9 +175,9 @@ func test_real_field_encounter_pauses_task_and_keeps_known_target_geometry() -> 
 	assert_eq(task.flank.known.to_dict(), known, "interception cannot use other columns' knowledge to rewrite the route")
 	var replay := Drawn.roundtrip(f.state)
 	for state: GameState in [f.state, replay]:
-		var before: Dictionary = StateRecord.save_table(state.unit_tasks)
+		var before: Dictionary = StateRecord.save_table(state.battle.unit_tasks)
 		CourierArrivals.deliver_one(f.repo, state, Courier.new(0, "", f.a), CourierOrder.UnitWarrant.new("flank"))
-		assert_eq(StateRecord.save_table(state.unit_tasks), before, "redelivery cannot clear the obstruction or replace the target")
+		assert_eq(StateRecord.save_table(state.battle.unit_tasks), before, "redelivery cannot clear the obstruction or replace the target")
 		var b := Battle.of(state, f.a)
 		b.side(Battle.side_of(b, f.interceptor)).order = Battle.Order.new("retreat")
 		Drawn.stand(state, f.interceptor, at + Vector2i(0, -20000))
@@ -202,5 +202,5 @@ func test_delivered_replacement_owns_the_unit_after_interception_clears() -> voi
 	f.state.day += 1
 	BattleTaskSystem.track_day(f.repo, f.state)
 	assert_eq(BattleTaskSystem.current(f.state, f.a).request.id, "defend")
-	assert_eq(f.state.unit_tasks[f.a].orders.flank.status, "replaced")
+	assert_eq(f.state.battle.unit_tasks[f.a].orders.flank.status, "replaced")
 	assert_ne(f.state.regiments[f.a].order, ArmySystem.ORDER_MARCH)

@@ -32,8 +32,8 @@ func __month(tick: int, seats: Array[String] = ALL) -> Change.Entry:
 	report.tick = tick
 	report.concerns = seats.map(func(seat: String) -> Dictionary: return {"seat": seat})
 	Remarks.settle_month(data, s, report)
-	s.heard_all = true   # the king hears them all
-	return s.remarks.back() if not s.remarks.is_empty() and s.remarks.back().tick == tick else null
+	s.court.hear([], true)   # the king hears them all
+	return s.court.remarks.back() if not s.court.remarks.is_empty() and s.court.remarks.back().tick == tick else null
 
 
 func test_a_deed_is_spoken_of_after_half_a_year_and_for_two() -> void:
@@ -41,7 +41,7 @@ func test_a_deed_is_spoken_of_after_half_a_year_and_for_two() -> void:
 	for months: int in [0, 5, 25]:
 		assert_null(__month(DONE + months), "%d months on" % months)
 	for months: int in [6, 24]:
-		s.remarks.clear()
+		s.court = CourtData.new()
 		assert_not_null(__month(DONE + months), "%d months on" % months)
 
 
@@ -93,10 +93,10 @@ func test_a_standing_order_is_no_matter() -> void:
 	var report := TickReport.new()
 	report.suggestions = [{"seat": "marshal", "source": "standing"}]
 	Remarks.settle_month(data, s, report)
-	assert_eq(s.remarks.size(), 0)
+	assert_eq(s.court.remarks.size(), 0)
 	report.suggestions = [{"seat": "marshal", "source": "concern"}]
 	Remarks.settle_month(data, s, report)
-	assert_eq(s.remarks.size(), 1)
+	assert_eq(s.court.remarks.size(), 1)
 
 
 ## Four lost battles, four lines about one: then nobody has anything new to say of a fifth.
@@ -136,11 +136,11 @@ func test_the_same_save_says_the_same() -> void:
 	var twin := SuiteData.reloaded(s)
 	for month in range(10, 20):
 		__month(month)
-	var one := StateRecord.save_list(s.remarks)
+	var one := StateRecord.save_list(s.court.remarks)
 	s = twin
 	for month in range(10, 20):
 		__month(month)
-	assert_eq(StateRecord.save_list(s.remarks), one)
+	assert_eq(StateRecord.save_list(s.court.remarks), one)
 	assert_gt(one.size(), 2)
 
 
@@ -175,15 +175,15 @@ func test_every_line_fills_in_both_languages() -> void:
 func test_a_remark_nobody_heard_is_not_used_up() -> void:
 	TestDeeds.report(s, 1, false, 410)
 	var first := __month(10, ["marshal"])
-	s.heard_all = false
-	s.heard_ids.assign(["char_steward"])
+	s.court.hear_anew()
+	s.court.hear(["char_steward"])
 	var again := __month(11, ["marshal"])
-	assert_eq(s.remarks.size(), 1)
+	assert_eq(s.court.remarks.size(), 1)
 	assert_eq(again.reason, first.reason)
-	s.heard_all = false
-	s.heard_ids.assign([again.source])
+	s.court.hear_anew()
+	s.court.hear([again.source])
 	assert_null(__month(12, ["marshal"]), "heard, so the court rests")
-	assert_eq(s.remarks.size(), 1)
+	assert_eq(s.court.remarks.size(), 1)
 
 
 ## The month began with a word about a prisoner, and the king opens the cell before he hears it.

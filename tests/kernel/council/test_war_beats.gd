@@ -38,7 +38,7 @@ func _appear(host: String) -> int:
 
 ## The foray on its way home, its columns at `at` (whole metres).
 func _homeward(at: Vector2i) -> void:
-	s.ai_hosts[foray].mode = HostMind.MODE_WITHDRAW
+	HostIntent.turn(repo, s, foray, HostMind.MODE_WITHDRAW, "test")
 	for c: String in HostMind.regiments_of(s, foray):
 		Play.place(repo, s, c, at, ArmySystem.ORDER_STANDBY)
 

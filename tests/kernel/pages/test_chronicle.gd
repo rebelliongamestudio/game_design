@@ -166,7 +166,7 @@ func test_a_text_asks_only_what_the_king_knows() -> void:
 func test_a_text_names_the_figures_its_ending_asks_for() -> void:
 	s.tick = 26
 	EventState.edit_of(s).flags.append("gap_shut")
-	var crowd := ChapterArc.edit_of(s, CROWD)
+	var crowd := s.court.story(CROWD)
 	for stage: String in ["gap_again", "sermons"]:
 		crowd.stage = stage
 		var help := __words(__story(s, CROWD).help)

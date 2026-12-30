@@ -357,17 +357,15 @@ static func lapse(state: GameState, id: String, revision: int, unit: String, rea
 ## newer task ends or changes kind.
 static func current(state: GameState, code: String) -> ArmyTask:
 	var owner: ArmyTask = null
-	var newest: Array[int] = []
+	var newest := 0
 	for task in state.army.army_tasks:
 		var member: ArmyTask.Member = task.units.get(code)
 		if member == null or member.received_revision <= 0 or member.released:
 			continue
-		var given := task.numbered(member.received_revision)
-		# older saves have revisions with no sequence: their days and their tasks' numbers tell them apart
-		var age: Array[int] = [given.sequence, given.issued_day, task.id.trim_prefix("AT").to_int()]
-		if owner == null or age > newest:
+		var sequence := task.numbered(member.received_revision).sequence
+		if owner == null or sequence > newest:
 			owner = task
-			newest = age
+			newest = sequence
 	return owner
 
 

@@ -114,7 +114,7 @@ func test_the_seal_shows_who_waits_until_the_council_is_entered() -> void:
 	session.run(&"next_tick")
 	if session.kernel.state.pending_event != null:
 		session.run(&"apply_event_choice", [session.kernel.state.pending_event.choices[0].choice_id])
-	session.fixture(func(s: GameState) -> void: s.debate = null)   # a quarrel over the answer would wait on past this
+	session.fixture(func(s: GameState) -> void: s.court.close_debate())   # a quarrel over the answer would wait on past this
 	var waiting := ConversationBeats.waiting(session.kernel.current_report, session.kernel)
 	gut.p("waiting at tick %d: %s" % [session.kernel.state.tick, waiting])
 	assert_false(waiting.is_empty(), "some month brings a minister with a matter")
@@ -255,7 +255,7 @@ func test_somebody_there_tells_his_own_scene() -> void:
 	var court := _court(r)
 	await wait_process_frames(2)
 	session.fixture(func(st: GameState) -> void:
-		st.heard_all = true
+		st.court.hear([], true)
 		st.pending_event = PendingEvent.of("c0_34t"))
 	assert_eq(ConversationBeats.event_presenter(session.kernel), "char_duke_tomas")
 	var seal := court.council_handle() as WaxSeal

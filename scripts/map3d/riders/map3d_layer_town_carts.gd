@@ -177,7 +177,7 @@ func __scale() -> float:
 		_carts.append(__made())
 	var repo := ctx.repo
 	var ref_m := Map3DGeometry.distance_for_bar(repo, ctx.meta, LookTables.number("map3d_zoom_start_scale"), cam.view_size.y)
-	return Map3DUnits.scale_for(repo, LookTables.number("map3d_fov_deg"), cam.view_size.y, ref_m, _height_m,
+	return Map3DUnits.scale_for(LookTables.number("map3d_fov_deg"), cam.view_size.y, ref_m, _height_m,
 		LookTables.all().courier_figure(KIND).size * LookTables.number("map3d_piece_size"))
 
 
@@ -194,7 +194,7 @@ func __draw(cart: Cart, trip: Map3DTownTrip, stand: Map3DTownTrip.Stand) -> void
 		return
 	var k := __scale()
 	var yaw := Map3DUnits.yaw_for(stand.heading, Vector2.ZERO, stand.at)
-	var sit := Map3DUnits.seat_at(ctx.repo, ctx.height_at, stand.at, _extent, yaw, k)
+	var sit := Map3DUnits.seat_at(ctx.height_at, stand.at, _extent, yaw, k)
 	var fresh := not cart.node.visible
 	cart.node.visible = true
 	cart.node.transform = Transform3D((Basis(Quaternion(Vector3.UP, sit.up)) * Basis(Vector3.UP, yaw)).scaled(Vector3(k, k, k)),

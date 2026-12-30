@@ -194,7 +194,7 @@ static func snapshot(repo: DataRepository, state: GameState, battle_id: int) -> 
 				record.equipment.append(gear)
 	for news in battle.book.report_events:
 		record.news.append(news.clone() as BattleNews)
-	for event in state.battle_events:
+	for event in state.battle.battle_events:
 		if event.battle_id == battle_id:
 			record.choices.append(event.clone() as BattleEvent)
 	for change in battle.book.family_changes:
