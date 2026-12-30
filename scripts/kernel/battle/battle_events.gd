@@ -453,17 +453,8 @@ static func _consume_reinforcement(battle: Battle, unit: String) -> void:
 		battle.happenings.event_reinforcements_consumed.append(unit)
 
 
-## Called as the king hears of the battle (BattleLetters). Payload stays frozen.
-static func receive_report(state: GameState, payload: KingReport) -> void:
-	var key := "%d:%d" % [payload.battle_id, payload.day]
-	for prior in state.battle_reports:
-		if prior.key == key:
-			return
-	var received := payload.clone() as KingReport
-	received.key = key
-	received.received_day = state.absolute_day()
-	received.keep("received_day")
-	state.battle_reports.append(received)
-	for token in payload.event_tokens:
+## The king has heard of the events `tokens` today, with the report of their battle.
+static func note_received(state: GameState, tokens: Array[String]) -> void:
+	for token in tokens:
 		if BattleEvent.find(state, token) != null:
 			state.battle.event_to_write(token).received_day = state.absolute_day()

@@ -2,9 +2,9 @@ class_name BattleLetters
 extends RefCounted
 ## When a battle writes to the player, and what each letter covers. It writes on the day it begins, a
 ## day one of its units breaks or leaves it with its march given up, and the day it ends. What happens between is held in
-## `GameState.battle_untold` (battle id -> the news of those days) and told in the next letter, so
+## `LettersData.battle_untold` (battle id -> the news of those days) and told in the next letter, so
 ## nothing is lost and nothing is told twice.
-## The report of each day is filed all the same (`GameState.battle_reports`, what he knows of his
+## The report of each day is filed all the same (`LettersData.battle_reports`, what he knows of his
 ## units): only the letter waits.
 
 ## The news that makes no letter by itself. Any other does: a battle's start and end, a unit that breaks.
@@ -73,8 +73,8 @@ static func __file_battle(repo: DataRepository, state: GameState, id: int, today
 		letter.battle = Missive.Fought.of_report(report)
 		MissiveLog.add(repo, state, letter)
 	else:
-		state.battle_untold[str(id)] = BattleNews.Untold.new(held + fold(today))
-	BattleEvents.receive_report(state, report)
+		state.letters.hold_news(id, held + fold(today))
+	BattleReports.receive(state, report)
 
 
 static func __report(repo: DataRepository, state: GameState, id: int, battles: Array[BattleNews], others: Besides) -> KingReport:
@@ -148,21 +148,21 @@ static func __is_bound_for(repo: DataRepository, entry: Regiment, at: Vector2i) 
 ## What was held for battle `id` and for the battles merged into it, oldest battle first; it is no
 ## longer held.
 static func __take_held(state: GameState, id: int) -> Array[BattleNews]:
-	var held := state.battle_untold
+	var held := state.letters.battle_untold
 	var keys: Array = held.keys().filter(func(key: String) -> bool: return Battle.canonical(state, int(key)) == id)
 	keys.sort_custom(func(a: String, b: String) -> bool: return int(a) < int(b))
 	var out: Array[BattleNews] = []
 	for key: String in keys:
 		out.append_array(held[key].news)
-		held.erase(key)
+		state.letters.drop_news(int(key))
 	return out
 
 
 ## A battle that is gone writes no more.
 static func __forget_ended(state: GameState) -> void:
-	for key: String in state.battle_untold.keys():
+	for key: String in state.letters.battle_untold.keys():
 		if Battle.by_id(state, Battle.canonical(state, int(key))) == null:
-			state.battle_untold.erase(key)
+			state.letters.drop_news(int(key))
 
 
 ## Copies of `battles` with their rounds made one: the days from `from_round` to `round`, each unit's dead,
