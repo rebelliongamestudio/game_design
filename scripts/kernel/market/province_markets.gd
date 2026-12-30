@@ -2,8 +2,9 @@ class_name ProvinceMarkets
 extends RefCounted
 ## The month of the markets (state.market): every province of the crown's realm has one, and no other province has.
 ## In a month a market gets its share of the province's rent, the province's people eat of it at the price of the
-## month past, and the price of each pool takes its step towards what the stock then asks (MarketPrice). It moves
-## nothing but the markets. Units and prices as MarketPrice has them; provinces are walked by code.
+## month past, goods go between neighbours from the cheap to the dear (MarketTrade), and the price of each pool takes
+## its step towards what the stock then asks (MarketPrice). It moves nothing but the markets. Units and prices as
+## MarketPrice has them; provinces are walked by code.
 
 
 ## What a month did in one province's market, the units by pool (GoodWorth.POOLS). Not saved.
@@ -26,15 +27,16 @@ static func open_reign(repo: DataRepository, state: GameState) -> void:
 		__open(repo, state, code, int(repo.bal("market_open_cover")))
 
 
-## A month of every market: province code -> what it did there. `_besieged`: the towns under siege, which the caller
+## A month of every market: province code -> what it did there. `besieged`: the towns under siege, which the caller
 ## hands in.
-static func settle_month(repo: DataRepository, state: GameState, _besieged: Array[String]) -> Dictionary[String, Month]:
+static func settle_month(repo: DataRepository, state: GameState, besieged: Array[String]) -> Dictionary[String, Month]:
 	var provinces := __realm_provinces(repo, state)
 	__follow_the_realm(repo, state, provinces)
 	var months: Dictionary[String, Month] = {}
 	for code: String in provinces:
 		months[code] = __make_and_eat(repo, state, code)
-	for code: String in provinces:   # once every province has made and eaten
+	MarketTrade.settle(repo, state, besieged, months)   # once every province has made and eaten
+	for code: String in provinces:   # once the goods have gone where they go
 		__step_prices(repo, state, code)
 	return months
 

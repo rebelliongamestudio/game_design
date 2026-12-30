@@ -58,3 +58,7 @@ market_demand_answer,300,"ECONOMY (tune): per mille of the need that is not eate
 market_share_civil,3425,"ECONOMY (tune): per mille of a province's rent of civil goods; what its residents keep and bring on its market in a month (ProvinceMarkets)"
 market_share_strategic,1000,"ECONOMY (tune): per mille of a province's rent of strategic goods; what comes on the shelf of its market in a month"
 market_open_cover,4000,"ECONOMY (tune): per mille of a month; the months of need, of both pools, that a market holds as a reign begins"
+market_rounds,4,"ECONOMY: the trips a month in which goods go between provinces that touch (MarketTrade)"
+market_road_permille,1000,"ECONOMY (tune): per mille of the smaller neighbour's monthly need of a pool; the most of it that a road carries in a month"
+market_haul_civil,50,"ECONOMY (tune): per mille of the base price; what a trip of civil goods costs, so that a smaller difference of price moves none"
+market_haul_strategic,25,"ECONOMY (tune): per mille of the base price; what a trip of strategic goods costs"

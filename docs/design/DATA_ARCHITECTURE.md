@@ -110,7 +110,7 @@ erDiagram
 
 每个字段是什么，写在 `game_state.gd` 里字段的上方；一条记录有哪些字段，写在记录的类里。只存和地图包不一样的部分、记录怎么写、哪些表是记录，见 `KERNEL_INTERNALS.md` §3、§4。
 
-各省的市场在 `state.market`（`MarketData`）：按省代码一条 `ProvinceMarket`，记着民用物资和战略物资各自的存量（单位）和价格（基价的千分数）。需求、价格和走价的算法在 `scripts/kernel/market/market_price.gd`，开市、撤市和一个月里的产出、消费与走价在 `scripts/kernel/market/province_markets.gd`，数值在 `data/economy/balance.csv` 的 `market_*`。
+各省的市场在 `state.market`（`MarketData`）：按省代码一条 `ProvinceMarket`，记着民用物资和战略物资各自的存量（单位）和价格（基价的千分数）。需求、价格和走价的算法在 `scripts/kernel/market/market_price.gd`，开市、撤市和一个月里的产出、消费与走价在 `scripts/kernel/market/province_markets.gd`，相邻省份之间货物从贱处运往贵处在 `scripts/kernel/market/market_trade.gd`，数值在 `data/economy/balance.csv` 的 `market_*`。
 
 模型的回答只有三种东西能动状态：校验过的命令、截过幅度的语气、`data/realm/world_schema.csv` 列出的世界字段（不变量 1、2）。其余的它都改不了。货物（粮和物资）在给模型的提示里和模型的回答里按车计，`ResponseValidator` 在截幅度之前换回单位（[role_player.md](role_player.md)）。
 
