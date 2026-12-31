@@ -60,7 +60,7 @@ func _stock(s: GameState, crown: int, lord: int, house: int) -> void:
 
 
 func _fall(s: GameState) -> void:
-	HostSieges.settle_day(repo, s, Play.storm_won(repo, s, town))
+	Play.sieges_day(repo, s, Play.storm_won(repo, s, town))
 	assert_true(s.land.occupation_of(town) != null, "the town is taken")
 
 
@@ -295,7 +295,7 @@ func test_a_town_the_crown_storms_back_returns_what_is_left() -> void:
 	s.land.occupation_to_write(town).put_stores(700)
 	Play.place(repo, s, crown_unit, Play.town_m(repo, town), ArmySystem.ORDER_GARRISON)
 	SiegeOpening.open_units(repo, s, town, repo.resolve_realm("player_realm"), [crown_unit], "task_test")
-	HostSieges.settle_day(repo, s, Play.storm_won(repo, s, town))
+	Play.sieges_day(repo, s, Play.storm_won(repo, s, town))
 	assert_false(s.land.occupation_of(town) != null, "the crown's again")
 	assert_eq(TownStores.stock_of(s, town).to_dict(), {"crown": 700, "lord": 0, "house": 0})
 	_assert_metrics_are_the_towns(s)

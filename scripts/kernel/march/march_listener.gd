@@ -1,6 +1,7 @@
 class_name MarchListener
 extends NewsListener
-## What the march hears of (NewsRegister): a regiment whose orders have lapsed is sent nothing more (SupplyLines).
+## What the march hears of (NewsRegister): a regiment whose orders have lapsed is sent nothing more
+## (SupplyLines) and goes nowhere for a task any more (ArmyRoute).
 
 const NAME := "march"
 
@@ -11,6 +12,8 @@ func subject() -> String:
 
 func wake(repo: DataRepository, state: GameState, news: News) -> void:
 	if news is OrdersLapsed:
-		SupplyLines._retire(state, (news as OrdersLapsed).code)
+		var code := (news as OrdersLapsed).code
+		SupplyLines._retire(state, code)
+		ArmyRoute.end_errand(state, code)
 	else:
 		super(repo, state, news)

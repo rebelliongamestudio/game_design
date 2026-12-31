@@ -21,10 +21,8 @@ static func open() -> void:
 static func table() -> NewsTable:
 	const ON_TURN := NewsTable.ON_TURN
 	const WAKE := NewsTable.WAKE
-	return NewsTable.new([MarchListener, PostListener, BattleListener, RegimentsListener, EnemyListener, CouncilListener, LettersListener,
+	return NewsTable.new([MarchListener, PostListener, BattleListener, RegimentsListener, SiegeListener, EnemyListener, CouncilListener, LettersListener,
 			OutsideListener], {
-		# The tasks also have the march halt it where it was travelling for one (ArmyTasks.release), until the march does
-		# that as it hears of it (#2207).
 		OrdersLapsed: {MarchListener: WAKE, BattleListener: WAKE, RegimentsListener: WAKE},
 		DevelopmentTierMoved: {CouncilListener: WAKE},
 		TownFell: {CouncilListener: WAKE},
@@ -45,5 +43,6 @@ static func table() -> NewsTable:
 		SiegeTold: {LettersListener: ON_TURN, OutsideListener: ON_TURN},
 		RaidBegun: {LettersListener: ON_TURN, OutsideListener: ON_TURN},
 		SpoilsPaid: {LettersListener: ON_TURN, OutsideListener: ON_TURN},
+		FoughtAtTown: {SiegeListener: ON_TURN},
 		BattleOver: {CouncilListener: ON_TURN, LettersListener: ON_TURN, OutsideListener: ON_TURN},
 	})

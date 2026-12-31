@@ -172,7 +172,7 @@ func test_a_storm_breaks_an_outer_camp_before_the_town_behind_it() -> void:
 	assert_eq(BattleContacts.town_contact(repo, s, town, first), "", "the attacker has not reached the town's actual defences")
 	_only_tier("defender_routed")
 	assert_eq(BattleDay._settle_day(repo, s), [] as Array[BattleNews], "camp and column stay apart until a storm is owed")
-	HostSieges.settle_day(repo, s, [])
+	HostSieges.settle_day(repo, s)
 	SiegeOpening.ensure_for(repo, s, host)._arm_assault(true)
 	SiegeOpening.ensure_for(repo, s, host)._owe_assault(true)
 	s.day += 1

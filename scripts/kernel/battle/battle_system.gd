@@ -341,9 +341,12 @@ static func __finish_round(repo: DataRepository, state: GameState, b: Battle, le
 	var broke: Array[BattleNews] = []
 	__settle_breaks(repo, state, b, broke, __routed(repo, pending))
 	left.append_array(BattleRetreat._exits(repo, state, b, __own_odds(pending)))
-	events.append(BattleNews.Round.of(b, pending, n, results, left))
+	var fought := BattleNews.Round.of(b, pending, n, results, left)
+	events.append(fought)
 	events.append_array(broke)
 	__strike_leavers(repo, state, b, on_their_way, events)
+	if fought.field.town != "":
+		NewsBus.post(repo, state, FoughtAtTown.of(fought))
 	if __emptied(repo, state, b, events, left):
 		return {"ended": true}
 	if BattleBreak._draw_due(repo, state, b):
@@ -428,8 +431,11 @@ static func _settle_defeated_holders(repo: DataRepository, state: GameState, bat
 
 ## The end of a storm whose men have no food left to attack (SiegeStorm).
 const NO_FOOD := "no_food"
+## The end of a battle that is not fought out: its town fell to a side, or there is no more to fight for.
+const TOWN_FALLEN := "town_fallen"
+const CALLED_OFF := "called_off"
 ## A battle's end, by its code: the key of its words.
-const _ENDS := {"town_fallen": "army.warrant.end.town_fallen", "called_off": "army.warrant.end.called_off",
+const _ENDS := {TOWN_FALLEN: "army.warrant.end.town_fallen", CALLED_OFF: "army.warrant.end.called_off",
 	"rout_attacker": "army.warrant.end.rout_attacker", "rout_defender": "army.warrant.end.rout_defender",
 	"emptied": "army.warrant.end.emptied", "withdrawn": "army.warrant.end.withdrawn",
 	NO_FOOD: "army.warrant.end.no_food", SmallForceFate.BROKE_OUT: "army.warrant.end.broke_out",
@@ -514,6 +520,8 @@ static func close(repo: DataRepository, state: GameState, b: Battle, why: String
 	BattleReport._note(b, events)
 	BattleReport._close_book(repo, state, b.id)
 	NewsBus.post(repo, state, BattleOver._of(end))
+	if b.town != "" and not why in [TOWN_FALLEN, CALLED_OFF]:
+		NewsBus.post(repo, state, FoughtAtTown.of(end))
 
 
 ## A round's outcome in words (battle_outcomes.csv's tier), the code for one the table does not hold.

@@ -46,7 +46,7 @@ func _taken() -> GameState:
 	HostIntent.turn(repo, s, main, EnemyHost.MODE_SIEGE, "test")
 	s.force.hosts[main].aim(EnemyHost.KIND_TOWN, town)
 	EnemyHostMarch._ensure_deployments(repo, s)
-	HostSieges.settle_day(repo, s, Play.storm_won(repo, s, String(s.force.hosts[main].target_id)))
+	Play.sieges_day(repo, s, Play.storm_won(repo, s, String(s.force.hosts[main].target_id)))
 	assert_eq(s.force.hosts[main].mode, EnemyHost.MODE_HOLD, "the town is taken")
 	return s
 
@@ -121,7 +121,7 @@ func test_a_beaten_garrison_gives_the_town_back_and_the_host_goes_on() -> void:
 	for c: String in EnemyHost.regiments_of(s, garrison):
 		Regiment.edit_of(s, c).tie.disengaging = 1
 	EnemyAi.step_day(repo, s)
-	HostSieges.settle_day(repo, s, [])
+	HostSieges.settle_day(repo, s)
 	assert_eq(s.force.hosts[garrison].mode, EnemyHost.MODE_RETREAT)
 	assert_false(s.land.occupation_of(town) != null, "the crown has its town again")
 	assert_eq(s.force.hosts[main].mode, EnemyHost.MODE_ADVANCE)
@@ -137,7 +137,7 @@ func test_a_loaded_garrison_is_still_its_hosts() -> void:
 	for c: String in EnemyHost.regiments_of(s, garrison):
 		Regiment.edit_of(s, c).tie.disengaging = 1
 	EnemyAi.step_day(repo, s)
-	HostSieges.settle_day(repo, s, [])
+	HostSieges.settle_day(repo, s)
 	assert_false(s.land.occupation_of(town) != null, "beaten after the load, it gives the town back")
 
 

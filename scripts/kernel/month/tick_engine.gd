@@ -309,7 +309,7 @@ func _resolve_phase(state: GameState, phase: String, in_parts := false) -> Progr
 			if not asked.is_empty():
 				DayResolution.edit_of(state).pending_decision = asked
 				return Progress.new(Progress.BLOCKED, asked)
-			HostSieges.settle_day(data, state, day_battles)
+			HostSieges.settle_day(data, state)
 		"RAIDS":
 			takings = RaidSystem.settle_day(data, state)
 			# a raiding host that has left the crown's land leaves its beat
