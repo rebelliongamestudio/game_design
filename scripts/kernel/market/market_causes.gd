@@ -1,14 +1,14 @@
 class_name MarketCauses
 extends RefCounted
 ## Why a price is what it is. Each shelf of a province's market (MarketShelf.causes) keeps what has moved its stock
-## of late, in units, more goods positive, under a code of CODES: `fields` what the hazards took of its own rent,
+## of late, in thousandths of a unit, more goods positive, under a code of CODES: `fields` what the hazards took of its own rent,
 ## `hands` what its hands turn over what comes with them at rest, `trade` what came in over the roads less what went,
 ## `thrift` what the price holds back of the need (less than nothing where it has more eaten), `law` what the laws
 ## take off what would be eaten, `king` and `army` what the crown and its army put on the market or take off it
 ## (note). Each month every cause is first kept at market_cause_kept per mille (data/economy/balance.csv), then gets
 ## the month's units.
 ##
-## What a price stands over or under the base is told in lines (of). A cause's units are worth what they move the
+## What a price stands over or under the base is told in lines (of). A cause's goods are worth what they move the
 ## cover, at the slope of the price line on the side of the normal cover where the stock now lies. The line LAND is
 ## what is left of the price that the stock asks: what this land has long made and eaten. The line STEP is what the
 ## posted price has still to go, a price moving one step a month. Units and prices as MarketPrice has them.
@@ -33,6 +33,7 @@ class Line extends RefCounted:
 ## leaves the list, which is in the order of CODES. `shelf` is of a market taken to be written
 ## (MarketData.market_to_write).
 static func note(shelf: MarketShelf, cause: String, brought: int) -> void:
+	assert(cause in CODES, "no such cause of a price: " + cause)
 	if brought == 0:
 		return
 	var at := 0
@@ -42,16 +43,17 @@ static func note(shelf: MarketShelf, cause: String, brought: int) -> void:
 		var added := MarketCause.new()
 		added.code = cause
 		shelf.causes.insert(at, added)
-	shelf.causes[at].units += brought
-	if shelf.causes[at].units == 0:
+	shelf.causes[at].thousandths += brought * 1000
+	if shelf.causes[at].thousandths == 0:
 		shelf.causes.remove_at(at)
 
 
-## The units that `shelf` keeps under `cause`.
+## The whole units that `shelf` keeps under `cause`, what is less than one left out.
 static func units(shelf: MarketShelf, cause: String) -> int:
 	for held in shelf.causes:
 		if held.code == cause:
-			return held.units
+			@warning_ignore("integer_division")  # whole units, towards nothing from either side
+			return held.thousandths / 1000
 	return 0
 
 
@@ -87,7 +89,8 @@ static func of(repo: DataRepository, state: GameState, code: String, pool: Strin
 	var weight := 0
 	var weights := __weights(repo, state, code, pool)
 	for province: String in weights:
-		var need := ProvinceMarkets.need_of(repo, state, province, pool)
+		# the realm's weights are its provinces' needs already
+		var need := weights[province] if code == "" else ProvinceMarkets.need_of(repo, state, province, pool)
 		if need == 0:
 			continue
 		var shelf := state.market.provinces[province].shelf(pool)
@@ -104,9 +107,9 @@ static func of(repo: DataRepository, state: GameState, code: String, pool: Strin
 
 static func __fade(shelf: MarketShelf, kept: int) -> void:
 	for i in range(shelf.causes.size() - 1, -1, -1):
-		@warning_ignore("integer_division")  # whole units, towards nothing from either side
-		shelf.causes[i].units = shelf.causes[i].units * kept / 1000
-		if shelf.causes[i].units == 0:
+		@warning_ignore("integer_division")  # whole thousandths, towards nothing from either side
+		shelf.causes[i].thousandths = shelf.causes[i].thousandths * kept / 1000
+		if shelf.causes[i].thousandths == 0:
 			shelf.causes.remove_at(i)
 
 
@@ -143,7 +146,7 @@ static func __per_mille(repo: DataRepository, shelf: MarketShelf, need: int) -> 
 	var land := asked - ProvinceMarket.BASE_PRICE
 	for held in shelf.causes:
 		@warning_ignore("integer_division")  # whole per mille, the products first; LAND takes what is left
-		out[held.code] = -held.units * 1000 * slope / (need * normal)
+		out[held.code] = -held.thousandths * slope / (need * normal)
 		land -= out[held.code]
 	out[LAND] = land
 	out[STEP] = shelf.price - asked

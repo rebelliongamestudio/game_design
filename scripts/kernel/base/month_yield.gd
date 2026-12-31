@@ -1,8 +1,9 @@
 class_name MonthYield
 extends RefCounted
 ## What a month brings, in whole gold: the tax, the strategic goods and the civil goods of a
-## province, of the realm, or of one purse's share of it (RealmEconomy); and what of the goods of each pool the
-## hazards took, which it would have brought besides (ManorEconomy.line_of). Derived, not saved.
+## province, of the realm, or of one purse's share of it (RealmEconomy). A province's and the realm's months also
+## carry what of the goods of each pool the hazards took, which they would have brought besides
+## (ManorEconomy.line_of); in a purse's share and a town's month those two stay 0. Derived, not saved.
 
 var tax := 0
 var strategic := 0

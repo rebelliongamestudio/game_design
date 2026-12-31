@@ -4,7 +4,8 @@ extends SubjectData
 
 ## A province's code -> its market.
 var provinces: Dictionary[String, ProvinceMarket] = {}
-## The roads that something went over in the last month, in the order MarketTrade walks them.
+## The roads that something went over in the last month, in the order MarketTrade walks them. A road's units are
+## the net of the month, what went one way less what went the other.
 var roads: Array[MarketRoad] = []
 
 

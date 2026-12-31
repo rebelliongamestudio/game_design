@@ -84,8 +84,8 @@ static func road_tax(repo: DataRepository, state: GameState, cell: int, people: 
 
 
 ## The manor's month: {people, tax, tariff, road, strategic, civil, lost_strategic, lost_civil, units, fed}
-## — `lost_*` is the gold's worth of each pool that hazards take from the chief good; `fed` is building code -> {good: own units eaten} for each working
-## input building, `units` what is left after it ate.
+## — `lost_*` is the gold's worth of each pool that hazards take from the chief good; `fed` is building code ->
+## {good: own units eaten} for each working input building, `units` what is left after it ate.
 ## `tax` INCLUDES the tariff and what the province's road adds to a manor of the crown
 ## (both are also given on their own for the card). tariff = round(town goods' gold x
 ## tariff_rate x tariff_per_sales_tax / 100); a town's lines are the pack's

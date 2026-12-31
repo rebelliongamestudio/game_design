@@ -58,9 +58,9 @@ func __lines(code: String, pool: String) -> Array:
 		return [line.cause, line.gold])
 
 
-## The causes a shelf holds as [code, units] each, in the order of its list.
+## The causes a shelf holds as [code, thousandths of a unit] each, in the order of its list.
 static func __held(shelf: MarketShelf) -> Array:
-	return shelf.causes.map(func(cause: MarketCause) -> Array: return [cause.code, cause.units])
+	return shelf.causes.map(func(cause: MarketCause) -> Array: return [cause.code, cause.thousandths])
 
 
 func __sum(code: String, pool: String) -> int:
@@ -89,10 +89,10 @@ func test_a_cause_enters_at_its_place_and_leaves_at_nothing() -> void:
 	MarketCauses.note(shelf, "fields", -3)
 	MarketCauses.note(shelf, "trade", 2)
 	MarketCauses.note(shelf, "hands", 0)
-	assert_eq(__held(shelf), [["fields", -3], ["trade", 2], ["king", 5]])
+	assert_eq(__held(shelf), [["fields", -3000], ["trade", 2000], ["king", 5000]])
 	MarketCauses.note(shelf, "trade", -2)
 	MarketCauses.note(shelf, "king", 1)
-	assert_eq(__held(shelf), [["fields", -3], ["king", 6]])
+	assert_eq(__held(shelf), [["fields", -3000], ["king", 6000]])
 	assert_eq([MarketCauses.units(shelf, "king"), MarketCauses.units(shelf, "army")], [6, 0])
 
 
@@ -104,9 +104,18 @@ func test_an_old_cause_fades() -> void:
 	assert_eq(MarketCauses.units(state.market.provinces[code].civil, "king"), 1000 * kept / 1000)
 	__play(11)
 	assert_between(MarketCauses.units(state.market.provinces[code].civil, "king"), 1, 79)
-	__play(24)
+	__play(60)
 	assert_false(state.market.provinces[code].civil.causes.any(func(c: MarketCause) -> bool: return c.code == "king"),
 		"faded to nothing, it leaves the list")
+
+
+## What is small against the fading still adds up: a unit a month stands at what a fifth of it lost each month leaves.
+func test_a_unit_a_month_does_not_vanish() -> void:
+	var code := __province()
+	for i in 40:
+		__play(1)
+		MarketCauses.note(__shelf(code, "civil"), "king", 1)
+	assert_between(MarketCauses.units(state.market.provinces[code].civil, "king"), 4, 5)
 
 
 ## Units, more goods positive: the hazards' share of the fields, what the hands turn, what goes by the roads, what

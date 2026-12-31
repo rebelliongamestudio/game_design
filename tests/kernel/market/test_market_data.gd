@@ -74,8 +74,8 @@ func test_a_save_gives_the_markets_back() -> void:
 	assert_eq(loaded.market.provinces.keys(), ["p"])
 	assert_eq(__shelves(loaded.market.provinces["p"]), [[840, 1100, 1000], [20, 1000, 950]])
 	assert_eq(loaded.market.provinces["p"].hands, 1150)
-	assert_eq(loaded.market.provinces["p"].civil.causes.map(func(c: MarketCause) -> Array: return [c.code, c.units]),
-		[["fields", -30], ["king", 5]])
+	assert_eq(loaded.market.provinces["p"].civil.causes.map(func(c: MarketCause) -> Array: return [c.code, c.thousandths]),
+		[["fields", -30_000], ["king", 5000]])
 	var back := loaded.market.roads[0]
 	assert_eq([back.first, back.second, back.units("civil"), back.units("strategic")], ["p", "q", -7, 2])
 	assert_eq(loaded.to_dict(), state.to_dict())
