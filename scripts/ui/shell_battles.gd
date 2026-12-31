@@ -571,7 +571,7 @@ func on_order(code: String, id: int, kind: String) -> void:
 
 ## The kernel's `decision` event: the clock has already stopped for it (the session
 ## holds it, and a hold forgets the banked time); the encounter is redrawn.
-func on_decision_changed(_decision: KingQuestion) -> void:
+func on_decision_changed(_decision: KingQuestion = null) -> void:   # an event with nothing to tell hands nothing over
 	refresh_encounter()
 
 
