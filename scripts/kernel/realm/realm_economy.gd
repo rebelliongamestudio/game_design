@@ -322,15 +322,7 @@ static func realm(repo: DataRepository, state: GameState) -> RealmMonth:
 	for code: String in codes:
 		if not c.province_range.has(code):
 			continue
-		province(repo, state, code)
-		var p := MonthYield.new()
-		var r: Array = c.province_range[code]
-		for i in range(int(r[0]), int(r[1])):
-			if MapManors.foe_town_of(repo, state, c.cells[i]) != "":
-				continue
-			var family := MapManors.owner_of(repo, state, c.cells[i])
-			out.tax_by_house[family] = out.tax_by_house.get(family, 0) + c.tax[i]
-			p.add(MonthYield.new(c.tax[i], c.strategic[i], c.civil[i], c.lost_strategic[i], c.lost_civil[i]))
+		var p := province_rent(repo, state, code, out.tax_by_house)
 		out.provinces[code] = p
 		out.whole.add(p)
 		if code in mine:
@@ -344,7 +336,26 @@ static func realm(repo: DataRepository, state: GameState) -> RealmMonth:
 	c.realm_sig = sig
 	return out
 
-## What a province of the realm gives it this month: all its manors make but what a foe holds of them.
+## The rent of the province `code` this month: all its manors make but what a foe holds of them, their tax told in
+## `tax_by_house` by the house that holds each. One province's part of realm(), for who asks them one at a time.
+static func province_rent(repo: DataRepository, state: GameState, code: String,
+		tax_by_house: Dictionary[String, int] = {}) -> MonthYield:
+	var out := MonthYield.new()
+	var c := layout(repo, state)
+	if not c.province_range.has(code):
+		return out
+	province(repo, state, code)
+	var r: Array = c.province_range[code]
+	for i in range(int(r[0]), int(r[1])):
+		if MapManors.foe_town_of(repo, state, c.cells[i]) != "":
+			continue
+		var family := MapManors.owner_of(repo, state, c.cells[i])
+		tax_by_house[family] = tax_by_house.get(family, 0) + c.tax[i]
+		out.add(MonthYield.new(c.tax[i], c.strategic[i], c.civil[i], c.lost_strategic[i], c.lost_civil[i]))
+	return out
+
+
+## What a province of the realm gives it this month (province_rent), as realm() keeps it.
 static func realm_province(repo: DataRepository, state: GameState, code: String) -> MonthYield:
 	return realm(repo, state).provinces.get(code, MonthYield.new())
 

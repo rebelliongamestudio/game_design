@@ -70,8 +70,9 @@ static func settle_month(repo: DataRepository, shelf: MarketShelf, month: Provin
 
 ## The gold a cart of `pool` fetches on the market of province `code`; for "" over the realm, the mean of its
 ## provinces' prices by their needs. To the nearest whole, a half up; 0 where there is no market, or nobody to need it.
-static func gold_a_cart(repo: DataRepository, state: GameState, code: String, pool: String) -> int:
-	var priced := ProvinceMarkets._priced(repo, state, code, pool)
+## With `before`, what it fetched a month ago (ProvinceMarkets._priced).
+static func gold_a_cart(repo: DataRepository, state: GameState, code: String, pool: String, before := false) -> int:
+	var priced := ProvinceMarkets._priced(repo, state, code, pool, before)
 	return 0 if priced[1] == 0 else __gold(GoodsFigure.units_a_cart(pool, repo), priced[0], priced[1])
 
 

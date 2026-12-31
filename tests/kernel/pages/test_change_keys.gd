@@ -143,6 +143,34 @@ func test_with_no_reign_they_stand() -> void:
 	assert_eq(PeopleAnswers.new(repo, __now).fates_key(), 0)
 	assert_eq(SightAnswers.new(repo, __now).enemy_roads_key(), 0)
 	assert_eq(LandAnswers.new(repo, __now).weather_key(), 0)
+	assert_eq(MarketAnswers.new(repo, __now).key(), 0)
+
+
+## Everything an answer about the markets reads, and what makes a lever on a price legal or affordable.
+func test_the_markets() -> void:
+	var here := func() -> String: return state.land.provinces_of(mine)[0]
+	__turns(func() -> Variant: return MarketAnswers.new(repo, __now).key(), {
+		"a price": func() -> void: state.market.market_to_write(here.call()).shelf("civil").price += 10,
+		"a stock": func() -> void: state.market.market_to_write(here.call()).shelf("strategic").stock += 1,
+		"the factor's barns": func() -> void: GoodsFactor.take_in(state, "civil", 100),
+		"the roads of the month": func() -> void: state.market.keep_roads([]),
+		"the month": func() -> void: state.tick += 1,
+		"a law a province follows": func() -> void: LawsHeld.follow(state, LawsHeld.PROVINCE_PREFIX + here.call(), "tariff_rate", LawVersion.new("9", 5)),
+		"a decree": func() -> void: state.country.decree("grain_ration", LawDecree.new()),
+		"a hazard": func() -> void: Hazards.add(state, "x", "Plague", "x", [], 1, 9, "test"),
+		"the people": func() -> void: state.land.set_people(here.call(), "rural_population", 7),
+		"a road built": func() -> void: state.land.build_road(here.call(), state.tick),
+		"a province": __give_a_province,
+		"a manor": __move_a_manor,
+		"a town taken": __take_a_town,
+		"the crown's goods": func() -> void: state.realm.set_figure("grain", 3.0),
+		"the treasury": func() -> void: state.realm.set_figure("treasury", 3.0),
+		"the king's own purse": func() -> void: state.realm.set_figure("lord_gold", 3.0),
+		"the crown's house": func() -> void: state.family_name = "Another",
+		"where one stands": func() -> void: Regiment.edit_of(state, code).x_m += 30,
+		"a siege": func() -> void: state.siege.put("s", Siege.new()),
+		"an order that rests": func() -> void: state.orders.rest("GOODS_SELL", 9),
+	})
 
 
 ## `key` stands until one of `moves` is made and turns with each; another reign, begun alike, has another.

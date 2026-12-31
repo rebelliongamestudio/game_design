@@ -76,3 +76,4 @@ market_hands_reach,300,"ECONOMY (tune): per mille of the civil goods that come w
 market_full_cover,6000,"ECONOMY (tune): per mille of a month; a market that holds more of a pool than this takes less than all of what its own rent brings over the month's need (MarketPrice.taken)"
 market_full_end,9000,"ECONOMY (tune): per mille of a month, over market_full_cover; a market that holds this much of a pool takes nothing of its own rent over the month's need. The share taken falls by a straight line between the two"
 market_cause_kept,800,"ECONOMY (tune): per mille of what a market's shelf keeps of each cause of its stock that it still keeps a month later (MarketCauses)"
+market_lever_carts,200,"ECONOMY: carts; the most that the sale offered as a lever on a price asks (MarketLever)"

@@ -8,6 +8,9 @@ extends RefCounted
 ## step towards what the stock then asks (MarketPrice), and the hands theirs towards what the two new prices ask. It
 ## moves nothing but the markets. Units and prices as MarketPrice has them; provinces are walked by code.
 
+## The laws that reach the markets: what a province needs (need_of), and for the tariff what a trip into it costs.
+const LAWS: Array[String] = ["grain_ration", "tariff_rate"]
+
 
 ## A month in one province's market, the units by pool (GoodWorth.POOLS): what is needed in it (need_of), worked out
 ## once, and what the month did. Not saved.
@@ -84,12 +87,15 @@ static func price_at(repo: DataRepository, state: GameState, code: String, pool:
 
 ## What the price of `pool` on the market `code` is made of, as [the prices times their weights, the weights]: the
 ## price, per mille of the base, is the one over the other. A province's own market alone; for "" the mean of the
-## realm's by their needs. Both 0 where there is no market, or nobody to need the goods.
-static func _priced(repo: DataRepository, state: GameState, code: String, pool: String) -> PackedInt64Array:
+## realm's by their needs. Both 0 where there is no market, or nobody to need the goods. With `before`, the prices as
+## they stood before the last month's step (MarketShelf.before), by today's weights.
+static func _priced(repo: DataRepository, state: GameState, code: String, pool: String,
+		before := false) -> PackedInt64Array:
 	var out := PackedInt64Array([0, 0])
 	var weights := _weights(repo, state, code, pool)
 	for province: String in weights:
-		out[0] += weights[province] * state.market.provinces[province].shelf(pool).price
+		var shelf := state.market.provinces[province].shelf(pool)
+		out[0] += weights[province] * (shelf.before if before else shelf.price)
 		out[1] += weights[province]
 	return out
 
@@ -126,11 +132,14 @@ static func open_reign(repo: DataRepository, state: GameState) -> void:
 
 
 ## A month of every market: province code -> what it did there. `besieged`: the towns under siege, which the caller
-## hands in.
-static func settle_month(repo: DataRepository, state: GameState, besieged: Array[String]) -> Dictionary[String, Month]:
+## hands in. `rents`: the realm's rents of the month by province (RealmEconomy.RealmMonth.provinces), from a caller
+## that settles the same month many times over and asks them once; left out, they are asked here.
+static func settle_month(repo: DataRepository, state: GameState, besieged: Array[String],
+		rents: Dictionary[String, MonthYield] = {}) -> Dictionary[String, Month]:
 	var provinces := __realm_provinces(repo, state)
 	__follow_the_realm(repo, state, provinces)
-	var rents := RealmEconomy.realm(repo, state).provinces   # asked once: each asking reads the realm over
+	if rents.is_empty():
+		rents = RealmEconomy.realm(repo, state).provinces   # asked once: each asking reads the realm over
 	var shares: Dictionary[String, int] = {}
 	for pool: String in GoodWorth.POOLS:
 		shares[pool] = int(repo.bal("market_share_%s" % pool))

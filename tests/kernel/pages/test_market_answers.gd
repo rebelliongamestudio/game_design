@@ -97,6 +97,43 @@ func test_a_province_without_a_market_answers_nothing() -> void:
 			assert_eq([k.market.cover(code, pool), k.market.gold_a_cart(code, pool)], [0, 0], "%s %s" % [code, pool])
 
 
+func test_the_trend_is_today_s_price_less_that_of_a_month_ago() -> void:
+	var codes := __provinces()
+	__ask(k, &"fixture", [func(s: GameState) -> void:
+		for code: String in s.market.provinces.keys():
+			var shelf := s.market.market_to_write(code).shelf("civil")
+			shelf.before = 1000
+			shelf.price = 1500 if code == codes[0] else 1250])
+	assert_eq(k.market.trend(codes[0], "civil"), 10, "from 20 gold a cart to 30")
+	assert_eq(k.market.trend(codes[1], "civil"), 5)
+	assert_eq(k.market.trend("", "civil"), k.market.gold_a_cart("", "civil") - 20, "the realm, weighed alike both times")
+	assert_between(k.market.trend("", "civil"), 5, 10)
+	assert_eq(k.market.trend("nowhere", "civil"), 0)
+
+
+func test_why_a_price_is_what_it_is() -> void:
+	__ask(k, &"next_tick")
+	for code: String in ["", __provinces()[0]]:
+		var lines := k.market.why(code, "civil")
+		assert_gt(lines.size(), 0)
+		var sum := 0
+		for line: MarketCauses.Line in lines:
+			sum += line.gold
+		assert_eq(sum, k.market.gold_a_cart(code, "civil") - 20, "%s: the lines make up the price" % code)
+
+
+func test_the_roads_that_something_of_a_pool_went_over() -> void:
+	__ask(k, &"next_tick")
+	var went := k.market.roads("civil")
+	assert_gt(went.size(), 0)
+	for road: MarketRoad in went:
+		assert_ne(road.units("civil"), 0)
+	var expected := k.state.market.roads.filter(func(r: MarketRoad) -> bool: return r.units("civil") != 0)
+	assert_eq(went.size(), expected.size())
+	went[0].civil += 1000
+	assert_ne(k.market.roads("civil")[0].civil, went[0].civil, "a copy: writing it moves nothing")
+
+
 ## A seat the crown's own siege record stands before: nothing comes on any market here, so that an empty one
 ## stays empty while its roads are closed and fills while they are open.
 func test_a_besieged_seat_s_roads_are_closed_through_the_month() -> void:
