@@ -42,7 +42,7 @@ func test_each_sale_lowers_the_price() -> void:
 
 func test_a_little_sells_near_the_full_price_and_full_barns_far_under_it() -> void:
 	assert_eq(__sell(100), roundi(__full(100) * (1.0 - (1.0 - data.bal("goods_factor_least_permille") / 1000.0) * 50.0 / room)))
-	s.factor_stock.clear()
+	s.market.keep_barns("civil", 0)
 	assert_almost_eq(float(__sell(room)), __full(room) * (1000.0 + data.bal("goods_factor_least_permille")) / 2000.0, 1.0,
 		"all at once brings the middle of the first price and the last")
 
@@ -73,7 +73,7 @@ func test_the_price_comes_back_month_by_month() -> void:
 	GoodsFactor.settle_month(data, s)
 	GoodsFactor.settle_month(data, s)
 	assert_eq(GoodsFactor.price_of_hundred(data, s, "civil", 750), 75)
-	assert_true(s.factor_stock.is_empty(), "nothing is kept of a pool that is sold on")
+	assert_eq([s.market.factor_civil, s.market.factor_strategic], [0, 0], "nothing is kept of a pool that is sold on")
 
 
 ## The realm's markets sell through the same factor: no king goes from market to market for a full price.
@@ -131,7 +131,7 @@ func test_the_card_names_the_buildings_that_widen_the_market() -> void:
 func test_the_price_as_it_stands_survives_a_save() -> void:
 	__sell(1234)
 	var read := SuiteData.reloaded(s)
-	assert_eq(read.factor_stock, s.factor_stock)
+	assert_eq([read.market.factor_civil, read.market.factor_strategic], [1234, 0])
 
 
 ## What the menu says before the sale is what the sale brings, and why.

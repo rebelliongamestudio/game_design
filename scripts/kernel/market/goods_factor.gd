@@ -1,7 +1,7 @@
 class_name GoodsFactor
 extends RefCounted
 ## The factor who buys the crown's goods, one price for the whole realm: its markets sell through him.
-## What the crown sells lies in his barns (GameState.factor_stock, by pool) until he has sold it on, and the
+## What the crown sells lies in his barns (MarketData, by pool) until he has sold it on, and the
 ## fuller they are, the less he gives: from the full price with empty barns down to
 ## `goods_factor_least_permille` of it with full ones, in a straight line, and full barns take nothing
 ## more. A sale is paid along that line, so it brings the same in one order as in many. Each month he
@@ -10,7 +10,7 @@ extends RefCounted
 
 ## The gold's worth of a pool's goods he has not yet sold on.
 static func held(state: GameState, pool: String) -> int:
-	return state.factor_stock.get(pool, 0)
+	return state.market.barns_of(pool)
 
 
 ## The gold's worth of a pool's goods he sells on in a month.
@@ -83,18 +83,15 @@ static func said_of_buildings(repo: DataRepository, state: GameState) -> Diction
 
 
 static func take_in(state: GameState, pool: String, gold: int) -> void:
-	state.factor_stock[pool] = held(state, pool) + gold
+	state.market.keep_barns(pool, held(state, pool) + gold)
 
 
 ## The month's trade: he sells on, and his price rises again.
 static func settle_month(repo: DataRepository, state: GameState) -> void:
 	var sold_on := a_month(repo, state)
-	for pool: String in state.factor_stock.keys():
-		var left := held(state, pool) - sold_on
-		if left > 0:
-			state.factor_stock[pool] = left
-		else:
-			state.factor_stock.erase(pool)
+	for pool: String in GoodWorth.POOLS:
+		if held(state, pool) > 0:
+			state.market.keep_barns(pool, maxi(held(state, pool) - sold_on, 0))
 
 
 ## The share of the full price he gives with `lying` gold's worth in his barns.

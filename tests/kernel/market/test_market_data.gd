@@ -70,6 +70,8 @@ func test_a_save_gives_the_markets_back() -> void:
 	road.civil = -7
 	road.strategic = 2
 	state.market.keep_roads([road])
+	state.market.keep_barns("civil", 120)
+	state.market.keep_barns("strategic", 7)
 	var loaded := SuiteData.reloaded(state)
 	assert_eq(loaded.market.provinces.keys(), ["p"])
 	assert_eq(__shelves(loaded.market.provinces["p"]), [[840, 1100, 1000], [20, 1000, 950]])
@@ -78,6 +80,7 @@ func test_a_save_gives_the_markets_back() -> void:
 		[["fields", -30_000], ["king", 5000]])
 	var back := loaded.market.roads[0]
 	assert_eq([back.first, back.second, back.units("civil"), back.units("strategic")], ["p", "q", -7, 2])
+	assert_eq([loaded.market.barns_of("civil"), loaded.market.barns_of("strategic")], [120, 7])
 	assert_eq(loaded.to_dict(), state.to_dict())
 
 
