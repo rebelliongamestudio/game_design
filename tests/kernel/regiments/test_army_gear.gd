@@ -212,6 +212,29 @@ func test_a_regiment_abroad_buys_the_cheapest_first() -> void:
 		[100, 200, 200], "the cheapest first, ties by code, and no more than each has for sale")
 
 
+## Gold that runs short is spent in order: what each regiment's own province has, then the cheapest first, though
+## the dearer one of the first pass sells to the second pass too.
+func test_short_gold_buys_at_home_and_then_the_cheapest() -> void:
+	__a_unit_a_man()
+	var abroad := ""
+	for province: String in repo.provinces:
+		if s.land.realm_of(province) != repo.resolve_realm("player_realm") and not s.land.manors_of(province).is_empty():
+			abroad = province
+			break
+	__field(here, 500, 30)
+	__field(other, 500, 30, abroad)
+	__sells(home, 2000)
+	__sells(__elsewhere(), 200)
+	__shelf(home).price = 1500
+	__shelf(__elsewhere()).price = 700
+	var gold := CrownTrade.cost(repo, s, "strategic", home, 500) \
+		+ CrownTrade.cost(repo, s, "strategic", __elsewhere(), 200)
+	s.realm.treasury = float(ArmyPay.due_at_close(repo, s) + gold)
+	var stocks := [__stock(home), __stock(__elsewhere())]
+	ArmyGear.settle_month(repo, s, __no_besieged())
+	assert_eq([stocks[0] - __stock(home), stocks[1] - __stock(__elsewhere())], [500, 200])
+
+
 func test_a_besieged_or_held_seat_sells_the_army_nothing() -> void:
 	__a_unit_a_man()
 	__field(here, 500, 30)
@@ -236,7 +259,7 @@ func test_the_mens_pay_is_not_spent_on_gear() -> void:
 	__a_unit_a_man()
 	__field(here, 1000, 30)
 	__sells(home, 2000)
-	s.realm.treasury = float(ArmyPay.month_bill(repo, s))
+	s.realm.treasury = float(ArmyPay.due_at_close(repo, s))
 	assert_gt(s.realm.treasury, 0.0, "premise: he has men to pay")
 	var bill := int(s.realm.treasury)
 	var stock := __stock(home)
@@ -255,18 +278,49 @@ func test_what_the_treasury_holds_over_the_pay_is_spent_and_no_more() -> void:
 	__field(here, 1000, 30)
 	__sells(home, 2000)
 	var over := CrownTrade.cost(repo, s, "strategic", home, 400)
-	s.realm.treasury = float(ArmyPay.month_bill(repo, s) + over)
+	s.realm.treasury = float(ArmyPay.due_at_close(repo, s) + over)
 	var out := ArmyGear.settle_month(repo, s, __no_besieged())
-	assert_eq(int(s.realm.treasury), ArmyPay.month_bill(repo, s))
+	assert_eq(int(s.realm.treasury), ArmyPay.due_at_close(repo, s))
 	assert_eq(int(__lines(out, "world.month.gear_bought")[0].reason["params"]["goods_as_strategic_carts"]), 400)
 	assert_eq(int(__lines(out, "world.month.gear_short")[0].reason["params"]["goods_as_strategic_carts"]), 600)
+
+
+## The pay is for the days lived, not for where the men stand: an army home on the month's last days is owed for
+## its weeks abroad, and the same regiments are paid as when no gear is worn at all.
+func test_an_army_home_at_the_months_end_keeps_its_pay() -> void:
+	__field(here, 1000, 28)
+	Regiment.edit_of(s, here).house_service.pay_days.crown_home = 2
+	__sells(home, 2000)
+	var pay := ArmyPay.settle_month(repo, s.copy()).crown
+	assert_gt(pay, ArmyPay.month_bill(repo, s), "premise: the days abroad cost more than a month at home")
+	s.realm.treasury = float(pay)
+	var start := s.copy()
+	for permille: float in [0.0, 1000.0]:
+		s = start.copy()
+		repo.balance["army_gear_permille"] = permille
+		ArmyGear.settle_month(repo, s, __no_besieged())
+		var paid := ArmyPay.settle_month(repo, s)
+		assert_eq([paid.crown, paid.owed], [pay, 0], "gear worn %s permille" % permille)
+
+
+func test_what_the_crown_owes_its_men_is_not_spent_on_gear() -> void:
+	__a_unit_a_man()
+	__field(here, 1000, 30)
+	__sells(home, 2000)
+	Regiment.edit_of(s, here).house_service.owed = 700
+	var pay := ArmyPay.settle_month(repo, s.copy()).crown
+	s.realm.treasury = float(pay + CrownTrade.cost(repo, s, "strategic", home, 400))
+	var out := ArmyGear.settle_month(repo, s, __no_besieged())
+	assert_eq(int(__lines(out, "world.month.gear_bought")[0].reason["params"]["goods_as_strategic_carts"]), 400)
+	var paid := ArmyPay.settle_month(repo, s)
+	assert_eq([paid.crown, paid.owed], [pay, 0])
 
 
 func test_gold_set_aside_is_not_spent_on_gear() -> void:
 	__a_unit_a_man()
 	__field(here, 1000, 30)
 	__sells(home, 2000)
-	Purses.set_aside(s, "a test", 100000 - ArmyPay.month_bill(repo, s))
+	Purses.set_aside(s, "a test", 100000 - ArmyPay.due_at_close(repo, s))
 	ArmyGear.settle_month(repo, s, __no_besieged())
 	assert_eq(int(s.realm.treasury), 100000)
 
@@ -277,8 +331,15 @@ func test_no_drill_is_lost_under_the_floor() -> void:
 	s.realm.treasury = 0.0
 	var least := int(repo.bal("forage_training_floor"))
 	Regiment.edit_of(s, here).training = least
-	ArmyGear.settle_month(repo, s, __no_besieged())
+	var out := ArmyGear.settle_month(repo, s, __no_besieged())
 	assert_eq(s.force.regiments[here].training, least)
+	assert_eq(__lines(out, "world.month.gear_short"), [], "nobody lost, so nothing says they did")
+	assert_eq(ArmyGear.short_in(out), 0)
+	__field(other, 3, 30)
+	out = ArmyGear.settle_month(repo, s, __no_besieged())
+	assert_eq(s.force.regiments[other].training, 19)
+	assert_eq(__lines(out, "world.month.gear_short").size(), 1, "one regiment of them lost, though the mean hardly moves")
+	assert_eq(ArmyGear.short_in(out), 1003)
 
 
 ## What is missing falls on the regiments by their part of the wear: one unit on the larger, a large want on both.
@@ -298,10 +359,39 @@ func test_what_is_short_falls_on_the_regiments_by_their_part() -> void:
 ## A month with the army abroad and no store to draw on: what MonthAhead says of the purses is what the month does,
 ## the gear bought in it.
 func test_the_forecast_and_the_month_agree() -> void:
+	var reign := __abroad_reign(100000.0)
+	var report := __forecast_and_month(reign)
+	assert_eq(__lines(report.metric_deltas, "world.month.gear_bought").size(), 1, "premise: the month bought gear")
+
+
+## The same with little over the men's pay: less gear is bought than a full treasury buys, the men are paid, and the
+## Marshal's report of the month says what was missing.
+func test_the_forecast_and_the_month_agree_when_gear_goes_short() -> void:
+	var rich := __abroad_reign(100000.0)
+	var spent := __forecast_and_month(rich)
+	var gear := -int(__lines(spent.metric_deltas, "world.month.gear_bought")[0].delta)
+	@warning_ignore("integer_division")  # half of the gear's gold
+	var reign := __abroad_reign(100000.0 - rich.realm.treasury - gear / 2)
+	var report := __forecast_and_month(reign)
+	var bought := __lines(report.metric_deltas, "world.month.gear_bought")
+	assert_eq(bought.size(), 1, "premise: some was bought")
+	assert_lt(-int(bought[0].delta), gear, "premise: the gold ran out before the markets did")
+	assert_eq(__lines(report.metric_deltas, "world.month.gear_short").size(), 1, "premise: some went short")
+	var owed := 0
+	for code: String in reign.force.regiments:
+		owed += reign.force.regiments[code].house_service.owed
+	assert_eq(owed, 0, "the men's pay was kept back")
+	var letters := reign.post.missives.filter(func(m: Missive) -> bool: return m.kind == "supply_month")
+	var said: Array = (letters.back() as Missive).facts.filter(func(f: Missive.Fact) -> bool: return f.key.begins_with("needs_")) \
+		.map(func(f: Missive.Fact) -> String: return Words.fact_line(NameAnswers.of(repo, reign), f))
+	assert_string_contains(" ".join(said), "gear")
+
+
+## A reign a month in, its levy summoned and all of it standing abroad, with `treasury` gold and no goods anywhere.
+func __abroad_reign(treasury: float) -> GameState:
 	repo.balance["army_gear_permille"] = 3000.0
 	var reign := SuiteData.campaign(repo, 42)
-	var engine := TickEngine.new(repo)
-	engine.advance(reign)
+	TickEngine.new(repo).advance(reign)
 	SuiteData.summoned(repo, reign)
 	var abroad := ""
 	for province: String in repo.provinces:
@@ -321,7 +411,14 @@ func test_the_forecast_and_the_month_agree() -> void:
 			reign.land.stock_to_fill(town).put(pool, 0)
 	reign.realm.strategic = 0.0
 	reign.realm.lord_strategic = 0.0
-	reign.realm.treasury = 100000.0
+	reign.realm.treasury = treasury
+	return reign
+
+
+## Plays `reign` to the month's end, asking MonthAhead of the purses on the first and last day, and holds what it
+## says against what the month did.
+func __forecast_and_month(reign: GameState) -> TickReport:
+	var engine := TickEngine.new(repo)
 	var said: Dictionary[int, MonthAhead] = {}
 	var report: TickReport = null
 	while report == null:
@@ -331,11 +428,11 @@ func test_the_forecast_and_the_month_agree() -> void:
 		var out := engine.resolve_day(reign)
 		assert_eq(out.status, Progress.COMPLETE)
 		if out.status != Progress.COMPLETE:
-			return
+			return TickReport.new()
 		report = out.report
-	assert_eq(__lines(report.metric_deltas, "world.month.gear_bought").size(), 1, "premise: the month bought gear")
 	assert_eq(said.size(), 2)
 	for day: int in said:
 		for purse: String in ["treasury", "strategic", "lord_strategic"]:
 			var did := roundi(report.purses[purse].gained()) if report.purses.has(purse) else 0
 			assert_eq(said[day].brings[purse], did, "%s, asked on day %d" % [purse, day])
+	return report

@@ -638,7 +638,7 @@ func __month_pieces(state: GameState) -> Array[Callable]:
 			BattleReport.recovered(state, ArmySystem.settle_month(data, state, __supply, Battle.striking(state))),   # wounded return, morale drifts toward what the stores just refilled allow
 		func() -> void: __month_houses(state, last_month_report),
 		func() -> void: __month_laws(state, last_month_report),
-		func() -> void: __month_supply(state),
+		func() -> void: __month_supply(state, last_month_report),
 		func() -> void: __month_turn(state, last_month_report),
 		func() -> void: __month_concerns(state, last_month_report),
 		func() -> void: __month_offers(state, last_month_report),
@@ -755,12 +755,12 @@ func __month_development(state: GameState, r: TickReport) -> void:
 		_apply(r, state, line.metric, line.delta, line.reason)
 
 
-func __month_supply(state: GameState) -> void:
+func __month_supply(state: GameState, r: TickReport) -> void:
 	# The marshal's month: his
 	# report, his skims banked, the lines' counters reset.
 	var supply_rows := SupplyLines.settle_month(data, state)
 	if state.tick > 0:
-		MissiveLog.add(data, state, MonthLetters.marshal(data, state, state.tick, supply_rows))
+		MissiveLog.add(data, state, MonthLetters.marshal(data, state, state.tick, supply_rows, ArmyGear.short_in(r.metric_deltas)))
 	# The hazards take their month's toll.
 	month_hazard_news = ArmySystem.settle_hazards(data, state)
 	# The enemy's realm brings the month's food to the camps of its hosts.

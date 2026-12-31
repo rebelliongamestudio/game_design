@@ -226,8 +226,9 @@ static func steward_judges(state: GameState, letter: Missive, concerns: Array) -
 ## The Marshal's month, of SupplyLines.settle_month's `rows`: what he says of the regiments'
 ## food and of the towns that run low, what the lines cost, and a line for each land regiment in trouble, in the field or on a
 ## supply line — his CLAIM of what arrived, beside days in hand, load, point, rate, road and
-## cartage. The regiments their own town feeds well are one line a town.
-static func marshal(repo: DataRepository, state: GameState, tick: int, rows: Array) -> Missive:
+## cartage. The regiments their own town feeds well are one line a town. `gear_short`: the units of gear that were
+## not made good this month (ArmyGear), 0 for none.
+static func marshal(repo: DataRepository, state: GameState, tick: int, rows: Array, gear_short := 0) -> Missive:
 	var in_trouble := {}
 	for matter: String in MARSHAL_MATTERS:
 		in_trouble[matter] = []
@@ -245,6 +246,8 @@ static func marshal(repo: DataRepository, state: GameState, tick: int, rows: Arr
 			"regiments": MissiveWriter.names_of(of_it.map(func(row: Dictionary) -> String: return row["code"])),
 			"days": int(repo.bal("army_supply_low_days")) if matter == HUNGRY else __fewest_days(of_it)}))
 	matters.append_array(__towns_run_low(state, rows))
+	if gear_short > 0:
+		matters.append(Msg.make("letter.marshal.gear_short", {"goods_as_strategic_carts": gear_short}))
 	sorted.append_array(others.filter(func(row: Dictionary) -> bool: return __fed_well_at(repo, state, row) == ""))
 	var fewest := __fewest_days(rows)
 	var facts := __opening(matters, "letter.report.needs", Msg.make("letter.marshal.no_mouths") if fewest == ArmyStores.NO_ONE_EATS \

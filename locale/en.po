@@ -22863,6 +22863,9 @@ msgstr "fed in {town}"
 msgid "letter.marshal.front"
 msgstr "the supply town of {regiments} lies ahead of them, so no wagons go. Choose a town behind them."
 
+msgid "letter.marshal.gear_short"
+msgstr "the army's worn gear is {goods_as_strategic_carts} short, and the men lose training by it."
+
 msgid "letter.marshal.hungry"
 msgstr "under {days_as_days} of supplies are left with {regiments}, and their morale already falls by the day."
 

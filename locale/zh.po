@@ -22399,6 +22399,9 @@ msgstr "由{town}就地供给"
 msgid "letter.marshal.front"
 msgstr "{regiments}的补给城镇落在了他们前头，车队已停。请在他们后方另选一座城镇。"
 
+msgid "letter.marshal.gear_short"
+msgstr "军中损耗的军械还缺 {goods_as_strategic_carts}没能补上，士兵操练生疏了。"
+
 msgid "letter.marshal.hungry"
 msgstr "{regiments}的补给已不足 {days_as_days}，士气已经在一天天往下掉。"
 
@@ -24513,7 +24516,7 @@ msgid "order.refused.loan_short"
 msgstr "偿还此借款需 {gold} 金，超过国库所有"
 
 msgid "order.refused.lord_goods_low"
-msgstr "{house}家族的仓里只有 {have}的{pool}物资"
+msgstr "{house}家族的仓里只有 {have}{pool}物资"
 
 msgid "order.refused.manor_abroad_not_touching"
 msgstr "{Manor}位于境外，且不与王国边境相接"
