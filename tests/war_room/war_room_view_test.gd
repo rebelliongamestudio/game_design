@@ -82,7 +82,7 @@ func _shift(e: InputEventWithModifiers) -> InputEventWithModifiers:
 	return e
 
 
-func _land_pieces() -> Array:
+func _land_pieces() -> Array[WarRoom.Piece]:
 	return WarRoom.on_sheet(repo, state, view.sheet_index()).filter(func(q: WarRoom.Piece) -> bool: return not q.naval)
 
 
@@ -128,7 +128,7 @@ func _open_spot(away: Array) -> Vector2:
 func _box_corners() -> Array:
 	var want: Array = []
 	var box := Rect2()
-	for q: Dictionary in _land_pieces():
+	for q in _land_pieces():
 		var at: Variant = view.screen_pos_of_px(q.at)
 		if at == null:
 			continue

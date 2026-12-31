@@ -245,13 +245,13 @@ func test_a_halt_in_the_open_is_a_field_camp() -> void:
 	ArmyRoute.set_garrison(repo, s, code)
 	assert_eq(ArmySeats.seated_in(repo, s, code), "", "no garrison in the open")
 	assert_eq(ArmySeats.camped_by(repo, s, code), "", "nor a camp by a town")
-	var rows: Array = []
+	var rows: Array[WarFolio.Row] = []
 	for sec in WarFolio.sections(repo, s, code):
 		rows.append_array(sec.rows)
 	var order: Variant = ""
 	for row in rows:
-		if Words.text(NameAnswers.of(repo, s), (row as Dictionary).get("label", "")) == "Order":
-			order = (row as Dictionary).get("text", "")
+		if Words.text(NameAnswers.of(repo, s), row.label) == "Order":
+			order = row.text
 	assert_eq(order, WarFolio.order_word("afield"), "the folio says it stands in the field")
 	# the morale mark: no garrison bonus in a field camp
 	var reg := Units.row(repo, code)

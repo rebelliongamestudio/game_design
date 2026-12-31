@@ -73,7 +73,7 @@ func test_shift_drag_boxes_every_land_piece_inside() -> void:
 	await wait_process_frames(2)
 	var want: Array = []
 	var box := Rect2()
-	for q: Dictionary in _land_pieces():
+	for q in _land_pieces():
 		var at: Variant = view.screen_pos_of_px(q.at)
 		if at == null:
 			continue
