@@ -1,4 +1,5 @@
 extends GutTest
+const Rows := preload("res://tests/view_rows.gd")
 const SuiteData := preload("res://tests/suite_data.gd")
 
 
@@ -135,7 +136,7 @@ func _alone(data: DataRepository, owner: StringName) -> DataRepository:
 func _contents(data: DataRepository, owner: StringName) -> int:
 	SuiteData.work_out(data, owner)
 	return hash(data.derived_cache.bucket(owner).values().map(func(value: Variant) -> Variant:
-		return [value.nodes, value.edges] if value is RoadGraph else __of_land(value) if value is LandMap else value))
+		return [value.nodes, value.edges] if value is RoadGraph else __of_land(value) if value is LandMap else Rows.of(value)))
 
 
 func __of_land(map: LandMap) -> Array:

@@ -185,7 +185,9 @@ class Works:
 ## The goods the settlements of manor `cell` make, {} for none: good -> units.
 static func made_at(repo: DataRepository, cell: int) -> Dictionary[String, float]:
 	var here: Works = manors(repo).get(cell)
-	return here.goods if here != null else {} as Dictionary[String, float]
+	if here != null:
+		return here.goods
+	return {}
 
 
 ## Every working manor by its cell.
