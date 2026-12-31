@@ -153,16 +153,16 @@ func __note(before: GameState) -> String:
 		var covers: Array[int] = []
 		var prices: Array[int] = []
 		for code: String in settled:
-			on_the_copy += before.market.provinces[code].stock(pool)
+			on_the_copy += before.market.provinces[code].shelf(pool).stock
 			here.need += settled[code].need[pool]
 			here.made += settled[code].made[pool]
 			here.short += settled[code].short[pool]
 		for code: String in __player.kernel.market.provinces():
-			var market := state.market.provinces[code]
-			var price := market.price(pool)
+			var shelf := state.market.provinces[code].shelf(pool)
+			var price := shelf.price
 			covers.append(__player.kernel.market.cover(code, pool))
 			prices.append(price)
-			stock += market.stock(pool)
+			stock += shelf.stock
 			var course: Course = courses[pool].get_or_add(code, Course.new(ProvinceMarket.BASE_PRICE))
 			if not code in stood:
 				course.begin(ProvinceMarket.BASE_PRICE)

@@ -59,7 +59,7 @@ func __need(code: String, pool: String) -> int:
 
 
 func __stock(code: String, pool: String) -> int:
-	return state.market.provinces[code].stock(pool)
+	return state.market.provinces[code].shelf(pool).stock
 
 
 ## The price the stock of `code` asks as it stands.
@@ -70,7 +70,7 @@ func __asked(code: String, pool: String) -> int:
 ## Has `code` hold `cover` per mille of its month's need of each pool.
 func __hold(code: String, cover: int) -> void:
 	for pool: String in GoodWorth.POOLS:
-		state.market.market_to_write(code).set_stock(pool, __need(code, pool) * cover / 1000)
+		state.market.market_to_write(code).shelf(pool).stock = __need(code, pool) * cover / 1000
 
 
 ## Has every province hold the normal cover, which asks the base price everywhere.
@@ -179,12 +179,12 @@ func test_nothing_moves_for_less_than_the_haul() -> void:
 		while MarketPrice.asked(repo, MarketPrice.cover(repo, stock - 1, need)) - ProvinceMarket.BASE_PRICE <= haul:
 			stock -= 1
 		__hold(pair[0], normal)
-		state.market.market_to_write(pair[1]).set_stock(pool, stock)
+		state.market.market_to_write(pair[1]).shelf(pool).stock = stock
 		var gap := __asked(pair[1], pool) - __asked(pair[0], pool)
 		assert_between(gap, 1, haul, pool)
 		var months := __trade(__all_but(pair))
 		assert_eq([months[pair[1]].came[pool], months[pair[0]].went[pool]], [0, 0], "%s: a gap of %d" % [pool, gap])
-		state.market.market_to_write(pair[1]).set_stock(pool, 0)   # far dearer than the haul
+		state.market.market_to_write(pair[1]).shelf(pool).stock = 0   # far dearer than the haul
 		months = __trade(__all_but(pair))
 		assert_gt(months[pair[1]].came[pool], 0, pool)
 
@@ -341,7 +341,7 @@ func test_nothing_is_carried_to_or_from_a_province_without_people() -> void:
 		state.land.set_people(code, "rural_population", 0)
 		state.land.set_people(code, "urban_population", 0)
 	__level()
-	state.market.market_to_write(chain[0]).set_stock("civil", 500)
+	state.market.market_to_write(chain[0]).shelf("civil").stock = 500
 	__hold(chain[2], 0)
 	var months := __trade()
 	__assert_untouched(months[chain[0]], "no people")
@@ -362,7 +362,7 @@ func test_a_month_trades_after_the_eating_and_prices_after_the_trade() -> void:
 		assert_gt(month.came[pool], 0, pool)
 		assert_eq(__stock(pair[1], pool), month.came[pool], pool)
 		var price := MarketPrice.next(repo, ProvinceMarket.BASE_PRICE, __asked(pair[1], pool))
-		assert_eq(state.market.provinces[pair[1]].price(pool), price, pool)
+		assert_eq(state.market.provinces[pair[1]].shelf(pool).price, price, pool)
 
 
 func test_a_province_with_every_road_cut_eats_itself_down() -> void:
@@ -394,29 +394,40 @@ func test_a_higher_tariff_is_eaten_less_and_carried_less() -> void:
 	repo.balance["market_tariff_demand"] = 0.0   # what is carried alone
 	repo.balance["market_rounds"] = 1.0
 	repo.balance["market_road_permille"] = 100000.0   # no road is full
-	__follow(pair[1], "tariff_rate", str(opening))
-	var plain := __came_into(pair)
-	__follow(pair[0], "tariff_rate", str(opening + 5))
-	assert_eq(__came_into(pair), plain, "the sender's tariff adds nothing to a trip")
-	__follow(pair[1], "tariff_rate", str(opening + 5))
-	var taxed := __came_into(pair)
-	__follow(pair[1], "tariff_rate", str(opening))
-	__haul(50)
-	assert_eq(__came_into(pair), taxed, "five points are fifty more on the trip")
-	assert_lt(taxed[0], plain[0])
+	var turned: Array[String] = [pair[1], pair[0]]
+	for way: Array[String] in [pair, turned]:   # from the road's first end into its second, and back
+		__assert_the_tariff_hauls(way, opening)
+
+
+## A trip from `way[0]` into `way[1]` costs more or less by the tariff of `way[1]` alone.
+func __assert_the_tariff_hauls(way: Array[String], opening: int) -> void:
+	var told := "into %s" % way[1]
+	repo.balance["market_tariff_haul"] = SuiteData.repo().bal("market_tariff_haul")
 	__haul(0)
-	__follow(pair[1], "tariff_rate", str(opening - 1))
-	var eased := __came_into(pair)
-	__follow(pair[1], "tariff_rate", str(opening))
+	for code: String in way:
+		__follow(code, "tariff_rate", str(opening))
+	var plain := __came_into(way)
+	__follow(way[0], "tariff_rate", str(opening + 5))
+	assert_eq(__came_into(way), plain, "the sender's tariff adds nothing to a trip, %s" % told)
+	__follow(way[1], "tariff_rate", str(opening + 5))
+	var taxed := __came_into(way)
+	__follow(way[1], "tariff_rate", str(opening))
+	__haul(50)
+	assert_eq(__came_into(way), taxed, "five points are fifty more on the trip, %s" % told)
+	assert_lt(taxed[0], plain[0], told)
+	__haul(0)
+	__follow(way[1], "tariff_rate", str(opening - 1))
+	var eased := __came_into(way)
+	__follow(way[1], "tariff_rate", str(opening))
 	__haul(-10)
-	assert_eq(__came_into(pair), eased, "a point under is ten less")
-	assert_gt(eased[0], plain[0])
+	assert_eq(__came_into(way), eased, "a point under is ten less, %s" % told)
+	assert_gt(eased[0], plain[0], told)
 	__haul(-1000)
-	var free := __came_into(pair)
+	var free := __came_into(way)
 	__haul(0)
 	repo.balance["market_tariff_haul"] = 1000.0
-	__follow(pair[1], "tariff_rate", str(opening - 1))
-	assert_eq(__came_into(pair), free, "a trip never costs under nothing")
+	__follow(way[1], "tariff_rate", str(opening - 1))
+	assert_eq(__came_into(way), free, "a trip never costs under nothing, %s" % told)
 
 
 func test_the_kings_road_carries_more() -> void:

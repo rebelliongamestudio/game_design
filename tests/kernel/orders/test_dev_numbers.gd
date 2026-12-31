@@ -117,7 +117,7 @@ func test_a_market_s_numbers_are_set_and_read_back() -> void:
 		assert_eq(__set(one, asked[one]), Msg.ok(), one)
 		assert_eq(__now(one), float(asked[one]), one)
 	var market := k.state.market.provinces[code]
-	assert_eq([market.civil_stock, market.strategic_stock, market.civil_price, market.strategic_price], [123, 45, 1450, 700])
+	assert_eq([market.civil.stock, market.strategic.stock, market.civil.price, market.strategic.price], [123, 45, 1450, 700])
 	var read := GameState.from_dict(JSON.parse_string(JSON.stringify(k.state.to_dict(), "", true, true)))
 	assert_eq(SaveLoad.state_hash(read), SaveLoad.state_hash(k.state))
 
@@ -130,7 +130,7 @@ func test_a_market_s_numbers_are_set_and_read_back() -> void:
 		for wrong: Array in [[stock.path, -1.0], [stock.path, stock.most + 1], [price.path, price.least - 1], [price.path, price.most + 1]]:
 			assert_eq(__set(wrong[0], wrong[1])["key"], "dev.refused.out_of_range", str(wrong))
 	var much := 200 * MarketPrice.need(k.data, RealmEconomy.people_of(k.data, k.state, code), "civil")
-	__ask(&"fixture", [func(s: GameState) -> void: s.market.market_to_write(code).set_stock("civil", much)])
+	__ask(&"fixture", [func(s: GameState) -> void: s.market.market_to_write(code).civil.stock = much])
 	assert_eq(DevNumbers.figure_at(k.data, k.state, path + "civil_stock").most, float(much), "never less than what lies there")
 
 	var abroad: String = k.state.land.provinces_of(k.data.resolve_realm("neighbor_realm"))[0]

@@ -181,12 +181,12 @@ static func __of_market(repo: DataRepository, state: GameState, code: String) ->
 	var out: Array[Figure] = []
 	var path := "%s.%s." % [__MARKET, code]
 	for pool: String in GoodWorth.POOLS:
-		var stock := market.stock(pool)
+		var stock := market.shelf(pool).stock
 		var label := Msg.make("dev.number.market_stock", {"pool": pool, "cart": GoodsFigure.units_a_cart(pool, repo)})
 		out.append(Figure.of(path + pool + "_stock", label, stock, 0,
 			maxi(__STOCK_MONTHS_MOST * ProvinceMarkets.need_of(repo, state, code, pool), stock)))
 	for pool: String in GoodWorth.POOLS:
-		out.append(Figure.of(path + pool + "_price", Msg.make("dev.number.market_price", {"pool": pool}), market.price(pool),
+		out.append(Figure.of(path + pool + "_price", Msg.make("dev.number.market_price", {"pool": pool}), market.shelf(pool).price,
 			repo.bal("market_price_floor"), repo.bal("market_price_ceiling")))
 	return out
 
@@ -267,12 +267,11 @@ static func __set_house(repo: DataRepository, state: GameState, family: String, 
 
 ## `name` is `<pool>_stock` or `<pool>_price`.
 static func __set_market(state: GameState, code: String, name: String, to: int) -> void:
-	var market := state.market.market_to_write(code)
-	var pool := name.get_slice("_", 0)
+	var shelf := state.market.market_to_write(code).shelf(name.get_slice("_", 0))
 	if name.ends_with("_stock"):
-		market.set_stock(pool, to)
+		shelf.stock = to
 	else:
-		market.set_price(pool, to)
+		shelf.price = to
 
 
 static func __set_regiment(repo: DataRepository, state: GameState, code: String, name: String, to: int, why: Dictionary) -> Dictionary:

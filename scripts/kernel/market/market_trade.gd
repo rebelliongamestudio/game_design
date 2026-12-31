@@ -57,7 +57,7 @@ static func settle(repo: DataRepository, state: GameState, besieged: Array[Strin
 		for end in walked:
 			end.haul = maxi(haul + end.tariff_haul, 0)
 			end.need = end.month.need[pool]
-			end.stock = end.market.stock(pool)
+			end.stock = end.market.shelf(pool).stock
 			end.came = 0
 			end.went = 0
 		for _round in rounds:
@@ -83,7 +83,7 @@ static func settle(repo: DataRepository, state: GameState, besieged: Array[Strin
 				cheap.went += units
 				dear.came += units
 		for end in walked:
-			end.market.set_stock(pool, end.stock)
+			end.market.shelf(pool).stock = end.stock
 			end.month.came[pool] += end.came
 			end.month.went[pool] += end.went
 

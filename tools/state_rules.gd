@@ -389,7 +389,8 @@ static func __markets(repo: DataRepository, state: GameState, out: Array[String]
 		var market := state.market.provinces[code]
 		__want(out, repo.provinces.has(code), "%s has a market and is no province" % code)
 		for pool: String in GoodWorth.POOLS:
-			__want(out, market.stock(pool) >= 0, "%s has %d units of %s goods in its market" % [code, market.stock(pool), pool])
+			var stock := market.shelf(pool).stock
+			__want(out, stock >= 0, "%s has %d units of %s goods in its market" % [code, stock, pool])
 
 
 static func __court(repo: DataRepository, state: GameState, out: Array[String]) -> void:

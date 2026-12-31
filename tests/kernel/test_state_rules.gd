@@ -47,7 +47,7 @@ func test_a_state_with_one_thing_wrong_is_told_of_it() -> void:
 		"has [\"no such building\"]": func() -> void: SuiteData.stand(s, repo.manors.keys()[0], ["no such building"]),
 		"nobody known": func() -> void: s.people.fill_seat("marshal", "nobody"),
 		"outside": func() -> void: s.realm.unrest = 101.0,
-		"goods in its market": func() -> void: s.market.market_to_write(s.market.provinces.keys()[0]).set_stock("civil", -1),
+		"goods in its market": func() -> void: s.market.market_to_write(s.market.provinces.keys()[0]).civil.stock = -1,
 		"has a market": func() -> void: s.market.open("nowhere", ProvinceMarket.new()),
 	}
 	for words: String in wrongs:

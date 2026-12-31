@@ -103,7 +103,7 @@ static func __open(repo: DataRepository, state: GameState, code: String, cover: 
 	var market := ProvinceMarket.new()
 	for pool: String in GoodWorth.POOLS:
 		@warning_ignore("integer_division")  # whole units
-		market.set_stock(pool, need_of(repo, state, code, pool) * cover / 1000)
+		market.shelf(pool).stock = need_of(repo, state, code, pool) * cover / 1000
 	state.market.open(code, market)
 
 
@@ -111,11 +111,12 @@ static func __open(repo: DataRepository, state: GameState, code: String, cover: 
 static func __make_and_eat(repo: DataRepository, market: ProvinceMarket, rent: MonthYield,
 		shares: Dictionary[String, int], month: Month) -> void:
 	for pool: String in GoodWorth.POOLS:
+		var shelf := market.shelf(pool)
 		@warning_ignore("integer_division")  # whole units
 		var made := rent.of(pool) * shares[pool] / 1000
-		var wanted := MarketPrice.eaten(repo, month.need[pool], market.price(pool))
-		var eaten := mini(wanted, market.stock(pool) + made)
-		market.set_stock(pool, market.stock(pool) + made - eaten)
+		var wanted := MarketPrice.eaten(repo, month.need[pool], shelf.price)
+		var eaten := mini(wanted, shelf.stock + made)
+		shelf.stock += made - eaten
 		month.made[pool] = made
 		month.eaten[pool] = eaten
 		month.short[pool] = wanted - eaten
@@ -123,5 +124,7 @@ static func __make_and_eat(repo: DataRepository, market: ProvinceMarket, rent: M
 
 static func __step_prices(repo: DataRepository, market: ProvinceMarket, month: Month) -> void:
 	for pool: String in GoodWorth.POOLS:
-		var lasts := MarketPrice.cover(repo, market.stock(pool), month.need[pool])
-		market.set_price(pool, MarketPrice.next(repo, market.price(pool), MarketPrice.asked(repo, lasts)))
+		var shelf := market.shelf(pool)
+		var lasts := MarketPrice.cover(repo, shelf.stock, month.need[pool])
+		shelf.before = shelf.price
+		shelf.price = MarketPrice.next(repo, shelf.price, MarketPrice.asked(repo, lasts))
