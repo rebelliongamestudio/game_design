@@ -37,7 +37,7 @@ func test_a_unit_stands_in_four_files_by_three_ranks_and_thins_from_the_back() -
 	LookTables.numbers["map3d_battle_walk_s"] = 0.0  # the places themselves, not the walk to them
 	var state := Scenario.contact(repo, 10)
 	var foe := String(state.foes.keys()[0])
-	Personnel.replace(repo, state, foe, 950)
+	Personnel.replace(repo, state, foe, 1150)
 	assert_false(BattleContacts.discover_contacts(repo, state).is_empty(), "real contact starts the battle")
 	var battle := Battle.of(state, foe)
 	assert_true((battle.ground.cells as Dictionary).has(foe), "the unit holds a cell")
@@ -49,22 +49,22 @@ func test_a_unit_stands_in_four_files_by_three_ranks_and_thins_from_the_back() -
 	var sampled := Map3DBattleGroups.sample(ctx, ctx.game, foe)
 	var rows := sampled.groups
 	var at := Units.at_m(repo, state, foe)
-	assert_eq(rows.size(), 10, "a figure for each hundred men")
+	assert_eq(rows.size(), 12, "a figure for each hundred men")
 	var men := 0
 	for slot: int in rows.size():
 		men += rows[slot].count
 		assert_eq(rows[slot].count, 100, "slot %d stands for its hundred" % slot)
 		assert_eq(rows[slot].role, "front" if slot < 4 else "reserve")
 		assert_eq(Vector2i(rows[slot].x_m, rows[slot].y_m), at, "the kernel's one point")
-	assert_eq(men, 1000, "the figures stand for the men the crown reckons he has")
+	assert_eq(men, 1200, "the figures stand for the men the crown reckons he has")
 	var piece := Map3DBattleGroups.build(repo, UnitSign.of(repo, reg), sampled)
 	add_child_autofree(piece.build.node)
 	Map3DBattleGroups.place(ctx, ctx.cam, piece, Vector2.ZERO, false)
-	assert_eq(piece.build.figures, 10)
-	assert_eq(Map3DBattleGroups.evidence(piece).size(), 10, "one model a figure")
+	assert_eq(piece.build.figures, 12)
+	assert_eq(Map3DBattleGroups.evidence(piece).size(), 12, "one model a figure")
 	var spots := _spots(piece)
 	var pitch := piece.battle.shape.pitch
-	for slot in 10:
+	for slot in 12:
 		var ahead: Vector2 = spots[slot % 4]
 		@warning_ignore("integer_division")
 		assert_almost_eq(spots[slot], ahead - Vector2(0, slot / 4 * pitch.y), Vector2(0.01, 0.01), "slot %d stands behind its file's front man" % slot)
@@ -74,14 +74,14 @@ func test_a_unit_stands_in_four_files_by_three_ranks_and_thins_from_the_back() -
 		assert_almost_eq(files[i + 1] - files[i], pitch.x, 0.01, "the files stand a pitch apart")
 	assert_eq(SaveLoad.state_hash(state), frozen, "drawing leaves the kernel's state as it was")
 	# the dead leave the block from its back; those left keep their places
-	assert_true(Personnel.move(repo, state, foe, "fit", "dead", 160).is_ok())
+	assert_true(Personnel.move(repo, state, foe, "fit", "dead", 210).is_ok())
 	frozen = SaveLoad.state_hash(state)
 	var after := Map3DBattleGroups.sample(ctx, ctx.game, foe)
-	assert_eq(after.groups.size(), 8, "790 men left: he is reckoned at three quarters")
+	assert_eq(after.groups.size(), 9, "940 men left: he is reckoned at three quarters")
 	Map3DBattleGroups.sync(repo, UnitSign.of(repo, reg), piece, after)
-	assert_eq(piece.build.figures, 8)
+	assert_eq(piece.build.figures, 9)
 	Map3DBattleGroups.place(ctx, ctx.cam, piece, Vector2.ZERO, false)
-	assert_eq(_spots(piece), spots.slice(0, 8), "a figure lost moves no place")
+	assert_eq(_spots(piece), spots.slice(0, 9), "a figure lost moves no place")
 	assert_eq(SaveLoad.state_hash(state), frozen, "nor does a loss drawn change it")
 
 

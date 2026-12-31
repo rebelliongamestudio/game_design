@@ -92,6 +92,7 @@ var __stands := 0  ## stands()
 var __fought := false  ## whether a piece stood in a battle at the last step
 var __fans_of: Array = []  ## what the scouting fans were last cut from
 var _marks: Map3DTacticMarks  ## a tactic's places, laid while the player points at it
+var foe_marks := Map3DFoeMarks.new()  ## the foes a unit may be set to face, ringed while he chooses
 var duel_show := Map3DDuelShow.new()  ## the champions' duel before a battle; Map3DInput hands it a click
 var envoy_show := Map3DEnvoyShow.new()  ## the envoys who meet between the lines before it
 var rite_show := Map3DRiteShow.new()  ## the king's rite before it, as the commander performs it
@@ -121,6 +122,13 @@ func weigh(weighed: Dictionary, pointed: Dictionary) -> void:
 		_marks = Map3DTacticMarks.new()
 		add_child(_marks)  # no owner: never saved into the authored scene
 	_marks.lay(ctx, cam, _build.pieces.get(String(pointed.get("unit", ""))), String(pointed.get("tactic", "")))
+
+
+## Map3DView.aim_foes.
+func aim_foes(foes: Array[String], chosen: String) -> void:
+	foe_marks.aim(foes, chosen)
+	if ctx != null:
+		foe_marks.lay(ctx, _build.pieces)
 
 
 ## A piece in no battle, before or now, does what it did: `step` gives it what is next once it has its day.
@@ -165,6 +173,8 @@ func bind(p_ctx: Map3DContext, p_cam: Map3DCameraView, p_game: Map3DGameView, p_
 	rite_show.bind(ctx, cam, realm_flags, turn_deg_per_s)
 	if rite_show.get_parent() == null:
 		add_child(rite_show)
+	if foe_marks.get_parent() == null:
+		add_child(foe_marks)
 	if not cam.camera_moved.is_connected(_on_camera_moved):
 		cam.camera_moved.connect(_on_camera_moved)
 	for table: String in ART:

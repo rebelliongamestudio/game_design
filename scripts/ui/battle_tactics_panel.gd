@@ -8,10 +8,15 @@ extends Control
 ## asks and shows; the kernel decides.
 ## A small force (SmallForce) has one row for all its men above those of its regiments, its four choices
 ## by name, and the tactics of its regiments are shown closed. In a larger army the four are the closed ones.
+## A regiment faces one foe. One with a single candidate has it from the start; with more, the player clicks one on
+## the map for the regiment aimed, the first without one or the one whose name he clicked, and "To battle" waits
+## until each has its foe.
 
 signal decision_selected(token: String, choice: String)
 ## The tactics as they stand chosen, unit -> tactic, and the one pointed at, {unit, tactic} or {}.
 signal weighed(tactics: Dictionary, pointed: Dictionary)
+## The foes the map is to ring for the regiment aimed and the one it faces ("" none); [] ends the choosing.
+signal aimed(foes: Array[String], chosen: String)
 
 ## The code of the row of a whole small force, beside the regiments' own.
 const FORCE := "force"
@@ -20,12 +25,17 @@ const FORCE := "force"
 const PICTURE_HEIGHT := 36.0
 const CROWDED_HEIGHT := 30.0
 const CROWDED_ROWS := 7
+## ... and, in a row that names the unit's foe on a second line, how small both lines are there and how close.
+const CROWDED_FONT := 12
+const CROWDED_LINE_GAP := -3
 
 ## This view's session (Session.of), found as it enters the tree.
 var session: Session
 var __view: DecisionView.Tactics = null
 var __token := ""
 var __chosen: Dictionary = {}  ## unit -> its tactic
+var __foes: Dictionary = {}  ## unit -> the foe it is set to face
+var __aim := ""  ## the unit whose foe a click on the map sets, "" for none
 var __buttons: Dictionary = {}  ## unit -> {tactic: its Button}
 var __told: Array = []  ## [unit, tactic] the lines below tell of
 var __map_rect := Rect2()
@@ -42,7 +52,10 @@ func _ready() -> void:
 	%AllHold.pressed.connect(set_all.bind("hold"))
 	for box: Control in [%Window, %Rows]:   # lines wrap only once laid out: fitted again when they have settled
 		box.minimum_size_changed.connect(func() -> void: fit_to(__map_rect), CONNECT_DEFERRED)
-	visibility_changed.connect(func() -> void: if not visible: weighed.emit({}, {}))
+	visibility_changed.connect(func() -> void:
+		if not visible:
+			weighed.emit({}, {})
+			aimed.emit([] as Array[String], ""))
 
 
 ## A language change words this again: Godot tells every node in the tree.
@@ -60,7 +73,81 @@ func token() -> String:
 func answer() -> String:
 	if __view.small:
 		return __chosen[FORCE]
-	return ",".join(PackedStringArray(__chosen.keys().map(func(code: String) -> String: return "%s=%s" % [code, __chosen[code]])))
+	return ",".join(PackedStringArray(__chosen.keys().map(func(code: String) -> String:
+		return "%s=%s" % [code, __chosen[code]] + ("@" + String(__foes[code]) if __foes.has(code) else ""))))
+
+
+## A click on the map picked `foe`: the regiment aimed faces it, and the aim goes on to the next without one.
+func pick_foe(foe: String) -> void:
+	var unit := __unit(__aim)
+	if not visible or unit == null or not foe in unit.foes:
+		return
+	__foes[__aim] = foe
+	var next := __first_unfaced()
+	if next != "":
+		__aim = next
+	__word_foes()
+	__ring()
+
+
+func __unit(code: String) -> DecisionView.TacticUnit:
+	if __view != null and not __view.small:
+		for unit in __view.units:
+			if unit.code == code:
+				return unit
+	return null
+
+
+## The first regiment that has a foe to choose and none yet, "" for none.
+func __first_unfaced() -> String:
+	if not __view.small:
+		for unit in __view.units:
+			if unit.foes.size() > 1 and not __foes.has(unit.code):
+				return unit.code
+	return ""
+
+
+## The player clicked a regiment's name: its foe is the one now chosen.
+func __aim_at(code: String) -> void:
+	var unit := __unit(code)
+	if unit == null or unit.foes.size() < 2:
+		return
+	__aim = code
+	__word_foes()
+	__ring()
+
+
+func __ring() -> void:
+	var unit := __unit(__aim)
+	var none: Array[String] = []
+	aimed.emit(unit.foes if unit != null else none, String(__foes.get(__aim, "")))
+
+
+## Each row's foe, the line that asks for one, and whether the battle may begin.
+func __word_foes() -> void:
+	var names := session.kernel.names
+	for unit in __view.units:
+		var row := %Rows.get_node_or_null("unit_" + unit.code.validate_node_name())
+		if row == null or __view.small or unit.foes.is_empty():
+			continue
+		var faces := row.find_child("Faces", true, false) as Label
+		faces.text = Words.say(names, "ui.battle.tactics.faces", {"foe": names.unit(String(__foes[unit.code]))}) \
+			if __foes.has(unit.code) else Words.say(names, "ui.battle.tactics.no_foe")
+		var named := row.find_child("Unit", true, false) as Label
+		if unit.code == __aim:
+			named.add_theme_color_override("font_color", get_theme_color("font_color", "CardTitle"))
+		else:
+			named.remove_theme_color_override("font_color")
+	var unit := __unit(__aim)
+	var waiting := __first_unfaced() != ""
+	%Aim.visible = waiting
+	if __crowded():
+		%Aim.add_theme_font_size_override("font_size", CROWDED_FONT)
+	else:
+		%Aim.remove_theme_font_size_override("font_size")
+	%Aim.text = Words.say(names, "ui.battle.tactics.aim", {"unit": unit.label}) if waiting else ""
+	%Final.visible = not waiting   # the line that asks stands in its place
+	%ToBattle.disabled = waiting
 
 
 ## Why the kernel refused the answer; "" clears it.
@@ -97,14 +184,19 @@ func show_choice(view: DecisionView.Tactics) -> void:
 	if __token != view.token:
 		__token = view.token
 		__chosen = {}
+		__foes = {}
 		for unit in view.units if not view.small else [__force_row()]:
 			__chosen[unit.code] = unit.pick
+			if not view.small and unit.foes.size() == 1:
+				__foes[unit.code] = unit.foes[0]
+		__aim = __first_unfaced()
 		__told = __first_told()
 	show_status("")
 	__word()
 	show()
 	fit_to(__map_rect)
 	__weigh()
+	__ring()
 
 
 ## The rows of the window: a small force's own first, else the regiments' and the closed four after them.
@@ -178,10 +270,16 @@ func __word() -> void:
 		%Rows.remove_child(row)
 		row.queue_free()
 	__buttons = {}
+	%Rows.add_theme_constant_override("separation", 2 if __crowded() else 4)
 	for unit in __all_rows():
 		%Rows.add_child(__row(unit) if unit.code != FORCE or not __view.small else __named_row(unit))
 	__mark()
 	__tell()
+	__word_foes()
+
+
+func __crowded() -> bool:
+	return __all_rows().size() >= CROWDED_ROWS
 
 
 func __row(unit: DecisionView.TacticUnit) -> Control:
@@ -189,13 +287,35 @@ func __row(unit: DecisionView.TacticUnit) -> Control:
 	var row := HBoxContainer.new()
 	row.name = "unit_" + code
 	row.add_theme_constant_override("separation", 6)
+	var named := VBoxContainer.new()
+	named.add_theme_constant_override("separation", 0)
+	named.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	named.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	var label := Label.new()
+	label.name = "Unit"
 	label.theme_type_variation = &"CardText"
 	label.text = Words.text(session.kernel.names, unit.label)
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	row.add_child(label)
+	named.add_child(label)
+	if not __view.small and not unit.foes.is_empty():
+		var faces := Label.new()
+		faces.name = "Faces"
+		faces.theme_type_variation = &"CardHint"
+		faces.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		named.add_child(faces)
+		if __crowded():
+			named.add_theme_constant_override("separation", CROWDED_LINE_GAP)
+			label.add_theme_font_size_override("font_size", CROWDED_FONT)
+			faces.add_theme_font_size_override("font_size", CROWDED_FONT)
+		if unit.foes.size() > 1:
+			for part: Label in [label, faces]:
+				part.mouse_filter = Control.MOUSE_FILTER_STOP
+				part.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+				part.gui_input.connect(func(event: InputEvent) -> void:
+					var press := event as InputEventMouseButton
+					if press != null and press.pressed and press.button_index == MOUSE_BUTTON_LEFT:
+						__aim_at(code))
+	row.add_child(named)
 	for button in __buttons_of(unit):
 		row.add_child(button)
 	return row
@@ -253,7 +373,7 @@ func __picture_button(option: DecisionView.TacticOption, group: ButtonGroup) -> 
 	button.theme_type_variation = &"CardFilter"
 	button.toggle_mode = true
 	button.button_group = group
-	button.custom_minimum_size = Vector2(48, CROWDED_HEIGHT if __all_rows().size() >= CROWDED_ROWS else PICTURE_HEIGHT)
+	button.custom_minimum_size = Vector2(48, CROWDED_HEIGHT if __crowded() else PICTURE_HEIGHT)
 	button.disabled = not Msg.is_ok(option.reason)
 	button.accessibility_name = Words.say(session.kernel.names, "battle.tactic.name." + option.tactic)
 	var picture := TacticPicture.new()

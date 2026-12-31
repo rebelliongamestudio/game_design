@@ -47,10 +47,11 @@ candles,candles,manor_buildings,chapel,produce_units,0,1
 candles,church_figure_tenths,manor_buildings,chapel,church,0,10
 breaking,breaks_at,balance,battle_break_morale,,0,1
 breaking,apart,balance,battle_disengage_days,,0,1
-raid_rear,strike_signed,tactics,raid_rear,attack_permille,1000,0.1
-raid_rear,guard_signed,tactics,raid_rear,defence_permille,1000,0.1
-raid_rear,guarded_signed,tactic_matchups,raid_rear|guard_flanks,,1000,0.1
-raid_rear,volley_signed,tactic_matchups,raid_rear|volley,,1000,0.1
+wave_charge,strike_signed,tactics,wave_charge,attack_permille,1000,0.1
+wave_charge,guard_signed,tactics,wave_charge,defence_permille,1000,0.1
+wave_charge,charge_signed,tactic_matchups,wave_charge|charge,,1000,0.1
+wave_charge,volley_signed,tactic_matchups,wave_charge|volley,,1000,0.1
+wave_charge,men,tactics,wave_charge,min_men,0,1
 charge,strike_signed,tactics,charge,attack_permille,1000,0.1
 charge,guard_signed,tactics,charge,defence_permille,1000,0.1
 charge,advancing_signed,tactic_matchups,charge|advance,,1000,0.1

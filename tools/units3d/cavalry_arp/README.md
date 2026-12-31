@@ -9,11 +9,11 @@ and a 2.7 m lance. The horse's barding is of the same grey steel (Samuel, 29 Dec
 
 ## Source (git-ignored)
 
-`assets/3D/model_wip/blender_output/units/heavy_cavalryman/heavy_cavalryman_06_charge.blend`, scene `cavalry`: the man
+`assets/3D/model_wip/blender_output/units/heavy_cavalryman/heavy_cavalryman_07_rear.blend`, scene `cavalry`: the man
 (`Knight_body`) rigged with Auto-Rig Pro (`rig`), the `Spear` on its `cc_weapon.r` socket, the `Shield` on
 `cc_shield`, riding the ARP armoured horse (`Horse_armored` on `horse_rig`); each rider clip is an action on `rig` with
 its horse action named in `act["horse"]`. The scripts that build it lie beside it (`load5.py` loads them all; the poses
-and timings are `r6_clips.py`, the charge's `r18_charge.py`; `r12_kit.py` builds the plate and mail, `r15_bard.py` paints the barding, `grips.json` holds
+and timings are `r6_clips.py`, the charge's `r18_charge.py`, the rear's `r19_rear.py`, run after `load5.py`; `r12_kit.py` builds the plate and mail, `r15_bard.py` paints the barding, `grips.json` holds
 the right hand's hold on the shaft for each lean of it). `melee_clips.py` beside this README made the horse's actions of the hits, blocks and
 strikes, on the source of the rider before this one. The file has a second scene, a bought horse whose gaits were
 retargeted: it must never reach the repository, so the export takes the active scene alone and stops if the GLB holds
@@ -88,6 +88,10 @@ pieces `war_equipment.csv` names. Run it whenever the man, his kit or his horse 
   the guard. All three begin at the gallop's phase 0. `balance.csv` holds what the map rides them by: `map3d_charge_stride_m`
   (the gallop's 11.868 m/s over 14 frames), `map3d_charge_stands_s`, `map3d_charge_slows_s`; a change of the clips' timing changes
   them too. The lance lies under the arm, its point 7 degrees across toward the horse's neck and clear of its ears.
+- **REAR**, played once, 52 frames (1.7 s): the gather before a charge, as the horn sounds. The horse sinks on its haunches (to frame 10), lifts its
+  forehand to 45 degrees at the withers (24), paws once with each foreleg (to 36) and comes down, giving in the elbows (feet down at 43, still at 51);
+  the lance goes from the guard's lean to upright. It starts in the guard, DEFEND's first pose, and ends standing, the rider in CHARGE_LOWER's first
+  pose. The hind legs are solved from the hoofs up, so no hind hoof moves; the hoofs stand as in DEFEND.
 - **The guard is DEFEND**: every blow, block and hit starts and ends in it, so `map3d_animation.csv` gives the cavalry
   its own rows for each situation of a fight, and GARRISON is for a town alone.
 - **Where a blow lands**: near his right front, beside the horse's neck (the tip 0.6 to 1.1 model metres to the side and

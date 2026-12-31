@@ -134,8 +134,8 @@ func test_the_men_of_a_unit_that_broke_have_fled() -> void:
 	battle.flight.broken = {"away": 2}
 	var record := BattleReport._close_book(repo, state, 53)
 	var ours := BattleReport.for_realm(repo, record, player)
-	assert_eq(ours.personnel.enemy.brought, 500, "six hundred men, to the nearest quarter of a full unit")
-	assert_eq(ours.personnel.enemy.fled, 500, "three hundred and eighty, reckoned the same way")
+	assert_eq(ours.personnel.enemy.brought, 600, "six hundred men, to the nearest quarter of a full unit")
+	assert_eq(ours.personnel.enemy.fled, 300, "three hundred and eighty, reckoned the same way")
 	assert_eq(ours.personnel.own.fled, 0)
 	assert_eq(BattleReport.for_realm(repo, record, enemy).personnel.own.fled, 380, "his own king knows to the man")
 
@@ -145,7 +145,7 @@ func test_a_record_without_the_fled_tells_only_what_it_holds() -> void:
 	for unit in record.participants:
 		unit.unset("fled")
 	var told := BattleReport.for_realm(repo, record, player).personnel
-	assert_eq(told.enemy.brought, 500)
+	assert_eq(told.enemy.brought, 600)
 	assert_false(told.enemy.to_dict().has("fled"))
 	assert_false(told.own.to_dict().has("fled"))
 

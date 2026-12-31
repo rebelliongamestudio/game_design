@@ -264,7 +264,9 @@ static func sync(repo: DataRepository, seen: UnitSign, piece: Map3DPiece, sample
 	if duels != null and Map3DFall.is_loss(piece, sampled):
 		var files := PackedInt32Array(range(Map3DBlock.full(repo)).map(
 			func(slot: int) -> int: return Map3DBlock.place_of(battle.tactic, slot).file))
-		duels.lose(Map3DFall.step_up(previous, sampled.groups.size(), files),
+		var bodies := Map3DFall.out_of_ride(previous, sampled.groups.size(), battle.ride.t) if battle.ride != null and battle.ride.clash \
+			else Map3DFall.step_up(previous, sampled.groups.size(), files)
+		duels.lose(bodies,
 			LookTables.all().figure_art(piece.build.model), Map3DDuelTune.of(repo), battle.id)
 	var groups: Array[Map3DPiece.Group] = []
 	var anims: Array = []
@@ -302,6 +304,46 @@ static func sync(repo: DataRepository, seen: UnitSign, piece: Map3DPiece, sample
 	battle.closed = sampled.closed
 	battle.tactic = sampled.tactic
 	battle.sample_key = sampled.key()
+
+
+## `piece`'s block is to stand in the order of `tactic` before it was sampled in it: a foe shows his only as he sets out. Each
+## place falls to the figure nearest to it, so that most stand as they are; who has to ride there is the ride's to say.
+static func order_by(ctx: Map3DContext, cam: Map3DCameraView, piece: Map3DPiece, tactic: String) -> void:
+	var battle := piece.battle
+	if battle.tactic == tactic:
+		return
+	battle.tactic = tactic
+	var men: Array[Map3DPiece] = []
+	for group in battle.groups:
+		men.append(group.figure)
+		group.place = Map3DBlock.place_of(tactic, group.slot)
+		group.role = "front" if group.place.rank == 0 else "reserve"
+	battle.shape = shape_of(ctx, cam, piece)
+	var from := PackedVector2Array()
+	for man in men:
+		from.append(man.figure.at.xz if man.figure.at != null else battle.centre)
+	var to := PackedVector2Array()
+	for group in battle.groups:
+		to.append(stand_xz(ctx, piece, group))
+	var taken := nearest(from, to)
+	for i in men.size():
+		battle.groups[taken[i]].figure = men[i]
+
+
+## Which of the places `to` each of `from` takes: the pair that is nearest first.
+static func nearest(from: PackedVector2Array, to: PackedVector2Array) -> PackedInt32Array:
+	var pairs: Array[Vector3] = []
+	for i in from.size():
+		for j in to.size():
+			pairs.append(Vector3(roundf(from[i].distance_to(to[j])), i, j))
+	pairs.sort()
+	var out := PackedInt32Array()
+	out.resize(from.size())
+	out.fill(-1)
+	for pair in pairs:
+		if out[int(pair.y)] < 0 and not out.has(int(pair.z)):
+			out[int(pair.y)] = int(pair.z)
+	return out
 
 
 ## Hands `piece` its unit's place, world XZ, which its block is laid out round, each time the layer
@@ -496,6 +538,11 @@ static func ride_on(ctx: Map3DContext, cam: Map3DCameraView, piece: Map3DPiece, 
 		var rider := ride.riders[i]
 		var child := rider.man
 		var fig := child.figure
+		if rider.track != null:
+			fig.walking = Map3DBattleClash.step(piece, rider, k, i, speed)
+			__seat_moving(ctx, child, k, i, not fig.walking and not rider.still)
+			rider.still = not fig.walking
+			continue
 		var gallops := Map3DBattleRide.stand(rider, ride.t, turn_s, fig.at)
 		fig.walking = gallops or not fig.at.turn.is_empty()
 		if not Map3DBattleCharge.step(piece, rider, speed):
@@ -520,7 +567,7 @@ static func __seat_moving(ctx: Map3DContext, child: Map3DPiece, k: float, slot: 
 		fig.up = sit.up
 		fig.rise = sit.y - ground
 	var lift := fig.rise + child.build.height_m * k * LookTables.number("map3d_unit_seat_clear") - LookTables.number("map3d_unit_sink_m")
-	node.global_transform = Transform3D(seat_basis(fig.up, fig.at.yaw).scaled(Vector3.ONE * k), Vector3(xz.x, ground + lift, xz.y))
+	node.global_transform = Transform3D(seat_basis(fig.up + (fig.rider.heel if fig.rider != null else Vector3.ZERO), fig.at.yaw).scaled(Vector3.ONE * k), Vector3(xz.x, ground + lift, xz.y))
 	Map3DUnitRig.planted(child, node.position, lift)
 
 

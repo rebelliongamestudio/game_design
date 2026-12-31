@@ -19,6 +19,7 @@ pole, rnd, at, add, cloth, lathe = (g[k] for k in ("pole", "rnd", "at", "add", "
 WOOD, EARTH = 0, 2
 EARTH_TILE = 4.0
 SOIL, FRESH, TURF = (.78, .74, .70), (.66, .63, .58), (.66, .82, .52)
+RIM = (1.0, .97, .90)                                      # a hide's raw edge, its hair scraped off
 HIDES = ((.74, .71, .66), (.55, .50, .47))
 WICKER, IRON = (1.0, 1.0, .82), (.52, .54, .58)
 HALF, DEEP = 1.75, 3.0                                     # the way in: half its width, and how far back it is seen
@@ -128,7 +129,8 @@ for s in (-1, 1):                                          # the gables: boards 
 
 
 def hide(eave, x, down, wide, long, tint, turn=0.0):
-    """A raw hide on the roof's slope by `eave`: its middle `x` across and `down` from the ridge, ragged at its edge."""
+    """A raw hide on the roof's slope by `eave`: its middle `x` across and `down` from the ridge, ragged and pale at its edge; what
+    reaches past the eaves hangs down."""
     run = (eave - RIDGE); run.x = 0; L = run.length; run.normalize(); over = V((1, 0, 0)); nrm = over.cross(run).normalized()
     if nrm.z < 0: nrm = -nrm
     N, M = 14, 4; rim = [1 + .16 * math.sin(3 * math.tau * i / N + turn) + rnd.uniform(-.1, .1) for i in range(N)]
@@ -136,18 +138,18 @@ def hide(eave, x, down, wide, long, tint, turn=0.0):
     for k in range(M, -1, -1):
         row, ur = [], []
         for i in range(N + 1):
-            a = math.tau * i / N; r = rim[i % N] * k / M
+            a = math.tau * i / N; r = rim[i % N] * (k / M if k < M - 1 else (.86, 1)[k - M + 1])
             sq = 1 / max(abs(math.cos(a)), abs(math.sin(a))) ** .55          # squarer than round
             px, py = x + math.cos(a) * r * sq * wide / 2, down + math.sin(a) * r * sq * long / 2
-            py = max(.02, min(L + .12, py))
-            row.append(RIDGE + over * px + run * py + nrm * (.13 + .05 * abs(rough(px, py, 2.4)) - (.05 if k == M else 0)))
+            py = max(.02, py); hang = max(0, py - L - .1); py -= hang
+            row.append(RIDGE + over * px + run * py - V((0, 0, hang)) + nrm * (.19 + .05 * abs(rough(px, py, 2.4)) - (.05 if k == M else 0)))
             ur.append((px / 2.2, py / 2.2))
         grid.append(row); uv.append(ur)
     if run.y < 0: grid, uv = [r[::-1] for r in grid], [r[::-1] for r in uv]            # its outer side up on either slope
-    cloth(grid, uv, tint, .5, EARTH)
+    cloth(grid[:2], uv[:2], RIM, .5, EARTH); cloth(grid[1:], uv[1:], tint, .5, EARTH)
 
 
-hide(EAVES[0], -.75, 1.1, 3.1, 2.0, HIDES[0], .4); hide(EAVES[0], 1.75, 1.6, 1.25, 1.1, HIDES[1], 2.0)   # one large, one small patch
+hide(EAVES[0], -.75, 1.1, 3.1, 2.0, HIDES[0], .4); hide(EAVES[0], 1.75, 2.35, 1.35, 1.6, HIDES[1], 2.0)   # one large, one small that hangs over the eaves
 hide(EAVES[1], .2, 1.15, 2.6, 1.8, HIDES[0], 1.1)
 g["foot_of"].pop()
 
