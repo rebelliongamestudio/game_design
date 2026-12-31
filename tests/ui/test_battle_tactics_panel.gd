@@ -258,3 +258,20 @@ func test_a_ringed_foe_clicked_on_the_map_is_the_one_faced() -> void:
 	await wait_until(func() -> bool: return not panel.visible, 3.0)
 	assert_eq(session.kernel.state.battle.battles[0].conduct.targets.get(unit.code), unit.foes[1])
 	assert_true(marks.foes().is_empty(), "the rings go with the panel")
+
+
+## A map that could not open has no foe to click: the battle asks for none, and each faces the one opposite.
+func test_without_a_map_the_battle_waits_for_no_foe() -> void:
+	_two_foes()
+	LookTables.numbers["map3d_default"] = 0.0
+	var panel: BattleTacticsPanel = await _to_tactics()
+	assert_false((panel.get_parent() as GameRoot).reign_screen().map3d_view().is_loaded())
+	var unit := _asked().units[0]
+	assert_eq(unit.foes.size(), 2)
+	assert_false((panel.find_child("Aim", true, false) as Label).visible)
+	assert_false(_faces(panel, unit).visible, "nor does it say that he faces nobody")
+	_click(panel.find_child("ToBattle", true, false))
+	await wait_until(func() -> bool: return not panel.visible, 3.0)
+	assert_false(panel.visible)
+	assert_true(session.kernel.state.battle.battles[0].conduct.targets.is_empty())
+	assert_eq(_tactics()[unit.code], unit.pick)
