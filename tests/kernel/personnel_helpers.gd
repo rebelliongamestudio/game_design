@@ -10,6 +10,7 @@ static func move(repo: DataRepository, state: GameState, code: String, from_stat
 	return MilitaryRoster.transfer_units(repo, state, "fixture:move:%d" % state.force.military_events.size(),
 		[MenMove.OfUnit.new(code, from_status, to_status, n)], "Test personnel transfer")
 
+## All of the regiment's men go home and `n` others come: with nobody left between the two, its orders lapse (OrdersLapsed).
 static func replace(repo: DataRepository, state: GameState, code: String, n: int) -> Answer:
 	for status: String in ["fit", "wounded", "captured_current"]:
 		var old := count(state, code, status)
@@ -19,6 +20,10 @@ static func replace(repo: DataRepository, state: GameState, code: String, n: int
 				return released
 	if n == 0:
 		return Answer.new()
+	return add(repo, state, code, n)
+
+## `n` more men for the regiment, which stays under its orders.
+static func add(repo: DataRepository, state: GameState, code: String, n: int) -> Answer:
 	var origin: MilitaryCohort = state.force.military_cohorts[state.force.military_rosters[code]["cohort_ids"][0]]
 	var province := String(origin["source_province"])
 	var field := String(origin["source_population_field"])

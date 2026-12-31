@@ -337,6 +337,9 @@ msgstr "A newer order had already arrived."
 msgid "army.task.newer_order"
 msgstr "a newer order of the king's took its place"
 
+msgid "army.task.nobody_left"
+msgstr "nobody is left in it"
+
 msgid "army.task.primary_received"
 msgstr "The unit has its orders."
 

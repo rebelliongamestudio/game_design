@@ -310,6 +310,9 @@ msgstr "更新的命令已先行送达。"
 msgid "army.task.newer_order"
 msgstr "已奉国王更新的命令行事"
 
+msgid "army.task.nobody_left"
+msgstr "已无一人"
+
 msgid "army.task.primary_received"
 msgstr "部队已接到任务。"
 
