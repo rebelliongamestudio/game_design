@@ -16723,29 +16723,23 @@ msgstr "Hand axe"
 msgid "data.kit.axemen.axe.note"
 msgstr "a bearded head on a short ash haft"
 
-msgid "data.kit.axemen.coat.label"
-msgstr "Sleeveless coat"
-
-msgid "data.kit.axemen.coat.note"
-msgstr "belted cloth over the mail, dyed in the realm's colour"
-
 msgid "data.kit.axemen.helmet.label"
 msgstr "Nasal helm"
 
 msgid "data.kit.axemen.helmet.note"
-msgstr "a pointed steel cap with a bar down over the nose"
+msgstr "pointed steel, a bar over the nose"
 
 msgid "data.kit.axemen.legs.label"
 msgstr "Greaves"
 
 msgid "data.kit.axemen.legs.note"
-msgstr "steel shin and knee plates over wool hose"
+msgstr "steel shins and knees over hose"
 
 msgid "data.kit.axemen.mail.label"
-msgstr "Mail hauberk"
+msgstr "Mail and coat"
 
 msgid "data.kit.axemen.mail.note"
-msgstr "a shirt of iron rings to the thigh, its hood closed about the face"
+msgstr "iron rings under a belted coat"
 
 msgid "data.kit.axemen.shield.label"
 msgstr "Round shield"
@@ -16849,29 +16843,24 @@ msgstr "Bracers"
 msgid "data.kit.infantry.arms.note"
 msgstr "a steel plate round each forearm"
 
-msgid "data.kit.infantry.coat.label"
-msgstr "Sleeveless coat"
-
-msgid "data.kit.infantry.coat.note"
-msgstr "belted cloth over the mail, dyed in the realm's colour"
-
+#. an authored data cell, by table, row and column (data/words/words.csv; tools/words/data_words.py)
 msgid "data.kit.infantry.helmet.label"
 msgstr "Nasal helm"
 
 msgid "data.kit.infantry.helmet.note"
-msgstr "a pointed steel cap with a bar down over the nose"
+msgstr "pointed steel, a bar over the nose"
 
 msgid "data.kit.infantry.legs.label"
 msgstr "Greaves"
 
 msgid "data.kit.infantry.legs.note"
-msgstr "steel shin and knee plates over wool hose"
+msgstr "steel shins and knees over hose"
 
 msgid "data.kit.infantry.mail.label"
-msgstr "Mail hauberk"
+msgstr "Mail and coat"
 
 msgid "data.kit.infantry.mail.note"
-msgstr "a shirt of iron rings to the thigh, its hood closed about the face"
+msgstr "iron rings under a belted coat"
 
 msgid "data.kit.infantry.shield.label"
 msgstr "Round shield"
@@ -28612,6 +28601,63 @@ msgstr "Victorious: {who}"
 msgid "ui.report.when"
 msgstr "{days_as_days}, from {from} to {to}"
 
+msgid "ui.saves.ask_delete"
+msgstr "Delete this save? It cannot be had back."
+
+msgid "ui.saves.ask_over"
+msgstr "Write over this save? What is in it is lost."
+
+msgid "ui.saves.back"
+msgstr "Back"
+
+msgid "ui.saves.cancel"
+msgstr "Cancel"
+
+msgid "ui.saves.damaged"
+msgstr "The file is damaged and cannot be read."
+
+msgid "ui.saves.delete"
+msgstr "Delete"
+
+msgid "ui.saves.load"
+msgstr "Load"
+
+msgid "ui.saves.name"
+msgstr "Name (optional)"
+
+msgid "ui.saves.new"
+msgstr "Save as a new one"
+
+msgid "ui.saves.newer"
+msgstr "From a newer version: update the game to read it."
+
+msgid "ui.saves.none"
+msgstr "No reign has been saved yet."
+
+msgid "ui.saves.older"
+msgstr "From an earlier version: this one cannot read it."
+
+msgid "ui.saves.over"
+msgstr "Save over it"
+
+msgid "ui.saves.rename"
+msgstr "Rename"
+
+msgid "ui.saves.title_load"
+msgstr "Saved Reigns"
+
+msgid "ui.saves.title_save"
+msgstr "Save the Reign"
+
+msgid "ui.saves.unknown"
+msgstr "A saved reign"
+
+msgid "ui.saves.went_on_with_earlier"
+msgstr "The latest save cannot be read. The reign goes on from the one saved {when}."
+
+msgid "ui.saves.written"
+msgstr "Saved {when}"
+
 #. a scene's own text, by scene, node and property (SceneWords; tools/words/scene_words.py; I18N step 24e)
 msgid "ui.scene.hud.battle_strip.row.back.text"
 msgstr "Back to the notice"
@@ -30944,9 +30990,6 @@ msgstr "an empty seat at the council"
 msgid "world.month.floor"
 msgstr "the stores cannot fall below empty"
 
-msgid "world.month.harvest"
-msgstr "the harvest comes in"
-
 msgid "world.month.gear_bought"
 msgstr "{goods_as_strategic_carts} bought for the army's worn gear"
 
@@ -30955,6 +30998,9 @@ msgstr "worn gear not made good, {goods_as_strategic_carts} short: the men lose 
 
 msgid "world.month.gear_stores"
 msgstr "the army's worn gear made good from the stores"
+
+msgid "world.month.harvest"
+msgstr "the harvest comes in"
 
 msgid "world.month.hazard"
 msgstr "{hazard}"
@@ -31108,60 +31154,3 @@ msgstr "{path} is not numeric"
 
 msgid "world.refused.reserved_personnel"
 msgstr "Population change would remove reserved military personnel."
-
-msgid "ui.saves.ask_delete"
-msgstr "Delete this save? It cannot be had back."
-
-msgid "ui.saves.ask_over"
-msgstr "Write over this save? What is in it is lost."
-
-msgid "ui.saves.back"
-msgstr "Back"
-
-msgid "ui.saves.cancel"
-msgstr "Cancel"
-
-msgid "ui.saves.delete"
-msgstr "Delete"
-
-msgid "ui.saves.name"
-msgstr "Name (optional)"
-
-msgid "ui.saves.load"
-msgstr "Load"
-
-msgid "ui.saves.new"
-msgstr "Save as a new one"
-
-msgid "ui.saves.none"
-msgstr "No reign has been saved yet."
-
-msgid "ui.saves.over"
-msgstr "Save over it"
-
-msgid "ui.saves.rename"
-msgstr "Rename"
-
-msgid "ui.saves.title_load"
-msgstr "Saved Reigns"
-
-msgid "ui.saves.title_save"
-msgstr "Save the Reign"
-
-msgid "ui.saves.unknown"
-msgstr "A saved reign"
-
-msgid "ui.saves.written"
-msgstr "Saved {when}"
-
-msgid "ui.saves.damaged"
-msgstr "The file is damaged and cannot be read."
-
-msgid "ui.saves.newer"
-msgstr "From a newer version: update the game to read it."
-
-msgid "ui.saves.older"
-msgstr "From an earlier version: this one cannot read it."
-
-msgid "ui.saves.went_on_with_earlier"
-msgstr "The latest save cannot be read. The reign goes on from the one saved {when}."

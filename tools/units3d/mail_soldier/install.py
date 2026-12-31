@@ -6,7 +6,7 @@ two arms' files as they stood with the old man in them: each arm's skeleton, cli
 Writes under ROOT/assets/3D/units/:
   infantry/infantry.glb, axemen/axemen.glb   his body and that arm's gear, one mesh, on that arm's own clips byte for byte
   mail_soldier/mail_soldier_atlas{,_mr,_n}.jpg and the two masks   one atlas for both arms: CELLS
-  infantry/infantry_parts.glb                 the WAR ROOM's take-apart kit: KIT, standing in the guard
+  infantry/infantry_parts.glb                 the WAR ROOM's take-apart kit: KIT, in the pose KIT_POSE
 Both files keep the infantry's bind matrices, which his body is bent by; the axemen's gear is carried over to them.
 """
 import json
@@ -18,7 +18,7 @@ import cv2
 import numpy as np
 
 from export import MAPS
-from glb import Glb
+from glb import UP, Glb, clip_worlds
 
 SIZE = (3072, 2048)                                 # the atlas; he has its left 2048 at the size he was made for
 CELL = (512, 1024)                                  # a piece of gear, the pixels it has in its old atlas
@@ -27,9 +27,11 @@ CELLS = {"shield": (2048, 0), "sword": (2560, 1024), "axe": (2048, 1024)}
 ARMS = {"infantry": "sword", "axemen": "axe"}
 SOCKETS = {"cc_weapon.l": "shield", "cc_weapon.r": "arm"}
 COATED = ("jacket", "skirt", "toggles", "belt", "belt_tail", "buckle")
-KIT = {"helmet": ("helmet", "brow_band", "rivets", "nasal"), "mail": ("mantle", "coif", "sleeve_l", "sleeve_r", "hem"),
-       "coat": COATED, "arms": ("vambrace_l", "vambrace_r"),
+KIT = {"helmet": ("helmet", "brow_band", "rivets", "nasal"), "mail": ("mantle", "coif", "sleeve_l", "sleeve_r", "hem", *COATED),
+       "arms": ("vambrace_l", "vambrace_r"),
        "legs": ("hose_", "greave_", "strap_", "buckle_", "kneestrap_", "knee_", "shoe_")}
+# the arms wide, so that no piece flown straight out from the middle (WarExplode) covers another: clip, frame, yaw
+KIT_POSE = ("SLASH_2", 32, 0)
 ATTRIBUTES = ("POSITION", "NORMAL", "TEXCOORD_0", "TEXCOORD_1", "JOINTS_0", "WEIGHTS_0")
 FLOAT, ARRAY, ELEMENT = 5126, 34962, 34963
 
@@ -180,16 +182,32 @@ def atlases(textures, arms, his, out):
     return float(linear[wide > 127].mean())         # `wide` is the tunic's
 
 
-def kit(body, part, names, held, path):
+def stood(g, bind, at, clip, frame, yaw):
+    """`at` bent as `clip` has it at `frame`, turned by `yaw` degrees about the upright."""
+    world = clip_worlds(g, next(c for c in g.j["animations"] if c["name"] == clip))[0][frame] @ bind
+    m = (world[at["JOINTS_0"]] * at["WEIGHTS_0"][..., None, None]).sum(1)
+    c, s = np.cos(np.radians(yaw)), np.sin(np.radians(yaw))
+    m = np.array(((c, 0, s), (0, 1, 0), (-s, 0, c))) @ UP[:3, :3].T @ m[:, :3]      # y up again, as a .glb is
+    n = np.einsum("ijk,ik->ij", m[:, :, :3], at["NORMAL"])
+    return at | {"POSITION": (np.einsum("ijk,ik->ij", m[:, :, :3], at["POSITION"]) + m[:, :, 3]).astype(np.float32),
+                 "NORMAL": (n / np.linalg.norm(n, axis=1, keepdims=True)).astype(np.float32)}
+
+
+def pieces_of(body, part, names, held):
+    """The kit's pieces by the name war_equipment.csv gives them: {name: (attributes, triangles)}."""
     at, f = body
-    out, nodes, meshes = Buffer(), [], []
     pieces = {}
     for name, starts in KIT.items():
         own = [i for i, n in enumerate(names) if n in starts or n.startswith(tuple(s for s in starts if s.endswith("_")))]
         tri = f[np.isin(part, own)]
         ids, back = np.unique(tri, return_inverse=True)
         pieces[name] = {k: at[k][ids] for k in ATTRIBUTES}, back.reshape(-1, 3)
-    for name, (a, tri) in sorted((pieces | held).items()):
+    return dict(sorted((pieces | held).items()))
+
+
+def kit(pieces, path):
+    out, nodes, meshes = Buffer(), [], []
+    for name, (a, tri) in pieces.items():
         attributes = {k: out.add(a[k], "VEC2" if k == "TEXCOORD_0" else "VEC3", FLOAT, ARRAY, k == "POSITION")
                       for k in ("POSITION", "NORMAL", "TEXCOORD_0")}
         meshes.append({"name": name, "primitives": [{"attributes": attributes,
@@ -197,7 +215,7 @@ def kit(body, part, names, held, path):
         nodes.append({"name": name, "mesh": len(meshes) - 1})
     out.save({"asset": {"version": "2.0", "generator": "tools/units3d/mail_soldier/install.py"}, "scene": 0,
               "scenes": [{"nodes": list(range(len(nodes)))}], "nodes": nodes, "meshes": meshes}, path)
-    return {m["name"]: len(t) for m, (_, t) in zip(meshes, (x[1] for x in sorted((pieces | held).items())))}
+    return {name: len(tri) for name, (_, tri) in pieces.items()}
 
 
 def main(his, textures, rig_in, gear_folder, root):
@@ -223,7 +241,9 @@ def main(his, textures, rig_in, gear_folder, root):
         if arm == "infantry":
             d = np.load(rig_in)
             assert len(d["part"]) == len(f)
-            print("kit:", kit((at, f), d["part"], [str(x) for x in d["parts"]], held, units / arm / (arm + "_parts.glb")))
+            pieces = pieces_of((at, f), d["part"], [str(x) for x in d["parts"]], held)
+            pieces = {k: (stood(arms[arm], bind, a, *KIT_POSE), t) for k, (a, t) in pieces.items()}
+            print("kit:", kit(pieces, units / arm / (arm + "_parts.glb")))
 
 
 if __name__ == "__main__":

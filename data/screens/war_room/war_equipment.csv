@@ -1,9 +1,8 @@
 arm,part,label,note
-infantry,helmet,Nasal helm,"a pointed steel cap with a bar down over the nose"
-infantry,mail,Mail hauberk,"a shirt of iron rings to the thigh, its hood closed about the face"
-infantry,coat,Sleeveless coat,"belted cloth over the mail, dyed in the realm's colour"
+infantry,helmet,Nasal helm,"pointed steel, a bar over the nose"
+infantry,mail,Mail and coat,"iron rings under a belted coat"
 infantry,arms,Bracers,"a steel plate round each forearm"
-infantry,legs,Greaves,"steel shin and knee plates over wool hose"
+infantry,legs,Greaves,"steel shins and knees over hose"
 infantry,shield,Round shield,planked wood with an iron boss
 infantry,sword,Short sword,"a plain short blade"
 archers,helmet,Sallet,"an open sallet, the face left bare to sight along a shaft"
@@ -14,11 +13,10 @@ cavalry,cuirass,Plate harness,"a breastplate over plates and mail"
 cavalry,shield,Heater shield,"in the realm's colour"
 cavalry,lance,Lance,"ash with a steel head; 2.7 m"
 cavalry,horse,Destrier,"barded in the same steel"
-axemen,helmet,Nasal helm,"a pointed steel cap with a bar down over the nose"
-axemen,mail,Mail hauberk,"a shirt of iron rings to the thigh, its hood closed about the face"
-axemen,coat,Sleeveless coat,"belted cloth over the mail, dyed in the realm's colour"
+axemen,helmet,Nasal helm,"pointed steel, a bar over the nose"
+axemen,mail,Mail and coat,"iron rings under a belted coat"
 axemen,arms,Bracers,"a steel plate round each forearm"
-axemen,legs,Greaves,"steel shin and knee plates over wool hose"
+axemen,legs,Greaves,"steel shins and knees over hose"
 axemen,shield,Round shield,planked wood with an iron boss
 axemen,axe,Hand axe,a bearded head on a short ash haft
 heavy_infantry,helmet,Morion,"a crested steel morion with a swept brim"

@@ -16414,29 +16414,23 @@ msgstr "手斧"
 msgid "data.kit.axemen.axe.note"
 msgstr "短白蜡木柄，带须斧头"
 
-msgid "data.kit.axemen.coat.label"
-msgstr "无袖罩衣"
-
-msgid "data.kit.axemen.coat.note"
-msgstr "束腰布衣，罩在锁子甲外，染作本国颜色"
-
 msgid "data.kit.axemen.helmet.label"
 msgstr "护鼻盔"
 
 msgid "data.kit.axemen.helmet.note"
-msgstr "尖顶钢盔，一根护条垂到鼻前"
+msgstr "尖顶钢盔，护条垂到鼻前"
 
 msgid "data.kit.axemen.legs.label"
 msgstr "胫甲"
 
 msgid "data.kit.axemen.legs.note"
-msgstr "钢制胫甲和膝甲，内穿羊毛紧身裤"
+msgstr "钢制胫甲和膝甲"
 
 msgid "data.kit.axemen.mail.label"
-msgstr "锁子长甲"
+msgstr "锁子甲与罩衣"
 
 msgid "data.kit.axemen.mail.note"
-msgstr "长及大腿的铁环甲，兜帽裹住脸周"
+msgstr "铁环甲，外罩束腰布衣"
 
 msgid "data.kit.axemen.shield.label"
 msgstr "圆盾"
@@ -16540,29 +16534,23 @@ msgstr "前臂甲"
 msgid "data.kit.infantry.arms.note"
 msgstr "两臂各裹一片钢甲"
 
-msgid "data.kit.infantry.coat.label"
-msgstr "无袖罩衣"
-
-msgid "data.kit.infantry.coat.note"
-msgstr "束腰布衣，罩在锁子甲外，染作本国颜色"
-
 msgid "data.kit.infantry.helmet.label"
 msgstr "护鼻盔"
 
 msgid "data.kit.infantry.helmet.note"
-msgstr "尖顶钢盔，一根护条垂到鼻前"
+msgstr "尖顶钢盔，护条垂到鼻前"
 
 msgid "data.kit.infantry.legs.label"
 msgstr "胫甲"
 
 msgid "data.kit.infantry.legs.note"
-msgstr "钢制胫甲和膝甲，内穿羊毛紧身裤"
+msgstr "钢制胫甲和膝甲"
 
 msgid "data.kit.infantry.mail.label"
-msgstr "锁子长甲"
+msgstr "锁子甲与罩衣"
 
 msgid "data.kit.infantry.mail.note"
-msgstr "长及大腿的铁环甲，兜帽裹住脸周"
+msgstr "铁环甲，外罩束腰布衣"
 
 msgid "data.kit.infantry.shield.label"
 msgstr "圆盾"
