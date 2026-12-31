@@ -21858,6 +21858,9 @@ msgstr "The fall of {town} costs the crown {gold} gold from its treasury, and th
 msgid "letter.battle.defeat_town_lost_bare"
 msgstr "The fall of {town} finds the treasury empty and the people past caring: there is nothing more for it to take."
 
+msgid "letter.battle.defeat_town_lost_conquest"
+msgstr "{town} was a conquest, not a town of the realm: its loss costs the crown no gold and troubles nobody at home but the council."
+
 msgid "letter.battle.defeat_town_lost_gold"
 msgstr "The fall of {town} costs the crown {gold} gold from its treasury."
 
@@ -22122,6 +22125,15 @@ msgstr "The siege of {town} is lifted: {raider_realm}'s host has drawn off."
 
 msgid "letter.battle.siege_lifted_rebels"
 msgstr "The siege of {town} is lifted: the rebels have drawn off."
+
+msgid "letter.battle.siege_lost_again"
+msgstr "{kingdom} has won {town} back, after {days_as_days} of siege. What is left of the garrison marches out."
+
+msgid "letter.battle.siege_lost_again_slain"
+msgstr "{kingdom} has won {town} back, after {days_as_days} of siege. Not one of the garrison is left standing."
+
+msgid "letter.battle.siege_lost_again_terms"
+msgstr "{town} has opened its gates on terms, after {days_as_days} of siege, and is {kingdom}'s again. The garrison marches out as agreed."
 
 msgid "letter.battle.siege_mine_fell"
 msgstr "{raider_realm}'s mine under the walls of {town} has fallen in on the men who dug it."
@@ -24495,11 +24507,26 @@ msgstr "The siege of {town} is lifted."
 msgid "news.siege.lifted_rebels"
 msgstr "The siege of {town} is lifted."
 
+msgid "news.siege.lost_again"
+msgstr "{kingdom} has won {town} back."
+
+msgid "news.siege.passed_ours"
+msgstr "{town} is part of your realm for good."
+
+msgid "news.siege.passed_theirs"
+msgstr "{town} is part of {kingdom} for good."
+
 msgid "news.siege.repulsed"
 msgstr "The storm on {town} is thrown back."
 
 msgid "news.siege.repulsed_rebels"
 msgstr "The storm on {town} is thrown back."
+
+msgid "news.siege.taken"
+msgstr "Your men have taken {town}."
+
+msgid "news.siege.won_back"
+msgstr "Your men have won {town} back."
 
 msgid "opinion.reason.audited"
 msgstr "the crown's clerks went through his books on {flow_lower}"
@@ -24512,6 +24539,9 @@ msgstr "caught skimming {flow_lower}"
 
 msgid "opinion.reason.confided"
 msgstr "you confided in them"
+
+msgid "opinion.reason.conquest_lost"
+msgstr "lost {town} again, a conquest ({stance}, {axis})"
 
 msgid "opinion.reason.crown_in_debt"
 msgstr "the crown owes {gold} gold"

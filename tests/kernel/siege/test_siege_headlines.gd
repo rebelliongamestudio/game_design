@@ -53,6 +53,19 @@ func test_the_capital_is_read_first() -> void:
 	assert_eq(lines.map(func(m: Dictionary) -> String: return m["key"]), ["news.siege.fallen", "news.siege.begin_capital"])
 
 
+func test_a_town_won_or_gone_for_good_has_its_line() -> void:
+	var raider := repo.resolve_realm("raider_realm")
+	var ours := repo.resolve_realm("player_realm")
+	var rows := [__event("siege_ours_taken", town, ""), __event("siege_ours_taken", town, "").merged({"won_back_by": ours}),
+		__event("siege_fallen", town).merged({"won_back_by": raider}),
+		{"kind": "town_passed", "town": town, "day": 40, "to": ours}, {"kind": "town_passed", "town": town, "day": 40, "to": raider}]
+	assert_eq(__lines(rows).map(func(m: Dictionary) -> String: return m["key"]), ["news.siege.taken", "news.siege.won_back",
+		"news.siege.lost_again", "news.siege.passed_ours", "news.siege.passed_theirs"])
+	for line: String in __words(rows):
+		assert_string_contains(line, repo.burg_label(town))
+		assert_false("{" in line or "news." in line, line)
+
+
 func test_the_rebels_are_called_so() -> void:
 	FactionSystem.found(repo, s, "half_brother", "conspiracy", 70, ["char_lady_corina"])
 	assert_true(Revolts._open(repo, s, "half_brother"))

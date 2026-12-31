@@ -1180,7 +1180,7 @@ func test_siege_templates_spell_no_kingdom() -> void:
 			continue
 		found += 1
 		# told of the rebels' host (EnemyHost.told_of), it is no realm's
-		assert_eq(line.contains("{raider_realm}") or line.contains("{player_realm}"), not key.ends_with("_rebels"),
+		assert_eq(["{raider_realm}", "{player_realm}", "{kingdom}"].any(func(slot: String) -> bool: return line.contains(slot)), not key.ends_with("_rebels"),
 			"a realm by its slot: " + line)
 		for k: Variant in repo.kingdoms:
 			var label := repo.kingdoms[k].label

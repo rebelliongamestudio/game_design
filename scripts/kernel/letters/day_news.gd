@@ -7,7 +7,8 @@ extends RefCounted
 
 const __CAPITAL_HEADLINES: Array[StringName] = [&"town_besieged", &"town_lost"]
 const __TOWNS: Dictionary[StringName, String] = {&"town_besieged": "begin", &"storm_repulsed": "repulsed",
-	&"siege_lifted": "lifted", &"town_lost": "fallen", &"town_freed": "liberated"}
+	&"siege_lifted": "lifted", &"town_lost": "fallen", &"town_freed": "liberated",
+	&"town_taken": "taken", &"town_passed": "passed"}
 
 
 static func lines(data: DataRepository, state: GameState, events: Array[KernelEvent]) -> Array:
@@ -54,8 +55,8 @@ static func lines(data: DataRepository, state: GameState, events: Array[KernelEv
 	return said + __of_towns(data, state, events)
 
 
-## A town of the crown's besieged, a storm thrown back, a siege lifted, a town fallen, a town free again: in the
-## events' order, those of the capital last, for the bar shows the last one said first.
+## A town of the crown's besieged, a storm thrown back, a siege lifted, a town fallen, a town free again; one the crown
+## has taken or won back, one that its own realm has won back, one that has changed realm for good: in the events' order, those of the capital last, for the bar shows the last one said first.
 static func __of_towns(data: DataRepository, state: GameState, events: Array[KernelEvent]) -> Array:
 	var capital := data.capital_of(data.resolve_realm("player_realm"))
 	var out: Array = []
@@ -66,8 +67,21 @@ static func __of_towns(data: DataRepository, state: GameState, events: Array[Ker
 		var turn: KernelEvent.OfTown = event
 		var here: bool = capital != null and turn.town == capital.code
 		var key := "news.siege." + __TOWNS[turn.kind] + ("_capital" if here and turn.kind in __CAPITAL_HEADLINES else "")
-		(of_the_capital if here else out).append(Msg.make(EnemyHost.told_of(state, turn.host, key), {"town": turn.town}))
+		var said := Msg.make(EnemyHost.told_of(state, turn.host, key), {"town": turn.town})
+		if turn is KernelEvent.TownLost and (turn as KernelEvent.TownLost).won_back_by != "":
+			said = Msg.make("news.siege.lost_again", {"town": turn.town, "kingdom": (turn as KernelEvent.TownLost).won_back_by})
+		elif turn is KernelEvent.TownTaken and (turn as KernelEvent.TownTaken).won_back:
+			said = Msg.make("news.siege.won_back", {"town": turn.town})
+		elif turn is KernelEvent.TownPassed:
+			said = __passed(data, turn as KernelEvent.TownPassed)
+		(of_the_capital if here else out).append(said)
 	return out + of_the_capital
+
+
+static func __passed(data: DataRepository, turn: KernelEvent.TownPassed) -> Dictionary:
+	if turn.to == data.resolve_realm("player_realm"):
+		return Msg.make("news.siege.passed_ours", {"town": turn.town})
+	return Msg.make("news.siege.passed_theirs", {"town": turn.town, "kingdom": turn.to})
 
 
 ## A column that came to rest only because another of the crown's stands in its way: our own

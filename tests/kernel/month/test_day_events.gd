@@ -67,7 +67,7 @@ func test_every_kind_is_listed() -> void:
 			KernelEvent.RaidSpoils.new("", 1), KernelEvent.ColumnFed.new("a", "t", 1), KernelEvent.SupplyBarred.new("a", "t"),
 			KernelEvent.SupplyOpenAgain.new("a", "t"), KernelEvent.TownBesieged.new("t", ""), KernelEvent.StormRepulsed.new("t", ""),
 			KernelEvent.SiegeLifted.new("t", ""), KernelEvent.TownLost.new("t", ""), KernelEvent.TownFreed.new("t", ""),
-			KernelEvent.TownTaken.new("t", ""), KernelEvent.TownGivenUp.new("t", ""), KernelEvent.BuildingIdle.new(1, "x", []),
+			KernelEvent.TownTaken.new("t", ""), KernelEvent.TownGivenUp.new("t", ""), KernelEvent.TownPassed.new("t", "r"), KernelEvent.BuildingIdle.new(1, "x", []),
 			KernelEvent.HazardNews.new({})]:
 		assert_has(KernelEvent.OF_A_DAY, event.kind)
 

@@ -451,9 +451,11 @@ static func __read_units(repo: DataRepository, state: GameState, id: int, payloa
 ## `letter.battle.<kind>` (defeat_town_lost) with the town's name and the event's own
 ## figures: the gold the treasury lost and the contentment's points. A figure
 ## of 0 has no clause: `_gold` (only gold lost), `_people` (only contentment),
-## `_bare` (neither).
+## `_bare` (neither). `_conquest`: a town that is not of the realm costs neither.
 static func _defeat_fact(repo: DataRepository, e: SiegeNews.Cost) -> Missive.Fact:
 	var key := e.kind if e.gold > 0 and e.morale > 0 else e.kind + ("_gold" if e.gold > 0 else ("_people" if e.morale > 0 else "_bare"))
+	if e.conquest:
+		key = e.kind + "_conquest"
 	return Missive.Said.new("%s@%s.%d" % [e.kind, e.town, e.day], Msg.make("letter.label.cost"),
 		MissiveLog.letter_words(key, {"town": repo.burg_label(e.town), "gold": e.gold, "morale": e.morale}))
 
@@ -475,7 +477,7 @@ static func _militia_fact(repo: DataRepository, state: GameState, e: SiegeNews.M
 ## siege_breached (siege_mined when a mine did it), siege_mining, siege_mine_fell, siege_ladders, siege_repulsed (siege_repulsed_ladders when
 ## the besiegers lost theirs in it), siege_terms_agreed, siege_terms_refused, siege_terms_off, siege_fallen
 ## (siege_fallen_slain when no one of the garrison marched out, siege_fallen_terms when the town opened
-## its gates on terms), siege_lifted, siege_liberated), the enemy's as told of his host
+## its gates on terms; siege_lost_again and the same two endings when its own realm has won it back), siege_lifted, siege_liberated), the enemy's as told of his host
 ## (EnemyHost.told_of), with the town's name and the event's own figures.
 static func siege_fact(repo: DataRepository, state: GameState, e: SiegeNews.Before) -> Missive.Fact:
 	var kind := e.kind
@@ -487,6 +489,9 @@ static func siege_fact(repo: DataRepository, state: GameState, e: SiegeNews.Befo
 			kind = "siege_fallen_terms"
 		elif kind == FALLEN and fell.garrison_out == 0:
 			kind = "siege_fallen_slain"     # no one of the garrison left to march out
+		if fell.kind == FALLEN and fell.won_back_by != "":
+			kind = kind.replace(FALLEN, "siege_lost_again")
+			words["kingdom"] = fell.won_back_by
 	elif e is SiegeNews.Breached and kind == "siege_breached" and (e as SiegeNews.Breached).mined:
 		kind = "siege_mined"
 	elif e is SiegeNews.Repulsed and kind == "siege_repulsed" and (e as SiegeNews.Repulsed).ladders:
@@ -501,7 +506,8 @@ static func siege_fact(repo: DataRepository, state: GameState, e: SiegeNews.Befo
 	elif e is SiegeNews.Reasoned:
 		words["reason"] = (e as SiegeNews.Reasoned).reason
 	return Missive.Said.new(MissiveLog.SIEGE_LINE % [kind, e.town, e.day], Msg.make("letter.label.siege"),
-		MissiveLog.letter_words(kind if kind.begins_with(SiegeSystem.OURS) else EnemyHost.told_of(state, e.host, kind), words))
+		MissiveLog.letter_words(kind if kind.begins_with(SiegeSystem.OURS) or words.has("kingdom") \
+			else EnemyHost.told_of(state, e.host, kind), words))
 
 
 ## --- Scouts and contact ---

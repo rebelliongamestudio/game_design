@@ -383,6 +383,31 @@ func test_capture_pays_the_cost_of_the_loss() -> void:
 	assert_eq(int(s.realm.treasury), 8500, "a held town costs once")
 
 
+## A town abroad that the crown had taken, won back by its own realm: the council alone thinks the worse of the king.
+func test_a_conquest_lost_again_costs_opinion_alone() -> void:
+	var s := SuiteData.campaign(repo, 7)
+	s.realm.treasury = 10000.0
+	s.court.event_state_to_write().scheduled.clear()
+	var ours := repo.resolve_realm("player_realm")
+	var theirs := repo.resolve_realm("raider_realm")
+	var town: String = s.land.towns_of(s.land.provinces_of(theirs)[0])[0]
+	SiegeSystem._occupy(repo, s, town, ours, theirs, "a test", "")
+	var before := [int(s.realm.treasury), int(s.realm.peasant_contentment)]
+	var liked := _opinions(s)
+	var ev := Play.sieges_tell(s, func() -> void:
+		SiegeSystem._take(repo, s, town, theirs, ours, "a test", _host("main"), [], []))
+	assert_null(s.land.occupation_of(town), "it is theirs again")
+	assert_eq([int(s.realm.treasury), int(s.realm.peasant_contentment)], before)
+	assert_ne(_opinions(s), liked)
+	assert_eq(_scheduled(s, WarBeats._LOST_TOWN).size(), 0, "no scene of a lost town")
+	assert_eq(s.siege.town_losses.size(), 0, "no town of the crown's is lost")
+	var letter := MissiveWriter.battle_report(repo, s, [], LettersOfTheDay.told_in(repo, ev, LettersOfTheDay.Teller.BATTLE))
+	var text := "\n".join(letter.facts.map(func(f: Missive.Fact) -> String: return Words.text(NameAnswers.of_the_tables(repo), f.told())))
+	assert_string_contains(text, "%s has won %s back" % [repo.realm_label(theirs), _label(town)])
+	assert_string_contains(text, "no gold")
+	assert_false("{" in text or "[missing" in text, text)
+
+
 ## The letter's line names only what was lost: no "0 gold", no "falls by 0".
 func test_letter_line_drops_a_zero_figure() -> void:
 	var s := SuiteData.campaign(repo, 7)
