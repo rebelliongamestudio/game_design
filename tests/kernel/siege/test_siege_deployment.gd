@@ -184,8 +184,8 @@ func test_a_storm_breaks_an_outer_camp_before_the_town_behind_it() -> void:
 	assert_eq(rounds[0].units_of("def"), [outer] as Array[String], "the seat behind it is not in the battle")
 	assert_gt(rounds[0].results[outer].dead + rounds[0].results[outer].wounded, 0, "the camp loses men")
 	assert_true(guard in ArmyGround.garrison_of(repo, s, town), "the town's own defender still holds")
-	var siege_events := HostSieges.settle_day(repo, s, events)
-	assert_true(siege_events.filter(func(e: WarNews) -> bool: return e.get("kind") == "siege_fallen").is_empty())
+	var siege_events := Play.sieges_day(repo, s, events)
+	assert_true(siege_events.filter(func(e: SiegeNews) -> bool: return e.get("kind") == "siege_fallen").is_empty())
 	assert_true(SiegeSystem.target_held(repo, s, "town", town))
 	assert_true(SiegeSystem._record_of(s, host).assault, "and the storm goes on tomorrow")
 
@@ -210,8 +210,8 @@ func test_the_columns_of_a_host_storm_together_and_take_the_town() -> void:
 	assert_false(MapCoords.within_m(Units.at_m(repo, s, first), Units.at_m(repo, s, late), BattleCells.cell_m(repo) - 1),
 		"neither stands on the other's ground")
 	var fought := BattleDay._settle_day(repo, s)
-	var fallen := HostSieges.settle_day(repo, s, fought).filter(
-		func(e: WarNews) -> bool: return e.get("kind") == "siege_fallen")
+	var fallen := Play.sieges_day(repo, s, fought).filter(
+		func(e: SiegeNews) -> bool: return e.get("kind") == "siege_fallen")
 	assert_eq(fallen.size(), 1, "the rout of its last defender takes the town")
 
 

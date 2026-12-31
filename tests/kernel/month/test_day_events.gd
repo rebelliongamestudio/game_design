@@ -40,10 +40,10 @@ func test_a_day_is_told_in_the_order_it_went() -> void:
 	var over := BattleNews.of_kind(BattleNews.END) as BattleNews.Over
 	over.battle_id = 7
 	over.winner = "att"
-	journal.sieges = WarNews.of_saved([{"kind": "siege_day", "host": "H1", "town": "t", "day": 5},
+	var outside := OutsideListener.Heard.new()
+	outside.sieges = SiegeNews.of_rows([{"kind": "siege_day", "host": "H1", "town": "t", "day": 5},
 		{"kind": "siege_fallen", "host": "H1", "town": "t", "day": 5},
 		{"kind": "siege_ours_taken", "host": "", "town": "u", "day": 5}])
-	var outside := OutsideListener.Heard.new()
 	outside.battles_over = [over]
 	outside.raids = [RaidBegun.of("H1", 1, "P", Vector2i.ZERO)]
 	outside.attacks_over = [Msg.make("news.army.attack_lost"), Msg.make(CampBurning.EMPTY)]

@@ -54,10 +54,8 @@ func __people(realm: String) -> int:
 	return sum
 
 
-func __day() -> Array[WarNews]:
-	var events: Array[WarNews] = []
-	TownPasses.settle_day(repo, s, events)
-	return events
+func __day() -> Array[SiegeNews]:
+	return Play.sieges_tell(s, func() -> void: TownPasses.settle_day(repo, s))
 
 
 func test_a_full_town_and_its_country_are_the_takers() -> void:
@@ -158,7 +156,7 @@ func test_a_save_from_the_middle_of_the_count_goes_on() -> void:
 	assert_eq(TownPasses.days_left(repo, back, town), term - 100)
 	assert_eq(SaveLoad.state_hash(back), SaveLoad.state_hash(s))
 	for i in term - 100 + 1:
-		TownPasses.settle_day(repo, back, [])
+		TownPasses.settle_day(repo, back)
 		__day()
 	assert_eq(back.land.realm_of_town(town), raider)
 	assert_eq(SaveLoad.state_hash(back), SaveLoad.state_hash(s), "and plays on alike")

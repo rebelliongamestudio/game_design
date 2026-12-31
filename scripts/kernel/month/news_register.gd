@@ -4,8 +4,8 @@ extends RefCounted
 ## To add a thing that can happen: a class of News, and a row. To have a subject hear of it: a word in that row.
 ##
 ## A class is called by what has happened, never by who hears it, and tells of one thing, so that the row says who hears
-## of that. RegimentTold, HostTold and CourierTold are the exceptions: each has several kinds of news in one class, for
-## one who hears them all alone, the king's letters or the screens. A kind of these that another hears too gets a class
+## of that. RegimentTold, HostTold, SiegeTold and CourierTold are the exceptions: each has several kinds of news in one class, for
+## those who hear them all, the king's letters or the screens. A kind of these that another hears too gets a class
 ## of its own, as UnitEmptied and LineBarred have.
 
 
@@ -42,6 +42,7 @@ static func table() -> NewsTable:
 		RegimentArrived: {OutsideListener: ON_TURN},
 		AttackOver: {OutsideListener: ON_TURN},
 		HostTold: {LettersListener: ON_TURN},
+		SiegeTold: {LettersListener: ON_TURN, OutsideListener: ON_TURN},
 		RaidBegun: {LettersListener: ON_TURN, OutsideListener: ON_TURN},
 		SpoilsPaid: {LettersListener: ON_TURN, OutsideListener: ON_TURN},
 		BattleOver: {CouncilListener: ON_TURN, LettersListener: ON_TURN, OutsideListener: ON_TURN},

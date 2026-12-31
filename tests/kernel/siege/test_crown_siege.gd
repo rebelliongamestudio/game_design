@@ -21,8 +21,8 @@ func test_a_march_kept_is_the_march_played() -> void:
 	assert_eq(CrownSiege.marches_kept(), 1, "not played again")
 	var was := played.state.fingerprints()
 	assert_eq(kept.state.fingerprints(), was)
-	assert_eq(kept.engine.day_siege.map(func(e: WarNews) -> Dictionary: return e.to_dict()),
-		played.engine.day_siege.map(func(e: WarNews) -> Dictionary: return e.to_dict()), "the engine tells of the last day")
+	assert_eq(kept.engine.outside.sieges.map(func(e: SiegeNews) -> Dictionary: return e.to_dict()),
+		played.engine.outside.sieges.map(func(e: SiegeNews) -> Dictionary: return e.to_dict()), "the engine tells of the last day")
 	played.day()
 	kept.day()
 	assert_eq(SaveLoad.state_hash(kept.state), SaveLoad.state_hash(played.state), "and they go on alike")

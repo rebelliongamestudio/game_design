@@ -385,7 +385,7 @@ func __look(fights: Array) -> bool:
 			__out["defenders"] = SiegeSystem.garrison_fit(__repo, __state(), __town)
 	if "--trace" in OS.get_cmdline_user_args():
 		__trace()
-	for news in __king.kernel.engine.day_siege:
+	for news in __king.kernel.engine.outside.sieges:
 		var event := news.to_dict()
 		if event.get("town", "") != __town:
 			continue

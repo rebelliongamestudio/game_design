@@ -84,6 +84,22 @@ static func hosts_told(s: GameState) -> Array[HostNews]:
 	return out
 
 
+## The sieges' day on the battle events `fight`, and what it tells.
+static func sieges_day(repo: DataRepository, s: GameState, fight: Array[BattleNews] = []) -> Array[SiegeNews]:
+	return sieges_tell(s, func() -> void: HostSieges.settle_day(repo, s, fight))
+
+
+## What is told of the towns while `run` runs (SiegeTold). It stays in the letters' inbox with the rest.
+static func sieges_tell(s: GameState, run: Callable) -> Array[SiegeNews]:
+	var before := NewsBus.waiting(s, LettersListener.NAME).size()
+	run.call()
+	var out: Array[SiegeNews] = []
+	for news in NewsBus.waiting(s, LettersListener.NAME).slice(before):
+		if news is SiegeTold:
+			out.append((news as SiegeTold).what)
+	return out
+
+
 ## The spoils the raids' day pays.
 static func spoils_paid(repo: DataRepository, s: GameState) -> Array[SpoilsPaid]:
 	RaidSystem.settle_day(repo, s)

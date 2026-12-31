@@ -311,17 +311,16 @@ static func __hand_over(repo: DataRepository, state: GameState, code: String, to
 ## entry, roster row, personnel roster, cohorts and seat go. Run at the end of
 ## HostSieges.settle_day; `besieged`: the militia listed as that day began, so that one kept for
 ## its captives with no man left to release is told of on the day its siege ends, once.
-## Each is a SiegeNews.MilitiaHome: `ours`, a militia of the crown with news for the king, in a
+## Each is told of (SiegeNews.MilitiaHome): `ours`, a militia of the crown with news for the king, in a
 ## town the crown still holds or with prisoners it had; `prisoners` and `to`, how many it held and
 ## who took them from it, in its last fight or now (PrisonerSystem.given_up).
-static func stand_down(repo: DataRepository, state: GameState, besieged := {}) -> Array[SiegeNews]:
+static func stand_down(repo: DataRepository, state: GameState, besieged := {}) -> void:
 	var still := Siege.militia_units(state)
 	var codes: Array = []
 	for c: String in state.force.regiments.keys() + state.force.foes.keys():
 		if Regiment.militia_town_of(state, c) != "" and not still.has(c) and Battle.of(state, c) == null:
 			codes.append(c)
 	codes.sort()
-	var events: Array[SiegeNews] = []
 	for code: String in codes:
 		var town := Regiment.militia_town_of(state, code)
 		var ids: Array = UnitRoster.cohort_ids_of(state, code)
@@ -354,5 +353,4 @@ static func stand_down(repo: DataRepository, state: GameState, besieged := {}) -
 		news.ours = ours
 		news.prisoners = prisoners.count
 		news.to = prisoners.to
-		events.append(news)
-	return events
+		NewsBus.post(repo, state, SiegeTold.of(news))

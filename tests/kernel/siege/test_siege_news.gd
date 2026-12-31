@@ -1,7 +1,7 @@
 extends GutTest
 const SuiteData := preload("res://tests/suite_data.gd")
-## SiegeNews and WarNews: every kind is saved with the keys it has always had, reads back as its class and is
-## copied whole, and the sieges' day keeps what stands in it in its order, whoever's news it is.
+## SiegeNews: every kind is saved with the keys it has always had, reads back as its class and is
+## copied whole, and waits on the bus in the order it was told in.
 
 const EveryValue := preload("res://tests/fixtures/every_value.gd")
 const OPINION := [{"character_id": "c", "delta": -4, "reason": {"key": "k", "params": {}}}]
@@ -61,22 +61,13 @@ func test_every_value_shows_in_the_save_the_copy_and_the_fingerprint() -> void:
 	assert_gt(seen, 90, "values changed")
 
 
-## A day of the sieges as a save has it: the battle the fall called off (in an older save), the fall
-## and its cost.
-func test_the_sieges_day_keeps_its_news_in_order() -> void:
-	var saved: Array = [{"kind": "end", "battle_id": 7, "why": "called_off", "winner": "att", "rounds": 2, "left": [], "att": ["a"], "def": [],
-			"town": "t", "place_x_m": 1, "place_y_m": 2}, rows()["siege_fallen"], rows()[SiegeNews.COST]]
-	var journal := DayJournal.new()
-	journal.read({"sieges": saved})
-	assert_eq(journal.to_dict()["sieges"], saved)
-	assert_true(journal.sieges[0] is BattleNews.Over)
-	assert_true(journal.sieges[1] is SiegeNews.Fall)
-	assert_true(journal.sieges[2] is SiegeNews.Cost)
-	assert_eq(LettersOfTheDay.told_in(SuiteData.repo(), journal.sieges, LettersOfTheDay.Teller.BATTLE).size(), 2, "the fall and its cost make the letter")
-	var before := journal.fingerprint()
-	var copy := journal.clone() as DayJournal
-	assert_eq(copy.to_dict(), journal.to_dict())
-	(copy.sieges[1] as SiegeNews.Fall).opinion[0]["delta"] = 0
-	assert_eq(journal.to_dict()["sieges"], saved, "its copy's are its own")
-	assert_eq(journal.fingerprint(), before)
-	assert_ne(copy.fingerprint(), before)
+## What the sieges tell waits in the letters' inbox, which a save holds: the fall before what it costs.
+func test_what_the_sieges_tell_waits_in_its_order() -> void:
+	var s := SuiteData.campaign(SuiteData.repo(), 7)
+	for news in SiegeNews.of_rows([rows()["siege_fallen"], rows()[SiegeNews.COST]]):
+		NewsBus.post(SuiteData.repo(), s, SiegeTold.of(news))
+	var heard := LettersListener.of_the_day(SuiteData.reloaded(s)).sieges
+	assert_eq(StateRecord.save_list(heard), [rows()["siege_fallen"], rows()[SiegeNews.COST]])
+	assert_true(heard[0] is SiegeNews.Fall)
+	assert_true(heard[1] is SiegeNews.Cost)
+	assert_eq(LettersOfTheDay.told_in(SuiteData.repo(), heard, LettersOfTheDay.Teller.BATTLE).size(), 2, "the fall and its cost make the letter")

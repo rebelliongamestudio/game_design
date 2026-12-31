@@ -171,7 +171,7 @@ func _run(engine: TickEngine, s: GameState, last: int, garrison: Array, seen: Di
 			seen["garrison"] = garrison.duplicate()
 			if repo.bal("host_depot_refill_days") == 0.0:
 				__cut_off(s, main)
-		for news in engine.day_siege:
+		for news in engine.outside.sieges:
 			var e := news.to_dict()
 			if String(e.get("town", "")) != String(seen["town"]) or String(e.get("host", "")) != main:
 				continue
@@ -591,7 +591,7 @@ func test_round_only_war_randomness_with_event_opportunities_disabled() -> void:
 		var after_battles := copy.rng.to_dict()
 		copy_engine._resolve_phase(copy, "SIEGES")
 		copy_engine._resolve_phase(copy, "RAIDS")
-		var siege := StateRecord.save_list(copy.day_resolution.journal.sieges)
+		var siege := StateRecord.save_list(OutsideListener.of_the_day(copy).sieges)
 		for e: Dictionary in StateRecord.save_list(fights) + siege:
 			kinds[String(e.get("kind", e.get("type", "")))] = true
 		assert_eq(copy.rng.to_dict(), after_battles, "siege and raids do not draw randomness on day %d" % today)

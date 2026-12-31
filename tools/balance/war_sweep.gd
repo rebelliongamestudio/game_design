@@ -126,7 +126,7 @@ func __war(state: GameState, days: int) -> String:
 				turned[event["host"]] = event["day"]
 				print("TURNED day %d %s %s: %s" % [int(event["day"]) - __crossing(), event["host"], event["mode"], event["why"]])
 				tally["beaten"] += 1 if String(event["why"]).begins_with("beaten") else 0
-		for news in engine.day_siege:
+		for news in engine.outside.sieges:
 			var event := news.to_dict()
 			if event.get("kind", "") == "siege_begin":
 				print("SIEGE day %d %s %s" % [state.absolute_day() - __crossing(), event["town"], TownWalls.works_of(__repo, state, event["town"])])

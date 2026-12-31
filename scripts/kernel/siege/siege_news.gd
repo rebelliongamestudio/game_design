@@ -1,6 +1,6 @@
 class_name SiegeNews
-extends WarNews
-## Something that happened at a town under siege or taken by arms (HostSieges.settle_day): of the enemy's sieges
+extends StateRecord
+## Something that happened at a town under siege or taken by arms, told on the bus (SiegeTold): of the enemy's sieges
 ## (`siege_*`), the crown's (`siege_ours_*`, SiegeSystem.OURS), what a fall costs, a militia sent home, a town that
 ## changes realm. What a kind has beside its town and day stands in a class of its own below.
 

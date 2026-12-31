@@ -291,8 +291,7 @@ into the state:
    checks every kernel record). How the save lies decides only `to_dict` and `read`, never
    which class a field belongs to.
    A list may hold *several classes* that extend the one it names (`BattleNews` and `RegimentNews`,
-   one class for the kinds of news that have the same fields; `WarNews`, whose lists hold the news
-   of battles, sieges, raids and hosts in the order it came). The named class overrides `_as_saved(row)`, which gives the record a saved row
+   one class for the kinds of news that have the same fields). The named class overrides `_as_saved(row)`, which gives the record a saved row
    is read into; everything else, the copies too, goes by the record's own class.
 5. Look for what read the table as plain data: `table.hash()` now sees only which records are
    in it, so a cache key adds `StateRecord.revision_of(table)` (`revision_of_list` for a

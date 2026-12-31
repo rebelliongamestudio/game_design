@@ -116,7 +116,7 @@ func test_a_recall_lifts_the_siege() -> void:
 
 
 func _lifted() -> Array:
-	return siege.engine.day_siege.filter(func(e: WarNews) -> bool: return e.get("kind") == "siege_ours_lifted").map(
+	return siege.engine.outside.sieges.filter(func(e: SiegeNews) -> bool: return e.get("kind") == "siege_ours_lifted").map(
 		func(e: SiegeNews.Ended) -> String: return e.why)
 
 

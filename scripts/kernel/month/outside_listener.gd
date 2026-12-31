@@ -14,6 +14,7 @@ func subject() -> String:
 class Heard:
 	extends RefCounted
 	var battles_over: Array[BattleNews] = []
+	var sieges: Array[SiegeNews] = []   ## what happened at the towns
 	var raids: Array[RaidTold] = []   ## begun, and spoils paid
 	var attacks_over: Array[Dictionary] = []   ## how each ended, a message (AttackOver)
 	var rides: Array[CourierRide] = []
@@ -27,6 +28,8 @@ static func of_the_day(state: GameState) -> Heard:
 	for news in NewsBus.collect(state, NAME):
 		if news is BattleOver:
 			out.battles_over.append((news as BattleOver).end)
+		elif news is SiegeTold:
+			out.sieges.append((news as SiegeTold).what)
 		elif news is RaidTold:
 			out.raids.append(news)
 		elif news is AttackOver:

@@ -71,6 +71,10 @@ func __every_news() -> Array[News]:
 		elif script == HostTold:
 			for kind: String in [HostNews._ADVANCE, HostNews.TURN, HostNews.FOOD]:
 				out.append(HostTold.of(__filled(HostNews.of_kind(kind), ["kind"]) as HostNews))
+		elif script == SiegeTold:
+			for kind: String in ["siege_day", "siege_breached", "siege_repulsed", "siege_ours_storm_off", "siege_ours_tunnel", "siege_terms_off",
+					"siege_fallen", "siege_lifted", "siege_mining", SiegeNews.COST, SiegeNews.MILITIA_HOME, SiegeNews.NEAR, SiegeNews.PASSED]:
+				out.append(SiegeTold.of(__filled(SiegeNews.of_kind(kind), ["kind"]) as SiegeNews))
 		elif script == CourierTold:
 			for ride: Script in [CourierRide, CourierRide.Orders, CourierRide.Decree, CourierRide.Summons, CourierRide.Waste, CourierRide.Report,
 					CourierRide.Spy]:

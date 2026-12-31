@@ -20,7 +20,7 @@ static func of(journal: DayJournal, day: int, idled: Array, hazards: Array, work
 	for code in outside.arrivals:
 		out.append(KernelEvent.ColumnArrived.new(code))
 	out.append_array(__battles_over(outside.battles_over))
-	for news in journal.sieges:
+	for news in outside.sieges:
 		var turn := __of_town(news as SiegeNews.Before)
 		if turn != null:
 			out.append(turn)
