@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/map3d/units/map3d_siege_engine.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/3D/buildings/siege_mine/mine_mouth.glb" id="2"]
+[ext_resource type="Texture2D" path="res://assets/3D/buildings/siege_ground/siege_earth.png" id="3"]
+[ext_resource type="Material" path="res://scenes/map3d/materials/camp_wood.tres" id="4"]
+[ext_resource type="Material" path="res://scenes/map3d/materials/mine_earth.tres" id="5"]
+
+[node name="MineMouth" type="Node3D"]
+script = ExtResource("1")
+reach_m = 6.6
+high_m = 4.5
+materials = Array[ShaderMaterial]([ExtResource("4"), ExtResource("5")])
+
+[node name="Model" parent="." instance=ExtResource("2")]
+
+[node name="Earth" type="Decal" parent="."]
+size = Vector3(16, 4, 16)
+texture_albedo = ExtResource("3")
+cull_mask = 1047551

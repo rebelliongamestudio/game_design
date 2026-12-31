@@ -103,3 +103,52 @@ func test_an_engine_leans_with_the_land() -> void:
 	var nose := engine.global_transform * Vector3(0, 0, -6)
 	assert_almost_eq(nose.y, float(land.call(Vector2(nose.x, nose.z))), 0.1, "its foremost sill lies on the ground")
 	assert_almost_eq(engine.global_transform.basis.determinant(), pow(K, 3), 0.1, "neither turned about nor squeezed")
+
+
+func test_a_mine_has_its_mouth_on_the_southern_side_and_opens_away_from_the_town() -> void:
+	_besieged(1, {"north": TOWN + Vector2(0, -500), "south": TOWN + Vector2(0, 500)})
+	_steps()
+	assert_false(engines.engines.has("mine:t:0"), "nobody digs")
+	_dig(true)
+	_steps()
+	var mouth: Map3DSiegeEngine = engines.engines.get("mine:t:0")
+	assert_not_null(mouth)
+	if mouth == null:
+		return
+	assert_eq(mouth.kind, "mine_mouth")
+	assert_gt(mouth.at().y, TOWN.y + WALL, "before the besieger to the south")
+	var inwards := -mouth.global_transform.basis.z.normalized()
+	assert_gt(Vector2(inwards.x, inwards.z).dot((TOWN - mouth.at()).normalized()), 0.999, "the way in runs towards the town")
+	_dig(false)
+	_steps()
+	assert_false(engines.engines.has("mine:t:0"), "it fell in, or they gave it up")
+
+
+func test_an_engine_is_seen_from_the_side_where_it_may() -> void:
+	_besieged(1, {"north": TOWN + Vector2(0, -500), "south": TOWN + Vector2(0, 500), "west": TOWN + Vector2(-500, 0)})
+	_steps()
+	var engine: Map3DSiegeEngine = engines.engines["engine:t:0"]
+	assert_lt(engine.at().x, TOWN.x - WALL, "it stands to the west of the town")
+
+
+func test_a_path_is_trodden_to_it_from_behind_the_regiment() -> void:
+	_besieged(1, {"a": TOWN + Vector2(500, 0)})
+	_steps()
+	var engine: Map3DSiegeEngine = engines.engines["engine:t:0"]
+	var post := walk.posts.post_of("a")
+	assert_gt(engine.trod.distance_to(TOWN), post.at.distance_to(TOWN), "from behind his men")
+	assert_gt(engine.path_trodden().size(), 5)
+	assert_eq(engines.trodden().size(), Map3DSiegeSign.trodden_by(engines.__signs(), 0.9).size() + engine.path_trodden().size())
+
+
+func test_the_ground_before_a_mine_is_kept_open() -> void:
+	_besieged(0, {"a": TOWN + Vector2(0, 500)})
+	_dig(true)
+	_steps()
+	var mouth: Map3DSiegeEngine = engines.engines["mine:t:0"]
+	var before := mouth.at() - mouth.towards * mouth.reach() * Map3DSiegeEngines.BEFORE
+	assert_false(walk.claim_stand(ctx, "tent", before, 5.0), "no tent is pitched there")
+
+
+func _dig(mined: bool) -> void:
+	engines.__rings[0].mined = mined
