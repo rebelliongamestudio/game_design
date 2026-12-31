@@ -1,0 +1,118 @@
+"""The militiaman's game files: the archer's man with the infantry's sword and shield, in the infantry's own .glb.
+
+  python3 tools/units3d/militia_cloth/game_files.py FIT.npz UNITS OUT_FOLDER
+FIT.npz is `fit.py`'s, UNITS the repository's assets/3D/units. Skeleton, rest pose, bind matrices and clips are the
+infantry's byte for byte, and checked to be so. The atlas is the archers' with the infantry's strip of sword and shield
+in place of bow and quiver: both have the body in the same corner and the gear in the same strip. The mask of the
+realm's colour is the archers'.
+"""
+import json
+import shutil
+import sys
+from pathlib import Path
+
+import cv2
+import numpy as np
+
+import fit
+import export                                   # mail_soldier's: `fit` puts its folder on the path
+from glb import UP, Glb
+
+UNIT = "militia"
+STRIP, TOP = 0.75, 0.25                         # the gear's strip begins here; above the body lay the arrow
+EMPTY = {"": (0, 0, 0), "_mr": (0, 0, 0), "_n": (255, 128, 128)}
+
+
+def body(d, joints):
+    """His corners, those alike made one, and his triangles."""
+    w, f = d["weights"], d["f"]
+    turn = np.einsum("ij,jkl->ikl", w, (d["guard_bones"] @ np.linalg.inv(d["rest"]) @ d["carry"])[:, :3, :3])
+    n = np.einsum("ihjk,ihk->ihj", np.linalg.inv(turn).transpose(0, 2, 1)[f], d["normal"])
+    n /= np.linalg.norm(n, axis=-1, keepdims=True)
+    face = lambda x: (x * (-1, -1, 1)) @ UP[:3, :3]              # the half turn, then z up to y up
+    v = f.ravel()
+    order = np.argsort(-w, axis=1)[:, :4]
+    share = np.take_along_axis(w, order, 1)
+    to = np.array([joints.index(fit.node(b)) for b in d["bones"]])
+    uv = d["uv"].reshape(-1, 2) * STRIP
+    rows = np.c_[face(d["guard"])[v], face(n.reshape(-1, 3)), uv[:, 0], 1 - uv[:, 1], share[v]].astype(np.float32)
+    bone = np.where(share > 0, to[order], 0)[v].astype(np.uint8)
+    _, first, back = np.unique(np.c_[v, np.round(rows[:, 3:8], 4)], axis=0, return_index=True, return_inverse=True)
+    rows, bone = rows[first], bone[first]
+    return {"POSITION": rows[:, :3], "NORMAL": rows[:, 3:6], "TEXCOORD_0": rows[:, 6:8], "JOINTS_0": bone,
+            "WEIGHTS_0": rows[:, 8:12]}, back.ravel()
+
+
+def gear(g, joints, names):
+    """The infantry's sword and shield as they lie in his file."""
+    p = g.j["meshes"][0]["primitives"][0]
+    of = {n: g.array(p["attributes"][n]) for n in names}
+    sockets = [joints.index("cc_weapon" + s) for s in (".l", ".r")]
+    own = np.where(np.isin(of["JOINTS_0"], sockets), of["WEIGHTS_0"], 0).sum(1) > 0.5
+    f = g.array(p["indices"]).reshape(-1, 3)
+    f = f[own[f].all(1)]
+    ids, back = np.unique(f, return_inverse=True)
+    assert of["TEXCOORD_0"][ids, 0].min() >= STRIP - 1e-6
+    return {n: x[ids] for n, x in of.items()}, back.ravel()
+
+
+def atlas(units, suffix, d):
+    img, strip = (cv2.imread(str(units / u / ("%s_%s_atlas%s.jpg" % (u, u, suffix)))) for u in ("archers", "infantry"))
+    size = img.shape[0]
+    if suffix == "":
+        img = sleeve_heads(d, img)
+    img[:int(size * TOP)] = EMPTY[suffix]
+    img[:, int(size * STRIP):] = strip[:, int(size * STRIP):]
+    return cv2.imencode(".jpg", img, [cv2.IMWRITE_JPEG_QUALITY, 95])[1].tobytes()
+
+
+def sleeve_heads(d, img):
+    """The import has the sleeves' heads black, for they lay under the hood; here the arm brings them out, so they take
+    the cloth's own colour."""
+    size, uv = img.shape[0], d["uv"] * STRIP
+    px = np.stack([uv[..., 0], 1 - uv[..., 1]], -1) * size
+    own = np.isin(d["part"], fit.SLEEVES)
+    reach = np.abs(d["v"][d["f"], 0]).mean(1)
+    head, arm = (np.zeros((size, size), np.uint8) for _ in range(2))
+    for mask, faces in ((arm, own & (reach > 0.35)), (head, own & (reach < 0.33))):
+        for t in px[faces]:
+            cv2.fillConvexPoly(mask, np.round(t).astype(np.int32), 255)
+    head = cv2.dilate(head, np.ones((5, 5), np.uint8)) > 0
+    lab = cv2.cvtColor(img, cv2.COLOR_BGR2LAB).astype(np.float32)
+    cloth = np.median(lab[arm > 0], axis=0)
+    dark = np.clip((cloth[0] * 0.86 - lab[..., 0]) / (cloth[0] * 0.25), 0, 1) * head
+    dark = cv2.GaussianBlur(dark.astype(np.float32), (0, 0), 1.5)[..., None] * head[..., None]
+    lab = lab * (1 - dark) + (cloth * (0.86, 1, 1)) * dark
+    return cv2.cvtColor(np.clip(lab, 0, 255).astype(np.uint8), cv2.COLOR_LAB2BGR)
+
+
+def main(fitted, units, out):
+    units, out = Path(units), Path(out)
+    out.mkdir(parents=True, exist_ok=True)
+    d, infantry = np.load(fitted), units / "infantry/infantry.glb"
+    g = Glb(infantry)
+    joints = [g.j["nodes"][i]["name"] for i in g.j["skins"][0]["joints"]]
+    man, his = body(d, joints)
+    arms, theirs = gear(g, joints, man)
+    corners = {n: np.concatenate([x, arms[n].astype(x.dtype)]) for n, x in man.items()}
+    triangles = np.concatenate([his, theirs + len(man["POSITION"])])
+    assert len(corners["POSITION"]) < 65536
+    # the infantry's second map (his mail) has no use here: what is left of it is one empty corner
+    second = g.j["meshes"][0]["primitives"][0]["attributes"].pop("TEXCOORD_1", None)
+    if second is not None:
+        g.j["accessors"][second]["count"] = 1
+        g.j["bufferViews"][g.j["accessors"][second]["bufferView"]]["byteLength"] = 8
+    export.UNIT = UNIT
+    images = {s: atlas(units, s, d) for s in ("_n", "", "_mr")}     # the order of the infantry's file
+    assert [i["name"].removeprefix("infantry_atlas") for i in g.j["images"]] == list(images)
+    for s, data in images.items():
+        (out / ("%s_%s_atlas%s.jpg" % (UNIT, UNIT, s))).write_bytes(data)
+    export.write(g, corners, triangles.astype(np.uint16), images, out / (UNIT + ".glb"))
+    shutil.copyfile(units / "archers/archers_tunic_mask.png", out / (UNIT + "_tunic_mask.png"))
+    clips, tracks = export.same_motion(out / (UNIT + ".glb"), infantry)
+    print(json.dumps({"triangles": len(triangles) // 3, "of them sword and shield": len(theirs) // 3,
+                      "corners": len(corners["POSITION"]), "clips as the infantry's": clips, "tracks": tracks}))
+
+
+if __name__ == "__main__":
+    main(*sys.argv[1:4])
