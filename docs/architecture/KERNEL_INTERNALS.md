@@ -531,6 +531,11 @@ to last by themselves (`whole`), for their fee, their letters and their deed are
 rule, and `test_crown_order.gd` names those that leave it. The two that send a decree
 share a class of their own, `DecreeingOrder`, for the council judges the decree beside the order.
 
+An order that rides with a courier has two more. What a save keeps of it is a class of `CourierOrder`
+(`scripts/kernel/post/courier_order.gd`). What his card and the receipt say of it and what happens when he arrives is an
+`Errand` (`scripts/kernel/post/errands/`), which `Errands` names in one line. An order that says where a regiment goes
+or stands extends `ColumnErrand`, where the newest wins; one that no regiment takes, a decree or a summons, answers `close`.
+
 What an order may be given stands in its row of the action tables, in the column `params`: each param and its kind (`ActionRule.KINDS`).
 `ActionSystem` asks that before it reads anything of the order, for a model writes orders too, and a param of the wrong kind is
 refused in words. So a class reads its params as what they are. One that says in its own words what is wrong with a param has

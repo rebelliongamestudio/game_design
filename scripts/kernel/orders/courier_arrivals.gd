@@ -1,8 +1,8 @@
 class_name CourierArrivals
 extends RefCounted
 ## The couriers' day and what they bring: each rides (CourierSystem), and one who arrives hands over what
-## he carries, an order to its unit, a decree to its place, a summons to its house, a report to the king.
-## A courier of a prisoner's letter rides by PrisonerCommunications, a spy reports by SpySystem.
+## he carries. What comes of each kind of it is its own class's (Errand). A courier of a prisoner's letter rides by
+## PrisonerCommunications.
 
 
 ## An order on its way to a unit, or obeyed at once because the king gave it himself.
@@ -47,17 +47,17 @@ static func ride_one(repo: DataRepository, state: GameState, c: Courier, today: 
 	if c.is_letter():
 		return PrisonerCommunications.ride(repo, state, c, today, events)
 	if not state.force.regiments.has(c.target) and c.orders.any(func(o: CourierOrder) -> bool: return o is CourierOrder.Warrant):
-		__lapse_tasks(state, c, Msg.make("army.warrant.target_not_ours"))
+		__lapse(repo, state, c, Msg.make("army.warrant.target_not_ours"))
 		events.append(CourierSystem.event_of(CourierRide.LOST, c))
 		return false
 	if CourierSystem.lost_his_unit(repo, state, c):
-		__lapse_tasks(state, c, Msg.make("army.warrant.target_lost"))
+		__lapse(repo, state, c, Msg.make("army.warrant.target_lost"))
 		OrderLetters.undelivered(state, c.target, c.issued, OrderLetters.asked_of(repo, state, c), Msg.make("letter.receipt.gone"))
 		events.append(CourierSystem.event_of(CourierRide.LOST, c))
 		return false
 	c.days += 1
 	if c.days > int(repo.bal("courier_max_days")):
-		__lapse_tasks(state, c, Msg.make("army.warrant.deadline_passed"))
+		__lapse(repo, state, c, Msg.make("army.warrant.deadline_passed"))
 		OrderLetters.undelivered(state, c.target, c.issued, OrderLetters.asked_of(repo, state, c), Msg.make("letter.receipt.never_found"))
 		events.append(CourierSystem.spy_placed(repo, state, c, CourierSystem.event_of(CourierRide.FUSE, c)))
 		return false
@@ -66,7 +66,7 @@ static func ride_one(repo: DataRepository, state: GameState, c: Courier, today: 
 	CourierSystem.advance(repo, state, c, today, events)
 	if not c.path.is_empty():
 		return true
-	events.append(SpySystem.observe(repo, state, c) if c.is_spy() else deliver(repo, state, c))
+	events.append(deliver(repo, state, c))
 	return false
 
 
@@ -99,26 +99,17 @@ static func ride_ahead(repo: DataRepository, state: GameState, c: Courier) -> Ah
 ## all of them, and one with what the others answer who had the same order that
 ## day (OrderLetters.file); a supply order riding to its town files none
 ## (the supply dispatch tells of it). His event is "delivered" when any order
-## was; what came of a supply point goes to the Marshal's letter by the bus (SupplyLines.deliver,
+## was; what came of a supply point goes to the Marshal's letter by the bus (SupplyLines.take_set,
 ## MarshalNews). When none could be obeyed any more it adds `why`, the
 ## last one's reason ("" where nothing says it).
 static func deliver(repo: DataRepository, state: GameState, c: Courier) -> CourierRide:
-	if c.is_king_report():
-		__hand_over_report(repo, state, c.first() as CourierOrder.Report)
-		return CourierSystem.event_of(CourierRide.DELIVERED, c)
-	# a decree writes its place's law and touches no order of the column
-	if c.first() is CourierOrder.Decree:
-		var paid: Array[Change.OfMetric] = []
-		var event := LawDecrees.deliver(repo, state, c, paid)
-		if not paid.is_empty():
-			state.orders.file_lines(LawEffects.OUTCOME, Msg.make("law.effects_paid"), paid)
-		return event
-	if c.wastes() != "":
-		return ScorchedLand.arrive(repo, state, c)
-	# a summons is answered by its house the day it arrives
-	if c.house_bound():
-		HouseSummons.arrive(repo, state, (c.first() as CourierOrder.Summons).house)
-		return CourierSystem.event_of(CourierRide.DELIVERED, c)
+	if c.first() != null:
+		var errand := Errands.of(repo, state, c, c.first())
+		var closed := errand.close()
+		if not errand.paid.is_empty():
+			state.orders.file_lines(LawEffects.OUTCOME, Msg.make("law.effects_paid"), errand.paid)
+		if closed != null:
+			return closed
 	var said: Array = []
 	var asked := OrderLetters.asked_of(repo, state, c)
 	var type := Delivery.STALE
@@ -138,22 +129,10 @@ static func deliver(repo: DataRepository, state: GameState, c: Courier) -> Couri
 	return ride
 
 
-static func __hand_over_report(repo: DataRepository, state: GameState, brought: CourierOrder.Report) -> void:
-	var written := brought.letter.clone()
-	written.day = state.absolute_day()
-	MissiveLog.add(repo, state, written)
-
-
 ## An order the king gives himself, obeyed at once.
 static func deliver_local(repo: DataRepository, state: GameState, code: String, order: CourierOrder) -> Sent:
-	var entry: Regiment = state.force.regiments.get(code)
-	var stance := order as CourierOrder.Stance
-	if stance != null and stance.on_arrival:
-		stance.march_order_id = entry.order_given() if entry != null else 0
 	var by_hand := Courier.new(CourierSystem.number_an_order(state), "", code)
-	var supply := order as CourierOrder.Supply
-	if supply != null and supply.action_code == "SUPPLY_POINT_SET":
-		SupplyLines.order_set(state, code, supply.town, supply.rate, by_hand.id)
+	Errands.of(repo, state, by_hand, order).give_here()
 	var sent := Sent.new()
 	sent.order_id = by_hand.id
 	by_hand.orders = [order]
@@ -167,155 +146,13 @@ static func deliver_local(repo: DataRepository, state: GameState, code: String, 
 ## (CourierSystem.needs_none). An order it carries out breaks the rest that would bring it into camp
 ## (CampSystem.stir).
 static func deliver_one(repo: DataRepository, state: GameState, c: Courier, order: CourierOrder, local := false) -> Delivery:
-	var done := __carry_out(repo, state, c, order, local)
+	var done := Errands.of(repo, state, c, order).arrive(local)
 	if done.type == Delivery.DELIVERED and c.to_town() == "":
 		CampSystem.stir(state, c.target, not local)
 	return done
 
 
-static func __carry_out(repo: DataRepository, state: GameState, c: Courier, order: CourierOrder, local: bool) -> Delivery:
-	if order is CourierOrder.Warrant:
-		return __deliver_warrant(repo, state, c, order)
-	if order is CourierOrder.SiegePlan or order is CourierOrder.Assault or order is CourierOrder.Terms:
-		return __deliver_siege(repo, state, c, order)
-	if order is CourierOrder.Supply or order is CourierOrder.Carry:
-		var supplied := SupplyLines.deliver(repo, state, c, order)
-		if supplied.type != Delivery.LAPSED:
-			supplied.said = stale_said() if supplied.type == Delivery.STALE else OrderLetters.order_said(repo, state, order)
-		return supplied
-	var code := c.target
-	var entry: Regiment = state.force.regiments.get(code)
-	if order is CourierOrder.Stance:
-		return __deliver_stance(repo, state, c, order, entry)
-	if entry != null and entry.order_id > c.id:
-		return __stale()
-	match order.action_code:
-		"ARMY_MARCH":
-			if state.force.military_rosters.has(code) and not MilitaryCommanders.is_led(repo, state, code):
-				return Delivery.new(Delivery.LAPSED, Msg.make("courier.said.no_commander"))
-			__leave_tasks(state, code)
-			var march := order as CourierOrder.March
-			ArmyRoute.set_march_m(repo, state, code, march.dest(), march.waypoints())
-			if march.foe != "" and state.force.regiments.has(code):
-				ArmyAttack.follow(Regiment.edit_of(state, code), march.foe)
-			if march.burn != "" and state.force.regiments.has(code):
-				CampBurning.send(Regiment.edit_of(state, code), march.burn)
-		"ARMY_GARRISON":
-			__leave_tasks(state, code)
-			ArmyRoute.set_garrison(repo, state, code)
-		"ARMY_SEAT":
-			__leave_tasks(state, code)
-			if entry != null:
-				ArmyAttack.let_be(Regiment.edit_of(state, code))
-				CampBurning.call_off(Regiment.edit_of(state, code))
-			if not ArmyGround.take_seat(repo, state, code):
-				if state.force.regiments.has(code):
-					ArmyRoute.count_order(Regiment.edit_of(state, code), c.id)
-				return Delivery.new(Delivery.LAPSED)
-			BattleMarch.forget(state, code)
-		CampOrders.PITCH, CampOrders.STRIKE:
-			var why := CampOrders.strike(state, code, not local) if order.action_code == CampOrders.STRIKE \
-				else CampOrders.pitch(repo, state, code, not local)
-			if not Msg.is_ok(why):
-				return Delivery.new(Delivery.LAPSED, why)
-			if order.action_code == CampOrders.PITCH:
-				__leave_tasks(state, code)
-	if state.force.regiments.has(code):
-		ArmyRoute.count_order(Regiment.edit_of(state, code), c.id)
-	return Delivery.new(Delivery.DELIVERED, OrderLetters.order_said(repo, state, order))
-
-
-## An order for the king's siege, given to the commander there.
-static func __deliver_siege(repo: DataRepository, state: GameState, c: Courier, order: CourierOrder) -> Delivery:
-	var plan := order as CourierOrder.SiegePlan
-	var terms := order as CourierOrder.Terms
-	var why: Dictionary
-	if terms != null:
-		why = SiegeOrders.take_terms(repo, state, terms.town, c.target, terms.offer)
-	elif plan == null:
-		why = SiegeOrders.take_assault(repo, state, (order as CourierOrder.Assault).town, c.target)
-	else:
-		var rec := Siege.at_town(state, plan.town)
-		if rec != null and rec.plan_order > c.id:
-			return __stale()
-		why = SiegeOrders.take_plan(repo, state, plan.town, c.target, plan.alloc, c.id)
-	return Delivery.new(Delivery.DELIVERED, OrderLetters.order_said(repo, state, order)) if Msg.is_ok(why) \
-		else Delivery.new(Delivery.LAPSED, why)
-
-
-## A march, a garrison's or a seat's order ends the area tasks its unit is under.
-static func __leave_tasks(state: GameState, code: String) -> void:
-	ArmyTasks.release(state, code, Msg.make("army.task.newer_order"))
-
-
-## An area task and the orders of deliver_one overtake each other: a unit does what the newest
-## courier brought, of either sort.
-static func __deliver_warrant(repo: DataRepository, state: GameState, c: Courier, order: CourierOrder.Warrant) -> Delivery:
-	var code := c.target
-	if order is CourierOrder.AreaWarrant:
-		var got := ArmyTasks.receive(repo, state, order.army_task_id, order.task_revision, code)
-		var entry: Regiment = state.force.regiments.get(code)
-		match got.status:
-			ArmyTasks.Receipt.SUPERSEDED:
-				return __stale()
-			ArmyTasks.Receipt.RECEIVED, ArmyTasks.Receipt.CANCELLED:
-				if entry != null and entry.order_id > c.id:
-					__leave_tasks(state, code)
-					return __stale()
-				if entry != null:
-					ArmyRoute.count_order(Regiment.edit_of(state, code), c.id)
-				return Delivery.new(Delivery.DELIVERED, got.said)
-		return Delivery.new(Delivery.LAPSED, got.said)
-	if order is CourierOrder.BattleWarrant:
-		if BattleOrder.find(state, order.battle_order_id) == null:
-			return Delivery.new(Delivery.LAPSED, Msg.make("order.refused.warrant_unknown"))
-		var fought := BattleOrders.deliver(repo, state, order.battle_order_id)
-		return Delivery.new(Delivery.DELIVERED if fought.status == BattleOrder.DELIVERED else Delivery.LAPSED, fought.reason)
-	var id: String = (order as CourierOrder.UnitWarrant).unit_task_id
-	var task := BattleTaskSystem.task_by_id(state, id)
-	if task == null:
-		return Delivery.new(Delivery.LAPSED, Msg.make("order.refused.unit_task_unknown_warrant"))
-	if task.request.unit != code:
-		return Delivery.new(Delivery.LAPSED, Msg.make("order.refused.unit_task_other_recipient"))
-	task = BattleTaskSystem.deliver_task(repo, state, id)
-	return Delivery.new(Delivery.DELIVERED if task.status == UnitTask.RECEIVED else Delivery.LAPSED, task.reason)
-
-
-## A standing battle order (ARMY_STANCE) has its own newest-wins count
-## (`stance_order_id`), apart from the march's: it waits in `stance_next` and
-## BattleSystem._settle_stances makes it the stance at the end of the day's
-## battles, so it fights from the next day. A front's `on_arrival` stance is
-## parked as `hold_after` {stance, facing, id} while its march (the same
-## courier's, delivered just before) runs, and ArmyMarch._march_day gives it
-## on the day the column arrives; a stale march (a newer order_id) makes it
-## stale too, and a column not marching takes it at once.
-static func __deliver_stance(repo: DataRepository, state: GameState, c: Courier, order: CourierOrder.Stance, entry: Regiment) -> Delivery:
-	if entry == null or entry.stance_order_id > c.id:
-		return __stale()
-	var stance := order.stance if order.stance != "" else ArmySystem.STANCE_DEFAULT
-	var done := Delivery.new(Delivery.DELIVERED, OrderLetters.order_said(repo, state, order))
-	if order.on_arrival:
-		if entry.order_given() != (order.march_order_id if order.march_order_id >= 0 else c.id):
-			return __stale()
-		if entry.order == ArmySystem.ORDER_MARCH:
-			ArmyRoute.park_hold(Regiment.edit_of(state, c.target), Regiment.HoldAfter.new(stance, maxi(order.facing, 0), c.id))
-			return done
-	ArmyRoute.apply_hold(Regiment.edit_of(state, c.target), stance, order.facing, c.id)
-	return done
-
-
-## Lapses the area tasks a courier carries, for `reason`. No other warrant rides: an order to a unit in a battle is there
-## at once (CourierSystem.needs_none).
-static func __lapse_tasks(state: GameState, c: Courier, reason: Variant) -> void:
-	for order in c.orders:
-		if order is CourierOrder.AreaWarrant:
-			ArmyTasks.lapse(state, order.army_task_id, order.task_revision, c.target, reason)
-
-
-## What a courier whose orders newer ones overtook says (a receipt's line), a message.
-static func stale_said() -> Dictionary:
-	return Msg.make("courier.said.stale")
-
-
-static func __stale() -> Delivery:
-	return Delivery.new(Delivery.STALE, stale_said())
+## What courier `c` carries never arrives, for `reason`.
+static func __lapse(repo: DataRepository, state: GameState, c: Courier, reason: Dictionary) -> void:
+	for errand in Errands.all_of(repo, state, c):
+		errand.lapse(reason)

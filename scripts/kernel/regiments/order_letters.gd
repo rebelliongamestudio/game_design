@@ -50,12 +50,10 @@ static func undelivered(state: GameState, code: String, given: int, asked: Array
 	return true
 
 
-## What courier `c` asks of the regiment he rides to, a line an order, as its receipt says it. A battle's
-## warrants are nobody else's: none for them.
+## What courier `c` asks of the regiment he rides to, a line an order, as its receipt says it (Errand.said).
 static func asked_of(repo: DataRepository, state: GameState, c: Courier) -> Array:
-	return c.orders.filter(func(order: CourierOrder) -> bool:
-			return not (order is CourierOrder.UnitWarrant or order is CourierOrder.BattleWarrant)) \
-		.map(func(order: CourierOrder) -> Dictionary: return order_said(repo, state, order))
+	return Errands.all_of(repo, state, c).filter(func(errand: Errand) -> bool: return errand.has_receipt()) \
+		.map(func(errand: Errand) -> Dictionary: return errand.said())
 
 
 ## The lines of receipt `m` for the regiments that its order still rides to.
@@ -175,47 +173,3 @@ static func no_camp(repo: DataRepository, state: GameState, code: String, why: D
 	letter.facts[0].label = Msg.make("letter.label.report")
 	return letter
 
-
-## A receipt's line for one order carried out: what the column now does.
-static func order_said(repo: DataRepository, state: GameState, order: CourierOrder) -> Dictionary:
-	match order.action_code:
-		"ARMY_MARCH":
-			var march := order as CourierOrder.March
-			if march.foe != "":
-				return Msg.make("letter.order.attack", {"foe": ArmyAttack.name_of(repo, state, march.foe)})
-			if march.burn != "":
-				return Msg.make("letter.order.burn")
-			return Msg.make("letter.order.march")
-		"ARMY_SEAT":
-			return Msg.make("letter.order.seat")
-		CampOrders.PITCH:
-			return Msg.make("letter.order.camp")
-		CampOrders.STRIKE:
-			return Msg.make("letter.order.camp_strike")
-		"ARMY_STANCE":
-			var stance := order as CourierOrder.Stance
-			var label: Variant = BattleSystem.stance_label(repo, stance.stance)
-			if stance.facing >= 0:
-				return Msg.make("letter.order.stance_facing_arrival" if stance.on_arrival else "letter.order.stance_facing",
-					{"stance_label": label, "compass": MapCoords.compass_words(stance.facing)})
-			return Msg.make("letter.order.stance", {"stance_label": label})
-		"SUPPLY_POINT_SET":
-			var supply := order as CourierOrder.Supply
-			return Msg.make("letter.order.supply_from", {"town": supply.town, "times": "%.1f" % (float(supply.rate) / 1000.0)})
-		"SUPPLY_POINT_CLEAR":
-			return Msg.make("letter.order.supply_withdrawn")
-		"SUPPLY_CARRY_SET":
-			return Msg.make("letter.order.carry", {"days": (order as CourierOrder.Carry).days})
-		"SIEGE_PLAN":
-			return Msg.make("letter.order.siege_plan", {"town": (order as CourierOrder.SiegePlan).town})
-		"ARMY_TASK":
-			var warrant := order as CourierOrder.AreaWarrant
-			var task := ArmyTask.find(state, warrant.army_task_id)
-			var given := task.numbered(warrant.task_revision) if task != null else null
-			if given != null:
-				return ArmyTasks._reached_words(repo, given, warrant.task_revision)
-		"SIEGE_ASSAULT":
-			return Msg.make("letter.order.siege_assault", {"town": (order as CourierOrder.Assault).town})
-		"SIEGE_TERMS":
-			return Msg.make("letter.order.siege_terms", {"town": (order as CourierOrder.Terms).town})
-	return Msg.make("letter.order.stand")
