@@ -15,9 +15,10 @@ const COVER_LEAST := 2500
 const COVER_MOST := 4000
 const PROVINCE_LEAST := 1500
 ## With it: the realm's cover at the end is over this and over what it was at month LEAN_OVER, the lean year's
-## last, and no province's price of either pool turns round more often than TURNS_MOST.
+## last.
 const COVER_AGAIN := 2000
 const LEAN_OVER := 8
+## With it or without, no province's price of either pool turns round more often than this.
 const TURNS_MOST := 4
 
 var __reigns: Dictionary = {}
@@ -69,8 +70,10 @@ func test_after_the_lean_year_the_markets_fill_again() -> void:
 		assert_gt(at_end, reign.months[LEAN_OVER - 1].pools["civil"].cover, "seed %d" % seed_value)
 
 
-func test_after_the_lean_year_no_price_goes_to_and_fro() -> void:
+func test_no_price_goes_to_and_fro() -> void:
 	for seed_value: int in SEEDS:
-		for pool: String in GoodWorth.POOLS:
-			var turned := __reign(seed_value, true).turns(pool)
-			assert_lte(int(turned["most"]), TURNS_MOST, "seed %d, %s: %s" % [seed_value, pool, turned["where"]])
+		for lean: bool in [false, true]:
+			for pool: String in GoodWorth.POOLS:
+				var turned := __reign(seed_value, lean).turns(pool)
+				assert_lte(int(turned["most"]), TURNS_MOST,
+					"seed %d, lean year %s, %s: %s" % [seed_value, lean, pool, turned["where"]])
