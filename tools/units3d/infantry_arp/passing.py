@@ -390,10 +390,10 @@ def _shocked(gait, sword, shield, driven, share=1.0, end=34, **more):
             "sword": ((1, sword, ""), (8, sword, "ease"), (12, HIP, "ease"), (18, HIP, "ease"), (30, sword, "ease"), (end, sword, "ease")),
             "shield": ((1, shield, ""), (8, shield, "ease"), (10, driven, "go"), (15, _mixed(driven, shield, 0.25), "ease"),
                        (21, _mixed(driven, shield, 0.6), "ease"), (30, shield, "ease"), (end, shield, "ease")),
-            "trunk": ((1, NONE, ""), (8, k(4.0, 0.0, 0.0, 0.0, 0.0, 0.0), "ease"), (11, k(-17.0, 24.0, -12.0, -12.0, 0.12, 20.0), "go"),
+            "trunk": ((1, NONE, ""), (8, k(4.0, 0.0, 0.0, 0.0, 0.0, 0.0), "ease"), (11, k(-32.0, 26.0, -12.0, -12.0, 0.13, 14.0), "go"),
                       (17, k(18.0, 18.0, -9.0, -8.0, 0.15, 18.0), "ease"), (24, k(2.0, 8.0, -4.0, -4.0, 0.07, 6.0), "ease"),
                       (32, NONE, "ease"), (end, NONE, "ease")),
-            "back": ((1, (0.0,), ""), (8, (0.0,), "ease"), (11, (0.17,), "go"), (17, (0.10,), "ease"), (29, (0.0,), "ease"), (end, (0.0,), "ease"))}
+            "back": ((1, (0.0,), ""), (8, (0.0,), "ease"), (11, (0.20,), "go"), (17, (0.13,), "ease"), (29, (0.0,), "ease"), (end, (0.0,), "ease"))}
 
 
 PRESSED = ((0.86, -0.10, 0.16), (-0.58, -0.06, 0.81), -50, (12, 2))        # the roof beaten down on the head and the shoulder under it
@@ -407,7 +407,7 @@ CLIPS.update({"ROOF_WALK_STRUCK": _shocked("ROOF", ROOF_SWORD, ROOF_SHIELD, PRES
 # when he has lost his feet, and whether he is stopped at the shield before he does. The end is that fall's own, so its
 # rise takes him up.
 MET = 10                                                # the frame he runs into the other, or is run into
-LOST = 6                                                # frames from there till he has lost his feet
+LOST = 10                                               # frames from there till he has lost his feet
 SLOWER = 1.35                                           # how much longer than under a horse he takes to go down
 FELLED = {
     "CHARGE_FALL_BACK": ("CHARGE", "STANDBY_FALL_BACK", 6, True),
@@ -433,6 +433,12 @@ def felled(name):
     keys = [(f, own[f - 1]) for f in range(1, MET + 1)]
     for k, u in ((1, 0.6), (3, 1.0)):
         keys.append((MET + k, _stopped(own[MET - 1 + k], u) if stopped else own[MET - 1 + k]))
+    held, gone = keys[-1][1], falls["still"](fall, into)
+    for k, u in ((5, 0.22), (7, 0.55)):                 # the hips are pushed back under him, the arms fly up after
+        going = falls["mix"](held, gone, u)
+        for s in SIDES:
+            going.update({b: held[b].slerp(gone[b], u * u) for b in ARM[s]})
+        keys.append((MET + k, going))
     for f in [*range(into, last, 2), last]:
         keys.append((MET + LOST + round((f - into) * SLOWER), falls["still"](fall, f)))
     return keys, {}
