@@ -83,8 +83,9 @@ read `KERNEL_INTERFACE.md`; for the tables and where their data comes from,
 - Design values live in `data/`, never in code (invariant 13).
 
 `DataRepository` holds the tables and the lookups; `DataCsv` reads the files and the
-index, and `DataLoad`'s five steps fill the repository in `_load`'s order (court and
-story; goods and ground; laws and the LEDGER; intelligence and battle; army and world).
+index, and `DataLoad` is the register of the tables: one line for each says the class of its
+rows and the field of the repository they go into, and the tables are read in its order. So a new
+table is a row of `data/tables.csv`, the class of its rows, a field and that line.
 `MapPackLoader.load_map(repo, id)` loads a map pack into it, after the definition tables
 and again whenever the pack changes (a save of another pack).
 
