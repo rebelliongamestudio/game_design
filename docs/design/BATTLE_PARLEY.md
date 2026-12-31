@@ -171,7 +171,7 @@ What the letters and the battle's result tell of the rites is in [GAME_RULES.md]
 The kernel has decided everything when a show begins: skipping, reloading or looking away changes nothing.
 
 - **The camera** moves to see both lines and the ground between as the window opens (`map3d_parley_camera_m`). The player may move it freely after. As the duel or the rite begins it goes to the riders (`map3d_show_camera_m`), and when the outcome has been read back to where it stood, unless the player has moved it since.
-- **The envoys**: a mounted man of each side, under his realm's banner, rides from the front of his commander's unit to the middle while the king chooses, and then rides back.
+- **The envoys**: a mounted man of each side, under his realm's banner, rides from the front of his commander's unit to the middle while the king chooses, and then rides back to the front of it, wherever it has drawn up meanwhile.
 - **The duel**: the two champions ride out, each with a crest and the surcoat and horse cloth in his realm's colour. They salute, make one to three passes and meet their fate: a fall, a man thrown from the saddle, a captive led away at a walk, a man riding off wounded. The winner's own block of foot raises its weapons. It lasts `map3d_duel_show_s` real seconds at most, and a left click on the map ends it.
 - **The rite**: once it is chosen, the commander of the crown's side rides out from behind his block, round its flank, to the open ground before it, does his part and rides back. A left click ends it, and so does the start of the battle, which sends everyone back (`map3d_rite_*`).
   - *A banneret*: the man rides out to him and salutes, he answers, and the crown's lines cheer.

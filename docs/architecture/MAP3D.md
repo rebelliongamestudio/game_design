@@ -81,7 +81,7 @@ The HUD's pieces read their owners through `Map3DHudSources`, handed to `Map3DHu
 
 Everything that moves on the map keeps one time, `Map3DMotion`, and stands while it is `still`: while the clock stands, unless a scene plays in held time (`Map3DLayerUnits.acts`: the shows before a battle, a block walking to its places). What it looks like is in `ART_DIRECTION.md`, "The world is one picture". A new thing that moves takes its time in one of three ways, never the engine's own:
 
-- **Moved by a script**: it is stepped with, or counts, `motion.of(delta)`, which is 0 while the map is still. The view steps the units, the couriers, the clouds and the sky with it; the wind and the fires take it themselves. What follows the camera, eases a drawing or waits for its turn to be refreshed keeps the frame's delta.
+- **Moved by a script**: it is stepped with, or counts, `motion.of(delta)`, which is 0 while the map is still. The view steps the units, the couriers, the clouds and the sky with it; the wind, the fires and the woods' clearing (`Map3DLayerTrees`) take it themselves. What follows the camera, eases a drawing or waits for its turn to be refreshed keeps the frame's delta.
 - **Moved by a shader**: it reads `MAP_TIME` (`base/map_time.gdshaderinc`), never `TIME`. It is the shader global `map_time`, which the shown view hands on; where none is shown (the editor, the WAR ROOM) it is the engine's time. `tests/map3d/base/test_map3d_motion.gd` scans for `TIME`.
 - **Moved by the engine** (a clip that nobody advances, particles, a sound in the world): its node stands under one of `Map3DWorld.SELF_MOVING`, whose processing `hold_still` switches off. A node there that must follow the camera meanwhile is stepped by its layer.
 

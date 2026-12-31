@@ -100,7 +100,7 @@ func _process(delta: float) -> void:
 		return
 	__cleared = now
 	var eye := Vector2(cam.camera.global_position.x, cam.camera.global_position.z)
-	var rows := _ground.boxes(_units, eye, _far_m, delta, frame)
+	var rows := _ground.boxes(_units, eye, _far_m, ctx.game.motion.of(delta), frame)
 	var box := PackedVector4Array()
 	var turn := PackedVector4Array()
 	for r in rows:
