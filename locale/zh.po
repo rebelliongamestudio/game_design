@@ -16402,6 +16402,12 @@ msgstr "小圆盾"
 msgid "data.kit.archers.shield.note"
 msgstr "背在身后的彩绘小盾"
 
+msgid "data.kit.axemen.arms.label"
+msgstr "前臂甲"
+
+msgid "data.kit.axemen.arms.note"
+msgstr "两臂各裹一片钢甲"
+
 msgid "data.kit.axemen.axe.label"
 msgstr "手斧"
 
@@ -16409,16 +16415,22 @@ msgid "data.kit.axemen.axe.note"
 msgstr "短白蜡木柄，带须斧头"
 
 msgid "data.kit.axemen.helmet.label"
-msgstr "锅形盔"
+msgstr "护鼻盔"
 
 msgid "data.kit.axemen.helmet.note"
-msgstr "窄檐圆顶钢盔"
+msgstr "尖顶钢盔，护条垂到鼻前"
+
+msgid "data.kit.axemen.legs.label"
+msgstr "小腿甲"
+
+msgid "data.kit.axemen.legs.note"
+msgstr "钢制小腿甲和膝甲"
 
 msgid "data.kit.axemen.mail.label"
-msgstr "锁子长甲"
+msgstr "锁子甲与罩衣"
 
 msgid "data.kit.axemen.mail.note"
-msgstr "长及膝部的锁子甲，外罩绿色战袍"
+msgstr "铁环甲，外罩束腰布衣"
 
 msgid "data.kit.axemen.shield.label"
 msgstr "圆盾"
@@ -16517,34 +16529,34 @@ msgid "data.kit.heavy_infantry.sword.note"
 msgstr "宽刃短剑，适于近身混战"
 
 msgid "data.kit.infantry.arms.label"
-msgstr "臂甲"
+msgstr "前臂甲"
 
 msgid "data.kit.infantry.arms.note"
-msgstr "前臂甲、肘甲和护手"
-
-msgid "data.kit.infantry.cuirass.label"
-msgstr "胸甲"
-
-msgid "data.kit.infantry.cuirass.note"
-msgstr "铆接板甲，内衬软甲"
+msgstr "两臂各裹一片钢甲"
 
 msgid "data.kit.infantry.helmet.label"
-msgstr "全覆盔"
+msgstr "护鼻盔"
 
 msgid "data.kit.infantry.helmet.note"
-msgstr "钢制，有眼缝和尖面甲"
+msgstr "尖顶钢盔，护条垂到鼻前"
 
 msgid "data.kit.infantry.legs.label"
-msgstr "腿甲"
+msgstr "小腿甲"
 
 msgid "data.kit.infantry.legs.note"
-msgstr "皮革外的大腿甲和膝甲"
+msgstr "钢制小腿甲和膝甲"
+
+msgid "data.kit.infantry.mail.label"
+msgstr "锁子甲与罩衣"
+
+msgid "data.kit.infantry.mail.note"
+msgstr "铁环甲，外罩束腰布衣"
 
 msgid "data.kit.infantry.shield.label"
-msgstr "熨斗形盾"
+msgstr "圆盾"
 
 msgid "data.kit.infantry.shield.note"
-msgstr "彩绘木盾，绿底白竖条"
+msgstr "木板拼成，带铁盾心"
 
 msgid "data.kit.infantry.sword.label"
 msgstr "短剑"

@@ -1,0 +1,27 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/3D/units/mail_soldier/mail_soldier_atlas.jpg" id="1_atlas"]
+[ext_resource type="Texture2D" path="res://assets/3D/units/mail_soldier/mail_soldier_atlas_mr.jpg" id="2_mr"]
+[ext_resource type="Texture2D" path="res://assets/3D/units/mail_soldier/mail_soldier_atlas_n.jpg" id="3_n"]
+[ext_resource type="Texture2D" path="res://assets/3D/units/mail_soldier/mail_soldier_mail_mask.png" id="4_mailm"]
+[ext_resource type="Texture2D" uid="uid://d30xwcu8vmdx0" path="res://assets/3D/units/infantry/infantry_mail_rings.png" id="5_mailr"]
+[ext_resource type="Texture2D" uid="uid://cydpisrguph2n" path="res://assets/3D/units/infantry/infantry_mail_rings_n.png" id="6_mailn"]
+
+[resource]
+resource_name = "mail_soldier"
+cull_mode = 2
+albedo_texture = ExtResource("1_atlas")
+metallic = 1.0
+metallic_texture = ExtResource("2_mr")
+metallic_texture_channel = 2
+roughness_texture = ExtResource("2_mr")
+roughness_texture_channel = 1
+normal_enabled = true
+normal_texture = ExtResource("3_n")
+detail_enabled = true
+detail_mask = ExtResource("4_mailm")
+detail_blend_mode = 3
+detail_uv_layer = 1
+detail_albedo = ExtResource("5_mailr")
+detail_normal = ExtResource("6_mailn")
+uv2_scale = Vector3(6.4516, 6.4516, 1)

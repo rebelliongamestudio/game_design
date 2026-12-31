@@ -109,13 +109,13 @@
   },
   "bones": 70,
   "fps": 30,
-  "height_m": 1.636,
+  "height_m": 1.665,
   "kind": "humanoid",
   "label": "Axeman",
-  "source": "The infantry's Tripo soldier with the hand axe and round shield, rigged with Auto-Rig Pro and driven by the Mixamo sword-and-shield clips with the axe grip and the authored chop (ATTACK): assets/3D/model_wip/blender_output/infantry/infantry_handaxe_shield.blend (git-ignored), with the fist, the arms, the surface maps and the four clips of tools/units3d/axemen/ (WALL_HIT, WALL_CHOP, TURTLE, KNEEL), exported by tools/units3d/axemen/game_export.py; PIVOT_RIGHT / PIVOT_LEFT baked by tools/units3d/soldier_arp/pivot.py",
+  "source": "The mail soldier (tools/units3d/mail_soldier/) with the hand axe and round shield, on the infantry's skeleton and the axemen's own clips (tools/units3d/axemen/); installed by tools/units3d/mail_soldier/install.py",
   "stride_m": 1.4838,
-  "tris": 9105,
-  "weights": "ARP skin limited to 4 influences; hand axe and shield rigid on cc_weapon.r / cc_weapon.l"
+  "tris": 17397,
+  "weights": "the mail soldier's own (tools/units3d/mail_soldier/rig.py), four influences; hand axe and shield rigid on cc_weapon.r / cc_weapon.l"
  },
  "cavalry": {
   "actions": {
@@ -327,13 +327,13 @@
   },
   "bones": 70,
   "fps": 30,
-  "height_m": 1.636,
+  "height_m": 1.665,
   "kind": "humanoid",
   "label": "Man-at-arms",
-  "source": "The no-rig Tripo soldier (infantry-no-rigging.glb) with a short sword and a round shield, rigged with Auto-Rig Pro and driven by the Mixamo sword-and-shield clips: assets/3D/model_wip/blender_output/infantry/infantry_shortsword_shield.blend (git-ignored), tools/units3d/infantry_arp/game_export.py; PIVOT_RIGHT / PIVOT_LEFT baked by tools/units3d/soldier_arp/pivot.py",
+  "source": "The mail soldier (tools/units3d/mail_soldier/: a Tripo model rebuilt as a game mesh) with a short sword and a round shield, on the skeleton and the clips of tools/units3d/infantry_arp/; installed by tools/units3d/mail_soldier/install.py",
   "stride_m": 1.4838,
-  "tris": 8604,
-  "weights": "ARP heat-map skin, legs split below the hem; sword and shield rigid on cc_weapon.r / cc_weapon.l"
+  "tris": 16896,
+  "weights": "the mail soldier's own (tools/units3d/mail_soldier/rig.py), four influences; sword and shield rigid on cc_weapon.r / cc_weapon.l"
  },
  "royal": {
   "actions": {

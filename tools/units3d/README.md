@@ -9,7 +9,8 @@ older layout.
 
 | Arm | Game file | Built by |
 | --- | --- | --- |
-| infantry, heavy infantry | `assets/3D/units/{infantry,heavy_infantry}/` | `infantry_arp/` |
+| infantry | `assets/3D/units/infantry/`, its maps in `mail_soldier/` | `mail_soldier/` (the body, and `install.py`), on the clips and with the gear of `infantry_arp/` |
+| heavy infantry | `assets/3D/units/heavy_infantry/` | `infantry_arp/` |
 | militia | `assets/3D/units/militia/militia.glb` | `militia_arp/` |
 | archers | `assets/3D/units/archers/` | `archer_parts/` |
 | cavalry | `assets/3D/units/cavalry/` | `cavalry_arp/` |
@@ -19,7 +20,7 @@ older layout.
 | courier | `assets/3D/units/courier/courier.glb` | model: `courier/` (`build.py` is the one command); rig and clips: `courier_rig/` |
 | halberdier (the spearman with a halberd: #1901) | `assets/3D/units/halberdier/` | `halberdier/` (`game_export.py` over `spearman/`'s) |
 | spearman | `assets/3D/units/spearman/` | `spearman/` (`game_export.py` over `infantry_arp/`'s) |
-| axemen (the infantry's body with the hand axe; their own clips, fist and surface maps: #1876) | `assets/3D/units/axemen/` | `axemen/` (`game_export.py` over `infantry_arp/`'s) |
+| axemen (the infantry's body with the hand axe and their own clips) | `assets/3D/units/axemen/`, its maps in `mail_soldier/` | `mail_soldier/`, on the clips and with the gear of `axemen/` |
 | spy (rides as a courier) | `assets/3D/units/spy/spy.glb` | `spy_arp/` |
 | king and field camp | the camp scenes | `king_camp/` |
 

@@ -2,19 +2,19 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://4xtjdfekefsx"
-path="res://.godot/imported/infantry_infantry_atlas.jpg-038d101494a35a97a2266644ad939ed2.ctex"
+uid="uid://d3cm8twwhnu56"
+path="res://.godot/imported/mail_soldier_atlas_mr.jpg-2841c1d05b46d7dfbbbb7a8fd8ac7d40.ctex"
 metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "06800ad9837252a7f5c74a0fa70d8964"
+"md5": "11556ca2117f0d3c247a4ddd5a78bce4"
 }
 
 [deps]
 
-source_file="res://assets/3D/units/infantry/infantry_infantry_atlas.jpg"
-dest_files=["res://.godot/imported/infantry_infantry_atlas.jpg-038d101494a35a97a2266644ad939ed2.ctex"]
+source_file="res://assets/3D/units/mail_soldier/mail_soldier_atlas_mr.jpg"
+dest_files=["res://.godot/imported/mail_soldier_atlas_mr.jpg-2841c1d05b46d7dfbbbb7a8fd8ac7d40.ctex"]
 
 [params]
 

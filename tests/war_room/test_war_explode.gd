@@ -17,7 +17,7 @@ func before_each() -> void:
 func _parts_scene() -> PackedScene:
 	var root := Node3D.new()
 	root.name = "Parts"
-	var spots := {"helmet": Vector3(0, 1.7, 0), "cuirass": Vector3(0, 1.2, 0),
+	var spots := {"helmet": Vector3(0, 1.7, 0), "mail": Vector3(0, 1.2, 0),
 		"shield": Vector3(-0.5, 1.1, 0), "sword": Vector3(0.5, 1.2, 0)}
 	for n: String in spots:
 		var m := MeshInstance3D.new()
@@ -110,7 +110,7 @@ func test_each_kit_row_that_names_a_part_gets_its_label() -> void:
 	for row: KitPiece in KitPiece.kit_of("infantry"):
 		var present := _part(row.part) != null
 		assert_eq(texts.has(row.label), present, "%s labelled iff its part exists" % row.part)
-	assert_eq(texts.size(), 4, "helmet, cuirass, shield and sword of the stand-in")
+	assert_eq(texts.size(), 4, "helmet, mail, shield and sword of the stand-in")
 
 
 func test_a_parts_name_and_note_read_in_the_current_language() -> void:
@@ -272,17 +272,18 @@ func test_the_names_flank_the_kit_and_never_overlap() -> void:
 
 
 ## A name's room in its column is the name and two lines of its note (war_explode_label_rows): none of the
-## horseman's notes wraps to a third, in either language.
-func test_the_horsemans_notes_keep_to_two_lines() -> void:
+## arms' notes wraps to a third, in either language.
+func test_the_notes_keep_to_two_lines() -> void:
 	var was := TranslationServer.get_locale()
 	var width := LookTables.number("war_explode_note_w_px")
 	var px := int(LookTables.number("war_explode_note_px"))
 	for locale: String in ["en", "zh"]:
 		TranslationServer.set_locale(locale)
-		assert_true(fig.show_parts(session.kernel.data, "cavalry"))
-		for note: Label3D in fig.note_labels():
-			var para := TextParagraph.new()
-			para.add_string(note.text, note.font, px)
-			para.width = width
-			assert_lte(para.get_line_count(), 2, "%s %s: %s" % [locale, note.name, note.text])
+		for arm: String in ["infantry", "cavalry"]:
+			assert_true(fig.show_parts(session.kernel.data, arm))
+			for note: Label3D in fig.note_labels():
+				var para := TextParagraph.new()
+				para.add_string(note.text, note.font, px)
+				para.width = width
+				assert_lte(para.get_line_count(), 2, "%s %s %s: %s" % [arm, locale, note.name, note.text])
 	TranslationServer.set_locale(was)

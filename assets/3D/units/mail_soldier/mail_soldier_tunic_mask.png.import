@@ -2,9 +2,9 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cyjdfial80yie"
-path.s3tc="res://.godot/imported/infantry_mail_mask.png-b88ac764ae75cf84378905364230bfb1.s3tc.ctex"
-path.etc2="res://.godot/imported/infantry_mail_mask.png-b88ac764ae75cf84378905364230bfb1.etc2.ctex"
+uid="uid://78es66n1l8rq"
+path.s3tc="res://.godot/imported/mail_soldier_tunic_mask.png-cbd242df0185bab3e45eecf132c2df89.s3tc.ctex"
+path.etc2="res://.godot/imported/mail_soldier_tunic_mask.png-cbd242df0185bab3e45eecf132c2df89.etc2.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
@@ -12,8 +12,8 @@ metadata={
 
 [deps]
 
-source_file="res://assets/3D/units/infantry/infantry_mail_mask.png"
-dest_files=["res://.godot/imported/infantry_mail_mask.png-b88ac764ae75cf84378905364230bfb1.s3tc.ctex", "res://.godot/imported/infantry_mail_mask.png-b88ac764ae75cf84378905364230bfb1.etc2.ctex"]
+source_file="res://assets/3D/units/mail_soldier/mail_soldier_tunic_mask.png"
+dest_files=["res://.godot/imported/mail_soldier_tunic_mask.png-cbd242df0185bab3e45eecf132c2df89.s3tc.ctex", "res://.godot/imported/mail_soldier_tunic_mask.png-cbd242df0185bab3e45eecf132c2df89.etc2.ctex"]
 
 [params]
 

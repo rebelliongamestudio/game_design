@@ -2,8 +2,8 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dua3jk44emoyu"
-path="res://.godot/imported/infantry_infantry_atlas_n.jpg-205bd663549a696c8ea7fc73db5e09b4.ctex"
+uid="uid://b7d1so7eeq5lw"
+path="res://.godot/imported/mail_soldier_atlas_n.jpg-3584f319cbadd37db5c0c363c72ba105.ctex"
 metadata={
 "vram_texture": false
 }
@@ -13,8 +13,8 @@ generator_parameters={
 
 [deps]
 
-source_file="res://assets/3D/units/infantry/infantry_infantry_atlas_n.jpg"
-dest_files=["res://.godot/imported/infantry_infantry_atlas_n.jpg-205bd663549a696c8ea7fc73db5e09b4.ctex"]
+source_file="res://assets/3D/units/mail_soldier/mail_soldier_atlas_n.jpg"
+dest_files=["res://.godot/imported/mail_soldier_atlas_n.jpg-3584f319cbadd37db5c0c363c72ba105.ctex"]
 
 [params]
 
@@ -29,7 +29,7 @@ compress/channel_pack=0
 mipmaps/generate=true
 mipmaps/limit=-1
 roughness/mode=1
-roughness/src_normal="res://assets/3D/units/infantry/infantry_infantry_atlas_n.jpg"
+roughness/src_normal="res://assets/3D/units/mail_soldier/mail_soldier_atlas_n.jpg"
 process/channel_remap/red=0
 process/channel_remap/green=1
 process/channel_remap/blue=2

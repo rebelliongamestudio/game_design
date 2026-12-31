@@ -1,7 +1,11 @@
 # Infantry: ARP short-sword + round-shield soldier (installed 2026-11-16)
 
-The game's infantry: `assets/3D/units/infantry/infantry.glb`, drawn by
-`scenes/models/units/infantry.tscn`. It replaced the ARP knight (`tools/units3d/soldier_arp/`, spec
+The skeleton, the clips, the sword and the shield of the game's infantry. His body is another's: the mail soldier's,
+which `tools/units3d/mail_soldier/install.py` puts in place of the one exported here (its README, "In the game"). So
+nothing exported here is copied into `assets/3D/units/infantry/` as it is; what is said below of the old body (its
+atlas, tunic mask, plate and mail) holds for the export, the first half of the way.
+
+The export's game file: `infantry.glb`, drawn by `scenes/models/units/infantry.tscn` once installed. It replaced the ARP knight (`tools/units3d/soldier_arp/`, spec
 2026-10-19-infantry-arp-knight-design (in git history)). Spec of this one:
 2026-11-16-infantry-arp-shortsword-design (in git history).
 
@@ -145,9 +149,9 @@ pair is regenerated (below) and appended to the GLB.
 
 ## The rings of the mail
 
-The body's map gives a mail ring some ten texels, and the source has no rings there but a black and white speckle. The rings are a small repeating tile instead, laid by the scene's material (`scenes/models/units/infantry.tscn` and `axemen.tscn`, the `detail_` fields) over the atlas:
+The body's map gives a mail ring some ten texels, and the source has no rings there but a black and white speckle. The rings are a small repeating tile instead, laid by the scene's material (`scenes/models/units/mail_soldier.tres`, the `detail_` fields; the rider of `cavalry.tscn` wears it too) over the atlas:
 
-- `tools/units3d/infantry_arp/mail_maps.py` draws the tile, linked rings woven four in one, 15.5 mm from ring to ring (half as large again as real mail, so that it is seen): `infantry_mail_rings.png`, what it does to the colour, and `infantry_mail_rings_n.png`, its relief, 512 texels a side; and `infantry_mail_mask.png`, where the body's classes say mail and the dark blots in it that they call cloth.
+- `tools/units3d/infantry_arp/mail_maps.py` draws the tile, linked rings woven four in one, 15.5 mm from ring to ring (half as large again as real mail, so that it is seen): `infantry_mail_rings.png`, what it does to the colour, and `infantry_mail_rings_n.png`, its relief, 512 texels a side; and `infantry_mail_mask.png`, where the body's classes say mail and the dark blots in it that they call cloth. The tile is in `assets/3D/units/infantry/`; this mask lies beside the source, in `textures/`, for the export alone, and the installed body has its own.
 - `tools/units3d/infantry_arp/mail_uv.py` gives the body's mail a second UV map in metres: a tube an arm, a leg and the trunk, each opened where it is seen least and laid flat, its rows round the limb. The rings are 0.90 to 1.12 of their size over nine tenths of the mail; the rows are 8 degrees off round the limb in the middle case and 34 in the worst tenth. The mesh gains no triangle; some 435 vertices are split by the seams.
 - `game_export.py` leaves only light and dark in the atlas under the mail, no speckle and no relief, with one roughness and one share of metal, and takes the class map's specks of tunic inside the mail out of the tunic mask: dyed, they would show between the rings.
 - `figure_front.gdshader` lays the tile as the scene's material does, with the relief turned by the second map's own directions. A figure whose material has no detail pays nothing for it.
@@ -268,8 +272,7 @@ ATTACK, the batch-2 clips with the axe grip). It keeps the contract and the auth
 so the export is the infantry's with ARM `axemen`: 9,105 tris, 70 bones, rest height 1.636 m,
 MARCH `stride_m` 1.4838 and `steps` 0.2121;0.9091 (the same walk: its legs match the infantry's to
 2e-7 m over a 420-phase capture), foot-lock offsets 36 / 41 mm, axe–leg gap 0.51 m. Its tunic mask
-is the infantry's byte for byte (not shipped twice); its realm tint is
-`scenes/map3d/materials/unit_realm_tint_axemen.tres` (the overlay must read the figure's own atlas).
+is the infantry's byte for byte. In the game he too wears the mail soldier's body, atlas and tint.
 Pivots: `pivot_mapping.py --arm axemen` with every infantry value; plan `axemen_pivot_plan.json`,
 fixture `tests/fixtures/axemen_pivot_mapping.json`. Scene `scenes/models/units/axemen.tscn` and the
 `army_models.tres` / `realm_tint.tres` rows were made in the editor; provider
