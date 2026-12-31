@@ -506,7 +506,8 @@ A reign opens with some months of each province's need in its market, at the bas
 
 Nothing is paid for what moves, and no purse, store or mood moves with the markets. No screen shows them; DEV MODE sets a market's stocks and prices.
 
-A change to the `market_*` values, or to what the markets take from the land, keeps these true of a reign with no order given. `tests/simulation/test_market_steadies.gd` holds them, and plays only when asked for; `tools/balance/market_run.gd` prints the figures.
+A change to the `market_*` values, or to what the markets take from the land, keeps these true of the first two years of a reign with no order given. `tests/simulation/test_market_steadies.gd` holds them, with their figures, and plays only when asked for; `tools/balance/market_run.gd` prints them for longer and for any seed.
 
-- **Without the lean year** the civil goods of the realm last two and a half to four months from the sixth month to the twenty-fourth, no province's less than one and a half, and nobody is short.
-- **The lean year passes**: with it the realm's civil goods last more than two months at the twenty-fourth month, and longer than at the eighth, and no province's civil price turns round more than four times.
+- **A reign without the lean year stays in store**: the civil goods of the realm and of each province last comfortably, and nobody goes short.
+- **The lean year passes**: the realm's civil stocks come back.
+- **Prices settle**: no province's price swings to and fro.

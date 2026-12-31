@@ -15,7 +15,7 @@ const COVER_LEAST := 2500
 const COVER_MOST := 4000
 const PROVINCE_LEAST := 1500
 ## With it: the realm's cover at the end is over this and over what it was at month LEAN_OVER, the lean year's
-## last, and no province's civil price turns round more often than TURNS_MOST.
+## last, and no province's price of either pool turns round more often than TURNS_MOST.
 const COVER_AGAIN := 2000
 const LEAN_OVER := 8
 const TURNS_MOST := 4
@@ -40,6 +40,9 @@ func test_a_price_turns_round_only_by_more_than_twenty_each_way() -> void:
 	for price: int in [1100, 1080, 1120, 1099, 1100, 1020, 1040, 1041]:
 		course.follow(price)
 	# up to 1100; back by 20, which is no turn; up to 1120; down by 21, a turn, and on to 1020; up by 20 and then 21, another
+	assert_eq(course.turns, 2)
+	course.begin(1000)   # a market opened anew: the way down from here is a first leg, not a turn
+	course.follow(900)
 	assert_eq(course.turns, 2)
 
 
@@ -68,5 +71,6 @@ func test_after_the_lean_year_the_markets_fill_again() -> void:
 
 func test_after_the_lean_year_no_price_goes_to_and_fro() -> void:
 	for seed_value: int in SEEDS:
-		var turned := __reign(seed_value, true).turns("civil")
-		assert_lte(int(turned["most"]), TURNS_MOST, "seed %d: %s" % [seed_value, turned["where"]])
+		for pool: String in GoodWorth.POOLS:
+			var turned := __reign(seed_value, true).turns(pool)
+			assert_lte(int(turned["most"]), TURNS_MOST, "seed %d, %s: %s" % [seed_value, pool, turned["where"]])

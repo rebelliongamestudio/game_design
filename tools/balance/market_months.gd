@@ -42,7 +42,12 @@ class Course extends RefCounted:
 	var turns := 0
 
 	func _init(start: int) -> void:
-		far = start
+		begin(start)
+
+	## Goes on from `price` with no leg under way, as of a market opened anew; the turns made stand.
+	func begin(price: int) -> void:
+		far = price
+		way = 0
 
 	func follow(price: int) -> void:
 		var step := signi(price - far)
@@ -79,8 +84,6 @@ func play(seed_value: int, length: int, lean := true, timings := 0) -> String:
 		__player.run(&"fixture", [__end_the_lean_year])
 	for pool: String in GoodWorth.POOLS:
 		courses[pool] = {}
-		for code: String in __player.kernel.market.provinces():
-			courses[pool][code] = Course.new(__player.state().market.provinces[code].price(pool))
 	var before := __player.state().copy()
 	if __player.play_month() == null:
 		return "the opening month did not close"
@@ -139,6 +142,8 @@ func __note(before: GameState) -> String:
 	month.number = state.tick
 	if __timings > 0:
 		times[month.number] = __time(before)
+	var stood: Array[String] = []   # a market that was not there is opened anew, at the base price
+	stood.assign(before.market.provinces.keys())
 	# no road cut: what a province makes and lacks hangs on none
 	var settled := ProvinceMarkets.settle_month(repo, before, [] as Array[String])
 	for pool: String in GoodWorth.POOLS:
@@ -158,7 +163,10 @@ func __note(before: GameState) -> String:
 			covers.append(__player.kernel.market.cover(code, pool))
 			prices.append(price)
 			stock += market.stock(pool)
-			(courses[pool].get_or_add(code, Course.new(price)) as Course).follow(price)
+			var course: Course = courses[pool].get_or_add(code, Course.new(ProvinceMarket.BASE_PRICE))
+			if not code in stood:
+				course.begin(ProvinceMarket.BASE_PRICE)
+			course.follow(price)
 		if stock != on_the_copy:
 			return "month %d: the copy's %s goods are %d, the reign's %d" % [month.number, pool, on_the_copy, stock]
 		here.cover = MarketPrice.cover(repo, stock, here.need)
