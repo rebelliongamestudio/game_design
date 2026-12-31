@@ -1,16 +1,14 @@
 class_name DayEvents
 extends RefCounted
-## What a day that is over brought, from its journal and the month's turn, as the events the kernel tells
+## What a day that is over brought, as the events the kernel tells
 ## (KernelEvent.OF_A_DAY). They come in the order of the day's phases (DayResolution.PHASES), and of one phase in the
 ## order its rules wrote them. The columns that arrived in the tactical steps come before the battles that ended in them.
 
-## `works` are the works that came far enough to be news (advanced); `idled` and `hazards` are the month's, empty on any other day
-## (TickEngine.newly_idle, month_hazard_news); `outside` what the bus brought (OutsideListener).
-static func of(journal: DayJournal, day: int, idled: Array, hazards: Array, works: Array[KernelEvent] = [],
-		outside := OutsideListener.Heard.new()) -> Array[KernelEvent]:
+## `outside` is what the bus brought (OutsideListener), `works` the works that came far enough to be news (advanced).
+static func of(day: int, outside: OutsideListener.Heard, works: Array[KernelEvent] = []) -> Array[KernelEvent]:
 	var out: Array[KernelEvent] = []
-	for work: Dictionary in journal.works:
-		out.append(KernelEvent.WorkFinished.new(int(work["cell"]), String(work["building"])))
+	for news in outside.buildings_done:
+		out.append(KernelEvent.WorkFinished.new(news.cell, news.building))
 	out.append_array(works)
 	for said in outside.attacks_over:
 		if not CampBurning.is_end(said):   # the hunt after a foe ends as the day begins
@@ -34,9 +32,9 @@ static func of(journal: DayJournal, day: int, idled: Array, hazards: Array, work
 			out.append(KernelEvent.AttackEnded.new(said))
 	for news in outside.of_supply:
 		out.append(__of_supply(news))
-	for idle: Dictionary in idled:
-		out.append(KernelEvent.BuildingIdle.new(int(idle["cell"]), String(idle["building"]), idle["missing"]))
-	for said: Dictionary in hazards:
+	for news in outside.buildings_idle:
+		out.append(KernelEvent.BuildingIdle.new(news.cell, news.building, news.missing))
+	for said in outside.hazards:
 		out.append(KernelEvent.HazardNews.new(said))
 	for event in out:
 		event.day = day

@@ -13,6 +13,7 @@ func subject() -> String:
 ## What came in a day, by kind, each in the order it did.
 class Heard:
 	extends RefCounted
+	var buildings_done: Array[BuildingStands] = []
 	var battles_over: Array[BattleNews] = []
 	var sieges: Array[SiegeNews] = []   ## what happened at the towns
 	var raids: Array[RaidTold] = []   ## begun, and spoils paid
@@ -20,6 +21,8 @@ class Heard:
 	var rides: Array[CourierRide] = []
 	var arrivals: Array[String] = []   ## the regiments that came to rest
 	var of_supply: Array[News] = []   ## FedOnTheWay, LineBarred and LineOpenAgain
+	var buildings_idle: Array[BuildingIdles] = []
+	var hazards: Array[Dictionary] = []   ## what they did, messages (HazardTold)
 
 
 ## Reads the inbox of the day that is over, which is empty then.
@@ -40,6 +43,12 @@ static func of_the_day(state: GameState) -> Heard:
 			out.arrivals.append((news as RegimentArrived).regiment)
 		elif news is FedOnTheWay or news is LineBarred or news is LineOpenAgain:
 			out.of_supply.append(news)
+		elif news is BuildingStands:
+			out.buildings_done.append(news)
+		elif news is BuildingIdles:
+			out.buildings_idle.append(news)
+		elif news is HazardTold:
+			out.hazards.append((news as HazardTold).said)
 		else:
 			NewsBus.not_expected(NAME, news)
 	return out

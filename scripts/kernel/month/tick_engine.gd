@@ -72,12 +72,11 @@ func _init(d: DataRepository) -> void:
 ## running (`state.day`) ENDS, and the next one begins. The thirtieth day's
 ## end is a tick. This compatibility adapter leaves an unstarted thirtieth
 ## day for advance(); the game itself uses resolve_day for every boundary.
-## Returns the works finished today, [{cell, building}], or [] when blocked.
-func advance_day(state: GameState) -> Array:
+## Returns whether a day ended: false when a decision blocks it.
+func advance_day(state: GameState) -> bool:
 	if state.day >= Calendar.DAYS_PER_TICK and state.day_resolution == null:
-		return []
-	var out := resolve_day(state)
-	return out.journal.works if out.status == Progress.COMPLETE else []
+		return false
+	return resolve_day(state).status == Progress.COMPLETE
 
 
 func resolve_decision(state: GameState, token: String, choice: String) -> DecisionReply:
@@ -236,16 +235,12 @@ func _offer_parley(state: GameState, id: int) -> Progress:
 	return offer
 
 
-## The day's work on the manors' buildings and the towns' walls, new and battered, and what the realm learns. Returns the
-## buildings finished; a wall that stands and a thing mastered are told by letter.
-func __work_day(state: GameState) -> Array:
-	for thing in Learnings.settle_day(data, state):
-		EventState.set_down(state, Learnings.FLAG + thing.code)
-		MissiveLog.add(data, state, MonthLetters.mastered(data, state, thing))
-	for town in TownWalls.work_day(data, state, Siege.towns(state)):
-		MissiveLog.add(data, state, RealmLetters.wall_stands(state, town))
+## The day's work on the manors' buildings and the towns' walls, new and battered, and what the realm learns.
+func __work_day(state: GameState) -> void:
+	Learnings.settle_day(data, state)
+	TownWalls.work_day(data, state, Siege.towns(state))
 	WallMending.work_day(data, state, Siege.towns(state))
-	return Artisans.advance_works(data, state)
+	Artisans.advance_works(data, state)
 
 
 ## The day's lists as its journal has them.
@@ -257,8 +252,7 @@ func __restore_day(journal: DayJournal) -> void:
 func _resolve_phase(state: GameState, phase: String, in_parts := false) -> Progress:
 	match phase:
 		"WORKS":
-			var finished := __work_day(state)
-			DayResolution.edit_of(state).journal.works = finished
+			__work_day(state)
 		"MARCH_ORDERS_AND_ROUTE_SETUP":
 			ArmySystem.ensure(data, state)
 			for said: Dictionary in ArmyAttack.follow_day(data, state):
@@ -353,9 +347,7 @@ func _resolve_phase(state: GameState, phase: String, in_parts := false) -> Progr
 			Inquiries.step_day(data, state)
 		"MONTH_END_IF_NEEDED":
 			if state.day_resolution.month_end:
-				var pieces := __month_pieces(state)
-				pieces.append(func() -> void: last_month_report.finished_works = state.day_resolution.journal.works.duplicate(true))
-				return __run_pieces(pieces, in_parts)
+				return __run_pieces(__month_pieces(state), in_parts)
 		"CALENDAR":
 			if not state.day_resolution.month_end:
 				state.day = mini(state.day_resolution.day + 1, Calendar.DAYS_PER_TICK)
@@ -370,8 +362,7 @@ func _resolve_phase(state: GameState, phase: String, in_parts := false) -> Progr
 				func() -> void: __fair_foot = FirstMonthLetters.horse_fair_days(data, state, "infantry"),
 				func() -> void:
 					FirstMonthLetters.settle_horse_fair(data, state, __fair_horse, __fair_foot)
-					for rule in Learnings.newly_open(data, state):   # whatever moved the score today
-						MissiveLog.add(data, state, MonthLetters.learning_open(data, state, rule)),
+					Learnings.tell_open(data, state),   # whatever moved the score today
 			], in_parts)
 	return Progress.new()
 
@@ -534,11 +525,6 @@ var takings: Array[RaidSystem.Taking] = []
 ## (tools/balance) and by tests; never saved.
 var host_news: Array[HostNews] = []
 
-## The buildings the last advance() left idle that were working the month before,
-## [{cell, building, missing}] in cell then code order, for
-## the news bar, ONCE per spell idle; never in the TickReport.
-var newly_idle: Array = []
-
 ## The families that began to withhold dues in the month last settled
 ## (HouseContract.settle_month), read by _settle_month after the tick has moved;
 ## never saved.
@@ -548,33 +534,13 @@ var began_withholding: Array[String] = []
 ## filing (__month_concerns); null in the opening tick. Never saved.
 var steward_letter: Missive = null
 
-## The month's hazard news (Hazards: the toll, then the endings), for the news bar.
-var month_hazard_news: Array = []
-
-func _newly_idle(state: GameState, was_idle: Dictionary[int, Array]) -> Array:
-	var out: Array = []
-	for cell in __idle(state):
-		var codes := state.land.manor(cell).idle.duplicate()
-		codes.sort()
-		for code in codes:
-			if not code in (was_idle.get(cell, []) as Array):
-				out.append({"cell": cell, "building": code,
-					"missing": IndustrySystem.missing_of(data, state, cell, code)})
-	return out
-
-
-## The buildings that stand idle, by cell.
-static func __idle(state: GameState) -> Dictionary[int, Array]:
-	var out: Dictionary[int, Array] = {}
-	for cell in state.land.cells_where(func(here: Manor) -> bool: return not here.idle.is_empty()):
-		out[cell] = state.land.manor(cell).idle.duplicate()
-	return out
-
 
 func advance(state: GameState) -> TickReport:
 	if state.tick == 0 and state.day_resolution == null:
 		__restore_day(DayJournal.new())
-		return _settle_month(state)
+		var report := _settle_month(state)
+		outside = OutsideListener.of_the_day(state)   # the month before the reign: the first day does not tell of it
+		return report
 	var out := resolve_day(state, true)
 	return out.report if out.status == Progress.COMPLETE else null
 
@@ -662,10 +628,8 @@ func __month_goods(state: GameState, r: TickReport) -> void:
 	# province whose idle set moved goes stale — and the tick below stales them
 	# all anyway, to be recomputed by the day buckets, not in one lump at the
 	# month's turn.
-	var was_idle := __idle(state)
 	for line in IndustrySystem.settle_month(data, state, int(state.realm.lord_strategic), int(state.realm.lord_civil)):
 		_apply(r, state, line.metric, line.delta, line.reason)
-	newly_idle = _newly_idle(state, was_idle)
 	# The war workshops: this
 	# month's civil goods are in; turn the lord's share into arms before the
 	# supply lines ship.
@@ -763,7 +727,7 @@ func __month_supply(state: GameState) -> void:
 	if state.tick > 0:
 		MissiveLog.add(data, state, MonthLetters.marshal(data, state, state.tick, supply_rows))
 	# The hazards take their month's toll.
-	month_hazard_news = ArmySystem.settle_hazards(data, state)
+	ArmySystem.settle_hazards(data, state)
 	# The enemy's realm brings the month's food to the camps of its hosts.
 	EnemyMuster.fill_depots(data, state)
 
@@ -773,7 +737,7 @@ func __month_turn(state: GameState, r: TickReport) -> void:
 	state.tick += 1
 	state.day = 1
 	StoryWatch.settle(data, state)   # what follows tonight already asks for the new month
-	month_hazard_news.append_array(Hazards.settle_month(data, state))
+	Hazards.settle_month(data, state)
 	r.tick = state.tick
 	r.season = state.season()
 	r.year = state.year()

@@ -26,8 +26,6 @@ var promise_events: Array[RoyalPromise] = []
 var status: String = "complete"
 @export_group(UNLESS_AT_REST)
 var event: PendingEvent = null   ## the event the month opened, null for none
-## Works finished on the day that closed the month: [{cell, building}].
-var finished_works: Array = []
 var pending_decision: Dictionary = {}
 @export_group(SAVED_BY_HAND)
 var suggestions: Array = []

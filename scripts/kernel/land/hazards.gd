@@ -149,16 +149,14 @@ static func __on_crown_land(repo: DataRepository, state: GameState, cell: int) -
 	return state.land.realm_of(state.land.province_of(cell)) == repo.resolve_realm("player_realm")
 
 
-## After the tick turns: the hazards ending this tick, as news (messages), id order.
-static func settle_month(repo: DataRepository, state: GameState) -> Array:
-	var news: Array = []
+## After the tick turns: tells of the hazards ending this tick (HazardTold), id order.
+static func settle_month(repo: DataRepository, state: GameState) -> void:
 	var ids: Array = state.country.hazards.keys()
 	ids.sort()
 	for id: String in ids:
 		var h := state.country.hazards[id]
 		if h.end == state.tick and known(repo, state, id):
-			news.append(Msg.make("hazard.news.over", {"hazard": h.label}))
-	return news
+			NewsBus.post(repo, state, HazardTold.of(Msg.make("hazard.news.over", {"hazard": h.label})))
 
 
 ## A march's pace through the active hazards at a point, per mille (1000 none).

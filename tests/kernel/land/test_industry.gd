@@ -261,18 +261,18 @@ func test_the_tick_names_a_newly_idle_building_once() -> void:
 			need = inp.units
 	_iron_need(1000000000)
 	tick.advance(s)
-	assert_eq(tick.newly_idle, [{"cell": cell, "building": "smithy", "missing": ["iron"]}],
-		"the month it first goes idle")
+	assert_eq(tick.outside.buildings_idle.map(func(idle: BuildingIdles) -> Array: return [idle.cell, idle.building, idle.missing]),
+		[[cell, "smithy", ["iron"]]], "the month it first goes idle")
 	tick.advance(s)
 	assert_true(ManorBuildings.is_idle(s, cell, "smithy"), "still idle")
-	assert_eq(tick.newly_idle, [], "said once, not every month")
+	assert_eq(tick.outside.buildings_idle, [] as Array[BuildingIdles], "said once, not every month")
 	_iron_need(need)
 	s.realm.lord_strategic = 1000000.0
 	tick.advance(s)
-	assert_eq(tick.newly_idle, [], "paid: nothing new stands idle")
+	assert_eq(tick.outside.buildings_idle, [] as Array[BuildingIdles], "paid: nothing new stands idle")
 	_iron_need(1000000000)
 	tick.advance(s)
-	assert_eq(tick.newly_idle.size(), 1, "idle again after working: news again")
+	assert_eq(tick.outside.buildings_idle.size(), 1, "idle again after working: news again")
 
 # ---- the iron manor, idle buildings and other houses' manors ----------
 

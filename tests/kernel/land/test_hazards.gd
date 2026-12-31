@@ -58,13 +58,13 @@ func test_a_hazard_is_active_until_its_end_and_its_ending_is_news_once() -> void
 	assert_true(Hazards.is_active(state, "t"))
 	assert_eq(state.country.hazards["t"].months_left(state), 2)
 	state.tick += 1
-	assert_eq(Array(Words.each(NameAnswers.of(repo, state), Hazards.settle_month(repo, state))).filter(func(n: String) -> bool: return n.contains("Test Flood")), [])
+	assert_eq(__told(state, Hazards.settle_month).filter(func(n: String) -> bool: return n.contains("Test Flood")), [])
 	state.tick += 1
 	assert_false(Hazards.is_active(state, "t"))
-	var news := Array(Words.each(NameAnswers.of(repo, state), Hazards.settle_month(repo, state))).filter(func(n: String) -> bool: return n.contains("Test Flood"))
+	var news := __told(state, Hazards.settle_month).filter(func(n: String) -> bool: return n.contains("Test Flood"))
 	assert_eq(news.size(), 1)
 	state.tick += 1
-	assert_eq(Array(Words.each(NameAnswers.of(repo, state), Hazards.settle_month(repo, state))).filter(func(n: String) -> bool: return n.contains("Test Flood")), [])
+	assert_eq(__told(state, Hazards.settle_month).filter(func(n: String) -> bool: return n.contains("Test Flood")), [])
 
 
 func test_at_cell_finds_only_the_active() -> void:
@@ -130,7 +130,7 @@ func test_a_plague_wounds_a_regiment_standing_in_it_and_says_so() -> void:
 	var fit := ArmySystem.fit_count(repo, state, code)
 	@warning_ignore("integer_division")
 	var lost := fit * HazardKind.find(repo, "Disease").wounds_permille / 1000
-	var news := Array(Words.each(NameAnswers.of(repo, state), ArmySystem.settle_hazards(repo, state)))
+	var news := __told(state, ArmySystem.settle_hazards)
 	assert_eq(ArmySystem.wounded_count(repo, state, code), before + lost)
 	assert_true(news.any(func(n: String) -> bool: return n.contains("Test Plague") and n.contains(str(lost))))
 
@@ -144,7 +144,7 @@ func test_two_hazards_both_take_their_toll_once() -> void:
 	Hazards.add(state, "p", "Disease", "Test Plague", [cell], state.tick, -1, "test")
 	Hazards.add(state, "r", "Rebels", "Test Rebels", [cell], state.tick, -1, "test")
 	var morale := int(state.force.regiments[code].morale)
-	var news := Array(Words.each(NameAnswers.of(repo, state), ArmySystem.settle_hazards(repo, state)))
+	var news := __told(state, ArmySystem.settle_hazards)
 	assert_eq(_toll_of(state, code, news).size(), 1)
 	assert_eq(int(state.force.regiments[code].morale), clampi(morale + HazardKind.find(repo, "Rebels").morale, 0, 100))
 
@@ -156,7 +156,7 @@ func test_no_fit_men_no_toll_and_no_news() -> void:
 	var code := _crown_land_code(state)
 	assert_true(Personnel.move(repo, state, code, "fit", "wounded", ArmySystem.fit_count(repo, state, code)).is_ok())
 	Hazards.add(state, "p", "Disease", "Test Plague", [_cell_of(state, code)], state.tick, -1, "test")
-	var news := Array(Words.each(NameAnswers.of(repo, state), ArmySystem.settle_hazards(repo, state)))
+	var news := __told(state, ArmySystem.settle_hazards)
 	assert_eq(ArmySystem.wounded_count(repo, state, code), ArmySystem.headcount(repo, Units.row(repo, code)))
 	assert_eq(_toll_of(state, code, news), [])
 
@@ -165,8 +165,8 @@ func test_the_month_is_deterministic() -> void:
 	var a := SuiteData.campaign(repo, 9)
 	var b := SuiteData.campaign(repo, 9)
 	for i in 24:
-		Array(Words.each(NameAnswers.of(repo, a), ArmySystem.settle_hazards(repo, a)))
-		Array(Words.each(NameAnswers.of(repo, b), ArmySystem.settle_hazards(repo, b)))
+		ArmySystem.settle_hazards(repo, a)
+		ArmySystem.settle_hazards(repo, b)
 		a.tick += 1
 		b.tick += 1
 	assert_eq(StateRecord.save_table(a.force.regiments), StateRecord.save_table(b.force.regiments))
@@ -196,7 +196,7 @@ func test_a_morale_toll_is_held_not_announced_every_month() -> void:
 		SuiteData.no_hazard(state, id)
 	var code := _crown_land_code(state)
 	Hazards.add(state, "r", "Rebels", "Test Rebels", [_cell_of(state, code)], state.tick, -1, "test")
-	var news := Array(Words.each(NameAnswers.of(repo, state), ArmySystem.settle_hazards(repo, state)))
+	var news := __told(state, ArmySystem.settle_hazards)
 	assert_eq(news.filter(func(n: String) -> bool: return n.contains("morale")), [])
 	assert_string_contains(Words.text(NameAnswers.of_the_tables(repo), WarGround.hazard_words(repo, "Rebels")), "morale held 3 lower")
 
@@ -217,7 +217,7 @@ func test_a_toll_from_a_hazard_we_do_not_know_does_not_name_it() -> void:
 	MapOwnership.set_owner(repo, state, prov, other, "test: the ground is foreign")
 	Hazards.add(state, "p", "Disease", "Secret Plague", [cell], state.tick, -1, "test")
 	assert_false(Hazards.known(repo, state, "p"))
-	var news := Array(Words.each(NameAnswers.of(repo, state), ArmySystem.settle_hazards(repo, state)))
+	var news := __told(state, ArmySystem.settle_hazards)
 	assert_gt(news.size(), 0, "the loss is still felt")
 	assert_eq(news.filter(func(n: String) -> bool: return n.contains("Secret Plague")), [], "but the hazard is not named")
 
@@ -241,3 +241,9 @@ func test_the_opening_news_of_many_hazards_ends_in_one_line_for_the_rest() -> vo
 	assert_eq(Words.text(NameAnswers.of(repo, state), news[0]), "Trouble on your land: the Raiders.", "it was there before the reign")
 	assert_eq(news[-1]["key"], "hazard.news.more")
 	assert_eq(int(news[-1]["params"]["places"]), there.size() - (most - 1))
+
+
+## What `step` of the month's end tells of the hazards, in words.
+func __told(state: GameState, step: Callable) -> Array:
+	step.call(repo, state)
+	return Array(Words.each(NameAnswers.of(repo, state), OutsideListener.of_the_day(state).hazards))

@@ -27,7 +27,7 @@ func __event(kind: String, at: String, host := "H1") -> Dictionary:
 func __lines(rows: Array) -> Array:
 	var outside := OutsideListener.Heard.new()
 	outside.sieges = SiegeNews.of_rows(rows)
-	return DayNews.lines(repo, s, DayEvents.of(DayJournal.new(), 40, [], [], [], outside))
+	return DayNews.lines(repo, s, DayEvents.of(40, outside))
 
 
 func __words(events: Array) -> Array:

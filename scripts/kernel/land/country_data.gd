@@ -14,7 +14,7 @@ var law_cooldown: Dictionary[String, int] = {}
 var hazards: Dictionary[String, Hazard] = {}
 ## What the king has chosen for his realm to learn, one a tier, under way or mastered (Learnings). The other realms choose nothing.
 var learning: Array[Learning] = []
-## The choices of what to learn that he has been told stand open, "<axis>_<tier>" each (Learnings.newly_open).
+## The choices of what to learn that he has been told stand open, "<axis>_<tier>" each (Learnings.tell_open).
 var learning_told: Array[String] = []
 ## Where each realm stands on the axes of development, by its code, and every move with its reason (DevelopmentSystem).
 var development: Dictionary[String, DevelopmentScore] = {}

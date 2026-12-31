@@ -4,7 +4,6 @@ extends StateRecord
 ## (DayResolution), and the news of one that ended (TickEngine.Day). A StateRecord
 ## (docs/architecture/KERNEL_INTERNALS.md §4).
 
-var works: Array = []  ## finished: {cell, building}
 var battles: Array[BattleNews] = []  ## each with the `substep_index` it came in
 @export_group(UNLESS_AT_REST)
 var start: DayStart = null  ## null until the day begins
