@@ -1,10 +1,10 @@
 class_name ProvinceMarkets
 extends RefCounted
 ## The month of the markets (state.market): every province of the crown's realm has one, and no other province has.
-## In a month a market gets its share of the province's rent, as the province's hands turn it (MarketHands) and no
-## more than the month's need of a pool where the market is full of it; the province's people eat of it what they need
-## under the laws there (need_of) at the price of the month past, goods go between neighbours from the cheap to the
-## dear (MarketTrade), the price of each pool takes its step towards what the stock then asks (MarketPrice), and the
+## In a month a market gets its share of the province's rent, as the province's hands turn it (MarketHands), less of
+## what is over the month's need as the market fills with a pool (MarketPrice.taken); the province's people eat of it
+## what they need under the laws there (need_of) at the price of the month past, goods go between neighbours from the
+## cheap to the dear (MarketTrade), the price of each pool takes its step towards what the stock then asks (MarketPrice), and the
 ## hands theirs towards what the two new prices ask. It moves nothing but the markets. Units and prices as MarketPrice
 ## has them; provinces are walked by code.
 
@@ -14,7 +14,7 @@ extends RefCounted
 class Month extends RefCounted:
 	var need: Dictionary[String, int] = {}
 	var rest: Dictionary[String, int] = {}    ## would come of the province's own rent with its hands at rest
-	var made: Dictionary[String, int] = {}    ## did come of it, by the hands as they stood and the room in the market
+	var made: Dictionary[String, int] = {}    ## did come of it, by the hands as they stood and how full the market was
 	var eaten: Dictionary[String, int] = {}
 	var short: Dictionary[String, int] = {}   ## would have been eaten at that price, and was not there
 	var came: Dictionary[String, int] = {}    ## came in from other provinces
@@ -122,10 +122,8 @@ static func __make_and_eat(repo: DataRepository, market: ProvinceMarket, rent: M
 	var comes := MarketHands.shifted(repo, month.rest["civil"], month.rest["strategic"], market.hands)
 	for pool: String in GoodWorth.POOLS:
 		var shelf := market.shelf(pool)
-		var made := comes.x if pool == "civil" else comes.y
-		# a full market: no more of its own than the month's need
-		if MarketPrice.cover(repo, shelf.stock, month.need[pool]) >= int(repo.bal("market_full_cover")):
-			made = mini(made, month.need[pool])
+		var lasts := MarketPrice.cover(repo, shelf.stock, month.need[pool])   # before the month's goods
+		var made := MarketPrice.taken(repo, comes.x if pool == "civil" else comes.y, month.need[pool], lasts)
 		var wanted := MarketPrice.eaten(repo, month.need[pool], shelf.price)
 		var eaten := mini(wanted, shelf.stock + made)
 		shelf.stock += made - eaten

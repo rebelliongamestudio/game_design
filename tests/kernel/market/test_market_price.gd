@@ -34,6 +34,14 @@ func test_dear_bread_is_eaten_less_and_cheap_bread_more() -> void:
 	assert_eq(MarketPrice.eaten(repo, 840, 1100), 814)   # 814.8: the rest is dropped
 
 
+func test_a_filling_market_takes_less_of_what_is_over_its_need() -> void:
+	# the cover as the month begins -> what is taken of 1000 units made against a need of 400
+	for at: Array in [[0, 1000], [6000, 1000], [6001, 999], [7500, 700], [8999, 400], [9000, 400], [20000, 400]]:
+		assert_eq(MarketPrice.taken(repo, 1000, 400, at[0]), at[1], "cover %d" % at[0])
+	for made: int in [0, 399, 400]:
+		assert_eq(MarketPrice.taken(repo, made, 400, 20000), made, "no more than is needed: all of it")
+
+
 func test_a_price_goes_one_step_a_month() -> void:
 	assert_eq(MarketPrice.next(repo, 1000, 2000), 1100)
 	assert_eq(MarketPrice.next(repo, 1000, 600), 900)

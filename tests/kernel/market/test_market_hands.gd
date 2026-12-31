@@ -1,7 +1,8 @@
 extends GutTest
 ## The working hands of a province (MarketHands, data/economy/balance.csv market_hands_*): which way the two prices
-## ask them, what they turn of what comes on the market, and the month that does both; and a full market
-## (market_full_cover), which brings no more of its own than it eats. Hands are per mille of those at rest.
+## ask them, what they turn of what comes on the market, and the month that does both; and a filling market
+## (market_full_cover, market_full_end), which takes less and less over what it needs. Hands are per mille of those at
+## rest.
 
 const SuiteData := preload("res://tests/suite_data.gd")
 
@@ -108,30 +109,35 @@ func test_the_hands_step_at_the_month_s_end_from_the_new_prices() -> void:
 	assert_eq(market.hands, MarketHands.next(repo, 1000, asked))
 
 
-func test_a_full_market_brings_no_more_than_it_eats() -> void:
-	for pool: String in GoodWorth.POOLS:   # so much of the rent that more comes than is needed
-		repo.balance["market_share_%s" % pool] = 100.0 * repo.bal("market_share_%s" % pool)
+## A province of the realm with so many people that six, seven and a half and nine months of its need of either
+## pool are whole units, and with so much of its rent brought that more comes than is needed.
+func __crowded_province() -> String:
 	var code := __province()
-	for cover: int in [7000, int(repo.bal("market_full_cover"))]:
-		__hold(code, cover)
-		for pool: String in GoodWorth.POOLS:   # to the unit, where the need does not divide
-			var shelf := state.market.market_to_write(code).shelf(pool)
-			shelf.stock = (__need(code, pool) * cover + 999) / 1000
+	state.land.set_people(code, "rural_population", 2_000_000)
+	state.land.set_people(code, "urban_population", 0)
+	for pool: String in GoodWorth.POOLS:
+		repo.balance["market_share_%s" % pool] = 1000.0 * repo.bal("market_share_%s" % pool)
+	return code
+
+
+func test_a_filling_market_takes_less_of_what_is_over_its_need() -> void:
+	var code := __crowded_province()
+	# the cover as the month begins -> halves of what is over the need that still come
+	for at: Array in [[6000, 2], [7500, 1], [9000, 0], [12000, 0]]:
+		__hold(code, at[0])
 		var month := __settle_cut_off(code)
 		for pool: String in GoodWorth.POOLS:
-			assert_gt(month.rest[pool], __need(code, pool), "%s: the rent brings more than is needed" % pool)
-			assert_eq(month.made[pool], __need(code, pool), "%s at %d" % [pool, cover])
-	__hold(code, int(repo.bal("market_full_cover")) - 100)
-	var month := __settle_cut_off(code)
-	for pool: String in GoodWorth.POOLS:
-		assert_eq(month.made[pool], month.rest[pool], "%s: a market with room takes it all" % pool)
+			var need := __need(code, pool)
+			assert_eq(need * int(at[0]) % 1000, 0, "%s: %d months are whole units" % [pool, at[0]])
+			assert_gt(month.rest[pool], need, "%s: the rent brings more than is needed" % pool)
+			assert_eq(month.made[pool], need + (month.rest[pool] - need) * int(at[1]) / 2, "%s at %d" % [pool, at[0]])
 
 
 func test_a_full_market_takes_what_is_less_than_its_need() -> void:
 	for pool: String in GoodWorth.POOLS:   # a tenth of the rent
 		repo.balance["market_share_%s" % pool] = repo.bal("market_share_%s" % pool) / 10.0
 	var code := __province()
-	__hold(code, 7000)
+	__hold(code, 12000)
 	var month := __settle_cut_off(code)
 	for pool: String in GoodWorth.POOLS:
 		assert_lt(month.rest[pool], __need(code, pool), pool)

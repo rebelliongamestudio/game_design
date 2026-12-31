@@ -1,7 +1,8 @@
 class_name MarketPrice
 extends RefCounted
 ## The arithmetic of a province's market, by data/economy/balance.csv: what its people need of a pool in a month, how
-## long a stock lasts, what price that asks, how much of the need is eaten at a price, and how fast a price moves.
+## long a stock lasts, what price that asks, how much of the need is eaten at a price, how much a filling market
+## takes, and how fast a price moves.
 ## Whole numbers, the remainder of a division dropped. A price is per mille of the base price (ProvinceMarket),
 ## a cover per mille of a month.
 
@@ -44,6 +45,19 @@ static func eaten(repo: DataRepository, needed: int, price: int) -> int:
 	var lost := int(repo.bal("market_demand_answer")) * (price - ProvinceMarket.BASE_PRICE)   # millionths of the need
 	@warning_ignore("integer_division")  # whole units
 	return needed * (1_000_000 - lost) / 1_000_000
+
+
+## What a market takes of the `made` units that its province's own rent brings in a month, where its stock lasts
+## `lasts` as the month begins and a month's need is `needed`. All up to the need comes; of what is over it, all up
+## to the cover market_full_cover, a share that falls by a straight line from there, and nothing from
+## market_full_end on.
+static func taken(repo: DataRepository, made: int, needed: int, lasts: int) -> int:
+	if made <= needed:
+		return made
+	var full := int(repo.bal("market_full_cover"))
+	var end := int(repo.bal("market_full_end"))
+	@warning_ignore("integer_division")  # whole units, the products first
+	return needed + (made - needed) * clampi(end - lasts, 0, end - full) / (end - full)
 
 
 ## A month after standing at `now`, the price that is asked to be `wanted`: one step nearer, or there.
