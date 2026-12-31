@@ -51,7 +51,7 @@ news_build_milestone_2,0.7,news bar: and again when it passes this one; completi
 market_need_civil_per_million,20000,ECONOMY: units of civil goods a province needs in a month for a million people (MarketPrice)
 market_need_strategic_per_million,455,"ECONOMY (tune): the same of strategic goods, set so that what a province needs is what comes on its market"
 market_cover_normal,3000,"ECONOMY (tune): per mille of a month; the cover (a stock against a month's need) at which a market asks the base price"
-market_price_ceiling,2000,"ECONOMY (tune): per mille of the base price; what an empty market asks"
+market_price_ceiling,2000,"ECONOMY (tune): per mille of the base price; what an empty market asks. Above 1000: the trade divides by what it is over the base price (MarketTrade)"
 market_price_floor,600,"ECONOMY (tune): per mille of the base price; what a market asks with twice the normal cover or more"
 market_price_step,100,"ECONOMY (tune): per mille of the base price; the most a market's price moves in a month"
 market_demand_answer,300,"ECONOMY (tune): per mille of the need that is not eaten at twice the base price; below the base price more is eaten, by the same line"
