@@ -17,7 +17,12 @@ static func pose(anim: AnimationPlayer, skeleton: Skeleton3D, what: Array) -> vo
 	var clip := Map3DAnimator.clip_named(anim, what[0])
 	var length := anim.get_animation(clip).length
 	if what.size() == 3:
-		Map3DAnimator.pose(anim, clip, minf(float(what[1]) / FPS, length - 0.0001))
+		# held paused and only sought: started and stopped again each frame, as Map3DAnimator.pose does, it costs twenty times as much
+		if anim.is_playing() or anim.assigned_animation != clip:
+			anim.stop(true)  # drops what it was blending from, which a paused player would seek too
+			anim.play(clip, 0.0)
+			anim.pause()
+		anim.seek(minf(float(what[1]) / FPS, length - 0.0001), true)
 		return
 	var solve := Map3DLocomotionPolicy.policy("infantry").solve
 	var made: Map3DPivotPose = solve.call(anim, skeleton, clip, int(what[3]), float(what[1]))
