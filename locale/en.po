@@ -30888,6 +30888,15 @@ msgstr "the stores cannot fall below empty"
 msgid "world.month.harvest"
 msgstr "the harvest comes in"
 
+msgid "world.month.gear_bought"
+msgstr "{goods_as_strategic_carts} bought for the army's worn gear"
+
+msgid "world.month.gear_short"
+msgstr "worn gear not made good, {goods_as_strategic_carts} short: the men lose training"
+
+msgid "world.month.gear_stores"
+msgstr "the army's worn gear made good from the stores"
+
 msgid "world.month.hazard"
 msgstr "{hazard}"
 

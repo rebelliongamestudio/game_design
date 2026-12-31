@@ -88,6 +88,12 @@ static func shift(repo: DataRepository, state: GameState, points: int, why: Vari
 	return __move(repo, state, under_orders(repo, state), points, 100, why)
 
 
+## The regiments `codes`, of those under his orders, lose `points` of training, as by gear that was not made good
+## (ArmyGear). None falls under forage_training_floor by it.
+static func slacken(repo: DataRepository, state: GameState, codes: Array[String], points: int, why: Variant) -> Change.OfMetric:
+	return __move(repo, state, codes, -points, 100, why)
+
+
 ## The month's wear: every army_training_wear_months months (0: never) each regiment of the realm, a
 ## house's at home too, loses a point of what it learned. It keeps what it began with (__began).
 static func wear_month(repo: DataRepository, state: GameState, why: Variant) -> Change.OfMetric:

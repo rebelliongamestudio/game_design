@@ -162,6 +162,16 @@ Supplies are eaten a day at a time.
 - **Otherwise** it eats what it carries.
 - The war workshop turns goods into army stores ([MANOR_SYSTEM.md](MANOR_SYSTEM.md), "The war workshop").
 
+### Worn gear
+
+A month in the field wears out what the men fight with (`ArmyGear`).
+
+- **What is worn.** Each man of a regiment under the king's orders, a house's that serves him among them, wears out `army_gear_permille` thousandths of a unit of strategic goods ([ECONOMY_SYSTEM.md](ECONOMY_SYSTEM.md) §10) in a month of days in the field, the days that pay counts as such (§5.5 there). At home, at sea and in a town's militia nothing is worn. The army's wear is added up and rounded down once.
+- **When.** At the month's end, after the court is paid and before the markets take their month and the men are paid.
+- **From the stores first**: the crown's strategic goods, then the king's own.
+- **Then from the markets** (§13 there), at what the crown pays for goods, and only with what the treasury holds over a month's pay and what is set aside. Each regiment's part is bought first in the province it stands in, then from the rest of the realm, the cheapest first; a regiment abroad buys in the rest of the realm at once. No market sells more than it has for sale, and a province whose seat is besieged or held by force sells nothing.
+- **What is not made good** falls on the regiments by their part of the wear. Each that goes short loses `army_gear_short_training` points of training that month, never under `forage_training_floor`.
+
 ### A supply line
 
 - **The load the king chooses is what reaches the unit.** The line loses a share to distance, hazards and enemy action, and to a Marshal of little skill; the town sends as much more. So both cost stores and cartage, not hunger. What a Marshal steals is not made up.

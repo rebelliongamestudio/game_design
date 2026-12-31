@@ -43,6 +43,13 @@ static func cost(repo: DataRepository, state: GameState, pool: String, market: S
 	return __up(units * priced[0] * (1000 + __spread(repo)), priced[1] * 1_000_000)
 
 
+## The units of `pool` that `gold` pays for at `market` (cost), whatever the market has for sale.
+static func affords(repo: DataRepository, state: GameState, pool: String, market: String, gold: int) -> int:
+	var priced := __priced(repo, state, pool, market)
+	@warning_ignore("integer_division")  # down to whole units, since a cost is rounded up
+	return maxi(gold, 0) * priced[1] * 1_000_000 / (priced[0] * (1000 + __spread(repo)))
+
+
 ## What `units` of `pool` sold at `market` bring the treasury today, whole gold: the market's price, down the
 ## factor's line (GoodsFactor.pays).
 static func brings(repo: DataRepository, state: GameState, pool: String, market: String, units: int) -> int:

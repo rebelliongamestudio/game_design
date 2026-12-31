@@ -367,9 +367,10 @@ At the month's end the crown's income and its bills come in this order:
 1. the houses' dues come in;
 2. loans that fall due are paid, and the revenue of towns pledged for a loan in default;
 3. the ministers' salaries;
-4. the trade tolls come in;
-5. the men's pay: the crown's own first, a hired company among them, then the houses' men past their free days;
-6. tribute to foreign realms.
+4. what the field wore out of the army's gear is bought, with no more than stands over a month's pay ([GAME_RULES.md](GAME_RULES.md), "Worn gear");
+5. the trade tolls come in;
+6. the men's pay: the crown's own first, a hired company among them, then the houses' men past their free days;
+7. tribute to foreign realms.
 
 The ministers are paid in full whatever the treasury holds. The rest is paid only as far as it goes, and what is missing is not all treated alike: a loan is in default, pay is **owed** and written down for each regiment, and a tribute that falls short is not owed, but breaks its run of months.
 
@@ -519,7 +520,7 @@ Two laws, as each is in force in the province, and the king's roads ([`MANOR_SYS
 
 The need that these laws leave is the province's need everywhere: in what is eaten, in how long a stock lasts and so what it asks, in what a road carries and in the months a market opens with. Neither law moves the need of strategic goods.
 
-**The king trades there** (§10, "Buying and selling"): what he buys comes off a shelf, and what he sells or gives to the people goes on it.
+**The king trades there** (§10, "Buying and selling"): what he buys comes off a shelf, and what he sells or gives to the people goes on it. **So does his army**, for what wears out in the field ([GAME_RULES.md](GAME_RULES.md), "Worn gear"): it comes off the strategic shelves under a cause of its own.
 
 **Why a price is what it is.** Each shelf keeps what has moved its stock of late, in thousandths of a unit, so that a small move does not vanish as it fades, more goods counting up: what the hazards kept off it of the province's own rent, what its hands turned more or fewer than at rest, what came in over the roads less what went out, what the price held back of the need (or had eaten over it), and what the laws took off what would have been eaten. The king and his army have causes of their own there. Each month every cause is first kept at `market_cause_kept`, then gets the month's units; one that has faded to nothing is dropped. The kernel tells what a price stands over or under the base in gold a cart, line by line: each cause by what its units move the cover; then what is left of the price the stock asks, which is what this land has long made and eaten; then what the posted price has still to go. The lines add up to the price exactly, and the realm's are its provinces' weighed by their needs, as is the realm's price.
 

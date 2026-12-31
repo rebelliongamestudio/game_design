@@ -29991,6 +29991,15 @@ msgstr "储备不能低于零"
 msgid "world.month.harvest"
 msgstr "收成入仓"
 
+msgid "world.month.gear_bought"
+msgstr "买入 {goods_as_strategic_carts}战略物资，补齐军中损耗的军械"
+
+msgid "world.month.gear_short"
+msgstr "损耗的军械没能补齐，还缺 {goods_as_strategic_carts}：士兵操练生疏了"
+
+msgid "world.month.gear_stores"
+msgstr "用库存补齐军中损耗的军械"
+
 msgid "world.month.hazard"
 msgstr "{hazard}"
 

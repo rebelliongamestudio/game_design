@@ -592,6 +592,7 @@ func purse_pieces(work: GameState) -> Array[Callable]:
 	var pieces: Array[Callable] = [
 		func() -> void: __month_income(work, last_month_report),
 		func() -> void: __month_costs(work, last_month_report),
+		func() -> void: __month_gear(work, last_month_report),
 		func() -> void: __month_goods(work, last_month_report),
 		func() -> void: ArmyPay.settle_month(data, work),
 		func() -> void: ForeignCourts.settle_month(data, work),
@@ -625,6 +626,8 @@ func __month_pieces(state: GameState) -> Array[Callable]:
 		# the same goods into the towns that hold them: the metrics just raised are the towns' sums
 		func() -> void: TownStores.deposit_month(data, state, SiegeBlockade.open_shares(data, state)),
 		func() -> void: __month_costs(state, last_month_report),
+		# before the markets take their month, so that it is bought at the prices posted all month
+		func() -> void: __month_gear(state, last_month_report),
 		# the provinces' markets, before the industry (__month_goods): they take the rent the month paid, and the
 		# buildings' inputs set which stand idle, which moves it. They move no purse, so purse_pieces has no such piece.
 		func() -> void: ProvinceMarkets.settle_month(data, state, TownPasses.besieged_seats(data, state)),
@@ -659,6 +662,12 @@ func __month_wealth(state: GameState, share: int) -> void:
 		# no reader's timing can decide what a spy's report says.
 		state.land.set_wealth(Intel.tiers_of(__wealth_rates))
 		__wealth_rates = {}
+
+
+## The gear the month in the field wore out is made good (ArmyGear). The pay is still to come (__month_towns in
+## the month, ArmyPay.settle_month in the forecast), so the days of the month are still counted.
+func __month_gear(state: GameState, r: TickReport) -> void:
+	r.metric_deltas.append_array(ArmyGear.settle_month(data, state, TownPasses.besieged_seats(data, state)))
 
 
 func __month_goods(state: GameState, r: TickReport) -> void:
