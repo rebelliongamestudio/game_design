@@ -159,8 +159,8 @@ static func __stand_by(repo: DataRepository, state: GameState, rec: Siege, ways:
 
 ## The terms of record `id` on this day of its siege: an offer that waits is answered, an agreement that a
 ## relief or a missing payment undoes is off; while a relief still fights for it the gates stay shut.
-## Events, named with `prefix`: terms_agreed, terms_refused and terms_off. True when the gates open today.
-static func _day(repo: DataRepository, state: GameState, id: String, prefix: String, lead: String, events: Array[WarNews]) -> bool:
+## Told, named with `prefix`: terms_agreed, terms_refused and terms_off. True when the gates open today.
+static func _day(repo: DataRepository, state: GameState, id: String, prefix: String, lead: String) -> bool:
 	var offer := Siege.by_id(state, id).terms
 	if offer == null:
 		return false
@@ -172,13 +172,13 @@ static func _day(repo: DataRepository, state: GameState, id: String, prefix: Str
 			offer._agree(today, _there(repo, state, Siege.by_id(state, id)))
 		else:
 			offer._refuse(why)
-		events.append(__told(state, id, prefix + ("terms_agreed" if offer.stands() else "terms_refused"), lead))
+		NewsBus.post(repo, state, SiegeTold.of(__told(state, id, prefix + ("terms_agreed" if offer.stands() else "terms_refused"), lead)))
 	if not offer.stands():
 		return false
 	var off := undone(repo, state, Siege.by_id(state, id))
 	if not Msg.is_ok(off):
 		state.siege.siege_to_write(id)._write_terms()._fall_through(off)
-		events.append(__told(state, id, prefix + "terms_off", lead))
+		NewsBus.post(repo, state, SiegeTold.of(__told(state, id, prefix + "terms_off", lead)))
 		return false
 	return today >= offer.falls_on and _help_at(repo, state, Siege.by_id(state, id)).is_empty()
 

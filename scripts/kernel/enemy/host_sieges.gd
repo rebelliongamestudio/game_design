@@ -29,10 +29,8 @@ extends RefCounted
 ##     town's stores unless it was beaten there (EnemyHostMarch._empty_town);
 ##  4. a host that left its siege any other way (beaten, hungry: EnemyAi) has
 ##     it told once as lifted.
-## Every change of mode is HostIntent's, which tells it itself. Returned is the sieges' own news; after a siege_fallen comes its
-## cost (DefeatSystem._on_town_lost).
-static func settle_day(repo: DataRepository, state: GameState, battle_events: Array[BattleNews] = []) -> Array[WarNews]:
-	var events: Array[WarNews] = []
+## Every change of mode is HostIntent's, which tells it itself; what the sieges have to tell is SiegeTold.
+static func settle_day(repo: DataRepository, state: GameState, battle_events: Array[BattleNews] = []) -> void:
 	var besieged := Siege.militia_units(state)
 	EnemyHostMarch._ensure_deployments(repo, state)
 	_follow_main(repo, state)
@@ -42,23 +40,22 @@ static func settle_day(repo: DataRepository, state: GameState, battle_events: Ar
 		if mode == EnemyHost.MODE_SIEGE:
 			var town := record.target_id
 			if SiegeGround.lead_of(repo, state, town) == h or record.target_kind != EnemyHost.KIND_TOWN:
-				for x: String in SiegeSystem.siege_day(repo, state, h, "", battle_events, events):
+				for x: String in SiegeSystem.siege_day(repo, state, h, "", battle_events):
 					EnemyAi._march_host(repo, state, x)
 		elif mode == EnemyHost.MODE_DEPLOYING:
 			continue
 		elif mode == EnemyHost.MODE_HOLD:
-			__hold_day(repo, state, h, events)
+			__hold_day(repo, state, h)
 		else:
 			if SiegeSystem.occupation_of_host(state, h) != null:
 				EnemyHostMarch._empty_town(repo, state, h)
-				SiegeSystem.liberate(repo, state, h, mode.to_lower(), events)
+				SiegeSystem.liberate(repo, state, h, mode.to_lower())
 			if Siege.of_host(state, h) != null:
-				SiegeSystem.lifted(repo, state, h, mode.to_lower(), events)
-	SiegeSystem.crown_sieges(repo, state, battle_events, events)
-	TownPasses.settle_day(repo, state, events)
+				SiegeSystem.lifted(repo, state, h, mode.to_lower())
+	SiegeSystem.crown_sieges(repo, state, battle_events)
+	TownPasses.settle_day(repo, state)
 	# a siege over, its militia stand down; its woken units go back once out of sight (TickEngine)
-	events.append_array(TownMilitia.stand_down(repo, state, besieged))
-	return events
+	TownMilitia.stand_down(repo, state, besieged)
 
 
 ## A reserve follows its main host: out of a SIEGE when the main host goes
@@ -85,7 +82,7 @@ static func _follow_main(repo: DataRepository, state: GameState) -> void:
 ## A HOLD host: when the town's manor is another house's again (taken back)
 ## or it has no live column left to hold it, it RETREATs and gives back what
 ## it took.
-static func __hold_day(repo: DataRepository, state: GameState, h: String, events: Array[WarNews]) -> void:
+static func __hold_day(repo: DataRepository, state: GameState, h: String) -> void:
 	var town: String = state.force.hosts[h].target_id
 	var why := ""
 	var occ := SiegeSystem.occupation_of_host(state, h)
@@ -98,4 +95,4 @@ static func __hold_day(repo: DataRepository, state: GameState, h: String, events
 	if why == "":
 		return
 	BattleRetreat.send_host_home(repo, state, h, EnemyHost.MODE_RETREAT, why)
-	SiegeSystem.liberate(repo, state, h, "retreat", events)
+	SiegeSystem.liberate(repo, state, h, "retreat")

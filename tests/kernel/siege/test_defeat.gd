@@ -83,7 +83,7 @@ func _label(town: String) -> String:
 
 
 func _of(events: Array, kind: String) -> Array:
-	return events.filter(func(e: WarNews) -> bool: return e.get("kind") == kind)
+	return events.filter(func(e: SiegeNews) -> bool: return e.get("kind") == kind)
 
 
 func _log_of(s: GameState, path: String, source: String) -> Array:
@@ -363,10 +363,10 @@ func test_capture_pays_the_cost_of_the_loss() -> void:
 	s.realm.treasury = 10000.0
 	s.court.event_state_to_write().scheduled.clear()
 	var town := _besiege(s, main)
-	var ev := HostSieges.settle_day(repo, s, Play.storm_won(repo, s, String(s.force.hosts[main].target_id)))
+	var ev := Play.sieges_day(repo, s, Play.storm_won(repo, s, String(s.force.hosts[main].target_id)))
 	assert_eq(String(s.force.hosts[main].mode), "HOLD", "the town fell")
 	assert_eq(int(s.realm.treasury), 8500, "and the crown paid for it")
-	var kinds: Array = ev.map(func(e: WarNews) -> String: return str(e.get("kind")))
+	var kinds: Array = ev.map(func(e: SiegeNews) -> String: return str(e.get("kind")))
 	assert_true(kinds.has("defeat_town_lost"), "the cost is among the day's events")
 	assert_lt(kinds.find("siege_fallen"), kinds.find("defeat_town_lost"), "the fall is told before its cost")
 	assert_eq(s.siege.town_losses.size(), 1)
@@ -410,7 +410,7 @@ func test_recapture_refunds_nothing() -> void:
 	var after := [int(s.realm.treasury), int(s.realm.peasant_contentment), _opinions(s),
 		_log_of(s, "metrics.treasury", "defeat").size(), s.siege.town_losses.size()]
 	MapManors.set_owner(repo, s, cell, was, "test: retaken")
-	var ev := HostSieges.settle_day(repo, s, [])
+	var ev := Play.sieges_day(repo, s, [])
 	assert_eq(_of(ev, "siege_liberated").size(), 1, "the town is free again")
 	assert_eq(_of(ev, "defeat_town_lost").size(), 0, "and that costs nothing")
 	assert_eq([int(s.realm.treasury), int(s.realm.peasant_contentment), _opinions(s),

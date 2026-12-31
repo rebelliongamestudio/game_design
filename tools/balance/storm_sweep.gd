@@ -98,7 +98,7 @@ func __play(repo: DataRepository, units: int, seed_value: int) -> Dictionary:
 					Regiment.edit_of(state, code).supplies = 1000000
 		if today > cross and out["why"] == "":
 			out["why"] = EnemyAi._should_retreat(repo, state, main)
-		for news in engine.day_siege:
+		for news in engine.outside.sieges:
 			var event := news.to_dict()
 			if String(event.get("town", "")) == out["town"]:
 				__note(out, String(event.get("kind", "")), today)

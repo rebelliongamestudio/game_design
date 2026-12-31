@@ -1,5 +1,5 @@
 class_name BattleNews
-extends WarNews
+extends StateRecord
 ## Something that happened in a battle: an event of the day (DayJournal.battles), of the battle's own book
 ## while it is fought (Battle.Book) and after (BattleRecord), and of what no letter has told yet
 ## (LettersData.battle_untold). What a kind has beside its battle stands in a class of its own below; `_of_row`

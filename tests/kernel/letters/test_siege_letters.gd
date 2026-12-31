@@ -17,7 +17,7 @@ func before_each() -> void:
 
 func _route(events: Array) -> void:
 	SiegeLetters.route(siege.repo, siege.state,
-		LettersOfTheDay.told_in(siege.repo, WarNews.of_saved(events), LettersOfTheDay.Teller.SIEGE))
+		LettersOfTheDay.told_in(siege.repo, SiegeNews.of_rows(events), LettersOfTheDay.Teller.SIEGE))
 	siege.brought()
 
 

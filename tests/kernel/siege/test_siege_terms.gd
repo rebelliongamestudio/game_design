@@ -52,7 +52,7 @@ func _request(more := {}) -> ActionRequest:
 
 
 func _told(kind: String) -> Array:
-	return siege.engine.day_siege.filter(func(e: WarNews) -> bool: return e.get("kind") == "siege_ours_" + kind)
+	return siege.engine.outside.sieges.filter(func(e: SiegeNews) -> bool: return e.get("kind") == "siege_ours_" + kind)
 
 
 # --- What the town answers ---------------------------------------------------------
@@ -190,8 +190,8 @@ func test_without_the_gold_the_agreement_is_off() -> void:
 	state.siege.siege_to_write(_id())._put_terms(_offer("armed", 0, 10), state.absolute_day(), false)
 	state.siege.siege_to_write(_id())._write_terms()._agree(state.absolute_day(), ArmyGround.defenders_of(repo, state, town))
 	state.realm.treasury = 5
-	var events: Array[WarNews] = []
-	assert_false(SiegeTerms._day(repo, state, _id(), "siege_ours_", "", events))
+	var events := Play.sieges_tell(state, func() -> void:
+		assert_false(SiegeTerms._day(repo, state, _id(), "siege_ours_", "")))
 	assert_eq(Msg.key_of((events[0] as SiegeNews.Terms).reason), "siege.terms.off.gold")
 	assert_false(siege.record().has_agreed())
 
@@ -277,7 +277,7 @@ func _own_town() -> String:
 
 
 func _of(events: Array, kind: String) -> Array:
-	return events.filter(func(e: WarNews) -> bool: return e.get("kind") == kind)
+	return events.filter(func(e: SiegeNews) -> bool: return e.get("kind") == kind)
 
 
 ## The law on yielding binds his commanders, not the crown: the terms are put to the player all the same.
@@ -285,7 +285,7 @@ func test_a_law_that_forbids_yielding_leaves_the_answer_to_the_player() -> void:
 	_king_besieged()
 	var defender: String = ArmyGround.defenders_of(repo, state, town)[0]
 	state.country.hold("unit:" + defender, LawsHeld.new({"own_surrender": LawVersion.new("forbid", 1)}))
-	assert_true(_of(HostSieges.settle_day(repo, state), "siege_terms_refused").is_empty())
+	assert_true(_of(Play.sieges_day(repo, state), "siege_terms_refused").is_empty())
 	assert_eq(SiegeTerms.question(repo, state)["choices"], [SiegeTerms.ACCEPT, SiegeTerms.REFUSE])
 
 
@@ -302,7 +302,7 @@ func test_a_hosts_terms_are_put_to_the_player_before_its_storm() -> void:
 		assert_eq(view.options.map(func(o: DecisionView.Option) -> String: return o.id), [SiegeTerms.ACCEPT, SiegeTerms.REFUSE])
 		assert_true(SiegeTerms.choose(repo, state, pending, choice).is_ok())
 		assert_true(SiegeTerms.question(repo, state).is_empty(), "once")
-		var events := HostSieges.settle_day(repo, state)
+		var events := Play.sieges_day(repo, state)
 		if choice == SiegeTerms.ACCEPT:
 			assert_eq(_of(events, "siege_fallen").size(), 1)
 			assert_eq(_of(events, "siege_fallen")[0]["terms"], "armed")
@@ -350,7 +350,7 @@ func test_who_stood_by_the_town_when_it_agreed_is_no_help_that_came() -> void:
 		assert_true(SiegeTerms.choose(repo, state, SiegeTerms.question(repo, state), SiegeTerms.ACCEPT).is_ok())
 		Regiment.edit_of(state, by).tie.disengaging = 0   # it has rallied since
 		assert_eq(SiegeTerms._help_at(repo, state, state.siege.sieges[_id()]), [])
-		var events := HostSieges.settle_day(repo, state)
+		var events := Play.sieges_day(repo, state)
 		assert_eq(_of(events, "siege_terms_off").size(), 0)
 		assert_eq(_of(events, "siege_fallen").size(), 1, "the gates open as the king said")
 		assert_eq(_of(events, "siege_fallen")[0]["terms"], "armed")
@@ -392,8 +392,8 @@ func test_help_from_outside_undoes_what_was_agreed() -> void:
 	var help: String = Play.land_regiments(repo, 200)[0]
 	Play.place(repo, state, help, Play.town_m(repo, town), ArmySystem.ORDER_GARRISON)
 	assert_eq(SiegeTerms._help_at(repo, state, state.siege.sieges[_id()]), [help])
-	var events: Array[WarNews] = []
-	assert_false(SiegeTerms._day(repo, state, _id(), "siege_", main, events))
+	var events := Play.sieges_tell(state, func() -> void:
+		assert_false(SiegeTerms._day(repo, state, _id(), "siege_", main)))
 	assert_eq(Msg.key_of((events[0] as SiegeNews.Terms).reason), "siege.terms.off.relieved")
 	assert_false(state.siege.sieges[_id()].has_agreed())
 
@@ -406,5 +406,5 @@ func test_while_help_still_fights_the_gates_stay_shut() -> void:
 	Play.place(repo, state, help, Play.town_m(repo, town), ArmySystem.ORDER_GARRISON)
 	var foe: String = EnemyHost.regiments_of(state, main)[0]
 	state.battle.add_battle(Battle.from_dict({"id": 990, "att": {"units": [help]}, "def": {"units": [foe]}, "town": "", "place_x_m": 0, "place_y_m": 0}))
-	assert_false(SiegeTerms._day(repo, state, _id(), "siege_", main, []))
+	assert_false(SiegeTerms._day(repo, state, _id(), "siege_", main))
 	assert_true(state.siege.sieges[_id()].has_agreed(), "it is neither off nor due")

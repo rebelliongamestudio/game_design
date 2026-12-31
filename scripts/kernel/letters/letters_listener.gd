@@ -14,6 +14,7 @@ class Heard:
 	extends RefCounted
 	var called_off: Array[BattleNews] = []     ## the battles called off as the town they were fought for fell
 	var of_regiments: Array[RegimentNews] = []   ## what the Marshal hears of his regiments
+	var sieges: Array[SiegeNews] = []    ## what happened at the towns
 	var raids: Array[RaidTold] = []      ## raids begun and spoils paid
 	var of_hosts: Array[HostNews] = []   ## what the enemy's hosts did, in the order it is told in (__of_hosts)
 
@@ -25,6 +26,8 @@ static func of_the_day(state: GameState) -> Heard:
 	for news in NewsBus.collect(state, NAME):
 		if news is HostTold:
 			hosts.append(news)
+		elif news is SiegeTold:
+			out.sieges.append((news as SiegeTold).what)
 		elif news is RaidTold:
 			out.raids.append(news)
 		elif news is RegimentTold:

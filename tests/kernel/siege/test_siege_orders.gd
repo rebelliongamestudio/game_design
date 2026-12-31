@@ -112,7 +112,7 @@ func test_a_storm_thrown_back_waits_for_another_order() -> void:
 	var told := 0
 	for _i: int in 5:
 		siege.day()
-		told += siege.engine.day_siege.filter(func(e: WarNews) -> bool: return e.get("kind") == "siege_ours_repulsed").size()
+		told += siege.engine.outside.sieges.filter(func(e: SiegeNews) -> bool: return e.get("kind") == "siege_ours_repulsed").size()
 	assert_eq(told, 1, "both were driven from the town, and that is told once")
 	assert_not_null(siege.record(), "the siege goes on")
 	assert_eq([siege.record().assault_due, siege.record().assault], [false, false], "nobody storms again by himself")
@@ -215,7 +215,7 @@ func _feed(supplies: int, codes: Array = [siege.near, siege.far]) -> void:
 
 
 func _told_off() -> Array:
-	return siege.engine.day_siege.filter(func(e: WarNews) -> bool: return e.get("kind") == "siege_ours_storm_off")
+	return siege.engine.outside.sieges.filter(func(e: SiegeNews) -> bool: return e.get("kind") == "siege_ours_storm_off")
 
 
 func test_an_army_without_food_is_refused_the_storm() -> void:

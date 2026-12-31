@@ -42,11 +42,11 @@ func __besiege(of: String) -> Array:
 	s.force.hosts[host].aim(EnemyHost.KIND_TOWN, capital)
 	EnemyHostMarch._ensure_deployments(repo, s)
 	SiegeOpening.ensure_for(repo, s, host)
-	return HostSieges.settle_day(repo, s, [])
+	return Play.sieges_day(repo, s, [])
 
 
 ## The capital's letter of a day whose sieges brought `events`.
-func __write(events: Array[WarNews]) -> void:
+func __write(events: Array[SiegeNews]) -> void:
 	CapitalLetters.route(repo, s, LettersOfTheDay.told_in(repo, events, LettersOfTheDay.Teller.CAPITAL))
 
 
@@ -82,11 +82,11 @@ func test_a_foreign_host_makes_the_same_letter_without_the_war_to_win() -> void:
 
 func test_another_town_and_the_days_after_make_none() -> void:
 	var events := __besiege(Play.host(repo, RaidHost.ROLE_MAIN))
-	for e: WarNews in events:
+	for e: SiegeNews in events:
 		if e is SiegeNews:
 			(e as SiegeNews).town = away
 	__write(events)
-	__write(HostSieges.settle_day(repo, s, []))
+	__write(Play.sieges_day(repo, s, []))
 	assert_eq(__letters(), [])
 
 

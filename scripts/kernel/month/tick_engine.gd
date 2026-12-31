@@ -251,7 +251,6 @@ func __work_day(state: GameState) -> Array:
 ## The day's lists as its journal has them.
 func __restore_day(journal: DayJournal) -> void:
 	day_battles = BattleNews.copy_of(journal.battles)
-	day_siege = WarNews.copies_of(journal.sieges)
 
 
 ## One phase; with `in_parts` the pieces of a long phase and of a tactical substep run one a call (RUNNING while more are left).
@@ -310,8 +309,7 @@ func _resolve_phase(state: GameState, phase: String, in_parts := false) -> Progr
 			if not asked.is_empty():
 				DayResolution.edit_of(state).pending_decision = asked
 				return Progress.new(Progress.BLOCKED, asked)
-			day_siege = HostSieges.settle_day(data, state, day_battles)
-			DayResolution.edit_of(state).journal.sieges = WarNews.copies_of(day_siege)
+			HostSieges.settle_day(data, state, day_battles)
 		"RAIDS":
 			takings = RaidSystem.settle_day(data, state)
 			# a raiding host that has left the crown's land leaves its beat
@@ -351,7 +349,7 @@ func _resolve_phase(state: GameState, phase: String, in_parts := false) -> Progr
 			], in_parts)
 		"REPORTS":
 			EnemyFood.note_day(data, state)
-			host_news = LettersOfTheDay.write(data, state, day_battles, day_siege).of_hosts
+			host_news = LettersOfTheDay.write(data, state, day_battles).of_hosts
 			Inquiries.step_day(data, state)
 		"MONTH_END_IF_NEEDED":
 			if state.day_resolution.month_end:
@@ -528,10 +526,6 @@ var day_battles: Array[BattleNews] = []
 
 ## What the bus brought in the last day for whoever is told outside the kernel (DayEvents). Never saved.
 var outside := OutsideListener.Heard.new()
-
-## The sieges' events of the last day (HostSieges.settle_day), the quiet
-## siege_day included; LettersOfTheDay says which letter tells of them.
-var day_siege: Array[WarNews] = []
 
 ## What the raiders took in the last day (RaidSystem.settle_day). Read by tools/balance and by tests; never saved.
 var takings: Array[RaidSystem.Taking] = []

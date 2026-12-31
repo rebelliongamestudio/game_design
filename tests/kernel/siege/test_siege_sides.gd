@@ -119,7 +119,7 @@ func test_reserve_leaving_does_not_free_the_town() -> void:
 	record.target_kind = "town"
 	record.target_id = f.town
 	HostIntent.turn(repo, s, reserve, "WITHDRAW", "test: the reserve goes home")
-	var ev := HostSieges.settle_day(repo, s, [])
+	var ev := Play.sieges_day(repo, s, [])
 	assert_true(s.land.occupation_of(f.town) != null, "the main host still occupies it")
 	assert_eq(_of(ev, "siege_liberated").size(), 0, "nothing freed")
 
@@ -146,7 +146,7 @@ func test_a_crown_record_has_the_shared_day() -> void:
 		d += ArmyPower.power(repo, s, c, "defend")
 	assert_gt(a, 0)
 	assert_gt(d, 0)
-	var ev := HostSieges.settle_day(repo, s, [])
+	var ev := Play.sieges_day(repo, s, [])
 	assert_eq(_of(ev, "siege_ours_begin").size(), 1, "begun")
 	var days := _of(ev, "siege_ours_day")
 	assert_eq(days.size(), 1)
@@ -181,7 +181,7 @@ func test_foe_held_town_is_retaken_through_the_shared_path() -> void:
 	for i in int(repo.bal("town_passes_days")) - 1:   # a day before it would be his for good (TownPasses)
 		s.land.occupation_of(town).count_day()
 	var id := _crown_besieges(s, town, f.crown)
-	var ev := HostSieges.settle_day(repo, s, Play.storm_won(repo, s, town))
+	var ev := Play.sieges_day(repo, s, Play.storm_won(repo, s, town))
 	var back := "liberated: %s's royal army retook %s from %s" % [repo.realm_label("player_realm"), _label(town),
 		Words.text(NameAnswers.of(repo, s), SiegeSystem.host_label(repo, s, f.main))]
 	for cell: int in f.before:
@@ -198,7 +198,7 @@ func test_foe_held_town_is_retaken_through_the_shared_path() -> void:
 	if taken.size() == 1:
 		assert_eq(Words.text(NameAnswers.of(repo, s), taken[0]["reason"]), back)
 		assert_eq(int(taken[0]["garrison_out"]), ArmySystem.live_regiments(repo, s, f.main).size())
-	assert_false(ev.any(func(e: WarNews) -> bool: return e is SiegeNews.Cost),
+	assert_false(ev.any(func(e: SiegeNews) -> bool: return e is SiegeNews.Cost),
 		"the crown lost nothing")
 	assert_true(s.siege.town_takes.is_empty(), "a retake is no capture: it pays nothing (step 3b)")
 	if taken.size() == 1:
@@ -231,7 +231,7 @@ func test_crown_occupation_and_liberation_reasons() -> void:
 	for cell: int in SiegeSystem._taken_cells(repo, s, town):
 		before[cell] = MapManors.owner_of(repo, s, cell)
 	_crown_besieges(s, town, unit)
-	var ev := HostSieges.settle_day(repo, s, [])
+	var ev := Play.sieges_day(repo, s, [])
 	assert_eq(_of(ev, "siege_ours_taken").size(), 1, "an undefended town falls to a unit at its gate")
 	var taken := "taken by %s's royal army: siege of %s" % [repo.realm_label("player_realm"), _label(town)]
 	for cell: int in before:
@@ -241,9 +241,9 @@ func test_crown_occupation_and_liberation_reasons() -> void:
 	assert_eq(s.land.occupation_of(town).from, raider)
 	assert_eq(s.land.occupation_of(town).host, "")
 	assert_eq(s.land.realm_of(repo.burgs[town].province_code), raider, "no province moves")
-	assert_eq(_of(HostSieges.settle_day(repo, s, []), "siege_ours_liberated").size(), 0, "a quiet day held")
+	assert_eq(_of(Play.sieges_day(repo, s, []), "siege_ours_liberated").size(), 0, "a quiet day held")
 	Play.place(repo, s, unit, away, ArmySystem.ORDER_STANDBY)
-	ev = HostSieges.settle_day(repo, s, [])
+	ev = Play.sieges_day(repo, s, [])
 	var freed := "liberated: %s's royal army left %s" % [repo.realm_label("player_realm"), _label(town)]
 	for cell: int in before:
 		assert_eq(MapManors.owner_of(repo, s, cell), String(before[cell]), "manor %d back" % cell)

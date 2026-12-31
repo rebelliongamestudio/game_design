@@ -252,7 +252,7 @@ func test_the_crowns_occupation_ends_with_the_war() -> void:
 	HostSieges.settle_day(repo, s, [])
 	assert_true(s.land.occupation_of(town) != null)
 	Revolts._end(repo, s, Revolt.WON, "a test")
-	var ended := HostSieges.settle_day(repo, s, []).filter(func(e: WarNews) -> bool: return e.get("kind") == "siege_ours_liberated")
+	var ended := Play.sieges_day(repo, s, []).filter(func(e: SiegeNews) -> bool: return e.get("kind") == "siege_ours_liberated")
 	assert_eq(ended.map(func(e: SiegeNews.Ended) -> String: return e.why), [SiegeSystem.LAND_IS_OURS])
 	assert_false(s.land.occupation_of(town) != null)
 	assert_eq(MapOwnership.town_holder(repo, s, town), ours)

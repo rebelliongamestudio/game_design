@@ -110,7 +110,7 @@ func test_it_goes_on_with_what_it_carries_and_not_hungry() -> void:
 func test_the_town_stays_taken_while_the_host_is_away() -> void:
 	var s := _taken()
 	_think_after(s, HOLD_DAYS)
-	assert_eq(HostSieges.settle_day(repo, s, []).filter(func(e: WarNews) -> bool: return e.get("kind") == "siege_liberated"), [])
+	assert_eq(Play.sieges_day(repo, s, []).filter(func(e: SiegeNews) -> bool: return e.get("kind") == "siege_liberated"), [])
 	assert_true(s.land.occupation_of(town) != null)
 	assert_false(SiegeSystem.target_held(repo, s, EnemyHost.KIND_TOWN, town))
 
