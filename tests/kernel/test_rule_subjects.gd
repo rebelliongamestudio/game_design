@@ -14,7 +14,7 @@ extends GutTest
 const SourceCode := preload("res://tests/source_code.gd")
 const Layers := preload("res://tests/kernel/test_kernel_layers.gd")
 
-const GROUND: Array[String] = ["base", "land", "people", "realm", "force"]
+const GROUND: Array[String] = ["base", "land", "people", "realm", "market", "force"]
 const PEERS: Array[String] = ["march", "post", "sight", "battle", "siege", "regiments", "enemy", "council", "letters"]
 const TOP: Array[String] = ["orders", "pages", "month"]
 ## The way in: it stands in no folder, and above them all.

@@ -40,6 +40,8 @@ var realm: RealmAnswers
 var laws: LawAnswers
 var learning: LearningAnswers
 var sieges: SiegeAnswers
+## What the views ask about the markets of the provinces.
+var market: MarketAnswers
 ## What the views ask about the people at court, who is where and who hears.
 var people: PeopleAnswers
 ## What the views ask about the couriers and the decrees they carry.
@@ -142,6 +144,7 @@ func _init(repo: DataRepository) -> void:
 	units = UnitAnswers.new(data, __state_now, __revision_now, sight)
 	names = NameAnswers.new(data, __state_now)
 	land = LandAnswers.new(data, __state_now)
+	market = MarketAnswers.new(data, __state_now)
 	realm = RealmAnswers.new(data, __state_now)
 	laws = LawAnswers.new(data, __state_now)
 	learning = LearningAnswers.new(data, __state_now)

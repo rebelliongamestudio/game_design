@@ -15,6 +15,7 @@ This document holds the gold of the realm and what it buys: the king's two purse
 | §10 | the two kinds of goods, what the factor and the markets pay, the king's own goods |
 | §11 | trade routes and tolls |
 | §12 | what a change to the numbers must keep true |
+| §13 | the markets of the provinces: what lies in them, what they fetch, what goes between them |
 
 ## 1. What the economy is
 
@@ -491,3 +492,22 @@ A change to the economy's numbers keeps these true of the default map. The runs 
 - **War has to be paid for**: a king who summons every house and never sends the men home falls behind with their pay within a year, and the first house soon takes its men home.
 - **Goodwill is an army**: with every house well disposed the king can bring most of the realm's men to the field; with every house hostile, only his own.
 - **The story moves with it**: the gold that the prologue's bond asks for is what the treasury holds at the reckoning when no order was given, less what the chapter means the king to spend, rounded. Measure it again with `tools/balance/chapter0_numbers.gd` when the crown's income changes ([PROLOGUE_ACTS.md](PROLOGUE_ACTS.md) §3.4).
+
+## 13. The markets of the provinces
+
+Each province of the crown's realm has a market of its own: how many units of each pool (§10) lie there for sale, and what each pool fetches, as a share of its base price. A cart at the base price fetches the gold of its units. No other province has one. These are not the market towns of §10, "Buying and selling". The values are the `market_*` rows of `data/economy/balance.csv`.
+
+A reign opens with some months of each province's need in its market, at the base price. The reign's opening month is settled like any other, so the prices have usually moved a step when the player first acts. A province the realm loses loses its market at the month's turn, and one it gains opens one then. The month's turn does this, before the buildings take their inputs:
+
+- **Make.** Goods of each pool come on its market, in proportion to what the province's manors yield of that pool.
+- **Eat.** Its people eat their need out of the market: less of it above the base price, more below. What the market does not have is not eaten.
+- **Trade.** Goods go between provinces that touch, from the cheaper to the dearer, in several trips: no more on a road than it carries, and none where the two prices are nearer than the trip costs. Cheaper and dearer go by the prices that the stocks ask as each trip sets out, not by the posted ones, which move at most one step a month. The road to a province is cut while its seat is besieged, by either side, or held by force, and no goods leave the realm.
+- **Price.** Each pool's price takes one step towards what its stock asks: the longer the stock lasts, the less.
+
+Nothing is paid for what moves, and no purse, store or mood moves with the markets. No screen shows them; DEV MODE sets a market's stocks and prices.
+
+A change to the `market_*` values, or to what the markets take from the land, keeps these true of the first two years of a reign with no order given. `tests/simulation/test_market_steadies.gd` holds them, with their figures, and plays only when asked for; `tools/balance/market_run.gd` prints them for longer and for any seed.
+
+- **A reign without the lean year stays in store**: the civil goods of the realm and of each province last comfortably, and nobody goes short.
+- **The lean year passes**: the realm's civil stocks come back.
+- **Prices settle**: no province's price swings to and fro.
