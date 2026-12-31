@@ -321,7 +321,7 @@ static func __lies(piece: Map3DPiece, rider: Map3DPiece.Rider, anim: AnimationPl
 			anim.pause()
 	if since < lasts:
 		anim.speed_scale = speed
-	Map3DCourierRide.fade(rider.man.build.node, clampf((rider.fresh.roads[0].times[0] - ride.t) / 0.6, 0.0, 1.0))
+	Map3DCourierRide.fade(rider.man.build.node, clampf((rider.fresh.roads[0].times[0] - ride.t) / 0.25, 0.0, 1.0))
 	return since < maxf(lasts, slides) + 0.2
 
 
@@ -333,7 +333,7 @@ static func __stand(piece: Map3DPiece, rider: Map3DPiece.Rider, anim: AnimationP
 	Map3DClashJolts.forget(rider.jolts, ride.t)
 	if ride.t >= rider.falls_s:  # another, who comes up into the fallen man's place
 		rider.heel = Vector3.ZERO
-		Map3DCourierRide.fade(rider.man.build.node, clampf((ride.t - rider.fresh.roads[0].times[0]) / 0.5, 0.0, 1.0))
+		Map3DCourierRide.fade(rider.man.build.node, 1.0)  # far behind his block: a man half seen shows his tint alone
 		var march := Map3DAnimator.clip_named(anim, "MARCH")
 		if march != "" and not __moves(piece, anim) and ride.t < rider.fresh.roads[0].times[0] + 0.5:
 			Map3DAnimator.play_at(anim, march, 0.0, 0.0)  # he is seen in the saddle from the first
