@@ -213,6 +213,8 @@ var country := CountryData.new()
 var people := PeopleData.new()
 ## What the realm keeps of its own affairs, its figures with them; `world` has those that were moved from the pack's.
 var realm := RealmData.new()
+## Each province's market: its stocks and prices.
+var market := MarketData.new()
 ## The supply lines and the camps left standing.
 var march := MarchData.new()
 ## What the sieges keep.
@@ -246,7 +248,7 @@ var resume_speed := 0
 
 ## A save is read only by the version that wrote it (#2289). Whoever changes what a save holds, a field more,
 ## fewer, renamed or meaning something else, raises this in the same pull request and writes no conversion.
-const SAVE_VERSION := 52
+const SAVE_VERSION := 53
 ## The oldest save this build loads.
 const MIN_SAVE_VERSION := SAVE_VERSION
 
@@ -276,6 +278,7 @@ func to_dict() -> Dictionary:
 		"world_log": null,
 		"closed_routes": null,
 		"factor_stock": encode_values(factor_stock.duplicate()),
+		"provinces": null,
 		"governors": null,
 		"skims": null,
 		"caught": null,
@@ -358,7 +361,7 @@ const OBJECTS: Array[String] = ["rng"]
 
 ## What each subject keeps, the lowest first. A copy, a commit, the save and the fingerprints go through this list.
 func subjects() -> Array[SubjectData]:
-	return [land, country, people, realm, force, march, post, sight, siege, battle, army, enemy, court, letters, orders]
+	return [land, country, people, realm, market, force, march, post, sight, siege, battle, army, enemy, court, letters, orders]
 
 
 ## Every record this state holds.

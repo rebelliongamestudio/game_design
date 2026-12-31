@@ -99,6 +99,8 @@ The prologue can be played from the coronation to its close, or to the loss of t
 
 Designed beside these requirements, and not counted below: supply in wagon trains (#1757).
 
+**The economy with prices by province** belongs to the prologue. Built: goods counted in carts, and the markets of the provinces by themselves ([ECONOMY_SYSTEM.md](ECONOMY_SYSTEM.md) §13). Next: their prices reaching what orders cost and bring, and an ECONOMY page.
+
 **MVP completion: about 87%.** The percentages and weights are a judgement from the steps' statuses, not a measurement; read the total as ±10 points. What is left is mostly pictures and proving, which the weights count lightly.
 
 | Workstream | PRD | Weight | Done |
@@ -268,7 +270,7 @@ Validated with ~5 fresh playtesters on the prologue MVP (#1770):
 3. **Aging, death, inheritance**; succession as the answer to deposition beyond the prologue.
 4. **Faction stages 4–6 for all factions** (the prologue caps them to Tomas's).
 5. **Seat unlocks** beyond the founding five.
-6. **AI opponent kingdoms**; a broader map and economy; Steam packaging + key-proxy backend.
+6. **AI opponent kingdoms**; a broader map and economy; Steam packaging + key-proxy backend. The economy with prices by province is not of these: it belongs to the prologue (§6).
 
 ## 11. Risks
 

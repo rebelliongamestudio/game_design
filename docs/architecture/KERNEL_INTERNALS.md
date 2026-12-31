@@ -41,7 +41,7 @@ read `KERNEL_INTERFACE.md`; for the tables and where their data comes from,
   |---|---|---|
   | The top: the day, the orders, the pages | orders: orders and their checks; pages: what a page shows; month: the day, the month, the campaign; and `kernel.gd` | calls the public functions of all below |
   | The peers | march: the ground, the way, the camps, supply; post: the couriers' ride, and the letters the king has; sight: what the crown sees and knows; battle; siege; regiments: what a regiment does in its day; enemy: what the enemy wants; council: the story and the council's affairs; letters: what gathers the letters for the king | call one another's public functions, for an answer needed on the spot; what needs none is news on the bus (§5.1) |
-  | The ground | base: the state and what holds and saves it, the tables' reader, dates, messages; land: the map and its manors; people: who there is; realm: money, laws, houses, factions, the realms abroad; force: units, their men, stores and pay | everybody reads its data; its owner alone writes it. land, people, realm and force call one another's public functions, and `base` calls none of them. The ground calls no peer: what it must know of one its caller hands in, or it is news |
+  | The ground | base: the state and what holds and saves it, the tables' reader, dates, messages; land: the map and its manors; people: who there is; realm: money, laws, houses, factions, the realms abroad; market: what each province has for sale, and at what price; force: units, their men, stores and pay | everybody reads its data; its owner alone writes it. land, people, realm, market and force call one another's public functions, and `base` calls none of them. The ground calls no peer: what it must know of one its caller hands in, or it is news |
 
   Only the top's subjects stand in an order, as listed: a rule there names its own and those before it. In the ground
   `base` alone lies under the others. `tests/kernel/` has the same folders; a guard over the
@@ -480,7 +480,7 @@ where every courier has arrived (`LawDecrees.arrive_everywhere`), then on the st
 moves a figure of the month belongs in `LawAhead`'s month too.
 
 The month is settled in the order of `TickEngine.__month_pieces`, whose comments say why each
-stands where it does: income, dues and loans; what buildings and workshops use and make, tolls;
+stands where it does: income, dues and loans; the provinces' markets; what buildings and workshops use and make, tolls;
 the towns' wealth and stores; the army's pay and recovery; the houses and the realms abroad;
 laws and development; supply; then people, factions and the chapter's stories, and last what
 worries the council. Each change of a figure carries its reason in the `TickReport`.
