@@ -23,7 +23,7 @@ func refusal(_fee: float) -> Dictionary:
 
 
 func carry_out() -> void:
-	var asked := FactionOrders.decree_of(data, state, params)   # before the members cool, which may meet the demand
+	var asked := FactionOrders.decree_params(data, state, params)   # before the members cool, which may meet the demand
 	var in_full := String(params["terms"]) == FactionOrders.ALL
 	effects.append_array(OrderCosts.charge(data, state, CourierOrder.Decree.ACTION, ""))
 	__concede(in_full)

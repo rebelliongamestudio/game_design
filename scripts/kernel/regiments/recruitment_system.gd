@@ -200,14 +200,12 @@ static func __quote_anew(repo: DataRepository, state: GameState, request: Reques
 		+ (hire.commander_gold if needs_officer else 0) + equipment * hire.equipment_gold
 	if gold <= 0 or hire.build_days <= 0:
 		return Quote.refused(Msg.make("order.refused.recruit_no_price"))
-	var old_quality := Quality.profile(repo, state, code)
-	var fit: Dictionary = old_quality["fit_by_identity"]
-	var alive: Dictionary = old_quality["living_by_identity"]
-	var quality := Quality.from_counts(repo, int(fit["commoner"]) + total - added_nobles, int(fit["noble"]) + added_nobles,
-		int(alive["commoner"]) - int(fit["commoner"]), int(alive["noble"]) - int(fit["noble"]))
+	var now := Quality.profile(repo, state, code)
+	var quality := Quality.from_counts(repo, now.commoners_fit + total - added_nobles, now.nobles_fit + added_nobles,
+		now.commoners_wounded, now.nobles_wounded)
 	var at := Unit.from_row({"regiment_code": code, "is_naval": arm == "fleet"})
 	at.put_px(repo.burgs[town].at)
-	var food_product := int(quality["supply_milli"]) * int(repo.bal("army_supply_per_head_permille")) * ArmyTerrain.height_tier(repo, at).supply_permille
+	var food_product := quality.supply_milli * int(repo.bal("army_supply_per_head_permille")) * ArmyTerrain.height_tier(repo, at).supply_permille
 	@warning_ignore("integer_division")
 	var food_month := maxi(1, food_product / 1_000_000_000) if food_product > 0 else 0
 	var offer := Quote.new()
@@ -221,7 +219,9 @@ static func __quote_anew(repo: DataRepository, state: GameState, request: Reques
 	offer.final_composition = composition
 	offer.build_days = hire.build_days
 	offer.earliest_completion_day = state.absolute_day() + offer.build_days - 1
-	offer.quality = quality
+	offer.monthly_wages = quality.monthly_wages
+	offer.power_permille = quality.power_permille
+	offer.discipline_permille = quality.discipline_permille
 	offer.food_per_month = food_month
 	offer.available_population = available
 	var refusals: Array = []

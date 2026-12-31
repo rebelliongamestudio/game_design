@@ -25,11 +25,11 @@ func __healthy() -> GameState:
 
 
 func __metrics(concerns: Array) -> Array:
-	return concerns.map(func(c: Dictionary) -> String: return c["metric"])
+	return concerns.map(func(c: Concern) -> String: return c.metric)
 
 
 func __keys(sugs: Array) -> Array:
-	return sugs.map(func(s: Dictionary) -> String: return SuggestionGenerator.order_key(s["request"]))
+	return sugs.map(func(s: Suggestion) -> String: return SuggestionGenerator.order_key(s.request))
 
 
 ## The Steward says in how many months the stores reach their line at this pace. While that is before the
@@ -41,11 +41,11 @@ func test_no_purchase_is_proposed_while_the_stores_fill_by_themselves() -> void:
 	assert_eq(Calendar.months_to_winter(s.tick), 8, "the second month of spring")
 	for want: Array in [[1000, "court.stores.reached", 6, false], [750, "court.stores.reached", 8, false],
 			[700, "court.stores.reached", 9, true], [0, "court.stores.never", 0, true], [null, "court.stores.line", 0, true]]:
-		var concerns := ConcernScanner._scan(s, data, null, want[0]).filter(func(c: Dictionary) -> bool: return c["metric"] == "grain")
-		var pace: Dictionary = concerns[0]["said"]["pace"]
+		var concerns := ConcernScanner._scan(s, data, null, want[0]).filter(func(c: Concern) -> bool: return c.metric == "grain")
+		var pace: Dictionary = concerns[0].said["pace"]
 		assert_eq(pace["key"], want[1])
 		assert_eq(int(pace["params"].get("n", 0)), want[2])
-		var orders := gen._candidates_for(concerns[0], s).map(func(sug: Dictionary) -> String: return sug["pitch_key"])
+		var orders := gen._candidates_for(concerns[0], s).map(func(sug: Suggestion) -> String: return sug.pitch_key)
 		assert_eq(orders.has("buy_grain"), want[3], "with %s a month" % str(want[0]))
 		assert_has(orders, "grain_ration")
 
@@ -53,10 +53,10 @@ func test_no_purchase_is_proposed_while_the_stores_fill_by_themselves() -> void:
 func test_the_offer_of_rationing_says_what_it_saves_as_laws_does() -> void:
 	var s := __healthy()
 	s.realm.grain = 10.0
-	var concern: Dictionary = ConcernScanner._scan(s, data).filter(func(c: Dictionary) -> bool: return c["metric"] == "grain")[0]
-	var offer: Dictionary = gen._candidates_for(concern, s).filter(func(sug: Dictionary) -> bool: return sug["pitch_key"] == "grain_ration")[0]
+	var concern: Concern = ConcernScanner._scan(s, data).filter(func(c: Concern) -> bool: return c.metric == "grain")[0]
+	var offer: Suggestion = gen._candidates_for(concern, s).filter(func(sug: Suggestion) -> bool: return sug.pitch_key == "grain_ration")[0]
 	var eaten := LawAhead.of(data, s, "grain_ration", "ration").monthly.filter(func(f: LawAhead.Figure) -> bool: return f.what == LawAhead.RATION)[0] as LawAhead.Figure
-	assert_eq(offer["tradeoff"]["params"], {"now_as_civil_cost": int(eaten.now), "then_as_civil_cost": int(eaten.then),
+	assert_eq(offer.tradeoff["params"], {"now_as_civil_cost": int(eaten.now), "then_as_civil_cost": int(eaten.then),
 		"saved_as_civil_cost": int(eaten.now - eaten.then)})
 	assert_gt(eaten.now, eaten.then)
 
@@ -70,7 +70,7 @@ func test_who_proposed_an_order_thinks_no_less_of_the_king_for_it() -> void:
 		var s := __healthy()
 		s.month_report = TickReport.new()
 		if proposed:
-			s.month_report.suggestions = [{"seat": "steward", "request": asked, "pitch_key": "grain_ration", "tradeoff": "", "source": "concern"}]
+			s.month_report.suggestions = [Suggestion.new("steward", asked, "grain_ration")]
 		var foretold := LawJudgement.foretell(data, s.copy(), "grain_ration", "ration").judged()
 		var before := s.copy()
 		var outcome := sys.execute(asked, s)
@@ -97,8 +97,8 @@ func test_low_grain_flags_steward_sorted_by_severity() -> void:
 	var concerns := ConcernScanner._scan(s, data)
 	assert_eq(concerns.size(), 2)
 	assert_eq(__metrics(concerns), ["grain", "church_opinion"])
-	assert_eq(concerns[0]["seat"], "steward")
-	assert_gt(concerns[0]["severity"], concerns[1]["severity"])
+	assert_eq(concerns[0].seat, "steward")
+	assert_gt(concerns[0].severity, concerns[1].severity)
 
 func test_suggestions_valid_and_bounded() -> void:
 	var s := SuiteData.campaign(data, 42)
@@ -108,8 +108,8 @@ func test_suggestions_valid_and_bounded() -> void:
 	var sugs := gen.generate(s, concerns)
 	assert_between(sugs.size(), 2, 3)
 	for sug in sugs:
-		assert_eq(sys.validate(sug["request"], s), Msg.ok(), sug["request"].action_code + " must validate")
-		assert_false(Msg.is_blank(sug["tradeoff"]))
+		assert_eq(sys.validate(sug.request, s), Msg.ok(), sug.request.action_code + " must validate")
+		assert_false(Msg.is_blank(sug.tradeoff))
 
 func test_quiet_tick_still_offers_something() -> void:
 	var s := SuiteData.campaign(data, 42)
@@ -122,13 +122,13 @@ func test_quiet_tick_still_offers_something() -> void:
 func test_suggestions_carry_their_source() -> void:
 	var s := __healthy()
 	for sug in gen.generate(s, []):
-		assert_eq(String(sug["source"]), "standing",
+		assert_eq(sug.source, "standing",
 			"a quiet tick offers only standing-menu fillers")
 	s.realm.grain = 10.0
 	var concern_sugs := gen.generate(s, ConcernScanner._scan(s, data))
 	var found_concern := false
 	for sug in concern_sugs:
-		if String(sug["source"]) == "concern":
+		if sug.source == "concern":
 			found_concern = true
 	assert_true(found_concern, "a raised concern yields concern-tagged suggestions")
 
@@ -139,17 +139,17 @@ func test_a_treasury_the_pay_empties_within_three_months_raises_the_steward() ->
 	var s := SuiteData.campaign(data, 42)
 	s.realm.treasury = 1000.0
 	var bill := ArmyPay.month_bill(data, s)
-	var found: Array = ConcernScanner._scan(s, data, bill - 400).filter(func(c: Dictionary) -> bool:
-		return String(c["metric"]) == "treasury_months")
+	var found: Array = ConcernScanner._scan(s, data, bill - 400).filter(func(c: Concern) -> bool:
+		return c.metric == "treasury_months")
 	assert_eq(found.size(), 1)
-	assert_eq(String(found[0]["seat"]), "steward")
+	assert_eq(String(found[0].seat), "steward")
 	assert_eq(int(found[0]["value"]), 3)
 	assert_eq(found[0]["day"], Calendar.date(s.tick + 2))
 	for income: int in [bill - 300, bill]:
-		assert_true(ConcernScanner._scan(s, data, income).filter(func(c: Dictionary) -> bool:
-			return String(c["metric"]) == "treasury_months").is_empty(), "%d months or more" % income)
-	assert_true(ConcernScanner._scan(s, data).filter(func(c: Dictionary) -> bool:
-		return String(c["metric"]) == "treasury_months").is_empty(), "no income known, no warning")
+		assert_true(ConcernScanner._scan(s, data, income).filter(func(c: Concern) -> bool:
+			return c.metric == "treasury_months").is_empty(), "%d months or more" % income)
+	assert_true(ConcernScanner._scan(s, data).filter(func(c: Concern) -> bool:
+		return c.metric == "treasury_months").is_empty(), "no income known, no warning")
 
 
 ## The people have a voice: under the line the Chaplain speaks of their contentment, and
@@ -159,10 +159,10 @@ func test_unhappy_people_are_heard_and_answered() -> void:
 	s.realm.peasant_contentment = 19.0
 	var concerns := ConcernScanner._scan(s, data)
 	assert_eq(__metrics(concerns), ["peasant_contentment"])
-	assert_eq(String(concerns[0]["seat"]), "chaplain")
+	assert_eq(concerns[0].seat, "chaplain")
 	var sugs := gen.generate(s, concerns)
 	assert_eq(__keys(sugs), ["LAW_SET:grain_ration:release", "LAW_SET:justice_severity:2"])
-	assert_eq(sugs.map(func(x: Dictionary) -> String: return x["seat"]), ["chaplain", "chancellor"])
+	assert_eq(sugs.map(func(x: Suggestion) -> String: return x.seat), ["chaplain", "chancellor"])
 
 
 ## An empty chair keeps nothing quiet: the first filled seat speaks for it.
@@ -172,10 +172,10 @@ func test_an_empty_seats_concern_is_spoken_by_another() -> void:
 	s.realm.unrest = 37.0
 	var concerns := ConcernScanner._scan(s, data)
 	assert_eq(__metrics(concerns), ["unrest", "empty_seats"])
-	for concern: Dictionary in concerns:
-		assert_eq(String(concern["seat"]), "marshal")
-	for sug: Dictionary in gen.generate(s, concerns):
-		assert_true(s.people.council.has(String(sug["seat"])), "%s is spoken by someone at the table" % sug["pitch_key"])
+	for concern: Concern in concerns:
+		assert_eq(concern.seat, "marshal")
+	for sug: Suggestion in gen.generate(s, concerns):
+		assert_true(s.people.council.has(sug.seat), "%s is spoken by someone at the table" % sug.pitch_key)
 
 
 ## While the bond stands, a store is weighed by where this month's income leaves it on
@@ -186,7 +186,7 @@ func test_the_bond_is_measured_by_where_the_month_leads() -> void:
 	s.realm.grain = 30000.0
 	s.realm.unrest = 21.0
 	assert_eq(__metrics(ConcernScanner._scan(s, data, null, 4000)), ["unrest"], "30,000 and three months of 4,000 is enough")
-	var short := ConcernScanner._scan(s, data, null, 1000).filter(func(c: Dictionary) -> bool: return c["metric"] == "grain")
+	var short := ConcernScanner._scan(s, data, null, 1000).filter(func(c: Concern) -> bool: return c.metric == "grain")
 	assert_eq(int(short[0]["value"]), 33000)
 	assert_eq(int(short[0]["line"]), 39600)
 	s.court.event_state_to_write().flags.append("c0_path_suppress")
@@ -235,15 +235,15 @@ func test_every_concern_and_order_has_its_words() -> void:
 	var s := __healthy()
 	var pitches: Array = gen._standing_menu(s)
 	for metric: String in ["grain", "treasury", "unrest", "peasant_contentment", "church_opinion", "army_quality", "legitimacy"]:
-		pitches += gen._candidates_for({"metric": metric, "value": 1000.0, "line": 5000.0}, s)
+		pitches += gen._candidates_for(Concern.new("", metric, 1000.0, 5000.0), s)
 	s.people.empty_seat("chancellor")
-	pitches += gen._candidates_for({"metric": ConcernScanner.EMPTY_SEATS}, s)
-	pitches += gen._candidates_for({"metric": ConcernScanner.OPEN_TOWNS}, s)
-	for sug: Dictionary in pitches:
+	pitches += gen._candidates_for(Concern.new("", ConcernScanner.EMPTY_SEATS), s)
+	pitches += gen._candidates_for(Concern.new("", ConcernScanner.OPEN_TOWNS), s)
+	for sug: Suggestion in pitches:
 		for kind: String in ["pitch_", "reply_"]:
-			assert_true(words.has(kind + String(sug["pitch_key"])), kind + String(sug["pitch_key"]))
-		assert_true(words.has("outcome_" + (sug["request"] as ActionRequest).action_code))
-		assert_ne(tr(String(sug["tradeoff"]["key"])), String(sug["tradeoff"]["key"]))
+			assert_true(words.has(kind + sug.pitch_key), kind + sug.pitch_key)
+		assert_true(words.has("outcome_" + sug.request.action_code))
+		assert_ne(tr(String(sug.tradeoff["key"])), String(sug.tradeoff["key"]))
 
 
 ## What an order is said to cost (ActionSystem.cost_of) is what it takes, for every order
@@ -252,14 +252,14 @@ func test_every_proposal_costs_what_it_says() -> void:
 	var s := __healthy()
 	var pitches: Array = gen._standing_menu(s)
 	for metric: String in ["grain", "treasury", "unrest", "peasant_contentment", "church_opinion", "army_quality", "legitimacy"]:
-		pitches += gen._candidates_for({"metric": metric, "value": 1000.0, "line": 5000.0}, s)
+		pitches += gen._candidates_for(Concern.new("", metric, 1000.0, 5000.0), s)
 	s.people.empty_seat("chancellor")   # and those who can be asked to an empty seat, from month 14
 	s.tick = 14
-	pitches += gen._candidates_for({"metric": ConcernScanner.EMPTY_SEATS}, s)
-	pitches += gen._candidates_for({"metric": ConcernScanner.OPEN_TOWNS}, s)
+	pitches += gen._candidates_for(Concern.new("", ConcernScanner.EMPTY_SEATS), s)
+	pitches += gen._candidates_for(Concern.new("", ConcernScanner.OPEN_TOWNS), s)
 	var bought := false
-	for sug: Dictionary in pitches:
-		var request: ActionRequest = sug["request"]
+	for sug: Suggestion in pitches:
+		var request: ActionRequest = sug.request
 		var what := SuggestionGenerator.order_key(request)
 		var before := s.fingerprints()
 		var cost := sys.cost_of(request, s)
@@ -271,7 +271,7 @@ func test_every_proposal_costs_what_it_says() -> void:
 		sys.execute(request, after)
 		var moved := roundi(after.realm.treasury - s.realm.treasury)
 		assert_eq(int(cost.paid.get("treasury", 0)), maxi(-moved, 0), what)
-		var said: Dictionary = sug["tradeoff"]["params"]
+		var said: Dictionary = sug.tradeoff["params"]
 		if said.has("gold"):
 			assert_eq(String(said["gold"]), Msg.grouped(absi(moved)), what)
 		if request.action_code == "GOODS_BUY":

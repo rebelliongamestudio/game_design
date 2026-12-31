@@ -32,7 +32,7 @@ static func _would_be_struck(repo: DataRepository, state: GameState, battle: Bat
 ## The blow at those of `leavers` who set out today, one draw a unit struck: the day's news of it, null when
 ## nobody is struck.
 static func _strike(repo: DataRepository, state: GameState, battle: Battle, leavers: Array[String]) -> BattleNews.Pursuit:
-	var results: Dictionary[String, BattleNews.Toll] = {}
+	var results: Dictionary[String, UnitToll] = {}
 	var strikes := __strikes(repo, state, battle, leavers)
 	var orders: Array[MenMove.OfUnit] = []
 	for side: String in Battle.SIDES:
@@ -42,12 +42,13 @@ static func _strike(repo: DataRepository, state: GameState, battle: Battle, leav
 			var share := __share(repo, state, battle, pair, struck, int(came.loss_permille[struck]),
 				BattleEngagement._context(repo, state, battle, pair, struck).loss_permille)
 			var lost := BattleRounds._split_losses(MilitaryRoster.fit(state, struck), share, came.wounded_share_permille)
-			for fate: String in ["wounded", "dead"]:
-				if int(lost[fate]) > 0:
-					orders.append(MenMove.OfUnit.new(struck, "fit", fate, int(lost[fate])))
-			results[struck] = BattleNews.Toll.new()
-			results[struck].dead = int(lost["dead"])
-			results[struck].wounded = int(lost["wounded"])
+			if lost.wounded > 0:
+				orders.append(MenMove.OfUnit.new(struck, "fit", "wounded", lost.wounded))
+			if lost.dead > 0:
+				orders.append(MenMove.OfUnit.new(struck, "fit", "dead", lost.dead))
+			results[struck] = UnitToll.new()
+			results[struck].dead = lost.dead
+			results[struck].wounded = lost.wounded
 	if results.is_empty() or not BattleRounds._take_men(repo, state, battle, "battle:%d:pursuit:%d" % [battle.id, state.absolute_day()],
 			orders, Msg.make("battle.reason.struck_leaving"), BattleOrderRule.word(repo, "retreat")):
 		return null
@@ -68,7 +69,7 @@ static func forecast(repo: DataRepository, state: GameState, battle: Battle, cod
 	for pair in __fights(repo, state, battle, side, __expected(repo, state, battle, codes)):
 		var struck := pair.main(side)
 		var foes := pair.members().filter(func(code: String) -> bool: return code != struck)
-		var base := int(BattleStrength.unit(repo, state, struck, false).get("power", 0))
+		var base := BattleStrength.unit(repo, state, struck, false).power
 		var powers := {}
 		@warning_ignore_start("integer_division")
 		powers[struck] = base * BattleOrders._rule_of(repo, "retreat").defence_permille / 1000 \

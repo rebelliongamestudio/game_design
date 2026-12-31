@@ -71,7 +71,7 @@ func test_top_bar_refreshes_after_suggestion_executes() -> void:
 	await wait_process_frames(2)
 	var idx := -1
 	for i in report.suggestions.size():
-		if "buy_grain" in String(report.suggestions[i]["pitch_key"]):
+		if "buy_grain" in report.suggestions[i].pitch_key:
 			idx = i
 			break
 	assert_ne(idx, -1, "in a lean winter the council would buy grain")

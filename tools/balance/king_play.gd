@@ -518,8 +518,8 @@ func __take_advice() -> void:
 	var report := player.kernel.current_report
 	if report == null:
 		return
-	for said: Dictionary in report.suggestions:
-		if said["source"] == "concern" and __order(said["request"]):
+	for said in report.suggestions:
+		if said.source == Suggestion.OF_A_CONCERN and __order(said.request):
 			return
 
 

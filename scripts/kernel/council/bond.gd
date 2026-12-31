@@ -111,7 +111,7 @@ static func __figures(repo: DataRepository, state: GameState, branch: String) ->
 			key = "letter.text.bond_over" if l.holds(state, repo, figures) else "letter.text.bond_over_not"
 		else:
 			key = "letter.text.bond_under" if l.holds(state, repo, figures) else "letter.text.bond_under_not"
-		out.append(Missive.Said.new(l.metric, Msg.make(__LABELS[l.metric]), Msg.make(key, __against(repo, state, l, figures))))
+		out.append(Missive.Said.new(l.metric, Msg.make(__LABELS[l.metric]), Msg.make(key, __against_words(repo, state, l, figures))))
 	for metric: String in __LABELS:
 		if not asked.any(func(l: TriggerDsl.MetricLine) -> bool: return l.metric == metric):
 			out.append(Missive.Said.new(metric, Msg.make(__LABELS[metric]),
@@ -122,11 +122,11 @@ static func __figures(repo: DataRepository, state: GameState, branch: String) ->
 
 static func __missed(repo: DataRepository, state: GameState, l: TriggerDsl.MetricLine, figures: Dictionary[String, float]) -> Dictionary:
 	return Msg.make("outcome.bond.missed.over" if l.above else "outcome.bond.missed.under",
-		{"figure": Msg.make(__NAMES[l.metric])}.merged(__against(repo, state, l, figures)))
+		{"figure": Msg.make(__NAMES[l.metric])}.merged(__against_words(repo, state, l, figures)))
 
 
 ## A figure, its line and how far it is from it: at least 1, where it misses by a fraction.
-static func __against(repo: DataRepository, state: GameState, l: TriggerDsl.MetricLine, figures: Dictionary[String, float]) -> Dictionary:
+static func __against_words(repo: DataRepository, state: GameState, l: TriggerDsl.MetricLine, figures: Dictionary[String, float]) -> Dictionary:
 	var now := int(l.now(state, repo, figures))
 	return {"line": GoodsFigure.stored(l.metric, int(l.bound)), "now": GoodsFigure.stored(l.metric, now),
 		"by": GoodsFigure.cost(l.metric, maxi(1, absi(now - int(l.bound))))}

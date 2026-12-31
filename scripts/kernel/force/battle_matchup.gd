@@ -11,8 +11,8 @@ extends RefCounted
 ## People = count x crew, in the pack's order of arms; a foe's people are weighted by its fit share.
 
 
-## The factor row for `code` against `enemies` (unit codes), for a battle's factor list.
-static func factor(repo: DataRepository, state: GameState, code: String, enemies: Array, attacking: bool) -> Dictionary:
+## The unit `code`'s factor against `enemies` (unit codes), per mille.
+static func of_unit(repo: DataRepository, state: GameState, code: String, enemies: Array, attacking: bool) -> int:
 	var foes: Array = []
 	var fit: Array = []
 	for enemy: Variant in enemies:
@@ -20,9 +20,7 @@ static func factor(repo: DataRepository, state: GameState, code: String, enemies
 		foes.append(foe.arms() if foe != null else {})
 		fit.append(ArmySystem.fit_permille(repo, state, String(enemy)))
 	var own := Units.row(repo, code, state)
-	return {"source": "matchup:arms", "category": "formation_terrain",
-		"permille": permille(repo, own.arms() if own != null else {}, foes, attacking, fit),
-		"reason": Msg.make("battle.reason.matchup")}
+	return permille(repo, own.arms() if own != null else {}, foes, attacking, fit)
 
 
 ## `own` and each of `foes` are rows of arm -> count (a regiment row will do); `foe_fit[i]` is

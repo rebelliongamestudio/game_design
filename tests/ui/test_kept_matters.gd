@@ -32,8 +32,8 @@ func _orders() -> Array:
 	var report := session.kernel.current_report
 	if report == null:
 		return []
-	return report.suggestions.map(func(s: Dictionary) -> Array:
-		return [s["seat"], (s["request"] as ActionRequest).to_dict(), s["pitch_key"]])
+	return report.suggestions.map(func(s: Suggestion) -> Array:
+		return [s.seat, s.request.to_dict(), s.pitch_key])
 
 
 ## Saves at the court, loads, and returns the seal of the loaded reign.

@@ -46,21 +46,21 @@ func __month(heard := true) -> Array:
 
 
 func __said() -> Array:
-	return ConcernScanner._scan(s, data).filter(func(c: Dictionary) -> bool: return c["told"] == "empty_capital")
+	return ConcernScanner._scan(s, data).filter(func(c: Concern) -> bool: return c.told == "empty_capital")
 
 
 func test_the_marshal_says_it_once() -> void:
 	var first := __month()
 	assert_eq(first.size(), 1)
-	assert_eq(first[0]["seat"], "marshal")
+	assert_eq(first[0].seat, "marshal")
 	assert_eq(__said().size(), 1, "he says the same until the month is out")
 	assert_eq(__month(), [], "the king has heard it")
 	assert_eq(__month(), [])
 
 
 func test_its_words_name_the_party_and_the_town() -> void:
-	var c: Dictionary = __month()[0]
-	var vars: Dictionary = {"faction": data.factions[String(c["faction"])].named()}.merged(c["said"])
+	var c: Concern = __month()[0]
+	var vars: Dictionary = {"faction": data.factions[c.faction].named()}.merged(c.said)
 	assert_eq(Words.text(NameAnswers.of(data, s), TemplateVoicer.line(data, "concern_empty_capital", [], s.tick, vars)),
 		"My lord, there is not a man in %s who can fight. If the Duke's party takes up arms and the capital falls, the crown falls with it. Let us keep a regiment there." % data.burg_label(capital))
 

@@ -24,7 +24,7 @@ static func foretell(repo: DataRepository, work: GameState, law: String, value: 
 	var rule := LawRule.def(repo, law)
 	var adviser := SuggestionGenerator.adviser(work, ActionRequest.make(out.action_code, {"law": law, "value": value}))
 	out.effects = EventEffects.apply(rule.cost_ops, work, repo, Msg.make(TROUBLE, {"law": law}), rule.line_of("cost_ops"), adviser)
-	var row := OpinionDrift.row_for(repo, out.action_code, LawDecrees.judged_by(repo, law, was, value))
+	var row := OpinionDrift.row_for(repo, out.action_code, LawDecrees.judged_params(repo, law, was, value))
 	if row != null:
 		out.drift = OpinionDrift.apply(repo, work, row.leaning, repo.action_named(out.action_code), row.monthly, adviser)
 	out.drift.append_array(OpinionDrift.decree_opinions(repo, work, law, value, adviser))

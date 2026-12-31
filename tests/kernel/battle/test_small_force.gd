@@ -202,7 +202,7 @@ func test_a_night_raid_that_comes_off() -> void:
 	var permilles: Array = []
 	for day: int in 3:
 		Drawn.next_day(f)
-		permilles.append(BattleEvents._factors(f.state, f.battle, f.def[0]).map(func(row: Dictionary) -> int: return row["permille"]))
+		permilles.append(BattleEvents._factors(f.state, f.battle, f.def[0]).map(func(row: BattleStrength.Factor) -> int: return row.permille))
 	assert_eq(permilles, [[700], [700], []], "his first two rounds")
 
 
@@ -214,7 +214,7 @@ func test_a_night_raid_that_fails() -> void:
 	var permilles: Array = []
 	for day: int in 2:
 		Drawn.next_day(f)
-		permilles.append(BattleEvents._factors(f.state, f.battle, f.att[0]).map(func(row: Dictionary) -> int: return row["permille"]))
+		permilles.append(BattleEvents._factors(f.state, f.battle, f.att[0]).map(func(row: BattleStrength.Factor) -> int: return row.permille))
 	assert_eq(permilles, [[750], []], "our first round")
 
 

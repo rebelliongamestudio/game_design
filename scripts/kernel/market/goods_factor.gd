@@ -60,15 +60,15 @@ static func price_of_cart(repo: DataRepository, state: GameState, pool: String, 
 ## His price a cart at `market` as the player reads it before he sells, and why it is low.
 static func said(repo: DataRepository, state: GameState, pool: String, market: String) -> Dictionary:
 	var full := CrownTrade._sell_millionths(repo, state, pool, market)
-	var facts := {"price": CrownTrade.cart_brings(repo, state, pool, market), "pool": pool, "where": CrownTrade.place(market),
+	var words := {"price": CrownTrade.cart_brings(repo, state, pool, market), "pool": pool, "where": CrownTrade.place(market),
 		"month": GoodsFigure.stored(pool, a_month(repo, state))}
 	var lying := held(state, pool)
 	if lying == 0:
-		return Msg.make("goods.factor.barns_empty", facts)
+		return Msg.make("goods.factor.barns_empty", words)
 	@warning_ignore("integer_division")  # whole gold
-	facts.merge({"full": GoodsFigure.units_a_cart(pool, repo) * full / 1_000_000,
+	words.merge({"full": GoodsFigure.units_a_cart(pool, repo) * full / 1_000_000,
 		"held": GoodsFigure.stored(pool, lying)})
-	return Msg.make("goods.factor.barns_fill" if room(repo, state, pool) > 0 else "goods.factor.barns_full", facts)
+	return Msg.make("goods.factor.barns_fill" if room(repo, state, pool) > 0 else "goods.factor.barns_full", words)
 
 
 ## How far the crown's buildings widen his trade in a pool's goods, or what would.

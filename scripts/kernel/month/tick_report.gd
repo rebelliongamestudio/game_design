@@ -20,7 +20,7 @@ var metric_deltas: Array[Change.OfMetric] = []
 ## What each purse gained and paid in the month that closed, day by day: purse -> its lines (Purses).
 var purses: Dictionary[String, PurseMonth] = {}
 var relationship_deltas: Array[Change.OfRelationship] = []
-var concerns: Array = []
+var concerns: Array[Concern] = []
 var outcomes: Array[OrderOutcome] = []
 var promise_events: Array[RoyalPromise] = []
 var status: String = "complete"
@@ -28,7 +28,7 @@ var status: String = "complete"
 var event: PendingEvent = null   ## the event the month opened, null for none
 var pending_decision: Dictionary = {}
 @export_group(SAVED_BY_HAND)
-var suggestions: Array = []
+var suggestions: Array[Suggestion] = []
 var claim_resolutions: Array[Claim.Reckoning] = []
 
 
@@ -49,9 +49,7 @@ func _new_part(_field: String) -> StateRecord:
 
 func to_dict() -> Dictionary:
 	var row := super()
-	row["suggestions"] = suggestions.map(func(s: Dictionary) -> Dictionary: return {"seat": s["seat"],
-		"request": s["request"].to_dict(), "pitch_key": s["pitch_key"], "tradeoff": s["tradeoff"],
-		"source": s.get("source", "concern")})
+	row["suggestions"] = suggestions.map(func(s: Suggestion) -> Dictionary: return s.to_dict())
 	row["claim_resolutions"] = claim_resolutions.map(func(r: Claim.Reckoning) -> Dictionary: return r.to_dict())
 	return row
 
@@ -61,10 +59,7 @@ func read(row: Dictionary) -> void:
 	for key: String in BY_HAND:
 		plain.erase(key)
 	super(plain)
-	suggestions = row.get("suggestions", []).map(func(s: Dictionary) -> Dictionary:
-		var suggestion := s.duplicate(true)
-		suggestion["request"] = ActionRequest.from_dict(s["request"])
-		return suggestion)
+	suggestions.assign(row.get("suggestions", []).map(Suggestion.from_dict))
 	claim_resolutions.assign(row.get("claim_resolutions", []).map(Claim.Reckoning.from_dict))
 
 
@@ -76,6 +71,5 @@ func clone() -> TickReport:
 
 
 func fingerprint() -> int:
-	return hash([super(), suggestions.map(func(s: Dictionary) -> Array:
-			return [s["seat"], s["request"].fingerprint(), s["pitch_key"], s["tradeoff"], s.get("source", "concern")]),
+	return hash([super(), suggestions.map(func(s: Suggestion) -> int: return s.fingerprint()),
 		claim_resolutions.map(func(r: Claim.Reckoning) -> int: return r.fingerprint())])

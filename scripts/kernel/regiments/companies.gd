@@ -42,7 +42,7 @@ static func unit_of(state: GameState, company: String) -> String:
 ## A month's pay of the whole company, in whole gold.
 @warning_ignore("integer_division")  # whole gold
 static func _month_gold(repo: DataRepository, rule: CompanyRule) -> int:
-	var wage_milli := int(MilitaryQuality.from_counts(repo, rule.men, 0)["wage_milli"])
+	var wage_milli := MilitaryQuality.from_counts(repo, rule.men, 0).wage_milli
 	return ArmyPay._exact(repo, wage_milli * rule.pay_permille / 1000, 0, Calendar.DAYS_PER_TICK) / ArmyPay.DIVISOR
 
 

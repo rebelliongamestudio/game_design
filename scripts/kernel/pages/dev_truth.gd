@@ -192,11 +192,11 @@ static func __turns_home(repo: DataRepository, state: GameState, host: String, r
 	if not record.mode in EnemyHost.TARGETING or ArmySystem.live_regiments(repo, state, host).is_empty():
 		return out
 	var doctrine := EnemyHost.doctrine_of(repo, state, host)
-	var morale := {"morale": ArmyStores.mean_morale(repo, state, host), "least": doctrine.retreat_morale}
+	var words := {"morale": ArmyStores.mean_morale(repo, state, host), "least": doctrine.retreat_morale}
 	if HostRoad.has_one(repo, state, host):
-		out.append(Msg.make("dev.host.turns_home_starved", morale.merged({"most": int(repo.bal("host_empty_days")), "empty": HostMemory.days_without_food(state, host)})))
+		out.append(Msg.make("dev.host.turns_home_starved", words.merged({"most": int(repo.bal("host_empty_days")), "empty": HostMemory.days_without_food(state, host)})))
 	else:
-		out.append(Msg.make("dev.host.turns_home", morale.merged({"days": ArmyStores.least_days(repo, state, host),
+		out.append(Msg.make("dev.host.turns_home", words.merged({"days": ArmyStores.least_days(repo, state, host),
 			"least_days": int(repo.bal("ai_retreat_supply_days"))})))
 	var row := EnemyHost.row_of(repo, state, host)
 	if doctrine.leave_after_days > 0 and row != null:

@@ -24,7 +24,7 @@ func __orders() -> Array:
 
 
 func __concerns() -> Array:
-	return ConcernScanner._scan(state, data).map(func(c: Dictionary) -> String: return "%s:%s" % [c["seat"], c["metric"]])
+	return ConcernScanner._scan(state, data).map(func(c: Concern) -> String: return "%s:%s" % [c.seat, c.metric])
 
 
 func test_the_phases_follow_the_months() -> void:

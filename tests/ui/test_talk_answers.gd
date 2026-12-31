@@ -51,8 +51,7 @@ func test_an_event_shows_every_choice() -> void:
 
 ## A debate's two pages, one after the other; an event; a minister's matters.
 func test_no_answer_moves_while_the_others_come() -> void:
-	var levy := {"seat": "marshal", "request": ActionRequest.make("LEVY_RAISE"), "pitch_key": "raise_levies",
-		"tradeoff": "Gold, and grumbling in every village that has to send its sons."}
+	var levy := Suggestion.new("marshal", ActionRequest.make("LEVY_RAISE"), "raise_levies", "Gold, and grumbling in every village that has to send its sons.")
 	for locale: String in ["en", "zh"]:
 		TranslationServer.set_locale(locale)
 		session.run(&"start_campaign", [42])

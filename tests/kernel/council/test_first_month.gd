@@ -170,9 +170,9 @@ func test_a_king_who_ordered_nothing_reads_a_shorter_account() -> void:
 
 
 func test_the_council_leaves_the_short_stores_to_the_ledger_for_a_month() -> void:
-	assert_false(ConcernScanner._scan(s, data, null, 1000).any(func(c: Dictionary) -> bool: return c["metric"] == "grain"))
+	assert_false(ConcernScanner._scan(s, data, null, 1000).any(func(c: Concern) -> bool: return c.metric == "grain"))
 	s.tick = 2
-	assert_true(ConcernScanner._scan(s, data, null, 1000).any(func(c: Dictionary) -> bool: return c["metric"] == "grain"))
+	assert_true(ConcernScanner._scan(s, data, null, 1000).any(func(c: Concern) -> bool: return c.metric == "grain"))
 
 
 # --- the men -------------------------------------------------------------------

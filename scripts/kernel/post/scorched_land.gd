@@ -63,12 +63,12 @@ static func arrive(repo: DataRepository, state: GameState, c: Courier) -> Courie
 	var source := "waste:%s:%d" % [province, state.absolute_day()]
 	WorldLedger.apply(repo, state, "metrics.peasant_contentment", -repo.bal("waste_contentment"), why, source, true)
 	WorldLedger.apply(repo, state, "metrics.unrest", repo.bal("waste_unrest"), why, source, true)
-	told.append(Msg.make("letter.waste.people", __toll(repo)))
+	told.append(Msg.make("letter.waste.people", __toll_words(repo)))
 	var kin := __kin(repo, state, province)
 	for who in kin:
 		OpinionDrift.move(state, who, -int(repo.bal("waste_house_opinion")), Msg.make("opinion.reason.land_wasted", {"province": province}))
 	if not kin.is_empty():
-		told.append(Msg.make("letter.waste.house", __grudge(repo, state, province)))
+		told.append(Msg.make("letter.waste.house", __grudge_words(repo, state, province)))
 	MissiveLog.add(repo, state, __letter(repo, state, province, "letter.title.waste_done", told))
 	return CourierSystem.event_of(CourierRide.DELIVERED, c)
 
@@ -133,7 +133,7 @@ static func __lay_hazard(repo: DataRepository, state: GameState, province: Strin
 		state.tick, HazardKind.find(repo, HAZARD_KIND).end_from(state.tick), "waste")
 
 
-static func __toll(repo: DataRepository) -> Dictionary:
+static func __toll_words(repo: DataRepository) -> Dictionary:
 	return {"contentment": int(repo.bal("waste_contentment")), "unrest": int(repo.bal("waste_unrest"))}
 
 
@@ -144,9 +144,9 @@ static func __say_the_fire(card: FactCard, repo: DataRepository, state: GameStat
 	card.say("waste_back", Msg.make("card.waste_land.back", {"n": __months_back(repo, 1000)}))
 	@warning_ignore("integer_division")  # whole per cent
 	card.say("waste_yield", Msg.make("card.waste_land.yield", {"pct": (1000 - kind.yield_permille) / 10, "n": kind.months}))
-	card.say("waste_people", Msg.make("card.waste_land.people", __toll(repo)))
+	card.say("waste_people", Msg.make("card.waste_land.people", __toll_words(repo)))
 	if not __kin(repo, state, province).is_empty():
-		card.say("waste_house", Msg.make("card.waste_land.house", __grudge(repo, state, province)))
+		card.say("waste_house", Msg.make("card.waste_land.house", __grudge_words(repo, state, province)))
 
 
 ## What the order itself moves in the council: a fact named by the person for each seat its row of order_costs.csv names
@@ -176,7 +176,7 @@ static func __kin(repo: DataRepository, state: GameState, province: String) -> A
 	return out
 
 
-static func __grudge(repo: DataRepository, state: GameState, province: String) -> Dictionary:
+static func __grudge_words(repo: DataRepository, state: GameState, province: String) -> Dictionary:
 	return {"house": MapManors.controller_of(repo, state, province), "points": int(repo.bal("waste_house_opinion"))}
 
 

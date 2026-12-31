@@ -68,11 +68,11 @@ static func __forget_unheard(state: GameState) -> void:
 ## propose that answers one.
 static func __with_a_matter(repo: DataRepository, state: GameState, report: TickReport) -> Array[String]:
 	var speak := {}
-	for concern: Dictionary in report.concerns:
-		speak[concern["seat"]] = true
-	for sug: Dictionary in report.suggestions:
-		if String(sug.get("source", "concern")) != "standing":
-			speak[sug["seat"]] = true
+	for concern: Concern in report.concerns:
+		speak[concern.seat] = true
+	for sug: Suggestion in report.suggestions:
+		if sug.source != Suggestion.STANDING:
+			speak[sug.seat] = true
 	var out: Array[String] = []
 	for seat: String in repo.seats:
 		if speak.has(seat) and state.people.characters.has(String(state.people.council.get(seat, ""))):

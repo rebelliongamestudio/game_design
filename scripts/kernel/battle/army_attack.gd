@@ -39,12 +39,12 @@ static func __sees(repo: DataRepository, state: GameState, code: String, foe: St
 	var sight := Sight.sight_m(repo)
 	var here := Units.at_m(repo, state, code)
 	var there := Units.at_m(repo, state, foe)
-	for unit: Dictionary in Sight.crown_units(repo, state):
-		var at: Vector2i = unit["at"]
+	for unit in Sight.crown_units(repo, state):
+		var at := unit.at
 		if (at - here).length_squared() <= sight * sight and (at - there).length_squared() <= sight * sight:
 			return true
-	return Sight.sectors(repo, state).any(func(fan: Dictionary) -> bool:
-		return String(fan["code"]) == code and Sight.in_sector(there, fan))
+	return Sight.sectors(repo, state).any(func(fan: Sight.Sector) -> bool:
+		return fan.code == code and Sight.in_sector(there, fan))
 
 
 ## Once a day, before the march: every regiment after a foe is aimed at him anew, or its attack

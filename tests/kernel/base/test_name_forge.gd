@@ -14,10 +14,10 @@ func _rng(seed_value: int) -> RandomNumberGenerator:
 
 func test_the_chain_records_what_follows_each_pair() -> void:
 	var model := NameForge.chain(PackedStringArray(["abc", "abd", "xy"]))
-	assert_eq(model["starts"], ["ab", "ab", "xy"])
-	assert_eq(model["next"]["ab"], ["c", "d"])
-	assert_eq(model["next"]["bc"], [NameForge.END])
-	assert_eq(model["next"]["xy"], [NameForge.END], "a two-letter name ends at once")
+	assert_eq(model.starts, ["ab", "ab", "xy"])
+	assert_eq(model.next["ab"], ["c", "d"])
+	assert_eq(model.next["bc"], [NameForge.END])
+	assert_eq(model.next["xy"], [NameForge.END], "a two-letter name ends at once")
 
 func test_forged_names_use_only_the_banks_letters_and_lengths() -> void:
 	var model := NameForge.chain(PackedStringArray(BANK))

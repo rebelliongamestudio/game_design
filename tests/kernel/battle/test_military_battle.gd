@@ -34,11 +34,11 @@ func before_each() -> void:
 func _path(i: int) -> String:
 	return "economy.provinces.%s.rural_population" % origins[i]
 
-func _round(id: String = "battle:1:round:1") -> Dictionary:
+func _round(id: String = "battle:1:round:1") -> BattleRounds.Fought:
 	return BattleRounds._apply_round(repo, state, ["a"], ["b"], PendingRound.Toll.from_dict(tier), "battle at the ford", Callable(), id)
 
 func test_both_sides_commit_personnel_and_origin_deaths_together() -> void:
-	assert_false(_round().has("error"))
+	assert_true(_round().is_ok())
 	assert_eq(Roster.fit(state, "a"), 540)
 	assert_eq(Roster.fit(state, "b"), 300)
 	assert_eq(int(state.force.military_cohorts["a"]["wounded"]), 36)
@@ -54,28 +54,28 @@ func test_both_sides_commit_personnel_and_origin_deaths_together() -> void:
 func test_defender_population_failure_changes_neither_side() -> void:
 	state.land.set_people(origins[1], "rural_population", 399)
 	var before := SaveLoad.state_hash(state)
-	assert_true(_round().has("error"))
+	assert_false(_round().is_ok())
 	assert_eq(SaveLoad.state_hash(state), before)
 
 func test_same_round_after_json_does_not_replan_losses_or_repeat_morale() -> void:
 	var first := _round()
-	assert_false(first.has("error"))
+	assert_true(first.is_ok())
 	var before := SaveLoad.state_hash(state)
 	state = SuiteData.reloaded(state)
-	assert_eq(_round(), first)
+	assert_eq(StateRecord.save_table(_round().tolls), StateRecord.save_table(first.tolls))
 	assert_eq(SaveLoad.state_hash(state), before)
 	tier["attacker_loss_permille"] = 200
-	assert_true(_round().has("error"), "a consumed round cannot be reused for a different outcome")
+	assert_false(_round().is_ok(), "a consumed round cannot be reused for a different outcome")
 	assert_eq(SaveLoad.state_hash(state), before)
 
 func test_zero_loss_round_records_morale_once() -> void:
 	tier["attacker_loss_permille"] = 0
 	tier["defender_loss_permille"] = 0
-	assert_false(_round().has("error"))
+	assert_true(_round().is_ok())
 	assert_eq(int(state.force.regiments["a"].morale), 62)
 	assert_eq(Roster.fit(state, "a"), 600)
 	var before := SaveLoad.state_hash(state)
-	assert_false(_round().has("error"))
+	assert_true(_round().is_ok())
 	assert_eq(SaveLoad.state_hash(state), before)
 
 func test_failed_round_keeps_day_transaction_at_same_battle() -> void:
@@ -119,7 +119,7 @@ func test_failed_round_keeps_day_transaction_at_same_battle() -> void:
 	assert_eq(SaveLoad.state_hash(state), held, "retry draws and charges nothing")
 
 func test_visible_unit_readers_use_survivors_and_wounds_from_cohorts() -> void:
-	assert_false(_round().has("error"))
+	assert_true(_round().is_ok())
 	assert_eq(MapRegiments.army_card(repo, "a", state).fact("under_arms").text, "576")
 	var brief: Dictionary = Words.worded(NameAnswers.of(repo, state), WarFolio.brief(repo, state, "a"))
 	var brief_count := ""

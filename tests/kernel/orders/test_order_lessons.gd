@@ -86,7 +86,7 @@ func test_a_refused_order_is_not_explained() -> void:
 
 func test_the_minister_who_proposed_it_explains_it() -> void:
 	var report := TickReport.new()
-	report.suggestions = [{"seat": "marshal", "request": ActionRequest.make("ROYAL_RELIEF")}]
+	report.suggestions = [Suggestion.new("marshal", ActionRequest.make("ROYAL_RELIEF"))]
 	var outcome := OrderOutcome.new("ROYAL_RELIEF")
 	assert_eq(OrderLessons.of(data, state, report, {}, outcome).speaker, state.people.council["marshal"])
 	assert_eq(OrderLessons.of(data, state, null, {}, outcome).speaker, state.people.council["chaplain"])
@@ -124,10 +124,10 @@ func test_whatever_the_council_can_propose_has_a_row_and_a_line() -> void:
 	var asked: Array = generator._standing_menu(state)
 	for rule: ConcernRule in data.concerns:
 		if rule.metric != "faction":
-			asked += generator._candidates_for({"metric": rule.metric, "seat": rule.seat, "value": 0.0, "line": 5000.0}, state, 0)
+			asked += generator._candidates_for(Concern.new(rule.seat, rule.metric, 0.0, 5000.0), state, 0)
 	assert_gt(asked.size(), 12)
-	for sug: Dictionary in asked:
-		var req: ActionRequest = sug["request"]
+	for sug: Suggestion in asked:
+		var req: ActionRequest = sug.request
 		assert_not_null(OrderLessons.row_of(data, req.action_code, req.params), "%s %s" % [req.action_code, req.params])
 	for order in [FactionOrders.SPLIT, FactionOrders.NEGOTIATE]:
 		assert_not_null(OrderLessons.row_of(data, order, {}), order)

@@ -169,11 +169,11 @@ func test_the_stores_card_says_the_price() -> void:
 
 ## The Steward offers no more than the factor sells on in a month, and says the price.
 func test_the_steward_offers_what_the_market_bears() -> void:
-	var offers: Array = SuggestionGenerator.new(data, sys)._candidates_for({"metric": "treasury", "value": 0.0, "line": 1.0}, s).filter(
-		func(sug: Dictionary) -> bool: return (sug["request"] as ActionRequest).action_code == "GOODS_SELL")
+	var offers: Array = SuggestionGenerator.new(data, sys)._candidates_for(Concern.new("", "treasury", 0.0, 1.0), s).filter(
+		func(sug: Suggestion) -> bool: return sug.request.action_code == "GOODS_SELL")
 	assert_eq(offers.size(), 1)
-	assert_lte(int((offers[0]["request"] as ActionRequest).params["gold"]), a_month)
-	assert_string_contains(Words.text(NameAnswers.of(data, s), offers[0]["tradeoff"]), "15 gold a cart of civil goods on the realm's markets")
+	assert_lte(int(offers[0].request.params["gold"]), a_month)
+	assert_string_contains(Words.text(NameAnswers.of(data, s), offers[0].tradeoff), "15 gold a cart of civil goods on the realm's markets")
 	__sell(room)
-	assert_eq(SuggestionGenerator.new(data, sys)._candidates_for({"metric": "treasury", "value": 0.0, "line": 1.0}, s).filter(
-		func(sug: Dictionary) -> bool: return (sug["request"] as ActionRequest).action_code == "GOODS_SELL").size(), 0, "with full barns, nothing")
+	assert_eq(SuggestionGenerator.new(data, sys)._candidates_for(Concern.new("", "treasury", 0.0, 1.0), s).filter(
+		func(sug: Suggestion) -> bool: return sug.request.action_code == "GOODS_SELL").size(), 0, "with full barns, nothing")

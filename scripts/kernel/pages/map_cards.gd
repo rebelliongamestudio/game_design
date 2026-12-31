@@ -146,9 +146,9 @@ static func __say_wall(card: FactCard.OfLand, repo: DataRepository, state: GameS
 		card.say("wall", Msg.make("card.wall.stands", {"date": Calendar.date_of_day(wall.built)}))
 	elif not TownWalls.is_fortified(repo, state, town) and MapOwnership.town_holder(repo, state, town) == repo.resolve_realm("player_realm"):
 		card.say("wall", Msg.make("card.wall.none"))
-		var terms := {"gold": Msg.grouped(TownWalls.price(repo, state)), "days": TownWalls.days_of_work(repo, state)}
-		var offer := OrderOffer.make("TOWN_WALL", {"town": town}, Msg.make("card.order.town_wall_whole", terms))
-		offer.short = Msg.make("card.order.town_wall", terms)
+		var words := {"gold": Msg.grouped(TownWalls.price(repo, state)), "days": TownWalls.days_of_work(repo, state)}
+		var offer := OrderOffer.make("TOWN_WALL", {"town": town}, Msg.make("card.order.town_wall_whole", words))
+		offer.short = Msg.make("card.order.town_wall", words)
 		ActionSystem.check_offers([offer], repo, state)
 		card.actions.append(offer)
 
@@ -395,9 +395,9 @@ static func __fill_foreign_manor(card: FactCard.OfManor, repo: DataRepository, s
 	# the chief good's units, named, as a spy's report measures them
 	var made := SpySystem.chief_output(repo, state, card.cell, int(line["people"]), output_total)
 	var province := LandMap.land(repo, state).province_of(card.cell)
-	var output_row: Array = ["output", made["label"], int(made["units"])]
-	if made["good"] != "":   # one good's figure: its own records tell it in carts
-		output_row.append(GoodsFigure.of_good(repo, made["good"], int(made["units"])))
+	var output_row: Array = ["output", made.label, made.units]
+	if made.good != "":   # one good's figure: its own records tell it in carts
+		output_row.append(GoodsFigure.of_good(repo, made.good, made.units))
 	card.estimates = __estimates(repo, state, about, [
 		["people", Msg.make("card.field.people"), int(line["people"])],
 		["tax", Msg.make("card.field.tax"), int(line["tax"])],
@@ -559,15 +559,15 @@ static func __estimates(repo: DataRepository, state: GameState, about: MapTarget
 	var out: Array[FactCard.Estimate] = []
 	for f: Array in facts:
 		var got := Intel.fact(repo, state, about, String(f[0]), f[2])
-		var known := FactCard.Estimate.new(String(f[0]), got["text"])
+		var known := FactCard.Estimate.new(String(f[0]), got.text)
 		known.label = f[1]
-		known.column = String(got["column"])
+		known.column = got.column
 		if f.size() > 3 and known.column == "truth":
 			known.text = f[3]
 		# a report's tag: where it came from and when; the crown's own records
 		# (the "truth" column) and common knowledge ("") carry none
 		if not known.column in ["", "truth"]:
-			known.tag = Msg.make("intel.tag", {"source": got["source"], "date": Calendar.date_of_day(int(got["day"]))})
+			known.tag = Msg.make("intel.tag", {"source": got.source, "date": Calendar.date_of_day(got.day)})
 		if known.code == "stance":
 			known.leads_to = RealmCards.page_of(repo, state, realm)
 		out.append(known)

@@ -26,7 +26,7 @@ func _four() -> Array:
 func _keep(codes: Array) -> int:
 	var sum := 0
 	for code: String in codes:
-		sum += ArmyPay._exact(data, int(MilitaryQuality.profile(data, s, code)["wage_milli"]), 0, 40)
+		sum += ArmyPay._exact(data, MilitaryQuality.profile(data, s, code).wage_milli, 0, 40)
 	return sum
 
 ## Puts one foe column in the middle of `province`.

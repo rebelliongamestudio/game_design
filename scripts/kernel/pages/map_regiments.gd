@@ -150,15 +150,15 @@ static func army_card(repo: DataRepository, code: String, state: GameState = nul
 			if Msg.is_message(row["text"]) and Msg.is_ok(living):
 				living = row["text"]
 		# how long they last, in days; the store itself is the tooltip's (no "(≈ 20 days)")
-		var supplies_tip := {"held": held, "in_hand": in_hand, "carry": carry, "low": int(repo.bal("army_supply_low_days"))}
+		var words := {"held": held, "in_hand": in_hand, "carry": carry, "low": int(repo.bal("army_supply_low_days"))}
 		if st.provisions.forage != "" and not Msg.is_ok(living):
-			supplies_tip["living"] = living
+			words["living"] = living
 		if use <= 0:
 			card.stats.append(FactCard.Stat.new("army_supply", Msg.make("card.army.unmanned"),
 				Msg.make("army.card.supplies_tip_unmanned", {"held": held})))
 		else:
 			card.stats.append(FactCard.Stat.new("army_supply", Msg.make("card.army.in_hand", {"n": in_hand}),
-				Msg.make("army.card.supplies_tip_living" if supplies_tip.has("living") else "army.card.supplies_tip", supplies_tip)))
+				Msg.make("army.card.supplies_tip_living" if words.has("living") else "army.card.supplies_tip", words)))
 		var drill: Variant = ArmySystem.training_grade(repo, st.training)
 		card.stats.append(FactCard.Stat.new("army_training", drill, Msg.make("card.tip.training", {"what": drill})))
 		var might: Dictionary = ArmySystem.strength_grade(repo, state, code)

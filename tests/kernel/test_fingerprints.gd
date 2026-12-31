@@ -143,7 +143,7 @@ func test_a_write_inside_a_letter_s_order_or_subject_shows() -> void:
 func test_a_write_inside_the_month_report_shows() -> void:
 	var report := TickReport.new()
 	var asked := ActionRequest.make("GOODS_BUY", {"pool": "civil", "gold": 500})
-	var suggestion := {"seat": "steward", "request": asked, "pitch_key": "a", "tradeoff": "b", "source": "concern"}
+	var suggestion := Suggestion.new("steward", asked, "a", "b")
 	var reckoning := Claim.Reckoning.new()
 	reckoning.claim = Claim.new()
 	report.suggestions = [suggestion]
@@ -151,10 +151,10 @@ func test_a_write_inside_the_month_report_shows() -> void:
 	state.month_report = report
 	_assert_shows("month_report", {
 		"a suggestion's order": func() -> void: asked.params["gold"] = 501,
-		"its seat": func() -> void: suggestion["seat"] = "marshal",
-		"its pitch": func() -> void: suggestion["pitch_key"] = "c",
-		"its price": func() -> void: suggestion["tradeoff"] = "d",
-		"where it came from": func() -> void: suggestion["source"] = "standing",
+		"its seat": func() -> void: suggestion.seat = "marshal",
+		"its pitch": func() -> void: suggestion.pitch_key = "c",
+		"its price": func() -> void: suggestion.tradeoff = "d",
+		"where it came from": func() -> void: suggestion.source = "standing",
 		"a claim": func() -> void: reckoning.claim.belief = 7.0,
 		"what the trust moved by": func() -> void: reckoning.trust_delta = -3.0,
 		"the fact a lie became": func() -> void: reckoning.betrayal = "x"})

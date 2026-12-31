@@ -196,7 +196,7 @@ static func __add_round(sum: BattleNews.Round, day: BattleNews.Round) -> BattleN
 				if not code in out.units_of(side):
 					out.units_of(side).append(code)
 		for code in part.results:
-			var toll: BattleNews.Toll = out.results.get_or_add(code, BattleNews.Toll.new())
+			var toll: UnitToll = out.results.get_or_add(code, UnitToll.new())
 			toll.dead += part.results[code].dead
 			toll.wounded += part.results[code].wounded
 			toll.morale += part.results[code].morale

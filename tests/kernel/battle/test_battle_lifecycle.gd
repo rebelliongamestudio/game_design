@@ -322,10 +322,10 @@ func test_round_uses_the_outcome_table_tier_of_the_odds() -> void:
 	assert_eq(fought.tier, tier.tier)
 	assert_eq(fought.drawn.att_power, a)
 	assert_eq(fought.drawn.def_power, d)
-	assert_eq(People.count(s, f, "wounded"), int(lost_f["wounded"]))
-	assert_eq(People.count(s, f, "dead"), int(lost_f["dead"]))
-	assert_eq(People.count(s, p, "wounded"), int(lost_p["wounded"]))
-	assert_eq(People.count(s, p, "dead"), int(lost_p["dead"]))
+	assert_eq(People.count(s, f, "wounded"), lost_f.wounded)
+	assert_eq(People.count(s, f, "dead"), lost_f.dead)
+	assert_eq(People.count(s, p, "wounded"), lost_p.wounded)
+	assert_eq(People.count(s, p, "dead"), lost_p.dead)
 	assert_false(Msg.is_blank(fought.results[p].reason), "every loss carries its reason")
 
 

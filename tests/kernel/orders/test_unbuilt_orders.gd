@@ -117,8 +117,8 @@ func test_the_dossier_lists_none_of_them() -> void:
 	var state := SuiteData.campaign(data, 42)
 	for id: String in state.people.characters:
 		var c := state.people.seat_of(id)
-		for tool: Dictionary in CharacterTools.kingdom_tools(data, c) + CharacterTools.personal_tools(data, c):
-			assert_true(ActionRule.executes(data, tool["code"]), "%s: %s" % [id, tool["code"]])
+		for tool in CharacterTools.kingdom_tools(data, c) + CharacterTools.personal_tools(data, c):
+			assert_true(ActionRule.executes(data, tool.code), "%s: %s" % [id, tool.code])
 
 func test_no_promise_is_recorded_for_one() -> void:
 	var state := SuiteData.campaign(data, 42)

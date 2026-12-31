@@ -16,19 +16,19 @@ var request_digest := ""
 var reason: Variant = ""
 ## The men who went from one condition to another; empty for an event that moved none.
 var moves: Array[MenMove.OfCohort] = []
-## What a battle's round cost, unit code -> {dead, wounded, morale, reason} (BattleRounds._apply_round):
+## What a battle's round cost, by unit code (BattleRounds._apply_round):
 ## a round whose day stopped after it is told of when the day goes on. Empty for any other event.
-var losses: Dictionary = {}
+var losses: Dictionary[String, UnitToll] = {}
 
 
 static func file(state: GameState, id: String, request: Dictionary, moved: Array[MenMove.OfCohort] = [],
-		lost: Dictionary = {}) -> void:
+		lost: Dictionary[String, UnitToll] = {}) -> void:
 	var receipt := PersonnelReceipt.new()
 	receipt.request_digest = digest_of(request)
 	receipt.reason = request.get("reason", "")
 	for move in moved:   # the request's own moves stay with whoever asked
 		receipt.moves.append(move.clone())
-	receipt.losses = lost.duplicate(true)
+	receipt.losses = lost
 	state.force.file_receipt(id, receipt)
 
 

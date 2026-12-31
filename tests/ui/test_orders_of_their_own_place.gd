@@ -111,15 +111,16 @@ func test_whatever_a_minister_may_propose_has_another_place() -> void:
 				var values := data.laws[law].values()
 				LawDecrees.impose(data, s, law, values[-1 if last else 0]))
 		for metric: String in metrics:
-			proposed.append_array(generator._candidates_for({"metric": metric, "seat": "chancellor", "faction": PARTY,
-				"value": 0.0, "line": 5000.0}, __state()))
+			var concern := Concern.new("chancellor", metric, 0.0, 5000.0)
+			concern.faction = PARTY
+			proposed.append_array(generator._candidates_for(concern, __state()))
 		proposed.append_array(generator._standing_menu(__state()))
 	session.fixture(func(s: GameState) -> void: s.realm.grain = 0.0)   # then the king's own goods are sold
-	proposed.append_array(generator._candidates_for({"metric": "treasury", "value": 0.0, "line": 1.0}, __state()))
+	proposed.append_array(generator._candidates_for(Concern.new("", "treasury", 0.0, 1.0), __state()))
 	var codes := {}
 	var homeless := {}
-	for sug: Dictionary in proposed:
-		var req: ActionRequest = sug["request"]
+	for sug: Suggestion in proposed:
+		var req: ActionRequest = sug.request
 		codes[req.action_code] = true
 		if __place_of(req) == "":
 			homeless[SuggestionGenerator.order_key(req)] = true

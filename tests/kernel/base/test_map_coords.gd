@@ -40,7 +40,7 @@ func test_a_pack_without_coordinates_spans_the_globe() -> void:
 	for k in ["lat_n", "lat_s", "lon_w", "lon_e"]:
 		repo.map_info.erase(k)
 	var b := MapCoords.bounds(repo)
-	assert_eq([b["lat_n"], b["lat_s"], b["lon_w"], b["lon_e"]], [90.0, -90.0, -180.0, 180.0])
+	assert_eq([b.lat_n, b.lat_s, b.lon_w, b.lon_e], [90.0, -90.0, -180.0, 180.0])
 
 
 func test_the_pack_carries_its_coordinates() -> void:

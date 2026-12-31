@@ -18,7 +18,7 @@ static func known_town(repo: DataRepository, state: GameState, burg: String) -> 
 		return true
 	var town := MapTargets.on_map(repo, MapTarget.burg(burg))
 	return Intel.known_level(repo, state, town) != "basic" \
-		or not Intel.estimate(repo, state, town, "town_people").is_empty()
+		or Intel.estimate(repo, state, town, "town_people") != null
 
 
 ## The crown's own land unit with men under arms and not captured.

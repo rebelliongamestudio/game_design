@@ -44,24 +44,26 @@ static func fit_as_it_came(record: BattleRecord, code: String) -> int:
 ## What the crown knows of the foe on `side` once a battle is over, out of its record
 ## (BattleReport._close_book): what he brought and how many fled, unit by unit in the same whole steps as
 ## his bar; the dead and the wounded as our men count them on the field, a span; the captured as they
-## are, for the crown holds them. A record that does not say who fled leaves `fled` out.
-static func of_record(repo: DataRepository, record: BattleRecord, side: String) -> Dictionary:
+## are, for the crown holds them. A record that does not say who fled leaves `fled` null.
+static func of_record(repo: DataRepository, record: BattleRecord, side: String) -> KingReport.Foe:
 	var foe := record.personnel.side(side)
-	var out := {"dead": fallen(repo, foe.dead), "wounded": fallen(repo, foe.wounded),
-		"captured": foe.captured, "brought": 0}
+	var out := KingReport.Foe.new()
+	out.dead = fallen(repo, foe.dead)
+	out.wounded = fallen(repo, foe.wounded)
+	out.captured = foe.captured
 	for unit in record.participants:
 		if unit.side == side:
-			out["brought"] += __stepped(repo, __brought(record.entries, unit.code, ["fit", "wounded"]))
+			out.brought += __stepped(repo, __brought(record.entries, unit.code, ["fit", "wounded"]))
 			if unit.fled != null:
-				out["fled"] = int(out.get("fled", 0)) + __stepped(repo, int(unit.fled))
+				out.fled = int(out.fled if out.fled != null else 0) + __stepped(repo, int(unit.fled))
 	return out
 
 
-## `men` of the foe who fell, dead or wounded, as our own men count them on the field: {lo, hi}.
-static func fallen(repo: DataRepository, men: int) -> Dictionary:
+## `men` of the foe who fell, dead or wounded, as our own men count them on the field.
+static func fallen(repo: DataRepository, men: int) -> KingReport.Bounds:
 	var span := SpySystem._estimate(repo, men, int(repo.bal("battle_foe_estimate_quality")), 0,
 		SpySystem._fact_of(repo, "foe_losses").round_to)
-	return {"lo": int(span[0]), "hi": int(span[1])}
+	return KingReport.Bounds.new(int(span[0]), int(span[1]))
 
 
 ## The men of `code` in these `states` when it came to the battle with these `entries` (BattleReport._enroll).

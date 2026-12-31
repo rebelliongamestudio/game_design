@@ -58,16 +58,16 @@ static func news(repo: DataRepository, events: Array[CourierRide]) -> Array:
 				out.append(_headline(repo, e))
 			elif not said.has("missed " + k):
 				said["missed " + k] = true
-				var p := {"count": int(m[0]) + int(m[1]), "law_label": law}
-				out.append(Msg.make("news.decree.set_aside", p) if int(m[1]) == 0
-					else (Msg.make("news.decree.lost", p) if int(m[0]) == 0
-					else Msg.make("news.decree.set_aside_or_lost", p)))
+				var words := {"count": int(m[0]) + int(m[1]), "law_label": law}
+				out.append(Msg.make("news.decree.set_aside", words) if int(m[1]) == 0
+					else (Msg.make("news.decree.lost", words) if int(m[0]) == 0
+					else Msg.make("news.decree.set_aside_or_lost", words)))
 		if e.reach != null and e.reach.total > 0:
-			var p := {"law_label": law, "reached": e.reach.reached, "total": e.reach.total, "n": e.reach.days}
+			var words := {"law_label": law, "reached": e.reach.reached, "total": e.reach.total, "n": e.reach.days}
 			if e.reach.reached >= e.reach.total:
-				out.append(Msg.make("news.decree.in_force_everywhere", p))
+				out.append(Msg.make("news.decree.in_force_everywhere", words))
 			else:
-				out.append(Msg.make("news.decree.reached", p))
+				out.append(Msg.make("news.decree.reached", words))
 	return out.filter(func(l: Variant) -> bool: return not Msg.is_blank(l))
 
 

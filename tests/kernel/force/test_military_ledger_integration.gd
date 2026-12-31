@@ -73,7 +73,7 @@ func test_battle_round_failure_leaves_both_sides_and_morale_unchanged() -> void:
 	var tier := {"attacker_loss_permille": 100, "defender_loss_permille": 100,
 		"wounded_share_permille": 0, "attacker_morale": -10, "defender_morale": -10}
 	var result := BattleRounds._apply_round(repo, state, [p], [f], PendingRound.Toll.from_dict(tier), "invalid defender population", Callable(), "invalid-round")
-	assert_true(result.has("error"))
+	assert_false(result.is_ok())
 	assert_eq(state.to_dict(), before)
 
 func test_delivered_march_waits_for_a_valid_commander() -> void:

@@ -30,7 +30,7 @@ func before_each() -> void:
 
 
 func _asks_for_the_stores(suggestions: Array) -> bool:
-	return suggestions.any(func(s: Dictionary) -> bool: return (s["request"] as ActionRequest).params == OPEN_STORES)
+	return suggestions.any(func(s: Suggestion) -> bool: return s.request.params == OPEN_STORES)
 
 
 func _chaplain() -> String:
@@ -121,7 +121,7 @@ func test_a_refused_offer_leaves_the_sheet() -> void:
 	session.run(&"try_execute", [ActionRequest.make("LAW_SET", OPEN_STORES)])
 	assert_eq(LawSystem.decreed(session.kernel.data, session.kernel.state, "grain_ration"), "release")
 	var offers := _matter_of(_chaplain()).suggestions
-	var i := offers.map(func(s: Dictionary) -> Dictionary: return (s["request"] as ActionRequest).params).find(OPEN_STORES)
+	var i := offers.map(func(s: Suggestion) -> Dictionary: return s.request.params).find(OPEN_STORES)
 	assert_gte(i, 0, "the offer is on the sheet")
 	(asked[i] as BaseButton).pressed.emit()
 	await wait_process_frames(5)
@@ -142,7 +142,7 @@ func test_advice_just_taken_is_not_offered_again_that_day() -> void:
 		s.court.close_event())
 	var chancellor := String(session.kernel.state.people.council["chancellor"])
 	await _hear(chancellor)
-	var buys := func(s: Dictionary) -> bool: return (s["request"] as ActionRequest).action_code == "GOODS_BUY"
+	var buys := func(s: Suggestion) -> bool: return s.request.action_code == "GOODS_BUY"
 	var at := _matter_of(chancellor).suggestions.find_custom(buys)
 	assert_gte(at, 0, "the purchase is offered")
 	_stage().reply_buttons()[at].pressed.emit()
@@ -165,7 +165,7 @@ func test_the_court_and_the_council_drop_it_too() -> void:
 	var court := root.current_screen as CourtScreen
 	court.enter_court(session.kernel.current_report)
 	await wait_process_frames(2)
-	var shown: Array = court.suggestion_buttons().map(func(b: Node) -> Dictionary: return (b as OfferButton).offer)
+	var shown: Array = court.suggestion_buttons().map(func(b: Node) -> Suggestion: return (b as OfferButton).offer)
 	assert_false(_asks_for_the_stores(shown), "not at the court either")
 	for beat in ConversationBeats.build(session.kernel.current_report, session.kernel):
 		if beat is ConversationBeats.OfMinister:

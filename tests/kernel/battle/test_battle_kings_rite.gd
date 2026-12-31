@@ -52,7 +52,7 @@ func _morale(f: Dictionary, code: String) -> int:
 
 
 func _permille(f: Dictionary, code: String) -> Array:
-	return BattleEvents._factors(f.state, f.battle, code).map(func(row: Dictionary) -> int: return int(row["permille"]))
+	return BattleEvents._factors(f.state, f.battle, code).map(func(row: BattleStrength.Factor) -> int: return row.permille)
 
 
 func test_the_step_follows_the_champions_and_waits_across_a_save() -> void:

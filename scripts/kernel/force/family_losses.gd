@@ -64,13 +64,13 @@ static func rows_for(repo: DataRepository, state: GameState, moves: Array[MenMov
 				if delta == 0:
 					continue
 				var parts := slot.split("_")
-				var said := {"family": family, "heads": heads, "part": Msg.make(PART_WORDS[String(parts[1])], {"n": heads}),
+				var words := {"family": family, "heads": heads, "part": Msg.make(PART_WORDS[String(parts[1])], {"n": heads}),
 					"place": context.get("place", Msg.make("prisoner.the_field"))}
-				var reason := Msg.make("opinion.reason.family_captured", said)
+				var reason := Msg.make("opinion.reason.family_captured", words)
 				if String(parts[0]) != "captured":
-					said["kind"] = Msg.make(CAUSE_WORDS[String(parts[0])])
-					said["order"] = __order(repo, context.get("order", Msg.make("battle.reason.no_order")))
-					reason = Msg.make("opinion.reason.family_losses", said)
+					words["kind"] = Msg.make(CAUSE_WORDS[String(parts[0])])
+					words["order"] = __order(repo, context.get("order", Msg.make("battle.reason.no_order")))
+					reason = Msg.make("opinion.reason.family_losses", words)
 				var grief := BattleRecord.Grief.new()
 				grief.family = family
 				grief.person = person

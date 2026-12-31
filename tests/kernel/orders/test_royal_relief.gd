@@ -62,8 +62,8 @@ func test_the_realms_page_says_its_terms() -> void:
 ## The Chaplain proposes it while the treasury stays over the Steward's line, and not beyond.
 func test_the_chaplain_proposes_it_when_the_treasury_bears_it() -> void:
 	var proposed := func() -> bool:
-		return SuggestionGenerator.new(data, sys)._candidates_for({"metric": "peasant_contentment", "value": 0.0, "line": 1.0}, s).any(
-			func(sug: Dictionary) -> bool: return (sug["request"] as ActionRequest).action_code == "ROYAL_RELIEF")
+		return SuggestionGenerator.new(data, sys)._candidates_for(Concern.new("", "peasant_contentment", 0.0, 1.0), s).any(
+			func(sug: Suggestion) -> bool: return sug.request.action_code == "ROYAL_RELIEF")
 	assert_true(proposed.call())
 	s.realm.treasury = ConcernScanner.line_of(s, data, "treasury") + gold - 1.0
 	assert_false(proposed.call())

@@ -172,8 +172,8 @@ class LawSet:
 	func line(_data: DataRepository) -> Variant:
 		if decreed:
 			return ""
-		var p := {"law_label": law, "was": was, "value": value, "reason": reason}
-		return Msg.make("court.effect_law", p) if Msg.is_blank(reason) else Msg.make("court.effect_law_reason", p)
+		var words := {"law_label": law, "was": was, "value": value, "reason": reason}
+		return Msg.make("court.effect_law", words) if Msg.is_blank(reason) else Msg.make("court.effect_law_reason", words)
 
 
 	## A game before #2191 read it back as a Deed and saved it so, with an empty kind. One before #1291 said

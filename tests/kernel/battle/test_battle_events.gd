@@ -252,14 +252,11 @@ func test_event_factor_hand_calculation_and_expiry() -> void:
 	f.battle.happenings.event_modifiers.clear()
 	StateRecord.load_list([{"unit": f.code, "token": "event-one", "until_day": f.state.absolute_day(), "permille": 1100, "exposure_permille": 1000, "reason": "An event reinforces the line."}], f.battle.happenings.event_modifiers)
 	var factors := BattleEvents._factors(f.state, f.battle, f.code)
-	for factor: Dictionary in factors:
-		factor.min_permille = 0
-		factor.max_permille = 3000
-	assert_eq(BattleStrength._combine(630, factors).power, 693)
-	factors.append({"source": "order", "category": "action", "permille": 900, "min_permille": 0, "max_permille": 3000, "reason": "An order diverts the same action category."})
-	assert_eq(BattleStrength._combine(630, factors).power, 630)
+	assert_eq(BattleStrength._combine(630, factors, 0, 3000).power, 693)
+	factors.append(BattleStrength.Factor.new("action", "order", 900, "An order diverts the same action category."))
+	assert_eq(BattleStrength._combine(630, factors, 0, 3000).power, 630)
 	f.state.day += 1
-	assert_eq(BattleEvents._factors(f.state, f.battle, f.code), [])
+	assert_true(BattleEvents._factors(f.state, f.battle, f.code).is_empty())
 
 func test_wounded_delay_uses_real_march_gate() -> void:
 	var f := _fixture()

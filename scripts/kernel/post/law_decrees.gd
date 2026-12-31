@@ -109,22 +109,39 @@ class Untold:
 	var laid_aside := false
 
 
+## A place or a unit that a decree is sent to.
+class Recipient:
+	var scope_key := ""
+	## The unit the courier rides after wherever it marches, "" for a province or a town.
+	var unit := ""
+	var to_px := Vector2.ZERO
+
+	func _init(p_scope_key: String, p_to_px: Vector2, p_unit := "") -> void:
+		scope_key = p_scope_key
+		to_px = p_to_px
+		unit = p_unit
+
+	## unit | town | province, as Reach.kinds counts them.
+	func kind() -> String:
+		if unit != "":
+			return "unit"
+		return "town" if scope_key.begins_with(LawsHeld.TOWN_PREFIX) else "province"
+
+
 ## Who a decree of `law` is sent to, sorted by scope key: a province law
 ## each province the realm holds, ending at its capital town; a camp law each
-## held town with a camp of the realm's land units (target `town:<code>`) and
-## each land unit camped by no held town (target its code, chased as it
-## moves). Fleets never. Each {scope_key, kind: province|town|unit, target,
-## to_px}. `only_missing`: only the places `delivery` counts as missing.
-static func _recipients(repo: DataRepository, state: GameState, law: String, only_missing := false) -> Array:
+## held town with a camp of the realm's land units and each land unit camped
+## by no held town. Fleets never. `only_missing`: only the places `delivery`
+## counts as missing.
+static func _recipients(repo: DataRepository, state: GameState, law: String, only_missing := false) -> Array[Recipient]:
 	var d := LawRule.def(repo, law)
-	var out: Array = []
+	var out: Array[Recipient] = []
 	if d == null:
 		return out
 	var realm := repo.resolve_realm("player_realm")
 	if not d.for_camps:
 		for code: String in state.land.provinces_of(realm):
-			out.append({"scope_key": LawsHeld.PROVINCE_PREFIX + code, "kind": "province",
-				"target": LawsHeld.PROVINCE_PREFIX + code, "to_px": MapManors.province_px(repo, state, code)})
+			out.append(Recipient.new(LawsHeld.PROVINCE_PREFIX + code, MapManors.province_px(repo, state, code)))
 	else:
 		var towns := {}
 		for r: Unit in Units.regiments_of(repo, realm, state):
@@ -135,15 +152,13 @@ static func _recipients(repo: DataRepository, state: GameState, law: String, onl
 			if town != "":
 				towns[town] = true
 			else:
-				out.append({"scope_key": LawsHeld.UNIT_PREFIX + code, "kind": "unit", "target": code,
-					"to_px": Units.position_of(repo, state, r)})
+				out.append(Recipient.new(LawsHeld.UNIT_PREFIX + code, Units.position_of(repo, state, r), code))
 		for town: String in towns:
-			out.append({"scope_key": LawsHeld.TOWN_PREFIX + town, "kind": "town", "target": LawsHeld.TOWN_PREFIX + town,
-				"to_px": __town_px(repo, town)})
-	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return String(a["scope_key"]) < String(b["scope_key"]))
+			out.append(Recipient.new(LawsHeld.TOWN_PREFIX + town, __town_px(repo, town)))
+	out.sort_custom(func(a: Recipient, b: Recipient) -> bool: return a.scope_key < b.scope_key)
 	if only_missing:
 		var missing := __tally(repo, state, law).missing
-		out = out.filter(func(r: Dictionary) -> bool: return String(r["scope_key"]) in missing)
+		out = out.filter(func(r: Recipient) -> bool: return r.scope_key in missing)
 	return out
 
 
@@ -232,14 +247,14 @@ static func preview(repo: DataRepository, state: GameState, law: String, val: St
 	quote.couriers = to.size()
 	quote.fee = to.size() * CourierKind.fee_of(repo, CourierKind.ORDINARY)
 	quote.gold = __order_gold(repo, law, resend)
-	for r: Dictionary in to:
-		quote.max_days = maxi(quote.max_days, CourierSystem.eta_days_to(repo, state, CourierKind.ORDINARY, r["to_px"]))
+	for r in to:
+		quote.max_days = maxi(quote.max_days, CourierSystem.eta_days_to(repo, state, CourierKind.ORDINARY, r.to_px))
 	return quote
 
 
 ## What the council judges a decree of `law` from `was` to `value` by (OpinionDrift.row_for): a range law's
 ## with the way it went.
-static func judged_by(repo: DataRepository, law: String, was: String, value: String) -> Dictionary:
+static func judged_params(repo: DataRepository, law: String, was: String, value: String) -> Dictionary:
 	var out := {"law": law, "value": value}
 	if LawRule.def(repo, law).is_range():
 		out["delta"] = int(value) - int(was)
@@ -269,17 +284,16 @@ static func send(repo: DataRepository, state: GameState, law: String, val: Strin
 		LawSystem.rest(repo, state, law)
 	var id := LawDecree.id_of(state, law)
 	var places: Array[String] = []
-	for r: Dictionary in to:
-		places.append(String(r["scope_key"]))
+	for r in to:
+		places.append(r.scope_key)
 	LawDecree.send(state, law, places)
 	var sent: Array[Courier] = []
-	for r: Dictionary in to:
-		var order := CourierOrder.Decree.new(law, val, id, String(r["scope_key"]))
-		if String(r["kind"]) == "unit":
-			sent.append(CourierSystem.dispatch(repo, state, CourierKind.ORDINARY, String(r["target"]), order))
+	for r in to:
+		var order := CourierOrder.Decree.new(law, val, id, r.scope_key)
+		if r.unit != "":
+			sent.append(CourierSystem.dispatch(repo, state, CourierKind.ORDINARY, r.unit, order))
 		else:
-			sent.append(CourierSystem.dispatch_to(repo, state, CourierKind.ORDINARY, String(r["target"]),
-				order, r["to_px"]))
+			sent.append(CourierSystem.dispatch_to(repo, state, CourierKind.ORDINARY, r.scope_key, order, r.to_px))
 	return sent
 
 
@@ -346,8 +360,8 @@ static func impose(repo: DataRepository, state: GameState, law: String, raw: Str
 		return Imposed.refused(Msg.diag("law_system.not_a_value", {"value": text, "law_code": law}))
 	var to := _recipients(repo, state, law)
 	var id := LawSystem.decree_anew(state, law, text)
-	for r: Dictionary in to:
-		LawsHeld.follow(state, String(r["scope_key"]), law, LawVersion.new(text, id))
+	for r in to:
+		LawsHeld.follow(state, r.scope_key, law, LawVersion.new(text, id))
 	return Imposed.new(text, was)
 
 
@@ -406,8 +420,8 @@ static func arrive_everywhere(repo: DataRepository, state: GameState, law: Strin
 	var to := _recipients(repo, state, law)
 	var id := LawSystem.decree_anew(state, law, value)
 	var people := LawEffects.people_weights(repo, state)   # a law taken up moves nobody
-	for r: Dictionary in to:
-		var key := String(r["scope_key"])
+	for r in to:
+		var key := r.scope_key
 		if not __lays_aside(repo, state, key):
 			lines.append_array(__take_up(repo, state, key, law, LawVersion.new(value, id), people))
 	return lines
@@ -504,9 +518,9 @@ static func __tally(repo: DataRepository, state: GameState, law: String) -> Reac
 		riding[(c.first() as CourierOrder.Decree).scope_key] = true
 	var out := Reach.new()
 	var campers := __campers(repo, state) if repo.laws.has(law) and repo.laws[law].for_camps else {}
-	for r: Dictionary in _recipients(repo, state, law):
-		var key := String(r["scope_key"])
-		var kind := String(r["kind"])
+	for r in _recipients(repo, state, law):
+		var key := r.scope_key
+		var kind := r.kind()
 		var entry := LawsHeld.at(state, key, law)
 		var told := id == 0 or (entry != null and entry.decree_id >= id) \
 				or (kind == "town" and __camp_told(state, key.trim_prefix(LawsHeld.TOWN_PREFIX),

@@ -47,12 +47,12 @@ func __ready_men() -> int:
 
 
 func __raised() -> Array:
-	return ConcernScanner._scan(s, data).filter(func(c: Dictionary) -> bool: return String(c["metric"]).begins_with("taken_town"))
+	return ConcernScanner._scan(s, data).filter(func(c: Concern) -> bool: return c.metric.begins_with("taken_town"))
 
 
 func __proposed() -> Array:
-	return SuggestionGenerator.new(data, sys).generate(s, ConcernScanner._scan(s, data)).filter(func(sug: Dictionary) -> bool:
-		return String(sug["pitch_key"]).begins_with("win_back"))
+	return SuggestionGenerator.new(data, sys).generate(s, ConcernScanner._scan(s, data)).filter(func(sug: Suggestion) -> bool:
+		return sug.pitch_key.begins_with("win_back"))
 
 
 func test_he_proposes_the_siege_when_the_men_are_enough() -> void:
@@ -60,11 +60,11 @@ func test_he_proposes_the_siege_when_the_men_are_enough() -> void:
 	var enough := floori(men * 1000.0 / data.bal("win_back_men_permille"))
 	__see(enough, town)
 	assert_eq(WinBack.of(data, s).step, WinBack._BESIEGE)
-	assert_eq(__raised().map(func(c: Dictionary) -> String: return c["told"]), ["taken_town"])
-	assert_eq(ConcernScanner._scan(s, data)[0]["metric"], "taken_town", "nothing is graver")
-	var sug: Dictionary = __proposed()[0]
-	var order: ActionRequest = sug["request"]
-	assert_eq([sug["seat"], sug["source"]], ["marshal", "concern"])
+	assert_eq(__raised().map(func(c: Concern) -> String: return c.told), ["taken_town"])
+	assert_eq(ConcernScanner._scan(s, data)[0].metric, "taken_town", "nothing is graver")
+	var sug: Suggestion = __proposed()[0]
+	var order: ActionRequest = sug.request
+	assert_eq([sug.seat, sug.source], ["marshal", "concern"])
 	assert_eq([order.action_code, order.params["kind"], order.params["known_target_id"]], ["ARMY_TASK", "siege", town])
 	assert_eq(sys.validate(order, s), Msg.ok())
 	assert_true(sys.execute(order, s).ok)
@@ -87,8 +87,8 @@ func test_he_asks_for_a_house_when_its_men_are_wanted() -> void:
 	__see(__ready_men(), town)
 	var plan := WinBack.of(data, s)
 	assert_eq(plan.step, WinBack._CALL)
-	assert_eq(__raised().map(func(c: Dictionary) -> String: return c["told"]), ["taken_town_call"])
-	var order: ActionRequest = __proposed()[0]["request"]
+	assert_eq(__raised().map(func(c: Concern) -> String: return c.told), ["taken_town_call"])
+	var order: ActionRequest = __proposed()[0].request
 	assert_eq([order.action_code, order.params], ["HOUSE_SUMMON", {"house": plan.house}])
 	assert_true(sys.execute(order, s).ok)
 	var next := WinBack.of(data, s)

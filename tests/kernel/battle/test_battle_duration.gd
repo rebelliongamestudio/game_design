@@ -284,7 +284,8 @@ func test_context_losses_and_protected_withdrawal_hand_values() -> void:
 	assert_eq(context["kind"], "pursuit")
 	assert_eq(context["loss_permille"], 1500)
 	# 150 *1500/1000 =225; 333 *225/1000 =74; 74 *600/1000 =44 wounded,30 dead.
-	assert_eq(BattleRounds._split_losses(333, 225, 600), {"lost": 74, "wounded": 44, "dead": 30})
+	var split := BattleRounds._split_losses(333, 225, 600)
+	assert_eq([split.lost, split.wounded, split.dead], [74, 44, 30])
 	b.talk.parley.agreed["safe_withdrawal"] = ParleyTerms.Term.from_dict({"policy": "protect", "until_day": 0})
 	assert_eq(BattleEngagement.pairs(repo, state, b), [] as Array[LinePair], "a protected withdrawal is not struck")
 	b.talk.parley.agreed.erase("safe_withdrawal")

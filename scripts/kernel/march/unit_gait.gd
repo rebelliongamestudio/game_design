@@ -142,9 +142,8 @@ static func _commander_runs(repo: DataRepository, state: GameState, code: String
 ## wounded or the prisoners, who keep only their base.
 static func __run_bite(repo: DataRepository, state: GameState, code: String, base_bite: int) -> int:
 	var quality := MilitaryQuality.profile(repo, state, code)
-	var fit: Dictionary = quality["fit_by_identity"]
-	var runners := int(MilitaryQuality.from_counts(repo, int(fit["commoner"]), int(fit["noble"]))["supply_milli"])
-	var all := int(quality["supply_milli"]) + PrisonerBurden.supply_milli(repo, state, code)
+	var runners := MilitaryQuality.from_counts(repo, quality.commoners_fit, quality.nobles_fit).supply_milli
+	var all := quality.supply_milli + PrisonerBurden.supply_milli(repo, state, code)
 	@warning_ignore("integer_division")  # whole supplies; run_substep carries its own fraction
 	return base_bite * runners / all if all > 0 else 0
 

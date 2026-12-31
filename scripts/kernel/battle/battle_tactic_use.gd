@@ -136,13 +136,13 @@ static func __acts(repo: DataRepository, state: GameState, battle: Battle, code:
 
 ## The strength factor of `code`'s tactic against `foe`, for BattleStrength. A foe who leaves is
 ## chased out of any order: no tactic counts there.
-static func _factor(repo: DataRepository, state: GameState, battle: Battle, code: String, foe: String) -> Dictionary:
+static func _factor(repo: DataRepository, state: GameState, battle: Battle, code: String, foe: String) -> BattleStrength.Factor:
 	var own := of(battle, code)
 	var chase := BattleEngagement.leaving(state, battle, foe)
-	return {"source": "tactic:" + own, "category": "action",
-		"permille": 1000 if chase else BattleTactics._strength_permille(repo, own, of(battle, foe), __acts(repo, state, battle, code, foe),
+	return BattleStrength.Factor.new("action", "tactic:" + own,
+		1000 if chase else BattleTactics._strength_permille(repo, own, of(battle, foe), __acts(repo, state, battle, code, foe),
 			_goes_wide(repo, state, battle, code, foe)),
-		"reason": Msg.make("battle.reason.tactic", {"tactic": own})}
+		Msg.make("battle.reason.tactic", {"tactic": own}))
 
 
 ## The horse of the second line who ride out today at the flank, code -> the foe they strike: the one they

@@ -317,8 +317,8 @@ static func __finish_round(repo: DataRepository, state: GameState, b: Battle, le
 	var stance := func(c: String) -> String: return stance_of(state, c)
 	var results := BattleRounds._apply_round(repo, state, pending.att, pending.def, pending.tier, pending.reason, stance,
 		"battle:%d:round:%d" % [b.id, n])
-	if results.has("error"):
-		return results
+	if not results.is_ok():
+		return {"error": results.error}
 	_settle_family_losses(repo, state, b, pending, n)
 	var custody := _settle_defeated_holders(repo, state, b)
 	if custody.has("error"):
@@ -341,7 +341,7 @@ static func __finish_round(repo: DataRepository, state: GameState, b: Battle, le
 	var broke: Array[BattleNews] = []
 	__settle_breaks(repo, state, b, broke, __routed(repo, pending))
 	left.append_array(BattleRetreat._exits(repo, state, b, __own_odds(pending)))
-	var fought := BattleNews.Round.of(b, pending, n, results, left)
+	var fought := BattleNews.Round.of(b, pending, n, results.tolls, left)
 	events.append(fought)
 	events.append_array(broke)
 	__strike_leavers(repo, state, b, on_their_way, events)

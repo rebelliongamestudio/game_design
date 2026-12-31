@@ -30,11 +30,11 @@ static func settle_month(repo: DataRepository, state: GameState, closed: int) ->
 
 static func __of_the_works(repo: DataRepository, state: GameState, works: StoryWorks.Site) -> Missive:
 	var days := int(repo.bal("manor_rush_days_per_click"))
-	var said := {"building": works.building, "days": Artisans.work_days_left(repo, state, works.cell, works.building),
+	var words := {"building": works.building, "days": Artisans.work_days_left(repo, state, works.cell, works.building),
 		"sooner": days}
 	var hurry := OrderOffer.make("MANOR_RUSH", {"manor": MapManors.code_of(repo, works.cell), "building": works.building, "days": days},
 		Msg.make("card.order.hurry", {"building_upper": works.building, "gold": days * int(repo.bal("build_rush_gold_per_day"))}))
-	var facts: Array[Missive.Fact] = [Missive.Said.new("works", "", Msg.make("letter.first_works.text", said))]
+	var facts: Array[Missive.Fact] = [Missive.Said.new("works", "", Msg.make("letter.first_works.text", words))]
 	var orders: Array[OrderOffer] = [hurry]
 	return Missive.new(MissiveLog.FIRST_WORKS, "truth", state.absolute_day(), MapTargets.on_map(repo, MapTarget.manor(works.cell)),
 		Msg.make("letter.title.first_works", {"manor": works.cell}), facts, orders)
@@ -47,10 +47,10 @@ static func settle_horse_fair(repo: DataRepository, state: GameState, horse: int
 	var town := __horse_fair_town(repo, state)
 	if town == "":
 		return
-	var said := {"town": town, "horse": horse, "foot": foot, "times": roundi(1000.0 / repo.bal("army_pay_home_permille"))}
+	var words := {"town": town, "horse": horse, "foot": foot, "times": roundi(1000.0 / repo.bal("army_pay_home_permille"))}
 	var facts: Array[Missive.Fact] = [Missive.Said.new("fair", "", Msg.make("letter.horse_fair.text"))]
 	if horse > 0 and foot > 0:
-		facts.append(Missive.Said.new("town", "", Msg.make("letter.horse_fair.town", said)))
+		facts.append(Missive.Said.new("town", "", Msg.make("letter.horse_fair.town", words)))
 	MissiveLog.add(repo, state, Missive.new(MissiveLog.HORSE_FAIR, "truth", state.absolute_day(),
 		MapTargets.on_map(repo, MapTarget.burg(town)), Msg.make("letter.title.horse_fair"), facts))
 

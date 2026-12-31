@@ -47,7 +47,7 @@ func test_saved_deployments_add_no_combat_factor_and_round_trip() -> void:
 	var f := _unit_fixture()
 	f.battle.att.formation = null
 	f.battle.def.formation = null
-	var plain := BattleRounds._unit_strength(f.repo, f.state, f.a, Callable(), false)
+	var plain := BattleRounds._unit_strength(f.repo, f.state, f.a, Callable(), false).power
 	BattleFormation.ensure(f.battle)
 	f.battle.att.formation.current = "wedge"
 	f.battle.att.formation.target = "line"
@@ -56,9 +56,9 @@ func test_saved_deployments_add_no_combat_factor_and_round_trip() -> void:
 	f.battle.conduct.unit_formations[f.a].current = "line"
 	for attacking: bool in [false, true]:
 		var strength := BattleRounds._unit_strength(f.repo, f.state, f.a, Callable(), attacking)
-		assert_false(strength.factors.any(func(factor: Dictionary) -> bool:
-			return String(factor.source).begins_with("formation:")), "no formation factor")
-	assert_eq(BattleRounds._unit_strength(f.repo, f.state, f.a, Callable(), false), plain,
+		assert_false(strength.factors.any(func(factor: BattleStrength.Factor) -> bool:
+			return factor.source.begins_with("formation:")), "no formation factor")
+	assert_eq(BattleRounds._unit_strength(f.repo, f.state, f.a, Callable(), false).power, plain,
 		"an old saved line and its disorder change nothing")
 	var restored := SuiteData.reloaded(f.state)
 	assert_eq(Rows.of(restored.battle.battles[0].conduct.unit_formations), Rows.of(f.battle.conduct.unit_formations), "old records load unchanged")

@@ -27,4 +27,4 @@ func send_decree(law: String, wanted: Variant, proposer := "") -> void:
 	var again := LawDecrees.is_resend(data, state, law, value)
 	var sent := EventEffects.send_decree(data, state, effects, law, value, proposer)
 	note("law", sent.reason)
-	decreed = {"law": law, "resend": 1} if again else LawDecrees.judged_by(data, law, str(sent.was), value)
+	decreed = {"law": law, "resend": 1} if again else LawDecrees.judged_params(data, law, str(sent.was), value)

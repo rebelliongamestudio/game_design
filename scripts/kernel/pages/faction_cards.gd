@@ -111,14 +111,14 @@ static func __member(repo: DataRepository, state: GameState, faction: String, wh
 	var leader := FactionSystem.leader_of(repo, state, faction)
 	var goes := state.realm.factions[faction].members[who].commitment
 	var resolve := FactionSystem.resolve_of(state, who, leader)
-	var said := {"character": who, "goes": Msg.make(__band(repo, goes)),
+	var words := {"character": who, "goes": Msg.make(__band(repo, goes)),
 		"heading": Msg.make("card.faction.rising" if resolve > goes else "card.faction.cooling" if resolve < goes else "card.faction.steady"),
 		"opinion_signed": int((state.people.characters[who] as Character).opinion)}
 	if who == leader:
-		return Msg.make("card.faction.leader", said)
-	said["character_to"] = leader
-	said["tie_signed"] = int(Tie.feeling(state, who, leader))
-	return Msg.make("card.faction.member", said)
+		return Msg.make("card.faction.leader", words)
+	words["character_to"] = leader
+	words["tie_signed"] = int(Tie.feeling(state, who, leader))
+	return Msg.make("card.faction.member", words)
 
 
 static func __band(repo: DataRepository, commitment: int) -> String:

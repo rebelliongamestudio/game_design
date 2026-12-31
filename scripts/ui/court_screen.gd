@@ -275,12 +275,12 @@ func _render_suggestions(report: TickReport) -> void:
 	_suggestion_buttons = []
 	var kernel := session.kernel
 	var today := kernel.court.matters(report).proposals
-	for made: Dictionary in report.suggestions:
-		var taken := __taken(made["request"])   # one given stands, shown as taken
-		var key := SuggestionGenerator.order_key(made["request"])
+	for made: Suggestion in report.suggestions:
+		var taken := __taken(made.request)   # one given stands, shown as taken
+		var key := SuggestionGenerator.order_key(made.request)
 		if not taken and not today.has(key):
 			continue
-		var sug: Dictionary = made if taken else today[key]
+		var sug: Suggestion = made if taken else today[key]
 		var i := _suggestion_buttons.size()
 		var b := OfferButton.new()
 		b.offer = sug
@@ -324,7 +324,7 @@ func reword() -> void:
 
 func __word_suggestion(b: OfferButton, i: int) -> void:
 	b.text = "%s.  %s" % [char(65 + i), TemplateVoicer.line_for(session.kernel.data,
-		"pitch_" + String(b.offer["pitch_key"]), [],
+		"pitch_" + b.offer.pitch_key, [],
 		session.kernel.time.tick(), {"tradeoff": ""}).strip_edges()]
 	b.tell()
 
@@ -343,9 +343,9 @@ func __taken(request: ActionRequest) -> bool:
 		return o.action_code == request.action_code and the_same.call(o.params) == the_same.call(request.params))
 
 
-func _on_suggestion(sug: Dictionary, btn: Button) -> void:
+func _on_suggestion(sug: Suggestion, btn: Button) -> void:
 	btn.disabled = true  # only this button - the rest are still valid orders
-	var outcome: OrderOutcome = await session.ask(&"try_execute", [sug["request"]])
+	var outcome: OrderOutcome = await session.ask(&"try_execute", [sug.request])
 	if not outcome.ok:
 		if is_instance_valid(btn):
 			btn.disabled = false
@@ -353,9 +353,9 @@ func _on_suggestion(sug: Dictionary, btn: Button) -> void:
 		if session.kernel.current_report != null:   # one that no longer holds leaves the column
 			_render_suggestions(session.kernel.current_report)
 		return
-	session.note_advice_taken(sug["request"])
+	session.note_advice_taken(sug.request)
 	var line: String = TemplateVoicer.line_for(session.kernel.data,
-		"outcome_" + String(sug["request"].action_code), [], session.kernel.time.tick())
+		"outcome_" + String(sug.request.action_code), [], session.kernel.time.tick())
 	_log("herald", line + _promise_kept_suffix(outcome))
 	__explain()
 

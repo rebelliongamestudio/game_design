@@ -1,11 +1,27 @@
 class_name MilitaryQuality
 extends RefCounted
 
+const _COMMONER := "commoner"
+const _NOBLE := "noble"
+
+## What a unit's men are worth by who they are: the fit fight, the living eat and are paid.
+class Reading:
+	var commoners_fit := 0
+	var nobles_fit := 0
+	var commoners_wounded := 0
+	var nobles_wounded := 0
+	var power_permille := 0
+	var discipline_permille := 0
+	var supply_milli := 0      ## thousandths of a head to feed
+	var wage_milli := 0        ## a month's field wage, thousandths of a gold
+	var monthly_wages := 0     ## the same in whole gold
+
+
 ## Identity advantages come only from active, fit people. The wounded still
 ## draw food and wages; captives, dead and released personnel draw neither.
-static func profile(repo: DataRepository, state: GameState, code: String) -> Dictionary:
-	var fit := {"commoner": 0, "noble": 0}
-	var wounded := {"commoner": 0, "noble": 0}
+static func profile(repo: DataRepository, state: GameState, code: String) -> Reading:
+	var fit: Dictionary[String, int] = {_COMMONER: 0, _NOBLE: 0}
+	var wounded: Dictionary[String, int] = {_COMMONER: 0, _NOBLE: 0}
 	if state != null:
 		for id: String in UnitRoster.cohort_ids_of(state, code):
 			var cohort: MilitaryCohort = state.force.military_cohorts.get(id)
@@ -13,7 +29,7 @@ static func profile(repo: DataRepository, state: GameState, code: String) -> Dic
 				continue
 			fit[cohort.identity] += cohort.fit
 			wounded[cohort.identity] += cohort.wounded
-	return from_counts(repo, int(fit["commoner"]), int(fit["noble"]), int(wounded["commoner"]), int(wounded["noble"]))
+	return from_counts(repo, fit[_COMMONER], fit[_NOBLE], wounded[_COMMONER], wounded[_NOBLE])
 
 ## The supply weight of a unit's living, thousandths of a head: `profile`'s `supply_milli` alone, asked for every
 ## regiment many times a day.
@@ -21,7 +37,7 @@ static func supply_milli(repo: DataRepository, state: GameState, code: String) -
 	var out := 0
 	for id: String in UnitRoster.cohort_ids_of(state, code):
 		var cohort: MilitaryCohort = state.force.military_cohorts.get(id)
-		if cohort != null and cohort.stage == "active" and cohort.unit_code == code and cohort.identity in ["commoner", "noble"]:
+		if cohort != null and cohort.stage == "active" and cohort.unit_code == code and cohort.identity in [_COMMONER, _NOBLE]:
 			out += (cohort.fit + cohort.wounded) * repo.noble_quality[cohort.identity].supply_permille
 	return out
 
@@ -38,38 +54,31 @@ static func break_morale_at(repo: DataRepository, more: int) -> int:
 
 ## Pure recruitment preview and the same arithmetic used by live rosters.
 static func from_counts(repo: DataRepository, commoner_fit: int, noble_fit: int,
-		commoner_wounded: int = 0, noble_wounded: int = 0) -> Dictionary:
-	var fit := {"commoner": commoner_fit, "noble": noble_fit}
-	var living := {"commoner": commoner_fit + commoner_wounded, "noble": noble_fit + noble_wounded}
+		commoner_wounded: int = 0, noble_wounded: int = 0) -> Reading:
+	var out := Reading.new()
+	out.commoners_fit = commoner_fit
+	out.nobles_fit = noble_fit
+	out.commoners_wounded = commoner_wounded
+	out.nobles_wounded = noble_wounded
 	var power_milli := 0
 	var discipline_milli := 0
-	var supply_milli := 0
-	var wage_milli := 0
-	var breakdown: Array = []
-	for identity: String in ["commoner", "noble"]:
+	for identity: String in [_COMMONER, _NOBLE]:
 		var row := repo.noble_quality[identity]
-		var power := int(fit[identity]) * row.power_permille
-		var discipline := int(fit[identity]) * row.discipline_permille
-		var supply := int(living[identity]) * row.supply_permille
-		var wage := int(living[identity]) * row.wage_per_1000_per_month
-		power_milli += power
-		discipline_milli += discipline
-		supply_milli += supply
-		wage_milli += wage
-		breakdown.append({"identity": identity, "fit": int(fit[identity]), "living": int(living[identity]),
-			"power_milli": power, "discipline_milli": discipline, "supply_milli": supply, "wage_milli": wage,
-			"reason": Msg.diag("military_quality.breakdown", {"identity": identity})})
+		var fit := commoner_fit if identity == _COMMONER else noble_fit
+		var living := fit + (commoner_wounded if identity == _COMMONER else noble_wounded)
+		power_milli += fit * row.power_permille
+		discipline_milli += fit * row.discipline_permille
+		out.supply_milli += living * row.supply_permille
+		out.wage_milli += living * row.wage_per_1000_per_month
 	var total_fit := commoner_fit + noble_fit
+	if total_fit > 0:
+		@warning_ignore("integer_division")
+		out.power_permille = power_milli / total_fit
+		@warning_ignore("integer_division")
+		out.discipline_permille = discipline_milli / total_fit
 	@warning_ignore("integer_division")
-	var power_permille := power_milli / total_fit if total_fit > 0 else 0
-	@warning_ignore("integer_division")
-	var discipline_permille := discipline_milli / total_fit if total_fit > 0 else 0
-	@warning_ignore("integer_division")
-	var monthly_wages := wage_milli / 1000
-	return {"fit_by_identity": fit, "living_by_identity": living, "fit": total_fit,
-		"living": int(living["commoner"]) + int(living["noble"]), "power_permille": power_permille,
-		"discipline_permille": discipline_permille, "supply_milli": supply_milli,
-		"wage_milli": wage_milli, "monthly_wages": monthly_wages, "breakdown": breakdown}
+	out.monthly_wages = out.wage_milli / 1000
+	return out
 
 
 ## Whether `code`'s morale is too low to stand in a battle: it breaks on the day it is in one.

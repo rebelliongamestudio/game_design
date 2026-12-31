@@ -32,11 +32,11 @@ func _one_foe(f: Dictionary) -> void:
 func _receive(f: Dictionary, id: String) -> void:
 	assert_eq(BattleTaskSystem.deliver_task(f.repo, f.state, id).status, "received")
 
-func _action_factor(f: Dictionary, code: String) -> Dictionary:
+func _action_factor(f: Dictionary, code: String) -> BattleStrength.Factor:
 	var strength := BattleRounds._unit_strength(f.repo, f.state, code, Callable(), false)
-	for factor: Dictionary in strength.get("factors", []):
+	for factor in strength.factors:
 		if factor.category == "action": return factor
-	return {}
+	return null
 
 func test_received_task_changes_only_recipient_and_cancellation_waits_for_receipt() -> void:
 	var f := _fixture()

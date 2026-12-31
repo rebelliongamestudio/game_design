@@ -283,7 +283,7 @@ static func for_realm(repo: DataRepository, record: BattleRecord, realm: String)
 	out.place = record.place.duplicate(true) if record.place is Dictionary else record.place
 	__tell_outcome(repo, record, side, other, out.outcome)
 	out.personnel.own.read(record.personnel.side(side).to_dict())
-	out.personnel.enemy.read(KnownStrength.of_record(repo, record, other))
+	out.personnel.enemy = KnownStrength.of_record(repo, record, other)
 	if out.participants[0].fled != null:
 		out.personnel.own.fled = out.participants.reduce(func(men: int, unit: BattleRecord.Participant) -> int: return men + int(unit.fled), 0)
 	for identity: String in record.identities:

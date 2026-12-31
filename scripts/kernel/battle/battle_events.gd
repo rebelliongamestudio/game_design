@@ -265,11 +265,11 @@ static func __is_left(state: GameState, battle_id: int) -> bool:
 
 ## Why a battle left to its commander went on so: who gave the order, and his reason.
 static func __told_reason(event: BattleEvent, row: BattleChoice, reason: Variant) -> Dictionary:
-	var chose := {"choice": row.named(), "reason": reason}
+	var words := {"choice": row.named(), "reason": reason}
 	if event.commander_id == "":
-		return Msg.make("battle.reason.unit_chose", chose)
-	chose["character"] = event.commander_id
-	return Msg.make("battle.reason.commander_chose", chose)
+		return Msg.make("battle.reason.unit_chose", words)
+	words["character"] = event.commander_id
+	return Msg.make("battle.reason.commander_chose", words)
 
 
 static func __moved(unit: String, metric: String, delta: int, why: Variant) -> BattleEvent.Deed:
@@ -310,11 +310,11 @@ static func commander_choice(repo: DataRepository, state: GameState, event: Batt
 	return best
 
 
-static func _factors(state: GameState, battle: Battle, unit: String) -> Array[Dictionary]:
-	var out: Array[Dictionary] = []
+static func _factors(state: GameState, battle: Battle, unit: String) -> Array[BattleStrength.Factor]:
+	var out: Array[BattleStrength.Factor] = []
 	for modifier in battle.happenings.event_modifiers:
 		if modifier.unit == unit and modifier.until_day >= state.absolute_day():
-			out.append({"source": modifier.token, "category": "action", "permille": modifier.permille, "reason": modifier.reason})
+			out.append(BattleStrength.Factor.new("action", modifier.token, modifier.permille, modifier.reason))
 	return out
 
 
@@ -333,7 +333,7 @@ static func __trigger(repo: DataRepository, state: GameState, battle: Battle, ru
 					matches = entry.morale <= rule.threshold or bool(BattleFormation._context(repo, state, battle, side).flanked)
 				"nobles":
 					matches = battle.rounds > 0 and __horse_in_line(repo, state, battle, code) \
-						and int(MilitaryQuality.profile(repo, state, code).fit_by_identity.noble) >= rule.threshold \
+						and MilitaryQuality.profile(repo, state, code).nobles_fit >= rule.threshold \
 						and Msg.is_ok(__charge_refusal(repo, state, battle, side, code, rule.event_id))  # they ask for what may be granted
 				"reinforcements":
 					matches = code in battle.happenings.event_reinforcements and not code in battle.happenings.event_reinforcements_consumed

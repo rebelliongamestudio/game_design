@@ -349,13 +349,13 @@ func test_works_permille_hand_fixture() -> void:
 	assert_eq(ArmyTerrain.works_permille(1000, 0, true), 1000, "an arm the walls do not help")
 
 
-func _works_factor(s: GameState, code: String) -> Dictionary:
+func _works_factor(s: GameState, code: String) -> BattleStrength.Factor:
 	var out := BattleStrength.unit(repo, s, code, false)
-	assert_false(out.has("error"), str(out.get("error", "")))
-	for fac: Dictionary in out["factors"]:
-		if String(fac["source"]) == "town:works":
-			return fac
-	return {}
+	assert_true(out.is_ok(), str(out.error))
+	for factor in out.factors:
+		if factor.source == "town:works":
+			return factor
+	return null
 
 
 func test_the_works_factor_follows_the_walls() -> void:
@@ -363,20 +363,20 @@ func test_the_works_factor_follows_the_walls() -> void:
 	var s: GameState = f["s"]
 	var def: String = f["def"]
 	var rec: Siege = s.siege.sieges[f["id"]]
-	assert_true(_works_factor(s, def).is_empty(), "no battle at the town: no factor")
+	assert_null(_works_factor(s, def), "no battle at the town: no factor")
 	s.battle.add_battle(Battle.from_dict({"id": 9999, "att": {"units": [f["code"]]}, "def": {"units": [def]}, "town": f["town"]}))
 	assert_ne(ArmyTerrain.works_of(repo, Units.row(repo, def, s), s), "", "the militia holds the seat")
 	var whole := _works_factor(s, def)
-	assert_eq(int(whole.get("permille", -1)), 1000, "whole walls: the seat's works as they are")
-	assert_eq(int(whole["reason"]["params"]["integrity"]), 1000, "the reason names the walls' integrity")
+	assert_eq(whole.permille, 1000, "whole walls: the seat's works as they are")
+	assert_eq(int(whole.reason["params"]["integrity"]), 1000, "the reason names the walls' integrity")
 	# the militia is foot and archers: its factor lies between those of the two arms' rows
 	var foot := repo.army_town_defence["walls|infantry"].defend
 	var bows := repo.army_town_defence["walls|archers"].defend
 	s.siege.siege_to_write(f["id"])._bombarded(rec.engines_built, rec.engine_work, rec.engine_wear, 500, false)
-	var half := int(_works_factor(s, def)["permille"])
+	var half := _works_factor(s, def).permille
 	assert_between(half, ArmyTerrain.works_permille(foot, 500, true), ArmyTerrain.works_permille(bows, 500, true), "half the bonus")
 	s.siege.siege_to_write(f["id"])._bombarded(rec.engines_built, rec.engine_work, rec.engine_wear, 500, true)
-	var broken := int(_works_factor(s, def)["permille"])
+	var broken := _works_factor(s, def).permille
 	assert_between(broken, ArmyTerrain.works_permille(foot, 0, true), ArmyTerrain.works_permille(bows, 0, true), "a breach: none of it")
 	assert_lt(broken, half)
-	assert_true(_works_factor(s, f["code"]).is_empty(), "the attacker gets no works")
+	assert_null(_works_factor(s, f["code"]), "the attacker gets no works")

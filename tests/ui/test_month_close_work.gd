@@ -79,7 +79,7 @@ func test_an_open_council_tells_under_each_advice_who_gives_it_and_what_it_costs
 	await wait_until(func() -> bool: return last.is_visible_in_tree(), 3.0)
 	assert_eq(_kernel.priced, offers.size(), "each once")
 	for offer: OfferButton in offers:
-		var who := session.kernel.court.spokesman_for(String(offer.offer["seat"]))
+		var who := session.kernel.court.spokesman_for(offer.offer.seat)
 		assert_true(offer.under.is_visible_in_tree())
 		assert_true(offer.under.text.begins_with(Words.text(session.kernel.names, Msg.person(who))), offer.under.text)
 		for told in offer.get_tooltip().split("\n"):
@@ -98,7 +98,7 @@ func test_a_hint_prices_the_offer_again_once_the_state_has_moved() -> void:
 	var hint := offer.get_tooltip()
 	assert_eq(_kernel.priced, 1, "the state moved")
 	var had: float = session.kernel.state.realm.treasury
-	assert_true((session.run(&"try_execute", [offer.offer["request"]]) as OrderOutcome).ok)
+	assert_true((session.run(&"try_execute", [offer.offer.request]) as OrderOutcome).ok)
 	var took := roundi(had - session.kernel.state.realm.treasury)
 	if took > 0:
 		assert_string_contains(hint, "Costs %d gold" % took)

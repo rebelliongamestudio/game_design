@@ -94,34 +94,41 @@ static func _facts(repo: DataRepository, state: GameState) -> Array[Missive.Fact
 
 ## What the council says of the war, the Marshal of where they stand and the Spymaster of the time: a
 ## concern each (ConcernScanner._scan), with what its line names in `said`.
-static func _concerns(repo: DataRepository, state: GameState) -> Array:
+static func _concerns(repo: DataRepository, state: GameState) -> Array[Concern]:
 	var days := RevoltClock._days_left(repo, state)
 	var clock := "revolt_time" if days > int(repo.bal("revolt_first_warning_days")) else "revolt_time_short"
-	var field := __field(repo, state)
-	return [{"seat": EmptySeats.speaker(repo, state, __MARSHAL), "metric": "revolt_field", "told": field[0], "said": field[1],
-			"value": days, "severity": 1.0},
-		{"seat": EmptySeats.speaker(repo, state, __SPYMASTER), "metric": "revolt_time", "told": clock,
-			"said": {"day": last_day(repo, state)}, "value": days, "severity": 1.0}]
+	var field := __field(repo, state, Concern.new(EmptySeats.speaker(repo, state, __MARSHAL), "revolt_field", days, 0.0, 1.0))
+	var time := Concern.new(EmptySeats.speaker(repo, state, __SPYMASTER), "revolt_time", days, 0.0, 1.0, clock)
+	time.said = {"day": last_day(repo, state)}
+	return [field, time]
 
 
-## The Marshal's line and what it names, by what presses most.
-static func __field(repo: DataRepository, state: GameState) -> Array:
+## The Marshal's concern with its line and what that names, by what presses most.
+static func __field(repo: DataRepository, state: GameState, concern: Concern) -> Concern:
 	var capital := repo.capital_of(repo.resolve_realm("player_realm"))
+	var seat := state.realm.revolt.seat
 	if capital != null and __besieged(state, capital.code):
-		return ["revolt_capital", {"town": capital.code}]
-	if state.realm.revolt.seat != "" and Revolts._is_beaten(state) and not Revolts._seat_is_taken(repo, state, 0):
-		return ["revolt_beaten", {"town": state.realm.revolt.seat}]
+		return __told(concern, "revolt_capital", {"town": capital.code})
+	if seat != "" and Revolts._is_beaten(state) and not Revolts._seat_is_taken(repo, state, 0):
+		return __told(concern, "revolt_beaten", {"town": seat})
 	var last: Sighting = null
 	for ghost in __ghosts(state):
 		if last == null or ghost.day > last.day or (ghost.day == last.day and ghost.men > last.men):
 			last = ghost
 	if last == null:
-		return ["revolt_unseen", {"town": state.realm.revolt.seat}] if state.realm.revolt.seat != "" else ["revolt_unseen_anywhere", {}]
+		return __told(concern, "revolt_unseen", {"town": seat}) if seat != "" else __told(concern, "revolt_unseen_anywhere", {})
 	var count := 0
 	for ghost in __ghosts(state):
 		count += ghost.men
-	return ["revolt_seen", {"men": Msg.grouped(count),
-		"place": MapManors.place_label(repo, state, MapCoords.metres_to_pack(repo, Vector2i(last.x_m, last.y_m)))}]
+	var words := {"men": Msg.grouped(count),
+		"place": MapManors.place_label(repo, state, MapCoords.metres_to_pack(repo, Vector2i(last.x_m, last.y_m)))}
+	return __told(concern, "revolt_seen", words)
+
+
+static func __told(concern: Concern, line: String, words: Dictionary) -> Concern:
+	concern.told = line
+	concern.said = words
+	return concern
 
 
 ## Whether the rebels besiege `town`.
