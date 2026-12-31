@@ -255,8 +255,7 @@ func _resolve_phase(state: GameState, phase: String, in_parts := false) -> Progr
 			__work_day(state)
 		"MARCH_ORDERS_AND_ROUTE_SETUP":
 			ArmySystem.ensure(data, state)
-			for said: Dictionary in ArmyAttack.follow_day(data, state):
-				MissiveLog.add(data, state, OrderLetters.attack_ended(data, state, said))
+			ArmyAttack.follow_day(data, state)
 			BattleTaskSystem.track_day(data, state)
 			ArmyTasks.step_day(data, state)
 			var columns: Dictionary[String, DayColumn] = {}
@@ -285,9 +284,7 @@ func _resolve_phase(state: GameState, phase: String, in_parts := false) -> Progr
 					__thinkers = EnemyAi.thinkers(data, state),
 				func() -> bool: return __think_next(state),
 				func() -> void: HouseLevies.defend_day(data, state),
-				func() -> void:
-					for m in EnemyAi.warnings(data, state):
-						MissiveLog.add(data, state, m),
+				func() -> void: EnemyAi.tell_of_gathering(data, state),
 			], in_parts)
 		"SIGHTING_AND_INTEL_REFRESH":
 			BorderWatch.day(data, state)
@@ -313,8 +310,7 @@ func _resolve_phase(state: GameState, phase: String, in_parts := false) -> Progr
 			ArmyTraining.camp_day(data, state)
 			Sight.update(data, state)
 			TownMilitia.send_back(data, state, Sight.sightings(state))
-			for said in CampBurning.day_step(data, state):
-				MissiveLog.add(data, state, OrderLetters.camp_burning(data, state, said))
+			CampBurning.day_step(data, state)
 		"SUPPLY_AND_CONDUCT":
 			return __run_pieces([
 				func() -> void:
@@ -411,8 +407,7 @@ func _resolve_battles(state: GameState, in_parts := false) -> Progress:
 				return fought
 			if in_parts and state.day_resolution.battle_index < state.day_resolution.battle_ids.size():
 				return Progress.new(Progress.RUNNING)
-		for camp in CampSystem.work_substep(data, state, state.day_resolution.substep_count):
-			MissiveLog.add(data, state, OrderLetters.no_camp(data, state, camp))
+		CampSystem.work_substep(data, state, state.day_resolution.substep_count)
 		DayResolution.edit_of(state).end_substep()
 		if in_parts and state.day_resolution.substep_index < state.day_resolution.substep_count:
 			return Progress.new(Progress.RUNNING)
@@ -524,11 +519,6 @@ var takings: Array[RaidSystem.Taking] = []
 ## What the enemy's hosts did in the last day, as the letters heard it. Read by the tools that weigh a war
 ## (tools/balance) and by tests; never saved.
 var host_news: Array[HostNews] = []
-
-## The families that began to withhold dues in the month last settled
-## (HouseContract.settle_month), read by _settle_month after the tick has moved;
-## never saved.
-var began_withholding: Array[String] = []
 
 ## The steward's report on the month being settled, from its figures (__month_towns) to its
 ## filing (__month_concerns); null in the opening tick. Never saved.
@@ -673,8 +663,7 @@ func __month_towns(state: GameState) -> void:
 		steward_letter = MonthLetters.steward(data, state, state.tick)
 	# The houses that began to withhold are told in ONE letter, the opening
 	# tick's too: a house may open the reign ill-disposed.
-	if not began_withholding.is_empty():
-		MissiveLog.add(data, state, MonthLetters.dues_withheld(data, state, began_withholding))
+	HouseContract.tell_of_debts(data, state)
 
 
 func __month_houses(state: GameState, r: TickReport) -> void:
@@ -795,13 +784,12 @@ func _settle_economy(state: GameState, r: TickReport) -> void:
 ## The month's settlement: the tax of the crown's own manors to the lord's
 ## purse, the dues of every house of the realm to the crown's treasury
 ## (HouseContract.settle_month moves the houses' purses), the crown's share of
-## the other goods. Whole gold, from RealmEconomy's sums. Fills
-## `began_withholding` with the families that began to withhold this month.
+## the other goods. Whole gold, from RealmEconomy's sums.
 func __month_income(state: GameState, r: TickReport) -> void:
 	HouseContract.ensure(data, state)
 	var p := RealmEconomy.purses(data, state)
 	__month_split = p
-	began_withholding = HouseContract.settle_month(data, state, p.houses)
+	HouseContract.settle_month(data, state, p.houses)
 	# Two purses. The LORD's: the tax of the manors the player's house holds and
 	# the goods of the provinces it controls, in full.
 	_apply(r, state, "lord_gold", float(p.lord.tax + p.lord_uncounted), Msg.make("world.month.lord_tax"))

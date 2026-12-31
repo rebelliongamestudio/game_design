@@ -321,15 +321,13 @@ static func decide(repo: DataRepository, state: GameState, host_code: String) ->
 
 ## --- the warnings -----------------------------------------------
 
-## The letters the crown hears of the hosts TODAY, for TickEngine to file: the
-## border rumour (SightLetters.raid_rumour) of each wave, about the host that
-## opens it (Sight.rumoured_host). Today only, so it comes once a wave. The spy's count
+## Tells of the host that opens a wave, on the day the border hears of it
+## (HostGathers, Sight.rumoured_host). Today only, so it comes once a wave. The spy's count
 ## of a column near his point is SpySystem's (foe facts).
-static func warnings(repo: DataRepository, state: GameState) -> Array[Missive]:
+static func tell_of_gathering(repo: DataRepository, state: GameState) -> void:
 	var first := Sight.rumoured_host(repo, state)
-	if first == "":
-		return []
-	return [SightLetters.raid_rumour(repo, state, EnemyHost.home_m(repo, state, first))]
+	if first != "":
+		NewsBus.post(repo, state, HostGathers.of(first))
 
 
 ## --- engage and retreat ---------------------------------------------------

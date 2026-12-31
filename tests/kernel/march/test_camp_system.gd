@@ -69,11 +69,9 @@ func __camp() -> Regiment.Camp:
 	return s.force.regiments[code].camp_state
 
 
-func __steps(n: int) -> Array[CampSystem.Unpitched]:
-	var out: Array[CampSystem.Unpitched] = []
+func __steps(n: int) -> void:
 	for i in n:
-		out.append_array(CampSystem.work_substep(repo, s, STEPS))
-	return out
+		CampSystem.work_substep(repo, s, STEPS)
 
 
 ## The camps' share of one whole day.
@@ -239,13 +237,13 @@ func test_a_regiment_at_a_town_has_no_camp_and_loses_one_there() -> void:
 func test_a_camp_that_cannot_go_up_where_the_march_ended_is_told_once() -> void:
 	__put(code, __field(true))
 	CampSystem.pitch(s, code, false)
-	var failed := __steps(3)
-	assert_eq(failed.size(), 1)
-	assert_eq(failed[0].regiment, code)
-	assert_eq(Msg.key_of(failed[0].why), "order.refused.camp_too_steep")
+	var before := s.post.missives.size()
+	__steps(3)
+	assert_eq(s.post.missives.size(), before + 1)
 	assert_eq(__camp().phase, CampSystem.NONE)
-	var letter := OrderLetters.no_camp(repo, s, failed[0])
-	assert_eq(Msg.key_of(letter.title), "letter.title.no_camp")
+	var letter: Missive = s.post.missives.back()
+	assert_eq(letter.title, Msg.make("letter.title.no_camp", {"regiment": code}))
+	assert_eq(Msg.key_of((letter.facts[0] as Missive.Said).text), "order.refused.camp_too_steep")
 
 
 # --- Up and down ----------------------------------------------------------------------

@@ -47,7 +47,8 @@ func test_a_day_is_told_in_the_order_it_went() -> void:
 		{"kind": "siege_ours_taken", "host": "", "town": "u", "day": 5}])
 	outside.battles_over = [over]
 	outside.raids = [RaidBegun.of("H1", 1, "P", Vector2i.ZERO)]
-	outside.attacks_over = [Msg.make("news.army.attack_lost"), Msg.make(CampBurning.EMPTY)]
+	outside.attacks_over = [Msg.make("news.army.attack_lost")]
+	outside.camp_errands_over = [Msg.make(CampBurning.EMPTY)]
 	outside.rides = [CourierRide.Orders.new()]
 	outside.arrivals = ["a"]
 	outside.of_supply = [FedOnTheWay.of("a", "t", 5), LineBarred.of("a", "t"), LineOpenAgain.of("a", "t")]

@@ -10,9 +10,8 @@ static func of(day: int, outside: OutsideListener.Heard, works: Array[KernelEven
 	for news in outside.buildings_done:
 		out.append(KernelEvent.WorkFinished.new(news.cell, news.building))
 	out.append_array(works)
-	for said in outside.attacks_over:
-		if not CampBurning.is_end(said):   # the hunt after a foe ends as the day begins
-			out.append(KernelEvent.AttackEnded.new(said))
+	for said in outside.attacks_over:   # the hunt after a foe ends as the day begins
+		out.append(KernelEvent.AttackEnded.new(said))
 	for ride in outside.rides:
 		out.append(KernelEvent.OfCourier.new(ride))
 	for code in outside.arrivals:
@@ -27,9 +26,8 @@ static func of(day: int, outside: OutsideListener.Heard, works: Array[KernelEven
 			out.append(KernelEvent.RaidSpoils.new(raid.place, (raid as SpoilsPaid).spoils))
 		else:
 			out.append(KernelEvent.RaidBegan.new(raid.place))
-	for said in outside.attacks_over:
-		if CampBurning.is_end(said):   # a camp is burnt once the day's fighting is over
-			out.append(KernelEvent.AttackEnded.new(said))
+	for said in outside.camp_errands_over:   # a camp is burnt once the day's fighting is over
+		out.append(KernelEvent.AttackEnded.new(said))
 	for news in outside.of_supply:
 		out.append(__of_supply(news))
 	for news in outside.buildings_idle:

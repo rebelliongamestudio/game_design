@@ -42,15 +42,9 @@ static func refusal(repo: DataRepository, state: GameState, code: String, host: 
 	return Msg.ok()
 
 
-## Whether `said` is the end of such an errand (day_step).
-static func is_end(said: Dictionary) -> bool:
-	return said["key"] in [BURNT, EMPTY, BROKEN_OFF]
-
-
 ## The end of a day's fighting, before the hosts eat: every regiment on the errand burns the camp it stands at, waits or
-## is sent on, in code order. The ends as messages, one a regiment.
-static func day_step(repo: DataRepository, state: GameState) -> Array[Dictionary]:
-	var said: Array[Dictionary] = []
+## is sent on, in code order. Tells of each end (CampBurningOver), one a regiment.
+static func day_step(repo: DataRepository, state: GameState) -> void:
 	var codes: Array = state.force.regiments.keys()
 	codes.sort()
 	for code: String in codes:
@@ -60,9 +54,7 @@ static func day_step(repo: DataRepository, state: GameState) -> Array[Dictionary
 		var end := __end_of(repo, state, code, host)
 		if not end.is_empty():
 			__stop(repo, state, code)
-			said.append(end)
-			NewsBus.post(repo, state, AttackOver.of(end))
-	return said
+			NewsBus.post(repo, state, CampBurningOver.of(end))
 
 
 ## What the errand asks and what it brings, as the crown knows it, for the regiment `code` ("" for none chosen yet).

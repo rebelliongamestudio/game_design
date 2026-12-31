@@ -168,10 +168,10 @@ static func camp_burning(repo: DataRepository, state: GameState, said: Dictionar
 	return letter
 
 
-## A regiment's letter that it could make no camp where it came to stand, and why.
-static func no_camp(repo: DataRepository, state: GameState, unpitched: CampSystem.Unpitched) -> Missive:
-	var letter := __receipt(repo, state, unpitched.regiment, [unpitched.why])
-	letter.title = Msg.make("letter.title.no_camp", {"regiment": unpitched.regiment})
+## A regiment's letter that it could make no camp where it came to stand, and `why`.
+static func no_camp(repo: DataRepository, state: GameState, code: String, why: Dictionary) -> Missive:
+	var letter := __receipt(repo, state, code, [why])
+	letter.title = Msg.make("letter.title.no_camp", {"regiment": code})
 	letter.facts[0].label = Msg.make("letter.label.report")
 	return letter
 

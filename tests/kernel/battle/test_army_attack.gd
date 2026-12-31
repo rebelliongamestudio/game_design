@@ -83,7 +83,7 @@ func test_it_follows_the_foe_it_sees() -> void:
 	_attack()
 	var moved := home + Vector2i(8000, 8000)
 	_put(Regiment.edit_of(s, foe), moved)
-	assert_eq(ArmyAttack.follow_day(repo, s), [])
+	assert_eq(__ends(), [])
 	assert_eq(_dest(), moved)
 	assert_eq(ArmyAttack.foe_of(s, code), foe)
 
@@ -137,12 +137,12 @@ func test_it_ends_when_he_is_home() -> void:
 		_put(Regiment.edit_of(s, foe), there)
 		_attack()
 		Regiment.edit_of(s, foe).host = of
-		assert_eq(ArmyAttack.follow_day(repo, s), [], "a foe on his way home is still followed: " + of)
+		assert_eq(__ends(), [], "a foe on his way home is still followed: " + of)
 		_put(Regiment.edit_of(s, foe), EnemyHost.home_m(repo, s, host) + Vector2i(8800, 0))   # an outer place of its camp
 		Regiment.edit_of(s, foe).order = ArmySystem.ORDER_MARCH
-		assert_eq(ArmyAttack.follow_day(repo, s), [], "nor is he home while he marches through it: " + of)
+		assert_eq(__ends(), [], "nor is he home while he marches through it: " + of)
 		Regiment.edit_of(s, foe).order = ArmySystem.ORDER_GARRISON
-		assert_eq(ArmyAttack.follow_day(repo, s).map(func(m: Dictionary) -> String: return String(m["key"])), ["news.army.attack_foe_home"], of)
+		assert_eq(__ends(), ["news.army.attack_foe_home"], of)
 
 
 func test_any_other_order_ends_it() -> void:
@@ -183,3 +183,9 @@ func test_a_halt_behind_a_comrade_is_no_news_while_it_follows_the_foe() -> void:
 	assert_eq(ArmyMarch.arrival_headline(repo, s, code), "")
 	Regiment.edit_of(s, code).unset("follow_foe")
 	assert_eq(ArmyMarch.arrival_headline(repo, s, code)["key"], "news.army.halt_short")
+
+
+## How the attacks end that a day's step brings to their end, as they are told.
+func __ends() -> Array:
+	ArmyAttack.follow_day(repo, s)
+	return OutsideListener.of_the_day(s).attacks_over.map(func(m: Dictionary) -> String: return m["key"])

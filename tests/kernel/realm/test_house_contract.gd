@@ -95,7 +95,6 @@ func test_settling_moves_the_purses_and_writes_the_debt_down() -> void:
 	assert_eq(s.realm.houses["Harrow"].unpaid, m.withheld)
 	assert_eq(s.realm.houses["Harrow"].log[-1].kind, "dues")
 	assert_eq(s.realm.houses["Harrow"].memory, -59, "a month fades one point")
-	assert_true("Harrow" in tick.began_withholding)
 
 func test_a_read_never_seeds_a_house() -> void:
 	s.realm.houses.erase("Harrow")
@@ -177,8 +176,11 @@ func test_the_letter_waits_for_a_debt_worth_one() -> void:
 	month.withheld = least / 2
 	var told: Array = []
 	for at in 4:
-		told.append(HouseContract.settle_month(data, s, {"Harrow": month} as Dictionary[String, HouseContract.Month]))
-	assert_eq(told, [[], ["Harrow"], [], []])
+		s.tick += 1
+		HouseContract.settle_month(data, s, {"Harrow": month} as Dictionary[String, HouseContract.Month])
+		HouseContract.tell_of_debts(data, s)
+		told.append(_dues_letters().size())
+	assert_eq(told, [0, 1, 1, 1])
 	assert_eq(s.realm.houses["Harrow"].unpaid, least / 2 * 4)
 
 
@@ -357,8 +359,6 @@ func test_the_first_withholding_sends_one_letter() -> void:
 		HouseBook.edit_of(s, family).memory = -60
 	var tick := TickEngine.new(data)
 	tick._settle_month(s)
-	assert_eq(tick.began_withholding.size(), 2)
-	assert_true("Harrow" in tick.began_withholding and "Haldock" in tick.began_withholding)
 	var letters := _dues_letters()
 	assert_eq(letters.size(), 1)
 	assert_eq(letters[0].column, "truth")

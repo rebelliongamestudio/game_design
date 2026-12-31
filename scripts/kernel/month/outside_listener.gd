@@ -18,6 +18,7 @@ class Heard:
 	var sieges: Array[SiegeNews] = []   ## what happened at the towns
 	var raids: Array[RaidTold] = []   ## begun, and spoils paid
 	var attacks_over: Array[Dictionary] = []   ## how each ended, a message (AttackOver)
+	var camp_errands_over: Array[Dictionary] = []   ## the same (CampBurningOver)
 	var rides: Array[CourierRide] = []
 	var arrivals: Array[String] = []   ## the regiments that came to rest
 	var of_supply: Array[News] = []   ## FedOnTheWay, LineBarred and LineOpenAgain
@@ -37,6 +38,8 @@ static func of_the_day(state: GameState) -> Heard:
 			out.raids.append(news)
 		elif news is AttackOver:
 			out.attacks_over.append((news as AttackOver).said)
+		elif news is CampBurningOver:
+			out.camp_errands_over.append((news as CampBurningOver).said)
 		elif news is CourierTold:
 			out.rides.append((news as CourierTold).ride)
 		elif news is RegimentArrived:

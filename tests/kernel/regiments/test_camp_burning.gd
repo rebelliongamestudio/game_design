@@ -53,27 +53,29 @@ func __no_guard() -> void:
 		Play.place(repo, s, code, s.force.foes[HostRoad.lead_of(repo, s, main)].at(), ArmySystem.ORDER_STANDBY)
 
 
-func __keys(said: Array[Dictionary]) -> Array:
-	return said.map(func(m: Dictionary) -> String: return m["key"])
+## How the errands end that a day's step brings to their end, as they are told.
+func __ends() -> Array:
+	CampBurning.day_step(repo, s)
+	return OutsideListener.of_the_day(s).camp_errands_over.map(func(m: Dictionary) -> String: return m["key"])
 
 
 func test_it_burns_the_depot_on_the_day_it_stands_there_alone() -> void:
 	__no_guard()
 	__at_the_camp(3000)
-	assert_eq(__keys(CampBurning.day_step(repo, s)), [CampBurning.BURNT])
+	assert_eq(__ends(), [CampBurning.BURNT])
 	assert_eq([s.force.hosts[main].units, s.force.hosts[main].burnt_day], [0, s.absolute_day()])
 	assert_eq(s.force.regiments[ours].burn_camp, "")
-	assert_eq(CampBurning.day_step(repo, s), [] as Array[Dictionary])
+	assert_eq(__ends(), [])
 
 
 func test_not_while_the_guard_stands_there() -> void:
 	assert_eq(EnemyHost.regiments_of(s, guard).size(), 1)
 	__at_the_camp()
-	assert_eq(CampBurning.day_step(repo, s), [] as Array[Dictionary])
+	assert_eq(__ends(), [])
 	assert_eq(s.force.regiments[ours].burn_camp, main, "it waits")
 	assert_gt(s.force.hosts[main].units, 0)
 	Regiment.edit_of(s, EnemyHost.regiments_of(s, guard)[0]).tie.disengaging = 1
-	assert_eq(__keys(CampBurning.day_step(repo, s)), [CampBurning.BURNT], "a guard who falls back keeps nobody off")
+	assert_eq(__ends(), [CampBurning.BURNT], "a guard who falls back keeps nobody off")
 
 
 func test_nothing_comes_from_a_burnt_camp_to_the_host_in_the_field() -> void:
@@ -89,7 +91,7 @@ func test_nothing_comes_from_a_burnt_camp_to_the_host_in_the_field() -> void:
 
 func test_one_halted_short_of_it_is_sent_on() -> void:
 	__at_the_camp(int(repo.bal("camp_burn_reach_m")) + 4000)
-	assert_eq(CampBurning.day_step(repo, s), [] as Array[Dictionary])
+	assert_eq(__ends(), [])
 	var entry := s.force.regiments[ours]
 	assert_eq([entry.order, Vector2i(entry.dest_x_m, entry.dest_y_m), entry.burn_camp], [ArmySystem.ORDER_MARCH, camp, main])
 
@@ -139,10 +141,10 @@ func test_a_camp_another_burned_first_is_found_empty_and_one_that_falls_back_giv
 	__no_guard()
 	__at_the_camp()
 	__at_the_camp(2000, other)
-	assert_eq(__keys(CampBurning.day_step(repo, s)), [CampBurning.BURNT, CampBurning.EMPTY])
+	assert_eq(__ends(), [CampBurning.BURNT, CampBurning.EMPTY])
 	__at_the_camp(30000)
 	Regiment.edit_of(s, ours).tie.battle_retreat = true
-	assert_eq(__keys(CampBurning.day_step(repo, s)), [CampBurning.BROKEN_OFF])
+	assert_eq(__ends(), [CampBurning.BROKEN_OFF])
 	assert_eq(s.force.regiments[ours].burn_camp, "")
 
 
@@ -178,7 +180,7 @@ func test_the_order_rides_the_regiment_marches_and_the_letter_comes() -> void:
 	for i in 6:
 		if ended.is_empty():
 			Play.day(engine, s, true)
-			ended = engine.outside.attacks_over
+			ended = engine.outside.camp_errands_over
 	assert_eq(ended.map(func(m: Dictionary) -> String: return m["key"]), [CampBurning.BURNT])
 	assert_true(HostDepots.is_burnt(repo, s, main))
 	assert_eq(s.post.missives.filter(func(m: Missive) -> bool: return Msg.key_of(m.title) == "letter.title.camp_burnt").size(), 1)

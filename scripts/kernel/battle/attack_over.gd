@@ -1,6 +1,6 @@
 class_name AttackOver
 extends News
-## A regiment's order to attack a foe (ArmyAttack), or to burn his camp (CampBurning), has come to its end.
+## A regiment's order to attack a foe has come to its end (ArmyAttack.follow_day).
 
 var said: Dictionary = {}   ## how, a message
 
