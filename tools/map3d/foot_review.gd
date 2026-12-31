@@ -21,6 +21,7 @@ const RUN_FROM := 8.5    ## how far apart the fronts are when a charge breaks in
 const ROOM := 1.5        ## metres between two files, wide enough for a foe to go through
 const CLOSED := 1.2      ## the same in the closed formation
 const MEET := 1.2        ## metres between two men, along the road, when a blow lands
+const FPS := 30.0        ## frames a second of the film
 const LEAD := 2          ## frames a burst takes to be seen
 const ASIDE := 2.6       ## metres a clash with roads of its own is set off the middle, for both formations to stand in the picture after it
 const BLOW: Dictionary[String, int] = {"CHARGE": 9, "ADVANCE": 15, "LOW": 15, "ROOF": 15}
@@ -87,11 +88,14 @@ func _process(delta: float) -> void:
 		__next = _frames + WAIT
 		__pose(view, 0)
 	if _frames < __next:
+		RenderingServer.render_loop_enabled = true
 		__pose(view, 0)
 		return
 	__pose(view, __f)
 	__burst(view, __f)
-	RenderingServer.force_draw(false)  # a covered window is not drawn by macOS
+	# drawn here and by nobody else: a covered window is not drawn by macOS, and the sparks burn by the drawn frames' time
+	RenderingServer.render_loop_enabled = false
+	RenderingServer.force_draw(false, 1.0 / FPS)
 	get_viewport().get_texture().get_image().save_jpg("%s/%s_%04d.jpg" % [__into, __shots[__at][2], __f], 0.93)
 	__f += 1
 
@@ -243,7 +247,7 @@ func __burst(view: Map3DView, f: int) -> void:
 		__bursts.full_m = LookTables.number("map3d_impact_full_m")
 	__bursts.eye = view._ctx.cam.camera.global_position
 	for event in __events:
-		if event[0] - LEAD == f:
+		if event[2] != "" and event[0] - LEAD == f:
 			var piece := __pieces[0]
 			var h := piece.build.height_m * __k
 			var at := piece.build.node.global_transform * (event[1] as Vector3)

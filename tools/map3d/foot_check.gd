@@ -11,6 +11,7 @@ extends SceneTree
 const FootMan := preload("res://tools/map3d/foot_man.gd")
 const FootClash := preload("res://tools/map3d/foot_clash.gd")
 const Road := preload("res://tools/map3d/foot_road.gd")
+const LOWEST := 0.02   ## metres the ball of a foot that is down is over the ground (its bone)
 const DOWN := 0.02     ## metres over the lowest a foot comes to within which it is down
 const SLIP := 0.012    ## metres a frame from which it is said to slide; a man walks at 0.044
 
@@ -58,7 +59,7 @@ func __look(man: FootMan, by: Dictionary[String, Array]) -> void:
 				by[key] = [0, 0, 0.0, "", 0, 0.0]
 			var row := by[key]
 			for s in 2:
-				if maxf(now[s].y, was[s].y) > FootClash.LOWEST + DOWN:
+				if maxf(now[s].y, was[s].y) > LOWEST + DOWN:
 					continue
 				var slip := Vector2(now[s].x - was[s].x, now[s].z - was[s].z).length()
 				row[0] += 1

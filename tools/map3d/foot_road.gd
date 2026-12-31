@@ -11,8 +11,6 @@ const BENDS: Dictionary[String, float] = {"CHARGE": 2.0}  ## degrees a frame his
 const BEND := 2.2       ## the same of the others
 const AHEAD := 1.8      ## metres ahead he looks at the line he is to go along
 const EASE := 8         ## frames he takes to get into his step, and out of it
-const FLUNG := Vector2i(14, 26)  ## the frames of a fall in which he is thrown back off the other
-const HOP := 0.16       ## metres he is off the ground in it
 const PIVOT_FROM := 14.0  ## degrees from which he turns on the spot before he sets off
 const STRETCH := 0.12   ## the most his step is made longer or shorter, for him to come out on the right foot
 
@@ -33,7 +31,6 @@ var track := PackedVector2Array()
 var looks := PackedFloat32Array()
 var shown: Array[Array] = []  ## frame -> [clip, frame in it, frames it is blended in over] or, turning, [clip, share, blend, udeg]
 var begins: Array[int] = []   ## frame -> the frame its clip was begun on
-var height: Dictionary[int, float] = {}  ## frame -> metres he is off the ground
 var staggers: Dictionary[int, int] = {}  ## the frame a clip is begun on -> the frame he is hit and staggers from
 var phase := 0.0         ## the share of MARCH a pivot is entered and left on
 var feet: Dictionary[int, Array] = {}  ## frame -> where his feet are, if not where the clip has them (settle)
@@ -60,10 +57,7 @@ func mark() -> Array:
 
 
 func back(to: Array) -> void:
-	shown.resize(to[0])
-	begins.resize(to[0])
-	track.resize(to[0])
-	looks.resize(to[0])
+	cut(to[0])
 	at = to[1]
 	yaw = to[2]
 
@@ -95,61 +89,53 @@ func hold(f: int) -> void:
 		put(what, false)
 
 
-## Does `clip` once at `tempo`; for a hit-stop he stands `held` frames in its frame `at_frame`.
-func once(clip: String, tempo := 1.0, blend := 4, at_frame := -1, held := 0) -> void:
-	var n := int(ceilf(frames(clip) / tempo))
-	for i in n + 1:
+## Does `clip` once at `tempo`.
+func once(clip: String, tempo := 1.0, blend := 4) -> void:
+	for i in int(ceilf(frames(clip) / tempo)) + 1:
 		put([clip, minf(i * tempo, frames(clip)), blend], i == 0)
-		if i == at_frame:
-			for k in held:
-				put([clip, minf(i * tempo, frames(clip)), blend], false)
 
 
-## Runs into a man and is thrown off him in `clip`: he goes on as in a run up to its frame `met`, stands `held` frames in the
-## blow, and between the frames FLUNG.x and FLUNG.y is thrown `far`, a little off the ground, and turned `by` degrees.
-func thrown(clip: String, met: int, held: int, by: float, far: Vector2) -> void:
-	var from := yaw
-	var flown := 0.0
+## Runs into a man in `clip`: he goes on as in a run up to its frame `met`, and stands `held` frames jammed on the other
+## at its end.
+func crash(clip: String, met: int, held: int) -> void:
 	for t in frames(clip) + 1:
 		put([clip, float(t), 0], t == 0)
 		if t < met:
 			at += turned(steps["CHARGE"].pace)
-		if t == met:
-			for k in held:
-				put([clip, float(t), 0], false)
-		var share := clampf(float(t - FLUNG.x) / float(FLUNG.y - FLUNG.x), 0.0, 1.0)
-		if share > 0.0 and share < 1.0:
-			height[now()] = HOP * 4.0 * share * (1.0 - share)
-		share = 1.0 - (1.0 - share) * (1.0 - share)  # fast off, spent as he lands
-		yaw = from + by * share
-		at += far * (share - flown)
-		flown = share
+	hold(now() + held)
 
 
-## Is run into in `clip`, `held` frames in the blow on its frame `met`, and staggers `far` back from it, a foot after the
-## other (Legs.stagger).
-func struck(clip: String, met: int, held: int, far: Vector2) -> void:
+## Is driven `far` back in `clip`, a foot after the other (Legs.stagger), and turned `by` degrees in it.
+func reel(clip: String, far: Vector2, by: float) -> void:
 	var from := at
+	var looked := yaw
 	var first := now()
-	once(clip, 1.0, 3, met, held)
-	var hit := first + met + held
-	for f in range(hit, now()):
-		track[f] = from + far * smoothstep(0.0, 1.0, minf(float(f - hit) / Legs.STAGGER, 1.0))
+	once(clip, 1.0, 3)
+	for f in range(first, now()):
+		var share := smoothstep(0.0, 1.0, minf(float(f - first) / Legs.STAGGER, 1.0))
+		track[f] = from + far * share
+		looks[f] = looked + by * share
 	at = from + far
-	staggers[first] = hit
+	yaw = looked + by
+	staggers[first] = first
 
 
-## Goes his own way in `clip` once, on each frame as fast as `rate` says of the frame: what meets him slows him, his feet
-## with him.
-func through(clip: String, rate: Callable) -> void:
+## One stride of `gait` with what `clip` does in it. `to` says of a frame where he makes for, `rate` how fast he is on it, to
+## the clip's own pace: whatever slows him slows his feet with him. Returns the frames on which he is at each of `marks`.
+func stride(clip: String, gait: String, to: Callable, rate: Callable, marks: Array[float] = [], blend := 2) -> Array[int]:
+	var out: Array[int] = []
 	var t := 0.0
-	var i := 0
-	while t < frames(clip):
-		put([clip, t, 0], i == 0)
-		var much := minf(rate.call(i), frames(clip) - t)
-		at += turned(steps["CHARGE"].pace * much)
-		t += maxf(much, 0.0)
-		i += 1
+	var last := float(steps[gait].frames)
+	var begun := now()
+	while t < last - 0.01 and now() < begun + 200:
+		if out.size() < marks.size() and t >= marks[out.size()]:
+			out.append(now())
+		put([clip, t, blend], now() == begun)
+		var much := minf(rate.call(t), last - t)
+		if much > 0.0:
+			__goes(gait, to.call(now()), true, much)
+		t += much
+	return out
 
 
 func turned(v: Vector2) -> Vector2:
@@ -177,8 +163,9 @@ func pivot(to: float, haste := 1.0) -> void:
 
 ## Walks (or runs) in `clip` to `to`, along the line that goes there straight up or down the field if `line`, and comes
 ## there on the frame `ends` of it (below 0: on whatever it is). He sets off on the foot that fits how he stands.
+## `sharp`: just on `ends`, even if his first step is not the one his feet are ready for.
 ## `quick`: the share of the clip's own pace at the start, on the way and at the end, eased over EASE frames.
-func go(clip: String, to: Vector2, ends := -1.0, quick := Vector3(0.0, 1.0, 0.3), blend := 6, line := false) -> void:
+func go(clip: String, to: Vector2, ends := -1.0, quick := Vector3(0.0, 1.0, 0.3), blend := 6, line := false, sharp := false) -> void:
 	var step := steps[clip]
 	var total := __way(clip, to, line) / step.pace.length()
 	if total < 0.5:
@@ -187,6 +174,15 @@ func go(clip: String, to: Vector2, ends := -1.0, quick := Vector3(0.0, 1.0, 0.3)
 	var t := 0.0
 	if shown.is_empty():
 		t = fposmod(ends - total, step.frames)
+	elif sharp:
+		var costs := __costs(clip)
+		var least := INF
+		for from in step.frames:
+			var strides := maxf(total + wrapf(ends - from - total, -step.frames / 2.0, step.frames / 2.0), 1.0)
+			if costs[from] < least and absf(log(total / strides)) < log(1.0 + STRETCH):
+				least = costs[from]
+				n = strides
+				t = from
 	else:
 		var off := INF
 		for from in __fits(clip):
@@ -244,25 +240,33 @@ func __way(clip: String, to: Vector2, line: bool) -> float:
 	return out
 
 
-## The frames of the walk `clip` whose feet are as his are now, the best of them first.
+## The frames of the walk `clip` whose feet are as his are now.
 func __fits(clip: String) -> Array[float]:
+	var cost := __costs(clip)
+	var best := INF
+	for c in cost:
+		best = minf(best, c)
+	var out: Array[float] = []
+	for f in cost.size():
+		if cost[f] < maxf(best * 1.2, 0.1):
+			out.append(f)
+	return out
+
+
+## How far his feet are now from where each frame of the walk `clip` has them, and from how they move there.
+func __costs(clip: String) -> PackedFloat32Array:
 	var last := toes_of(shown[-1])
 	var before := toes_of(shown[maxi(now() - 2, begins[-1])])
 	var walks := steps.has(shown[-1][0])
 	var step := steps[clip]
-	var cost: Array[Vector2] = []
+	var out := PackedFloat32Array()
 	for f in step.frames:
 		var sum := 0.0
 		for s in 2:
 			sum += last[s].distance_squared_to(step.toes[s][f])
 			if walks:
 				sum += 6.0 * (last[s] - before[s]).distance_squared_to(step.toes[s][f] - step.toes[s][posmod(f - 1, step.frames)])
-		cost.append(Vector2(sqrt(sum), f))
-	cost.sort()
-	var out: Array[float] = []
-	for c in cost:
-		if c.x < maxf(cost[0].x * 1.2, 0.1):
-			out.append(c.y)
+		out.append(sqrt(sum))
 	return out
 
 
@@ -314,7 +318,7 @@ var __left: Array = []
 
 
 func __place(f: int) -> void:
-	fig.position = Vector3(track[f].x, height.get(f, 0.0), track[f].y)
+	fig.position = Vector3(track[f].x, 0.0, track[f].y)
 	fig.rotation.y = deg_to_rad(looks[f])
 
 
