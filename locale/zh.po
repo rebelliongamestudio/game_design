@@ -2234,7 +2234,7 @@ msgid "card.spy.days"
 msgstr "在途中，约{days_as_days}后到达"
 
 msgid "card.store.buys_at"
-msgstr "高于市价 {pct}%"
+msgstr "比本省市价高 {pct}%"
 
 msgid "card.store.crown"
 msgstr "王室所有"
@@ -5309,10 +5309,10 @@ msgid "council.template.pitch_build_road.any.0.text"
 msgstr "道路假以时日自会回本。{tradeoff}"
 
 msgid "council.template.pitch_buy_grain.any.0.text"
-msgstr "外头有粮可买，只是这法子贵：经纪要在价钱上再加一份自己的。{tradeoff}"
+msgstr "市面上有粮可买，只是这法子贵：经纪要在价钱上再加一份自己的。{tradeoff}"
 
 msgid "council.template.pitch_buy_grain_bond.any.0.text"
-msgstr "陛下，外头有粮可买，只是这法子贵，花的又是约定要的金子。{tradeoff}"
+msgstr "陛下，市面上有粮可买，只是这法子贵，花的又是约定要的金子。{tradeoff}"
 
 msgid "council.template.pitch_charter_guilds.any.0.text"
 msgstr "行会想要一张特许状。给他们吧。{tradeoff}"
@@ -16966,19 +16966,19 @@ msgid "data.ledger_action.builds.governor_set.0.label"
 msgstr "交给"
 
 msgid "data.ledger_action.civil_goods.goods_buy.0.label"
-msgstr "为王室买入 {gold} 金的民用物资"
+msgstr "为王室买入 {goods_as_civil_carts}民用物资"
 
 msgid "data.ledger_action.civil_goods.goods_give.0.label"
-msgstr "把{house}家族的 {gold} 金民用物资分给百姓"
+msgstr "把{house}家族的 {goods_as_civil_carts}民用物资分给百姓"
 
 msgid "data.ledger_action.civil_goods.goods_sell.0.label"
-msgstr "卖出王室的 {gold} 金民用物资"
+msgstr "卖出王室的 {goods_as_civil_carts}民用物资"
 
 msgid "data.ledger_action.civil_goods.goods_sell.1.label"
-msgstr "卖出王室的 {gold} 金民用物资"
+msgstr "卖出王室的 {goods_as_civil_carts}民用物资"
 
 msgid "data.ledger_action.civil_goods.goods_sell.2.label"
-msgstr "卖出{house}家族的 {gold} 金民用物资"
+msgstr "卖出{house}家族的 {goods_as_civil_carts}民用物资"
 
 msgid "data.ledger_action.converts_out.governor_set.0.label"
 msgstr "交给"
@@ -17014,10 +17014,10 @@ msgid "data.ledger_action.manor.manor_focus.0.label"
 msgstr "在地图上显示以便更改产业…"
 
 msgid "data.ledger_action.market.goods_buy.0.label"
-msgstr "在此为王室买入 {gold} 金的民用物资"
+msgstr "在此为王室买入 {goods_as_civil_carts}民用物资"
 
 msgid "data.ledger_action.market.goods_buy.1.label"
-msgstr "在此为王室买入 {gold} 金的战略物资"
+msgstr "在此为王室买入 {goods_as_strategic_carts}战略物资"
 
 msgid "data.ledger_action.province.spy_send.0.label"
 msgstr "在地图上显示以便派出密探…"
@@ -17032,10 +17032,10 @@ msgid "data.ledger_action.routes.ledger_audit.0.label"
 msgstr "查贸易过路税的账"
 
 msgid "data.ledger_action.strategic_goods.goods_buy.0.label"
-msgstr "为王室买入 {gold} 金的战略物资"
+msgstr "为王室买入 {goods_as_strategic_carts}战略物资"
 
 msgid "data.ledger_action.strategic_goods.goods_sell.0.label"
-msgstr "卖出王室的 {gold} 金战略物资"
+msgstr "卖出王室的 {goods_as_strategic_carts}战略物资"
 
 msgid "data.ledger_action.supplies_out.governor_set.0.label"
 msgstr "交给"
@@ -17044,13 +17044,13 @@ msgid "data.ledger_action.supplies_out.ledger_audit.0.label"
 msgstr "查补给线的账"
 
 msgid "data.ledger_action.town.goods_give.0.label"
-msgstr "把{house}家族的 {gold} 金民用物资送进{town}的军需仓"
+msgstr "把{house}家族的 {goods_as_civil_carts}民用物资送进{town}的军需仓"
 
 msgid "data.ledger_action.town.spy_send.0.label"
 msgstr "在地图上显示以便派出密探…"
 
 msgid "data.ledger_action.trade_gold.goods_buy.0.label"
-msgstr "为王室买入 {gold} 金的民用物资"
+msgstr "为王室买入 {goods_as_civil_carts}民用物资"
 
 msgid "data.ledger_action.trade_route.trade_route_set.0.hint"
 msgstr "停收这条商路的过路税。该国邦交下降，行会会长对王室的好感也降低。"
@@ -20322,6 +20322,9 @@ msgstr "{dev_axis}"
 msgid "dev.number.law"
 msgstr "全国通行"
 
+msgid "dev.number.market_hands"
+msgstr "战略物资上的人手，1000 为平常"
+
 msgid "dev.number.market_price"
 msgstr "{Pool}价格，1000 为基价"
 
@@ -20523,17 +20526,20 @@ msgstr "跟着他的人太少，他只好退了一步"
 msgid "faction.reason.went_over"
 msgstr "如今站到另一派那边去了"
 
+msgid "goods.buy.quote"
+msgstr "{where}每车 {price} 金，共 {total} 金。"
+
 msgid "goods.factor.barns_empty"
-msgstr "经纪现在用 {price} 金买 100 金的{pool}物资：你先前卖给他的货，他已经全部转手。卖给他的越多，他出价越低。他每月转手 {month} 金的货。"
+msgstr "经纪如今{where}以每车 {price} 金收{pool}物资：你先前卖给他的货，他已经全部转手。卖给他的越多，他出价越低。他每月转手 {month}。"
 
 msgid "goods.factor.barns_fill"
-msgstr "经纪现在只用 {price} 金买 100 金的{pool}物资，而不是 {full} 金：你先前卖给他的货，还有 {held} 金的压在他仓里。他每月转手 {month} 金的货。"
+msgstr "经纪如今{where}以每车 {price} 金收{pool}物资，而不是 {full} 金：你先前卖给他的货，还有 {held}压在他仓里。他每月转手 {month}。"
 
 msgid "goods.factor.barns_full"
-msgstr "经纪不再收{pool}物资：他的仓满了，你卖给他的货还压着 {held} 金的。他每月转手 {month} 金的货。"
+msgstr "经纪不再收{pool}物资：他的仓满了，你卖给他的货还压着 {held}。他每月转手 {month}。"
 
 msgid "goods.factor.buildings"
-msgstr "其中 {more} 金的生意，是你的粮仓、市场和港口带来的。"
+msgstr "其中 {more}的生意，是你的粮仓、市场和港口带来的。"
 
 msgid "goods.factor.no_buildings"
 msgstr "在你的土地上建粮仓、市场或港口，他每月就能转手更多。"
@@ -20566,7 +20572,13 @@ msgid "goods.give.people"
 msgstr "送出去的货，按能卖的价钱算人情：民心 {points_tenths}。{why}"
 
 msgid "goods.give.town"
-msgstr "经纪把它换成价值 {gold} 金的军需。{why}"
+msgstr "经纪按当地今天的军需价，把它换成 {goods_as_strategic_carts}军需。{why}"
+
+msgid "goods.market.province"
+msgstr "在{province}"
+
+msgid "goods.market.realm"
+msgstr "在王国各市场"
 
 msgid "goods.pool.civil"
 msgstr "民用"
@@ -22386,6 +22398,9 @@ msgstr "由{town}就地供给"
 
 msgid "letter.marshal.front"
 msgstr "{regiments}的补给城镇落在了他们前头，车队已停。请在他们后方另选一座城镇。"
+
+msgid "letter.marshal.gear_short"
+msgstr "军中损耗的军械还缺 {goods_as_strategic_carts}没能补上，士兵操练生疏了。"
 
 msgid "letter.marshal.hungry"
 msgstr "{regiments}的补给已不足 {days_as_days}，士气已经在一天天往下掉。"
@@ -24438,16 +24453,13 @@ msgid "order.refused.give_town_besieged"
 msgstr "{town}正被围困，车队进不去"
 
 msgid "order.refused.goods_factor_full"
-msgstr "经纪的仓里只放得下 {room} 金的{pool}物资了。他每月转手 {month} 金的货。"
+msgstr "经纪的仓里只放得下 {room}{pool}物资了。他每月转手 {month}。"
 
 msgid "order.refused.goods_no_gold"
-msgstr "付不起 {gold} 金的{pool}物资（连经纪的佣金共 {price}）"
-
-msgid "order.refused.goods_no_gold_market"
-msgstr "在{market}的市场付不起 {gold} 金的{pool}物资（{price} 金）"
+msgstr "{where}付不起 {goods}{pool}物资：要 {price} 金，每车 {cart} 金"
 
 msgid "order.refused.goods_stock_low"
-msgstr "王室的{pool}物资储备只有价值 {have} 金的货物"
+msgstr "王室的{pool}物资储备只有 {have}"
 
 msgid "order.refused.governor_not_councillor"
 msgstr "只有议会大臣才能掌管{flow}"
@@ -24504,7 +24516,7 @@ msgid "order.refused.loan_short"
 msgstr "偿还此借款需 {gold} 金，超过国库所有"
 
 msgid "order.refused.lord_goods_low"
-msgstr "{house}家族的仓里只有 {have} 金的{pool}物资"
+msgstr "{house}家族的仓里只有 {have}{pool}物资"
 
 msgid "order.refused.manor_abroad_not_touching"
 msgstr "{Manor}位于境外，且不与王国边境相接"
@@ -24542,6 +24554,12 @@ msgstr "{house}家族不肯出让{manor}：那会使它失去{province}，而它
 msgid "order.refused.march_rides"
 msgstr "给{regiment}的行军令已在途中，约{days_as_days}后送到。"
 
+msgid "order.refused.market_cut_off"
+msgstr "{province}的首府被围或已被武力占据，货物运不进也运不出"
+
+msgid "order.refused.market_keeps"
+msgstr "{where}只有 {left}{pool}物资出售：市场要给百姓留够一个月的用度。"
+
 msgid "order.refused.no_camp"
 msgstr "{regiment}没有兵营"
 
@@ -24550,6 +24568,9 @@ msgstr "眼下不能请这个人出任{seat_lower}"
 
 msgid "order.refused.no_debate"
 msgstr "议会中没有等你裁决的争执"
+
+msgid "order.refused.no_province_market"
+msgstr "王国在{province}没有市场"
 
 msgid "order.refused.no_such_company"
 msgstr "没有这个佣兵团"
@@ -24667,9 +24688,6 @@ msgstr "你在{province}没有庄园能建{building}：要在你控制的省里�
 
 msgid "order.refused.no_site"
 msgstr "你现在没有庄园能建{building}：要在你控制的省里，是产粮的地，有空位，而且还没有{building}"
-
-msgid "order.refused.no_realm_market"
-msgstr "王国没有编号为 {market_id} 的市场"
 
 msgid "order.refused.no_regiment"
 msgstr "没有这个军团：{code}"
@@ -25467,10 +25485,10 @@ msgid "order.tradeoff.charter_guilds"
 msgstr "百工逐月兴旺；行会会盯着总管的账。"
 
 msgid "order.tradeoff.dear_grain"
-msgstr "粮仓进 {goods_as_civil_carts}民用物资。{what}"
+msgstr "粮仓{where}以每车 {price} 金进 {goods_as_civil_carts}民用物资。{what}"
 
 msgid "order.tradeoff.dear_grain_bond"
-msgstr "粮仓进 {goods_as_civil_carts}民用物资。{what}到约定到期时国库只剩 {purse} 金，而约定要的是 {line}。"
+msgstr "粮仓{where}以每车 {price} 金进 {goods_as_civil_carts}民用物资。{what}到约定到期时国库只剩 {purse} 金，而约定要的是 {line}。"
 
 msgid "order.tradeoff.ease_tax"
 msgstr "损失收入；安抚村庄最快。"
@@ -25494,7 +25512,7 @@ msgid "order.tradeoff.gentle_justice"
 msgstr "百姓松一口气；胆大的会更胆大。"
 
 msgid "order.tradeoff.give_to_people"
-msgstr "从你自己的仓里拨 {goods} 金的货给村子。{what}"
+msgstr "从你自己的仓里拨 {goods_as_civil_carts}货给村子。{what}"
 
 msgid "order.tradeoff.grain_ration"
 msgstr "宫里每月少用 {saved_as_civil_cost}民用物资，从 {now_as_civil_cost}减到 {then_as_civil_cost}；村庄会有怨言。"
@@ -25788,14 +25806,11 @@ msgstr "有人上书相求，王室让步了"
 msgid "outcome.faction.price"
 msgstr "{character}的价钱"
 
-msgid "outcome.goods.at_market"
-msgstr "（在{town}的市场）"
-
 msgid "outcome.goods.bought"
-msgstr "买入 {gold} 金的{pool}物资{market}"
+msgstr "{where}以每车 {price} 金买入 {goods}{pool}物资"
 
 msgid "outcome.goods.given"
-msgstr "送出你自己 {gold} 金的货"
+msgstr "送出你自己的 {goods}货"
 
 msgid "outcome.goods.in"
 msgstr "买入{pool}物资"
@@ -25807,7 +25822,7 @@ msgid "outcome.goods.people_fed"
 msgstr "领主向百姓开了自己的仓"
 
 msgid "outcome.goods.sold"
-msgstr "卖出 {gold} 金的{pool}物资{market}"
+msgstr "{where}以每车 {price} 金卖出 {goods}{pool}物资"
 
 msgid "outcome.goods.town_stocked"
 msgstr "领主用自己的货为{town}添置军需"
@@ -29978,6 +29993,15 @@ msgstr "储备不能低于零"
 
 msgid "world.month.harvest"
 msgstr "收成入仓"
+
+msgid "world.month.gear_bought"
+msgstr "买入 {goods_as_strategic_carts}战略物资，补齐军中损耗的军械"
+
+msgid "world.month.gear_short"
+msgstr "损耗的军械没能补齐，还缺 {goods_as_strategic_carts}：士兵操练生疏了"
+
+msgid "world.month.gear_stores"
+msgstr "用库存补齐军中损耗的军械"
 
 msgid "world.month.hazard"
 msgstr "{hazard}"

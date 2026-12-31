@@ -131,7 +131,7 @@ func test_an_order_names_what_it_spends_and_its_fee() -> void:
 	var gold := int(buy.params_on("type:civil_goods")["gold"])
 	var fee := int(OrderCost.gold_of(data, buy.action_code))
 	var text := Words.text(NameAnswers.of(data, s), buy.line_on(data, "type:civil_goods"))
-	assert_string_contains(text, "%d gold of civil goods" % gold)
+	assert_string_contains(text, "%s carts of civil goods" % Carts.stored(gold, "civil", data))
 	assert_string_contains(text, "+%d fee" % fee)
 	for a in Ledger.actions_for(data, "regiment:r7"):
 		assert_false(Words.text(NameAnswers.of(data, s), a.line_on(data, "regiment:r7")).contains("{"), "no placeholder left")

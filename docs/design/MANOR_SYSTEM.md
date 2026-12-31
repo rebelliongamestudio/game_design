@@ -48,7 +48,7 @@ The chief good adds nothing to the tax.
 
 ### A province's road
 
-The king can build one road in each province of the realm (`BUILD_ECONOMIC` with `project=road`). With it the crown's own manors there pay more tax (`road_tax_bonus`); other houses' manors pay as before.
+The king can build one road in each province of the realm (`BUILD_ECONOMIC` with `project=road`). With it the crown's own manors there pay more tax (`road_tax_bonus`); other houses' manors pay as before. It also carries more goods between the province's market and its neighbours' ([`ECONOMY_SYSTEM.md`](ECONOMY_SYSTEM.md) §13).
 
 - It is paid from the king's own purse, where the tax of his manors goes, and costs a fixed number of months of what it will bring (`road_payback_months`), so it pays for itself as fast in a poor province as in a rich one.
 - It is refused where it would bring nothing, and where a road stands.

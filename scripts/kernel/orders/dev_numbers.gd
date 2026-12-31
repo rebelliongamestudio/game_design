@@ -8,8 +8,8 @@ extends RefCounted
 ## A number is named by a path. Those of data/realm/world_schema.csv keep its paths (WorldLedger); the
 ## others are `development.<realm>.<axis>`, `house.<family>.purse|memory`,
 ## `regiment.<code>.morale|training|supplies|men`, `law.<code>` and, for a province that has a market,
-## `market.<province>.civil_stock|strategic_stock|civil_price|strategic_price`: a stock in units, a price per mille of
-## the base price.
+## `market.<province>.civil_stock|strategic_stock|civil_price|strategic_price|hands`: a stock in units, a price per
+## mille of the base price, the hands per mille of those at rest.
 
 const REALM := "realm"
 const PROVINCE := "province"
@@ -173,22 +173,24 @@ static func __of_realm(repo: DataRepository, state: GameState, code: String) -> 
 	return out
 
 
-## A market's two stocks, each up to what lies there if that is more, and its two prices, within what a market asks.
+## A market's two stocks, each up to what lies there if that is more, its two prices, within what a market asks, and
+## its hands, within the fewest and the most.
 static func __of_market(repo: DataRepository, state: GameState, code: String) -> Array[Figure]:
 	var market: ProvinceMarket = state.market.provinces.get(code)
 	if market == null:
 		return []
 	var out: Array[Figure] = []
 	var path := "%s.%s." % [__MARKET, code]
-	var people := RealmEconomy.people_of(repo, state, code)
 	for pool: String in GoodWorth.POOLS:
-		var stock := market.stock(pool)
+		var stock := market.shelf(pool).stock
 		var label := Msg.make("dev.number.market_stock", {"pool": pool, "cart": GoodsFigure.units_a_cart(pool, repo)})
 		out.append(Figure.of(path + pool + "_stock", label, stock, 0,
-			maxi(__STOCK_MONTHS_MOST * MarketPrice.need(repo, people, pool), stock)))
+			maxi(__STOCK_MONTHS_MOST * ProvinceMarkets.need_of(repo, state, code, pool), stock)))
 	for pool: String in GoodWorth.POOLS:
-		out.append(Figure.of(path + pool + "_price", Msg.make("dev.number.market_price", {"pool": pool}), market.price(pool),
+		out.append(Figure.of(path + pool + "_price", Msg.make("dev.number.market_price", {"pool": pool}), market.shelf(pool).price,
 			repo.bal("market_price_floor"), repo.bal("market_price_ceiling")))
+	out.append(Figure.of(path + "hands", Msg.make("dev.number.market_hands"), market.hands,
+		repo.bal("market_hands_least"), repo.bal("market_hands_most")))
 	return out
 
 
@@ -266,14 +268,17 @@ static func __set_house(repo: DataRepository, state: GameState, family: String, 
 	HouseContract.log_line(repo, state, family, HouseBook.AID, delta, why)
 
 
-## `name` is `<pool>_stock` or `<pool>_price`.
+## `name` is `<pool>_stock`, `<pool>_price` or `hands`.
 static func __set_market(state: GameState, code: String, name: String, to: int) -> void:
 	var market := state.market.market_to_write(code)
-	var pool := name.get_slice("_", 0)
+	if name == "hands":
+		market.hands = to
+		return
+	var shelf := market.shelf(name.get_slice("_", 0))
 	if name.ends_with("_stock"):
-		market.set_stock(pool, to)
+		shelf.stock = to
 	else:
-		market.set_price(pool, to)
+		shelf.price = to
 
 
 static func __set_regiment(repo: DataRepository, state: GameState, code: String, name: String, to: int, why: Dictionary) -> Dictionary:

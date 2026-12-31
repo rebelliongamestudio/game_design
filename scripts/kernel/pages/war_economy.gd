@@ -1,8 +1,9 @@
 class_name WarEconomy
 extends RefCounted
 ## The war economy on the WAR ROOM's sheet: the markets and their food price, and the
-## pack's trade flows laid on the road network; its works are TownOutput's. Public,
-## static facts of the pack; pure; kept on the repository, as MapEconomy's are.
+## pack's trade flows laid on the road network; its works are TownOutput's. Public and
+## static; pure. The flows are facts of the pack, kept on the repository, as
+## MapEconomy's are; the food price of a market of the realm is the reign's.
 
 
 ## The pack's markets at their centre towns, ids in numeric order.
@@ -26,10 +27,14 @@ static func market_of_town(repo: DataRepository, burg: String) -> String:
 	return ""
 
 
-## The market's food price against the catalogue, per mille: stock-weighted
-## over its food-tagged goods, the catalogue being the one
-## MarketSystem.basket_price_permille weighs a pool against. 1000 when it holds no food.
-static func food_price_permille(repo: DataRepository, market_id: String) -> int:
+## The food price of the market `market_id` against the goods' base prices (goods_economy.csv), per mille. A market
+## town in a province with a market of ours (state.market) has the posted price of civil goods there. Any other, and
+## every one with no `state`, has the pack's: stock-weighted over its food-tagged goods, 1000 when it holds no food.
+static func food_price_permille(repo: DataRepository, state: GameState, market_id: String) -> int:
+	if state != null and repo.market_towns.has(market_id):
+		var province := state.land.province_of_town(repo.market_towns[market_id])
+		if state.market.provinces.has(province):
+			return ProvinceMarkets.posted_price(state, province, "civil")
 	var paid := 0.0
 	var list := 0.0
 	for row: MarketGood in MarketSystem.goods_of_market(repo, market_id):

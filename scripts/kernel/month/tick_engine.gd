@@ -541,7 +541,10 @@ func purse_pieces(work: GameState) -> Array[Callable]:
 	last_month_report = TickReport.new()
 	var pieces: Array[Callable] = [
 		func() -> void: __month_income(work, last_month_report),
+		# it moves no purse, but the gear asks what lies in the besieged towns
+		func() -> void: TownStores.deposit_month(data, work, SiegeBlockade.open_shares(data, work)),
 		func() -> void: __month_costs(work, last_month_report),
+		func() -> void: __month_gear(work, last_month_report),
 		func() -> void: __month_goods(work, last_month_report),
 		func() -> void: ArmyPay.settle_month(data, work),
 		func() -> void: ForeignCourts.settle_month(data, work),
@@ -575,9 +578,11 @@ func __month_pieces(state: GameState) -> Array[Callable]:
 		# the same goods into the towns that hold them: the metrics just raised are the towns' sums
 		func() -> void: TownStores.deposit_month(data, state, SiegeBlockade.open_shares(data, state)),
 		func() -> void: __month_costs(state, last_month_report),
+		# before the markets take their month, so that it is bought at the prices posted all month
+		func() -> void: __month_gear(state, last_month_report),
 		# the provinces' markets, before the industry (__month_goods): they take the rent the month paid, and the
 		# buildings' inputs set which stand idle, which moves it. They move no purse, so purse_pieces has no such piece.
-		func() -> void: ProvinceMarkets.settle_month(data, state, __besieged_seats(state)),
+		func() -> void: ProvinceMarkets.settle_month(data, state, TownPasses.besieged_seats(data, state)),
 		func() -> void: __month_goods(state, last_month_report),
 	]
 	for share in WEALTH_SHARES:
@@ -591,7 +596,7 @@ func __month_pieces(state: GameState) -> Array[Callable]:
 			BattleReport.recovered(state, ArmySystem.settle_month(data, state, __supply, Battle.striking(state))),   # wounded return, morale drifts toward what the stores just refilled allow
 		func() -> void: __month_houses(state, last_month_report),
 		func() -> void: __month_laws(state, last_month_report),
-		func() -> void: __month_supply(state),
+		func() -> void: __month_supply(state, last_month_report),
 		func() -> void: __month_turn(state, last_month_report),
 		func() -> void: __month_concerns(state, last_month_report),
 		func() -> void: __month_offers(state, last_month_report),
@@ -609,6 +614,12 @@ func __month_wealth(state: GameState, share: int) -> void:
 		# no reader's timing can decide what a spy's report says.
 		state.land.set_wealth(Intel.tiers_of(__wealth_rates))
 		__wealth_rates = {}
+
+
+## The gear the month in the field wore out is made good (ArmyGear). The pay is still to come (__month_towns in
+## the month, ArmyPay.settle_month in the forecast), so the days of the month are still counted.
+func __month_gear(state: GameState, r: TickReport) -> void:
+	r.metric_deltas.append_array(ArmyGear.settle_month(data, state, TownPasses.besieged_towns(data, state)))
 
 
 func __month_goods(state: GameState, r: TickReport) -> void:
@@ -638,20 +649,10 @@ func __month_goods(state: GameState, r: TickReport) -> void:
 	GoodsFactor.settle_month(data, state)
 
 
-## The seats of the realm's provinces that are under siege, by either side: no goods go to or from them.
-func __besieged_seats(state: GameState) -> Array[String]:
-	var out: Array[String] = []
-	for code: String in state.land.provinces_of(data.resolve_realm("player_realm")):
-		var seat := state.land.seat_of(code)
-		if seat != "" and TownPasses.is_besieged(data, state, seat):
-			out.append(seat)
-	return out
-
-
 func __month_towns(state: GameState) -> void:
-	# Whatever else moved the strategic pools this month (the workshops'
+	# Whatever else moved the strategic pools this month (the gear, the workshops'
 	# lines, the industry's inputs) is settled into the towns.
-	TownStores.reconcile(data, state)
+	TownStores.reconcile(data, state, TownPasses.besieged_towns(data, state))
 	# The steward's report on the month just settled: ground
 	# truth. Its figures are taken here, and it is filed once the council's
 	# concerns are known (__month_concerns), which say whether anything is wrong. The reign's OPENING tick (tick 0, run once at the
@@ -709,12 +710,12 @@ func __month_development(state: GameState, r: TickReport) -> void:
 		_apply(r, state, line.metric, line.delta, line.reason)
 
 
-func __month_supply(state: GameState) -> void:
+func __month_supply(state: GameState, r: TickReport) -> void:
 	# The marshal's month: his
 	# report, his skims banked, the lines' counters reset.
 	var supply_rows := SupplyLines.settle_month(data, state)
 	if state.tick > 0:
-		MissiveLog.add(data, state, MonthLetters.marshal(data, state, state.tick, supply_rows))
+		MissiveLog.add(data, state, MonthLetters.marshal(data, state, state.tick, supply_rows, ArmyGear.short_in(r.metric_deltas)))
 	# The hazards take their month's toll.
 	ArmySystem.settle_hazards(data, state)
 	# The enemy's realm brings the month's food to the camps of its hosts.

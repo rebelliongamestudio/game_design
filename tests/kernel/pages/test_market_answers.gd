@@ -49,7 +49,7 @@ func __markets(on: Kernel) -> Dictionary:
 	var out := {}
 	for code: String in on.state.market.provinces:
 		var market: ProvinceMarket = on.state.market.provinces[code]
-		out[code] = [market.civil_stock, market.strategic_stock, market.civil_price, market.strategic_price]
+		out[code] = [market.civil.stock, market.strategic.stock, market.civil.price, market.strategic.price]
 	return out
 
 
@@ -61,8 +61,8 @@ func test_a_new_reign_has_the_markets_as_they_open() -> void:
 		for pool: String in GoodWorth.POOLS:
 			var market := k.state.market.provinces[code]
 			assert_gt(__need(code, pool), 0, "%s %s" % [code, pool])
-			assert_eq(market.stock(pool), __need(code, pool) * int(k.data.bal("market_open_cover")) / 1000, "%s %s" % [code, pool])
-			assert_eq(market.price(pool), ProvinceMarket.BASE_PRICE, "%s %s" % [code, pool])
+			assert_eq(market.shelf(pool).stock, __need(code, pool) * int(k.data.bal("market_open_cover")) / 1000, "%s %s" % [code, pool])
+			assert_eq(market.shelf(pool).price, ProvinceMarket.BASE_PRICE, "%s %s" % [code, pool])
 			assert_eq(k.market.cover(code, pool), int(k.data.bal("market_open_cover")), "%s %s" % [code, pool])
 
 
@@ -79,13 +79,13 @@ func test_a_cart_fetches_the_base_price_at_the_market_s_price() -> void:
 	for asked: Array in [[1000, 20, 80], [1450, 29, 116], [1025, 21, 82], [1024, 20, 82]]:
 		__ask(k, &"fixture", [func(s: GameState) -> void:
 			for pool: String in GoodWorth.POOLS:
-				s.market.market_to_write(code).set_price(pool, asked[0])])
+				s.market.market_to_write(code).shelf(pool).price = asked[0]])
 		assert_eq([k.market.gold_a_cart(code, "civil"), k.market.gold_a_cart(code, "strategic")], [asked[1], asked[2]], str(asked[0]))
 
 
 func test_a_cover_is_what_lies_there_against_the_month_s_need() -> void:
 	var code := __provinces()[0]
-	__ask(k, &"fixture", [func(s: GameState) -> void: s.market.market_to_write(code).set_stock("civil", __need(code, "civil") * 2)])
+	__ask(k, &"fixture", [func(s: GameState) -> void: s.market.market_to_write(code).shelf("civil").stock = __need(code, "civil") * 2])
 	assert_eq(k.market.cover(code, "civil"), 2000)
 
 
@@ -116,7 +116,7 @@ func test_a_besieged_seat_s_roads_are_closed_through_the_month() -> void:
 		__ask(k, &"fixture", [func(s: GameState) -> void:
 			for other: String in codes:
 				for pool: String in GoodWorth.POOLS:
-					s.market.market_to_write(other).set_stock(pool, 0 if other == code else __need(other, pool) * 12)
+					s.market.market_to_write(other).shelf(pool).stock = 0 if other == code else __need(other, pool) * 12
 			if besieged:
 				Play.place(k.data, s, unit, Play.town_m(k.data, seat), ArmySystem.ORDER_GARRISON)
 				var siege := Siege.new()
@@ -127,7 +127,7 @@ func test_a_besieged_seat_s_roads_are_closed_through_the_month() -> void:
 		assert_eq(TownPasses.is_besieged(k.data, k.state, seat), besieged)
 		__ask(k, &"next_tick")
 		for pool: String in GoodWorth.POOLS:
-			var stock := k.state.market.provinces[code].stock(pool)
+			var stock := k.state.market.provinces[code].shelf(pool).stock
 			if besieged:
 				assert_eq(stock, 0, "%s: nothing reaches a besieged seat" % pool)
 			else:

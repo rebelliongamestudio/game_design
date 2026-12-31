@@ -247,6 +247,16 @@ func test_a_good_month_of_the_marshals_says_so_and_lists_no_empty_figures() -> v
 	_whole(letter)
 
 
+func test_gear_that_went_short_is_a_matter_of_the_marshals() -> void:
+	var letter := MonthLetters.marshal(data, s, 1, [_row(_regiments()[0], 20)], 500)
+	assert_eq(_keys(letter).slice(0, 1), ["needs_0"])
+	assert_string_contains(_said(letter, "needs_0"), "6.2 carts")
+	assert_string_contains(_said(letter, "needs_0"), "lose training")
+	TranslationServer.set_locale("zh")
+	assert_string_contains(_said(letter, "needs_0"), "6.2 车")
+	_whole(letter)
+
+
 func test_a_bad_month_of_the_marshals_names_the_regiments_in_trouble_first() -> void:
 	var codes := _regiments()
 	var town: String = TownStores.realm_towns(data, s)[0]

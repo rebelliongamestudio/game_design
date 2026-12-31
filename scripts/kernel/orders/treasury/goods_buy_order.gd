@@ -1,34 +1,51 @@
 class_name GoodsBuyOrder
 extends GoodsTrade
-## GOODS_BUY: goods of a pool for the crown's stores, out of the treasury, at their worth and the factor's cut on top,
-## or at a market's price (docs/design/ECONOMY_SYSTEM.md §10).
+## GOODS_BUY: goods of a pool for the crown's stores, out of the treasury, at a market's price and the spread over it
+## (docs/design/ECONOMY_SYSTEM.md §10). No more than the market has for sale; the goods leave it at once.
+
+
+## The provinces' markets that GOODS_BUY and GOODS_SELL may name now, and what a price is there.
+func choices() -> Array[OrderChoice]:
+	var out: Array[OrderChoice] = []
+	var codes: Array = state.market.provinces.keys()
+	codes.sort()
+	for code: String in codes:
+		if not Msg.is_ok(market_refusal(code)):
+			continue
+		if out.is_empty():
+			out.append(OrderChoice.new(
+				"Markets for %s and GOODS_SELL (market: name, price of civil goods, of strategic goods, per mille of the base):"
+				% request.action_code))
+		out.append(OrderChoice.new("  %s: %s, %d, %d" % [code, data.provinces[code].label,
+			ProvinceMarkets.posted_price(state, code, "civil"), ProvinceMarkets.posted_price(state, code, "strategic")]))
+	return out
 
 
 func refusal(fee: float) -> Dictionary:
 	var bad := trade_refusal()
 	if not Msg.is_ok(bad):
 		return bad
-	var price := price_of(data, params)
+	var pool := String(params["pool"])
+	var units := int(params["gold"])
+	var market := market_of(params)
+	var left := CrownTrade.for_sale(data, state, pool, market)
+	if units > left:
+		return Msg.make("order.refused.market_keeps",
+			{"where": CrownTrade.place(market), "pool": pool, "left": GoodsFigure.stored(pool, left)})
+	var price := CrownTrade.cost(data, state, pool, market, units)
 	if Purses.available_gold(state) >= price + fee:
 		return Msg.ok()
-	var said := {"gold": int(params["gold"]), "pool": String(params["pool"]), "price": price}
-	if not params.has("market"):
-		return Purses.too_dear(state, price + fee, Msg.make("order.refused.goods_no_gold", said))
-	# A market's price is its own basket: the refusal does not name the factor's cut, which a market never takes.
-	said["market"] = MarketSystem.market_key(params["market"])
-	return Purses.too_dear(state, price + fee, Msg.make("order.refused.goods_no_gold_market", said))
+	return Purses.too_dear(state, price + fee, Msg.make("order.refused.goods_no_gold", {
+		"goods": GoodsFigure.stored(pool, units), "pool": pool, "where": CrownTrade.place(market), "price": price,
+		"cart": CrownTrade.cart_cost(data, state, pool, market)}))
 
 
 func carry_out() -> void:
 	var pool := String(params["pool"])
-	var gold := int(params["gold"])
-	pay("treasury", float(-price_of(data, params)), Msg.make("outcome.goods.bought", {"gold": gold, "pool": pool, "market": at_market()}))
-	pay(crowns_metric(pool), float(gold), Msg.make("outcome.goods.in", {"pool": pool}))
-
-
-## What the treasury pays for the goods an order's `named` params say, whole gold, before the order's fee.
-static func price_of(repo: DataRepository, named: Dictionary) -> int:
-	var gold := int(named.get("gold", 0))
-	if named.has("market"):
-		return MarketSystem.buy_price(repo, MarketSystem.market_key(named["market"]), String(named.get("pool", "")), gold)
-	return int(roundf(float(gold) * (1.0 + repo.bal("goods_trade_spread"))))
+	var units := int(params["gold"])
+	var market := market_of(params)
+	pay("treasury", float(-CrownTrade.cost(data, state, pool, market, units)), Msg.make("outcome.goods.bought", {
+		"goods": GoodsFigure.stored(pool, units), "pool": pool, "where": CrownTrade.place(market),
+		"price": CrownTrade.cart_cost(data, state, pool, market)}))
+	pay(crowns_metric(pool), float(units), Msg.make("outcome.goods.in", {"pool": pool}))
+	CrownTrade.take(data, state, pool, market, units)

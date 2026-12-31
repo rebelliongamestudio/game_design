@@ -544,10 +544,11 @@ static func take_clear(state: GameState, c: Courier) -> Delivery:
 
 
 ## Draws up to `units` from `town`: crown, lord, then the house's stock
-## BOUGHT at value × (1000 + supply_buy_markup_permille) / 1000 while the
-## treasury can pay, the price accrued in milligold on `acc["buy_milli"]`
-## (owed, not yet charged) and whole gold taken as it crosses — never past
-## what the treasury holds. {got, house, house_gold}. `acc` is a line, or a regiment's
+## BOUGHT at its worth, at the posted price of strategic goods in the town's
+## province, and supply_buy_markup_permille on top, while the treasury can pay.
+## It moves no market: these goods lie in the house's own store. The price is
+## accrued in milligold on `acc["buy_milli"]` (owed, not yet charged) and whole
+## gold taken as it crosses — never past what the treasury holds. {got, house, house_gold}. `acc` is a line, or a regiment's
 ## provisions.
 static func _draw_from_town(repo: DataRepository, state: GameState, town: String, units: int, acc: StateRecord) -> Dictionary:
 	var got := TownStores.take(state, town, "crown", units)
@@ -556,8 +557,11 @@ static func _draw_from_town(repo: DataRepository, state: GameState, town: String
 	var bought := 0
 	var paid := 0
 	if want > 0:
-		@warning_ignore("integer_division")  # whole milligold a unit
-		var milli_each := int(repo.bal("army_supply_gold_permille")) * (1000 + int(repo.bal("supply_buy_markup_permille"))) / 1000
+		var province := state.land.province_of_town(town)
+		@warning_ignore("integer_division")  # whole milligold a unit, the products first
+		var milli_each := int(repo.bal("army_supply_gold_permille")) \
+			* ProvinceMarkets.posted_price(state, province, "strategic") \
+			* (1000 + int(repo.bal("supply_buy_markup_permille"))) / 1_000_000
 		var owed := int(acc.get("buy_milli"))
 		var purse := maxi(int(state.realm.treasury) * 1000 - owed, 0)
 		@warning_ignore("integer_division")  # whole units the purse covers
@@ -569,8 +573,7 @@ static func _draw_from_town(repo: DataRepository, state: GameState, town: String
 		acc.set("buy_milli", milli % 1000)
 		if paid > 0:
 			Purses.move(state, "treasury", -float(paid), Msg.make("world.month.stock_bought"))
-			HouseContract.pay_in(repo, state, MapManors.controller_of(repo, state,
-				state.land.province_of_town(town)), paid)
+			HouseContract.pay_in(repo, state, MapManors.controller_of(repo, state, province), paid)
 	return {"got": got + bought, "house": bought, "house_gold": paid}
 
 
@@ -833,7 +836,7 @@ static func __points_to(c: Courier) -> String:
 static func day_step(repo: DataRepository, state: GameState, couriers: Array[Courier], today := SupplyToday.new()) -> Array[RegimentNews]:
 	today.day = state.absolute_day()
 	today.men_moved()   # a day of its own begins
-	TownStores.reconcile(repo, state)
+	TownStores.reconcile(repo, state, TownPasses.besieged_towns(repo, state))
 	var events: Array[RegimentNews] = []
 	var codes: Array = state.force.regiments.keys()
 	codes.sort()

@@ -13,21 +13,16 @@ func provinces() -> Array[String]:
 	return out
 
 
-## How long what lies there lasts against the month's need of the province's people, per mille of a month
-## (MarketPrice.cover).
+## How long what lies there lasts against the month's need of the province under its laws
+## (ProvinceMarkets.need_of), per mille of a month (MarketPrice.cover).
 func cover(code: String, pool: String) -> int:
 	var market: ProvinceMarket = _state().market.provinces.get(code)
 	if market == null:
 		return 0
-	var people := RealmEconomy.people_of(_repo, _state(), code)
-	return MarketPrice.cover(_repo, market.stock(pool), MarketPrice.need(_repo, people, pool))
+	return MarketPrice.cover(_repo, market.shelf(pool).stock, ProvinceMarkets.need_of(_repo, _state(), code, pool))
 
 
-## The gold a cart of the pool fetches there, to the nearest whole, a half up.
+## The gold a cart of the pool fetches there, "" for the realm at the mean of its provinces' prices by their needs
+## (MarketCauses.gold_a_cart).
 func gold_a_cart(code: String, pool: String) -> int:
-	var market: ProvinceMarket = _state().market.provinces.get(code)
-	if market == null:
-		return 0
-	var base_gold := GoodsFigure.units_a_cart(pool, _repo)   # at the base price a unit is one gold's worth
-	@warning_ignore("integer_division")  # whole gold
-	return (base_gold * market.price(pool) + ProvinceMarket.BASE_PRICE / 2) / ProvinceMarket.BASE_PRICE
+	return MarketCauses.gold_a_cart(_repo, _state(), code, pool)

@@ -1,26 +1,34 @@
 @abstract
 class_name GoodsTrade
 extends CrownOrder
-## What the crown's buying (GoodsBuyOrder) and selling (GoodsSellOrder) of goods have in common: the pool, the sum,
-## and a market of the realm it may name instead of the factor. params: pool, gold, what the goods are worth; market.
+## What the crown's buying (GoodsBuyOrder) and selling (GoodsSellOrder) of goods have in common: the pool, the
+## goods, and the market of a province it may name, which does not trade while its seat is besieged or taken by
+## arms. params: pool; gold, the goods' worth at the base price, which is
+## their units; market, a province's code, left out or "" for the whole realm (CrownTrade).
 
 
-## Msg.ok(), or that it names no pool, no sum, or a market the realm does not hold now.
+## Msg.ok(), or that it names no pool, no goods, a market the realm does not have, or one that is cut off.
 func trade_refusal() -> Dictionary:
 	if not String(params.get("pool", "")) in ["strategic", "civil"]:
 		return Msg.make("order.refused.bad_pool")
 	if int(params.get("gold", 0)) <= 0:
 		return Msg.make("order.refused.bad_gold_amount")
-	if params.has("market") and not MarketSystem.is_realm_market(data, state, params["market"]):
-		return Msg.make("order.refused.no_realm_market", {"market_id": MarketSystem.market_key(params["market"])})
+	return market_refusal(market_of(params))
+
+
+## Msg.ok(), or why `market` cannot be traded at: the realm does not have it, or it is cut off.
+func market_refusal(market: String) -> Dictionary:
+	if not CrownTrade.has_market(data, state, market):
+		return Msg.make("order.refused.no_province_market", {"province": market})
+	if market != CrownTrade.REALM \
+			and not MarketTrade.is_free(data, state, TownPasses.besieged_seats(data, state), market):
+		return Msg.make("order.refused.market_cut_off", {"province": market})
 	return Msg.ok()
 
 
-## " at <the market's town>" for a trade at a market (a message), else "".
-func at_market() -> Variant:
-	if not params.has("market"):
-		return ""
-	return Msg.make("outcome.goods.at_market", {"town": String(data.market_towns.get(MarketSystem.market_key(params["market"]), ""))})
+## The market an order's `named` params say.
+static func market_of(named: Dictionary) -> String:
+	return str(named.get("market", CrownTrade.REALM))
 
 
 ## The metric that holds a pool of the crown's: strategic -> strategic, civil -> grain.

@@ -139,7 +139,7 @@ func test_the_first_advice_says_what_it_brings() -> void:
 
 ## Gold enough for the bond, but not for the bond and the grain.
 func test_a_purchase_that_would_break_the_bond_says_so() -> void:
-	_tenth_month(13800.0, GRAIN)
+	_tenth_month(13500.0, GRAIN)
 	assert_null(_said("steward", "concern_treasury_bond"), "the purse is enough as it stands")
 	var line: Variant = _said("chancellor", "pitch_buy_grain_bond")
 	assert_not_null(line)

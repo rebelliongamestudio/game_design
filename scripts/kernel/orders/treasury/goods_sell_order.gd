@@ -1,8 +1,9 @@
 class_name GoodsSellOrder
 extends GoodsTrade
-## GOODS_SELL: goods of a pool out of the crown's stores, or the king's own, into the treasury, to the factor or at a
-## market (docs/design/ECONOMY_SYSTEM.md §10). What is sold brings less, the more the factor still holds of what he was
-## sold before (GoodsFactor). params besides those of GoodsTrade: from, whose goods they are.
+## GOODS_SELL: goods of a pool out of the crown's stores, or the king's own, into the treasury, at a market's price
+## less the spread (docs/design/ECONOMY_SYSTEM.md §10). What is sold brings less, the more the factor still holds of
+## what he was sold before (GoodsFactor), and lies on the market at once. params besides those of GoodsTrade: from,
+## whose goods they are.
 
 ## The crown's, where `from` does not say, or the king's own as lord of his land. The treasury is paid for both.
 const CROWN := "crown"
@@ -20,11 +21,16 @@ func refusal(_fee: float) -> Dictionary:
 
 func carry_out() -> void:
 	var pool := String(params["pool"])
-	var gold := int(params["gold"])
+	var units := int(params["gold"])
+	var market := market_of(params)
 	var paid := brings(data, state, params)
-	pay(__sold_metric(), float(-gold), Msg.make("outcome.goods.out", {"pool": pool}))
-	pay("treasury", float(paid), Msg.make("outcome.goods.sold", {"gold": gold, "pool": pool, "market": at_market()}))
-	GoodsFactor.take_in(state, pool, gold)
+	@warning_ignore("integer_division")  # what was paid for a cart on the whole, to the nearest whole gold
+	var cart := (paid * GoodsFigure.units_a_cart(pool, data) + units / 2) / units
+	pay(__sold_metric(), float(-units), Msg.make("outcome.goods.out", {"pool": pool}))
+	pay("treasury", float(paid), Msg.make("outcome.goods.sold", {
+		"goods": GoodsFigure.stored(pool, units), "pool": pool, "where": CrownTrade.place(market), "price": cart}))
+	GoodsFactor.take_in(state, pool, units)
+	CrownTrade.put(data, state, pool, market, units)
 
 
 func __sold_metric() -> String:
@@ -34,16 +40,4 @@ func __sold_metric() -> String:
 
 ## What the goods an order's `named` params say bring the treasury today, whole gold, before the order's fee.
 static func brings(repo: DataRepository, live: GameState, named: Dictionary) -> int:
-	var pool := String(named.get("pool", ""))
-	var gold := int(named.get("gold", 0))
-	if named.has("market"):
-		return MarketSystem.sell_price(repo, live, MarketSystem.market_key(named["market"]), pool, gold)
-	return GoodsFactor.pays(repo, live, pool, gold, full_permille(repo, live, named))
-
-
-## Their full price, per mille of their worth: what the factor gives, or the market they name, while nothing the crown
-## sold lies with him.
-static func full_permille(repo: DataRepository, live: GameState, named: Dictionary) -> int:
-	if named.has("market"):
-		return MarketSystem.sell_permille(repo, live, MarketSystem.market_key(named["market"]), String(named["pool"]))
-	return GoodsFactor.full_permille(repo)
+	return CrownTrade.brings(repo, live, String(named.get("pool", "")), market_of(named), int(named.get("gold", 0)))

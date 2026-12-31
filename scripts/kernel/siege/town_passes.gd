@@ -52,6 +52,26 @@ static func is_besieged(repo: DataRepository, state: GameState, town: String) ->
 	return SiegeGround.besieged(repo, state, town) or (id != "" and SiegeSystem.record_active(repo, state, id))
 
 
+## The seats of the realm's provinces that are under siege, by either side: no goods go to or from them.
+static func besieged_seats(repo: DataRepository, state: GameState) -> Array[String]:
+	var out: Array[String] = []
+	for code: String in state.land.provinces_of(repo.resolve_realm("player_realm")):
+		var seat := state.land.seat_of(code)
+		if seat != "" and is_besieged(repo, state, seat):
+			out.append(seat)
+	return out
+
+
+## Every town of the realm that is under siege, by either side, its besieged seats among them: what lies in one is
+## not taken while the realm's other towns have goods (TownStores.reconcile, ArmyGear).
+static func besieged_towns(repo: DataRepository, state: GameState) -> Array[String]:
+	var out := besieged_seats(repo, state)
+	for town: String in TownStores.realm_towns(repo, state):
+		if not town in out and is_besieged(repo, state, town):
+			out.append(town)
+	return out
+
+
 ## The manors that go with `town`: its country (TownStores.country_of) and those that fell with it, as far as they lie in
 ## its province now. In cell order.
 static func land_of(repo: DataRepository, state: GameState, town: String) -> Array[int]:

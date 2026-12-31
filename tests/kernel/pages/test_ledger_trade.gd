@@ -219,7 +219,8 @@ func test_a_market_offers_buying_and_not_selling_there() -> void:
 	assert_eq(rows.filter(func(a: LedgerOrder) -> bool: return a.action_code == "GOODS_SELL").size(), 0,
 		"selling at a market never beats the factor: not offered (Task 3 review ruling)")
 	var req := ActionRequest.make("GOODS_BUY", buy[0].params_on("market:" + m))
-	assert_eq(sys.validate(req, s), Msg.ok(), "the int market id from the LEDGER is accepted")
+	assert_eq(req.params["market"], s.land.province_of_town(data.market_towns[m]), "the province of its town")
+	assert_eq(sys.validate(req, s), Msg.ok())
 
 func test_a_forge_eats_on_the_ledger() -> void:
 	var home := MapManors.home_province(data, s)

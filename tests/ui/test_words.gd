@@ -101,8 +101,8 @@ func test_a_name_that_ends_in_s_takes_the_apostrophe_alone() -> void:
 
 
 func test_a_pool_code_is_worded_through_the_table() -> void:
-	assert_eq(Words.text(NameAnswers.of(repo, state), Msg.make("order.refused.goods_stock_low", {"pool": "civil", "have": 5})),
-		"The crown's civil stock holds only 5 gold of goods")
+	assert_eq(Words.text(NameAnswers.of(repo, state), Msg.make("order.refused.goods_stock_low",
+		{"pool": "civil", "have": GoodsFigure.stored("civil", 100)})), "The crown's civil stock holds only 5 carts of goods")
 
 
 ## A name, or words that somebody wrote, are shown as they are, and nothing as nothing.
@@ -454,7 +454,14 @@ const NOT_GOODS := {
 	"data.arc_text.hungry_crowd.sermons.help.1.text|peasant_contentment": "contentment",
 	"data.arc_text.hungry_crowd.sermons.help.2.text|peasant_contentment": "contentment",
 	"data.arc_text.hungry_crowd.sermons.help.7.text|peasant_contentment": "contentment",
-	"order.tradeoff.give_to_people|goods": "gold's worth, told in gold",
+	"order.refused.goods_no_gold|goods": "a message: the carts of the order's pool",
+	"outcome.goods.bought|goods": "a message: the carts of the order's pool",
+	"outcome.goods.given|goods": "a message: the carts of the order's pool",
+	"outcome.goods.sold|goods": "a message: the carts of the order's pool",
+	"order.tradeoff.dear_grain|where": "a message: which market",
+	"order.tradeoff.dear_grain|price": "gold",
+	"order.tradeoff.dear_grain_bond|where": "a message: which market",
+	"order.tradeoff.dear_grain_bond|price": "gold",
 	"data.book.chief_good.lines|grain_gold": "gold",
 	"data.book.chief_good.lines|grain_wait_as_months": "months",
 }
@@ -483,27 +490,6 @@ func test_no_line_shows_goods_uncounted_in_carts() -> void:
 			if goods.search(name) != null and cart.search(name) == null and not NOT_GOODS.has(key + "|" + name):
 				offences.append("%s {%s}" % [key, name])
 	assert_eq(offences, [], "a goods figure is named for its cart ending")
-
-
-## Lines that state amounts of goods at their worth: every figure in the English names gold, or a player
-## who reads carts everywhere else would take it for carts.
-const GOLD_WORTH_LINES := ["goods.factor.barns_empty", "goods.factor.barns_fill", "goods.factor.barns_full",
-	"goods.factor.buildings", "order.refused.goods_factor_full"]
-## A figure that stands bare because the one before it has just named gold: "gives 51 gold for ..., not 75".
-const GOLD_ALREADY_NAMED: Array[String] = ["goods.factor.barns_fill: {full}"]
-
-
-func test_a_line_of_goods_worth_names_gold_at_every_figure() -> void:
-	var figure := RegEx.create_from_string("(\\{(?!pool\\})\\w+\\}|\\b\\d+\\b)(?! gold\\b)")
-	var table := _table()
-	var bare: Array = []
-	for key: String in GOLD_WORTH_LINES:
-		assert_true(table.has(key), key + " is a line of the table")
-		for m: RegExMatch in figure.search_all(String(table.get(key, ""))):
-			var found := "%s: %s" % [key, m.get_string(1)]
-			if not found in GOLD_ALREADY_NAMED:
-				bare.append(found)
-	assert_eq(bare, [], "a figure of goods' worth names no gold")
 
 
 ## Whatever makes a line for any figure hands goods over in carts, never in units; goods' worth is named gold.

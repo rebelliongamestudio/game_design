@@ -343,10 +343,13 @@ func test_building_needs_a_free_slot_and_can_be_pulled_down() -> void:
 	assert_false(ManorBuildings.has_building(s, cell, codes[0]))
 	assert_string_contains(Words.text(NameAnswers.of(data, s), s.country.manor_log[-1].reason), "pulled down")
 
-## GOODS_BUY / GOODS_SELL: the treasury buys a pool's goods at the
-## spread and sells them under it, whole gold both ways.
+## GOODS_BUY / GOODS_SELL: the treasury buys a pool's goods at the market's price and the
+## spread over it, and sells them the spread under it, whole gold both ways.
 func test_buying_goods_costs_the_spread_and_selling_pays_under_it() -> void:
 	var spread := data.bal("goods_trade_spread")
+	for code: String in s.market.provinces.keys():   # the base price
+		for pool: String in GoodWorth.POOLS:
+			s.market.market_to_write(code).shelf(pool).price = ProvinceMarket.BASE_PRICE
 	s.realm.treasury = 1000.0
 	s.realm.strategic = 50.0
 	s.realm.grain = 50.0
@@ -359,7 +362,8 @@ func test_buying_goods_costs_the_spread_and_selling_pays_under_it() -> void:
 	out = sys.execute(ActionRequest.make("GOODS_SELL", {"pool": "civil", "gold": 40}), s)
 	assert_true(out.ok)
 	assert_eq(int(s.realm.grain), 10)
-	assert_eq(int(s.realm.treasury), t + int(roundf(40.0 * (1.0 - spread))) - 1)
+	assert_eq(int(s.realm.treasury), t + int(40.0 * (1.0 - spread) * (1.0 - (1.0 - data.bal("goods_factor_least_permille") / 1000.0) * 20.0 / data.bal("goods_factor_room"))) - 1,
+		"down the factor's line, and down to whole gold")
 
 func test_goods_orders_are_validated() -> void:
 	s.realm.treasury = 10.0

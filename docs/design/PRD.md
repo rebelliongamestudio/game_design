@@ -99,7 +99,7 @@ The prologue can be played from the coronation to its close, or to the loss of t
 
 Designed beside these requirements, and not counted below: supply in wagon trains (#1757).
 
-**The economy with prices by province** belongs to the prologue. Built: goods counted in carts, and the markets of the provinces by themselves ([ECONOMY_SYSTEM.md](ECONOMY_SYSTEM.md) §13). Next: their prices reaching what orders cost and bring, and an ECONOMY page.
+**The economy with prices by province** belongs to the prologue. Built: goods counted in carts, the markets of the provinces, their prices in what the crown's orders and its army pay and get ([ECONOMY_SYSTEM.md](ECONOMY_SYSTEM.md) §10, §13), and the wear of the army's gear ([GAME_RULES.md](GAME_RULES.md), "Worn gear"). Next: an ECONOMY page.
 
 **MVP completion: about 87%.** The percentages and weights are a judgement from the steps' statuses, not a measurement; read the total as ±10 points. What is left is mostly pictures and proving, which the weights count lightly.
 

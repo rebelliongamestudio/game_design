@@ -486,11 +486,19 @@ static func actions_for(repo: DataRepository, node_id: String, state: GameState 
 			continue  # an instance order on a type sphere, or a pool order on an instance
 		if state != null and a.action_code == "SPY_SEND" and _spy_needless(repo, state, node_id):
 			continue  # the crown's controlled lands are known exactly
-		if not a.for_each_councillor():
+		if a.target == "market":
+			out.append(a.at_province(__province_of_market(repo, state, node_id)))
+		elif not a.for_each_councillor():
 			out.append(a)
 		elif state != null:
 			out.append_array(_per_councillor(repo, state, a))
 	return out
+
+
+## The province of the town that a market node's pack market stands in, "" for a market the pack does not know.
+static func __province_of_market(repo: DataRepository, state: GameState, node_id: String) -> String:
+	var town := String(repo.market_towns.get(node_id.substr(node_id.get_slice(":", 0).length() + 1), ""))
+	return repo.province_of_burg(town) if state == null else state.land.province_of_town(town)
 
 
 ## An order's line in the menu, as a message: whose goods it moves, by the name of the king's house where
@@ -504,15 +512,22 @@ static func line_of(repo: DataRepository, state: GameState, order: LedgerOrder, 
 	return order.line_on(repo, node_id, names, maxi(paid, 0))
 
 
-## What an order's line is explained by, as a message: a sale's by the factor's price and why it is low,
-## a gift's by what it comes to.
+## What an order's line is explained by, as a message: a purchase's by the price a cart at its market and what the
+## treasury pays in all, the factor's fee in it, a sale's by the factor's price and why it is low, a gift's by what it comes to.
 static func hint_of(repo: DataRepository, state: GameState, order: LedgerOrder, node_id: String) -> Variant:
 	var request := ActionRequest.make(order.action_code, order.params_on(node_id))
 	if order.action_code == "GOODS_GIVE":
 		return LordGoods.said(repo, state, request)
+	if order.action_code == "GOODS_BUY":
+		var pool := String(request.params["pool"])
+		var market := GoodsTrade.market_of(request.params)
+		return Msg.make("goods.buy.quote", {"where": CrownTrade.place(market),
+			"price": CrownTrade.cart_cost(repo, state, pool, market),
+			"total": CrownTrade.cost(repo, state, pool, market, int(request.params["gold"]))
+				+ int(OrderCost.gold_of(repo, order.action_code))})
 	if order.action_code != "GOODS_SELL":
 		return order.explained()
-	return GoodsFactor.said(repo, state, String(request.params["pool"]), GoodsSellOrder.full_permille(repo, state, request.params))
+	return GoodsFactor.said(repo, state, String(request.params["pool"]), GoodsTrade.market_of(request.params))
 
 
 ## Whether a province or town node lies in a province the crown controls.

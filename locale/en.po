@@ -2452,7 +2452,7 @@ msgid "card.spy.days"
 msgstr "on the road, there in about {days_as_days}"
 
 msgid "card.store.buys_at"
-msgstr "{pct}% over the market"
+msgstr "{pct}% over the province's price"
 
 msgid "card.store.crown"
 msgstr "the crown's"
@@ -5551,10 +5551,10 @@ msgid "council.template.pitch_build_road.any.0.text"
 msgstr "A road pays for itself, given time. {tradeoff}"
 
 msgid "council.template.pitch_buy_grain.any.0.text"
-msgstr "There is grain to be had abroad, but it is the dear way to fill the stores: the factor puts his own share on top of the price. {tradeoff}"
+msgstr "There is grain on the markets, but it is the dear way to fill the stores: the factor puts his own share on top of the price. {tradeoff}"
 
 msgid "council.template.pitch_buy_grain_bond.any.0.text"
-msgstr "There is grain to be had abroad, my lord, but it is the dear way, and it is the bond's gold that would pay for it. {tradeoff}"
+msgstr "There is grain on the markets, my lord, but it is the dear way, and it is the bond's gold that would pay for it. {tradeoff}"
 
 msgid "council.template.pitch_charter_guilds.any.0.text"
 msgstr "The guilds want a charter. Give them one. {tradeoff}"
@@ -17279,19 +17279,19 @@ msgstr "Give it to"
 
 #. an authored data cell, by table, row and column (data/words/words.csv; tools/words/data_words.py)
 msgid "data.ledger_action.civil_goods.goods_buy.0.label"
-msgstr "Buy {gold} gold of civil goods for the crown"
+msgstr "Buy {goods_as_civil_carts} of civil goods for the crown"
 
 msgid "data.ledger_action.civil_goods.goods_give.0.label"
-msgstr "Give {gold} gold of House {house}'s civil goods to the people"
+msgstr "Give {goods_as_civil_carts} of House {house}'s civil goods to the people"
 
 msgid "data.ledger_action.civil_goods.goods_sell.0.label"
-msgstr "Sell {gold} gold of the crown's civil goods"
+msgstr "Sell {goods_as_civil_carts} of the crown's civil goods"
 
 msgid "data.ledger_action.civil_goods.goods_sell.1.label"
-msgstr "Sell {gold} gold of the crown's civil goods"
+msgstr "Sell {goods_as_civil_carts} of the crown's civil goods"
 
 msgid "data.ledger_action.civil_goods.goods_sell.2.label"
-msgstr "Sell {gold} gold of House {house}'s civil goods"
+msgstr "Sell {goods_as_civil_carts} of House {house}'s civil goods"
 
 msgid "data.ledger_action.converts_out.governor_set.0.label"
 msgstr "Give it to"
@@ -17327,10 +17327,10 @@ msgid "data.ledger_action.manor.manor_focus.0.label"
 msgstr "Show on the map to change its work…"
 
 msgid "data.ledger_action.market.goods_buy.0.label"
-msgstr "Buy {gold} gold of civil goods here for the crown"
+msgstr "Buy {goods_as_civil_carts} of civil goods here for the crown"
 
 msgid "data.ledger_action.market.goods_buy.1.label"
-msgstr "Buy {gold} gold of strategic goods here for the crown"
+msgstr "Buy {goods_as_strategic_carts} of strategic goods here for the crown"
 
 msgid "data.ledger_action.province.spy_send.0.label"
 msgstr "Show on the map to send a spy…"
@@ -17345,10 +17345,10 @@ msgid "data.ledger_action.routes.ledger_audit.0.label"
 msgstr "Audit the trade tolls"
 
 msgid "data.ledger_action.strategic_goods.goods_buy.0.label"
-msgstr "Buy {gold} gold of strategic goods for the crown"
+msgstr "Buy {goods_as_strategic_carts} of strategic goods for the crown"
 
 msgid "data.ledger_action.strategic_goods.goods_sell.0.label"
-msgstr "Sell {gold} gold of the crown's strategic goods"
+msgstr "Sell {goods_as_strategic_carts} of the crown's strategic goods"
 
 msgid "data.ledger_action.supplies_out.governor_set.0.label"
 msgstr "Give it to"
@@ -17357,13 +17357,13 @@ msgid "data.ledger_action.supplies_out.ledger_audit.0.label"
 msgstr "Audit the supply lines"
 
 msgid "data.ledger_action.town.goods_give.0.label"
-msgstr "Send {gold} gold of House {house}'s civil goods to the army stores of {town}"
+msgstr "Send {goods_as_civil_carts} of House {house}'s civil goods to the army stores of {town}"
 
 msgid "data.ledger_action.town.spy_send.0.label"
 msgstr "Show on the map to send a spy…"
 
 msgid "data.ledger_action.trade_gold.goods_buy.0.label"
-msgstr "Buy {gold} gold of civil goods for the crown"
+msgstr "Buy {goods_as_civil_carts} of civil goods for the crown"
 
 msgid "data.ledger_action.trade_route.trade_route_set.0.hint"
 msgstr "Stops this route's tolls. That kingdom's standing falls and the guildmaster thinks worse of the crown."
@@ -20665,6 +20665,9 @@ msgstr "{dev_axis}"
 msgid "dev.number.law"
 msgstr "In force everywhere"
 
+msgid "dev.number.market_hands"
+msgstr "Hands on strategic goods, 1000 = at rest"
+
 msgid "dev.number.market_price"
 msgstr "{Pool} price, 1000 = base"
 
@@ -20875,17 +20878,20 @@ msgstr "too few stood with him, and he had to take a step back"
 msgid "faction.reason.went_over"
 msgstr "stands with another party now"
 
+msgid "goods.buy.quote"
+msgstr "{price} gold a cart {where}: {total} gold in all."
+
 msgid "goods.factor.barns_empty"
-msgstr "The factor gives {price} gold for 100 gold's worth of {pool} goods: nothing you sold him is left in his barns. The more he is sold, the less he gives. He sells on {month} gold's worth a month."
+msgstr "The factor gives {price} gold a cart of {pool} goods {where}: nothing you sold him is left in his barns. The more he is sold, the less he gives. He sells on {month} a month."
 
 msgid "goods.factor.barns_fill"
-msgstr "The factor gives {price} gold for 100 gold's worth of {pool} goods, not {full}: {held} gold's worth of what you sold him still lies in his barns. He sells on {month} gold's worth a month."
+msgstr "The factor gives {price} gold a cart of {pool} goods {where}, not {full}: his barns still hold {held} of what you sold him. He sells on {month} a month."
 
 msgid "goods.factor.barns_full"
-msgstr "The factor buys no more {pool} goods: his barns are full, with {held} gold's worth of what you sold him. He sells on {month} gold's worth a month."
+msgstr "The factor buys no more {pool} goods: his barns are full, with {held} of what you sold him. He sells on {month} a month."
 
 msgid "goods.factor.buildings"
-msgstr "Of that, {more} gold's worth is trade your granaries, markets and harbours bring him."
+msgstr "Of that, {more} is trade your granaries, markets and harbours bring him."
 
 msgid "goods.factor.no_buildings"
 msgstr "A granary, a market or a harbour on your land would let him sell on more."
@@ -20918,7 +20924,13 @@ msgid "goods.give.people"
 msgstr "Given away it counts for what it would fetch: contentment {points_tenths}. {why}"
 
 msgid "goods.give.town"
-msgstr "The factor changes it into army stores worth {gold} gold. {why}"
+msgstr "The factor changes it into {goods_as_strategic_carts} of army stores, at what arms fetch there today. {why}"
+
+msgid "goods.market.province"
+msgstr "in {province}"
+
+msgid "goods.market.realm"
+msgstr "on the realm's markets"
 
 msgid "goods.pool.civil"
 msgstr "civil"
@@ -22850,6 +22862,9 @@ msgstr "fed in {town}"
 
 msgid "letter.marshal.front"
 msgstr "the supply town of {regiments} lies ahead of them, so no wagons go. Choose a town behind them."
+
+msgid "letter.marshal.gear_short"
+msgstr "the army's worn gear is {goods_as_strategic_carts} short, and the men lose training by it."
 
 msgid "letter.marshal.hungry"
 msgstr "under {days_as_days} of supplies are left with {regiments}, and their morale already falls by the day."
@@ -25060,16 +25075,13 @@ msgid "order.refused.going_home"
 msgstr "{regiment} is marching home to House {house} and takes no more orders"
 
 msgid "order.refused.goods_factor_full"
-msgstr "The factor has room for only {room} gold's worth more of {pool} goods. He sells on {month} gold's worth a month."
+msgstr "The factor has room for only {room} more of {pool} goods. He sells on {month} a month."
 
 msgid "order.refused.goods_no_gold"
-msgstr "Cannot afford {gold} gold of {pool} goods ({price} with the factor's cut)"
-
-msgid "order.refused.goods_no_gold_market"
-msgstr "Cannot afford {gold} gold of {pool} goods at the market of {market} ({price} gold)"
+msgstr "Cannot afford {goods} of {pool} goods {where}: {price} gold, at {cart} gold a cart"
 
 msgid "order.refused.goods_stock_low"
-msgstr "The crown's {pool} stock holds only {have} gold of goods"
+msgstr "The crown's {pool} stock holds only {have} of goods"
 
 msgid "order.refused.governor_not_councillor"
 msgstr "Only a councillor can govern {flow}"
@@ -25146,7 +25158,7 @@ msgid "order.refused.loan_short"
 msgstr "Repaying the loan takes {gold} gold, more than the treasury holds"
 
 msgid "order.refused.lord_goods_low"
-msgstr "House {house}'s stores hold only {have} gold of {pool} goods"
+msgstr "House {house}'s stores hold only {have} of {pool} goods"
 
 msgid "order.refused.manor_abroad_not_touching"
 msgstr "{Manor} lies abroad and does not touch the realm's border"
@@ -25193,6 +25205,12 @@ msgstr "An order to march is on the road to {regiment}; it arrives in about {day
 msgid "order.refused.march_through_sea"
 msgstr "{regiment} cannot march through the sea"
 
+msgid "order.refused.market_cut_off"
+msgstr "No goods go to or from {province}: its seat is besieged or held by force"
+
+msgid "order.refused.market_keeps"
+msgstr "For sale {where}: only {left} of {pool} goods. The market keeps a month of its people's need."
+
 #. player siege spec §5: every movement order on a militia unit (TownMilitia) is refused — ARMY_MARCH, ARMY_SEAT, an area task
 msgid "order.refused.militia_stays"
 msgstr "A town's militia never leaves its walls."
@@ -25236,8 +25254,8 @@ msgstr "No such kingdom"
 msgid "order.refused.no_manor"
 msgstr "No such manor: {name}"
 
-msgid "order.refused.no_realm_market"
-msgstr "No market of the realm is market {market_id}"
+msgid "order.refused.no_province_market"
+msgstr "The realm has no market in {province}"
 
 msgid "order.refused.no_regiment"
 msgstr "No such regiment: {code}"
@@ -26156,10 +26174,10 @@ msgid "order.tradeoff.charter_guilds"
 msgstr "The crafts grow month by month; the guilds hold the Steward to account."
 
 msgid "order.tradeoff.dear_grain"
-msgstr "{goods_as_civil_carts} of civil goods into the stores. {what}"
+msgstr "{goods_as_civil_carts} of civil goods into the stores at {price} gold a cart {where}. {what}"
 
 msgid "order.tradeoff.dear_grain_bond"
-msgstr "{goods_as_civil_carts} of civil goods into the stores. {what} The purse would hold {purse} gold when the bond falls due, and it asks for {line}."
+msgstr "{goods_as_civil_carts} of civil goods into the stores at {price} gold a cart {where}. {what} The purse would hold {purse} gold when the bond falls due, and it asks for {line}."
 
 msgid "order.tradeoff.ease_tax"
 msgstr "Costs income; cools the villages fastest."
@@ -26183,7 +26201,7 @@ msgid "order.tradeoff.gentle_justice"
 msgstr "The people breathe easier; the bold among them grow bolder."
 
 msgid "order.tradeoff.give_to_people"
-msgstr "{goods} gold of your own goods to the villages. {what}"
+msgstr "{goods_as_civil_carts} of your own goods to the villages. {what}"
 
 #. a suggestion's tradeoff, by its pitch key (SuggestionGenerator; I18N step 24b)
 msgid "order.tradeoff.grain_ration"
@@ -26512,14 +26530,11 @@ msgstr "the crown was asked in writing, and gave way"
 msgid "outcome.faction.price"
 msgstr "the price of {character}"
 
-msgid "outcome.goods.at_market"
-msgstr " at the market of {town}"
-
 msgid "outcome.goods.bought"
-msgstr "bought {gold} gold of {pool} goods{market}"
+msgstr "bought {goods} of {pool} goods {where} at {price} gold a cart"
 
 msgid "outcome.goods.given"
-msgstr "{gold} gold of your own goods given away"
+msgstr "{goods} of your own goods given away"
 
 msgid "outcome.goods.in"
 msgstr "{pool} goods bought"
@@ -26531,7 +26546,7 @@ msgid "outcome.goods.people_fed"
 msgstr "the lord's own barns opened to the people"
 
 msgid "outcome.goods.sold"
-msgstr "sold {gold} gold of {pool} goods{market}"
+msgstr "sold {goods} of {pool} goods {where} at {price} gold a cart"
 
 msgid "outcome.goods.town_stocked"
 msgstr "army stores for {town} from the lord's own goods"
@@ -30875,6 +30890,15 @@ msgstr "the stores cannot fall below empty"
 
 msgid "world.month.harvest"
 msgstr "the harvest comes in"
+
+msgid "world.month.gear_bought"
+msgstr "{goods_as_strategic_carts} bought for the army's worn gear"
+
+msgid "world.month.gear_short"
+msgstr "worn gear not made good, {goods_as_strategic_carts} short: the men lose training"
+
+msgid "world.month.gear_stores"
+msgstr "the army's worn gear made good from the stores"
 
 msgid "world.month.hazard"
 msgstr "{hazard}"

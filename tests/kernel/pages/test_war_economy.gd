@@ -69,8 +69,27 @@ func test_a_markets_food_price_by_hand() -> void:
 	# stock x catalogue 1131.93 (python over market_goods.csv, goods.csv tags,
 	# goods_economy + defaults) -> 471 per mille
 	var first := String(WarEconomy.markets(repo)[0]["id"])
-	assert_eq(WarEconomy.food_price_permille(repo, first), 471)
-	assert_eq(WarEconomy.food_price_permille(repo, "no_such_market"), 1000, "no food held: the catalogue")
+	assert_eq(WarEconomy.food_price_permille(repo, null, first), 471)
+	assert_eq(WarEconomy.food_price_permille(repo, null, "no_such_market"), 1000, "no food held: the catalogue")
+
+
+## A market town of a province of ours reads what civil goods are posted at there; one abroad keeps the pack's.
+func test_a_market_town_of_the_realm_reads_its_provinces_price() -> void:
+	var state := SuiteData.campaign(repo, 44)
+	var ours := ""
+	var abroad := ""
+	for m: Dictionary in WarEconomy.markets(repo):
+		var province := state.land.province_of_town(String(m["burg"]))
+		if state.market.provinces.has(province):
+			ours = String(m["id"])
+		else:
+			abroad = String(m["id"])
+	assert_ne(ours, "", "premise: a market town of the realm")
+	assert_ne(abroad, "", "premise: a market town abroad")
+	var there := state.land.province_of_town(repo.market_towns[ours])
+	state.market.market_to_write(there).civil.price = 1370
+	assert_eq(WarEconomy.food_price_permille(repo, state, ours), 1370)
+	assert_eq(WarEconomy.food_price_permille(repo, state, abroad), WarEconomy.food_price_permille(repo, null, abroad))
 
 
 ## A town reachable on the roads from the first market's centre, by another node.

@@ -29,7 +29,8 @@ static func growth_index(repo: DataRepository, good: String, tick: int) -> int:
 ## What the chief good yields this month: {good, units} — people / 1000 x
 ## yield_per_1000 x land value x the settling-in ramp x (1 + the buildings'
 ## output bonus) x growth x the hazards' yield there (Hazards.yield_permille),
-## rounded. {"", 0} for land that works nothing. For a chief good it might be set to, `works` names that
+## rounded. {"", 0} for land that works nothing; where a hazard cuts the yield, `lost` is the units it takes.
+## For a chief good it might be set to, `works` names that
 ## good and `settled` says how far it has settled in. `yields`: what its buildings add
 ## (ManorBuildings.yields_of), from a caller that has it.
 static func focus_units(repo: DataRepository, state: GameState, cell: int, people: int,
@@ -46,9 +47,13 @@ static func focus_units(repo: DataRepository, state: GameState, cell: int, peopl
 		* (settled if works != "" else ManorFocus.focus_ramp(repo, state, cell)) \
 		* (1.0 + yields.output) \
 		* float(growth_index(repo, good, tick)) / 1000.0
+	var unharmed := int(roundf(exact))
 	if state != null:
 		exact *= float(Hazards.yield_permille(repo, state, cell, good)) / 1000.0
-	return {"good": good, "units": int(roundf(exact))}
+	var out := {"good": good, "units": int(roundf(exact))}
+	if unharmed > int(out["units"]):
+		out["lost"] = unharmed - int(out["units"])
+	return out
 
 ## The tax and tariff rates in force in a province, (tax, tariff): each the
 ## law's value there (`LawSystem.value`), so a province pays at what its
@@ -78,9 +83,9 @@ static func road_tax(repo: DataRepository, state: GameState, cell: int, people: 
 	return __tax(repo, yields, people, rates, repo.bal("road_tax_bonus")) - __tax(repo, yields, people, rates, 0.0)
 
 
-## The manor's month: {people, tax, tariff, road, strategic, civil, units, fed}
-## — `fed` is building code -> {good: own units eaten} for each working
-## input building, `units` what is left after it ate.
+## The manor's month: {people, tax, tariff, road, strategic, civil, lost_strategic, lost_civil, units, fed}
+## — `lost_*` is the gold's worth of each pool that hazards take from the chief good; `fed` is building code ->
+## {good: own units eaten} for each working input building, `units` what is left after it ate.
 ## `tax` INCLUDES the tariff and what the province's road adds to a manor of the crown
 ## (both are also given on their own for the card). tariff = round(town goods' gold x
 ## tariff_rate x tariff_per_sales_tax / 100); a town's lines are the pack's
@@ -160,5 +165,10 @@ static func line_of(repo: DataRepository, state: GameState, cell: int, tick: int
 			strategic += gold
 		else:
 			civil += gold
+	var lost := {"strategic": 0, "civil": 0}
+	if f.has("lost"):
+		var chief := repo.goods_economy_of(String(f["good"]))
+		lost[chief.pool] = chief.worth_of(int(f["lost"]))
 	return {"people": people, "tax": tax + road + tariff, "tariff": tariff, "road": road,
-		"strategic": strategic, "civil": civil, "units": units, "fed": fed}
+		"strategic": strategic, "civil": civil, "lost_strategic": lost["strategic"], "lost_civil": lost["civil"],
+		"units": units, "fed": fed}

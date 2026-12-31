@@ -55,7 +55,7 @@ func test_the_order_prompt_states_what_a_cart_is_worth() -> void:
 	var state := SuiteData.campaign(repo, 7)
 	TranslationServer.set_locale("en")
 	var system := String(PromptBuilder.order_prompts("Sell a hundred carts of grain.", "", SuiteData.kernel(repo, state))["system"])
-	assert_string_contains(system, "A cart of civil goods is worth 20 gold, a cart of strategic goods 80. An action that takes gold for goods takes their worth: a hundred carts of civil goods is gold 2000.")
+	assert_string_contains(system, "At the base price a cart of civil goods is worth 20 gold, a cart of strategic goods 80; what is paid for them follows the market. An action that takes gold for goods takes their worth at the base price: a hundred carts of civil goods is gold 2000.")
 
 
 ## Only goods are told otherwise than as the whole figure: a figure that is no goods loses its fraction.

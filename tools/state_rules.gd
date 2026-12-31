@@ -388,8 +388,13 @@ static func __markets(repo: DataRepository, state: GameState, out: Array[String]
 	for code: String in state.market.provinces:
 		var market := state.market.provinces[code]
 		__want(out, repo.provinces.has(code), "%s has a market and is no province" % code)
+		var least := int(repo.bal("market_hands_least"))
+		var most := int(repo.bal("market_hands_most"))
+		__want(out, market.hands >= least and market.hands <= most,
+			"%s has %d working hands at strategic goods, outside %d to %d" % [code, market.hands, least, most])
 		for pool: String in GoodWorth.POOLS:
-			__want(out, market.stock(pool) >= 0, "%s has %d units of %s goods in its market" % [code, market.stock(pool), pool])
+			var stock := market.shelf(pool).stock
+			__want(out, stock >= 0, "%s has %d units of %s goods in its market" % [code, stock, pool])
 
 
 static func __court(repo: DataRepository, state: GameState, out: Array[String]) -> void:

@@ -257,17 +257,22 @@ func __ration(state: GameState) -> Array:
 func __buy_grain(state: GameState, concern: Dictionary, treasury_income: Variant) -> Array:
 	if Bond.is_noted(state) or bool(concern.get("in_time", false)):
 		return []
-	var most := int(state.realm.treasury * data.bal("advice_trade_permille") / 1000.0 / (1.0 + data.bal("goods_trade_spread")))
-	var gold := __in_steps(mini(most, ceili(float(concern["line"]) - float(concern["value"]))))
+	var market := CrownTrade.REALM
+	var most := int(state.realm.treasury * data.bal("advice_trade_permille")
+		/ CrownTrade.buy_permille(data, state, "civil", market))
+	var gold := __in_steps(mini(mini(most, ceili(float(concern["line"]) - float(concern["value"]))),
+		CrownTrade.for_sale(data, state, "civil", market)))
 	if gold == 0:
 		return []
 	var req := ActionRequest.make("GOODS_BUY", {"pool": "civil", "gold": gold})
 	var purse: ConcernScanner.BondPurse = null
 	if treasury_income != null:
 		purse = ConcernScanner.bond_purse(state, data, int(treasury_income))
-	var said := {"goods_as_civil_carts": gold, "what": __stores_after(concern, gold, purse != null)}
+	var said := {"goods_as_civil_carts": gold, "what": __stores_after(concern, gold, purse != null),
+		"price": CrownTrade.cart_cost(data, state, "civil", market), "where": CrownTrade.place(market)}
 	if purse != null:
-		var left := purse.gold - GoodsBuyOrder.price_of(data, req.params) - int(OrderCost.gold_of(data, req.action_code))
+		var left := purse.gold - CrownTrade.cost(data, state, "civil", market, gold) \
+			- int(OrderCost.gold_of(data, req.action_code))
 		if left < purse.line:
 			said.merge({"purse": Msg.grouped(left), "line": Msg.grouped(purse.line)})
 			return [_sug("chancellor", req, "buy_grain_bond", said, "dear_grain_bond")]
@@ -315,7 +320,7 @@ func __sell_grain(state: GameState) -> Array:
 		return []
 	var req := ActionRequest.make("GOODS_SELL", params)
 	var paid := Msg.grouped(GoodsSellOrder.brings(data, state, req.params) - int(OrderCost.gold_of(data, req.action_code)))
-	var why := GoodsFactor.said(data, state, "civil", GoodsFactor.full_permille(data))
+	var why := GoodsFactor.said(data, state, "civil", CrownTrade.REALM)
 	var offer := _sug("steward", req, pitch)
 	offer["tradeoff"] = Msg.make("order.tradeoff.sell_grain_at", {"gold": paid, "why": why}) if gold > 0 \
 		else Msg.make("order.tradeoff.sell_own_goods", {"gold": paid, "why": why})
@@ -328,7 +333,8 @@ func __feed_people(state: GameState) -> Array:
 	if gold == 0:
 		return []
 	var req := ActionRequest.make("GOODS_GIVE", {"gold": gold, "to": LordGoods.PEOPLE})
-	return [_sug("chaplain", req, "give_to_people", {"goods": Msg.grouped(gold), "what": LordGoods.said(data, state, req)})]
+	return [_sug("chaplain", req, "give_to_people",
+		{"goods_as_civil_carts": gold, "what": LordGoods.said(data, state, req)})]
 
 
 ## A royal relief, while it leaves the treasury over the line the Steward worries at, the bond's among them.

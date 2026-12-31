@@ -196,9 +196,6 @@ var map_id: String = ""
 ## reads the pack's starting value. Read and write it through WorldLedger,
 ## never directly.
 var world: Dictionary = {}
-## Pool of goods (strategic, civil) -> the gold's worth of it the crown has sold and the factor has not
-## yet sold on: what his price falls by (GoodsFactor). A pool of which nothing lies with him is absent.
-var factor_stock: Dictionary[String, int] = {}
 ## Whom the story protects now and which factions are put down, written by StoryWatch alone.
 var story_hold := StoryHold.new()
 ## The hosts at war with the crown, as anybody may find them.
@@ -248,7 +245,7 @@ var resume_speed := 0
 
 ## A save is read only by the version that wrote it (#2289). Whoever changes what a save holds, a field more,
 ## fewer, renamed or meaning something else, raises this in the same pull request and writes no conversion.
-const SAVE_VERSION := 57
+const SAVE_VERSION := 58
 ## The oldest save this build loads.
 const MIN_SAVE_VERSION := SAVE_VERSION
 
@@ -277,7 +274,7 @@ func to_dict() -> Dictionary:
 		"world": encode_values(world.duplicate()),
 		"world_log": null,
 		"closed_routes": null,
-		"factor_stock": encode_values(factor_stock.duplicate()),
+		"factor_civil": null, "factor_strategic": null,
 		"provinces": null,
 		"governors": null,
 		"skims": null,
@@ -456,7 +453,6 @@ static func from_dict(d: Dictionary) -> GameState:
 		s.month_report = TickReport.new()
 		s.month_report.read(closed)
 	s.world = decode_values(d.get("world", {}))
-	s.factor_stock.assign(decode_values(d.get("factor_stock", {})))
 	for subject in s.subjects():
 		subject.load_from(d)
 	return s

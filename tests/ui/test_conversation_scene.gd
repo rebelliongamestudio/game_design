@@ -683,12 +683,12 @@ func test_an_option_tells_its_tradeoff() -> void:
 	var cost: Label = btn.get_parent().get_node("Cost")
 	assert_true(cost.visible, "written under the option, shown with it")
 
-## A purchase of grain names one price, the whole one: the gold and the factor's fee.
+## A purchase of grain names the price of a cart where it is bought, and once the whole price: the gold and the factor's fee.
 func test_buying_grain_names_the_whole_price_once() -> void:
 	session.run(&"start_campaign", [42])
 	var request := ActionRequest.make("GOODS_BUY", {"pool": "civil", "gold": 500})
 	var sug := {"seat": "chancellor", "request": request, "pitch_key": "buy_grain",
-		"tradeoff": Msg.make("order.tradeoff.dear_grain", {"goods_as_civil_carts": 500,
+		"tradeoff": Msg.make("order.tradeoff.dear_grain", {"goods_as_civil_carts": 500, "price": 25, "where": CrownTrade.place(CrownTrade.REALM),
 			"what": Msg.make("order.tradeoff.stores_short", {"stores_line_as_civil_carts": 12000, "short_as_civil_cost": 8003})})}
 	var c := _scene_with([ConversationBeats.OfMinister.of("char_chancellor", "Grain?", [sug])], TickReport.new())
 	await wait_process_frames(2)
@@ -697,7 +697,8 @@ func test_buying_grain_names_the_whole_price_once() -> void:
 	session.run(&"try_execute", [request])
 	var whole := roundi(had - session.kernel.state.realm.treasury)
 	assert_string_contains(said, "Costs %d gold" % whole)
-	assert_eq(said.count("gold"), 1, said)
+	assert_string_contains(said, "at 25 gold a cart on the realm's markets")
+	assert_eq(said.count("gold"), 2, "the price of a cart, and the whole price once: " + said)
 	assert_string_contains(said, "25 carts of civil goods")
 
 ## An event's choice says what it takes before it is taken, a debt in rubric, and

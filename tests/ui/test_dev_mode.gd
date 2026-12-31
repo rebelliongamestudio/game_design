@@ -219,7 +219,7 @@ func test_a_market_s_rows_read_whole_in_both_languages() -> void:
 		subject.item_selected.emit(subject.selected)
 		await wait_process_frames(3)
 		var rows := panel.get_node("%Rows").get_children()
-		assert_eq(rows.size(), 6, "the province's people and its market")
+		assert_eq(rows.size(), 7, "the province's people and its market")
 		assert_eq(panel.size.x, width, "the panel is no wider for them")
 		for row: DevNumberRow in rows:
 			var label: Label = row.get_node("%Label")
