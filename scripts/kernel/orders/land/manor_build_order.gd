@@ -11,6 +11,19 @@ func refusal(_fee: float) -> Dictionary:
 		return no_manor() if __names_manor() else __no_site()
 	if not MapManors.in_players_realm(data, state, at):
 		return Msg.make("order.refused.manor_outside_realm", {"manor": at})
+	var bad := unfit(at)
+	if not Msg.is_ok(bad):
+		return bad
+	var civil := data.manor_buildings[building].civil_cost
+	if int(state.realm.lord_civil) < civil:
+		return Msg.make("order.refused.building_no_civil", {"manor": at, "building": building, "need_as_civil_cost": civil})
+	return Msg.ok()
+
+
+## Why the manor `at`, which lies in the king's realm, cannot take the building, whatever his purse and goods hold;
+## Msg.ok() when only its price is left to ask.
+func unfit(at: int) -> Dictionary:
+	var building := str(params.get("building", ""))
 	if not MapManors.is_crowns(data, state, at):
 		return Msg.make("order.refused.manor_not_crowns", {"manor": at})
 	# Building needs the province, not just the manor: the crown improves the land it controls.
@@ -29,9 +42,6 @@ func refusal(_fee: float) -> Dictionary:
 	if ManorBuildings.free_slots(data, state, at) <= 0:
 		return Msg.make("order.refused.manor_no_room", {"manor": at, "used": ManorBuildings.slots_used(state, at),
 			"slots": ManorBuildings.slots_of(data, at)})
-	var civil := data.manor_buildings[building].civil_cost
-	if int(state.realm.lord_civil) < civil:
-		return Msg.make("order.refused.building_no_civil", {"manor": at, "building": building, "need_as_civil_cost": civil})
 	return Msg.ok()
 
 
@@ -42,6 +52,15 @@ func carry_out() -> void:
 	pay("lord_civil", -float(rises.civil_cost), Msg.make("outcome.manor.build_paid", {"building": building, "manor": at}))
 	ManorBuildings.start_work(data, state, at, building, Msg.make("manor.reason.begun"))
 	note("manor", Msg.make("outcome.manor.build_begun", {"building": building, "manor": at, "days": rises.build_days}))
+
+
+## The first manor of `province` in the king's realm that could take the building but for what it costs; -1 for
+## none.
+func site_but_for_price(province: String) -> int:
+	for at: int in state.land.manors_of(province):
+		if MapManors.in_players_realm(data, state, at) and Msg.is_ok(unfit(at)):
+			return at
+	return -1
 
 
 ## The manor it is built on; -1 when there is none, or no such province.

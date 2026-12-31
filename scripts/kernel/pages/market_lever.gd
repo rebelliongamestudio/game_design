@@ -12,12 +12,17 @@ const HANDS := "hands"
 const LAWS := "laws"
 const MANORS := "manors"
 
+## The building that turns more hands to civil goods (data/economy/manor_buildings.csv).
+const __MILL := "mill"
+
 var kind := ""
 var request: ActionRequest = null   ## the order, where it is given from here
 var opens := ""                     ## LAWS or MANORS, where it is given there
 var law := ""                       ## of a LAWS lever, the law and the value it would be decreed at
 var value := ""
 var refused: Dictionary = Msg.ok()  ## why the order or the decree is refused now, as the kernel says it
+var brings := 0                     ## of a sale that may be made, the gold it brings the treasury, its fee taken off
+var costs := 0                      ## of a road, the gold it takes from the king's own purse
 
 
 ## A decree of `law` to `value`, given on the LAWS page.
@@ -31,24 +36,44 @@ static func decree(of_law: String, to: String) -> MarketLever:
 
 
 ## The levers on the price of `pool` in the province `code`, "" for the realm: the sale of the crown's goods, the
-## province's road, the laws that reach the markets and the mill. None for a province without a market.
+## province's road where one would bring the king something (ProvinceRoads.worth), the laws that reach the markets,
+## and a mill where a manor of his there can take one. None for a province without a market.
 static func of(repo: DataRepository, state: GameState, code: String, pool: String) -> Array[MarketLever]:
 	var out: Array[MarketLever] = []
 	if code != "" and not state.market.provinces.has(code):
 		return out
-	out.append(__order(repo, state, GOODS, __sale(repo, state, code, pool)))
-	if code != "" and not ProvinceRoads.stands(state, code):
-		out.append(__order(repo, state, ROAD, ActionRequest.make(RealmOrders.WORKS,
-			{"project": ProvinceRoads.PROJECT, "province": code})))
+	var sale := __order(repo, state, GOODS, __sale(repo, state, code, pool))
+	if Msg.is_ok(sale.refused):
+		sale.brings = GoodsSellOrder.nets(repo, state, sale.request.params)
+	out.append(sale)
+	if code != "" and ProvinceRoads.worth(repo, state, code) > 0:
+		var road := __order(repo, state, ROAD, ActionRequest.make(RealmOrders.WORKS,
+			{"project": ProvinceRoads.PROJECT, "province": code}))
+		road.costs = ProvinceRoads.price_of(repo, state, code)
+		out.append(road)
 	for lever in __decrees(repo, state, pool):
 		lever.refused = ActionSystem.new(repo).validate(
 			ActionRequest.make(CourierOrder.Decree.ACTION, {"law": lever.law, "value": lever.value}), state)
 		out.append(lever)
 	if code != "" and pool == "civil":   # a mill grinds grain
-		var mill := MarketLever.new()
-		mill.kind = HANDS
-		mill.opens = MANORS
-		out.append(mill)
+		var mill := __mill(repo, state, code)
+		if mill != null:
+			out.append(mill)
+	return out
+
+
+## A mill, where a manor of the province could take one but for its price (ManorBuildOrder), refused as the order for
+## it on the first such manor is; null where none could.
+static func __mill(repo: DataRepository, state: GameState, code: String) -> MarketLever:
+	var request := ActionRequest.make("MANOR_BUILD", {"building": __MILL})
+	var site := (CrownOrders.of(repo, state, request) as ManorBuildOrder).site_but_for_price(code)
+	if site < 0:
+		return null
+	var out := MarketLever.new()
+	out.kind = HANDS
+	out.opens = MANORS
+	out.refused = ActionSystem.new(repo).validate(
+		ActionRequest.make("MANOR_BUILD", {"building": __MILL, "manor": MapManors.code_of(repo, site)}), state)
 	return out
 
 

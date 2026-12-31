@@ -89,6 +89,17 @@ func test_a_cover_is_what_lies_there_against_the_month_s_need() -> void:
 	assert_eq(k.market.cover(code, "civil"), 2000)
 
 
+func test_the_realm_s_cover_is_all_its_stock_over_all_its_need() -> void:
+	for pool: String in GoodWorth.POOLS:
+		var stock := 0
+		var need := 0
+		for code: String in __provinces():
+			stock += k.state.market.provinces[code].shelf(pool).stock
+			need += ProvinceMarkets.need_of(k.data, k.state, code, pool)
+		@warning_ignore("integer_division")  # whole per mille
+		assert_eq(k.market.cover("", pool), stock * 1000 / need, pool)
+
+
 func test_a_province_without_a_market_answers_nothing() -> void:
 	var abroad := k.state.land.provinces_of(k.data.resolve_realm("neighbor_realm"))[0]
 	assert_does_not_have(k.market.provinces(), abroad)

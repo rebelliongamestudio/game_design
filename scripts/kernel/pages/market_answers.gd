@@ -14,13 +14,10 @@ func provinces() -> Array[String]:
 	return out
 
 
-## How long what lies there lasts against the month's need of the province under its laws
-## (ProvinceMarkets.need_of), per mille of a month (MarketPrice.cover).
+## How long what lies there lasts against the month's need under the laws, per mille of a month; "" for all the
+## realm's stock against all its need (ProvinceMarkets.cover).
 func cover(code: String, pool: String) -> int:
-	var market: ProvinceMarket = _state().market.provinces.get(code)
-	if market == null:
-		return 0
-	return MarketPrice.cover(_repo, market.shelf(pool).stock, ProvinceMarkets.need_of(_repo, _state(), code, pool))
+	return ProvinceMarkets.cover(_repo, _state(), code, pool)
 
 
 ## The gold a cart of the pool fetches there, "" for the realm at the mean of its provinces' prices by their needs
@@ -53,15 +50,18 @@ func levers(code: String, pool: String) -> Array[MarketLever]:
 	return MarketLever.of(_repo, _state(), code, pool)
 
 
-## What a cart would fetch there two month's ends on, as things stand and with each of `levers`, still to be worked
-## out: it reads a copy of the state as it is now, a little at each `step` (MarketAhead).
+## What a cart would fetch there two month's ends on, as things stand and with each of `of_levers`, still to be
+## worked out: it reads a copy of the state as it is now, a little at each `step` (MarketAhead). The levers are those
+## `levers` gave at the same `key`. A caller finishes the reading under way before it begins the next (`key`).
 func ahead(code: String, pool: String, of_levers: Array[MarketLever]) -> MarketAhead:
 	return MarketAhead.new(_repo, _state(), code, pool, of_levers)
 
 
 ## Moves with anything the answers here read of the reign: a change key (KERNEL_INTERFACE.md §6.3). The markets and
 ## the factor's barns; the month, the land and what lies on it, the laws; the crown's purses and goods; who stands
-## where, and what keeps an order waiting. 0 with no reign.
+## where, and what keeps an order waiting. 0 with no reign. It moves far more often than the prices do, every day
+## of a running clock among them: a reading begun anew at each move, and the one under way dropped, would never be
+## told.
 func key() -> int:
 	var state := _state()
 	if state == null:

@@ -41,3 +41,8 @@ func __sold_metric() -> String:
 ## What the goods an order's `named` params say bring the treasury today, whole gold, before the order's fee.
 static func brings(repo: DataRepository, live: GameState, named: Dictionary) -> int:
 	return CrownTrade.brings(repo, live, String(named.get("pool", "")), market_of(named), int(named.get("gold", 0)))
+
+
+## What they bring the treasury once the order's fee is taken from it.
+static func nets(repo: DataRepository, live: GameState, named: Dictionary) -> int:
+	return brings(repo, live, named) - int(OrderCost.gold_of(repo, "GOODS_SELL"))

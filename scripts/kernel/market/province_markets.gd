@@ -125,6 +125,18 @@ static func _weights(repo: DataRepository, state: GameState, code: String, pool:
 	return out
 
 
+## How long what lies on the market `code` lasts against its month's need under its laws (need_of), per mille of a
+## month (MarketPrice.cover); for "" all the realm's stock against all its need. 0 where there is no market.
+static func cover(repo: DataRepository, state: GameState, code: String, pool: String) -> int:
+	var stock := 0
+	var need := 0
+	var provinces := _codes(repo, state, code)
+	for province in provinces:
+		stock += state.market.provinces[province].shelf(pool).stock
+		need += need_of(repo, state, province, pool)
+	return 0 if provinces.is_empty() else MarketPrice.cover(repo, stock, need)
+
+
 ## The markets as a reign begins: one in each province of the realm, market_open_cover months of its need in it.
 static func open_reign(repo: DataRepository, state: GameState) -> void:
 	for code: String in __realm_provinces(repo, state):

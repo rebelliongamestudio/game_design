@@ -82,6 +82,33 @@ func __kinds(levers: Array[MarketLever]) -> Array:
 		return l.kind if l.law == "" else "%s %s %s" % [l.kind, l.law, l.value])
 
 
+## A province where a road would bring the king something, and where a manor of his can take a mill.
+func __crown_province() -> String:
+	return ProvinceRoads.sites(k.data, k.state)[0]
+
+
+## A province where neither is so.
+func __other_province() -> String:
+	var sites := ProvinceRoads.sites(k.data, k.state)
+	return __provinces().filter(func(c: String) -> bool: return not c in sites and __mill_manor(c) == "")[0]
+
+
+## The code of a manor of `province` on which the order for a mill would be taken now; "" for none.
+func __mill_manor(province: String) -> String:
+	for cell: int in k.state.land.manors_of(province):
+		var named := MapManors.code_of(k.data, cell)
+		var request := ActionRequest.make("MANOR_BUILD", {"building": "mill", "manor": named})
+		if Msg.is_ok(ActionSystem.new(k.data).validate(request, k.state)):
+			return named
+	return ""
+
+
+func __set_own(lord_gold: int, lord_civil: int) -> void:
+	__ask(k, &"fixture", [func(s: GameState) -> void:
+		s.realm.set_figure("lord_gold", lord_gold)
+		s.realm.set_figure("lord_civil", lord_civil)])
+
+
 func __set_stores(grain: int, strategic: int) -> void:
 	__ask(k, &"fixture", [func(s: GameState) -> void:
 		s.realm.set_figure("grain", grain)
@@ -167,7 +194,7 @@ func test_a_province_without_a_market_has_no_levers_and_nothing_ahead() -> void:
 
 
 func test_the_levers_of_a_province_and_of_the_realm() -> void:
-	var code := __provinces()[0]
+	var code := __crown_province()
 	var tariff := int(k.laws.decreed("tariff_rate"))
 	var up := "appetite tariff_rate %d" % (tariff + 1)
 	var down := "appetite tariff_rate %d" % (tariff - 1)
@@ -176,10 +203,61 @@ func test_the_levers_of_a_province_and_of_the_realm() -> void:
 	assert_eq(__kinds(k.market.levers(code, "strategic")), ["goods", "road", up, down])
 	assert_eq(__kinds(k.market.levers("", "civil")), ["goods", "appetite grain_ration ration", up, down])
 	assert_eq(__kinds(k.market.levers("", "strategic")), ["goods", up, down])
+	var other := __other_province()
+	assert_eq(__kinds(k.market.levers(other, "civil")), ["goods", "appetite grain_ration ration", up, down])
+	assert_eq(__kinds(k.market.levers(other, "strategic")), ["goods", up, down])
+
+
+func test_the_road_is_a_lever_where_it_would_bring_the_king_something() -> void:
+	var sites := ProvinceRoads.sites(k.data, k.state)
+	assert_between(sites.size(), 1, __provinces().size() - 1)
+	__set_own(0, 0)
+	for code: String in __provinces():
+		var at := __at(k.market.levers(code, "strategic"), MarketLever.ROAD)
+		assert_eq(at >= 0, code in sites, code)
+		if at >= 0:
+			assert_eq(Msg.key_of(k.market.levers(code, "strategic")[at].refused), "order.refused.road_purse_short", code)
+
+
+func test_the_mill_is_a_lever_where_a_manor_of_the_crown_could_take_one() -> void:
+	__set_own(100000, 100000)
+	var takes := __provinces().filter(func(c: String) -> bool: return __mill_manor(c) != "")
+	assert_between(takes.size(), 1, __provinces().size() - 1)
+	for code: String in __provinces():
+		var at := __at(k.market.levers(code, "civil"), MarketLever.HANDS)
+		assert_eq(at >= 0, code in takes, code)
+		if at >= 0:
+			assert_true(Msg.is_ok(k.market.levers(code, "civil")[at].refused), code)
+	__set_own(100000, 0)
+	for code: String in __provinces():
+		var at := __at(k.market.levers(code, "civil"), MarketLever.HANDS)
+		assert_eq(at >= 0, code in takes, "the price apart: " + code)
+		if at >= 0:
+			assert_eq(Msg.key_of(k.market.levers(code, "civil")[at].refused), "order.refused.building_no_civil", code)
+
+
+func test_a_lever_carries_what_its_order_brings_and_costs() -> void:
+	__set_stores(10000, 10000)
+	__set_own(100000, 0)
+	var code := __crown_province()
+	for pool: String in GoodWorth.POOLS:
+		for lever: MarketLever in k.market.levers(code, pool):
+			if lever.request == null:
+				assert_eq([lever.brings, lever.costs], [0, 0], lever.kind)
+				continue
+			var trial := StateTx.trial(k.state)
+			assert_true(ActionSystem.new(k.data).execute(lever.request, trial).ok)
+			assert_eq(lever.brings, roundi(trial.realm.treasury - k.state.realm.treasury) if lever.kind == MarketLever.GOODS else 0,
+				lever.kind)
+			assert_eq(lever.costs, roundi(k.state.realm.lord_gold - trial.realm.lord_gold), lever.kind)
+	assert_gt(k.market.levers(code, "civil")[0].brings, 0)
+	assert_gt(k.market.levers(code, "civil")[1].costs, 0)
+	__set_stores(0, 0)
+	assert_eq(k.market.levers(code, "civil")[0].brings, 0, "a refused sale brings nothing")
 
 
 func test_a_lever_is_an_order_or_the_page_it_is_given_on() -> void:
-	var code := __provinces()[0]
+	var code := __crown_province()
 	for lever: MarketLever in k.market.levers(code, "civil"):
 		match lever.kind:
 			MarketLever.GOODS, MarketLever.ROAD:
@@ -197,7 +275,7 @@ func test_a_lever_is_an_order_or_the_page_it_is_given_on() -> void:
 
 
 func test_a_road_that_stands_and_a_law_that_is_decreed_are_no_levers() -> void:
-	var code := __provinces()[0]
+	var code := __crown_province()
 	__ask(k, &"fixture", [func(s: GameState) -> void:
 		s.land.build_road(code, s.tick)
 		var ration := LawDecree.new()
@@ -238,11 +316,10 @@ func test_every_lever_offered_can_be_given() -> void:
 				s.realm.set_figure("treasury", 0)])
 		else:
 			__set_stores(10000, 10000)
-		for code: String in [""] + Array(__provinces().slice(0, 3)):
+		for code: String in ["", __crown_province()] + Array(__provinces().slice(0, 3)):
 			for pool: String in GoodWorth.POOLS:
 				for lever: MarketLever in k.market.levers(code, pool):
-					if lever.kind == MarketLever.HANDS:
-						assert_true(Msg.is_ok(lever.refused))
+					if lever.kind == MarketLever.HANDS:   # given on the MANORS page (its own test)
 						continue
 					var request := lever.request if lever.request != null \
 						else ActionRequest.make("LAW_SET", {"law": lever.law, "value": lever.value})
@@ -279,9 +356,7 @@ func test_a_province_cut_off_refuses_trade_by_name() -> void:
 
 func test_a_mill_has_no_figure() -> void:
 	__ask(k, &"fixture", [func(s: GameState) -> void: s.realm.set_figure("lord_gold", 100000)])
-	# a province where the crown has manors, so that the road may be built
-	var code: String = __provinces().filter(func(c: String) -> bool:
-		return Msg.is_ok(k.market.levers(c, "civil")[1].refused))[0]
+	var code := __crown_province()
 	var levers := k.market.levers(code, "civil")
 	var mill := __at(levers, MarketLever.HANDS)
 	var ahead := __ahead(k, code, "civil", levers)
@@ -320,3 +395,52 @@ func test_a_law_looks_as_it_is_once_every_courier_has_arrived() -> void:
 	__ask(k, &"next_tick")
 	__ask(k, &"next_tick")
 	assert_almost_eq(k.market.gold_a_cart("", "civil"), ahead.gold(ration), 1)
+
+
+func test_one_more_lever_is_told_on_the_same_copies() -> void:
+	var rationed := MarketLever.decree("grain_ration", "ration")
+	var expected := __ahead(k, "", "civil", [rationed])
+	var ahead := __ahead(k, "", "civil")
+	__ask(k, &"fixture", [func(s: GameState) -> void:
+		for code: String in s.market.provinces.keys():
+			s.market.market_to_write(code).shelf("civil").stock = 0])
+	var at := ahead.add(rationed)
+	assert_true(ahead.tells(at))
+	assert_false(ahead.is_told(at), "not yet")
+	assert_true(ahead.is_told(), "as it stands needs no working out again")
+	var steps := 0
+	while not ahead.step():
+		steps += 1
+	assert_eq(steps, MarketAhead.MONTHS + 1, "one trial, and no rents")
+	assert_eq(ahead.gold(at), expected.gold(0), "of the state as it was first asked")
+	assert_eq(ahead.gold(), expected.gold())
+	assert_eq(ahead.add(MarketLever.decree("grain_ration", "ration")), at, "the same decree keeps its place")
+	assert_true(ahead.is_done())
+
+
+## The page steps a reading across frames while the world goes on. What is done between two steps moves neither the
+## figures, which are of the state as it was asked, nor the state: a day and an order leave it as they leave a reign
+## that nobody reads.
+func test_a_day_and_an_order_between_two_steps_move_nothing_of_the_reading() -> void:
+	var still := __kernel()
+	for on: Kernel in [k, still]:
+		__ask(on, &"fixture", [func(s: GameState) -> void: s.realm.set_figure("grain", 10000)])
+	var quiet := __ahead(still, "", "civil", still.market.levers("", "civil"))
+	var levers := k.market.levers("", "civil")
+	var ahead := k.market.ahead("", "civil", levers)
+	for i in __provinces().size() + 3:
+		ahead.step()
+	assert_false(ahead.is_done())
+	for on: Kernel in [still, k]:
+		var day: DayReply = __ask(on, &"advance_day")
+		assert_eq(day.status, Progress.COMPLETE)
+		var sale := ActionRequest.make("GOODS_SELL", {"pool": "civil", "gold": 800})
+		var sold: OrderOutcome = __ask(on, &"try_execute", [sale])
+		assert_true(sold.ok)
+	while not ahead.step():
+		pass
+	var undisturbed := __ahead(still, "", "civil")
+	for at in [-1] + range(levers.size()):
+		assert_eq(ahead.gold(at), quiet.gold(at), "lever %d" % at)
+	assert_eq(SaveLoad.state_hash(k.state), SaveLoad.state_hash(still.state))
+	assert_eq(__ahead(k, "", "civil").gold(), undisturbed.gold())

@@ -508,7 +508,7 @@ static func line_of(repo: DataRepository, state: GameState, order: LedgerOrder, 
 	if order.action_code != "GOODS_SELL":
 		return order.line_on(repo, node_id, names)
 	var request := ActionRequest.make(order.action_code, order.params_on(node_id))
-	var paid := GoodsSellOrder.brings(repo, state, request.params) - int(OrderCost.gold_of(repo, order.action_code))
+	var paid := GoodsSellOrder.nets(repo, state, request.params)
 	return order.line_on(repo, node_id, names, maxi(paid, 0))
 
 

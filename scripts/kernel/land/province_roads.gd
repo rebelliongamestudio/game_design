@@ -36,6 +36,14 @@ static func gain_of(repo: DataRepository, state: GameState, province: String) ->
 	return gain
 
 
+## The gold a month that a road in `province` would bring the king: nothing where one stands, or where the province
+## is not of his realm.
+static func worth(repo: DataRepository, state: GameState, province: String) -> int:
+	if state.land.realm_of(province) != repo.resolve_realm("player_realm") or stands(state, province):
+		return 0
+	return gain_of(repo, state, province)
+
+
 ## What it takes from the king's own purse: as many months of its gain as it should take to pay for itself.
 static func price_of(repo: DataRepository, state: GameState, province: String) -> int:
 	return gain_of(repo, state, province) * int(repo.bal("road_payback_months"))
@@ -64,10 +72,9 @@ static func build(state: GameState, province: String) -> void:
 static func sites(repo: DataRepository, state: GameState) -> Array[String]:
 	var gains: Dictionary[String, int] = {}
 	for province: String in repo.provinces:
-		if state.land.realm_of(province) == repo.resolve_realm("player_realm") and not stands(state, province):
-			var gain := gain_of(repo, state, province)
-			if gain > 0:
-				gains[province] = gain
+		var gain := worth(repo, state, province)
+		if gain > 0:
+			gains[province] = gain
 	var out: Array[String] = []
 	out.assign(gains.keys())
 	out.sort_custom(func(a: String, b: String) -> bool: return a < b if gains[a] == gains[b] else gains[a] > gains[b])
