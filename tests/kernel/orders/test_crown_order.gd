@@ -41,7 +41,7 @@ func test_an_order_says_which_choices_the_model_has() -> void:
 		if order != null and not order.choices().is_empty():
 			told.append(code)
 			assert_string_contains(order.choices()[0].text, code)
-	for code: String in ["ARMY_TASK", "LAW_SET", Companies.HIRE, "BUILD_ECONOMIC"]:
+	for code: String in ["ARMY_TASK", "LAW_SET", Companies.HIRE, "BUILD_ECONOMIC", "GOODS_BUY"]:
 		assert_has(told, code)
 
 

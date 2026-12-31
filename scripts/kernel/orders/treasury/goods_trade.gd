@@ -13,7 +13,11 @@ func trade_refusal() -> Dictionary:
 		return Msg.make("order.refused.bad_pool")
 	if int(params.get("gold", 0)) <= 0:
 		return Msg.make("order.refused.bad_gold_amount")
-	var market := market_of(params)
+	return market_refusal(market_of(params))
+
+
+## Msg.ok(), or why `market` cannot be traded at: the realm does not have it, or it is cut off.
+func market_refusal(market: String) -> Dictionary:
 	if not CrownTrade.has_market(data, state, market):
 		return Msg.make("order.refused.no_province_market", {"province": market})
 	if market != CrownTrade.REALM \

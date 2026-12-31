@@ -81,9 +81,9 @@ func __quiet() -> GameState:
 func test_at_the_base_price_it_is_todays() -> void:
 	for pool: String in GoodWorth.POOLS:
 		assert_eq(CrownTrade.buy_permille(repo, state, pool, ME), 1250, pool)
-		assert_eq(CrownTrade.sell_permille(repo, state, pool, ME), 750, pool)
 		assert_eq(CrownTrade.cost(repo, state, pool, ME, 1000), 1250, pool)
-	assert_eq(CrownTrade.brings(repo, state, "civil", ME, 1000), 690, "the factor's line, from 750 with empty barns")
+	for pool: String in GoodWorth.POOLS:
+		assert_eq(CrownTrade.brings(repo, state, pool, ME, 1000), 690, pool + ": the factor's line, from 750 with empty barns")
 	assert_eq([CrownTrade.cart_cost(repo, state, "civil", ME), CrownTrade.cart_brings(repo, state, "civil", ME)], [25, 15])
 	assert_eq([CrownTrade.cart_cost(repo, state, "strategic", ME), CrownTrade.cart_brings(repo, state, "strategic", ME)], [100, 60])
 
@@ -95,7 +95,7 @@ func test_what_the_crown_pays_is_rounded_up_and_what_it_gets_down() -> void:
 	assert_eq(CrownTrade.buy_permille(repo, state, "civil", code), 1252, "1251.25")
 	assert_eq(CrownTrade.cost(repo, state, "civil", code, 100), 126, "125.125, once")
 	assert_eq(CrownTrade.cost(repo, state, "civil", code, 4000), 5005, "not 4000 x 1252")
-	assert_eq(CrownTrade.sell_permille(repo, state, "civil", code), 750, "750.75")
+	assert_eq(CrownTrade.brings(repo, state, "civil", code, 1000), 690, "from 750.75, rounded down once")
 	assert_eq(CrownTrade.brings(repo, state, "civil", code, 1), 0, "under a gold")
 
 
@@ -110,7 +110,8 @@ func test_the_realm_is_at_the_mean_of_its_prices_by_need() -> void:
 		at += 150
 	assert_eq(CrownTrade.cost(repo, state, "civil", ME, 1000),
 		(1000 * priced * 1250 + weight * 1_000_000 - 1) / (weight * 1_000_000))
-	assert_eq(CrownTrade.sell_permille(repo, state, "civil", ME), mini(priced * 750 / (weight * 1000), 800 * 1250 / 1000))
+	assert_eq(CrownTrade.brings(repo, state, "civil", ME, 1000),
+		GoodsFactor.pays(repo, state, "civil", 1000, mini(priced * 750 / weight, 800 * 1250)))
 
 
 func test_a_sale_goes_on_that_market_and_its_price_follows() -> void:
@@ -231,7 +232,9 @@ func test_no_sale_brings_more_than_the_cheapest_purchase() -> void:
 			for code: String in markets:
 				cheapest = mini(cheapest, CrownTrade.buy_permille(repo, state, pool, code))
 			for code: String in markets:
-				assert_lte(CrownTrade.sell_permille(repo, state, pool, code), cheapest, "month %d, %s %s" % [month, code, pool])
+				# the full price a sale is paid from, in millionths, before the factor's line takes its part
+				assert_lte(CrownTrade._sell_millionths(repo, state, pool, code), cheapest * 1000,
+					"month %d, %s %s" % [month, code, pool])
 
 
 ## What a market asks of a purchase of `units`, and of what it brings, month by month of a quiet reign with no
@@ -380,6 +383,23 @@ func test_a_sale_line_names_what_a_cart_really_fetched() -> void:
 	assert_eq(int(told[0].delta), paid)
 	assert_eq(int(told[0].reason["params"]["price"]), average)
 	assert_string_contains(Words.text(NameAnswers.of(repo, state), told[0].reason), "at %d gold a cart" % average)
+
+
+func test_the_model_is_told_the_markets_it_may_name() -> void:
+	var cut := __provinces()[0]
+	__shelf(cut, "civil").price = 900
+	var open := __provinces()[1]
+	__shelf(open, "civil").price = 1100
+	__shelf(open, "strategic").price = 1300
+	__besiege(state, cut)
+	var told: Array = CrownOrders.of(repo, state, ActionRequest.make("GOODS_BUY")).choices() \
+		.map(func(line: OrderChoice) -> String: return line.text)
+	assert_string_contains(told[0], "GOODS_BUY")
+	assert_string_contains(told[0], "GOODS_SELL")
+	assert_has(told, "  %s: %s, 1100, 1300" % [open, repo.provinces[open].label])
+	assert_eq(told.size(), __provinces().size(), "a line for each but the one cut off, under its head")
+	for line: String in told:
+		assert_false(line.begins_with("  %s:" % cut), "a market cut off is not offered")
 
 
 ## The province's seat, with the raiders' main host in siege before it.

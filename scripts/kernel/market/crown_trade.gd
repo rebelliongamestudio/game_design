@@ -31,12 +31,6 @@ static func buy_permille(repo: DataRepository, state: GameState, pool: String, m
 	return __up(priced[0] * (1000 + __spread(repo)), priced[1] * 1000)
 
 
-## What goods of `pool` bring the crown at `market` while the factor's barns are empty, per mille of their worth.
-static func sell_permille(repo: DataRepository, state: GameState, pool: String, market: String) -> int:
-	@warning_ignore("integer_division")  # down to a whole per mille
-	return _sell_millionths(repo, state, pool, market) / 1000
-
-
 ## What `units` of `pool` cost the treasury at `market`, whole gold.
 static func cost(repo: DataRepository, state: GameState, pool: String, market: String, units: int) -> int:
 	var priced := __priced(repo, state, pool, market)

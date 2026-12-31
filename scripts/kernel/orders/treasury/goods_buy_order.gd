@@ -4,6 +4,23 @@ extends GoodsTrade
 ## (docs/design/ECONOMY_SYSTEM.md §10). No more than the market has for sale; the goods leave it at once.
 
 
+## The provinces' markets that GOODS_BUY and GOODS_SELL may name now, and what a price is there.
+func choices() -> Array[OrderChoice]:
+	var out: Array[OrderChoice] = []
+	var codes: Array = state.market.provinces.keys()
+	codes.sort()
+	for code: String in codes:
+		if not Msg.is_ok(market_refusal(code)):
+			continue
+		if out.is_empty():
+			out.append(OrderChoice.new(
+				"Markets for %s and GOODS_SELL (market: name, price of civil goods, of strategic goods, per mille of the base):"
+				% request.action_code))
+		out.append(OrderChoice.new("  %s: %s, %d, %d" % [code, data.provinces[code].label,
+			ProvinceMarkets.posted_price(state, code, "civil"), ProvinceMarkets.posted_price(state, code, "strategic")]))
+	return out
+
+
 func refusal(fee: float) -> Dictionary:
 	var bad := trade_refusal()
 	if not Msg.is_ok(bad):

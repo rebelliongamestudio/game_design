@@ -60,7 +60,7 @@ static func price_of_cart(repo: DataRepository, state: GameState, pool: String, 
 ## His price a cart at `market` as the player reads it before he sells, and why it is low.
 static func said(repo: DataRepository, state: GameState, pool: String, market: String) -> Dictionary:
 	var full := CrownTrade._sell_millionths(repo, state, pool, market)
-	var facts := {"price": price_of_cart(repo, state, pool, full), "pool": pool, "where": CrownTrade.place(market),
+	var facts := {"price": CrownTrade.cart_brings(repo, state, pool, market), "pool": pool, "where": CrownTrade.place(market),
 		"month": GoodsFigure.stored(pool, a_month(repo, state))}
 	var lying := held(state, pool)
 	if lying == 0:
