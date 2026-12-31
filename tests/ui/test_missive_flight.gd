@@ -386,7 +386,7 @@ func test_a_quiet_battles_letter_opens_the_result() -> void:
 	await wait_until(func() -> bool: return _flown(r), 2.0)
 	r.missive_screen().result_requested.emit(9)
 	assert_true(r.battles.report_panel.visible)
-	assert_false(session.clock.is_holding("battle_result"), "a window the player opened holds nothing")
+	assert_false(session.clock.is_holding("battle_result"), "it is not the day's result")
 	_battle_letter("battle", 10, {"why": "rout_defender", "winner": "att"}, true)
 	r.battles.report_panel.get_node("%Account").button_pressed = true
 	r.battles.refresh_panel()

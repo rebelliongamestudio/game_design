@@ -17,6 +17,8 @@ var sward: Array[SwardLevel] = []
 var houses: Dictionary[String, HouseKind] = {}
 ## situation -> Array[FigureClip] (Map3DAnimator.pick).
 var animation: Dictionary[String, Array] = {}
+## How the men of a unit on guard stand in its ranks (guard_place).
+var guard_ranks: Array[GuardPlace] = []
 ## By arm (Map3DLocomotionPolicy).
 var arm_gaits: Dictionary[String, ArmGait] = {}
 ## In the table's order (Map3DLayerTrees).
@@ -54,6 +56,20 @@ func house_kind(type: String) -> HouseKind:
 	return kind if kind != null else HouseKind.new()
 
 
+## How the man at the `side` end of `rank` stands on guard; one behind the last rank of the table as those in it.
+func guard_place(rank: int, side: String) -> GuardPlace:
+	var out := GuardPlace.new()
+	for place in guard_ranks:
+		if place.side == side and place.rank <= rank and place.rank >= out.rank:
+			out = place
+	return out
+
+
+## The ranks a unit needs to stand on guard: those the table has.
+func guard_deep() -> int:
+	return guard_ranks.reduce(func(most: int, place: GuardPlace) -> int: return maxi(most, place.rank + 1), 0)
+
+
 func __read() -> bool:
 	return __lines("map3d_settlements", func(line: CsvLine) -> void:
 			var dot := SettlementDot.of(line)
@@ -76,6 +92,8 @@ func __read() -> bool:
 			var clip := FigureClip.of(line)
 			var of_situation: Array[FigureClip] = []
 			(animation.get_or_add(clip.situation, of_situation) as Array).append(clip)) \
+		and __lines("guard_ranks", func(line: CsvLine) -> void:
+			guard_ranks.append(GuardPlace.of(line))) \
 		and __lines("unit_locomotion", func(line: CsvLine) -> void:
 			var gait := ArmGait.of(line)
 			arm_gaits[gait.arm] = gait) \

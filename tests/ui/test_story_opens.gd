@@ -115,10 +115,9 @@ func test_a_save_made_while_one_waits_opens_to_it_again() -> void:
 
 
 func test_it_waits_for_what_covers_the_screen() -> void:
-	await __month_end()
-	await __run()
-	root._on_bottom_tab("MISSIVE")
-	assert_true(await __month_closed())
+	await __month_end("")
+	root._on_bottom_tab("MISSIVE")   # opened as the month's last day was ending
+	session.fixture(func(s: GameState) -> void: session.kernel.engine.events._fire(STORY, s))
 	await wait_process_frames(10)
 	assert_eq(root.state, GameShell.State.COURT, "not over the letters")
 	assert_true(session.clock.is_holding(ShellDay.STORY), "and the clock stands")

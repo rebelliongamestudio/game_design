@@ -27117,6 +27117,9 @@ msgstr "敌军营地"
 msgid "ui.map.enemy_road"
 msgstr "敌军粮道"
 
+msgid "ui.map.enemy_road.hint"
+msgstr "派一个团站到这条路上，粮车就过不去。"
+
 msgid "ui.map.enemy_road_news"
 msgstr "敌军粮道 · {ago}的消息"
 
@@ -27949,22 +27952,22 @@ msgstr "下达此命令"
 msgid "ui.scene.panels.battle_order_panel.body.title.text"
 msgstr "渡口"
 
-msgid "ui.scene.panels.battle_panel.panel.body.scroll.content.choices.row1.choice1.text"
+msgid "ui.scene.panels.battle_panel.center.panel.body.scroll.content.choices.row1.choice1.text"
 msgstr "预设选项"
 
-msgid "ui.scene.panels.battle_panel.panel.body.scroll.content.choices.row2.choice2.text"
+msgid "ui.scene.panels.battle_panel.center.panel.body.scroll.content.choices.row2.choice2.text"
 msgstr "预设选项"
 
-msgid "ui.scene.panels.battle_panel.panel.body.scroll.content.choices.row3.choice3.text"
+msgid "ui.scene.panels.battle_panel.center.panel.body.scroll.content.choices.row3.choice3.text"
 msgstr "预设选项"
 
-msgid "ui.scene.panels.battle_panel.panel.body.scroll.content.choices.row4.choice4.text"
+msgid "ui.scene.panels.battle_panel.center.panel.body.scroll.content.choices.row4.choice4.text"
 msgstr "预设选项"
 
-msgid "ui.scene.panels.battle_panel.panel.body.scroll.content.summary.text"
+msgid "ui.scene.panels.battle_panel.center.panel.body.scroll.content.summary.text"
 msgstr "问题的场景。"
 
-msgid "ui.scene.panels.battle_panel.panel.body.title.text"
+msgid "ui.scene.panels.battle_panel.center.panel.body.title.text"
 msgstr "战场抉择"
 
 msgid "ui.scene.panels.battle_parley_panel.window.body.middle.head.goon.text"

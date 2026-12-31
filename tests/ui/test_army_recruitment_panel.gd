@@ -59,15 +59,6 @@ func test_confirmation_pays_once_and_reserves_assembling_people() -> void:
 	var project: RecruitmentProject = session.kernel.state.army.recruitment_projects.back()
 	assert_eq(project.status, "assembling")
 
-func test_close_releases_only_its_own_hold() -> void:
-	var panel := _panel()
-	session.clock.hold("other_test")
-	assert_true(session.clock.is_holding("recruitment"))
-	panel.close()
-	assert_false(session.clock.is_holding("recruitment"))
-	assert_true(session.clock.is_holding("other_test"))
-	session.clock.release("other_test")
-
 func test_project_pause_reason_is_visible() -> void:
 	var panel := _panel()
 	session.fixture(func(s: GameState) -> void: s.army.add_project(_levy("paused", "The town is lost.")))
@@ -148,9 +139,9 @@ func test_root_connects_both_hosts_and_keeps_the_modal_lazy() -> void:
 		root._switch_to(screen)
 		root.current_screen.military_panel().recruitment_requested.emit()
 		assert_true(root.recruitment_panel().visible)
-		assert_true(session.clock.is_holding("recruitment"))
+		assert_true(session.clock.is_holding(GameShell.PAGE))
 		root.recruitment_panel().close()
-		assert_false(session.clock.is_holding("recruitment"))
+		assert_false(session.clock.is_holding(GameShell.PAGE))
 
 func test_escape_closes_recruitment_before_pause_menu_and_scene_keeps_look() -> void:
 	session.run(&"start_campaign", [44])

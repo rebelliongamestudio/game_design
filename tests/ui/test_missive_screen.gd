@@ -322,8 +322,7 @@ func test_the_selected_note_stands_out_and_its_date_never_breaks() -> void:
 	assert_lt(widest, room, "the longest date fits a note (%d of %d px)" % [widest, room])
 
 
-## An open board takes a letter in as it lands — the
-## clock can run with the board up.
+## An open board takes a letter in as it lands.
 func test_an_open_board_takes_in_a_letter_as_it_lands() -> void:
 	session.run(&"start_campaign", [42])
 	var keep_fly: Variant = LookTables.numbers.get("missive_fly_s")

@@ -40,6 +40,7 @@ func show_view(view: BattleView) -> void:
 	%Summary.text = "" if _decision == null else __words(_decision.scene)
 	var path := GameArt.path(GameArt.BATTLE_EVENTS, "" if _decision == null else _decision.art_key)
 	%Illustration.texture = load(path) if path != "" else null
+	%Illustration.visible = path != ""   # without a picture the window is shorter by its room
 	var options := __options()
 	for index: int in %Choices.get_child_count():
 		var button: Button = get_node("%%Choice%d" % (index + 1))

@@ -190,7 +190,7 @@ func _walk(code: String, xz: Vector2, h: float) -> void:
 	col.last = xz
 	var piece := _units.built_piece(code)
 	# a jump (a frame's walk is metres) bridges nothing; a battle has its own bursts
-	col.walks = d >= 0.01 and d <= h * 2.0 and (piece == null or not piece.in_battle())
+	col.walks = d >= 0.01 and d <= h * 2.0 and (piece == null or not piece.in_battle() and not Map3DUnitGuard.holds(piece))
 	if not col.walks:
 		return
 	var run := col.run

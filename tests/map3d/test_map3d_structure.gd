@@ -119,6 +119,7 @@ const PIECE_WRITERS := {
 	"lag.slot_of": ["map3d_march_men.gd"],
 	"lag.retaken": ["map3d_march_men.gd"],
 	"turn": ["map3d_unit_turn.gd"],
+	"guard": ["map3d_unit_guard.gd"],
 	"rally": ["map3d_rally.gd"],
 	"build": ["map3d_formation.gd", "map3d_battle_groups.gd"],
 	"battle": ["map3d_battle_groups.gd", "map3d_fall.gd"],
@@ -149,7 +150,7 @@ const PIECE_WRITERS := {
 
 
 func test_each_part_of_a_unit_piece_has_its_writers_only() -> void:
-	var field := RegEx.create_from_string("(?:\\.|\\b)(seat|clip|lag|rally|battle|figure|walk|looks|build)\\.(\\w+)\\s*(?:=|\\+=|-=|/=)(?!=)")
+	var field := RegEx.create_from_string("(?:\\.|\\b)(seat|clip|lag|guard|rally|battle|figure|walk|looks|build)\\.(\\w+)\\s*(?:=|\\+=|-=|/=)(?!=)")
 	var whole := RegEx.create_from_string("\\.(turn|rally|battle|figure)\\s*=(?!=)")
 	var bad := PackedStringArray()
 	var seen := 0

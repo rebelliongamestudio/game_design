@@ -1,7 +1,7 @@
 class_name BooksScreen
 extends MapPage
-## THE BOOKS: the game's reference (BookEntry). BOOKS in the bottom bar opens it over the map; it
-## does not hold the clock. The entries stand on the left under their sections, the open one on the
+## THE BOOKS: the game's reference (BookEntry). BOOKS in the bottom bar opens it over the map.
+## The entries stand on the left under their sections, the open one on the
 ## right: its rule, its figures as the tables hold them now, what somebody of the realm wrote of it,
 ## what is true of our own Middle Ages, and the entries it points at. Esc closes it before the pause
 ## menu. The look is scenes/screens/books_screen.tscn; the screen changes nothing.

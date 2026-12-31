@@ -1,7 +1,6 @@
 class_name LawsScreen
 extends MapPage
-## The laws: LAWS in the bottom bar opens it over the map; it does NOT hold the clock, so a decree may be
-## given while time runs. Three pages (economy, politics, military), a row a law (LawRow,
+## The laws: LAWS in the bottom bar opens it over the map. Three pages (economy, politics, military), a row a law (LawRow,
 ## scenes/panels/law_row.tscn), the military rows under their group titles. One law is in the king's hand, the
 ## page's first until he takes another: the sheet beside the rows (LawSheet) says what it is worth now and at
 ## the value he chose, the foot what the decree costs or why it cannot be sent, and Decree gives LAW_SET

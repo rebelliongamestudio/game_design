@@ -41,6 +41,21 @@ func test_every_figure_gets_one_shade_that_shows_round_him() -> void:
 		assert_gt(patch.scale.x, Map3DUnits.stand_extent(fig).x * 2.0, "it shows round the body")
 
 
+## A patch sized with the way to the middle in it runs a unit's shades together into one black field.
+func test_a_shade_is_as_large_at_the_edge_of_a_formation_as_in_its_middle() -> void:
+	var piece := _piece(Vector2.ZERO, 12)
+	Map3DUnitGround.shade(piece)
+	var middle := piece.build.figs[0] as Node3D
+	assert_eq(Vector2(middle.position.x, middle.position.z), Vector2.ZERO, "the first man stands in the middle")
+	var patch := (middle.get_node(Map3DUnitGround.SHADE_NAME) as Node3D).scale
+	var farthest := 0.0
+	for fig: Node3D in piece.build.figs:
+		farthest = maxf(farthest, fig.position.length())
+		assert_almost_eq((fig.get_node(Map3DUnitGround.SHADE_NAME) as Node3D).scale, patch, Vector3.ONE * 0.001,
+			"%s, %.1f m out" % [fig.name, fig.position.length()])
+	assert_gt(farthest, piece.build.figure_extent.length() * 2.0, "the farthest stands well out of the middle")
+
+
 func test_a_box_grows_at_once_and_shrinks_slowly() -> void:
 	var was := Rect2(0, 0, 10, 10)
 	assert_eq(Map3DUnitGround.eased(was, Rect2(-5, 0, 20, 10), 1.0), Rect2(-5, 0, 20, 10))

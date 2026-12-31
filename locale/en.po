@@ -27917,6 +27917,9 @@ msgstr "Enemy camp"
 msgid "ui.map.enemy_road"
 msgstr "Enemy supply road"
 
+msgid "ui.map.enemy_road.hint"
+msgstr "A regiment of ours standing on this road stops the wagons."
+
 msgid "ui.map.enemy_road_news"
 msgstr "Enemy supply road · as of {ago}"
 
@@ -28773,22 +28776,22 @@ msgstr "Issue this order"
 msgid "ui.scene.panels.battle_order_panel.body.title.text"
 msgstr "The ford"
 
-msgid "ui.scene.panels.battle_panel.panel.body.scroll.content.choices.row1.choice1.text"
+msgid "ui.scene.panels.battle_panel.center.panel.body.scroll.content.choices.row1.choice1.text"
 msgstr "Authored choice"
 
-msgid "ui.scene.panels.battle_panel.panel.body.scroll.content.choices.row2.choice2.text"
+msgid "ui.scene.panels.battle_panel.center.panel.body.scroll.content.choices.row2.choice2.text"
 msgstr "Authored choice"
 
-msgid "ui.scene.panels.battle_panel.panel.body.scroll.content.choices.row3.choice3.text"
+msgid "ui.scene.panels.battle_panel.center.panel.body.scroll.content.choices.row3.choice3.text"
 msgstr "Authored choice"
 
-msgid "ui.scene.panels.battle_panel.panel.body.scroll.content.choices.row4.choice4.text"
+msgid "ui.scene.panels.battle_panel.center.panel.body.scroll.content.choices.row4.choice4.text"
 msgstr "Authored choice"
 
-msgid "ui.scene.panels.battle_panel.panel.body.scroll.content.summary.text"
+msgid "ui.scene.panels.battle_panel.center.panel.body.scroll.content.summary.text"
 msgstr "The scene of the question."
 
-msgid "ui.scene.panels.battle_panel.panel.body.title.text"
+msgid "ui.scene.panels.battle_panel.center.panel.body.title.text"
 msgstr "Battlefield decision"
 
 msgid "ui.scene.panels.battle_parley_panel.window.body.middle.head.goon.text"

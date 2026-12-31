@@ -14,7 +14,7 @@ extends RefCounted
 
 ## The clips a figure stands in: nothing on him moves faster than a body's height in a second,
 ## where a stroke's blade or a gallop's hoof does five to ten.
-const STANDS: Array[StringName] = [&"STANDBY", &"GARRISON", &"DEFEND"]
+const STANDS: Array[StringName] = [&"STANDBY", &"GARRISON", &"DEFEND", &"BRACE"]
 
 
 ## The figure's clip for `action`, or "". A clip answers to an action whose
