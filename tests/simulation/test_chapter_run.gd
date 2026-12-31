@@ -102,14 +102,20 @@ func __true_of(repo: DataRepository, state: GameState, stage: String, story: Chr
 
 
 ## Whether an ending still open to the story asks for the figures its help names: every clause of
-## its rule holds but the figures'.
+## its rule holds but the figures'. A line about goods is handed over in units under its cart name
+## (GoodsFigure), and must be a figure the player reads in carts as it stands, with nothing rounded.
 func __can_end(repo: DataRepository, state: GameState, story: Chronicle.Story) -> bool:
 	return ChapterArcs.rules_of(repo, story.arc).any(func(rule: ArcEnding) -> bool:
 		var figures := {"months": rule.run_months}
 		for clause in rule.requires.split("&"):
 			var line := TriggerDsl.metric_line(clause)
 			if line != null:
-				figures[line.metric] = Msg.num(int(line.bound))
+				var units := int(line.bound)
+				var pool := GoodsFigure.pool_of(line.metric)
+				if pool != "":
+					assert_eq(Carts.stored(units, pool, repo), Carts.cost(units, pool, repo),
+						"%s: the line reads as it is" % line.metric)
+				figures[GoodsFigure.param(line.metric, line.metric)] = Msg.num(units) if pool == "" else units
 			elif not TriggerDsl.evaluate(clause, state, repo):
 				return false
 		return figures == __params(story.help))
