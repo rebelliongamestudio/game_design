@@ -1,7 +1,7 @@
 class_name BattlePairs
 extends RefCounted
 ## Block against block: who fights whom in a day, and what each fight costs. Every front unit fights
-## the one opposite; one with nobody opposite strikes the nearest fight on the flank; the second
+## the one it is set to face, or the one opposite; one with nobody to face strikes the nearest fight on the flank; the second
 ## line's shooters support the fight before them. Each fight has a draw of its own, so one part of
 ## the line never thins another's losses. Arithmetic only: BattleSystem draws, applies and reports.
 
@@ -17,10 +17,9 @@ static func _plan(battle: Battle, ready: Array[String], attacking: Array[String]
 		shooting: Array[String], flanking := {}, held: Array[String] = []) -> Array[LinePair]:
 	var att := __front(battle, "att", ready)
 	var def := __front(battle, "def", ready)
-	var pairs: Array[LinePair] = []
-	for file: int in __files():
-		if att.has(file) and def.has(file):
-			pairs.append(LinePair._make(file, att[file], def[file]))
+	var aims := __aims(battle, att, def, held)
+	var pairs := __facing(att, def, aims, aims.keys().filter(func(code: String) -> bool:
+		return not code in held and BattleTacticUse.aim(battle, code) == aims[code]))
 	if pairs.is_empty():
 		var met := __nearest_two(__but(att, held), __but(def, held))
 		if met == null:
@@ -28,8 +27,8 @@ static func _plan(battle: Battle, ready: Array[String], attacking: Array[String]
 		pairs.append(met)
 	var used := {}
 	for pair in pairs:
-		used[pair.att] = true
-		used[pair.def] = true
+		for code in pair.members():
+			used[code] = true
 	for side: String in Battle.SIDES:
 		for code: String in __in_cell_order(battle, side, ready):
 			if used.has(code) or code in held:
@@ -45,13 +44,65 @@ static func _plan(battle: Battle, ready: Array[String], attacking: Array[String]
 			elif int(cell["line"]) == BattleCells.FRONT:
 				joined = __nearest(pairs, file)
 			elif code in shooting:
-				joined = __nearest(pairs, file)
+				joined = __fight_of(pairs, BattleTacticUse.aim(battle, code))
+				if joined == null:
+					joined = __nearest(pairs, file)
 				on_flank = false
 			if joined != null:
 				(joined._flank(side) if on_flank else joined.shots(side)).append(code)
 				used[code] = true
 	return pairs.filter(func(pair: LinePair) -> bool:
 		return pair.members().any(func(code: String) -> bool: return code in attacking))
+
+
+## Whom each unit of the two fronts goes for, code -> foe: the one it is set to face, else the one opposite.
+## A unit kept in reserve fights only the one opposite.
+static func __aims(battle: Battle, att: Dictionary, def: Dictionary, held: Array[String]) -> Dictionary:
+	var out := {}
+	for own: Dictionary in [att, def]:
+		var foes := def if is_same(own, att) else att
+		for file: int in own:
+			var code: String = own[file]
+			var foe := "" if code in held else BattleTacticUse.aim(battle, code)
+			if foe == "" or not foe in foes.values():
+				foe = foes.get(file, "")
+			if foe != "":
+				out[code] = foe
+	return out
+
+
+## The fights of two fronts whose units go for `aims`: first any two that go for each other, then those of
+## the `sent`, who are set to face a foe, then the others. Each fights the foe it goes for, or strikes him on
+## the flank where he has a fight already.
+static func __facing(att: Dictionary, def: Dictionary, aims: Dictionary, sent: Array) -> Array[LinePair]:
+	var out: Array[LinePair] = []
+	var ranked: Array = []
+	for file: int in __files():
+		for side: String in Battle.SIDES:
+			var code := String((att if side == "att" else def).get(file, ""))
+			if aims.has(code):
+				ranked.append([0 if aims.get(aims[code], "") == code else (1 if code in sent else 2), ranked.size(), code, side, file])
+	ranked.sort()
+	for row: Array in ranked:
+		var code: String = row[2]
+		var foe: String = aims[code]
+		if __fight_of(out, code) != null:
+			continue
+		var fight := __fight_of(out, foe)
+		if fight != null:
+			fight._flank(row[3]).append(code)
+		else:
+			out.append(LinePair._make(row[4], code if row[3] == "att" else foe, foe if row[3] == "att" else code))
+	out.sort_custom(func(a: LinePair, b: LinePair) -> bool: return a.file < b.file)
+	return out
+
+
+## The fight `code` is in, null for none.
+static func __fight_of(pairs: Array[LinePair], code: String) -> LinePair:
+	for pair in pairs:
+		if code in pair.fighters("att") or code in pair.fighters("def"):
+			return pair
+	return null
 
 
 ## The fights outside a line: each unit of `target_side` that is struck, by code, against all who

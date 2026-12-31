@@ -128,6 +128,8 @@ const PIECE_WRITERS := {
 	"battle.ride": ["map3d_battle_rides.gd"],
 	"battle.aside": ["map3d_battle_rides.gd"],
 	"battle.yields": ["map3d_battle_rides.gd"],
+	"battle.toll": ["map3d_battle_rides.gd"],
+	"battle.men_counted": ["map3d_battle_rides.gd"],
 	"battle.hurried": ["map3d_battle_rides.gd"],
 	"figure.rider": ["map3d_battle_groups.gd", "map3d_battle_rides.gd"],
 	"figure.brace": ["map3d_battle_brace.gd"],

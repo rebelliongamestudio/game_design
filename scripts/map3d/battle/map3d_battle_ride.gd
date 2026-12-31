@@ -2,12 +2,10 @@ class_name Map3DBattleRide
 extends RefCounted
 ## The ways a unit's horse take on their tactic's ride and where each rider is on them. They ride through and do not
 ## stop: straight at him in rows of four and out at his back (charge); a wing wide round each open flank and back in
-## along his outer file (strike the flank); round his open side and through him from behind (raid the rear), or, where
-## his rear is a unit of the second line, along its back; and then in a wheel round to the back of their own cell and up
+## along his outer file (strike the flank); and then in a wheel round to the back of their own cell and up
 ## into their places. Only at spears set against them they pull up. Pure geometry in the battle's flat frame: x across
 ## (+ the unit's right), y ahead of its place. Map3DBattleRides says when, and stands the figures by it.
 
-const RAID := "raid_rear"
 const FLANK := "strike_flank"
 const ABREAST := 4  ## riders in a row of a charge, as a block is wide
 const FORMED := 0.45  ## the share of the way to his front rank at which their rows have formed
@@ -19,8 +17,7 @@ class Field:
 	var home: Dictionary[int, Vector2] = {}  ## slot -> his place in the block
 	var from: Dictionary[int, Vector2] = {}  ## slot -> where he stands now
 	var rank: Dictionary[int, int] = {}  ## slot -> his rank, 0 the front
-	var men: Array[Vector2] = []  ## the struck block's places
-	var front: Array[Vector2] = []  ## the places of the block ridden at
+	var men: Array[Vector2] = []  ## the places of the block ridden at
 	var parts := 0.0  ## the line across at which that block's files part, whoever of them still stands
 	var room := Vector2.ZERO  ## one man's room in the struck block: across, and back
 	var sides: Array[int] = []  ## its open sides, -1 or 1, the better first; never empty
@@ -46,11 +43,8 @@ class Way:
 
 
 static func ways(tactic: String, field: Field) -> Dictionary[int, Way]:
-	match tactic:
-		RAID:
-			return __raid(field)
-		FLANK:
-			return __flank(field)
+	if tactic == FLANK:
+		return __flank(field)
 	return __charge(field) if field.points <= 0.0 else __balk(field)
 
 
@@ -63,7 +57,7 @@ static func lane_of(f: Field) -> float:
 ## each file; behind him each wheels out to an open side.
 static func __charge(f: Field) -> Dictionary[int, Way]:
 	var out: Dictionary[int, Way] = {}
-	var y := __span(f.front, false)
+	var y := __span(f.men, false)
 	var slots := __by(f, func(slot: int) -> float: return f.rank[slot] * 1000.0 + absf(f.home[slot].x))
 	var foremost := -INF
 	for slot in slots:
@@ -94,7 +88,7 @@ static func __charge(f: Field) -> Dictionary[int, Way]:
 ## at the corner of his front, rides down his outer file and wheels out behind him.
 static func __flank(f: Field) -> Dictionary[int, Way]:
 	var out: Dictionary[int, Way] = {}
-	var middle := __middle(f.front)
+	var middle := __middle(f.men)
 	var y := __span(f.men, false)
 	var slots := __by(f, func(slot: int) -> float: return f.rank[slot] * 1000.0 + absf(f.home[slot].x))
 	var count: Dictionary[int, int] = {}
@@ -123,64 +117,8 @@ static func __flank(f: Field) -> Dictionary[int, Way]:
 	return out
 
 
-## Round the open side in twos and along behind him, where each turns into his lane and they ride through him from
-## the back, out at his front and home. The rear of a unit in the second line they ride along instead: his friends
-## stand before it.
-static func __raid(f: Field) -> Dictionary[int, Way]:
-	var out: Dictionary[int, Way] = {}
-	var side := f.sides[0]
-	var y := __span(f.men, false)
-	var mid := __middle(f.men)
-	var past := __middle(f.front) + side * f.lane / 2.0
-	var alone := second_line(f)
-	var lane := lane_of(f)
-	var slots := __by(f, func(slot: int) -> float: return -side * f.home[slot].x)
-	for i in slots.size():
-		var slot := slots[i]
-		var way := Way.new()
-		way.column = i % 2
-		@warning_ignore("integer_division")
-		way.row = i / 2
-		way.strikes = true
-		var x := past + side * __apart(f) * (way.column - 0.5)
-		way.out = __to_lane(f, f.from[slot], x)
-		way.gate = way.out.size() - 1
-		if alone:
-			way.face = Vector2(side, 0.0)
-			way.strikes = way.column == 0
-			var along := y.y + way.column * lane
-			var end := mid - side * (f.room.x * 1.5 + f.length)
-			way.inside = absf(end - x) - f.length
-			way.out.append_array([Vector2(x, along), Vector2(end, along)])
-			var turn := end - side * (f.length * 0.5 + (1 - way.column) * lane)
-			var home_y := y.y + lane * (3.0 - way.column) + f.length * 0.5
-			var home_x := past + side * (lane * (2.0 - way.column) + f.length * 0.3)
-			way.back = PackedVector2Array([Vector2(end, along), Vector2(turn, along), Vector2(turn, home_y), Vector2(home_x, home_y)])
-			way.back.append_array(__into_place(f, f.home[slot], home_x))
-		else:
-			way.face = Vector2.UP
-			var along := y.y + f.length * 1.9 + way.column * lane
-			@warning_ignore("integer_division")
-			var at := -side * (1.5 - (i % ABREAST) / 2 * 2 - (1 - way.column))
-			var down := mid + at * lane
-			var clear := y.x - f.length
-			way.inside = y.y - clear + f.length * 0.6
-			# clear of where the first through throw his men; and home round the other hand, for the last still come up this one
-			var wide := mid + side * (2.0 * lane + f.width * (1.2 + way.column * 1.22))
-			way.out.append_array([Vector2(wide, clear), Vector2(wide, along), Vector2(down, along), Vector2(down, clear)])
-			way.back = PackedVector2Array([Vector2(down, clear)])
-			way.back.append_array(__into_place(f, f.home[slot], mid - side * __between(f, 2.0 * lane, 0 if at * side > 0.0 else 1)))
-		out[slot] = way
-	return out
-
-
-## Whether those a raid strikes stand behind the unit it goes round.
-static func second_line(f: Field) -> bool:
-	return __span(f.men, false).x > __span(f.front, false).y + 1.0
-
-
 ## Where `man` of the struck block comes down when horse ride through it on `tactic`: between two of their lanes,
-## or in on his block from the file or the rank they ride down. His own place when they leave him alone.
+## or in on his block from the file they ride down. His own place when they leave him alone.
 static func thrown(tactic: String, f: Field, man: Vector2) -> Vector2:
 	var lane := lane_of(f)
 	var carried := f.length * 0.35  # the horse takes him along
@@ -191,12 +129,8 @@ static func thrown(tactic: String, f: Field, man: Vector2) -> Vector2:
 			if file < 1.5:
 				return man + Vector2(-side * lane * (0.52 if file < 0.5 else 0.2), carried)
 		return man
-	if tactic == RAID and second_line(f):
-		var rank := (__span(f.men, false).y - man.y) / f.room.y
-		return man + Vector2(-f.sides[0] * carried, -lane * (0.52 if rank < 0.5 else 0.2)) if rank < 1.5 else man
-	var middle := __middle(f.men) if tactic == RAID else f.parts
-	var hand := 1 if man.x > middle else -1
-	return Vector2(middle + hand * lane * (floorf(absf(man.x - middle) / f.room.x) + 1.0), man.y + (-carried if tactic == RAID else carried))
+	var hand := 1 if man.x > f.parts else -1
+	return Vector2(f.parts + hand * lane * (floorf(absf(man.x - f.parts) / f.room.x) + 1.0), man.y + carried)
 
 
 ## Behind him from `at` out to `hand` and home round the back of their cell. `half` is how wide the men thrown aside
@@ -243,9 +177,9 @@ static func __span(places: Array[Vector2], x: bool) -> Vector2:
 static func __balk(f: Field) -> Dictionary[int, Way]:
 	var out: Dictionary[int, Way] = {}
 	var near := INF
-	for man in f.front:
+	for man in f.men:
 		near = minf(near, man.y)
-	var wide := clampi(f.front.filter(func(man: Vector2) -> bool: return man.y < near + 1.0).size(), 2, 4)
+	var wide := clampi(f.men.filter(func(man: Vector2) -> bool: return man.y < near + 1.0).size(), 2, 4)
 	var slots := __by(f, func(slot: int) -> float: return f.rank[slot] * 1000.0 + absf(f.home[slot].x))
 	for first in range(0, slots.size(), wide):
 		var row := slots.slice(first, first + wide)

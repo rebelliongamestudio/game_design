@@ -148,7 +148,7 @@ army_run_martial_weight,5,"Commander run score for known-battle joining, authori
 army_run_min_score,100,"Inclusive minimum score for choosing to run in an existing known-battle, authorized pursuit or withdrawal context; below it the unit continues walking; existing run supply and camp packing gates still apply"
 task_cell_m,2000,whole metres per search-coverage cell (TaskCoverage); a cell counts as covered when its centre is inside the scouting footprint
 task_max_radius_m,20000,"the widest circle an area task may draw, whole metres (ArmyTasks.preview)"
-army_living_cap_men,1000,Maximum assigned active plus assembling fit and wounded per unit excluding captives
+army_living_cap_men,1200,Maximum assigned active plus assembling fit and wounded per unit excluding captives
 army_group_min_members,2,an army (selection group) needs this many live land regiments; fewer and it dissolves
 army_group_log_keep,200,how many army-group changes the saved log keeps
 company_unpaid_leave_months,2,"months in a row a hired company goes short of pay before it leaves (Companies); its captain writes at the first"

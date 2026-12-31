@@ -170,6 +170,7 @@ static func __absorb(repo: DataRepository, state: GameState, survivor: Battle, g
 		if survivor.conduct.tactics == null:
 			survivor.conduct.tactics = {}
 		__fold_dict(survivor.conduct.tactics, gone.conduct.tactics)
+	__fold_dict(survivor.conduct.targets, gone.conduct.targets)
 	for code: String in stood:
 		survivor.flight.broken.erase(code)
 	__fold_list(survivor.happenings.reinforcement_evidence, gone.happenings.reinforcement_evidence)

@@ -56,7 +56,7 @@ func __make(state: GameState, battle: Battle, code: String) -> Stand:
 	if battle.ground.deployment_axis_deg >= 0:
 		var axis := BattleDeployment.axis_of(battle)
 		out.lay_deg = MapCoords.facing_deg(-axis if side == "att" else axis)
-	out.closed = joined or not BattleDeployment.standoff_on(_repo, battle)
+	out.closed = (joined or not BattleDeployment.standoff_on(_repo, battle)) and not BattleDeployment.keeps_open_ground(_repo, state, battle, code)
 	if joined or DevMode.on or not Units.is_foe(state, code):
 		out.tactic = BattleTacticUse.of(battle, code)
 	out.gone = cell.is_empty() and BattleEngagement.leaving(state, battle, code) \

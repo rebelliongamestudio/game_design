@@ -99,6 +99,8 @@ func test_on_half_rations_it_eats_half_and_attacks_nobody() -> void:
 	__hungry_days(1)
 	@warning_ignore("integer_division")
 	assert_eq(before - s.foes[column].supplies, (bite + 1) / 2)
+	# one that nobody has sent to open the host's road for its wagons
+	column = EnemyHost.regiments_of(s, main).filter(func(code: String) -> bool: return not HostErrands._of_day(repo, s, main).has(code))[0]
 	Regiment.edit_of(s, column).order = ArmySystem.ORDER_MARCH
 	EnemyAi.step_day(repo, s)
 	assert_ne(s.foes[column].order, ArmySystem.ORDER_MARCH, "it halts where it is")

@@ -166,7 +166,8 @@ func test_he_does_not_give_up_a_fight_he_took_for_those_who_come_up_later() -> v
 
 
 func test_once_a_round_is_fought_he_weighs_all_who_stand_there() -> void:
-	var later := _taken_on(3)
+	repo.balance["ai_leave_price_permille"] = 0   # what leaving costs him: test_he_stands_at_worse_odds_by_what_leaving_would_cost_him
+	var later := _taken_on(5)
 	s.day += 1
 	_come_up(later)
 	battle.ground.joined_day = s.absolute_day()

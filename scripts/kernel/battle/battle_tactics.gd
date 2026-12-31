@@ -10,25 +10,24 @@ const _HORSE := "horse"
 const _ARCHERS := "archers"
 
 
-## The tactics of an arm in the order they are offered; [] for guns, which have none. Without an
-## `open_side` on the foe's line, those that need one are left out.
-static func _of_arm(repo: DataRepository, arm: String, open_side := true) -> Array[String]:
+## The tactics of an arm in the order they are offered; [] for guns, which have none.
+static func _of_arm(repo: DataRepository, arm: String) -> Array[String]:
 	var out: Array[String] = []
 	for tactic: String in repo.battle_tactics:
-		var rule := repo.battle_tactics[tactic]
-		if rule.arm == arm and (open_side or not rule.needs_open_side):
+		if repo.battle_tactics[tactic].arm == arm:
 			out.append(tactic)
 	return out
 
 
 ## Per mille of its power a unit under `own` fights at against one under `foe`: its attack, changed
 ## by what it meets, by its defence. "" is a unit with no tactic, 1000. `acting` is false for horse
-## on a day they do not ride (no side open, or regrouping): they stand in their cell at 1000.
-static func _strength_permille(repo: DataRepository, own: String, foe: String, acting := true) -> int:
+## on a day they regroup: they stand in their cell at 1000. `wide`: horse that envelop and go wide of
+## the foe's waves (BattleTacticUse._goes_wide).
+static func _strength_permille(repo: DataRepository, own: String, foe: String, acting := true, wide := false) -> int:
 	if own == "" or not acting:
 		return 1000
 	var rule := repo.battle_tactics[own]
-	var against: int = rule.against.get(foe, 1000)
+	var against: int = int(repo.bal("battle_wide_arc_permille")) if wide else rule.against.get(foe, 1000)
 	@warning_ignore("integer_division")
 	return rule.attack_permille * against * rule.defence_permille / 1000000
 
@@ -55,13 +54,10 @@ static func _flanked_permille(repo: DataRepository, own: String) -> int:
 	return int(repo.bal("battle_flanked_permille")) if own == "" else repo.battle_tactics[own].flanked_permille
 
 
-## Whether a unit under `tactic` acts on it on `today`. Only horse ever wait: for the `ready_day` they
-## may ride again (BattleCharge._ready_day), and for an `open_side` where the tactic needs one.
-static func _acts(repo: DataRepository, tactic: String, open_side: bool, ready_day: int, today: int) -> bool:
-	if tactic == "":
-		return false
-	var rule := repo.battle_tactics[tactic]
-	return rule.arm != _HORSE or ((open_side or not rule.needs_open_side) and today >= ready_day)
+## Whether a unit under `tactic` _acts on it on `today`. Only horse ever wait: for the `ready_day` they
+## may ride again (BattleCharge._ready_day).
+static func _acts(repo: DataRepository, tactic: String, ready_day: int, today: int) -> bool:
+	return tactic != "" and (repo.battle_tactics[tactic].arm != _HORSE or today >= ready_day)
 
 
 ## The first day a unit may ride again that rode under `tactic` on `day`.
@@ -116,8 +112,8 @@ static func _hint_sureness(repo: DataRepository, martial: int) -> int:
 
 
 ## The tactic he names: the `truth` when `right`, else the `pick`-th (any whole number) of the
-## others that arm could really use. The truth when it has no other.
-static func _hinted(repo: DataRepository, truth: String, open_side: bool, right: bool, pick: int) -> String:
-	var others := _of_arm(repo, repo.battle_tactics[truth].arm, open_side)
+## others of that arm. The truth when it has no other.
+static func _hinted(repo: DataRepository, truth: String, right: bool, pick: int) -> String:
+	var others := _of_arm(repo, repo.battle_tactics[truth].arm)
 	others.erase(truth)
 	return truth if right or others.is_empty() else others[posmod(pick, others.size())]

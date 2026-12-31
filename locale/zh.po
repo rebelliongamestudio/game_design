@@ -1203,7 +1203,7 @@ msgid "battle.tactic.about.break_out"
 msgstr "杀开一条路，撤往我方最近的城镇，会丢下一些人和辎重。要是失败，一个人也走不掉。"
 
 msgid "battle.tactic.about.charge"
-msgstr "排成楔形正面撞上去，之后要一天重新整队。"
+msgstr "排成楔形正面冲上去，原路返回，再重新列阵。"
 
 msgid "battle.tactic.about.guard_flanks"
 msgstr "后排转身朝外，绕过来的骑兵会撞上长矛。"
@@ -1217,20 +1217,20 @@ msgstr "战到最后一人。任何命令都调不走他们，也没有人会被
 msgid "battle.tactic.about.night_raid"
 msgstr "天亮前杀进敌营。要是失败，士气受挫，开战时也会吃亏。"
 
-msgid "battle.tactic.about.raid_rear"
-msgstr "从敌阵空出的一侧绕过去，袭击后面的人。"
-
 msgid "battle.tactic.about.shoot_at_will"
 msgstr "散开站，各射各的。"
 
 msgid "battle.tactic.about.strike_flank"
-msgstr "从敌阵空出的一侧绕过去，攻击侧面。"
+msgstr "中路冲进去缠住敌人，两翼划弧而出，夹击他的两侧。"
 
 msgid "battle.tactic.about.turtle"
 msgstr "盾挨着盾，难以击破，也很少出手。最怕侧面挨打。"
 
 msgid "battle.tactic.about.volley"
 msgstr "排成两列一齐放箭，正在冲过来的敌人吃亏最大。"
+
+msgid "battle.tactic.about.wave_charge"
+msgstr "分成两三波。前一波从侧面绕回来，后一波已经冲上去了。"
 
 msgid "battle.tactic.foe.advance"
 msgstr "他们的步兵会直接压上来"
@@ -1241,20 +1241,20 @@ msgstr "他们的骑兵会正面冲锋"
 msgid "battle.tactic.foe.guard_flanks"
 msgstr "他们的步兵会分人转向两边护住侧翼"
 
-msgid "battle.tactic.foe.raid_rear"
-msgstr "他们的骑兵想绕到我们身后"
-
 msgid "battle.tactic.foe.shoot_at_will"
 msgstr "他们的弓箭手会自由射击"
 
 msgid "battle.tactic.foe.strike_flank"
-msgstr "他们的骑兵会冲我们的侧翼"
+msgstr "他们的骑兵想从两翼包抄我们"
 
 msgid "battle.tactic.foe.turtle"
 msgstr "他们的步兵会缩在盾后等我们上去"
 
 msgid "battle.tactic.foe.volley"
 msgstr "他们的弓箭手会齐射"
+
+msgid "battle.tactic.foe.wave_charge"
+msgstr "他们的骑兵会一波接一波地冲"
 
 msgid "battle.tactic.into_spears"
 msgstr "正面的敌军会架起长矛：冲锋当天，我方骑兵的伤亡多出 {percent}%。"
@@ -1280,20 +1280,20 @@ msgstr "宁死不降"
 msgid "battle.tactic.name.night_raid"
 msgstr "夜袭"
 
-msgid "battle.tactic.name.raid_rear"
-msgstr "绕后突袭"
-
 msgid "battle.tactic.name.shoot_at_will"
 msgstr "自由射击"
 
 msgid "battle.tactic.name.strike_flank"
-msgstr "突击侧翼"
+msgstr "侧翼包抄"
 
 msgid "battle.tactic.name.turtle"
 msgstr "龟缩防御"
 
 msgid "battle.tactic.name.volley"
 msgstr "齐射"
+
+msgid "battle.tactic.name.wave_charge"
+msgstr "分波冲锋"
 
 msgid "battle.tactic.refused.charge_barred"
 msgstr "法令或谈定的条件不许冲锋"
@@ -1310,11 +1310,14 @@ msgstr "敌军不超过我军两倍时才能选"
 msgid "battle.tactic.refused.force_small"
 msgstr "不足 {men} 人，摆不出战术阵型"
 
-msgid "battle.tactic.refused.no_open_side"
-msgstr "对面那支部队两侧都有人，绕不过去"
-
 msgid "battle.tactic.refused.no_retreat"
 msgstr "敌军超过我军两倍，这支部队只能突围，或者死守"
+
+msgid "battle.tactic.refused.no_such_foe"
+msgstr "那支敌军已经不在前排了"
+
+msgid "battle.tactic.refused.not_learnt"
+msgstr "我们的骑士还不会：王国的骑士精神要更高一级"
 
 msgid "battle.tactic.refused.not_yours"
 msgstr "那支部队不归你指挥"
@@ -1324,6 +1327,9 @@ msgstr "那支部队不会这样打"
 
 msgid "battle.tactic.refused.sworn"
 msgstr "他们已立誓死守"
+
+msgid "battle.tactic.refused.too_few"
+msgstr "要有 {men} 人，这支部队人数不够"
 
 msgid "battle.task.cancel"
 msgstr "取消任务"
@@ -6770,7 +6776,7 @@ msgid "data.book.charge.quote"
 msgstr "发出去骑枪六十杆，交回来十一杆，其余的我不问了。有一杆上头拴着一只母鸡。"
 
 msgid "data.book.charge.rule"
-msgstr "骑兵排成楔形，直冲敌人的正面。它不用等空当，哪一场野战都能下这个令。迎面走过来的步兵吃亏最大，弓兵也一样。盾挨着盾收紧了的步兵就不怕它。冲过之后，骑兵要 {rest_as_days}重新列队。"
+msgstr "骑兵排成楔形，直冲敌人的正面，哪一场野战都能下这个令。迎面走过来的步兵吃亏最大，弓兵也一样。盾挨着盾收紧了的步兵就不怕它。冲过之后，骑兵要 {rest_as_days}重新列队。骑兵对骑兵没有这一天：双方都冲，撞过去，掉头再撞一回。"
 
 msgid "data.book.charge.title"
 msgstr "正面冲锋"
@@ -7123,15 +7129,6 @@ msgstr "一条军中法令，管的是你的军队受不受降。饶，放下武
 msgid "data.book.quarter.title"
 msgstr "饶降"
 
-msgid "data.book.raid_rear.lines"
-msgstr "攻 {strike_signed}%，守 {guard_signed}%|对护住侧翼的步兵：攻 {guarded_signed}%|对齐射的弓兵：攻 {volley_signed}%"
-
-msgid "data.book.raid_rear.rule"
-msgstr "骑兵绕过敌人，从背后动手。所有战术里数它打得最狠。但得有路可绕：敌人的队列里，要有一支旁边没人的部队。等不到这样的空当，他们就留在原地，跟普通部队一样打。敌人的步兵要是护住了侧翼，这一下就轻了许多。"
-
-msgid "data.book.raid_rear.title"
-msgstr "绕后突袭"
-
 msgid "data.book.ransom.history"
 msgstr "1356 年，法国国王约翰二世在战场上被俘，赎金定为三百万金克朗。1363 年，他留作人质的一个儿子逃走了。约翰自己回英格兰当了俘虏，第二年春天死在那里。"
 
@@ -7251,6 +7248,15 @@ msgstr "军队走不走都要吃饭。粮食从你的一座城镇沿着大路运
 
 msgid "data.book.wagons.title"
 msgstr "军粮车"
+
+msgid "data.book.wave_charge.lines"
+msgstr "攻 {strike_signed}%，守 {guard_signed}%|对正面冲锋的骑兵：攻 {charge_signed}%|对齐射的弓兵：攻 {volley_signed}%"
+
+msgid "data.book.wave_charge.rule"
+msgstr "骑兵分成两三波出击，要有 {men} 人才排得开。头一波冲过去，从侧面绕回来，第二波已经上路。敌人若是一口气全冲出去，下一波到他跟前时，他还在重新列阵。骑兵对骑兵死不了多少人，垮的是再打下去的心气。"
+
+msgid "data.book.wave_charge.title"
+msgstr "分波冲锋"
 
 msgid "data.building.abbey.label"
 msgstr "修道院"
@@ -26587,6 +26593,12 @@ msgstr "强攻{place}"
 msgid "ui.battle.strength_unknown"
 msgstr "兵力不明"
 
+msgid "ui.battle.tactics.aim"
+msgstr "{unit}：点选带光圈的敌军"
+
+msgid "ui.battle.tactics.faces"
+msgstr "对阵 {foe}"
+
 msgid "ui.battle.tactics.force_chance"
 msgstr "成算：{chance}"
 
@@ -26604,6 +26616,9 @@ msgstr "{name}：“看他们的架势，{what}。”"
 
 msgid "ui.battle.tactics.hint_2"
 msgstr "{name}：“我敢肯定，{what}。”"
+
+msgid "ui.battle.tactics.no_foe"
+msgstr "尚未选定对手"
 
 msgid "ui.battle.tactics.numbers"
 msgstr "攻击 {attack_signed}%，防御 {defence_signed}%"
