@@ -105,12 +105,13 @@ func test_a_loan_repaid_on_time_and_a_loan_defaulted() -> void:
 
 	while k.state.tick < REPAY_IN:
 		_day(k)
-	var guildmaster: Character = k.state.people.characters[CrownLoans.GUILDMASTER]
-	var opinion := guildmaster.opinion
+	var opinion: int = k.state.people.characters[CrownLoans.GUILDMASTER].opinion
 	var out: OrderOutcome = _run(k, &"try_execute", [ActionRequest.make("LOAN_REPAY", {"loan": guild_loan})])
 	assert_eq(out.error, Msg.ok())
 	assert_null(CrownLoan.of(k.state, guild_loan), "the guilds' loan is gone")
-	assert_eq(guildmaster.opinion, mini(opinion + int(repo.bal("loan_memory_repaid")), 100), "the guildmaster +10")
+	# Read again: the order's write put a new record in the state (StateRecord, "SHARING").
+	assert_eq(k.state.people.characters[CrownLoans.GUILDMASTER].opinion,
+		mini(opinion + int(repo.bal("loan_memory_repaid")), 100), "the guildmaster +10")
 
 	# The treasury is emptied on the term's last day, so the month's income
 	# cannot cover the house's loan.
