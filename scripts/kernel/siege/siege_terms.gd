@@ -226,7 +226,7 @@ static func _march_out(repo: DataRepository, state: GameState, code: String, pla
 	var left := repo.siege_terms[offer.garrison].morale
 	if left >= 0:
 		var unit := Regiment.edit_of(state, code)
-		unit.morale = mini(unit.morale, left)
+		ArmyStores.set_morale(unit, mini(unit.morale, left))
 
 
 # --- What a host offers, and the player's answer ------------------------------------

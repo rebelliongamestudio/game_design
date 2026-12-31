@@ -628,9 +628,7 @@ static func _move_morale(state: GameState, codes: Array, delta: int, reason: Dic
 		var entry := Regiment.edit_of(state, code)
 		if entry == null:
 			continue
-		var before := entry.morale
-		entry.morale = clampi(before + delta, 0, 100)
-		effects.append(BattleRite.Moved.of(BattleRite.Moved.MORALE, code, entry.morale - before, reason))
+		effects.append(BattleRite.Moved.of(BattleRite.Moved.MORALE, code, ArmyStores.move_morale(entry, delta), reason))
 
 
 static func _move_opinion(state: GameState, id: String, delta: int, reason: Dictionary, effects: Array[BattleRite.Moved]) -> void:

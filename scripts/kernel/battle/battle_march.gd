@@ -81,7 +81,7 @@ static func take_up(repo: DataRepository, state: GameState, code: String) -> voi
 	ArmyRoute.set_march_m(repo, state, code, march.dest(), StateRecord.from_pairs(march.waypoints_m))
 	entry = Regiment.edit_of(state, code)
 	entry.hold_after = hold
-	entry.burn_camp = burn
+	CampBurning.send(entry, burn)
 
 
 ## Where `code` marches on to when its battle is over, whole metres; CampSlots.NONE for one that does not.

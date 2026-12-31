@@ -321,7 +321,6 @@ class BattleTie:
 	var captured := false
 	## {foe_code: day}.
 	var contact_declined: Dictionary = {}
-	var disengaged_until := 0
 
 	func _new_part(_field: String) -> StateRecord:
 		return Charge.new()

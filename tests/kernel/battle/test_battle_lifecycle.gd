@@ -434,7 +434,6 @@ func test_evade_stance_starts_its_route_on_contact_and_leaves_once_apart() -> vo
 	var next := BattleDay._settle_day(repo, s)
 	assert_true(_in_battle(s, p), "no movement: still in it the next day")
 	assert_eq(_kinds(next, "round")[0].units_of("def"), [q] as Array[String], "its neighbour has come up and fights alone")
-	assert_false(s.force.regiments[p].tie.holds("disengaged_until"))
 
 
 func test_hold_stance_never_retreats() -> void:
@@ -501,7 +500,6 @@ func test_no_safe_town_leaves_withdrawing_army_exposed() -> void:
 	BattleDay._settle_day(repo, s)
 	assert_true(_in_battle(s, p), "no destination: it stays in contact")
 	assert_ne(ArmyRoute.order_of(repo, s, p), ArmySystem.ORDER_MARCH, "no town to march for: it halts")
-	assert_false(s.force.regiments[p].tie.holds("disengaged_until"))
 	assert_false(Msg.is_blank(s.force.regiments[p].tie.withdrawal_reason))
 	_next_day(s)
 	BattleDay._settle_day(repo, s)

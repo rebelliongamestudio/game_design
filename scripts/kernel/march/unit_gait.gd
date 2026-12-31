@@ -29,7 +29,7 @@ static func _run_substep(repo: DataRepository, entry: Regiment, base_bite: int, 
 	var charge := owed / per_supply
 	if supplies - charge < base_bite:
 		return false
-	entry.supplies = supplies - charge
+	ArmyStores.take_supplies(entry, charge)
 	entry.march.run_supply_rem = owed % per_supply
 	return true
 

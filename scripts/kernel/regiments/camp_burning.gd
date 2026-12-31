@@ -79,6 +79,16 @@ static func terms(repo: DataRepository, state: GameState, code: String, host: St
 	return card
 
 
+## `entry`, a regiment taken with Regiment.edit_of, is sent to burn the camp of `host`; "" for no such errand.
+static func send(entry: Regiment, host: String) -> void:
+	entry.burn_camp = host
+
+
+## `entry` has no camp to burn any longer.
+static func call_off(entry: Regiment) -> void:
+	entry.unset("burn_camp")
+
+
 # --- inside ----------------------------------------------------------------------
 
 ## The news that ends the errand of `code` today, {} while it goes on.
@@ -92,7 +102,7 @@ static func __end_of(repo: DataRepository, state: GameState, code: String, host:
 	if not MapCoords.within_m(entry.at(), camp, reach):
 		if entry.order != ArmySystem.ORDER_MARCH and entry.march.departure == null:   # something stopped it short
 			ArmyRoute.set_march_m(repo, state, code, camp)
-			Regiment.edit_of(state, code).burn_camp = host
+			send(Regiment.edit_of(state, code), host)
 		return {}
 	if HostDepots.is_burnt(repo, state, host):
 		return Msg.make(EMPTY, {"regiment": code})
@@ -111,7 +121,7 @@ static func __is_kept(repo: DataRepository, state: GameState, camp: Vector2i, re
 
 ## The regiment has no errand any more: it stands where it is, unless it falls back.
 static func __stop(repo: DataRepository, state: GameState, code: String) -> void:
-	Regiment.edit_of(state, code).unset("burn_camp")
+	call_off(Regiment.edit_of(state, code))
 	if not state.force.regiments[code].tie.battle_retreat and not state.force.regiments[code].tie.captured:
 		ArmyRoute.set_garrison(repo, state, code)
 

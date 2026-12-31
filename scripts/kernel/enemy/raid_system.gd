@@ -278,8 +278,7 @@ static func __feed(repo: DataRepository, state: GameState, h: String, cell: int,
 	var carried := mini(units, room)
 	var shares := MilitaryRoster.apportion(rooms, carried)
 	for i in live.size():
-		var e := Regiment.edit_of(state, live[i])
-		e.supplies += int(shares[i])
+		ArmyStores.add_supplies(Regiment.edit_of(state, live[i]), int(shares[i]))
 	return {"units": carried, "gold": mini(take, _food_gold(carried, gp))}
 
 

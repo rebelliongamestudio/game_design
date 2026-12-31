@@ -60,13 +60,10 @@ static func speed_km_per_day(repo: DataRepository, state: GameState, code: Strin
 ## lost by keeping the whole thing in metres.
 
 
-## A battle stance taking hold: `stance_next` and its newest-wins
-## `stance_order_id`; BattleSystem._settle_stances makes it the stance at the
-## day's end. `facing` >= 0 is a whole degree the regiment faces (WarFront's
+## A battle stance taking hold (BattleSystem.order_stance). `facing` >= 0 is a whole degree the regiment faces (WarFront's
 ## frame); < 0 leaves the facing alone.
 static func apply_hold(entry: Regiment, stance: String, facing: int, order_id: int) -> void:
-	entry.stance_next = stance
-	entry.stance_order_id = order_id
+	BattleSystem.order_stance(entry, stance, order_id)
 	if facing >= 0:
 		entry.facing_deg = posmod(facing, 360)
 
@@ -196,8 +193,8 @@ static func set_march_m(repo: DataRepository, state: GameState, code: String, de
 	entry.unset("facing_deg")   # a column on the march faces its road
 	for k: String in ["halted_by", "halt_day", "halt_aim_m", "road_blocked_by", "waited", "wait_on"]:
 		entry.march.unset(k)          # a new march is no halt before anyone
-	entry.unset("follow_foe")   # nor after anyone: ArmyAttack and the courier name the foe anew
-	entry.unset("burn_camp")   # nor on any other errand
+	ArmyAttack.let_be(entry)   # nor after anyone: ArmyAttack and the courier name the foe anew
+	CampBurning.call_off(entry)   # nor on any other errand
 	clear_route(entry)
 	var here := entry.at()
 	var route := route_m_of(repo, here, waypoints, dest, is_naval(repo, state, code))
@@ -374,8 +371,8 @@ static func set_garrison(repo: DataRepository, state: GameState, code: String) -
 	entry.dest_x_m = entry.x_m
 	entry.dest_y_m = entry.y_m
 	entry.march.departure = null
-	entry.unset("follow_foe")
-	entry.unset("burn_camp")
+	ArmyAttack.let_be(entry)
+	CampBurning.call_off(entry)
 	drop_hold(entry)
 	clear_route(entry)
 	if marching and Battle.of(state, code) == null:

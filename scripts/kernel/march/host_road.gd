@@ -134,7 +134,7 @@ static func deliver_day(repo: DataRepository, state: GameState, host: String, ro
 	var shares := MilitaryRoster.apportion(wants, came)
 	for i in columns.size():
 		if int(shares[i]) > 0:
-			Regiment.edit_of(state, columns[i]).supplies += int(shares[i])
+			ArmyStores.add_supplies(Regiment.edit_of(state, columns[i]), int(shares[i]))
 		var ration := ArmyStores.day_bite(ArmyStores.supply_use(repo, Units.row(repo, columns[i], state), state), state.day)
 		if int(shares[i]) >= mini(ration, int(wants[i])):
 			fed[columns[i]] = true

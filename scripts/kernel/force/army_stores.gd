@@ -70,7 +70,40 @@ static func eat_one(repo: DataRepository, state: GameState, reg: Unit, entry: Re
 static func __eat(state: GameState, entry: Regiment, use: int, permille := 1000) -> void:
 	@warning_ignore("integer_division")  # whole units, rounded up
 	var eaten := (day_bite(use, state.day) * permille + 999) / 1000
-	entry.supplies = maxi(0, entry.supplies - eaten)
+	take_supplies(entry, eaten)
+
+
+## Moves the morale of `entry`, a regiment taken with Regiment.edit_of, by `by`, held 0 to 100. Gives what it moved.
+static func move_morale(entry: Regiment, by: int) -> int:
+	var before := entry.morale
+	set_morale(entry, before + by)
+	return entry.morale - before
+
+
+## The morale of `entry` is `to`, held 0 to 100.
+static func set_morale(entry: Regiment, to: int) -> void:
+	entry.morale = clampi(to, 0, 100)
+
+
+## `units` more supplies for `entry`. How much it may hold (max_units) is for who brings them to ask.
+static func add_supplies(entry: Regiment, units: int) -> void:
+	entry.supplies += units
+
+
+## `entry` has `units` fewer supplies, never less than none.
+static func take_supplies(entry: Regiment, units: int) -> void:
+	entry.supplies = maxi(0, entry.supplies - units)
+
+
+## `entry` has `units` supplies.
+static func set_supplies(entry: Regiment, units: int) -> void:
+	entry.supplies = units
+
+
+## `entry` is to carry the supplies of `days` days, by the order `order_id`; an order with a lower number is void from now on.
+static func set_load(entry: Regiment, days: int, order_id: int) -> void:
+	entry.carry_days = days
+	entry.carry_order_id = order_id
 
 
 ## The days in hand of a regiment with no one left to feed.
@@ -130,8 +163,7 @@ static func hunger_day(repo: DataRepository, state: GameState, today := SupplyTo
 			continue
 		var loss := hunger_loss(repo, state.force.regiments[code].supplies, use)
 		if loss > 0:
-			var entry := Regiment.edit_of(state, code)
-			entry.morale = maxi(0, entry.morale - loss)
+			move_morale(Regiment.edit_of(state, code), -loss)
 
 
 ## The morale a day costs a unit, the crown's or a foe's, that holds `supplies` and was not brought its ration:

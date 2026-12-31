@@ -75,7 +75,7 @@ static func _empty_town(repo: DataRepository, state: GameState, host: String) ->
 	var shares := MilitaryRoster.apportion(rooms, mini(room, held.stores))
 	for i in there.size():
 		if int(shares[i]) > 0:
-			Regiment.edit_of(state, there[i]).supplies += int(shares[i])
+			ArmyStores.add_supplies(Regiment.edit_of(state, there[i]), int(shares[i]))
 	state.land.occupation_to_write(held.town).put_stores(0)
 
 
@@ -84,7 +84,7 @@ static func _fill_stores(repo: DataRepository, state: GameState, host: String) -
 	for code: String in ArmySystem.live_regiments(repo, state, host):
 		var full := ArmySystem.starting_state(repo, Units.row(repo, code, state), state)
 		var entry := Regiment.edit_of(state, code)
-		entry.supplies = maxi(entry.supplies, full.supplies)
+		ArmyStores.set_supplies(entry, maxi(entry.supplies, full.supplies))
 
 
 ## Whether `code` marches for a place outside `town`: it is on an errand (HostErrands), and does not stop there.
