@@ -22,7 +22,7 @@ const TABLES_TOO: Array[String] = [
 ]
 const STATE_TOO: Array[String] = [
 	"ChangeLog", "Character", "Faction", "GameState", "LandMap", "MilitaryIndex", "Rng", "SaveLoad", "SavedValues", "StateCache",
-	"StateRecord", "StateTx",
+	"StateRecord", "StateTx", "Suggestion",
 ]
 
 
