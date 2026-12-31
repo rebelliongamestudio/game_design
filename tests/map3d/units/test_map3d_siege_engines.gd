@@ -124,5 +124,31 @@ func test_a_mine_has_its_mouth_on_the_southern_side_and_opens_away_from_the_town
 	assert_false(engines.engines.has("mine:t:0"), "it fell in, or they gave it up")
 
 
+func test_an_engine_is_seen_from_the_side_where_it_may() -> void:
+	_besieged(1, {"north": TOWN + Vector2(0, -500), "south": TOWN + Vector2(0, 500), "west": TOWN + Vector2(-500, 0)})
+	_steps()
+	var engine: Map3DSiegeEngine = engines.engines["engine:t:0"]
+	assert_lt(engine.at().x, TOWN.x - WALL, "it stands to the west of the town")
+
+
+func test_a_path_is_trodden_to_it_from_behind_the_regiment() -> void:
+	_besieged(1, {"a": TOWN + Vector2(500, 0)})
+	_steps()
+	var engine: Map3DSiegeEngine = engines.engines["engine:t:0"]
+	var post := walk.posts.post_of("a")
+	assert_gt(engine.trod.distance_to(TOWN), post.at.distance_to(TOWN), "from behind his men")
+	assert_gt(engine.path_trodden().size(), 5)
+	assert_eq(engines.trodden().size(), Map3DSiegeSign.trodden_by(engines.__signs(), 0.9).size() + engine.path_trodden().size())
+
+
+func test_the_ground_before_a_mine_is_kept_open() -> void:
+	_besieged(0, {"a": TOWN + Vector2(0, 500)})
+	_dig(true)
+	_steps()
+	var mouth: Map3DSiegeEngine = engines.engines["mine:t:0"]
+	var before := mouth.at() - mouth.towards * mouth.reach() * Map3DSiegeEngines.BEFORE
+	assert_false(walk.claim_stand(ctx, "tent", before, 5.0), "no tent is pitched there")
+
+
 func _dig(mined: bool) -> void:
 	engines.__rings[0].mined = mined

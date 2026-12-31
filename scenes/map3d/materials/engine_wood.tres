@@ -1,0 +1,13 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://scenes/map3d/materials/camp.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://assets/3D/buildings/soldier_camp/camp_wood_base.jpg" id="2"]
+[ext_resource type="Texture2D" path="res://assets/3D/buildings/soldier_camp/camp_wood_normal.jpg" id="3"]
+
+[resource]
+resource_name = "camp_wood"
+shader = ExtResource("1")
+shader_parameter/albedo = ExtResource("2")
+shader_parameter/normals = ExtResource("3")
+shader_parameter/tint = Color(1.7, 1.64, 1.5, 1)
+shader_parameter/rough = 0.9

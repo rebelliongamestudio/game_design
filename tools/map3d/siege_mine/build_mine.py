@@ -18,8 +18,8 @@ exec(compile("def handcart" + lad["src"].split("def handcart")[1].split("def fir
 pole, rnd, at, add, cloth, lathe = (g[k] for k in ("pole", "rnd", "at", "add", "cloth", "lathe"))
 WOOD, EARTH = 0, 2
 EARTH_TILE = 4.0
-SOIL, FRESH, TURF = (.78, .74, .70), (1.0, .93, .84), (.66, .82, .52)
-HIDES = ((.84, .74, .70), (.64, .55, .52))
+SOIL, FRESH, TURF = (.78, .74, .70), (.66, .63, .58), (.66, .82, .52)
+HIDES = ((.74, .71, .66), (.55, .50, .47))
 WICKER, IRON = (1.0, 1.0, .82), (.52, .54, .58)
 HALF, DEEP = 1.75, 3.0                                     # the way in: half its width, and how far back it is seen
 FRONT, HIGH = -.9, 2.95                                    # the front posts and the lintel's height
@@ -143,10 +143,11 @@ def hide(eave, x, down, wide, long, tint, turn=0.0):
             row.append(RIDGE + over * px + run * py + nrm * (.13 + .05 * abs(rough(px, py, 2.4)) - (.05 if k == M else 0)))
             ur.append((px / 2.2, py / 2.2))
         grid.append(row); uv.append(ur)
+    if run.y < 0: grid, uv = [r[::-1] for r in grid], [r[::-1] for r in uv]            # its outer side up on either slope
     cloth(grid, uv, tint, .5, EARTH)
 
 
-hide(EAVES[0], -.95, 1.15, 2.5, 1.9, HIDES[0], .4); hide(EAVES[0], 1.15, 1.0, 2.1, 1.75, HIDES[1], 2.0)
+hide(EAVES[0], -.75, 1.1, 3.1, 2.0, HIDES[0], .4); hide(EAVES[0], 1.75, 1.6, 1.25, 1.1, HIDES[1], 2.0)   # one large, one small patch
 hide(EAVES[1], .2, 1.15, 2.6, 1.8, HIDES[0], 1.1)
 g["foot_of"].pop()
 
@@ -159,7 +160,7 @@ def heap(x, y, r, high, tint, seed):
         for i in range(N + 1):
             a = math.tau * (i % N) / N; q = r * f * (1 + .16 * noise.noise(V((math.cos(a) * 1.3, math.sin(a) * 1.3, seed))))
             px, py = x + q * math.cos(a), y + q * math.sin(a) * .86
-            row.append(V((px, py, high * (1 - f) ** 1.15 * (1 + .1 * rough(px, py, 2.6)) + .07 * rough(px, py, 3.4) * (0 < k < M) - (.15 if k == M else 0))))
+            row.append(V((px, py, high * (1 - f) ** 1.15 * (1 + .1 * rough(px, py, 2.6)) + .16 * rough(px, py, 1.9) * (0 < k < M) - (.15 if k == M else 0))))
         rows.append(row)
     sheet(list(reversed(rows)), lambda c: tint); lay_skin()
 
@@ -177,7 +178,7 @@ def spade(x, y, lean, long=2.3):
     pole([foot - up * .1, foot + up * .3, foot + up * .62], .42, .06, up=out, tint=IRON)
 
 
-heap(4.0, -2.35, 2.25, 1.75, FRESH, 1.0); heap(2.75, -3.9, 1.05, .7, FRESH, 5.0)
+heap(4.1, -2.3, 2.6, 2.25, FRESH, 1.0); heap(2.7, -4.1, 1.15, .8, FRESH, 5.0)
 for x, lean in ((-2.45, .05), (-3.05, -.12), (-3.75, .14)): spade(x, -1.02 + rnd.uniform(-.06, .06), lean)
 basket(-2.75, -2.1, 1.05); basket(-1.65, -3.6, 1.0, False); basket(1.95, -2.05, .95)
 lad["poles"](g, (-4.35, -3.0, 0), 5, 3.4, .5)
