@@ -95,6 +95,17 @@ func riding_out(id: int) -> Dictionary[String, BattleTacticUse.RideOut]:
 		return BattleTacticUse.riding_out(_repo, state, battle, __fights_of(state, battle)))
 
 
+## The units of foot that go at each other in the battle `id` today, code -> the foe
+## (BattleTacticUse.clashing_foot); none when it is over.
+func clashing_foot(id: int) -> Dictionary[String, String]:
+	return _once(StringName("clashing_foot|%d" % id), func() -> Dictionary[String, String]:
+		var state := _state()
+		var battle := Battle.by_id(state, id) if state != null else null
+		if battle == null:
+			return {} as Dictionary[String, String]
+		return BattleTacticUse.clashing_foot(_repo, state, battle, __fights_of(state, battle)))
+
+
 ## The battles being fought, the kernel's own: read them, never write them.
 func fought() -> Array[Battle]:
 	return Battle.all(_state()).duplicate() if _state() != null else ([] as Array[Battle])

@@ -166,15 +166,10 @@ static func _rides(repo: DataRepository, state: GameState, battle: Battle) -> Di
 ## (BattleEngagement.pairs) where the caller has them; before the lines close they are not yet his to have.
 static func riding_out(repo: DataRepository, state: GameState, battle: Battle, fights: Array[LinePair] = []) -> Dictionary[String, RideOut]:
 	var out: Dictionary[String, RideOut] = {}
-	if battle.town != "":
+	var met := __met_today(repo, state, battle)
+	if met == null:
 		return out
-	var met := battle
-	if not battle.ground.joined_day >= 0:
-		if not BattleDeployment._closes_today(repo, state, battle):
-			return out
-		met = battle.clone() as Battle
-		met.ground.joined_day = state.absolute_day()
-	for pair: LinePair in fights if battle.ground.joined_day >= 0 and not fights.is_empty() else BattleEngagement.pairs(repo, state, met):
+	for pair: LinePair in __pairs_of(repo, state, battle, met, fights):
 		if pair.kind != "line":
 			continue
 		for side: String in Battle.SIDES:
@@ -187,6 +182,50 @@ static func riding_out(repo: DataRepository, state: GameState, battle: Battle, f
 						else repo.battle_tactics[tactic].arm == BattleTactics._HORSE and __acts(repo, state, met, code, foe):
 					out[code] = RideOut.new(foe, tactic in BattleCharge.CHARGES and BattleCharge.into_spears(repo, state, code, foe))
 	return out
+
+
+## The units of foot that go at each other today, code -> the foe: two that face each other in one file, alone in
+## their fight and each with a tactic of foot, from the morning the lines close; one that horse ride at today is
+## not among them. The map plays their clash from this (Map3DBattleFoot); the day's fight is any other's. A chase
+## or a storm has none. `fights`: as riding_out's. Nothing is written.
+static func clashing_foot(repo: DataRepository, state: GameState, battle: Battle, fights: Array[LinePair] = []) -> Dictionary[String, String]:
+	var out: Dictionary[String, String] = {}
+	var met := __met_today(repo, state, battle)
+	if met == null:
+		return out
+	var ridden_at := riding_out(repo, state, battle, fights).values().map(func(ride: RideOut) -> String: return ride.foe)
+	for pair: LinePair in __pairs_of(repo, state, battle, met, fights):
+		var two: Array[String] = [pair.att, pair.def]
+		if pair.kind != "line" or pair.fighters("att").size() != 1 or pair.fighters("def").size() != 1 \
+				or BattleLines.opposite(met, pair.att) != pair.def:
+			continue
+		if two.all(func(code: String) -> bool:
+				var tactic := of(met, code)
+				return tactic != "" and repo.battle_tactics[tactic].arm == BattleTactics._FOOT and arm_of(repo, state, code) == BattleTactics._FOOT \
+					and not code in ridden_at and not BattleEngagement.leaving(state, met, code)):
+			out[pair.att] = pair.def
+			out[pair.def] = pair.att
+	return out
+
+
+## `battle` as the day's round finds it: itself once the lines have closed, a copy with them closed on the
+## morning they do; null before that and for the fight at a town, where no lines stand.
+static func __met_today(repo: DataRepository, state: GameState, battle: Battle) -> Battle:
+	if battle.town != "":
+		return null
+	if battle.ground.joined_day >= 0:
+		return battle
+	if not BattleDeployment._closes_today(repo, state, battle):
+		return null
+	var met := battle.clone() as Battle
+	met.ground.joined_day = state.absolute_day()
+	return met
+
+
+static func __pairs_of(repo: DataRepository, state: GameState, battle: Battle, met: Battle, fights: Array[LinePair]) -> Array[LinePair]:
+	if battle.ground.joined_day >= 0 and not fights.is_empty():
+		return fights
+	return BattleEngagement.pairs(repo, state, met)
 
 
 ## The ride of `code` at horse who ride at it. Both began on the day the later of them stood in its line.
