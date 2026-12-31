@@ -471,7 +471,8 @@ takes milliseconds is therefore cut into pieces, one a part (`TickEngine.__run_p
 is asked of the kernel, and nothing saved, between two parts.
 
 `MonthAhead` tells what the month under way will do to each purse by settling a copy with the same
-functions (`TickEngine.purse_pieces`). A new piece of the month's end that moves a purse belongs in both lists, and
+functions (`TickEngine.purse_pieces`). A new piece of the month's end that moves a purse, or changes what such a piece
+reads (the month's goods into the towns, which the gear asks about), belongs in both lists, and
 a cost a purse pays day by day in `MonthAhead.DAILY`; `tests/kernel/month/test_month_ahead.gd` compares them.
 
 `LawAhead` tells what a law is worth now and at another value: it asks each rule that pays by a law, first on a copy

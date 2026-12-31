@@ -73,6 +73,7 @@ supply_cut_reach_m,5000,army supply: a supply line is cut on any day a hostile r
 supply_cart_milligold_per_unit_km,1,"army supply: cartage, in thousandths of a gold, for each supply unit carried one km; charged daily in whole gold"
 supply_buy_markup_permille,200,"army supply: a house sells its stock to the crown at its worth at the province's posted price of strategic goods, plus this per mille"
 army_gear_permille,30,"worn gear: the thousandths of a unit of strategic goods (a gold's worth at the base price) that a man of a regiment under the king's orders wears out in a month in the field (tune)"
+army_gear_food_kept,18,"worn gear: the months of food of the regiments under the king's orders that stay in the stores: gear takes from the crown's stores and the king's own only what lies over that much outside the besieged towns, and buys the rest (tune)"
 army_gear_short_training,1,"worn gear: the training a regiment loses in a month in which its worn gear is not made good, never under forage_training_floor"
 supply_warn_town_days,10,army supply: a supply town whose stores hold fewer days of its lines' draw than this sends a warning
 supply_next_town_days,30,"army supply: a town that is to take over from one that runs low can feed the regiments for this many days, with all that draw on it already"

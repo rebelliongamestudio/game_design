@@ -289,11 +289,12 @@ static func __lose(repo: DataRepository, state: GameState, before: Dictionary[St
 
 ## Absorb what other writers did to the two metrics: a rise
 ## lands in the depot, a fall is taken from the towns in proportion to their
-## stock. Then the metrics are re-synced. A town the realm has lost takes its
+## stock, and from the `besieged` ones (which the caller hands in) only what the others do not hold.
+## Then the metrics are re-synced. A town the realm has lost takes its
 ## stores with it (its entry is erased first, and the metric follows the towns
 ## down); one a foe occupies gives them to him (Occupation.stores). A realm with
 ## no town keeps no strategic stores: a rise with no depot to land in is dropped.
-static func reconcile(repo: DataRepository, state: GameState) -> void:
+static func reconcile(repo: DataRepository, state: GameState, besieged: Array[String] = []) -> void:
 	var upg := units_per_gold(repo)
 	var before := __pool_gold(repo, state)
 	var realm := repo.resolve_realm("player_realm")
@@ -314,13 +315,27 @@ static func reconcile(repo: DataRepository, state: GameState) -> void:
 		if diff > 0:
 			add(state, depot(repo, state), pool, diff * upg)
 		elif diff < 0:
-			var weights: Dictionary = {}
+			var open: Dictionary = {}
+			var shut: Dictionary = {}
 			for b: String in state.land.stocked_towns():
-				weights[b] = state.land.town(b).stock.held(pool)
-			var cut := apportion(mini(-diff * upg, total(state, pool)), weights)
-			for b: String in cut:
-				take(state, b, pool, int(cut[b]))
+				(shut if b in besieged else open)[b] = state.land.town(b).stock.held(pool)
+			var left := -diff * upg
+			for weights: Dictionary in [open, shut]:
+				left -= __cut(state, pool, left, weights)
 	sync_metrics(repo, state)
+
+
+## Takes up to `units` of `pool` from the towns of `held` (town -> what it has of the pool) in proportion to it: the
+## units taken.
+static func __cut(state: GameState, pool: String, units: int, held: Dictionary) -> int:
+	var sum := 0
+	for town: String in held:
+		sum += held[town]
+	var cut := apportion(mini(units, sum), held)
+	var taken := 0
+	for town: String in cut:
+		taken += take(state, town, pool, int(cut[town]))
+	return taken
 
 
 ## The month's strategic goods by town, in GOLD: a manor of a province the

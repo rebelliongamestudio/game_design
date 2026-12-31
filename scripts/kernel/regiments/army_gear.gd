@@ -3,7 +3,8 @@ extends RefCounted
 ## What a month in the field wears out of the army's gear, and how it is made good (docs/design/GAME_RULES.md,
 ## "Worn gear"). A man of a regiment under the king's orders wears out army_gear_permille thousandths of a unit of
 ## strategic goods in a month in the field (Regiment.PayDays). It is made good from the crown's stores, then the
-## king's own, then bought on the provinces' markets with what the treasury holds over the pay the month's end will
+## king's own, as far as they hold more than army_gear_food_kept months of the army's food outside the besieged
+## towns, then bought on the provinces' markets with what the treasury holds over the pay the month's end will
 ## ask: what a regiment's own province has for sale first, then what the others have, the cheapest first, and the
 ## gold is spent in that order. A province that is besieged or taken by arms sells nothing. What is not made good
 ## costs the regiments training. Whole numbers; no RNG.
@@ -24,13 +25,15 @@ static func wanted(repo: DataRepository, state: GameState) -> int:
 
 
 ## Makes the month's wear good and returns what moved, for the month's report: out of the stores, bought, and what
-## went short. `besieged`: the towns under siege, which the caller hands in.
+## went short. `besieged`: the towns under siege, which the caller hands in: what lies in them is left there, and a
+## province whose seat is among them sells nothing.
 static func settle_month(repo: DataRepository, state: GameState, besieged: Array[String]) -> Array[Change.OfMetric]:
 	var out: Array[Change.OfMetric] = []
 	var men_days := __men_days(repo, state)
 	var left := __worn(repo, men_days)
+	var spare := __spare_stores(repo, state, besieged)
 	for metric: String in STORES:
-		var given := mini(left, maxi(int(state.realm.figure(metric)), 0))
+		var given := mini(left, spare[metric])
 		if given > 0:
 			__move(state, out, metric, -given, Msg.make("world.month.gear_stores"))
 			left -= given
@@ -72,6 +75,29 @@ static func __worn(repo: DataRepository, men_days: Dictionary[String, int]) -> i
 		sum += men_days[code]
 	@warning_ignore("integer_division")  # whole units, the products first
 	return sum * int(repo.bal("army_gear_permille")) / (Calendar.DAYS_PER_TICK * 1000)
+
+
+## What each of the STORES can give, in their order: what its metric holds less what lies in the `besieged` towns,
+## and of the two together only what is over army_gear_food_kept months of what the regiments under the king's
+## orders eat (ArmyStores.supply_use). The food stays in the king's own before the crown's.
+static func __spare_stores(repo: DataRepository, state: GameState, besieged: Array[String]) -> Dictionary[String, int]:
+	var out: Dictionary[String, int] = {}
+	var sum := 0
+	for pool: String in TownStores.METRIC:
+		var shut := 0
+		for town: String in besieged:
+			shut += TownStores.stock_of(state, town).held(pool)
+		var metric: String = TownStores.METRIC[pool]
+		out[metric] = maxi(int(state.realm.figure(metric)) - TownStores.gold_of_units(repo, shut), 0)
+		sum += out[metric]
+	var food := 0
+	for code: String in ArmyTraining.under_orders(repo, state):
+		food += ArmyStores.supply_use(repo, Units.row(repo, code, state), state)
+	var over := maxi(sum - TownStores.gold_of_units(repo, food * int(repo.bal("army_gear_food_kept"))), 0)
+	for metric: String in STORES:
+		out[metric] = mini(out[metric], over)
+		over -= out[metric]
+	return out
 
 
 ## Buys what the regiments still lack (`lacking`, regiment -> units) as far as the treasury holds over the pay the

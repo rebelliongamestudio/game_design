@@ -1,5 +1,6 @@
 extends GutTest
 const SuiteData := preload("res://tests/suite_data.gd")
+const Play := preload("res://tests/invasion_play.gd")
 ## Town stores.
 
 var repo: DataRepository
@@ -117,6 +118,66 @@ func test_take_never_goes_below_empty() -> void:
 	SuiteData.store_in(s, b, 5, 0, 0)
 	assert_eq(TownStores.take(s, b, "crown", 8), 5)
 	assert_eq(TownStores.stock_of(s, b).crown, 0)
+
+## Two towns, the first besieged, each with goods of both pools.
+func __two_towns() -> Array:
+	var towns: Array = TownStores.realm_towns(repo, s)
+	SuiteData.store_in(s, towns[0], 3000, 1000)
+	SuiteData.store_in(s, towns[1], 1000, 2000)
+	TownStores.sync_metrics(repo, s)
+	return [towns[0], towns[1]]
+
+
+func __held(town: String) -> Array:
+	return [TownStores.stock_of(s, town).crown, TownStores.stock_of(s, town).lord]
+
+
+func test_a_fall_is_not_taken_from_a_besieged_town_while_others_hold_goods() -> void:
+	var towns := __two_towns()
+	s.realm.strategic -= 50.0
+	s.realm.lord_strategic -= 150.0
+	var besieged: Array[String] = [towns[0]]
+	TownStores.reconcile(repo, s, besieged)
+	assert_eq(__held(towns[0]), [3000, 1000], "not a unit")
+	assert_eq(__held(towns[1]), [500, 500])
+	assert_eq([int(s.realm.strategic), int(s.realm.lord_strategic)], [350, 150])
+
+
+func test_what_no_other_town_can_bear_comes_out_of_the_besieged_one() -> void:
+	var towns := __two_towns()
+	s.realm.strategic = 100.0
+	var besieged: Array[String] = [towns[0]]
+	TownStores.reconcile(repo, s, besieged)
+	assert_eq(__held(towns[1])[0], 0)
+	assert_eq(__held(towns[0]), [1000, 1000])
+	assert_eq(int(s.realm.strategic), 100, "the purse and the towns agree")
+
+
+## The day's supply hands the towns under siege to the count.
+func test_the_supply_day_leaves_a_besieged_towns_goods() -> void:
+	var depot := TownStores.depot(repo, s)
+	var town := ""
+	for code: String in TownStores.realm_towns(repo, s):
+		if code != depot and ArmySeats.seat_of(repo, s, code) == "":
+			town = code
+			break
+	assert_ne(town, "", "premise: a town no regiment lies in")
+	SuiteData.store_in(s, town, 3000, 0)
+	SuiteData.store_in(s, depot, 1000, 0)
+	TownStores.sync_metrics(repo, s)
+	var at := Play.town_m(repo, town)
+	var host := Play.host(repo, "main")
+	for regiment: String in EnemyHost.regiments_of(s, host):
+		Play.place(repo, s, regiment, at, ArmySystem.ORDER_GARRISON)
+	HostIntent.turn(repo, s, host, EnemyHost.MODE_SIEGE, "test")
+	s.force.host_to_write(host).aim(EnemyHost.KIND_TOWN, town)
+	EnemyHostMarch._ensure_deployments(repo, s)
+	assert_true(TownPasses.is_besieged(repo, s, town), "premise: besieged")
+	s.realm.strategic -= 50.0
+	SupplyLines.day_step(repo, s, [] as Array[Courier])
+	assert_eq(TownStores.stock_of(s, town).crown, 3000)
+	assert_lte(TownStores.stock_of(s, depot).crown, 500)
+
 
 func test_reconcile_follows_a_metric_moved_elsewhere() -> void:
 	var towns: Array = TownStores.realm_towns(repo, s)

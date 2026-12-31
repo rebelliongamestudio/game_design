@@ -7,10 +7,11 @@ extends RefCounted
 ## the council answered by its first choice and each decision of a battle by the commander
 ## (tools/balance/chapter0_policies.gd). A month's number is how many months have been settled.
 ##
-## A war may be put on the reign's markets (`war` men, months WAR_FROM to WAR_TO): their gear is bought by the game's
-## own rule (ArmyGear.settle_month) on a copy of the state that holds such a host abroad, with gold enough and no goods
-## in the crown's stores, and what left each market there leaves the reign's (CrownTrade.take). The host is not in the
-## reign: nobody feeds it, pays it or fights it, and its gear costs the crown nothing.
+## A war may be put on the reign's markets (`war` men, months WAR_FROM to WAR_TO): their gear is made good by the
+## game's own rule (ArmyGear.settle_month) on a copy of the state that holds such a host abroad, with gold enough and
+## the reign's own stores; what it took from those stores there leaves the reign's, and what left each market leaves
+## the reign's (CrownTrade.take). The host is not in the reign: nobody feeds it, pays it or fights it, and what is
+## bought for it costs the crown nothing.
 ##
 ## What a month made and was short of is not saved. It is read by settling the markets' month on a copy of the
 ## state as it stood when the month's end began, and the realm's goods after that copy's month must be as many as
@@ -51,6 +52,14 @@ class Month extends RefCounted:
 	var pools: Dictionary[String, Pool] = {}   ## GoodWorth.POOLS
 
 
+## What a month's gear of the war came to.
+class Gear extends RefCounted:
+	var stored := 0   ## the units taken from the crown's stores and the king's own
+	var bought := 0   ## the units bought
+	var gold := 0     ## what they cost
+	var held := 0     ## what both stores held before
+
+
 ## The way one province's price of one pool has gone.
 class Course extends RefCounted:
 	var far := 0     ## where the leg under way has got to
@@ -84,10 +93,13 @@ class Course extends RefCounted:
 
 var repo: DataRepository
 var war := 0   ## the men of the war put on the markets, 0 for none
-## Play each month from here on by its last day and its end alone, about ten times quicker: the days passed over pay no
-## man and march no host.
+## Play each month after the war's last by its last day and its end alone, about ten times quicker: the days passed
+## over pay no man, feed none and march no host. The war's months, and those of a peace held beside it, are played day
+## by day: what the army eats out of the stores is no longer there for its gear.
 var short_months := false
 var months: Array[Month] = []
+## Month number -> what the war's gear came to in it.
+var gears: Dictionary[int, Gear] = {}
 ## Pool -> province code -> its Course.
 var courses: Dictionary[String, Dictionary] = {}
 ## Month number -> the milliseconds the markets' month took, each time it was timed.
@@ -107,6 +119,7 @@ func play(seed_value: int, length: int, lean := true, timings := 0) -> String:
 	__player.start(seed_value)
 	__timings = timings
 	months.clear()
+	gears.clear()
 	times.clear()
 	if not lean:
 		__player.run(&"fixture", [__end_the_lean_year])
@@ -126,7 +139,7 @@ func go_on(length: int) -> String:
 		var number := __player.state().tick + 1
 		if war > 0 and number >= WAR_FROM and number <= WAR_TO:
 			error = __player.run(&"fixture", [__wear_out_gear])
-		if short_months:
+		if short_months and number > WAR_TO:
 			__player.run(&"fixture", [__to_the_last_day])
 		if error == "":
 			error = __play_month()
@@ -139,6 +152,7 @@ func take_over(other: Months) -> void:
 	__player.start(0)
 	__player.run(&"adopt_state", [other.__player.state().copy()])
 	months = other.months.duplicate()
+	gears = other.gears.duplicate()
 	for pool: String in other.courses:
 		courses[pool] = {}
 		for code: String in other.courses[pool]:
@@ -156,9 +170,19 @@ func __wear_out_gear(state: GameState) -> String:
 	if error != "":
 		return error
 	trial.realm.treasury = 1.0e9
+	var gear := Gear.new()
+	for line in ArmyGear.settle_month(repo, trial, TownPasses.besieged_towns(repo, trial)):
+		if Msg.key_of(line.reason) == "world.month.gear_bought":
+			gear.bought = int(line.reason["params"]["goods_as_strategic_carts"])
+			gear.gold = -int(line.delta)
 	for metric: String in ArmyGear.STORES:
-		trial.realm.set_figure(metric, 0.0)
-	ArmyGear.settle_month(repo, trial, TownPasses.besieged_seats(repo, trial))
+		var taken := int(state.realm.figure(metric)) - int(trial.realm.figure(metric))
+		gear.held += int(state.realm.figure(metric))
+		gear.stored += taken
+		if taken > 0:
+			Purses.move(state, metric, float(-taken), Msg.make("world.month.gear_stores"))
+	TownStores.reconcile(repo, state, TownPasses.besieged_towns(repo, state))
+	gears[state.tick + 1] = gear
 	for province: String in trial.market.provinces:
 		var gone: int = state.market.provinces[province].shelf(ArmyGear.POOL).stock \
 			- trial.market.provinces[province].shelf(ArmyGear.POOL).stock

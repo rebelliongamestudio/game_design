@@ -3,7 +3,10 @@ extends GutTest
 ## bought on the provinces' markets and with what gold, and what going without costs.
 
 const SuiteData := preload("res://tests/suite_data.gd")
+const Play := preload("res://tests/invasion_play.gd")
 const ME := CrownTrade.REALM
+## The months of the army's food that the stores keep from gear, in the tests about it; the others keep none.
+const KEPT := 12.0
 
 var repo: DataRepository
 var s: GameState
@@ -23,6 +26,7 @@ func before_each() -> void:
 	s.tick = 2
 	s.day = 1
 	repo.arms["infantry"].crew = 1
+	repo.balance["army_gear_food_kept"] = 0.0
 	for province: String in MapManors.controlled_provinces(repo, s):
 		var raised := __raised_in(province)
 		if raised.size() >= 2:
@@ -356,6 +360,67 @@ func test_what_is_short_falls_on_the_regiments_by_their_part() -> void:
 	assert_eq([s.force.regiments[here].training, s.force.regiments[other].training], [19, 18])
 
 
+## The gold of goods that KEPT months of the food of the regiments `codes` come to.
+func __food(codes: Array[String]) -> int:
+	var units := 0
+	for code: String in codes:
+		units += ArmyStores.supply_use(repo, Units.row(repo, code, s), s)
+	return TownStores.gold_of_units(repo, units * int(KEPT))
+
+
+func __goods_of(out: Array[Change.OfMetric], key: String) -> int:
+	var lines := __lines(out, key)
+	return 0 if lines.is_empty() else int(lines[0].reason["params"]["goods_as_strategic_carts"])
+
+
+func test_the_armys_food_is_never_taken_for_gear() -> void:
+	__a_unit_a_man()
+	repo.balance["army_gear_food_kept"] = KEPT
+	__field(here, 1000, 30)
+	var food := __food([here])
+	assert_gt(food, 30, "premise: a year's food")
+	s.realm.strategic = float(food - 20)
+	s.realm.lord_strategic = 10.0
+	__sells(home, 2000)
+	var out := ArmyGear.settle_month(repo, s, __no_besieged())
+	assert_eq([int(s.realm.strategic), int(s.realm.lord_strategic)], [food - 20, 10])
+	assert_eq(__lines(out, "world.month.gear_stores"), [])
+	assert_eq(__goods_of(out, "world.month.gear_bought"), 1000)
+
+
+func test_what_lies_over_the_armys_food_goes_first() -> void:
+	__a_unit_a_man()
+	repo.balance["army_gear_food_kept"] = KEPT
+	__field(here, 1000, 30)
+	var food := __food([here])
+	s.realm.strategic = 100.0
+	s.realm.lord_strategic = float(food + 150)
+	__sells(home, 2000)
+	var out := ArmyGear.settle_month(repo, s, __no_besieged())
+	assert_eq([int(s.realm.strategic), int(s.realm.lord_strategic)], [0, food],
+		"the crown's first, then his own, and a year's food is left")
+	assert_eq(__goods_of(out, "world.month.gear_bought"), 750)
+
+
+## The crown's goods all lie in the besieged town, and his own lie elsewhere: none of the first is free to take.
+func test_what_lies_in_a_besieged_town_is_neither_free_nor_taken() -> void:
+	__a_unit_a_man()
+	__field(here, 1000, 30)
+	var town := s.land.seat_of(__elsewhere())
+	var open := s.land.seat_of(home)
+	SuiteData.no_stores(s)
+	SuiteData.store_in(s, town, 4000, 1000)
+	SuiteData.store_in(s, open, 0, 3000)
+	TownStores.sync_metrics(repo, s)
+	__sells(home, 2000)
+	var besieged: Array[String] = [town]
+	var out := ArmyGear.settle_month(repo, s, besieged)
+	assert_eq([int(s.realm.strategic), int(s.realm.lord_strategic)], [400, 100])
+	assert_eq(__lines(out, "world.month.gear_stores").map(func(line: Change.OfMetric) -> Array:
+		return [line.metric, int(line.delta)]), [["lord_strategic", -300]])
+	assert_eq(__goods_of(out, "world.month.gear_bought"), 700)
+
+
 ## A month with the army abroad and no store to draw on: what MonthAhead says of the purses is what the month does,
 ## the gear bought in it.
 func test_the_forecast_and_the_month_agree() -> void:
@@ -387,6 +452,88 @@ func test_the_forecast_and_the_month_agree_when_gear_goes_short() -> void:
 	assert_string_contains(" ".join(said), "gear")
 
 
+## Stores under a year of the army's food: the month buys all the gear and leaves them.
+func test_the_forecast_and_the_month_agree_with_stores_kept_as_food() -> void:
+	repo.balance["army_gear_food_kept"] = 1000.0   # more food than any stores of this reign
+	var reign := __abroad_reign(100000.0)
+	__stores(reign, TownStores.depot(repo, reign), 2000, 1000)
+	var report := __forecast_and_month(reign)
+	assert_eq(__lines(report.metric_deltas, "world.month.gear_stores"), [], "the food is left")
+	assert_eq(__lines(report.metric_deltas, "world.month.gear_bought").size(), 1)
+
+
+## Stores over it: what is over goes first, and the rest is bought.
+func test_the_forecast_and_the_month_agree_when_the_surplus_goes_first() -> void:
+	repo.balance["army_gear_food_kept"] = KEPT
+	var reign := __abroad_reign(100000.0)
+	var food := 0
+	for code: String in ArmyTraining.under_orders(repo, reign):
+		food += ArmyStores.supply_use(repo, Units.row(repo, code, reign), reign)
+	food = TownStores.gold_of_units(repo, food * int(KEPT))
+	__stores(reign, TownStores.depot(repo, reign), (food + 100) * TownStores.units_per_gold(repo), 0)
+	var report := __forecast_and_month(reign)
+	var taken := 0
+	for line: Change.OfMetric in __lines(report.metric_deltas, "world.month.gear_stores"):
+		taken -= int(line.delta)
+	assert_gte(taken, 100, "what lay over the food")
+	assert_eq(int(reign.realm.strategic) + int(reign.realm.lord_strategic), food, "and the food is left")
+	assert_eq(__lines(report.metric_deltas, "world.month.gear_bought").size(), 1, "premise: the rest was bought")
+
+
+## The raiders lie before a town full of goods on the month's last day: it keeps every unit while the army abroad
+## has its gear made good.
+func test_the_forecast_and_the_month_agree_with_a_town_besieged() -> void:
+	var reign := __abroad_reign(100000.0)
+	var town := ""   # the seat with the most goods a month but the depot: its besiegers let them in
+	var inflow := TownStores.month_inflow(repo, reign)
+	for code: String in inflow:
+		if code != TownStores.depot(repo, reign) and reign.land.seat_of(reign.land.province_of_town(code)) == code \
+				and (town == "" or inflow[code].crown + inflow[code].lord > inflow[town].crown + inflow[town].lord):
+			town = code
+	assert_gt(inflow[town].crown + inflow[town].lord, 10, "premise: its month is worth telling apart")
+	__stores(reign, town, 60000, 40000)
+	__stores(reign, TownStores.depot(repo, reign), 300, 200)
+	var guard := ArmyTraining.under_orders(repo, reign)[0]   # an empty town would open its gates at once
+	Play.place(repo, reign, guard, Play.town_m(repo, town), ArmySystem.ORDER_GARRISON)
+	Regiment.edit_of(reign, guard).stance = "hold"
+	var eats := ArmyStores.supply_use(repo, Units.row(repo, guard, reign), reign)
+	ArmyStores.set_supplies(Regiment.edit_of(reign, guard), ArmyStores.max_units(repo, eats))
+	reign.day = Calendar.DAYS_PER_TICK - 1
+	Play.storm_rest(repo, 100)   # it is not stormed and not offered terms: it is only shut in
+	Play.no_terms(repo)
+	for role: String in repo.ai_doctrines:   # every man to the ladders and none to the ways: its goods still come in
+		for tactic: String in AiDoctrine.SIEGE_TACTICS:
+			repo.ai_doctrines[role].siege_shares[tactic] = 1000 if tactic == "ladders" else 0
+	__besiege(reign, town)
+	reign.court.close_event()   # a day of the siege, after which the enemy's war is known to every page
+	assert_eq(TickEngine.new(repo).resolve_day(reign).status, Progress.COMPLETE)
+	assert_gt(int(SiegeBlockade.open_shares(repo, reign).get(town, 0)), 0, "premise: a way is open")
+	var report := __forecast_and_month(reign)
+	assert_true(TownPasses.is_besieged(repo, reign, town), "premise: still besieged")
+	var held := TownStores.stock_of(reign, town)
+	assert_gte(held.crown, 60000 - eats, "the crown's, but for what its guard ate")
+	assert_gte(held.lord, 40000, "his own")
+	assert_eq(__lines(report.metric_deltas, "world.month.gear_bought").size(), 1, "premise: the month bought gear")
+
+
+func __stores(reign: GameState, town: String, crown: int, lord: int) -> void:
+	SuiteData.store_in(reign, town, crown, lord)
+	TownStores.sync_metrics(repo, reign)
+
+
+## The raiders' main host in siege before `town`.
+func __besiege(of: GameState, town: String) -> void:
+	var at := Play.town_m(repo, town)
+	var host := Play.host(repo, "main")
+	for regiment: String in EnemyHost.regiments_of(of, host):
+		Play.place(repo, of, regiment, at, ArmySystem.ORDER_GARRISON)
+	HostIntent.turn(repo, of, host, EnemyHost.MODE_SIEGE, "test")
+	of.force.host_to_write(host).aim(EnemyHost.KIND_TOWN, town)
+	EnemyHostMarch._ensure_deployments(repo, of)
+	SiegeOpening.ensure_for(repo, of, host)
+	assert_true(TownPasses.is_besieged(repo, of, town), "premise: besieged")
+
+
 ## A reign a month in, its levy summoned and all of it standing abroad, with `treasury` gold and no goods anywhere.
 func __abroad_reign(treasury: float) -> GameState:
 	repo.balance["army_gear_permille"] = 3000.0
@@ -415,12 +562,13 @@ func __abroad_reign(treasury: float) -> GameState:
 	return reign
 
 
-## Plays `reign` to the month's end, asking MonthAhead of the purses on the first and last day, and holds what it
-## says against what the month did.
+## Plays `reign` to the month's end, asking MonthAhead of the purses on the first and last day still to come, and
+## holds what it says against what the month did.
 func __forecast_and_month(reign: GameState) -> TickReport:
 	var engine := TickEngine.new(repo)
 	var said: Dictionary[int, MonthAhead] = {}
 	var report: TickReport = null
+	var asked := 2 if reign.day == 1 else 1
 	while report == null:
 		reign.court.close_event()
 		if reign.day in [1, 30]:
@@ -430,7 +578,7 @@ func __forecast_and_month(reign: GameState) -> TickReport:
 		if out.status != Progress.COMPLETE:
 			return TickReport.new()
 		report = out.report
-	assert_eq(said.size(), 2)
+	assert_eq(said.size(), asked)
 	for day: int in said:
 		for purse: String in ["treasury", "strategic", "lord_strategic"]:
 			var did := roundi(report.purses[purse].gained()) if report.purses.has(purse) else 0

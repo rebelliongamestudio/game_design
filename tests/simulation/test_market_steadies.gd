@@ -2,9 +2,9 @@ extends GutTest
 ## Explicit opt-in: every province's market steadies itself over the years (docs/design/ECONOMY_SYSTEM.md §13),
 ## held to reigns with no order given (tools/balance/market_months.gd). Four reigns are played day by day to month
 ## LENGTH, with the lean year and without it. Two of them (LONG) are also played on from the month before a war,
-## once in peace and once with a great war's gear bought off their markets for half a year; those months are each
-## month's last day and its end alone, for the time, in the peace as in the war. Each reign is played once for the
-## file. tools/balance/market_run.gd prints whole reigns for any seed.
+## once in peace and once with a great war's gear bought off their markets for half a year; the months after that half
+## year are each month's last day and its end alone, for the time, in the peace as in the war. Each reign is played
+## once for the file. tools/balance/market_run.gd prints whole reigns for any seed.
 
 const SuiteData := preload("res://tests/suite_data.gd")
 const Months := preload("res://tools/balance/market_months.gd")

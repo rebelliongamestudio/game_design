@@ -2,7 +2,8 @@ extends SceneTree
 ## The markets of the provinces measured over a reign with no order given (tools/balance/market_months.gd):
 ##   Godot --headless --path . -s tools/balance/market_run.gd [-- --months 48 --seed 44 --no-lean --war 20000 --trade --time]
 ## `--no-lean` ends the lean year before the opening month. `--war N` puts on the markets the gear that N men abroad
-## wear out in months 13 to 18 (market_months.gd says how). Prints one CSV line a month: the fewest and the most hands
+## wear out in months 13 to 18 (market_months.gd says how) and prints after the months what each of those took from
+## the stores, bought and paid. Prints one CSV line a month: the fewest and the most hands
 ## any province has at strategic goods (per mille of those at rest), then for each pool the realm's cover (what all
 ## the markets hold against all the need, per mille of a month), the lowest and the highest province's cover, the
 ## lowest and the highest price and the realm's (the provinces' weighed by their needs; all per mille of the base
@@ -40,6 +41,8 @@ func _init() -> void:
 	reign.war = war
 	var error := reign.play(seed_value, length, not "--no-lean" in args, TIMINGS if "--time" in args else 0)
 	__print_months(reign)
+	if war > 0:
+		__print_gear(reign)
 	for pool: String in GoodWorth.POOLS:
 		var turned := reign.turns(pool)
 		print("turns,%s,all %d,most %d,%s" % [pool, turned["all"], turned["most"], turned["where"]])
@@ -67,6 +70,13 @@ func __print_months(reign: Months) -> void:
 					here.price, here.need, here.made, here.short]:
 				row.append(str(figure))
 		print(",".join(row))
+
+
+func __print_gear(reign: Months) -> void:
+	print("gear,month,stores_held,from_stores,bought,gold")
+	for number: int in reign.gears:
+		var gear := reign.gears[number]
+		print("gear,%d,%d,%d,%d,%d" % [number, gear.held, gear.stored, gear.bought, gear.gold])
 
 
 func __print_trade(reign: Months) -> void:

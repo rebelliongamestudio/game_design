@@ -541,6 +541,8 @@ func purse_pieces(work: GameState) -> Array[Callable]:
 	last_month_report = TickReport.new()
 	var pieces: Array[Callable] = [
 		func() -> void: __month_income(work, last_month_report),
+		# it moves no purse, but the gear asks what lies in the besieged towns
+		func() -> void: TownStores.deposit_month(data, work, SiegeBlockade.open_shares(data, work)),
 		func() -> void: __month_costs(work, last_month_report),
 		func() -> void: __month_gear(work, last_month_report),
 		func() -> void: __month_goods(work, last_month_report),
@@ -617,7 +619,7 @@ func __month_wealth(state: GameState, share: int) -> void:
 ## The gear the month in the field wore out is made good (ArmyGear). The pay is still to come (__month_towns in
 ## the month, ArmyPay.settle_month in the forecast), so the days of the month are still counted.
 func __month_gear(state: GameState, r: TickReport) -> void:
-	r.metric_deltas.append_array(ArmyGear.settle_month(data, state, TownPasses.besieged_seats(data, state)))
+	r.metric_deltas.append_array(ArmyGear.settle_month(data, state, TownPasses.besieged_towns(data, state)))
 
 
 func __month_goods(state: GameState, r: TickReport) -> void:
@@ -648,9 +650,9 @@ func __month_goods(state: GameState, r: TickReport) -> void:
 
 
 func __month_towns(state: GameState) -> void:
-	# Whatever else moved the strategic pools this month (the workshops'
+	# Whatever else moved the strategic pools this month (the gear, the workshops'
 	# lines, the industry's inputs) is settled into the towns.
-	TownStores.reconcile(data, state)
+	TownStores.reconcile(data, state, TownPasses.besieged_towns(data, state))
 	# The steward's report on the month just settled: ground
 	# truth. Its figures are taken here, and it is filed once the council's
 	# concerns are known (__month_concerns), which say whether anything is wrong. The reign's OPENING tick (tick 0, run once at the
