@@ -39,6 +39,11 @@ static func void_stance_orders(entry: Regiment, order_id: int) -> void:
 	entry.stance_order_id = order_id
 
 
+## No order for its stance has reached `entry`: any that comes is taken.
+static func forget_stance_orders(entry: Regiment) -> void:
+	entry.unset("stance_order_id")
+
+
 ## The battle stance of one of the CROWN's regiments in words, for its card
 ## and the folio: the battle_stances.csv label of today's stance, and a
 ## stance a courier has landed for tomorrow (`stance_next`) beside it

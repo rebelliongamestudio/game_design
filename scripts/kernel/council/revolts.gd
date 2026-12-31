@@ -351,7 +351,7 @@ static func __go_over(repo: DataRepository, state: GameState, code: String) -> v
 	ArmyGroups.leave(repo, state, code, why)
 	ArmyGround.leave(repo, state, code)
 	__send_loyal_officers_home(repo, state, code)
-	Regiment.go_over(state, code, state.realm.revolt.realm, state.realm.revolt.host).order = ArmySystem.ORDER_STANDBY
+	ArmyRoute.await_orders(Regiment.go_over(state, code, state.realm.revolt.realm, state.realm.revolt.host))
 	NewsBus.post(repo, state, UnitLeftService.of(code))
 
 
@@ -494,7 +494,7 @@ static func __bring_home(repo: DataRepository, state: GameState) -> void:
 		var freed := PrisonerSystem.make_peace(repo, state, code, repo.resolve_realm(__OUR_REALM), Msg.make("army.personnel.war_over"))
 		if not freed.is_ok():
 			push_error("Revolts: %s" % [freed.error])
-		Regiment.go_over(state, code, repo.resolve_realm(__OUR_REALM), "").order = ArmySystem.ORDER_STANDBY
+		ArmyRoute.await_orders(Regiment.go_over(state, code, repo.resolve_realm(__OUR_REALM), ""))
 		var leader := UnitRoster.commander_of(state, code)
 		if leader != "" and Character.LEFT_COURT in (state.people.characters[leader] as Character).flags:
 			MilitaryCommanders.relieve(state, leader, Msg.make("army.personnel.rebelled"))

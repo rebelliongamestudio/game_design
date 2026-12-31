@@ -196,11 +196,7 @@ static func _camp(repo: DataRepository, state: GameState, code: String, entry: S
 		slot = CampSlots.nearest_free(repo, taken, point, radius, step, rings, true)
 	if slot == CampSlots.NONE:
 		return
-	e = Regiment.edit_of(state, code)
-	e.x_m = slot.x
-	e.y_m = slot.y
-	e.dest_x_m = slot.x
-	e.dest_y_m = slot.y
+	ArmyGround.put(Regiment.edit_of(state, code), slot)
 
 
 ## Record `id`'s blockade day (SiegeSystem.siege_day, after the assault):

@@ -210,7 +210,7 @@ static func __carry_out(repo: DataRepository, state: GameState, c: Courier, orde
 				CampBurning.call_off(Regiment.edit_of(state, code))
 			if not ArmyGround.take_seat(repo, state, code):
 				if state.force.regiments.has(code):
-					Regiment.edit_of(state, code).order_id = c.id
+					ArmyRoute.count_order(Regiment.edit_of(state, code), c.id)
 				return Delivery.new(Delivery.LAPSED)
 			BattleMarch.forget(state, code)
 		CampOrders.PITCH, CampOrders.STRIKE:
@@ -221,7 +221,7 @@ static func __carry_out(repo: DataRepository, state: GameState, c: Courier, orde
 			if order.action_code == CampOrders.PITCH:
 				__leave_tasks(state, code)
 	if state.force.regiments.has(code):
-		Regiment.edit_of(state, code).order_id = c.id
+		ArmyRoute.count_order(Regiment.edit_of(state, code), c.id)
 	return Delivery.new(Delivery.DELIVERED, OrderLetters.order_said(repo, state, order))
 
 
@@ -263,7 +263,7 @@ static func __deliver_warrant(repo: DataRepository, state: GameState, c: Courier
 					__leave_tasks(state, code)
 					return __stale()
 				if entry != null:
-					Regiment.edit_of(state, code).order_id = c.id
+					ArmyRoute.count_order(Regiment.edit_of(state, code), c.id)
 				return Delivery.new(Delivery.DELIVERED, got.said)
 		return Delivery.new(Delivery.LAPSED, got.said)
 	if order is CourierOrder.BattleWarrant:
@@ -298,7 +298,7 @@ static func __deliver_stance(repo: DataRepository, state: GameState, c: Courier,
 		if entry.order_given() != (order.march_order_id if order.march_order_id >= 0 else c.id):
 			return __stale()
 		if entry.order == ArmySystem.ORDER_MARCH:
-			Regiment.edit_of(state, c.target).hold_after = Regiment.HoldAfter.new(stance, maxi(order.facing, 0), c.id)
+			ArmyRoute.park_hold(Regiment.edit_of(state, c.target), Regiment.HoldAfter.new(stance, maxi(order.facing, 0), c.id))
 			return done
 	ArmyRoute.apply_hold(Regiment.edit_of(state, c.target), stance, order.facing, c.id)
 	return done

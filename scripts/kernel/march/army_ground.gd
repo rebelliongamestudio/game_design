@@ -81,10 +81,15 @@ static func __step_aside(repo: DataRepository, state: GameState, code: String, s
 	ArmyRoute.resume_road(repo, state, code)
 
 
-## Stands the unit of `entry` at `p_m`, bound nowhere.
-static func put(entry: Regiment, p_m: Vector2i) -> void:
+## The unit of `entry` stands at `p_m`; where it is bound stays.
+static func stand_at(entry: Regiment, p_m: Vector2i) -> void:
 	entry.x_m = p_m.x
 	entry.y_m = p_m.y
+
+
+## Stands the unit of `entry` at `p_m`, bound nowhere.
+static func put(entry: Regiment, p_m: Vector2i) -> void:
+	stand_at(entry, p_m)
 	entry.dest_x_m = p_m.x
 	entry.dest_y_m = p_m.y
 

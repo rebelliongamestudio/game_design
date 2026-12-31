@@ -98,7 +98,7 @@ func test_a_battle_on_the_way_does_not_end_the_errand() -> void:
 	__at_the_camp(40000)
 	ArmyRoute.set_march_m(repo, s, ours, camp)
 	Regiment.edit_of(s, ours).burn_camp = main
-	BattleMarch._halt(s, ours)
+	BattleMarch.halt(s, ours)
 	assert_not_null(s.force.regiments[ours].march.departure)
 	BattleMarch.take_up(repo, s, ours)
 	assert_eq([s.force.regiments[ours].order, s.force.regiments[ours].burn_camp], [ArmySystem.ORDER_MARCH, main])
@@ -108,8 +108,8 @@ func test_one_beaten_back_gives_up_no_march_that_a_letter_could_offer_again() ->
 	__at_the_camp(40000)
 	ArmyRoute.set_march_m(repo, s, ours, camp)
 	Regiment.edit_of(s, ours).burn_camp = main
-	BattleMarch._halt(s, ours)
-	assert_eq(BattleMarch._give_up(s, ours), [])
+	BattleMarch.halt(s, ours)
+	assert_eq(BattleMarch.give_up(s, ours), [])
 	assert_eq(BattleMarch.given_up(repo, s, ours), CampSlots.NONE)
 
 
