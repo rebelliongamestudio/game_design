@@ -4741,6 +4741,7 @@ above, cold slate blue with the comet in pale ochre [C-SCENE]
 > - `V-87` 一双靴子：只画脱下的靴子和门外背对着的士兵，不画公爵，也不画 Aymer。
 > - `V-88` 回来的人：回来的有时是王后，有时是 Brandt，有时是 Nora，所以看不到脸；只有 Nora 牵着马，不画马。
 > - `V-89` 废黜：椅子空着，不画国王和公爵，也不画 Nora（有一个变体里她在窗边）。
+> - `V-90` 两副马掌：鞍袋里要看得到另一副新马掌；马队旁边没有人，不画 Hale。
 >
 > **构图是宽带**：图画在会见窗顶端的横幅里，主体居中，上下留空。
 >
@@ -5394,11 +5395,12 @@ at the right on a stone stair and grey daylight, silent and ashamed
 
 #### `V-90` 两副马掌 · Two Sets of Shoes
 ```
-[S] a roadside smithy in green summer country at evening, the forge glowing inside the open
-front, a smith in a leather apron bent over the raised hoof of a fine saddle horse, behind him a
-long line of good riding horses tied to a rail one after another as far as a small stone bridge,
-no riders with them, two or three grooms in plain wool tunics and hoods sitting on the grass, a
-heap of new horseshoes on the bench beside an open saddlebag, no arms and no badges, quiet
+[S] an open timber forge with a thatched roof at dusk, a coal fire glowing red inside
+it, a bearded smith in a linen cap and a leather apron holding the lifted front hoof of
+a saddled brown horse and nailing on a shoe, more new iron horseshoes sticking out of
+the leather bag behind its saddle, a long row of fine riding horses tied to a rough
+wooden rail beside it and going out of the picture, nobody with them, dull fields and
+low dark hills under a heavy sky, no arms and no badges, quiet and uneasy
 [C-EVENT]
 ```
 

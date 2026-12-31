@@ -4,7 +4,8 @@ extends GutTest
 ##
 ## - The first folder under scripts/kernel/ a file stands in is its subject; one inside it only sorts
 ##   the subject's files (orders/court). A new rule goes into the folder whose rules it changes.
-## - GROUND and TOP are orders: a rule there names its own subject and those before it. The peers have none among them.
+## - `base` lies under all. The other subjects of the ground stand at one place, and so do the peers: each names those
+##   beside it. TOP is an order: a rule there names its own subject and those before it.
 ## - LEFT: the pairs that still name a later one, sorted. It only shrinks: nothing joins it, and a
 ##   pair that no longer occurs is taken out. A pair goes when what only looks into the state moves to
 ##   the record it reads, when the call moves up to the caller, or when the caller hands the value in,
@@ -44,15 +45,24 @@ func test_every_folder_of_the_kernel_is_in_one_layer() -> void:
 	assert_eq(named, there as Array[String])
 
 
-## Where a script stands: its layer and, in the ground and the top, its subject's place there. The peers all stand at one
-## place. One in no subject's folder stands below them all, so that whatever it names is above it.
+## Where a script stands: `base` lowest, then the ground's other subjects at one place, the peers at the next, and those of
+## the top each at its own. One in no subject's folder stands below them all, so that whatever it names is above it.
 static func place_of(path: String) -> int:
 	if path == KERNEL:
-		return GROUND.size() + 1 + TOP.size()
+		return 3 + TOP.size()
 	var subject := subject_of(path)
-	if subject in PEERS:
-		return GROUND.size()
-	return GROUND.size() + 1 + TOP.find(subject) if subject in TOP else GROUND.find(subject)
+	if subject in TOP:
+		return 3 + TOP.find(subject)
+	return 2 if subject in PEERS else mini(GROUND.find(subject), 1)
+
+
+func test_who_stands_beside_whom() -> void:
+	var at := func(subject: String) -> int: return place_of("res://scripts/kernel/%s/a.gd" % subject)
+	for beside: Array in [GROUND.slice(1), PEERS]:
+		assert_eq(beside.map(at), beside.map(func(_subject: String) -> int: return at.call(beside[0])), str(beside))
+	var lowest_first := (["base", "land", "march"] + TOP).map(at)
+	for i in range(1, lowest_first.size()):
+		assert_lt(lowest_first[i - 1], lowest_first[i])
 
 
 ## The folder of its subject, "" for kernel.gd and for what is not the kernel's.
