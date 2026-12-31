@@ -4,18 +4,22 @@ extends RefCounted
 ## In a month a market gets its share of the province's rent, as the province's hands turn it (MarketHands), less of
 ## what is over the month's need as the market fills with a pool (MarketPrice.taken); the province's people eat of it
 ## what they need under the laws there (need_of) at the price of the month past, goods go between neighbours from the
-## cheap to the dear (MarketTrade), the price of each pool takes its step towards what the stock then asks
-## (MarketPrice), and the hands theirs towards what the two new prices ask. It moves nothing but the markets. Units and
-## prices as MarketPrice has them; provinces are walked by code.
+## cheap to the dear (MarketTrade), each shelf keeps what moved it (MarketCauses), the price of each pool takes its
+## step towards what the stock then asks (MarketPrice), and the hands theirs towards what the two new prices ask. It
+## moves nothing but the markets. Units and prices as MarketPrice has them; provinces are walked by code.
 
 
 ## A month in one province's market, the units by pool (GoodWorth.POOLS): what is needed in it (need_of), worked out
 ## once, and what the month did. Not saved.
 class Month extends RefCounted:
 	var need: Dictionary[String, int] = {}
+	var plain: Dictionary[String, int] = {}   ## what its people would need with no law on it
+	var lost: Dictionary[String, int] = {}    ## would have come of its rent too, and the hazards took it
 	var rest: Dictionary[String, int] = {}    ## would come of the province's own rent with its hands at rest
+	var brought: Dictionary[String, int] = {} ## comes of it by the hands as they stand, before the market takes its part
 	var made: Dictionary[String, int] = {}    ## did come of it, by the hands as they stood and how full the market was
 	var eaten: Dictionary[String, int] = {}
+	var unruled: Dictionary[String, int] = {}   ## would have been eaten at that price with no law on the need
 	var short: Dictionary[String, int] = {}   ## would have been eaten at that price, and was not there
 	var came: Dictionary[String, int] = {}    ## came in from other provinces
 	var went: Dictionary[String, int] = {}    ## went out to other provinces
@@ -28,8 +32,10 @@ class Month extends RefCounted:
 	## The month of the province `code` as it begins.
 	static func of(repo: DataRepository, state: GameState, code: String) -> Month:
 		var month := Month.new()
+		var people := RealmEconomy.people_of(repo, state, code)
 		for pool: String in GoodWorth.POOLS:
 			month.need[pool] = ProvinceMarkets.need_of(repo, state, code, pool)
+			month.plain[pool] = MarketPrice.need(repo, people, pool)
 		return month
 
 
@@ -80,6 +86,8 @@ static func settle_month(repo: DataRepository, state: GameState, besieged: Array
 	MarketTrade.settle(repo, state, besieged, months)   # once every province has made and eaten
 	for code: String in provinces:   # once the goods have gone where they go
 		var market := state.market.market_to_write(code)
+		for pool: String in GoodWorth.POOLS:
+			MarketCauses.settle_month(repo, market.shelf(pool), months[code], pool)
 		__step_prices(repo, market, months[code])
 		market.hands = MarketHands.next(repo, market.hands,
 			MarketHands.asked(repo, market.civil.price, market.strategic.price))
@@ -119,17 +127,21 @@ static func __make_and_eat(repo: DataRepository, market: ProvinceMarket, rent: M
 	for pool: String in GoodWorth.POOLS:
 		@warning_ignore("integer_division")  # whole units
 		month.rest[pool] = rent.of(pool) * shares[pool] / 1000
+		@warning_ignore("integer_division")  # whole units
+		month.lost[pool] = rent.lost_of(pool) * shares[pool] / 1000
 	var comes := MarketHands.shifted(repo, month.rest["civil"], month.rest["strategic"], market.hands)
 	for pool: String in GoodWorth.POOLS:
 		var shelf := market.shelf(pool)
 		var lasts := MarketPrice.cover(repo, shelf.stock, month.need[pool])   # before the month's goods
-		var made := MarketPrice.taken(repo, comes.x if pool == "civil" else comes.y, month.need[pool], lasts)
+		month.brought[pool] = comes.x if pool == "civil" else comes.y
+		var made := MarketPrice.taken(repo, month.brought[pool], month.need[pool], lasts)
 		var wanted := MarketPrice.eaten(repo, month.need[pool], shelf.price)
 		var eaten := mini(wanted, shelf.stock + made)
 		shelf.stock += made - eaten
 		month.made[pool] = made
 		month.eaten[pool] = eaten
 		month.short[pool] = wanted - eaten
+		month.unruled[pool] = MarketPrice.eaten(repo, month.plain[pool], shelf.price)
 
 
 static func __step_prices(repo: DataRepository, market: ProvinceMarket, month: Month) -> void:

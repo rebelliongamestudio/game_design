@@ -28,6 +28,27 @@ func _manor_of(s: GameState, good: String) -> int:
 	return -1
 
 
+## What the hazards took of a manor's goods is told in its line and, by province, in the realm's month.
+func test_the_month_says_what_the_lean_year_took() -> void:
+	var s := __before_it()
+	s.tick = 1
+	var field := _manor_of(s, "grain")
+	var province := s.land.province_of(field)
+	var full := ManorEconomy.line_of(repo, s, field, s.tick)
+	assert_eq([full["lost_civil"], full["lost_strategic"]], [0, 0])
+	assert_eq(RealmEconomy.realm_province(repo, s, province).lost_civil, 0)
+	var harvest := __harvest(s, field)
+	EventEffects.apply("hazard:Dearth", s, repo)
+	var lean := ManorEconomy.line_of(repo, s, field, s.tick)
+	assert_eq(lean["lost_civil"], repo.goods_economy_of("grain").worth_of(harvest - __harvest(s, field)))
+	assert_eq(lean["lost_strategic"], 0)
+	var told := 0
+	for cell: int in s.land.manors_of(province):
+		told += int(ManorEconomy.line_of(repo, s, cell, s.tick)["lost_civil"])
+	assert_eq(RealmEconomy.realm_province(repo, s, province).lost_of("civil"), told)
+	assert_eq(RealmEconomy.realm_province(repo, s, province).lost_of("strategic"), 0)
+
+
 ## A campaign the lean year has not been laid over.
 func __before_it() -> GameState:
 	var s := SuiteData.campaign(repo, 44)

@@ -6,7 +6,7 @@ extends RefCounted
 ## the codes of their ends. Where the two ask prices further apart than the trip costs, units go from the cheaper to
 ## the dearer: as many as would close half of what the gap has over that cost by the steeper line, the one below the
 ## normal cover, and no more than the road carries in a round or than the cheaper has when the road's turn comes.
-## Nobody pays for them: the stocks alone move.
+## Nobody pays for them: the stocks alone move, and what went over each road in the month is kept (MarketData.roads).
 ##
 ## A trip costs the pool's haul, and market_tariff_haul more into a province for each point of its tariff over the
 ## reign's opening rate (less for each under it), never under nothing. In a month a road carries market_road_permille
@@ -35,13 +35,17 @@ class End extends RefCounted:
 
 ## A road that is open this month, between its two ends, in the order of its Road.
 class Link extends RefCounted:
+	var road: Road
 	var first: End
 	var second: End
 	var carries := 0   ## in a month, millionths of the smaller end's monthly need
+	var net := 0       ## the units of the pool in hand that went from `first` to `second`
+	var went: Dictionary[String, int] = {}   ## the same of each pool, once its rounds are done
 
 
-## A month of trade: the stocks of the markets move, and each province's Month in `months` (province code -> Month, its
-## need told) is told what came and went. `besieged`: the towns under siege, which the caller hands in.
+## A month of trade: the stocks of the markets move, the roads keep what went over them, and each province's Month in
+## `months` (province code -> Month, its need told) is told what came and went. `besieged`: the towns under siege,
+## which the caller hands in.
 static func settle(repo: DataRepository, state: GameState, besieged: Array[String],
 		months: Dictionary[String, ProvinceMarkets.Month]) -> void:
 	var ends := __ends(repo, state, besieged, months)
@@ -82,10 +86,30 @@ static func settle(repo: DataRepository, state: GameState, besieged: Array[Strin
 				dear.stock += units
 				cheap.went += units
 				dear.came += units
+				link.net += units if cheap == link.first else -units
 		for end in walked:
 			end.market.shelf(pool).stock = end.stock
 			end.month.came[pool] += end.came
 			end.month.went[pool] += end.went
+		for link in links:
+			link.went[pool] = link.net
+			link.net = 0
+	__keep(state, links)
+
+
+## Keeps on the markets' data the roads of `links` that something went over.
+static func __keep(state: GameState, links: Array[Link]) -> void:
+	var out: Array[MarketRoad] = []
+	for link in links:
+		if link.went["civil"] == 0 and link.went["strategic"] == 0:
+			continue
+		var kept := MarketRoad.new()
+		kept.first = link.road.first
+		kept.second = link.road.second
+		kept.civil = link.went["civil"]
+		kept.strategic = link.went["strategic"]
+		out.append(kept)
+	state.market.keep_roads(out)
 
 
 ## Whether goods may pass between the provinces `a` and `b`: both are of the crown's realm, and neither's seat is
@@ -128,6 +152,7 @@ static func __links(repo: DataRepository, ends: Dictionary[String, End]) -> Arra
 	for road in __roads(repo):
 		if ends.has(road.first) and ends.has(road.second):
 			var link := Link.new()
+			link.road = road
 			link.first = ends[road.first]
 			link.second = ends[road.second]
 			link.carries = road_permille * (1000 + built * (int(link.first.road) + int(link.second.road)))

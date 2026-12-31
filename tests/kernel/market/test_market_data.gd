@@ -61,17 +61,33 @@ func test_a_save_gives_the_markets_back() -> void:
 	market.civil.before = 1000
 	market.strategic.before = 950
 	market.hands = 1150
+	MarketCauses.note(market.civil, "fields", -30)
+	MarketCauses.note(market.civil, "king", 5)
 	state.market.open("p", market)
+	var road := MarketRoad.new()
+	road.first = "p"
+	road.second = "q"
+	road.civil = -7
+	road.strategic = 2
+	state.market.keep_roads([road])
 	var loaded := SuiteData.reloaded(state)
 	assert_eq(loaded.market.provinces.keys(), ["p"])
 	assert_eq(__shelves(loaded.market.provinces["p"]), [[840, 1100, 1000], [20, 1000, 950]])
 	assert_eq(loaded.market.provinces["p"].hands, 1150)
+	assert_eq(loaded.market.provinces["p"].civil.causes.map(func(c: MarketCause) -> Array: return [c.code, c.units]),
+		[["fields", -30], ["king", 5]])
+	var back := loaded.market.roads[0]
+	assert_eq([back.first, back.second, back.units("civil"), back.units("strategic")], ["p", "q", -7, 2])
 	assert_eq(loaded.to_dict(), state.to_dict())
 
 
 func test_writing_a_copy_leaves_the_market_it_came_from() -> void:
 	state.market.open("p", __market(840, 20))
+	MarketCauses.note(state.market.market_to_write("p").civil, "king", 5)
 	var copy := state.copy()
+	MarketCauses.note(copy.market.market_to_write("p").civil, "king", 3)
+	assert_eq([MarketCauses.units(state.market.provinces["p"].civil, "king"),
+		MarketCauses.units(copy.market.provinces["p"].civil, "king")], [5, 8])
 	copy.market.market_to_write("p").civil.stock = 1
 	copy.market.market_to_write("p").hands = 1500
 	assert_eq([state.market.provinces["p"].hands, copy.market.provinces["p"].hands], [1000, 1500])

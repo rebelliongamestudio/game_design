@@ -18,7 +18,8 @@ func test_a_province_is_the_sum_of_its_manors_lines() -> void:
 		var sum := MonthYield.new()
 		for cell: int in LandMap.of(data).begins.manors_of(code):
 			var line := ManorEconomy.line_of(data, s, cell, s.tick)
-			sum.add(MonthYield.new(int(line["tax"]), int(line["strategic"]), int(line["civil"])))
+			sum.add(MonthYield.new(int(line["tax"]), int(line["strategic"]), int(line["civil"]),
+				int(line["lost_strategic"]), int(line["lost_civil"])))
 			var cached := RealmEconomy.line_of(data, s, cell)
 			var units := 0
 			for good: String in (line["units"] as Dictionary):

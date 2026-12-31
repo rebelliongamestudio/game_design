@@ -22,11 +22,7 @@ func cover(code: String, pool: String) -> int:
 	return MarketPrice.cover(_repo, market.shelf(pool).stock, ProvinceMarkets.need_of(_repo, _state(), code, pool))
 
 
-## The gold a cart of the pool fetches there, to the nearest whole, a half up.
+## The gold a cart of the pool fetches there, "" for the realm at the mean of its provinces' prices by their needs
+## (MarketCauses.gold_a_cart).
 func gold_a_cart(code: String, pool: String) -> int:
-	var market: ProvinceMarket = _state().market.provinces.get(code)
-	if market == null:
-		return 0
-	var base_gold := GoodsFigure.units_a_cart(pool, _repo)   # at the base price a unit is one gold's worth
-	@warning_ignore("integer_division")  # whole gold
-	return (base_gold * market.shelf(pool).price + ProvinceMarket.BASE_PRICE / 2) / ProvinceMarket.BASE_PRICE
+	return MarketCauses.gold_a_cart(_repo, _state(), code, pool)

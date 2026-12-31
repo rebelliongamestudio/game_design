@@ -4,6 +4,8 @@ extends SubjectData
 
 ## A province's code -> its market.
 var provinces: Dictionary[String, ProvinceMarket] = {}
+## The roads that something went over in the last month, in the order MarketTrade walks them.
+var roads: Array[MarketRoad] = []
 
 
 ## Keeps `market` as the market of province `code`.
@@ -14,6 +16,14 @@ func open(code: String, market: ProvinceMarket) -> void:
 ## Province `code` has no market any more.
 func close(code: String) -> void:
 	_drop(provinces, code)
+
+
+## Keeps `went` as the roads of the month, in place of the last month's.
+func keep_roads(went: Array[MarketRoad]) -> void:
+	touch()
+	roads.clear()
+	for road in went:
+		_add(roads, road)
 
 
 ## The market of province `code`, to be written; null for none.

@@ -37,6 +37,8 @@ class Cache extends RefCounted:
 	var tax := PackedInt32Array()
 	var strategic := PackedInt32Array()
 	var civil := PackedInt32Array()
+	var lost_strategic := PackedInt32Array()   # what hazards take of each pool (ManorEconomy.line_of)
+	var lost_civil := PackedInt32Array()
 	## i -> how many units of goods the manor ships in the month, every good
 	## counted alike: the price input ManorPrice.value_of_line reads.
 	var units := PackedInt32Array()
@@ -54,6 +56,8 @@ class Cache extends RefCounted:
 		out.tax = tax.duplicate()
 		out.strategic = strategic.duplicate()
 		out.civil = civil.duplicate()
+		out.lost_strategic = lost_strategic.duplicate()
+		out.lost_civil = lost_civil.duplicate()
 		out.units = units.duplicate()
 		out.keys = keys.duplicate()
 		out.sums = sums.duplicate()
@@ -111,6 +115,8 @@ static func layout(repo: DataRepository, state: GameState) -> Cache:
 	c.tax.resize(c.cells.size())
 	c.strategic.resize(c.cells.size())
 	c.civil.resize(c.cells.size())
+	c.lost_strategic.resize(c.cells.size())
+	c.lost_civil.resize(c.cells.size())
 	c.units.resize(c.cells.size())
 	_assign_buckets(c)
 	return c
@@ -205,10 +211,12 @@ static func recompute_province(repo: DataRepository, state: GameState, code: Str
 		c.tax[i] = int(line["tax"])
 		c.strategic[i] = int(line["strategic"])
 		c.civil[i] = int(line["civil"])
+		c.lost_strategic[i] = int(line["lost_strategic"])
+		c.lost_civil[i] = int(line["lost_civil"])
 		c.units[i] = 0
 		for good: String in (line["units"] as Dictionary):
 			c.units[i] += int((line["units"] as Dictionary)[good])
-		sum.add(MonthYield.new(c.tax[i], c.strategic[i], c.civil[i]))
+		sum.add(MonthYield.new(c.tax[i], c.strategic[i], c.civil[i], c.lost_strategic[i], c.lost_civil[i]))
 	c.sums[code] = sum
 	c.keys[code] = key if key != "" else province_key(repo, state, code)
 
@@ -322,7 +330,7 @@ static func realm(repo: DataRepository, state: GameState) -> RealmMonth:
 				continue
 			var family := MapManors.owner_of(repo, state, c.cells[i])
 			out.tax_by_house[family] = out.tax_by_house.get(family, 0) + c.tax[i]
-			p.add(MonthYield.new(c.tax[i], c.strategic[i], c.civil[i]))
+			p.add(MonthYield.new(c.tax[i], c.strategic[i], c.civil[i], c.lost_strategic[i], c.lost_civil[i]))
 		out.provinces[code] = p
 		out.whole.add(p)
 		if code in mine:
@@ -407,7 +415,8 @@ static func recompute_all(repo: DataRepository, state: GameState) -> Dictionary[
 		var rates := ManorEconomy.rates_of(repo, state, code)
 		for i in range(int(r[0]), int(r[1])):
 			var line := ManorEconomy.line_of(repo, state, c.cells[i], state.tick, rates)
-			sum.add(MonthYield.new(int(line["tax"]), int(line["strategic"]), int(line["civil"])))
+			sum.add(MonthYield.new(int(line["tax"]), int(line["strategic"]), int(line["civil"]),
+				int(line["lost_strategic"]), int(line["lost_civil"])))
 		out[code] = sum
 	return out
 

@@ -194,8 +194,9 @@ func test_the_market_moves_nothing_but_itself() -> void:
 	ProvinceMarkets.settle_month(repo, state, [])
 	var after := state.to_dict().duplicate(true)
 	assert_ne(after["provinces"], before["provinces"], "the markets moved")
-	before.erase("provinces")   # the save's key of MarketData
-	after.erase("provinces")
+	for key: String in ["provinces", "roads"]:   # the save's keys of MarketData
+		before.erase(key)
+		after.erase(key)
 	assert_eq(after, before)
 	assert_eq(state.rng.to_dict(), rng)
 
