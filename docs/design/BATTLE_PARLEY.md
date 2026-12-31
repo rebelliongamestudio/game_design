@@ -10,8 +10,7 @@ This document holds the rites: what happens between two armies once their lines 
 | §4 | who decides for each side, and whom terms bind |
 | §5 | the three steps: §5.1 the envoys, §5.2 the champions, §5.3 the king's rite; §5.4 what the king pays |
 | §6 | the window, the camera, the riders and the sounds |
-| §7 | the art and the sounds still missing |
-| §8 | what a change to the rites must keep |
+| §7 | what a change to the rites must keep |
 
 A name in `code type` with no file beside it is a row of `data/battle/balance.csv`; the `map3d_*` rows are in `data/screens/map3d/balance.csv`.
 
@@ -182,11 +181,7 @@ The kernel has decided everything when a show begins: skipping, reloading or loo
 - **Nobody else leaves his place**: a battle reads as a diagram one could sketch.
 - **Sound**: the horn sounds as the champions ride out, not when the window opens, and as the strike is ordered. The crown's line cheers or groans at its champion's fate, and cheers a banneret and the royal banner.
 
-## 7. Art and sound still missing
-
-All of it is listed in issue #1306, with what stands in for it now: a herald with a tabard and a parley banner; the prayer's kneeling front rank, whose clip some foot arms have and no show plays; the pennon cut into a banner before a kneeling knight; the royal banner; a drum. None needs a painted event picture.
-
-## 8. What a change must keep
+## 7. What a change must keep
 
 - **The kernel decides and the map shows.** Offers, scores, draws and effects are the kernel's, given as codes and messages. The map derives the show from the kernel's record and saves nothing.
 - **The same save gives the same rites.** The enemy's choices use no dice, and the duel draws from the kernel's one stream. A save made while a choice waits loads to the same question.

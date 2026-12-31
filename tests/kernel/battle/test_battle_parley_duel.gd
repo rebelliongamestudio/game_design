@@ -358,7 +358,7 @@ func test_chosen_proud_and_wrathful_passed_over() -> void:
 
 
 ## What the window shows for a man is what sending him charges: each charge's man, amount and
-## reason, then what his house will feel if he falls (docs/design/BATTLE_PARLEY.md §8).
+## reason, then what his house will feel if he falls (docs/design/BATTLE_PARLEY.md §7).
 func test_the_price_shown_is_the_price_charged() -> void:
 	var f := _battle(true)
 	_foe_calls(f)

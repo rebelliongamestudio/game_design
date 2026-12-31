@@ -7,7 +7,7 @@ The axeman in the game is the infantry's body with the hand axe and the round sh
 | `WALL_HIT` | a blow taken on the raised shield by a man who holds the wall; without it he drops out of the wall, since `HIT` starts from the open guard |
 | `WALL_CHOP` | the strike of a man who holds the wall: a chop from behind the shield (#908, package I) |
 | `TURTLE` | the shield overhead, for the ranks behind the front in the turtle (#908, package I) |
-| `KNEEL` | kneel and rise, for the king's rite before a battle (`docs/design/BATTLE_PARLEY.md`, §6 and §7) |
+| `KNEEL` | kneel and rise, for the king's rite before a battle (`docs/design/BATTLE_PARLEY.md`, §6) |
 
 The other two clips #908 asks of the axemen are in the game file: the shield wall in front is `DEFEND`, and the walk with the shield up is `MARCH`, which carries the shield before the chest. Of what the game plays today the axemen lack nothing: their file holds the 22 clips of the other foot, and `data/screens/map3d/map3d_animation.csv` and the axemen's row of `army_art.csv` ask for no other name. `DEFEND` plays for a regiment that stands under the Hold stance on the map; in a drawn battle every man who is not striking stands in `GARRISON` (`scripts/map3d/units/map3d_unit_action.gd`), so the wall clips are for a battle that draws the wall, which no code does yet.
 
