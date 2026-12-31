@@ -1,14 +1,14 @@
 class_name ProvinceMarkets
 extends RefCounted
 ## The month of the markets (state.market): every province of the crown's realm has one, and no other province has.
-## In a month a market gets its share of the province's rent, the province's people eat of it at the price of the
-## month past, goods go between neighbours from the cheap to the dear (MarketTrade), and the price of each pool takes
-## its step towards what the stock then asks (MarketPrice). It moves nothing but the markets. Units and prices as
-## MarketPrice has them; provinces are walked by code.
+## In a month a market gets its share of the province's rent, the province's people eat of it what they need under the
+## laws there (need_of) at the price of the month past, goods go between neighbours from the cheap to the dear
+## (MarketTrade), and the price of each pool takes its step towards what the stock then asks (MarketPrice). It moves
+## nothing but the markets. Units and prices as MarketPrice has them; provinces are walked by code.
 
 
-## A month in one province's market, the units by pool (GoodWorth.POOLS): what its people need in it, worked out once,
-## and what the month did. Not saved.
+## A month in one province's market, the units by pool (GoodWorth.POOLS): what is needed in it (need_of), worked out
+## once, and what the month did. Not saved.
 class Month extends RefCounted:
 	var need: Dictionary[String, int] = {}
 	var made: Dictionary[String, int] = {}    ## came of the province's own rent
@@ -25,10 +25,34 @@ class Month extends RefCounted:
 	## The month of the province `code` as it begins.
 	static func of(repo: DataRepository, state: GameState, code: String) -> Month:
 		var month := Month.new()
-		var people := RealmEconomy.people_of(repo, state, code)
 		for pool: String in GoodWorth.POOLS:
-			month.need[pool] = MarketPrice.need(repo, people, pool)
+			month.need[pool] = ProvinceMarkets.need_of(repo, state, code, pool)
 		return month
+
+
+## The units of `pool` that the province `code` needs in a month, under the laws in force there: what its people need
+## (MarketPrice.need), and of civil goods market_tariff_demand per mille less for each point of its tariff over the
+## reign's opening rate (more for each under it), then market_ration_need per mille of that where the grain law is
+## `ration`. No law moves the need of strategic goods.
+static func need_of(repo: DataRepository, state: GameState, code: String, pool: String) -> int:
+	var need := MarketPrice.need(repo, RealmEconomy.people_of(repo, state, code), pool)
+	if pool != "civil":
+		return need
+	@warning_ignore("integer_division")  # whole units
+	need = need * (1000 - int(repo.bal("market_tariff_demand")) * _tariff_over_opening(repo, state, code)) / 1000
+	if LawSystem.value(repo, state, "grain_ration", code) != "ration":
+		return need
+	@warning_ignore("integer_division")  # whole units
+	return need * int(repo.bal("market_ration_need")) / 1000
+
+
+## The points by which the tariff in force in the province `code` stands over the rate the reign opened with
+## (WorldLedger.opening_rates), negative under it; 0 where there is no tariff law.
+static func _tariff_over_opening(repo: DataRepository, state: GameState, code: String) -> int:
+	var stands := LawSystem.value(repo, state, "tariff_rate", code)
+	if not stands.is_valid_int():
+		return 0
+	return int(stands) - int(WorldLedger.opening_rates(repo)["tariff_rate"])
 
 
 ## The markets as a reign begins: one in each province of the realm, market_open_cover months of its need in it.
@@ -76,11 +100,10 @@ static func __follow_the_realm(repo: DataRepository, state: GameState, provinces
 
 ## A market at the base price with `cover` per mille of a month's need of each pool in it.
 static func __open(repo: DataRepository, state: GameState, code: String, cover: int) -> void:
-	var people := RealmEconomy.people_of(repo, state, code)
 	var market := ProvinceMarket.new()
 	for pool: String in GoodWorth.POOLS:
 		@warning_ignore("integer_division")  # whole units
-		market.set_stock(pool, MarketPrice.need(repo, people, pool) * cover / 1000)
+		market.set_stock(pool, need_of(repo, state, code, pool) * cover / 1000)
 	state.market.open(code, market)
 
 

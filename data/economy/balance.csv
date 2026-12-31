@@ -62,3 +62,7 @@ market_rounds,4,"ECONOMY: the trips a month in which goods go between provinces 
 market_road_permille,1000,"ECONOMY (tune): per mille of the smaller neighbour's monthly need of a pool; the most of it that a road carries in a month"
 market_haul_civil,50,"ECONOMY (tune): per mille of the base price; what a trip of civil goods costs, so that a smaller difference of price moves none"
 market_haul_strategic,25,"ECONOMY (tune): per mille of the base price; what a trip of strategic goods costs"
+market_tariff_demand,20,"ECONOMY (tune): per mille of a province's need of civil goods that goes for each point of its tariff over the reign's opening rate, and comes for each under it (ProvinceMarkets)"
+market_tariff_haul,10,"ECONOMY (tune): per mille of the base price that each such point adds to a trip into the province, whatever the goods; under the opening rate it takes off (MarketTrade)"
+market_ration_need,800,"ECONOMY (tune): per mille of a province's need of civil goods where the grain law is `ration`"
+market_road_built,500,"ECONOMY (tune): per mille more that the road between two provinces carries for each of them where the king's road stands"

@@ -39,6 +39,16 @@ func __stock_for(need: int, cover: int) -> int:
 	return need * cover / 1000
 
 
+## The tariff the reign opened with.
+func __opening_tariff() -> int:
+	return int(WorldLedger.opening_rates(repo)["tariff_rate"])
+
+
+## Has the province `code` follow the value `value` of `law`.
+func __follow(code: String, law: String, value: String) -> void:
+	LawsHeld.follow(state, LawsHeld.PROVINCE_PREFIX + code, law, LawVersion.new(value))
+
+
 ## The month with the roads of `code` cut.
 func __settle_cut_off(code: String) -> ProvinceMarkets.Month:
 	var besieged: Array[String] = [state.land.seat_of(code)]
@@ -175,3 +185,58 @@ func test_the_market_moves_nothing_but_itself() -> void:
 	after.erase("provinces")
 	assert_eq(after, before)
 	assert_eq(state.rng.to_dict(), rng)
+
+
+## The opening rates, the grain law on `market` and no road: the markets go as they would were no law and no road
+## to reach them.
+func test_the_opening_laws_change_nothing() -> void:
+	ProvinceMarkets.open_reign(repo, state)
+	var untouched := state.copy()
+	var plain := SuiteData.repo()
+	plain.balance["market_tariff_demand"] = 0.0
+	plain.balance["market_tariff_haul"] = 0.0
+	plain.balance["market_ration_need"] = 1000.0
+	plain.balance["market_road_built"] = 0.0
+	var months := ProvinceMarkets.settle_month(repo, state, [])
+	ProvinceMarkets.settle_month(plain, untouched, [])
+	for code: String in __provinces():
+		assert_eq(LawSystem.value(repo, state, "tariff_rate", code), str(__opening_tariff()), code)
+		assert_eq(LawSystem.value(repo, state, "grain_ration", code), "market", code)
+		assert_false(ProvinceRoads.stands(state, code), code)
+		for pool: String in GoodWorth.POOLS:
+			assert_eq(months[code].need[pool], __need(code, pool), "%s %s" % [code, pool])
+	assert_eq(state.market.fingerprints(), untouched.market.fingerprints())
+
+
+func test_a_ration_is_a_fifth_less() -> void:
+	ProvinceMarkets.open_reign(repo, state)
+	var code := __province()
+	__follow(code, "grain_ration", "ration")
+	var need := __need(code, "civil") * 800 / 1000
+	var made := RealmEconomy.realm_province(repo, state, code).civil * int(repo.bal("market_share_civil")) / 1000
+	var normal := int(repo.bal("market_cover_normal"))
+	# so much that the normal cover of the rationed need is left, which asks the base price
+	state.market.market_to_write(code).set_stock("civil", __stock_for(need, normal) + need - made)
+	var month := __settle_cut_off(code)
+	assert_eq([month.need["civil"], month.eaten["civil"]], [need, need])
+	assert_eq(month.need["strategic"], __need(code, "strategic"), "the law is of civil goods")
+	assert_eq(state.market.provinces[code].stock("civil"), __stock_for(need, normal))
+	assert_eq(state.market.provinces[code].price("civil"), ProvinceMarket.BASE_PRICE)
+	__follow(code, "grain_ration", "release")
+	assert_eq(ProvinceMarkets.Month.of(repo, state, code).need["civil"], __need(code, "civil"), "as the market")
+	__follow(code, "grain_ration", "ration")
+	__follow(code, "tariff_rate", str(__opening_tariff() + 5))
+	assert_eq(ProvinceMarkets.Month.of(repo, state, code).need["civil"], __need(code, "civil") * 900 / 1000 * 800 / 1000,
+		"under a dearer tariff too")
+
+
+func test_every_reader_takes_the_need_under_the_laws() -> void:
+	var code := __province()
+	__follow(code, "grain_ration", "ration")
+	ProvinceMarkets.open_reign(repo, state)
+	var need := __need(code, "civil") * 800 / 1000
+	var stock := __stock_for(need, int(repo.bal("market_open_cover")))
+	assert_eq(state.market.provinces[code].stock("civil"), stock, "the opening of a market")
+	var answers := MarketAnswers.new(repo, func() -> GameState: return state)
+	assert_eq(answers.cover(code, "civil"), MarketPrice.cover(repo, stock, need), "the cover asked for")
+	assert_eq(DevNumbers.figure_at(repo, state, "market.%s.civil_stock" % code).most, 100.0 * need, "DEV MODE's limit")

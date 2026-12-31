@@ -6,7 +6,8 @@ extends RefCounted
 ## a cover per mille of a month.
 
 
-## The units of `pool` that `people` need in a month.
+## The units of `pool` that `people` need in a month, before the laws of where they live (ProvinceMarkets.need_of
+## is a province's need).
 static func need(repo: DataRepository, people: int, pool: String) -> int:
 	@warning_ignore("integer_division")  # whole units
 	return people * int(repo.bal("market_need_%s_per_million" % pool)) / 1_000_000

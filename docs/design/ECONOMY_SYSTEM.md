@@ -501,8 +501,16 @@ A reign opens with some months of each province's need in its market, at the bas
 
 - **Make.** Goods of each pool come on its market, in proportion to what the province's manors yield of that pool.
 - **Eat.** Its people eat their need out of the market: less of it above the base price, more below. What the market does not have is not eaten.
-- **Trade.** Goods go between provinces that touch, from the cheaper to the dearer, in several trips: no more on a road than it carries, and none where the two prices are nearer than the trip costs. Cheaper and dearer go by the prices that the stocks ask as each trip sets out, not by the posted ones, which move at most one step a month. The road to a province is cut while its seat is besieged, by either side, or held by force, and no goods leave the realm.
+- **Trade.** Goods go between provinces that touch, from the cheaper to the dearer, in several trips: no more on a road than it carries, and none where the two prices are nearer than the trip costs. A road carries a share of what the smaller of the two needs in a month. Cheaper and dearer go by the prices that the stocks ask as each trip sets out, not by the posted ones, which move at most one step a month. The road to a province is cut while its seat is besieged, by either side, or held by force, and no goods leave the realm.
 - **Price.** Each pool's price takes one step towards what its stock asks: the longer the stock lasts, the less.
+
+Two laws, as each is in force in the province, and the king's roads ([`MANOR_SYSTEM.md`](MANOR_SYSTEM.md), "A province's road") reach the markets:
+
+- **Tariff.** For each point over the rate the reign opened with, the province needs a little less of civil goods, and every trip into it costs more; under that rate it needs more, and trips cost less, never under nothing.
+- **Grain ration.** Where the grain law is `ration` the province needs less of civil goods; `release` is as `market` here.
+- **The king's road.** A road between two provinces carries more for each of the two where it stands.
+
+The need that these laws leave is the province's need everywhere: in what is eaten, in how long a stock lasts and so what it asks, in what a road carries and in the months a market opens with. Neither law moves the need of strategic goods.
 
 Nothing is paid for what moves, and no purse, store or mood moves with the markets. No screen shows them; DEV MODE sets a market's stocks and prices.
 

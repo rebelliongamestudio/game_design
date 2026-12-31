@@ -88,6 +88,30 @@ func __all_but(open: Array[String]) -> Array[String]:
 	return out
 
 
+## Has the province `code` follow the value `value` of `law`.
+func __follow(code: String, law: String, value: String) -> void:
+	LawsHeld.follow(state, LawsHeld.PROVINCE_PREFIX + code, law, LawVersion.new(value))
+
+
+## What comes into the dearer of `pair`, by pool in order, from a neighbour that holds twice the normal cover to
+## its empty market.
+func __came_into(pair: Array[String]) -> Array[int]:
+	__hold(pair[0], 2 * int(repo.bal("market_cover_normal")))
+	__hold(pair[1], 0)
+	var month := __trade(__all_but(pair))[pair[1]]
+	var out: Array[int] = []
+	for pool: String in GoodWorth.POOLS:
+		out.append(month.came[pool])
+	return out
+
+
+## Sets the haul of each pool `by` over what the data has (under it for a negative), never below nothing.
+func __haul(by: int) -> void:
+	var data := SuiteData.repo()
+	for pool: String in GoodWorth.POOLS:
+		repo.balance["market_haul_%s" % pool] = maxf(data.bal("market_haul_%s" % pool) + by, 0.0)
+
+
 ## A month's trade: province code -> what came and went there.
 func __trade(besieged: Array[String] = []) -> Dictionary[String, ProvinceMarkets.Month]:
 	var months: Dictionary[String, ProvinceMarkets.Month] = {}
@@ -355,3 +379,58 @@ func test_a_province_with_every_road_cut_eats_itself_down() -> void:
 			assert_true(__stock(code, pool) >= 0, "%s, month %d" % [pool, month])
 	for pool: String in GoodWorth.POOLS:
 		assert_eq(__stock(code, pool), 0, pool)
+
+
+func test_a_higher_tariff_is_eaten_less_and_carried_less() -> void:
+	var pair := __pair()
+	var opening := int(WorldLedger.opening_rates(repo)["tariff_rate"])
+	assert_gt(opening, 0, "the reign opens with a tariff to lower")
+	for at: Array in [[opening + 5, 900], [opening - 1, 1020]]:
+		__follow(pair[1], "tariff_rate", str(at[0]))
+		var month := ProvinceMarkets.Month.of(repo, state, pair[1])
+		assert_eq(month.need["civil"], __need(pair[1], "civil") * int(at[1]) / 1000, "tariff %d" % at[0])
+		assert_eq(month.need["strategic"], __need(pair[1], "strategic"), "tariff %d" % at[0])
+
+	repo.balance["market_tariff_demand"] = 0.0   # what is carried alone
+	repo.balance["market_rounds"] = 1.0
+	repo.balance["market_road_permille"] = 100000.0   # no road is full
+	__follow(pair[1], "tariff_rate", str(opening))
+	var plain := __came_into(pair)
+	__follow(pair[0], "tariff_rate", str(opening + 5))
+	assert_eq(__came_into(pair), plain, "the sender's tariff adds nothing to a trip")
+	__follow(pair[1], "tariff_rate", str(opening + 5))
+	var taxed := __came_into(pair)
+	__follow(pair[1], "tariff_rate", str(opening))
+	__haul(50)
+	assert_eq(__came_into(pair), taxed, "five points are fifty more on the trip")
+	assert_lt(taxed[0], plain[0])
+	__haul(0)
+	__follow(pair[1], "tariff_rate", str(opening - 1))
+	var eased := __came_into(pair)
+	__follow(pair[1], "tariff_rate", str(opening))
+	__haul(-10)
+	assert_eq(__came_into(pair), eased, "a point under is ten less")
+	assert_gt(eased[0], plain[0])
+	__haul(-1000)
+	var free := __came_into(pair)
+	__haul(0)
+	repo.balance["market_tariff_haul"] = 1000.0
+	__follow(pair[1], "tariff_rate", str(opening - 1))
+	assert_eq(__came_into(pair), free, "a trip never costs under nothing")
+
+
+func test_the_kings_road_carries_more() -> void:
+	for at: Array in [[[], 1000], [[0], 1500], [[1], 1500], [[0, 1], 2000]]:
+		before_each()
+		repo.balance["market_road_permille"] = 100.0   # so narrow a road is full on every trip
+		var pair := __pair()
+		for end: int in at[0]:
+			ProvinceRoads.build(state, pair[end])
+		__hold(pair[0], 60000)
+		__hold(pair[1], 0)
+		var months := __trade(__all_but(pair))
+		var rounds := int(repo.bal("market_rounds"))
+		for pool: String in GoodWorth.POOLS:
+			var least := mini(__need(pair[0], pool), __need(pair[1], pool))
+			var month_of_road: int = least * 100 * int(at[1]) / 1_000_000
+			assert_eq(months[pair[0]].went[pool], month_of_road / rounds * rounds, "%s, roads at %s" % [pool, at[0]])
