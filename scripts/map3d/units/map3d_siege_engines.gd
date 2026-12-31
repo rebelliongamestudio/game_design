@@ -3,7 +3,9 @@ extends RefCounted
 ## The siege engines before the besieged towns the crown knows of (BattleMapView.Ring). One stands for each engine the
 ## besiegers have built, at most map3d_siege_engines_most to a town: they are signs, not a count. So does the trestle
 ## with their ladders, from the first day's work on them, full once they are ready; during a storm over the walls the
-## ladders are at the wall (Map3DWallLadders) and the trestle is gone. Each stands beyond the
+## ladders are at the wall (Map3DWallLadders) and the trestle is gone. And the mouth of their mine, from the first
+## day it is dug until it falls in, is given up or the siege is over: it opens away from the town, and so on the
+## southernmost side there is ground on, where the map as it opens looks into it. Each stands beyond the
 ## walls beside a besieger's post (Map3DSiegePosts), on open ground clear of him, and throws at the town. It stays where it
 ## was set until it is worn out or the siege is over; the regiments may move round it.
 
@@ -12,8 +14,9 @@ const STEPS := 8  ## how many steps of half its length outwards are tried on eac
 
 const LADDERS := "ladders:%s:%d"
 const LADDERS_SIDE := 2  ## the trestle looks for its ground after the engines: from the third side on
+const MINE := "mine:%s:0"
 
-var engines: Dictionary[String, Map3DSiegeEngine] = {}  ## by key, "engine:<town>:<n>" or LADDERS
+var engines: Dictionary[String, Map3DSiegeEngine] = {}  ## by key, "engine:<town>:<n>", LADDERS or MINE
 var __rings: Array[BattleMapView.Ring] = []
 var __refused: Dictionary[String, Array] = {}  ## key -> the besiegers' sides no ground was found on
 var __moved := false
@@ -32,6 +35,8 @@ func step(layer: Node3D, ctx: Map3DContext, walk: Map3DUnitWalk, pieces: Diction
 			wanted["engine:%s:%d" % [ring.town, i]] = ring
 		if ring.ladders > 0 and not ring.scaled:
 			wanted[LADDERS % [ring.town, LADDERS_SIDE]] = ring
+		if ring.mined:
+			wanted[MINE % ring.town] = ring
 	for key: String in engines.keys():
 		if not wanted.has(key):
 			engines[key].queue_free()
@@ -73,9 +78,12 @@ func __set_up(layer: Node3D, ctx: Map3DContext, walk: Map3DUnitWalk, key: String
 		return false
 	var room := engine.reach_m * k
 	var radius := walk.posts.radius_of(ctx, ring.town, town)
+	var tried := sides.duplicate()
+	if key == MINE % ring.town:
+		tried.sort_custom(func(a: float, b: float) -> bool: return sin(a) > sin(b))
 	for i in sides.size():
 		for turn in TURNS:
-			var way := Vector2.from_angle(sides[(first + i) % sides.size()] + turn)
+			var way := Vector2.from_angle(tried[(first + i) % tried.size()] + turn)
 			for out in STEPS:
 				var at := town + way * (radius + room * (2.0 + out * 0.5))
 				if Map3DSiegeEngine.slope_at(at, -way, room, ctx.height_at).length() > Map3DSiegeEngine.LEAN \
@@ -96,6 +104,8 @@ func __set_up(layer: Node3D, ctx: Map3DContext, walk: Map3DUnitWalk, key: String
 static func __kind_of(key: String, ring: BattleMapView.Ring) -> String:
 	if key.begins_with("engine:"):
 		return Map3DSiegeEngine.KIND
+	if key.begins_with("mine:"):
+		return "mine_mouth"
 	return "ladders_ready" if ring.ladders >= 100 else "ladders_begun"
 
 

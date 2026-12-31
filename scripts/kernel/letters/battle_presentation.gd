@@ -598,6 +598,7 @@ static func __rings(repo: DataRepository, state: GameState, realm: String) -> Ar
 		ring.closed = rec.closed_ways()
 		ring.engines = rec.engines_built
 		ring.breached = rec.breach
+		ring.mined = rec.mine > 0
 		if TownWalls.is_fortified(repo, state, rec.town):
 			ring.ladders = SiegeTactics.ladders_percent(repo, state, rec)
 			ring.scaled = not rec.breach and SiegeStorm.is_under_way(repo, state, id)

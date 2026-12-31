@@ -1,9 +1,10 @@
 class_name Map3DSiegeEngine
 extends Map3DSiegeSign
 ## One siege engine before a besieged town (scenes/models/buildings/trebuchet.tscn): a counterweight trebuchet, drawn
-## and ready; or the trestle with the besiegers' ladders (ladders_begun.tscn, ladders_ready.tscn). It is of the figures' world and no place in proportion, as a camp is. The model is one mesh, laid on the
+## and ready; or the trestle with the besiegers' ladders (ladders_begun.tscn, ladders_ready.tscn); or the mouth of their mine (mine_mouth.tscn). It is of the figures' world and no place in proportion, as a camp is. The model is one mesh, laid on the
 ## land by its shader as a camp's is (Map3DLaidGround): the engine leans with the slope under it, as far as LEAN, and
-## what lies beside it lies on the ground. It throws towards its -Z. Map3DSiegeEngines says which stand, and where.
+## what lies beside it lies on the ground. It throws towards its -Z, and the
+## mine runs that way. Map3DSiegeEngines says which stand, and where.
 
 const KIND := "trebuchet"  ## its key in the art table
 const LEAN := 0.14  ## the steepest slope it leans with, rise over run

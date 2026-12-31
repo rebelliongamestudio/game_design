@@ -50,6 +50,19 @@ func test_two_hundred_men_dig_at_most_and_pay_by_the_day() -> void:
 	assert_eq(siege.record().mine, 200, "a day that cannot be paid is not dug")
 
 
+func test_the_map_is_told_of_the_mine_while_there_is_one() -> void:
+	_dig()
+	assert_false(_told().mined, "nobody has dug yet")
+	SiegeMine._dig(repo, state, _id())
+	assert_true(_told().mined)
+	state.siege.siege_to_write(_id())._set_mine(0)
+	assert_false(_told().mined, "it fell in, or was given up")
+
+
+func _told() -> BattleMapView.Ring:
+	return BattlePresentation.map_snapshot(repo, state, repo.resolve_realm("player_realm")).sieges[0]
+
+
 func test_the_whole_mine_costs_its_price_and_breaches_the_walls() -> void:
 	_dig()
 	state.siege.siege_to_write(_id())._set_mine(2800)
