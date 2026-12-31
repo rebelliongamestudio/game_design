@@ -486,10 +486,7 @@ static func __halt(repo: DataRepository, state: GameState, host_code: String,
 	for c: String in ArmySystem.live_regiments(repo, state, host_code):
 		if Battle.of(state, c) != null or state.force.foes[c].tie.disengaging == 1 or away.has(c):
 			continue
-		var e := Regiment.edit_of(state, c)
-		e.order = ArmySystem.ORDER_GARRISON
-		e.dest_x_m = e.x_m
-		e.dest_y_m = e.y_m
+		ArmyRoute.stand(Regiment.edit_of(state, c))
 
 
 ## True when a non-reserve host other than `host_code` sits in SIEGE at `town`.

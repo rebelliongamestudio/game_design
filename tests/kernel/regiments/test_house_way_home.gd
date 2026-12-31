@@ -157,8 +157,8 @@ func test_a_regiment_that_fell_back_into_another_town_does_not_stay_as_its_garri
 func test_summoned_again_it_goes_on_home_until_an_order_of_the_kings_reaches_it() -> void:
 	_days_until(func() -> bool: return s.force.regiments[code].house_service.holds("cut_off"), 5)
 	Regiment.edit_of(s, code).house_service.service = Regiment.Service.new(s.absolute_day())
-	for mark: String in HouseLevies.PLACE_MARKS:   # as a summons does (HouseSummons)
-		Regiment.edit_of(s, code).unset(mark)
+	ArmyRoute.forget_orders(Regiment.edit_of(s, code))   # as a summons does (HouseSummons)
+	BattleSystem.forget_stance_orders(Regiment.edit_of(s, code))
 	_days(1)
 	assert_true(s.force.regiments[code].house_service.holds("cut_off"), "no order yet: it goes round the enemy still")
 	Regiment.edit_of(s, code).order_id = s.post.next_courier_id

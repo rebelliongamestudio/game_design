@@ -185,10 +185,9 @@ itself, and what follows is not for them.
 - **Each state has its own**, and the records in its tables are shared as ever (§3.3). A transaction
   that wrote a subject commits it whole, without its being named.
 - **A regiment is one record with several owners**: where it stands is the march's, its ties to a battle are battle's, its
-  morale is force's. Everybody reads it; a field is written by its owner's files alone, and whoever else wants it changed
+  morale and its food are force's. Everybody reads it; a field is written by its owner's files alone, and whoever else wants it changed
   calls a public function of the owner's. `OWNERS` in `tests/kernel/test_regiment_fields.gd` names the owner of each field, and the
-  scan there tells who writes; `STILL_WRITTEN` counts the writes from outside that are left, and only shrinks. Whoever makes a
-  regiment fills it before it stands in a table.
+  scan there tells who writes. Whoever makes a regiment fills it before it stands in a table.
 - **`revision` is a change key** for everything the subject keeps: no two writes ever have the same, not in
   a copy that was let go either.
 - What only the map can fill is not made in `GameState.new()` or `from_dict`, which have no tables, but by a rule that

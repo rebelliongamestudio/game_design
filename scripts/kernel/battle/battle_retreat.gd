@@ -40,7 +40,7 @@ static func _stop_withdrawal(state: GameState, code: String) -> void:
 	entry = Regiment.edit_of(state, code)
 	entry.tie.unset("battle_retreat")
 	entry.tie.unset("disengaging")
-	entry.march.departure = null
+	ArmyRoute.drop_departure(entry)
 	ArmyRoute.halt(state, code)
 
 
@@ -180,7 +180,7 @@ static func _exits(repo: DataRepository, state: GameState, b: Battle, odds := {}
 ## earlier town code), round the foes who hold their ground (BattleWayRound); it
 ## halts where it is when there is none. A march it was on is given up (BattleMarch).
 static func _fall_back(repo: DataRepository, state: GameState, code: String, b: Battle) -> bool:
-	var bound := BattleMarch._give_up(state, code)
+	var bound := BattleMarch.give_up(state, code)
 	var place := b.at()
 	var kingdom := Units.realm_of(repo, code, state)
 	var reach := int(round(repo.bal("battle_contact_km") * 1000.0))
@@ -224,7 +224,7 @@ static func _fall_back(repo: DataRepository, state: GameState, code: String, b: 
 		return false
 	CampSystem.request_departure(repo, state, code)
 	ArmyRoute.aim_entry(repo, Regiment.edit_of(state, code), best_m, ArmyRoute.is_naval(repo, state, code), BattleWayRound._waypoints(repo, state, b, code, best_m))
-	BattleMarch._gave_up(state, code, bound)
+	BattleMarch.put_down(state, code, bound)
 	if not Units.is_foe(state, code) and CampSystem.can_march(state, code, state.absolute_day()):
 		# a unit of the crown's leaves its camp and, holding a seat, empties it
 		ArmyGround.leave(repo, state, code)

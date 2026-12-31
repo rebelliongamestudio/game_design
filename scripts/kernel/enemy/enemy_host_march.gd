@@ -104,11 +104,8 @@ static func _station_at_town(repo: DataRepository, state: GameState, code: Strin
 	if not SiegeGround.at_town(repo, state, code, town):
 		return false
 	var entry := Regiment.edit_of(state, code)
-	entry.order = ArmySystem.ORDER_GARRISON
-	entry.dest_x_m = entry.x_m
-	entry.dest_y_m = entry.y_m
-	entry.march.unset("route_m")
-	entry.march.unset("waypoints_m")
+	ArmyRoute.stand(entry)
+	ArmyRoute.clear_route(entry)
 	return true
 
 

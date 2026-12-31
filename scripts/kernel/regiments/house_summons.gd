@@ -323,8 +323,8 @@ static func __start(repo: DataRepository, state: GameState, result: Reply) -> vo
 		service.service = Regiment.Service.new(from_day)
 		service.unset("going_home")
 		if not CourierSystem.riders(state).any(func(c: Courier) -> bool: return c.target == code):
-			for mark: String in HouseLevies.PLACE_MARKS:
-				entry.unset(mark)
+			ArmyRoute.forget_orders(entry)
+			BattleSystem.forget_stance_orders(entry)
 		if service.free_days < 0:
 			service.free_days = int(repo.bal("house_free_days"))
 

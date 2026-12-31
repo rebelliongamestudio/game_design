@@ -12,11 +12,6 @@ extends RefCounted
 ## the royal train, a fleet and a regiment the crown recruited. Every other
 ## regiment follows the province it was raised from: it is its controller's.
 
-## Where a regiment's record keeps the newest order that reached it: of its
-## place (a march, a halt, a town's seat) and of how it fights.
-const PLACE_MARKS := ["order_id", "stance_order_id"]
-
-
 ## Whether the regiment still defends its house's land by itself (§5.2): it
 ## does not serve, or it was summoned and no order of the king's on its place,
 ## its fighting or an area task has reached it since (HouseSummons takes the
@@ -26,8 +21,7 @@ static func _on_its_own(state: GameState, code: String) -> bool:
 	var service := entry.house_service
 	if service.service == null:
 		return true
-	return not service.going_home \
-		and not PLACE_MARKS.any(func(mark: String) -> bool: return int(entry.get(mark)) >= 0) \
+	return not service.going_home and entry.order_id < 0 and entry.stance_order_id < 0 \
 		and not ArmyTasks._reached_since(state, code, int(service.service.from_day))
 
 ## Why the king may not give `req` (§5.2, §5.4): the refusal for the first
@@ -181,9 +175,9 @@ static func keep_for_crown(state: GameState, code: String) -> void:
 static func walk_home(repo: DataRepository, state: GameState, code: String, town: String, why: Dictionary) -> void:
 	NewsBus.post(repo, state, OrdersLapsed.of(code, why))
 	var entry := Regiment.edit_of(state, code)
-	var mark := CourierSystem.last_number(state) + 1   # PLACE_MARKS and the carry mark
+	var mark := CourierSystem.last_number(state) + 1
 	ArmyStores.set_load(entry, int(repo.bal("army_carry_default_days")), mark)
-	entry.order_id = mark
+	ArmyRoute.count_order(entry, mark)
 	BattleSystem.void_stance_orders(entry, mark)
 	if repo.burgs.has(town):
 		ArmyRoute.set_march(repo, state, code, Burg.px_of(repo, town))
@@ -290,7 +284,7 @@ static func __serve_if_in_field(repo: DataRepository, state: GameState, code: St
 	if seen.order == ArmySystem.ORDER_MARCH or away or engaged(repo, state, code):
 		var entry := Regiment.edit_of(state, code)
 		entry.house_service.service = Regiment.Service.new(state.absolute_day())
-		entry.order_id = entry.order_given()   # a place mark: an order is on it now
+		ArmyRoute.count_order(entry, entry.order_given())   # an order is on it now
 
 
 ## A house's men defend its land by themselves (ECONOMY_SYSTEM.md §5.2), in

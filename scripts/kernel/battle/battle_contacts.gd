@@ -119,7 +119,7 @@ static func _join(repo: DataRepository, state: GameState, battle_id: int, code: 
 	arrival.day = state.absolute_day()
 	arrival.reason = Msg.make("battle.reason.joined")
 	b.happenings.reinforcement_evidence.append(arrival)
-	BattleMarch._halt(state, code)
+	BattleMarch.halt(state, code)
 	BattleDeployment._lay_out(repo, state, b)
 	return true
 
@@ -549,9 +549,9 @@ static func start_battle(repo: DataRepository, state: GameState, p: String, f: S
 	__contact_doctrine(repo, state, b)
 	var turn := CampSlots.clearance_on(repo)   # the clearance's facing; none with the rule off
 	if not Units.record(state, p).tie.battle_retreat:
-		BattleMarch._halt(state, p, Units.at_m(repo, state, f) if turn else Vector2i(-1, -1))
+		BattleMarch.halt(state, p, Units.at_m(repo, state, f) if turn else Vector2i(-1, -1))
 	if not Units.record(state, f).tie.battle_retreat:
-		BattleMarch._halt(state, f, Units.at_m(repo, state, p) if turn else Vector2i(-1, -1))
+		BattleMarch.halt(state, f, Units.at_m(repo, state, p) if turn else Vector2i(-1, -1))
 	if BattleDeployment.standoff_on(repo, b):
 		b.ground.deployed_day = state.absolute_day()   # the day of contact draws nobody up; the next prepare_day does
 	else:

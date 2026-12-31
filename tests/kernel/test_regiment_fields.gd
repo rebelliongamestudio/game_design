@@ -15,7 +15,7 @@ const RECORD := "res://scripts/kernel/force/regiment.gd"
 ## Field -> its owner. A field of a part of the record goes by `<part>.<field>` where it has another owner than the part.
 const OWNERS: Dictionary[String, String] = {
 	"x_m": "march", "y_m": "march", "dest_x_m": "march", "dest_y_m": "march", "order": "march", "order_id": "march",
-	"facing_deg": "march", "hold_after": "march", "march": "march", "gait": "march", "camp_town": "march", "camp_state": "march",
+	"facing_deg": "march", "hold_after": "march", "march": "march", "march.travel_task_id": "regiments", "gait": "march", "camp_town": "march", "camp_state": "march",
 	"provisions": "march",
 	"provisions.forage": "regiments", "provisions.forage_days": "regiments",
 	"tie": "battle", "stance": "battle", "stance_next": "battle", "stance_order_id": "battle", "follow_foe": "battle",
@@ -23,12 +23,6 @@ const OWNERS: Dictionary[String, String] = {
 	"supplies": "force", "carry_days": "force", "carry_order_id": "force", "morale": "force", "desertion": "force", "wounded": "force", "dead": "force", "host": "force", "garrison_of": "force",
 	"militia_town": "force", "received_laws": "force",
 	"training": "regiments", "house_service": "regiments", "burn_camp": "regiments",
-}
-## How many writes from outside each field still has. It only falls: a write goes into a function of the owner's, and the
-## last takes the line with it.
-const STILL_WRITTEN: Dictionary[String, int] = {
-	"by_a_name": 1, "dest_x_m": 3, "dest_y_m": 3, "facing_deg": 2, "hold_after": 3, "march": 18, "order": 4, "order_id": 5,
-	"x_m": 3, "y_m": 3,
 }
 
 ## The classes of the record's parts -> the field the part stands under.
@@ -107,16 +101,20 @@ static func __written(body: String, call: String) -> Array[String]:
 	for name: String in made:
 		held.erase(name)
 	var out: Array[String] = []
-	var written := "((?:\\.\\w+|\\[[^\\]\\n]*\\])*?)\\s*(?:[-+*/|%%]?=(?!=)|\\.(?:%s)\\()" % CHANGES
+	var written := "((?:\\.\\w+|\\[[^\\]\\n]*\\])*?)\\s*(?:[-+*/|%%]?=(?!=)|\\.(?:%s)\\((?:\"(\\w+)\")?)" % CHANGES
 	var record := "(?:(?<![\\w.])(?:%s)|as Regiment\\)|%s(?:[^()\\n]|\\([^()\\n]*\\))*\\)|\\.(?:regiments|foes)\\[(?:[^\\[\\]\\n]|\\[[^\\]\\n]*\\])+\\])" % ["|".join(held.keys()) if not held.is_empty() else "(?!)", call]
 	for m in RegEx.create_from_string(record + "\\.(?:set|unset|keep)\\((?:\"(\\w+)\"|[^\")])").search_all(body):
 		out.append(m.get_string(1) if m.get_string(1) != "" else NAMELESS)
 	for m in RegEx.create_from_string(record + "\\.(\\w+)" + written).search_all(body):
 		var field := m.get_string(1)
-		var under := field + "." + m.get_string(2).get_slice(".", 1)
+		var under := field + "." + (m.get_string(2).get_slice(".", 1) if m.get_string(2) != "" else m.get_string(3))
 		if OWNERS.has(field):
 			out.append(under if OWNERS.has(under) else field)
 	if not parts.is_empty():
+		for m in RegEx.create_from_string("(?<![\\w.])(%s)\\.(?:set|unset|keep)\\(\"(\\w+)\"" % "|".join(parts.keys())).search_all(body):
+			var field: String = parts[m.get_string(1)]
+			var under := field + "." + m.get_string(2)
+			out.append(under if OWNERS.has(under) else field)
 		for m in RegEx.create_from_string("(?<![\\w.])(%s)\\.(\\w+)" % "|".join(parts.keys()) + written).search_all(body):
 			var field: String = parts[m.get_string(1)]
 			var under := field + "." + m.get_string(2)
@@ -142,8 +140,7 @@ func test_a_field_is_written_by_its_owner_alone() -> void:
 			(outside.get_or_add(words[2], []) as Array).append(words[1])
 	for field: String in OWNERS.keys() + [NAMELESS]:
 		var who: Array = outside.get(field, [])
-		assert_eq(who.size(), STILL_WRITTEN.get(field, 0),
-			"more: `%s` is %s's, call a public function of its; fewer: write the number down. Who writes it: %s" % [field, OWNERS.get(field, "nobody"), who])
+		assert_eq(who.size(), 0, "`%s` is %s's, call a public function of its. Who writes it: %s" % [field, OWNERS.get(field, "nobody"), who])
 
 
 func test_the_scan_sees_each_way_to_write() -> void:
@@ -155,7 +152,8 @@ func test_the_scan_sees_each_way_to_write() -> void:
 		assert_eq(writes_in("static func f(entry: Regiment) -> void:\n\t%s\n" % line, "Own", gives), ["Own.f training"] as Array[String], line)
 	for case: Array in [["var e := Regiment.edit_of(state, code)\n\te.march.route_m.clear()", "march"], ["var m := entry.march\n\tm.halted_by = x", "march"],
 			["var m := Regiment.edit_of(state, code).march\n\tm.departure.waypoints_m = way", "march"], ["var s := (table[code] as Regiment).house_service\n\ts.owed = 1", "house_service"],
-			["entry.provisions.forage = x", "provisions.forage"], ["entry.provisions.month.m_buy += 1", "provisions"], ["camp.phase = x", "camp_state"],
+			["entry.provisions.forage = x", "provisions.forage"], ["entry.provisions.month.m_buy += 1", "provisions"], ["camp.phase = x", "camp_state"], ["camp.unset(\"site\")", "camp_state"],
+			["entry.march.unset(\"travel_task_id\")", "march.travel_task_id"], ["entry.march.unset(\"route_m\")", "march"],
 			["var d := entry.march.departure\n\td.dest_x_m = 1", "march"], ["var c := Regiment.edit_of(state, code).camp_part()\n\tc.phase = x", "camp_state"],
 			["entry.unset(\"follow_foe\")", "follow_foe"], ["Regiment.edit_of(state, code).unset(\"burn_camp\")", "burn_camp"], ["entry.set(\"training\", 1)", "training"],
 			["entry.unset(mark)", NAMELESS], ["state.force.regiments[codes[0]].training = 1", "training"], ["entry.camp_state.site = null", "camp_state"]]:

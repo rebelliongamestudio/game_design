@@ -43,7 +43,7 @@ static func _march_day(repo: DataRepository, state: GameState, pace_divisor := 1
 		if pursuit_stopped and entry.order == ArmySystem.ORDER_MARCH:
 			ArmyRoute.halt(state, code)
 			ArmyRoute.clear_route(entry)
-			__drop_departure(entry)
+			ArmyRoute.drop_departure(entry)
 		var arrived_today := false
 		if not pursuit_stopped:
 			var walked := march_one(repo, state, code, entry, state.absolute_day(), ground, pace_divisor,
@@ -357,7 +357,7 @@ static func __march_column(repo: DataRepository, state: GameState, step: MarchSt
 			if current.order == ArmySystem.ORDER_MARCH:
 				ArmyRoute.halt(state, code)
 			ArmyRoute.clear_route(current)
-			__drop_departure(current)
+			ArmyRoute.drop_departure(current)
 			UnitGait._refresh(repo, state, code, current)
 			retire_column(saved, current)
 			ground.moved(code, current)
@@ -468,10 +468,6 @@ static func __march_column(repo: DataRepository, state: GameState, step: MarchSt
 ## The stored record of `code` to read; null for neither side's.
 static func _entry_of(state: GameState, code: String) -> Regiment:
 	return Regiment.of(state, code)
-
-
-static func __drop_departure(entry: Regiment) -> void:
-	entry.march.departure = null
 
 
 ## `current` is where the walk left `marched`: its place, its order, its road and what it met.
@@ -681,7 +677,7 @@ static func _stop_pursuit(entry: Regiment, at: Vector2i, abs_day: int) -> void:
 	entry.march.moved_day = abs_day
 	ArmyRoute.clear_route(entry)
 	ArmyRoute.drop_hold(entry)
-	__drop_departure(entry)
+	ArmyRoute.drop_departure(entry)
 
 
 ## Whether a column waiting on `blocker` is the one to stop: always unless the
