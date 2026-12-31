@@ -32,6 +32,19 @@ func test_every_order_that_is_carried_out_has_its_class() -> void:
 			assert_not_null(CrownOrders.of(data, s, ActionRequest.make(code)), code)
 
 
+## What an order tells the model to choose among is asked with no param, and each line names the order it is for or
+## stands under one that does.
+func test_an_order_says_which_choices_the_model_has() -> void:
+	var told: Array[String] = []
+	for code: String in data.actions:
+		var order := CrownOrders.of(data, s, ActionRequest.make(code))
+		if order != null and not order.choices().is_empty():
+			told.append(code)
+			assert_string_contains(order.choices()[0].text, code)
+	for code: String in ["ARMY_TASK", "LAW_SET", Companies.HIRE, "BUILD_ECONOMIC"]:
+		assert_has(told, code)
+
+
 ## An order that answers whole goes past every check the others share, so each is named here with its reason: the fee, the
 ## letters and the exchange of captives stand or fall in one transaction (PrisonerOrder).
 func test_only_the_orders_about_captives_answer_whole() -> void:

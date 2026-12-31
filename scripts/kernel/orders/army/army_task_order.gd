@@ -18,6 +18,10 @@ func answered_before() -> OrderOutcome:
 	return answered
 
 
+func choices() -> Array[OrderChoice]:
+	return [OrderChoice.new("Kinds for %s: %s" % [request.action_code, "|".join(PackedStringArray(TaskKind.carried_out(data)))])]
+
+
 func task_refusal(told: Array[String]) -> Dictionary:
 	if not params.get("unit_codes", null) is Array or not params.get("kind", null) is String \
 			or not params.get("center_x_m", null) is int or not params.get("center_y_m", null) is int or not params.get("radius_m", null) is int:

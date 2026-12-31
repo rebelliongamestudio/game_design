@@ -20,6 +20,15 @@ func place_refusal_of(request: ActionRequest) -> Dictionary:
 	return ActionSystem.new(_repo).validate_place(request, _state())
 
 
+## What the model may name in the orders it proposes, line by line, in the order of the tables of orders.
+func choices() -> Array[OrderChoice]:
+	var out: Array[OrderChoice] = []
+	for code in _repo.actions:
+		if ActionRule.executes(_repo, code):
+			out.append_array(CrownOrders.of(_repo, _state(), ActionRequest.make(code)).choices())
+	return out
+
+
 ## What came of the orders given since the month began, copies, the oldest first; the month's effects of the laws
 ## stand among them.
 func outcomes_this_month() -> Array[OrderOutcome]:

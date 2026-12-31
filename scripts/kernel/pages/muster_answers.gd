@@ -51,8 +51,3 @@ func commanders(arm: String, code := "") -> Array[String]:
 ## The price of the levy, or why it is refused.
 func quote(form: RecruitmentProject.Request) -> RecruitmentProject.Quote:
 	return RecruitmentSystem.quote(_repo, _state(), form)
-
-
-## Why the crown cannot hire `company` now, a message; Msg.ok() when it can.
-func hire_refusal(company: String) -> Dictionary:
-	return CrownOrders.of(_repo, _state(), ActionRequest.make(Companies.HIRE, {"company": company})).refusal(0.0)

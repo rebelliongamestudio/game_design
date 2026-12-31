@@ -19,6 +19,16 @@ func refusal(fee: float) -> Dictionary:
 	return short_of(fee + __asked())
 
 
+## Who can be asked to each empty seat.
+func choices() -> Array[OrderChoice]:
+	var out: Array[OrderChoice] = []
+	for seat in data.seats:
+		var asked := CouncilSeats.open_rows(data, state, seat).map(func(row: SeatCandidate) -> String: return row.candidate)
+		if not asked.is_empty():
+			out.append(OrderChoice.new("Candidates for %s, seat %s: %s" % [request.action_code, seat, ", ".join(PackedStringArray(asked))]))
+	return out
+
+
 func carry_out() -> void:
 	var seat := String(params["seat"])
 	var who := String(params["candidate"])
