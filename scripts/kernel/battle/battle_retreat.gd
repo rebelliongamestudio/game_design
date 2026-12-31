@@ -253,7 +253,7 @@ static func call_off(state: GameState, id: int, repo: DataRepository = null, vic
 	if battle == null:
 		return
 	var events: Array[BattleNews] = []
-	BattleSystem.close(repo, state, battle, "town_fallen" if victorious_side != "" else "called_off", events, [], victorious_side)
+	BattleSystem.close(repo, state, battle, BattleSystem.TOWN_FALLEN if victorious_side != "" else BattleSystem.CALLED_OFF, events, [], victorious_side)
 	state.battle.take_off([id])
 
 

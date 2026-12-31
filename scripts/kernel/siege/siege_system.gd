@@ -163,7 +163,7 @@ const LAND_IS_OURS := "its province is the crown's again"
 ## from the town in today's storm, runs the shared day (siege_day, no lead host); one with no unit left in it is lifted, `recalled` when the king
 ## called the last of them away. Then
 ## each town the crown occupies is held or freed (_crown_hold_day).
-static func crown_sieges(repo: DataRepository, state: GameState, battle_events: Array[BattleNews]) -> void:
+static func crown_sieges(repo: DataRepository, state: GameState, fights: Array[FoughtAtTown]) -> void:
 	var player := repo.resolve_realm("player_realm")
 	var ids: Array = Siege.ids(state)
 	ids.sort()
@@ -175,8 +175,8 @@ static func crown_sieges(repo: DataRepository, state: GameState, battle_events: 
 			continue
 		if rec.units.is_empty():
 			_crown_lifted(repo, state, id, "recalled")
-		elif record_active(repo, state, id) or bool(_assault_day(repo, state, rec.town, [], rec.units, battle_events)["fought"]):
-			siege_day(repo, state, "", id, battle_events)
+		elif record_active(repo, state, id) or bool(_assault_day(repo, state, rec.town, [], rec.units, fights)["fought"]):
+			siege_day(repo, state, "", id, fights)
 		elif not rec.units.any(func(c: String) -> bool:
 				return state.force.regiments.has(c) and ArmySystem.fit_count(repo, state, c) > 0):
 			_crown_lifted(repo, state, id, "no unit left")
@@ -475,7 +475,7 @@ static func host_label(repo: DataRepository, state: GameState, host_code: String
 ## crown's has no assault timer (an assault is owed only by order) and its events are siege_ours_*.
 ## Returns the hosts that are to march at once: those before a town whose defenders are gone, a
 ## column of theirs for its gate.
-static func siege_day(repo: DataRepository, state: GameState, lead: String, id: String, battle_events: Array[BattleNews]) -> Array:
+static func siege_day(repo: DataRepository, state: GameState, lead: String, id: String, fights: Array[FoughtAtTown]) -> Array:
 	var crown := lead == ""
 	var k := OURS if crown else "siege_"
 	var rec := Siege.by_id(state, id)
@@ -509,7 +509,7 @@ static func siege_day(repo: DataRepository, state: GameState, lead: String, id: 
 			SiegeOpening.ensure_for(repo, state, x)
 	var sid := id if crown else Siege.of_town(state, town)
 	# today's assault, round by round
-	var a := _assault_day(repo, state, town, hosts, units, battle_events)
+	var a := _assault_day(repo, state, town, hosts, units, fights)
 	rec = state.siege.siege_to_write(sid)
 	if bool(a["fought"]):
 		rec._owe_assault(false)
@@ -743,30 +743,28 @@ static func _crown_lifted(repo: DataRepository, state: GameState, id: String, wh
 	NewsBus.post(repo, state, SiegeTold.of(__ended(OURS + "lifted", "", town, state.absolute_day(), why)))
 
 
-## Today's assault on `town`, from the day's battle events: the battles at the
+## Today's assault on `town`, from what was fought at the towns (`fights`): the battles at the
 ## town a besieging unit fought in (a column of `hosts`, or one of `units`).
 ## A ROUND the besiegers fought as attackers takes the walls when its tier's
 ## `siege` column says `breach` (data/battle/battle_outcomes.csv); so does an assault
 ## that ENDED with the besiegers keeping the field (the garrison broke or left). {fought, breach}.
 static func _assault_day(repo: DataRepository, state: GameState, town: String, hosts: Array, units: Array,
-		battle_events: Array[BattleNews]) -> Dictionary:
-	var effect: Dictionary = {}
-	for tier in repo.battle_outcomes:
-		effect[tier.tier] = tier.siege
+		fights: Array[FoughtAtTown]) -> Dictionary:
 	var out := {"fought": false, "breach": false}
-	for e in battle_events:
-		if not (e is BattleNews.Round or e is BattleNews.Over) or e.field.town != town:
+	for one in fights:
+		if one.town != town:
 			continue
-		var side := _besiegers_side(state, e, hosts, units)
+		var side := __besiegers_side(state, one, hosts, units)
 		if side == "":
 			continue
 		out["fought"] = true
-		if e is BattleNews.Round and side == "att":
-			if String(effect.get((e as BattleNews.Round).tier, "")) == TIER_BREACH:
-				out["breach"] = true
-		elif e is BattleNews.Over and (e as BattleNews.Over).winner == side:
+		if one.winner == side or (side == "att" and __takes_the_walls(repo, one.tier)):
 			out["breach"] = true
 	return out
+
+
+static func __takes_the_walls(repo: DataRepository, tier: String) -> bool:
+	return repo.battle_outcomes.any(func(row: RoundTier) -> bool: return row.tier == tier and row.siege == TIER_BREACH)
 
 
 ## Whether `town` still has a defender on its feet: fit men, and not leaving the field.
@@ -778,16 +776,12 @@ static func __holds_out(repo: DataRepository, state: GameState, town: String) ->
 			and e.tie.disengaging == 0)
 
 
-## The side ("att" / "def") of a battle event the besiegers fought on; ""
-## when none of them is in it.
-static func _besiegers_side(state: GameState, e: BattleNews, hosts: Array, units: Array) -> String:
+## The side ("att" / "def") the besiegers fought on in `fight`; "" when none of them was in it.
+static func __besiegers_side(state: GameState, fight: FoughtAtTown, hosts: Array, units: Array) -> String:
 	for side: String in Battle.SIDES:
-		for code in e.units_of(side):
-			if _of_side(state, code, hosts, units):
-				return side
-	for gone in e.leavers():
-		if _of_side(state, gone.code, hosts, units):
-			return gone.side
+		var theirs := fight.att if side == "att" else fight.def
+		if theirs.any(func(code: String) -> bool: return _of_side(state, code, hosts, units)):
+			return side
 	return ""
 
 

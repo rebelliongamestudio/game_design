@@ -345,6 +345,12 @@ static func _reached_since(state: GameState, unit: String, day: int) -> bool:
 ## no revision still riding to it, and stops travelling. The task goes on for
 ## its other units.
 static func release(state: GameState, unit: String, reason: Variant) -> void:
+	_stop_travel(state, unit)
+	_forget(state, unit, reason)
+
+
+## The same on the tasks' side alone; the march hears for itself why (MarchListener).
+static func _forget(state: GameState, unit: String, reason: Variant) -> void:
 	for given in state.army.army_tasks:
 		var held: ArmyTask.Member = given.units.get(unit)
 		if held == null or held.status == ArmyTask.Member.CANCELLED:
@@ -353,7 +359,8 @@ static func release(state: GameState, unit: String, reason: Variant) -> void:
 		task.units[unit].status = ArmyTask.Member.CANCELLED
 		task.units[unit].released = true
 		task.note(state.absolute_day(), task.newest(), ArmyTask.Member.CANCELLED, unit, reason)
-	_stop_travel(state, unit)
+	__off_the_errand(state, unit)
+
 
 ## A courier that will never arrive: the unit stays as it was, with the reason.
 static func lapse(state: GameState, id: String, revision: int, unit: String, reason: Variant) -> void:
@@ -407,18 +414,14 @@ static func besiegers(state: GameState) -> Dictionary[String, String]:
 
 ## The way it goes for its task ends where it stands. Whether it went one.
 static func _stop_travel(state: GameState, code: String) -> bool:
-	var record: Regiment = state.force.regiments.get(code)
-	if record == null or record.march.travel_task_id == "":
-		return false
-	var entry := Regiment.edit_of(state, code)
-	entry.march.unset("travel_task_id")
-	# Battle withdrawal owns its route even after separation from combat.
-	if entry.tie.battle_retreat or entry.tie.disengaging != 0:
-		return false
-	ArmyRoute.drop_departure(entry)
-	ArmyRoute.clear_route(entry)
-	ArmyRoute.halt(state, code)
-	return true
+	var stopped := ArmyRoute.end_errand(state, code)
+	__off_the_errand(state, code)
+	return stopped
+
+
+static func __off_the_errand(state: GameState, code: String) -> void:
+	if state.force.regiments.has(code) and state.force.regiments[code].march.travel_task_id != "":
+		Regiment.edit_of(state, code).march.unset("travel_task_id")
 
 
 ## Freeze at contact, before a same-day battle can end or replace its route.

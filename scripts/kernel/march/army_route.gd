@@ -459,6 +459,19 @@ static func stands_halted(repo: DataRepository, state: GameState, code: String, 
 	return MapCoords.within_m(here, Vector2i(aim[0], aim[1]), reach)
 
 
+## The way regiment `code` goes for a task (`travel_task_id`) ends where it stands; a battle it withdraws from has its
+## route, even after they have parted. Whether it was on one.
+static func end_errand(state: GameState, code: String) -> bool:
+	var entry := Regiment.of(state, code)
+	if entry == null or entry.march.travel_task_id == "" or entry.tie.battle_retreat or entry.tie.disengaging != 0:
+		return false
+	entry = Regiment.edit_of(state, code)
+	drop_departure(entry)
+	clear_route(entry)
+	halt(state, code)
+	return true
+
+
 ## Halt a regiment where it stands: a column in a battle does not march. With
 ## `toward` (whole metres) a unit that faces nowhere yet turns to it (a halt
 ## in front of the enemy already faces it, and a held front keeps its own).

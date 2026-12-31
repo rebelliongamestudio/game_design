@@ -47,3 +47,19 @@ func test_all_three_are_ended_at_once_for_that_regiment_alone() -> void:
 	assert_eq(state.battle.unit_tasks[code].orders["bt:" + code].reason, why)
 	assert_eq(state.battle.unit_tasks[other].orders["bt:" + other].status, UnitTask.PENDING)
 	assert_does_not_have(state.to_dict(), "news_box", "nobody waits with it")
+
+
+## The march halts it as it hears of it, and the tasks leave its road alone.
+func test_a_regiment_on_its_way_for_a_task_stands_where_it_is() -> void:
+	for withdraws: bool in [false, true]:
+		before_each()
+		var entry := Regiment.edit_of(state, code)
+		entry.order = ArmySystem.ORDER_MARCH
+		entry.dest_x_m = entry.x_m + 9000
+		entry.march.travel_task_id = "AT1"
+		entry.tie.battle_retreat = withdraws
+		NewsBus.post(repo, state, OrdersLapsed.of(code, Msg.make("army.task.went_over")))
+		var after := state.force.regiments[code]
+		assert_eq(after.march.travel_task_id, "")
+		assert_eq(after.order, ArmySystem.ORDER_MARCH if withdraws else ArmySystem.ORDER_GARRISON, "a way out of a battle is not a task's")
+		assert_eq(after.dest_x_m == after.x_m, not withdraws)

@@ -6,7 +6,7 @@ extends RefCounted
 
 
 ## The sieges' day, run once a day right AFTER BattleDay._settle_day (an
-## assault is in that day's `battle_events`). In order:
+## assault is told on the bus, SiegeListener.fights). In order:
 ##  1. a reserve follows its main host: out of a SIEGE when it goes home
 ##     (WITHDRAW, RETREAT) or takes the town (HOLD), out of a HOLD when it goes
 ##     home;
@@ -30,7 +30,8 @@ extends RefCounted
 ##  4. a host that left its siege any other way (beaten, hungry: EnemyAi) has
 ##     it told once as lifted.
 ## Every change of mode is HostIntent's, which tells it itself; what the sieges have to tell is SiegeTold.
-static func settle_day(repo: DataRepository, state: GameState, battle_events: Array[BattleNews] = []) -> void:
+static func settle_day(repo: DataRepository, state: GameState) -> void:
+	var fights := SiegeListener.fights(state)
 	var besieged := Siege.militia_units(state)
 	EnemyHostMarch._ensure_deployments(repo, state)
 	_follow_main(repo, state)
@@ -40,7 +41,7 @@ static func settle_day(repo: DataRepository, state: GameState, battle_events: Ar
 		if mode == EnemyHost.MODE_SIEGE:
 			var town := record.target_id
 			if SiegeGround.lead_of(repo, state, town) == h or record.target_kind != EnemyHost.KIND_TOWN:
-				for x: String in SiegeSystem.siege_day(repo, state, h, "", battle_events):
+				for x: String in SiegeSystem.siege_day(repo, state, h, "", fights):
 					EnemyAi._march_host(repo, state, x)
 		elif mode == EnemyHost.MODE_DEPLOYING:
 			continue
@@ -52,7 +53,7 @@ static func settle_day(repo: DataRepository, state: GameState, battle_events: Ar
 				SiegeSystem.liberate(repo, state, h, mode.to_lower())
 			if Siege.of_host(state, h) != null:
 				SiegeSystem.lifted(repo, state, h, mode.to_lower())
-	SiegeSystem.crown_sieges(repo, state, battle_events)
+	SiegeSystem.crown_sieges(repo, state, fights)
 	TownPasses.settle_day(repo, state)
 	# a siege over, its militia stand down; its woken units go back once out of sight (TickEngine)
 	TownMilitia.stand_down(repo, state, besieged)

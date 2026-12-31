@@ -379,7 +379,7 @@ func test_capture_pays_the_cost_of_the_loss() -> void:
 	assert_true(text.contains("1500"), "the gold lost is told: " + text)
 	assert_true(text.contains(_label(town)), text)
 	# the HOLD days after take nothing more
-	HostSieges.settle_day(repo, s, [])
+	HostSieges.settle_day(repo, s)
 	assert_eq(int(s.realm.treasury), 8500, "a held town costs once")
 
 
@@ -406,7 +406,7 @@ func test_recapture_refunds_nothing() -> void:
 	var town := _besiege(s, main)
 	var cell := MapManors.target_cell(repo, "town", town)
 	var was := MapManors.owner_of(repo, s, cell)
-	HostSieges.settle_day(repo, s, Play.storm_won(repo, s, String(s.force.hosts[main].target_id)))
+	Play.sieges_day(repo, s, Play.storm_won(repo, s, String(s.force.hosts[main].target_id)))
 	var after := [int(s.realm.treasury), int(s.realm.peasant_contentment), _opinions(s),
 		_log_of(s, "metrics.treasury", "defeat").size(), s.siege.town_losses.size()]
 	MapManors.set_owner(repo, s, cell, was, "test: retaken")
@@ -430,7 +430,7 @@ func test_campaign_continues_after_losing_a_town() -> void:
 	s.court.event_state_to_write().scheduled.clear()
 	s.court.close_event()
 	_besiege(s, main)
-	HostSieges.settle_day(repo, s, Play.storm_won(repo, s, String(s.force.hosts[main].target_id)))
+	Play.sieges_day(repo, s, Play.storm_won(repo, s, String(s.force.hosts[main].target_id)))
 	assert_eq(s.siege.town_losses.size(), 1, "a town is lost")
 	var tick0 := s.tick
 	var day0 := s.absolute_day()
