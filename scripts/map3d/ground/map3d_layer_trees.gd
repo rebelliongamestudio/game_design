@@ -34,6 +34,7 @@ var _woods: Node3D
 var _shown := true
 var _units: Map3DLayerUnits  ## whose drawn pieces clear the woods (_process)
 var _ground := Map3DUnitGround.new()
+var __motion: Map3DMotion  ## the map's time; null: it never stands
 ## The boxes last handed to the material, as the shader takes them (clear_box, clear_turn).
 var __clear_box := PackedVector4Array()
 var __clear_turn := PackedVector4Array()
@@ -100,7 +101,7 @@ func _process(delta: float) -> void:
 		return
 	__cleared = now
 	var eye := Vector2(cam.camera.global_position.x, cam.camera.global_position.z)
-	var rows := _ground.boxes(_units, eye, _far_m, ctx.game.motion.of(delta), frame)
+	var rows := _ground.boxes(_units, eye, _far_m, __motion.of(delta) if __motion != null else delta, frame)
 	var box := PackedVector4Array()
 	var turn := PackedVector4Array()
 	for r in rows:
@@ -170,8 +171,10 @@ func gate(distance: float) -> void:
 	_woods.visible = _shown
 
 
-func build(p_ctx: Map3DContext, p_cam: Map3DCameraView, p_qual: Map3DQualityView = null) -> void:
+func build(p_ctx: Map3DContext, p_cam: Map3DCameraView, p_qual: Map3DQualityView = null,
+		p_motion: Map3DMotion = null) -> void:
 	ctx = p_ctx
+	__motion = p_motion
 	cam = p_cam
 	qual = p_qual if p_qual != null else Map3DQualityView.new(p_ctx.repo)
 	_units = get_node_or_null("../Units") as Map3DLayerUnits
