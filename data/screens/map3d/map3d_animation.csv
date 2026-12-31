@@ -77,3 +77,28 @@ brace_up,infantry,CROUCH_OUT,100,0.15,"he has gone down on his knee on guard: he
 brace_up,heavy_infantry,CROUCH_OUT,100,0.15,"as the infantry's"
 brace_up,militia,CROUCH_OUT,100,0.15,"as the infantry's"
 brace_up,axemen,CROUCH_OUT,100,0.15,"as the infantry's"
+garrisoned_ranks,infantry,DEFEND,45,0.3,"a foot unit on guard in its ranks under a garrison order (guard_ranks.csv): those on their feet hold the shield wall"
+garrisoned_ranks,heavy_infantry,DEFEND,45,0.3,as the infantry's
+garrisoned_ranks,militia,DEFEND,45,0.3,as the infantry's
+garrisoned_ranks,axemen,DEFEND,45,0.3,as the infantry's
+garrisoned_ranks,spearman,DEFEND,45,0.3,as the infantry's
+garrisoned_ranks,halberdier,DEFEND,45,0.3,as the infantry's
+garrisoned_ranks,archers,GARRISON,45,0.3,"the archer has no shield and no kneeling guard: every rank stands with the bow at the aim"
+kneel_down,infantry,CROUCH_IN,100,0.25,"the men whose place kneels go down on one knee behind the shield"
+kneel_down,heavy_infantry,CROUCH_IN,100,0.25,as the infantry's
+kneel_down,militia,CROUCH_IN,100,0.25,as the infantry's
+kneel_down,axemen,CROUCH_IN,100,0.25,as the infantry's
+kneel_down,spearman,CROUCH_IN,100,0.25,as the infantry's
+kneel_down,halberdier,CROUCH_IN,100,0.25,as the infantry's
+kneel_held,infantry,BRACE,100,0.1,"and hold there"
+kneel_held,heavy_infantry,BRACE,100,0.1,as the infantry's
+kneel_held,militia,BRACE,100,0.1,as the infantry's
+kneel_held,axemen,BRACE,100,0.1,as the infantry's
+kneel_held,spearman,BRACE,100,0.1,as the infantry's
+kneel_held,halberdier,BRACE,100,0.1,as the infantry's
+kneel_up,infantry,CROUCH_OUT,100,0.15,"and get up before the unit marches"
+kneel_up,heavy_infantry,CROUCH_OUT,100,0.15,as the infantry's
+kneel_up,militia,CROUCH_OUT,100,0.15,as the infantry's
+kneel_up,axemen,CROUCH_OUT,100,0.15,as the infantry's
+kneel_up,spearman,CROUCH_OUT,100,0.15,as the infantry's
+kneel_up,halberdier,CROUCH_OUT,100,0.15,as the infantry's

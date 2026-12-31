@@ -168,17 +168,33 @@ func day_of(ctx: Map3DContext, cam: Map3DCameraView, game: Map3DGameView, code: 
 		day.day = game.time.today()
 		day.stands = day.to.distance_to(here) < 0.5
 		_days[code] = day
-		if piece.build.drawn_up != (day.stands and posts.besieges(code)) and not piece.in_battle():
-			Map3DMarchMen.fall_in(piece, code, not piece.build.drawn_up)
+		__fall_in(game, code, piece)
 		if day.stands:
 			day.stand_on(_stand(ctx, cam, game, code, piece, here))
-			if piece.build.drawn_up:  # it walks there from where it is drawn, in what is left of the day
+			if posts.besieges(code):  # it walks there from where it is drawn, in what is left of the day
 				day.from = _shown_xz.get(code, here)
 				day.starts = clampf(game.march_share(), 0.0, LATEST)
 		else:
 			_stands.forget(code)
 			posts.leave(code)
 	return _days[code]
+
+
+## `code`'s men take the places they stand in: in ranks before a besieged town and on guard under a garrison order,
+## else in their crowd (Map3DMarchMen.fall_in).
+func __fall_in(game: Map3DGameView, code: String, piece: Map3DPiece) -> void:
+	if piece.in_battle():
+		return
+	var guards := _days[code].stands and __guards(game, code, piece)
+	var ranks := guards or _days[code].stands and posts.besieges(code)
+	if piece.build.drawn_up != ranks or piece.build.on_guard != guards:
+		Map3DMarchMen.fall_in(piece, code, ranks, guards)
+
+
+## Whether `code` is a foot unit under a garrison order, of as many ranks as stand on guard, and in no camp.
+static func __guards(game: Map3DGameView, code: String, piece: Map3DPiece) -> bool:
+	return piece.seat.home == Vector2.INF and Map3DFormation.deep_of(piece.build.figures) >= Map3DTables.all().guard_deep() \
+		and Map3DUnitGuard.can(piece.build.model) and game.units.order_of(code) == ArmySystem.ORDER_GARRISON
 
 
 ## A hidden piece made ready to be shown: its day and its seat, unless it has today's already.
@@ -225,6 +241,8 @@ func turn_piece(ctx: Map3DContext, game: Map3DGameView, code: String, piece: Map
 	if node.visible and (float(_yaw.get(code, 0.0)) != float(_want_yaw.get(code, 0.0)) or Map3DUnitTurn.turning(piece)):
 		var from := float(_yaw.get(code, 0.0))
 		var to := float(_want_yaw.get(code, 0.0))
+		if piece.build.on_guard and game.clock_speed() > 0:
+			Map3DMarchMen.set_off(piece, code)  # in ranks each man takes his place anew
 		if piece.lag.men.is_empty():
 			_yaw[code] = Map3DUnitTurn.turn(repo, piece, from, to, delta, deg_to_rad(turn_deg_per_s), walks or piece.rally != null)
 		else:  # its men are on their feet: they turn themselves
@@ -285,7 +303,8 @@ func __front(game: Map3DGameView, code: String) -> Vector2:
 ## way, SEATED on its footprint (Map3DUnits.seat), so no part of a figure sinks into the slope.
 ## Its scale is kept on the piece (`camp_scale`).
 func seat(ctx: Map3DContext, cam: Map3DCameraView, game: Map3DGameView, code: String, piece: Map3DPiece) -> void:
-	var repo := ctx.repo
+	if piece.seat.key.is_empty() and _days.has(code):
+		__fall_in(game, code, piece)  # built anew in the middle of its day
 	var xz := _shown_xz[code]
 	var k := scale_of(ctx, cam, piece)
 	size_seat(piece, k)
@@ -307,7 +326,7 @@ func seat(ctx: Map3DContext, cam: Map3DCameraView, game: Map3DGameView, code: St
 func at_rest(code: String, piece: Map3DPiece) -> bool:
 	var day: Map3DDayMarch = _days.get(code)
 	return day != null and not day.goes() and _shown_xz[code] == day.to \
-		and piece.lag.men.is_empty() and piece.clip.action != Map3DLayerUnits.MARCH and piece.turn == null and piece.rally == null and not piece.clip.settling \
+		and piece.lag.men.is_empty() and Map3DUnitGuard.settled(piece) and piece.clip.action != Map3DLayerUnits.MARCH and piece.turn == null and piece.rally == null and not piece.clip.settling \
 		and (not piece.build.node.visible or float(_yaw.get(code, 0.0)) == float(_want_yaw.get(code, 0.0)))
 
 

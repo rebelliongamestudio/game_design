@@ -46,7 +46,7 @@ func sync(ctx: Map3DContext, game: Map3DGameView, code: String, piece: Map3DPiec
 		battle_action = "ATTACK" if __fires(game, code) else "GARRISON"
 		stance = ""
 	var picked := Map3DAnimator.pick(Map3DTables.all().animation,
-		Map3DSituations.regiment(walking or (piece.in_battle() and piece.battle.marching), order, stance, battle_action),
+		Map3DSituations.regiment(walking or (piece.in_battle() and piece.battle.marching), order, stance, battle_action, piece.build.on_guard),
 		piece.build.model)
 	var action := picked.action
 	piece.clip.blend_s = picked.blend_s  # its row's blend (map3d_animation.csv)

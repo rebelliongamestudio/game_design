@@ -5,7 +5,7 @@ extends RefCounted
 ## this frame, so no foot slides: not at the start, in a bend, at a day's turn or at the halt. In a bend
 ## the piece wheels no faster than they can walk with it (`wheel`); for a new way far off the old one,
 ## and at the halt, its places turn at once and each man takes the one nearest to him (`turn_places`).
-## Halted, he walks what is left to his place and turns to face with the rest; once all have, the piece
+## Halted, he walks what is left to his place and turns to face as it looks; once all have, the piece
 ## is one standing crowd again (`Map3DPiece.Lag.men` is empty). A piece off the screen has no men on
 ## their feet: they are in their places. On a stopped clock everybody stays where he is, and on a faster
 ## one all of it goes as much faster. View-only; real seconds, no RNG.
@@ -28,15 +28,16 @@ static func set_off(piece: Map3DPiece, code: String) -> void:
 	trail.centre = piece.seat.key[0]
 	trail.scale = piece.build.node.transform.basis.get_scale().x
 	for i in piece.build.figs.size():
-		trail.men.append(Map3DPiece.Walker.new(trail.places[__slot(piece, i)], float(piece.seat.key[1]),
+		var slot := slot_for(piece, i)
+		trail.men.append(Map3DPiece.Walker.new(trail.places[slot], float(piece.seat.key[1]) + piece.build.turn_of(slot),
 			Map3DMarchLag.tau(code, i, LookTables.number("map3d_march_lag_min_s"), LookTables.number("map3d_march_lag_max_s"))))
 
 
-## `code`'s men fall in, in the ranks of a regiment before a besieged town, or (not `on`) out into their crowd again: each
-## walks to the place nearest to him. Off the screen, or not yet stood anywhere, they are there at once.
-static func fall_in(piece: Map3DPiece, code: String, on: bool) -> void:
+## `code`'s men fall in, in the ranks of a regiment before a besieged town or on `guard`, or (not `on`) out into their
+## crowd again: each walks to the place nearest to him. Off the screen, or not yet stood anywhere, they are there at once.
+static func fall_in(piece: Map3DPiece, code: String, on: bool, guard := false) -> void:
 	set_off(piece, code)
-	Map3DFormation.draw_up(piece.build, code, on)
+	Map3DFormation.draw_up(piece.build, code, on, guard)
 	if not piece.seat.key.is_empty():
 		piece.seat.key[2] = 0.0  # its ground has another size: it is seated anew
 	if not piece.lag.men.is_empty():
@@ -46,6 +47,9 @@ static func fall_in(piece: Map3DPiece, code: String, on: bool) -> void:
 	for i in piece.build.figs.size():
 		var fig: Node3D = piece.build.figs[i]
 		fig.position = Vector3(piece.build.slots[i].x, fig.position.y, piece.build.slots[i].z)
+		fig.rotation.y = piece.build.turn_of(i)
+	if piece.rally == null:
+		Map3DUnitGuard.set_at_once(piece)
 
 
 ## The yaw of `piece`'s places after this frame (`delta` seconds at `clock` times the pace), from `yaw`
@@ -73,6 +77,11 @@ static func step(piece: Map3DPiece, code: String, delta: float, clock: int, walk
 	if clock <= 0 or delta <= 0.0:
 		return
 	var places := __places(piece)
+	if Map3DUnitGuard.holds(piece):  # some kneel yet: everybody stays where he is until they are up
+		trail.places = places
+		trail.centre = centre
+		lay(piece, height_at)
+		return
 	var game_s := delta * clock
 	var own := own_pace(piece, k)
 	var yaw := float(piece.seat.key[1])
@@ -82,8 +91,8 @@ static func step(piece: Map3DPiece, code: String, delta: float, clock: int, walk
 	var home := not walks
 	for i in trail.men.size():
 		var man := trail.men[i]
-		var slot := __slot(piece, i)
-		follow(man, places[slot], went if trail.retaken else (places[slot] - trail.places[slot]) / game_s, yaw, own, walks, game_s)
+		var slot := slot_for(piece, i)
+		follow(man, places[slot], went if trail.retaken else (places[slot] - trail.places[slot]) / game_s, yaw + piece.build.turn_of(slot), own, walks, game_s)
 		home = home and man.there
 		var stature := float(piece.build.statures[i]) if i < piece.build.statures.size() else 1.0
 		__pace(piece, i, code, man, k * stature, clock, delta)
@@ -114,7 +123,7 @@ static func lay(piece: Map3DPiece, height_at: Callable) -> void:
 ## `man` one frame nearer his place `to`, which moves at `v` (world metres a second) in a unit that is
 ## `marching` or has halted; `own` is his walk's own pace. He makes up what he is off his place in his
 ## own time (`tau`), turning into the way he has to go and covering ground only as far as he faces it.
-## On a place that stands he turns to `yaw`; `there` once he faces so. `moved` is the ground covered.
+## On a place that stands he turns to `yaw`, the way he looks there; `there` once he faces so. `moved` is the ground covered.
 static func follow(man: Map3DPiece.Walker, to: Vector2, v: Vector2, yaw: float, own: float,
 		marching: bool, delta: float) -> void:
 	var steps := maxi(1, ceili(delta / LONGEST_S))
@@ -159,7 +168,7 @@ static func wheel(piece: Map3DPiece, speed: float) -> float:
 
 
 ## The place of man `i` in the crowd (`Lag.slot_of`; his own until the places were taken anew).
-static func __slot(piece: Map3DPiece, i: int) -> int:
+static func slot_for(piece: Map3DPiece, i: int) -> int:
 	return piece.lag.slot_of[i] if not piece.lag.slot_of.is_empty() else i
 
 
@@ -186,9 +195,10 @@ static func __dismiss(piece: Map3DPiece) -> void:
 		return
 	for i in piece.lag.men.size():
 		var fig: Node3D = piece.build.figs[i]
-		var slot: Vector3 = piece.build.slots[__slot(piece, i)]
-		fig.position = Vector3(slot.x, fig.position.y, slot.z)
-		fig.rotation.y = 0.0
+		var slot := slot_for(piece, i)
+		var place: Vector3 = piece.build.slots[slot]
+		fig.position = Vector3(place.x, fig.position.y, place.z)
+		fig.rotation.y = piece.build.turn_of(slot)
 		var anim: AnimationPlayer = piece.build.anims[i]
 		if not anim.has_meta("duel"):
 			anim.speed_scale = 0.0  # his feet have stopped, until the piece's own pace is set again
