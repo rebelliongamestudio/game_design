@@ -100,7 +100,7 @@ var _gestures := WarRoomGestures.new()
 var _hold_size := false
 var _tray: WarTray   # the markers' cells, made at the first lay
 var _tray_nodes := WarTrayNodes.new()
-var _union: Dictionary = {}   # the laid sheet: WarSheets.union of the held cells
+var _union: WarSheets.Sheet = null   # the laid sheet: WarSheets.union of the held cells
 var _space_drag := false   # the left press came with Space held: the drag pans, the plans never see it
 
 
@@ -375,7 +375,7 @@ func lay_sheet(index: int) -> void:
 	if not _chart_built:
 		_chart_built = true
 		__dress_wall(st.repo)
-	st.rect = _union["rect"]
+	st.rect = _union.rect
 	st.table_w = WarRoomTable.width_for(_union)
 	_depth = WarRoomTable.depth_m(st.rect, st.table_w)
 	var relief := __relief_work.take()
@@ -415,7 +415,7 @@ func lay_sheet(index: int) -> void:
 
 ## The sheet a lay of `index` puts on the table: the held cells' union, or that
 ## cell alone when no marker stands on it.
-func __union_for(index: int) -> Dictionary:
+func __union_for(index: int) -> WarSheets.Sheet:
 	return WarSheets.union(st.repo, _tray.held() if _tray.slot_of(index) >= 0 else [index])
 
 
@@ -449,7 +449,7 @@ func swap_to(index: int) -> void:
 	_ensure_tray()
 	_tray.hold(index)
 	_tray_nodes.sync(_tray)
-	if index == st.sheet and sheet_key() == String(WarSheets.union(st.repo, _tray.held()).get("key", "")):
+	if index == st.sheet and sheet_key() == WarSheets.union(st.repo, _tray.held()).key:
 		return
 	sheet_rolling.emit()
 	if st.sheet < 0 or not is_processing():
@@ -520,7 +520,7 @@ func toss_to(index: int) -> void:
 	if slot >= 0:
 		_tray_nodes.toss(slot, index)
 	else:
-		sheet_refused.emit(Msg.make("ui.war.sheet_too_far", {"id": WarSheets.series(st.repo)[index]["id"], "cells": _tray.max_cells}))
+		sheet_refused.emit(Msg.make("ui.war.sheet_too_far", {"id": WarSheets.series(st.repo)[index].id, "cells": _tray.max_cells}))
 
 
 ## An edge arrow toward sheet `sheet` (the lead's neighbour): every marker
@@ -561,14 +561,14 @@ func marker_for(index: int) -> Node3D:
 	return null if _tray == null else _tray_nodes.marker(_tray.slot_of(index))
 
 
-## The laid sheet (WarSheets.union of the held cells), {} before the first lay.
-func laid_sheet() -> Dictionary:
+## The laid sheet (WarSheets.union of the held cells), null before the first lay.
+func laid_sheet() -> WarSheets.Sheet:
 	return _union
 
 
 ## The laid sheet's key (WarSheets.union's): what its ink caches are keyed on.
 func sheet_key() -> String:
-	return String(_union.get("key", ""))
+	return _union.key if _union != null else ""
 
 
 ## The laid sheet's width on the oak (WarRoomTable.width_for).
@@ -595,7 +595,7 @@ func key_pan(delta: float) -> bool:
 func _finish_swap() -> void:
 	if _swap.active():
 		_swap.cancel()
-		if _swap.to != st.sheet or sheet_key() != String(WarSheets.union(st.repo, _tray.held()).get("key", "")):
+		if _swap.to != st.sheet or sheet_key() != WarSheets.union(st.repo, _tray.held()).key:
 			lay_sheet(_swap.to)   # cut before its midpoint
 	_table.scale = Vector3.ONE
 	_pieces.visible = true

@@ -63,7 +63,7 @@ func __draw_lines() -> void:
 func __near(state: GameState, code: String) -> Array:
 	var ok := SupplyLines.mark_ahead(repo, state, code, SupplyLines.eligibility(repo, state, code))
 	return SupplyLines.rear_order(repo, state, code, ok).filter(func(town: String) -> bool:
-		return Msg.is_ok(ok[town]) and SupplyLines.cut_point(repo, state, SupplyLines.road_px(repo, state, code, town)).is_empty())
+		return Msg.is_ok(ok[town]) and SupplyLines.cut_point(repo, state, SupplyLines.road_px(repo, state, code, town)) == null)
 
 
 ## What `town` sends the regiments `of` in a month so that each has its ration.
@@ -178,7 +178,7 @@ func test_the_search_finds_what_asking_every_town_finds() -> void:
 				continue
 			var able := codes.filter(func(code: String) -> bool:
 				return Msg.is_ok(SupplyLines.may_supply(repo, s, code, town)) \
-					and SupplyLines.cut_point(repo, s, SupplyLines.road_px(repo, s, code, town)).is_empty())
+					and SupplyLines.cut_point(repo, s, SupplyLines.road_px(repo, s, code, town)) == null)
 			able.sort_custom(func(a: String, b: String) -> bool:
 				return __road_km(a, town) < __road_km(b, town) if __road_km(a, town) != __road_km(b, town) else a < b)
 			var units := 0
@@ -226,7 +226,7 @@ func __cut(town: String) -> void:
 			moved.x = Burg.px_of(repo, town).x
 			moved.y = Burg.px_of(repo, town).y
 			break
-	assert_false(SupplyLines.cut_point(repo, s, SupplyLines.road_px(repo, s, codes[0], town)).is_empty(), "the road is cut")
+	assert_not_null(SupplyLines.cut_point(repo, s, SupplyLines.road_px(repo, s, codes[0], town)), "the road is cut")
 
 
 func test_one_letter_and_one_order_for_all_of_them() -> void:

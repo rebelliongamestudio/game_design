@@ -13,12 +13,12 @@ static func facts(repo: DataRepository, state: GameState, flow: String) -> Array
 	var said := 0
 	match flow:
 		"workshop":
-			for row: Dictionary in WorkshopSystem.plan(repo, state):
-				out.append(Missive.Audited.new("workshop:%d" % int(row["cell"]),
-					Msg.make("letter.label.audit_workshop", {"manor": int(row["cell"])}), int(row["make"]),
-					int(row["claimed"])))
-				total += int(row["make"])
-				said += int(row["claimed"])
+			for row in WorkshopSystem.plan(repo, state):
+				out.append(Missive.Audited.new("workshop:%d" % row.cell,
+					Msg.make("letter.label.audit_workshop", {"manor": row.cell}), row.make,
+					row.claimed))
+				total += row.make
+				said += row.claimed
 		"supply_line":
 			for month: SupplyRoad.Month in SupplyRoad.months(repo, state):
 				out.append(Missive.Audited.new("supply_line:" + month.code,

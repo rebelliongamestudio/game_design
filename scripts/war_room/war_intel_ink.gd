@@ -13,9 +13,9 @@ static func cache_key(room: WarRoomAnswers, sheet: Variant) -> int:
 
 
 ## The state only words what is said.
-static func strokes(repo: DataRepository, names: NameAnswers, room: WarRoomAnswers, land: LandAnswers, letters: LetterAnswers, sheet: Dictionary,
+static func strokes(repo: DataRepository, names: NameAnswers, room: WarRoomAnswers, land: LandAnswers, letters: LetterAnswers, sheet: WarSheets.Sheet,
 		tex_px: int) -> Dictionary:
-	var r: Rect2 = sheet["rect"]
+	var r: Rect2 = sheet.rect
 	var k := float(tex_px) / r.size.x
 	# the supply lines are not inked: they move with the pieces (WarSupplyFlow)
 	var out := {"couriers": [], "weather": [], "spies": [], "hazards": [], "stripped": [], "armies": []}

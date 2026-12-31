@@ -75,7 +75,7 @@ static func supply_plan(repo: DataRepository, state: GameState) -> Array[SupplyR
 	return memo_value("supply")
 
 
-static func workshop_plan(repo: DataRepository, state: GameState) -> Array:
+static func workshop_plan(repo: DataRepository, state: GameState) -> Array[WorkshopSystem.Works]:
 	if not memo_active():
 		return WorkshopSystem.plan(repo, state)
 	if not memo_has("workshop"):

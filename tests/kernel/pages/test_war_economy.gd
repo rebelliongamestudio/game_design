@@ -104,7 +104,7 @@ func _reachable_town(m: Dictionary) -> String:
 		var b := repo.burgs[code]
 		var at := MapCoords.pack_to_metres(repo, b.at)
 		var node := g.nearest(at)
-		if node != start and int(tree["dist"][node]) > 0 and Vector2(at).distance_to(Vector2(g.nodes[node])) <= reach:
+		if node != start and tree.dist[node] > 0 and Vector2(at).distance_to(Vector2(g.nodes[node])) <= reach:
 			return code
 	return ""
 

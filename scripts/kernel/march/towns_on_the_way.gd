@@ -86,7 +86,7 @@ static func _in_reach(repo: DataRepository, towns: Array, at: Vector2) -> Array[
 ## Whether the realm's town `town` can send its carts to `at`: nobody besieges it, and no enemy stands by the way.
 static func _gives(repo: DataRepository, state: GameState, foes: SupplyLines.Foes, town: String, at: Vector2) -> bool:
 	return not SiegeGround.besieged(repo, state, town) \
-		and SupplyLines.cut_point(repo, state, PackedVector2Array([repo.burgs[town].at, at]), foes).is_empty()
+		and SupplyLines.cut_point(repo, state, PackedVector2Array([repo.burgs[town].at, at]), foes) == null
 
 
 ## town -> the units it keeps back: `way_feed_kept_days` of what the regiments that camp by it and the supply
@@ -121,7 +121,7 @@ static func __draw(repo: DataRepository, state: GameState, town: String, code: S
 		return 0
 	var entry := Regiment.edit_of(state, code)
 	var d := SupplyLines._draw_from_town(repo, state, town, units, entry.provisions)
-	var got := int(d["got"])
+	var got := d.got
 	ArmyStores.add_supplies(entry, got)
 	SupplyLines._count_buy(repo, state, entry.provisions.month, town, d)
 	if got > 0 and got >= ArmyStores.day_bite(ArmyStores.use_today(repo, state, Units.row(repo, code, state), today), state.day):

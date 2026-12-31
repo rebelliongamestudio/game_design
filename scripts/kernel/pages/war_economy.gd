@@ -97,11 +97,11 @@ static func trade_flows(repo: DataRepository) -> Dictionary:
 		for town: String in towns:
 			var gold := roundi(float(pairs[id][town]))
 			var goal := _node_of(repo, g, town, reach, node_of)
-			if gold <= 0 or goal < 0 or goal == start or int(tree["dist"][goal]) < 0:
+			if gold <= 0 or goal < 0 or goal == start or tree.dist[goal] < 0:
 				continue
 			var at := goal
-			while int(tree["prev"][at]) >= 0:
-				var p := int(tree["prev"][at])
+			while tree.prev[at] >= 0:
+				var p := tree.prev[at]
 				var seg := Vector2i(mini(p, at), maxi(p, at))
 				out[seg] = int(out.get(seg, 0)) + gold
 				at = p

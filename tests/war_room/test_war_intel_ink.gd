@@ -12,7 +12,7 @@ func before_each() -> void:
 	state = SuiteData.campaign(repo, 42)
 
 
-func _sheet_of_first_regiment() -> Dictionary:
+func _sheet_of_first_regiment() -> WarSheets.Sheet:
 	var p: Dictionary = WarRoom.pieces(repo, state)[0]
 	return WarSheets.series(repo)[int(p["sheet"])]
 
@@ -33,7 +33,7 @@ func test_supply_lines_are_not_inked_into_the_intel() -> void:
 
 func test_a_spy_still_riding_is_a_courier_and_files_no_report_yet() -> void:
 	var s := _sheet_of_first_regiment()
-	var at: Vector2 = (s["cell"] as Rect2).get_center()
+	var at: Vector2 = s.cell.get_center()
 	CourierSystem.dispatch_spy(repo, state, at)
 	var ink := WarIntelInk.strokes(repo, NameAnswers.of(repo, state), SuiteData.war_room(repo, state), SuiteData.land(repo, state), _letters(), s, 1024)
 	assert_eq((ink["spies"] as Array).size(), 0, "no report until it has come in")
@@ -43,7 +43,7 @@ func test_a_spy_still_riding_is_a_courier_and_files_no_report_yet() -> void:
 
 func test_an_arrived_spy_report_is_a_ring_with_its_estimate() -> void:
 	var s := _sheet_of_first_regiment()
-	var at: Vector2 = (s["cell"] as Rect2).get_center()
+	var at: Vector2 = s.cell.get_center()
 	MissiveLog.add(repo, state, Missive.new("spy", "credible", state.absolute_day(),
 		MapTarget.point(at), "A report", [Missive.Span.new("people", "People", 2800, 3200)]))
 	var ink := WarIntelInk.strokes(repo, NameAnswers.of(repo, state), SuiteData.war_room(repo, state), SuiteData.land(repo, state), _letters(), s, 1024)
@@ -53,7 +53,7 @@ func test_an_arrived_spy_report_is_a_ring_with_its_estimate() -> void:
 
 
 func test_fair_weather_is_not_news() -> void:
-	for s: Dictionary in WarSheets.series(repo):
+	for s in WarSheets.series(repo):
 		for w: Dictionary in WarIntelInk.strokes(repo, NameAnswers.of(repo, state), SuiteData.war_room(repo, state), SuiteData.land(repo, state), _letters(), s, 1024)["weather"]:
 			assert_true(float(w["rain"]) > 0.0 or float(w["snow"]) > 0.0 or float(w["overcast"]) >= 0.5)
 
@@ -75,7 +75,7 @@ func test_the_key_turns_with_land_and_letters_too() -> void:
 
 func test_a_spy_ring_names_its_source() -> void:
 	var s := _sheet_of_first_regiment()
-	var at: Vector2 = (s["cell"] as Rect2).get_center()
+	var at: Vector2 = s.cell.get_center()
 	MissiveLog.add(repo, state, Missive.new("spy", "rumour", state.absolute_day(),
 		MapTarget.point(at), "A report", [Missive.Span.new("people", "People", 2800, 3200)]))
 	var ink := WarIntelInk.strokes(repo, NameAnswers.of(repo, state), SuiteData.war_room(repo, state), SuiteData.land(repo, state), _letters(), s, 1024)
@@ -86,8 +86,8 @@ func test_a_known_hazard_is_hatched_and_named_and_an_unknown_is_not() -> void:
 	var codes: Array = state.force.regiments.keys()
 	codes.sort()
 	var home := Units.position_of(repo, state, Units.row(repo, String(codes[0])))
-	var s: Dictionary = WarSheets.series(repo)[WarSheets.sheet_of(repo, home)]
-	var r: Rect2 = s["rect"]
+	var s := WarSheets.series(repo)[WarSheets.sheet_of(repo, home)]
+	var r: Rect2 = s.rect
 	var cells: Array = []
 	for c: int in repo.cells:
 		if not MapTerrain.is_water(repo.cells[c]) and r.has_point(MapCoords.cell_center(repo, repo.cells[c])):
@@ -101,17 +101,17 @@ func test_a_known_hazard_is_hatched_and_named_and_an_unknown_is_not() -> void:
 	assert_gt((mine[0]["lines"] as Array).size(), 0, "hatched")
 	assert_gt((mine[0]["edges"] as Array).size(), 0, "outlined")
 	assert_eq(String(mine[0]["ink"]), "water")
-	var before := WarIntelInk.cache_key(SuiteData.war_room(repo, state), int(s["index"]))
+	var before := WarIntelInk.cache_key(SuiteData.war_room(repo, state), s.index)
 	Hazards.end_now(state, "hz")
-	assert_ne(WarIntelInk.cache_key(SuiteData.war_room(repo, state), int(s["index"])), before, "an ending redraws the layer")
+	assert_ne(WarIntelInk.cache_key(SuiteData.war_room(repo, state), s.index), before, "an ending redraws the layer")
 
 
 func test_a_hazards_name_sits_inside_one_of_its_cells_and_on_the_sheet() -> void:
 	var codes: Array = state.force.regiments.keys()
 	codes.sort()
 	var home := Units.position_of(repo, state, Units.row(repo, String(codes[0])))
-	var s: Dictionary = WarSheets.series(repo)[WarSheets.sheet_of(repo, home)]
-	var r: Rect2 = s["rect"]
+	var s := WarSheets.series(repo)[WarSheets.sheet_of(repo, home)]
+	var r: Rect2 = s.rect
 	# two land cells at opposite corners of the sheet: their mean lies between them, in neither
 	var land: Array = []
 	for c: int in repo.cells:

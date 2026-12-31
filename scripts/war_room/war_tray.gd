@@ -29,8 +29,8 @@ func _init(p_slots: int = 1, p_max_cells: int = 4, cells: Dictionary = {}) -> vo
 ## over the pack's sheets.
 static func of(repo: DataRepository, slots: int) -> WarTray:
 	var cells: Dictionary = {}
-	for s: Dictionary in WarSheets.series(repo):
-		cells[int(s["index"])] = Vector2i(int(s["col"]), int(s["row"]))
+	for s in WarSheets.series(repo):
+		cells[s.index] = Vector2i(s.col, s.row)
 	var most := maxi(1, int(LookTables.number("war_tray_max")))
 	return WarTray.new(clampi(slots, 1, most), most, cells)
 

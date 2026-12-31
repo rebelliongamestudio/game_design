@@ -12,15 +12,15 @@ extends RefCounted
 static func workshops(repo: DataRepository, state: GameState, id: String, inward: bool) -> Array[LedgerLink.Reading]:
 	var rows := LedgerResolvers.workshop_plan(repo, state)
 	var out: Array[LedgerLink.Reading] = []
-	for row: Dictionary in rows:
-		var wid := "workshop:%d" % int(row["cell"])
+	for row in rows:
+		var wid := "workshop:%d" % row.cell
 		if id != wid:
 			continue
 		if inward:
-			out.append(LedgerLink.Reading.between("type:civil_goods", wid, int(row["take"]), "gold").of_goods("civil").as_cost())
+			out.append(LedgerLink.Reading.between("type:civil_goods", wid, row.take, "gold").of_goods("civil").as_cost())
 		else:
-			out.append(LedgerLink.Reading.between(wid, "type:strategic_goods", int(row["make"]), "gold").of_goods("strategic") \
-				.claimed([_governor_says(repo, state, "workshop", int(row["claimed"]), "strategic")]))
+			out.append(LedgerLink.Reading.between(wid, "type:strategic_goods", row.make, "gold").of_goods("strategic") \
+				.claimed([_governor_says(repo, state, "workshop", row.claimed, "strategic")]))
 	return out
 
 

@@ -412,7 +412,7 @@ func test_the_huds_marks_are_put_away_while_the_board_holds_the_camera() -> void
 	var code := String(p["code"])
 	view.aim.aiming = true
 	view.aim.code = code
-	view.aim.dest = (WarSheets.series(repo)[int(p["sheet"])]["rect"] as Rect2).get_center()
+	view.aim.dest = WarSheets.series(repo)[int(p["sheet"])].rect.get_center()
 	view.select(code)
 	var hud := view.get_node("%Hud") as WarHud
 	# a selected piece glows on the table itself (no HUD ring): a lit town is the HUD's mark here

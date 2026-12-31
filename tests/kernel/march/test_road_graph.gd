@@ -37,15 +37,15 @@ func test_the_fastest_route_and_its_cost_by_hand() -> void:
 	var tree := g.shortest(a)
 	# road 10 km at 1000‰: 10,000 m -> 10,000 clear-road metres x 1000 units
 	# trail 10 km at 500‰: 20,000 clear-road metres x 1000 units
-	assert_eq(int(tree["dist"][b]), 10_000_000 + 20_000_000)
+	assert_eq(tree.dist[b], 10_000_000 + 20_000_000)
 	assert_eq(g.route(tree, b), [[10000, 0, "road"], [10000, 10000, "trail"]])
 
 
 func test_a_separate_network_is_unreached() -> void:
 	var g := RoadGraph._build(repo, _routes())
 	var tree := g.shortest(g.nearest(Vector2i(0, 0)))
-	assert_eq(int(tree["dist"][g.nearest(Vector2i(110000, 100000))]), -1)
-	assert_ne(g.nearest(Vector2i(110000, 100000), tree["dist"]), g.nearest(Vector2i(110000, 100000)),
+	assert_eq(tree.dist[g.nearest(Vector2i(110000, 100000))], -1)
+	assert_ne(g.nearest(Vector2i(110000, 100000), tree.dist), g.nearest(Vector2i(110000, 100000)),
 		"among the reached, the nearest is on the capital's own network")
 
 
@@ -57,8 +57,8 @@ func test_a_start_s_tree_is_run_once_and_kept() -> void:
 	var runs := g.dijkstra_runs
 	var b := g.shortest(0)
 	assert_eq(g.dijkstra_runs, runs, "asked again, not run again")
-	assert_eq(b["dist"], a["dist"])
-	assert_eq(b["prev"], a["prev"])
+	assert_eq(b.dist, a.dist)
+	assert_eq(b.prev, a.prev)
 	g.shortest(1)
 	assert_eq(g.dijkstra_runs, runs + 1, "another start is its own tree")
 
@@ -75,7 +75,7 @@ func test_the_capital_reaches_nearly_the_whole_pack() -> void:
 	var cap := fresh.burgs[fresh.kingdoms[fresh.resolve_realm("player_realm")].capital_burg]
 	var tree := g.shortest(g.nearest(MapCoords.pack_to_metres(fresh, cap.at)))
 	var reached := 0
-	for d: int in tree["dist"]:
+	for d: int in tree.dist:
 		if d >= 0:
 			reached += 1
 	assert_gt(float(reached) / float(g.nodes.size()), 0.95, "97% of nodes are one component (2026-09-27)")
@@ -114,7 +114,7 @@ func test_a_river_joins_at_a_snapped_vertex_and_is_a_route() -> void:
 	var a := g.nearest(Vector2i(0, 0))
 	var b := g.nearest(Vector2i(20000, 10000))
 	var tree := g.shortest(a)
-	assert_eq(int(tree["dist"][b]), 10_000_000 + 25_000_000)
+	assert_eq(tree.dist[b], 10_000_000 + 25_000_000)
 	assert_eq(g.route(tree, b), [[10000, 0, "road"], [10000, 10000, "river"], [20000, 10000, "river"]])
 	assert_eq(RoadGraph._build(repo, _river_routes()).nodes.size(), 3, "without rivers")
 
@@ -131,7 +131,7 @@ func test_a_road_over_a_scarp_goes_round() -> void:
 	assert_eq(int(e[1]), 7212)
 	assert_eq(String(e[2]), "road")
 	var tree := g.shortest(0)
-	assert_eq(int(tree["dist"][1]), 28_848_000)
+	assert_eq(tree.dist[1], 28_848_000)
 	assert_eq(g.route(tree, 1), [[4500, 4500, "offroad"], [7500, 2500, "offroad"]])
 	assert_eq(g.route(g.shortest(1), 0), [[4500, 4500, "offroad"], [1500, 2500, "offroad"]])
 
@@ -147,7 +147,7 @@ func test_no_way_round_keeps_the_drawn_edge() -> void:
 	var g := RoadGraph._build(repo, routes, {}, grid)
 	var tree := g.shortest(0)
 	assert_eq(int(g.edges[0][0][1]), 6000)
-	assert_eq(int(tree["dist"][1]), 6_000_000)
+	assert_eq(tree.dist[1], 6_000_000)
 	assert_eq(g.route(tree, 1), [[7500, 2500, "road"]])
 
 
@@ -193,7 +193,7 @@ func test_the_real_pack_courier_network() -> void:
 	var reached := 0
 	var river_only := g.nodes.size() - plain.nodes.size()
 	for id in range(plain.nodes.size(), g.nodes.size()):
-		if int(tree["dist"][id]) >= 0:
+		if tree.dist[id] >= 0:
 			reached += 1
 	gut.p("river-only nodes reached from the capital: %d of %d" % [reached, river_only])
 	# some headwaters never touch a road or trail (the same with no detours at all)
@@ -213,7 +213,7 @@ func test_the_nearest_node_is_the_one_a_scan_of_them_all_finds() -> void:
 	var g := RoadGraph.of_pack(SuiteData.repo())
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 5
-	var cut: Array = g.shortest(0)["dist"].duplicate()
+	var cut: Array = g.shortest(0).dist.duplicate()
 	for id in cut.size():
 		if id % 50 != 0:
 			cut[id] = -1   # few nodes reached: the search goes far out

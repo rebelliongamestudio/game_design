@@ -25,15 +25,15 @@ func before_each() -> void:
 func _town_sheet() -> int:
 	var best := 0
 	var most := -1
-	for s: Dictionary in WarSheets.series(repo):
+	for s in WarSheets.series(repo):
 		var n := 0
 		for code: String in repo.burgs:
 			var b := repo.burgs[code]
-			if (s["rect"] as Rect2).grow(-(s["rect"] as Rect2).size.x * 0.15).has_point(b.at):
+			if s.rect.grow(-s.rect.size.x * 0.15).has_point(b.at):
 				n += 1
 		if n > most:
 			most = n
-			best = int(s["index"])
+			best = s.index
 	return best
 
 
@@ -199,7 +199,7 @@ func _hover(at: Vector2) -> void:
 
 
 func _open_ground() -> Vector2:
-	var r: Rect2 = WarSheets.series(repo)[0]["cell"]
+	var r: Rect2 = WarSheets.series(repo)[0].cell
 	var at: Vector2 = view.screen_pos_of_px(r.get_center())
 	if view.piece_under(at) != "":
 		at += Vector2(40, 40)

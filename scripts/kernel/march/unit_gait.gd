@@ -51,26 +51,27 @@ static func _refresh(repo: DataRepository, state: GameState, code: String, entry
 	# The reason to run first, the commander second: whether he runs walks the whole personnel
 	# ledger (MilitaryCommanders.eligible_for_unit), and this is asked of every marching unit
 	# twice a tactical substep, nearly always with no reason to run at all.
-	var run := {}
+	var run: Regiment.Gait = null
 	if entry.tie.disengaging == 1:
-		run = {"mode": "run", "reason": "withdrawal", "until": "march_end"}
+		run = Regiment.Gait.to_run("withdrawal", "march_end")
 	elif BattleTaskSystem.pursuing(repo, state, code):
-		run = {"mode": "run", "reason": "pursuit", "until": "task_end"}
+		run = Regiment.Gait.to_run("pursuit", "task_end")
 	else:
 		for battle: Battle in Battle.all(state):
 			if _joins(repo, state, code, entry, battle):
-				run = {"mode": "run", "reason": "join_battle", "until": "battle_over",
-					"battle_id": battle.id}
+				run = Regiment.Gait.to_run("join_battle", "battle_over")
+				run.battle_id = battle.id
+				run.keep("battle_id")
 				break
-		if run.is_empty():
+		if run == null:
 			var town := _key_point(repo, state, code, entry)
 			if town != "":
-				run = {"mode": "run", "reason": "key_point", "until": "town_clear", "town": town}
-	if not run.is_empty() and _commander_runs(repo, state, code):
-		var chosen := Regiment.Gait.new()
-		chosen.read(run)
+				run = Regiment.Gait.to_run("key_point", "town_clear")
+				run.town = town
+				run.keep("town")
+	if run != null and _commander_runs(repo, state, code):
 		entry.touch()
-		entry.gait = chosen
+		entry.gait = run
 
 
 ## A received march into a known town contested by a current filed observation.

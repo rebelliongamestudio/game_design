@@ -6,7 +6,7 @@ const SuiteData := preload("res://tests/suite_data.gd")
 
 var repo: DataRepository
 var state: GameState
-var sheet: Dictionary
+var sheet: WarSheets.Sheet
 const TEX := 1400   # 1 texture px per table mm on a 1.4 m table
 
 
@@ -17,12 +17,12 @@ func before_each() -> void:
 
 
 func _mid() -> Vector2:
-	var r: Rect2 = sheet["rect"]
+	var r: Rect2 = sheet.rect
 	return r.get_center()
 
 
 func _k() -> float:
-	return float(TEX) / (sheet["rect"] as Rect2).size.x
+	return float(TEX) / sheet.rect.size.x
 
 
 func test_nothing_drawn_draws_nothing() -> void:
@@ -31,7 +31,7 @@ func test_nothing_drawn_draws_nothing() -> void:
 
 
 func test_an_arrow_is_crayon_in_this_sheets_px_widths_in_mm() -> void:
-	var r: Rect2 = sheet["rect"]
+	var r: Rect2 = sheet.rect
 	var a := _mid() - Vector2(r.size.x * 0.2, 0)
 	var b := _mid() + Vector2(r.size.x * 0.2, 0)
 	WarPlans.edit_of(state).draw(repo, "arrow", "blue", PackedVector2Array([a, b]), 0.0, "")
@@ -97,7 +97,7 @@ func __drawn(ctrl: PackedVector2Array) -> Array[WarPlanInk.Fill]:
 
 
 func test_a_front_has_its_line_and_its_teeth_and_flips() -> void:
-	var r: Rect2 = sheet["rect"]
+	var r: Rect2 = sheet.rect
 	var a := _mid()
 	var b := _mid() + Vector2(r.size.x * 0.1, 0)
 	var id := WarPlans.edit_of(state).draw(repo, "front", "red", PackedVector2Array([a, b]), 0.0, "")
@@ -114,7 +114,7 @@ func test_a_front_has_its_line_and_its_teeth_and_flips() -> void:
 
 
 func test_a_phase_line_is_pen_named_at_both_ends_and_an_objective_once() -> void:
-	var r: Rect2 = sheet["rect"]
+	var r: Rect2 = sheet.rect
 	WarPlans.edit_of(state).draw(repo, "phase", "ink", PackedVector2Array([_mid(), _mid() + Vector2(0, r.size.y * 0.2)]), 0.0, "Line I")
 	WarPlans.edit_of(state).draw(repo, "objective", "ink", PackedVector2Array([_mid()]), r.size.x * 0.03, "Obj. A")
 	var ink := WarPlanInk.strokes(repo, state.orders.war_plans, sheet, TEX, 1.4)
@@ -126,14 +126,14 @@ func test_a_phase_line_is_pen_named_at_both_ends_and_an_objective_once() -> void
 
 
 func test_a_crossing_stroke_shows_on_both_sheets() -> void:
-	var all: Array = WarSheets.series(repo)
-	var other := {}
-	for s: Dictionary in all:
-		if (s["rect"] as Rect2).position.y == (sheet["rect"] as Rect2).position.y and s != sheet:
+	var all := WarSheets.series(repo)
+	var other: WarSheets.Sheet = null
+	for s in all:
+		if s.rect.position.y == sheet.rect.position.y and s != sheet:
 			other = s
 			break
-	assert_false(other.is_empty(), "a neighbour on the same row")
-	var a := (sheet["rect"] as Rect2).get_center()
+	assert_not_null(other, "a neighbour on the same row")
+	var a := sheet.rect.get_center()
 	var b := (other["rect"] as Rect2).get_center()
 	WarPlans.edit_of(state).draw(repo, "arrow", "red", PackedVector2Array([a, b]), 0.0, "")
 	assert_eq(WarPlanInk.strokes(repo, state.orders.war_plans, sheet, TEX, 1.4).crayon.size(), 2)

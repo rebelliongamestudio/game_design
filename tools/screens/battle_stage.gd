@@ -277,7 +277,7 @@ static func stage_crown_siege(session: Session, laid: bool, works := "walls") ->
 	else:
 		# on the town's own sheet of the WAR ROOM, so that one arrow reaches from the one to the other
 		var town_px: Vector2 = data.burgs[siege.town].at
-		var sheet: Rect2 = WarSheets.series(data)[WarSheets.sheet_of(data, town_px)]["rect"]
+		var sheet: Rect2 = WarSheets.series(data)[WarSheets.sheet_of(data, town_px)].rect
 		Play.place(data, siege.state, siege.near, Play.town_m(data, siege.town) \
 			+ Vector2i((sheet.get_center() - town_px).normalized() * 26000.0), ArmySystem.ORDER_GARRISON)
 	session.run(&"adopt_state", [siege.state])

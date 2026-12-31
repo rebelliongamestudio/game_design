@@ -60,39 +60,56 @@ static func skim_of(repo: DataRepository, c: Character) -> int:
 	return 0
 
 
-static func factors(repo: DataRepository, state: GameState, flow: String) -> Dictionary:
+## How a flow runs under the one who governs it.
+class Run:
+	var governor := ""        ## "" when nobody does
+	var skill := 0
+	var opinion := 0          ## his, of the king
+	var efficiency := 0       ## permille
+	## His opinion costs the flow something: a man whose skill runs past the ceiling can sulk and still run it in full.
+	var held_back := false
+	var skim := 0             ## permille of what the flow makes, into his own purse
+	var reasons: Array[Dictionary] = []   ## of the efficiency, messages
+
+
+static func factors(repo: DataRepository, state: GameState, flow: String) -> Run:
 	var rule: GovernedFlow = repo.ledger_governance.get(flow)
 	var lo := rule.min_permille if rule != null else 1000
 	var hi := rule.max_permille if rule != null else 1000
 	var gid := governor_of(repo, state, flow)
+	var out := Run.new()
 	if gid == "":
-		return {"governor": "", "skill": 0, "opinion": 0, "efficiency": lo, "held_back": false, "skim": 0,
-			"reasons": [Msg.make("ledger.governance.no_governor")]}
+		out.efficiency = lo
+		out.reasons = [Msg.make("ledger.governance.no_governor")]
+		return out
 	var c: Character = state.people.characters[gid]
 	var skill := int(c.skills.get(rule.skill, 0))
 	var by_skill := (skill - rule.skill_mid) * rule.skill_step_permille
-	var reasons: Array = [Msg.make("ledger.governance.skill", {"skill": skill, "delta_signed": by_skill})]
+	out.reasons = [Msg.make("ledger.governance.skill", {"skill": skill, "delta_signed": by_skill})]
 	var eff := rule.base_permille + by_skill
 	var coop := int(repo.bal("gov_opinion_cooperate"))
 	var willing := clampi(eff, lo, hi)
 	if c.opinion < coop:
 		var cut := (coop - c.opinion) * int(repo.bal("gov_opinion_step_permille"))
 		eff -= cut
-		reasons.append(Msg.make("ledger.governance.opinion", {"opinion": c.opinion, "cut": cut}))
-	# held_back: his opinion actually costs the flow something (a man whose
-	# skill runs past the ceiling can sulk and still run it in full)
-	return {"governor": gid, "skill": skill, "opinion": c.opinion, "efficiency": clampi(eff, lo, hi),
-		"held_back": clampi(eff, lo, hi) < willing, "skim": skim_of(repo, c), "reasons": reasons}
+		out.reasons.append(Msg.make("ledger.governance.opinion", {"opinion": c.opinion, "cut": cut}))
+	out.governor = gid
+	out.skill = skill
+	out.opinion = c.opinion
+	out.efficiency = clampi(eff, lo, hi)
+	out.held_back = out.efficiency < willing
+	out.skim = skim_of(repo, c)
+	return out
 
 
 ## A settled month's skim into each governor's own purse on THAT flow
-## (RealmData.skims, whole gold): every plan row
-## carrying `governor` and `skimmed` (the workshops', the supply lines').
+## (RealmData.skims, whole gold): of every row of a plan its
+## `governor` and what he `skimmed` (the workshops', the supply lines', the trade routes').
 ## Nobody governs "", and a zero skim leaves no entry.
 static func add_skims(state: GameState, rows: Array, flow: String) -> void:
-	for row: Dictionary in rows:
-		var gid := String(row.get("governor", ""))
-		var amount := int(row.get("skimmed", 0))
+	for row: Variant in rows:
+		var gid := String(row["governor"])
+		var amount := int(row["skimmed"])
 		if gid == "" or amount <= 0:
 			continue
 		state.realm.skims_of(gid).by_flow[flow] = skimmed_on(state, gid, flow) + amount

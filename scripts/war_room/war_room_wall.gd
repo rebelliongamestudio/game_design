@@ -161,7 +161,7 @@ static func lay_arrows(parent: Node3D, repo: DataRepository, tray: WarTray, lead
 		var moved := tray.shifted(tray.cell_of(to) - tray.cell_of(lead))
 		if moved.is_empty():
 			continue
-		var a := _label("%s %s" % [SIDES[side], WarSheets.union(repo, moved)["id"]], font, LookTables.all().war_palette["ink"],
+		var a := _label("%s %s" % [SIDES[side], WarSheets.union(repo, moved).id], font, LookTables.all().war_palette["ink"],
 			places[side], int(LookTables.number("war_arrow_font_px")), LookTables.number("war_arrow_pixel_m"), true)
 		a.set_meta("sheet", to)
 		parent.add_child(a)

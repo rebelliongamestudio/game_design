@@ -75,9 +75,9 @@ func test_a_workshops_make_is_stored_in_its_own_town() -> void:
 	s.realm.lord_civil = float(int(repo.bal("workshop_capacity_gold")) * 3)
 	var town := TownStores.town_of_cell(repo, s, cell)
 	var made := 0
-	for row: Dictionary in WorkshopSystem.plan(repo, s):
-		if int(row["cell"]) == cell:
-			made = int(row["make"])
+	for row in WorkshopSystem.plan(repo, s):
+		if row.cell == cell:
+			made = row.make
 	assert_gt(made, 0, "the workshop makes something")
 	var before := TownStores.stock_of(s, town).lord
 	var depot_before := TownStores.stock_of(s, TownStores.depot(repo, s)).lord

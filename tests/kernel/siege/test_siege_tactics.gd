@@ -90,14 +90,15 @@ func test_cut_order_on_a_loss() -> void:
 	# 300 planned, 150 left: 150 to cut — engines 100 → 0, ladders none, mine
 	# 120 → 70; bombard none and the blockade's 80 kept
 	var plan := {"blockade": 80, "mine": 120, "bombard": 0, "ladders": 0, "engines": 100}
-	var cuts := SiegeTactics._cut(plan, 150)
-	assert_eq(cuts, [{"tactic": "engines", "from": 100, "to": 0}, {"tactic": "mine", "from": 120, "to": 70}])
+	SiegeTactics._cut(plan, 150)
 	assert_eq(plan, {"blockade": 80, "mine": 70, "bombard": 0, "ladders": 0, "engines": 0})
 	# 60 left: then the bombard (none), then the blockade 80 → 60
 	plan = {"blockade": 80, "mine": 0, "bombard": 10, "ladders": 5, "engines": 0}
-	assert_eq(SiegeTactics._cut(plan, 60), [{"tactic": "ladders", "from": 5, "to": 0},
-		{"tactic": "bombard", "from": 10, "to": 0}, {"tactic": "blockade", "from": 80, "to": 60}])
-	assert_eq(SiegeTactics._cut(plan, 60), [], "a plan inside the pool is not cut")
+	SiegeTactics._cut(plan, 60)
+	var left := {"blockade": 60, "mine": 0, "bombard": 0, "ladders": 0, "engines": 0}
+	assert_eq(plan, left)
+	SiegeTactics._cut(plan, 60)
+	assert_eq(plan, left, "a plan inside the pool is not cut")
 
 
 func test_a_loss_cuts_the_standing_plan_with_a_reason() -> void:

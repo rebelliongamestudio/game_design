@@ -187,12 +187,12 @@ static func _factors_line(repo: DataRepository, state: GameState, flow: String) 
 static func factors_text(repo: DataRepository, state: GameState, flow: String) -> Dictionary:
 	var f := Governance.factors(repo, state, flow)
 	@warning_ignore("integer_division")  # whole percent from per-mille
-	var pct := int(f["efficiency"]) / 10
-	if String(f["governor"]) == "":
+	var pct := f.efficiency / 10
+	if f.governor == "":
 		return Msg.make("ledger.card.ungoverned", {"pct": pct})
-	if bool(f["held_back"]):
-		return Msg.make("ledger.card.runs_held_back", {"pct": pct, "skill": int(f["skill"]), "opinion": int(f["opinion"])})
-	return Msg.make("ledger.card.runs_at", {"pct": pct, "skill": int(f["skill"])})
+	if f.held_back:
+		return Msg.make("ledger.card.runs_held_back", {"pct": pct, "skill": f.skill, "opinion": f.opinion})
+	return Msg.make("ledger.card.runs_at", {"pct": pct, "skill": f.skill})
 
 
 ## The flow a `governs` link ties its governor to ("workshop",

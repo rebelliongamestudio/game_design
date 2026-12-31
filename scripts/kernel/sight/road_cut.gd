@@ -50,9 +50,9 @@ static func of(repo: DataRepository, state: GameState, code: String, today: Toda
 	var route := SupplyRoad.route_px(repo, state, code)
 	out.__road = route
 	var siege := SupplyLines.siege_cut(repo, state, code, route)
-	if not siege.is_empty():   # the king's own town is besieged: he knows by whom
-		out.at = siege["at"]
-		out.__add("", siege["host"], "")
+	if siege != null:   # the king's own town is besieged: he knows by whom
+		out.at = siege.at
+		out.__add("", siege.host, "")
 		return out
 	if today == null:
 		today = Today.of(repo, state)

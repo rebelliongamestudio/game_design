@@ -147,7 +147,7 @@ func _show_tool() -> void:
 # --- menus -------------------------------------------------------------------
 
 func _open_ground_menu(pack: Vector2, at: Vector2) -> void:
-	var sheet := String(_view.laid_sheet().get("id", ""))
+	var sheet := _view.laid_sheet().id if _view.laid_sheet() != null else ""
 	_for = {"what": "ground", "pack": pack, "at": at}
 	_menu.clear()
 	_menu.add_item(Words.say(session.kernel.names, "ui.war.plan.place_enemy"), PLACE)

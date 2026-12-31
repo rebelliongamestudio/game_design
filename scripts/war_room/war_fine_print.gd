@@ -22,8 +22,8 @@ static func works_note(repo: DataRepository, w: Dictionary) -> String:
 		names.append(GoodKind.label_of(repo, String(g["good"])))
 	return Words.say(NameAnswers.of_the_tables(repo), "ui.war.works_note", {"items_lower": names})
 
-static func strokes(repo: DataRepository, land: LandAnswers, sheet: Dictionary, tex_px: int, bake: WarBake) -> Dictionary:
-	var r: Rect2 = sheet["rect"]
+static func strokes(repo: DataRepository, land: LandAnswers, sheet: WarSheets.Sheet, tex_px: int, bake: WarBake) -> Dictionary:
+	var r: Rect2 = sheet.rect
 	var k := float(tex_px) / r.size.x
 	var ink := WarSheetInk.strokes(repo, land, sheet, tex_px)
 	var taken: Array = []   # Rect2 boxes, ink px: the names already on the sheet
@@ -35,7 +35,7 @@ static func strokes(repo: DataRepository, land: LandAnswers, sheet: Dictionary, 
 	var note_px := LookTables.number("war_fine_note_px")
 	var char_w := LookTables.number("war_ink_char_w")
 	var name_tier := int(LookTables.number("war_union_label_min_tier")) \
-		if int(sheet.get("cols", 1)) * int(sheet.get("rows", 1)) > 1 else 0
+		if sheet.cols * sheet.rows > 1 else 0
 	var codes: Array = repo.burgs.keys()
 	codes.sort()
 	for code: String in codes:

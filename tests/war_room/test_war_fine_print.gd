@@ -42,10 +42,10 @@ func test_flat_ground_has_no_figures() -> void:
 
 
 func test_a_town_note_says_size_works_souls_and_height() -> void:
-	var sheet: Dictionary = WarSheets.series(repo)[WarSheets.sheet_of(repo, Units.position_of(repo, state,
+	var sheet := WarSheets.series(repo)[WarSheets.sheet_of(repo, Units.position_of(repo, state,
 		Units.row(repo, Units.regiments_of(repo, repo.resolve_realm("player_realm"), state)[0]["regiment_code"])))]
 	var fine := WarFinePrint.strokes(repo, SuiteData.land(repo, state), sheet, int(LookTables.number("war_sheet_texture_px")), null)
-	var r: Rect2 = sheet["rect"]
+	var r: Rect2 = sheet.rect
 	var expected: Array = []
 	for code: String in repo.burgs:
 		var b := repo.burgs[code]
@@ -62,7 +62,7 @@ func test_a_town_note_says_size_works_souls_and_height() -> void:
 
 
 func test_route_names_are_never_upside_down() -> void:
-	for s: Dictionary in WarSheets.series(repo):
+	for s in WarSheets.series(repo):
 		var fine := WarFinePrint.strokes(repo, SuiteData.land(repo, state), s, int(LookTables.number("war_sheet_texture_px")), null)
 		for rt: Dictionary in fine["routes"]:
 			assert_between(float(rt["angle"]), -PI * 0.5 - 0.001, PI * 0.5 + 0.001, String(rt["text"]))
@@ -72,8 +72,8 @@ func test_route_names_are_never_upside_down() -> void:
 
 
 func test_fine_boxes_never_touch_a_town_name() -> void:
-	for s: Dictionary in WarSheets.series(repo).slice(0, 12):
-		var k := float(int(LookTables.number("war_sheet_texture_px"))) / (s["rect"] as Rect2).size.x
+	for s: WarSheets.Sheet in WarSheets.series(repo).slice(0, 12):
+		var k := float(int(LookTables.number("war_sheet_texture_px"))) / s.rect.size.x
 		var ink := WarSheetInk.strokes(repo, SuiteData.land(repo, state), s, int(LookTables.number("war_sheet_texture_px")))
 		var fine := WarFinePrint.strokes(repo, SuiteData.land(repo, state), s, int(LookTables.number("war_sheet_texture_px")), null)
 		var towns: Array = (ink["towns"] as Array).map(func(t: Dictionary) -> Rect2: return WarSheetInk.town_label_box(t))
@@ -96,7 +96,7 @@ func test_contour_figures_keep_off_the_roads_trails_and_rivers() -> void:
 	for r: Unit in Units.regiments_of(repo, repo.resolve_realm("player_realm"), state):
 		sheets[WarSheets.sheet_of(repo, Units.position_of(repo, state, r))] = true
 	for si: int in sheets:
-		var s: Dictionary = WarSheets.series(repo)[si]
+		var s := WarSheets.series(repo)[si]
 		var ink := WarSheetInk.strokes(repo, SuiteData.land(repo, state), s, tex)
 		var lines: Array = (ink["roads"] as Array) + (ink["trails"] as Array)
 		for rv: Dictionary in ink["rivers"]:
@@ -106,7 +106,7 @@ func test_contour_figures_keep_off_the_roads_trails_and_rivers() -> void:
 			for poly: PackedVector2Array in lines:
 				for i in poly.size() - 1:
 					var near := Geometry2D.get_closest_point_to_segment(f["at"], poly[i], poly[i + 1])
-					assert_gt((f["at"] as Vector2).distance_to(near), clear, "a figure sits on a line on %s" % s["id"])
+					assert_gt((f["at"] as Vector2).distance_to(near), clear, "a figure sits on a line on %s" % s.id)
 	assert_gt(checked, 0, "some sheet has figures")
 
 
@@ -114,8 +114,8 @@ func test_fine_marks_and_the_names_of_sheet_marks_are_fine_print() -> void:
 	var tex := int(LookTables.number("war_sheet_texture_px"))
 	var found_fine := false
 	var found_name := false
-	for s: Dictionary in WarSheets.series(repo):
-		var r: Rect2 = s["rect"]
+	for s in WarSheets.series(repo):
+		var r: Rect2 = s.rect
 		var fine := WarFinePrint.strokes(repo, SuiteData.land(repo, state), s, tex, null)
 		var labels: Array = (fine["places"] as Array).map(func(p: Dictionary) -> String: return String(p["label"]))
 		for m: Dictionary in MarkLook.inked(repo, ""):
@@ -145,13 +145,13 @@ func test_a_works_town_says_what_it_makes_under_its_note() -> void:
 	var expected := "works: " + ", ".join(names)   # the slip's own list
 	assert_eq(WarFinePrint.works_note(repo, w), expected)
 	var b := repo.burgs[code]
-	var sheet: Dictionary = WarSheets.series(repo)[WarSheets.sheet_of(repo, b.at)]
+	var sheet := WarSheets.series(repo)[WarSheets.sheet_of(repo, b.at)]
 	var fine := WarFinePrint.strokes(repo, SuiteData.land(repo, state), sheet, int(LookTables.number("war_sheet_texture_px")), null)
 	var texts: Array = (fine["notes"] as Array).map(func(n: Dictionary) -> String: return String(n["text"]))
 	var works_here := 0
 	for c: String in works:
 		var wb := repo.burgs[c]
-		if (sheet["rect"] as Rect2).has_point(wb.at):
+		if sheet.rect.has_point(wb.at):
 			works_here += 1
 	assert_gt(texts.filter(func(t: String) -> bool: return t.begins_with("works: ")).size(), 0, "of %d works here" % works_here)
 
@@ -159,7 +159,7 @@ func test_a_works_town_says_what_it_makes_under_its_note() -> void:
 func test_town_notes_appear_under_their_names() -> void:
 	# the note sits below its town's own box, never counted against it
 	var shown := 0
-	for s: Dictionary in WarSheets.series(repo).slice(0, 200):
+	for s in WarSheets.series(repo).slice(0, 200):
 		var fine := WarFinePrint.strokes(repo, SuiteData.land(repo, state), s, int(LookTables.number("war_sheet_texture_px")), null)
 		shown += (fine["notes"] as Array).filter(func(n: Dictionary) -> bool: return String(n["text"]).contains(" souls · ")).size()
 	assert_gt(shown, 0)

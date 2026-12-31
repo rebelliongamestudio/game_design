@@ -245,14 +245,13 @@ static func __answer(repo: DataRepository, state: GameState, id: String, choice:
 				about["dead"] = __bury(repo, state, id)
 				rec = state.siege.siege_to_write(id)
 				rec._set_mine(0)
-	rec._add_lines([Siege.Line.of_tunnel(state.absolute_day(), kind, Msg.make(__told(kind), about))])
+	rec._add_lines([Siege.Line.of_tunnel(state.absolute_day(), kind, Msg.make(__TOLD[kind], about))])
 
 
 ## What a line of a mine's danger says.
-static func __told(kind: String) -> String:
-	return {"tunnel_shored": "siege.history.tunnel_shored", "tunnel_rerouted": "siege.history.tunnel_rerouted",
+const __TOLD := {"tunnel_shored": "siege.history.tunnel_shored", "tunnel_rerouted": "siege.history.tunnel_rerouted",
 		"tunnel_held": "siege.history.tunnel_held", "tunnel_stopped": "siege.history.tunnel_stopped",
-		COLLAPSED: "siege.history.tunnel_collapsed"}[kind]
+		COLLAPSED: "siege.history.tunnel_collapsed"}
 
 
 static func __pay_shoring(repo: DataRepository, state: GameState, rec: Siege, row: BattleChoice) -> void:

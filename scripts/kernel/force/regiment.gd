@@ -287,6 +287,13 @@ class Gait:
 	var battle_id := 0
 	var town := ""
 
+	static func to_run(p_reason: String, p_until: String) -> Gait:
+		var out := Gait.new()
+		out.mode = "run"
+		out.reason = p_reason
+		out.until = p_until
+		return out
+
 
 ## The march: its route, what halted or blocked it, the waiting, the day's walk.
 class March:

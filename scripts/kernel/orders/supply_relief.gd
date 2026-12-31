@@ -256,8 +256,8 @@ class Search:
 			else:
 				if __foes == null:
 					__foes = SupplyLines.Foes.of(__repo, __state)
-				if not SupplyLines.siege_cut(__repo, __state, code, road).is_empty() \
-						or not SupplyLines.cut_point(__repo, __state, road, __foes).is_empty():
+				if SupplyLines.siege_cut(__repo, __state, code, road) != null \
+						or SupplyLines.cut_point(__repo, __state, road, __foes) != null:
 					km = CUT
 				else:
 					__open[town][code] = road

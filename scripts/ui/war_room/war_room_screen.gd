@@ -338,9 +338,9 @@ func _on_laid(index: int) -> void:
 
 ## The laid sheet's title; `index` names it while the view has no sheet of its own yet.
 func __word_title(index: int) -> void:
-	var s: Dictionary = _view.laid_sheet() if not _view.laid_sheet().is_empty() else WarSheets.series(session.kernel.data)[index]
-	%Title.text = Words.say(session.kernel.names, "ui.war.sheet", {"id": s["id"], "name": s["name"]}) if String(s["name"]) != "" \
-		else Words.say(session.kernel.names, "ui.war.sheet_plain", {"id": s["id"]})
+	var s := _view.laid_sheet() if _view.laid_sheet() != null else WarSheets.series(session.kernel.data)[index]
+	%Title.text = Words.say(session.kernel.names, "ui.war.sheet", {"id": s.id, "name": s.name}) if s.name != "" \
+		else Words.say(session.kernel.names, "ui.war.sheet_plain", {"id": s.id})
 
 
 ## One flat button per regiment off this sheet ("label → numeral") that lays

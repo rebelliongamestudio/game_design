@@ -106,7 +106,7 @@ func test_the_frame_fits_inside_the_viewport_with_all_art_installed() -> void:
 ## the window and Show on map stays in reach.
 func test_a_long_marshal_report_scrolls_inside_the_desk() -> void:
 	session.run(&"start_campaign", [42])
-	var rows: Array = session.fixture(func(st: GameState) -> Variant: return SupplyLines.settle_month(session.kernel.data, st))
+	var rows: Array[SupplyLines.Month] = session.fixture(func(st: GameState) -> Variant: return SupplyLines.settle_month(session.kernel.data, st))
 	var id: int = session.fixture(func(st: GameState) -> Variant: return MissiveLog.add(session.kernel.data, st, MonthLetters.marshal(session.kernel.data, st, 3, rows)))
 	var r := _root()
 	await _enter(r)
