@@ -137,8 +137,10 @@ func params_of(code: String, state: GameState) -> Dictionary:
 				"security": {"manor": cell} if chance(0.7) else {"tariff": of(repo.burgs.keys())}}
 		"LOAN_REPAY": return {"loan": of(state.realm.loans.map(func(l: CrownLoan) -> int: return l.id), 0)}
 		"AID_ASK": return {"occasion": of(["knight", "ransom", "marriage", "other"])}
-		"GOODS_BUY": return {"pool": of(["strategic", "civil"]), "gold": rng.randi_range(10, 400)}
-		"GOODS_SELL": return {"pool": of(["strategic", "civil"]), "gold": rng.randi_range(10, 400), "from": of(["crown", "lord"])}
+		"GOODS_BUY": return {"pool": of(["strategic", "civil"]), "gold": rng.randi_range(10, 400),
+			"market": of([""] + state.market.provinces.keys())}
+		"GOODS_SELL": return {"pool": of(["strategic", "civil"]), "gold": rng.randi_range(10, 400), "from": of(["crown", "lord"]),
+			"market": of([""] + state.market.provinces.keys())}
 		"ROYAL_RELIEF": return {}
 		"PROVINCE_WASTE": return {"province": of(repo.provinces.keys())}
 		"TOWN_WALL": return {"town": of(towns)}

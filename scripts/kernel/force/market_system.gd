@@ -14,14 +14,6 @@ extends RefCounted
 ## ownership signature: 10,815 deals are walked only when a province or an
 ## annexed manor has moved, never once per LEDGER snapshot.
 
-## A market id as the tables key it: the LEDGER hands ids over as ints
-## (Ledger.params_of) and JSON as floats; the pack's tables key on Strings.
-static func market_key(id: Variant) -> String:
-	if typeof(id) == TYPE_FLOAT and is_equal_approx(float(id), roundf(float(id))):
-		return str(int(id))
-	return str(id)
-
-
 ## The kingdom holding a deal's party now: a town's province's holder, a
 ## market's centre town's. "" for a party the pack does not know.
 static func kingdom_of_party(repo: DataRepository, state: GameState, type: String, code: String) -> String:
@@ -43,8 +35,8 @@ static func realm_markets(repo: DataRepository, state: GameState) -> Array:
 	return out
 
 
-static func is_realm_market(repo: DataRepository, state: GameState, id: Variant) -> bool:
-	return market_key(id) in realm_markets(repo, state)
+static func is_realm_market(repo: DataRepository, state: GameState, id: String) -> bool:
+	return id in realm_markets(repo, state)
 
 
 ## A market's goods rows (market_goods.csv), in file order.
@@ -67,57 +59,6 @@ static func market_value(repo: DataRepository, market_id: String, pool: String) 
 		if repo.goods_economy_of(row.good_code).pool == pool:
 			total += row.stock * row.price
 	return int(roundf(total))
-
-
-## The market's price for a pool's goods against their catalogue price, per
-## mille (1000 = catalogue): stock-weighted over the goods it holds. A market
-## holding none of the pool trades at the catalogue.
-static func basket_price_permille(repo: DataRepository, market_id: String, pool: String) -> int:
-	var paid := 0.0
-	var list := 0.0
-	for row: MarketGood in goods_of_market(repo, market_id):
-		var ge := repo.goods_economy_of(row.good_code)
-		if ge.pool != pool:
-			continue
-		paid += row.stock * row.price
-		list += row.stock * float(ge.price_gold)
-	return 1000 if list <= 0.0 else int(roundf(paid / list * 1000.0))
-
-
-## What a unit of a pool's goods costs the crown at a realm market, per
-## mille of its catalogue price: the market's basket, but never under what
-## the factor pays for it (goods_trade_spread under the catalogue) — the
-## export's markets mostly trade under the catalogue, and a cheaper buy
-## than the flat sale would let a king buy there and sell to the factor for
-## a sure profit every month.
-static func buy_permille(repo: DataRepository, market_id: String, pool: String) -> int:
-	var floor_permille := int(roundf(1000.0 * (1.0 - repo.bal("goods_trade_spread"))))
-	return maxi(basket_price_permille(repo, market_id, pool), floor_permille)
-
-
-## What a realm market pays the crown for a unit of a pool's goods, per mille:
-## its basket less the factor's cut, but never more than the cheapest buy in
-## the realm (a realm market's, or the factor's) — so no sale anywhere pays
-## more than a purchase anywhere costs, and no round trip is a profit.
-static func sell_permille(repo: DataRepository, state: GameState, market_id: String, pool: String) -> int:
-	var spread := repo.bal("goods_trade_spread")
-	var cheapest := int(roundf(1000.0 * (1.0 + spread)))
-	for id: String in realm_markets(repo, state):
-		cheapest = mini(cheapest, buy_permille(repo, id, pool))
-	var own := int(roundf(float(basket_price_permille(repo, market_id, pool)) * (1.0 - spread)))
-	return mini(own, cheapest)
-
-
-## GOODS_BUY at a realm market: what `gold` of the pool's goods costs the
-## treasury, whole gold (buy_permille).
-static func buy_price(repo: DataRepository, market_id: String, pool: String, gold: int) -> int:
-	return int(roundf(float(gold) * float(buy_permille(repo, market_id, pool)) / 1000.0))
-
-
-## GOODS_SELL at a realm market: what `gold` of the pool's goods brings the
-## treasury, whole gold: the market's price (sell_permille), less what lies with the factor (GoodsFactor).
-static func sell_price(repo: DataRepository, state: GameState, market_id: String, pool: String, gold: int) -> int:
-	return GoodsFactor.pays(repo, state, pool, gold, sell_permille(repo, state, market_id, pool))
 
 
 ## The per-kingdom sums of the realm's exports — every deal a realm MARKET

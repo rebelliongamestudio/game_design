@@ -19,6 +19,8 @@ func before_each() -> void:
 	a_month = int(data.bal("goods_factor_sells_on"))
 	s.realm.grain = 100000.0
 	s.realm.treasury = 100000.0
+	for code: String in s.market.provinces.keys():   # the base price, at which he gives 750 per mille
+		s.market.market_to_write(code).civil.price = ProvinceMarket.BASE_PRICE
 
 
 func __sell(gold: int, more := {}) -> int:
@@ -30,6 +32,11 @@ func __sell(gold: int, more := {}) -> int:
 
 func __full(gold: int) -> float:
 	return gold * (1.0 - data.bal("goods_trade_spread"))
+
+
+## What he gives for the next cart of civil goods at the base price.
+func __cart() -> int:
+	return CrownTrade.cart_brings(data, s, "civil", CrownTrade.REALM)
 
 
 func test_each_sale_lowers_the_price() -> void:
@@ -48,41 +55,43 @@ func test_a_little_sells_near_the_full_price_and_full_barns_far_under_it() -> vo
 
 
 func test_a_sale_brings_the_same_in_one_order_as_in_many() -> void:
-	var at_once := GoodsFactor.pays(data, s, "civil", room, 750)
+	var at_once := GoodsFactor.pays(data, s, "civil", room, 750_000)
 	var in_parts := 0
 	for i in 10:
 		@warning_ignore("integer_division")
 		in_parts += __sell(room / 10)
-	assert_almost_eq(in_parts, at_once, 5, "but for the rounding of each")
+	assert_between(in_parts, at_once - 10, at_once, "but for what each of them loses in rounding down")
 
 
 func test_full_barns_take_no_more() -> void:
 	__sell(room)
 	assert_eq(Msg.key_of(sys.validate(ActionRequest.make("GOODS_SELL", {"pool": "civil", "gold": 1}), s)),
 		"order.refused.goods_factor_full")
-	assert_eq(Msg.key_of(GoodsFactor.said(data, s, "civil", 750)), "goods.factor.barns_full")
+	assert_eq(Msg.key_of(GoodsFactor.said(data, s, "civil", CrownTrade.REALM)), "goods.factor.barns_full")
 	GoodsFactor.settle_month(data, s)
 	assert_eq(GoodsFactor.room(data, s, "civil"), a_month)
 
 
 func test_the_price_comes_back_month_by_month() -> void:
 	__sell(a_month * 2 + 1)
-	var low := GoodsFactor.price_of_hundred(data, s, "civil", 750)
+	var low := __cart()
 	GoodsFactor.settle_month(data, s)
-	assert_gt(GoodsFactor.price_of_hundred(data, s, "civil", 750), low)
+	assert_gt(__cart(), low)
 	GoodsFactor.settle_month(data, s)
 	GoodsFactor.settle_month(data, s)
-	assert_eq(GoodsFactor.price_of_hundred(data, s, "civil", 750), 75)
+	assert_eq(__cart(), 15, "750 per mille of a cart's 20")
 	assert_eq([s.market.factor_civil, s.market.factor_strategic], [0, 0], "nothing is kept of a pool that is sold on")
 
 
-## The realm's markets sell through the same factor: no king goes from market to market for a full price.
+## Every market sells through the same factor: no king goes from market to market for a full price.
 func test_a_sale_at_a_market_lowers_the_price_everywhere() -> void:
-	var market := String(MarketSystem.realm_markets(data, s)[0])
-	var before := MarketSystem.sell_price(data, s, market, "civil", 1000)
-	__sell(1000, {"market": market})
-	assert_lt(MarketSystem.sell_price(data, s, market, "civil", 1000), before)
-	assert_lt(GoodsFactor.price_of_hundred(data, s, "civil", 750), 75)
+	var codes := s.market.provinces.keys()
+	codes.sort()
+	var other: String = codes[1]
+	var before := CrownTrade.brings(data, s, "civil", other, 1000)
+	__sell(1000, {"market": codes[0]})
+	assert_lt(CrownTrade.brings(data, s, "civil", other, 1000), before)
+	assert_lt(__cart(), 15)
 
 
 ## A building that brings him trade widens the market while it works on the crown's own land: he sells on
@@ -92,14 +101,15 @@ func test_a_building_widens_the_market() -> void:
 	var trade := data.manor_buildings["market"].yields.market
 	assert_gt(trade, 0)
 	__sell(2 * a_month)
-	var low := GoodsFactor.price_of_hundred(data, s, "civil", 750)
-	assert_eq(GoodsFactor.said_of_buildings(data, s), Msg.make("goods.factor.no_buildings"))
+	var low := CrownTrade.brings(data, s, "civil", CrownTrade.REALM, 1000)
+	assert_eq(GoodsFactor.said_of_buildings(data, s, "civil"), Msg.make("goods.factor.no_buildings"))
 	assert_true(ManorBuildings.build(data, s, cell, "market", "test"))
 	assert_eq(GoodsFactor.a_month(data, s), a_month + trade)
 	@warning_ignore("integer_division")
 	assert_eq(GoodsFactor.barns(data, s), room + trade * room / a_month)
-	assert_gt(GoodsFactor.price_of_hundred(data, s, "civil", 750), low)
-	assert_string_contains(Words.text(NameAnswers.of(data, s), GoodsFactor.said_of_buildings(data, s)), str(trade))
+	assert_gt(CrownTrade.brings(data, s, "civil", CrownTrade.REALM, 1000), low)
+	assert_string_contains(Words.text(NameAnswers.of(data, s), GoodsFactor.said_of_buildings(data, s, "civil")),
+		Carts.stored(trade, "civil", data))
 	GoodsFactor.settle_month(data, s)
 	assert_eq(GoodsFactor.held(s, "civil"), a_month - trade)
 
@@ -144,7 +154,7 @@ func test_the_ledger_says_what_a_sale_brings_and_why() -> void:
 		var line: Dictionary = Ledger.line_of(data, s, row, "type:civil_goods")
 		var hint: Dictionary = Ledger.hint_of(data, s, row, "type:civil_goods")
 		assert_eq(Msg.key_of(hint), "goods.factor.barns_fill")
-		assert_string_contains(Words.text(NameAnswers.of(data, s), hint), "2,000")
+		assert_string_contains(Words.text(NameAnswers.of(data, s), hint), "100 carts")
 		var trial := s.copy()
 		var before := int(trial.realm.treasury)
 		sys.execute(ActionRequest.make(row.action_code, row.params_on("type:civil_goods")), trial)
@@ -154,7 +164,7 @@ func test_the_ledger_says_what_a_sale_brings_and_why() -> void:
 func test_the_stores_card_says_the_price() -> void:
 	__sell(2000)
 	var card := LedgerCards.entry(data, s, "type:civil_goods", Ledger.galaxy(data, s, {}))
-	assert_true(Array(Words.each(NameAnswers.of(data, s), card.lines)).any(func(line: String) -> bool: return line.contains("2,000 gold's worth of what you sold him")), str(card.lines))
+	assert_true(Array(Words.each(NameAnswers.of(data, s), card.lines)).any(func(line: String) -> bool: return line.contains("still hold 100 carts of what you sold him")), str(card.lines))
 
 
 ## The Steward offers no more than the factor sells on in a month, and says the price.
@@ -163,7 +173,7 @@ func test_the_steward_offers_what_the_market_bears() -> void:
 		func(sug: Dictionary) -> bool: return (sug["request"] as ActionRequest).action_code == "GOODS_SELL")
 	assert_eq(offers.size(), 1)
 	assert_lte(int((offers[0]["request"] as ActionRequest).params["gold"]), a_month)
-	assert_string_contains(Words.text(NameAnswers.of(data, s), offers[0]["tradeoff"]), "75 gold for 100 gold's worth")
+	assert_string_contains(Words.text(NameAnswers.of(data, s), offers[0]["tradeoff"]), "15 gold a cart of civil goods on the realm's markets")
 	__sell(room)
 	assert_eq(SuggestionGenerator.new(data, sys)._candidates_for({"metric": "treasury", "value": 0.0, "line": 1.0}, s).filter(
 		func(sug: Dictionary) -> bool: return (sug["request"] as ActionRequest).action_code == "GOODS_SELL").size(), 0, "with full barns, nothing")

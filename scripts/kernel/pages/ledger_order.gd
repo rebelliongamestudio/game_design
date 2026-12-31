@@ -39,15 +39,26 @@ func for_each_councillor() -> bool:
 
 ## The row's order that names `who`.
 func to_councillor(who: String) -> LedgerOrder:
+	var out := __with(params.replace("=@council", "=" + who))
+	out.character = who
+	return out
+
+
+## The row's order at the market of the province `code`, where the row names the pack's market it stands on
+## ("market=@id"): the crown trades at provinces' markets (CrownTrade).
+func at_province(code: String) -> LedgerOrder:
+	return __with(params.replace("market=@id", "market=" + code))
+
+
+func __with(named_params: String) -> LedgerOrder:
 	var out := LedgerOrder.new()
 	out.words_key = words_key
 	out.target = target
 	out.action_code = action_code
 	out.label = label
-	out.params = params.replace("=@council", "=" + who)
+	out.params = named_params
 	out.needs_map = needs_map
 	out.hint = hint
-	out.character = who
 	return out
 
 
@@ -68,7 +79,7 @@ func params_on(node_id: String) -> Dictionary:
 
 
 ## Its line in the menu, as a message: its label with the params filled
-## in ("Buy {gold} gold of civil goods" -> "Buy 50 gold of civil goods") and with
+## in ("Give {gold} gold" -> "Give 50 gold", and for goods "{goods_as_civil_carts}" -> "2.5 carts") and with
 ## the `names` only the state knows (the king's house: Ledger.line_of), the
 ## councillor it names when it is one of a per-councillor set, then what
 ## order_costs.csv charges. An order that spends a sum of its own names that
@@ -77,6 +88,9 @@ func params_on(node_id: String) -> Dictionary:
 ## which the caller works out (Ledger.line_of).
 func line_on(repo: DataRepository, node_id: String, names: Dictionary = {}, brings := NO_SALE) -> Variant:
 	var filled := params_on(node_id).merged(names)
+	if action_code.begins_with("GOODS_"):   # a label counts the goods in carts of its pool
+		var units := int(filled.get("gold", 0))
+		filled.merge({"goods_as_civil_carts": units, "goods_as_strategic_carts": units})
 	var called: Variant = named()
 	var text: Variant = Msg.make(String(called["key"]), filled) if Msg.is_message(called) else String(called).format(filled)
 	if character != "":

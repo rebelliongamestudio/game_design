@@ -434,15 +434,15 @@ Rows named in this section and the next without a file are in `data/economy/bala
 
 ### Goods and their two kinds
 
-`data/economy/goods_economy.csv` gives each good a price in whole gold and one of two pools. **Strategic** goods feed and arm the soldiers and lie in the towns' stores ([GAME_RULES.md](GAME_RULES.md), "Supply, hunger and conduct"). **Civil** goods feed the court, are what buildings cost, and are what the king gives away. A pool is counted in units of one gold's worth, and the player reads it in carts ([I18N.md](I18N.md) §5): a cart of civil goods is `cart_civil_units` of them, of strategic goods `cart_strategic_units`.
+`data/economy/goods_economy.csv` gives each good a price in whole gold and one of two pools. **Strategic** goods feed and arm the soldiers and lie in the towns' stores ([GAME_RULES.md](GAME_RULES.md), "Supply, hunger and conduct"). **Civil** goods feed the court, are what buildings cost, and are what the king gives away. A pool is counted in units of one gold's worth at the base price, and the player reads it in carts ([I18N.md](I18N.md) §5): a cart of civil goods is `cart_civil_units` of them, of strategic goods `cart_strategic_units`.
 
 The crown and the king's own house each have both pools. Who gets what is in §3.
 
 ### The factor's price
 
-What the crown and the king sell goes to one buyer, the factor, and the realm's markets sell through him too. He has barns for each pool.
+What the crown and the king sell goes to one buyer, the factor, whichever market they sell at. He has barns for each pool.
 
-- **With empty barns** he gives his full price, which is the goods' worth less his cut (`goods_trade_spread`).
+- **With empty barns** he gives his full price: the market's price ("Buying and selling") less his cut (`goods_trade_spread`).
 - **What he was sold lies in his barns** until he has sold it on: `goods_factor_sells_on` of a pool each month. The more lies there, the less he gives, in a straight line down to `goods_factor_least_permille` of his full price with full barns (`goods_factor_room`). Then he buys nothing more.
 - **A sale is paid along that line**, so it brings the same in one order as in many. A little each month keeps its price; a whole store thrown on the market at once does not.
 - **The crown's buildings widen his trade**: a granary, a market and a harbour that work on the crown's land each let him sell on more a month (`market_per_tick` in `data/economy/manor_buildings.csv`), and his barns grow in the same measure. So a king who builds sells and gives more, at a better price.
@@ -454,18 +454,24 @@ The LEDGER shows the price, what lies in the barns and what the buildings add be
 | Order | What it does |
 |---|---|
 | `GOODS_SELL` | sells goods of a pool out of the crown's stores, or the king's own (`from=lord`), into the treasury |
-| `GOODS_BUY` | buys goods of a pool for the crown's stores, out of the treasury, at their worth and the factor's cut on top |
+| `GOODS_BUY` | buys goods of a pool for the crown's stores, out of the treasury |
 
-Either may name a **market** of the realm: one whose town the realm holds. There the price is the market's own, by the goods it holds. No purchase costs less than the factor pays, and no sale brings more than the cheapest purchase in the realm costs, so nobody gains by buying in one place and selling in another. What is sold at a market lies in the factor's barns as well.
+Either may name a province of the realm: it is then made at that province's market (§13). With none named it is made on all the realm's markets together, at their prices weighed by their needs.
+
+- **A purchase** costs the market's price and the factor's cut on top (`goods_trade_spread`).
+- **A sale** fetches the price less the cut, and never more than the cheapest purchase in the realm costs at that moment, so nobody is paid more for goods than it takes to fetch them. A purchase that empties the cheapest market raises its price at the month's end, and that limit with it: a round trip over the month can then gain a few gold.
+- **A market keeps** `market_keeps` of a month's need for its people. A purchase of more than lies there over that is refused.
+- **The goods move at once**: a purchase comes off the market's stock and a sale goes on it, over the realm a purchase by what each market has for sale and a sale by what each needs. The posted price answers at the month's end.
+- **Gold is whole**, rounded once for the order: what the crown pays up, what it gets down.
 
 ### The king's own goods
 
-What the king's own lands yield is not only for building. He may turn his civil goods to the realm in three ways. Each goes through the factor's hands: it is worth what he would pay that day, it fills his barns, and it is refused when they are full.
+What the king's own lands yield is not only for building. He may turn his civil goods to the realm in three ways. Each goes through the factor's hands: it is worth what he would pay that day on the realm's markets, it fills his barns, and it is refused when they are full.
 
 | Order | What it brings |
 |---|---|
 | `GOODS_SELL`, `from=lord` | gold for the treasury. His strategic goods can be sold so too |
-| `GOODS_GIVE`, `to=people` | contentment, `goods_give_contentment_per_1000` for each 1,000 gold of worth |
+| `GOODS_GIVE`, `to=people` | contentment, `goods_give_contentment_per_1000` for each 1,000 gold of worth; the goods go on the realm's markets |
 | `GOODS_GIVE`, `to=town` | strategic goods in the crown's stores in one town of the realm that is not besieged |
 
 So he chooses each month between the three, and with the crown's grain, which sells to the same factor. The LEDGER offers them with what each comes to today. The Steward proposes the sale when the treasury is low and the crown has no grain to spare, the Chaplain the gift when the people are discontented.
@@ -495,7 +501,7 @@ A change to the economy's numbers keeps these true of the default map. The runs 
 
 ## 13. The markets of the provinces
 
-Each province of the crown's realm has a market of its own: how many units of each pool (§10) lie there for sale, what each pool fetches, as a share of its base price, and how many of the province's working hands stand at strategic goods, as a share of those at rest. A cart at the base price fetches the gold of its units. No other province has one. These are not the market towns of §10, "Buying and selling". The values are the `market_*` rows of `data/economy/balance.csv`.
+Each province of the crown's realm has a market of its own: how many units of each pool (§10) lie there for sale, what each pool fetches, as a share of its base price, and how many of the province's working hands stand at strategic goods, as a share of those at rest. A cart at the base price fetches the gold of its units. No other province has one. The market towns of the map are another thing: they make the trade routes (§11), and an order given at one is given at its province's market. The values are the `market_*` rows of `data/economy/balance.csv`.
 
 A reign opens with some months of each province's need in its market, at the base price and with its hands at rest. The reign's opening month is settled like any other, so the prices have usually moved a step when the player first acts. A province the realm loses loses its market at the month's turn, and one it gains opens one then. The month's turn does this, before the buildings take their inputs:
 
@@ -513,9 +519,11 @@ Two laws, as each is in force in the province, and the king's roads ([`MANOR_SYS
 
 The need that these laws leave is the province's need everywhere: in what is eaten, in how long a stock lasts and so what it asks, in what a road carries and in the months a market opens with. Neither law moves the need of strategic goods.
 
+**The king trades there** (§10, "Buying and selling"): what he buys comes off a shelf, and what he sells or gives to the people goes on it.
+
 **Why a price is what it is.** Each shelf keeps what has moved its stock of late, in thousandths of a unit, so that a small move does not vanish as it fades, more goods counting up: what the hazards kept off it of the province's own rent, what its hands turned more or fewer than at rest, what came in over the roads less what went out, what the price held back of the need (or had eaten over it), and what the laws took off what would have been eaten. The king and his army have causes of their own there. Each month every cause is first kept at `market_cause_kept`, then gets the month's units; one that has faded to nothing is dropped. The kernel tells what a price stands over or under the base in gold a cart, line by line: each cause by what its units move the cover; then what is left of the price the stock asks, which is what this land has long made and eaten; then what the posted price has still to go. The lines add up to the price exactly, and the realm's are its provinces' weighed by their needs, as is the realm's price.
 
-Nothing is paid for what moves, and no purse, store or mood moves with the markets. No screen shows them; DEV MODE sets a market's stocks, prices and hands.
+Nothing is paid for what the month moves, and no purse, store or mood moves with it: gold changes hands only for the king's own orders. No screen lists the markets; an order, its advice and the ledger line name the market and the price of a cart there, and DEV MODE sets a market's stocks, prices and hands.
 
 A change to the `market_*` values, or to what the markets take from the land, keeps these true of the first two years of a reign with no order given. `tests/simulation/test_market_steadies.gd` holds them, with their figures, and plays only when asked for; `tools/balance/market_run.gd` prints them for longer and for any seed.
 

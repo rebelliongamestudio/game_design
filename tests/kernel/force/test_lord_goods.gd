@@ -17,6 +17,8 @@ func before_each() -> void:
 	sys = ActionSystem.new(data)
 	s.realm.lord_civil = 20000.0
 	s.realm.treasury = 1000.0
+	for code: String in s.market.provinces.keys():   # the base price, at which the factor gives 750 per mille
+		s.market.market_to_write(code).civil.price = ProvinceMarket.BASE_PRICE
 
 
 func __give(more: Dictionary) -> OrderOutcome:
@@ -89,7 +91,7 @@ func test_the_ledger_offers_all_three() -> void:
 		assert_gt(rows.size(), 0, node)
 		for row: LedgerOrder in rows:
 			assert_eq(sys.validate(ActionRequest.make(row.action_code, row.params_on(node)), s), Msg.ok())
-			assert_string_contains(Words.text(NameAnswers.of(data, s), Ledger.hint_of(data, s, row, node)), "75 gold for 100 gold's worth")
+			assert_string_contains(Words.text(NameAnswers.of(data, s), Ledger.hint_of(data, s, row, node)), "15 gold a cart")
 			assert_true(sys.execute(ActionRequest.make(row.action_code, row.params_on(node)), s.copy()).ok)
 
 

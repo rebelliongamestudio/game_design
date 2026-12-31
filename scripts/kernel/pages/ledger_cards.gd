@@ -40,7 +40,7 @@ static func entry(repo: DataRepository, state: GameState, node_id: String, pictu
 	if not Msg.is_blank(head):
 		lines.append(head)
 	if kind == "type" and rest in FACTORS_GOODS:
-		lines.append(GoodsFactor.said_of_buildings(repo, state))
+		lines.append(GoodsFactor.said_of_buildings(repo, state, rest.trim_suffix("_goods")))
 	var folds: Variant = _folds_line(repo, node_id, picture)
 	if not Msg.is_blank(folds):
 		lines.append(folds)
@@ -79,7 +79,7 @@ static func _head(repo: DataRepository, state: GameState, kind: String, rest: St
 	match kind:
 		"type":
 			if rest in FACTORS_GOODS:
-				return GoodsFactor.said(repo, state, rest.trim_suffix("_goods"), GoodsFactor.full_permille(repo))
+				return GoodsFactor.said(repo, state, rest.trim_suffix("_goods"), CrownTrade.REALM)
 		"supply_line":
 			if not state.regiments.has(rest) \
 					or Units.is_naval(repo, rest, state):

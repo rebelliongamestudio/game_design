@@ -71,13 +71,8 @@ static func settle_month(repo: DataRepository, shelf: MarketShelf, month: Provin
 ## The gold a cart of `pool` fetches on the market of province `code`; for "" over the realm, the mean of its
 ## provinces' prices by their needs. To the nearest whole, a half up; 0 where there is no market, or nobody to need it.
 static func gold_a_cart(repo: DataRepository, state: GameState, code: String, pool: String) -> int:
-	var priced := 0
-	var weight := 0
-	var weights := __weights(repo, state, code, pool)
-	for province: String in weights:
-		priced += weights[province] * state.market.provinces[province].shelf(pool).price
-		weight += weights[province]
-	return 0 if weight == 0 else __gold(GoodsFigure.units_a_cart(pool, repo), priced, weight)
+	var priced := ProvinceMarkets._priced(repo, state, code, pool)
+	return 0 if priced[1] == 0 else __gold(GoodsFigure.units_a_cart(pool, repo), priced[0], priced[1])
 
 
 ## The lines of the price of `pool` in the province `code`, "" for the realm, its provinces' weighed by their needs:
@@ -87,7 +82,7 @@ static func of(repo: DataRepository, state: GameState, code: String, pool: Strin
 	var parts: Dictionary[String, int] = {}   # cause -> per mille of the base price, times the weight it has
 	var priced := 0
 	var weight := 0
-	var weights := __weights(repo, state, code, pool)
+	var weights := ProvinceMarkets._weights(repo, state, code, pool)
 	for province: String in weights:
 		# the realm's weights are its provinces' needs already
 		var need := weights[province] if code == "" else ProvinceMarkets.need_of(repo, state, province, pool)
@@ -111,21 +106,6 @@ static func __fade(shelf: MarketShelf, kept: int) -> void:
 		shelf.causes[i].thousandths = shelf.causes[i].thousandths * kept / 1000
 		if shelf.causes[i].thousandths == 0:
 			shelf.causes.remove_at(i)
-
-
-## The provinces that the price of `code` is made of, and what each weighs: itself alone, or for "" every province
-## with a market by its need of `pool`.
-static func __weights(repo: DataRepository, state: GameState, code: String, pool: String) -> Dictionary[String, int]:
-	var out: Dictionary[String, int] = {}
-	if code != "":
-		if state.market.provinces.has(code):
-			out[code] = 1
-		return out
-	var codes: Array = state.market.provinces.keys()
-	codes.sort()
-	for province: String in codes:
-		out[province] = ProvinceMarkets.need_of(repo, state, province, pool)
-	return out
 
 
 ## The gold a cart of a price of `priced` / `weight` per mille of the base, to the nearest whole, a half up.

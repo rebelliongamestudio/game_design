@@ -26,9 +26,8 @@ static func market_of_town(repo: DataRepository, burg: String) -> String:
 	return ""
 
 
-## The market's food price against the catalogue, per mille: stock-weighted
-## over its food-tagged goods, the catalogue being the one
-## MarketSystem.basket_price_permille weighs a pool against. 1000 when it holds no food.
+## The pack market's food price against the goods' base prices (goods_economy.csv), per mille:
+## stock-weighted over its food-tagged goods. 1000 when it holds no food.
 static func food_price_permille(repo: DataRepository, market_id: String) -> int:
 	var paid := 0.0
 	var list := 0.0

@@ -27,9 +27,10 @@ func carry_out() -> void:
 	var gold := int(params["gold"])
 	var worth := LordGoods.worth(data, state, gold)
 	var thanks := LordGoods.thanks(data, state, gold)
-	pay("lord_civil", -float(gold), Msg.make("outcome.goods.given", {"gold": gold}))
+	pay("lord_civil", -float(gold), Msg.make("outcome.goods.given", {"goods": GoodsFigure.stored("civil", gold)}))
 	if String(params["to"]) == LordGoods.PEOPLE:
 		pay("peasant_contentment", thanks, Msg.make("outcome.goods.people_fed"))
+		CrownTrade.put(data, state, "civil", CrownTrade.REALM, gold)   # as a sale without a name
 	else:
 		var town := str(params["town"])   # a number where the LEDGER names it
 		TownStores.add(state, town, "crown", worth * TownStores.units_per_gold(data))

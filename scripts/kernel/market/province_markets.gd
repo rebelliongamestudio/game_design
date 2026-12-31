@@ -64,6 +64,35 @@ static func _tariff_over_opening(repo: DataRepository, state: GameState, code: S
 	return int(stands) - int(WorldLedger.opening_rates(repo)["tariff_rate"])
 
 
+## What the price of `pool` on the market `code` is made of, as [the prices times their weights, the weights]: the
+## price, per mille of the base, is the one over the other. A province's own market alone; for "" the mean of the
+## realm's by their needs. Both 0 where there is no market, or nobody to need the goods.
+static func _priced(repo: DataRepository, state: GameState, code: String, pool: String) -> PackedInt64Array:
+	var out := PackedInt64Array([0, 0])
+	var weights := _weights(repo, state, code, pool)
+	for province: String in weights:
+		out[0] += weights[province] * state.market.provinces[province].shelf(pool).price
+		out[1] += weights[province]
+	return out
+
+
+## The provinces that the market `code` is made of, and what each weighs: itself alone, or for "" every province of
+## the realm that has a market, by its need of `pool`.
+static func _weights(repo: DataRepository, state: GameState, code: String, pool: String) -> Dictionary[String, int]:
+	var out: Dictionary[String, int] = {}
+	if code != "":
+		if state.market.provinces.has(code):
+			out[code] = 1
+		return out
+	var realm := repo.resolve_realm("player_realm")
+	var codes: Array = state.market.provinces.keys()
+	codes.sort()
+	for province: String in codes:
+		if state.land.realm_of(province) == realm:
+			out[province] = need_of(repo, state, province, pool)
+	return out
+
+
 ## The markets as a reign begins: one in each province of the realm, market_open_cover months of its need in it.
 static func open_reign(repo: DataRepository, state: GameState) -> void:
 	for code: String in __realm_provinces(repo, state):

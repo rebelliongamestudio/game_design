@@ -28,7 +28,7 @@ harvest_civil_per_1000,6,"ECONOMY: civil goods (gold) the autumn harvest brings 
 economy_check_full,0,ECONOMY (architecture RK-1): 1 = after every settlement recompute every province from scratch and push_error on any that differs from the cache (debug only; slow)
 cart_civil_units,20,ECONOMY: the units (gold's worth) of civil goods in one cart; amounts of goods are read in carts (Carts)
 cart_strategic_units,80,"ECONOMY: the units of strategic goods in one cart, as cart_civil_units"
-goods_trade_spread,0.25,"ECONOMY: the factor's cut — buying a pool's goods costs gold x (1 + this), selling yields gold x (1 - this)"
+goods_trade_spread,0.25,"ECONOMY: the spread - the crown buys goods at a market's price x (1 + this) and sells them at it x (1 - this), never over the cheapest purchase in the realm (CrownTrade)"
 goods_factor_room,5000,"ECONOMY (first guess, #1565): the gold's worth of a pool's goods the factor holds at most; with full barns he buys nothing more. It grows with his trade (goods_factor_sells_on)"
 goods_factor_least_permille,200,"ECONOMY (first guess, #1565): what he gives with full barns, per mille of his full price; between empty and full it falls in a straight line"
 goods_factor_sells_on,1000,"ECONOMY (first guess, #1565): the gold's worth of a pool's goods he sells on in a month, which brings his price up again; the crown's buildings add to it (market_per_tick of manor_buildings.csv)"
@@ -58,6 +58,7 @@ market_demand_answer,300,"ECONOMY (tune): per mille of the need that is not eate
 market_share_civil,3425,"ECONOMY (tune): per mille of a province's rent of civil goods; what its residents keep and bring on its market in a month (ProvinceMarkets)"
 market_share_strategic,1000,"ECONOMY (tune): per mille of a province's rent of strategic goods; what comes on the shelf of its market in a month"
 market_open_cover,4000,"ECONOMY (tune): per mille of a month; the months of need, of both pools, that a market holds as a reign begins"
+market_keeps,1000,"ECONOMY: per mille of a month's need of a pool that a province's market keeps for its people and does not sell the crown (CrownTrade)"
 market_rounds,4,"ECONOMY: the trips a month in which goods go between provinces that touch (MarketTrade)"
 market_road_permille,1000,"ECONOMY (tune): per mille of the smaller neighbour's monthly need of a pool; the most of it that a road carries in a month"
 market_haul_civil,50,"ECONOMY (tune): per mille of the base price; what a trip of civil goods costs, so that a smaller difference of price moves none"
