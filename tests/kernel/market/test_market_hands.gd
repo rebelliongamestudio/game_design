@@ -78,6 +78,13 @@ func test_arms_take_bread_with_them() -> void:
 	assert_eq(MarketHands.shifted(repo, 1000, 0, 1500), Vector2i(1000, 0))
 
 
+## Hands move whole units, and the civil goods go by the units of the strategic really gained or lost.
+func test_a_few_units_of_arms_move_whole() -> void:
+	assert_eq(MarketHands.shifted(repo, 4000, 3, 950), Vector2i(4000, 3))   # 2.85 of them is 3
+	assert_eq(MarketHands.shifted(repo, 4000, 3, 1050), Vector2i(4000, 3))  # 3.15
+	assert_eq(MarketHands.shifted(repo, 4000, 3, 1200), Vector2i(3990, 4))  # 3.6 is 4, and one more costs ten
+
+
 func test_a_market_opens_with_its_hands_at_rest() -> void:
 	for code: String in __provinces():
 		assert_eq(state.market.provinces[code].hands, 1000, code)
@@ -98,7 +105,9 @@ func test_a_month_brings_what_the_hands_turn() -> void:
 
 func test_the_hands_step_at_the_month_s_end_from_the_new_prices() -> void:
 	var code := __province()
-	state.market.market_to_write(code).strategic.price = 1600
+	# both prices start at the base, so that only the new ones ask for more hands: the arms rise from an empty
+	# shelf, and bread falls from a store that is large but not yet full
+	state.market.market_to_write(code).civil.stock = __need(code, "civil") * int(repo.bal("market_full_cover")) / 1000
 	state.market.market_to_write(code).strategic.stock = 0
 	var month := __settle_cut_off(code)
 	for pool: String in GoodWorth.POOLS:
@@ -131,6 +140,19 @@ func test_a_filling_market_takes_less_of_what_is_over_its_need() -> void:
 			assert_eq(need * int(at[0]) % 1000, 0, "%s: %d months are whole units" % [pool, at[0]])
 			assert_gt(month.rest[pool], need, "%s: the rent brings more than is needed" % pool)
 			assert_eq(month.made[pool], need + (month.rest[pool] - need) * int(at[1]) / 2, "%s at %d" % [pool, at[0]])
+
+
+func test_a_province_with_no_need_is_never_full() -> void:
+	var code := __province()
+	state.land.set_people(code, "rural_population", 0)
+	state.land.set_people(code, "urban_population", 0)
+	for pool: String in GoodWorth.POOLS:
+		state.market.market_to_write(code).shelf(pool).stock = 100000
+	var month := __settle_cut_off(code)
+	for pool: String in GoodWorth.POOLS:
+		assert_eq(__need(code, pool), 0, pool)
+		assert_gt(month.rest[pool], 0, pool)
+		assert_eq(month.made[pool], month.rest[pool], pool)
 
 
 func test_a_full_market_takes_what_is_less_than_its_need() -> void:

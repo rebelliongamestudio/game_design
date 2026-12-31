@@ -21,12 +21,12 @@ static func next(repo: DataRepository, now: int, wanted: int) -> int:
 
 
 ## What comes on the market with `hands` where `rest_civil` and `rest_strategic` units come with the hands at
-## rest: civil, strategic.
+## rest: civil, strategic. The strategic are a whole number, the nearest, and the civil go by the units of them
+## gained or lost, so that none is lost to rounding where there are few.
 static func shifted(repo: DataRepository, rest_civil: int, rest_strategic: int, hands: int) -> Vector2i:
-	@warning_ignore("integer_division")  # whole units
-	var strategic := rest_strategic * hands / 1000
-	@warning_ignore("integer_division")  # whole units, the products first
-	var civil := rest_civil - int(repo.bal("market_hands_weight")) * rest_strategic * (hands - 1000) / 1000
+	@warning_ignore("integer_division")  # to the nearest unit, a half up
+	var strategic := (rest_strategic * hands + 500) / 1000
+	var civil := rest_civil - int(repo.bal("market_hands_weight")) * (strategic - rest_strategic)
 	@warning_ignore("integer_division")  # whole units
 	var reach := rest_civil * int(repo.bal("market_hands_reach")) / 1000
-	return Vector2i(clampi(civil, rest_civil - reach, rest_civil + reach), strategic)
+	return Vector2i(maxi(clampi(civil, rest_civil - reach, rest_civil + reach), 0), strategic)

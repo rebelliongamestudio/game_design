@@ -4,9 +4,9 @@ extends RefCounted
 ## In a month a market gets its share of the province's rent, as the province's hands turn it (MarketHands), less of
 ## what is over the month's need as the market fills with a pool (MarketPrice.taken); the province's people eat of it
 ## what they need under the laws there (need_of) at the price of the month past, goods go between neighbours from the
-## cheap to the dear (MarketTrade), the price of each pool takes its step towards what the stock then asks (MarketPrice), and the
-## hands theirs towards what the two new prices ask. It moves nothing but the markets. Units and prices as MarketPrice
-## has them; provinces are walked by code.
+## cheap to the dear (MarketTrade), the price of each pool takes its step towards what the stock then asks
+## (MarketPrice), and the hands theirs towards what the two new prices ask. It moves nothing but the markets. Units and
+## prices as MarketPrice has them; provinces are walked by code.
 
 
 ## A month in one province's market, the units by pool (GoodWorth.POOLS): what is needed in it (need_of), worked out
