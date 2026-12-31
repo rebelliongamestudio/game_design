@@ -8,21 +8,30 @@ extends RefCounted
 
 const Road := preload("res://tools/map3d/foot_road.gd")
 const FootMan := preload("res://tools/map3d/foot_man.gd")
+const SHOWN := 11          ## frames into `<hold>_STRUCK` the blow shows on him (the shield is in, the trunk is back)
 const MET := 9             ## frames into a clip a man meets the other (passing.py, MET)
-const REACH := 0.95        ## metres between two men, along the road, when a runner strikes or is stopped
-const ROOM := Vector2(1.0, 0.95)  ## metres between two files and two ranks of the closed formation: a runner just gets through
+const REACH := 0.95        ## metres between two men, along the road, when a runner strikes as he goes by
+const SHIELDS := 0.85      ## the same when he runs shield to shield into the one before him
+const ROOM := 1.0          ## metres between two files of the closed formation: a runner just gets through
+const DEEP: Array[float] = [0.0, 0.95, 1.55]  ## metres its ranks stand behind the first; the last looks back and leans away, so it stands closer
 const OPEN := Vector2(1.0, 1.1)   ## the same of the men who charge
 const RUN := 5.3           ## metres of the run, two strides
 const MARCHED: Array[float] = [1.8, 0.9]  ## metres they march before it, in the first charge and in the second
-const ON := 4.7            ## metres the closed formation goes to the first clash, and on from it
+const ON := 6.2            ## metres the closed formation goes to the first clash, and on from it
 const BACK := 1.6          ## metres it goes to the second; from there it goes home
-const SPEED := 0.06       ## metres a frame it goes
-const AFTER := 9           ## frames between two runners in one lane
-const HASTE := 0.32         ## the share of its own time a turn on the spot takes a man in a hurry
-const RISES := 1.7         ## how fast a man is up again
+const SPEED := 0.068       ## metres a frame it goes
+const AFTER := 12          ## frames between two runners in one lane
+const HASTE := 0.32        ## the share of its own time a turn on the spot takes a man in a hurry
+const RISES := 1.0         ## how fast a man gets up
+const LEFT := 0.5          ## metres the last of the foe has gone on from a man on the ground before he gets up
 const LEANS := 50.0        ## degrees up to which a man sets off at the run and bends his way, rather than turn first
-const SHAKEN := 24         ## frames from the first blow in which a man of the formation takes one: then it is to go on
-const THROWN := 0.75       ## metres a man of it is thrown out of its side
+const SHAKEN := 62         ## frames from the first blow in which a man of the formation takes one: then it is to go on
+const AGAIN := 22          ## frames after a blow before he can take the next
+const HELD := 4            ## frames of the hit-stop, as in the map's own blows (map3d_melee_hitstop_s)
+const DRIVEN: Array[float] = [0.42, 0.33, 0.28]  ## metres a man of the first, the second and the last rank is driven back
+const ASIDE: Array[float] = [0.32, 0.12]  ## and out to the side, he of the outer files and of the inner: the gaps come open
+const THROWN := Vector2(1.1, 0.45)  ## metres a man is thrown off a shield: out to the side, and back
+const TURNED := 34.0       ## degrees he is turned in it
 const WIDE := 0.75         ## metres to the side a runner strikes or shakes a man at
 const LOWEST := 0.02       ## metres the ball of a foot that is down is over the ground (its bone)
 const WALKS: Array[String] = ["CHARGE", "MARCH", "LOW_WALK", "LOW_WALK_L", "LOW_WALK_R", "LOW_WALK_BACK", "LOW_WALK_BACK_L", "LOW_WALK_BACK_R",
@@ -35,28 +44,28 @@ const HOLDS: Dictionary[String, String] = {"LOW_WALK": "LOW_HOLD", "LOW_WALK_L":
 const OTHER_WAY: Dictionary[String, String] = {"LOW_WALK": "LOW_WALK_BACK", "LOW_WALK_L": "LOW_WALK_BACK_L", "LOW_WALK_R": "LOW_WALK_BACK_R",
 	"LOW_WALK_BACK": "LOW_WALK", "LOW_WALK_BACK_L": "LOW_WALK_L", "LOW_WALK_BACK_R": "LOW_WALK_R", "ROOF_WALK": "ROOF_WALK",
 	"ROOF_LEFT": "ROOF_RIGHT", "ROOF_RIGHT": "ROOF_LEFT"}
-## The gap between two files each man runs for, by his rank and file, and how many are before him in it: 1 to 3, as he
-## sees them. All go through the formation, none round it.
-const LANES: Array[Array] = [
-	[Vector2i(1, 0), Vector2i(2, 0), Vector2i(3, 0), Vector2i(3, 1)],
-	[Vector2i(1, 1), Vector2i(2, 1), Vector2i(2, 2), Vector2i(3, 2)],
-	[Vector2i(1, 2), Vector2i(1, 3), Vector2i(2, 3), Vector2i(3, 3)],
-]
-## The runners who do not get through, for the first charge and the second: rank and file -> [the fall, the rank that
-## stops him]. Each is the last of his lane, so that nobody runs over him.
+## The gap between two files each man runs for, by his rank and file: 1 to 3, as he sees them; the second number is how many
+## go before him there. All go through the formation, none round it, and nobody overtakes the man before him.
+const LANES: Dictionary[Vector2i, Vector2i] = {
+	Vector2i(0, 1): Vector2i(1, 0), Vector2i(1, 0): Vector2i(1, 1), Vector2i(2, 0): Vector2i(1, 2),
+	Vector2i(1, 1): Vector2i(2, 0), Vector2i(1, 2): Vector2i(2, 1), Vector2i(2, 1): Vector2i(2, 2), Vector2i(2, 2): Vector2i(2, 3),
+	Vector2i(0, 2): Vector2i(3, 0), Vector2i(1, 3): Vector2i(3, 1), Vector2i(2, 3): Vector2i(3, 2),
+}
+const SLOW := 0.75  ## the slowest a man marches up, to his own pace
+const NEXT := 4  ## frames the first through a gap is behind the first who runs into a shield
+## The two of the first rank who run into the shield before them and are thrown off it, out to their side, in the first
+## charge and the second: [the fall, the frames he is behind the other].
 const STOPPED: Array[Dictionary] = [
-	{Vector2i(2, 1): ["CHARGE_FALL_BACK", 2], Vector2i(2, 3): ["CHARGE_FALL_SIDE", 1]},
-	{Vector2i(2, 2): ["CHARGE_FALL_BACK", 1], Vector2i(2, 1): ["CHARGE_FALL_SIDE", 2]},
+	{Vector2i(0, 3): ["CHARGE_FALL_BACK", 0], Vector2i(0, 0): ["CHARGE_FALL_SIDE", 4]},
+	{Vector2i(0, 0): ["CHARGE_FALL_BACK", 0], Vector2i(0, 3): ["CHARGE_FALL_BACK", 4]},
 ]
-## The men of the formation who are thrown down, out of its side. The number is what they are turned by.
-const FELLED: Array[Dictionary] = [{Vector2i(0, 0): -90.0}, {}]
 
 
 ## What a man of either side is in the charge that is being made.
 class Part:
 	var place := Vector2i.ZERO   ## his rank and file, from the front as his side goes now
 	var loop := ""               ## what a man of the formation walks in
-	var hits: Array[Array] = []  ## [frame, thrown down] of what he takes
+	var hits: Array[Array] = []  ## [frame, how hard] of what he takes
 	var through := 0             ## the frame a runner is through
 	var fell := ""               ## the fall he lies in
 
@@ -68,7 +77,7 @@ var __block: Array[FootMan] = []
 var __s := 1.0       ## the way the men who charge go now: 1 to -Z
 var __c := 0.0       ## where the first rank of the formation stands at the clash
 var __stopped := 0
-var __fell := 0
+var events: Array[Array] = []  ## [frame, where (x, height, z in the stage's metres), burst, its size in figures, sound or ""]
 
 
 func _init(men: Array[FootMan]) -> void:
@@ -110,12 +119,12 @@ func run() -> void:
 	__go_on(c)
 	# the other way: the last rank is the first, the men on the right are those on the left
 	__s = -__s
-	__c = c + __s * (2.0 * ROOM.y + BACK)
+	__c = c + __s * (DEEP[2] + BACK)
 	for man in __block:
 		__turned(man)
 	__form_up(1)
 	__clash(1)
-	c = __s * (ON + 2.0 * ROOM.y)
+	c = __s * (ON + DEEP[2])
 	__go_on(c)
 	__s = -__s
 	__c = 0.0
@@ -152,23 +161,35 @@ func __slot(place: Vector2i, charge: int) -> Vector2:
 ## Where a man of the formation stands at the clash.
 func __stand_of(man: FootMan) -> Vector2:
 	var place := __parts[man].place
-	return Vector2(-__s * (place.y - 1.5) * ROOM.x, __c - __s * place.x * ROOM.y)
+	return Vector2(-__s * (place.y - 1.5) * ROOM, __c - __s * DEEP[place.x])
 
 
-## The two sides meet: the runners set off so that they come through one after another, the formation so that it stands.
+## The two sides meet. The runners set off together and come through one after another, the formation stands before them.
 func __clash(charge: int) -> void:
 	var takes: Dictionary[FootMan, int] = {}
+	var ready := 0
 	var first := 0
 	for man in __runners:
-		takes[man] = __long(__roads[man], __run_in.bind(man, charge))
-		first = maxi(first, __roads[man].now() + takes[man] - __turn_of(man, charge))
+		takes[man] = __long(__roads[man], __run_in.bind(man, charge, 1.2))
+		ready = maxi(ready, __roads[man].now())
+	for man in __runners:
+		first = maxi(first, ready + 4 + takes[man] - __turn_of(man, charge))
 	for man in __block:
 		takes[man] = __long(__roads[man], __walk_to.bind(man, __stand_of(man)))
 		first = maxi(first, __roads[man].now() + takes[man])
 	print("clash %d: the first is before the shields on frame %d; ready %s" % [charge + 1, first, __ready()])
+	var off := 1 << 20
 	for man in __runners:
-		__roads[man].hold(first + __turn_of(man, charge) - takes[man])
-		__run_in(man, charge)
+		off = mini(off, first + __turn_of(man, charge) - takes[man])
+	for man in __runners:
+		# the first rank sets off as one; who is to come later marches slower, and behind it he waits for room before he goes
+		__roads[man].hold(off - int(4.0 * __unrest(man)))
+		var comes := first + __turn_of(man, charge)
+		var pace := 1.2
+		while pace > SLOW and __roads[man].now() + __long(__roads[man], __run_in.bind(man, charge, pace)) < comes:
+			pace -= 0.03
+		__roads[man].hold(comes - __long(__roads[man], __run_in.bind(man, charge, pace)))
+		__run_in(man, charge, pace)
 		__meets(man, charge)
 	for man in __block:
 		__roads[man].hold(first - takes[man] + int(4.0 * __unrest(man)) - 4)
@@ -185,60 +206,70 @@ func __long(road: Road, act: Callable) -> int:
 	return out
 
 
-## The rank a runner strikes at or is stopped by.
-func __rank_of(man: FootMan, charge: int) -> int:
-	var place := __parts[man].place
-	return STOPPED[charge][place][1] if STOPPED[charge].has(place) else (LANES[place.x][place.y] as Vector2i).y % 3
-
-
 ## The frames after the first of them that he is before the man he meets.
 func __turn_of(man: FootMan, charge: int) -> int:
 	var place := __parts[man].place
-	return (LANES[place.x][place.y] as Vector2i).y * AFTER + int(__rank_of(man, charge) * ROOM.y / __roads[man].steps["CHARGE"].pace.length())
+	return STOPPED[charge][place][1] if STOPPED[charge].has(place) else NEXT + LANES[place].y * AFTER
 
 
-func __lane_of(man: FootMan) -> float:
-	var place := __parts[man].place
-	return __s * ((LANES[place.x][place.y] as Vector2i).x - 2.0) * ROOM.x
-
-
-## Up to the men he meets: he comes there on the frame his stride begins, and breaks into his run whole strides before.
-func __run_in(man: FootMan, charge: int) -> void:
+## Up to the men he meets, at `pace` before he runs: he comes there on the frame his stride begins, and breaks into his run
+## whole strides before.
+func __run_in(man: FootMan, charge: int, pace: float) -> void:
 	var road := __roads[man]
-	var pace := road.steps["CHARGE"].pace.length()
+	var place := __parts[man].place
+	var own := road.steps["CHARGE"].pace.length()
 	var stride := road.steps["CHARGE"].frames
-	var to := Vector2(__lane_of(man), __c + __s * (REACH + MET * pace - __rank_of(man, charge) * ROOM.y))
+	var stops := STOPPED[charge].has(place)
+	var x := __s * (place.y - 1.5) * ROOM
+	if not stops:
+		x = __s * (LANES[place].x - 2.0) * (ROOM + 0.5 * (ASIDE[0] + ASIDE[1]))
+	var to := Vector2(x, __c + __s * ((SHIELDS if stops else REACH) + MET * own))
 	var turns := road.meet("MARCH", "CHARGE")
 	var far := absf(road.at.y - to.y)
-	var strides := roundf(((far - MARCHED[charge]) / pace + turns.y) / stride)
-	while (strides * stride - turns.y) * pace > far - 0.4:
+	var strides := roundf(((far - MARCHED[charge]) / own + turns.y) / stride)
+	while (strides * stride - turns.y) * own > far - 0.4:
 		strides -= 1.0
-	road.go("MARCH", Vector2(road.at.x, to.y + __s * (strides * stride - turns.y) * pace), turns.x, Vector3(0.1, 1.2, 1.8), 8)
+	road.go("MARCH", Vector2(road.at.x, to.y + __s * (strides * stride - turns.y) * own), turns.x, Vector3(0.1, pace, 1.5 * pace), 8)
 	road.go("CHARGE", to, 0.0, Vector3(0.6, 1.0, 1.0), 5, true)
 
 
-## Through them with a blow, or down before their shields.
+## Through them, slowed by the press and cutting as he goes, or off the shield before him.
 func __meets(man: FootMan, charge: int) -> void:
 	var road := __roads[man]
 	var part := __parts[man]
-	var rank := __rank_of(man, charge)
-	var lane := __lane_of(man)
-	part.fell = STOPPED[charge][part.place][0] if STOPPED[charge].has(part.place) else ""
+	var from := road.now()
+	var x := road.at.x
+	var stops := STOPPED[charge].has(part.place)
+	part.fell = STOPPED[charge][part.place][0] if stops else ""
+	var order := 0 if stops else LANES[part.place].y
 	for foe in __block:
-		var place := __parts[foe].place
-		if place.x == rank and absf(__stand_of(foe).x - lane) < WIDE:
-			__parts[foe].hits.append([road.now(), FELLED[charge].has(place)])
-	if part.fell != "":
+		var stood := __stand_of(foe)
+		if absf(stood.x - x) > (0.3 if stops else WIDE):
+			continue
+		var rank := __parts[foe].place.x
+		__parts[foe].hits.append([from - 1 + rank * 5, 1.0 if stops else (0.9 if order == 0 else 0.5)])
+	if stops:
 		__stopped += 1
-		road.once(part.fell, 1.0 + 0.2 * __unrest(man), 0, MET, 12.0 if part.fell.ends_with("SIDE") else 16.0 * (__unrest(man) - 0.5))
+		var side := signf(x)
+		road.thrown(part.fell, MET, HELD, TURNED * side * __s, Vector2(side * THROWN.x, __s * THROWN.y))
+		__event(from + MET, Vector3(x, 1.25, __c + __s * SHIELDS * 0.6), "BLOCK", 1.0, "SHOCK")
+		__event(from + MET + 1, Vector3(x, 0.05, __c + __s * SHIELDS), "HIT", 0.7, "")
+		var down := from + HELD + Road.FLUNG.y + 2
+		__event(down, Vector3(road.at.x, 0.05, road.at.y + __s * 0.5), "HIT", 1.0, "TRAMPLE")
 		return
-	for i in road.frames("CHARGE_STRIKE"):
-		road.put(["CHARGE_STRIKE", float(i), 0], i == 0)
-		road.at += road.turned(road.steps["CHARGE"].pace)
-	var out := __c - __s * (2.0 * ROOM.y + 0.6)
-	if __s * (road.at.y - out) > 0.2:
-		road.go("CHARGE", Vector2(lane, out), -1.0, Vector3(1.0, 1.0, 1.0), 0, true)
+	# he is all but stopped by the shields, then breaks through them
+	road.through("CHARGE_STRIKE", func(i: int) -> float:
+		return 1.0 if i < MET else (0.0 if i < MET + HELD - 1 else lerpf(0.3, 0.85, smoothstep(MET + HELD + 5, MET + HELD + 16, i))))
+	road.through("CHARGE_STRIKE", func(_i: int) -> float: return 0.95)
+	if order < 2:
+		__event(from + MET, Vector3(x - __s * 0.3 * (1.0 if order == 0 else -1.0), 1.2, __c + __s * 0.4), "BLOCK", 0.7 if order == 0 else 0.5, "BLOCK")
+	else:
+		__event(from + MET, Vector3(x, 1.2, __c - __s * 0.6), "BLOCK" if order == 2 else "HIT", 0.5, "HIT")
 	part.through = road.now()
+
+
+func __event(f: int, at: Vector3, burst: String, size: float, sound: String) -> void:
+	events.append([f, at, burst, size, sound])
 
 
 ## A man of the formation goes to `to` in his walk and stands.
@@ -250,24 +281,27 @@ func __walk_to(man: FootMan, to: Vector2) -> void:
 	road.stand(HOLDS[loop], 2, 8)
 
 
-## What he takes as he stands, up to the frame `until`.
+## What he takes as he stands, up to the frame `until`: he keeps his feet, driven back step by step.
 func __suffers(man: FootMan, until: int) -> void:
 	var road := __roads[man]
 	var part := __parts[man]
 	var hold := HOLDS[part.loop]
-	part.fell = ""
 	part.hits.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
+	var share := 1.0
+	var took := -AGAIN
 	for hit in part.hits:
-		if hit[0] < road.now() - 2 or hit[0] > until:
+		if hit[0] < took + AGAIN or hit[0] > until:
 			continue
-		road.hold(hit[0])
-		if hit[1]:
-			__fell += 1
-			part.fell = "LOW_FALL_BACK"
-			road.once(part.fell, 1.15, 4, 0, FELLED[0].get(part.place, 0.0), Vector2(signf(road.at.x) * THROWN, 0.0))
-			break
-		road.once(hold + "_STRUCK", 1.0, 3)
+		if hit[0] < road.now():  # the next one is on him before he is up again
+			road.cut(hit[0])
+		took = hit[0]
+		road.hold(took)
+		var out := signf(road.at.x) * ASIDE[0 if part.place.y in [0, 3] else 1] if share == 1.0 else 0.0
+		if share < 1.0 or part.place.x > 0:
+			__event(took + SHOWN, Vector3(road.at.x, 1.1, road.at.y + __s * 0.45), "BLOCK", 0.4, "HIT")
+		road.struck(hold + "_STRUCK", SHOWN, HELD if hit[1] == 1.0 else 2, Vector2(out, -__s * DRIVEN[part.place.x] * hit[1] * share))
 		road.stand(hold, 1, 6)
+		share = 0.2
 	part.hits.clear()
 
 
@@ -287,34 +321,25 @@ func __stance(road: Road, walk: String) -> float:
 	return out
 
 
-## The formation goes on till its first rank is at `c`, over whoever lies between its files, as soon as the runners are
-## through; who was thrown out of it runs after it.
+## The formation goes on till its first rank is at `c`, as soon as the runners are through; it stops as close as it is to
+## stand when its last rank is the first.
 func __go_on(c: float) -> void:
 	var off := 0
 	for man in __runners:
 		off = maxi(off, __parts[man].through if __parts[man].fell == "" else 0)
 	for man in __block:
-		off = maxi(off, __roads[man].now() if __parts[man].fell == "" else 0)
+		off = maxi(off, __roads[man].now())
+	var last := -INF
 	for man in __block:
 		var road := __roads[man]
-		var part := __parts[man]
-		var to := Vector2(__stand_of(man).x, c - __s * part.place.x * ROOM.y)
-		if part.fell == "":
-			road.hold(off + int(6.0 * __unrest(man)))
-			__walk_to(man, to)
-			continue
-		var looks := __front() + 180.0 + man.turn
-		road.hold(road.now() + 4)
-		road.once("BRACE_RISE_BACK", RISES, 0)
-		__hurry(road, Vector2(signf(to.x) * (absf(to.x) + 1.0), to.y - __s * 0.2))
-		__hurry(road, to)
-		road.pivot(looks, HASTE)
-		road.stand(HOLDS[part.loop], 16, 14)
-	# he who lies is up when the last rank is by him
+		last = maxf(last, -__s * (road.at.y - __c))
+		road.hold(off + int(5.0 * __unrest(man)))
+		__walk_to(man, Vector2(__stand_of(man).x, c - __s * (DEEP[2] - DEEP[2 - __parts[man].place.x])))
+	# he who lies gets up when the last of them has gone on from him
 	for man in __runners:
 		var part := __parts[man]
 		if part.fell != "":
-			part.through = off + Road.EASE + int((__s * (__roads[man].at.y - __c) + 0.6 + 2.0 * ROOM.y) / SPEED)
+			part.through = off + Road.EASE + int((__s * (__roads[man].at.y - __c) + 1.0 + LEFT + last) / SPEED + 10.0 * __unrest(man))
 
 
 ## A man of the formation when it is to go the other way.
@@ -330,7 +355,7 @@ func __turned(man: FootMan) -> void:
 
 
 ## The runners in their ranks and files again, looking the other way: the first who came through run on to the last rank,
-## who was down comes to the first.
+## the next are the first of it, and who was down comes to the middle, so that others meet the shields the next time.
 func __form_up(charge: int) -> void:
 	var order := __runners.duplicate()
 	order.sort_custom(func(a: FootMan, b: FootMan) -> bool: return __parts[a].through < __parts[b].through)
@@ -338,7 +363,7 @@ func __form_up(charge: int) -> void:
 		var row := order.slice(i * 4, i * 4 + 4)
 		row.sort_custom(func(a: FootMan, b: FootMan) -> bool: return __s * __roads[a].at.x < __s * __roads[b].at.x)
 		for file in 4:
-			__parts[row[file]].place = Vector2i(2 - i, file)
+			__parts[row[file]].place = Vector2i([2, 0, 1][i], file)
 	for man in __runners:
 		var road := __roads[man]
 		var part := __parts[man]
@@ -367,6 +392,7 @@ func __count() -> void:
 	var men := __roads.keys()
 	var lies := func(road: Road, f: int) -> bool: return String(road.shown[f][0]).contains("_FALL_") and f - road.begins[f] > 24
 	var worst: Dictionary[String, int] = {}
+	var spans: Dictionary[String, String] = {}
 	for f in __roads[men[0]].now():
 		for i in men.size():
 			for j in range(i + 1, men.size()):
@@ -386,11 +412,22 @@ func __count() -> void:
 						key = "%s over %s" % [__name(men[j] if a_lies else men[i]), __name(men[i] if a_lies else men[j])]
 				if key != "":
 					worst[key] = int(worst.get(key, 0)) + 1
+					spans[key] = __span(spans.get(key, ""), f)
 	for man: FootMan in __runners:
 		var road := __roads[man]
 		print("%s ends at %.2f, %.2f looking %.0f" % [__name(man), road.at.x, road.at.y, road.yaw])
-	print("%d frames, all stand on %d; thrown down in the two: %d of the %d runners, %d of the formation; too near, frames: %s" % [__roads[men[0]].now(), __roads[men[0]].now() - 45, __stopped, __runners.size(),
-			__fell, worst])
+	print("%d frames, all stand on %d; %d of the %d runners thrown down" % [__roads[men[0]].now(), __roads[men[0]].now() - 45, __stopped, __runners.size()])
+	for key in worst:
+		if worst[key] > 6:
+			print("too near: %s, %d frames: %s" % [key, worst[key], spans[key]])
+
+
+## `text` with frame `f` said in it, the first and the last of those that follow each other.
+func __span(text: String, f: int) -> String:
+	var last := int(text.get_slice("-", text.get_slice_count("-") - 1))
+	if text == "" or last != f - 1:
+		return "%s %d-%d" % [text, f, f]
+	return "%s-%d" % [text.left(text.rfind("-")), f]
 
 
 func __name(man: FootMan) -> String:

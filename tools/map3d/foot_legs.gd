@@ -14,6 +14,7 @@ const HEEL := 0.105    ## the same of its ankle: a foot set down on its heel is 
 const NEAR := 0.025   ## metres a foot may be off its new place and need no step to it
 const STEP := 7       ## frames of a small step
 const LIFT := 0.06    ## metres it is lifted
+const STAGGER := 7    ## frames in which a man is driven back, before his feet have followed
 const LONG := 45      ## frames he may wait for the clip to lift a foot
 const LAND := 4       ## frames in which a foot in the air comes into the new clip
 
@@ -42,9 +43,33 @@ static func settle(road: RefCounted) -> Dictionary[int, Array]:
 		var left_first := off[0] >= off[1]
 		if __down(road.foot_of(first, 0)) != __down(road.foot_of(first, 1)):
 			left_first = __down(road.foot_of(first, 0))  # the one that comes to stand goes before the one that is to be lifted
+		if road.staggers.has(first):
+			var first_foot := __behind(road, first)
+			__stagger(road, out, first_foot, was[first_foot], first, road.staggers[first] + 1, end)
+			__stagger(road, out, 1 - first_foot, was[1 - first_foot], first, road.staggers[first] + STEP, end)
+			continue
 		for s in [0, 1] if left_first else [1, 0]:
 			stepped += __foot(road, out, s, was[s], off[s], first, end, stepped)
 	return out
+
+
+## The foot that stands farther back: it goes first when he is driven back.
+static func __behind(road: RefCounted, f: int) -> int:
+	var way: Vector2 = road.track[f] - road.at_of(road.staggers[f] + STAGGER)
+	var gap: Vector3 = road.foot_of(f, 0) * BALL - road.foot_of(f, 1) * BALL
+	return 0 if Vector2(gap.x, gap.z).dot(way) < 0.0 else 1
+
+
+## One foot of a man driven back: it stays till frame `up`, and is then set down where he has gone.
+static func __stagger(road: RefCounted, out: Dictionary[int, Array], s: int, was: Transform3D, first: int, up: int, end: int) -> void:
+	for f in range(first, mini(up + STEP, end)):
+		var to: Transform3D = road.foot_of(f, s)
+		var share := smoothstep(0.0, 1.0, clampf(float(f - up) / STEP, 0.0, 1.0))
+		var foot := was.interpolate_with(to, share)
+		foot.origin = (was * BALL).lerp(to * BALL, share) + Vector3.UP * LIFT * sin(PI * share) - foot.basis * BALL
+		if not out.has(f):
+			out[f] = [null, null]
+		out[f][s] = foot
 
 
 ## One foot from `was` into the clip that is begun on `first`. Returns 1 if he had to step for it.

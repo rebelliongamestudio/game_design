@@ -11,7 +11,8 @@ const BENDS: Dictionary[String, float] = {"CHARGE": 2.0}  ## degrees a frame his
 const BEND := 2.2       ## the same of the others
 const AHEAD := 1.8      ## metres ahead he looks at the line he is to go along
 const EASE := 8         ## frames he takes to get into his step, and out of it
-const OFF := Vector2i(16, 32)  ## the frames of a fall in which he is off his feet
+const FLUNG := Vector2i(14, 26)  ## the frames of a fall in which he is thrown back off the other
+const HOP := 0.16       ## metres he is off the ground in it
 const PIVOT_FROM := 14.0  ## degrees from which he turns on the spot before he sets off
 const STRETCH := 0.12   ## the most his step is made longer or shorter, for him to come out on the right foot
 
@@ -32,8 +33,14 @@ var track := PackedVector2Array()
 var looks := PackedFloat32Array()
 var shown: Array[Array] = []  ## frame -> [clip, frame in it, frames it is blended in over] or, turning, [clip, share, blend, udeg]
 var begins: Array[int] = []   ## frame -> the frame its clip was begun on
+var height: Dictionary[int, float] = {}  ## frame -> metres he is off the ground
+var staggers: Dictionary[int, int] = {}  ## the frame a clip is begun on -> the frame he is hit and staggers from
 var phase := 0.0         ## the share of MARCH a pivot is entered and left on
 var feet: Dictionary[int, Array] = {}  ## frame -> where his feet are, if not where the clip has them (settle)
+
+
+func at_of(f: int) -> Vector2:
+	return track[mini(f, now() - 1)]
 
 
 func now() -> int:
@@ -61,6 +68,14 @@ func back(to: Array) -> void:
 	yaw = to[2]
 
 
+## Leaves off what he is in at frame `f`; where he has got to by the end of it stands.
+func cut(f: int) -> void:
+	shown.resize(f)
+	begins.resize(f)
+	track.resize(f)
+	looks.resize(f)
+
+
 func frames(clip: String) -> int:
 	return int(roundf(anim.get_animation(Map3DAnimator.clip_named(anim, clip)).length * FPS))
 
@@ -80,21 +95,61 @@ func hold(f: int) -> void:
 		put(what, false)
 
 
-## Does `clip` once at `tempo`; he goes on as in a run for its first `going` frames, and is turned `by` degrees and thrown
-## `far` in it while he is off his feet, between the frames OFF.x and OFF.y.
-func once(clip: String, tempo := 1.0, blend := 4, going := 0, by := 0.0, far := Vector2.ZERO) -> void:
+## Does `clip` once at `tempo`; for a hit-stop he stands `held` frames in its frame `at_frame`.
+func once(clip: String, tempo := 1.0, blend := 4, at_frame := -1, held := 0) -> void:
 	var n := int(ceilf(frames(clip) / tempo))
+	for i in n + 1:
+		put([clip, minf(i * tempo, frames(clip)), blend], i == 0)
+		if i == at_frame:
+			for k in held:
+				put([clip, minf(i * tempo, frames(clip)), blend], false)
+
+
+## Runs into a man and is thrown off him in `clip`: he goes on as in a run up to its frame `met`, stands `held` frames in the
+## blow, and between the frames FLUNG.x and FLUNG.y is thrown `far`, a little off the ground, and turned `by` degrees.
+func thrown(clip: String, met: int, held: int, by: float, far: Vector2) -> void:
 	var from := yaw
 	var flown := 0.0
-	for i in n + 1:
-		var t := minf(i * tempo, frames(clip))
-		put([clip, t, blend], i == 0)
-		if t < going:
-			at += turned(steps["CHARGE"].pace * minf(tempo, going - t))
-		var share := smoothstep(OFF.x, OFF.y, t)
+	for t in frames(clip) + 1:
+		put([clip, float(t), 0], t == 0)
+		if t < met:
+			at += turned(steps["CHARGE"].pace)
+		if t == met:
+			for k in held:
+				put([clip, float(t), 0], false)
+		var share := clampf(float(t - FLUNG.x) / float(FLUNG.y - FLUNG.x), 0.0, 1.0)
+		if share > 0.0 and share < 1.0:
+			height[now()] = HOP * 4.0 * share * (1.0 - share)
+		share = 1.0 - (1.0 - share) * (1.0 - share)  # fast off, spent as he lands
 		yaw = from + by * share
 		at += far * (share - flown)
 		flown = share
+
+
+## Is run into in `clip`, `held` frames in the blow on its frame `met`, and staggers `far` back from it, a foot after the
+## other (Legs.stagger).
+func struck(clip: String, met: int, held: int, far: Vector2) -> void:
+	var from := at
+	var first := now()
+	once(clip, 1.0, 3, met, held)
+	var hit := first + met + held
+	for f in range(hit, now()):
+		track[f] = from + far * smoothstep(0.0, 1.0, minf(float(f - hit) / Legs.STAGGER, 1.0))
+	at = from + far
+	staggers[first] = hit
+
+
+## Goes his own way in `clip` once, on each frame as fast as `rate` says of the frame: what meets him slows him, his feet
+## with him.
+func through(clip: String, rate: Callable) -> void:
+	var t := 0.0
+	var i := 0
+	while t < frames(clip):
+		put([clip, t, 0], i == 0)
+		var much := minf(rate.call(i), frames(clip) - t)
+		at += turned(steps["CHARGE"].pace * much)
+		t += maxf(much, 0.0)
+		i += 1
 
 
 func turned(v: Vector2) -> Vector2:
@@ -259,7 +314,7 @@ var __left: Array = []
 
 
 func __place(f: int) -> void:
-	fig.position = Vector3(track[f].x, 0.0, track[f].y)
+	fig.position = Vector3(track[f].x, height.get(f, 0.0), track[f].y)
 	fig.rotation.y = deg_to_rad(looks[f])
 
 

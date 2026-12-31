@@ -227,8 +227,8 @@ The work file is `assets/3D/model_wip/blender_output/infantry/infantry_shortswor
 | `LOW_STRIKE`, `LOW_PARRY` | 34 | a cut and a blow taken, crouched |
 | `ROOF_WALK`, `ROOF_RIGHT`, `ROOF_LEFT` (loops), `ROOF_STRIKE` | 34, 35, 40, 34 | the shield held over the men in front, at the walk and sideways; a thrust under it |
 | `LOW_HOLD`, `ROOF_HOLD` (loops), `LOW_HOLD_L`, `_R`, `ROOF_HOLD_LEFT`, `_RIGHT` | 76 | the closed formation stopped: the legs of its walk in the frame both feet are down (`stance`), the trunk breathing as in `STANDBY` |
-| `<hold>_STRUCK`, for each of the six | 34 | he is run into as he stands: the shield is driven in, the knees give and the trunk goes back and is doubled, over feet that keep their ground |
-| `CHARGE_FALL_BACK`, `CHARGE_FALL_SIDE` | 48 | out of the run into the other's shield, held there for a few frames, and onto his back or his face; `STANDBY_RISE_BACK` and `_SIDE` take him up |
+| `<hold>_STRUCK`, for each of the six | 44 | he is run into as he stands: the shield is driven in, he is thrown back off his guard, doubles up and rocks back once more, over feet that keep their ground |
+| `CHARGE_FALL_BACK`, `CHARGE_FALL_SIDE` | 40, 42 | out of the run into the other's shield, cutting: he crashes onto it, is flung back off it and lands on his back or his face; `STANDBY_RISE_BACK` and `_SIDE` take him up |
 | `LOW_FALL_BACK`, `ROOF_FALL_BACK` | 42, 48 | a man of the closed formation thrown on his back; `BRACE_RISE_BACK` and `STANDBY_RISE_BACK` take him up |
 
 - **One stride a clip.** Every clip of a walk or the run begins and ends on its gait's own pose, so any clip of a gait follows any other of it on the same footfall. A blow lands on frame 10 at the run and on frame 16 at the walk (a man is run into on frame 10 in both), on the foe who goes by on his left, some 1.2 m ahead and 0.8 m to the side.
@@ -236,7 +236,7 @@ The work file is `assets/3D/model_wip/blender_output/infantry/infantry_shortswor
 - **No foot that is down goes over the ground.** A man goes just as far as his clip's planted foot goes back, so whoever is run into has stopped first; out of one clip into another a foot stays where it is until the new clip lifts it. The stage does it so (`tools/map3d/foot_road.gd`, `foot_legs.gd`), and `tools/map3d/foot_check.gd` measures it.
 - **The names** do not end in `BLOCK` or `HIT`: `Map3DAnimator.clip_named` takes the first clip whose name ends in the action asked for.
 
-The work file is `assets/3D/model_wip/blender_output/infantry/infantry_shortsword_shield_passing_03.blend`, a copy of the falls' work file with these clips; the export runs on it, and the clips it had, the mesh and the atlases come out as they were. The loops are set in `infantry.glb.import`. `tools/map3d/foot_review.gd` shows two units in them on the real map; what becomes of each man when a charge meets the closed formation is the table in `foot_clash.gd`.
+The work file is `assets/3D/model_wip/blender_output/infantry/infantry_shortsword_shield_passing_04.blend`, a copy of the falls' work file with these clips; the export runs on it, and the clips it had, the mesh and the atlases come out as they were. The loops are set in `infantry.glb.import`. `tools/map3d/foot_review.gd` shows two units in them on the real map; what becomes of each man when a charge meets the closed formation is the table in `foot_clash.gd`.
 
 ## Another body on the same contract: the heavy infantry (installed 2026-11-20)
 

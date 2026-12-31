@@ -397,17 +397,19 @@ CLIPS = {
 
 
 def _shocked(gait, sword, shield, driven, share=1.0, **more):
-    """A man of the closed formation run into, as he stands, on frame 10 of 34: the shield is driven in on him, the knees give
-    and the trunk goes back over feet that keep their ground and is then doubled, and he comes up again."""
+    """A man of the closed formation run into, as he stands, on frame 10 of 44: the shield is driven in on him, he is thrown
+    back off his guard over feet that keep their ground, doubles up, rocks back once more and comes up again."""
     k = lambda *v: tuple(x * share for x in v[:3]) + v[3:]
-    return {"gait": gait, "stand": 34, "jolt": (0.0, 0.0), **more,
-            "sword": ((1, sword, ""), (8, sword, "ease"), (12, HIP, "ease"), (18, HIP, "ease"), (30, sword, "ease"), (34, sword, "ease")),
-            "shield": ((1, shield, ""), (8, shield, "ease"), (10, driven, "go"), (15, _mixed(driven, shield, 0.25), "ease"),
-                       (21, _mixed(driven, shield, 0.6), "ease"), (30, shield, "ease"), (34, shield, "ease")),
-            "trunk": ((1, NONE, ""), (8, k(4.0, 0.0, 0.0, 0.0, 0.0, 0.0), "ease"), (11, k(-32.0, 26.0, -12.0, -12.0, 0.13, 14.0), "go"),
-                      (17, k(18.0, 18.0, -9.0, -8.0, 0.15, 18.0), "ease"), (24, k(2.0, 8.0, -4.0, -4.0, 0.07, 6.0), "ease"),
-                      (32, NONE, "ease"), (34, NONE, "ease")),
-            "back": ((1, (0.0,), ""), (8, (0.0,), "ease"), (11, (0.20,), "go"), (17, (0.13,), "ease"), (29, (0.0,), "ease"), (34, (0.0,), "ease"))}
+    return {"gait": gait, "stand": 44, "jolt": (0.0, 0.0), **more,
+            "sword": ((1, sword, ""), (8, sword, "ease"), (12, HIP, "ease"), (24, HIP, "ease"), (38, sword, "ease"), (44, sword, "ease")),
+            "shield": ((1, shield, ""), (8, shield, "ease"), (10, driven, "go"), (14, driven, ""), (20, _mixed(driven, shield, 0.3), "ease"),
+                       (28, _mixed(driven, shield, 0.65), "ease"), (38, shield, "ease"), (44, shield, "ease")),
+            "trunk": ((1, NONE, ""), (8, k(5.0, 0.0, 0.0, 0.0, 0.0, 0.0), "ease"), (11, k(-42.0, 38.0, -15.0, -16.0, 0.14, 18.0), "go"),
+                      (14, k(-40.0, 36.0, -15.0, -14.0, 0.17, 16.0), "ease"), (22, k(28.0, 22.0, -10.0, -8.0, 0.19, 20.0), "ease"),
+                      (30, k(-9.0, 8.0, -3.0, -4.0, 0.08, 6.0), "ease"), (37, k(4.0, 2.0, 0.0, 0.0, 0.03, 2.0), "ease"),
+                      (42, NONE, "ease"), (44, NONE, "ease")),
+            "back": ((1, (0.0,), ""), (8, (0.0,), "ease"), (11, (0.28,), "go"), (14, (0.30,), "ease"), (22, (0.15,), "ease"),
+                     (30, (0.11,), "ease"), (39, (0.0,), "ease"), (44, (0.0,), "ease"))}
 
 
 PRESSED = ((0.86, -0.10, 0.16), (-0.58, -0.06, 0.81), -50, (12, 2))        # the roof beaten down on the head and the shoulder under it
@@ -418,7 +420,7 @@ for _name, _g, _sword, _shield, _more in (
         ("ROOF_HOLD_RIGHT", "ROOF_RIGHT", SIDE_ROOF_SWORD, SIDE_ROOF_SHIELD, {"eyes": 10.0}),
         ("ROOF_HOLD_LEFT", "ROOF_LEFT", SIDE_ROOF_SWORD, SIDE_ROOF_SHIELD, {"eyes": 10.0})):
     CLIPS[_name] = {"gait": _g, "sword": _sword, "shield": _shield, "stand": 34, "jolt": (0.0, 0.0), "breathes": 0.6, **_more}
-    CLIPS[_name + "_STRUCK"] = _shocked(_g, _sword, _shield, *((DRIVEN, 1.0) if _g.startswith("LOW") else (PRESSED, 0.8)), **_more)
+    CLIPS[_name + "_STRUCK"] = _shocked(_g, _sword, _shield, *((DRIVEN, 1.0) if _g.startswith("LOW") else (PRESSED, 0.95)), **_more)
 
 # A man thrown down: the clip he is in, the fall of falls.py he goes over into, the frame of it he is in
 # when he has lost his feet, and whether he is stopped at the shield before he does. The end is that fall's own, so its
@@ -427,19 +429,31 @@ MET = 10                                                # the frame he runs into
 LOST = 10                                               # frames from there till he has lost his feet
 SLOWER = 1.35                                           # how much longer than under a horse he takes to go down
 FELLED = {
-    "CHARGE_FALL_BACK": ("CHARGE", "STANDBY_FALL_BACK", 6, True),
-    "CHARGE_FALL_SIDE": ("CHARGE", "STANDBY_FALL_SIDE", 6, True),
+    "CHARGE_FALL_BACK": ("CHARGE_STRIKE", "STANDBY_FALL_BACK", 8, True),
+    "CHARGE_FALL_SIDE": ("CHARGE_STRIKE", "STANDBY_FALL_SIDE", 6, True),
     "LOW_FALL_BACK": ("LOW_HOLD_STRUCK", "BRACE_FALL_BACK", 6, False),
     "ROOF_FALL_BACK": ("ROOF_HOLD_STRUCK", "STANDBY_FALL_BACK", 6, False),
 }
 JAMMED = ((0.42, -0.45, -0.79), (-0.86, -0.42, 0.28), -8, (3, 0))           # the shield arm folded between the two of them
 
 
+def _braced(P, u):
+    """The last of his run: he puts the shield shoulder forward and his weight behind it."""
+    return bent(P, 9.0 * u, 14.0 * u, 0.0)
+
+
 def _stopped(P, u):
-    """A runner who has run into the other: the shield and the shoulder behind it stand, the hips and legs come on."""
-    Q = bent(P, 15.0 * u, 16.0 * u, -4.0 * u)
-    Q["at"] = Q["at"] + Vector((0, -0.07, -0.06)) * u
-    return falls["mix"](Q, _armed(Q, ".l", JAMMED), u, only=ARM[".l"])
+    """A runner who has run into the other: the shield and the shoulder behind it stand, the rest of him comes on over them."""
+    Q = bent(P, 24.0 * u, 24.0 * u, -8.0 * u)
+    Q["at"] = Q["at"] + Vector((0, -0.13, -0.09)) * u
+    return falls["mix"](Q, _armed(Q, ".l", JAMMED), min(u, 1.0), only=ARM[".l"])
+
+
+def _flung(P, u):
+    """And is flung back off them: head and shoulders first, the hips after."""
+    Q = bent(P, -30.0 * u, -16.0 * u, 7.0 * u)
+    Q["at"] = Q["at"] + Vector((0, 0.10, 0.03)) * u
+    return Q
 
 
 def felled(name):
@@ -447,17 +461,25 @@ def felled(name):
     of, fall, into, stopped = FELLED[name]
     own = poses(of)
     last = int(bpy.data.actions[fall].frame_range[1])
-    keys = [(f, own[f - 1]) for f in range(1, MET + 1)]
-    for k, u in ((1, 0.6), (3, 1.0)):
-        keys.append((MET + k, _stopped(own[MET - 1 + k], u) if stopped else own[MET - 1 + k]))
-    held, gone = keys[-1][1], falls["still"](fall, into)
-    for k, u in ((5, 0.22), (7, 0.55)):                 # the hips are pushed back under him, the arms fly up after
-        going = falls["mix"](held, gone, u)
-        for s in SIDES:
-            going.update({b: held[b].slerp(gone[b], u * u) for b in ARM[s]})
-        keys.append((MET + k, going))
+    if stopped:
+        ease = lambda f: min(max((f - 3) / 6.0, 0.0), 1.0) ** 2
+        keys = [(f, _braced(own[f - 1], ease(f))) for f in range(1, MET + 1)]
+        keys += [(MET + 1, _stopped(own[MET], 0.8)), (MET + 3, _stopped(own[MET + 1], 1.0))]
+        held, gone = own[MET + 1], falls["still"](fall, into)
+        off = _flung(_stopped(held, 0.25), 0.8)
+        keys += [(MET + 5, off), (MET + 7, _flung(falls["mix"](off, gone, 0.6), 0.45))]
+        lost, slower = MET + 9, 1.1
+    else:
+        keys = [(f, own[f - 1]) for f in range(1, MET + 1)] + [(MET + 1, own[MET]), (MET + 3, own[MET + 2])]
+        held, gone = keys[-1][1], falls["still"](fall, into)
+        for k, u in ((5, 0.22), (7, 0.55)):             # the hips are pushed back under him, the arms fly up after
+            going = falls["mix"](held, gone, u)
+            for s in SIDES:
+                going.update({b: held[b].slerp(gone[b], u * u) for b in ARM[s]})
+            keys.append((MET + k, going))
+        lost, slower = MET + LOST, SLOWER
     for f in [*range(into, last, 2), last]:
-        keys.append((MET + LOST + round((f - into) * SLOWER), falls["still"](fall, f)))
+        keys.append((lost + round((f - into) * slower), falls["still"](fall, f)))
     return keys, {}
 
 

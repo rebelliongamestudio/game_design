@@ -21,6 +21,7 @@ const RUN_FROM := 8.5    ## how far apart the fronts are when a charge breaks in
 const ROOM := 1.5        ## metres between two files, wide enough for a foe to go through
 const CLOSED := 1.2      ## the same in the closed formation
 const MEET := 1.2        ## metres between two men, along the road, when a blow lands
+const LEAD := 2          ## frames a burst takes to be seen
 const ASIDE := 2.6       ## metres a clash with roads of its own is set off the middle, for both formations to stand in the picture after it
 const BLOW: Dictionary[String, int] = {"CHARGE": 9, "ADVANCE": 15, "LOW": 15, "ROOF": 15}
 
@@ -36,6 +37,8 @@ var __last := 0
 var __next := 0
 var __pieces: Array[Map3DPiece] = []
 var __men: Array[FootMan] = []
+var __events: Array[Array] = []     ## what the clash shows and sounds (foot_clash.gd)
+var __bursts: Map3DImpactBursts
 var __k := 1.0
 var __pitch := Vector2.ONE  ## a man's room in model metres: across, and back
 
@@ -75,6 +78,8 @@ func _process(delta: float) -> void:
 			get_tree().quit()
 			return
 		_at3d = __shots[__at][3]
+		get_window().unresizable = true  # what is done at the machine meanwhile is not in the film
+		get_viewport().set_disable_input(true)
 		__stage(view, String(__shots[__at][0]).split("-"))
 		view.look_at_pack(_at3d, __shots[__at][1])
 		view._rig.place(view._ctx.cam.target, view._ctx.cam.distance, 62.0)
@@ -85,6 +90,7 @@ func _process(delta: float) -> void:
 		__pose(view, 0)
 		return
 	__pose(view, __f)
+	__burst(view, __f)
 	RenderingServer.force_draw(false)  # a covered window is not drawn by macOS
 	get_viewport().get_texture().get_image().save_jpg("%s/%s_%04d.jpg" % [__into, __shots[__at][2], __f], 0.93)
 	__f += 1
@@ -125,7 +131,11 @@ func __stage(view: Map3DView, pair: PackedStringArray) -> void:
 	print("%s: a man %.1f m high, his room %s model metres, his scale %.1f" % ["-".join(pair), __pieces[0].build.height_m * __k, __pitch, __k])
 	__break_into_run()
 	if "charge" in pair and "turtle" in pair:
-		FootClash.new(__men).run()
+		var clash := FootClash.new(__men)
+		clash.run()
+		__events = clash.events
+		for event in __events:
+			print("event %d %s" % [event[0], event[4]])
 	else:
 		__give_blows()
 	__last = 0
@@ -223,6 +233,24 @@ func __pose(view: Map3DView, f: int) -> void:
 			Map3DAnimator.advance(man.anim, 1.0 / FootMan.FPS)
 	for piece in __pieces:
 		Map3DUnitRig.plant(view._ctx.height_at, piece)
+
+
+## The sparks and the earth of frame `f`, as the map's own blows have them.
+func __burst(view: Map3DView, f: int) -> void:
+	if __bursts == null:
+		__bursts = Map3DImpactBursts.new(view._units.get_parent() as Node3D, GameArt.table(GameArt.IMPACT_BURSTS), int(LookTables.number("map3d_impact_burst_max")))
+		__bursts.near_m = LookTables.number("map3d_impact_near_m")
+		__bursts.full_m = LookTables.number("map3d_impact_full_m")
+	__bursts.eye = view._ctx.cam.camera.global_position
+	for event in __events:
+		if event[0] - LEAD == f:
+			var piece := __pieces[0]
+			var h := piece.build.height_m * __k
+			var at := piece.build.node.global_transform * (event[1] as Vector3)
+			at.y = view._ctx.height_at(Vector2(at.x, at.z)) + (event[1] as Vector3).y * __k
+			if event[2] == "BLOCK":  # on the near side: the men would hide it
+				at += at.direction_to(__bursts.eye) * h * 0.8
+			__bursts.burst(event[2], at, h * float(event[3]))
 
 
 ## The clip he is in on frame `f`, taken up at the footfall his road has brought him to.
