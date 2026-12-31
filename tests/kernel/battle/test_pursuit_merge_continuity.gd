@@ -82,7 +82,7 @@ func _walk_to_bound(f: Dictionary) -> void:
 		repo.arm_rules[arm].km_per_day = 1
 	repo.balance["army_clearance_on"] = 0.0
 	repo.balance["army_supply_per_head_permille"] = 3000 # 1000 commoners still use 3000 a month.
-	Personnel.replace(repo, state, f.p2, 1000)
+	assert_true(Personnel.add(repo, state, f.p2, 960).is_ok())   # 1000 with those it has
 	var entry := Regiment.edit_of(state, f.p2)
 	entry.morale = 100
 	entry.training = 100
