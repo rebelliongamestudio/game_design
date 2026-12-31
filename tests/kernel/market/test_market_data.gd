@@ -9,6 +9,8 @@ var state: GameState
 
 func before_each() -> void:
 	state = SuiteData.campaign(SuiteData.repo(), 44)
+	for code: String in state.market.provinces.keys():   # the reign's own: each test opens what it looks at
+		state.market.close(code)
 
 
 static func __market(civil: int, strategic: int) -> ProvinceMarket:
