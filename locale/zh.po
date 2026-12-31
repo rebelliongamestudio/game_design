@@ -16421,10 +16421,10 @@ msgid "data.kit.axemen.helmet.note"
 msgstr "尖顶钢盔，护条垂到鼻前"
 
 msgid "data.kit.axemen.legs.label"
-msgstr "胫甲"
+msgstr "小腿甲"
 
 msgid "data.kit.axemen.legs.note"
-msgstr "钢制胫甲和膝甲"
+msgstr "钢制小腿甲和膝甲"
 
 msgid "data.kit.axemen.mail.label"
 msgstr "锁子甲与罩衣"
@@ -16541,10 +16541,10 @@ msgid "data.kit.infantry.helmet.note"
 msgstr "尖顶钢盔，护条垂到鼻前"
 
 msgid "data.kit.infantry.legs.label"
-msgstr "胫甲"
+msgstr "小腿甲"
 
 msgid "data.kit.infantry.legs.note"
-msgstr "钢制胫甲和膝甲"
+msgstr "钢制小腿甲和膝甲"
 
 msgid "data.kit.infantry.mail.label"
 msgstr "锁子甲与罩衣"
