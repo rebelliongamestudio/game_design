@@ -19,6 +19,8 @@ static func amount(names: NameAnswers, what: String, worth: float) -> String:
 		return Words.text(names, GoodsFigure.change(what, roundi(worth)))
 	if what in __AMOUNTS:
 		return Msg.grouped(roundi(worth))
+	if what == LawAhead.BREAD:
+		return Words.say(null, "law.a_cart", {"gold": Msg.grouped(roundi(worth))})
 	if what == LawAhead.DESERTERS:
 		return "%d%%" % roundi(worth / 10.0)
 	if is_zero_approx(worth):

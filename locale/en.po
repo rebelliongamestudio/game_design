@@ -21114,6 +21114,10 @@ msgstr "poor"
 msgid "intel.wealth.rich"
 msgstr "rich"
 
+#. the gold a cart of goods fetches, in a narrow column of the LAWS sheet
+msgid "law.a_cart"
+msgstr "{gold} a cart"
+
 msgid "law.all_told"
 msgstr "Every place has been told."
 
@@ -21228,6 +21232,9 @@ msgstr "Each month"
 
 msgid "law.effects_paid"
 msgstr "the laws took hold where the couriers reached"
+
+msgid "law.figure.bread"
+msgstr "Bread, two months on"
 
 msgid "law.figure.church_opinion"
 msgstr "The church's regard"

@@ -1,5 +1,6 @@
 extends GutTest
 const SuiteData := preload("res://tests/suite_data.gd")
+const Play := preload("res://tests/invasion_play.gd")
 ## LawAhead and LawJudgement: what the king is told a law would do is what it does once every courier has
 ## arrived, whom it would move is whom it moves, and asking changes nothing.
 
@@ -34,6 +35,48 @@ func __all_arrive() -> void:
 	for courier: Courier in s.post.couriers.duplicate():
 		CourierArrivals.deliver(repo, s, courier)
 	s.post.couriers.clear()
+
+
+## A law that reaches the markets has the price of bread two months on beside its figures, by the markets' own look
+## ahead (MarketAhead); no other law has it.
+func test_a_law_of_the_markets_tells_the_price_of_bread() -> void:
+	for law: String in repo.laws:
+		var value := __others(law)[0]
+		var bread := __figure(LawAhead.of(repo, s, law, value).monthly, LawAhead.BREAD)
+		if not law in ProvinceMarkets.LAWS:
+			assert_null(bread, law)
+			continue
+		var ahead := MarketAhead.of(repo, s, "", "civil", [MarketLever.decree(law, value)])
+		assert_eq([bread.now, bread.then], [float(ahead.gold()), float(ahead.gold(0))], law)
+		assert_eq(bread.good, -1, "cheaper is better for the crown")
+	var rationed := __figure(LawAhead.of(repo, s, "grain_ration", "ration").monthly, LawAhead.BREAD)
+	assert_lt(rationed.then, rationed.now)
+
+
+func test_the_sheet_of_a_law_of_the_markets_turns_with_them() -> void:
+	var laws := LawAnswers.new(repo, func() -> GameState: return s)
+	var home := s.land.provinces_of(repo.resolve_realm("player_realm"))[0]
+	var keys := func() -> Array: return ["tariff_rate", "grain_ration", "tax_rate"].map(
+		func(law: String) -> Array: return laws.ahead_key(law))
+	var was: Array = keys.call()
+	s.market.market_to_write(home).shelf("civil").stock += 1
+	var now: Array = keys.call()
+	assert_ne(now[0], was[0], "what lies on a market")
+	assert_ne(now[1], was[1])
+	assert_eq(now[2], was[2], "no price stands on the sheet of the tax")
+	var seated: String = s.land.provinces_of(repo.resolve_realm("player_realm")).filter(
+		func(c: String) -> bool: return s.land.seat_of(c) != "")[0]
+	var seat := s.land.seat_of(seated)
+	var unit: String = Play.land_regiments(repo, 200)[0]
+	Play.place(repo, s, unit, Play.town_m(repo, seat), ArmySystem.ORDER_GARRISON)
+	was = keys.call()
+	var siege := Siege.new()
+	siege.town = seat
+	siege.attacker = repo.resolve_realm("player_realm")
+	siege.units.assign([unit])
+	s.siege.put("s", siege)
+	assert_eq(TownPasses.besieged_seats(repo, s), [seat] as Array[String])
+	assert_ne(keys.call()[0], was[0], "a seat besieged")
 
 
 func __figure(of: Array[LawAhead.Figure], what: String) -> LawAhead.Figure:

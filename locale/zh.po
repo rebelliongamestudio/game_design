@@ -20721,6 +20721,10 @@ msgstr "贫穷"
 msgid "intel.wealth.rich"
 msgstr "富庶"
 
+#. the gold a cart of goods fetches, in a narrow column of the LAWS sheet
+msgid "law.a_cart"
+msgstr "每车 {gold}"
+
 msgid "law.all_told"
 msgstr "各地均已告知。"
 
@@ -20834,6 +20838,9 @@ msgstr "每月"
 
 msgid "law.effects_paid"
 msgstr "法律在信使抵达之处生效"
+
+msgid "law.figure.bread"
+msgstr "两个月后的面包价"
 
 msgid "law.figure.church_opinion"
 msgstr "教会好感"

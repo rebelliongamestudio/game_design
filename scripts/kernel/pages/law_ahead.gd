@@ -3,7 +3,9 @@ extends RefCounted
 ## What a law does now, and what it would do at another value, before the king decrees it: the month's
 ## figures side by side, what is paid once as the word arrives, and whom it would move at the table. Each
 ## figure is asked of the rule that pays it, on a copy: first as the realm stands, then as if every courier had
-## arrived (LawDecrees.arrive_everywhere). A figure no rule can give is not here.
+## arrived (LawDecrees.arrive_everywhere). Of a law that reaches the markets (ProvinceMarkets.LAWS) there is also
+## what bread would fetch two months on, by the markets' look ahead (MarketAhead). A figure no rule can give is not
+## here.
 
 ## What a figure is of, where it is no metric of the realm's, no unit's channel (LawEffect.MARK, PACE) and no
 ## development axis (LawEffect.DEV_PREFIX).
@@ -12,6 +14,7 @@ const OWN_TAX := "own_tax"         ## gold a month: the tax of the king's own ma
 const HOUSES := "houses"           ## gold a month: what the houses keep of their tax
 const RATION := "ration"           ## grain a month: what the court eats
 const DESERTERS := "deserters"     ## how many run, against the usual, per mille
+const BREAD := "bread"             ## gold a cart: what civil goods fetch over the realm two months on
 
 ## What the men have of a law as long as they follow it, not month by month.
 const __STANDING: Array[String] = [LawEffect.MARK, LawEffect.PACE, DESERTERS]
@@ -59,6 +62,10 @@ static func of(repo: DataRepository, state: GameState, p_law: String, p_value: S
 	var then := __month(repo, tx.work, p_law)
 	tx.rollback()
 	RealmEconomy.put_back(state, kept)
+	if p_law in ProvinceMarkets.LAWS:
+		var bread := MarketAhead.of(repo, state, "", "civil", [MarketLever.decree(p_law, p_value)])
+		now[BREAD] = float(bread.gold())
+		then[BREAD] = float(bread.gold(0))
 	for figure in __side_by_side(repo, now, then):
 		(out.standing if figure.what in __STANDING else out.monthly).append(figure)
 	out.once = __side_by_side(repo, {}, paid)
@@ -85,8 +92,8 @@ static func __side_by_side(repo: DataRepository, now: Dictionary[String, float],
 
 static func __good(repo: DataRepository, what: String) -> int:
 	match what:
-		HOUSES, DESERTERS, RATION:
-			return {HOUSES: 0, DESERTERS: -1, RATION: -1}[what]
+		HOUSES, DESERTERS, RATION, BREAD:
+			return {HOUSES: 0, DESERTERS: -1, RATION: -1, BREAD: -1}[what]
 		DUES, OWN_TAX, LawEffect.MARK, LawEffect.PACE:
 			return 1
 	return 1 if what.begins_with(LawEffect.DEV_PREFIX) else int(repo.metric_polarity.get(what, 0))

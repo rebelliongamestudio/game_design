@@ -27,7 +27,8 @@ func objection(outcome: OrderOutcome) -> LawJudgement.Objection:
 
 ## Moves with anything `ahead` reads of the reign for `law` but the decrees given since: a change key
 ## (KERNEL_INTERFACE.md §6.3). The realm's month; who sits at the table and what they think; how each house stands
-## to the crown, and what its faction has it hold back; the men of each unit, where the law pays by them.
+## to the crown, and what its faction has it hold back; the men of each unit, where the law pays by them; the markets
+## and the seats besieged, where the law reaches the markets.
 func ahead_key(law: String) -> Array:
 	var state := _state()
 	var out: Array = [state.get_instance_id(), RealmEconomy.realm_signature(state), _table_key(state.country.development)]
@@ -42,4 +43,6 @@ func ahead_key(law: String) -> Array:
 	if _repo.law_effects.any(func(row: LawEffect) -> bool: return row.law_code == law and row.share == LawEffect.ARMY):
 		for unit in Units.regiments_of(_repo, _repo.resolve_realm("player_realm"), state):
 			out.append([unit.regiment_code, ArmySystem.headcount(_repo, unit)])
+	if law in ProvinceMarkets.LAWS:   # the price of bread two months on (MarketAhead)
+		out.append_array([state.market.revision, TownPasses.besieged_seats(_repo, state)])
 	return out
