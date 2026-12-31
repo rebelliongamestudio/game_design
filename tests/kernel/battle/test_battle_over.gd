@@ -37,10 +37,9 @@ func test_every_subject_hears_of_it_once_with_the_end_as_it_was_written() -> voi
 		assert_eq((came[0] as BattleOver).end.to_dict(), end.to_dict(), subject)
 
 
-## The story counts a battle that ended in the fighting, the letters take the one that was called off, and outside
-## both are told.
+## The story counts every battle, the letters take the one that was called off, and outside both are told.
 func test_each_takes_the_ends_that_concern_him() -> void:
-	var want := {"FIXED_TACTICAL_SUBSTEPS": [1, 0, 1], "SIEGES": [0, 1, 1]}
+	var want := {"FIXED_TACTICAL_SUBSTEPS": [1, 0, 1], "SIEGES": [1, 1, 1]}
 	for phase: String in want:
 		before_each()
 		_end_it(phase)

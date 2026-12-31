@@ -299,6 +299,19 @@ func test_hosts_that_did_nothing_never_came_on() -> void:
 		assert_eq(_beat(), "war_04q" if mode == "" else "war_04t", "after " + mode)
 
 
+## The king took the town a host had come to relieve, while they still fought before it.
+func test_a_battle_called_off_as_its_town_fell_was_fought() -> void:
+	for rounds: int in [0, 1]:
+		before_each()
+		_crossed()
+		var end := _field_lost_to(_not_noras())
+		end["why"] = BattleSystem.TOWN_FALLEN
+		end["rounds"] = rounds
+		end["left"] = []
+		_all_home()
+		assert_eq(_beat_of([end]), "war_04t" if rounds > 0 else "war_04q", "%d rounds" % rounds)
+
+
 func test_a_battle_that_was_never_fought_is_no_battle() -> void:
 	_crossed()
 	var end := _field_lost_to(_not_noras())
