@@ -35,7 +35,7 @@ func before_each() -> void:
 	SuiteData.no_hazards(state)
 	state.army.grievance.clear()
 	state.realm.legitimacy = 50.0
-	for c: String in state.regiments:
+	for c: String in state.force.regiments:
 		var e := Regiment.edit_of(state, c)
 		e.provisions.forage = ""
 		e.provisions.forage_days = 0
@@ -83,13 +83,13 @@ func test_twenty_four_months_twice_identical() -> void:
 		var run_log: Array = []
 		var from := state.tick
 		for m in range(MONTHS):
-			if state.regiments.has(a):
+			if state.force.regiments.has(a):
 				Regiment.edit_of(state, a).supplies = 0
 			for d in Calendar.DAYS_PER_TICK:
 				Play.day(engine, state, true)
-			run_log.append(JSON.stringify([StateRecord.save_table(state.regiments), StateRecord.save_table(state.force.military_cohorts), state.land.tables()["forage_stripped"], state.army.grievance, state.army.conduct_marks, state.force.men_marks]))
+			run_log.append(JSON.stringify([StateRecord.save_table(state.force.regiments), StateRecord.save_table(state.force.military_cohorts), state.land.tables()["forage_stripped"], state.army.grievance, state.army.conduct_marks, state.force.men_marks]))
 			busy = busy or not state.land.stripped_provinces().is_empty() or not state.army.conduct_marks.is_empty() \
-				or (state.regiments.has(a) and state.regiments[a].provisions.forage_days > 0)
+				or (state.force.regiments.has(a) and state.force.regiments[a].provisions.forage_days > 0)
 		assert_eq([state.tick, state.day], [from + MONTHS, 1], "a question nobody answers stops the reign, and then nothing is compared")
 		runs.append(run_log)
 	assert_true(busy, "something happened during the 24 months")

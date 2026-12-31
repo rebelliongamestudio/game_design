@@ -16,8 +16,8 @@ func before_each() -> void:
 func _foe(role: String, at_m: Vector2i) -> String:
 	var row: RaidHost = repo.raid_hosts.filter(func(h: RaidHost) -> bool: return h.role == role)[0]
 	var code: String = ArmySystem.host_units(repo, state, row)[0]
-	if not state.foes.has(code):
-		state.foes[code] = ArmySystem.starting_state(repo, Units.row(repo, code, state), state)
+	if not state.force.foes.has(code):
+		state.force.put_foe(code, ArmySystem.starting_state(repo, Units.row(repo, code, state), state))
 	var entry := Regiment.edit_of(state, code)
 	entry.host = Play.host(repo, role)
 	entry.x_m = at_m.x
@@ -55,13 +55,13 @@ func test_the_marshal_tells_once_of_a_wave_seen_on_our_land() -> void:
 func test_no_word_of_men_nobody_sees_or_beyond_the_border() -> void:
 	var home := EnemyHost.home_m(repo, state, Play.host(repo, RaidHost.ROLE_RAIDER))
 	var code := _foe(RaidHost.ROLE_RAIDER, home)
-	Regiment.edit_of(state, state.regiments.keys()[0]).x_m = home.x
-	Regiment.edit_of(state, state.regiments.keys()[0]).y_m = home.y
+	Regiment.edit_of(state, state.force.regiments.keys()[0]).x_m = home.x
+	Regiment.edit_of(state, state.force.regiments.keys()[0]).y_m = home.y
 	assert_true(code in Sight.seen_foes(repo, state), "ours stand beside them")
 	BorderWatch.day(repo, state)
 	assert_eq(_letters(), [], "beyond the border")
 	repo.balance["player_sight_km"] = 0.1
-	for unit: String in state.regiments:
+	for unit: String in state.force.regiments:
 		Regiment.edit_of(state, unit).order = ArmySystem.ORDER_GARRISON
 		Regiment.edit_of(state, unit).x_m = home.x
 	_foe(RaidHost.ROLE_RAIDER, _our_town() + Vector2i(1000, 0))

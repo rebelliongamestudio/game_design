@@ -72,10 +72,10 @@ class Reply:
 		return reply
 
 
-## "att" or "def": the side holding a unit of the crown (a key of `state.regiments`).
+## "att" or "def": the side holding a unit of the crown (a key of `state.force.regiments`).
 static func crown_side(state: GameState, battle: Battle) -> String:
 	for code: String in battle.att.units:
-		if state.regiments.has(code):
+		if state.force.regiments.has(code):
 			return "att"
 	return "def"
 
@@ -155,7 +155,7 @@ static func best_fighter(state: GameState, ids: Array[String]) -> String:
 ## True while an enemy host of `side` has its parley cooldown running.
 static func _in_cooldown(state: GameState, battle: Battle, side: String) -> bool:
 	for code: String in battle.side(side).units:
-		var row: Regiment = state.foes.get(code)
+		var row: Regiment = state.force.foes.get(code)
 		var host := row.host if row != null else ""
 		var record := EnemyHost.of(state, host)
 		if record != null and record.parley_after_day > state.absolute_day():
@@ -376,7 +376,7 @@ static func __settle(repo: DataRepository, state: GameState, battle: Battle, dec
 	if is_news(duel):
 		BattleReport._note(battle, [BattleNews.Duel.of(battle, "", crown, duel)])
 	for code: String in battle.side(foe).units:
-		var row: Regiment = state.foes.get(code)
+		var row: Regiment = state.force.foes.get(code)
 		var host := row.host if row != null else ""
 		if state.force.hosts.has(host):
 			EnemyHost.talked(repo, state, host)

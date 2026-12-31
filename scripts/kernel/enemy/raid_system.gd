@@ -210,7 +210,7 @@ static func __at_target(repo: DataRepository, state: GameState, h: String, recor
 	if live.is_empty():
 		return false
 	for c: String in EnemyHost.regiments_of(state, h):
-		if state.foes[c].tie.disengaging == 1 \
+		if state.force.foes[c].tie.disengaging == 1 \
 				or Battle.of(state, c) != null:
 			return false
 	var kind := record.target_kind
@@ -220,7 +220,7 @@ static func __at_target(repo: DataRepository, state: GameState, h: String, recor
 	for c: String in live:
 		if kind == EnemyHost.KIND_TOWN and SiegeGround.at_town(repo, state, c, id):
 			return true
-		var e: Regiment = state.foes[c]
+		var e: Regiment = state.force.foes[c]
 		var dx := e.x_m - at.x
 		var dy := e.y_m - at.y
 		if dx * dx + dy * dy <= reach * reach:
@@ -270,7 +270,7 @@ static func __feed(repo: DataRepository, state: GameState, h: String, cell: int,
 	var rooms: Array = []
 	var room := 0
 	for c: String in live:
-		var e: Regiment = state.foes[c]
+		var e: Regiment = state.force.foes[c]
 		var use := ArmyStores.supply_use(repo, Units.row(repo, c, state), state)
 		var free := maxi(0, ArmyStores.max_units(repo, use) - e.supplies)
 		rooms.append(free)
@@ -322,7 +322,7 @@ static func __beaten(repo: DataRepository, state: GameState, left: Array[UnitLef
 	for id in battles:
 		var lost := {}   # host -> its columns that left so
 		for gone: UnitLeft in battles[id]:
-			var foe: Regiment = state.foes.get(gone.code)
+			var foe: Regiment = state.force.foes.get(gone.code)
 			if gone.why in __BEATEN and foe != null and foe.host != "":
 				lost.get_or_add(foe.host, []).append(gone.code)
 		for h: String in lost:

@@ -19,9 +19,9 @@ func before_each() -> void:
 func _filled() -> GameState:
 	var s := SuiteData.campaign(repo, 11)
 	var code := String(ArmySystem.host_units(repo, null, repo.raid_hosts[0])[0])
-	s.foes[code] = Regiment.from_dict({"morale": 80, "wounded": 3, "dead": 1, "supplies": 40, "x_m": 5100,
+	s.force.put_foe(code, Regiment.from_dict({"morale": 80, "wounded": 3, "dead": 1, "supplies": 40, "x_m": 5100,
 		"y_m": -620, "order": "march", "dest_x_m": 7000, "dest_y_m": 8800, "stance": "steady",
-		"host": "raid_main", "wounded_arms": {"infantry": 2, "archer": 1}})
+		"host": "raid_main", "wounded_arms": {"infantry": 2, "archer": 1}}))
 	EnemyAi.raise(s, "raid_main", EnemyHost.from_dict({"mode": "ADVANCE", "role": "main", "target": "burg_3",
 		"regiments": [code], "plunder": 12, "assault": 0, "next_think": 17, "sieged_days": 0}))
 	s.battle.add_battle(Battle.from_dict({"id": 1, "x_m": 5100, "y_m": -620, "start_day": 16, "rounds": 2,
@@ -59,14 +59,14 @@ func _encoded_floats_in(v: Variant, path: String, out: Array) -> void:
 func test_foes_hosts_battles_round_trip() -> void:
 	var s := _filled()
 	var back := SuiteData.reloaded(s)
-	assert_eq(StateRecord.save_table(back.foes), StateRecord.save_table(s.foes), "foes item for item")
+	assert_eq(StateRecord.save_table(back.force.foes), StateRecord.save_table(s.force.foes), "foes item for item")
 	assert_eq(StateRecord.save_table(back.force.hosts), StateRecord.save_table(s.force.hosts), "hosts item for item")
 	assert_eq(StateRecord.save_table(back.enemy.minds), StateRecord.save_table(s.enemy.minds), "and their minds")
 	assert_eq(StateRecord.save_list(back.battle.battles), StateRecord.save_list(s.battle.battles), "battles item for item")
 	assert_eq(back.battle.foe_next_id, 4)
 	var code := String(ArmySystem.host_units(repo, null, repo.raid_hosts[0])[0])
-	assert_eq(back.foes[code].x_m, 5100)
-	assert_eq(back.foes[code].y_m, -620, "a negative metre survives")
+	assert_eq(back.force.foes[code].x_m, 5100)
+	assert_eq(back.force.foes[code].y_m, -620, "a negative metre survives")
 	assert_eq(String(back.force.hosts["raid_main"].mode), "ADVANCE")
 	assert_eq(back.battle.battles.size(), 1)
 	var b: Battle = back.battle.battles[0]
@@ -78,7 +78,7 @@ func test_foes_hosts_battles_round_trip() -> void:
 func test_no_float_in_the_values_or_the_encoding() -> void:
 	var s := _filled()
 	var found: Array = []
-	_floats_in(StateRecord.save_table(s.foes), "foes", found)
+	_floats_in(StateRecord.save_table(s.force.foes), "foes", found)
 	_floats_in(StateRecord.save_table(s.force.hosts), "hosts", found)
 	_floats_in(s.battle.battles, "battles", found)
 	assert_eq(found, [], "no float in the state's own values")
@@ -87,7 +87,7 @@ func test_no_float_in_the_values_or_the_encoding() -> void:
 		_encoded_floats_in(d[key], key, found)
 	assert_eq(found, [], "no encoded float in the saved foes / hosts / minds / battles")
 	var back := SuiteData.load_save(repo, d)
-	_floats_in(StateRecord.save_table(back.foes), "foes", found)
+	_floats_in(StateRecord.save_table(back.force.foes), "foes", found)
 	_floats_in(StateRecord.save_table(back.force.hosts), "hosts", found)
 	_floats_in(back.battle.battles, "battles", found)
 	assert_eq(found, [], "and none comes back from a load")

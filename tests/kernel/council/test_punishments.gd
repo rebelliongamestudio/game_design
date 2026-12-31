@@ -161,7 +161,7 @@ func test_an_officer_in_a_battle_or_a_siege_is_not_taken() -> void:
 ## One the enemy holds is not the king's to lock up or send away.
 func test_one_the_enemy_holds_is_not_punished() -> void:
 	var place := String(s.force.cohorts_of(ANSEL)[0])
-	var foe := String(s.foes.keys()[0])
+	var foe := String(s.force.foes.keys()[0])
 	assert_true(PrisonerSystem.capture(data, s, PrisonerSystem.Capture.new("taken", 0, {foe: 1},
 		[MenMove.OfCohort.new(place, "fit", "captured_current", 1)], "taken", {ANSEL: foe})).is_ok())
 	assert_eq(sys.validate(__exile(ANSEL), __settled(s)), Msg.make("order.refused.punish_captive", {"character": ANSEL}))

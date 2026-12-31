@@ -15,7 +15,7 @@ var field := Vector2i.ZERO
 func before_each() -> void:
 	data = SuiteData.repo()
 	s = SuiteData.campaign(data, 44)
-	s.foes.clear()
+	s.force.foes.clear()
 	SuiteData.clear_hosts(s)
 	s.realm.treasury = 100000.0
 	orders = ActionSystem.new(data)
@@ -59,7 +59,7 @@ func __encamp(unit: String) -> void:
 	var camp := Regiment.edit_of(s, unit).camp_part()
 	camp.phase = CampSystem.CAMPED
 	camp.build_progress = CampSystem.WHOLE
-	camp.site = Regiment.Site.new(s.regiments[unit].at())
+	camp.site = Regiment.Site.new(s.force.regiments[unit].at())
 
 
 func __order(action: String, unit: String) -> ActionRequest:
@@ -83,25 +83,25 @@ func test_the_order_rides_and_the_work_begins_when_it_arrives() -> void:
 	var out := orders.execute(__order(CampOrders.PITCH, code), s)
 	assert_true(out.ok)
 	assert_eq(s.post.couriers.size(), 1)
-	assert_true(s.regiments[code].camp_state == null, "nothing moves until he arrives")
+	assert_true(s.force.regiments[code].camp_state == null, "nothing moves until he arrives")
 	__ride()
-	assert_true(CampSystem.is_building(s.regiments[code]))
-	assert_eq(s.regiments[code].camp_state.last_updated_day, s.absolute_day(), "it begins tomorrow")
+	assert_true(CampSystem.is_building(s.force.regiments[code]))
+	assert_eq(s.force.regiments[code].camp_state.last_updated_day, s.absolute_day(), "it begins tomorrow")
 
 
 func test_the_kings_own_order_is_done_from_that_hour() -> void:
 	CourierArrivals.deliver_local(data, s, code, CourierOrder.new(CampOrders.PITCH))
 	CampSystem.work_substep(data, s, 10)
-	assert_gt(CampSystem.standing(s.regiments[code]), 0)
+	assert_gt(CampSystem.standing(s.force.regiments[code]), 0)
 
 
 func test_a_column_told_to_camp_halts_for_it() -> void:
 	ArmyRoute.set_march_m(data, s, code, field + Vector2i(40000, 0))
-	assert_eq(s.regiments[code].order, ArmySystem.ORDER_MARCH)
+	assert_eq(s.force.regiments[code].order, ArmySystem.ORDER_MARCH)
 	assert_eq(__why(CampOrders.PITCH, code), "")
 	CourierArrivals.deliver_local(data, s, code, CourierOrder.new(CampOrders.PITCH))
-	assert_eq(s.regiments[code].order, ArmySystem.ORDER_GARRISON)
-	assert_true(CampSystem.is_building(s.regiments[code]))
+	assert_eq(s.force.regiments[code].order, ArmySystem.ORDER_GARRISON)
+	assert_true(CampSystem.is_building(s.force.regiments[code]))
 
 
 func test_one_that_finds_steep_ground_writes_that_it_has_no_camp() -> void:
@@ -112,7 +112,7 @@ func test_one_that_finds_steep_ground_writes_that_it_has_no_camp() -> void:
 	Regiment.edit_of(s, code).order = ArmySystem.ORDER_GARRISON
 	CampSystem.pitch(s, code, false)
 	assert_eq(TickEngine.new(data).resolve_day(s).status, "complete")
-	assert_false(CampSystem.is_building(s.regiments[code]))
+	assert_false(CampSystem.is_building(s.force.regiments[code]))
 	assert_true(s.post.missives.any(func(m: Missive) -> bool: return Msg.key_of(m.title) == "letter.title.no_camp"))
 
 
@@ -141,11 +141,11 @@ func test_the_order_to_take_it_down() -> void:
 	__encamp(code)
 	assert_eq(__why(CampOrders.STRIKE, code), "")
 	CourierArrivals.deliver_local(data, s, code, CourierOrder.new(CampOrders.STRIKE))
-	assert_true(CampSystem.is_packing(s.regiments[code]))
+	assert_true(CampSystem.is_packing(s.force.regiments[code]))
 	assert_eq(__why(CampOrders.STRIKE, code), "order.refused.camp_coming_down")
 	for i in 5:
 		CampSystem.work_substep(data, s, 10)
-	assert_eq(CampSystem.standing(s.regiments[code]), 0)
+	assert_eq(CampSystem.standing(s.force.regiments[code]), 0)
 	var late := CourierArrivals.deliver_local(data, s, code, CourierOrder.new(CampOrders.STRIKE))
 	assert_eq(late.obeyed.type, Delivery.LAPSED, "a camp that is gone when he comes")
 
@@ -154,16 +154,16 @@ func test_the_order_to_take_it_down() -> void:
 
 func test_one_regiment_drills_at_its_own_price_and_no_unrest_comes_of_it() -> void:
 	__encamp(code)
-	var before: int = s.regiments[code].training
-	var others: int = s.regiments[other].training
+	var before: int = s.force.regiments[code].training
+	var others: int = s.force.regiments[other].training
 	var unrest := s.realm.unrest
 	var price := CampDrillOrder.price_of(data, s, code)
 	var men := ArmySystem.fit_count(data, s, code)
 	assert_almost_eq(float(price), men * data.bal("drill_gold_per_1000") / 1000.0, 10.0)
 	var gold := s.realm.treasury
 	assert_true(orders.execute(__order(CampOrders.DRILL, code), s).ok)
-	assert_eq(s.regiments[code].training, before + int(data.bal("drill_training")))
-	assert_eq(s.regiments[other].training, others)
+	assert_eq(s.force.regiments[code].training, before + int(data.bal("drill_training")))
+	assert_eq(s.force.regiments[other].training, others)
 	assert_eq(roundi(gold - s.realm.treasury), price)
 	assert_eq(s.realm.unrest, unrest)
 	assert_eq(s.post.couriers.size(), 0, "no courier carries it")
@@ -193,7 +193,7 @@ func test_who_cannot_drill_alone() -> void:
 	assert_eq(__why(CampOrders.DRILL, code), "order.refused.drill_known")
 	Regiment.edit_of(s, code).training = int(data.bal("drill_training_most")) - 2
 	orders.execute(__order(CampOrders.DRILL, code), s)
-	assert_eq(s.regiments[code].training, int(data.bal("drill_training_most")))
+	assert_eq(s.force.regiments[code].training, int(data.bal("drill_training_most")))
 	__encamp(other)
 	s.battle.add_battle(Battle.from_dict({"id": 1, "att": {"units": ["foe"]}, "def": {"units": [other]}}))
 	assert_eq(__why(CampOrders.DRILL, other), "order.refused.camp_in_battle")
@@ -203,7 +203,7 @@ func test_who_cannot_drill_alone() -> void:
 func test_it_may_drill_and_march_off_the_same_day() -> void:
 	__encamp(code)
 	assert_true(orders.execute(__order(CampOrders.DRILL, code), s).ok)
-	var trained: int = s.regiments[code].training
+	var trained: int = s.force.regiments[code].training
 	ArmyRoute.set_march_m(data, s, code, field + Vector2i(40000, 0))
 	assert_true(CampSystem.can_march(s, code, s.absolute_day()))
-	assert_eq(s.regiments[code].training, trained)
+	assert_eq(s.force.regiments[code].training, trained)

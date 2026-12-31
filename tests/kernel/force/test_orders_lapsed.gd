@@ -12,7 +12,7 @@ var other := ""
 func before_each() -> void:
 	repo = SuiteData.repo()
 	state = SuiteData.campaign(repo, 42)
-	var land := ArmySystem.ordered(repo, state, state.regiments.keys()).filter(func(c: String) -> bool:
+	var land := ArmySystem.ordered(repo, state, state.force.regiments.keys()).filter(func(c: String) -> bool:
 		return ArmyGroups.eligible(repo, state, c))
 	code = land[0]
 	other = land[1]
@@ -39,7 +39,7 @@ func test_all_three_are_ended_at_once_for_that_regiment_alone() -> void:
 	var why := Msg.make("army.task.went_over")
 	NewsBus.post(repo, state, OrdersLapsed.of(code, why))
 	assert_eq(state.march.supply_lines.keys(), [other])
-	assert_eq(int(state.regiments[code].provisions.month.m_drawn), 7, "what the line cost this month is kept")
+	assert_eq(int(state.force.regiments[code].provisions.month.m_drawn), 7, "what the line cost this month is kept")
 	assert_null(ArmyTasks._current(state, code))
 	assert_not_null(ArmyTasks._current(state, other))
 	assert_eq(ArmyTask.find(state, "AT1").units[code].status, ArmyTask.Member.CANCELLED)

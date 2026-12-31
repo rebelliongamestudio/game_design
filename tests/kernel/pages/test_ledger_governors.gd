@@ -17,11 +17,11 @@ func before_each() -> void:
 	ManorBuildings.build(data, s, cell, ManorBuildings.WORKSHOP, "a test workshop")
 	s.realm.lord_civil = 100.0
 	s.realm.strategic = 1000000.0
-	for c in s.regiments.keys():
+	for c in s.force.regiments.keys():
 		Regiment.edit_of(s, c).supplies = 0
 	# the supply lines are the regiments' own: the first two land
 	# regiments run one each
-	var codes: Array = s.regiments.keys()
+	var codes: Array = s.force.regiments.keys()
 	codes.sort()
 	var given := 0
 	for c in codes:

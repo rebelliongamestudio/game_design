@@ -41,7 +41,7 @@ func test_population_write_cannot_erase_people_still_in_service() -> void:
 func test_battle_retains_general_then_replaces_an_incapacitated_one() -> void:
 	var repo := SuiteData.repo()
 	var state := SuiteData.campaign(repo, 42)
-	var codes: Array = state.regiments.keys()
+	var codes: Array = state.force.regiments.keys()
 	codes.sort()
 	var battle := Battle.from_dict({"att": {"units": [codes[0]]}, "def": {"units": []}})
 	assert_false(BattleCommand._update_battle(repo, state, battle).has("error"))
@@ -59,8 +59,8 @@ func test_battle_retains_general_then_replaces_an_incapacitated_one() -> void:
 func test_battle_round_failure_leaves_both_sides_and_morale_unchanged() -> void:
 	var repo := SuiteData.repo()
 	var state := SuiteData.campaign(repo, 42)
-	var players: Array = state.regiments.keys()
-	var foes: Array = state.foes.keys()
+	var players: Array = state.force.regiments.keys()
+	var foes: Array = state.force.foes.keys()
 	players.sort()
 	foes.sort()
 	var p: String = players[0]
@@ -79,7 +79,7 @@ func test_battle_round_failure_leaves_both_sides_and_morale_unchanged() -> void:
 func test_delivered_march_waits_for_a_valid_commander() -> void:
 	var repo := SuiteData.repo()
 	var state := SuiteData.campaign(repo, 42)
-	var codes: Array = state.regiments.keys()
+	var codes: Array = state.force.regiments.keys()
 	codes.sort()
 	var code: String = codes[0]
 	var roster: UnitRoster = state.force.military_rosters[code]
@@ -89,12 +89,12 @@ func test_delivered_march_waits_for_a_valid_commander() -> void:
 		if state.force.military_cohorts[id].person_id == person: named = id
 	assert_true(MilitaryRoster.transition(repo, state, "commander-hurt", [
 		MenMove.OfCohort.new(named, "fit", "wounded", 1)], "commander wounded").is_ok())
-	var before: Dictionary = state.regiments[code].to_dict()
+	var before: Dictionary = state.force.regiments[code].to_dict()
 	var courier := Courier.new(999, "", code)
 	var order := CourierOrder.March.new(Vector2i(12345, 67890))
 	var result := CourierArrivals.deliver_one(repo, state, courier, order)
 	assert_eq(result.type, "lapsed")
-	assert_eq(state.regiments[code].to_dict(), before)
+	assert_eq(state.force.regiments[code].to_dict(), before)
 
 func test_invalid_crew_capacity_refuses_a_new_campaign() -> void:
 	var repo := SuiteData.repo()
@@ -151,7 +151,7 @@ func test_realm_personnel_by_arm_counts_mixed_crews_and_live_states() -> void:
 	assert_eq(total, 153)
 	assert_eq(state.to_dict(), before, "the query never initializes or rewrites service")
 	state.force.drop_roster("mixed")
-	state.regiments["mixed"] = Regiment.from_dict({"wounded": 7, "captured_current": 5, "dead": 8, "deserted": 6})
+	state.force.put_regiment("mixed", Regiment.from_dict({"wounded": 7, "captured_current": 5, "dead": 8, "deserted": 6}))
 	var missing: Dictionary = subject.personnel_by_arm(repo, state, realm)
 	assert_eq(int(missing.get("infantry", 0)), 0, "missing personnel never refill from equipment")
 	assert_eq(int(missing.get("cavalry", 0)), 0)
@@ -169,8 +169,8 @@ func test_realm_personnel_by_arm_counts_mixed_crews_and_live_states() -> void:
 func test_invalid_defender_nomination_preserves_both_commander_choices() -> void:
 	var repo := SuiteData.repo()
 	var state := SuiteData.campaign(repo, 42)
-	var players: Array = state.regiments.keys()
-	var foes: Array = state.foes.keys()
+	var players: Array = state.force.regiments.keys()
+	var foes: Array = state.force.foes.keys()
 	players.sort()
 	foes.sort()
 	var battle := Battle.from_dict({"att": {"units": [players[0]]}, "def": {"units": [foes[0]], "nominee": "unknown"}})
@@ -183,7 +183,7 @@ func test_invalid_defender_nomination_preserves_both_commander_choices() -> void
 func test_departure_eligibility_is_pure_and_casualty_removes_it() -> void:
 	var repo := SuiteData.repo()
 	var state := SuiteData.campaign(repo, 42)
-	var codes: Array = state.regiments.keys()
+	var codes: Array = state.force.regiments.keys()
 	codes.sort()
 	var code: String = codes[0]
 	var roster: UnitRoster = state.force.military_rosters[code]

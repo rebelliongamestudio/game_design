@@ -38,7 +38,7 @@ func before_each() -> void:
 
 ## A land regiment of a parent regiment raised in `province`, not royal.
 func _raised_in(province: String) -> String:
-	var codes: Array = s.regiments.keys()
+	var codes: Array = s.force.regiments.keys()
 	codes.sort()
 	for code: String in codes:
 		var r := Units.row(data, code, s)
@@ -147,19 +147,19 @@ func test_a_short_treasury_pays_the_crowns_own_first_and_the_rest_is_owed() -> v
 	assert_eq(out.crown, 100)
 	assert_eq(out.owed, 200)
 	assert_eq(int(s.realm.treasury), 0)
-	assert_eq(s.regiments[crown_reg].house_service.owed, 75, "the crown's own are paid first")
-	assert_eq(s.regiments[harrow_reg].house_service.owed, 125)
-	assert_eq(s.regiments[crown_reg].house_service.owed_months, 1)
-	assert_eq(s.regiments[harrow_reg].house_service.owed_months, 1)
+	assert_eq(s.force.regiments[crown_reg].house_service.owed, 75, "the crown's own are paid first")
+	assert_eq(s.force.regiments[harrow_reg].house_service.owed, 125)
+	assert_eq(s.force.regiments[crown_reg].house_service.owed_months, 1)
+	assert_eq(s.force.regiments[harrow_reg].house_service.owed_months, 1)
 	_month()
-	assert_eq(s.regiments[crown_reg].house_service.owed, 250)
-	assert_eq(s.regiments[harrow_reg].house_service.owed_months, 2)
+	assert_eq(s.force.regiments[crown_reg].house_service.owed, 250)
+	assert_eq(s.force.regiments[harrow_reg].house_service.owed_months, 2)
 	s.realm.treasury = 10000.0
 	out = _month()
 	assert_eq(out.crown, 250 + 250 + 175 + 125, "arrears and the month, in full")
 	assert_eq(out.owed, 0)
-	assert_eq(s.regiments[crown_reg].house_service.owed_months, 0)
-	assert_eq(s.regiments[harrow_reg].house_service.owed_months, 0)
+	assert_eq(s.force.regiments[crown_reg].house_service.owed_months, 0)
+	assert_eq(s.force.regiments[harrow_reg].house_service.owed_months, 0)
 
 func test_a_house_pays_what_its_purse_holds_and_owes_nothing() -> void:
 	_men(harrow_reg, 1000)
@@ -169,7 +169,7 @@ func test_a_house_pays_what_its_purse_holds_and_owes_nothing() -> void:
 	assert_eq(out.houses["Harrow"], 10)
 	assert_eq(s.realm.houses["Harrow"].purse, 0)
 	assert_eq(out.owed, 0)
-	assert_eq(s.regiments[harrow_reg].house_service.owed, 0)
+	assert_eq(s.force.regiments[harrow_reg].house_service.owed, 0)
 
 func test_the_month_is_settled_once_and_survives_a_save() -> void:
 	_men(crown_reg, 1000)
@@ -194,14 +194,14 @@ func test_the_month_is_settled_once_and_survives_a_save() -> void:
 func test_a_regiment_with_no_men_counts_no_days() -> void:
 	_men(crown_reg, 1000)
 	_days(3)
-	for code: String in s.regiments:
+	for code: String in s.force.regiments:
 		if code != crown_reg:
-			assert_false(s.regiments[code].house_service.pay_days != null, code)
-	assert_eq(int(s.regiments[crown_reg].house_service.pay_days.crown_home) + int(s.regiments[crown_reg].house_service.pay_days.crown_field), 3)
+			assert_false(s.force.regiments[code].house_service.pay_days != null, code)
+	assert_eq(int(s.force.regiments[crown_reg].house_service.pay_days.crown_home) + int(s.force.regiments[crown_reg].house_service.pay_days.crown_field), 3)
 
 func test_a_crown_fleet_at_sea_costs_the_field_rate() -> void:
 	var fleet := ""
-	for code: String in s.regiments:
+	for code: String in s.force.regiments:
 		if Units.is_naval(data, code, s):
 			fleet = code
 			break
@@ -220,7 +220,7 @@ func test_a_crown_fleet_at_sea_costs_the_field_rate() -> void:
 
 func test_one_payer_is_floored_once_a_month() -> void:
 	var second := ""
-	var codes: Array = s.regiments.keys()
+	var codes: Array = s.force.regiments.keys()
 	codes.sort()
 	for code: String in codes:
 		var r := Units.row(data, code, s)
@@ -239,7 +239,7 @@ func test_one_payer_is_floored_once_a_month() -> void:
 	s.realm.treasury = 10.0
 	out = _month()
 	assert_eq(out.crown, 10)
-	assert_eq(s.regiments[crown_reg].house_service.owed + s.regiments[second].house_service.owed, 15,
+	assert_eq(s.force.regiments[crown_reg].house_service.owed + s.force.regiments[second].house_service.owed, 15,
 		"what was paid and what is owed add up to the month's one charge")
 
 func test_house_days_are_charged_to_the_house_that_kept_the_regiment() -> void:
@@ -323,7 +323,7 @@ func test_the_marshal_writes_when_pay_is_missed_naming_the_day_the_houses_go_hom
 	letters = _letters("pay_missed")
 	assert_eq(letters.size(), 2)
 	assert_eq(_facts(letters[1])["home_day"].told(), home_day, "the same day, a month nearer")
-	assert_false(s.regiments[harrow_reg].house_service.going_home, "two months: still serving")
+	assert_false(s.force.regiments[harrow_reg].house_service.going_home, "two months: still serving")
 
 func test_three_months_unpaid_send_the_houses_regiments_home() -> void:
 	_men(crown_reg, 1000)
@@ -340,8 +340,8 @@ func test_three_months_unpaid_send_the_houses_regiments_home() -> void:
 	ArmySystem.settle_month(data, s)
 	var memory := s.realm.houses["Harrow"].memory
 	HouseLevies.settle_month(data, s)
-	assert_eq(s.regiments[harrow_reg].house_service.owed_months, 3)
-	assert_true(s.regiments[harrow_reg].house_service.going_home, "Harrow takes its men home")
+	assert_eq(s.force.regiments[harrow_reg].house_service.owed_months, 3)
+	assert_true(s.force.regiments[harrow_reg].house_service.going_home, "Harrow takes its men home")
 	assert_eq(s.realm.houses["Harrow"].memory, memory - 8, "the month's unpaid line, once, and no +5")
 	assert_eq(_memory_lines("house.reason.unpaid"), 1)
 	assert_eq(_memory_lines("house.reason.sent_early"), 0)
@@ -349,12 +349,12 @@ func test_three_months_unpaid_send_the_houses_regiments_home() -> void:
 	assert_eq(letters.size(), 1)
 	var facts := _facts(letters[0])
 	assert_eq((facts["regiments@Harrow"] as Missive.Exact).exact, 1)
-	assert_eq((facts["owed@Harrow"] as Missive.Exact).exact, s.regiments[harrow_reg].house_service.owed)
-	assert_false(s.regiments[crown_reg].house_service.going_home, "the crown's own stay")
+	assert_eq((facts["owed@Harrow"] as Missive.Exact).exact, s.force.regiments[harrow_reg].house_service.owed)
+	assert_false(s.force.regiments[crown_reg].house_service.going_home, "the crown's own stay")
 	s.tick += 1
 	_settle()
 	assert_eq(_letters("left_unpaid").size(), 1, "a house leaves once")
-	assert_true(s.regiments.has(harrow_reg) and s.regiments.has(crown_reg), "the campaign goes on")
+	assert_true(s.force.regiments.has(harrow_reg) and s.force.regiments.has(crown_reg), "the campaign goes on")
 
 func test_a_regiment_in_a_battle_leaves_when_the_battle_ends() -> void:
 	_men(harrow_reg, 1000)
@@ -367,13 +367,13 @@ func test_a_regiment_in_a_battle_leaves_when_the_battle_ends() -> void:
 	ArmyPay.settle_month(data, s)
 	ArmyPay.settle_arrears(data, s)
 	ArmySystem.settle_month(data, s)
-	assert_eq(s.regiments[harrow_reg].house_service.owed_months, 3)
-	assert_false(s.regiments[harrow_reg].house_service.going_home, "it fights on")
+	assert_eq(s.force.regiments[harrow_reg].house_service.owed_months, 3)
+	assert_false(s.force.regiments[harrow_reg].house_service.going_home, "it fights on")
 	ArmyPay.unpaid_leave(data, s)
 	assert_true(_letters("left_unpaid").is_empty())
 	Battle.take_off(s, Battle.ids(s))
 	ArmyPay.unpaid_leave(data, s)
-	assert_true(s.regiments[harrow_reg].house_service.going_home, "the battle over, it goes")
+	assert_true(s.force.regiments[harrow_reg].house_service.going_home, "the battle over, it goes")
 	ArmyPay.unpaid_leave(data, s)
 	assert_eq(_letters("left_unpaid").size(), 1)
 
@@ -398,7 +398,7 @@ func test_the_pay_counts_who_controls_a_province_once() -> void:
 	var counted := SuiteData.counting(data)
 	var live := SuiteData.campaign(data, 44)   # every regiment of the pack, its men in it
 	HouseLevies.ensure(counted, live)
-	assert_gt(live.regiments.size(), 40)
+	assert_gt(live.force.regiments.size(), 40)
 	__pay_round(counted, live)
 	var kept: Dictionary = StateCache.of(live, &"map_manors")["controller"]
 	var controllers: Dictionary = kept["of"]
@@ -407,8 +407,8 @@ func test_the_pay_counts_who_controls_a_province_once() -> void:
 	counted.asked = 0
 	__pay_round(counted, live)
 	assert_true(is_same(kept["of"], controllers), "the counts of the first round are used")
-	gut.p("%d regiments: a round reads %d balance values" % [live.regiments.size(), counted.asked])
-	assert_lt(counted.asked, live.regiments.size(), "a round reads no value for each regiment")
+	gut.p("%d regiments: a round reads %d balance values" % [live.force.regiments.size(), counted.asked])
+	assert_lt(counted.asked, live.force.regiments.size(), "a round reads no value for each regiment")
 
 
 func __pay_round(repo: DataRepository, live: GameState) -> void:
@@ -424,8 +424,8 @@ func _whole_campaign() -> Dictionary[String, Regiment]:
 	s = SuiteData.campaign(data, 44)
 	HouseLevies.ensure(data, s)
 	HouseContract.ensure(data, s)
-	var foes := s.foes.duplicate()
-	s.foes.clear()
+	var foes := s.force.foes.duplicate()
+	s.force.foes.clear()
 	_place(crown_reg, harrow_home)
 	return foes
 
@@ -489,7 +489,7 @@ func test_men_at_home_or_near_an_enemy_are_not_idle() -> void:
 	var idle := func() -> bool: return IdleRegiments._of(data, s).any(func(one: ArmyPay.Upkeep) -> bool: return one.code == crown_reg)
 	assert_true(idle.call())
 	var foe: String = foes.keys().filter(func(code: String) -> bool: return foes[code] != null)[0]
-	s.foes[foe] = foes[foe]
+	s.force.put_foe(foe, foes[foe])
 	assert_gt(ArmySystem.living_count(data, s, foe), 0)
 	var at := Regiment.of(s, crown_reg).at()
 	Regiment.edit_of(s, foe).y_m = at.y

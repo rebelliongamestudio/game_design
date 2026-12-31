@@ -85,7 +85,7 @@ func test_the_courier_carries_the_waypoints_and_delivers_the_route() -> void:
 			break
 		engine.advance_day(s)
 	assert_eq(ArmyRoute.order_of(repo, s, code), ArmySystem.ORDER_MARCH)
-	assert_true(s.regiments[code].march.holds("route_m"), "delivered, it marches its route")
+	assert_true(s.force.regiments[code].march.holds("route_m"), "delivered, it marches its route")
 
 
 func test_a_march_without_waypoints_carries_none() -> void:
@@ -103,7 +103,7 @@ func test_a_draft_keeps_its_waypoints_and_its_load() -> void:
 	var r := _marcher()
 	var code := r.regiment_code
 	var rt := _route(s, r)
-	var carry := ArmyStores.carry_of(repo, s.regiments[code])
+	var carry := ArmyStores.carry_of(repo, s.force.regiments[code])
 	var other := 30 if carry != 30 else 10
 	var d := WarDraft.march(repo, rt["to"], [rt["wp"]])
 	d.carry(other)

@@ -249,7 +249,7 @@ func test_it_is_offered_and_taken_only_while_an_enemy_is_known() -> void:
 	assert_eq(offered.call().size(), 1)
 	assert_eq(offered.call()[0].sheet, ScorchedLand.SHEET)
 	s.sight.enemy_food_news.clear()
-	s.foes.clear()
+	s.force.foes.clear()
 	assert_eq(offered.call(), [])
 	assert_eq(__refused(), "order.refused.waste_no_enemy", "a typed order is held to what the card offers")
 

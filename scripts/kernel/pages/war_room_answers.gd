@@ -168,9 +168,9 @@ func arms_of(code: String) -> Array:
 func told_key() -> int:
 	var state := _state()
 	var riders := CourierSystem.riders(state).map(func(c: Courier) -> Array: return [c.id, c.at()])
-	return hash([state.get_instance_id(), state.absolute_day(), riders, MissiveLog.last_id(state), StateRecord.revision_of(state.regiments),
+	return hash([state.get_instance_id(), state.absolute_day(), riders, MissiveLog.last_id(state), StateRecord.revision_of(state.force.regiments),
 		state.land.houses_revision, state.land.manors_revision, state.country.hazards_revision, state.country.hazards.size(), state.land.forage_revision,
-		DevMode.on, StateRecord.revision_of(state.foes) if DevMode.on else 0])
+		DevMode.on, StateRecord.revision_of(state.force.foes) if DevMode.on else 0])
 
 
 ## The crown's riders on the road, spies among them.

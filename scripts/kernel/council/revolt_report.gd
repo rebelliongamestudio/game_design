@@ -138,7 +138,7 @@ static func __ghosts(state: GameState) -> Array[Sighting]:
 	keys.sort()
 	for key: String in keys:
 		var ghost: Sighting = known[key]
-		if ghost.kind == Sighting.KIND_UNIT and ghost.men > 0 and state.foes.has(ghost.code) \
-				and EnemyHost.is_rebels(state, state.foes[ghost.code].host):
+		if ghost.kind == Sighting.KIND_UNIT and ghost.men > 0 and state.force.foes.has(ghost.code) \
+				and EnemyHost.is_rebels(state, state.force.foes[ghost.code].host):
 			out.append(ghost)
 	return out

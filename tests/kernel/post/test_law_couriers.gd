@@ -210,9 +210,9 @@ func test_a_law_courier_never_moves_a_columns_arrival() -> void:
 	assert_true(s.post.couriers.any(func(c: Courier) -> bool: return c.target == marcher))
 	assert_true(CourierSystem.pending_for(s, marcher) == null, "a law courier is no march or halt")
 	assert_eq(MarchForecast.days_to_arrival(repo, s, marcher), days)
-	var order_id := int(s.regiments[marcher].order_id)
+	var order_id := int(s.force.regiments[marcher].order_id)
 	_ride_all()
-	assert_eq(int(s.regiments[marcher].order_id), order_id, "a decree is no order to the column")
+	assert_eq(int(s.force.regiments[marcher].order_id), order_id, "a decree is no order to the column")
 	assert_eq(s.country.law_in_force["unit:" + marcher].laws["plunder"].value, "allow", "its own entry is written")
 
 

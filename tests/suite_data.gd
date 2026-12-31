@@ -482,7 +482,7 @@ static func own_records(state: GameState, shared: Array[String] = []) -> GameSta
 static func summoned(data: DataRepository, state: GameState) -> GameState:
 	HouseLevies.ensure(data, state)
 	var player := data.resolve_realm("player_realm")
-	for code: String in state.regiments:
+	for code: String in state.force.regiments:
 		if ArmySystem.realm_of(data, code, state) == player \
 				and not HouseMen.is_kings(data, state, code):
 			var stored := Regiment.edit_of(state, code)

@@ -87,7 +87,7 @@ func test_a_unit_in_a_battle_takes_its_order_without_a_courier_or_fee() -> void:
 	assert_eq(ArmyRoute.order_of(repo, s, code), ArmySystem.ORDER_MARCH)
 	assert_eq(s.realm.treasury, treasury - OrderCost.gold_of(repo, "ARMY_MARCH"))
 	var old_id := s.post.couriers[0].id
-	assert_gt(int(s.regiments[code].order_id), old_id, "a local order supersedes the waiting remote order")
+	assert_gt(int(s.force.regiments[code].order_id), old_id, "a local order supersedes the waiting remote order")
 	assert_true(CourierSystem.pending_for(s, code) == null, "superseded courier does not delay the local order")
 	for _day in int(repo.bal("courier_max_days")):
 		CourierArrivals.ride_day(repo, s)
@@ -95,8 +95,8 @@ func test_a_unit_in_a_battle_takes_its_order_without_a_courier_or_fee() -> void:
 			break
 	assert_eq(ArmyRoute.order_of(repo, s, code), ArmySystem.ORDER_MARCH,
 		"the older courier cannot overwrite the newer local order")
-	assert_eq(int(s.regiments[code].order_id), int(old_id) + 1)
-	assert_eq(Vector2i(int(s.regiments[code].dest_x_m), int(s.regiments[code].dest_y_m)), dest_m)
+	assert_eq(int(s.force.regiments[code].order_id), int(old_id) + 1)
+	assert_eq(Vector2i(int(s.force.regiments[code].dest_x_m), int(s.force.regiments[code].dest_y_m)), dest_m)
 
 
 func test_garrison_rides_too() -> void:

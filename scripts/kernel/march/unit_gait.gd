@@ -76,11 +76,11 @@ static func _refresh(repo: DataRepository, state: GameState, code: String, entry
 ## A received march into a known town contested by a current filed observation.
 ## Read the observation only: hidden enemy movement or losses cannot decide gait.
 static func _key_point(repo: DataRepository, state: GameState, code: String, entry: Regiment) -> String:
-	if state.foes.has(code) or ArmySystem.realm_of(repo, code, state) != repo.resolve_realm("player_realm"):
+	if state.force.foes.has(code) or ArmySystem.realm_of(repo, code, state) != repo.resolve_realm("player_realm"):
 		return ""
 	var dest := Vector2i(entry.dest_x_m, entry.dest_y_m)
 	var town := ArmyTerrain.town_at(repo, MapCoords.metres_to_pack(repo, dest))
-	if town == "" or not ArmyTasks._known_town(repo, state, town):
+	if town == "" or not ArmyTasks.known_town(repo, state, town):
 		return ""
 	for sight: Sighting in Sight.sightings(state).values():
 		var age := state.absolute_day() - sight.day
@@ -120,7 +120,7 @@ static func _joins(repo: DataRepository, state: GameState, code: String, entry: 
 	var reach := int(repo.bal("battle_contact_km") * 1000)
 	if dx * dx + dy * dy > reach * reach:
 		return false
-	var own: Dictionary = state.foes if state.foes.has(code) else state.regiments
+	var own: Dictionary = state.force.foes if state.force.foes.has(code) else state.force.regiments
 	for member: String in (battle.att.units as Array) + (battle.def.units as Array):
 		if own.has(member):
 			return true

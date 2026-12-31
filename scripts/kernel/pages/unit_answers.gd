@@ -30,12 +30,12 @@ func _init(repo: DataRepository, state_fn: Callable, revision_fn := Callable(), 
 
 ## Whether everything of `code` may be told: it is the crown's, or DEV MODE is on.
 func __is_open(state: GameState, code: String) -> bool:
-	return DevMode.on or (state != null and state.regiments.has(code)) \
+	return DevMode.on or (state != null and state.force.regiments.has(code)) \
 		or Units.realm_of(_repo, code, state) == _repo.resolve_realm("player_realm")
 
 ## Whether the crown sees it, or knows it as its own.
 func __is_shown(state: GameState, code: String) -> bool:
-	if state != null and state.regiments.has(code):   # most questions are about these
+	if state != null and state.force.regiments.has(code):   # most questions are about these
 		return true
 	return __is_open(state, code) or __sight.sees(code)
 
@@ -52,13 +52,13 @@ func drawn_key() -> int:
 		# the rows of the units on the field one by one; the tables' own hashes see any other that takes one's place, and
 		# every cohort, for none is written in place
 		var rows := 0
-		for table: Dictionary in [state.regiments, state.foes]:
+		for table: Dictionary in [state.force.regiments, state.force.foes]:
 			for code: String in table:
 				var row: Unit = state.force.army_roster.get(code)
 				var ranks: UnitRoster = state.force.military_rosters.get(code)
 				rows = hash([rows, row.revision if row != null else -1, ranks.revision if ranks != null else -1])
 		return hash([state.get_instance_id(), state.absolute_day(), DevMode.on, rows, state.force.army_roster.hash(),
-			_table_key(state.regiments), _table_key(state.foes), state.force.revision,
+			_table_key(state.force.regiments), _table_key(state.force.foes), state.force.revision,
 			state.force.military_rosters.hash(), state.force.military_cohorts.hash(),
 			Sight.sightings_key(state), StateRecord.revision_of_list(Battle.all(state)),
 			StateRecord.revision_of_list(BattleRecord.all(state)), StateRecord.revision_of_list(BattleReports.received(state)),
@@ -151,14 +151,14 @@ func is_naval(code: String) -> bool:
 
 ## Whether it is a regiment of the crown's own.
 func is_ours(code: String) -> bool:
-	return _state() != null and _state().regiments.has(code)
+	return _state() != null and _state().force.regiments.has(code)
 
 
 ## The crown's own regiments, by code.
 func ours() -> Array[String]:
 	var out: Array[String] = []
 	if _state() != null:
-		out.assign(_state().regiments.keys())
+		out.assign(_state().force.regiments.keys())
 	return out
 
 
@@ -212,12 +212,12 @@ func marching(foes := false) -> Dictionary[String, bool]:
 	var state := _state()
 	if state == null:
 		return out
-	for code: String in state.regiments:
-		if (state.regiments[code] as Regiment).order == ArmySystem.ORDER_MARCH:
+	for code: String in state.force.regiments:
+		if (state.force.regiments[code] as Regiment).order == ArmySystem.ORDER_MARCH:
 			out[code] = true
 	if foes:
-		for code: String in state.foes:
-			if (state.foes[code] as Regiment).order == ArmySystem.ORDER_MARCH:
+		for code: String in state.force.foes:
+			if (state.force.foes[code] as Regiment).order == ArmySystem.ORDER_MARCH:
 				out[code] = true
 	return out
 
@@ -257,7 +257,7 @@ func day_walk_of(code: String) -> MarchWalk:
 	if state == null or not __is_shown(state, code):
 		return null
 	var ground: MarchGround = null
-	if state.regiments.has(code) and state.regiments[code].order == ArmySystem.ORDER_MARCH:   # only a march reads it
+	if state.force.regiments.has(code) and state.force.regiments[code].order == ArmySystem.ORDER_MARCH:   # only a march reads it
 		ground = _once(&"march_ground", func() -> MarchGround: return MarchGround.of(_repo, state))
 	return ArmyMarch.day_walk_of(_repo, state, code, ground)
 
@@ -271,11 +271,11 @@ func is_quartered(code: String) -> bool:
 
 ## Whether the crown's regiment `code` lives in a camp that stands, or is making one.
 func lives_in_camp(code: String) -> bool:
-	return is_ours(code) and CampSystem.lives_in(_state().regiments[code])
+	return is_ours(code) and CampSystem.lives_in(_state().force.regiments[code])
 
 
 func is_pitching(code: String) -> bool:
-	return is_ours(code) and CampSystem.is_building(_state().regiments[code])
+	return is_ours(code) and CampSystem.is_building(_state().force.regiments[code])
 
 
 ## Its camp in the field, a copy; null for one that has none, or that the crown does not see.

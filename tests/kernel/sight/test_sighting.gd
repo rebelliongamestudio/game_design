@@ -49,7 +49,7 @@ func before_each() -> void:
 			if nowhere == far and _nearest_town_m(p) > 2 * r:
 				nowhere = p
 	assert_ne(nowhere, far, "open country for the foes to stand in")
-	var codes: Array = s.foes.keys()
+	var codes: Array = s.force.foes.keys()
 	codes.sort()
 	foe = String(codes[0])
 	other = String(codes[1])
@@ -78,7 +78,7 @@ func _land_unit(i: int = 0) -> String:
 
 func _fleet() -> String:
 	for reg: Unit in Units.regiments_of(repo, repo.resolve_realm("player_realm"), s):
-		if reg.is_naval and s.regiments.has(reg.regiment_code):
+		if reg.is_naval and s.force.regiments.has(reg.regiment_code):
 			return reg.regiment_code
 	return ""
 
@@ -242,7 +242,7 @@ func test_the_rumour_leaves_a_host_ghost_at_its_assembly_point() -> void:
 
 
 func test_a_units_ghost_takes_its_hosts_rumour_away() -> void:
-	var host := String(s.foes[foe].host)
+	var host := String(s.force.foes[foe].host)
 	var home := EnemyHost.home_m(repo, s, host)
 	Sighting._record(s, Sighting.HOST_KEY + host, Sighting.from_dict({"kind": "host", "code": host, "x_m": home.x, "y_m": home.y,
 		"day": s.absolute_day(), "source": "rumour", "men": 0}))

@@ -16,7 +16,7 @@ func before_each() -> void:
 	state.day = 1
 	var realm := repo.resolve_realm("player_realm")
 	province = state.land.provinces_of(realm)[0]
-	var codes := state.regiments.keys()
+	var codes := state.force.regiments.keys()
 	codes.sort()
 	for unit: String in codes:
 		if not Units.is_naval(repo, unit, state):

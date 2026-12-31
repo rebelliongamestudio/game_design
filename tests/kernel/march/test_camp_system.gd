@@ -13,7 +13,7 @@ var code := ""
 func before_each() -> void:
 	repo = SuiteData.repo()
 	s = SuiteData.campaign(repo, 3)
-	s.foes.clear()
+	s.force.foes.clear()
 	SuiteData.clear_hosts(s)
 	s.day = 1
 	for r: Unit in Units.regiments_of(repo, repo.resolve_realm("player_realm"), s):
@@ -61,12 +61,12 @@ func __encamp(progress := CampSystem.WHOLE, phase := CampSystem.CAMPED) -> void:
 	var camp := Regiment.edit_of(s, code).camp_part()
 	camp.phase = phase
 	camp.build_progress = progress
-	camp.site = Regiment.Site.new(s.regiments[code].at())
+	camp.site = Regiment.Site.new(s.force.regiments[code].at())
 	camp.last_updated_day = s.absolute_day() - 1
 
 
 func __camp() -> Regiment.Camp:
-	return s.regiments[code].camp_state
+	return s.force.regiments[code].camp_state
 
 
 func __steps(n: int) -> Array[CampSystem.Unpitched]:
@@ -90,7 +90,7 @@ func __fight() -> void:
 
 func __foe_at(at: Vector2i) -> String:
 	var foe := String(ArmySystem.host_units(repo, s, repo.raid_hosts[0])[0])
-	s.foes[foe] = ArmySystem.starting_state(repo, Units.row(repo, foe))
+	s.force.put_foe(foe, ArmySystem.starting_state(repo, Units.row(repo, foe)))
 	__put_foe(foe, at)
 	return foe
 
@@ -113,9 +113,9 @@ func test_seven_days_of_rest_and_half_a_day_of_work_make_a_camp() -> void:
 	__day()
 	assert_eq(__camp().phase, CampSystem.BUILDING, "at the seventh day's end it begins")
 	__steps(4)
-	assert_eq(CampSystem.standing(s.regiments[code]), 800)
+	assert_eq(CampSystem.standing(s.force.regiments[code]), 800)
 	__steps(1)
-	assert_true(CampSystem.lives_in(s.regiments[code]), "half of the next day's steps")
+	assert_true(CampSystem.lives_in(s.force.regiments[code]), "half of the next day's steps")
 
 
 func test_a_day_is_counted_once() -> void:
@@ -162,7 +162,7 @@ func test_an_order_carried_out_begins_the_count_anew() -> void:
 
 
 func test_an_enemy_in_sight_stops_the_count_and_leaves_a_camp_standing() -> void:
-	var here: Vector2i = s.regiments[code].at()
+	var here: Vector2i = s.force.regiments[code].at()
 	var sight := roundi(repo.bal("battle_sight_km") * 1000.0)
 	for i in 3:
 		__day()
@@ -175,17 +175,17 @@ func test_an_enemy_in_sight_stops_the_count_and_leaves_a_camp_standing() -> void
 	__encamp()
 	__put_foe(foe, here + Vector2i(sight - 100, 0))
 	__day()
-	assert_true(CampSystem.lives_in(s.regiments[code]))
+	assert_true(CampSystem.lives_in(s.force.regiments[code]))
 
 
 func test_the_enemys_regiments_keep_the_same_rule() -> void:
-	var foe := __foe_at(s.regiments[code].at() + Vector2i(roundi(repo.bal("battle_sight_km") * 1000.0) + 5000, 0))
+	var foe := __foe_at(s.force.regiments[code].at() + Vector2i(roundi(repo.bal("battle_sight_km") * 1000.0) + 5000, 0))
 	__put_foe(foe, __field(false, repo.bal("army_spread_reach_m") * 1.5))
 	assert_false(CampSystem.is_quartered(repo, s, foe), "premise: no town near it")
-	s.regiments.clear()
+	s.force.regiments.clear()
 	for i in 7:
 		__day()
-	assert_eq(s.foes[foe].camp_state.phase, CampSystem.BUILDING)
+	assert_eq(s.force.foes[foe].camp_state.phase, CampSystem.BUILDING)
 
 
 func test_a_besieger_goes_into_camp_after_two_days_with_the_garrison_in_sight() -> void:
@@ -194,7 +194,7 @@ func test_a_besieger_goes_into_camp_after_two_days_with_the_garrison_in_sight() 
 	siege.units = [code]
 	siege.town = String(repo.burgs.keys()[0])
 	s.siege.put("s1", siege)
-	__foe_at(s.regiments[code].at() + Vector2i(500, 0))
+	__foe_at(s.force.regiments[code].at() + Vector2i(500, 0))
 	__day()
 	CampSystem.stir(s, code, true)
 	assert_eq(__camp().idle_days, 1, "an order of the siege does not break its rest")
@@ -213,7 +213,7 @@ func test_no_camp_on_steep_ground_by_itself_or_by_order() -> void:
 
 
 func test_a_mountain_takes_no_camp_however_flat_the_grid_says_it_is() -> void:
-	var at := s.regiments[code].at()
+	var at := s.force.regiments[code].at()
 	assert_false(CampSystem._too_steep(repo, at))
 	repo.army_camp_blocked[ArmyTerrain.terrain_at(repo, MapCoords.metres_to_pack(repo, at))] = true
 	assert_true(CampSystem._too_steep(repo, at))
@@ -267,10 +267,10 @@ func test_what_stands_is_what_protects() -> void:
 func test_an_order_that_comes_as_the_day_ends_is_done_from_the_next() -> void:
 	CampSystem.pitch(s, code, true)
 	__steps(5)
-	assert_eq(CampSystem.standing(s.regiments[code]), 0)
+	assert_eq(CampSystem.standing(s.force.regiments[code]), 0)
 	s.day += 1
 	__steps(5)
-	assert_true(CampSystem.lives_in(s.regiments[code]))
+	assert_true(CampSystem.lives_in(s.force.regiments[code]))
 
 
 func test_an_attack_stops_the_building_and_not_the_taking_down() -> void:
@@ -281,7 +281,7 @@ func test_an_attack_stops_the_building_and_not_the_taking_down() -> void:
 	assert_eq(__camp().build_progress, 400, "nobody builds while he fights, and what stands stays")
 	Battle.take_off(s, Battle.ids(s))
 	__steps(3)
-	assert_true(CampSystem.lives_in(s.regiments[code]))
+	assert_true(CampSystem.lives_in(s.force.regiments[code]))
 	CampSystem.strike(s, code, false)
 	__fight()
 	__steps(5)
@@ -291,9 +291,9 @@ func test_an_attack_stops_the_building_and_not_the_taking_down() -> void:
 func test_nothing_is_left_of_a_camp_taken_down_and_the_rest_begins_anew() -> void:
 	__encamp()
 	CampSystem.strike(s, code, false)
-	assert_true(CampSystem.is_packing(s.regiments[code]))
+	assert_true(CampSystem.is_packing(s.force.regiments[code]))
 	__steps(5)
-	assert_eq(CampSystem.standing(s.regiments[code]), 0)
+	assert_eq(CampSystem.standing(s.force.regiments[code]), 0)
 	assert_eq(__camp().idle_days, 0)
 
 
@@ -304,7 +304,7 @@ func test_a_camp_that_comes_down_can_be_put_up_again() -> void:
 	assert_eq(__camp().build_progress, 600)
 	CampSystem.pitch(s, code, false)
 	__steps(2)
-	assert_true(CampSystem.lives_in(s.regiments[code]))
+	assert_true(CampSystem.lives_in(s.force.regiments[code]))
 
 
 func test_a_camp_of_which_nothing_stands_is_given_up_at_once() -> void:
@@ -319,8 +319,8 @@ func test_a_camp_of_which_nothing_stands_is_given_up_at_once() -> void:
 func test_a_march_waits_for_a_camp_that_was_told_to_come_down() -> void:
 	__encamp()
 	CampSystem.strike(s, code, false)
-	ArmyRoute.set_march_m(repo, s, code, s.regiments[code].at() + Vector2i(30000, 0))
-	var entry: Regiment = s.regiments[code]
+	ArmyRoute.set_march_m(repo, s, code, s.force.regiments[code].at() + Vector2i(30000, 0))
+	var entry: Regiment = s.force.regiments[code]
 	assert_true(CampSystem.is_packing(entry))
 	assert_true(entry.march.departure != null)
 	assert_eq(CampSystem.steps_to_come_down(repo, entry, STEPS), 5)
@@ -329,13 +329,13 @@ func test_a_march_waits_for_a_camp_that_was_told_to_come_down() -> void:
 	assert_false(CampSystem.can_march(s, code, s.absolute_day()))
 	__steps(1)
 	assert_true(CampSystem.can_march(s, code, s.absolute_day()))
-	assert_null(s.regiments[code].march.departure)
+	assert_null(s.force.regiments[code].march.departure)
 
 
 func test_a_new_destination_does_not_begin_the_work_anew() -> void:
 	__encamp()
 	CampSystem.strike(s, code, false)
-	var origin: Vector2i = s.regiments[code].at()
+	var origin: Vector2i = s.force.regiments[code].at()
 	ArmyRoute.set_march_m(repo, s, code, origin + Vector2i(30000, 0))
 	__steps(3)
 	ArmyRoute.set_march_m(repo, s, code, origin + Vector2i(0, 30000))
@@ -352,7 +352,7 @@ func test_the_forecast_leaves_the_camp_alone() -> void:
 
 func test_the_whole_day_takes_a_camp_down_and_walks_the_rest_of_the_day() -> void:
 	repo = SuiteData.flat_ground(SuiteData.no_clearance(repo))
-	var home: Vector2i = s.regiments[code].at()
+	var home: Vector2i = s.force.regiments[code].at()
 	var free := s.copy()
 	__encamp()
 	CampSystem.strike(s, code, false)
@@ -361,10 +361,10 @@ func test_the_whole_day_takes_a_camp_down_and_walks_the_rest_of_the_day() -> voi
 	for state: GameState in [s, free]:
 		ArmyRoute.set_march_m(repo, state, code, home + Vector2i(200000, 0))
 		engine.resolve_day(state)
-		walked.append(roundi(Vector2(state.regiments[code].at() - home).length()))
+		walked.append(roundi(Vector2(state.force.regiments[code].at() - home).length()))
 	assert_gt(walked[0], 0)
 	assert_almost_eq(float(walked[0]) / walked[1], 0.5, 0.06)
-	assert_eq(CampSystem.standing(s.regiments[code]), 0)
+	assert_eq(CampSystem.standing(s.force.regiments[code]), 0)
 
 
 func test_the_days_told_are_the_days_it_takes() -> void:
@@ -372,7 +372,7 @@ func test_the_days_told_are_the_days_it_takes() -> void:
 	SuiteData.summoned(repo, s)   # a house's men who do not serve would turn for home
 	for key: String in repo.weather_odds:
 		repo.weather_odds[key] = {"clear": 1}
-	var home: Vector2i = s.regiments[code].at()
+	var home: Vector2i = s.force.regiments[code].at()
 	var a_day := ArmyRoute.day_march_m(repo, s, code)
 	for tenths: int in [4, 14, 24]:   # the last tenths of the road fall in the half day the camp takes, or after it
 		__put(code, home)
@@ -384,7 +384,7 @@ func test_the_days_told_are_the_days_it_takes() -> void:
 		ArmyRoute.set_march_m(repo, s, code, end)
 		var engine := TickEngine.new(repo)
 		var days := 0
-		while s.regiments[code].order == ArmySystem.ORDER_MARCH and days < 9:
+		while s.force.regiments[code].order == ArmySystem.ORDER_MARCH and days < 9:
 			engine.resolve_day(s)
 			days += 1
 		assert_eq(days, told, "%d tenths of a day's road" % tenths)
@@ -395,16 +395,16 @@ func test_the_days_told_are_the_days_it_takes() -> void:
 func test_ten_full_days_in_a_camp_teach_a_point_up_to_the_most() -> void:
 	assert_eq(int(repo.bal("army_camp_training_days")), 10)
 	CampSystem.pitch(s, code, false)
-	var before: int = s.regiments[code].training
+	var before: int = s.force.regiments[code].training
 	for i in 10:
 		__day()
-	assert_eq(s.regiments[code].training, before, "the day it goes up is no full day")
+	assert_eq(s.force.regiments[code].training, before, "the day it goes up is no full day")
 	__day()
-	assert_eq(s.regiments[code].training, before + 1)
+	assert_eq(s.force.regiments[code].training, before + 1)
 	Regiment.edit_of(s, code).training = int(repo.bal("drill_training_most"))
 	for i in 10:
 		__day()
-	assert_eq(s.regiments[code].training, int(repo.bal("drill_training_most")))
+	assert_eq(s.force.regiments[code].training, int(repo.bal("drill_training_most")))
 
 
 func test_a_company_that_came_with_more_keeps_it() -> void:
@@ -412,7 +412,7 @@ func test_a_company_that_came_with_more_keeps_it() -> void:
 	Regiment.edit_of(s, code).training = 55
 	for i in 11:
 		__day()
-	assert_eq(s.regiments[code].training, 55)
+	assert_eq(s.force.regiments[code].training, 55)
 
 
 func test_a_whole_camp_alone_loses_less_on_the_supply_road() -> void:
@@ -432,4 +432,4 @@ func test_a_camp_half_up_goes_on_after_a_save() -> void:
 	s = SuiteData.reloaded(s)
 	assert_eq(__camp().build_progress, 400)
 	__steps(3)
-	assert_true(CampSystem.lives_in(s.regiments[code]))
+	assert_true(CampSystem.lives_in(s.force.regiments[code]))

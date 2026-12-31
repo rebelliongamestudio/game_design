@@ -10,9 +10,9 @@ func _fixture(flip: bool) -> Dictionary:
 	var repo := SuiteData.open_country(SuiteData.repo())
 	var state := SuiteData.summoned(repo, SuiteData.campaign(repo, 9448))
 	SuiteData.no_seats(state) # These encounters contain mobile field columns.
-	var mine := state.regiments.keys()
+	var mine := state.force.regiments.keys()
 	mine.sort()
-	var foes := state.foes.keys()
+	var foes := state.force.foes.keys()
 	foes.sort()
 	var p1 := String(mine[0])
 	var p2 := String(mine[1])
@@ -97,11 +97,11 @@ func _walk_to_bound(f: Dictionary) -> void:
 	Battle.take_off(state, Battle.ids(state)) # after disengagement, the received pursuit uses the ordinary march
 	ArmyRoute.set_march_m(repo, state, f.p2, Vector2i(1002300, 1000000))
 	var tx := DayResolution.begin(state.day, false, state.absolute_day(), int(repo.bal("battle_substeps")))
-	tx.march_entries[f.p2] = DayColumn.of_unit(state.regiments[f.p2], ArmyMarch.day_walk_budget(repo, state, f.p2))
+	tx.march_entries[f.p2] = DayColumn.of_unit(state.force.regiments[f.p2], ArmyMarch.day_walk_budget(repo, state, f.p2))
 	state.day_resolution = tx
 	for i: int in range(10):
 		ArmyMarch._march_day_saved(repo, state, 10, i, tx.march_entries)
-	entry = state.regiments[f.p2]
+	entry = state.force.regiments[f.p2]
 	assert_eq(int(entry.x_m) - 1000000, 200, "the third substep clips to the remaining 46 m of the original budget")
 	assert_eq(entry.order, ArmySystem.ORDER_GARRISON)
 	assert_eq(BattleTaskSystem._current(state, f.p2).status, "bounded")
@@ -135,7 +135,7 @@ func test_alias_reissue_canonical_region_keeps_progress_but_new_limits_or_target
 	f.state.force.unit_to_write(f.p2).province_code = outside
 	assert_true(BattleTaskSystem.credit_pursuit(f.repo, f.state, f.p2, 0))
 	assert_eq(BattleTaskSystem._current(f.state, f.p2).status, "bounded")
-	assert_eq(f.state.regiments[f.p2].order, ArmySystem.ORDER_GARRISON)
+	assert_eq(f.state.force.regiments[f.p2].order, ArmySystem.ORDER_GARRISON)
 	assert_eq(BattleTaskSystem._combat_action(f.repo, f.state, f.state.battle.battles[0], f.p2).kind, "hold")
 	for patch: Dictionary in [{"max_route_m": 2000}, {"region": other}, {"target_unit": f.f1}]:
 		f.state.force.unit_to_write(f.p2).province_code = here

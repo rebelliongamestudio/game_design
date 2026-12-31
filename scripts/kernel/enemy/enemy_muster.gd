@@ -55,7 +55,7 @@ static func _rest_day(repo: DataRepository, state: GameState, host: String) -> v
 		return
 	var fed := int(repo.bal("army_morale_fed"))
 	for code: String in ArmySystem.live_regiments(repo, state, host):
-		var column: Regiment = state.foes[code]
+		var column: Regiment = state.force.foes[code]
 		if column.morale < fed and __is_home(repo, state, host, code):
 			Regiment.edit_of(state, code).morale = mini(fed, column.morale + int(repo.bal("muster_morale_day")))
 
@@ -131,11 +131,11 @@ static func __is_in_town_of_ours(repo: DataRepository, state: GameState, host: S
 	var record := EnemyHost.of(state, host)
 	return record.mode == EnemyHost.MODE_HOLD and record.target_kind == EnemyHost.KIND_TOWN \
 		and state.land.realm_of_town(record.target_id) == Units.row(repo, code, state).kingdom_code \
-		and MapCoords.within_m(state.foes[code].at(), MapManors.target_point_m(repo, EnemyHost.KIND_TOWN, record.target_id), SiegeGround.reach_m(repo, record.target_id))
+		and MapCoords.within_m(state.force.foes[code].at(), MapManors.target_point_m(repo, EnemyHost.KIND_TOWN, record.target_id), SiegeGround.reach_m(repo, record.target_id))
 
 
 static func __is_home(repo: DataRepository, state: GameState, host: String, code: String) -> bool:
-	var column: Regiment = state.foes[code]
+	var column: Regiment = state.force.foes[code]
 	return column.order != ArmySystem.ORDER_MARCH and Battle.of(state, code) == null \
 		and MapCoords.within_m(column.at(), EnemyHost.home_m(repo, state, host), int(repo.bal("army_spread_reach_m")))
 
@@ -173,7 +173,7 @@ static func _stock_up(repo: DataRepository, state: GameState, host: String) -> v
 	var live := ArmySystem.live_regiments(repo, state, host)
 	var lacks: Array = live.map(func(code: String) -> int:
 		var full := ArmySystem.starting_state(repo, Units.row(repo, code, state), state)
-		return maxi(0, full.supplies - state.foes[code].supplies))
+		return maxi(0, full.supplies - state.force.foes[code].supplies))
 	var wanted: int = lacks.reduce(func(sum: int, units: int) -> int: return sum + units, 0)
 	var shares := MilitaryRoster.apportion(lacks, state.force.host_to_write(host).take_from_depot(wanted))
 	for i in live.size():

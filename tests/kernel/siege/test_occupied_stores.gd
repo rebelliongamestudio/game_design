@@ -35,7 +35,7 @@ func _before_the_fall() -> GameState:
 			break
 	assert_ne(town, "", "a garrisoned town whose manors make strategic goods")
 	var at := Play.town_m(repo, town)
-	for c: String in s.regiments.keys():
+	for c: String in s.force.regiments.keys():
 		if c != garrison:
 			Play.place(repo, s, c, Play.town_m(repo, depot), ArmySystem.ORDER_STANDBY)
 		if c != garrison and crown_unit == "" and ArmySystem.fit_count(repo, s, c) > 0:

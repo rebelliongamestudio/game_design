@@ -11,7 +11,7 @@ func before_each() -> void:
 	s = SuiteData.campaign(repo, 42)
 
 func _land() -> String:
-	var codes: Array = s.regiments.keys()
+	var codes: Array = s.force.regiments.keys()
 	codes.sort()
 	for c in codes:
 		if not Units.is_naval(repo, String(c)):
@@ -33,7 +33,7 @@ func test_one_dispatch_gathers_the_days_events() -> void:
 
 ## Regiments that run out on one day at one town make one line that names them all.
 func test_regiments_that_run_out_together_share_a_line() -> void:
-	var codes: Array = s.regiments.keys().slice(0, 3)
+	var codes: Array = s.force.regiments.keys().slice(0, 3)
 	var labels: Array = codes.map(func(c: String) -> String: return Units.label_of(repo, c, s))
 	var facts: Array = MissiveWriter.supply_dispatch(repo, s, RegimentNews._of_rows(codes.map(func(c: String) -> Dictionary: return {"type": "empty", "regiment": c, "town": ""}))).facts
 	assert_eq(facts.size(), 1)
@@ -105,7 +105,7 @@ func test_a_day_with_events_files_one_letter_and_a_quiet_day_none() -> void:
 	Regiment.edit_of(s, code).dest_y_m = mm.y
 	# every other unit carries more than it may take, so none of them (a
 	# unit camped beyond its town's reach among them) runs low today
-	for c in s.regiments.keys():
+	for c in s.force.regiments.keys():
 		if String(c) != code:
 			var use := ArmyStores.supply_use(repo, Units.row(repo, String(c), s), s)
 			Regiment.edit_of(s, c).supplies = ArmyStores.max_units(repo, use) + use
@@ -154,8 +154,8 @@ func test_the_row_adds_the_regiments_own_refill_purchases_and_keeps_the_remainde
 	var row := _row(SupplyLines.settle_month(repo, s), code)
 	assert_eq(int(row["buy"]), 10)
 	assert_eq(row["bought"], {"h1": 5, "h2": 5})
-	assert_eq(int(s.regiments[code].provisions.month.m_buy), 0)
-	assert_eq(s.regiments[code].provisions.month.m_bought, {})
+	assert_eq(int(s.force.regiments[code].provisions.month.m_buy), 0)
+	assert_eq(s.force.regiments[code].provisions.month.m_bought, {})
 	assert_eq(ln.m_bought, {})
 	assert_eq(int(ln.fee_milli), 500, "a fraction still owed crosses the month")
 
@@ -247,7 +247,7 @@ func test_a_line_cancelled_mid_month_still_reports_its_fee_and_banks_its_skim() 
 	assert_eq(row["bought"], {"House A": 3})
 	assert_gt(int(row["skimmed"]), 0)
 	assert_eq(Governance.skimmed_on(s, String(row["governor"]), "supply_line"), int(row["skimmed"]))
-	assert_eq(int(s.regiments[code].provisions.month.m_fee), 0)
+	assert_eq(int(s.force.regiments[code].provisions.month.m_fee), 0)
 
 func test_the_skims_odd_units_carry_to_next_month() -> void:
 	var code := _land()

@@ -383,7 +383,7 @@ func test_the_seal_tells_of_a_write_past_the_methods() -> void:
 	var k := Kernel.new(SuiteData.repo())
 	k.post(&"start_campaign", [44])
 	k.step()
-	assert_gt(k.state.foes.size(), 0, "a host stands at its camp")
+	assert_gt(k.state.force.foes.size(), 0, "a host stands at its camp")
 	var foe: String = Sight._living_foes(k.data, k.state)[0]
 	k.post(&"fixture", [func(s: GameState) -> void: s.sight.scouted(foe)._sighted(1)])
 	k.step()

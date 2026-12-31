@@ -13,13 +13,13 @@ const __WAVES: Dictionary[String, String] = {"foray": RaidHost.ROLE_RAIDER, "inv
 ## before his men fight him.
 static func day(repo: DataRepository, state: GameState) -> void:
 	var waiting := __WAVES.keys().filter(func(wave: String) -> bool: return not __told(state, wave))
-	if waiting.is_empty() or state.foes.is_empty():
+	if waiting.is_empty() or state.force.foes.is_empty():
 		return
 	for foe: String in Sight.seen_foes(repo, state):
 		var wave := __wave_of(repo, state, foe)
-		if wave in waiting and __on_our_land(repo, state, state.foes[foe].at()):
+		if wave in waiting and __on_our_land(repo, state, state.force.foes[foe].at()):
 			waiting.erase(wave)
-			MissiveLog.add(repo, state, SightLetters.border_crossed(repo, state, wave, state.foes[foe].at()))
+			MissiveLog.add(repo, state, SightLetters.border_crossed(repo, state, wave, state.force.foes[foe].at()))
 
 
 static func __told(state: GameState, wave: String) -> bool:
@@ -28,7 +28,7 @@ static func __told(state: GameState, wave: String) -> bool:
 
 static func __wave_of(repo: DataRepository, state: GameState, foe: String) -> String:
 	for wave: String in __WAVES:
-		if state.foes[foe].host in EnemyHost.hosts_in(repo, state, __WAVES[wave]):
+		if state.force.foes[foe].host in EnemyHost.hosts_in(repo, state, __WAVES[wave]):
 			return wave
 	return ""
 

@@ -10,7 +10,7 @@ func before_each() -> void:
 	s = SuiteData.campaign(repo, 42)
 
 func _land() -> String:
-	var codes: Array = s.regiments.keys()
+	var codes: Array = s.force.regiments.keys()
 	codes.sort()
 	for c in codes:
 		if not Units.is_naval(repo, String(c)):
@@ -63,14 +63,14 @@ func test_hunger_costs_morale_every_day_under_five_days() -> void:
 	@warning_ignore("integer_division")
 	Regiment.edit_of(s, code).supplies = use * 4 / 30          # 4 days: hungry
 	ArmyStores.hunger_day(repo, s)
-	assert_eq(s.regiments[code].morale, 59)
+	assert_eq(s.force.regiments[code].morale, 59)
 	Regiment.edit_of(s, code).supplies = 0                     # starving
 	ArmyStores.hunger_day(repo, s)
-	assert_eq(s.regiments[code].morale, 56)
+	assert_eq(s.force.regiments[code].morale, 56)
 	@warning_ignore("integer_division")
 	Regiment.edit_of(s, code).supplies = use * 6 / 30          # fed: no daily loss
 	ArmyStores.hunger_day(repo, s)
-	assert_eq(s.regiments[code].morale, 56)
+	assert_eq(s.force.regiments[code].morale, 56)
 
 func test_one_that_was_brought_its_ration_today_loses_no_heart() -> void:
 	var code := _land()
@@ -81,11 +81,11 @@ func test_one_that_was_brought_its_ration_today_loses_no_heart() -> void:
 	today.day = s.absolute_day()
 	today.fed[code] = true
 	ArmyStores.hunger_day(repo, s, today)
-	assert_eq(s.regiments[code].morale, 60, "it has eaten its fill, with nothing in reserve")
+	assert_eq(s.force.regiments[code].morale, 60, "it has eaten its fill, with nothing in reserve")
 	assert_gt(ArmySystem.month_mark(repo, s, code, true), ArmySystem.month_mark(repo, s, code), "the month's morale reads the same")
 	today.day -= 1
 	ArmyStores.hunger_day(repo, s, today)
-	assert_eq(s.regiments[code].morale, 57, "the ration of another day does not count")
+	assert_eq(s.force.regiments[code].morale, 57, "the ration of another day does not count")
 
 ## A regiment that eats nothing (no one under arms, or a
 ## use of 0) never starves, whatever it carries.
@@ -96,4 +96,4 @@ func test_a_regiment_that_eats_nothing_never_starves() -> void:
 	Regiment.edit_of(s, code).morale = 60
 	Regiment.edit_of(s, code).supplies = 0
 	ArmyStores.hunger_day(repo, s)
-	assert_eq(s.regiments[code].morale, 60)
+	assert_eq(s.force.regiments[code].morale, 60)

@@ -47,7 +47,7 @@ static func offer(repo: DataRepository, state: GameState, battle_id: int) -> Pro
 			__settle(repo, state, battle, code)
 	# guns too, which a small force's one choice may be all there is of
 	var first := not mine.is_empty() and not (battle.att.units + battle.def.units).any(func(code: String) -> bool:
-		return state.regiments.has(code) and battle.conduct.tactics.has(code))
+		return state.force.regiments.has(code) and battle.conduct.tactics.has(code))
 	if first and battle.ground.joined_day < 0:
 		if battle.conduct.hint == null:
 			__draw_hint(repo, state, battle)
@@ -118,7 +118,7 @@ static func crown_units(repo: DataRepository, state: GameState, battle: Battle) 
 	var out: Array[String] = []
 	var force := SmallForce.asked(repo, state, battle)
 	for code: String in battle.att.units + battle.def.units:
-		if state.regiments.has(code) and (force or BattleTacticUse.arm_of(repo, state, code) != ""):
+		if state.force.regiments.has(code) and (force or BattleTacticUse.arm_of(repo, state, code) != ""):
 			out.append(code)
 	out.sort()
 	return out
@@ -139,7 +139,7 @@ static func foes_to_face(battle: Battle, code: String) -> Array[String]:
 ## The tactics of `code`'s arm, each with its code and why it cannot be taken today: a small force that has
 ## its choice still to make can form none of them.
 static func options(repo: DataRepository, state: GameState, battle: Battle, code: String) -> Array[DecisionView.TacticOption]:
-	var out := __of_its_arm(repo, state, battle, code, DevMode.on and state.regiments.has(code))
+	var out := __of_its_arm(repo, state, battle, code, DevMode.on and state.force.regiments.has(code))
 	if SmallForce.asked(repo, state, battle):
 		for option in out:
 			option.reason = SmallForce._formation_refusal(repo, SmallForce._men(repo, state, battle, BattleParley.crown_side(state, battle)))

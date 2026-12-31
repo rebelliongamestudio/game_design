@@ -6,7 +6,7 @@ extends CrownOrder
 
 func refusal(_fee: float) -> Dictionary:
 	var company := Companies.serving(state)
-	if company == "" or not state.regiments.has(Companies.unit_of(state, company)):
+	if company == "" or not state.force.regiments.has(Companies.unit_of(state, company)):
 		return Msg.make("order.refused.company_none")
 	var named: Variant = data.companies[company].named()
 	if HouseLevies.engaged(data, state, Companies.unit_of(state, company)):

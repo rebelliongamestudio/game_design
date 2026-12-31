@@ -81,8 +81,8 @@ func test_with_dev_mode_off_nothing_is_written() -> void:
 	assert_eq(DevTruth.of_person(s, CORINA), [] as Array[Dictionary])
 	for arc in ChapterArcs.ids(data):
 		assert_eq(DevTruth.of_story(data, s, arc), [] as Array[Dictionary], arc)
-	assert_gt(s.foes.size(), 0, "a host is in the field")
-	for code: String in s.foes:
+	assert_gt(s.force.foes.size(), 0, "a host is in the field")
+	for code: String in s.force.foes:
 		assert_eq(DevTruth.of_host(data, s, code), [] as Array[Dictionary], code)
 		assert_eq(__truths(MapRegiments.army_card(data, code, s)), "", code)
 	for town: String in data.burgs:
@@ -129,8 +129,8 @@ func test_a_hosts_card_tells_its_mind() -> void:
 	__on_the_twentieth_day()
 	DevMode.on = true
 	var aims := 0
-	for code: String in s.foes:
-		var record := EnemyHost.of(s, s.foes[code].host)
+	for code: String in s.force.foes:
+		var record := EnemyHost.of(s, s.force.foes[code].host)
 		if record == null:
 			continue
 		var truth := __truths(MapRegiments.army_card(data, code, s))
@@ -191,7 +191,7 @@ func test_the_war_room_is_told_where_the_armies_of_others_stand() -> void:
 ## What a rule asks does not hear of DEV MODE: no town becomes known by it, and no hazard named.
 func test_dev_mode_makes_no_order_legal() -> void:
 	var known := func() -> Array: return data.burgs.keys().filter(func(town: String) -> bool:
-		return ArmyTasks._known_town(data, s, town))
+		return ArmyTasks.known_town(data, s, town))
 	var before: Array = known.call()
 	assert_lt(before.size(), data.burgs.size(), "some town is unknown")
 	DevMode.on = true

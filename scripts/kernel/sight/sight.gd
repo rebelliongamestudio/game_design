@@ -25,7 +25,7 @@ static func men_of(repo: DataRepository, state: GameState, unit: String) -> int:
 static func _viewers_m(repo: DataRepository, state: GameState) -> Array:
 	var out: Array = []
 	var realm := repo.resolve_realm("player_realm")
-	var codes: Array = state.regiments.keys()
+	var codes: Array = state.force.regiments.keys()
 	codes.sort()
 	for c: Variant in codes:
 		var unit := String(c)
@@ -34,7 +34,7 @@ static func _viewers_m(repo: DataRepository, state: GameState) -> Array:
 			continue
 		if men_of(repo, state, unit) <= 0:
 			continue
-		var e: Regiment = state.regiments[unit]
+		var e: Regiment = state.force.regiments[unit]
 		out.append(e.at())
 	for t: String in TownStores.realm_towns(repo, state):
 		out.append(MapManors.town_point_m(repo, t))
@@ -77,17 +77,17 @@ static func sightings_key(state: GameState) -> int:
 ## crown's sight and the contacts go by. A regiment of a realm at war with the crown that stands at
 ## its place enters it once the crown sees that place (meet).
 static func _living_foes(repo: DataRepository, state: GameState) -> Array:
-	var out := state.foes.keys().filter(func(c: String) -> bool: return men_of(repo, state, c) > 0)
+	var out := state.force.foes.keys().filter(func(c: String) -> bool: return men_of(repo, state, c) > 0)
 	out.sort()
 	return out
 
 
 ## The foe units the crown SEES now, in code order: the _living_foes in its `View`.
 static func seen_foes(repo: DataRepository, state: GameState) -> Array:
-	if state == null or state.foes.is_empty():
+	if state == null or state.force.foes.is_empty():
 		return []
 	var view := View.of(repo, state)
-	return _living_foes(repo, state).filter(func(c: String) -> bool: return view.sees(state.foes[c].at()))
+	return _living_foes(repo, state).filter(func(c: String) -> bool: return view.sees(state.force.foes[c].at()))
 
 
 ## The land regiments standing at their places, of the realms at war with the crown (RealmFeuds),
@@ -103,7 +103,7 @@ static func meet(repo: DataRepository, state: GameState) -> Array:
 	var waiting: Dictionary[String, Vector2i] = {}   # who could be met -> where he stands
 	for code: String in state.force.army_roster:
 		var row: Unit = state.force.army_roster[code]
-		if row.is_naval or state.foes.has(code) or state.regiments.has(code) or not feuds.at_war(crown, row.kingdom_code) \
+		if row.is_naval or state.force.foes.has(code) or state.force.regiments.has(code) or not feuds.at_war(crown, row.kingdom_code) \
 				or men_of(repo, state, code) <= 0:
 			continue
 		waiting[code] = Units.at_m(repo, state, code)
@@ -156,8 +156,8 @@ class ScoutShape:
 ## unit reads its own); null for any unit that scouts none — a standing one, one
 ## with no man under arms, a fleet, a foe, a unit of another realm.
 static func scout_shape(repo: DataRepository, state: GameState, unit: String) -> ScoutShape:
-	if state == null or not state.regiments.has(unit) \
-			or state.regiments[unit].order != ArmySystem.ORDER_MARCH:
+	if state == null or not state.force.regiments.has(unit) \
+			or state.force.regiments[unit].order != ArmySystem.ORDER_MARCH:
 		return null
 	var reg := Units.row(repo, unit, state)
 	if reg == null or reg.kingdom_code != repo.resolve_realm("player_realm") \
@@ -179,7 +179,7 @@ static func sectors(repo: DataRepository, state: GameState) -> Array:
 	var out: Array = []
 	if state == null:
 		return out
-	var codes: Array = state.regiments.keys()
+	var codes: Array = state.force.regiments.keys()
 	codes.sort()
 	for c: Variant in codes:
 		var unit := String(c)
@@ -189,7 +189,7 @@ static func sectors(repo: DataRepository, state: GameState) -> Array:
 		var heading := ArmyRoute.heading_of(repo, state, unit)
 		if heading == Vector2.ZERO:
 			continue
-		var e: Regiment = state.regiments[unit]
+		var e: Regiment = state.force.regiments[unit]
 		out.append({"code": unit, "at": e.at(), "heading": heading,
 			"r_m": shape.r_m, "arc_deg": shape.arc_deg})
 	return out
@@ -215,7 +215,7 @@ static func in_sector(p: Vector2i, fan: Dictionary) -> bool:
 static func crown_units(repo: DataRepository, state: GameState) -> Array:
 	var out: Array = []
 	var realm := repo.resolve_realm("player_realm")
-	var codes: Array = state.regiments.keys()
+	var codes: Array = state.force.regiments.keys()
 	codes.sort()
 	for c: Variant in codes:
 		var unit := String(c)
@@ -224,7 +224,7 @@ static func crown_units(repo: DataRepository, state: GameState) -> Array:
 			continue
 		if men_of(repo, state, unit) <= 0:
 			continue
-		var e: Regiment = state.regiments[unit]
+		var e: Regiment = state.force.regiments[unit]
 		out.append({"code": unit, "at": e.at()})
 	return out
 
@@ -237,7 +237,7 @@ static func __contacts(repo: DataRepository, state: GameState) -> Dictionary:
 	var reach := int(round(repo.bal("battle_contact_km") * 1000.0))
 	var mine := crown_units(repo, state)
 	for unit: String in _living_foes(repo, state):
-		var at := state.foes[unit].at()
+		var at := state.force.foes[unit].at()
 		for u: Dictionary in mine:
 			var d: Vector2i = at - (u["at"] as Vector2i)
 			if d.x * d.x + d.y * d.y <= reach * reach:
@@ -254,7 +254,7 @@ static func _scouted(repo: DataRepository, state: GameState, in_contact: Diction
 	for unit: String in _living_foes(repo, state):
 		if in_contact.has(unit):
 			continue
-		var at := state.foes[unit].at()
+		var at := state.force.foes[unit].at()
 		for fan: Dictionary in fans:
 			if in_sector(at, fan):
 				out[unit] = String(fan["code"])
@@ -340,7 +340,7 @@ static func update(repo: DataRepository, state: GameState) -> void:
 
 static func __host_has_unit_ghost(state: GameState, host: String) -> bool:
 	for g: Sighting in state.sight.sightings.values():
-		if g.kind == Sighting.KIND_UNIT and state.foes.has(g.code) and state.foes[g.code].host == host:
+		if g.kind == Sighting.KIND_UNIT and state.force.foes.has(g.code) and state.force.foes[g.code].host == host:
 			return true
 	return false
 
@@ -361,7 +361,7 @@ static func __gone(repo: DataRepository, state: GameState, g: Sighting) -> bool:
 		return true
 	if g.kind == Sighting.KIND_HOST:
 		return not state.force.hosts.has(g.code)
-	return not state.foes.has(g.code) or men_of(repo, state, g.code) <= 0
+	return not state.force.foes.has(g.code) or men_of(repo, state, g.code) <= 0
 
 
 ## Drops every ghost `_gone` says is gone.
@@ -401,8 +401,9 @@ static func ghosts_beside(repo: DataRepository, state: GameState, seen_now: Arra
 	var seen_hosts: Dictionary = {}
 	for c: String in seen_now:
 		seen[c] = true
-		if state.foes.has(c):   # what was seen is kept while a day is worked out: he may be gone since
-			seen_hosts[state.foes[c].host] = true
+		if state.force.foes.has(c):   # what was seen is kept while a day is worked out: he may be gone since
+			var host := state.force.foes[c].host
+			seen_hosts[host] = true
 	var keys: Array = state.sight.sightings.keys()
 	keys.sort()
 	for k: Variant in keys:
@@ -492,7 +493,7 @@ static func ghost_card(repo: DataRepository, state: GameState, key: String) -> F
 	card.say("under_arms", men_text)
 	card.say("last_known_near", MapManors.place_label(repo, state, at))
 	card.say("sighted", _line_of(repo, state, g))
-	var column: Regiment = state.foes.get(g.code)
+	var column: Regiment = state.force.foes.get(g.code)
 	EnemyFood.say_on(card, repo, state, g.code if g.kind == Sighting.KIND_HOST else column.host if column != null else "")
 	return card
 
@@ -528,7 +529,7 @@ static func seen_by_host(repo: DataRepository, state: GameState, host_code: Stri
 		eyes.append(Units.at_m(repo, state, c))
 	var sight := int(round(repo.bal("ai_sight_km") * 1000.0))
 	var out: Array = []
-	var codes: Array = state.regiments.keys()
+	var codes: Array = state.force.regiments.keys()
 	codes.sort()
 	for c: Variant in codes:
 		var code := String(c)

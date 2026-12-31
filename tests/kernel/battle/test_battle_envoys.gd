@@ -13,7 +13,7 @@ const PRICE := 200
 func _field(role: String) -> Dictionary:
 	var repo := SuiteData.with_standoff(SuiteData.loaded())
 	var s := Scenario.contact(repo, 10)
-	var foe := String(s.foes.keys()[0])
+	var foe := String(s.force.foes.keys()[0])
 	var own := String(Play.land_regiments(repo, 400)[0])
 	var host := Play.host(repo, role)
 	Regiment.edit_of(s, foe).host = host
@@ -166,13 +166,13 @@ func test_the_guard_of_a_camp_keeps_a_truce_where_it_stands() -> void:
 	var f := _field(RaidHost.ROLE_MAIN)
 	_mind(f, "truce", true)
 	var guard := EnemyGarrison._key_of(f.host, EnemyGarrison._CAMP)
-	EnemyHost.row_of(f.repo, f.state, f.host).start_px = MapCoords.metres_to_pack(f.repo, f.state.foes[f.foe].at())
+	EnemyHost.row_of(f.repo, f.state, f.host).start_px = MapCoords.metres_to_pack(f.repo, f.state.force.foes[f.foe].at())
 	EnemyAi.raise(f.state, guard, EnemyHost.make(EnemyHost.MODE_ASSEMBLE, "", "", f.state.absolute_day(), f.host))
 	Regiment.edit_of(f.state, f.foe).host = guard
 	assert_eq(_answer(f, "accept").reply.talk.agreed, "truce")
 	assert_true(f.state.battle.battles.is_empty())
 	assert_true(EnemyHost.guards_camp(f.state, guard), "it is no host in the field for it")
-	assert_gt(f.state.foes[f.foe].tie.let_go_until, f.state.absolute_day())
+	assert_gt(f.state.force.foes[f.foe].tie.let_go_until, f.state.absolute_day())
 	for i in int(f.repo.bal("parley_truce_days")) + 1:
 		Play.day(f.engine, f.state, true)
 	assert_true(EnemyHost.guards_camp(f.state, guard), "nor when the truce is out")
@@ -210,10 +210,10 @@ func test_the_crown_leaves_with_honour_whole_and_unpursued() -> void:
 	var cautious := _seat(f, "chancellor", 20)
 	var before := [bold.opinion, cautious.opinion]
 	var out := _to_parley(f)
-	var unit: Regiment = f.state.regiments[f.own]
+	var unit: Regiment = f.state.force.regiments[f.own]
 	var kept := [unit.morale, unit.supplies]
 	(f.engine as TickEngine).resolve_decision(f.state, String(out.decision["token"]), "accept")
-	unit = f.state.regiments[f.own]
+	unit = f.state.force.regiments[f.own]
 	assert_eq([unit.morale, unit.supplies], kept, "with nothing lost")
 	assert_eq(unit.order, ArmySystem.ORDER_MARCH, "they march off")
 	assert_eq(bold.opinion, int(before[0]) - 5)

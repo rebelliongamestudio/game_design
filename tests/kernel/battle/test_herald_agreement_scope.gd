@@ -11,9 +11,9 @@ func _fixture(protected_source: int, reverse := false) -> Dictionary:
 	SuiteData.no_seats(state) # These encounters contain mobile field columns.
 	state.tick = 1
 	state.day = 7
-	var mine := state.regiments.keys()
+	var mine := state.force.regiments.keys()
 	mine.sort()
-	var foes := state.foes.keys()
+	var foes := state.force.foes.keys()
 	foes.sort()
 	var protected := String(mine[1])
 	for i: int in range(2):

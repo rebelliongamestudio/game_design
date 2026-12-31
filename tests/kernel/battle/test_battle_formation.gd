@@ -7,9 +7,9 @@ const Rows := preload("res://tests/view_rows.gd")
 func test_foes_far_off_on_either_side_do_not_flank() -> void:
 	var repo := SuiteData.repo()
 	var state := SuiteData.summoned(repo, SuiteData.campaign(repo, 97))
-	var ours := state.regiments.keys()
+	var ours := state.force.regiments.keys()
 	ours.sort()
-	var foes := state.foes.keys()
+	var foes := state.force.foes.keys()
 	foes.sort()
 	var code := String(ours[0])
 	Regiment.edit_of(state, code).x_m = 1000
@@ -25,9 +25,9 @@ func test_foes_far_off_on_either_side_do_not_flank() -> void:
 func _unit_fixture() -> Dictionary:
 	var repo := SuiteData.repo()
 	var state := SuiteData.summoned(repo, SuiteData.campaign(repo, 981))
-	var codes := state.regiments.keys()
+	var codes := state.force.regiments.keys()
 	codes.sort()
-	var battle := Battle.from_dict({"id": 981, "att": {"units": [codes[0], codes[1]]}, "def": {"units": [state.foes.keys()[0]]},
+	var battle := Battle.from_dict({"id": 981, "att": {"units": [codes[0], codes[1]]}, "def": {"units": [state.force.foes.keys()[0]]},
 		"place_x_m": 0, "place_y_m": 0, "town": ""})
 	Battle.take_off(state, Battle.ids(state))
 	state.battle.add_battle(battle)

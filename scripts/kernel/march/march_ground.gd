@@ -38,7 +38,7 @@ static func of(repo: DataRepository, state: GameState) -> MarchGround:
 	var kept := __kept(repo, state, all)
 	var codes: Array = kept["codes"]
 	var by_code: Dictionary = kept["units"]
-	for foe: Variant in state.foes:
+	for foe: Variant in state.force.foes:
 		if not all.has(foe):
 			codes = codes + [foe]
 	codes.sort()

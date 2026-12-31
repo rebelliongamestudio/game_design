@@ -138,7 +138,7 @@ func __port() -> String:
 ## map is told they besiege it.
 func __stage(view: Map3DView) -> void:
 	var state := __siege.state
-	state.foes.clear()
+	state.force.foes.clear()
 	Battle.take_off(state, Battle.ids(state))
 	state.siege.sieges.clear()
 	var at := MapManors.town_point_m(session.kernel.data, __siege.town)

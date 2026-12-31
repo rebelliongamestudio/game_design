@@ -155,7 +155,7 @@ a clone (`StateRecord`, section 4). Unsaved caches start empty, the `StateCache`
 
 A subject keeps its data in one object on the state, of a class that extends `SubjectData`
 (`state.sight` is a `SightData`); its class stands in the subject's folder, and `GameState.subjects()` lists them. The field
-has the folder's name, but for `regiments`, which is the table of the regiments: what their days leave is `state.army`; and for `council`:
+has the folder's name, but for `regiments`: what the regiments' days leave is `state.army`, and the regiments themselves are `state.force.regiments` and `foes`; and for `council`:
 what the council keeps is `state.court`, and who holds which seat is `state.people.council`. The land keeps two: `state.land` (`Land`) is who has which place, `state.country` (`CountryData`) what holds there, the laws, the hazards, what is learned. What the kernel keeps of a host at war with the crown is in two: `state.force.hosts` (`EnemyHost`) is what battles, sieges and the king's scouts may find of it, `state.enemy.minds` (`HostMind`) what it thinks and remembers. `EnemyAi.raise` and `EnemyAi.dismiss` make and drop both. The armed men of every realm are `state.force` too: the units (`army_roster`), who serves in them (`military_rosters`, `military_cohorts`), the receipts of what was done to them, and the prisoners. The fields that are not yet with a subject stand in `GameState`
 itself, and what follows is not for them.
 
@@ -184,6 +184,11 @@ itself, and what follows is not for them.
   counts as reading it.
 - **Each state has its own**, and the records in its tables are shared as ever (§3.3). A transaction
   that wrote a subject commits it whole, without its being named.
+- **A regiment is one record with several owners**: where it stands is the march's, its ties to a battle are battle's, its
+  morale is force's. Everybody reads it; a field is written by its owner's files alone, and whoever else wants it changed
+  calls a public function of the owner's. `OWNERS` in `tests/kernel/test_regiment_fields.gd` names the owner of each field, and the
+  scan there tells who writes; `STILL_WRITTEN` counts the writes from outside that are left, and only shrinks. Whoever makes a
+  regiment fills it before it stands in a table.
 - **`revision` is a change key** for everything the subject keeps: no two writes ever have the same, not in
   a copy that was let go either.
 - What only the map can fill is not made in `GameState.new()` or `from_dict`, which have no tables, but by a rule that

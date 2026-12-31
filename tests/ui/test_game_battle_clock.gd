@@ -123,7 +123,7 @@ func test_world_day_uses_the_selected_speed() -> void:
 	await wait_process_frames(2)
 	root.set_process(false)
 	root.state = GameShell.State.COURT
-	session.fixture(func(s: GameState) -> void: s.foes.clear())
+	session.fixture(func(s: GameState) -> void: s.force.touch(); s.force.foes.clear())
 	LookTables.numbers["time_day_seconds"] = 8.0
 	for speed: int in [1, 2, 4]:
 		root.play_clock().set_banked(0.0)

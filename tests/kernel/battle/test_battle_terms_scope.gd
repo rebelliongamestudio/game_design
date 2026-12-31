@@ -8,9 +8,9 @@ func _fixture(merge := true) -> Dictionary:
 	var repo := SuiteData.open_country(SuiteData.repo())
 	var state := SuiteData.campaign(repo, 9447)
 	SuiteData.no_seats(state)
-	var mine := state.regiments.keys()
+	var mine := state.force.regiments.keys()
 	mine.sort()
-	var foes := state.foes.keys()
+	var foes := state.force.foes.keys()
 	foes.sort()
 	var p1 := String(mine[0])
 	var p2 := String(mine[1])
@@ -201,7 +201,7 @@ func _surrender_fixture(survivor: int) -> Dictionary:
 
 func _quarter(f: Dictionary, unit: String, value: String) -> void:
 	var law := LawVersion.new(value, 100)
-	if f.state.foes.has(unit):
+	if f.state.force.foes.has(unit):
 		Regiment.edit_of(f.state, unit).received_laws = {"quarter": law}
 	else:
 		f.state.country.hold("unit:" + unit, LawsHeld.new({"quarter": law}))

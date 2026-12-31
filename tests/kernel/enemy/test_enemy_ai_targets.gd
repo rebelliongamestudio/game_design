@@ -98,7 +98,7 @@ func _cell_m(cell: int) -> Vector2i:
 
 func _far_from_mine(s: GameState, at: Vector2i, metres: int) -> bool:
 	for c: String in _mine():
-		var e: Regiment = s.regiments[c]
+		var e: Regiment = s.force.regiments[c]
 		var dx := int(e.x_m) - at.x
 		var dy := int(e.y_m) - at.y
 		if dx * dx + dy * dy <= metres * metres:
@@ -226,7 +226,7 @@ func test_candidates_are_the_players_within_reach() -> void:
 	# reach is measured for the host's anchor column (the units are spread round
 	# the assembly point by the clearance, so not all stand on it)
 	var anchor := EnemyTargets._anchor_of(repo, s, host)
-	var from := Vector2i(int(s.foes[anchor].x_m), int(s.foes[anchor].y_m))
+	var from := Vector2i(int(s.force.foes[anchor].x_m), int(s.force.foes[anchor].y_m))
 	var towns := 0
 	for c: Dictionary in cands:
 		for k: String in ["kind", "id", "value", "distance_days", "defence"]:
@@ -261,7 +261,7 @@ func test_a_target_beyond_the_hosts_supplies_is_no_candidate() -> void:
 	var horizon := EnemyTargets._supply_reach_days(repo, s, host)
 	var least := -1
 	for c: String in ArmySystem.live_regiments(repo, s, host):
-		var days := ArmyStores.days_in_hand(int(s.foes[c].supplies),
+		var days := ArmyStores.days_in_hand(int(s.force.foes[c].supplies),
 			ArmyStores.supply_use(repo, Units.row(repo, c), s))
 		least = days if least < 0 else mini(least, days)
 	assert_eq(horizon, least - floor_days, "days in hand less the retreat floor and the margin")
@@ -339,7 +339,7 @@ func test_think_sets_a_target_and_marches_the_whole_host_at_once() -> void:
 	assert_eq(int(record.think_day), s.absolute_day())
 	var to := MapManors.target_point_m(repo, String(record.target_kind), String(record.target_id))
 	for c: String in EnemyHost.regiments_of(s, host):
-		var e: Regiment = s.foes[c]
+		var e: Regiment = s.force.foes[c]
 		assert_eq(String(e.order), ArmySystem.ORDER_MARCH, c + " marches")
 		assert_eq(Vector2i(int(e.dest_x_m), int(e.dest_y_m)), to, c + " for the target")
 	assert_eq(s.post.couriers.size(), couriers, "no courier: the commander is in the column")
@@ -383,7 +383,7 @@ func test_no_candidates_withdraws() -> void:
 	EnemyAi._think(repo, s, host)
 	assert_eq(String(s.force.hosts[host].mode), "WITHDRAW", "nothing to take: it goes home")
 	for c: String in EnemyHost.regiments_of(s, host):
-		var e: Regiment = s.foes[c]
+		var e: Regiment = s.force.foes[c]
 		assert_eq(String(e.order), ArmySystem.ORDER_MARCH)
 		assert_eq(Vector2i(int(e.dest_x_m), int(e.dest_y_m)), _home(host), "for its start point")
 	# and a withdrawing host never chooses again
@@ -447,7 +447,7 @@ func test_same_save_same_target() -> void:
 	EnemyAi._think_day(repo, a)
 	EnemyAi._think_day(repo, b)
 	assert_eq(StateRecord.save_table(a.force.hosts), StateRecord.save_table(b.force.hosts))
-	assert_eq(StateRecord.save_table(a.foes), StateRecord.save_table(b.foes))
+	assert_eq(StateRecord.save_table(a.force.foes), StateRecord.save_table(b.force.foes))
 	assert_eq(a.rng.to_dict(), rng_before, "no random number is drawn")
 
 
@@ -463,7 +463,7 @@ func test_reserve_follows_main() -> void:
 	assert_eq(String(record.target_id), String(main.target_id))
 	var to := MapManors.target_point_m(repo, String(main.target_kind), String(main.target_id))
 	for c: String in EnemyHost.regiments_of(s, reserve):
-		assert_eq(Vector2i(int(s.foes[c].dest_x_m), int(s.foes[c].dest_y_m)), to)
+		assert_eq(Vector2i(int(s.force.foes[c].dest_x_m), int(s.force.foes[c].dest_y_m)), to)
 	# the reserve's following is no overlap to the others
 	assert_false(EnemyTargets._taken_by_others(repo, s, _host("main")).has(
 		"%s|%s" % [main.target_kind, main.target_id]))
@@ -544,8 +544,8 @@ func test_retreat_on_low_morale_and_on_hunger() -> void:
 		return e is HostNews.Turn and e.host == host \
 			and (e as HostNews.Turn).mode == "RETREAT" and (e as HostNews.Turn).why != ""))
 	for c: String in EnemyHost.regiments_of(s, host):
-		assert_eq(String(s.foes[c].order), ArmySystem.ORDER_MARCH)
-		assert_eq(Vector2i(int(s.foes[c].dest_x_m), int(s.foes[c].dest_y_m)), _home(host))
+		assert_eq(String(s.force.foes[c].order), ArmySystem.ORDER_MARCH)
+		assert_eq(Vector2i(int(s.force.foes[c].dest_x_m), int(s.force.foes[c].dest_y_m)), _home(host))
 	# a retreating host chooses nothing more
 	_at_day(s, s.absolute_day() + 5)
 	EnemyAi._think(repo, s, host)
@@ -690,8 +690,8 @@ func test_raid_begins_when_the_first_column_reaches_the_manor() -> void:
 	EnemyAi.step_day(repo, s)
 	assert_eq(String(s.force.hosts[host].mode), "RAID", "the first column on the manor starts the raid")
 	for c: String in cols.slice(1):
-		assert_eq(String(s.foes[c].order), ArmySystem.ORDER_MARCH, c + " still comes on")
-		assert_eq(Vector2i(int(s.foes[c].dest_x_m), int(s.foes[c].dest_y_m)), at)
+		assert_eq(String(s.force.foes[c].order), ArmySystem.ORDER_MARCH, c + " still comes on")
+		assert_eq(Vector2i(int(s.force.foes[c].dest_x_m), int(s.force.foes[c].dest_y_m)), at)
 
 
 ## The columns come on at their own paces from their own places; the
@@ -716,7 +716,7 @@ func test_siege_begins_with_the_first_deployed_column_and_no_lone_battle() -> vo
 		e.order = ArmySystem.ORDER_GARRISON
 	EnemyAi.step_day(repo, s)          # the host sends its columns on
 	for c: String in cols:
-		assert_eq(String(s.foes[c].order), ArmySystem.ORDER_MARCH)
+		assert_eq(String(s.force.foes[c].order), ArmySystem.ORDER_MARCH)
 	var siege_day := 0
 	for n in range(1, 10):      # nine days: the 70 km column is up, the stores still hold
 		_at_day(s, s.absolute_day() + 1)
@@ -726,7 +726,7 @@ func test_siege_begins_with_the_first_deployed_column_and_no_lone_battle() -> vo
 			siege_day = n
 			var near := 0
 			for c: String in cols:
-				var e: Regiment = s.foes[c]
+				var e: Regiment = s.force.foes[c]
 				var dx := int(e.x_m) - at.x
 				near += 1 if dx * dx < 5000 * 5000 * 4 else 0
 			assert_lt(near, cols.size(), "the siege uses deployed columns while the other columns are still approaching")
@@ -740,7 +740,7 @@ func test_siege_begins_with_the_first_deployed_column_and_no_lone_battle() -> vo
 		assert_eq(s.battle.battles, [], "day %d: no battle stands" % n)
 	assert_gt(siege_day, 0, "the first column deployed and established the siege")
 	for c: String in cols:
-		var e: Regiment = s.foes[c]
+		var e: Regiment = s.force.foes[c]
 		# the first column is on the town's point, the others spread round it on the camp lattice (clearance)
 		assert_lte(Vector2(Vector2i(int(e.dest_x_m), int(e.dest_y_m)) - at).length(), float(repo.bal("army_spread_reach_m")), c + " came on for the town")
 
@@ -798,18 +798,18 @@ func test_a_rethinking_host_halts_but_remains_contactable_until_separated() -> v
 	EnemyAi.step_day(repo, s)
 	assert_eq(String(s.force.hosts[host].target_id), "")
 	for c: String in EnemyHost.regiments_of(s, host):
-		var e: Regiment = s.foes[c]
+		var e: Regiment = s.force.foes[c]
 		assert_ne(String(e.order), ArmySystem.ORDER_MARCH, c + " halts")
 		assert_eq(Vector2i(int(e.dest_x_m), int(e.dest_y_m)), Vector2i(int(e.x_m), int(e.y_m)))
 	var positions := {}
 	for c: String in EnemyHost.regiments_of(s, host):
-		positions[c] = Vector2i(int(s.foes[c].x_m), int(s.foes[c].y_m))
+		positions[c] = Vector2i(int(s.force.foes[c].x_m), int(s.force.foes[c].y_m))
 		assert_true(Units.can_fight(repo, s, c), "dropping a target grants no contact immunity")
 	var fought := BattleDay._settle_day(repo, s)
 	assert_true(fought.any(func(e: BattleNews) -> bool: return e.kind == BattleNews.START),
 		"the halted columns remain exposed within physical contact range")
 	for c: String in positions:
-		assert_eq(Vector2i(int(s.foes[c].x_m), int(s.foes[c].y_m)), positions[c],
+		assert_eq(Vector2i(int(s.force.foes[c].x_m), int(s.force.foes[c].y_m)), positions[c],
 			"a battle resolution cannot teleport a rethinking column away")
 
 
@@ -894,7 +894,7 @@ func test_reserve_follows_main_every_day() -> void:
 	EnemyAi._think(repo, s, reserve)
 	assert_eq(String(s.force.hosts[reserve].target_id), town, "the next day, not three days on")
 	for c: String in EnemyHost.regiments_of(s, reserve):
-		assert_eq(Vector2i(int(s.foes[c].dest_x_m), int(s.foes[c].dest_y_m)), _town_m(town))
+		assert_eq(Vector2i(int(s.force.foes[c].dest_x_m), int(s.force.foes[c].dest_y_m)), _town_m(town))
 
 
 func test_a_halted_column_of_an_advancing_host_marches_on() -> void:
@@ -907,17 +907,17 @@ func test_a_halted_column_of_an_advancing_host_marches_on() -> void:
 	var to := MapManors.target_point_m(repo, String(record.target_kind), String(record.target_id))
 	var c0: String = EnemyHost.regiments_of(s, host)[0]
 	Regiment.edit_of(s, c0).order = ArmySystem.ORDER_GARRISON
-	Regiment.edit_of(s, c0).dest_x_m = int(s.foes[c0].x_m)
-	Regiment.edit_of(s, c0).dest_y_m = int(s.foes[c0].y_m)
+	Regiment.edit_of(s, c0).dest_x_m = int(s.force.foes[c0].x_m)
+	Regiment.edit_of(s, c0).dest_y_m = int(s.force.foes[c0].y_m)
 	EnemyAi.step_day(repo, s)
-	assert_eq(String(s.foes[c0].order), ArmySystem.ORDER_MARCH)
-	assert_eq(Vector2i(int(s.foes[c0].dest_x_m), int(s.foes[c0].dest_y_m)), to)
+	assert_eq(String(s.force.foes[c0].order), ArmySystem.ORDER_MARCH)
+	assert_eq(Vector2i(int(s.force.foes[c0].dest_x_m), int(s.force.foes[c0].dest_y_m)), to)
 	# but never one still in a battle: an order would take it out of the fight
 	Regiment.edit_of(s, c0).order = ArmySystem.ORDER_GARRISON
 	s.battle.add_battle(Battle.from_dict({"id": 99, "att": {"units": [c0]}, "def": {"units": [_mine()[0]]}, "start_day": 1, "rounds": 1,
 		"place_x_m": 0, "place_y_m": 0, "town": ""}))
 	EnemyAi.step_day(repo, s)
-	assert_eq(String(s.foes[c0].order), ArmySystem.ORDER_GARRISON, "it stays in the fight")
+	assert_eq(String(s.force.foes[c0].order), ArmySystem.ORDER_GARRISON, "it stays in the fight")
 
 
 ## --- the host's meal ------------------------------------------------------------------
@@ -928,8 +928,8 @@ func test_a_host_in_the_field_eats_a_day_and_an_assembling_one_does_not() -> voi
 	var s := _field(_appear(foray))
 	assert_eq(String(s.force.hosts[reserve].mode), "ASSEMBLE")
 	var before := {}
-	for c: Variant in s.foes:
-		before[c] = int(s.foes[c].supplies)
+	for c: Variant in s.force.foes:
+		before[c] = int(s.force.foes[c].supplies)
 	_at_day(s, _appear(foray) + 1)
 	EnemyAi.step_day(repo, s)
 	EnemyHostMarch.eat_day(repo, s)
@@ -938,9 +938,9 @@ func test_a_host_in_the_field_eats_a_day_and_an_assembling_one_does_not() -> voi
 		# day d of the month eats use x d / 30 - use x (d - 1) / 30, whole units
 		@warning_ignore("integer_division")
 		var bite := use * s.day / 30 - use * (s.day - 1) / 30
-		assert_eq(int(s.foes[c].supplies), int(before[c]) - bite, c + " ate the day's share")
+		assert_eq(int(s.force.foes[c].supplies), int(before[c]) - bite, c + " ate the day's share")
 	for c: String in EnemyHost.regiments_of(s, reserve):
-		assert_eq(int(s.foes[c].supplies), int(before[c]), c + " is fed at home while it assembles")
+		assert_eq(int(s.force.foes[c].supplies), int(before[c]), c + " is fed at home while it assembles")
 
 
 func test_a_month_in_the_field_eats_exactly_the_months_use() -> void:
@@ -955,7 +955,7 @@ func test_a_month_in_the_field_eats_exactly_the_months_use() -> void:
 		s.day = d
 		EnemyAi.step_day(repo, s)
 		EnemyHostMarch.eat_day(repo, s)
-	assert_eq(int(s.foes[c0].supplies), use * 4, "thirty days eat one month's use, to the unit")
+	assert_eq(int(s.force.foes[c0].supplies), use * 4, "thirty days eat one month's use, to the unit")
 
 
 ## --- determinism ----------------------------------------------------------------------
@@ -977,9 +977,9 @@ func test_the_minds_are_deterministic() -> void:
 	assert_eq(JSON.stringify(a.to_dict()), JSON.stringify(b.to_dict()), "same save, same days, same state")
 	assert_eq(a.rng.to_dict(), rng_before, "GameState.rng untouched")
 	var moved := false
-	for c: Variant in a.foes:
-		var h := String(a.foes[c].host)
-		if Vector2i(int(a.foes[c].x_m), int(a.foes[c].y_m)) != _home(h):
+	for c: Variant in a.force.foes:
+		var h := String(a.force.foes[c].host)
+		if Vector2i(int(a.force.foes[c].x_m), int(a.force.foes[c].y_m)) != _home(h):
 			moved = true
 	assert_true(moved, "the hosts did something")
 	for h: String in EnemyHost.host_codes(a):

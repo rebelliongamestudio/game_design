@@ -62,7 +62,7 @@ static func of(repo: DataRepository, state: GameState, code: String, today: Toda
 		if out.known.is_empty():
 			out.at = foe.at
 		var town := foe.way_out_of if foe.way_out_of != "" else __garrison_town(repo, state, foe.unit)
-		var host := state.foes[foe.unit].host if town == "" and state.foes.has(foe.unit) else ""
+		var host := state.force.foes[foe.unit].host if town == "" and state.force.foes.has(foe.unit) else ""
 		out.__add(town, host, foe.unit if town == "" and host == "" else "")
 	return out
 
@@ -77,8 +77,8 @@ static func __is_known(repo: DataRepository, state: GameState, unit: String, tod
 
 ## The town `unit` garrisons, "" for a host's unit and one away from its post.
 static func __garrison_town(repo: DataRepository, state: GameState, unit: String) -> String:
-	if state.foes.has(unit):
-		var town: String = state.foes[unit].garrison_of
+	if state.force.foes.has(unit):
+		var town: String = state.force.foes[unit].garrison_of
 		return town if town != "" and TownMilitia.at_post(repo, state, unit, town) else ""
 	var seat := ArmySeats.seated_in(repo, state, unit)
 	return seat if seat != "" else ArmySeats.camped_by(repo, state, unit)

@@ -14,7 +14,7 @@ extends RefCounted
 ## works (ArmyTerrain.works_of); the camp fights on the field's ground. ""
 ## on the march, in the field, and for a foe, a fleet or another kingdom's unit.
 static func garrison_town(repo: DataRepository, state: GameState, code: String) -> String:
-	if state == null or not state.regiments.has(code):
+	if state == null or not state.force.regiments.has(code):
 		return ""
 	var order := ArmyRoute.order_of(repo, state, code)
 	if order == ArmySystem.ORDER_MARCH:
@@ -104,7 +104,7 @@ static func put(entry: Regiment, p_m: Vector2i) -> void:
 ## A seat it holds it gives up first: where it stands now decides, and on the seat's own point it
 ## takes it again.
 static func settle(repo: DataRepository, state: GameState, code: String, near_m := CampSlots.NONE) -> void:
-	var entry: Regiment = state.regiments.get(code)
+	var entry: Regiment = state.force.regiments.get(code)
 	var reg := Units.row(repo, code, state)
 	if entry == null or reg == null or reg.is_naval:
 		return
@@ -132,6 +132,11 @@ static func settle(repo: DataRepository, state: GameState, code: String, near_m 
 				put(Regiment.edit_of(state, code), open_slot)
 				return
 	__camp(repo, state, code, town, near_m)
+
+
+## `code` is of the camp by `town` from now on, "" for the open field. Where in it it stands is `put`'s.
+static func join_camp(state: GameState, code: String, town: String) -> void:
+	Regiment.edit_of(state, code).camp_town = town
 
 
 ## `code`, standing before `town`, which its kingdom has taken, camps by it as one that arrives there
@@ -169,7 +174,7 @@ static func leave(repo: DataRepository, state: GameState, code: String) -> void:
 	# what it followed in camp marches on as its own: read while its
 	# camp_town still names the camp
 	CampLaws.on_leave(repo, state, code)
-	if state.regiments.has(code):
+	if state.force.regiments.has(code):
 		Regiment.edit_of(state, code).camp_town = ""
 	__give_up_seat(state, code)
 
@@ -206,7 +211,7 @@ static func refill(repo: DataRepository, state: GameState, town: String) -> Stri
 	if pick == "":
 		return ""
 	state.land.seat_unit(town, pick)
-	if state.regiments.has(pick):
+	if state.force.regiments.has(pick):
 		put(Regiment.edit_of(state, pick), MapManors.town_point_m(repo, town))
 	return pick
 
@@ -216,7 +221,7 @@ static func refill(repo: DataRepository, state: GameState, town: String) -> Stri
 ## no longer camps by a town — the order lapses.
 static func take_seat(repo: DataRepository, state: GameState, code: String) -> bool:
 	var town := ArmySeats.camped_by(repo, state, code)
-	if town == "" or not state.regiments.has(code):
+	if town == "" or not state.force.regiments.has(code):
 		return false
 	var held := ArmySeats.seat_of(repo, state, town)
 	if held == code:
@@ -225,7 +230,7 @@ static func take_seat(repo: DataRepository, state: GameState, code: String) -> b
 	var mine := entry.at()
 	state.land.seat_unit(town, code)
 	put(entry, MapManors.town_point_m(repo, town))
-	if held != "" and state.regiments.has(held):
+	if held != "" and state.force.regiments.has(held):
 		var other := Regiment.edit_of(state, held)
 		put(other, mine)
 		other.camp_town = town
@@ -251,11 +256,11 @@ static func garrison_of(repo: DataRepository, state: GameState, town: String) ->
 	var burg: Burg = repo.burgs.get(town)
 	var seat := ArmySeats.seat_of(repo, state, town)
 	var reach := ArmyTerrain.town_reach_px(repo, burg) if burg != null else 0.0
-	var codes: Array = state.regiments.keys()
+	var codes: Array = state.force.regiments.keys()
 	codes.sort()
 	for code: String in codes:
 		# one that has neither its seat nor its camp there and stands out of its reach is asked no further
-		var entry := state.regiments[code]
+		var entry := state.force.regiments[code]
 		if burg != null and code != seat and entry.camp_town != town \
 				and Units.position_of(repo, state, Units.row(repo, code, state)).distance_to(burg.at) > reach:
 			continue
@@ -273,13 +278,13 @@ static func defenders_of(repo: DataRepository, state: GameState, town: String) -
 	if holder == repo.resolve_realm("player_realm"):
 		return garrison_of(repo, state, town)
 	var out: Array = []
-	var codes: Array = state.foes.keys()
+	var codes: Array = state.force.foes.keys()
 	codes.sort()
 	for c: String in codes:
 		if ArmySystem.realm_of(repo, c, state) == holder \
-				and state.foes[c].order != ArmySystem.ORDER_MARCH \
+				and state.force.foes[c].order != ArmySystem.ORDER_MARCH \
 				and ArmySystem.fit_count(repo, state, c) > 0 \
-				and (SiegeGround.at_town(repo, state, c, town) if state.foes[c].garrison_of == "" else TownMilitia.at_post(repo, state, c, town)):
+				and (SiegeGround.at_town(repo, state, c, town) if state.force.foes[c].garrison_of == "" else TownMilitia.at_post(repo, state, c, town)):
 			out.append(c)
 	return out
 
@@ -293,7 +298,7 @@ static func _shut_in(repo: DataRepository, state: GameState) -> Dictionary[Strin
 		if rec.units.is_empty() or SiegeGround.stationed(repo, state, id).is_empty():
 			continue
 		for code: String in defenders_of(repo, state, rec.town):
-			var foe := state.foes[code] if state.foes.has(code) else null
+			var foe := state.force.foes[code] if state.force.foes.has(code) else null
 			var record := EnemyHost.of(state, foe.host) if foe != null and foe.host != "" else null
 			if record == null or record.target_kind != EnemyHost.KIND_RELIEF:
 				out[code] = rec.town

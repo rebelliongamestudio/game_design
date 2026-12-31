@@ -13,10 +13,10 @@ func _fixture(apart_m := 4000, standoff := false) -> Dictionary:
 		SuiteData.with_standoff(repo)
 	var state := SuiteData.campaign(repo, 896)
 	SuiteData.no_seats(state)
-	var codes := state.regiments.keys()
+	var codes := state.force.regiments.keys()
 	codes.sort()
 	var a := String(codes[0])
-	var enemy := String(state.foes.keys()[0])
+	var enemy := String(state.force.foes.keys()[0])
 	var battle := Battle.from_dict({"id": 896, "att": {"units": [a], "order": {"kind": "attack"}}, "def": {"units": [enemy], "order": {"kind": "hold"}}, "rounds": 0, "start_day": state.absolute_day(),
 		"town": "", "place_x_m": 0, "place_y_m": 0})
 	for code: String in [a, enemy]:

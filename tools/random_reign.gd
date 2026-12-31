@@ -355,7 +355,7 @@ func __mood(state: GameState, random: RandomOrders) -> void:
 func __besiege(state: GameState, random: RandomOrders) -> void:
 	var town: String = random.of(__repo.burgs.keys().filter(func(t: String) -> bool:
 		return ArmySieges.can_besiege(__repo, state, random.realm, t)))
-	var free := state.regiments.keys().filter(func(c: String) -> bool:
+	var free := state.force.regiments.keys().filter(func(c: String) -> bool:
 		return HouseMen.is_kings(__repo, state, c) and Battle.of(state, c) == null and ArmySystem.fit_count(__repo, state, c) > 0 \
 			and not Units.is_naval(__repo, c, state) and Regiment.militia_town_of(state, c) == "")
 	if town == "" or free.size() < 2:
@@ -374,14 +374,14 @@ func __besiege(state: GameState, random: RandomOrders) -> void:
 		return
 	for i in units.size():
 		InvasionPlay.place(__repo, state, units[i], at + Vector2i(12000, 0) * (1 if i == 0 else -1), ArmySystem.ORDER_STANDBY)
-		var rider := Courier.new(state.regiments[units[i]].order_id, "", units[i])
+		var rider := Courier.new(state.force.regiments[units[i]].order_id, "", units[i])
 		CourierArrivals.deliver_one(__repo, state, rider, CourierOrder.AreaWarrant.new(given.id, given.revision))
 
 
 ## The crown takes some of a foe's men and a foe some of the crown's.
 func __capture(state: GameState, random: RandomOrders, day: int) -> void:
 	for ours: bool in [true, false]:
-		var takers := (state.regiments.keys() + state.foes.keys()).filter(func(c: String) -> bool:
+		var takers := (state.force.regiments.keys() + state.force.foes.keys()).filter(func(c: String) -> bool:
 			return PrisonerSystem.live_holder(__repo, state, c) and (ArmySystem.realm_of(__repo, c, state) == random.realm) == ours)
 		var identity: String = random.of(["noble", "commoner", "commander"])
 		var from: Array = state.force.military_cohorts.values().filter(func(c: MilitaryCohort) -> bool:

@@ -19,7 +19,7 @@ func before_each() -> void:
 
 func test_the_crowns_own_have_the_common_terms() -> void:
 	var seen := 0
-	for code: String in s.regiments:
+	for code: String in s.force.regiments:
 		if HouseMen.house_of(repo, s, code) != MapManors.crown(s) or Units.row(repo, code, s).is_royal:
 			continue
 		seen += 1
@@ -36,7 +36,7 @@ func test_the_crowns_own_have_the_common_terms() -> void:
 
 ## A house's regiment of the realm, at home.
 func __levy() -> String:
-	for code: String in s.regiments:
+	for code: String in s.force.regiments:
 		if HouseMen.house_of(repo, s, code) != MapManors.crown(s):
 			return code
 	return ""
@@ -61,7 +61,7 @@ func test_a_houses_men_are_paid_by_their_house_until_their_free_days_are_spent()
 
 
 func test_a_militia_never_leaves_its_town() -> void:
-	var code: String = s.regiments.keys()[0]
+	var code: String = s.force.regiments.keys()[0]
 	Regiment.edit_of(s, code).militia_town = "a_town"
 	var terms := ServiceTerms.of(repo, s, code)
 	assert_eq([terms.stays_in_its_town(), terms.breaks_up_when_beaten(), terms.paid_by(false)], [true, true, "crown_field"])

@@ -209,7 +209,7 @@ func test_send_home_from_the_page() -> void:
 	assert_false(home.disabled)
 	home.pressed.emit()
 	await wait_process_frames(2)
-	assert_false(_state().regiments[code].house_service.service != null, "not yet come: it stays home")
+	assert_false(_state().force.regiments[code].house_service.service != null, "not yet come: it stays home")
 	assert_eq(_value(p, "serving"), "0 serving")
 
 

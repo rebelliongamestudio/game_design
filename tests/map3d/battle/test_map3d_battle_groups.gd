@@ -36,7 +36,7 @@ func test_a_unit_stands_in_four_files_by_three_ranks_and_thins_from_the_back() -
 	var repo := SuiteData.open_country(SuiteData.repo())
 	LookTables.numbers["map3d_battle_walk_s"] = 0.0  # the places themselves, not the walk to them
 	var state := Scenario.contact(repo, 10)
-	var foe := String(state.foes.keys()[0])
+	var foe := String(state.force.foes.keys()[0])
 	Personnel.replace(repo, state, foe, 1150)
 	assert_false(BattleContacts.discover_contacts(repo, state).is_empty(), "real contact starts the battle")
 	var battle := Battle.of(state, foe)
@@ -89,7 +89,7 @@ func test_a_unit_stands_in_four_files_by_three_ranks_and_thins_from_the_back() -
 func test_men_lost_in_a_battle_are_a_loss_to_the_view() -> void:
 	var repo := SuiteData.repo()
 	var state := SuiteData.campaign(repo, 7)
-	var code := String(state.regiments.keys()[0])
+	var code := String(state.force.regiments.keys()[0])
 	Personnel.replace(repo, state, code, 950)
 	Battle.take_off(state, Battle.ids(state))
 	state.battle.add_battle(_battle_of(state, code, Vector2i(200, 300)))
@@ -108,12 +108,12 @@ func test_real_encounter_retains_ordinary_figure_size_and_returns_to_it() -> voi
 	# Scale continuity uses real installed figures on an explicitly open field.
 	var repo := SuiteData.open_country(SuiteData.repo())
 	var state := Scenario.contact(repo, 10)
-	var foe := String(state.foes.keys()[0])
+	var foe := String(state.force.foes.keys()[0])
 	Regiment.edit_of(state, foe).order = ArmySystem.ORDER_GARRISON
 	var own := ""
-	for code: String in state.regiments:
-		if Vector2(state.regiments[code].x_m, state.regiments[code].y_m).distance_to(
-				Vector2(state.foes[foe].x_m, state.foes[foe].y_m)) < 2000:
+	for code: String in state.force.regiments:
+		if Vector2(state.force.regiments[code].x_m, state.force.regiments[code].y_m).distance_to(
+				Vector2(state.force.foes[foe].x_m, state.force.foes[foe].y_m)) < 2000:
 			own = code
 			break
 	assert_ne(own, "")
@@ -184,7 +184,7 @@ func test_every_battle_arm_uses_its_ordinary_reference_scale() -> void:
 func test_only_a_unit_in_a_battle_has_rows() -> void:
 	var repo := SuiteData.repo()
 	var state := SuiteData.campaign(repo, 7)
-	var code := String(state.regiments.keys()[0])
+	var code := String(state.force.regiments.keys()[0])
 	var ctx := Map3DContext.new(repo, {"pack_origin": [0, 0], "m_per_px": 2.0})
 	ctx.game.state_fn = func() -> GameState: return state
 	Battle.take_off(state, Battle.ids(state))
@@ -248,7 +248,7 @@ func test_hand_computed_world_points_and_facing() -> void:
 func test_a_unit_stands_as_a_figure_for_each_hundred_of_its_men() -> void:
 	var repo := SuiteData.repo()
 	var state := SuiteData.campaign(repo, 7)
-	var code := String(state.regiments.keys()[0])
+	var code := String(state.force.regiments.keys()[0])
 	var ctx := Map3DContext.new(repo, {"pack_origin": [0, 0], "m_per_px": 2.0})
 	ctx.game.state_fn = func() -> GameState: return state
 	var men := [0, 1, 100, 101, 900, 1000]
@@ -278,7 +278,7 @@ func test_a_unit_stands_as_a_figure_for_each_hundred_of_its_men() -> void:
 func test_a_unit_moved_or_turned_on_the_same_day_is_drawn_anew() -> void:
 	var repo := SuiteData.repo()
 	var state := SuiteData.campaign(repo, 7)
-	var code := String(state.regiments.keys()[0])
+	var code := String(state.force.regiments.keys()[0])
 	var battle := _battle_of(state, code, Vector2i(200, 300), 90)
 	Battle.take_off(state, Battle.ids(state))
 	state.battle.add_battle(battle)
@@ -303,8 +303,8 @@ func test_a_unit_moved_or_turned_on_the_same_day_is_drawn_anew() -> void:
 func test_only_units_in_sight_expose_rows() -> void:
 	var repo := SuiteData.repo()
 	var state := SuiteData.campaign(repo, 7)
-	var own := String(state.regiments.keys()[0])
-	var foe := String(state.foes.keys()[0])
+	var own := String(state.force.regiments.keys()[0])
+	var foe := String(state.force.foes.keys()[0])
 	var battle := _battle_of(state, own, Vector2i(200, 300))
 	Regiment.edit_of(state, foe).x_m = -1000000
 	Regiment.edit_of(state, foe).y_m = -1000000
@@ -329,7 +329,7 @@ func test_only_units_in_sight_expose_rows() -> void:
 func test_reload_and_casualty_remove_stale_nodes() -> void:
 	var repo := SuiteData.repo()
 	var state := SuiteData.campaign(repo, 7)
-	var code := String(state.regiments.keys()[0])
+	var code := String(state.force.regiments.keys()[0])
 	Personnel.replace(repo, state, code, 201)
 	Battle.take_off(state, Battle.ids(state))
 	state.battle.add_battle(_battle_of(state, code, Vector2i(200, 300)))
@@ -363,7 +363,7 @@ func test_reload_and_casualty_remove_stale_nodes() -> void:
 func test_group_mode_preserves_unit_seams() -> void:
 	var repo := SuiteData.repo()
 	var state := SuiteData.campaign(repo, 7)
-	var code := String(state.regiments.keys()[0])
+	var code := String(state.force.regiments.keys()[0])
 	Personnel.replace(repo, state, code, 101)
 	Battle.take_off(state, Battle.ids(state))
 	state.battle.add_battle(_battle_of(state, code, Vector2i.ZERO, 90))
@@ -494,7 +494,7 @@ func test_evidence_bounds_enclose_actual_rotated_model() -> void:
 func test_stale_nodes_cannot_export_hidden_live_groups() -> void:
 	var repo := SuiteData.repo()
 	var state := SuiteData.campaign(repo, 7)
-	var foe := String(state.foes.keys()[0])
+	var foe := String(state.force.foes.keys()[0])
 	Personnel.replace(repo, state, foe, 1)
 	Battle.take_off(state, Battle.ids(state))
 	state.battle.add_battle(_battle_of(state, foe, Vector2i(-1000000, -1000000), 90))
@@ -543,7 +543,7 @@ func test_signal_resizes_when_physical_model_scale_changes() -> void:
 func test_ghost_nodes_keep_last_known_geometry_after_hidden_mutation() -> void:
 	var repo := SuiteData.repo()
 	var state := SuiteData.campaign(repo, 7)
-	var foe := String(state.foes.keys()[0])
+	var foe := String(state.force.foes.keys()[0])
 	Regiment.edit_of(state, foe).x_m = -1000000
 	Regiment.edit_of(state, foe).y_m = -1000000
 	Sighting._record(state, foe, Sighting.from_dict({"kind": Sighting.KIND_UNIT, "code": foe, "x_m": 200, "y_m": 300,
@@ -646,7 +646,7 @@ func test_nonbattle_fit_count_and_same_day_recovery_rebuild() -> void:
 func test_zero_fit_has_no_model_hit_box_and_fleet_keeps_counter_path() -> void:
 	var repo := SuiteData.repo()
 	var state := SuiteData.campaign(repo, 7)
-	var code := String(state.regiments.keys()[0])
+	var code := String(state.force.regiments.keys()[0])
 	var ctx := Map3DContext.new(repo, {"pack_origin": [0, 0], "m_per_px": 2.0})
 	ctx.game.state_fn = func() -> GameState: return state
 	var layer := Map3DLayerUnits.new()

@@ -38,7 +38,7 @@ func _init(repo: DataRepository, state: GameState, news: Missive.SupplyNews) -> 
 		var kind := one.get_slice("@", 0)
 		var code := one.get_slice("@", 1)
 		var town := code if kind == "town_low" else ""
-		if kind in ArmyPlight.HUNGER and state.regiments.has(code) and not code in __hungry:
+		if kind in ArmyPlight.HUNGER and state.force.regiments.has(code) and not code in __hungry:
 			__hungry.append(code)
 		if kind in ArmyPlight.HUNGER or kind in ArmyPlight.DESERTERS:
 			if SupplyLines.state_of(state, code) == SupplyLines.FLOWING:

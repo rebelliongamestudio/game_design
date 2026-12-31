@@ -228,7 +228,7 @@ func _row(code: String, days: int) -> Dictionary:
 
 ## The realm's land regiments that stand in a town of ours.
 func _regiments() -> Array:
-	var codes: Array = s.regiments.keys()
+	var codes: Array = s.force.regiments.keys()
 	codes.sort()
 	return codes.filter(func(code: String) -> bool:
 		return not Units.is_naval(data, code) and SupplyLines.home_town(data, s, code) != "")

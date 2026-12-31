@@ -134,8 +134,8 @@ func test_the_winner_gains_morale_and_prestige() -> void:
 	var duel := BattleParley.choose(f.repo, f.state, token, "champion:" + String(f.crown[0])).duel
 	assert_eq(duel.winner, "def")
 	assert_eq(duel.fate, "unhorsed")
-	assert_eq(f.state.regiments[crown_code].morale, 100, "held at 100")
-	assert_eq(f.state.foes[foe_code].morale, 60)
+	assert_eq(f.state.force.regiments[crown_code].morale, 100, "held at 100")
+	assert_eq(f.state.force.foes[foe_code].morale, 60)
 	assert_eq(int((f.state.people.characters[f.crown[0]] as Character).attributes["prestige"]), prestige + 8)
 	var kinds: Array = duel.effects.map(func(e: BattleRite.Moved) -> String: return "%s %s %d" % [e.kind, e.who, int(e.delta)])
 	assert_has(kinds, "morale %s 5" % crown_code)
@@ -234,7 +234,7 @@ func test_refusing_a_caller_who_left_costs_nothing() -> void:
 	f.state.force.roster_to_write(String(f.battle.att.units[0])).appoint(1, "", "", Msg.make("test"))
 	var legitimacy: float = f.state.realm.legitimacy
 	var code := String(f.battle.def.units[0])
-	var morale: int = f.state.regiments[code].morale
+	var morale: int = f.state.force.regiments[code].morale
 	var marshal := _opinion(f, "char_marshal")
 	var result := BattleParley.choose(f.repo, f.state, token, "refuse")
 	assert_eq(result.status, "accepted")
@@ -242,7 +242,7 @@ func test_refusing_a_caller_who_left_costs_nothing() -> void:
 	assert_eq(result.duel.refused_by, "")
 	assert_eq(result.duel.effects.size(), 0)
 	assert_eq(f.state.realm.legitimacy, legitimacy)
-	assert_eq(f.state.regiments[code].morale, morale)
+	assert_eq(f.state.force.regiments[code].morale, morale)
 	assert_eq(_opinion(f, "char_marshal"), marshal)
 
 
@@ -291,7 +291,7 @@ func test_refusal_costs_legitimacy_and_bold_councillors() -> void:
 		for seat: String in f.state.people.council:
 			opinions[f.state.people.council[seat]] = _opinion(f, f.state.people.council[seat])
 		var code := String(f.battle.def.units[0])
-		var morale: int = f.state.regiments[code].morale
+		var morale: int = f.state.force.regiments[code].morale
 		var rng: Dictionary = f.state.rng.to_dict()
 		var token := String(BattleParley.offer(f.repo, f.state, int(f.battle["id"])).decision.token)
 		var duel := BattleParley.choose(f.repo, f.state, token, "refuse").duel
@@ -299,7 +299,7 @@ func test_refusal_costs_legitimacy_and_bold_councillors() -> void:
 		assert_eq(duel.called_by, "att")
 		assert_eq(duel.winner, "")
 		assert_eq(f.state.realm.legitimacy, before - 1 - tier, "tier %d" % tier)
-		assert_eq(f.state.regiments[code].morale, morale - 5)
+		assert_eq(f.state.force.regiments[code].morale, morale - 5)
 		for id: String in opinions:
 			var bold := int((f.state.people.characters[id] as Character).attributes.get("boldness", 50)) >= 60
 			assert_eq(_opinion(f, id), int(opinions[id]) - (3 if bold else 0), id)
@@ -309,20 +309,20 @@ func test_refusal_costs_legitimacy_and_bold_councillors() -> void:
 func test_enemy_declines_free_in_cooldown() -> void:
 	var f := _battle()
 	var foe_code := String(f.battle.att.units[0])
-	var morale: int = f.state.foes[foe_code].morale
+	var morale: int = f.state.force.foes[foe_code].morale
 	var token := String(BattleParley.offer(f.repo, f.state, int(f.battle["id"])).decision.token)
 	f.state.force.hosts[HOST].parley_after_day = f.state.absolute_day() + 5
 	var duel := BattleParley.choose(f.repo, f.state, token, "champion:" + String(f.crown[0])).duel
 	assert_eq(duel.refused_by, "att")
-	assert_eq(f.state.foes[foe_code].morale, morale, "no price in the cooldown")
+	assert_eq(f.state.force.foes[foe_code].morale, morale, "no price in the cooldown")
 
 	var g := _battle()
 	_arm(g.state, g.crown[0], 30, 50)  # the foe's odds are 100 and he is cautious: he declines
 	var their_code := String(g.battle.att.units[0])
-	var theirs: int = g.state.foes[their_code].morale
+	var theirs: int = g.state.force.foes[their_code].morale
 	var their_token := String(BattleParley.offer(g.repo, g.state, int(g.battle["id"])).decision.token)
 	assert_eq(BattleParley.choose(g.repo, g.state, their_token, "champion:" + String(g.crown[0])).duel.refused_by, "att")
-	assert_eq(g.state.foes[their_code].morale, theirs - 5, "out of it the refuser pays")
+	assert_eq(g.state.force.foes[their_code].morale, theirs - 5, "out of it the refuser pays")
 
 
 func test_sent_to_lose_is_remembered() -> void:

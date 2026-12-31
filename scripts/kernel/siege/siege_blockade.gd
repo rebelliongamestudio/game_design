@@ -220,7 +220,7 @@ static func _day(repo: DataRepository, state: GameState, id: String) -> Dictiona
 		if rec.stores == 0:
 			var loss := int(repo.bal("army_morale_starving_day"))
 			for c: String in ArmyGround.defenders_of(repo, state, town):
-				if state.foes.has(c):
+				if state.force.foes.has(c):
 					var e := Regiment.edit_of(state, c)
 					e.morale = maxi(0, e.morale - loss)
 	return {"open_share": share, "stores": rec.stores}

@@ -29,7 +29,7 @@ func before_each() -> void:
 	m.traits = []
 	m.attributes["integrity"] = 50
 	rear = RealmRear.of(repo, s)
-	var codes: Array = s.regiments.keys()
+	var codes: Array = s.force.regiments.keys()
 	codes.sort()
 	for c in codes:
 		var reg := Units.row(repo, String(c))
@@ -99,7 +99,7 @@ func test_a_town_ahead_breaks_the_line_once_and_it_delivers_nothing() -> void:
 	assert_eq(String(_ln().state), SupplyLines.FRONT)
 	assert_eq(_of(ev, "front").size(), 1, "said once")
 	assert_eq(TownStores.stock_of(s, town).crown, 100000, "nothing drawn")
-	assert_eq(int(s.regiments[code].supplies), 0, "nothing arrives")
+	assert_eq(int(s.force.regiments[code].supplies), 0, "nothing arrives")
 	assert_eq(int(_ln().m_drawn), 0)
 	assert_eq(int(_ln().m_fee), 0, "no cartage, as a cut line")
 	assert_eq(s.realm.treasury, 100000.0)
@@ -163,7 +163,7 @@ func test_wagons_reaching_a_column_behind_their_town_say_only_the_break() -> voi
 ## line breaks: the refill is no line (only a chosen town's line breaks).
 func test_the_home_town_refill_is_not_touched() -> void:
 	s.march.supply_lines.clear()
-	var codes: Array = s.regiments.keys()
+	var codes: Array = s.force.regiments.keys()
 	codes.sort()
 	for c in codes:
 		var held := SupplyLines.home_town(repo, s, String(c))
@@ -188,7 +188,7 @@ func test_the_home_town_refill_is_not_touched() -> void:
 		var ev := SupplyLines.day_step(repo, s, s.post.couriers)
 		assert_eq(String(s.march.supply_lines[c].state), SupplyLines.FRONT)
 		assert_true(ev.any(func(e: RegimentNews) -> bool: return e.kind == "front" and e.regiment == String(c)))
-		assert_gt(int(s.regiments[c].supplies), 0, "its town still tops it up")
+		assert_gt(int(s.force.regiments[c].supplies), 0, "its town still tops it up")
 		assert_eq(int(s.march.supply_lines[c].m_drawn), 0, "the line draws nothing")
 		return
 	fail_test("no camped regiment with a realm town ahead of it")

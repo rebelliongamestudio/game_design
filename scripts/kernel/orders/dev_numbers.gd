@@ -67,7 +67,7 @@ static func subjects(repo: DataRepository, state: GameState, kind: String) -> Ar
 		HOUSE:
 			out.assign(state.realm.houses.keys())
 		REGIMENT:
-			out.assign(state.regiments.keys() + state.foes.keys())
+			out.assign(state.force.regiments.keys() + state.force.foes.keys())
 		PERSON:
 			for id: String in state.people.characters:
 				if not MilitaryIndex.is_dead(state, id):
@@ -203,7 +203,7 @@ static func __of_house(state: GameState, family: String) -> Array[Figure]:
 
 
 static func __of_regiment(repo: DataRepository, state: GameState, code: String) -> Array[Figure]:
-	if not state.regiments.has(code) and not state.foes.has(code):
+	if not state.force.regiments.has(code) and not state.force.foes.has(code):
 		return []
 	var unit := Units.row(repo, code, state)
 	var entry := Units.record(state, code)
@@ -284,7 +284,7 @@ static func __set_regiment(repo: DataRepository, state: GameState, code: String,
 		"morale":
 			entry.morale = to
 		"training":
-			entry.training = to
+			ArmyTraining.set_to(state, code, to)
 		"supplies":
 			entry.supplies = to
 	return Msg.ok()

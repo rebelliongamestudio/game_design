@@ -11,7 +11,7 @@ func before_each() -> void:
 
 
 func _land() -> String:
-	var codes: Array = s.regiments.keys()
+	var codes: Array = s.force.regiments.keys()
 	codes.sort()
 	for c in codes:
 		if not Units.is_naval(repo, String(c)):
@@ -99,7 +99,7 @@ func test_day_fee_milli_is_what_is_sent_over_the_road_a_day() -> void:
 ## Under a gold a day the three rates still read apart, in
 ## tenths of a gold, on a road of 100 km or more.
 func test_the_three_rates_read_three_fees_on_a_long_road() -> void:
-	var codes: Array = s.regiments.keys()
+	var codes: Array = s.force.regiments.keys()
 	codes.sort()
 	for c in codes:
 		var reg := Units.row(repo, String(c))
@@ -320,7 +320,7 @@ func test_a_house_regiment_at_home_eats_its_houses_stock_first_and_free() -> voi
 	var gold := s.realm.treasury
 	SupplyLines.day_step(repo, s, s.post.couriers)
 	var after := TownStores.stock_of(s, town)
-	var got := int(s.regiments[code].supplies)
+	var got := int(s.force.regiments[code].supplies)
 	assert_gt(got, 0)
 	assert_eq(before.house - after.house, got)
 	assert_eq([after.crown, after.lord], [before.crown, before.lord])
@@ -333,8 +333,8 @@ func test_with_its_houses_stock_empty_it_draws_as_a_summoned_one_does() -> void:
 	Regiment.edit_of(twin, code).house_service.service = Regiment.Service.new(twin.absolute_day())
 	SupplyLines.day_step(repo, s, s.post.couriers)
 	SupplyLines.day_step(repo, twin, twin.post.couriers)
-	assert_gt(int(s.regiments[code].supplies), 0)
-	assert_eq(int(s.regiments[code].supplies), int(twin.regiments[code].supplies))
+	assert_gt(int(s.force.regiments[code].supplies), 0)
+	assert_eq(int(s.force.regiments[code].supplies), int(twin.force.regiments[code].supplies))
 	assert_eq(s.land.tables()["town_stock"], twin.land.tables()["town_stock"])
 	assert_eq(s.realm.treasury, twin.realm.treasury)
 
@@ -347,7 +347,7 @@ func test_a_summoned_house_regiment_buys_the_houses_stock_as_today() -> void:
 	_set_stock(town, "house", 100000)
 	var gold := s.realm.treasury
 	SupplyLines.day_step(repo, s, s.post.couriers)
-	assert_gt(int(s.regiments[code].supplies), 0)
+	assert_gt(int(s.force.regiments[code].supplies), 0)
 	assert_lt(TownStores.stock_of(s, town).house, 100000)
 	assert_lt(s.realm.treasury, gold, "the crown buys it")
 
@@ -377,6 +377,6 @@ func test_a_house_regiment_in_another_houses_town_draws_as_today() -> void:
 	Regiment.edit_of(twin, code).house_service.service = Regiment.Service.new(twin.absolute_day())
 	SupplyLines.day_step(repo, s, s.post.couriers)
 	SupplyLines.day_step(repo, twin, twin.post.couriers)
-	assert_gt(int(s.regiments[code].supplies), 0)
+	assert_gt(int(s.force.regiments[code].supplies), 0)
 	assert_eq(s.land.tables()["town_stock"], twin.land.tables()["town_stock"])
 	assert_eq(s.realm.treasury, twin.realm.treasury)

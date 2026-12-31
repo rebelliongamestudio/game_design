@@ -34,7 +34,7 @@ func _besiege(features: Array[String]) -> String:
 			break
 	SuiteData.own(repo.burgs, town)
 	repo.burgs[town].features.assign(features)
-	for c: String in s.regiments.keys():
+	for c: String in s.force.regiments.keys():
 		if c != guard:
 			Play.place(repo, s, c, Play.town_m(repo, depot), ArmySystem.ORDER_STANDBY)
 	Play.place(repo, s, guard, Play.town_m(repo, town), ArmySystem.ORDER_GARRISON)

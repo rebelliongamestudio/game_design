@@ -84,12 +84,12 @@ static func dispatches(repo: DataRepository, state: GameState, id: String) -> Ar
 ## the lines' month counters).
 static func sells_to(repo: DataRepository, state: GameState, id: String) -> Array[LedgerLink.Reading]:
 	var by: Dictionary = {}
-	var codes: Array = state.regiments.keys()
+	var codes: Array = state.force.regiments.keys()
 	codes.sort()
 	for c in codes:
 		var code := String(c)
 		var ln := SupplyLines.line(state, code)
-		var month: Regiment.Month = state.regiments[code].provisions.month
+		var month: Regiment.Month = state.force.regiments[code].provisions.month
 		# the line's own purchases, and the entry's (top-ups in town, a retired
 		# line's): the town that sold them is the line's, else the one held
 		var sold := {}
@@ -217,7 +217,7 @@ static func skims(repo: DataRepository, state: GameState, id: String, to_t: Stri
 static func garrisons(repo: DataRepository, state: GameState, id: String) -> Array[LedgerLink.Reading]:
 	var seats := LedgerResolvers.memo_bucket("garrison_towns") if LedgerResolvers.memo_active() else {}
 	if seats.is_empty():
-		var codes: Array = state.regiments.keys()
+		var codes: Array = state.force.regiments.keys()
 		codes.sort()
 		for c: String in codes:
 			seats[c] = ArmySeats.seated_in(repo, state, c)

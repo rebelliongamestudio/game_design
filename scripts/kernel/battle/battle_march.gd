@@ -10,7 +10,7 @@ extends RefCounted
 ## A battle halts `code` where it stands (ArmyRoute.halt), and its march waits.
 static func _halt(state: GameState, code: String, toward := Vector2i(-1, -1)) -> void:
 	var hold: Regiment.HoldAfter = null
-	if state.regiments.has(code):
+	if state.force.regiments.has(code):
 		var entry := Regiment.edit_of(state, code)
 		__keep(state, entry)
 		hold = entry.hold_after if entry.march.departure != null else null
@@ -23,7 +23,7 @@ static func _halt(state: GameState, code: String, toward := Vector2i(-1, -1)) ->
 ## a foe, on an area task's road or already falling back is led by its own rule.
 static func __keep(state: GameState, entry: Regiment) -> void:
 	var march := entry.march
-	var met_foe := state.foes.has(march.halted_by) and march.halt_day == state.absolute_day() and not march.halt_aim_m.is_empty()
+	var met_foe := state.force.foes.has(march.halted_by) and march.halt_day == state.absolute_day() and not march.halt_aim_m.is_empty()
 	if march.departure == null and entry.follow_foe == "" and march.travel_task_id == "" \
 			and not entry.tie.battle_retreat and entry.tie.disengaging == 0:
 		if entry.order == ArmySystem.ORDER_MARCH:
@@ -40,7 +40,7 @@ static func __keep(state: GameState, entry: Regiment) -> void:
 ## to burn a camp, whose own letter tells it (CampBurning);
 ## the way back it is then given wipes it from the record (`_gave_up`).
 static func _give_up(state: GameState, code: String) -> Array:
-	if not state.regiments.has(code):
+	if not state.force.regiments.has(code):
 		return []
 	var entry := Regiment.edit_of(state, code)
 	var march := entry.march
@@ -86,7 +86,7 @@ static func take_up(repo: DataRepository, state: GameState, code: String) -> voi
 
 ## Where `code` marches on to when its battle is over, whole metres; CampSlots.NONE for one that does not.
 static func goes_on_to(repo: DataRepository, state: GameState, code: String) -> Vector2i:
-	var entry: Regiment = state.regiments.get(code)
+	var entry: Regiment = state.force.regiments.get(code)
 	if entry == null or entry.march.departure == null or entry.order == ArmySystem.ORDER_MARCH or entry.tie.captured \
 			or ArmySystem.fit_count(repo, state, code) <= 0:
 		return CampSlots.NONE
@@ -95,7 +95,7 @@ static func goes_on_to(repo: DataRepository, state: GameState, code: String) -> 
 
 ## Where `code` was bound on the march it gave up, whole metres; CampSlots.NONE for one that gave up none.
 static func given_up(repo: DataRepository, state: GameState, code: String) -> Vector2i:
-	var entry: Regiment = state.regiments.get(code)
+	var entry: Regiment = state.force.regiments.get(code)
 	if entry == null or entry.march.halted_by != "" or entry.march.halt_aim_m.is_empty() or entry.tie.captured \
 			or ArmySystem.fit_count(repo, state, code) <= 0:
 		return CampSlots.NONE

@@ -4,7 +4,7 @@ extends StateRecord
 ## regiments split into units once, ArmySplit). What a unit IS: its realm, its home province, its
 ## name, where the pack places it, its men by arm, whether it is a fleet or the royal household,
 ## the regiment it was split from, the town it camps by, and the pack rows its men came from.
-## Where it stands and what it does now is its Regiment (GameState.regiments, foes).
+## Where it stands and what it does now is its Regiment (ForceData.regiments, foes).
 ## A StateRecord (docs/architecture/KERNEL_INTERNALS.md §4): read with Units.row (null for none),
 ## assign after ForceData.unit_to_write.
 ##

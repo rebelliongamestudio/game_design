@@ -28,8 +28,8 @@ func before_each() -> void:
 	town = TownStores.realm_towns(repo, state)[0]
 	province = repo.burgs[town].province_code
 	state.force.army_roster.clear()
-	state.regiments.clear()
-	state.foes.clear()
+	state.force.regiments.clear()
+	state.force.foes.clear()
 	SuiteData.no_seats(state)
 	state.force.military_rosters.clear()
 	state.force.military_cohorts.clear()
@@ -190,7 +190,7 @@ func test_a_levy_ends_when_its_unit_is_no_more() -> void:
 		state.force.drop_cohort(id)
 	state.force.drop_roster(code)
 	state.force.drop_unit(code)
-	state.regiments.erase(code)
+	state.force.regiments.erase(code)
 	_days(1)
 	assert_eq(_levy().status, "ended")
 	assert_eq(_why(), "order.refused.recruit_unit_gone")

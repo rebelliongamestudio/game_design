@@ -34,7 +34,7 @@ func test_a_unit_before_the_town_has_the_page_and_no_other() -> void:
 	assert_eq(page.men, SiegeTactics.pool(siege.repo, siege.state, Siege.of_town(siege.state, siege.town)))
 	assert_eq(page.works.map(func(work: SiegePage.Work) -> String: return work.tactic), ["blockade", "mine", "bombard", "ladders", "engines"])
 	assert_eq(page.works[0].men, page.men, "undivided, all of them blockade")
-	var other: String = siege.state.regiments.keys().filter(func(code: String) -> bool: return not code in [siege.near, siege.far])[0]
+	var other: String = siege.state.force.regiments.keys().filter(func(code: String) -> bool: return not code in [siege.near, siege.far])[0]
 	assert_null(_page(other))
 
 

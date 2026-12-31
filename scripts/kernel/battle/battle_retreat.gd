@@ -269,6 +269,6 @@ static func send_host_home(repo: DataRepository, state: GameState, host: String,
 static func march_host_home(repo: DataRepository, state: GameState, host: String) -> void:
 	var to := EnemyHost.home_m(repo, state, host)
 	for c: String in ArmySystem.live_regiments(repo, state, host):
-		var e: Regiment = state.foes[c]
+		var e: Regiment = state.force.foes[c]
 		if Battle.of(state, c) == null and e.at() != to and not ArmyRoute.stands_halted(repo, state, c, e, to):
 			CampSystem.aim_with_camp_gate(repo, state, c, to)

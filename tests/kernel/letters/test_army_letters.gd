@@ -13,7 +13,7 @@ func before_each() -> void:
 	repo = SuiteData.repo()
 	s = SuiteData.campaign(repo, 42)
 	s.post.missives.clear()
-	codes = s.regiments.keys().filter(func(c: String) -> bool: return not Units.is_naval(repo, c, s))
+	codes = s.force.regiments.keys().filter(func(c: String) -> bool: return not Units.is_naval(repo, c, s))
 	codes = codes.filter(func(c: String) -> bool: return HouseMen.is_kings(repo, s, c))
 	codes.sort()
 	towns = TownStores.realm_towns(repo, s)
@@ -321,7 +321,7 @@ func test_a_regiment_that_is_no_more() -> void:
 	_stores(100)
 	_in_field(0)
 	ArmyLetters.file(repo, s, [_event("empty"), _event("deserting")])
-	s.regiments.erase(codes[0])
+	s.force.regiments.erase(codes[0])
 	for m in s.post.missives:
 		assert_eq(_now(m), ["%s: This regiment is no more." % _label(0)])
 		assert_eq(MissiveBoard.orders_of(repo, s, m), [])

@@ -26,7 +26,7 @@ func _able_honest_governors() -> void:
 
 func _land_codes() -> Array:
 	var out: Array = []
-	for c in s.regiments.keys():
+	for c in s.force.regiments.keys():
 		if not Units.is_naval(data, String(c)):
 			out.append(String(c))
 	out.sort()
@@ -54,9 +54,9 @@ func _arrive_at_home(code: String, seated: bool) -> MapProvince:
 		# the seat is emptied for it: the holder that stood on the town's point leaves it
 		# (a seat is taken only while no unit stands within clearance of the point)
 		var holder := ArmySeats.seat_of(data, s, town)
-		if holder != "" and holder != code and s.regiments.has(holder):
-			Regiment.edit_of(s, holder).x_m = int(s.regiments[holder].x_m) + 40000
-			Regiment.edit_of(s, holder).dest_x_m = int(s.regiments[holder].x_m)
+		if holder != "" and holder != code and s.force.regiments.has(holder):
+			Regiment.edit_of(s, holder).x_m = int(s.force.regiments[holder].x_m) + 40000
+			Regiment.edit_of(s, holder).dest_x_m = int(s.force.regiments[holder].x_m)
 		s.land.seat_unit(town, "")
 	assert_true(seated or ArmySeats.seat_of(data, s, town) != "", "another holds the seat")
 	_place(code, at)
@@ -145,7 +145,7 @@ func test_a_month_in_a_stocked_town_leaves_the_ranks_well_fed() -> void:
 		engine.advance_day(s)
 	engine.advance(s)
 	var use := ArmyStores.supply_use(data, Units.row(data, code), s)
-	var score := ArmyStores.supply_score(data, int(s.regiments[code].supplies), use)
+	var score := ArmyStores.supply_score(data, int(s.force.regiments[code].supplies), use)
 	assert_eq(score, 1000, "a full train after the month")
 	assert_eq(ArmyStores.morale_band(data, score), "well_fed")
 	assert_eq((_card_stat(code, "army_morale").tooltip as Dictionary)["params"]["band"], "well_fed")
@@ -202,6 +202,6 @@ func test_only_the_seat_earns_the_garrison_morale() -> void:
 		Regiment.edit_of(s, c).morale = fed - 1
 		Regiment.edit_of(s, c).supplies = ArmyStores.supply_use(data, Units.row(data, c), s) * 4
 	ArmySystem.settle_month(data, s)
-	assert_eq(int(s.regiments[standing].morale), fed, "camped round the town: the fed mark")
-	assert_eq(int(s.regiments[holding].morale), mini(fed + bonus, fed - 1 + drift),
+	assert_eq(int(s.force.regiments[standing].morale), fed, "camped round the town: the fed mark")
+	assert_eq(int(s.force.regiments[holding].morale), mini(fed + bonus, fed - 1 + drift),
 		"on the seat: toward the fed mark and the bonus")

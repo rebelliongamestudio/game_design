@@ -5,10 +5,10 @@ const WarrantGiven := preload("res://tests/fixtures/warrant_given.gd")
 func test_orders_reserve_and_execute_once() -> void:
 	var repo := SuiteData.repo()
 	var state := SuiteData.summoned(repo, SuiteData.campaign(repo, 924))
-	var mine := state.regiments.keys()
+	var mine := state.force.regiments.keys()
 	mine.sort()
 	var code := String(mine[0])
-	state.battle.add_battle(Battle.from_dict({"id": 992, "att": {"units": [code]}, "def": {"units": [state.foes.keys()[0]]}, "rounds": 0}))
+	state.battle.add_battle(Battle.from_dict({"id": 992, "att": {"units": [code]}, "def": {"units": [state.force.foes.keys()[0]]}, "rounds": 0}))
 	_thousand(state, code)
 	state.realm.treasury = 98.0
 	Regiment.edit_of(state, code).morale = 50
@@ -19,14 +19,14 @@ func test_orders_reserve_and_execute_once() -> void:
 	var first := BattleOrders.deliver(repo, state, "inspire-one").to_dict()
 	assert_eq(first["status"], "delivered")
 	assert_eq(int(state.realm.treasury), 91)
-	var morale: int = state.regiments[code].morale
+	var morale: int = state.force.regiments[code].morale
 	assert_gt(morale, 50)
 	assert_eq(BattleOrders.deliver(repo, state, "inspire-one").to_dict(), first)
-	assert_eq(state.regiments[code].morale, morale)
+	assert_eq(state.force.regiments[code].morale, morale)
 	var restored := SuiteData.reloaded(state)
 	BattleOrders.deliver(repo, restored, "inspire-one")
 	assert_eq(int(restored.realm.treasury), 91)
-	assert_eq(restored.regiments[code].morale, morale)
+	assert_eq(restored.force.regiments[code].morale, morale)
 
 func _thousand(state: GameState, code: String) -> void:
 	var roster := state.force.roster_to_write(code)
@@ -48,10 +48,10 @@ func _thousand(state: GameState, code: String) -> void:
 func _fixture() -> Dictionary:
 	var repo := SuiteData.repo()
 	var state := SuiteData.summoned(repo, SuiteData.campaign(repo, 925))
-	var mine := state.regiments.keys()
+	var mine := state.force.regiments.keys()
 	mine.sort()
 	var code := String(mine[0])
-	var battle := Battle.from_dict({"id": 993, "att": {"units": [code]}, "def": {"units": [state.foes.keys()[0]]}, "rounds": 0,
+	var battle := Battle.from_dict({"id": 993, "att": {"units": [code]}, "def": {"units": [state.force.foes.keys()[0]]}, "rounds": 0,
 		"place_x_m": 0, "place_y_m": 0})
 	state.battle.add_battle(battle)
 	_thousand(state, code)
@@ -93,7 +93,7 @@ func test_last_delivered_action_wins_and_inspire_keeps_it() -> void:
 	BattleOrders.deliver(f.repo, f.state, "aid")
 	assert_eq(BattleOrders.kind(f.battle, "att"), "attack")
 	assert_false(BattleOrders.issue(f.repo, f.state, _order(f, "aid-two", "inspire")).is_ok())
-	assert_eq(f.state.regiments[f.code].morale, 58)
+	assert_eq(f.state.force.regiments[f.code].morale, 58)
 
 func test_law_is_revalidated_at_send_and_arrival() -> void:
 	var f := _fixture()
@@ -114,13 +114,13 @@ func test_a_paid_order_given_again_changes_nothing() -> void:
 	var first := actions.execute(req, f.state)
 	assert_true(first.ok)
 	assert_eq(int(f.state.realm.treasury), 93, "the reward, and no courier's fee")
-	assert_eq(f.state.regiments[f.code].morale, 58)
+	assert_eq(f.state.force.regiments[f.code].morale, 58)
 	var count: int = f.state.orders.recent_outcomes.size()
 	var saved := SuiteData.reloaded(f.state)
 	for state: GameState in [f.state, saved]:
 		assert_eq(actions.execute(req, state).to_dict(), first.to_dict())
 		assert_eq(state.orders.recent_outcomes.size(), count)
-		assert_eq([int(state.realm.treasury), state.regiments[f.code].morale], [93, 58])
+		assert_eq([int(state.realm.treasury), state.force.regiments[f.code].morale], [93, 58])
 	req.params.kind = "hold"
 	assert_false(actions.execute(req, f.state).ok)
 
@@ -133,7 +133,7 @@ func test_an_order_given_is_carried_out_once() -> void:
 	for again: int in 2:
 		BattleOrders.deliver(f.repo, f.state, id)
 		assert_eq([int(f.state.realm.treasury), Purses.available_gold(f.state)], [93, 93])
-		assert_eq(f.state.regiments[f.code].morale, 58)
+		assert_eq(f.state.force.regiments[f.code].morale, 58)
 
 ## An order to a unit in a battle arrives at once, wherever the king is, and the last of a day counts.
 func test_an_order_to_a_unit_in_a_battle_arrives_at_once() -> void:
@@ -142,7 +142,7 @@ func test_an_order_to_a_unit_in_a_battle_arrives_at_once() -> void:
 	actions.execute(ActionRequest.make("BATTLE_ORDER", {"regiment": f.code, "battle_id": 993,
 		"kind": "inspire", "request_id": "at-once"}), f.state)
 	assert_eq(int(f.state.realm.treasury), 93)
-	assert_eq(f.state.regiments[f.code].morale, 58)
+	assert_eq(f.state.force.regiments[f.code].morale, 58)
 	for action: String in ["attack", "hold", "retreat"]:
 		actions.execute(ActionRequest.make("BATTLE_ORDER", {"regiment": f.code, "battle_id": 993,
 			"kind": action, "request_id": action}), f.state)
@@ -204,14 +204,14 @@ func test_surrender_cost_is_personnel_without_a_local_filing_fee() -> void:
 func test_reinforcement_does_not_enlarge_the_promised_reward() -> void:
 	var f := _fixture()
 	BattleOrders.issue(f.repo, f.state, _order(f, "limited", "inspire"))
-	var mine: Array = f.state.regiments.keys()
+	var mine: Array = f.state.force.regiments.keys()
 	mine.erase(f.code)
 	var extra := String(mine[0])
 	Regiment.edit_of(f.state, extra).morale = 40
 	f.battle.att.units.append(extra)
 	BattleOrders.deliver(f.repo, f.state, "limited")
 	assert_eq(int(f.state.realm.treasury), 93)
-	assert_eq(f.state.regiments[extra].morale, 40)
+	assert_eq(f.state.force.regiments[extra].morale, 40)
 
 func test_later_delivered_hold_stops_an_active_withdrawal_route() -> void:
 	var f := _fixture()
@@ -236,7 +236,7 @@ func test_captured_unit_cannot_receive_regular_orders_or_march() -> void:
 	entry.order = ArmySystem.ORDER_MARCH
 	entry.dest_x_m = at.x + 100000
 	entry.dest_y_m = at.y
-	assert_false(ArmyMarch._march_one(f.repo, f.state, f.code, entry, f.state.absolute_day()).arrived)
+	assert_false(ArmyMarch.march_one(f.repo, f.state, f.code, entry, f.state.absolute_day()).arrived)
 	assert_eq(Vector2i(entry.x_m, entry.y_m), at)
 
 ## A surrender charges the captured nobles' house like any other capture, and the

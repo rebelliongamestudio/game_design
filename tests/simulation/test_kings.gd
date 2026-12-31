@@ -44,7 +44,7 @@ func test_a_nudge_moves_a_host_a_little_and_the_same_number_moves_it_the_same_wa
 	KingPlay.move_columns(repo, again, host, 1)
 	var moved := 0
 	for code: String in ArmySystem.live_regiments(repo, before, host):
-		var step := Vector2i(here.foes[code].x_m - before.foes[code].x_m, here.foes[code].y_m - before.foes[code].y_m)
+		var step := Vector2i(here.force.foes[code].x_m - before.force.foes[code].x_m, here.force.foes[code].y_m - before.force.foes[code].y_m)
 		assert_lte(maxi(absi(step.x), absi(step.y)), KingPlay.NUDGE_M, code)
 		moved += int(step != Vector2i.ZERO)
 	assert_gt(moved, 0, "the host has moved")

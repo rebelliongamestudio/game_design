@@ -51,7 +51,7 @@ static func paused_day(repo: DataRepository) -> GameState:
 	var state := SuiteData.campaign(repo, 994)
 	state.day = 16
 	var host := repo.raid_hosts[0]
-	var mine := String(state.regiments.keys()[0])
+	var mine := String(state.force.regiments.keys()[0])
 	var at := MapCoords.pack_to_metres(repo, Units.position_of(repo, state,
 		Units.row(repo, mine, state)))
 	var home_px := MapCoords.metres_to_pack(repo, at)
@@ -60,7 +60,7 @@ static func paused_day(repo: DataRepository) -> GameState:
 	host.appear_day = state.absolute_day() - 10
 	host.start_px = foe_px.round()
 	EnemyAi.spawn(repo, state, host)
-	for code: String in state.foes:
+	for code: String in state.force.foes:
 		Regiment.edit_of(state, code).x_m = foe_m.x
 		Regiment.edit_of(state, code).y_m = foe_m.y
 		Regiment.edit_of(state, code).dest_x_m = foe_m.x

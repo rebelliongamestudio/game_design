@@ -1,6 +1,6 @@
 extends GutTest
 const SuiteData := preload("res://tests/suite_data.gd")
-## A foe is a column of the raider realm in the field (GameState.foes), and
+## A foe is a column of the raider realm in the field (ForceData.foes), and
 ## Units.record_or_start reads it: no army order and no courier may ever
 ## be aimed at one.
 
@@ -15,11 +15,11 @@ func _foe_state() -> Array:
 	var s := SuiteData.campaign(repo, 11)
 	var code := String(ArmySystem.host_units(repo, null, repo.raid_hosts[0])[0])
 	var home := MapCoords.pack_to_metres(repo, Units.position_of(repo, s, Units.row(repo, code)))
-	s.foes[code] = Regiment.from_dict({"morale": 80, "wounded": 0, "supplies": 40, "x_m": home.x, "y_m": home.y})
+	s.force.put_foe(code, Regiment.from_dict({"morale": 80, "wounded": 0, "supplies": 40, "x_m": home.x, "y_m": home.y}))
 	return [s, code]
 
 
-## The player's OWN regiment placed in GameState.foes: the kingdom_code check
+## The player's OWN regiment placed in ForceData.foes: the kingdom_code check
 ## alone would let it through, so only the is_foe check can refuse it.
 func test_orders_aimed_at_a_foe_are_refused() -> void:
 	var s := SuiteData.campaign(repo, 11)
@@ -37,7 +37,7 @@ func test_orders_aimed_at_a_foe_are_refused() -> void:
 	for req: ActionRequest in [march, stand, supply]:
 		assert_ne(Msg.key_of(actions.validate(req, s)), "order.refused.not_yours",
 			"as the player's own, %s is not refused as a foe" % req.action_code)
-	s.foes[code] = Regiment.from_dict({"morale": 80, "wounded": 0, "supplies": 40, "x_m": 1, "y_m": 1})
+	s.force.put_foe(code, Regiment.from_dict({"morale": 80, "wounded": 0, "supplies": 40, "x_m": 1, "y_m": 1}))
 	var refusal := Msg.make("order.refused.not_yours", {"regiment": code})
 	assert_eq(actions.validate(march, s), refusal, "no march for a foe")
 	assert_eq(actions.validate(stand, s), refusal, "no halt for a foe")
@@ -61,7 +61,7 @@ func test_a_courier_whose_target_became_a_foe_is_lost() -> void:
 	var mine := Units.regiments_of(repo, repo.resolve_realm("player_realm"))[0].regiment_code
 	var c := CourierSystem.dispatch(repo, s, CourierKind.ORDINARY, mine, CourierOrder.new("ARMY_GARRISON"))
 	assert_not_null(c, "the player's own regiment gets its courier")
-	s.foes[mine] = Regiment.from_dict({"morale": 80, "wounded": 0, "supplies": 40, "x_m": 1, "y_m": 1})
+	s.force.put_foe(mine, Regiment.from_dict({"morale": 80, "wounded": 0, "supplies": 40, "x_m": 1, "y_m": 1}))
 	var events := CourierArrivals.ride_day(repo, s)
 	assert_true(s.post.couriers.is_empty(), "he does not ride on to an enemy column")
 	assert_eq(events[0].what, "lost")

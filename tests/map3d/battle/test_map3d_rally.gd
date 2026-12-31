@@ -26,7 +26,7 @@ func test_a_man_moves_only_the_way_he_faces_and_ends_in_his_place() -> void:
 func _battle() -> Dictionary:
 	var repo := SuiteData.open_country(SuiteData.repo())
 	var state := preload("res://tests/fixtures/battle_scenario.gd").contact(repo, 10)
-	var foe := String(state.foes.keys()[0])
+	var foe := String(state.force.foes.keys()[0])
 	var ctx := Map3DContext.new(repo, {"pack_origin": [0, 0], "m_per_px": 50.0})
 	ctx.game.state_fn = func() -> GameState: return state
 	ctx.cam.view_size = Vector2(2560, 1600)
@@ -57,7 +57,7 @@ func test_a_battle_over_walks_the_unit_out() -> void:
 	var stood: Array = Map3DRally.starts_of(battle)
 	var fought: Vector2 = layer.shown_positions()[foe]
 	Battle.take_off(state, Battle.ids(state))
-	Regiment.edit_of(state, foe).x_m = state.foes[foe].x_m + 2000
+	Regiment.edit_of(state, foe).x_m = state.force.foes[foe].x_m + 2000
 	var kept := SaveLoad.state_hash(state)
 	layer.refresh()
 	var piece: Map3DPiece = layer.built_piece(foe)
@@ -104,7 +104,7 @@ func test_a_unit_with_no_man_left_falls() -> void:
 	var b := _battle()
 	var layer: Map3DLayerUnits = b["layer"]
 	var men: Array = layer.built_piece(b["foe"]).battle.groups.map(func(g: Map3DPiece.Group) -> Array: return [g.figure.build.node, g.figure.build.anims[0]])
-	(b["state"] as GameState).foes.erase(b["foe"])
+	(b["state"] as GameState).force.foes.erase(b["foe"])
 	layer._build.part(layer.ctx, layer.ctx.game, b["foe"])
 	await get_tree().process_frame
 	for man: Array in men:

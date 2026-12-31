@@ -172,7 +172,7 @@ func test_a_broken_supply_line_is_written_in_the_warning_ink() -> void:
 	var mine := session.kernel.data.resolve_realm("player_realm")
 	var code := ""
 	for r: Unit in Units.regiments_of(session.kernel.data, mine, session.kernel.state):
-		if not r.is_naval and session.kernel.state.regiments.has(r.regiment_code):
+		if not r.is_naval and session.kernel.state.force.regiments.has(r.regiment_code):
 			code = r.regiment_code
 			break
 	var town := String(TownStores.realm_towns(session.kernel.data, session.kernel.state)[0])

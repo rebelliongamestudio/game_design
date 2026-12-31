@@ -10,9 +10,9 @@ func _fixture(flip: bool) -> Dictionary:
 	var repo := SuiteData.open_country(SuiteData.repo())
 	var state := SuiteData.summoned(repo, SuiteData.campaign(repo, 9448))
 	SuiteData.no_seats(state)  # Four mobile columns in the field.
-	var mine := state.regiments.keys()
+	var mine := state.force.regiments.keys()
 	mine.sort()
-	var foes := state.foes.keys()
+	var foes := state.force.foes.keys()
 	foes.sort()
 	var p1 := String(mine[0])
 	var p2 := String(mine[1])

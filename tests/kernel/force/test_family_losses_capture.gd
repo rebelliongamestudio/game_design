@@ -29,7 +29,7 @@ func before_each() -> void:
 
 func _add_unit(code: String, kingdom: String, count: int, identity: String) -> void:
 	state.force.put_unit(code, Unit.from_row({"regiment_code": code, "kingdom_code": kingdom, "is_naval": "0"}))
-	state.regiments[code] = Regiment.new()
+	state.force.put_regiment(code, Regiment.new())
 	state.force.put_roster(code, UnitRoster.from_dict({"commander_id": "", "cohort_ids": [code]}))
 	state.force.put_cohort(code, MilitaryCohort.from_dict({"id": code, "unit_code": code, "source_province": province,
 		"source_population_field": "rural_population", "stage": "active", "identity": identity,

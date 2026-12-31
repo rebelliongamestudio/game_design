@@ -87,7 +87,7 @@ static func __food_permille(repo: DataRepository, state: GameState, rec: Siege) 
 		days = int(repo.bal("siege_terms_full_days"))
 		units = TownStores.stock_of(state, rec.town).total()
 		for code: String in ArmyGround.defenders_of(repo, state, rec.town):
-			units += state.regiments[code].supplies
+			units += state.force.regiments[code].supplies
 	var full := SiegeBlockade.need(repo, state, rec.town) * days
 	return clampi(units * 1000 / full, 0, 1000) if full > 0 else 1000
 
@@ -109,14 +109,14 @@ static func relief_comes(repo: DataRepository, state: GameState, rec: Siege) -> 
 			return record.target_kind == EnemyHost.KIND_RELIEF and record.target_id == rec.town \
 				and SiegeSystem.kingdom_of(repo, state, host) == rec.defender)
 	var inside := ArmyGround.defenders_of(repo, state, rec.town)
-	return state.regiments.keys().any(func(code: String) -> bool:
+	return state.force.regiments.keys().any(func(code: String) -> bool:
 		return not code in inside and is_bound_for(repo, state, rec.town, code) and Units.can_fight(repo, state, code) \
-			and not Units.is_naval(repo, code, state) and state.regiments[code].tie.disengaging == 0)
+			and not Units.is_naval(repo, code, state) and state.force.regiments[code].tie.disengaging == 0)
 
 
 ## Whether the crown's regiment `code` marches on `town`, or stands at it.
 static func is_bound_for(repo: DataRepository, state: GameState, town: String, code: String) -> bool:
-	var unit := state.regiments[code]
+	var unit := state.force.regiments[code]
 	var bound := Vector2i(unit.dest_x_m, unit.dest_y_m) if unit.order == ArmySystem.ORDER_MARCH else unit.at()
 	return MapCoords.within_m(bound, MapManors.town_point_m(repo, town), int(repo.bal("army_spread_reach_m")))
 
@@ -146,7 +146,7 @@ static func _there(repo: DataRepository, state: GameState, rec: Siege) -> Array:
 
 ## The units of the realm of the town of `rec` that stand at it or at one of `ways`, none of them by sea.
 static func __stand_by(repo: DataRepository, state: GameState, rec: Siege, ways: Array) -> Array:
-	var table := state.regiments if rec.defender == repo.resolve_realm("player_realm") else state.foes
+	var table := state.force.regiments if rec.defender == repo.resolve_realm("player_realm") else state.force.foes
 	var reach := int(repo.bal("siege_entry_reach_m"))
 	return table.keys().filter(func(code: String) -> bool:
 		var unit: Regiment = table[code]

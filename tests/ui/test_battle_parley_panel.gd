@@ -409,7 +409,7 @@ func test_the_contact_names_the_realms_and_who_attacks() -> void:
 	var foe := MarketSystem.label_of(d, d.resolve_realm("raider_realm"))
 	for ours_attack: bool in [true, false]:
 		var turned := battle.clone() as Battle
-		if session.kernel.state.regiments.has(battle.att.units[0]) != ours_attack:
+		if session.kernel.state.force.regiments.has(battle.att.units[0]) != ours_attack:
 			turned.att.units.assign(battle.def.units)
 			turned.def.units.assign(battle.att.units)
 		session.fixture(func(st: GameState) -> void: Battle.take_off(st, Battle.ids(st)); st.battle.add_battle(turned))
@@ -554,7 +554,7 @@ func _with_envoys(role: String, takes: bool) -> void:
 	repo.balance["envoys_take_truce"] = -9999 if takes else 9999
 	var host := Play.host(repo, role)
 	session.fixture(func(s: GameState) -> void:
-		for code: String in s.foes:
+		for code: String in s.force.foes:
 			Regiment.edit_of(s, code).host = host
 		EnemyAi.raise(s, host, EnemyHost.from_dict({"mode": EnemyHost.MODE_ADVANCE, "target_kind": "", "target_id": "", "think_day": 0, "plunder": 0})))
 
@@ -652,7 +652,7 @@ func _to_rite(speed: int) -> GameRoot:
 	var repo := session.kernel.data
 	session.fixture(func(s: GameState) -> void:
 		var land: Array = Play.land_regiments(repo, 400)
-		Play.place(repo, s, String(land[2]), s.regiments[String(land[0])].at(), ArmySystem.ORDER_STANDBY))
+		Play.place(repo, s, String(land[2]), s.force.regiments[String(land[0])].at(), ArmySystem.ORDER_STANDBY))
 	var root: GameRoot = await _to_parley(speed)
 	var parley := _parley(root)
 	(parley.find_child("pass", true, false) as Button).pressed.emit()

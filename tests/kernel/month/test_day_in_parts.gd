@@ -104,7 +104,7 @@ const ASIDE := Vector2i(120000, 60000)
 ## A state with COLUMNS regiments on the march, whose day has set out: they walk the road it found them on.
 func _crowded_march(repo: DataRepository) -> Array:
 	var s := SuiteData.campaign(repo, 42)
-	var codes: Array = s.regiments.keys().filter(func(c: String) -> bool: return not ArmyRoute.is_naval(repo, s, c))
+	var codes: Array = s.force.regiments.keys().filter(func(c: String) -> bool: return not ArmyRoute.is_naval(repo, s, c))
 	codes.sort()
 	codes = codes.slice(0, COLUMNS)
 	for code: String in codes:
@@ -123,11 +123,11 @@ func _turn_all(engine: TickEngine, repo: DataRepository, s: GameState, codes: Ar
 
 
 func _at(s: GameState, codes: Array) -> Array:
-	return codes.map(func(c: String) -> Vector2i: return (s.regiments[c] as Regiment).at())
+	return codes.map(func(c: String) -> Vector2i: return (s.force.regiments[c] as Regiment).at())
 
 
 func _roads(s: GameState, codes: Array) -> Array:
-	return codes.map(func(c: String) -> Array: return (s.regiments[c] as Regiment).march.route_m)
+	return codes.map(func(c: String) -> Array: return (s.force.regiments[c] as Regiment).march.route_m)
 
 
 static func _moved(before: Array, after: Array) -> int:
@@ -183,7 +183,7 @@ func test_a_new_order_has_its_road_laid_once_as_the_day_s_march_ends() -> void:
 	assert_lte(laid, COLUMNS, "once each")
 	assert_lte(most, TickEngine.ROADS_A_PART, "a few in a part")
 	for code: String in codes:
-		var entry: Regiment = s.regiments[code]
+		var entry: Regiment = s.force.regiments[code]
 		if entry.order != ArmySystem.ORDER_MARCH:
 			continue
 		var road := ArmyRoute.route_m_of(repo, entry.at(), [], Vector2i(entry.dest_x_m, entry.dest_y_m))

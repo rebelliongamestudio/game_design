@@ -48,7 +48,7 @@ static func speed_km_per_day(repo: DataRepository, state: GameState, code: Strin
 ## A regiment's LIVE position is whole METRES on the pack's own measure —
 ## map_info's distance_scale in its distance_unit, the same measure the scale
 ## bar and the ruler show, so a day's march covers the distance the ruler
-## says it does. It lives in GameState.regiments beside the morale; the
+## says it does. It lives in ForceData.regiments beside the morale; the
 ## pack's own x,y stay what the regiment STARTED from and are never written.
 ##
 ## Whole metres, and not pack pixels and not a float. Not pixels because a
@@ -181,7 +181,7 @@ static func set_march(repo: DataRepository, state: GameState, code: String, dest
 static func set_march_m(repo: DataRepository, state: GameState, code: String, dest: Vector2i,
 		waypoints: Array = []) -> void:
 	ArmySystem.ensure(repo, state)
-	if not state.regiments.has(code):
+	if not state.force.regiments.has(code):
 		return
 	var entry := Regiment.edit_of(state, code)
 	entry.dest_x_m = dest.x
@@ -366,7 +366,7 @@ static func clear_route(entry: Regiment) -> void:
 ## arrival does; admitted battle rows retain their physical halt point.
 static func set_garrison(repo: DataRepository, state: GameState, code: String) -> void:
 	ArmySystem.ensure(repo, state)
-	if not state.regiments.has(code):
+	if not state.force.regiments.has(code):
 		return
 	var entry := Regiment.edit_of(state, code)
 	var marching := entry.order == ArmySystem.ORDER_MARCH

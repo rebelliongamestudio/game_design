@@ -271,10 +271,10 @@ func test_glow_look_is_authored() -> void:
 func test_a_piece_no_longer_drawn_is_freed() -> void:
 	var v := _view()
 	v.set_military(true)
-	var foes: Array = session.kernel.state.foes.keys()
+	var foes: Array = session.kernel.state.force.foes.keys()
 	foes.sort()
 	var foe := String(foes[0])
-	var e: Regiment = session.kernel.state.foes[foe]
+	var e: Regiment = session.kernel.state.force.foes[foe]
 	session.fixture(func(st: GameState) -> void: Sighting._record(st, "unit:" + foe, Sighting.unit_entry(st, foe, "spy", 100)))
 	var key := Sighting.GHOST_CODE + "unit:" + foe
 	v.look_at_pack(MapCoords.metres_to_pack(session.kernel.data, e.at()), 2500.0)
@@ -296,7 +296,7 @@ func test_a_piece_no_longer_drawn_is_freed() -> void:
 func test_a_ghost_has_the_men_it_was_reckoned_at() -> void:
 	var v := _view()
 	v.set_military(true)
-	var foes: Array = session.kernel.state.foes.keys()
+	var foes: Array = session.kernel.state.force.foes.keys()
 	foes.sort()
 	var foe := String(foes[0])
 	var units := v._units as Map3DLayerUnits

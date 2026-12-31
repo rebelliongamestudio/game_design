@@ -40,7 +40,7 @@ func _govern(seat: String, skill: String, value: int, traits: Array) -> Characte
 func _first_land() -> String:
 	if not s.march.supply_lines.is_empty():
 		return String(s.march.supply_lines.keys()[0])
-	var codes: Array = s.regiments.keys()
+	var codes: Array = s.force.regiments.keys()
 	codes.sort()
 	for c in codes:
 		if _in_field(String(c)) and _supply_town(String(c)) != "":
@@ -49,11 +49,11 @@ func _first_land() -> String:
 		var reg := Units.row(data, String(c), s)
 		if not reg.is_naval and ArmySeats.seated_in(data, s, String(c)) == "" \
 				and ArmyStores.supply_use(data, reg, s) >= Calendar.DAYS_PER_TICK:
-			var previous: Regiment = s.regiments[c].clone()
+			var previous: Regiment = s.force.regiments[c].clone()
 			ArmyRoute.set_march(data, s, String(c), Units.position_of(data, s, reg) + Vector2(40.0, 0.0))
 			if _supply_town(String(c)) != "":
 				return String(c)
-			s.regiments[c] = previous
+			s.force.put_regiment(c, previous)
 	return ""
 
 ## A FLOWING fixture must satisfy the actual road and frontier rules.
@@ -183,7 +183,7 @@ func test_a_clumsy_marshal_takes_more_from_the_towns_and_says_so() -> void:
 	var able := SupplyRoad.months(data, s)[0]
 	_govern("marshal", "sk_admin", 4, [])
 	s.realm.strategic = 1000000.0
-	for c in s.regiments.keys():
+	for c in s.force.regiments.keys():
 		Regiment.edit_of(s, c).supplies = 0
 	var month := SupplyRoad.months(data, s)[0]
 	assert_eq(int(Governance.factors(data, s, "supply_line")["efficiency"]), 770)

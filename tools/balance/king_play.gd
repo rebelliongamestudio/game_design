@@ -685,7 +685,7 @@ func __besiege(seat: String) -> bool:
 	var s := __state()
 	if not ArmySieges.can_besiege(repo, s, __realm, seat):
 		return false
-	var before := s.regiments.keys().filter(func(c: String) -> bool: return ArmyTasks._besieging(s, c) == seat)
+	var before := s.force.regiments.keys().filter(func(c: String) -> bool: return ArmyTasks._besieging(s, c) == seat)
 	if not before.is_empty():
 		__press_the_siege(seat)
 	__summon()
@@ -723,7 +723,7 @@ func __press_the_siege(town: String) -> void:
 func __feed() -> void:
 	var s := __state()
 	for code: String in __in_the_field():
-		var days := ArmyStores.days_in_hand(s.regiments[code].supplies, ArmyStores.supply_use(repo, Units.row(repo, code, s), s))
+		var days := ArmyStores.days_in_hand(s.force.regiments[code].supplies, ArmyStores.supply_use(repo, Units.row(repo, code, s), s))
 		var line := SupplyLines.line(s, code)
 		if line != null and (days >= FED_DAYS or line.pending != null or line.state in [SupplyLines.ORDERED, SupplyLines.RIDING]
 				or line.state == SupplyLines.FLOWING and TownStores.stock_of(s, line.town).total() > 0):
@@ -739,9 +739,9 @@ func __feed() -> void:
 ## His land regiments that no town of the realm feeds, in code order.
 func __in_the_field() -> Array:
 	var s := __state()
-	var out: Array = s.regiments.keys().filter(func(c: String) -> bool:
+	var out: Array = s.force.regiments.keys().filter(func(c: String) -> bool:
 		return HouseMen.is_kings(repo, s, c) and not Units.is_naval(repo, c, s) and Regiment.militia_town_of(s, c) == "" \
-			and not s.regiments[c].tie.captured and ArmySystem.fit_count(repo, s, c) > 0 and SupplyLines.home_town(repo, s, c) == "")
+			and not s.force.regiments[c].tie.captured and ArmySystem.fit_count(repo, s, c) > 0 and SupplyLines.home_town(repo, s, c) == "")
 	out.sort()
 	return out
 
@@ -809,7 +809,7 @@ func __burn() -> Array:
 	var men := __ready_men()
 	var party := men.filter(func(c: String) -> bool:
 		var riding := CourierSystem.riding_march(s, c)
-		return s.regiments[c].burn_camp == host or riding != null and riding.burn == host)
+		return s.force.regiments[c].burn_camp == host or riding != null and riding.burn == host)
 	if not party.is_empty():
 		return party
 	men.sort_custom(func(a: String, b: String) -> bool:
@@ -841,7 +841,7 @@ func __starve(men: Array) -> void:
 	var strongest: String = columns.reduce(func(best: String, code: String) -> String:
 		return code if ArmySystem.fit_count(repo, s, code) > ArmySystem.fit_count(repo, s, best) else best, columns[0])
 	var road := PackedVector2Array([MapCoords.metres_to_pack(repo, EnemyHost.home_m(repo, s, host))])
-	for p: Array in RoadGraph.ride_between(repo, road[0], MapCoords.metres_to_pack(repo, s.foes[strongest].at())):
+	for p: Array in RoadGraph.ride_between(repo, road[0], MapCoords.metres_to_pack(repo, s.force.foes[strongest].at())):
 		road.append(MapCoords.metres_to_pack(repo, Vector2i(int(p[0]), int(p[1]))))
 	var stands := MapGeometry.stopped_at(road, MapCoords.metres_to_pack(repo, __post)) if __post != Vector2i.ZERO else PackedVector2Array()
 	if stands.is_empty() or not MapCoords.within_m(MapCoords.pack_to_metres(repo, stands[-1]), __post, POST_M) \
@@ -1002,7 +1002,7 @@ func __go_home(over: bool) -> void:
 ## The regiments he sent out that have lost heart go home, whatever the others do.
 func __rest_the_broken() -> void:
 	for code: String in __able_men():
-		if __state().regiments[code].morale < MORALE:
+		if __state().force.regiments[code].morale < MORALE:
 			__call_home(code)
 
 
@@ -1018,22 +1018,22 @@ func __call_home(code: String) -> void:
 	elif ArmySeats.holds(repo, s, __realm, home):
 		__send(code, MapManors.target_point_m(repo, EnemyHost.KIND_TOWN, home))
 	else:
-		__send(code, __muster_place(s.regiments[code].at()))
+		__send(code, __muster_place(s.force.regiments[code].at()))
 
 
 ## The land regiments he can send into a fight: those that can march and have not lost heart, in code order.
 func __ready_men() -> Array:
-	return __able_men().filter(func(c: String) -> bool: return __state().regiments[c].morale >= MORALE)
+	return __able_men().filter(func(c: String) -> bool: return __state().force.regiments[c].morale >= MORALE)
 
 
 ## The land regiments that take the king's orders today and can march, but for those kept for the capital, in code order.
 func __able_men() -> Array:
 	var s := __state()
 	var kept := __capital.kept() if __capital != null else []
-	var out: Array = s.regiments.keys().filter(func(c: String) -> bool:
+	var out: Array = s.force.regiments.keys().filter(func(c: String) -> bool:
 		return HouseMen.is_kings(repo, s, c) and Regiment.militia_town_of(s, c) == "" and Units.can_fight(repo, s, c) \
-			and not HouseLevies.engaged(repo, s, c) and s.regiments[c].tie.disengaging == 0 \
-			and not s.regiments[c].tie.captured and not c in kept)
+			and not HouseLevies.engaged(repo, s, c) and s.force.regiments[c].tie.disengaging == 0 \
+			and not s.force.regiments[c].tie.captured and not c in kept)
 	out.sort()
 	return out
 
@@ -1045,12 +1045,12 @@ func __power(codes: Array, stance: String) -> int:
 
 ## The foes a march on `at` would meet: those within `reach` metres of it, a host's sight unless given.
 func __foes_near(at: Vector2i, reach := int(repo.bal("ai_sight_km") * 1000.0)) -> Array:
-	return __state().foes.keys().filter(func(c: String) -> bool: return MapCoords.within_m(Units.at_m(repo, __state(), c), at, reach))
+	return __state().force.foes.keys().filter(func(c: String) -> bool: return MapCoords.within_m(Units.at_m(repo, __state(), c), at, reach))
 
 
 ## Marches `code` to `at` unless it is there or on its way.
 func __send(code: String, at: Vector2i) -> void:
-	var unit: Regiment = __state().regiments[code]
+	var unit: Regiment = __state().force.regiments[code]
 	var reach := int(repo.bal("battle_contact_km") * 1000.0)
 	if MapCoords.within_m(unit.at(), at, reach) or unit.order == ArmySystem.ORDER_MARCH and MapCoords.within_m(Vector2i(unit.dest_x_m, unit.dest_y_m), at, reach):
 		return
@@ -1106,8 +1106,8 @@ func __full_row() -> Dictionary:
 	var s := __state()
 	var men := {"crown": 0, "houses": 0}
 	var owed := 0
-	for code: String in s.regiments:
-		var unit: Regiment = s.regiments[code]
+	for code: String in s.force.regiments:
+		var unit: Regiment = s.force.regiments[code]
 		if Units.is_naval(repo, code, s) or Regiment.militia_town_of(s, code) != "" or unit.tie.captured:
 			continue
 		men["crown" if HouseMen.house_of(repo, s, code) == MapManors.crown(s) else "houses"] += MilitaryRoster.living(s, code)
@@ -1183,15 +1183,15 @@ func __look() -> void:
 func __count_food() -> void:
 	var s := __state()
 	for code: String in __in_the_field():
-		var days := ArmyStores.days_in_hand(s.regiments[code].supplies, ArmyStores.supply_use(repo, Units.row(repo, code, s), s))
+		var days := ArmyStores.days_in_hand(s.force.regiments[code].supplies, ArmyStores.supply_use(repo, Units.row(repo, code, s), s))
 		__food["afield"] += 1
 		if days < int(repo.bal("army_supply_low_days")):
 			__food["hungry"] += 1
-		if s.regiments[code].supplies <= 0:
+		if s.force.regiments[code].supplies <= 0:
 			__food["empty"] += 1
 			var line := SupplyLines.state_of(s, code) if SupplyLines.line(s, code) != null else "none"
 			__food["line"][line] = int(__food["line"].get(line, 0)) + 1
-	for code: String in s.regiments:
+	for code: String in s.force.regiments:
 		if Desertion.total(s, code) > 0:
 			__deserters[code] = Desertion.total(s, code)
 

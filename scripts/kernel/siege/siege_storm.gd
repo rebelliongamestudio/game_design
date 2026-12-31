@@ -97,7 +97,7 @@ static func fought_odds(repo: DataRepository, state: GameState, battle: Battle) 
 ## counted, and of any other as its commander there sees them (BattleStruggle.crown_odds).
 static func crown_odds(repo: DataRepository, state: GameState, battle: Battle) -> int:
 	var siege := Siege.at_town(state, battle.town) if battle.town != "" else null
-	if siege != null and siege.attacker == repo.resolve_realm("player_realm") and state.regiments.has(battle.att.units[0]):
+	if siege != null and siege.attacker == repo.resolve_realm("player_realm") and state.force.regiments.has(battle.att.units[0]):
 		var odds := fought_odds(repo, state, battle)
 		if odds >= 0:
 			return odds

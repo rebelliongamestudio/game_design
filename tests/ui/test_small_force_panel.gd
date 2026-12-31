@@ -11,7 +11,7 @@ func _to_choice(ours: int, theirs: int) -> BattleTacticsPanel:
 	var data := session.kernel.data
 	var state := Scenario.contact(data, 10)
 	Drawn.set_arm(data, state, String(Play.land_regiments(data, 400)[0]), "infantry", ours)
-	Drawn.set_arm(data, state, String(state.foes.keys()[0]), "infantry", theirs)
+	Drawn.set_arm(data, state, String(state.force.foes.keys()[0]), "infantry", theirs)
 	session.run(&"adopt_state", [state])
 	var root: GameRoot = await _to_parley(1)
 	var panel := root.get_node("BattleTacticsPanel") as BattleTacticsPanel

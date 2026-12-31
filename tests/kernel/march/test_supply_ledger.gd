@@ -10,7 +10,7 @@ var town := ""
 func before_each() -> void:
 	repo = SuiteData.repo()
 	s = SuiteData.campaign(repo, 42)
-	var codes: Array = s.regiments.keys()
+	var codes: Array = s.force.regiments.keys()
 	codes.sort()
 	for c in codes:
 		if not Units.is_naval(repo, String(c)):
@@ -135,7 +135,7 @@ func test_sells_to_counts_a_retired_lines_and_a_towns_topups() -> void:
 	var fam := _a_family()
 	# a regiment with no line: its entry's top-ups sell from the town it camps by
 	var held := ""
-	for c in s.regiments.keys():
+	for c in s.force.regiments.keys():
 		if ArmySeats.camped_by(repo, s, String(c)) != "":
 			code = String(c)
 			held = ArmySeats.camped_by(repo, s, String(c))
@@ -158,7 +158,7 @@ func test_sells_to_counts_a_retired_lines_and_a_towns_topups() -> void:
 func test_sells_to_skips_a_regiment_in_the_open_with_no_line() -> void:
 	var fam := _a_family()
 	# every land unit starts camped by a town: march one out into the open
-	var codes: Array = s.regiments.keys()
+	var codes: Array = s.force.regiments.keys()
 	codes.sort()
 	var out := ""
 	for c in codes:

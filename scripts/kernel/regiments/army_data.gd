@@ -1,7 +1,7 @@
 class_name ArmyData
 extends SubjectData
 ## What the regiments' days leave behind: the king's area tasks, the levies, the companies for hire, the ransoms, the
-## army groups, and what is told of the troops' conduct. The regiments are GameState.regiments, whose name this
+## army groups, and what is told of the troops' conduct. The regiments are ForceData.regiments, whose name this
 ## field cannot have; their people are the force's.
 
 ## Each company for hire the crown ever paid for, by its code: its last service (Companies).

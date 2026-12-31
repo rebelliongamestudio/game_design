@@ -6,9 +6,9 @@ func _fixture(survivor: int) -> Dictionary:
 	var repo := SuiteData.open_country(SuiteData.repo())
 	var state := SuiteData.campaign(repo, 9447)
 	SuiteData.no_seats(state) # These encounters contain mobile field columns.
-	var mine := state.regiments.keys()
+	var mine := state.force.regiments.keys()
 	mine.sort()
-	var foes := state.foes.keys()
+	var foes := state.force.foes.keys()
 	foes.sort()
 	var p1 := String(mine[0])
 	var p2 := String(mine[1])

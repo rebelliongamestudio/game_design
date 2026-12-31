@@ -89,9 +89,9 @@ func test_with_a_province_they_are_on_every_map_and_at_no_court() -> void:
 
 func test_a_host_without_land_is_in_play_and_on_no_map() -> void:
 	session.fixture(func(s: GameState) -> void:
-		var code: String = s.regiments.keys()[0]
-		s.foes[code] = s.regiments[code]
-		s.regiments.erase(code)
+		var code: String = s.force.regiments.keys()[0]
+		s.force.put_foe(code, s.force.regiments[code])
+		s.force.regiments.erase(code)
 		(s.force.unit_to_write(code)).kingdom_code = _rebels)
 	assert_eq(_met_in(), ["in play", "supposed hosts"] as Array[String])
 

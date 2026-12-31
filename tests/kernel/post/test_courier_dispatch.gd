@@ -191,7 +191,7 @@ func test_far_from_the_network_he_rides_off_road_to_the_capital() -> void:
 func test_only_a_unit_in_a_battle_needs_no_courier() -> void:
 	var s := SuiteData.campaign(repo, 7)
 	var land := Play.land_regiments(repo, 400)
-	var foe: String = s.foes.keys()[0]
+	var foe: String = s.force.foes.keys()[0]
 	assert_false(CourierSystem.needs_none(s, land[0]))
 	Play.in_battle(s, [land[0]])
 	assert_true(CourierSystem.needs_none(s, land[0]))

@@ -27,7 +27,7 @@ func test_hidden_enemy_changes_leave_projection_identical() -> void:
 	Regiment.edit_of(state, code).order = "secret"
 	state.battle.battles[0].pending_round = PendingRound.from_dict({"roll": 53, "secret": "hidden"})
 	assert_eq(Rows.of(_view()), before)
-	state.foes.erase(code)
+	state.force.foes.erase(code)
 	assert_eq(Rows.of(_view()), before, "A hidden disappearance must not erase received knowledge")
 
 func test_projection_has_estimates_only() -> void:

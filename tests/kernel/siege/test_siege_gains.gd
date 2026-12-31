@@ -46,11 +46,11 @@ func _ready_to_take() -> Dictionary:
 	assert_ne(town, "", "an undefended town of the raider realm")
 	var unit := ""
 	for c: String in Play.land_regiments(repo):
-		if s.regiments.has(c) and ArmySystem.fit_count(repo, s, c) > 0:
+		if s.force.regiments.has(c) and ArmySystem.fit_count(repo, s, c) > 0:
 			unit = c
 			break
 	var away := Play.town_m(repo, TownStores.depot(repo, s))
-	for c: String in s.regiments.keys():
+	for c: String in s.force.regiments.keys():
 		if c != unit:
 			Play.place(repo, s, c, away, ArmySystem.ORDER_STANDBY)
 	return {"s": s, "town": town, "unit": unit, "away": away}
