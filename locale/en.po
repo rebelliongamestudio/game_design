@@ -21334,6 +21334,10 @@ msgstr "Military"
 msgid "law.page_politics"
 msgstr "Politics"
 
+#. stands on the LAWS sheet where a figure is still being worked out
+msgid "law.pending"
+msgstr "…"
+
 msgid "law.phrase"
 msgstr "{law_phrase}"
 

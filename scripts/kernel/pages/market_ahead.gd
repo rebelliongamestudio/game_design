@@ -6,6 +6,7 @@ extends RefCounted
 ## an order is carried out on its copy as the order does it (CrownOrder.carry_out), without its fee and what the
 ## council thinks of it; a law is as if every courier had arrived (LawDecrees.arrive_everywhere). A lever that is
 ## refused, or that two months cannot show (a building takes longer), is not settled and has no figure (`tells`).
+## `add` hands it one more lever later: the copies and the rents serve that one too.
 ##
 ## Left out: what the enemy does next (a seat besieged today stays so and no other is), the orders to come and the
 ## couriers on the road, what the month's end does before the markets (the gear the army buys there, the purses), and
@@ -26,8 +27,9 @@ var __code := ""
 var __pool := ""
 ## The state as it was when this was asked: never written after.
 var __now: StateTx
-## The levers that have a figure, by their place in the list handed in.
+## The levers that have a figure, by their place among all handed in.
 var __levers: Dictionary[int, MarketLever] = {}
+var __handed := 0
 var __besieged: Array[String] = []
 ## The realm's rents of each month to come, by province.
 var __rents: Array[Dictionary] = []   # each a Dictionary[String, MonthYield]
@@ -43,10 +45,6 @@ func _init(repo: DataRepository, state: GameState, code: String, pool: String, l
 	__repo = repo
 	__code = code
 	__pool = pool
-	for at in levers.size():
-		var lever := levers[at]
-		if Msg.is_ok(lever.refused) and (lever.request != null or lever.law != ""):
-			__levers[at] = lever
 	__now = StateTx.begin(state)
 	__pieces.append(__find_besieged)
 	for month in MONTHS:
@@ -55,13 +53,9 @@ func _init(repo: DataRepository, state: GameState, code: String, pool: String, l
 		__pieces.append(__turn_to.bind(month))
 		for province: String in __now.work.land.provinces_of(repo.resolve_realm("player_realm")):
 			__pieces.append(__ask_rent.bind(month, province))
-	var asked: Array[int] = [__AS_IT_STANDS]
-	asked.append_array(__levers.keys())
-	for at in asked:
-		__pieces.append(__begin_trial.bind(at))
-		for month in MONTHS:
-			__pieces.append(__settle_month.bind(month))
-		__pieces.append(__tell.bind(at))
+	__queue(__AS_IT_STANDS)
+	for lever in levers:
+		add(lever)
 
 
 static func of(repo: DataRepository, state: GameState, code: String, pool: String,
@@ -70,6 +64,21 @@ static func of(repo: DataRepository, state: GameState, code: String, pool: Strin
 	while not out.step():
 		pass
 	return out
+
+
+## One more lever, to be settled on the same copies and rents as those before it: its place among the levers. A
+## decree that was handed in already keeps its place.
+func add(lever: MarketLever) -> int:
+	for at in __levers:
+		var had := __levers[at]
+		if lever.law != "" and had.law == lever.law and had.value == lever.value:
+			return at
+	var at := __handed
+	__handed += 1
+	if __repo != null and Msg.is_ok(lever.refused) and (lever.request != null or lever.law != ""):
+		__levers[at] = lever
+		__queue(at)
+	return at
 
 
 ## Does a little more; true when all is told.
@@ -87,16 +96,29 @@ func is_done() -> bool:
 	return __pieces.is_empty()
 
 
+## Whether the figure for the lever at `lever_index`, or for -1 as things stand, is settled: gold() has it.
+func is_told(lever_index := __AS_IT_STANDS) -> bool:
+	return __gold.has(lever_index)
+
+
 ## Whether a figure is told for the lever at `lever_index` of those handed in, or for -1 as things stand: known from
 ## the first.
 func tells(lever_index := __AS_IT_STANDS) -> bool:
 	return __repo != null and (lever_index == __AS_IT_STANDS or __levers.has(lever_index))
 
 
-## The gold a cart two month's ends on, as things stand or with that lever; 0 until it is settled, and where none is
-## told.
+## The gold a cart two month's ends on, as things stand or with that lever; 0 until it is settled (is_told), and
+## where none is told.
 func gold(lever_index := __AS_IT_STANDS) -> int:
 	return __gold.get(lever_index, 0)
+
+
+## The pieces of one trial: as things stand, or with the lever at `lever_index`.
+func __queue(lever_index: int) -> void:
+	__pieces.append(__begin_trial.bind(lever_index))
+	for month in MONTHS:
+		__pieces.append(__settle_month.bind(month))
+	__pieces.append(__tell.bind(lever_index))
 
 
 func __find_besieged() -> void:

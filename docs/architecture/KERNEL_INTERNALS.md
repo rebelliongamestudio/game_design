@@ -479,6 +479,12 @@ a cost a purse pays day by day in `MonthAhead.DAILY`; `tests/kernel/month/test_m
 where every courier has arrived (`LawDecrees.arrive_everywhere`), then on the state. A new rule that reads a law and
 moves a figure of the month belongs in `LawAhead`'s month too.
 
+`MarketAhead` tells what a cart of a pool would fetch two month's ends on, as things stand and with each lever on the
+price: on copies, it asks the rents of the two months once and then settles the markets by their own month
+(`ProvinceMarkets.settle_month`), a step at a time. What it leaves out stands in its class comment. A law that reaches
+the markets is listed in `ProvinceMarkets.LAWS`: only those have the price of bread on their sheet (`LawAhead`), and
+only for them do the markets move `laws.ahead_key`.
+
 The month is settled in the order of `TickEngine.__month_pieces`, whose comments say why each
 stands where it does: income, dues and loans; the army's worn gear; the provinces' markets; what buildings and workshops use and make, tolls;
 the towns' wealth and stores; the army's pay and recovery; the houses and the realms abroad;

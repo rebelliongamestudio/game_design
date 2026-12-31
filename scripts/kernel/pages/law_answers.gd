@@ -15,9 +15,10 @@ func decree_id(law: String) -> int:
 
 
 ## What the realm would be with `law` at `value` (LawAhead). It settles a copy: keep the answer until
-## `ahead_key` moves.
-func ahead(law: String, value: String) -> LawAhead:
-	return LawAhead.of(_repo, _state(), law, value)
+## `ahead_key` moves. A figure that takes longer than a frame has is still to be told (LawAhead.step). `before`, an
+## answer for the same law read while `ahead_key` stood as it does now, hands its look at the markets on.
+func ahead(law: String, value: String, before: LawAhead = null) -> LawAhead:
+	return LawAhead.of(_repo, _state(), law, value, before)
 
 
 ## Who at the table minds the decree that was given most; null where nobody does.

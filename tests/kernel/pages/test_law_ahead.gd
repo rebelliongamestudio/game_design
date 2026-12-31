@@ -37,20 +37,57 @@ func __all_arrive() -> void:
 	s.post.couriers.clear()
 
 
+## Every figure told, a step at a time; the steps it took.
+func __told(ahead: LawAhead) -> int:
+	var steps := 0
+	while not ahead.is_known():
+		ahead.step()
+		steps += 1
+		assert(steps < 10000)
+	return steps
+
+
 ## A law that reaches the markets has the price of bread two months on beside its figures, by the markets' own look
-## ahead (MarketAhead); no other law has it.
+## ahead (MarketAhead), which takes longer than a frame has: it is told a step at a time. No other law has it.
 func test_a_law_of_the_markets_tells_the_price_of_bread() -> void:
 	for law: String in repo.laws:
 		var value := __others(law)[0]
-		var bread := __figure(LawAhead.of(repo, s, law, value).monthly, LawAhead.BREAD)
+		var sheet := LawAhead.of(repo, s, law, value)
+		var bread := __figure(sheet.monthly, LawAhead.BREAD)
 		if not law in ProvinceMarkets.LAWS:
 			assert_null(bread, law)
+			assert_true(sheet.is_known(), law)
+			assert_true(sheet.step(), "nothing to do")
 			continue
+		assert_false(sheet.is_known(), law)
+		assert_eq([bread.now_known, bread.then_known, bread.moves()], [false, false, false], law)
+		assert_gt(__told(sheet), s.land.provinces_of(repo.resolve_realm("player_realm")).size(), "a piece at a time")
+		assert_eq([bread.now_known, bread.then_known], [true, true], law)
 		var ahead := MarketAhead.of(repo, s, "", "civil", [MarketLever.decree(law, value)])
 		assert_eq([bread.now, bread.then], [float(ahead.gold()), float(ahead.gold(0))], law)
 		assert_eq(bread.good, -1, "cheaper is better for the crown")
-	var rationed := __figure(LawAhead.of(repo, s, "grain_ration", "ration").monthly, LawAhead.BREAD)
-	assert_lt(rationed.then, rationed.now)
+	var rationed := LawAhead.of(repo, s, "grain_ration", "ration")
+	__told(rationed)
+	var bread := __figure(rationed.monthly, LawAhead.BREAD)
+	assert_lt(bread.then, bread.now)
+
+
+## As things stand is the same for every value of a law: a sheet of the law read before hands its look on.
+func test_another_value_of_the_same_law_takes_the_look_over() -> void:
+	var values := __others("tariff_rate")
+	var first := LawAhead.of(repo, s, "tariff_rate", values[0])
+	__told(first)
+	var was := __figure(first.monthly, LawAhead.BREAD)
+	var second := LawAhead.of(repo, s, "tariff_rate", values[1], first)
+	var bread := __figure(second.monthly, LawAhead.BREAD)
+	assert_eq([bread.now_known, bread.then_known], [true, false], "as it stands is told at once")
+	assert_eq(bread.now, was.now)
+	assert_eq(__told(second), MarketAhead.MONTHS + 2, "the value's trial alone")
+	assert_eq(bread.then, float(MarketAhead.of(repo, s, "", "civil",
+		[MarketLever.decree("tariff_rate", values[1])]).gold(0)))
+	assert_true(LawAhead.of(repo, s, "tariff_rate", values[0], second).is_known(), "a value looked at before")
+	var other := LawAhead.of(repo, s, "grain_ration", "ration", second)
+	assert_false(__figure(other.monthly, LawAhead.BREAD).now_known, "another law looks for itself")
 
 
 func test_the_sheet_of_a_law_of_the_markets_turns_with_them() -> void:

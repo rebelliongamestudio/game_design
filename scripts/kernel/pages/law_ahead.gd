@@ -4,8 +4,9 @@ extends RefCounted
 ## figures side by side, what is paid once as the word arrives, and whom it would move at the table. Each
 ## figure is asked of the rule that pays it, on a copy: first as the realm stands, then as if every courier had
 ## arrived (LawDecrees.arrive_everywhere). Of a law that reaches the markets (ProvinceMarkets.LAWS) there is also
-## what bread would fetch two months on, by the markets' look ahead (MarketAhead). A figure no rule can give is not
-## here.
+## what bread would fetch two months on, by the markets' look ahead (MarketAhead). That takes longer than a frame
+## has, so it is not told as this is made: `step` does a little of it, until `is_known`. A figure no rule can give is
+## not here.
 
 ## What a figure is of, where it is no metric of the realm's, no unit's channel (LawEffect.MARK, PACE) and no
 ## development axis (LawEffect.DEV_PREFIX).
@@ -30,10 +31,13 @@ class Figure:
 	var then := 0.0
 	## Which way is good for the crown: 1, -1, or 0 for neither.
 	var good := 0
+	## Whether each side is told yet (LawAhead.step).
+	var now_known := true
+	var then_known := true
 
 
 	func moves() -> bool:
-		return not is_equal_approx(now, then)
+		return now_known and then_known and not is_equal_approx(now, then)
 
 
 var law := ""
@@ -47,8 +51,16 @@ var once: Array[Figure] = []
 ## Whom the decree would move, as an outcome of the order (LawJudgement.in_order).
 var judged: OrderOutcome
 
+## Of a law that reaches the markets: their look ahead, the decree's place in it, and the figure it tells.
+var __look: MarketAhead = null
+var __lever := 0
+var __bread: Figure = null
 
-static func of(repo: DataRepository, state: GameState, p_law: String, p_value: String) -> LawAhead:
+
+## `before` is a sheet of the same law, read while the state stood as it does: its look at the markets is taken over,
+## so that as things stand is not worked out again.
+static func of(repo: DataRepository, state: GameState, p_law: String, p_value: String,
+		before: LawAhead = null) -> LawAhead:
 	var out := LawAhead.new()
 	out.law = p_law
 	out.value = p_value
@@ -62,14 +74,39 @@ static func of(repo: DataRepository, state: GameState, p_law: String, p_value: S
 	var then := __month(repo, tx.work, p_law)
 	tx.rollback()
 	RealmEconomy.put_back(state, kept)
-	if p_law in ProvinceMarkets.LAWS:
-		var bread := MarketAhead.of(repo, state, "", "civil", [MarketLever.decree(p_law, p_value)])
-		now[BREAD] = float(bread.gold())
-		then[BREAD] = float(bread.gold(0))
 	for figure in __side_by_side(repo, now, then):
 		(out.standing if figure.what in __STANDING else out.monthly).append(figure)
 	out.once = __side_by_side(repo, {}, paid)
+	if p_law in ProvinceMarkets.LAWS:
+		out.__look = before.__look if before != null and before.law == p_law \
+			else MarketAhead.new(repo, state, "", "civil")
+		out.__lever = out.__look.add(MarketLever.decree(p_law, p_value))
+		out.__bread = Figure.new()
+		out.__bread.what = BREAD
+		out.__bread.good = __good(repo, BREAD)
+		out.monthly.append(out.__bread)
+		out.__read_look()
 	return out
+
+
+## Whether every figure is told.
+func is_known() -> bool:
+	return __bread == null or (__bread.now_known and __bread.then_known)
+
+
+## Does a little more of what is still to be told; true when all is.
+func step() -> bool:
+	if not is_known():
+		__look.step()
+		__read_look()
+	return is_known()
+
+
+func __read_look() -> void:
+	__bread.now_known = __look.is_told()
+	__bread.now = float(__look.gold())
+	__bread.then_known = __look.is_told(__lever)
+	__bread.then = float(__look.gold(__lever))
 
 
 ## Whether it moves a metric of the realm's, each month or once.
