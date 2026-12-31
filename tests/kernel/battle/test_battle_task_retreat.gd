@@ -87,7 +87,7 @@ func test_cancel_and_replacement_do_not_reverse_physical_withdrawal_or_repeat_lo
 	assert_eq(int(entry.supplies), food)
 	assert_eq(int(entry.morale), morale)
 	assert_eq(Vector2i(int(entry.dest_x_m), int(entry.dest_y_m)), destination)
-	assert_eq((f.battle.flight.withdrawal_costs as Array).size(), 1)
+	assert_eq(f.battle.flight.withdrawal_costs.size(), 1)
 
 func test_unreachable_retreat_stays_exposed_without_cost_and_retries_after_json() -> void:
 	var f := _fixture()
@@ -149,7 +149,7 @@ func test_failed_round_and_json_retry_preserve_single_withdrawal_cost() -> void:
 	_fight(f)
 	BattleSystem._fight(f.repo, twin, twin.battle.battles[0], events)
 	assert_eq(SaveLoad.state_hash(twin), SaveLoad.state_hash(f.state))
-	assert_eq((f.battle.flight.withdrawal_costs as Array).size(), 1)
+	assert_eq(f.battle.flight.withdrawal_costs.size(), 1)
 	var final_hash := SaveLoad.state_hash(f.state)
 	_fight(f)
 	assert_eq(SaveLoad.state_hash(f.state), final_hash)

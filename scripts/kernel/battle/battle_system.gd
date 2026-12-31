@@ -292,16 +292,16 @@ static func __plan_round(repo: DataRepository, state: GameState, b: Battle, pair
 			if BattleCharge._charging(repo, state, b, code, pair._faced(side)):
 				out.charged.append(code)
 	var verdict := BattlePairs._verdict(repo, out.pairs, fit)
-	tier.tier = verdict["tier"]
+	tier.tier = verdict.tier
 	out.day = state.absolute_day()
 	out.number = n
 	out.tier = tier
 	for row in out.pairs:
 		out.att_power += row.outcome.att_power
 		out.def_power += row.outcome.def_power
-	out.odds = verdict["odds"]
+	out.odds = verdict.odds
 	out.roll = out.pairs[0].outcome.roll
-	out.eff = verdict["eff"]
+	out.eff = verdict.eff
 	out.reason = Msg.make("army.personnel.battle_round", {"outcome": outcome_word(repo, tier.tier),
 		"place": MapManors.field_label(repo, state, b.town, b.at()), "day": n, "attacker_lower": __order_word(repo, out.contexts["att"].kind),
 		"defender_lower": __order_word(repo, out.contexts["def"].kind)})

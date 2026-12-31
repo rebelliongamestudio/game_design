@@ -29,7 +29,7 @@ func test_second_line_archers_shoot_the_front_opposite() -> void:
 	var f := _field(["infantry", "archers"], ["infantry"])
 	var front: String = f.att[0]
 	var bows: String = f.att[1]
-	assert_eq(BattleLines.cell_of(f.battle, bows), {"line": BattleCells.SECOND, "file": 0}, "over the heads of their own front")
+	assert_eq(BattleLines.cell_of(f.battle, bows).to_dict(), {"line": BattleCells.SECOND, "file": 0}, "over the heads of their own front")
 	var pair := Drawn.pair_of(f, bows)
 	assert_eq([pair.att, pair.def, pair.att_shots], [front, f.def[0], [bows]])
 	assert_true(_fires(f, bows))
@@ -72,7 +72,7 @@ func test_the_day_of_contact_draws_archers_up_behind_their_front() -> void:
 func test_a_gun_fires_through_the_lane() -> void:
 	var f := _field(["infantry", "artillery"], ["infantry"])
 	assert_true(BattleRanged._flat(f.repo, f.state, f.att[1]))
-	assert_eq(BattleLines.cell_of(f.battle, f.att[1]), {"line": BattleCells.SECOND, "file": 0})
+	assert_eq(BattleLines.cell_of(f.battle, f.att[1]).to_dict(), {"line": BattleCells.SECOND, "file": 0})
 	assert_eq(Drawn.pair_of(f, f.att[1]).att_shots, [f.att[1]], "past the block that stands before it")
 	assert_true(_fires(f, f.att[1]))
 
@@ -82,7 +82,7 @@ func test_a_friend_walking_through_the_lane_blocks_the_gun() -> void:
 		var f := _field(["infantry", arm], ["infantry"])
 		var shooter: String = f.att[1]
 		var comer := _comes_up(f, 8000)
-		assert_eq(int(BattleLines.cell_of(f.battle, comer).file), -1, "the file beside the shooter's")
+		assert_eq(BattleLines.cell_of(f.battle, comer).file, -1, "the file beside the shooter's")
 		assert_false(BattleDeployment._formed(f.battle, comer))
 		assert_eq(_fires(f, shooter), arm == "archers", "arrows arc over a walking friend, a cannon ball does not: " + arm)
 		if arm == "archers":
@@ -102,9 +102,9 @@ func test_a_friend_walking_through_the_lane_blocks_the_gun() -> void:
 func test_a_friend_walking_two_files_away_leaves_the_lane_open() -> void:
 	var f := _field(["infantry", "infantry", "infantry", "archers", "archers", "artillery"], ["infantry"])
 	var gun: String = f.att[5]
-	assert_eq(BattleLines.cell_of(f.battle, gun), {"line": BattleCells.SECOND, "file": 1})
+	assert_eq(BattleLines.cell_of(f.battle, gun).to_dict(), {"line": BattleCells.SECOND, "file": 1})
 	f.battle.ground.formed_day.erase(f.att[1])
-	assert_eq(BattleLines.cell_of(f.battle, f.att[1]), {"line": BattleCells.FRONT, "file": -1})
+	assert_eq(BattleLines.cell_of(f.battle, f.att[1]).to_dict(), {"line": BattleCells.FRONT, "file": -1})
 	assert_true(_fires(f, gun))
 	f.battle.ground.formed_day.erase(f.att[0])
 	assert_false(_fires(f, gun), "the middle file is beside it")
@@ -195,7 +195,7 @@ func test_a_captured_foe_is_shot_by_nobody() -> void:
 
 func test_an_uncommitted_reserve_cannot_fire() -> void:
 	var f := _field(["infantry", "archers"], ["infantry"])
-	f.battle.ground.reserves = {f.att[1]: {"reason": "Held until ordered forward"}}
+	StateRecord.load_table({f.att[1]: {"reason": "Held until ordered forward"}}, f.battle.ground.reserves)
 	assert_false(_fires(f, f.att[1]))
 	assert_eq(Drawn.pair_of(f, f.att[0]).att_shots, [])
 
@@ -204,7 +204,7 @@ func test_a_second_line_of_foot_neither_strikes_nor_is_struck() -> void:
 	var f := _field(["infantry", "infantry", "infantry", "infantry"], ["infantry"])
 	Drawn.fixed_losses(f.repo, 100)
 	var waiting: String = f.att[3]
-	assert_eq(int(BattleLines.cell_of(f.battle, waiting).line), BattleCells.SECOND)
+	assert_eq(BattleLines.cell_of(f.battle, waiting).line, BattleCells.SECOND)
 	assert_null(Drawn.pair_of(f, waiting))
 	var round := Drawn.fight(f)
 	assert_false(waiting in round.units_of("att"))

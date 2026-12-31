@@ -34,14 +34,14 @@ static func _plan(battle: Battle, ready: Array[String], attacking: Array[String]
 			if used.has(code) or code in held:
 				continue
 			var cell := BattleLines.cell_of(battle, code)
-			var file := int(cell["file"])
+			var file := cell.file
 			var joined: LinePair = null
 			var on_flank := true
 			if flanking.has(code) and BattleLines.opposite(battle, code) == "":
 				joined = __pair_of(pairs, side, String(flanking[code]))
 				if joined != null and not BattleLines._open_side(battle, String(flanking[code])):
 					joined = null
-			elif int(cell["line"]) == BattleCells.FRONT:
+			elif cell.line == BattleCells.FRONT:
 				joined = __nearest(pairs, file)
 			elif code in shooting:
 				joined = __fight_of(pairs, BattleTacticUse.aim(battle, code))
@@ -106,13 +106,13 @@ static func __fight_of(pairs: Array[LinePair], code: String) -> LinePair:
 
 
 ## The fights outside a line: each unit of `target_side` that is struck, by code, against all who
-## strike it. `kind`: "storm" or "pursuit". `strikes`: `{by, on}`, nearest first; the first who is no
+## strike it. `kind`: "storm" or "pursuit". `strikes`: nearest first; the first who is no
 ## shooter is the main foe, the others stand beside him, the shooters behind. `file` only numbers them.
-static func _struck(kind: String, target_side: String, strikes: Array[Dictionary], shooters: Array[String]) -> Array[LinePair]:
+static func _struck(kind: String, target_side: String, strikes: Array[BattleNews.Strike], shooters: Array[String]) -> Array[LinePair]:
 	var side := "def" if target_side == "att" else "att"
 	var by := {}
-	for strike: Dictionary in strikes:
-		(by.get_or_add(strike["on"], []) as Array).append(strike["by"])
+	for strike in strikes:
+		(by.get_or_add(strike.on, []) as Array).append(strike.by)
 	var targets: Array = by.keys()
 	targets.sort()
 	var out: Array[LinePair] = []
@@ -168,28 +168,35 @@ static func __power(repo: DataRepository, pair: LinePair, side: String, powers: 
 
 
 ## The day's one outcome for the reports and the siege: the fights' `eff` and `odds`, each weighed
-## by the fit men hand to hand in it (`fit`: code -> men), and the tier of that `eff`. {} with none.
-static func _verdict(repo: DataRepository, resolved: Array[LinePair], fit: Dictionary) -> Dictionary:
-	if resolved.is_empty():
-		return {}
+## by the fit men hand to hand in it, and the tier of that `eff`.
+class Verdict:
 	var eff := 0
 	var odds := 0
+	var tier := ""
+
+
+## `fit`: code -> men. Null with no fight, or with nobody fit in one.
+static func _verdict(repo: DataRepository, resolved: Array[LinePair], fit: Dictionary) -> Verdict:
+	if resolved.is_empty():
+		return null
+	var out := Verdict.new()
 	var men := 0
 	for pair in resolved:
 		var here := 0
 		for side: String in Battle.SIDES:
 			for code in pair.fighters(side):
 				here += int(fit.get(code, 0))
-		eff += pair.outcome.eff * here
-		odds += pair.outcome.odds * here
+		out.eff += pair.outcome.eff * here
+		out.odds += pair.outcome.odds * here
 		men += here
 	if men == 0:
-		return {}
+		return null
 	@warning_ignore("integer_division")
-	eff /= men
+	out.eff /= men
 	@warning_ignore("integer_division")
-	odds /= men
-	return {"eff": eff, "odds": odds, "tier": BattleRounds._tier_of(repo, eff).tier}
+	out.odds /= men
+	out.tier = BattleRounds._tier_of(repo, out.eff).tier
+	return out
 
 
 ## The files from one end of the line to the other: the order fights are drawn in.

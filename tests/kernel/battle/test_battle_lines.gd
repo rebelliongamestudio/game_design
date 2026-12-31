@@ -82,10 +82,10 @@ func test_the_seventh_waits() -> void:
 	var battle := _battle(able)
 	_fill(battle, "att", able)
 	assert_eq(battle.ground.cells.size(), 6)
-	assert_eq(BattleLines.cell_of(battle, "f7"), {})
+	assert_null(BattleLines.cell_of(battle, "f7"))
 	able.erase("f4")
 	_fill(battle, "att", able)
-	assert_ne(BattleLines.cell_of(battle, "f7"), {}, "it comes in as a cell empties")
+	assert_not_null(BattleLines.cell_of(battle, "f7"), "it comes in as a cell empties")
 
 
 func test_a_unit_no_longer_able_loses_its_cell_the_foe_keeps_his() -> void:
@@ -96,7 +96,7 @@ func test_a_unit_no_longer_able_loses_its_cell_the_foe_keeps_his() -> void:
 	assert_eq(battle.ground.cells.keys(), ["g1"])
 	battle.def.units.erase("g1")   # it left the battle altogether
 	_fill(battle, "def", [])
-	assert_eq(battle.ground.cells, {})
+	assert_true(battle.ground.cells.is_empty())
 
 
 func test_opposite_and_open_side() -> void:
@@ -118,7 +118,7 @@ func test_fill_ignores_the_order_of_the_side_list() -> void:
 	var other := _battle(["f4", "f2", "f1", "f3"])
 	_fill(one, "att", ["f3", "f1", "f2", "f4"])
 	_fill(other, "att", ["f3", "f1", "f2", "f4"])
-	assert_eq(one.ground.cells, other.ground.cells)
+	assert_eq(StateRecord.save_table(one.ground.cells), StateRecord.save_table(other.ground.cells))
 
 
 # --- in the order they come ---

@@ -719,7 +719,7 @@ static func _end_key(repo: DataRepository, state: GameState, e: BattleNews.Over,
 static func __told_of_foe(repo: DataRepository, state: GameState, e: BattleNews, key: String) -> String:
 	var rebels := repo.resolve_realm("rebel_realm")
 	return EnemyHost.told_of(state, rebels, key) if (e.units_of("att") + e.units_of("def")).any(func(code: String) -> bool:
-		return String(_fighter(repo, state, e, code)["realm"]) == rebels) else key
+		return _fighter(repo, state, e, code).realm == rebels) else key
 
 
 ## The duel line as a message: who called and was refused, or who bested whom and the loser's fate.
@@ -764,14 +764,14 @@ static func _unit_label(repo: DataRepository, state: GameState, code: String) ->
 	return Units.label_of(repo, code, state, code)
 
 
-## Who a unit in the battle news `e` is, {label, realm}: it may be off the roster since.
-static func _fighter(repo: DataRepository, state: GameState, e: BattleNews, code: String) -> Dictionary:
-	var told: Dictionary = (e as BattleNews.Declined).fighters if e is BattleNews.Declined else {}
-	return told[code] if told.has(code) else BattleReport.fighter(repo, state, e.battle_id, code)
+## Who a unit in the battle news `e` is: it may be off the roster since.
+static func _fighter(repo: DataRepository, state: GameState, e: BattleNews, code: String) -> BattleNews.Fighter:
+	var told := e as BattleNews.Declined
+	return told.fighters[code] if told != null and told.fighters.has(code) else BattleReport.fighter(repo, state, e.battle_id, code)
 
 
 static func _fighter_label(repo: DataRepository, state: GameState, e: BattleNews, code: String) -> String:
-	return String(_fighter(repo, state, e, code)["label"])
+	return _fighter(repo, state, e, code).label
 
 
 ## Whether a unit in the battle news `e` is the enemy's: in the field against us now, or
@@ -781,7 +781,7 @@ static func _is_theirs(repo: DataRepository, state: GameState, e: BattleNews, co
 		return true
 	if Units.row(repo, code, state) != null:
 		return false
-	return not String(_fighter(repo, state, e, code)["realm"]) in ["", repo.resolve_realm("player_realm")]
+	return not _fighter(repo, state, e, code).realm in ["", repo.resolve_realm("player_realm")]
 
 
 ## "A", "A and B", "A, B and C", in code order.

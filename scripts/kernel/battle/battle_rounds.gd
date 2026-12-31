@@ -40,7 +40,7 @@ static func unit_action(repo: DataRepository, state: GameState, battle: Battle, 
 	if action.kind == "attack" and (ArmySystem.fit_count(repo, state, code) <= 0 or not can_attack(repo, state, code)):
 		action.stand(Msg.make("battle.reason.task_holds"))
 	if action.kind == "attack" and action.task_id == "" and battle.ground.reserves.has(code):
-		action.stand(battle.ground.reserves[code]["reason"])
+		action.stand(battle.ground.reserves[code].reason)
 	if action.kind == "attack" and action.pursuit == null and BattleRanged._defends(repo, state, battle, code):
 		action.stand(Msg.make("battle.reason.ranged_defends"))
 		action.close_defence = true

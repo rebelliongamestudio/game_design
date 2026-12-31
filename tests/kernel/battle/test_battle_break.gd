@@ -123,7 +123,7 @@ func test_a_unit_breaks_alone_at_20() -> void:
 	Regiment.edit_of(f["state"], weak).morale = 20
 	_day(f)
 	assert_eq(f["battle"].flight.broken.keys(), [weak], "21 stands")
-	assert_true(BattleLines.cell_of(f["battle"], weak).is_empty())
+	assert_true(BattleLines.cell_of(f["battle"], weak) == null)
 	assert_eq(Units.record(f["state"], weak).tie.withdrawal_cause, "rout")
 	assert_false(f["battle"].flight.routed_side != "", "one of three is not half")
 
@@ -132,15 +132,15 @@ func test_a_reserve_stands_in_its_cell_the_next_day() -> void:
 	_one_tier(0, 0)
 	var f := _field(4, 3)
 	var battle: Battle = f["battle"]
-	var second: Array = f["ours"].filter(func(code: String) -> bool: return int(BattleLines.cell_of(battle, code)["line"]) == BattleCells.SECOND)
+	var second: Array = f["ours"].filter(func(code: String) -> bool: return BattleLines.cell_of(battle, code).line == BattleCells.SECOND)
 	assert_eq(second.size(), 1)
-	var file := int(BattleLines.cell_of(battle, second[0])["file"])
+	var file := BattleLines.cell_of(battle, second[0]).file
 	var before := BattleLines.holder(battle, "def", BattleCells.FRONT, file)
 	Regiment.edit_of(f["state"], before).morale = 0
 	_day(f)
 	assert_eq(battle.flight.broken.keys(), [before])
 	_day(f)
-	assert_eq(BattleLines.cell_of(battle, second[0]), {"line": BattleCells.FRONT, "file": file})
+	assert_eq(BattleLines.cell_of(battle, second[0]).to_dict(), {"line": BattleCells.FRONT, "file": file})
 	assert_eq(int(battle.ground.formed_day[second[0]]), f["state"].absolute_day() - 1, "it crosses one pitch in a day")
 
 

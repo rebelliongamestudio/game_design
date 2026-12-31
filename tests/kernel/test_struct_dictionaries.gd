@@ -22,7 +22,7 @@ const HANDED_TO: Array[String] = ["Msg.make", "Msg.diag", "OrderOffer.make", "Ac
 	"kept.merge", "PersonnelReceipt.file"]
 const MESSAGE := KERNEL + "base/msg.gd"
 
-const MOST := 187
+const MOST := 159
 
 
 func test_the_kernel_writes_no_new_struct_as_a_dictionary() -> void:

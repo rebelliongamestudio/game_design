@@ -203,9 +203,9 @@ func test_received_attack_uses_reserved_recipient_and_hold_excludes_its_attack_c
 	_issue(f, "advance", "advance")
 	_receive(f, "advance")
 	var expected: int = BattleRounds._unit_strength(f.repo, f.state, f.a, Callable(), true).power
-	f.battle.ground.reserves = {f.a: {"reason": "Held until ordered forward"}}
+	StateRecord.load_table({f.a: {"reason": "Held until ordered forward"}}, f.battle.ground.reserves)
 	assert_eq(BattleRounds.side_power(f.repo, f.state, [f.a], Callable(), false), expected)
-	f.battle.ground.reserves = {}
+	f.battle.ground.reserves.clear()
 	_issue(f, "defend", "defend")
 	_receive(f, "defend")
 	f.battle.att.order.kind = "attack"
@@ -256,7 +256,7 @@ func test_successful_task_attack_commits_reserve_after_failed_round_retry() -> v
 	var f := _fixture()
 	_issue(f, "advance", "advance")
 	_receive(f, "advance")
-	f.battle.ground.reserves = {f.a: {"reason": "Awaiting commitment"}}
+	StateRecord.load_table({f.a: {"reason": "Awaiting commitment"}}, f.battle.ground.reserves)
 	for tier: RoundTier in f.repo.battle_outcomes:
 		tier.attacker_loss_permille = 10
 		tier.defender_loss_permille = 10

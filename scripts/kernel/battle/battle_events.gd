@@ -330,7 +330,7 @@ static func __trigger(repo: DataRepository, state: GameState, battle: Battle, ru
 			var matches := false
 			match rule.trigger:
 				"flank":
-					matches = entry.morale <= rule.threshold or bool(BattleFormation._context(repo, state, battle, side).flanked)
+					matches = entry.morale <= rule.threshold or BattleEngagement._flanked(repo, state, battle, battle.side(side).units)
 				"nobles":
 					matches = battle.rounds > 0 and __horse_in_line(repo, state, battle, code) \
 						and MilitaryQuality.profile(repo, state, code).nobles_fit >= rule.threshold \
@@ -356,7 +356,7 @@ static func __trigger(repo: DataRepository, state: GameState, battle: Battle, ru
 ## storm of a town has no cells, so nobody charges there.
 static func __horse_in_line(repo: DataRepository, state: GameState, battle: Battle, code: String) -> bool:
 	return BattleCharge._mounted_share(repo, state, code) >= int(repo.bal("battle_context_arm_threshold_permille")) \
-		and not BattleLines.cell_of(battle, code).is_empty() and BattleDeployment._formed(battle, code) \
+		and BattleLines.cell_of(battle, code) != null and BattleDeployment._formed(battle, code) \
 		and not BattleEngagement.leaving(state, battle, code)
 
 
@@ -374,8 +374,8 @@ static func _food_source(repo: DataRepository, state: GameState, battle: Battle,
 	var ids: Array = battle.flight.abandoned_supplies.keys()
 	ids.sort()
 	for id: String in ids:
-		var cache: Dictionary = battle.flight.abandoned_supplies[id]
-		if cache.side == side or int(cache.amount) <= 0:
+		var cache := battle.flight.abandoned_supplies[id]
+		if cache.side == side or cache.amount <= 0:
 			continue
 		if __can_take_food(repo, state, battle, side, unit, id):
 			return id
@@ -384,13 +384,13 @@ static func _food_source(repo: DataRepository, state: GameState, battle: Battle,
 
 static func __can_take_food(repo: DataRepository, state: GameState, battle: Battle, side: String, unit: String,
 		source: String) -> bool:
-	var cache: Dictionary = battle.flight.abandoned_supplies.get(source, {})
-	if cache.is_empty() or int(cache.amount) <= 0 or SmallForce._harries(battle, unit):   # harriers take no plunder
+	var cache: Battle.Leftover = battle.flight.abandoned_supplies.get(source)
+	if cache == null or cache.amount <= 0 or SmallForce._harries(battle, unit):   # harriers take no plunder
 		return false
 	if not "pursue" in BattleRules.legal_actions(repo, state, battle.id, side):
 		return false
 	var at := Units.at_m(repo, state, unit)
-	var place := Vector2i(int(cache.x_m), int(cache.y_m))
+	var place := Vector2i(cache.x_m, cache.y_m)
 	return MapCoords.within_m(at, place, int(repo.bal("battle_event_capture_reach_m")))
 
 
@@ -412,7 +412,7 @@ static func __apply_special(repo: DataRepository, state: GameState, battle: Batt
 				if person != null and int(person.attributes.get("vanity", 0)) > int(repo.bal("battle_event_vanity_threshold")):
 					Character.edit_of(state, person.id).change_opinion(int(repo.bal("battle_event_refused_charge_opinion")), reason, state.tick)
 		"reserve":
-			battle.ground.reserves[unit] = {"since_day": state.absolute_day(), "reason": reason}
+			battle.ground.reserves[unit] = Battle.Reserve.new(state.absolute_day(), reason)
 			__consume_reinforcement(battle, unit)
 			var held := BattleEvent.Deed.new(unit, reason)
 			held.reserve = true
@@ -427,14 +427,14 @@ static func __apply_special(repo: DataRepository, state: GameState, battle: Batt
 				sent.reserve = false
 				effects.append(sent)
 		"collect", "destroy":
-			var cache: Dictionary = battle.flight.abandoned_supplies[event.food_source]
-			var taken := mini(int(cache.amount), row.amount)
+			var cache := battle.flight.abandoned_supplies[event.food_source]
+			var taken := mini(cache.amount, row.amount)
 			if row.effect == "collect":
 				var reg := Units.row(repo, unit, state)
 				var capacity := ArmyStores.max_units(repo, ArmyStores.supply_use(repo, reg, state))
 				taken = mini(taken, maxi(0, capacity - state.force.regiments[unit].supplies))
 				ArmyStores.add_supplies(Regiment.edit_of(state, unit), taken)
-			cache.amount = int(cache.amount) - taken
+			cache.amount -= taken
 			var food := __moved(unit, "supplies", taken if row.effect == "collect" else 0, reason)
 			food.cache_delta = -taken
 			food.destroyed = taken if row.effect == "destroy" else 0

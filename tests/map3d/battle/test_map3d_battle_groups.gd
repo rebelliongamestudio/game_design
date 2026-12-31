@@ -309,7 +309,7 @@ func test_only_units_in_sight_expose_rows() -> void:
 	Regiment.edit_of(state, foe).x_m = -1000000
 	Regiment.edit_of(state, foe).y_m = -1000000
 	battle.att.units.assign([foe])
-	battle.ground.cells[foe] = {"line": BattleCells.FRONT, "file": 0}
+	battle.ground.cells[foe] = Battle.Cell.new(BattleCells.FRONT, 0)
 	Battle.take_off(state, Battle.ids(state))
 	state.battle.add_battle(battle)
 	var ctx := Map3DContext.new(repo, {"pack_origin": [0, 0], "m_per_px": 2.0})

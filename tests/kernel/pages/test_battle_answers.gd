@@ -72,7 +72,7 @@ func test_through_a_battles_course_the_stands_are_the_rules_own() -> void:
 				MapCoords.facing_deg(-axis if code in battle.att.units else axis),
 				joined or not BattleDeployment.standoff_on(repo, battle),
 				BattleTacticUse.of(battle, code) if joined or DevMode.on or code == own else "",
-				BattleLines.cell_of(battle, code).is_empty() and BattleEngagement.leaving(state, battle, code) and not struck,
+				BattleLines.cell_of(battle, code) == null and BattleEngagement.leaving(state, battle, code) and not struck,
 				BattleRanged._fires(repo, state, battle, code),
 				BattlePresentation.unit_phase(repo, state, battle, code) == "fight",
 				KnownStrength.of(repo, state, battle, code).men]
@@ -108,8 +108,8 @@ func test_one_who_asks_cannot_change_the_answer_of_the_next() -> void:
 func test_the_friend_ahead_holds_the_cell_before_it() -> void:
 	var side := Battle.side_of(battle, own)
 	battle.side(side).units.append("behind")
-	battle.ground.cells[own] = {"line": BattleCells.FRONT, "file": 1}
-	battle.ground.cells["behind"] = {"line": BattleCells.FRONT + 1, "file": 1}
+	battle.ground.cells[own] = Battle.Cell.new(BattleCells.FRONT, 1)
+	battle.ground.cells["behind"] = Battle.Cell.new(BattleCells.FRONT + 1, 1)
 	assert_eq(battles.stand_of("behind").ahead, own)
 	assert_eq(battles.stand_of(own).ahead, "")
 

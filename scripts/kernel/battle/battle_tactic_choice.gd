@@ -196,7 +196,7 @@ static func __faced_arms(repo: DataRepository, state: GameState, battle: Battle,
 
 static func __front(battle: Battle, side: String) -> Array:
 	var front := (battle.side(side).units as Array).filter(func(code: String) -> bool:
-		return BattleLines.cell_of(battle, code).get("line", BattleCells.SECOND) == BattleCells.FRONT)
+		return BattleLines._in_front(battle, code))
 	return battle.side(side).units if front.is_empty() else front
 
 
@@ -215,8 +215,12 @@ static func __draw_hint(repo: DataRepository, state: GameState, battle: Battle) 
 	var martial := int((state.people.characters[by] as Character).skills.get("sk_martial", 50))
 	var spied := SpySystem.reported_near(repo, state, battle.at())
 	var right := state.rng.randi_range(0, 999) < BattleTactics._hint_permille(repo, martial, spied)
-	battle.conduct.hint = Battle.Hint.from_dict({"by": by, "unit": unit, "sure": BattleTactics._hint_sureness(repo, martial),
-		"tactic": BattleTactics._hinted(repo, battle.conduct.tactics[unit], right, state.rng.randi_range(0, 999))})
+	var hint := Battle.Hint.new()
+	hint.by = by
+	hint.unit = unit
+	hint.sure = BattleTactics._hint_sureness(repo, martial)
+	hint.tactic = BattleTactics._hinted(repo, battle.conduct.tactics[unit], right, state.rng.randi_range(0, 999))
+	battle.conduct.hint = hint
 
 
 static func __stat(state: GameState, person: String, key: String) -> int:

@@ -53,7 +53,7 @@ func test_better_martial_commander_wins_and_union_row_names_both() -> void:
 	assert_eq(f.b1.def.commander, f.a)
 	var s := _merge(f)
 	assert_eq(s.def.commander, f.b)
-	var row: Dictionary = s.book.command_unions[0]
+	var row: Battle.CommandUnion = s.book.command_unions[0]
 	assert_eq(row.side, "def")
 	assert_eq(row.chosen, f.b)
 	assert_eq(row.from, [f.a, f.b])

@@ -146,7 +146,7 @@ func test_a_seated_or_captured_unit_does_not_step() -> void:
 	Regiment.edit_of(g.state, g.enemy).tie.captured = true
 	_day(g)
 	assert_eq(_at(g, g.enemy), Vector2i.ZERO)
-	assert_eq(BattleLines.cell_of(g.battle, g.enemy), {}, "a captured unit holds no cell")
+	assert_null(BattleLines.cell_of(g.battle, g.enemy), "a captured unit holds no cell")
 
 
 func test_the_line_does_not_turn_with_a_unit_that_strays() -> void:
@@ -242,7 +242,7 @@ func test_friends_pass_through_each_other_a_foe_stops() -> void:
 			_stand(f, b, Vector2i(11500, 0))
 			assert_true(BattleContacts._join(f.repo, f.state, f.battle.id, b, "att"))
 		_day(f)
-		assert_eq(BattleLines.cell_of(f.battle, f.a), {"line": BattleCells.FRONT, "file": 0})
+		assert_eq(BattleLines.cell_of(f.battle, f.a).to_dict(), {"line": BattleCells.FRONT, "file": 0})
 		assert_eq(_at(f, f.a), Vector2i(12000, 0) if foe else Vector2i(10000, 0),
 			"one whole cell from a foe's centre" if foe else "straight through the friend before it")
 

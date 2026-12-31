@@ -477,7 +477,7 @@ func test_a_block_in_reserve_stands_and_does_not_strike() -> void:
 		__lead(f)
 		var bows := String(f.att[2])
 		if held:
-			f.battle.ground.reserves = {bows: {"since_day": f.state.absolute_day(), "reason": Msg.make("battle.reason.task_holds")}}
+			StateRecord.load_table({bows: {"since_day": f.state.absolute_day(), "reason": Msg.make("battle.reason.task_holds")}}, f.battle.ground.reserves)
 		DrawnUp.draw_up(f)
 		for day in 3:
 			if not f.battle.ground.joined_day >= 0:

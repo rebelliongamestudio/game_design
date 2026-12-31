@@ -28,7 +28,7 @@ static func _mounted_share(repo: DataRepository, state: GameState, code: String)
 static func _charging(repo: DataRepository, state: GameState, battle: Battle, code: String, foe: String) -> bool:
 	if not battle.ground.joined_day >= 0 or battle.town != "" or BattleTacticUse.clash(repo, state, battle, code, foe) \
 			or _mounted_share(repo, state, code) < int(repo.bal("battle_context_arm_threshold_permille")) \
-			or BattleLines.cell_of(battle, code).get("line", BattleCells.SECOND) != BattleCells.FRONT \
+			or not BattleLines._in_front(battle, code) \
 			or state.absolute_day() < _ready_day(state, battle, code) or not BattleTacticUse.of(battle, code) in CHARGES:
 		return false
 	var action := BattleRounds.unit_action(repo, state, battle, code)

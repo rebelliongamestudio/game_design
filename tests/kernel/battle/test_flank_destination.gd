@@ -53,7 +53,7 @@ func _line(foes: int) -> Dictionary:
 
 
 func _flanked(f: Dictionary, code: String) -> bool:
-	return BattleFormation._context(f.repo, f.state, f.battle, "def", code).flanked
+	return BattleEngagement._flanked(f.repo, f.state, f.battle, [code])
 
 
 func test_flank_task_strikes_an_open_end() -> void:
@@ -98,7 +98,7 @@ func test_flank_task_waits_while_a_foe_stands_opposite() -> void:
 func test_flank_task_waits_while_the_targets_sides_are_covered() -> void:
 	var f := Drawn.draw_up(Drawn.field(SuiteData.repo(), 9478, ["infantry", "infantry"], ["infantry", "infantry", "infantry"]))
 	Drawn.order(f, "flank", f.att[1], "flank", f.def[0])
-	f.battle.ground.cells[f.att[1]] = {"line": BattleCells.SECOND, "file": 0}
+	f.battle.ground.cells[f.att[1]] = Battle.Cell.new(BattleCells.SECOND, 0)
 	assert_eq(BattleTaskSystem._flanking(f.repo, f.state, f.battle), {f.att[1]: f.def[0]})
 	assert_false(BattleLines._open_side(f.battle, f.def[0]), "the middle of three")
 	assert_false(_flanked(f, f.def[0]))

@@ -204,10 +204,36 @@ static func copies(gone: Array[Leaver]) -> Array[Leaver]:
 	return out
 
 
+## Who a unit is: its name and its realm, "" when nobody knows it.
+class Fighter:
+	extends StateRecord
+	var label := ""
+	var realm := ""
+
+	static func of(p_label: String, p_realm: String) -> Fighter:
+		var out := Fighter.new()
+		out.label = p_label
+		out.realm = p_realm
+		return out
+
+
+## One unit that strikes another.
+class Strike:
+	extends StateRecord
+	var by := ""
+	var on := ""
+
+	static func of(p_by: String, p_on: String) -> Strike:
+		var out := Strike.new()
+		out.by = p_by
+		out.on = p_on
+		return out
+
+
 ## Two met and no battle came of it. It has no battle, so it says itself who they were.
 class Declined:
 	extends BattleNews
-	var fighters: Dictionary = {}   ## unit -> BattleReport._identity
+	var fighters: Dictionary[String, Fighter] = {}   ## by unit
 
 
 ## A unit came into the battle.
@@ -325,7 +351,7 @@ class Pursuit:
 	extends BattleNews
 	var day := 0
 	var results: Dictionary[String, UnitToll] = {}   ## by unit
-	var strikes: Array = []   ## {by, on}: who struck whom
+	var strikes: Array[Strike] = []   ## who struck whom
 
 
 ## What a talk before the lines, a rite or a small force moved: the base of those three. `effects` are its.

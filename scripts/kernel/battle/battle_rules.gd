@@ -41,8 +41,11 @@ static func freeze(repo: DataRepository, state: GameState, battle: Battle) -> vo
 			var clause := repo.parley_clauses[id]
 			var law := CampLaws.received(repo, state, clause.law, code)
 			received.of(side)[id] = law.clone() as LawVersion
-			proposals.of(side)[id] = ParleyTerms.Term.from_dict({"policy": clause.policies.get(law.value, "unspecified"),
-				"scope": clause.scope, "until_day": 0, "end_condition": "battle_end", "conditions": {}})
+			var term := ParleyTerms.Term.new()
+			term.policy = clause.policies.get(law.value, "unspecified")
+			term.scope = clause.scope
+			term.end_condition = "battle_end"
+			proposals.of(side)[id] = term
 	var terms := _negotiate(proposals.att, proposals.def)
 	terms.battle_id = battle.id
 	terms.received = received

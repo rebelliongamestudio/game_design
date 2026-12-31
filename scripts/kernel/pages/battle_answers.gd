@@ -59,14 +59,14 @@ func __make(state: GameState, battle: Battle, code: String) -> Stand:
 	out.closed = (joined or not BattleDeployment.standoff_on(_repo, battle)) and not BattleDeployment.keeps_open_ground(_repo, state, battle, code)
 	if joined or DevMode.on or not Units.is_foe(state, code):
 		out.tactic = BattleTacticUse.of(battle, code)
-	out.gone = cell.is_empty() and BattleEngagement.leaving(state, battle, code) \
+	out.gone = cell == null and BattleEngagement.leaving(state, battle, code) \
 		and not __fights_of(state, battle).any(func(fight: LinePair) -> bool:
 			return Battle.SIDES.any(func(each: String) -> bool: return code in fight.fighters(each)))
 	out.engaged = BattlePresentation.unit_phase(_repo, state, battle, code) == "fight"
 	out.shooter = BattleLines.is_shooter(_repo, state, code)
 	out.fires = out.shooter and BattleRanged.fires_in(_repo, state, battle, code, __fights_of(state, battle))
-	if not cell.is_empty() and int(cell["line"]) != BattleCells.FRONT:
-		out.ahead = BattleLines.holder(battle, side, int(cell["line"]) - 1, int(cell["file"]))
+	if cell != null and cell.line != BattleCells.FRONT:
+		out.ahead = BattleLines.holder(battle, side, cell.line - 1, cell.file)
 	out.men = KnownStrength.of(_repo, state, battle, code).men
 	out.foes.assign(battle.opposite(side).units)
 	out.foes.make_read_only()

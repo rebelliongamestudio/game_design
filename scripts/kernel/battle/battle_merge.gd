@@ -74,11 +74,10 @@ static func __may_name(task: UnitTask, foe: String) -> bool:
 
 ## Whether the terms agreed in `battle`, where `foe` is, keep `code` of another field from striking him.
 static func __spared(state: GameState, battle: Battle, code: String, foe: String) -> bool:
-	var clauses := {"ceasefire": "protect"}
-	if BattleEngagement.leaving(state, battle, foe):
-		clauses.merge({"safe_withdrawal": "protect", "tactics": "restrained"})
-	return clauses.keys().any(func(clause: String) -> bool:
-		return Battle.binds(battle, clause, clauses[clause], state.absolute_day(), [code], foe))
+	var binds := func(clause: String, policy: String) -> bool:
+		return Battle.binds(battle, clause, policy, state.absolute_day(), [code], foe)
+	return binds.call("ceasefire", "protect") or BattleEngagement.leaving(state, battle, foe) \
+		and (binds.call("safe_withdrawal", "protect") or binds.call("tactics", "restrained"))
 
 
 ## The allegiance union must preserve every pair's existing realm hostility.
@@ -193,10 +192,10 @@ static func __absorb(repo: DataRepository, state: GameState, survivor: Battle, g
 		if side != "":
 			arrival.side = side
 	for id: String in survivor.flight.abandoned_supplies:
-		var cache: Dictionary = survivor.flight.abandoned_supplies[id]
-		var side := Battle.side_of(survivor, String(cache.get("unit", "")))
+		var cache := survivor.flight.abandoned_supplies[id]
+		var side := Battle.side_of(survivor, cache.unit)
 		if side != "":
-			cache["side"] = side
+			cache.side = side
 	for side: String in side_map:
 		for code: String in gone.side(side).counted():
 			BattleBreak._bring(survivor, side_map[side], code)

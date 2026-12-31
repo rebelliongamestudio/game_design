@@ -53,8 +53,8 @@ func test_the_panel_names_what_each_tactic_beats_and_what_beats_it() -> void:
 		if tactic in SmallForce._CHOICES:
 			continue
 		var named := BattleTactics.edges(repo, tactic)
-		assert_false((named["strong"] + named["weak"]).any(func(foe: String) -> bool: return foe in SmallForce._CHOICES), "nor names what no foe can do")
-		assert_false((named["strong"] as Array).is_empty(), "%s beats something" % tactic)
+		assert_false((named.strong + named.weak).any(func(foe: String) -> bool: return foe in SmallForce._CHOICES), "nor names what no foe can do")
+		assert_false(named.strong.is_empty(), "%s beats something" % tactic)
 		assert_false((named["weak"] as Array).is_empty(), "%s has something to fear" % tactic)
 
 
