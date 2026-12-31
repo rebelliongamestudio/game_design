@@ -225,8 +225,11 @@ static func _apply_transition(repo: DataRepository, state: GameState, event_id: 
 			occupied_after += after.held() - state.force.military_cohorts[id].held()
 		if target < occupied_after:
 			return Answer.refused(Msg.diag("military_roster.origin_population_conflicts_surviving_reserved", {"detail": source}))
+	var fallen: Array[String] = []
 	var manned: Array[String] = []   # the units the moves are of that have anybody in them
 	for id: String in updated:
+		if updated[id].person_id != "" and updated[id].dead > state.force.military_cohorts[id].dead:
+			fallen.append(updated[id].person_id)
 		var code := state.force.military_cohorts[id].unit_code
 		if not code in manned and has_living(state, code):
 			manned.append(code)
@@ -239,6 +242,8 @@ static func _apply_transition(repo: DataRepository, state: GameState, event_id: 
 	for code in manned:
 		if not has_living(state, code):
 			NewsBus.post(repo, state, UnitEmptied.of(code))
+	for who in fallen:
+		NewsBus.post(repo, state, PersonGone.of(who))
 	return Answer.new()
 
 ## The death, off the field, of `person`, wherever a roster holds him as a named

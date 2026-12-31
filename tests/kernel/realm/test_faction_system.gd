@@ -170,10 +170,44 @@ func test_a_faction_without_the_power_goes_back() -> void:
 func test_a_faction_without_its_leader_is_over() -> void:
 	FactionSystem.found(data, s, PARTY, "petition", 90, [CORINA])
 	EventEffects.apply("leave_court:%s:gone" % DUKE, s, data)
+	assert_false(FactionSystem.stands(s, PARTY), "the same day")
+	assert_eq(__party().log.back().reason["key"], "faction.reason.leaderless")
 	__month()
 	assert_false(FactionSystem.stands(s, PARTY))
 	assert_eq(FactionSystem.admin_capacity(data, s), 0.0)
 	assert_eq(FactionSystem.commit(s, PARTY, FactionSystem.ALL, 5, "late"), {} as Dictionary[String, int])
+
+
+## Dead of an illness, gone from the court, or fallen at the head of his men: out of it the same day, and its power is
+## less. The stage waits for the month. Who comes back may be drawn in again.
+func test_who_dies_or_goes_is_out_of_it_the_same_day() -> void:
+	for how: String in ["die", "leave_court", "falls"]:
+		var one := s.copy()
+		FactionSystem.found(data, one, PARTY, "petition", 90, [CORINA, EDGAR])
+		var power := FactionCourse.power_of(data, one, PARTY)
+		if how == "falls":
+			__falls(one, CORINA)
+		else:
+			EventEffects.apply("%s:%s:gone" % [how, CORINA], one, data)
+		var party: Faction = one.realm.factions[PARTY]
+		assert_eq(party.member_ids(), [DUKE, EDGAR] as Array[String], how)
+		assert_eq(party.log.back().reason["key"], "faction.reason.gone", how)
+		assert_eq(party.left, [] as Array[String], how)
+		assert_lt(FactionCourse.power_of(data, one, PARTY), power, how)
+		assert_eq(party.stage, "petition", how)
+		assert_true(FactionSystem.stands(one, PARTY), how)
+
+
+## `who` leads a regiment and is killed there.
+func __falls(one: GameState, who: String) -> void:
+	var led: Array = one.force.military_rosters.values().filter(func(r: UnitRoster) -> bool: return r.commander_cohort_id != "")
+	var id: String = (led[0] as UnitRoster).commander_cohort_id
+	var cohort := one.force.military_cohorts[id].clone()
+	cohort.person_id = who
+	one.force.put_cohort(id, cohort)
+	var fell := MilitaryRoster.transition(data, one, "test:fell", [MenMove.OfCohort.new(id, "fit", "dead", 1)], "fell")
+	assert_true(fell.is_ok(), str(fell.error))
+	assert_true(MilitaryIndex.is_dead(one, who))
 
 
 func test_the_king_is_told_of_what_can_be_seen() -> void:
