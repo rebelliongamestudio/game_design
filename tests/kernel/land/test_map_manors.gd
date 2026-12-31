@@ -432,23 +432,23 @@ func test_works_take_days_and_slots_and_can_be_pulled_down() -> void:
 	assert_eq(s.country.manor_log[0].delta, 4.0)
 	# Two days on: half a mill.
 	s.day = 3
-	assert_eq(Artisans.advance_works(r, s), [], "nothing done yet")
+	assert_eq(__finished(r, s), [], "nothing done yet")
 	assert_almost_eq(s.land.works_under_way()[0].progress(s.absolute_day()), 0.5, 0.001)
 	assert_eq(Artisans.work_days_left(r, s, 1, "mill"), 2)
 	# advance_works is a once-a-day step (its "done" permille-days only
 	# accrue one day's speed a call), so day 4 must be stepped through too,
 	# not skipped.
 	s.day = 4
-	assert_eq(Artisans.advance_works(r, s), [], "still not, one day short")
+	assert_eq(__finished(r, s), [], "still not, one day short")
 	s.day = 5
-	assert_eq(Artisans.advance_works(r, s), [{"cell": 1, "building": "mill"}])
+	assert_eq(__finished(r, s), [[1, "mill"]])
 	assert_eq(ManorBuildings.buildings_of(s, 1), ["mill"])
 	assert_false(ManorBuildings.is_building(s, 1, "mill"))
 	assert_true(ManorBuildings.is_building(s, 1, "chapel"), "the chapel still rises")
 	assert_eq(s.country.manor_log[2].reason, Msg.make("manor.reason.finished", {"days": 4}))
 	# A work with no days stands the day it is begun.
 	assert_true(ManorBuildings.start_work(r, s, 2, "palisade", "dug"))
-	assert_eq(Artisans.advance_works(r, s), [{"cell": 2, "building": "palisade"}])
+	assert_eq(__finished(r, s), [[2, "palisade"]])
 	# Pull the mill down: half its 30 civil goods back; stop the chapel: half
 	# its 10, rounded.
 	assert_almost_eq(ManorBuildings.demolish(r, s, 1, "castle", "x"), -1.0, 0.001, "no such building")
@@ -598,3 +598,9 @@ func test_work_days_left_follows_the_artisans_pace() -> void:
 	assert_eq(Artisans.rush_work(r, s, 1, "brewery", 100, "test: gold"), 15,
 		"capped at the true (artisan-paced) days left, not the old elapsed figure")
 	assert_eq(Artisans.work_days_left(r, s, 1, "brewery"), 0)
+
+
+## The buildings a day of work finishes, [cell, building] each, as they are told.
+func __finished(repo: DataRepository, state: GameState) -> Array:
+	Artisans.advance_works(repo, state)
+	return OutsideListener.of_the_day(state).buildings_done.map(func(done: BuildingStands) -> Array: return [done.cell, done.building])

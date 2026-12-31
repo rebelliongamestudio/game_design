@@ -9,7 +9,7 @@ const STALE := "stale"
 const LAPSED := "lapsed"
 var type := ""
 var said: Variant = ""  ## a message; "" or Msg.ok() for nothing
-## What the Marshal's letter on supplies tells of it (SupplyLines.deliver: set_out, order_void); null for nothing.
+## What the Marshal's letter on supplies tells of it (SupplyLines.take_set: set_out, order_void); null for nothing.
 var supply: RegimentNews.Supply = null
 
 func _init(p_type := DELIVERED, p_said: Variant = "") -> void:

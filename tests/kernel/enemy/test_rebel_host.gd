@@ -68,7 +68,7 @@ func __take_a_town() -> String:
 	s.force.hosts[host].aim(EnemyHost.KIND_TOWN, town)
 	EnemyHostMarch._ensure_deployments(repo, s)
 	SiegeOpening.ensure_for(repo, s, host)
-	HostSieges.settle_day(repo, s, Play.storm_won(repo, s, town))
+	Play.sieges_day(repo, s, Play.storm_won(repo, s, town))
 	assert_eq(__mode(), EnemyHost.MODE_HOLD, "the town is taken")
 	return town
 
@@ -162,7 +162,7 @@ func test_a_town_and_its_garrison() -> void:
 func test_the_end_takes_the_host_off_the_map() -> void:
 	var town := __take_a_town()
 	Revolts._end(repo, s, Revolt.WON, "a test")
-	HostSieges.settle_day(repo, s, [])
+	HostSieges.settle_day(repo, s)
 	assert_false(s.land.occupation_of(town) != null)
 	Revolts.step_day(repo, s)
 	assert_eq(EnemyHost.columns_of(s, host), [] as Array[String])

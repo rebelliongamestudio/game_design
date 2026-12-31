@@ -89,7 +89,7 @@ func _ln() -> SupplyLine:
 func __news(events: Array) -> Array:
 	OutsideListener.of_the_day(s)   # what waited before
 	MarshalNews.tell(repo, s, events)
-	return DayNews.lines(repo, s, DayEvents.of(DayJournal.new(), s.absolute_day(), [], [], [], OutsideListener.of_the_day(s)))
+	return DayNews.lines(repo, s, DayEvents.of(s.absolute_day(), OutsideListener.of_the_day(s)))
 
 
 func test_a_town_ahead_breaks_the_line_once_and_it_delivers_nothing() -> void:

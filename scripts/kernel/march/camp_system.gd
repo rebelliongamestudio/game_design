@@ -13,17 +13,6 @@ const PACKING := "packing"
 const WHOLE := 1000
 
 
-## A camp that could not go up where its regiment came to stand: which regiment, and why.
-class Unpitched:
-	extends RefCounted
-	var regiment := ""
-	var why: Dictionary = {}
-
-	func _init(code: String, refusal: Dictionary) -> void:
-		regiment = code
-		why = refusal
-
-
 # --- What stands ----------------------------------------------------------------
 
 ## The per mille of the camp of `entry` that stands round it: 0 for one with none, or away from it.
@@ -180,10 +169,10 @@ static func __clear(camp: Regiment.Camp) -> void:
 
 
 ## One of the day's `substeps`: each camp that goes up or comes down does a part of it. Whoever fights goes
-## on taking his camp down, but builds nothing; a rest that a battle breaks begins anew. Returns the camps
-## that could not go up where their regiments stand.
-static func work_substep(repo: DataRepository, state: GameState, substeps: int) -> Array[Unpitched]:
-	var out: Array[Unpitched] = []
+## on taking his camp down, but builds nothing; a rest that a battle breaks begins anew. Tells of the camps
+## that could not go up where their regiments stand (NoRoomForCamp).
+static func work_substep(repo: DataRepository, state: GameState, substeps: int) -> void:
+	var told: Array[NoRoomForCamp] = []
 	var today := state.absolute_day()
 	for table: Dictionary in [state.force.regiments, state.force.foes]:
 		for code: String in table:
@@ -198,8 +187,9 @@ static func work_substep(repo: DataRepository, state: GameState, substeps: int) 
 			elif camp.phase == BUILDING:
 				var why := __go_up(repo, state, code, __part(repo, substeps))
 				if not Msg.is_ok(why):
-					out.append(Unpitched.new(code, why))
-	return out
+					told.append(NoRoomForCamp.of(code, why))
+	for news in told:
+		NewsBus.post(repo, state, news)
 
 
 ## The per mille of a camp that one of `substeps` puts up or takes down.

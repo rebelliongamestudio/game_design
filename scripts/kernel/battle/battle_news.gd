@@ -123,6 +123,15 @@ func units_of(which: String) -> Array[String]:
 	return field.units_of(which) if field != null else ([] as Array[String])
 
 
+## The units of `which`, those that left the field in it last.
+func with_leavers(which: String) -> Array[String]:
+	var out := units_of(which).duplicate()
+	for gone in leavers():
+		if gone.side == which and not gone.code in out:
+			out.append(gone.code)
+	return out
+
+
 ## Every unit it names, those of the field first; one may stand there twice.
 func named() -> Array[String]:
 	var out := units_of("att") + units_of("def")

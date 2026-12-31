@@ -110,7 +110,9 @@ func test_each_wave_has_one_rumour_and_one_ghost() -> void:
 	assert_eq(heard, {_appear(foray) - lead: foray, _appear(main) - lead: main})
 	for day: int in heard:
 		_at_day(day)
-		var letters := EnemyAi.warnings(repo, s)
+		var before := s.post.missives.size()
+		EnemyAi.tell_of_gathering(repo, s)
+		var letters := s.post.missives.slice(before)
 		assert_eq(letters.size(), 1)
 		assert_eq(String(letters[0]["kind"]), "rumour")
 		Sight.update(repo, s)

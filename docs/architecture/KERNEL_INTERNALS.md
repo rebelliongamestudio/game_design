@@ -83,8 +83,9 @@ read `KERNEL_INTERFACE.md`; for the tables and where their data comes from,
 - Design values live in `data/`, never in code (invariant 13).
 
 `DataRepository` holds the tables and the lookups; `DataCsv` reads the files and the
-index, and `DataLoad`'s five steps fill the repository in `_load`'s order (court and
-story; goods and ground; laws and the LEDGER; intelligence and battle; army and world).
+index, and `DataLoad` is the register of the tables: one line for each says the class of its
+rows and the field of the repository they go into, and the tables are read in its order. So a new
+table is a row of `data/tables.csv`, the class of its rows, a field and that line.
 `MapPackLoader.load_map(repo, id)` loads a map pack into it, after the definition tables
 and again whenever the pack changes (a save of another pack).
 
@@ -517,7 +518,8 @@ An order the king gives is one class that extends `CrownOrder`, in the folder of
 `prisoners/`, `realm/`, `houses/`, `supply/`, `battle/`, `siege/`); what all orders share stands in
 `orders/` itself. It holds why the order is refused now (`refusal`), what it takes and does
 (`carry_out`), what the council judges it by (`judged`), and what is left once it has been judged and paid
-for (`conclude`), and `CrownOrders` names it in one line. What every order shares is `ActionSystem`'s,
+for (`conclude`), and `CrownOrders` names it in one line. Where the table's notes do not say which codes the model may
+name in it, it says them itself (`choices`). What every order shares is `ActionSystem`'s,
 before and after it: the fee and the rest of its rows in the tables, the council's opinion, the promises it
 keeps, the receipt.
 
@@ -529,6 +531,11 @@ commit (§5); a debug build stops at one that has changed the state. The orders 
 to last by themselves (`whole`), for their fee, their letters and their deed are one transaction; the common way is the
 rule, and `test_crown_order.gd` names those that leave it. The two that send a decree
 share a class of their own, `DecreeingOrder`, for the council judges the decree beside the order.
+
+An order that rides with a courier has two more. What a save keeps of it is a class of `CourierOrder`
+(`scripts/kernel/post/courier_order.gd`). What his card and the receipt say of it and what happens when he arrives is an
+`Errand` (`scripts/kernel/post/errands/`), which `Errands` names in one line. An order that says where a regiment goes
+or stands extends `ColumnErrand`, where the newest wins; one that no regiment takes, a decree or a summons, answers `close`.
 
 What an order may be given stands in its row of the action tables, in the column `params`: each param and its kind (`ActionRule.KINDS`).
 `ActionSystem` asks that before it reads anything of the order, for a model writes orders too, and a param of the wrong kind is

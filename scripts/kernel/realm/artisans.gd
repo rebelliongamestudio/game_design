@@ -68,13 +68,13 @@ static func rush_work(repo: DataRepository, state: GameState, cell_id: int, buil
 
 ## The day's step for every work: each gains a day at the artisans' pace (ManorWork.done), and
 ## those that have their days become buildings. One not stepped before is first given the days
-## since it was begun, at the plain pace. Returns [{cell, building}] finished today, cell order.
-static func advance_works(repo: DataRepository, state: GameState) -> Array:
-	var done: Array = []
+## since it was begun, at the plain pace. Tells of each building finished today (BuildingStands), cell order.
+static func advance_works(repo: DataRepository, state: GameState) -> void:
 	var today := state.absolute_day()
 	for cell in state.land.cells_where(func(here: Manor) -> bool: return not here.works.is_empty()):
 		var speed := work_speed_permille(repo, state, state.land.province_of(cell))
 		var over: Array[String] = []
+		var stand: Array[String] = []
 		for building: String in state.land.manor(cell).works.map(func(work: ManorWork) -> String: return work.building):
 			var work := state.land.work_to_write(cell, building)
 			if work.done == ManorWork.NOT_STEPPED:
@@ -83,7 +83,8 @@ static func advance_works(repo: DataRepository, state: GameState) -> Array:
 			if work.done >= work.days * ManorWork.DAY:
 				over.append(building)
 				if ManorBuildings.build(repo, state, cell, work.building, Msg.make("manor.reason.finished", {"days": work.days})):
-					done.append({"cell": cell, "building": work.building})
+					stand.append(building)
 		for building in over:
 			state.land.end_work(cell, building)
-	return done
+		for building in stand:
+			NewsBus.post(repo, state, BuildingStands.of(cell, building))

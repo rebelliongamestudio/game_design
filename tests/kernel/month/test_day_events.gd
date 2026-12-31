@@ -35,23 +35,24 @@ func __build_until_tomorrow() -> void:
 
 
 func test_a_day_is_told_in_the_order_it_went() -> void:
-	var journal := DayJournal.new()
-	journal.works = [{"cell": 3, "building": "granary"}]
 	var over := BattleNews.of_kind(BattleNews.END) as BattleNews.Over
 	over.battle_id = 7
 	over.winner = "att"
 	var outside := OutsideListener.Heard.new()
+	outside.buildings_done = [BuildingStands.of(3, "granary")]
+	outside.buildings_idle = [BuildingIdles.of(3, "smithy", ["iron"])]
+	outside.hazards = [Msg.make("hazard.news.over")]
 	outside.sieges = SiegeNews.of_rows([{"kind": "siege_day", "host": "H1", "town": "t", "day": 5},
 		{"kind": "siege_fallen", "host": "H1", "town": "t", "day": 5},
 		{"kind": "siege_ours_taken", "host": "", "town": "u", "day": 5}])
 	outside.battles_over = [over]
 	outside.raids = [RaidBegun.of("H1", 1, "P", Vector2i.ZERO)]
-	outside.attacks_over = [Msg.make("news.army.attack_lost"), Msg.make(CampBurning.EMPTY)]
+	outside.attacks_over = [Msg.make("news.army.attack_lost")]
+	outside.camp_errands_over = [Msg.make(CampBurning.EMPTY)]
 	outside.rides = [CourierRide.Orders.new()]
 	outside.arrivals = ["a"]
 	outside.of_supply = [FedOnTheWay.of("a", "t", 5), LineBarred.of("a", "t"), LineOpenAgain.of("a", "t")]
-	var told := DayEvents.of(journal, 5, [{"cell": 3, "building": "smithy", "missing": ["iron"]}], [Msg.make("hazard.news.over")],
-		[], outside)
+	var told := DayEvents.of(5, outside)
 	assert_eq(told.map(func(event: KernelEvent) -> StringName: return event.kind), [&"work_finished", &"attack_ended",
 		&"courier_news", &"column_arrived", &"battle_ended", &"town_lost", &"town_taken", &"raid_began", &"attack_ended",
 		&"column_fed", &"supply_barred", &"supply_open_again", &"building_idle", &"hazard_news"])

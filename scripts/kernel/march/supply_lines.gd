@@ -486,72 +486,61 @@ static func order_set(state: GameState, code: String, town: String, rate: int, o
 		state.march.line_to_write(code).pending = point
 
 
-## A supply order delivered (CourierArrivals.deliver: `order`, one of the
-## courier's orders, his first when none is given) — at its town, or with the
-## column's own courier. An older order than the line's
-## newest is set aside; a SET for the town a flowing or cut line already
-## draws on changes only its rate; one for another town that is no longer the
-## realm's lapses, and the line it was to replace stays as it is. What the
-## Marshal tells the king of it is `supply`: `set_out` when the wagons start
-## from the town, `order_void` when the order came to nothing (one that rode
-## with the column's courier says so in the regiment's receipt).
-static func deliver(repo: DataRepository, state: GameState, c: Courier, order: CourierOrder) -> Delivery:
+## Courier `c` brings the order to draw on a town (SupplyErrand): the pending point of his number, or the line's own. An
+## older order than the line's newest is set aside; one for the town a flowing or cut line already draws on changes only
+## its rate; one for another town that is no longer the realm's lapses, and the line it was to replace stays as it is.
+## What the Marshal tells the king of it is `supply`: `set_out` when the wagons start from the town, `order_void` when the
+## order came to nothing and rode `to_town` (one that rode with the column's courier says so in the regiment's receipt).
+static func take_set(repo: DataRepository, state: GameState, c: Courier, to_town: bool) -> Delivery:
 	var code := c.target
-	var id := c.id
 	var done := Delivery.new()
-	match order.action_code:
-		"SUPPLY_CARRY_SET":
-			var entry: Regiment = state.force.regiments.get(code)
-			if entry == null or entry.carry_order_id > id:
-				done.type = Delivery.STALE
-				return done
-			ArmyStores.set_load(Regiment.edit_of(state, code), (order as CourierOrder.Carry).days, id)
-		"SUPPLY_POINT_SET":
-			var ln := line(state, code)
-			var p: SupplyLine.Point = ln.pending if ln != null else null
-			if p != null and p.order_id == id and p.town == ln.town and ln.state in [FLOWING, CUT]:
-				# a new rate from the same town: the wagons already roll
-				ln = state.march.line_to_write(code)
-				ln.rate = p.rate
-				ln.order_id = id
-				ln.pending = null
-				return done
-			if p != null and p.order_id == id and not TownStores.is_realm_town(repo, state, p.town):
-				state.march.line_to_write(code).pending = null
-				done.type = Delivery.LAPSED
-				done.said = Msg.make("courier.said.supply_town_lost", {"town": p.town, "town_from": ln.town})
-				if (order as CourierOrder.Supply).to_town != "":
-					var news: RegimentNews.Void = RegimentNews.of_supply(RegimentNews.ORDER_VOID, code, p.town)
-					news.from = ln.town
-					done.supply = news
-				return done
-			if p != null and p.order_id == id:
-				ln = __renewed(ln, p)
-				state.march.set_line(code, ln)
-			elif ln == null or ln.order_id != id:
-				done.type = Delivery.STALE
-				return done
-			else:
-				ln = state.march.line_to_write(code)
-			ln.state = RIDING
-			var km := road_km(repo, road_px(repo, state, code, ln.town))
-			var days := wagon_days(repo, km)
-			ln.ready_day = state.absolute_day() + days
-			var news: RegimentNews.Lasts = RegimentNews.of_supply(RegimentNews.SET_OUT, code, ln.town)
-			news.days = days
-			done.supply = news
-		"SUPPLY_POINT_CLEAR":
-			var ln := line(state, code)
-			if ln == null or ln.order_id > id:
-				done.type = Delivery.STALE
-				return done
-			var held := ln.pending
-			if held != null and held.order_id > id:
-				# a newer SET is still riding: the wagons stop, the new point waits
-				state.march.set_line(code, __renewed(ln, held))
-			else:
-				_retire(state, code)
+	var ln := line(state, code)
+	var p: SupplyLine.Point = ln.pending if ln != null else null
+	if p != null and p.order_id == c.id and p.town == ln.town and ln.state in [FLOWING, CUT]:
+		# a new rate from the same town: the wagons already roll
+		ln = state.march.line_to_write(code)
+		ln.rate = p.rate
+		ln.order_id = c.id
+		ln.pending = null
+		return done
+	if p != null and p.order_id == c.id and not TownStores.is_realm_town(repo, state, p.town):
+		state.march.line_to_write(code).pending = null
+		done.type = Delivery.LAPSED
+		done.said = Msg.make("courier.said.supply_town_lost", {"town": p.town, "town_from": ln.town})
+		if to_town:
+			var lost: RegimentNews.Void = RegimentNews.of_supply(RegimentNews.ORDER_VOID, code, p.town)
+			lost.from = ln.town
+			done.supply = lost
+		return done
+	if p != null and p.order_id == c.id:
+		ln = __renewed(ln, p)
+		state.march.set_line(code, ln)
+	elif ln == null or ln.order_id != c.id:
+		done.type = Delivery.STALE
+		return done
+	else:
+		ln = state.march.line_to_write(code)
+	ln.state = RIDING
+	var days := wagon_days(repo, road_km(repo, road_px(repo, state, code, ln.town)))
+	ln.ready_day = state.absolute_day() + days
+	var news: RegimentNews.Lasts = RegimentNews.of_supply(RegimentNews.SET_OUT, code, ln.town)
+	news.days = days
+	done.supply = news
 	return done
+
+
+## Courier `c` brings the order to draw on no town any more; stale when the line has a newer order.
+static func take_clear(state: GameState, c: Courier) -> Delivery:
+	var ln := line(state, c.target)
+	if ln == null or ln.order_id > c.id:
+		return Delivery.new(Delivery.STALE)
+	var held := ln.pending
+	if held != null and held.order_id > c.id:
+		# a newer SET is still riding: the wagons stop, the new point waits
+		state.march.set_line(c.target, __renewed(ln, held))
+	else:
+		_retire(state, c.target)
+	return Delivery.new()
 
 
 ## Draws up to `units` from `town`: crown, lord, then the house's stock

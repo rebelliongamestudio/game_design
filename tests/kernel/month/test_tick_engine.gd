@@ -205,17 +205,17 @@ func test_days_step_works_and_the_thirtieth_is_a_tick() -> void:
 	var speed := Artisans.work_speed_permille(data, s, province)
 	var need := int(ceil(float(days) * 1000.0 / float(speed)))
 	for i in need - 1:
-		assert_eq(engine.advance_day(s), [], "day %d" % (i + 2))
-	assert_eq(engine.advance_day(s), [{"cell": cell, "building": "palisade"}], "done on its last day")
+		assert_eq(__built_in_a_day(s), [], "day %d" % (i + 2))
+	assert_eq(__built_in_a_day(s), [[cell, "palisade"]], "done on its last day")
 	var finished_at_day := s.absolute_day()
 	for i in Calendar.DAYS_PER_TICK - 1 - need:
-		assert_eq(engine.advance_day(s), [])
+		assert_eq(__built_in_a_day(s), [])
 	assert_eq(s.day, Calendar.DAYS_PER_TICK)
 	var r := engine.advance(s)
 	assert_eq(s.tick, 2)
 	assert_eq(s.day, 1)
 	assert_eq(s.absolute_day(), Calendar.DAYS_PER_TICK + 1)
-	assert_eq(r.finished_works, [])
+	assert_eq(engine.outside.buildings_done, [] as Array[BuildingStands])
 	assert_eq(finished_at_day, 1 + need, "it stood on the day its artisans had it done")
 	assert_eq(ManorBuildings.buildings_of(s, cell), ["palisade"])
 
@@ -252,18 +252,18 @@ func test_a_work_longer_than_a_month_survives_the_tick() -> void:
 	assert_eq(Artisans.work_days_left(data, s, cell, "manor_house"), need, "at the artisans' pace from the first day")
 	assert_gt(need, Calendar.DAYS_PER_TICK, "it outlasts a month even at the artisans' pace")
 	for i in Calendar.DAYS_PER_TICK - 1:
-		assert_eq(engine.advance_day(s), [], "day %d" % (i + 2))
+		assert_eq(__built_in_a_day(s), [], "day %d" % (i + 2))
 	assert_eq(s.day, Calendar.DAYS_PER_TICK)
 	assert_eq(Artisans.work_days_left(data, s, cell, "manor_house"), need - (Calendar.DAYS_PER_TICK - 1))
 	var r := engine.advance(s)
 	assert_eq(s.tick, 2)
 	assert_eq(s.day, 1)
-	assert_eq(r.finished_works, [], "still under construction after the tick")
+	assert_eq(engine.outside.buildings_done, [] as Array[BuildingStands], "still under construction after the tick")
 	assert_eq(Artisans.work_days_left(data, s, cell, "manor_house"), need - Calendar.DAYS_PER_TICK,
 		"the day count carried across the tick boundary, one day fewer than before advance()")
 	for i in need - Calendar.DAYS_PER_TICK - 1:
-		assert_eq(engine.advance_day(s), [])
-	assert_eq(engine.advance_day(s), [{"cell": cell, "building": "manor_house"}],
+		assert_eq(__built_in_a_day(s), [])
+	assert_eq(__built_in_a_day(s), [[cell, "manor_house"]],
 		"finishes on its last day, in the tick after the one it began in")
 	assert_eq(s.tick, 2, "it finished without a further tick passing")
 	assert_eq(s.absolute_day(), 1 + need, "it stands on the day its artisans had it done")
@@ -325,10 +325,23 @@ func test_the_month_reports_its_hazard_news() -> void:
 	var cell := MapEconomy.cell_at(data, Units.position_of(data, state, Units.row(data, code)))
 	Hazards.add(state, "p", "Disease", "Test Plague", [cell], state.tick, -1, "test")
 	engine.advance(state)
-	assert_true(Array(Words.each(NameAnswers.of(data, state), engine.month_hazard_news)).any(func(n: String) -> bool: return n.contains("Test Plague")))
+	assert_true(Array(Words.each(NameAnswers.of(data, state), engine.outside.hazards)).any(func(n: String) -> bool: return n.contains("Test Plague")))
 
 
 ## A month line's reason as a name to look for: a sentence, or a message's key
 ## (the laws' lines are messages).
 func _reason(x: Variant) -> String:
 	return Words.text(NameAnswers.of_the_tables(data), x)
+
+
+## The month before the reign is told to nobody: what it left idle is no news of the first day.
+func test_the_first_day_tells_nothing_of_the_month_before() -> void:
+	var s := SuiteData.campaign(data, 42)
+	engine.advance(s)
+	assert_eq(NewsBus.waiting(s, OutsideListener.NAME), [] as Array[News])
+
+
+## The buildings finished in the next day, [cell, building] each.
+func __built_in_a_day(s: GameState) -> Array:
+	assert_true(engine.advance_day(s))
+	return engine.outside.buildings_done.map(func(done: BuildingStands) -> Array: return [done.cell, done.building])

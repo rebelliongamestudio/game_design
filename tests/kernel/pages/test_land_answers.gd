@@ -133,14 +133,6 @@ func test_the_list_of_manors_tells_only_what_the_king_knows() -> void:
 		func(r: LandAnswers.ManorRow) -> bool: return r.buildings == 0 and r.focus == ""))
 
 
-func test_a_road_offer_has_its_price_and_its_gain() -> void:
-	var offers := k.land.road_offers()
-	assert_eq(offers.map(func(o: LandAnswers.RoadOffer) -> String: return o.province), ProvinceRoads.sites(k.data, k.state) as Array)
-	for offer in offers:
-		assert_eq(offer.gain, ProvinceRoads.gain_of(k.data, k.state, offer.province))
-		assert_eq(offer.price, ProvinceRoads.price_of(k.data, k.state, offer.province))
-
-
 func test_without_a_reign_the_land_is_the_packs() -> void:
 	var land := LandAnswers.new(k.data, func() -> GameState: return null)
 	assert_eq(land.crown(), "")

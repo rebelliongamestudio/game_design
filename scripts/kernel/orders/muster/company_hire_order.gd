@@ -5,7 +5,28 @@ extends CrownOrder
 
 
 func refusal(_fee: float) -> Dictionary:
-	var company := str(params.get("company", ""))
+	return __refusal_of(str(params.get("company", "")))
+
+
+## The companies that can be hired now.
+func choices() -> Array[OrderChoice]:
+	var out: Array[OrderChoice] = []
+	for offer in Companies.offers(data):
+		var company := String(offer.request.params["company"])
+		if Msg.is_ok(__refusal_of(company)):
+			out.append(OrderChoice.new("Company for %s: %s, " % [request.action_code, company], offer.label))
+	return out
+
+
+func carry_out() -> void:
+	var rule := data.companies[str(params["company"])]
+	pay("treasury", -float(rule.gold), Msg.make("outcome.company.paid_down", {"company": rule.named()}))
+	Companies.hire(state, rule)
+	note("army", Msg.make("outcome.company.hired", {"company": rule.named(), "n": rule.days}))
+
+
+## Why `company` cannot be hired now.
+func __refusal_of(company: String) -> Dictionary:
 	if not data.companies.has(company):
 		return Msg.make("order.refused.no_such_company")
 	var rule := data.companies[company]
@@ -23,10 +44,3 @@ func refusal(_fee: float) -> Dictionary:
 	if Purses.available_gold(state) < rule.gold:
 		return Purses.too_dear(state, rule.gold, Msg.make("order.refused.company_gold", {"company": rule.named(), "gold": Msg.grouped(rule.gold)}))
 	return Msg.ok()
-
-
-func carry_out() -> void:
-	var rule := data.companies[str(params["company"])]
-	pay("treasury", -float(rule.gold), Msg.make("outcome.company.paid_down", {"company": rule.named()}))
-	Companies.hire(state, rule)
-	note("army", Msg.make("outcome.company.hired", {"company": rule.named(), "n": rule.days}))

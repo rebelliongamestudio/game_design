@@ -72,7 +72,7 @@ func _occupied() -> Dictionary:
 	var before := {}
 	for cell: int in SiegeSystem._taken_cells(repo, s, town):
 		before[cell] = MapManors.owner_of(repo, s, cell)
-	HostSieges.settle_day(repo, s, Play.storm_won(repo, s, town))
+	Play.sieges_day(repo, s, Play.storm_won(repo, s, town))
 	assert_eq(String(record.mode), "HOLD", "the host holds the town")
 	Play.place(repo, s, g, away, ArmySystem.ORDER_STANDBY)   # the garrison that marched out, gone
 	return {"s": s, "town": town, "main": main, "g": g, "before": before, "crown": _other_unit(s, [g])}
@@ -167,7 +167,7 @@ func test_crown_record_storms_only_by_order() -> void:
 	rec.quiet_days = 100
 	rec.breach = true
 	assert_true(SiegeStorm.possible(repo, s, rec), "the town can be stormed")
-	HostSieges.settle_day(repo, s, [])
+	HostSieges.settle_day(repo, s)
 	assert_false(rec.assault_due, "no assault without an order")
 	assert_false(rec.assault)
 

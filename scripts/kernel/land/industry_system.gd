@@ -92,8 +92,8 @@ static func own_supply(repo: DataRepository, state: GameState, cell: int) -> Dic
 ## The month's purchase: building by building in the plan's order, each
 ## pays its whole bill out of the lord's pools, `strategic` and `civil`, or none of it; a building
 ## its pools cannot pay for idles next month. Says anew
-## which stand idle (Land.set_idle) and returns the tick's lines, one per pool
-## spent from: [{metric, delta, reason}], whole gold.
+## which stand idle (Land.set_idle), tells of those that worked until now
+## (BuildingIdles) and returns the tick's lines, one per pool spent from: [{metric, delta, reason}], whole gold.
 static func settle_month(repo: DataRepository, state: GameState, strategic: int, civil: int) -> Array[Change.OfMetric]:
 	var left := {"lord_strategic": maxi(strategic, 0), "lord_civil": maxi(civil, 0)}
 	var spent := {"lord_strategic": 0, "lord_civil": 0}
@@ -115,12 +115,33 @@ static func settle_month(repo: DataRepository, state: GameState, strategic: int,
 				spent[metric] = int(spent[metric]) + int(b[metric])
 		else:
 			(idle.get_or_add(int(b["cell"]), []) as Array).append(String(b["code"]))
+	var before := __idle(state)
 	state.land.set_idle(idle)
+	__tell_newly_idle(repo, state, before)
 	var lines: Array[Change.OfMetric] = []
 	for metric: String in ["lord_strategic", "lord_civil"]:
 		if int(spent[metric]) > 0:
 			lines.append(Change.OfMetric.new(metric, -int(spent[metric]), Msg.make(REASON), true))
 	return lines
+
+## Tells of the buildings that stand idle and did not `before`, in cell then code order.
+static func __tell_newly_idle(repo: DataRepository, state: GameState, before: Dictionary[int, Array]) -> void:
+	var now := __idle(state)
+	for cell in now:
+		var codes := now[cell]
+		codes.sort()
+		for code: String in codes:
+			if not code in (before.get(cell, []) as Array):
+				NewsBus.post(repo, state, BuildingIdles.of(cell, code, missing_of(repo, state, cell, code)))
+
+
+## The buildings that stand idle, by cell.
+static func __idle(state: GameState) -> Dictionary[int, Array]:
+	var out: Dictionary[int, Array] = {}
+	for cell in state.land.cells_where(func(here: Manor) -> bool: return not here.idle.is_empty()):
+		out[cell] = state.land.manor(cell).idle.duplicate()
+	return out
+
 
 ## The goods a building's own manor cannot feed it, in input order — what
 ## it must buy, and so what an idle one lacks ("idle: no iron"); the same

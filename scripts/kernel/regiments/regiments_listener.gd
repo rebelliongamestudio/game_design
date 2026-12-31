@@ -13,7 +13,7 @@ func subject() -> String:
 func wake(repo: DataRepository, state: GameState, news: News) -> void:
 	if news is OrdersLapsed:
 		var lapsed := news as OrdersLapsed
-		ArmyTasks.release(state, lapsed.code, lapsed.why)
+		ArmyTasks._forget(state, lapsed.code, lapsed.why)
 	else:
 		super(repo, state, news)
 

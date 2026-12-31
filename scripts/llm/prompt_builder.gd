@@ -51,35 +51,15 @@ static func persona_context(id: String, kernel: Kernel) -> String:
 		lines += "\nWhat you know and believe:\n" + knowledge
 	return lines
 
-## "- CODE: notes" for every legal action, then the laws LAW_SET may name
-## (the model cannot read data/realm/laws.csv): each law's code, label, values and
-## the value decreed now.
+## "- CODE: notes" for every legal action, then what the model may name in them (CrownOrder.choices).
 static func action_catalog(kernel: Kernel) -> String:
 	var data := kernel.data
 	var catalog := ""
 	for code: String in data.actions:
 		if ActionRule.executes(data, code):
 			catalog += "- %s: %s\n" % [code, data.actions[code].notes]
-	catalog += "Kinds for ARMY_TASK: %s\n" % "|".join(PackedStringArray(TaskKind.carried_out(data)))
-	if data.actions.has(CourierOrder.Decree.ACTION) and not data.laws.is_empty():
-		catalog += "Laws for %s (law: label, values, decreed now):\n" % CourierOrder.Decree.ACTION
-		for law in data.laws:
-			var d := data.laws[law]
-			var span := "%d..%d" % [d.lowest, d.highest] if d.is_range() else "|".join(PackedStringArray(d.options))
-			catalog += "  %s: %s, %s, now %s\n" % [law, d.label, span,
-				kernel.laws.decreed(law)]
-	for company in data.companies:
-		if Msg.is_ok(kernel.muster.hire_refusal(company)):
-			catalog += "Company for %s: %s, %s\n" % [Companies.HIRE, company, Words.text(kernel.names, Companies.offers(data)[data.companies.keys().find(company)].label)]
-	var roads := kernel.land.road_offers()
-	if not roads.is_empty():
-		catalog += "Provinces for BUILD_ECONOMIC, project road (code: name, price from the ruler's own purse, gold a month it brings):\n"
-		for road in roads:
-			catalog += "  %s: %s, %d, %d\n" % [road.province, data.provinces[road.province].label, road.price, road.gain]
-	for seat: String in data.seats:
-		var asked := kernel.court.candidates_for(seat)
-		if not asked.is_empty():
-			catalog += "Candidates for %s, seat %s: %s\n" % [CouncilSeats.RECRUIT, seat, ", ".join(PackedStringArray(asked))]
+	for line in kernel.orders.choices():
+		catalog += line.text + ("" if Msg.is_ok(line.worded) else Words.text(kernel.names, line.worded)) + "\n"
 	return catalog
 
 ## The model's language (I18N.md §6): its narrative and reasons
