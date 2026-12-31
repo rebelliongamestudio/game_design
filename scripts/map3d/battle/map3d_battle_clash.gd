@@ -96,12 +96,10 @@ static func lay_out(ctx: Map3DContext, piece: Map3DPiece, foe: Map3DPiece, ride:
 	return true
 
 
-## `rider` is out of the clash: nothing bends him any more, and one who had fallen is seen again.
+## `rider` is out of the clash: nothing bends him any more, and one who had fallen is in his place.
 static func let_go(rider: Map3DPiece.Rider) -> void:
-	if rider.fresh != null:
-		Map3DCourierRide.fade(rider.man.build.node, 1.0)
-		if not rider.man.figure.dead:
-			rider.fresh.stand(INF, 1.0, rider.man.figure.at)
+	if rider.fresh != null and not rider.man.figure.dead:
+		rider.fresh.stand(INF, 1.0, rider.man.figure.at)
 	if not rider.man.build.anims.is_empty() and is_instance_valid(rider.man.build.anims[0]):
 		Map3DFlungRider.bend(rider.man.build.anims[0], Vector2.ZERO)
 
@@ -300,8 +298,8 @@ static func step(piece: Map3DPiece, rider: Map3DPiece.Rider, k: float, slot: int
 	return true
 
 
-## `rider`, fallen, at the ride's second: his horse's way carries him on a little, he goes down and lies, and is gone
-## before another comes up into his place.
+## `rider`, fallen, at the ride's second: his horse's way carries him on a little, he goes down and lies until
+## another comes up into his place.
 static func __lies(piece: Map3DPiece, rider: Map3DPiece.Rider, anim: AnimationPlayer, speed: int) -> bool:
 	var ride := piece.battle.ride
 	var since := ride.t - rider.falls_s
@@ -321,7 +319,6 @@ static func __lies(piece: Map3DPiece, rider: Map3DPiece.Rider, anim: AnimationPl
 			anim.pause()
 	if since < lasts:
 		anim.speed_scale = speed
-	Map3DCourierRide.fade(rider.man.build.node, clampf((rider.fresh.roads[0].times[0] - ride.t) / 0.25, 0.0, 1.0))
 	return since < maxf(lasts, slides) + 0.2
 
 
@@ -333,7 +330,6 @@ static func __stand(piece: Map3DPiece, rider: Map3DPiece.Rider, anim: AnimationP
 	Map3DClashJolts.forget(rider.jolts, ride.t)
 	if ride.t >= rider.falls_s:  # another, who comes up into the fallen man's place
 		rider.heel = Vector3.ZERO
-		Map3DCourierRide.fade(rider.man.build.node, 1.0)  # far behind his block: a man half seen shows his tint alone
 		var march := Map3DAnimator.clip_named(anim, "MARCH")
 		if march != "" and not __moves(piece, anim) and ride.t < rider.fresh.roads[0].times[0] + 0.5:
 			Map3DAnimator.play_at(anim, march, 0.0, 0.0)  # he is seen in the saddle from the first
