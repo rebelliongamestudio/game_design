@@ -1,7 +1,7 @@
 """Install build: the heavy cavalryman on the ARP armoured horse as THE cavalry piece.
 
 Source (git-ignored, read only): assets/3D/model_wip/blender_output/units/heavy_cavalryman/
-heavy_cavalryman_05_steel.blend, scene `cavalry` (the man `Knight_body` on ARP rig `rig`, the horse `Horse_armored` on ARP
+heavy_cavalryman_08_shield.blend, scene `cavalry` (the man `Knight_body` on ARP rig `rig`, the horse `Horse_armored` on ARP
 rig `horse_rig`, `Spear` on the man's `cc_weapon.r` socket and `Shield` on his `cc_shield`; every rider clip an action on
 `rig` with its horse action in act["horse"]). Headless, nothing saved:
 
