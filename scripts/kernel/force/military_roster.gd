@@ -238,6 +238,7 @@ static func _apply_transition(repo: DataRepository, state: GameState, event_id: 
 	PersonnelReceipt.file(state, event_id, request, moves)
 	for code in manned:
 		if not has_living(state, code):
+			NewsBus.post(repo, state, OrdersLapsed.of(code, Msg.make("army.task.nobody_left")))
 			NewsBus.post(repo, state, UnitEmptied.of(code))
 	return Answer.new()
 

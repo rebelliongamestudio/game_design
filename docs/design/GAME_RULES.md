@@ -137,7 +137,7 @@ An attack is a march after a foe the crown sees, carried and paid for like any m
 - **A new regiment is named** for its muster town and its arm. While another bears that name, whole or in its numbered parts, it is the 2nd, the 3rd and so on (`ArmySplit.free_label`).
 - **A levy pauses** while its regiment is away or in battle, or while the muster town is in other hands, and goes on afterwards. It does not wait for the regiment's commander: recruits join a regiment whose commander is dead, wounded or taken, and the next levy may bring a new one.
 - **A levy that cannot be finished ends by itself**, on the day its regiment is lost for good: it surrendered, for a captured regiment never comes back; it has nobody left; or the militia it was for stood down. The men go home to their province, the gear goes into the muster town's strategic stores at the price paid for it, the gold is not returned, and the marshal writes. Gear in a town the crown has lost is lost with it.
-- **A regiment with nobody left** may still be raised anew, under a new commander, in the town where it stands.
+- **A regiment with nobody left** is under no order from that day: its area task and its battle tasks end, its supply line closes (what it cost this month is still in the Marshal's report), and a courier on his way to it turns back; the king reads that the order never reached it. It may still be raised anew, under a new commander, in the town where it stands, and begins with none of these.
 
 ## Drill
 

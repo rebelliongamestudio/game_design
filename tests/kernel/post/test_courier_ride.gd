@@ -103,6 +103,23 @@ func test_an_older_order_arriving_late_is_set_aside() -> void:
 	assert_eq(ArmyRoute.order_of(repo, s, code), ArmySystem.ORDER_GARRISON, "the newer order stands")
 
 
+## Nobody is left in it to take the order: he turns back the next day he would ride, as for one that is gone.
+func test_an_emptied_regiment_never_has_the_order() -> void:
+	var s := SuiteData.campaign(repo, 7)
+	var code: String = ArmySystem.ordered(repo, s, s.force.regiments.keys()).filter(func(c: String) -> bool:
+		return s.force.military_rosters.has(c) and MilitaryRoster.has_living(s, c))[0]
+	_courier(s, 1, code, [[900000, 0, "road"]], CourierOrder.new("ARMY_GARRISON"))
+	assert_eq(_types(CourierArrivals.ride_day(repo, s)), [])
+	for id: String in UnitRoster.cohort_ids_of(s, code):
+		var gone := s.force.military_cohorts[id].clone()
+		gone.set_count("dead", gone.count_of("dead") + gone.fit + gone.wounded)
+		gone.set_count("fit", 0)
+		gone.set_count("wounded", 0)
+		s.force.put_cohort(id, gone)
+	assert_eq(_types(CourierArrivals.ride_day(repo, s)), [CourierRide.LOST])
+	assert_eq(s.post.couriers, [] as Array[Courier])
+
+
 func test_a_vanished_regiment_leaves_the_orders_undelivered() -> void:
 	var s := SuiteData.campaign(repo, 7)
 	_courier(s, 1, "no_such_regiment", [[10000, 0, "road"]], CourierOrder.new("ARMY_GARRISON"))

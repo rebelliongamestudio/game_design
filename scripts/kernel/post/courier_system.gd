@@ -251,10 +251,11 @@ static func in_order(state: GameState) -> Array[Courier]:
 	return list
 
 
-## Whether the unit he rides for is gone.
+## Whether the unit he rides for is gone, or nobody is left in it to take an order.
 static func lost_his_unit(repo: DataRepository, state: GameState, c: Courier) -> bool:
 	return c.chases() and (Units.row(repo, c.target, state) == null or Units.is_foe(state, c.target)
-		or Units.record_or_start(repo, state, c.target) == null)
+		or Units.record_or_start(repo, state, c.target) == null
+		or (state.force.military_rosters.has(c.target) and not MilitaryRoster.has_living(state, c.target)))
 
 
 ## Turns his road after whomever he rides to: the king, whose capital may be lost, or a column that has moved.
