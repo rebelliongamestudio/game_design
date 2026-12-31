@@ -430,10 +430,7 @@ func test_hush_money_cannot_buy_the_bond() -> void:
 ## Beats whose illustration is planned (event_art.csv, prompts.csv) but not yet
 ## rendered and installed: a local session renders them (ComfyUI) and installs
 ## them with install_map_art.py events, then takes them off this list.
-const PENDING_INSTALL: Array[String] = [
-	"c0_32s",
-	"c0_34v",
-	"c0_34va", "c0_34qa", "c0_34qs", "c0_34qh", "c0_34bm", "c0_34bl", "c0_34bx", "c0_34vn", "c0_35", "c0_35n", "c0_35s"]
+const PENDING_INSTALL: Array[String] = ["c0_32s"]
 
 ## Every beat has an illustration planned, and every plan points at a real
 ## entry of the art prompt library; the render itself is installed, or the
