@@ -28,7 +28,7 @@ const OWNERS: Dictionary[String, String] = {
 ## last takes the line with it.
 const STILL_WRITTEN: Dictionary[String, int] = {
 	"by_a_name": 1, "dest_x_m": 3, "dest_y_m": 3, "facing_deg": 2, "hold_after": 3, "march": 18, "order": 4, "order_id": 5,
-	"tie": 1, "x_m": 3, "y_m": 3,
+	"x_m": 3, "y_m": 3,
 }
 
 ## The classes of the record's parts -> the field the part stands under.

@@ -183,10 +183,9 @@ static func step_day(repo: DataRepository, state: GameState) -> void:
 		if mode == EnemyHost.MODE_ADVANCE and record.target_id != "" and not record.is_weak():
 			var next := _arrival_mode(repo, state, code)
 			if next == __ARRIVAL_RETHINK:
-				# another host already besieges it: drop it, choose again, and
-				# stand aside today so no column of it fights the town alone
+				# another host already besieges it: drop it, halt and choose again
 				record.choose_again()
-				__stand_aside(repo, state, code)
+				__halt(repo, state, code)
 			elif next == _ARRIVAL_LOST:
 				# the crown no longer holds it: choose again today (think_day
 				# runs after step_day); home only if nothing else is worth it
@@ -213,7 +212,7 @@ static func arrival_substep(repo: DataRepository, state: GameState, march_entrie
 			var next := _arrival_mode(repo, state, code)
 			if next == __ARRIVAL_RETHINK:
 				record.choose_again()
-				__stand_aside(repo, state, code)
+				__halt(repo, state, code)
 			elif next == _ARRIVAL_LOST:
 				record.choose_again()
 			elif next != "":
@@ -483,8 +482,7 @@ static func __truce_holds(state: GameState, host_code: String) -> bool:
 ## Halts every live column of the host that is in no battle where it stands
 ## (order garrison, destination its own place), but those that are `away` on orders of their own.
 static func __halt(repo: DataRepository, state: GameState, host_code: String,
-		away: Dictionary[String, Vector2i] = {}) -> Array[String]:
-	var halted: Array[String] = []
+		away: Dictionary[String, Vector2i] = {}) -> void:
 	for c: String in ArmySystem.live_regiments(repo, state, host_code):
 		if Battle.of(state, c) != null or state.force.foes[c].tie.disengaging == 1 or away.has(c):
 			continue
@@ -492,16 +490,6 @@ static func __halt(repo: DataRepository, state: GameState, host_code: String,
 		e.order = ArmySystem.ORDER_GARRISON
 		e.dest_x_m = e.x_m
 		e.dest_y_m = e.y_m
-		halted.append(c)
-	return halted
-
-
-## The host halts (__halt), out of contact for the rest of today (`disengaged_until` = today, the pause's last day,
-## never shortening a longer pause): one that found its town besieged by another stands aside while it chooses again.
-static func __stand_aside(repo: DataRepository, state: GameState, host_code: String) -> void:
-	for c in __halt(repo, state, host_code):
-		var tie := Regiment.edit_of(state, c).tie
-		tie.disengaged_until = maxi(tie.disengaged_until, state.absolute_day())
 
 
 ## True when a non-reserve host other than `host_code` sits in SIEGE at `town`.
