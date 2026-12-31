@@ -386,15 +386,7 @@ func _load(dir: String) -> bool:
 	balance = DataCsv.load_balance(dir, DataCsv.balance_folders(dir, false))
 	if balance.is_empty():
 		return false
-	if not DataLoad.court_and_story(self, dir):
-		return false
-	if not DataLoad.goods_and_ground(self, dir):
-		return false
-	if not DataLoad.laws_and_ledger(self, dir):
-		return false
-	if not DataLoad.intel_and_battle(self, dir):
-		return false
-	if not DataLoad.army_and_world(self, dir):
+	if not DataLoad.load_into(self, dir):
 		return false
 	if not __read_mirrored_tables(dir) or not key_words(false):
 		return false
