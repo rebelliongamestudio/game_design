@@ -1,0 +1,84 @@
+"""The mail soldier on every clip, measured against the infantry. `pose.py`'s two men, frame by frame:
+
+  python3 tools/units3d/mail_soldier/measure.py RIG_IN.npz RIG_OUT.npz INFANTRY.glb [STEP]
+Per clip, in millimetres: how far one layer comes out through the one over it (the third deepest
+point of the worst frame),
+the lowest point under the ground beside the infantry's, how far a planted sole slides beside the infantry's, and how
+the hands lie on the grips.
+"""
+import sys
+
+import numpy as np
+
+from pose import Men
+
+# (what lies under, what lies over it)
+LAYERS = [("hose", "skirt"), ("hose", "hem"), ("hem", "skirt"), ("sleeve_l", "vambrace_l"), ("sleeve_r", "vambrace_r"),
+          ("hand_l", "vambrace_l"), ("hand_r", "vambrace_r"), ("hose_l", "greave_l"), ("hose_r", "greave_r"),
+          ("hose_l", "knee_l"), ("hose_r", "knee_r"), ("shoe_l", "greave_l"), ("shoe_r", "greave_r"), ("mantle", "jacket"),
+          ("sleeve", "jacket")]
+
+
+def normals(v, f):
+    t = v[f]
+    n = np.cross(t[:, 1] - t[:, 0], t[:, 2] - t[:, 0])
+    return n / np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-12)
+
+
+def covers(v, under, f_under, f_over, reach=0.045):
+    """The spot of the layer above that lies over each point of the layer below, straight out from it, with him standing:
+    (points, their three corners, the corners' shares). A point with nothing above it is left out."""
+    n = np.zeros_like(v)
+    np.add.at(n, f_under, np.repeat(normals(v, f_under)[:, None], 3, axis=1))
+    n = n[under] / np.maximum(np.linalg.norm(n[under], axis=1, keepdims=True), 1e-12)
+    a, e1, e2 = v[f_over[:, 0]], v[f_over[:, 1]] - v[f_over[:, 0]], v[f_over[:, 2]] - v[f_over[:, 0]]
+    out = [[], [], []]
+    for i, d in zip(under, n):
+        h = np.cross(d, e2)
+        det = np.einsum("ij,ij->i", e1, h)
+        ok = det < -1e-14                                       # seen from inside: the face looks away
+        det = np.where(ok, det, 1)
+        s = v[i] - a
+        q = np.cross(s, e1)
+        x, y, t = np.einsum("ij,ij->i", s, h) / det, q @ d / det, np.einsum("ij,ij->i", e2, q) / det
+        ok &= (x >= 0) & (y >= 0) & (x + y <= 1) & (t > 0) & (t < reach)
+        if ok.any():
+            k = np.where(ok, t, 9).argmin()
+            out[0].append(i), out[1].append(f_over[k]), out[2].append((1 - x[k] - y[k], x[k], y[k]))
+    return [np.array(x) for x in out]
+
+
+def through(v, pair):
+    """How far each point stands out of the spot that covered it."""
+    under, corners, share = pair
+    return np.einsum("ij,ij->i", v[under] - np.einsum("ij,ijk->ik", share, v[corners]), normals(v, corners))
+
+
+def main(src, rig, glb, step=3):
+    m = Men(src, rig, glb)
+    pairs = [covers(m.laid, m.of(a), m.faces(a), m.faces(b)) for a, b in LAYERS]
+    total = np.zeros(len(LAYERS))
+    head = ["%s>%s" % (a.replace("sleeve", "slv").replace("vambrace", "vmb").replace("greave", "grv"), b.replace("vambrace", "vmb").replace("greave", "grv")) for a, b in LAYERS]
+    print("clip".ljust(20), "frames", " ".join(h[:9].rjust(9) for h in head), "| ground his/inf | slide his/inf")
+    for clip in m.clips:
+        world = m.worlds(clip)
+        deep = np.zeros(len(LAYERS))
+        low, sole = [], []
+        for k in range(len(world)):
+            if k % step:
+                continue
+            mine, theirs = m.mail(world[k]), m.infantry(world[k])
+            low.append((mine[:, 2].min(), theirs[m.inf_body, 2].min()))
+            for j, pair in enumerate(pairs):
+                if len(pair[0]):
+                    deep[j] = max(deep[j], np.sort(through(mine, pair))[-3:].min())
+        total = np.maximum(total, deep)
+        slide = m.slide(world)
+        low = np.array(low).min(0) * 1000
+        print(clip.ljust(20), str(len(world)).rjust(6), " ".join(("%.0f" % (1000 * d)).rjust(9) for d in deep),
+              "| %5.0f %5.0f | %5.0f %5.0f" % (*low, *slide))
+    print("worst".ljust(27), " ".join(("%.0f" % (1000 * d)).rjust(9) for d in total))
+
+
+if __name__ == "__main__":
+    main(*sys.argv[1:4], *(int(x) for x in sys.argv[4:5]))

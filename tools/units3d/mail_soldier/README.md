@@ -8,7 +8,7 @@ Work files (git-ignored): `assets/3D/model_wip/blender_output/units/mail_soldier
 
 ## The steps
 
-Each is run in the Blender that holds the work file, but for `maps.py`, which is run outside it.
+`trim.py` to `join.py` (but for `maps.py`) and `scene.py` are run in the Blender that holds the work file, the rest outside it.
 
 | Step | What it does |
 | --- | --- |
@@ -18,6 +18,22 @@ Each is run in the Blender that holds the work file, but for `maps.py`, which is
 | `bake.py` | colour and relief from the import, each part from its own, and the shadow in the folds |
 | `maps.py` | the finished maps: metal and roughness by what a part is made of, evened colour, the masks of mail and tunic |
 | `join.py` | one mesh `Mail_body`, one material; the face attribute `part` says which part a face is |
+| `scene.py`, `rig.py` | he is set on the infantry's rig: his joints moved to where that skeleton has them, and what each vertex follows |
+| `export.py` | the game's `.glb`: the infantry's own file, skeleton and 37 clips byte for byte, with his body in it |
+| `measure.py`, `pose.py`, `side_by_side.gd` | the check: layers, ground and soles in every clip beside the infantry's, and the pictures of both for a film |
+
+`glb.py` reads a `.glb` for the last four. How each is run stands in its head.
+
+## The rig
+
+- The skeleton is the infantry's and does not move; the body moves onto it. He keeps 8 mm more at each knee and 14 mm at
+  each ankle, since greaves and shoes are thicker than the infantry's boots; the heel is rounded as the infantry's is.
+- A plate follows one bone as a whole: the forearm plate the roll of the hand, the greave the shin. Twist lies where it is
+  not seen: the arm's under the armhole, the forearm's inside its plate, the thigh's under the hem.
+- Skirt, hem and the top of the hose go over to the thighs by one rule of height, so none comes through another.
+- The game's rest pose is the guard (`GARRISON`'s first frame), as the infantry's. Each vertex lies there where it comes
+  nearest, over all clips, to being bent once from the straight pose.
+- The file has no sword and no shield; the sockets `cc_weapon.r` and `cc_weapon.l` are the infantry's.
 
 ## What differs from the import
 

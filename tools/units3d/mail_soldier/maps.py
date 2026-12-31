@@ -147,6 +147,11 @@ def main(folder):
             c = even * detail ** 0.8 * (1 + 0.04 * bn)[..., None]
         elif kind == "skin":
             c = b
+            if name.startswith("hand"):                          # the import's thumbs are red at the tip
+                red = b[..., 0] / np.maximum(b[..., 1:].mean(-1), 0.02)
+                calm = np.median(red[m & ok])
+                c = b.copy()
+                c[..., 1:] *= np.clip(cv2.GaussianBlur(red.astype(np.float32), (0, 0), 4) / (1.08 * calm), 1, 1.8)[..., None]
             if name == "face":                                   # the import painted the bar's steel on the nose
                 tone = np.median(b[ok & (b[..., 0] > 1.25 * b[..., 2])], 0)
                 cold = np.clip((b[..., 2] / np.maximum(b[..., 0], 0.02) - 0.74) / 0.12, 0, 1) * (np.abs(where[box][..., 0]) < 0.03)
