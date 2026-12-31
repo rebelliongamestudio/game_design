@@ -49,7 +49,7 @@ class WarTold extends StateRecord:
 
 var cooldowns: Dictionary[String, int] = {}  ## event -> the month until which it stays away
 var once: Array[String] = []  ## the events that come once and have come
-var pity := 0  ## the months since the last event
+var pity := 0  ## the months since the last event of the random pool
 var scheduled: Array[Beat] = []  ## in the order they were laid
 var flags: Array[String] = []  ## the facts the story has set down
 var last_action_tick: Dictionary[String, int] = {}  ## order (or law) -> the month it was last given

@@ -174,7 +174,7 @@ The rules are in `ECONOMY_SYSTEM.md`. A faction lives on its houses' money and m
 
 Full design in `game_story/RANDOM_EVENTS.md`.
 
-- **EV-1** Data-driven pool (the ambient events in `data/story/events.csv` + `data/story/event_choices.csv`). Per-tick roll on the seeded RNG: 35% base chance, max one event per tick, a pity timer that forces one after 3 quiet months (`event_base_chance` / `event_pity_ticks` in `data/story/balance.csv`), weight-sampled from the eligible set (triggers, cooldowns, `once` flags). Chapter-chain events (EC-1) take roll priority.
+- **EV-1** Data-driven pool (the ambient events in `data/story/events.csv` + `data/story/event_choices.csv`). Per-tick roll on the seeded RNG: 35% base chance, max one event per tick, a pity timer that forces one in the first month without a scene of the story once 3 months have passed since the last (`event_base_chance` / `event_pity_ticks` in `data/story/balance.csv`), weight-sampled from the eligible set (triggers, cooldowns, `once` flags). Chapter-chain events (EC-1) take roll priority.
 - **EV-2** Choices are buttons bundling concrete kernel effects; every choice carries an ideology signature so minister reactions flow through the opinion-drift math with reason strings.
 - **EV-3** Fairness rule: no single event may cripple a campaign; severe outcomes only arrive at the end of a visible, chosen-into chain. Trait-gated options are shown/hidden deterministically — never hidden dice.
 - **EV-4** Event scene prose is **authored, never model-written** (`StorySource` reads `game_story/RANDOM_EVENTS.md` verbatim); events therefore cost no API calls to present.

@@ -77,7 +77,7 @@ A tick is a month. The chapter is 36 months; a war with the Duke still being fou
 - **The chapter closes** when all three arcs have ended (C0-40), and the reign plays on. A king who has lost the crown has no close: the chapter ends with his deposition (C0-35).
 - **The crown can be lost only in Act III**: the faction reaches conspiracy no earlier than month 25.
 - **One beat of the chain a month.** A due beat of the war (`war_*`), of a faction or of an ended arc opens in the same council, after the chain's is answered. A war beat never waits for an empty month: news of a fallen town that comes after the ending is worse than two scenes in one month.
-- **Empty months** belong to the random pool and to the player's own work on the map: a month with a beat of the chapter rolls no ambient event. Act I leaves few of them, Acts II and III about half.
+- **Empty months** belong to the random pool and to the player's own work on the map: a month with a beat of the chapter rolls no ambient event, but counts toward the next one (`event_pity_ticks`), so an act is not silent for long. Act I leaves few of them, Acts II and III about half.
 
 ## 3. Act I
 
