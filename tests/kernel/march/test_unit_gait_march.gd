@@ -131,7 +131,7 @@ func test_json_mid_day_equals_straight_through() -> void:
 	_substeps(straight.repo, straight.state, 3, 10)
 	_substeps(straight.repo, restored, 3, 10)
 	for key: String in ["x_m", "supplies", "run_supply_rem", "gait"]:
-		assert_eq(restored.regiments[straight.code].to_dict().get(key), straight.state.force.regiments[straight.code].to_dict().get(key), key)
+		assert_eq(restored.force.regiments[straight.code].to_dict().get(key), straight.state.force.regiments[straight.code].to_dict().get(key), key)
 
 func test_supplies_at_the_base_walk_and_pay_nothing() -> void:
 	var f := _context_fixture("withdrawal", 10, 50, 100)

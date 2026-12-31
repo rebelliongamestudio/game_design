@@ -447,7 +447,7 @@ func test_same_save_same_target() -> void:
 	EnemyAi._think_day(repo, a)
 	EnemyAi._think_day(repo, b)
 	assert_eq(StateRecord.save_table(a.force.hosts), StateRecord.save_table(b.force.hosts))
-	assert_eq(StateRecord.save_table(a.foes), StateRecord.save_table(b.force.foes))
+	assert_eq(StateRecord.save_table(a.force.foes), StateRecord.save_table(b.force.foes))
 	assert_eq(a.rng.to_dict(), rng_before, "no random number is drawn")
 
 
@@ -977,9 +977,9 @@ func test_the_minds_are_deterministic() -> void:
 	assert_eq(JSON.stringify(a.to_dict()), JSON.stringify(b.to_dict()), "same save, same days, same state")
 	assert_eq(a.rng.to_dict(), rng_before, "GameState.rng untouched")
 	var moved := false
-	for c: Variant in a.foes:
-		var h := String(a.foes[c].host)
-		if Vector2i(int(a.foes[c].x_m), int(a.foes[c].y_m)) != _home(h):
+	for c: Variant in a.force.foes:
+		var h := String(a.force.foes[c].host)
+		if Vector2i(int(a.force.foes[c].x_m), int(a.force.foes[c].y_m)) != _home(h):
 			moved = true
 	assert_true(moved, "the hosts did something")
 	for h: String in EnemyHost.host_codes(a):
