@@ -659,6 +659,9 @@ func __month_wealth(state: GameState, share: int) -> void:
 
 
 func __month_goods(state: GameState, r: TickReport) -> void:
+	# The provinces' markets first: they take the rent the month paid, before the buildings' inputs set which stand
+	# idle, which moves it. They move nothing else.
+	ProvinceMarkets.settle_month(data, state, __besieged_seats(state))
 	# Buildings eat: with this month's goods in, the lord's input buildings buy
 	# next month's inputs, or stand idle. The province key and
 	# the realm signature carry the idle buildings, so only a
@@ -685,6 +688,16 @@ func __month_goods(state: GameState, r: TickReport) -> void:
 	for line in MarketSystem.settle_month(data, state):
 		_apply(r, state, line.metric, line.delta, line.reason)
 	GoodsFactor.settle_month(data, state)
+
+
+## The seats of the realm's provinces that are under siege, by either side: no goods go to or from them.
+func __besieged_seats(state: GameState) -> Array[String]:
+	var out: Array[String] = []
+	for code: String in state.land.provinces_of(data.resolve_realm("player_realm")):
+		var seat := state.land.seat_of(code)
+		if seat != "" and TownPasses.is_besieged(data, state, seat):
+			out.append(seat)
+	return out
 
 
 func __month_towns(state: GameState) -> void:

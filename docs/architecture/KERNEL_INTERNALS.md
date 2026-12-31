@@ -475,7 +475,7 @@ where every courier has arrived (`LawDecrees.arrive_everywhere`), then on the st
 moves a figure of the month belongs in `LawAhead`'s month too.
 
 The month is settled in the order of `TickEngine.__month_pieces`, whose comments say why each
-stands where it does: income, dues and loans; what buildings and workshops use and make, tolls;
+stands where it does: income, dues and loans; the provinces' markets; what buildings and workshops use and make, tolls;
 the towns' wealth and stores; the army's pay and recovery; the houses and the realms abroad;
 laws and development; supply; then people, factions and the chapter's stories, and last what
 worries the council. Each change of a figure carries its reason in the `TickReport`.

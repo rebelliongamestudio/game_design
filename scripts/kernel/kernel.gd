@@ -36,6 +36,8 @@ var units: UnitAnswers
 var names: NameAnswers
 ## ... about the land, its month and its realm, its laws, what it learns, and the crown's sieges.
 var land: LandAnswers
+## ... about the markets of the provinces.
+var market: MarketAnswers
 var realm: RealmAnswers
 var laws: LawAnswers
 var learning: LearningAnswers
@@ -142,6 +144,7 @@ func _init(repo: DataRepository) -> void:
 	units = UnitAnswers.new(data, __state_now, __revision_now, sight)
 	names = NameAnswers.new(data, __state_now)
 	land = LandAnswers.new(data, __state_now)
+	market = MarketAnswers.new(data, __state_now)
 	realm = RealmAnswers.new(data, __state_now)
 	laws = LawAnswers.new(data, __state_now)
 	learning = LearningAnswers.new(data, __state_now)

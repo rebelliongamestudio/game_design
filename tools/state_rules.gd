@@ -11,7 +11,8 @@ extends RefCounted
 static func broken(repo: DataRepository, state: GameState, settled := true) -> Array[String]:
 	var out: Array[String] = []
 	for rules: Callable in [__cohorts, __rosters, __prisoners, __population, __units, __battles, __orders,
-			__seats, __groups, __supplies, __sieges, __riders, __houses, __loans, __manors, __court, __factions, __revolt, __numbers]:
+			__seats, __groups, __supplies, __sieges, __riders, __houses, __loans, __manors, __markets, __court, __factions, __revolt,
+			__numbers]:
 		rules.call(repo, state, out)
 	if settled:
 		__filled(repo, state, out)
@@ -379,6 +380,16 @@ static func __manors(repo: DataRepository, state: GameState, out: Array[String])
 			last[cell] = line.to
 	for cell: int in last:
 		__want(out, MapManors.owner_of(repo, state, cell) == last[cell], "manor %d is %s's, and last went to %s" % [cell, MapManors.owner_of(repo, state, cell), last[cell]])
+
+
+## A market is a province's, and no stock in it is below nothing. Which provinces have one follows the realm at the
+## month's turn alone (ProvinceMarkets).
+static func __markets(repo: DataRepository, state: GameState, out: Array[String]) -> void:
+	for code: String in state.market.provinces:
+		var market := state.market.provinces[code]
+		__want(out, repo.provinces.has(code), "%s has a market and is no province" % code)
+		for pool: String in GoodWorth.POOLS:
+			__want(out, market.stock(pool) >= 0, "%s has %d units of %s goods in its market" % [code, market.stock(pool), pool])
 
 
 static func __court(repo: DataRepository, state: GameState, out: Array[String]) -> void:

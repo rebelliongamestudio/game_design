@@ -7,7 +7,9 @@ extends RefCounted
 ##
 ## A number is named by a path. Those of data/realm/world_schema.csv keep its paths (WorldLedger); the
 ## others are `development.<realm>.<axis>`, `house.<family>.purse|memory`,
-## `regiment.<code>.morale|training|supplies|men` and `law.<code>`.
+## `regiment.<code>.morale|training|supplies|men`, `law.<code>` and, for a province that has a market,
+## `market.<province>.civil_stock|strategic_stock|civil_price|strategic_price`: a stock in units, a price per mille of
+## the base price.
 
 const REALM := "realm"
 const PROVINCE := "province"
@@ -19,11 +21,13 @@ const LAW := "law"
 const KINDS: Array[String] = [REALM, PROVINCE, HOUSE, REGIMENT, PERSON, LAW]
 
 const __DEVELOPMENT := "development"
+const __MARKET := "market"
 ## The player's realm's own; another realm has its treasury alone.
 const __METRICS: Array[String] = ["treasury", "grain", "strategic", "lord_gold", "lord_civil", "lord_strategic",
 	"unrest", "legitimacy", "church_opinion", "peasant_contentment"]
 const __ATTRIBUTES: Array[String] = ["health", "wealth", "prestige", "influence"]
 const __PURSE_MOST := 100000000
+const __STOCK_MONTHS_MOST := 100   ## a market's stock, in months of the province's need
 
 
 ## One number as it stands, and between what it may be set.
@@ -85,7 +89,9 @@ static func figures(repo: DataRepository, state: GameState, kind: String, code: 
 		REALM:
 			return __of_realm(repo, state, code)
 		PROVINCE:
-			return __in_schema(repo, state, [WorldField.people_path(code, "urban_population"), WorldField.people_path(code, "rural_population")])
+			var out := __in_schema(repo, state, [WorldField.people_path(code, "urban_population"), WorldField.people_path(code, "rural_population")])
+			out.append_array(__of_market(repo, state, code))
+			return out
 		HOUSE:
 			return __of_house(state, code)
 		REGIMENT:
@@ -113,6 +119,8 @@ static func figure_at(repo: DataRepository, state: GameState, path: String) -> F
 				asked = figures(repo, state, PROVINCE if parts[1] == "provinces" else REALM, parts[2])
 		__DEVELOPMENT:
 			asked = __of_realm(repo, state, parts[1])
+		__MARKET:
+			asked = __of_market(repo, state, parts[1])
 		HOUSE, REGIMENT, LAW:
 			asked = figures(repo, state, parts[0], path.get_slice(WorldField.SEP, 1))
 	for figure in asked:
@@ -143,6 +151,8 @@ static func set_to(repo: DataRepository, state: GameState, path: String, value: 
 			__set_house(repo, state, parts[1], parts[2], int(to - figure.now), why)
 		REGIMENT:
 			return __set_regiment(repo, state, parts[1], parts[2], int(to), why)
+		__MARKET:
+			__set_market(state, parts[1], parts[2], int(to))
 		_:
 			return WorldLedger.apply(repo, state, path, to - figure.now, why, "dev", false, MilitaryCohort.held_at(repo, state, path)).refused
 	return Msg.ok()
@@ -160,6 +170,24 @@ static func __of_realm(repo: DataRepository, state: GameState, code: String) -> 
 		for axis: String in DevelopmentTier.AXES:
 			out.append(Figure.of("%s.%s.%s" % [__DEVELOPMENT, code, axis], Msg.make("dev.number.axis", {"dev_axis": axis}),
 				DevelopmentSystem.score(state, code, axis), 0, DevelopmentTier.SCORE_MAX))
+	return out
+
+
+## A market's two stocks, each up to what lies there if that is more, and its two prices, within what a market asks.
+static func __of_market(repo: DataRepository, state: GameState, code: String) -> Array[Figure]:
+	var market: ProvinceMarket = state.market.provinces.get(code)
+	if market == null:
+		return []
+	var out: Array[Figure] = []
+	var path := "%s.%s." % [__MARKET, code]
+	var people := RealmEconomy.people_of(repo, state, code)
+	for pool: String in GoodWorth.POOLS:
+		var stock := market.stock(pool)
+		out.append(Figure.of(path + pool + "_stock", Msg.make("dev.number.market_stock", {"pool": pool}), stock, 0,
+			maxi(__STOCK_MONTHS_MOST * MarketPrice.need(repo, people, pool), stock)))
+	for pool: String in GoodWorth.POOLS:
+		out.append(Figure.of(path + pool + "_price", Msg.make("dev.number.market_price", {"pool": pool}), market.price(pool),
+			repo.bal("market_price_floor"), repo.bal("market_price_ceiling")))
 	return out
 
 
@@ -235,6 +263,16 @@ static func __set_house(repo: DataRepository, state: GameState, family: String, 
 		return
 	HouseBook.edit_of(state, family).purse += delta
 	HouseContract.log_line(repo, state, family, HouseBook.AID, delta, why)
+
+
+## `name` is `<pool>_stock` or `<pool>_price`.
+static func __set_market(state: GameState, code: String, name: String, to: int) -> void:
+	var market := state.market.market_to_write(code)
+	var pool := name.get_slice("_", 0)
+	if name.ends_with("_stock"):
+		market.set_stock(pool, to)
+	else:
+		market.set_price(pool, to)
 
 
 static func __set_regiment(repo: DataRepository, state: GameState, code: String, name: String, to: int, why: Dictionary) -> Dictionary:

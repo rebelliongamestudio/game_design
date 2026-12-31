@@ -20322,6 +20322,12 @@ msgstr "{dev_axis}"
 msgid "dev.number.law"
 msgstr "全国通行"
 
+msgid "dev.number.market_price"
+msgstr "{pool}物资价格（1000 为基价）"
+
+msgid "dev.number.market_stock"
+msgstr "市场里的{pool}物资"
+
 msgid "dev.number.memory"
 msgstr "对王室记着的恩怨"
 
