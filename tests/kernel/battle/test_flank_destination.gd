@@ -244,7 +244,7 @@ func test_failed_round_keeps_its_flank_through_a_change_of_line_and_json_retry()
 	var pending: Dictionary = f.battle.pending_round.to_dict()
 	assert_eq(pending.pairs[0].att_flank, [flanker])
 	var draw: Dictionary = f.state.rng.to_dict()
-	var cell: Dictionary = f.battle.ground.cells[flanker].duplicate()
+	var cell: Battle.Cell = f.battle.ground.cells[flanker]
 	BattleLines._release(f.battle, flanker)
 	assert_true(BattleSystem._fight(f.repo, f.state, f.battle, []).has("error"))
 	assert_eq(f.battle.pending_round.to_dict(), pending, "a change of the line cannot rewrite an uncommitted round")
