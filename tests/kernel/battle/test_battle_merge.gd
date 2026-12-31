@@ -117,8 +117,8 @@ func test_records_migrate_without_loss_or_doubling() -> void:
 		f.b2.happenings.event_checks)
 	f.b2.happenings.event_reinforcements_consumed.assign([f.p2])
 	f.b1.happenings.event_reinforcements_consumed.assign([f.p2])
-	f.b2.flight.withdrawal_costs = [{"code": f.f2, "morale": -1}]
-	f.b2.ground.reserves = {f.f2: {"since_day": 3, "reason": "r"}}
+	StateRecord.load_list([{"code": f.f2, "morale": -1}], f.b2.flight.withdrawal_costs)
+	StateRecord.load_table({f.f2: {"since_day": 3, "reason": "r"}}, f.b2.ground.reserves)
 	f.b2.flight.broken = {f.f2: 36}
 	BattleMerge.day(f.repo, f.state)
 	var s: Battle = f.state.battle.battles[0]
@@ -168,7 +168,7 @@ func test_merged_side_of_eight_waits_and_comes_in() -> void:
 	assert_eq(BattleMerge.day(f.repo, f.state).size(), 1)
 	var s: Battle = f.state.battle.battles[0]
 	assert_eq(s.def.units.size(), 8)
-	var waiting: Array = s.def.units.filter(func(code: String) -> bool: return BattleLines.cell_of(s, code).is_empty())
+	var waiting: Array = s.def.units.filter(func(code: String) -> bool: return BattleLines.cell_of(s, code) == null)
 	assert_eq(waiting.size(), 2)
 	f.state.day += 1
 	var stood := Units.at_m(f.repo, f.state, waiting[0])
@@ -178,24 +178,24 @@ func test_merged_side_of_eight_waits_and_comes_in() -> void:
 	assert_eq(BattleBreak._settle(f.repo, f.state, s), [f.p1] as Array[String])
 	f.state.day += 1
 	BattleDeployment.deploy_day(f.repo, f.state, s)
-	var still: Array = waiting.filter(func(code: String) -> bool: return BattleLines.cell_of(s, code).is_empty())
+	var still: Array = waiting.filter(func(code: String) -> bool: return BattleLines.cell_of(s, code) == null)
 	assert_eq(still.size(), 1, "one has come in")
-	assert_eq(BattleLines.cell_of(s, f.p1), {})
+	assert_null(BattleLines.cell_of(s, f.p1))
 	assert_ne(BattleLines.holder(s, "def", BattleCells.FRONT, 0), "", "the broken unit's place is relieved")
 
 
 func test_merge_keeps_the_survivors_cells() -> void:
 	var f := _fixture()
-	var held: Dictionary = f.b1.ground.cells.duplicate(true)
+	var held := StateRecord.save_table(f.b1.ground.cells)
 	assert_eq(held.size(), 2)
 	var ground := [f.b1.spot.place_x_m, f.b1.spot.place_y_m, f.b1.ground.deployment_axis_deg]
 	BattleMerge.day(f.repo, f.state)
 	var s: Battle = f.state.battle.battles[0]
 	for code: String in held:
-		assert_eq(s.ground.cells[code], held[code])
+		assert_eq(s.ground.cells[code].to_dict(), held[code])
 	assert_eq([s.spot.place_x_m, s.spot.place_y_m, s.ground.deployment_axis_deg], ground, "the line stands where it stood")
 	for code: String in [f.p2, f.f2]:
-		assert_eq(s.ground.cells[code], {"line": BattleCells.FRONT, "file": -1}, "the absorbed take the next file")
+		assert_eq(s.ground.cells[code].to_dict(), {"line": BattleCells.FRONT, "file": -1}, "the absorbed take the next file")
 
 
 func test_the_lines_of_a_merged_battle_are_closed_if_either_were() -> void:

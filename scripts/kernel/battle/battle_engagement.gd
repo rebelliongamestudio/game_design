@@ -84,7 +84,7 @@ static func __lines(repo: DataRepository, state: GameState, battle: Battle) -> A
 	var held: Array[String] = []
 	for side: String in Battle.SIDES:
 		for code: String in battle.side(side).units:
-			if BattleLines.cell_of(battle, code).is_empty() or not BattleDeployment._formed(battle, code) \
+			if BattleLines.cell_of(battle, code) == null or not BattleDeployment._formed(battle, code) \
 					or not stands(repo, state, battle, code) or _chases(repo, state, battle, code):
 				continue
 			ready.append(code)
@@ -105,7 +105,7 @@ static func __lines(repo: DataRepository, state: GameState, battle: Battle) -> A
 ## The fights of those of `targets`, units of `side`, whom a foe has reached.
 static func __struck(repo: DataRepository, state: GameState, battle: Battle, kind: String, side: String,
 		targets: Array) -> Array[LinePair]:
-	var strikes: Array[Dictionary] = []
+	var strikes: Array[BattleNews.Strike] = []
 	var shooters: Array[String] = []
 	var attacking: Array[String] = []
 	var there := targets.filter(func(code: String) -> bool:
@@ -120,7 +120,7 @@ static func __struck(repo: DataRepository, state: GameState, battle: Battle, kin
 			ranked.append([Units.at_m(repo, state, code).distance_squared_to(Units.at_m(repo, state, foe)), code, foe])
 	ranked.sort()
 	for row: Array in ranked:
-		strikes.append({"by": row[1], "on": row[2]})
+		strikes.append(BattleNews.Strike.of(row[1], row[2]))
 		if BattleLines.is_shooter(repo, state, row[1]):
 			shooters.append(row[1])
 	for code: String in battle.att.units + battle.def.units:

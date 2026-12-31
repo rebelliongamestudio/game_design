@@ -60,8 +60,8 @@ func test_blocked_ground_narrows_the_front() -> void:
 
 func test_ground_is_the_middle_between_them_in_the_open() -> void:
 	var found := BattleCells._ground(_repo, Vector2i(5000, 0), Vector2i.ZERO, GAP)
-	assert_eq(found, {"place": Vector2i(2500, 0), "axis_deg": 0, "files": [0, -1, 1] as Array[int]})
-	assert_eq(BattleCells._ground(_repo, Vector2i.ZERO, Vector2i.ZERO, GAP)["place"], Vector2i.ZERO)
+	assert_eq([found.place, found.axis_deg], [Vector2i(2500, 0), 0])
+	assert_eq(BattleCells._ground(_repo, Vector2i.ZERO, Vector2i.ZERO, GAP).place, Vector2i.ZERO)
 
 
 func test_ground_turns_the_line_beside_water() -> void:
@@ -75,10 +75,9 @@ func test_ground_turns_the_line_beside_water() -> void:
 	var straight := BattleCells._open_files(_repo, Vector2i(14500, 10500), Vector2.RIGHT, GAP)
 	assert_eq(straight, [0, -1] as Array[int], "the river closes the southern file")
 	var found := BattleCells._ground(_repo, att, def, GAP)
-	assert_gte((found["files"] as Array).size(), straight.size())
-	assert_eq(found["files"], BattleCells._open_files(_repo, found["place"],
-		MapCoords.facing_vector(int(found["axis_deg"])), GAP), "the files are those of the ground it names")
-	assert_eq(BattleCells._ground(_repo, att, def, GAP), found, "the same answer twice")
+	assert_gte(BattleCells._open_files(_repo, found.place, MapCoords.facing_vector(found.axis_deg), GAP).size(), straight.size())
+	var again := BattleCells._ground(_repo, att, def, GAP)
+	assert_eq([again.place, again.axis_deg], [found.place, found.axis_deg], "the same answer twice")
 
 
 func test_ground_with_no_open_file_still_gives_the_middle_one() -> void:
@@ -88,8 +87,7 @@ func test_ground_with_no_open_file_still_gives_the_middle_one() -> void:
 		sea.append(Vector2i(i % 30, i / 30))
 	_water(30, 30, sea)
 	var found := BattleCells._ground(_repo, Vector2i(17000, 10500), Vector2i(12000, 10500), GAP)
-	assert_eq(found["files"], [0] as Array[int])
-	assert_eq(found["place"], Vector2i(14500, 10500))
+	assert_eq(found.place, Vector2i(14500, 10500))
 
 
 func test_touch() -> void:

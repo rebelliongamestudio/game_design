@@ -329,7 +329,7 @@ func test_ranged_fire_waits_until_a_unit_has_formed() -> void:
 	_arm(f, bow, "archers")
 	_stand(f, bow, Vector2i(8000, 0))
 	assert_true(BattleContacts._join(f.repo, f.state, 9446, bow, "att"))
-	assert_eq(BattleLines.cell_of(f.battle, bow).get("line"), BattleCells.SECOND)
+	assert_eq(BattleLines.cell_of(f.battle, bow).line, BattleCells.SECOND)
 	for i: int in 3:
 		_day(f)
 	assert_eq(BattleEngagement.pairs(f.repo, f.state, f.battle)[0].att_shots, [bow] as Array[String], "formed: it shoots over its front")

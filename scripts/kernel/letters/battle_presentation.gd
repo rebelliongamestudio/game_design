@@ -285,8 +285,8 @@ static func __tactics_view(repo: DataRepository, state: GameState, battle_id: in
 			option.defence_permille = rule.defence_permille
 			option.flanked_permille = rule.flanked_permille
 			var edges := BattleTactics.edges(repo, option.tactic)
-			option.strong.assign(edges["strong"])
-			option.weak.assign(edges["weak"])
+			option.strong = edges.strong
+			option.weak = edges.weak
 			var faced := BattleLines.opposite(battle, code)
 			if option.tactic in BattleCharge.CHARGES and faced != "" and BattleCharge.into_spears(repo, state, code, faced):
 				option.warning = Msg.make("battle.tactic.into_spears",
@@ -295,8 +295,8 @@ static func __tactics_view(repo: DataRepository, state: GameState, battle_id: in
 		unit.code = code
 		unit.label = Units.label_of(repo, code, state, code)
 		unit.arm = BattleTacticUse.arm_of(repo, state, code)
-		unit.line = int(cell.get("line", -1))
-		unit.file = int(cell.get("file", 0))
+		unit.line = cell.line if cell != null else -1
+		unit.file = cell.file if cell != null else 0
 		unit.pick = BattleTacticChoice.pick(repo, state, battle, code)
 		unit.foes = BattleTacticChoice.foes_to_face(battle, code)
 		out.units.append(unit)
@@ -497,7 +497,7 @@ static func task_quote(repo: DataRepository, state: GameState, code: String, tas
 ## them as they go (BattlePursuit), `struck` with the men it may cost, {lo} to {hi}.
 static func retreat_text(repo: DataRepository, state: GameState, battle: Battle, codes: Array, free: String, struck: String) -> Dictionary:
 	var price := BattlePursuit.forecast(repo, state, battle, codes)
-	return Msg.make(free) if price["hi"] == 0 else Msg.make(struck, price)
+	return Msg.make(free) if price.most == 0 else Msg.make(struck, {"lo": price.least, "hi": price.most})
 
 
 ## What a side action does, a message ("" for a kind with no words): each figure is a per cent of

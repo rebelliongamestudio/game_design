@@ -317,16 +317,16 @@ func test_abandoned_food_has_single_source_and_collection_conserves_it() -> void
 func test_capture_revalidates_access_and_protected_withdrawal() -> void:
 	var f := _fixture()
 	_only(f, "ev_35")
-	f.battle.flight.abandoned_supplies = {"cache": {"unit": f.battle.def.units[0], "side": "def", "x_m": 0, "y_m": 0, "amount": 25, "reason": "Rear guard abandoned actual stores."}}
+	StateRecord.load_table({"cache": {"unit": f.battle.def.units[0], "side": "def", "x_m": 0, "y_m": 0, "amount": 25, "reason": "Rear guard abandoned actual stores."}}, f.battle.flight.abandoned_supplies)
 	Regiment.edit_of(f.state, f.code).x_m = 0
 	Regiment.edit_of(f.state, f.code).y_m = 0
 	var event: Dictionary = BattleEvents.offer(f.repo, f.state, 430).decision
 	f.battle.talk.parley = ParleyTerms.from_dict({"agreed": {"safe_withdrawal": {"policy": "protect"}}, "parties": Battle._members_of(f.battle).to_dict()})
 	assert_eq(BattleEvents.choose(f.repo, f.state, event.token, "collect").status, "invalid")
-	assert_eq(int(f.battle.flight.abandoned_supplies.cache.amount), 25)
+	assert_eq(f.battle.flight.abandoned_supplies["cache"].amount, 25)
 	# A lawful report/leave choice must remain available if seizure becomes barred.
 	assert_eq(BattleEvents.choose(f.repo, f.state, event.token, "leave").status, "accepted")
-	assert_eq(int(f.battle.flight.abandoned_supplies.cache.amount), 25)
+	assert_eq(f.battle.flight.abandoned_supplies["cache"].amount, 25)
 
 ## Each battle has its own letter and report, filed the day itself wherever the king is; what is
 ## written in them does not change after.
@@ -508,19 +508,19 @@ func test_tunnel_authorship_defines_material_reroute_and_declared_risk_boundary(
 func test_destroy_abandoned_food_respects_authored_amount_cap() -> void:
 	var f := _fixture()
 	_only(f, "ev_35")
-	f.battle.flight.abandoned_supplies = {"cache": {"unit": f.battle.def.units[0], "side": "def", "x_m": 0, "y_m": 0, "amount": 250, "reason": "The departing column abandoned its stores."}}
+	StateRecord.load_table({"cache": {"unit": f.battle.def.units[0], "side": "def", "x_m": 0, "y_m": 0, "amount": 250, "reason": "The departing column abandoned its stores."}}, f.battle.flight.abandoned_supplies)
 	Regiment.edit_of(f.state, f.code).x_m = 0
 	Regiment.edit_of(f.state, f.code).y_m = 0
 	var supplies: int = f.state.force.regiments[f.code].supplies
 	var event: Dictionary = BattleEvents.offer(f.repo, f.state, 430).decision
 	var result := BattleEvents.choose(f.repo, f.state, event.token, "destroy")
 	assert_eq(result.status, "accepted")
-	assert_eq(int(f.battle.flight.abandoned_supplies.cache.amount), 150, "250 cache - 100 authored destruction cap")
+	assert_eq(f.battle.flight.abandoned_supplies["cache"].amount, 150, "250 cache - 100 authored destruction cap")
 	assert_eq(int(result.receipt.effects[0].destroyed), 100)
 	assert_eq(int(result.receipt.effects[0].cache_delta), -100)
 	assert_eq(f.state.force.regiments[f.code].supplies, supplies, "Destruction credits no food")
 	assert_eq(BattleEvents.choose(f.repo, f.state, event.token, "destroy").status, "duplicate")
-	assert_eq(int(f.battle.flight.abandoned_supplies.cache.amount), 150)
+	assert_eq(f.battle.flight.abandoned_supplies["cache"].amount, 150)
 
 
 func test_noble_charge_cannot_resume_a_routed_line_and_fallback_preserves_retreat() -> void:

@@ -137,7 +137,7 @@ func test_protected_withdrawal_reserve_and_captured_cannot_trigger_fire() -> voi
 	f.b.def.order = Battle.Order.new("retreat")
 	assert_eq(BattleMerge.day(f.repo, f.state), [])
 	var reserve := _fixture()
-	reserve.a.ground.reserves = {reserve.p1: true}
+	reserve.a.ground.reserves[reserve.p1] = Battle.Reserve.new()
 	assert_eq(BattleMerge.day(reserve.repo, reserve.state), [])
 	var captured := _fixture()
 	Regiment.edit_of(captured.state, captured.f2).tie.captured = true

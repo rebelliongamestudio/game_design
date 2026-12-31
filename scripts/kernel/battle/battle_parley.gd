@@ -558,6 +558,10 @@ static func __fight(repo: DataRepository, state: GameState, battle: Battle, toke
 	__after(repo, state, battle, duel, winner, loser)
 
 
+## What becomes of the man on his unit's roster.
+const __FATE_OF_MEN := {"wounded": "wounded", "killed": "dead", "captured": "captured_current"}
+
+
 ## The fate acts on the loser's own named cohort; returns the fate that befell him: no
 ## quarter under the victor's law turns capture into death, and a story character is
 ## only ever wounded. `chosen`: the loser is the champion the player sent.
@@ -570,8 +574,7 @@ static func __fate(repo: DataRepository, state: GameState, battle: Battle, token
 	if fate == "unhorsed":
 		return fate
 	var reason := Msg.make("battle.reason.duel_fate", {"character": loser, "fate": fate})
-	var to := {"wounded": "wounded", "killed": "dead", "captured": "captured_current"}[fate] as String
-	var changes := __fall_changes(state, loser_code, to)
+	var changes := __fall_changes(state, loser_code, __FATE_OF_MEN[fate])
 	var houses := battle.book.family_changes.size()
 	if fate == "captured":
 		# the capture charges the house itself (BattleCaptives._take → FamilyLosses.consume)

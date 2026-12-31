@@ -298,9 +298,15 @@ class Formation:
 	var reason: Variant = ""
 	var order_id := 0
 
-	static func from_dict(d: Dictionary) -> Formation:
+	## The one a side has before any other.
+	static func first(p_current: String, p_reason: Variant) -> Formation:
 		var formation := Formation.new()
-		formation.read(d)
+		formation.current = p_current
+		formation.previous = p_current
+		formation.target = p_current
+		formation.last_progress_day = -1
+		formation.reason = p_reason
+		formation.order_id = -1
 		return formation
 
 
@@ -311,11 +317,6 @@ class Hint:
 	var unit := ""
 	var sure := 0
 	var tactic := ""
-
-	static func from_dict(d: Dictionary) -> Hint:
-		var hint := Hint.new()
-		hint.read(d)
-		return hint
 
 
 ## The point of the field, metres on the map.
@@ -337,7 +338,7 @@ class Ground:
 	extends StateRecord
 	@export_group(UNLESS_AT_REST)
 	## {unit: its cell}.
-	var cells: Dictionary = {}
+	var cells: Dictionary[String, Cell] = {}
 	var cells_version := 0
 	## {unit: the day it formed}.
 	var formed_day: Dictionary = {}
@@ -347,7 +348,33 @@ class Ground:
 	var standoff := false
 	## Degrees, 0 to 359; -1 before the sides were drawn up.
 	var deployment_axis_deg := -1
-	var reserves: Dictionary = {}
+	## {unit: since when and why it is held back}.
+	var reserves: Dictionary[String, Reserve] = {}
+
+
+## A place in the lines: BattleCells.FRONT or SECOND, and which file of it.
+class Cell:
+	extends StateRecord
+	var line := 0
+	var file := 0
+
+	func _init(p_line := 0, p_file := 0) -> void:
+		line = p_line
+		file = p_file
+
+	func same_as(other: Cell) -> bool:
+		return other != null and line == other.line and file == other.file
+
+
+## Why a unit is held back, and since which day.
+class Reserve:
+	extends StateRecord
+	var since_day := 0
+	var reason: Variant = ""
+
+	func _init(p_since_day := 0, p_reason: Variant = "") -> void:
+		since_day = p_since_day
+		reason = p_reason
 
 
 ## What units are told one by one, and what the crown's commander advises.
@@ -392,8 +419,28 @@ class Flight:
 	## {unit: true}.
 	var broken: Dictionary = {}
 	var routed_side := ""
-	var withdrawal_costs: Array = []
-	var abandoned_supplies: Dictionary = {}
+	var withdrawal_costs: Array[WithdrawalCost] = []
+	var abandoned_supplies: Dictionary[String, Leftover] = {}
+
+
+## What leaving cost a unit: points of morale and supplies, each below zero.
+class WithdrawalCost:
+	extends StateRecord
+	var code := ""
+	var morale := 0
+	var supplies := 0
+	var reason: Variant = ""
+
+
+## Stores a unit left on the field as it withdrew, and where.
+class Leftover:
+	extends StateRecord
+	var unit := ""
+	var side := ""
+	var x_m := 0
+	var y_m := 0
+	var amount := 0
+	var reason: Variant = ""
 
 
 ## The battle's events: the checks drawn, the changes they made, those who came.
@@ -448,10 +495,19 @@ class Book:
 	var family_changes: Array[BattleRecord.Grief] = []
 	var family_loss_ids: Array[String] = []
 	## The commanders chosen when two sides of a battle merged (BattleCommand).
-	var command_unions: Array = []
+	var command_unions: Array[CommandUnion] = []
 
 	func _new_part(_field: String) -> StateRecord:
 		return BattleRecord.Outcome.new()
+
+
+## Who leads a side after two battles merged, of the two who led it.
+class CommandUnion:
+	extends StateRecord
+	var side := ""
+	var chosen := ""
+	var from: Array[String] = []
+	var reason: Variant = ""
 
 
 ## A battle merged into another: what its sides had (BattleMerge).

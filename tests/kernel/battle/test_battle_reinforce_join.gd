@@ -120,7 +120,7 @@ func test_a_crowded_or_narrow_place_still_starts_a_battle() -> void:
 	_ground(narrow, func(_column: int, row: int) -> bool: return row != 1)
 	assert_eq(_of_kind(BattleDay.prepare_day(narrow.repo, narrow.state), "start").size(), 1)
 	narrow["battle"] = Battle.of(narrow.state, narrow.a)
-	assert_eq(narrow.battle.ground.cells, {narrow.a: {"line": 0, "file": 0}, narrow.enemy: {"line": 0, "file": 0}})
+	assert_eq(StateRecord.save_table(narrow.battle.ground.cells), {narrow.a: {"line": 0, "file": 0}, narrow.enemy: {"line": 0, "file": 0}})
 	narrow.battle.att.order = Battle.Order.new("attack")
 	narrow.battle.def.order = Battle.Order.new("hold")
 	for i: int in 2:
@@ -152,13 +152,13 @@ func test_no_way_between_them_starts_none() -> void:
 func test_a_joiner_takes_an_empty_cell() -> void:
 	var f := _fixture()
 	_past_line(f, _reach(f) - 200)
-	var cells: Dictionary = f.battle.ground.cells.duplicate(true)
+	var cells := StateRecord.save_table(f.battle.ground.cells)
 	BattleContacts._detect_contacts(f.repo, f.state)
 	assert_eq(f.state.battle.battles.size(), 1, "no second battle")
 	assert_true(f.b in f.battle.att.units, "the same-side unit joined the running battle")
-	assert_eq(BattleLines.cell_of(f.battle, f.b), {"line": BattleCells.FRONT, "file": -1}, "the next file of the front")
+	assert_eq(BattleLines.cell_of(f.battle, f.b).to_dict(), {"line": BattleCells.FRONT, "file": -1}, "the next file of the front")
 	f.battle.ground.cells.erase(f.b)
-	assert_eq(f.battle.ground.cells, cells, "a formed unit keeps its cell")
+	assert_eq(StateRecord.save_table(f.battle.ground.cells), cells, "a formed unit keeps its cell")
 	BattleDeployment._lay_out(f.repo, f.state, f.battle)
 	for i: int in 3:
 		_day(f)
@@ -236,7 +236,7 @@ func test_the_cap_counts_units_still_fighting() -> void:
 	assert_true(f.b in f.battle.att.units, "the broken unit is still on the field")
 	assert_true(BattleContacts._join(f.repo, f.state, f.battle.id, seventh, "att"))
 	assert_eq(f.battle.att.brought, f.mine.slice(0, 7), "the side has brought seven")
-	assert_eq(BattleLines.cell_of(f.battle, seventh).is_empty(), false, "and the seventh holds a cell")
+	assert_eq(BattleLines.cell_of(f.battle, seventh) == null, false, "and the seventh holds a cell")
 
 
 func test_a_beaten_side_takes_no_joiner() -> void:
@@ -422,7 +422,7 @@ func test_a_unit_kept_in_reserve_does_not_strike() -> void:
 	_last_round(f)
 	f.battle.rounds = 0
 	assert_true(BattleContacts._join(f.repo, f.state, f.battle.id, f.b, "att"))
-	f.battle.ground.reserves = {f.b: {"since_day": f.state.absolute_day(), "reason": "held"}}   # as the choice ev_33 "reserve" writes it
+	StateRecord.load_table({f.b: {"since_day": f.state.absolute_day(), "reason": "held"}}, f.battle.ground.reserves)   # as the choice ev_33 "reserve" writes it
 	_stand(f, f.b, BattleDeployment._cell_place(f.repo, f.state, f.battle, f.b))
 	_day(f)
 	var rounds: Array = BattleSystem.step_battle(f.repo, f.state, f.battle.id).events.filter(func(e: BattleNews) -> bool: return e.kind == "round")
@@ -490,7 +490,7 @@ func test_a_reserve_with_a_foe_opposite_defends_itself() -> void:
 	var f := _fixture()
 	f.battle.att.order = Battle.Order.new("attack")
 	f.battle.def.order = Battle.Order.new("attack")
-	f.battle.ground.reserves = {f.a: {"since_day": f.state.absolute_day(), "reason": "held"}}
+	StateRecord.load_table({f.a: {"since_day": f.state.absolute_day(), "reason": "held"}}, f.battle.ground.reserves)
 	assert_eq(BattleRounds.unit_action(f.repo, f.state, f.battle, f.a).kind, "hold")
 	_day(f)
 	var fights := BattleEngagement.pairs(f.repo, f.state, f.battle)

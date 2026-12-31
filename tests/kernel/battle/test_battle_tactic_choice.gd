@@ -174,14 +174,14 @@ func test_two_units_that_would_both_hold_fight_while_others_attack() -> void:
 
 func test_a_unit_kept_in_reserve_brings_on_no_fight() -> void:
 	var f := _joined(["infantry", "cavalry"], ["infantry", "infantry"], ["guard_flanks", "charge", "guard_flanks", "turtle"])
-	f.battle.ground.reserves[f.att[0]] = {"since_day": f.state.absolute_day(), "reason": Msg.make("battle.reason.keep_distance")}
+	f.battle.ground.reserves[f.att[0]] = Battle.Reserve.new(f.state.absolute_day(), Msg.make("battle.reason.keep_distance"))
 	assert_null(Drawn.pair_of(f, f.att[0]))
 
 
 func test_horse_of_the_second_line_ride_at_an_open_flank() -> void:
 	var foot := ["infantry", "infantry", "infantry", "cavalry"]
 	var f := _joined(foot, ["infantry"], ["advance", "advance", "advance", "strike_flank", "turtle"])
-	assert_eq(BattleLines.cell_of(f.battle, f.att[3])["line"], BattleCells.SECOND)
+	assert_eq(BattleLines.cell_of(f.battle, f.att[3]).line, BattleCells.SECOND)
 	assert_has(Drawn.pair_of(f, f.def[0])["att_flank"], f.att[3], "it leaves its cell and strikes")
 	var closed := _joined(foot, ["infantry", "infantry", "infantry"], ["advance", "advance", "advance", "charge", "turtle", "turtle", "turtle"])
 	assert_null(Drawn.pair_of(closed, closed.att[3]), "a charge goes at the front, from the front")
@@ -225,7 +225,9 @@ func test_the_report_tells_every_foes_tactic() -> void:
 			BattleReport._enroll(f.state, f.battle, code, side)
 	var met: String = f.def[0]
 	var unmet: String = f.def[1]
-	f.battle.conduct.hint = Battle.Hint.from_dict({"by": "", "unit": unmet, "tactic": "wave_charge", "sure": 0})
+	f.battle.conduct.hint = Battle.Hint.new()
+	f.battle.conduct.hint.unit = unmet
+	f.battle.conduct.hint.tactic = "wave_charge"
 	f.battle["rounds"] = 1
 	var fights := BattlePairs._plan(f.battle, [f.att[0], met] as Array[String], [f.att[0]] as Array[String], [] as Array[String])
 	BattleReport._note(f.battle, BattleNews._of_rows([{"kind": "round", "battle_id": Drawn.ID, "pairs": StateRecord.save_list(fights)}]))

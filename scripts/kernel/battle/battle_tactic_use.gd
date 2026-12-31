@@ -59,14 +59,14 @@ static func _closes_in(repo: DataRepository, battle: Battle, code: String, actio
 	var tactic := of(battle, code)
 	return tactic != "" and repo.battle_tactics[tactic].stance == "hold" and action.kind == "hold" \
 		and code in battle.att.units and not battle.ground.reserves.has(code) \
-		and BattleLines.cell_of(battle, code).get("line", BattleCells.SECOND) == BattleCells.FRONT \
+		and BattleLines._in_front(battle, code) \
 		and BattleLines.opposite(battle, code) != ""
 
 
 ## The foe the king set `code` to face, while that one holds a cell of his front; "" for none.
 static func aim(battle: Battle, code: String) -> String:
 	var foe := String(battle.conduct.targets.get(code, ""))
-	return foe if BattleLines.cell_of(battle, foe).get("line", BattleCells.SECOND) == BattleCells.FRONT else ""
+	return foe if BattleLines._in_front(battle, foe) else ""
 
 
 ## Whether `code` and `foe` are two units of horse that meet each by its tactic: both ride, every day
@@ -119,8 +119,8 @@ static func __nobody_attacks(repo: DataRepository, state: GameState, battle: Bat
 
 static func __can_strike(repo: DataRepository, state: GameState, battle: Battle, code: String) -> bool:
 	var cell := BattleLines.cell_of(battle, code)
-	return not cell.is_empty() and not battle.ground.reserves.has(code) and BattleEngagement.stands(repo, state, battle, code) \
-		and (int(cell["line"]) == BattleCells.FRONT or BattleLines.is_shooter(repo, state, code))
+	return cell != null and not battle.ground.reserves.has(code) and BattleEngagement.stands(repo, state, battle, code) \
+		and (cell.line == BattleCells.FRONT or BattleLines.is_shooter(repo, state, code))
 
 
 ## Whether `code` acts on its tactic today against `foe`, the block it fights.
@@ -151,10 +151,10 @@ static func _rides(repo: DataRepository, state: GameState, battle: Battle) -> Di
 	var out := {}
 	for code: String in battle.conduct.chosen():
 		var cell := BattleLines.cell_of(battle, code)
-		if not code in battle.att.units + battle.def.units or cell.is_empty() or int(cell["line"]) != BattleCells.SECOND \
+		if not code in battle.att.units + battle.def.units or cell == null or cell.line != BattleCells.SECOND \
 				or of(battle, code) != "strike_flank":
 			continue
-		var target := __open_foe(repo, state, battle, code, int(cell["file"]))
+		var target := __open_foe(repo, state, battle, code, cell.file)
 		if target != "" and __acts(repo, state, battle, code, target):
 			out[code] = target
 	return out
@@ -208,7 +208,7 @@ static func __open_foe(repo: DataRepository, state: GameState, battle: Battle, c
 		if not BattleLines._open_side(battle, foe) or BattleLines.opposite(battle, foe) == "" \
 				or not BattleEngagement.stands(repo, state, battle, foe):
 			continue
-		var at := int(BattleLines.cell_of(battle, foe)["file"])
+		var at := BattleLines.cell_of(battle, foe).file
 		var key := [0 if foe == aim(battle, code) else 1, absi(at - file), at]
 		if best == "" or key < best_key:
 			best = foe

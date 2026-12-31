@@ -20,7 +20,7 @@ func test_foes_far_off_on_either_side_do_not_flank() -> void:
 	Regiment.edit_of(state, foes[1]).y_m = 0
 	var battle := Battle.from_dict({"att": {"units": [code]}, "def": {"units": [foes[0], foes[1]]}, "place_x_m": 0, "place_y_m": 0, "town": ""})
 	BattleDeployment._lay_out(repo, state, battle)
-	assert_false(BattleFormation._context(repo, state, battle, "att")["flanked"], "nobody has closed yet")
+	assert_false(BattleEngagement._flanked(repo, state, battle, battle.att.units), "nobody has closed yet")
 
 func _unit_fixture() -> Dictionary:
 	var repo := SuiteData.repo()

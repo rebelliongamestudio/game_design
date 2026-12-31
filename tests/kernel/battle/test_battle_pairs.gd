@@ -20,7 +20,7 @@ func _battle(att: Array, def: Array, att_second: Array = ["", "", ""], def_secon
 			var code := String(row[2][i])
 			if code != "":
 				battle.side(row[0]).units.append(code)
-				battle.ground.cells[code] = {"line": row[1], "file": i - 1}
+				battle.ground.cells[code] = Battle.Cell.new(row[1], i - 1)
 	return battle
 
 
@@ -138,12 +138,13 @@ func test_a_flanked_unit_fights_at_800() -> void:
 
 
 func test_those_who_strike_one_foe_stand_in_one_fight() -> void:
-	var strikes: Array[Dictionary] = [{"by": "bow", "on": "d1"}, {"by": "a1", "on": "d1"}, {"by": "a2", "on": "d1"}, {"by": "a3", "on": "d2"}]
+	var strikes: Array[BattleNews.Strike] = [BattleNews.Strike.of("bow", "d1"), BattleNews.Strike.of("a1", "d1"),
+		BattleNews.Strike.of("a2", "d1"), BattleNews.Strike.of("a3", "d2")]
 	var pairs := BattlePairs._struck("storm", "def", strikes, _codes(["bow"]))
 	assert_eq(pairs.map(func(p: LinePair) -> Array: return [p.kind, p.att, p.def, p.att_flank, p.att_shots]),
 		[["storm", "a1", "d1", _codes(["a2"]), _codes(["bow"])], ["storm", "a3", "d2", _codes([]), _codes([])]],
 		"the nearest who is no shooter is the main foe")
-	strikes = [{"by": "bow", "on": "a1"}]
+	strikes = [BattleNews.Strike.of("bow", "a1")]
 	assert_eq(BattlePairs._struck("pursuit", "att", strikes, _codes(["bow"]))[0].def, "bow", "a shooter alone is the main foe")
 
 
@@ -158,7 +159,7 @@ func test_verdict_weighs_by_men() -> void:
 	var resolved: Array[LinePair] = [
 		_pair({"eff": 200, "odds": 300}), _pair({"att": "b", "def": "e", "eff": 800, "odds": 700})]
 	var day := BattlePairs._verdict(SuiteData.repo(), resolved, {"a": 400, "d": 600, "b": 1000, "e": 2000})
-	assert_eq(day, {"eff": 650, "odds": 600, "tier": "defender_checked"})
+	assert_eq([day.eff, day.odds, day.tier], [650, 600, "defender_checked"])
 
 
 func test_a_unit_fights_the_foe_it_is_set_to_face() -> void:

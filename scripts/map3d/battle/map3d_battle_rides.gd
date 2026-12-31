@@ -219,10 +219,10 @@ static func __lay_clash(ctx: Map3DContext, cam: Map3DCameraView, pieces: Diction
 	var figure := piece.battle.groups[0].figure.build
 	var k := Map3DBattleGroups.scale_of(ctx, cam, figure.reference_height_m, figure.size)
 	var open := [code, ride.foe].all(func(unit: String) -> bool:
-		var file := int(BattleLines.cell_of(battle, unit).get("file", 0))
+		var file := BattleLines.cell_of(battle, unit).file
 		return [-1, 1].all(func(step: int) -> bool:
 			return BattleLines.holder(battle, Battle.side_of(battle, unit), BattleCells.FRONT, file + step) == ""))
-	var backed := BattleLines.holder(battle, Battle.side_of(battle, ride.foe), BattleCells.SECOND, int(BattleLines.cell_of(battle, ride.foe).get("file", 0))) != ""
+	var backed := BattleLines.holder(battle, Battle.side_of(battle, ride.foe), BattleCells.SECOND, BattleLines.cell_of(battle, ride.foe).file) != ""
 	for each: Array in [[piece, ride.tactic], [foe, BattleTacticUse.of(battle, ride.foe)]]:
 		if (each[0] as Map3DPiece).battle.ride == null:
 			Map3DBattleGroups.order_by(ctx, cam, each[0], each[1])
@@ -269,9 +269,9 @@ static func __field(ctx: Map3DContext, cam: Map3DCameraView, piece: Map3DPiece, 
 	var side := Battle.side_of(battle, foe_code)
 	var here := __local(piece, foe.battle.centre)
 	for step: int in [-1, 1]:
-		if BattleLines.holder(battle, side, BattleCells.FRONT, int(cell["file"]) + step) == "":
-			var beside := BattleCells.centre(ctx.repo, Vector2i.ZERO, BattleDeployment.axis_of(battle), side, 0, int(cell["file"]) + step, 0) \
-				- BattleCells.centre(ctx.repo, Vector2i.ZERO, BattleDeployment.axis_of(battle), side, 0, int(cell["file"]), 0)
+		if BattleLines.holder(battle, side, BattleCells.FRONT, cell.file + step) == "":
+			var beside := BattleCells.centre(ctx.repo, Vector2i.ZERO, BattleDeployment.axis_of(battle), side, 0, cell.file + step, 0) \
+				- BattleCells.centre(ctx.repo, Vector2i.ZERO, BattleDeployment.axis_of(battle), side, 0, cell.file, 0)
 			field.sides.append(1 if __across(piece).dot(Vector2(beside)) > 0.0 else -1)
 	field.shut = field.sides.is_empty()
 	if field.shut:
