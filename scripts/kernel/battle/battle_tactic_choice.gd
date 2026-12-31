@@ -51,8 +51,8 @@ static func offer(repo: DataRepository, state: GameState, battle_id: int) -> Pro
 	if first and battle.ground.joined_day < 0:
 		if battle.conduct.hint == null:
 			__draw_hint(repo, state, battle)
-		return Progress.new(Progress.BLOCKED, {"token": "tactics:%d:%d" % [battle_id, state.absolute_day()],
-			"kind": KIND, "battle_id": battle_id, "choices": [AS_PICKED], "selected": ""})
+		return Progress.new(Progress.BLOCKED, KingQuestion.of_battle(KIND,
+			"tactics:%d:%d" % [battle_id, state.absolute_day()], [AS_PICKED], battle_id))
 	for code: String in mine:
 		__settle(repo, state, battle, code)
 	return Progress.new(Progress.NONE)

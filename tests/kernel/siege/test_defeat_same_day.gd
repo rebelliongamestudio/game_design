@@ -31,7 +31,7 @@ func __out_of_patience() -> void:
 func __day() -> void:
 	var day := engine.resolve_day(s)
 	while day.status == Progress.BLOCKED:   # two bands met: the king lets it go on
-		s.day_resolution.acknowledge(String(day.decision["token"]), "continue")
+		s.day_resolution.acknowledge(day.decision.token, "continue")
 		day = engine.resolve_day(s)
 	assert_eq(day.status, Progress.COMPLETE)
 

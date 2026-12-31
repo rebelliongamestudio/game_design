@@ -1,4 +1,5 @@
 extends GutTest
+const Rows := preload("res://tests/view_rows.gd")
 const SuiteData := preload("res://tests/suite_data.gd")
 const Drawn := preload("res://tests/fixtures/battle_drawn_up.gd")
 
@@ -45,17 +46,16 @@ func test_event_is_saved_and_reward_is_once() -> void:
 	f.repo.battle_events.ev_31.weight = 100
 	var expected_rng := Rng.from_dict(f.state.rng.to_dict())
 	var draw := expected_rng.randi_range(0, 99999)
-	var event: Dictionary = BattleEvents.offer(f.repo, f.state, 430).decision
-	assert_eq(event.event_id, "ev_31")
-	assert_eq(int(event.draw), draw)
-	assert_eq(int(BattleEvent.find(f.state, event.token).draw), draw)
+	var event: KingQuestion = BattleEvents.offer(f.repo, f.state, 430).decision
+	assert_eq(BattleEvent.find(f.state, event.token).event_id, "ev_31")
+	assert_eq(BattleEvent.find(f.state, event.token).draw, draw)
 	assert_eq(int(f.battle.happenings.event_checks[str(f.state.absolute_day())].draw), draw)
 	assert_eq(f.state.rng.to_dict(), expected_rng.to_dict(), "one opportunity consumes exactly one shared-stream draw")
 	var rng: Dictionary = f.state.rng.to_dict()
-	assert_eq(BattleEvents.offer(f.repo, f.state, 430).decision, event)
+	assert_eq(Rows.of(BattleEvents.offer(f.repo, f.state, 430).decision), Rows.of(event))
 	assert_eq(f.state.rng.to_dict(), rng)
 	var restored := SuiteData.reloaded(f.state)
-	assert_eq(BattleEvents.offer(f.repo, restored, 430).decision, event)
+	assert_eq(Rows.of(BattleEvents.offer(f.repo, restored, 430).decision), Rows.of(event))
 	assert_eq(restored.rng.to_dict(), rng, "JSON replay consumes no additional opportunity draw")
 	var result: BattleEvents.Reply = BattleEvents.choose(f.repo, restored, event.token, "rally")
 	assert_eq(result.status, "accepted")
@@ -69,7 +69,7 @@ func test_invalid_choice_keeps_event_and_legal_fallback() -> void:
 	var f := _fixture()
 	_leave(f, "ev_31")
 	f.repo.battle_events.ev_31.chance_permille = 1000
-	var event: Dictionary = BattleEvents.offer(f.repo, f.state, 430).decision
+	var event: KingQuestion = BattleEvents.offer(f.repo, f.state, 430).decision
 	f.state.realm.treasury = 0.0
 	assert_eq(BattleEvents.choose(f.repo, f.state, event.token, "rally").status, "invalid")
 	assert_eq(BattleEvent.find(f.state, event.token).selected, "")
@@ -97,7 +97,7 @@ func _only(f: Dictionary, id: String) -> void:
 func test_reward_respects_reservations_and_reports_actual_clamp() -> void:
 	var f := _fixture()
 	_only(f, "ev_31")
-	var event: Dictionary = BattleEvents.offer(f.repo, f.state, 430).decision
+	var event: KingQuestion = BattleEvents.offer(f.repo, f.state, 430).decision
 	f.state.realm.treasury = 10.0
 	Purses.set_aside(f.state, "a promise", 4)
 	assert_eq(Purses.available_gold(f.state), 6)
@@ -112,7 +112,7 @@ func test_reward_respects_reservations_and_reports_actual_clamp() -> void:
 func test_the_nobles_who_ask_to_charge_are_horse_in_their_line() -> void:
 	var f := _nobles_in_line()
 	assert_lt(String(f.att[0]), String(f.code), "the foot comes first in code order")
-	assert_eq(BattleEvents.offer(f.repo, f.state, Drawn.ID).decision.unit, f.code, "the horse asks, not the foot")
+	assert_eq(BattleEvent.find(f.state, BattleEvents.offer(f.repo, f.state, Drawn.ID).decision.token).unit, f.code, "the horse asks, not the foot")
 	for change: String in ["still walking to its place", "leaving the field", "its tactic is given", "a truce is agreed"]:
 		var g := _nobles_in_line()
 		match change:
@@ -167,9 +167,9 @@ func test_the_player_decides_wherever_the_king_is() -> void:
 	_only(f, "ev_31")
 	var first := BattleEvents.offer(f.repo, f.state, 430)
 	assert_eq(first.status, "blocked")
-	assert_eq(BattleEvents.offer(f.repo, f.state, 430).decision, first.decision)
+	assert_eq(Rows.of(BattleEvents.offer(f.repo, f.state, 430).decision), Rows.of(first.decision))
 	var loaded := SuiteData.reloaded(f.state)
-	assert_eq(BattleEvents.offer(f.repo, loaded, 430).decision, first.decision)
+	assert_eq(Rows.of(BattleEvents.offer(f.repo, loaded, 430).decision), Rows.of(first.decision))
 
 func test_a_battle_left_to_the_commander_asks_nothing_and_says_who_decided() -> void:
 	var f := _fixture()
@@ -185,7 +185,7 @@ func test_a_battle_left_to_the_commander_asks_nothing_and_says_who_decided() -> 
 func test_local_decision_revalidates_before_consuming_day_token() -> void:
 	var f := _fixture()
 	_only(f, "ev_31")
-	var event: Dictionary = BattleEvents.offer(f.repo, f.state, 430).decision
+	var event: KingQuestion = BattleEvents.offer(f.repo, f.state, 430).decision
 	f.state.day_resolution = _fighting_day(f.state)
 	f.state.day_resolution.pending_decision = event
 	var engine := TickEngine.new(f.repo)
@@ -229,8 +229,8 @@ func test_a_joiner_kept_in_reserve_holds_until_it_is_committed() -> void:
 	f.battle.start_day = f.state.absolute_day() - 1
 	assert_true(BattleContacts._join(f.repo, f.state, 430, other, "att"))
 	assert_eq(f.battle.happenings.reinforcement_evidence[0].unit, other)
-	var event: Dictionary = BattleEvents.offer(f.repo, f.state, 430).decision
-	assert_eq(event.unit, other)
+	var event: KingQuestion = BattleEvents.offer(f.repo, f.state, 430).decision
+	assert_eq(BattleEvent.find(f.state, event.token).unit, other)
 	var total_fit := ArmySystem.fit_count(f.repo, f.state, f.code) + ArmySystem.fit_count(f.repo, f.state, other)
 	f.battle.att.order = Battle.Order.new("attack")
 	f.battle.def.order = Battle.Order.new("hold")
@@ -269,7 +269,7 @@ func test_wounded_delay_uses_real_march_gate() -> void:
 	Regiment.edit_of(f.state, f.code).order = "march"
 	Regiment.edit_of(f.state, f.code).dest_x_m = 1000000
 	Regiment.edit_of(f.state, f.code).dest_y_m = 1000000
-	var event: Dictionary = BattleEvents.offer(f.repo, f.state, 430).decision
+	var event: KingQuestion = BattleEvents.offer(f.repo, f.state, 430).decision
 	assert_eq(BattleEvents.choose(f.repo, f.state, event.token, "wait").status, "accepted")
 	assert_false(CampSystem.can_march(f.state, f.code, f.state.absolute_day()))
 	assert_false(CampSystem.can_march(f.state, f.code, f.state.absolute_day() + 1))
@@ -296,8 +296,8 @@ func test_abandoned_food_has_single_source_and_collection_conserves_it() -> void
 	assert_eq(int(caches[key].amount), 25, "retreat replay creates no second cache")
 	var capacity := ArmyStores.max_units(f.repo, ArmyStores.supply_use(f.repo, Units.row(f.repo, f.code, f.state), f.state))
 	Regiment.edit_of(f.state, f.code).supplies = capacity - 20
-	var event: Dictionary = BattleEvents.offer(f.repo, f.state, 430).decision
-	assert_eq(event.food_source, key)
+	var event: KingQuestion = BattleEvents.offer(f.repo, f.state, 430).decision
+	assert_eq(BattleEvent.find(f.state, event.token).food_source, key)
 	assert_eq(BattleEvents.choose(f.repo, f.state, event.token, "collect").status, "accepted")
 	assert_eq(f.state.force.regiments[f.code].supplies, capacity)
 	assert_eq(int(caches[key].amount), 5)
@@ -308,7 +308,7 @@ func test_abandoned_food_has_single_source_and_collection_conserves_it() -> void
 	assert_eq(restored.force.regiments[f.code].supplies, capacity)
 	f.state.day += 6
 	f.battle.rounds = 7
-	var later: Dictionary = BattleEvents.offer(f.repo, f.state, 430).decision
+	var later: KingQuestion = BattleEvents.offer(f.repo, f.state, 430).decision
 	var result := BattleEvents.choose(f.repo, f.state, later.token, "destroy")
 	assert_eq(result.status, "accepted")
 	assert_eq(int(caches[key].amount), 0)
@@ -320,7 +320,7 @@ func test_capture_revalidates_access_and_protected_withdrawal() -> void:
 	StateRecord.load_table({"cache": {"unit": f.battle.def.units[0], "side": "def", "x_m": 0, "y_m": 0, "amount": 25, "reason": "Rear guard abandoned actual stores."}}, f.battle.flight.abandoned_supplies)
 	Regiment.edit_of(f.state, f.code).x_m = 0
 	Regiment.edit_of(f.state, f.code).y_m = 0
-	var event: Dictionary = BattleEvents.offer(f.repo, f.state, 430).decision
+	var event: KingQuestion = BattleEvents.offer(f.repo, f.state, 430).decision
 	f.battle.talk.parley = ParleyTerms.from_dict({"agreed": {"safe_withdrawal": {"policy": "protect"}}, "parties": Battle._members_of(f.battle).to_dict()})
 	assert_eq(BattleEvents.choose(f.repo, f.state, event.token, "collect").status, "invalid")
 	assert_eq(f.battle.flight.abandoned_supplies["cache"].amount, 25)
@@ -401,7 +401,7 @@ func test_failed_round_retry_keeps_one_event_and_one_paid_receipt() -> void:
 	var engine := TickEngine.new(f.repo)
 	var blocked := engine.resolve_day(f.state)
 	assert_eq(blocked.status, "blocked")
-	var token := String(blocked.decision.token)
+	var token := blocked.decision.token
 	assert_eq(engine.resolve_decision(f.state, token, "rally").status, "accepted")
 	PersonnelReceipt.file(f.state, "battle:430:round:2", {"conflict": true})
 	assert_eq(engine.resolve_day(f.state).status, "error")
@@ -415,7 +415,7 @@ func test_newly_affordable_choice_revalidates_without_partial_consumption() -> v
 	var f := _fixture()
 	_only(f, "ev_31")
 	f.state.realm.treasury = 0.0
-	var event: Dictionary = BattleEvents.offer(f.repo, f.state, 430).decision
+	var event: KingQuestion = BattleEvents.offer(f.repo, f.state, 430).decision
 	assert_false("rally" in event.choices)
 	f.state.day_resolution = _fighting_day(f.state)
 	f.state.day_resolution.pending_decision = event
@@ -460,7 +460,7 @@ func test_missing_or_captured_target_has_contextual_zero_cost_report_fallback() 
 	for change: String in ["removed", "captured", "battle_ended"]:
 		var f := _fixture()
 		_only(f, "ev_31")
-		var event: Dictionary = BattleEvents.offer(f.repo, f.state, 430).decision
+		var event: KingQuestion = BattleEvents.offer(f.repo, f.state, 430).decision
 		f.state.day_resolution = _fighting_day(f.state)
 		f.state.day_resolution.pending_decision = event
 		match change:
@@ -484,7 +484,7 @@ func test_local_charge_law_revoked_keeps_ordered_safe_fallback() -> void:
 	var f := _nobles_in_line()
 	f.battle.att.order = Battle.Order.new("attack")
 	f.battle.def.order = null
-	var event: Dictionary = BattleEvents.offer(f.repo, f.state, Drawn.ID).decision
+	var event: KingQuestion = BattleEvents.offer(f.repo, f.state, Drawn.ID).decision
 	assert_true("charge" in event.choices)
 	f.battle.talk.parley = ParleyTerms.from_dict({"agreed": {"ceasefire": {"policy": "protect"}}, "parties": Battle._members_of(f.battle).to_dict()})
 	assert_eq(BattleEvents.choose(f.repo, f.state, event.token, "charge").status, "invalid")
@@ -512,7 +512,7 @@ func test_destroy_abandoned_food_respects_authored_amount_cap() -> void:
 	Regiment.edit_of(f.state, f.code).x_m = 0
 	Regiment.edit_of(f.state, f.code).y_m = 0
 	var supplies: int = f.state.force.regiments[f.code].supplies
-	var event: Dictionary = BattleEvents.offer(f.repo, f.state, 430).decision
+	var event: KingQuestion = BattleEvents.offer(f.repo, f.state, 430).decision
 	var result := BattleEvents.choose(f.repo, f.state, event.token, "destroy")
 	assert_eq(result.status, "accepted")
 	assert_eq(f.battle.flight.abandoned_supplies["cache"].amount, 150, "250 cache - 100 authored destruction cap")
@@ -525,7 +525,7 @@ func test_destroy_abandoned_food_respects_authored_amount_cap() -> void:
 
 func test_noble_charge_cannot_resume_a_routed_line_and_fallback_preserves_retreat() -> void:
 	var f := _nobles_in_line()
-	var event: Dictionary = BattleEvents.offer(f.repo, f.state, Drawn.ID).decision
+	var event: KingQuestion = BattleEvents.offer(f.repo, f.state, Drawn.ID).decision
 	f.battle.flight.routed_side = "att"
 	f.battle.att.order = Battle.Order.new("retreat", "The line broke and must withdraw.")
 	f.battle.def.order = null

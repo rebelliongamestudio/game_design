@@ -114,8 +114,8 @@ static func __shoring(repo: DataRepository, state: GameState, rec: Siege) -> boo
 # --- The danger ----------------------------------------------------------------------
 
 ## The question the day waits on before its sieges are settled: the first siege, in the order of their ids,
-## of the crown's whose mine begins to give way. A host's commander answers for himself. {} for none.
-static func question(repo: DataRepository, state: GameState) -> Dictionary:
+## of the crown's whose mine begins to give way. A host's commander answers for himself. null for none.
+static func question(repo: DataRepository, state: GameState) -> KingQuestion:
 	var ids := Siege.ids(state)
 	ids.sort()
 	var today := state.absolute_day()
@@ -129,10 +129,12 @@ static func question(repo: DataRepository, state: GameState) -> Dictionary:
 					__answer(repo, state, id, commander_choice(repo, state, id))
 		var tunnel := Siege.by_id(state, id).tunnel
 		if tunnel != null and tunnel.waits():
-			return {"token": tunnel.token, "kind": KIND, "siege": id, "selected": "",
-				"choices": options(repo, state, id).filter(func(o: DecisionView.Option) -> bool: return o.legal)
-					.map(func(o: DecisionView.Option) -> String: return o.id)}
-	return {}
+			var choices: Array[String] = []
+			for option in options(repo, state, id):
+				if option.legal:
+					choices.append(option.id)
+			return KingQuestion.of_siege(KIND, tunnel.token, choices, id)
+	return null
 
 
 ## Whether the mine of record `id` is looked at today: men dig it, far enough in, it has not been looked at
@@ -209,10 +211,10 @@ static func commander_choice(repo: DataRepository, state: GameState, id: String)
 
 
 ## The player's answer to `pending`.
-static func choose(repo: DataRepository, state: GameState, pending: Dictionary, choice: String) -> DecisionReply:
-	var id := String(pending.get("siege", ""))
+static func choose(repo: DataRepository, state: GameState, pending: KingQuestion, choice: String) -> DecisionReply:
+	var id := pending.siege
 	var rec := Siege.by_id(state, id)
-	if rec == null or rec.tunnel == null or not rec.tunnel.waits() or rec.tunnel.token != pending.get("token", ""):
+	if rec == null or rec.tunnel == null or not rec.tunnel.waits() or rec.tunnel.token != pending.token:
 		return DecisionReply.new(DecisionReply.STALE)
 	for option in options(repo, state, id):
 		if option.id == choice:

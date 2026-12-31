@@ -15,7 +15,7 @@ class Day:
 
 
 	static func blocked(at: DayResolution) -> Day:
-		var day := Day.new(Progress.BLOCKED, at.pending_decision.duplicate(true))
+		var day := Day.new(Progress.BLOCKED, at.pending_decision.clone() as KingQuestion)
 		day.journal = at.journal.clone() as DayJournal
 		return day
 
@@ -86,7 +86,7 @@ func resolve_decision(state: GameState, token: String, choice: String) -> Decisi
 	if not refusal.is_empty():
 		return DecisionReply.new(DecisionReply.FAILED, refusal)
 	var pending := state.day_resolution.pending_decision
-	var asked := String(pending.get("kind", "")) if pending.get("token", "") == token else ""
+	var asked := pending.kind if pending != null and pending.token == token else ""
 	if asked == BattleParley.KIND:
 		var talked := BattleParley.choose(data, state, token, choice)
 		if not talked.is_ok():
@@ -119,8 +119,8 @@ func resolve_decision(state: GameState, token: String, choice: String) -> Decisi
 ## replies RUNNING while the day has more; 0 runs it to its end.
 ## A day run in parts ends as the same day run whole.
 func resolve_day(state: GameState, close_month := false, parts := 0) -> Day:
-	if on_waiting_day.is_valid() and state.day_resolution != null and not state.day_resolution.pending_decision.is_empty():
-		on_waiting_day.call("day %d waits for an answer: %s" % [state.absolute_day(), state.day_resolution.pending_decision.get("kind", "")])
+	if on_waiting_day.is_valid() and state.day_resolution != null and state.day_resolution.pending_decision != null:
+		on_waiting_day.call("day %d waits for an answer: %s" % [state.absolute_day(), state.day_resolution.pending_decision.kind])
 	if __in_parts != null and is_same(__in_parts, state.day_resolution):
 		return __run_phases(state, parts)   # what opens a day is not run again between its parts
 	__in_parts = null
@@ -155,7 +155,7 @@ func __run_phases(state: GameState, parts: int) -> Day:
 	__in_parts = null
 	var left := parts
 	while state.day_resolution.phase_cursor < DayResolution.PHASES.size():
-		if not state.day_resolution.pending_decision.is_empty():
+		if state.day_resolution.pending_decision != null:
 			return Day.blocked(state.day_resolution)
 		var cursor := state.day_resolution.phase_cursor
 		var outcome := _resolve_phase(state, DayResolution.PHASES[cursor], parts > 0)
@@ -211,7 +211,7 @@ func _offer_battle_event(state: GameState, id: int) -> Progress:
 			if event.receipt != null:
 				decided.receipt = event.receipt.clone() as BattleEvent.Receipt
 			today.journal.battles.append(decided)
-		today.pending_decision = {}
+		today.pending_decision = null
 	return offer
 
 
@@ -231,7 +231,7 @@ func _offer_parley(state: GameState, id: int) -> Progress:
 		if BattleParley.is_news(offer.duel) and not today.journal.has_battle_token(token):
 			today.journal.battles.append(BattleNews.Duel.of(battle, token, BattleParley.crown_side(state, battle), offer.duel,
 				BattleNews.Field.of(battle)))
-		today.pending_decision = {}
+		today.pending_decision = null
 	return offer
 
 
@@ -295,9 +295,9 @@ func _resolve_phase(state: GameState, phase: String, in_parts := false) -> Progr
 			# a town of the crown's that is offered terms, or a mine of the crown's that gives way, is put to
 			# the player first; once he has answered, the phase begins again
 			var asked := SiegeTerms.question(data, state)
-			if asked.is_empty():
+			if asked == null:
 				asked = SiegeMine.question(data, state)
-			if not asked.is_empty():
+			if asked != null:
 				DayResolution.edit_of(state).pending_decision = asked
 				return Progress.new(Progress.BLOCKED, asked)
 			HostSieges.settle_day(data, state)

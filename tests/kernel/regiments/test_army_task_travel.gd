@@ -269,8 +269,8 @@ func test_new_contact_pauses_search_before_encounter_acknowledgement() -> void:
 	assert_eq(Play.ask_again(engine.resolve_day.bind(restored)).status, "blocked")
 	assert_eq(SaveLoad.state_hash(restored), before, "encounter retry must not duplicate pause history")
 	var stopped := Vector2i(restored.force.regiments[code].x_m, restored.force.regiments[code].y_m)
-	var decision: Dictionary = restored.day_resolution.pending_decision
-	assert_eq(engine.resolve_decision(restored, String(decision["token"]), "continue").status, "accepted")
+	var decision: KingQuestion = restored.day_resolution.pending_decision
+	assert_eq(engine.resolve_decision(restored, decision.token, "continue").status, "accepted")
 	# Exercise the day cursor after combat has ended within this same day.
 	Battle.take_off(restored, Battle.ids(restored))
 	restored.force.foes.clear()

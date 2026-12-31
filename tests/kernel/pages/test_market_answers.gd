@@ -29,8 +29,8 @@ func __ask(on: Kernel, kind: StringName, args: Array = []) -> Variant:
 	var id := on.post(kind, args)
 	on.step()
 	for out in on.drain_outbox():
-		if out["id"] == id:
-			return out["reply"]
+		if out.id == id:
+			return out.reply
 	return null
 
 

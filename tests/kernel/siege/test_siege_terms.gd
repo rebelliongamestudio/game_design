@@ -286,7 +286,7 @@ func test_a_law_that_forbids_yielding_leaves_the_answer_to_the_player() -> void:
 	var defender: String = ArmyGround.defenders_of(repo, state, town)[0]
 	state.country.hold("unit:" + defender, LawsHeld.new({"own_surrender": LawVersion.new("forbid", 1)}))
 	assert_true(_of(Play.sieges_day(repo, state), "siege_terms_refused").is_empty())
-	assert_eq(SiegeTerms.question(repo, state)["choices"], [SiegeTerms.ACCEPT, SiegeTerms.REFUSE])
+	assert_eq(SiegeTerms.question(repo, state).choices, [SiegeTerms.ACCEPT, SiegeTerms.REFUSE])
 
 
 ## A host offers terms before its storm, and they are the player's to answer.
@@ -297,11 +297,11 @@ func test_a_hosts_terms_are_put_to_the_player_before_its_storm() -> void:
 		assert_true(state.siege.sieges[_id()].terms.waits(), "nobody answers for him")
 		assert_false(state.siege.sieges[_id()].assault_due, "and no storm goes in meanwhile")
 		var pending := SiegeTerms.question(repo, state)
-		assert_eq(pending["kind"], SiegeTerms.KIND)
+		assert_eq(pending.kind, SiegeTerms.KIND)
 		var view := BattlePresentation.decision(repo, state, pending) as DecisionView.Event
 		assert_eq(view.options.map(func(o: DecisionView.Option) -> String: return o.id), [SiegeTerms.ACCEPT, SiegeTerms.REFUSE])
 		assert_true(SiegeTerms.choose(repo, state, pending, choice).is_ok())
-		assert_true(SiegeTerms.question(repo, state).is_empty(), "once")
+		assert_null(SiegeTerms.question(repo, state), "once")
 		var events := Play.sieges_day(repo, state)
 		if choice == SiegeTerms.ACCEPT:
 			assert_eq(_of(events, "siege_fallen").size(), 1)
@@ -318,16 +318,16 @@ func test_the_day_waits_for_the_players_answer() -> void:
 	var engine := TickEngine.new(repo)
 	var day := engine.resolve_day(state)
 	for _i: int in 20:
-		if day.status != Progress.BLOCKED or day.decision["kind"] == SiegeTerms.KIND:
+		if day.status != Progress.BLOCKED or day.decision.kind == SiegeTerms.KIND:
 			break
-		engine.resolve_decision(state, String(day.decision["token"]), Play.unattended_choice(repo, state, day.decision))
+		engine.resolve_decision(state, day.decision.token, Play.unattended_choice(repo, state, day.decision))
 		day = engine.resolve_day(state)
 	assert_eq(day.status, Progress.BLOCKED)
 	var saved := SuiteData.reloaded(state)
 	assert_true(saved.day_resolution.refusal().is_empty(), "a save made while it waits is read")
-	var decision: Dictionary = saved.day_resolution.pending_decision
-	assert_eq(decision["kind"], SiegeTerms.KIND)
-	assert_true(engine.resolve_decision(saved, String(decision["token"]), SiegeTerms.REFUSE).is_ok())
+	var decision: KingQuestion = saved.day_resolution.pending_decision
+	assert_eq(decision.kind, SiegeTerms.KIND)
+	assert_true(engine.resolve_decision(saved, decision.token, SiegeTerms.REFUSE).is_ok())
 	assert_eq(engine.resolve_day(saved).status, Progress.COMPLETE)
 	assert_eq(Msg.key_of(saved.siege.sieges[Siege.of_town(saved, town)].terms.reason), "siege.terms.no.king")
 
@@ -360,11 +360,11 @@ func test_an_agreement_of_the_kings_that_falls_through_stops_the_clock() -> void
 	_king_besieged()
 	state.siege.siege_to_write(_id())._put_terms(_offer("armed", 10), state.absolute_day(), false)
 	state.siege.siege_to_write(_id())._write_terms()._agree(state.absolute_day(), SiegeTerms._there(repo, state, state.siege.sieges[_id()]))
-	assert_true(SiegeTerms.question(repo, state).is_empty(), "it stands")
+	assert_null(SiegeTerms.question(repo, state), "it stands")
 	repo.balance["battle_contact_km"] = 0.1   # nobody fights it, so it has come through
 	_camped_by()
 	var pending := SiegeTerms.question(repo, state)
-	assert_eq(pending["choices"], [SiegeTerms.ON])
+	assert_eq(pending.choices, [SiegeTerms.ON])
 	var view := BattlePresentation.decision(repo, state, pending) as DecisionView.Event
 	assert_eq(view.options.map(func(o: DecisionView.Option) -> String: return o.id), [SiegeTerms.ON])
 	assert_eq(Msg.key_of(view.scene), "siege.terms.off.scene")
@@ -375,8 +375,8 @@ func test_an_agreement_of_the_kings_that_falls_through_stops_the_clock() -> void
 	for _i: int in 20:
 		if day.status != Progress.BLOCKED:
 			break
-		told += int(day.decision["kind"] == SiegeTerms.KIND)
-		engine.resolve_decision(state, String(day.decision["token"]), Play.unattended_choice(repo, state, day.decision))
+		told += int(day.decision.kind == SiegeTerms.KIND)
+		engine.resolve_decision(state, day.decision.token, Play.unattended_choice(repo, state, day.decision))
 		day = engine.resolve_day(state)
 	assert_eq(day.status, Progress.COMPLETE)
 	assert_eq(told, 1, "he is told once")

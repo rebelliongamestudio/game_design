@@ -125,14 +125,14 @@ func test_real_substep_encounter_save_resumes_the_same_round_once() -> void:
 	assert_eq(blocked.status, "blocked")
 	var cursor := state.day_resolution.substep_index
 	assert_lt(cursor, state.day_resolution.substep_count, "the save pauses inside the movement substeps")
-	var pending: Dictionary = state.day_resolution.pending_decision
-	var battle_id := int(pending["battle_id"])
+	var pending: KingQuestion = state.day_resolution.pending_decision
+	var battle_id := pending.battle_id
 	assert_eq(Battle.by_id(state, battle_id).rounds, 0, "no losses before confirmation")
 	var back := BattleScenario.roundtrip(state)
-	assert_eq(state.day_resolution.acknowledge(String(pending["token"]), "continue").status, "accepted")
+	assert_eq(state.day_resolution.acknowledge(pending.token, "continue").status, "accepted")
 	var live_result := TickEngine.new(repo).resolve_day(state)
 	assert_eq(live_result.status, "complete")
-	assert_eq(back.day_resolution.acknowledge(String(pending["token"]), "continue").status, "accepted")
+	assert_eq(back.day_resolution.acknowledge(pending.token, "continue").status, "accepted")
 	var resumed := TickEngine.new(repo).resolve_day(back)
 	assert_eq(resumed.status, "complete")
 	var rounds: Array = resumed.journal.battles \

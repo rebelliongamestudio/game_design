@@ -26,7 +26,7 @@ func _offer(f: Dictionary) -> Progress:
 
 
 func _choose(f: Dictionary, choice: String) -> DecisionReply:
-	return BattleTacticChoice.choose(f.repo, f.state, String(_offer(f).decision["token"]), choice)
+	return BattleTacticChoice.choose(f.repo, f.state, _offer(f).decision.token, choice)
 
 
 ## The lines closed, with these tactics: code -> tactic.
@@ -46,7 +46,7 @@ func test_the_king_chooses_once_and_his_choice_stands() -> void:
 	var f := _field(["infantry", "cavalry"], ["infantry"])
 	var offer := _offer(f)
 	assert_eq(offer.status, "blocked", "the day stops for him")
-	assert_eq(_offer(f).decision, offer.decision, "asked again, the same question")
+	assert_eq(Rows.of(_offer(f).decision), Rows.of(offer.decision), "asked again, the same question")
 	assert_eq(_choose(f, "%s=turtle,%s=charge" % [f.att[0], f.att[1]]).status, "accepted")
 	assert_eq(BattleTacticUse.of(f.battle, f.att[0]), "turtle")
 	assert_eq(BattleTacticUse.of(f.battle, f.att[1]), "charge")
@@ -99,10 +99,10 @@ func test_the_rest_of_the_battle_may_be_left_to_the_commander() -> void:
 
 func test_the_king_is_never_told_the_foes_tactic() -> void:
 	var f := _field(["infantry"], ["cavalry"])
-	var decision: Dictionary = _offer(f).decision
+	var decision: KingQuestion = _offer(f).decision
 	var truth := BattleTacticUse.of(f.battle, f.def[0])
 	f.battle.conduct.hint = null
-	var told := JSON.stringify([decision, (BattlePresentation.decision(f.repo, f.state, decision) as DecisionView.Tactics).units.map(
+	var told := JSON.stringify([decision.to_dict(), (BattlePresentation.decision(f.repo, f.state, decision) as DecisionView.Tactics).units.map(
 		func(unit: DecisionView.TacticUnit) -> Array: return [unit.code, unit.pick])])
 	assert_false(truth in told, told)
 	assert_false(f.def[0] in told, told)
@@ -125,7 +125,7 @@ func test_the_choice_survives_a_save() -> void:
 	var back := Drawn.roundtrip(f.state)
 	assert_eq(back.to_dict(), f.state.to_dict())
 	var asked := BattleTacticChoice.offer(f.repo, back, Drawn.ID)
-	assert_eq(asked.decision, _offer(f).decision, "the same question, with no new draw for the hint")
+	assert_eq(Rows.of(asked.decision), Rows.of(_offer(f).decision), "the same question, with no new draw for the hint")
 	assert_eq(Rows.of(back.battle.battles[0].conduct.hint), Rows.of(f.battle.conduct.hint))
 
 

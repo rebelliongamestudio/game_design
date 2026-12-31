@@ -251,8 +251,8 @@ static func _player_answers(repo: DataRepository, rec: Siege) -> bool:
 
 ## The question the day waits on before its sieges are settled: the first town, in the order of its siege,
 ## of the crown's that has terms before it, or one whose agreement is off today, which he is told once
-## (`undone`; the day of its siege then ends it). {} for none.
-static func question(repo: DataRepository, state: GameState) -> Dictionary:
+## (`undone`; the day of its siege then ends it). null for none.
+static func question(repo: DataRepository, state: GameState) -> KingQuestion:
 	var ids := Siege.ids(state)
 	ids.sort()
 	for id: String in ids:
@@ -260,25 +260,24 @@ static func question(repo: DataRepository, state: GameState) -> Dictionary:
 		if rec.terms == null or not _player_answers(repo, rec):
 			continue
 		if rec.terms.waits():
-			return {"token": "siege-terms:%s:%d" % [id, rec.terms.day], "kind": KIND, "siege": id,
-				"choices": [ACCEPT, REFUSE], "selected": ""}
+			return KingQuestion.of_siege(KIND, "siege-terms:%s:%d" % [id, rec.terms.day], [ACCEPT, REFUSE], id)
 		var token := "siege-terms-off:%s:%d" % [id, state.absolute_day()]
 		if rec.terms.stands() \
 				and (state.day_resolution == null or not token in state.day_resolution.consumed_tokens) and not Msg.is_ok(undone(repo, state, rec)):
-			return {"token": token, "kind": KIND, "siege": id, "choices": [ON], "selected": ""}
-	return {}
+			return KingQuestion.of_siege(KIND, token, [ON], id)
+	return null
 
 
 ## The player's answer to `pending`.
-static func choose(repo: DataRepository, state: GameState, pending: Dictionary, choice: String) -> DecisionReply:
-	var rec := Siege.by_id(state, String(pending.get("siege", "")))
+static func choose(repo: DataRepository, state: GameState, pending: KingQuestion, choice: String) -> DecisionReply:
+	var rec := Siege.by_id(state, pending.siege)
 	if rec == null or rec.terms == null or not (rec.terms.waits() or rec.terms.stands()):
 		return DecisionReply.new(DecisionReply.STALE)
 	if rec.terms.stands():   # the notice that it is off
 		return DecisionReply.new() if choice == ON else DecisionReply.new(DecisionReply.INVALID)
 	if not choice in [ACCEPT, REFUSE]:
 		return DecisionReply.new(DecisionReply.INVALID)
-	var offer := state.siege.siege_to_write(String(pending["siege"]))._write_terms()
+	var offer := state.siege.siege_to_write(pending.siege)._write_terms()
 	if choice == ACCEPT:
 		offer._agree(state.absolute_day(), _there(repo, state, rec))
 	else:

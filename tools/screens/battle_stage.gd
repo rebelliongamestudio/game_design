@@ -19,10 +19,10 @@ const CrownSiege := preload("res://tests/crown_siege.gd")
 ## Answers the decision the day waits on, if any, as a run with nobody giving orders
 ## would (Play.unattended_choice: a face-off goes on, a parley is the commander's).
 static func answer_pending(session: Session) -> void:
-	var pending: Dictionary = session.kernel.query(&"pending_decision")
-	var choice := Play.unattended_choice(session.kernel.data, session.kernel.state, pending) if not pending.is_empty() else ""
+	var pending: KingQuestion = session.kernel.query(&"pending_decision")
+	var choice := Play.unattended_choice(session.kernel.data, session.kernel.state, pending) if pending != null else ""
 	if choice != "":
-		session.run(&"resolve_battle_decision", [String(pending["token"]), choice])
+		session.run(&"resolve_battle_decision", [pending.token, choice])
 
 
 ## Raises a unit of `arm` through the recruitment panel's own order (ARMY_RECRUIT)

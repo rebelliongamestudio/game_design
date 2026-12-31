@@ -109,7 +109,7 @@ func test_on_the_fifteenth_the_forecast_has_the_sign_of_the_month() -> void:
 			var out: DayReply = __run(k, &"advance_day")
 			if out.status == Progress.BLOCKED:
 				__run(k, &"resolve_battle_decision",
-					[String(out.decision["token"]), DevOrders.unattended_choice(repo, k.state, out.decision)])
+					[out.decision.token, DevOrders.unattended_choice(repo, k.state, out.decision)])
 				continue
 			assert_eq(out.status, Progress.COMPLETE)
 			if out.status != Progress.COMPLETE:
@@ -127,9 +127,9 @@ func test_on_the_fifteenth_the_forecast_has_the_sign_of_the_month() -> void:
 func __run(k: Kernel, kind: StringName, args: Array = []) -> Variant:
 	var id := k.post(kind, args)
 	k.step()
-	for m: Dictionary in k.drain_outbox():
-		if int(m["id"]) == id:
-			return m["reply"]
+	for m in k.drain_outbox():
+		if m.id == id:
+			return m.reply
 	return null
 
 

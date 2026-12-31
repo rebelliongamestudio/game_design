@@ -78,7 +78,7 @@ func file(outcome: OrderOutcome) -> OrderOutcome:
 
 ## The warrant for `task`, with what both kinds of it name. A model may give a value of the wrong kind:
 ## BattleTaskSystem.refusal_of says so.
-func warrant_for(task: Variant) -> Dictionary:
+func warrant_params(task: Variant) -> Dictionary:
 	return {"id": params.get("request_id", ""), "unit": params.get("regiment", ""), "battle_id": params.get("battle_id", -1),
 		"task": task, "formation": "", "target_unit": params.get("target_unit", ""), "source": "player", "issuer": "",
 		"max_route_m": 0, "region": ""}

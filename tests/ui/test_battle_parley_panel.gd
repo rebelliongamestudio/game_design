@@ -471,7 +471,7 @@ func test_an_open_battle_window_follows_a_change_of_language() -> void:
 	TranslationServer.set_locale("en")
 	var root: GameRoot = await _to_parley(1)
 	var battles := root.battles
-	var pending: Dictionary = session.kernel.query(&"pending_decision")
+	var pending: KingQuestion = session.kernel.query(&"pending_decision")
 	var parley := _parley(root)
 	assert_true(parley.visible, "the parley stands")
 	await _follows(parley, func() -> void: battles.show_decision(pending))

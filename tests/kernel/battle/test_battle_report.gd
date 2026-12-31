@@ -122,7 +122,7 @@ func _round_events(events: Array) -> Array:
 func _advance_day_auto(engine: TickEngine, state: GameState) -> void:
 	var result := engine.resolve_day(state)
 	while String(result.status) == "blocked":
-		state.day_resolution.acknowledge(String(result.decision["token"]), "continue")
+		state.day_resolution.acknowledge(result.decision.token, "continue")
 		result = engine.resolve_day(state)
 
 

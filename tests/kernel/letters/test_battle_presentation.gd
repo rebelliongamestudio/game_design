@@ -171,14 +171,14 @@ func _parley_battle() -> Battle:
 
 func test_parley_decision_view_names_men_odds_and_worst() -> void:
 	var b := _parley_battle()
-	var pending: Dictionary = BattleParley.offer(repo, state, b.id).decision
+	var pending: KingQuestion = BattleParley.offer(repo, state, b.id).decision
 	var view := BattlePresentation.decision(repo, state, pending)
 	assert_eq(view.kind, "parley")
 	assert_eq(view.step, "duel")
 	assert_null(view.enemy, "no call: no enemy man")
 	assert_eq(view.place_pack, MapCoords.metres_to_pack(repo, Vector2i(int(b.spot.place_x_m), int(b.spot.place_y_m))))
 	var man: BattleView.Man = view.options[0].man
-	var id := String(pending.choices[0]).trim_prefix("champion:")
+	var id := pending.choices[0].trim_prefix("champion:")
 	assert_eq(man.id, id)
 	assert_eq(man.name, Msg.person(id))
 	assert_eq(man.house, state.people.characters[id].family_name)
@@ -189,8 +189,8 @@ func test_parley_decision_view_names_men_odds_and_worst() -> void:
 	assert_eq(view.options.back().price, [])
 	# a called offer names the enemy and prices the refusal
 	var called := BattleParley.champions(repo, state, b, "att")[0]
-	pending["called"] = called
-	pending["choices"] = ["champion:" + id, "refuse"]
+	pending.called = called
+	pending.choices = ["champion:" + id, "refuse"]
 	view = BattlePresentation.decision(repo, state, pending)
 	assert_eq(view.enemy.id, called)
 	assert_eq(view.options.back().choice, "refuse")
@@ -201,8 +201,8 @@ func test_parley_decision_view_names_men_odds_and_worst() -> void:
 
 func test_story_cast_worst_is_wounded() -> void:
 	var b := _parley_battle()
-	var pending: Dictionary = BattleParley.offer(repo, state, b.id).decision
-	var id := String(pending.choices[0]).trim_prefix("champion:")
+	var pending: KingQuestion = BattleParley.offer(repo, state, b.id).decision
+	var id := pending.choices[0].trim_prefix("champion:")
 	SuiteData.own(repo.commissions, id)
 	repo.commissions[id].story_cast = true
 	assert_eq(Msg.key_of(BattlePresentation.decision(repo, state, pending).options[0].worst), "battle.duel.worst.wounded")
@@ -270,8 +270,8 @@ func test_a_duel_reaches_the_kings_report() -> void:
 
 func test_the_odds_word_follows_the_odds_against_the_enemys_best_fighter() -> void:
 	var b := _parley_battle()
-	var pending: Dictionary = BattleParley.offer(repo, state, b.id).decision
-	var id := String(pending.choices[0]).trim_prefix("champion:")
+	var pending: KingQuestion = BattleParley.offer(repo, state, b.id).decision
+	var id := pending.choices[0].trim_prefix("champion:")
 	var foe := BattleParley.best_fighter(state, BattleParley.champions(repo, state, b, "att"))
 	var me := Character.edit_of(state, id)
 	var them := Character.edit_of(state, foe)

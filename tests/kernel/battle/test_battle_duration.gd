@@ -108,8 +108,8 @@ func test_continue_acknowledges_contact_without_issuing_attack() -> void:
 	var engine := TickEngine.new(repo)
 	var blocked := engine.resolve_day(state)
 	assert_eq(blocked.status, "blocked")
-	var id := int(blocked.decision["battle_id"])
-	engine.resolve_decision(state, String(blocked.decision["token"]), "continue")
+	var id := blocked.decision.battle_id
+	engine.resolve_decision(state, blocked.decision.token, "continue")
 	assert_eq(engine.resolve_day(state).status, "complete")
 	assert_eq(Battle.by_id(state, id).rounds, 0)
 	assert_eq(BattleOrders.kind(state.battle.battles[0], "att"), "hold")

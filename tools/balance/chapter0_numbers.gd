@@ -96,7 +96,7 @@ func _play_day(repo: DataRepository, engine: TickEngine, state: GameState, month
 	var out := engine.resolve_day(state, month_end)
 	while out.status == Progress.BLOCKED:
 		var decision := out.decision
-		var token := String(decision["token"])
+		var token := decision.token
 		var choice := Play.unattended_choice(repo, state, decision)
 		var answered := engine.resolve_decision(state, token, choice)
 		if answered.status != DecisionReply.ACCEPTED:

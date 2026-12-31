@@ -161,14 +161,14 @@ static func day(engine: TickEngine, s: GameState, acknowledge_encounters := fals
 ## Answers what the day waits for as a run with nobody giving orders does; false when nothing waits or no
 ## answer is taken.
 static func answer_waiting(engine: TickEngine, s: GameState) -> bool:
-	if s.day_resolution == null or s.day_resolution.pending_decision.is_empty():
+	if s.day_resolution == null or s.day_resolution.pending_decision == null:
 		return false
 	var decision := s.day_resolution.pending_decision
 	var choice := unattended_choice(engine.data, s, decision)
 	if choice == "":
 		return false
-	var kind := String(decision["kind"])
-	var answer := engine.resolve_decision(s, String(decision["token"]), choice)
+	var kind := decision.kind
+	var answer := engine.resolve_decision(s, decision.token, choice)
 	if answer.status != "accepted":
 		push_error("Play.day: %s answered %s: %s %s" % [kind, choice, answer.status, answer.error])
 		return false
@@ -196,7 +196,7 @@ static func month_end(engine: TickEngine, s: GameState) -> void:
 
 ## The answer a run with nobody giving orders gives `decision`, for the tools that play unattended too
 ## (DevOrders.unattended_choice).
-static func unattended_choice(repo: DataRepository, s: GameState, decision: Dictionary) -> String:
+static func unattended_choice(repo: DataRepository, s: GameState, decision: KingQuestion) -> String:
 	return DevOrders.unattended_choice(repo, s, decision)
 
 

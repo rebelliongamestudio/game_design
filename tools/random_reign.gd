@@ -241,7 +241,7 @@ func __play(reign: int, days: int, orders: int) -> String:
 func __ask(kernel: Kernel, kind: StringName, args: Array = []) -> Variant:
 	kernel.post(kind, args)
 	kernel.step()
-	return kernel.drain_outbox().filter(func(m: Dictionary) -> bool: return m.has("reply")).back()["reply"]
+	return kernel.drain_outbox().filter(func(m: Kernel.Sent) -> bool: return m.id != 0).back().reply
 
 
 ## Answers what waits in the council, and what each answer opens behind it.
@@ -283,10 +283,10 @@ func __day(kernel: Kernel, random: RandomOrders, choices: Array[String], again :
 			return "the day ended as %s: %s" % [out.status, out.error]
 		var decision := out.decision
 		if not again:
-			choices.append(random.of(decision["choices"]))
+			choices.append(random.of(decision.choices))
 		elif asked >= choices.size():
 			return "it asked for a decision more: %s" % decision
-		__ask(kernel, &"resolve_battle_decision", [String(decision["token"]), choices[asked]])
+		__ask(kernel, &"resolve_battle_decision", [decision.token, choices[asked]])
 		asked += 1
 	return "the day did not end after %d decisions" % asked
 

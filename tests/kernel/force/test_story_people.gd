@@ -278,7 +278,7 @@ func __day_he_falls(done_when: String, on := 0) -> int:
 		var out := engine.resolve_day(s)
 		while out.status == Progress.BLOCKED:
 			var asked := s.day_resolution.pending_decision
-			assert_true(engine.resolve_decision(s, String(asked["token"]), DevOrders.unattended_choice(data, s, asked)).is_ok())
+			assert_true(engine.resolve_decision(s, asked.token, DevOrders.unattended_choice(data, s, asked)).is_ok())
 			out = engine.resolve_day(s)
 		assert_eq(out.status, Progress.COMPLETE, str(out.error))
 		if (s.force.military_cohorts[place] as MilitaryCohort).dead > 0:

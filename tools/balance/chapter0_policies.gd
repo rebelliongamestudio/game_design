@@ -130,16 +130,16 @@ func play_day() -> DayReply:
 func play_month() -> TickReport:
 	var report: TickReport = run(&"next_tick")
 	while report == null:
-		var decision: Dictionary = kernel.query(&"pending_decision")
-		if decision.is_empty():
+		var decision: KingQuestion = kernel.query(&"pending_decision")
+		if decision == null:
 			return null
 		__answer(decision)
 		report = run(&"next_tick")
 	return report
 
 
-func __answer(decision: Dictionary) -> void:
-	var token := String(decision["token"])
+func __answer(decision: KingQuestion) -> void:
+	var token := decision.token
 	var choice := Play.unattended_choice(repo, state(), decision)
 	run(&"resolve_battle_decision", [token, choice])
 
@@ -147,9 +147,9 @@ func __answer(decision: Dictionary) -> void:
 func run(kind: StringName, cmd_args: Array = []) -> Variant:
 	var id := kernel.post(kind, cmd_args)
 	kernel.step()
-	for o: Dictionary in kernel.drain_outbox():
-		if int(o["id"]) == id:
-			return o["reply"]
+	for o in kernel.drain_outbox():
+		if o.id == id:
+			return o.reply
 	return null
 
 

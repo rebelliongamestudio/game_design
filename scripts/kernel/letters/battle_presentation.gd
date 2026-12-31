@@ -15,8 +15,8 @@ static func snapshot(repo: DataRepository, state: GameState, realm: String) -> B
 	keys.sort()
 	for key: String in keys:
 		out.enemies.append(known[key].clone() as Sighting)
-	var pending := state.day_resolution.pending_decision if state.day_resolution != null else {}
-	if not pending.is_empty() and String(pending.get("selected", "")) == "":
+	var pending := state.day_resolution.pending_decision if state.day_resolution != null else null
+	if pending != null:
 		out.decision = decision(repo, state, pending)
 	for report in state.letters.battle_reports:
 		# the report's title and its facts' texts, each a message or a sentence
@@ -156,28 +156,26 @@ static func duel_view(repo: DataRepository, state: GameState, battle: Battle) ->
 	return view
 
 ## The question `pending` (the day's waiting decision) as its window is told it.
-static func decision(repo: DataRepository, state: GameState, pending: Dictionary) -> DecisionView:
-	var kind := String(pending.get("kind", ""))
-	var battle_id := int(pending.get("battle_id", -1))
+static func decision(repo: DataRepository, state: GameState, pending: KingQuestion) -> DecisionView:
+	var kind := pending.kind
 	var out: DecisionView
 	if kind == "battle_event":
-		out = __event_view(repo, state, String(pending.get("token", "")))
+		out = __event_view(repo, state, pending.token)
 	elif kind == SiegeTerms.KIND:
-		out = __terms_view(repo, state, Siege.by_id(state, String(pending.get("siege", ""))))
+		out = __terms_view(repo, state, Siege.by_id(state, pending.siege))
 	elif kind == SiegeMine.KIND:
 		out = __story_view(repo, SiegeMine.EVENT)
-		(out as DecisionView.Event).options = SiegeMine.options(repo, state, String(pending["siege"]))
-		(out as DecisionView.Event).place = repo.burg_label(Siege.by_id(state, String(pending["siege"])).town)
+		(out as DecisionView.Event).options = SiegeMine.options(repo, state, pending.siege)
+		(out as DecisionView.Event).place = repo.burg_label(Siege.by_id(state, pending.siege).town)
 	elif kind == BattleParley.KIND:
 		out = __parley_view(repo, state, pending)
 	elif kind == BattleTacticChoice.KIND:
-		out = __tactics_view(repo, state, battle_id)
+		out = __tactics_view(repo, state, pending.battle_id)
 	else:
-		out = __encounter_view(repo, state, battle_id)
-	out.token = String(pending.get("token", ""))
+		out = __encounter_view(repo, state, pending.battle_id)
+	out.token = pending.token
 	out.kind = kind
-	out.battle_id = battle_id
-	out.selected = String(pending.get("selected", ""))
+	out.battle_id = pending.battle_id
 	return out
 
 
@@ -333,22 +331,22 @@ static func hint_view(repo: DataRepository, state: GameState, hint: Battle.Hint)
 ## called, each of the crown's men with his odds in words, his worst fate and his price, and
 ## what a refusal costs. Every price is the charge's own rule (BattleParley.champion_price,
 ## refusal_price).
-static func __parley_view(repo: DataRepository, state: GameState, pending: Dictionary) -> DecisionView.Called:
-	var battle := Battle.by_id(state, int(pending.get("battle_id", -1)))
-	if String(pending.get("step", "")) == BattleEnvoys.STEP:
+static func __parley_view(repo: DataRepository, state: GameState, pending: KingQuestion) -> DecisionView.Called:
+	var battle := Battle.by_id(state, pending.battle_id)
+	if pending.step == BattleEnvoys.STEP:
 		return BattleEnvoysView.asked(repo, state, battle, pending)
-	if String(pending.get("step", "")) == BattleKingsRite.STEP:
+	if pending.step == BattleKingsRite.STEP:
 		return BattleRiteView.asked(repo, state, battle, pending)
 	var out := DecisionView.Parley.new()
 	var crown := BattleParley.crown_side(state, battle)
-	var called := String(pending.get("called", ""))
+	var called := pending.called
 	var foe := BattleParley.best_fighter(state, BattleParley.champions(repo, state, battle, "def" if crown == "att" else "att")) if called == "" else called
 	var margin := int(repo.bal("duel_odds_word_margin_permille"))
-	out.step = String(pending.get("step", "duel"))
+	out.step = pending.step
 	out.place = BattleStruggle.name_of(repo, state, battle)
 	out.place_pack = MapCoords.metres_to_pack(repo, battle.at())
 	out.enemy = man_view(repo, state, called) if called != "" else null
-	for choice: String in pending.get("choices", []):
+	for choice in pending.choices:
 		var option := DecisionView.Champion.new()
 		option.choice = choice
 		out.options.append(option)

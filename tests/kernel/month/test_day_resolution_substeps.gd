@@ -6,8 +6,7 @@ const Play := preload("res://tests/invasion_play.gd")
 
 func test_acknowledge_is_idempotent() -> void:
 	var tx := DayResolution.begin(10, false)
-	tx.pending_decision = {"token": "10:b1:0", "kind": "encounter",
-		"battle_id": 1, "choices": ["continue"], "selected": ""}
+	tx.pending_decision = KingQuestion.of_battle("encounter", "10:b1:0", ["continue"], 1)
 	assert_eq(tx.acknowledge("10:b1:0", "continue").status, "accepted")
 	assert_eq(tx.acknowledge("10:b1:0", "continue").status, "duplicate")
 	assert_eq(tx.acknowledge("wrong", "continue").status, "stale")
@@ -260,8 +259,8 @@ func test_encounter_blocks_before_losses_and_resumes_after_roundtrip() -> void:
 	assert_eq(battle.rounds, 0, "no battle round before confirmation")
 	assert_eq(state.day_resolution.march_entries[unrelated].x_m,
 		int(state.force.regiments[unrelated].x_m), "the unrelated column's saved cursor matches its moved state")
-	var pending: Dictionary = state.day_resolution.pending_decision
-	var battle_id := int(pending["battle_id"])
+	var pending: KingQuestion = state.day_resolution.pending_decision
+	var battle_id := pending.battle_id
 	var p_before: Regiment = state.force.regiments[p].clone()
 	var f_before: Regiment = state.force.foes[f].clone()
 	var blocked_hash := SaveLoad.state_hash(state)
@@ -270,7 +269,7 @@ func test_encounter_blocks_before_losses_and_resumes_after_roundtrip() -> void:
 	assert_eq(int(p_before.dead) + int(p_before.wounded), 0)
 	assert_eq(int(f_before.dead) + int(f_before.wounded), 0)
 	var loaded := BattleScenario.roundtrip(state)
-	assert_eq(loaded.day_resolution.acknowledge(String(pending["token"]), "continue").status, "accepted")
+	assert_eq(loaded.day_resolution.acknowledge(pending.token, "continue").status, "accepted")
 	var resumed := TickEngine.new(repo).resolve_day(loaded)
 	assert_eq(resumed.status, "complete")
 	var battle_rounds: Array = resumed.journal.battles.filter(
@@ -286,9 +285,9 @@ func test_encounter_blocks_before_losses_and_resumes_after_roundtrip() -> void:
 	assert_eq(int(loaded.force.regiments[unrelated].x_m) - unrelated_start.x, unrelated_budget,
 		"resuming does not replay the unrelated column's blocked substep")
 	var second_copy := BattleScenario.roundtrip(state)
-	second_copy.day_resolution.acknowledge(String(pending["token"]), "continue")
+	second_copy.day_resolution.acknowledge(pending.token, "continue")
 	TickEngine.new(repo).resolve_day(second_copy)
-	state.day_resolution.acknowledge(String(pending["token"]), "continue")
+	state.day_resolution.acknowledge(pending.token, "continue")
 	engine.resolve_day(state)
 	assert_eq(SaveLoad.state_hash(loaded), SaveLoad.state_hash(second_copy),
 		"JSON continuation matches a second deterministic continuation")
@@ -300,7 +299,7 @@ func test_encounter_blocks_before_losses_and_resumes_after_roundtrip() -> void:
 ## production event/finance handler must pass the same acceptance.
 func _paid_fixture_continue(state: GameState, token: String) -> DecisionReply:
 	var tx := DayResolution.edit_of(state)
-	if token == String(tx.pending_decision.get("token", "")) \
+	if tx.pending_decision != null and token == tx.pending_decision.token \
 			and int(state.realm.treasury) < 7:
 		return DecisionReply.new("unaffordable")
 	var result := tx.acknowledge(token, "continue")
@@ -343,15 +342,15 @@ func test_second_battle_does_not_replay_first() -> void:
 	var engine := TickEngine.new(repo)
 	var first := engine.resolve_day(state)
 	assert_eq(first.status, "blocked")
-	var first_id := int(state.day_resolution.pending_decision["battle_id"])
-	var first_token := String(state.day_resolution.pending_decision["token"])
+	var first_id := state.day_resolution.pending_decision.battle_id
+	var first_token := state.day_resolution.pending_decision.token
 	state.day_resolution.acknowledge(first_token, "continue")
 	var second := engine.resolve_day(state)
 	assert_eq(second.status, "blocked")
-	var second_id := int(state.day_resolution.pending_decision["battle_id"])
-	var second_token := String(state.day_resolution.pending_decision["token"])
+	var second_id := state.day_resolution.pending_decision.battle_id
+	var second_token := state.day_resolution.pending_decision.token
 	assert_ne(second_id, first_id)
-	assert_gt(int(second.decision["substep_index"]), int(first.decision["substep_index"]))
+	assert_gt(int(second_token.get_slice(":", 1)), int(first_token.get_slice(":", 1)), "in a later substep")
 	var first_battle := Battle.by_id(state, first_id)
 	var second_battle := Battle.by_id(state, second_id)
 	assert_eq(first_battle.rounds, 1, "the earlier battle already fought before the later encounter")
@@ -429,7 +428,7 @@ func test_later_substep_reinforcement_joins_after_round_and_fights_once_in_line(
 	var engine := TickEngine.new(repo)
 	var blocked := engine.resolve_day(state)
 	assert_eq(blocked.status, "blocked")
-	var token := String(blocked.decision["token"])
+	var token := blocked.decision.token
 	state.day_resolution.acknowledge(token, "continue")
 	var first_day := engine.resolve_day(state)
 	assert_eq(first_day.status, "complete")
@@ -468,7 +467,7 @@ func test_month_end_blocks_before_settlement() -> void:
 	assert_eq(state.tick, 1)
 	assert_eq(state.day, Calendar.DAYS_PER_TICK)
 	assert_eq(state.realm.treasury, 100.0, "no monthly settlement while the encounter is pending")
-	state.day_resolution.acknowledge(blocked.decision["token"], "continue")
+	state.day_resolution.acknowledge(blocked.decision.token, "continue")
 	var settled := engine.resolve_day(state, true)
 	assert_eq(settled.status, "complete")
 	assert_eq(state.tick, 2)
@@ -499,7 +498,7 @@ func test_legacy_advance_blocked_transaction_keeps_month_intent_across_json() ->
 	assert_eq(blocked.status, "blocked")
 	assert_true(state.day_resolution.month_end)
 	var loaded := BattleScenario.roundtrip(state)
-	var token := String(loaded.day_resolution.pending_decision["token"])
+	var token := loaded.day_resolution.pending_decision.token
 	assert_eq(loaded.day_resolution.acknowledge(token, "continue").status, "accepted")
 	var resumed := TickEngine.new(repo).resolve_day(loaded, true)
 	assert_eq(resumed.status, "complete")
@@ -517,7 +516,7 @@ func test_ordinary_day_transaction_keeps_its_boundary_when_advance_resumes_it() 
 	var blocked := engine.resolve_day(state)
 	assert_eq(blocked.status, "blocked")
 	assert_false(state.day_resolution.month_end)
-	state.day_resolution.acknowledge(String(blocked.decision["token"]), "continue")
+	state.day_resolution.acknowledge(blocked.decision.token, "continue")
 	var resumed := engine.resolve_day(state, true)
 	assert_eq(resumed.status, "complete")
 	assert_eq(state.tick, 1, "resuming a saved ordinary day does not settle the month")

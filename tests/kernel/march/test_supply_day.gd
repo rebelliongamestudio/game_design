@@ -628,7 +628,7 @@ func test_a_marching_regiment_is_fed_in_parts_as_in_a_day_run_whole() -> void:
 			var out := engine.resolve_day(state, false, parts)
 			while out.status == Progress.RUNNING or out.status == Progress.BLOCKED:
 				if out.status == Progress.BLOCKED:
-					engine.resolve_decision(state, String(out.decision["token"]), String(out.decision["choices"][0]))
+					engine.resolve_decision(state, out.decision.token, out.decision.choices[0])
 				out = engine.resolve_day(state, false, parts)
 			assert_eq(out.status, Progress.COMPLETE)
 		assert_ne((state.force.regiments[code] as Regiment).at(), (s.force.regiments[code] as Regiment).at(), "it marched")

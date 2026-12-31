@@ -38,7 +38,7 @@ func test_a_day_saved_mid_way_finishes_as_if_never_saved() -> void:
 	var repo := Corpus.repo_for("paused_day")
 	var kept := Corpus.build("paused_day")
 	var reloaded := Corpus.through_save_text(kept)
-	var token := String(kept.day_resolution.pending_decision["token"])
+	var token := kept.day_resolution.pending_decision.token
 	TickEngine.new(repo).resolve_decision(kept, token, "continue")
 	TickEngine.new(repo).resolve_decision(reloaded, token, "continue")
 	assert_eq(SaveLoad.state_hash(reloaded), SaveLoad.state_hash(kept), "the rest of the day")

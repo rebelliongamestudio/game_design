@@ -1342,16 +1342,16 @@ func _process(delta: float) -> void:
 		_battle_frame = false  # the world is loaded: frame the staged battle
 		frame_camera(_root.current_screen.map3d_view())
 		print("battle framed at frame %d: %s" % [_frames, _at3d])
-	if _battle_case == "field" and _frames >= 24 and String(session.kernel.query(&"pending_decision").get("kind", "")) == "encounter":
-		session.run(&"resolve_battle_decision", [String(session.kernel.query(&"pending_decision")["token"]), "continue"])
+	if _battle_case == "field" and _frames >= 24 and __asked_kind() == "encounter":
+		session.run(&"resolve_battle_decision", [(session.kernel.query(&"pending_decision") as KingQuestion).token, "continue"])
 		if _battle_arm != "" and _speed >= 0:
 			_start_clock()  # the encounter stopped the clock: play the battle on
 	if _envoys_read >= 0 and _frames >= _envoys_read:
 		_envoys_read = -1
 		_click_parley("GoOn")
 	if (_duel_fate != "" or _envoys != "" or _rite != "") and _frames >= _duel_at and _root != null \
-			and String(session.kernel.query(&"pending_decision").get("kind", "")) == BattleParley.KIND:
-		var step := String(session.kernel.query(&"pending_decision")["step"])
+			and __asked_kind() == BattleParley.KIND:
+		var step := (session.kernel.query(&"pending_decision") as KingQuestion).step
 		if step == BattleEnvoys.STEP:
 			_answer_envoys()
 		elif _rite != "":
@@ -2787,12 +2787,12 @@ func _tactics_step() -> void:
 			if _root.report_popup() != null and _root.report_popup().visible:
 				var seal := _root.report_popup().seal_button()
 				_real_click(seal, seal.size * 0.5)
-			elif session.clock.speed == 0 and session.kernel.query(&"pending_decision").is_empty():
+			elif session.clock.speed == 0 and session.kernel.query(&"pending_decision") == null:
 				_start_clock()
 			if _frames % 200 < 20:
 				print("tactics: frame %d day %d clock %d asked %s" % [_frames, session.kernel.state.absolute_day(), session.clock.speed,
-					session.kernel.query(&"pending_decision").get("kind", "-")])
-			var asked := String(session.kernel.query(&"pending_decision").get("kind", ""))
+					__asked_kind()])
+			var asked := __asked_kind()
 			if not asked in ["", BattleTacticChoice.KIND]:
 				BattleStage.answer_pending(session)
 		return
@@ -3067,3 +3067,9 @@ func battle_capture_warm(paths: Array) -> String:
 			return "cannot load capture dependency: " + path
 		_held.append(resource)
 	return ""
+
+
+## The kind of the question the day waits on, "" for none.
+func __asked_kind() -> String:
+	var pending: KingQuestion = session.kernel.query(&"pending_decision")
+	return pending.kind if pending != null else ""

@@ -122,7 +122,7 @@ func _init() -> void:
 			var choice := Play.unattended_choice(repo, s, decision)
 			if choice == "":
 				break
-			var acknowledged := engine.resolve_decision(s, String(decision["token"]), choice)
+			var acknowledged := engine.resolve_decision(s, decision.token, choice)
 			if acknowledged.status != DecisionReply.ACCEPTED:
 				break
 			result = engine.resolve_day(s, s.day >= Calendar.DAYS_PER_TICK)

@@ -32,8 +32,8 @@ func _day(seen: Dictionary) -> void:
 	var data := session.kernel.data
 	var out: DayReply = session.run(&"advance_day")
 	while String(out.status) == "blocked":
-		var d: Dictionary = out.decision
-		var token := String(d["token"])
+		var d: KingQuestion = out.decision
+		var token := d.token
 		var choice := Play.unattended_choice(data, _state(), d)
 		session.run(&"resolve_battle_decision", [token, choice])
 		out = session.run(&"advance_day")

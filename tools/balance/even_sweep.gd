@@ -212,20 +212,20 @@ func __day(engine: TickEngine, state: GameState) -> TickEngine.Day:
 	while out.status == "blocked":
 		var asked := out.decision
 		var answer := Play.unattended_choice(__repo, state, asked)
-		if String(asked["kind"]) == BattleParley.KIND:
+		if asked.kind == BattleParley.KIND:
 			answer = __parley_answer(asked)
 		elif answer == "":
-			answer = String(asked["choices"][0])
-		if engine.resolve_decision(state, String(asked["token"]), answer).status != "accepted":
+			answer = asked.choices[0]
+		if engine.resolve_decision(state, asked.token, answer).status != "accepted":
 			break
 		out = engine.resolve_day(state)
 	return out
 
 
 ## The rite asked for where one is offered; the envoys and the champions are sent back.
-func __parley_answer(asked: Dictionary) -> String:
-	var choices: Array = asked["choices"]
-	if String(asked["step"]) == BattleKingsRite.STEP and "--rite" in __args:
+func __parley_answer(asked: KingQuestion) -> String:
+	var choices := asked.choices
+	if asked.step == BattleKingsRite.STEP and "--rite" in __args:
 		for choice: String in choices:
 			if choice.begins_with(__option("--rite", "")):
 				return choice

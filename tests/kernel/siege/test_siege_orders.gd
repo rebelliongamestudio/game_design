@@ -94,12 +94,12 @@ func test_the_notice_of_a_storm_names_it() -> void:
 	SiegeStorm.day(repo, siege.state, [])   # the morning of it, before a blow is struck
 	var battle := BattleContacts.battle_at(siege.state, town)
 	assert_not_null(battle)
-	var told := BattlePresentation.decision(repo, siege.state, {"kind": "encounter", "battle_id": battle.id, "token": "t"}) as DecisionView.Encounter
+	var told := BattlePresentation.decision(repo, siege.state, KingQuestion.of_battle("encounter", "t", ["continue"], battle.id)) as DecisionView.Encounter
 	assert_eq(told.storm, Msg.make("battle.storm.ours", {"town": town, "way": way}))
 	var odds := SiegeStorm.fought_odds(repo, siege.state, battle)
 	assert_eq(told.odds, SiegeLetters.odds_words("battle.storm.odds", odds))
 	battle.town = ""
-	told = BattlePresentation.decision(repo, siege.state, {"kind": "encounter", "battle_id": battle.id, "token": "t"}) as DecisionView.Encounter
+	told = BattlePresentation.decision(repo, siege.state, KingQuestion.of_battle("encounter", "t", ["continue"], battle.id)) as DecisionView.Encounter
 	assert_eq([told.storm, told.odds], ["", ""], "a battle in the field is no storm")
 	siege.record().breach = true
 	assert_eq(SiegeStorm.way_in(repo, siege.state, siege.record()), Msg.make("siege.way_in.breach"))

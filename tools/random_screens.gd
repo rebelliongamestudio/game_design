@@ -173,7 +173,7 @@ func __day() -> void:
 		if out.status != Progress.BLOCKED:
 			return
 		var decision := out.decision
-		__session.run(&"resolve_battle_decision", [String(decision["token"]), __orders.of(decision["choices"])])
+		__session.run(&"resolve_battle_decision", [decision.token, __orders.of(decision.choices)])
 
 
 ## One step: Esc, a day, or a button.

@@ -6,8 +6,6 @@ extends RefCounted
 var token := ""
 var kind := ""
 var battle_id := -1
-## The answer given, "" while it waits.
-var selected := ""
 
 
 ## The lines meet: the notice is read and the battle goes on.

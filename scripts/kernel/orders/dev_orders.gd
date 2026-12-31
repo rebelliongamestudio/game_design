@@ -65,21 +65,21 @@ static func answer_events(events: EventSystem, actions: ActionSystem, state: Gam
 ## The answer a reign with nobody giving orders gives `decision`, the day's pending one: a face-off goes
 ## on, a parley and a battle's event are answered as the crown's commander would, each unit fights as
 ## its commander picks.
-static func unattended_choice(repo: DataRepository, state: GameState, decision: Dictionary) -> String:
-	match String(decision.get("kind", "")):
+static func unattended_choice(repo: DataRepository, state: GameState, decision: KingQuestion) -> String:
+	match decision.kind:
 		"encounter":
 			return "continue"
 		BattleParley.KIND:
-			return BattleParley.commander_choice(repo, state, Battle.by_id(state, int(decision["battle_id"])), decision)
+			return BattleParley.commander_choice(repo, state, Battle.by_id(state, decision.battle_id), decision)
 		BattleTacticChoice.KIND:
 			return BattleTacticChoice.AS_PICKED
 		BattleEvent.KIND:
-			return BattleEvents.commander_choice(repo, state, BattleEvent.find(state, String(decision["token"])))
+			return BattleEvents.commander_choice(repo, state, BattleEvent.find(state, decision.token))
 		SiegeTerms.KIND:
-			var id := String(decision["siege"])
+			var id := decision.siege
 			if Siege.by_id(state, id).terms.stands():
 				return SiegeTerms.ON
 			return SiegeTerms.ACCEPT if Msg.is_ok(SiegeTerms.objection(repo, state, id, Siege.by_id(state, id).terms)) else SiegeTerms.REFUSE
 		SiegeMine.KIND:
-			return SiegeMine.commander_choice(repo, state, String(decision["siege"]))
+			return SiegeMine.commander_choice(repo, state, decision.siege)
 	return ""

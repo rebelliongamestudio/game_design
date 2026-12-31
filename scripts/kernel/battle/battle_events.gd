@@ -34,7 +34,7 @@ static func offer(repo: DataRepository, state: GameState, battle_id: int) -> Off
 			return Offer.new(Progress.NONE)
 		event = BattleEvent.find(state, event.token)
 	if event.selected == "":
-		return Offer.new(Progress.BLOCKED, event.to_dict())
+		return Offer.new(Progress.BLOCKED, KingQuestion.of_battle(BattleEvent.KIND, event.token, event.choices.duplicate(), battle_id))
 	var told := Offer.new()
 	told.event = event
 	return told

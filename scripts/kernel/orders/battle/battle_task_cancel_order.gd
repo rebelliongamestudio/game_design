@@ -5,7 +5,7 @@ extends UnitTaskOrder
 
 
 func warrant() -> Dictionary:
-	return warrant_for("cancel")
+	return warrant_params("cancel")
 
 
 func carried() -> Dictionary:
