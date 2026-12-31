@@ -526,8 +526,10 @@ The need that these laws leave is the province's need everywhere: in what is eat
 
 Nothing is paid for what the month moves, and no purse, store or mood moves with it: gold changes hands only for the king's own orders. No screen lists the markets; an order, its advice and the ledger line name the market and the price of a cart there, and DEV MODE sets a market's stocks, prices and hands.
 
-A change to the `market_*` values, or to what the markets take from the land, keeps these true of the first two years of a reign with no order given. `tests/simulation/test_market_steadies.gd` holds them, with their figures, and plays only when asked for; `tools/balance/market_run.gd` prints them for longer and for any seed.
+A change to the `market_*` values, to what the markets take from the land, or to what the army buys of them, keeps these true of a reign with no order given. `tests/simulation/test_market_steadies.gd` holds them, with their figures and the months they are held over, and plays only when asked for; `tools/balance/market_run.gd` prints them for longer and for any seed, and with a war's gear bought off the markets (`--war`).
 
 - **A reign without the lean year stays in store**: the civil goods of the realm and of each province last comfortably, and nobody goes short.
 - **The lean year passes**: the realm's civil stocks come back.
 - **Prices settle**: no province's price swings to and fro.
+- **No market fills without end**: over four years no province holds more of a pool than the fade's end (`market_full_end`).
+- **War is felt, and passes**: half a year of a great host in the field leaves strategic goods well dearer than in peace, and a year and a half after it they cost about what they would have.

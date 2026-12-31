@@ -1,7 +1,10 @@
 extends GutTest
 ## Explicit opt-in: every province's market steadies itself over the years (docs/design/ECONOMY_SYSTEM.md §13),
-## held to reigns with no order given (tools/balance/market_months.gd), with the lean year and without it. Each
-## reign is played once for the file. tools/balance/market_run.gd prints them longer and for any seed.
+## held to reigns with no order given (tools/balance/market_months.gd). Four reigns are played day by day to month
+## LENGTH, with the lean year and without it. Two of them (LONG) are also played on from the month before a war,
+## once in peace and once with a great war's gear bought off their markets for half a year; those months are each
+## month's last day and its end alone, for the time, in the peace as in the war. Each reign is played once for the
+## file. tools/balance/market_run.gd prints whole reigns for any seed.
 
 const SuiteData := preload("res://tests/suite_data.gd")
 const Months := preload("res://tools/balance/market_months.gd")
@@ -18,22 +21,63 @@ const PROVINCE_LEAST := 1500
 ## last.
 const COVER_AGAIN := 2000
 const LEAN_OVER := 8
-## With it or without, no province's price of either pool turns round more often than this.
+## With it or without, no province's price of either pool turns round more often than this in those months.
 const TURNS_MOST := 4
+## The reigns played on, each [seed, with the lean year].
+const LONG: Array[Array] = [[44, true], [45, false]]
+## In peace to month FAR, no province's market holds more of either pool than this.
+const FAR := 48
+const COVER_CEILING := 9000
+## A war of WAR men (market_months.gd says how it is put on the markets): at month WAR_AT the realm's strategic price
+## is at least WAR_DEARER per mille of what it is in peace, and at month WAR_OVER within WAR_GONE per mille of it.
+const WAR := 20000
+const WAR_AT := 18
+const WAR_OVER := 36
+const WAR_DEARER := 1150
+const WAR_GONE := 50
 
 var __reigns: Dictionary = {}
+var __before_war: Dictionary = {}   ## the same reigns as they stood the month before the war's first
+var __played_on: Dictionary = {}    ## those taken on from there, in peace or at war
 
 
-## The reign of `seed_value`, played the first time a test asks for it, so its time falls in a test and GUT's
-## report counts it (tools/suite_times.py).
+## The reign of `seed_value` to month LENGTH, played the first time a test asks for it, so its time falls in a test
+## and GUT's report counts it (tools/suite_times.py).
 func __reign(seed_value: int, lean: bool) -> Months:
 	var key := "%d %s" % [seed_value, lean]
 	if not __reigns.has(key):
 		var reign := Months.new(SuiteData.loaded())
-		assert_eq(reign.play(seed_value, LENGTH, lean), "", "the reign of seed %d plays" % seed_value)
+		assert_eq(reign.play(seed_value, Months.WAR_FROM - 1, lean), "", "the reign of seed %d plays" % seed_value)
+		var taken := Months.new(SuiteData.loaded())
+		taken.take_over(reign)
+		__before_war[key] = taken
+		assert_eq(reign.go_on(LENGTH), "", "the reign of seed %d plays" % seed_value)
 		assert_eq(reign.months.size(), LENGTH, "and to its end")
 		__reigns[key] = reign
 	return __reigns[key]
+
+
+## The same reign taken on from the month before the war's first, told to month `months`: in peace (`war` 0), or
+## with `war` men in the war's months.
+func __on(seed_value: int, lean: bool, war: int, months: int) -> Months:
+	__reign(seed_value, lean)
+	var key := "%d %s" % [seed_value, lean]
+	var apart := "%s %d" % [key, war]
+	if not __played_on.has(apart):
+		var reign := Months.new(SuiteData.loaded())
+		reign.take_over(__before_war[key])
+		reign.war = war
+		reign.short_months = true
+		__played_on[apart] = reign
+	var told: Months = __played_on[apart]
+	assert_eq(told.go_on(months), "", "the reign of seed %d plays on" % seed_value)
+	assert_gte(told.months.size(), months, "and to month %d" % months)
+	return told
+
+
+## The realm's strategic price at month `month`.
+func __arms(reign: Months, month: int) -> int:
+	return reign.months[month - 1].pools["strategic"].price
 
 
 func test_a_price_turns_round_only_by_more_than_twenty_each_way() -> void:
@@ -77,3 +121,21 @@ func test_no_price_goes_to_and_fro() -> void:
 				var turned := __reign(seed_value, lean).turns(pool)
 				assert_lte(int(turned["most"]), TURNS_MOST,
 					"seed %d, lean year %s, %s: %s" % [seed_value, lean, pool, turned["where"]])
+
+
+func test_a_war_makes_arms_dear_and_the_price_comes_back() -> void:
+	for one: Array in LONG:
+		var war := __on(one[0], one[1], WAR, WAR_OVER)
+		var peace := __on(one[0], one[1], 0, WAR_OVER)
+		var told := "seed %d, lean year %s" % [one[0], one[1]]
+		assert_gte(__arms(war, WAR_AT) * 1000, __arms(peace, WAR_AT) * WAR_DEARER, told + ": dearer at war")
+		assert_between(__arms(war, WAR_OVER) * 1000, __arms(peace, WAR_OVER) * (1000 - WAR_GONE),
+			__arms(peace, WAR_OVER) * (1000 + WAR_GONE), told + ": and back")
+
+
+func test_no_market_fills_without_end() -> void:
+	for one: Array in LONG:
+		for month in __on(one[0], one[1], 0, FAR).months:
+			for pool: String in GoodWorth.POOLS:
+				assert_lte(month.pools[pool].cover_high, COVER_CEILING,
+					"seed %d, lean year %s, month %d, %s" % [one[0], one[1], month.number, pool])
