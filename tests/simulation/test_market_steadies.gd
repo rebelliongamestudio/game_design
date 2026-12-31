@@ -1,0 +1,72 @@
+extends GutTest
+## Explicit opt-in: every province's market steadies itself over the years (docs/design/ECONOMY_SYSTEM.md §13),
+## held to reigns with no order given (tools/balance/market_months.gd), with the lean year and without it. Each
+## reign is played once for the file. tools/balance/market_run.gd prints them longer and for any seed.
+
+const SuiteData := preload("res://tests/suite_data.gd")
+const Months := preload("res://tools/balance/market_months.gd")
+
+const SEEDS := [44, 45]
+const LENGTH := 24
+## Without the lean year, from month STEADY_FROM on the realm's civil goods last between these (per mille of a
+## month), no province's under the least, and nobody is short.
+const STEADY_FROM := 6
+const COVER_LEAST := 2500
+const COVER_MOST := 4000
+const PROVINCE_LEAST := 1500
+## With it: the realm's cover at the end is over this and over what it was at month LEAN_OVER, the lean year's
+## last, and no province's civil price turns round more often than TURNS_MOST.
+const COVER_AGAIN := 2000
+const LEAN_OVER := 8
+const TURNS_MOST := 4
+
+var __reigns: Dictionary = {}
+
+
+## The reign of `seed_value`, played the first time a test asks for it, so its time falls in a test and GUT's
+## report counts it (tools/suite_times.py).
+func __reign(seed_value: int, lean: bool) -> Months:
+	var key := "%d %s" % [seed_value, lean]
+	if not __reigns.has(key):
+		var reign := Months.new(SuiteData.loaded())
+		assert_eq(reign.play(seed_value, LENGTH, lean), "", "the reign of seed %d plays" % seed_value)
+		assert_eq(reign.months.size(), LENGTH, "and to its end")
+		__reigns[key] = reign
+	return __reigns[key]
+
+
+func test_a_price_turns_round_only_by_more_than_twenty_each_way() -> void:
+	var course := Months.Course.new(1000)
+	for price: int in [1100, 1080, 1120, 1099, 1100, 1020, 1040, 1041]:
+		course.follow(price)
+	# up to 1100; back by 20, which is no turn; up to 1120; down by 21, a turn, and on to 1020; up by 20 and then 21, another
+	assert_eq(course.turns, 2)
+
+
+func test_without_the_lean_year_the_markets_stay_in_store() -> void:
+	for seed_value: int in SEEDS:
+		var reign := __reign(seed_value, false)
+		for month in reign.months:
+			if month.number < STEADY_FROM:
+				continue
+			var civil := month.pools["civil"]
+			var told := "seed %d, month %d" % [seed_value, month.number]
+			assert_between(civil.cover, COVER_LEAST, COVER_MOST, told + ": the realm's cover")
+			assert_gte(civil.cover_low, PROVINCE_LEAST, told + ": the province with the least")
+			assert_eq(civil.short, 0, told + ": short")
+
+
+func test_after_the_lean_year_the_markets_fill_again() -> void:
+	for seed_value: int in SEEDS:
+		var reign := __reign(seed_value, true)
+		assert_lt(reign.months[0].pools["civil"].made, __reign(seed_value, false).months[0].pools["civil"].made,
+			"seed %d: the year is lean, and without it is not" % seed_value)
+		var at_end := reign.months[LENGTH - 1].pools["civil"].cover
+		assert_gt(at_end, COVER_AGAIN, "seed %d" % seed_value)
+		assert_gt(at_end, reign.months[LEAN_OVER - 1].pools["civil"].cover, "seed %d" % seed_value)
+
+
+func test_after_the_lean_year_no_price_goes_to_and_fro() -> void:
+	for seed_value: int in SEEDS:
+		var turned := __reign(seed_value, true).turns("civil")
+		assert_lte(int(turned["most"]), TURNS_MOST, "seed %d: %s" % [seed_value, turned["where"]])
