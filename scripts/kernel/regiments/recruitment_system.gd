@@ -203,7 +203,9 @@ static func __quote_anew(repo: DataRepository, state: GameState, request: Reques
 	var now := Quality.profile(repo, state, code)
 	var quality := Quality.from_counts(repo, now.commoners_fit + total - added_nobles, now.nobles_fit + added_nobles,
 		now.commoners_wounded, now.nobles_wounded)
-	var at := Unit.from_row({"regiment_code": code, "is_naval": arm == "fleet"})
+	var at := Unit.new()
+	at.regiment_code = code
+	at.is_naval = arm == "fleet"
 	at.put_px(repo.burgs[town].at)
 	var food_product := quality.supply_milli * int(repo.bal("army_supply_per_head_permille")) * ArmyTerrain.height_tier(repo, at).supply_permille
 	@warning_ignore("integer_division")
@@ -428,9 +430,15 @@ static func __complete(repo: DataRepository, state: GameState, id: String) -> An
 			var target := codes[i]
 			if state.force.army_roster.has(target):
 				return Answer.refused(Msg.make("army.assembly.identity_in_use"))
-			var row := Unit.from_row({"regiment_code": target, "label": label if codes.size() == 1 else ArmySplit.part_label(label, i),
-				"kingdom_code": realm, "province_code": request.source_province, "parent_code": code,
-				"organization_arm": arm, "is_naval": arm == "fleet", "camp_town": town, "source_parts": []})
+			var row := Unit.new()
+			row.regiment_code = target
+			row.label = label if codes.size() == 1 else ArmySplit.part_label(label, i)
+			row.kingdom_code = realm
+			row.province_code = request.source_province
+			row.parent_code = code
+			row.organization_arm = arm
+			row.is_naval = arm == "fleet"
+			row.camp_town = town
 			row.put_px(repo.burgs[town].at)
 			if arm == "fleet":
 				var berth := _port_berth(repo, town)
@@ -454,8 +462,7 @@ static func __complete(repo: DataRepository, state: GameState, id: String) -> An
 		var pieces := project._equipment_of(target)
 		row.set(arm, row.men(arm) + pieces)
 		if pieces > 0:
-			row.source_parts.append(Unit.Part.of({"regiment_code": "recruit:" + id, "province_code": request.source_province,
-				"arm": arm, "equipment_count": pieces, "crew_per_element": repo.arms[arm].crew}))
+			row.source_parts.append(Unit.Part.make("recruit:" + id, request.source_province, arm, pieces, repo.arms[arm].crew))
 	var activated := MilitaryRoster.activate(state, "recruit:complete:" + id, project.cohort_ids, Msg.make("army.personnel.assembly_completed", {"town": town}), repo)
 	if not activated.is_ok():
 		return activated

@@ -70,37 +70,37 @@ func _strip() -> Dictionary:
 
 func test_extremes_on_a_strip() -> void:
 	var e := Elevation.extremes(_strip())
-	assert_eq(Array(e["high"]), [1, 4], "4 is above its one land neighbour")
-	assert_eq(Array(e["low"]), [0, 3], "4 touches the sea, so it is no basin")
+	assert_eq(Array(e[0]), [1, 4], "4 is above its one land neighbour")
+	assert_eq(Array(e[1]), [0, 3], "4 touches the sea, so it is no basin")
 
 func test_a_plateau_keeps_one_high_point() -> void:
 	var cells := _strip()
 	cells[2]["height"] = 50.0  # 1 and 2 tie
 	var e := Elevation.extremes(cells)
-	assert_true(1 in Array(e["high"]), "the lower id wins a tie")
-	assert_false(2 in Array(e["high"]))
+	assert_true(1 in e[0], "the lower id wins a tie")
+	assert_false(2 in e[0])
 
 func test_landmarks_on_the_pack() -> void:
 	var marks := Elevation.landmarks(repo)
 	assert_gt(marks.size(), 0)
 	var prev := 1 << 30
-	for m: Dictionary in marks:
-		assert_true(int(m["prominence"]) <= prev, "biggest first")
-		prev = int(m["prominence"])
-		assert_gte(int(m["prominence"]), int(repo.bal("landmark_min_prominence_m")))
-		assert_ne(String(m["name"]), "")
-		assert_true(int(m["lod"]) in [0, 1, 2])
+	for m in marks:
+		assert_true(m.prominence <= prev, "biggest first")
+		prev = m.prominence
+		assert_gte(m.prominence, int(repo.bal("landmark_min_prominence_m")))
+		assert_ne(m.name, "")
+		assert_true(m.lod in [0, 1, 2])
 	var names := {}
-	for m: Dictionary in marks:
-		assert_false(names.has(m["name"]), "names are unique: " + String(m["name"]))
-		names[m["name"]] = true
+	for m in marks:
+		assert_false(names.has(m.name), "names are unique: " + m.name)
+		names[m.name] = true
 
 func test_the_lod_follows_prominence() -> void:
-	for m: Dictionary in Elevation.landmarks(repo):
-		var p := int(m["prominence"])
+	for m in Elevation.landmarks(repo):
+		var p := m.prominence
 		var want := 0 if p >= int(repo.bal("landmark_lod_far_m")) \
 			else (1 if p >= int(repo.bal("landmark_lod_mid_m")) else 2)
-		assert_eq(int(m["lod"]), want)
+		assert_eq(m.lod, want)
 
 ## An EMPTY result must cache too: a guard on `not is_empty()` would
 ## recompute every call when nothing qualifies. Prove the second call is a cache hit, not a recompute, by
@@ -123,28 +123,28 @@ func test_an_empty_result_is_cached_too() -> void:
 	assert_gt(third.size(), 0, "forgetting the cache lets the restored floor recompute")
 
 func test_a_name_override_wins() -> void:
-	var m: Dictionary = Elevation.landmarks(repo)[0]
-	repo.landmark_name_overrides[int(m["cell"])] = "The Old Man"
+	var m := Elevation.landmarks(repo)[0]
+	repo.landmark_name_overrides[m.cell] = "The Old Man"
 	repo.derived_cache.drop(&"elevation")
-	assert_eq(Elevation.landmark_at(repo, int(m["cell"]))["name"], "The Old Man")
-	repo.landmark_name_overrides.erase(int(m["cell"]))
+	assert_eq(Elevation.landmark_at(repo, m.cell).name, "The Old Man")
+	repo.landmark_name_overrides.erase(m.cell)
 	repo.derived_cache.drop(&"elevation")
 
 func test_local_edge() -> void:
-	var m: Dictionary = Elevation.landmarks(repo)[0]
-	var edge := Elevation.local_edge_m(repo, int(m["cell"]))
-	assert_eq(absi(edge), int(m["prominence"]), "the prominence is the edge's size")
+	var m := Elevation.landmarks(repo)[0]
+	var edge := Elevation.local_edge_m(repo, m.cell)
+	assert_eq(absi(edge), m.prominence, "the prominence is the edge's size")
 
 func test_an_override_never_collides_with_a_more_prominent_name() -> void:
 	var marks := Elevation.landmarks(repo)
-	var top: Dictionary = marks[0]
-	var lesser: Dictionary = marks[marks.size() - 1]
-	var top_name := String(top["name"])
-	repo.landmark_name_overrides[int(lesser["cell"])] = top_name
+	var top := marks[0]
+	var lesser := marks[marks.size() - 1]
+	var top_name := top.name
+	repo.landmark_name_overrides[lesser.cell] = top_name
 	repo.derived_cache.drop(&"elevation")
-	var top_after := String(Elevation.landmark_at(repo, int(top["cell"]))["name"])
-	var lesser_after := String(Elevation.landmark_at(repo, int(lesser["cell"]))["name"])
+	var top_after := Elevation.landmark_at(repo, top.cell).name
+	var lesser_after := Elevation.landmark_at(repo, lesser.cell).name
 	assert_eq(lesser_after, top_name, "the override wins its own cell")
 	assert_ne(top_after, lesser_after, "names stay unique after the override")
-	repo.landmark_name_overrides.erase(int(lesser["cell"]))
+	repo.landmark_name_overrides.erase(lesser.cell)
 	repo.derived_cache.drop(&"elevation")

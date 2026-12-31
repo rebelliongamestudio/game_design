@@ -32,6 +32,14 @@ static func terrain_at(repo: DataRepository, at: Vector2) -> String:
 
 ## --- Towns -------
 
+## Things of the pack bucketed by square: a point finds what is near it in its own, or in the eight round it.
+class Grid:
+	extends RefCounted
+	var size := 1.0                               ## of a square, pack px
+	var reach := 0.0                              ## how far off a road still serves, pack px
+	var cells: Dictionary[Vector2i, Array] = {}   ## square -> the codes of its towns, or [from, to, kind] of its roads
+
+
 ## How far a town reaches, by its group (data/army/army_town_reach.csv): 0 for a group with no
 ## row and for no town.
 static func town_reach_km(repo: DataRepository, burg: Burg) -> float:
@@ -44,14 +52,14 @@ static func town_reach_px(repo: DataRepository, burg: Burg) -> float:
 
 ## The burgs bucketed by a grid as wide as the widest reach, so a point's
 ## towns are in its own bucket and the eight around it.
-static func _town_grid(repo: DataRepository) -> Dictionary:
+static func _town_grid(repo: DataRepository) -> Grid:
 	var kept := repo.derived_cache.bucket(&"army_terrain")
 	if kept.has("towns"):
 		return kept["towns"]
 	var size := 1.0
 	for g: String in repo.army_town_reach:
 		size = maxf(size, float(repo.army_town_reach[g]) * 1000.0 / float(MapCoords.metres_per_pack_px(repo)))
-	var grid: Dictionary = {}
+	var grid: Dictionary[Vector2i, Array] = {}
 	var codes := repo.burgs.keys()
 	codes.sort()
 	for code: String in codes:
@@ -59,7 +67,9 @@ static func _town_grid(repo: DataRepository) -> Dictionary:
 		if not grid.has(cell):
 			grid[cell] = []
 		(grid[cell] as Array).append(code)
-	var out := {"size": size, "grid": grid}
+	var out := Grid.new()
+	out.size = size
+	out.cells = grid
 	kept["towns"] = out
 	return out
 
@@ -67,8 +77,8 @@ static func _town_grid(repo: DataRepository) -> Dictionary:
 ## code); "" in the open.
 static func town_at(repo: DataRepository, at: Vector2) -> String:
 	var tg := _town_grid(repo)
-	var size: float = tg["size"]
-	var grid: Dictionary = tg["grid"]
+	var size := tg.size
+	var grid := tg.cells
 	var home := Vector2i((at / size).floor())
 	var best := ""
 	var best_d := INF
@@ -181,13 +191,13 @@ static func height_factor(repo: DataRepository, delta_m: int) -> int:
 
 ## The roads' and trails' segments bucketed by a grid of the road reach, each
 ## segment in every bucket its box (grown by the reach) touches.
-static func _road_grid(repo: DataRepository) -> Dictionary:
+static func _road_grid(repo: DataRepository) -> Grid:
 	var kept := repo.derived_cache.bucket(&"army_terrain")
 	if kept.has("roads"):
 		return kept["roads"]
 	var reach := repo.bal("army_road_reach_m") / float(MapCoords.metres_per_pack_px(repo))
 	var size := maxf(reach * 4.0, 1.0)
-	var grid: Dictionary = {}
+	var grid: Dictionary[Vector2i, Array] = {}
 	var codes := repo.routes.keys()
 	codes.sort()
 	for code in codes:
@@ -208,7 +218,10 @@ static func _road_grid(repo: DataRepository) -> Dictionary:
 					if not grid.has(cell):
 						grid[cell] = []
 					(grid[cell] as Array).append([a, b, kind])
-	var out := {"size": size, "reach": reach, "grid": grid}
+	var out := Grid.new()
+	out.size = size
+	out.reach = reach
+	out.cells = grid
 	kept["roads"] = out
 	return out
 
@@ -216,9 +229,9 @@ static func _road_grid(repo: DataRepository) -> Dictionary:
 ## road over a trail), "" off the network.
 static func road_at(repo: DataRepository, at: Vector2) -> String:
 	var rg := _road_grid(repo)
-	var reach: float = rg["reach"]
+	var reach := rg.reach
 	var found := ""
-	for seg: Array in (rg["grid"] as Dictionary).get(Vector2i((at / float(rg["size"])).floor()), []):
+	for seg: Array in rg.cells.get(Vector2i((at / rg.size).floor()), []):
 		var a: Vector2 = seg[0]
 		var b: Vector2 = seg[1]
 		var near := Geometry2D.get_closest_point_to_segment(at, a, b)

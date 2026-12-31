@@ -74,21 +74,20 @@ static func _free_days_ending(repo: DataRepository, state: GameState, family: St
 
 
 ## A house's letter the day an enemy shuts its men's way home (HouseWayHome._step_day): a line for each of
-## `cut`, {regiment, foe (who stands in the way), and with an enemy at its home, town (where it goes to
-## wait, "" for where it stands)}; without `town` it goes round him.
+## `cut`.
 ## About the first of them, where it stands.
-static func _cut_off(repo: DataRepository, state: GameState, family: String, cut: Array) -> Missive:
+static func _cut_off(repo: DataRepository, state: GameState, family: String, cut: Array[HouseWayHome.Shut]) -> Missive:
 	var facts: Array[Missive.Fact] = []
-	for one: Dictionary in cut:
-		var code := String(one["regiment"])
-		var words := {"regiment": code, "foe": ArmyAttack.name_of(repo, state, String(one["foe"])),
+	for one in cut:
+		var code := one.regiment
+		var words := {"regiment": code, "foe": ArmyAttack.name_of(repo, state, one.foe),
 			"place": MapManors.place_label(repo, state, Units.position_of(repo, state, Units.row(repo, code, state)))}
-		var text := Msg.make("letter.cut_off.waits_here" if one.has("town") else "letter.cut_off.goes_round", words)
-		if String(one.get("town", "")) != "":
-			words["town"] = String(one["town"])
+		var text := Msg.make("letter.cut_off.waits_here" if one.at_home else "letter.cut_off.goes_round", words)
+		if one.town != "":
+			words["town"] = one.town
 			text = Msg.make("letter.cut_off.waits_at", words)
 		facts.append(Missive.Said.new("cut_off@" + code, Msg.make("letter.label.report"), text))
-	var first := String((cut[0] as Dictionary)["regiment"])
+	var first := cut[0].regiment
 	return Missive.new("cut_off", "truth", state.absolute_day(),
 		MapTargets.on_map(repo, MapTarget.regiment(first), state),
 		Msg.make("letter.title.cut_off", {"house": family}), facts)

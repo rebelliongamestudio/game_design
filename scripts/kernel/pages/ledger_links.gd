@@ -66,13 +66,13 @@ static func works(repo: DataRepository, state: GameState, id: String) -> Array[L
 		var out: Array[LedgerLink.Reading] = []
 		for cell: int in state.land.manors_of(rest(id)):
 			var line := RealmEconomy.line_of(repo, state, cell)
-			out.append(LedgerLink.Reading.between(id, "manor:%d" % cell, int(line["people"]), "people", manor_subj(repo, cell)))
+			out.append(LedgerLink.Reading.between(id, "manor:%d" % cell, line.people, "people", manor_subj(repo, cell)))
 		return out
 	if id.begins_with("manor:"):
 		var cell := int(rest(id))
 		var line := RealmEconomy.line_of(repo, state, cell)
 		return [LedgerLink.Reading.between("peasants:" + state.land.province_of(cell), id,
-			int(line["people"]), "people", manor_subj(repo, cell))]
+			line.people, "people", manor_subj(repo, cell))]
 	return []
 
 

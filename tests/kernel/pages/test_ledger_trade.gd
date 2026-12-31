@@ -230,9 +230,9 @@ func test_a_forge_eats_on_the_ledger() -> void:
 	var forge := "building:%d:smithy" % cell
 	assert_not_null(_link(g, "consumes_strategic", forge), "iron is a strategic good")
 	var gold := 0
-	for row: Dictionary in IndustrySystem.plan(data, s):
-		if int(row["cell"]) == cell and String(row["code"]) == "smithy":
-			gold += int(row["gold"])
+	for row in IndustrySystem.plan(data, s):
+		if row.cell == cell and row.code == "smithy":
+			gold += row.gold
 	assert_eq(_link(g, "consumes_strategic", forge).flow(), gold)
 	assert_null(_link(g, "consumes", forge), "a forge eats no civil goods")
 

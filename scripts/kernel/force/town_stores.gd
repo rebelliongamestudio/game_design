@@ -361,7 +361,7 @@ static func month_inflow(repo: DataRepository, state: GameState) -> Dictionary[S
 			var town := String(catch.get(cell, home))
 			if town == "" or MapManors.foe_town_of(repo, state, cell) != "":
 				continue
-			var g := int((lines[cell] as Dictionary)["strategic"])
+			var g := lines[cell].strategic
 			if mine:
 				lord[town] = int(lord.get(town, 0)) + g
 			else:

@@ -610,7 +610,7 @@ func test_other_hosts_skip_an_occupied_town() -> void:
 		_place(s, c, _town_m(town) + Vector2i(1000, 0), ArmySystem.ORDER_GARRISON)
 	HostIntent.turn(repo, s, raiders, "ADVANCE", "test")
 	var ids := func() -> Array:
-		return EnemyTargets._candidates(repo, s, raiders).map(func(c: Dictionary) -> String: return String(c["id"]))
+		return EnemyTargets._candidates(repo, s, raiders).map(func(c: EnemyTargets.Target) -> String: return c.id)
 	assert_true(town in ids.call(), "the town is a candidate before it falls")
 	Play.sieges_day(repo, s, Play.storm_won(repo, s, town))
 	assert_false(town in ids.call(), "an occupied town is no other host's target")

@@ -57,7 +57,7 @@ func test_the_intel_gate_blurs_what_the_crown_does_not_control() -> void:
 	DevMode.on = true
 	acc = _link(Ledger.galaxy(data, s, {other: true}), "yields_civil", id).accounts[0]
 	assert_eq(acc.level, "full")
-	assert_eq(acc.value, int(RealmEconomy.line_of(data, s, cell)["civil"]))
+	assert_eq(acc.value, RealmEconomy.line_of(data, s, cell).civil)
 
 func test_a_tie_is_never_a_belief_word() -> void:
 	var realm := data.resolve_realm("player_realm")

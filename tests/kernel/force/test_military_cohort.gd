@@ -42,7 +42,7 @@ func test_naming_and_promising_change_what_is_saved() -> void:
 	assert_eq(c.to_dict().get("person_id"), "ser")
 	c.person_id = ""
 	assert_false(c.to_dict().has("person_id"), "an unnamed cohort saves no person")
-	c.add_promise({"count": 1, "until_day": 9, "reason": "oath"})
+	c.add_promise(MilitaryCohort.Promise.new())
 	assert_eq(c.to_dict()["civilian_promises"].size(), 1)
 
 
@@ -54,7 +54,7 @@ func test_a_clone_shares_nothing() -> void:
 	var twin := c.clone()
 	assert_eq(twin.to_dict(), c.to_dict())
 	twin.fit += 1
-	twin.civilian_promises[0]["count"] = 7
+	twin.civilian_promises[0].count = 7
 	twin.extra["historical_identity"]["rule"] = "changed"
 	assert_eq(c.to_dict(), named, "the original is untouched")
 

@@ -32,7 +32,7 @@ static func garrison_town(repo: DataRepository, state: GameState, code: String) 
 ## The ground every OTHER land unit holds now, metres — a column on the march
 ## too (it stands somewhere, and clearance counts it); a fleet none. Built per
 ## settle (arrivals are rare), never per frame.
-static func held_taken(repo: DataRepository, state: GameState, except_code: String) -> Dictionary:
+static func held_taken(repo: DataRepository, state: GameState, except_code: String) -> CampSlots.Taken:
 	var taken := CampSlots.new_taken(repo)
 	var all := ArmySystem.roster(repo, state)
 	for c: String in all:
@@ -43,7 +43,7 @@ static func held_taken(repo: DataRepository, state: GameState, except_code: Stri
 
 
 ## Hold the ground the unit of roster row `reg` stands on; a fleet holds none.
-static func take_unit(repo: DataRepository, state: GameState, taken: Dictionary, reg: Unit) -> void:
+static func take_unit(repo: DataRepository, state: GameState, taken: CampSlots.Taken, reg: Unit) -> void:
 	if not reg.is_naval:
 		CampSlots.take(taken, MapCoords.pack_to_metres(repo, Units.position_of(repo, state, reg)), CampSlots.unit_radius(repo, reg))
 

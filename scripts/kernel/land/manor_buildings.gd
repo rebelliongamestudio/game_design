@@ -207,21 +207,14 @@ static func demolish(repo: DataRepository, state: GameState, cell_id: int, build
 	return refund
 
 ## What finished buildings on these manors add to the crown's metrics
-## each tick: {treasury, grain, church_opinion, peasant_contentment, unrest}
-## (BuildingRule.Yield's gold, grain, church, contentment and unrest).
-static func building_effects(repo: DataRepository, state: GameState, cells: Array) -> Dictionary:
-	var out := {"treasury": 0.0, "grain": 0.0, "church_opinion": 0.0,
-		"peasant_contentment": 0.0, "unrest": 0.0}
+## each tick.
+static func building_effects(repo: DataRepository, state: GameState, cells: Array) -> BuildingRule.Yield:
+	var out := BuildingRule.Yield.new()
 	for cell: int in cells:
-		var yields := yields_of(repo, state, cell)
-		out["treasury"] += yields.gold
-		out["grain"] += yields.grain
-		out["church_opinion"] += yields.church
-		out["peasant_contentment"] += yields.contentment
-		out["unrest"] += yields.unrest
+		out.add(yields_of(repo, state, cell))
 	return out
 
-static func crown_building_effects(repo: DataRepository, state: GameState) -> Dictionary:
+static func crown_building_effects(repo: DataRepository, state: GameState) -> BuildingRule.Yield:
 	return building_effects(repo, state,
 		MapManors.manors_of_house(repo, state, MapManors.crown(state), repo.resolve_realm("player_realm")))
 

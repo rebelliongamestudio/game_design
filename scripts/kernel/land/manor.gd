@@ -32,6 +32,11 @@ func fingerprint() -> int:
 	return hash([super(), house, buildings, works.map(func(work: ManorWork) -> int: return work.fingerprint()), focus, focus_since, rate, idle])
 
 
+## The work it was set to, as the save keeps it under its cell.
+func saved_focus() -> Dictionary:
+	return {"focus": focus, "since": focus_since}
+
+
 ## Where its work on `building` stands in `works`, or -1.
 func work_at(building: String) -> int:
 	return works.find_custom(func(work: ManorWork) -> bool: return work.building == building)

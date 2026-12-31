@@ -267,6 +267,11 @@ static func __lock(value: Variant) -> void:
 		for held: Variant in (value.values() if value is Dictionary else value):
 			__lock(held)
 		value.make_read_only()
+	elif value is MapEconomy.LandGrid:
+		for table: Dictionary in [value.grid, value.polys, value.boxes, value.centres]:
+			__lock(table)
+	elif value is MapEconomy.Works:
+		__lock((value as MapEconomy.Works).goods)
 	elif value is RoadGraph:
 		__lock((value as RoadGraph).nodes)
 		__lock((value as RoadGraph).edges)

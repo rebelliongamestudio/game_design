@@ -5,10 +5,11 @@ extends GutTest
 ## MOST is how many dictionaries the kernel writes with two fixed keys or more, all its scripts together. The
 ## test fails on one more. Fewer, and one that moved to another script, are fine: whoever makes some of them
 ## classes writes the new number in the same change (#2090), and nobody writes a higher one. Not counted is what
-## stays a Dictionary: a constant table, what `to_dict` writes, a message itself (Msg), and the words of a message
+## stays a Dictionary: a constant table, what `to_dict` or a function called `saved_…` writes, a message itself (Msg), and the words of a message
 ## and the parameters of an order, what the council judges it by (CrownOrder.judged) among them. Those are told by
 ## where they stand: handed to a call of HANDED_TO, in a variable called `words`, `params`, `judged` or `decreed`
-## (or `pace_words`), or in a function whose name ends so. So is a cache beside the key it is good
+## (or `pace_words`), or in a function whose name ends so. So is a table of numbers or of words by name that its
+## readers go through, typed as one (Dictionary[String, int], float or String) where it is written. So is a cache beside the key it is good
 ## for (StateCache), in a variable called `kept`, and a `request` whose digest a PersonnelReceipt keeps: nobody reads
 ## it by its keys.
 
@@ -22,7 +23,7 @@ const HANDED_TO: Array[String] = ["Msg.make", "Msg.diag", "OrderOffer.make", "Ac
 	"kept.merge", "PersonnelReceipt.file"]
 const MESSAGE := KERNEL + "base/msg.gd"
 
-const MOST := 131
+const MOST := 73
 
 
 func test_the_kernel_writes_no_new_struct_as_a_dictionary() -> void:
@@ -63,6 +64,10 @@ func test_what_the_scan_counts() -> void:
 		'var request := {"x": 1, "y": 2}': 0,
 		'kept.merge({"x": 1, "y": 2})': 0,
 		'var a := {"x": "{", "y": "\\"}"}': 1,
+		'var a: Dictionary[String, int] = {"x": 1, "y": 2}': 0,
+		'var a: Dictionary[String, Dictionary] = {"x": {}, "y": {}}': 1,
+		'func f() -> Dictionary[String, float]:\n\treturn {"x": 1.0, "y": 2.0}': 0,
+		'func f() -> Dictionary[String, float]:\n\tg({"x": 1.0, "y": 2.0})': 1,
 	}
 	for code in counted:
 		assert_eq(structs_in(code).size(), counted[code], code)
@@ -72,12 +77,15 @@ func test_what_the_scan_counts() -> void:
 static func structs_in(code: String) -> Array[int]:
 	var token := RegEx.create_from_string(
 		"\"(?:[^\"\\\\]|\\\\.)*+\"(?<key>\\s*:)?|[(\\[{]|[)\\]}]|(?m)^\\s*(?:static )?(?<head>func (?<name>\\w+)|const |var )")
+	var gives_table := RegEx.create_from_string("^[^\n]*-> Dictionary\\[String, (int|float|String)\\]:")
+	var a_table := RegEx.create_from_string("Dictionary\\[String, (int|float|String)\\]\\s*=\\s*$")
 	var callee := RegEx.create_from_string("([\\w.]+)\\s*$")
 	var by_name := RegEx.create_from_string("(\\b|_)(words|params|judged|decreed|request)(\\.\\w+$|(:\\s*[\\w\\[\\], ]+)?\\s*:?=\\s*$)")
 	var out: Array[int] = []
 	var open: Array[Dictionary] = []   # bracket, where it opened, its keys, whether it is not counted
 	var function := ""
 	var constant := false
+	var table := false   # what the function returns
 	for m in token.search_all(code):
 		var text := m.get_string()
 		if m.get_string("head") != "":
@@ -85,6 +93,7 @@ static func structs_in(code: String) -> Array[int]:
 				constant = m.get_string("head").begins_with("const")
 				if m.get_string("name") != "":
 					function = m.get_string("name")
+					table = gives_table.search(code.substr(m.get_start("name"), 400)) != null
 		elif text.begins_with("\""):
 			if m.get_string("key") != "" and not open.is_empty() and open[-1].bracket == "{":
 				open[-1].keys += 1
@@ -96,12 +105,14 @@ static func structs_in(code: String) -> Array[int]:
 				var called := callee.search(before)
 				words = called != null and (called.get_string(1) in HANDED_TO or by_name.search(before) != null)
 			else:
-				words = not open.is_empty() and open[-1].words or text == "{" and by_name.search(before) != null
+				words = not open.is_empty() and open[-1].words or text == "{" and (by_name.search(before) != null
+					or a_table.search(before) != null or table and before.ends_with("return "))
 			open.append({"bracket": text, "at": from, "keys": 0, "words": words})
 		elif not open.is_empty():
 			var closed: Dictionary = open.pop_back()
 			if closed.bracket == "{" and closed.keys >= 2 and not closed.words and not constant \
-					and function != "to_dict" and not function.ends_with("words") and not function.ends_with("params") and not function.ends_with("request"):
+					and function != "to_dict" and not function.ends_with("words") and not function.ends_with("params") and not function.ends_with("request") \
+					and not function.begins_with("saved_"):
 				out.append(code.count("\n", 0, closed.at) + 1)
 	out.sort()
 	return out

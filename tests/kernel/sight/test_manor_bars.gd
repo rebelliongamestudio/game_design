@@ -45,9 +45,9 @@ func test_every_manor_of_a_controlled_province_shows_exactly() -> void:
 		assert_has(want, bar.cell)
 		assert_false(bar.estimate)
 		var line := RealmEconomy.line_of(repo, s, bar.cell)
-		assert_eq([bar.people.lo, bar.people.hi], [int(line["people"]), int(line["people"])])
+		assert_eq([bar.people.lo, bar.people.hi], [line.people, line.people])
 		assert_eq(bar.worth.lo, bar.worth.hi, "exact")
-		assert_eq(bar.worth.middle(), int(line["tax"]) + int(line["strategic"]) + int(line["civil"]),
+		assert_eq(bar.worth.middle(), line.tax + line.strategic + line.civil,
 			"wealth is the month's tax and goods in gold")
 
 

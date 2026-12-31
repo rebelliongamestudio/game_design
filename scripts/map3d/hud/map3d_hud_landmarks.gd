@@ -60,16 +60,16 @@ func _cut() -> Array:
 	if legend != null:
 		taken.append(legend.rect())
 	var out: Array = []
-	for m: Dictionary in Elevation.landmarks(repo):
-		if int(m["lod"]) > max_lod:
+	for m in Elevation.landmarks(repo):
+		if m.lod > max_lod:
 			continue
-		var ground := ctx.pack_ground(m["pos"])
+		var ground := ctx.pack_ground(m.pos)
 		if camera.is_position_behind(ground):
 			continue
 		var p := camera.unproject_position(ground) / s
 		if not frame.has_point(p):
 			continue
-		var text := "%d m" % int(m["metres"])
+		var text := "%d m" % m.metres
 		var tw := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_px).x \
 			if font != null else 0.0
 		var tall := maxf(px, float(font_px))
@@ -87,8 +87,8 @@ func _cut() -> Array:
 			continue
 		taken.append(rect)
 		var mark := Map3DLandmarkMark.new()
-		mark.cell = int(m["cell"])
-		mark.kind = String(m["kind"])
+		mark.cell = m.cell
+		mark.kind = m.kind
 		mark.pos = p
 		mark.rect = rect
 		mark.text = text

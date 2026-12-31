@@ -84,14 +84,14 @@ func test_stocks_runs_manor_to_town() -> void:
 	var one := _run("stocks", "manor:%d" % cell)
 	assert_eq(one.size(), 1)
 	assert_eq(one[0].to, "town:" + String(catch[cell]))
-	assert_eq(one[0].flow, int(RealmEconomy.line_of(repo, s, cell)["strategic"]))
+	assert_eq(one[0].flow, RealmEconomy.line_of(repo, s, cell).strategic)
 	# a town reads every manor of its catchment, in cell order
 	var mine: Array = cells.filter(func(c: int) -> bool: return String(catch[c]) == String(catch[cell]))
 	var from_town := _run("stocks", "town:" + String(catch[cell]))
 	assert_eq(from_town.map(func(l: LedgerLink.Reading) -> String: return l.from),
 		mine.map(func(c: int) -> String: return "manor:%d" % c))
 	for l in from_town:
-		assert_eq(l.flow, int(RealmEconomy.line_of(repo, s, int(l.from.substr(6)))["strategic"]))
+		assert_eq(l.flow, RealmEconomy.line_of(repo, s, int(l.from.substr(6))).strategic)
 	# the memoised index agrees with the plain one
 	LedgerResolvers.begin_memo()
 	var memo_town := _run("stocks", "town:" + String(catch[cell]))

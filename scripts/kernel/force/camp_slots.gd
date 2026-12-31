@@ -65,28 +65,37 @@ static func max_radius(repo: DataRepository) -> int:
 	return best
 
 
+## Ground held: points bucketed by the pitch, each with the clearance radius of who stands there, metres.
+class Taken:
+	extends RefCounted
+	var cell := 1                                ## the pitch
+	var grid: Dictionary[Vector2i, Array] = {}   ## bucket -> its points (x, y, radius)
+	var max_r := 0                               ## the widest radius held
+
+
 ## An empty record of held ground: points bucketed by the pitch.
-static func new_taken(repo: DataRepository) -> Dictionary:
-	return {"cell": maxi(int(repo.bal("army_slot_spacing_m")), 1), "grid": {}, "max_r": 0}
+static func new_taken(repo: DataRepository) -> Taken:
+	var out := Taken.new()
+	out.cell = maxi(int(repo.bal("army_slot_spacing_m")), 1)
+	return out
 
 
 ## Hold the ground at `p_m` with a unit of clearance radius `radius`.
-static func take(taken: Dictionary, p_m: Vector2i, radius := 0) -> void:
+static func take(taken: Taken, p_m: Vector2i, radius := 0) -> void:
 	var key := _bucket(taken, p_m)
-	if not (taken["grid"] as Dictionary).has(key):
-		taken["grid"][key] = []
-	(taken["grid"][key] as Array).append(Vector3i(p_m.x, p_m.y, radius))
-	taken["max_r"] = maxi(int(taken["max_r"]), radius)
+	if not taken.grid.has(key):
+		taken.grid[key] = [] as Array[Vector3i]
+	taken.grid[key].append(Vector3i(p_m.x, p_m.y, radius))
+	taken.max_r = maxi(taken.max_r, radius)
 
 
 ## Give back ground `take` held: one unit of `radius` at `p_m`.
-static func give_back(taken: Dictionary, p_m: Vector2i, radius: int) -> void:
-	(taken["grid"].get(_bucket(taken, p_m), []) as Array).erase(Vector3i(p_m.x, p_m.y, radius))
+static func give_back(taken: Taken, p_m: Vector2i, radius: int) -> void:
+	(taken.grid.get(_bucket(taken, p_m), []) as Array).erase(Vector3i(p_m.x, p_m.y, radius))
 
 
-static func _bucket(taken: Dictionary, p_m: Vector2i) -> Vector2i:
-	var cell := int(taken["cell"])
-	return Vector2i(floori(float(p_m.x) / cell), floori(float(p_m.y) / cell))
+static func _bucket(taken: Taken, p_m: Vector2i) -> Vector2i:
+	return Vector2i(floori(float(p_m.x) / taken.cell), floori(float(p_m.y) / taken.cell))
 
 
 ## Ground a unit of clearance `radius` may camp on: its whole piece on DRY
@@ -95,7 +104,7 @@ static func _bucket(taken: Dictionary, p_m: Vector2i) -> Vector2i:
 ## (`is_clear`). `any_terrain` waives the blocked terrains, for a
 ## town that stands among them (a mountain hold): its camps lie on the
 ## mountain, the one ground it has.
-static func is_free(repo: DataRepository, taken: Dictionary, p_m: Vector2i,
+static func is_free(repo: DataRepository, taken: Taken, p_m: Vector2i,
 		any_terrain := false, radius := 0) -> bool:
 	# the units first: most ground refused is held, and that costs less to find than the shore
 	if not is_clear(repo, taken, p_m, radius) or not is_dry_disc(repo, p_m, radius):
@@ -119,15 +128,15 @@ static func is_dry_disc(repo: DataRepository, p_m: Vector2i, radius := 0) -> boo
 
 ## No unit held within the sum of the two radii of `p_m` (half a pitch with
 ## the rule off), whatever the ground: a town's seat is its own point.
-static func is_clear(repo: DataRepository, taken: Dictionary, p_m: Vector2i, radius := 0) -> bool:
+static func is_clear(repo: DataRepository, taken: Taken, p_m: Vector2i, radius := 0) -> bool:
 	var on := clearance_on(repo)
-	var cell := int(taken["cell"])
+	var cell := taken.cell
 	var half := float(cell) / 2.0
-	var reach := maxi(1, ceili(float(radius + int(taken["max_r"])) / float(cell))) if on else 1
+	var reach := maxi(1, ceili(float(radius + taken.max_r) / float(cell))) if on else 1
 	var home := _bucket(taken, p_m)
 	for dy in range(-reach, reach + 1):
 		for dx in range(-reach, reach + 1):
-			for q: Vector3i in (taken["grid"] as Dictionary).get(home + Vector2i(dx, dy), []):
+			for q: Vector3i in taken.grid.get(home + Vector2i(dx, dy), []):
 				var limit := float(radius + q.z) if on else half
 				if Vector2(q.x - p_m.x, q.y - p_m.y).length() < limit:
 					return false
@@ -171,7 +180,7 @@ static func in_reach(repo: DataRepository, town: String, p_m: Vector2i) -> bool:
 ## `max_radius_m` >= 0 bounds every candidate to that circle round the centre.
 ## Round a town the slot lies in the town's own province while any ring has
 ## one there (a harbour's dry slots can cross a border), else anywhere.
-static func free_slot(repo: DataRepository, centre_m: Vector2i, arm: String, taken: Dictionary,
+static func free_slot(repo: DataRepository, centre_m: Vector2i, arm: String, taken: Taken,
 		town: String, any_terrain := false, near_m := NONE, from_ring := 0, max_radius_m := -1) -> Vector2i:
 	var radius := arm_radius(repo, arm)
 	if town == "" and is_free(repo, taken, centre_m, any_terrain, radius):
@@ -188,7 +197,7 @@ static func free_slot(repo: DataRepository, centre_m: Vector2i, arm: String, tak
 ## metres, much finer than the camps', ring by ring up to `rings` of them; NONE when there is none. It is
 ## for a unit that must stand by this place, wherever the camps lie. With `suits` (point -> bool) only
 ## ground it allows. `any_terrain` as in is_free.
-static func nearest_free(repo: DataRepository, taken: Dictionary, place_m: Vector2i, radius: int, step: int, rings: int,
+static func nearest_free(repo: DataRepository, taken: Taken, place_m: Vector2i, radius: int, step: int, rings: int,
 		any_terrain := false, suits := Callable()) -> Vector2i:
 	for k: int in rings + 1:
 		var best := NONE
@@ -202,7 +211,7 @@ static func nearest_free(repo: DataRepository, taken: Dictionary, place_m: Vecto
 	return NONE
 
 
-static func _ring_slot(repo: DataRepository, centre_m: Vector2i, arm: String, taken: Dictionary,
+static func _ring_slot(repo: DataRepository, centre_m: Vector2i, arm: String, taken: Taken,
 		town: String, any_terrain: bool, near_m: Vector2i, from_ring: int, max_radius_m: int,
 		radius: int, province: String) -> Vector2i:
 	var spacing := int(repo.bal("army_slot_spacing_m"))

@@ -451,7 +451,7 @@ func test_a_manor_card_shows_its_painting_its_facts_as_icons_and_its_output_rate
 		assert_ne(p.card_stats.tooltip_of(key), "", "%s explains itself" % key)
 	assert_string_contains(p.card_stats.tooltip_of("manor_tax"), "gold a month")
 	var line := ManorEconomy.line_of(session.kernel.data, session.kernel.state, cell, session.kernel.state.tick)
-	var units: Dictionary = line["units"]
+	var units: Dictionary = line.units
 	assert_false(units.is_empty(), "the crown's manor makes something")
 	for good: String in units:
 		var row := p.card_stats.rates_box().find_child("Rate_" + good, true, false)
@@ -745,7 +745,7 @@ func test_an_idle_building_says_so_in_its_slot() -> void:
 	var cell := -1
 	for c: int in MapManors.manors_of_house(session.kernel.data, session.kernel.state, MapManors.crown(session.kernel.state),
 			session.kernel.data.resolve_realm("player_realm")):
-		if not (ManorEconomy.line_of(session.kernel.data, session.kernel.state, c, session.kernel.state.tick)["units"] as Dictionary).has("iron"):
+		if not ManorEconomy.line_of(session.kernel.data, session.kernel.state, c, session.kernel.state.tick).units.has("iron"):
 			cell = c
 			break
 	assert_true(session.fixture(func(st: GameState) -> Variant: return ManorBuildings.build(session.kernel.data, st, cell, "smithy", "test: a forge")))

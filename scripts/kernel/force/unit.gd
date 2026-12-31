@@ -89,11 +89,11 @@ func set_men(arm: String, count: int) -> void:
 	set(arm, count)
 
 
-## Its source parts set from dictionaries shaped as a Part's save.
-func set_parts(parts: Array) -> void:
+## Its source parts set.
+func set_parts(parts: Array[Part]) -> void:
 	touch()
 	_hold("source_parts")
-	source_parts.assign(parts.map(func(d: Dictionary) -> Part: return Part.of(d)))
+	source_parts = parts
 
 
 ## Where the pack places it, pack px.
@@ -124,6 +124,15 @@ class Part:
 	@export_group(UNLESS_AT_REST)
 	var origin_basis := ""
 	var origin_reason: Variant = null
+
+	static func make(regiment: String, province: String, p_arm: String, count: int, crew: int) -> Part:
+		var p := Part.new()
+		p.regiment_code = regiment
+		p.province_code = province
+		p.arm = p_arm
+		p.equipment_count = count
+		p.crew_per_element = crew
+		return p
 
 	static func of(d: Dictionary) -> Part:
 		var p := Part.new()

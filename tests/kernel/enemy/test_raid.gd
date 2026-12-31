@@ -434,8 +434,8 @@ func test_a_host_that_stripped_its_manor_chooses_again() -> void:
 	s.day += 1
 	EnemyAi._think(repo, s, h)
 	assert_ne(String(s.force.hosts[h].target_id), str(cell), "never the manor it stripped")
-	for c: Dictionary in EnemyTargets._candidates(repo, s, h):
-		assert_ne(int(c["cell"]), cell, "a stripped manor is no candidate")
+	for c in EnemyTargets._candidates(repo, s, h):
+		assert_ne(c.cell, cell, "a stripped manor is no candidate")
 
 
 ## --- determinism ----------------------------------------------------------------------

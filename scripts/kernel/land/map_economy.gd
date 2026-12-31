@@ -29,9 +29,19 @@ static func burg_cells(repo: DataRepository) -> Dictionary:
 	kept["burg_cells"] = out
 	return out
 
+## The land cells by square of the map.
+class LandGrid:
+	extends RefCounted
+	var bucket := 1.0                                   ## the square, pack px
+	var grid: Dictionary[Vector2i, Array] = {}          ## square -> the cells whose centre is in it
+	var polys: Dictionary[int, PackedVector2Array] = {}
+	var boxes: Dictionary[int, Rect2] = {}              ## round each polygon, a hair wider
+	var centres: Dictionary[int, Vector2] = {}
+
+
 ## The land cells bucketed by centre, so a point only tests a handful of
 ## polygons, not all of them. Cached: the pack's land cells never move.
-static func land_grid(repo: DataRepository) -> Dictionary:
+static func land_grid(repo: DataRepository) -> LandGrid:
 	var kept := repo.derived_cache.bucket(&"map_economy")
 	if kept.has("land_grid"):
 		return kept["land_grid"]
@@ -44,15 +54,15 @@ static func land_grid(repo: DataRepository) -> Dictionary:
 		land.append(id)
 		reach = maxf(reach, MapTerrain.cell_radius(repo, cell))
 	var bucket := maxf(reach * 2.0, 1.0)
-	var grid: Dictionary = {}
+	var grid: Dictionary[Vector2i, Array] = {}
 	# Each land cell's polygon, its bounding box (grown a hair, so a point it
 	# leaves out is surely outside the polygon) and its centre, built ONCE:
 	# cell_at is asked every frame by the map's counters (ArmySystem.bars_of →
 	# supply_use), and building them per ask cost ~0.15 ms a regiment (perf).
 	# Same polygons, same centres, so the same answers.
-	var polys: Dictionary = {}
-	var boxes: Dictionary = {}
-	var centres: Dictionary = {}
+	var polys: Dictionary[int, PackedVector2Array] = {}
+	var boxes: Dictionary[int, Rect2] = {}
+	var centres: Dictionary[int, Vector2] = {}
 	for id: int in land:
 		var poly := cell_polygon(repo, repo.cells[id])
 		var box := Rect2(poly[0], Vector2.ZERO)
@@ -61,11 +71,16 @@ static func land_grid(repo: DataRepository) -> Dictionary:
 		polys[id] = poly
 		boxes[id] = box.grow(0.001)
 		centres[id] = MapCoords.cell_center(repo, repo.cells[id])
-		var g := Vector2i(((centres[id] as Vector2) / bucket).floor())
+		var g := Vector2i((centres[id] / bucket).floor())
 		if not grid.has(g):
 			grid[g] = []
 		(grid[g] as Array).append(id)
-	var out := {"bucket": bucket, "grid": grid, "polys": polys, "boxes": boxes, "centres": centres}
+	var out := LandGrid.new()
+	out.bucket = bucket
+	out.grid = grid
+	out.polys = polys
+	out.boxes = boxes
+	out.centres = centres
 	kept["land_grid"] = out
 	return out
 
@@ -75,18 +90,18 @@ static func land_grid(repo: DataRepository) -> Dictionary:
 ## land cell is near.
 static func cell_at(repo: DataRepository, p: Vector2) -> int:
 	var lg := land_grid(repo)
-	var bucket: float = lg["bucket"]
-	var grid: Dictionary = lg["grid"]
-	var polys: Dictionary = lg["polys"]
-	var boxes: Dictionary = lg["boxes"]
-	var centres: Dictionary = lg["centres"]
+	var bucket := lg.bucket
+	var grid := lg.grid
+	var polys := lg.polys
+	var boxes := lg.boxes
+	var centres := lg.centres
 	var home := Vector2i((p / bucket).floor())
 	var nearest := -1
 	var nearest_d := INF
 	for dy in range(-1, 2):
 		for dx in range(-1, 2):
 			for id: int in grid.get(home + Vector2i(dx, dy), []):
-				if (boxes[id] as Rect2).has_point(p) and Geometry2D.is_point_in_polygon(p, polys[id]):
+				if boxes[id].has_point(p) and Geometry2D.is_point_in_polygon(p, polys[id]):
 					return id
 				var d := p.distance_squared_to(centres[id])
 				if d < nearest_d:
@@ -98,11 +113,11 @@ static func cell_at(repo: DataRepository, p: Vector2) -> int:
 ## fallback is deliberately unsuitable for a fleet in its coastal berth.
 static func contains_land(repo: DataRepository, p: Vector2) -> bool:
 	var lg := land_grid(repo)
-	var home := Vector2i((p / float(lg["bucket"])).floor())
+	var home := Vector2i((p / lg.bucket).floor())
 	for dy: int in range(-1, 2):
 		for dx: int in range(-1, 2):
-			for id: int in (lg["grid"] as Dictionary).get(home + Vector2i(dx, dy), []):
-				if (lg["boxes"][id] as Rect2).has_point(p) and Geometry2D.is_point_in_polygon(p, lg["polys"][id]):
+			for id: int in lg.grid.get(home + Vector2i(dx, dy), []):
+				if lg.boxes[id].has_point(p) and Geometry2D.is_point_in_polygon(p, lg.polys[id]):
 					return true
 	return false
 
@@ -157,42 +172,51 @@ static func cell_polygon(repo: DataRepository, cell: Dictionary) -> PackedVector
 		pts.append(repo.vertices[v] as Vector2)
 	return pts
 
-## Every working manor: {cell_id: {cell, burgs, goods, good, units, total}} —
-## `goods` everything its settlements make, `good` / `units` the one it makes
-## most of (ties break on the good code, as in dominant), `total` the lot.
-static func manors(repo: DataRepository) -> Dictionary:
+## What the settlements of a manor make in a month.
+class Works:
+	extends RefCounted
+	var burgs: Array[String] = []
+	var goods: Dictionary[String, float] = {}   ## good -> units
+	var good := ""                              ## the one it makes most of (ties break on the code), and its units
+	var units := 0.0
+	var total := 0.0
+
+
+## The goods the settlements of manor `cell` make, {} for none: good -> units.
+static func made_at(repo: DataRepository, cell: int) -> Dictionary[String, float]:
+	var here: Works = manors(repo).get(cell)
+	if here != null:
+		return here.goods
+	return {}
+
+
+## Every working manor by its cell.
+static func manors(repo: DataRepository) -> Dictionary[int, Works]:
 	var kept := repo.derived_cache.bucket(&"map_economy")
 	if kept.has("manors"):
 		return kept["manors"]
 	var cells := burg_cells(repo)
-	var out: Dictionary = {}
+	var out: Dictionary[int, Works] = {}
 	for row: TownOutput in repo.production.values():
 		var burg := row.burg_code
 		if not cells.has(burg):
 			continue
 		var id: int = cells[burg]
 		if not out.has(id):
-			out[id] = {"cell": id, "burgs": [], "goods": {}}
-		var m: Dictionary = out[id]
-		if not (m["burgs"] as Array).has(burg):
-			(m["burgs"] as Array).append(burg)
-		var good := row.good_code
-		m["goods"][good] = float(m["goods"].get(good, 0.0)) + row.units
-	for id: int in out:
-		var m: Dictionary = out[id]
-		(m["burgs"] as Array).sort()
-		var best := ""
-		var best_units := -1.0
-		var total := 0.0
-		for good: String in m["goods"]:
-			var units := float(m["goods"][good])
-			total += units
-			if units > best_units or (units == best_units and good < best):
-				best_units = units
-				best = good
-		m["good"] = best
-		m["units"] = best_units
-		m["total"] = total
+			out[id] = Works.new()
+		var m := out[id]
+		if not burg in m.burgs:
+			m.burgs.append(burg)
+		m.goods[row.good_code] = m.goods.get(row.good_code, 0.0) + row.units
+	for m: Works in out.values():
+		m.burgs.sort()
+		m.units = -1.0
+		for good in m.goods:
+			var units := m.goods[good]
+			m.total += units
+			if units > m.units or (units == m.units and good < m.good):
+				m.units = units
+				m.good = good
 	kept["manors"] = out
 	return out
 
@@ -219,23 +243,3 @@ static func province_output(repo: DataRepository) -> Dictionary:
 		by[good] = float(by.get(good, 0.0)) + row.units
 	kept["province_output"] = out
 	return out
-
-## The one good a province makes most of: {good, units, share} — share being
-## its part of everything that province makes, so a one-crop province reads
-## differently from a mixed one. {} when the province makes nothing.
-static func dominant(repo: DataRepository, province_code: String) -> Dictionary:
-	var by: Dictionary = province_output(repo).get(province_code, {})
-	if by.is_empty():
-		return {}
-	var best := ""
-	var best_units := -1.0
-	var total := 0.0
-	for good: String in by:
-		var units := float(by[good])
-		total += units
-		# Ties break on the good code so the map never flickers between two.
-		if units > best_units or (units == best_units and good < best):
-			best_units = units
-			best = good
-	return {"good": best, "units": best_units,
-		"share": 0.0 if total <= 0.0 else best_units / total}

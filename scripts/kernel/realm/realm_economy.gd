@@ -21,6 +21,14 @@ extends RefCounted
 ## far. Deterministic — pack data, a fixed sort, ties to the lower index
 ## and the lower bucket; no RNG, nothing stored, so a save is unaffected.
 
+## A manor's month as the ledger keeps it. What hazards took of it is not told (the lost_* stay 0): only its
+## province's month says that.
+class Line:
+	extends MonthYield
+	var people := 0
+	var units := 0   ## of goods, every kind counted alike
+
+
 ## Everything below is cached per state (StateCache, bucket &"realm_economy"):
 ## one Cache, rebuilt when the repository or the set of annexations changes.
 class Cache extends RefCounted:
@@ -46,6 +54,12 @@ class Cache extends RefCounted:
 	var sums: Dictionary[String, MonthYield] = {}   # by province
 	var realm_sig := ""
 	var realm: RealmMonth = null
+
+	func line(i: int) -> Line:
+		var out := Line.new(tax[i], strategic[i], civil[i])
+		out.people = people[i]
+		out.units = units[i]
+		return out
 
 	## One that knows the same and forgets by itself.
 	func twin() -> Cache:
@@ -207,16 +221,16 @@ static func recompute_province(repo: DataRepository, state: GameState, code: Str
 	var people := MapManors.people_table(repo, state, code)
 	for i in range(int(r[0]), int(r[1])):
 		var line := ManorEconomy.line_of(repo, state, c.cells[i], state.tick, rates, int(people.get(c.cells[i], 0)))
-		c.people[i] = int(line["people"])
-		c.tax[i] = int(line["tax"])
-		c.strategic[i] = int(line["strategic"])
-		c.civil[i] = int(line["civil"])
-		c.lost_strategic[i] = int(line["lost_strategic"])
-		c.lost_civil[i] = int(line["lost_civil"])
+		c.people[i] = line.people
+		c.tax[i] = line.tax
+		c.strategic[i] = line.strategic
+		c.civil[i] = line.civil
+		c.lost_strategic[i] = line.lost_strategic
+		c.lost_civil[i] = line.lost_civil
 		c.units[i] = 0
-		for good: String in (line["units"] as Dictionary):
-			c.units[i] += int((line["units"] as Dictionary)[good])
-		sum.add(MonthYield.new(c.tax[i], c.strategic[i], c.civil[i], c.lost_strategic[i], c.lost_civil[i]))
+		for n: int in line.units.values():
+			c.units[i] += n
+		sum.add(line)
 	c.sums[code] = sum
 	c.keys[code] = key if key != "" else province_key(repo, state, code)
 
@@ -231,38 +245,33 @@ static func province(repo: DataRepository, state: GameState, code: String) -> Mo
 	return c.sums[code]
 
 ## A manor's cached line, current.
-static func line_of(repo: DataRepository, state: GameState, cell: int) -> Dictionary:
+static func line_of(repo: DataRepository, state: GameState, cell: int) -> Line:
 	province(repo, state, state.land.province_of(cell))
 	var c := layout(repo, state)
 	if not c.index.has(cell):
-		return {"people": 0, "tax": 0, "strategic": 0, "civil": 0, "units": 0}
-	var i: int = c.index[cell]
-	return {"people": c.people[i], "tax": c.tax[i], "strategic": c.strategic[i],
-		"civil": c.civil[i], "units": c.units[i]}
+		return Line.new()
+	return c.line(c.index[cell])
 
-## Every manor of a province at once: cell -> {people, tax, strategic,
-## civil, units}. The province's key is checked ONCE and the answers come
+## Every manor of a province at once: cell -> its line. The province's key is checked ONCE and the answers come
 ## off the columnar arrays, so a table of a thousand rows (the Manor
 ## Master) costs one key build, not one per row.
-static func lines_of_province(repo: DataRepository, state: GameState, code: String) -> Dictionary:
+static func lines_of_province(repo: DataRepository, state: GameState, code: String) -> Dictionary[int, Line]:
 	var c := layout(repo, state)
 	if not c.province_range.has(code):
 		return {}
 	province(repo, state, code)
-	var out: Dictionary = {}
+	var out: Dictionary[int, Line] = {}
 	var r: Array = c.province_range[code]
 	for i in range(int(r[0]), int(r[1])):
-		out[c.cells[i]] = {"people": c.people[i], "tax": c.tax[i], "strategic": c.strategic[i],
-			"civil": c.civil[i], "units": c.units[i]}
+		out[c.cells[i]] = c.line(i)
 	return out
 
-## The month of many manors at once: cell -> {people, tax, strategic,
-## civil, units}.
+## The month of many manors at once: cell -> its line.
 ## The cells are grouped by province first, so each province's key is built
 ## and compared ONCE however the caller ordered them — a table of a thousand
 ## rows must never go through `line_of` per row, which is O(the province's
 ## manors) each time. Cells that are no manor are left out.
-static func lines_table(repo: DataRepository, state: GameState, cells: Array) -> Dictionary:
+static func lines_table(repo: DataRepository, state: GameState, cells: Array) -> Dictionary[int, Line]:
 	var c := layout(repo, state)
 	var by_province: Dictionary = {}
 	for cell: int in cells:
@@ -272,7 +281,7 @@ static func lines_table(repo: DataRepository, state: GameState, cells: Array) ->
 		if not by_province.has(code):
 			by_province[code] = []
 		(by_province[code] as Array).append(cell)
-	var out: Dictionary = {}
+	var out: Dictionary[int, Line] = {}
 	for code: String in by_province:
 		var lines := lines_of_province(repo, state, code)
 		for cell: int in by_province[code]:
@@ -285,7 +294,7 @@ static func tax_table(repo: DataRepository, state: GameState, cells: Array) -> D
 	var out: Dictionary = {}
 	var lines := lines_table(repo, state, cells)
 	for cell: int in lines:
-		out[cell] = int((lines[cell] as Dictionary)["tax"])
+		out[cell] = lines[cell].tax
 	return out
 
 ## What the realm's answer depends on, cheaply: the dictionaries that hold
@@ -415,21 +424,18 @@ static func recompute_all(repo: DataRepository, state: GameState) -> Dictionary[
 		var rates := ManorEconomy.rates_of(repo, state, code)
 		for i in range(int(r[0]), int(r[1])):
 			var line := ManorEconomy.line_of(repo, state, c.cells[i], state.tick, rates)
-			sum.add(MonthYield.new(int(line["tax"]), int(line["strategic"]), int(line["civil"]),
-				int(line["lost_strategic"]), int(line["lost_civil"])))
+			sum.add(line)
 		out[code] = sum
 	return out
 
-## The provinces whose cached sum differs from a fresh one:
-## [{province, cached, fresh}]. Empty is the only right answer.
-static func check_full(repo: DataRepository, state: GameState) -> Array:
+## The provinces whose cached sum differs from a fresh one. Empty is the only right answer.
+static func check_full(repo: DataRepository, state: GameState) -> Array[String]:
 	var fresh := recompute_all(repo, state)
 	var c := layout(repo, state)
-	var out: Array = []
+	var out: Array[String] = []
 	for code: String in c.province_codes:
-		var cached := province(repo, state, code)
-		if not cached.same_as(fresh[code]):
-			out.append({"province": code, "cached": cached, "fresh": fresh[code]})
+		if not province(repo, state, code).same_as(fresh[code]):
+			out.append(code)
 	return out
 
 ## The one number the military reads as the army's capacity and reach.

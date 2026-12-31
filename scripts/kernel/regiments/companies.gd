@@ -152,12 +152,18 @@ static func __arrive(repo: DataRepository, state: GameState, company: String) ->
 	if not MilitaryRoster.mobilize(repo, state, code, recruits, Msg.make("army.personnel.company_came", {"company": rule.named()})).is_ok():
 		return
 	var crew := repo.arms[rule.arm].crew
-	var row := Unit.from_row({"regiment_code": code, "label": rule.label, "kingdom_code": repo.resolve_realm("player_realm"),
-		"province_code": home, "parent_code": code, "organization_arm": rule.arm, "camp_town": town, "company": company, "source_parts": []})
+	var row := Unit.new()
+	row.regiment_code = code
+	row.label = rule.label
+	row.kingdom_code = repo.resolve_realm("player_realm")
+	row.province_code = home
+	row.parent_code = code
+	row.organization_arm = rule.arm
+	row.camp_town = town
+	row.company = company
 	row.put_px(repo.burgs[town].at)
 	row.set_men(rule.arm, rule.men / crew)
-	row.source_parts.append(Unit.Part.of({"regiment_code": code, "province_code": home, "arm": rule.arm,
-		"equipment_count": rule.men / crew, "crew_per_element": crew}))
+	row.source_parts.append(Unit.Part.make(code, home, rule.arm, rule.men / crew, crew))
 	state.force.put_unit(code, row)
 	var entry := ArmySystem.starting_state(repo, row, state)
 	entry.training = rule.training

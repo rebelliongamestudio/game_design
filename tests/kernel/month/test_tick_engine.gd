@@ -63,9 +63,9 @@ func test_the_months_end_settles_the_three_pools() -> void:
 	assert_eq(int(s.realm.strategic), before["strategic"] + p.crown.strategic)
 	assert_eq(int(s.realm.grain), before["grain"] + p.crown.civil - ration)
 	# The lord: his own provinces in full, and his buildings.
-	assert_eq(int(s.realm.lord_gold), before["lord_gold"] + p.lord.tax + int(built["treasury"]))
+	assert_eq(int(s.realm.lord_gold), before["lord_gold"] + p.lord.tax + built.gold)
 	assert_eq(int(s.realm.lord_strategic), before["lord_strategic"] + p.lord.strategic)
-	assert_eq(int(s.realm.lord_civil), before["lord_civil"] + p.lord.civil + int(built["grain"]))
+	assert_eq(int(s.realm.lord_civil), before["lord_civil"] + p.lord.civil + built.grain)
 	assert_eq(int(s.realm.tax_income), p.lord.tax + p.crown.tax)
 	var reasons: Array = []
 	for d in r.metric_deltas:

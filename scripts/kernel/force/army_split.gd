@@ -110,6 +110,19 @@ static func element_shares(elements: int, crew: int, cap_men: int) -> Array:
 	return shares(elements, cap_men / crew)
 
 
+## Where a kingdom's first land regiment (by code) stands: its town ("" in the field), the point it camps round, its province.
+class Home:
+	extends RefCounted
+	var town := ""
+	var centre := Vector2i.ZERO
+	var province_code := ""
+
+	func _init(p_town: String, p_centre: Vector2i, province: String) -> void:
+		town = p_town
+		centre = p_centre
+		province_code = province
+
+
 ## Unpartitioned sources are consumed once by the personnel bootstrap.
 static func opening_sources(repo: DataRepository) -> Muster:
 	return make(repo, true)
@@ -128,26 +141,29 @@ static func make(repo: DataRepository, unpartitioned := false) -> Muster:
 	var taken := CampSlots.new_taken(repo)
 	var own_arms := arms_split(repo)
 	var guns: Dictionary = {}
-	var gun_sources: Dictionary = {}
-	var home: Dictionary = {}   # kingdom -> its first land regiment's {town, centre}
+	var gun_sources: Dictionary[String, Array] = {}
+	var home: Dictionary[String, Home] = {}   # of each kingdom
 	for row in rows:
 		if row.is_naval:
 			var fleet := row.clone()
-			fleet.set_parts(repo.arms.keys().filter(func(arm: String) -> bool: return row.men(arm) > 0) \
-				.map(func(arm: String) -> Dictionary: return _source_part(repo, row, arm, row.men(arm))))
+			var from: Array[Unit.Part] = []
+			for arm: String in repo.arms:
+				if row.men(arm) > 0:
+					from.append(_source_part(repo, row, arm, row.men(arm)))
+			fleet.set_parts(from)
 			roster[row.regiment_code] = fleet
 			continue
 		var k := row.kingdom_code
 		guns[k] = int(guns.get(k, 0)) + row.artillery
 		if not gun_sources.has(k):
-			gun_sources[k] = []
+			gun_sources[k] = [] as Array[Unit.Part]
 		if row.artillery > 0:
 			gun_sources[k].append(_source_part(repo, row, "artillery", row.artillery))
 		var at := row.at_px()
 		var town := _held(repo, ArmyTerrain.town_at(repo, at), k)
 		var centre := MapManors.town_point_m(repo, town) if town != "" else MapCoords.pack_to_metres(repo, at)
 		if not home.has(k):
-			home[k] = {"town": town, "centre": centre, "province_code": row.province_code}
+			home[k] = Home.new(town, centre, row.province_code)
 		var armed := 0
 		for arm in own_arms:
 			if row.men(arm) > 0:
@@ -168,7 +184,7 @@ static func make(repo: DataRepository, unpartitioned := false) -> Muster:
 			var train := _train(repo, k, arm, int(guns[k]), home[k])
 			train.set_parts(gun_sources[k])
 			var t_town := train.camp_town
-			var t_centre: Vector2i = MapManors.town_point_m(repo, t_town) if t_town != "" else home[k]["centre"]
+			var t_centre: Vector2i = MapManors.town_point_m(repo, t_town) if t_town != "" else home[k].centre
 			if not _place(repo, train, t_centre, arm, taken, t_town, unpartitioned):
 				return Muster.none(Msg.diag("army_split.no_legal_opening_camp", {"detail": train.regiment_code}))
 			roster[train.regiment_code] = train
@@ -275,7 +291,7 @@ static func _held(repo: DataRepository, town: String, k: String) -> String:
 ## Put `unit` on the first free slot round `centre` — round `town` ("" in the
 ## field) outside its reach — its centre when none is free.
 static func _place(repo: DataRepository, unit: Unit, centre: Vector2i, arm: String,
-		taken: Dictionary, town: String, strict := false) -> bool:
+		taken: CampSlots.Taken, town: String, strict := false) -> bool:
 	var slot := CampSlots.free_slot(repo, centre, arm, taken, town)
 	if slot == CampSlots.NONE:  # a town among the blocked terrains camps on them
 		slot = CampSlots.free_slot(repo, centre, arm, taken, town, true)
@@ -309,24 +325,21 @@ static func _unit(repo: DataRepository, parent: Unit, arm: String, one_arm: bool
 ## Keep the pack's actual equipment provenance before moving or pooling it.
 ## province_code is the recorded opening province, not an invented history
 ## of rural/urban recruitment; the personnel initializer applies its own rule.
-static func _source_part(repo: DataRepository, row: Unit, arm: String, count: int) -> Dictionary:
-	return {"regiment_code": row.regiment_code, "province_code": row.province_code,
-		"arm": arm, "equipment_count": count,
-		"crew_per_element": repo.arms[arm].crew}
+static func _source_part(repo: DataRepository, row: Unit, arm: String, count: int) -> Unit.Part:
+	return Unit.Part.make(row.regiment_code, row.province_code, arm, count, repo.arms[arm].crew)
 
 
 ## A kingdom's royal train: every gun it has, quartered on its capital — or,
-## with no capital, where its first land regiment (by code) stands (`home`:
-## its town, centre and province), so no gun is lost.
-static func _train(repo: DataRepository, k: String, arm: String, men: int, home: Dictionary) -> Unit:
+## with no capital, where its first land regiment (by code) stands (`home`), so no gun is lost.
+static func _train(repo: DataRepository, k: String, arm: String, men: int, home: Home) -> Unit:
 	var capital := repo.capital_of(k)
 	var split := repo.arm_rules[arm].split
 	var out := Unit.new()
 	out.regiment_code = "%s_%s" % [k, split.code_word]
 	out.kingdom_code = k
-	out.province_code = capital.province_code if capital != null else String(home["province_code"])
+	out.province_code = capital.province_code if capital != null else home.province_code
 	out.label = split.label_word.replace("{kingdom}", repo.realm_label(k))
-	out.camp_town = capital.code if capital != null else String(home["town"])
+	out.camp_town = capital.code if capital != null else home.town
 	out.set_men(arm, men)
 	return out
 

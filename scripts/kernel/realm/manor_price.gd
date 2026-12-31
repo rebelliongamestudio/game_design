@@ -74,9 +74,9 @@ static func base_value_of(repo: DataRepository, state: GameState, cell_id: int) 
 ## Master, which reads a whole province's lines at once
 ## (RealmEconomy.lines_table) rather than one line per row.
 static func value_of_line(repo: DataRepository, state: GameState, cell_id: int,
-		line: Dictionary) -> float:
-	var base := float(line.get("people", 0)) / 1000.0 * repo.bal("manor_price_per_1000") \
-		+ float(line.get("units", 0)) * repo.bal("manor_price_per_unit") \
+		line: RealmEconomy.Line) -> float:
+	var base := float(line.people) / 1000.0 * repo.bal("manor_price_per_1000") \
+		+ float(line.units) * repo.bal("manor_price_per_unit") \
 		+ ManorBuildings.building_cost(repo, state, cell_id) * repo.bal("manor_price_building_ratio")
 	var land := 1.0 + (MapManors.land_value_of(repo, cell_id) - 0.5) * repo.bal("manor_price_land_swing")
 	return base * land

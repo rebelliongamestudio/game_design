@@ -26,11 +26,11 @@ func test_a_work_reaches_the_floor_and_takes_its_largest_listed_goods_family() -
 	assert_gt(works.size(), 0)
 	var floor_gold := int(repo.bal("war_works_min_gold"))
 	for burg: String in works:
-		var w: Dictionary = works[burg]
-		assert_gte(int(w["gold"]), floor_gold, burg)
-		var listed: Array = (w["goods"] as Array).filter(func(g: Dictionary) -> bool: return repo.war_works.has(String(g["good"])))
-		assert_eq(String(w["family"]), repo.war_works[String(listed[0]["good"])].family, burg)
-		var golds: Array = (w["goods"] as Array).map(func(g: Dictionary) -> int: return int(g["gold"]))
+		var w := works[burg]
+		assert_gte(w.gold, floor_gold, burg)
+		var listed := w.goods.filter(func(g: TownOutput.Made) -> bool: return repo.war_works.has(g.good))
+		assert_eq(w.family, repo.war_works[listed[0].good].family, burg)
+		var golds := w.goods.map(func(g: TownOutput.Made) -> int: return g.gold)
 		var sorted := golds.duplicate()
 		sorted.sort()
 		sorted.reverse()

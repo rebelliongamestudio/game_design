@@ -12,9 +12,9 @@ static func restricted(state: GameState, province: String, field := "") -> int:
 			continue
 		if field != "" and cohort.source_population_field != field:
 			continue
-		for promise: Dictionary in cohort.civilian_promises:
-			if promise_active(state, promise):
-				total += int(promise["count"])
+		for promise in cohort.civilian_promises:
+			if promise.is_live(state):
+				total += promise.count
 	return total
 
 ## Msg.ok(), or why `person` may not serve: a live promise not to fight
@@ -31,20 +31,16 @@ static func service_refusal(state: GameState, person: String) -> Dictionary:
 		var cohort: MilitaryCohort = state.force.military_cohorts[id]
 		if first != "" and id > first:
 			continue
-		for promise: Dictionary in cohort.civilian_promises:
-			if not promise_active(state, promise):
+		for promise in cohort.civilian_promises:
+			if not promise.is_live(state):
 				continue
-			var until_day := int(promise["until_day"])
-			var said: Dictionary = promise["reason"]
+			var until_day := promise.until_day
+			var said: Dictionary = promise.reason
 			first = id
 			refusal = Msg.make("order.refused.commander_promised", {"reason": said}) if until_day == 0 \
 				else Msg.make("order.refused.commander_promised_until", {"reason": said, "day": Calendar.date_of_day(until_day)})
 			break
 	return refusal
-
-static func promise_active(state: GameState, promise: Dictionary) -> bool:
-	var until_day := int(promise["until_day"])
-	return int(promise["count"]) > 0 and (until_day == 0 or until_day >= state.absolute_day())
 
 static func available(repo: DataRepository, state: GameState, province: String, field := "") -> int:
 	if field == "":

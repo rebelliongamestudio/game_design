@@ -283,13 +283,13 @@ func test_the_manor_card_offers_the_orders_the_crown_can_give() -> void:
 	# One economy on the card: every figure is ManorEconomy's
 	# integer month, and the month is the unit of time.
 	var line := ManorEconomy.line_of(real, state, own, state.tick)
-	assert_string_contains(fields["people"], str(int(line["people"])))
-	assert_eq(fields["tax"], "%d gold a month" % int(line["tax"]))
+	assert_string_contains(fields["people"], str(line.people))
+	assert_eq(fields["tax"], "%d gold a month" % line.tax)
 	assert_string_contains(fields["chief_good"], " a month", "the focus and its yield")
-	var good := String(ManorEconomy.focus_units(real, state, own, int(line["people"]), state.tick)["good"])
+	var good := ManorEconomy.focus_units(real, state, own, line.people, state.tick).good
 	if good != "":
 		assert_string_contains(fields["chief_good"], Words.text(NameAnswers.of(real, state),
-			GoodsFigure.of_good(real, good, int((line["units"] as Dictionary).get(good, 0)))) + " of ")
+			GoodsFigure.of_good(real, good, int(line.units.get(good, 0)))) + " of ")
 	var codes: Array = []
 	for a in card.actions:
 		codes.append(a.request.action_code)
@@ -450,7 +450,8 @@ func test_goods_made_are_listed_by_their_worth() -> void:
 	sorted.reverse()
 	assert_gt(made.size(), 4)
 	assert_eq(worth, sorted)
-	var line := {"units": {"iron": 3, "grain": 5}}
+	var line := ManorEconomy.Line.new()
+	line.units = {"iron": 3, "grain": 5}
 	assert_eq(MapCards.production_rates(real, line).map(func(o: FactCard.Output) -> String: return o.good), ["iron", "grain"],
 		"3 iron are worth more than 5 grain")
 

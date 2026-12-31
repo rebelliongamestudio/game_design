@@ -97,7 +97,7 @@ func test_flows_merge_only_within_one_level() -> void:
 		if code == home:
 			var want := 0
 			for cell: int in s.land.manors_of(home):
-				want += int(RealmEconomy.line_of(data, s, cell)["civil"])
+				want += RealmEconomy.line_of(data, s, cell).civil
 			assert_eq(l.flow(), want, "the controlled province's civil yield is the sum of its manors'")
 			assert_eq(l.accounts[0].level, "full")
 		elif l.accounts[0].level != "full":

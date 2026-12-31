@@ -56,7 +56,7 @@ func test_a_manor_yields_its_own_line() -> void:
 	var got := LedgerResolvers.run(_row("yields_civil"), data, s, "manor:%d" % cell)
 	assert_eq(got.size(), 1)
 	assert_eq(got[0].to, "type:civil_goods")
-	assert_eq(got[0].flow, int(line["civil"]))
+	assert_eq(got[0].flow, line.civil)
 	assert_eq(got[0].subject.kind, MapTarget.Kind.MANOR)
 
 func test_a_province_lists_its_manors() -> void:

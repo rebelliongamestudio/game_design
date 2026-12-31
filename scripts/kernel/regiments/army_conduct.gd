@@ -17,13 +17,20 @@ static func grievance_of(state: GameState, kingdom: String) -> int:
 	return state.army.grievance.get(kingdom, 0)
 
 
-## The start lines {days, morale}: the `_obey` set under obey_command.
-static func _lines(repo: DataRepository, state: GameState, code: String) -> Dictionary:
+## Below either of these a regiment forages: days of food in hand, morale.
+class Lines:
+	extends RefCounted
+	var days := 0
+	var morale := 0
+
+
+## The lines `code` is held to: the `_obey` set under obey_command.
+static func _lines(repo: DataRepository, state: GameState, code: String) -> Lines:
 	var sfx := "_obey" if CampLaws.value(repo, state, "obey_command", code) == "on" else ""
-	return {
-		"days": int(repo.bal("forage_start_days" + sfx)),
-		"morale": int(repo.bal("forage_start_morale" + sfx)),
-	}
+	var out := Lines.new()
+	out.days = int(repo.bal("forage_start_days" + sfx))
+	out.morale = int(repo.bal("forage_start_morale" + sfx))
+	return out
 
 
 static func _days_of(repo: DataRepository, state: GameState, code: String) -> int:
@@ -54,7 +61,7 @@ static func _wants(repo: DataRepository, state: GameState, code: String, kind: S
 	if kind == Forage.GREY:
 		return DESPERATE if days <= 0 else ""
 	var l := _lines(repo, state, code)
-	if days < int(l["days"]) or morale < int(l["morale"]):
+	if days < l.days or morale < l.morale:
 		return DESPERATE
 	return ""
 

@@ -827,8 +827,8 @@ func __month_costs(state: GameState, r: TickReport) -> void:
 		_apply(r, state, "lord_civil", float(int(roundf(float(people) / 1000.0 * data.bal("harvest_civil_per_1000")))),
 			Msg.make("world.month.harvest"))
 	var built := ManorBuildings.crown_building_effects(data, state)
-	_apply(r, state, "lord_gold", float(int(built["treasury"])), Msg.make("world.month.rents"))
-	_apply(r, state, "lord_civil", float(int(built["grain"])), Msg.make("world.month.mills"))
+	_apply(r, state, "lord_gold", float(int(built.gold)), Msg.make("world.month.rents"))
+	_apply(r, state, "lord_civil", float(int(built.grain)), Msg.make("world.month.mills"))
 	# The floor is a line like any other (invariant 4): what could not be
 	# eaten is written off with its reason, never cut silently.
 	for pool: String in ["grain", "lord_civil"]:
@@ -838,7 +838,7 @@ func __month_costs(state: GameState, r: TickReport) -> void:
 	if data.bal("economy_check_full") > 0.0:
 		var bad := RealmEconomy.check_full(data, state)
 		if not bad.is_empty():
-			push_error("economy_check_full: %d province(s) differ from the cache: %s" % [bad.size(), str(bad[0])])
+			push_error("economy_check_full: %d province(s) differ from the cache, %s first" % [bad.size(), bad[0]])
 
 
 func _drift(state: GameState, r: TickReport) -> void:
@@ -855,9 +855,9 @@ func _drift(state: GameState, r: TickReport) -> void:
 	# chapel's sermons, a hall's order, its walls (the gold and the goods
 	# are settled with the month, in _settle_economy).
 	var built := ManorBuildings.crown_building_effects(data, state)
-	_apply(r, state, "church_opinion", float(built["church_opinion"]), Msg.make("world.month.chapels"))
-	_apply(r, state, "peasant_contentment", float(built["peasant_contentment"]), Msg.make("world.month.lords_in_residence"))
-	_apply(r, state, "unrest", float(built["unrest"]), Msg.make("world.month.walls"))
+	_apply(r, state, "church_opinion", built.church, Msg.make("world.month.chapels"))
+	_apply(r, state, "peasant_contentment", built.contentment, Msg.make("world.month.lords_in_residence"))
+	_apply(r, state, "unrest", built.unrest, Msg.make("world.month.walls"))
 	# The hazards' toll on the realm (a lean year's hunger, PROLOGUE_ACTS.md §3.4).
 	for toll in Hazards.realm_toll(data, state):
 		_apply(r, state, toll.metric, toll.delta, toll.reason)

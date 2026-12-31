@@ -92,7 +92,7 @@ func test_the_manor_master_shows_no_foreign_figures() -> void:
 	for id: int in ids:
 		if session.kernel.state.land.realm_of(session.kernel.state.land.province_of(id)) == realm:
 			continue
-		var people := int(RealmEconomy.line_of(session.kernel.data, session.kernel.state, id)["people"])
+		var people := RealmEconomy.line_of(session.kernel.data, session.kernel.state, id).people
 		if people >= 1000:
 			assert_false(text.contains(str(people)) or text.contains(Msg.num(people)), str(id))
 			checked += 1

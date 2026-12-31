@@ -198,13 +198,7 @@ static func raise(repo: DataRepository, state: GameState, id: String, town: Stri
 		@warning_ignore("integer_division")  # size gave whole crews
 		var elements := int(arms[arm]) / crew
 		row.set(arm, elements)
-		var part := Unit.Part.new()
-		part.regiment_code = code
-		part.province_code = prov
-		part.arm = arm
-		part.equipment_count = elements
-		part.crew_per_element = crew
-		row.source_parts.append(part)
+		row.source_parts.append(Unit.Part.make(code, prov, arm, elements, crew))
 	state.force.put_unit(code, row)
 	var entry := ArmySystem.starting_state(repo, row, state)
 	ArmyGround.put(entry, _camp_point(repo, state, code, town, row.organization_arm))

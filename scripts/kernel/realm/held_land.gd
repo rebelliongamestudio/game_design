@@ -104,7 +104,7 @@ static func people_lost(repo: DataRepository, state: GameState, kingdom: String)
 	for town: String in state.land.occupied_towns():
 		if state.land.occupation_of(town).from == kingdom:
 			for cell in cells_of(repo, state, town):
-				out += int(RealmEconomy.line_of(repo, state, cell)["people"])
+				out += RealmEconomy.line_of(repo, state, cell).people
 	return out
 
 
@@ -136,6 +136,6 @@ static func __sum(repo: DataRepository, state: GameState, cells: Array[int], per
 	return out
 
 
-static func __part(line: Dictionary, permille: int) -> MonthYield:
+static func __part(line: MonthYield, permille: int) -> MonthYield:
 	@warning_ignore("integer_division")  # whole gold, rounded down once at the manor
-	return MonthYield.new(int(line["tax"]) * permille / 1000, int(line["strategic"]) * permille / 1000, int(line["civil"]) * permille / 1000)
+	return MonthYield.new(line.tax * permille / 1000, line.strategic * permille / 1000, line.civil * permille / 1000)

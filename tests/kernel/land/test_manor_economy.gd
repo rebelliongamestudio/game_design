@@ -88,12 +88,12 @@ func test_a_country_manor_pays_tax_and_grows_its_chief_good() -> void:
 	var r := _repo()
 	var s := _state(r)
 	var line := ManorEconomy.line_of(r, s, 1, 0)
-	assert_eq(line["people"], 1500)
-	assert_eq(line["tax"], 30)
-	assert_eq(line["tariff"], 0)
-	assert_eq(line["units"], {"grain": 14})
-	assert_eq(line["civil"], 14)
-	assert_eq(line["strategic"], 0)
+	assert_eq(line.people, 1500)
+	assert_eq(line.tax, 30)
+	assert_eq(line.tariff, 0)
+	assert_eq(line.units, {"grain": 14})
+	assert_eq(line.civil, 14)
+	assert_eq(line.strategic, 0)
 
 ## Cell 2: 2 500 people -> 50 tax; the town's 7 wood (1 gold) and 2 iron
 ## (4 gold) are 15 gold of goods -> tariff round(15 x 3 x 2 / 100) = 1, so
@@ -102,12 +102,12 @@ func test_a_town_manor_earns_its_towns_lines_and_a_tariff() -> void:
 	var r := _repo()
 	var s := _state(r)
 	var line := ManorEconomy.line_of(r, s, 2, 0)
-	assert_eq(line["people"], 2500)
-	assert_eq(line["tariff"], 1)
-	assert_eq(line["tax"], 51)
-	assert_eq(line["units"], {"iron": 2, "wood": 7})
-	assert_eq(line["civil"], 7)
-	assert_eq(line["strategic"], 8)
+	assert_eq(line.people, 2500)
+	assert_eq(line.tariff, 1)
+	assert_eq(line.tax, 51)
+	assert_eq(line.units, {"iron": 2, "wood": 7})
+	assert_eq(line.civil, 7)
+	assert_eq(line.strategic, 8)
 
 ## At tick 12 grain has grown to 1024 per mille: round(14.4 x 1.024) =
 ## round(14.7456) = 15. A mill's output_bonus 0.15 on cell 1 at tick 0:
@@ -115,11 +115,11 @@ func test_a_town_manor_earns_its_towns_lines_and_a_tariff() -> void:
 func test_growth_and_buildings_raise_the_line() -> void:
 	var r := _repo()
 	var s := _state(r)
-	assert_eq(ManorEconomy.line_of(r, s, 1, 12)["units"], {"grain": 15})
+	assert_eq(ManorEconomy.line_of(r, s, 1, 12).units, {"grain": 15})
 	SuiteData.stand(s, 1, ["mill"])
 	var line := ManorEconomy.line_of(r, s, 1, 0)
-	assert_eq(line["units"], {"grain": 17})
-	assert_eq(line["tax"], 32)
+	assert_eq(line.units, {"grain": 17})
+	assert_eq(line.tax, 32)
 
 ## A building's produce_good grows but takes no output_bonus (unlike the
 ## chief good and the town's lines): with mill + market on cell 1 at tick 0,
@@ -135,14 +135,14 @@ func test_a_buildings_produce_grows_but_takes_no_output_bonus() -> void:
 	var s := _state(r)
 	SuiteData.stand(s, 1, ["mill", "market"])
 	var line := ManorEconomy.line_of(r, s, 1, 0)
-	assert_eq(line["units"], {"grain": 17, "iron": 30})
-	assert_eq(line["strategic"], 120)
-	assert_eq(line["civil"], 17)
-	assert_eq(line["tax"], 32)
+	assert_eq(line.units, {"grain": 17, "iron": 30})
+	assert_eq(line.strategic, 120)
+	assert_eq(line.civil, 17)
+	assert_eq(line.tax, 32)
 	SuiteData.stand(s, 1, ["market"])
 	var later := ManorEconomy.line_of(r, s, 1, 12)
-	assert_eq(later["units"], {"grain": 15, "iron": 31})
-	assert_eq(later["strategic"], 124)
+	assert_eq(later.units, {"grain": 15, "iron": 31})
+	assert_eq(later.strategic, 124)
 
 ## The poll tax scales the tax: level 10 doubles, level 1 fifths; the
 ## sales tax scales the tariff: level 0 is none.
@@ -150,8 +150,8 @@ func test_the_tax_levels_scale_the_lines() -> void:
 	var r := _repo()
 	var s := _state(r)
 	SuiteData.rates(s, "p", "10", "3")
-	assert_eq(ManorEconomy.line_of(r, s, 1, 0)["tax"], 60)
+	assert_eq(ManorEconomy.line_of(r, s, 1, 0).tax, 60)
 	SuiteData.rates(s, "p", "1", "3")
-	assert_eq(ManorEconomy.line_of(r, s, 1, 0)["tax"], 6)
+	assert_eq(ManorEconomy.line_of(r, s, 1, 0).tax, 6)
 	SuiteData.rates(s, "p", "1", "0")
-	assert_eq(ManorEconomy.line_of(r, s, 2, 0)["tariff"], 0)
+	assert_eq(ManorEconomy.line_of(r, s, 2, 0).tariff, 0)

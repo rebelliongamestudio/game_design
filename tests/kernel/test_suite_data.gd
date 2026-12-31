@@ -1,4 +1,5 @@
 extends GutTest
+const Rows := preload("res://tests/view_rows.gd")
 const SuiteData := preload("res://tests/suite_data.gd")
 
 
@@ -103,7 +104,7 @@ func test_a_third_repository_gets_what_the_second_worked_out() -> void:
 	var second := MapEconomy.land_grid(SuiteData.repo())
 	var third := SuiteData.repo()
 	assert_same(MapEconomy.land_grid(third), second)
-	assert_true(second.is_read_only(), "nobody writes what the others read")
+	assert_true(second.grid.is_read_only(), "nobody writes what the others read")
 	third.cells.erase(third.cells.keys()[0])
 	assert_same(MapEconomy.land_grid(third), second, "as any bucket: until it is dropped")
 	third.derived_cache.drop(&"map_economy")
@@ -135,7 +136,7 @@ func _alone(data: DataRepository, owner: StringName) -> DataRepository:
 func _contents(data: DataRepository, owner: StringName) -> int:
 	SuiteData.work_out(data, owner)
 	return hash(data.derived_cache.bucket(owner).values().map(func(value: Variant) -> Variant:
-		return [value.nodes, value.edges] if value is RoadGraph else __of_land(value) if value is LandMap else value))
+		return [value.nodes, value.edges] if value is RoadGraph else __of_land(value) if value is LandMap else Rows.of(value)))
 
 
 func __of_land(map: LandMap) -> Array:

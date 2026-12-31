@@ -51,7 +51,7 @@ const TRANSITIONS := {
 ## The caller pays and reserves equipment in the same synchronous order transaction.
 static func mobilize(repo: DataRepository, state: GameState, event_id: String, recruits: Array[MilitaryCohort], reason: Variant) -> Answer:
 	var request := {"kind": "mobilize", "reason": reason,
-		"recruits": recruits.map(func(cohort: MilitaryCohort) -> Dictionary: return cohort.enlistment())}
+		"recruits": recruits.map(func(cohort: MilitaryCohort) -> Dictionary: return cohort.enlistment_request())}
 	var repeated := __repeated(state, event_id, request, reason)
 	if repeated != null:
 		return repeated

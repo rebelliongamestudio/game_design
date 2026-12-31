@@ -132,7 +132,10 @@ func test_transition_cannot_consume_people_created_earlier_in_the_batch() -> voi
 func test_eligible_population_subtracts_service_and_promises() -> void:
 	assert_true(Roster.mobilize(repo, state, "raise", [_recruit("c", 200)], "levy raised").is_ok())
 	assert_true(Roster.transition(repo, state, "release", [_change("c", "fit", "released", 20)], "civilian promise").is_ok())
-	state.force.military_cohorts.c.civilian_promises = [{"count": 20, "until_day": 0, "reason": "Civilian service promise"}]
+	var word := MilitaryCohort.Promise.new()
+	word.count = 20
+	word.reason = "Civilian service promise"
+	state.force.military_cohorts["c"].add_promise(word)
 	repo.balance["recruitment_eligible_permille"] = 250
 	assert_eq(Population.available(repo, state, province, "rural_population"), 50, "1000 * 250 / 1000 - 180 - 20")
 
@@ -148,11 +151,11 @@ func _service_refusal_reference(state: GameState, person: String) -> Dictionary:
 		var cohort: MilitaryCohort = state.force.military_cohorts[id]
 		if cohort.person_id != person:
 			continue
-		for promise: Dictionary in cohort.civilian_promises:
-			if not MilitaryPopulation.promise_active(state, promise):
+		for promise in cohort.civilian_promises:
+			if not promise.is_live(state):
 				continue
-			var until_day := int(promise["until_day"])
-			var said: Dictionary = promise["reason"]
+			var until_day := promise.until_day
+			var said: Dictionary = promise.reason
 			return Msg.make("order.refused.commander_promised", {"reason": said}) if until_day == 0 \
 				else Msg.make("order.refused.commander_promised_until", {"reason": said, "day": Calendar.date_of_day(until_day)})
 	return Msg.ok()

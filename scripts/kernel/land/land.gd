@@ -761,7 +761,7 @@ func __of_the_manors() -> Dictionary[String, Dictionary]:
 		if not here.works.is_empty():
 			out["manor_works"][here.code] = here.works.map(func(work: ManorWork) -> Dictionary: return work.saved_on_its_manor())
 		if here.focus != "":
-			out["manor_focus"][here.code] = {"focus": here.focus, "since": here.focus_since}
+			out["manor_focus"][here.code] = here.saved_focus()
 		if here.rate != Manor.IN_FULL:
 			out["workshop_rate"][here.code] = here.rate
 		if not here.idle.is_empty():

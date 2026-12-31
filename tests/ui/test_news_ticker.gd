@@ -135,7 +135,7 @@ func test_a_newly_idle_building_is_announced() -> void:
 	var cell := -1
 	for c: int in MapManors.manors_of_house(session.kernel.data, session.kernel.state, MapManors.crown(session.kernel.state),
 			session.kernel.data.resolve_realm("player_realm")):
-		if not (ManorEconomy.line_of(session.kernel.data, session.kernel.state, c, session.kernel.state.tick)["units"] as Dictionary).has("iron"):
+		if not ManorEconomy.line_of(session.kernel.data, session.kernel.state, c, session.kernel.state.tick).units.has("iron"):
 			cell = c
 			break
 	assert_true(session.fixture(func(st: GameState) -> Variant: return ManorBuildings.build(session.kernel.data, st, cell, "smithy", "test: a forge")))

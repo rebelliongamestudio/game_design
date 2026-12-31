@@ -89,9 +89,8 @@ func _init() -> void:
 		ids.append(id)
 	var rows := ManorNames.forge_table(map_seed, specs, banks)
 	var out := "cell_id,manor_code,label,province_code,burg_code\n"
-	for row: Dictionary in rows:
-		out += "%d,%s,%s,%s,%s\n" % [int(row["cell_id"]), row["manor_code"], _csv(String(row["label"])),
-			row["province_code"], row["burg_code"]]
+	for row in rows:
+		out += "%d,%s,%s,%s,%s\n" % [row.cell_id, row.manor_code, _csv(row.label), row.province_code, row.burg_code]
 	var csv_path := ProjectSettings.globalize_path(
 		("res://data/maps/%s" % map if out_dir == "" else out_dir + "/data") + "/political/manors.csv")
 	var png := ProjectSettings.globalize_path(

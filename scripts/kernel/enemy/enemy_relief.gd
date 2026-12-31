@@ -7,8 +7,8 @@ extends RefCounted
 
 ## The besieged towns `host_code` could relieve: within `reach` metres of `from`, as EnemyTargets'
 ## candidates are, without their distances. `seen`: the crown's units the host sees.
-static func _candidates(repo: DataRepository, state: GameState, host_code: String, from: Vector2i, reach: int, seen: Array) -> Array[Dictionary]:
-	var out: Array[Dictionary] = []
+static func _candidates(repo: DataRepository, state: GameState, host_code: String, from: Vector2i, reach: int, seen: Array) -> Array[EnemyTargets.Target]:
+	var out: Array[EnemyTargets.Target] = []
 	var doctrine := EnemyHost.doctrine_of(repo, state, host_code)
 	if not EnemyHost.KIND_RELIEF in doctrine.target_kinds:
 		return out
@@ -21,8 +21,7 @@ static func _candidates(repo: DataRepository, state: GameState, host_code: Strin
 			if code in seen:
 				defence += ArmyPower.power(repo, state, code, "defend")
 		var worth := int(round(ManorPrice.base_value_of(repo, state, cell))) if cell >= 0 else 0
-		out.append({"kind": EnemyHost.KIND_RELIEF, "id": town, "cell": cell, "value": worth + doctrine.relief_bonus,
-			"distance_days": -1, "defence": defence})
+		out.append(EnemyTargets.Target.new(EnemyHost.KIND_RELIEF, town, cell, worth + doctrine.relief_bonus, defence))
 	return out
 
 
