@@ -59,11 +59,11 @@ func idle() -> bool:
 
 
 func step(ctx: Map3DContext, cam: Map3DCameraView, game: Map3DGameView, pieces: Dictionary, delta: float) -> void:
-	if ctx == null or game.state() == null:
+	if ctx == null or not game.has_reign():
 		return
 	if not is_same(ctx.repo, __tune_repo):
 		__tune_repo = ctx.repo
-		__tune = Map3DDuelTune.of(ctx.repo)
+		__tune = Map3DDuelTune.of()
 	if bursts == null and not pieces.is_empty():
 		var node: Variant = (pieces.values()[0] as Map3DPiece).build.node
 		if is_instance_valid(node) and (node as Node3D).get_parent() is Node3D:
@@ -76,8 +76,8 @@ func step(ctx: Map3DContext, cam: Map3DCameraView, game: Map3DGameView, pieces: 
 	falls.watch(game)
 	run(gather(game, pieces), delta, game.clock_speed() > 0, __tune)
 	__ridden_down(pieces)
-	sound.play_swings(ctx.repo, cam.camera)
-	sound.play_impacts(ctx.repo, cam.camera, take_impacts())
+	sound.play_swings(cam.camera)
+	sound.play_impacts(cam.camera, take_impacts())
 	volleys.step(ctx, cam, game, pieces, delta)
 
 

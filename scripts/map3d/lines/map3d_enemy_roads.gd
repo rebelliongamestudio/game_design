@@ -35,8 +35,7 @@ func bind(p_ctx: Map3DContext, p_game: Map3DGameView, p_lines: Map3DLayerLines, 
 
 ## Per frame: a new day or new word of a host has its roads asked for; showing or hiding the armies, at once.
 func step(_delta: float) -> void:
-	var st := game.state() if ctx != null else null
-	if st == null or lines == null:
+	if ctx == null or not game.has_reign() or lines == null:
 		return
 	var on := __mode == null or __mode.military
 	if on != __shown:
@@ -50,8 +49,7 @@ func step(_delta: float) -> void:
 
 ## While the kernel is part-way through a day nothing is read: the frame after it asks again.
 func __search_step() -> bool:
-	var st := game.state()
-	if st == null or game.settling():
+	if not game.has_reign() or game.settling():
 		__sig = -1
 		return true
 	__open.clear()

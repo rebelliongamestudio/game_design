@@ -14,7 +14,7 @@ const FOOT: Array[String] = ["infantry", "heavy_infantry", "axemen", "archers", 
 
 func _ctx(repo: DataRepository, state: GameState) -> Map3DContext:
 	var ctx := Map3DContext.new(repo, {"pack_origin": [0, 0], "m_per_px": 50.0})
-	ctx.game.state_fn = func() -> GameState: return state
+	ctx.game.reign = ReignAnswers.of(ctx.game.repo, state)
 	ctx.cam.view_size = Vector2(2560, 1600)
 	ctx.cam.camera = Camera3D.new()
 	add_child_autofree(ctx.cam.camera)
@@ -901,7 +901,7 @@ func test_he_comes_in_with_his_block_on_the_day_of_contact() -> void:
 	Map3DCommanderRider.of_piece(layer.built_piece(own)).stand()
 	var loaded := Scenario.roundtrip(state)
 	assert_false(BattleContacts.discover_contacts(repo2, loaded).is_empty())
-	ctx.game.state_fn = func() -> GameState: return loaded
+	ctx.game.reign = ReignAnswers.of(ctx.game.repo, loaded)
 	layer.refresh()
 	var piece := layer.built_piece(own)
 	assert_true(piece.in_battle())
@@ -986,7 +986,7 @@ func test_no_ride_after_a_state_swap_or_from_nowhere() -> void:
 	assert_true(rider.visible)
 	var loaded := Scenario.roundtrip(f["state"])
 	_fought(loaded, 3)
-	(f["ctx"] as Map3DContext).game.state_fn = func() -> GameState: return loaded
+	(f["ctx"] as Map3DContext).game.reign = ReignAnswers.of((f["ctx"] as Map3DContext).game.repo, loaded)
 	rider.stand(0.1)
 	assert_false(rider.riding(), "a loaded save rides nobody")
 	assert_eq(_clip(rider), "COMMAND")
@@ -1012,7 +1012,7 @@ func test_no_ride_after_a_state_swap_or_from_nowhere() -> void:
 	layer = f["layer"]
 	rider = Map3DCommanderRider.of_piece(layer.built_piece(f["own"]))
 	rider._from = Map3DCommanderRider.Stand.new(Vector2(rider.global_position.x, rider.global_position.z) + Vector2(300.0, 0.0), 0.0)
-	rider._state = f["state"]
+	rider._reign = (f["ctx"] as Map3DContext).game.time.reign()
 	(layer.built_piece(f["own"]).build.node as Node3D).visible = false
 	rider.stand(0.1)
 	(layer.built_piece(f["own"]).build.node as Node3D).visible = true
@@ -1099,7 +1099,7 @@ func test_out_of_the_battle_he_rides_back_to_the_front_of_the_new_block() -> voi
 	Map3DCommanderRider.of_piece(layer.built_piece(own)).stand(0.1)
 	var loaded := Scenario.roundtrip(state)
 	Battle.take_off(loaded, Battle.ids(loaded))
-	(f["ctx"] as Map3DContext).game.state_fn = func() -> GameState: return loaded
+	(f["ctx"] as Map3DContext).game.reign = ReignAnswers.of((f["ctx"] as Map3DContext).game.repo, loaded)
 	layer.refresh()
 	rider = Map3DCommanderRider.of_piece(layer.built_piece(own))
 	assert_false(layer.built_piece(own).in_battle())

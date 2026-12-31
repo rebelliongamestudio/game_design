@@ -152,7 +152,7 @@ func request() -> RecruitmentProject.Request:
 	return form
 
 func refresh_quote() -> void:
-	if _filling or session.kernel.state == null:
+	if _filling or not session.kernel.has_reign():
 		return
 	var form := request()
 	_quote = session.kernel.muster.quote(form)

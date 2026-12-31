@@ -121,7 +121,7 @@ func make_ready() -> void:
 	if _bound:
 		return
 	_view.set_font(UiPalette.role_font("body_italic"))
-	_view.make_ready(session.kernel.data, session.frame_share, _home_sheet() if session.kernel.state != null else -1)
+	_view.make_ready(session.kernel.data, session.frame_share, _home_sheet() if session.kernel.has_reign() else -1)
 
 
 ## Opens the room. `places`, in pack px, are what the player was busy with (his chosen army and where it is
@@ -129,7 +129,7 @@ func make_ready() -> void:
 func open(places: Array[Vector2] = []) -> void:
 	if not _bound:
 		_bound = true
-		_view.bind(session.kernel.data, func() -> GameState: return session.kernel.state,
+		_view.bind(session.kernel.data, session.kernel,
 			func() -> bool: return session.clock.speed <= 0, func() -> Dictionary: return _drawn,
 			session.frame_share)
 		_view.set_font(UiPalette.role_font("body_italic"))

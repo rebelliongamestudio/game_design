@@ -138,10 +138,9 @@ func test_standing_pieces_rest_until_the_state_moves() -> void:
 		units.step(0.1)
 	var game := v._ctx.game
 	var reads := [0]
-	var state_fn := game.state_fn
-	game.state_fn = func() -> GameState:
+	game.reign = ReignAnswers.new(session.kernel.data, func() -> GameState:
 		reads[0] += 1
-		return state_fn.call()
+		return session.kernel.state, func() -> int: return session.kernel.revision)
 	assert_gt(units._build.pieces.size(), 20)
 	units.step(0.1)
 	assert_gt(reads[0], 0, "the step ran")

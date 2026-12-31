@@ -29,7 +29,7 @@ func show_character(id: String) -> void:
 ## The window's title and its pages in the current language (again on a language change).
 func reword() -> void:
 	dossier.reword()
-	if inspected_id != "" and session.kernel.state != null:
+	if inspected_id != "" and session.kernel.has_reign():
 		__word_title()
 
 func __word_title() -> void:

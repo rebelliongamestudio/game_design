@@ -36,7 +36,7 @@ func before_each() -> void:
 	HostIntent.turn(repo, s, main, EnemyHost.MODE_ADVANCE, "test")
 	var ctx := Map3DContext.new(repo, WORLD)
 	var here := s
-	ctx.game.state_fn = func() -> GameState: return here
+	ctx.game.reign = ReignAnswers.of(ctx.game.repo, here)
 	lines = autofree(NotedLines.new())
 	mode = Map3DDisplayMode.new()
 	mode.military = true

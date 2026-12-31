@@ -3,7 +3,7 @@ class_name Map3DPreview
 extends RefCounted
 ## What an EDITOR preview needs: a repository loaded straight from
 ## data/ — never the session, which does not exist in the editor — the
-## built world's metadata, a blank GameState, and the high tier's row. Every
+## built world's metadata, the land before any reign, and the high tier's row. Every
 ## layer of scenes/map3d/map3d_world.tscn is @tool with a `preview` switch
 ## that builds it as the game would, its children with NO owner (never saved).
 ##
@@ -48,7 +48,7 @@ static func meta_for(scene: String) -> Dictionary:
 
 
 ## The context a preview builds from: the pack's data, its build's metadata,
-## a BLANK state (the starting border, never a campaign's), the high tier,
+## the land before any reign (the starting border, never a campaign's), the high tier,
 ## and the map's own centre at the opening zoom so a layer that reads the
 ## pose has one. The terrain is instanced only when `with_terrain` — one
 ## world per pack, shared by every preview of it.
@@ -58,9 +58,7 @@ static func context(pack_id: String, with_terrain: bool = false) -> Map3DContext
 	var meta := meta_for(scene)
 	var world: Node3D = world_of(scene) if with_terrain else null
 	var ctx := Map3DContext.new(r, meta, world)
-	var blank := GameState.new()
-	blank.land.lay(LandMap.of(r))
-	ctx.game.state_fn = func() -> GameState: return blank
+	ctx.game.reign = ReignAnswers.of_blank_land(r)
 	ctx.qual.row = Map3DQuality.row("high")
 	ctx.cam.target = ctx.bounds.get_center()
 	ctx.cam.distance = LookTables.number("map3d_bench_mid_m")

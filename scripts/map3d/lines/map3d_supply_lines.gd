@@ -192,7 +192,7 @@ func _draw_tails() -> bool:
 
 ## Search again each FLOWING line whose day or record moved since its road
 ## was searched; forget the lines no longer flowing. True when any changed.
-func _refresh_roads(st: GameState) -> bool:
+func _refresh_roads() -> bool:
 	var day := game.time.today()
 	var live := {}
 	var changed := false
@@ -223,9 +223,8 @@ func redraw() -> void:
 		return
 	_line_sigs.clear()
 	_roads.clear()
-	var st := game.state()
-	if st != null:
-		_refresh_roads(st)
+	if game.has_reign():
+		_refresh_roads()
 	_draw_lines()
 	broken.redraw()
 	redraw_pick()
@@ -257,12 +256,11 @@ func redraw_pick() -> void:
 ## search — at most once every map3d_supply_follow_s (at once when a piece
 ## comes onto or leaves its road); hiding or showing the regiments, at once.
 func step(delta: float) -> void:
-	var st := game.state() if ctx != null else null
-	if st == null or lines == null:
+	if ctx == null or not game.has_reign() or lines == null:
 		return
 	_since += delta
 	broken.step(delta)
-	var fresh := _refresh_roads(st)
+	var fresh := _refresh_roads()
 	var on := units == null or units.shown
 	var moved := _pieces_sig()
 	if fresh or on != _shown_on or (moved != _body_sig and _since >= LookTables.number("map3d_supply_follow_s")):

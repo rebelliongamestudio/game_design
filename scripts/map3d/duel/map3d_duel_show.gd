@@ -325,6 +325,6 @@ func __land(s: Map3DDuellist, d: Map3DDuellist, kind: String) -> void:
 	turn.target = d
 	turn.kind = kind
 	var impacts: Array[Map3DDuelBout.Blow] = []
-	Map3DDuelMelee.contact(turn, Map3DDuelTune.of(__ctx.repo), impacts, __duels.bursts if __duels != null else null)
+	Map3DDuelMelee.contact(turn, Map3DDuelTune.of(), impacts, __duels.bursts if __duels != null else null)
 	if __duels != null:
-		__duels.sound.play_impacts(__ctx.repo, __cam.camera, impacts)
+		__duels.sound.play_impacts(__cam.camera, impacts)

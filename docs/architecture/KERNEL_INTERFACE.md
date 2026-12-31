@@ -56,7 +56,9 @@ Four rules hold everywhere:
 `current_report: TickReport` (the last month closed, `state.month_report`, saved with the
 reign; null before a reign's first month closes). One kernel runs one campaign; a test may make its own
 with `Kernel.new(repo)`. What it answers is asked of one object for each subject, `kernel.units`,
-`kernel.land` and so on (section 6.2).
+`kernel.land` and so on (section 6.2). `ReignAnswers` holds these objects and the kernel extends it, so a view
+that needs only the answers, such as the map or the war room's table, is handed a `ReignAnswers`:
+the kernel, or the title's preview.
 
 ### 2.1 The queues
 
@@ -75,10 +77,9 @@ deterministic. A command's reply goes out as `{id, kind, reply}`. An event the k
 raises by itself goes out as `{id: 0, kind, payload}`, before the reply of the command
 that raised it.
 
-`preview_campaign(seed) -> GameState` is the one read that hands out a whole state: the
-campaign `start_campaign(seed)` would begin, made once, for the title to show. Nobody
-writes it; the start then takes this very state, so a campaign the title has shown is not
-made twice. It is dropped when any reign begins.
+`preview_campaign(seed) -> ReignAnswers` answers about the campaign `start_campaign(seed)` would begin, made
+once, for the title to show. The start then takes this very campaign, so one the title has shown is not made
+twice. It is dropped when any reign begins.
 
 The kernel is single-threaded. Every caller runs on the main thread; a worker thread
 hands its result to the main thread before anything is posted, and never reads the state:
@@ -397,11 +398,10 @@ and the month settlement are listed in `KERNEL_INTERNALS.md` §6. For a caller:
   the state nor the tables. A question that is new from outside becomes a typed method of the kernel's
   object for its subject, not another static function that takes a `GameState`, and not a name for
   `Kernel.query`, whose call by name costs fourteen times a method's.
-- **What is left of the old way only shrinks.** The static functions of section 6.2 that take a
-  `GameState` are from before this rule. `tests/kernel/test_kernel_answers.gd` lists those that code
-  outside the kernel still names; nothing joins the list, and one subject after another leaves it (#2040).
-  Until its subject has, call them as they are.
-- **Read a `GameState` field directly** only for a change key or when nothing answers it yet.
+- **Nothing outside the kernel names `GameState` or reads `kernel.state`**, tools and tests excepted, nor does it call
+  a static function of the kernel's that takes one (`tests/kernel/test_kernel_answers.gd`). Whether anybody reigns is
+  `kernel.has_reign()`, which reign it is `kernel.time.reign()`; a view that redraws on a change asks the subject for its
+  change key.
 - **An answer asked for every frame** is laid out once a kernel step for all who ask, and replaced as a
   whole. The state changes only in a step, so nothing has to be dropped in between. It is done where a
   measurement asks for it: a small rule, such as where a unit stands, takes no longer than looking a kept

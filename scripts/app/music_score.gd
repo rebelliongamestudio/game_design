@@ -68,8 +68,7 @@ func __holds(one: MusicCue) -> bool:
 			return true
 		MusicCue.ON_TITLE:
 			return __host.state == GameShell.State.MENU
-	var game := __host.session.kernel.state
-	if game == null or __host.state == GameShell.State.MENU:
+	if not __host.session.kernel.has_reign() or __host.state == GameShell.State.MENU:
 		return false
 	match one.when:
 		MusicCue.ON_RESULT:

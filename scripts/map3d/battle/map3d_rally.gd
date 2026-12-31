@@ -71,7 +71,7 @@ static func lay(piece: Map3DPiece, height_at: Callable) -> void:
 
 
 ## One frame of `code`'s men on their way; the last one in, the piece is an ordinary one.
-static func step(repo: DataRepository, piece: Map3DPiece, code: String, delta: float, height_at: Callable) -> void:
+static func step(piece: Map3DPiece, code: String, delta: float, height_at: Callable) -> void:
 	var rally := piece.rally
 	if rally == null or rally.men.is_empty() or delta <= 0.0:
 		return
@@ -98,7 +98,7 @@ static func step(repo: DataRepository, piece: Map3DPiece, code: String, delta: f
 			fig.rotation.y = piece.build.turn_of(i)
 			fig.scale = rally.sizes[i]
 			fig.position = piece.build.slots[i]
-			Map3DDuelPace.hand_back(anim, piece, "%s:%d" % [code, i], Map3DClipTune.of(repo))
+			Map3DDuelPace.hand_back(anim, piece, "%s:%d" % [code, i], Map3DClipTune.of())
 			Map3DUnitRig.drop_pace(piece)  # he takes the piece's own pace again (Map3DUnitRig.keep_pace)
 			continue
 		var closing := Map3DAnimator.row_of(Map3DTables.all().animation, Map3DSituations.RALLY_CLOSING)
@@ -115,8 +115,7 @@ static func step(repo: DataRepository, piece: Map3DPiece, code: String, delta: f
 ## The men of `code`'s battle `piece`, about to be freed, leave the field on their own: handed to
 ## `layer` and added to `leaving`, or, the unit `dead`, to `duels` as bodies (Map3DDuelDriver.lose).
 ## They go straight away from the foe they faced, so where the unit marched to is not told.
-static func leave(layer: Node3D, leaving: Array[Leaver], piece: Map3DPiece, code: String, dead: bool, repo: DataRepository,
-		duels: Map3DDuelDriver) -> void:
+static func leave(layer: Node3D, leaving: Array[Leaver], piece: Map3DPiece, code: String, dead: bool, duels: Map3DDuelDriver) -> void:
 	var art := LookTables.all().figure_art(piece.build.model)
 	var away := Map3DUnits.facing_yaw(-MapCoords.facing_vector(piece.battle.facing_deg))
 	var hurry := LookTables.number("map3d_leave_pace")
@@ -135,7 +134,7 @@ static func leave(layer: Node3D, leaving: Array[Leaver], piece: Map3DPiece, code
 		man.rate = hurry
 		man.speed = hurry * child.build.stride_m * node.global_basis.get_scale().x / maxf(child.build.clip_s, 0.0001)
 		_set_off(leaving, man, code, away)
-	duels.lose(fallen, art, Map3DDuelTune.of(repo), piece.battle.id)
+	duels.lose(fallen, art, Map3DDuelTune.of(), piece.battle.id)
 	var rider := Map3DCommanderRider.of_piece(piece)
 	if rider != null and rider.visible:
 		_set_off(leaving, rider.let_go(layer), code, away)

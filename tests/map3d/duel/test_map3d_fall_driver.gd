@@ -155,7 +155,7 @@ static func _fighting(id: int) -> GameState:
 
 static func _game(state: GameState) -> Map3DGameView:
 	var game := Map3DGameView.new(SuiteData.repo())
-	game.state_fn = func() -> GameState: return state
+	game.reign = ReignAnswers.of(game.repo, state)
 	return game
 
 

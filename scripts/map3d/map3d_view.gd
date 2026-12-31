@@ -119,9 +119,9 @@ func moves() -> int:
 
 ## Feed the view (MapScreen.feed_from, the title) before its world loads; after,
 ## this sets the context's fields too.
-func feed(state_fn: Callable, clock_fn := Callable(), day_fn := Callable(), revision_fn := Callable(),
+func feed(reign: ReignAnswers, clock_fn := Callable(), day_fn := Callable(), revision_fn := Callable(),
 		settling_fn := Callable(), share: FrameShare = null, held_fn := Callable()) -> Map3DView:
-	__feed.take(state_fn, clock_fn, day_fn, revision_fn, settling_fn, share, held_fn)
+	__feed.take(reign, clock_fn, day_fn, revision_fn, settling_fn, share, held_fn)
 	if _ctx != null:
 		__feed.apply(_ctx)
 	return self
@@ -421,8 +421,7 @@ func _process(delta: float) -> void:
 		if _units.step(on): _hud.refresh()  # the routes and the glow follow walking pieces
 		if _couriers.step(on): _hud.refresh()  # the couriers' roads and counters follow them
 		_town_carts.step()  # to the columns as they are drawn
-		var st: GameState = _ctx.game.state() if live else null
-		daylight.step(on, _ctx.game.clock_speed(), _ctx.game.time.today() - 1.0 + _ctx.game.day_share() if st != null else -1.0, _sun)
+		daylight.step(on, _ctx.game.clock_speed(), _ctx.game.time.today() - 1.0 + _ctx.game.day_share() if live and _ctx.game.has_reign() else -1.0, _sun)
 		daylight.show(_sun, _sky)
 	if live:
 		_weather.step()

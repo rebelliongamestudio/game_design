@@ -72,8 +72,8 @@ static func local_to(root: Node3D, child: Node3D) -> Transform3D:
 
 ## Put a piece's figures into `action` (each group's in a battle block); a figure without
 ## that clip keeps its own. An action its model chains (army_art.csv `chains`) plays its clips by turns.
-static func play_piece(repo: DataRepository, piece: Map3DPiece, code: String, action: String, blend_s: float) -> void:
-	var chain := Map3DClipTune.of(repo).chain(piece, action)
+static func play_piece(piece: Map3DPiece, code: String, action: String, blend_s: float) -> void:
+	var chain := Map3DClipTune.of().chain(piece, action)
 	if piece.in_battle():
 		for group: Map3DPiece.Group in piece.battle.groups:
 			Map3DAnimator.act(group.figure.build.anims, action, blend_s, code + ":" + str(group.slot), chain)

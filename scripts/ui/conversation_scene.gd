@@ -412,7 +412,7 @@ func take_up(id: String, beats: Array[ConversationBeats.Beat]) -> void:
 ## The ministers of `beats` are heard, however the talk came to them, so the
 ## seal stops marking them as waiting.
 func __hear(beats: Array[ConversationBeats.Beat]) -> void:
-	if session.kernel.state == null:
+	if not session.kernel.has_reign():
 		return
 	var spoke: Array = []
 	for b in beats:
@@ -538,7 +538,7 @@ func _notification(what: int) -> void:
 func reword() -> void:
 	dossier.reword()
 	__word_continue()
-	if session.kernel.state == null:
+	if not session.kernel.has_reign():
 		return
 	var page := current_beat() as OpeningNarration.Page
 	if page != null:
@@ -656,7 +656,7 @@ var _selected_ids: Array = []
 var _last_location := ""
 
 func _refresh_location() -> void:
-	if session.kernel.state == null:
+	if not session.kernel.has_reign():
 		return
 	if session.kernel.people.king_is_at() != _last_location:
 		_last_location = session.kernel.people.king_is_at()
@@ -759,7 +759,7 @@ func _note_presenter(b: ConversationBeats.Beat) -> void:
 	_presenter_id = ""
 	_presenter_seat = ""
 	var matter := b as ConversationBeats.OfEvent
-	if matter == null or session.kernel.state == null:
+	if matter == null or not session.kernel.has_reign():
 		return
 	_presenter_id = ConversationBeats.presenter_of(matter.event, session.kernel)
 	if _presenter_id != "":
@@ -1050,7 +1050,7 @@ func is_put_off() -> bool:
 ## room when nothing is selected. Filtered against who is actually here, so a
 ## stale id can never be addressed.
 func audience() -> Array:
-	if session.kernel.state == null:
+	if not session.kernel.has_reign():
 		return []
 	var present := session.kernel.people.present()
 	# the two of a debate have come before the king, wherever he stands
@@ -1335,8 +1335,7 @@ var _costed_purses := {}
 ## under an open sheet, so it is worked out again when a purse has changed.
 func _refresh_event_costs() -> void:
 	var matter := current_beat() as ConversationBeats.OfEvent
-	var state := session.kernel.state
-	if state == null or matter == null or _resolved_event \
+	if not session.kernel.has_reign() or matter == null or _resolved_event \
 			or session.kernel.court.event_waiting() != matter.event.event_id:
 		return
 	var purses := {}

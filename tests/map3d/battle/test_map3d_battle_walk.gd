@@ -134,7 +134,7 @@ func test_the_men_of_a_unit_keep_clear_of_one_another_on_the_way_into_their_bloc
 ## A units' layer that shows `state` about where `code` stands.
 func _layer(repo: DataRepository, state: GameState, code: String) -> Map3DLayerUnits:
 	var ctx := Map3DContext.new(repo, {"pack_origin": [0, 0], "m_per_px": 50.0})
-	ctx.game.state_fn = func() -> GameState: return state
+	ctx.game.reign = ReignAnswers.of(ctx.game.repo, state)
 	ctx.cam.view_size = Vector2(2560, 1600)
 	ctx.cam.camera = Camera3D.new()
 	add_child_autofree(ctx.cam.camera)
@@ -153,7 +153,7 @@ func test_entering_a_battle_walks_the_figures_in() -> void:
 	var state := preload("res://tests/fixtures/battle_scenario.gd").contact(repo, 10)
 	var foe := String(state.force.foes.keys()[0])
 	var ctx := Map3DContext.new(repo, {"pack_origin": [0, 0], "m_per_px": 50.0})
-	ctx.game.state_fn = func() -> GameState: return state
+	ctx.game.reign = ReignAnswers.of(ctx.game.repo, state)
 	ctx.cam.view_size = Vector2(2560, 1600)
 	ctx.cam.camera = Camera3D.new()
 	add_child_autofree(ctx.cam.camera)
@@ -210,7 +210,7 @@ func test_a_loaded_save_places_its_battle_without_a_walk() -> void:
 	var state := preload("res://tests/fixtures/battle_scenario.gd").contact(repo, 10)
 	var foe := String(state.force.foes.keys()[0])
 	var ctx := Map3DContext.new(repo, {"pack_origin": [0, 0], "m_per_px": 50.0})
-	ctx.game.state_fn = func() -> GameState: return state
+	ctx.game.reign = ReignAnswers.of(ctx.game.repo, state)
 	ctx.cam.view_size = Vector2(2560, 1600)
 	ctx.cam.camera = Camera3D.new()
 	add_child_autofree(ctx.cam.camera)
@@ -227,7 +227,7 @@ func test_a_loaded_save_places_its_battle_without_a_walk() -> void:
 	assert_false(layer.built_piece(foe).seat.key.is_empty(), "the block stood seated before the load")
 	var loaded := SuiteData.reloaded(state)   # another state object: a save loaded
 	assert_false(BattleContacts.discover_contacts(repo, loaded).is_empty())
-	ctx.game.state_fn = func() -> GameState: return loaded
+	ctx.game.reign = ReignAnswers.of(ctx.game.repo, loaded)
 	layer.refresh()
 	var piece: Map3DPiece = layer.built_piece(foe)
 	assert_true(piece.in_battle())
@@ -347,7 +347,7 @@ func test_battle_figures_stand_on_a_hillside() -> void:
 	var state := preload("res://tests/fixtures/battle_scenario.gd").contact(repo, 10)
 	var foe := String(state.force.foes.keys()[0])
 	var ctx := Map3DContext.new(repo, {"pack_origin": [0, 0], "m_per_px": 50.0})
-	ctx.game.state_fn = func() -> GameState: return state
+	ctx.game.reign = ReignAnswers.of(ctx.game.repo, state)
 	ctx.height_fn = func(xz: Vector2) -> float: return 0.12 * xz.x - 0.05 * xz.y  # a plane, grade 0.13
 	ctx.cam.view_size = Vector2(2560, 1600)
 	ctx.cam.camera = Camera3D.new()

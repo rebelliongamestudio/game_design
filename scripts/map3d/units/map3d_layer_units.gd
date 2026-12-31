@@ -116,7 +116,7 @@ func weigh(weighed: Dictionary, pointed: Dictionary) -> void:
 		return
 	if game.weighed != weighed:
 		game.weighed = weighed.duplicate()
-		if game.state() != null:   # none between two reigns
+		if game.has_reign():   # none between two reigns
 			refresh()
 	if _marks == null:
 		_marks = Map3DTacticMarks.new()
@@ -220,7 +220,7 @@ func preview_build(p_ctx: Map3DContext) -> void:
 
 ## Has the pieces follow the state when it moved. Until they have, they walk on in the day they know.
 func __follow_state() -> void:
-	var now := [game.state(), game.revision()]
+	var now := [game.time.reign(), game.revision()]
 	__cut_due = Map3DUnitBuild.roster_key(game) != _build.roster_was
 	if now[0] == null:
 		refresh()  # between two reigns nobody is drawn
@@ -246,7 +246,7 @@ func __owe_days() -> void:
 
 ## Whether the pieces can be stood; when they cannot, the next step begins anew.
 func __can_follow() -> bool:
-	if game.state() == null or cam.camera == null or not is_inside_tree():
+	if not game.has_reign() or cam.camera == null or not is_inside_tree():
 		__followed = []
 		return false
 	return true
@@ -430,7 +430,7 @@ func step(delta: float) -> bool:
 	var repo := ctx.repo
 	var moved := false
 	var pieces := _build.pieces
-	var now := [game.state(), game.revision()]
+	var now := [game.time.reign(), game.revision()]
 	if now != _rest_of or now[1] < 0:  # with no kernel behind the state nothing says when it moves
 		_rest_of = now
 		for code: String in _resting.keys():
@@ -594,7 +594,7 @@ func drawn_count() -> int:
 func play(code: String, action: String) -> void:
 	_resting.erase(code)
 	if _build.pieces.has(code):
-		Map3DUnitAction.play(ctx.repo, code, _build.pieces[code], action)
+		Map3DUnitAction.play(code, _build.pieces[code], action)
 
 
 ## The piece's clip from its situations (Map3DUnitAction.sync).
@@ -609,7 +609,7 @@ func _sync_action(code: String) -> void:
 ## The fans (Map3DUnitScout.wanted), where the pieces are drawn, turned as they are drawn: cut anew
 ## when somebody stands elsewhere or the realm has changed.
 func _sync_scouts() -> void:
-	var now := [__stands, game.state(), game.revision(), scout_rings, scout_spokes]
+	var now := [__stands, game.time.reign(), game.revision(), scout_rings, scout_spokes]
 	if now == __fans_of and game.revision() >= 0:
 		return
 	__fans_of = now
@@ -625,7 +625,7 @@ func _sync_battle_signals() -> void:
 	if ctx == null:
 		return
 	_battle.follow(_build.pieces, {"refusal": battle_refusal_flag, "herald": battle_herald},
-		battle_signal_height_ratio, battle_signal_gap, ctx.repo, ctx.height_at)
+		battle_signal_height_ratio, battle_signal_gap, ctx.height_at)
 
 
 ## Actual instantiated group nodes for the developer capture, visible real units only.

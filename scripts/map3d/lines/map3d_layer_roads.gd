@@ -80,7 +80,7 @@ static func plan_for(p_ctx: Map3DContext, courses: Array[Map3DRivers.Course], st
 static func __laid(out: Plan, p_ctx: Map3DContext, courses: Array[Map3DRivers.Course], step: float, group: String, width_m: float,
 		sea: Sea) -> Array:
 	var laid := Map3DBridges.plan(Map3DBorders.route_lines(p_ctx.repo, p_ctx.meta, group, step),
-		courses, p_ctx.height_at, Map3DBridges.Rules.of(p_ctx.repo), sea.has)
+		courses, p_ctx.height_at, Map3DBridges.Rules.of(), sea.has)
 	for bridge in laid.bridges:
 		bridge.deck_w = width_m + LookTables.number("map3d_bridge_extra_w_m")
 	out.bridges.append_array(laid.bridges)
@@ -181,7 +181,7 @@ static func road_material(p_ctx: Map3DContext, line_name: String) -> ShaderMater
 ## width), so that only those before the camera and before the sun are drawn.
 static func bridge_meshes(p_ctx: Map3DContext, bridges: Array[Map3DBridges.Bridge]) -> MeshLibrary:
 	var out := MeshLibrary.new()
-	var rules := Map3DBridges.Rules.of(p_ctx.repo)
+	var rules := Map3DBridges.Rules.of()
 	var tile := LookTables.number("map3d_bridge_tile_m")
 	var cell := LookTables.number("map3d_bridge_cell_m")
 	var squares: Dictionary[Vector2i, Dictionary] = {}  # square -> {deck width: its bridges}

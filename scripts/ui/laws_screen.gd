@@ -151,7 +151,7 @@ func show_page(pg: String) -> void:
 ## The shown page's rows read the state again (a hidden page's when shown),
 ## and the open list of places.
 func _refresh() -> void:
-	if session.kernel.state == null:
+	if not session.kernel.has_reign():
 		return
 	if session.kernel.time.reign() != _reign:
 		_reign = session.kernel.time.reign()

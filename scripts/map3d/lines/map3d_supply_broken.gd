@@ -68,9 +68,8 @@ func redraw() -> void:
 	_sigs.clear()
 	_roads.clear()
 	_cut_sig = 0
-	var st := game.state()
-	if st != null:
-		_refresh(st)
+	if game.has_reign():
+		_refresh()
 		_cut_sig = _cut_sig_of()
 		_search_cut()
 	_lay()
@@ -81,11 +80,10 @@ func redraw() -> void:
 ## marks laid at once; a piece moving re-lays them at most every
 ## map3d_supply_follow_s; hiding or showing the regiments, at once.
 func step(delta: float) -> void:
-	var st := game.state() if ctx != null else null
-	if st == null or lines == null:
+	if ctx == null or not game.has_reign() or lines == null:
 		return
 	_since += delta
-	var fresh := _refresh(st)
+	var fresh := _refresh()
 	var on := units == null or units.shown
 	var cut_on := _mode == null or _mode.military
 	if cut_on != _cut_shown_on:
@@ -100,7 +98,7 @@ func step(delta: float) -> void:
 		_lay()
 
 
-func _refresh(st: GameState) -> bool:
+func _refresh() -> bool:
 	var day := game.time.today()
 	var live := {}
 	var changed := false
@@ -142,8 +140,7 @@ func _search_cut() -> void:
 
 ## The search's one step. While the kernel is part-way through a day nothing is read: the frame after it asks again.
 func __cut_step() -> bool:
-	var st := game.state()
-	if st == null or game.settling():
+	if not game.has_reign() or game.settling():
 		_cut_sig = -1
 		return true
 	_search_cut()

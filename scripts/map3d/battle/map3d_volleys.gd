@@ -191,7 +191,7 @@ func step(ctx: Map3DContext, cam: Map3DCameraView, game: Map3DGameView, pieces: 
 	make_node(pieces)
 	if not is_same(ctx.repo, __tune_repo):
 		__tune_repo = ctx.repo
-		__tune = Map3DVolleyTune.of(ctx.repo)
+		__tune = Map3DVolleyTune.of()
 	var running := game.clock_speed() > 0
 	var shots := shots_of(ctx, cam, game, pieces, __tune, running)
 	run(shots, delta, running, __tune, ctx.height_at)

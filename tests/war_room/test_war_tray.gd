@@ -239,7 +239,7 @@ func test_the_view_lays_the_held_cells_and_its_arrows_move_every_marker() -> voi
 		markers.append(m)
 	view.tray_markers = markers
 	add_child_autofree(view)
-	view.bind(repo, func() -> GameState: return state, func() -> bool: return true)
+	view.bind(repo, ReignAnswers.of(repo, state), func() -> bool: return true)
 	view.set_active(true)
 	view.sheet_requested.connect(view.swap_to)   # as the screen wires it
 	var all := WarSheets.series(repo)

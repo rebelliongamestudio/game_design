@@ -22,7 +22,7 @@ func before_each() -> void:
 	s.day = 5
 	repo.balance["player_sight_km"] = 12.0
 	ctx = Map3DContext.new(repo, {})
-	ctx.game.state_fn = func() -> GameState: return s
+	ctx.game.reign = ReignAnswers.of(ctx.game.repo, s)
 
 
 func _codes(rows: Array) -> Array:

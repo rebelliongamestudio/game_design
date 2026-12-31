@@ -46,8 +46,7 @@ func _step_back() -> void:
 
 
 func _refresh() -> void:
-	var state := session.kernel.state
-	if state == null:
+	if not session.kernel.has_reign():
 		return
 	var repo := session.kernel.data
 	if __held != "" and session.kernel.learning.stand_of(__held) != LearningAnswers.Stand.OPEN:
@@ -57,7 +56,7 @@ func _refresh() -> void:
 		__write_side(repo, axis)
 		grown.append(__share(repo, axis))
 	%Tree.grow(grown[0], grown[1])
-	__write_foot(repo, state)
+	__write_foot(repo)
 
 
 ## The three sheets of a side, from the left.
@@ -142,11 +141,11 @@ func __law_words(repo: DataRepository, law: String, axis: String) -> String:
 
 # ---- the foot ----------------------------------------------------------
 
-func __write_foot(repo: DataRepository, state: GameState) -> void:
+func __write_foot(repo: DataRepository) -> void:
 	%Seal.visible = __held != ""
 	%Refused.visible = false
 	if __held != "":
-		__write_choice(repo, state, repo.learnings[__held])
+		__write_choice(repo, repo.learnings[__held])
 		return
 	var last := __last_chosen()
 	if last == null or session.kernel.learning.waiting() > 0:
@@ -160,7 +159,7 @@ func __write_foot(repo: DataRepository, state: GameState) -> void:
 
 
 ## What the thing in hand costs, and what it shuts out.
-func __write_choice(repo: DataRepository, state: GameState, thing: LearningRule) -> void:
+func __write_choice(repo: DataRepository, thing: LearningRule) -> void:
 	var figures := LearningWords.cost(thing)
 	figures["thing"] = thing.named()
 	%Rule.text = __say("ui.learning.foot.price", figures)

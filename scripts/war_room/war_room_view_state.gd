@@ -10,14 +10,25 @@ var sheet := -1
 var rect := Rect2()
 ## The table's width in world units.
 var table_w := 1.4
-## What they ask the kernel, of the state the view is bound to.
-var room: WarRoomAnswers
-var sight: SightAnswers
-var units: UnitAnswers
-var names: NameAnswers
-var orders: OrderAnswers
-var plans: PlanAnswers
-var couriers: CourierAnswers
-var land: LandAnswers
-var letters: LetterAnswers
-var supply: SupplyAnswers
+## What they ask: the answers about the reign the view is bound to (bind), and those of its subjects they ask most.
+var reign: ReignAnswers
+var room: WarRoomAnswers:
+	get: return reign.war_room
+var sight: SightAnswers:
+	get: return reign.sight
+var units: UnitAnswers:
+	get: return reign.units
+var names: NameAnswers:
+	get: return reign.names
+var orders: OrderAnswers:
+	get: return reign.orders
+var plans: PlanAnswers:
+	get: return reign.plans
+var couriers: CourierAnswers:
+	get: return reign.couriers
+var land: LandAnswers:
+	get: return reign.land
+var letters: LetterAnswers:
+	get: return reign.letters
+var supply: SupplyAnswers:
+	get: return reign.supply

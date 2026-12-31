@@ -130,7 +130,7 @@ func test_revisited_hover_reuses_geometry_but_rescales_its_material() -> void:
 
 func test_ownership_change_invalidates_cached_hover_geometry() -> void:
 	var lines := _lines()
-	lines.ctx.game.state_fn = func() -> GameState: return session.kernel.state
+	lines.ctx.game.reign = session.kernel
 	var borders := Map3DLayerBorders.new()
 	borders.bind(lines.ctx, lines.ctx.game, lines)
 	borders.refresh()
@@ -154,7 +154,7 @@ func test_the_old_borders_stay_until_a_thread_has_the_new_ones() -> void:
 	LookTables.numbers["frame_share_ms"] = 6.0
 	lines.ctx.share = add_child_autofree(FrameShare.new())
 	lines.ctx.share.set_process(false)
-	lines.ctx.game.state_fn = func() -> GameState: return session.kernel.state
+	lines.ctx.game.reign = session.kernel
 	var borders := Map3DLayerBorders.new()
 	borders.bind(lines.ctx, lines.ctx.game, lines)
 	borders.refresh()

@@ -586,7 +586,7 @@ func marquee() -> Rect2:
 
 ## The intel hints on the laid sheet (WarRoomAnswers.hints).
 func hints_on_sheet() -> Array[WarRoomAnswers.Hint]:
-	if _view.state() == null or _view.sheet_index() < 0:
+	if not _view.st.reign.has_reign() or _view.sheet_index() < 0:
 		return []
 	var rect := _view.sheet_rect()
 	return _view.st.room.hints().filter(func(h: WarRoomAnswers.Hint) -> bool: return rect.has_point(h.at))

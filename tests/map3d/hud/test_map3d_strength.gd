@@ -29,7 +29,7 @@ func _stand(ours: int, theirs: int) -> void:
 	Personnel.replace(repo, state, foe, theirs)
 	BattleContacts.discover_contacts(repo, state)
 	ctx = Map3DContext.new(repo, {"pack_origin": [0, 0], "m_per_px": 50.0})
-	ctx.game.state_fn = func() -> GameState: return state
+	ctx.game.reign = ReignAnswers.of(ctx.game.repo, state)
 	ctx.cam.view_size = Vector2(1280, 720)
 	ctx.cam.distance = 600.0
 	ctx.cam.camera = Camera3D.new()

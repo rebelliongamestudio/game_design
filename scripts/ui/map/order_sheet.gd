@@ -80,7 +80,7 @@ func _notification(what: int) -> void:
 
 
 func __draw_if_open() -> void:
-	if __order != null and visible and session.kernel.state != null:
+	if __order != null and visible and session.kernel.has_reign():
 		__draw()
 
 

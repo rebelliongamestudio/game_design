@@ -57,7 +57,7 @@ func bind(p_ctx: Map3DContext, p_cam: Map3DCameraView, p_game: Map3DGameView, p_
 ## that begins.
 func show_day(events: Array[KernelEvent]) -> void:
 	_trips.clear()
-	if ctx == null or game.state() == null:
+	if ctx == null or not game.has_reign():
 		return
 	var sent: Dictionary[String, int] = {}
 	var most: Dictionary[String, KernelEvent.ColumnFed] = {}

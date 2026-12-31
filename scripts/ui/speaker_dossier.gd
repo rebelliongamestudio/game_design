@@ -309,7 +309,7 @@ func show_speaker(portrait_id: String, speaker: String) -> void:
 	# TIES tab: who this person loves and hates, live from the graph.
 	host.get_node("%TiesText").text = "\n".join(Words.each(host.session.kernel.names,
 		host.session.kernel.people.ties_of(portrait_id))) \
-		if c != null and host.session.kernel.state != null else ""
+		if c != null and host.session.kernel.has_reign() else ""
 	__fill_factions(portrait_id if c != null else "")
 	orders.show_for(portrait_id if c != null else "")
 	if c == null:

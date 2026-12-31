@@ -159,7 +159,7 @@ func test_write_draws_one_instance_each() -> void:
 
 
 func test_balance_keys_exist() -> void:
-	var t := Map3DVolleyTune.of(SuiteData.repo())
+	var t := Map3DVolleyTune.of()
 	assert_false(t.clips.rows.is_empty(), "the animation rows come with the balance")
 	for part: Object in [t, t.flight, t.ground, t.body, t.hit, t.pierce]:
 		for field in part.get_property_list():

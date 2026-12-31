@@ -347,9 +347,9 @@ func test_no_battle_state_is_read() -> void:
 	var layer: Map3DLayerUnits = f["layer"]
 	var ctx: Map3DContext = f["ctx"]
 	var blind := Map3DContext.new(f["repo"], ctx.meta)
-	blind.game.state_fn = func() -> GameState:
+	blind.game.reign = ReignAnswers.new(f["repo"], func() -> GameState:
 		fail_test("the duel show read the battle state")
-		return null
+		return null)
 	blind.cam.view_size = ctx.cam.view_size
 	blind.cam.camera = ctx.cam.camera
 	var show := Map3DDuelShow.new()

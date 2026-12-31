@@ -96,7 +96,7 @@ func __is_at_the_land() -> bool:
 ## nor reads what he was just told nor looks at the land he was sent to, and what was open on the talk
 ## sheet is over. The clock is held until it is answered.
 func bring_story() -> void:
-	if host.session.kernel.state == null or host.reign_screen() == null or host.session.clock.settling:
+	if not host.session.kernel.has_reign() or host.reign_screen() == null or host.session.clock.settling:
 		return   # a day still settling has its letters to bring first (on_day_ended)
 	var stage := host.current_screen as ConversationScene
 	var on_sheet := stage.current_beat() if stage != null else null
@@ -155,7 +155,7 @@ func __hold_for_story() -> void:
 ## handed on when they moved.
 func refresh_map() -> void:
 	var screen := host.reign_screen()
-	if host.session.kernel.state == null or screen == null:
+	if not host.session.kernel.has_reign() or screen == null:
 		return
 	var view := screen.map3d_view()
 	if view == null: return
@@ -181,7 +181,7 @@ var __camp_work := FrameWork.new(FrameWork.For.DAY, __camp_step)
 func __camp_step() -> bool:
 	var screen := host.reign_screen()
 	var view: Map3DView = screen.map3d_view() if screen != null else null
-	if view == null or host.session.kernel.state == null:
+	if view == null or not host.session.kernel.has_reign():
 		return true
 	__camp_bridge.make(host.session.kernel)
 	__show_camps(view)
@@ -200,7 +200,7 @@ func __show_camps(view: Map3DView) -> void:
 ## be flying to the tab): no time banks behind it, or the days it held back
 ## would all run the frame after its Seal.
 func time_may_run() -> bool:
-	if not host.state in [GameShell.State.COURT, GameShell.State.CONVERSATION] or host.session.kernel.state == null or host.session.clock.speed <= 0:
+	if not host.state in [GameShell.State.COURT, GameShell.State.CONVERSATION] or not host.session.kernel.has_reign() or host.session.clock.speed <= 0:
 		return false
 	if host.pause_menu() != null and host.pause_menu().visible:
 		return false

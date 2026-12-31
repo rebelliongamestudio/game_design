@@ -113,7 +113,7 @@ func test_the_spearmans_guard_in_a_fight_is_his_levelled_spear() -> void:
 		assert_eq(Map3DAnimator.row_of(rows, situation, "infantry").action, "MARCH", "the infantry's " + situation)
 	for arm: String in ["spearman", "halberdier"]:
 		assert_eq(Map3DAnimator.row_of(rows, Map3DSituations.MARCHING, arm).action, "MARCH", "on the road the %s holds it upright" % arm)
-	var tune := Map3DClipTune.of(repo)
+	var tune := Map3DClipTune.of()
 	assert_eq(tune.action(Map3DSituations.DUEL_GUARD, "spearman"), "STANDBY")
 	assert_eq(tune.action(Map3DSituations.DUEL_GUARD, "infantry"), "GARRISON")
 	assert_eq(tune.action(Map3DSituations.DUEL_GUARD), "GARRISON", "no figure named: every figure's row")

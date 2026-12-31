@@ -33,7 +33,7 @@ static func attach(panel: Control, detail: MapDetailPanel = null, country: Count
 ## whether a day is part-way through, the frame's share and whether a page, a scene or a menu holds the clock.
 static func feed_from(view: Map3DView, session: Session) -> Map3DView:
 	session.on(&"state_changed", view.state_moved)
-	return view.feed(func() -> GameState: return session.kernel.state,
+	return view.feed(session.kernel,
 		func() -> int: return session.clock.passing,
 		func() -> float: return session.clock.banked(),
 		view.moves,

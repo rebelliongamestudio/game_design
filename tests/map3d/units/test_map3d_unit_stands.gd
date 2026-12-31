@@ -104,7 +104,7 @@ func test_a_piece_put_on_its_stand_faces_out_at_once() -> void:
 	var walk := Map3DUnitWalk.new()
 	walk._stands = __stands
 	var state := SuiteData.campaign(__ctx.repo, 7)
-	__ctx.game.state_fn = func() -> GameState: return state
+	__ctx.game.reign = ReignAnswers.of(__ctx.game.repo, state)
 	var code := String(state.force.regiments.keys()[0])
 	var here := Map3DUnitWalk.target_xz(__ctx, __ctx.game, code)
 	__stands.__ground.keep_off(PackedVector2Array([here + Vector2(-90, -90), here + Vector2(90, -90), here + Vector2(90, 90), here + Vector2(-90, 90)]))

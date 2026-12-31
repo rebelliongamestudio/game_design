@@ -64,7 +64,7 @@ func test_the_view_hands_out_its_context() -> void:
 	assert_eq(c.cam.target, v.context().cam.target)
 	assert_eq(c.cam.distance, v.context().cam.distance)
 	assert_eq(c.cam.yaw, v.context().cam.yaw)
-	assert_eq(c.game.state(), session.kernel.state)
+	assert_eq(c.game.reign._state(), session.kernel.state)
 	assert_eq(c.cam.view_size, v.size)
 	assert_eq(c.cam.ground_at(v.size * 0.5), v.context().cam.ground_at(v.size * 0.5))
 
@@ -82,7 +82,7 @@ func test_the_view_is_told_that_the_state_has_changed() -> void:
 func test_an_answer_is_worked_out_once_a_kernel_revision() -> void:
 	var c := Map3DContext.new(session.kernel.data, WORLD)
 	var now := {"state": GameState.new(), "revision": 4, "made": 0}
-	c.game.state_fn = func() -> GameState: return now["state"]
+	c.game.reign = ReignAnswers.new(session.kernel.data, func() -> GameState: return now["state"])
 	var make := func() -> int:
 		now["made"] += 1
 		return now["made"]
@@ -279,14 +279,14 @@ func test_the_context_hands_out_the_live_couriers() -> void:
 	var s := SuiteData.campaign(repo, 7)
 	s.post.couriers = [Courier.new(1)]
 	var ctx := Map3DContext.new(repo, {}, null)
-	ctx.game.state_fn = func() -> GameState: return s
+	ctx.game.reign = ReignAnswers.of(repo, s)
 	var ids := func() -> Array: return ctx.game.couriers().map(func(c: Courier) -> int: return c.id)
 	assert_eq(ids.call(), [1])
-	ctx.game.revision_fn = func() -> int: return 3
+	ctx.game.reign = ReignAnswers.new(repo, func() -> GameState: return s, func() -> int: return 3)
 	assert_eq(ids.call(), [1])
 	s.post.couriers = [Courier.new(2)]
 	assert_eq(ids.call(), [1], "as they stood at the last revision: half a day's ride is not drawn")
-	ctx.game.state_fn = Callable()
+	ctx.game.reign = ReignAnswers.of(repo, null)
 	assert_eq(ids.call(), [])
 
 

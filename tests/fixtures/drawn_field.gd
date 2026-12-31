@@ -10,7 +10,7 @@ const FLAGS := "res://assets/2D/flags/realms/national_flags.tres"
 
 static func __ctx(test: GutTest, repo: DataRepository, state: GameState) -> Map3DContext:
 	var ctx := Map3DContext.new(repo, {"pack_origin": [0, 0], "m_per_px": 50.0})
-	ctx.game.state_fn = func() -> GameState: return state
+	ctx.game.reign = ReignAnswers.of(ctx.game.repo, state)
 	ctx.cam.view_size = Vector2(2560, 1600)
 	ctx.cam.camera = Camera3D.new()
 	test.add_child_autofree(ctx.cam.camera)

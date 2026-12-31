@@ -23,7 +23,7 @@ class PendingLine:
 
 
 func _draw() -> void:
-	if not bound() or src.game.state() == null:
+	if not bound() or not src.game.has_reign():
 		return
 	var repo := ctx.repo
 	var ink := MapPalette.color_of(repo, repo.resolve_realm("player_realm"))
