@@ -217,18 +217,18 @@
     { "name": "thigh_stretch.l", "parent": "", "head": [-0.038678, 0.225804, 0.624924], "tail": [-0.014603, 0.713385, 0.172487], "roll": -1.62344 },
     { "name": "thigh_stretch.r", "parent": "", "head": [0.160025, -0.137165, 0.599992], "tail": [0.4704, -0.33494, 0.081374], "roll": 2.567687 }
    ],
-   "clips": ["ATTACK", "ATTACK_2", "ATTACK_VAR1", "BLOCK", "BLOCK_2", "BLOCK_3", "BLOCK_4", "CHEER", "DEATH", "DEATH_2", "DEFEND", "GARRISON", "HIT", "HIT_2", "HIT_3", "MARCH", "PIVOT_LEFT", "PIVOT_RIGHT", "SLASH", "SLASH_2", "SLASH_3", "STANDBY"],
+   "clips": ["ATTACK", "ATTACK_2", "ATTACK_VAR1", "BLOCK", "BLOCK_2", "BLOCK_3", "BLOCK_4", "BRACE", "BRACE_FALL_BACK", "BRACE_FALL_SIDE", "BRACE_RISE_BACK", "BRACE_RISE_SIDE", "CHEER", "CROUCH_IN", "CROUCH_OUT", "DEATH", "DEATH_2", "DEFEND", "DEFEND_FALL_BACK", "DEFEND_FALL_SIDE", "DEFEND_RISE_BACK", "DEFEND_RISE_SIDE", "GARRISON", "HIT", "HIT_2", "HIT_3", "MARCH", "PIVOT_LEFT", "PIVOT_RIGHT", "SLASH", "SLASH_2", "SLASH_3", "STANDBY", "STANDBY_FALL_BACK", "STANDBY_FALL_SIDE", "STANDBY_RISE_BACK", "STANDBY_RISE_SIDE"],
    "optional": [],
    "loops": ["DEFEND", "GARRISON", "MARCH", "STANDBY"],
-   "shipped_tris": 8604,
-   "shipped_height_m": 1.636,
+   "shipped_tris": 16896,
+   "shipped_height_m": 1.665,
    "rig": "inf_rig",
    "meshes": ["infantry"],
-   "materials": ["infantry_atlas_mat"],
+   "materials": ["mail_soldier_atlas_mat"],
    "images": {
-    "base": "infantry_atlas",
-    "normal": "infantry_atlas_n",
-    "mr": "infantry_atlas_mr"
+    "base": "mail_soldier_atlas",
+    "normal": "mail_soldier_atlas_n",
+    "mr": "mail_soldier_atlas_mr"
    }
   },
   "heavy_infantry": {
@@ -330,8 +330,8 @@
    "bones": [
     { "name": "arm_stretch.l", "parent": "", "head": [-0.066469, 0.283194, 1.1315], "tail": [-0.396583, 0.823827, 0.149843], "roll": -0.56772 },
     { "name": "arm_stretch.r", "parent": "", "head": [0.180852, -0.189102, 1.147294], "tail": [0.243112, -0.880497, 0.197112], "roll": 3.119866 },
-    { "name": "forearm_stretch.l", "parent": "", "head": [-0.102558, 0.342297, 1.024183], "tail": [0.015678, 0.384633, 1.033172], "roll": -2.129288 },
-    { "name": "forearm_twist.l", "parent": "forearm_stretch.l", "head": [0.015678, 0.384633, 1.033172], "tail": [0.133915, 0.426969, 1.042162], "roll": -1.566296 },
+    { "name": "forearm_stretch.l", "parent": "", "head": [-0.102558, 0.342297, 1.024183], "tail": [0.015678, 0.384633, 1.033172], "roll": -2.079653 },
+    { "name": "forearm_twist.l", "parent": "forearm_stretch.l", "head": [0.015678, 0.384633, 1.033172], "tail": [0.133915, 0.426969, 1.042162], "roll": -1.51666 },
     { "name": "forearm_stretch.r", "parent": "", "head": [0.18761, -0.264143, 1.044164], "tail": [0.301763, -0.225627, 1.007578], "roll": 1.749609 },
     { "name": "forearm_twist.r", "parent": "forearm_stretch.r", "head": [0.301763, -0.225627, 1.007579], "tail": [0.415916, -0.187111, 0.970993], "roll": 1.278132 },
     { "name": "head", "parent": "", "head": [0.135973, 0.11699, 1.394756], "tail": [0.247785, 0.341124, 2.778513], "roll": 2.965662 },
@@ -389,7 +389,7 @@
     { "name": "ring1.r", "parent": "c_ring1_base.r", "head": [0.500811, -0.127105, 0.9478], "tail": [0.488983, -0.108831, 0.933369], "roll": 1.583247 },
     { "name": "c_ring2.r", "parent": "ring1.r", "head": [0.488983, -0.108831, 0.933369], "tail": [0.464495, -0.114013, 0.933423], "roll": 2.159291 },
     { "name": "c_ring3.r", "parent": "c_ring2.r", "head": [0.464495, -0.114013, 0.933423], "tail": [0.447666, -0.130605, 0.941672], "roll": 2.871129 },
-    { "name": "cc_weapon.r", "parent": "hand.r", "head": [0.484137, -0.169581, 0.890386], "tail": [0.479977, -0.150572, 0.918095], "roll": 2.118413 },
+    { "name": "cc_weapon.r", "parent": "hand.r", "head": [0.474145, -0.12392, 0.956948], "tail": [0.469986, -0.104911, 0.984656], "roll": 2.118413 },
     { "name": "thumb1.r", "parent": "hand.r", "head": [0.425002, -0.152639, 1.004607], "tail": [0.430246, -0.101538, 1.005722], "roll": -0.429197 },
     { "name": "c_thumb2.r", "parent": "thumb1.r", "head": [0.430246, -0.101538, 1.005722], "tail": [0.433294, -0.087987, 1.007246], "roll": -0.874334 },
     { "name": "c_thumb3.r", "parent": "c_thumb2.r", "head": [0.433294, -0.087987, 1.007246], "tail": [0.441628, -0.076772, 1.00727], "roll": -0.693059 },
@@ -399,18 +399,18 @@
     { "name": "thigh_stretch.l", "parent": "", "head": [-0.038678, 0.225804, 0.624924], "tail": [-0.014603, 0.713385, 0.172487], "roll": -1.62344 },
     { "name": "thigh_stretch.r", "parent": "", "head": [0.160025, -0.137165, 0.599992], "tail": [0.4704, -0.33494, 0.081374], "roll": 2.567687 }
    ],
-   "clips": ["ATTACK", "ATTACK_2", "ATTACK_VAR1", "BLOCK", "BLOCK_2", "BLOCK_3", "BLOCK_4", "CHEER", "DEATH", "DEATH_2", "DEFEND", "GARRISON", "HIT", "HIT_2", "HIT_3", "MARCH", "PIVOT_LEFT", "PIVOT_RIGHT", "SLASH", "SLASH_2", "SLASH_3", "STANDBY"],
+   "clips": ["ATTACK", "ATTACK_2", "ATTACK_VAR1", "BLOCK", "BLOCK_2", "BLOCK_3", "BLOCK_4", "BRACE", "BRACE_FALL_BACK", "BRACE_FALL_SIDE", "BRACE_RISE_BACK", "BRACE_RISE_SIDE", "CHEER", "CROUCH_IN", "CROUCH_OUT", "DEATH", "DEATH_2", "DEFEND", "DEFEND_FALL_BACK", "DEFEND_FALL_SIDE", "DEFEND_RISE_BACK", "DEFEND_RISE_SIDE", "GARRISON", "HIT", "HIT_2", "HIT_3", "KNEEL", "MARCH", "PIVOT_LEFT", "PIVOT_RIGHT", "SLASH", "SLASH_2", "SLASH_3", "STANDBY", "STANDBY_FALL_BACK", "STANDBY_FALL_SIDE", "STANDBY_RISE_BACK", "STANDBY_RISE_SIDE", "TURTLE", "WALL_CHOP", "WALL_HIT"],
    "optional": [],
    "loops": ["DEFEND", "GARRISON", "MARCH", "STANDBY"],
-   "shipped_tris": 9105,
-   "shipped_height_m": 1.636,
+   "shipped_tris": 17397,
+   "shipped_height_m": 1.665,
    "rig": "inf_rig",
    "meshes": ["axemen"],
-   "materials": ["axemen_atlas_mat"],
+   "materials": ["mail_soldier_atlas_mat"],
    "images": {
-    "base": "axemen_atlas",
-    "normal": "axemen_atlas_n",
-    "mr": "axemen_atlas_mr"
+    "base": "mail_soldier_atlas",
+    "normal": "mail_soldier_atlas_n",
+    "mr": "mail_soldier_atlas_mr"
    }
   },
   "militia": {
