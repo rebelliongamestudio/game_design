@@ -43,7 +43,7 @@ func test_only_one_function_makes_a_host_and_one_drops_it() -> void:
 		if path.get_file() in ["force_data.gd", "enemy_data.gd"]:
 			continue
 		var found: Array = RegEx.create_from_string(HALVES).search_all(SourceCode.of(path)).map(func(m: RegExMatch) -> String: return m.get_string(1))
-		assert_eq(found, ["add_host", "add_mind", "drop_host", "drop_mind"] if path.get_file() == "enemy_ai.gd" else [], path)
+		assert_eq(found, ["add_host", "add_mind", "drop_host", "drop_mind"] if path.get_file() == "enemy_roll.gd" else [], path)
 
 
 ## What a host is about is written by ForceData.turn_host, and that is called by HostIntent, which tells of it, and where

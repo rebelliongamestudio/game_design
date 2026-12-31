@@ -92,7 +92,7 @@ const INSTRUMENTS := [
 ## The last error of a static loader, read right after the call that set it.
 const ERRORS := [
 	"kernel/month/campaign_factory.gd:last_error",
-	"kernel/base/data_repository.gd:last_error",
+	"kernel/base/data_csv.gd:last_error",
 	"kernel/base/save_load.gd:last_error",
 ]
 
