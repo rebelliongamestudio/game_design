@@ -179,6 +179,19 @@ func _walkable(a: Vector2i, b: Vector2i, open: Array = []) -> bool:
 	return clear(a, b, open) and (shore == null or shore.dry(a, b))
 
 
+## True when a leg's samples, from `start`, cross no closed cell but its two ends', and no water (`_walkable`).
+func _leg_clear(start: Vector2i, leg: Array) -> bool:
+	if leg.is_empty():
+		return false
+	var ends := [cell_of(start), cell_of(leg[leg.size() - 1])]
+	var prev := start
+	for p: Vector2i in leg:
+		if not _walkable(prev, p, ends):
+			return false
+		prev = p
+	return true
+
+
 ## Every cell the straight line a -> b (whole metres) touches, in travel order
 ## (Amanatides and Woo), the ends' own included. Through a corner the two cells
 ## beside it come before the diagonal one: a line that grazes a corner is as

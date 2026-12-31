@@ -174,7 +174,7 @@ func test_the_supply_day_leaves_a_besieged_towns_goods() -> void:
 	EnemyHostMarch._ensure_deployments(repo, s)
 	assert_true(TownPasses.is_besieged(repo, s, town), "premise: besieged")
 	s.realm.strategic -= 50.0
-	SupplyLines.day_step(repo, s, [] as Array[Courier])
+	TownStores.reconcile(repo, s, TownPasses.besieged_towns(repo, s))
 	assert_eq(TownStores.stock_of(s, town).crown, 3000)
 	assert_lte(TownStores.stock_of(s, depot).crown, 500)
 
