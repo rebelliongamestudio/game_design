@@ -432,7 +432,7 @@ func test_hush_money_cannot_buy_the_bond() -> void:
 ## them with install_map_art.py events, then takes them off this list.
 const PENDING_INSTALL: Array[String] = [
 	"c0_32s",
-	"c0_34m", "c0_34b", "c0_34q", "c0_34qc", "c0_34d", "c0_34n", "c0_34s", "c0_34sh", "c0_34sg", "c0_34t", "c0_34ta", "c0_34v",
+	"c0_34v",
 	"c0_34va", "c0_34qa", "c0_34qs", "c0_34qh", "c0_34bm", "c0_34bl", "c0_34bx", "c0_34vn", "c0_35", "c0_35n", "c0_35s"]
 
 ## Every beat has an illustration planned, and every plan points at a real

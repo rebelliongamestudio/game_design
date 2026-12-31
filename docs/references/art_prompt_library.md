@@ -4735,6 +4735,9 @@ above, cold slate blue with the comet in pale ochre [C-SCENE]
 > - `V-80` 章终：纸页都扣着，椅子空着，看不出这一朝结局如何。
 > - `V-81` 堂姐弟：只画 Aymer 一个人，有一个变体里 Nora 已经走了。
 > - `V-82` 空着的位置：只画 Nora、契约和那处没有蜡印的空位。
+> - `V-84` 他们留下的东西：六个变体共用一幅，只画桌上的权杖、清单和裹着的剑，不画任何人。
+> - `V-85` 儿子：来接人的有时是 Edgar，有时是老仆人，所以只画背影，看不到脸。
+> - `V-86` 白布之下：桌边没有人，桌上只有一支没点的蜡烛；羊毛长袜只在一个变体里有，不画。
 >
 > **构图是宽带**：图画在会见窗顶端的横幅里，主体居中，上下留空。
 >
@@ -5206,13 +5209,13 @@ everybody perfectly polite
 ```
 [S] five labourers of different ages and faces sitting in a row at the near end of a
 sound old stone bridge over a brook, spades between their knees, a grey-bearded man with
-a round loaf, a fair-haired boy with a piece of cheese, all bareheaded in plain worn
-wool tunics, a young officer in a blue wool tunic standing on the bridge and scratching
-his head over an open letter, ten more bareheaded men leaning on the parapet with
-fishing lines, and at the right in the middle distance the bridge that is really broken,
-a gap in the middle, fallen blocks in the water and an empty white road leading up to
-it, dark trees, a willow and brown-green country under a dull late summer sky, nothing
-legible on the letter, a wasted day
+a round pale floury loaf, a fair-haired boy with a piece of cheese, all bareheaded in
+plain worn wool tunics, a young officer in a blue wool tunic standing on the bridge and
+scratching his head over an open letter, ten more bareheaded men leaning on the parapet
+with fishing lines, and at the right in the middle distance the bridge that is really
+broken, a gap in the middle, fallen blocks in the water and an empty white road leading
+up to it, dark trees, a willow and brown-green country under a dull late summer sky,
+nothing legible on the letter, a wasted day
 [C-EVENT]
 ```
 
@@ -5271,9 +5274,10 @@ quiet
 inside a dark stone grain store through its big heavy oak door that stands open, iron
 bands and an old key on the door's inner side, a rough stone wall going into the dark at
 the right, outside an old stone market cross on worn steps, quite empty, a bare trestle
-table beside it with nothing on it, a few poor townspeople in undyed wool gowns, hoods
-and linen kerchiefs standing by the cross and looking toward the door, low crooked
-timber houses and bare trees, nobody speaking, still and undecided
+table beside it with nothing on it, a few poor townspeople in plain belted wool gowns,
+the women's down to the ankle, with hoods and linen kerchiefs, standing by the cross and
+looking toward the door, low crooked timber houses and bare trees, nobody speaking,
+still and undecided
 [C-EVENT]
 ```
 
@@ -5326,28 +5330,32 @@ the upper wall, nothing legible on the sheet, still and uneasy
 
 #### `V-84` 他们留下的东西 · The Things They Left
 ```
-[S] a heavy oak council table in grey morning light, on it a short turned wooden baton with
-brass ends laid across a folded sheet, a long household list in two columns, and a sword
-wrapped in a plain cloth, three chairs along the table pushed in and empty, the rest pulled
-out, plain stone walls and a tall narrow window, nobody in the room, quiet and orderly
+[S] a long heavy dark oak council table in a bare stone room in grey morning light, seen
+from its side, lying far apart on it a short turned wooden baton with brass ends across
+a folded sheet, a household list on old parchment, and a sword wrapped from end to end
+in a plain undyed cloth tied with cord, three high-backed oak chairs behind the table
+pushed in close and empty, one more at each end, a small old window with leaded panes
+deep in the wall at the left, nobody in the room, quiet and orderly
 [C-EVENT]
 ```
 
 #### `V-85` 儿子 · The Son
 ```
-[S] a walled castle yard on a cold grey day, an old servant in a plain wool coat and hood
-standing with a saddled horse that has no rider, a dark fur cloak folded over his arm, seen from
-behind and to one side, one lit upper window with a thread of smoke from the chimney above it,
-wet cobbles, nobody else in the yard, waiting
+[S] a wide walled castle yard on a cold grey day, an old servant in a plain brown wool
+gown and a hood standing with a saddled brown horse that has no rider, a dark fur cloak
+hanging folded over his arm, seen from behind so that his face is hidden, one small
+upper window of the tower before him lit by a dim warm candle, wet cobbles and trodden
+earth, nobody else in the yard, waiting
 [C-EVENT]
 ```
 
 #### `V-86` 白布之下 · Under a White Cloth
 ```
-[S] a wide wet meadow under a low sky, a small folding table and two stools standing alone in
-the grass, a white cloth on a pole planted beside them and blown sideways, far off on either
-side the tents and banners of two armies along the rising ground, nobody at the table yet, wind,
-damp and hushed
+[S] a wide wet meadow under a low grey sky, a small folding table and two low wooden
+stools standing alone in the wind-bent grass, one unlit candle lying on its side on the
+table, a plain white cloth tied to a rough pole beside them and blown hard sideways, far
+off on a low ridge the small round tents and upright spears of an army, nobody at the
+table, damp and hushed
 [C-EVENT]
 ```
 
