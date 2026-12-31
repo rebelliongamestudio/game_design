@@ -12,7 +12,8 @@ extends RefCounted
 ## what it does after them (a building that stands idle or works again, a rumour, an event). A hazard that is over by
 ## then is over (Hazard.is_active goes by the month).
 ##
-## It takes longer than a frame has: `step` does a little of it, `of` all at once.
+## It takes longer than a frame has: `step` does a little of it, `of` all at once. Its pieces are its methods, bound,
+## and no lambdas, which would hold it: one that is dropped half way goes with its copies.
 
 ## The month's ends it looks over.
 const MONTHS := 2
@@ -30,6 +31,8 @@ var __levers: Dictionary[int, MarketLever] = {}
 var __besieged: Array[String] = []
 ## The realm's rents of each month to come, by province.
 var __rents: Array[Dictionary] = []   # each a Dictionary[String, MonthYield]
+var __rents_from: GameState   ## the state the rents now asked are read from
+var __trial: GameState        ## the copy the markets are now settled on
 var __gold: Dictionary[int, int] = {}
 var __pieces: Array[Callable] = []
 
@@ -45,12 +48,20 @@ func _init(repo: DataRepository, state: GameState, code: String, pool: String, l
 		if Msg.is_ok(lever.refused) and (lever.request != null or lever.law != ""):
 			__levers[at] = lever
 	__now = StateTx.begin(state)
-	__pieces.append(func() -> void: __besieged = TownPasses.besieged_seats(repo, __now.work))
+	__pieces.append(__find_besieged)
 	for month in MONTHS:
-		__ask_rents(month)
-	__settle(__AS_IT_STANDS)
-	for at in __levers:
-		__settle(at)
+		var rents: Dictionary[String, MonthYield] = {}
+		__rents.append(rents)
+		__pieces.append(__turn_to.bind(month))
+		for province: String in __now.work.land.provinces_of(repo.resolve_realm("player_realm")):
+			__pieces.append(__ask_rent.bind(month, province))
+	var asked: Array[int] = [__AS_IT_STANDS]
+	asked.append_array(__levers.keys())
+	for at in asked:
+		__pieces.append(__begin_trial.bind(at))
+		for month in MONTHS:
+			__pieces.append(__settle_month.bind(month))
+		__pieces.append(__tell.bind(at))
 
 
 static func of(repo: DataRepository, state: GameState, code: String, pool: String,
@@ -88,32 +99,36 @@ func gold(lever_index := __AS_IT_STANDS) -> int:
 	return __gold.get(lever_index, 0)
 
 
-## The rents of the month `month` months from now, a province a piece: the first is the month under way, the next
-## stands on a copy whose month has turned.
-func __ask_rents(month: int) -> void:
-	var at: Array[GameState] = []
-	var rents: Dictionary[String, MonthYield] = {}
-	__rents.append(rents)
-	__pieces.append(func() -> void:
-		var work := __now.work
-		if month > 0:
-			work = StateTx.trial(work)
-			work.tick += month
-		at.append(work))
-	for province: String in __now.work.land.provinces_of(__repo.resolve_realm("player_realm")):
-		__pieces.append(func() -> void: rents[province] = RealmEconomy.province_rent(__repo, at[0], province))
+func __find_besieged() -> void:
+	__besieged = TownPasses.besieged_seats(__repo, __now.work)
 
 
-## The two months of the markets with the lever at `lever_index`, on a copy of their own, a month a piece.
-func __settle(lever_index: int) -> void:
-	var at: Array[GameState] = []
-	__pieces.append(func() -> void:
-		at.append(StateTx.trial(__now.work))
-		if lever_index != __AS_IT_STANDS:
-			__pull(at[0], __levers[lever_index]))
-	for month in MONTHS:
-		__pieces.append(func() -> void: ProvinceMarkets.settle_month(__repo, at[0], __besieged, __rents[month]))
-	__pieces.append(func() -> void: __gold[lever_index] = MarketCauses.gold_a_cart(__repo, at[0], __code, __pool))
+## The rents to be asked next are those of the month `month` months from now: of the state as it is for the month
+## under way, else of a copy whose month has turned.
+func __turn_to(month: int) -> void:
+	__rents_from = __now.work
+	if month > 0:
+		__rents_from = StateTx.trial(__now.work)
+		__rents_from.tick += month
+
+
+func __ask_rent(month: int, province: String) -> void:
+	__rents[month][province] = RealmEconomy.province_rent(__repo, __rents_from, province)
+
+
+## A copy for the two months of the markets, with the lever at `lever_index` pulled.
+func __begin_trial(lever_index: int) -> void:
+	__trial = StateTx.trial(__now.work)
+	if lever_index != __AS_IT_STANDS:
+		__pull(__trial, __levers[lever_index])
+
+
+func __settle_month(month: int) -> void:
+	ProvinceMarkets.settle_month(__repo, __trial, __besieged, __rents[month])
+
+
+func __tell(lever_index: int) -> void:
+	__gold[lever_index] = MarketCauses.gold_a_cart(__repo, __trial, __code, __pool)
 
 
 func __pull(work: GameState, lever: MarketLever) -> void:

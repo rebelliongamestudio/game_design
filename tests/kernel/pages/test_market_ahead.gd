@@ -147,6 +147,17 @@ func test_the_look_ahead_is_taken_a_piece_at_a_time() -> void:
 	assert_gt(ahead.gold(), 0)
 
 
+## The page drops one when the markets move under it: it takes its copies of the state with it.
+func test_a_look_ahead_left_half_way_is_let_go() -> void:
+	var ahead := k.market.ahead("", "civil", k.market.levers("", "civil"))
+	var held: WeakRef = weakref(ahead)
+	for i in 3:
+		ahead.step()
+	assert_false(ahead.is_done())
+	ahead = null
+	assert_null(held.get_ref())
+
+
 func test_a_province_without_a_market_has_no_levers_and_nothing_ahead() -> void:
 	var abroad := k.state.land.provinces_of(k.data.resolve_realm("neighbor_realm"))[0]
 	assert_eq(k.market.levers(abroad, "civil").size(), 0)
