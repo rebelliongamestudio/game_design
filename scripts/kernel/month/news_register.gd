@@ -26,6 +26,7 @@ static func table() -> NewsTable:
 		OrdersLapsed: {MarchListener: WAKE, BattleListener: WAKE, RegimentsListener: WAKE},
 		DevelopmentTierMoved: {CouncilListener: WAKE},
 		TownFell: {CouncilListener: WAKE},
+		PersonGone: {CouncilListener: WAKE},
 		ThingMastered: {CouncilListener: WAKE, LettersListener: WAKE},
 		LearningOpens: {LettersListener: WAKE},
 		WallStands: {PostListener: WAKE},

@@ -48,6 +48,19 @@ static func look_in(repo: DataRepository, state: GameState) -> void:
 			__bring(repo, state, faction)
 
 
+## `who` is dead or gone from the court: he is out of every faction the same day, and one that he led is over. Its stage
+## moves with the month. One who comes back to the court may be drawn in again.
+static func _lose(repo: DataRepository, state: GameState, who: String) -> void:
+	if FactionSystem.may_stand(state, who):
+		return
+	for faction in FactionSystem.all_of(state, who):
+		if FactionSystem.leader_of(repo, state, faction) == who:
+			@warning_ignore("return_value_discarded")  # it stands: `all_of` names no other
+			FactionSystem.end(repo, state, faction, Msg.make("faction.reason.leaderless"))
+		else:
+			FactionSystem.let_go(state, Faction.edit_of(state, faction), who, Msg.make("faction.reason.gone"))
+
+
 ## The factions of the state in the order they settle the month: those of the story first, so that one that
 ## formed by itself neither keeps anybody from them nor speaks before them.
 static func __in_order(repo: DataRepository, state: GameState) -> Array[String]:

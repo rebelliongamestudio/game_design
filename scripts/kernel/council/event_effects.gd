@@ -259,6 +259,7 @@ static func apply(ops: String, state: GameState, data: DataRepository,
 				if gone != "" and not Character.LEFT_COURT in state.people.characters[gone].flags:
 					MilitaryCommanders.relieve(state, gone, why)
 					results.append(Effect.Deed.new("leave_court", CouncilSeats.vacate(state, gone), gone, why))
+					NewsBus.post(data, state, PersonGone.of(gone))
 			"seat":
 				# seat:<who>:<seat>:<reason> — the king gives a person of his court a council
 				# seat, whoever had it (CouncilSeats.put). Nothing where they are not at court
@@ -316,6 +317,7 @@ static func apply(ops: String, state: GameState, data: DataRepository,
 					if not post.is_ok():
 						push_error("EventEffects: %s" % [post.error])
 					results.append(Effect.Deed.new("die", CouncilSeats.vacate(state, late), late, why))
+					NewsBus.post(data, state, PersonGone.of(late))
 			"faction_found":
 				# faction_found:<faction>:<stage>:<commitment>:<members> — a faction
 				# comes into being (FactionSystem.found). Members are ids joined
