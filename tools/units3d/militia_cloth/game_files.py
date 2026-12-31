@@ -93,7 +93,29 @@ def cloth_over_black(d, img):
     dark = np.clip((cloth[0] * 0.86 - lab[..., 0]) / (cloth[0] * 0.25), 0, 1) * hidden
     dark = cv2.GaussianBlur(dark.astype(np.float32), (0, 0), 1.5)[..., None] * hidden[..., None]
     lab = lab * (1 - dark) + (cloth * (0.86, 1, 1)) * dark
+    # the shoulder in the armhole and its rim, and the strap's painted shadow on the hip, are pieces of the coat's back
+    out = np.hypot((at[:, 1] - fit.ARMHOLE[0]) / fit.ARMHOLE[2], (at[:, 2] - fit.ARMHOLE[1]) / fit.ARMHOLE[3])
+    ball = drawn(d, (d["part"] == fit.COAT) & (reach > 0.150) & (out < 1.25), size) > 0
+    hip = drawn(d, (d["part"] == fit.COAT) & (at[:, 0] > 0.05) & (at[:, 2] > 0.86) & (at[:, 2] < 1.04), size) > 0
+    hip &= lab[..., 0] < cloth[0] * 0.55
+    new = cv2.dilate((ball | hip).astype(np.uint8), np.ones((7, 7), np.uint8)).astype(np.float32)
+    new = cv2.GaussianBlur(new, (0, 0), 1.5)[..., None]
+    lab = lab * (1 - new) + pieced(d, lab) * (0.9, 1, 1) * new
     return cv2.cvtColor(np.clip(lab, 0, 255).astype(np.uint8), cv2.COLOR_LAB2BGR)
+
+
+def pieced(d, img):
+    """The largest clean square of the coat's back, laid side by side over the whole atlas."""
+    at = d["v"][d["f"]].mean(1)
+    back = drawn(d, (d["part"] == fit.COAT) & (at[:, 1] > 0.08) & (at[:, 2] > 1.13) & (at[:, 2] < 1.32), img.shape[0])
+    room = cv2.distanceTransform(cv2.copyMakeBorder(back, 1, 1, 1, 1, cv2.BORDER_CONSTANT), cv2.DIST_C, 3)[1:-1, 1:-1]
+    y, x = np.unravel_index(room.argmax(), room.shape)
+    r = int(room[y, x]) - 2
+    tile = img[y - r:y + r, x - r:x + r]
+    tile = np.concatenate([tile, tile[:, ::-1]], 1)              # mirrored, so that no seam shows
+    tile = np.concatenate([tile, tile[::-1]], 0)
+    n = img.shape[0] // len(tile) + 1
+    return np.tile(tile, (n, n, 1))[:img.shape[0], :img.shape[0]]
 
 
 def quilting(img, units):

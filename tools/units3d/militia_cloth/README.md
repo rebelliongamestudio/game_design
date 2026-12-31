@@ -31,10 +31,11 @@ run `game_files.py` again and copy the plan.
 - The upper arm turns about itself close under the armhole. The archer's sleeve does it halfway to the elbow and is
   pinched thin there when the sword goes up.
 - Seventeen fastenings each go as one piece with the coat, and both sides of a cuff or a hem follow the same bones.
+- The belt's loose end goes with the skirt under it and stands 12 mm off it, or the front of the skirt cuts it in two.
 - What the hood covers of coat and sleeves is left out, for a turned shoulder brought it through the mail. The hood's
   collar goes with the head, and the throat is skin.
-- The coat's armholes are closed with a round shoulder of cloth, or a lifted arm grows out of a hole. They have the
-  cloth's colour, the helmet is darker, the quilting deeper. `tunic_luminance` is the
+- The coat's armholes are closed with a round shoulder of cloth, or a lifted arm grows out of a hole. It is a
+  piece of the coat's back; the helmet is darker, the quilting deeper. `tunic_luminance` is the
   median of the cloth that is seen: with the atlas's black parts counted in, the realm's colour came out too light.
 - The hood goes with what it lies on, and the coat below the belt with the leg under it. In the deepest squat
   (`SLASH_3`) a thigh still comes 15 mm through it.

@@ -18,7 +18,7 @@ sys.path.insert(0, str(MAIL))
 from glb import Glb, clip_worlds  # noqa: E402
 from rig import STEP, arc, blend, even, four, guard_pose, smooth, taken  # noqa: E402
 
-COAT, FACE, TROUSERS, HOOD, SLEEVES, BOOTS = 0, 2, 4, 8, (10, 12), (1, 7)                 # the import's parts (the archers' README)
+COAT, FACE, TROUSERS, BELT, HOOD, SLEEVES, BOOTS = 0, 2, 4, 5, 8, (10, 12), (1, 7)        # the import's parts (the archers' README)
 TOGGLES = (13, 14, 16, 17, 23, 25, 27, 28, 36, 37, 38, 39, 40, 41, 45, 46, 47)
 CAP = (0.19, 0.28)                              # from the coat's armhole out to where the sleeve is the arm's alone
 ARMHOLE = (0.045, 1.335, 0.076, 0.092)          # middle (y, z) and half sizes of the coat's armhole
@@ -28,6 +28,8 @@ TWIST = (0.18, 0.28)                            # where the upper arm turns abou
 TUCK = 0.010                                    # how far a sleeve's head is drawn in under the hood
 HEEL = 0.016                                    # how far the heel's edge is rounded up
 SKIRT = (1.02, 0.88)                            # from the belt down to where the coat follows the leg
+STRAP = (1.03, 0.99)                            # from the belt down to where its loose end follows the skirt
+OFF = 0.012                                     # how far the loose end stands off the cloth
 COLLAR = (1.475, 1.535)                         # from the hood's shoulders up to where its collar goes with the head
 
 
@@ -97,6 +99,16 @@ def linings(man, f, part):
         whole = np.unique(f[part == p])
         ids = whole[own(man.v[whole])]
         man.w[ids] = taken(man.v[ids], man.v[whole], man.w[whole], near=0.018)
+
+
+def strap(man, f, part):
+    """The belt's loose end lies on the skirt at the left hip: it goes with the cloth under it and a little off it."""
+    coat, ids = np.unique(f[part == COAT]), np.unique(f[part == BELT])
+    k = smooth(man.v[ids, 2], *STRAP)[:, None]
+    man.w[ids] = man.w[ids] * (1 - k) + taken(man.v[ids], man.v[coat], man.w[coat], near=0.03) * k
+    even(man, ids, 4)
+    out = man.v[ids] * (1, 1, 0) - (0, 0.01, 0)
+    man.v[ids] += out / np.linalg.norm(out, axis=1, keepdims=True) * OFF * k
 
 
 def toggles(man, f, part):
@@ -206,6 +218,7 @@ def main(archer, infantry, glb, out):
     sleeve_heads(man, f, part)
     coat_skirt(man, f, part)
     linings(man, f, part)
+    strap(man, f, part)
     toggles(man, f, part)
     throat(man, f, part)
     carry = carries(a, b)
