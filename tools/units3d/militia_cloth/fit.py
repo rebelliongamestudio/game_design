@@ -4,7 +4,7 @@
 Both .npz are `dump.py`'s. The skeleton does not move, since the clips are the infantry's: the man moves onto it. The
 two skeletons have the same bones and nearly the same lengths, so each bone carries its own share of him from where it
 lies in his rig to where it lies in the infantry's, and he keeps the weights he has as an archer
-but at the sleeves' heads, in the coat's skirt and at the ball of the foot.
+but at the sleeves' heads, in the coat's skirt and its fastenings, at the hood's collar and at the ball of the foot.
 """
 import sys
 from pathlib import Path
@@ -18,12 +18,17 @@ sys.path.insert(0, str(MAIL))
 from glb import Glb, clip_worlds  # noqa: E402
 from rig import STEP, arc, blend, even, four, guard_pose, smooth, taken  # noqa: E402
 
-COAT, TROUSERS, HOOD, SLEEVES, BOOTS = 0, 4, 8, (10, 12), (1, 7)                   # the import's parts (the archers' README)
+COAT, FACE, TROUSERS, HOOD, SLEEVES, BOOTS = 0, 2, 4, 8, (10, 12), (1, 7)                 # the import's parts (the archers' README)
+TOGGLES = (13, 14, 16, 17, 23, 25, 27, 28, 36, 37, 38, 39, 40, 41, 45, 46, 47)
 CAP = (0.19, 0.28)                              # from the coat's armhole out to where the sleeve is the arm's alone
+ARMHOLE = (0.045, 1.335, 0.076, 0.092)          # middle (y, z) and half sizes of the coat's armhole
+EDGE = 0.030                                    # how far inside the hood's edge a covered face of breast or back is left out
+BALL = 0.055                                    # how far the shoulder stands out of it
 TWIST = (0.18, 0.28)                            # where the upper arm turns about itself
 TUCK = 0.010                                    # how far a sleeve's head is drawn in under the hood
 HEEL = 0.016                                    # how far the heel's edge is rounded up
 SKIRT = (1.02, 0.88)                            # from the belt down to where the coat follows the leg
+COLLAR = (1.475, 1.535)                         # from the hood's shoulders up to where its collar goes with the head
 
 
 def node(bone):
@@ -49,6 +54,16 @@ def carries(a, b):
     return out
 
 
+def shoulder_balls(man, f, part):
+    """The import closes the coat's armhole with a hollow. It becomes a round shoulder under the sleeve's head, so that a
+    lifted arm grows out of cloth and not out of a hole."""
+    ids = np.unique(f[part == COAT])
+    ids = ids[np.abs(man.v[ids, 0]) > 0.150]
+    x, y, z = man.v[ids].T
+    out = np.hypot((y - ARMHOLE[0]) / ARMHOLE[2], (z - ARMHOLE[1]) / ARMHOLE[3])
+    man.v[ids, 0] += np.sign(x) * BALL * np.sqrt(np.clip(1 - out ** 2, 0, 1))
+
+
 def sleeve_heads(man, f, part):
     """The head of a sleeve goes with the coat it is set into, so no gap opens at the armhole as the arm comes down."""
     coat = np.unique(f[part == COAT])
@@ -70,6 +85,33 @@ def sleeve_heads(man, f, part):
     k = smooth(cKDTree(man.v[under]).query(man.v[ids])[0], 0.060, 0.030)[:, None]
     man.w[ids] = man.w[ids] * (1 - k) + taken(man.v[ids], man.v[under], man.w[under]) * k
     even(man, ids, 4)
+    # but its collar with the head, or a head thrown back leaves it and shows the neck
+    k = 0.85 * smooth(man.v[ids, 2], *COLLAR)[:, None]
+    man.w[ids] *= 1 - k
+    man.w[ids, man.bones.index("head.x")] += k[:, 0]
+
+
+def linings(man, f, part):
+    """Cuff and hem are cloth on two sides: both sides at a spot follow the same bones, or the lining comes out."""
+    for p, own in [(p, lambda v: np.abs(v[:, 0]) > 0.52) for p in SLEEVES] + [(COAT, lambda v: v[:, 2] < 0.98)]:
+        whole = np.unique(f[part == p])
+        ids = whole[own(man.v[whole])]
+        man.w[ids] = taken(man.v[ids], man.v[whole], man.w[whole], near=0.018)
+
+
+def toggles(man, f, part):
+    """A fastening goes as one piece with the coat it is sewn to."""
+    coat = np.unique(f[part == COAT])
+    for p in TOGGLES:
+        ids = np.unique(f[part == p])
+        man.w[ids] = taken(man.v[ids], man.v[coat], man.w[coat]).mean(0)
+
+
+def throat(man, f, part):
+    """The throat a little back, so that it stays behind the collar when the head goes back."""
+    ids = np.unique(f[part == FACE])
+    ids = ids[man.v[ids, 1] < 0.02]
+    man.v[ids, 1] += 0.012 * smooth(man.v[ids, 2], 1.512, 1.485)
 
 
 def boots(man, f, part, carry, other):
@@ -113,6 +155,45 @@ def coat_skirt(man, f, part):
     even(man, ids, 6)
 
 
+def hits(at, way, tris, far):
+    """Which of the rays from `at` along `way` meet a triangle nearer than `far`."""
+    a, e1, e2 = tris[:, 0], tris[:, 1] - tris[:, 0], tris[:, 2] - tris[:, 0]
+    out = np.zeros(len(at), bool)
+    for i, (o, d) in enumerate(zip(at, way)):
+        h = np.cross(d, e2)
+        det = (e1 * h).sum(1)
+        det[np.abs(det) < 1e-12] = 1e-12
+        s = o - a
+        u, q = (s * h).sum(1) / det, np.cross(s, e1)
+        v, t = q @ d / det, (e2 * q).sum(1) / det
+        out[i] = ((u >= 0) & (v >= 0) & (u + v <= 1) & (t > 0) & (t < far)).any()
+    return out
+
+
+def under_the_hood(man, f, part):
+    """The faces of coat and sleeves that the hood covers from every side: whole, or by the middle. On breast and back
+    the hood's edge lifts, so there the middle must be covered EDGE below it too. They are left out: nobody sees them,
+    and a turned shoulder brings them out through the mail."""
+    hood = man.v[f[part == HOOD]]
+
+    def covered(at):
+        out = at - (at * (0, 0, 1) + (0, 0.03, -0.12))
+        out /= np.linalg.norm(out, axis=1, keepdims=True)
+        yes = at[:, 2] > 1.25
+        for lean in ((0, 0, 0), (0, 0, -0.5), (0.4, 0, -0.2), (-0.4, 0, -0.2), (0, 0.4, -0.2), (0, -0.4, -0.2)):
+            way = out + lean
+            yes[yes] = hits((at - out * 0.02)[yes], (way / np.linalg.norm(way, axis=1, keepdims=True))[yes], hood, 0.13)
+        return yes
+
+    own = np.flatnonzero(np.isin(part, (COAT, *SLEEVES)))
+    middle = man.v[f[own]].mean(1)
+    trunk = (part[own] == COAT) & (np.abs(middle[:, 0]) < 0.14)
+    whole = covered(man.v[f[own]].reshape(-1, 3)).reshape(-1, 3).all(1)
+    gone = np.zeros(len(f), bool)
+    gone[own] = whole | covered(middle) & (~trunk | covered(middle - (0, 0, EDGE)))
+    return gone
+
+
 def main(archer, infantry, glb, out):
     a, b, g = np.load(archer), np.load(infantry), Glb(glb)
     assert list(a["bones"]) == list(b["bones"])
@@ -121,17 +202,23 @@ def main(archer, infantry, glb, out):
     whole = ~fins(a["f"])
     f, part = a["f"][whole], a["part"][whole]
     man = SimpleNamespace(bones=[str(n) for n in a["bones"]], v=a["v"].copy(), f=f, w=a["w"].copy(), rest=b["rest"], guard=rest[0, order])
+    shoulder_balls(man, f, part)
     sleeve_heads(man, f, part)
     coat_skirt(man, f, part)
+    linings(man, f, part)
+    toggles(man, f, part)
+    throat(man, f, part)
     carry = carries(a, b)
     boots(man, f, part, carry, b)
     man.w = four(man.w)
+    seen = ~under_the_hood(man, f, part)
     poses = [m for clip in g.j["animations"] for m in clip_worlds(g, clip)[0][::STEP, order]]
     laid = blend(man.w, carry, man.v)
     np.savez(out, bones=a["bones"], weights=man.w, carry=carry, rest=b["rest"], guard_bones=man.guard, laid=laid,
-             guard=guard_pose(man, carry, poses), f=f, v=a["v"], part=part, normal=a["normal"][whole],
-             uv=a["uv"][whole])
-    print("moved, largest m: %.3f; lowest point %.4f m" % (np.linalg.norm(laid - man.v, axis=1).max(), laid[:, 2].min()))
+             guard=guard_pose(man, carry, poses), f=f[seen], v=a["v"], part=part[seen],
+             normal=a["normal"][whole][seen], uv=a["uv"][whole][seen])
+    print("moved, largest m: %.3f; lowest point %.4f m" % (np.linalg.norm(laid - man.v, axis=1).max(), laid[:, 2].min()),
+          "faces under the hood left out:", (~seen).sum())
 
 
 if __name__ == "__main__":

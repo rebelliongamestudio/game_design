@@ -16,10 +16,15 @@ import numpy as np
 
 import fit
 import export                                   # mail_soldier's: `fit` puts its folder on the path
+from clips import mended
 from glb import UP, Glb
 
 UNIT = "militia"
 STRIP, TOP = 0.75, 0.25                         # the gear's strip begins here; above the body lay the arrow
+FACE, HELMET = 2, 3                             # the import's parts
+JAW = 1.512                                     # below this the face is throat
+STEEL = 0.60                                    # how light his helmet is beside the archers'
+QUILT = 0.35                                    # how much deeper the quilting's lines are
 EMPTY = {"": (0, 0, 0), "_mr": (0, 0, 0), "_n": (255, 128, 128)}
 
 
@@ -60,30 +65,76 @@ def atlas(units, suffix, d):
     img, strip = (cv2.imread(str(units / u / ("%s_%s_atlas%s.jpg" % (u, u, suffix)))) for u in ("archers", "infantry"))
     size = img.shape[0]
     if suffix == "":
-        img = sleeve_heads(d, img)
+        img = throat(d, steel(d, quilting(cloth_over_black(d, img), units)))
     img[:int(size * TOP)] = EMPTY[suffix]
     img[:, int(size * STRIP):] = strip[:, int(size * STRIP):]
     return cv2.imencode(".jpg", img, [cv2.IMWRITE_JPEG_QUALITY, 95])[1].tobytes()
 
 
-def sleeve_heads(d, img):
-    """The import has the sleeves' heads black, for they lay under the hood; here the arm brings them out, so they take
-    the cloth's own colour."""
-    size, uv = img.shape[0], d["uv"] * STRIP
-    px = np.stack([uv[..., 0], 1 - uv[..., 1]], -1) * size
-    own = np.isin(d["part"], fit.SLEEVES)
-    reach = np.abs(d["v"][d["f"], 0]).mean(1)
-    head, arm = (np.zeros((size, size), np.uint8) for _ in range(2))
-    for mask, faces in ((arm, own & (reach > 0.35)), (head, own & (reach < 0.33))):
-        for t in px[faces]:
-            cv2.fillConvexPoly(mask, np.round(t).astype(np.int32), 255)
-    head = cv2.dilate(head, np.ones((5, 5), np.uint8)) > 0
+def drawn(d, faces, size):
+    """The texels of these triangles."""
+    px = np.stack([d["uv"][..., 0] * STRIP, 1 - d["uv"][..., 1] * STRIP], -1) * size
+    out = np.zeros((size, size), np.uint8)
+    for t in px[faces]:
+        cv2.fillConvexPoly(out, np.round(t).astype(np.int32), 255)
+    return out
+
+
+def cloth_over_black(d, img):
+    """The import has the sleeves' heads and the coat's armholes black, for they lay under the hood and in the sleeves;
+    here the arm brings them out, so they take the cloth's own colour."""
+    size = img.shape[0]
+    at = d["v"][d["f"]].mean(1)
+    sleeve, reach = np.isin(d["part"], fit.SLEEVES), np.abs(at[:, 0])
+    armhole = (d["part"] == fit.COAT) & (reach > 0.150) & (np.abs(at[:, 1] - 0.045) < 0.095) & (np.abs(at[:, 2] - 1.355) < 0.125)
+    hidden = cv2.dilate(drawn(d, sleeve & (reach < 0.42) | armhole, size), np.ones((5, 5), np.uint8)) > 0
     lab = cv2.cvtColor(img, cv2.COLOR_BGR2LAB).astype(np.float32)
-    cloth = np.median(lab[arm > 0], axis=0)
-    dark = np.clip((cloth[0] * 0.86 - lab[..., 0]) / (cloth[0] * 0.25), 0, 1) * head
-    dark = cv2.GaussianBlur(dark.astype(np.float32), (0, 0), 1.5)[..., None] * head[..., None]
+    cloth = np.median(lab[drawn(d, sleeve & (reach > 0.42), size) > 0], axis=0)
+    dark = np.clip((cloth[0] * 0.86 - lab[..., 0]) / (cloth[0] * 0.25), 0, 1) * hidden
+    dark = cv2.GaussianBlur(dark.astype(np.float32), (0, 0), 1.5)[..., None] * hidden[..., None]
     lab = lab * (1 - dark) + (cloth * (0.86, 1, 1)) * dark
     return cv2.cvtColor(np.clip(lab, 0, 255).astype(np.uint8), cv2.COLOR_LAB2BGR)
+
+
+def quilting(img, units):
+    """The quilting's lines deeper, so that they are still seen from the map's height."""
+    mask = cv2.imread(str(units / "archers/archers_tunic_mask.png"), 0)[..., None] / 255.0
+    lab = cv2.cvtColor(img, cv2.COLOR_BGR2LAB).astype(np.float32)
+    light = lab[..., :1]
+    even = lambda x: cv2.GaussianBlur(x.astype(np.float32), (0, 0), 14)[..., None]
+    around = even(light * mask) / np.maximum(even(mask), 1e-3)     # beside a piece of cloth the atlas is black
+    lab[..., :1] = light + np.minimum(light - around, 0) * QUILT * mask
+    return cv2.cvtColor(np.clip(lab, 0, 255).astype(np.uint8), cv2.COLOR_LAB2BGR)
+
+
+def steel(d, img):
+    """The helmet a grey in the mail's family (the map's sun warms it): the archers' is so light that it reads as chalk."""
+    own = cv2.GaussianBlur(cv2.dilate(drawn(d, d["part"] == HELMET, img.shape[0]), np.ones((3, 3), np.uint8)), (0, 0), 1)
+    own = own[..., None] / 255.0
+    lab = cv2.cvtColor(img, cv2.COLOR_BGR2LAB).astype(np.float32)
+    mean = np.median(lab[own[..., 0] > 0.5], axis=0)
+    new = (lab - mean) * (1.35, 1, 1) + (mean[0] * STEEL, 128, 128.5)
+    lab = lab * (1 - own) + new * own
+    return cv2.cvtColor(np.clip(lab, 0, 255).astype(np.uint8), cv2.COLOR_LAB2BGR)
+
+
+def throat(d, img):
+    """Skin under the jaw: the import has it as dark as the beard, and a head thrown back showed a brown board."""
+    size, at = img.shape[0], d["v"][d["f"]].mean(1)
+    face = d["part"] == FACE
+    own = drawn(d, face & (at[:, 2] < JAW), size)
+    soft = cv2.GaussianBlur(own, (0, 0), 3)[..., None] / 255.0
+    lab = cv2.cvtColor(img, cv2.COLOR_BGR2LAB).astype(np.float32)
+    skin = np.median(lab[drawn(d, face & (at[:, 2] > 1.58) & (at[:, 2] < 1.64) & (at[:, 1] < -0.04), size) > 0], axis=0)
+    dark = np.clip((skin[0] * 0.85 - lab[..., :1]) / (skin[0] * 0.2), 0, 1) * soft
+    lab = lab * (1 - dark) + (skin * (0.85, 1, 1)) * dark
+    return cv2.cvtColor(np.clip(lab, 0, 255).astype(np.uint8), cv2.COLOR_LAB2BGR)
+
+
+def new_keys(g, before, sampler):
+    view = g.j["bufferViews"][g.j["accessors"][sampler["output"]]["bufferView"]]
+    at = slice(view["byteOffset"], view["byteOffset"] + view["byteLength"])
+    return g.b[at] != before[at]
 
 
 def main(fitted, units, out):
@@ -107,11 +158,16 @@ def main(fitted, units, out):
     assert [i["name"].removeprefix("infantry_atlas") for i in g.j["images"]] == list(images)
     for s, data in images.items():
         (out / ("%s_%s_atlas%s.jpg" % (UNIT, UNIT, s))).write_bytes(data)
-    export.write(g, corners, triangles.astype(np.uint16), images, out / (UNIT + ".glb"))
+    file = out / (UNIT + ".glb")
+    export.write(g, corners, triangles.astype(np.uint16), images, file)
+    clips, tracks = export.same_motion(file, infantry)
+    before = g.b
+    mended(g)
+    changed = [c["name"] for c in g.j["animations"] if any(new_keys(g, before, s) for s in c["samplers"])]
+    export.write(g, corners, triangles.astype(np.uint16), images, file)
     shutil.copyfile(units / "archers/archers_tunic_mask.png", out / (UNIT + "_tunic_mask.png"))
-    clips, tracks = export.same_motion(out / (UNIT + ".glb"), infantry)
     print(json.dumps({"triangles": len(triangles) // 3, "of them sword and shield": len(theirs) // 3,
-                      "corners": len(corners["POSITION"]), "clips as the infantry's": clips, "tracks": tracks}))
+                      "corners": len(corners["POSITION"]), "clips": clips, "tracks": tracks, "sword arm mended in": changed}))
 
 
 if __name__ == "__main__":

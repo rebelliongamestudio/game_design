@@ -133,5 +133,5 @@ func test_the_militia_duels_and_falls() -> void:
 	assert_not_null(tint, "its coat wears the realm's colour")
 	assert_eq((tint.get_shader_parameter("tunic_mask") as Texture2D).resource_path,
 		"res://assets/3D/units/militia/militia_tunic_mask.png", "by its own mask")
-	# the cloth's mean linear luminance under the mask
-	assert_almost_eq(float(tint.get_shader_parameter("tunic_luminance")), 0.072, 0.002)
+	# the median linear luminance of the cloth that is seen (black parts of the atlas under the mask do not count)
+	assert_almost_eq(float(tint.get_shader_parameter("tunic_luminance")), 0.135, 0.004)
