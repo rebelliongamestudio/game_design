@@ -11,6 +11,15 @@ const REST_FRAMES := 40  ## until every piece, commander and hall of the fresh v
 var _world := FixtureWorld.empty()
 
 
+## Counts the time the woods' clearing is given.
+class TimedGround extends Map3DUnitGround:
+	var passed := 0.0
+
+	func boxes(units: Map3DLayerUnits, eye: Vector2, far_m: float, delta: float, frame: Array[Plane] = []) -> Array[Box]:
+		passed += delta
+		return super(units, eye, far_m, delta, frame)
+
+
 func before_each() -> void:
 	session.run(&"start_campaign", [42])
 
@@ -134,3 +143,22 @@ func test_a_march_puts_up_the_fan_and_a_halt_takes_it_down() -> void:
 		session.fixture(func(st: GameState) -> void: Regiment.edit_of(st, code).order = order)
 		await wait_process_frames(3)
 		assert_eq(code in v._units.scout_codes(), order == ArmySystem.ORDER_MARCH, order)
+
+
+## The wood takes back what the men have left in the map's time: on a map that stands no hedge grows.
+func test_the_wood_grows_back_only_while_the_map_moves() -> void:
+	var v := await _view()
+	var ground := TimedGround.new()
+	v._trees._ground = ground
+	for speed: int in [1, 0]:
+		session.clock.set_speed(speed)
+		await wait_process_frames(2)
+		if speed == 0:
+			await wait_until(func() -> bool: return v._ctx.game.motion.still, 5.0)
+		ground.passed = 0.0
+		var cuts := ground.cuts
+		for i: int in 5:
+			v._units.stir()
+			await wait_process_frames(1)
+		assert_gt(ground.cuts, cuts, "it is worked out")
+		assert_eq(ground.passed > 0.0, speed > 0, "clock at %d" % speed)

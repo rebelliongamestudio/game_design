@@ -236,7 +236,7 @@ func load_step() -> bool:
 		1: return _load_world()
 		2: _houses.build()  # warm here (~91 ms), not on the first refresh() mid-play
 		3: __find_ways()
-		4: _trees.build(_ctx, _ctx.cam, _qual)  # once: fixed chunks, Godot's visibility ranges do the rest
+		4: _trees.build(_ctx, _ctx.cam, _qual, _ctx.game.motion)  # once: fixed chunks, Godot's visibility ranges do the rest
 		5: _load_lines()
 		6: _themes.lay_ahead()
 		7: _load_finish()

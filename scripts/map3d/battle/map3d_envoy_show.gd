@@ -4,7 +4,8 @@ extends Node3D
 ## between the two lines: a rider of each side, in his realm's colour under its banner (the mounted
 ## commander's figure, Map3DCommanderFigure), rides out from the front of his line; the two halt in
 ## the middle, each a little to his own right so that neither hides the other from behind his line,
-## and turn to each other while the talk lasts; each rides back when it is over.
+## and turn to each other while the talk lasts. The lines may draw apart meanwhile: when it is over
+## each rides back to the front of his own line as it stands then.
 ##
 ## It plays the battle snapshot's `envoy_shows` (BattleAnswers.map_view) over
 ## the Units layer's live pieces and reads no battle state: a show is there while the king has the
@@ -15,10 +16,12 @@ const TURN_FROM := 0.8  ## the share of his way out after which a rider turns to
 
 
 class Rider:
+	var code := ""  ## the unit he rides for
 	var node: Node3D
 	var anim: AnimationPlayer  ## null for a model with no clips
-	var from: Vector2  ## the front he rides from, world XZ
-	var to: Vector2  ## where he halts
+	var from: Vector2  ## the front he rides from and back to, world XZ
+	var to: Vector2  ## where he halts, or turned back
+	var home: Vector2  ## the front of his line as it last stood on the field
 	var meets := Vector2.ZERO  ## the way from there to the other
 	var rate := 1.0  ## his gallop's speed that keeps the hooves to the ground he covers
 	var scale := 1.0
@@ -29,6 +32,7 @@ class Meeting:
 	var riders: Array[Rider] = []
 	var out := 0.0  ## how far they have ridden out: 0 at their lines, 1 in the middle
 	var on := true  ## the talk lasts
+	var back := false  ## they have turned for their lines
 
 
 var __ctx: Map3DContext
@@ -82,6 +86,9 @@ func _process(delta: float) -> void:
 	var step := delta / maxf(LookTables.number("map3d_envoy_ride_s"), 0.0001)
 	for key: String in __meetings.keys():
 		var meeting: Meeting = __meetings[key]
+		__find_homes(meeting)
+		if not meeting.on:
+			__turn_back(meeting)
 		var before := meeting.out
 		meeting.out = move_toward(meeting.out, 1.0 if meeting.on else 0.0, step)
 		if not meeting.on and meeting.out <= 0.0:
@@ -103,7 +110,7 @@ func __start() -> void:
 		if not (Map3DDuelShow.lined(crown) and Map3DDuelShow.lined(enemy)):
 			continue
 		__waiting.erase(row)
-		var riders: Array[Rider] = [__rider(row.crown_realm), __rider(row.enemy_realm)]
+		var riders: Array[Rider] = [__rider(row.crown_code, row.crown_realm), __rider(row.enemy_code, row.enemy_realm)]
 		if riders.has(null):
 			continue
 		__meetings[row.key] = __meet(riders, Map3DDuelShow.front(__ctx, crown), Map3DDuelShow.front(__ctx, enemy),
@@ -124,12 +131,10 @@ func __meet(riders: Array[Rider], ours: Vector2, theirs: Vector2, facing: Vector
 		var size := Map3DUnits.stand_extent(rider.node) * rider.scale   # half his width and length
 		var length := 2.0 * size.y
 		rider.from = ours if i == 0 else theirs
+		rider.home = rider.from
 		rider.to = middle - out * length * (0.5 + LookTables.number("map3d_envoy_gap_lengths") / 2.0) \
 			+ Vector2(-out.y, out.x) * length * LookTables.number("map3d_envoy_side_lengths")
-		var clip := __clip(rider, Map3DSituations.COMMANDER_GALLOP)
-		if clip != "":
-			rider.rate = minf(rider.from.distance_to(rider.to) / maxf(LookTables.number("map3d_envoy_ride_s"), 0.0001) \
-				* rider.anim.get_animation(clip).length / (LookTables.number("map3d_commander_gallop_stride_m") * rider.scale), LookTables.number("map3d_unit_anim_max"))
+		__pace(rider)
 	riders[0].meets = riders[1].to - riders[0].to
 	riders[1].meets = -riders[0].meets
 	for rider: Rider in riders:
@@ -137,12 +142,41 @@ func __meet(riders: Array[Rider], ours: Vector2, theirs: Vector2, facing: Vector
 	return meeting
 
 
-## A rider of `realm`; null when his model is missing.
-func __rider(realm: String) -> Rider:
+## Where each rider's line stands now; one that has left the field, as after terms, stood there last.
+func __find_homes(meeting: Meeting) -> void:
+	for rider: Rider in meeting.riders:
+		var piece: Map3DPiece = __pieces.get(rider.code)
+		if Map3DDuelShow.lined(piece):
+			rider.home = Map3DDuelShow.front(__ctx, piece)
+
+
+## The talk is over: each rides from where he is to his line, which may still be on its way.
+func __turn_back(meeting: Meeting) -> void:
+	for rider: Rider in meeting.riders:
+		rider.from = rider.home
+		if not meeting.back:
+			rider.to = Vector2(rider.node.position.x, rider.node.position.z)
+			__pace(rider)
+	if not meeting.back:
+		meeting.back = true
+		meeting.out = 1.0
+
+
+## Sets `rider`'s gallop to the ground he covers between his line and where he halts.
+func __pace(rider: Rider) -> void:
+	var clip := __clip(rider, Map3DSituations.COMMANDER_GALLOP)
+	if clip != "":
+		rider.rate = minf(rider.from.distance_to(rider.to) / maxf(LookTables.number("map3d_envoy_ride_s"), 0.0001) \
+			* rider.anim.get_animation(clip).length / (LookTables.number("map3d_commander_gallop_stride_m") * rider.scale), LookTables.number("map3d_unit_anim_max"))
+
+
+## The rider of the unit `code`, of `realm`; null when his model is missing.
+func __rider(code: String, realm: String) -> Rider:
 	var figure := Map3DCommanderFigure.rides_for(__ctx.repo, __flags, realm, self)
 	if figure == null:
 		return null
 	var out := Rider.new()
+	out.code = code
 	out.node = figure
 	out.anim = Map3DUnits.find_anim(figure)
 	out.scale = Map3DCommanderFigure.battle_scale(__ctx, __cam, figure)
