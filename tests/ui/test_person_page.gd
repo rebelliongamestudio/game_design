@@ -13,7 +13,7 @@ const ANSEL := "char_player_ansel_harrow"
 func before_each() -> void:
 	super()
 	session.run(&"start_campaign", [44])
-	session.fixture(func(s: GameState) -> void: s.metrics["treasury"] = 20000.0)
+	session.fixture(func(s: GameState) -> void: s.realm.treasury = 20000.0)
 
 
 func after_each() -> void:
@@ -53,7 +53,7 @@ func test_the_spymaster_is_set_on_a_person_from_their_page() -> void:
 
 
 func test_a_refusal_is_read_under_the_button() -> void:
-	session.fixture(func(s: GameState) -> void: s.council.erase("spymaster"))
+	session.fixture(func(s: GameState) -> void: s.people.empty_seat("spymaster"))
 	var page := __page_of(QUEEN)
 	assert_true(__button(page).disabled)
 	assert_eq(__note(page), "There is no Spymaster to send. Fill the seat first")
@@ -82,7 +82,7 @@ func test_there_is_no_order_about_one_out_of_reach() -> void:
 func test_the_open_page_follows_the_state() -> void:
 	var page := __page_of(QUEEN)
 	assert_false(__button(page).disabled)
-	session.fixture(func(s: GameState) -> void: s.council.erase("spymaster"))
+	session.fixture(func(s: GameState) -> void: s.people.empty_seat("spymaster"))
 	await wait_process_frames(2)
 	assert_true(__button(page).disabled)
 
@@ -130,7 +130,7 @@ func test_a_name_on_the_houses_page_opens_the_persons() -> void:
 			r.current_screen.enter_court(null)
 		await wait_process_frames(2)
 		var card := r.reign_screen().detail_panel()
-		card.show_house(session.kernel.state.characters[EDGAR].family_name)
+		card.show_house(session.kernel.state.people.characters[EDGAR].family_name)
 		await wait_process_frames(1)
 		(card.find_child("PersonLink_" + EDGAR, true, false) as Button).pressed.emit()
 		assert_eq(r.battles.dossier.inspected_id, EDGAR)
@@ -154,7 +154,7 @@ func test_a_person_goes_to_a_cell_and_out_of_it_from_their_page() -> void:
 	assert_eq(__price(page), "A cell costs the crown 3 legitimacy, and exile 4.\n%d of their kin at court will never forgive you." % kin)
 	__order_button(page, Punishments.IMPRISON).pressed.emit()
 	await wait_process_frames(2)
-	assert_false(session.kernel.state.characters[ANSEL].is_held(), "one press asks")
+	assert_false(session.kernel.state.people.characters[ANSEL].is_held(), "one press asks")
 	assert_eq(__order_button(page, Punishments.IMPRISON).text.to_upper(), "PRESS AGAIN: PUT IN A CELL")
 	__order_button(page, Punishments.EXILE).pressed.emit()
 	assert_eq(__order_button(page, Punishments.IMPRISON).text.to_upper(), "PUT IN A CELL", "the other is asked about now")
@@ -165,7 +165,7 @@ func test_a_person_goes_to_a_cell_and_out_of_it_from_their_page() -> void:
 	assert_false(__order_button(page, Punishments.IMPRISON).is_visible_in_tree())
 	assert_false(__order_button(page, Punishments.EXILE).is_visible_in_tree())
 	assert_false(__button(page).is_visible_in_tree(), "the Spymaster need not look for him")
-	assert_eq((page.get_node("%OpinionValue") as Label).text, "%+d" % session.kernel.state.characters[ANSEL].opinion)
+	assert_eq((page.get_node("%OpinionValue") as Label).text, "%+d" % session.kernel.state.people.characters[ANSEL].opinion)
 	assert_eq(__price(page), "You are holding Ser Ansel Harrow. To let them go costs the crown 1 legitimacy.")
 	__order_button(page, Punishments.FREE).pressed.emit()
 	await wait_process_frames(2)

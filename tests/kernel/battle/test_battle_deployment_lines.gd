@@ -22,7 +22,7 @@ func _fixture(at := Vector2i(12000, 0), standoff := false) -> Dictionary:
 	_stand(f, f.enemy, Vector2i.ZERO)
 	Regiment.edit_of(f.state, f.a).order = ArmySystem.ORDER_MARCH
 	assert_true(BattleContacts.start_battle(f.repo, f.state, f.a, f.enemy, "", []))
-	f["battle"] = f.state.battles[0]
+	f["battle"] = f.state.battle.battles[0]
 	return f
 
 
@@ -67,9 +67,9 @@ func _stand(f: Dictionary, code: String, at: Vector2i) -> void:
 
 func _foot(f: Dictionary, code: String, men: int) -> void:
 	for arm: String in f.repo.arms:
-		Unit.edit_of(f.state, code).set_men(arm, 0)
-	Unit.edit_of(f.state, code).is_royal = false
-	Unit.edit_of(f.state, code).infantry = men
+		f.state.force.unit_to_write(code).set_men(arm, 0)
+	f.state.force.unit_to_write(code).is_royal = false
+	f.state.force.unit_to_write(code).infantry = men
 	assert_true(Personnel.replace(f.repo, f.state, code, men).is_ok())
 
 
@@ -94,8 +94,8 @@ func test_two_with_no_standoff_draw_up_on_the_day_of_contact() -> void:
 
 func test_targets_and_two_day_approach() -> void:
 	var f := _fixture()
-	assert_eq(BattleDeployment.cell_place(f.repo, f.state, f.battle, f.a), Vector2i(7550, 0))
-	assert_eq(BattleDeployment.cell_place(f.repo, f.state, f.battle, f.enemy), Vector2i(4450, 0))
+	assert_eq(BattleDeployment._cell_place(f.repo, f.state, f.battle, f.a), Vector2i(7550, 0))
+	assert_eq(BattleDeployment._cell_place(f.repo, f.state, f.battle, f.enemy), Vector2i(4450, 0))
 	assert_eq(_at(f, f.a), Vector2i(8500, 0), "a day's step on the day of contact")
 	assert_eq(_at(f, f.enemy), Vector2i(3500, 0))
 	assert_false(f.battle.ground.joined_day >= 0, "nobody has formed")
@@ -130,7 +130,7 @@ func test_a_small_and_a_large_unit_close_into_contact_and_stay_there() -> void:
 func test_a_seated_or_captured_unit_does_not_step() -> void:
 	var f := _fixture()
 	_stand(f, f.a, Vector2i(12000, 0))
-	var kingdom: String = f.state.army_roster[f.a].kingdom_code
+	var kingdom: String = f.state.force.army_roster[f.a].kingdom_code
 	for town: String in f.repo.burgs:
 		if ArmySeats.holds(f.repo, f.state, kingdom, town):
 			SuiteData.no_seats(f.state)
@@ -139,7 +139,7 @@ func test_a_seated_or_captured_unit_does_not_step() -> void:
 	assert_ne(ArmySeats.seated_in(f.repo, f.state, f.a), "")
 	_day(f)
 	assert_eq(_at(f, f.a), Vector2i(12000, 0), "it keeps the seat")
-	assert_true(BattleDeployment.formed(f.battle, f.a), "and has formed there")
+	assert_true(BattleDeployment._formed(f.battle, f.a), "and has formed there")
 	assert_eq(_at(f, f.enemy), Vector2i(4450, 0), "its foe takes his cell")
 	var g := _fixture()
 	_stand(g, g.enemy, Vector2i.ZERO)
@@ -168,7 +168,7 @@ func test_two_units_abreast_across_the_axis() -> void:
 	var b := String(f.ours[1])
 	_foot(f, b, 240)
 	_stand(f, b, Vector2i(9000, 0))
-	assert_true(BattleContacts.join(f.repo, f.state, f.battle.id, b, "att"))
+	assert_true(BattleContacts._join(f.repo, f.state, f.battle.id, b, "att"))
 	for i: int in 2:
 		_day(f)
 	assert_eq(_at(f, f.a), Vector2i(7550, 0))
@@ -207,11 +207,11 @@ func test_once_per_day_and_save_roundtrip() -> void:
 	BattleDeployment.deploy_day(f.repo, f.state, f.battle)
 	assert_eq(_at(f, f.a), Vector2i(8500, 0), "the day of contact was its deployment day")
 	var back := BattleScenario.roundtrip(f.state)
-	assert_eq(back.battles[0].to_dict(), f.battle.to_dict(), "cells, ground and formed days survive the save")
-	BattleDeployment.deploy_day(f.repo, back, back.battles[0])
+	assert_eq(back.battle.battles[0].to_dict(), f.battle.to_dict(), "cells, ground and formed days survive the save")
+	BattleDeployment.deploy_day(f.repo, back, back.battle.battles[0])
 	assert_eq(Units.at_m(f.repo, back, f.a), Vector2i(8500, 0), "nor does a loaded game walk twice")
 	back.day += 1
-	BattleDeployment.deploy_day(f.repo, back, back.battles[0])
+	BattleDeployment.deploy_day(f.repo, back, back.battle.battles[0])
 	assert_eq(Units.at_m(f.repo, back, f.a), Vector2i(7550, 0))
 
 
@@ -224,7 +224,7 @@ func test_a_step_across_water_is_not_taken() -> void:
 	ground.resize(14)
 	ground[9] = 255
 	f.repo.balance["army_march_grid_px"] = 1.0
-	MarchPath.use(f.repo, MarchPath.build(f.repo, 14, 1, 1000, ground))
+	MarchPath._use(f.repo, MarchPath._build(f.repo, 14, 1, 1000, ground))
 	_day(f)
 	assert_eq(_at(f, f.a), Vector2i(12000, 0))
 	assert_eq(_at(f, f.enemy), Vector2i(3500, 0), "the defender's dry step is taken")
@@ -240,7 +240,7 @@ func test_friends_pass_through_each_other_a_foe_stops() -> void:
 		_stand(f, f.enemy, Vector2i(9000, 0) if foe else Vector2i(4000, 0))
 		if not foe:
 			_stand(f, b, Vector2i(11500, 0))
-			assert_true(BattleContacts.join(f.repo, f.state, f.battle.id, b, "att"))
+			assert_true(BattleContacts._join(f.repo, f.state, f.battle.id, b, "att"))
 		_day(f)
 		assert_eq(BattleLines.cell_of(f.battle, f.a), {"line": BattleCells.FRONT, "file": 0})
 		assert_eq(_at(f, f.a), Vector2i(12000, 0) if foe else Vector2i(10000, 0),
@@ -262,18 +262,18 @@ func test_six_a_side_all_reach_their_cells() -> void:
 			_stand(f, code, Vector2i(side[1] * (2200 + i / 3 * 2280), (i % 3 - 1) * 2280))
 	var events := BattleDay.prepare_day(f.repo, f.state)
 	assert_eq(events.filter(func(e: BattleNews) -> bool: return e.kind == "start").size(), 1)
-	f["battle"] = f.state.battles[0]
+	f["battle"] = f.state.battle.battles[0]
 	for side: String in Battle.SIDES:
 		f.battle.side(side).order = Battle.Order.new("hold")
 	for i: int in 4:
 		f.state.day += 1
 		BattleDay.prepare_day(f.repo, f.state)
-	assert_eq(f.state.battles.size(), 1)
+	assert_eq(f.state.battle.battles.size(), 1)
 	assert_eq([f.battle.att.units.size(), f.battle.def.units.size()], [6, 6])
 	assert_eq(f.battle.ground.cells.size(), 12, "every one holds a cell")
 	for code: String in twelve:
-		assert_true(BattleDeployment.formed(f.battle, code), code + " has formed")
-		assert_eq(_at(f, code), BattleDeployment.cell_place(f.repo, f.state, f.battle, code), code + " stands in its cell")
+		assert_true(BattleDeployment._formed(f.battle, code), code + " has formed")
+		assert_eq(_at(f, code), BattleDeployment._cell_place(f.repo, f.state, f.battle, code), code + " stands in its cell")
 
 
 ## Two hosts of three foot units abreast, their fronts 4000 m apart, 3000 m from unit to unit. The
@@ -285,7 +285,7 @@ func test_the_ground_and_the_files_are_those_of_everybody_there() -> void:
 			_foot(f, String(f[side[0]][i]), 500)
 			_stand(f, String(f[side[0]][i]), Vector2i(side[1] * 2000, i * 3000))
 	var events := BattleDay.prepare_day(f.repo, f.state)
-	f["battle"] = f.state.battles[0]
+	f["battle"] = f.state.battle.battles[0]
 	assert_eq(f.battle.at(), Vector2i(0, 3000), "the middle of the six")
 	var start: BattleNews = events.filter(func(e: BattleNews) -> bool: return e.kind == "start")[0]
 	assert_eq(start.field.at(), f.battle.at(), "and the day tells of that place")

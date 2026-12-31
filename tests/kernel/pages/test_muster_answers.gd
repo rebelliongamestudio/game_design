@@ -33,7 +33,7 @@ func test_an_id_is_free_until_a_levy_or_a_unit_has_it() -> void:
 		var levy := RecruitmentProject.new()
 		levy.request.request_id = "ui:1"
 		s.army.add_project(levy)
-		s.army_roster["recruited:ui:2"] = s.army_roster[land[0]]])
+		s.force.put_unit("recruited:ui:2", s.force.army_roster[land[0]])])
 	k.step()
 	assert_false(k.muster.is_free("ui:1"), "a levy was paid for by it")
 	assert_false(k.muster.is_free("ui:2"), "a unit came of it")
@@ -64,7 +64,7 @@ func __said(card: FactCard) -> Array:
 
 func test_the_levies_that_were_paid_for() -> void:
 	assert_eq(k.muster.projects(), [] as Array[RecruitmentProject])
-	var filled: String = k.state.army_roster.keys()[0]
+	var filled: String = k.state.force.army_roster.keys()[0]
 	k.post(&"fixture", [func(s: GameState) -> void:
 		for code: String in [filled, "recruited:x"]:
 			var project := RecruitmentProject.new()
@@ -75,5 +75,5 @@ func test_the_levies_that_were_paid_for() -> void:
 	var projects := k.muster.projects()
 	assert_eq(projects.map(func(p: RecruitmentProject) -> String: return p.quote.unit_code), [filled, "recruited:x"], "the oldest first")
 	assert_not_same(projects[0], k.state.army.recruitment_projects[0], "copies")
-	assert_eq(k.muster.unit_filled_by(projects[0]), k.state.army_roster[filled].label)
+	assert_eq(k.muster.unit_filled_by(projects[0]), k.state.force.army_roster[filled].label)
 	assert_eq(k.muster.unit_filled_by(projects[1]), "", "still to be raised")

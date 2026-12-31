@@ -31,6 +31,7 @@ func send_out(rider: Courier) -> void:
 	_add(couriers, rider)
 
 
+## The courier numbered `id`, to be written; null for none.
 func courier_to_write(id: int) -> Courier:
 	return _edit_where(couriers, func(rider: Courier) -> bool: return rider.id == id) as Courier
 
@@ -59,11 +60,13 @@ func file(letter: Missive) -> int:
 	return next_missive_id
 
 
+## `letter` leaves the board.
 func drop_letter(letter: Missive) -> void:
 	touch()
 	missives.erase(letter)
 
 
+## The letter numbered `id`, to be written; null for none.
 func letter_to_write(id: int) -> Missive:
 	return _edit_where(missives, func(letter: Missive) -> bool: return letter.id == id) as Missive
 

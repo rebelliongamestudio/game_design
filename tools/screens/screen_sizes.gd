@@ -52,8 +52,8 @@ func __learning(tab: Callable) -> void:
 	var come := func(to: Callable) -> Callable: return func(s: GameState) -> void:
 		var repo := __session.kernel.data
 		var realm := repo.resolve_realm("player_realm")
-		s.learning.clear()
-		s.metrics["treasury"] = maxf(float(s.metrics["treasury"]), 10000.0)
+		s.country.learning.clear()
+		s.realm.treasury = maxf(s.realm.treasury, 10000.0)
 		for axis: String in DevelopmentTier.AXES:
 			DevelopmentSystem.move(repo, s, realm, axis, int(to.call(repo, axis)) - DevelopmentSystem.score(s, realm, axis), Msg.make("development.reason.untended"))
 	__session.fixture(come.call(func(repo: DataRepository, axis: String) -> int: return DevelopmentTier.start_of(repo, axis)))
@@ -80,7 +80,7 @@ func __go() -> void:
 	var holder := Node.new()
 	root.add_child(holder)
 	__session = Session.make_on(holder)
-	__session.save_path = dir.path_join("save.json")
+	__session.saves = SavedReigns.new(dir.path_join("saves"))
 	__root = load("res://scenes/game_root.tscn").instantiate()
 	holder.add_child(__root)
 	await __frames(3)
@@ -110,8 +110,10 @@ func __go() -> void:
 	print("%d findings on %d screens: %s" % [__found.size(), __seen.size(), " ".join(__seen)])
 	holder.queue_free()
 	await __frames(2)
-	for file: String in DirAccess.get_files_at(dir):
-		DirAccess.remove_absolute(dir.path_join(file))
+	for folder: String in [dir.path_join("saves"), dir]:
+		for file: String in DirAccess.get_files_at(folder):
+			DirAccess.remove_absolute(folder.path_join(file))
+	DirAccess.remove_absolute(dir.path_join("saves"))
 	DirAccess.remove_absolute(dir)
 	quit()
 
@@ -271,13 +273,20 @@ func __tour() -> void:
 	__root.battles.prisoner_panel.hide()
 	await __open("REPORTS", __root.battles.open_reports)
 	__root.battles.report_panel.hide()
-	await __open("RECORD", __root.battles.open_character_record.bind(String(state.characters.keys()[0])))
+	await __open("RECORD", __root.battles.open_character_record.bind(String(state.people.characters.keys()[0])))
 	__root.battles.dossier.hide()
 	await __open("RECRUIT", __root.open_recruitment)
 	__root.recruitment_panel().hide()
 	await __open("NEWS", (__root.find_child("NewsTicker", true, false) as NewsTicker).show_history.bind(true))
 	(__root.find_child("NewsTicker", true, false) as NewsTicker).show_history(false)
 	await __open("PAUSE", __root.toggle_pause_menu)
+	while __session.saves.all().size() < 3:
+		var path := __session.saves.new_path()
+		__session.run(&"save_campaign", [path, 1])
+		__session.saves.describe(path, "", __session.kernel.land.crown(), null)
+	__session.saves.rename(__session.saves.all()[0], "The Longest Name a Player Can Give a Save")
+	await __open("SAVES", __root.open_saves_to_save)
+	__root.saves_page().close()
 	__root.toggle_pause_menu()
 	if state.court.pending_event != null:
 		await __open("EVENT", __root.audience_with.bind(ConversationBeats.event_presenter(__session.kernel)))
@@ -286,8 +295,8 @@ func __tour() -> void:
 		await __open("PERSON CARD", stage.show_person_card.bind(true))
 		stage.show_person_card(false)
 		await __open("STAGE COUNCIL", stage.enter_council)
-	elif not state.council.is_empty():
-		await __open("AUDIENCE", __root.audience_with.bind(String(state.council.values()[0])))
+	elif not state.people.council.is_empty():
+		await __open("AUDIENCE", __root.audience_with.bind(String(state.people.council.values()[0])))
 		stage = __root.current_screen as ConversationScene
 		if stage != null:
 			await __open("PERSON CARD", stage.show_person_card.bind(true))
@@ -299,7 +308,7 @@ func __events() -> void:
 	var repo := __session.kernel.data
 	for id: String in repo.events_by_id:
 		var opened := repo.events_by_id[id]
-		var event := PendingEvent.of(id, opened.title_key, opened.voice)
+		var event := PendingEvent._of(id, opened.title_key, opened.voice)
 		for c in repo.event_choices_all():
 			if c.event_id == id:
 				event.offer(c.choice_id, c.named())

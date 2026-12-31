@@ -110,7 +110,7 @@ func test_a_standing_unit_sweeps_no_sector() -> void:
 	Play.place(repo, s, horse, far, ArmySystem.ORDER_GARRISON)
 	assert_eq(_shape(horse), [])
 	_put_foe(far + Vector2i(10000, 0))
-	assert_eq(Sight.scouted(repo, s, {}), {}, "a garrison sees no sector")
+	assert_eq(Sight._scouted(repo, s, {}), {}, "a garrison sees no sector")
 	assert_false(foe in Sight.seen_foes(repo, s), "and the circle is 1 km here")
 
 
@@ -150,14 +150,14 @@ func test_the_sector_is_60_degrees_either_side() -> void:
 ## The campaign's roster names a unit, not the pack's opening split: a unit
 ## raised or renamed since is told by the name the army's lists show.
 func test_a_letter_names_a_unit_as_the_campaign_does() -> void:
-	Unit.edit_of(s, horse).label = "The Queen's Riders"
-	s.army_roster["raised_in_play"] = s.army_roster[foe].clone()
-	Unit.edit_of(s, "raised_in_play").label = "The New Levy"
-	var fact := SightLetters.scout_report(repo, s, [{"foe": "raised_in_play", "unit": horse}]).facts[0]
+	s.force.unit_to_write(horse).label = "The Queen's Riders"
+	s.force.put_unit("raised_in_play", s.force.army_roster[foe].clone())
+	s.force.unit_to_write("raised_in_play").label = "The New Levy"
+	var fact := SightLetters._scout_report(repo, s, [{"foe": "raised_in_play", "unit": horse}]).facts[0]
 	var text := Words.text(NameAnswers.of(repo, s), fact.told())
 	assert_string_contains(text, "The Queen's Riders")
 	assert_string_contains(text, "The New Levy")
-	assert_string_contains(text, repo.kingdoms[s.army_roster[foe].kingdom_code].label, "and whose it is")
+	assert_string_contains(text, repo.kingdoms[s.force.army_roster[foe].kingdom_code].label, "and whose it is")
 
 
 func test_a_scout_letter_once_an_episode() -> void:
@@ -249,8 +249,8 @@ func test_the_contact_letter_comes_before_the_battle_it_leads_to() -> void:
 
 
 func test_a_scout_letter_is_kept_apart_from_the_columns_cap() -> void:
-	assert_eq(MissiveLog.keep_group("scout"), "scout")
-	assert_eq(MissiveLog.keep_group("contact"), "scout")
+	assert_eq(MissiveLog._keep_group("scout"), "scout")
+	assert_eq(MissiveLog._keep_group("contact"), "scout")
 	assert_eq(MissiveLog.SCOUT_KINDS, ["scout", "contact"])
 	repo.balance["missive_keep_scout"] = 2.0
 	for i in 4:

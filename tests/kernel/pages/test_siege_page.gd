@@ -46,9 +46,9 @@ func test_the_folio_says_that_the_unit_besieges_the_town() -> void:
 ## Before he orders a storm the king sees the odds, as far as he knows the garrison, and how many
 ## days the ladders still need.
 func test_the_page_says_the_odds_and_the_ladders_days() -> void:
-	var rec := Siege.edit_of(siege.state, Siege.of_town(siege.state, siege.town))
+	var rec := siege.state.siege.siege_to_write(Siege.of_town(siege.state, siege.town))
 	rec.alloc = {"ladders": 100}
-	rec.set_ladders(TownMilitia.works_rule(siege.repo, siege.state, siege.town).ladder_man_days - 250)
+	rec._set_ladders(TownMilitia.works_rule(siege.repo, siege.state, siege.town).ladder_man_days - 250)
 	var stands := _page(siege.near).stands
 	var keys := stands.map(Msg.key_of)
 	assert_has(keys, "letter.siege.odds")
@@ -64,7 +64,7 @@ func test_each_figure_says_what_it_buys() -> void:
 	assert_eq(_buys("blockade", 200)["params"]["closed"], 1)
 	assert_eq(_buys("blockade", 199)["params"]["closed"], 0)
 	assert_eq(_buys("blockade", 100000)["params"]["closed"], 1, "one unit closes one way")
-	Siege.edit_of(siege.state, Siege.of_town(siege.state, siege.town)).set_ladders(1500)
+	siege.state.siege.siege_to_write(Siege.of_town(siege.state, siege.town))._set_ladders(1500)
 	assert_eq(_buys("ladders", 0), Msg.make("siege.buys.ladders_ready"))
 	assert_eq(rec.town, siege.town)
 
@@ -80,7 +80,7 @@ func __besiege(works: String, guns: int, mastered := true) -> void:
 	siege.repo.balance["siege_engine_crew"] = 1.0
 	var row := Units.row(siege.repo, siege.near, siege.state).clone()
 	row.artillery = guns
-	siege.state.army_roster[siege.near] = row
+	siege.state.force.put_unit(siege.near, row)
 
 
 func __told() -> Array:
@@ -107,7 +107,7 @@ func test_the_page_says_that_guns_want_the_bombard() -> void:
 	assert_has(__told(), "siege.page.guns_harmless")
 	assert_does_not_have(__told(), "siege.page.guns_at_once")
 	assert_eq(_buys("bombard", 100), Msg.make("siege.buys.guns_harmless"))
-	Siege.edit_of(siege.state, Siege.of_town(siege.state, siege.town)).bombarded(2, 0, 0, 1000, false)
+	siege.state.siege.siege_to_write(Siege.of_town(siege.state, siege.town))._bombarded(2, 0, 0, 1000, false)
 	assert_eq(_crews(100), Msg.make("siege.buys.crews", {"crewed": 2, "have": 2}), "the men serve the engines")
 	__besiege("walls", 0, false)
 	assert_eq(_buys("bombard", 100), Msg.make("siege.buys.no_guns"))
@@ -119,11 +119,11 @@ func test_the_page_says_how_many_guns_fire() -> void:
 	__besiege("walls", 24)
 	assert_eq(_crews(4), Msg.make("siege.buys.crews_guns", {"crewed": 4, "have": 10}))
 	assert_eq(_crews(100), Msg.make("siege.buys.crews_guns", {"crewed": 10, "have": 10}))
-	var there := SiegeTactics.fit_guns(siege.repo, siege.state, siege.near)
+	var there := SiegeTactics._fit_guns(siege.repo, siege.state, siege.near)
 	assert_gt(there, 10)
 	assert_has(_page(siege.near).stands, Msg.make("siege.page.guns_at_once", {"most": 10, "guns": there}))
 	assert_does_not_have(__told(), "siege.page.engines_harmless")
-	Siege.edit_of(siege.state, Siege.of_town(siege.state, siege.town)).bombarded(2, 0, 0, 1000, false)
+	siege.state.siege.siege_to_write(Siege.of_town(siege.state, siege.town))._bombarded(2, 0, 0, 1000, false)
 	assert_eq(_crews(100), Msg.make("siege.buys.crews", {"crewed": 12, "have": 12}), "engines need no room of theirs")
 
 
@@ -133,7 +133,7 @@ func test_the_page_sets_the_fire_against_the_mending() -> void:
 	var id := Siege.of_town(siege.state, siege.town)
 	var harm := 10 * TownMilitia.works_rule(siege.repo, siege.state, siege.town).gun_damage
 	var inside := SiegeSystem.garrison_fit(siege.repo, siege.state, siege.town)
-	Siege.edit_of(siege.state, id).alloc = {"bombard": 10}
+	siege.state.siege.siege_to_write(id).alloc = {"bombard": 10}
 	var walls := siege.record().integrity
 	for mended: Array in [[harm * 50.0 / inside, harm / 2], [harm * 1000.0 / inside, harm * 8 / 10]]:
 		siege.repo.balance["siege_repair_per_100_men"] = mended[0]
@@ -146,11 +146,11 @@ func test_the_page_sets_the_fire_against_the_mending() -> void:
 		assert_false(__told().any(func(key: String) -> bool: return key.begins_with("letter.siege.fire_wants")), "all ten fire")
 		var days := 0
 		while not siege.record().breach and days < 40:
-			SiegeTactics.bombard(siege.repo, siege.state, id)
+			SiegeTactics._bombard(siege.repo, siege.state, id)
 			days += 1
 		assert_eq(days, day.days, "as many days as it said")
-		Siege.edit_of(siege.state, id).breach = false
-		Siege.edit_of(siege.state, id).integrity = walls
+		siege.state.siege.siege_to_write(id).breach = false
+		siege.state.siege.siege_to_write(id).integrity = walls
 
 
 ## `tip` on the page: the days with all of `men` at `guns` guns, sooner than now.
@@ -164,7 +164,7 @@ func __wants(tip: String, more: Dictionary, guns: int, men: int) -> void:
 ## With too few men at the guns, that is what is missing.
 func test_more_men_at_the_guns_would_be_quicker() -> void:
 	__besiege("walls", 24)
-	Siege.edit_of(siege.state, Siege.of_town(siege.state, siege.town)).alloc = {"bombard": 1}
+	siege.state.siege.siege_to_write(Siege.of_town(siege.state, siege.town)).alloc = {"bombard": 1}
 	__wants("letter.siege.fire_wants_men", {"men": 10}, 10, 10)
 
 
@@ -173,8 +173,8 @@ func test_more_guns_would_be_quicker() -> void:
 	__besiege("walls", 24)
 	var row := Units.row(siege.repo, siege.near, siege.state).clone()
 	row.artillery = 3
-	siege.state.army_roster[siege.near] = row
-	Siege.edit_of(siege.state, Siege.of_town(siege.state, siege.town)).alloc = {"bombard": 20}
+	siege.state.force.put_unit(siege.near, row)
+	siege.state.siege.siege_to_write(Siege.of_town(siege.state, siege.town)).alloc = {"bombard": 20}
 	__wants("letter.siege.fire_wants_guns", {"guns": 10}, 10, 10)
 
 
@@ -184,13 +184,13 @@ func test_the_guns_that_march_off_are_told() -> void:
 	var id := Siege.of_town(siege.state, siege.town)
 	var at := Play.town_m(siege.repo, siege.town)
 	siege.repo.balance["siege_repair_per_100_men"] = 1000.0   # the walls stand
-	Siege.edit_of(siege.state, id).alloc = {"bombard": 20}
-	SiegeTactics.bombard(siege.repo, siege.state, id)
-	assert_eq(SiegeTactics.guns_line(siege.record()).kind, Siege.GUNS_HERE)
-	SiegeTactics.bombard(siege.repo, siege.state, id)
+	siege.state.siege.siege_to_write(id).alloc = {"bombard": 20}
+	SiegeTactics._bombard(siege.repo, siege.state, id)
+	assert_eq(SiegeTactics._guns_line(siege.record()).kind, Siege.GUNS_HERE)
+	SiegeTactics._bombard(siege.repo, siege.state, id)
 	assert_eq(siege.record().history.size(), 1, "once")
 	Play.place(siege.repo, siege.state, siege.far, at, ArmySystem.ORDER_GARRISON)
-	Siege.edit_of(siege.state, id).add_units([siege.far])
+	siege.state.siege.siege_to_write(id)._add_units([siege.far])
 	var entry := Regiment.edit_of(siege.state, siege.near)
 	entry.supplies = 0
 	entry.tie.disengaging = 5

@@ -13,7 +13,7 @@ func _field(att: Array, def: Array, people := 50) -> Dictionary:
 
 
 func _charging(f: Dictionary, code: String, foe := "") -> bool:
-	return BattleCharge.charging(f.repo, f.state, f.battle, code, f.def[0] if foe == "" else foe)
+	return BattleCharge._charging(f.repo, f.state, f.battle, code, f.def[0] if foe == "" else foe)
 
 
 func test_horse_charges_on_the_day_the_lines_close() -> void:
@@ -98,10 +98,10 @@ func test_horse_that_relieves_has_no_first_charge() -> void:
 	Drawn.fight(f)
 	Regiment.edit_of(f.state, f.att[0]).morale = 0
 	f.state.day += 1
-	assert_eq(BattleBreak.settle(f.repo, f.state, f.battle), [f.att[0]] as Array[String])
+	assert_eq(BattleBreak._settle(f.repo, f.state, f.battle), [f.att[0]] as Array[String])
 	BattleDeployment.deploy_day(f.repo, f.state, f.battle)
 	assert_eq(BattleLines.cell_of(f.battle, horse), {"line": BattleCells.FRONT, "file": 0}, "it takes the broken unit's cell")
-	assert_true(BattleDeployment.formed(f.battle, horse), "one pitch is a day's step")
+	assert_true(BattleDeployment._formed(f.battle, horse), "one pitch is a day's step")
 	assert_eq(Drawn.pair_of(f, horse).def, f.def[0])
 	assert_false(_charging(f, horse), "it comes into the front with no ground to charge over")
 	assert_eq(Drawn.context(f, f.def[0]).kind, "melee")
@@ -124,7 +124,7 @@ func test_a_unit_keeps_its_cell_through_a_charge() -> void:
 	Drawn.fixed_losses(f.repo, 0)
 	var cell := BattleLines.cell_of(f.battle, f.att[0]).duplicate()
 	var at := Units.at_m(f.repo, f.state, f.att[0])
-	assert_eq(at, BattleDeployment.cell_place(f.repo, f.state, f.battle, f.att[0]))
+	assert_eq(at, BattleDeployment._cell_place(f.repo, f.state, f.battle, f.att[0]))
 	var impacts := 0
 	for i: int in 4:
 		if Drawn.fight(f).drawn.contexts.def.kind == "shock":
@@ -138,7 +138,7 @@ func test_a_unit_keeps_its_cell_through_a_charge() -> void:
 
 func test_law_bars_the_charge_but_keeps_the_ordinary_attack() -> void:
 	var f := _field(["cavalry"], ["infantry"])
-	f.battle.talk.parley = ParleyTerms.from_dict({"agreed": {"tactics": {"policy": "restrained"}}, "parties": Battle.members_of(f.battle).to_dict()})
+	f.battle.talk.parley = ParleyTerms.from_dict({"agreed": {"tactics": {"policy": "restrained"}}, "parties": Battle._members_of(f.battle).to_dict()})
 	assert_eq(BattleRounds.unit_action(f.repo, f.state, f.battle, f.att[0]).kind, "attack")
 	assert_false(_charging(f, f.att[0]))
 	assert_eq(Drawn.context(f, f.def[0]).kind, "melee")
@@ -158,10 +158,10 @@ func test_horse_that_holds_or_is_captured_charges_nobody() -> void:
 
 func test_a_unit_charges_when_half_of_its_people_ride() -> void:
 	var f := _field(["cavalry"], ["infantry"])
-	var row := Unit.edit_of(f.state, f.att[0])
+	var row: Unit = f.state.force.unit_to_write(f.att[0])
 	row.cavalry = 25
 	row.infantry = 25
-	assert_eq(BattleCharge.mounted_share(f.repo, f.state, f.att[0]), 500)
+	assert_eq(BattleCharge._mounted_share(f.repo, f.state, f.att[0]), 500)
 	assert_true(_charging(f, f.att[0]))
 	row.cavalry = 24
 	row.infantry = 26
@@ -181,7 +181,7 @@ func test_a_charge_costs_only_the_block_it_strikes() -> void:
 func test_no_food_for_the_attack_is_no_charge() -> void:
 	var f := _field(["cavalry"], ["infantry"])
 	f.state.day = 30   # whole monthly food has a positive bite on its final day
-	assert_gt(BattleRounds.bite_of(f.repo, f.state, f.att[0]), 0)
+	assert_gt(BattleRounds._bite_of(f.repo, f.state, f.att[0]), 0)
 	assert_true(_charging(f, f.att[0]))
 	Regiment.edit_of(f.state, f.att[0]).supplies = 0
 	assert_eq(BattleRounds.unit_action(f.repo, f.state, f.battle, f.att[0]).reason, Msg.make("battle.reason.task_holds"))
@@ -227,7 +227,7 @@ func test_the_regrouping_survives_the_save() -> void:
 	assert_eq(f.state.regiments[f.att[0]].tie.charge.ready_day, saved, "losses are no fresh charge")
 	var twin := f.duplicate()
 	twin.state = Drawn.roundtrip(f.state)
-	twin.battle = twin.state.battles[0]
+	twin.battle = twin.state.battle.battles[0]
 	for i: int in 2:
 		for branch: Dictionary in [f, twin]:
 			Drawn.next_day(branch)

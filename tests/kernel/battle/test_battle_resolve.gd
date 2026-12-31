@@ -33,27 +33,27 @@ func test_odds_permille() -> void:
 
 
 func test_eff_permille() -> void:
-	assert_eq(BattleRounds.eff_permille(600, 700, 300), 660)    # 600 + 200 x 300 / 1000
-	assert_eq(BattleRounds.eff_permille(900, 1000, 300), 1000)  # 900 + 150 = 1050, clamped
-	assert_eq(BattleRounds.eff_permille(50, 0, 300), 0)         # 50 - 150, clamped
-	assert_eq(BattleRounds.eff_permille(500, 500, 300), 500)
+	assert_eq(BattleRounds._eff_permille(600, 700, 300), 660)    # 600 + 200 x 300 / 1000
+	assert_eq(BattleRounds._eff_permille(900, 1000, 300), 1000)  # 900 + 150 = 1050, clamped
+	assert_eq(BattleRounds._eff_permille(50, 0, 300), 0)         # 50 - 150, clamped
+	assert_eq(BattleRounds._eff_permille(500, 500, 300), 500)
 
 
 func test_tier_edges() -> void:
-	assert_eq(BattleRounds.tier_of(repo, 0).tier, repo.battle_outcomes[0].tier)
-	assert_eq(BattleRounds.tier_of(repo, 199).tier, repo.battle_outcomes[0].tier)
-	assert_eq(BattleRounds.tier_of(repo, 200).tier, repo.battle_outcomes[1].tier)
-	assert_eq(BattleRounds.tier_of(repo, 999).tier, repo.battle_outcomes[4].tier)
-	assert_eq(BattleRounds.tier_of(repo, 1000).tier, repo.battle_outcomes[4].tier,
+	assert_eq(BattleRounds._tier_of(repo, 0).tier, repo.battle_outcomes[0].tier)
+	assert_eq(BattleRounds._tier_of(repo, 199).tier, repo.battle_outcomes[0].tier)
+	assert_eq(BattleRounds._tier_of(repo, 200).tier, repo.battle_outcomes[1].tier)
+	assert_eq(BattleRounds._tier_of(repo, 999).tier, repo.battle_outcomes[4].tier)
+	assert_eq(BattleRounds._tier_of(repo, 1000).tier, repo.battle_outcomes[4].tier,
 		"1000 belongs to the last tier")
 
 
 func test_split_losses() -> void:
-	assert_eq(BattleRounds.split_losses(1000, 100, 700), {"lost": 100, "wounded": 70, "dead": 30})
-	var small := BattleRounds.split_losses(7, 100, 700)   # 7 x 100 / 1000 = 0
+	assert_eq(BattleRounds._split_losses(1000, 100, 700), {"lost": 100, "wounded": 70, "dead": 30})
+	var small := BattleRounds._split_losses(7, 100, 700)   # 7 x 100 / 1000 = 0
 	assert_eq(int(small["lost"]), 0)
 	assert_eq(int(small["dead"]) + int(small["wounded"]), int(small["lost"]))
-	var odd := BattleRounds.split_losses(333, 150, 600)   # lost 49, wounded 29, dead 20
+	var odd := BattleRounds._split_losses(333, 150, 600)   # lost 49, wounded 29, dead 20
 	assert_eq(odd, {"lost": 49, "wounded": 29, "dead": 20})
 
 
@@ -107,7 +107,7 @@ func test_apply_round_conserves_heads() -> void:
 	var tier := {"attacker_loss_permille": 100, "defender_loss_permille": 0, "wounded_share_permille": 700,
 		"attacker_morale": -10, "defender_morale": 4}
 	var morale_before: int = s.regiments[code].morale
-	var res := BattleRounds.apply_round(repo, s, [code], [], PendingRound.Toll.from_dict(tier), "lost the field at the ford", Callable(), "test:lost_the_field_at_the_ford")
+	var res := BattleRounds._apply_round(repo, s, [code], [], PendingRound.Toll.from_dict(tier), "lost the field at the ford", Callable(), "test:lost_the_field_at_the_ford")
 	var st: Regiment = s.regiments[code]
 	@warning_ignore("integer_division")
 	var lost := heads * 100 / 1000
@@ -142,7 +142,7 @@ func test_apply_round_spreads_a_side_by_fit_heads() -> void:
 	var lost_each := MilitaryRoster.apportion(weights, lost_total)
 	@warning_ignore("integer_division")
 	var wounded_each := MilitaryRoster.apportion(lost_each, lost_total * 500 / 1000)
-	BattleRounds.apply_round(repo, s, [], codes, PendingRound.Toll.from_dict(tier), "held the ridge", Callable(), "test:held_the_ridge")
+	BattleRounds._apply_round(repo, s, [], codes, PendingRound.Toll.from_dict(tier), "held the ridge", Callable(), "test:held_the_ridge")
 	var dead_sum := 0
 	var wounded_sum := 0
 	for i in codes.size():
@@ -161,7 +161,7 @@ func test_apply_round_zero_heads_no_divide() -> void:
 	assert_true(People.move(repo, s, code, "fit", "released", ArmySystem.fit_count(repo, s, code), "empty_unit").is_ok())
 	var tier := {"attacker_loss_permille": 150, "defender_loss_permille": 30, "wounded_share_permille": 600,
 		"attacker_morale": -20, "defender_morale": 5}
-	var res := BattleRounds.apply_round(repo, s, [code], [], PendingRound.Toll.from_dict(tier), "nothing to lose", Callable(), "test:nothing_to_lose")
+	var res := BattleRounds._apply_round(repo, s, [code], [], PendingRound.Toll.from_dict(tier), "nothing to lose", Callable(), "test:nothing_to_lose")
 	var st: Regiment = s.regiments[code]
 	assert_eq(People.count(s, code, "wounded"), 0)
 	assert_eq(People.count(s, code, "dead"), 0)
@@ -176,7 +176,7 @@ func test_apply_round_hits_a_foe_in_its_own_state() -> void:
 	s.foes[foe] = ArmySystem.starting_state(repo, Units.row(repo, foe))
 	var tier := {"attacker_loss_permille": 0, "defender_loss_permille": 200, "wounded_share_permille": 600,
 		"attacker_morale": 0, "defender_morale": -20}
-	BattleRounds.apply_round(repo, s, [], [foe], PendingRound.Toll.from_dict(tier), "broken at the ford", Callable(), "test:broken_at_the_ford")
+	BattleRounds._apply_round(repo, s, [], [foe], PendingRound.Toll.from_dict(tier), "broken at the ford", Callable(), "test:broken_at_the_ford")
 	@warning_ignore("integer_division")
 	var lost := heads * 200 / 1000
 	@warning_ignore("integer_division")
@@ -192,11 +192,11 @@ func test_morale_stays_within_bounds() -> void:
 	Regiment.edit_of(s, code).morale = 3
 	var tier := {"attacker_loss_permille": 0, "defender_loss_permille": 0, "wounded_share_permille": 0,
 		"attacker_morale": -20, "defender_morale": 5}
-	var res := BattleRounds.apply_round(repo, s, [code], [], PendingRound.Toll.from_dict(tier), "rout", Callable(), "test:rout")
+	var res := BattleRounds._apply_round(repo, s, [code], [], PendingRound.Toll.from_dict(tier), "rout", Callable(), "test:rout")
 	assert_eq(s.regiments[code].morale, 0)
 	assert_eq(int(res[code]["morale"]), -3, "the change that really happened")
 	Regiment.edit_of(s, code).morale = 98
-	BattleRounds.apply_round(repo, s, [], [code], PendingRound.Toll.from_dict(tier), "rally", Callable(), "test:rally")
+	BattleRounds._apply_round(repo, s, [], [code], PendingRound.Toll.from_dict(tier), "rally", Callable(), "test:rally")
 	assert_eq(s.regiments[code].morale, 100)
 
 
@@ -231,7 +231,7 @@ func test_side_power_scales_by_height_against_the_mean_of_the_enemy() -> void:
 	repo.army_town_defence.clear()
 	var factor := ArmyTerrain.height_factor(repo, int(pair[2]))
 	assert_ne(factor, 1000)
-	# The arms matchup shares the formation_terrain category, so the two add (BattleStrength.combine).
+	# The arms matchup shares the formation_terrain category, so the two add (BattleStrength._combine).
 	factor += int(BattleMatchup.factor(repo, s, a, [b], true)["permille"]) - 1000
 	@warning_ignore("integer_division")
 	var want := int(BattleStrength.unit(repo, s, a, true)["power"]) * factor / 1000
@@ -243,11 +243,11 @@ func test_side_power_scales_by_height_against_the_mean_of_the_enemy() -> void:
 func test_a_tie_goes_to_the_earlier_code_whatever_order_the_side_is_listed_in() -> void:
 	var s := SuiteData.campaign(repo, 7)
 	var two := _land_codes().slice(0, 2)   # sorted: two[0] < two[1]
-	s.military_rosters.clear()
-	s.military_cohorts.clear()
-	s.military_events.clear()
+	s.force.military_rosters.clear()
+	s.force.military_cohorts.clear()
+	s.force.military_events.clear()
 	for c: String in two:
-		var reg := Unit.edit_of(s, c)
+		var reg := s.force.unit_to_write(c)
 		for arm: String in repo.arms:
 			reg.set_men(arm, 500 if arm == "infantry" else 0)
 		assert_true(People.enlist(repo, s, c, 500, "tie:" + c).is_ok())
@@ -255,6 +255,6 @@ func test_a_tie_goes_to_the_earlier_code_whatever_order_the_side_is_listed_in() 
 	# 1000 fit x 1 / 1000 = ONE man lost, all dead: two equal shares of 0.5
 	var tier := {"attacker_loss_permille": 1, "defender_loss_permille": 0, "wounded_share_permille": 0,
 		"attacker_morale": 0, "defender_morale": 0}
-	BattleRounds.apply_round(repo, s, [two[1], two[0]], [], PendingRound.Toll.from_dict(tier), "a tie", Callable(), "test:a_tie")
+	BattleRounds._apply_round(repo, s, [two[1], two[0]], [], PendingRound.Toll.from_dict(tier), "a tie", Callable(), "test:a_tie")
 	assert_eq(People.count(s, two[0], "dead"), 1, "the earlier code takes the man")
 	assert_eq(People.count(s, two[1], "dead"), 0)

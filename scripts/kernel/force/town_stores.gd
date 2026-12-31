@@ -308,7 +308,7 @@ static func reconcile(repo: DataRepository, state: GameState) -> void:
 		state.land.drop_stock(b)
 	__lose(repo, state, before)
 	for pool: String in METRIC:
-		var want := maxi(int(state.metrics.get(METRIC[pool], 0.0)), 0)
+		var want := maxi(int(state.realm.figure(METRIC[pool])), 0)
 		var have := gold_of_units(repo, total(state, pool))
 		var diff := want - have
 		if diff > 0:
@@ -373,13 +373,12 @@ static func month_inflow(repo: DataRepository, state: GameState) -> Dictionary[S
 ## Settle the month's goods into the towns (TickEngine._settle_economy, beside
 ## the purse lines that raise the two metrics by the same gold). A house keeps
 ## at most `town_house_stock_months` of its own goods in a town. A besieged
-## town (SiegeGround.besieged) takes each pool x its open share / 1000
-## (SiegeBlockade.open_share); the crown's and the
+## town takes each pool x its open share / 1000 (`besieged`, town -> share: SiegeBlockade.open_shares); the crown's and the
 ## lord's goods its blockade keeps out land in the nearest realm town not
 ## besieged (itself when there is none), the house's are lost. A town a foe
 ## occupies takes the month of the manors he holds (month_of_occupied) into
 ## its occupation's stores.
-static func deposit_month(repo: DataRepository, state: GameState) -> void:
+static func deposit_month(repo: DataRepository, state: GameState, besieged: Dictionary[String, int]) -> void:
 	var upg := units_per_gold(repo)
 	var months := int(repo.bal("town_house_stock_months"))
 	var inflow := month_inflow(repo, state)
@@ -387,8 +386,8 @@ static func deposit_month(repo: DataRepository, state: GameState) -> void:
 	towns.sort()
 	for t: String in towns:
 		var row := inflow[t]
-		var share := _open_share(repo, state, t)
-		var outside := t if share >= 1000 else nearest_unbesieged(repo, state, t)
+		var share: int = besieged.get(t, 1000)
+		var outside := t if share >= 1000 else nearest_unbesieged(repo, state, t, besieged)
 		for pool: String in ["lord", "crown"]:
 			@warning_ignore("integer_division")  # whole gold in, the rest kept out
 			var got := row.held(pool) * share / 1000
@@ -408,19 +407,10 @@ static func deposit_month(repo: DataRepository, state: GameState) -> void:
 			occ.put_stores(occ.stores + got)
 
 
-## The per-mille share of a town's inflow its blockade lets in: 1000 unless
-## it is besieged (SiegeBlockade.open_share of its record).
-static func _open_share(repo: DataRepository, state: GameState, town: String) -> int:
-	if not SiegeGround.besieged(repo, state, town):
-		return 1000
-	var rec := Siege.at_town(state, town)
-	return rec.open_share() if rec != null else 1000
-
-
-## The nearest realm town to `town` that is not besieged; `town` with none.
-static func nearest_unbesieged(repo: DataRepository, state: GameState, town: String) -> String:
+## The nearest realm town to `town` that is none of the `besieged`; `town` with none.
+static func nearest_unbesieged(repo: DataRepository, state: GameState, town: String, besieged: Dictionary[String, int]) -> String:
 	for t: String in nearest_first(repo, state, town):
-		if not SiegeGround.besieged(repo, state, t):
+		if not besieged.has(t):
 			return t
 	return town
 
@@ -437,7 +427,7 @@ static func seed_from_pools(repo: DataRepository, state: GameState) -> void:
 	var inflow := month_inflow(repo, state)
 	var months := int(repo.bal("town_house_stock_months"))
 	for pool: String in METRIC:
-		var units := maxi(int(state.metrics.get(METRIC[pool], 0.0)), 0) * upg
+		var units := maxi(int(state.realm.figure(METRIC[pool])), 0) * upg
 		var weights: Dictionary = {}
 		for t: String in inflow:
 			weights[t] = inflow[t].held(pool)

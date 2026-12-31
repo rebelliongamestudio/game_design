@@ -32,7 +32,7 @@ func __field(steep := false, from_towns_m := 6000.0) -> Vector2i:
 			var px := MapCoords.metres_to_pack(repo, at)
 			if not MapEconomy.contains_land(repo, px) or __town_near(px, from_towns_m):
 				continue
-			if CampSystem.too_steep(repo, at) == steep:
+			if CampSystem._too_steep(repo, at) == steep:
 				return at
 	fail_test("no such place")
 	return centre
@@ -85,7 +85,7 @@ func __day() -> void:
 
 
 func __fight() -> void:
-	s.battles.append(Battle.from_dict({"id": 1, "att": {"units": ["foe"]}, "def": {"units": [code]}}))
+	s.battle.add_battle(Battle.from_dict({"id": 1, "att": {"units": ["foe"]}, "def": {"units": [code]}}))
 
 
 func __foe_at(at: Vector2i) -> String:
@@ -143,7 +143,7 @@ func test_a_battle_begins_the_count_anew_though_it_is_over_by_evening() -> void:
 		__day()
 	__fight()
 	__steps(1)
-	s.battles.clear()
+	Battle.take_off(s, Battle.ids(s))
 	__steps(STEPS - 1)
 	CampSystem.finish_day(repo, s, s.absolute_day())
 	assert_eq(__camp().idle_days, 0)
@@ -193,7 +193,7 @@ func test_a_besieger_goes_into_camp_after_two_days_with_the_garrison_in_sight() 
 	var siege := Siege.new()
 	siege.units = [code]
 	siege.town = String(repo.burgs.keys()[0])
-	s.sieges["s1"] = siege
+	s.siege.put("s1", siege)
 	__foe_at(s.regiments[code].at() + Vector2i(500, 0))
 	__day()
 	CampSystem.stir(s, code, true)
@@ -214,9 +214,9 @@ func test_no_camp_on_steep_ground_by_itself_or_by_order() -> void:
 
 func test_a_mountain_takes_no_camp_however_flat_the_grid_says_it_is() -> void:
 	var at := s.regiments[code].at()
-	assert_false(CampSystem.too_steep(repo, at))
+	assert_false(CampSystem._too_steep(repo, at))
 	repo.army_camp_blocked[ArmyTerrain.terrain_at(repo, MapCoords.metres_to_pack(repo, at))] = true
-	assert_true(CampSystem.too_steep(repo, at))
+	assert_true(CampSystem._too_steep(repo, at))
 
 
 func test_a_regiment_at_a_town_has_no_camp_and_loses_one_there() -> void:
@@ -279,7 +279,7 @@ func test_an_attack_stops_the_building_and_not_the_taking_down() -> void:
 	__fight()
 	__steps(3)
 	assert_eq(__camp().build_progress, 400, "nobody builds while he fights, and what stands stays")
-	s.battles.clear()
+	Battle.take_off(s, Battle.ids(s))
 	__steps(3)
 	assert_true(CampSystem.lives_in(s.regiments[code]))
 	CampSystem.strike(s, code, false)
@@ -416,12 +416,12 @@ func test_a_company_that_came_with_more_keeps_it() -> void:
 
 
 func test_a_whole_camp_alone_loses_less_on_the_supply_road() -> void:
-	assert_eq(CampSystem.reduced_supply_loss(repo, s, code, 200), 200)
+	assert_eq(CampSystem._reduced_supply_loss(repo, s, code, 200), 200)
 	__encamp()
-	assert_eq(CampSystem.reduced_supply_loss(repo, s, code, 200), 100)
+	assert_eq(CampSystem._reduced_supply_loss(repo, s, code, 200), 100)
 	CampSystem.strike(s, code, false)
-	assert_eq(CampSystem.reduced_supply_loss(repo, s, code, 200), 200)
-	assert_eq(CampSystem.reduced_supply_loss(repo, s, "missing", 200), 200)
+	assert_eq(CampSystem._reduced_supply_loss(repo, s, code, 200), 200)
+	assert_eq(CampSystem._reduced_supply_loss(repo, s, "missing", 200), 200)
 
 
 # --- Saves --------------------------------------------------------------------------------

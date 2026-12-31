@@ -94,13 +94,13 @@ war_plan_strokes_max,120,WAR ROOM plans: the staff's strokes a campaign may hold
 war_plan_points_max,16,WAR ROOM plans: the control points a drawn stroke keeps after smoothing
 war_plan_name_chars,24,WAR ROOM plans: the longest name a phase line or an objective may carry
 war_intel_hint_min_heads,1,WAR ROOM draw orders: a spy report counting at least this many foreign men (its span's high end) is an intel hint a red arrow may be drawn from
-forage_start_days,3,foraging: on an enemy's land a unit under no order to plunder takes to it unlawfully with fewer days in hand than this (ArmyConduct.lines)
+forage_start_days,3,foraging: on an enemy's land a unit under no order to plunder takes to it unlawfully with fewer days in hand than this (ArmyConduct._lines)
 forage_start_morale,25,foraging: or with morale under this
 forage_start_days_obey,2,foraging: forage_start_days under the obey-command law
 forage_start_morale_obey,20,foraging: forage_start_morale under the obey-command law
 forage_stop_days,10,"foraging: unlawful foraging stops with this many days in hand, and forage_stop_morale"
 forage_stop_morale,40,foraging: and with morale at this or over
-forage_supply_per_food_unit,30,foraging: supply units a month's food unit of the province gives a column (Forage.monthly_capacity)
+forage_supply_per_food_unit,30,foraging: supply units a month's food unit of the province gives a column (Forage._monthly_capacity)
 forage_spring_permille,600,foraging: the month's yield in spring
 forage_summer_permille,1000,foraging: in summer
 forage_autumn_permille,1200,foraging: in autumn
@@ -134,7 +134,7 @@ desert_mult_hanging,400,desertion: times this under hanging
 desert_news_cumulative_permille,50,desertion: a second letter once a unit has lost this share of its strength to it
 army_clearance_on,1,"1 = no two land units stand nearer than the sum of their arms' radii (data/army/army_clearance.csv; MarchClearance, CampSlots.is_free); 0 turns the rule off (SuiteData.no_clearance)"
 army_clearance_touch_m,10,clearance: a column halted in front of a village or a unit counts as touching it within the two radii plus this many metres (BattleSystem._town_contact)
-army_spread_reach_m,17600,"a host column halted by a friendly unit within this many metres of its target takes the nearest free camp slot round the target (four pitches reach past the crown's outer camp ring, where a column facing an enemy camp halts) (ArmyMarch.march_day), so the whole host stands at the town instead of queueing down the road; a crown column halted short of a held town it was bound for camps by it within the same circle (ArmyGround.settle)"
+army_spread_reach_m,17600,"a host column halted by a friendly unit within this many metres of its target takes the nearest free camp slot round the target (four pitches reach past the crown's outer camp ring, where a column facing an enemy camp halts) (ArmyMarch._march_day), so the whole host stands at the town instead of queueing down the road; a crown column halted short of a held town it was bound for camps by it within the same circle (ArmyGround.settle)"
 army_arrival_told_m,5000,"news: a regiment that comes to rest again within this many metres of where its arrival was reported, under the same order and before the same blocker, is not reported again (ArmyMarch.untold_arrivals)"
 hazard_opening_news_lines,4,"news: the most lines a new reign is told of the hazards on the crown's land; past it the worst are named and one line stands for the rest (Hazards.opening_news)"
 recruitment_eligible_permille,250,"Initial recruitment eligibility share of each urban/rural origin; tune with the military economy, occupied cohorts deducted once"
@@ -142,8 +142,8 @@ recruitment_port_reach_m,4400,"Fleet crew reinforcements require a stationary re
 army_noble_start_permille,50,"Opening noble personnel share including each named commander; initial calibration for the military ledger"
 army_noble_cap_permille,100,"Maximum noble share of a recruited ordinary unit including its commander; casualty survivors are not deleted to enforce this cap"
 army_initial_noble_permille,0,Initial units have a commander and no additional noble backbone
-army_run_speed_permille,1200,"a running substep's ground speed over the walk of the same substep, after every walk modifier (UnitGait.run_step_m)"
-army_run_supply_permille,1300,"runners eat this share of their base meal for the time they run; the increment is paid per running substep after today's base is reserved, the fraction carried in run_supply_rem (UnitGait.run_substep)"
+army_run_speed_permille,1200,"a running substep's ground speed over the walk of the same substep, after every walk modifier (UnitGait._run_step_m)"
+army_run_supply_permille,1300,"runners eat this share of their base meal for the time they run; the increment is paid per running substep after today's base is reserved, the fraction carried in run_supply_rem (UnitGait._run_substep)"
 army_run_martial_weight,5,"Commander run score for known-battle joining, authorized pursuit and withdrawal: sk_martial times this weight plus boldness; both use the eligible unit commander's current values"
 army_run_min_score,100,"Inclusive minimum score for choosing to run in an existing known-battle, authorized pursuit or withdrawal context; below it the unit continues walking; existing run supply and camp packing gates still apply"
 task_cell_m,2000,whole metres per search-coverage cell (TaskCoverage); a cell counts as covered when its centre is inside the scouting footprint

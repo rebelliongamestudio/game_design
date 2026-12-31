@@ -141,8 +141,8 @@ func _run(engine: TickEngine, s: GameState, last: int, garrison: Array, seen: Di
 	var cross := Play.first_appear(repo)
 	while s.absolute_day() <= last:
 		var today := s.absolute_day()
-		var before := {"treasury": float(s.metrics["treasury"]),
-			"content": float(s.metrics["peasant_contentment"])}
+		var before := {"treasury": s.realm.treasury,
+			"content": s.realm.peasant_contentment}
 		var homeward_before := {}
 		if String(s.force.hosts[main].mode) in EnemyHost.HOMEWARD:
 			for code: String in EnemyHost.regiments_of(s, main):
@@ -202,7 +202,7 @@ func _run(engine: TickEngine, s: GameState, last: int, garrison: Array, seen: Di
 				"defeat_town_lost":
 					seen["defeat"] = e
 					seen["beat_scheduled"] = s.court.event_state.scheduled.any(
-						func(beat: EventState.Beat) -> bool: return beat.event_id == WarBeats.LOST_TOWN)
+						func(beat: EventState.Beat) -> bool: return beat.event_id == WarBeats._LOST_TOWN)
 				"siege_lifted":
 					seen["lifted"] = today
 				"siege_liberated":
@@ -216,7 +216,7 @@ func _run(engine: TickEngine, s: GameState, last: int, garrison: Array, seen: Di
 					seen["main_withdrawals"].append({"code": code, "day": today,
 						# a quiet battle lets its withdrawing units go where they stand (GAME_RULES.md, "Battles")
 						"let_go": e is BattleNews.Over and (e as BattleNews.Over).why == "withdrawn",
-						"separated": BattleRetreat.separated(repo, s, code, e.units_of(enemy_side))})
+						"separated": BattleRetreat._separated(repo, s, code, e.units_of(enemy_side))})
 			var k := e.kind
 			var participants := e.units_of("att") + e.units_of("def")
 			var main_present := participants.any(func(c: String) -> bool:
@@ -259,14 +259,14 @@ func _run(engine: TickEngine, s: GameState, last: int, garrison: Array, seen: Di
 
 
 func _main_in_contact(s: GameState, main: String) -> bool:
-	for battle: Battle in s.battles:
+	for battle: Battle in s.battle.battles:
 		for side: String in Battle.SIDES:
 			var opposition: Array = battle.side("def" if side == "att" else "att").units.filter(
 				func(c: String) -> bool: return Units.can_fight(repo, s, c))
 			for code: String in battle.side(side).units:
 				if (String(s.foes[code].host) if s.foes.has(code) else "") == main \
 						and Units.can_fight(repo, s, code) \
-						and not BattleRetreat.separated(repo, s, code, opposition):
+						and not BattleRetreat._separated(repo, s, code, opposition):
 					return true
 	return false
 
@@ -277,7 +277,7 @@ func _war_floats(s: GameState) -> Array:
 	Play.floats_in(StateRecord.save_table(s.foes), "foes", out)
 	Play.floats_in(StateRecord.save_table(s.force.hosts), "hosts", out)
 	Play.floats_in(StateRecord.save_table(s.enemy.minds), "minds", out)
-	Play.floats_in(s.battles, "battles", out)
+	Play.floats_in(s.battle.battles, "battles", out)
 	Play.floats_in(GameState.decode_values(s.to_dict()["town_losses"]), "town_losses", out)
 	return out
 
@@ -329,7 +329,7 @@ func test_weak_defence_loses_the_town_and_the_campaign_plays_on() -> void:
 	assert_false(bool(seen["crown_held_at_fall"]), "the town is not the crown's at capture")
 	var cells: Array = seen["occupied_at_fall"]
 	assert_gt(cells.size(), 0, "manors taken")
-	var capture_log: Array = s.manor_log.filter(func(l: Change.Entry) -> bool:
+	var capture_log: Array = s.country.manor_log.filter(func(l: Change.Entry) -> bool:
 		return Words.text(NameAnswers.of(repo, s), l.reason) == Words.text(NameAnswers.of(repo, s), seen["fallen"].get("reason", "")))
 	assert_eq(capture_log.size(), cells.size(), "each target manor moved once")
 	for l: Change.Entry in capture_log:
@@ -346,11 +346,11 @@ func test_weak_defence_loses_the_town_and_the_campaign_plays_on() -> void:
 		assert_eq(String(s.force.hosts[main].mode), "RETREAT")
 		assert_true(SiegeSystem.target_held(repo, s, "town", town), "retreat restores the crown's town")
 		var reason := "liberated: %s left %s" % [Words.text(NameAnswers.of(repo, s), SiegeSystem.host_label(repo, s, main)), label]
-		var liberation_log: Array = s.manor_log.filter(func(line: Change.Entry) -> bool: return Words.text(NameAnswers.of(repo, s), line.reason) == reason)
+		var liberation_log: Array = s.country.manor_log.filter(func(line: Change.Entry) -> bool: return Words.text(NameAnswers.of(repo, s), line.reason) == reason)
 		assert_eq(liberation_log.size(), cells.size(), "each occupied manor is restored exactly once")
 		for cell: Variant in cells:
 			assert_eq(liberation_log.filter(func(line: Change.Entry) -> bool: return int(line.about) == int(cell)).size(), 1)
-	assert_eq(s.territory_log.size(), 0, "no province, border or capital moved")
+	assert_eq(s.country.territory_log.size(), 0, "no province, border or capital moved")
 	# what the loss cost: the hand formulas on the figures before the fall's day
 	var d: Dictionary = seen["defeat"]
 	assert_false(d.is_empty(), "the loss is paid")
@@ -373,17 +373,17 @@ func test_weak_defence_loses_the_town_and_the_campaign_plays_on() -> void:
 		assert_eq(int(float(lines[0].delta)), -gold, "the treasury line")
 		assert_eq(roundi(float(lines[1].delta)), -morale, "the contentment line")
 	var ops: Array = d["opinion"]
-	assert_eq(ops.size(), s.council.size(), "every seat of the council feels it")
+	assert_eq(ops.size(), s.people.council.size(), "every seat of the council feels it")
 	for o: Dictionary in ops:
 		assert_lt(int(o["delta"]), 0, "a loss, never a gain")
-		var c: Character = s.characters[String(o["character_id"])]
+		var c: Character = s.people.characters[String(o["character_id"])]
 		var logged: Array = c.opinion_log.filter(func(l: Change.Entry) -> bool:
 			return l.reason == o["reason"] and int(l.delta) == int(o["delta"]))
 		assert_eq(logged.size(), 1, "%s's opinion moved once with its reason: %s" % [o["character_id"], str(o["reason"])])
 		var said := Words.text(NameAnswers.of(repo, s), o["reason"])
 		assert_true(said.contains("lost %s to the raiders" % label), said)
 	assert_true(bool(seen["beat_scheduled"]), "scheduled for the roll")
-	assert_eq(s.town_losses.filter(func(l: TownTake.Loss) -> bool: return l.town == town).size(), 1, "target loss is charged once")
+	assert_eq(s.siege.town_losses.filter(func(l: TownTake.Loss) -> bool: return l.town == town).size(), 1, "target loss is charged once")
 	assert_eq(_war_floats(s), [], "no float in the war's state")
 	# and the campaign plays on: three more months, every event answered
 	var events := EventSystem.new(repo)
@@ -416,9 +416,9 @@ func test_strong_walled_defence_holds_and_forces_supply_retreat() -> void:
 	assert_eq(int(seen["fell"]), -1, "the town never falls")
 	assert_true(SiegeSystem.target_held(repo, s, "town", town), "still the crown's")
 	var label := repo.burgs[town].label
-	assert_true(s.manor_log.filter(func(l: Change.Entry) -> bool:
+	assert_true(s.country.manor_log.filter(func(l: Change.Entry) -> bool:
 		return Words.text(NameAnswers.of(repo, s), l.reason).ends_with(": siege of " + label)).is_empty(), "no target manor captured")
-	assert_true(s.town_losses.filter(func(l: TownTake.Loss) -> bool: return l.town == town).is_empty(), "no target loss paid")
+	assert_true(s.siege.town_losses.filter(func(l: TownTake.Loss) -> bool: return l.town == town).is_empty(), "no target loss paid")
 	assert_true((s.realm.world_log as Array).filter(func(l: Change.Entry) -> bool:
 		return String(l.source) == "defeat" and Words.text(NameAnswers.of(repo, s), l.reason).contains("lost " + label + " to ")).is_empty(), "no target defeat line")
 	assert_eq(int(seen["hungry"]), 0, "the garrison never starved")

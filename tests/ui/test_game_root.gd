@@ -1,5 +1,6 @@
 extends SessionTest
 
+const SavesList := preload("res://tests/ui/saves_list.gd")
 const BattleScenario := preload("res://tests/fixtures/battle_scenario.gd")
 const Play := preload("res://tests/invasion_play.gd")
 const SuiteData := preload("res://tests/suite_data.gd")
@@ -62,8 +63,8 @@ func test_encounter_stops_catchup() -> void:
 	assert_eq(root.play_clock().banked(), 0.0, "discard the remaining four days")
 	assert_eq(session.clock.day_progress, 0.0)
 	assert_eq(session.kernel.state.day, 10)
-	assert_eq(session.kernel.state.battles.size(), 1)
-	assert_eq(session.kernel.state.battles[0].rounds, 0)
+	assert_eq(session.kernel.state.battle.battles.size(), 1)
+	assert_eq(session.kernel.state.battle.battles[0].rounds, 0)
 	for table: Dictionary in [session.kernel.state.regiments, session.kernel.state.foes]:
 		for entry: Regiment in table.values():
 			assert_eq(entry.dead + entry.wounded, 0)
@@ -118,10 +119,10 @@ func test_encounter_load_restores_pending_decision() -> void:
 	session.clock.set_speed(4)
 	root._process(2.0)
 	var pending: Dictionary = session.kernel.state.day_resolution.pending_decision.duplicate(true)
-	assert_true(session.run(&"save_campaign", [session.save_path, session.clock.resume_speed]))
+	assert_true(session.run(&"save_campaign", [save_path(), session.clock.resume_speed]))
 	session.run(&"restart")
 	session.clock.set_resume_speed(1)  # a fresh process has no in-memory speed preference
-	assert_eq(session.run(&"load_campaign", [session.save_path]), Kernel.Result.OK)
+	assert_eq(session.run(&"load_campaign", [save_path()]), Kernel.Result.OK)
 	assert_eq(session.kernel.state.day_resolution.pending_decision, pending)
 	assert_true(session.clock.is_holding("battle_decision"))
 	assert_eq(session.clock.speed, 0)
@@ -190,13 +191,13 @@ func test_ordinary_reinforcement_does_not_repeat_encounter_pause() -> void:
 	var root := _battle_root()
 	session.clock.set_speed(1)
 	root._process(8.0)
-	var battle: Battle = session.kernel.state.battles[0]
+	var battle: Battle = session.kernel.state.battle.battles[0]
 	var code := String(battle.def.units[0])
 	var reinforcement := code + "_fixture_reinforcement"
-	session.fixture(func(s: GameState) -> void: s.army_roster[reinforcement] = session.kernel.state.army_roster[code].clone())
-	session.fixture(func(s: GameState) -> void: Unit.edit_of(s, reinforcement).regiment_code = reinforcement)
+	session.fixture(func(s: GameState) -> void: s.force.put_unit(reinforcement, session.kernel.state.force.army_roster[code].clone()))
+	session.fixture(func(s: GameState) -> void: s.force.unit_to_write(reinforcement).regiment_code = reinforcement)
 	session.fixture(func(s: GameState) -> void: s.regiments[reinforcement] = session.kernel.state.regiments[code].clone() as Regiment)
-	assert_true(session.fixture(func(st: GameState) -> Variant: return BattleContacts.join(session.kernel.data, st, battle.id, reinforcement, "def")))
+	assert_true(session.fixture(func(st: GameState) -> Variant: return BattleContacts._join(session.kernel.data, st, battle.id, reinforcement, "def")))
 	_confirm_encounter()
 	root._process(0.0)
 	assert_eq(session.clock.speed, 1)
@@ -251,8 +252,8 @@ func test_blocked_day_keeps_notifications_across_json_load() -> void:
 	assert_false(root.report_popup().visible, "daily notices wait until completion")
 	assert_gt(session.kernel.state.post.next_missive_id, 0, "the spy reported before encounter interruption")
 	assert_gt(session.kernel.state.land.works_under_way()[0].progress(session.kernel.state.absolute_day()), 0.3)
-	assert_true(session.run(&"save_campaign", [session.save_path, session.clock.resume_speed]))
-	root.load_saved_reign()
+	assert_true(session.run(&"save_campaign", [save_path(), session.clock.resume_speed]))
+	root.load_saved_reign(save_path())
 	var got: Array[String] = []
 	var handler := func(m: Dictionary) -> void: got.append(Words.text(session.kernel.names, m))
 	session.news_published.connect(handler)
@@ -293,10 +294,10 @@ func test_encounter_controller_routes_requests_and_restores_confirmation() -> vo
 	assert_eq(Rows.of(panel.shown_decision), Rows.of(pending))
 	ClockControls.toggle(session.clock)
 	assert_eq(session.clock.speed, 0)
-	assert_true(session.run(&"save_campaign", [session.save_path, session.clock.resume_speed]))
+	assert_true(session.run(&"save_campaign", [save_path(), session.clock.resume_speed]))
 	root.restart_reign()
 	assert_false(panel.visible)
-	root.load_saved_reign()
+	root.load_saved_reign(save_path())
 	assert_true(panel.visible, "load from the title restores the saved encounter")
 	assert_eq(Rows.of(panel.shown_decision), Rows.of(pending))
 	panel.decision_selected.emit(pending.token, "continue")
@@ -332,9 +333,9 @@ func test_encounter_panel_is_request_only_and_restores_after_load() -> void:
 	(standalone.find_child("Continue", true, false) as Button).pressed.emit()
 	assert_signal_emit_count(standalone, "decision_selected", 1)
 	assert_eq(SaveLoad.state_hash(session.kernel.state), before, "panel only requests an acknowledgement")
-	assert_true(session.run(&"save_campaign", [session.save_path, session.clock.resume_speed]))
+	assert_true(session.run(&"save_campaign", [save_path(), session.clock.resume_speed]))
 	root.restart_reign()
-	root.load_saved_reign()
+	root.load_saved_reign(save_path())
 	assert_true(panel.visible, "loaded pending decision reopens the same window")
 	assert_true(session.clock.is_holding("battle_decision"))
 
@@ -545,15 +546,14 @@ func test_pause_menu_save_then_load_resumes_at_court() -> void:
 		session.run(&"apply_event_choice", [session.kernel.state.court.pending_event.choices[0].choice_id])
 	var saved_tick: int = session.kernel.state.tick
 	session.menu_requested.emit()
-	_menu_btn(r, "SaveGame").pressed.emit()
+	await SavesList.save(r)
 	_menu_btn(r, "Restart").pressed.emit()
 	await wait_process_frames(2)
 	assert_null(session.kernel.state)
 	r.current_screen.start_requested.emit()
 	await wait_process_frames(2)
 	session.menu_requested.emit()
-	_menu_btn(r, "LoadGame").pressed.emit()   # the new reign is unsaved: this asks
-	_menu_btn(r, "LoadGame").pressed.emit()
+	await SavesList.go_on_with(r)
 	await wait_process_frames(2)
 	assert_eq(r.state, GameShell.State.COURT, "a clean save resumes at court")
 	assert_eq(session.kernel.state.tick, saved_tick, "the loaded realm keeps its date")
@@ -571,8 +571,8 @@ func test_load_with_pending_event_waits_with_its_presenter() -> void:
 		session.run(&"apply_event_choice", [session.kernel.state.court.pending_event.choices[0].choice_id])
 	session.fixture(func(st: GameState) -> Variant: return session.kernel.engine.events._fire("ev_01", st))
 	session.menu_requested.emit()
-	_menu_btn(r, "SaveGame").pressed.emit()
-	_menu_btn(r, "LoadGame").pressed.emit()
+	await SavesList.save(r)
+	await SavesList.go_on_with(r)
 	await wait_process_frames(2)
 	assert_eq(r.state, GameShell.State.COURT, "the loaded reign waits on the table")
 	assert_not_null(session.kernel.state.court.pending_event, "the event still waits")
@@ -935,7 +935,7 @@ func test_the_status_lines_follow_a_change_of_language() -> void:
 	var title_said := title.text
 	var no_save := Words.say(null, "ui.menu.no_save")
 	TranslationServer.set_locale("en")
-	r._on_menu_save()   # no reign to save
+	r.open_saves_to_save()   # no reign to save
 	var pause := r.pause_menu().find_child("Status", true, false) as Label
 	TranslationServer.set_locale("zh")
 	var pause_said := pause.text

@@ -90,7 +90,7 @@ static func part_of(repo: DataRepository, state: GameState, id: String) -> Array
 
 
 ## A manor's yield of `key` (tax, civil, strategic). The tax thread asks
-## Intel by the fact key a spy files it under ("tax", SpySystem.report), so
+## Intel by the fact key a spy files it under ("tax", SpySystem._report), so
 ## a report's estimate reaches it; the goods keep "gold" (no report carries
 ## them yet). It is what the realm gets of it (HeldLand.gives_the_realm): a manor a foe holds has no thread. A house's dues have their own thread (LedgerFlows.dues).
 static func yields(repo: DataRepository, state: GameState, id: String, key: String,
@@ -100,7 +100,8 @@ static func yields(repo: DataRepository, state: GameState, id: String, key: Stri
 		var cell := int(rest(id))
 		if MapManors.foe_town_of(repo, state, cell) != "":
 			return []
-		return [LedgerLink.Reading.between(id, "type:" + to_t, HeldLand.gives_the_realm(repo, state, cell).of(key), fact, manor_subj(repo, cell))]
+		return [LedgerLink.Reading.between(id, "type:" + to_t, HeldLand.gives_the_realm(repo, state, cell).of(key), fact, manor_subj(repo, cell)) \
+			.of_goods(GoodsFigure.pool_of(key))]
 	return []
 
 
@@ -138,7 +139,7 @@ static func holds(repo: DataRepository, state: GameState, id: String) -> Array[L
 ## House membership is indexed once per read, retaining sorted character ids.
 static func member(state: GameState, id: String) -> Array[LedgerLink.Reading]:
 	if id.begins_with("character:"):
-		var c: Character = state.characters.get(rest(id))
+		var c: Character = state.people.characters.get(rest(id))
 		if c == null or c.family_name == "":
 			return []
 		return [LedgerLink.Reading.tie(id, "house:" + c.family_name)]
@@ -146,10 +147,10 @@ static func member(state: GameState, id: String) -> Array[LedgerLink.Reading]:
 		var out: Array[LedgerLink.Reading] = []
 		var families := LedgerResolvers.memo_bucket("family_members") if LedgerResolvers.memo_active() else {}
 		if families.is_empty():
-			var ids: Array = state.characters.keys()
+			var ids: Array = state.people.characters.keys()
 			ids.sort()
 			for cid: String in ids:
-				var family := (state.characters[cid] as Character).family_name
+				var family := (state.people.characters[cid] as Character).family_name
 				(families.get_or_add(family, []) as Array).append(cid)
 		for cid: String in families.get(rest(id), []):
 			out.append(LedgerLink.Reading.tie("character:" + cid, id))
@@ -160,12 +161,12 @@ static func member(state: GameState, id: String) -> Array[LedgerLink.Reading]:
 static func sits(state: GameState, id: String) -> Array[LedgerLink.Reading]:
 	if id.begins_with("character:"):
 		var out: Array[LedgerLink.Reading] = []
-		for seat: String in state.council:
-			if String(state.council[seat]) == rest(id):
+		for seat: String in state.people.council:
+			if String(state.people.council[seat]) == rest(id):
 				out.append(LedgerLink.Reading.tie(id, "seat:" + seat))
 		return out
 	if id.begins_with("seat:"):
-		var cid := String(state.council.get(rest(id), ""))
+		var cid := String(state.people.council.get(rest(id), ""))
 		if cid == "":
 			return []
 		return [LedgerLink.Reading.tie("character:" + cid, id)]
@@ -211,7 +212,7 @@ static func _aim_province(repo: DataRepository, state: GameState, c: Courier) ->
 
 static func couriers(repo: DataRepository, state: GameState, id: String, spy: bool) -> Array[LedgerLink.Reading]:
 	var out: Array[LedgerLink.Reading] = []
-	for c in state.post.couriers:
+	for c in CourierSystem.riders(state):
 		# a decree riding to a province or a camp carries no orders to a regiment
 		if c.is_spy() != spy or c.place_bound():
 			continue
@@ -227,8 +228,9 @@ static func couriers(repo: DataRepository, state: GameState, id: String, spy: bo
 static func describes(state: GameState, id: String, link_id: String) -> Array[LedgerLink.Reading]:
 	var kind: int = LedgerResolvers.REPORT_KINDS.get(link_id, -1)
 	var out: Array[LedgerLink.Reading] = []
-	for i in range(state.post.missives.size() - 1, -1, -1):  # newest first
-		var m := state.post.missives[i]
+	var letters := MissiveLog.letters(state)
+	for i in range(letters.size() - 1, -1, -1):  # newest first
+		var m := letters[i]
 		if m.subject.kind != kind:
 			continue
 		var rid := "report:%d" % m.id

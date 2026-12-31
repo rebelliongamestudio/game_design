@@ -37,7 +37,7 @@ func test_a_siege_to_be_ordered() -> void:
 	for town: String in siege.repo.burgs:
 		if sieges.can_besiege(town) != ArmySieges.can_besiege(siege.repo, siege.state, player, town):
 			wrong.append(town)
-		elif sieges.can_besiege(town) and not ArmyTasks.known_town(siege.repo, siege.state, town) \
+		elif sieges.can_besiege(town) and not ArmyTasks._known_town(siege.repo, siege.state, town) \
 				and sieges.refusal([siege.near], town) != ArmySieges.unknown_refusal(siege.repo, siege.state, town):
 			wrong.append(town)
 	assert_eq(wrong, [] as Array[String])

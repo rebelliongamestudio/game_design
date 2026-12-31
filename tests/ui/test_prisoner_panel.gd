@@ -158,7 +158,7 @@ func test_the_result_names_what_the_king_staked() -> void:
 	var old_data: DataRepository = session.kernel.data
 	session.use_data(SuiteData.repo())
 	session.run(&"adopt_state", [SuiteData.campaign(session.kernel.data, 91)])
-	var id: String = session.kernel.state.characters.keys()[0]
+	var id: String = session.kernel.state.people.characters.keys()[0]
 	result.stakes.assign([Rows.fill(BattleView.Stake.new(), {"kind": "duel_lost", "man": id, "enemy": id, "fate": "captured"}),
 		Rows.fill(BattleView.Stake.new(), {"kind": "banner_lost", "moved": [Msg.make("battle.moved.legitimacy", {"delta_signed": -6}),
 			Msg.make("battle.moved.councillors", {"n": 8, "delta_signed": -3})]})])
@@ -178,15 +178,15 @@ func test_read_only_dossier_keeps_character_identity_and_game_state() -> void:
 	var old_data: DataRepository = session.kernel.data
 	session.use_data(SuiteData.repo())
 	session.run(&"adopt_state", [SuiteData.campaign(session.kernel.data, 91)])
-	var id: String = session.kernel.state.characters.keys()[0]
-	var original: Character = session.kernel.state.characters[id]
+	var id: String = session.kernel.state.people.characters.keys()[0]
+	var original: Character = session.kernel.state.people.characters[id]
 	var before := JSON.stringify(session.kernel.state.to_dict())
 	var panel: Control = load("res://scenes/panels/character_dossier.tscn").instantiate()
 	add_child_autofree(panel)
 	panel.show_character(id)
 	assert_eq(panel.inspected_id, id)
 	assert_eq(panel.get_node("%MinisterName").text, original.display_name)
-	assert_same(session.kernel.state.characters[id], original)
+	assert_same(session.kernel.state.people.characters[id], original)
 	assert_eq(JSON.stringify(session.kernel.state.to_dict()), before, "Reading a captive's dossier cannot travel, speak or mutate the campaign")
 	assert_false(panel.get_node("%TalkRow").visible)
 	session.run(&"adopt_state", [old_state])
@@ -236,16 +236,16 @@ func test_host_bars_and_summary_use_only_received_remote_readings() -> void:
 	var old_state: GameState = session.kernel.state
 	session.use_data(SuiteData.no_clearance(SuiteData.open_country(SuiteData.repo())))
 	session.run(&"adopt_state", [preload("res://tests/fixtures/battle_scenario.gd").contact(session.kernel.data, 10)])
-	session.fixture(func(st: GameState) -> void: BattleContacts.detect_contacts(session.kernel.data, st))
-	var code := String(session.kernel.state.battles[0].def.units[0])
+	session.fixture(func(st: GameState) -> void: BattleContacts._detect_contacts(session.kernel.data, st))
+	var code := String(session.kernel.state.battle.battles[0].def.units[0])
 	session.fixture(func(st: GameState) -> void:
 		var record := BattleRecord.new()
-		record.battle_id = st.battles[0].id
+		record.battle_id = st.battle.battles[0].id
 		var one := BattleRecord.Participant.new()
 		one.code = code
 		record.participants.append(one)
-		st.battle_records.append(record)
-		st.battles.clear())
+		st.battle.add_record(record)
+		Battle.take_off(st, Battle.ids(st)))
 	var strength_path := "military.kingdoms.%s.strength" % session.kernel.data.resolve_realm("player_realm")
 	session.kernel.data.world_schema.append(SuiteData.filled(WorldField.new(), {"path": strength_path, "type": "int"}))
 	session.kernel.data.derived_cache.drop(&"world_field")
@@ -256,21 +256,21 @@ func test_host_bars_and_summary_use_only_received_remote_readings() -> void:
 	assert_string_contains(panel.get_node("Scroll/Body/Summary").text.to_lower(), "unknown")
 	var unknown: Array = panel.regiments_chart().rows.filter(func(row: BarChart.Row) -> bool: return row.text.to_lower().contains("unknown"))
 	assert_eq(unknown.size(), 1)
-	session.fixture(func(s: GameState) -> void: s.battle_reports = [KingReport.from_dict({"unit_readings": {code: {"fit": 321, "wounded": 12, "morale": 70, "supplies": 89, "day": 8}}})])
+	session.fixture(func(s: GameState) -> void: s.letters.battle_reports = [KingReport.from_dict({"unit_readings": {code: {"fit": 321, "wounded": 12, "morale": 70, "supplies": 89, "day": 8}}})])
 	panel.refresh()
 	var arms := _shown(panel.arms_chart())
 	var regs := _shown(panel.regiments_chart())
 	var summary: String = panel.get_node("Scroll/Body/Summary").text
-	for cohort_id: String in session.kernel.state.military_rosters[code].cohort_ids:
-		session.fixture(func(s: GameState) -> void: (StateRecord.edit(s.military_cohorts, cohort_id) as MilitaryCohort).fit = 1)
-		session.fixture(func(s: GameState) -> void: (StateRecord.edit(s.military_cohorts, cohort_id) as MilitaryCohort).wounded = 0)
+	for cohort_id: String in session.kernel.state.force.military_rosters[code].cohort_ids:
+		session.fixture(func(s: GameState) -> void: s.force.cohort_to_write(cohort_id).fit = 1)
+		session.fixture(func(s: GameState) -> void: s.force.cohort_to_write(cohort_id).wounded = 0)
 	session.fixture(func(s: GameState) -> void: Regiment.edit_of(s, code).supplies = 1)
 	panel.refresh()
 	assert_eq(_shown(panel.arms_chart()), arms)
 	assert_eq(_shown(panel.regiments_chart()), regs)
 	assert_eq(panel.get_node("Scroll/Body/Summary").text, summary)
 	assert_string_contains(summary, "strength awaiting a report")
-	session.fixture(func(s: GameState) -> void: s.battle_records.clear())
+	session.fixture(func(s: GameState) -> void: s.battle.battle_records.clear(); s.battle.touch())
 	panel.refresh()
 	assert_string_contains(panel.get_node("Scroll/Body/Summary").text, "; strength ")
 	assert_false(panel.get_node("Scroll/Body/Summary").text.contains("awaiting a report"))

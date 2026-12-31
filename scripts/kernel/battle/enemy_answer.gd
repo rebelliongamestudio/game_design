@@ -10,8 +10,8 @@ extends RefCounted
 ## A storm of a town, a truce and the way home are not asked about.
 
 ## The modes in which a host answers.
-const ANSWERING := EnemyHost.TARGETING + [EnemyHost.MODE_ASSEMBLE]
-const TOWN_MODES := [EnemyHost.MODE_DEPLOYING, EnemyHost.MODE_SIEGE, EnemyHost.MODE_HOLD]
+const __ANSWERING := EnemyHost.TARGETING + [EnemyHost.MODE_ASSEMBLE]
+const __TOWN_MODES := [EnemyHost.MODE_DEPLOYING, EnemyHost.MODE_SIEGE, EnemyHost.MODE_HOLD]
 
 
 ## The day's look at every field battle a host has a column in, before the hosts march: a side that
@@ -19,14 +19,14 @@ const TOWN_MODES := [EnemyHost.MODE_DEPLOYING, EnemyHost.MODE_SIEGE, EnemyHost.M
 ## held till now. Nobody is ordered off before the envoys have had their day (BattleParley), nor one
 ## the king struck at once before the first round.
 static func look(repo: DataRepository, state: GameState) -> void:
-	for battle: Battle in state.battles:
+	for battle: Battle in state.battle.battles:
 		var side := __side_asking(repo, state, battle)
 		if side == "":
 			continue
-		var takes := takes_fight(repo, state, battle, side)
+		var takes := _takes_fight(repo, state, battle, side)
 		if takes and __holds_by_doctrine(battle, side):
 			__order(state, battle, side, "attack", "battle.reason.doctrine")
-		elif not takes and __talked(repo, state, battle) and not BattleKingsRite.struck(state, battle):
+		elif not takes and __talked(repo, state, battle) and not BattleKingsRite._struck(state, battle):
 			__order(state, battle, side, "retreat", "battle.reason.host_draws_off")
 
 
@@ -35,13 +35,13 @@ static func look(repo: DataRepository, state: GameState) -> void:
 ## round, those who met him). To go costs him men (BattlePursuit), so he asks for that much less than
 ## his doctrine's odds. No unit seen is no fight.
 ## At a town his whole host is before the walls, and he weighs all of it.
-static func takes_fight(repo: DataRepository, state: GameState, battle: Battle, side: String) -> bool:
+static func _takes_fight(repo: DataRepository, state: GameState, battle: Battle, side: String) -> bool:
 	var host := __hosts(state, battle, side)[0]
 	var foes := __seen_foes(repo, state, battle, side, host)
 	var columns := ArmySystem.live_regiments(repo, state, host) if battle.town != "" \
 		else __standing(repo, state, battle, side) + __callable(repo, state, battle, side, {})
 	@warning_ignore("integer_division")
-	var price := BattlePursuit.price_permille(repo, state, battle, side) * int(repo.bal("ai_leave_price_permille")) / 1000
+	var price := BattlePursuit._price_permille(repo, state, battle, side) * int(repo.bal("ai_leave_price_permille")) / 1000
 	return not foes.is_empty() and engages(repo, state, host, columns, foes, price)
 
 
@@ -49,7 +49,7 @@ static func takes_fight(repo: DataRepository, state: GameState, battle: Battle, 
 ## odds (BattleRounds.odds_permille of their side_power attacking against the others'
 ## defending, each against the other's height) at least the doctrine's
 ## engage_odds_permille. Nothing seen is a fight it takes; without a column it
-## takes none. takes_fight says which columns and which regiments count. `price`: what not to fight would cost
+## takes none. _takes_fight says which columns and which regiments count. `price`: what not to fight would cost
 ## it, per mille of its men; it asks for so much less.
 static func engages(repo: DataRepository, state: GameState, host_code: String, columns: Array, seen_player_codes: Array,
 		price := 0) -> bool:
@@ -64,9 +64,9 @@ static func engages(repo: DataRepository, state: GameState, host_code: String, c
 ## The columns of `host` called to a fight today, each with the place it marches for.
 static func called(repo: DataRepository, state: GameState, host: String) -> Dictionary[String, Vector2i]:
 	var all: Dictionary[String, Vector2i] = {}
-	for battle: Battle in state.battles:
+	for battle: Battle in state.battle.battles:
 		var side := __side_asking(repo, state, battle)
-		if side == "" or not takes_fight(repo, state, battle, side):
+		if side == "" or not _takes_fight(repo, state, battle, side):
 			continue
 		for code: String in __callable(repo, state, battle, side, all):
 			all[code] = battle.at()
@@ -80,7 +80,7 @@ static func called(repo: DataRepository, state: GameState, host: String) -> Dict
 ## Whether `code` is on its way to a field battle: it marches for the place of one.
 static func on_its_way(state: GameState, code: String) -> bool:
 	var column: Regiment = state.foes[code]
-	return column.order == ArmySystem.ORDER_MARCH and state.battles.any(func(battle: Battle) -> bool:
+	return column.order == ArmySystem.ORDER_MARCH and state.battle.battles.any(func(battle: Battle) -> bool:
 		return battle.town == "" and battle.at() == Vector2i(column.dest_x_m, column.dest_y_m))
 
 
@@ -153,7 +153,7 @@ static func __side_asking(repo: DataRepository, state: GameState, battle: Battle
 	for side: String in Battle.SIDES:
 		var hosts := __hosts(state, battle, side)
 		if not hosts.is_empty():
-			var at_work := hosts.all(func(host: String) -> bool: return state.force.hosts.has(host) and EnemyHost.of(state, host).mode in ANSWERING)
+			var at_work := hosts.all(func(host: String) -> bool: return state.force.hosts.has(host) and EnemyHost.of(state, host).mode in __ANSWERING)
 			return side if at_work and not __seen_foes(repo, state, battle, side, hosts[0]).is_empty() else ""
 	return ""
 
@@ -219,7 +219,7 @@ static func spared(repo: DataRepository, state: GameState, host: String) -> Arra
 		return Battle.of(state, code) == null and tie.disengaging == 0 and tie.let_go.is_empty() \
 			and tie.let_go_until < 0 and Units.can_fight(repo, state, code) and not MilitaryQuality.worn(repo, state, code))
 	var record := EnemyHost.of(state, host)
-	if record == null or not record.mode in TOWN_MODES or record.target_id == "":
+	if record == null or not record.mode in __TOWN_MODES or record.target_id == "":
 		return free
 	var stay := keepers(repo, state, host, record.target_id, free)
 	return free.filter(func(code: String) -> bool: return not code in stay)
@@ -238,7 +238,7 @@ static func __in_time(repo: DataRepository, state: GameState, code: String, plac
 static func __talked(repo: DataRepository, state: GameState, battle: Battle) -> bool:
 	if not BattleDeployment.standoff_on(repo, battle) or battle.ground.joined_day >= 0:
 		return true
-	var day := BattleDeployment.drawn_up_day(repo, battle)
+	var day := BattleDeployment._drawn_up_day(repo, battle)
 	return day >= 0 and state.absolute_day() > day
 
 

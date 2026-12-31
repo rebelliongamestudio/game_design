@@ -12,7 +12,7 @@ var anims: Array = []
 ## The figures under `node`, in order, taken at build (before any glow quad is a child).
 var figs: Array = []
 ## Each figure's place in the model's own frame, Vector3 (x right, z to the rear): the crowd's, or `drawn_up` the
-## ranks' of a regiment before a besieged town (Map3DFormation.draw_up, which gives `extent` and `half_w_m` anew too).
+## ranks' of a regiment before a besieged town or on guard (Map3DFormation.draw_up, which gives `extent` and `half_w_m` anew too).
 var slots: Array = []
 ## Its figure's army_models.tres / army_art.csv key (Map3DFormation.figure_of).
 var model := ""
@@ -27,6 +27,9 @@ var figure_extent := Vector2.ZERO  ## one figure's half extents
 var pitch := Vector2.ZERO  ## one figure's room, across and back
 var crowd_pitch := Vector2.ZERO  ## the same in a crowd (Map3DFormation.crowd)
 var drawn_up := false
+var on_guard := false  ## and its men stand in those ranks as guard_ranks.csv has it (Map3DUnitGuard)
+var turns := PackedFloat32Array()  ## `on_guard`: the yaw each place looks off the piece's, radians; else empty
+var kneels: Array[bool] = []  ## `on_guard`: whether each place kneels; else empty
 var size := 1.0  ## army_art.csv size
 var statures: Array = []  ## an exact-pace arm's: each man's height share (Map3DMarchLag.stature), float
 var stride_m := 0.0  ## the model metres one MARCH loop walks
@@ -43,6 +46,11 @@ var phase_map := PackedFloat64Array()  ## Map3DMarchPhase
 ## A battle group's figure: its model's own height, before `height_m` is its bounds'.
 var reference_height_m := 0.0
 var bounds_model := AABB()  ## a battle group's figure: its meshes' box (Map3DBattleGroups.model_bounds)
+
+
+## The yaw the man at place `slot` looks off the piece's.
+func turn_of(slot: int) -> float:
+	return turns[slot] if on_guard else 0.0
 
 
 ## The model metres one loop of the clip it steps with in a battle walks.

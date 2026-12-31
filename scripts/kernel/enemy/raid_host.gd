@@ -1,7 +1,7 @@
 class_name RaidHost
 extends RefCounted
 ## A host that makes war on the crown: a row of the pack's military/raid_hosts.csv, which the raider
-## realm raises, or the rebels', made from GameState.revolt (EnemyHost.row_of).
+## realm raises, or the rebels', made from RealmData.revolt (EnemyHost.row_of).
 
 ## The roles (role).
 const ROLE_MAIN := "main"
@@ -20,6 +20,7 @@ var start_px := Vector2.ZERO        ## its camp, in pack px
 var stays_if_flag := ""             ## the story's flag that keeps it home, "" for none
 
 
+## The host of one row of the pack's raid_hosts.csv.
 static func of(line: CsvLine) -> RaidHost:
 	var out := RaidHost.new()
 	out.host_code = line.text("host_code")

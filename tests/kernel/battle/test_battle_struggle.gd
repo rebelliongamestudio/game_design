@@ -42,8 +42,8 @@ func test_only_the_first_contact_of_a_struggle_stops_the_clock() -> void:
 	var engine := TickEngine.new(repo)
 	var stopped := __stops(engine)
 	assert_eq(stopped.size(), 1)
-	assert_eq(state.battles.size(), 2, "both are fought")
-	for battle: Battle in state.battles:
+	assert_eq(state.battle.battles.size(), 2, "both are fought")
+	for battle: Battle in state.battle.battles:
 		assert_eq(battle.conduct.quiet, not battle.id in stopped, "its result waits as a letter")
 
 
@@ -62,7 +62,7 @@ func test_bad_odds_stop_it_again() -> void:
 func test_a_battle_that_made_no_stop_is_told_the_same_day() -> void:
 	__two(20000)
 	var stopped := __stops(TickEngine.new(repo))
-	var silent := state.battles.filter(func(b: Battle) -> bool: return not b.id in stopped)[0] as Battle
+	var silent := state.battle.battles.filter(func(b: Battle) -> bool: return not b.id in stopped)[0] as Battle
 	var crown := repo.resolve_realm("player_realm")
 	var sites: Array = BattlePresentation.map_snapshot(repo, state, crown).fields.map(func(s: BattleMapView.Site) -> int: return s.id)
 	assert_has(sites, silent.id)
@@ -74,10 +74,10 @@ func test_a_battle_that_made_no_stop_is_told_the_same_day() -> void:
 
 func test_a_struggle_ends_with_time_and_with_another_foe() -> void:
 	__two(20000)
-	BattleContacts.detect_contacts(repo, state)
-	var later := state.battles[-1]
-	var first := state.battles[0]
-	state.battles.erase(first)
+	BattleContacts._detect_contacts(repo, state)
+	var later := state.battle.battles[-1]
+	var first := state.battle.battles[0]
+	Battle.take_off(state, [first.id])
 	var record := BattleRecord.new()
 	record.battle_id = first.id
 	record.place_x_m = first.at().x
@@ -87,7 +87,7 @@ func test_a_struggle_ends_with_time_and_with_another_foe() -> void:
 		var one := BattleRecord.Participant.new()
 		one.read(unit.to_dict())
 		record.participants.append(one)
-	state.battle_records.append(record)
+	state.battle.add_record(record)
 	assert_false(BattleStruggle.stops_the_clock(repo, state, later, 500), "it goes on")
 	record.end_day -= 1
 	assert_true(BattleStruggle.stops_the_clock(repo, state, later, 500), "it was over")
@@ -99,21 +99,21 @@ func test_a_struggle_ends_with_time_and_with_another_foe() -> void:
 
 func test_a_second_battle_at_one_place_is_numbered() -> void:
 	__two(20000)
-	BattleContacts.detect_contacts(repo, state)
-	var first := state.battles[0]
-	var later := state.battles[-1]
+	BattleContacts._detect_contacts(repo, state)
+	var first := state.battle.battles[0]
+	var later := state.battle.battles[-1]
 	assert_eq(BattleStruggle.name_of(repo, state, first), MapManors.field_label(repo, state, "", first.at()))
 	later.spot = Battle.Spot.new(first.at())
 	var place: Variant = MapManors.field_label(repo, state, "", later.at())
 	assert_eq(BattleStruggle.name_of(repo, state, later), Msg.make("battle.name.again", {"place": place, "nth": 2}))
-	assert_eq(BattleReport.snapshot(repo, state, later.id).place, BattleStruggle.name_of(repo, state, later), "its report keeps the name")
+	assert_eq(BattleReport._close_book(repo, state, later.id).place, BattleStruggle.name_of(repo, state, later), "its report keeps the name")
 
 
 ## The foe counts for the men he is seen to have.
 func test_the_odds_are_the_commanders_own() -> void:
 	__two(20000)
-	BattleContacts.detect_contacts(repo, state)
-	var battle := state.battles[0]
+	BattleContacts._detect_contacts(repo, state)
+	var battle := state.battle.battles[0]
 	var odds := BattleStruggle.crown_odds(repo, state, battle)
 	assert_between(odds, 1, 999)
 	var foe := battle.att.units.filter(func(code: String) -> bool: return Units.is_foe(state, code)) \

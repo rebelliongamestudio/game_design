@@ -60,21 +60,21 @@ static func standing(state: GameState) -> Array[String]:
 	return out
 
 
-## Why `town` cannot be walled today, or Msg.ok(); its price is the order's to ask.
-static func refusal(repo: DataRepository, state: GameState, town: String) -> Dictionary:
+## Why `town` cannot be walled today, or Msg.ok(); its price is the order's to ask. `besieged`: the towns under siege.
+static func refusal(repo: DataRepository, state: GameState, town: String, besieged: Array[String]) -> Dictionary:
 	if not __is_ours(repo, state, town):
 		return Msg.make("order.refused.not_realm_town")
 	if in_building(state, town) != null:
 		return Msg.make("order.refused.wall_in_building", {"town": town, "days": in_building(state, town).days_left()})
 	if is_fortified(repo, state, town):
 		return Msg.make("order.refused.town_walled", {"town": town})
-	if Siege.at_town(state, town) != null:
+	if town in besieged:
 		return Msg.make("order.refused.wall_besieged", {"town": town})
 	return Msg.ok()
 
 
 ## The town that can be walled today and lies nearest to one of the raider realm's, "" for none.
-static func most_exposed(repo: DataRepository, state: GameState) -> String:
+static func most_exposed(repo: DataRepository, state: GameState, besieged: Array[String]) -> String:
 	var raider := repo.resolve_realm("raider_realm")
 	var theirs := repo.burgs.keys().filter(func(town: String) -> bool: return MapOwnership.town_holder(repo, state, town) == raider)
 	var nearest := ""
@@ -82,7 +82,7 @@ static func most_exposed(repo: DataRepository, state: GameState) -> String:
 	var towns := repo.burgs.keys()
 	towns.sort()
 	for town: String in towns:
-		if not Msg.is_ok(refusal(repo, state, town)):
+		if not Msg.is_ok(refusal(repo, state, town, besieged)):
 			continue
 		for other: String in theirs:
 			var far := repo.burgs[town].at.distance_squared_to(repo.burgs[other].at)
@@ -122,11 +122,11 @@ static func begin(repo: DataRepository, state: GameState, town: String) -> void:
 	state.land.begin_wall(TownWall.new(town, state.absolute_day(), days_of_work(repo, state)))
 
 
-## One day's work on every wall in building. Returns the towns whose wall stands with it, in code order.
-static func work_day(repo: DataRepository, state: GameState) -> Array[String]:
+## One day's work on every wall in building, but round a town that is `besieged`. Returns the towns whose wall stands with it, in code order.
+static func work_day(repo: DataRepository, state: GameState, besieged: Array[String]) -> Array[String]:
 	var towns: Array[String] = []
 	for wall in state.land.walls():
-		if not wall.stands() and __is_ours(repo, state, wall.town) and Siege.at_town(state, wall.town) == null:
+		if not wall.stands() and __is_ours(repo, state, wall.town) and not wall.town in besieged:
 			towns.append(wall.town)
 	towns.sort()
 	return towns.filter(func(town: String) -> bool: return state.land.wall_to_write(town).work(state.absolute_day()))

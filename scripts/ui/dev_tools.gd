@@ -1,6 +1,6 @@
 class_name DevTools
 extends PanelContainer
-## The tool panel beside the pause menu, only while DEV MODE is on: run on to a month, give the treasury
+## The tool panel on the right of the pause menu (DevNumbersPanel is on its left), only while DEV MODE is on: run on to a month, give the treasury
 ## gold, open a story event. Each is an order of the kernel's (DevOrders); the panel only sends it.
 
 ## A story's event was opened: whoever shows the menu puts it away and lets the event be heard.

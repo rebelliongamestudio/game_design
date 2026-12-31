@@ -24,7 +24,7 @@ func before_each() -> void:
 		siege.town = town
 		siege.hosts = [main]
 		siege.opened_day = s.absolute_day()
-		s.sieges["s0"] = siege)
+		s.siege.put("s0", siege))
 
 
 func __open(event_id: String) -> ConversationScene:
@@ -38,7 +38,7 @@ func __open(event_id: String) -> ConversationScene:
 
 
 func __prepared(event_id: String) -> ConversationBeats.OfMinister:
-	return ConversationBeats.prepared(PendingEvent.of(event_id), session.kernel)
+	return ConversationBeats.prepared(PendingEvent._of(event_id), session.kernel)
 
 
 func test_the_marshal_says_it_behind_the_scene_and_it_is_read_from_the_top() -> void:
@@ -54,7 +54,7 @@ func test_the_marshal_says_it_behind_the_scene_and_it_is_read_from_the_top() -> 
 func test_no_other_event_has_it() -> void:
 	assert_null(__prepared("war_03w"))
 	assert_null(__prepared("ev_01"))
-	assert_eq(__prepared("war_04t").speaker, session.kernel.state.council["marshal"])
+	assert_eq(__prepared("war_04t").speaker, session.kernel.state.people.council["marshal"])
 
 
 func test_a_king_who_prepared_nothing_hears_the_scene_alone() -> void:
@@ -63,8 +63,8 @@ func test_a_king_who_prepared_nothing_hears_the_scene_alone() -> void:
 
 
 func test_without_a_marshal_whoever_speaks_for_his_chair_says_it() -> void:
-	session.fixture(func(s: GameState) -> void: s.council.erase("marshal"))
+	session.fixture(func(s: GameState) -> void: s.people.empty_seat("marshal"))
 	var who := __prepared("war_04t").speaker
-	assert_has(session.kernel.state.council.values(), who)
-	session.fixture(func(s: GameState) -> void: s.council.clear())
+	assert_has(session.kernel.state.people.council.values(), who)
+	session.fixture(func(s: GameState) -> void: s.people.touch(); s.people.council.clear())
 	assert_null(__prepared("war_04t"), "nobody is there to say it")

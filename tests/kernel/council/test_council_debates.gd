@@ -16,8 +16,8 @@ var actions: ActionSystem
 func before_each() -> void:
 	data = SuiteData.repo()
 	state = SuiteData.campaign(data, 42)
-	state.metrics["treasury"] = 10000.0
-	state.metrics["strategic"] = 10000.0
+	state.realm.treasury = 10000.0
+	state.realm.strategic = 10000.0
 	actions = ActionSystem.new(data)
 
 
@@ -33,11 +33,11 @@ func _why_not(side: Variant) -> String:
 
 
 func _opinion(who: String) -> int:
-	return state.characters[who].opinion
+	return state.people.characters[who].opinion
 
 
 func _said(who: String) -> String:
-	return Msg.key_of(state.characters[who].opinion_log[-1].reason)
+	return Msg.key_of(state.people.characters[who].opinion_log[-1].reason)
 
 
 ## A month's turn, as the debate sees it (TickEngine).
@@ -72,7 +72,7 @@ func test_an_answer_in_council_is_argued_over_too() -> void:
 	for row in data.event_choices_all():
 		if row.leaning["militarism"] >= data.bal("debate_weight") and absf(row.leaning["centralism"]) + absf(row.leaning["orthodoxy"]) \
 				+ absf(row.leaning["tax_incidence"]) == 0.0 and row.requires == "":
-			state.court.open_event(PendingEvent.of(row.event_id))
+			state.court.open_event(PendingEvent._of(row.event_id))
 			state.court.pending_event.offer(row.choice_id)
 			var resting := state.copy()
 			resting.orders.rest(CouncilDebates.RULE, resting.tick + 1)
@@ -86,10 +86,10 @@ func test_an_answer_in_council_is_argued_over_too() -> void:
 
 func test_a_trifle_or_a_calm_council_brings_no_debate() -> void:
 	var drift: Array[Change.OfOpinion] = [Change.OfOpinion.new(MARSHAL, 6, "x"), Change.OfOpinion.new(STEWARD, -2, "x")]
-	assert_not_null(CouncilDebates.clash(data, state, {"militarism": data.bal("debate_weight")}, drift))
-	assert_null(CouncilDebates.clash(data, state, {"militarism": data.bal("debate_weight") - 1.0}, drift))
-	state.characters[STEWARD].attributes["temper"] = int(data.bal("debate_temper")) - 1
-	assert_null(CouncilDebates.clash(data, state, {"militarism": data.bal("debate_weight")}, drift))
+	assert_not_null(CouncilDebates._clash(data, state, {"militarism": data.bal("debate_weight")}, drift))
+	assert_null(CouncilDebates._clash(data, state, {"militarism": data.bal("debate_weight") - 1.0}, drift))
+	Character.edit_of(state, STEWARD).attributes["temper"] = int(data.bal("debate_temper")) - 1
+	assert_null(CouncilDebates._clash(data, state, {"militarism": data.bal("debate_weight")}, drift))
 
 
 func test_a_ruling_leaves_its_reason_on_both_and_between_them() -> void:
@@ -247,14 +247,14 @@ func test_taking_the_decree_back_rules_the_quarrel_and_sends_a_new_decree_at_its
 	var before := LawSystem.decreed(data, state, "church_policy")
 	_quarrel_over_a_decree()
 	var chaplain := _opinion(CHAPLAIN)
-	var gold := float(state.metrics["treasury"])
+	var gold := state.realm.treasury
 	var decree := LawDecree.id_of(state, "church_policy")
 	var outcome := actions.execute(_withdraw(), state)
 	assert_true(outcome.ok, str(outcome.error))
 	assert_null(state.court.debate)
 	assert_eq(LawSystem.decreed(data, state, "church_policy"), before)
 	assert_eq(LawDecree.id_of(state, "church_policy"), decree + 1, "a new decree, not the old one unsaid")
-	assert_lt(float(state.metrics["treasury"]), gold, "the chancery and the couriers are paid")
+	assert_lt(state.realm.treasury, gold, "the chancery and the couriers are paid")
 	# the church dislikes being managed, but not by the decree its own chaplain asked for
 	assert_eq(_opinion(CHAPLAIN), chaplain + int(data.bal("debate_side_opinion")))
 
@@ -262,7 +262,7 @@ func test_taking_the_decree_back_rules_the_quarrel_and_sends_a_new_decree_at_its
 func test_a_law_decreed_anew_is_no_longer_the_quarrels_to_take_back() -> void:
 	var debate := _quarrel_over_a_decree()
 	state.orders.cooldowns.clear()
-	state.law_cooldown.clear()
+	state.country.law_cooldown.clear()
 	_order("LAW_SET", {"law": "church_policy", "value": "endow"})
 	assert_eq(CouncilDebates.standing(state), debate)
 	assert_eq(CouncilDebates.offers(state, debate.since_day).size(), 3)

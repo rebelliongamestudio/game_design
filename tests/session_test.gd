@@ -22,8 +22,8 @@ extends GutTest
 ##   (SuiteData.campaign);
 ## - every send pumps at once (Session.pump_on_send), so a test reads the
 ##   state right after a click; the queue's own timing: test_game_queue.gd;
-## - the pause menu's Save / Load Game use the run's own directory, never the
-##   player's save.
+## - the pause menu's Save / Load Game use a folder of the session's own in the run's
+##   directory, never the player's saves; `save_path()` is one in it.
 
 ## A model that is there and never answers (give_model).
 class SilentModel:
@@ -39,6 +39,7 @@ class SilentModel:
 
 ## This test file's session.
 var session: Session
+static var __folders := 0
 
 
 func _notification(what: int) -> void:
@@ -50,6 +51,11 @@ func _notification(what: int) -> void:
 		remove_meta(Session.PROVIDES)
 		session.queue_free()
 		session = null
+
+
+## A save of this test's own, for `save_campaign` and `load_campaign`: the first the list would make.
+func save_path() -> String:
+	return session.saves.folder.path_join("reign_1.json")
 
 
 ## A 3D map view of this session's data, fed from the session as a screen feeds
@@ -80,5 +86,6 @@ static func make_session() -> Session:
 	var s := Session.new(data)
 	s.kernel.campaign_maker = SuiteData.campaign
 	s.pump_on_send = true
-	s.save_path = RunDir.dir("suite").path_join("save.json")
+	__folders += 1
+	s.saves = SavedReigns.new(RunDir.dir("saves_%d" % __folders))
 	return s

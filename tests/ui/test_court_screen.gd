@@ -76,13 +76,13 @@ func test_top_bar_refreshes_after_suggestion_executes() -> void:
 			break
 	assert_ne(idx, -1, "in a lean winter the council would buy grain")
 	var gold_before := screen.top_bar().metric_text("treasury")
-	var had: float = session.kernel.state.metrics["treasury"]
+	var had: float = session.kernel.state.realm.treasury
 	var told: String = (screen.suggestion_buttons()[idx] as OfferButton).get_tooltip()
 	screen.suggestion_buttons()[idx].pressed.emit()
 	await wait_process_frames(2)
 	assert_ne(screen.top_bar().metric_text("treasury"), gold_before,
 		"the TopBar's Gold value must refresh after the order executes")
-	var whole := roundi(had - session.kernel.state.metrics["treasury"])
+	var whole := roundi(had - session.kernel.state.realm.treasury)
 	assert_string_contains(told, "Costs %d gold" % whole, "the whole price, told before the click")
 
 ## Hovering a country swaps the left column to its card and restores the

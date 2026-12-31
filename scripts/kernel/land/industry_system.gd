@@ -55,7 +55,7 @@ static func plan(repo: DataRepository, state: GameState) -> Array:
 			var own := int(fed.get(good, 0))
 			var ge := repo.goods_economy_of(good)
 			rows.append({"cell": cell, "code": code, "good": good, "need": need, "own": own,
-				"buy": need - own, "gold": (need - own) * ge.price_gold, "pool": ge.pool})
+				"buy": need - own, "gold": ge.worth_of(need - own), "pool": ge.pool})
 	return rows
 
 ## Whether a building needs goods to work.
@@ -90,13 +90,12 @@ static func own_supply(repo: DataRepository, state: GameState, cell: int) -> Dic
 	return out
 
 ## The month's purchase: building by building in the plan's order, each
-## pays its whole bill out of the lord's pools or none of it; a building
+## pays its whole bill out of the lord's pools, `strategic` and `civil`, or none of it; a building
 ## its pools cannot pay for idles next month. Says anew
 ## which stand idle (Land.set_idle) and returns the tick's lines, one per pool
 ## spent from: [{metric, delta, reason}], whole gold.
-static func settle_month(repo: DataRepository, state: GameState) -> Array[Change.OfMetric]:
-	var left := {"lord_strategic": maxi(int(state.metrics.get("lord_strategic", 0.0)), 0),
-		"lord_civil": maxi(int(state.metrics.get("lord_civil", 0.0)), 0)}
+static func settle_month(repo: DataRepository, state: GameState, strategic: int, civil: int) -> Array[Change.OfMetric]:
+	var left := {"lord_strategic": maxi(strategic, 0), "lord_civil": maxi(civil, 0)}
 	var spent := {"lord_strategic": 0, "lord_civil": 0}
 	# Building bills in plan order (a Dictionary keeps insertion order).
 	var bills: Dictionary = {}

@@ -78,10 +78,7 @@ func _character() -> Character:
 	return session.kernel.people.person(character_id)
 
 func _seat_color() -> Color:
-	var c := _character()
-	if c != null:
-		return SEAT_COLORS.get(c.seat, DEFAULT_SEAT_COLOR)
-	return DEFAULT_SEAT_COLOR
+	return SEAT_COLORS.get(session.kernel.people.seat_of(character_id), DEFAULT_SEAT_COLOR)
 
 func _display_name() -> String:
 	var c := _character()

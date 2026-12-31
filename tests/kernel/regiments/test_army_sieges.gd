@@ -37,7 +37,7 @@ func test_only_a_known_town_of_a_realm_at_war_can_be_besieged() -> void:
 		var holder := MapOwnership.town_holder(repo, siege.state, code)
 		if peaceful == "" and holder != player and holder != "" and not RealmFeuds.new(repo).at_war(player, holder):
 			peaceful = code
-		if unknown == "" and holder == repo.resolve_realm("raider_realm") and not ArmyTasks.known_town(repo, siege.state, code):
+		if unknown == "" and holder == repo.resolve_realm("raider_realm") and not ArmyTasks._known_town(repo, siege.state, code):
 			unknown = code
 	siege.report(peaceful)
 	assert_eq(actions.validate(siege.order(peaceful, [near]), siege.state), Msg.make("order.refused.task_siege_no_enemy", {"town": peaceful}))
@@ -45,9 +45,9 @@ func test_only_a_known_town_of_a_realm_at_war_can_be_besieged() -> void:
 
 
 func test_the_order_is_paid_and_the_regiments_camp_before_the_town() -> void:
-	var before := float(siege.state.metrics["treasury"])
+	var before := siege.state.realm.treasury
 	var task := siege.besiege([near, far])
-	assert_almost_eq(float(siege.state.metrics["treasury"]), before - OrderCost.gold_of(repo, "ARMY_TASK") - 2 * CourierKind.fee_of(repo, CourierKind.ORDINARY), 0.01)
+	assert_almost_eq(siege.state.realm.treasury, before - OrderCost.gold_of(repo, "ARMY_TASK") - 2 * CourierKind.fee_of(repo, CourierKind.ORDINARY), 0.01)
 	siege.day()
 	assert_eq(siege.state.regiments[near].order, ArmySystem.ORDER_MARCH)
 	assert_eq(_phase(task, near), ArmyTask.Member.TRAVELLING)
@@ -65,7 +65,7 @@ func test_the_order_is_paid_and_the_regiments_camp_before_the_town() -> void:
 	assert_eq(_phase(task, far), ArmyTask.Member.BESIEGING)
 	assert_eq(SiegeGround.stationed(repo, siege.state, Siege.of_town(siege.state, town)).size(), 2)
 	assert_gt(siege.record().days, 1, "its days are counted with no host in the field")
-	assert_true(siege.state.battles.is_empty(), "nobody storms without an order")
+	assert_true(siege.state.battle.battles.is_empty(), "nobody storms without an order")
 
 
 func test_a_regiment_halted_behind_a_camp_on_the_road_camps_with_the_others() -> void:
@@ -189,12 +189,12 @@ func test_an_older_order_that_comes_late_is_set_aside() -> void:
 	var late := Courier.new(siege.state.regiments[near].order_id - 1, "", near)
 	var away := Play.town_m(repo, town) + Vector2i(90000, 0)
 	assert_eq(CourierArrivals.deliver_one(repo, siege.state, late, CourierOrder.March.new(away)).type, Delivery.STALE)
-	assert_eq(ArmyTasks.besieging(siege.state, near), town)
+	assert_eq(ArmyTasks._besieging(siege.state, near), town)
 	Regiment.edit_of(siege.state, near).order_id += 10
 	ArmyTasks.issue(repo, siege.state, siege.order(town, [near]).params.merged({"id": task.id}))
 	late = Courier.new(siege.state.regiments[near].order_id - 1, "", near)
 	assert_eq(CourierArrivals.deliver_one(repo, siege.state, late, CourierOrder.AreaWarrant.new(task.id, 2)).type, Delivery.STALE)
-	assert_eq(ArmyTasks.besieging(siege.state, near), "", "the march it obeys was given after the siege")
+	assert_eq(ArmyTasks._besieging(siege.state, near), "", "the march it obeys was given after the siege")
 
 
 func test_a_town_nobody_defends_is_entered_and_held() -> void:
@@ -224,12 +224,12 @@ func test_a_siege_pencilled_on_the_table_is_sealed_as_the_order() -> void:
 	var actions := ActionSystem.new(repo)
 	var review := WarDrafts.review(repo, siege.state, actions)
 	assert_eq(review.lines.map(func(l: WarDrafts.Line) -> Dictionary: return l.refusal), [Msg.ok(), Msg.ok()])
-	var chest := float(siege.state.metrics["treasury"])
+	var chest := siege.state.realm.treasury
 	var sealed := WarDrafts.deploy(repo, siege.state, actions)
 	assert_eq(sealed.refused, {} as Dictionary[String, Dictionary])
-	assert_almost_eq(chest - float(siege.state.metrics["treasury"]), float(review.total), 0.5, "at the price reviewed")
+	assert_almost_eq(chest - siege.state.realm.treasury, float(review.total), 0.5, "at the price reviewed")
 	siege.brought()
-	assert_eq([ArmyTasks.besieging(siege.state, near), ArmyTasks.besieging(siege.state, far)], [town, town])
+	assert_eq([ArmyTasks._besieging(siege.state, near), ArmyTasks._besieging(siege.state, far)], [town, town])
 	siege.until_open()
 	assert_eq(siege.record().units.size(), 2, "both orders are one siege")
 
@@ -256,13 +256,13 @@ func test_a_town_that_becomes_the_crowns_is_besieged_no_more() -> void:
 ## The enemy standing by his town neither stops them on the road to their camps nor meets them there.
 func test_a_town_with_a_garrison_is_shut_in_without_a_battle() -> void:
 	siege.at_a_garrisoned_town()
-	var garrison := TownMilitia.standing_at(repo, siege.state, siege.town, repo.resolve_realm("raider_realm"))
+	var garrison := TownMilitia._standing_at(repo, siege.state, siege.town, repo.resolve_realm("raider_realm"))
 	siege.besiege([near, far])
 	for _i: int in 10:
 		if siege.record() != null:
 			break
 		siege.day()
-		assert_eq(siege.state.battles, [], "the garrison has seen them and is in the field: they pass it by")
+		assert_eq(siege.state.battle.battles, [], "the garrison has seen them and is in the field: they pass it by")
 	var rec := siege.record()
 	assert_not_null(rec, "the first of them reached a camp")
 	if rec == null:
@@ -271,7 +271,7 @@ func test_a_town_with_a_garrison_is_shut_in_without_a_battle() -> void:
 	for _i: int in 5:
 		siege.day()
 	assert_eq(SiegeGround.stationed(repo, siege.state, Siege.of_town(siege.state, siege.town)).size(), 2)
-	assert_eq(siege.state.battles, [])
+	assert_eq(siege.state.battle.battles, [])
 
 
 ## A broken host's way home leads through the camp before the town, day after day: it fights nobody there.
@@ -331,8 +331,8 @@ func test_the_council_judges_a_siege_once_a_month() -> void:
 	var state := siege.state
 	var moved := func() -> int:
 		var lines := 0
-		for seat: String in state.council:
-			lines += state.characters[state.council[seat]].opinion_log.size()
+		for seat: String in state.people.council:
+			lines += state.people.characters[state.people.council[seat]].opinion_log.size()
 		return lines
 	var before: int = moved.call()
 	siege.besiege([near])
@@ -357,10 +357,10 @@ func test_the_besieged_realm_is_an_enemy() -> void:
 	siege.day()
 	assert_eq(ForeignCourts.band(siege.state, raider), "Enemy")
 	assert_eq(ForeignCourts.standing(siege.state, raider), int(repo.bal("standing_host_cross")))
-	var told := siege.state.realms[raider].log.filter(func(e: Change.Entry) -> bool:
+	var told := siege.state.realm.realms[raider].log.filter(func(e: Change.Entry) -> bool:
 		return e.reason == Msg.make("realm.reason.town_besieged", {"town": town}))
 	assert_eq(told.size(), 1, "told once, however long it lasts")
-	siege.state.sieges.clear()
+	siege.state.siege.sieges.clear()
 	assert_true(ForeignCourts.locked(repo, siege.state, raider), "not forgotten the day after")
 
 
@@ -371,7 +371,7 @@ func test_a_besieger_is_not_sent_home_as_idle() -> void:
 	MapOwnership.set_owner(repo, siege.state, repo.province_of_burg(town), own, "a test")
 	siege.state.land.occupy(Occupation.make(town, repo.resolve_realm("raider_realm"), own, "", "", "", siege.state.absolute_day(), {}))
 	var idle := func() -> Array:
-		return IdleRegiments.of(repo, siege.state).map(func(u: ArmyPay.Upkeep) -> String: return u.code)
+		return IdleRegiments._of(repo, siege.state).map(func(u: ArmyPay.Upkeep) -> String: return u.code)
 	assert_has(idle.call(), near)
 	siege.besiege([near])
 	assert_does_not_have(idle.call(), near)

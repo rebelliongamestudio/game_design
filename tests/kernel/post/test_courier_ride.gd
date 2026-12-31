@@ -149,7 +149,7 @@ func test_a_courier_catches_a_column_on_the_march() -> void:
 	ArmyRoute.set_march(repo, s, code, far)
 	CourierSystem.dispatch(repo, s, CourierKind.ORDINARY, code, CourierOrder.new("ARMY_GARRISON"))
 	for day in int(repo.bal("courier_max_days")):  # advance_day's order: the march, then the ride
-		ArmyMarch.march_day(repo, s)
+		ArmyMarch._march_day(repo, s)
 		CourierArrivals.ride_day(repo, s)
 		if s.post.couriers.is_empty():
 			break
@@ -192,7 +192,7 @@ func test_he_is_seen_to_leave_the_capital_once() -> void:
 	assert_eq(ev[0].courier, c.id)
 	assert_true(ev[0].from_capital, "dispatch put him on the capital's spot")
 	var label := Units.label_of(repo, code)
-	assert_eq(Words.text(NameAnswers.of(repo, s), CourierNews.headline(repo, ev[0])), "A courier leaves the capital for %s." % label)
+	assert_eq(Words.text(NameAnswers.of(repo, s), CourierNews._headline(repo, ev[0])), "A courier leaves the capital for %s." % label)
 	assert_eq(CourierSystem.setting_out(repo, s, c.id), [], "said once")
 	assert_eq(c, s.post.couriers[0], "nothing written")
 	assert_false(_types(CourierArrivals.ride_day(repo, s)).has("set_out"), "never at a day's end")
@@ -206,7 +206,7 @@ func test_a_courier_not_from_the_capital_just_rides() -> void:
 	var ev := CourierSystem.setting_out(repo, s, 0)
 	assert_false(ev[0].from_capital)
 	var label := Units.label_of(repo, code)
-	assert_eq(Words.text(NameAnswers.of(repo, s), CourierNews.headline(repo, ev[0])), "A courier rides for %s." % label)
+	assert_eq(Words.text(NameAnswers.of(repo, s), CourierNews._headline(repo, ev[0])), "A courier rides for %s." % label)
 
 
 ## A turn of one who takes orders to the regiment `target`, or a letter elsewhere.
@@ -221,13 +221,13 @@ func _turn(what: String, target: String) -> CourierRide:
 func test_headlines() -> void:
 	var code := _marcher()
 	var label := Units.label_of(repo, code)
-	assert_eq(Words.text(NameAnswers.of_the_tables(repo), CourierNews.headline(repo, _turn("delivered", code))), "Orders delivered to %s." % label)
-	assert_string_contains(Words.text(NameAnswers.of_the_tables(repo), CourierNews.headline(repo, _turn("slow", code))), "snow")
-	assert_string_contains(Words.text(NameAnswers.of_the_tables(repo), CourierNews.headline(repo, _turn("stale", code))), "set aside")
-	assert_string_contains(Words.text(NameAnswers.of_the_tables(repo), CourierNews.headline(repo, _turn("lost", code))), "undelivered")
-	assert_string_contains(Words.text(NameAnswers.of_the_tables(repo), CourierNews.headline(repo, _turn("fuse", code))), "undelivered")
+	assert_eq(Words.text(NameAnswers.of_the_tables(repo), CourierNews._headline(repo, _turn("delivered", code))), "Orders delivered to %s." % label)
+	assert_string_contains(Words.text(NameAnswers.of_the_tables(repo), CourierNews._headline(repo, _turn("slow", code))), "snow")
+	assert_string_contains(Words.text(NameAnswers.of_the_tables(repo), CourierNews._headline(repo, _turn("stale", code))), "set aside")
+	assert_string_contains(Words.text(NameAnswers.of_the_tables(repo), CourierNews._headline(repo, _turn("lost", code))), "undelivered")
+	assert_string_contains(Words.text(NameAnswers.of_the_tables(repo), CourierNews._headline(repo, _turn("fuse", code))), "undelivered")
 	var line := func(type: String, target: String) -> String:
-		return Words.text(NameAnswers.of_the_tables(repo), CourierNews.headline(repo, _turn(type, target)))
+		return Words.text(NameAnswers.of_the_tables(repo), CourierNews._headline(repo, _turn(type, target)))
 	assert_eq(line.call("set_out", ""), "A courier rides for the king.", "a battle report")
 	assert_string_contains(line.call("lapsed", code), "take the seat", "a seat that is gone is all that lapses without a reason")
 	assert_eq(line.call("delivered", Courier.TO_KING), "The letter reaches the king.")
@@ -269,7 +269,7 @@ func test_ride_ahead_on_the_delivery_day_ends_on_the_column() -> void:
 
 ## Where the day now running leaves a regiment, whole metres.
 func _day_ends_at(s: GameState, code: String) -> Vector2i:
-	return ArmyMarch.day_path_of(repo, s, code, MarchGround.of(repo, s)).back()
+	return ArmyMarch._day_path_of(repo, s, code, MarchGround.of(repo, s)).back()
 
 
 ## the courier arrives as the day ENDS, after the columns
@@ -290,7 +290,7 @@ func test_an_order_delivered_today_is_marched_on_from_tomorrow() -> void:
 	assert_eq(_day_ends_at(s, code), at, "the column stands the day its courier rides")
 	assert_true(CourierArrivals.ride_ahead(repo, s, c).ends, "he delivers as that day ends")
 	s.day += 1  # advance_day's order: the calendar, the columns, the couriers
-	ArmyMarch.march_day(repo, s)
+	ArmyMarch._march_day(repo, s)
 	CourierArrivals.ride_day(repo, s)
 	assert_true(s.post.couriers.is_empty(), "delivered at the day's end")
 	assert_eq(ArmyRoute.order_of(repo, s, code), ArmySystem.ORDER_MARCH)
@@ -299,7 +299,7 @@ func test_an_order_delivered_today_is_marched_on_from_tomorrow() -> void:
 	var ahead := _day_ends_at(s, code)
 	assert_ne(ahead, at, "the next day it marches")
 	s.day += 1
-	ArmyMarch.march_day(repo, s)
+	ArmyMarch._march_day(repo, s)
 	CourierArrivals.ride_day(repo, s)
 	assert_eq(MapCoords.pack_to_metres(repo, Units.position_of(repo, s, Units.row(repo, code))), ahead)
 
@@ -425,7 +425,7 @@ func test_the_arrival_day_is_the_ride_and_then_the_march() -> void:
 	var here := Units.position_of(repo, s, reg)
 	var dest := here + Vector2(40.0, 0.0)
 	var ride := CourierSystem.eta_days(repo, s, CourierKind.ORDINARY, code)
-	var march := ArmyRoute.march_days(repo, s, code, 40.0 * float(MapCoords.metres_per_pack_px(repo)))
+	var march := ceili((40.0 * float(MapCoords.metres_per_pack_px(repo))) / float(ArmyRoute.day_march_m(repo, s, code)))
 	assert_gt(march, 0)
 	assert_eq(MarchForecast.arrival_days(repo, s, code, dest),
 		(ride if CourierSystem.carries_orders(reg) else 0) + march)

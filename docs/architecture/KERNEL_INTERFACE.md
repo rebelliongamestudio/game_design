@@ -107,9 +107,10 @@ The `kind` is the name; `args` the parameters in order. "—" is a command that 
 | Letters | `mark_missive_read(id)`, `mark_missives_seen(id := -1)` | — / whether any was unseen |
 | Council | `mark_matters_heard(ids, all := false)` | — ; the ministers `ids`, or with `all` the whole council, have been heard on the month's matters (`state.court.heard_ids`, `heard_all`; a month's close clears them) |
 | | `keep_council_phase(phase)` | whether anything changed; the phase of the council's help the king keeps whatever the month is, `""` to let it follow the months (`CouncilPhase`, `state.court.council_phase_kept`); bookkeeping, not an order |
-| DEV MODE | `dev_run_on(tick)` | an `Answer`; plays whole days until the month turns, events given their first answer and battles the commander's: asked again until `state.tick` is the month wanted (`DevOrders`). Refused, as the two below, while DEV MODE is off |
+| DEV MODE | `dev_run_on(tick)` | an `Answer`; plays whole days until the month turns, events given their first answer and battles the commander's: asked again until `state.tick` is the month wanted (`DevOrders`). Refused, as the three below, while DEV MODE is off |
 | | `dev_gold(gold)` | an `Answer`; the treasury's, with its reason |
 | | `dev_event(event_id)` | an `Answer`; the event stands before the crown whatever its month and trigger, one that waited opens again in its turn |
+| | `dev_set(path, value)` | an `Answer`; the number at the path (`DevNumbers`) is `value` from now on, through the writer that owns it: a realm's, a province's, a house's, a regiment's, a person's, or a law's value in force everywhere. Refused, with nothing changed, for a path that is none of them or a value out of its range |
 | Chapter | `mark_card_seen(card_id)` | whether the player went on from the card (`ChapterCards`) for the first time |
 | Tests, tools | `fixture(edit: Callable)` | what `edit(state)` returned; it runs inside the step. `scripts/` never posts it |
 | | `adopt_state(state)` | — ; begins a reign on a state built elsewhere, as a load would. `scripts/` never posts it |
@@ -155,7 +156,7 @@ not. One that brings something back is a small class that extends it, in its giv
 | `parley`, step `envoys` | the envoys (`BattleEnvoys`); `called` is the enemy's opening: `pay:<gold>`, `truce`, `leave` or `defiance` | `accept`, `offer:<term>`, `refuse` |
 | `parley`, step `duel` | the champions (`BattleParley`); `called` is the enemy's, `""` for none | `champion:<id>`, `pass` or `refuse` |
 | `parley`, step `rite` | the king's rite (`BattleKingsRite`) | `raise:<id>`, `pray`, `banner`, `strike`, `pass` |
-| `tactics` | the choice of tactics (`BattleTacticChoice`) | `commanders` takes every commander's pick; an answer `<unit>=<tactic>,…` names some or all. A small force of the crown's answers with one of `SmallForce.CHOICES`, and a break-out ends the battle at once |
+| `tactics` | the choice of tactics (`BattleTacticChoice`) | `commanders` takes every commander's pick; an answer `<unit>=<tactic>,…` names some or all. A small force of the crown's answers with one of `SmallForce._CHOICES`, and a break-out ends the battle at once |
 
 ### 2.4 Events
 
@@ -441,13 +442,14 @@ and the month settlement are listed in `KERNEL_INTERNALS.md` §6. For a caller:
 | Raising units | `kernel.muster` (`MusterAnswers`): `towns`, `commanders`, `quote`, `hire_refusal` of a company, the `projects` paid for and the `unit_filled_by` one, and `is_free` for an order's id |
 | Supply | `kernel.supply` (`SupplyAnswers`), the map's `Map3DGameView.supply`. The lines: `town_of`, `rate_of`, `lines_in`, `route_of`, `cut_roads`. A town to be chosen: `towns_for`, `towns_for_march`, `may_keep`, `nearest_first`. What it would cost: `quote`, `quote_to`, `day_fee_milli`, `stock_days`. A road by itself: `SupplyLines.road_between_px` |
 | Letters | `kernel.letters` (`LetterAnswers`): `letter` by its id, a column `on_board`, `first_unread`, `unseen`, `spy_reports`, `sighting_in` a realm; a letter's page as he opens it, `page_of` and `read_on`; the news bar's lines of a day, `headlines_of`; a letter's date, `Calendar.date_of_day` |
-| World ledger | A figure of the realm by its metric's name, `kernel.realm.figure(metric)`: the army's quality is no key of `state.metrics` but the mean of the regiments' training (`ArmyTraining`) |
+| World ledger | A figure of the realm by its metric's name, `kernel.realm.figure(metric)`: the realm keeps most (`RealmData.FIGURES`); the tax, the tariff and the ration are what the crown decreed (`LawSystem.FIGURES`), and the army's quality is the mean of the regiments' training (`ArmyTraining`) |
 | Laws | `kernel.laws` (`LawAnswers`): `decreed`, `decree_id`; `LawRule.def`; what one would do at another value, `ahead` (it settles a copy: keep the answer until its change key `ahead_key` moves); who minds a decree that was given, `objection` |
 | The time of the reign | `kernel.time` (`TimeAnswers`), the map's `Map3DGameView.time`: `reign`, a number to tell one from another; `tick`, `today` counted from the reign's first day, `day_of_month`, `day_of_season`, `season`, `year`; the messages `date`, `month`, `month_ends`; `is_first_day`, `is_day_under_way`, and the `saved_speed` of the clock |
 | The month under way | `kernel.month` (`MonthAnswers`): `has_lived_one`, whether the treasury `is_short`, and what it will do to each purse, `ahead`, worked out a `step` at a time |
 | The words | `Words.text(names, message)` takes `kernel.names` (`NameAnswers`), all it learns of a reign: what a `person` and a `unit` are called, and the `tables` for the rest. The 3D map's stand in `Map3DGameView.names`, the war room's in `WarRoomViewState.names`; where there are the tables alone, `NameAnswers.of_the_tables` |
 | A card | `kernel.cards` (`CardAnswers`): `card_of` any `MapTarget`, null for what the king does not know of; the `country` under the pointer |
 | The LEDGER | `kernel.ledger` (`LedgerAnswers`), by a node's id: the whole `galaxy`, `label_of`, its card (`carded` where the map has one, else `entry`), a `thread`'s, `place_of`; the `orders_on` it, each with its `line_of` and `hint_of` |
+| What DEV MODE may set | `kernel.dev` (`DevAnswers`): the `subjects` of a kind and the `figures` of one, each with its path and its limits; nothing while DEV MODE is off |
 | War room | `kernel.war_room` (`WarRoomAnswers`): the crown's units as `pieces`, `pieces_on` a sheet or `split_by` it, `place_of`, `pennant_of`, `tag_of`, `figures_of`; what the king was told, `hints`, `hint_of`, `hazards`, `rides` (`told_key` is the change key); a slip's lines, `ground_lines`, `supposed_lines`, `slip_of`; the folio, `brief_of`, `sections_of`, `arms_of`; a supposed piece's `sides`, `side_at`. The room's view asks its own, which stand in `WarRoomViewState`: `room`, `units`, `sight`, `orders`, `couriers`, `land`, `letters`. `WarPlans.*`, `WarGround.on_land`, `WarSheets.series`, `WarFront.*` |
 | Costs | `OrderCost.gold_of`, `OrderCost.opinion_seats_of` |
 
@@ -481,8 +483,9 @@ A screen saves and loads with the commands of section 2.2. Under them, for the k
 
 | Call | Contract |
 |---|---|
-| `SaveLoad.save_game(state, path)` | one JSON file; every table in the order its keys were added, and read back in it |
+| `SaveLoad.save_game(state, path)` | one JSON file; every table in the order its keys were added, and read back in it. It is written beside `path` and renamed once it is whole, so a write that fails leaves the save that was there |
 | `SaveLoad.load_game(path)` | a `GameState` or `null`; `SaveLoad.last_error` is `"missing"`, `"corrupt"`, `"outdated"` or `"newer"`, `""` after a good load |
+| `SaveLoad.peek(path)` | the save's version verdict and its date from its first lines, without reading it: for the list of saves (`SavedReigns`) |
 | `SaveLoad.state_hash(state)` | SHA-256 of the save with its keys sorted: the determinism check |
 | `GameState.to_dict()` / `GameState.from_dict(d)` | the save format; a save of another `SAVE_VERSION` is refused by `load_game` (`KERNEL_INTERNALS.md` §3.2) |
 

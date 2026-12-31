@@ -18,7 +18,7 @@ func before_each() -> void:
 		code = unit.regiment_code
 		if Msg.is_ok(k.engine.actions.validate(__marching(), k.state)):   # not a house's, nor a fleet
 			break
-	k.post(&"fixture", [func(state: GameState) -> void: state.metrics["treasury"] = 10000.0])
+	k.post(&"fixture", [func(state: GameState) -> void: state.realm.treasury = 10000.0])
 	k.step()
 
 

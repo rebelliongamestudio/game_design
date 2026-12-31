@@ -272,7 +272,7 @@ func test_an_order_the_engine_would_refuse_is_greyed_out_with_its_reason() -> vo
 	# refuses on that before anything else — so the row must be offered dead,
 	# with the refusal as its tooltip, rather than live and then failing.
 	var code := _marcher()
-	session.fixture(func(s: GameState) -> void: s.metrics["treasury"] = 0.0)
+	session.fixture(func(s: GameState) -> void: s.realm.treasury = 0.0)
 	_map.army_menu_requested.emit(code, Vector2(10.0, 10.0))
 	for i in session.kernel.data.army_orders.size():
 		assert_true(_menu.is_item_disabled(i), _menu.get_item_text(i) + " cannot be paid for")
@@ -292,12 +292,12 @@ func test_the_order_is_charged_like_every_other() -> void:
 	var there := _land_near(here)
 	if there == Vector2.ZERO:
 		return
-	var before: float = session.kernel.state.metrics["treasury"]
+	var before: float = session.kernel.state.realm.treasury
 	_map.army_menu_requested.emit(code, Vector2(10.0, 10.0))
 	_menu.id_pressed.emit(0)
 	_map.ground_clicked.emit(there, Vector2(-1, -1))
 	_commit()
-	assert_lt(session.kernel.state.metrics["treasury"], before,
+	assert_lt(session.kernel.state.realm.treasury, before,
 		"every order carries a cost (architecture invariant 8)")
 
 
@@ -528,7 +528,7 @@ func test_a_march_to_an_enemy_town_may_besiege_it() -> void:
 	towns.sort()
 	var town: String = towns[0]
 	session.fixture(func(s: GameState) -> void:
-		s.metrics["treasury"] = 5000.0
+		s.realm.treasury = 5000.0
 		var facts: Array[Missive.Fact] = [Missive.Span.new("town_people", Msg.make("letter.label.siege"), 5000, 9000)]
 		MissiveLog.add(data, s, Missive.new("spy", "credible", s.absolute_day(),
 			MapTargets.on_map(data, MapTarget.manor(int(MapEconomy.burg_cells(data)[town]))), Msg.make("letter.title.king_report"), facts)))
@@ -537,7 +537,7 @@ func test_a_march_to_an_enemy_town_may_besiege_it() -> void:
 	var button := _menu.shown_confirm().siege_button()
 	assert_true(button.visible)
 	assert_false(button.disabled, button.tooltip_text)
-	var before := float(session.kernel.state.metrics["treasury"])
+	var before := session.kernel.state.realm.treasury
 	var fee := ArmyOrderChecks.siege_reqs(session, [code], town, -1, "").reduce(func(sum: int, req: ActionRequest) -> int:
 		return sum + int(OrderCost.gold_of(data, req.action_code)), ActionValidators.fee_for(data, session.kernel.state, code)) as int
 	assert_string_contains(button.tooltip_text, str(fee))
@@ -545,7 +545,7 @@ func test_a_march_to_an_enemy_town_may_besiege_it() -> void:
 	await wait_process_frames(3)
 	assert_eq(_menu.aiming(), "", "the route is put down")
 	assert_eq(session.kernel.state.army.army_tasks.map(func(t: ArmyTask) -> int: return t.units.size()), [1], "the siege is ordered")
-	assert_almost_eq(float(session.kernel.state.metrics["treasury"]), before - fee, 0.01)
+	assert_almost_eq(session.kernel.state.realm.treasury, before - fee, 0.01)
 
 
 ## A map that is hidden never takes Escape (the closed WAR ROOM's view).
@@ -823,9 +823,9 @@ func test_the_commit_names_all_the_gold_the_march_takes() -> void:
 	var other: Array = panel.shown_rows().filter(func(r: Dictionary) -> bool: return not bool(r["pressed"]))
 	panel.pick(int(other[0]["days"]))
 	assert_eq(panel.confirm_button().tooltip_text, with_town, "another load: one order more")
-	var before := int(session.kernel.state.metrics["treasury"])
+	var before := int(session.kernel.state.realm.treasury)
 	_commit()
-	assert_string_contains(with_town, "%d gold" % (before - int(session.kernel.state.metrics["treasury"])))
+	assert_string_contains(with_town, "%d gold" % (before - int(session.kernel.state.realm.treasury)))
 
 
 ## A destination clicked on ground the kernel refuses: the confirm says why where it would be pressed.
@@ -891,7 +891,7 @@ func test_the_confirm_says_who_stays_and_what_a_siege_wants_first() -> void:
 	assert_eq([kings.size(), theirs.size()], [2, 2])
 	var codes: Array = (theirs + kings).map(func(r: Unit) -> String: return r.regiment_code)
 	var towns := data.burgs.keys().filter(func(t: String) -> bool:
-		return MapOwnership.town_holder(data, state, t) == data.resolve_realm("raider_realm") and not ArmyTasks.known_town(data, state, t))
+		return MapOwnership.town_holder(data, state, t) == data.resolve_realm("raider_realm") and not ArmyTasks._known_town(data, state, t))
 	towns.sort()
 	var town: String = towns[0]
 	_map.selection = codes
@@ -930,7 +930,7 @@ func test_the_confirm_warns_a_small_force_of_an_enemy_it_could_not_retreat_from(
 	for men: int in [150, 200]:
 		session.fixture(func(s: GameState) -> void:
 			Drawn.set_arm(data, s, own.regiment_code, "infantry", men)
-			Sighting.record(s, foe, Sighting.make(Sighting.KIND_UNIT, foe, MapCoords.pack_to_metres(data, to), 1, Sighting.SPY, 1000)))
+			Sighting._record(s, foe, Sighting._make(Sighting.KIND_UNIT, foe, MapCoords.pack_to_metres(data, to), 1, Sighting.SPY, 1000)))
 		_map.selection = [own.regiment_code]
 		_map.army_menu_requested.emit(own.regiment_code, Vector2(10, 10))
 		_menu.hide()

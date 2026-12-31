@@ -7,14 +7,8 @@ var tick: int = 0
 ## thirtieth day's end is the tick). Saved.
 var day: int = 1
 var rng: Rng
-## The realm's figures by name; `default_metrics` has every one. The purses move through Purses alone.
-var metrics: Dictionary = {}
-## Id -> Character.
-var characters: Dictionary = {}
-## Seat -> the id of who holds it; an empty seat is not in it.
-var council: Dictionary = {}
-## The family name the player once gave the royal house, and what the house was called before: only a
-## save from the days of character creation has them, "" in every other (MapManors, HouseArms).
+## The family name of the royal house, set as the reign is founded (CampaignFactory), and what the house was called
+## before, "" for no other name (MapManors, HouseArms).
 var family_name := ""
 var house_was := ""
 ## What has happened and each subject has still to read (NewsBus).
@@ -197,44 +191,14 @@ static func __decoded(value, known: Dictionary):
 ## world definition, so it is saved: reloading must restore the same world,
 ## not whichever map happens to be default.
 var map_id: String = ""
-## One line per transfer, about the province: whose it was and whose it became. Same rule as
-## opinion deltas — a border that moved must be able to say why.
-var territory_log: Array[Change.Entry] = []
 ## The world ledger's overrides: resolved path -> value, holding ONLY fields
 ## that have moved (WorldLedger). An absent path still
 ## reads the pack's starting value. Read and write it through WorldLedger,
 ## never directly.
 var world: Dictionary = {}
-## province code -> the tick its road was built, for the provinces that have one (ProvinceRoads). It
-## stays with the province when that changes hands.
-var province_road: Dictionary[String, int] = {}
-## Kingdom codes whose trade route the crown has closed: a
-## closed route still carries its trade in the books, and pays no toll.
-var closed_routes: Array = []
 ## Pool of goods (strategic, civil) -> the gold's worth of it the crown has sold and the factor has not
 ## yet sold on: what his price falls by (GoodsFactor). A pool of which nothing lies with him is absent.
 var factor_stock: Dictionary[String, int] = {}
-## flow type -> character id, only flows given away from their seat.
-var governors: Dictionary = {}
-## character id -> {flow type -> whole gold skimmed on that flow since an
-## audit of it last caught him} (the truth). Per FLOW: the audit of a flow
-## reads that flow's books, whoever kept them.
-var skims: Dictionary[String, Dictionary] = {}
-## Every time an audit caught a man skimming; their order says something for one man alone.
-var caught: Array[CaughtSkim] = []
-## One line per transfer, building, work or focus, about the cell; its `kind` is one of MapManors'
-## (OWNER, BUILT, …): a manor that changed must say why.
-var manor_log: Array[Change.Entry] = []
-## What stands between the crown and each house of the player's realm, by family (HouseContract); the
-## crown's house has none.
-var houses: Dictionary[String, HouseBook] = {}
-## How each foreign realm stands toward the crown, by kingdom (ForeignCourts); the player's has none.
-var realms: Dictionary[String, ForeignRealm] = {}
-## The crown's open loans (CrownLoans), by id order; loan_next_id is the id the next one takes.
-var loans: Array[CrownLoan] = []
-var loan_next_id: int = 0
-## The faction in arms against the crown, or how its war ended (Revolts); null while there has been none.
-var revolt: Revolt = null
 ## Whom the story protects now and which factions are put down, written by StoryWatch alone.
 var story_hold := StoryHold.new()
 ## The player's regiments (ArmySystem): code ->
@@ -261,102 +225,37 @@ var foes: Dictionary[String, Regiment] = {}
 var force := ForceData.new()
 ## What those hosts think and remember.
 var enemy := EnemyData.new()
-## One record per besieged town: id "s<n>" -> its Siege.
-var sieges: Dictionary[String, Siege] = {}
-var siege_next_id := 0
-## What sieges left of the towns' walls, until they are mended (WallMending).
-var wall_damage: Array[WallDamage] = []
-## What the king has chosen for his realm to learn, one a tier, under way or mastered (Learnings). The other realms choose nothing.
-var learning: Array[Learning] = []
-## The choices of what to learn that he has been told stand open, "<axis>_<tier>" each (Learnings.newly_open).
-var learning_told: Array[String] = []
-## The battles being fought (BattleSystem).
-var battles: Array[Battle] = []
-## A merged-away battle's id (as a string) -> the id it merged into (BattleMerge);
-## Battle.by_id and canonical follow it, chains included.
-var battle_aliases: Dictionary = {}
-## The warrants of battle in the order they were given, kept with what came of them after their battle is over (BattleOrders).
-var battle_orders: Array[BattleOrder] = []
-## The towns lost to a siege (DefeatSystem), one TownTake.Loss per loss.
-var town_losses: Array[TownTake.Loss] = []
-## The towns the crown took (SiegeSystem.occupation_gains), one TownTake per occupation.
-var town_takes: Array[TownTake] = []
 ## The realms, provinces, towns and manors, a tree (Land).
 var land := Land.new()
-## What the people feel, know and remember. (`characters` are the people themselves.)
+## The laws, the hazards, what the realms learn and where they stand, and what changed.
+var country := CountryData.new()
+## The people of the reign, and what they feel, know and remember.
 var people := PeopleData.new()
-## What the realm keeps of its own affairs. (`metrics` and `world` are its figures, `houses` the houses' books.)
+## What the realm keeps of its own affairs, its figures with them; `world` has those that were moved from the pack's.
 var realm := RealmData.new()
 ## The supply lines and the camps left standing.
 var march := MarchData.new()
-## What the battles keep beside themselves.
+## What the sieges keep.
+var siege := SiegeData.new()
+## The battles, and what they keep beside themselves.
 var battle := BattleData.new()
 ## What the regiments' days leave behind. (`regiments` is the table of the regiments themselves.)
 var army := ArmyData.new()
-## What the month has done to a regiment's men already, by its key -> the month (ArmySystem): the drift of their morale,
-## the wounds that heal, the hazard they stood in.
-var men_marks: Dictionary[String, int] = {}
 ## What the crown knows of the enemy.
 var sight := SightData.new()
-## Every kingdom's army as UNITS: unit code -> its Unit. Split from the pack once, as the
-## campaign starts (ArmySplit); read through Units.row / ArmySystem.roster, never directly.
-var army_roster: Dictionary[String, Unit] = {}
-## One personnel ledger: projects and prisoner batches reference these cohorts.
-## unit code -> UnitRoster; saved as each roster's to_dict().
-var military_rosters: Dictionary[String, UnitRoster] = {}
-## id -> MilitaryCohort; saved as each cohort's to_dict().
-var military_cohorts: Dictionary[String, MilitaryCohort] = {}
-## Event id -> its receipt, so that no change of the men is made twice.
-var military_events: Dictionary[String, PersonnelReceipt] = {}
-var prisoner_batches: Array[PrisonerBatch] = []
-var prisoner_events: Dictionary[String, CustodyEvent] = {}
-## What each battle that is over came to, in the order they ended (BattleReport).
-var battle_records: Array[BattleRecord] = []
-## The battle reports the king has, as they reached him, the newest last (BattleEvents.receive_report).
-var battle_reports: Array[KingReport] = []
-## Battle id -> its news since its last letter (BattleLetters). It is the state's and not the battle's:
-## that letter is written at the end of the day, when a battle that ended is already gone.
-var battle_untold: Dictionary[String, BattleNews.Untold] = {}
 ## What the council keeps.
 var court := CourtData.new()
 ## What the orders leave behind them.
 var orders := OrdersData.new()
 ## The couriers on the road and the king's letters.
 var post := PostData.new()
-## Whether the reeve has written of the first works (FirstMonthLetters).
-var works_told := false
-## Each province's wealth tier, 0 poor / 1 middling / 2 rich: settled by
-## TickEngine right after the month's economy (Intel.settle_wealth_tiers),
-## so a card opened mid-month can never decide what a spy's saved report
-## says. province_code -> int.
-var wealth_tiers: Dictionary = {}
-## The hazards that come and go (Hazards), by id; an ended one stays (end <= tick).
-var hazards: Dictionary[String, Hazard] = {}
-## Bumped by every change to `hazards` (Hazards' cell index); not saved.
-var hazards_rev := 0
-## MilitaryIndex's person -> cohort ids, derived from military_cohorts. A cache; not saved.
-var military_index: Dictionary = {}
+## What those who write to the king keep.
+var letters := LettersData.new()
 ## What the kernel derives from this state and keeps (StateCache): not saved,
 ## empty in a copy, shared with a transaction's `work` (StateTx.begin).
 var cache := StateCache.new()
 ## How many transactions were committed here (StateTx.commit): not saved.
 var commits := 0
-## The laws (LawSystem). law_code -> what the crown has decreed.
-var law_decree: Dictionary[String, LawDecree] = {}
-## The development axes
-## (DevelopmentSystem): realm code -> {renaissance, chivalry, tier_renaissance,
-## tier_chivalry}, whole numbers; and every move with its reason.
-var development: Dictionary = {}
-var development_log: Array[Change.Entry] = []
-## scope_key ("province:<code>", "town:<code>", "unit:<code>") -> what the place or unit follows.
-## One with no entry follows the law's default. Read it through LawSystem.value.
-var law_in_force: Dictionary[String, LawsHeld] = {}
-## law_code -> the tick until which the law is on cooldown.
-var law_cooldown: Dictionary = {}
-## Foraging and desertion. Whole
-## numbers and plain Strings only. province code -> per mille of its stores
-## stripped by foragers (non-zero entries only).
-var forage_stripped: Dictionary = {}
 
 ## The day under way, null between days.
 var day_resolution: DayResolution = null
@@ -367,20 +266,17 @@ var resume_speed := 0
 
 ## A save is read only by the version that wrote it (#2289). Whoever changes what a save holds, a field more,
 ## fewer, renamed or meaning something else, raises this in the same pull request and writes no conversion.
-const SAVE_VERSION := 42
+const SAVE_VERSION := 51
 ## The oldest save this build loads.
 const MIN_SAVE_VERSION := SAVE_VERSION
 
 func to_dict() -> Dictionary:
-	var chars := {}
-	for id in characters:
-		chars[id] = characters[id].to_dict()
 	var saved := {
 		"version": SAVE_VERSION, "map_id": map_id,
 		"tick": encode_values(tick), "day": encode_values(day), "rng": rng.to_dict(),
-		"metrics": encode_values(metrics.duplicate()),
-		"purse_month": null,
-		"characters": chars, "council": council.duplicate(),
+		"metrics": null,
+		"purse_month": null, "gold_set_aside": null,
+		"characters": null, "council": null,
 		"relationships": null,
 		"knowledge": null,
 		"source_trust": null,
@@ -395,80 +291,72 @@ func to_dict() -> Dictionary:
 		"pending_event": null, "debate": null, "inquiry": null,
 		"month_report": encode_values(month_report.to_dict()) if month_report != null else {},
 		"heard_ids": null, "heard_all": null,
-		"territory_log": encode_values(StateRecord.save_list(territory_log)),
+		"territory_log": null,
 		"world": encode_values(world.duplicate()),
 		"world_log": null,
-		"province_road": province_road.duplicate(),
-		"closed_routes": closed_routes.duplicate(),
+		"closed_routes": null,
 		"factor_stock": encode_values(factor_stock.duplicate()),
-		"governors": governors.duplicate(true),
-		"skims": encode_values(skims.duplicate(true)),
-		"caught": encode_values(CaughtSkim.save(caught)),
+		"governors": null,
+		"skims": null,
+		"caught": null,
 		"records": null,
-		"manor_log": encode_values(StateRecord.save_list(manor_log)),
-		"houses": encode_values(StateRecord.save_table(houses)),
-		"realms": encode_values(StateRecord.save_table(realms)),
-		"loans": encode_values(StateRecord.save_list(loans)),
-		"loan_next_id": loan_next_id,
+		"manor_log": null,
+		"houses": null,
+		"realms": null,
+		"loans": null,
+		"loan_next_id": null,
 		"aids_asked": null, "aids_outside": null, "factions": null,
 		"arcs": null,
 		"regiments": encode_values(StateRecord.save_table(regiments)),
 		"foes": encode_values(StateRecord.save_table(foes)),
 		"hosts": null,
 		"minds": null,
-		"sieges": encode_values(StateRecord.save_table(sieges)),
-		"siege_next_id": siege_next_id,
+		"sieges": null, "siege_next_id": null,
 		"abandoned_camps": null,
 		"companies": null,
-		"wall_damage": encode_values(StateRecord.save_list(wall_damage)),
-		"learning": encode_values(StateRecord.save_list(learning)), "learning_told": learning_told.duplicate(),
-		"battles": encode_values(StateRecord.save_list(battles)),
-		"battle_aliases": battle_aliases.duplicate(true),
-		"battle_orders": StateRecord.save_list(battle_orders),
+		"learning": null, "learning_told": null,
+		"battles": null, "battle_aliases": null, "battle_orders": null,
 		"unit_tasks": null,
 		"army_tasks": null,
 		"army_task_next_id": null,
 		"battle_events": null,
 		"day_resolution": encode_values(day_resolution.to_dict() if day_resolution != null else {}),
 		"resume_speed": resume_speed,
-		"military_rosters": StateRecord.save_table(military_rosters),
-		"military_cohorts": StateRecord.save_table(military_cohorts),
-		"military_events": StateRecord.save_table(military_events),
-		"prisoner_batches": StateRecord.save_list(prisoner_batches),
-		"prisoner_events": StateRecord.save_table(prisoner_events),
+		"military_rosters": null,
+		"military_cohorts": null,
+		"military_events": null,
+		"prisoner_batches": null,
+		"prisoner_events": null,
 		"prisoner_proposals": null,
 		"unit_prize_gold": null,
-		"battle_records": StateRecord.save_list(battle_records),
-		"battle_reports": encode_values(StateRecord.save_list(battle_reports)),
-		"battle_untold": encode_values(BattleNews.Untold.save_all(battle_untold)),
+		"battle_records": null,
+		"battle_reports": null, "battle_untold": null,
 		"recruitment_projects": null,
-		"town_losses": encode_values(StateRecord.save_list(town_losses)),
-		"town_takes": encode_values(StateRecord.save_list(town_takes)),
+		"town_losses": null,
+		"town_takes": null,
 		"sightings": null, "scout_log": null,
 		"foe_next_id": null,
-		"army_roster": encode_values(StateRecord.save_table(army_roster)),
+		"army_roster": null,
 		"couriers": null,
 		"war_drafts": null, "war_plans": null,
 		"army_groups": null, "army_group_next_id": null,
 		"army_group_log": null,
 		"next_courier_id": null,
-		"missives": null, "next_missive_id": null, "missives_seen_id": null, "works_told": works_told,
-		"wealth_tiers": encode_values(wealth_tiers.duplicate()),
+		"missives": null, "next_missive_id": null, "missives_seen_id": null, "works_told": null,
 		"supply_lines": null,
-		"hazards": encode_values(StateRecord.save_table(hazards)),
-		"law_decree": encode_values(StateRecord.save_table(law_decree)),
-		"development": encode_values(development.duplicate(true)),
-		"development_log": encode_values(StateRecord.save_list(development_log)),
-		"law_in_force": encode_values(StateRecord.save_table(law_in_force)),
-		"law_cooldown": encode_values(law_cooldown.duplicate(true)),
+		"hazards": null,
+		"law_decree": null,
+		"development": null,
+		"development_log": null,
+		"law_in_force": null,
+		"law_cooldown": null,
 		"advice": null,
 		"council_phase_kept": null,
-		"forage_stripped": encode_values(forage_stripped.duplicate(true)),
 		"grievance": null,
-		"conduct_marks": null, "men_marks": encode_values(men_marks.duplicate()),
+		"conduct_marks": null, "men_marks": null,
 	}
-	if revolt != null:   # a reign without one saves no key for it
-		saved["revolt"] = encode_values(revolt.to_dict())
+	if realm.holds("revolt"):   # a reign without one saves no key for it
+		saved["revolt"] = null
 	if court.holds("deeds"):   # nor for these while there is nothing in them
 		saved["deeds"] = null
 	for subject in subjects():
@@ -478,26 +366,19 @@ func to_dict() -> Dictionary:
 	return saved
 
 ## The fields the save leaves out: caches and change keys.
-const UNSAVED: Array[String] = ["hazards_rev", "military_index",
-	"cache", "commits", "news_posts"]
+const UNSAVED: Array[String] = ["cache", "commits", "news_posts"]
 
 ## The fields that hold records (StateRecord): a typed table or list of them, or one. A copy
 ## holds the same records, never written again (StateRecord, "SHARING").
-const RECORDS: Array[String] = ["military_cohorts", "military_rosters", "military_events", "prisoner_batches", "prisoner_events",
-	"sieges", "wall_damage", "learning",
-	"town_losses", "town_takes", "month_report", "revolt", "story_hold",
-	"regiments", "foes", "battles",
-	"battle_orders", "battle_records", "battle_reports", "battle_untold",
-	"houses", "realms", "loans", "caught", "hazards",
-	"news_box", "law_decree", "law_in_force", "day_resolution",
-	"territory_log", "manor_log", "development_log", "army_roster"]
+const RECORDS: Array[String] = ["month_report", "story_hold", "regiments", "foes",
+	"news_box", "day_resolution"]
 
 ## The fields that hold objects of other classes; `fingerprints` and `copy` take each by its name.
-const OBJECTS: Array[String] = ["rng", "characters"]
+const OBJECTS: Array[String] = ["rng"]
 
 ## What each subject keeps, the lowest first. A copy, a commit, the save and the fingerprints go through this list.
 func subjects() -> Array[SubjectData]:
-	return [land, people, realm, force, march, post, sight, battle, army, enemy, court, orders]
+	return [land, country, people, realm, force, march, post, sight, siege, battle, army, enemy, court, letters, orders]
 
 
 ## Every record this state holds.
@@ -525,11 +406,6 @@ func fingerprints(known := false, remember := true) -> Dictionary[String, int]:
 				else hash(get(name)) if not name in RECORDS \
 				else StateRecord.fingerprint_table(get(name), known) if remember else StateRecord.fingerprint_of(get(name))
 	out["rng"] = rng.fingerprint() if rng != null else 0
-	var parts: Array = []
-	for id: Variant in characters:
-		parts.append(id)
-		parts.append((characters[id] as Character).fingerprint())
-	out["characters"] = hash(parts)
 	for subject in subjects():
 		out.merge(subject.fingerprints(known, remember))
 	return out
@@ -557,8 +433,6 @@ func copy() -> GameState:
 		if not (p["usage"] & PROPERTY_USAGE_SCRIPT_VARIABLE):
 			continue
 		var name: String = p["name"]
-		if name == "military_index":   # a cache
-			continue
 		if name in RECORDS:
 			s.set(name, StateRecord.hand_out(get(name)))
 			continue
@@ -569,17 +443,8 @@ func copy() -> GameState:
 			s.set(name, v.copy())
 		elif not v is Object:
 			s.set(name, v)
-	var people := {}
-	for id: Variant in characters:
-		people[id] = (characters[id] as Character).clone()
-	s.characters = people
 	s.rng = rng.clone() if rng != null else null
-	s.hazards_rev = 0
 	s.news_posts = 0
-	# every metric the template names is present, as from_dict guarantees
-	for key: String in default_metrics().keys():
-		if not s.metrics.has(key):
-			s.metrics[key] = 0.0
 	return s
 
 static func from_dict(d: Dictionary) -> GameState:
@@ -593,107 +458,25 @@ static func from_dict(d: Dictionary) -> GameState:
 		return null
 	var s := GameState.new()
 	var under_way: Dictionary = decode_values(d.get("day_resolution", {}))
-	StateRecord.load_list(whole(d.get("prisoner_batches", [])), s.prisoner_batches)
-	StateRecord.load_table(whole(d.get("prisoner_events", {})), s.prisoner_events)
-	StateRecord.load_list(whole(d.get("battle_records", [])), s.battle_records)
-	StateRecord.load_table(whole(d.get("military_cohorts", {})), s.military_cohorts)
-	StateRecord.load_table(whole(d.get("military_rosters", {})), s.military_rosters)
-	StateRecord.load_table(whole(d.get("military_events", {})), s.military_events)
 	s.resume_speed = int(decode_values(d.get("resume_speed", 0)))
 	s.day_resolution = DayResolution.of_saved(under_way)
 	s.map_id = String(d.get("map_id", ""))
 	s.tick = int(decode_values(d["tick"]))
 	s.day = clampi(int(decode_values(d.get("day", 1))), 1, Calendar.DAYS_PER_TICK)
 	s.rng = Rng.from_dict(d["rng"])
-	s.metrics = decode_values(d["metrics"])
-	for key: String in default_metrics().keys():
-		if not s.metrics.has(key):
-			s.metrics[key] = 0.0
-	for id in d["characters"]:
-		s.characters[id] = Character.from_dict(d["characters"][id])
-	s.council = d["council"].duplicate()
 	s.family_name = String(d.get("family_name", ""))
 	s.house_was = String(d.get("house_was", ""))
-	StateRecord.load_list(decode_values(d.get("battle_reports", [])), s.battle_reports)
-	BattleNews.Untold.load_all(decode_values(d.get("battle_untold", {})), s.battle_untold)
 	s.story_hold.read(decode_values(d.get("story_hold", {})))
 	s.news_box.read(decode_values(d.get("news_box", {})))   # absent where nothing waits
 	var closed: Dictionary = decode_values(d.get("month_report", {}))
 	if not closed.is_empty():
 		s.month_report = TickReport.new()
 		s.month_report.read(closed)
-	StateRecord.load_list(decode_values(d.get("territory_log", [])), s.territory_log)
 	s.world = decode_values(d.get("world", {}))
-	for province: String in d.get("province_road", {}):
-		s.province_road[province] = int(d["province_road"][province])
-	s.governors = d.get("governors", {}).duplicate(true)
-	s.skims.assign(decode_values(d.get("skims", {})))
-	CaughtSkim.load_saved(decode_values(d.get("caught", {})), s.caught)
-	s.closed_routes = (d.get("closed_routes", []) as Array).duplicate()
 	s.factor_stock.assign(decode_values(d.get("factor_stock", {})))
-	StateRecord.load_list(decode_values(d.get("manor_log", [])), s.manor_log)
-	StateRecord.load_table(decode_values(d.get("houses", {})), s.houses)
-	StateRecord.load_table(decode_values(d.get("realms", {})), s.realms)
-	StateRecord.load_list(decode_values(d.get("loans", [])), s.loans)
-	s.loan_next_id = int(d.get("loan_next_id", 0))
-	if d.has("revolt"):
-		s.revolt = Revolt.new()
-		s.revolt.read(decode_values(d["revolt"]))
 	StateRecord.load_table(decode_values(d.get("regiments", {})), s.regiments)
 	StateRecord.load_table(decode_values(d.get("foes", {})), s.foes)
-	StateRecord.load_table(decode_values(d.get("sieges", {})), s.sieges)
-	s.siege_next_id = int(d.get("siege_next_id", 0))
-	StateRecord.load_list(decode_values(d.get("wall_damage", [])), s.wall_damage)
-	StateRecord.load_list(decode_values(d.get("learning", [])), s.learning)
-	s.learning_told.assign(d["learning_told"])
-	StateRecord.load_list(decode_values(d.get("battles", [])), s.battles)
-	s.battle_aliases = whole(d.get("battle_aliases", {}))
-	StateRecord.load_list(whole(d.get("battle_orders", [])), s.battle_orders)
-	StateRecord.load_list(decode_values(d.get("town_losses", [])), s.town_losses)
-	StateRecord.load_list(decode_values(d.get("town_takes", [])), s.town_takes)
-	StateRecord.load_table(decode_values(d.get("army_roster", {})), s.army_roster)
-	s.works_told = d["works_told"]
-	s.wealth_tiers = decode_values(d.get("wealth_tiers", {}))
-	StateRecord.load_table(decode_values(d.get("hazards", {})), s.hazards)
-	StateRecord.load_table(decode_values(d.get("law_decree", {})), s.law_decree)
-	s.development = decode_values(d.get("development", {}))
-	StateRecord.load_list(decode_values(d.get("development_log", [])), s.development_log)
-	StateRecord.load_table(decode_values(d.get("law_in_force", {})), s.law_in_force)
-	s.law_cooldown = decode_values(d.get("law_cooldown", {}))
-	s.forage_stripped = decode_values(d.get("forage_stripped", {}))
-	s.men_marks.assign(decode_values(d.get("men_marks", {})))
 	for subject in s.subjects():
 		subject.load_from(d)
 	return s
 
-
-## Every metric a campaign starts with, in one place: new_campaign seeds a
-## fresh state from it and GameState.from_dict fills whatever a save is
-## missing, so nothing that reads `state.metrics` can meet an absent key.
-## Called without a repository (from_dict has none at hand) every figure is
-## 0 — the honest default for the pools, and the save carries the rest.
-static func default_metrics(data: DataRepository = null) -> Dictionary:
-	var b := func(key: String) -> float: return 0.0 if data == null else data.bal(key)
-	return {
-		# The CROWN's pools — the realm's treasury and stores 
-		# (marked with the crown).
-		"treasury": b.call("start_treasury"),
-		"strategic": 0.0,
-		"grain": 0.0,  # the CIVIL pool; the key stays for its readers
-		# The LORD's own purse — what the player's house holds as lord of its
-		# own provinces and may spend freely (marked with
-		# the family's arms). Its own manors pay into it; manors inside the
-		# realm are bought from it.
-		"lord_gold": 0.0,
-		"lord_strategic": 0.0,
-		"lord_civil": 0.0,
-		"tax_rate": b.call("start_tax_rate"),
-		"tariff_rate": b.call("start_tariff_rate"),
-		"tax_income": 0.0,
-		"admin_capacity": b.call("admin_base"),
-		"legitimacy": b.call("start_metric_default"),
-		"unrest": 0.0,
-		"church_opinion": b.call("start_metric_default"),
-		"peasant_contentment": b.call("start_metric_default"),
-		"grain_ration": 0.0,
-	}

@@ -1,7 +1,7 @@
 class_name ScorchedLand
 extends RefCounted
 ## The crown lays a province of its own waste (GAME_RULES.md, "Laying land waste"): order PROVINCE_WASTE, by courier. On
-## the day he arrives nothing is left there to forage (GameState.forage_stripped), so that a hungry host
+## the day he arrives nothing is left there to forage (Province.stripped), so that a hungry host
 ## (HostHunger) and a raid find no food; the land comes back as any stripped land does. Until then the province's manors
 ## lie under the hazard `Wasted` and yield less, and the realm and the house that controls the province remember it.
 ##
@@ -31,9 +31,9 @@ static func refusal(repo: DataRepository, state: GameState, province: String) ->
 		return Msg.make("order.refused.waste_not_ours", {"province": province})
 	if not is_offered(repo, state):
 		return Msg.make("order.refused.waste_no_enemy")
-	if int(state.forage_stripped.get(province, 0)) >= int(repo.bal("waste_bare_permille")):
+	if Forage.stripped(state, province) >= int(repo.bal("waste_bare_permille")):
 		return Msg.make("order.refused.waste_bare", {"province": province})
-	if state.post.couriers.any(func(c: Courier) -> bool: return c.wastes() == province):
+	if CourierSystem.riders(state).any(func(c: Courier) -> bool: return c.wastes() == province):
 		return Msg.make("order.refused.waste_rides", {"province": province})
 	return Msg.ok()
 
@@ -57,7 +57,7 @@ static func arrive(repo: DataRepository, state: GameState, c: Courier) -> Courie
 			[Msg.make("letter.waste.aside", {"house": MapManors.controller_of(repo, state, province), "province": province})]))
 		return CourierSystem.event_of(CourierRide.LAID_ASIDE, c)
 	var told: Array[Dictionary] = [Msg.make("letter.waste.done", {"province": province, "n": __months_back(repo, 1000)})]
-	state.forage_stripped[province] = 1000
+	state.land.strip_to(province, 1000)
 	__lay_hazard(repo, state, province)
 	var why := Msg.make("world.reason.land_wasted", {"province": province})
 	var source := "waste:%s:%d" % [province, state.absolute_day()]
@@ -81,7 +81,7 @@ static func hazard_of(province: String) -> String:
 ## The months until `province`, laid waste, is whole again; 0 for land that is not.
 static func months_left(state: GameState, province: String) -> int:
 	var id := hazard_of(province)
-	return state.hazards[id].months_left(state) if Hazards.is_active(state, id) else 0
+	return state.country.hazards[id].months_left(state) if Hazards.is_active(state, id) else 0
 
 
 ## The provinces that lie waste, each with what is left of its fire, 1000 the day the months begin and 0 when they are
@@ -89,7 +89,7 @@ static func months_left(state: GameState, province: String) -> int:
 static func burnt_permille(state: GameState) -> Dictionary[String, int]:
 	var out: Dictionary[String, int] = {}
 	for id: String in Hazards.active_ids(state):
-		var h := state.hazards[id]
+		var h := state.country.hazards[id]
 		if h.kind == HAZARD_KIND and h.end > h.start:
 			var days := (h.end - state.tick) * Calendar.DAYS_PER_TICK - (state.day - 1)
 			@warning_ignore("integer_division")  # whole per mille
@@ -154,11 +154,11 @@ static func __say_the_fire(card: FactCard, repo: DataRepository, state: GameStat
 static func __say_the_council(card: FactCard, repo: DataRepository, state: GameState) -> void:
 	var moves := repo.order_costs[ORDER].opinion_moves
 	for seat in moves:
-		if String(state.council.get(seat, "")) == "":
+		if String(state.people.council.get(seat, "")) == "":
 			continue
 		var fact := FactCard.Fact.new("waste_council",
 			Msg.make("card.waste_land.falls" if moves[seat] < 0 else "card.waste_land.rises", {"points": absi(moves[seat])}))
-		fact.label = Msg.make("card.waste_land.who", {"character": state.council[seat]})
+		fact.label = Msg.make("card.waste_land.who", {"character": state.people.council[seat]})
 		fact.warns = moves[seat] < 0
 		card.facts.append(fact)
 
@@ -169,8 +169,8 @@ static func __kin(repo: DataRepository, state: GameState, province: String) -> A
 	var house := MapManors.controller_of(repo, state, province)
 	if house == "" or house == MapManors.crown(state):
 		return out
-	for id: String in state.characters:
-		if (state.characters[id] as Character).family_name == house and FactionSystem.at_court(state, id):
+	for id: String in state.people.characters:
+		if (state.people.characters[id] as Character).family_name == house and FactionSystem.at_court(state, id):
 			out.append(id)
 	out.sort()
 	return out

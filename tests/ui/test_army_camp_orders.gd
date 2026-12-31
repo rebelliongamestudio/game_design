@@ -13,7 +13,7 @@ func before_each() -> void:
 	session.run(&"start_campaign", [42])
 	var data := session.kernel.data
 	session.fixture(func(s: GameState) -> void:
-		s.metrics["treasury"] = 5000
+		s.realm.treasury = 5000
 		s.foes.clear())
 	_code = ArmyTraining.under_orders(data, session.kernel.state)[0]
 	__put(false)
@@ -37,7 +37,7 @@ func __put(steep: bool) -> void:
 		for step in 24:
 			var at := centre + Vector2i((Vector2.from_angle(TAU * step / 24.0) * ring * 5000.0).round())
 			var px := MapCoords.metres_to_pack(data, at)
-			if MapEconomy.contains_land(data, px) and CampSystem.too_steep(data, at) == steep \
+			if MapEconomy.contains_land(data, px) and CampSystem._too_steep(data, at) == steep \
 					and not data.burgs.values().any(func(b: Burg) -> bool: return b.at.distance_to(px) < 6.0):
 				session.fixture(func(s: GameState) -> void:
 					var e := Regiment.edit_of(s, _code)
@@ -75,10 +75,10 @@ func __press(n: int, key: String) -> void:
 	var at := _menu.get_item_index(ArmyOrderMenu.ROW_BASE + n)
 	assert_false(_menu.is_item_disabled(at), _menu.get_item_tooltip(at))
 	var said := _menu.get_item_text(at)
-	var before := float(session.kernel.state.metrics["treasury"])
+	var before := session.kernel.state.realm.treasury
 	_menu.id_pressed.emit(ArmyOrderMenu.ROW_BASE + n)
 	await wait_process_frames(2)
-	assert_eq(said, __said(key, roundi(before - float(session.kernel.state.metrics["treasury"]))))
+	assert_eq(said, __said(key, roundi(before - session.kernel.state.realm.treasury)))
 
 
 func test_a_regiment_in_the_field_is_offered_a_camp() -> void:

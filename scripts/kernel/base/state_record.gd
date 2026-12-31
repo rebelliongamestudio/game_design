@@ -21,9 +21,9 @@ extends RefCounted
 ## changed again. A writer takes the one to change with edit(table, key), which puts a clone in
 ## the table the first time and hands out that one afterwards:
 ##
-##     (StateRecord.edit(state.sieges, id) as Siege).pass_day()
+##     (StateRecord.edit(state.siege.sieges, id) as Siege).pass_day()
 ##
-## A class writes that cast once (UnitRoster.edit_of). Whoever held the record before the edit
+## A class writes that cast once (Regiment.edit_of). Whoever held the record before the edit
 ## still holds the old one: read it again. A field may be assigned by whoever took the record
 ## with edit (or its class's edit_of, which touches it), and by nobody else; a method of the
 ## record's own that writes calls touch() first, and touch() refuses a shared record. A new

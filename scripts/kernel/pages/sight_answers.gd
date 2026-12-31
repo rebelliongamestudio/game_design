@@ -45,7 +45,7 @@ static func __sight_key(state: GameState) -> Array:
 	var rows := 0
 	for table: Dictionary in [state.regiments, state.foes]:
 		for code: String in table:
-			var row: Unit = state.army_roster.get(code)
+			var row: Unit = state.force.army_roster.get(code)
 			rows = hash([rows, row.revision if row != null else -1])
 			if not MilitaryRoster.has_living(state, code):
 				empty.append(code)
@@ -85,7 +85,7 @@ func strengths() -> Dictionary[String, KnownStrength.Reading]:
 		var out: Dictionary[String, KnownStrength.Reading] = {}
 		var state := _state()
 		if state != null:
-			for battle: Battle in state.battles:
+			for battle: Battle in Battle.all(state):
 				for code: String in battle.att.units + battle.def.units:
 					out[code] = KnownStrength.of(_repo, state, battle, code)
 		return out)
@@ -98,24 +98,24 @@ func reckoned_men(code: String) -> int:
 		return men
 	return Sight.about(_repo, men, int(_repo.bal("player_sight_estimate_quality")), 0)
 
-## The people the map draws a unit with (KnownStrength.men_drawn).
+## The people the map draws a unit with (BattleReports.men_drawn).
 func men_drawn(code: String) -> int:
-	return KnownStrength.men_drawn(_repo, _state(), code)
+	return BattleReports.men_drawn(_repo, _state(), code)
 
 ## What the king knows of an own unit: how it stands, or the last he heard; null for nothing.
 func reading_of(code: String) -> KingReport.UnitReading:
-	return KnownStrength.known_unit(_repo, _state(), code)
+	return BattleReports.known_unit(_repo, _state(), code)
 
 ## Whether word of its last battle is still on the road.
 func awaits_report(code: String) -> bool:
-	return KnownStrength.awaits_report(_repo, _state(), code)
+	return BattleReports.awaits_report(_repo, _state(), code)
 
 ## Where the abandoned camps stand that the crown knows of, whole metres; in DEV MODE all of them.
 func abandoned_camps() -> Array[Vector2i]:
 	if not DevMode.on:
 		return Sight.abandoned_camps(_repo, _state())
 	var out: Array[Vector2i] = []
-	for camp in _state().march.abandoned_camps:
+	for camp in AbandonedCamps.standing(_state()):
 		out.append(camp.at())
 	return out
 
@@ -134,8 +134,8 @@ func enemy_roads_key() -> int:
 		var state := _state()
 		if state == null:
 			return 0
-		return hash([state.get_instance_id(), state.absolute_day(), StateRecord.revision_of_list(state.sight.enemy_food_news),
-			state.force.revision, _table_key(state.sight.sightings), state.post.next_missive_id,
+		return hash([state.get_instance_id(), state.absolute_day(), EnemyFood.news_key(state),
+			state.force.revision, Sight.sightings_key(state), MissiveLog.last_id(state),
 			_table_key(state.regiments), _table_key(state.foes), state.land.held_revision]))
 
 ## Where the enemy's camps lie that the crown knows of, pack px, by the host each feeds.
@@ -162,7 +162,7 @@ func manors_in_full() -> Array[int]:
 func manors_key() -> Array:
 	return _once(&"manors_key", func() -> Array:
 		var state := _state()
-		return [state.get_instance_id(), RealmEconomy.realm_signature(state), MapManors.crown(state), state.post.next_missive_id,
+		return [state.get_instance_id(), RealmEconomy.realm_signature(state), MapManors.crown(state), MissiveLog.last_id(state),
 			DevMode.on] if state != null else [])
 
 ## The bars of every manor that may show them, in cell order.

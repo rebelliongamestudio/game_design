@@ -3,7 +3,7 @@ extends RefCounted
 
 ## Conditions are normalized by the caller; every field must agree. The `agreed` and
 ## `rejected` of the terms it answers.
-static func negotiate(ours: Dictionary[String, ParleyTerms.Term], theirs: Dictionary[String, ParleyTerms.Term]) -> ParleyTerms:
+static func _negotiate(ours: Dictionary[String, ParleyTerms.Term], theirs: Dictionary[String, ParleyTerms.Term]) -> ParleyTerms:
 	var out := ParleyTerms.new()
 	# both are saved though one is empty
 	out.keep("agreed")
@@ -43,13 +43,13 @@ static func freeze(repo: DataRepository, state: GameState, battle: Battle) -> vo
 			received.of(side)[id] = law.clone() as LawVersion
 			proposals.of(side)[id] = ParleyTerms.Term.from_dict({"policy": clause.policies.get(law.value, "unspecified"),
 				"scope": clause.scope, "until_day": 0, "end_condition": "battle_end", "conditions": {}})
-	var terms := negotiate(proposals.att, proposals.def)
+	var terms := _negotiate(proposals.att, proposals.def)
 	terms.battle_id = battle.id
 	terms.received = received
 	terms.representatives = representatives
 	terms.proposals = proposals
 	terms.reason = Msg.make("battle.reason.parley")
-	terms.parties = Battle.members_of(battle)
+	terms.parties = Battle._members_of(battle)
 	battle.talk.parley = terms
 
 
@@ -89,7 +89,7 @@ static func legal_actions(repo: DataRepository, state: GameState, battle_id: int
 
 
 ## A side's version of a clause: its decree, or the founding law.
-static func _law_version(decree_id: int) -> Dictionary:
+static func __law_version(decree_id: int) -> Dictionary:
 	return Msg.make("battle.agreements.decree", {"decree": decree_id}) if decree_id > 0 else Msg.make("battle.agreements.founding_law")
 
 
@@ -107,7 +107,7 @@ static func summary(repo: DataRepository, battle: Battle) -> Variant:
 		var d: LawVersion = told.def[id]
 		var versions: Variant = ""
 		if a.decree_id > 0 or d.decree_id > 0:
-			versions = Msg.make("battle.agreements.versions", {"attacker": _law_version(a.decree_id), "defender": _law_version(d.decree_id)})
+			versions = Msg.make("battle.agreements.versions", {"attacker": __law_version(a.decree_id), "defender": __law_version(d.decree_id)})
 		if parley.agreed.has(id):
 			agreed.append(Msg.make("battle.agreements.agreed_line", {"clause": label, "policy": Msg.make("battle.policy." + parley.agreed[id].policy), "versions": versions}))
 		else:

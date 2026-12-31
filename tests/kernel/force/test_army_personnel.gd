@@ -9,11 +9,11 @@ var province: String
 func before_each() -> void:
 	repo = SuiteData.flat_ground(SuiteData.repo())
 	state = SuiteData.campaign(repo, 7)
-	state.military_rosters.clear()
-	state.military_cohorts.clear()
-	state.military_events.clear()
+	state.force.military_rosters.clear()
+	state.force.military_cohorts.clear()
+	state.force.military_events.clear()
 	state.army.conduct_marks.clear()
-	state.men_marks.clear()
+	state.force.men_marks.clear()
 	state.tick = 2
 	state.day = 1
 	var codes := state.regiments.keys()
@@ -22,13 +22,13 @@ func before_each() -> void:
 		if not Units.is_naval(repo, c, state):
 			code = c
 			break
-	var row := Unit.edit_of(state, code)
+	var row := state.force.unit_to_write(code)
 	for arm: String in repo.arms:
 		row.set_men(arm, 0)
 	row.infantry = 100
 	repo.arms["infantry"].crew = 1
 	province = state.land.provinces_of(repo.resolve_realm("player_realm"))[0]
-	state.world["economy.provinces.%s.rural_population" % province] = 10000
+	state.land.set_people(province, "rural_population", 10000)
 	repo.balance["recruitment_eligible_permille"] = 1000
 	repo.balance["army_supply_per_head_permille"] = 1000
 	repo.balance["army_training_base_permille"] = 1000
@@ -60,31 +60,31 @@ func test_crew_capacity_does_not_multiply_full_strength_equipment_power() -> voi
 	assert_eq(ArmyPower.power_of_arms(repo, {"artillery": 2}, 8, 0, 0, "attack", "", ""), 1)
 
 func test_personnel_losses_change_power_and_food_without_changing_equipment() -> void:
-	var equipment: Dictionary = state.army_roster[code].to_dict()
+	var equipment: Dictionary = state.force.army_roster[code].to_dict()
 	_move("wound", "fit", "wounded", 20)
 	_move("death", "fit", "dead", 10)
 	_move("capture", "fit", "captured_current", 10)
 	_move("release", "fit", "released", 10)
 	assert_eq(ArmyPower.power_on(repo, state, code, "attack", "", ""), 50)
 	assert_eq(ArmySystem.fit_permille(repo, state, code), 500)
-	assert_eq(ArmyStores.supply_use(repo, state.army_roster[code], state), 70, "50 fit and 20 wounded still eat monthly supplies")
-	assert_eq(state.army_roster[code].to_dict(), equipment)
+	assert_eq(ArmyStores.supply_use(repo, state.force.army_roster[code], state), 70, "50 fit and 20 wounded still eat monthly supplies")
+	assert_eq(state.force.army_roster[code].to_dict(), equipment)
 	Regiment.edit_of(state, code).dead = 99
 	Regiment.edit_of(state, code).wounded = 99
 	Regiment.edit_of(state, code).extra["deserted"] = 99
 	assert_eq(ArmyPower.power_on(repo, state, code, "attack", "", ""), 50, "legacy counters cannot override the ledger")
 
 func test_a_live_state_missing_personnel_fails_closed() -> void:
-	state.military_rosters.erase(code)
+	state.force.drop_roster(code)
 	assert_eq(ArmyPower.power_on(repo, state, code, "attack", "", ""), 0)
-	assert_eq(ArmyStores.supply_use(repo, state.army_roster[code], state), 0)
-	assert_eq(ArmyStores.supply_use(repo, state.army_roster[code]), 100, "null state is an explicit full-capacity preview")
+	assert_eq(ArmyStores.supply_use(repo, state.force.army_roster[code], state), 0)
+	assert_eq(ArmyStores.supply_use(repo, state.force.army_roster[code]), 100, "null state is an explicit full-capacity preview")
 
 func test_monthly_recovery_includes_undeployed_units_and_is_once_after_json() -> void:
 	var idle := "idle_reserve"
-	state.army_roster[idle] = state.army_roster[code].clone()
-	Unit.edit_of(state, idle).regiment_code = idle
-	Unit.edit_of(state, idle).kingdom_code = repo.resolve_realm("raider_realm")
+	state.force.put_unit(idle, state.force.army_roster[code].clone())
+	state.force.unit_to_write(idle).regiment_code = idle
+	state.force.unit_to_write(idle).kingdom_code = repo.resolve_realm("raider_realm")
 	_mobilize(idle, 100)
 	_move("wounds_home", "fit", "wounded", 40)
 	_move("wounds_idle", "fit", "wounded", 20, idle)
@@ -115,7 +115,7 @@ func test_zero_recovery_still_consumes_this_month_for_an_idle_unit() -> void:
 	assert_eq(SaveLoad.state_hash(state), before)
 
 func test_hazards_transfer_fit_people_once_and_preserve_legacy_counters() -> void:
-	state.hazards.clear()
+	SuiteData.no_hazards(state)
 	var reg := Units.row(repo, code, state)
 	var cell := MapEconomy.cell_at(repo, Units.position_of(repo, state, reg))
 	assert_gte(cell, 0)
@@ -198,7 +198,7 @@ func test_released_prisoners_do_not_count_as_desertion() -> void:
 func test_positive_fractional_monthly_food_keeps_the_minimum_resource_unit() -> void:
 	_move("leave_nine", "fit", "released", 91)
 	repo.balance["army_supply_per_head_permille"] = 100
-	var reg: Unit = state.army_roster[code]
+	var reg: Unit = state.force.army_roster[code]
 	assert_eq(ArmyTerrain.height_tier(repo, reg, state).supply_permille, 1000)
 	assert_eq(ArmyStores.supply_use(repo, reg, state), 1, "9 people x 100/1000 x 1000/1000 = 0.9: at least one monthly grain unit")
 	repo.balance["army_supply_per_head_permille"] = 0

@@ -22,7 +22,8 @@ func __orders(suggestions: Array) -> Array:
 ## The suggestions standing in the court's column.
 func __shown(root: GameRoot) -> Array:
 	var court := root.current_screen as CourtScreen
-	var standing := court.suggestions_box.get_children().filter(func(b: Node) -> bool: return not b.is_queued_for_deletion())
+	var standing := court.suggestions_box.get_children().filter(func(row: Node) -> bool:
+		return not row.is_queued_for_deletion()).map(func(row: Node) -> Node: return row.get_child(0))
 	assert_eq(standing, court.suggestion_buttons(), "only this month's stand in the column")
 	return __orders(standing.map(func(b: Node) -> Dictionary: return (b as OfferButton).offer))
 
@@ -131,7 +132,7 @@ func test_a_siege_ordered_stands_as_taken() -> void:
 		var town: String = TownStores.realm_towns(data, s)[0]
 		s.land.occupy(Occupation.make(town, data.resolve_realm("raider_realm"), data.resolve_realm("player_realm"), "",
 			EnemyHost.host_codes(s)[0], "", s.absolute_day(), {}))
-		Sighting.record(s, "seen", Sighting.make(Sighting.KIND_UNIT, "seen", MapManors.town_point_m(data, town), s.absolute_day(), Sighting.SEEN, 1)))
+		Sighting._record(s, "seen", Sighting._make(Sighting.KIND_UNIT, "seen", MapManors.town_point_m(data, town), s.absolute_day(), Sighting.SEEN, 1)))
 	var state := session.kernel.state
 	var report := session.kernel.current_report.clone()
 	report.suggestions = SuggestionGenerator.new(data, ActionSystem.new(data)).generate(state,

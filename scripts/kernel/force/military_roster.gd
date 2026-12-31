@@ -61,14 +61,14 @@ static func mobilize(repo: DataRepository, state: GameState, event_id: String, r
 	var reserved: Dictionary[String, int] = {}
 	var unit_additions: Dictionary[String, int] = {}
 	var people: Dictionary[String, bool] = {}
-	for cohort: MilitaryCohort in state.military_cohorts.values():
+	for cohort: MilitaryCohort in state.force.military_cohorts.values():
 		if cohort.person_id != "" and cohort.released != 1:
 			people[cohort.person_id] = true
 	for cohort in recruits:
 		var count := cohort.initial
 		var person := cohort.person_id
 		if cohort.id.is_empty() or cohort.unit_code.is_empty() or count <= 0 or cohort.fit != count \
-				or ids.has(cohort.id) or state.military_cohorts.has(cohort.id):
+				or ids.has(cohort.id) or state.force.military_cohorts.has(cohort.id):
 			return Answer.refused(Msg.diag("military_roster.enlistment_needs_unique_cohort_unit"))
 		ids[cohort.id] = true
 		if not cohort.source_population_field in WorldField.PEOPLE or not repo.provinces.has(cohort.source_province):
@@ -76,7 +76,7 @@ static func mobilize(repo: DataRepository, state: GameState, event_id: String, r
 		if not cohort.stage in ["assembling", "active"] or not cohort.identity in ["commoner", "noble"]:
 			return Answer.refused(Msg.diag("military_roster.enlistment_invalid_stage_identity"))
 		if person != "":
-			var character: Character = state.characters.get(person) as Character
+			var character: Character = state.people.characters.get(person) as Character
 			if count != 1 or cohort.identity != "noble" or character == null or people.has(person):
 				return Answer.refused(Msg.diag("military_roster.named_officer_needs_one_unique"))
 			var refusal := Commanders.candidate_error(repo, state, person)
@@ -95,11 +95,10 @@ static func mobilize(repo: DataRepository, state: GameState, event_id: String, r
 		if not Msg.is_ok(refusal):
 			return Answer.refused(refusal)
 	for cohort in recruits:
-		state.military_cohorts[cohort.id] = cohort
-		MilitaryIndex.added(state, cohort.id)
-		if not state.military_rosters.has(cohort.unit_code):
-			state.military_rosters[cohort.unit_code] = UnitRoster.new()
-		var roster := UnitRoster.edit_of(state, cohort.unit_code)
+		state.force.put_cohort(cohort.id, cohort)
+		if not state.force.military_rosters.has(cohort.unit_code):
+			state.force.put_roster(cohort.unit_code, UnitRoster.new())
+		var roster := state.force.roster_to_write(cohort.unit_code)
 		roster.add_cohort(cohort.id)
 		roster.set_living_cap(int(repo.bal("army_living_cap_men")))
 	PersonnelReceipt.file(state, event_id, request)
@@ -126,7 +125,7 @@ static func transfer_units(repo: DataRepository, state: GameState, event_id: Str
 		var code := order.unit_code
 		var from := order.from
 		var to := order.to
-		if not state.military_rosters.has(code) or order.count <= 0 or not to in TRANSITIONS.get(from, []):
+		if not state.force.military_rosters.has(code) or order.count <= 0 or not to in TRANSITIONS.get(from, []):
 			return Answer.refused(Msg.diag("military_roster.invalid_unit_personnel_transfer"))
 		if not groups.has(code):
 			groups[code] = {}
@@ -137,11 +136,11 @@ static func transfer_units(repo: DataRepository, state: GameState, event_id: Str
 	var codes := groups.keys()
 	codes.sort()
 	for code: String in codes:
-		var ids: Array = state.military_rosters[code].cohort_ids.duplicate()
+		var ids: Array = state.force.military_rosters[code].cohort_ids.duplicate()
 		ids.sort()
 		var seen: Dictionary = {}
 		for id: String in ids:
-			if seen.has(id) or not state.military_cohorts.has(id) or state.military_cohorts[id].unit_code != code:
+			if seen.has(id) or not state.force.military_cohorts.has(id) or state.force.military_cohorts[id].unit_code != code:
 				return Answer.refused(Msg.diag("military_roster.unit_inconsistent_personnel_roster"))
 			seen[id] = true
 		var origins: Array = groups[code].keys()
@@ -150,7 +149,7 @@ static func transfer_units(repo: DataRepository, state: GameState, event_id: Str
 			var weights: Array = []
 			var available := 0
 			for id: String in ids:
-				var cohort: MilitaryCohort = state.military_cohorts[id]
+				var cohort: MilitaryCohort = state.force.military_cohorts[id]
 				var count := cohort.count_of(from) if cohort.stage == "active" else 0
 				weights.append(count)
 				available += count
@@ -185,9 +184,9 @@ static func _apply_transition(repo: DataRepository, state: GameState, event_id: 
 		var from := move.from
 		var to := move.to
 		var count := move.count
-		if not state.military_cohorts.has(id) or count <= 0 or not to in TRANSITIONS.get(from, []):
+		if not state.force.military_cohorts.has(id) or count <= 0 or not to in TRANSITIONS.get(from, []):
 			return Answer.refused(Msg.diag("military_roster.invalid_personnel_transition"))
-		var original: MilitaryCohort = state.military_cohorts[id]
+		var original: MilitaryCohort = state.force.military_cohorts[id]
 		var code := original.unit_code
 		if original.id != id or not id in UnitRoster.cohort_ids_of(state, code):
 			return Answer.refused(Msg.diag("military_roster.original_cohort_inconsistent_roster_reference"))
@@ -223,20 +222,19 @@ static func _apply_transition(repo: DataRepository, state: GameState, event_id: 
 			var after: MilitaryCohort = updated[id]
 			if after.source_province != parts[2] or after.source_population_field != parts[3]:
 				continue
-			occupied_after += after.held() - state.military_cohorts[id].held()
+			occupied_after += after.held() - state.force.military_cohorts[id].held()
 		if target < occupied_after:
 			return Answer.refused(Msg.diag("military_roster.origin_population_conflicts_surviving_reserved", {"detail": source}))
 	var manned: Array[String] = []   # the units the moves are of that have anybody in them
 	for id: String in updated:
-		var code := state.military_cohorts[id].unit_code
+		var code := state.force.military_cohorts[id].unit_code
 		if not code in manned and has_living(state, code):
 			manned.append(code)
 	for id: String in updated:
-		state.military_cohorts[id] = updated[id]
-		MilitaryIndex.added(state, id)
+		state.force.put_cohort(id, updated[id])
 	Commanders.clear_unfit(state, reason)
 	for source: String in sources:
-		WorldLedger.apply(repo, state, source, -int(deaths[source]), reason, event_id)
+		WorldLedger.apply(repo, state, source, -int(deaths[source]), reason, event_id, false, MilitaryCohort.held_at(repo, state, source))
 	PersonnelReceipt.file(state, event_id, request, moves)
 	for code in manned:
 		if not has_living(state, code):
@@ -249,10 +247,10 @@ static func _apply_transition(repo: DataRepository, state: GameState, event_id: 
 ## captive holds nobody (PrisonerSystem.close_dead). Done, too, for a person no
 ## roster holds.
 static func person_died(repo: DataRepository, state: GameState, person: String, reason: Variant) -> Answer:
-	var ids := state.military_cohorts.keys()
+	var ids := state.force.military_cohorts.keys()
 	ids.sort()
 	for id: String in ids:
-		var cohort: MilitaryCohort = state.military_cohorts[id]
+		var cohort: MilitaryCohort = state.force.military_cohorts[id]
 		if cohort.person_id != person:
 			continue
 		for from: String in ["fit", "wounded", "captured_current"]:
@@ -268,11 +266,11 @@ static func person_died(repo: DataRepository, state: GameState, person: String, 
 ## (transition, event `event_id` and the cohort). A command he held is the caller's to end
 ## (MilitaryCommanders.relieve). Done, too, for a person no roster holds.
 static func person_goes_home(repo: DataRepository, state: GameState, event_id: String, person: String, reason: Variant) -> Answer:
-	var ids := MilitaryIndex.cohorts_of(state, person)
+	var ids := state.force.cohorts_of(person)
 	ids.sort()
 	for id: String in ids:
 		for from: String in ["fit", "wounded"]:
-			if state.military_cohorts[id].count_of(from) > 0:
+			if state.force.military_cohorts[id].count_of(from) > 0:
 				var gone := transition(repo, state, "%s:%s" % [event_id, id], [MenMove.OfCohort.new(id, from, "released", 1)], reason)
 				if not gone.is_ok():
 					return gone
@@ -292,19 +290,19 @@ static func activate(state: GameState, event_id: String, ids: Array, reason: Var
 		return Answer.refused(Msg.diag("military_roster.activation_needs_assembling_personnel"))
 	var seen: Dictionary = {}
 	for id: Variant in ids:
-		if not id is String or seen.has(id) or not state.military_cohorts.has(id) \
-				or state.military_cohorts[id].stage != "assembling":
+		if not id is String or seen.has(id) or not state.force.military_cohorts.has(id) \
+				or state.force.military_cohorts[id].stage != "assembling":
 			return Answer.refused(Msg.diag("military_roster.activation_needs_unique_assembling_cohorts"))
 		seen[id] = true
 	for id: String in ids:
-		var code := state.military_cohorts[id].unit_code
-		var cap := int(repo.bal("army_living_cap_men")) if repo != null else (state.military_rosters[code].living_cap_men if state.military_rosters.has(code) else 0)
+		var code := state.force.military_cohorts[id].unit_code
+		var cap := int(repo.bal("army_living_cap_men")) if repo != null else (state.force.military_rosters[code].living_cap_men if state.force.military_rosters.has(code) else 0)
 		if cap <= 0 or assigned_living(state, code) > cap:
 			return Answer.refused(Msg.diag("military_roster.activation_requires_reconciled_assigned_living"))
 	for id: String in ids:
-		var active := state.military_cohorts[id].clone()   # replaced, never edited in place
+		var active := state.force.military_cohorts[id].clone()   # replaced, never edited in place
 		active.stage = "active"
-		state.military_cohorts[id] = active
+		state.force.put_cohort(id, active)
 	PersonnelReceipt.file(state, event_id, request)
 	return Answer.new()
 
@@ -313,11 +311,11 @@ static func activate(state: GameState, event_id: String, ids: Array, reason: Var
 ## none of them is assembling any more, so what is left is the unit's record.
 ## Refused, with nothing changed, when they cannot be released.
 static func send_home(repo: DataRepository, state: GameState, event_id: String, ids: Array, reason: Variant) -> Answer:
-	var held: Array = ids.filter(func(id: String) -> bool: return state.military_cohorts.has(id))
+	var held: Array = ids.filter(func(id: String) -> bool: return state.force.military_cohorts.has(id))
 	var leaving: Array[MenMove.OfCohort] = []
 	for id: String in held:
 		for from: String in ["fit", "wounded"]:
-			var count: int = state.military_cohorts[id].count_of(from)
+			var count: int = state.force.military_cohorts[id].count_of(from)
 			if count > 0:
 				leaving.append(MenMove.OfCohort.new(id, from, "released", count))
 	if not leaving.is_empty():
@@ -325,16 +323,16 @@ static func send_home(repo: DataRepository, state: GameState, event_id: String, 
 		if not gone.is_ok():
 			return gone
 	for id: String in held:
-		var closed := state.military_cohorts[id].clone()   # replaced, never edited in place
+		var closed := state.force.military_cohorts[id].clone()   # replaced, never edited in place
 		closed.stage = "active"
-		state.military_cohorts[id] = closed
+		state.force.put_cohort(id, closed)
 	return Answer.new()
 
 ## Active and paid assembling people share one reservation budget; custody does not.
 static func assigned_living(state: GameState, code: String) -> int:
 	var total := 0
 	for id: String in UnitRoster.cohort_ids_of(state, code):
-		var cohort: MilitaryCohort = state.military_cohorts[id]
+		var cohort: MilitaryCohort = state.force.military_cohorts[id]
 		if cohort.stage in ["active", "assembling"]:
 			total += cohort.fit + cohort.wounded
 	return total
@@ -358,7 +356,7 @@ static func fit(state: GameState, code: String) -> int:
 ## Whether anyone in the unit is fit: `fit` above 0, without counting them all.
 static func has_fit(state: GameState, code: String) -> bool:
 	for id: String in UnitRoster.cohort_ids_of(state, code):
-		var cohort: MilitaryCohort = state.military_cohorts[id]
+		var cohort: MilitaryCohort = state.force.military_cohorts[id]
 		if cohort.stage == "active" and cohort.fit > 0:
 			return true
 	return false
@@ -366,7 +364,7 @@ static func has_fit(state: GameState, code: String) -> bool:
 ## Whether `living` is above 0, without counting them all.
 static func has_living(state: GameState, code: String) -> bool:
 	for id: String in UnitRoster.cohort_ids_of(state, code):
-		var cohort: MilitaryCohort = state.military_cohorts[id]
+		var cohort: MilitaryCohort = state.force.military_cohorts[id]
 		if cohort.stage == "active" and cohort.fit + cohort.wounded > 0:
 			return true
 	return false
@@ -374,7 +372,7 @@ static func has_living(state: GameState, code: String) -> bool:
 static func _count(state: GameState, code: String, include_wounded: bool) -> int:
 	var total := 0
 	for id: String in UnitRoster.cohort_ids_of(state, code):
-		var cohort: MilitaryCohort = state.military_cohorts[id]
+		var cohort: MilitaryCohort = state.force.military_cohorts[id]
 		if cohort.stage != "active":
 			continue
 		total += cohort.fit
@@ -393,13 +391,12 @@ static func __repeated(state: GameState, event_id: String, request: Dictionary, 
 ## order may come again with its id. Spent are those the calendar names, older
 ## than last month (a day's desertion; a month's wages, foraging, hazards and
 ## recoveries), and the rounds of a battle that is over with their family losses.
-static func forget_spent(state: GameState) -> void:
-	var live := {}
-	for battle: Battle in state.battles:
-		live[str(battle.id)] = true
+## `battles`: the ids of those being fought.
+static func forget_spent(state: GameState, battles: Array[int]) -> void:
+	var live := battles.map(func(id: int) -> String: return str(id))
 	var since := state.tick - 1
 	var since_day := Calendar.absolute_day(since, 1)
-	for id: String in state.military_events.keys():
+	for id: String in state.force.military_events.keys():
 		var part := id.trim_prefix("family:").split(":")
 		var spent := false
 		match part[0]:
@@ -408,9 +405,9 @@ static func forget_spent(state: GameState) -> void:
 			"military_wages", "forage", "hazard", "recovery":
 				spent = int(part[1]) < since
 			"battle":
-				spent = not live.has(part[1])
+				spent = not part[1] in live
 		if spent:
-			state.military_events.erase(id)
+			state.force.drop_receipt(id)
 
 ## Validate original balances before any source is consumed by an atomic batch.
 static func cohort_error(repo: DataRepository, cohort: MilitaryCohort) -> Variant:

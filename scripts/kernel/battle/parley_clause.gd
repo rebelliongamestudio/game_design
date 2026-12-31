@@ -9,6 +9,7 @@ var scope := ""
 var policies: Dictionary[String, String] = {}   ## the law's value -> what it proposes
 
 
+## A row of data/battle/parley_clauses.csv.
 static func of(line: CsvLine) -> ParleyClause:
 	var out := ParleyClause.new()
 	out.clause = line.text("clause")

@@ -26,10 +26,10 @@ var answer := ""
 var reason: Variant = ""  ## why it was refused, or is off: a message
 var falls_on := -1        ## the day the gates open, once agreed
 var hungry := false       ## the town had nothing left to eat when it was asked
-var inside: Array[String] = []   ## the regiments of its realm that were there when it agreed (SiegeTerms.there): any other that comes is help
+var inside: Array[String] = []   ## the regiments of its realm that were there when it agreed (SiegeTerms._there): any other that comes is help
 
 
-static func make(p_garrison: String, p_spared: bool, p_respite := 0, p_gold := 0) -> SiegeOffer:
+static func _make(p_garrison: String, p_spared: bool, p_respite := 0, p_gold := 0) -> SiegeOffer:
 	var out := SiegeOffer.new()
 	out.garrison = p_garrison
 	out.spared = p_spared
@@ -53,10 +53,12 @@ func same_as(other: SiegeOffer) -> bool:
 	return garrison == other.garrison and spared == other.spared and respite == other.respite and gold == other.gold
 
 
+## Put to the town, and not answered yet.
 func waits() -> bool:
 	return day >= 0 and answer == ""
 
 
+## The town has agreed, and nothing has undone it.
 func stands() -> bool:
 	return answer == AGREED
 
@@ -65,28 +67,28 @@ func stands() -> bool:
 
 
 ## It reaches the town on `today`.
-func reach(today: int, starving: bool) -> void:
+func _reach(today: int, starving: bool) -> void:
 	touch()
 	day = today
 	hungry = starving
 
 
 ## The town agrees on `today`, held by `garrison_codes`.
-func agree(today: int, garrison_codes: Array) -> void:
+func _agree(today: int, garrison_codes: Array) -> void:
 	touch()
 	inside.assign(garrison_codes)
 	answer = AGREED
 	falls_on = today + respite
 
 
-func refuse(why: Variant) -> void:
+func _refuse(why: Variant) -> void:
 	touch()
 	answer = REFUSED
 	reason = why
 
 
 ## What was agreed is off.
-func fall_through(why: Variant) -> void:
+func _fall_through(why: Variant) -> void:
 	touch()
 	answer = VOID
 	reason = why

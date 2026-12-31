@@ -113,7 +113,7 @@ func test_a_lost_town_moves_the_wars_story() -> void:
 	var was := __story(s, SPEARS).moves.size()
 	s.tick = 23
 	var towns := TownStores.realm_towns(data, s)
-	s.town_losses.append(TownTake.Loss.lost(String(towns[0]), Play.host(data, RaidHost.ROLE_MAIN), s.absolute_day()))
+	s.siege.add_loss(TownTake.Loss.lost(String(towns[0]), Play.host(data, RaidHost.ROLE_MAIN), s.absolute_day()))
 	var story := __story(s, SPEARS)
 	assert_eq(story.moves.size(), was + 1)
 	assert_string_contains(__words(story.moves[0].said), data.burg_label(String(towns[0])))
@@ -170,7 +170,7 @@ func test_a_text_names_the_figures_its_ending_asks_for() -> void:
 	for stage: String in ["gap_again", "sermons"]:
 		crowd.stage = stage
 		var help := __words(__story(s, CROWD).help)
-		assert_string_contains(help, "39,600")
+		assert_string_contains(help, "1,980 carts")
 		assert_string_contains(help, "45")
 		assert_string_contains(help, "6 months")
 		assert_false(help.contains("{"), help)

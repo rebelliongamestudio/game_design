@@ -131,9 +131,9 @@ func test_the_page_says_how_the_house_stands() -> void:
 	assert_eq(rows, ["voice", "regard", "opinion", "memory", "purse", "dues_month", "owes_you", "you_owe", "men", "serving", "free_days"])
 	assert_not_null(p.fields().get_node_or_null("Section_contract"))
 	assert_null(p.rows().get_node_or_null("Section_of_late"), "nothing of late, so no heading")
-	assert_eq(_value(p, "voice"), _state().characters[MapManors.house_voice(data, _state(), HOUSE)].display_name)
+	assert_eq(_value(p, "voice"), _state().people.characters[HouseVoices.house_voice(data, _state(), HOUSE)].display_name)
 	assert_eq(_value(p, "memory"), "−15")
-	assert_eq(_value(p, "opinion"), Words.say(NameAnswers.of_the_tables(data), "card.signed", {"figure_signed": MapManors.house_opinion(data, _state(), HOUSE)}))
+	assert_eq(_value(p, "opinion"), Words.say(NameAnswers.of_the_tables(data), "card.signed", {"figure_signed": HouseVoices.house_opinion(data, _state(), HOUSE)}))
 	assert_eq(_value(p, "regard"), Words.say(NameAnswers.of_the_tables(data), "card.signed", {"figure_signed": HouseContract.regard(data, _state(), HOUSE)}))
 	var month := RealmEconomy.purses(data, _state()).houses[HOUSE]
 	assert_eq(_value(p, "dues_month"), "%d gold" % month.dues)
@@ -177,7 +177,7 @@ func test_the_summons_from_the_page() -> void:
 	assert_false(summon.disabled)
 	summon.pressed.emit()
 	await wait_process_frames(2)
-	assert_eq(_state().houses[HOUSE].summons.answer, "", "its courier rides")
+	assert_eq(_state().realm.houses[HOUSE].summons.answer, "", "its courier rides")
 	assert_eq(p.shown_house(), HOUSE, "the page drawn again")
 	summon = _order(p, "HOUSE_SUMMON")
 	assert_true(summon.disabled, "one summons at a time")
@@ -240,7 +240,7 @@ func test_a_house_regiments_card_names_its_house_and_offers_its_summons() -> voi
 	assert_false(summon.disabled)
 	summon.pressed.emit()
 	await wait_process_frames(2)
-	assert_eq(_state().houses[HOUSE].summons.regiments, [code], "that regiment only")
+	assert_eq(_state().realm.houses[HOUSE].summons.regiments, [code], "that regiment only")
 	(p.find_child("HouseLink_army_house", true, false) as Button).pressed.emit()
 	await wait_process_frames(1)
 	assert_eq(p.shown_house(), HOUSE)
@@ -261,7 +261,7 @@ func test_a_house_without_a_member_has_no_voice() -> void:
 	var p := await _panel()
 	var silent := ""
 	for family: String in HouseContract.houses(session.kernel.data, _state()):
-		if MapManors.house_voice(session.kernel.data, _state(), family) == "":
+		if HouseVoices.house_voice(session.kernel.data, _state(), family) == "":
 			silent = family
 			break
 	assert_ne(silent, "", "a house with nobody at court")
@@ -436,7 +436,7 @@ func test_the_page_of_a_house_that_is_gone_closes() -> void:
 	_owe(90)
 	p.show_house(HOUSE)
 	await wait_process_frames(1)
-	session.fixture(func(s: GameState) -> void: s.houses.erase(HOUSE))
+	session.fixture(func(s: GameState) -> void: s.realm.houses.erase(HOUSE))
 	await wait_process_frames(2)
 	assert_false(p.has_content(), "no page for a house without a record")
 	assert_eq(p.shown_house(), "")
@@ -545,8 +545,8 @@ func test_the_page_shows_what_the_crown_owes_and_offers_borrow_and_repay() -> vo
 	assert_false(borrow.disabled, borrow.tooltip_text)
 	borrow.pressed.emit()
 	await wait_process_frames(2)
-	assert_eq(_state().loans.size(), 1)
-	var loan := _state().loans[0]
+	assert_eq(_state().realm.loans.size(), 1)
+	var loan := _state().realm.loans[0]
 	assert_eq(loan.to, HOUSE)
 	assert_eq(loan.security.kind, "manor", "a house takes a manor")
 	assert_eq(p.shown_house(), HOUSE, "the page is drawn again")
@@ -555,9 +555,9 @@ func test_the_page_shows_what_the_crown_owes_and_offers_borrow_and_repay() -> vo
 		{"date": Calendar.date(loan.due_tick)}))
 	var repay := _order(p, "LOAN_REPAY")
 	assert_not_null(repay)
-	session.fixture(func(s: GameState) -> void: s.metrics["treasury"] = 1000000.0)
+	session.fixture(func(s: GameState) -> void: s.realm.treasury = 1000000.0)
 	await _give(p, "LOAN_REPAY")
-	assert_eq(_state().loans, [])
+	assert_eq(_state().realm.loans, [])
 	assert_eq(_value(p, "you_owe"), "0 gold")
 	assert_eq(_value(p, "due"), "")
 
@@ -579,7 +579,7 @@ func test_a_house_in_a_faction_says_so_and_can_be_bought_away() -> void:
 	var p := await _panel()
 	var data := session.kernel.data
 	session.fixture(func(s: GameState) -> void:
-		s.metrics["treasury"] = 20000.0
+		s.realm.treasury = 20000.0
 		FactionSystem.found(data, s, "half_brother", "petition", 75, ["char_lord_edgar"])
 		Faction.edit_of(s, "half_brother").members["char_lord_edgar"].commitment = 40)
 	p.show_house(HOUSE)
@@ -610,8 +610,8 @@ func test_its_people_at_court_lead_to_their_own_pages() -> void:
 	await wait_process_frames(1)
 	assert_null(_order(p, "CHARACTER_INVESTIGATE"))
 	var links := p.rows().find_children("PersonLink_*", "Button", true, false)
-	var kin := _state().characters.keys().filter(func(who: String) -> bool:
-		return _state().characters[who].family_name == HOUSE)
+	var kin := _state().people.characters.keys().filter(func(who: String) -> bool:
+		return _state().people.characters[who].family_name == HOUSE)
 	kin.sort()
 	assert_eq(links.map(func(b: Node) -> String: return String(b.name).trim_prefix("PersonLink_")), kin,
 		"all of them are at court, below the orders")
@@ -624,7 +624,7 @@ func test_its_people_at_court_lead_to_their_own_pages() -> void:
 	p.show_house(HOUSE)
 	await wait_process_frames(1)
 	assert_null(p.find_child("PersonLink_char_lord_edgar", true, false))
-	session.fixture(func(s: GameState) -> void: s.characters["char_lord_edgar"].hold(true))
+	session.fixture(func(s: GameState) -> void: Character.edit_of(s, "char_lord_edgar").hold(true))
 	p.show_house(HOUSE)
 	await wait_process_frames(1)
 	assert_not_null(p.find_child("PersonLink_char_lord_edgar", true, false), "one in the king's cells is, under a heading of its own")

@@ -20,10 +20,10 @@ func before_each() -> void:
 	for heard in ["petition", "obstruction"]:
 		Faction.edit_of(s, PARTY).heard[heard] = 20
 	s.court.event_state_to_write().flags.append_array(["c0_end_just", "north_acknowledged", "spears_turned"])
-	s.metrics.merge({"grain": 0.0, "unrest": 80.0, "peasant_contentment": 20.0}, true)
-	s.court.story("spears").end("spears_turned", 23, Msg.make("ui.close"))
-	Revolts.open(data, s, PARTY)
-	Revolt.edit_of(s).day = Calendar.absolute_day(35, 1)   # the realm waits beyond month 40
+	SuiteData.figures(s, {"grain": 0.0, "unrest": 80.0, "peasant_contentment": 20.0})
+	s.court.story("spears")._end("spears_turned", 23, Msg.make("ui.close"))
+	Revolts._open(data, s, PARTY)
+	s.realm.revolt_to_write().day = Calendar.absolute_day(35, 1)   # the realm waits beyond month 40
 
 
 ## The scenes of the councils from month `from` to `to`: month -> what was read, in order. `at`: month -> what
@@ -48,7 +48,7 @@ func __play(from: int, to: int, at: Dictionary, answers := {}) -> Dictionary:
 
 
 func __end(verdict: String) -> Callable:
-	return func() -> void: Revolts.end(data, s, verdict, Msg.make("faction.reason.stronger"))
+	return func() -> void: Revolts._end(data, s, verdict, Msg.make("faction.reason.stronger"))
 
 
 ## What the councils read of the close's pages, and in which month: {} where it never came.
@@ -80,7 +80,7 @@ func test_nothing_of_the_chapter_follows_a_deposition() -> void:
 ## The king who wakes at Ashvale and signs has lost the crown in the council of the rising.
 func test_nor_does_anything_follow_the_king_who_signs() -> void:
 	Faction.edit_of(s, PARTY).heard["open_revolt"] = 33
-	s.court.event_state_to_write().schedule("c0_34", 33)
+	s.court.event_state_to_write()._schedule("c0_34", 33)
 	__ends_with(__play(33, 42, {}, {"c0_34": "pen"}), 33, "c0_35s")
 
 
@@ -124,7 +124,7 @@ func test_a_war_without_end_closes_in_month_40() -> void:
 
 
 func test_a_reign_without_a_war_closes_in_month_36() -> void:
-	s.revolt = null
+	s.realm.revolt = null
 	s.realm.factions.erase(PARTY)
 	var pages := __closed(__play(34, 42, {}))
 	assert_eq(pages.keys(), [36])

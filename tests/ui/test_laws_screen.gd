@@ -14,7 +14,7 @@ func _court() -> GameRoot:
 	session.run(&"next_tick")
 	if session.kernel.state.court.pending_event != null:
 		session.run(&"apply_event_choice", [session.kernel.state.court.pending_event.choices[0].choice_id])
-	session.fixture(func(s: GameState) -> void: s.metrics["treasury"] = 5000.0)
+	session.fixture(func(s: GameState) -> void: s.realm.treasury = 5000.0)
 	var r: GameRoot = load("res://scenes/game_root.tscn").instantiate()
 	add_child_autofree(r)
 	await wait_process_frames(2)
@@ -158,10 +158,10 @@ func test_choosing_a_value_shows_the_cost_from_the_preview() -> void:
 	await _choose(r, row, v)
 	var p := LawDecrees.preview(session.kernel.data, session.kernel.state, "tax_rate", v)
 	assert_true(p.is_ok())
-	assert_eq(screen.price_text(), "%d couriers · %d gold · %d days at most" % [p.couriers, p.fee + p.gold, p.max_days])
+	assert_eq(screen.price_text(), "%d couriers · %d gold · about %d days in this weather" % [p.couriers, p.fee + p.gold, p.max_days])
 	assert_false(screen.decree_button().disabled, "Decree may be pressed")
 	# a chest that cannot pay: Decree greys and the row says why
-	session.fixture(func(s: GameState) -> void: s.metrics["treasury"] = 0.0)
+	session.fixture(func(s: GameState) -> void: s.realm.treasury = 0.0)
 	session.fixture()
 	await wait_process_frames(2)
 	var refused := LawDecrees.preview(session.kernel.data, session.kernel.state, "tax_rate", v)
@@ -218,6 +218,7 @@ func test_a_decree_is_one_news_line_at_send() -> void:
 	assert_gt(n, 0)
 	await _click_on(r, screen.decree_button())
 	assert_eq(said, [], "nothing said on the press of a paused clock")
+	screen.close()
 	session.clock.set_speed(1)
 	await wait_process_frames(2)
 	session.clock.set_speed(0)
@@ -227,22 +228,19 @@ func test_a_decree_is_one_news_line_at_send() -> void:
 	assert_eq(about, ["The decree on %s is sent: %d couriers." % [label, n]], "one line: %s" % [said])
 
 
-func test_the_screen_works_while_the_clock_runs() -> void:
+func test_a_decree_is_given_while_the_open_page_holds_the_clock() -> void:
 	var r: GameRoot = await _court()
 	session.clock.set_speed(1)
-	assert_eq(session.clock.speed, 1)
-	var held := session.clock.held
 	var screen := await _open(r)
-	assert_true(screen.visible)
-	assert_eq(session.clock.speed, 1, "opening the laws stops nothing")
-	assert_eq(session.clock.held, held, "and holds nothing")
-	assert_false(session.clock.is_holding("laws"))
+	assert_eq(session.clock.speed, 0, "the open page stops the clock")
 	var row := screen.row("tax_rate")
 	await _choose(r, row, _other_tax())
 	watch_signals(screen)
 	await _click_on(r, screen.decree_button())
-	assert_signal_emit_count(screen, "decreed", 1, "an order is given on a running clock")
-	assert_eq(session.clock.speed, 1)
+	assert_signal_emit_count(screen, "decreed", 1)
+	assert_eq(session.clock.speed, 0, "an order starts nothing")
+	screen.close()
+	assert_eq(session.clock.speed, 1, "closing puts it back as it was")
 
 
 func test_esc_closes_it_before_the_pause_menu() -> void:
@@ -463,7 +461,7 @@ func test_the_sheet_says_what_the_value_would_bring() -> void:
 	var said := LawAhead.of(session.kernel.data, session.kernel.state, "tax_rate", "7")
 	var month := screen.sheet().month_text()
 	for figure in said.monthly:
-		assert_string_contains(month, "%s %s %s" % [LawWords.named(figure.what), LawWords.amount(figure.what, figure.now), LawWords.amount(figure.what, figure.then)])
+		assert_string_contains(month, "%s %s %s" % [LawWords.named(figure.what), LawWords.amount(session.kernel.names, figure.what, figure.now), LawWords.amount(session.kernel.names, figure.what, figure.then)])
 	assert_string_contains(month, "Dues to the treasury")
 	assert_eq(screen.sheet().untouched_text(), "Legitimacy stays as it is.")
 	assert_string_contains(screen.sheet().once_text(), "Contentment  −4", "what the higher tax costs, once")
@@ -490,7 +488,7 @@ func test_the_sheet_follows_a_house_that_turned_from_the_crown() -> void:
 	assert_ne(screen.sheet().month_text(), before, "they hold their dues back")
 	for figure in said.monthly:
 		assert_string_contains(screen.sheet().month_text(), "%s %s %s" % [LawWords.named(figure.what),
-			LawWords.amount(figure.what, figure.now), LawWords.amount(figure.what, figure.then)])
+			LawWords.amount(session.kernel.names, figure.what, figure.now), LawWords.amount(session.kernel.names, figure.what, figure.then)])
 
 
 ## The councillor whom the decree cost most speaks once it is given, and no more once the king turns to another matter.

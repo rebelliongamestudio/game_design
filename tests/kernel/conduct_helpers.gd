@@ -91,7 +91,7 @@ static func foreign_province(repo: DataRepository, state: GameState) -> String:
 static func set_stance(repo: DataRepository, state: GameState, kingdom: String, stance: String) -> void:
 	var key := "%s>%s" % [repo.resolve_realm("player_realm"), kingdom]
 	repo.pack_stances[key] = stance
-	if state.realms.has(kingdom):
+	if state.realm.realms.has(kingdom):
 		ForeignRealm.edit_of(state, kingdom).band = stance
 
 

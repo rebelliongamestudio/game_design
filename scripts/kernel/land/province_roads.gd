@@ -2,13 +2,14 @@ class_name ProvinceRoads
 extends RefCounted
 ## The roads the king pays for, one to a province (MANOR_SYSTEM.md, "A province's road"). With its
 ## road the crown's own manors of the province pay more tax (ManorEconomy.road_tax); what that comes
-## to is worked out from the manors on each read. GameState.province_road says where there is one.
+## to is worked out from the manors on each read. Province.road says when it was built.
 
 const PROJECT := "road"
 
 
 static func stands(state: GameState, province: String) -> bool:
-	return state != null and state.province_road.has(province)
+	var here := state.land.province(province) if state != null else null
+	return here != null and here.road != Place.NONE
 
 
 ## The province that a player or the model named: its code, or its label in any case. "" for none.
@@ -39,8 +40,8 @@ static func price_of(repo: DataRepository, state: GameState, province: String) -
 	return gain_of(repo, state, province) * int(repo.bal("road_payback_months"))
 
 
-## Why the king cannot build a road in the province `named`, ok when he can.
-static func refusal(repo: DataRepository, state: GameState, named: String) -> Dictionary:
+## Why the king, with `own_gold` in his purse, cannot build a road in the province `named`; ok when he can.
+static func refusal(repo: DataRepository, state: GameState, named: String, own_gold: float) -> Dictionary:
 	var province := find(repo, named)
 	if province == "" or state.land.realm_of(province) != repo.resolve_realm("player_realm"):
 		return Msg.make("order.refused.road_where")
@@ -49,13 +50,13 @@ static func refusal(repo: DataRepository, state: GameState, named: String) -> Di
 	var price := price_of(repo, state, province)
 	if price == 0:
 		return Msg.make("order.refused.road_no_manors", {"province": province})
-	if float(state.metrics["lord_gold"]) < price:
+	if own_gold < price:
 		return Msg.make("order.refused.road_purse_short", {"province": province, "price": Msg.grouped(price)})
 	return Msg.ok()
 
 
 static func build(state: GameState, province: String) -> void:
-	state.province_road[province] = state.tick
+	state.land.build_road(province, state.tick)
 
 
 ## The provinces of the realm where a road would bring something and none stands, the most gold first.

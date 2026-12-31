@@ -310,7 +310,7 @@ func test_pencilling_into_the_sea_is_refused_at_once_but_an_empty_chest_is_not()
 	screen.view().ground_clicked.emit(sea, Vector2(100, 100))
 	screen.orders().shown_confirm().confirm_button().pressed.emit()
 	assert_false(WarDrafts.any(session.kernel.state), "no pennant in the sea")
-	session.fixture(func(s: GameState) -> void: s.metrics["treasury"] = 0.0)
+	session.fixture(func(s: GameState) -> void: s.realm.treasury = 0.0)
 	screen.orders().aim_for(code)
 	screen.view().ground_clicked.emit(_land_near(screen, p["drawn"]), Vector2(100, 100))
 	screen.orders().shown_confirm().confirm_button().pressed.emit()
@@ -330,7 +330,7 @@ func test_an_arrow_drawn_to_an_enemy_town_pencils_its_siege() -> void:
 	var from := Units.position_of(data, session.kernel.state, Units.row(data, code, session.kernel.state))
 	var raider := data.resolve_realm("raider_realm")
 	var towns := data.burgs.keys().filter(func(t: String) -> bool:
-		return MapOwnership.town_holder(data, session.kernel.state, t) == raider and not ArmyTasks.known_town(data, session.kernel.state, t))
+		return MapOwnership.town_holder(data, session.kernel.state, t) == raider and not ArmyTasks._known_town(data, session.kernel.state, t))
 	towns.sort()
 	var town: String = towns[0]
 	var draw := func(to: Vector2) -> Button:

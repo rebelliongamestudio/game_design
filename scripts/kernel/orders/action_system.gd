@@ -62,16 +62,16 @@ func validate(req: ActionRequest, state: GameState, made: CrownOrder = null) -> 
 	if needs > 0 and Purses.available_gold(state) < needs:
 		return Purses.too_dear(state, needs, Msg.make("order.refused.no_gold", {"action": rule.named(), "gold": int(needs)}))
 	# A pool the cost row draws on cannot be spent below empty (the levy's
-	# baggage train): EventEffects adds the row straight into metrics, so
+	# baggage train): EventEffects adds the row straight into the figure, so
 	# the refusal has to happen here.
 	for pool: String in ["strategic", "civil"]:
 		var metric := GoodsTrade.crowns_metric(pool)
 		var pool_needs := OrderCost.metric_cost_of(data, req.action_code, metric)
-		var stock := float(state.metrics.get(metric, 0.0))
+		var stock := state.realm.figure(metric)
 		if pool_needs > stock:
-			return Msg.make("order.refused.no_goods", {"action": rule.named(), "need": int(pool_needs),
-				"pool": pool, "have": int(stock)})
-	if rule.on_character and not state.characters.has(req.target):
+			return Msg.make("order.refused.no_goods", {"action": rule.named(), "need": GoodsFigure.cost(pool, int(pool_needs)),
+				"pool": pool, "have": GoodsFigure.stored(pool, int(stock))})
+	if rule.on_character and not state.people.characters.has(req.target):
 		return Msg.make("order.refused.no_target_character", {"action": rule.named()})
 	return given.refusal(needs)
 
@@ -156,22 +156,16 @@ func execute(req: ActionRequest, state: GameState) -> OrderOutcome:
 	if decreeing != null and decreeing.is_judged_beside():
 		drift.append_array(__judge(state, CourierOrder.Decree.ACTION, decreed, decreed, adviser, law_before))
 	if not decreed.is_empty() and not decreed.has("resend"):
-		drift.append_array(DevelopmentSystem.decree_opinions(data, state,
+		drift.append_array(OpinionDrift.decree_opinions(data, state,
 			String(decreed["law"]), String(decreed["value"]), adviser))
-	for at in state.court.promises.size():
-		var promise := state.court.promises[at]
-		if not promise.is_open() or promise.order != req.action_code:
-			continue
+	for promise in RoyalPromise.keep_by_order(state, req.action_code, req.target):
 		var who := promise.to
-		if req.target != "" and req.target != who:
-			continue
-		state.court.settle_promise(at, RoyalPromise.KEPT)
-		if state.characters.has(who):
-			state.characters[who].change_opinion(int(data.bal("promise_kept_opinion")),
+		if state.people.characters.has(who):
+			Character.edit_of(state, who).change_opinion(int(data.bal("promise_kept_opinion")),
 				Msg.make("opinion.reason.promise_kept", {"label": named}), state.tick)
 			# This pseudo-effect
 			# isn't a real metric mutation (nothing named "promise" lives in
-			# state.metrics); it exists solely so the effects-driven
+			# RealmData); it exists solely so the effects-driven
 			# narration (ConversationScene's _promises_kept, CourtScreen's
 			# _promise_kept_suffix) voices the kept promise.
 			effects.append(Change.OfMetric.new("promise", data.bal("promise_kept_opinion"), Msg.make("outcome.promise_kept", {"action_label": named})))
@@ -184,7 +178,7 @@ func execute(req: ActionRequest, state: GameState) -> OrderOutcome:
 	else:
 		OrderCosts.ensure(data, state, effects, drift, before, req.action_code, req.target, adviser)
 	given.conclude()
-	state.court.event_state_to_write().note_action(req.action_code, state.tick)
+	EventState.note_order(state, req.action_code)
 	var outcome := OrderOutcome.new(req.action_code, named, req.target, req.params.duplicate())
 	outcome.effects = effects
 	outcome.drift = drift
@@ -214,12 +208,12 @@ func apply_court_reaction(answer: CourtAnswer, state: GameState) -> void:
 	var cap := int(data.bal("tone_delta_cap"))
 	var delta: int = clampi(TONE_DELTAS.get(answer.tone, 0), -cap, cap)
 	for id in answer.addressed:
-		if state.characters.has(id) and delta != 0:
-			state.characters[id].change_opinion(delta, Msg.make(TONE_REASON, {"tone": answer.tone}), state.tick)
+		if state.people.characters.has(id) and delta != 0:
+			Character.edit_of(state, id).change_opinion(delta, Msg.make(TONE_REASON, {"tone": answer.tone}), state.tick)
 	for promise in answer.promises:
 		if not ActionRule.executes(data, promise.code):
 			continue   # nothing could ever keep it
 		var due := promise.tick_due
 		if due <= 0:
 			due = state.tick + int(data.bal("promise_default_ticks"))
-		state.court.promise(RoyalPromise.new(promise.character_id, promise.code, state.tick, due))
+		RoyalPromise.give(state, promise.character_id, promise.code, due)

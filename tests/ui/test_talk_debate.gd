@@ -33,8 +33,8 @@ func before_each() -> void:
 		s.court.close_event()
 		s.court.close_debate()
 		s.orders.cooldowns.clear()
-		s.metrics["treasury"] = 10000.0
-		s.metrics["strategic"] = 10000.0)
+		s.realm.treasury = 10000.0
+		s.realm.strategic = 10000.0)
 	_finished = false
 
 
@@ -64,7 +64,7 @@ func _options(stage: ConversationScene) -> Array:
 
 
 func _opinion(who: String) -> int:
-	return session.kernel.state.characters[who].opinion
+	return session.kernel.state.people.characters[who].opinion
 
 
 func test_an_order_given_in_the_talk_brings_the_two_to_the_sheet_and_the_king_rules() -> void:
@@ -117,7 +117,7 @@ func test_a_law_decreed_anew_is_neither_offered_back_nor_said_to_stand() -> void
 	var label: Variant = session.kernel.state.court.debate.label
 	session.fixture(func(s: GameState) -> void:
 		s.orders.cooldowns.clear()
-		s.law_cooldown.clear())
+		s.country.law_cooldown.clear())
 	session.run(&"try_execute", [ActionRequest.make("LAW_SET", {"law": "church_policy", "value": "endow"})])
 	var stage := _talk(ConversationBeats.of_debate(session.kernel.state.court.debate))
 	_options(stage)[0].pressed.emit()
@@ -252,7 +252,7 @@ func test_the_letter_says_in_words_what_divides_them() -> void:
 	for axis: String in AuthoredPerson.AXES:
 		var debate := CouncilDebate.new()
 		debate.axis = axis
-		var letter := CouncilLetters.council_debate(debate)
+		var letter := CouncilLetters._council_debate(debate)
 		var told: Array = letter.facts.map(func(fact: Missive.Fact) -> String: return Words.fact_line(session.kernel.names, fact))
 		assert_true(told.has("What divides them: %s" % Words.word("ideology.quarrel", axis)), str(told))
 		assert_ne(Words.word("ideology.quarrel", axis), "ideology.quarrel." + axis)

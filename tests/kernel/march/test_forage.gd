@@ -19,7 +19,7 @@ func before_each() -> void:
 	repo.balance["army_supply_max_days"] = 600.0  # room to need 60 units
 	prov = H.home_province(repo, state)
 	H.set_food(repo, prov, 9)
-	state.forage_stripped.clear()
+	SuiteData.grow_again(state)
 	state.day = 1
 	# the fifth month of the year is in summer
 	state.tick = 5
@@ -36,33 +36,33 @@ func test_food_units_counts_only_food_tagged() -> void:
 			other_food = c
 			break
 	assert_ne(other_food, "")
-	var before := Forage.food_units(repo, prov)
+	var before := Forage._food_units(repo, prov)
 	H.put_output(repo, burg, other_food, 7)
 	repo.derived_cache.drop(&"forage")
-	assert_eq(Forage.food_units(repo, prov), before + 7)
+	assert_eq(Forage._food_units(repo, prov), before + 7)
 	var other := H.other_good(repo)
 	H.put_output(repo, burg, other, 5)
 	repo.derived_cache.drop(&"forage")
-	assert_eq(Forage.food_units(repo, prov), before + 7)
+	assert_eq(Forage._food_units(repo, prov), before + 7)
 
 
 func test_load_map_forgets_the_food_counts() -> void:
-	assert_eq(Forage.food_units(repo, prov), 9)
+	assert_eq(Forage._food_units(repo, prov), 9)
 	assert_false(repo.derived_cache.bucket(&"forage").is_empty())
 	assert_true(MapPackLoader.load_map(repo, repo.map_id))
 	assert_true(repo.derived_cache.bucket(&"forage").is_empty(), "a new pack's production is counted afresh")
 
 
 func test_monthly_capacity_by_season() -> void:
-	assert_eq(Forage.monthly_capacity(repo, state, prov), 270)
+	assert_eq(Forage._monthly_capacity(repo, state, prov), 270)
 	repo.balance["forage_spring_permille"] = 600.0
 	repo.balance["forage_winter_permille"] = 300.0
 	state.tick = 2  # spring
 	assert_eq(Calendar.season_of_day(state.absolute_day()), "spring")
-	assert_eq(Forage.monthly_capacity(repo, state, prov), 162)
+	assert_eq(Forage._monthly_capacity(repo, state, prov), 162)
 	state.tick = 11  # winter
 	assert_eq(Calendar.season_of_day(state.absolute_day()), "winter")
-	assert_eq(Forage.monthly_capacity(repo, state, prov), 81)
+	assert_eq(Forage._monthly_capacity(repo, state, prov), 81)
 
 
 func test_daily_capacities_sum_to_the_month() -> void:
@@ -71,7 +71,7 @@ func test_daily_capacities_sum_to_the_month() -> void:
 		assert_eq(Forage.day_capacity(repo, state, prov, d), 9)
 		sum += Forage.day_capacity(repo, state, prov, d)
 	assert_eq(sum, 270)
-	state.forage_stripped[prov] = 500
+	state.land.strip_to(prov, 500)
 	sum = 0
 	for d in range(1, 31):
 		sum += Forage.day_capacity(repo, state, prov, d)
@@ -141,24 +141,24 @@ func test_protect_laws_cut_the_yield() -> void:
 	repo.balance["forage_protect_cut_permille"] = 100.0
 	for law: String in ["protect_church", "protect_women"]:
 		LawDecrees.impose(repo, state, law, "on")
-	assert_eq(Forage.cut_permille(repo, state, a), 800)
+	assert_eq(Forage._cut_permille(repo, state, a), 800)
 	assert_eq(Forage.shares(repo, state, prov, [a], 1)[a], 7)
 
 
 func test_strip_arithmetic() -> void:
 	Forage.strip(repo, state, prov, 9)
-	assert_eq(int(state.forage_stripped[prov]), 16)
+	assert_eq(Forage.stripped(state, prov), 16)
 	Forage.strip(repo, state, prov, 100000)
-	assert_eq(int(state.forage_stripped[prov]), 1000)
+	assert_eq(Forage.stripped(state, prov), 1000)
 	H.set_food(repo, prov, 0)
-	state.forage_stripped.clear()
+	SuiteData.grow_again(state)
 	Forage.strip(repo, state, prov, 50)
-	assert_false(state.forage_stripped.has(prov))
+	assert_eq(Forage.stripped(state, prov), 0)
 
 
 func test_strip_writes_no_zero_entry() -> void:
 	H.set_food(repo, prov, 90)   # 2700 a month: 1 taken x 500 / 2700 = 0
 	Forage.strip(repo, state, prov, 1)
-	assert_false(state.forage_stripped.has(prov))
+	assert_eq(Forage.stripped(state, prov), 0)
 	Forage.strip(repo, state, prov, 6)   # 6 x 500 / 2700 = 1
-	assert_eq(int(state.forage_stripped[prov]), 1)
+	assert_eq(Forage.stripped(state, prov), 1)

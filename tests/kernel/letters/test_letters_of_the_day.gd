@@ -43,12 +43,12 @@ func test_a_days_letters_are_written_in_their_order() -> void:
 	var code := String(s.regiments.keys()[0])
 	var before := s.post.next_missive_id
 	var day := s.absolute_day()
-	s.sieges["s1"] = Siege.new()
-	Siege.edit_of(s, "s1").town = capital
-	Siege.edit_of(s, "s1").defender = repo.resolve_realm("player_realm")
+	s.siege.put("s1", Siege.new())
+	s.siege.siege_to_write("s1").town = capital
+	s.siege.siege_to_write("s1").defender = repo.resolve_realm("player_realm")
 	s.land.occupy(Occupation.make(town, repo.resolve_realm("raider_realm"), repo.resolve_realm("player_realm"), "", "", "a test", day, {}))
 	MarshalNews.tell(repo, s, [RegimentNews.of_supply(RegimentNews.LOW, code, town)])
-	NewsBus.post(repo, s, HostTold.of(HostNews.of(HostNews.ADVANCE, host, day)))
+	NewsBus.post(repo, s, HostTold.of(HostNews.of(HostNews._ADVANCE, host, day)))
 	LettersOfTheDay.write(repo, s, [],
 		WarNews.of_saved([{"kind": "siege_begin", "host": host, "town": capital, "day": day},
 			{"kind": "siege_repulsed", "host": host, "town": town, "day": day},
@@ -60,6 +60,6 @@ func test_a_days_letters_are_written_in_their_order() -> void:
 
 func test_the_inbox_is_read_once_a_day() -> void:
 	s.day_resolution = DayResolution.begin(s.day, false, s.absolute_day(), 10)
-	NewsBus.post(repo, s, BattleOver.of(BattleNews.of_kind(BattleNews.END) as BattleNews.Over))
+	NewsBus.post(repo, s, BattleOver._of(BattleNews.of_kind(BattleNews.END) as BattleNews.Over))
 	LettersOfTheDay.write(repo, s, [], [])
 	assert_eq(NewsBus.collect(s, LettersListener.NAME), [] as Array[News])

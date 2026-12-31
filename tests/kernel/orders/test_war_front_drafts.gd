@@ -44,14 +44,14 @@ func _arrive(s: GameState, code: String) -> void:
 	for day in 60:
 		if ArmyRoute.order_of(repo, s, code) != ArmySystem.ORDER_MARCH:
 			return
-		ArmyMarch.march_day(repo, s)
-		BattleSystem.settle_stances(s)
+		ArmyMarch._march_day(repo, s)
+		BattleSystem._settle_stances(s)
 
 
 func test_the_draft_stands_for_a_march_and_a_hold_on_one_courier() -> void:
 	var s := SuiteData.summoned(repo, SuiteData.campaign(repo, 7))
 	var code := _mine()
-	s.metrics["treasury"] = 1000.0
+	s.realm.treasury = 1000.0
 	var d := _front_draft(s, code, 20.0)
 	assert_eq([d.hold.stance, d.hold.facing, d.front], ["hold", 90, "f1"])
 	var reqs := WarDrafts.orders_of(repo, s, code, d)
@@ -69,7 +69,7 @@ func test_the_draft_stands_for_a_march_and_a_hold_on_one_courier() -> void:
 	assert_true((orders[1] as CourierOrder.Stance).on_arrival)
 	assert_eq((orders[1] as CourierOrder.Stance).facing, 90)
 	var fee := float(CourierKind.fee_of(repo, CourierKind.ORDINARY))
-	assert_almost_eq(float(s.metrics["treasury"]), 1000.0 - 2.0 - 1.0 - fee, 0.001,
+	assert_almost_eq(s.realm.treasury, 1000.0 - 2.0 - 1.0 - fee, 0.001,
 		"the march's 2, the stance's 1 and ONE fee")
 
 
@@ -77,7 +77,7 @@ func test_in_a_battle_an_arrival_hold_keeps_its_march_link_and_new_stance_order_
 	var s := SuiteData.summoned(repo, SuiteData.campaign(repo, 71))
 	var code := _mine()
 	Play.in_battle(s, [code])
-	s.metrics["treasury"] = 1000.0
+	s.realm.treasury = 1000.0
 	var actions := ActionSystem.new(repo)
 	for req: ActionRequest in WarDrafts.orders_of(repo, s, code, _front_draft(s, code, 20.0)):
 		assert_eq(actions.validate(req, s), Msg.ok())
@@ -86,13 +86,13 @@ func test_in_a_battle_an_arrival_hold_keeps_its_march_link_and_new_stance_order_
 	actions.execute(ActionRequest.make("ARMY_STANCE", {"regiment": code, "stance": "hold",
 		"facing": 90, "on_arrival": true}), s)
 	assert_true(s.post.couriers.is_empty(), "all are taken at once")
-	s.battles.clear()
+	Battle.take_off(s, Battle.ids(s))
 	assert_true(s.regiments[code].hold_after != null)
 	assert_gt(int(s.regiments[code].hold_after.id), s.regiments[code].stance_order_id)
 	assert_eq(int(s.regiments[code].hold_after.id), s.post.next_courier_id)
 	assert_eq(s.regiments[code].stance_next, "evade", "the new hold waits for arrival")
 	_arrive(s, code)
-	BattleSystem.settle_stances(s)
+	BattleSystem._settle_stances(s)
 	assert_eq(s.regiments[code].stance, "hold", "the newer arrival hold activates")
 
 
@@ -111,7 +111,7 @@ func test_a_halt_with_a_hold_takes_it_at_once() -> void:
 	assert_false(s.regiments[code].hold_after != null)
 	assert_eq(s.regiments[code].stance_next, "hold")
 	assert_eq(s.regiments[code].facing_deg, 270)
-	BattleSystem.settle_stances(s)
+	BattleSystem._settle_stances(s)
 	assert_eq(s.regiments[code].stance, "hold")
 	_near(ArmyRoute.facing_of(s, code), Vector2(0, -1), "faces north")
 
@@ -119,7 +119,7 @@ func test_a_halt_with_a_hold_takes_it_at_once() -> void:
 func test_the_hold_waits_for_the_arrival() -> void:
 	var s := SuiteData.summoned(repo, SuiteData.campaign(repo, 7))
 	var code := _mine()
-	s.metrics["treasury"] = 1000.0
+	s.realm.treasury = 1000.0
 	var actions := ActionSystem.new(repo)
 	for r: ActionRequest in WarDrafts.orders_of(repo, s, code, _front_draft(s, code, 20.0)):
 		actions.execute(r, s)
@@ -136,13 +136,12 @@ func test_the_hold_waits_for_the_arrival() -> void:
 	assert_eq(s.regiments[code].facing_deg, 90)
 	assert_eq(s.regiments[code].stance, "hold", "settled at the day's end")
 	_near(ArmyRoute.facing_of(s, code), Vector2(0, 1), "faces south")
-	_near(ArmyRoute.piece_heading(repo, s, code), Vector2(0, 1), "the piece turns to it")
 
 
 func test_a_newer_march_drops_the_hold_and_a_newer_stance_wins() -> void:
 	var s := SuiteData.summoned(repo, SuiteData.campaign(repo, 7))
 	var code := _mine()
-	s.metrics["treasury"] = 1000.0
+	s.realm.treasury = 1000.0
 	var actions := ActionSystem.new(repo)
 	for r: ActionRequest in WarDrafts.orders_of(repo, s, code, _front_draft(s, code, 20.0)):
 		actions.execute(r, s)
@@ -158,20 +157,20 @@ func test_a_newer_march_drops_the_hold_and_a_newer_stance_wins() -> void:
 	assert_false(s.regiments[code].holds("facing_deg"))
 	# (b) a newer stance (evade) mid-way: the arrival keeps evade, takes the facing
 	var t := SuiteData.summoned(repo, SuiteData.campaign(repo, 7))
-	t.metrics["treasury"] = 1000.0
+	t.realm.treasury = 1000.0
 	for r: ActionRequest in WarDrafts.orders_of(repo, t, code, _front_draft(t, code, 20.0)):
 		actions.execute(r, t)
 	_deliver(t)
 	actions.execute(ActionRequest.make("ARMY_STANCE", {"regiment": code, "stance": "evade"}), t)
 	_deliver(t)
-	BattleSystem.settle_stances(t)
+	BattleSystem._settle_stances(t)
 	assert_eq(t.regiments[code].stance, "evade")
 	_arrive(t, code)
 	assert_eq(t.regiments[code].stance, "evade", "the newer stance order wins")
 	assert_eq(t.regiments[code].facing_deg, 90, "the facing is taken all the same")
 	# (d) a battle's halt drops a parked hold
 	var u := SuiteData.summoned(repo, SuiteData.campaign(repo, 7))
-	u.metrics["treasury"] = 1000.0
+	u.realm.treasury = 1000.0
 	for r: ActionRequest in WarDrafts.orders_of(repo, u, code, _front_draft(u, code, 20.0)):
 		actions.execute(r, u)
 	_deliver(u)

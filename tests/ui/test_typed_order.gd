@@ -41,7 +41,7 @@ func test_the_one_who_answers_is_named_and_a_refused_order_says_why() -> void:
 	var reply := _say("Hold the bridge.")
 	assert_true(reply.is_ok(), str(reply.error))
 	assert_eq(reply.said.text, "It shall be so.")
-	assert_true(session.kernel.state.characters.has(reply.said.speaker), reply.said.speaker)
+	assert_true(session.kernel.state.people.characters.has(reply.said.speaker), reply.said.speaker)
 	assert_eq(reply.done.executed.size(), 0)
 	assert_eq(reply.done.rejected.size(), 1)
 	assert_eq(reply.done.rejected[0].error, Msg.make("order.refused.law_unknown", {"law_id": "nope"}))

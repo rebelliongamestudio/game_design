@@ -11,12 +11,12 @@ func before_each() -> void:
 	repo = SuiteData.repo()
 	state = SuiteData.campaign(repo, 42)
 	# This fixture exercises a fresh explicit enlistment, not the opening host.
-	state.military_rosters.clear()
-	state.military_cohorts.clear()
-	state.military_events.clear()
+	state.force.military_rosters.clear()
+	state.force.military_cohorts.clear()
+	state.force.military_events.clear()
 	repo.balance["recruitment_eligible_permille"] = 1000
-	for unit: String in state.army_roster:
-		var row: Unit = state.army_roster[unit]
+	for unit: String in state.force.army_roster:
+		var row: Unit = state.force.army_roster[unit]
 		if row.kingdom_code == repo.resolve_realm("player_realm") and Units.arm_of(repo, row) == "infantry":
 			code = unit
 			break
@@ -33,11 +33,11 @@ func _assign(target: String, person: String) -> Answer:
 
 func test_named_commander_is_one_existing_noble_not_an_extra_person() -> void:
 	Roster.mobilize(repo, state, "raise", [_recruit("named", officer), _recruit("others", "", 9)], "raised nobles")
-	assert_eq(state.military_cohorts["named"].person_id, officer)
+	assert_eq(state.force.military_cohorts["named"].person_id, officer)
 	var before := MilitaryCohort.held_from(state, province)
 	assert_true(_assign(code, officer).is_ok())
-	assert_eq(state.military_rosters[code]["commander_id"], officer)
-	assert_eq(state.military_rosters[code]["commander_cohort_id"], "named")
+	assert_eq(state.force.military_rosters[code]["commander_id"], officer)
+	assert_eq(state.force.military_rosters[code]["commander_cohort_id"], "named")
 	assert_eq(Roster.fit(state, code), 10)
 	assert_eq(MilitaryCohort.held_from(state, province), before)
 	var saved := SaveLoad.state_hash(state)
@@ -57,7 +57,7 @@ func test_ineligible_named_people_never_enter_capturable_cohorts() -> void:
 	var before := SaveLoad.state_hash(state)
 	for person: String in ["you", "char_queen", "char_king_osric"]:
 		var row := _recruit("forbidden", person)
-		row["family_name"] = state.characters[person].family_name
+		row["family_name"] = state.people.characters[person].family_name
 		assert_false(Roster.mobilize(repo, state, "invalid", [row], "attempted enlistment").is_ok(), person)
 		assert_eq(SaveLoad.state_hash(state), before)
 
@@ -74,7 +74,7 @@ func test_assignment_refuses_king_councillor_foreigner_and_unenlisted_person() -
 		var before := SaveLoad.state_hash(state)
 		assert_false(_assign(code, id).is_ok(), id)
 		assert_eq(SaveLoad.state_hash(state), before)
-	state.council["marshal"] = officer
+	state.people.fill_seat("marshal", officer)
 	var before := SaveLoad.state_hash(state)
 	assert_false(_assign(code, officer).is_ok(), "active council office conflicts")
 	assert_eq(SaveLoad.state_hash(state), before)
@@ -83,14 +83,14 @@ func test_assignment_is_unique_and_respects_realm_and_unit_kind() -> void:
 	Roster.mobilize(repo, state, "raise", [_recruit("named", officer)], "raised officer")
 	assert_true(_assign(code, officer).is_ok())
 	var other := "test_other_unit"
-	state.army_roster[other] = state.army_roster[code].clone()
-	state.military_rosters[other] = UnitRoster.from_dict({"commander_id": "", "cohort_ids": []})
+	state.force.put_unit(other, state.force.army_roster[code].clone())
+	state.force.put_roster(other, UnitRoster.from_dict({"commander_id": "", "cohort_ids": []}))
 	var before := SaveLoad.state_hash(state)
 	assert_false(_assign(other, officer).is_ok())
 	assert_eq(SaveLoad.state_hash(state), before)
-	Unit.edit_of(state, code).kingdom_code = repo.resolve_realm("raider_realm")
+	state.force.unit_to_write(code).kingdom_code = repo.resolve_realm("raider_realm")
 	assert_false(_assign(code, officer).is_ok(), "appointment is revalidated, even on repeat")
-	Unit.edit_of(state, code).kingdom_code = repo.resolve_realm("player_realm")
+	state.force.unit_to_write(code).kingdom_code = repo.resolve_realm("player_realm")
 	SuiteData.own(repo.commissions, officer)
 	repo.commissions[officer].arms = ["fleet"]
 	assert_false(_assign(code, officer).is_ok(), "wrong arm is refused")
@@ -99,7 +99,7 @@ func test_captured_commander_loses_appointment_and_release_needs_new_enlistment(
 	Roster.mobilize(repo, state, "raise", [_recruit("named", officer)], "raised officer")
 	_assign(code, officer)
 	Roster.transition(repo, state, "capture", [MenMove.OfCohort.new("named", "fit", "captured_current", 1)], "captured in battle")
-	assert_eq(state.military_rosters[code]["commander_id"], "")
+	assert_eq(state.force.military_rosters[code]["commander_id"], "")
 	assert_false(_assign(code, officer).is_ok())
 	Roster.transition(repo, state, "release", [MenMove.OfCohort.new("named", "captured_current", "released", 1)], "ransom fulfilled")
 	assert_false(_assign(code, officer).is_ok(), "civilian does not automatically return")
@@ -109,4 +109,4 @@ func test_captured_commander_loses_appointment_and_release_needs_new_enlistment(
 	var saved := SaveLoad.state_hash(state)
 	state = SuiteData.reloaded(state)
 	assert_eq(SaveLoad.state_hash(state), saved)
-	assert_eq(state.military_rosters[code]["commander_cohort_id"], "new")
+	assert_eq(state.force.military_rosters[code]["commander_cohort_id"], "new")

@@ -14,14 +14,14 @@ var left_day := -1     ## the day its service ended, -1 until then
 var left_why := ""     ## DISMISSED, UNPAID or LOST; "" while it lasts
 
 
-static func of(today: int, days: int) -> CompanyService:
+static func _of(today: int, days: int) -> CompanyService:
 	var out := CompanyService.new()
 	out.hired_day = today
 	out.comes_day = today + days
 	return out
 
 
-func lasts() -> bool:
+func _lasts() -> bool:
 	return left_day < 0
 
 

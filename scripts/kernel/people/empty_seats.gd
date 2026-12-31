@@ -9,7 +9,7 @@ extends RefCounted
 static func vacant(repo: DataRepository, state: GameState) -> Array[CouncilSeat]:
 	var out: Array[CouncilSeat] = []
 	for seat: String in repo.seats:
-		if repo.seats[seat].founding and not state.council.has(seat):
+		if repo.seats[seat].founding and not state.people.council.has(seat):
 			out.append(repo.seats[seat])
 	return out
 
@@ -23,9 +23,9 @@ static func vacancy_cost(repo: DataRepository, state: GameState, metric: String)
 ## Who speaks for `seat`: its own minister, or with the chair empty the first filled seat
 ## of council_seats.csv. `seat` itself when nobody sits.
 static func speaker(repo: DataRepository, state: GameState, seat: String) -> String:
-	if state.council.has(seat):
+	if state.people.council.has(seat):
 		return seat
 	for other: String in repo.seats:
-		if state.council.has(other):
+		if state.people.council.has(other):
 			return other
 	return seat

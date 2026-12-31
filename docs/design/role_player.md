@@ -112,13 +112,15 @@ The kernel decides and the model only writes. It is asked for two things, each i
 5. The answers of an event that waits, and the debate that stands, if there is one.
 6. The language to write in, and the wish for plain words ([I18N.md](I18N.md)).
 
+Goods are counted in carts, as on the screens: the stores in the realm's figures, a goods field's value and its cap are told in carts (the cap rounded down), and a delta on such a field counts carts, decimals allowed. The caps themselves are in the kernel's units.
+
 A debate's prompt holds the decision, what divides the two, both persons and the realm's figures, and asks for two speeches and nothing else.
 
 **What is let in of the reply** (`ResponseValidator`):
 
 - A reply that is no valid JSON, or that names an order, a tone or a promise that does not exist, is refused whole, and the player is told that it was not read.
 - An order in it is checked and paid for like a clicked one.
-- A change of the world needs a reason and a field the model may move in the king's own realm. It is cut to its cap; one that does not qualify is left out.
+- A change of the world needs a reason and a field the model may move in the king's own realm. It is cut to its cap; one that does not qualify is left out. A delta in carts is first turned into whole units.
 - Tone and promises are in [COUNCIL_SYSTEM.md](COUNCIL_SYSTEM.md), "What moves an opinion".
 
 The model is given the names of a person's traits, not the lines on how they sound: [role_voices.md](role_voices.md) is for who writes a person's authored lines.

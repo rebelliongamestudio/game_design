@@ -18,7 +18,7 @@ func before_each() -> void:
 	s = SuiteData.campaign(data, 44)
 	engine = TickEngine.new(data)
 	orders = ActionSystem.new(data)
-	s.metrics["treasury"] = 10000.0
+	s.realm.treasury = 10000.0
 
 
 func __hire(company := FOOT) -> OrderOutcome:
@@ -41,7 +41,7 @@ func __why(code: String, params := {}) -> String:
 func __month(treasury: float) -> void:
 	for i in Calendar.DAYS_PER_TICK:
 		ArmyPay.step_day(data, s)
-	s.metrics["treasury"] = treasury
+	s.realm.treasury = treasury
 	ArmyPay.settle_month(data, s)
 	ArmyPay.settle_arrears(data, s)
 	Companies.settle_month(data, s)
@@ -55,16 +55,16 @@ func __letters() -> Array:
 
 func test_the_order_takes_the_gold_and_the_company_comes_on_its_day() -> void:
 	var rule := data.companies[FOOT]
-	var gold := float(s.metrics["treasury"])
+	var gold := s.realm.treasury
 	assert_true(__hire().ok)
-	assert_eq(float(s.metrics["treasury"]), gold - rule.gold)
+	assert_eq(s.realm.treasury, gold - rule.gold)
 	assert_lte(rule.days, 10, "within ten days")
 	var code := Companies.unit_of(s, FOOT)
 	for i in rule.days:
-		assert_false(s.army_roster.has(code), "not before its day")
+		assert_false(s.force.army_roster.has(code), "not before its day")
 		assert_eq(engine.resolve_day(s).status, "complete")
 	assert_eq(engine.resolve_day(s).status, "complete")
-	assert_true(s.army_roster.has(code))
+	assert_true(s.force.army_roster.has(code))
 	assert_eq(ArmySystem.living_count(data, s, code), rule.men)
 	assert_eq(s.regiments[code].camp_town, data.kingdoms[data.resolve_realm("player_realm")].capital_burg)
 	assert_eq(s.regiments[code].training, rule.training)
@@ -79,7 +79,7 @@ func test_it_takes_nobody_from_the_realm() -> void:
 		before[province] = MilitaryPopulation.available(data, s, province)
 	var code := __come()
 	for id: String in UnitRoster.cohort_ids_of(s, code):
-		assert_ne(s.land.realm_of(s.military_cohorts[id].source_province), realm)
+		assert_ne(s.land.realm_of(s.force.military_cohorts[id].source_province), realm)
 	for province: String in data.provinces:
 		if s.land.realm_of(province) == realm:
 			assert_eq(MilitaryPopulation.available(data, s, province), before[province], province)
@@ -90,11 +90,11 @@ func test_its_pay_is_three_times_a_soldiers_wherever_it_stands() -> void:
 	var rule := data.companies[FOOT]
 	@warning_ignore("integer_division")
 	var common := rule.men * data.noble_quality["commoner"].wage_per_1000_per_month / 1000
-	assert_eq(Companies.month_gold(data, rule), 3 * common)
+	assert_eq(Companies._month_gold(data, rule), 3 * common)
 	var code := __come()
 	assert_eq(ArmyPay.month_of_each(data, s)[code].here, 3 * common, "at the capital, the crown's own land")
 	assert_eq(ArmyPay.month_of_each(data, s)[code].at_home, 3 * common, "it has no home")
-	for idle in IdleRegiments.of(data, s):
+	for idle in IdleRegiments._of(data, s):
 		assert_ne(idle.code, code)
 
 
@@ -102,7 +102,7 @@ func test_the_offer_says_both_costs() -> void:
 	for offer in Companies.offers(data):
 		var rule := data.companies[String(offer.request.params["company"])]
 		assert_eq(offer.label["params"]["gold"], Msg.grouped(rule.gold))
-		assert_eq(offer.label["params"]["month"], Msg.grouped(Companies.month_gold(data, rule)))
+		assert_eq(offer.label["params"]["month"], Msg.grouped(Companies._month_gold(data, rule)))
 
 
 func test_one_company_serves_at_a_time() -> void:
@@ -113,8 +113,8 @@ func test_one_company_serves_at_a_time() -> void:
 
 func test_what_refuses_a_hiring() -> void:
 	assert_eq(__why(Companies.HIRE, {"company": "nobody"}), "order.refused.no_such_company")
-	s.metrics["treasury"] = float(data.companies[FOOT].gold - 1)
-	s.metrics["lord_gold"] = 0.0
+	s.realm.treasury = float(data.companies[FOOT].gold - 1)
+	s.realm.lord_gold = 0.0
 	assert_eq(__why(Companies.HIRE, {"company": FOOT}), "order.refused.company_gold")
 	assert_eq(__why(Companies.DISMISS), "order.refused.company_none")
 
@@ -123,7 +123,7 @@ func test_a_company_whose_home_has_too_few_men_is_not_hired() -> void:
 	assert_eq(__why(Companies.HIRE, {"company": FOOT}), "")
 	for province: String in data.provinces:
 		if s.land.realm_of(province) == data.resolve_realm(data.companies[FOOT].home_realm):
-			s.world[WorldField.people_path(province, "rural_population")] = 1
+			s.land.set_people(province, "rural_population", 1)
 	assert_eq(__why(Companies.HIRE, {"company": FOOT}), "order.refused.company_no_men")
 
 
@@ -133,16 +133,16 @@ func test_a_month_short_of_pay_brings_the_captains_warning_and_the_next_one_the_
 	assert_eq(s.regiments[code].house_service.owed_months, 1)
 	assert_has(__letters(), "letter.title.company_unpaid")
 	Companies.step_day(data, s)
-	assert_true(s.army.companies[FOOT].lasts(), "it has the month to be paid in")
+	assert_true(s.army.companies[FOOT]._lasts(), "it has the month to be paid in")
 	__month(0.0)
 	Companies.step_day(data, s)
-	assert_false(s.army.companies[FOOT].lasts())
+	assert_false(s.army.companies[FOOT]._lasts())
 	assert_eq(s.army.companies[FOOT].left_why, CompanyService.UNPAID)
 	assert_eq(ArmySystem.living_count(data, s, code), 0)
 	assert_eq(s.regiments[code].house_service.owed, 0, "nothing is owed to one that has gone")
 	assert_has(__letters(), "letter.title.company_left")
 	assert_eq(__letters().count("letter.title.company_unpaid"), 1)
-	s.metrics["treasury"] = 10000.0
+	s.realm.treasury = 10000.0
 	assert_eq(__why(Companies.HIRE, {"company": FOOT}), "order.refused.company_was_unpaid")
 	assert_true(__hire(HORSE).ok, "the other one comes")
 
@@ -150,10 +150,10 @@ func test_a_month_short_of_pay_brings_the_captains_warning_and_the_next_one_the_
 func test_the_captain_names_the_day_it_goes() -> void:
 	var code := __come()
 	for month in 2:
-		assert_true(s.army.companies[FOOT].lasts())
+		assert_true(s.army.companies[FOOT]._lasts())
 		for i in Calendar.DAYS_PER_TICK:
 			ArmyPay.step_day(data, s)
-		s.metrics["treasury"] = -1000000.0
+		s.realm.treasury = -1000000.0
 		engine.advance(s)
 		if month == 0:
 			var warning: Missive = s.post.missives.filter(func(m: Missive) -> bool: return m.title["key"] == "letter.title.company_unpaid")[0]
@@ -168,7 +168,7 @@ func test_paid_in_time_it_stays() -> void:
 	__month(0.0)
 	__month(100000.0)
 	Companies.step_day(data, s)
-	assert_true(s.army.companies[FOOT].lasts())
+	assert_true(s.army.companies[FOOT]._lasts())
 	assert_does_not_have(__letters(), "letter.title.company_left")
 
 
@@ -178,11 +178,11 @@ func test_sent_away_it_is_paid_to_the_day_and_may_come_again() -> void:
 		ArmyPay.step_day(data, s)
 	var due := Companies.farewell_gold(data, s)
 	@warning_ignore("integer_division")
-	assert_eq(due, Companies.month_gold(data, data.companies[FOOT]) / 3, "ten days of thirty")
+	assert_eq(due, Companies._month_gold(data, data.companies[FOOT]) / 3, "ten days of thirty")
 	assert_eq(Companies.farewell(data, s, code).label["params"]["gold"], Msg.grouped(due))
-	var gold := float(s.metrics["treasury"])
+	var gold := s.realm.treasury
 	assert_true(orders.execute(ActionRequest.make(Companies.DISMISS, {}), s).ok)
-	assert_eq(float(s.metrics["treasury"]), gold - due)
+	assert_eq(s.realm.treasury, gold - due)
 	assert_eq(ArmySystem.living_count(data, s, code), 0)
 	assert_eq(ArmyPay.month_of_each(data, s).has(code), false)
 	s.day += 1
@@ -249,5 +249,5 @@ func test_a_save_keeps_it() -> void:
 	var code := __come()
 	var back := SuiteData.reloaded(s)
 	assert_eq(back.army.companies[FOOT].to_dict(), s.army.companies[FOOT].to_dict())
-	assert_eq(back.army_roster[code].company, FOOT)
+	assert_eq(back.force.army_roster[code].company, FOOT)
 	assert_eq(JSON.stringify(back.to_dict()), JSON.stringify(s.to_dict()))

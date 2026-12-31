@@ -326,8 +326,10 @@ func _price() -> void:
 	var who := ArmyOrderChecks.who_goes(session, drafting, _marching())
 	_panel.show_staying(ArmyOrderChecks.staying_words(session, who["staying"]) if _group.is_empty() and _marching().size() > 1 else "")
 	var lead := session.kernel.units.row(_aiming)
-	_panel.show_danger(ArmyOrderChecks.danger_words(session, __going(), ArmyRoute.curve_px(session.kernel.data,
-		session.kernel.units.position_of(_aiming), _waypoints, _pending, lead.is_naval)))
+	var never := ArmyOrderChecks.never_words(session, __going(), _loads)
+	var danger := ArmyOrderChecks.danger_words(session, __going(), ArmyRoute.curve_px(session.kernel.data,
+		session.kernel.units.position_of(_aiming), _waypoints, _pending, lead.is_naval))
+	_panel.show_danger("\n".join([never, danger].filter(func(line: String) -> bool: return line != "")))
 	_panel.show_siege(ArmyOrderChecks.siege_row(session, __going(), __town_at_end(), drafting, _panel.chosen_carry(), _supply_choice))
 	_aim.days = __days_of(_panel.chosen_carry())
 	if drafting:
@@ -433,7 +435,8 @@ func _plan() -> Dictionary:
 		sub += Words.say(session.kernel.names, "ui.map.army.sub_waypoints", {"n": _waypoints.size()})
 	if naval:
 		var days := session.kernel.units.arrival_days(code, _pending, _waypoints)
-		sub += Words.say(session.kernel.names, "ui.map.army.sub_arrives", {"n": days})
+		sub += Words.say(session.kernel.names, "ui.map.army.sub_arrives", {"n": days}) if days != MarchForecast.NEVER \
+			else " · " + Words.text(session.kernel.names, session.kernel.units.never_word([code]))
 	var who := ArmyOrderChecks.name_of(session, code) if many.size() <= 1 else Words.say(session.kernel.names, "ui.map.army.units", {"n": many.size()})
 	# a march that ends in a town is named by the town, as the button that besieges it is
 	var town := __town_at_end()
@@ -1113,7 +1116,8 @@ func _group_rows() -> Array:
 		if row["why"] == "":
 			for carried: MarchLoad in session.kernel.units.loads(c, _place_of(c), _wps_of(c), going):
 				if carried.days == carry:
-					row["line"] = Words.say(session.kernel.names, "ui.map.supply_line", {"n": carried.arrive, "units": UiPalette.format_int(carried.units)})
+					row["line"] = Words.say(session.kernel.names, "ui.map.supply_line", {"n": carried.arrive, "units": UiPalette.format_int(carried.units)}) \
+						if carried.arrive != MarchForecast.NEVER else Words.text(session.kernel.names, carried.never)
 					row["short"] = Words.say(session.kernel.names, "ui.map.runs_short", {"n": carried.short}) if carried.short > 0 else ""
 		out.append(row)
 	return out

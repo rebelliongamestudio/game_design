@@ -17,9 +17,9 @@ func before_each() -> void:
 	state = SuiteData.campaign(data, 42)
 	state.tick = 14
 	state.court.keep_phase(CouncilPhase.GUIDED)   # the council proposes orders for ever
-	state.metrics["treasury"] = 60000.0
-	state.metrics["grain"] = 60000.0
-	EventEffects.apply("leave_court:%s:gone" % state.council[SEAT], state, data)
+	state.realm.treasury = 60000.0
+	state.realm.grain = 60000.0
+	EventEffects.apply("leave_court:%s:gone" % state.people.council[SEAT], state, data)
 
 
 func __ask(who: String, seat := SEAT) -> ActionRequest:
@@ -41,7 +41,7 @@ func __fill(who: String) -> OrderOutcome:
 
 
 func __opinion(who: String) -> int:
-	return (state.characters[who] as Character).opinion
+	return (state.people.characters[who] as Character).opinion
 
 
 func __asked() -> Array:
@@ -49,25 +49,25 @@ func __asked() -> Array:
 
 
 func __advice() -> Array:
-	return SuggestionGenerator.new(data, ActionSystem.new(data)).generate(state, ConcernScanner.scan(state, data)).filter(
+	return SuggestionGenerator.new(data, ActionSystem.new(data)).generate(state, ConcernScanner._scan(state, data)).filter(
 		func(sug: Dictionary) -> bool: return (sug["request"] as ActionRequest).action_code == CouncilSeats.RECRUIT)
 
 
 func test_every_row_names_a_person_a_seat_and_who_speaks_for_them() -> void:
 	assert_gt(data.candidates.size(), 1)
 	for row in data.candidates:
-		assert_true(state.characters.has(row.candidate), row.candidate)
+		assert_true(state.people.characters.has(row.candidate), row.candidate)
 		assert_true(data.seats.has(row.seat) and data.seats.has(row.put_forward_by), row.candidate)
 		assert_gt(row.from_tick, 12, "nobody is asked in the first year")
 
 
 func test_the_chair_is_filled_and_paid_for() -> void:
-	var purse: float = state.metrics["treasury"]
+	var purse: float = state.realm.treasury
 	var before := {QUEEN: __opinion(QUEEN), CORINA: __opinion(CORINA), TESSA: __opinion(TESSA)}
 	var out := __fill(QUEEN)
-	assert_eq(String(state.council[SEAT]), QUEEN)
-	assert_eq((state.characters[QUEEN] as Character).seat, SEAT)
-	assert_eq(purse - float(state.metrics["treasury"]),
+	assert_eq(String(state.people.council[SEAT]), QUEEN)
+	assert_eq(state.people.seat_of(QUEEN), SEAT)
+	assert_eq(purse - state.realm.treasury,
 		OrderCost.gold_of(data, CouncilSeats.RECRUIT) + __price(__ask(QUEEN)))
 	assert_eq(__opinion(QUEEN) - int(before[QUEEN]), int(data.bal("recruit_opinion")))
 	for who: String in [CORINA, TESSA]:
@@ -83,8 +83,8 @@ func test_a_better_candidate_costs_more() -> void:
 	var skill := data.seats[SEAT].primary_skill
 	rows.sort_custom(func(a: SeatCandidate, b: SeatCandidate) -> bool: return a.gold < b.gold)
 	for i in range(1, rows.size()):
-		assert_true((state.characters[rows[i].candidate] as Character).skills[skill]
-			>= (state.characters[rows[i - 1].candidate] as Character).skills[skill], rows[i].candidate)
+		assert_true((state.people.characters[rows[i].candidate] as Character).skills[skill]
+			>= (state.people.characters[rows[i - 1].candidate] as Character).skills[skill], rows[i].candidate)
 
 
 func test_who_cannot_be_asked() -> void:
@@ -101,23 +101,23 @@ func test_who_cannot_be_asked() -> void:
 
 
 func test_one_who_thinks_ill_of_the_king_will_not_serve() -> void:
-	(state.characters[QUEEN] as Character).opinion = int(data.bal("recruit_min_opinion")) - 1
+	Character.edit_of(state, QUEEN).opinion = int(data.bal("recruit_min_opinion")) - 1
 	assert_eq(__why(QUEEN), "order.refused.will_not_serve")
 	assert_false(__advice().any(func(s: Dictionary) -> bool: return s["request"].params["candidate"] == QUEEN))
 
 
 func test_the_price_must_be_in_the_purse() -> void:
-	state.metrics["treasury"] = OrderCost.gold_of(data, CouncilSeats.RECRUIT) + 1.0
-	state.metrics["lord_gold"] = 0.0
+	state.realm.treasury = OrderCost.gold_of(data, CouncilSeats.RECRUIT) + 1.0
+	state.realm.lord_gold = 0.0
 	assert_eq(__why(QUEEN), "order.refused.no_gold")
 
 
 ## The council speaks of the empty chair, and two ministers name two people for it; it says
 ## no more of it when the chair is taken.
 func test_the_council_raises_the_empty_chair() -> void:
-	TownWalls.begin(data, state, TownWalls.most_exposed(data, state))   # or the Marshal speaks of the open towns too
+	TownWalls.begin(data, state, TownWalls.most_exposed(data, state, Siege.towns(state)))   # or the Marshal speaks of the open towns too
 	__train(state, 30)   # men who are drilled: the Marshal has no worry of his own
-	var concerns := ConcernScanner.scan(state, data)
+	var concerns := ConcernScanner._scan(state, data)
 	assert_eq(concerns.map(func(c: Dictionary) -> String: return c["metric"]), [ConcernScanner.EMPTY_SEATS])
 	var advice := __advice()
 	assert_eq(advice.map(func(s: Dictionary) -> String: return s["request"].params["candidate"]), [QUEEN, CORINA])
@@ -126,9 +126,9 @@ func test_the_council_raises_the_empty_chair() -> void:
 		var cost := Words.text(NameAnswers.of(data, state), sug["tradeoff"])
 		var paid := roundi(OrderCost.gold_of(data, CouncilSeats.RECRUIT)) + __price(sug["request"])
 		assert_string_contains(cost, str(paid), "the whole price, the order's own gold in it")
-		assert_string_contains(cost, (state.characters[sug["request"].params["candidate"]] as Character).display_name)
+		assert_string_contains(cost, (state.people.characters[sug["request"].params["candidate"]] as Character).display_name)
 	__fill(QUEEN)
-	assert_eq(ConcernScanner.scan(state, data), [])
+	assert_eq(ConcernScanner._scan(state, data), [])
 
 
 ## The council speaks of the chair at each month's end until it is taken, and what its emptiness
@@ -140,8 +140,8 @@ func test_a_month_with_the_chair_empty_and_one_with_it_taken() -> void:
 	assert_true(spoken.call(TickEngine.new(data).advance(state)), "empty")
 	assert_eq(ActionSystem.new(data).execute(__ask(QUEEN), kept).ok, true)
 	assert_false(spoken.call(TickEngine.new(data).advance(kept)), "taken")
-	var skill := float((kept.characters[QUEEN] as Character).skills["sk_admin"]) * data.seats[SEAT].capacity_per_skill
-	assert_almost_eq(float(kept.metrics["admin_capacity"]) - float(state.metrics["admin_capacity"]),
+	var skill := float((kept.people.characters[QUEEN] as Character).skills["sk_admin"]) * data.seats[SEAT].capacity_per_skill
+	assert_almost_eq(kept.realm.admin_capacity - state.realm.admin_capacity,
 		-data.seats[SEAT].vacancy_amount + skill, 0.001)
 
 
@@ -149,8 +149,8 @@ func test_a_month_with_the_chair_empty_and_one_with_it_taken() -> void:
 func test_the_new_one_speaks_from_the_chair() -> void:
 	assert_ne(EmptySeats.speaker(data, state, SEAT), SEAT)
 	__fill(TESSA)
-	state.metrics["unrest"] = 90.0
-	var concerns := ConcernScanner.scan(state, data)
+	state.realm.unrest = 90.0
+	var concerns := ConcernScanner._scan(state, data)
 	assert_eq(String(concerns[0]["seat"]), SEAT)
 	assert_true(SuggestionGenerator.new(data, ActionSystem.new(data)).generate(state, concerns).any(
 		func(sug: Dictionary) -> bool: return sug["seat"] == SEAT), "and suggests")
@@ -162,7 +162,7 @@ func test_the_new_one_speaks_from_the_chair() -> void:
 			return beat is ConversationBeats.OfMinister and beat.portrait_id == TESSA), "and is seen speaking")
 	assert_has(LocationSystem.occupants(data, state, Location.DEFAULT), TESSA)
 	var back := SuiteData.reloaded(state)
-	assert_eq(back.council, state.council, "a save keeps who sits there")
+	assert_eq(back.people.council, state.people.council, "a save keeps who sits there")
 
 
 func test_the_typed_order_knows_who_can_be_asked() -> void:
@@ -184,14 +184,14 @@ func test_the_first_chancellors_scene_is_not_the_next_ones() -> void:
 func __month_without(seat: String) -> Array[Dictionary]:
 	var full := SuiteData.campaign(data, 42)
 	__train(full, 40)
-	full.metrics["legitimacy"] = data.bal("drift_baseline")
+	full.realm.legitimacy = data.bal("drift_baseline")
 	var lacks := full.copy()
-	EventEffects.apply("leave_court:%s:gone" % lacks.council[seat], lacks, data)
+	EventEffects.apply("leave_court:%s:gone" % lacks.people.council[seat], lacks, data)
 	TickEngine.new(data).advance(full)
 	TickEngine.new(data).advance(lacks)
 	var out: Array[Dictionary] = []
 	for s: GameState in [lacks, full]:
-		out.append({"legitimacy": s.metrics["legitimacy"], ArmyTraining.FIGURE: ArmyTraining.quality(data, s)})
+		out.append({"legitimacy": s.realm.legitimacy, ArmyTraining.FIGURE: ArmyTraining.quality(data, s)})
 	return out
 
 
@@ -213,7 +213,7 @@ func test_what_an_empty_seat_costs_each_month() -> void:
 func test_without_a_steward_a_tenth_of_the_tax_is_lost() -> void:
 	state = SuiteData.campaign(data, 42)
 	var before := RealmEconomy.purses(data, state)
-	EventEffects.apply("leave_court:%s:gone" % state.council["steward"], state, data)
+	EventEffects.apply("leave_court:%s:gone" % state.people.council["steward"], state, data)
 	var after := RealmEconomy.purses(data, state)
 	assert_eq([after.lord_uncounted, after.crown_uncounted], [before.lord.tax / 10, before.crown.tax / 10])
 	assert_eq([after.lord.tax + after.lord_uncounted, after.crown.tax + after.crown_uncounted], [before.lord.tax, before.crown.tax])
@@ -226,7 +226,7 @@ func test_without_a_steward_a_tenth_of_the_tax_is_lost() -> void:
 
 ## No regiment sinks under the training it began with for want of a Marshal.
 func test_an_army_without_a_marshal_keeps_its_floor() -> void:
-	EventEffects.apply("leave_court:%s:gone" % state.council["marshal"], state, data)
+	EventEffects.apply("leave_court:%s:gone" % state.people.council["marshal"], state, data)
 	__train(state, int(data.bal("army_start_training")) + 1)
 	TickEngine.new(data).advance(state)
 	assert_eq(ArmyTraining.quality(data, state), data.bal("army_start_training"))
@@ -245,12 +245,12 @@ func test_a_full_council_costs_nothing() -> void:
 func test_the_captain_can_have_one_of_two_seats() -> void:
 	state.tick = 23
 	for seat: String in ["marshal", "spymaster"]:
-		EventEffects.apply("leave_court:%s:gone" % state.council[seat], state, data)
+		EventEffects.apply("leave_court:%s:gone" % state.people.council[seat], state, data)
 	const HALE := "char_captain_hale"
 	assert_eq(__why(HALE, "marshal"), "")
 	assert_true(ActionSystem.new(data).execute(__ask(HALE, "spymaster"), state).ok)
-	assert_eq(String(state.council["spymaster"]), HALE)
+	assert_eq(String(state.people.council["spymaster"]), HALE)
 	assert_eq(__why(HALE, "marshal"), "order.refused.no_candidate")
 	EventEffects.apply("seat:%s:marshal:he was handed the baton" % HALE, state, data)
-	assert_eq([String(state.council["marshal"]), state.council.has("spymaster")], [HALE, false])
+	assert_eq([String(state.people.council["marshal"]), state.people.council.has("spymaster")], [HALE, false])
 	assert_eq(CouncilSeats.on_view(data, state), ["chancellor", "spymaster"] as Array[String], "his old chair is on view with nobody to ask")

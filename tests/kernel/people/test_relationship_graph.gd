@@ -110,6 +110,6 @@ func test_relationships_survive_save_round_trip() -> void:
 	# 55 - 25 = 30
 	assert_eq(e.sentiment, 30.0)
 	assert_eq(String(e.why()), "quarrel")
-	var c: Character = restored.characters["char_king_osric"]
+	var c: Character = restored.people.characters["char_king_osric"]
 	assert_eq(c.category, "foreign")
 	assert_eq(c.kingdom, data.resolve_realm("raider_realm"))

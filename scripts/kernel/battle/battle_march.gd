@@ -8,7 +8,7 @@ extends RefCounted
 
 
 ## A battle halts `code` where it stands (ArmyRoute.halt), and its march waits.
-static func halt(state: GameState, code: String, toward := Vector2i(-1, -1)) -> void:
+static func _halt(state: GameState, code: String, toward := Vector2i(-1, -1)) -> void:
 	var hold: Regiment.HoldAfter = null
 	if state.regiments.has(code):
 		var entry := Regiment.edit_of(state, code)
@@ -38,8 +38,8 @@ static func __keep(state: GameState, entry: Regiment) -> void:
 
 ## `code` falls back: its march is over. Where it was bound, [x_m, y_m], or [] for one that was on none and for one sent
 ## to burn a camp, whose own letter tells it (CampBurning);
-## the way back it is then given wipes it from the record (`gave_up`).
-static func give_up(state: GameState, code: String) -> Array:
+## the way back it is then given wipes it from the record (`_gave_up`).
+static func _give_up(state: GameState, code: String) -> Array:
 	if not state.regiments.has(code):
 		return []
 	var entry := Regiment.edit_of(state, code)
@@ -52,12 +52,12 @@ static func give_up(state: GameState, code: String) -> Array:
 	if entry.burn_camp != "":
 		march.unset("halt_aim_m")
 		return []
-	gave_up(state, code, bound)
+	_gave_up(state, code, bound)
 	return bound
 
 
-## Puts down where `code` was bound (give_up).
-static func gave_up(state: GameState, code: String, bound: Array) -> void:
+## Puts down where `code` was bound (_give_up).
+static func _gave_up(state: GameState, code: String, bound: Array) -> void:
 	if not bound.is_empty():
 		var march := Regiment.edit_of(state, code).march
 		march.halt_aim_m = bound

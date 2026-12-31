@@ -39,10 +39,10 @@ func test_review_lists_each_draft_with_its_cost_and_the_total() -> void:
 
 func test_the_review_spends_nothing() -> void:
 	session.run(&"plant_draft", [codes[0], WarDraft.march(session.kernel.data, _near(codes[0]))])
-	var chest: float = session.kernel.state.metrics["treasury"]
+	var chest: float = session.kernel.state.realm.treasury
 	var riders := session.kernel.state.post.couriers.size()
 	session.kernel.query(&"review_drafts")
-	assert_eq(session.kernel.state.metrics["treasury"], chest)
+	assert_eq(session.kernel.state.realm.treasury, chest)
 	assert_eq(session.kernel.state.post.couriers.size(), riders)
 
 
@@ -50,12 +50,12 @@ func test_deploy_runs_every_draft_once_as_its_real_order() -> void:
 	session.run(&"plant_draft", [codes[0], WarDraft.march(session.kernel.data, _near(codes[0]))])
 	session.run(&"plant_draft", [codes[1], WarDraft.halt()])
 	var total: int = session.kernel.query(&"review_drafts").total
-	var chest: float = session.kernel.state.metrics["treasury"]
+	var chest: float = session.kernel.state.realm.treasury
 	var riders := session.kernel.state.post.couriers.size()
 	var out: WarDrafts.Outcome = session.run(&"deploy_drafts")
 	assert_eq(out.done, [codes[0], codes[1]] as Array[String])
 	assert_eq(session.kernel.state.post.couriers.size(), riders + 2, "a courier each")
-	assert_almost_eq(chest - float(session.kernel.state.metrics["treasury"]), float(total), 0.5, "the seal costs what the review said")
+	assert_almost_eq(chest - session.kernel.state.realm.treasury, float(total), 0.5, "the seal costs what the review said")
 	assert_false(WarDrafts.any(session.kernel.state))
 	assert_eq(session.run(&"deploy_drafts").done, [] as Array[String], "nothing runs twice")
 
@@ -75,7 +75,7 @@ func test_what_the_chest_cannot_pay_stays_a_draft_with_its_reason() -> void:
 	session.run(&"plant_draft", [codes[0], WarDraft.march(session.kernel.data, _near(codes[0]))])
 	session.run(&"plant_draft", [codes[1], WarDraft.march(session.kernel.data, _near(codes[1]))])
 	var one: int = session.kernel.query(&"review_drafts").lines[0].gold
-	session.fixture(func(s: GameState) -> void: s.metrics["treasury"] = float(one))   # enough for the first only
+	session.fixture(func(s: GameState) -> void: s.realm.treasury = float(one))   # enough for the first only
 	var r: WarDrafts.Review = session.kernel.query(&"review_drafts")
 	assert_eq(r.lines[0].refusal, Msg.ok())
 	assert_ne(r.lines[1].refusal, Msg.ok(), "the review says so before the seal")

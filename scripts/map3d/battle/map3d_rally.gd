@@ -90,12 +90,12 @@ static func step(repo: DataRepository, piece: Map3DPiece, code: String, delta: f
 		if man == null:
 			continue
 		var to := _place_of(piece, i)
-		var there := walk(man, to, float(piece.seat.key[1]), pace * delta, turn)
+		var there := walk(man, to, float(piece.seat.key[1]) + piece.build.turn_of(i), pace * delta, turn)
 		var anim: AnimationPlayer = piece.build.anims[i]
 		var fig: Node3D = piece.build.figs[i]
 		if there and rally.grown >= 1.0:
 			rally.men[i] = null
-			fig.rotation.y = 0.0
+			fig.rotation.y = piece.build.turn_of(i)
 			fig.scale = rally.sizes[i]
 			fig.position = piece.build.slots[i]
 			Map3DDuelPace.hand_back(anim, piece, "%s:%d" % [code, i], Map3DClipTune.of(repo))

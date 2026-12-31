@@ -84,7 +84,7 @@ static func play(repo: DataRepository, scene: Dictionary) -> Dictionary:
 	var opened := {}
 	var out := {"contact": -1, "joined": -1, "end": -1, "why": "", "winner": "", "longest": 0, "rounds": 0,
 		"ours_lost": 0, "theirs_lost": 0}
-	while s.absolute_day() - first < LAST_DAY and (out["end"] < 0 or not s.battles.is_empty()):
+	while s.absolute_day() - first < LAST_DAY and (out["end"] < 0 or not s.battle.battles.is_empty()):
 		var today := s.absolute_day() - first
 		var day := Play.day(engine, s, true)
 		if day.status == "blocked":

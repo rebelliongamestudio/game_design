@@ -30,11 +30,11 @@ func objection(outcome: OrderOutcome) -> LawJudgement.Objection:
 ## to the crown, and what its faction has it hold back; the men of each unit, where the law pays by them.
 func ahead_key(law: String) -> Array:
 	var state := _state()
-	var out: Array = [state.get_instance_id(), RealmEconomy.realm_signature(state), state.development.hash()]
-	var seats: Array = state.council.keys()
+	var out: Array = [state.get_instance_id(), RealmEconomy.realm_signature(state), _table_key(state.country.development)]
+	var seats: Array = state.people.council.keys()
 	seats.sort()
 	for seat: String in seats:
-		out.append([seat, (state.characters[state.council[seat]] as Character).fingerprint()])
+		out.append([seat, (state.people.characters[state.people.council[seat]] as Character).fingerprint()])
 	out.append(HouseContract.regards(_repo, state, HouseContract.houses(_repo, state)))
 	var held_back := FactionSystem.obstructing(_repo, state)
 	for family in held_back:

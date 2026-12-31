@@ -322,8 +322,7 @@ func test_the_selected_note_stands_out_and_its_date_never_breaks() -> void:
 	assert_lt(widest, room, "the longest date fits a note (%d of %d px)" % [widest, room])
 
 
-## An open board takes a letter in as it lands — the
-## clock can run with the board up.
+## An open board takes a letter in as it lands.
 func test_an_open_board_takes_in_a_letter_as_it_lands() -> void:
 	session.run(&"start_campaign", [42])
 	var keep_fly: Variant = LookTables.numbers.get("missive_fly_s")
@@ -504,16 +503,16 @@ func test_an_audit_letter_opens_the_ledger() -> void:
 ## drawn again.
 func test_the_bonds_page_on_the_desk_follows_the_realm() -> void:
 	session.run(&"start_campaign", [42])
-	session.fixture(func(st: GameState) -> void: Bond.write(session.kernel.data, st, ["c0_br_ending"]))
+	session.fixture(func(st: GameState) -> void: Bond._write(session.kernel.data, st, ["c0_br_ending"]))
 	var r := _root()
 	await _enter(r)
 	r.tools.toggle_missives()
 	var ms := r.missive_screen()
-	ms.select(Bond.standing(session.kernel.state).id)
-	session.fixture(func(st: GameState) -> void: st.metrics["treasury"] = 9200.0)
+	ms.select(Bond._standing(session.kernel.state).id)
+	session.fixture(func(st: GameState) -> void: st.realm.treasury = 9200.0)
 	await wait_process_frames(1)
 	assert_string_contains(ms.desk_text(), "4,300 short")
-	session.fixture(func(st: GameState) -> void: st.metrics["treasury"] = 13400.0)
+	session.fixture(func(st: GameState) -> void: st.realm.treasury = 13400.0)
 	await wait_process_frames(1)
 	assert_string_contains(ms.desk_text(), "100 short")
 	for figure: String in ["Crown gold", "Civil goods", "Unrest", "Contentment"]:
@@ -522,8 +521,8 @@ func test_the_bonds_page_on_the_desk_follows_the_realm() -> void:
 
 func test_the_page_of_a_standing_bond_hangs_first_under_newer_letters() -> void:
 	session.run(&"start_campaign", [42])
-	session.fixture(func(st: GameState) -> void: Bond.write(session.kernel.data, st, ["c0_br_ending"]))
-	var page := Bond.standing(session.kernel.state).id
+	session.fixture(func(st: GameState) -> void: Bond._write(session.kernel.data, st, ["c0_br_ending"]))
+	var page := Bond._standing(session.kernel.state).id
 	var older := _letter("truth")
 	var newer := _letter("truth")
 	var r := _root()
@@ -559,7 +558,7 @@ func test_a_letters_orders_go_through_the_session() -> void:
 	assert_eq(press.tooltip_text, Words.say(NameAnswers.of_the_tables(data), "order.refused.nothing_owed", {"house": "Harrow"}))
 	summon.pressed.emit()
 	await wait_process_frames(3)
-	assert_not_null(session.kernel.state.houses["Harrow"].summons, "the kernel sent the summons")
+	assert_not_null(session.kernel.state.realm.houses["Harrow"].summons, "the kernel sent the summons")
 	summon = ms.find_child("LetterOrder_0", true, false) as Button
 	assert_true(summon.disabled, "drawn again: one summons at a time")
 	assert_ne(summon.tooltip_text, "")
@@ -609,7 +608,7 @@ func test_a_factions_letter_offers_the_orders_against_it() -> void:
 	session.run(&"start_campaign", [44])
 	var data := session.kernel.data
 	var id: int = session.fixture(func(st: GameState) -> Variant:
-		st.metrics["treasury"] = 20000.0
+		st.realm.treasury = 20000.0
 		FactionSystem.found(data, st, "half_brother", "petition", 75, ["char_lord_edgar"])
 		return MissiveLog.add(data, st, RealmLetters.faction_stage(data, st, "half_brother")))
 	var r := _root()
@@ -687,7 +686,7 @@ func test_a_letter_on_supplies_opens_before_the_next_town_is_found() -> void:
 		var town := TownStores.nearest(data, Units.position_of(data, st, Units.row(data, code, st)), TownStores.realm_towns(data, st))
 		for other: String in TownStores.realm_towns(data, st):
 			SuiteData.store_in(st, other, 0, 0, 0)
-		st.march.set_line(code, SupplyLines.new_record(town, 1000, 0))
+		st.march.set_line(code, SupplyLines._new_record(town, 1000, 0))
 		st.march.line_to_write(code).state = SupplyLines.FLOWING
 		st.post.missives.clear()
 		ArmyLetters.file(data, st, SupplyLines.warn_day(data, st).filter(func(e: RegimentNews) -> bool: return e.kind == "town_low"))

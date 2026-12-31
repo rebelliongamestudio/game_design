@@ -1,5 +1,5 @@
 extends GutTest
-## The rebels' host (GameState.revolt, EnemyMuster; COUNCIL_SYSTEM.md, "Open revolt"): it gathers at its
+## The rebels' host (RealmData.revolt, EnemyMuster; COUNCIL_SYSTEM.md, "Open revolt"): it gathers at its
 ## seat, makes war with the raiders' own rules, comes home, takes heart and comes again; and what it is
 ## spared of a raider's.
 
@@ -22,9 +22,9 @@ func before_each() -> void:
 	s = SuiteData.campaign(repo, 7)
 	s.tick = 1
 	s.day = 1
-	s.metrics["peasant_contentment"] = 30.0
+	s.realm.peasant_contentment = 30.0
 	FactionSystem.found(repo, s, PARTY, "conspiracy", 70, ["char_lady_corina", "char_lord_edgar"])
-	assert_true(Revolts.open(repo, s, PARTY))
+	assert_true(Revolts._open(repo, s, PARTY))
 
 
 func __pass(days: int) -> void:
@@ -66,7 +66,7 @@ func __take_a_town() -> String:
 	__place_all(Play.town_m(repo, town), ArmySystem.ORDER_GARRISON)
 	HostIntent.turn(repo, s, host, EnemyHost.MODE_SIEGE, "test")
 	s.force.hosts[host].aim(EnemyHost.KIND_TOWN, town)
-	EnemyHostMarch.ensure_deployments(repo, s)
+	EnemyHostMarch._ensure_deployments(repo, s)
 	SiegeOpening.ensure_for(repo, s, host)
 	HostSieges.settle_day(repo, s, Play.storm_won(repo, s, town))
 	assert_eq(__mode(), EnemyHost.MODE_HOLD, "the town is taken")
@@ -77,7 +77,7 @@ func test_it_gathers_at_its_seat_and_sets_out() -> void:
 	__clear_the_field()
 	var row := EnemyHost.row_of(repo, s, host)
 	assert_eq([row.role, row.appear_day], [RaidHost.ROLE_REBEL, s.absolute_day()])
-	assert_eq(EnemyHost.home_m(repo, s, host), Play.town_m(repo, s.revolt.seat))
+	assert_eq(EnemyHost.home_m(repo, s, host), Play.town_m(repo, s.realm.revolt.seat))
 	__pass(doctrine.muster_days - 1)
 	EnemyAi.step_day(repo, s)
 	assert_eq(__mode(), EnemyHost.MODE_ASSEMBLE)
@@ -86,9 +86,9 @@ func test_it_gathers_at_its_seat_and_sets_out() -> void:
 		assert_true(column.order == ArmySystem.ORDER_MARCH or MapCoords.within_m(column.at(), EnemyHost.home_m(repo, s, host),
 			int(repo.bal("army_spread_reach_m"))), "%s is there or on its way" % code)
 	__pass(1)
-	assert_eq(Play.hosts_tell(s, EnemyAi.step_day.bind(repo, s)).filter(func(e: HostNews) -> bool: return e.kind == HostNews.ADVANCE).size(), 1)
+	assert_eq(Play.hosts_tell(s, EnemyAi.step_day.bind(repo, s)).filter(func(e: HostNews) -> bool: return e.kind == HostNews._ADVANCE).size(), 1)
 	assert_eq(__mode(), EnemyHost.MODE_ADVANCE)
-	EnemyAi.think_day(repo, s)
+	EnemyAi._think_day(repo, s)
 	assert_eq(s.force.hosts[host].target_kind, EnemyHost.KIND_TOWN)
 	assert_true(SiegeSystem.target_held(repo, s, EnemyHost.KIND_TOWN, s.force.hosts[host].target_id), "a town of the crown's")
 
@@ -97,7 +97,7 @@ func test_it_gathers_at_its_seat_and_sets_out() -> void:
 func test_a_beaten_host_comes_again() -> void:
 	__clear_the_field()
 	HostIntent.turn(repo, s, host, EnemyHost.MODE_ADVANCE, "test")
-	s.enemy.minds[host].lost_field(s.absolute_day())
+	s.enemy.minds[host]._lost_field(s.absolute_day())
 	__set_heart(doctrine.muster_morale - 20)
 	for code in EnemyHost.columns_of(s, host):
 		Regiment.edit_of(s, code).supplies = 0
@@ -124,13 +124,13 @@ func test_a_beaten_host_comes_again() -> void:
 func test_its_own_land_feeds_it_and_no_other() -> void:
 	__clear_the_field()
 	var code := EnemyHost.columns_of(s, host)[0]
-	assert_true(EnemyMuster.fed_by_the_land(repo, s, host, code) == (s.land.realm_of(ArmyTerrain.province_of(repo, s, Units.row(repo, code, s))) == host))
+	assert_true(EnemyMuster._fed_by_the_land(repo, s, host, code) == (s.land.realm_of(ArmyTerrain.province_of(repo, s, Units.row(repo, code, s))) == host))
 	for at: Array in [[EnemyHost.home_m(repo, s, host), true], [Play.town_m(repo, TownStores.depot(repo, s)), false]]:
 		Play.place(repo, s, code, at[0], ArmySystem.ORDER_STANDBY)
 		var before := s.foes[code].supplies
 		s.day = 30
-		s.enemy.mind_to_write(host).owe_meal(s.absolute_day())
-		s.enemy.mind_to_write(host).ate(-1)
+		s.enemy.mind_to_write(host)._owe_meal(s.absolute_day())
+		s.enemy.mind_to_write(host)._ate(-1)
 		EnemyHostMarch.eat_day(repo, s)
 		assert_eq(s.foes[code].supplies == before, at[1])
 
@@ -138,15 +138,15 @@ func test_its_own_land_feeds_it_and_no_other() -> void:
 ## A town it takes is its first house's; the garrison it leaves is its own, and is part of it again at home.
 func test_a_town_and_its_garrison() -> void:
 	var town := __take_a_town()
-	assert_eq([s.land.occupation_of(town).occupier, s.land.occupation_of(town).house], [host, s.revolt.houses[0]])
-	assert_eq(s.town_losses.size(), 1)
-	assert_false(s.court.event_state.scheduled.any(func(b: Variant) -> bool: return b.event_id == WarBeats.LOST_TOWN),
+	assert_eq([s.land.occupation_of(town).occupier, s.land.occupation_of(town).house], [host, s.realm.revolt.houses[0]])
+	assert_eq(s.siege.town_losses.size(), 1)
+	assert_false(s.court.event_state.scheduled.any(func(b: Variant) -> bool: return b.event_id == WarBeats._LOST_TOWN),
 		"no scene about the raider realm")
 	var all := EnemyHost.columns_of(s, host)
 	repo.balance["ai_target_reach_km"] = 1000.0
 	__pass(doctrine.hold_days)
-	EnemyAi.think_day(repo, s)
-	var garrison := EnemyGarrison.key_of(host, town)
+	EnemyAi._think_day(repo, s)
+	var garrison := EnemyGarrison._key_of(host, town)
 	assert_true(s.force.hosts.has(garrison), "it goes on and leaves a garrison")
 	assert_eq(EnemyHost.columns_of(s, host), all)
 	assert_eq(StateRules.broken(repo, s, false), [] as Array[String])
@@ -161,7 +161,7 @@ func test_a_town_and_its_garrison() -> void:
 ## Won: the town is the crown's again, the men are its own, and no host is left.
 func test_the_end_takes_the_host_off_the_map() -> void:
 	var town := __take_a_town()
-	Revolts.end(repo, s, Revolt.WON, "a test")
+	Revolts._end(repo, s, Revolt.WON, "a test")
 	HostSieges.settle_day(repo, s, [])
 	assert_false(s.land.occupation_of(town) != null)
 	Revolts.step_day(repo, s)
@@ -183,8 +183,8 @@ func test_the_loyal_part_from_them_in_peace() -> void:
 	var named: Array = fact[0].text["params"]["items"].map(func(m: Dictionary) -> String: return m["params"]["regiment"])
 	parted.sort()
 	assert_eq(named, parted)
-	BattleContacts.detect_contacts(repo, s)
-	assert_eq(s.battles.size(), 0)
+	BattleContacts._detect_contacts(repo, s)
+	assert_eq(s.battle.battles.size(), 0)
 
 
 ## A rising in the very week does not hush up the rumour of a wave from over the border, and nobody rides
@@ -192,7 +192,7 @@ func test_the_loyal_part_from_them_in_peace() -> void:
 func test_what_is_only_for_raiders() -> void:
 	var foray := EnemyHost.row_of(repo, s, Play.host(repo, RaidHost.ROLE_RAIDER))
 	__pass(foray.appear_day - int(repo.bal("raid_rumour_lead_days")) - s.absolute_day())
-	Revolt.edit_of(s).day = s.absolute_day()
+	s.realm.revolt_to_write().day = s.absolute_day()
 	assert_eq(Sight.rumoured_host(repo, s), foray.host_code)
 	for role: String in repo.ai_doctrines:
 		assert_eq(repo.ai_doctrines[role].comes_again < 0, role == RaidHost.ROLE_REBEL, role)
@@ -209,7 +209,7 @@ func test_the_letters_name_the_rebels() -> void:
 	var ghost := Sighting.new()
 	ghost.kind = Sighting.KIND_HOST
 	ghost.code = host
-	assert_eq(Sight.label_of(repo, s, ghost)["key"], "sighting.host_rebels")
+	assert_eq(Sight._label_of(repo, s, ghost)["key"], "sighting.host_rebels")
 	var events: Array = []
 	for mode: String in ["ADVANCE", "DEPLOYING", "SIEGE", "RETREAT", "WITHDRAW"]:
 		events.append({"type": "host_advance" if mode == "ADVANCE" else "host_mode", "host": host, "mode": mode})

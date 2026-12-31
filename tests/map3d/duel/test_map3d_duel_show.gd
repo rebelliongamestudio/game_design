@@ -272,7 +272,7 @@ func test_the_kernels_winner_wins_on_the_field() -> void:
 	var f := _field()
 	var repo: DataRepository = f["repo"]
 	var state: GameState = f["state"]
-	var battle: Battle = state.battles[0]
+	var battle: Battle = state.battle.battles[0]
 	repo.balance["battle_standoff_days"] = 1
 	repo.balance["parley_min_fit_men"] = 300  # the fixture's foe is 306 men
 	var formed := {}

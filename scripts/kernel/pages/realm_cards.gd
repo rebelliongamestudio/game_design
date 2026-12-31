@@ -12,7 +12,7 @@ static func page_of(repo: DataRepository, state: GameState, kingdom: String) -> 
 	return MapTarget.realm(kingdom) if has_page(repo, state, kingdom) else null
 
 static func has_page(repo: DataRepository, state: GameState, kingdom: String) -> bool:
-	return state != null and (kingdom == repo.resolve_realm("player_realm") or state.realms.has(kingdom))
+	return state != null and (kingdom == repo.resolve_realm("player_realm") or state.realm.realms.has(kingdom))
 
 ## The realm's page; null for a kingdom without one.
 static func card(repo: DataRepository, state: GameState, kingdom: String) -> FactCard:
@@ -81,7 +81,7 @@ static func __fill_own(page: FactCard, repo: DataRepository, state: GameState) -
 		var words := Msg.make("card.order.aid_ask", asks) if occasion != "other" \
 			else Msg.make("card.order.aid_ask_outside", asks.merged({"points_signed": HouseContract.aid_price(repo, state)}))
 		page.actions.append(OrderOffer.make("AID_ASK", {"occasion": occasion}, words))
-	for loan in state.loans:
+	for loan in state.realm.loans:
 		page.say("loan", Msg.make("card.realm.loan", {
 			"lender": CrownLoans.lender_word(repo, state, loan.to),
 			"gold": Msg.grouped(loan.owed()), "date": Calendar.date(loan.due_tick),
@@ -94,7 +94,7 @@ static func __fill_own(page: FactCard, repo: DataRepository, state: GameState) -
 ## The gifts of the king's own gold to the treasury: a step of own_gold_gift_step, and all he has. An
 ## empty purse still shows the step, and its validation says why.
 static func gift_actions(repo: DataRepository, state: GameState) -> Array[OrderOffer]:
-	var have := int(state.metrics["lord_gold"])
+	var have := int(state.realm.lord_gold)
 	var step := int(repo.bal("own_gold_gift_step"))
 	var gifts: Array[int] = [step]
 	if have > 0 and have < step:
@@ -133,7 +133,7 @@ static func repay_action(loan: CrownLoan) -> OrderOffer:
 ## The lender's open loan of least id, null for none.
 static func oldest_loan(state: GameState, lender: String) -> CrownLoan:
 	var oldest: CrownLoan = null
-	for loan in state.loans:
+	for loan in state.realm.loans:
 		if loan.to == lender and (oldest == null or loan.id < oldest.id):
 			oldest = loan
 	return oldest

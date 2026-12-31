@@ -30,7 +30,7 @@ func test_a_march_kept_is_the_march_played() -> void:
 	for siege: CrownSiege in [played, kept]:
 		siege.record().days = 99
 		siege.state.regiments[siege.near].morale = 1
-		siege.state.metrics["treasury"] = 5.0
+		siege.state.realm.treasury = 5.0
 	assert_eq(_opened().state.fingerprints(), was)
 
 

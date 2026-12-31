@@ -3,7 +3,7 @@ extends StateRecord
 ## One fight of a battle's day (BattlePairs): the two blocks on a file, who falls on their
 ## flanks and who shoots into them, and, once it is resolved, what came of it (`outcome`).
 ## `kind` is "line" for blocks hand to hand, else the blow that reaches them
-## (BattlePairs.struck). A StateRecord.
+## (BattlePairs._struck). A StateRecord.
 
 
 var kind := "line"
@@ -36,7 +36,7 @@ func _new_part(_field: String) -> StateRecord:
 	return Outcome.new()
 
 
-static func make(of_file: int, attacker: String, defender: String) -> LinePair:
+static func _make(of_file: int, attacker: String, defender: String) -> LinePair:
 	var p := LinePair.new()
 	p.file = of_file
 	p.att = attacker
@@ -56,12 +56,12 @@ func main(side: String) -> String:
 
 
 ## The block that `side` strikes.
-func faced(side: String) -> String:
+func _faced(side: String) -> String:
 	return def if side == "att" else att
 
 
 ## `side`'s units on the other block's flank.
-func flank(side: String) -> Array[String]:
+func _flank(side: String) -> Array[String]:
 	return att_flank if side == "att" else def_flank
 
 
@@ -73,7 +73,7 @@ func shots(side: String) -> Array[String]:
 ## `side`'s units hand to hand, who bear its losses.
 func fighters(side: String) -> Array[String]:
 	var out: Array[String] = [main(side)]
-	out.append_array(flank(side))
+	out.append_array(_flank(side))
 	return out
 
 

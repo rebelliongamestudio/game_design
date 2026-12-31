@@ -3,6 +3,7 @@ extends SessionTest
 ## played reign, once, also after a save is loaded there. tests/kernel/council/test_chapter_cards.gd
 ## holds the rules of when a card is due.
 
+const SavesList := preload("res://tests/ui/saves_list.gd")
 const PICTURE := "events/illustrations/V-35.png"
 const ENDING := "c0_15"
 
@@ -90,15 +91,15 @@ func test_a_save_made_under_a_card_brings_it_back_and_one_made_after_does_not() 
 	await __through_the_opening()
 	__go_on()
 	await __answer_the_ending()
-	assert_true(session.run(&"save_campaign", [session.save_path, session.clock.resume_speed]))
+	assert_true(session.run(&"save_campaign", [save_path(), session.clock.resume_speed]))
 	root.restart_reign()
 	assert_false(root.cards.stands(), "not over the title")
-	await root.load_saved_reign()
+	await root.load_saved_reign(save_path())
 	assert_true(root.cards.stands())
 	assert_eq(__title(), "Act I · The Bond of the Louthton")
 	__go_on()
-	assert_true(session.run(&"save_campaign", [session.save_path, session.clock.resume_speed]))
-	await root.load_saved_reign()
+	assert_true(session.run(&"save_campaign", [save_path(), session.clock.resume_speed]))
+	await root.load_saved_reign(save_path())
 	assert_false(root.cards.stands())
 
 
@@ -144,12 +145,12 @@ func test_a_card_that_stands_follows_the_language() -> void:
 func __lose_the_crown() -> void:
 	await __through_the_opening()
 	__go_on()  # the title card
-	assert_true(session.run(&"save_campaign", [session.save_path, session.clock.resume_speed]))
+	assert_true(session.run(&"save_campaign", [save_path(), session.clock.resume_speed]))
 	session.fixture(func(s: GameState) -> void:
 		s.tick = 34
 		FactionSystem.found(session.kernel.data, s, "half_brother", "obstruction", 70, ["char_lady_corina"])
-		Revolts.open(session.kernel.data, s, "half_brother")
-		Revolts.end(session.kernel.data, s, Revolt.LOST, Msg.make("faction.reason.stronger"))
+		Revolts._open(session.kernel.data, s, "half_brother")
+		Revolts._end(session.kernel.data, s, Revolt.LOST, Msg.make("faction.reason.stronger"))
 		s.court.event_state_to_write().scheduled = [EventState.Beat.new("c0_35", 34)]
 		s.court.close_event()
 		EventSystem.new(session.kernel.data).roll(s))
@@ -181,7 +182,7 @@ func __button(id: String) -> Button:
 func test_a_lost_reign_stands_still_under_its_end() -> void:
 	await __lose_the_crown()
 	assert_true(root.cards.stands())
-	assert_false(__may_save(), "it would take the place of the one saved reign")
+	assert_false(__may_save(), "there is nothing to go on with in it")
 	assert_eq(__title(), "The Crown Is Lost")
 	assert_eq([__button("Continue").visible, __button("Load").is_visible_in_tree(), __button("ToTitle").is_visible_in_tree()], [false, true, true])
 	for code: Key in [KEY_SPACE, KEY_ENTER, KEY_R]:
@@ -197,7 +198,11 @@ func test_a_lost_reign_stands_still_under_its_end() -> void:
 func test_the_saved_reign_or_the_title_from_the_end() -> void:
 	await __lose_the_crown()
 	__button("Load").pressed.emit()
-	await get_tree().process_frame
+	assert_true(root.saves_page().visible, "the list, over the card")
+	assert_gt(root.saves_page().get_index(), root.cards.card().get_index())
+	assert_has(root.cards.card().above, root.saves_page(), "the keys are the list's: a name may be written there")
+	SavesList.rows(root)[0].get_node("%Act").pressed.emit()
+	await wait_process_frames(2)
 	assert_false(root.cards.stands())
 	assert_false(FactionCourse.crown_is_lost(session.kernel.state), "the reign as it was saved")
 	root.day.bring_story()
@@ -220,6 +225,6 @@ func __lose_the_crown_again() -> void:
 func test_no_way_back_where_nothing_was_saved() -> void:
 	await __through_the_opening()
 	__go_on()  # the title card
-	DirAccess.remove_absolute(session.save_path)
+	DirAccess.remove_absolute(save_path())
 	await __lose_the_crown_again()
 	assert_eq([__button("Load").visible, __button("ToTitle").is_visible_in_tree()], [false, true])

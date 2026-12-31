@@ -26,7 +26,7 @@ func __take(town: String, occupier: String, days: int) -> void:
 	var house := MapManors.crown(s) if occupier == ours else MapProvince.house_name_of(repo, repo.province_of_burg(repo.capital_of(raider).code))
 	var from := MapOwnership.town_holder(repo, s, town)
 	var cells := {}
-	for cell: int in SiegeSystem.taken_cells(repo, s, town):
+	for cell: int in SiegeSystem._taken_cells(repo, s, town):
 		cells[str(cell)] = MapManors.owner_of(repo, s, cell)
 		MapManors.set_owner(repo, s, cell, house, "test")
 	s.land.occupy(Occupation.make(town, occupier, from, house, "", "a test", s.absolute_day(), cells))
@@ -92,11 +92,11 @@ func test_the_last_day_counts_and_a_day_under_siege_does_not() -> void:
 	siege.town = town
 	siege.attacker = ours
 	siege.units.assign([unit])
-	s.sieges["s"] = siege
+	s.siege.put("s", siege)
 	assert_true(TownPasses.is_besieged(repo, s, town))
 	__day()
 	assert_eq(TownPasses.days_left(repo, s, town), 1, "a day under siege")
-	s.sieges.clear()
+	s.siege.sieges.clear()
 	__day()
 	assert_true(s.land.occupation_of(town) != null, "the day is over first")
 	__day()
@@ -134,7 +134,7 @@ func test_a_province_goes_whole_with_its_last_town() -> void:
 func test_the_rebels_towns_have_their_own_rules() -> void:
 	var town := __town(ours, raider)
 	__take(town, raider, term)
-	s.revolt = Revolt.of("", raider, 1, [] as Array[String], town)
+	s.realm.rise(Revolt.of("", raider, 1, [] as Array[String], town))
 	assert_eq(__day(), [])
 
 
@@ -176,8 +176,8 @@ func test_a_regiment_whose_home_is_gone_goes_home_to_the_seat() -> void:
 		var town := row.camp_town
 		if town == "" or s.land.province_of_town(town) != row.province_code or town == s.land.seat_of(row.province_code):
 			continue
-		assert_eq(HouseLevies.home_town(repo, s, code), town)
-		Annexation.join(repo, s, TownStores.country_of(repo, town), s.land.provinces_of(raider)[0], "a test")
-		assert_eq(HouseLevies.home_town(repo, s, code), s.land.seat_of(row.province_code))
+		assert_eq(HouseLevies._home_town(repo, s, code), town)
+		Annexation.join(repo, s, TownStores.country_of(repo, town), s.land.provinces_of(raider)[0], "a test", MilitaryCohort.held_by_field(s, s.land.province_of(TownStores.country_of(repo, town)[0])))
+		assert_eq(HouseLevies._home_town(repo, s, code), s.land.seat_of(row.province_code))
 		return
 	fail_test("no regiment has its camp in a town that is not its province's seat")

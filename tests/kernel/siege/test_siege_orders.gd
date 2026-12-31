@@ -54,10 +54,10 @@ func test_the_plan_is_refused_with_its_reason() -> void:
 
 func test_the_men_are_divided_and_make_the_ladders() -> void:
 	_set_out("walls")
-	var before := float(siege.state.metrics["treasury"])
+	var before := siege.state.realm.treasury
 	assert_eq(siege.give(_storm()), Msg.make("order.refused.siege_no_way_in", {"town": town}), "no ladders, no breach")
 	assert_eq(siege.give(_plan({"ladders": 200})), Msg.ok())
-	assert_almost_eq(float(siege.state.metrics["treasury"]), before - OrderCost.gold_of(repo, "SIEGE_PLAN") - CourierKind.fee_of(repo, CourierKind.ORDINARY), 0.01)
+	assert_almost_eq(siege.state.realm.treasury, before - OrderCost.gold_of(repo, "SIEGE_PLAN") - CourierKind.fee_of(repo, CourierKind.ORDINARY), 0.01)
 	siege.day()
 	assert_eq(siege.record().ladders, 200, "a day's work a man")
 	repo.siege_tactics["walls"].ladder_man_days = 400
@@ -72,7 +72,7 @@ func test_the_kings_storm_is_fought_and_takes_the_town() -> void:
 	SuiteData.only_tier(repo, "defender_routed")
 	assert_eq(siege.give(_storm()), Msg.ok(), "an open town at any time")
 	siege.day()
-	assert_true(siege.state.battles.is_empty(), "it goes in on the morrow")
+	assert_true(siege.state.battle.battles.is_empty(), "it goes in on the morrow")
 	siege.day()
 	var fought := siege.engine.day_battles.filter(func(e: BattleNews) -> bool: return e.kind == BattleNews.START and e.field.town == town)
 	assert_eq(fought.size(), 1, "one battle at the town")
@@ -123,11 +123,11 @@ func test_a_courier_carries_it_to_the_commander_there() -> void:
 	siege.rides = true
 	siege.state.post.couriers.clear()   # the letter that the siege is laid
 	var lead := SiegeOrders.commander(repo, siege.state, town)
-	var before := float(siege.state.metrics["treasury"])
+	var before := siege.state.realm.treasury
 	assert_eq(siege.give(_plan({"blockade": 100})), Msg.ok())
 	assert_eq(siege.state.post.couriers.size(), 1)
 	assert_eq(siege.state.post.couriers[0].target, lead)
-	assert_almost_eq(float(siege.state.metrics["treasury"]),
+	assert_almost_eq(siege.state.realm.treasury,
 		before - OrderCost.gold_of(repo, "SIEGE_PLAN") - CourierKind.fee_of(repo, CourierKind.ORDINARY), 0.01)
 	assert_eq(siege.record().alloc, {}, "not before he arrives")
 	var saved := SuiteData.reloaded(siege.state)
@@ -148,9 +148,9 @@ func test_one_order_to_storm_rides_at_a_time() -> void:
 	assert_eq(siege.give(_storm()), Msg.ok())
 	var days := CourierSystem.days_left(repo, siege.state, siege.state.post.couriers[0])
 	var rides := Msg.make("order.refused.siege_storm_rides", {"town": town, "days": days})
-	var paid := float(siege.state.metrics["treasury"])
+	var paid := siege.state.realm.treasury
 	assert_eq(siege.give(_storm()), rides)
-	assert_eq([siege.state.post.couriers.size(), float(siege.state.metrics["treasury"])], [1, paid], "nobody else sent, nothing paid")
+	assert_eq([siege.state.post.couriers.size(), siege.state.realm.treasury], [1, paid], "nobody else sent, nothing paid")
 	assert_eq(siege.give(_plan({"blockade": 100})), Msg.ok(), "another order rides all the same")
 	var letter := Missive.new(SiegeLetters.KIND, "credible", siege.state.absolute_day(), MapTargets.on_map(repo, MapTarget.burg(town)), "", [])
 	var offer := MissiveBoard.orders_of(repo, siege.state, letter)[0]
@@ -168,7 +168,7 @@ func test_a_lapsed_order_says_why() -> void:
 	var rider := Courier.new(900, "", SiegeOrders.commander(repo, siege.state, town))
 	rider.orders.append(CourierOrder.Assault.new(town))
 	var told := CourierArrivals.deliver(repo, siege.state, rider)
-	assert_eq(CourierNews.headline(repo, told), Msg.make("news.courier.lapsed", {"regiment": rider.target,
+	assert_eq(CourierNews._headline(repo, told), Msg.make("news.courier.lapsed", {"regiment": rider.target,
 		"why": Msg.make("order.refused.siege_no_way_in", {"town": town})}))
 
 
@@ -191,7 +191,7 @@ func test_the_commander_reckons_the_odds_by_the_men_he_sees() -> void:
 	var id := Siege.of_town(siege.state, town)
 	var odds := SiegeStorm.odds(repo, siege.state, id)
 	assert_between(SiegeStorm.known_odds(repo, siege.state, id), 1, 999)
-	SpySystem.fact_of(repo, "foe_troops").round_to = 20000
+	SpySystem._fact_of(repo, "foe_troops").round_to = 20000
 	assert_lt(SiegeStorm.known_odds(repo, siege.state, id), odds, "he takes the few there for many")
 	assert_eq(SiegeStorm.odds(repo, siege.state, id), odds)
 	siege.state.foes.clear()
@@ -223,9 +223,9 @@ func test_an_army_without_food_is_refused_the_storm() -> void:
 	var full := siege.state.regiments[siege.far].supplies
 	var hungry := Msg.make("order.refused.siege_storm_no_food", {"town": town})
 	_feed(0)
-	var paid := float(siege.state.metrics["treasury"])
+	var paid := siege.state.realm.treasury
 	assert_eq(siege.give(_storm()), hungry)
-	assert_eq(float(siege.state.metrics["treasury"]), paid, "and nothing is paid")
+	assert_eq(siege.state.realm.treasury, paid, "and nothing is paid")
 	assert_eq(SiegePage.storm_quote(repo, siege.state, town).reason, hungry, "the page says it before the order is given")
 	var letter := Missive.new(SiegeLetters.KIND, "credible", siege.state.absolute_day(), MapTargets.on_map(repo, MapTarget.burg(town)), "", [])
 	assert_eq(MissiveBoard.orders_of(repo, siege.state, letter)[0].error, hungry, "and so does the letter")
@@ -254,7 +254,7 @@ func test_a_storm_that_is_ordered_is_off_when_the_food_runs_out() -> void:
 	assert_true(siege.record().assault, "it goes in on the morrow")
 	_feed(0)
 	siege.day()
-	assert_true(siege.state.battles.is_empty(), "nobody goes to the wall")
+	assert_true(siege.state.battle.battles.is_empty(), "nobody goes to the wall")
 	assert_eq([siege.record().assault_due, siege.record().assault], [false, false], "it is off, and wants a new order")
 	assert_eq(_told_off().map(func(e: SiegeNews.StormOff) -> bool: return e.fought), [false])
 	siege.day()
@@ -265,17 +265,17 @@ func test_a_storm_under_way_is_broken_off_when_nobody_in_it_has_food() -> void:
 	siege = CrownSiege.new()
 	siege.at_a_garrisoned_town()
 	__lie_before_it()
-	Siege.edit_of(siege.state, Siege.of_town(siege.state, town)).breach = true
+	siege.state.siege.siege_to_write(Siege.of_town(siege.state, town)).breach = true
 	for guard: String in ArmyGround.defenders_of(repo, siege.state, town):
 		Regiment.edit_of(siege.state, guard).stance = "hold"
 	SuiteData.only_tier(repo, "attacker_checked")
 	assert_eq(siege.give(_storm()), Msg.ok())
 	siege.day()
 	siege.day()
-	assert_eq(siege.state.battles.size(), 1, "they fight")
+	assert_eq(siege.state.battle.battles.size(), 1, "they fight")
 	_feed(0)
 	siege.day()
-	assert_true(siege.state.battles.is_empty(), "nobody stands at the wall for days")
+	assert_true(siege.state.battle.battles.is_empty(), "nobody stands at the wall for days")
 	var ends := siege.engine.day_battles.filter(func(e: BattleNews) -> bool: return e.kind == BattleNews.END)
 	assert_eq(ends.map(func(e: BattleNews.Over) -> Array: return [e.why, e.winner]), [[BattleSystem.NO_FOOD, ""]])
 	assert_eq(_told_off().map(func(e: SiegeNews.StormOff) -> bool: return e.fought), [true])

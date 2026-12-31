@@ -18,13 +18,13 @@ func test_add_gives_ids_and_starts_unread() -> void:
 	var s := SuiteData.campaign(repo, 7)
 	assert_eq(MissiveLog.add(repo, s, _m("credible", 3)), 1)
 	assert_eq(MissiveLog.add(repo, s, _m("rumour", 4)), 2)
-	assert_eq(MissiveLog.unread(s), 2)
+	assert_eq(MissiveLog._unread(s), 2)
 	var one := MissiveLog.find(s, 1)
 	assert_eq(one.column, "credible")
 	assert_eq(one.subject.at.x, 10, "pack px are whole")
 	assert_eq(one.subject.at.y, 21)
 	MissiveLog.mark_read(s, 1)
-	assert_eq(MissiveLog.unread(s), 1)
+	assert_eq(MissiveLog._unread(s), 1)
 
 
 ## The newest that the king has not opened, whatever its column; a receipt only when there is nothing else.

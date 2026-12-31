@@ -8,7 +8,7 @@ extends RefCounted
 ## The reeve writes once the first work has gone on for `works_letter_days`, if there are
 ## still more days to run than the masons can be hurried by.
 static func settle_works(repo: DataRepository, state: GameState) -> void:
-	if state.works_told:
+	if state.letters.works_told:
 		return
 	var works := StoryWorks.site(repo, state)
 	if works.building == "" or works.stands:
@@ -17,8 +17,8 @@ static func settle_works(repo: DataRepository, state: GameState) -> void:
 		func(w: ManorWork) -> bool: return w.building == works.building)[0] as ManorWork
 	if state.absolute_day() < begun.start + int(repo.bal("works_letter_days")):
 		return
-	state.works_told = true
-	if ManorBuildings.work_days_left(repo, state, works.cell, works.building) > int(repo.bal("manor_rush_days_per_click")):
+	state.letters.tell_of_works()
+	if Artisans.work_days_left(repo, state, works.cell, works.building) > int(repo.bal("manor_rush_days_per_click")):
 		MissiveLog.add(repo, state, __of_the_works(repo, state, works))
 
 
@@ -30,7 +30,7 @@ static func settle_month(repo: DataRepository, state: GameState, closed: int) ->
 
 static func __of_the_works(repo: DataRepository, state: GameState, works: StoryWorks.Site) -> Missive:
 	var days := int(repo.bal("manor_rush_days_per_click"))
-	var said := {"building": works.building, "days": ManorBuildings.work_days_left(repo, state, works.cell, works.building),
+	var said := {"building": works.building, "days": Artisans.work_days_left(repo, state, works.cell, works.building),
 		"sooner": days}
 	var hurry := OrderOffer.make("MANOR_RUSH", {"manor": MapManors.code_of(repo, works.cell), "building": works.building, "days": days},
 		Msg.make("card.order.hurry", {"building_upper": works.building, "gold": days * int(repo.bal("build_rush_gold_per_day"))}))
@@ -61,7 +61,7 @@ static func __horse_fair_town(repo: DataRepository, state: GameState) -> String:
 		return ""
 	var march: Array = repo.commands.get("western", [])
 	var town := repo.provinces[march[0]].capital_burg if not march.is_empty() else ""
-	if town == "" or not ArmySeats.holds(repo, state, repo.resolve_realm("player_realm"), town) or state.council.get("marshal", "") == "" or TownWalls.works_of(repo, state, town) != "town":
+	if town == "" or not ArmySeats.holds(repo, state, repo.resolve_realm("player_realm"), town) or state.people.council.get("marshal", "") == "" or TownWalls.works_of(repo, state, town) != "town":
 		return ""
 	return town
 
@@ -71,14 +71,14 @@ static func __horse_fair_town(repo: DataRepository, state: GameState) -> String:
 static func horse_fair_days(repo: DataRepository, state: GameState, arm: String) -> int:
 	var town := __horse_fair_town(repo, state)
 	var code := StoryWorks.nearest(repo, state, arm) if town != "" else ""
-	return 0 if code == "" else MarchForecast.arrival_days(repo, state, code,
-		MapCoords.metres_to_pack(repo, MapManors.town_point_m(repo, town)))
+	return 0 if code == "" else maxi(0, MarchForecast.arrival_days(repo, state, code,
+		MapCoords.metres_to_pack(repo, MapManors.town_point_m(repo, town))))
 
 
 static func __account(repo: DataRepository, state: GameState) -> Missive:
 	var facts: Array[Missive.Fact] = [
-		__line("own", {"gold": __brought(state, "lord_gold"), "goods": __brought(state, "lord_civil")}),
-		__line("crown", {"gold": __brought(state, "treasury"), "goods": __brought(state, "grain")})]
+		__line("own", {"gold": Msg.num(__brought(state, "lord_gold")), "goods_as_civil_carts": __brought(state, "lord_civil")}),
+		__line("crown", {"gold": Msg.num(__brought(state, "treasury")), "goods_as_civil_carts": __brought(state, "grain")})]
 	var spent := __ordered(state, "treasury") + __ordered(state, "lord_gold")
 	if spent > 0:
 		facts.append(__line("orders", {"gold": Msg.num(spent)}))
@@ -87,7 +87,8 @@ static func __account(repo: DataRepository, state: GameState) -> Missive:
 		var bare := StateTx.trial(state)
 		bare.land.pull_down(works.cell, works.building)
 		facts.append(__line("works", {"manor": works.cell, "building": works.building,
-			"goods": Msg.num(__goods_of(repo, state, works.cell)), "without": Msg.num(__goods_of(repo, bare, works.cell))}))
+			"goods_as_civil_carts": __goods_of(repo, state, works.cell),
+			"without_as_civil_carts": __goods_of(repo, bare, works.cell)}))
 	facts.append(__line("next", {}))
 	return Missive.new(MissiveLog.FIRST_ACCOUNT, "truth", state.absolute_day(), MapManors.home_target(repo, state),
 		Msg.make("letter.title.first_account"), facts)
@@ -99,8 +100,8 @@ static func __line(what: String, said: Dictionary) -> Missive.Fact:
 
 
 ## What the month itself brought the purse, the king's own orders apart.
-static func __brought(state: GameState, purse: String) -> Variant:
-	return Msg.num(roundi(state.realm.purse_month[purse].gained()) if state.realm.purse_month.has(purse) else 0)
+static func __brought(state: GameState, purse: String) -> int:
+	return roundi(state.realm.purse_month[purse].gained()) if state.realm.purse_month.has(purse) else 0
 
 
 ## The gold the king's own orders took from the purse, net.

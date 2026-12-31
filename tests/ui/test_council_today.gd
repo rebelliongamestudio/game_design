@@ -19,10 +19,10 @@ func _tenth_month(gold: float, grain: float) -> void:
 		s.court.close_debate()
 		s.court.close_event()
 		s.court.event_state_to_write().take(EventState.new(), EventState.new().row_keys())
-		s.metrics["treasury"] = gold
-		s.metrics["grain"] = grain
-		s.metrics["unrest"] = 5.0
-		s.metrics["peasant_contentment"] = 70.0)
+		s.realm.treasury = gold
+		s.realm.grain = grain
+		s.realm.unrest = 5.0
+		s.realm.peasant_contentment = 70.0)
 	session.run(&"next_tick")
 	assert_eq(session.kernel.state.tick, 10)
 	session.fixture(func(s: GameState) -> void:
@@ -38,7 +38,7 @@ func _harvest(event: String) -> void:
 
 func _beat_of(seat: String) -> ConversationBeats.OfMinister:
 	for beat in ConversationBeats.build(session.kernel.current_report, session.kernel):
-		if beat is ConversationBeats.OfMinister and beat.portrait_id == String(session.kernel.state.council[seat]):
+		if beat is ConversationBeats.OfMinister and beat.portrait_id == String(session.kernel.state.people.council[seat]):
 			return beat
 	return null
 
@@ -60,7 +60,7 @@ func _codes(seat: String) -> Array:
 
 
 func _figure(line: Variant, param: String) -> int:
-	return int(String(line["params"][param]).replace(",", ""))
+	return int(str(line["params"][param]).replace(",", ""))
 
 
 func test_a_harvest_that_fills_the_stores_quiets_the_council() -> void:
@@ -69,7 +69,7 @@ func test_a_harvest_that_fills_the_stores_quiets_the_council() -> void:
 	assert_true("LAW_SET:grain_ration:ration" in _codes("steward"))
 	assert_true("GOODS_BUY:civil" in _codes("chancellor"))
 	_harvest("c0_11h")
-	assert_gt(session.kernel.state.metrics["grain"], 38000.0, "the harvest is in the stores")
+	assert_gt(session.kernel.state.realm.grain, 38000.0, "the harvest is in the stores")
 	assert_null(_said("steward", "concern_grain_bond"), "the month's end carries them past the bond's line")
 	assert_false("LAW_SET:grain_ration:ration" in _codes("steward"), "nobody asks to ration them")
 	assert_false("GOODS_BUY:civil" in _codes("chancellor"), "nor to buy more")
@@ -78,14 +78,14 @@ func test_a_harvest_that_fills_the_stores_quiets_the_council() -> void:
 
 func test_a_thin_harvest_is_counted_in_what_the_steward_says() -> void:
 	_tenth_month(GOLD, GRAIN)
-	var before := _figure(_said("steward", "concern_grain_bond"), "value")
-	var grain: float = session.kernel.state.metrics["grain"]
+	var before := _figure(_said("steward", "concern_grain_bond"), "value_as_civil_carts")
+	var grain: float = session.kernel.state.realm.grain
 	_harvest("c0_11t")
 	assert_null(_said("steward", "concern_grain_bond"), "the harvest is no longer to come")
 	var said: Variant = _said("steward", "concern_grain_bond_counted")
 	assert_not_null(said, "still short, with the harvest in")
 	if said != null:
-		assert_almost_eq(_figure(said, "value"), before + int(session.kernel.state.metrics["grain"] - grain), 1)
+		assert_almost_eq(_figure(said, "value_as_civil_carts"), before + int(session.kernel.state.realm.grain - grain), 1)
 
 
 ## The purchase is offered with what it leaves of the bond's gold: the Steward's own figure less
@@ -117,8 +117,9 @@ func test_a_purchase_is_called_dear_and_says_what_the_stores_still_want() -> voi
 	var tradeoff: Dictionary = pitch["params"]["tradeoff"]
 	var stores: Dictionary = tradeoff["params"]["what"]
 	assert_eq(stores["key"], "order.tradeoff.stores_short_bond")
-	assert_eq(_figure(stores, "stores_line"), _figure(steward, "line"), "the line the Steward weighs them by")
-	assert_eq(_figure(stores, "short"), _figure(steward, "line") - _figure(steward, "value") - _figure(tradeoff, "goods"))
+	assert_eq(_figure(stores, "stores_line_as_civil_carts"), _figure(steward, "line_as_civil_carts"), "the line the Steward weighs them by")
+	assert_eq(_figure(stores, "short_as_civil_cost"),
+			_figure(steward, "line_as_civil_carts") - _figure(steward, "value_as_civil_carts") - _figure(tradeoff, "goods_as_civil_carts"))
 
 
 ## In the lean first month the line is another, and the granary is offered for its own price and what it brings.
@@ -132,8 +133,8 @@ func test_the_first_advice_says_what_it_brings() -> void:
 		said[sug["pitch_key"]] = Words.text(session.kernel.names, sug["tradeoff"])
 	assert_string_contains(said["build_granary"], "it would take 25 days")
 	assert_string_contains(said["build_granary"], "the land there yields 5% more, and at least 50% of a common harvest in a lean year")
-	assert_string_contains(said["build_granary"], "the crown's stores gain 500 more")
-	assert_string_contains(said["buy_grain"], "short of the 12,000 we need")
+	assert_string_contains(said["build_granary"], "the crown's stores gain 25 carts more")
+	assert_string_contains(said["buy_grain"], "short of the 600 carts we need")
 
 
 ## Gold enough for the bond, but not for the bond and the grain.
@@ -162,7 +163,7 @@ func test_a_bond_already_read_sells_no_grain() -> void:
 	var said := _figure(_said("steward", "concern_treasury_bond"), "value")
 	assert_eq(said, int(session.kernel.state.court.event_state.reckoning.figures["treasury"]))
 	assert_false("GOODS_BUY:civil" in _codes("chancellor"))
-	session.fixture(func(s: GameState) -> void: s.metrics["treasury"] += 5000.0)
+	session.fixture(func(s: GameState) -> void: s.realm.treasury += 5000.0)
 	assert_eq(_figure(_said("steward", "concern_treasury_bond"), "value"), said, "gold that came later is not in them")
 
 
@@ -172,7 +173,7 @@ func test_a_loaded_reign_is_told_the_same() -> void:
 	var said: Variant = _beat_of("steward").text
 	var state := SuiteData.reloaded(session.kernel.state)
 	for beat in ConversationBeats.build(state.month_report, session.kernel):
-		if beat is ConversationBeats.OfMinister and beat.portrait_id == String(state.council["steward"]):
+		if beat is ConversationBeats.OfMinister and beat.portrait_id == String(state.people.council["steward"]):
 			assert_eq(beat.text, said)
 			return
 	fail_test("the Steward still speaks")

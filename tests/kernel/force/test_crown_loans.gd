@@ -23,7 +23,7 @@ func _tax(family: String) -> int:
 
 ## Harrow's regard without its memory: its voice's opinion.
 func _opinion() -> int:
-	return HouseContract.regard(data, s, "Harrow", -s.houses["Harrow"].memory)
+	return HouseContract.regard(data, s, "Harrow", -s.realm.houses["Harrow"].memory)
 
 func _rich_harrow() -> void:
 	HouseBook.edit_of(s, "Harrow").memory = 100 - _opinion()
@@ -77,13 +77,13 @@ func test_a_house_lends_only_above_its_lend_months_of_income() -> void:
 func test_borrowing_from_a_house_moves_the_gold_and_makes_the_loan() -> void:
 	_rich_harrow()
 	var cell := _manor_worth(400)
-	var treasury := int(s.metrics["treasury"])
-	var purse := s.houses["Harrow"].purse
+	var treasury := int(s.realm.treasury)
+	var purse := s.realm.houses["Harrow"].purse
 	_ok(ActionRequest.make("LOAN_BORROW", {"lender": "Harrow", "gold": 400, "security": {"manor": cell}}))
-	assert_eq(int(s.metrics["treasury"]), treasury + 400 - 2, "the gold, less the letter under the great seal")
-	assert_eq(s.houses["Harrow"].purse, purse - 400)
-	assert_eq(s.loans.size(), 1)
-	var loan := s.loans[0]
+	assert_eq(int(s.realm.treasury), treasury + 400 - 2, "the gold, less the letter under the great seal")
+	assert_eq(s.realm.houses["Harrow"].purse, purse - 400)
+	assert_eq(s.realm.loans.size(), 1)
+	var loan := s.realm.loans[0]
 	assert_eq(loan.repay, 440)
 	assert_eq(loan.due_tick, s.tick + 12)
 	assert_eq(loan.to, "Harrow")
@@ -106,7 +106,7 @@ func test_a_security_worth_less_than_the_sum_is_refused() -> void:
 	_rich_harrow()
 	var cell := _manor_worth(100)
 	var worth := CrownLoans.security_worth(data, s, CrownLoan.Security.of_manor(cell))
-	HouseBook.edit_of(s, "Harrow").purse = s.houses["Harrow"].purse + worth
+	HouseBook.edit_of(s, "Harrow").purse = s.realm.houses["Harrow"].purse + worth
 	var why := __borrow_refused("Harrow", worth + 1, {"manor": cell})
 	assert_eq(String(why["key"]), "order.refused.security_short")
 	assert_eq(int(why["params"]["gold"]), worth)
@@ -139,7 +139,7 @@ func test_the_guilds_lend_from_their_stock() -> void:
 	var why := __borrow_refused("guilds", stock - first + 1, {"manor": cell})
 	assert_eq(String(why["key"]), "order.refused.lender_short")
 	assert_eq(int(why["params"]["gold"]), stock - first)
-	s.loans[0].sum = stock
+	s.realm.loans[0].sum = stock
 	assert_eq(String(__borrow_refused("guilds", 0, {})["key"]), "order.refused.lender_empty", "nothing left to lend")
 	assert_eq(Msg.key_of(RealmCards.borrow_action(data, s, "guilds").label), "card.order.loan_borrow_none")
 
@@ -150,10 +150,10 @@ func test_a_realm_lends_from_its_treasury() -> void:
 	var town := _town()
 	var gold := mini(CrownLoans.security_worth(data, s, CrownLoan.Security.of_tariff(town)), int(theirs))
 	assert_gt(gold, 0)
-	var treasury := int(s.metrics["treasury"])
+	var treasury := int(s.realm.treasury)
 	_ok(ActionRequest.make("LOAN_BORROW", {"lender": "corwyn", "gold": gold, "security": {"tariff": town}}))
 	assert_almost_eq(float(WorldFigures.value_of(data, s, path)), theirs - gold, 0.001)
-	assert_eq(int(s.metrics["treasury"]), treasury + gold - 2)
+	assert_eq(int(s.realm.treasury), treasury + gold - 2)
 	assert_eq(CrownLoans.lender_kind(data, s, "corwyn"), "realm")
 	assert_eq(String(__borrow_refused("corwyn", 1, {"manor": _manor_worth(1)})["key"]),
 		"order.refused.bad_security", "a foreign lender takes a tariff only")
@@ -165,29 +165,29 @@ func test_the_guilds_take_no_manor() -> void:
 func test_repaying_early_pays_the_whole_sum_and_is_remembered() -> void:
 	_rich_harrow()
 	_ok(ActionRequest.make("LOAN_BORROW", {"lender": "Harrow", "gold": 400, "security": {"manor": _manor_worth(400)}}))
-	var id := s.loans[0].id
-	var treasury := int(s.metrics["treasury"])
-	var purse := s.houses["Harrow"].purse
-	var memory := s.houses["Harrow"].memory
+	var id := s.realm.loans[0].id
+	var treasury := int(s.realm.treasury)
+	var purse := s.realm.houses["Harrow"].purse
+	var memory := s.realm.houses["Harrow"].memory
 	_ok(ActionRequest.make("LOAN_REPAY", {"loan": id}))
-	assert_eq(int(s.metrics["treasury"]), treasury - 440)
-	assert_eq(s.houses["Harrow"].purse, purse + 440)
-	assert_eq(s.houses["Harrow"].memory, mini(memory + 10, 100))
-	assert_eq(s.houses["Harrow"].log[-1].reason["key"], "loan.reason.repaid")
-	assert_eq(s.loans, [])
+	assert_eq(int(s.realm.treasury), treasury - 440)
+	assert_eq(s.realm.houses["Harrow"].purse, purse + 440)
+	assert_eq(s.realm.houses["Harrow"].memory, mini(memory + 10, 100))
+	assert_eq(s.realm.houses["Harrow"].log[-1].reason["key"], "loan.reason.repaid")
+	assert_eq(s.realm.loans, [])
 
 func test_repay_is_refused_when_the_treasury_cannot_pay_it_all() -> void:
 	_rich_harrow()
 	_ok(ActionRequest.make("LOAN_BORROW", {"lender": "Harrow", "gold": 400, "security": {"manor": _manor_worth(400)}}))
-	s.metrics["treasury"] = 439.0
-	s.metrics["lord_gold"] = 0.0
-	var why := sys.validate(ActionRequest.make("LOAN_REPAY", {"loan": s.loans[0].id}), s)
+	s.realm.treasury = 439.0
+	s.realm.lord_gold = 0.0
+	var why := sys.validate(ActionRequest.make("LOAN_REPAY", {"loan": s.realm.loans[0].id}), s)
 	assert_eq(String(why["key"]), "order.refused.loan_short")
 	assert_eq(_refused(ActionRequest.make("LOAN_REPAY", {"loan": 999})), "order.refused.no_such_loan")
 
 func test_a_gold_or_months_that_is_not_whole_is_refused() -> void:
 	_rich_harrow()
-	s.metrics["treasury"] = 10000.0
+	s.realm.treasury = 10000.0
 	assert_eq(_refused(ActionRequest.make("LOAN_BORROW", {"lender": "Harrow", "gold": 10.5,
 		"security": {"manor": _manor_worth(100)}})), "order.refused.bad_gold_amount")
 	assert_eq(_refused(ActionRequest.make("REALM_GIFT", {"kingdom": "corwyn", "gold": 10.5})), "order.refused.bad_gold")
@@ -202,8 +202,8 @@ func test_loans_read_back_bit_exact() -> void:
 	_ok(ActionRequest.make("LOAN_BORROW", {"lender": "guilds", "gold": 10, "security": {"tariff": _town()}}))
 	var d := s.to_dict()
 	var back := SuiteData.load_save(data, d)
-	assert_eq(StateRecord.save_list(back.loans), StateRecord.save_list(s.loans))
-	assert_eq(back.loan_next_id, s.loan_next_id)
+	assert_eq(StateRecord.save_list(back.realm.loans), StateRecord.save_list(s.realm.loans))
+	assert_eq(back.realm.loan_next_id, s.realm.loan_next_id)
 	assert_eq(JSON.stringify(back.to_dict()), JSON.stringify(d))
 
 ## The security a page offers (CrownLoans.default_security): for a house the
@@ -215,12 +215,12 @@ func test_the_default_security_follows_the_lender() -> void:
 	assert_eq(CrownLoans.default_security(data, s, "Harrow", 100), {"manor": manor})
 	var town := CrownLoans.default_security(data, s, CrownLoans.GUILDS, 1)
 	assert_true(town.has("tariff"), "the guilds take a tariff: %s" % str(town))
-	var realm := String(s.realms.keys()[0])
+	var realm := String(s.realm.realms.keys()[0])
 	assert_eq(CrownLoans.default_security(data, s, realm, 1), town, "a realm likewise")
 	assert_eq(CrownLoans.default_security(data, s, CrownLoans.GUILDS, 1000000000), {})
 	var held := CrownLoan.new()
 	held.security = CrownLoan.Security.of_manor(manor)
-	s.loans.append(held)
+	s.realm.loans.append(held)
 	assert_ne(CrownLoans.default_security(data, s, "Harrow", 100), {"manor": manor}, "one security backs one loan")
 
 ## The securities a page offers follow the land as it stands: a town whose

@@ -22,6 +22,7 @@ extends GameShell
 
 var _pause_status: Label
 var __dev_tools: DevTools
+var __dev_numbers: DevNumbersPanel
 var _pause_said := Msg.ok()
 ## The pause menu's row for the council's help. No setting of the player's file: it belongs to the
 ## reign and is saved with it (CourtData.council_phase_kept).
@@ -40,6 +41,9 @@ func _exit_tree() -> void:
 	if reign_screen() != null and reign_screen().map3d_view() != null:
 		reign_screen().map3d_view().release_world()
 	Map3DWorldCache.clear()
+	if session != null:   # one handed in is not left held by a page that goes with this root
+		session.clock.set_speed(0)
+		session.clock.release(PAGE)
 	# a session handed in outlives this root, its share does not
 	if session != null and session.frame_share != null and session.frame_share.get_parent() == self:
 		session.frame_share = null
@@ -137,7 +141,7 @@ func __show_title() -> void:
 # Four ways a reign replaces whatever ran before, each a public entry:
 #   begin_new_reign       the title's Take the Throne
 #   continue_saved_reign  the title's Continue the Chronicle
-#   load_saved_reign      the pause menu's Load Game, and the lost reign's end card
+#   load_saved_reign      a save chosen in the list, from the pause menu's Load Game or the lost reign's end card
 #   restart_reign         the pause menu's Restart / the end card (back to the title)
 # The title's two are guarded: one entry per launch black, and a click in the
 # launch's first frames waits for the overlays. The three that open a reign
@@ -196,6 +200,7 @@ func begin_new_reign() -> void:
 	# The reign and its opening month go in one step: the month runs only on a
 	# reign that started (the kernel's next_tick does nothing without one).
 	var started := {}
+	__stands_in = ""
 	session.send(&"start_campaign", [int(LookTables.number("ui_title_seed"))], func(r: Kernel.Result) -> void: started["result"] = r)
 	await session.ask(&"next_tick")   # the opening month
 	if started["result"] != Kernel.Result.OK:
@@ -212,9 +217,10 @@ func begin_new_reign() -> void:
 	__entering = false
 	__lay_reign(OpeningNarration.beats(session.kernel.data))
 
-## Continue the Chronicle: the save is read first (a missing one says so and
+## Continue the Chronicle, with the save written last: it is read first (a missing one says so and
 ## the title stays), then the title leaves exactly as Take the Throne does —
-## the sweep to the loaded reign's home, the map laid on the table.
+## the sweep to the loaded reign's home, the map laid on the table. Where the last one cannot be read,
+## the one before it is tried, and the news say so.
 ## A save of another pack swaps the world under the title, so
 ## that one goes straight in. An event still pending opens or waits as it does in play.
 func continue_saved_reign() -> void:
@@ -223,33 +229,54 @@ func continue_saved_reign() -> void:
 		return
 	__entering = false
 	var pack := session.kernel.data.map_id
-	var loaded: Kernel.Result = await session.ask(&"load_campaign", [session.save_path])
-	if loaded != Kernel.Result.OK:
+	var saves := session.saves.heads()
+	var to_try := saves.filter(func(head: SaveHead) -> bool: return head.is_readable())
+	if to_try.is_empty():
+		to_try = saves.slice(0, 1)   # it says why
+	var on: SaveHead = null
+	var why := CampaignMessages.message(Kernel.Result.NO_SAVE, "")
+	for head: SaveHead in to_try:
+		var refused: Dictionary = await __load(head.path)
+		if Msg.is_ok(refused):
+			on = head
+			break
+		if head == to_try[0]:
+			why = refused
+	if on == null:
 		if current_screen is MainMenu:
-			(current_screen as MainMenu).show_load_failed(CampaignMessages.message(loaded, session.kernel.last_error_detail))
+			(current_screen as MainMenu).show_load_failed(why)
 		return
 	__reign_replaced()
+	if on != saves[0]:
+		session.publish_news(Msg.make("ui.saves.went_on_with_earlier", {"when": on.written()}))
 	var menu := current_screen as MainMenu
 	if menu != null and session.kernel.data.map_id == pack and menu.leave(__lay_reign, session.kernel.state):
 		return
 	__lay_reign()
 
-## Load Game from the pause menu or from the end of a lost reign: the court reconvenes on the loaded state,
+## A save chosen in the list (open_saves_to_load): the court reconvenes on the loaded state,
 ## suggestions returning next tick; an event still pending opens or waits as it does in play.
-func load_saved_reign() -> void:
-	var loaded: Kernel.Result = await session.ask(&"load_campaign", [session.save_path])
-	if loaded != Kernel.Result.OK:
-		var why := CampaignMessages.message(loaded, session.kernel.last_error_detail)
+func load_saved_reign(path: String) -> void:
+	var why: Dictionary = await __load(path)
+	if not Msg.is_ok(why):
 		__say_in_pause(why)
 		cards.say(why)
 		return
 	__reign_replaced()
 	__lay_reign()
 
+## Reads the save at `path` into the kernel; why it would not, Msg.ok() where it did.
+func __load(path: String) -> Dictionary:
+	var loaded: Kernel.Result = await session.ask(&"load_campaign", [path])
+	if loaded == Kernel.Result.OK:
+		__stands_in = path
+	return CampaignMessages.message(loaded, session.kernel.last_error_detail)
+
 ## Restart: back to the title with a clean campaign and LLM seam.
 func restart_reign() -> void:
 	reports.reset()
 	_pause_menu.visible = false
+	__stands_in = ""
 	session.send(&"restart")
 	_switch_to(State.MENU)
 
@@ -316,9 +343,8 @@ func _build_pause_menu() -> void:
 	_pause_menu = load("res://scenes/screens/pause_menu.tscn").instantiate()
 	var col := _pause_menu.get_node("Panel/Col")
 	(col.get_node("Resume") as Button).pressed.connect(toggle_pause_menu)
-	(col.get_node("SaveGame") as Button).pressed.connect(_on_menu_save)
-	var load_row := col.get_node("LoadGame") as Button
-	load_row.pressed.connect(__press_to_load.bind(load_row))
+	(col.get_node("SaveGame") as Button).pressed.connect(open_saves_to_save)
+	(col.get_node("LoadGame") as Button).pressed.connect(open_saves_to_load)
 	var restart := col.get_node("Restart") as Button
 	restart.pressed.connect(__press_to_leave.bind(restart, restart_reign))
 	_pause_status = col.get_node("Status")
@@ -328,12 +354,14 @@ func _build_pause_menu() -> void:
 		col.add_child(b)
 		col.move_child(b, col.get_node("KeyNote").get_index())
 	for b: Button in col.find_children("*", "Button", false, false):
-		if b != load_row and b != restart and b != __quit:
+		if b != restart and b != __quit:
 			b.pressed.connect(__ask_no_more)
 	__dev_tools = load("res://scenes/panels/dev_tools.tscn").instantiate()
 	__dev_tools.event_opened.connect(__hear_opened_event)
 	__dev_tools.ran_on.connect(__catch_up)
 	_pause_menu.add_child(__dev_tools)
+	__dev_numbers = load("res://scenes/panels/dev_numbers.tscn").instantiate()
+	_pause_menu.add_child(__dev_numbers)
 	place_overlay(_pause_menu, func(new_state: State) -> void: if new_state == State.MENU: _pause_menu.hide())
 
 ## The event DEV MODE opened, heard at once.
@@ -346,6 +374,7 @@ func __hear_opened_event() -> void:
 func __catch_up() -> void:
 	battles.catch_up()
 	__leave_the_talk()
+	__dev_numbers.refresh()
 
 ## Back to the court from a talk that DEV MODE's orders have overtaken.
 func __leave_the_talk() -> void:
@@ -356,6 +385,10 @@ func __leave_the_talk() -> void:
 ## Test seam.
 func dev_tools() -> DevTools:
 	return __dev_tools
+
+## Test seam.
+func dev_numbers() -> DevNumbersPanel:
+	return __dev_numbers
 
 ## The Graphics page over the title or the pause menu, whose window waits hidden meanwhile
 ## (the menu itself stays open, and the clock with it). Made at its first opening.
@@ -373,9 +406,15 @@ func __show_pause_window(shown: bool) -> void:
 		for part: CanvasItem in [_pause_menu.get_node("Dim"), _pause_menu.get_node("Panel")]:
 			part.visible = shown
 		if shown:
-			__dev_tools.refresh()
+			__refresh_dev_panels()
 		else:
 			__dev_tools.hide()
+			__dev_numbers.hide()
+
+## DEV MODE's two panels, one on each side of the pause menu.
+func __refresh_dev_panels() -> void:
+	__dev_tools.refresh()
+	__dev_numbers.refresh()
 
 ## The music starts once the overlays stand. It draws nothing and lies below everything, so the
 ## pause menu stays topmost.
@@ -404,7 +443,7 @@ func __on_setting_changed(kind: String) -> void:
 			if session.kernel.state != null:
 				session.redraw()
 			if _pause_menu != null and _pause_menu.visible:
-				__dev_tools.refresh()
+				__refresh_dev_panels()
 		"quality":
 			# worn at once by the showing 3D map and the war room
 			if reign_screen() != null:
@@ -461,8 +500,8 @@ func quit_button() -> Button:
 
 # --- Leaving a reign ----------------------------------------------------------
 # A reign that holds what its save does not is ended only by a second press on the
-# same row: Load Game, Restart, Quit to Desktop, or the window's own close. The
-# first press says so.
+# same row: Restart, Quit to Desktop, or the window's own close. The first press
+# says so. A load asks in the list of saves, in the row that is chosen (SavesPage).
 
 ## Ends the program. A test puts its own here.
 var quit_now: Callable = func() -> void: get_tree().quit()
@@ -476,21 +515,14 @@ var __asked_line := Msg.ok()
 func __quit_game() -> void:
 	tools.leave_war_room(quit_now)
 
-## Whether leaving now would lose what can still be saved (a lost reign cannot).
+## Whether leaving now would lose what can still be saved (a lost reign cannot): it holds what its save does not, or
+## that save has been deleted since.
 func __would_lose() -> bool:
-	return state != State.MENU and session.kernel.unsaved and not session.kernel.court.is_crown_lost()
+	var deleted := __stands_in != "" and not FileAccess.file_exists(__stands_in)
+	return state != State.MENU and (session.kernel.unsaved or deleted) and not session.kernel.court.is_crown_lost()
 
-## The pause menu's Load Game. With no save there is nothing to ask about: the load says why.
-## The line is its own: there is one save, and Save Game would overwrite what is to be loaded.
-func __press_to_load(button: Button) -> void:
-	if FileAccess.file_exists(session.save_path):
-		__press_to_leave(button, load_saved_reign, "ui.menu.unsaved_load")
-		return
-	__ask_no_more()
-	load_saved_reign()
-
-## A press on `button`, which ends the reign by `leave`; `line` is what the first press says.
-func __press_to_leave(button: Button, leave: Callable, line := "ui.menu.unsaved") -> void:
+## A press on `button`, which ends the reign by `leave`; the first press says what would be lost.
+func __press_to_leave(button: Button, leave: Callable) -> void:
 	var asked := __asked == button
 	__ask_no_more()
 	if asked or not __would_lose():
@@ -499,7 +531,7 @@ func __press_to_leave(button: Button, leave: Callable, line := "ui.menu.unsaved"
 	__asked = button
 	__asked_words = button.text
 	button.text = Words.say(null, "ui.dossier.press_again", {"order": __asked_words})
-	__asked_line = Msg.make(line)
+	__asked_line = Msg.make("ui.menu.unsaved")
 	__say_in_pause(__asked_line)
 
 ## Takes the question back: another row is pressed, or the menu shuts or opens.
@@ -521,6 +553,8 @@ func __close_asked() -> void:
 		toggle_pause_menu()
 	if _graphics_page != null and _graphics_page.visible:
 		_graphics_page.close()
+	if _saves_page != null:
+		_saves_page.close()
 	__press_to_leave(__quit, __quit_game)
 
 func toggle_pause_menu() -> void:
@@ -532,7 +566,7 @@ func toggle_pause_menu() -> void:
 	__offer_save()
 	(_pause_menu.get_node("Panel/Col/KeyNote") as Label).visible = not session.has_model()
 	_pause_menu.visible = not _pause_menu.visible
-	__dev_tools.refresh()
+	__refresh_dev_panels()
 
 
 ## The council proposes orders for ever, or only in its first year.
@@ -553,16 +587,67 @@ func __word_council_help() -> void:
 			else "ui.settings.council_help_always")
 
 
-## A lost reign is not saved: it would take the place of the one saved reign the player can go back to.
+## A lost reign is not saved: there is nothing in it to go on with.
 func __offer_save() -> void:
 	(_pause_menu.get_node("Panel/Col/SaveGame") as Button).visible = not session.kernel.court.is_crown_lost()
 
 
-func _on_menu_save() -> void:
+# --- The saves -----------------------------------------------------------------
+# One page (SavesPage) over the pause menu, whose window waits hidden meanwhile, or over the card that ends a reign.
+# The page signals; the files are SavedReigns' (session.saves), the reign in them the kernel's.
+
+## The save that the reign was written to or read from last; "" for a new one.
+var __stands_in := ""
+
+func open_saves_to_save() -> void:
 	if session.kernel.state == null:
 		__say_in_pause(Msg.make("ui.menu.nothing_to_save"))
 		return
-	__say_in_pause(Msg.make("ui.menu.saved") if session.save_campaign(session.save_path) else Msg.make("ui.menu.save_failed"))
+	__lay_saves_page()
+	_saves_page.open_to_save(session.saves.all())
+
+
+func open_saves_to_load() -> void:
+	__lay_saves_page()
+	_saves_page.open_to_load(session.saves.all(), __would_lose())
+
+
+func __lay_saves_page() -> void:
+	if _saves_page == null:
+		_saves_page = new_overlay("res://scenes/screens/saves_page.tscn", "SavesPage") as SavesPage
+		_saves_page.save_asked.connect(func(given_name: String) -> void: __save_reign(session.saves.new_path(), given_name))
+		_saves_page.save_over_asked.connect(func(head: SaveHead) -> void: __save_reign(head.path, head.given_name))
+		_saves_page.load_asked.connect(__load_chosen)
+		_saves_page.rename_asked.connect(session.saves.rename)
+		_saves_page.delete_asked.connect(__delete_save)
+		_saves_page.closed.connect(__show_pause_window.bind(true))
+		place_overlay(_saves_page, func(_new_state: State) -> void: _saves_page.close())
+		cards.step_under(_saves_page)
+	__say_in_pause(Msg.ok())
+	__show_pause_window(false)
+	raise_from(_saves_page)
+
+
+## The reign as it stands into the save at `path`, with what the list shows of it; the pause menu says how it went.
+func __save_reign(path: String, given_name: String) -> void:
+	_saves_page.close()
+	var written: bool = await session.ask(&"save_campaign", [path, session.clock.resume_speed])
+	if written:
+		__stands_in = path
+		var map := reign_screen().map3d_view() if reign_screen() != null else null
+		session.saves.describe(path, given_name, session.kernel.land.crown(),
+			map.picture(SavedReigns.PICTURE_SIZE) if map != null else null)
+	__say_in_pause(Msg.make("ui.menu.saved" if written else "ui.menu.save_failed"))
+
+
+func __load_chosen(head: SaveHead) -> void:
+	_saves_page.close()
+	load_saved_reign(head.path)
+
+
+func __delete_save(head: SaveHead) -> void:
+	session.saves.delete(head)
+	_saves_page.show_saves(session.saves.all(), __would_lose())
 
 
 ## The pause menu's status line: `said`, worded again when the language changes.

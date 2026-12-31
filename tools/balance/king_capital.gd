@@ -42,8 +42,8 @@ func kept() -> Array:
 func orders(state: GameState, able: Array) -> Array:
 	__let_go(state)
 	var out: Array = []
-	if CapitalGuard.warned_of(__repo, state) != "" or state.revolt != null and state.revolt.is_open() \
-			and CapitalGuard.stands_empty(__repo, state):
+	if CapitalGuard._warned_of(__repo, state) != "" or state.realm.revolt != null and state.realm.revolt.is_open() \
+			and CapitalGuard._stands_empty(__repo, state):
 		__wants_guard = true
 	if __wants_guard and __guard == "":
 		for code: String in __soonest(state, able).slice(0, 1):
@@ -82,12 +82,12 @@ func __let_go(state: GameState) -> void:
 
 ## Whether `letter` says that the rebels march toward the capital, seen from where it tells of them.
 func __leads_to_the_capital(state: GameState, letter: Missive) -> bool:
-	if letter.kind != "host_news" or state.revolt == null:
+	if letter.kind != "host_news" or state.realm.revolt == null:
 		return false
 	var there := Burg.px_of(__repo, __town)
 	var to := int(MapCoords.compass_words(MapCoords.facing_deg(there - Vector2(letter.subject.at)))["params"]["bearing"])
 	return letter.facts.any(func(fact: Missive.Fact) -> bool:
-		if fact.key != WAY + state.revolt.host or not fact.told()["params"].has("compass"):
+		if fact.key != WAY + state.realm.revolt.host or not fact.told()["params"].has("compass"):
 			return false
 		var way := int(fact.told()["params"]["compass"]["params"]["bearing"])
 		return absi(posmod(way - to + 180, 360) - 180) <= POINT)
@@ -98,7 +98,7 @@ func __soonest(state: GameState, able: Array) -> Array:
 	var days := {}
 	for code: String in able:
 		var here := ArmyGround.garrison_town(__repo, state, code) == __town
-		if ArmyTasks.besieging(state, code) == "" and not code in kept() and (here or __days(state, code) > 0):
+		if ArmyTasks._besieging(state, code) == "" and not code in kept() and (here or __days(state, code) > 0):
 			days[code] = 0 if here else __days(state, code)
 	var out := days.keys()
 	out.sort_custom(func(a: String, b: String) -> bool: return days[a] < days[b] if days[a] != days[b] else a < b)

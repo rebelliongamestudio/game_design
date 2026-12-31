@@ -19,7 +19,7 @@ func before_each() -> void:
 	town = TownStores.realm_towns(repo, s)[0]
 
 func _flow() -> void:
-	s.march.set_line(code, SupplyLines.new_record(town, 1200, 1))
+	s.march.set_line(code, SupplyLines._new_record(town, 1200, 1))
 	s.march.line_to_write(code).state = SupplyLines.FLOWING
 
 func _run(link_id: String, id: String) -> Array[LedgerLink.Reading]:
@@ -51,7 +51,7 @@ func test_the_link_types_are_the_new_chain() -> void:
 	assert_false(live.has("supplies_in"))
 
 func test_the_regiment_card_names_the_supply_point() -> void:
-	s.march.set_line(code, SupplyLines.new_record(town, 800, 1))
+	s.march.set_line(code, SupplyLines._new_record(town, 800, 1))
 	s.march.line_to_write(code).state = SupplyLines.FLOWING
 	var stat := MapRegiments.army_card(repo, code, s).stat("army_supply_line")
 	assert_true(Words.text(NameAnswers.of(repo, s), stat.tooltip).contains(repo.burgs[town].label))
@@ -101,7 +101,7 @@ func test_stocks_runs_manor_to_town() -> void:
 func test_sells_to_reads_the_month_counters() -> void:
 	_flow()
 	var fam := ""
-	for c: Character in s.characters.values():
+	for c: Character in s.people.characters.values():
 		if c.family_name != "":
 			fam = c.family_name
 			break
@@ -126,7 +126,7 @@ func test_the_town_card_shows_its_stores() -> void:
 	assert_eq(Words.text(NameAnswers.of(repo, s), card.fact("supply_lines").text), "1 from here")
 
 func _a_family() -> String:
-	for c: Character in s.characters.values():
+	for c: Character in s.people.characters.values():
 		if c.family_name != "":
 			return c.family_name
 	return ""

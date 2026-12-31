@@ -9,7 +9,7 @@ func refusal(_fee: float) -> Dictionary:
 
 
 func carry_out() -> void:
-	var person: Character = state.characters[request.target]
+	var person := Character.edit_of(state, request.target)
 	var gain := int(data.bal("reward_opinion"))
 	if "vain" in person.traits:
 		gain += int(data.bal("reward_opinion_vain_bonus"))

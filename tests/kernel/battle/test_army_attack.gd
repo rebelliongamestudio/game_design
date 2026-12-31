@@ -23,7 +23,7 @@ func before_each() -> void:
 	s = SuiteData.summoned(repo, SuiteData.campaign(repo, 61042))
 	s.tick = 1
 	s.day = 10
-	s.battles.clear()
+	Battle.take_off(s, Battle.ids(s))
 	SuiteData.clear_hosts(s)
 	var land := Play.land_regiments(repo)
 	code = String(land[0])
@@ -129,7 +129,7 @@ func test_it_ends_with_the_foe() -> void:
 ## The home of a garrison driven out of a town is that of the host that left it.
 func test_it_ends_when_he_is_home() -> void:
 	var host := repo.raid_hosts[0].host_code
-	var garrison := EnemyGarrison.key_of(host, "castleton")
+	var garrison := EnemyGarrison._key_of(host, "castleton")
 	EnemyAi.raise(s, host, EnemyHost.from_dict({"mode": EnemyHost.MODE_RETREAT}))
 	EnemyAi.raise(s, garrison, EnemyHost.from_dict({"parent": host, "mode": EnemyHost.MODE_RETREAT}))
 	var there := Units.at_m(repo, s, foe)

@@ -2,17 +2,22 @@ class_name MarchForecast
 extends RefCounted
 ## When a column will be somewhere: a march walked ahead day by day as ArmyMarch walks it, and with the
 ## courier's ride before it, the day it stands where it is sent. Nothing is written.
+##
+## A march with no end to tell is NEVER and no number of days: its battle holds the unit, or the walk does not
+## get there (army_march_days_cap). `never_word` and `never_why` say which.
+
+const NEVER := -1
 
 
 ## Whole days for a regiment to march from `from` to `to` (pack px) through
 ## `waypoints` (pack px, along the curve it would walk) starting on
 ## `start_day` (today when -1) under the load `carry` (days; -1 its own):
 ## the march walked day by day exactly as march_day will walk it
-## (ArmyMarch.march_one), each day on the ground and in the weather where the column
+## (ArmyMarch._march_one), each day on the ground and in the weather where the column
 ## then stands — the weather is a seeded function of the day, so the figure
 ## is the day it will arrive, unless it meets a foe or a friend on the march.
 ## A regiment of the crown goes round its own side's camps (MarchGround.camps_beside). 0 for a regiment that cannot move. `max_days` >= 0
-## stops the walk there (the figure is then min(the true days, max_days)): a
+## stops the walk there (the figure is then min(the true days, max_days), never NEVER): a
 ## caller that only needs to know "more than N" (EnemyAi's supply reach) walks
 ## N + 1 days, never army_march_days_cap. `way`, when given, is filled with where
 ## each day of the walk ends (whole metres).
@@ -25,8 +30,8 @@ static func march_days_between(repo: DataRepository, state: GameState, code: Str
 	var b := MapCoords.pack_to_metres(repo, to)
 	if a == b and waypoints.is_empty():
 		return 0
-	if not Units.may_withdraw(state, code):
-		return __days_cap(repo, max_days)   # its battle keeps it: no day of the walk moves it
+	if not Battle.may_withdraw(state, code):
+		return __endless(max_days)   # its battle keeps it: no day of the walk moves it
 	var entry := Regiment.from_dict({"x_m": a.x, "y_m": a.y, "dest_x_m": b.x, "dest_y_m": b.y,
 		"order": ArmySystem.ORDER_MARCH})
 	if carry >= 0:
@@ -69,16 +74,38 @@ static func __days_walking(repo: DataRepository, state: GameState, code: String,
 	var cap := __days_cap(repo, max_days)
 	var ground: MarchGround = MarchGround.camps_beside(repo, state, code) if state != null and state.regiments.has(code) else null
 	for n in range(1, cap + 1):
-		var walked := ArmyMarch.march_one(repo, state, code, entry, day + n - 1, ground)
+		var walked := ArmyMarch._march_one(repo, state, code, entry, day + n - 1, ground)
 		way.append(entry.at())
 		if walked.arrived:
 			return n
 		if walked.held:
 			# ponytail: nothing in a forecast ends the battle, so a held column never
-			# arrives — the cap at once, not cap days of rigid steps (minutes of
+			# arrives: said at once, not after cap days of rigid steps (minutes of
 			# work while the march confirm waits). A step refused only at today's pace is not retried.
-			return cap
-	return cap
+			break
+	return __endless(max_days)
+
+
+## What a march that does not arrive counts as: NEVER, or `max_days` for a caller that set a limit.
+static func __endless(max_days: int) -> int:
+	return NEVER if max_days < 0 else max_days
+
+
+## In a word or two why one of `codes` is NEVER there, a message.
+static func never_word(state: GameState, codes: Array) -> Dictionary:
+	return Msg.make("army.march.never" if held(state, codes).is_empty() else "army.march.held")
+
+
+## The same in a sentence, with what helps, a message.
+static func never_why(state: GameState, codes: Array) -> Dictionary:
+	var kept := held(state, codes)
+	return Msg.make("army.march.never_why") if kept.is_empty() else Msg.make("army.march.held_why", {
+		"regiments": Msg.list(kept.map(func(code: String) -> Dictionary: return Msg.make("words.regiment", {"regiment": code})))})
+
+
+## Those of `codes` that their battle holds: no march moves them (Battle.may_withdraw).
+static func held(state: GameState, codes: Array) -> Array:
+	return codes.filter(func(code: String) -> bool: return not Battle.may_withdraw(state, code)) if state != null else []
 
 
 ## The most days a forecast counts: army_march_days_cap, or `max_days` (>= 0) if fewer.
@@ -105,8 +132,9 @@ static func arrival_days(repo: DataRepository, state: GameState, code: String, d
 			and not CourierSystem.needs_none(state, code) else 0
 	var from := from_px if from_px.x >= 0.0 else Units.position_of(repo, state, reg)
 	# the march walked over its own ground and weather, from the day it starts
-	return ride + march_days_between(repo, state, code, from, dest_px,
+	var march := march_days_between(repo, state, code, from, dest_px,
 		state.absolute_day() + ride, waypoints, carry, -1, way)
+	return NEVER if march == NEVER else ride + march
 
 
 ## Days until `code` arrives where it was last ordered: a march order still

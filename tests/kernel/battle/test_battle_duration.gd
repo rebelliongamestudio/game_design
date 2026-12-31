@@ -17,85 +17,85 @@ func _battle(attack := true) -> GameState:
 	# 1 + 1 m radii + 100 m edge reach: the initial bodies already touch.
 	for code: String in state.foes:
 		Play.place(repo, state, code, at + Vector2i(102, 0), ArmySystem.ORDER_STANDBY)
-	BattleContacts.detect_contacts(repo, state)
+	BattleContacts._detect_contacts(repo, state)
 	# Isolate duration/morale/retry arithmetic from ranged reach and deployment.
-	for attacker: String in state.battles[0].att.units:
+	for attacker: String in state.battle.battles[0].att.units:
 		var people := ArmySystem.fit_count(repo, state, attacker)
 		for arm: String in repo.arms:
-			Unit.edit_of(state, attacker).set_men(arm, 0)
-		Unit.edit_of(state, attacker).infantry = people
-		Unit.edit_of(state, attacker).organization_arm = "infantry"
-	state.battles[0].att.order = Battle.Order.new("attack" if attack else "hold")
-	state.battles[0].def.order = Battle.Order.new("hold")
+			state.force.unit_to_write(attacker).set_men(arm, 0)
+		state.force.unit_to_write(attacker).infantry = people
+		state.force.unit_to_write(attacker).organization_arm = "infantry"
+	state.battle.battles[0].att.order = Battle.Order.new("attack" if attack else "hold")
+	state.battle.battles[0].def.order = Battle.Order.new("hold")
 	for entry: Regiment in state.regiments.values() + state.foes.values():
 		entry.morale = 80
 		entry.supplies = 10000
-	BattleDeployment.lay_out(repo, state, state.battles[0])
-	BattleDeployment.deploy_day(repo, state, state.battles[0])
+	BattleDeployment._lay_out(repo, state, state.battle.battles[0])
+	BattleDeployment.deploy_day(repo, state, state.battle.battles[0])
 	return state
 
 func test_both_hold_for_three_days_without_rounds_or_rng_but_eat() -> void:
 	var state := _battle(false)
-	var id := state.battles[0].id
+	var id := state.battle.battles[0].id
 	var before := state.rng.to_dict()
-	var code := String(state.battles[0].def.units[0])
+	var code := String(state.battle.battles[0].def.units[0])
 	var food: int = state.regiments[code].supplies
 	for day: int in 3:
-		BattleDay.settle_day(repo, state)
+		BattleDay._settle_day(repo, state)
 		ArmyStores.eat_day(repo, state)
 		state.day += 1
-	assert_eq(state.battles[0].rounds, 0)
-	assert_eq(state.battles[0].id, id)
+	assert_eq(state.battle.battles[0].rounds, 0)
+	assert_eq(state.battle.battles[0].id, id)
 	assert_eq(state.rng.to_dict(), before)
 	assert_lt(state.regiments[code].supplies, food)
-	state.battles[0].att.order = Battle.Order.new("attack")
-	var events := BattleDay.settle_day(repo, state)
-	assert_eq(state.battles[0].rounds, 1)
-	assert_eq(state.battles[0].id, id)
+	state.battle.battles[0].att.order = Battle.Order.new("attack")
+	var events := BattleDay._settle_day(repo, state)
+	assert_eq(state.battle.battles[0].rounds, 1)
+	assert_eq(state.battle.battles[0].id, id)
 	assert_eq(events.filter(func(e: BattleNews) -> bool: return e.kind == "start").size(), 0)
 
 func test_one_saved_rng_draw_per_round_and_same_day_retry_is_inert() -> void:
 	var state := _battle()
 	var expected := Rng.from_dict(state.rng.to_dict())
 	var draw := expected.randi_range(0, 999)
-	var events := BattleDay.settle_day(repo, state)
+	var events := BattleDay._settle_day(repo, state)
 	var fought: BattleNews.Round = events.filter(func(e: BattleNews) -> bool: return e.kind == "round")[0]
 	assert_eq(fought.drawn.roll, draw)
 	assert_eq(state.rng.to_dict(), expected.to_dict())
 	var held := SaveLoad.state_hash(state)
-	BattleDay.settle_day(repo, state)
+	BattleDay._settle_day(repo, state)
 	assert_eq(SaveLoad.state_hash(state), held)
 	var twin := Scenario.roundtrip(state)
 	state.day += 1
 	twin.day += 1
-	assert_eq(StateRecord.save_list(BattleDay.settle_day(repo, twin)), StateRecord.save_list(BattleDay.settle_day(repo, state)))
+	assert_eq(StateRecord.save_list(BattleDay._settle_day(repo, twin)), StateRecord.save_list(BattleDay._settle_day(repo, state)))
 	assert_eq(SaveLoad.state_hash(twin), SaveLoad.state_hash(state))
 
 func test_supply_supported_engagement_continues_beyond_five_days_same_id() -> void:
 	var state := _battle()
 	repo.battle_outcomes[0].attacker_loss_permille = 0
 	repo.battle_outcomes[0].defender_loss_permille = 0
-	var id := state.battles[0].id
+	var id := state.battle.battles[0].id
 	for day: int in 7:
-		BattleDay.settle_day(repo, state)
-		assert_false(state.battles.is_empty(), "no round-count termination")
-		if state.battles.is_empty():
+		BattleDay._settle_day(repo, state)
+		assert_false(state.battle.battles.is_empty(), "no round-count termination")
+		if state.battle.battles.is_empty():
 			return
-		assert_eq(state.battles[0].id, id)
+		assert_eq(state.battle.battles[0].id, id)
 		state.day += 1
-	assert_eq(state.battles[0].rounds, 7)
+	assert_eq(state.battle.battles[0].rounds, 7)
 
 func test_morale_collapse_ends_without_a_round_cap() -> void:
 	var state := _battle()
-	var b: Battle = state.battles[0]
+	var b: Battle = state.battle.battles[0]
 	repo.battle_outcomes[0].attacker_morale = -15
 	repo.battle_outcomes[0].defender_morale = 0
 	Regiment.edit_of(state, String(b.att.units[0])).morale = 70
 	var ended: Array[BattleNews] = []
 	for day: int in 4:
-		ended = BattleDay.settle_day(repo, state)
+		ended = BattleDay._settle_day(repo, state)
 		if day < 3:
-			assert_false(state.battles.is_empty())
+			assert_false(state.battle.battles.is_empty())
 		state.day += 1
 	assert_eq(b.flight.routed_side, "att", "70 -> 55 -> 40 -> 25 -> 10: breaks on day four at threshold20")
 	assert_eq(b.rounds, 4)
@@ -112,15 +112,15 @@ func test_continue_acknowledges_contact_without_issuing_attack() -> void:
 	engine.resolve_decision(state, String(blocked.decision["token"]), "continue")
 	assert_eq(engine.resolve_day(state).status, "complete")
 	assert_eq(Battle.by_id(state, id).rounds, 0)
-	assert_eq(BattleOrders.kind(state.battles[0], "att"), "hold")
+	assert_eq(BattleOrders.kind(state.battle.battles[0], "att"), "hold")
 
 func test_failed_round_reuses_saved_draw_without_charging_attack_twice() -> void:
 	var state := _battle()
-	var battle: Battle = state.battles[0]
+	var battle: Battle = state.battle.battles[0]
 	var code := String(battle.def.units[0])
-	var cohort := String(state.military_rosters[code]["cohort_ids"][0])
-	var origin := String(state.military_cohorts[cohort]["source_population_field"])
-	state.military_cohorts[cohort]["source_population_field"] = "invalid"
+	var cohort := String(state.force.military_rosters[code]["cohort_ids"][0])
+	var origin := String(state.force.military_cohorts[cohort]["source_population_field"])
+	state.force.military_cohorts[cohort]["source_population_field"] = "invalid"
 	var food := Units.record(state, String(battle.att.units[0])).supplies
 	var failed := BattleSystem.step_battle(repo, state, battle.id)
 	assert_eq(failed.status, "error")
@@ -132,8 +132,8 @@ func test_failed_round_reuses_saved_draw_without_charging_attack_twice() -> void
 	assert_eq(state.rng.to_dict(), held)
 	assert_eq(battle.pending_round.to_dict(), pending)
 	var twin := Scenario.roundtrip(state)
-	state.military_cohorts[cohort]["source_population_field"] = origin
-	twin.military_cohorts[cohort]["source_population_field"] = origin
+	state.force.military_cohorts[cohort]["source_population_field"] = origin
+	twin.force.military_cohorts[cohort]["source_population_field"] = origin
 	var twins := BattleSystem.step_battle(repo, twin, battle.id)
 	var step := BattleSystem.step_battle(repo, state, battle.id)
 	assert_eq([twins.status, twins.error, StateRecord.save_list(twins.events)], [step.status, step.error, StateRecord.save_list(step.events)])
@@ -148,9 +148,9 @@ func _force(state: GameState, code: String, heads: int, morale: int, token: Stri
 		assert_true(People.move(repo, state, code, "fit", "released", fit, token + ":release").is_ok())
 	assert_true(People.enlist(repo, state, code, heads, token + ":enlist").is_ok())
 	for arm: String in repo.arms:
-		Unit.edit_of(state, code).set_men(arm, 0)
-	Unit.edit_of(state, code).infantry = heads
-	Unit.edit_of(state, code).organization_arm = "infantry"
+		state.force.unit_to_write(code).set_men(arm, 0)
+	state.force.unit_to_write(code).infantry = heads
+	state.force.unit_to_write(code).organization_arm = "infantry"
 	var entry := Regiment.edit_of(state, code)
 	entry.morale = morale
 	entry.training = 60
@@ -167,7 +167,7 @@ func _benchmark(label: String, size: int, morale: int, reinforce := false) -> Di
 	for row: FightFactor in repo.army_terrain.values():
 		row.attack = 1000
 		row.defend = 1000
-	var battle: Battle = state.battles[0]
+	var battle: Battle = state.battle.battles[0]
 	var id := battle.id
 	var attacker := String(battle.att.units[0])
 	var defender := String(battle.def.units[0])
@@ -175,24 +175,24 @@ func _benchmark(label: String, size: int, morale: int, reinforce := false) -> Di
 	_force(state, attacker, mini(size, cap), morale, label + ":att")
 	_force(state, defender, 1000, morale, label + ":def")
 	var remaining := maxi(0, size - cap)
-	var codes := state.army_roster.keys()
+	var codes := state.force.army_roster.keys()
 	codes.sort()
 	for reserve: String in codes:
 		if remaining == 0: break
-		var row := Unit.edit_of(state, reserve)
-		if reserve in battle.att.units + battle.def.units or row.kingdom_code != state.army_roster[attacker].kingdom_code or row.is_naval: continue
+		var row := state.force.unit_to_write(reserve)
+		if reserve in battle.att.units + battle.def.units or row.kingdom_code != state.force.army_roster[attacker].kingdom_code or row.is_naval: continue
 		state.foes[reserve] = ArmySystem.starting_state(repo, row)
 		var heads := mini(remaining, cap)
 		_force(state, reserve, heads, morale, label + ":att:" + reserve)
 		Play.place(repo, state, reserve, Units.at_m(repo, state, attacker) + Vector2i(-10, 4 * (battle.att.units.size() + 1)), ArmySystem.ORDER_STANDBY)
-		assert_true(BattleContacts.join(repo, state, id, reserve, "att"))
+		assert_true(BattleContacts._join(repo, state, id, reserve, "att"))
 		remaining -= heads
 	assert_eq(remaining, 0, "same total force distributed over existing capped units")
 	var start := state.absolute_day()
 	var raw: Array = []
 	for day: int in 15:
 		if day > 0:
-			ArmyMarch.march_day(repo, state)
+			ArmyMarch._march_day(repo, state)
 		if reinforce and day == 2:
 			# Fresh units on both sides preserve equal numbers; their actual morale outlasts the first pair.
 			for side: String in ["att", "def"]:
@@ -208,26 +208,26 @@ func _benchmark(label: String, size: int, morale: int, reinforce := false) -> Di
 						if code != defender:
 							reserve = code
 				if is_foe:
-					state.foes[reserve] = ArmySystem.starting_state(repo, state.army_roster[reserve])
+					state.foes[reserve] = ArmySystem.starting_state(repo, state.force.army_roster[reserve])
 				_force(state, reserve, 1000, 100, label + ":reserve:" + side)
 				var at := Units.at_m(repo, state, attacker if is_foe else defender)
 				Play.place(repo, state, reserve, at + Vector2i(-10 if is_foe else 10, 4), ArmySystem.ORDER_STANDBY)
-				assert_true(BattleContacts.join(repo, state, id, reserve, side))
-		var events := BattleDay.settle_day(repo, state)
+				assert_true(BattleContacts._join(repo, state, id, reserve, side))
+		var events := BattleDay._settle_day(repo, state)
 		for news in events:
 			if news is BattleNews.Round:
 				var event := news.to_dict()
 				raw.append({"day": state.absolute_day(), "round": event["round"], "losses": event["results"], "costs": event["costs"], "tier": event["tier"]})
-		if state.battles.is_empty():
+		if state.battle.battles.is_empty():
 			var summary := {"case": label, "contact_day": start, "end_day": state.absolute_day(), "days": day + 1,
 				"fought": raw.size(),
 				"food": {"att": state.foes[attacker].supplies, "def": state.regiments[defender].supplies}, "raw": raw}
 			print("P42_DURATION ", JSON.stringify(summary))
 			return summary
-		assert_eq(state.battles[0].id, id)
+		assert_eq(state.battle.battles[0].id, id)
 		ArmyStores.eat_day(repo, state)
 		for code: String in state.foes:
-			ArmyStores.eat_one(repo, state, state.army_roster[code], state.foes[code])
+			ArmyStores.eat_one(repo, state, state.force.army_roster[code], state.foes[code])
 		state.day += 1
 	return {"days": 16, "fought": 16}
 
@@ -246,7 +246,7 @@ func test_fixed_seed_duration_benchmarks_use_depletion_not_round_count() -> void
 
 func test_withdrawal_walks_real_route_through_camp_gate_before_leaving() -> void:
 	var state := _battle()
-	var battle: Battle = state.battles[0]
+	var battle: Battle = state.battle.battles[0]
 	var code := String(battle.def.units[0])
 	var entry := Regiment.edit_of(state, code)
 	var origin := Vector2i(entry.x_m, entry.y_m)
@@ -257,21 +257,21 @@ func test_withdrawal_walks_real_route_through_camp_gate_before_leaving() -> void
 	CampSystem.request_departure(repo, state, code)
 	battle.def.order = Battle.Order.new("retreat")
 	var id := battle.id
-	BattleDay.settle_day(repo, state)
+	BattleDay._settle_day(repo, state)
 	assert_true(code in battle.def.units, "ordering retreat does not remove contact")
 	var exposed := entry.morale
-	ArmyMarch.march_day(repo, state)
+	ArmyMarch._march_day(repo, state)
 	assert_eq(Vector2i(entry.x_m, entry.y_m), origin)
 	state.day += 1
-	ArmyMarch.march_day(repo, state)
+	ArmyMarch._march_day(repo, state)
 	assert_ne(Vector2i(entry.x_m, entry.y_m), origin, "retreating battle member actually marches")
-	BattleDay.settle_day(repo, state)
+	BattleDay._settle_day(repo, state)
 	assert_true(Battle.by_id(state, id) == null, "actual separation ends this battle")
 	assert_lte(entry.morale, exposed)
 
 func test_context_losses_and_protected_withdrawal_hand_values() -> void:
 	var state := _battle()
-	var b: Battle = state.battles[0]
+	var b: Battle = state.battle.battles[0]
 	b.def.order = Battle.Order.new("retreat")
 	b.talk.parley.agreed.erase("safe_withdrawal")
 	b.talk.parley.agreed.erase("tactics")
@@ -280,11 +280,11 @@ func test_context_losses_and_protected_withdrawal_hand_values() -> void:
 			Regiment.edit_of(state, code).received_laws = {"battle_tactics": LawVersion.new("unrestricted", 0)}
 	var pursuit := BattleEngagement.pairs(repo, state, b)
 	assert_eq(pursuit.map(func(pair: LinePair) -> String: return pair.kind), ["pursuit"])
-	var context := BattleEngagement.context(repo, state, b, pursuit[0], b.def.units[0])
+	var context := BattleEngagement._context(repo, state, b, pursuit[0], b.def.units[0])
 	assert_eq(context["kind"], "pursuit")
 	assert_eq(context["loss_permille"], 1500)
 	# 150 *1500/1000 =225; 333 *225/1000 =74; 74 *600/1000 =44 wounded,30 dead.
-	assert_eq(BattleRounds.split_losses(333, 225, 600), {"lost": 74, "wounded": 44, "dead": 30})
+	assert_eq(BattleRounds._split_losses(333, 225, 600), {"lost": 74, "wounded": 44, "dead": 30})
 	b.talk.parley.agreed["safe_withdrawal"] = ParleyTerms.Term.from_dict({"policy": "protect", "until_day": 0})
 	assert_eq(BattleEngagement.pairs(repo, state, b), [] as Array[LinePair], "a protected withdrawal is not struck")
 	b.talk.parley.agreed.erase("safe_withdrawal")
@@ -293,22 +293,22 @@ func test_context_losses_and_protected_withdrawal_hand_values() -> void:
 
 func test_rout_keeps_same_battle_until_actual_separation() -> void:
 	var state := _battle()
-	var b: Battle = state.battles[0]
+	var b: Battle = state.battle.battles[0]
 	repo.battle_outcomes[0].rout = "attacker"
 	var id := b.id
-	BattleDay.settle_day(repo, state)
+	BattleDay._settle_day(repo, state)
 	assert_false(Battle.by_id(state, id) == null, "routing still needs a real exit")
 	state.day += 1
 	BattleDay.prepare_day(repo, state)
-	assert_eq(state.battles.size(), 1)
-	assert_eq(state.battles[0].id, id, "no fresh encounter with the same touching armies")
+	assert_eq(state.battle.battles.size(), 1)
+	assert_eq(state.battle.battles[0].id, id, "no fresh encounter with the same touching armies")
 
 func test_zero_morale_holding_side_collapses_without_a_combat_round() -> void:
 	var state := _battle(false)
-	var b: Battle = state.battles[0]
+	var b: Battle = state.battle.battles[0]
 	for code: String in b.att.units:
 		Regiment.edit_of(state, code).morale = 0
-	var events := BattleDay.settle_day(repo, state)
+	var events := BattleDay._settle_day(repo, state)
 	assert_eq(b.flight.routed_side, "att")
 	assert_eq(BattleOrders.kind(b, "att"), "retreat")
 	assert_eq(events.filter(func(e: BattleNews) -> bool: return e.kind == "round"), [] as Array[BattleNews])
@@ -317,11 +317,11 @@ func test_zero_morale_holding_side_collapses_without_a_combat_round() -> void:
 
 func test_empty_attack_stores_hold_without_free_bonus_or_draw() -> void:
 	var state := _battle()
-	var b: Battle = state.battles[0]
+	var b: Battle = state.battle.battles[0]
 	for code: String in b.att.units:
 		Regiment.edit_of(state, code).supplies = 0
 	var before := state.rng.to_dict()
-	BattleDay.settle_day(repo, state)
+	BattleDay._settle_day(repo, state)
 	for code: String in b.att.units:
 		var action := BattleRounds.unit_action(repo, state, b, code)
 		assert_eq(action.kind, "hold")
@@ -331,19 +331,19 @@ func test_empty_attack_stores_hold_without_free_bonus_or_draw() -> void:
 
 func test_defender_can_attack_while_original_attacker_holds() -> void:
 	var state := _battle(false)
-	var b: Battle = state.battles[0]
+	var b: Battle = state.battle.battles[0]
 	b.def.order = Battle.Order.new("attack")
 	var stance := func(code: String) -> String: return BattleSystem.stance_of(state, code)
 	var expect_att := BattleRounds.side_power(repo, state, b.att.units, stance, false, b.def.units)
 	var expect_def := BattleRounds.side_power(repo, state, b.def.units, stance, true, b.att.units)
-	var rounds := BattleDay.settle_day(repo, state).filter(func(e: BattleNews) -> bool: return e.kind == "round")
+	var rounds := BattleDay._settle_day(repo, state).filter(func(e: BattleNews) -> bool: return e.kind == "round")
 	assert_eq(rounds.size(), 1)
 	assert_eq((rounds[0] as BattleNews.Round).drawn.att_power, expect_att)
 	assert_eq((rounds[0] as BattleNews.Round).drawn.def_power, expect_def)
 
 func test_withdrawal_has_no_straight_line_fallback_across_water() -> void:
 	var state := _battle()
-	var b: Battle = state.battles[0]
+	var b: Battle = state.battle.battles[0]
 	var code := String(b.def.units[0])
 	var enemy := String(b.att.units[0])
 	Play.place(repo, state, code, Vector2i(1000, 1000), ArmySystem.ORDER_STANDBY)
@@ -359,25 +359,25 @@ func test_withdrawal_has_no_straight_line_fallback_across_water() -> void:
 	target.at = MapCoords.metres_to_pack(repo, Vector2i(21000, 1000))
 	repo.burgs = {town: target}
 	repo.balance["army_march_grid_px"] = 1
-	var grid := MarchPath.build(repo, 3, 1, 10000, PackedByteArray([0, 255, 0]))
-	MarchPath.use(repo, grid)
-	assert_false(BattleRetreat.start_retreat(repo, state, code, b))
+	var grid := MarchPath._build(repo, 3, 1, 10000, PackedByteArray([0, 255, 0]))
+	MarchPath._use(repo, grid)
+	assert_false(BattleRetreat._start_retreat(repo, state, code, b))
 	assert_ne(state.regiments[code].order, ArmySystem.ORDER_MARCH)
 	assert_false(state.regiments[code].tie.battle_retreat)
 	assert_string_contains(Words.text(NameAnswers.of(repo, state), state.regiments[code].tie.withdrawal_reason), "Nowhere safe")
 
 func test_a_blocked_withdrawal_replans_without_charging_its_cost_again() -> void:
 	var state := _battle()
-	var b: Battle = state.battles[0]
+	var b: Battle = state.battle.battles[0]
 	var code := String(b.def.units[0])
 	var entry := Regiment.edit_of(state, code)
 	var here := Vector2i(entry.x_m, entry.y_m)
 	ArmyRoute.aim_entry(repo, entry, here + Vector2i(100000, 0))
-	assert_true(BattleRetreat.start_retreat(repo, state, code, b))
+	assert_true(BattleRetreat._start_retreat(repo, state, code, b))
 	var food := entry.supplies
 	var morale := entry.morale
 	ArmyRoute.halt(state, code)
-	assert_true(BattleRetreat.start_retreat(repo, state, code, b))
+	assert_true(BattleRetreat._start_retreat(repo, state, code, b))
 	assert_eq(entry.order, ArmySystem.ORDER_MARCH, "a clearance halt must not permanently strand a withdrawal")
 	assert_eq(entry.supplies, food)
 	assert_eq(entry.morale, morale)
@@ -404,7 +404,7 @@ func test_a_column_let_go_from_a_quiet_battle_is_not_drawn_into_a_new_one_on_its
 	while entry.order == ArmySystem.ORDER_MARCH and days < 20:
 		var out := Play.day(engine, state, true)
 		assert_eq(String(out.status), "complete")
-		assert_eq(state.battles, [], "day %d: no new battle" % days)
+		assert_eq(state.battle.battles, [], "day %d: no new battle" % days)
 		entry = state.regiments[code]
 		days += 1
 	assert_ne(entry.order, ArmySystem.ORDER_MARCH, "it reaches its march's end")
@@ -412,7 +412,7 @@ func test_a_column_let_go_from_a_quiet_battle_is_not_drawn_into_a_new_one_on_its
 
 
 ## The mark lasts only while the column is within battle_contact_km of those
-## it left (BattleRetreat.separated): once apart, a fresh enemy it meets on
+## it left (BattleRetreat._separated): once apart, a fresh enemy it meets on
 ## its march draws it into a battle.
 func test_a_column_let_go_and_apart_from_its_old_battle_meets_a_fresh_enemy() -> void:
 	var state := SuiteData.summoned(repo, Scenario.contact(repo, 10))
@@ -435,7 +435,7 @@ func test_a_column_let_go_and_apart_from_its_old_battle_meets_a_fresh_enemy() ->
 	entry.tie.let_go = [old]
 	var out := Play.day(TickEngine.new(repo), state, true)
 	assert_eq(String(out.status), "complete")
-	var met := state.battles.filter(func(b: Battle) -> bool:
+	var met := state.battle.battles.filter(func(b: Battle) -> bool:
 		return code in b.att.units + b.def.units and fresh in b.att.units + b.def.units)
 	assert_eq(met.size(), 1, "it meets the fresh enemy")
 	assert_false(state.regiments[code].tie.holds("let_go"), "apart from its old battle, the mark is gone")

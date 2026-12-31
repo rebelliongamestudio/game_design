@@ -16,8 +16,8 @@ func before_each() -> void:
 	sys = ActionSystem.new(data)
 	gold = int(data.bal("relief_gold"))
 	points = data.bal("relief_contentment")
-	s.metrics["treasury"] = gold * 10.0
-	s.metrics["peasant_contentment"] = 20.0
+	s.realm.treasury = gold * 10.0
+	s.realm.peasant_contentment = 20.0
 
 
 func __refusal() -> String:
@@ -26,8 +26,8 @@ func __refusal() -> String:
 
 func test_it_costs_gold_and_brings_contentment() -> void:
 	assert_true(sys.execute(ActionRequest.make("ROYAL_RELIEF"), s).ok)
-	assert_eq(int(s.metrics["treasury"]), gold * 9, "its price and no fee")
-	assert_almost_eq(float(s.metrics["peasant_contentment"]), 20.0 + points, 0.001)
+	assert_eq(int(s.realm.treasury), gold * 9, "its price and no fee")
+	assert_almost_eq(s.realm.peasant_contentment, 20.0 + points, 0.001)
 
 
 func test_it_comes_once_a_year() -> void:
@@ -39,8 +39,8 @@ func test_it_comes_once_a_year() -> void:
 
 
 func test_a_treasury_that_does_not_hold_it_refuses() -> void:
-	s.metrics["treasury"] = gold - 1.0
-	s.metrics["lord_gold"] = 0.0
+	s.realm.treasury = gold - 1.0
+	s.realm.lord_gold = 0.0
 	assert_eq(__refusal(), "order.refused.no_gold")
 
 
@@ -65,5 +65,5 @@ func test_the_chaplain_proposes_it_when_the_treasury_bears_it() -> void:
 		return SuggestionGenerator.new(data, sys)._candidates_for({"metric": "peasant_contentment", "value": 0.0, "line": 1.0}, s).any(
 			func(sug: Dictionary) -> bool: return (sug["request"] as ActionRequest).action_code == "ROYAL_RELIEF")
 	assert_true(proposed.call())
-	s.metrics["treasury"] = ConcernScanner.line_of(s, data, "treasury") + gold - 1.0
+	s.realm.treasury = ConcernScanner.line_of(s, data, "treasury") + gold - 1.0
 	assert_false(proposed.call())

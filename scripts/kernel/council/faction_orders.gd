@@ -84,10 +84,10 @@ static func split_refusal(repo: DataRepository, state: GameState, params: Dictio
 ## the house stands in it: else they stay.
 static func price_of(repo: DataRepository, state: GameState, faction: String, who: String) -> int:
 	var f := state.realm.factions[faction]
-	var family := (state.characters[who] as Character).family_name
+	var family := (state.people.characters[who] as Character).family_name
 	var points := FactionCourse.weight_of(repo, state, who)
 	if not f.member_ids().any(func(id: String) -> bool:
-			return id != who and (state.characters[id] as Character).family_name == family):
+			return id != who and (state.people.characters[id] as Character).family_name == family):
 		points += FactionCourse.men_of(repo, state, family)
 	var gold := repo.bal("faction_split_base_gold") \
 		+ points * f.members[who].commitment * repo.bal("faction_split_gold_per_point") / 100.0
@@ -128,7 +128,7 @@ static func of_house(repo: DataRepository, state: GameState, family: String) -> 
 		if not is_open(repo, state, faction):
 			continue
 		for who: String in state.realm.factions[faction].member_ids():
-			if (state.characters[who] as Character).family_name == family and who != FactionSystem.leader_of(repo, state, faction) \
+			if (state.people.characters[who] as Character).family_name == family and who != FactionSystem.leader_of(repo, state, faction) \
 					and not state.realm.factions[faction].members[who].hidden:
 				out.append([faction, who])
 	return out

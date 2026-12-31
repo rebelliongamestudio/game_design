@@ -26,8 +26,8 @@ static func on_view(repo: DataRepository, state: GameState) -> Array[String]:
 static func spoken_of(state: GameState) -> Dictionary:
 	var out := {}
 	for seat: String in __IN_PROSE:
-		out["the_" + seat] = __in_prose(seat, state.council.has(seat))
-	out["old_steward"] = __in_prose("steward", state.council.get("steward", "") == __OLD_STEWARD)
+		out["the_" + seat] = __in_prose(seat, state.people.council.has(seat))
+	out["old_steward"] = __in_prose("steward", state.people.council.get("steward", "") == __OLD_STEWARD)
 	return out
 
 
@@ -47,7 +47,7 @@ static func to_fill(repo: DataRepository, state: GameState) -> Array[String]:
 ## The rows of those who can be asked to the empty `seat` now, one who would refuse the king
 ## among them; [] for a seat that is held.
 static func open_rows(repo: DataRepository, state: GameState, seat: String) -> Array[SeatCandidate]:
-	if state.council.has(seat):
+	if state.people.council.has(seat):
 		return []
 	return repo.candidates.filter(func(row: SeatCandidate) -> bool:
 		return row.seat == seat and __is_open(repo, state, row))
@@ -66,42 +66,38 @@ static func offers(repo: DataRepository, state: GameState, seat: String) -> Arra
 ## `who` has `seat` from now on, and leaves the command and the seat they had. Whoever held it stays at
 ## court without one.
 static func put(state: GameState, seat: String, who: String) -> void:
-	var c: Character = state.characters[who]
 	MilitaryCommanders.relieve(state, who, Msg.make("army.personnel.called_to_council"))
-	if String(state.council.get(c.seat, "")) == who:
-		state.council.erase(c.seat)
-	if state.council.has(seat):
-		(state.characters[state.council[seat]] as Character).seat = ""
-	state.council[seat] = who
-	c.seat = seat
+	var had := state.people.seat_of(who)
+	if had != "":
+		state.people.empty_seat(had)
+	state.people.fill_seat(seat, who)
 
 
 ## Takes `who` off the court (Character.LEFT_COURT) and out of the council; the
 ## seat that falls vacant, "" for none.
 static func vacate(state: GameState, who: String) -> String:
-	var c: Character = state.characters[who]
-	var left := c.seat
+	var c := Character.edit_of(state, who)
+	var left := state.people.seat_of(who)
 	if not Character.LEFT_COURT in c.flags:
 		c.flags.append(Character.LEFT_COURT)
-	if String(state.council.get(left, "")) == who:
-		state.council.erase(left)
-	c.seat = ""
+	if left != "":
+		state.people.empty_seat(left)
 	return left
 
 
 ## `who` leaves the court to stand with a faction (Character.WENT_OVER).
-static func go_over(state: GameState, who: String) -> void:
+static func _go_over(state: GameState, who: String) -> void:
 	@warning_ignore("return_value_discarded")  # the seat is a matter of its own
 	vacate(state, who)
-	var flags: Array = (state.characters[who] as Character).flags
+	var flags: Array = Character.edit_of(state, who).flags
 	if not Character.WENT_OVER in flags:
 		flags.append(Character.WENT_OVER)
 
 
-## The way back from `vacate` and `go_over`: the court finds the person again. The seat they held
+## The way back from `vacate` and `_go_over`: the court finds the person again. The seat they held
 ## stays as it is.
 static func come_back(state: GameState, who: String) -> void:
-	var flags: Array = (state.characters[who] as Character).flags
+	var flags: Array = Character.edit_of(state, who).flags
 	flags.erase(Character.LEFT_COURT)
 	flags.erase(Character.WENT_OVER)
 
@@ -109,6 +105,6 @@ static func come_back(state: GameState, who: String) -> void:
 ## At court, free, without a seat, and the row's month and condition have come.
 static func __is_open(repo: DataRepository, state: GameState, row: SeatCandidate) -> bool:
 	var who := row.candidate
-	return FactionSystem.at_court(state, who) and (state.characters[who] as Character).seat == "" \
+	return FactionSystem.at_court(state, who) and state.people.seat_of(who) == "" \
 		and not MilitaryIndex.is_captive(state, who) \
 		and state.tick >= row.from_tick and TriggerDsl.evaluate(row.requires, state, repo)

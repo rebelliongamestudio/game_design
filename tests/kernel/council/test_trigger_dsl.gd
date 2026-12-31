@@ -11,7 +11,7 @@ func before_each() -> void:
 
 func test_always_and_metrics() -> void:
 	assert_true(TriggerDsl.evaluate("always", s, data))
-	s.metrics["grain"] = 10.0
+	s.realm.grain = 10.0
 	assert_true(TriggerDsl.evaluate("grain<30", s, data))
 	assert_false(TriggerDsl.evaluate("grain>30", s, data))
 	assert_true(TriggerDsl.evaluate("grain<30&unrest>-1", s, data))
@@ -42,7 +42,7 @@ func test_action_since_and_flags() -> void:
 ## EV-18's lender calls in a loan: with an empty purse and no loan there is nothing to call in.
 func test_the_debt_that_comes_due_is_a_loan_the_crown_has() -> void:
 	var trigger: String = data.events_by_id["ev_18"].trigger
-	s.metrics["treasury"] = 0.0
+	s.realm.treasury = 0.0
 	assert_false(TriggerDsl.evaluate(trigger, s, data))
 	CrownLoans.borrow(data, s, "Harrow", 400, {})
 	assert_true(TriggerDsl.evaluate("in_debt", s, data))
@@ -80,9 +80,9 @@ func test_host_hungry_is_under_the_low_days() -> void:
 
 func _give_unique_trait(person_id: String, trait_code: String) -> void:
 	assert_true(data.traits.has(trait_code), "fixture uses an authored trait")
-	assert_true(s.characters.has(person_id), "fixture uses a campaign person")
-	for person: Character in s.characters.values(): person.traits.erase(trait_code)
-	s.characters[person_id].traits.append(trait_code)
+	assert_true(s.people.characters.has(person_id), "fixture uses a campaign person")
+	for id: String in s.people.characters.keys(): Character.edit_of(s, id).traits.erase(trait_code)
+	Character.edit_of(s, person_id).traits.append(trait_code)
 
 func test_trait_at_court_excludes_unappointed_people_even_of_the_royal_family() -> void:
 	for person_id: String in ["char_king_osric", "char_captain_hale", "char_princess"]:
@@ -90,26 +90,25 @@ func test_trait_at_court_excludes_unappointed_people_even_of_the_royal_family() 
 		assert_false(TriggerDsl.evaluate("trait_at_court=maimed", s, data), person_id + " is not at court merely by existing")
 		assert_true(TriggerDsl.evaluate("trait_of=" + person_id + ":maimed", s, data), "explicit person queries retain their meaning")
 
-func test_trait_at_court_tracks_current_appointment_not_stale_character_seat() -> void:
-	var minister := String(s.council["marshal"])
+func test_trait_at_court_tracks_the_appointment() -> void:
+	var minister := String(s.people.council["marshal"])
 	_give_unique_trait(minister, "maimed")
 	assert_true(TriggerDsl.evaluate("trait_at_court=maimed", s, data))
-	s.council.erase("marshal")
-	assert_eq(s.characters[minister].seat, "marshal", "old character seat deliberately remains")
+	s.people.empty_seat("marshal")
 	assert_false(TriggerDsl.evaluate("trait_at_court=maimed", s, data), "dismissal removes presence immediately")
 	_give_unique_trait("char_envoy_petra", "maimed")
-	s.council["marshal"] = "char_envoy_petra"
+	s.people.fill_seat("marshal", "char_envoy_petra")
 	assert_true(TriggerDsl.evaluate("trait_at_court=maimed", s, data), "an appointed foreign minister is at court")
 
 func test_trait_at_court_includes_king_and_tolerates_missing_records() -> void:
 	_give_unique_trait("you", "maimed")
 	assert_true(TriggerDsl.evaluate("trait_at_court=maimed", s, data))
 	# Duplicate membership and dangling references can occur in old saves.
-	s.council["marshal"] = "you"
-	s.council["chancellor"] = "you"
-	s.council["spymaster"] = "absent_person"
+	s.people.fill_seat("marshal", "you")
+	s.people.fill_seat("chancellor", "you")
+	s.people.fill_seat("spymaster", "absent_person")
 	assert_true(TriggerDsl.evaluate("trait_at_court=maimed", s, data))
-	s.characters.erase("you")
+	s.people.characters.erase("you")
 	assert_false(TriggerDsl.evaluate("trait_at_court=maimed", s, data))
 
 
@@ -117,12 +116,12 @@ func test_trait_at_court_includes_king_and_tolerates_missing_records() -> void:
 func test_law_clauses_read_the_decree() -> void:
 	assert_true(TriggerDsl.evaluate("law=grain_ration:market", s, data))
 	assert_false(TriggerDsl.evaluate("law=grain_ration:release", s, data))
-	LawDecrees.decree(data, s, "grain_ration", "release")
+	LawDecrees._decree(data, s, "grain_ration", "release")
 	assert_true(TriggerDsl.evaluate("law=grain_ration:release", s, data))
 	assert_true(TriggerDsl.evaluate("law>=justice_severity:3", s, data))
 	assert_false(TriggerDsl.evaluate("law>=justice_severity:4", s, data))
 	assert_true(TriggerDsl.evaluate("!law>=justice_severity:4", s, data))
-	LawDecrees.decree(data, s, "justice_severity", "5")
+	LawDecrees._decree(data, s, "justice_severity", "5")
 	assert_true(TriggerDsl.evaluate("law>=justice_severity:4&law=grain_ration:release", s, data))
 
 
@@ -144,7 +143,7 @@ func test_a_factions_stage_is_read_while_it_stands() -> void:
 func test_how_a_story_ended_is_read() -> void:
 	assert_false(TriggerDsl.evaluate("arc=spears:spears_turned", s, data))
 	assert_false(TriggerDsl.evaluate("arc=spears:", s, data), "an open story has no ending to ask for")
-	s.court.story("spears").end("spears_turned", 23, Msg.make("data.chapter_arc.spears.3.reason"))
+	s.court.story("spears")._end("spears_turned", 23, Msg.make("data.chapter_arc.spears.3.reason"))
 	assert_true(TriggerDsl.evaluate("arc=spears:spears_turned", s, data))
 	assert_false(TriggerDsl.evaluate("arc=spears:border_lost", s, data))
 
@@ -166,7 +165,7 @@ func test_a_scene_is_heard_once_it_is_answered() -> void:
 	const HEARD := "heard=c0_07|c0_08"
 	assert_false(TriggerDsl.evaluate(HEARD, s, data))
 	s.court.event_state_to_write().once.append("c0_08")
-	s.court.open_event(PendingEvent.of("c0_08", "event_c0_08", "template"))
+	s.court.open_event(PendingEvent._of("c0_08", "event_c0_08", "template"))
 	assert_false(TriggerDsl.evaluate(HEARD, s, data))
 	s.court.close_event()
 	assert_true(TriggerDsl.evaluate(HEARD, s, data))

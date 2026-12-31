@@ -171,7 +171,7 @@ static func province_key(repo: DataRepository, state: GameState, code: String) -
 	parts.append(str(rates.y))
 	parts.append(str(WorldFigures.whole(repo, state, "economy.provinces.%s.rural_population" % code)))
 	parts.append(str(WorldFigures.whole(repo, state, "economy.provinces.%s.urban_population" % code)))
-	if state.province_road.has(code):   # its crown manors pay more (ProvinceRoads)
+	if state.land.province(code).road != Place.NONE:   # its crown manors pay more (ProvinceRoads)
 		parts.append("road")
 	for id: int in state.land.manors_of(code):
 		var here := state.land.manor(id)
@@ -283,14 +283,13 @@ static func tax_table(repo: DataRepository, state: GameState, cells: Array) -> D
 ## What the realm's answer depends on, cheaply: the dictionaries that hold
 ## only what moved hash in C++ — ownership included, so a conquest that
 ## moves no manor and touches no ledger figure still turns the signature;
-## the laws in force too, so a courier's arrival turns it (the rate metrics
-## stay for a state with no law state, which reads them).
+## the laws in force too, so a courier's arrival turns it.
 static func realm_signature(state: GameState) -> String:
-	return "%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d" % [state.tick, state.hazards_rev, state.land.houses_revision,
-		state.land.yields_revision, state.province_road.hash(),
-		state.world.hash(),
-		state.land.tree_revision, StateRecord.revision_of_list(state.law_in_force.values()),
-		int(state.metrics.get("tax_rate", 0)), int(state.metrics.get("tariff_rate", 0)), Occupation.key_of(state), HeldLand.key_of(state)]
+	return "%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d" % [state.tick, state.country.hazards_revision, state.land.houses_revision,
+		state.land.yields_revision, state.land.roads_revision,
+		state.world.hash(), state.land.people_revision,
+		state.land.tree_revision, StateRecord.revision_of_list(state.country.law_in_force.values()),
+		Occupation.key_of(state), HeldLand.key_of(state)]
 
 ## Whether realm() (and so purses()) would answer from its cache: the realm
 ## is cut for this state and none of its provinces has gone stale since — a
@@ -426,7 +425,7 @@ static func check_full(repo: DataRepository, state: GameState) -> Array:
 
 ## The one number the military reads as the army's capacity and reach.
 static func strategic_stock(state: GameState) -> int:
-	return int(state.metrics.get("strategic", 0))
+	return int(state.realm.strategic)
 
 
 ## A province's people: rural plus urban, the figures `RealmEconomy.court_people`
@@ -499,6 +498,6 @@ static func ration_under(repo: DataRepository, state: GameState, grain_law: Stri
 ## What the seated ministers draw from the treasury a month.
 static func salaries(repo: DataRepository, state: GameState) -> int:
 	var out := 0
-	for seat: String in state.council:
+	for seat: String in state.people.council:
 		out += repo.seats[seat].salary_gold if repo.seats.has(seat) else 0
 	return out

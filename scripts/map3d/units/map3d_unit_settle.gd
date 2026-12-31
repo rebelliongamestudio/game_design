@@ -1,6 +1,6 @@
 class_name Map3DUnitSettle
 extends RefCounted
-## The march's last step: a piece that halts from MARCH into GARRISON keeps
+## The march's last step: a piece that halts from MARCH into GARRISON, or into its ranks on guard, keeps
 ## walking at its pace until its lead figure's very next FOOTFALL (army_art.csv
 ## `steps`, the MARCH clip's shares where a foot plants), and only then drops
 ## into its guard at once. Men who walked to their places on their own feet (Map3DMarchMen) have
@@ -39,7 +39,7 @@ func holds(code: String, piece: Map3DPiece, action: String) -> bool:
 		cancel(code, piece)
 	var steps: Array = piece.build.steps
 	var anims: Array = piece.build.anims
-	if action != Map3DLayerUnits.GARRISON or piece.clip.action != Map3DLayerUnits.MARCH \
+	if (action != Map3DLayerUnits.GARRISON and not piece.build.on_guard) or piece.clip.action != Map3DLayerUnits.MARCH \
 			or steps.is_empty() or anims.is_empty():
 		return false
 	var lead: AnimationPlayer = anims[0]

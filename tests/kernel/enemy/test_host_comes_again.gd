@@ -54,7 +54,7 @@ func _put_home(host := main) -> void:
 func _out_and_beaten(day: int) -> int:
 	_step(day)
 	assert_eq(_mode(), EnemyHost.MODE_ADVANCE, "it sets out on day %d" % day)
-	s.enemy.mind_to_write(main).lost_field(day)
+	s.enemy.mind_to_write(main)._lost_field(day)
 	_step(day + 1)
 	assert_eq(_mode(), EnemyHost.MODE_RETREAT)
 	_put_home()
@@ -85,7 +85,7 @@ func test_it_comes_again_with_full_stores_its_dead_missing_and_its_defeat_behind
 	_step(home + doctrine.muster_days)
 	assert_eq(_mode(), EnemyHost.MODE_ADVANCE)
 	assert_gt(ArmyStores.least_days(repo, s, main), int(repo.bal("ai_retreat_supply_days")))
-	assert_eq(EnemyAi.should_retreat(repo, s, main), "")
+	assert_eq(EnemyAi._should_retreat(repo, s, main), "")
 	assert_eq(ArmySystem.fit_count(repo, s, first), fit, "nobody joins it at the camp")
 
 
@@ -119,7 +119,7 @@ func test_one_that_found_nothing_worth_taking_stays_at_home() -> void:
 func test_beaten_in_its_camp_it_gathers_anew_and_the_reserve_waits() -> void:
 	var beaten := _appear(main) - 10
 	_at_day(beaten)
-	s.enemy.mind_to_write(main).lost_field(beaten)
+	s.enemy.mind_to_write(main)._lost_field(beaten)
 	EnemyAi.step_day(repo, s)
 	assert_eq([_mode(), s.enemy.minds[main].returns], [EnemyHost.MODE_ASSEMBLE, 0])
 	assert_eq(EnemyHost.sets_out_on(repo, s, main), beaten + doctrine.muster_days)
@@ -152,21 +152,21 @@ func test_the_aftermath_does_not_wait_for_a_host_that_gathers() -> void:
 	s.force.host_to_write(reserve).keep_home("a test")
 	WarBeats.settle_day(repo, s)
 	assert_eq(s.court.event_state.told_of(main), _appear(main))
-	s.enemy.mind_to_write(main).lost_field(_appear(main))
+	s.enemy.mind_to_write(main)._lost_field(_appear(main))
 	_step(_appear(main) + 1)
 	_put_home()
 	_step(_appear(main) + 2)
 	assert_eq(_mode(), EnemyHost.MODE_ASSEMBLE)
-	assert_true(WarBeats.gone(repo, s, main))
+	assert_true(WarBeats._gone(repo, s, main))
 	assert_true(EnemyAi.beaten(repo, s, RaidHost.ROLE_MAIN), "and it is known to have been beaten")
 	_at_day(_appear(main) + Calendar.DAYS_PER_TICK)
 	WarBeats.settle_day(repo, s)
-	assert_eq(s.court.event_state.told_the_end_of(main), s.absolute_day())
+	assert_eq(s.court.event_state._told_the_end_of(main), s.absolute_day())
 
 
 func test_a_garrison_that_comes_home_joins_the_host_only_at_the_camp() -> void:
 	_step(_appear(main))
-	var garrison := EnemyGarrison.key_of(main, "a town")
+	var garrison := EnemyGarrison._key_of(main, "a town")
 	var column: String = EnemyHost.regiments_of(s, main)[0]
 	EnemyAi.raise(s, garrison, EnemyHost.make(EnemyHost.MODE_RETREAT, "", "", s.absolute_day(), main))
 	Regiment.edit_of(s, column).host = garrison

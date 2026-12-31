@@ -170,8 +170,8 @@ func test_the_pause_menu_over_the_ride_leaves_the_outcome_standing_under_it() ->
 ## A reign loaded over the ride has nothing to tell of the one it replaced, and its clock is free.
 func test_a_reign_loaded_over_the_ride_is_told_nothing_of_the_old_one() -> void:
 	var root: GameRoot = await _to_ride(2)
-	assert_true(session.run(&"save_campaign", [session.save_path, session.clock.resume_speed]))
-	await root.load_saved_reign()
+	assert_true(session.run(&"save_campaign", [save_path(), session.clock.resume_speed]))
+	await root.load_saved_reign(save_path())
 	for i: int in 3:
 		root._process(0.0)
 		await wait_process_frames(1)
@@ -259,7 +259,7 @@ func test_an_answer_the_kernel_refuses_says_why() -> void:
 		return
 	# the champion's unit loses its commander while the choice waits
 	var code := String(Play.land_regiments(session.kernel.data, 400)[0])
-	session.fixture(func(s: GameState) -> void: UnitRoster.edit_of(s, code).appoint(1, "", "", Msg.make("test")))
+	session.fixture(func(s: GameState) -> void: s.force.roster_to_write(code).appoint(1, "", "", Msg.make("test")))
 	button.pressed.emit()
 	var status: Label = parley.find_child("Status", true, false)
 	await wait_until(func() -> bool: return status.text != "", 3.0)
@@ -315,7 +315,7 @@ func test_showing_the_same_parley_again_leaves_the_camera_where_the_player_put_i
 func test_a_refusal_and_a_passed_parley_each_have_their_line() -> void:
 	var panel: BattleParleyPanel = load("res://scenes/panels/battle_parley_panel.tscn").instantiate()
 	add_child_autofree(panel)
-	var ids: Array = session.kernel.state.characters.keys()
+	var ids: Array = session.kernel.state.people.characters.keys()
 	ids.sort()
 	var crown := BattlePresentation.man_view(session.kernel.data, session.kernel.state, String(ids[0]))
 	var enemy := BattlePresentation.man_view(session.kernel.data, session.kernel.state, String(ids[1]))
@@ -402,7 +402,7 @@ func test_a_duels_morale_is_told_once_a_side() -> void:
 func test_the_contact_names_the_realms_and_who_attacks() -> void:
 	var root: GameRoot = await _to_parley(1)
 	var d := session.kernel.data
-	var battle: Battle = session.kernel.state.battles[0]
+	var battle: Battle = session.kernel.state.battle.battles[0]
 	var contact: DecisionView.Encounter = Rows.fill(DecisionView.Encounter.new(),
 		{"token": "1:encounter:1", "kind": "encounter", "battle_id": battle.id})
 	var notice := root.battles.encounter
@@ -412,7 +412,7 @@ func test_the_contact_names_the_realms_and_who_attacks() -> void:
 		if session.kernel.state.regiments.has(battle.att.units[0]) != ours_attack:
 			turned.att.units.assign(battle.def.units)
 			turned.def.units.assign(battle.att.units)
-		session.fixture(func(st: GameState) -> void: st.battles.assign([turned]))
+		session.fixture(func(st: GameState) -> void: Battle.take_off(st, Battle.ids(st)); st.battle.add_battle(turned))
 		notice.open(contact)
 		assert_string_contains((notice.find_child("OwnHeading", true, false) as Label).text, MarketSystem.label_of(d, d.resolve_realm("player_realm")))
 		assert_string_contains((notice.find_child("EnemyHeading", true, false) as Label).text, foe)
@@ -626,18 +626,18 @@ func test_an_agreed_truce_is_told_though_the_battle_is_gone() -> void:
 func test_every_answer_and_every_end_has_its_words() -> void:
 	var repo := session.kernel.data
 	var s := session.kernel.state
-	var enemy := String(s.characters.keys()[0])
+	var enemy := String(s.people.characters.keys()[0])
 	var said: Array = []
 	for opened: String in ["pay:100", "truce", "leave", "defiance"]:
 		said.append(BattleEnvoysView.opening_words("battle.envoys.opening.", opened, enemy))
 		for ended: Array in [["", ""], ["refuse", ""], ["offer:pay:50", ""], ["offer:truce", ""], ["offer:leave", ""],
 				["accept", "paid_home"], ["accept", "paid_truce"], ["accept", "truce"], ["offer:leave", "foe_leaves"], ["accept", "crown_leaves"]]:
-			var talk: BattleNews.Talk = BattleNews.of_row({"kind": BattleNews.ENVOYS, "crown": enemy, "enemy": enemy, "opening": opened, "choice": ended[0], "agreed": ended[1], "gold": 100, "effects": []})
+			var talk: BattleNews.Talk = BattleNews._of_row({"kind": BattleNews.ENVOYS, "crown": enemy, "enemy": enemy, "opening": opened, "choice": ended[0], "agreed": ended[1], "gold": 100, "effects": []})
 			said.append(BattleEnvoysView.letter(talk, "the ford"))
 			if ended[0] != "":
 				said.append_array(BattleEnvoysView.result(repo, s, talk)["said"])
 	for end: String in BattleEnvoys.ENDS.values():
-		said.append(Msg.make(BattleSystem.ENDS[end]))
+		said.append(Msg.make(BattleSystem._ENDS[end]))
 		said.append(MissiveLog.letter_words("battle_end_" + end, {"place": "the ford"}))
 	for locale: String in ["en", "zh"]:
 		TranslationServer.set_locale(locale)
@@ -712,13 +712,13 @@ func test_a_banneret_is_chosen_among_the_men_and_the_last_result_ends_in_battle(
 
 func test_a_few_people_are_named_and_many_are_counted() -> void:
 	var root: GameRoot = await _to_rite(1)
-	var ids: Array = session.kernel.state.characters.keys().filter(func(id: String) -> bool: return id != "you")
+	var ids: Array = session.kernel.state.people.characters.keys().filter(func(id: String) -> bool: return id != "you")
 	for locale: String in ["en", "zh"]:
 		TranslationServer.set_locale(locale)
 		for many: int in [2, 5]:
 			var effects: Array = ids.slice(0, many).map(func(id: String) -> Dictionary:
 				return {"kind": "opinion", "who": id, "delta": 4, "reason": Msg.make("battle.reason.rite_prayed")})
-			_parley(root).show_rite(BattleNews.of_row({"kind": BattleNews.RITE, "battle_id": session.kernel.state.battles[0].id, "crown_side": "def", "rite": "pray", "man": "", "effects": effects, "town": "", "place_x_m": 0, "place_y_m": 0}))
+			_parley(root).show_rite(BattleNews._of_row({"kind": BattleNews.RITE, "battle_id": session.kernel.state.battle.battles[0].id, "crown_side": "def", "rite": "pray", "man": "", "effects": effects, "town": "", "place_x_m": 0, "place_y_m": 0}))
 			var told := (_parley(root).find_child("Call", true, false) as Label).text
 			assert_false(told.contains("effect_opinion") or told.contains("{"), "%s: %s" % [locale, told])
 			var name := Words.text(session.kernel.names, Msg.person(ids[0]))

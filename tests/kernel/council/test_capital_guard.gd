@@ -46,7 +46,7 @@ func __month(heard := true) -> Array:
 
 
 func __said() -> Array:
-	return ConcernScanner.scan(s, data).filter(func(c: Dictionary) -> bool: return c["told"] == "empty_capital")
+	return ConcernScanner._scan(s, data).filter(func(c: Dictionary) -> bool: return c["told"] == "empty_capital")
 
 
 func test_the_marshal_says_it_once() -> void:
@@ -74,7 +74,7 @@ func test_unheard_it_is_said_again() -> void:
 func test_he_who_was_heard_alone_does_not_repeat_it() -> void:
 	assert_eq(__month().size(), 1)
 	s.court.hear_anew()
-	s.court.hear([s.council["marshal"]])
+	s.court.hear([s.people.council["marshal"]])
 	s.tick += 1
 	CapitalGuard.settle_month(data, s)
 	assert_eq(__said(), [])
@@ -113,5 +113,5 @@ func test_a_party_that_never_rises_is_no_danger_to_it() -> void:
 func test_a_capital_besieged_or_lost_is_not_told_as_empty() -> void:
 	var siege := Siege.new()
 	siege.town = capital
-	s.sieges["siege:1"] = siege
+	s.siege.put("siege:1", siege)
 	assert_eq(__month(), [])

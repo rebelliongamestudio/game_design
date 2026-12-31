@@ -45,7 +45,7 @@ func test_summoned_and_kept_the_houses_go_home_unpaid() -> void:
 			behind = month
 		if left < 0 and s.post.missives.any(func(m: Missive) -> bool: return m.kind == "left_unpaid"):
 			left = month
-		gut.p("month %d: treasury %d, longest owed %d months, serving %d" % [month, int(s.metrics["treasury"]),
+		gut.p("month %d: treasury %d, longest owed %d months, serving %d" % [month, int(s.realm.treasury),
 			owed_months, _serving(s)])
 		if month == SAVED_AT:
 			saved = JSON.stringify(s.to_dict(), "\t", true, true)
@@ -118,12 +118,12 @@ func _summoned_at(regard: int) -> Kernel:
 func _hold(k: Kernel, regard: int) -> void:
 	_run(k, &"fixture", [func(s: GameState) -> void:
 		for family: String in HouseContract.houses(repo, s):
-			var summons := s.houses[family].summons
+			var summons := s.realm.houses[family].summons
 			if summons == null or not summons.is_answered():
 				HouseBook.edit_of(s, family).memory += regard \
 					- HouseContract.regard(repo, s, family)])
 	for family: String in HouseContract.houses(repo, k.state):
-		var summons := k.state.houses[family].summons
+		var summons := k.state.realm.houses[family].summons
 		if summons == null or not summons.is_answered():
 			assert_eq(HouseContract.regard(repo, k.state, family), regard, family)
 
@@ -142,8 +142,8 @@ func _summon_all(k: Kernel) -> int:
 
 ## Whether every summons is answered and no regiment sent is still to come.
 func _all_come(s: GameState) -> bool:
-	for family: String in s.houses:
-		var summons := s.houses[family].summons
+	for family: String in s.realm.houses:
+		var summons := s.realm.houses[family].summons
 		if summons != null and not summons.is_answered():
 			return false
 	for code: String in s.regiments:

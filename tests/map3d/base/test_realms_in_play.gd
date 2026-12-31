@@ -1,6 +1,6 @@
 extends SessionTest
 ## The rebels are a realm of the pack without land (data/maps/<id>/political/landless_realms.csv): nobody
-## meets them before a revolt gives them a province or a host (MapOwnership.realms_in_play). One test
+## meets them before a revolt gives them a province or a host (ArmySystem.realms_in_play). One test
 ## goes over every list of realms, and one over the source, so that a new list is seen.
 
 const FixtureWorld := preload("res://tests/map3d/fixture_world.gd")
@@ -9,7 +9,7 @@ const SourceCode := preload("res://tests/source_code.gd")
 ## The scripts that go over the pack's kingdoms themselves, and why each may.
 const OVER_ALL: Dictionary[String, String] = {
 	"res://scripts/kernel/land/map_pack_loader.gd": "adds the realms without land behind the others",
-	"res://scripts/kernel/land/map_ownership.gd": "says which are in play",
+	"res://scripts/kernel/force/army_system.gd": "says which are in play",
 	"res://scripts/kernel/land/land_map.gd": "numbers them all, with land or without",
 	"res://scripts/kernel/force/foreign_courts.gd": "leaves the rebels out by their slot: they are no court even with land",
 	"res://scripts/kernel/letters/battle_presentation.gd": "a name for any party of a prisoners' agreement, looked up by its code",
@@ -33,12 +33,12 @@ func _met_in() -> Array[String]:
 	var state := session.kernel.state
 	var out: Array[String] = []
 	var lists := {
-		"in play": MapOwnership.realms_in_play(repo, state),
+		"in play": ArmySystem.realms_in_play(repo, state),
 		"borders": RealmBorders.of(repo, state).realms(),
 		"war sheet": __sheet_realms(),
 		"supposed hosts": WarGround.sides(repo, state),
 		"map names": __map_names(),
-		"foreign courts": state.realms.keys(),
+		"foreign courts": state.realm.realms.keys(),
 		"trade": MarketSystem.routes(repo, state).map(func(r: Dictionary) -> String: return String(r["kingdom"])),
 		"lenders": [CrownLoans.find_lender(repo, state, _rebels)],
 		"pages": [_rebels] if RealmCards.has_page(repo, state, _rebels) else [],
@@ -46,7 +46,7 @@ func _met_in() -> Array[String]:
 	for list: String in lists:
 		if _rebels in lists[list]:
 			out.append(list)
-	var told := PromptBuilder.realm_facts(session.kernel) + WorldLedger.prompt_catalog(repo, state)
+	var told := PromptBuilder.realm_facts(session.kernel) + PromptBuilder.world_field_catalog(session.kernel)
 	if told.contains(_rebels) or told.contains(repo.realm_label(_rebels)):
 		out.append("the model")
 	return out
@@ -92,7 +92,7 @@ func test_a_host_without_land_is_in_play_and_on_no_map() -> void:
 		var code: String = s.regiments.keys()[0]
 		s.foes[code] = s.regiments[code]
 		s.regiments.erase(code)
-		(StateRecord.edit(s.army_roster, code) as Unit).kingdom_code = _rebels)
+		(s.force.unit_to_write(code)).kingdom_code = _rebels)
 	assert_eq(_met_in(), ["in play", "supposed hosts"] as Array[String])
 
 
@@ -112,4 +112,4 @@ func test_no_other_script_goes_over_all_kingdoms() -> void:
 	found.sort()
 	var listed: Array = OVER_ALL.keys()
 	listed.sort()
-	assert_eq(found, listed, "a list of realms is made from MapOwnership.realms_in_play or RealmBorders.realms: " + ", ".join(found))
+	assert_eq(found, listed, "a list of realms is made from ArmySystem.realms_in_play or RealmBorders.realms: " + ", ".join(found))

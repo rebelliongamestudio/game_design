@@ -20,7 +20,7 @@ func __in_arms(event_id: String) -> void:
 	session.run(&"next_tick")
 	session.fixture(func(s: GameState) -> void:
 		FactionSystem.found(session.kernel.data, s, PARTY, "conspiracy", 70, ["char_lady_corina"])
-		Revolts.open(session.kernel.data, s, PARTY)
+		Revolts._open(session.kernel.data, s, PARTY)
 		s.court.event_state_to_write().scheduled.assign([])
 		session.kernel.engine.events._fire(event_id, s))
 	await _open_game()
@@ -38,7 +38,7 @@ func test_the_end_of_the_revolt_is_read_after_the_talk_that_made_it() -> void:
 		var offered := session.kernel.state.court.pending_event.choices.map(func(choice: Variant) -> String: return choice.choice_id)
 		assert_has(offered, answer[1])
 		await _answer(offered.find(answer[1]))
-		assert_eq(session.kernel.state.revolt.verdict != "", true, "%s ends it" % [answer])
+		assert_eq(session.kernel.state.realm.revolt.verdict != "", true, "%s ends it" % [answer])
 		assert_gt(session.kernel.state.post.next_missive_id, before)
 		await wait_process_frames(20)
 		assert_not_null(_stage(), "the talk goes on")

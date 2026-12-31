@@ -99,7 +99,7 @@ func _init() -> void:
 		"strategic": _metric(s, "strategic")}
 	var sums := {"battles": 0, "won": 0, "lost": 0, "drawn": 0, "taken": 0, "fell": -1, "town": "",
 		"garrison": [], "letters": 0, "days": 0}
-	var think_us: Array = []   # per day: EnemyAi.think_day's wall-clock cost (a TOOL may read the clock)
+	var think_us: Array = []   # per day: EnemyAi._think_day's wall-clock cost (a TOOL may read the clock)
 	var day_us: Array = []
 	for n in days:
 		var today := s.absolute_day()
@@ -107,11 +107,11 @@ func _init() -> void:
 		# (march, couriers, step_day), then think_day under the clock
 		var probe := GameState.from_dict(s.to_dict())
 		probe.land.lay(LandMap.of(repo))
-		ArmyMarch.march_day(repo, probe)
+		ArmyMarch._march_day(repo, probe)
 		CourierArrivals.ride_day(repo, probe)
 		EnemyAi.step_day(repo, probe)
 		var t0 := Time.get_ticks_usec()
-		EnemyAi.think_day(repo, probe)
+		EnemyAi._think_day(repo, probe)
 		think_us.append(Time.get_ticks_usec() - t0)
 		var treasury := _metric(s, "treasury")
 		var content := _metric(s, "peasant_contentment")
@@ -289,7 +289,7 @@ func _hosts(repo: DataRepository, s: GameState) -> String:
 ## draw by source with their places in km; "" when it knows of nothing.
 func _sight(repo: DataRepository, s: GameState) -> String:
 	var seen := Sight.seen_foes(repo, s)
-	var ghosts := Sight.ghosts(repo, s)
+	var ghosts := Sight._ghosts(repo, s)
 	if seen.is_empty() and ghosts.is_empty():
 		return ""
 	var by_host: Dictionary = {}
@@ -335,7 +335,7 @@ func _date_of(d: int) -> String:
 
 
 func _metric(s: GameState, key: String) -> float:
-	return float(s.metrics.get(key, 0))
+	return s.realm.figure(key)
 
 
 func _summary(repo: DataRepository, s: GameState, start: Dictionary, sums: Dictionary) -> void:
@@ -354,8 +354,8 @@ func _summary(repo: DataRepository, s: GameState, start: Dictionary, sums: Dicti
 			var e: Regiment = s.regiments[c]
 			print("  garrison %s: dead %d wounded %d morale %d" % [c, e.dead, e.wounded, e.morale])
 	print("  battles %d (crown won %d, lost %d, neither %d); manors moved %d; town losses %d" % [
-		int(sums["battles"]), int(sums["won"]), int(sums["lost"]), int(sums["drawn"]), s.manor_log.size(),
-		s.town_losses.size()])
+		int(sums["battles"]), int(sums["won"]), int(sums["lost"]), int(sums["drawn"]), s.country.manor_log.size(),
+		s.siege.town_losses.size()])
 	print("  raided %d gold; treasury %+d, strategic %+d, contentment %+.1f; war letters %d" % [
 		int(sums["taken"]), int(_metric(s, "treasury") - float(start["treasury"])),
 		int(_metric(s, "strategic") - float(start["strategic"])),

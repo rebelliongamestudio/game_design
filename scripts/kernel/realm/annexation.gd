@@ -20,8 +20,9 @@ static func provinces_beside(repo: DataRepository, state: GameState, cells: Arra
 
 ## Moves the manors `cells`, all of one province, into `province`, with their people. Refuses an unknown manor or
 ## province, the province they are already in, and an empty reason; logs {tick, cell, annexed_from, annexed_to, reason}
-## a manor.
-static func join(repo: DataRepository, state: GameState, cells: Array, province: String, reason: Variant) -> bool:
+## a manor. `serving`: how many of the people of the province they lie in serve, by field (MilitaryCohort.held_by_field).
+static func join(repo: DataRepository, state: GameState, cells: Array, province: String, reason: Variant,
+		serving: Dictionary[String, int]) -> bool:
 	if cells.is_empty() or not repo.provinces.has(province) or MapManors.no_reason(reason):
 		return false
 	var from := state.land.province_of(cells[0])
@@ -30,17 +31,18 @@ static func join(repo: DataRepository, state: GameState, cells: Array, province:
 	var people := MapManors.people_by_field(repo, state, from)
 	state.land.join(cells, province)
 	for cell: int in cells:
-		ChangeLog.add(state.manor_log, Change.Entry.of(state.tick, str(cell), ChangeLog.ANNEXED, reason).between(from, province))
+		state.country.log_manor(Change.Entry.of(state.tick, str(cell), ChangeLog.ANNEXED, reason).between(from, province))
 	for field: String in people:
 		var gone: int = cells.reduce(func(sum: int, cell: int) -> int: return sum + int(people[field].get(cell, 0)), 0)
-		__move_people(repo, state, from, province, field, gone, reason)
+		__move_people(repo, state, from, province, field, gone, serving[field], reason)
 	return true
 
 
 ## Those who serve are counted where they were raised, and stay in that count.
-static func __move_people(repo: DataRepository, state: GameState, from: String, to: String, field: String, people: int, reason: Variant) -> void:
+static func __move_people(repo: DataRepository, state: GameState, from: String, to: String, field: String, people: int,
+		serving: int, reason: Variant) -> void:
 	var here := WorldFigures.whole(repo, state, WorldField.people_path(from, field))
-	var go := mini(people, here - MilitaryCohort.held_from(state, from, field))
+	var go := mini(people, here - serving)
 	if go > 0:
-		WorldLedger.apply(repo, state, WorldField.people_path(from, field), -float(go), reason, "province:" + to)
+		WorldLedger.apply(repo, state, WorldField.people_path(from, field), -float(go), reason, "province:" + to, false, serving)
 		WorldLedger.apply(repo, state, WorldField.people_path(to, field), float(go), reason, "province:" + from)

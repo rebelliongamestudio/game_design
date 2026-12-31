@@ -14,9 +14,9 @@ read `KERNEL_INTERFACE.md`; for the tables and where their data comes from,
   a call answers with, and the few that carry something through a day or an order
   (`TickEngine`, `ActionSystem`, `EventSystem`, `StateTx`).
 - **One class per file**, `class_name` = the file name in PascalCase.
-- **Private is a double underscore.** `__name` is used only by its own class
-  (`test_no_private_reach.gd`). A single underscore is older code and means "internal
-  by convention".
+- **A name says who may use it** (`test_no_private_reach.gd`). `__name`: its own file. `_name`: its own subject, the
+  files of one folder; the tests and the tools may too. Outside the kernel `_name` is its own file's alone. No underscore:
+  public, for everybody, with a line above it that says what it answers or does.
 - **Headless.** Nothing in the kernel touches a Node, a scene, the session or a view class
   (`tests/test_layers.gd`). Art, colours and terrain paint for kernel keys live in
   `scripts/common/art/`.
@@ -33,30 +33,24 @@ read `KERNEL_INTERFACE.md`; for the tables and where their data comes from,
   record's. A record that needs one number of a rule is handed it by its caller. A function
   that only passes a call on, a getter, an interface with one implementation or a signal does
   not take a reference away, it hides it. There is no exception (issue #1536).
-- **The rules stand in subjects, and the subjects in an order**: a subject is a folder of
-  `scripts/kernel/` with whatever folders are inside it, and a rule
-  names its own subject and those before it (`tests/kernel/test_rule_subjects.gd`). The rows and
-  records a subject is about stand in its folder with its rules. Lowest first:
+- **The rules stand in subjects, and the subjects in three layers**: a subject is a folder of
+  `scripts/kernel/` with whatever folders are inside it (`tests/kernel/test_rule_subjects.gd`). The rows and
+  records a subject is about stand in its folder with its rules, and its private functions and data are its own.
 
-  | Subject | What it is |
-  |---|---|
-  | base | the state and what holds and saves it, the tables' reader, dates, messages, values that name no rule, and the letters' store. Each subject writes its own letters into it |
-  | land, people, realm | the map and its manors; who there is; money, laws, houses, factions, the realms abroad |
-  | force, march | units, their men, stores and pay; the ground, the way, the camps, supply |
-  | post | the couriers' ride. What an arriving order does stands with the orders |
-  | sight | what the crown sees and knows |
-  | battle, siege, regiments | the field; towns; what a regiment does in its day |
-  | enemy | what the enemy wants. A battle or a siege is told it, and does not ask |
-  | council, orders | the story and the council's affairs; orders and their checks |
-  | letters, pages | what gathers the letters for the king; what a page shows |
-  | month | the day, the month, the campaign |
+  | Layer | Subjects | Who may use what |
+  |---|---|---|
+  | The top: the day, the orders, the pages | orders: orders and their checks; pages: what a page shows; month: the day, the month, the campaign; and `kernel.gd` | calls the public functions of all below |
+  | The peers | march: the ground, the way, the camps, supply; post: the couriers' ride, and the letters the king has; sight: what the crown sees and knows; battle; siege; regiments: what a regiment does in its day; enemy: what the enemy wants; council: the story and the council's affairs; letters: what gathers the letters for the king | call one another's public functions, for an answer needed on the spot; what needs none is news on the bus (§5.1) |
+  | The ground | base: the state and what holds and saves it, the tables' reader, dates, messages; land: the map and its manors; people: who there is; realm: money, laws, houses, factions, the realms abroad; force: units, their men, stores and pay | everybody reads its data; its owner alone writes it. It calls no peer: what it must know of one its caller hands in, or it is news |
 
-  Rules of one subject may name each other. `tests/kernel/` has the same folders; a guard over the
+  The ground's subjects and the top's stand in an order, as listed: a rule there names its own and those before it. The
+  peers have none. `tests/kernel/` has the same folders; a guard over the
   whole kernel stands at its top. What still names a later subject is the test's list `LEFT`, which only shrinks (issue #1536): what only
   looks into the state moves to the record it reads, a call moves up to its caller, or the caller
   hands the value in.
 - **The kernel stops at the regiment.** It keeps regiment-level state (position in
-  whole metres, order, counts). Where each figure stands is the 3D map's, derived and
+  whole metres, order, counts) and tells what happens between regiments; it has no model of a
+  single figure. Where each figure stands, walks and turns is the 3D map's, derived and
   never saved.
 
 ## 2. The data: `DataRepository`
@@ -82,7 +76,7 @@ read `KERNEL_INTERFACE.md`; for the tables and where their data comes from,
 - `repo.resolve_realm(slot)` binds `player_realm`, `raider_realm`, `neighbor_realm`,
   `empire_realm`, `rebel_realm` to the pack's kingdoms. Authored text never names a kingdom.
 - The rebels' realm is a kingdom of the pack that holds no land until a revolt gives it some. So a
-  list of realms that a player or the model meets is made from `MapOwnership.realms_in_play` (it
+  list of realms that a player or the model meets is made from `ArmySystem.realms_in_play` (it
   holds a province or has a host) or `RealmBorders.realms` (it has a border), never from
   `repo.kingdoms`; `tests/map3d/base/test_realms_in_play.gd` holds every such list, and the few scripts
   that may go over all kingdoms. It is no foreign court, with land or without: `ForeignCourts.ensure`.
@@ -161,8 +155,8 @@ a clone (`StateRecord`, section 4). Unsaved caches start empty, the `StateCache`
 
 A subject keeps its data in one object on the state, of a class that extends `SubjectData`
 (`state.sight` is a `SightData`); its class stands in the subject's folder, and `GameState.subjects()` lists them. The field
-has the folder's name, but for `regiments`, which is the table of the regiments: what their days leave is `state.army`; and for `council`,
-which is the table of who holds which seat: what the council keeps is `state.court`. What the kernel keeps of a host at war with the crown is in two: `state.force.hosts` (`EnemyHost`) is what battles, sieges and the king's scouts may find of it, `state.enemy.minds` (`HostMind`) what it thinks and remembers. `EnemyAi.raise` and `EnemyAi.dismiss` make and drop both. The fields that are not yet with a subject stand in `GameState`
+has the folder's name, but for `regiments`, which is the table of the regiments: what their days leave is `state.army`; and for `council`:
+what the council keeps is `state.court`, and who holds which seat is `state.people.council`. The land keeps two: `state.land` (`Land`) is who has which place, `state.country` (`CountryData`) what holds there, the laws, the hazards, what is learned. What the kernel keeps of a host at war with the crown is in two: `state.force.hosts` (`EnemyHost`) is what battles, sieges and the king's scouts may find of it, `state.enemy.minds` (`HostMind`) what it thinks and remembers. `EnemyAi.raise` and `EnemyAi.dismiss` make and drop both. The armed men of every realm are `state.force` too: the units (`army_roster`), who serves in them (`military_rosters`, `military_cohorts`), the receipts of what was done to them, and the prisoners. The fields that are not yet with a subject stand in `GameState`
 itself, and what follows is not for them.
 
 - **The class declares its fields and no more**, as a record does (section 4). The save, the copy, the
@@ -172,7 +166,10 @@ itself, and what follows is not for them.
   hold records; one record. Any other, such as a list inside a table, could hide a record that two states then
   write, and is an error when the class is first used. It becomes a record, or stands under `SAVED_BY_HAND`
   (section 4), where the class saves, reads, copies and fingerprints it, around `super`.
-- **Everybody reads its fields, and only its own methods write them.** A record goes into a field, and is taken to be
+- **Only its own methods write its fields. Who reads them goes by the layer** (§1): the data of the ground everybody; a
+  peer's its own subject alone, and the others ask its public functions, which may hand out a record to be read. The
+  files that still read a peer's are counted in `STILL_READ` in `tests/kernel/test_subject_data.gd`, which only
+  shrinks. `siege` is the model: `Siege.at_town`, `Siege.ids`, `SiegeGround.besieged`. A record goes into a field, and is taken to be
   written, by the base's functions alone (listed at the top of `subject_data.gd`), which note it: a copy marks as shared what was
   written since the last one, and does not go through the rest. A method that hands out a record to write is called
   `…_to_write`: the record's own change key has moved already, and where there is none it gives null and writes nothing.
@@ -182,8 +179,8 @@ itself, and what follows is not for them.
   kernel's write seal, which reports a subject whose data a step changed while its `revision` stood still. The scan
   does not follow a table that is handed on; the seal does not see such a write in a step that also wrote properly.
 - **It is data, so it names no rule** (§1). The rules stay static functions of `(repo, state)` in their
-  files: they look things up, decide, and call the methods. A rule or a record reads the data of its own subject and of
-  those before it; what a later one keeps, the caller hands in. A function of a later record that reads it
+  files: they look things up, decide, and call the methods. A rule or a record of the ground reads the data of its own
+  subject and of those before it; what a later one keeps, the caller hands in. A function of a later record that reads it
   counts as reading it.
 - **Each state has its own**, and the records in its tables are shared as ever (§3.3). A transaction
   that wrote a subject commits it whole, without its being named.
@@ -206,7 +203,8 @@ itself, and what follows is not for them.
   workshop's rate, what stands idle. The land's own functions write it, by cell (`give`, `raise_building`, `begin_work`,
   `set_focus`, …); who may, what it costs and why are the rules' (`MapManors`, `ManorBuildings`, `ManorFocus`). `built`,
   `works_under_way` and `cells_where` give the manors that have some of it.
-- **What a town has stands on it** (`Town`): who sits in it, its stores, the crown's wall, its occupation. The same way:
+- **What a town has stands on it** (`Town`): who sits in it, its stores, the crown's wall, what a siege left of its
+  walls, its occupation. The same way:
   `seat_unit`, `stock_to_fill`, `wall_to_write`, `occupy`, `occupation_to_write`, `end_occupation`. What a day asks of all towns
   at once (`seated`, `stocked`, `occupied`) is kept as they are written. The rules stand in `ArmyGround`, `TownStores`,
   `TownWalls` and `SiegeSystem`.
@@ -275,7 +273,7 @@ into the state:
 3. A field may be assigned by whoever took the record with `edit` (or the class's `edit_of`,
    which touches it), and by nobody else; a method of the record's own that writes calls
    `touch()` first. The caller takes the record with `StateRecord.edit(table, key)` (`edit_in(list, record)` or `edit_at(list, i)` for a list, `to_write()` for
-   a field that is one record), which the class wraps once with its type (`UnitRoster.edit_of`). It clones a shared record the first
+   a field that is one record), which its subject wraps once with its type (`ForceData.roster_to_write`), or its class (`Regiment.edit_of`). It clones a shared record the first
    time, puts the clone in the table and hands out that one afterwards. A variable read
    before the edit still holds the old record.
 4. A field may hold a record, a typed array or a typed dictionary of records (a part). It is
@@ -323,12 +321,12 @@ campaign is no move.
 
 Derived indexes are never saved and are rebuilt when stale:
 
-- `MilitaryIndex` (`state.military_index`): person → cohort ids. Kept current by
-  `added` / `removed` after each write; rebuilt when the table object or its size
-  changes; a commit takes the work's along with its table. `cohorts_of` re-checks each id, so it
-  never returns a cohort that no longer holds the person.
-- `Hazards` cell index, keyed by the state object and `state.hazards_rev`.
-- `BattleContacts.contact_scan`: per-scan bounds and distances for contact detection.
+- `ForceData.by_person`: person → cohort ids, asked through `cohorts_of`. `put_cohort` and `drop_cohort` keep it
+  current; it is built when first asked for, and again when the table has another size than it was built from. A
+  commit brings the work's with its table. `cohorts_of` looks each id up, so it never returns a cohort that no longer
+  holds the person.
+- `Hazards` cell index, keyed by `CountryData.hazards_revision`.
+- `BattleContacts._contact_scan`: per-scan bounds and distances for contact detection.
 - `QuietPairs` (in `state.cache`): the pairs of foes the last contact scan passed over, with what it
   read of each unit and of them all; the next scan looks only at pairs with a unit that has stirred.
   What the scan newly reads to pass a pair over is added to what `QuietPairs` keeps.
@@ -401,7 +399,7 @@ fifth.
 
 ### 5.1 What has happened: the bus
 
-A subject that needs an answer calls one that stands below it. What has *happened* it tells on the bus
+A subject that needs an answer calls for it (§1). What has *happened* it tells on the bus
 (`NewsBus.post(repo, state, news)`), and knows nobody who listens. The parts, all in `base/`:
 
 | Class | What it is |
@@ -487,7 +485,8 @@ faction that forms, moves or ends, a step of a story, a quarrel left alone, an e
 which days of a month it is asked about (`HappeningRule.EVERY`): at the turn alone, twice a month or on any day.
 - The turn of the month asks about all of them, whatever the table says, for what is counted by months is counted there.
   On the other days `CourtHappenings.of_the_day` asks, in one fixed order, as the day ends.
-- A chance is given for a month and shared out over the days on which it is drawn. What comes once a month at the most finds in the state
+- A chance is what a month brings the thing with, all its draws together, and it comes once at the most: none in a month whose turn
+  has opened a scene (`EventSystem.draw_in`). What comes once a month at the most finds in the state
   whether it has: nothing is kept of having asked, and a save inside a month goes on the same.
 - What needs the turn, such as the accounts that have just closed, is named with its reason in `HappeningRule.BOUND`, and its row can say nothing else.
 - A new happening is a row, a branch in `CourtHappenings` and its place in the month's turn.

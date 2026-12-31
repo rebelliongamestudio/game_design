@@ -118,8 +118,12 @@ static func __stop(repo: DataRepository, state: GameState, code: String) -> void
 
 static func __say_the_way(card: FactCard, repo: DataRepository, state: GameState, code: String, host: String) -> void:
 	var ride := 0 if CourierSystem.needs_none(state, code) else CourierSystem.eta_days(repo, state, CourierKind.ORDINARY, code)
-	var march := MarchForecast.arrival_days(repo, state, code, EnemyFood.camp_px(repo, state, host), Vector2(-1, -1), ride) - ride
+	var march := MarchForecast.arrival_days(repo, state, code, EnemyFood.camp_px(repo, state, host), Vector2(-1, -1), ride)
 	card.say("burn_ride", Msg.make("card.burn_camp.at_once") if ride == 0 else Msg.make("card.burn_camp.days", {"n": ride}))
+	if march == MarchForecast.NEVER:
+		card.say("burn_march", MarchForecast.never_word(state, [code]))
+		return
+	march -= ride
 	card.say("burn_march", Msg.make("card.burn_camp.days", {"n": march}))
 	var held := ArmyStores.days_in_hand(Units.record_or_start(repo, state, code).supplies,
 		ArmyStores.supply_use(repo, Units.row(repo, code, state), state))
@@ -135,7 +139,7 @@ static func __guard(repo: DataRepository, state: GameState, host: String) -> Dic
 	var reach := int(repo.bal("army_spread_reach_m"))
 	var men := 0
 	var last := -1
-	for g: Sighting in state.sight.sightings.values():
+	for g: Sighting in Sight.sightings(state).values():
 		if g.kind == Sighting.KIND_UNIT and MapCoords.within_m(Vector2i(g.x_m, g.y_m), camp, reach):
 			men += g.men
 			last = maxi(last, g.day)

@@ -63,7 +63,7 @@ func test_the_raiders_have_no_depot_and_the_save_says_nothing_of_it() -> void:
 	assert_true(s.force.hosts.has(raiders))
 	assert_eq(s.force.hosts[raiders].units, -1)
 	assert_false(s.force.hosts[raiders].to_dict().has("units"))
-	assert_true(EnemyMuster.is_ready(repo, s, raiders), "and need none to set out")
+	assert_true(EnemyMuster._is_ready(repo, s, raiders), "and need none to set out")
 
 
 func test_what_it_sets_out_with_comes_from_the_depot() -> void:
@@ -79,7 +79,7 @@ func test_what_it_sets_out_with_comes_from_the_depot() -> void:
 func test_a_depot_that_holds_too_little_for_all_gives_each_its_part_and_no_more_than_it_has() -> void:
 	__set_supplies(0)
 	s.force.host_to_write(main).put_depot(100)
-	EnemyMuster.stock_up(repo, s, main)
+	EnemyMuster._stock_up(repo, s, main)
 	assert_eq([__carried(), s.force.hosts[main].units], [100, 0])
 	assert_true(EnemyHost.regiments_of(s, main).all(func(c: String) -> bool: return s.foes[c].supplies > 0))
 
@@ -111,13 +111,13 @@ func test_a_host_with_nobody_left_needs_nothing_and_does_not_set_out() -> void:
 	for code: String in EnemyHost.regiments_of(s, main):
 		s.foes.erase(code)
 	assert_eq([HostDepots.need_of(repo, s, main, 30), HostDepots.days_left(repo, s, main)], [0, 0])
-	assert_false(EnemyMuster.is_ready(repo, s, main))
+	assert_false(EnemyMuster._is_ready(repo, s, main))
 
 
 # --- the guard at the camp -------------------------------------------------------
 
 func __guard(host := main) -> String:
-	return EnemyGarrison.key_of(host, EnemyGarrison.CAMP)
+	return EnemyGarrison._key_of(host, EnemyGarrison._CAMP)
 
 
 func test_the_least_of_its_columns_guards_the_camp_when_it_sets_out() -> void:
@@ -146,8 +146,8 @@ func test_the_guard_is_no_part_of_the_war_the_story_counts() -> void:
 	assert_eq(EnemyHost.hosts_in(repo, s, RaidHost.ROLE_MAIN), [main] as Array[String])
 	for code: String in EnemyHost.regiments_of(s, main):
 		s.foes.erase(code)
-	assert_true(WarBeats.gone(repo, s, main), "the war is over though the guard still stands")
-	s.enemy.mind_to_write(__guard()).lost_field(s.absolute_day())
+	assert_true(WarBeats._gone(repo, s, main), "the war is over though the guard still stands")
+	s.enemy.mind_to_write(__guard())._lost_field(s.absolute_day())
 	assert_false(EnemyAi.beaten(repo, s, RaidHost.ROLE_MAIN), "a beaten guard is no beaten host")
 
 

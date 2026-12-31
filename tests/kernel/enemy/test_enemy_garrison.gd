@@ -38,14 +38,14 @@ func _taken() -> GameState:
 			town = seat
 			break
 	assert_ne(town, "", "the pack quarters a regiment in a town that is not the depot")
-	garrison = EnemyGarrison.key_of(main, town)
+	garrison = EnemyGarrison._key_of(main, town)
 	for c: String in s.regiments.keys():
 		Play.place(repo, s, c, Play.town_m(repo, depot), ArmySystem.ORDER_STANDBY)
 	for c: String in EnemyHost.regiments_of(s, main):
 		Play.place(repo, s, c, Play.town_m(repo, town), ArmySystem.ORDER_GARRISON)
 	HostIntent.turn(repo, s, main, EnemyHost.MODE_SIEGE, "test")
 	s.force.hosts[main].aim(EnemyHost.KIND_TOWN, town)
-	EnemyHostMarch.ensure_deployments(repo, s)
+	EnemyHostMarch._ensure_deployments(repo, s)
 	HostSieges.settle_day(repo, s, Play.storm_won(repo, s, String(s.force.hosts[main].target_id)))
 	assert_eq(s.force.hosts[main].mode, EnemyHost.MODE_HOLD, "the town is taken")
 	return s
@@ -57,7 +57,7 @@ func _think_after(s: GameState, days: int) -> Array:
 	while s.day > Calendar.DAYS_PER_TICK:
 		s.day -= Calendar.DAYS_PER_TICK
 		s.tick += 1
-	return Play.hosts_tell(s, EnemyAi.think_day.bind(repo, s))
+	return Play.hosts_tell(s, EnemyAi._think_day.bind(repo, s))
 
 
 func _fit(s: GameState, host: String) -> int:

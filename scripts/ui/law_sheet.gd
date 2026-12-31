@@ -49,14 +49,14 @@ func title() -> Label:
 	return %Name
 
 
-static func __fill(into: Container, figures: Array[LawAhead.Figure], beside: bool) -> void:
+func __fill(into: Container, figures: Array[LawAhead.Figure], beside: bool) -> void:
 	for at in maxi(figures.size(), into.get_child_count()):
 		if at >= into.get_child_count():
 			into.add_child(FIGURE.instantiate())
 		var line: LawFigure = into.get_child(at)
 		line.visible = at < figures.size()
 		if line.visible:
-			line.show_figure(figures[at], beside)
+			line.show_figure(session.kernel.names, figures[at], beside)
 
 
 ## Whom the decree would move, the one who minds most first.

@@ -55,8 +55,8 @@ func test_the_capital_is_read_first() -> void:
 
 func test_the_rebels_are_called_so() -> void:
 	FactionSystem.found(repo, s, "half_brother", "conspiracy", 70, ["char_lady_corina"])
-	assert_true(Revolts.open(repo, s, "half_brother"))
+	assert_true(Revolts._open(repo, s, "half_brother"))
 	var raider := String(repo.realm_vars()["raider_realm"])
 	for at: String in [town, capital]:
-		for line: String in __words(EVENTS.map(func(kind: String) -> Dictionary: return __event(kind, at, s.revolt.host))):
+		for line: String in __words(EVENTS.map(func(kind: String) -> Dictionary: return __event(kind, at, s.realm.revolt.host))):
 			assert_false(raider in line or "news." in line, line)

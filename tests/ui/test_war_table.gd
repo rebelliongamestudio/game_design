@@ -109,8 +109,8 @@ func test_the_seal_shows_who_waits_until_the_council_is_entered() -> void:
 	var seal := court.council_handle() as WaxSeal
 	# the opening months are calm: give two ministers a matter — the church
 	# and the crown's name below their lines in concerns.csv — and turn the month
-	session.fixture(func(s: GameState) -> void: s.metrics["church_opinion"] = 30.0)
-	session.fixture(func(s: GameState) -> void: s.metrics["legitimacy"] = 30.0)
+	session.fixture(func(s: GameState) -> void: s.realm.church_opinion = 30.0)
+	session.fixture(func(s: GameState) -> void: s.realm.legitimacy = 30.0)
 	session.run(&"next_tick")
 	if session.kernel.state.court.pending_event != null:
 		session.run(&"apply_event_choice", [session.kernel.state.court.pending_event.choices[0].choice_id])
@@ -121,7 +121,7 @@ func test_the_seal_shows_who_waits_until_the_council_is_entered() -> void:
 	seal.refresh()
 	assert_eq(seal.waiting_ids(), waiting, "the seal's miniatures are this month's speakers")
 	for id in waiting:
-		assert_true(session.kernel.state.characters.has(id), "each a living minister")
+		assert_true(session.kernel.state.people.characters.has(id), "each a living minister")
 	seal.pressed.emit()
 	seal.refresh()
 	assert_eq(seal.waiting_ids().size(), 0, "entering the council hears them")
@@ -136,8 +136,8 @@ func test_the_council_stands_in_a_row_by_the_seal() -> void:
 	var seal := court.council_handle() as WaxSeal
 	seal.refresh()
 	var seated: Array[String] = []
-	for seat: String in session.kernel.state.council:
-		var id := String(session.kernel.state.council[seat])
+	for seat: String in session.kernel.state.people.council:
+		var id := String(session.kernel.state.people.council[seat])
 		if id != "" and not id in seated:
 			seated.append(id)
 	assert_eq(seal.council_ids(), seated, "every sitting councillor, in seat order")
@@ -150,7 +150,7 @@ func test_the_council_stands_in_a_row_by_the_seal() -> void:
 		assert_lt(cs[i].x, cs[i - 1].x, "running leftward from the seal")
 	assert_eq(seal.councillor_at(cs[0]), seated[0])
 	var tip := seal._get_tooltip(cs[0])
-	assert_string_contains(tip, session.kernel.state.characters[seated[0]].display_name)
+	assert_string_contains(tip, session.kernel.state.people.characters[seated[0]].display_name)
 	assert_eq(seal.councillor_at(Vector2(seal.size.x - seal.seal_px * 0.5, seal.seal_px * 0.5)), "",
 		"the seal itself is no councillor")
 
@@ -182,7 +182,7 @@ func test_the_steward_brings_matters_when_the_chancellor_is_gone() -> void:
 	var s := CampaignFactory.new_campaign(repo, 5)
 	EventEffects.apply("leave_court:chancellor:gone", s, repo)
 	for id: String in ["c0_12p", "c0_13", "c0_13k", "c0_14p", "c0_14l", "c0_15", "c0_15p", "c0_16", "c0_16p", "ev_01"]:
-		s.court.open_event(PendingEvent.of(id))
+		s.court.open_event(PendingEvent._of(id))
 		assert_eq(ConversationBeats.event_presenter(SuiteData.kernel(repo, s)), "char_steward", id)
 
 ## The man the ledger convicts does not bring the ledger, nor the private talk
@@ -192,7 +192,7 @@ func test_the_chancellor_does_not_bring_the_book_that_convicts_him() -> void:
 	var s := CampaignFactory.new_campaign(repo, 5)
 	for want: Array in [["c0_01", "char_lord_malvern"], ["c0_03l", "char_spymaster"], ["c0_05", "char_steward"],
 			["c0_06p", "char_steward"], ["c0_06m", "char_steward"], ["c0_12", "char_steward"], ["c0_12p", "char_steward"]]:
-		s.court.open_event(PendingEvent.of(want[0]))
+		s.court.open_event(PendingEvent._of(want[0]))
 		assert_eq(ConversationBeats.event_presenter(SuiteData.kernel(repo, s)), want[1], want[0])
 
 ## "Show me the land": the talk closes on the MANORS layer with the card of one
@@ -235,7 +235,7 @@ func test_a_months_event_waits_on_the_table_while_time_runs() -> void:
 		session.kernel.engine.events._fire("ev_10", st))   # church: the Chaplain's to bring
 	assert_not_null(session.kernel.state.court.pending_event)
 	assert_eq(ConversationBeats.event_presenter(session.kernel),
-		String(session.kernel.state.council["chaplain"]), "a church event is the Chaplain's")
+		String(session.kernel.state.people.council["chaplain"]), "a church event is the Chaplain's")
 	var day := session.kernel.state.absolute_day()
 	session.clock.set_speed(1)
 	r._process(LookTables.number("time_day_seconds") * 1.01)
@@ -246,7 +246,7 @@ func test_a_months_event_waits_on_the_table_while_time_runs() -> void:
 	assert_true(r.current_screen is CourtScreen, "the table stays")
 	var seal := court.council_handle() as WaxSeal
 	seal.refresh()
-	assert_eq(seal.bubble_for(), String(session.kernel.state.council["chaplain"]))
+	assert_eq(seal.bubble_for(), String(session.kernel.state.people.council["chaplain"]))
 
 ## A scene somebody without a seat tells himself (event_presenters.csv's `person`): he is its presenter,
 ## and the seal raises no bubble, having no miniature of his.
@@ -256,16 +256,16 @@ func test_somebody_there_tells_his_own_scene() -> void:
 	await wait_process_frames(2)
 	session.fixture(func(st: GameState) -> void:
 		st.court.hear([], true)
-		st.court.open_event(PendingEvent.of("c0_34t")))
+		st.court.open_event(PendingEvent._of("c0_34t")))
 	assert_eq(ConversationBeats.event_presenter(session.kernel), "char_duke_tomas")
 	var seal := court.council_handle() as WaxSeal
 	seal.refresh()
 	assert_eq(seal.bubble_for(), "")
-	session.fixture(func(st: GameState) -> void: st.court.open_event(PendingEvent.of("c0_34vn")))
+	session.fixture(func(st: GameState) -> void: st.court.open_event(PendingEvent._of("c0_34vn")))
 	assert_eq(ConversationBeats.event_presenter(session.kernel), "char_princess")
-	session.fixture(func(st: GameState) -> void: st.court.open_event(PendingEvent.of("c0_34d")))
+	session.fixture(func(st: GameState) -> void: st.court.open_event(PendingEvent._of("c0_34d")))
 	assert_eq(ConversationBeats.event_presenter(session.kernel),
-		String(session.kernel.state.council["steward"]), "the Steward keeps the rest")
+		String(session.kernel.state.people.council["steward"]), "the Steward keeps the rest")
 
 
 ## No compass lies on the table

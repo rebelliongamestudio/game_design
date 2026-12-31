@@ -34,7 +34,7 @@ func __months(count: int, check: Callable) -> void:
 func __lose(seats: Array[String]) -> void:
 	__run(&"fixture", [func(s: GameState) -> void:
 		for seat in seats:
-			EventEffects.apply("leave_court:%s:gone" % s.council[seat], s, data)])
+			EventEffects.apply("leave_court:%s:gone" % s.people.council[seat], s, data)])
 
 
 static func __asked(offers: Array[OrderOffer]) -> Array:
@@ -58,7 +58,7 @@ func test_the_councils_matters_month_by_month() -> void:
 				assert_eq(matters.proposals[key]["seat"], proposals[key]["seat"], "%s, %s" % [when, key])
 				assert_eq(matters.proposals[key]["tradeoff"], proposals[key]["tradeoff"], "%s, %s" % [when, key])
 				assert_true(k.court.still_holds(proposals[key]), "%s, %s" % [when, key])
-			for who: String in k.state.council.values():
+			for who: String in k.state.people.council.values():
 				var remark: Variant = k.court.remark_of(report.tick, who)
 				assert_true(remark == Remarks.of(data, k.state, report.tick, who), "%s, %s" % [when, who])
 				heard["remarks"] += 0 if Msg.is_blank(remark) else 1
@@ -71,7 +71,7 @@ func test_the_councils_matters_month_by_month() -> void:
 func test_an_order_the_crown_can_no_longer_give_does_not_hold() -> void:
 	__run(&"next_tick")
 	var proposals: Array = k.court.matters(k.current_report).proposals.values()
-	__run(&"fixture", [func(s: GameState) -> void: s.metrics["treasury"] = -100000.0])
+	__run(&"fixture", [func(s: GameState) -> void: s.realm.treasury = -100000.0])
 	for proposal: Dictionary in proposals:
 		assert_eq(k.court.still_holds(proposal), SuggestionGenerator.holds(data, k.state, proposal))
 
@@ -106,7 +106,7 @@ func test_empty_chairs() -> void:
 			assert_eq(__asked(k.court.seat_offers(seat)), __asked(by_rule), seat)
 			filled += by_rule.size()
 			assert_eq(k.court.spokesman_for(seat),
-				String(k.state.council.get(EmptySeats.speaker(data, k.state, seat), "")), seat)
+				String(k.state.people.council.get(EmptySeats.speaker(data, k.state, seat), "")), seat)
 		assert_eq(asked, CouncilSeats.to_fill(data, k.state), "the seats the model is told of")
 	assert_gt(filled, 0)
 
@@ -116,8 +116,8 @@ func test_a_debate_and_the_kings_answers() -> void:
 	assert_null(k.court.debate())
 	assert_eq(k.court.debate_answers(0).size(), 0)
 	__run(&"fixture", [func(s: GameState) -> void:
-		s.metrics["treasury"] = 10000.0
-		s.metrics["strategic"] = 10000.0])
+		s.realm.treasury = 10000.0
+		s.realm.strategic = 10000.0])
 	__run(&"try_execute", [ActionRequest.make("LEVY_RAISE")])
 	__same_debate(false)
 	var rate := int(LawSystem.decreed(data, k.state, "tax_rate"))
@@ -125,14 +125,14 @@ func test_a_debate_and_the_kings_answers() -> void:
 	__run(&"try_execute", [ActionRequest.make("LAW_SET", {"law": "tax_rate", "value": str(rate + 1)})])
 	__run(&"fixture", [func(s: GameState) -> void:
 		var over := CouncilDebate.new()
-		over.favours = String(s.council["steward"])
-		over.opposes = String(s.council["marshal"])
+		over.favours = String(s.people.council["steward"])
+		over.opposes = String(s.people.council["marshal"])
 		over.order = "LAW_SET"
 		over.law = "tax_rate"
 		over.was = rate
 		over.axis = AuthoredPerson.AXES[0]
-		over.since_day = s.law_decree["tax_rate"].day
-		over.label = LawRule.phrase("tax_rate", s.law_decree["tax_rate"].value)
+		over.since_day = s.country.law_decree["tax_rate"].day
+		over.label = LawRule.phrase("tax_rate", s.country.law_decree["tax_rate"].value)
 		s.court.open_debate(over)])
 	__same_debate(true)
 
@@ -159,16 +159,16 @@ func test_the_story_before_the_crown() -> void:
 			ConcernScanner.worries(k.state, data, "unrest", RealmFigures.now(data, k.state, "unrest")), when)
 		assert_null(k.court.war_preparation(), when)
 		assert_false(k.court.is_crown_lost(), when))
-	__run(&"fixture", [func(s: GameState) -> void: s.metrics["unrest"] = 100.0])
+	__run(&"fixture", [func(s: GameState) -> void: s.realm.unrest = 100.0])
 	assert_true(k.court.worries("unrest"))
 
 
 func test_who_holds_the_seats() -> void:
 	__lose(["steward"])
 	var seats := k.court.seats()
-	assert_eq(Dictionary(seats), Dictionary(k.state.council), "the empty ones too")
-	assert_eq(seats.keys(), k.state.council.keys(), "in the council's order")
-	assert_eq(k.court.holder_of("marshal"), k.state.council["marshal"])
+	assert_eq(Dictionary(seats), Dictionary(k.state.people.council), "the empty ones too")
+	assert_eq(seats.keys(), k.state.people.council.keys(), "in the council's order")
+	assert_eq(k.court.holder_of("marshal"), k.state.people.council["marshal"])
 	assert_eq(k.court.holder_of("steward"), "")
 	assert_eq(k.court.holder_of("no such seat"), "")
 	seats["marshal"] = "you"
@@ -180,7 +180,7 @@ func test_the_event_before_the_crown() -> void:
 	assert_eq(k.court.event_waiting(), "")
 	assert_null(k.court.event())
 	__run(&"fixture", [func(s: GameState) -> void:
-		s.court.open_event(PendingEvent.of("ev_test", "a title"))
+		s.court.open_event(PendingEvent._of("ev_test", "a title"))
 		s.court.pending_event.offer("yes", "Yes")])
 	assert_eq(k.court.event_waiting(), "ev_test")
 	var event := k.court.event()

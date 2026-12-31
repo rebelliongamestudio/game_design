@@ -14,6 +14,12 @@ extends RefCounted
 const MARCHING := "marching"
 const GARRISONED := "garrisoned"
 const STANDBY := "standby"
+## The same, of a foot unit that stands on guard in its ranks (Map3DUnitGuard), and of those of its men who kneel:
+## going down, held there, and getting up.
+const GARRISONED_RANKS := "garrisoned_ranks"
+const KNEEL_DOWN := "kneel_down"
+const KNEEL_HELD := "kneel_held"
+const KNEEL_UP := "kneel_up"
 ## The battle projection's action for a regiment (`map_units`), lower-cased.
 const BATTLE_PREFIX := "battle_"
 const BATTLE := ["battle_attack", "battle_defend", "battle_garrison", "battle_march"]
@@ -78,7 +84,7 @@ const GUARDS := ["standby", "defend", "brace"]
 const RIDDEN_DOWN := ["fall_standby_back", "fall_standby_side", "fall_defend_back", "fall_defend_side", "fall_brace_back", "fall_brace_side",
 	"rise_standby_back", "rise_standby_side", "rise_defend_back", "rise_defend_side", "rise_brace_back", "rise_brace_side"]
 ## Those only an arm that has the clips has rows for.
-const OF_SOME_ARMS := [BRACE_DOWN, BRACE_HELD, BRACE_UP, CHARGE_LOWER, CHARGE_RUN, CHARGE_STRIKE] + RIDDEN_DOWN
+const OF_SOME_ARMS := [GARRISONED_RANKS, KNEEL_DOWN, KNEEL_HELD, KNEEL_UP, BRACE_DOWN, BRACE_HELD, BRACE_UP, CHARGE_LOWER, CHARGE_RUN, CHARGE_STRIKE] + RIDDEN_DOWN
 
 
 ## The situation of a man who falls out of `guard`, one of GUARDS, `way` "back" or "side".
@@ -100,9 +106,9 @@ static func known(situation: String, stances: Array) -> bool:
 
 ## A regiment's piece: it walks (`walking`, while the clock runs, or easing
 ## in); the battle projection's `battle_action` for it ("" outside a battle);
-## its stance; its standing order. A stance's standing clip never applies
-## under a march order.
-static func regiment(walking: bool, order: String, stance: String, battle_action: String) -> Array:
+## its stance; its standing order, which its men stand under `on_guard` in their ranks or not. A stance's
+## standing clip never applies under a march order.
+static func regiment(walking: bool, order: String, stance: String, battle_action: String, on_guard := false) -> Array:
 	var out: Array = []
 	if walking:
 		out.append(MARCHING)
@@ -110,6 +116,8 @@ static func regiment(walking: bool, order: String, stance: String, battle_action
 		out.append(BATTLE_PREFIX + battle_action.to_lower())
 	if stance != "" and order != ArmySystem.ORDER_MARCH:
 		out.append(STANCE_PREFIX + stance)
+	if on_guard:
+		out.append(GARRISONED_RANKS)
 	out.append(GARRISONED if order == ArmySystem.ORDER_GARRISON else STANDBY)
 	return out
 

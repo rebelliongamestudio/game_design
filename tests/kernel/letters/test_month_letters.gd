@@ -41,7 +41,7 @@ func _keys(letter: Missive) -> Array:
 # --- the withheld dues
 
 func _withholds(family: String, memory := -60) -> Missive:
-	for other: String in s.houses:
+	for other: String in s.realm.houses:
 		HouseContract.remember(data, s, other, 100, Msg.make("house.reason.forgiven", {"gold": 0}))
 	HouseBook.edit_of(s, family).memory = memory
 	TickEngine.new(data)._settle_month(s)
@@ -87,7 +87,7 @@ func test_an_old_letters_order_takes_what_is_owed_that_day() -> void:
 	var letter := _withholds(HOUSE)
 	HouseBook.edit_of(s, HOUSE).unpaid = 40
 	HouseBook.edit_of(s, HOUSE).purse = 500
-	s.metrics["treasury"] = 1000.0
+	s.realm.treasury = 1000.0
 	var press := MissiveBoard.orders_of(data, s, letter)[0]
 	ActionSystem.new(data).execute(press.request, s)
 	assert_eq([HouseBook.of(s, HOUSE).unpaid, HouseBook.of(s, HOUSE).purse], [0, 460])
@@ -116,8 +116,8 @@ func test_a_sum_too_small_to_win_the_house_says_so() -> void:
 func test_a_house_with_a_councillor_can_be_heard_first_and_one_not_of_the_family_is_not_said_to_be() -> void:
 	_withholds(HOUSE)
 	var seated := ""
-	for family: String in s.houses:
-		if MapManors.house_voice(data, s, family) in s.council.values():
+	for family: String in s.realm.houses:
+		if HouseVoices.house_voice(data, s, family) in s.people.council.values():
 			seated = family
 	assert_ne(seated, "")
 	var letter := MonthLetters.dues_withheld(data, s, [seated, "Harrow"])
@@ -150,9 +150,9 @@ func _steward(concerns: Array) -> Missive:
 
 
 func test_a_good_month_of_the_stewards_says_so_in_one_sentence() -> void:
-	s.metrics["treasury"] = 200000.0
-	s.metrics["grain"] = 300000.0
-	var concerns := ConcernScanner.scan(s, data, 5000, 5000)
+	s.realm.treasury = 200000.0
+	s.realm.grain = 300000.0
+	var concerns := ConcernScanner._scan(s, data, 5000, 5000)
 	var letter := _steward(concerns)
 	assert_eq(_keys(letter).slice(0, 2), ["well", "tax_total"])
 	assert_string_contains(_said(letter, "well"), "Nothing here needs you this month")
@@ -164,16 +164,16 @@ func test_a_good_month_of_the_stewards_says_so_in_one_sentence() -> void:
 
 func test_a_bad_month_of_the_stewards_opens_with_what_needs_the_king() -> void:
 	s.tick = 2   # past the opening tick, when the grain's lines begin to count
-	s.metrics["treasury"] = 10.0
-	s.metrics["grain"] = 10.0
-	var concerns := ConcernScanner.scan(s, data, 0, 0)
+	s.realm.treasury = 10.0
+	s.realm.grain = 10.0
+	var concerns := ConcernScanner._scan(s, data, 0, 0)
 	var letter := _steward(concerns)
 	assert_eq(_keys(letter).slice(0, 3), ["needs_0", "needs_1", "tax_total"])
 	assert_string_contains(_said(letter, "needs_0"), "Mind this, my lord:")
 	assert_string_contains(_said(letter, "needs_1"), "And this:")
 	var both := _said(letter, "needs_0") + _said(letter, "needs_1")
 	assert_string_contains(both, "the treasury is empty by")
-	assert_string_contains(both, "the crown's stores hold 10 grain")
+	assert_string_contains(both, "the crown's stores hold 0.5 carts of grain")
 	TranslationServer.set_locale("zh")
 	assert_string_contains(_said(letter, "needs_0"), "请您留意")
 	_whole(letter)
@@ -190,7 +190,9 @@ func test_every_concern_of_the_stewards_has_its_sentence() -> void:
 	worded.sort()
 	assert_eq(worded, told)
 	for matter: String in told:
-		var concern := {"told": matter, "value": 1200, "line": 3400}
+		var metric := "treasury" if matter == "treasury_months" else String(data.concerns.filter(
+			func(row: ConcernRule) -> bool: return row.told == matter)[0].metric)
+		var concern := {"told": matter, "metric": metric, "value": 1200, "line": 3400}
 		if matter == "treasury_months":
 			concern["day"] = Calendar.date(4)
 		_whole(_steward([concern]))
@@ -199,7 +201,7 @@ func test_every_concern_of_the_stewards_has_its_sentence() -> void:
 func test_the_filed_report_names_the_councils_own_matters() -> void:
 	var engine := TickEngine.new(data)
 	engine.advance(s)
-	s.metrics["treasury"] = 10.0
+	s.realm.treasury = 10.0
 	var report := engine.advance(s)
 	var letter: Missive = s.post.missives.filter(func(m: Missive) -> bool: return m.kind == "monthly")[0]
 	var his := report.concerns.filter(func(c: Dictionary) -> bool: return MonthLetters.STEWARD_MATTERS.has(c["told"]))
@@ -248,9 +250,9 @@ func test_a_good_month_of_the_marshals_says_so_and_lists_no_empty_figures() -> v
 func test_a_bad_month_of_the_marshals_names_the_regiments_in_trouble_first() -> void:
 	var codes := _regiments()
 	var town: String = TownStores.realm_towns(data, s)[0]
-	s.march.set_line(codes[1], SupplyLines.new_record(town, 1000, 1))
+	s.march.set_line(codes[1], SupplyLines._new_record(town, 1000, 1))
 	s.march.line_to_write(codes[1]).state = SupplyLines.CUT
-	s.march.set_line(codes[3], SupplyLines.new_record(town, 1000, 1))
+	s.march.set_line(codes[3], SupplyLines._new_record(town, 1000, 1))
 	s.march.line_to_write(codes[3]).state = SupplyLines.FRONT
 	var letter := MonthLetters.marshal(data, s, 1, [_row(codes[0], 20), _row(codes[1], 15), _row(codes[3], 15), _row(codes[2], 2)])
 	assert_eq(_keys(letter), ["needs_0", "needs_1", "needs_2",
@@ -290,7 +292,7 @@ func test_a_regiment_no_town_feeds_needs_the_king_unless_it_marches() -> void:
 func test_a_town_that_runs_low_under_a_line_is_named() -> void:
 	var codes := _regiments()
 	var town: String = TownStores.realm_towns(data, s)[0]
-	s.march.set_line(codes[1], SupplyLines.new_record(town, 1000, 1))
+	s.march.set_line(codes[1], SupplyLines._new_record(town, 1000, 1))
 	var line := s.march.line_to_write(codes[1])
 	line.state = SupplyLines.FLOWING
 	var rows := [_row(codes[0], 20), _row(codes[1], 15).merged({"town": town, "rate": 1000}, true)]

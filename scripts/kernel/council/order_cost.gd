@@ -3,7 +3,7 @@ extends WordedRow
 ## A row of data/realm/order_costs.csv: what an order costs the crown when it carried no cost of
 ## its own, or every time (`always`). `generic_order` and `EVENT_CHOICE` have one and are no orders.
 
-const EXEMPT := "none"
+const __EXEMPT := "none"
 
 var action_code := ""
 var cost := ""               ## EventEffects ops; "" for an exempt one
@@ -19,7 +19,7 @@ static func of(line: CsvLine) -> OrderCost:
 	out.action_code = line.text("action_code")
 	out.always = line.flag("always")
 	out.cost = line.text("cost").strip_edges()
-	if out.cost == EXEMPT:
+	if out.cost == __EXEMPT:
 		out.cost = ""
 	for op in out.cost.split(";", false):
 		out.__add(op.strip_edges().split(":"))
@@ -43,7 +43,7 @@ static func metric_cost_of(data: DataRepository, action_code: String, metric: St
 
 ## The ops with `target` in the place of the word "target", so that a punishment charges the
 ## punished.
-func ops_for(target: String) -> String:
+func _ops_for(target: String) -> String:
 	return cost.replace(":target:", ":%s:" % target) if target != "" else cost
 
 

@@ -4,7 +4,7 @@ extends RefCounted
 ## front, and guns fire flat through the lanes between two front blocks. Outside a line a shooter
 ## strikes at `battle_ranged_reach_m` (BattleEngagement.reach_m).
 
-static func share(repo: DataRepository, state: GameState, code: String) -> int:
+static func _share(repo: DataRepository, state: GameState, code: String) -> int:
 	var row := Units.row(repo, code, state)
 	if row == null:
 		return 0
@@ -22,7 +22,7 @@ static func share(repo: DataRepository, state: GameState, code: String) -> int:
 ## Whether a unit's shots fly flat, so its friends block them: any machinery crew (the cannon)
 ## does; bows and crossbows (`ranged`) loose arcing volleys over their own lines.
 ## ponytail: by arm type; a trebuchet arm (machinery that arcs) needs a per-arm flag when it lands.
-static func flat(repo: DataRepository, state: GameState, code: String) -> bool:
+static func _flat(repo: DataRepository, state: GameState, code: String) -> bool:
 	var row := Units.row(repo, code, state)
 	if row == null:
 		return false
@@ -33,12 +33,12 @@ static func flat(repo: DataRepository, state: GameState, code: String) -> bool:
 
 
 ## Those of `ready` that can shoot from the second line at the foe's front today.
-static func shooting(repo: DataRepository, state: GameState, battle: Battle, ready: Array[String]) -> Array[String]:
+static func _shooting(repo: DataRepository, state: GameState, battle: Battle, ready: Array[String]) -> Array[String]:
 	return ready.filter(func(code: String) -> bool:
 		var cell := BattleLines.cell_of(battle, code)
 		return int(cell["line"]) == BattleCells.SECOND and BattleLines.is_shooter(repo, state, code) \
 			and not battle.ground.reserves.has(code) \
-			and (not flat(repo, state, code) or __lane_open(battle, Battle.side_of(battle, code), code)))
+			and (not _flat(repo, state, code) or __lane_open(battle, Battle.side_of(battle, code), code)))
 
 
 ## Whether a flat shot has a way to the foe: no friend with a cell in the gun's file or beside it is
@@ -47,12 +47,12 @@ static func __lane_open(battle: Battle, side: String, gun: String) -> bool:
 	var file := int(BattleLines.cell_of(battle, gun)["file"])
 	return not (battle.side(side).units as Array).any(func(code: String) -> bool:
 		var cell := BattleLines.cell_of(battle, code)
-		return not cell.is_empty() and absi(int(cell["file"]) - file) <= 1 and not BattleDeployment.formed(battle, code))
+		return not cell.is_empty() and absi(int(cell["file"]) - file) <= 1 and not BattleDeployment._formed(battle, code))
 
 
 ## Whether `code`, a shooter, has a foe upon it who attacks hand to hand: it defends itself then,
 ## whatever its order.
-static func defends(repo: DataRepository, state: GameState, battle: Battle, code: String) -> bool:
+static func _defends(repo: DataRepository, state: GameState, battle: Battle, code: String) -> bool:
 	if not BattleLines.is_shooter(repo, state, code):
 		return false
 	var foes: Array = []
@@ -67,12 +67,12 @@ static func defends(repo: DataRepository, state: GameState, battle: Battle, code
 
 
 ## Whether `code` looses its shots today: a shooter in a fight that nobody has at close quarters.
-static func fires(repo: DataRepository, state: GameState, battle: Battle, code: String) -> bool:
+static func _fires(repo: DataRepository, state: GameState, battle: Battle, code: String) -> bool:
 	return BattleLines.is_shooter(repo, state, code) \
 		and fires_in(repo, state, battle, code, BattleEngagement.pairs(repo, state, battle))
 
 
 ## `fires` for a shooter, by one who has the day's `fights` (BattleEngagement.pairs): to work them out is what costs.
 static func fires_in(repo: DataRepository, state: GameState, battle: Battle, code: String, fights: Array[LinePair]) -> bool:
-	return not defends(repo, state, battle, code) and not BattleEngagement.leaving(state, battle, code) \
-		and BattleEngagement.pair_of(fights, code) != null
+	return not _defends(repo, state, battle, code) and not BattleEngagement.leaving(state, battle, code) \
+		and BattleEngagement._pair_of(fights, code) != null

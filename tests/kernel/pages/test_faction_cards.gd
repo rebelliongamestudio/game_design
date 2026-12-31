@@ -22,7 +22,7 @@ func before_each() -> void:
 	s = SuiteData.campaign(data, 7)
 	s.tick = 17
 	s.court.keep_phase(CouncilPhase.GUIDED)   # the council proposes orders for ever
-	s.metrics["treasury"] = 20000.0
+	s.realm.treasury = 20000.0
 	LawDecrees.impose(data, s, "tax_rate", "5")
 	FactionSystem.found(data, s, PARTY, "petition", 75, [CORINA, EDGAR, "?" + QUEEN])
 	__party().told = "petition"
@@ -89,10 +89,10 @@ func test_each_member_the_king_sees_with_what_moves_him() -> void:
 	assert_string_contains(rows[2], "Lord Edgar")
 	assert_string_contains(rows[1], "determined")
 	assert_string_contains(rows[2], "could be won back")
-	assert_string_contains(rows[2], Words.say(NameAnswers.of(data, s), "card.signed", {"figure_signed": int(s.characters[EDGAR].opinion)}))
-	s.characters[EDGAR].opinion = -60
+	assert_string_contains(rows[2], Words.say(NameAnswers.of(data, s), "card.signed", {"figure_signed": int(s.people.characters[EDGAR].opinion)}))
+	Character.edit_of(s, EDGAR).opinion = -60
 	assert_string_contains(__rows("faction_member")[2], "going further each month")
-	s.characters[EDGAR].opinion = 60
+	Character.edit_of(s, EDGAR).opinion = 60
 	assert_string_contains(__rows("faction_member")[2], "cooling")
 
 
@@ -100,7 +100,7 @@ func test_a_hidden_member_leaves_no_trace_on_the_page() -> void:
 	assert_false(__all_words().contains("Victoria"))
 	var strength := __rows("faction_strength")
 	__party().members[QUEEN].commitment = 100
-	s.characters[QUEEN].skills["sk_intrigue"] = 60
+	Character.edit_of(s, QUEEN).skills["sk_intrigue"] = 60
 	assert_eq(__rows("faction_strength"), strength, "her weight does not show either")
 	FactionSystem.commit(s, PARTY, QUEEN, -90, "she thought better of it")
 	FactionCourse.settle_month(data, s)
@@ -189,20 +189,20 @@ func test_the_chancellor_raises_it_and_proposes_the_cheapest_order() -> void:
 	var concern: Dictionary = __concern()
 	assert_eq([concern["seat"], concern["faction"]], ["chancellor", PARTY])
 	assert_eq(__proposed(), {"faction": PARTY, "character": EDGAR})
-	s.metrics["treasury"] = 700.0
+	s.realm.treasury = 700.0
 	assert_eq(__proposed(), {"faction": PARTY, "terms": "part"}, "what the crown can pay")
 	LawDecrees.impose(data, s, "tax_rate", "4")
 	assert_eq(__proposed(), {"faction": PARTY, "terms": "all"})
 
 
 func test_the_spymaster_raises_it_where_the_chancellor_stands_in_it_or_there_is_none() -> void:
-	FactionSystem.join(s, PARTY, s.council["chancellor"], 50, "he signed")
+	FactionSystem.join(s, PARTY, s.people.council["chancellor"], 50, "he signed")
 	assert_eq(__concern()["seat"], "spymaster")
-	FactionSystem.leave(data, s, PARTY, s.council["chancellor"], "he thought better of it")
+	FactionSystem.leave(data, s, PARTY, s.people.council["chancellor"], "he thought better of it")
 	assert_eq(__concern()["seat"], "chancellor")
-	s.council.erase("chancellor")
+	s.people.empty_seat("chancellor")
 	assert_eq(__concern()["seat"], "spymaster")
-	s.council.erase("spymaster")
+	s.people.empty_seat("spymaster")
 	assert_eq(__concern(), {})
 
 
@@ -220,11 +220,11 @@ func test_what_the_minister_says_names_the_faction_and_the_price() -> void:
 	for code in ArmyTraining.under_orders(data, s):
 		Regiment.edit_of(s, code).training = 30   # men who are drilled: the Marshal has no worry of his own
 	var report := TickReport.new()
-	report.concerns = ConcernScanner.scan(s, data)
+	report.concerns = ConcernScanner._scan(s, data)
 	report.suggestions = SuggestionGenerator.new(data, ActionSystem.new(data)).generate(s, report.concerns)
 	var said := ""
 	for beat in ConversationBeats.build(report, SuiteData.kernel(data, s)):
-		if beat.portrait_id == s.council["chancellor"]:
+		if beat.portrait_id == s.people.council["chancellor"]:
 			said = " ".join(Words.each(NameAnswers.of(data, s), (beat as ConversationBeats.OfMinister).text))
 	assert_string_contains(said, "the Duke's party")
 	assert_string_contains(said, "Lord Edgar")
@@ -234,7 +234,7 @@ func test_what_the_minister_says_names_the_faction_and_the_price() -> void:
 
 
 func __concern() -> Dictionary:
-	for c: Dictionary in ConcernScanner.scan(s, data):
+	for c: Dictionary in ConcernScanner._scan(s, data):
 		if c["metric"] == "faction":
 			return c
 	return {}

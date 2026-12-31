@@ -18,7 +18,7 @@ func unfit(at: int) -> Dictionary:
 	if ManorFocus.focus_of(data, state, at) == focus:
 		return Msg.make("order.refused.focus_already", {"manor": at, "focus": focus})
 	var gold := data.manor_focus[focus].switch_cost_gold
-	if float(state.metrics.get("lord_gold", 0.0)) < gold:
+	if state.realm.lord_gold < gold:
 		return Msg.make("order.refused.focus_purse_short", {"manor": at, "focus": focus, "gold": int(gold)})
 	return Msg.ok()
 

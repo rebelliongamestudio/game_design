@@ -129,7 +129,7 @@ func test_the_hazards_he_knows_of() -> void:
 	assert_gt(shown.size(), 0)
 	assert_eq(hazards.map(func(h: WarRoomAnswers.KnownHazard) -> Array: return [h.kind, h.label, h.cells, h.months_left]),
 		shown.map(func(id: String) -> Array:
-			var h := k.state.hazards[id]
+			var h := k.state.country.hazards[id]
 			return [h.kind, h.label, h.cells, h.months_left(k.state)]))
 
 

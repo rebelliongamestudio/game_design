@@ -54,15 +54,15 @@ func drawn_key() -> int:
 		var rows := 0
 		for table: Dictionary in [state.regiments, state.foes]:
 			for code: String in table:
-				var row: Unit = state.army_roster.get(code)
-				var ranks: UnitRoster = state.military_rosters.get(code)
+				var row: Unit = state.force.army_roster.get(code)
+				var ranks: UnitRoster = state.force.military_rosters.get(code)
 				rows = hash([rows, row.revision if row != null else -1, ranks.revision if ranks != null else -1])
-		return hash([state.get_instance_id(), state.absolute_day(), DevMode.on, rows, state.army_roster.hash(),
+		return hash([state.get_instance_id(), state.absolute_day(), DevMode.on, rows, state.force.army_roster.hash(),
 			_table_key(state.regiments), _table_key(state.foes), state.force.revision,
-			state.military_rosters.hash(), state.military_cohorts.hash(),
-			_table_key(state.sight.sightings), StateRecord.revision_of_list(state.battles),
-			StateRecord.revision_of_list(state.battle_records), StateRecord.revision_of_list(state.battle_reports),
-			StateRecord.revision_of_list(state.march.abandoned_camps), state.land.tree_revision,
+			state.force.military_rosters.hash(), state.force.military_cohorts.hash(),
+			Sight.sightings_key(state), StateRecord.revision_of_list(Battle.all(state)),
+			StateRecord.revision_of_list(BattleRecord.all(state)), StateRecord.revision_of_list(BattleReports.received(state)),
+			AbandonedCamps.key(state), state.land.tree_revision,
 			__sight.taken_key()]))
 
 
@@ -74,7 +74,7 @@ func march_key(code: String) -> Array:
 		return []
 	var held := Regiment.of(state, code)
 	return [state.get_instance_id(), state.absolute_day(), held.get_instance_id() if held != null else 0,
-		held.revision if held != null else 0, state.post.next_courier_id, state.post.couriers.size()]
+		held.revision if held != null else 0, CourierSystem.last_number(state), CourierSystem.riders(state).size()]
 
 
 # --- Who it is ------------------------------------------------------------------
@@ -288,7 +288,7 @@ func camp_of(code: String) -> Regiment.Camp:
 # --- A march to be ordered ---------------------------------------------------------
 
 ## The days it would march from `from` to `to`, pack px, through `waypoints`, setting out on `start_day`
-## (MarchForecast.march_days_between); 0 for one that cannot march, and for another realm's.
+## (MarchForecast.march_days_between); 0 for one that cannot march, and for another realm's; MarchForecast.NEVER.
 func march_days(code: String, from: Vector2, to: Vector2, start_day: int, waypoints: Array) -> int:
 	var state := _state()
 	return MarchForecast.march_days_between(_repo, state, code, from, to, start_day, waypoints) if __is_open(state, code) else 0
@@ -297,6 +297,19 @@ func march_days(code: String, from: Vector2, to: Vector2, start_day: int, waypoi
 func arrival_days(code: String, to: Vector2, waypoints: Array) -> int:
 	var state := _state()
 	return MarchForecast.arrival_days(_repo, state, code, to, Vector2(-1, -1), -1, waypoints) if __is_open(state, code) else 0
+
+## Why one of `codes` is MarchForecast.NEVER there: in a word or two, and in a sentence with what helps.
+func never_word(codes: Array) -> Dictionary:
+	return MarchForecast.never_word(_state(), codes.filter(is_ours))
+
+
+func never_why(codes: Array) -> Dictionary:
+	return MarchForecast.never_why(_state(), codes.filter(is_ours))
+
+
+## Those of `codes` whose battle holds them.
+func held_in_battle(codes: Array) -> Array:
+	return MarchForecast.held(_state(), codes.filter(is_ours))
 
 ## What each load it may carry means for that march; `beside`, the units that march with it (MarchLoad.of).
 func loads(code: String, to: Vector2, waypoints: Array, beside: Array = []) -> Array[MarchLoad]:

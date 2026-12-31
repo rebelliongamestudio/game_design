@@ -27,11 +27,11 @@ func tables() -> DataRepository:
 ## The name the reign holds for a person, "" for one it does not hold.
 func person(id: String) -> String:
 	var state := _state()
-	var held: Character = state.characters.get(id) as Character if state != null else null
+	var held: Character = state.people.characters.get(id) as Character if state != null else null
 	return held.display_name if held != null else ""
 
 
 ## A unit's name: its company's, a message, or its label; the code itself for one with no row.
 func unit(code: String) -> Variant:
-	var company := Companies.of_unit(_repo, _state(), code)
-	return company.named() if company != null else Units.label_of(_repo, code, _state(), code)
+	var row := Units.row(_repo, code, _state())
+	return ServiceTerms.of_unit(_repo, row).named() if row != null else code

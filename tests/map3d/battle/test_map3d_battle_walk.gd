@@ -110,7 +110,7 @@ func test_the_men_of_a_unit_keep_clear_of_one_another_on_the_way_into_their_bloc
 		var state := preload("res://tests/fixtures/battle_scenario.gd").contact(repo, 10)
 		var foe := String(state.foes.keys()[0])
 		ArmySystem.ensure(repo, state)
-		Unit.edit_of(state, foe).figure = arm
+		state.force.unit_to_write(foe).figure = arm
 		var layer := _layer(repo, state, foe)
 		layer.refresh()
 		assert_false(BattleContacts.discover_contacts(repo, state).is_empty())

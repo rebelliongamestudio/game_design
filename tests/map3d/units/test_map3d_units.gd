@@ -167,6 +167,25 @@ func test_a_model_is_measured_not_declared() -> void:
 	assert_almost_eq(span.x, 1.0, 0.001, "and its half width")
 
 
+## Where a figure stands, how it is turned and how tall its man is are its place, not its model.
+func test_a_model_measures_the_same_wherever_it_stands() -> void:
+	var root := Node3D.new()
+	autofree(root)
+	var part := Node3D.new()
+	part.position = Vector3(0.0, 1.0, 0.5)
+	root.add_child(part)
+	var mi := MeshInstance3D.new()
+	var box := BoxMesh.new()
+	box.size = Vector3(2.0, 6.0, 4.0)
+	mi.mesh = box
+	part.add_child(mi)
+	assert_almost_eq(Map3DUnits.stand_extent(root), Vector2(1.0, 2.5), Vector2.ONE * 0.001, "a part's own place counts")
+	assert_almost_eq(Map3DUnits.model_size(root), Vector2(2.5, 6.0), Vector2.ONE * 0.001)
+	root.transform = Transform3D(Basis(Vector3.UP, 0.7).scaled(Vector3.ONE * 1.1), Vector3(30.0, 5.0, -40.0))
+	assert_almost_eq(Map3DUnits.stand_extent(root), Vector2(1.0, 2.5), Vector2.ONE * 0.001, "the figure's does not")
+	assert_almost_eq(Map3DUnits.model_size(root), Vector2(2.5, 6.0), Vector2.ONE * 0.001)
+
+
 func test_a_model_with_no_mesh_falls_back_rather_than_dividing_by_zero() -> void:
 	var root := Node3D.new()
 	autofree(root)

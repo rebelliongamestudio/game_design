@@ -10,18 +10,18 @@ const Drawn := preload("res://tests/fixtures/battle_drawn_up.gd")
 func _fixture() -> Dictionary:
 	var repo := SuiteData.no_clearance(SuiteData.open_country(SuiteData.repo()))
 	var state := Scenario.contact(repo, 10)
-	BattleContacts.detect_contacts(repo, state)
-	var battle: Battle = state.battles[0]
+	BattleContacts._detect_contacts(repo, state)
+	var battle: Battle = state.battle.battles[0]
 	var unit := String(battle.def.units[0])
 	var others := Play.land_regiments(repo, 400)
 	others.erase(unit)
 	var other := String(others[0])
 	var at := Units.at_m(repo, state, unit)
 	Play.place(repo, state, other, at + Vector2i(0, 1000), ArmySystem.ORDER_STANDBY)
-	assert_true(BattleContacts.join(repo, state, battle.id, other, "def"))
+	assert_true(BattleContacts._join(repo, state, battle.id, other, "def"))
 	battle.att.order = Battle.Order.new("hold")
 	battle.def.order = Battle.Order.new("hold")
-	assert_true(BattleRetreat.start_retreat(repo, state, unit, battle))
+	assert_true(BattleRetreat._start_retreat(repo, state, unit, battle))
 	Regiment.edit_of(state, unit).tie.withdrawal_cause = "withdrawn"
 	return {"repo": repo, "state": state, "battle": battle, "unit": unit, "other": other, "at": at}
 
@@ -41,11 +41,11 @@ func test_partial_withdrawal_without_an_attack_has_one_public_receipt() -> void:
 	assert_eq(out.status, "complete")
 	assert_false(f.unit in f.battle.def.units, "the separated unit really leaves")
 	assert_true(f.other in f.battle.def.units, "contact still holds the other unit")
-	assert_eq(f.state.battles.size(), 1, "partial withdrawal does not end the battle")
+	assert_eq(f.state.battle.battles.size(), 1, "partial withdrawal does not end the battle")
 	assert_eq(f.battle.rounds, 0, "no artificial combat round")
 	assert_eq(f.state.to_dict()["rng"], before["rng"], "no draw without an attack")
 	assert_eq(f.state.regiments[f.unit].supplies, supplies)
-	assert_eq(StateRecord.save_table(f.state.military_cohorts), before["military_cohorts"], "a quiet departure causes no casualties")
+	assert_eq(StateRecord.save_table(f.state.force.military_cohorts), GameState.decode_values(before["military_cohorts"]), "a quiet departure causes no casualties")
 	var events := out.events
 	assert_eq(events.size(), 1, "a real departure cannot disappear on a quiet day")
 	if events.is_empty():
@@ -78,7 +78,7 @@ func test_last_departure_uses_the_existing_end_receipt_only() -> void:
 	f.battle.def.units.erase(f.other)
 	_separate(f)
 	var out := BattleSystem.step_battle(f.repo, f.state, f.battle.id)
-	assert_eq(f.state.battles.size(), 0)
+	assert_eq(f.state.battle.battles.size(), 0)
 	assert_eq(out.events.size(), 1)
 	assert_eq(out.events[0].kind, "end")
 	assert_eq(out.events[0].leavers().map(func(gone: BattleNews.Leaver) -> Dictionary: return gone.to_dict()), [{"code": f.unit, "side": "def", "why": "withdrawn"}])
@@ -128,8 +128,8 @@ func test_a_rout_told_by_a_withdrawal_event_pays_spoils_once() -> void:
 	var host := Play.host(repo, "main")
 	var columns := EnemyHost.regiments_of(state, host)
 	state.force.hosts[host].plunder = 600
-	var strategic := float(state.metrics["strategic"])
-	var event := BattleNews.of_row({"kind": "withdrawal", "battle_id": 1, "town": "", "place_x_m": 0, "place_y_m": 0, "left": columns.map(func(c: String) -> Dictionary:
+	var strategic := state.realm.strategic
+	var event := BattleNews._of_row({"kind": "withdrawal", "battle_id": 1, "town": "", "place_x_m": 0, "place_y_m": 0, "left": columns.map(func(c: String) -> Dictionary:
 		return {"code": c, "side": "att", "why": "withdrawn"})})
 	Play.tell(repo, state, [event])
 	assert_eq(Play.spoils_paid(repo, state).size(), 0, "homeward is not beaten")
@@ -138,7 +138,7 @@ func test_a_rout_told_by_a_withdrawal_event_pays_spoils_once() -> void:
 		gone.why = "rout"
 	Play.tell(repo, state, [event])
 	assert_eq(Play.spoils_paid(repo, state).size(), 1)
-	assert_eq(float(state.metrics["strategic"]), strategic + 300.0, "600 x 500 / 1000")
+	assert_eq(state.realm.strategic, strategic + 300.0, "600 x 500 / 1000")
 	Play.tell(repo, state, [event])
 	assert_eq(Play.spoils_paid(repo, state).size(), 0, "nothing left to pay")
 
@@ -154,7 +154,8 @@ func test_a_retreating_column_gives_up_its_deployed_clearance() -> void:
 	var undeployed := MarchGround.of(repo, state).unit(column).radius
 	assert_lt(undeployed, 1500, "a small column")
 	var entry: Regiment = state.foes[column]
-	state.battles.assign([Battle.from_dict({"id": 1, "att": {"units": [column]}, "def": {"units": []}})])
+	Battle.take_off(state, Battle.ids(state))
+	state.battle.add_battle(Battle.from_dict({"id": 1, "att": {"units": [column]}, "def": {"units": []}}))
 	assert_eq(MarchGround.of(repo, state).unit(column).radius, 1500, "the ground it holds")
 	entry = Regiment.edit_of(state, column)
 	entry.tie.battle_retreat = true
@@ -169,9 +170,9 @@ func test_only_a_withdrawing_column_goes_round_an_enemy_on_its_road() -> void:
 	var host := Play.host(repo, "main")
 	var column := String(EnemyHost.regiments_of(state, host)[0])
 	var enemy := String(Play.land_regiments(repo, 400)[0])
-	for code: String in state.army_roster.keys():
+	for code: String in state.force.army_roster.keys():
 		if code != column and code != enemy:
-			state.army_roster.erase(code)
+			state.force.drop_unit(code)
 			state.regiments.erase(code)
 			state.foes.erase(code)
 	var entry: Regiment = state.foes[column]

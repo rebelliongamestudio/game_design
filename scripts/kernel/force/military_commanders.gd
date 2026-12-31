@@ -22,10 +22,9 @@ static func eligible_for_unit(repo: DataRepository, state: GameState, code: Stri
 	return __eligibility(repo, state, code, person).is_ok()
 
 ## Whether somebody leads regiment `code` where it is sent: an officer who may command it, or the
-## captain a hired company brings (ECONOMY_SYSTEM.md §5.6), who is no person of the court.
+## captain it brings itself (ServiceTerms), who is no person of the court.
 static func is_led(repo: DataRepository, state: GameState, code: String) -> bool:
-	var unit := Units.row(repo, code, state)
-	if unit != null and unit.company != "":
+	if ServiceTerms.of(repo, state, code).brings_its_captain():
 		return true
 	var person := UnitRoster.commander_of(state, code)
 	return person != "" and eligible_for_unit(repo, state, code, person)
@@ -36,29 +35,29 @@ static func assign(repo: DataRepository, state: GameState, code: String, person:
 	var place := __eligibility(repo, state, code, person)
 	if not place.is_ok():
 		return place
-	var roster: UnitRoster = state.military_rosters[code]
+	var roster: UnitRoster = state.force.military_rosters[code]
 	if roster.commander_id != person or roster.commander_cohort_id != place.cohort_id:
 		_record(state, code, person, place.cohort_id, reason)
 	return Answer.new()
 
 static func __eligibility(repo: DataRepository, state: GameState, code: String, person: String) -> Eligible:
 	var unit := Units.row(repo, code, state)
-	var character: Character = state.characters.get(person) as Character
+	var character: Character = state.people.characters.get(person) as Character
 	var commission: Commission = repo.commissions.get(person)
-	if unit == null or not state.military_rosters.has(code) or character == null:
+	if unit == null or not state.force.military_rosters.has(code) or character == null:
 		return Eligible.not_for(Msg.diag("military_commanders.no_unit_or_person"))
 	var refusal := command_error(repo, state, person, unit.kingdom_code)
 	if not Msg.is_ok(refusal):
 		return Eligible.not_for(refusal)
 	if not Units.arm_of(repo, unit) in commission.arms:
 		return Eligible.not_for(Msg.diag("military_commanders.not_qualified"))
-	for other: String in state.military_rosters:
-		if other != code and state.military_rosters[other].commander_id == person:
+	for other: String in state.force.military_rosters:
+		if other != code and state.force.military_rosters[other].commander_id == person:
 			return Eligible.not_for(Msg.diag("military_commanders.commands_another"))
-	var roster: UnitRoster = state.military_rosters[code]
+	var roster: UnitRoster = state.force.military_rosters[code]
 	var place := Eligible.new()
 	for id: String in roster.cohort_ids:
-		var cohort: MilitaryCohort = state.military_cohorts.get(id)
+		var cohort: MilitaryCohort = state.force.military_cohorts.get(id)
 		if cohort != null and cohort.person_id == person and cohort.unit_code == code \
 				and cohort.identity == "noble" and cohort.stage == "active" \
 				and cohort.initial == 1 and cohort.fit == 1:
@@ -112,10 +111,10 @@ static func __order(repo: DataRepository, realm: String, arm: String) -> Array[S
 ## named again without a fresh paid enlistment.
 static func serving(state: GameState) -> Dictionary:
 	var out: Dictionary = {}
-	for cohort: MilitaryCohort in state.military_cohorts.values():
+	for cohort: MilitaryCohort in state.force.military_cohorts.values():
 		if cohort.person_id != "":
 			out[cohort.person_id] = true
-	for roster: UnitRoster in state.military_rosters.values():
+	for roster: UnitRoster in state.force.military_rosters.values():
 		if roster.commander_id != "":
 			out[roster.commander_id] = true
 	return out
@@ -124,7 +123,7 @@ static func serving(state: GameState) -> Dictionary:
 ## the king must never enter a cohort that ordinary surrender can capture.
 ## Msg.ok() when `person` may serve as a commander, else why not (a message).
 static func candidate_error(repo: DataRepository, state: GameState, person: String) -> Dictionary:
-	var character: Character = state.characters.get(person) as Character
+	var character: Character = state.people.characters.get(person) as Character
 	if character == null or Character.LEFT_COURT in character.flags:
 		return Msg.make("order.refused.commander_not_eligible")
 	return __service_error(repo, state, person)
@@ -133,8 +132,8 @@ static func candidate_error(repo: DataRepository, state: GameState, person: Stri
 ## serve. In a revolt the rebels' officers are the crown's own, who left its court or stayed with
 ## their regiment (Revolts).
 static func command_error(repo: DataRepository, state: GameState, person: String, realm: String) -> Dictionary:
-	var character: Character = state.characters.get(person) as Character
-	var rebel := state.revolt != null and state.revolt.realm == realm
+	var character: Character = state.people.characters.get(person) as Character
+	var rebel := state.realm.revolt != null and state.realm.revolt.realm == realm
 	if character != null and character.kingdom != (repo.resolve_realm("player_realm") if rebel else realm):
 		return Msg.diag("military_commanders.other_realm")
 	if character != null and rebel and Character.WENT_OVER in character.flags:
@@ -142,7 +141,7 @@ static func command_error(repo: DataRepository, state: GameState, person: String
 	return candidate_error(repo, state, person)
 
 static func __service_error(repo: DataRepository, state: GameState, person: String) -> Dictionary:
-	var character: Character = state.characters[person]
+	var character: Character = state.people.characters[person]
 	var commission: Commission = repo.commissions.get(person)
 	if commission == null or not commission.eligible:
 		return Msg.make("order.refused.commander_not_eligible")
@@ -150,29 +149,29 @@ static func __service_error(repo: DataRepository, state: GameState, person: Stri
 		return Msg.make("order.refused.commander_cannot_enlist")
 	if character.kingdom != repo.resolve_realm(commission.realm_slot):
 		return Msg.make("order.refused.commander_other_realm")
-	if person in state.council.values() or not character.seat.is_empty() or int(character.attributes.get("health", 0)) <= 0:
+	if state.people.seat_of(person) != "" or int(character.attributes.get("health", 0)) <= 0:
 		return Msg.make("order.refused.commander_conflicting_office")
 	return MilitaryPopulation.service_refusal(state, person)
 
 ## A casualty cannot remain in command. Recovery or release never silently
 ## restores the appointment; selection is a separate legal decision.
 static func clear_unfit(state: GameState, reason: Variant) -> void:
-	var codes := state.military_rosters.keys()
+	var codes := state.force.military_rosters.keys()
 	codes.sort()
 	for code: String in codes:
-		var roster: UnitRoster = state.military_rosters[code]
+		var roster: UnitRoster = state.force.military_rosters[code]
 		if roster.commander_id.is_empty():
 			continue
-		var cohort: MilitaryCohort = state.military_cohorts.get(roster.commander_cohort_id)
+		var cohort: MilitaryCohort = state.force.military_cohorts.get(roster.commander_cohort_id)
 		if cohort == null or cohort.fit != 1 or cohort.stage != "active":
 			_record(state, code, "", "", reason)
 
 ## `person` commands no regiment any longer; whoever follows is a separate decision.
 static func relieve(state: GameState, person: String, reason: Variant) -> void:
-	for code: String in state.military_rosters:
-		var roster: UnitRoster = state.military_rosters[code]
+	for code: String in state.force.military_rosters:
+		var roster: UnitRoster = state.force.military_rosters[code]
 		if roster.commander_id == person:
 			_record(state, code, "", "", reason)
 
 static func _record(state: GameState, code: String, person: String, cohort_id: String, reason: Variant) -> void:
-	UnitRoster.edit_of(state, code).appoint(state.absolute_day(), person, cohort_id, reason)
+	state.force.roster_to_write(code).appoint(state.absolute_day(), person, cohort_id, reason)

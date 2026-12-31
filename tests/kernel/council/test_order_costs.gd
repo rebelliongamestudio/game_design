@@ -19,7 +19,7 @@ func test_every_catalog_action_has_a_cost_row() -> void:
 	assert_true(data.order_costs.has("EVENT_CHOICE"))
 
 func test_polarity_covers_every_metric() -> void:
-	for m: String in state.metrics:
+	for m: String in RealmData.FIGURES + LawSystem.FIGURES:
 		assert_true(data.metric_polarity.has(m), "metric_polarity.csv lists %s" % m)
 
 func test_cost_detection_reads_polarity() -> void:
@@ -41,21 +41,21 @@ func test_cost_detection_reads_polarity() -> void:
 
 func test_direct_opinion_losses_count_through_the_snapshot() -> void:
 	var before := OrderCosts.snapshot_opinions(state)
-	state.characters["char_marshal"].change_opinion(-4, "test", 0)
+	Character.edit_of(state, "char_marshal").change_opinion(-4, "test", 0)
 	assert_true(OrderCosts.has_cost(data, state, [], [], before))
 
 func test_charge_applies_the_row_with_its_reason() -> void:
-	var p: int = state.characters["you"].attributes["prestige"]
+	var p: int = state.people.characters["you"].attributes["prestige"]
 	var charged := OrderCosts.charge(data, state, "CHARACTER_CONFIDE", "")
 	assert_eq(charged.size(), 1)
-	assert_eq(int(state.characters["you"].attributes["prestige"]), p - 1)
+	assert_eq(int(state.people.characters["you"].attributes["prestige"]), p - 1)
 	assert_string_contains(Words.text(NameAnswers.of(data, state), charged[0].reason), "confides")
 	assert_true(OrderCosts.charge(data, state, "COUNCIL_CONSULT", "").is_empty(), "exempt")
 
 func test_charge_resolves_target_for_punishments() -> void:
-	var before: int = state.characters["char_marshal"].opinion
+	var before: int = state.people.characters["char_marshal"].opinion
 	OrderCosts.charge(data, state, "CHARACTER_PUNISH", "char_marshal")
-	assert_eq(state.characters["char_marshal"].opinion, before - 2)
+	assert_eq(state.people.characters["char_marshal"].opinion, before - 2)
 
 func test_ensure_charges_only_when_nothing_else_did() -> void:
 	var effects: Array[Effect] = [Change.OfMetric.new("treasury", -30.0, "paid")]
@@ -71,13 +71,13 @@ func test_ensure_charges_only_when_nothing_else_did() -> void:
 func test_training_keeps_a_real_cost_without_mobilizing_fictitious_people() -> void:
 	var pop_before := int(WorldFigures.value_of(data, state,
 		"economy.kingdoms.player_realm.rural_population"))
-	var gold_before := int(state.metrics.treasury)
-	var supplies_before := int(state.metrics.strategic)
+	var gold_before := int(state.realm.treasury)
+	var supplies_before := int(state.realm.strategic)
 	var price := ArmyTraining.price(data, state)
 	var out := sys.execute(ActionRequest.make("LEVY_RAISE"), state)
 	assert_true(out.ok)
-	assert_eq(int(state.metrics.treasury), gold_before - price, "the price of the men who drill")
-	assert_eq(int(state.metrics.strategic), supplies_before - 20, "training materials cost")
+	assert_eq(int(state.realm.treasury), gold_before - price, "the price of the men who drill")
+	assert_eq(int(state.realm.strategic), supplies_before - 20, "training materials cost")
 	assert_eq(int(WorldFigures.value_of(data, state,
 		"economy.kingdoms.player_realm.rural_population")), pop_before,
 		"training is not a second personnel recruitment path")
@@ -109,8 +109,8 @@ func test_every_handled_action_leaves_a_cost() -> void:
 			"%s left a cost" % req.action_code)
 
 func test_affordability_counts_the_cost_rows_gold() -> void:
-	state.metrics["treasury"] = 10.0
-	state.metrics["lord_gold"] = 0.0
+	state.realm.treasury = 10.0
+	state.realm.lord_gold = 0.0
 	assert_eq(Msg.key_of(sys.validate(ActionRequest.make("LEDGER_AUDIT"), state)), "order.refused.no_gold")
 
 ## A screen can tell whose goodwill an option spends: the seats the cost row's

@@ -1,10 +1,10 @@
 class_name BattleStrength
 extends RefCounted
 
-const CATEGORIES: Array[String] = ["training", "morale", "discipline", "supply", "formation_terrain", "contact", "action"]
+const __CATEGORIES: Array[String] = ["training", "morale", "discipline", "supply", "formation_terrain", "contact", "action"]
 
 ## Add deviations within a category before one clamp and one whole-power truncation.
-static func combine(base: int, factors: Array[Dictionary]) -> Dictionary:
+static func _combine(base: int, factors: Array[Dictionary]) -> Dictionary:
 	if base < 0:
 		return {"error": Msg.diag("battle_strength.battle_strength_base_cannot_negative")}
 	var seen: Dictionary = {}
@@ -15,7 +15,7 @@ static func combine(base: int, factors: Array[Dictionary]) -> Dictionary:
 		var category := String(factor.get("category", ""))
 		if source.strip_edges().is_empty() or seen.has(source):
 			return {"error": Msg.diag("battle_strength.battle_strength_source_empty_repeated", {"detail": source})}
-		if not CATEGORIES.has(category) or Msg.is_blank(factor.get("reason", "")):
+		if not __CATEGORIES.has(category) or Msg.is_blank(factor.get("reason", "")):
 			return {"error": Msg.diag("battle_strength.battle_strength_needs_known_category", {"detail": source})}
 		for key: String in ["permille", "min_permille", "max_permille"]:
 			if not factor.get(key) is int:
@@ -32,12 +32,12 @@ static func combine(base: int, factors: Array[Dictionary]) -> Dictionary:
 		group["permille"] += int(factor["permille"]) - 1000
 		seen[source] = true
 	ordered.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
-		var left := CATEGORIES.find(String(a["category"]))
-		var right := CATEGORIES.find(String(b["category"]))
+		var left := __CATEGORIES.find(String(a["category"]))
+		var right := __CATEGORIES.find(String(b["category"]))
 		return String(a["source"]) < String(b["source"]) if left == right else left < right)
 	var power := base
 	var steps: Array[Dictionary] = []
-	for category: String in CATEGORIES:
+	for category: String in __CATEGORIES:
 		if not groups.has(category):
 			continue
 		var group: Dictionary = groups[category]
@@ -79,13 +79,13 @@ static func unit(repo: DataRepository, state: GameState, code: String,
 	var storm_town := ""
 	var held_town := ""
 	if attacking:
-		storm_town = town if town != "" else _storming_town(state, code)
+		storm_town = town if town != "" else __storming_town(state, code)
 	else:
-		held_town = town if town != "" else _held_town(state, code)
+		held_town = town if town != "" else __held_town(state, code)
 	var storm_works := TownWalls.works_of(repo, state, storm_town) if storm_town != "" else ""
 	var storm_weight := 0
 	var storm_arms: Array[String] = []
-	var siege := _besieged_works(repo, state, code, held_town)
+	var siege := __besieged_works(repo, state, code, held_town)
 	var walls_weight := 0
 	if capacity > 0:
 		for arm: String in repo.arms:
@@ -98,7 +98,7 @@ static func unit(repo: DataRepository, state: GameState, code: String,
 				var ranged := repo.arms[arm].is_ranged()
 				var eligible := melee + firing if ranged else melee
 				if eligible <= 0 or all_fit <= 0: continue
-				power = arm_power(count, eligible, fit, all_fit, capacity, ArmyPower.arm_base(repo, code, arm, state.tick), dev)[2]
+				power = __arm_power(count, eligible, fit, all_fit, capacity, ArmyPower.arm_base(repo, code, arm, state.tick), dev)[2]
 			else:
 				@warning_ignore("integer_division")
 				var milli := count * fit * 1000 / capacity
@@ -146,18 +146,18 @@ static func unit(repo: DataRepository, state: GameState, code: String,
 	for factor: Dictionary in factors:
 		factor["min_permille"] = int(repo.bal("battle_strength_factor_min_permille"))
 		factor["max_permille"] = int(repo.bal("battle_strength_factor_max_permille"))
-	return combine(base, factors)
+	return _combine(base, factors)
 
 
 ## The town `code` storms: the battle's town when it stands on the attacking side, "" else
 ## (a defender attacking out of its town storms nothing).
-static func _storming_town(state: GameState, code: String) -> String:
+static func __storming_town(state: GameState, code: String) -> String:
 	var battle := Battle.of(state, code)
 	return battle.town if battle != null and code in battle.att.units else ""
 
 
 ## The town `code` holds: the battle's town when it stands on the defending side, "" else.
-static func _held_town(state: GameState, code: String) -> String:
+static func __held_town(state: GameState, code: String) -> String:
 	var battle := Battle.of(state, code)
 	return battle.town if battle != null and code in battle.def.units else ""
 
@@ -166,7 +166,7 @@ static func _held_town(state: GameState, code: String) -> String:
 ## ("siege works"): {works, integrity (0 with a breach), label} when it is a walled town with a
 ## siege record and lists it among its defenders (ArmyGround.defenders_of); {} else (an open town
 ## keeps its `town` row).
-static func _besieged_works(repo: DataRepository, state: GameState, code: String, town: String) -> Dictionary:
+static func __besieged_works(repo: DataRepository, state: GameState, code: String, town: String) -> Dictionary:
 	if town == "":
 		return {}
 	var rec := Siege.at_town(state, town)
@@ -179,7 +179,7 @@ static func _besieged_works(repo: DataRepository, state: GameState, code: String
 
 ## One arm's rounding chain for counted personnel (`unit` with `melee`), [m0, m1, p]: m0 = trunc(N*E*H*1000/(C*F)),
 ## m1 = trunc(m0*base/1000), p = ceil(m1*max(0,dev)/1000000). Exactly one rounding each.
-static func arm_power(n: int, e: int, h: int, fit: int, capacity: int, base: int, dev: int) -> Array:
+static func __arm_power(n: int, e: int, h: int, fit: int, capacity: int, base: int, dev: int) -> Array:
 	if fit <= 0 or capacity <= 0: return [0, 0, 0]
 	@warning_ignore("integer_division")
 	var m0 := n * e * h * 1000 / (capacity * fit)

@@ -82,7 +82,7 @@ static func __brings(repo: DataRepository, state: GameState, town: String, key: 
 	var month := HeldLand.month_of(repo, state, town)
 	@warning_ignore("integer_division")  # the shares are whole per cents
 	var said := {"share": HeldLand.share_of(repo, state, town) / 10, "tax": Msg.num(month.tax),
-		"strategic": Msg.num(month.strategic), "civil": Msg.num(month.civil), "next": ""}
+		"strategic_as_strategic_carts": month.strategic, "civil_as_civil_carts": month.civil, "next": ""}
 	var next := HeldLand.next_share(repo, state, town)
 	if next != null:
 		@warning_ignore("integer_division")

@@ -122,7 +122,7 @@ func __one_answer(save: Dictionary, id: String, trigger: String, row: EventChoic
 	__ask(twin, &"adopt_state", [GameState.from_dict(kernel.state.to_dict())])
 	__ask(kernel, &"fixture", [func(state: GameState) -> void:
 		state.court.event_state_to_write().scheduled.clear()
-		state.court.event_state_to_write().schedule(id, state.tick)
+		state.court.event_state_to_write()._schedule(id, state.tick)
 		kernel.engine.events.roll(state)])
 	if kernel.state.court.pending_event == null or not kernel.state.court.pending_event.offers(row.choice_id):
 		__fault("%s is not offered" % what)
@@ -150,7 +150,7 @@ func __one_answer(save: Dictionary, id: String, trigger: String, row: EventChoic
 	__look(kernel, what)
 	var promised := EventRounds.promised(row.effects)
 	for metric: String in promised:
-		var kept := float(kernel.state.metrics.get(metric, 0.0)) - float(twin.state.metrics.get(metric, 0.0))
+		var kept := kernel.state.realm.figure(metric) - twin.state.realm.figure(metric)
 		if absf(kept - promised[metric]) > maxf(0.5, absf(promised[metric]) * 0.3):
 			print("  EVENT %s: %s %+.1f, a month later %+.1f" % [what, metric, promised[metric], kept])
 	var chain := next.filter(func(e: String) -> bool: return e != "")
@@ -168,7 +168,7 @@ func __rise(state: GameState) -> void:
 	FactionSystem.found(__repo, state, faction, "conspiracy", 70, [])
 	for who: String in ["char_lady_corina", "char_lord_edgar", "char_princess"]:
 		FactionSystem.join(state, faction, who, 70, "a grievance")
-	if not Revolts.open(__repo, state, faction):
+	if not Revolts._open(__repo, state, faction):
 		__fault("no revolt")
 
 
@@ -227,7 +227,7 @@ func __play(reign: int, days: int, orders: int) -> String:
 		__look(kernel, "the day")
 		if said != "":
 			break
-		for battle: Battle in kernel.state.battles:
+		for battle: Battle in kernel.state.battle.battles:
 			battles[battle.id] = true
 	if said == "" and __broken > 0:
 		said = "%d times a rule was broken, told above" % __broken
@@ -333,8 +333,8 @@ static func __first(at: String, a: Variant, b: Variant) -> String:
 
 ## Money, war workshops and, for `summoned`, the houses' regiments in the field.
 func __endow(state: GameState, summoned: bool) -> void:
-	state.metrics["treasury"] = TREASURY
-	state.metrics["lord_gold"] = TREASURY
+	state.realm.treasury = TREASURY
+	state.realm.lord_gold = TREASURY
 	var manors := __repo.cells.keys().filter(func(c: int) -> bool: return MapManors.is_manor(__repo, c) and MapManors.is_crowns(__repo, state, c))
 	for cell: int in manors.slice(0, WORKSHOPS):
 		SuiteData.stand(state, cell, [ManorBuildings.WORKSHOP])
@@ -345,9 +345,9 @@ func __endow(state: GameState, summoned: bool) -> void:
 ## The figures that the chapter's forks and the events' triggers read, anywhere they can be.
 func __mood(state: GameState, random: RandomOrders) -> void:
 	for metric: String in ["unrest", "peasant_contentment", "legitimacy"]:
-		state.metrics[metric] = float(random.rng.randi_range(5, 95) if random.chance(0.5) else random.rng.randi_range(20, 60))
-	state.metrics["treasury"] = float(random.of([100, 5000, 20000, TREASURY]))
-	state.metrics["grain"] = float(random.of([50, 20000, 60000]))
+		state.realm.set_figure(metric, float(random.rng.randi_range(5, 95) if random.chance(0.5) else random.rng.randi_range(20, 60)))
+	state.realm.treasury = float(random.of([100, 5000, 20000, TREASURY]))
+	state.realm.grain = float(random.of([50, 20000, 60000]))
 
 
 ## Two of the king's regiments that fight nowhere camp before an enemy town, his order to besiege it in
@@ -384,7 +384,7 @@ func __capture(state: GameState, random: RandomOrders, day: int) -> void:
 		var takers := (state.regiments.keys() + state.foes.keys()).filter(func(c: String) -> bool:
 			return PrisonerSystem.live_holder(__repo, state, c) and (ArmySystem.realm_of(__repo, c, state) == random.realm) == ours)
 		var identity: String = random.of(["noble", "commoner", "commander"])
-		var from: Array = state.military_cohorts.values().filter(func(c: MilitaryCohort) -> bool:
+		var from: Array = state.force.military_cohorts.values().filter(func(c: MilitaryCohort) -> bool:
 			return c.stage == "active" and __can_be_taken(state, c, identity) and (ArmySystem.realm_of(__repo, c.unit_code, state) == random.realm) != ours)
 		if takers.is_empty() or from.is_empty():
 			continue
@@ -394,7 +394,7 @@ func __capture(state: GameState, random: RandomOrders, day: int) -> void:
 		var named: Dictionary[String, String] = {}
 		if taken.has_person():
 			named[taken.person_id] = holder
-		PrisonerSystem.capture(__repo, state, PrisonerSystem.Capture.new(id, 900000 + day, {holder: 1},
+		BattleCaptives._take(__repo, state, PrisonerSystem.Capture.new(id, 900000 + day, {holder: 1},
 			[MenMove.OfCohort.new(taken.id, "fit", "captured_current", 1 if taken.has_person() else random.rng.randi_range(5, 40))], id, named))
 
 
@@ -402,7 +402,7 @@ func __capture(state: GameState, random: RandomOrders, day: int) -> void:
 static func __can_be_taken(state: GameState, c: MilitaryCohort, identity: String) -> bool:
 	if identity != "commander":
 		return c.fit >= 40 and c.identity == identity
-	return c.has_person() and c.fit == 1 and state.characters[c.person_id].category != "player"
+	return c.has_person() and c.fit == 1 and state.people.characters[c.person_id].category != "player"
 
 
 ## Prints what the state breaks now and did not at the last look.
@@ -422,7 +422,7 @@ func __weigh_purses(kernel: Kernel) -> void:
 	__purse_month = kernel.state.tick
 	for purse in Purses.ALL:
 		var month: PurseMonth = kernel.state.realm.purse_month.get(purse)
-		__purses[purse] = float(kernel.state.metrics[purse]) - (month.moved() if month != null else 0.0)
+		__purses[purse] = kernel.state.realm.figure(purse) - (month.moved() if month != null else 0.0)
 
 
 ## Every purse when its month began, plus its lines, is the purse now.

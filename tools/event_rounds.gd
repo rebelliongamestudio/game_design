@@ -26,10 +26,10 @@ static func stand(repo: DataRepository, state: GameState, id: String) -> void:
 		var faction := beat.faction_id
 		if not repo.branch_opens(beat.branch, id) or FactionSystem.stands(state, faction):
 			continue
-		var nobles := state.characters.keys().filter(func(who: String) -> bool:
-			return state.characters[who].category == "noble" and not Character.LEFT_COURT in state.characters[who].flags)
+		var nobles := state.people.characters.keys().filter(func(who: String) -> bool:
+			return state.people.characters[who].category == "noble" and not Character.LEFT_COURT in state.people.characters[who].flags)
 		state.realm.factions.erase(faction)
-		var ministers: Array = state.council.values()
+		var ministers: Array = state.people.council.values()
 		ministers.sort()
 		FactionSystem.found(repo, state, faction, "petition", 60, nobles, ministers[0])   # who leads one that forms by itself
 	for row in repo.event_choices_all():
@@ -91,30 +91,30 @@ static func __set(repo: DataRepository, state: GameState, clause: String, wanted
 			else: CouncilSeats.vacate(state, value)
 		"seat_filled":
 			if wanted: __seat(state, value)
-			else: state.council.erase(value)
+			else: state.people.empty_seat(value)
 		"holds":
-			if wanted: state.council[value.get_slice(":", 0)] = value.get_slice(":", 1)
-			else: state.council.erase(value.get_slice(":", 0))
+			if wanted: state.people.fill_seat(value.get_slice(":", 0), value.get_slice(":", 1))
+			else: state.people.empty_seat(value.get_slice(":", 0))
 		"held":   # in a cell, as every scene that asks has it: gone from the court as well
-			(state.characters[value] as Character).hold(wanted)
+			Character.edit_of(state, value).hold(wanted)
 			if wanted: CouncilSeats.vacate(state, value)
 			else: CouncilSeats.come_back(state, value)
 		"trait_at_court", "trait_of":
-			var who := String(state.council.get(value.get_slice(":", 0), value.get_slice(":", 0))) if name == "trait_of" else String(state.council.values()[0])
-			if who != "" and wanted: state.characters[who].traits.append(value.get_slice(":", 1) if name == "trait_of" else value)
-			elif who != "": state.characters[who].traits.erase(value.get_slice(":", 1))
+			var who := String(state.people.council.get(value.get_slice(":", 0), value.get_slice(":", 0))) if name == "trait_of" else String(state.people.council.values()[0])
+			if who != "" and wanted: Character.edit_of(state, who).traits.append(value.get_slice(":", 1) if name == "trait_of" else value)
+			elif who != "": Character.edit_of(state, who).traits.erase(value.get_slice(":", 1))
 		"in_debt":
-			state.loans = []
+			state.realm.loans.clear()
 			if wanted: CrownLoans.borrow(repo, state, CrownLoans.GUILDS, 1000,
 				CrownLoans.default_security(repo, state, CrownLoans.GUILDS, 1000))
 		"action_since":
-			state.court.event_state_to_write().note_action(value.get_slice(":", 0), state.tick)
+			state.court.event_state_to_write()._note_action(value.get_slice(":", 0), state.tick)
 		"opinion>":
 			var thinks := value.get_slice(":", 0)
-			thinks = String(state.council.get(thinks, thinks))
-			if state.characters.has(thinks): state.characters[thinks].opinion = int(value.get_slice(":", 1)) - (0 if wanted else 1)
+			thinks = String(state.people.council.get(thinks, thinks))
+			if state.people.characters.has(thinks): Character.edit_of(state, thinks).opinion = int(value.get_slice(":", 1)) - (0 if wanted else 1)
 		"arc":
-			state.court.story(value.get_slice(":", 0)).end(value.get_slice(":", 1) if wanted else "", state.tick, {})
+			state.court.story(value.get_slice(":", 0))._end(value.get_slice(":", 1) if wanted else "", state.tick, {})
 		"works_begun", "works_going_up":
 			var field: int = ManorBuildings.grain_manors(repo, state)[0]
 			if wanted: ManorBuildings.start_work(repo, state, field, "granary", "test")
@@ -127,7 +127,7 @@ static func __set(repo: DataRepository, state: GameState, clause: String, wanted
 			state.realm.factions.erase(value)
 			FactionSystem.found(repo, state, value, "petition", 60, [])
 		"faction_seen":
-			if wanted: FactionCourse.find_out(repo, state, value.get_slice(":", 0), value.get_slice(":", 1), "seen")
+			if wanted: FactionCourse._find_out(repo, state, value.get_slice(":", 0), value.get_slice(":", 1), "seen")
 		"law", "law>":
 			var law := value.get_slice(":", 0)
 			var held := value.get_slice(":", 1)
@@ -136,17 +136,16 @@ static func __set(repo: DataRepository, state: GameState, clause: String, wanted
 			LawDecrees.impose(repo, state, law, held)
 		_:
 			for mark: String in ["<", ">"]:
-				if mark in clause:
+				if mark in clause and clause.get_slice(mark, 0) in RealmData.FIGURES:
 					var limit := float(clause.get_slice(mark, 1))
-					state.metrics[clause.get_slice(mark, 0)] = limit + (1.0 if (mark == ">") == wanted else -1.0)
+					state.realm.set_figure(clause.get_slice(mark, 0), limit + (1.0 if (mark == ">") == wanted else -1.0))
 
 
 static func __seat(state: GameState, seat: String) -> void:
-	for id: String in state.characters:
-		var c: Character = state.characters[id]
-		if c.seat == "" and c.category in ["minister", "noble"] and not Character.LEFT_COURT in c.flags:
-			c.seat = seat
-			state.council[seat] = id
+	for id: String in state.people.characters:
+		var c := state.people.characters[id]
+		if state.people.seat_of(id) == "" and c.category in ["minister", "noble"] and not Character.LEFT_COURT in c.flags:
+			state.people.fill_seat(seat, id)
 			return
 
 

@@ -20,13 +20,13 @@ static func from_dict(d: Dictionary) -> BattleRite:
 	return rite
 
 
-static func waiting(choice: Choice) -> BattleRite:
+static func _waiting(choice: Choice) -> BattleRite:
 	var rite := BattleRite.new()
 	rite.pending = choice
 	return rite
 
 
-static func settled(p_day: int, p_token: String, p_duel: Duel) -> BattleRite:
+static func _settled(p_day: int, p_token: String, p_duel: Duel) -> BattleRite:
 	var rite := BattleRite.new()
 	rite.day = p_day
 	rite.token = p_token
@@ -97,7 +97,7 @@ class Moved:
 	const CHURCH := "church"
 	const CHIVALRY := "chivalry"
 	const GOLD := "gold"
-	## One of these, or the fate that befell a champion (DuelFate.ALL).
+	## One of these, or the fate that befell a champion (DuelFate.__ALL).
 	var kind := ""
 	var who := ""
 	var delta := 0

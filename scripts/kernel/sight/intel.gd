@@ -53,12 +53,12 @@ static func stance_word(code: String) -> Dictionary:
 
 
 ## What a fact the crown cannot make out says, a message.
-static func unclear() -> Dictionary:
+static func _unclear() -> Dictionary:
 	return Msg.make("intel.unclear")
 
 
 ## Whether a fact's text says it could not be made out.
-static func is_unclear(text: Variant) -> bool:
+static func __is_unclear(text: Variant) -> bool:
 	return Msg.key_of(text) == "intel.unclear"
 
 
@@ -68,12 +68,13 @@ static func is_unclear(text: Variant) -> bool:
 ## month's figures are sampled and what a spy's saved report then says. 1 for a
 ## province (or a state) with none.
 static func wealth_tier(_repo: DataRepository, state: GameState, province: String) -> int:
-	return int(state.wealth_tiers.get(province, 1)) if state != null else 1
+	var here := state.land.province(province) if state != null else null
+	return here.wealth if here != null and here.wealth != Place.NONE else 1
 
 
 ## Every province's tier from the state as it stands: its tax per person
 ## against every province's terciles, in code order. Pure.
-static func compute_wealth_tiers(repo: DataRepository, state: GameState) -> Dictionary:
+static func __compute_wealth_tiers(repo: DataRepository, state: GameState) -> Dictionary:
 	return tiers_of(wealth_rates(repo, state))
 
 
@@ -100,14 +101,14 @@ static func tiers_of(per: Dictionary) -> Dictionary:
 	rates.sort()
 	var out: Dictionary = {}
 	for c: String in per:
-		out[c] = tercile_of(rates, int(per[c]))
+		out[c] = _tercile_of(rates, int(per[c]))
 	return out
 
 
 ## The month's settlement of the tiers into the state (TickEngine.advance,
 ## and a new campaign's first state).
 static func settle_wealth_tiers(repo: DataRepository, state: GameState) -> void:
-	state.wealth_tiers = compute_wealth_tiers(repo, state)
+	state.land.set_wealth(__compute_wealth_tiers(repo, state))
 
 
 ## A kingdom's tier: the mean of the settled tiers of
@@ -126,7 +127,7 @@ static func kingdom_wealth_tier(repo: DataRepository, state: GameState, kingdom:
 ## The tercile (0/1/2) of value v within sorted_rates. A tie takes the
 ## MIDDLE rank of its run, so a run of equal values never all falls into the
 ## lowest tier: [1,1,1,1,1,2,2,2,3] -> 1:0, 2:2, 3:2.
-static func tercile_of(sorted_rates: Array, v: int) -> int:
+static func _tercile_of(sorted_rates: Array, v: int) -> int:
 	var n := sorted_rates.size()
 	if n == 0:
 		return 1
@@ -141,7 +142,7 @@ static func tercile_of(sorted_rates: Array, v: int) -> int:
 ## A wealth tier as a message: the tier's code (intel_facts.csv `tiers`)
 ## names its line, intel.wealth.<code>.
 static func wealth_word(repo: DataRepository, tier: int) -> Variant:
-	var tiers := SpySystem.fact_of(repo, "wealth").tiers
+	var tiers := SpySystem._fact_of(repo, "wealth").tiers
 	return Msg.make("intel.wealth." + tiers[clampi(tier, 0, tiers.size() - 1)]) if not tiers.is_empty() else str(tier)
 
 
@@ -163,19 +164,19 @@ static func fact(repo: DataRepository, state: GameState, about: MapTarget, key: 
 	var lvl := level(repo, state, about)
 	var today := state.absolute_day() if state != null else 0
 	if lvl == "full":
-		return {"text": _show(repo, key, exact), "source": Msg.make("intel.source.own_records"), "day": today, "column": "truth"}
+		return {"text": __show(repo, key, exact), "source": Msg.make("intel.source.own_records"), "day": today, "column": "truth"}
 	# an enemy is an enemy to the whole country, whatever a spy wrote of his realm before
 	var m := estimate(repo, state, about, key) if key != "stance" or str(exact) != ENEMY else {}
 	if not m.is_empty():
 		return m
 	if key in ["holder", "stance", "wealth"]:
-		return {"text": _show(repo, key, exact), "source": Msg.make("intel.source.common_knowledge"), "day": today, "column": ""}
+		return {"text": __show(repo, key, exact), "source": Msg.make("intel.source.common_knowledge"), "day": today, "column": ""}
 	if lvl == "general" and exact is int:
 		return {"text": magnitude(repo, int(exact)), "source": Msg.make("intel.source.common_knowledge"), "day": today, "column": ""}
 	return {"text": "—", "source": "", "day": today, "column": ""}
 
 
-static func _show(repo: DataRepository, key: String, v: Variant) -> Variant:
+static func __show(repo: DataRepository, key: String, v: Variant) -> Variant:
 	if key == "wealth":
 		return wealth_word(repo, int(v))
 	if key == "stance":
@@ -189,7 +190,7 @@ static func _show(repo: DataRepository, key: String, v: Variant) -> Variant:
 ## subject is not `full` (a table row, say) can ask for a report's estimate
 ## directly rather than reaching into `_latest` itself.
 static func estimate(repo: DataRepository, state: GameState, about: MapTarget, key: String) -> Dictionary:
-	var found := _latest(repo, state, about, key)
+	var found := __latest(repo, state, about, key)
 	if found == null:
 		return {}
 	var letter := found.letter
@@ -216,7 +217,7 @@ static func estimate(repo: DataRepository, state: GameState, about: MapTarget, k
 ## A words fact that reads "unclear" (a poor spy's holder, stance or wealth)
 ## answers nothing: those are always given, so the next report or common
 ## knowledge speaks instead (the letter itself still says it).
-static func _latest(repo: DataRepository, state: GameState, about: MapTarget, key: String) -> Missive.Found:
+static func __latest(repo: DataRepository, state: GameState, about: MapTarget, key: String) -> Missive.Found:
 	if state == null:
 		return null
 	var prov := MapManors.province_at(repo, about, state)
@@ -225,7 +226,7 @@ static func _latest(repo: DataRepository, state: GameState, about: MapTarget, ke
 		its_cell = int(MapEconomy.burg_cells(repo).get(about.code, -1))
 	var reach := repo.bal("intel_match_km") * 1000.0 / float(MapCoords.metres_per_pack_px(repo))
 	return MissiveLog.newest_with(state, key, func(letter: Missive, fact: Missive.Fact) -> bool:
-		if is_unclear(fact.told()):
+		if __is_unclear(fact.told()):
 			return false
 		# an audit is about a flow of the LEDGER: it lies in no province, so it answers for no place
 		var told := letter.subject

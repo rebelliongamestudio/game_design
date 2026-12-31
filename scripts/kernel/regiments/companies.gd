@@ -4,7 +4,7 @@ extends RefCounted
 ## for, comes to the capital, serves as the crown's own men at its own rate of pay, and leaves when the
 ## king sends it away or leaves it unpaid. It takes no people, arms or stores from the realm: its men
 ## come from another realm's provinces. One at a time. ArmyData.companies keeps the service, Unit.company
-## says which regiment is one.
+## says which regiment is one, and what is different about it as a regiment is its ServiceTerms.
 
 const HIRE := "MERCENARY_HIRE"
 const DISMISS := "MERCENARY_DISMISS"
@@ -14,9 +14,24 @@ const __FIELD := "rural_population"
 ## The company in the crown's service or on its way to it, "" for none.
 static func serving(state: GameState) -> String:
 	for company in state.army.companies:
-		if state.army.companies[company].lasts():
+		if state.army.companies[company]._lasts():
 			return company
 	return ""
+
+
+## The companies the crown ever paid for, by their codes.
+static func hired(state: GameState) -> Array[String]:
+	return state.army.companies.keys()
+
+
+## Whether `company` left the crown because it was not paid.
+static func left_unpaid(state: GameState, company: String) -> bool:
+	return state.army.companies.has(company) and state.army.companies[company].left_why == CompanyService.UNPAID
+
+
+## The crown has paid for the company of `rule`, whose service begins today.
+static func hire(state: GameState, rule: CompanyRule) -> void:
+	state.army.hire(rule.company, CompanyService._of(state.absolute_day(), rule.days))
 
 
 ## The regiment `company` came as with the service it has now, whether it has come or not.
@@ -24,23 +39,11 @@ static func unit_of(state: GameState, company: String) -> String:
 	return "company:%s:%d" % [company, state.army.companies[company].hired_day]
 
 
-## The rule of the company that regiment `code` is, null for any other regiment.
-static func of_unit(repo: DataRepository, state: GameState, code: String) -> CompanyRule:
-	var unit := Units.row(repo, code, state)
-	return repo.companies.get(unit.company) if unit != null and unit.company != "" else null
-
-
-## What the crown pays the men of regiment `code`, per mille of a soldier's pay in the field.
-static func pay_permille(repo: DataRepository, state: GameState, code: String) -> int:
-	var rule := of_unit(repo, state, code)
-	return rule.pay_permille if rule != null else 1000
-
-
 ## A month's pay of the whole company, in whole gold.
 @warning_ignore("integer_division")  # whole gold
-static func month_gold(repo: DataRepository, rule: CompanyRule) -> int:
+static func _month_gold(repo: DataRepository, rule: CompanyRule) -> int:
 	var wage_milli := int(MilitaryQuality.from_counts(repo, rule.men, 0)["wage_milli"])
-	return ArmyPay.exact(repo, wage_milli * rule.pay_permille / 1000, 0, Calendar.DAYS_PER_TICK) / ArmyPay.DIVISOR
+	return ArmyPay._exact(repo, wage_milli * rule.pay_permille / 1000, 0, Calendar.DAYS_PER_TICK) / ArmyPay.DIVISOR
 
 
 ## The order that hires each company, in the table's order, unchecked (ActionSystem.check_offers).
@@ -50,14 +53,14 @@ static func offers(repo: DataRepository) -> Array[OrderOffer]:
 		var rule := repo.companies[company]
 		out.append(OrderOffer.make(HIRE, {"company": company}, Msg.make("order.company.hire",
 			{"company": rule.named(), "men": Msg.grouped(rule.men), "arm": repo.arms[rule.arm].named(), "gold": Msg.grouped(rule.gold),
-			"days": rule.days, "month": Msg.grouped(month_gold(repo, rule))})))
+			"days": rule.days, "month": Msg.grouped(_month_gold(repo, rule))})))
 		out.back().short = Msg.make("order.company.hire_short", {"gold": Msg.grouped(rule.gold)})
 	return out
 
 
 ## The gold that sends the company away: what it is owed, and its pay for the days of this month.
 static func farewell_gold(repo: DataRepository, state: GameState) -> int:
-	return ArmyPay.due_now(repo, state, unit_of(state, serving(state)))
+	return ArmyPay._due_now(repo, state, unit_of(state, serving(state)))
 
 
 ## The order that sends away the company regiment `code` is, unchecked; null for any other regiment.
@@ -83,7 +86,7 @@ static func step_day(repo: DataRepository, state: GameState) -> void:
 	if company == "":
 		return
 	var code := unit_of(state, company)
-	if not state.army_roster.has(code):
+	if not state.force.army_roster.has(code):
 		if state.absolute_day() >= state.army.companies[company].comes_day and is_open(repo, state):
 			__arrive(repo, state, company)
 		return
@@ -92,7 +95,7 @@ static func step_day(repo: DataRepository, state: GameState) -> void:
 		__forget_pay(state, code)
 		state.army.service_to_write(company).end(state.absolute_day(), CompanyService.LOST)
 	elif regiment.house_service.owed_months >= int(repo.bal("company_unpaid_leave_months")) and not HouseLevies.engaged(repo, state, code):
-		var letter := RegimentLetters.company_left(repo, state, company, code)
+		var letter := RegimentLetters._company_left(repo, state, company, code)
 		if __leave(repo, state, company, CompanyService.UNPAID).is_ok():
 			MissiveLog.add(repo, state, letter)
 
@@ -103,9 +106,10 @@ static func settle_month(repo: DataRepository, state: GameState) -> void:
 	if company == "" or not state.regiments.has(unit_of(state, company)):
 		return
 	if state.regiments[unit_of(state, company)].house_service.owed_months == 1:
-		MissiveLog.add(repo, state, RegimentLetters.company_unpaid(repo, state, company, unit_of(state, company)))
+		MissiveLog.add(repo, state, RegimentLetters._company_unpaid(repo, state, company, unit_of(state, company)))
 
 
+## The town a company comes to.
 static func capital(repo: DataRepository) -> String:
 	return repo.kingdoms[repo.resolve_realm("player_realm")].capital_burg
 
@@ -154,7 +158,7 @@ static func __arrive(repo: DataRepository, state: GameState, company: String) ->
 	row.set_men(rule.arm, rule.men / crew)
 	row.source_parts.append(Unit.Part.of({"regiment_code": code, "province_code": home, "arm": rule.arm,
 		"equipment_count": rule.men / crew, "crew_per_element": crew}))
-	state.army_roster[code] = row
+	state.force.put_unit(code, row)
 	var entry := ArmySystem.starting_state(repo, row, state)
 	entry.training = rule.training
 	entry.morale = rule.morale
@@ -165,7 +169,7 @@ static func __arrive(repo: DataRepository, state: GameState, company: String) ->
 	state.regiments[code] = entry
 	ArmyGround.put(Regiment.edit_of(state, code), point)
 	CampLaws.on_settle(repo, state, code)
-	MissiveLog.add(repo, state, RegimentLetters.company_came(repo, state, company, code))
+	MissiveLog.add(repo, state, RegimentLetters._company_came(repo, state, company, code))
 
 
 ## Its men go home and it serves no longer. Those an enemy holds stay his prisoners. The regiment is

@@ -7,7 +7,7 @@ extends RefCounted
 ## Promises reserve released civilians at their original population source.
 static func restricted(state: GameState, province: String, field := "") -> int:
 	var total := 0
-	for cohort: MilitaryCohort in state.military_cohorts.values():
+	for cohort: MilitaryCohort in state.force.military_cohorts.values():
 		if cohort.source_province != province:
 			continue
 		if field != "" and cohort.source_population_field != field:
@@ -27,8 +27,8 @@ static func service_refusal(state: GameState, person: String) -> Dictionary:
 	# cohorts come from MilitaryIndex, not from a scan of the whole ledger.
 	var first := ""
 	var refusal := Msg.ok()
-	for id: String in MilitaryIndex.cohorts_of(state, person):
-		var cohort: MilitaryCohort = state.military_cohorts[id]
+	for id: String in state.force.cohorts_of(person):
+		var cohort: MilitaryCohort = state.force.military_cohorts[id]
 		if first != "" and id > first:
 			continue
 		for promise: Dictionary in cohort.civilian_promises:

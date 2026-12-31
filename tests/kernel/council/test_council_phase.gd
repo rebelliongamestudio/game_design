@@ -13,18 +13,18 @@ var state: GameState
 func before_each() -> void:
 	data = SuiteData.repo()
 	state = SuiteData.campaign(data, 42)
-	state.metrics["treasury"] = 60000.0
-	state.metrics["unrest"] = 55.0
-	state.metrics["peasant_contentment"] = 19.0
+	state.realm.treasury = 60000.0
+	state.realm.unrest = 55.0
+	state.realm.peasant_contentment = 19.0
 	state.tick = LAST_GUIDED + 1
 
 
 func __orders() -> Array:
-	return SuggestionGenerator.new(data, ActionSystem.new(data)).generate(state, ConcernScanner.scan(state, data))
+	return SuggestionGenerator.new(data, ActionSystem.new(data)).generate(state, ConcernScanner._scan(state, data))
 
 
 func __concerns() -> Array:
-	return ConcernScanner.scan(state, data).map(func(c: Dictionary) -> String: return "%s:%s" % [c["seat"], c["metric"]])
+	return ConcernScanner._scan(state, data).map(func(c: Dictionary) -> String: return "%s:%s" % [c["seat"], c["metric"]])
 
 
 func test_the_phases_follow_the_months() -> void:
@@ -61,7 +61,7 @@ func test_the_months_proposals_leave_with_the_phase() -> void:
 	CouncilPhase.keep(data, state, CouncilPhase.GUIDED)
 	var report := TickReport.new()
 	report.tick = state.tick
-	report.concerns = ConcernScanner.scan(state, data)
+	report.concerns = ConcernScanner._scan(state, data)
 	report.suggestions = __orders()
 	assert_gt(SuggestionGenerator.today(data, state, report, report.concerns).size(), 0)
 	CouncilPhase.keep(data, state, "")

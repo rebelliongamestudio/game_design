@@ -20,17 +20,22 @@ static func new_campaign(data: DataRepository, seed_value: int) -> GameState:
 	s.map_id = data.map_id
 	s.land.lay(LandMap.of(data))
 	s.rng = Rng.new(seed_value)
-	s.metrics = GameState.default_metrics(data)
-	s.characters = CharacterFactory.build_roster(data)
+	WorldLedger.open_figures(data, s)
+	s.people.bring(CharacterFactory.build_roster(data))
+	for person in data.founding:
+		s.people.fill_seat(person.seat, person.id)
+	s.family_name = s.people.characters["you"].family_name.strip_edges()
 	# One truth: the pack's economy row seeds the
 	# player's treasury and rates over the balance defaults above — after the
 	# roster, because the chest is the crown's own provinces'
 	# and the crown is the player character's house.
+	LawSystem.begin(data, s, WorldLedger.opening_rates(data))   # first: the stores open with months of what the rates bring
 	WorldLedger.seed_metrics(data, s)
 	HouseContract.ensure(data, s)
 	ForeignCourts.ensure(data, s)
 	# The validated army as its units.
-	s.army_roster = split.roster
+	for code: String in split.roster:
+		s.force.put_unit(code, split.roster[code])
 	for town: String in split.seats:
 		s.land.seat_unit(town, split.seats[town])
 	var personnel := MilitaryBootstrap.initialize(data, s)
@@ -47,19 +52,10 @@ static func new_campaign(data: DataRepository, seed_value: int) -> GameState:
 	# The pools as each town holds them.
 	TownStores.seed_from_pools(data, s)
 	Purses.close_month(s)   # the founding is no month's gain
-	# The laws start as the metrics and the pack's economy row left them.
-	LawSystem.seed(data, s)
+	CampLaws.begin_for_foes(data, s)
 	DevelopmentSystem.seed(data, s)
-	for id in s.characters:
-		if s.characters[id].seat != "":
-			s.council[s.characters[id].seat] = id
-	# The prologue is a chain, not a pool: a chapter beat whose row names a
-	# start_tick is scheduled here, so a new reign opens on the first council
-	# rather than on whatever the random roll happens to pick
-	# (data/story/chapter_events.csv, game_story/chapter_0/chapter_0_events.md).
-	for beat in data.chapter_events:
-		if beat.start_tick >= 0:
-			s.court.event_state_to_write().schedule(beat.event_id, beat.start_tick)
+	# The prologue is a chain, not a pool (data/story/chapter_events.csv, game_story/chapter_0/chapter_0_events.md).
+	EventSystem.lay_prologue(data, s)
 	s.people.begin(RelationshipGraph.init_from_data(data), KnowledgeBase.init_from_data(data, s))
 	SourceTrust.init_from_relationships(data, s)
 	# The pack's zones are the reign's opening hazards.
