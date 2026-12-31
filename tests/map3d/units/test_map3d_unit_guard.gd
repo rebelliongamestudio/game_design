@@ -34,7 +34,7 @@ func _regiment(arm: String, men: int) -> String:
 		var code := reg.regiment_code
 		session.fixture(func(st: GameState) -> void:
 			Drawn.set_arm(repo, st, code, arm, men)
-			Unit.edit_of(st, code).organization_arm = arm
+			st.force.unit_to_write(code).organization_arm = arm
 			Regiment.edit_of(st, code).order = ArmySystem.ORDER_GARRISON)
 		_view.look_at_pack(session.kernel.units.position_of(code), Map3DGeometry.distance_for_bar(repo, _view._ctx.meta,
 			LookTables.number("map3d_unit_symbol_leave_scale") * 0.5, _view._ctx.cam.view_size.y))
