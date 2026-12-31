@@ -6,13 +6,15 @@ from glb import UP, Glb, clip_worlds
 
 
 class Men:
-    def __init__(self, src, rig, glb):
+    def __init__(self, src, rig, glb, bound=None):
         g, r, d = Glb(glb), np.load(rig), np.load(src)
         self.glb = g
         self.clips = [a["name"] for a in g.j["animations"]]
         rest, self.joints = clip_worlds(g, None)
         self.rest = rest[0]
         self.back = np.linalg.inv(self.rest)
+        # his body is bound in the infantry's rest pose, whichever arm's file (`glb`) the clips come from
+        self.his_back = np.linalg.inv(clip_worlds(Glb(bound), None)[0][0]) if bound else self.back
         self.order = [self.joints.index({"head.x": "head"}.get(str(n), str(n))) for n in r["bones"]]
         self.weights, self.guard, self.laid, self.f = r["weights"], r["guard"], r["laid"], d["mf"]
         self.names = [str(x) for x in d["parts"]]
@@ -48,7 +50,7 @@ class Men:
         return np.einsum("ij,jkl,il->ik", w, m[:, :3], np.c_[v, np.ones(len(v))], optimize=True)
 
     def mail(self, world):
-        return self._bend(self.weights, (world @ self.back)[self.order], self.guard)
+        return self._bend(self.weights, (world @ self.his_back)[self.order], self.guard)
 
     def infantry(self, world):
         return self._bend(self.inf_w, world @ self.back, self.inf)
@@ -62,13 +64,13 @@ class Men:
                 foot = [self.joints.index(n + side) for n in ("foot", "toes_01")]
                 if man:
                     ids = np.flatnonzero(self.inf_w[:, foot].sum(1) > 0.9)
-                    v, w, order = self.inf[ids], self.inf_w[ids], range(len(self.joints))
+                    v, w, order, back = self.inf[ids], self.inf_w[ids], range(len(self.joints)), self.back
                 else:
                     own = [self.order.index(i) for i in foot]
                     ids = np.flatnonzero(self.weights[:, own].sum(1) > 0.9)
-                    v, w, order = self.guard[ids], self.weights[ids], self.order
+                    v, w, order, back = self.guard[ids], self.weights[ids], self.order, self.his_back
                 ids = v[:, 2] < v[:, 2].min() + 0.006
-                q = np.stack([self._bend(w[ids], (x @ self.back)[order], v[ids]) for x in worlds])
+                q = np.stack([self._bend(w[ids], (x @ back)[order], v[ids]) for x in worlds])
                 foot = worlds[:, foot[0], :3, 3]
                 still = np.linalg.norm(np.diff(foot, axis=0), axis=1) < 0.002
                 step = np.linalg.norm(np.diff(q, axis=0)[..., :2], axis=-1)

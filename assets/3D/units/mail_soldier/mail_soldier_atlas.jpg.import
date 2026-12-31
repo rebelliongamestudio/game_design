@@ -2,16 +2,19 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://wxm33fvgh0qq"
-path="res://.godot/imported/axemen_axemen_atlas_mr.jpg-efaa4ba435d57dd656beefd7860ce612.ctex"
+uid="uid://c75btmytjqatb"
+path="res://.godot/imported/mail_soldier_atlas.jpg-412b61fd16bf7ad488b50b895f8ad230.ctex"
 metadata={
 "vram_texture": false
+}
+generator_parameters={
+"md5": "06800ad9837252a7f5c74a0fa70d8964"
 }
 
 [deps]
 
-source_file="res://assets/3D/units/axemen/axemen_axemen_atlas_mr.jpg"
-dest_files=["res://.godot/imported/axemen_axemen_atlas_mr.jpg-efaa4ba435d57dd656beefd7860ce612.ctex"]
+source_file="res://assets/3D/units/mail_soldier/mail_soldier_atlas.jpg"
+dest_files=["res://.godot/imported/mail_soldier_atlas.jpg-412b61fd16bf7ad488b50b895f8ad230.ctex"]
 
 [params]
 

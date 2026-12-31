@@ -327,14 +327,102 @@ def trunk(b):
         up = 1 - thigh_share(z)
         b.w[ids] *= (1 - up)[:, None]
         b.w[ids, b.at["root.x"]] += up
-    jacket, skirt = b.ids("jacket"), b.ids("skirt")
+    jacket = b.ids("jacket")
     ids = b.ids("toggles")
     b.w[ids] = b.w[jacket][cKDTree(b.v[jacket]).query(b.v[ids])[1]]
     ids = np.array([i for i in b.ids("buckle") if b.names[b.part[i]] == "buckle"])
     belt = np.array([i for i in b.ids("belt") if b.names[b.part[i]] == "belt" and b.v[i, 1] < -0.1 and abs(b.v[i, 0]) < 0.06])
     b.w[ids] = b.w[belt].mean(0)
-    ids = b.ids("belt_tail")
-    b.w[ids] = b.w[skirt][cKDTree(b.v[skirt] - (0, 0.012, 0)).query(b.v[ids])[1]]
+    b.w[b.ids("belt_tail")] = b.w[belt].mean(0)                  # its first cut keeps this, the rest is `Tail`'s
+    b.hanging = Tail(b)
+
+
+class Tail:
+    """The belt's hanging end. In each pose of the clips it is hung from the buckle as a strap hangs: straight down in
+    the pelvis's own directions, and out over whatever skirt and hem stand before it, across their folds (`hang`). Then
+    each cross-cut gets the shares of pelvis and thighs, and the place at rest, that keep nearest to that over all the
+    poses (`fit`); to lie inside the cloth counts INSIDE times as much as to stand off it. A strap that follows the cloth
+    itself sinks into the fold at the hip."""
+    CLEAR = 0.006           # from the cloth to the strap's back
+    BESIDE = 0.006          # cloth counts this far past the strap's edges
+    INSIDE = 8
+    BONES = ("root.x", "thigh_twist.l", "thigh_twist.r")
+
+    def __init__(self, b):
+        self.cuts = b.ids("belt_tail").reshape(-1, 4)           # as `build.py` laid them, from the belt down
+        v = b.v[self.cuts]
+        assert np.ptp(v[..., 2], axis=1).max() < 1e-3 and (np.diff(v[:, 0, 2]) < 0).all()
+        self.own = [i for i, n in enumerate(b.names) if n in ("skirt", "hem")]
+        self.f = b.f[np.isin(b.part[b.f[:, 0]], self.own)]
+        self.mid, self.half = v[..., 0].mean(1), np.ptp(v[..., 0], axis=1) / 2
+        self.thick = np.ptp(v[..., 1], axis=1)
+        self.step = -np.diff(v[:, 0, 2])
+        n = 6
+        self.share = np.array([(i, j, n - i - j) for i in range(n + 1) for j in range(n + 1 - i)]) / n
+
+    def hang(self, v, top):
+        """The strap's corners (cuts x 4 x 3) before the cloth `v`, both in the pelvis's directions as he stands straight:
+        -Y the front, -Z down. `top` is the middle of the first cut's back."""
+        q = np.einsum("kc,fcd->fkd", self.share, v[self.f]).reshape(-1, 3)
+        q = q[(q[:, 1] < 0) & (q[:, 2] < top[2] + 0.12)]
+        path, angle = [top], np.radians(np.arange(0, 136, 3))
+        for k, step in enumerate(self.step):
+            x = self.mid[k + 1] - self.mid[0] + top[0]
+            c = q[np.abs(q[:, 0] - x) < self.half[k + 1] + self.BESIDE]
+            for a in angle:                                     # the steepest way down that stays before the cloth
+                way = np.array([0, -np.sin(a), -np.cos(a)])
+                s = path[-1] + way * step * np.linspace(0.4, 1, 4)[:, None]
+                near = np.abs(c[None, :, 2] - s[:, None, 2]) < 0.007
+                if not (near & (c[None, :, 1] < s[:, None, 1] + self.CLEAR)).any():
+                    break
+            path.append(path[-1] + way * step)
+            path[-1][0] = x
+        path = np.array(path)
+        down = np.gradient(path[:, 1:], axis=0)
+        down /= np.linalg.norm(down, axis=1, keepdims=True)
+        out = np.stack([np.zeros(len(path)), down[:, 1], -down[:, 0]], 1)       # square to the strap, to the front
+        side = np.array([1.0, 0, 0])
+        w, t = self.half[:, None] * side, self.thick[:, None] * out
+        return np.stack([path - w, path - w + t, path + w + t, path + w], 1), out
+
+    def fit(self, b, guard, poses):
+        root, back = b.at["root.x"], np.linalg.inv(b.guard)
+        first = self.cuts[0]
+        goal, outward = [], []
+        for pose in poses:
+            v = blend(b.w, pose @ back, guard)
+            pelvis = pose[root] @ np.linalg.inv(b.rest[root])
+            loc = np.linalg.inv(pelvis)
+            v = v @ loc[:3, :3].T + loc[:3, 3]
+            corners, out = self.hang(v, v[first[[0, 3]]].mean(0))
+            goal.append(corners @ pelvis[:3, :3].T + pelvis[:3, 3])
+            outward.append(out @ pelvis[:3, :3].T)
+        goal, outward = np.array(goal), np.array(outward)
+        moves = np.array([(p @ back)[[b.at[n] for n in self.BONES]] for p in poses])[:, :, :3]
+        mixes = [(1 - (l + r) / 10, l / 10, r / 10) for l in range(11) for r in range(11 - l)]
+        off = []
+        for c in range(1, len(self.cuts)):
+            best = None
+            for mix in mixes:
+                m = np.einsum("b,pbij->pij", mix, moves)
+                turn, shift = m[..., :3], m[..., 3]
+                weight = np.ones(len(m))
+                for _ in range(6):
+                    lhs = np.einsum("p,pki,pkj->ij", weight, turn, turn)
+                    rhs = np.einsum("p,pki,pck->ci", weight, turn, goal[:, c] - shift[:, None])
+                    rest = np.linalg.solve(lhs, rhs.T).T
+                    miss = np.einsum("pij,cj->pci", turn, rest) + shift[:, None] - goal[:, c]
+                    inside = np.einsum("pci,pi->pc", miss, outward[:, c]).min(1) < 0
+                    weight = np.where(inside, self.INSIDE, 1.0)
+                cost = (weight * (miss ** 2).sum((1, 2))).mean()
+                if best is None or cost < best[0]:
+                    best = cost, mix, rest, np.sqrt((miss ** 2).sum(2)).max()
+            ids = self.cuts[c]
+            b.w[ids] = 0
+            b.w[np.ix_(ids, [b.at[n] for n in self.BONES])] = best[1]
+            guard[ids] = best[2]
+            off.append(best[3])
+        print("the belt's end, farthest from where it would hang, mm a cut:", np.round(1000 * np.array(off)).astype(int))
 
 
 def four(w):
@@ -381,8 +469,9 @@ def main(src, glb, out):
         w, names = clip_worlds(g, anim)
         order = [names.index({"head.x": "head"}.get(n, n)) for n in b.bones]
         poses += list(w[::STEP, order])
-    laid = blend(b.w, carry, b.v)
     guard = guard_pose(b, carry, poses)
+    b.hanging.fit(b, guard, poses)
+    laid = blend(b.w, carry, b.v)
     np.savez(out, weights=b.w, laid=laid, guard=guard, carry=carry, bones=np.array(b.bones))
     print("moved, largest m:", np.linalg.norm(laid - b.v, axis=1).max().round(3), "bones a vertex:", int((b.w > 0).sum(1).max()),
           "poses:", len(poses))

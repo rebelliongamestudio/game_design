@@ -102,9 +102,9 @@ func test_a_militia_wears_its_own_figure_and_no_other_unit_of_its_arm_does() -> 
 	var other := Map3DFormation.of_regiment(UnitSign.of(repo, rows.plain), 1, 1.6)
 	autofree(other.build.node)
 	assert_null((other.build.figs[0] as Node).get_node_or_null("mil_rig"), "the infantry keeps its figure")
-	# a size draws the rest box (hat to sole) at one map height: the same size, so his head stands level
-	# with the infantry's (his 1.7051 m box against 1.6357 m: 4 % smaller in the metre)
-	assert_eq(float(built.build.size), float(other.build.size))
+	# a size draws the rest box (hat to sole) at one map height: 0.62, so his head stands level with the heavy
+	# infantry's; the infantry's own size counts the point of its helmet
+	assert_eq(float(built.build.size), 0.62)
 	assert_almost_eq(float(built.build.height_m), 1.7051, 0.001)
 
 

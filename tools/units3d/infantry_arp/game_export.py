@@ -144,7 +144,7 @@ POLISH = {"shield_tone": (1.25, 0.95), "shield_contrast": 0.55, "thumb_tip": (0.
 # second map, over the atlas (`mail_maps.py`, `mail_uv.py`). Under it the atlas holds only the mail's own light and
 # dark, without the source's speckle: its colour smoothed over MAIL_SMOOTH texels, one grey (MAIL_TINT), and brought
 # to MAIL_LIGHT (sRGB) as a whole; no relief; one roughness and one share of metal.
-MASK = Path(__file__).resolve().parents[3] / "assets/3D/units/infantry/infantry_mail_mask.png"
+MASK = "textures/infantry_mail_mask.png"           # beside the source, as its class map; `mail_maps.py` writes it
 MAIL_SMOOTH, MAIL_LIGHT, MAIL_ROUGH, MAIL_METAL = 12, 0.56, 0.44, 0.66
 MAIL_TINT = (1.0, 0.985, 0.95)            # iron: a grey a little to the warm, where the sky's light turns it blue
 THUMB = ("thumb1.l", "c_thumb2.l", "c_thumb3.l")
@@ -319,7 +319,7 @@ def _classed():
 
 def _mail_mask():
     """The game atlas's mail mask over the body's place in it, rows bottom-up."""
-    im = bpy.data.images.load(str(MASK), check_existing=True)
+    im = bpy.data.images.load(str(Path(bpy.data.filepath).parent / MASK), check_existing=True)
     im.colorspace_settings.name = "Non-Color"
     w, h = im.size
     px = np.array(im.pixels[:], np.float32).reshape(h, w, 4)[..., :1]

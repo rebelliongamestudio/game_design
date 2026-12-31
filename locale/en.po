@@ -16711,23 +16711,41 @@ msgstr "Buckler"
 msgid "data.kit.archers.shield.note"
 msgstr "a small painted target slung at the back"
 
+msgid "data.kit.axemen.arms.label"
+msgstr "Bracers"
+
+msgid "data.kit.axemen.arms.note"
+msgstr "a steel plate round each forearm"
+
 msgid "data.kit.axemen.axe.label"
 msgstr "Hand axe"
 
 msgid "data.kit.axemen.axe.note"
 msgstr "a bearded head on a short ash haft"
 
+msgid "data.kit.axemen.coat.label"
+msgstr "Sleeveless coat"
+
+msgid "data.kit.axemen.coat.note"
+msgstr "belted cloth over the mail, dyed in the realm's colour"
+
 msgid "data.kit.axemen.helmet.label"
-msgstr "Kettle helm"
+msgstr "Nasal helm"
 
 msgid "data.kit.axemen.helmet.note"
-msgstr "round steel cap with a narrow brim"
+msgstr "a pointed steel cap with a bar down over the nose"
+
+msgid "data.kit.axemen.legs.label"
+msgstr "Greaves"
+
+msgid "data.kit.axemen.legs.note"
+msgstr "steel shin and knee plates over wool hose"
 
 msgid "data.kit.axemen.mail.label"
 msgstr "Mail hauberk"
 
 msgid "data.kit.axemen.mail.note"
-msgstr "mail to the knee under a green tabard"
+msgstr "a shirt of iron rings to the thigh, its hood closed about the face"
 
 msgid "data.kit.axemen.shield.label"
 msgstr "Round shield"
@@ -16826,35 +16844,40 @@ msgid "data.kit.heavy_infantry.sword.note"
 msgstr "a broad short blade for the press"
 
 msgid "data.kit.infantry.arms.label"
-msgstr "Arm harness"
+msgstr "Bracers"
 
 msgid "data.kit.infantry.arms.note"
-msgstr "vambraces, couters and gauntlets"
+msgstr "a steel plate round each forearm"
 
-msgid "data.kit.infantry.cuirass.label"
-msgstr "Breastplate"
+msgid "data.kit.infantry.coat.label"
+msgstr "Sleeveless coat"
 
-msgid "data.kit.infantry.cuirass.note"
-msgstr "riveted plate over a padded coat"
+msgid "data.kit.infantry.coat.note"
+msgstr "belted cloth over the mail, dyed in the realm's colour"
 
-#. an authored data cell, by table, row and column (data/words/words.csv; tools/words/data_words.py)
 msgid "data.kit.infantry.helmet.label"
-msgstr "Close helm"
+msgstr "Nasal helm"
 
 msgid "data.kit.infantry.helmet.note"
-msgstr "steel, with an eye slit and a pointed visor"
+msgstr "a pointed steel cap with a bar down over the nose"
 
 msgid "data.kit.infantry.legs.label"
-msgstr "Leg harness"
+msgstr "Greaves"
 
 msgid "data.kit.infantry.legs.note"
-msgstr "cuisses and knee plates over leather"
+msgstr "steel shin and knee plates over wool hose"
+
+msgid "data.kit.infantry.mail.label"
+msgstr "Mail hauberk"
+
+msgid "data.kit.infantry.mail.note"
+msgstr "a shirt of iron rings to the thigh, its hood closed about the face"
 
 msgid "data.kit.infantry.shield.label"
-msgstr "Heater shield"
+msgstr "Round shield"
 
 msgid "data.kit.infantry.shield.note"
-msgstr "painted wood, green with a white pale"
+msgstr "planked wood with an iron boss"
 
 msgid "data.kit.infantry.sword.label"
 msgstr "Short sword"

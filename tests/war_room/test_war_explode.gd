@@ -17,7 +17,7 @@ func before_each() -> void:
 func _parts_scene() -> PackedScene:
 	var root := Node3D.new()
 	root.name = "Parts"
-	var spots := {"helmet": Vector3(0, 1.7, 0), "cuirass": Vector3(0, 1.2, 0),
+	var spots := {"helmet": Vector3(0, 1.7, 0), "mail": Vector3(0, 1.2, 0),
 		"shield": Vector3(-0.5, 1.1, 0), "sword": Vector3(0.5, 1.2, 0)}
 	for n: String in spots:
 		var m := MeshInstance3D.new()
@@ -110,7 +110,7 @@ func test_each_kit_row_that_names_a_part_gets_its_label() -> void:
 	for row: KitPiece in KitPiece.kit_of("infantry"):
 		var present := _part(row.part) != null
 		assert_eq(texts.has(row.label), present, "%s labelled iff its part exists" % row.part)
-	assert_eq(texts.size(), 4, "helmet, cuirass, shield and sword of the stand-in")
+	assert_eq(texts.size(), 4, "helmet, mail, shield and sword of the stand-in")
 
 
 func test_a_parts_name_and_note_read_in_the_current_language() -> void:
