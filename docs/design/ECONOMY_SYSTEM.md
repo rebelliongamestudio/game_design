@@ -497,11 +497,11 @@ A change to the economy's numbers keeps these true of the default map. The runs 
 
 Each province of the crown's realm has a market of its own: how many units of each pool (§10) lie there for sale, and what each pool fetches, as a share of its base price. A cart at the base price fetches the gold of its units. No other province has one. These are not the market towns of §10, "Buying and selling". The values are the `market_*` rows of `data/economy/balance.csv`.
 
-A reign opens with some months of each province's need in its market, at the base price. A province the realm loses loses its market at the month's turn, and one it gains opens one then. The month's turn does this, before the buildings take their inputs:
+A reign opens with some months of each province's need in its market, at the base price. The reign's opening month is settled like any other, so the prices have usually moved a step when the player first acts. A province the realm loses loses its market at the month's turn, and one it gains opens one then. The month's turn does this, before the buildings take their inputs:
 
 - **Make.** Goods of each pool come on its market, in proportion to what the province's manors yield of that pool.
 - **Eat.** Its people eat their need out of the market: less of it above the base price, more below. What the market does not have is not eaten.
-- **Trade.** Goods go between provinces that touch, from the cheaper to the dearer, in several trips: no more on a road than it carries, and none where the two prices are nearer than the trip costs. The road to a province is cut while its seat is besieged, by either side, or held by force, and no goods leave the realm.
+- **Trade.** Goods go between provinces that touch, from the cheaper to the dearer, in several trips: no more on a road than it carries, and none where the two prices are nearer than the trip costs. Cheaper and dearer go by the prices that the stocks ask as each trip sets out, not by the posted ones, which move at most one step a month. The road to a province is cut while its seat is besieged, by either side, or held by force, and no goods leave the realm.
 - **Price.** Each pool's price takes one step towards what its stock asks: the longer the stock lasts, the less.
 
 Nothing is paid for what moves, and no purse, store or mood moves with the markets. No screen shows them; DEV MODE sets a market's stocks and prices.

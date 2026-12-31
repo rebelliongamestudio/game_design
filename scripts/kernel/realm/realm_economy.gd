@@ -431,7 +431,7 @@ static func strategic_stock(state: GameState) -> int:
 ## A province's people: rural plus urban, the figures `RealmEconomy.court_people`
 ## sums. The weight of `weighted_number` and of the one-shots' shares.
 static func people_of(repo: DataRepository, state: GameState, code: String) -> int:
-	var land := LandMap.land(repo, state)   # where the two fields stand: read off it, not by a path built for each
+	var land := LandMap.land(repo, state)   # the land holds both fields
 	return maxi(land.people_of(code, "rural_population"), 0) + maxi(land.people_of(code, "urban_population"), 0)
 
 

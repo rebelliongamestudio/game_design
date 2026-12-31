@@ -36,12 +36,12 @@ var units: UnitAnswers
 var names: NameAnswers
 ## ... about the land, its month and its realm, its laws, what it learns, and the crown's sieges.
 var land: LandAnswers
-## ... about the markets of the provinces.
-var market: MarketAnswers
 var realm: RealmAnswers
 var laws: LawAnswers
 var learning: LearningAnswers
 var sieges: SiegeAnswers
+## What the views ask about the markets of the provinces.
+var market: MarketAnswers
 ## What the views ask about the people at court, who is where and who hears.
 var people: PeopleAnswers
 ## What the views ask about the couriers and the decrees they carry.
