@@ -246,14 +246,14 @@ static func _supply(repo: DataRepository, state: GameState, code: String, reg: U
 		rows.append(_row(Msg.make("war.folio.label.line"), text))
 	rows.append_array(conduct_rows(repo, state, code))
 	var f := Governance.factors(repo, state, "supply_line")
-	var gid := String(f["governor"])
+	var gid := f.governor
 	if gid == "":
 		rows.append(_row(Msg.make("war.folio.label.governed_by"), Msg.make("war.folio.no_one")))
 	else:
 		@warning_ignore("integer_division")
-		var runs := int(f["efficiency"]) / 10
+		var runs := f.efficiency / 10
 		rows.append(_row(Msg.make("war.folio.label.governed_by"), Msg.make("war.folio.governor", {
-			"character": gid, "pct": runs, "skill": int(f["skill"])})))
+			"character": gid, "pct": runs, "skill": f.skill})))
 	return rows
 
 

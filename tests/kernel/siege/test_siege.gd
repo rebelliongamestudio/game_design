@@ -891,7 +891,7 @@ func test_a_supply_line_into_a_besieged_town_is_cut() -> void:
 	var on_road := MapCoords.pack_to_metres(repo, route[route.size() / 2])
 	var ways: Dictionary[String, Siege.Entry] = {"zz_road": Siege.Entry.make("roads", on_road, 1000)}
 	rec._set_blockade(ways, rec.stores)
-	assert_true(SupplyLines.siege_cut(repo, s, g).is_empty(), "an open entry lets the line through")
+	assert_null(SupplyLines.siege_cut(repo, s, g), "an open entry lets the line through")
 	s.siege.siege_to_write(Siege.of_town(s, town))._close_entries({"zz_road": String(EnemyHost.regiments_of(s, main)[0])})
 	var ev := SupplyLines.day_step(repo, s, s.post.couriers)
 	var cut: Array = ev.filter(func(e: RegimentNews) -> bool:

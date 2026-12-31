@@ -77,11 +77,10 @@ static func wake(repo: DataRepository, state: GameState, town: String, defender:
 ## battle, in code order. Alive, at its post (at_post) and its kingdom still
 ## holding the town, it goes back to a standing roster unit (its `foes` entry erased; its losses
 ## stay in its personnel roster, its seat is kept) once the crown neither sees it nor
-## remembers where it was and it holds no prisoners, event {kind
-## "garrison_returned", unit, town, day}; until then it stands where it is. Otherwise it is an
+## remembers where it was and it holds no prisoners; until then it stands where it is. Otherwise it is an
 ## ordinary foe and loses the mark. Run right after the day's sight (Sight.update), which
-## leaves in `known` (SightData.sightings) everybody seen or remembered.
-static func send_back(repo: DataRepository, state: GameState, known: Dictionary[String, Sighting]) -> Array:
+## leaves in `known` (SightData.sightings) everybody seen or remembered. Returns those gone back.
+static func send_back(repo: DataRepository, state: GameState, known: Dictionary[String, Sighting]) -> Array[String]:
 	var listed := Siege.woken_units(state)
 	var codes: Array = []
 	for c: String in state.force.foes:
@@ -89,7 +88,7 @@ static func send_back(repo: DataRepository, state: GameState, known: Dictionary[
 				and Battle.of(state, c) == null:
 			codes.append(c)
 	codes.sort()
-	var events: Array = []
+	var back: Array[String] = []
 	for code: String in codes:
 		var town: String = state.force.foes[code].garrison_of
 		if MilitaryRoster.living(state, code) <= 0 or not at_post(repo, state, code, town) \
@@ -99,8 +98,8 @@ static func send_back(repo: DataRepository, state: GameState, known: Dictionary[
 		if known.has(code) or PrisonerBatch.held_counts(state, code).total() > 0:
 			continue
 		state.force.drop_regiment(code)
-		events.append({"kind": "garrison_returned", "unit": code, "town": town, "day": state.absolute_day()})
-	return events
+		back.append(code)
+	return back
 
 
 ## True when woken unit `code` stands at its post for `town`: woken for it
@@ -185,17 +184,27 @@ static func raise(repo: DataRepository, state: GameState, id: String, town: Stri
 		MilitaryCohort.of(code + ":commoner", code, prov, _FIELD, "commoner", total)], Msg.make("army.personnel.militia_raised", {"town": town}))
 	if not enlisted.is_ok():
 		return ""
-	var row := Unit.from_row({"regiment_code": code, "label": "%s militia" % burg.label, "kingdom_code": defender,
-		"province_code": prov, "organization_arm": String(arms.keys()[0]), "camp_town": town,
-		"figure": _FIGURE, "source_parts": []})
+	var row := Unit.new()
+	row.regiment_code = code
+	row.label = "%s militia" % burg.label
+	row.kingdom_code = defender
+	row.province_code = prov
+	row.organization_arm = arms.keys()[0]
+	row.camp_town = town
+	row.figure = _FIGURE
 	row.put_px(burg.at)
 	for arm: String in arms:
 		var crew := repo.arms[arm].crew
 		@warning_ignore("integer_division")  # size gave whole crews
 		var elements := int(arms[arm]) / crew
 		row.set(arm, elements)
-		row.source_parts.append(Unit.Part.of({"regiment_code": code, "province_code": prov, "arm": arm,
-			"equipment_count": elements, "crew_per_element": crew}))
+		var part := Unit.Part.new()
+		part.regiment_code = code
+		part.province_code = prov
+		part.arm = arm
+		part.equipment_count = elements
+		part.crew_per_element = crew
+		row.source_parts.append(part)
 	state.force.put_unit(code, row)
 	var entry := ArmySystem.starting_state(repo, row, state)
 	ArmyGround.put(entry, _camp_point(repo, state, code, town, row.organization_arm))

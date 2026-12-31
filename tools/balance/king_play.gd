@@ -756,7 +756,7 @@ func __larder(code: String) -> String:
 			return ""
 		if TownStores.stock_of(s, town).total() < use:
 			continue
-		if SupplyLines.cut_point(repo, s, SupplyLines.road_px(repo, s, code, town)).is_empty():
+		if SupplyLines.cut_point(repo, s, SupplyLines.road_px(repo, s, code, town)) == null:
 			return town
 	return ""
 

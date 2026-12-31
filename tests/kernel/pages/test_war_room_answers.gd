@@ -33,8 +33,8 @@ func test_the_pieces_are_the_rules_own_in_their_order() -> void:
 		var all := k.war_room.pieces(drawn)
 		assert_eq(__rows(all), WarRoom.pieces(k.data, k.state, drawn))
 		assert_eq(all.size(), ours.size(), "every unit of the crown's, and no other")
-		for sheet: Dictionary in WarSheets.series(k.data):
-			var index := int(sheet["index"])
+		for sheet in WarSheets.series(k.data):
+			var index := sheet.index
 			var parts := WarRoom.partition(k.data, k.state, index, drawn)
 			var split := k.war_room.split_by(index, drawn)
 			assert_eq([__rows(split.on), __rows(split.off)], [parts["on"], parts["off"]], "sheet %d" % index)

@@ -500,7 +500,7 @@ func __cut_story(code: String) -> String:
 	var towns := SupplyLines.mark_ahead(__repo, state, code, SupplyLines.eligibility(__repo, state, code))
 	var way := "no open road"
 	for town: String in towns:
-		if Msg.is_ok(towns[town]) and SupplyLines.cut_point(__repo, state, SupplyLines.road_px(__repo, state, code, town)).is_empty():
+		if Msg.is_ok(towns[town]) and SupplyLines.cut_point(__repo, state, SupplyLines.road_px(__repo, state, code, town)) == null:
 			if TownStores.stock_of(state, town).total() >= EMPTY:
 				way = "another town open"
 				break
@@ -510,15 +510,15 @@ func __cut_story(code: String) -> String:
 
 ## The enemy that stands nearest to where the road is `cut`: a host's column, a garrison by its own town, or
 ## another; "nobody now" once the road is free again.
-func __who_cuts(cut: Dictionary) -> String:
-	if cut.is_empty():
+func __who_cuts(cut: SupplyLines.Cut) -> String:
+	if cut == null:
 		return "nobody now"
 	var state := __state()
 	var player := __repo.resolve_realm("player_realm")
 	var best := ""
 	var least := INF
 	for code: String in ArmySystem.roster(__repo, state):
-		var far := Units.position_of(__repo, state, Units.row(__repo, code, state)).distance_to(cut["at"])
+		var far := Units.position_of(__repo, state, Units.row(__repo, code, state)).distance_to(cut.at)
 		if far < least and Units.realm_of(__repo, code, state) != player:
 			least = far
 			best = code

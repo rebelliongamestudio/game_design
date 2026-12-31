@@ -59,7 +59,7 @@ func _eligible_town() -> String:
 	var towns: Array = e.keys()
 	towns.sort()
 	for t: String in towns:
-		if Msg.is_ok(e[t]) and SupplyLines.cut_point(repo, s, SupplyLines.road_px(repo, s, code, t)).is_empty():
+		if Msg.is_ok(e[t]) and SupplyLines.cut_point(repo, s, SupplyLines.road_px(repo, s, code, t)) == null:
 			return t
 	return ""
 
@@ -187,7 +187,7 @@ func test_a_line_under_one_ration_never_does() -> void:
 func test_a_line_the_marshal_steals_from_does_not() -> void:
 	_stock(town, 100000, 0, 0)
 	Character.edit_of(s, String(s.people.council["marshal"])).attributes["integrity"] = 0
-	assert_gt(int(Governance.factors(repo, s, "supply_line")["skim"]), 0, "this marshal steals")
+	assert_gt(Governance.factors(repo, s, "supply_line").skim, 0, "this marshal steals")
 	assert_eq(_whole_rations(1000), 0)
 
 
@@ -349,7 +349,7 @@ func _cut_the_road() -> Array:
 			var band := record.band
 			repo.pack_stances[key] = "Enemy"
 			record.band = "Enemy"
-			if not SupplyLines.cut_point(repo, s, route).is_empty():
+			if SupplyLines.cut_point(repo, s, route) != null:
 				repo.pack_stances[key] = had
 				record.band = band
 				continue
@@ -565,8 +565,8 @@ func test_a_month_of_small_draws_comes_to_the_plan() -> void:
 	assert_eq(months.size(), 1)
 	var month := months[0]
 	var run := Governance.factors(repo, s, "supply_line")
-	var skim := int(run["skim"])
-	assert_lt(int(run["efficiency"]), 1000)
+	var skim := run.skim
+	assert_lt(run.efficiency, 1000)
 	assert_gt(skim, 0)
 	@warning_ignore("integer_division")
 	assert_eq(ArmyStores.day_bite(_use(), 1) * skim / 1000, 0, "a day's skim is under a unit")
@@ -684,14 +684,14 @@ func test_a_regiment_whose_town_is_dry_is_fed_from_the_depot() -> void:
 	assert_eq(dry[0].regiment, c)
 	assert_eq(dry[0].town, held)
 	assert_eq(dry[0].depot, dep)
-	assert_eq(String(SupplyLines._refill_of(repo, s, c)["from"]), dep)
+	assert_eq(SupplyLines._refill_of(repo, s, c).from, dep)
 	ArmyStores.eat_day(repo, s)
 	assert_false(_has(SupplyLines.day_step(repo, s, s.post.couriers), "town_dry", c), "said once while it lasts")
 	# the town restocked feeds it again; run dry once more, it is said again
 	_stock(held, 100000, 0, 0)
 	ArmyStores.eat_day(repo, s)
 	SupplyLines.day_step(repo, s, s.post.couriers)
-	assert_eq(String(SupplyLines._refill_of(repo, s, c)["from"]), held)
+	assert_eq(SupplyLines._refill_of(repo, s, c).from, held)
 	_stock(held, 0, 0, 0)
 	ArmyStores.eat_day(repo, s)
 	assert_true(_has(SupplyLines.day_step(repo, s, s.post.couriers), "town_dry", c), "dry again: said again")
@@ -707,7 +707,8 @@ func test_a_regiment_its_town_fills_is_fed_by_that_town() -> void:
 	_stock(held, 100000, 0, 0)
 	Regiment.edit_of(s, c).supplies = 0
 	assert_false(_has(SupplyLines.day_step(repo, s, s.post.couriers), "town_dry", c))
-	assert_eq(SupplyLines._refill_of(repo, s, c), {"town": held, "from": held})
+	var refill := SupplyLines._refill_of(repo, s, c)
+	assert_eq([refill.town, refill.from], [held, held])
 
 ## Its own town and the depot both dry, a
 ## regiment quartered in a realm town draws the CROWN's stock of the other
@@ -748,7 +749,8 @@ func test_a_dry_town_and_depot_draw_the_crowns_stores_nearest_first() -> void:
 	var dry: Array = ev.filter(func(e: RegimentNews) -> bool: return e.kind == "town_dry")
 	assert_eq(dry.size(), 1)
 	assert_true(dry[0].realm, "the realm's other towns fed it")
-	assert_eq(SupplyLines._refill_of(repo, s, c), {"town": held, "from": ""})
+	var refill := SupplyLines._refill_of(repo, s, c)
+	assert_eq([refill.town, refill.from], [held, ""])
 	assert_string_contains(Words.text(NameAnswers.of(repo, s), SupplyLines.refill_words(repo, s, c)), "fed from the realm's stores")
 	# the nearer town restocked, it alone feeds the next day's top-up
 	_stock(near, 100000, 0, 0)

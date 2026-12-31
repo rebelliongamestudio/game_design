@@ -778,7 +778,7 @@ func _exit_mark(town: String, town_px: Vector2, first: PackedVector2Array) -> Wa
 	var name := _repo.burg_label(town)
 	var sheets := WarSheets.series(_repo)
 	var si := WarSheets.sheet_of(_repo, town_px)
-	var sheet_id := String((sheets[si] as Dictionary).get("id", "")) if si >= 0 and si < sheets.size() else ""
+	var sheet_id := sheets[si].id if si >= 0 and si < sheets.size() else ""
 	var d := first[0] - first[1]
 	if d.length() < 0.001:
 		return null   # a zero-length first segment has no direction

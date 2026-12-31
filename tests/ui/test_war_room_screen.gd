@@ -238,12 +238,12 @@ func test_the_margin_keeps_its_buttons_while_the_list_stands_and_refills_on_reop
 	assert_ne(mover, "")
 	var far := -1
 	for i in WarSheets.series(session.kernel.data).size():
-		var rect: Rect2 = WarSheets.series(session.kernel.data)[i]["rect"]
+		var rect: Rect2 = WarSheets.series(session.kernel.data)[i].rect
 		if WarSheets.sheet_of(session.kernel.data, rect.get_center()) == i and i != sheet:
 			far = i
 			break
 	session.fixture(func(st: GameState) -> void: ArmySystem.ensure(session.kernel.data, st))
-	var m := MapCoords.pack_to_metres(session.kernel.data, (WarSheets.series(session.kernel.data)[far]["rect"] as Rect2).get_center())
+	var m := MapCoords.pack_to_metres(session.kernel.data, WarSheets.series(session.kernel.data)[far].rect.get_center())
 	session.fixture(func(s: GameState) -> void: Regiment.edit_of(s, mover).x_m = m.x)
 	session.fixture(func(s: GameState) -> void: Regiment.edit_of(s, mover).y_m = m.y)
 	r.bottom_bar().button("WAR ROOM").pressed.emit()
@@ -416,7 +416,7 @@ func test_the_pieces_stand_where_the_map_draws_them() -> void:
 			continue
 		var reg_at := Units.position_of(session.kernel.data, session.kernel.state, reg)
 		var sheet := WarSheets.sheet_of(session.kernel.data, reg_at + Vector2(4.5, -1.25))
-		var rect: Rect2 = WarSheets.series(session.kernel.data)[sheet]["rect"]
+		var rect: Rect2 = WarSheets.series(session.kernel.data)[sheet].rect
 		var shared := mine.any(func(o: Unit) -> bool:
 			return o.regiment_code != reg.regiment_code \
 				and rect.has_point(Units.position_of(session.kernel.data, session.kernel.state, o)))

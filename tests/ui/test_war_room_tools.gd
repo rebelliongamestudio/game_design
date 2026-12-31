@@ -644,7 +644,7 @@ func test_a_supply_road_from_off_the_sheet_ends_at_its_edge_with_the_towns_name(
 	var mark := hud.exit_mark()
 	assert_not_null(mark)
 	assert_string_contains(mark.text, b.label)
-	assert_string_contains(mark.text, String(WarSheets.series(session.kernel.data)[WarSheets.sheet_of(session.kernel.data, from)]["id"]))
+	assert_string_contains(mark.text, WarSheets.series(session.kernel.data)[WarSheets.sheet_of(session.kernel.data, from)].id)
 
 
 func test_the_confirm_does_not_cover_the_margin_slip() -> void:

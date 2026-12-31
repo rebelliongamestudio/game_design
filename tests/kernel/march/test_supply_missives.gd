@@ -1,4 +1,5 @@
 extends GutTest
+const Rows := preload("res://tests/view_rows.gd")
 const ConductHelpers := preload("res://tests/kernel/conduct_helpers.gd")
 const SuiteData := preload("res://tests/suite_data.gd")
 ## Supply missives.
@@ -18,8 +19,8 @@ func _land() -> String:
 			return String(c)
 	return ""
 
-func _row(rows: Array, code: String) -> Dictionary:
-	return rows.filter(func(r: Dictionary) -> bool: return String(r["code"]) == code)[0]
+func _row(rows: Array, code: String) -> SupplyLines.Month:
+	return rows.filter(func(r: SupplyLines.Month) -> bool: return r.code == code)[0]
 
 func test_one_dispatch_gathers_the_days_events() -> void:
 	var code := _land()
@@ -132,12 +133,12 @@ func test_the_marshals_report_has_every_regiment_on_a_line_and_resets_the_month(
 	s.march.line_to_write(code).m_fee = 9
 	var rows := SupplyLines.settle_month(repo, s)
 	var row := _row(rows, code)
-	assert_eq(int(row["fee"]), 9)
+	assert_eq(row.fee, 9)
 	assert_eq(int(s.march.supply_lines[code].m_fee), 0, "the month starts afresh")
 	var m := MonthLetters.marshal(repo, s, 1, rows)
 	assert_eq(m.kind, "supply_month")
 	assert_not_null(m.fact("days@" + code))
-	row["days"] = ArmyStores.days_in_hand(50, 0)
+	row.days = ArmyStores.days_in_hand(50, 0)
 	m = MonthLetters.marshal(repo, s, 1, [row])
 	assert_string_starts_with(Words.text(NameAnswers.of(repo, s), m.fact("days@" + code).told()), "no one left to feed", "never 999 days")
 
@@ -152,8 +153,8 @@ func test_the_row_adds_the_regiments_own_refill_purchases_and_keeps_the_remainde
 	Regiment.edit_of(s, code).provisions.month.m_buy = 6
 	Regiment.edit_of(s, code).provisions.month.m_bought = {"h1": 2, "h2": 5}
 	var row := _row(SupplyLines.settle_month(repo, s), code)
-	assert_eq(int(row["buy"]), 10)
-	assert_eq(row["bought"], {"h1": 5, "h2": 5})
+	assert_eq(row.buy, 10)
+	assert_eq(row.bought, {"h1": 5, "h2": 5})
 	assert_eq(int(s.force.regiments[code].provisions.month.m_buy), 0)
 	assert_eq(s.force.regiments[code].provisions.month.m_bought, {})
 	assert_eq(ln.m_bought, {})
@@ -163,9 +164,9 @@ func test_a_regiment_without_a_line_still_has_a_row() -> void:
 	var code := _land()
 	s.march.drop_line(code)
 	var row := _row(SupplyLines.settle_month(repo, s), code)
-	assert_eq(String(row["town"]), "")
-	assert_eq(int(row["km"]), 0)
-	assert_eq(int(row["fee"]), 0)
+	assert_eq(row.town, "")
+	assert_eq(row.km, 0)
+	assert_eq(row.fee, 0)
 
 func test_the_skim_is_banked_to_the_governor() -> void:
 	var code := _land()
@@ -174,10 +175,10 @@ func test_the_skim_is_banked_to_the_governor() -> void:
 	s.march.line_to_write(code).m_skim = 100000
 	var rows := SupplyLines.settle_month(repo, s)
 	var row := _row(rows, code)
-	assert_gt(int(row["skimmed"]), 0)
-	var gov := String(row["governor"])
+	assert_gt(row.skimmed, 0)
+	var gov := row.governor
 	assert_ne(gov, "")
-	assert_eq(Governance.skimmed_on(s, gov, "supply_line"), int(row["skimmed"]))
+	assert_eq(Governance.skimmed_on(s, gov, "supply_line"), row.skimmed)
 
 func test_a_month_turn_files_the_marshals_report() -> void:
 	var engine := TickEngine.new(repo)
@@ -196,11 +197,11 @@ func test_the_opening_tick_files_no_marshals_report() -> void:
 func test_the_report_tells_the_road_loss_and_who_was_bought_from() -> void:
 	var code := _land()
 	var town: String = TownStores.realm_towns(repo, s)[0]
-	var rows := [
-		{"code": code, "town": town, "rate": 1000, "days": 9, "carry": 20, "km": 100, "claimed": 5, "fee": 3,
-			"buy": 8, "bought": {"House B": 4, "House A": 2}},
-		{"code": code, "town": "", "rate": 0, "days": 9, "carry": 20, "km": 0, "claimed": 0, "fee": 0,
-			"buy": 1, "bought": {"House B": 1}}]
+	var rows: Array[SupplyLines.Month] = [Rows.fill(SupplyLines.Month.new(), {"code": code, "town": town, "rate": 1000, "days": 9, "carry": 20, "km": 100,
+		"loss_permille": RoadLoss.of_length(repo, 100), "claimed": 5, "fee": 3,
+			"buy": 8, "bought": {"House B": 4, "House A": 2}}),
+		Rows.fill(SupplyLines.Month.new(), {"code": code, "town": "", "rate": 0, "days": 9, "carry": 20, "km": 0, "claimed": 0, "fee": 0,
+			"buy": 1, "bought": {"House B": 1}})]
 	var m := MonthLetters.marshal(repo, s, 1, rows)
 	var facts: Array = m.facts
 	var by_key := {}
@@ -243,10 +244,10 @@ func test_a_line_cancelled_mid_month_still_reports_its_fee_and_banks_its_skim() 
 	assert_false(s.march.supply_lines.has(code), "the line is cancelled")
 	var rows := SupplyLines.settle_month(repo, s)
 	var row := _row(rows, code)
-	assert_eq(int(row["fee"]), 7)
-	assert_eq(row["bought"], {"House A": 3})
-	assert_gt(int(row["skimmed"]), 0)
-	assert_eq(Governance.skimmed_on(s, String(row["governor"]), "supply_line"), int(row["skimmed"]))
+	assert_eq(row.fee, 7)
+	assert_eq(row.bought, {"House A": 3})
+	assert_gt(row.skimmed, 0)
+	assert_eq(Governance.skimmed_on(s, row.governor, "supply_line"), row.skimmed)
 	assert_eq(int(s.force.regiments[code].provisions.month.m_fee), 0)
 
 func test_the_skims_odd_units_carry_to_next_month() -> void:
@@ -256,16 +257,16 @@ func test_the_skims_odd_units_carry_to_next_month() -> void:
 	s.march.set_line(code, SupplyLines._new_record(town, 1000, 1))
 	s.march.line_to_write(code).m_skim = upg * 3 + 1
 	var row := _row(SupplyLines.settle_month(repo, s), code)
-	assert_eq(int(row["skimmed"]), 3)
+	assert_eq(row.skimmed, 3)
 	s.march.line_to_write(code).m_skim = upg - 1
 	row = _row(SupplyLines.settle_month(repo, s), code)
-	assert_eq(int(row["skimmed"]), 1, "last month's odd unit and this month's make a gold")
+	assert_eq(row.skimmed, 1, "last month's odd unit and this month's make a gold")
 
 func test_the_report_names_the_robbers_of_a_line() -> void:
 	var code := _land()
 	var town: String = TownStores.realm_towns(repo, s)[0]
-	var rows := [{"code": code, "town": town, "rate": 1000, "days": 9, "carry": 20, "km": 100,
-		"loss_permille": 170, "robbers": ["Test Brigands"], "claimed": 5, "fee": 3, "buy": 0, "bought": {}}]
+	var rows: Array[SupplyLines.Month] = [Rows.fill(SupplyLines.Month.new(), {"code": code, "town": town, "rate": 1000, "days": 9, "carry": 20, "km": 100,
+		"loss_permille": 170, "robbers": ["Test Brigands"], "claimed": 5, "fee": 3, "buy": 0, "bought": {}})]
 	var m := MonthLetters.marshal(repo, s, 1, rows)
 	var text := ""
 	for f: Missive.Fact in m.facts:
@@ -280,8 +281,8 @@ func test_the_marshals_purchases_say_units_and_gold() -> void:
 	var code := _land()
 	var rows := SupplyLines.settle_month(repo, s)
 	var row := _row(rows, code)
-	row["bought"] = {"Ashvale": 30, "": 4}
-	row["buy"] = 9
+	row.bought = {"Ashvale": 30, "": 4}
+	row.buy = 9
 	var m := MonthLetters.marshal(repo, s, 1, rows)
 	var by_key := {}
 	for f: Missive.Fact in m.facts:

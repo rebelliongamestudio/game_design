@@ -114,20 +114,20 @@ func test_stripped_bare_list() -> void:
 
 
 func test_the_intel_ink_names_a_stripped_province() -> void:
-	var sheet: Dictionary = {}
+	var sheet: WarSheets.Sheet = null
 	var rows: Array = repo.provinces.keys()
 	rows.sort()
 	for p: String in rows:
 		var row := repo.provinces[p]
 		var c := row.at
-		for sh: Dictionary in WarSheets.series(repo):
-			if (sh["rect"] as Rect2).has_point(c):
+		for sh in WarSheets.series(repo):
+			if sh.rect.has_point(c):
 				sheet = sh
 				state.land.strip_to(p, 950)
 				break
-		if not sheet.is_empty():
+		if sheet != null:
 			break
-	assert_false(sheet.is_empty(), "a province on a sheet")
+	assert_not_null(sheet, "a province on a sheet")
 	var ink := WarIntelInk.strokes(repo, NameAnswers.of(repo, state), SuiteData.war_room(repo, state), SuiteData.land(repo, state), _letters(), sheet, 1024)
 	assert_gte((ink["stripped"] as Array).size(), 1)
 	var names: Array = (ink["stripped"] as Array).map(func(x: Dictionary) -> String: return String(x["text"]))

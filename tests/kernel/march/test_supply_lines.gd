@@ -50,7 +50,7 @@ func test_a_town_within_reach_is_eligible_and_a_far_one_says_why() -> void:
 func test_no_hostile_regiment_no_cut() -> void:
 	var code := _land()
 	var town: String = TownStores.realm_towns(repo, s)[0]
-	assert_eq(SupplyLines.cut_point(repo, s, SupplyLines.road_px(repo, s, code, town)), {})
+	assert_null(SupplyLines.cut_point(repo, s, SupplyLines.road_px(repo, s, code, town)))
 
 func test_a_hostile_regiment_on_the_road_cuts_it() -> void:
 	var code := _land()
@@ -74,8 +74,8 @@ func test_a_hostile_regiment_on_the_road_cuts_it() -> void:
 	repo.pack_stances["%s>%s" % [realm, foe_reg.kingdom_code]] = "Enemy"
 	ForeignRealm.edit_of(s, foe_reg.kingdom_code).band = "Enemy"
 	var cut := SupplyLines.cut_point(repo, s, route)
-	assert_false(cut.is_empty())
-	assert_eq(String(cut["by"]), foe_reg.kingdom_code)
+	assert_not_null(cut)
+	assert_eq(cut.by, foe_reg.kingdom_code)
 
 func test_the_lines_survive_the_save() -> void:
 	var line := SupplyLines._new_record("t", 1000, 0)
@@ -89,7 +89,7 @@ func test_day_fee_milli_is_what_is_sent_over_the_road_a_day() -> void:
 	var km := 120
 	var use := ArmyStores.supply_use(repo, Units.row(repo, code), s)
 	var milli := int(repo.bal("supply_cart_milligold_per_unit_km"))
-	var eff := int(Governance.factors(repo, s, "supply_line")["efficiency"])
+	var eff := Governance.factors(repo, s, "supply_line").efficiency
 	var sent := ceili(use * 1.2 * 1000.0 / eff * 1000.0 / 928.0)
 	assert_eq(SupplyLines.month_sent(repo, s, code, 1200, 72), sent, "more than arrives, by the road's loss and the marshal's")
 	@warning_ignore("integer_division")

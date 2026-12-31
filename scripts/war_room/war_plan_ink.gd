@@ -75,9 +75,9 @@ static func cache_key(plans: int, sheet: Variant) -> int:
 
 
 ## The strokes on `sheet`, `tex_px` wide; without the stroke `hidden`.
-static func strokes(repo: DataRepository, plans: WarPlans, sheet: Dictionary, tex_px: int, table_w_m: float, hidden := "") -> WarPlanInk:
+static func strokes(repo: DataRepository, plans: WarPlans, sheet: WarSheets.Sheet, tex_px: int, table_w_m: float, hidden := "") -> WarPlanInk:
 	var ink := WarPlanInk.new(repo, float(tex_px) / (table_w_m * 1000.0))
-	var rect: Rect2 = sheet["rect"]
+	var rect: Rect2 = sheet.rect
 	var k := float(tex_px) / rect.size.x
 	var here := plans.strokes_in(repo, rect)
 	for id: String in here:

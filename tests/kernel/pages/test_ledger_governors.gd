@@ -259,15 +259,15 @@ func test_an_audit_of_a_venal_man_stands_beside_his_word() -> void:
 	st.traits = ["venal"]
 	s.realm.lord_civil = 33.0   # a little enough take that both figures are 0.2 carts
 	sys.execute(ActionRequest.make("LEDGER_AUDIT", {"flow": "workshop"}), s)
-	var row: Dictionary = WorkshopSystem.plan(data, s)[0]
+	var row := WorkshopSystem.plan(data, s)[0]
 	var out := _link(Ledger.galaxy(data, s, {}), "converts_out", "workshop:%d" % cell)
 	assert_eq(out.accounts.size(), 2, "the steward's word and the audit's figure")
-	assert_eq(out.accounts[0].value, int(row["claimed"]))
-	assert_eq(out.accounts[1].value, int(row["make"]))
+	assert_eq(out.accounts[0].value, row.claimed)
+	assert_eq(out.accounts[1].value, row.make)
 	assert_string_contains(Words.text(NameAnswers.of(data, s), out.accounts[1].source), "audit")
 	var m: Missive = s.post.missives[-1]
 	var fact := m.fact("workshop:%d" % cell) as Missive.Audited
-	assert_eq(fact.claimed, int(row["claimed"]), "the letter keeps his word beside the truth")
+	assert_eq(fact.claimed, row.claimed, "the letter keeps his word beside the truth")
 	# 19 and 23 units are both 0.2 carts, so what was caught is told at its worth
 	var names := NameAnswers.of(data, s)
 	assert_eq(Words.text(names, fact.told()), "19 gold (he reported 23 gold)")
@@ -288,11 +288,11 @@ func test_a_thread_that_is_not_split_keeps_its_carts() -> void:
 ## What a thing takes is rounded up, on the LEDGER as in LAWS: a workshop's civil goods and the court's ration.
 func test_what_is_taken_is_told_as_a_cost() -> void:
 	var g := Ledger.galaxy(data, s, {})
-	var row: Dictionary = WorkshopSystem.plan(data, s)[0]
+	var row := WorkshopSystem.plan(data, s)[0]
 	var taken := g.links.filter(func(l: LedgerLink) -> bool:
 		return l.from == "type:civil_goods" and l.to == "workshop:%d" % cell)
 	assert_eq(taken.size(), 1)
-	assert_eq(taken[0].accounts[0].text, GoodsFigure.cost("civil", int(row["take"])), "the workshop's take")
+	assert_eq(taken[0].accounts[0].text, GoodsFigure.cost("civil", row.take), "the workshop's take")
 	var parts := LedgerResolvers.ration_parts(data, s)
 	var fed := g.links.filter(func(l: LedgerLink) -> bool:
 		return l.from == "type:civil_goods" and l.to.begins_with("peasants:"))

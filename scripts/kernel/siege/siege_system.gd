@@ -175,7 +175,7 @@ static func crown_sieges(repo: DataRepository, state: GameState, fights: Array[F
 			continue
 		if rec.units.is_empty():
 			_crown_lifted(repo, state, id, "recalled")
-		elif record_active(repo, state, id) or bool(_assault_day(repo, state, rec.town, [], rec.units, fights)["fought"]):
+		elif record_active(repo, state, id) or _assault_day(repo, state, rec.town, [], rec.units, fights).fought:
 			siege_day(repo, state, "", id, fights)
 		elif not rec.units.any(func(c: String) -> bool:
 				return state.force.regiments.has(c) and ArmySystem.fit_count(repo, state, c) > 0):
@@ -248,7 +248,7 @@ static func _take(repo: DataRepository, state: GameState, town: String, attacker
 	var held: Occupation = state.land.occupation_of(town)
 	var won_back := held != null and held.occupier == defender and held.from == attacker
 	var reason: Variant = _occupy(repo, state, town, attacker, defender, by, lead)
-	var gains := {"opinion": [], "sack": 0}
+	var gains := Gains.new()
 	if attacker == player and state.land.occupation_of(town) != null and state.land.occupation_of(town).occupier == player:
 		# a fresh occupation of a foreign town (a retake ends the occupation instead)
 		gains = _occupation_gains(repo, state, town, defender, units, month)
@@ -277,8 +277,8 @@ static func _take(repo: DataRepository, state: GameState, town: String, attacker
 	fell.days = days
 	fell.reason = reason
 	fell.garrison_out = out
-	fell.opinion = gains["opinion"]
-	fell.sack = gains["sack"]
+	fell.opinion = gains.opinion
+	fell.sack = gains.sack
 	if terms != null:
 		fell.terms = terms.garrison
 	elif starved:
@@ -290,6 +290,12 @@ static func _take(repo: DataRepository, state: GameState, town: String, attacker
 		if cost != null:
 			NewsBus.post(repo, state, SiegeTold.of(cost))
 	return fell
+
+
+## What a town taken brings the crown.
+class Gains:
+	var opinion: Array = []   ## what the council made of it (SiegeNews.Fall)
+	var sack := 0             ## gold
 
 
 ## What a capture gives the crown, once per occupation
@@ -305,15 +311,16 @@ static func _take(repo: DataRepository, state: GameState, town: String, attacker
 ## The occupied manors' lines pay their holder as any manor's do: nothing extra.
 ## {opinion [{character_id, delta, reason}], sack (gold)}.
 static func _occupation_gains(repo: DataRepository, state: GameState, town: String, defender: String, units: Array,
-		month: int) -> Dictionary:
-	var none := {"opinion": [], "sack": 0}
+		month: int) -> Gains:
+	var out := Gains.new()
 	var occ: Occupation = state.land.occupation_of(town)
 	var day := occ.day if occ != null else state.absolute_day()
 	if state.siege.town_takes.any(func(t: TownTake) -> bool: return t.is_of(town, day)):
-		return none
+		return out
 	state.siege.add_take(TownTake._make(town, day))
-	return {"opinion": StateRecord.save_list(_council_gain(repo, state, town, repo.resolve_realm(defender))),
-		"sack": _sack(repo, state, town, units, month)}
+	out.opinion = StateRecord.save_list(_council_gain(repo, state, town, repo.resolve_realm(defender)))
+	out.sack = _sack(repo, state, town, units, month)
+	return out
 
 
 ## One seat's gain: round(base x (1 + w)), w clamped to -1..1, so 0..2 x base.
@@ -511,21 +518,21 @@ static func siege_day(repo: DataRepository, state: GameState, lead: String, id: 
 	# today's assault, round by round
 	var a := _assault_day(repo, state, town, hosts, units, fights)
 	rec = state.siege.siege_to_write(sid)
-	if bool(a["fought"]):
+	if a.fought:
 		rec._owe_assault(false)
 		rec._note_storm()
-	if bool(a["breach"]) and __holds_out(repo, state, town):
-		a["breach"] = false
+	if a.breach and __holds_out(repo, state, town):
+		a.breach = false
 		rec._owe_assault(true)
-	var no_food := (rec.assault or rec.assault_due) and not bool(a["breach"]) and SiegeStorm._off_for_food(repo, state, sid)
+	var no_food := (rec.assault or rec.assault_due) and not a.breach and SiegeStorm._off_for_food(repo, state, sid)
 	if no_food:
 		rec._owe_assault(false)
 		rec._arm_assault(false)
 		if crown:
 			var off: SiegeNews.StormOff = SiegeNews.of(k + "storm_off", lead, town, today)
-			off.fought = bool(a["fought"])
+			off.fought = a.fought
 			NewsBus.post(repo, state, SiegeTold.of(off))
-	elif bool(a["fought"]) and not bool(a["breach"]) and not rec.assault_due \
+	elif a.fought and not a.breach and not rec.assault_due \
 			and not _assault_running(state, town, hosts, units):
 		var repulsed: SiegeNews.Repulsed = SiegeNews.of(k + "repulsed", lead, town, today)
 		repulsed.ladders = rec.ladders > 0
@@ -535,12 +542,12 @@ static func siege_day(repo: DataRepository, state: GameState, lead: String, id: 
 		# An established siege remains an occupation order when its defenders
 		# depart. A camp in the outer ring has not yet occupied the town; those who
 		# won today's storm have.
-		if bool(a["breach"]) or _at_gate(repo, state, town, hosts, units):
-			_fall(repo, state, lead, id, hosts, false, bool(a["breach"]))
+		if a.breach or _at_gate(repo, state, town, hosts, units):
+			_fall(repo, state, lead, id, hosts, false, a.breach)
 			return []
 		rec._arm_assault(false)
 		return hosts
-	if bool(a["breach"]):
+	if a.breach:
 		_fall(repo, state, lead, id, hosts)
 		return []
 	if crown and not record_active(repo, state, id):
@@ -577,8 +584,8 @@ static func siege_day(repo: DataRepository, state: GameState, lead: String, id: 
 	day.starving = hungry
 	day.ways = rec.entries.size()
 	day.closed = rec.closed_ways()
-	day.open_share = int(blockade["open_share"])
-	day.stores = int(blockade["stores"])
+	day.open_share = blockade.open_share
+	day.stores = blockade.stores
 	if rec.days == 1:
 		var begin := day.clone() as SiegeNews.Day
 		begin.kind = k + "begin"
@@ -743,23 +750,29 @@ static func _crown_lifted(repo: DataRepository, state: GameState, id: String, wh
 	NewsBus.post(repo, state, SiegeTold.of(__ended(OURS + "lifted", "", town, state.absolute_day(), why)))
 
 
+## Whether the besiegers fought at the town today, and whether they are in.
+class Assault:
+	var fought := false
+	var breach := false
+
+
 ## Today's assault on `town`, from what was fought at the towns (`fights`): the battles at the
 ## town a besieging unit fought in (a column of `hosts`, or one of `units`).
 ## A ROUND the besiegers fought as attackers takes the walls when its tier's
 ## `siege` column says `breach` (data/battle/battle_outcomes.csv); so does an assault
 ## that ENDED with the besiegers keeping the field (the garrison broke or left). {fought, breach}.
 static func _assault_day(repo: DataRepository, state: GameState, town: String, hosts: Array, units: Array,
-		fights: Array[FoughtAtTown]) -> Dictionary:
-	var out := {"fought": false, "breach": false}
+		fights: Array[FoughtAtTown]) -> Assault:
+	var out := Assault.new()
 	for one in fights:
 		if one.town != town:
 			continue
 		var side := __besiegers_side(state, one, hosts, units)
 		if side == "":
 			continue
-		out["fought"] = true
+		out.fought = true
 		if one.winner == side or (side == "att" and __takes_the_walls(repo, one.tier)):
-			out["breach"] = true
+			out.breach = true
 	return out
 
 

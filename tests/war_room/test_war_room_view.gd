@@ -7,7 +7,7 @@ func test_laying_a_sheet_builds_the_table_at_the_sheets_ratio() -> void:
 	assert_eq(view.sheet_index(), 0)
 	var table: MeshInstance3D = view.get_node("%Table")
 	var aabb := table.mesh.get_aabb()
-	var r: Rect2 = WarSheets.series(repo)[0]["rect"]
+	var r: Rect2 = WarSheets.series(repo)[0].rect
 	assert_almost_eq(aabb.size.x, LookTables.number("war_table_w_m"), 0.001)
 	assert_almost_eq(aabb.size.z, WarRoomTable.depth_m(r, LookTables.number("war_table_w_m")), 0.001)
 
@@ -15,7 +15,7 @@ func test_laying_a_sheet_builds_the_table_at_the_sheets_ratio() -> void:
 func test_a_point_on_the_sheet_projects_into_the_view() -> void:
 	view.lay_sheet(0)
 	await wait_process_frames(2)
-	var r: Rect2 = WarSheets.series(repo)[0]["rect"]
+	var r: Rect2 = WarSheets.series(repo)[0].rect
 	var at: Variant = view.screen_pos_of_px(r.get_center())
 	assert_not_null(at)
 	assert_true(Rect2(Vector2.ZERO, view.size).has_point(at), "the sheet's centre is in the opening view")
@@ -34,7 +34,7 @@ func test_a_second_lay_supersedes_the_first() -> void:
 	view.lay_sheet(1)  # the first is still awaiting its ink
 	await wait_process_frames(3)
 	assert_eq(view.sheet_index(), 1)
-	var r: Rect2 = WarSheets.series(repo)[1]["rect"]
+	var r: Rect2 = WarSheets.series(repo)[1].rect
 	var table: MeshInstance3D = view.get_node("%Table")
 	assert_almost_eq(table.mesh.get_aabb().size.z, WarRoomTable.depth_m(r, LookTables.number("war_table_w_m")), 0.001)
 
@@ -112,7 +112,7 @@ func test_only_what_reaches_the_canvas_is_drawn() -> void:
 
 
 func test_the_ink_texture_is_sized_to_the_sheet_not_square() -> void:
-	var r: Rect2 = WarSheets.series(repo)[0]["rect"]
+	var r: Rect2 = WarSheets.series(repo)[0].rect
 	var s := WarRoomInk.tex_size(r)
 	assert_eq(s.x, int(LookTables.number("war_sheet_texture_px")))
 	assert_almost_eq(float(s.y) / float(s.x), r.size.y / r.size.x, 1.0 / float(s.x) + 0.0001)
@@ -129,7 +129,7 @@ func test_pack_at_inverts_screen_pos_of_px_on_land() -> void:
 	var si := _town_sheet()
 	view.lay_sheet(si)
 	await wait_process_frames(2)
-	var r: Rect2 = WarSheets.series(repo)[si]["rect"]
+	var r: Rect2 = WarSheets.series(repo)[si].rect
 	var codes: Array = repo.burgs.keys()
 	codes.sort()
 	var checked := 0
@@ -165,7 +165,7 @@ func test_a_laid_sheet_stands_an_arrow_at_each_neighbouring_side() -> void:
 	var want: Array = near.values()
 	for a: Node in arrows:
 		assert_true(int(a.get_meta("sheet")) in want)
-		assert_true((a as Label3D).text.ends_with(String(WarSheets.series(repo)[int(a.get_meta("sheet"))]["id"])))
+		assert_true((a as Label3D).text.ends_with(WarSheets.series(repo)[int(a.get_meta("sheet"))].id))
 
 
 func test_a_click_on_an_edge_arrow_requests_its_sheet() -> void:
@@ -199,13 +199,13 @@ func test_a_click_on_a_land_cell_of_the_chart_asks_for_its_sheet() -> void:
 	var cam: Camera3D = view.get_node("%Camera")
 	var chart: MeshInstance3D = view.get_node("%IndexChart")
 	var tried := 0
-	for s: Dictionary in WarSheets.series(repo):
+	for s in WarSheets.series(repo):
 		var uv := WarIndexChart.uv_of_cell(repo, s).get_center()
 		var p := WarRoomWall.chart_point(chart, uv)
 		var at := cam.unproject_position(p) / view.window_scale()
 		if not Rect2(Vector2.ZERO, view.size).has_point(at):
 			continue
-		assert_eq(WarRoomWall.pick_chart(chart, cam, repo, at * view.window_scale()), int(s["index"]), String(s["id"]))
+		assert_eq(WarRoomWall.pick_chart(chart, cam, repo, at * view.window_scale()), s.index, s.id)
 		tried += 1
 	assert_gt(tried, 0, "the chart is in the opening view")
 
@@ -292,9 +292,9 @@ func test_the_table_knows_its_neat_line() -> void:
 	view.lay_sheet(0)
 	await wait_process_frames(2)
 	var mat := (view.get_node("%Table") as MeshInstance3D).get_active_material(0) as ShaderMaterial
-	var s: Dictionary = WarSheets.series(repo)[0]
-	var r: Rect2 = s["rect"]
-	var c: Rect2 = s["cell"]
+	var s := WarSheets.series(repo)[0]
+	var r: Rect2 = s.rect
+	var c: Rect2 = s.cell
 	var want := Vector4((c.position.x - r.position.x) / r.size.x, (c.position.y - r.position.y) / r.size.y,
 		(c.end.x - r.position.x) / r.size.x, (c.end.y - r.position.y) / r.size.y)
 	var got: Vector4 = mat.get_shader_parameter("neat_uv")

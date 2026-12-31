@@ -485,6 +485,6 @@ func test_the_army_pays_the_provinces_price() -> void:
 		var line := SupplyLine.new()
 		var treasury := int(at.realm.treasury)
 		var drawn := SupplyLines._draw_from_town(repo, at, town, 1000, line)
-		assert_eq(int(drawn["house"]), 1000, "price %d" % case[0])
+		assert_eq(drawn.house, 1000, "price %d" % case[0])
 		assert_eq(treasury - int(at.realm.treasury), 1000 * case[1] / 1000, "price %d" % case[0])
 		assert_eq(at.market.fingerprints(), markets, "the goods lie in the house's own store")

@@ -1,4 +1,5 @@
 extends GutTest
+const Rows := preload("res://tests/view_rows.gd")
 const SuiteData := preload("res://tests/suite_data.gd")
 ## The war workshop: the lord's
 ## civil goods into strategic goods, capacity × rate, at a loss.
@@ -61,8 +62,8 @@ func test_one_workshop_at_full_takes_its_capacity() -> void:
 	s.realm.lord_civil = float(_take(1000) * 3)
 	var made := _made(_take(1000))
 	assert_lt(made, _take(1000), "at a loss")
-	assert_eq(WorkshopSystem.plan(data, s), [{"cell": cell, "rate": 1000, "take": _take(1000), "made": made, "skimmed": 0,
-		"make": made, "claimed": made, "efficiency": 1000, "skim": 0, "governor": String(s.people.council["steward"])}])
+	assert_eq(Rows.of(WorkshopSystem.plan(data, s)), [{"cell": cell, "rate": 1000, "take": _take(1000), "made": made, "skimmed": 0,
+		"make": made, "claimed": made, "governor": String(s.people.council["steward"])}])
 
 func test_half_rate_halves_it() -> void:
 	var cell: int = _home_cells(1)[0]
@@ -72,8 +73,8 @@ func test_half_rate_halves_it() -> void:
 	var made := _made(_take(500))
 	@warning_ignore("integer_division")
 	assert_eq(_take(500), _take(1000) / 2, "half the take")
-	assert_eq(WorkshopSystem.plan(data, s)[0], {"cell": cell, "rate": 500, "take": _take(500), "made": made, "skimmed": 0,
-		"make": made, "claimed": made, "efficiency": 1000, "skim": 0, "governor": String(s.people.council["steward"])})
+	assert_eq(Rows.of(WorkshopSystem.plan(data, s)[0]), {"cell": cell, "rate": 500, "take": _take(500), "made": made, "skimmed": 0,
+		"make": made, "claimed": made, "governor": String(s.people.council["steward"])})
 
 func test_the_lords_civil_goods_run_out_in_cell_order() -> void:
 	var cells := _home_cells(2)
@@ -89,7 +90,7 @@ func test_the_lords_civil_goods_run_out_in_cell_order() -> void:
 	assert_eq([p[0]["take"], p[1]["take"]], [full, rest])
 	assert_eq([p[0]["make"], p[1]["make"]], [_made(full), _made(rest)])
 	s.realm.lord_civil = -5.0
-	assert_eq(WorkshopSystem.plan(data, s)[0]["take"], 0, "a debt takes nothing")
+	assert_eq(WorkshopSystem.plan(data, s)[0].take, 0, "a debt takes nothing")
 
 func test_settlement_moves_the_goods_with_reasons() -> void:
 	var cell: int = _home_cells(1)[0]

@@ -12,7 +12,7 @@ func test_a_draft_plants_a_pale_pennant_with_a_draft_slip() -> void:
 	var code := String(p["code"])
 	view.lay_sheet(int(p["sheet"]))
 	await wait_process_frames(2)
-	var rect: Rect2 = WarSheets.series(repo)[int(p["sheet"])]["rect"]
+	var rect: Rect2 = WarSheets.series(repo)[int(p["sheet"])].rect
 	var to: Vector2 = (p["at"] as Vector2).move_toward(rect.get_center(), 10.0)
 	WarDrafts.plant(state, code, WarDraft.march(repo, to))
 	view.refresh()
@@ -37,7 +37,7 @@ func test_a_draft_stays_a_blue_crayon_arrow_from_its_piece() -> void:
 			break
 	view.lay_sheet(int(p["sheet"]))
 	await wait_process_frames(2)
-	var rect: Rect2 = WarSheets.series(repo)[int(p["sheet"])]["rect"]
+	var rect: Rect2 = WarSheets.series(repo)[int(p["sheet"])].rect
 	WarDrafts.plant(state, String(p["code"]), WarDraft.march(repo, (p["at"] as Vector2).move_toward(rect.get_center(), 10.0)))
 	view.refresh()
 	await wait_process_frames(2)
@@ -61,7 +61,7 @@ func test_a_resized_view_redraws_its_lines_where_the_pennants_now_stand() -> voi
 			break
 	view.lay_sheet(int(p["sheet"]))
 	await wait_process_frames(2)
-	var rect: Rect2 = WarSheets.series(repo)[int(p["sheet"])]["rect"]
+	var rect: Rect2 = WarSheets.series(repo)[int(p["sheet"])].rect
 	var to: Vector2 = (p["at"] as Vector2).move_toward(rect.get_center(), 10.0)
 	WarDrafts.plant(state, String(p["code"]), WarDraft.march(repo, to))
 	view.refresh()
@@ -82,7 +82,7 @@ func test_a_refused_draft_says_why_on_its_slip() -> void:
 	var code := String(p["code"])
 	view.lay_sheet(int(p["sheet"]))
 	await wait_process_frames(2)
-	var rect: Rect2 = WarSheets.series(repo)[int(p["sheet"])]["rect"]
+	var rect: Rect2 = WarSheets.series(repo)[int(p["sheet"])].rect
 	WarDrafts.plant(state, code, WarDraft.march(repo, (p["at"] as Vector2).move_toward(rect.get_center(), 10.0)))
 	WarDraft.edit_of(state, code).refuse(Msg.make("order.refused.not_yours", {"regiment": code}))
 	view.refresh()
@@ -107,7 +107,7 @@ func test_resting_on_open_table_reads_the_ground_once() -> void:
 	view.lay_sheet(0)
 	await wait_process_frames(2)
 	watch_signals(view)
-	var r: Rect2 = WarSheets.series(repo)[0]["cell"]
+	var r: Rect2 = WarSheets.series(repo)[0].cell
 	var at: Vector2 = view.screen_pos_of_px(r.get_center())
 	if view.piece_under(at) != "":
 		at += Vector2(40, 40)

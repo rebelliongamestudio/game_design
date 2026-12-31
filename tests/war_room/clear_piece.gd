@@ -64,7 +64,7 @@ static func _first_clear(view: WarRoomView, repo: DataRepository, state: GameSta
 ## Stand `code` on the laid sheet's point farthest from every other piece and
 ## lay the pieces again.
 static func stand_alone(view: WarRoomView, repo: DataRepository, state: GameState, code: String) -> void:
-	var rect: Rect2 = WarSheets.series(repo)[view.sheet_index()]["rect"]
+	var rect: Rect2 = WarSheets.series(repo)[view.sheet_index()].rect
 	var others: Array = []
 	for p: Dictionary in WarRoom.on_sheet(repo, state, view.sheet_index()):
 		if String(p["code"]) != code:

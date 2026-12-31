@@ -65,13 +65,13 @@ static func used_share(rect: Rect2) -> float:
 ## The sheet's ink texture (drawn now if its key changed), null when none is
 ## to be had. `still_wanted` is asked after the draw's frame: false when the
 ## view left the tree or laid another sheet meanwhile.
-func texture_for(repo: DataRepository, land: LandAnswers, row: Dictionary, viewport: SubViewport,
+func texture_for(repo: DataRepository, land: LandAnswers, row: WarSheets.Sheet, viewport: SubViewport,
 		painter: WarInkPainter, font: Font, still_wanted: Callable) -> Texture2D:
-	var sheet := String(row["key"])
+	var sheet := row.key
 	var key := WarSheetInk.cache_key(land, sheet)
 	var held: Dictionary = cache.get(sheet, {})
 	if held.get("key", -1) != key:
-		var size := tex_size(row["rect"])
+		var size := tex_size(row.rect)
 		_gen += 1
 		var gen := _gen
 		viewport.size = size
@@ -128,14 +128,14 @@ func trim(count: int) -> void:
 
 ## The sheet's fine print as a texture, the ink's size, drawn when the same
 ## key turns as the ink's; null headless or when a later draw took over.
-func fine_for(repo: DataRepository, land: LandAnswers, row: Dictionary, viewport: SubViewport,
+func fine_for(repo: DataRepository, land: LandAnswers, row: WarSheets.Sheet, viewport: SubViewport,
 		painter: WarInkPainter, font: Font, still_wanted: Callable) -> Texture2D:
-	var sheet := String(row["key"])
+	var sheet := row.key
 	var key := WarSheetInk.cache_key(land, sheet)
 	var held: Dictionary = fine.get(sheet, {})
 	if held.get("key", -1) == key:
 		return held.get("tex") as Texture2D
-	var size := tex_size(row["rect"])
+	var size := tex_size(row.rect)
 	_gen += 1
 	var gen := _gen
 	viewport.size = size
@@ -174,13 +174,13 @@ func __blank_layer() -> ImageTexture:
 ## The laid sheet's intelligence layer (WarIntelInk), redrawn when its key
 ## turns (a new day, a courier moved, a report came in); null when none is to
 ## be had (headless) or a later draw took the viewport over.
-func intel_for(repo: DataRepository, names: NameAnswers, room: WarRoomAnswers, land: LandAnswers, letters: LetterAnswers, row: Dictionary, viewport: SubViewport,
+func intel_for(repo: DataRepository, names: NameAnswers, room: WarRoomAnswers, land: LandAnswers, letters: LetterAnswers, row: WarSheets.Sheet, viewport: SubViewport,
 		painter: WarInkPainter, font: Font, still_wanted: Callable) -> Texture2D:
-	var sheet := String(row["key"])
+	var sheet := row.key
 	var key := WarIntelInk.cache_key(room, sheet)
 	if int(intel.get("key", -1)) == key and String(intel.get("sheet", "")) == sheet:
 		return intel.get("tex") as Texture2D
-	var size := fit_size(int(LookTables.number("war_intel_texture_px")), row["rect"])
+	var size := fit_size(int(LookTables.number("war_intel_texture_px")), row.rect)
 	var strokes := WarIntelInk.strokes(repo, names, room, land, letters, row, size.x)
 	if __nothing(strokes):
 		intel = {"sheet": sheet, "key": key, "tex": __blank_layer()}
@@ -212,13 +212,13 @@ func intel_for(repo: DataRepository, names: NameAnswers, room: WarRoomAnswers, l
 ## the plans' revision turns; null when none is to be had (headless) or a
 ## later draw took the viewport over. The stroke `hidden` (being dragged) is
 ## left out.
-func plan_for(repo: DataRepository, plans: PlanAnswers, row: Dictionary, viewport: SubViewport,
+func plan_for(repo: DataRepository, plans: PlanAnswers, row: WarSheets.Sheet, viewport: SubViewport,
 		painter: WarInkPainter, font: Font, caps: Font, still_wanted: Callable, hidden := "") -> Texture2D:
-	var sheet := String(row["key"])
+	var sheet := row.key
 	var key := WarPlanInk.cache_key(plans.key(), sheet)
 	if int(plan.get("key", -1)) == key and String(plan.get("sheet", "")) == sheet and String(plan.get("hidden", "")) == hidden:
 		return plan.get("tex") as Texture2D
-	var rect: Rect2 = row["rect"]
+	var rect: Rect2 = row.rect
 	var size := fit_size(int(LookTables.number("war_plan_texture_px")), rect)
 	var table_w := WarRoomTable.width_for(row)
 	var ink := WarPlanInk.strokes(repo, plans.paper(), row, size.x, table_w, hidden)

@@ -14,10 +14,10 @@ static func depth_m(sheet_rect: Rect2, table_w: float) -> float:
 ## The laid sheet's width on the oak: war_table_w_m for one cell (always),
 ## else narrowed so a deep union (a 1 x 4 column of cells) is no deeper than
 ## war_table_max_depth_m. `sheet` is the WarSheets row or union.
-static func width_for(sheet: Dictionary) -> float:
+static func width_for(sheet: WarSheets.Sheet) -> float:
 	var w := LookTables.number("war_table_w_m")
-	var rect: Rect2 = sheet["rect"]
-	if int(sheet.get("cols", 1)) * int(sheet.get("rows", 1)) <= 1 or rect.size.y <= 0.0:
+	var rect: Rect2 = sheet.rect
+	if sheet.cols * sheet.rows <= 1 or rect.size.y <= 0.0:
 		return w
 	return minf(w, LookTables.number("war_table_max_depth_m") * rect.size.x / rect.size.y)
 

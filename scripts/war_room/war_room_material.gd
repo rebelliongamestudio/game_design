@@ -34,9 +34,9 @@ const SHADER_KEYS := {
 
 
 ## Bind a laid SHEET (its `rect`, the table, and its `cell`, the neat line).
-static func bind(mat: ShaderMaterial, repo: DataRepository, sheet: Dictionary, table_w: float, depth: float) -> void:
-	var sheet_rect: Rect2 = sheet["rect"]
-	var c: Rect2 = sheet.get("cell", sheet_rect)
+static func bind(mat: ShaderMaterial, repo: DataRepository, sheet: WarSheets.Sheet, table_w: float, depth: float) -> void:
+	var sheet_rect: Rect2 = sheet.rect
+	var c: Rect2 = sheet.cell
 	mat.set_shader_parameter("neat_uv", Vector4((c.position.x - sheet_rect.position.x) / sheet_rect.size.x,
 		(c.position.y - sheet_rect.position.y) / sheet_rect.size.y,
 		(c.end.x - sheet_rect.position.x) / sheet_rect.size.x, (c.end.y - sheet_rect.position.y) / sheet_rect.size.y))

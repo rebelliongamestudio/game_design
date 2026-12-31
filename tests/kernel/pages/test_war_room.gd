@@ -43,11 +43,11 @@ func test_every_crown_regiment_is_a_piece_on_exactly_one_side_of_each_sheet() ->
 		seen[String(p["code"])] = true
 	assert_eq(seen.size(), Units.regiments_of(repo, repo.resolve_realm("player_realm"), state).size(),
 		"every unit is its own piece")
-	for s: Dictionary in WarSheets.series(repo):
-		var on := WarRoom.on_sheet(repo, state, int(s["index"]))
-		var off := WarRoom.off_sheet(repo, state, int(s["index"]))
+	for s in WarSheets.series(repo):
+		var on := WarRoom.on_sheet(repo, state, s.index)
+		var off := WarRoom.off_sheet(repo, state, s.index)
 		assert_eq(on.size() + off.size(), all.size())
-		var split := WarRoom.partition(repo, state, int(s["index"]))
+		var split := WarRoom.partition(repo, state, s.index)
 		assert_eq(split["on"].size(), on.size())
 		assert_eq(split["off"].size(), off.size())
 	for p: Dictionary in all:
@@ -162,10 +162,10 @@ func test_a_regiment_in_a_sheets_collar_is_on_that_sheet_and_off_no_other_twice(
 	var collar := repo.bal("war_sheet_collar_km") * 0.5 * MapCoords.px_per_unit(repo)
 	var sheet := -1
 	var pt := Vector2.ZERO
-	for s: Dictionary in WarSheets.series(repo):
-		var p: Vector2 = (s["cell"] as Rect2).position + Vector2(-collar, (s["cell"] as Rect2).size.y * 0.5)
+	for s in WarSheets.series(repo):
+		var p: Vector2 = s.cell.position + Vector2(-collar, s.cell.size.y * 0.5)
 		if p.x > 0.0:
-			sheet = int(s["index"])
+			sheet = s.index
 			pt = p
 			break
 	assert_gte(sheet, 0)
@@ -201,9 +201,9 @@ func test_the_sheets_split_by_the_drawn_spot() -> void:
 	var reg := Units.row(repo, code)
 	var home := WarSheets.sheet_of(repo, Units.position_of(repo, state, reg))
 	var far := Vector2.ZERO
-	for s: Dictionary in WarSheets.series(repo):
-		if not (s["rect"] as Rect2).intersects(WarSheets.series(repo)[home]["rect"]):
-			far = (s["cell"] as Rect2).get_center()
+	for s in WarSheets.series(repo):
+		if not s.rect.intersects(WarSheets.series(repo)[home].rect):
+			far = s.cell.get_center()
 			break
 	var drawn := {code: far}
 	var on: Array = WarRoom.on_sheet(repo, state, home, drawn).map(func(p: Dictionary) -> String: return String(p["code"]))

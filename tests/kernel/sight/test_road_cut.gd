@@ -29,7 +29,7 @@ func before_each() -> void:
 			continue
 		for from: String in TownStores.realm_towns(repo, s):
 			var road := SupplyLines.road_px(repo, s, unit, from)
-			if SupplyLines.road_km(repo, road) > 60 and SupplyLines.cut_point(repo, s, road).is_empty():
+			if SupplyLines.road_km(repo, road) > 60 and SupplyLines.cut_point(repo, s, road) == null:
 				code = unit
 				town = from
 				s.march.set_line(code, SupplyLines._new_record(town, 1000, 1))

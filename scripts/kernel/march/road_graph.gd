@@ -243,36 +243,42 @@ static func __square_of(at_m: Vector2i) -> Vector2i:
 	return Vector2i(floori(float(at_m.x) / __SQUARE_M), floori(float(at_m.y) / __SQUARE_M))
 
 
+## The cheapest ways from one node to every other, by node id.
+class Ways:
+	var dist: Array[int] = []   ## what the way there costs, -1 where none leads
+	var prev: Array[int] = []   ## the node before it on that way, -1 at the start
+
+
 ## Dijkstra from one node (ties by id). A graph never changes once built, so
 ## each start's tree is run ONCE and kept (the month's supply plan would run it
 ## afresh every time); the tree is shared, so its arrays are read-only.
-func shortest(from_id: int) -> Dictionary:
+func shortest(from_id: int) -> Ways:
 	if _trees.has(from_id):
 		return _trees[from_id]
 	var tree := _dijkstra(from_id)
-	(tree["dist"] as Array).make_read_only()
-	(tree["prev"] as Array).make_read_only()
-	tree.make_read_only()
+	tree.dist.make_read_only()
+	tree.prev.make_read_only()
 	_trees[from_id] = tree
 	return tree
 
 
 ## Trees run so far by shortest(), {start id: tree}, and how many (a test seam).
-var _trees: Dictionary = {}
+var _trees: Dictionary[int, Ways] = {}
 var dijkstra_runs := 0
 
 
-func _dijkstra(from_id: int) -> Dictionary:
+func _dijkstra(from_id: int) -> Ways:
 	dijkstra_runs += 1
 	var n := nodes.size()
-	var dist: Array[int] = []
-	var prev: Array[int] = []
+	var out := Ways.new()
+	var dist := out.dist
+	var prev := out.prev
 	dist.resize(n)
 	dist.fill(-1)
 	prev.resize(n)
 	prev.fill(-1)
 	if from_id < 0 or from_id >= n:
-		return {"dist": dist, "prev": prev}
+		return out
 	# The nodes to walk from, each -(cost x n + id), sorted: the cheapest (the lowest id on
 	# a tie) is the last. The engine's own search and insert, not a heap in script.
 	var queue := PackedInt64Array([-from_id])
@@ -292,18 +298,17 @@ func _dijkstra(from_id: int) -> Dictionary:
 				dist[v] = nd
 				prev[v] = u
 				queue.insert(queue.bsearch(-(nd * n + v)), -(nd * n + v))
-	return {"dist": dist, "prev": prev}
+	return out
 
 
 ## The waypoints from the tree's start to `goal`, each [x_m, y_m, kind of the
 ## edge into it]; the start node itself is not included.
-func route(tree: Dictionary, goal: int) -> Array:
-	var prev: Array = tree["prev"]
+func route(tree: Ways, goal: int) -> Array:
 	var chain: Array[int] = []
 	var at := goal
 	while at >= 0:
 		chain.push_front(at)
-		at = int(prev[at])
+		at = tree.prev[at]
 	var out: Array = []
 	for i in range(1, chain.size()):
 		var e := _edge_between(chain[i - 1], chain[i])
@@ -344,7 +349,7 @@ static func ride_between(repo: DataRepository, from_px: Vector2, to_px: Vector2)
 	if start < 0 or Vector2(a).distance_to(Vector2(g.nodes[start])) > reach:
 		return across(repo, grid, a, b)
 	var tree := g.shortest(start)
-	var goal := g.nearest(b, tree["dist"])
+	var goal := g.nearest(b, tree.dist)
 	# a start ON the network (the capital is a road node) takes no leg to itself
 	var way: Array = [] if g.nodes[start] == a else across(repo, grid, a, g.nodes[start])
 	way.append_array(g.route(tree, goal))

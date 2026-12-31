@@ -17,8 +17,8 @@ func _init(share: FrameShare = null) -> void:
 
 ## Sends a thread for `sheet`'s relief (WarSheets.union), unless that is the one
 ## already asked for. `relief` is the pack's bitmap, read when no bake is built.
-func begin(repo: DataRepository, sheet: Dictionary, relief: Image) -> void:
-	if __draft != null and __draft.key == String(sheet["key"]):
+func begin(repo: DataRepository, sheet: WarSheets.Sheet, relief: Image) -> void:
+	if __draft != null and __draft.key == sheet.key:
 		return
 	if __job != null:
 		__job.drop()
@@ -61,14 +61,14 @@ class Draft extends FrameLabour:
 	var __depth := 1.0
 	var __arrays: Array = []
 
-	func _init(repo: DataRepository, sheet: Dictionary, relief: Image) -> void:
-		key = String(sheet["key"])
+	func _init(repo: DataRepository, sheet: WarSheets.Sheet, relief: Image) -> void:
+		key = sheet.key
 		__repo = repo
 		__bake = WarBake.of(repo)
 		__reads_woods = __bake != null and __bake.lacks_woods()
 		__relief = relief if __bake == null else null
-		__rect = sheet["rect"]
-		__cell = sheet.get("cell", __rect)
+		__rect = sheet.rect
+		__cell = sheet.cell
 		__table_w = WarRoomTable.width_for(sheet)
 		__depth = WarRoomTable.depth_m(__rect, __table_w)
 		# the grid budget stands on the sheet's longer side, as the ink's does

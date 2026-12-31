@@ -35,8 +35,8 @@ static func ruling_of(repo: DataRepository) -> Ruling:
 		out.columns.append(MapCoords.cell_rect(repo, Vector2i(col, 0), deg).position.x)
 	for row in g.y + 1:
 		out.rows.append(MapCoords.cell_rect(repo, Vector2i(0, row), deg).position.y)
-	for s: Dictionary in WarSheets.series(repo):
-		out.cells.append(s["cell"])
+	for s in WarSheets.series(repo):
+		out.cells.append(s.cell)
 	return out
 
 
@@ -255,14 +255,14 @@ static func sheet_at_uv(repo: DataRepository, uv: Vector2) -> int:
 		return -1
 	var p := uv * world_of(repo)
 	var at := MapCoords.cell_of(repo, p, repo.bal("war_sheet_deg"))
-	for s: Dictionary in WarSheets.series(repo):
-		if int(s["col"]) == at.x and int(s["row"]) == at.y:
-			return int(s["index"])
+	for s in WarSheets.series(repo):
+		if s.col == at.x and s.row == at.y:
+			return s.index
 	return -1
 
 
 ## A sheet's cell over the map, in chart UV.
-static func uv_of_cell(repo: DataRepository, sheet: Dictionary) -> Rect2:
+static func uv_of_cell(repo: DataRepository, sheet: WarSheets.Sheet) -> Rect2:
 	var size := world_of(repo)
-	var c: Rect2 = sheet["cell"]
+	var c: Rect2 = sheet.cell
 	return Rect2(c.position / size, c.size / size)

@@ -2694,15 +2694,15 @@ func _tooltipped(n: Node, out: Array[Control]) -> void:
 
 ## A real click on sheet `id`'s cell of the index chart (--war-cell); its index, -1 when none.
 func _war_chart_click(view: WarRoomView, id: String) -> int:
-	for s: Dictionary in WarSheets.series(session.kernel.data):
-		if String(s["id"]) == id:
+	for s in WarSheets.series(session.kernel.data):
+		if s.id == id:
 			var cam := view.get_node("%Camera") as Camera3D
 			var chart := view.get_node("%IndexChart") as MeshInstance3D
 			var p := WarRoomWall.chart_point(chart, WarIndexChart.uv_of_cell(session.kernel.data, s).get_center())
 			var at := cam.unproject_position(p) / view.window_scale()
 			_real_click(view, at)
 			print("war: chart click on %s at %s tossing=%s held=%s" % [id, at, view.tossing(), view.tray_sheets()])
-			return int(s["index"])
+			return s.index
 	print("war: no sheet %s" % id)
 	return -1
 

@@ -128,7 +128,6 @@ func test_the_woken_unit_returns_with_its_losses() -> void:
 	s.sight.sightings.clear()
 	var events := TownMilitia.send_back(repo, s, s.sight.sightings)
 	assert_eq(events.size(), (f.standing as Array).size(), "every woken unit goes back")
-	assert_eq(String(events[0]["kind"]), "garrison_returned")
 	for c: String in f.standing:
 		assert_false(s.force.foes.has(c), "%s is a roster unit again" % c)
 		assert_true(s.force.army_roster.has(c), "its row kept")

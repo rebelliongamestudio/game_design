@@ -189,17 +189,17 @@ func test_a_venal_steward_skims_the_tolls_into_his_own_books() -> void:
 	var st := Character.edit_of(s, gid)
 	st.attributes["integrity"] = 0
 	var g := Governance.factors(data, s, "trade_route")
-	assert_gt(int(g["skim"]), 0, "a low-integrity steward skims")
+	assert_gt(g.skim, 0, "a low-integrity steward skims")
 	var routes := MarketSystem.routes(data, s)
 	var skimmed := 0
 	var tolls := 0
 	for r: Dictionary in routes:
 		# the toll floors ONCE
 		@warning_ignore("integer_division")
-		var claimed := int(r["value"]) * int(data.bal("trade_toll_permille")) * int(g["efficiency"]) / 1000000
+		var claimed := int(r["value"]) * int(data.bal("trade_toll_permille")) * g.efficiency / 1000000
 		assert_eq(int(r["claimed"]), claimed)
 		@warning_ignore("integer_division")
-		assert_eq(int(r["skimmed"]), claimed * int(g["skim"]) / 1000)
+		assert_eq(int(r["skimmed"]), claimed * g.skim / 1000)
 		assert_eq(int(r["toll"]), claimed - int(r["skimmed"]))
 		assert_eq(String(r["governor"]), gid)
 		skimmed += int(r["skimmed"])

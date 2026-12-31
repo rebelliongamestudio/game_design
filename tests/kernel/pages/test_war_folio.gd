@@ -60,7 +60,7 @@ func test_morale_names_its_mark_and_the_months_drift() -> void:
 
 func test_ground_gives_the_grid_reference() -> void:
 	var at := WarRoom.believed_position(repo, state, Units.row(repo, code))
-	var sheet: Dictionary = WarSheets.series(repo)[WarSheets.sheet_of(repo, at)]
+	var sheet := WarSheets.series(repo)[WarSheets.sheet_of(repo, at)]
 	assert_eq(_rows("ground")["Place"], WarSheets.grid_ref(repo, sheet, at))
 
 
@@ -135,7 +135,7 @@ func test_march_under_orders_names_destination_and_arrival() -> void:
 	ArmyRoute.set_march(repo, state, code, from + Vector2(30, 0))
 	var rows := _rows("march")
 	var dest := ArmyRoute.destination_of(repo, state, code)
-	var sheet: Dictionary = WarSheets.series(repo)[WarSheets.sheet_of(repo, dest)]
+	var sheet := WarSheets.series(repo)[WarSheets.sheet_of(repo, dest)]
 	assert_eq(rows["Bound for"], WarSheets.grid_ref(repo, sheet, dest))
 	assert_true(rows.has("Arrives"))
 	assert_true(rows.has("Readiness weights"))
@@ -226,9 +226,9 @@ func test_matchups_are_named_per_arm() -> void:
 func test_a_piece_of_kit_two_arms_share_is_shown_once() -> void:
 	var seen := {}
 	for s: Dictionary in WarFolioPage.of(WarFolio.sections(repo, state, code)):
-		if String(s["key"]) != "arms":
+		if s.key != "arms":
 			continue
-		for row: Dictionary in s["rows"]:
+		for row: Dictionary in s.rows:
 			var label := _said(row["label"])
 			assert_false(seen.has(label), "%s listed twice" % label)
 			seen[label] = true
@@ -340,7 +340,7 @@ func test_the_brief_names_the_regiment_and_carries_its_glance_rows_in_order() ->
 	var reg := Units.row(repo, code)
 	var b := WarFolio.brief(repo, state, code)
 	assert_eq(String(b["title"]), reg.label)
-	var labels: Array = (b["rows"] as Array).map(func(r: Dictionary) -> String: return _said(r["label"]))
+	var labels: Array = b.rows.map(func(r: Dictionary) -> String: return _said(r["label"]))
 	assert_eq(labels, ["Under arms", "Arms", "Morale", "Supplies", "Line", "Ground", "Order", "Pace"])
 
 
@@ -380,7 +380,7 @@ func test_the_briefs_order_names_a_march_with_its_end_and_days() -> void:
 	assert_eq(_brief_rows(code)["Order"], _said(WarFolio.order_word(ArmyRoute.order_of(repo, state, code))))
 	ArmyRoute.set_march(repo, state, code, Units.position_of(repo, state, reg) + Vector2(30, 0))
 	var dest := ArmyRoute.destination_of(repo, state, code)
-	var sheet: Dictionary = WarSheets.series(repo)[WarSheets.sheet_of(repo, dest)]
+	var sheet := WarSheets.series(repo)[WarSheets.sheet_of(repo, dest)]
 	var days := MarchForecast.days_to_arrival(repo, state, code)
 	assert_eq(_brief_rows(code)["Order"], _said(Msg.make("army.folio.march_to", {"order": Msg.make("army.order.march"),
 		"n": days, "grid": WarSheets.grid_ref(repo, sheet, dest)})))
@@ -389,8 +389,8 @@ func test_the_briefs_order_names_a_march_with_its_end_and_days() -> void:
 func test_a_foreign_regiments_brief_is_only_its_headcount_word() -> void:
 	var foreign := _foreign()
 	var b := WarFolio.brief(repo, state, foreign)
-	assert_eq((b["rows"] as Array).size(), 1)
-	assert_eq(_said(b["rows"][0]["text"]),
+	assert_eq(b.rows.size(), 1)
+	assert_eq(_said(b.rows[0]["text"]),
 		Words.text(NameAnswers.of(repo, state), Intel.magnitude(repo, ArmySystem.headcount(repo, Units.row(repo, foreign)))))
 
 

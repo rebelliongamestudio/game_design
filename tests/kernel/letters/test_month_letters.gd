@@ -2,6 +2,7 @@ extends GutTest
 ## MonthLetters: the letters of the month's close say what happened and whether anything needs
 ## the king, in a good month and in a bad one, in both languages.
 
+const Rows := preload("res://tests/view_rows.gd")
 const SuiteData := preload("res://tests/suite_data.gd")
 const HOUSE := "O-kala"
 
@@ -221,9 +222,9 @@ func test_the_dues_still_owed_stand_among_the_figures() -> void:
 
 # --- the Marshal's report
 
-func _row(code: String, days: int) -> Dictionary:
-	return {"code": code, "town": "", "rate": 0, "days": days, "carry": 20, "km": 0, "claimed": 0, "fee": 0,
-		"buy": 0, "bought": {}}
+func _row(code: String, days: int) -> SupplyLines.Month:
+	return Rows.fill(SupplyLines.Month.new(), {"code": code, "town": "", "rate": 0, "days": days, "carry": 20, "km": 0, "claimed": 0, "fee": 0,
+		"buy": 0, "bought": {}})
 
 
 ## The realm's land regiments that stand in a town of ours.
@@ -305,7 +306,8 @@ func test_a_town_that_runs_low_under_a_line_is_named() -> void:
 	s.march.set_line(codes[1], SupplyLines._new_record(town, 1000, 1))
 	var line := s.march.line_to_write(codes[1])
 	line.state = SupplyLines.FLOWING
-	var rows := [_row(codes[0], 20), _row(codes[1], 15).merged({"town": town, "rate": 1000}, true)]
+	var rows: Array[SupplyLines.Month] = [_row(codes[0], 20), _row(codes[1], 15)]
+	Rows.fill(rows[1], {"town": town, "rate": 1000})
 	assert_not_null(MonthLetters.marshal(data, s, 1, rows).fact("well"))
 	line.warned = "town_low"
 	var letter := MonthLetters.marshal(data, s, 1, rows)

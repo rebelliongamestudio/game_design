@@ -60,7 +60,7 @@ func _move_to(code: String, pack_px: Vector2) -> void:
 ## piece's foot on screen — a click there rightly takes the front one; a pick
 ## test wants its piece clear of them.
 func _stand_alone(code: String) -> void:
-	var rect: Rect2 = WarSheets.series(repo)[_home_sheet()]["rect"]
+	var rect: Rect2 = WarSheets.series(repo)[_home_sheet()].rect
 	var others: Array = []
 	for p: Dictionary in WarRoom.on_sheet(repo, state, _home_sheet()):
 		if String(p["code"]) != code:
@@ -116,7 +116,7 @@ func test_two_units_within_a_plinth_stand_apart() -> void:
 		if not bool(p["naval"]):
 			codes.append(String(p["code"]))
 	assert_gte(codes.size(), 2, "premise: the home sheet holds two land units")
-	var rect: Rect2 = WarSheets.series(repo)[_home_sheet()]["rect"]
+	var rect: Rect2 = WarSheets.series(repo)[_home_sheet()].rect
 	var plinth_px := LookTables.number("war_piece_plinth_mm") / 1000.0 * rect.size.x / LookTables.number("war_table_w_m")
 	var spot := rect.get_center()
 	_move_to(String(codes[0]), spot)
@@ -324,7 +324,7 @@ func test_a_piece_moved_onto_a_slope_rests_on_its_highest_corner() -> void:
 	await wait_process_frames(2)
 	var pieces: WarPieces = view.get_node("%Pieces")
 	var code := _land_code()
-	var rect: Rect2 = WarSheets.series(repo)[_home_sheet()]["rect"]
+	var rect: Rect2 = WarSheets.series(repo)[_home_sheet()].rect
 	var found := Vector2(-1, -1)
 	var gain := 0.0
 	for ix in 40:
@@ -398,8 +398,8 @@ func test_a_regiment_leaving_the_sheet_loses_its_piece() -> void:
 	var n := pieces.get_child_count()
 	var code := _land_code()
 	var other := (_home_sheet() + 1) % WarSheets.series(repo).size()
-	var away: Rect2 = WarSheets.series(repo)[other]["rect"]
-	var here: Rect2 = WarSheets.series(repo)[_home_sheet()]["rect"]
+	var away: Rect2 = WarSheets.series(repo)[other].rect
+	var here: Rect2 = WarSheets.series(repo)[_home_sheet()].rect
 	var spot := away.get_center()
 	assert_false(here.has_point(spot), "the spot is off this sheet")
 	# one piece a unit: only this one leaves

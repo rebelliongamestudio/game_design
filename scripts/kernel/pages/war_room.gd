@@ -83,13 +83,10 @@ static func partition(repo: DataRepository, state: GameState, sheet: Variant,
 	var on: Array = []
 	var off: Array = []
 	var all := WarSheets.series(repo)
-	var laid: Dictionary = sheet if sheet is Dictionary else WarSheets.union(repo, [int(sheet)])
-	var valid := not laid.is_empty()
-	var rect: Rect2 = laid.get("rect", Rect2())
-	var held: Array = laid.get("indices", [])
+	var laid: WarSheets.Sheet = WarSheets.union(repo, [int(sheet)]) if sheet is int else sheet
 	for p: Dictionary in pieces(repo, state, drawn):
 		# the sheet of a point that lies on any holds it (WarSheets.sheet_of)
-		if valid and (rect.has_point(p["at"]) or (held.has(int(p["sheet"])) and not (all[int(p["sheet"])]["rect"] as Rect2).has_point(p["at"]))):
+		if laid != null and (laid.rect.has_point(p["at"]) or (laid.indices.has(int(p["sheet"])) and not all[int(p["sheet"])].rect.has_point(p["at"]))):
 			on.append(p)
 		else:
 			off.append(p)

@@ -78,13 +78,25 @@ static func _allocate(repo: DataRepository, state: GameState, id: String, alloc:
 	return {"alloc": rec.alloc.duplicate()}
 
 
+## Men taken off one tactic of a plan.
+class Cut:
+	var tactic := ""
+	var from := 0
+	var to := 0
+
+	func _init(p_tactic: String, p_from: int, p_to: int) -> void:
+		tactic = p_tactic
+		from = p_from
+		to = p_to
+
+
 ## Cuts `alloc` (in place) to `men`, the excess taken in CUT_ORDER. One
 ## {tactic, from, to} a tactic cut; [] when it fits.
-static func _cut(alloc: Dictionary, men: int) -> Array:
+static func _cut(alloc: Dictionary, men: int) -> Array[Cut]:
 	var over := -maxi(0, men)
 	for t: String in AiDoctrine.SIEGE_TACTICS:
 		over += int(alloc.get(t, 0))
-	var out: Array = []
+	var out: Array[Cut] = []
 	for t: String in CUT_ORDER:
 		var has := int(alloc.get(t, 0))
 		if over <= 0:
@@ -94,7 +106,7 @@ static func _cut(alloc: Dictionary, men: int) -> Array:
 		var take := mini(has, over)
 		alloc[t] = has - take
 		over -= take
-		out.append({"tactic": t, "from": has, "to": has - take})
+		out.append(Cut.new(t, has, has - take))
 	return out
 
 
@@ -122,10 +134,10 @@ static func _day(repo: DataRepository, state: GameState, id: String) -> void:
 	if rec.alloc.is_empty():
 		return
 	var lines: Array[Siege.Line] = []
-	for c: Dictionary in _cut(rec.alloc, men):
-		lines.append(Siege.Line.cut(state.absolute_day(), String(c["tactic"]), int(c["from"]), int(c["to"]),
-			Msg.make("siege.history.alloc_cut", {"town": rec.town, "men": men, "tactic": word(String(c["tactic"])),
-				"from": int(c["from"]), "to": int(c["to"])})))
+	for c in _cut(rec.alloc, men):
+		lines.append(Siege.Line.cut(state.absolute_day(), c.tactic, c.from, c.to,
+			Msg.make("siege.history.alloc_cut", {"town": rec.town, "men": men, "tactic": word(c.tactic),
+				"from": c.from, "to": c.to})))
 	rec = state.siege.siege_to_write(id)
 	rec._add_lines(lines)
 

@@ -164,7 +164,7 @@ func test_tolls_follow_the_band() -> void:
 	_to("corwyn", 70)
 	assert_eq(ForeignCourts.band(s, "corwyn"), "Friendly")
 	var r := _route("corwyn")
-	var eff := int(Governance.factors(data, s, "trade_route")["efficiency"])
+	var eff := Governance.factors(data, s, "trade_route").efficiency
 	@warning_ignore("integer_division")
 	var want := int(r["value"]) * int(data.bal("trade_toll_permille")) * eff * 1200 / 1000000000
 	assert_eq(int(r["claimed"]), want)

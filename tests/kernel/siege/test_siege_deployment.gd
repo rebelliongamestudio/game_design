@@ -47,7 +47,7 @@ func test_columns_still_on_the_road_do_not_create_a_siege_or_blockade() -> void:
 	assert_eq(s.force.hosts[host].mode, "ADVANCE")
 	assert_false(SiegeGround.besieged(repo, s, town))
 	assert_null(SiegeSystem._capture(repo, s, host))
-	assert_true(SupplyLines.siege_cut(repo, s, guard).is_empty())
+	assert_null(SupplyLines.siege_cut(repo, s, guard))
 	HostSieges.settle_day(repo, s)
 	assert_null(SiegeSystem._record_of(s, host), "no record: no day and no progress")
 	assert_eq(String(s.force.foes[late].order), ArmySystem.ORDER_MARCH)
@@ -152,7 +152,7 @@ func test_completed_deployment_with_no_column_present_cannot_blockade_or_capture
 	for code: String in [first, late]:
 		Play.place(repo, s, code, Play.town_m(repo, town) + Vector2i(46000, 0), ArmySystem.ORDER_STANDBY)
 	assert_false(SiegeGround.besieged(repo, s, town))
-	assert_true(SupplyLines.siege_cut(repo, s, guard).is_empty())
+	assert_null(SupplyLines.siege_cut(repo, s, guard))
 	SiegeOpening.ensure_for(repo, s, host)
 	assert_null(SiegeSystem._capture(repo, s, host))
 	var days := SiegeSystem._record_of(s, host).days
