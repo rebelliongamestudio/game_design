@@ -517,7 +517,8 @@ An order the king gives is one class that extends `CrownOrder`, in the folder of
 `prisoners/`, `realm/`, `houses/`, `supply/`, `battle/`, `siege/`); what all orders share stands in
 `orders/` itself. It holds why the order is refused now (`refusal`), what it takes and does
 (`carry_out`), what the council judges it by (`judged`), and what is left once it has been judged and paid
-for (`conclude`), and `CrownOrders` names it in one line. What every order shares is `ActionSystem`'s,
+for (`conclude`), and `CrownOrders` names it in one line. Where the table's notes do not say which codes the model may
+name in it, it says them itself (`choices`). What every order shares is `ActionSystem`'s,
 before and after it: the fee and the rest of its rows in the tables, the council's opinion, the promises it
 keeps, the receipt.
 

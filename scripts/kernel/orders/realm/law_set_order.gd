@@ -16,6 +16,16 @@ func refusal(_fee: float) -> Dictionary:
 	return Msg.ok()
 
 
+## Each law's code, label, values and the value decreed now: the model cannot read data/realm/laws.csv.
+func choices() -> Array[OrderChoice]:
+	var out: Array[OrderChoice] = [OrderChoice.new("Laws for %s (law: label, values, decreed now):" % request.action_code)]
+	for law in data.laws:
+		var rule := data.laws[law]
+		var span := "%d..%d" % [rule.lowest, rule.highest] if rule.is_range() else "|".join(PackedStringArray(rule.options))
+		out.append(OrderChoice.new("  %s: %s, %s, now %s" % [law, rule.label, span, LawSystem.decreed(data, state, law)]))
+	return out
+
+
 func is_judged_beside() -> bool:
 	return false
 

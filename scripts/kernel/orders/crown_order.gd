@@ -82,6 +82,12 @@ func may_fail() -> bool:
 	return false
 
 
+## The codes the model may name in it now, a line or more, where its notes in the table of orders do not say them; none
+## for an order whose notes do. No param is asked.
+func choices() -> Array[OrderChoice]:
+	return []
+
+
 ## Does it; `refusal` was Msg.ok() just before.
 func carry_out() -> void:
 	pass

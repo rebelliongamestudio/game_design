@@ -21,13 +21,6 @@ class People:
 		return rural + urban
 
 
-## A province where the king could build a road.
-class RoadOffer:
-	var province := ""
-	var price := 0   ## from his own purse
-	var gain := 0    ## gold a month
-
-
 ## A manor in the list of them. Of land whose books the king does not see (`full` false) `people` and `tax`
 ## hold only what a letter or common talk says, in words, `tax` "" for nothing; `value` and
 ## `buildings` are 0 and `focus` "".
@@ -249,19 +242,6 @@ func crown_people() -> Dictionary[String, People]:
 ## The days `building` would take at a manor, at its province's pace now.
 func days_to_build(cell: int, building: String) -> int:
 	return Artisans.days_to_build(_repo, _state(), cell, building)
-
-
-## Where the king could build a road, the most gold first.
-func road_offers() -> Array[RoadOffer]:
-	var state := _state()
-	var out: Array[RoadOffer] = []
-	for province in ProvinceRoads.sites(_repo, state):
-		var offer := RoadOffer.new()
-		offer.province = province
-		offer.price = ProvinceRoads.price_of(_repo, state, province)
-		offer.gain = ProvinceRoads.gain_of(_repo, state, province)
-		out.append(offer)
-	return out
 
 
 ## The manors of the player's realm, or with `whole_map` every one, each with what the king knows of it. With
