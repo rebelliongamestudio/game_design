@@ -36,9 +36,9 @@ func _codes(rows: Array) -> Array:
 ## Two foes: one beside a player unit standing at a host's assembly point (no
 ## held town near it on the pack), one parked far off.
 func _two_foes() -> Array:
-	var codes: Array = s.foes.keys()
+	var codes: Array = s.force.foes.keys()
 	codes.sort()
-	var host := s.foes[codes[0]].host
+	var host := s.force.foes[codes[0]].host
 	var at := EnemyHost.home_m(repo, s, host)
 	Play.park_army(repo, s, at)
 	var unit := String(Play.land_regiments(repo)[0])
@@ -65,14 +65,14 @@ func test_dev_mode_is_unchanged() -> void:
 	DevMode.on = true
 	assert_eq(_codes(ctx.game.regiments()), _codes(ArmySystem.roster(repo, s).values()), "every realm's units")
 	assert_eq(ctx.game.ghosts().size(), 0, "no ghost: everything stands")
-	assert_false(ctx.game.fogged(String(s.foes.keys()[0])))
+	assert_false(ctx.game.fogged(String(s.force.foes.keys()[0])))
 
 
 func test_a_foe_that_moves_out_of_sight_leaves_the_map_and_becomes_a_ghost() -> void:
 	var foes := _two_foes()
 	Sight.update(repo, s)
 	assert_eq(ctx.game.ghosts().size(), 0, "seen now: its piece, no ghost")
-	var e: Regiment = s.foes[foes[0]]
+	var e: Regiment = s.force.foes[foes[0]]
 	var was := e.at()
 	Play.place(repo, s, foes[0], was + Vector2i(3 * Sight.sight_m(repo), 0), ArmySystem.ORDER_STANDBY)
 	assert_false(foes[0] in _codes(ctx.game.regiments()), "the cache follows the move")

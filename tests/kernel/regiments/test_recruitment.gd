@@ -20,8 +20,8 @@ func before_each() -> void:
 			break
 	province = repo.burgs[town].province_code
 	state.force.army_roster.clear()
-	state.regiments.clear()
-	state.foes.clear()
+	state.force.regiments.clear()
+	state.force.foes.clear()
 	SuiteData.no_seats(state)
 	state.force.military_rosters.clear()
 	state.force.military_cohorts.clear()
@@ -109,7 +109,7 @@ func test_two_effective_day_ends_pause_and_resume_without_catching_up() -> void:
 	RecruitmentSystem.step_day(repo, state)
 	assert_eq(MilitaryRoster.fit(state, code), 600)
 	assert_eq(state.force.military_rosters[code]["commander_id"], officer)
-	assert_eq(state.regiments[code].supplies, 0, "equipment purchase creates no grain")
+	assert_eq(state.force.regiments[code].supplies, 0, "equipment purchase creates no grain")
 	assert_eq(int(state.force.army_roster[code].infantry), 600)
 	assert_eq(int(state.realm.treasury), 560)
 	before = SaveLoad.state_hash(state)
@@ -329,7 +329,7 @@ func test_released_commander_is_civilian_and_reenlists_only_after_promise_and_ne
 	var enemy := repo.resolve_realm("raider_realm")
 	for code: String in ["captured_unit", "captor"]:
 		state.force.put_unit(code, Unit.from_row({"regiment_code": code, "kingdom_code": realm if code == "captured_unit" else enemy, "is_naval": "0"}))
-		state.regiments[code] = Regiment.new()
+		state.force.put_regiment(code, Regiment.new())
 	var person: Character = state.people.characters[officer]
 	var enlisted := MilitaryRoster.mobilize(repo, state, "old_service", [
 		MilitaryCohort.of("old_officer", "captured_unit", province, "rural_population",
@@ -474,7 +474,7 @@ func test_pending_new_save_requires_the_original_paid_contract_and_unique_cohort
 func test_a_regiment_the_crown_recruits_is_the_kings_for_good() -> void:
 	var code := _ready_unit()
 	assert_ne(code, "")
-	var entry: Regiment = state.regiments[code]
+	var entry: Regiment = state.force.regiments[code]
 	assert_eq(String(entry.house_service.house), MapManors.crown(state))
 	assert_true(bool(entry.house_service.crown_raised))
 	assert_true(HouseMen.is_kings(repo, state, code))

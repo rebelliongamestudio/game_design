@@ -106,9 +106,9 @@ func test_apply_round_conserves_heads() -> void:
 	var heads := _heads(code)
 	var tier := {"attacker_loss_permille": 100, "defender_loss_permille": 0, "wounded_share_permille": 700,
 		"attacker_morale": -10, "defender_morale": 4}
-	var morale_before: int = s.regiments[code].morale
+	var morale_before: int = s.force.regiments[code].morale
 	var res := BattleRounds._apply_round(repo, s, [code], [], PendingRound.Toll.from_dict(tier), "lost the field at the ford", Callable(), "test:lost_the_field_at_the_ford")
-	var st: Regiment = s.regiments[code]
+	var st: Regiment = s.force.regiments[code]
 	@warning_ignore("integer_division")
 	var lost := heads * 100 / 1000
 	@warning_ignore("integer_division")
@@ -146,7 +146,7 @@ func test_apply_round_spreads_a_side_by_fit_heads() -> void:
 	var dead_sum := 0
 	var wounded_sum := 0
 	for i in codes.size():
-		var st: Regiment = s.regiments[codes[i]]
+		var st: Regiment = s.force.regiments[codes[i]]
 		assert_eq(People.count(s, codes[i], "wounded"), int(wounded_each[i]), "wounded of %s" % codes[i])
 		assert_eq(People.count(s, codes[i], "dead"), int(lost_each[i]) - int(wounded_each[i]), "dead of %s" % codes[i])
 		assert_eq(People.count(s, codes[i], "dead") + People.count(s, codes[i], "wounded") + ArmySystem.fit_count(repo, s, codes[i]), _heads(codes[i]))
@@ -162,7 +162,7 @@ func test_apply_round_zero_heads_no_divide() -> void:
 	var tier := {"attacker_loss_permille": 150, "defender_loss_permille": 30, "wounded_share_permille": 600,
 		"attacker_morale": -20, "defender_morale": 5}
 	var res := BattleRounds._apply_round(repo, s, [code], [], PendingRound.Toll.from_dict(tier), "nothing to lose", Callable(), "test:nothing_to_lose")
-	var st: Regiment = s.regiments[code]
+	var st: Regiment = s.force.regiments[code]
 	assert_eq(People.count(s, code, "wounded"), 0)
 	assert_eq(People.count(s, code, "dead"), 0)
 	assert_eq(int(res[code]["dead"]), 0)
@@ -173,7 +173,7 @@ func test_apply_round_hits_a_foe_in_its_own_state() -> void:
 	var s := SuiteData.campaign(repo, 7)
 	var foe := String(ArmySystem.host_units(repo, null, repo.raid_hosts[0])[0])
 	var heads := _heads(foe)
-	s.foes[foe] = ArmySystem.starting_state(repo, Units.row(repo, foe))
+	s.force.put_foe(foe, ArmySystem.starting_state(repo, Units.row(repo, foe)))
 	var tier := {"attacker_loss_permille": 0, "defender_loss_permille": 200, "wounded_share_permille": 600,
 		"attacker_morale": 0, "defender_morale": -20}
 	BattleRounds._apply_round(repo, s, [], [foe], PendingRound.Toll.from_dict(tier), "broken at the ford", Callable(), "test:broken_at_the_ford")
@@ -183,7 +183,7 @@ func test_apply_round_hits_a_foe_in_its_own_state() -> void:
 	assert_eq(People.count(s, foe, "wounded"), lost * 600 / 1000)
 	@warning_ignore("integer_division")
 	assert_eq(People.count(s, foe, "dead"), lost - lost * 600 / 1000)
-	assert_false(s.regiments.has(foe), "a foe is never written into the player's regiments")
+	assert_false(s.force.regiments.has(foe), "a foe is never written into the player's regiments")
 
 
 func test_morale_stays_within_bounds() -> void:
@@ -193,11 +193,11 @@ func test_morale_stays_within_bounds() -> void:
 	var tier := {"attacker_loss_permille": 0, "defender_loss_permille": 0, "wounded_share_permille": 0,
 		"attacker_morale": -20, "defender_morale": 5}
 	var res := BattleRounds._apply_round(repo, s, [code], [], PendingRound.Toll.from_dict(tier), "rout", Callable(), "test:rout")
-	assert_eq(s.regiments[code].morale, 0)
+	assert_eq(s.force.regiments[code].morale, 0)
 	assert_eq(int(res[code]["morale"]), -3, "the change that really happened")
 	Regiment.edit_of(s, code).morale = 98
 	BattleRounds._apply_round(repo, s, [], [code], PendingRound.Toll.from_dict(tier), "rally", Callable(), "test:rally")
-	assert_eq(s.regiments[code].morale, 100)
+	assert_eq(s.force.regiments[code].morale, 100)
 
 
 func test_a_foe_stands_where_its_own_state_says() -> void:
@@ -206,7 +206,7 @@ func test_a_foe_stands_where_its_own_state_says() -> void:
 	var st := ArmySystem.starting_state(repo, Units.row(repo, foe))
 	st.x_m = 12_000
 	st.y_m = 34_000
-	s.foes[foe] = st
+	s.force.put_foe(foe, st)
 	var at := Units.position_of(repo, s, Units.row(repo, foe))
 	assert_eq(MapCoords.pack_to_metres(repo, at), Vector2i(12_000, 34_000))
 

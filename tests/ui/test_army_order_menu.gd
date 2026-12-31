@@ -74,7 +74,7 @@ func test_a_regiment_on_the_shore_may_be_given_a_march() -> void:
 			wet = here + Vector2(0, i)
 	assert_gt(wet.x, 0.0, "premise: the sea lies south of Walborough")
 	var shore := MapCoords.pack_to_metres(data, ArmyRoute.march_end(data, Unit.from_row({}), wet))
-	session.fixture(func(s: GameState) -> void: ArmyGround.put(s.regiments[code], shore))
+	session.fixture(func(s: GameState) -> void: ArmyGround.put(s.force.regiments[code], shore))
 	session.clock.set_speed(0)
 	assert_eq(ArmyOrderChecks.refusal(session, false, "ARMY_MARCH", code), Msg.ok(), "it may march from the shore")
 
@@ -639,7 +639,7 @@ func test_a_load_chosen_on_the_confirm_rides_before_the_march() -> void:
 	var to := _land_near(here)
 	if to == Vector2.ZERO:
 		return
-	var own := ArmyStores.carry_of(session.kernel.data, session.kernel.state.regiments[code])
+	var own := ArmyStores.carry_of(session.kernel.data, session.kernel.state.force.regiments[code])
 	var other := 30 if own != 30 else 10
 	_map.army_menu_requested.emit(code, Vector2(10.0, 10.0))
 	_menu.hide()
@@ -891,7 +891,7 @@ func test_the_confirm_says_who_stays_and_what_a_siege_wants_first() -> void:
 	assert_eq([kings.size(), theirs.size()], [2, 2])
 	var codes: Array = (theirs + kings).map(func(r: Unit) -> String: return r.regiment_code)
 	var towns := data.burgs.keys().filter(func(t: String) -> bool:
-		return MapOwnership.town_holder(data, state, t) == data.resolve_realm("raider_realm") and not ArmyTasks._known_town(data, state, t))
+		return MapOwnership.town_holder(data, state, t) == data.resolve_realm("raider_realm") and not ArmyTasks.known_town(data, state, t))
 	towns.sort()
 	var town: String = towns[0]
 	_map.selection = codes
@@ -925,7 +925,7 @@ func test_the_confirm_warns_a_small_force_of_an_enemy_it_could_not_retreat_from(
 	var state := session.kernel.state
 	var own: Unit = Units.regiments_of(data, data.resolve_realm("player_realm"), state).filter(func(r: Unit) -> bool:
 		return not r.is_naval and HouseMen.is_kings(data, state, r.regiment_code) and CourierSystem.carries_orders(r))[0]
-	var foe := String(state.foes.keys()[0])
+	var foe := String(state.force.foes.keys()[0])
 	var to := Units.position_of(data, state, own) + Vector2(12, 0)
 	for men: int in [150, 200]:
 		session.fixture(func(s: GameState) -> void:

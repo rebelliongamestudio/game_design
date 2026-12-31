@@ -544,7 +544,7 @@ func _on_screen() -> String:
 	var boxes := units.screen_rects()
 	for code: String in boxes:
 		figures += units.built_piece(code).build.figures
-	var afoot := session.kernel.state.regiments.values().filter(func(r: Regiment) -> bool: return r.order == ArmySystem.ORDER_MARCH).size()
+	var afoot := session.kernel.state.force.regiments.values().filter(func(r: Regiment) -> bool: return r.order == ArmySystem.ORDER_MARCH).size()
 	return "on screen %d units, %d figures; %d on the march; day %d%s" % [boxes.size(), figures, afoot, session.kernel.state.absolute_day(),
 		"; THE CLOCK STOOD: a battle asked" if session.clock.speed == 0 else ""]
 
@@ -624,7 +624,7 @@ func __send_carts(on: bool) -> void:
 		var at := _view.context().to_pack(_view.context().cam.target)
 		var towns := TownStores.realm_towns(session.kernel.data, st)
 		towns.sort_custom(func(a: String, b: String) -> bool: return session.kernel.data.burgs[a].at.distance_to(at) < session.kernel.data.burgs[b].at.distance_to(at))
-		var codes := st.regiments.keys().filter(func(c: String) -> bool: return st.regiments[c].order == ArmySystem.ORDER_MARCH)
+		var codes := st.force.regiments.keys().filter(func(c: String) -> bool: return st.force.regiments[c].order == ArmySystem.ORDER_MARCH)
 		for i in mini(3, codes.size()):
 			events.append(KernelEvent.ColumnFed.new(codes[i], towns[i], 1000))
 		if events.is_empty():
@@ -910,7 +910,7 @@ func _zoom_line(f: Dictionary) -> String:
 func __largest(st: GameState, count: int) -> Array[String]:
 	var repo := session.kernel.data
 	var units := Units.regiments_of(repo, repo.resolve_realm("player_realm")).filter(
-		func(r: Unit) -> bool: return not r.is_naval and st.regiments.has(r.regiment_code))
+		func(r: Unit) -> bool: return not r.is_naval and st.force.regiments.has(r.regiment_code))
 	units.sort_custom(func(a: Unit, b: Unit) -> bool: return ArmySystem.fit_count(repo, st, a.regiment_code) > ArmySystem.fit_count(repo, st, b.regiment_code))
 	var out: Array[String] = []
 	out.assign(units.slice(0, count).map(func(r: Unit) -> String: return r.regiment_code))

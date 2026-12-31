@@ -18,7 +18,7 @@ func before_each() -> void:
 	main = Play.host(repo, RaidHost.ROLE_MAIN)
 	reserve = Play.host(repo, RaidHost.ROLE_RESERVE)
 	doctrine = repo.ai_doctrines[RaidHost.ROLE_MAIN]
-	for code: String in s.regiments.keys():
+	for code: String in s.force.regiments.keys():
 		Play.place(repo, s, code, Play.town_m(repo, TownStores.depot(repo, s)), ArmySystem.ORDER_STANDBY)
 	for row in repo.raid_hosts:
 		if row.host_code in [main, reserve]:
@@ -92,15 +92,15 @@ func test_it_comes_again_with_full_stores_its_dead_missing_and_its_defeat_behind
 ## A beaten host needs heart too, and only one that has been out or was beaten regains it at the camp.
 func test_it_takes_heart_at_its_camp_and_does_not_set_out_without() -> void:
 	var column: String = EnemyHost.regiments_of(s, main)[0]
-	var before := s.foes[column].morale
+	var before := s.force.foes[column].morale
 	_step(_appear(main) - 1)
-	assert_eq(s.foes[column].morale, before)
+	assert_eq(s.force.foes[column].morale, before)
 	var home := _out_and_beaten(_appear(main))
 	for code: String in EnemyHost.regiments_of(s, main):
 		Regiment.edit_of(s, code).morale = doctrine.muster_morale - 3
 	_step(home + doctrine.muster_days)
 	assert_eq(_mode(), EnemyHost.MODE_ASSEMBLE, "its season is out, its heart is not back")
-	assert_eq(s.foes[column].morale, doctrine.muster_morale - 3 + int(repo.bal("muster_morale_day")))
+	assert_eq(s.force.foes[column].morale, doctrine.muster_morale - 3 + int(repo.bal("muster_morale_day")))
 	_step(home + doctrine.muster_days + 1)
 	_step(home + doctrine.muster_days + 2)
 	assert_eq(_mode(), EnemyHost.MODE_ADVANCE)

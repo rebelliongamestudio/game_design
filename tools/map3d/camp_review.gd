@@ -103,7 +103,7 @@ func _process(delta: float) -> void:
 func __regiment(size: String) -> String:
 	var data := session.kernel.data
 	var st := session.kernel.state
-	var fits := st.regiments.keys().filter(func(code: String) -> bool:
+	var fits := st.force.regiments.keys().filter(func(code: String) -> bool:
 		return size != "" and not Units.is_naval(data, code, st) and Regiment.militia_town_of(st, code) == "" \
 			and Map3DUnitCamps.size_for(ArmySystem.fit_count(data, st, code)) == size)
 	for code: String in fits:
@@ -247,7 +247,7 @@ func _spot(ctx: Map3DContext, kind: String) -> Vector2:
 	ctx.clear_ground.finish()
 	var built := ctx.clear_ground.find(ctx, Map3DQualityView.new(repo).road_step())
 	var others: Array[Vector2] = []
-	for code: String in session.kernel.state.regiments:
+	for code: String in session.kernel.state.force.regiments:
 		if code != _code:
 			others.append(MapCoords.metres_to_pack(repo, Regiment.of(session.kernel.state, code).at()))
 	var spots: Array[Vector2] = []

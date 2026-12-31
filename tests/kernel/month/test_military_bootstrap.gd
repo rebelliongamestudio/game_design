@@ -13,8 +13,8 @@ func before_each() -> void:
 	state.force.military_rosters.clear()
 	state.force.military_events.clear()
 	state.force.army_roster.clear()
-	state.regiments.clear()
-	state.foes.clear()
+	state.force.regiments.clear()
+	state.force.foes.clear()
 	repo.balance["recruitment_eligible_permille"] = 1000
 	repo.balance["army_noble_start_permille"] = 50
 	repo.balance["army_noble_cap_permille"] = 100

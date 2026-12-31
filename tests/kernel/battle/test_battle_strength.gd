@@ -68,7 +68,7 @@ func _unit_fixture() -> Array:
 	state.force.military_rosters.clear()
 	state.force.military_cohorts.clear()
 	state.force.military_events.clear()
-	var codes := state.regiments.keys()
+	var codes := state.force.regiments.keys()
 	codes.sort()
 	var code := ""
 	for candidate: String in codes:

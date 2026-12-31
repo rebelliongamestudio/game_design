@@ -86,7 +86,7 @@ static func _goes_wide(repo: DataRepository, state: GameState, battle: Battle, c
 	if of(battle, code) != "strike_flank" or of(battle, foe) != "wave_charge":
 		return false
 	return __martial(state, code) - __martial(state, foe) >= int(repo.bal("battle_wide_arc_martial")) \
-		or (state.regiments.has(code) and SpySystem.reported_near(repo, state, battle.at()))
+		or (state.force.regiments.has(code) and SpySystem.reported_near(repo, state, battle.at()))
 
 
 static func __martial(state: GameState, code: String) -> int:

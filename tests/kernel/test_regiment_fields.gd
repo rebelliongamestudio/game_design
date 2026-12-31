@@ -28,10 +28,10 @@ const OWNERS: Dictionary[String, String] = {
 ## How many writes from outside each field still has. It only falls: a write goes into a function of the owner's, and the
 ## last takes the line with it.
 const STILL_WRITTEN: Dictionary[String, int] = {
-	"burn_camp": 2, "carry_days": 1, "carry_order_id": 1, "dest_x_m": 11, "dest_y_m": 11, "facing_deg": 7,
-	"follow_foe": 1, "gait": 1, "hold_after": 5, "host": 3, "house_service": 2, "march": 44, "morale": 11, "order": 10,
-	"order_id": 5, "received_laws": 1, "stance_next": 1, "stance_order_id": 2, "supplies": 13, "tie": 1, "x_m": 12,
-	"y_m": 12,
+	"burn_camp": 2, "carry_days": 1, "carry_order_id": 1, "dest_x_m": 3, "dest_y_m": 3, "facing_deg": 1,
+	"follow_foe": 1, "hold_after": 3, "host": 3, "house_service": 2, "march": 18, "morale": 11, "order": 4,
+	"order_id": 5, "received_laws": 1, "stance_next": 1, "stance_order_id": 2, "supplies": 12, "tie": 1, "x_m": 3,
+	"y_m": 3,
 }
 
 ## The classes of the record's parts -> the field the part stands under.
@@ -147,7 +147,7 @@ func test_a_field_is_written_by_its_owner_alone() -> void:
 func test_the_scan_sees_each_way_to_write() -> void:
 	var gives: Array[String] = ["Regiment.edit_of", "Units.record_or_start", "Own.kept"]
 	for line: String in ["Regiment.edit_of(state, code).training = 1", "var e := Regiment.edit_of(state, code)\n\te.training += 1",
-			"var e: Regiment = state.foes[code]\n\te.training = 2", "(table[code] as Regiment).training -= 1", "state.regiments[code].training = 3",
+			"var e: Regiment = state.force.foes[code]\n\te.training = 2", "(table[code] as Regiment).training -= 1", "state.force.regiments[code].training = 3",
 			"var e := kept(code)\n\te.training = 1", "var e := Regiment.edit_of(state, at(code))\n\tvar f := e\n\tf.training = 1",
 			"entry.training = 1"]:
 		assert_eq(writes_in("static func f(entry: Regiment) -> void:\n\t%s\n" % line, "Own", gives), ["Own.f training"] as Array[String], line)

@@ -16,7 +16,7 @@ func before_each() -> void:
 	s.realm.treasury = 1000.0
 
 func _land() -> String:
-	var codes: Array = s.regiments.keys()
+	var codes: Array = s.force.regiments.keys()
 	codes.sort()
 	for c in codes:
 		if not Units.is_naval(repo, String(c)):
@@ -73,9 +73,9 @@ func test_refusals() -> void:
 func test_carry_rides_to_the_regiment_and_sets_the_load() -> void:
 	var code := _land()
 	actions.execute(ActionRequest.make("SUPPLY_CARRY_SET", {"regiment": code, "days": 30}), s)
-	assert_eq(ArmyStores.carry_of(repo, s.regiments[code]), 20, "not before he arrives")
+	assert_eq(ArmyStores.carry_of(repo, s.force.regiments[code]), 20, "not before he arrives")
 	_run_until_no_couriers()
-	assert_eq(ArmyStores.carry_of(repo, s.regiments[code]), 30)
+	assert_eq(ArmyStores.carry_of(repo, s.force.regiments[code]), 30)
 
 func test_a_unit_in_a_battle_takes_its_supply_load_without_a_courier() -> void:
 	var code := _land()
@@ -88,14 +88,14 @@ func test_a_unit_in_a_battle_takes_its_supply_load_without_a_courier() -> void:
 	assert_eq(actions.validate(req, s), Msg.ok())
 	var before := s.realm.treasury
 	actions.execute(req, s)
-	assert_eq(ArmyStores.carry_of(repo, s.regiments[code]), 30)
+	assert_eq(ArmyStores.carry_of(repo, s.force.regiments[code]), 30)
 	assert_true(s.post.couriers.is_empty())
 	assert_eq(before - s.realm.treasury, OrderCost.gold_of(repo, "SUPPLY_CARRY_SET"))
 
 func test_the_supply_order_of_a_unit_in_a_battle_starts_its_line_at_once() -> void:
 	var code := ""
 	var town := ""
-	var codes: Array = s.regiments.keys()
+	var codes: Array = s.force.regiments.keys()
 	codes.sort()
 	for candidate: String in codes:
 		var reg := Units.row(repo, candidate, s)

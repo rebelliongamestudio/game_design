@@ -66,8 +66,8 @@ func test_the_order_takes_the_gold_and_the_company_comes_on_its_day() -> void:
 	assert_eq(engine.resolve_day(s).status, "complete")
 	assert_true(s.force.army_roster.has(code))
 	assert_eq(ArmySystem.living_count(data, s, code), rule.men)
-	assert_eq(s.regiments[code].camp_town, data.kingdoms[data.resolve_realm("player_realm")].capital_burg)
-	assert_eq(s.regiments[code].training, rule.training)
+	assert_eq(s.force.regiments[code].camp_town, data.kingdoms[data.resolve_realm("player_realm")].capital_burg)
+	assert_eq(s.force.regiments[code].training, rule.training)
 	assert_true(HouseMen.is_kings(data, s, code), "it takes the king's orders")
 	assert_has(__letters(), "letter.title.company_came")
 
@@ -130,7 +130,7 @@ func test_a_company_whose_home_has_too_few_men_is_not_hired() -> void:
 func test_a_month_short_of_pay_brings_the_captains_warning_and_the_next_one_the_end() -> void:
 	var code := __come()
 	__month(0.0)
-	assert_eq(s.regiments[code].house_service.owed_months, 1)
+	assert_eq(s.force.regiments[code].house_service.owed_months, 1)
 	assert_has(__letters(), "letter.title.company_unpaid")
 	Companies.step_day(data, s)
 	assert_true(s.army.companies[FOOT]._lasts(), "it has the month to be paid in")
@@ -139,7 +139,7 @@ func test_a_month_short_of_pay_brings_the_captains_warning_and_the_next_one_the_
 	assert_false(s.army.companies[FOOT]._lasts())
 	assert_eq(s.army.companies[FOOT].left_why, CompanyService.UNPAID)
 	assert_eq(ArmySystem.living_count(data, s, code), 0)
-	assert_eq(s.regiments[code].house_service.owed, 0, "nothing is owed to one that has gone")
+	assert_eq(s.force.regiments[code].house_service.owed, 0, "nothing is owed to one that has gone")
 	assert_has(__letters(), "letter.title.company_left")
 	assert_eq(__letters().count("letter.title.company_unpaid"), 1)
 	s.realm.treasury = 10000.0
@@ -158,7 +158,7 @@ func test_the_captain_names_the_day_it_goes() -> void:
 		if month == 0:
 			var warning: Missive = s.post.missives.filter(func(m: Missive) -> bool: return m.title["key"] == "letter.title.company_unpaid")[0]
 			assert_eq((warning.facts[0] as Missive.Said).text["params"]["date"], Calendar.date(s.tick), "the end of the month that has begun")
-	assert_eq(s.regiments[code].house_service.owed_months, 2)
+	assert_eq(s.force.regiments[code].house_service.owed_months, 2)
 	Companies.step_day(data, s)
 	assert_eq(s.army.companies[FOOT].left_why, CompanyService.UNPAID, "gone the morning after it")
 
@@ -207,7 +207,7 @@ func test_it_marches_under_its_own_captain() -> void:
 
 func test_it_fights_with_no_noble_beside_it() -> void:
 	var code := __come()
-	var foe: String = s.foes.keys().filter(func(c: String) -> bool: return Units.can_fight(data, s, c)).front()
+	var foe: String = s.force.foes.keys().filter(func(c: String) -> bool: return Units.can_fight(data, s, c)).front()
 	var before := ArmySystem.fit_count(data, s, foe)
 	var there := Regiment.edit_of(s, foe)
 	ArmyGround.put(there, Units.at_m(data, s, code) + Vector2i(-6000, 8000))
@@ -238,7 +238,7 @@ func test_it_takes_no_recruits_and_is_nobodys_levy() -> void:
 	form.mode = form.REINFORCE
 	form.unit_code = code
 	form.arm = data.companies[FOOT].arm
-	form.assembly_town = s.regiments[code].camp_town
+	form.assembly_town = s.force.regiments[code].camp_town
 	form.source_province = data.province_of_burg(form.assembly_town)
 	form.source_population_field = "rural_population"
 	form.total = 10

@@ -81,7 +81,7 @@ static func _head(repo: DataRepository, state: GameState, kind: String, rest: St
 			if rest in FACTORS_GOODS:
 				return GoodsFactor.said(repo, state, rest.trim_suffix("_goods"), GoodsFactor.full_permille(repo))
 		"supply_line":
-			if not state.regiments.has(rest) \
+			if not state.force.regiments.has(rest) \
 					or Units.is_naval(repo, rest, state):
 				return ""  # a fleet has no supply line
 			var road := SupplyRoad.of(repo, state, rest)

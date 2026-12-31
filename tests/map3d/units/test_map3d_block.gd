@@ -47,7 +47,7 @@ func test_a_block_fills_from_its_front_and_each_rank_from_its_middle() -> void:
 func test_a_unit_s_own_men_walk_into_its_block() -> void:
 	var repo := SuiteData.open_country(Play.open_on_invasion(SuiteData.repo()))
 	var state := Scenario.contact(repo, 10)
-	var foe := String(state.foes.keys()[0])
+	var foe := String(state.force.foes.keys()[0])
 	var layer := _layer(repo, state, Units.at_m(repo, state, foe))
 	var piece := layer.built_piece(foe)
 	assert_false(piece.in_battle())
@@ -110,8 +110,8 @@ func test_two_blocks_forming_up_never_pass_through_each_other() -> void:
 	for apart_m: int in [2500, 3500, 4900]:  # a day's march brings two units this near when their battle begins
 		for aside_m: int in [-4000, 0, 4000]:
 			var state := Scenario.contact(repo, 10)
-			var foe := String(state.foes.keys()[0])
-			Regiment.edit_of(state, foe).x_m = state.foes[foe].x_m + apart_m - 1000
+			var foe := String(state.force.foes.keys()[0])
+			Regiment.edit_of(state, foe).x_m = state.force.foes[foe].x_m + apart_m - 1000
 			var layer := _layer(repo, state, Units.at_m(repo, state, foe))
 			assert_false(BattleContacts.discover_contacts(repo, state).is_empty())
 			for code: String in state.battle.battles[0].att.units + state.battle.battles[0].def.units:  # the day's steps to their lines

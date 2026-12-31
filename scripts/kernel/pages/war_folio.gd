@@ -68,7 +68,7 @@ static func brief(repo: DataRepository, state: GameState, code: String) -> Dicti
 		_row(Msg.make("war.folio.label.morale"), Msg.make("army.folio.morale", {"morale": st.morale, "band": ArmyStores.morale_band(repo, score)})),
 		_row(Msg.make("war.folio.label.supplies"), stores)]
 	rows.append_array(conduct_rows(repo, state, code))
-	if state.regiments.has(code):
+	if state.force.regiments.has(code):
 		var road := SupplyRoad.of(repo, state, code)
 		var broken: Variant = RoadCut.broken_words(repo, state, code)
 		if not Msg.is_blank(broken):
@@ -224,7 +224,7 @@ static func _supply(repo: DataRepository, state: GameState, code: String, reg: U
 			else Msg.make("war.folio.in_hand", {"supplies": WarRoom.group(supplies),
 			"n": mini(ArmyStores.days_in_hand(supplies, use), 999), "carry": ArmyStores.carry_of(repo, st)})),
 		_row(Msg.make("war.folio.label.eaten_today"), WarRoom.group(ArmyStores.day_bite(use, state.day)))]
-	if state.regiments.has(code):
+	if state.force.regiments.has(code):
 		var road := SupplyRoad.of(repo, state, code)
 		var refill: Variant = SupplyLines.refill_words(repo, state, code)
 		var text: Variant = Msg.make("war.folio.no_supply_point")
@@ -334,7 +334,7 @@ static func __standing_word(repo: DataRepository, state: GameState, code: String
 		return Msg.make("army.folio.besieging", {"town": besieged})
 	if ArmySeats.camped_by(repo, state, code) != "":
 		return order_word("camped")
-	var entry: Regiment = state.regiments.get(code)
+	var entry: Regiment = state.force.regiments.get(code)
 	if entry == null or CampSystem.standing(entry) == 0:
 		return order_word("afield")
 	return order_word(String(CAMP_WORDS[entry.camp_state.phase]))

@@ -115,7 +115,7 @@ func test_a_foes_army_card_shows_words_not_figures() -> void:
 	var code := String(ArmySystem.host_units(repo, null, repo.raid_hosts[0])[0])
 	var r: Unit = Units.row(repo, code, s)
 	var total := ArmySystem.headcount(repo, r)
-	assert_true(s.foes.has(code), "a spawned foe")
+	assert_true(s.force.foes.has(code), "a spawned foe")
 	assert_true(People.move(repo, s, code, "fit", "dead", 123, "fog_dead").is_ok())
 	assert_true(People.move(repo, s, code, "fit", "wounded", 321, "fog_wounded").is_ok())
 	var card := MapRegiments.army_card(repo, code, s)

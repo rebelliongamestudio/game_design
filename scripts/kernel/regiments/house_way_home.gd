@@ -2,7 +2,7 @@ class_name HouseWayHome
 extends RefCounted
 ## The way home of a house's regiment that an enemy shuts (docs/design/ECONOMY_SYSTEM.md §5.2).
 ## Stopped by an enemy on its march home, outside its house's land, it is cut off (`cut_off` on its
-## record in GameState.regiments, until it is home or no longer on its own, HouseLevies._on_its_own) and the king gets a
+## record in ForceData.regiments, until it is home or no longer on its own, HouseLevies._on_its_own) and the king gets a
 ## letter that day. From then on it goes round the enemies it meets (MarchClearance.clearance). Only
 ## one that stands at its home town keeps it out: it goes to the nearest town the realm holds and waits
 ## there, or where it stands if there is none, and sets out again when he is gone.
@@ -18,10 +18,10 @@ const STAY := Vector2i(-1, -1)
 static func _step_day(repo: DataRepository, state: GameState) -> void:
 	var ground: MarchGround = null   # made for the first regiment that asks
 	var told := {}
-	var codes: Array = state.regiments.keys()
+	var codes: Array = state.force.regiments.keys()
 	codes.sort()
 	for code: String in codes:
-		var entry: Regiment = state.regiments[code]
+		var entry: Regiment = state.force.regiments[code]
 		if entry.house_service.cut_off >= 0 and not HouseLevies._on_its_own(state, code):
 			entry = Regiment.edit_of(state, code)
 			entry.house_service.unset("cut_off")   # the king leads it now: it halts before an enemy again
@@ -56,7 +56,7 @@ static func _goal_m(repo: DataRepository, state: GameState, code: String, ground
 	if not __shut(repo, state, code, home, ground):
 		return home
 	var town := __refuge(repo, state, code, ground)
-	var standing := (state.regiments[code] as Regiment).order != ArmySystem.ORDER_MARCH
+	var standing := (state.force.regiments[code] as Regiment).order != ArmySystem.ORDER_MARCH
 	if town == "" or (standing and __stands_at(repo, state, code, town)):
 		return STAY
 	return MapManors.town_point_m(repo, town)

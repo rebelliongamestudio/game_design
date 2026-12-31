@@ -213,7 +213,7 @@ func __learn_of_a_town(nth: int) -> bool:
 		return false
 	var at := MapCoords.metres_to_pack(__repo, MapManors.town_point_m(__repo, __town))
 	for waited in SPY_DAYS:
-		if ArmyTasks._known_town(__repo, __state(), __town):
+		if ArmyTasks.known_town(__repo, __state(), __town):
 			__out["learnt"] = waited
 			return true
 		if not __state().post.couriers.any(func(rider: Courier) -> bool: return rider.kind == CourierKind.SPY):
@@ -268,7 +268,7 @@ func __march_and_sit(plan: String, cut: int) -> void:
 ## The strongest of the king's own regiments that can march, by their power in attack; `guns`: those with guns first.
 func __strongest(most: int, guns: bool) -> Array:
 	var state := __state()
-	var free := state.regiments.keys().filter(func(code: String) -> bool:
+	var free := state.force.regiments.keys().filter(func(code: String) -> bool:
 		return HouseMen.is_kings(__repo, state, code) and Regiment.militia_town_of(state, code) == "" \
 			and not Units.is_naval(__repo, code, state) and Units.can_fight(__repo, state, code) and Battle.of(state, code) == null)
 	var ranked := free.map(func(code: String) -> Array: return [-SiegeTactics._fit_guns(__repo, state, code) if guns else 0, -ArmyPower.power(__repo, state, code, "attack"), code])
@@ -293,7 +293,7 @@ func __feed() -> void:
 	var state := __state()
 	if __arg("--feed", "all") == "all":
 		for code: String in __codes:
-			if not state.regiments.has(code) or __food_days(code) >= LOW_DAYS:
+			if not state.force.regiments.has(code) or __food_days(code) >= LOW_DAYS:
 				continue
 			var news := Missive.SupplyNews.new()
 			news.about.assign(["low@" + code])
@@ -455,7 +455,7 @@ func __look_for_relief() -> void:
 func __count_food() -> void:
 	var state := __state()
 	for code: String in __codes:
-		if state.regiments.has(code) and SupplyLines.state_of(state, code) == SupplyLines.CUT:
+		if state.force.regiments.has(code) and SupplyLines.state_of(state, code) == SupplyLines.CUT:
 			var who := __who_cuts(SupplyLines.cut_point(__repo, state, SupplyLines.road_px(__repo, state, code, SupplyLines.town_of(state, code))))
 			__out["cut_by"][who] = int(__out["cut_by"].get(who, 0)) + 1
 	var unfed := 0
@@ -530,20 +530,20 @@ func __who_cuts(cut: Dictionary) -> String:
 
 
 func __food_days(code: String) -> int:
-	return ArmyStores.days_in_hand(__state().regiments[code].supplies, ArmyStores.supply_use(__repo, Units.row(__repo, code, __state()), __state()))
+	return ArmyStores.days_in_hand(__state().force.regiments[code].supplies, ArmyStores.supply_use(__repo, Units.row(__repo, code, __state()), __state()))
 
 
 func __living() -> int:
 	return __codes.reduce(func(sum: int, code: String) -> int:
-		return sum + (MilitaryRoster.living(__state(), code) if __state().regiments.has(code) else 0), 0)
+		return sum + (MilitaryRoster.living(__state(), code) if __state().force.regiments.has(code) else 0), 0)
 
 
 func __trace() -> void:
 	var state := __state()
 	var rec := SiegeOrders.of(__repo, state, __town)
-	var lines := ", ".join(__codes.filter(func(code: String) -> bool: return state.regiments.has(code)).map(func(code: String) -> String:
-		var far := Vector2(state.regiments[code].at() - MapManors.town_point_m(__repo, __town)).length()
-		return "%s %d km food %d %s" % [state.regiments[code].order, roundi(far / 1000.0), __food_days(code), SupplyLines.state_of(state, code)]))
+	var lines := ", ".join(__codes.filter(func(code: String) -> bool: return state.force.regiments.has(code)).map(func(code: String) -> String:
+		var far := Vector2(state.force.regiments[code].at() - MapManors.town_point_m(__repo, __town)).length()
+		return "%s %d km food %d %s" % [state.force.regiments[code].order, roundi(far / 1000.0), __food_days(code), SupplyLines.state_of(state, code)]))
 	if SiegeOrders.of(__repo, state, __town) == null:
 		print("  day %d on the road, %d men, %s" % [state.absolute_day(), __living(), lines])
 		return

@@ -12,7 +12,7 @@ const Play := preload("res://tests/invasion_play.gd")
 func _field(ours: int, theirs: int) -> Dictionary:
 	var repo := SuiteData.with_standoff(SuiteData.loaded())
 	var state := Scenario.contact(repo, 10)
-	var foe := String(state.foes.keys()[0])
+	var foe := String(state.force.foes.keys()[0])
 	var own := String(Play.land_regiments(repo, 400)[0])
 	Drawn.set_arm(repo, state, own, "infantry", ours)
 	Drawn.set_arm(repo, state, foe, "infantry", theirs)
@@ -194,7 +194,7 @@ func test_foot_that_joins_guns_which_have_chosen_is_not_asked() -> void:
 		Drawn.next_day(f)
 	var asked := BattleTacticChoice.offer(f.repo, f.state, Drawn.ID)
 	assert_eq(BattleTacticChoice.choose(f.repo, f.state, asked.decision["token"], SmallForce._HARRY).status, "accepted")
-	var late: String = f.state.regiments.keys().filter(func(code: String) -> bool:
+	var late: String = f.state.force.regiments.keys().filter(func(code: String) -> bool:
 		return code != f.att[0] and BattleTacticUse.arm_of(f.repo, f.state, code) == BattleTactics._FOOT)[0]
 	f.battle.att.units.append(late)
 	assert_eq(BattleTacticChoice.offer(f.repo, f.state, Drawn.ID).status, Progress.NONE, "never asked again")

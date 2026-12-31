@@ -65,7 +65,7 @@ func params_of(code: String, state: GameState) -> Dictionary:
 	match code:
 		"SUPPLY_POINT_CLEAR", CampOrders.PITCH: return {"regiment": unit}
 		CampOrders.STRIKE, CampOrders.DRILL:
-			var encamped := state.regiments.keys().filter(func(c: String) -> bool: return CampSystem.lives_in(state.regiments[c]))
+			var encamped := state.force.regiments.keys().filter(func(c: String) -> bool: return CampSystem.lives_in(state.force.regiments[c]))
 			return {"regiment": of(encamped, unit)}
 		"ARMY_MARCH":
 			var camps := EnemyFood.known_camps(repo, state)
@@ -83,7 +83,7 @@ func params_of(code: String, state: GameState) -> Dictionary:
 			var task := {"request_id": id, "unit_codes": [unit], "kind": of(repo.task_kinds.keys()), "center_x_m": at.x,
 				"center_y_m": at.y, "radius_m": rng.randi_range(1000, int(repo.bal("task_max_radius_m")))}
 			if chance(0.5): task["unit_codes"].append(__unit(state))
-			if chance(0.5): task["known_target_id"] = of(state.foes.keys() + repo.burgs.keys())
+			if chance(0.5): task["known_target_id"] = of(state.force.foes.keys() + repo.burgs.keys())
 			if task["kind"] == "siege" and chance(0.8):   # few of all the towns can be besieged
 				task["known_target_id"] = of(repo.burgs.keys().filter(func(t: String) -> bool: return ArmySieges.can_besiege(repo, state, realm, t)))
 			return task
@@ -100,7 +100,7 @@ func params_of(code: String, state: GameState) -> Dictionary:
 		"BATTLE_ORDER":
 			return {"request_id": id, "regiment": unit, "battle_id": battle, "kind": of(["attack", "hold", "retreat", "surrender", "charge", "pursue"])}
 		"BATTLE_TASK":
-			var fight := {"request_id": id, "regiment": unit, "battle_id": battle, "target_unit": of(state.foes.keys()) if chance(0.7) else "",
+			var fight := {"request_id": id, "regiment": unit, "battle_id": battle, "target_unit": of(state.force.foes.keys()) if chance(0.7) else "",
 				"task": of(["attack", "charge", "hold", "retreat", "pursue", "flank", "hunt_commander", "screen", "guard"])}
 			if fight["task"] == "pursue": fight["max_route_m"] = rng.randi_range(500, 20000)
 			return fight
@@ -190,7 +190,7 @@ func __unit(state: GameState) -> String:
 		var fighting: Array = (battle.att.units + battle.def.units).filter(func(c: String) -> bool: return ArmySystem.realm_of(repo, c, state) == realm)
 		if not fighting.is_empty():
 			return of(fighting)
-	return of(state.regiments.keys().filter(func(c: String) -> bool: return ArmySystem.realm_of(repo, c, state) == realm))
+	return of(state.force.regiments.keys().filter(func(c: String) -> bool: return ArmySystem.realm_of(repo, c, state) == realm))
 
 
 func __battle_of(state: GameState, unit: String) -> int:
@@ -202,12 +202,12 @@ func __battle_of(state: GameState, unit: String) -> int:
 
 ## Whole metres: near a foe, at a town, or somewhere round a unit.
 func __place(state: GameState) -> Vector2i:
-	if chance(0.5) and not state.foes.is_empty():
-		return Units.at_m(repo, state, of(state.foes.keys())) + __off(3000)
+	if chance(0.5) and not state.force.foes.is_empty():
+		return Units.at_m(repo, state, of(state.force.foes.keys())) + __off(3000)
 	if chance(0.6):
 		var town := repo.burgs[of(repo.burgs.keys())]
 		return MapCoords.pack_to_metres(repo, town.at)
-	return Units.at_m(repo, state, of(state.regiments.keys())) + __off(60000)
+	return Units.at_m(repo, state, of(state.force.regiments.keys())) + __off(60000)
 
 
 func __off(most: int) -> Vector2i:

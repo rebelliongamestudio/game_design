@@ -73,7 +73,7 @@ static func _days_for(repo: DataRepository, kind: String, need: int) -> int:
 ## Whether an order to `code` takes no courier: it is a unit of the crown's in a battle, and every order
 ## of a battle is the player's, at once.
 static func needs_none(state: GameState, code: String) -> bool:
-	return state.regiments.has(code) and Battle.of(state, code) != null
+	return state.force.regiments.has(code) and Battle.of(state, code) != null
 
 
 ## Send a courier of `kind` with `order` for regiment `code` — or hand it to
@@ -87,7 +87,7 @@ static func dispatch(repo: DataRepository, state: GameState, kind: String, code:
 
 ## A courier for regiment `code` whose road ends at `to_px` — the regiment
 ## itself (dispatch), or its supply TOWN (`order.to_town`): such a courier is
-## never re-aimed at the column. Null for a foe's code (GameState.foes): callers must validate first.
+## never re-aimed at the column. Null for a foe's code (ForceData.foes): callers must validate first.
 static func dispatch_to(repo: DataRepository, state: GameState, kind: String, code: String,
 		order: CourierOrder, to_px: Vector2) -> Courier:
 	if Units.is_foe(state, code):
@@ -163,7 +163,7 @@ static func joinable(state: GameState, kind: String, code: String, order: Courie
 ## The number of the newest order `code` has had, of any sort; 0 for none.
 static func __newest_order(state: GameState, code: String) -> int:
 	var newest := 0
-	var entry: Regiment = state.regiments.get(code)
+	var entry: Regiment = state.force.regiments.get(code)
 	if entry != null:
 		newest = maxi(entry.order_id, maxi(entry.stance_order_id, entry.carry_order_id))
 	var supply := SupplyLines.line(state, code)
@@ -435,7 +435,7 @@ static func __ride_for(c: Courier) -> CourierRide:
 static func pending_for(state: GameState, code: String) -> Courier:
 	if state == null:
 		return null
-	var entry: Regiment = state.regiments.get(code)
+	var entry: Regiment = state.force.regiments.get(code)
 	var applied_id := entry.order_given() if entry != null else 0
 	var best: Courier = null
 	for c in state.post.couriers:

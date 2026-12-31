@@ -150,8 +150,8 @@ func test_a_unit_pays_the_mark_of_its_own_value() -> void:
 		base[code] = ArmyStores.morale_mark(repo, score, ArmySeats.seated_in(repo, s, code) != "")
 		st.morale = int(base[code])
 	ArmySystem.settle_month(repo, s)
-	assert_eq(int(s.regiments[a].morale), mini(int(base[a]) + 2, 100), "A heads for its mark + 2")
-	assert_eq(int(s.regiments[b].morale), int(base[b]), "B holds its mark")
+	assert_eq(int(s.force.regiments[a].morale), mini(int(base[a]) + 2, 100), "A heads for its mark + 2")
+	assert_eq(int(s.force.regiments[b].morale), int(base[b]), "B holds its mark")
 
 
 func test_a_fresh_host_carries_no_law_mark() -> void:
@@ -289,7 +289,7 @@ func test_a_year_of_a_law_is_visible_against_the_drift() -> void:
 	# the first months, and its battle waits for the player's acknowledgement.
 	for x: GameState in [s, off]:
 		SuiteData.clear_hosts(x)
-		x.foes.clear()
+		x.force.foes.clear()
 	LawDecrees.impose(repo, s, "protect_church", "on")
 	assert_eq(LawEffects.army_share_permille(repo, s, "protect_church", "on"), 1000, "imposed: everyone")
 	assert_eq(LawEffects.army_share_permille(repo, off, "protect_church", "on"), 0, "the default is off")
@@ -455,7 +455,7 @@ func test_reconcile_drops_a_gone_units_entry_and_gives_none_to_a_foreign_one() -
 		for reg: Unit in Units.regiments_of(repo, k, s):
 			if not reg.is_naval:
 				foreign = reg.regiment_code
-				s.regiments[foreign] = ArmySystem.starting_state(repo, reg)
+				s.force.put_regiment(foreign, ArmySystem.starting_state(repo, reg))
 				break
 	assert_ne(foreign, "", "another kingdom has a land column")
 	var empty := ""

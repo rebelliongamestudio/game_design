@@ -80,7 +80,7 @@ func test_a_write_deep_in_the_state_from_outside_breaks_the_seal() -> void:
 	k.post(&"advance_day")   # sealed after a day, when the seal has read only what the day wrote
 	k.step()
 	assert_false(k.seal_broken())
-	var regiment: Regiment = k.state.regiments.values()[-1]
+	var regiment: Regiment = k.state.force.regiments.values()[-1]
 	var cohort: MilitaryCohort = k.state.force.military_cohorts.values()[-1]
 	var unit: Unit = k.state.force.army_roster.values().filter(func(u: Unit) -> bool: return not u.source_parts.is_empty())[-1]
 	for write: Array in [[cohort, "dead"], [unit.source_parts[-1], "equipment_count"], [regiment.march, "waited"]]:

@@ -316,5 +316,5 @@ static func __kept_row(repo: DataRepository, state: GameState, code: String) -> 
 		var start := Units.record_or_start(repo, state, code)
 		if start == null:
 			return null
-		state.regiments[code] = start
+		state.force.put_regiment(code, start)
 	return Regiment.edit_of(state, code)

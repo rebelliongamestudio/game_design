@@ -17,7 +17,7 @@ static func days_of(repo: DataRepository, state: GameState, host: String) -> int
 	var supplies := 0
 	var use := 0
 	for code: String in ArmySystem.live_regiments(repo, state, host):
-		supplies += state.foes[code].supplies
+		supplies += state.force.foes[code].supplies
 		use += ArmyStores.supply_use(repo, Units.row(repo, code, state), state)
 	return ArmyStores.days_in_hand(supplies, use)
 
@@ -39,7 +39,7 @@ static func _settle_day(repo: DataRepository, state: GameState, host: String, fe
 		at_home = false
 		if fed.has(code):
 			continue
-		var column: Regiment = state.foes[code]
+		var column: Regiment = state.force.foes[code]
 		var loss := ArmyStores.hunger_loss(repo, column.supplies, ArmyStores.supply_use(repo, Units.row(repo, code, state), state))
 		if loss > 0:
 			Regiment.edit_of(state, code).morale = maxi(0, column.morale - loss)

@@ -39,8 +39,8 @@ func test_summoned_and_kept_the_houses_go_home_unpaid() -> void:
 		_month(k)
 		var s := k.state
 		var owed_months := 0
-		for code: String in s.regiments:
-			owed_months = maxi(owed_months, s.regiments[code].house_service.owed_months)
+		for code: String in s.force.regiments:
+			owed_months = maxi(owed_months, s.force.regiments[code].house_service.owed_months)
 		if behind < 0 and owed_months >= 1:
 			behind = month
 		if left < 0 and s.post.missives.any(func(m: Missive) -> bool: return m.kind == "left_unpaid"):
@@ -146,8 +146,8 @@ func _all_come(s: GameState) -> bool:
 		var summons := s.realm.houses[family].summons
 		if summons != null and not summons.is_answered():
 			return false
-	for code: String in s.regiments:
-		var entry: Regiment = s.regiments[code]
+	for code: String in s.force.regiments:
+		var entry: Regiment = s.force.regiments[code]
 		if entry.house_service.service != null and int(entry.house_service.service.from_day) > s.absolute_day():
 			return false
 	return true
@@ -168,7 +168,7 @@ func _kings_share(s: GameState) -> Vector2i:
 
 ## The regiments serving now.
 func _serving(s: GameState) -> int:
-	return s.regiments.values().filter(func(e: Regiment) -> bool: return e.house_service.service != null).size()
+	return s.force.regiments.values().filter(func(e: Regiment) -> bool: return e.house_service.service != null).size()
 
 
 ## One month of days; the month's beat is left unanswered, as nobody is at the

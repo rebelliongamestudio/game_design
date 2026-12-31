@@ -16,7 +16,7 @@ func _fixture() -> Dictionary:
 	var state := SuiteData.campaign(repo, 9477)
 	state.day = 10
 	SuiteData.clear_hosts(state)
-	var codes := state.regiments.keys()
+	var codes := state.force.regiments.keys()
 	codes.sort()
 	var a := ""
 	for code: String in codes:
@@ -24,7 +24,7 @@ func _fixture() -> Dictionary:
 			a = code
 			break
 	assert_ne(a, "")
-	var enemy := String(state.foes.keys()[0])
+	var enemy := String(state.force.foes.keys()[0])
 	Play.place(repo, state, a, BASE, ArmySystem.ORDER_STANDBY)
 	Play.place(repo, state, enemy, BASE + Vector2i(AHEAD_M, 0), ArmySystem.ORDER_STANDBY)
 	for code: String in [a, enemy]:
@@ -144,7 +144,7 @@ func test_contact_made_is_kept_by_a_second_order_and_after_the_battle() -> void:
 	Regiment.edit_of(f.state, f.def[0]).y_m += 1000
 	f.state.day += 1
 	BattleTaskSystem.track_day(f.repo, f.state)
-	assert_ne(f.state.regiments[flanker].order, ArmySystem.ORDER_MARCH)
+	assert_ne(f.state.force.regiments[flanker].order, ArmySystem.ORDER_MARCH)
 
 
 func test_hand_derived_route_chooses_reachable_side_and_rejects_severed_ground() -> void:
@@ -178,8 +178,8 @@ func test_unseen_position_and_facing_cannot_change_known_route_or_search() -> vo
 	var first := BattleTaskSystem._current(f.state, f.a).clone() as UnitTask
 	assert_eq(first.flank.known.facing_deg, 180)
 	assert_eq(first.flank.known.radius_m, 1500, "half a block")
-	assert_eq(int(f.state.regiments[f.a].dest_x_m), BASE.x)
-	assert_eq(int(f.state.regiments[f.a].dest_y_m), BASE.y - SIDE_M)
+	assert_eq(int(f.state.force.regiments[f.a].dest_x_m), BASE.x)
+	assert_eq(int(f.state.force.regiments[f.a].dest_y_m), BASE.y - SIDE_M)
 	assert_eq(first.flank.path_m.back(), [BASE.x + AHEAD_M, BASE.y - SIDE_M])
 	Regiment.edit_of(f.state, f.enemy).x_m = BASE.x + 50000
 	Regiment.edit_of(f.state, f.enemy).facing_deg = 0
@@ -190,7 +190,7 @@ func test_unseen_position_and_facing_cannot_change_known_route_or_search() -> vo
 	BattleTaskSystem.track_day(f.repo, f.state)
 	BattleTaskSystem.track_day(f.repo, restored)
 	assert_eq(BattleTaskSystem._current(f.state, f.a).to_dict(), BattleTaskSystem._current(restored, f.a).to_dict())
-	assert_eq(f.state.regiments[f.a].to_dict(), restored.regiments[f.a].to_dict())
+	assert_eq(f.state.force.regiments[f.a].to_dict(), restored.force.regiments[f.a].to_dict())
 	assert_eq(BattleTaskSystem._current(f.state, f.a).flank.known.to_dict(), first.flank.known.to_dict())
 	var task := BattleTaskSystem._current(f.state, f.a)
 	var last: Array = task.flank.path_m.back()
@@ -267,7 +267,7 @@ func test_a_target_with_only_wounded_ends_the_flank() -> void:
 	BattleTaskSystem.track_day(f.repo, f.state)
 	assert_eq(BattleTaskSystem._current(f.state, f.a).status, "completed")
 	assert_eq(Units.at_m(f.repo, f.state, f.a), BASE)
-	assert_ne(f.state.regiments[f.a].order, ArmySystem.ORDER_MARCH)
+	assert_ne(f.state.force.regiments[f.a].order, ArmySystem.ORDER_MARCH)
 
 
 func test_visible_moving_column_facing_comes_from_observed_displacement() -> void:
@@ -305,10 +305,10 @@ func test_field_side_route_uses_saved_substep_budget_and_json_continuity() -> vo
 	Regiment.edit_of(f.state, f.a).unset("camp_state")
 	Regiment.edit_of(f.state, f.a).march.unset("departure")
 	BattleTaskSystem.track_day(f.repo, f.state)
-	assert_eq(int(f.state.regiments[f.a].dest_x_m), BASE.x)
-	assert_eq(int(f.state.regiments[f.a].dest_y_m), BASE.y - SIDE_M)
+	assert_eq(int(f.state.force.regiments[f.a].dest_x_m), BASE.x)
+	assert_eq(int(f.state.force.regiments[f.a].dest_y_m), BASE.y - SIDE_M)
 	f.state.day_resolution = DayResolution.begin(f.state.day, false, f.state.absolute_day(), 4)
-	f.state.day_resolution.march_entries[f.a] = DayColumn.of_unit(f.state.regiments[f.a], 80)
+	f.state.day_resolution.march_entries[f.a] = DayColumn.of_unit(f.state.force.regiments[f.a], 80)
 	ArmyMarch._march_day_saved(f.repo, f.state, 4, 0, f.state.day_resolution.march_entries)
 	assert_eq(Units.at_m(f.repo, f.state, f.a), BASE + Vector2i(0, -20), "80 / 4 = 20 m, across the front first")
 	var restored := SuiteData.reloaded(f.state)

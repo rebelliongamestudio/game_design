@@ -8,7 +8,7 @@ var code: String
 func before_each() -> void:
 	repo = SuiteData.flat_ground(SuiteData.repo())
 	state = SuiteData.campaign(repo, 7)
-	var codes := state.regiments.keys()
+	var codes := state.force.regiments.keys()
 	codes.sort()
 	for candidate: String in codes:
 		if not ArmyRoute.is_naval(repo, state, candidate):

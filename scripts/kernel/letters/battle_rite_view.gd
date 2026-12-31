@@ -58,7 +58,7 @@ static func show(repo: DataRepository, state: GameState, battle: Battle) -> Batt
 	out.key = "rite:%d" % battle.id
 	out.kind = rites.king.kind
 	var line: Array = battle.side(crown).units
-	out.line_codes.assign(line.filter(func(code: String) -> bool: return state.regiments.has(code)))
+	out.line_codes.assign(line.filter(func(code: String) -> bool: return state.force.regiments.has(code)))
 	var leader := BattleEnvoys.speaker(repo, state, battle, crown)
 	var from := BattleParley.unit_of(state, battle, crown, leader)
 	out.lead_code = from if from != "" else String(line[0])

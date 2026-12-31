@@ -10,7 +10,7 @@ const Play := preload("res://tests/invasion_play.gd")
 ## "" when every camped land unit holds army_supply_low_days and the pools are
 ## the towns', else what is wrong.
 func _check(repo: DataRepository, s: GameState, low: int) -> String:
-	var codes: Array = s.regiments.keys()
+	var codes: Array = s.force.regiments.keys()
 	codes.sort()
 	for c in codes:
 		var reg := Units.row(repo, String(c), s)
@@ -21,7 +21,7 @@ func _check(repo: DataRepository, s: GameState, low: int) -> String:
 		# by its town
 		if ArmySeats.camped_by(repo, s, String(c)) == "":
 			continue
-		var days := ArmyStores.days_in_hand(int(s.regiments[c].supplies), ArmyStores.supply_use(repo, reg, s))
+		var days := ArmyStores.days_in_hand(int(s.force.regiments[c].supplies), ArmyStores.supply_use(repo, reg, s))
 		if days < low:
 			return "%s has %d days on tick %d day %d" % [c, days, s.tick, s.day]
 	for pool: String in TownStores.METRIC:

@@ -5,10 +5,10 @@ const Drawn := preload("res://tests/fixtures/battle_drawn_up.gd")
 func _fixture() -> Dictionary:
 	var repo := SuiteData.repo()
 	var state := SuiteData.campaign(repo, 4301)
-	var codes := state.regiments.keys()
+	var codes := state.force.regiments.keys()
 	codes.sort()
 	var code := String(codes[0])
-	var foe := String(state.foes.keys()[0])
+	var foe := String(state.force.foes.keys()[0])
 	var battle := Battle.from_dict({"id": 430, "att": {"units": [code]}, "def": {"units": [foe]}, "rounds": 1,
 		"place_x_m": 0, "place_y_m": 0})
 	Battle.take_off(state, Battle.ids(state))
@@ -59,7 +59,7 @@ func test_event_is_saved_and_reward_is_once() -> void:
 	assert_eq(restored.rng.to_dict(), rng, "JSON replay consumes no additional opportunity draw")
 	var result: BattleEvents.Reply = BattleEvents.choose(f.repo, restored, event.token, "rally")
 	assert_eq(result.status, "accepted")
-	assert_eq(restored.regiments[f.code].morale, 43)
+	assert_eq(restored.force.regiments[f.code].morale, 43)
 	assert_eq(int(restored.realm.treasury), 93)
 	assert_eq(BattleEvents.choose(f.repo, restored, event.token, "rally").status, "duplicate")
 	assert_eq(int(restored.realm.treasury), 93)
@@ -106,7 +106,7 @@ func test_reward_respects_reservations_and_reports_actual_clamp() -> void:
 	Regiment.edit_of(f.state, f.code).morale = 96
 	var result := BattleEvents.choose(f.repo, f.state, event.token, "rally")
 	assert_eq(result.status, "accepted")
-	assert_eq(f.state.regiments[f.code].morale, 100)
+	assert_eq(f.state.force.regiments[f.code].morale, 100)
 	assert_eq(int(result.receipt.effects[1].delta), 4)
 
 func test_the_nobles_who_ask_to_charge_are_horse_in_their_line() -> void:
@@ -153,7 +153,7 @@ func test_bold_commander_obeys_law_and_hidden_enemy_changes_are_inert() -> void:
 	assert_eq(BattleEvents.commander_choice(f.repo, f.state, event), "organize")
 	battle.talk.parley = null
 	var chosen := BattleEvents.commander_choice(f.repo, f.state, event)
-	for foe: Regiment in f.state.foes.values():
+	for foe: Regiment in f.state.force.foes.values():
 		foe.morale = 0
 		foe.supplies = 0
 		foe.x_m = 99999999
@@ -204,7 +204,7 @@ func test_nobody_reinforces_on_the_day_of_contact() -> void:
 	_only(f, "ev_33")
 	f.battle.start_day = f.state.absolute_day()
 	f.battle.rounds = 0
-	var others: Array = f.state.regiments.keys().filter(func(code: String) -> bool:
+	var others: Array = f.state.force.regiments.keys().filter(func(code: String) -> bool:
 		return code != f.code and ArmySystem.fit_count(f.repo, f.state, code) > 0)
 	assert_true(BattleContacts._join(f.repo, f.state, 430, others[0], "att"))
 	assert_eq(BattleEvents.offer(f.repo, f.state, 430).status, "none")
@@ -221,7 +221,7 @@ func test_a_joiner_kept_in_reserve_holds_until_it_is_committed() -> void:
 	SuiteData.open_country(f.repo) # The one who joins needs a way to the battle, which the pack's shore may bar.
 	_only(f, "ev_33")
 	var other := ""
-	for code: String in f.state.regiments:
+	for code: String in f.state.force.regiments:
 		if code != f.code and ArmySystem.fit_count(f.repo, f.state, code) > 0:
 			other = code
 			break
@@ -277,7 +277,7 @@ func test_wounded_delay_uses_real_march_gate() -> void:
 	assert_false(CampSystem.can_march(f.state, f.code, f.state.absolute_day()))
 	assert_false(CampSystem.can_march(f.state, f.code, f.state.absolute_day() + 1))
 	assert_true(CampSystem.can_march(f.state, f.code, f.state.absolute_day() + 2))
-	assert_eq(f.state.regiments[f.code].morale, 33)
+	assert_eq(f.state.force.regiments[f.code].morale, 33)
 
 func test_abandoned_food_has_single_source_and_collection_conserves_it() -> void:
 	var f := _fixture()
@@ -302,13 +302,13 @@ func test_abandoned_food_has_single_source_and_collection_conserves_it() -> void
 	var event: Dictionary = BattleEvents.offer(f.repo, f.state, 430).decision
 	assert_eq(event.food_source, key)
 	assert_eq(BattleEvents.choose(f.repo, f.state, event.token, "collect").status, "accepted")
-	assert_eq(f.state.regiments[f.code].supplies, capacity)
+	assert_eq(f.state.force.regiments[f.code].supplies, capacity)
 	assert_eq(int(caches[key].amount), 5)
 	assert_eq(source.supplies, 75)
-	assert_eq(source.supplies + int(caches[key].amount) + f.state.regiments[f.code].supplies, capacity + 80)
+	assert_eq(source.supplies + int(caches[key].amount) + f.state.force.regiments[f.code].supplies, capacity + 80)
 	var restored := SuiteData.reloaded(f.state)
 	assert_eq(BattleEvents.choose(f.repo, restored, event.token, "collect").status, "duplicate")
-	assert_eq(restored.regiments[f.code].supplies, capacity)
+	assert_eq(restored.force.regiments[f.code].supplies, capacity)
 	f.state.day += 6
 	f.battle.rounds = 7
 	var later: Dictionary = BattleEvents.offer(f.repo, f.state, 430).decision
@@ -467,7 +467,7 @@ func test_missing_or_captured_target_has_contextual_zero_cost_report_fallback() 
 		f.state.day_resolution = _fighting_day(f.state)
 		f.state.day_resolution.pending_decision = event
 		match change:
-			"removed": f.state.regiments.erase(f.code)
+			"removed": f.state.force.regiments.erase(f.code)
 			"captured": Regiment.edit_of(f.state, f.code).tie.captured = true
 			"battle_ended": Battle.take_off(f.state, Battle.ids(f.state))
 		var options := BattleEvents.choices_for(f.repo, f.state, BattleEvent.find(f.state, event.token))
@@ -514,14 +514,14 @@ func test_destroy_abandoned_food_respects_authored_amount_cap() -> void:
 	f.battle.flight.abandoned_supplies = {"cache": {"unit": f.battle.def.units[0], "side": "def", "x_m": 0, "y_m": 0, "amount": 250, "reason": "The departing column abandoned its stores."}}
 	Regiment.edit_of(f.state, f.code).x_m = 0
 	Regiment.edit_of(f.state, f.code).y_m = 0
-	var supplies: int = f.state.regiments[f.code].supplies
+	var supplies: int = f.state.force.regiments[f.code].supplies
 	var event: Dictionary = BattleEvents.offer(f.repo, f.state, 430).decision
 	var result := BattleEvents.choose(f.repo, f.state, event.token, "destroy")
 	assert_eq(result.status, "accepted")
 	assert_eq(int(f.battle.flight.abandoned_supplies.cache.amount), 150, "250 cache - 100 authored destruction cap")
 	assert_eq(int(result.receipt.effects[0].destroyed), 100)
 	assert_eq(int(result.receipt.effects[0].cache_delta), -100)
-	assert_eq(f.state.regiments[f.code].supplies, supplies, "Destruction credits no food")
+	assert_eq(f.state.force.regiments[f.code].supplies, supplies, "Destruction credits no food")
 	assert_eq(BattleEvents.choose(f.repo, f.state, event.token, "destroy").status, "duplicate")
 	assert_eq(int(f.battle.flight.abandoned_supplies.cache.amount), 150)
 
@@ -546,7 +546,7 @@ func test_noble_charge_cannot_resume_a_routed_line_and_fallback_preserves_retrea
 	assert_eq(BattleEvents.commander_choice(f.repo, f.state, BattleEvent.find(f.state, event.token)), "organize")
 	assert_eq(BattleEvents.choose(f.repo, f.state, event.token, "organize").status, "accepted")
 	assert_eq(BattleOrders.kind(f.battle, "att"), "retreat")
-	assert_true(f.state.regiments[f.code].tie.battle_retreat)
+	assert_true(f.state.force.regiments[f.code].tie.battle_retreat)
 
 
 ## A save may say under `evidence` whom an event is about: read into the event's own keys.

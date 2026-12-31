@@ -893,7 +893,7 @@ func _ready() -> void:
 		session.fixture(func(s: GameState) -> void:
 			s.realm.treasury = float(_purses[0])
 			s.realm.lord_gold = float(_purses[1])
-			for code: String in s.regiments if _purses.size() > 2 else {}:
+			for code: String in s.force.regiments if _purses.size() > 2 else {}:
 				Regiment.edit_of(s, code).house_service.owed = int(_purses[2]))
 	if _score != "" or _learnt != "":
 		session.fixture(func(s: GameState) -> void:
@@ -1051,7 +1051,7 @@ func _march3d_step(o: int) -> void:
 		if _battle_men.size() == 2:   # so many men in the army sent, so many of the enemy known 5 km from it
 			var own := mv.selected_army()
 			session.fixture(func(st: GameState) -> void:
-				var foe := String(st.foes.keys()[0])
+				var foe := String(st.force.foes.keys()[0])
 				Drawn.set_arm(session.kernel.data, st, own, "infantry", int(_battle_men[0]))
 				Sighting._record(st, foe, Sighting._make(Sighting.KIND_UNIT, foe, Units.at_m(session.kernel.data, st, own) + Vector2i(5000, 0),
 					st.absolute_day(), Sighting.SPY, int(_battle_men[1]))))
@@ -1555,9 +1555,9 @@ func _process(delta: float) -> void:
 			and _root.current_screen.map3d_view() != null:
 		_march3d_step(_frames - _march_at)
 	if _root != null and _refused != "" and _frames == 8:
-		var code: String = session.kernel.state.regiments.keys().filter(func(c: String) -> bool:
+		var code: String = session.kernel.state.force.regiments.keys().filter(func(c: String) -> bool:
 			return HouseMen.is_kings(session.kernel.data, session.kernel.state, c) and Units.can_fight(session.kernel.data, session.kernel.state, c))[0]
-		var at := MapCoords.metres_to_pack(session.kernel.data, session.kernel.state.regiments[code].at()) + Vector2(20, 0)
+		var at := MapCoords.metres_to_pack(session.kernel.data, session.kernel.state.force.regiments[code].at()) + Vector2(20, 0)
 		var told: OrderOutcome = session.run(&"try_execute", [ActionRequest.make("ARMY_MARCH", {"regiment": code, "x": at.x, "y": at.y})])
 		session.publish_news(told.error)
 	if _root != null and _refused == "page" and _frames == 12:
@@ -1594,7 +1594,7 @@ func _process(delta: float) -> void:
 		var codes: Array = [code]
 		if code.begins_with("select:") or code.begins_with("army:"):
 			codes = []
-			for c: String in session.kernel.state.regiments.keys():
+			for c: String in session.kernel.state.force.regiments.keys():
 				if ArmyGroups.eligible(session.kernel.data, session.kernel.state, c) and codes.size() < int(code.get_slice(":", 1)):
 					codes.append(c)
 			if code.begins_with("army:"):
@@ -1666,7 +1666,7 @@ func _lay_supply_flow() -> void:
 	var cap := repo.kingdoms[realm].capital_burg
 	for r: Unit in Units.regiments_of(repo, realm):
 		var code := r.regiment_code
-		if r.is_naval or not session.kernel.state.regiments.has(code):
+		if r.is_naval or not session.kernel.state.force.regiments.has(code):
 			continue
 		if _supply_flow_piece != "" and Units.piece_of(repo, r) != _supply_flow_piece:
 			continue
@@ -1687,7 +1687,7 @@ func _lay_town_carts() -> void:
 	var from := Vector2(float(_town_carts[2]), float(_town_carts[3]))
 	var to := Vector2(float(_town_carts[4]), float(_town_carts[5]))
 	var aside := (to - from).normalized().orthogonal() * 2000.0 / float(MapCoords.metres_per_pack_px(repo))
-	var codes := session.kernel.state.regiments.keys().filter(func(c: String) -> bool:
+	var codes := session.kernel.state.force.regiments.keys().filter(func(c: String) -> bool:
 		return not Units.is_naval(repo, c, session.kernel.state) and ArmySystem.fit_count(repo, session.kernel.state, c) > 0)
 	codes.sort()
 	session.fixture(func(st: GameState) -> void:
@@ -1715,7 +1715,7 @@ func _lay_supply_front() -> void:
 	towns.sort()
 	for r: Unit in Units.regiments_of(repo, repo.resolve_realm("player_realm"), session.kernel.state):
 		var code := r.regiment_code
-		if r.is_naval or not session.kernel.state.regiments.has(code) \
+		if r.is_naval or not session.kernel.state.force.regiments.has(code) \
 				or (_supply_front_reg != "" and code != _supply_front_reg):
 			continue
 		var at := Units.position_of(repo, session.kernel.state, r)
@@ -1730,7 +1730,7 @@ func _lay_supply_front() -> void:
 					SupplyLines.state_of(session.kernel.state, code), ev])
 				return
 	print("supply-front: no land regiment has a realm town ahead of it (%d towns); codes %s" % [towns.size(),
-		session.kernel.state.regiments.keys().filter(func(c: String) -> bool: return _supply_front_reg == "" or c.begins_with(_supply_front_reg.left(12)))])
+		session.kernel.state.force.regiments.keys().filter(func(c: String) -> bool: return _supply_front_reg == "" or c.begins_with(_supply_front_reg.left(12)))])
 
 
 ## --supply-cut: the first regiment whose road from a realm town of 60 to 200 km the enemy stands on. A garrison
@@ -1759,8 +1759,8 @@ func _lay_supply_cut() -> void:
 			return
 		var entry := ArmySystem.starting_state(repo, st.force.army_roster[foes[0]], st)
 		entry.host = "raid_main"
-		st.foes[foes[0]] = entry
-		for unit: String in st.regiments:
+		st.force.put_foe(foes[0], entry)
+		for unit: String in st.force.regiments:
 			if Units.is_naval(repo, unit, st):
 				continue
 			for town: String in TownStores.realm_towns(repo, st):
@@ -1780,7 +1780,7 @@ func _lay_supply_cut() -> void:
 
 
 func __leave_hungry(st: GameState) -> void:
-	var codes := st.regiments.keys().filter(func(code: String) -> bool:
+	var codes := st.force.regiments.keys().filter(func(code: String) -> bool:
 		return not Units.is_naval(session.kernel.data, code, st) and HouseMen.is_kings(session.kernel.data, st, code) \
 			and SupplyLines.home_town(session.kernel.data, st, code) != "")
 	codes.sort()
@@ -1795,7 +1795,7 @@ func __leave_hungry(st: GameState) -> void:
 func _cut_behind(repo: DataRepository, st: GameState, foe: String, beyond: Vector2i) -> bool:
 	var held := ArmySeats.camped_by(repo, st, foe)
 	var to := MapManors.town_point_m(repo, held) + beyond
-	for unit: String in st.regiments:
+	for unit: String in st.force.regiments:
 		if Units.is_naval(repo, unit, st):
 			continue
 		var stands := Regiment.edit_of(st, unit)
@@ -1854,7 +1854,7 @@ func _trace_courier_frame() -> void:
 			id, c.days, c.x_m, c.y_m, c.path.size(),
 			at.x, at.y, at.distance_to(reg) if has_reg and drawn.has(id) else -1.0]
 	for code: String in units:
-		var e: Regiment = session.kernel.state.regiments.get(code)
+		var e: Regiment = session.kernel.state.force.regiments.get(code)
 		var targeted := session.kernel.state.post.couriers.any(func(c: Courier) -> bool: return c.target == code)
 		var order := e.order if e != null else ""
 		if order == ArmySystem.ORDER_MARCH or targeted:
@@ -2757,7 +2757,7 @@ func __set_men(st: GameState, own: String) -> void:
 	var fight := Battle.edit_of(st, Battle.of(st, own).id)
 	var foe := String(fight.side("def" if own in fight.att.units else "att").units[0])
 	var left := int(_battle_men[0])
-	for code: String in st.regiments:
+	for code: String in st.force.regiments:
 		if code == own or not MapCoords.within_m(Units.at_m(data, st, code), Units.at_m(data, st, own), 30000) \
 				or ArmyRoute.is_naval(data, st, code) or ArmySystem.living_count(data, st, code) <= 0:
 			continue

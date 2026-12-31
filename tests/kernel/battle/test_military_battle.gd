@@ -23,9 +23,9 @@ func before_each() -> void:
 		var entry := ArmySystem.starting_state(repo, unit)
 		entry.morale = 70
 		if i == 0:
-			state.regiments[code] = entry
+			state.force.put_regiment(code, entry)
 		else:
-			state.foes[code] = entry
+			state.force.put_foe(code, entry)
 		state.land.set_people(origins[i], "rural_population", 2000)
 		assert_true(Roster.mobilize(repo, state, "raise:" + code, [MilitaryCohort.of(code, code, origins[i], "rural_population", "commoner", count)], "test enlistment").is_ok())
 	tier = {"attacker_loss_permille": 100, "defender_loss_permille": 250,
@@ -47,9 +47,9 @@ func test_both_sides_commit_personnel_and_origin_deaths_together() -> void:
 	assert_eq(int(state.force.military_cohorts["b"]["dead"]), 40)
 	assert_eq(int(WorldFigures.value_of(repo, state, _path(0))), 1976)
 	assert_eq(int(WorldFigures.value_of(repo, state, _path(1))), 1960)
-	assert_eq(int(state.regiments["a"].morale), 62)
-	assert_eq(int(state.foes["b"].morale), 58)
-	assert_eq(int(state.regiments["a"].dead), 0, "legacy state is not a second writable casualty ledger")
+	assert_eq(int(state.force.regiments["a"].morale), 62)
+	assert_eq(int(state.force.foes["b"].morale), 58)
+	assert_eq(int(state.force.regiments["a"].dead), 0, "legacy state is not a second writable casualty ledger")
 
 func test_defender_population_failure_changes_neither_side() -> void:
 	state.land.set_people(origins[1], "rural_population", 399)
@@ -72,7 +72,7 @@ func test_zero_loss_round_records_morale_once() -> void:
 	tier["attacker_loss_permille"] = 0
 	tier["defender_loss_permille"] = 0
 	assert_false(_round().has("error"))
-	assert_eq(int(state.regiments["a"].morale), 62)
+	assert_eq(int(state.force.regiments["a"].morale), 62)
 	assert_eq(Roster.fit(state, "a"), 600)
 	var before := SaveLoad.state_hash(state)
 	assert_false(_round().has("error"))

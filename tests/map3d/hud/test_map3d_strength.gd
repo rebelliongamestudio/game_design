@@ -17,8 +17,8 @@ var foe := ""
 func before_each() -> void:
 	repo = SuiteData.open_country(SuiteData.repo())
 	state = Scenario.contact(repo, 10)
-	foe = String(state.foes.keys()[0])
-	for code: String in state.regiments:
+	foe = String(state.force.foes.keys()[0])
+	for code: String in state.force.regiments:
 		if MapCoords.within_m(Units.at_m(repo, state, code), Units.at_m(repo, state, foe), 2000):
 			own = code
 

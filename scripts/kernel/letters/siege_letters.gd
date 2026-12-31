@@ -169,7 +169,7 @@ static func __camp_state(repo: DataRepository, state: GameState, id: String) -> 
 	var days := ArmyStores.NO_ONE_EATS
 	var morale := 100
 	for code: String in SiegeGround.stationed(repo, state, id):
-		var entry := state.regiments[code]
+		var entry := state.force.regiments[code]
 		days = mini(days, ArmyStores.days_in_hand(entry.supplies, ArmyStores.supply_use(repo, Units.row(repo, code, state), state)))
 		morale = mini(morale, entry.morale)
 	return Msg.make("letter.siege.camp_state", {"days": days, "morale": morale})

@@ -839,7 +839,7 @@ static func __say_men(card: FactCard, repo: DataRepository, state: GameState, fa
 	var free := -1
 	for code: String in own:
 		men += ArmySystem.living_count(repo, state, code)
-		var service := state.regiments[code].house_service
+		var service := state.force.regiments[code].house_service
 		var left := service.free_days if service.free_days >= 0 else int(repo.bal("house_free_days"))
 		free = left if free < 0 else mini(free, left)
 	card.say("men", Msg.make("card.men", {"men": Msg.grouped(men), "n": own.size()}))

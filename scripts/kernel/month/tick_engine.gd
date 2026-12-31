@@ -267,7 +267,7 @@ func _resolve_phase(state: GameState, phase: String, in_parts := false) -> Progr
 			BattleTaskSystem.track_day(data, state)
 			ArmyTasks.step_day(data, state)
 			var columns: Dictionary[String, DayColumn] = {}
-			for table: Dictionary in [state.regiments, state.foes]:
+			for table: Dictionary in [state.force.regiments, state.force.foes]:
 				var codes: Array = table.keys()
 				codes.sort()
 				for code_value: Variant in codes:

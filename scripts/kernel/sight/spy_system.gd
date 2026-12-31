@@ -188,7 +188,7 @@ static func _troops_near(repo: DataRepository, state: GameState, at: Vector2) ->
 	return {"troops_own": own, "troops_foreign": foreign}
 
 
-## The enemy hosts' columns (GameState.foes) within spy_radius_km of a point
+## The enemy hosts' columns (ForceData.foes) within spy_radius_km of a point
 ## (PACK px), by their live place in whole metres: how many, and their men
 ## under arms (ArmySystem.living_count). {foe_columns, foe_troops}.
 static func _foes_near(repo: DataRepository, state: GameState, at: Vector2) -> Dictionary:
@@ -207,10 +207,10 @@ static func _foe_codes_near(repo: DataRepository, state: GameState, at: Vector2)
 	var here := MapCoords.pack_to_metres(repo, at)
 	var reach := int(round(repo.bal("spy_radius_km") * 1000.0))
 	var out: Array = []
-	var codes: Array = state.foes.keys()
+	var codes: Array = state.force.foes.keys()
 	codes.sort()
 	for c: Variant in codes:
-		var e: Regiment = state.foes[c]
+		var e: Regiment = state.force.foes[c]
 		var dx := e.x_m - here.x
 		var dy := e.y_m - here.y
 		if dx * dx + dy * dy > reach * reach:

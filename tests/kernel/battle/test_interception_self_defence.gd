@@ -84,7 +84,7 @@ func test_search_exhaustion_cancellation_and_withdrawal_never_resume_old_flank()
 	Battle.take_off(f.state, Battle.ids(f.state))
 	f.state.day += 1
 	BattleTaskSystem.track_day(f.repo, f.state)
-	assert_ne(f.state.regiments[f.a].order, ArmySystem.ORDER_MARCH)
+	assert_ne(f.state.force.regiments[f.a].order, ArmySystem.ORDER_MARCH)
 	assert_eq(BattleTaskSystem._current(f.state, f.a).status, "search_failed")
 	Battle.take_off(f.state, Battle.ids(f.state))
 	f.state.battle.add_battle(f.battle)
@@ -99,7 +99,7 @@ func test_search_exhaustion_cancellation_and_withdrawal_never_resume_old_flank()
 	f.state.day += 1
 	BattleTaskSystem.track_day(f.repo, f.state)
 	assert_null(BattleTaskSystem._current(f.state, f.a))
-	assert_ne(f.state.regiments[f.a].order, ArmySystem.ORDER_MARCH)
+	assert_ne(f.state.force.regiments[f.a].order, ArmySystem.ORDER_MARCH)
 
 
 func test_only_the_foe_opposite_obstructs_and_a_withdrawing_one_grants_no_pursuit() -> void:
@@ -204,4 +204,4 @@ func test_delivered_replacement_owns_the_unit_after_interception_clears() -> voi
 	BattleTaskSystem.track_day(f.repo, f.state)
 	assert_eq(BattleTaskSystem._current(f.state, f.a).request.id, "defend")
 	assert_eq(f.state.battle.unit_tasks[f.a].orders.flank.status, "replaced")
-	assert_ne(f.state.regiments[f.a].order, ArmySystem.ORDER_MARCH)
+	assert_ne(f.state.force.regiments[f.a].order, ArmySystem.ORDER_MARCH)

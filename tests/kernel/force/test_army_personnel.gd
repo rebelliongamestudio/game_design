@@ -16,7 +16,7 @@ func before_each() -> void:
 	state.force.men_marks.clear()
 	state.tick = 2
 	state.day = 1
-	var codes := state.regiments.keys()
+	var codes := state.force.regiments.keys()
 	codes.sort()
 	for c: String in codes:
 		if not Units.is_naval(repo, c, state):
@@ -93,8 +93,8 @@ func test_monthly_recovery_includes_undeployed_units_and_is_once_after_json() ->
 	assert_eq(ArmySystem.wounded_count(repo, state, code), 30)
 	assert_eq(ArmySystem.wounded_count(repo, state, idle), 15)
 	assert_eq(ArmySystem.fit_count(repo, state, idle), 85)
-	assert_false(state.regiments.has(idle))
-	assert_false(state.foes.has(idle))
+	assert_false(state.force.regiments.has(idle))
+	assert_false(state.force.foes.has(idle))
 	var before := SaveLoad.state_hash(state)
 	state = SuiteData.reloaded(state)
 	ArmySystem.settle_month(repo, state)
@@ -126,8 +126,8 @@ func test_hazards_transfer_fit_people_once_and_preserve_legacy_counters() -> voi
 	ArmySystem.settle_hazards(repo, state)
 	assert_eq(ArmySystem.fit_count(repo, state, code), 90)
 	assert_eq(ArmySystem.wounded_count(repo, state, code), 10)
-	assert_eq(state.regiments[code].morale, 55)
-	assert_eq(state.regiments[code].wounded, 777, "legacy personnel counters are not written")
+	assert_eq(state.force.regiments[code].morale, 55)
+	assert_eq(state.force.regiments[code].wounded, 777, "legacy personnel counters are not written")
 	var before := SaveLoad.state_hash(state)
 	state = SuiteData.reloaded(state)
 	assert_true(ArmySystem.settle_hazards(repo, state).is_empty())
@@ -142,7 +142,7 @@ func test_foraging_wounds_use_the_same_ledger_without_changing_population() -> v
 	assert_eq(ArmySystem.fit_count(repo, state, code), 90)
 	assert_eq(ArmySystem.wounded_count(repo, state, code), 10, "100 * 200/1000 * 15/30")
 	assert_eq(ArmySystem.living_count(repo, state, code), 100)
-	assert_eq(state.regiments[code].wounded, 777)
+	assert_eq(state.force.regiments[code].wounded, 777)
 	assert_eq(WorldFigures.value_of(repo, state, "economy.provinces.%s.rural_population" % province), people)
 	var before := SaveLoad.state_hash(state)
 	ArmyConduct.settle_units(repo, state)
@@ -159,7 +159,7 @@ func test_desertion_fraction_and_releases_are_consumed_once_per_day() -> void:
 	Regiment.edit_of(state, code).extra["deserted"] = 777
 	var available := MilitaryPopulation.available(repo, state, province, "rural_population")
 	assert_eq(Desertion.daily_loss(repo, state, code), 0)
-	assert_eq(state.regiments[code].desertion.desert_rem, 30000)
+	assert_eq(state.force.regiments[code].desertion.desert_rem, 30000)
 	var before := SaveLoad.state_hash(state)
 	assert_eq(Desertion.daily_loss(repo, state, code), 0)
 	assert_eq(SaveLoad.state_hash(state), before, "zero-loss retries must not accumulate the fraction again")
@@ -171,7 +171,7 @@ func test_desertion_fraction_and_releases_are_consumed_once_per_day() -> void:
 	assert_eq(Desertion.daily_loss(repo, state, code), 1)
 	assert_eq(ArmySystem.fit_count(repo, state, code), 99)
 	assert_eq(MilitaryPopulation.available(repo, state, province, "rural_population"), available + 1)
-	assert_eq(int(state.regiments[code].extra["deserted"]), 777)
+	assert_eq(int(state.force.regiments[code].extra["deserted"]), 777)
 	before = SaveLoad.state_hash(state)
 	assert_eq(Desertion.daily_loss(repo, state, code), 0)
 	assert_eq(SaveLoad.state_hash(state), before)

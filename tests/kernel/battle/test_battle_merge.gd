@@ -12,9 +12,9 @@ func _fixture(f2_at := Vector2i(3000, 0), p2_at := Vector2i.MAX) -> Dictionary:
 	var repo := SuiteData.open_country(SuiteData.repo())
 	var state := SuiteData.campaign(repo, 9447)
 	SuiteData.no_seats(state)  # These field fixtures place mobile columns away from their town seats.
-	var mine := state.regiments.keys()
+	var mine := state.force.regiments.keys()
 	mine.sort()
-	var foes := state.foes.keys()
+	var foes := state.force.foes.keys()
 	foes.sort()
 	assert_gte(foes.size(), 2, "fixture needs two foes")
 	var p1 := String(mine[0])
@@ -291,7 +291,7 @@ func test_merge_keeps_an_absorbed_units_place_pursuit_and_charge() -> void:
 	assert_eq(f.state.battle.battles.size(), 1)
 	assert_eq(Units.at_m(f.repo, f.state, f.p2), at, "the merge moves nobody")
 	assert_eq(BattleTaskSystem._current(f.state, f.p2).pursuit.route_m, 77)
-	assert_eq(f.state.regiments[f.p2].tie.charge.ready_day, 39)
+	assert_eq(f.state.force.regiments[f.p2].tie.charge.ready_day, 39)
 
 
 func test_a_unit_that_broke_in_one_battle_and_stands_in_the_other_fights_on() -> void:

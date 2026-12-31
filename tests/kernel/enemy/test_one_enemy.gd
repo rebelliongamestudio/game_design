@@ -2,7 +2,7 @@ extends GutTest
 const SuiteData := preload("res://tests/suite_data.gd")
 const Play := preload("res://tests/invasion_play.gd")
 ## What the letters say, what the crown sees, what a march halts before and what can be fought is
-## one and the same enemy: `GameState.foes`. A regiment of a realm at war with the crown that stands
+## one and the same enemy: `ForceData.foes`. A regiment of a realm at war with the crown that stands
 ## at its place comes into it when the crown sees that place (Sight.meet), and goes back once
 ## it is out of sight and forgotten. A regiment of any other realm is none of these.
 
@@ -29,7 +29,7 @@ func _a_regiment(realm: String, men: int) -> String:
 	codes.sort()
 	for code: String in codes:
 		var row: Unit = s.force.army_roster[code]
-		if row.kingdom_code == realm and not row.is_naval and not s.foes.has(code) \
+		if row.kingdom_code == realm and not row.is_naval and not s.force.foes.has(code) \
 				and ArmySystem.living_count(repo, s, code) >= men and Regiment.militia_town_of(s, code) == "":
 			return code
 	return ""
@@ -89,7 +89,7 @@ func test_a_regiment_beside_a_realm_at_peace_does_none_of_it() -> void:
 		tried += 1
 		_stand_beside(them, 1500)
 		assert_eq(_what_came(them, 2), {"seen": false, "fought": false, "letters": false}, realm)
-		assert_false(s.foes.has(them), realm)
+		assert_false(s.force.foes.has(them), realm)
 	assert_gt(tried, 2, "the pack has realms the crown is at peace with")
 
 
@@ -103,7 +103,7 @@ func test_he_is_seen_before_he_is_fought() -> void:
 	assert_true(them in Sight.seen_foes(repo, s), "within player_sight_km")
 	assert_null(Battle.of(s, them), "and out of contact")
 	assert_eq(Units.at_m(repo, s, them), at, "where he stood before he was seen")
-	assert_eq(s.foes[them].host, "")
+	assert_eq(s.force.foes[them].host, "")
 	assert_eq(ArmyAttack.refusal(repo, s, Units.row(repo, mine, s), them), Msg.ok(), "an attack on him can be ordered")
 
 
@@ -113,7 +113,7 @@ func test_the_one_who_is_out_of_sight_is_no_foe() -> void:
 	var near := Sight.View.of(repo, s)
 	_day()
 	assert_false(near.sees(Units.at_m(repo, s, them)))
-	assert_false(s.foes.has(them))
+	assert_false(s.force.foes.has(them))
 
 
 func test_a_column_does_not_walk_past_him() -> void:
@@ -129,7 +129,7 @@ func test_a_column_does_not_walk_past_him() -> void:
 		if battle != null:
 			break
 	assert_not_null(battle, "it halts before somebody it can see, and fights")
-	assert_true(battle.def.units.any(func(code: String) -> bool: return s.foes[code].garrison_of != ""))
+	assert_true(battle.def.units.any(func(code: String) -> bool: return s.force.foes[code].garrison_of != ""))
 	assert_true(mine in battle.att.units, "it came to him")
 	assert_gt(Units.at_m(repo, s, mine).x, at.x - 5000, "it is not past him")
 	for i in 10:
@@ -145,8 +145,8 @@ func test_a_garrison_met_never_marches_on_the_crown() -> void:
 	_stand_in_sight(them)
 	for i in 12:
 		_day()
-		assert_true(s.foes.has(them))
-		assert_eq(s.foes[them].order == ArmySystem.ORDER_MARCH, false, "day %d" % i)
+		assert_true(s.force.foes.has(them))
+		assert_eq(s.force.foes[them].order == ArmySystem.ORDER_MARCH, false, "day %d" % i)
 	assert_eq(Units.at_m(repo, s, them), at)
 	assert_eq(s.battle.battles.size(), 0)
 
@@ -163,7 +163,7 @@ func test_the_crowns_side_is_always_the_one_that_came() -> void:
 func test_a_reign_nobody_marches_in_meets_nobody() -> void:
 	for i in 3:
 		_day()
-	assert_eq(s.foes.values().filter(func(e: Regiment) -> bool: return e.host == ""), [])
+	assert_eq(s.force.foes.values().filter(func(e: Regiment) -> bool: return e.host == ""), [])
 
 
 ## --- and afterwards --------------------------------------------------------------------
@@ -171,7 +171,7 @@ func test_a_reign_nobody_marches_in_meets_nobody() -> void:
 func test_he_goes_back_when_he_is_out_of_sight_and_forgotten() -> void:
 	var them := _a_regiment(raider, 500)
 	var place := Units.at_m(repo, s, them)
-	var home := s.regiments[mine].at()
+	var home := s.force.regiments[mine].at()
 	_stand_in_sight(them)
 	_day()
 	var fallen := MilitaryRoster.transfer_units(repo, s, "test:deaths", [MenMove.OfUnit.new(them, "fit", "dead", 10)], "test: ten fall")
@@ -179,11 +179,11 @@ func test_he_goes_back_when_he_is_out_of_sight_and_forgotten() -> void:
 	var men := ArmySystem.living_count(repo, s, them)
 	Play.place(repo, s, mine, home, ArmySystem.ORDER_GARRISON)
 	_day()
-	assert_true(s.foes.has(them), "the crown remembers him: he stays while his ghost does")
+	assert_true(s.force.foes.has(them), "the crown remembers him: he stays while his ghost does")
 	assert_true(s.sight.sightings.has(them))
 	for i in int(repo.bal("ghost_keep_days")) + 2:
 		_day()
-	assert_false(s.foes.has(them), "forgotten, he is at his place as before")
+	assert_false(s.force.foes.has(them), "forgotten, he is at his place as before")
 	assert_eq(Units.at_m(repo, s, them), place)
 	assert_eq(ArmySystem.living_count(repo, s, them), men, "with his losses")
 
@@ -199,10 +199,10 @@ func test_one_who_holds_prisoners_stays() -> void:
 	batch.id = "t1"
 	s.force.add_batch(batch)
 	TownMilitia.send_back(repo, s, s.sight.sightings)
-	assert_true(s.foes.has(them), "his captives need him where they are")
+	assert_true(s.force.foes.has(them), "his captives need him where they are")
 	s.force.prisoner_batches.clear()
 	TownMilitia.send_back(repo, s, s.sight.sightings)
-	assert_false(s.foes.has(them))
+	assert_false(s.force.foes.has(them))
 
 
 ## --- a siege of his town -----------------------------------------------------------------
@@ -212,8 +212,8 @@ func test_a_siege_has_the_same_defenders_whether_he_was_met_or_not() -> void:
 	_stand_in_sight(them)
 	var asleep := s.copy()
 	Sight.meet(repo, s)
-	assert_true(s.foes.has(them))
-	var town: String = s.foes[them].garrison_of
+	assert_true(s.force.foes.has(them))
+	var town: String = s.force.foes[them].garrison_of
 	assert_ne(town, "", "he is somebody's garrison")
 	var defenders: Array = []
 	for state: GameState in [asleep, s]:
@@ -229,7 +229,7 @@ func test_a_siege_has_the_same_defenders_whether_he_was_met_or_not() -> void:
 
 func test_a_host_takes_one_who_was_met_but_none_out_of_a_battle() -> void:
 	var codes := s.force.army_roster.keys().filter(func(c: String) -> bool:
-		return s.force.army_roster[c].kingdom_code == raider and not s.force.army_roster[c].is_naval and not s.foes.has(c))
+		return s.force.army_roster[c].kingdom_code == raider and not s.force.army_roster[c].is_naval and not s.force.foes.has(c))
 	codes.sort()
 	var host := _host_of([codes[0], codes[1]])
 	_stand_in_sight(codes[0])
@@ -239,9 +239,9 @@ func test_a_host_takes_one_who_was_met_but_none_out_of_a_battle() -> void:
 	BattleContacts._detect_contacts(repo, s)
 	assert_not_null(Battle.of(s, codes[1]))
 	EnemyAi.spawn(repo, s, host)
-	assert_eq(s.foes[codes[0]].host, host.host_code)
-	assert_eq(s.foes[codes[0]].garrison_of, "")
-	assert_eq(s.foes[codes[1]].host, "", "he fights on where he is")
+	assert_eq(s.force.foes[codes[0]].host, host.host_code)
+	assert_eq(s.force.foes[codes[0]].garrison_of, "")
+	assert_eq(s.force.foes[codes[1]].host, "", "he fights on where he is")
 
 
 func _host_of(codes: Array) -> RaidHost:
@@ -258,13 +258,13 @@ func _host_of(codes: Array) -> RaidHost:
 func test_a_save_from_before_opens_and_meets_him_on_its_first_day() -> void:
 	var them := _a_regiment(raider, 500)
 	_stand_in_sight(them)
-	assert_false(s.foes.has(them), "as a save from before has it: beside him, and he is nobody")
+	assert_false(s.force.foes.has(them), "as a save from before has it: beside him, and he is nobody")
 	s = SuiteData.reloaded(s)
 	_day()
 	assert_true(them in Sight.seen_foes(repo, s))
 	var again := SuiteData.reloaded(s)
-	assert_eq(again.foes[them].to_dict(), s.foes[them].to_dict())
-	assert_eq(again.foes[them].garrison_of, s.foes[them].garrison_of)
+	assert_eq(again.force.foes[them].to_dict(), s.force.foes[them].to_dict())
+	assert_eq(again.force.foes[them].garrison_of, s.force.foes[them].garrison_of)
 
 
 ## --- looked for once from one place --------------------------------------------------------
@@ -277,7 +277,7 @@ func test_one_not_seen_is_met_as_soon_as_a_column_comes_near_or_he_does() -> voi
 		assert_false(them in Sight.meet(repo, s), "a metre out of sight")
 	_stand_beside(them, sight)
 	assert_true(them in Sight.meet(repo, s), "a step nearer")
-	s.foes.erase(them)
+	s.force.foes.erase(them)
 	assert_true(them in Sight.meet(repo, s), "at his place again, he is seen from where he was seen before")
 
 

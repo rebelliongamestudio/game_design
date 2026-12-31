@@ -60,7 +60,7 @@ static func defence_factor(repo: DataRepository, state: GameState, code: String)
 
 
 static func _reduced_supply_loss(repo: DataRepository, state: GameState, code: String, loss: int) -> int:
-	if not lives_in(state.regiments.get(code)):
+	if not lives_in(state.force.regiments.get(code)):
 		return loss
 	return maxi(0, loss - int(repo.bal("army_camp_supply_loss_reduction_permille")))
 
@@ -70,7 +70,7 @@ static func _reduced_supply_loss(repo: DataRepository, state: GameState, code: S
 ## Whether the regiment is lodged at a town, which shelters and feeds it, so that it makes no camp. An
 ## enemy's column at any town of the map, its besiegers too, makes none.
 static func is_quartered(repo: DataRepository, state: GameState, code: String) -> bool:
-	return SiegeGround.at_any_town(repo, state, code) if state.foes.has(code) \
+	return SiegeGround.at_any_town(repo, state, code) if state.force.foes.has(code) \
 		else ArmyGround.garrison_town(repo, state, code) != ""
 
 
@@ -185,7 +185,7 @@ static func __clear(camp: Regiment.Camp) -> void:
 static func work_substep(repo: DataRepository, state: GameState, substeps: int) -> Array[Unpitched]:
 	var out: Array[Unpitched] = []
 	var today := state.absolute_day()
-	for table: Dictionary in [state.regiments, state.foes]:
+	for table: Dictionary in [state.force.regiments, state.force.foes]:
 		for code: String in table:
 			var camp: Regiment.Camp = (table[code] as Regiment).camp_state
 			if camp == null or camp.last_updated_day >= today:
@@ -245,7 +245,7 @@ static func __come_down(repo: DataRepository, state: GameState, code: String, pa
 	if entry.camp_state.build_progress > 0:
 		return
 	is_down(entry)
-	if entry.order == ArmySystem.ORDER_MARCH and state.regiments.has(code):
+	if entry.order == ArmySystem.ORDER_MARCH and state.force.regiments.has(code):
 		ArmyGround.leave(repo, state, code)
 
 
@@ -305,7 +305,7 @@ static func stir(state: GameState, code: String, today_is_over: bool) -> void:
 ## unless it was a siege's.
 static func finish_day(repo: DataRepository, state: GameState, day: int) -> void:
 	var feuds := RealmFeuds.new(repo)
-	for table: Dictionary in [state.regiments, state.foes]:
+	for table: Dictionary in [state.force.regiments, state.force.foes]:
 		for code: String in table.keys():
 			var seen: Regiment = table[code]
 			if seen.camp_state != null and seen.camp_state.last_updated_day == day:
@@ -331,7 +331,7 @@ static func __move_in(repo: DataRepository, state: GameState, day: int) -> void:
 	if state.march.abandoned_camps.is_empty():
 		return
 	var halted: Array[String] = []
-	for table: Dictionary in [state.regiments, state.foes]:
+	for table: Dictionary in [state.force.regiments, state.force.foes]:
 		for code: String in table:
 			if __may_move_in(repo, state, code):
 				halted.append(code)
@@ -384,7 +384,7 @@ static func __is_idle(repo: DataRepository, state: GameState, code: String, feud
 static func __sees_enemy(repo: DataRepository, state: GameState, code: String, feuds: RealmFeuds) -> bool:
 	var reach := roundi(repo.bal("battle_sight_km") * 1000.0)
 	var at := Regiment.of(state, code).at()
-	var others: Dictionary = state.regiments if state.foes.has(code) else state.foes
+	var others: Dictionary = state.force.regiments if state.force.foes.has(code) else state.force.foes
 	var realm := Units.realm_of(repo, code, state)
 	for other: String in others:
 		if MapCoords.within_m(at, (others[other] as Regiment).at(), reach) and Units.can_fight(repo, state, other) \

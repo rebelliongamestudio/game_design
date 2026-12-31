@@ -70,12 +70,12 @@ static func stage(session: Session, arm: String, foe_arm := "", skip := 0, apart
 	if foe_arm == "":
 		foe_arm = arm
 	var ours: Array = []
-	for code: String in session.kernel.state.regiments:
+	for code: String in session.kernel.state.force.regiments:
 		if not ArmyRoute.is_naval(session.kernel.data, session.kernel.state, code) and (arm == "" or code.ends_with("_" + arm)):
 			ours.append(code)
 	ours.sort()
 	all_hosts(session)
-	var foes := session.kernel.state.foes.keys().filter(func(c: String) -> bool: return foe_arm == "" or c.ends_with("_" + foe_arm))
+	var foes := session.kernel.state.force.foes.keys().filter(func(c: String) -> bool: return foe_arm == "" or c.ends_with("_" + foe_arm))
 	foes.sort()
 	if apart_km > 1:  # the strongest of each: neither commander turns away from the other
 		for codes: Array in [ours, foes]:
@@ -92,16 +92,16 @@ static func stage(session: Session, arm: String, foe_arm := "", skip := 0, apart
 		@warning_ignore("integer_division")
 		var off_km := 3 + int(session.kernel.data.bal("battle_standoff_gap_m")) / 500
 		for code: String in ours:
-			var at: Vector2i = session.kernel.state.regiments[code].at()
+			var at: Vector2i = session.kernel.state.force.regiments[code].at()
 			for way: Vector2i in [Vector2i(1000, 0), Vector2i(-1000, 0), Vector2i(0, 1000), Vector2i(0, -1000)]:
 				var spot := at + way * off_km
 				var d := way * apart_km
 				if found or not grid.clear(spot, spot + d) or grid.is_water(grid.cell_of(spot)) \
 						or grid.is_water(grid.cell_of(spot + d)) \
 						or ArmyTerrain.town_at(session.kernel.data, MapCoords.metres_to_pack(session.kernel.data, spot)) != "" \
-						or session.kernel.state.regiments.keys().any(func(o: String) -> bool: return o != code \
+						or session.kernel.state.force.regiments.keys().any(func(o: String) -> bool: return o != code \
 							and not ArmyRoute.is_naval(session.kernel.data, session.kernel.state, o) and Vector2(spot + d).distance_to(
-							Vector2(session.kernel.state.regiments[o].at())) < 6000.0) \
+							Vector2(session.kernel.state.force.regiments[o].at())) < 6000.0) \
 						or not _fits(session, spot, spot + d):
 					continue  # no other unit of ours in the battle's reach, and room for both lines
 				skip -= 1
@@ -122,7 +122,7 @@ static func stage(session: Session, arm: String, foe_arm := "", skip := 0, apart
 			placed.dest_x_m = ground.x
 			placed.y_m = ground.y
 			placed.dest_y_m = ground.y
-		var mine: Regiment = st.regiments[unit]
+		var mine: Regiment = st.force.regiments[unit]
 		var theirs := Regiment.edit_of(st, foe_code)
 		theirs.x_m = mine.x_m + off.x
 		theirs.y_m = mine.y_m + off.y
@@ -156,7 +156,7 @@ static func reinforce(session: Session, own: String, arm: String) -> Array:
 		var at: Vector2 = where.call(mine)
 		var them: Vector2 = where.call(String(battle.side("def" if side == "att" else "att").units[0]))
 		var hostile := Units.is_foe(session.kernel.state, mine)
-		var pool: Array = (session.kernel.state.foes if hostile else session.kernel.state.regiments).keys().filter(func(c: String) -> bool:
+		var pool: Array = (session.kernel.state.force.foes if hostile else session.kernel.state.force.regiments).keys().filter(func(c: String) -> bool:
 			return Battle.of(session.kernel.state, c) == null and not ArmyRoute.is_naval(session.kernel.data, session.kernel.state, c))
 		pool.sort_custom(func(p: String, q: String) -> bool:
 			var pa := p.ends_with("_" + arm)

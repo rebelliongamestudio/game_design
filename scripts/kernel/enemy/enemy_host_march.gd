@@ -70,7 +70,7 @@ static func _empty_town(repo: DataRepository, state: GameState, host: String) ->
 	if there.is_empty():
 		return
 	var rooms: Array = there.map(func(code: String) -> int:
-		return maxi(0, ArmyStores.max_units(repo, ArmyStores.supply_use(repo, Units.row(repo, code, state), state)) - state.foes[code].supplies))
+		return maxi(0, ArmyStores.max_units(repo, ArmyStores.supply_use(repo, Units.row(repo, code, state), state)) - state.force.foes[code].supplies))
 	var room: int = rooms.reduce(func(sum: int, units: int) -> int: return sum + units, 0)
 	var shares := MilitaryRoster.apportion(rooms, mini(room, held.stores))
 	for i in there.size():
@@ -89,7 +89,7 @@ static func _fill_stores(repo: DataRepository, state: GameState, host: String) -
 
 ## Whether `code` marches for a place outside `town`: it is on an errand (HostErrands), and does not stop there.
 static func _bound_elsewhere(repo: DataRepository, state: GameState, code: String, town: String) -> bool:
-	var column := state.foes[code]
+	var column := state.force.foes[code]
 	return column.order == ArmySystem.ORDER_MARCH and not MapCoords.within_m(Vector2i(column.dest_x_m, column.dest_y_m),
 		MapManors.target_point_m(repo, EnemyHost.KIND_TOWN, town), int(round(CampSlots.town_reach_m(repo, town))))
 
@@ -97,7 +97,7 @@ static func _bound_elsewhere(repo: DataRepository, state: GameState, code: Strin
 ## Stop only arrived columns; distant frozen routes keep their daily budget.
 static func _station_at_town(repo: DataRepository, state: GameState, code: String,
 		town: String, occupation: String) -> bool:
-	if Battle.of(state, code) != null or state.foes[code].tie.disengaging != 0:
+	if Battle.of(state, code) != null or state.force.foes[code].tie.disengaging != 0:
 		return false
 	if code == occupation and BattleContacts.town_contact(repo, state, town, code) == "":
 		return false
@@ -118,7 +118,7 @@ static func _occupation_column(repo: DataRepository, state: GameState, host: Str
 	var chosen := ""
 	var best := 0
 	for c: String in ArmySystem.live_regiments(repo, state, host):
-		var e: Regiment = state.foes[c]
+		var e: Regiment = state.force.foes[c]
 		if e.tie.disengaging != 0 or Battle.of(state, c) != null:
 			continue
 		var dx := e.x_m - to.x

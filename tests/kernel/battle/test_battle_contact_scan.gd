@@ -7,11 +7,11 @@ const SuiteData := preload("res://tests/suite_data.gd")
 func test_a_quiet_scan_reads_far_less_than_a_town_check_per_pair() -> void:
 	var repo := SuiteData.counting(SuiteData.repo())
 	var state := SuiteData.campaign(repo, 11)
-	assert_gt(state.foes.size(), 0, "the campaign raises the hosts")
+	assert_gt(state.force.foes.size(), 0, "the campaign raises the hosts")
 	BattleContacts._detect_contacts(repo, state)   # warm the grids and the roster
 	assert_eq(state.battle.battles.size(), 0, "nobody is in contact as the reign opens")
-	var mine: Array = state.regiments.keys()
-	var theirs: Array = state.foes.keys()
+	var mine: Array = state.force.regiments.keys()
+	var theirs: Array = state.force.foes.keys()
 	repo.asked = 0
 	for f: String in theirs:
 		for p: String in mine:
@@ -34,17 +34,17 @@ func _crowded() -> Dictionary:
 	var repo := SuiteData.open_country(SuiteData.repo())
 	var state := SuiteData.campaign(repo, 9445)
 	SuiteData.no_seats(state)
-	var codes := state.regiments.keys()
+	var codes := state.force.regiments.keys()
 	codes.sort()
 	var own := String(codes[0])
 	for code: String in codes:   # the one crown unit alone: the scan's own cost is its pairs
 		if code != own:
-			state.regiments.erase(code)
+			state.force.regiments.erase(code)
 	Regiment.edit_of(state, own).x_m = 1000
 	Regiment.edit_of(state, own).y_m = 2000
 	Regiment.edit_of(state, own).facing_deg = 90
 	Personnel.replace(repo, state, own, 200)
-	for foe: String in state.foes:
+	for foe: String in state.force.foes:
 		Regiment.edit_of(state, foe).x_m = 1000
 		Regiment.edit_of(state, foe).y_m = 4000
 		Regiment.edit_of(state, foe).facing_deg = 270
@@ -73,7 +73,7 @@ func _drawn_up(repo: DataRepository, state: GameState, own: String, forget: bool
 			state.cache.bucket(&"contacts_refused").clear()
 		Regiment.edit_of(state, own).tie.unset("contact_declined")
 		BattleContacts._detect_contacts(repo, state)
-		drawn += (state.regiments[own].tie.contact_declined as Dictionary).size()
+		drawn += (state.force.regiments[own].tie.contact_declined as Dictionary).size()
 	return drawn
 
 
@@ -86,7 +86,7 @@ func test_a_refused_contact_is_not_drawn_up_again_until_something_changes() -> v
 	var first: Array[BattleNews] = []
 	BattleContacts.detect(repo, state, first)
 	assert_eq(state.battle.battles, [], "no line can be drawn up: nobody fights")
-	assert_eq(first.filter(func(e: BattleNews) -> bool: return e.kind == "declined").size(), state.foes.size(),
+	assert_eq(first.filter(func(e: BattleNews) -> bool: return e.kind == "declined").size(), state.force.foes.size(),
 		"every foe's contact is declined, and told once")
 	# the same scans with the memory wiped before each: every refusal retried
 	var plain := SuiteData.reloaded(state)
@@ -98,7 +98,7 @@ func test_a_refused_contact_is_not_drawn_up_again_until_something_changes() -> v
 		BattleContacts.detect(repo, state, again)
 	assert_eq(again, [] as Array[BattleNews], "a remembered refusal tells nothing new")
 	assert_eq(state.to_dict(), plain.to_dict(), "and leaves the very state the retries leave")
-	assert_eq(_drawn_up(repo, plain, String(f.own), true), 5 * state.foes.size(), "with the memory wiped, every scan draws every contact up")
+	assert_eq(_drawn_up(repo, plain, String(f.own), true), 5 * state.force.foes.size(), "with the memory wiped, every scan draws every contact up")
 	assert_eq(_drawn_up(repo, state, String(f.own), false), 0, "a remembered refusal is not drawn up again")
 	# the ground opens: what the refusals read has changed, so the contact is drawn up again
 	MarchPath._use(repo, _grid(repo, true))
@@ -118,10 +118,10 @@ func _standing() -> Dictionary:
 	var own := String(Play.land_regiments(repo, 400)[0])
 	Play.park_army(repo, state, FIELD)
 	SuiteData.clear_hosts(state)
-	var foe := String(state.foes.keys()[0])
-	var kept := state.foes[foe].clone() as Regiment
-	state.foes.clear()
-	state.foes[foe] = kept
+	var foe := String(state.force.foes.keys()[0])
+	var kept := state.force.foes[foe].clone() as Regiment
+	state.force.foes.clear()
+	state.force.put_foe(foe, kept)
 	var f := {"repo": repo, "state": state, "own": own, "foe": foe}
 	_put(f, own, FIELD)
 	_put(f, foe, FIELD + Vector2i(40000, 0))

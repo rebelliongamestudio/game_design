@@ -69,12 +69,12 @@ func beats(old: Sighting) -> bool:
 static func _record(state: GameState, key: String, ghost: Sighting) -> void:
 	if not state.sight.see(key, ghost) or ghost.kind != KIND_UNIT:
 		return
-	var foe: Regiment = state.foes.get(ghost.code)
+	var foe: Regiment = state.force.foes.get(ghost.code)
 	if foe != null and foe.host != "":
 		state.sight.forget_sighting(HOST_KEY + foe.host)
 
 
 ## A unit's ghost where it stands now, today.
 static func unit_entry(state: GameState, of_code: String, from: String, count: int) -> Sighting:
-	var e: Regiment = state.foes[of_code]
+	var e: Regiment = state.force.foes[of_code]
 	return _make(KIND_UNIT, of_code, e.at(), state.absolute_day(), from, count)

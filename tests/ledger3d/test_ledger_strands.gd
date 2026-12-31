@@ -15,7 +15,7 @@ func before_each() -> void:
 	repo = SuiteData.repo()
 	state = SuiteData.campaign(repo, 42)
 	state.realm.strategic = 1000000.0
-	for c in state.regiments.keys():
+	for c in state.force.regiments.keys():
 		Regiment.edit_of(state, c).supplies = 0
 	var m := Character.edit_of(state, String(state.people.council["marshal"]))
 	m.skills["sk_admin"] = 16
@@ -24,7 +24,7 @@ func before_each() -> void:
 	m.attributes["integrity"] = 50
 	# the supply lines are the regiments' own now: the first land regiment
 	# runs one
-	var codes: Array = state.regiments.keys()
+	var codes: Array = state.force.regiments.keys()
 	codes.sort()
 	for c in codes:
 		if not Units.is_naval(repo, String(c)):

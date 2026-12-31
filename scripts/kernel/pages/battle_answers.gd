@@ -153,9 +153,9 @@ func contact(id: int) -> Contact:
 	out.place = BattleStruggle.name_of(_repo, state, battle)
 	out.att.assign(battle.att.units)
 	out.def.assign(battle.def.units)
-	out.ours_attack = state.regiments.has(battle.att.units[0])
+	out.ours_attack = state.force.regiments.has(battle.att.units[0])
 	if (out.att + out.def).any(func(code: String) -> bool:
-			return state.regiments.has(code) and Units.realm_of(_repo, code, state) == __crown()):
+			return state.force.regiments.has(code) and Units.realm_of(_repo, code, state) == __crown()):
 		out.agreements = BattleRules.summary(_repo, battle)
 	return out
 

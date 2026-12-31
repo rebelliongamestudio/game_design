@@ -100,10 +100,10 @@ func test_without_a_reign_a_unit_stands_where_the_pack_puts_it() -> void:
 ## Another realm's unit: what is seen of it while the crown sees it, nothing while it does not, and never what
 ## the king cannot know; in DEV MODE all of it.
 func test_another_realms_unit_tells_only_what_is_seen_of_it() -> void:
-	var foe: String = k.state.foes.keys()[0]
+	var foe: String = k.state.force.foes.keys()[0]
 	__park(foe, 0)
 	assert_true(k.sight.sees(foe), "premise: he stands beside us")
-	assert_eq(k.units.at_m(foe), k.state.foes[foe].at())
+	assert_eq(k.units.at_m(foe), k.state.force.foes[foe].at())
 	var seen := k.units.sign_of(foe)
 	var row := k.state.force.army_roster[foe]
 	assert_eq([seen.code, seen.realm, seen.label, seen.piece], [foe, row.kingdom_code, row.label, Units.piece_of(k.data, row)])
@@ -120,7 +120,7 @@ func test_another_realms_unit_tells_only_what_is_seen_of_it() -> void:
 	assert_true(__unknown(foe))
 	assert_eq(k.units.label_of(foe), row.label, "the king's letters name him")
 	DevMode.on = true
-	assert_eq([k.units.row(foe), k.units.fit(foe), k.units.at_m(foe)], [row, MilitaryRoster.fit(k.state, foe), k.state.foes[foe].at()])
+	assert_eq([k.units.row(foe), k.units.fit(foe), k.units.at_m(foe)], [row, MilitaryRoster.fit(k.state, foe), k.state.force.foes[foe].at()])
 	assert_eq(k.units.signs().size(), k.state.force.army_roster.size())
 
 
@@ -134,7 +134,7 @@ func __unknown(foe: String) -> bool:
 ## `foe` stands `off_m` from the crown's unit `code`, which stands where no town of its own is near.
 func __park(foe: String, off_m: int) -> void:
 	k.post(&"fixture", [func(state: GameState) -> void:
-		var at := EnemyHost.home_m(k.data, state, state.foes[foe].host)
+		var at := EnemyHost.home_m(k.data, state, state.force.foes[foe].host)
 		Play.park_army(k.data, state, at)
 		Play.place(k.data, state, code, at, ArmySystem.ORDER_STANDBY)
 		Play.place(k.data, state, foe, at + Vector2i(off_m, 0), ArmySystem.ORDER_STANDBY)])
@@ -178,8 +178,8 @@ func test_a_units_camp() -> void:
 	assert_ne(foe, "", "a unit out of sight")
 	k.post(&"fixture", [func(state: GameState) -> void:
 		Regiment.edit_of(state, code).camp_state = Regiment.Camp.new()
-		state.foes[foe] = Regiment.new()
-		state.foes[foe].camp_state = Regiment.Camp.new()])
+		state.force.put_foe(foe, Regiment.new())
+		state.force.foes[foe].camp_state = Regiment.Camp.new()])
 	k.step()
 	assert_not_null(k.units.camp_of(code))
 	assert_ne(k.units.camp_of(code), Regiment.of(k.state, code).camp_state, "a copy")
@@ -189,9 +189,9 @@ func test_a_units_camp() -> void:
 
 
 func test_the_crowns_own_regiments() -> void:
-	assert_eq(k.units.ours(), Array(k.state.regiments.keys(), TYPE_STRING, &"", null))
+	assert_eq(k.units.ours(), Array(k.state.force.regiments.keys(), TYPE_STRING, &"", null))
 	assert_true(k.units.is_ours(code))
-	var stranger: String = k.state.force.army_roster.keys().filter(func(c: String) -> bool: return not k.state.regiments.has(c))[0]
+	var stranger: String = k.state.force.army_roster.keys().filter(func(c: String) -> bool: return not k.state.force.regiments.has(c))[0]
 	assert_false(k.units.is_ours(stranger), "another realm's")
 	assert_false(k.units.lives_in_camp(stranger))
 	assert_false(k.units.is_pitching(stranger))
@@ -203,7 +203,7 @@ func test_a_camp_is_made_and_then_lived_in() -> void:
 		k.post(&"fixture", [func(s: GameState) -> void:
 			var camp := Regiment.Camp.new()
 			camp.phase = phase
-			camp.site = Regiment.Site.new(s.regiments[code].at())
+			camp.site = Regiment.Site.new(s.force.regiments[code].at())
 			Regiment.edit_of(s, code).camp_state = camp if phase != "" else null])
 		k.step()
 		seen.append([k.units.is_pitching(code), k.units.lives_in_camp(code)])

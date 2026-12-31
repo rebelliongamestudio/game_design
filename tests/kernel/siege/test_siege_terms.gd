@@ -156,11 +156,11 @@ func test_the_town_taken_the_besiegers_camp_is_gone_and_leaves_nothing() -> void
 	camp.build_progress = CampSystem.WHOLE
 	camp.site = Regiment.Site.new(entry.at())
 	camp.last_updated_day = state.absolute_day()
-	assert_true(CampSystem.lives_in(state.regiments[siege.near]), "premise")
+	assert_true(CampSystem.lives_in(state.force.regiments[siege.near]), "premise")
 	siege.give(_request())
 	siege.day()
 	assert_eq(_told("taken").size(), 1, "premise")
-	assert_eq(CampSystem.standing(state.regiments[siege.near]), 0)
+	assert_eq(CampSystem.standing(state.force.regiments[siege.near]), 0)
 	assert_eq(state.march.abandoned_camps.size(), 0)
 
 

@@ -591,7 +591,7 @@ static func __is_known_to_starve(state: GameState, host: String) -> bool:
 ## A host's first foe's place in whole metres (code order); its home with none.
 static func _host_at_m(repo: DataRepository, state: GameState, host: String) -> Vector2i:
 	for c: String in EnemyHost.regiments_of(state, host):
-		return state.foes[c].at()
+		return state.force.foes[c].at()
 	return EnemyHost.home_m(repo, state, host)
 
 

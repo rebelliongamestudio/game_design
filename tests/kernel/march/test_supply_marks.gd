@@ -76,13 +76,13 @@ func _flowing_line(state: GameState) -> Array:
 	m.opinion = 50
 	m.traits = []
 	m.attributes["integrity"] = 50
-	var codes: Array = state.regiments.keys()
+	var codes: Array = state.force.regiments.keys()
 	codes.sort()
 	for c in codes:
 		var reg := Units.row(repo, String(c))
 		if reg.is_naval or ArmySeats.seated_in(repo, state, String(c)) != "":
 			continue
-		var camp := String(state.regiments[c].camp_town)
+		var camp := String(state.force.regiments[c].camp_town)
 		var home := Units.position_of(repo, state, reg)
 		for step: Vector2 in [Vector2.ZERO, Vector2(40.0, 0.0), Vector2(-40.0, 0.0), Vector2(0.0, 40.0), Vector2(0.0, -40.0)]:
 			var cell := MapEconomy.cell_at(repo, home + step)
@@ -121,7 +121,7 @@ func _eligible_town(state: GameState, code: String) -> String:
 func test_every_line_has_its_road_and_no_line_has_none() -> void:
 	var state := SuiteData.campaign(repo, 42)
 	var fed := _flowing_line(state)
-	for code: String in state.regiments:
+	for code: String in state.force.regiments:
 		var road := SupplyRoad.of(repo, state, code)
 		assert_eq(road == null, SupplyLines.line(state, code) == null, code)
 		if road != null:
@@ -160,7 +160,7 @@ func test_a_brigand_on_a_regiments_road_shows_in_its_line_and_robs_its_day() -> 
 	var send := ArmyStores.day_bite(ArmyStores.supply_use(repo, Units.row(repo, target), state), 5)
 	SupplyLines.day_step(repo, state, state.post.couriers)
 	@warning_ignore("integer_division")
-	assert_eq(int(state.regiments[target].supplies), send * (1000 - road.loss_permille) / 1000)
+	assert_eq(int(state.force.regiments[target].supplies), send * (1000 - road.loss_permille) / 1000)
 	# in thousandths, exact: the carried remainder holds the rest of send × keep
 	assert_eq(int(state.march.supply_lines[target].arrive_milli), send * (1000 - road.loss_permille) % 1000)
 	assert_true(road.loss_permille > RoadLoss.of_length(repo, road.length_km),
@@ -169,7 +169,7 @@ func test_a_brigand_on_a_regiments_road_shows_in_its_line_and_robs_its_day() -> 
 
 func test_a_fleet_pays_no_mark_toll() -> void:
 	var state := SuiteData.campaign(repo, 42)
-	var codes: Array = state.regiments.keys()
+	var codes: Array = state.force.regiments.keys()
 	codes.sort()
 	for code: String in codes:
 		var reg := Units.row(repo, code)
@@ -233,7 +233,7 @@ func test_a_roads_hazards_are_those_every_sample_finds() -> void:
 	var towns := TownStores.realm_towns(repo, state)
 	var step := repo.bal("war_hazard_sample_km") / WarMarks.km_per_px(repo)
 	var met := 0
-	for code: String in state.regiments:
+	for code: String in state.force.regiments:
 		for town: String in towns.slice(0, 3):
 			var route := SupplyLines.road_px(repo, state, code, town)
 			var want := {}

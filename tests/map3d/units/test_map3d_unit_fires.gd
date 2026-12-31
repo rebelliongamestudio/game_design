@@ -171,7 +171,7 @@ func test_the_armies_lights_come_out_of_the_tiers_number() -> void:
 
 func test_a_ghost_has_no_fire() -> void:
 	var layer := __layer()
-	var foe := String(session.kernel.state.foes.keys()[0]) if not session.kernel.state.foes.is_empty() else ""
+	var foe := String(session.kernel.state.force.foes.keys()[0]) if not session.kernel.state.force.foes.is_empty() else ""
 	if foe == "":
 		pass_test("no foe in this reign")
 		return

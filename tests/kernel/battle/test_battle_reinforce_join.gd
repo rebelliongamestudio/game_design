@@ -18,7 +18,7 @@ func _meeting(apart_m := 4000) -> Dictionary:
 	state.tick = 1
 	state.day = 5
 	var f := {"repo": repo, "state": state, "mine": [], "foes": []}
-	for pair: Array in [["mine", state.regiments], ["foes", state.foes]]:
+	for pair: Array in [["mine", state.force.regiments], ["foes", state.force.foes]]:
 		var codes: Array = pair[1].keys()
 		codes.sort()
 		for code: String in codes:

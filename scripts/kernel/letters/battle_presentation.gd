@@ -49,7 +49,7 @@ static func __field(repo: DataRepository, state: GameState, battle: Battle, real
 	var side := ""
 	for candidate: String in Battle.SIDES:
 		for code: String in battle.side(candidate).units:
-			if not state.regiments.has(code) or ArmySystem.realm_of(repo, code, state) != realm:
+			if not state.force.regiments.has(code) or ArmySystem.realm_of(repo, code, state) != realm:
 				continue
 			side = candidate
 			var unit := BattleView.Troops.new()
@@ -187,7 +187,7 @@ static func __encounter_view(repo: DataRepository, state: GameState, battle_id: 
 	var siege := Siege.at_town(state, battle.town) if battle != null and battle.town != "" else null
 	if siege == null:
 		return out
-	var ours := state.regiments.has(battle.att.units[0])
+	var ours := state.force.regiments.has(battle.att.units[0])
 	if ours != (siege.attacker == repo.resolve_realm("player_realm")):
 		return out   # those who attack are not those who besiege it
 	out.storm = Msg.make("battle.storm.ours" if ours else "battle.storm.theirs",
@@ -423,7 +423,7 @@ static func order_options(repo: DataRepository, state: GameState, battle: Battle
 ## One crown unit's task choices and ledger status on its battlefield; null off any.
 ## Opponents are named only (seen in contact); their strength stays with intel.
 static func task_view(repo: DataRepository, state: GameState, code: String) -> TaskView:
-	if state == null or not state.regiments.has(code) or Units.is_foe(state, code) \
+	if state == null or not state.force.regiments.has(code) or Units.is_foe(state, code) \
 			or ArmySystem.realm_of(repo, code, state) != repo.resolve_realm("player_realm"):
 		return null
 	for battle: Battle in Battle.all(state):
@@ -539,12 +539,12 @@ static func map_snapshot(repo: DataRepository, state: GameState, realm: String) 
 		if battle.rounds > 0:
 			for side: String in Battle.SIDES:
 				for code: String in battle.side(side).units:
-					if state.foes.has(code) and (DevMode.on or code in seen):
+					if state.force.foes.has(code) and (DevMode.on or code in seen):
 						out.map_units[code] = "ATTACK"
 		for side: String in Battle.SIDES:
 			var own: Array[String] = []
 			for code: String in battle.side(side).units:
-				if state.regiments.has(code) and ArmySystem.realm_of(repo, code, state) == realm:
+				if state.force.regiments.has(code) and ArmySystem.realm_of(repo, code, state) == realm:
 					own.append(code)
 			if own.is_empty(): continue
 			out.fields.append(__site(repo, state, battle, seen))
@@ -580,7 +580,7 @@ static func is_fighting(repo: DataRepository, state: GameState, realm: String) -
 			continue
 		for side: String in Battle.SIDES:
 			for code: String in battle.side(side).units:
-				if state.regiments.has(code) and ArmySystem.realm_of(repo, code, state) == realm:
+				if state.force.regiments.has(code) and ArmySystem.realm_of(repo, code, state) == realm:
 					return true
 	return false
 

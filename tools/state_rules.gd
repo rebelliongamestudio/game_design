@@ -156,8 +156,8 @@ static func __population(repo: DataRepository, state: GameState, out: Array[Stri
 
 
 static func __units(repo: DataRepository, state: GameState, out: Array[String]) -> void:
-	for table: Dictionary in [state.regiments, state.foes]:
-		var ours := is_same(table, state.regiments)
+	for table: Dictionary in [state.force.regiments, state.force.foes]:
+		var ours := is_same(table, state.force.regiments)
 		for code: String in table:
 			var entry: Regiment = table[code]
 			var row: Unit = state.force.army_roster.get(code)
@@ -175,8 +175,8 @@ static func __units(repo: DataRepository, state: GameState, out: Array[String]) 
 				var count: int = counts[key]
 				__want(out, count >= 0, "%s has %s %d" % [code, key, count])
 			__want(out, repo.battle_stances.has(entry.stance), "%s has the stance %s" % [code, entry.stance])
-	for code: String in state.regiments:
-		__want(out, not state.foes.has(code), "%s is the crown's and a foe" % code)
+	for code: String in state.force.regiments:
+		__want(out, not state.force.foes.has(code), "%s is the crown's and a foe" % code)
 
 
 static func __battles(repo: DataRepository, state: GameState, out: Array[String]) -> void:
@@ -231,7 +231,7 @@ static func __seats(repo: DataRepository, state: GameState, out: Array[String]) 
 		__want(out, repo.burgs.has(town) and row != null, "%s has the seat of %s" % [code, town])
 		__want(out, not sits.has(code), "%s has the seats of %s and %s" % [code, sits.get(code), town])
 		sits[code] = town
-		if state.regiments.has(code) and Regiment.militia_town_of(state, code) == "":   # a militia stands beside a point that is taken
+		if state.force.regiments.has(code) and Regiment.militia_town_of(state, code) == "":   # a militia stands beside a point that is taken
 			__want(out, MapCoords.within_m(Units.at_m(repo, state, code), MapManors.town_point_m(repo, town), int(CampSlots.town_reach_m(repo, town))),
 				"%s has the seat of %s and stands %d m off it" % [code, town, Vector2(Units.at_m(repo, state, code) - MapManors.town_point_m(repo, town)).length()])
 
@@ -263,7 +263,7 @@ static func __revolt(repo: DataRepository, state: GameState, out: Array[String])
 	__want(out, revolt.is_open() == (revolt.ended_day == 0), "the revolt ended on day %d as '%s'" % [revolt.ended_day, revolt.verdict])
 	__want(out, revolt.is_open() or revolt.verdict == Revolt.LOST or land.is_empty(), "the revolt is over (%s), and the rebels hold %s" % [revolt.verdict, land])
 	for code: String in units:
-		__want(out, state.foes.has(code) and (EnemyHost.parent_of(state, state.foes[code].host) == revolt.host or __is_militia(code)), "%s is the rebels' and of no host of theirs" % code)
+		__want(out, state.force.foes.has(code) and (EnemyHost.parent_of(state, state.force.foes[code].host) == revolt.host or __is_militia(code)), "%s is the rebels' and of no host of theirs" % code)
 	if not revolt.is_open():
 		return
 	__want(out, state.force.hosts.has(revolt.host), "the rebels are in arms without a host")
@@ -279,7 +279,7 @@ static func __groups(repo: DataRepository, state: GameState, out: Array[String])
 		var members := group.members
 		__want(out, members.size() >= int(repo.bal("army_group_min_members")), "army %s has %d members" % [id, members.size()])
 		for code in members:
-			__want(out, state.regiments.has(code) and not member_of.has(code), "%s is in the armies %s and %s" % [code, member_of.get(code, "(none)"), id])
+			__want(out, state.force.regiments.has(code) and not member_of.has(code), "%s is in the armies %s and %s" % [code, member_of.get(code, "(none)"), id])
 			member_of[code] = id
 
 
@@ -290,7 +290,7 @@ static func __supplies(repo: DataRepository, state: GameState, out: Array[String
 			__want(out, units >= 0, "%s has %d units of the %s's" % [town, units, pool])
 	for code: String in state.march.supply_lines:
 		var line: SupplyLine = state.march.supply_lines[code]
-		__want(out, state.regiments.has(code), "a supply line to %s, no regiment of the crown's" % code)
+		__want(out, state.force.regiments.has(code), "a supply line to %s, no regiment of the crown's" % code)
 		__want(out, repo.burgs.has(line.town), "a supply line from %s" % line.town)
 
 
@@ -311,7 +311,7 @@ static func __sieges(repo: DataRepository, state: GameState, out: Array[String])
 			__want(out, state.force.hosts.has(host) and Siege.of_host(state, host) == siege,
 				"siege %s has the host %s, which is no more or in another" % [id, host])
 		for code: String in siege.units:
-			__want(out, state.regiments.has(code), "siege %s has %s, no regiment of the crown's" % [id, code])
+			__want(out, state.force.regiments.has(code), "siege %s has %s, no regiment of the crown's" % [id, code])
 		__want(out, siege.integrity >= 0 and siege.integrity <= 1000, "siege %s has integrity %d" % [id, siege.integrity])
 
 

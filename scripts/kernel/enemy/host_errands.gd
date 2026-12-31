@@ -16,7 +16,7 @@ static func _of_day(repo: DataRepository, state: GameState, host: String) -> Dic
 	if record == null or not record.mode in EnemyHost.TARGETING or not HostRoad.has_one(repo, state, host):
 		return out
 	for code in _road_party(repo, state, host):
-		out[code] = state.regiments[state.enemy.mind_of(host).cut.by].at()
+		out[code] = state.force.regiments[state.enemy.mind_of(host).cut.by].at()
 	if record.hunger != "":
 		var ground := _foraging_ground(repo, state, host)
 		for code in _foragers(repo, state, host):
@@ -28,13 +28,13 @@ static func _of_day(repo: DataRepository, state: GameState, host: String) -> Dic
 ## Whether `code` has come to where its errand sends it: it stands, in contact with that place or in the province it is
 ## to live off.
 static func _is_there(repo: DataRepository, state: GameState, code: String, to: Vector2i) -> bool:
-	var column := state.foes[code]
+	var column := state.force.foes[code]
 	if column.order == ArmySystem.ORDER_MARCH:
 		return false
 	if MapCoords.within_m(column.at(), to, int(repo.bal("battle_contact_km") * 1000.0)):
 		return true
 	var cut := state.enemy.mind_of(column.host).cut
-	return (cut == null or not state.regiments.has(cut.by) or state.regiments[cut.by].at() != to) \
+	return (cut == null or not state.force.regiments.has(cut.by) or state.force.regiments[cut.by].at() != to) \
 		and ArmyTerrain.province_of(repo, state, Units.row(repo, code, state)) == __province_at(repo, state, to)
 
 
@@ -45,16 +45,16 @@ static func _is_there(repo: DataRepository, state: GameState, code: String, to: 
 static func _road_party(repo: DataRepository, state: GameState, host: String) -> Array[String]:
 	var out: Array[String] = []
 	var cut := state.enemy.mind_of(host).cut
-	if cut == null or EnemyHost.of(state, host).is_weak() or not state.regiments.has(cut.by):
+	if cut == null or EnemyHost.of(state, host).is_weak() or not state.force.regiments.has(cut.by):
 		return out
 	var foes := __on_the_road(repo, state, cut.by)
 	if foes.is_empty() or __at_blows(state, host, foes):
 		return out
-	var at := state.regiments[cut.by].at()
+	var at := state.force.regiments[cut.by].at()
 	var free := __free(repo, state, host)
 	var far := {}
 	for code: String in free:
-		far[code] = MapCoords.dist2(state.foes[code].at(), at)
+		far[code] = MapCoords.dist2(state.force.foes[code].at(), at)
 	free.sort_custom(func(a: String, b: String) -> bool: return a < b if far[a] == far[b] else far[a] < far[b])
 	for code: String in free:
 		out.append(code)
@@ -80,7 +80,7 @@ static func _foraging_ground(repo: DataRepository, state: GameState, host: Strin
 	var lead := HostRoad.lead_of(repo, state, host)
 	if lead == "":
 		return CampSlots.NONE
-	var here := state.foes[lead].at()
+	var here := state.force.foes[lead].at()
 	# the search goes over every manor of the realm, and a host is sent on several times a day
 	var kept := StateCache.of(state, &"host_errands")
 	var key := [repo.get_instance_id(), here, state.absolute_day(), state.land.forage_revision,
@@ -117,12 +117,12 @@ static func __on_the_road(repo: DataRepository, state: GameState, by: String) ->
 	var out: Array[String] = []
 	if ArmyGround.garrison_town(repo, state, by) != "":
 		return out
-	var at := state.regiments[by].at()
+	var at := state.force.regiments[by].at()
 	var reach := int(repo.bal("supply_cut_reach_m"))
-	var codes: Array = state.regiments.keys()
+	var codes: Array = state.force.regiments.keys()
 	codes.sort()
 	for code: String in codes:
-		if MapCoords.within_m(state.regiments[code].at(), at, reach) and not state.regiments[code].tie.captured \
+		if MapCoords.within_m(state.force.regiments[code].at(), at, reach) and not state.force.regiments[code].tie.captured \
 				and Units.can_fight(repo, state, code) and ArmyGround.garrison_town(repo, state, code) == "":
 			out.append(code)
 	return out

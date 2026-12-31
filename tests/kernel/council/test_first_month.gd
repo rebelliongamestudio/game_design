@@ -228,7 +228,7 @@ func test_the_foot_the_marshal_sends_arrive_fed_and_camp() -> void:
 	assert_false(s.court.pending_event.offers("stay"), "the works still go up")
 	__answer("camp")
 	__days(2)
-	assert_true(CampSystem.lives_in(s.regiments[code]))
+	assert_true(CampSystem.lives_in(s.force.regiments[code]))
 
 
 func test_men_called_back_march_to_the_capital() -> void:
@@ -240,7 +240,7 @@ func test_men_called_back_march_to_the_capital() -> void:
 	var code := StoryWorks._first_there(data, s)
 	__answer("call_back")
 	__days(2)
-	assert_eq(s.regiments[code].order, ArmySystem.ORDER_MARCH)
+	assert_eq(s.force.regiments[code].order, ArmySystem.ORDER_MARCH)
 	assert_eq(StoryWorks._men_there(data, s), [] as Array[String])
 
 
@@ -267,7 +267,7 @@ func __play_to(day: int, code: String) -> int:
 
 
 func __food(code: String) -> int:
-	return ArmyStores.days_in_hand(s.regiments[code].supplies, ArmyStores.supply_use(data, Units.row(data, code, s), s))
+	return ArmyStores.days_in_hand(s.force.regiments[code].supplies, ArmyStores.supply_use(data, Units.row(data, code, s), s))
 
 
 ## The camp was to last until the works were done: then the Marshal asks, and the men who come home are fed.
@@ -290,7 +290,7 @@ func test_a_camp_with_nothing_to_watch_is_asked_about_too() -> void:
 	assert_gt(__food(code), int(data.bal("supply_warn_town_days")))
 	__answer("home")
 	__days(2)
-	assert_eq(s.regiments[code].order, ArmySystem.ORDER_MARCH)
+	assert_eq(s.force.regiments[code].order, ArmySystem.ORDER_MARCH)
 
 
 func test_nobody_asks_about_men_who_have_left() -> void:

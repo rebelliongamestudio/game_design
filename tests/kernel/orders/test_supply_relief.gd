@@ -29,7 +29,7 @@ func __draw_lines() -> void:
 	var state := SuiteData.summoned(repo, SuiteData.campaign(repo, 42))
 	state.post.missives.clear()
 	state.realm.treasury = 1000.0
-	var land: Array = state.regiments.keys().filter(func(c: String) -> bool:
+	var land: Array = state.force.regiments.keys().filter(func(c: String) -> bool:
 		return not Units.is_naval(repo, c, state) and HouseMen.is_kings(repo, state, c) and ArmySeats.seated_in(repo, state, c) == "")
 	land.sort()
 	for lead: String in land:

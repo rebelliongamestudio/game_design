@@ -228,7 +228,7 @@ func test_slip_at_home() -> void:
 
 func test_slip_with_a_unit_chosen() -> void:
 	H.set_stance(repo, state, state.land.realm_of(foreign), "Enemy")
-	for c: String in state.regiments:
+	for c: String in state.force.regiments:
 		Regiment.edit_of(state, c).supplies = 0
 	# a host whose need is far above the 100 a day: the whole day is its share
 	var row := state.force.unit_to_write(code)

@@ -2,7 +2,7 @@ class_name EnemyAi
 extends RefCounted
 ## The hosts at war with the crown: the raider realm's, and the rebels' (RealmData.revolt).
 ## A raider's is a row of the pack's raid_hosts.csv: its regiments stand in
-## GameState.foes (never in `regiments`) at the assembly point, and it is
+## ForceData.foes (never in `regiments`) at the assembly point, and it is
 ## an EnemyHost with a HostMind (`raise`). Pure and deterministic: no random number, no
 ## wall-clock; the commander is in the column, so a host's orders take effect
 ## at once, with no courier.
@@ -66,7 +66,7 @@ static func spawn(repo: DataRepository, state: GameState, host: RaidHost) -> voi
 		st.order = ArmySystem.ORDER_STANDBY
 		st.camp_town = ""
 		st.host = code
-		state.foes[unit] = st
+		state.force.put_foe(unit, st)
 	var towns := state.land.seated.keys()
 	towns.sort()
 	for town: String in towns:
@@ -233,7 +233,7 @@ static func arrival_substep(repo: DataRepository, state: GameState, march_entrie
 			if EnemyAnswer.on_its_way(state, c) or EnemyHostMarch._bound_elsewhere(repo, state, c, town):
 				continue
 			if EnemyHostMarch._station_at_town(repo, state, c, town, occupation) and march_entries.has(c):
-				ArmyMarch.retire_column(march_entries[c], state.foes[c])
+				ArmyMarch.retire_column(march_entries[c], state.force.foes[c])
 		if mode == EnemyHost.MODE_DEPLOYING:
 			EnemyHostMarch._update_deployment(repo, state, code)
 
@@ -368,13 +368,13 @@ static func __lost_battle(repo: DataRepository, state: GameState, host_code: Str
 	var record := EnemyHost.of(state, host_code)
 	if record != null and state.enemy.mind_of(host_code).field_lost_day >= 0:
 		return true
-	var own := func(c: String) -> bool: return state.foes.has(c) and state.foes[c].host == host_code
+	var own := func(c: String) -> bool: return state.force.foes.has(c) and state.force.foes[c].host == host_code
 	for battle: Battle in Battle.all(state):
 		if battle.flight.routed_side != "" and battle.side(battle.flight.routed_side).units.any(own) \
 				and EnemyAnswer.beaten_by(repo, state, host_code, battle.id, battle.side(battle.flight.routed_side).units.filter(own)):
 			return true
 	return not live.is_empty() and live.all(func(c: String) -> bool:
-		return state.foes[c].tie.disengaging == 1)
+		return state.force.foes[c].tie.disengaging == 1)
 
 
 ## Whether the crown has beaten a host of `roles`: it lost a battle that sent it
@@ -382,7 +382,7 @@ static func __lost_battle(repo: DataRepository, state: GameState, host_code: Str
 static func beaten(repo: DataRepository, state: GameState, roles: String) -> bool:
 	for h: String in EnemyHost.hosts_in(repo, state, roles):
 		if state.enemy.minds[h].field_lost_day >= 0 or EnemyHost.regiments_of(state, h).any(
-				func(c: String) -> bool: return state.foes[c].tie.captured):
+				func(c: String) -> bool: return state.force.foes[c].tie.captured):
 			return true
 	return false
 
@@ -477,7 +477,7 @@ static func __main_mind(repo: DataRepository, state: GameState) -> EnemyHost:
 ## Whether a day of the host's truce is left: the last its columns were let go for.
 static func __truce_holds(state: GameState, host_code: String) -> bool:
 	return EnemyHost.regiments_of(state, host_code).any(func(c: String) -> bool:
-		return state.foes[c].tie.let_go_until >= state.absolute_day())
+		return state.force.foes[c].tie.let_go_until >= state.absolute_day())
 
 
 ## Halts every live column of the host that is in no battle where it stands
@@ -486,7 +486,7 @@ static func __halt(repo: DataRepository, state: GameState, host_code: String,
 		away: Dictionary[String, Vector2i] = {}) -> Array[String]:
 	var halted: Array[String] = []
 	for c: String in ArmySystem.live_regiments(repo, state, host_code):
-		if Battle.of(state, c) != null or state.foes[c].tie.disengaging == 1 or away.has(c):
+		if Battle.of(state, c) != null or state.force.foes[c].tie.disengaging == 1 or away.has(c):
 			continue
 		var e := Regiment.edit_of(state, c)
 		e.order = ArmySystem.ORDER_GARRISON
@@ -550,7 +550,7 @@ static func _march_host(repo: DataRepository, state: GameState, host_code: Strin
 	for c in errands:
 		if not called.has(c):
 			away[c] = errands[c]
-			if not HostErrands._is_there(repo, state, c, errands[c]) and not ArmyRoute.stands_halted(repo, state, c, state.foes[c], errands[c]):
+			if not HostErrands._is_there(repo, state, c, errands[c]) and not ArmyRoute.stands_halted(repo, state, c, state.force.foes[c], errands[c]):
 				CampSystem.aim_with_camp_gate(repo, state, c, errands[c])
 	if mode == EnemyHost.MODE_ASSEMBLE:
 		to = EnemyHost.home_m(repo, state, host_code)
@@ -566,7 +566,7 @@ static func _march_host(repo: DataRepository, state: GameState, host_code: Strin
 	if mode == EnemyHost.MODE_SIEGE and SiegeSystem.garrison_fit(repo, state, record.target_id) == 0:
 		occupation = EnemyHostMarch._occupation_column(repo, state, host_code, to)
 	for c: String in ArmySystem.live_regiments(repo, state, host_code):
-		var e: Regiment = state.foes[c]
+		var e: Regiment = state.force.foes[c]
 		if Battle.of(state, c) != null or away.has(c):
 			continue
 		if e.tie.disengaging == 1:

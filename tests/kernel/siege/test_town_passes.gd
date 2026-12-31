@@ -15,7 +15,7 @@ func before_each() -> void:
 	repo = SuiteData.repo()
 	s = SuiteData.campaign(repo, 7)
 	SuiteData.clear_hosts(s)
-	s.foes.clear()
+	s.force.foes.clear()
 	ours = repo.resolve_realm("player_realm")
 	raider = repo.resolve_realm("raider_realm")
 	term = int(repo.bal("town_passes_days"))
@@ -171,7 +171,7 @@ func test_the_king_is_warned_while_there_is_time() -> void:
 
 
 func test_a_regiment_whose_home_is_gone_goes_home_to_the_seat() -> void:
-	for code: String in s.regiments:
+	for code: String in s.force.regiments:
 		var row := Units.row(repo, code, s)
 		var town := row.camp_town
 		if town == "" or s.land.province_of_town(town) != row.province_code or town == s.land.seat_of(row.province_code):

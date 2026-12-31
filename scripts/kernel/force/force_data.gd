@@ -1,8 +1,14 @@
 class_name ForceData
 extends SubjectData
-## The armed men of every realm: the units, who serves in them, what has become of each, the prisoners, and the hosts at
+## The armed men of every realm: the regiments in the field, the units, who serves in them, what has become of each, the prisoners, and the hosts at
 ## war with the crown. What a host thinks is the enemy's own (EnemyData).
 
+## The crown's regiments in the field, by code: where each stands and marches, and what state it is in (Regiment). Who may
+## write which field of one: tests/kernel/test_regiment_fields.gd.
+var regiments: Dictionary[String, Regiment] = {}
+## Everybody else's, by code: the hosts' columns, garrisons and militias. Apart, so that whoever goes through the crown's
+## never meets a foe; Units.record_or_start reads both.
+var foes: Dictionary[String, Regiment] = {}
 ## Every kingdom's army as units: unit code -> its Unit. Split from the pack once, as the
 ## campaign starts (ArmySplit); read through Units.row / ArmySystem.roster, never directly.
 var army_roster: Dictionary[String, Unit] = {}
@@ -25,6 +31,27 @@ var hosts: Dictionary[String, EnemyHost] = {}
 ## copy. It is built when it is first asked for, from a table of `indexed` cohorts.
 var by_person: Dictionary[String, PackedStringArray] = {}
 var indexed := -1
+
+
+# --- The regiments in the field ----------------------------------------------------
+
+func put_regiment(code: String, regiment: Regiment) -> void:
+	_put(regiments, code, regiment)
+
+
+func put_foe(code: String, regiment: Regiment) -> void:
+	_put(foes, code, regiment)
+
+
+## The regiment `code`, a foe's first, to be written; null for neither.
+func regiment_to_write(code: String) -> Regiment:
+	return _edit(foes if foes.has(code) else regiments, code) as Regiment
+
+
+## No regiment `code` stands in the field any more, on either side.
+func drop_regiment(code: String) -> void:
+	_drop(foes, code)
+	_drop(regiments, code)
 
 
 # --- The units and their men -----------------------------------------------------

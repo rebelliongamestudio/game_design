@@ -62,7 +62,7 @@ func _besiege(s: GameState, host: String, garrison: Array) -> String:
 	var at := _town_m(town)
 	# every other regiment stands at the depot, out of the siege's way
 	var away := _town_m(TownStores.depot(repo, s))
-	for c: String in s.regiments.keys():
+	for c: String in s.force.regiments.keys():
 		if not c in garrison:
 			_place(s, c, away, ArmySystem.ORDER_STANDBY)
 	for c: String in garrison:
@@ -198,7 +198,7 @@ func test_a_town_starves_when_its_stores_and_its_garrisons_are_spent() -> void:
 	var town := _besiege(s, main, [g])
 	s.land.drop_stock(town)
 	var carried := SuiteData.reloaded(s)
-	assert_gt(int(carried.regiments[g].supplies), 0, "the garrison carries its own")
+	assert_gt(int(carried.force.regiments[g].supplies), 0, "the garrison carries its own")
 	assert_false(SiegeSystem.starving(repo, carried, town),
 		"empty stores, but the garrison still eats what it carries: no hunger yet")
 	Regiment.edit_of(s, g).supplies = 0
@@ -225,8 +225,8 @@ func test_a_besieged_garrison_is_fed_only_by_its_town() -> void:
 	assert_false(SiegeGround.besieged(repo, free, town))
 	SupplyLines.day_step(repo, free, free.post.couriers)
 	SupplyLines.day_step(repo, s, s.post.couriers)
-	assert_gt(int(free.regiments[g].supplies), 0, "unbesieged, the depot feeds a dry town's garrison")
-	assert_eq(int(s.regiments[g].supplies), 0, "besieged, nothing comes in from outside")
+	assert_gt(int(free.force.regiments[g].supplies), 0, "unbesieged, the depot feeds a dry town's garrison")
+	assert_eq(int(s.force.regiments[g].supplies), 0, "besieged, nothing comes in from outside")
 
 
 ## --- the assault (the ordinary town battle) -------------------------
@@ -307,7 +307,7 @@ func test_a_host_without_food_does_not_storm() -> void:
 	assert_true(SiegeSystem._record_of(s, main).assault, "armed")
 	var fed := {}
 	for code: String in EnemyHost.regiments_of(s, main):
-		fed[code] = s.foes[code].supplies
+		fed[code] = s.force.foes[code].supplies
 		Regiment.edit_of(s, code).supplies = 0
 	assert_eq(BattleDay._settle_day(repo, s), [], "nobody goes in")
 	for _i: int in 2:
@@ -416,8 +416,8 @@ func test_a_capture_takes_the_towns_manors_with_a_reason() -> void:
 	assert_eq(_modes(Play.hosts_told(s), main, "HOLD").size(), 1, "told as a host_mode, with its why")
 	assert_null(SiegeSystem._record_of(s, main), "the siege is over")
 	assert_eq(_of(ev, "siege_fallen").size(), 1, "the fall is news")
-	assert_eq(String(s.regiments[g].order), ArmySystem.ORDER_MARCH, "the garrison marches out")
-	assert_eq(int(s.regiments[g].tie.disengaging), 1, "unmolested on its way")
+	assert_eq(String(s.force.regiments[g].order), ArmySystem.ORDER_MARCH, "the garrison marches out")
+	assert_eq(int(s.force.regiments[g].tie.disengaging), 1, "unmolested on its way")
 
 
 func test_hold_host_leaving_liberates_the_manors() -> void:
@@ -588,7 +588,7 @@ func test_hold_host_stays_and_is_not_rethought() -> void:
 		Regiment.edit_of(s, c).supplies = 0           # it lives off the town it took
 	var before := {}
 	for c: String in EnemyHost.regiments_of(s, main):
-		before[c] = [int(s.foes[c].x_m), int(s.foes[c].y_m), String(s.foes[c].order)]
+		before[c] = [int(s.force.foes[c].x_m), int(s.force.foes[c].y_m), String(s.force.foes[c].order)]
 	s.force.hosts[main].think_day = -999
 	EnemyAi.step_day(repo, s)
 	EnemyAi._think_day(repo, s)
@@ -596,7 +596,7 @@ func test_hold_host_stays_and_is_not_rethought() -> void:
 	assert_eq(String(s.force.hosts[main].mode), "HOLD", "a host holding a town neither thinks nor starves home")
 	assert_eq(String(s.force.hosts[main].target_id), town, "and keeps its town")
 	for c: String in EnemyHost.regiments_of(s, main):
-		assert_eq([int(s.foes[c].x_m), int(s.foes[c].y_m), String(s.foes[c].order)], before[c], c + " stays")
+		assert_eq([int(s.force.foes[c].x_m), int(s.force.foes[c].y_m), String(s.force.foes[c].order)], before[c], c + " stays")
 
 
 func test_other_hosts_skip_an_occupied_town() -> void:
@@ -695,7 +695,7 @@ func test_departed_garrison_keeps_siege_intent_until_an_actual_column_reaches_th
 	assert_eq(SiegeSystem._record_of(s, main).ladders, 30)
 	var moving: Array[String] = []
 	for code: String in ArmySystem.live_regiments(repo, s, main):
-		if String(s.foes[code].order) == ArmySystem.ORDER_MARCH:
+		if String(s.force.foes[code].order) == ArmySystem.ORDER_MARCH:
 			moving.append(code)
 	assert_eq(moving.size(), 1, "one closest available column approaches; other camps hold")
 	if moving.is_empty():
@@ -724,8 +724,8 @@ func test_retaken_town_sends_hold_host_retreating() -> void:
 	assert_eq(_of(ev, "siege_liberated").size(), 1)
 	var home := EnemyHost.home_m(repo, s, main)
 	for c: String in ArmySystem.live_regiments(repo, s, main):
-		assert_eq(String(s.foes[c].order), ArmySystem.ORDER_MARCH, c + " marches")
-		assert_eq(Vector2i(int(s.foes[c].dest_x_m), int(s.foes[c].dest_y_m)), home, c + " for home")
+		assert_eq(String(s.force.foes[c].order), ArmySystem.ORDER_MARCH, c + " marches")
+		assert_eq(Vector2i(int(s.force.foes[c].dest_x_m), int(s.force.foes[c].dest_y_m)), home, c + " for home")
 
 
 func test_capture_mid_assault_ends_the_assault() -> void:
@@ -844,7 +844,7 @@ func test_relief_force_joins_battle_and_can_lift_siege() -> void:
 		assert_false(g in e.named(), "the garrison does not sortie, nor joins")
 	var fell_back := false
 	for c: String in EnemyHost.regiments_of(s, main):
-		fell_back = fell_back or int(s.foes[c].tie.disengaging) == 1
+		fell_back = fell_back or int(s.force.foes[c].tie.disengaging) == 1
 	assert_true(fell_back, "the battered besiegers are driven off")
 	HostSieges.settle_day(repo, s, ev)
 	EnemyAi.step_day(repo, s)
@@ -902,7 +902,7 @@ func test_a_supply_line_into_a_besieged_town_is_cut() -> void:
 		assert_eq(cut[0].by, kingdom, "by the besiegers' kingdom")
 		assert_eq(cut[0].host, main, "the host that holds the road")
 	assert_eq(String(s.march.supply_lines[g].state), SupplyLines.CUT)
-	assert_eq(int(s.regiments[g].supplies), 0, "nothing came through")
+	assert_eq(int(s.force.regiments[g].supplies), 0, "nothing came through")
 	assert_eq(SupplyLines.day_step(repo, s, s.post.couriers).filter(func(e: RegimentNews) -> bool:
 		return e.kind == "cut").size(), 0, "said once")
 	# the host goes home: the road is open again
@@ -910,7 +910,7 @@ func test_a_supply_line_into_a_besieged_town_is_cut() -> void:
 	var after := SupplyLines.day_step(repo, s, s.post.couriers)
 	assert_eq(after.filter(func(e: RegimentNews) -> bool:
 		return e.kind == "restored" and e.regiment == g).size(), 1, "restored")
-	assert_gt(int(s.regiments[g].supplies), 0, "and it delivers")
+	assert_gt(int(s.force.regiments[g].supplies), 0, "and it delivers")
 
 
 ## --- a host going home fights no more (RETREAT / WITHDRAW) ------------------------
@@ -1130,7 +1130,7 @@ func test_siege_reserve_follows_its_main_host_home() -> void:
 	assert_eq(String(s.force.hosts[reserve].mode), "RETREAT", "the reserve goes home with its main host")
 	var home := EnemyHost.home_m(repo, s, reserve)
 	for c: String in ArmySystem.live_regiments(repo, s, reserve):
-		assert_eq(Vector2i(int(s.foes[c].dest_x_m), int(s.foes[c].dest_y_m)), home, c + " marches home")
+		assert_eq(Vector2i(int(s.force.foes[c].dest_x_m), int(s.force.foes[c].dest_y_m)), home, c + " marches home")
 	var s2 := SuiteData.campaign(repo, 7)
 	var r2 := _with_reserve(s2)
 	HostIntent.turn(repo, s2, String(r2[0]), "WITHDRAW", "test")
@@ -1263,7 +1263,7 @@ func _host_census(state: GameState, garrison: Array) -> Dictionary:
 		+ EnemyHost.regiments_of(state, EnemyGarrison._key_of(_host("main"), EnemyGarrison._CAMP))
 	for code: String in codes:
 		fit += MilitaryRoster.fit(state, code)
-		supplies += int(state.foes[code].supplies)
+		supplies += int(state.force.foes[code].supplies)
 		var unit := Units.row(repo, code, state)
 		for arm: String in repo.arms:
 			equipment[arm] = int(equipment.get(arm, 0)) + unit.men(arm)
@@ -1353,7 +1353,7 @@ func test_a_siege_on_the_day_loop_wears_down_storms_and_takes_the_town() -> void
 		if receipt != null and receipt.moves.any(func(move: MenMove.OfCohort) -> bool: return move.to == "dead" and move.count > 0):
 			charged_deaths -= int(line.delta)
 	assert_eq(charged_deaths, int(after.dead) - int(before.dead), "campaign deaths debit source population once")
-	for entry: Regiment in s.regiments.values() + s.foes.values():
+	for entry: Regiment in s.force.regiments.values() + s.force.foes.values():
 		assert_gte(int(entry.supplies), 0, "live supplies never become negative")
 	gut.p("P21 crew control: " + JSON.stringify({"legacy": legacy, "actual": census,
 		"actual_days": fell_after, "actual_trace": _of(run.events, "siege_day"), "actual_fall": _of(run.events, "siege_fallen")}))

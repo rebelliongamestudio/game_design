@@ -50,7 +50,7 @@ func test_a_treasury_under_nothing_shows_what_this_month_settles() -> void:
 	session.run(&"next_tick")   # a month lived
 	var last := roundi(session.kernel.current_report.purses["treasury"].gained())
 	session.fixture(func(s: GameState) -> void:
-		for code: String in s.regiments:
+		for code: String in s.force.regiments:
 			Regiment.edit_of(s, code).house_service.owed = 2000
 		s.realm.treasury = -51.0)
 	var t := _bar()
@@ -67,12 +67,12 @@ func test_a_treasury_under_nothing_shows_what_this_month_settles() -> void:
 	assert_ne(month, last)
 	assert_string_contains(shown, UiPalette.format_delta(month), "what the month settled")
 	var owed := 0
-	for code: String in session.kernel.state.regiments:
-		owed += session.kernel.state.regiments[code].house_service.owed
+	for code: String in session.kernel.state.force.regiments:
+		owed += session.kernel.state.force.regiments[code].house_service.owed
 	assert_gt(owed, 0)
 	assert_string_contains(tip, "%s gold of the men's pay will still be owed" % Msg.grouped(owed))
 	session.fixture(func(s: GameState) -> void:
-		for code: String in s.regiments:
+		for code: String in s.force.regiments:
 			Regiment.edit_of(s, code).house_service.owed = 0
 		s.realm.treasury = 800.0)
 	await wait_process_frames(2)

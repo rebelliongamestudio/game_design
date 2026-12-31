@@ -83,7 +83,7 @@ func test_delivery_applies_the_order_on_that_day_and_not_before() -> void:
 	CourierArrivals.ride_day(repo, s)
 	assert_eq(ArmyRoute.order_of(repo, s, code), ArmySystem.ORDER_MARCH)
 	assert_eq(MapCoords.pack_to_metres(repo, ArmyRoute.destination_of(repo, s, code)), dest)
-	assert_eq(int(s.regiments[code].order_id), 1)
+	assert_eq(int(s.force.regiments[code].order_id), 1)
 
 
 func test_an_older_order_arriving_late_is_set_aside() -> void:
@@ -362,9 +362,9 @@ func test_a_redirect_delivered_on_a_march_day_keeps_the_old_walk_for_today() -> 
 	control_engine.advance(control)
 	assert_eq(report.status, "complete")
 	assert_true(s.post.couriers.is_empty(), "the one-day courier has delivered")
-	var entry: Regiment = s.regiments[code]
+	var entry: Regiment = s.force.regiments[code]
 	assert_eq(Vector2i(int(entry.x_m), int(entry.y_m)),
-		Vector2i(int(control.regiments[code].x_m), int(control.regiments[code].y_m)),
+		Vector2i(int(control.force.regiments[code].x_m), int(control.force.regiments[code].y_m)),
 		"today uses the route saved at phase start")
 	assert_eq(Vector2i(int(entry.dest_x_m), int(entry.dest_y_m)), new_dest,
 		"the courier's redirected order is in force for tomorrow")
@@ -375,7 +375,7 @@ func test_a_redirect_rebuilds_tomorrows_waypoint_route_from_todays_final_positio
 		var s := SuiteData.summoned(repo, SuiteData.campaign(repo, 7))
 		s.tick = 1
 		s.day = 10
-		s.foes.clear()
+		s.force.foes.clear()
 		SuiteData.clear_hosts(s)
 		repo.balance["army_clearance_on"] = 0.0
 		for arm in repo.arm_rules:
@@ -403,14 +403,14 @@ func test_a_redirect_rebuilds_tomorrows_waypoint_route_from_todays_final_positio
 		s.post.couriers = [courier]
 		assert_eq(TickEngine.new(repo).resolve_day(s).status, "complete")
 		assert_true(s.post.couriers.is_empty(), "the redirect was delivered")
-		entry = s.regiments[code]
+		entry = s.force.regiments[code]
 		assert_eq(Vector2i(int(entry.x_m), int(entry.y_m)), today_end,
 			"both an arrival and an unfinished old march keep today's old movement")
 		assert_eq(entry.march.waypoints_m, [[waypoint.x, waypoint.y]], "tomorrow still visits the ordered waypoint")
 		# JSON must preserve the pending order, with its road starting at today's actual finish.
 		s = SuiteData.reloaded(s)
 		assert_eq(TickEngine.new(repo).resolve_day(s).status, "complete")
-		entry = s.regiments[code]
+		entry = s.force.regiments[code]
 		assert_eq(Vector2i(int(entry.x_m), int(entry.y_m)), today_end + Vector2i(0, 1000),
 			"the new straight north route starts here, never via yesterday's curve samples")
 		assert_eq(entry.march.waypoints_m, [[waypoint.x, waypoint.y]])

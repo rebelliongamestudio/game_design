@@ -16,7 +16,7 @@ func before_each() -> void:
 	s = SuiteData.campaign(repo, 11)
 	main = Play.host(repo, RaidHost.ROLE_MAIN)
 	reserve = Play.host(repo, RaidHost.ROLE_RESERVE)
-	for code: String in s.regiments.keys():
+	for code: String in s.force.regiments.keys():
 		Play.place(repo, s, code, Play.town_m(repo, TownStores.depot(repo, s)), ArmySystem.ORDER_STANDBY)
 	for row in repo.raid_hosts:
 		if row.host_code in [main, reserve]:
@@ -46,7 +46,7 @@ func __set_supplies(units: int) -> void:
 
 
 func __carried() -> int:
-	return EnemyHost.regiments_of(s, main).reduce(func(sum: int, c: String) -> int: return sum + s.foes[c].supplies, 0)
+	return EnemyHost.regiments_of(s, main).reduce(func(sum: int, c: String) -> int: return sum + s.force.foes[c].supplies, 0)
 
 
 func test_a_host_at_its_camp_has_a_full_depot_of_its_own() -> void:
@@ -81,7 +81,7 @@ func test_a_depot_that_holds_too_little_for_all_gives_each_its_part_and_no_more_
 	s.force.host_to_write(main).put_depot(100)
 	EnemyMuster._stock_up(repo, s, main)
 	assert_eq([__carried(), s.force.hosts[main].units], [100, 0])
-	assert_true(EnemyHost.regiments_of(s, main).all(func(c: String) -> bool: return s.foes[c].supplies > 0))
+	assert_true(EnemyHost.regiments_of(s, main).all(func(c: String) -> bool: return s.force.foes[c].supplies > 0))
 
 
 func test_it_stays_while_the_depot_holds_too_little_and_the_reserve_with_it() -> void:
@@ -109,7 +109,7 @@ func test_its_realm_brings_a_share_each_month_until_it_is_full() -> void:
 
 func test_a_host_with_nobody_left_needs_nothing_and_does_not_set_out() -> void:
 	for code: String in EnemyHost.regiments_of(s, main):
-		s.foes.erase(code)
+		s.force.foes.erase(code)
 	assert_eq([HostDepots.need_of(repo, s, main, 30), HostDepots.days_left(repo, s, main)], [0, 0])
 	assert_false(EnemyMuster._is_ready(repo, s, main))
 
@@ -129,12 +129,12 @@ func test_the_least_of_its_columns_guards_the_camp_when_it_sets_out() -> void:
 	assert_true(EnemyHost.guards_camp(s, __guard()))
 	__step(__appear(main) + 40)
 	assert_eq(__mode(__guard()), EnemyHost.MODE_ASSEMBLE, "it never sets out")
-	assert_true(MapCoords.within_m(s.foes[least].at(), EnemyHost.home_m(repo, s, main), int(repo.bal("army_spread_reach_m"))))
+	assert_true(MapCoords.within_m(s.force.foes[least].at(), EnemyHost.home_m(repo, s, main), int(repo.bal("army_spread_reach_m"))))
 
 
 func test_a_host_of_one_column_leaves_nobody_and_a_foray_neither() -> void:
 	for code: String in EnemyHost.regiments_of(s, main).slice(1):
-		s.foes.erase(code)
+		s.force.foes.erase(code)
 	__step(__appear(main))
 	assert_eq(__mode(), EnemyHost.MODE_ADVANCE)
 	assert_false(s.force.hosts.has(__guard()))
@@ -145,7 +145,7 @@ func test_the_guard_is_no_part_of_the_war_the_story_counts() -> void:
 	__step(__appear(main))
 	assert_eq(EnemyHost.hosts_in(repo, s, RaidHost.ROLE_MAIN), [main] as Array[String])
 	for code: String in EnemyHost.regiments_of(s, main):
-		s.foes.erase(code)
+		s.force.foes.erase(code)
 	assert_true(WarBeats._gone(repo, s, main), "the war is over though the guard still stands")
 	s.enemy.mind_to_write(__guard())._lost_field(s.absolute_day())
 	assert_false(EnemyAi.beaten(repo, s, RaidHost.ROLE_MAIN), "a beaten guard is no beaten host")

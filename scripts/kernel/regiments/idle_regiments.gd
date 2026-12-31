@@ -57,7 +57,7 @@ static func __is_free(repo: DataRepository, state: GameState, code: String) -> b
 		return false
 	var at := Units.at_m(repo, state, code)
 	var near := int(repo.bal("pay_letter_foe_km")) * 1000
-	return not state.foes.keys().any(func(foe: String) -> bool:
+	return not state.force.foes.keys().any(func(foe: String) -> bool:
 		return ArmySystem.living_count(repo, state, foe) > 0 and MapCoords.dist2(at, Units.at_m(repo, state, foe)) <= near * near)
 
 

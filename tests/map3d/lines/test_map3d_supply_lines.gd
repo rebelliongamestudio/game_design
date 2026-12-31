@@ -30,7 +30,7 @@ var _town := ""
 func before_each() -> void:
 	_repo = SuiteData.repo()
 	_s = SuiteData.campaign(_repo, 42)
-	var codes: Array = _s.regiments.keys()
+	var codes: Array = _s.force.regiments.keys()
 	codes.sort()
 	_code = String(codes[0])
 	_town = String(TownStores.realm_towns(_repo, _s)[0])

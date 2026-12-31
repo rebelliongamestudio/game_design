@@ -50,7 +50,7 @@ func test_the_days_walk() -> void:
 	__turns(func() -> Variant: return UnitAnswers.new(repo, __now).march_key(code), {
 		"the day": __next_day,
 		"its own row": func() -> void: Regiment.edit_of(state, code).x_m += 30,
-		"another in its place": func() -> void: state.regiments[code] = state.regiments[code].clone(),
+		"another in its place": func() -> void: state.force.put_regiment(code, state.force.regiments[code].clone()),
 		"a courier who set out": func() -> void: state.post.next_courier_id += 1,
 		"one who came in": func() -> void: state.post.couriers.append(Courier.new()),
 	})
@@ -89,7 +89,7 @@ func test_what_is_told_beside_a_name() -> void:
 		"gone": func() -> void: __person(id).flags.append(Character.LEFT_COURT),
 		"dead": func() -> void: __person(id).attributes["health"] = 0,
 		"fallen on the field": func() -> void:
-			var led: String = state.regiments.keys().filter(func(c: String) -> bool: return UnitAnswers.new(repo, __now).commander_of(c) != "")[0]
+			var led: String = state.force.regiments.keys().filter(func(c: String) -> bool: return UnitAnswers.new(repo, __now).commander_of(c) != "")[0]
 			Personnel.move(repo, state, led, "fit", "dead", Personnel.count(state, led, "fit")),
 	})
 
@@ -165,13 +165,13 @@ func __now() -> GameState: return state
 
 func __begin() -> void:
 	state = SuiteData.campaign(repo, 42)
-	code = state.regiments.keys()[0]
+	code = state.force.regiments.keys()[0]
 
 
 ## A foe on the field, by code.
 func __foe() -> String:
 	var foe: String = state.force.army_roster.keys().filter(func(c: String) -> bool: return state.force.army_roster[c].kingdom_code == theirs)[0]
-	state.foes[foe] = Regiment.new()
+	state.force.put_foe(foe, Regiment.new())
 	return foe
 
 

@@ -138,7 +138,7 @@ static func __quote_anew(repo: DataRepository, state: GameState, request: Reques
 		if state.force.army_roster.has(code) or state.force.military_rosters.has(code):
 			return Quote.refused(Msg.make("order.refused.recruit_identity_in_use"))
 	else:
-		if unit == null or unit.kingdom_code != realm or not state.regiments.has(code) or state.regiments[code].tie.captured:
+		if unit == null or unit.kingdom_code != realm or not state.force.regiments.has(code) or state.force.regiments[code].tie.captured:
 			return Quote.refused(Msg.make("order.refused.recruit_no_unit"))
 		if not ServiceTerms.of_unit(repo, unit).takes_recruits():
 			return Quote.refused(Msg.make("order.refused.recruit_company"))
@@ -334,7 +334,7 @@ static func __progress_refusal(repo: DataRepository, state: GameState, project: 
 			return Msg.make("order.refused.recruit_personnel_gone")
 	if not request.is_new():
 		for code in project.units():
-			if not state.force.army_roster.has(code) or not state.regiments.has(code) \
+			if not state.force.army_roster.has(code) or not state.force.regiments.has(code) \
 					or ArmySystem.realm_of(repo, code, state) != realm:
 				return Msg.make("order.refused.recruit_unit_gone")
 			var elsewhere := __place_refusal(repo, state, code, town)
@@ -347,7 +347,7 @@ static func __progress_refusal(repo: DataRepository, state: GameState, project: 
 ## Msg.ok() when the regiment stands where its recruits muster, in `town` or at
 ## its berth, else why not.
 static func __place_refusal(repo: DataRepository, state: GameState, code: String, town: String) -> Dictionary:
-	var entry: Regiment = state.regiments[code]
+	var entry: Regiment = state.force.regiments[code]
 	if entry.order == ArmySystem.ORDER_MARCH:
 		return Msg.make("order.refused.recruit_unit_absent")
 	if ArmyRoute.is_naval(repo, state, code):
@@ -370,10 +370,10 @@ static func __lost(repo: DataRepository, state: GameState, project: RecruitmentP
 	if request.is_new():
 		return Msg.ok()
 	for code in project.units():
-		if not state.force.army_roster.has(code) or not state.regiments.has(code) \
+		if not state.force.army_roster.has(code) or not state.force.regiments.has(code) \
 				or ArmySystem.realm_of(repo, code, state) != repo.resolve_realm("player_realm"):
 			return Msg.make("order.refused.recruit_unit_gone")
-		if (state.regiments[code] as Regiment).tie.captured:
+		if (state.force.regiments[code] as Regiment).tie.captured:
 			return Msg.make("order.refused.regiment_surrendered")
 		# one that brings its own commander may still raise the regiment anew where it stands
 		if MilitaryRoster.living(state, code) == 0 and (not project.quote.needs_commander \
@@ -445,7 +445,7 @@ static func __complete(repo: DataRepository, state: GameState, id: String) -> An
 			service.house = MapManors.crown(state)
 			service.crown_raised = true
 			service.free_days = int(repo.bal("house_free_days"))
-			state.regiments[target] = entry
+			state.force.put_regiment(target, entry)
 	for target in codes:
 		var refusal := MilitaryRoster.capacity_error(repo, state, target)
 		if not Msg.is_ok(refusal):
@@ -516,4 +516,4 @@ static func _nobles(state: GameState, code: String) -> int:
 	return total
 
 static func _commit(tx: StateTx) -> void:
-	tx.commit(["world", "regiments"])
+	tx.commit(["world"])

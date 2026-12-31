@@ -107,7 +107,7 @@ func test_a_lone_kind_is_average() -> void:
 	assert_gt(fleets.size(), 0, "the player's realm has a fleet")
 	for i in range(1, fleets.size()):
 		s.force.drop_unit(String(fleets[i]["regiment_code"]))
-		s.regiments.erase(String(fleets[i]["regiment_code"]))
+		s.force.regiments.erase(String(fleets[i]["regiment_code"]))
 	var lone_code: String = String(fleets[0]["regiment_code"])
 	# Differ the lone fleet's power from its starting value so the assertion
 	# is not trivially satisfied by the untouched default state.
@@ -161,7 +161,7 @@ func test_power_reads_the_ground_the_regiment_stands_on_now() -> void:
 	var row2 := s2.force.unit_to_write(code)
 	row2.x = at.x
 	row2.y = at.y
-	s2.regiments.erase(code)   # no record: it stands where the roster quarters it
+	s2.force.regiments.erase(code)   # no record: it stands where the roster quarters it
 	_seat(s2, code, target)
 	assert_eq(moved, ArmyPower.power(repo, s2, code, "defend"))
 	assert_ne(moved, home, "other works change its power")
@@ -263,7 +263,7 @@ func test_power_on_is_power_of_arms_with_the_regiments_own_state() -> void:
 	var s := SuiteData.campaign(repo, 7)
 	for code: String in _land_codes():
 		var reg := Units.row(repo, code, s)
-		var st: Regiment = s.regiments[code]
+		var st: Regiment = s.force.regiments[code]
 		var fit := ArmySystem.fit_count(repo, s, code)
 		assert_eq(ArmyPower.power_on(repo, s, code, "attack", "hills", "walls"),
 			ArmyPower.power_of_arms(repo, reg.arms(), fit, st.training, st.morale, "attack", "hills", "walls", code, s.tick))

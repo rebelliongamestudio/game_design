@@ -20,7 +20,7 @@ class __Fight:
 ## or one whose `odds` are bad for the crown (SiegeStorm.crown_odds). Any other begins without a stop: the
 ## player hears of it when it asks him something or ends. False for a battle with none of the crown's in it.
 static func stops_the_clock(repo: DataRepository, state: GameState, battle: Battle, odds: int) -> bool:
-	if not (battle.att.units + battle.def.units).any(func(code: String) -> bool: return state.regiments.has(code)):
+	if not (battle.att.units + battle.def.units).any(func(code: String) -> bool: return state.force.regiments.has(code)):
 		return false
 	return __before(repo, state, battle).is_empty() or odds <= int(repo.bal("battle_stop_odds_permille"))
 

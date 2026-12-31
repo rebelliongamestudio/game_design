@@ -34,7 +34,7 @@ func _last_reason(s: GameState, cell: int) -> String:
 ## A land unit of the crown's, not `but`, with men.
 func _other_unit(s: GameState, but: Array) -> String:
 	for c: String in Play.land_regiments(repo):
-		if not c in but and s.regiments.has(c) and ArmySystem.fit_count(repo, s, c) > 0:
+		if not c in but and s.force.regiments.has(c) and ArmySystem.fit_count(repo, s, c) > 0:
 			return c
 	return ""
 
@@ -58,7 +58,7 @@ func _occupied() -> Dictionary:
 	assert_ne(town, "", "a crown town with a garrison of its own")
 	var at := Play.town_m(repo, town)
 	var away := Play.town_m(repo, dep)
-	for c: String in s.regiments.keys():
+	for c: String in s.force.regiments.keys():
 		if c != g:
 			Play.place(repo, s, c, away, ArmySystem.ORDER_STANDBY)
 	Play.place(repo, s, g, at, ArmySystem.ORDER_GARRISON)
@@ -224,7 +224,7 @@ func test_crown_occupation_and_liberation_reasons() -> void:
 	assert_ne(town, "", "an undefended town of the raider realm")
 	var unit := _other_unit(s, [])
 	var away := Play.town_m(repo, TownStores.depot(repo, s))
-	for c: String in s.regiments.keys():
+	for c: String in s.force.regiments.keys():
 		if c != unit:
 			Play.place(repo, s, c, away, ArmySystem.ORDER_STANDBY)
 	var before := {}

@@ -20,7 +20,7 @@ func before_each() -> void:
 
 
 func _land() -> String:
-	var codes: Array = s.regiments.keys()
+	var codes: Array = s.force.regiments.keys()
 	codes.sort()
 	for c in codes:
 		var r := Units.row(repo, String(c))
@@ -102,9 +102,9 @@ func test_the_march_batch_is_one_courier_one_fee() -> void:
 	var days := SupplyLines.wagon_days(repo, SupplyLines.road_km(repo, SupplyLines.road_px(repo, s, code, town)))
 	assert_eq(int(ln.ready_day), day + days, "ready the wagon days after his delivery day")
 	assert_eq(StateRecord.save_list(told), [{"type": "set_out", "regiment": code, "town": town, "days": days}])
-	assert_eq(ArmyStores.carry_of(repo, s.regiments[code]), 10)
+	assert_eq(ArmyStores.carry_of(repo, s.force.regiments[code]), 10)
 	assert_eq(ArmyRoute.order_of(repo, s, code), ArmySystem.ORDER_MARCH)
-	assert_eq(int(s.regiments[code].order_id), c.id)
+	assert_eq(int(s.force.regiments[code].order_id), c.id)
 	var receipts: Array = s.post.missives.filter(func(m: Missive) -> bool: return m.kind == "receipt")
 	assert_eq(receipts.size(), 1, "one receipt")
 	var r: Missive = receipts[0]

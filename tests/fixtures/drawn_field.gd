@@ -36,11 +36,11 @@ static func stand(test: GutTest, gap_m := 3000) -> Dictionary:
 	repo.balance["battle_standoff_gap_m"] = gap_m
 	repo.balance["battle_deploy_step_m"] = gap_m + 1000  # both reach their lines within the day
 	var state := Scenario.contact(repo, 10)
-	var foe := String(state.foes.keys()[0])
+	var foe := String(state.force.foes.keys()[0])
 	var own := ""
-	for code: String in state.regiments:
-		if Vector2(state.regiments[code].x_m, state.regiments[code].y_m).distance_to(
-				Vector2(state.foes[foe].x_m, state.foes[foe].y_m)) < 2000:
+	for code: String in state.force.regiments:
+		if Vector2(state.force.regiments[code].x_m, state.force.regiments[code].y_m).distance_to(
+				Vector2(state.force.foes[foe].x_m, state.force.foes[foe].y_m)) < 2000:
 			own = code
 	test.assert_false(BattleContacts.discover_contacts(repo, state).is_empty())
 	state.day += 1

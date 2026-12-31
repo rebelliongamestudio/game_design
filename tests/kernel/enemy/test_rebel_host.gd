@@ -50,7 +50,7 @@ func __set_heart(morale: int) -> void:
 
 ## The crown's regiments far from the rebels, so no battle holds them.
 func __clear_the_field() -> void:
-	for code: String in s.regiments.keys():
+	for code: String in s.force.regiments.keys():
 		Play.place(repo, s, code, Play.town_m(repo, TownStores.depot(repo, s)), ArmySystem.ORDER_STANDBY)
 
 
@@ -82,7 +82,7 @@ func test_it_gathers_at_its_seat_and_sets_out() -> void:
 	EnemyAi.step_day(repo, s)
 	assert_eq(__mode(), EnemyHost.MODE_ASSEMBLE)
 	for code in EnemyHost.columns_of(s, host):
-		var column := s.foes[code]
+		var column := s.force.foes[code]
 		assert_true(column.order == ArmySystem.ORDER_MARCH or MapCoords.within_m(column.at(), EnemyHost.home_m(repo, s, host),
 			int(repo.bal("army_spread_reach_m"))), "%s is there or on its way" % code)
 	__pass(1)
@@ -127,12 +127,12 @@ func test_its_own_land_feeds_it_and_no_other() -> void:
 	assert_true(EnemyMuster._fed_by_the_land(repo, s, host, code) == (s.land.realm_of(ArmyTerrain.province_of(repo, s, Units.row(repo, code, s))) == host))
 	for at: Array in [[EnemyHost.home_m(repo, s, host), true], [Play.town_m(repo, TownStores.depot(repo, s)), false]]:
 		Play.place(repo, s, code, at[0], ArmySystem.ORDER_STANDBY)
-		var before := s.foes[code].supplies
+		var before := s.force.foes[code].supplies
 		s.day = 30
 		s.enemy.mind_to_write(host)._owe_meal(s.absolute_day())
 		s.enemy.mind_to_write(host)._ate(-1)
 		EnemyHostMarch.eat_day(repo, s)
-		assert_eq(s.foes[code].supplies == before, at[1])
+		assert_eq(s.force.foes[code].supplies == before, at[1])
 
 
 ## A town it takes is its first house's; the garrison it leaves is its own, and is part of it again at home.
@@ -172,11 +172,11 @@ func test_the_end_takes_the_host_off_the_map() -> void:
 
 ## The loyal who camped beside them march out, and nobody fights over a camp both shared that morning.
 func test_the_loyal_part_from_them_in_peace() -> void:
-	var parted := s.regiments.keys().filter(func(code: String) -> bool: return s.regiments[code].tie.let_go_until >= 0)
+	var parted := s.force.regiments.keys().filter(func(code: String) -> bool: return s.force.regiments[code].tie.let_go_until >= 0)
 	assert_false(parted.is_empty())
 	for code: String in parted:
-		assert_eq(s.regiments[code].tie.let_go_until, s.absolute_day() + int(repo.bal("revolt_parting_days")))
-		assert_eq(s.regiments[code].order, ArmySystem.ORDER_MARCH, code)
+		assert_eq(s.force.regiments[code].tie.let_go_until, s.absolute_day() + int(repo.bal("revolt_parting_days")))
+		assert_eq(s.force.regiments[code].order, ArmySystem.ORDER_MARCH, code)
 	var told: Array = s.post.missives.filter(func(m: Missive) -> bool: return m.title["key"] == "letter.title.faction")
 	var fact: Array = told[-1].facts.filter(func(f: Missive.Fact) -> bool: return f.key == "beside_parted")
 	assert_eq(fact.size(), 1, "the news of the rising says who stood beside them")
@@ -198,7 +198,7 @@ func test_what_is_only_for_raiders() -> void:
 		assert_eq(repo.ai_doctrines[role].comes_again < 0, role == RaidHost.ROLE_REBEL, role)
 	var battle := Battle.new()
 	var theirs := EnemyHost.columns_of(s, host)[0]
-	battle.att.units.assign([s.regiments.keys()[0]])
+	battle.att.units.assign([s.force.regiments.keys()[0]])
 	battle.def.units.assign([theirs])
 	assert_eq(BattleEnvoys.bound_hosts(repo, s, battle), [] as Array[String])
 

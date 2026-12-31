@@ -162,7 +162,7 @@ func test_a_page_lies_over_the_window_and_leaves_the_choice() -> void:
 func _two_foes() -> void:
 	var repo := session.kernel.data
 	var state := Scenario.contact(repo, 10)
-	var first := String(state.foes.keys()[0])
+	var first := String(state.force.foes.keys()[0])
 	var codes: Array = []
 	for host: RaidHost in repo.raid_hosts:
 		codes.append_array(ArmySystem.host_units(repo, state, host))
@@ -172,9 +172,9 @@ func _two_foes() -> void:
 	for code: String in codes:
 		if second == "" and code.ends_with("_horse"):
 			second = code
-	state.foes[second] = ArmySystem.starting_state(repo, Units.row(repo, second, state))
+	state.force.put_foe(second, ArmySystem.starting_state(repo, Units.row(repo, second, state)))
 	Regiment.edit_of(state, second).extra["battle_plan"] = "attack"
-	Play.place(repo, state, second, state.foes[first].at() + Vector2i(0, 300), ArmySystem.ORDER_STANDBY)
+	Play.place(repo, state, second, state.force.foes[first].at() + Vector2i(0, 300), ArmySystem.ORDER_STANDBY)
 	session.run(&"adopt_state", [state])
 	session.run(&"adopt_state", [session.kernel.state])
 

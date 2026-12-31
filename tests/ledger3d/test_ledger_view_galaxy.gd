@@ -21,7 +21,7 @@ func before_each() -> void:
 	# the supply lines are the regiments' own now: every land regiment runs
 	# one, so the galaxy holds the chain it held under the monthly refill
 	var town: String = TownStores.realm_towns(repo, s)[0]
-	for c in s.regiments.keys():
+	for c in s.force.regiments.keys():
 		if not Units.is_naval(repo, String(c), s):
 			s.march.set_line(c, SupplyLines._new_record(town, 1000, 1))
 			s.march.line_to_write(c).state = SupplyLines.FLOWING
@@ -51,7 +51,7 @@ static var _galaxies := {}
 
 ## Ledger.galaxy of the test's campaign, read once for each start.
 func _galaxy(opened: Dictionary) -> LedgerPicture:
-	var start := hash([SuiteData.content_hash(repo), s.force.army_roster, StateRecord.save_table(s.regiments), s.march.supply_lines, opened])
+	var start := hash([SuiteData.content_hash(repo), s.force.army_roster, StateRecord.save_table(s.force.regiments), s.march.supply_lines, opened])
 	if not _galaxies.has(start):
 		_galaxies[start] = Ledger.galaxy(repo, s, opened)
 	return _galaxies[start]
@@ -109,7 +109,7 @@ func _one_unit_a_regiment() -> void:
 			seen[parent] = true
 			continue
 		s.force.drop_unit(c)
-		s.regiments.erase(c)
+		s.force.regiments.erase(c)
 		s.march.drop_line(c)
 
 

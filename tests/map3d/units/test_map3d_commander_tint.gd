@@ -174,7 +174,7 @@ func test_on_the_map_a_seen_foes_commander_wears_the_foes_colour() -> void:
 	var state := Scenario.contact(repo, 10)
 	var frozen := SaveLoad.state_hash(state)
 	var layer := _layer(repo, state)
-	var foe := String(state.foes.keys()[0])
+	var foe := String(state.force.foes.keys()[0])
 	var realm := Units.realm_of(repo, foe, state)
 	var crown := repo.resolve_realm("player_realm")
 	assert_ne(realm, crown)

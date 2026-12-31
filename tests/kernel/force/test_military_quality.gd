@@ -15,7 +15,7 @@ func before_each() -> void:
 	state.force.men_marks.clear()
 	state.tick = 2
 	state.day = 1
-	var codes := state.regiments.keys()
+	var codes := state.force.regiments.keys()
 	codes.sort()
 	for c: String in codes:
 		if not Units.is_naval(repo, c, state):
@@ -115,13 +115,13 @@ func test_identity_power_does_not_multiply_ship_crews_or_artillery_crews() -> vo
 func test_new_campaign_load_contains_its_live_identity_weighted_start_days() -> void:
 	var opening := SuiteData.campaign(repo, 19)
 	var start_days := int(repo.bal("army_start_supply_days"))
-	for unit: String in opening.regiments:
+	for unit: String in opening.force.regiments:
 		var reg := Units.row(repo, unit, opening)
 		var use := ArmyStores.supply_use(repo, reg, opening)
 		if use < Calendar.DAYS_PER_TICK:
 			continue
-		assert_eq(ArmyStores.days_in_hand(int(opening.regiments[unit].supplies), use), start_days, unit)
-		if start_days == ArmyStores.carry_of(repo, opening.regiments[unit]):
+		assert_eq(ArmyStores.days_in_hand(int(opening.force.regiments[unit].supplies), use), start_days, unit)
+		if start_days == ArmyStores.carry_of(repo, opening.force.regiments[unit]):
 			assert_eq(ArmySystem.bars_of(repo, opening, unit).y, 1000, "opening carry load is full: " + unit)
 
 func test_foe_spawn_load_contains_its_live_identity_weighted_start_days() -> void:
@@ -133,4 +133,4 @@ func test_foe_spawn_load_contains_its_live_identity_weighted_start_days() -> voi
 		var use := ArmyStores.supply_use(repo, Units.row(repo, unit, opening), opening)
 		if use < Calendar.DAYS_PER_TICK:
 			continue
-		assert_eq(ArmyStores.days_in_hand(int(opening.foes[unit].supplies), use), int(repo.bal("army_start_supply_days")), unit)
+		assert_eq(ArmyStores.days_in_hand(int(opening.force.foes[unit].supplies), use), int(repo.bal("army_start_supply_days")), unit)

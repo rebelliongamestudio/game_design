@@ -19,8 +19,8 @@ static func of(repo: DataRepository, state: GameState, code: String) -> ServiceT
 	if out.__is_common():
 		if Regiment.militia_town_of(state, code) != "":
 			out = OfMilitia.new()
-		elif state.regiments.has(code) and HouseMen.house_of(repo, state, code) != MapManors.crown(state):
-			out = OfHouse.new(state.regiments[code], HouseMen.is_kings(repo, state, code))
+		elif state.force.regiments.has(code) and HouseMen.house_of(repo, state, code) != MapManors.crown(state):
+			out = OfHouse.new(state.force.regiments[code], HouseMen.is_kings(repo, state, code))
 		out.__unit = unit
 	return out
 

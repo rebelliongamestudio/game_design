@@ -14,7 +14,7 @@ static func can_besiege(repo: DataRepository, state: GameState, realm: String, t
 ## Why nobody can be sent to besiege `town`, a town of a realm we are at war with: the crown has no report
 ## of it, with the spy on his way to it when there is one; Msg.ok() when it can be.
 static func unknown_refusal(repo: DataRepository, state: GameState, town: String) -> Dictionary:
-	if ArmyTasks._known_town(repo, state, town):
+	if ArmyTasks.known_town(repo, state, town):
 		return Msg.ok()
 	var spy := CourierSystem.spy_bound_for(repo, state, repo.burgs[town].at)
 	if spy != null:
@@ -48,7 +48,7 @@ static func _muster(repo: DataRepository, state: GameState) -> void:
 	if state.army.army_tasks.is_empty():
 		return
 	var ordered: Dictionary[String, Array] = {}   # town -> the units told to besiege it, code order
-	var codes: Array = state.regiments.keys()
+	var codes: Array = state.force.regiments.keys()
 	codes.sort()
 	for code: String in codes:
 		var town := ArmyTasks._besieging(state, code)
@@ -169,7 +169,7 @@ static func __entering(repo: DataRepository, state: GameState, rec: Siege) -> St
 	var best := 0
 	for code in rec.units:
 		if ArmySystem.fit_count(repo, state, code) <= 0 or Battle.of(state, code) != null \
-				or state.regiments[code].tie.disengaging != 0:
+				or state.force.regiments[code].tie.disengaging != 0:
 			continue
 		var away := MapCoords.dist2(Units.at_m(repo, state, code), point)
 		if nearest == "" or away < best:

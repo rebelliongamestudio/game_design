@@ -57,7 +57,7 @@ func __open() -> OrderSheet:
 
 func __marches() -> Array:
 	var out: Array = []
-	for code: String in session.kernel.state.regiments:
+	for code: String in session.kernel.state.force.regiments:
 		var order := CourierSystem.riding_march(session.kernel.state, code)
 		if order != null and order.burn != "":
 			out.append([code, order.burn])

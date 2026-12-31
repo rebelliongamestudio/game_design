@@ -65,7 +65,7 @@ static func foes_about(repo: DataRepository, state: GameState, code: String) -> 
 	var battle := Battle.of(state, code)
 	var gap := int(repo.bal("battle_line_gap_m"))
 	var own := CampSlots.unit_radius(repo, Units.row(repo, code, state))
-	var others: Array = (state.foes if crown else state.regiments).keys()
+	var others: Array = (state.force.foes if crown else state.force.regiments).keys()
 	others.sort()
 	for foe: String in others:
 		var at := Units.at_m(repo, state, foe)

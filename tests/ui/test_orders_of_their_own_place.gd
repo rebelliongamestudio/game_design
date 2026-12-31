@@ -178,7 +178,7 @@ func test_the_war_room_and_a_foe_offer_no_drill() -> void:
 	assert_eq(menu.get_item_index(ArmyOrderMenu.DRILL), -1, "the war room pencils marches")
 	menu.drafting = false
 	menu.clear()
-	for code: String in __state().foes:
+	for code: String in __state().force.foes:
 		menu.open_for(code, Vector2.ZERO)
 	assert_eq(menu.get_item_index(ArmyOrderMenu.DRILL), -1)
 

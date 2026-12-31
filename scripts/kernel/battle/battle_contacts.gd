@@ -9,7 +9,7 @@ extends RefCounted
 ## host is owed (SiegeStorm), but any other regiment of the player's as ever: a relief
 ## force in the open is fought in the field.
 static func __siege_town_of(repo: DataRepository, state: GameState, code: String) -> String:
-	var foe: Regiment = state.foes.get(code)
+	var foe: Regiment = state.force.foes.get(code)
 	var host := foe.host if foe != null else ""
 	if host == "" or not state.force.hosts.has(host):
 		return ""
@@ -143,7 +143,7 @@ static func detect(repo: DataRepository, state: GameState, events: Array[BattleN
 	# a quiet battle let go (`let_go`, BattleSystem) meets no one until then or
 	# until it is apart from those it left; one that fled, a draw let go or a parley's
 	# terms spare, until its days are out (`let_go_until`, BattleBreak.let_go)
-	for table: Dictionary in [state.regiments, state.foes]:
+	for table: Dictionary in [state.force.regiments, state.force.foes]:
 		for code: String in table:
 			var e: Regiment = table[code]
 			var marching := e.order == ArmySystem.ORDER_MARCH
@@ -159,11 +159,11 @@ static func detect(repo: DataRepository, state: GameState, events: Array[BattleN
 			if not e.tie.let_go.is_empty() and (not marching or BattleRetreat._separated(repo, state, code,
 					e.tie.let_go.filter(func(c: Variant) -> bool: return Units.can_fight(repo, state, String(c))))):
 				Regiment.edit_of(state, code).tie.unset("let_go")
-	var mine: Array = state.regiments.keys().filter(func(c: Variant) -> bool:
-		var tie: Regiment.BattleTie = state.regiments[c].tie
+	var mine: Array = state.force.regiments.keys().filter(func(c: Variant) -> bool:
+		var tie: Regiment.BattleTie = state.force.regiments[c].tie
 		return Units.can_fight(repo, state, String(c)) and tie.let_go.is_empty() and tie.let_go_until < 0)
-	var theirs: Array = state.foes.keys().filter(func(c: Variant) -> bool:
-		var tie: Regiment.BattleTie = state.foes[c].tie
+	var theirs: Array = state.force.foes.keys().filter(func(c: Variant) -> bool:
+		var tie: Regiment.BattleTie = state.force.foes[c].tie
 		return Units.can_fight(repo, state, String(c)) and tie.let_go.is_empty() and tie.let_go_until < 0)
 	mine.sort()
 	theirs.sort()

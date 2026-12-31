@@ -386,7 +386,7 @@ static func _guns_line(rec: Siege) -> Siege.Line:
 
 
 static func __why_guns_left(repo: DataRepository, state: GameState, code: String, town: String) -> Dictionary:
-	var entry: Regiment = state.regiments.get(code)
+	var entry: Regiment = state.force.regiments.get(code)
 	var key := "letter.siege.guns_left"
 	if entry == null:
 		key = "letter.siege.guns_lost"

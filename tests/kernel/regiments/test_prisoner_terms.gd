@@ -3,7 +3,7 @@ extends GutTest
 const SuiteData := preload("res://tests/suite_data.gd")
 
 func _holder(state: GameState) -> String:
-	var codes := state.regiments.keys()
+	var codes := state.force.regiments.keys()
 	codes.sort()
 	var holder := String(codes[0])
 	state.country.hold("unit:" + holder, LawsHeld.new())
@@ -34,7 +34,7 @@ func test_share_reads_received_default_then_delivery_not_decree() -> void:
 func test_foreign_share_uses_foreign_received_law() -> void:
 	var repo := SuiteData.repo()
 	var state := SuiteData.campaign(repo, 522)
-	var holder := String(state.foes.keys()[0])
+	var holder := String(state.force.foes.keys()[0])
 	Regiment.edit_of(state, holder).received_laws["ransom_captor_share"] = LawVersion.new("600", 3)
 	assert_eq(PrisonerDisposition._prisoner_share(repo, state, holder).permille, 600)
 
@@ -77,7 +77,7 @@ func test_agreed_ransom_survives_policy_change_and_respects_deadline() -> void:
 	var repo := SuiteData.repo()
 	var state := SuiteData.campaign(repo, 525)
 	var holder := _holder(state)
-	var source := String(state.foes.keys()[0])
+	var source := String(state.force.foes.keys()[0])
 	var cohort := String(state.force.military_rosters[source].cohort_ids[0])
 	var batch := _nobles(holder, 10, 525)
 	batch.source_cohort = cohort
@@ -102,7 +102,7 @@ func test_captured_ransom_protection_survives_battle_removal() -> void:
 func test_foreign_received_ransom_policy_is_independent() -> void:
 	var repo := SuiteData.repo()
 	var state := SuiteData.campaign(repo, 527)
-	var holder := String(state.foes.keys()[0])
+	var holder := String(state.force.foes.keys()[0])
 	var batch := _nobles(holder, 1)
 	Regiment.edit_of(state, holder).received_laws["ransom"] = LawVersion.new("execute", 2)
 	assert_false(Msg.is_ok(PrisonerDisposition._prisoner_refusal(repo, state, batch, "ransom")))

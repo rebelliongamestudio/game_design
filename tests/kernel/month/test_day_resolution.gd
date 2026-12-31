@@ -26,7 +26,7 @@ func test_encounter_blocks_before_any_round_and_retries_do_nothing() -> void:
 	assert_eq(s.day, 10)
 	assert_eq(s.battle.battles.size(), 1)
 	assert_eq(s.battle.battles[0].rounds, 0)
-	for e: Regiment in s.foes.values():
+	for e: Regiment in s.force.foes.values():
 		assert_eq(int(e.dead), 0)
 	var held := SaveLoad.state_hash(s)
 	Play.ask_again(engine.resolve_day.bind(s))
@@ -143,7 +143,7 @@ func test_acknowledged_save_does_not_ask_again() -> void:
 func test_each_first_contact_is_acknowledged_before_its_losses() -> void:
 	var s := Scenario.two_battles(repo, 10)
 	# The cursor needs two active rounds, independent of close-contact archer self-defence.
-	for code: String in s.foes:
+	for code: String in s.force.foes:
 		var fit := ArmySystem.fit_count(repo, s, code)
 		for arm: String in repo.arms:
 			s.force.unit_to_write(code).set_men(arm, 0)
@@ -191,7 +191,7 @@ func test_a_camp_comes_down_over_a_blocked_day_and_its_save() -> void:
 	var repo := SuiteData.flat_ground(SuiteData.repo())
 	var state: GameState = Scenario.contact(repo, 10)
 	var code := ""
-	for candidate: String in state.regiments:
+	for candidate: String in state.force.regiments:
 		if Battle.of(state, candidate) == null:
 			code = candidate
 			break
@@ -202,7 +202,7 @@ func test_a_camp_comes_down_over_a_blocked_day_and_its_save() -> void:
 		"build_progress": 1000,
 		"last_updated_day": -1, "site": {"x_m": origin.x, "y_m": origin.y}})
 	ArmyRoute.set_march_m(repo, state, code, origin + Vector2i(3000, 0))
-	entry = state.regiments[code]
+	entry = state.force.regiments[code]
 	assert_true(CampSystem.is_packing(entry))
 	var engine := TickEngine.new(repo)
 	assert_eq(engine.resolve_day(state).status, "blocked")
@@ -213,8 +213,8 @@ func test_a_camp_comes_down_over_a_blocked_day_and_its_save() -> void:
 	restored.day_resolution.acknowledge(String(restored.day_resolution.pending_decision["token"]), "continue")
 	assert_eq(TickEngine.new(repo).resolve_day(restored).status, "complete")
 	assert_eq(Play.ask_again(TickEngine.new(repo).resolve_day.bind(state)).status, "blocked")
-	assert_eq(restored.regiments[code].camp_state.phase, CampSystem.NONE)
-	assert_ne(restored.regiments[code].at(), origin, "and it has set out")
+	assert_eq(restored.force.regiments[code].camp_state.phase, CampSystem.NONE)
+	assert_ne(restored.force.regiments[code].at(), origin, "and it has set out")
 
 
 ## The day's journal keeps where the day began (not a UI note in the

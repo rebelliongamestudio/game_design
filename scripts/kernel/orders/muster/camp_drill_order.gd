@@ -20,9 +20,9 @@ func refusal(_fee: float) -> Dictionary:
 			else Msg.make("order.refused.no_regiment", {"code": code})
 	if HouseLevies.engaged(data, state, code):
 		return Msg.make("order.refused.camp_in_battle", {"regiment": code})
-	if not CampSystem.lives_in(state.regiments[code]):
+	if not CampSystem.lives_in(state.force.regiments[code]):
 		return Msg.make("order.refused.drill_no_camp", {"regiment": code})
-	if state.regiments[code].training >= int(data.bal("drill_training_most")):
+	if state.force.regiments[code].training >= int(data.bal("drill_training_most")):
 		return Msg.make("order.refused.drill_known", {"regiment": code})
 	return Msg.ok()
 
@@ -30,7 +30,7 @@ func refusal(_fee: float) -> Dictionary:
 func carry_out() -> void:
 	var code := __code()
 	effects.append(ArmyTraining.drill_one(data, state, code, Msg.make("outcome.camp.drill", {"regiment": code})))
-	note("army", Msg.make("outcome.camp.drilled", {"regiment": code, "training": state.regiments[code].training}))
+	note("army", Msg.make("outcome.camp.drilled", {"regiment": code, "training": state.force.regiments[code].training}))
 
 
 func __code() -> String:
@@ -39,4 +39,4 @@ func __code() -> String:
 
 ## The gold the drill of `code` alone takes; 0 for one that is not there.
 static func price_of(repo: DataRepository, live: GameState, code: String) -> int:
-	return ArmyTraining.price_of(repo, live, code) if live.regiments.has(code) else 0
+	return ArmyTraining.price_of(repo, live, code) if live.force.regiments.has(code) else 0

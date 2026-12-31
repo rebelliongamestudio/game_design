@@ -119,7 +119,7 @@ static func offers(repo: DataRepository, state: GameState, letter: Missive) -> A
 		var told: Dictionary = fact.told()["params"]
 		var code: String = told["regiment"]
 		var bound := Vector2i(int(told["x_m"]), int(told["y_m"]))
-		var entry: Regiment = state.regiments.get(code)
+		var entry: Regiment = state.force.regiments.get(code)
 		if entry == null or __is_bound_for(repo, entry, bound):
 			continue
 		var to := MapCoords.metres_to_pack(repo, bound)

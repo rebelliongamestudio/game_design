@@ -25,12 +25,12 @@ func __drill() -> OrderOutcome:
 
 
 func __training(code: String) -> int:
-	return s.regiments[code].training
+	return s.force.regiments[code].training
 
 
 ## A house's regiment that does not serve.
 func __at_home() -> String:
-	for code: String in s.regiments:
+	for code: String in s.force.regiments:
 		if not Units.is_naval(data, code, s) and not HouseMen.is_kings(data, s, code):
 			return code
 	return ""
@@ -42,10 +42,10 @@ func test_every_regiment_under_the_kings_orders_drills_and_no_other() -> void:
 	assert_gt(serves.size(), 0)
 	assert_false(house in serves, "a house's men at home take no order")
 	var before := {}
-	for code: String in s.regiments:
+	for code: String in s.force.regiments:
 		before[code] = __training(code)
 	assert_true(__drill().ok)
-	for code: String in s.regiments:
+	for code: String in s.force.regiments:
 		assert_eq(__training(code) - int(before[code]), int(data.bal("drill_training")) if code in serves else 0, code)
 
 

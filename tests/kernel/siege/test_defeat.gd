@@ -64,7 +64,7 @@ func _besiege(s: GameState, host: String) -> String:
 	assert_ne(town, "", "the pack quarters a regiment in a town of its own")
 	var at := _town_m(town)
 	var away := _town_m(TownStores.depot(repo, s))
-	for c: String in s.regiments.keys():
+	for c: String in s.force.regiments.keys():
 		if c != String(tg[1]):
 			_place(s, c, away, ArmySystem.ORDER_STANDBY)
 	_place(s, String(tg[1]), at, ArmySystem.ORDER_GARRISON)

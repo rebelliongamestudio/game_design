@@ -69,8 +69,8 @@ func test_take_adds_supplies_and_strips() -> void:
 	assert_eq(Forage.day_capacity(repo, state, prov, 1), 9)
 	assert_gte(Forage.need_of(repo, state, code), 60)
 	var events := ArmyConduct._take_day(repo, state, prov, [code])
-	assert_eq(state.regiments[code].supplies, 9)
-	assert_eq(state.regiments[code].provisions.forage_days, 1)
+	assert_eq(state.force.regiments[code].supplies, 9)
+	assert_eq(state.force.regiments[code].provisions.forage_days, 1)
 	assert_eq(Forage.stripped(state, prov), 16, "9 x 500 / 270 = 16")
 	assert_eq(events.size(), 0)
 
@@ -93,9 +93,9 @@ func test_stripped_land_yields_less() -> void:
 	# 270 x (1000-16)/1000 = 265; day 2 = 265 x 2 / 30 - 265 / 30 = 17 - 8 = 9
 	assert_eq(Forage.stripped_capacity(repo, state, prov), 265)
 	assert_eq(Forage.day_capacity(repo, state, prov, 2), 9)
-	var before: int = state.regiments[code].supplies
+	var before: int = state.force.regiments[code].supplies
 	ArmyConduct._take_day(repo, state, prov, [code])
-	assert_eq(state.regiments[code].supplies - before, 9)
+	assert_eq(state.force.regiments[code].supplies - before, 9)
 	assert_eq(Forage.stripped(state, prov), 32, "16 + 9 x 500 / 270")
 
 
@@ -151,7 +151,7 @@ func _settle_with(d: int) -> Dictionary:
 	Regiment.edit_of(state, code).provisions.forage_days = d
 	var fit := ArmySystem.fit_count(repo, state, code)
 	ArmyConduct.settle_units(repo, state)
-	return {"fit": fit, "entry": state.regiments[code]}
+	return {"fit": fit, "entry": state.force.regiments[code]}
 
 
 func test_month_settlement_full_month() -> void:
@@ -216,7 +216,7 @@ func test_province_recovery_waits_for_the_month_end() -> void:
 	Regiment.edit_of(state, code).provisions.forage_days = 12
 	state.land.strip_to(prov, 500)
 	ArmyConduct._settle_provinces(repo, state)
-	assert_eq(state.regiments[code].provisions.forage_days, 12, "the units settle in TickEngine.advance")
+	assert_eq(state.force.regiments[code].provisions.forage_days, 12, "the units settle in TickEngine.advance")
 	assert_eq(Forage.stripped(state, prov), 500)
 
 
@@ -287,8 +287,8 @@ func test_stripping_is_floored_per_taker() -> void:
 		Regiment.edit_of(state, c).supplies = int(targets[c]) - n
 		assert_eq(Forage.need_of(repo, state, c), n)
 	ArmyConduct._take_day(repo, state, prov, [a, b])
-	assert_eq(state.regiments[a].supplies, int(targets[a]) - n + 5)
-	assert_eq(state.regiments[b].supplies, int(targets[b]) - n + 5)
+	assert_eq(state.force.regiments[a].supplies, int(targets[a]) - n + 5)
+	assert_eq(state.force.regiments[b].supplies, int(targets[b]) - n + 5)
 	assert_eq(Forage.stripped(state, prov), 14)
 
 

@@ -18,7 +18,7 @@ static func _take(repo: DataRepository, state: GameState, battle: Battle, choice
 	if battle.conduct.tactics == null:
 		battle.conduct.tactics = {}
 	for code in battle.side(crown).units:
-		if state.regiments.has(code):
+		if state.force.regiments.has(code):
 			battle.conduct.tactics[code] = choice
 	if choice == SmallForce._LAST_STAND:
 		__turn_back(state, battle, crown)
@@ -64,7 +64,7 @@ static func _settle_end(repo: DataRepository, state: GameState, battle: Battle, 
 	var stood: Array[String] = []
 	for code in battle.side(winner).units:
 		var choice := BattleTacticUse.of(battle, code)
-		if state.regiments.has(code) and choice in [SmallForce.NIGHT_RAID, SmallForce._LAST_STAND]:
+		if state.force.regiments.has(code) and choice in [SmallForce.NIGHT_RAID, SmallForce._LAST_STAND]:
 			won_by = choice
 			stood.append(code)
 	if won_by == "":
@@ -126,7 +126,7 @@ static func __raid(repo: DataRepository, state: GameState, battle: Battle, won: 
 static func _hold_raid(repo: DataRepository, state: GameState, battle: Battle) -> void:
 	for modifier in battle.happenings.event_modifiers:
 		if modifier.token.begins_with(__KIND + ":"):
-			var way := "failed" if state.regiments.has(modifier.unit) else "won"
+			var way := "failed" if state.force.regiments.has(modifier.unit) else "won"
 			modifier.until_day = state.absolute_day() + int(repo.bal("night_raid_%s_rounds" % way)) - battle.rounds - 1
 
 
@@ -221,6 +221,6 @@ static func __all(state: GameState, codes: Array[String]) -> Array[MenMove.OfUni
 
 static func __crown_units(state: GameState, battle: Battle, crown: String) -> Array[String]:
 	var out: Array[String] = []
-	out.assign(battle.side(crown).units.filter(func(code: String) -> bool: return state.regiments.has(code)))
+	out.assign(battle.side(crown).units.filter(func(code: String) -> bool: return state.force.regiments.has(code)))
 	out.sort()
 	return out

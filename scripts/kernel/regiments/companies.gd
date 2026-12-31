@@ -90,7 +90,7 @@ static func step_day(repo: DataRepository, state: GameState) -> void:
 		if state.absolute_day() >= state.army.companies[company].comes_day and is_open(repo, state):
 			__arrive(repo, state, company)
 		return
-	var regiment := state.regiments[code]
+	var regiment := state.force.regiments[code]
 	if regiment.tie.captured or ArmySystem.living_count(repo, state, code) <= 0:
 		__forget_pay(state, code)
 		state.army.service_to_write(company).end(state.absolute_day(), CompanyService.LOST)
@@ -103,9 +103,9 @@ static func step_day(repo: DataRepository, state: GameState) -> void:
 ## The month's end, after ArmyPay's: its captain writes the first time its pay falls short.
 static func settle_month(repo: DataRepository, state: GameState) -> void:
 	var company := serving(state)
-	if company == "" or not state.regiments.has(unit_of(state, company)):
+	if company == "" or not state.force.regiments.has(unit_of(state, company)):
 		return
-	if state.regiments[unit_of(state, company)].house_service.owed_months == 1:
+	if state.force.regiments[unit_of(state, company)].house_service.owed_months == 1:
 		MissiveLog.add(repo, state, RegimentLetters._company_unpaid(repo, state, company, unit_of(state, company)))
 
 
@@ -166,7 +166,7 @@ static func __arrive(repo: DataRepository, state: GameState, company: String) ->
 	entry.house_service.house = MapManors.crown(state)
 	entry.house_service.crown_raised = true
 	entry.house_service.free_days = int(repo.bal("house_free_days"))
-	state.regiments[code] = entry
+	state.force.put_regiment(code, entry)
 	ArmyGround.put(Regiment.edit_of(state, code), point)
 	CampLaws.on_settle(repo, state, code)
 	MissiveLog.add(repo, state, RegimentLetters._company_came(repo, state, company, code))

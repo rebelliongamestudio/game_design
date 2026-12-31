@@ -236,15 +236,15 @@ func __field(mix: String, crown: String, seed_value: int) -> GameState:
 	var state := SuiteData.summoned(__repo, SuiteData.campaign(__repo, seed_value))
 	for host: RaidHost in __repo.raid_hosts:
 		for code: String in ArmySystem.host_units(__repo, null, host):
-			if not state.foes.has(code) and not Units.is_naval(__repo, code):
-				state.foes[code] = ArmySystem.starting_state(__repo, Units.row(__repo, code, state), state)
+			if not state.force.foes.has(code) and not Units.is_naval(__repo, code):
+				state.force.put_foe(code, ArmySystem.starting_state(__repo, Units.row(__repo, code, state), state))
 	if "--learned" in __args:
 		SuiteData.master(__repo, state, __option("--learned", ""))
 	var ours := __drawn(state, __land, seed_value)
-	var foes := __drawn(state, state.foes.keys(), seed_value)
-	for code: String in state.foes.keys():
+	var foes := __drawn(state, state.force.foes.keys(), seed_value)
+	for code: String in state.force.foes.keys():
 		if not code in foes:
-			state.foes.erase(code)
+			state.force.foes.erase(code)
 	Play.park_army(__repo, state, __spot)
 	var west := 1 if "--turned" in __args else -1
 	__stand(state, ours, __arms_of(mix, 0), west, crown == "att", int(__option("--men", str(MEN))), int(__option("--morale", str(MORALE))))
