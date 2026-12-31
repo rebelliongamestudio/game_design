@@ -1246,7 +1246,7 @@ msgid "battle.tactic.about.break_out"
 msgstr "They cut their way to our nearest town and leave men and stores behind. If it fails, nobody gets away."
 
 msgid "battle.tactic.about.charge"
-msgstr "A wedge, straight at the front. They need a day to form up again."
+msgstr "A wedge, straight at the front. They come back the way they went and form up again."
 
 msgid "battle.tactic.about.guard_flanks"
 msgstr "The rear ranks turn outward. Horse riding round them meet spears."
@@ -1260,20 +1260,20 @@ msgstr "They fight to the last man. No order takes them out, and nobody is taken
 msgid "battle.tactic.about.night_raid"
 msgstr "They fall on his camp before dawn. If it fails, they lose heart and begin the battle badly."
 
-msgid "battle.tactic.about.raid_rear"
-msgstr "They ride round an open side and fall on the men behind."
-
 msgid "battle.tactic.about.shoot_at_will"
 msgstr "Spread out, each man shoots when he can."
 
 msgid "battle.tactic.about.strike_flank"
-msgstr "They ride round an open side and strike the flank."
+msgstr "The middle rides in and stays in the melee; the wings ride out in a bow and strike both his flanks."
 
 msgid "battle.tactic.about.turtle"
 msgstr "Shield to shield, they are hard to break and strike little. A blow from the side hurts them most."
 
 msgid "battle.tactic.about.volley"
 msgstr "Two long lines loose together. Men coming at them suffer most."
+
+msgid "battle.tactic.about.wave_charge"
+msgstr "Two or three waves. As one goes home round the side the next is already on its way."
 
 msgid "battle.tactic.foe.advance"
 msgstr "their foot will come straight at us"
@@ -1284,20 +1284,20 @@ msgstr "their horse will charge us head on"
 msgid "battle.tactic.foe.guard_flanks"
 msgstr "their foot will turn men outward to guard their flanks"
 
-msgid "battle.tactic.foe.raid_rear"
-msgstr "their horse will try to ride round behind us"
-
 msgid "battle.tactic.foe.shoot_at_will"
 msgstr "their archers will shoot at will"
 
 msgid "battle.tactic.foe.strike_flank"
-msgstr "their horse will go for our flank"
+msgstr "their horse will close round our flanks"
 
 msgid "battle.tactic.foe.turtle"
 msgstr "their foot will close up behind their shields and wait"
 
 msgid "battle.tactic.foe.volley"
 msgstr "their archers will loose in volleys"
+
+msgid "battle.tactic.foe.wave_charge"
+msgstr "their horse will come at us in waves"
 
 msgid "battle.tactic.into_spears"
 msgstr "The men before them set their spears: in the charge these horse lose {percent}% more of their own."
@@ -1323,20 +1323,20 @@ msgstr "Die where they stand"
 msgid "battle.tactic.name.night_raid"
 msgstr "Night raid"
 
-msgid "battle.tactic.name.raid_rear"
-msgstr "Raid the rear"
-
 msgid "battle.tactic.name.shoot_at_will"
 msgstr "Shoot at will"
 
 msgid "battle.tactic.name.strike_flank"
-msgstr "Strike the flank"
+msgstr "Envelop the flanks"
 
 msgid "battle.tactic.name.turtle"
 msgstr "Close up and hold"
 
 msgid "battle.tactic.name.volley"
 msgstr "Volleys"
+
+msgid "battle.tactic.name.wave_charge"
+msgstr "Charge in waves"
 
 msgid "battle.tactic.refused.charge_barred"
 msgstr "The law or the terms agreed bar a charge"
@@ -1353,11 +1353,14 @@ msgstr "Only against an enemy of up to twice our number"
 msgid "battle.tactic.refused.force_small"
 msgstr "Fewer than {men} men are too few for a tactical formation"
 
-msgid "battle.tactic.refused.no_open_side"
-msgstr "The unit they face has men on both sides; there is no way round it"
-
 msgid "battle.tactic.refused.no_retreat"
 msgstr "The enemy has more than twice our number: this force must break out or die where it stands"
+
+msgid "battle.tactic.refused.no_such_foe"
+msgstr "That enemy no longer stands in the front line"
+
+msgid "battle.tactic.refused.not_learnt"
+msgstr "Our knights do not know how: the realm needs a higher tier of chivalry"
 
 msgid "battle.tactic.refused.not_yours"
 msgstr "That regiment is not yours to order"
@@ -1367,6 +1370,9 @@ msgstr "That regiment cannot fight that way"
 
 msgid "battle.tactic.refused.sworn"
 msgstr "They have sworn to die where they stand"
+
+msgid "battle.tactic.refused.too_few"
+msgstr "It takes {men} men, and this unit has fewer"
 
 msgid "battle.task.cancel"
 msgstr "Cancel task"
@@ -7045,7 +7051,7 @@ msgid "data.book.charge.quote"
 msgstr "Lances given out, sixty. Lances handed in, eleven. I have stopped asking about the rest. One of them had a hen tied to it."
 
 msgid "data.book.charge.rule"
-msgstr "Horse go straight at the front in a wedge. They need no gap for it, so a charge can be ordered in any field battle. Men walking toward them suffer most, and so do archers. Foot who have closed up shield to shield do not. Afterwards the riders take {rest_as_days} to form up again."
+msgstr "Horse go straight at the front in a wedge. A charge can be ordered in any field battle. Men walking toward them suffer most, and so do archers. Foot who have closed up shield to shield do not. Afterwards the riders take {rest_as_days} to form up again. Against other horse there is no such day: both ride, meet, turn and meet again."
 
 msgid "data.book.charge.title"
 msgstr "The charge"
@@ -7399,15 +7405,6 @@ msgstr "A law of the camp: whether your army takes a surrender. Give quarter, an
 msgid "data.book.quarter.title"
 msgstr "Quarter"
 
-msgid "data.book.raid_rear.lines"
-msgstr "Attack {strike_signed}%, defence {guard_signed}%|Against foot guarding their flanks: attack {guarded_signed}%|Against archers loosing in volleys: attack {volley_signed}%"
-
-msgid "data.book.raid_rear.rule"
-msgstr "Horse ride round the enemy and strike from behind. No other tactic hits as hard. They need a way round, though: somebody in the enemy's line must have nobody beside him, and until then they fight where they stand like any other unit. Foot told to guard their flanks blunt it badly."
-
-msgid "data.book.raid_rear.title"
-msgstr "Raiding the rear"
-
 msgid "data.book.ransom.history"
 msgstr "King John II of France was taken in battle in 1356, and his price was set at three million gold crowns. In 1363 one of his sons, held as a hostage until it was paid, ran away. John went back to England as a prisoner, and died there the next spring."
 
@@ -7527,6 +7524,15 @@ msgstr "An army eats every day, whether it moves or not. Its food comes by road 
 
 msgid "data.book.wagons.title"
 msgstr "Supply wagons"
+
+msgid "data.book.wave_charge.lines"
+msgstr "Attack {strike_signed}%, defence {guard_signed}%|Against a single charge of horse: attack {charge_signed}%|Against archers loosing in volleys: attack {volley_signed}%"
+
+msgid "data.book.wave_charge.rule"
+msgstr "The horse ride out in two or three waves, and it takes {men} of them. The first strikes and goes home round the side while the second is on its way. An enemy who sent all his riders at once is still forming up when the next wave reaches him. Horse against horse kill few men; what they break is the will to go on."
+
+msgid "data.book.wave_charge.title"
+msgstr "Charging in waves"
 
 msgid "data.building.abbey.label"
 msgstr "Abbey"
@@ -20659,6 +20665,12 @@ msgstr "{dev_axis}"
 msgid "dev.number.law"
 msgstr "In force everywhere"
 
+msgid "dev.number.market_price"
+msgstr "{Pool} price, 1000 = base"
+
+msgid "dev.number.market_stock"
+msgstr "{Pool} stock\n{cart} units a cart"
+
 msgid "dev.number.memory"
 msgstr "What it holds for or against the crown"
 
@@ -27360,6 +27372,12 @@ msgstr "The storm of {place}"
 msgid "ui.battle.strength_unknown"
 msgstr "Strength unknown"
 
+msgid "ui.battle.tactics.aim"
+msgstr "{unit}: click a ringed foe."
+
+msgid "ui.battle.tactics.faces"
+msgstr "Faces {foe}"
+
 msgid "ui.battle.tactics.force_chance"
 msgstr "Chance: {chance}"
 
@@ -27377,6 +27395,9 @@ msgstr "{name}: “By the look of them, {what}.”"
 
 msgid "ui.battle.tactics.hint_2"
 msgstr "{name}: “I am sure of it: {what}.”"
+
+msgid "ui.battle.tactics.no_foe"
+msgstr "Foe not yet chosen"
 
 msgid "ui.battle.tactics.numbers"
 msgstr "Attack {attack_signed}%, defence {defence_signed}%"

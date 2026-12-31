@@ -1,4 +1,5 @@
-"""The trodden earth of a camp: the game's own dirt_floor, fading into the grass, with the path out of the gate."""
+"""The trodden earth of a camp: the game's own dirt_floor, fading into the grass, with the path out of the gate. Then the
+soldiers' ground before a besieged town: the earth under an engine, darker and worn away in tatters, and the path to it."""
 import os
 import numpy as np
 from PIL import Image
@@ -14,3 +15,11 @@ path = 1 - (np.abs(x + .05 * np.sin(y * 9)) + n * .07 - .10) / .07; path = np.mi
 a = np.clip(np.maximum(ring, path), 0, 1); a = a * a * (3 - 2 * a)
 c = d * np.array([.72, .74, .76]) * (1 + .22 * noise(6) + .15 * noise(30))[..., None]
 Image.fromarray(np.dstack([np.clip(c, 0, 255), a * 235]).astype('uint8'), 'RGBA').save(ROOT + '/assets/3D/buildings/soldier_camp/camp_earth.png')
+
+SIEGE = ROOT + '/assets/3D/buildings/siege_ground/'
+def ease(a): a = np.clip(a, 0, 1); return a * a * (3 - 2 * a)
+c = d * np.array([.50, .50, .50]) * (1 + .30 * noise(7) + .20 * noise(34))[..., None]
+a = ease(1 - (q + noise(6) * .34 + noise(17) * .26 + noise(48) * .16 - .50) / .42) * (1 - .35 * np.clip(noise(26) * 2, 0, 1))   # tatters, no rim
+Image.fromarray(np.dstack([np.clip(c, 0, 255), a * 225]).astype('uint8'), 'RGBA').resize((512, 512), Image.LANCZOS).save(SIEGE + 'siege_earth.png')
+a = ease(1 - (np.abs(x + .22 * np.sin(y * 4)) + noise(8) * .22 + noise(40) * .20 - .22) / .34) * ease((1 - np.abs(y)) / .12) * (1 - .6 * np.clip(noise(12) * 2, 0, 1))
+Image.fromarray(np.dstack([np.clip(c, 0, 255), a * 205]).astype('uint8'), 'RGBA').resize((128, 512), Image.LANCZOS).save(SIEGE + 'siege_path.png')

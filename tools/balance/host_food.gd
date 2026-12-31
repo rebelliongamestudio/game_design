@@ -103,7 +103,7 @@ static func __at_camp(repo: DataRepository, state: GameState, host: RaidHost) ->
 	var camp := state.copy()
 	Battle.take_off(camp, Battle.ids(camp))
 	for code: String in ArmySystem.host_units(repo, state, host):
-		camp.foes.erase(code)
+		camp.force.foes.erase(code)
 	EnemyAi.spawn(repo, camp, host)
 	for other: String in EnemyHost.host_codes(camp):
 		if other != host.host_code and EnemyHost.of(camp, other).target_id != "":
@@ -140,7 +140,7 @@ static func __inflow(repo: DataRepository, state: GameState, town: String) -> in
 static func __beside_road(repo: DataRepository, state: GameState, route: PackedVector2Array, town: String) -> int:
 	var own := ArmyGround.defenders_of(repo, state, town)
 	var crown := SupplyLines.Foes.new()   # to the enemy's road, the crown's men are the foes
-	var codes: Array = state.regiments.keys()
+	var codes: Array = state.force.regiments.keys()
 	codes.sort()
 	for code: String in codes:
 		if not code in own and Units.can_fight(repo, state, code):

@@ -22,7 +22,7 @@ func before_each() -> void:
 	var land := Play.land_regiments(repo).filter(func(c: String) -> bool: return Units.can_fight(repo, s, c))
 	watcher = land[0]
 	ours = land[1]
-	for code: String in s.regiments.keys():
+	for code: String in s.force.regiments.keys():
 		Play.place(repo, s, code, Play.town_m(repo, TownStores.depot(repo, s)), ArmySystem.ORDER_STANDBY)
 	for row in repo.raid_hosts:
 		if row.host_code == main:
@@ -45,7 +45,7 @@ func __stand_at(at: Vector2i) -> void:
 
 ## The watcher stands where it sees the host, or far from it.
 func __watch(on := true) -> void:
-	var at := s.foes[HostRoad.lead_of(repo, s, main)].at() + Vector2i(0, 7000) if on \
+	var at := s.force.foes[HostRoad.lead_of(repo, s, main)].at() + Vector2i(0, 7000) if on \
 		else Play.town_m(repo, TownStores.depot(repo, s))
 	Play.place(repo, s, watcher, at, ArmySystem.ORDER_STANDBY)
 
@@ -169,7 +169,7 @@ func test_a_host_on_its_way_home_or_beaten_to_the_last_man_opens_no_road() -> vo
 
 func test_a_spy_who_finds_a_host_is_news_for_the_days_letter() -> void:
 	__stand_at(EnemyHost.home_m(repo, s, main))
-	var at := s.foes[HostRoad.lead_of(repo, s, main)].at()
+	var at := s.force.foes[HostRoad.lead_of(repo, s, main)].at()
 	var told := Play.hosts_tell(s, func() -> void: SpySystem.observe(repo, s, Courier.new(0, CourierKind.SPY, "", at)))
 	assert_eq(__news(told), [EnemyFood.FOUND])
 

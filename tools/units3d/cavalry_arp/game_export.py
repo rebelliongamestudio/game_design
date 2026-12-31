@@ -1,7 +1,7 @@
 """Install build: the heavy cavalryman on the ARP armoured horse as THE cavalry piece.
 
 Source (git-ignored, read only): assets/3D/model_wip/blender_output/units/heavy_cavalryman/
-heavy_cavalryman_05_steel.blend, scene `cavalry` (the man `Knight_body` on ARP rig `rig`, the horse `Horse_armored` on ARP
+heavy_cavalryman_08_shield.blend, scene `cavalry` (the man `Knight_body` on ARP rig `rig`, the horse `Horse_armored` on ARP
 rig `horse_rig`, `Spear` on the man's `cc_weapon.r` socket and `Shield` on his `cc_shield`; every rider clip an action on
 `rig` with its horse action in act["horse"]). Headless, nothing saved:
 
@@ -41,10 +41,10 @@ from mathutils.bvhtree import BVHTree
 # the provider seeks and never plays. The rest play once: the three thrusts (army_art.csv `chains`), BLOCK and BLOCK_2 on
 # the shield, HIT / HIT_2 / HIT_3 (struck from the front, his left, his right), DEATH (rider and horse go down together,
 # the lance flung to his right front), CHEER, and SALUTE for the duel of champions; MARCH_WALK is a led prisoner's walk. CHARGE_LOWER, CHARGE
-# (the loop) and CHARGE_IMPACT are the ride at a foe: the lance comes down, is held couched, strikes as he pulls up.
+# (the loop) and CHARGE_IMPACT are the ride at a foe: the lance comes down, is held couched, strikes as he pulls up. REAR is the gather before it, as the horn sounds.
 GAME = {n: n for n in ("MARCH", "STANDBY", "GARRISON", "DEFEND", "ATTACK", "ATTACK_LOW", "PIVOT_LEFT",
                        "PIVOT_RIGHT", "DEATH", "ATTACK_THRUST", "BLOCK", "BLOCK_2", "HIT", "HIT_2", "HIT_3",
-                       "SALUTE", "MARCH_WALK", "CHEER", "CHARGE_LOWER", "CHARGE", "CHARGE_IMPACT")}
+                       "SALUTE", "MARCH_WALK", "CHEER", "CHARGE_LOWER", "CHARGE", "CHARGE_IMPACT", "REAR")}
 GAME["MARCH"] = "CANTER"
 LOOPS = {"MARCH", "STANDBY", "GARRISON", "DEFEND", "MARCH_WALK", "CHARGE"}
 REST = ("STANDBY", 1)

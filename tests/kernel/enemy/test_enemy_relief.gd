@@ -50,7 +50,7 @@ func test_a_raiding_host_leaves_its_raid_and_falls_on_the_besiegers() -> void:
 	assert_eq(events.map(func(e: HostNews.Turn) -> String: return e.mode), [EnemyHost.MODE_ADVANCE])
 	assert_eq([_mind().target_kind, _mind().target_id], [EnemyHost.KIND_RELIEF, siege.town])
 	var first: String = EnemyHost.regiments_of(siege.state, host)[0]
-	assert_eq(siege.state.foes[first].order, ArmySystem.ORDER_MARCH)
+	assert_eq(siege.state.force.foes[first].order, ArmySystem.ORDER_MARCH)
 	for _i: int in 6:
 		if not siege.state.battle.battles.is_empty():
 			break

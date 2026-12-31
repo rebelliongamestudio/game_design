@@ -109,6 +109,8 @@ func knows_ground() -> bool: return _stands.known()
 func camp_stand(ctx: Map3DContext, key: String, place: Vector2, room: float) -> Vector2: return _stands.of(ctx, key, place, room)
 ## Takes the open ground `room` metres round `place` (world XZ) for `key`; false where it is not open.
 func claim_stand(ctx: Map3DContext, key: String, place: Vector2, room: float) -> bool: return _stands.claim(ctx, key, place, room)
+## The same for the several `spots` of one thing, the first of them its middle, with as many `rooms`.
+func claim_stands(ctx: Map3DContext, key: String, spots: PackedVector2Array, rooms: PackedFloat64Array) -> bool: return _stands.claim_all(ctx, key, spots, rooms)
 ## Whether no house, road or river lies between `a` and `b` (world XZ).
 func open_way(a: Vector2, b: Vector2) -> bool: return _stands.open_way(a, b)
 ## The ground `key`, a unit, a camp or an engine, stood on is free again.

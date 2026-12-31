@@ -17,7 +17,7 @@ func test_the_months_end_settles_the_three_pools() -> void:
 	var s := SuiteData.campaign(data, 42)
 	# The regiments stand fully supplied, so the month's refill draws on no
 	# stock and the pools move only by what is settled here.
-	for rc: String in s.regiments:
+	for rc: String in s.force.regiments:
 		Regiment.edit_of(s, rc).supplies = ArmyStores.supply_use(data, Units.row(data, rc, s), s) * 6
 	# Two purses: the lord's own provinces in full, the
 	# crown's treasury its share of the rest (RealmEconomy.purses).
@@ -185,7 +185,7 @@ func test_days_step_works_and_the_thirtieth_is_a_tick() -> void:
 	# The invasion is not this test's: an empty town's militia fights the hosts in
 	# the first months, and its battle waits for the player's acknowledgement.
 	SuiteData.clear_hosts(s)
-	s.foes.clear()
+	s.force.foes.clear()
 	engine.advance(s)
 	assert_eq(s.tick, 1)
 	assert_eq(s.day, 1)
@@ -226,7 +226,7 @@ func test_a_work_longer_than_a_month_survives_the_tick() -> void:
 	var s := SuiteData.campaign(data, 42)
 	# Keep construction pace independent of invasion casualties in its source province.
 	SuiteData.clear_hosts(s)
-	s.foes.clear()
+	s.force.foes.clear()
 	engine.advance(s)
 	assert_eq(s.tick, 1)
 	assert_eq(s.day, 1)
@@ -316,7 +316,7 @@ func test_the_running_day_is_the_day_shown_and_ends_at_advance_day() -> void:
 func test_the_month_reports_its_hazard_news() -> void:
 	var state := SuiteData.campaign(data, 42)
 	var code := ""
-	var codes: Array = state.regiments.keys()
+	var codes: Array = state.force.regiments.keys()
 	codes.sort()
 	for c: String in codes:
 		if not Units.is_naval(data, c):

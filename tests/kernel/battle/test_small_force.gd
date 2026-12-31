@@ -175,11 +175,11 @@ func test_men_who_harry_leave_at_no_price() -> void:
 	var f := _field(150, 200)
 	_take(f, SmallForce._HARRY)
 	Drawn.next_day(f)
-	var entry: Regiment = f.state.regiments[f.att[0]]
+	var entry: Regiment = f.state.force.regiments[f.att[0]]
 	var before := [entry.morale, entry.supplies]
 	assert_true(Msg.is_ok(SmallForce._retreat_refusal(f.repo, f.state, f.battle, f.att[0])))
 	assert_true(BattleRetreat._start_retreat(f.repo, f.state, f.att[0], f.battle))
-	entry = f.state.regiments[f.att[0]]
+	entry = f.state.force.regiments[f.att[0]]
 	assert_eq([entry.morale, entry.supplies], before)
 	assert_true(entry.tie.battle_retreat)
 
@@ -198,7 +198,7 @@ func test_a_night_raid_that_comes_off() -> void:
 	_surely(f, SmallForce.NIGHT_RAID, true)
 	var line: BattleNews.SmallForceNews = _take(f, SmallForce.NIGHT_RAID)[0]
 	assert_true(line.won)
-	assert_eq([f.state.foes[f.def[0]].morale, f.state.regiments[f.att[0]].morale], [90, 100])
+	assert_eq([f.state.force.foes[f.def[0]].morale, f.state.force.regiments[f.att[0]].morale], [90, 100])
 	var permilles: Array = []
 	for day: int in 3:
 		Drawn.next_day(f)
@@ -210,7 +210,7 @@ func test_a_night_raid_that_fails() -> void:
 	var f := _field(150, 200)
 	_surely(f, SmallForce.NIGHT_RAID, false)
 	assert_false(_take(f, SmallForce.NIGHT_RAID)[0]["won"])
-	assert_eq([f.state.foes[f.def[0]].morale, f.state.regiments[f.att[0]].morale], [100, 90])
+	assert_eq([f.state.force.foes[f.def[0]].morale, f.state.force.regiments[f.att[0]].morale], [100, 90])
 	var permilles: Array = []
 	for day: int in 2:
 		Drawn.next_day(f)
@@ -221,12 +221,12 @@ func test_a_night_raid_that_fails() -> void:
 func test_a_field_held_is_the_commanders_honour() -> void:
 	for row: Array in [[SmallForce._HARRY, 200, 0], [SmallForce.NIGHT_RAID, 200, 5], [SmallForce._LAST_STAND, 400, 15]]:
 		var f := _field(150, row[1])
-		var training: int = f.state.regiments[f.att[0]].training
+		var training: int = f.state.force.regiments[f.att[0]].training
 		_take(f, row[0])
 		var events: Array[BattleNews] = []
 		BattleSystem.close(f.repo, f.state, f.battle, "rout_defender", events)
 		assert_eq(int(f.state.people.characters[f.battle.att.commander].attributes["prestige"]), 50 + int(row[2]), row[0])
-		assert_eq(f.state.regiments[f.att[0]].training, mini(100, training + (10 if row[0] == SmallForce._LAST_STAND else 0)))
+		assert_eq(f.state.force.regiments[f.att[0]].training, mini(100, training + (10 if row[0] == SmallForce._LAST_STAND else 0)))
 		assert_eq(_of_kind(events, BattleNews.SMALL_FORCE).size(), int(row[2] > 0))
 	var lost := _field(150, 400)
 	_take(lost, SmallForce._LAST_STAND)
@@ -285,7 +285,7 @@ func test_a_break_out_that_comes_off() -> void:
 	assert_null(Battle.by_id(f.state, Drawn.ID), "the battle is over")
 	assert_eq(_living(f), 128, "15 per cent of 150 are lost")
 	for code: String in f.att:
-		var entry: Regiment = f.state.regiments[code]
+		var entry: Regiment = f.state.force.regiments[code]
 		assert_eq(entry.supplies, 50000, "half its stores")
 		assert_eq(entry.order, ArmySystem.ORDER_MARCH, "on its way to a town of ours")
 		assert_eq(entry.tie.let_go_until, f.state.absolute_day() + int(f.repo.bal("battle_disengage_days")))
@@ -392,11 +392,11 @@ func test_the_same_save_gives_the_same_end() -> void:
 func test_a_march_near_a_strong_enemy_is_warned_of() -> void:
 	var f := _field(150, 1000)
 	Battle.take_off(f.state, Battle.ids(f.state))
-	for code: String in f.state.foes.keys():
+	for code: String in f.state.force.foes.keys():
 		if code != f.def[0]:
-			f.state.foes.erase(code)
+			f.state.force.foes.erase(code)
 	f.state.sight.sightings.clear()
-	var foe: Vector2i = f.state.foes[f.def[0]].at()
+	var foe: Vector2i = f.state.force.foes[f.def[0]].at()
 	var away := foe + Vector2i(500000, 0)
 	var past: Array[Vector2i] = [foe + Vector2i(-60000, 9000), foe + Vector2i(60000, 9000)]
 	var far: Array[Vector2i] = [foe + Vector2i(-60000, 30000), foe + Vector2i(60000, 30000)]
@@ -404,7 +404,7 @@ func test_a_march_near_a_strong_enemy_is_warned_of() -> void:
 	assert_eq(Msg.key_of(near), "battle.small_force.march_warning", "he stands in sight")
 	assert_eq(near["params"]["men"], 150)
 	assert_true(Msg.is_ok(SmallForceMarch.warning(f.repo, f.state, f.att, far)), "he is a long way off")
-	for code: String in f.state.regiments:
+	for code: String in f.state.force.regiments:
 		Drawn.stand(f.state, code, away)
 	assert_true(Msg.is_ok(SmallForceMarch.warning(f.repo, f.state, f.att, past)), "nobody has seen him: nothing gives him away")
 	Sighting._record(f.state, f.def[0], Sighting._make(Sighting.KIND_UNIT, f.def[0], foe, 1, Sighting.SPY, 300))

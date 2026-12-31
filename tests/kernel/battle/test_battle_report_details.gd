@@ -15,13 +15,13 @@ func before_each() -> void:
 	enemy = repo.resolve_realm("raider_realm")
 	for code: String in ["home", "away"]:
 		state.force.put_unit(code, Unit.from_row({"regiment_code": code, "label": code, "kingdom_code": player if code == "home" else enemy, "is_naval": "0"}))
-		state.regiments[code] = Regiment.from_dict({"x_m": 1000000, "y_m": 1000000, "supplies": 100})
+		state.force.put_regiment(code, Regiment.from_dict({"x_m": 1000000, "y_m": 1000000, "supplies": 100}))
 		state.force.put_roster(code, UnitRoster.from_dict({"cohort_ids": [code], "commander_id": ""}))
 		state.force.put_cohort(code, MilitaryCohort.from_dict({"id": code, "unit_code": code, "identity": "commoner", "stage": "active",
 			"fit": 600, "wounded": 0, "dead": 0, "captured_current": 0, "released": 0, "initial": 600,
 			"source_province": String(repo.provinces.keys()[0]), "source_population_field": "rural_population"}))
-	state.foes["away"] = state.regiments["away"]
-	state.regiments.erase("away")
+	state.force.put_foe("away", state.force.regiments["away"])
+	state.force.regiments.erase("away")
 	battle = Battle.from_dict({"id": 53, "att": {"units": ["home"]}, "def": {"units": ["away"]}, "start_day": 0, "rounds": 2, "town": "", "place_x_m": 1000000, "place_y_m": 1000000})
 	state.battle.add_battle(battle)
 	BattleReport._enroll(state, battle, "home", "att")
@@ -134,8 +134,8 @@ func test_the_men_of_a_unit_that_broke_have_fled() -> void:
 	battle.flight.broken = {"away": 2}
 	var record := BattleReport._close_book(repo, state, 53)
 	var ours := BattleReport.for_realm(repo, record, player)
-	assert_eq(ours.personnel.enemy.brought, 500, "six hundred men, to the nearest quarter of a full unit")
-	assert_eq(ours.personnel.enemy.fled, 500, "three hundred and eighty, reckoned the same way")
+	assert_eq(ours.personnel.enemy.brought, 600, "six hundred men, to the nearest quarter of a full unit")
+	assert_eq(ours.personnel.enemy.fled, 300, "three hundred and eighty, reckoned the same way")
 	assert_eq(ours.personnel.own.fled, 0)
 	assert_eq(BattleReport.for_realm(repo, record, enemy).personnel.own.fled, 380, "his own king knows to the man")
 
@@ -145,7 +145,7 @@ func test_a_record_without_the_fled_tells_only_what_it_holds() -> void:
 	for unit in record.participants:
 		unit.unset("fled")
 	var told := BattleReport.for_realm(repo, record, player).personnel
-	assert_eq(told.enemy.brought, 500)
+	assert_eq(told.enemy.brought, 600)
 	assert_false(told.enemy.to_dict().has("fled"))
 	assert_false(told.own.to_dict().has("fled"))
 

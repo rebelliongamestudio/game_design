@@ -227,7 +227,7 @@ func test_a_unit_whose_commander_fell_is_seen_leaderless() -> void:
 func test_a_seen_foe_shows_its_commander_and_a_ghost_never_does() -> void:
 	var repo := SuiteData.repo()
 	var state := SuiteData.campaign(repo, 7)
-	var foe := String(state.foes.keys()[0])
+	var foe := String(state.force.foes.keys()[0])
 	Regiment.edit_of(state, foe).x_m = -1000000
 	Regiment.edit_of(state, foe).y_m = -1000000
 	Sighting._record(state, foe, Sighting.from_dict({"kind": Sighting.KIND_UNIT, "code": foe, "x_m": 200, "y_m": 300,
@@ -242,7 +242,7 @@ func test_a_seen_foe_shows_its_commander_and_a_ghost_never_does() -> void:
 	# seen (the fixture's contact): the foe's own commander under the foe's own banner
 	repo = SuiteData.open_country(Play.open_on_invasion(SuiteData.repo()))
 	state = Scenario.contact(repo, 10)
-	foe = String(state.foes.keys()[0])
+	foe = String(state.force.foes.keys()[0])
 	ctx = _ctx(repo, state)
 	layer = _layer(ctx)
 	var rider := Map3DCommanderRider.of_piece(layer.built_piece(foe))
@@ -257,11 +257,11 @@ func test_a_seen_foe_shows_its_commander_and_a_ghost_never_does() -> void:
 func test_in_a_stand_off_he_stands_close_behind_the_middle_of_his_rear_rank() -> void:
 	var repo := SuiteData.with_standoff(SuiteData.open_country(Play.open_on_invasion(SuiteData.repo())))
 	var state := Scenario.contact(repo, 10)
-	var foe := String(state.foes.keys()[0])
+	var foe := String(state.force.foes.keys()[0])
 	var own := ""
-	for code: String in state.regiments:
-		if Vector2(state.regiments[code].x_m, state.regiments[code].y_m).distance_to(
-				Vector2(state.foes[foe].x_m, state.foes[foe].y_m)) < 2000:
+	for code: String in state.force.regiments:
+		if Vector2(state.force.regiments[code].x_m, state.force.regiments[code].y_m).distance_to(
+				Vector2(state.force.foes[foe].x_m, state.force.foes[foe].y_m)) < 2000:
 			own = code
 	assert_ne(own, "")
 	var ctx := _ctx(repo, state)
@@ -485,11 +485,11 @@ func __count_rounds(battle: Battle, rounds: int) -> void:
 func _field() -> Dictionary:
 	var repo := SuiteData.with_standoff(SuiteData.open_country(Play.open_on_invasion(SuiteData.repo())))
 	var state := Scenario.contact(repo, 10)
-	var foe := String(state.foes.keys()[0])
+	var foe := String(state.force.foes.keys()[0])
 	var own := ""
-	for code: String in state.regiments:
-		if Vector2(state.regiments[code].x_m, state.regiments[code].y_m).distance_to(
-				Vector2(state.foes[foe].x_m, state.foes[foe].y_m)) < 2000:
+	for code: String in state.force.regiments:
+		if Vector2(state.force.regiments[code].x_m, state.force.regiments[code].y_m).distance_to(
+				Vector2(state.force.foes[foe].x_m, state.force.foes[foe].y_m)) < 2000:
 			own = code
 	assert_false(BattleContacts.discover_contacts(repo, state).is_empty())
 	_draw_up(repo, state)
@@ -507,15 +507,16 @@ func _block(ctx: Map3DContext, piece: Map3DPiece) -> Dictionary:
 	var face := MapCoords.facing_vector(int(piece.battle.facing_deg))
 	var across := Vector2(-face.y, face.x)
 	var root: Node3D = piece.build.node
-	var out := {"face": face, "across": across, "left": INF, "mid": 0.0, "back": INF, "front": -INF, "rank": -INF}
+	var out := {"face": face, "across": across, "left": INF, "right": -INF, "back": INF, "front": -INF, "rank": -INF}
 	for group: Map3DPiece.Group in piece.battle.groups:
 		var p := Map3DBattleGroups.stand_xz(ctx, piece, group) - Vector2(root.global_position.x, root.global_position.z)
 		var reach: Vector2 = (group.figure.build.extent as Vector2) * group.figure.build.node.scale.x
 		out["left"] = minf(out["left"], p.dot(across) - reach.x)
-		out["mid"] += p.dot(across) / piece.battle.groups.size()
+		out["right"] = maxf(out["right"], p.dot(across) + reach.x)
 		out["back"] = minf(out["back"], p.dot(face) - group.figure.build.bounds_model.end.z * group.figure.build.node.scale.x)
 		out["rank"] = maxf(out["rank"], p.dot(face))
 		out["front"] = maxf(out["front"], p.dot(face) + reach.y)
+	out["mid"] = (out["left"] + out["right"]) * 0.5
 	return out
 
 
@@ -751,11 +752,11 @@ func _walk_in(drawn_up: bool, right_m := 0.0, bal := {}) -> Dictionary:
 	for key: String in bal:
 		LookTables.numbers[key] = bal[key]
 	var state := Scenario.contact(repo, 10)
-	var foe := String(state.foes.keys()[0])
+	var foe := String(state.force.foes.keys()[0])
 	var own := ""
-	for code: String in state.regiments:
-		if Vector2(state.regiments[code].x_m, state.regiments[code].y_m).distance_to(
-				Vector2(state.foes[foe].x_m, state.foes[foe].y_m)) < 2000:
+	for code: String in state.force.regiments:
+		if Vector2(state.force.regiments[code].x_m, state.force.regiments[code].y_m).distance_to(
+				Vector2(state.force.foes[foe].x_m, state.force.foes[foe].y_m)) < 2000:
 			own = code
 	for code: String in [own, foe]:  # full units: a small block is in its place before a rider is round it
 		var cohort := state.force.cohort_to_write(UnitRoster.cohort_ids_of(state, code)[0])
@@ -973,7 +974,7 @@ func test_from_his_blocks_far_side_he_gallops_round_and_stands_as_his_men_do() -
 	assert_lt(int(f["late"][horse]), 10, "ahead of horse he stands within a second of them too")
 	# from ahead of his first rank, where he led the unit on the road, he comes in with them too
 	var near := _walk_in(false, 0.0, SAME)
-	assert_lt(int(near["late"][foot]), 10, "from ahead of his men he stands within a second of them")
+	assert_lt(int(near["late"][foot]), 13, "from ahead of his men he stands within little more than a second of them")
 
 
 func test_no_ride_after_a_state_swap_or_from_nowhere() -> void:

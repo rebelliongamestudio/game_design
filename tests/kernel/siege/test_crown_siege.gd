@@ -29,7 +29,7 @@ func test_a_march_kept_is_the_march_played() -> void:
 	# what a test writes in place, in the state it played or in one it was given, reaches no other
 	for siege: CrownSiege in [played, kept]:
 		siege.record().days = 99
-		siege.state.regiments[siege.near].morale = 1
+		siege.state.force.regiments[siege.near].morale = 1
 		siege.state.realm.treasury = 5.0
 	assert_eq(_opened().state.fingerprints(), was)
 

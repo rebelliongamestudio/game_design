@@ -46,7 +46,7 @@ static func ride_day(repo: DataRepository, state: GameState) -> Array[CourierRid
 static func ride_one(repo: DataRepository, state: GameState, c: Courier, today: int, events: Array[CourierRide]) -> bool:
 	if c.is_letter():
 		return PrisonerCommunications.ride(repo, state, c, today, events)
-	if not state.regiments.has(c.target) and c.orders.any(func(o: CourierOrder) -> bool: return o is CourierOrder.Warrant):
+	if not state.force.regiments.has(c.target) and c.orders.any(func(o: CourierOrder) -> bool: return o is CourierOrder.Warrant):
 		__lapse_tasks(state, c, Msg.make("army.warrant.target_not_ours"))
 		events.append(CourierSystem.event_of(CourierRide.LOST, c))
 		return false
@@ -146,7 +146,7 @@ static func __hand_over_report(repo: DataRepository, state: GameState, brought: 
 
 ## An order the king gives himself, obeyed at once.
 static func deliver_local(repo: DataRepository, state: GameState, code: String, order: CourierOrder) -> Sent:
-	var entry: Regiment = state.regiments.get(code)
+	var entry: Regiment = state.force.regiments.get(code)
 	var stance := order as CourierOrder.Stance
 	if stance != null and stance.on_arrival:
 		stance.march_order_id = entry.order_given() if entry != null else 0
@@ -184,7 +184,7 @@ static func __carry_out(repo: DataRepository, state: GameState, c: Courier, orde
 			supplied.said = stale_said() if supplied.type == Delivery.STALE else OrderLetters.order_said(repo, state, order)
 		return supplied
 	var code := c.target
-	var entry: Regiment = state.regiments.get(code)
+	var entry: Regiment = state.force.regiments.get(code)
 	if order is CourierOrder.Stance:
 		return __deliver_stance(repo, state, c, order, entry)
 	if entry != null and entry.order_id > c.id:
@@ -196,9 +196,9 @@ static func __carry_out(repo: DataRepository, state: GameState, c: Courier, orde
 			__leave_tasks(state, code)
 			var march := order as CourierOrder.March
 			ArmyRoute.set_march_m(repo, state, code, march.dest(), march.waypoints())
-			if march.foe != "" and state.regiments.has(code):
+			if march.foe != "" and state.force.regiments.has(code):
 				Regiment.edit_of(state, code).follow_foe = march.foe
-			if march.burn != "" and state.regiments.has(code):
+			if march.burn != "" and state.force.regiments.has(code):
 				Regiment.edit_of(state, code).burn_camp = march.burn
 		"ARMY_GARRISON":
 			__leave_tasks(state, code)
@@ -209,7 +209,7 @@ static func __carry_out(repo: DataRepository, state: GameState, c: Courier, orde
 				Regiment.edit_of(state, code).unset("follow_foe")
 				Regiment.edit_of(state, code).unset("burn_camp")
 			if not ArmyGround.take_seat(repo, state, code):
-				if state.regiments.has(code):
+				if state.force.regiments.has(code):
 					Regiment.edit_of(state, code).order_id = c.id
 				return Delivery.new(Delivery.LAPSED)
 			BattleMarch.forget(state, code)
@@ -220,7 +220,7 @@ static func __carry_out(repo: DataRepository, state: GameState, c: Courier, orde
 				return Delivery.new(Delivery.LAPSED, why)
 			if order.action_code == CampOrders.PITCH:
 				__leave_tasks(state, code)
-	if state.regiments.has(code):
+	if state.force.regiments.has(code):
 		Regiment.edit_of(state, code).order_id = c.id
 	return Delivery.new(Delivery.DELIVERED, OrderLetters.order_said(repo, state, order))
 
@@ -254,7 +254,7 @@ static func __deliver_warrant(repo: DataRepository, state: GameState, c: Courier
 	var code := c.target
 	if order is CourierOrder.AreaWarrant:
 		var got := ArmyTasks.receive(repo, state, order.army_task_id, order.task_revision, code)
-		var entry: Regiment = state.regiments.get(code)
+		var entry: Regiment = state.force.regiments.get(code)
 		match got.status:
 			ArmyTasks.Receipt.SUPERSEDED:
 				return __stale()

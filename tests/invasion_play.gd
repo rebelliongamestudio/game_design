@@ -287,7 +287,7 @@ static func park_army(repo: DataRepository, s: GameState, away_from: Vector2i) -
 			far = t
 			far_d = d
 	var at := town_m(repo, far)
-	for c: String in s.regiments:
+	for c: String in s.force.regiments:
 		if not Units.is_naval(repo, c, s):
 			place(repo, s, c, at, ArmySystem.ORDER_STANDBY)
 
@@ -318,7 +318,7 @@ static func place(repo: DataRepository, s: GameState, code: String, at: Vector2i
 	e.dest_x_m = at.x
 	e.dest_y_m = at.y
 	e.order = order
-	if Units.is_foe(s, code) or not s.regiments.has(code):
+	if Units.is_foe(s, code) or not s.force.regiments.has(code):
 		return
 	e.camp_town = ""
 	for t: Variant in s.land.seated.keys():
@@ -347,6 +347,6 @@ static func floats_in(v: Variant, path: String, out: Array) -> void:
 
 ## `codes` of the crown's stand in one battle with a foe, so that they take their orders at once.
 static func in_battle(s: GameState, codes: Array) -> void:
-	var foe: String = s.foes.keys()[0]
-	s.battle.add_battle(Battle.from_dict({"id": 990, "att": {"units": [foe]}, "def": {"units": codes}, "place_x_m": s.regiments[codes[0]].x_m,
-		"place_y_m": s.regiments[codes[0]].y_m}))
+	var foe: String = s.force.foes.keys()[0]
+	s.battle.add_battle(Battle.from_dict({"id": 990, "att": {"units": [foe]}, "def": {"units": codes}, "place_x_m": s.force.regiments[codes[0]].x_m,
+		"place_y_m": s.force.regiments[codes[0]].y_m}))

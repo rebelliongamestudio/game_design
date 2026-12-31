@@ -21,7 +21,7 @@ func _standing(s: GameState, town: String, k: String) -> Array:
 	var out: Array = []
 	for c: String in s.force.army_roster:
 		var r: Unit = s.force.army_roster[c]
-		if r.kingdom_code != k or s.foes.has(c) or s.regiments.has(c) or r.is_naval:
+		if r.kingdom_code != k or s.force.foes.has(c) or s.force.regiments.has(c) or r.is_naval:
 			continue
 		if s.land.town(town).seat == c or r.camp_town == town:
 			out.append(c)
@@ -60,7 +60,7 @@ func _empty_crown_town(s: GameState) -> String:
 		if MapOwnership.town_holder(repo, s, t) == player and ArmySeats.seat_of(repo, s, t) == "" \
 				and not repo.burgs[t].is_capital \
 				and ArmyGround.defenders_of(repo, s, t).is_empty() \
-				and EnemyTargets._defenders_of(repo, s, "town", t, s.regiments.keys()).is_empty():
+				and EnemyTargets._defenders_of(repo, s, "town", t, s.force.regiments.keys()).is_empty():
 			return t
 	return ""
 
@@ -86,9 +86,9 @@ func test_standing_units_wake_as_the_towns_defenders() -> void:
 	assert_eq(rec.woken, f.standing, "every standing unit at the town, in code order")
 	assert_eq(TownMilitia._standing_at(repo, s, f.town, repo.resolve_realm("raider_realm")), [], "none left standing")
 	for c: String in f.standing:
-		assert_true(s.foes.has(c), "%s is a foe now" % c)
-		assert_eq(String(s.foes[c].host), "", "in no host")
-		assert_eq(String(s.foes[c].garrison_of), f.town)
+		assert_true(s.force.foes.has(c), "%s is a foe now" % c)
+		assert_eq(String(s.force.foes[c].host), "", "in no host")
+		assert_eq(String(s.force.foes[c].garrison_of), f.town)
 	assert_eq(ArmyGround.defenders_of(repo, s, f.town), f.standing, "they defend the town")
 	assert_eq(rec.militia, [], "a garrison raises no militia")
 	assert_eq(ArmySeats.seat_of(repo, s, f.town), f.seat, "the seat holder keeps its seat")
@@ -130,7 +130,7 @@ func test_the_woken_unit_returns_with_its_losses() -> void:
 	assert_eq(events.size(), (f.standing as Array).size(), "every woken unit goes back")
 	assert_eq(String(events[0]["kind"]), "garrison_returned")
 	for c: String in f.standing:
-		assert_false(s.foes.has(c), "%s is a roster unit again" % c)
+		assert_false(s.force.foes.has(c), "%s is a roster unit again" % c)
 		assert_true(s.force.army_roster.has(c), "its row kept")
 	assert_eq(MilitaryRoster.living(s, code), living - 10, "the roster row's men less the dead")
 	assert_eq(ArmySeats.seat_of(repo, s, f.town), code, "back on its seat")
@@ -145,10 +145,10 @@ func test_a_woken_unit_in_battle_waits() -> void:
 	s.battle.add_battle(Battle.from_dict({"id": 999, "att": {"units": [f.unit]}, "def": {"units": [f.seat]}, "town": f.town}))
 	s.siege.end(f.id)
 	TownMilitia.send_back(repo, s, s.sight.sightings)
-	assert_true(s.foes.has(f.seat), "not while it fights")
+	assert_true(s.force.foes.has(f.seat), "not while it fights")
 	Battle.take_off(s, Battle.ids(s))
 	TownMilitia.send_back(repo, s, s.sight.sightings)
-	assert_false(s.foes.has(f.seat), "once the battle is over")
+	assert_false(s.force.foes.has(f.seat), "once the battle is over")
 
 
 func test_a_town_lost_leaves_its_woken_units_foes() -> void:
@@ -159,15 +159,15 @@ func test_a_town_lost_leaves_its_woken_units_foes() -> void:
 	s.siege.end(f.id)
 	assert_eq(TownMilitia.send_back(repo, s, s.sight.sightings), [], "no town of theirs to go back to")
 	for c: String in f.standing:
-		assert_true(s.foes.has(c), "%s stays an ordinary foe" % c)
-		assert_false(s.foes[c].holds("garrison_of"), "its mark dropped")
+		assert_true(s.force.foes.has(c), "%s stays an ordinary foe" % c)
+		assert_false(s.force.foes[c].holds("garrison_of"), "its mark dropped")
 
 
 func test_woken_units_round_trip_the_save() -> void:
 	var f := _woken()
 	var s2 := SuiteData.reloaded(f.s)
 	assert_eq(s2.siege.sieges[f.id].woken, f.standing)
-	assert_eq(String(s2.foes[f.seat].garrison_of), f.town)
+	assert_eq(String(s2.force.foes[f.seat].garrison_of), f.town)
 
 
 func test_an_old_saves_siege_wakes_none() -> void:
@@ -232,7 +232,7 @@ func test_an_empty_town_is_besieged_not_raided() -> void:
 	assert_not_null(rec, "the morning's arrival opens the record")
 	var militia: Array = rec.militia
 	assert_eq(militia.size(), 1, "the town's militia rises")
-	assert_true(s.regiments.has(String(militia[0])), "the crown's")
+	assert_true(s.force.regiments.has(String(militia[0])), "the crown's")
 	assert_eq(ArmySeats.seat_of(repo, s, town), String(militia[0]), "on the seat before any column walks in")
 	assert_eq(ArmyGround.garrison_of(repo, s, town), militia, "the town's garrison")
 
@@ -245,7 +245,7 @@ func test_a_plain_manor_is_still_raided() -> void:
 	for prov: String in s.land.provinces_of(player):
 		for c: int in s.land.manors_of(prov):
 			if MapManors.burg_of(repo, c) == "" and SiegeSystem.target_held(repo, s, EnemyHost.KIND_MANOR, str(c)) \
-					and EnemyTargets._defenders_of(repo, s, EnemyHost.KIND_MANOR, str(c), s.regiments.keys()).is_empty():
+					and EnemyTargets._defenders_of(repo, s, EnemyHost.KIND_MANOR, str(c), s.force.regiments.keys()).is_empty():
 				cell = c
 				break
 		if cell >= 0:

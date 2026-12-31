@@ -9,11 +9,11 @@ and a 2.7 m lance. The horse's barding is of the same grey steel (Samuel, 29 Dec
 
 ## Source (git-ignored)
 
-`assets/3D/model_wip/blender_output/units/heavy_cavalryman/heavy_cavalryman_06_charge.blend`, scene `cavalry`: the man
+`assets/3D/model_wip/blender_output/units/heavy_cavalryman/heavy_cavalryman_08_shield.blend`, scene `cavalry`: the man
 (`Knight_body`) rigged with Auto-Rig Pro (`rig`), the `Spear` on its `cc_weapon.r` socket, the `Shield` on
 `cc_shield`, riding the ARP armoured horse (`Horse_armored` on `horse_rig`); each rider clip is an action on `rig` with
 its horse action named in `act["horse"]`. The scripts that build it lie beside it (`load5.py` loads them all; the poses
-and timings are `r6_clips.py`, the charge's `r18_charge.py`; `r12_kit.py` builds the plate and mail, `r15_bard.py` paints the barding, `grips.json` holds
+and timings are `r6_clips.py`, the charge's `r18_charge.py`, the rear's `r19_rear.py`, run after `load5.py`; `r12_kit.py` builds the plate and mail, `r15_bard.py` paints the barding, `r20_shield_maps.py` and `r20_shield.py` make the shield, `grips.json` holds
 the right hand's hold on the shaft for each lean of it). `melee_clips.py` beside this README made the horse's actions of the hits, blocks and
 strikes, on the source of the rider before this one. The file has a second scene, a bought horse whose gaits were
 retargeted: it must never reach the repository, so the export takes the active scene alone and stops if the GLB holds
@@ -48,7 +48,7 @@ pieces `war_equipment.csv` names. Run it whenever the man, his kit or his horse 
   bones off controls): the pivot blends the rider by its locals, so every joint is its parent's child.
   ARP's bendy bones (5 segments on the horse's thighs, upper arms, lower legs, `spine_02.x`) are plain
   bones in glTF; the difference is the bend's curvature along those bones.
-- **Mesh** `cavalry`: man, `Kit` (plate and mail), `Gauntlets`, horse, lance and shield merged, 23,344 triangles, posed at rest = STANDBY's
+- **Mesh** `cavalry`: man, `Kit` (plate and mail), `Gauntlets`, horse, lance and shield merged, 24,502 triangles, posed at rest = STANDBY's
   first frame (mounted, lance upright; the map sizes a piece from its rest mesh, 3.654 m). ONE material `cavalry_atlas`
   on a 4096 x 2048 atlas: man (0, 0)-(0.5, 1) 2048 px, horse (0.5, 0.25) 1536 px, lance (0.875, 0.75) 512 px, shield
   (0.5, 0) 512 px, kit and gauntlets (0.625, 0) 1024 x 512; metallic x `GAME_METAL` 0.45 as the infantry's (a near-pure metal mirrors the dark map). The
@@ -56,6 +56,9 @@ pieces `war_equipment.csv` names. Run it whenever the man, his kit or his horse 
 - **Mail**: the infantry's tile of rings (`../infantry_arp/README.md`, "The rings of the mail"), laid by the scene's
   material over the even grey the atlas holds there. The kit's own second UV map is in metres, its rows round the neck and the
   arms; `game_export.py` writes `cavalry_mail_mask.png`, where the tile lies.
+- **Shield**: a heater of planks under painted linen, worn and cut, with a raised rawhide edge on iron nails and an iron boss; behind it
+  a pad, a neck strap and two straps laid round his forearm and wrist as they lie in the guard. Its paint is as dark as the trapper's dye
+  (linear luminance 0.041), as one `tunic_luminance` serves the whole figure.
 - **Crest** `cavalry_crest`: the duel champion's (BATTLE_PARLEY.md §6), a second mesh on the same material and
   atlas, rigid on the rider's `head`. `crest.py` beside this file builds it on the source as object `Crest`: a torse of
   six links in two tinctures round the bascinet's point, above the raised visor, and a panache of five rigid ostrich plumes rising from inside it
@@ -67,7 +70,7 @@ pieces `war_equipment.csv` names. Run it whenever the man, his kit or his horse 
   every figure, and it raises no figure's box (`test_the_hidden_crest_never_raises_the_cavalry_box`);
   `Map3DDuelShow` shows it on its two champions. `crest.gates()` measures it over every shipped clip: at least
   0.32 m from the lance and 0.14 m from the horse; in REST its only vertices sunk into the helm are the plumes' roots.
-- **Decimation** (blender-decimate-quality skill, its `decikit`): the man (11,419 triangles), the shield (264) and the
+- **Decimation** (blender-decimate-quality skill, its `decikit`): the man (11,419 triangles), the shield (1,422) and the
   horse (10,653) come in at their budget. The lance is cut here: the head and butt cap COLLAPSE to 800 triangles, the
   shaft between them rebuilt as an 8-sided tube (the skill: never collapse a slender part) on one line of the source's
   own wood texels. The ends do not pass `audit_decimate` (they are 1,988 loose pieces in the source, and about a third
@@ -88,6 +91,10 @@ pieces `war_equipment.csv` names. Run it whenever the man, his kit or his horse 
   the guard. All three begin at the gallop's phase 0. `balance.csv` holds what the map rides them by: `map3d_charge_stride_m`
   (the gallop's 11.868 m/s over 14 frames), `map3d_charge_stands_s`, `map3d_charge_slows_s`; a change of the clips' timing changes
   them too. The lance lies under the arm, its point 7 degrees across toward the horse's neck and clear of its ears.
+- **REAR**, played once, 52 frames (1.7 s): the gather before a charge, as the horn sounds. The horse sinks on its haunches (to frame 10), lifts its
+  forehand to 45 degrees at the withers (24), paws once with each foreleg (to 36) and comes down, giving in the elbows (feet down at 43, still at 51);
+  the lance goes from the guard's lean to upright. It starts in the guard, DEFEND's first pose, and ends standing, the rider in CHARGE_LOWER's first
+  pose. The hind legs are solved from the hoofs up, so no hind hoof moves; the hoofs stand as in DEFEND.
 - **The guard is DEFEND**: every blow, block and hit starts and ends in it, so `map3d_animation.csv` gives the cavalry
   its own rows for each situation of a fight, and GARRISON is for a town alone.
 - **Where a blow lands**: near his right front, beside the horse's neck (the tip 0.6 to 1.1 model metres to the side and

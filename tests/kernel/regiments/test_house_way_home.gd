@@ -28,7 +28,7 @@ func before_each() -> void:
 	var two: Array = []
 	for c: String in s.force.army_roster.keys():
 		var row: Unit = s.force.army_roster[c]
-		if row.kingdom_code != data.resolve_realm("raider_realm") or s.foes.has(c):
+		if row.kingdom_code != data.resolve_realm("raider_realm") or s.force.foes.has(c):
 			continue
 		if two.size() < 2 and not row.is_naval and ArmySystem.living_count(data, s, c) > 0:
 			two.append(c)
@@ -54,12 +54,12 @@ func __put(c: String, at: Vector2i) -> void:
 	row.y = px.y
 	s.force.army_roster = s.force.army_roster.duplicate()   # what is worked out from the roster is kept by the roster
 	s.force.put_unit(c, row)
-	s.foes[c] = ArmySystem.starting_state(data, row, s)
-	s.foes[c].tie.let_go_until = s.absolute_day() + 1000
+	s.force.put_foe(c, ArmySystem.starting_state(data, row, s))
+	s.force.foes[c].tie.let_go_until = s.absolute_day() + 1000
 
 
 func __gone(c: String) -> void:
-	s.foes.erase(c)
+	s.force.foes.erase(c)
 	s.force.army_roster = s.force.army_roster.duplicate()
 	s.force.drop_unit(c)
 
@@ -74,7 +74,7 @@ func _days(n: int) -> void:
 
 
 func _dest() -> Vector2i:
-	return Vector2i(int(s.regiments[code].dest_x_m), int(s.regiments[code].dest_y_m))
+	return Vector2i(int(s.force.regiments[code].dest_x_m), int(s.force.regiments[code].dest_y_m))
 
 
 func _days_until(done: Callable, most: int) -> void:
@@ -85,11 +85,11 @@ func _days_until(done: Callable, most: int) -> void:
 
 
 func test_the_king_gets_one_letter_the_day_the_way_home_is_shut() -> void:
-	_days_until(func() -> bool: return s.regiments[code].house_service.holds("cut_off"), 5)
-	assert_eq(String(s.regiments[code].march.halted_by), barrier)
+	_days_until(func() -> bool: return s.force.regiments[code].house_service.holds("cut_off"), 5)
+	assert_eq(String(s.force.regiments[code].march.halted_by), barrier)
 	assert_eq(_letters().size(), 1)
 	var letter: Missive = _letters()[0]
-	assert_eq(letter.day, int(s.regiments[code].house_service.cut_off), "the same day")
+	assert_eq(letter.day, int(s.force.regiments[code].house_service.cut_off), "the same day")
 	assert_eq(String(letter.title["params"]["house"]), "Harrow")
 	assert_eq(letter.subject.code, code, "the letter shows the regiment on the map")
 	var said: Dictionary = letter.facts[0].told()["params"]
@@ -101,7 +101,7 @@ func test_the_king_gets_one_letter_the_day_the_way_home_is_shut() -> void:
 
 
 func test_with_an_enemy_at_its_home_it_waits_at_a_town_of_ours_until_he_is_gone() -> void:
-	_days_until(func() -> bool: return s.regiments[code].house_service.holds("cut_off"), 5)
+	_days_until(func() -> bool: return s.force.regiments[code].house_service.holds("cut_off"), 5)
 	_days_until(func() -> bool: return ArmySeats.camped_by(data, s, code) != "", 30)
 	var town := ArmySeats.camped_by(data, s, code)
 	assert_true(ArmySeats.holds(data, s, data.resolve_realm("player_realm"), town), "it waits at a town of ours: " + town)
@@ -111,20 +111,20 @@ func test_with_an_enemy_at_its_home_it_waits_at_a_town_of_ours_until_he_is_gone(
 	assert_eq(ArmySeats.camped_by(data, s, code), town, "he still stands at its home: it stays")
 	__gone(keeper)
 	_days(1)
-	assert_eq(String(s.regiments[code].order), ArmySystem.ORDER_MARCH, "he is gone from its home: it sets out")
+	assert_eq(String(s.force.regiments[code].order), ArmySystem.ORDER_MARCH, "he is gone from its home: it sets out")
 	assert_eq(_dest(), home)
-	_days_until(func() -> bool: return not s.regiments[code].house_service.holds("cut_off"), 30)
+	_days_until(func() -> bool: return not s.force.regiments[code].house_service.holds("cut_off"), 30)
 	assert_eq(ArmySeats.camped_by(data, s, code), HouseLevies._home_town(data, s, code), "it is home")
 	assert_eq(_letters().size(), 1)
 
 
 func test_a_regiment_cut_off_goes_round_the_enemy_in_its_road_and_gets_home() -> void:
 	__gone(keeper)
-	_days_until(func() -> bool: return s.regiments[code].house_service.holds("cut_off"), 5)
-	assert_eq(String(s.regiments[code].march.halted_by), barrier)
+	_days_until(func() -> bool: return s.force.regiments[code].house_service.holds("cut_off"), 5)
+	assert_eq(String(s.force.regiments[code].march.halted_by), barrier)
 	assert_eq(Msg.key_of(_letters()[0].facts[0].told()), "letter.cut_off.goes_round")
 	var stood := Units.at_m(data, s, barrier)
-	_days_until(func() -> bool: return not s.regiments[code].house_service.holds("cut_off"), 30)
+	_days_until(func() -> bool: return not s.force.regiments[code].house_service.holds("cut_off"), 30)
 	assert_eq(ArmySeats.camped_by(data, s, code), HouseLevies._home_town(data, s, code), "it is home")
 	assert_eq(Units.at_m(data, s, barrier), stood, "and he has not moved")
 
@@ -133,12 +133,12 @@ func test_with_no_town_in_reach_it_stands_where_it_was_stopped() -> void:
 	for town: String in TownStores.realm_towns(data, s):
 		if town != HouseLevies._home_town(data, s, code):
 			s.land.occupy(Occupation.from_dict({"town": town, "occupier": data.resolve_realm("raider_realm"), "cells": {}, "host": ""}))
-	_days_until(func() -> bool: return s.regiments[code].house_service.holds("cut_off"), 5)
+	_days_until(func() -> bool: return s.force.regiments[code].house_service.holds("cut_off"), 5)
 	assert_eq(Msg.key_of(_letters()[0].facts[0].told()), "letter.cut_off.waits_here")
 	var here := Units.at_m(data, s, code)
 	_days(3)
 	assert_eq(Units.at_m(data, s, code), here)
-	assert_ne(String(s.regiments[code].order), ArmySystem.ORDER_MARCH)
+	assert_ne(String(s.force.regiments[code].order), ArmySystem.ORDER_MARCH)
 
 
 func test_a_regiment_that_fell_back_into_another_town_does_not_stay_as_its_garrison() -> void:
@@ -150,27 +150,27 @@ func test_a_regiment_that_fell_back_into_another_town_does_not_stay_as_its_garri
 		Regiment.edit_of(s, code).house_service.unset(mark)
 	assert_eq(ArmySeats.seated_in(data, s, code), capital)
 	HouseLevies.defend_day(data, s)
-	assert_eq(String(s.regiments[code].order), ArmySystem.ORDER_MARCH)
+	assert_eq(String(s.force.regiments[code].order), ArmySystem.ORDER_MARCH)
 	assert_eq(_dest(), home)
 
 
 func test_summoned_again_it_goes_on_home_until_an_order_of_the_kings_reaches_it() -> void:
-	_days_until(func() -> bool: return s.regiments[code].house_service.holds("cut_off"), 5)
+	_days_until(func() -> bool: return s.force.regiments[code].house_service.holds("cut_off"), 5)
 	Regiment.edit_of(s, code).house_service.service = Regiment.Service.new(s.absolute_day())
 	for mark: String in HouseLevies.PLACE_MARKS:   # as a summons does (HouseSummons)
 		Regiment.edit_of(s, code).unset(mark)
 	_days(1)
-	assert_true(s.regiments[code].house_service.holds("cut_off"), "no order yet: it goes round the enemy still")
+	assert_true(s.force.regiments[code].house_service.holds("cut_off"), "no order yet: it goes round the enemy still")
 	Regiment.edit_of(s, code).order_id = s.post.next_courier_id
 	_days(1)
-	assert_false(s.regiments[code].house_service.holds("cut_off"), "the king leads it: it halts before an enemy again")
+	assert_false(s.force.regiments[code].house_service.holds("cut_off"), "the king leads it: it halts before an enemy again")
 
 
 func test_a_garrison_in_its_road_fights_it_and_it_gets_home_all_the_same() -> void:
 	__gone(keeper)
-	s.foes.erase(barrier)   # a regiment in its quarters, not met yet
+	s.force.foes.erase(barrier)   # a regiment in its quarters, not met yet
 	_days(1)
-	assert_true(s.foes.has(barrier), "seen, he is an enemy as any other")
+	assert_true(s.force.foes.has(barrier), "seen, he is an enemy as any other")
 	assert_true(Battle.of(s, code) != null and Battle.of(s, code) == Battle.of(s, barrier), "and the two fight")
 	_days_until(func() -> bool: return ArmySeats.camped_by(data, s, code) == HouseLevies._home_town(data, s, code), 30)
 	assert_eq(ArmySeats.camped_by(data, s, code), HouseLevies._home_town(data, s, code), "it is home")

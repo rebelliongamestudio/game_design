@@ -30,7 +30,7 @@ func _fallen(f: Dictionary) -> Dictionary:
 
 
 func test_each_falls_out_of_the_guard_he_was_struck_in_and_gets_up_into_it() -> void:
-	for against: String in ["charge infantry STANDBY", "raid_rear spearman STANDBY", "strike_flank archers DEFEND"]:
+	for against: String in ["charge infantry STANDBY", "strike_flank spearman STANDBY", "strike_flank archers DEFEND"]:
 		var words := against.split(" ")
 		var f := _field(words[0], ["cavalry"], [words[1]])
 		var foe: Map3DPiece = f.layer._build.pieces[f.def[0]]
@@ -58,7 +58,7 @@ func test_each_falls_out_of_the_guard_he_was_struck_in_and_gets_up_into_it() -> 
 
 
 func test_nobody_slides_or_jumps_and_nobody_gets_up_under_a_horse() -> void:
-	for tactic: String in ["charge", "strike_flank", "raid_rear"]:
+	for tactic: String in ["charge", "strike_flank", "wave_charge"]:
 		var f := _field(tactic)
 		var foe: Map3DPiece = f.layer._build.pieces[f.def[0]]
 		var man := foe.battle.groups[0].figure.build.node.global_basis.get_scale().x
@@ -159,7 +159,7 @@ func test_out_of_the_shield_wall_he_falls_with_his_guard_up() -> void:
 
 
 func test_he_falls_from_the_knee_and_gets_off_it_to_walk_home() -> void:
-	var f := _field("raid_rear", ["cavalry"], ["spearman"])
+	var f := _field("strike_flank", ["cavalry"], ["spearman"])
 	var foe: Map3DPiece = f.layer._build.pieces[f.def[0]]
 	__share = 0.03
 	f.layer.step(0.05)

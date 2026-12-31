@@ -40,7 +40,7 @@ func before_each() -> void:
 func __clear_the_land() -> void:
 	var far := Play.town_m(repo, TownStores.depot(repo, s))
 	ours = Play.land_regiments(repo)[0]
-	for code: String in s.regiments.keys():
+	for code: String in s.force.regiments.keys():
 		Play.place(repo, s, code, far, ArmySystem.ORDER_STANDBY)
 
 
@@ -211,9 +211,9 @@ func test_a_garrison_it_left_eats_by_the_road_to_its_town() -> void:
 func test_a_column_far_from_the_host_eats_what_it_carries() -> void:
 	var apart: String = EnemyHost.regiments_of(s, main).filter(func(c: String) -> bool: return c != HostRoad.lead_of(repo, s, main))[0]
 	Play.shift(s, apart, Vector2i(int(repo.bal("host_ration_reach_m")) + 1000, 0))
-	var before := s.foes[apart].supplies
+	var before := s.force.foes[apart].supplies
 	__day()
-	assert_lt(s.foes[apart].supplies, before)
+	assert_lt(s.force.foes[apart].supplies, before)
 
 
 func test_a_foray_has_no_road_and_a_host_at_its_camp_none_either() -> void:

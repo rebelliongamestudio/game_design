@@ -1,5 +1,5 @@
 extends GutTest
-## Regiment: a row of GameState.regiments or GameState.foes, its groups lying flat in the row.
+## Regiment: a row of ForceData.regiments or ForceData.foes, its groups lying flat in the row.
 
 
 func _row() -> Dictionary:

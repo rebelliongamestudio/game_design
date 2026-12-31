@@ -31,11 +31,11 @@ func __edit(edit: Callable) -> void:
 
 ## Every foe far off but the first, which stands `off_m` from an own unit; both of them.
 func __one_foe_near(off_m: int) -> Array[String]:
-	var foes: Array = k.state.foes.keys()
+	var foes: Array = k.state.force.foes.keys()
 	foes.sort()
 	var foe: String = foes[0]
 	var own := String(Play.land_regiments(k.data)[0])
-	var at := EnemyHost.home_m(k.data, k.state, k.state.foes[foe].host)
+	var at := EnemyHost.home_m(k.data, k.state, k.state.force.foes[foe].host)
 	__edit(func(s: GameState) -> void:
 		Play.park_army(k.data, s, at)
 		Play.place(k.data, s, own, at, ArmySystem.ORDER_STANDBY)
@@ -64,7 +64,7 @@ func __armies_agree(said: String) -> void:
 		func(unit: Unit) -> String: return unit.regiment_code)
 	assert_eq(Array(k.sight.units()), own + seen, said + ": its own, then the seen")
 	var wrong: Array[String] = []
-	for code: String in s.force.army_roster.keys() + s.foes.keys():
+	for code: String in s.force.army_roster.keys() + s.force.foes.keys():
 		var foe := Units.is_foe(s, code)
 		var men := Sight.men_of(repo, s, code)
 		if foe and not DevMode.on:
@@ -130,7 +130,7 @@ func test_with_a_foe_in_contact_and_in_battle() -> void:
 func test_with_a_foe_lost_from_sight() -> void:
 	var pair := __one_foe_near(1000)
 	assert_eq(k.sight.ghosts().size(), 0, "he is seen: no ghost")
-	var was := k.state.foes[pair[1]].at()
+	var was := k.state.force.foes[pair[1]].at()
 	__edit(func(s: GameState) -> void: Play.place(k.data, s, pair[1], was + Vector2i(60000, 0), ArmySystem.ORDER_STANDBY))
 	assert_false(k.sight.sees(pair[1]), "a step that takes him out of sight changes the answer")
 	assert_false(pair[1] in k.sight.units())
@@ -144,7 +144,7 @@ func test_every_change_that_sight_rests_on_is_noticed() -> void:
 	assert_true(k.sight.sees(pair[1]))
 	__edit(func(s: GameState) -> void: s.court.close_event())
 	assert_true(k.sight.sees(pair[1]), "a step that moved nobody")
-	__edit(func(s: GameState) -> void: Play.place(k.data, s, pair[0], s.regiments[pair[0]].at() + Vector2i(60000, 0), ArmySystem.ORDER_STANDBY))
+	__edit(func(s: GameState) -> void: Play.place(k.data, s, pair[0], s.force.regiments[pair[0]].at() + Vector2i(60000, 0), ArmySystem.ORDER_STANDBY))
 	__agrees("our own unit went away")
 	assert_false(k.sight.sees(pair[1]))
 	pair = __one_foe_near(1000)
@@ -215,7 +215,7 @@ func test_a_state_no_kernel_steps_is_read_each_time() -> void:
 	var sight := SightAnswers.new(k.data, func() -> GameState: return state)
 	var own := String(Play.land_regiments(k.data)[0])
 	assert_false(sight.scouting().has(own))
-	ArmyRoute.set_march_m(k.data, state, own, state.regiments[own].at() + Vector2i(40000, 0))
+	ArmyRoute.set_march_m(k.data, state, own, state.force.regiments[own].at() + Vector2i(40000, 0))
 	assert_true(sight.scouting().has(own))
 
 

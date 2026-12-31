@@ -30,8 +30,8 @@ func _alone(keep: Array) -> GameState:
 	for c: String in s.force.army_roster.keys():
 		if not c in keep:
 			s.force.drop_unit(c)
-			s.regiments.erase(c)
-			s.foes.erase(c)
+			s.force.regiments.erase(c)
+			s.force.foes.erase(c)
 	for t: String in s.land.seated.keys():
 		if not s.land.town(t).seat in keep:
 			s.land.seat_unit(t, "")
@@ -111,7 +111,7 @@ func _passer_detours(fighting: bool) -> bool:
 	for day: int in 6:                       # the disc comes into the day's walk after a few days
 		ArmyMarch._march_day(repo, s)
 		s.day = mini(s.day + 1, Calendar.DAYS_PER_TICK)
-		if not (s.regiments[r].march.route_m as Array).is_empty():
+		if not (s.force.regiments[r].march.route_m as Array).is_empty():
 			return true
 	return false
 

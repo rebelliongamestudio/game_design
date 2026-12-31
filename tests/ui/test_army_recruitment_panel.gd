@@ -95,7 +95,7 @@ func test_host_counts_living_people_including_wounded_and_paid_units() -> void:
 		session.fixture(func(st: GameState) -> void: RecruitmentSystem.step_day(repo, st))
 		session.fixture(func(s: GameState) -> void: s.day += 1)
 	var code := quote.unit_code
-	assert_true(session.kernel.state.regiments.has(code), "paid assembly completed into a real unit")
+	assert_true(session.kernel.state.force.regiments.has(code), "paid assembly completed into a real unit")
 	var roster: UnitRoster = session.kernel.state.force.military_rosters[code]
 	var cohort_id := String(roster["cohort_ids"][0])
 	assert_true(session.fixture(func(st: GameState) -> Variant: return MilitaryRoster.transition(repo, st, "ui-host:wound", [

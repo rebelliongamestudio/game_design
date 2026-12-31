@@ -32,7 +32,7 @@ func test_camps_hide_unseen_enemies_and_keep_attacked_packing_progress() -> void
 	var repo := SuiteData.repo()
 	var state := SuiteData.campaign(repo, 994)
 	var kernel := SuiteData.kernel(repo, state)
-	var code := String(state.regiments.keys()[0])
+	var code := String(state.force.regiments.keys()[0])
 	var camp := Regiment.Camp.new()
 	Regiment.edit_of(state, code).camp_state = camp
 	camp.phase = "packing"
@@ -54,7 +54,7 @@ func test_the_snapshot_names_the_abandoned_camps_the_crown_knows_of() -> void:
 	var kernel := SuiteData.kernel(repo, state)
 	var bridge := Bridge.new()
 	assert_eq(bridge.make(kernel).abandoned_camps, [] as Array[Vector2i])
-	var at: Vector2i = state.regiments[state.regiments.keys()[0]].at()
+	var at: Vector2i = state.force.regiments[state.force.regiments.keys()[0]].at()
 	_edit(kernel, func(s: GameState) -> void: AbandonedCamps._leave(s, at), bridge)
 	assert_eq(bridge.make(kernel).abandoned_camps, [at] as Array[Vector2i])
 	_edit(kernel, func(s: GameState) -> void:
@@ -67,20 +67,20 @@ func test_the_snapshot_is_made_again_when_a_paused_camp_changes() -> void:
 	var repo := SuiteData.repo()
 	var state := SuiteData.campaign(repo, 995)
 	var kernel := SuiteData.kernel(repo, state)
-	var code := String(state.regiments.keys()[0])
+	var code := String(state.force.regiments.keys()[0])
 	var bridge := Bridge.new()
 	bridge.make(kernel)
 	_edit(kernel, func(s: GameState) -> void: _packs(s, code), bridge)
 	var snapshot := bridge.make(kernel)
 	assert_eq(snapshot.camps[code].stands.phase, "packing")
 	snapshot.camps[code].stands.phase = "camped"
-	assert_eq(state.regiments[code].camp_state.phase, "packing", "the map owns a copy")
+	assert_eq(state.force.regiments[code].camp_state.phase, "packing", "the map owns a copy")
 
 func test_the_snapshot_is_checked_only_when_the_kernel_steps() -> void:
 	var repo := SuiteData.repo()
 	var state := SuiteData.campaign(repo, 995)
 	var kernel := SuiteData.kernel(repo, state)
-	var code := String(state.regiments.keys()[0])
+	var code := String(state.force.regiments.keys()[0])
 	var bridge := Bridge.new()
 	bridge.make(kernel)
 	var built := bridge.revision
@@ -166,7 +166,7 @@ func test_a_paused_root_forwards_only_a_changed_snapshot() -> void:
 	assert_eq(view.forwards, 1)
 	root._process(0.0)
 	assert_eq(view.forwards, 1, "unchanged paused frames reuse the projection")
-	var code := String(session.kernel.state.regiments.keys()[0])
+	var code := String(session.kernel.state.force.regiments.keys()[0])
 	session.fixture(func(s: GameState) -> void: _packs(s, code))
 	root._process(0.0)
 	assert_eq(view.forwards, 2)

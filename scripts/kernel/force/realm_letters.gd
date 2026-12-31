@@ -111,7 +111,7 @@ static func kin_let_go(repo: DataRepository, state: GameState, faction: String, 
 static func beside_rebels(repo: DataRepository, state: GameState, beside: Array, parted: Array[String], until: int) -> Array[Missive.Fact]:
 	var said := func(codes: Array) -> Array:
 		return codes.map(func(code: String) -> Dictionary: return Msg.make("letter.text.regiment_at", {"regiment": code,
-			"place": MapManors.place_label(repo, state, MapCoords.metres_to_pack(repo, state.regiments[code].at()))}))
+			"place": MapManors.place_label(repo, state, MapCoords.metres_to_pack(repo, state.force.regiments[code].at()))}))
 	var out: Array[Missive.Fact] = []
 	if not parted.is_empty():
 		out.append(Missive.Said.new("beside_parted", Msg.make("letter.label.beside_parted"),

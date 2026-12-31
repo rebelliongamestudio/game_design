@@ -21,7 +21,7 @@ func before_each() -> void:
 	s.day = 1
 	capital = repo.capital_of(repo.resolve_realm("player_realm")).code
 	away = TownStores.realm_towns(repo, s).filter(func(town: String) -> bool: return town != capital)[0]
-	for code: String in s.regiments.keys():
+	for code: String in s.force.regiments.keys():
 		Play.place(repo, s, code, Play.town_m(repo, away), ArmySystem.ORDER_STANDBY)
 	guard = Play.by_size(repo, Play.land_regiments(repo).filter(func(c: String) -> bool: return HouseMen.is_kings(repo, s, c)), false)[0]
 	Play.place(repo, s, guard, Play.town_m(repo, capital), ArmySystem.ORDER_GARRISON)

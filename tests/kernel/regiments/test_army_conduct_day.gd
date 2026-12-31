@@ -38,7 +38,7 @@ func before_each() -> void:
 	SuiteData.no_hazards(state)
 	state.army.grievance.clear()
 	state.realm.legitimacy = 50.0
-	for c: String in state.regiments:
+	for c: String in state.force.regiments:
 		var e := Regiment.edit_of(state, c)
 		e.provisions.forage = ""
 		e.provisions.forage_days = 0
@@ -110,18 +110,18 @@ func test_day_order_and_events() -> void:
 	H.set_food(repo, foreign, 9)
 	for c: String in H.land_units(repo, state):
 		if c != a and c != b:
-			Regiment.edit_of(state, c).x_m = state.regiments[a].x_m
-			Regiment.edit_of(state, c).y_m = state.regiments[a].y_m
+			Regiment.edit_of(state, c).x_m = state.force.regiments[a].x_m
+			Regiment.edit_of(state, c).y_m = state.force.regiments[a].y_m
 			_put(c, 30, 90, 90)
-	var before_supplies: int = state.regiments[b].supplies
+	var before_supplies: int = state.force.regiments[b].supplies
 	var ev := ArmyConduct.day_step(repo, state)
 	# 1000 fit × 3 lines × 3 per mille = 9 lost, below the 5% cumulative-news line.
 	assert_eq(_types(ev), ["deserting", "forage_unlawful"])
 	assert_eq(ev[0].regiment, a)
 	assert_eq(ev[0].lost, 9)
 	assert_eq(ev[1].regiment, b)
-	assert_eq(state.regiments[b].provisions.forage, "desperate")
-	assert_gt(state.regiments[b].supplies, before_supplies)
+	assert_eq(state.force.regiments[b].provisions.forage, "desperate")
+	assert_gt(state.force.regiments[b].supplies, before_supplies)
 
 
 func test_desertion_news_once_a_month_and_big_once() -> void:
@@ -131,8 +131,8 @@ func test_desertion_news_once_a_month_and_big_once() -> void:
 	_law(a, "desertion_penalty", "fine")
 	for c: String in H.land_units(repo, state):
 		if c != a:
-			Regiment.edit_of(state, c).x_m = state.regiments[a].x_m
-			Regiment.edit_of(state, c).y_m = state.regiments[a].y_m
+			Regiment.edit_of(state, c).x_m = state.force.regiments[a].x_m
+			Regiment.edit_of(state, c).y_m = state.force.regiments[a].y_m
 			_put(c, 30, 90, 90)
 	# rate = 3 x 100 x 3 lines x 1000 / 1000 = 900 per 100000 of the fit men:
 	# day1 1000x900 = 900000 -> 9 (rem 0); day2 991x900 = 891900 -> 8 (rem 91900);
@@ -168,8 +168,8 @@ func test_desertion_clamp_end_to_end() -> void:
 	_law(a, "desertion_penalty", "lenient")
 	for c: String in H.land_units(repo, state):
 		if c != a:
-			Regiment.edit_of(state, c).x_m = state.regiments[a].x_m
-			Regiment.edit_of(state, c).y_m = state.regiments[a].y_m
+			Regiment.edit_of(state, c).x_m = state.force.regiments[a].x_m
+			Regiment.edit_of(state, c).y_m = state.force.regiments[a].y_m
 			_put(c, 30, 90, 90)
 	var guard := 0
 	var start_tick := state.tick
@@ -182,18 +182,18 @@ func test_desertion_clamp_end_to_end() -> void:
 	assert_lt(guard, 4000)
 	assert_eq(Desertion.total(state, a), 10)
 	assert_eq(ArmySystem.fit_count(repo, state, a), 0)
-	assert_eq(state.regiments[a].desertion.desert_rem, 0)
-	var snap: Regiment = state.regiments[a].clone()
+	assert_eq(state.force.regiments[a].desertion.desert_rem, 0)
+	var snap: Regiment = state.force.regiments[a].clone()
 	var people_before: Dictionary = StateRecord.save_table(state.force.military_cohorts)
 	var ev := ArmyConduct.day_step(repo, state)
-	assert_eq(state.regiments[a].to_dict(), snap.to_dict())
+	assert_eq(state.force.regiments[a].to_dict(), snap.to_dict())
 	assert_eq(StateRecord.save_table(state.force.military_cohorts), people_before)
 	assert_false("deserting" in _types(ev))
 
 
 func test_fleet_and_foe_untouched() -> void:
 	var fleet := ""
-	var codes: Array = state.regiments.keys()
+	var codes: Array = state.force.regiments.keys()
 	codes.sort()
 	for c: String in codes:
 		if Units.is_naval(repo, c, state):
@@ -205,14 +205,14 @@ func test_fleet_and_foe_untouched() -> void:
 	else:
 		pending("no fleet in this pack's roster")
 		return
-	state.foes["foe_x"] = Regiment.from_dict({"morale": 0, "training": 0, "supplies": 0, "forage": "",
-		"x_m": state.regiments[a].x_m, "y_m": state.regiments[a].y_m})
-	var fleet_before: Dictionary = state.regiments[fleet].to_dict()
-	var foes_before: Dictionary = StateRecord.save_table(state.foes)
+	state.force.put_foe("foe_x", Regiment.from_dict({"morale": 0, "training": 0, "supplies": 0, "forage": "",
+		"x_m": state.force.regiments[a].x_m, "y_m": state.force.regiments[a].y_m}))
+	var fleet_before: Dictionary = state.force.regiments[fleet].to_dict()
+	var foes_before: Dictionary = StateRecord.save_table(state.force.foes)
 	ArmyConduct.day_step(repo, state)
-	assert_eq(StateRecord.save_table(state.foes), foes_before)
+	assert_eq(StateRecord.save_table(state.force.foes), foes_before)
 	if fleet != "":
-		assert_eq(state.regiments[fleet].to_dict(), fleet_before)
+		assert_eq(state.force.regiments[fleet].to_dict(), fleet_before)
 
 
 func test_units_settle_apart_from_day_30() -> void:
@@ -224,17 +224,17 @@ func test_units_settle_apart_from_day_30() -> void:
 	Regiment.edit_of(state, a).provisions.forage_days = 30
 	state.day = 29
 	ArmyConduct.day_step(repo, state)
-	assert_eq(state.regiments[a].morale, 50)
+	assert_eq(state.force.regiments[a].morale, 50)
 	assert_eq(ArmySystem.wounded_count(repo, state, a), 0)
-	assert_eq(state.regiments[a].provisions.forage_days, 30)
+	assert_eq(state.force.regiments[a].provisions.forage_days, 30)
 	state.day = 30
 	ArmyConduct.day_step(repo, state)
-	assert_eq(state.regiments[a].provisions.forage_days, 30, "day 30 settles the provinces only")
+	assert_eq(state.force.regiments[a].provisions.forage_days, 30, "day 30 settles the provinces only")
 	ArmyConduct.settle_units(repo, state)
-	assert_eq(state.regiments[a].morale, 54, "50 + 4 x 30 / 30")
-	assert_eq(state.regiments[a].training, 7, "10 - 3")
+	assert_eq(state.force.regiments[a].morale, 54, "50 + 4 x 30 / 30")
+	assert_eq(state.force.regiments[a].training, 7, "10 - 3")
 	assert_eq(ArmySystem.wounded_count(repo, state, a), 10, "1000 x 10 x 30 / 30000")
-	assert_eq(state.regiments[a].provisions.forage_days, 0)
+	assert_eq(state.force.regiments[a].provisions.forage_days, 0)
 
 
 func test_tick_settles_foraging_after_the_regiments_month() -> void:
@@ -258,7 +258,7 @@ func test_tick_settles_foraging_after_the_regiments_month() -> void:
 		state.tick = 12
 	state.day = Calendar.DAYS_PER_TICK
 	TickEngine.new(repo).advance(state)
-	var e: Regiment = state.regiments[a]
+	var e: Regiment = state.force.regiments[a]
 	assert_eq(ArmyStores.supply_score(repo, e.supplies, use), 1000, "the mark held")
 	assert_eq(e.morale, mark + 4, "drift(mark -> mark) = mark, then + 4 x 30 / 30")
 	assert_eq(e.training, 7, "10 - 3 x 30 / 30")
@@ -288,20 +288,20 @@ func _two_foragers(first: String, second: String) -> void:
 
 func test_two_units_same_province_share_by_need() -> void:
 	_two_foragers(a, b)
-	var sa: int = state.regiments[a].supplies
-	var sb: int = state.regiments[b].supplies
+	var sa: int = state.force.regiments[a].supplies
+	var sb: int = state.force.regiments[b].supplies
 	ArmyConduct.day_step(repo, state)
-	assert_eq(state.regiments[a].supplies - sa, 4, "6 x 20 / 30")
-	assert_eq(state.regiments[b].supplies - sb, 2, "6 x 10 / 30")
+	assert_eq(state.force.regiments[a].supplies - sa, 4, "6 x 20 / 30")
+	assert_eq(state.force.regiments[b].supplies - sb, 2, "6 x 10 / 30")
 	# mirrored: the second code has the larger need
 	state = SuiteData.campaign(repo, 11)
 	before_each_reset_for_mirror()
 	_two_foragers(b, a)
-	sa = state.regiments[a].supplies
-	sb = state.regiments[b].supplies
+	sa = state.force.regiments[a].supplies
+	sb = state.force.regiments[b].supplies
 	ArmyConduct.day_step(repo, state)
-	assert_eq(state.regiments[b].supplies - sb, 4)
-	assert_eq(state.regiments[a].supplies - sa, 2)
+	assert_eq(state.force.regiments[b].supplies - sb, 4)
+	assert_eq(state.force.regiments[a].supplies - sa, 2)
 
 
 func before_each_reset_for_mirror() -> void:
@@ -311,7 +311,7 @@ func before_each_reset_for_mirror() -> void:
 		if Forage._season_permille(repo, state) == 1000:
 			break
 	state.day = 1
-	for c: String in state.regiments:
+	for c: String in state.force.regiments:
 		var e := Regiment.edit_of(state, c)
 		e.provisions.forage = ""
 		e.provisions.forage_days = 0
@@ -328,7 +328,7 @@ func _havoc_day(starter: String, follower: String, no_havoc: bool) -> Array:
 	_put(starter, 0, 50, 50)
 	_put(follower, 10, 80, 80)
 	Regiment.edit_of(state, follower).carry_days = 30
-	_follower_before = state.regiments[follower].supplies
+	_follower_before = state.force.regiments[follower].supplies
 	if no_havoc:
 		_law(starter, "no_havoc", "on")
 	H.set_food(repo, foreign, 6)
@@ -337,11 +337,11 @@ func _havoc_day(starter: String, follower: String, no_havoc: bool) -> Array:
 
 func _check_havoc(starter: String, follower: String) -> void:
 	var ev := _havoc_day(starter, follower, false)
-	assert_gt(state.regiments[follower].supplies, _follower_before, "the follower took today")
-	assert_eq(state.regiments[starter].provisions.forage, "desperate")
-	assert_eq(state.regiments[follower].provisions.forage, "desperate")
-	assert_eq(state.regiments[follower].provisions.forage_days, 1)
-	assert_eq(state.regiments[starter].provisions.forage_days, 1)
+	assert_gt(state.force.regiments[follower].supplies, _follower_before, "the follower took today")
+	assert_eq(state.force.regiments[starter].provisions.forage, "desperate")
+	assert_eq(state.force.regiments[follower].provisions.forage, "desperate")
+	assert_eq(state.force.regiments[follower].provisions.forage_days, 1)
+	assert_eq(state.force.regiments[starter].provisions.forage_days, 1)
 	assert_true("forage_havoc" in _types(ev))
 	assert_almost_eq(state.realm.legitimacy, 47.0, 0.001, "charged once, for the starter")
 
@@ -388,6 +388,6 @@ func test_havoc_follower_takes_the_same_day_starter_last() -> void:
 
 func test_no_havoc_leaves_the_follower() -> void:
 	_havoc_day(a, b, true)
-	assert_eq(state.regiments[a].provisions.forage, "desperate")
-	assert_eq(state.regiments[b].provisions.forage, "")
-	assert_eq(state.regiments[b].provisions.forage_days, 0)
+	assert_eq(state.force.regiments[a].provisions.forage, "desperate")
+	assert_eq(state.force.regiments[b].provisions.forage, "")
+	assert_eq(state.force.regiments[b].provisions.forage_days, 0)

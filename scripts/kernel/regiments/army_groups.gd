@@ -24,7 +24,7 @@ class Formed:
 ## realm that takes the king's orders (HouseMen.is_kings).
 static func eligible(repo: DataRepository, state: GameState, code: String) -> bool:
 	var r := Units.row(repo, code, state)
-	return r != null and state.regiments.has(code) \
+	return r != null and state.force.regiments.has(code) \
 		and not r.is_naval \
 		and r.kingdom_code == repo.resolve_realm("player_realm") \
 		and ArmySystem.living_count(repo, state, code) > 0 \

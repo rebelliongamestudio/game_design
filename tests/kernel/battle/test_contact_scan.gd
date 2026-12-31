@@ -29,7 +29,7 @@ func test_the_bound_never_changes_a_town_contact() -> void:
 		var repo := Corpus.repo_for(name)
 		var s := Corpus.build(name)
 		var scan := BattleContacts._contact_scan(repo)
-		for f: String in s.foes:
+		for f: String in s.force.foes:
 			var at := Units.position_of(repo, s, Units.row(repo, f, s))
 			for town: String in repo.burgs:
 				var want := _unbounded(repo, s, town, f)
@@ -43,7 +43,7 @@ func test_a_foe_just_past_the_town_reach_still_touches_within_the_radii() -> voi
 	var repo := Corpus.repo_for("opening")
 	var s := Corpus.build("opening")
 	assert_true(CampSlots.clearance_on(repo), "the pack's clearance is on")
-	var f := String(s.foes.keys()[0])
+	var f := String(s.force.foes.keys()[0])
 	var town := String(repo.burgs.keys()[0])
 	var b := repo.burgs[town]
 	var centre := b.at

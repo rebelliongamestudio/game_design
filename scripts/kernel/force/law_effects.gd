@@ -181,7 +181,7 @@ static func _round_div(a: int, b: int) -> int:
 
 
 ## Whether `code` is a land unit of the realm, the only units a camp law binds
-## (never a foe in the field, GameState.foes).
+## (never a foe in the field, ForceData.foes).
 static func _bound(repo: DataRepository, state: GameState, code: String) -> bool:
 	var reg := Units.row(repo, code, state)
 	return reg != null and not Units.is_foe(state, code) and not reg.is_naval \

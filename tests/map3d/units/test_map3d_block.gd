@@ -24,10 +24,10 @@ func after_each() -> void:
 func test_a_figure_stands_for_a_hundred_men() -> void:
 	var repo := SuiteData.repo()
 	assert_eq(LookTables.number("map3d_figure_men"), 100.0)
-	var wants := {0: 0, 1: 1, 100: 1, 101: 2, 400: 4, 450: 5, 900: 9, 1000: 10}
+	var wants := {0: 0, 1: 1, 100: 1, 101: 2, 400: 4, 450: 5, 900: 9, 1000: 10, 1200: 12}
 	for men: int in wants:
 		assert_eq(Map3DBlock.figures(men), wants[men], "%d men" % men)
-	assert_eq(Map3DBlock.full(repo), 10, "the largest unit")
+	assert_eq(Map3DBlock.full(repo), 12, "the largest unit")
 
 
 func test_a_block_fills_from_its_front_and_each_rank_from_its_middle() -> void:
@@ -47,7 +47,7 @@ func test_a_block_fills_from_its_front_and_each_rank_from_its_middle() -> void:
 func test_a_unit_s_own_men_walk_into_its_block() -> void:
 	var repo := SuiteData.open_country(Play.open_on_invasion(SuiteData.repo()))
 	var state := Scenario.contact(repo, 10)
-	var foe := String(state.foes.keys()[0])
+	var foe := String(state.force.foes.keys()[0])
 	var layer := _layer(repo, state, Units.at_m(repo, state, foe))
 	var piece := layer.built_piece(foe)
 	assert_false(piece.in_battle())
@@ -110,8 +110,8 @@ func test_two_blocks_forming_up_never_pass_through_each_other() -> void:
 	for apart_m: int in [2500, 3500, 4900]:  # a day's march brings two units this near when their battle begins
 		for aside_m: int in [-4000, 0, 4000]:
 			var state := Scenario.contact(repo, 10)
-			var foe := String(state.foes.keys()[0])
-			Regiment.edit_of(state, foe).x_m = state.foes[foe].x_m + apart_m - 1000
+			var foe := String(state.force.foes.keys()[0])
+			Regiment.edit_of(state, foe).x_m = state.force.foes[foe].x_m + apart_m - 1000
 			var layer := _layer(repo, state, Units.at_m(repo, state, foe))
 			assert_false(BattleContacts.discover_contacts(repo, state).is_empty())
 			for code: String in state.battle.battles[0].att.units + state.battle.battles[0].def.units:  # the day's steps to their lines
@@ -169,6 +169,31 @@ func test_the_men_walk_into_the_places_of_the_tactic_that_is_weighed() -> void:
 			gut.p("%s %s: nearest %.1f, a man %.1f wide" % [arms[i], tactic, nearest, width])
 			assert_gt(nearest, width * 0.5, "%s %s: no man in another" % [arms[i], tactic])
 		assert_gt(seen.size(), 1, arms[i])
+
+
+## The foes a unit may be set to face are ringed where their blocks stand, the chosen one's ring the stronger, and
+## a point inside a ring is its foe's.
+func test_the_foes_to_pick_from_are_ringed() -> void:
+	var f := DrawnUp.field(SuiteData.with_standoff(SuiteData.repo()), 7, ["infantry"], ["infantry", "infantry"], 1000)
+	DrawnUp.draw_up(f)
+	var layer := _view(f)
+	_play(f, layer, 12.0)
+	var foes: Array[String] = []
+	foes.assign(f.def)
+	layer.aim_foes(foes, "")
+	var marks := layer.foe_marks
+	for code: String in foes:
+		assert_not_null(marks.mark_of(code), "%s is ringed" % code)
+		var middle := __middle(__stood(layer.built_piece(code)))
+		assert_eq(marks.foe_on(middle), code)
+	assert_eq(marks.foe_on(__middle(__stood(layer.built_piece(String(f.att[0]))))), "", "not on the ground of his own")
+	var faint: float = marks.mark_of(foes[1]).get_instance_shader_parameter("dim")
+	layer.aim_foes(foes, foes[1])
+	assert_gt(float(marks.mark_of(foes[1]).get_instance_shader_parameter("dim")), faint, "the chosen one is marked more strongly")
+	assert_eq(float(marks.mark_of(foes[0]).get_instance_shader_parameter("dim")), faint)
+	layer.aim_foes([] as Array[String], "")
+	assert_null(marks.mark_of(foes[0]))
+	assert_eq(marks.foe_on(__middle(__stood(layer.built_piece(foes[0])))), "")
 
 
 static func __mixed(a: Map3DPiece, b: Map3DPiece) -> bool:
@@ -273,7 +298,7 @@ func __commander(piece: Map3DPiece, seen: Seen, code: String) -> void:
 
 
 func __blows(f: Dictionary, piece: Map3DPiece, fights: Array[LinePair], seen: Seen, code: String) -> void:
-	var strikes: Array = LookTables.all().army_art[piece.build.model].duel.get("STRIKE", [])
+	var strikes: Array = LookTables.all().army_art[piece.build.model].duel.get("STRIKE", ["ATTACK"])  # an archer's shot
 	for group in piece.battle.groups:
 		if String(group.figure.build.anims[0].current_animation).get_file() in strikes:
 			seen.blows[code] = int(seen.blows.get(code, 0)) + 1

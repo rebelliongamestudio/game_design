@@ -12,7 +12,7 @@ extends RefCounted
 ## A battle is a Dictionary in BattleData.battles: {id (from foe_next_id), att,
 ## def (regiment codes, in the order they came), start_day (absolute),
 ## rounds (fought so far), place_x_m, place_y_m (whole metres), town ("" in
-## the open)}. Hostility is the player's regiments against GameState.foes.
+## the open)}. Hostility is the player's regiments against ForceData.foes.
 ## A day (TickEngine; settle_day for a test) goes: contacts as the columns
 ## walk, then a round for every battle in id order, then who leaves
 ## and which battles are over; last, the stances couriers delivered today take
@@ -33,10 +33,10 @@ static func stance_of(state: GameState, code: String) -> String:
 ## ("Hold, Evade from tomorrow"); "" for a foe or a regiment with no state —
 ## a foe's stance is not the crown's to read.
 static func stance_words(repo: DataRepository, state: GameState, code: String) -> Variant:
-	if state == null or not state.regiments.has(code):
+	if state == null or not state.force.regiments.has(code):
 		return ""
 	var now: Variant = _stance_rule(repo, stance_of(state, code)).named()
-	var e: Regiment = state.regiments[code]
+	var e: Regiment = state.force.regiments[code]
 	if e.stance_next == "" or e.stance_next == stance_of(state, code):
 		return now
 	var next := e.stance_next
@@ -115,7 +115,7 @@ static func finish_day(_repo: DataRepository, state: GameState) -> void:
 ## A stance a courier delivered (`stance_next`) becomes the regiment's stance
 ## — at the end of the day's battles, so it fights from the next day.
 static func _settle_stances(state: GameState) -> void:
-	for table: Dictionary in [state.regiments, state.foes]:
+	for table: Dictionary in [state.force.regiments, state.force.foes]:
 		for code: String in table:
 			if (table[code] as Regiment).stance_next != "":
 				var e := Regiment.edit_of(state, code)
@@ -269,6 +269,9 @@ static func __plan_round(repo: DataRepository, state: GameState, b: Battle, pair
 			tier.unit_loss_permille[code] = SmallForce._standing_loss_permille(repo, b, pair, code, came.eff,
 				int(came.loss_permille[code]) * context.loss_permille / 1000)
 			tier.unit_morale[code] = int(came.morale[code])
+			if int(came.morale[code]) < 0 and BattleTacticUse.clash(repo, state, b, code, pair._faced(side)):
+				@warning_ignore("integer_division")
+				tier.unit_morale[code] = int(came.morale[code]) * int(repo.bal("battle_clash_morale_permille")) / 1000
 			if BattleCharge._charging(repo, state, b, code, pair._faced(side)):
 				out.charged.append(code)
 	var verdict := BattlePairs._verdict(repo, out.pairs, fit)
@@ -318,6 +321,7 @@ static func __finish_round(repo: DataRepository, state: GameState, b: Battle, le
 	b.last_resolved_day = state.absolute_day()
 	b.pending_round = null
 	b.quiet_since = -1
+	BattleTacticUse.settle(repo, state, b)
 	var broke: Array[BattleNews] = []
 	__settle_breaks(repo, state, b, broke, __routed(repo, pending))
 	left.append_array(BattleRetreat._exits(repo, state, b, __own_odds(pending)))

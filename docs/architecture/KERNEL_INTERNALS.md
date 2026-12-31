@@ -41,10 +41,10 @@ read `KERNEL_INTERFACE.md`; for the tables and where their data comes from,
   |---|---|---|
   | The top: the day, the orders, the pages | orders: orders and their checks; pages: what a page shows; month: the day, the month, the campaign; and `kernel.gd` | calls the public functions of all below |
   | The peers | march: the ground, the way, the camps, supply; post: the couriers' ride, and the letters the king has; sight: what the crown sees and knows; battle; siege; regiments: what a regiment does in its day; enemy: what the enemy wants; council: the story and the council's affairs; letters: what gathers the letters for the king | call one another's public functions, for an answer needed on the spot; what needs none is news on the bus (§5.1) |
-  | The ground | base: the state and what holds and saves it, the tables' reader, dates, messages; land: the map and its manors; people: who there is; realm: money, laws, houses, factions, the realms abroad; force: units, their men, stores and pay | everybody reads its data; its owner alone writes it. It calls no peer: what it must know of one its caller hands in, or it is news |
+  | The ground | base: the state and what holds and saves it, the tables' reader, dates, messages; land: the map and its manors; people: who there is; realm: money, laws, houses, factions, the realms abroad; market: what each province has for sale, and at what price; force: units, their men, stores and pay | everybody reads its data; its owner alone writes it. land, people, realm, market and force call one another's public functions, and `base` calls none of them. The ground calls no peer: what it must know of one its caller hands in, or it is news |
 
-  The ground's subjects and the top's stand in an order, as listed: a rule there names its own and those before it. The
-  peers have none. `tests/kernel/` has the same folders; a guard over the
+  Only the top's subjects stand in an order, as listed: a rule there names its own and those before it. In the ground
+  `base` alone lies under the others. `tests/kernel/` has the same folders; a guard over the
   whole kernel stands at its top. What still names a later subject is the test's list `LEFT`, which only shrinks (issue #1536): what only
   looks into the state moves to the record it reads, a call moves up to its caller, or the caller
   hands the value in.
@@ -155,7 +155,7 @@ a clone (`StateRecord`, section 4). Unsaved caches start empty, the `StateCache`
 
 A subject keeps its data in one object on the state, of a class that extends `SubjectData`
 (`state.sight` is a `SightData`); its class stands in the subject's folder, and `GameState.subjects()` lists them. The field
-has the folder's name, but for `regiments`, which is the table of the regiments: what their days leave is `state.army`; and for `council`:
+has the folder's name, but for `regiments`: what the regiments' days leave is `state.army`, and the regiments themselves are `state.force.regiments` and `foes`; and for `council`:
 what the council keeps is `state.court`, and who holds which seat is `state.people.council`. The land keeps two: `state.land` (`Land`) is who has which place, `state.country` (`CountryData`) what holds there, the laws, the hazards, what is learned. What the kernel keeps of a host at war with the crown is in two: `state.force.hosts` (`EnemyHost`) is what battles, sieges and the king's scouts may find of it, `state.enemy.minds` (`HostMind`) what it thinks and remembers. `EnemyAi.raise` and `EnemyAi.dismiss` make and drop both. The armed men of every realm are `state.force` too: the units (`army_roster`), who serves in them (`military_rosters`, `military_cohorts`), the receipts of what was done to them, and the prisoners. The fields that are not yet with a subject stand in `GameState`
 itself, and what follows is not for them.
 
@@ -179,11 +179,16 @@ itself, and what follows is not for them.
   kernel's write seal, which reports a subject whose data a step changed while its `revision` stood still. The scan
   does not follow a table that is handed on; the seal does not see such a write in a step that also wrote properly.
 - **It is data, so it names no rule** (§1). The rules stay static functions of `(repo, state)` in their
-  files: they look things up, decide, and call the methods. A rule or a record of the ground reads the data of its own
-  subject and of those before it; what a later one keeps, the caller hands in. A function of a later record that reads it
+  files: they look things up, decide, and call the methods. A rule or a record of the ground reads the data of the
+  whole ground, of `base` none; what a peer keeps, the caller hands in. A function of a later record that reads it
   counts as reading it.
 - **Each state has its own**, and the records in its tables are shared as ever (§3.3). A transaction
   that wrote a subject commits it whole, without its being named.
+- **A regiment is one record with several owners**: where it stands is the march's, its ties to a battle are battle's, its
+  morale is force's. Everybody reads it; a field is written by its owner's files alone, and whoever else wants it changed
+  calls a public function of the owner's. `OWNERS` in `tests/kernel/test_regiment_fields.gd` names the owner of each field, and the
+  scan there tells who writes; `STILL_WRITTEN` counts the writes from outside that are left, and only shrinks. Whoever makes a
+  regiment fills it before it stands in a table.
 - **`revision` is a change key** for everything the subject keeps: no two writes ever have the same, not in
   a copy that was let go either.
 - What only the map can fill is not made in `GameState.new()` or `from_dict`, which have no tables, but by a rule that
@@ -475,7 +480,7 @@ where every courier has arrived (`LawDecrees.arrive_everywhere`), then on the st
 moves a figure of the month belongs in `LawAhead`'s month too.
 
 The month is settled in the order of `TickEngine.__month_pieces`, whose comments say why each
-stands where it does: income, dues and loans; what buildings and workshops use and make, tolls;
+stands where it does: income, dues and loans; the provinces' markets; what buildings and workshops use and make, tolls;
 the towns' wealth and stores; the army's pay and recovery; the houses and the realms abroad;
 laws and development; supply; then people, factions and the chapter's stories, and last what
 worries the council. Each change of a figure carries its reason in the `TickReport`.

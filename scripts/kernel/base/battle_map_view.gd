@@ -87,8 +87,8 @@ class Site:
 
 
 ## A siege of the crown's, its own or one of its towns': the town, the ways into it, how many are shut, the engines
-## the besiegers have built, how far their ladders are, per cent (0 where none are wanted), whether the walls are
-## breached, whether the town is being stormed over the walls, on ladders, and those of the besieging units the crown sees.
+## the besiegers have built, how far their ladders are, per cent (0 where none are wanted), whether they dig a mine,
+## whether the walls are breached, whether the town is being stormed over the walls, on ladders, and those of the besieging units the crown sees.
 class Ring:
 	extends RefCounted
 	var town := ""
@@ -97,6 +97,7 @@ class Ring:
 	var closed := 0
 	var engines := 0
 	var ladders := 0
+	var mined := false
 	var breached := false
 	var scaled := false
 	var besiegers: Array[String] = []

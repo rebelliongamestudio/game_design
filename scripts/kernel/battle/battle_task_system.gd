@@ -229,7 +229,7 @@ static func __refusal(repo: DataRepository, state: GameState, request: UnitTask.
 	if not Units.can_fight(repo, state, unit) or entry.tie.captured:
 		return Msg.make("order.refused.unit_task_unit_cannot_fight")
 	if request.task == "cancel":
-		if request.source != "player" or not state.regiments.has(unit) or Units.is_foe(state, unit) \
+		if request.source != "player" or not state.force.regiments.has(unit) or Units.is_foe(state, unit) \
 				or ArmySystem.realm_of(repo, unit, state) != repo.resolve_realm("player_realm"):
 			return Msg.make("order.refused.unit_task_cancel_not_crown")
 		if request.formation != "" or request.target_unit != "" or request.issuer != "" \
@@ -256,7 +256,7 @@ static func __refusal(repo: DataRepository, state: GameState, request: UnitTask.
 			return Msg.make("order.refused.unit_task_unknown_region_province", {"code": code})
 	var source := request.source
 	if source == "player":
-		if not state.regiments.has(unit) or Units.is_foe(state, unit) \
+		if not state.force.regiments.has(unit) or Units.is_foe(state, unit) \
 				or ArmySystem.realm_of(repo, unit, state) != repo.resolve_realm("player_realm"):
 			return Msg.make("order.refused.unit_task_not_crowns_unit")
 	elif source == "general":
@@ -500,7 +500,7 @@ static func track_day(repo: DataRepository, state: GameState) -> void:
 	var codes: Array = state.battle.unit_tasks.keys()
 	codes.sort()
 	for unit: String in codes:
-		if not __tracks(repo, _current(state, unit)) or not state.regiments.has(unit) or Units.is_foe(state, unit) \
+		if not __tracks(repo, _current(state, unit)) or not state.force.regiments.has(unit) or Units.is_foe(state, unit) \
 				or ArmySystem.realm_of(repo, unit, state) != repo.resolve_realm("player_realm") \
 				or Battle.of(state, unit) != null:
 			continue

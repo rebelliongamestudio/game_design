@@ -188,7 +188,7 @@ static func _powers(repo: DataRepository, state: GameState, battle: Battle, pair
 ## What scales `code`'s losses in its fight. A foe who leaves is cut
 ## down (`pursuit`); a block that horse charges takes the `shock`; horse that charge a block braced
 ## against them take more themselves (`braced`); one that only shooters face is
-## `ranged`; the rest is `melee`. The battle's events may expose or cover a unit besides, and one that
+## `ranged`; the rest is `melee`, of which two units of horse that ride at each other lose less (BattleTacticUse.clash). The battle's events may expose or cover a unit besides, and one that
 ## harries loses less (SmallForce).
 static func _context(repo: DataRepository, state: GameState, battle: Battle, pair: LinePair, code: String) -> PendingRound.Context:
 	var side := Battle.side_of(battle, code)
@@ -207,6 +207,8 @@ static func _context(repo: DataRepository, state: GameState, battle: Battle, pai
 	if kind == "shock":
 		@warning_ignore("integer_division")
 		scale = scale * BattleCharge._shock_permille(repo, state, foes) / 1000
+	if foes.all(func(foe: String) -> bool: return BattleTacticUse.clash(repo, state, battle, code, foe)):
+		scale = int(repo.bal("battle_context_clash_permille"))
 	@warning_ignore("integer_division")
 	scale = scale * SmallForce._loss_permille(repo, battle, code) / 1000
 	for modifier in battle.happenings.event_modifiers:

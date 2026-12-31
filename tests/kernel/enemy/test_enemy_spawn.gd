@@ -3,7 +3,7 @@ const Play := preload("res://tests/invasion_play.gd")
 const SuiteData := preload("res://tests/suite_data.gd")
 ## The raid hosts take the field: every row of the pack's raid_hosts.csv
 ## raises the UNITS split from its pack regiments (ArmySystem.host_units, the
-## army split) as foes in GameState.foes (never in regiments) and a mind in
+## army split) as foes in ForceData.foes (never in regiments) and a mind in
 ## GameState.force.hosts, stands at its assembly point until its appear_day, and
 ## marches EVENLY as the player's columns do. A raised unit leaves its camp
 ## and seat.
@@ -86,7 +86,7 @@ func test_new_campaign_spawns_every_host() -> void:
 		var first := true
 		for rc: String in ArmySystem.host_units(repo, s, h):
 			seen += 1
-			assert_true(s.foes.has(rc), rc)
+			assert_true(s.force.foes.has(rc), rc)
 			var f := Regiment.edit_of(s, rc)
 			assert_eq(String(f.host), code)
 			var at := Vector2i(int(f.x_m), int(f.y_m))
@@ -111,12 +111,12 @@ func test_new_campaign_spawns_every_host() -> void:
 			var opening_load := (monthly_use * int(repo.bal("army_start_supply_days")) + Calendar.DAYS_PER_TICK - 1) / Calendar.DAYS_PER_TICK
 			assert_eq(int(f.supplies), opening_load, rc + ": whole grain rounded up for the live assembly demand")
 			assert_eq(int(f.morale), shape.morale)
-	assert_eq(s.foes.size(), seen, "no foe but the hosts'")
+	assert_eq(s.force.foes.size(), seen, "no foe but the hosts'")
 	# a raised unit left its camp and seat: no foe holds a town
 	for town: String in s.land.seated:
 		assert_false(Units.is_foe(s, s.land.town(town).seat), town + "'s seat is no foe's")
-	for rc: String in s.foes:
-		assert_eq(String(s.foes[rc].camp_town), "", rc + " camps by no town")
+	for rc: String in s.force.foes:
+		assert_eq(String(s.force.foes[rc].camp_town), "", rc + " camps by no town")
 		assert_eq(ArmySeats.seated_in(repo, s, rc), "")
 		assert_eq(ArmySeats.camped_by(repo, s, rc), "")
 		assert_eq(ArmyGround.garrison_town(repo, s, rc), "")
@@ -150,7 +150,7 @@ func test_spawn_is_deterministic_and_leaves_the_rng_alone() -> void:
 func test_foes_survive_the_save() -> void:
 	var s := SuiteData.campaign(repo, 11)
 	var back := SuiteData.reloaded(s)
-	assert_eq(StateRecord.save_table(back.foes), StateRecord.save_table(s.foes))
+	assert_eq(StateRecord.save_table(back.force.foes), StateRecord.save_table(s.force.foes))
 	assert_eq(StateRecord.save_table(back.force.hosts), StateRecord.save_table(s.force.hosts))
 
 
@@ -159,16 +159,16 @@ func test_foes_survive_the_save() -> void:
 func test_foes_are_not_in_player_regiments() -> void:
 	var s := SuiteData.campaign(repo, 11)
 	for rc: String in _all_foe_codes():
-		assert_false(s.regiments.has(rc), "%s is not a player regiment" % rc)
+		assert_false(s.force.regiments.has(rc), "%s is not a player regiment" % rc)
 		assert_true(Units.is_foe(s, rc))
 	ArmySystem.ensure(repo, s)
 	ArmySystem.settle_month(repo, s)
 	ArmyStores.eat_day(repo, s)
 	ArmyStores.hunger_day(repo, s)
 	for rc: String in _all_foe_codes():
-		assert_false(s.regiments.has(rc), "still not, after the player-only passes")
-	for rc: Variant in s.regiments:
-		assert_false(s.foes.has(rc), "a player regiment is never a foe")
+		assert_false(s.force.regiments.has(rc), "still not, after the player-only passes")
+	for rc: Variant in s.force.regiments:
+		assert_false(s.force.foes.has(rc), "a player regiment is never a foe")
 
 
 func test_a_foe_is_seated_once_at_its_foe_position() -> void:
@@ -232,11 +232,11 @@ func test_supply_lines_and_ledger_do_not_see_foes() -> void:
 
 func test_the_daily_meal_and_hunger_leave_foes_alone() -> void:
 	var s := SuiteData.campaign(repo, 11)
-	var before := StateRecord.save_table(s.foes)
+	var before := StateRecord.save_table(s.force.foes)
 	for i in 5:
 		ArmyStores.eat_day(repo, s)
 		ArmyStores.hunger_day(repo, s)
-	assert_eq(StateRecord.save_table(s.foes), before)
+	assert_eq(StateRecord.save_table(s.force.foes), before)
 
 
 ## --- the host's mind -----------------------------------------------------
@@ -290,9 +290,9 @@ func test_only_the_hosts_whose_day_it_is_set_out() -> void:
 
 func test_step_day_never_moves_or_orders_a_foe_by_itself_before_its_day() -> void:
 	var s := SuiteData.campaign(repo, 11)
-	var before := StateRecord.save_table(s.foes)
+	var before := StateRecord.save_table(s.force.foes)
 	EnemyAi.step_day(repo, s)
-	assert_eq(StateRecord.save_table(s.foes), before, "the assembly is stood still")
+	assert_eq(StateRecord.save_table(s.force.foes), before, "the assembly is stood still")
 
 
 ## The pack's own days: the foray gathers from the first day, the invasion a month before the council hears of its muster.
@@ -310,10 +310,10 @@ func test_the_invasion_comes_to_its_camp_on_its_camp_day() -> void:
 			_at_day(s, day - back)
 			EnemyAi.step_day(pack, s)
 			assert_eq(s.force.hosts.has(host), back == 0, "%s on day %d" % [host, day - back])
-			assert_eq(units.all(func(c: String) -> bool: return s.foes.has(c)), back == 0)
-		s.foes.erase(units[0])
+			assert_eq(units.all(func(c: String) -> bool: return s.force.foes.has(c)), back == 0)
+		s.force.foes.erase(units[0])
 		EnemyAi.step_day(pack, s)
-		assert_false(s.foes.has(units[0]), "it is raised once")
+		assert_false(s.force.foes.has(units[0]), "it is raised once")
 		# whoever stands at the camp already keeps his ground
 		var others := ArmyGround.held_taken(pack, s, "")
 		for c: String in units.slice(1):
@@ -356,14 +356,14 @@ func test_foe_marches_with_the_same_even_step() -> void:
 		days += 1
 		s.day += 1
 		assert_eq(arrived, [], "a foe's arrival is not news")
-		f = s.foes[rc]
+		f = s.force.foes[rc]
 		assert_gt(int(f.x_m), last_x, "it walks")
 		last_x = int(f.x_m)
 	assert_eq(days, want, "arrives on the day march_days_between says")
 	assert_eq(String(f.order), ArmySystem.ORDER_GARRISON, "and holds the ground")
 	assert_eq(int(f.x_m), int(f.dest_x_m))
 	assert_eq(int(f.y_m), int(f.dest_y_m))
-	assert_false(s.regiments.has(rc), "it never entered the player's table")
+	assert_false(s.force.regiments.has(rc), "it never entered the player's table")
 
 
 func test_a_foe_in_a_battle_does_not_march() -> void:
@@ -375,11 +375,11 @@ func test_a_foe_in_a_battle_does_not_march() -> void:
 	s.battle.add_battle(Battle.from_dict({"id": 1, "att": {"units": [rc]}, "def": {"units": [mine]}, "start_day": 1, "rounds": 1,
 		"place_x_m": x, "place_y_m": int(f.y_m), "town": ""}))
 	ArmyMarch._march_day(repo, s)
-	f = s.foes[rc]
+	f = s.force.foes[rc]
 	assert_eq(int(f.x_m), x, "a column in a battle stands")
 	Battle.take_off(s, Battle.ids(s))
 	ArmyMarch._march_day(repo, s)
-	f = s.foes[rc]
+	f = s.force.foes[rc]
 	assert_gt(int(f.x_m), x, "free of it, it marches")
 
 
@@ -390,16 +390,16 @@ func test_a_foe_that_fell_back_is_walked_home() -> void:
 	f.tie.disengaging = 1
 	var x := int(f.x_m)
 	ArmyMarch._march_day(repo, s)
-	f = s.foes[rc]
+	f = s.force.foes[rc]
 	assert_gt(int(f.x_m), x, "a disengaging foe with a march order walks")
 
 
 func test_a_standing_foe_does_not_move() -> void:
 	var s := SuiteData.campaign(repo, 11)
-	var before := StateRecord.save_table(s.foes)
+	var before := StateRecord.save_table(s.force.foes)
 	for i in 3:
 		ArmyMarch._march_day(repo, s)
-	assert_eq(StateRecord.save_table(s.foes), before)
+	assert_eq(StateRecord.save_table(s.force.foes), before)
 
 
 func test_foes_march_in_code_order_and_the_player_still_arrives_in_the_news() -> void:
@@ -416,4 +416,4 @@ func test_foes_march_in_code_order_and_the_player_still_arrives_in_the_news() ->
 	var rc := _march_foe(s, 5)
 	var arrived := ArmyMarch._march_day(repo, s)
 	assert_eq(arrived, [code], "the player's arrival is news, the foe's is not")
-	assert_eq(String(s.foes[rc].order), ArmySystem.ORDER_GARRISON)
+	assert_eq(String(s.force.foes[rc].order), ArmySystem.ORDER_GARRISON)

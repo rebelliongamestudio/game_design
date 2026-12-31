@@ -33,7 +33,7 @@ func test_the_block_stands_only_for_a_unit_of_the_siege() -> void:
 	assert_true(_block().visible)
 	assert_string_contains((_block().get_node("%SiegeTitle") as Label).text, siege.repo.burg_label(siege.town))
 	assert_true((_block().get_node("%Storm") as Button).disabled, "no way in yet")
-	var other: String = siege.state.regiments.keys().filter(func(code: String) -> bool: return not code in [siege.near, siege.far])[0]
+	var other: String = siege.state.force.regiments.keys().filter(func(code: String) -> bool: return not code in [siege.near, siege.far])[0]
 	panel.open_for(other)
 	assert_false(_block().visible)
 

@@ -1,6 +1,6 @@
 class_name Regiment
 extends StateRecord
-## One regiment in the field: a row of GameState.regiments (the crown's) or GameState.foes
+## One regiment in the field: a row of ForceData.regiments (the crown's) or ForceData.foes
 ## (everyone else's), the same class in both; the table says the side, the roster row
 ## (Units.row) the realm. The save keeps the row flat, so the groups that belong together are
 ## flat parts (StateRecord, FLAT PARTS): the march, the ties to a battle, the provisions, the
@@ -91,9 +91,9 @@ static func from_dict(d: Dictionary) -> Regiment:
 
 ## The stored regiment `code`, a foe's first, else the crown's; null for neither.
 static func of(state: GameState, code: String) -> Regiment:
-	if state.foes.has(code):
-		return state.foes[code]
-	return state.regiments.get(code)
+	if state.force.foes.has(code):
+		return state.force.foes[code]
+	return state.force.regiments.get(code)
 
 
 ## The town whose militia `code` is, "" for any other unit.
@@ -105,12 +105,7 @@ static func militia_town_of(state: GameState, code: String) -> String:
 ## The regiment `code` to write, from whichever table holds it; null for neither. Its change key
 ## has moved already, so a plain assignment to a field after it is seen by every cache.
 static func edit_of(state: GameState, code: String) -> Regiment:
-	var table: Dictionary = state.foes if state.foes.has(code) else state.regiments
-	if not table.has(code):
-		return null
-	var r := StateRecord.edit(table, code) as Regiment
-	r.touch()
-	return r
+	return state.force.regiment_to_write(code)
 
 
 ## Moves the regiment `code` to the other side of the war: from one table to the other, under
@@ -130,10 +125,12 @@ static func go_over(state: GameState, code: String, realm: String, p_host: Strin
 	r.house_service.house = was.house_service.house
 	r.house_service.free_days = was.house_service.free_days
 	r.host = p_host
-	var ours := state.foes.has(code)   # it was a foe's and comes home
-	state.foes.erase(code)
-	state.regiments.erase(code)
-	(state.regiments if ours else state.foes)[code] = r
+	var ours := state.force.foes.has(code)   # it was a foe's and comes home
+	state.force.drop_regiment(code)
+	if ours:
+		state.force.put_regiment(code, r)
+	else:
+		state.force.put_foe(code, r)
 	state.force.unit_to_write(code).kingdom_code = realm
 	return r
 

@@ -127,7 +127,7 @@ func test_warnings_are_once_and_only_for_a_campaign_with_hosts() -> void:
 	s.day = on + 1
 	assert_eq(EnemyAi.warnings(repo, s), [], "not the day after")
 	var old := SuiteData.campaign(repo, 11)
-	old.foes = {}
+	old.force.foes = {}
 	SuiteData.clear_hosts(old)
 	old.tick = 1
 	old.day = on
@@ -143,14 +143,14 @@ func test_scout_report_names_a_credible_estimate() -> void:
 	var main := _host("main")
 	var codes := EnemyHost.regiments_of(s, main)
 	assert_gt(codes.size(), 0)
-	var first: Regiment = s.foes[codes[0]]
+	var first: Regiment = s.force.foes[codes[0]]
 	var at := MapCoords.metres_to_pack(repo, Vector2i(int(first.x_m), int(first.y_m)))
 	# the truth within the spy's reach: columns and men under arms
 	var reach := int(round(repo.bal("spy_radius_km") * 1000.0))
 	var cols := 0
 	var men := 0
-	for c: Variant in s.foes:
-		var e: Regiment = s.foes[c]
+	for c: Variant in s.force.foes:
+		var e: Regiment = s.force.foes[c]
 		var d := Vector2(float(e.x_m), float(e.y_m)).distance_to(Vector2(float(first.x_m), float(first.y_m)))
 		if d <= float(reach):
 			cols += 1
@@ -176,8 +176,8 @@ func test_scout_report_names_a_credible_estimate() -> void:
 	var prov := repo.provinces[home]
 	var far := prov.at
 	var near_any := false
-	for c: Variant in s.foes:
-		var e: Regiment = s.foes[c]
+	for c: Variant in s.force.foes:
+		var e: Regiment = s.force.foes[c]
 		var p := MapCoords.metres_to_pack(repo, Vector2i(int(e.x_m), int(e.y_m)))
 		near_any = near_any or p.distance_to(far) * float(MapCoords.metres_per_pack_px(repo)) <= float(reach)
 	if not near_any:
@@ -200,13 +200,13 @@ func test_the_minds_run_once_a_day_through_the_tick() -> void:
 	assert_eq(String(s.force.hosts[foray].mode), "WITHDRAW", "nothing worth taking: home")
 	var c0: String = EnemyHost.regiments_of(s, foray)[0]
 	var use := ArmyStores.supply_use(repo, Units.row(repo, c0), s)
-	var before := int(s.foes[c0].supplies)
+	var before := int(s.force.foes[c0].supplies)
 	var last := Calendar.DAYS_PER_TICK + 2      # through the thirtieth day's tick
 	var eaten := 0
 	for d in range(appear + 1, last + 1):
 		eaten += ArmyStores.day_bite(use, (d - 1) % Calendar.DAYS_PER_TICK + 1)
 	_play_through(engine, s, last)
-	assert_eq(int(s.foes[c0].supplies), maxi(0, before - eaten), "one meal a day, the tick's day too")
+	assert_eq(int(s.force.foes[c0].supplies), maxi(0, before - eaten), "one meal a day, the tick's day too")
 
 
 func test_foes_withdraw_when_nothing_is_worth_it() -> void:
@@ -277,15 +277,15 @@ func test_invasion_runs_headless_for_thirty_five_days() -> void:
 	var seen := run.seen
 	var start := {}
 	var opened := SuiteData.load_save(repo, run.opened)
-	for c: Variant in opened.foes:
-		start[c] = Vector2i(int(opened.foes[c].x_m), int(opened.foes[c].y_m))
+	for c: Variant in opened.force.foes:
+		start[c] = Vector2i(int(opened.force.foes[c].x_m), int(opened.force.foes[c].y_m))
 	for row: RaidHost in repo.raid_hosts:
 		var h := row.host_code
 		assert_eq(int(seen["advanced_on"].get(h, -1)), row.appear_day, h + " leaves ASSEMBLE on its day")
 	assert_gt((seen["targets"] as Dictionary).size(), 0, "a host targets something")
 	var moved := 0
-	for c: Variant in s.foes:
-		if Vector2i(int(s.foes[c].x_m), int(s.foes[c].y_m)) != start[c]:
+	for c: Variant in s.force.foes:
+		if Vector2i(int(s.force.foes[c].x_m), int(s.force.foes[c].y_m)) != start[c]:
 			moved += 1
 	assert_gt(moved, 0, "the foes march")
 	var fought := _letters(s, "battle").size() > 0
@@ -295,7 +295,7 @@ func test_invasion_runs_headless_for_thirty_five_days() -> void:
 		"the invasion is observable: %s, battles %s" % [modes.keys(), fought])
 	assert_gt(_letters(s, "host_news").size(), 0, "the crossing is told")
 	var floats: Array = []
-	_floats_in(StateRecord.save_table(s.foes), "foes", floats)
+	_floats_in(StateRecord.save_table(s.force.foes), "foes", floats)
 	_floats_in(StateRecord.save_table(s.force.hosts), "hosts", floats)
 	_floats_in(StateRecord.save_table(s.enemy.minds), "minds", floats)
 	_floats_in(s.battle.battles, "battles", floats)
@@ -367,7 +367,7 @@ func test_a_regiment_on_the_hosts_road_is_fought_on_the_day_loop() -> void:
 	var s := _crossed(engine)
 	var main := _host("main")
 	var record: EnemyHost = s.force.hosts[main]
-	var lead: Regiment = s.foes[EnemyHost.regiments_of(s, main)[0]]
+	var lead: Regiment = s.force.foes[EnemyHost.regiments_of(s, main)[0]]
 	var from := Vector2i(int(lead.x_m), int(lead.y_m))
 	var to := MapManors.target_point_m(repo, String(record.target_kind), String(record.target_id))
 	# halfway along the straight road the host marches, standing (no garrison)

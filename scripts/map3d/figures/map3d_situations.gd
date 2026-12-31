@@ -78,13 +78,14 @@ const REQUIRED := [MARCHING, GARRISONED, STANDBY, FIGURE_STEPPING, FIGURE_HALTED
 const CHARGE_LOWER := "charge_lower"
 const CHARGE_RUN := "charge_run"
 const CHARGE_STRIKE := "charge_strike"
+const CHARGE_REAR := "charge_rear"  ## before a clash of horse: the horn sounds and his horse goes up
 ## A man horse strike in one of the GUARDS falls on his back or, spun by the horse, on his face, and gets up again
 ## (Map3DBattleFall; `fall`, `rise`).
 const GUARDS := ["standby", "defend", "brace"]
 const RIDDEN_DOWN := ["fall_standby_back", "fall_standby_side", "fall_defend_back", "fall_defend_side", "fall_brace_back", "fall_brace_side",
 	"rise_standby_back", "rise_standby_side", "rise_defend_back", "rise_defend_side", "rise_brace_back", "rise_brace_side"]
 ## Those only an arm that has the clips has rows for.
-const OF_SOME_ARMS := [GARRISONED_RANKS, KNEEL_DOWN, KNEEL_HELD, KNEEL_UP, BRACE_DOWN, BRACE_HELD, BRACE_UP, CHARGE_LOWER, CHARGE_RUN, CHARGE_STRIKE] + RIDDEN_DOWN
+const OF_SOME_ARMS := [GARRISONED_RANKS, KNEEL_DOWN, KNEEL_HELD, KNEEL_UP, BRACE_DOWN, BRACE_HELD, BRACE_UP, CHARGE_LOWER, CHARGE_RUN, CHARGE_STRIKE, CHARGE_REAR] + RIDDEN_DOWN
 
 
 ## The situation of a man who falls out of `guard`, one of GUARDS, `way` "back" or "side".

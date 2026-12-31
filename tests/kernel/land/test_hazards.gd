@@ -101,7 +101,7 @@ func test_known_abroad_only_if_public() -> void:
 
 
 func _crown_land_code(state: GameState) -> String:
-	var codes: Array = state.regiments.keys()
+	var codes: Array = state.force.regiments.keys()
 	codes.sort()
 	for code: String in codes:
 		if not Units.is_naval(repo, code, state):
@@ -143,10 +143,10 @@ func test_two_hazards_both_take_their_toll_once() -> void:
 	var cell := _cell_of(state, code)
 	Hazards.add(state, "p", "Disease", "Test Plague", [cell], state.tick, -1, "test")
 	Hazards.add(state, "r", "Rebels", "Test Rebels", [cell], state.tick, -1, "test")
-	var morale := int(state.regiments[code].morale)
+	var morale := int(state.force.regiments[code].morale)
 	var news := Array(Words.each(NameAnswers.of(repo, state), ArmySystem.settle_hazards(repo, state)))
 	assert_eq(_toll_of(state, code, news).size(), 1)
-	assert_eq(int(state.regiments[code].morale), clampi(morale + HazardKind.find(repo, "Rebels").morale, 0, 100))
+	assert_eq(int(state.force.regiments[code].morale), clampi(morale + HazardKind.find(repo, "Rebels").morale, 0, 100))
 
 
 func test_no_fit_men_no_toll_and_no_news() -> void:
@@ -169,7 +169,7 @@ func test_the_month_is_deterministic() -> void:
 		Array(Words.each(NameAnswers.of(repo, b), ArmySystem.settle_hazards(repo, b)))
 		a.tick += 1
 		b.tick += 1
-	assert_eq(StateRecord.save_table(a.regiments), StateRecord.save_table(b.regiments))
+	assert_eq(StateRecord.save_table(a.force.regiments), StateRecord.save_table(b.force.regiments))
 	assert_eq(StateRecord.save_table(a.force.military_cohorts), StateRecord.save_table(b.force.military_cohorts))
 
 

@@ -194,7 +194,7 @@ func test_a_regiment_card_names_its_battle_stance() -> void:
 	Regiment.edit_of(s, code).stance_next = "steady"
 	assert_eq(stance.call(), "%s, %s from tomorrow" % [
 		session.kernel.data.battle_stances["hold"].label, session.kernel.data.battle_stances["steady"].label])
-	var foe: String = (s.foes.keys() as Array)[0]
+	var foe: String = (s.force.foes.keys() as Array)[0]
 	var was := DevMode.on
 	DevMode.on = true
 	var foe_card := MapRegiments.army_card(session.kernel.data, foe, s)
@@ -224,16 +224,16 @@ func test_a_regiment_card_shows_its_state() -> void:
 	assert_true(text.has("army_height"))
 	assert_true(order.find("army_terrain") < order.find("army_strength"), "the state reads in order")
 	assert_eq(text["army"], "%s (120 wounded)" % Msg.grouped(heads))
-	assert_eq(text["army_morale"], "%d of 100" % int(s.regiments[code].morale))
+	assert_eq(text["army_morale"], "%d of 100" % int(s.force.regiments[code].morale))
 	assert_eq(text["army_wounded"], "%d a month" % ArmySystem.wound_recovery(session.kernel.data, 120))
 	var use := ArmyStores.supply_use(session.kernel.data, r, s)
-	var held := ArmyStores.days_in_hand(int(s.regiments[code].supplies), use)
+	var held := ArmyStores.days_in_hand(int(s.force.regiments[code].supplies), use)
 	var in_hand := mini(held, 999)
 	assert_eq(text["army_supply"], "%d day%s in hand" % [in_hand, "" if in_hand == 1 else "s"],
 		"the days the stores last, in words (AR-4: no multiplier, no ≈)")
 	assert_eq(text["army_height"], "%s m" % Msg.grouped(ArmyTerrain.elevation_of(session.kernel.data, r, s)), "the metres alone")
-	assert_string_contains(Words.text(NameAnswers.of(session.kernel.data, s), card.stat("army_supply").tooltip), "it carries %d days" % ArmyStores.carry_of(session.kernel.data, s.regiments[code]))
-	assert_eq(text["army_training"], Words.text(NameAnswers.of(session.kernel.data, s), ArmySystem.training_grade(session.kernel.data, int(s.regiments[code].training))))
+	assert_string_contains(Words.text(NameAnswers.of(session.kernel.data, s), card.stat("army_supply").tooltip), "it carries %d days" % ArmyStores.carry_of(session.kernel.data, s.force.regiments[code]))
+	assert_eq(text["army_training"], Words.text(NameAnswers.of(session.kernel.data, s), ArmySystem.training_grade(session.kernel.data, int(s.force.regiments[code].training))))
 	assert_true(text["army_strength"] in ["Strong", "Average", "Weak"])
 	assert_eq(text["army_terrain"], Words.text(NameAnswers.of(session.kernel.data, s), ArmyTerrain.terrain_label(session.kernel.data, r)))
 	# No number leaks for the hidden values.

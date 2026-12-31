@@ -9,9 +9,9 @@ const Drawn := preload("res://tests/fixtures/battle_drawn_up.gd")
 func _fixture() -> Dictionary:
 	var repo := SuiteData.repo()
 	var state := SuiteData.campaign(repo, 9444)
-	var codes := state.regiments.keys()
+	var codes := state.force.regiments.keys()
 	codes.sort()
-	var enemy := String(state.foes.keys()[0])
+	var enemy := String(state.force.foes.keys()[0])
 	var battle := Battle.from_dict({"id": 9444, "att": {"units": [codes[0], codes[1]], "order": {"kind": "hold"}}, "def": {"units": [enemy], "order": {"kind": "retreat"}}, "rounds": 0,
 		"town": "", "place_x_m": 0, "place_y_m": 0})
 	Battle.take_off(state, Battle.ids(state))
@@ -62,7 +62,7 @@ func test_route_bound_ends_the_task_and_halts_the_march() -> void:
 	assert_eq(cur.status, "bounded")
 	assert_eq(cur.pursuit.route_m, 1100)
 	assert_string_contains(Words.text(NameAnswers.of(f.repo, f.state), cur.reason), "1100 m")
-	e = f.state.regiments[f.a]
+	e = f.state.force.regiments[f.a]
 	assert_eq(e.order, ArmySystem.ORDER_GARRISON)
 	assert_eq(int(e.dest_x_m), 5800)
 	var back := SuiteData.reloaded(f.state)
@@ -137,13 +137,13 @@ func test_march_day_saved_stops_the_walk_at_the_bound() -> void:
 	_receive(f, "p", {"max_route_m": 300})
 	Battle.take_off(state, Battle.ids(state))   # a unit in a fight does not march; the bound is credited by the walk alone
 	var tx := DayResolution.begin(state.day, false, state.absolute_day(), int(repo.bal("battle_substeps")))
-	tx.march_entries[code] = DayColumn.of_unit(state.regiments[code], ArmyMarch.day_walk_budget(repo, state, code))
+	tx.march_entries[code] = DayColumn.of_unit(state.force.regiments[code], ArmyMarch.day_walk_budget(repo, state, code))
 	state.day_resolution = tx
 	for i in range(10):
 		ArmyMarch._march_day_saved(repo, state, 10, i, tx.march_entries)
-	assert_eq(int(state.regiments[code].x_m) - start.x, 300)
+	assert_eq(int(state.force.regiments[code].x_m) - start.x, 300)
 	assert_eq(BattleTaskSystem._current(state, code).status, "bounded")
-	assert_eq(state.regiments[code].order, ArmySystem.ORDER_GARRISON)
+	assert_eq(state.force.regiments[code].order, ArmySystem.ORDER_GARRISON)
 
 ## The crown's unit `a` face to face with `enemy`, whose side leaves, under an order to pursue inside
 ## one province. The province's edge runs across the field `inside_m` before the unit, toward the foe;
@@ -203,7 +203,7 @@ func test_a_pursuit_in_battle_stops_at_the_edge_of_its_region() -> void:
 	var f := _region_fixture(1000)
 	var at := Units.at_m(f.repo, f.state, f.a)
 	for code: String in f.def:
-		Regiment.edit_of(f.state, code).x_m = int(f.state.foes[code].x_m) - 5000
+		Regiment.edit_of(f.state, code).x_m = int(f.state.force.foes[code].x_m) - 5000
 	assert_true(BattleDeployment._pursue(f.repo, f.state, f.battle), "3500 m a day would carry it past the edge")
 	var stood := Units.at_m(f.repo, f.state, f.a)
 	assert_between(at.x - stood.x, 990, 1000)

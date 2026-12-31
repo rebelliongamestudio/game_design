@@ -225,7 +225,7 @@ static func __note(repo: DataRepository, state: GameState, host: String, source:
 		column = others[0]
 	var taken := Occupation.behind(state, host)
 	var word := __word_of(record.hunger)
-	var news := EnemyFoodNews._make(host, state.absolute_day(), source, word, state.foes[column].at(), taken.town if taken != null else "")
+	var news := EnemyFoodNews._make(host, state.absolute_day(), source, word, state.force.foes[column].at(), taken.town if taken != null else "")
 	var last := news_of(state, host)
 	state.sight.hear_of_food(news)
 	if last == null and HostDepots.has_one(repo, state, host):

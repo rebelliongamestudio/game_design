@@ -37,7 +37,7 @@ static func refusal(repo: DataRepository, state: GameState, code: String, host: 
 	if not Msg.is_ok(why):
 		return why
 	var rides := CourierSystem.riding_march(state, code)
-	if state.regiments[code].burn_camp == host or (rides != null and rides.burn == host):
+	if state.force.regiments[code].burn_camp == host or (rides != null and rides.burn == host):
 		return Msg.make("order.refused.camp_sent", {"regiment": code})
 	return Msg.ok()
 
@@ -51,11 +51,11 @@ static func is_end(said: Dictionary) -> bool:
 ## is sent on, in code order. The ends as messages, one a regiment.
 static func day_step(repo: DataRepository, state: GameState) -> Array[Dictionary]:
 	var said: Array[Dictionary] = []
-	var codes: Array = state.regiments.keys()
+	var codes: Array = state.force.regiments.keys()
 	codes.sort()
 	for code: String in codes:
-		var host := state.regiments[code].burn_camp
-		if host == "" or (Battle.of(state, code) != null and not state.regiments[code].tie.battle_retreat):
+		var host := state.force.regiments[code].burn_camp
+		if host == "" or (Battle.of(state, code) != null and not state.force.regiments[code].tie.battle_retreat):
 			continue
 		var end := __end_of(repo, state, code, host)
 		if not end.is_empty():
@@ -83,7 +83,7 @@ static func terms(repo: DataRepository, state: GameState, code: String, host: St
 
 ## The news that ends the errand of `code` today, {} while it goes on.
 static func __end_of(repo: DataRepository, state: GameState, code: String, host: String) -> Dictionary:
-	var entry := state.regiments[code]
+	var entry := state.force.regiments[code]
 	if not state.force.hosts.has(host) or entry.tie.battle_retreat or entry.tie.captured or not Units.can_fight(repo, state, code):
 		return Msg.make(BROKEN_OFF, {"regiment": code,
 			"place": MapManors.place_label(repo, state, MapCoords.metres_to_pack(repo, entry.at()))})
@@ -104,15 +104,15 @@ static func __end_of(repo: DataRepository, state: GameState, code: String, host:
 
 ## Whether an enemy column stands that near the camp, one that is not falling back from it.
 static func __is_kept(repo: DataRepository, state: GameState, camp: Vector2i, reach: int) -> bool:
-	return state.foes.keys().any(func(foe: String) -> bool:
-		return state.foes[foe].tie.disengaging == 0 and MapCoords.within_m(state.foes[foe].at(), camp, reach) \
+	return state.force.foes.keys().any(func(foe: String) -> bool:
+		return state.force.foes[foe].tie.disengaging == 0 and MapCoords.within_m(state.force.foes[foe].at(), camp, reach) \
 			and Units.can_fight(repo, state, foe))
 
 
 ## The regiment has no errand any more: it stands where it is, unless it falls back.
 static func __stop(repo: DataRepository, state: GameState, code: String) -> void:
 	Regiment.edit_of(state, code).unset("burn_camp")
-	if not state.regiments[code].tie.battle_retreat and not state.regiments[code].tie.captured:
+	if not state.force.regiments[code].tie.battle_retreat and not state.force.regiments[code].tie.captured:
 		ArmyRoute.set_garrison(repo, state, code)
 
 

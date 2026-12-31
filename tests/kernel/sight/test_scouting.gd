@@ -44,7 +44,7 @@ func before_each() -> void:
 			far = at
 	Play.park_army(repo, s, far)
 	var realm := repo.resolve_realm("player_realm")
-	for code: String in s.regiments.keys():
+	for code: String in s.force.regiments.keys():
 		var reg := Units.row(repo, code, s)
 		if reg.is_naval or ArmySystem.personnel_capacity(repo, reg) < 400:
 			continue
@@ -56,7 +56,7 @@ func before_each() -> void:
 	assert_ne(horse, "", "the pack has a cavalry unit of the crown's")
 	assert_ne(foot, "", "and an infantry one")
 	assert_eq(Units.realm_of(repo, horse, s), realm)
-	var codes: Array = s.foes.keys()
+	var codes: Array = s.force.foes.keys()
 	codes.sort()
 	foe = String(codes[0])
 	other = String(codes[1])

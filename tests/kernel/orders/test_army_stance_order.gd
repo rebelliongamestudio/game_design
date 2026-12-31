@@ -52,7 +52,7 @@ func test_a_foe_takes_no_stance() -> void:
 		"another realm's regiment")
 	# the player's own code standing in the foes' table: only is_foe refuses it
 	var code := _mine()
-	s.foes[code] = Regiment.from_dict({"morale": 80, "wounded": 0, "supplies": 40, "x_m": 1, "y_m": 1})
+	s.force.put_foe(code, Regiment.from_dict({"morale": 80, "wounded": 0, "supplies": 40, "x_m": 1, "y_m": 1}))
 	assert_eq(actions.validate(_stance(code, "hold"), s), Msg.make("order.refused.not_yours", {"regiment": code}))
 	assert_eq(Msg.key_of(actions.validate(_stance("no_such_regiment", "hold"), s)), "order.refused.no_regiment")
 
@@ -73,7 +73,7 @@ func test_the_stance_rides_by_courier_and_waits_for_the_day_to_end() -> void:
 	var s := SuiteData.summoned(repo, SuiteData.campaign(repo, 7))
 	var actions := ActionSystem.new(repo)
 	var code := _mine()
-	assert_eq(s.regiments[code].stance, "steady", "a regiment starts steady")
+	assert_eq(s.force.regiments[code].stance, "steady", "a regiment starts steady")
 	var before: float = s.realm.treasury
 	var out := actions.execute(_stance(code, "hold"), s)
 	assert_eq(s.post.couriers.size(), 1, "one courier rides")
@@ -89,7 +89,7 @@ func test_the_stance_rides_by_courier_and_waits_for_the_day_to_end() -> void:
 	var card := CourierCard.card(repo, s, c.id)
 	assert_eq(Words.text(NameAnswers.of(repo, s), card.fact("carrying").text), "Stance orders: " + repo.battle_stances["hold"].label,
 		"his card says what he carries")
-	assert_eq(s.regiments[code].stance, "steady", "nothing changes until he arrives")
+	assert_eq(s.force.regiments[code].stance, "steady", "nothing changes until he arrives")
 	# a standing order is not a halt: the march's arrival day ignores him
 	assert_null(CourierSystem.pending_for(s, code), "not a march or halt courier")
 	for day in int(repo.bal("courier_max_days")):
@@ -97,14 +97,14 @@ func test_the_stance_rides_by_courier_and_waits_for_the_day_to_end() -> void:
 		if s.post.couriers.is_empty():
 			break
 	assert_true(s.post.couriers.is_empty(), "delivered")
-	assert_eq(s.regiments[code].stance, "steady", "the day he lands still runs on the old stance")
-	assert_eq(s.regiments[code].stance_next, "hold")
+	assert_eq(s.force.regiments[code].stance, "steady", "the day he lands still runs on the old stance")
+	assert_eq(s.force.regiments[code].stance_next, "hold")
 	var receipt: Missive = s.post.missives.back()
 	assert_string_contains(str(receipt.facts.map(func(f: Missive.Fact) -> String: return Words.text(NameAnswers.of(repo, s), f.told()))), repo.battle_stances["hold"].label,
 		"the receipt names the stance")
 	BattleDay._settle_day(repo, s)
-	assert_eq(s.regiments[code].stance, "hold", "from the next day on")
-	assert_false(s.regiments[code].holds("stance_next"))
+	assert_eq(s.force.regiments[code].stance, "hold", "from the next day on")
+	assert_false(s.force.regiments[code].holds("stance_next"))
 
 
 ## The day's order as TickEngine runs it:
@@ -134,7 +134,7 @@ func test_stance_order_lands_after_day_end_and_applies_next_day() -> void:
 	for arm: String in repo.arms:
 		s.force.unit_to_write(p).set_men(arm, 0)
 	s.force.unit_to_write(p).infantry = fit
-	var e: Regiment = s.regiments[p]
+	var e: Regiment = s.force.regiments[p]
 	var at := Vector2i(e.x_m, e.y_m)
 	# the rest of the army out of the way (its camp would join), the column back
 	Play.park_army(repo, s, at)
@@ -145,7 +145,7 @@ func test_stance_order_lands_after_day_end_and_applies_next_day() -> void:
 	st.dest_x_m = at.x + 1000
 	st.dest_y_m = at.y
 	st.extra["battle_plan"] = "attack"
-	s.foes[f] = st
+	s.force.put_foe(f, st)
 	BattleContacts._detect_contacts(repo, s)
 	actions.execute(_stance(p, "hold"), s)
 	var steady := func(_c: String) -> String: return "steady"

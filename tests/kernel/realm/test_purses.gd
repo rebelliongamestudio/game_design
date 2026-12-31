@@ -114,7 +114,7 @@ func test_a_king_with_an_empty_treasury_hears_it_of_his_order() -> void:
 	var s := CampaignFactory.new_campaign(repo, 42)
 	s.realm.treasury = -51.0
 	s.realm.lord_gold = 12145.0
-	var code: String = s.regiments.keys().filter(func(c: String) -> bool: return HouseMen.is_kings(repo, s, c))[0]
+	var code: String = s.force.regiments.keys().filter(func(c: String) -> bool: return HouseMen.is_kings(repo, s, c))[0]
 	var ride := ActionRequest.make("ARMY_GARRISON", {"regiment": code})
 	var said := ActionSystem.new(repo).validate(ride, s)
 	assert_true(Purses.own_would_do(said), str(said))

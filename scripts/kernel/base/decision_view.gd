@@ -140,6 +140,8 @@ class TacticUnit:
 	## What its commander would do.
 	var pick := ""
 	var options: Array[TacticOption] = []
+	## The foes he may set it to face, one of them, from one end of their front to the other (BattleTacticChoice.foes_to_face).
+	var foes: Array[String] = []
 
 
 ## A tactic of a unit's arm: why it cannot be taken, what it is worth, and which it beats and loses

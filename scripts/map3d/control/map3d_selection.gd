@@ -18,6 +18,8 @@ signal ground_menu_requested(pack_px: Vector2, screen_px: Vector2)
 signal battle_clicked(id: int)
 ## What glows changed (the selection, a held box): the pieces and the HUD follow it.
 signal lit_changed
+## A left click on one of the foes ringed for the player to pick from (`foes`).
+signal foe_clicked(code: String)
 
 var ctx: Map3DContext
 ## The camera this part reads (Map3DCameraView), given at bind.
@@ -28,6 +30,8 @@ var game: Map3DGameView
 var qual: Map3DQualityView
 var lines: Map3DLayerLines
 var markers: Map3DLayerSettlements
+## The rings round the foes to pick from (the units layer's).
+var foes: Map3DFoeMarks
 ## The order being aimed (a click that ends an aim selects nothing), what a
 ## point names, the HUD's counters and stacks.
 var aim: Map3DAim
@@ -51,9 +55,34 @@ func bind(p_ctx: Map3DContext, p_cam: Map3DCameraView, p_game: Map3DGameView, p_
 	hud = p_hud
 
 
+## The ringed foe a left click at `pos` picks, "" for none: the one whose figures or counter it hits, or, where it
+## hits no other regiment, the one whose ring holds the ground under it.
+func __foe_at(pos: Vector2) -> String:
+	if foes == null or foes.foes().is_empty() or aim.aiming:
+		return ""
+	var picked := picker.pick_at(pos)
+	if picked != null and picked.kind == MapTarget.Kind.REGIMENT:
+		return picked.code if picked.code in foes.foes() else ""
+	if picked != null and picked.kind == MapTarget.Kind.STACK:
+		return ""   # it opens first
+	var hit: Variant = cam.ground_at(pos)
+	if hit == null or not foes.is_visible_in_tree():
+		return ""
+	return foes.foe_on(Vector2((hit as Vector3).x, (hit as Vector3).z))
+
+
+## True when the click at `pos` picked a ringed foe: it does nothing else then.
+func __picks_foe(pos: Vector2) -> bool:
+	var foe := __foe_at(pos)
+	if foe != "":
+		foe_clicked.emit(foe)
+	return foe != ""
+
+
 ## A left click at `pos` (design px): its ground goes out (an aimed order wants
 ## it), then — unless that click ended an aim — what it hit is selected.
 func select_at(pos: Vector2) -> void:
+	if __picks_foe(pos): return
 	var hit: Variant = cam.ground_at(pos)
 	var at: Variant = null if hit == null else (ctx.to_pack(Vector2((hit as Vector3).x, (hit as Vector3).z)) as Variant)
 	var was_aiming := aim.aiming  # the click that ends an aim selects nothing
@@ -78,7 +107,8 @@ func right_click(pos: Vector2) -> bool:
 
 
 ## Shift + left click: the unit under `pos` in or out of the selection.
-func toggle_at(pos: Vector2) -> void: toggle_pick(picker.pick_at(pos))
+func toggle_at(pos: Vector2) -> void:
+	if not __picks_foe(pos): toggle_pick(picker.pick_at(pos))
 
 
 func _opens_stack(picked: MapTarget) -> bool: return hud != null and hud.armies().opens_stack(picked)

@@ -183,3 +183,61 @@ func test_a_number_is_found_written_and_set() -> void:
 	r.settings().set_dev_mode(false)
 	assert_false(panel.is_visible_in_tree(), "as the switch turns")
 	r.settings().set_dev_mode(was)
+
+
+## Every word of a row is drawn: nothing trimmed, and the lines it shows have room for all of it.
+func __reads_whole(label: Label) -> bool:
+	var needed := label.get_theme_font(&"font").get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1,
+		label.get_theme_font_size(&"font_size")).x
+	return label.text_overrun_behavior == TextServer.OVERRUN_NO_TRIMMING \
+		and label.get_visible_line_count() == label.get_line_count() \
+		and needed <= label.size.x * label.get_visible_line_count()
+
+
+## A province's market in DEV MODE's panel, in either language: every row reads whole at the panel's width, each of the
+## market's four begins with its pool and the stocks name their unit, and the mouse reaches a label's tooltip.
+func test_a_market_s_rows_read_whole_in_both_languages() -> void:
+	session.run(&"next_tick")
+	var game := await __game()
+	var was := game.settings().dev_mode()
+	var language := TranslationServer.get_locale()
+	game.settings().set_dev_mode(true)
+	game.toggle_pause_menu()
+	var panel := game.dev_numbers()
+	var width := panel.size.x
+	var kind: OptionButton = panel.get_node("%Kind")
+	var subject: OptionButton = panel.get_node("%Subject")
+	var code: String = session.kernel.state.market.provinces.keys()[0]
+	for locale: String in ["en", "zh"]:
+		TranslationServer.set_locale(locale)
+		panel.refresh()
+		kind.select(DevNumbers.KINDS.find(DevNumbers.PROVINCE))
+		kind.item_selected.emit(kind.selected)
+		for i in subject.item_count:
+			if subject.get_item_metadata(i) == code:
+				subject.select(i)
+		subject.item_selected.emit(subject.selected)
+		await wait_process_frames(3)
+		var rows := panel.get_node("%Rows").get_children()
+		assert_eq(rows.size(), 6, "the province's people and its market")
+		assert_eq(panel.size.x, width, "the panel is no wider for them")
+		for row: DevNumberRow in rows:
+			var label: Label = row.get_node("%Label")
+			var said := "%s: %s" % [locale, label.text]
+			assert_true(__reads_whole(label), said)
+			assert_eq(label.mouse_filter, Control.MOUSE_FILTER_PASS, said)
+			assert_eq(label.tooltip_text, label.text, said)
+			if label.get_line_count() == 1:   # as high as its tallest part asks, no more
+				var box := (row.get_node("%Value") as Control).get_combined_minimum_size().y
+				var button := (row.get_node("%Set") as Control).get_combined_minimum_size().y
+				assert_eq(row.size.y, maxf(maxf(box, button), label.get_line_height()), said)
+		for i in 4:
+			var pool: String = GoodWorth.POOLS[i % 2]
+			var label := (rows[2 + i] as DevNumberRow).get_node("%Label") as Label
+			var text := label.text
+			assert_true(label.get_line_count() <= 2, "%s: %s" % [locale, text])
+			assert_true(text.to_lower().begins_with(Words.word("goods.pool", pool)), text)
+			if i < 2:
+				assert_string_contains(text, str(GoodsFigure.units_a_cart(pool, session.kernel.data)))
+	TranslationServer.set_locale(language)
+	game.settings().set_dev_mode(was)

@@ -21,10 +21,10 @@ func before_each() -> void:
 	SuiteData.clear_hosts(state)
 	own = mine[0]
 	friends = mine.slice(1)
-	foe = state.foes.keys()[0]
-	var kept := state.foes[foe].clone() as Regiment
-	state.foes.clear()
-	state.foes[foe] = kept
+	foe = state.force.foes.keys()[0]
+	var kept := state.force.foes[foe].clone() as Regiment
+	state.force.foes.clear()
+	state.force.put_foe(foe, kept)
 	_stand(own, AT)
 
 
@@ -135,7 +135,7 @@ func test_a_second_pair_in_sight_joins_the_battle() -> void:
 	var row := state.force.army_roster[foe].clone() as Unit
 	row.regiment_code = other
 	state.force.put_unit(other, row)
-	state.foes[other] = state.foes[foe].clone() as Regiment
+	state.force.put_foe(other, state.force.foes[foe].clone() as Regiment)
 	state.force.put_roster(other, state.force.military_rosters[foe].clone())
 	_march(foe, AT + Vector2i(11000, 0), AT)
 	assert_true(_met())
@@ -151,7 +151,7 @@ func test_one_turned_round_during_the_day_is_faced_on_the_road_he_walks() -> voi
 	_march(own, AT, AT + Vector2i(60000, 0))
 	_stand(foe, AT + Vector2i(11000, 0))
 	state.day_resolution = DayResolution.begin(state.day, false, state.absolute_day(), int(repo.bal("battle_substeps")))
-	state.day_resolution.march_entries = {own: DayColumn.of_unit(state.regiments[own], 10000)}
+	state.day_resolution.march_entries = {own: DayColumn.of_unit(state.force.regiments[own], 10000)}
 	Regiment.edit_of(state, own).dest_x_m = AT.x - 60000
 	var today := state.day_resolution
 	state.day_resolution = null

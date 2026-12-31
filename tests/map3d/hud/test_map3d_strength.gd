@@ -17,8 +17,8 @@ var foe := ""
 func before_each() -> void:
 	repo = SuiteData.open_country(SuiteData.repo())
 	state = Scenario.contact(repo, 10)
-	foe = String(state.foes.keys()[0])
-	for code: String in state.regiments:
+	foe = String(state.force.foes.keys()[0])
+	for code: String in state.force.regiments:
 		if MapCoords.within_m(Units.at_m(repo, state, code), Units.at_m(repo, state, foe), 2000):
 			own = code
 
@@ -55,7 +55,7 @@ func _bar(code: String) -> Map3DHudStrength.Bar:
 
 
 func test_a_full_and_a_weak_unit_differ_at_a_glance() -> void:
-	_stand(300, 1000)
+	_stand(360, 1200)
 	var weak := _bar(own)
 	var strong := _bar(foe)
 	assert_eq(hud.bars().size(), 2, "one bar a unit")
@@ -64,14 +64,14 @@ func test_a_full_and_a_weak_unit_differ_at_a_glance() -> void:
 	assert_almost_eq(strong.men, 1.0, 1e-4)
 	hud.max_px = hud.min_px
 	assert_gt((_bar(foe).men - _bar(own).men) * hud.min_px, 20.0, "even at its smallest, more than twenty px apart")
-	assert_eq(layer.built_piece(own).build.figures, 3, "and a figure for each hundred men")
-	assert_eq(layer.built_piece(foe).build.figures, 10)
+	assert_eq(layer.built_piece(own).build.figures, 4, "and a figure for each hundred men")
+	assert_eq(layer.built_piece(foe).build.figures, 12)
 
 
 func test_a_bar_shortens_and_its_mark_stays() -> void:
-	_stand(800, 1000)
-	Personnel.move(repo, state, own, "fit", "dead", 200)
-	Personnel.move(repo, state, foe, "fit", "dead", 260)
+	_stand(960, 1200)
+	Personnel.move(repo, state, own, "fit", "dead", 240)
+	Personnel.move(repo, state, foe, "fit", "dead", 310)
 	layer.refresh()
 	var ours := _bar(own)
 	assert_almost_eq(ours.men, 0.6, 1e-4)
@@ -79,7 +79,7 @@ func test_a_bar_shortens_and_its_mark_stays() -> void:
 	assert_eq(ours.steps, 0, "his own men are counted")
 	var theirs := _bar(foe)
 	assert_eq([theirs.men, theirs.brought, theirs.steps], [0.75, 1.0, 4], "a foe in quarters")
-	assert_eq(layer.built_piece(foe).build.figures, 8, "and his block stands for the three quarters known of him")
+	assert_eq(layer.built_piece(foe).build.figures, 9, "and his block stands for the three quarters known of him")
 	assert_false(theirs.shaken)
 	assert_ne(ours.hue, theirs.hue)
 

@@ -115,7 +115,7 @@ func __set_out(out: Array[Dictionary]) -> Array:
 
 
 func __march() -> ActionRequest:
-	for code: String in k.state.regiments:
+	for code: String in k.state.force.regiments:
 		var at := Units.position_of(k.data, k.state, Units.row(k.data, code, k.state))
 		var asked := ActionRequest.make("ARMY_MARCH", {"regiment": code, "x": at.x + 9, "y": at.y})
 		if CourierSystem.carries_orders(Units.row(k.data, code, k.state)) and not CourierSystem.needs_none(k.state, code) \

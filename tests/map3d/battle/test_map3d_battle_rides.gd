@@ -4,7 +4,7 @@ extends "res://tests/map3d/battle/ride_field.gd"
 
 
 func test_each_tactic_rides_its_own_way_and_is_home_before_the_day_ends() -> void:
-	for tactic: String in ["raid_rear", "strike_flank", "charge"]:
+	for tactic: String in ["wave_charge", "strike_flank", "charge"]:
 		var f := _field(tactic)
 		var frozen := SaveLoad.state_hash(f.state)
 		var home := _men(f, f.horse)
@@ -53,9 +53,8 @@ func test_every_ride_is_laid_out_against_a_front_of_any_width() -> void:
 	field.length = 40.0
 	field.width = 15.0
 	for files: int in [1, 2, 3]:
-		field.front.assign(range(files).map(func(slot: int) -> Vector2: return Vector2((Map3DBlock.file_of(slot, 4) - 1.5) * 30.0, 60.0)))
-		field.men = field.front
-		for tactic: String in ["raid_rear", "strike_flank", "charge"]:
+		field.men.assign(range(files).map(func(slot: int) -> Vector2: return Vector2((Map3DBlock.file_of(slot, 4) - 1.5) * 30.0, 60.0)))
+		for tactic: String in ["wave_charge", "strike_flank", "charge"]:
 			var ways := Map3DBattleRide.ways(tactic, field)
 			var told := "%s against %d" % [tactic, files]
 			assert_eq(ways.size(), 10, told)
@@ -125,7 +124,7 @@ func test_horse_that_charged_stand_in_their_cell_the_day_they_regroup() -> void:
 
 
 func test_a_stopped_clock_stops_them_where_they_are() -> void:
-	var f := _field("raid_rear")
+	var f := _field("wave_charge")
 	for i in 30:
 		__share = i / 100.0
 		f.layer.step(0.08)
@@ -137,7 +136,7 @@ func test_a_stopped_clock_stops_them_where_they_are() -> void:
 
 
 func test_the_ring_keeps_the_blocks_place_while_they_ride() -> void:
-	var f := _field("raid_rear")
+	var f := _field("wave_charge")
 	f.layer.set_selected([f.horse])
 	var horse: Map3DPiece = f.layer._build.pieces[f.horse]
 	var ring := horse.build.node.get_node(Map3DUnitGlow.NAME) as Node3D
@@ -150,32 +149,28 @@ func test_the_ring_keeps_the_blocks_place_while_they_ride() -> void:
 	assert_true(rode[0], "they rode out")
 
 
-func test_a_raid_strikes_the_unit_behind_and_one_that_is_struck_stays() -> void:
-	var battle := Battle.from_dict({"att": {"units": ["a", "b"]}, "def": {"units": ["x", "y"]}, "tactics": {"a": "raid_rear", "x": "strike_flank"},
-		"cells": {"a": {"line": 0, "file": 0}, "x": {"line": 0, "file": 0}, "y": {"line": 1, "file": 0}}})
-	assert_eq(_shown(battle, {"a": "x"}), {"a": ["x", "y"]})
-	battle.ground.cells.erase("y")
-	assert_eq(_shown(battle, {"a": "x"}), {"a": ["x", "x"]}, "nobody behind: his own back")
-	assert_eq(_shown(battle, {"a": "x", "x": "a"}), {"a": ["x", "x"]}, "he meets them where he stands")
+func test_two_that_ride_at_each_other_both_ride_and_one_that_is_struck_stays() -> void:
+	var battle := Battle.from_dict({"att": {"units": ["a", "b"]}, "def": {"units": ["x", "y"]}})
+	assert_eq(_shown(battle, {"a": "x"}, false), ["a"])
+	assert_eq(_shown(battle, {"a": "x", "x": "a"}, false), ["a"], "he meets them where he stands")
+	assert_eq(_shown(battle, {"a": "x", "x": "a"}, true), ["a", "x"], "horse meet in mid-field")
+	assert_eq(_shown(battle, {"a": "x", "b": "x", "x": "a"}, true), ["a", "b", "x"], "another set on the same foe rides over his ground")
 
 
-## The rides drawn of `riding`, code -> foe: code -> [the foe, the unit they strike].
-func _shown(battle: Battle, riding: Dictionary) -> Dictionary:
+## The units drawn riding of `riding`, code -> foe; `clash`: it is horse against horse.
+func _shown(battle: Battle, riding: Dictionary, clash: bool) -> Array:
 	var rides: Dictionary[String, BattleTacticUse.RideOut] = {}
 	for code: String in riding:
 		rides[code] = BattleTacticUse.RideOut.new(riding[code])
-	var drawn := Map3DBattleRides.drawn_out(battle, rides)
-	var out := {}
-	for code in drawn:
-		out[code] = [drawn[code].ride.foe, drawn[code].struck]
-	return out
+		rides[code].clash = clash
+	return Map3DBattleRides.drawn_out(battle, rides).keys()
 
 
 ## A rider who charges lowers his lance at the gallop, holds it couched and strikes as he pulls up; whichever
 ## frame he is seen in, each clip begins on the stride the one before it ends on.
 func test_a_charge_is_ridden_with_the_lance_lowered() -> void:
 	const ORDER := [Map3DSituations.CHARGE_LOWER, Map3DSituations.CHARGE_RUN, Map3DSituations.CHARGE_STRIKE]
-	for against: String in ["charge infantry", "charge spearman", "raid_rear infantry", "strike_flank infantry"]:
+	for against: String in ["charge infantry", "charge spearman", "wave_charge infantry", "strike_flank infantry"]:
 		var arm := against.get_slice(" ", 1)
 		var f := _field(against.get_slice(" ", 0), ["cavalry"], [arm])
 		var horse: Map3DPiece = f.layer._build.pieces[f.horse]
@@ -262,22 +257,6 @@ func test_a_charge_throws_the_men_it_runs_into() -> void:
 	var now := _men(f, f.def[0])
 	for i in now.size():
 		assert_lt(now[i].distance_to(stood[i]), 1.0, "slot %d is back in his place" % i)
-
-
-## Round the foe's right, where he carries no shield, when both his sides are open.
-func test_a_raid_rides_round_the_foes_right() -> void:
-	var f := _field("raid_rear")
-	var middle := _men(f, f.def[0]).reduce(func(sum: Vector2, p: Vector2) -> Vector2: return sum + p) / _men(f, f.def[0]).size() as Vector2
-	var beside: Array[float] = []
-	var horse: Map3DPiece = f.layer._build.pieces[f.horse]
-	_day(f, func() -> void:
-		var men := _men(f, f.horse)
-		for i in men.size():
-			var rider := horse.battle.groups[i].figure.figure.rider
-			if rider != null and horse.battle.ride.t < rider.arrives - rider.among_s and absf(men[i].y - middle.y) < 15.0:
-				beside.append(men[i].x - middle.x))
-	assert_false(beside.is_empty(), "they ride past him")
-	assert_true(beside.all(func(x: float) -> bool: return x < 0.0), "by the riders' left hand")
 
 
 func test_both_wings_of_a_flank_strike_are_there_at_one_time() -> void:

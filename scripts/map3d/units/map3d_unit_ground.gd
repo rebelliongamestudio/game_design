@@ -89,9 +89,10 @@ static func figures(piece: Map3DPiece) -> Array:
 
 
 ## The ground the pieces of `units` and their camps keep clear now, nearest `eye` (world XZ) first, none past
-## `far_m`. A box takes new ground at once and gives it back at map3d_unit_clear_back_mps, so a man
-## stepping in and out of a duel never makes the wood behind him twitch. A box wholly outside
-## `frame` (the camera's frustum planes) is left out: every crown's vertex pays for every box.
+## `far_m`; `delta`: the seconds that passed on the map (Map3DMotion). A box takes new ground at once
+## and gives it back at map3d_unit_clear_back_mps, so a man stepping in and out of a duel never makes
+## the wood behind him twitch. A box wholly outside `frame` (the camera's frustum planes) is left out:
+## every crown's vertex pays for every box.
 func boxes(units: Map3DLayerUnits, eye: Vector2, far_m: float, delta: float,
 		frame: Array[Plane] = []) -> Array[Box]:
 	cuts += 1

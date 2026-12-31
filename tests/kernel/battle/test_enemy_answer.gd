@@ -26,7 +26,7 @@ func before_each() -> void:
 	camp = EnemyHost.home_m(repo, s, main)
 	Play.park_army(repo, s, camp)
 	columns = ArmySystem.live_regiments(repo, s, main)
-	for code: String in s.foes:
+	for code: String in s.force.foes:
 		Regiment.edit_of(s, code).supplies = 400000
 		Regiment.edit_of(s, code).morale = 90
 
@@ -166,7 +166,8 @@ func test_he_does_not_give_up_a_fight_he_took_for_those_who_come_up_later() -> v
 
 
 func test_once_a_round_is_fought_he_weighs_all_who_stand_there() -> void:
-	var later := _taken_on(3)
+	repo.balance["ai_leave_price_permille"] = 0   # what leaving costs him: test_he_stands_at_worse_odds_by_what_leaving_would_cost_him
+	var later := _taken_on(5)
 	s.day += 1
 	_come_up(later)
 	battle.ground.joined_day = s.absolute_day()
@@ -260,9 +261,9 @@ func test_the_called_go_back_to_their_camp_or_town() -> void:
 		Battle.take_off(s, Battle.ids(s))
 		EnemyAi.step_day(repo, s)
 		for c: String in gone:
-			assert_eq(Vector2i(s.foes[c].dest_x_m, s.foes[c].dest_y_m), camp, "%s: %s" % [mode, c])
+			assert_eq(Vector2i(s.force.foes[c].dest_x_m, s.force.foes[c].dest_y_m), camp, "%s: %s" % [mode, c])
 		var stayed: String = columns.slice(1).filter(func(c: String) -> bool: return not c in gone)[0]
-		assert_eq(s.foes[stayed].order, ArmySystem.ORDER_STANDBY, "one that never left stays put")
+		assert_eq(s.force.foes[stayed].order, ArmySystem.ORDER_STANDBY, "one that never left stays put")
 
 
 # --- beaten or not ---

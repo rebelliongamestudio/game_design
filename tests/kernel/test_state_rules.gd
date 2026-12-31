@@ -13,7 +13,7 @@ var foe: String
 func before_each() -> void:
 	repo = SuiteData.repo()
 	s = SuiteData.campaign(repo, 7)
-	var codes: Array = s.regiments.keys()
+	var codes: Array = s.force.regiments.keys()
 	codes.sort()
 	unit = codes.filter(func(c: String) -> bool: return UnitRoster.commander_of(s, c) != "")[0]
 	foe = s.force.army_roster.keys().filter(func(c: String) -> bool:
@@ -34,7 +34,7 @@ func test_a_state_with_one_thing_wrong_is_told_of_it() -> void:
 		"are captive": func() -> void: __move(cohort.call(), "captured_current"),
 		"was moved by": func() -> void: s.land.set_people(cohort.call().source_province, "rural_population", 9000000),
 		"has supplies": func() -> void: Regiment.edit_of(s, unit).supplies = -1,
-		"is the crown's and a foe": func() -> void: s.foes[unit] = s.regiments[unit].clone(),
+		"is the crown's and a foe": func() -> void: s.force.put_foe(unit, s.force.regiments[unit].clone()),
 		"and has no record": func() -> void: Battle.take_off(s, Battle.ids(s)); s.battle.add_battle(__battle([unit], ["nobody"])),
 		"fights in battles": func() -> void: Battle.take_off(s, Battle.ids(s)); s.battle.add_battle(__battle([unit], [foe])); s.battle.add_battle(__battle([unit], [foe], 2)),
 		"has nobody on the side": func() -> void: Battle.take_off(s, Battle.ids(s)); s.battle.add_battle(__battle([unit], [])),
@@ -47,6 +47,8 @@ func test_a_state_with_one_thing_wrong_is_told_of_it() -> void:
 		"has [\"no such building\"]": func() -> void: SuiteData.stand(s, repo.manors.keys()[0], ["no such building"]),
 		"nobody known": func() -> void: s.people.fill_seat("marshal", "nobody"),
 		"outside": func() -> void: s.realm.unrest = 101.0,
+		"goods in its market": func() -> void: s.market.market_to_write(s.market.provinces.keys()[0]).set_stock("civil", -1),
+		"has a market": func() -> void: s.market.open("nowhere", ProvinceMarket.new()),
 	}
 	for words: String in wrongs:
 		before_each()

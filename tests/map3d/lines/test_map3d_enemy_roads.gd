@@ -56,7 +56,7 @@ func __tell() -> void:
 
 
 func test_a_road_nobody_told_of_is_not_drawn_and_a_cut_one_has_two_parts() -> void:
-	for code: String in s.regiments.keys():
+	for code: String in s.force.regiments.keys():
 		Regiment.edit_of(s, code).tie.captured = true
 	roads.step(1.0)
 	assert_eq([__drawn("EnemyRoad"), __drawn("EnemyRoadBeyond")], [0, 0])

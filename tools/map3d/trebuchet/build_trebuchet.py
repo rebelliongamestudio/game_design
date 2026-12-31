@@ -174,6 +174,7 @@ wheel(AXLE, X, .19, 3.98, 12, .62)                                              
 for s in (-1, 1):
     for x, r in ((SIDE - .33, .23), (SIDE + .40, .225), (.40, .235)): wheel(AXLE + X * s * x, X, r, .10, 12, IRON)
 
+ARM = len(G["faces"])
 # ---- the arm: a great timber with two lighter ones strapped on, stout at the axle, thin at the tip
 P = lambda d, o=0.0, x=0.0: AXLE + arm * d + over * o + X * x
 WH = lambda d: 1 - .60 * max(0, d) / LONG
@@ -183,6 +184,7 @@ beam([P(-1.1, -.40), P(1.7, -.40)], .40, .22, over)                             
 for d in (-1.55, -.72, .72, 1.55): band(P(d, -.06 if abs(d) < 1.2 else 0), arm, .86, .70 if abs(d) > 1.2 else 1.0, over, .11)
 for d, w in ((2.45, .80), (3.55, .46), (4.6, .42), (5.7, .37), (6.75, .33)):
     (lash if d in (2.45, 4.6, 6.75) else band)(P(d), arm, w, .62 * (1 - .58 * max(0, d - .88) / (LONG - .88)) + .02, over)
+OTHER = len(G["faces"])
 # the iron horn at the tip, and the two cords of the sling
 pole([P(LONG - .1), P(LONG + .22, .02), P(LONG + .42, .10)], .10, sides=6, taper=.6, tint=IRON, mat=TRIM); on_sheet(len(G["uvs"]) - 14, lambda a, b: (b, .6 + a % .3)); wheel(P(LONG - .12), arm, .19, .12, 10, IRON)
 POUCH = V((0, -3.75, .66))
@@ -266,6 +268,10 @@ for i, (x, z) in enumerate(((2.75, .15), (3.08, .15), (2.92, .42))): pole([(x, -
 k = len(G["faces"]); barrel((2.7, -7.75, 0))
 for f in range(k, len(G["faces"])):                                                    # its hoops are iron here too
     if G["tints"][f] == G["IRON"]: G["mats"][f] = TRIM; G["tints"][f] = IRON; G["uvs"][f] = [(a, .6 + b % .3) for a, b in G["uvs"][f]]
+
+# ---- new wood for the arm, old for the rest: from afar the engine is known by its arm
+for f in range(len(G["faces"])):
+    if G["mats"][f] == WOOD: G["tints"][f] = tuple(t * k for t, k in zip(G["tints"][f], (1.0, .95, .84) if ARM <= f < OTHER else (.50, .49, .48)))
 
 # ---- mesh, materials, shade: the camp's own ending, on this engine's points
 end = src.split("# ---- mesh, materials, shade\n")[1].replace('"stakes", n, ', "").replace("mats[p.index] == CANVAS", "mats[p.index] != WOOD")

@@ -56,8 +56,8 @@ func test_a_unit_that_left_the_roster_part_way_through_a_day_is_no_unit() -> voi
 	state = SuiteData.campaign(repo, 11)
 	var land := Play.land_regiments(repo)
 	var own := String(land[0])
-	var foe: String = state.foes.keys()[0]
-	var at := EnemyHost.home_m(repo, state, state.foes[foe].host)
+	var foe: String = state.force.foes.keys()[0]
+	var at := EnemyHost.home_m(repo, state, state.force.foes[foe].host)
 	Play.place(repo, state, own, at, ArmySystem.ORDER_STANDBY)
 	Play.place(repo, state, String(land[1]), at, ArmySystem.ORDER_STANDBY)
 	Play.place(repo, state, foe, at, ArmySystem.ORDER_STANDBY)
@@ -76,8 +76,8 @@ func test_a_unit_that_left_the_roster_part_way_through_a_day_is_no_unit() -> voi
 			state.force.drop_cohort(id)
 		state.force.drop_roster(code)
 		state.force.drop_unit(code)
-		state.regiments.erase(code)
-		state.foes.erase(code)
+		state.force.regiments.erase(code)
+		state.force.foes.erase(code)
 	var left := named.filter(func(code: String) -> bool: return not code in [own, foe])
 	var ranked := units.largest_first(named)
 	assert_eq(ranked.size(), left.size(), "the counters make way for those there are")

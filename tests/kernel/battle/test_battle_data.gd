@@ -3,7 +3,7 @@ const SuiteData := preload("res://tests/suite_data.gd")
 ## The battle and enemy-AI tables and the foe container: the five outcome tiers
 ## tile the whole eff range, every stance and host role has its row, every new
 ## balance key exists, the pack's raid hosts name real regiments of the raider
-## realm, and a foe lives in GameState.foes — readable through
+## realm, and a foe lives in ForceData.foes — readable through
 ## Units.record_or_start, never in the player's regiments.
 
 var repo: DataRepository
@@ -79,11 +79,11 @@ func test_raid_hosts_name_real_regiments() -> void:
 func test_state_of_reads_foes() -> void:
 	var s := SuiteData.campaign(repo, 11)
 	var code := String(ArmySystem.host_units(repo, null, repo.raid_hosts[0])[0])
-	s.foes.erase(code)   # the campaign spawns every host's regiments (EnemyAi.spawn)
+	s.force.foes.erase(code)   # the campaign spawns every host's regiments (EnemyAi.spawn)
 	assert_null(Units.record_or_start(repo, s, code), "not a foe yet, not the player's: nothing")
 	assert_false(Units.is_foe(s, code))
 	var entry := Regiment.from_dict({"morale": 80, "wounded": 0, "supplies": 40, "x_m": 5, "y_m": 6})
-	s.foes[code] = entry
+	s.force.put_foe(code, entry)
 	assert_true(Units.is_foe(s, code))
 	assert_same(Units.record_or_start(repo, s, code), entry)
 	assert_null(Units.record_or_start(repo, s, "no_such_regiment"))
@@ -91,23 +91,23 @@ func test_state_of_reads_foes() -> void:
 func test_foes_never_in_player_iteration() -> void:
 	var s := SuiteData.campaign(repo, 11)
 	var code := String(ArmySystem.host_units(repo, null, repo.raid_hosts[0])[0])
-	s.foes[code] = Regiment.from_dict({"morale": 80})
-	assert_false(s.regiments.has(code))
+	s.force.put_foe(code, Regiment.from_dict({"morale": 80}))
+	assert_false(s.force.regiments.has(code))
 
 func test_foe_fields_survive_the_save() -> void:
 	var s := SuiteData.campaign(repo, 11)
-	assert_false(s.foes.is_empty(), "the hosts are spawned with the campaign")
+	assert_false(s.force.foes.is_empty(), "the hosts are spawned with the campaign")
 	assert_false(s.force.hosts.is_empty())
-	s.foes.clear()
+	s.force.foes.clear()
 	SuiteData.clear_hosts(s)
 	assert_eq(s.battle.battles, [])
 	assert_eq(s.battle.foe_next_id, 0)
-	s.foes["a"] = Regiment.from_dict({"morale": 80, "x_m": 12})
+	s.force.put_foe("a", Regiment.from_dict({"morale": 80, "x_m": 12}))
 	EnemyAi.raise(s, "h", EnemyHost.from_dict({"mode": "ADVANCE", "plunder": 3}))
 	s.battle.add_battle(Battle.from_dict({"id": 1, "rounds": 2}))
 	s.battle.foe_next_id = 4
 	var back := SuiteData.reloaded(s)
-	assert_eq(StateRecord.save_table(back.foes), StateRecord.save_table(s.foes))
+	assert_eq(StateRecord.save_table(back.force.foes), StateRecord.save_table(s.force.foes))
 	assert_eq(StateRecord.save_table(back.force.hosts), StateRecord.save_table(s.force.hosts))
 	assert_eq(StateRecord.save_list(back.battle.battles), StateRecord.save_list(s.battle.battles))
 	assert_eq(back.battle.foe_next_id, 4)

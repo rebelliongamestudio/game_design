@@ -326,7 +326,7 @@ func _garrisoned_as_it_leaves(s: GameState) -> Dictionary[String, DayColumn]:
 	assert_ne(way, Vector2.ZERO, "an open way out of the camp")
 	ArmyRoute.set_march(repo, s, code, _field_from(Units.position_of(repo, s, Units.row(repo, code, s)), way))
 	var columns: Dictionary[String, DayColumn] = {
-		code: DayColumn.of_unit(s.regiments[code], ArmyMarch.day_walk_budget(repo, s, code))}
+		code: DayColumn.of_unit(s.force.regiments[code], ArmyMarch.day_walk_budget(repo, s, code))}
 	ArmyRoute.set_garrison(repo, s, code)
 	assert_eq(ArmySeats.seat_of(repo, s, _cap()), code, "it still stands on the town's point")
 	return columns
@@ -604,7 +604,7 @@ func test_a_towns_garrison_is_every_regiment_that_says_so() -> void:
 	var towns := TownStores.realm_towns(repo, s)
 	var abroad: String = repo.burgs.keys().filter(func(code: String) -> bool: return s.land.realm_of_town(code) != realm)[0]
 	__garrisons_agree(s, "as the reign opens")
-	var codes := s.regiments.keys()
+	var codes := s.force.regiments.keys()
 	codes.sort()
 	var orders: Array[String] = [ArmySystem.ORDER_GARRISON, ArmySystem.ORDER_STANDBY, ArmySystem.ORDER_MARCH]
 	for i: int in codes.size():
@@ -626,7 +626,7 @@ func test_a_towns_garrison_is_every_regiment_that_says_so() -> void:
 ## How many towns have one.
 func __garrisons_agree(s: GameState, when: String) -> int:
 	var said := {}
-	for code: String in s.regiments:
+	for code: String in s.force.regiments:
 		said.get_or_add(ArmyGround.garrison_town(repo, s, code), []).append(code)
 	var wrong: Array[String] = []
 	var held := 0
@@ -647,7 +647,7 @@ func test_those_in_a_heap_open_out_until_all_stand_clear() -> void:
 	assert_true(CampSlots.clearance_on(own))
 	var s := SuiteData.campaign(own, 42)
 	SuiteData.no_seats(s)
-	var codes: Array = s.regiments.keys().filter(func(c: String) -> bool:
+	var codes: Array = s.force.regiments.keys().filter(func(c: String) -> bool:
 		return not Units.is_naval(own, c, s) and ArmySystem.living_count(own, s, c) > 0)
 	codes.sort()
 	var heap := codes.slice(0, 5)

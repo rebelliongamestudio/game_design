@@ -31,7 +31,7 @@ func _open_a_line() -> void:
 	m.opinion = 50
 	m.traits = []
 	m.attributes["integrity"] = 50
-	var codes: Array = s.regiments.keys()
+	var codes: Array = s.force.regiments.keys()
 	codes.sort()
 	# in the field: camped by no town, so no town tops it up
 	for c in codes:
@@ -74,7 +74,7 @@ func _march_one_out(codes: Array) -> void:
 		if reg.is_naval or ArmySeats.seated_in(repo, s, String(c)) != "" \
 				or ArmyStores.supply_use(repo, reg, s) < Calendar.DAYS_PER_TICK:
 			continue
-		var camp := String(s.regiments[c].camp_town)
+		var camp := String(s.force.regiments[c].camp_town)
 		var home := Units.position_of(repo, s, reg)
 		for step: Vector2 in [Vector2(40.0, 0.0), Vector2(-40.0, 0.0), Vector2(0.0, 40.0), Vector2(0.0, -40.0)]:
 			var cell := MapEconomy.cell_at(repo, home + step)
@@ -125,7 +125,7 @@ func test_a_flowing_line_sends_as_much_more_as_the_road_loses() -> void:
 	assert_eq(TownStores.stock_of(s, town).crown, 100000 - send)
 	# in thousandths: send × keep arrive, the whole units now, the rest carried
 	@warning_ignore("integer_division")
-	assert_eq(int(s.regiments[code].supplies), send * keep / 1000)
+	assert_eq(int(s.force.regiments[code].supplies), send * keep / 1000)
 	assert_eq(int(s.march.supply_lines[code].arrive_milli), send * keep % 1000)
 
 ## The month a line of rate `rate` brings under a marshal of `skill`, the regiment eating a day's food each day.
@@ -145,7 +145,7 @@ func test_a_line_at_one_ration_keeps_the_stores_as_they_are() -> void:
 	@warning_ignore("integer_division")
 	var ten_days := _use() / 3
 	_a_fed_month(1000, 4, ten_days)
-	assert_almost_eq(float(s.regiments[code].supplies), float(ten_days), 1.0, "a poor marshal's line feeds it too")
+	assert_almost_eq(float(s.force.regiments[code].supplies), float(ten_days), 1.0, "a poor marshal's line feeds it too")
 
 
 ## How many of a month's days a line of rate `rate` brings the whole ration, to a regiment that starts with nothing.
@@ -221,7 +221,7 @@ func test_camp_reduces_real_delivery_loss_without_creating_food() -> void:
 	repo.balance["army_supply_loss_cap_permille"] = 200.0
 	repo.balance["army_camp_supply_loss_reduction_permille"] = 100.0
 	Regiment.edit_of(s, code).supplies = 10
-	var at := Vector2i(int(s.regiments[code].x_m), int(s.regiments[code].y_m))
+	var at := Vector2i(int(s.force.regiments[code].x_m), int(s.force.regiments[code].y_m))
 	Regiment.edit_of(s, code).camp_state = Regiment.from_dict({"camp_state": {"phase": CampSystem.CAMPED,
 		"site": {"x_m": at.x, "y_m": at.y}}}).camp_state
 	_stock(town, 90, 0, 0)
@@ -232,18 +232,18 @@ func test_camp_reduces_real_delivery_loss_without_creating_food() -> void:
 	SupplyLines.day_step(repo, s, s.post.couriers)
 	ArmyStores.eat_one(repo, s, reg, Regiment.edit_of(s, code))
 	assert_eq(TownStores.stock_of(s, town).crown, 79, "eleven leave the town, so that ten arrive with a tenth lost")
-	assert_eq(int(s.regiments[code].supplies), 9, "nine whole units came through, the rest is carried")
-	assert_eq(TownStores.stock_of(s, town).crown + int(s.regiments[code].supplies), 88)
+	assert_eq(int(s.force.regiments[code].supplies), 9, "nine whole units came through, the rest is carried")
+	assert_eq(TownStores.stock_of(s, town).crown + int(s.force.regiments[code].supplies), 88)
 
 func test_camp_never_creates_stores_without_a_supply_line() -> void:
 	s.march.drop_line(code)
 	Regiment.edit_of(s, code).supplies = 0
-	var at := Vector2i(int(s.regiments[code].x_m), int(s.regiments[code].y_m))
+	var at := Vector2i(int(s.force.regiments[code].x_m), int(s.force.regiments[code].y_m))
 	Regiment.edit_of(s, code).camp_state = Regiment.from_dict({"camp_state": {"phase": CampSystem.CAMPED,
 		"site": {"x_m": at.x, "y_m": at.y}}}).camp_state
 	SupplyLines.day_step(repo, s, s.post.couriers)
 	ArmyStores.eat_one(repo, s, Units.row(repo, code, s), Regiment.edit_of(s, code))
-	assert_eq(int(s.regiments[code].supplies), 0)
+	assert_eq(int(s.force.regiments[code].supplies), 0)
 
 func test_the_rate_scales_the_draw() -> void:
 	s.day = 5
@@ -257,14 +257,14 @@ func test_the_draw_stops_at_thirty_days() -> void:
 	Regiment.edit_of(s, code).supplies = ArmyStores.max_units(repo, _use())
 	_stock(town, 100000, 0, 0)
 	SupplyLines.day_step(repo, s, s.post.couriers)
-	assert_true(int(s.regiments[code].supplies) <= ArmyStores.max_units(repo, _use()) + ArmyStores.day_bite(_use(), s.day))
+	assert_true(int(s.force.regiments[code].supplies) <= ArmyStores.max_units(repo, _use()) + ArmyStores.day_bite(_use(), s.day))
 
 func test_crown_then_lord_then_the_house_is_bought() -> void:
 	s.day = 5
 	Regiment.edit_of(s, code).supplies = 0
 	# Fourfold ration demand makes this day's draw outrun both single-unit stores.
 	repo.balance["army_supply_per_head_permille"] = int(repo.bal("army_supply_per_head_permille")) * 4
-	for other: String in s.regiments:
+	for other: String in s.force.regiments:
 		if other == code: continue
 		var use := ArmyStores.supply_use(repo, Units.row(repo, other, s), s)
 		Regiment.edit_of(s, other).supplies = ArmyStores.max_units(repo, use) + use
@@ -371,7 +371,7 @@ func test_a_cut_line_draws_nothing_and_says_so() -> void:
 
 func test_a_regiment_in_a_realm_town_is_topped_up_free() -> void:
 	s.march.supply_lines.clear()
-	var codes: Array = s.regiments.keys()
+	var codes: Array = s.force.regiments.keys()
 	codes.sort()
 	for c in codes:
 		var reg := Units.row(repo, String(c))
@@ -384,12 +384,12 @@ func test_a_regiment_in_a_realm_town_is_topped_up_free() -> void:
 		SupplyLines.day_step(repo, s, s.post.couriers)
 		var use := ArmyStores.supply_use(repo, reg, s)
 		@warning_ignore("integer_division")
-		var want := (use * ArmyStores.carry_of(repo, s.regiments[c]) + 29) / 30 + ArmyStores.day_bite(use, s.day)
-		assert_eq(int(s.regiments[c].supplies), mini(want, ArmyStores.max_units(repo, use) + ArmyStores.day_bite(use, s.day)))
+		var want := (use * ArmyStores.carry_of(repo, s.force.regiments[c]) + 29) / 30 + ArmyStores.day_bite(use, s.day)
+		assert_eq(int(s.force.regiments[c].supplies), mini(want, ArmyStores.max_units(repo, use) + ArmyStores.day_bite(use, s.day)))
 		# once the day's meal is eaten the regiment reads the days it carries, not one short
 		ArmyStores.eat_day(repo, s)
 		if use >= 30:
-			assert_eq(ArmyStores.days_in_hand(int(s.regiments[c].supplies), use), ArmyStores.carry_of(repo, s.regiments[c]))
+			assert_eq(ArmyStores.days_in_hand(int(s.force.regiments[c].supplies), use), ArmyStores.carry_of(repo, s.force.regiments[c]))
 		assert_eq(s.realm.treasury, gold, "no cartage inside a town")
 		return
 	pending("no regiment stands in a realm town on this pack")
@@ -520,7 +520,7 @@ func test_the_tick_warns_after_the_host_eats() -> void:
 	repo.balance["forage_supply_per_food_unit"] = 0
 	var engine := TickEngine.new(repo)
 	engine.advance_day(s)
-	assert_eq(int(s.regiments[code].supplies), 0)
+	assert_eq(int(s.force.regiments[code].supplies), 0)
 	assert_true(_written("empty", code))
 
 func test_a_town_running_short_is_said_once() -> void:
@@ -584,7 +584,7 @@ func test_a_month_of_small_draws_comes_to_the_plan() -> void:
 
 func test_a_refill_that_buys_from_a_house_is_counted_on_the_regiment() -> void:
 	s.march.supply_lines.clear()
-	var codes: Array = s.regiments.keys()
+	var codes: Array = s.force.regiments.keys()
 	codes.sort()
 	for c in codes:
 		var reg := Units.row(repo, String(c))
@@ -595,7 +595,7 @@ func test_a_refill_that_buys_from_a_house_is_counted_on_the_regiment() -> void:
 		_stock(held, 0, 0, 100000)
 		s.realm.treasury = 100000.0
 		SupplyLines.day_step(repo, s, s.post.couriers)
-		var e: Regiment = s.regiments[c]
+		var e: Regiment = s.force.regiments[c]
 		assert_gt(int(e.provisions.month.m_buy), 0)
 		assert_eq(100000.0 - s.realm.treasury, float(e.provisions.month.m_buy), "the gold paid")
 		var units := 0
@@ -631,7 +631,7 @@ func test_a_marching_regiment_is_fed_in_parts_as_in_a_day_run_whole() -> void:
 					engine.resolve_decision(state, String(out.decision["token"]), String(out.decision["choices"][0]))
 				out = engine.resolve_day(state, false, parts)
 			assert_eq(out.status, Progress.COMPLETE)
-		assert_ne((state.regiments[code] as Regiment).at(), (s.regiments[code] as Regiment).at(), "it marched")
+		assert_ne((state.force.regiments[code] as Regiment).at(), (s.force.regiments[code] as Regiment).at(), "it marched")
 		assert_gt(SupplyLines.line(state, code).m_arrived, 0, "its line fed it")
 		ends.append([SaveLoad.state_hash(state), state])
 	assert_true(_written("town_low", town, ends[0][1]), "the town runs low")
@@ -642,7 +642,7 @@ func test_a_marching_regiment_is_fed_in_parts_as_in_a_day_run_whole() -> void:
 ## day (a small unit's month spread over thirty days skips some); "" with none.
 func _quartered_off_the_depot() -> String:
 	var dep := TownStores.depot(repo, s)
-	var codes: Array = s.regiments.keys()
+	var codes: Array = s.force.regiments.keys()
 	codes.sort()
 	for c in codes:
 		var held := SupplyLines.home_town(repo, s, String(c))
@@ -671,9 +671,9 @@ func test_a_regiment_whose_town_is_dry_is_fed_from_the_depot() -> void:
 	var use := ArmyStores.supply_use(repo, Units.row(repo, c), s)
 	var bite := ArmyStores.day_bite(use, s.day)
 	@warning_ignore("integer_division")
-	var want := mini((use * ArmyStores.carry_of(repo, s.regiments[c]) + 29) / 30 + bite,
+	var want := mini((use * ArmyStores.carry_of(repo, s.force.regiments[c]) + 29) / 30 + bite,
 		ArmyStores.max_units(repo, use) + bite)
-	assert_eq(int(s.regiments[c].supplies), want, "topped up in full")
+	assert_eq(int(s.force.regiments[c].supplies), want, "topped up in full")
 	var st := TownStores.stock_of(s, dep)
 	assert_eq(st.crown, 0, "the crown's first")
 	assert_eq(st.lord, 100000 - (want - 3), "then the lord's")
@@ -737,9 +737,9 @@ func test_a_dry_town_and_depot_draw_the_crowns_stores_nearest_first() -> void:
 	var use := ArmyStores.supply_use(repo, Units.row(repo, c), s)
 	var bite := ArmyStores.day_bite(use, s.day)
 	@warning_ignore("integer_division")
-	var want := mini((use * ArmyStores.carry_of(repo, s.regiments[c]) + 29) / 30 + bite,
+	var want := mini((use * ArmyStores.carry_of(repo, s.force.regiments[c]) + 29) / 30 + bite,
 		ArmyStores.max_units(repo, use) + bite)
-	assert_eq(int(s.regiments[c].supplies), want, "topped up in full")
+	assert_eq(int(s.force.regiments[c].supplies), want, "topped up in full")
 	assert_eq(TownStores.stock_of(s, near).to_dict(), {"crown": 0, "lord": 100000, "house": 100000}, "the nearer town's crown first")
 	assert_eq(TownStores.stock_of(s, far).to_dict(), {"crown": 100000 - (want - 1), "lord": 100000, "house": 100000},
 		"then the farther one's crown; no lord's, no house's")
@@ -762,7 +762,7 @@ func test_the_army_pays_the_house_it_buys_from() -> void:
 	s.day = 5
 	Regiment.edit_of(s, code).supplies = 0
 	repo.balance["army_supply_per_head_permille"] = int(repo.bal("army_supply_per_head_permille")) * 4
-	for other: String in s.regiments:
+	for other: String in s.force.regiments:
 		if other == code: continue
 		var use := ArmyStores.supply_use(repo, Units.row(repo, other, s), s)
 		Regiment.edit_of(s, other).supplies = ArmyStores.max_units(repo, use) + use

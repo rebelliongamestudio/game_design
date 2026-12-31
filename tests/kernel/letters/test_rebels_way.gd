@@ -17,7 +17,7 @@ func before_each() -> void:
 	FactionSystem.found(repo, s, "half_brother", "conspiracy", 70, ["char_lady_corina", "char_lord_edgar"])
 	assert_true(Revolts._open(repo, s, "half_brother"))
 	host = s.realm.revolt.host
-	for code: String in s.regiments.keys():
+	for code: String in s.force.regiments.keys():
 		Play.place(repo, s, code, Play.town_m(repo, TownStores.depot(repo, s)), ArmySystem.ORDER_STANDBY)
 
 

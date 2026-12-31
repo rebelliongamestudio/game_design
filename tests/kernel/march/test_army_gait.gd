@@ -130,9 +130,9 @@ func _gait(saved: Dictionary) -> Regiment.Gait:
 ## asked only when there is one. Same gait chosen in every case.
 func test_refresh_asks_the_commander_only_with_a_reason_to_run() -> void:
 	var state := SuiteData.campaign(repo, 1)
-	var mine: Array = state.regiments.keys().filter(func(c: String) -> bool: return not ArmyRoute.is_naval(repo, state, c))
+	var mine: Array = state.force.regiments.keys().filter(func(c: String) -> bool: return not ArmyRoute.is_naval(repo, state, c))
 	mine.sort()
-	var foes: Array = state.foes.keys()
+	var foes: Array = state.force.foes.keys()
 	foes.sort()
 	var units: Array = mine.slice(0, 8) + foes.slice(0, 8)
 	var friend := String(mine[20])

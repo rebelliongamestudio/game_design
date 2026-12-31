@@ -103,6 +103,43 @@ func test_a_number_is_what_it_was_set_to_and_the_save_keeps_it() -> void:
 	assert_string_contains(str(k.state.to_dict()["purse_month"]), "dev.reason.gold")
 
 
+## A province with a market has its four numbers: stocks in units, up to a hundred months of its people's need and
+## never less than what lies there; prices per mille, between the market's floor and ceiling. One without has none.
+func test_a_market_s_numbers_are_set_and_read_back() -> void:
+	var mine := k.data.resolve_realm("player_realm")
+	var code: String = k.state.land.provinces_of(mine)[0]
+	var path := "market.%s." % code
+	var asked := {path + "civil_stock": 123.0, path + "strategic_stock": 45.0,
+		path + "civil_price": 1450.0, path + "strategic_price": 700.0}
+	var offered := k.dev.figures(DevNumbers.PROVINCE, code).map(func(f: DevNumbers.Figure) -> String: return f.path)
+	for one: String in asked:
+		assert_has(offered, one)
+		assert_eq(__set(one, asked[one]), Msg.ok(), one)
+		assert_eq(__now(one), float(asked[one]), one)
+	var market := k.state.market.provinces[code]
+	assert_eq([market.civil_stock, market.strategic_stock, market.civil_price, market.strategic_price], [123, 45, 1450, 700])
+	var read := GameState.from_dict(JSON.parse_string(JSON.stringify(k.state.to_dict(), "", true, true)))
+	assert_eq(SaveLoad.state_hash(read), SaveLoad.state_hash(k.state))
+
+	for pool: String in GoodWorth.POOLS:
+		var stock := DevNumbers.figure_at(k.data, k.state, path + pool + "_stock")
+		var need := MarketPrice.need(k.data, RealmEconomy.people_of(k.data, k.state, code), pool)
+		assert_eq([stock.least, stock.most], [0.0, 100.0 * need], pool)
+		var price := DevNumbers.figure_at(k.data, k.state, path + pool + "_price")
+		assert_eq([price.least, price.most], [k.data.bal("market_price_floor"), k.data.bal("market_price_ceiling")], pool)
+		for wrong: Array in [[stock.path, -1.0], [stock.path, stock.most + 1], [price.path, price.least - 1], [price.path, price.most + 1]]:
+			assert_eq(__set(wrong[0], wrong[1])["key"], "dev.refused.out_of_range", str(wrong))
+	var much := 200 * MarketPrice.need(k.data, RealmEconomy.people_of(k.data, k.state, code), "civil")
+	__ask(&"fixture", [func(s: GameState) -> void: s.market.market_to_write(code).set_stock("civil", much)])
+	assert_eq(DevNumbers.figure_at(k.data, k.state, path + "civil_stock").most, float(much), "never less than what lies there")
+
+	var abroad: String = k.state.land.provinces_of(k.data.resolve_realm("neighbor_realm"))[0]
+	for figure in k.dev.figures(DevNumbers.PROVINCE, abroad):
+		assert_false(figure.path.begins_with("market."), figure.path)
+	assert_eq(__set("market.%s.civil_stock" % abroad, 1.0)["key"], "dev.refused.no_number")
+	assert_eq(__set(path + "nothing", 1.0)["key"], "dev.refused.no_number")
+
+
 ## Men go home and come again, the officers stay, and nobody is made or lost: the province has as many as before.
 func test_men_go_home_and_come_again() -> void:
 	var code := __regiment()

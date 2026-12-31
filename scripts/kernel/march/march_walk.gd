@@ -2,7 +2,7 @@ class_name MarchWalk
 extends RefCounted
 ## How far a column came along its road, in whole metres: one stretch of it
 ## (`MarchRoute.walk`, `BattleTaskSystem.pursuit_walk`) or its day
-## (`ArmyMarch._march_one`, `march_ahead`).
+## (`ArmyMarch.march_one`, `march_ahead`).
 
 ## Where it stopped.
 var at := Vector2i.ZERO

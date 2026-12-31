@@ -201,26 +201,6 @@ var world: Dictionary = {}
 var factor_stock: Dictionary[String, int] = {}
 ## Whom the story protects now and which factions are put down, written by StoryWatch alone.
 var story_hold := StoryHold.new()
-## The player's regiments (ArmySystem): code ->
-## {morale, wounded, dead, supplies, training, carry_days, the march fields
-## x_m / y_m / dest_x_m / dest_y_m / order, the battle stance (a
-## battle_stances.csv key) with a delivered stance_next / stance_order_id, and
-## disengaging while it falls back from a battle, let_go (the
-## other side's units) while it marches on, still near them, from a battle
-## that ended quiet, with let_go_until (the last absolute day it enters no battle)
-## when it fled, a draw sent it off or a parley's terms spare it, follow_foe (the foe it marches after, ArmyAttack), disengaged_until (the last absolute day of a
-## pause with no contact), charge {ready_day}, and the
-## house fields of HouseLevies: house, free_days, service {from_day, warned}, going_home,
-## cut_off (the day an enemy shut its way home, HouseWayHome), crown_raised, and ArmyPay's pay_days {crown_home, crown_field, house_home,
-## house_field}, owed and owed_months}, whole numbers but the stance, order
-## and house names. Only the
-## player's realm's regiments; the pack's arms stay the headcount.
-var regiments: Dictionary[String, Regiment] = {}
-## The raider realm's regiments in the field: regiment code -> a state of the
-## same shape as `regiments`, kept APART so the player-only iterations (supply
-## lines, the LEDGER, hazards, the map) never see a foe. Units.record_or_start
-## reads both.
-var foes: Dictionary[String, Regiment] = {}
 ## The hosts at war with the crown, as anybody may find them.
 var force := ForceData.new()
 ## What those hosts think and remember.
@@ -233,6 +213,8 @@ var country := CountryData.new()
 var people := PeopleData.new()
 ## What the realm keeps of its own affairs, its figures with them; `world` has those that were moved from the pack's.
 var realm := RealmData.new()
+## Each province's market: its stocks and prices.
+var market := MarketData.new()
 ## The supply lines and the camps left standing.
 var march := MarchData.new()
 ## What the sieges keep.
@@ -266,7 +248,7 @@ var resume_speed := 0
 
 ## A save is read only by the version that wrote it (#2289). Whoever changes what a save holds, a field more,
 ## fewer, renamed or meaning something else, raises this in the same pull request and writes no conversion.
-const SAVE_VERSION := 51
+const SAVE_VERSION := 53
 ## The oldest save this build loads.
 const MIN_SAVE_VERSION := SAVE_VERSION
 
@@ -296,6 +278,7 @@ func to_dict() -> Dictionary:
 		"world_log": null,
 		"closed_routes": null,
 		"factor_stock": encode_values(factor_stock.duplicate()),
+		"provinces": null,
 		"governors": null,
 		"skims": null,
 		"caught": null,
@@ -307,8 +290,8 @@ func to_dict() -> Dictionary:
 		"loan_next_id": null,
 		"aids_asked": null, "aids_outside": null, "factions": null,
 		"arcs": null,
-		"regiments": encode_values(StateRecord.save_table(regiments)),
-		"foes": encode_values(StateRecord.save_table(foes)),
+		"regiments": null,
+		"foes": null,
 		"hosts": null,
 		"minds": null,
 		"sieges": null, "siege_next_id": null,
@@ -370,7 +353,7 @@ const UNSAVED: Array[String] = ["cache", "commits", "news_posts"]
 
 ## The fields that hold records (StateRecord): a typed table or list of them, or one. A copy
 ## holds the same records, never written again (StateRecord, "SHARING").
-const RECORDS: Array[String] = ["month_report", "story_hold", "regiments", "foes",
+const RECORDS: Array[String] = ["month_report", "story_hold",
 	"news_box", "day_resolution"]
 
 ## The fields that hold objects of other classes; `fingerprints` and `copy` take each by its name.
@@ -378,7 +361,7 @@ const OBJECTS: Array[String] = ["rng"]
 
 ## What each subject keeps, the lowest first. A copy, a commit, the save and the fingerprints go through this list.
 func subjects() -> Array[SubjectData]:
-	return [land, country, people, realm, force, march, post, sight, siege, battle, army, enemy, court, letters, orders]
+	return [land, country, people, realm, market, force, march, post, sight, siege, battle, army, enemy, court, letters, orders]
 
 
 ## Every record this state holds.
@@ -474,8 +457,6 @@ static func from_dict(d: Dictionary) -> GameState:
 		s.month_report.read(closed)
 	s.world = decode_values(d.get("world", {}))
 	s.factor_stock.assign(decode_values(d.get("factor_stock", {})))
-	StateRecord.load_table(decode_values(d.get("regiments", {})), s.regiments)
-	StateRecord.load_table(decode_values(d.get("foes", {})), s.foes)
 	for subject in s.subjects():
 		subject.load_from(d)
 	return s

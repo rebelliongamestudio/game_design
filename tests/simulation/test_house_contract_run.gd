@@ -126,8 +126,8 @@ func _plots(s: GameState) -> int:
 
 ## After each month of the first year: the crown owes no regiment its pay, and no house is out of gold.
 func _check_pay(s: GameState, month: int) -> void:
-	for code: String in s.regiments:
-		var entry: Regiment = s.regiments[code]
+	for code: String in s.force.regiments:
+		var entry: Regiment = s.force.regiments[code]
 		assert_eq([entry.house_service.owed, entry.house_service.owed_months], [0, 0],
 			"month %d: the crown owes %s" % [month, code])
 	for family: String in HouseContract.houses(repo, s):
@@ -171,7 +171,7 @@ func _outside(s: GameState, family: String) -> bool:
 
 ## Adds the houses whose provinces hold a living foe.
 func _note_foes(s: GameState, disturbed: Dictionary) -> void:
-	for code: String in s.foes:
+	for code: String in s.force.foes:
 		if ArmySystem.living_count(repo, s, code) > 0:
 			var province := Units.province_now(repo, s, Unit.from_row({"regiment_code": code}))
 			if province != "":

@@ -26,9 +26,9 @@ func test_conditions_must_match_in_full() -> void:
 const SuiteData := preload("res://tests/suite_data.gd")
 
 func _battle(repo: DataRepository, state: GameState) -> Battle:
-	var mine := state.regiments.keys()
+	var mine := state.force.regiments.keys()
 	mine.sort()
-	var enemies := state.foes.keys()
+	var enemies := state.force.foes.keys()
 	enemies.sort()
 	var battle := Battle.from_dict({"id": 999, "att": {"units": [mine[0]]}, "def": {"units": [enemies[0]]}, "rounds": 0,
 		"place_x_m": 0, "place_y_m": 0, "town": ""})
@@ -77,7 +77,7 @@ func test_reinforcements_inherit_existing_agreements() -> void:
 	var battle := _battle(repo, state)
 	BattleRules.freeze(repo, state, battle)
 	var frozen: Dictionary = battle.talk.parley.to_dict()
-	var codes := state.regiments.keys()
+	var codes := state.force.regiments.keys()
 	codes.sort()
 	var joiner := String(codes[1])
 	state.country.hold("unit:" + joiner, LawsHeld.new({"quarter": LawVersion.new("refuse", 10)}))

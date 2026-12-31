@@ -92,13 +92,14 @@ The prologue can be played from the coronation to its close, or to the loss of t
 | The pictures of the random events | AR-2 | #1768 |
 | The pictures of the four cards | AR-3, CH-4 | #1767 |
 | Lord Aymer's portrait | AR-1 | #1769 |
-| New soldiers and their clips, those of the king's rite too | AR-4 | #1306 |
 | The opening as moving pictures | Step 6 | #1300 |
 | More faces in a talk | Goals | #1598 |
 | Balance, measured by whole reigns | §9 | #1343 |
 | People play it: on Windows, then five who have never seen it | §9 | #1770 |
 
 Designed beside these requirements, and not counted below: supply in wagon trains (#1757).
+
+**The economy with prices by province** belongs to the prologue. Built: goods counted in carts, and the markets of the provinces by themselves ([ECONOMY_SYSTEM.md](ECONOMY_SYSTEM.md) §13). Next: their prices reaching what orders cost and bring, and an ECONOMY page.
 
 **MVP completion: about 87%.** The percentages and weights are a judgement from the steps' statuses, not a measurement; read the total as ±10 points. What is left is mostly pictures and proving, which the weights count lightly.
 
@@ -221,7 +222,7 @@ Full design in `game_story/RANDOM_EVENTS.md`.
 - **AR-1 Cast art.** Final full-body portrait for every character of the prologue: the five ministers, the royal family (queen, princess, Duke Tomas, Lady Ysolde), court and city figures (Hale, Corina, Edgar, Malvern, Tessa, Cassian, Corvin), and the foreign cast (Osric, Isabeau, Petra, Emperor Constans). *Built for the whole cast of 21 (`assets/imagegen/README.md`, "People"). Aymer, who enters with C0-33, has no portrait yet (#1769).*
 - **AR-2 Event art.** One illustration per chain event of the prologue and per ambient event it uses, shown over the talk. **No placeholder may be visible at MVP sign-off.** *In part: `data/story/event_art.csv` names each beat's picture, and `assets/2D/events/illustrations/` holds those that are painted, all of Act I's among them. The rest of Acts II and III is #1639, the random events are #1768.*
 - **AR-3 Chapter cards.** The prologue's four cards (`docs/design/PROLOGUE_ACTS.md` §7.2): title, Act I close, chapter close (variant art or tinting per outcome mix is a stretch goal) and game over. *The screen and the rows of all four are built; the pictures are #1767.*
-- **AR-4** The world map is done and interactive in all gameplay screens, and is the standing bar for art finish: nothing shipped in the prologue should look less finished than the map view. *Built: the 3D map (`scripts/map3d/`) with a model for every arm. New ones for the foot, the horse and the archers are #1306.*
+- **AR-4** The world map is done and interactive in all gameplay screens, and is the standing bar for art finish: nothing shipped in the prologue should look less finished than the map view. *Built: the 3D map (`scripts/map3d/`) with a model for every arm.*
 
 **LEDGER:** L0 (`Ledger`), M1 supply and morale (`SupplyLines`), M2 the war workshop (`WorkshopSystem`), M3 governors, skimming and the audit (`Governance`, `AuditWriter`), M4 battle (`BattleSystem`), M5 raw materials and artisans (`IndustrySystem`) and M6 markets (`MarketSystem`) are all in the MVP, and built.
 
@@ -269,7 +270,7 @@ Validated with ~5 fresh playtesters on the prologue MVP (#1770):
 3. **Aging, death, inheritance**; succession as the answer to deposition beyond the prologue.
 4. **Faction stages 4–6 for all factions** (the prologue caps them to Tomas's).
 5. **Seat unlocks** beyond the founding five.
-6. **AI opponent kingdoms**; a broader map and economy; Steam packaging + key-proxy backend.
+6. **AI opponent kingdoms**; a broader map and economy; Steam packaging + key-proxy backend. The economy with prices by province is not of these: it belongs to the prologue (§6).
 
 ## 11. Risks
 

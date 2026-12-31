@@ -5,9 +5,9 @@ const WarrantGiven := preload("res://tests/fixtures/warrant_given.gd")
 func _fixture() -> Dictionary:
 	var repo := SuiteData.repo()
 	var state := SuiteData.summoned(repo, SuiteData.campaign(repo, 944))
-	var codes := state.regiments.keys()
+	var codes := state.force.regiments.keys()
 	codes.sort()
-	var enemy := String(state.foes.keys()[0])
+	var enemy := String(state.force.foes.keys()[0])
 	Battle.take_off(state, Battle.ids(state))
 	state.battle.add_battle(Battle.from_dict({"id": 944, "att": {"units": [codes[0], codes[1]]}, "def": {"units": [enemy]}, "rounds": 0}))
 	state.realm.treasury = 100
@@ -89,7 +89,7 @@ func test_receipt_rechecks_the_law_and_that_the_unit_is_there() -> void:
 		if problem == "law":
 			f.state.battle.battles[0].talk.parley = ParleyTerms.from_dict({"agreed": {"ceasefire": {"policy": "protect"}}, "parties": Battle._members_of(f.state.battle.battles[0]).to_dict()})
 		else:
-			f.state.regiments.erase(f.a)
+			f.state.force.regiments.erase(f.a)
 		assert_eq(BattleTaskSystem.deliver_task(f.repo, f.state, problem).status, "invalid")
 		assert_null(BattleTaskSystem._current(f.state, f.a))
 
@@ -185,7 +185,7 @@ func test_a_cancellations_receipt_rechecks_control() -> void:
 		WarrantGiven.give(f.repo, f.state, _cancel(f, problem))
 		match problem:
 			"foreign": f.state.force.unit_to_write(f.a).kingdom_code = f.repo.resolve_realm("raider_realm")
-			"missing": f.state.regiments.erase(f.a)
+			"missing": f.state.force.regiments.erase(f.a)
 			"battle": Battle.take_off(f.state, Battle.ids(f.state))
 		assert_eq(BattleTaskSystem.deliver_task(f.repo, f.state, problem).status, "invalid")
 

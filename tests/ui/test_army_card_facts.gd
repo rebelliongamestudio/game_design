@@ -9,7 +9,7 @@ func _own_card() -> FactCard.Army:
 	session.run(&"start_campaign", [42])
 	var data := session.kernel.data
 	var state := session.kernel.state
-	var codes: Array = state.regiments.keys()
+	var codes: Array = state.force.regiments.keys()
 	codes.sort()
 	var code := ""
 	for c: String in codes:

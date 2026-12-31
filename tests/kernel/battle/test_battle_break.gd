@@ -24,7 +24,7 @@ func _field(ours: int, theirs: int, town := "") -> Dictionary:
 	s.day = 10
 	SuiteData.no_seats(s)
 	SuiteData.clear_hosts(s)
-	s.foes.clear()
+	s.force.foes.clear()
 	var mine: Array = Play.land_regiments(repo, 100).slice(0, ours)
 	var foes: Array = []
 	for host: RaidHost in repo.raid_hosts:
@@ -36,7 +36,7 @@ func _field(ours: int, theirs: int, town := "") -> Dictionary:
 	for i: int in ours:
 		_foot(s, mine[i], AT + Vector2i(-1500, i * 100))
 	for i: int in theirs:
-		s.foes[foes[i]] = ArmySystem.starting_state(repo, Units.row(repo, foes[i], s))
+		s.force.put_foe(foes[i], ArmySystem.starting_state(repo, Units.row(repo, foes[i], s)))
 		_foot(s, foes[i], AT + Vector2i(1500, i * 100))
 	var battle := Battle.from_dict({"id": 1, "att": {"units": foes, "order": {"kind": "attack"}}, "def": {"units": mine, "order": {"kind": "hold"}}, "rounds": 0, "start_day": s.absolute_day(), "town": town,
 		"place_x_m": AT.x, "place_y_m": AT.y})
@@ -281,7 +281,7 @@ func test_a_unit_halted_before_a_peacetime_camp_of_its_realm_is_home() -> void:
 	var s: GameState = f["state"]
 	var rider := String(f["theirs"][0])
 	var camped := String(f["theirs"][1])
-	s.foes.erase(camped)
+	s.force.foes.erase(camped)
 	var drawn := Regiment.edit_of(s, rider)
 	drawn.tie.battle_retreat = true
 	drawn.order = ArmySystem.ORDER_GARRISON

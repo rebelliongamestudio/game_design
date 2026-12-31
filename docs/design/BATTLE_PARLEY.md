@@ -10,8 +10,7 @@ This document holds the rites: what happens between two armies once their lines 
 | §4 | who decides for each side, and whom terms bind |
 | §5 | the three steps: §5.1 the envoys, §5.2 the champions, §5.3 the king's rite; §5.4 what the king pays |
 | §6 | the window, the camera, the riders and the sounds |
-| §7 | the art and the sounds still missing |
-| §8 | what a change to the rites must keep |
+| §7 | what a change to the rites must keep |
 
 A name in `code type` with no file beside it is a row of `data/battle/balance.csv`; the `map3d_*` rows are in `data/screens/map3d/balance.csv`.
 
@@ -172,7 +171,7 @@ What the letters and the battle's result tell of the rites is in [GAME_RULES.md]
 The kernel has decided everything when a show begins: skipping, reloading or looking away changes nothing.
 
 - **The camera** moves to see both lines and the ground between as the window opens (`map3d_parley_camera_m`). The player may move it freely after. As the duel or the rite begins it goes to the riders (`map3d_show_camera_m`), and when the outcome has been read back to where it stood, unless the player has moved it since.
-- **The envoys**: a mounted man of each side, under his realm's banner, rides from the front of his commander's unit to the middle while the king chooses, and then rides back.
+- **The envoys**: a mounted man of each side, under his realm's banner, rides from the front of his commander's unit to the middle while the king chooses, and then rides back to the front of it, wherever it has drawn up meanwhile.
 - **The duel**: the two champions ride out, each with a crest and the surcoat and horse cloth in his realm's colour. They salute, make one to three passes and meet their fate: a fall, a man thrown from the saddle, a captive led away at a walk, a man riding off wounded. The winner's own block of foot raises its weapons. It lasts `map3d_duel_show_s` real seconds at most, and a left click on the map ends it.
 - **The rite**: once it is chosen, the commander of the crown's side rides out from behind his block, round its flank, to the open ground before it, does his part and rides back. A left click ends it, and so does the start of the battle, which sends everyone back (`map3d_rite_*`).
   - *A banneret*: the man rides out to him and salutes, he answers, and the crown's lines cheer.
@@ -182,11 +181,7 @@ The kernel has decided everything when a show begins: skipping, reloading or loo
 - **Nobody else leaves his place**: a battle reads as a diagram one could sketch.
 - **Sound**: the horn sounds as the champions ride out, not when the window opens, and as the strike is ordered. The crown's line cheers or groans at its champion's fate, and cheers a banneret and the royal banner.
 
-## 7. Art and sound still missing
-
-All of it is listed in issue #1306, with what stands in for it now: a herald with a tabard and a parley banner; the prayer's kneeling front rank, whose clip some foot arms have and no show plays; the pennon cut into a banner before a kneeling knight; the royal banner; a drum. None needs a painted event picture.
-
-## 8. What a change must keep
+## 7. What a change must keep
 
 - **The kernel decides and the map shows.** Offers, scores, draws and effects are the kernel's, given as codes and messages. The map derives the show from the kernel's record and saves nothing.
 - **The same save gives the same rites.** The enemy's choices use no dice, and the duel draws from the kernel's one stream. A save made while a choice waits loads to the same question.

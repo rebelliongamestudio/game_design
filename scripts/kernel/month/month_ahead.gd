@@ -96,6 +96,6 @@ static func __moved(month: PurseMonth, why: String) -> float:
 
 static func __owed(state: GameState) -> int:
 	var sum := 0
-	for code: String in state.regiments:
-		sum += (state.regiments[code] as Regiment).house_service.owed
+	for code: String in state.force.regiments:
+		sum += (state.force.regiments[code] as Regiment).house_service.owed
 	return sum

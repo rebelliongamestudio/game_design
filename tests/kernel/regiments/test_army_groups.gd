@@ -13,7 +13,7 @@ func before_each() -> void:
 	repo = SuiteData.repo()
 	state = SuiteData.campaign(repo, 42)
 	land = []
-	var codes := state.regiments.keys()
+	var codes := state.force.regiments.keys()
 	codes.sort()
 	for c: String in codes:
 		if ArmyGroups.eligible(repo, state, c):

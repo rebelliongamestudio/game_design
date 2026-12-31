@@ -134,7 +134,7 @@ static func _banner_flies(battle: Battle) -> bool:
 ## What is left of a fall of `code`'s morale in `battle`, per mille: the crown's men lose heart more slowly
 ## while the royal banner flies.
 static func _morale_decay_permille(repo: DataRepository, state: GameState, battle: Battle, code: String) -> int:
-	return int(repo.bal("rite_banner_decay_permille")) if _banner_flies(battle) and state.regiments.has(code) else 1000
+	return int(repo.bal("rite_banner_decay_permille")) if _banner_flies(battle) and state.force.regiments.has(code) else 1000
 
 
 ## The end of `battle`, won by `winner` ("" for nobody): what the king pays for a field lost under his
@@ -142,7 +142,7 @@ static func _morale_decay_permille(repo: DataRepository, state: GameState, battl
 ## tell whose the field is: a beaten side may have none left.
 static func _settle_banner(repo: DataRepository, state: GameState, battle: Battle, winner: String) -> Array[BattleNews]:
 	if not _banner_flies(battle) or winner == "" \
-			or battle.side(winner).counted().any(func(code: String) -> bool: return state.regiments.has(code)):
+			or battle.side(winner).counted().any(func(code: String) -> bool: return state.force.regiments.has(code)):
 		return []
 	var effects: Array[BattleRite.Moved] = []
 	var token := "banner:%d" % battle.id
@@ -219,7 +219,7 @@ static func __strike(repo: DataRepository, state: GameState, battle: Battle, tok
 	if chivalry != null:
 		effects.append(BattleRite.Moved.of(BattleRite.Moved.CHIVALRY, realm, int(chivalry.delta), reason))
 	for code: String in battle.side(BattleParley.other_side(crown)).units:
-		var row: Regiment = state.foes.get(code)
+		var row: Regiment = state.force.foes.get(code)
 		if row != null and state.force.hosts.has(row.host):
 			state.force.host_to_write(row.host).hold_talks_until(EnemyHost.FOR_GOOD)
 

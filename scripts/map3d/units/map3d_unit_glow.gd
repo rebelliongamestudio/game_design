@@ -58,12 +58,37 @@ static func place_block(height_at: Callable, piece: Map3DPiece, on: bool) -> voi
 	if not on or battle.groups.is_empty():
 		__put_out(piece)
 		return
+	var oval := oval_of(piece)
+	var root := piece.build.node.position
+	var lie := Transform3D(oval.lie.basis, oval.lie.origin - Vector3(root.x, 0.0, root.z))
+	var half := oval.half * LookTables.number("map3d_battle_glow_ratio")
+	__lay(height_at, piece, lie, half, oval.height * LookTables.number("map3d_unit_glow_lift"), [root, lie, half])
+	var glow := node_of(piece)
+	glow.set_instance_shader_parameter("inner", LookTables.number("map3d_battle_glow_inner"))
+	glow.set_instance_shader_parameter("peak", LookTables.number("map3d_battle_glow_peak"))
+	glow.set_instance_shader_parameter("fill", 0.0)
+
+
+## The ground a battle's block covers: `lie` in the world, at no height, turned the way its front lies; `half` to
+## the corners of its men, across and along the front; `height` its tallest man's.
+class Oval:
+	var lie := Transform3D.IDENTITY
+	var half := Vector2.ZERO
+	var height := 0.0
+
+
+## The oval of `piece`, a battle's block with men that have been placed; null for any other piece.
+static func oval_of(piece: Map3DPiece) -> Oval:
+	var battle := piece.battle
+	if battle == null or battle.groups.is_empty() or battle.groups.any(
+			func(group: Map3DPiece.Group) -> bool: return group.figure == null or group.figure.figure.at == null):
+		return null
 	var face := MapCoords.facing_vector(battle.lay_deg)
 	var across := Vector2(face.y, -face.x)
 	var low := Vector2.INF
 	var high := -Vector2.INF
 	var figure := Vector2.ZERO  # the half extent of its largest man
-	var height := 0.0
+	var out := Oval.new()
 	for group: Map3DPiece.Group in battle.groups:
 		var man := group.figure
 		var rider := man.figure.rider
@@ -73,18 +98,13 @@ static func place_block(height_at: Callable, piece: Map3DPiece, on: bool) -> voi
 		high = high.max(way)
 		var k := man.build.node.scale.x
 		figure = figure.max(man.build.extent * k)
-		height = maxf(height, man.build.height_m * k)
+		out.height = maxf(out.height, man.build.height_m * k)
 	var middle := (low + high) * 0.5
-	var root := piece.build.node.position
-	var centre := across * middle.x + face * middle.y - Vector2(root.x, root.z)
-	var lie := Transform3D(Basis(Vector3(across.x, 0, across.y), Vector3.UP, Vector3(face.x, 0, face.y)),
+	var centre := across * middle.x + face * middle.y
+	out.lie = Transform3D(Basis(Vector3(across.x, 0, across.y), Vector3.UP, Vector3(face.x, 0, face.y)),
 		Vector3(centre.x, 0.0, centre.y))
-	var half := ((high - low) * 0.5 + figure) * LookTables.number("map3d_battle_glow_ratio")
-	__lay(height_at, piece, lie, half, height * LookTables.number("map3d_unit_glow_lift"), [root, lie, half])
-	var glow := node_of(piece)
-	glow.set_instance_shader_parameter("inner", LookTables.number("map3d_battle_glow_inner"))
-	glow.set_instance_shader_parameter("peak", LookTables.number("map3d_battle_glow_peak"))
-	glow.set_instance_shader_parameter("fill", 0.0)
+	out.half = (high - low) * 0.5 + figure
+	return out
 
 
 ## The ring round a camp (Map3DCamp) of `radius` in its own frame, `host_xf` in the world: a battle block's thin line.

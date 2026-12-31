@@ -23,7 +23,7 @@ func before_each() -> void:
 	_map = FakeMap.new()
 	add_child_autofree(_map)
 	_menu.follow(_map)
-	_foe = String(session.kernel.state.foes.keys()[0])
+	_foe = String(session.kernel.state.force.foes.keys()[0])
 	_mine = Sight.crown_units(session.kernel.data, session.kernel.state).map(func(u: Dictionary) -> String: return u["code"]).slice(0, 2)
 	_foe_beside(8000)
 
@@ -127,7 +127,7 @@ func _battle() -> void:
 	session.fixture(func(s: GameState) -> void:
 		Battle.take_off(s, Battle.ids(s))
 		s.battle.add_battle(Battle.from_dict({"id": 944, "att": {"units": [_mine[0]]}, "def": {"units": [_foe]}, "rounds": 0, "town": "",
-			"place_x_m": s.foes[_foe].x_m, "place_y_m": s.foes[_foe].y_m})))
+			"place_x_m": s.force.foes[_foe].x_m, "place_y_m": s.force.foes[_foe].y_m})))
 
 
 ## The player learns why an attack ended, in the news and in the regiment's letter, by the units' names.
@@ -135,7 +135,7 @@ func test_the_news_and_a_letter_say_why_an_attack_ended() -> void:
 	var data := session.kernel.data
 	var code := String(_mine[0])
 	session.fixture(func(s: GameState) -> void:
-		for unit: String in s.foes: Regiment.edit_of(s, unit).x_m = 1
+		for unit: String in s.force.foes: Regiment.edit_of(s, unit).x_m = 1
 		SuiteData.clear_hosts(s)
 		Regiment.edit_of(s, code).order = ArmySystem.ORDER_GARRISON
 		Regiment.edit_of(s, code).follow_foe = _foe)

@@ -39,7 +39,7 @@ static func bound_hosts(repo: DataRepository, state: GameState, battle: Battle) 
 	var out: Array[String] = []
 	var foe := BattleParley.other_side(BattleParley.crown_side(state, battle))
 	for code: String in battle.side(foe).units:
-		var row: Regiment = state.foes.get(code)
+		var row: Regiment = state.force.foes.get(code)
 		var host := row.host if row != null else ""
 		if not EnemyHost.role_of(repo, state, host) in __STRICTEST or not state.force.hosts.has(host) or EnemyHost.homeward(state, code):
 			return []

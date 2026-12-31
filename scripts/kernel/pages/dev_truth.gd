@@ -107,7 +107,7 @@ static func __points(hundredths: int) -> String:
 ## what it waits for and what would turn it home.
 static func of_host(repo: DataRepository, state: GameState, code: String) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
-	var host := state.foes[code].host if DevMode.on and state != null and state.foes.has(code) else ""
+	var host := state.force.foes[code].host if DevMode.on and state != null and state.force.foes.has(code) else ""
 	var record := EnemyHost.of(state, host) if host != "" else null
 	if record == null:
 		return out
@@ -162,7 +162,7 @@ static func __waits_for(repo: DataRepository, state: GameState, host: String, re
 		EnemyHost.MODE_TRUCE:
 			var until := state.absolute_day()
 			for column: String in EnemyHost.regiments_of(state, host):
-				until = maxi(until, state.foes[column].tie.let_go_until)
+				until = maxi(until, state.force.foes[column].tie.let_go_until)
 			out.append(Msg.make("dev.host.truce", {"date": Calendar.date_of_day(until)}))
 	return out
 
@@ -217,7 +217,7 @@ static func armies_of_others(repo: DataRepository, state: GameState) -> Array[Ar
 		var men := ArmySystem.living_count(repo, state, code)
 		if unit.kingdom_code == crown and not Units.is_foe(state, code) or men <= 0:
 			continue
-		var foe: Regiment = state.foes.get(code)
+		var foe: Regiment = state.force.foes.get(code)
 		var whose := foe.host if foe != null and foe.host != "" else unit.kingdom_code
 		var at := Units.at_m(repo, state, code)
 		var found := out.find_custom(func(army: Army) -> bool:
@@ -240,7 +240,7 @@ static func armies_of_others(repo: DataRepository, state: GameState) -> Array[Ar
 
 ## Of a regiment of the crown's: that the king has yet to hear how its last battle went.
 static func of_regiment(repo: DataRepository, state: GameState, code: String) -> Array[Dictionary]:
-	if DevMode.on and state != null and state.regiments.has(code) and BattleReports.word_is_on_its_way(repo, state, code):
+	if DevMode.on and state != null and state.force.regiments.has(code) and BattleReports.word_is_on_its_way(repo, state, code):
 		return [Msg.make("dev.regiment.no_word")]
 	return []
 

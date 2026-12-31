@@ -92,7 +92,7 @@ static func attack_power(repo: DataRepository, state: GameState, town: String) -
 				total += ArmyPower.power(repo, state, c, "attack")
 	var rec := Siege.at_town(state, town)
 	for c: String in rec.units if rec != null else []:
-		if state.regiments.has(c) and ArmySystem.fit_count(repo, state, c) > 0 and SiegeGround.deployed_at(repo, state, c, town):
+		if state.force.regiments.has(c) and ArmySystem.fit_count(repo, state, c) > 0 and SiegeGround.deployed_at(repo, state, c, town):
 			total += ArmyPower.power(repo, state, c, "attack")
 	return total
 
@@ -105,7 +105,7 @@ static func _at_gate(repo: DataRepository, state: GameState, town: String, hosts
 	for h: String in hosts:
 		codes.append_array(ArmySystem.live_regiments(repo, state, h))
 	for c: String in units:
-		if state.regiments.has(c) and ArmySystem.fit_count(repo, state, c) > 0:
+		if state.force.regiments.has(c) and ArmySystem.fit_count(repo, state, c) > 0:
 			codes.append(c)
 	for c: String in codes:
 		if SiegeGround.deployed_at(repo, state, c, town) and (BattleContacts.town_contact(repo, state, town, c) == town
@@ -148,7 +148,7 @@ static func starving(repo: DataRepository, state: GameState, town: String) -> bo
 		return false
 	var least := -1
 	for p: String in garrison:
-		var days := ArmyStores.days_in_hand(state.regiments[p].supplies,
+		var days := ArmyStores.days_in_hand(state.force.regiments[p].supplies,
 			ArmyStores.supply_use(repo, Units.row(repo, p, state), state))
 		least = days if least < 0 else mini(least, days)
 	return least <= 0
@@ -178,7 +178,7 @@ static func crown_sieges(repo: DataRepository, state: GameState, battle_events: 
 		elif record_active(repo, state, id) or bool(_assault_day(repo, state, rec.town, [], rec.units, battle_events)["fought"]):
 			siege_day(repo, state, "", id, battle_events, events)
 		elif not rec.units.any(func(c: String) -> bool:
-				return state.regiments.has(c) and ArmySystem.fit_count(repo, state, c) > 0):
+				return state.force.regiments.has(c) and ArmySystem.fit_count(repo, state, c) > 0):
 			_crown_lifted(repo, state, id, "no unit left", events)
 	var towns: Array = state.land.occupied_towns()
 	towns.sort()
@@ -259,7 +259,7 @@ static func _take(repo: DataRepository, state: GameState, town: String, attacker
 		if ArmySystem.fit_count(repo, state, p) > 0 and not ServiceTerms.of(repo, state, p).stays_in_its_town():
 			if terms != null:
 				SiegeTerms._march_out(repo, state, p, at, terms, besiegers)
-			elif state.regiments.has(p):
+			elif state.force.regiments.has(p):
 				BattleRetreat.march_out(repo, state, p, at)
 			out += 1
 	if defender != player:
@@ -672,7 +672,7 @@ static func _fall(repo: DataRepository, state: GameState, lead: String, id: Stri
 ## The crown's units that hold `town` for it: those on land with fit men that stand at it, in code order.
 static func holders_of(repo: DataRepository, state: GameState, town: String) -> Array[String]:
 	var out: Array[String] = []
-	out.assign(state.regiments.keys().filter(func(code: String) -> bool:
+	out.assign(state.force.regiments.keys().filter(func(code: String) -> bool:
 		return not Units.is_naval(repo, code, state) and ArmySystem.fit_count(repo, state, code) > 0 \
 			and SiegeGround.at_town(repo, state, code, town)))
 	out.sort()
@@ -816,7 +816,7 @@ static func _holds_side(state: GameState, b: Battle, hosts: Array, units: Array)
 
 ## True for a column of one of `hosts`, or one of `units`.
 static func _of_side(state: GameState, code: String, hosts: Array, units: Array) -> bool:
-	return code in units or (state.foes.has(code) and state.foes[code].host in hosts)
+	return code in units or (state.force.foes.has(code) and state.force.foes[code].host in hosts)
 
 
 ## The kingdom a host fights for: its first foe's pack kingdom_code, else the

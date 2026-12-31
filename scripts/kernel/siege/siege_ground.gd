@@ -137,6 +137,6 @@ static func stationed(repo: DataRepository, state: GameState, id: String) -> Arr
 			if deployed_at(repo, state, c, town):
 				out.append(c)
 	for c: String in rec.units:
-		if state.regiments.has(c) and ArmySystem.fit_count(repo, state, c) > 0 and deployed_at(repo, state, c, town):
+		if state.force.regiments.has(c) and ArmySystem.fit_count(repo, state, c) > 0 and deployed_at(repo, state, c, town):
 			out.append(c)
 	return out

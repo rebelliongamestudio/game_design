@@ -77,6 +77,7 @@ func make_tactics() -> void:
 	tactics = host.new_overlay("res://scenes/panels/battle_tactics_panel.tscn", "BattleTacticsPanel")
 	tactics.decision_selected.connect(__on_tactics_selected)
 	tactics.weighed.connect(__on_tactics_weighed)
+	tactics.aimed.connect(__on_tactics_aimed)
 	host.place_overlay(tactics, func(new_state: GameShell.State) -> void: if new_state == GameShell.State.MENU: tactics.hide())
 
 
@@ -265,7 +266,8 @@ static func __parley_of(token: String) -> String:
 ## A new choice of tactics turns the camera as a new parley does, with the field beside the panel.
 func __open_tactics(decision: DecisionView.Tactics) -> void:
 	var is_new := tactics.token() != decision.token
-	tactics.show_choice(decision)
+	var view := __map3d()
+	tactics.show_choice(decision, view != null and view.is_loaded())
 	__fit_encounter()
 	if is_new:
 		__look_at_field(decision.place_pack, "map3d_tactics_camera_m", Vector2(tactics.aside(), 0))
@@ -286,6 +288,15 @@ func __on_tactics_weighed(weighed: Dictionary, pointed: Dictionary) -> void:
 	var view := __map3d()
 	if view != null:
 		view.weigh_tactics(weighed, pointed)
+
+
+func __on_tactics_aimed(foes: Array[String], chosen: String) -> void:
+	var view := __map3d()
+	if view == null:
+		return
+	if not view.foe_clicked.is_connected(tactics.pick_foe):
+		view.foe_clicked.connect(tactics.pick_foe)
+	view.aim_foes(foes, chosen)
 
 
 ## "To battle": an accepted answer closes the window and the clock runs on at the speed the player

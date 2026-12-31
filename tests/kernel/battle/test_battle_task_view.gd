@@ -6,9 +6,9 @@ const WarrantGiven := preload("res://tests/fixtures/warrant_given.gd")
 func _fixture() -> Dictionary:
 	var repo := SuiteData.repo()
 	var state := SuiteData.summoned(repo, SuiteData.campaign(repo, 944))
-	var codes := state.regiments.keys()
+	var codes := state.force.regiments.keys()
 	codes.sort()
-	var enemy := String(state.foes.keys()[0])
+	var enemy := String(state.force.foes.keys()[0])
 	var at := MapCoords.pack_to_metres(repo, Units.position_of(repo, state, Units.row(repo, String(codes[0]), state)))
 	Battle.take_off(state, Battle.ids(state))
 	state.battle.add_battle(Battle.from_dict({"id": 944, "att": {"units": [codes[0], codes[1]]}, "def": {"units": [enemy]}, "rounds": 0,

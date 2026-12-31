@@ -154,7 +154,7 @@ func test_the_scan_sees_the_data_named() -> void:
 
 
 ## The layers hold for what the subjects keep as for their rules (test_rule_subjects.gd): a rule or a record of the ground reads
-## its own subject's data and that of those before it, and no peer's; what a later one knows its caller hands in. Asked for through a
+## the ground's data and no peer's, one of `base` nobody's; what a later one knows its caller hands in. Asked for through a
 ## function of a later record it is read all the same (`HostMind.of(state, host)`), however many calls lie between.
 ## The state and what holds and saves it (Layers.STATE_TOO) are of no subject, and the bus wakes whoever listens.
 func test_nothing_reads_what_a_later_subject_keeps() -> void:
@@ -383,7 +383,7 @@ func test_the_seal_tells_of_a_write_past_the_methods() -> void:
 	var k := Kernel.new(SuiteData.repo())
 	k.post(&"start_campaign", [44])
 	k.step()
-	assert_gt(k.state.foes.size(), 0, "a host stands at its camp")
+	assert_gt(k.state.force.foes.size(), 0, "a host stands at its camp")
 	var foe: String = Sight._living_foes(k.data, k.state)[0]
 	k.post(&"fixture", [func(s: GameState) -> void: s.sight.scouted(foe)._sighted(1)])
 	k.step()

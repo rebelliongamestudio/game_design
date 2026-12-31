@@ -2,7 +2,7 @@ class_name ArmySystem
 extends RefCounted
 const Quality := preload("res://scripts/kernel/force/military_quality.gd")
 ## The player's regiments as more than a headcount: morale, wounded,
-## supplies and a hidden training value, stored in GameState.regiments,
+## supplies and a hidden training value, stored in ForceData.regiments,
 ## moved once a month by settle_month — but for the supplies, eaten a
 ## DAY at a time by ArmyStores.eat_day. Every number is a whole number
 ## and every rate is data (army/balance.csv army_*).
@@ -21,7 +21,7 @@ static func realms_in_play(data: DataRepository, state: GameState) -> Array[Stri
 	var there := {}
 	for k in state.land.realms_with_land():
 		there[k] = true
-	for code in state.foes:
+	for code in state.force.foes:
 		var unit: Unit = state.force.army_roster.get(code)
 		if unit != null:
 			there[unit.kingdom_code] = true
@@ -134,8 +134,8 @@ static func starting_state(repo: DataRepository, reg: Unit, state: GameState = n
 ## Seeds every regiment of the player's realm that has no state yet: a new campaign's, and one raised since.
 static func ensure(repo: DataRepository, state: GameState) -> void:
 	for reg: Unit in Units.regiments_of(repo, repo.resolve_realm("player_realm"), state):
-		if not state.regiments.has(reg.regiment_code):
-			state.regiments[reg.regiment_code] = starting_state(repo, reg, state)
+		if not state.force.regiments.has(reg.regiment_code):
+			state.force.put_regiment(reg.regiment_code, starting_state(repo, reg, state))
 
 
 ## Wounded who return to the ranks in a month: a share, at least one while
@@ -153,7 +153,7 @@ static func wound_recovery(repo: DataRepository, wounded: int) -> int:
 static func settle_month(repo: DataRepository, state: GameState, today := SupplyToday.new(), striking: Array[String] = []) -> Array[MenMove.OfCohort]:
 	var recovered := recover_month(repo, state, striking)
 	ensure(repo, state)
-	var codes := state.regiments.keys()
+	var codes := state.force.regiments.keys()
 	codes.sort()
 	for c in codes:
 		var code := String(c)
@@ -179,7 +179,7 @@ static func settle_month(repo: DataRepository, state: GameState, today := Supply
 ## crown left unpaid (owed_months > 0) army_morale_unpaid_mark
 ## (ECONOMY_SYSTEM.md §8).
 static func month_mark(repo: DataRepository, state: GameState, code: String, fed := false) -> int:
-	var entry: Regiment = state.regiments[code]
+	var entry: Regiment = state.force.regiments[code]
 	var use := ArmyStores.supply_use(repo, Units.row(repo, code, state), state)
 	var unpaid := int(repo.bal("army_morale_unpaid_mark")) if entry.house_service.owed_months > 0 else 0
 	return clampi(ArmyStores.morale_mark(repo, 1000 if fed else ArmyStores.supply_score(repo, entry.supplies, use),
@@ -346,7 +346,7 @@ static func live_regiments(repo: DataRepository, state: GameState, host_code: St
 ## news are messages.
 static func settle_hazards(repo: DataRepository, state: GameState) -> Array:
 	var news: Array = []
-	var codes: Array = state.regiments.keys()
+	var codes: Array = state.force.regiments.keys()
 	codes.sort()
 	for c in codes:
 		var code := String(c)

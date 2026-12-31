@@ -14,7 +14,7 @@ func __reign(treasury: float, owed: int) -> GameState:
 	var s := SuiteData.campaign(repo, 42)
 	TickEngine.new(repo).advance(s)
 	SuiteData.summoned(repo, s)
-	for code: String in s.regiments:
+	for code: String in s.force.regiments:
 		Regiment.edit_of(s, code).house_service.owed = owed
 	s.realm.treasury = treasury
 	return s
@@ -35,8 +35,8 @@ func __assert_foretold(s: GameState, asked: Array[int]) -> void:
 			return
 		report = out.report
 	var owed := 0
-	for code: String in s.regiments:
-		owed += (s.regiments[code] as Regiment).house_service.owed
+	for code: String in s.force.regiments:
+		owed += (s.force.regiments[code] as Regiment).house_service.owed
 	assert_eq(said.size(), asked.size())
 	for day in said:
 		assert_eq(said[day].brings["treasury"], roundi(report.purses["treasury"].gained()), "what it brings, asked on day %d" % day)
@@ -71,6 +71,14 @@ func test_asking_changes_nothing() -> void:
 	var before := JSON.stringify(s.to_dict())
 	MonthAhead.of(repo, s)
 	assert_eq(JSON.stringify(s.to_dict()), before)
+
+
+func test_the_forecast_leaves_the_markets_alone() -> void:
+	var s := __reign(800.0, 0)
+	var work := s.copy()
+	for piece: Callable in TickEngine.new(repo).purse_pieces(work):
+		piece.call()
+	assert_eq(work.market.fingerprints(), s.market.fingerprints())
 
 
 func test_a_treasury_with_gold_and_no_debts_is_not_short() -> void:

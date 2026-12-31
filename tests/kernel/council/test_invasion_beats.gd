@@ -137,10 +137,10 @@ func test_the_kings_ride_is_a_flag_of_the_story() -> void:
 		var rides := s.copy()
 		var events := TickEngine.new(repo).events
 		assert_not_null(events.open(scene, rides), scene)
-		var regiments := StateRecord.save_table(rides.regiments)
+		var regiments := StateRecord.save_table(rides.force.regiments)
 		assert_not_null(events.apply_choice("ride", rides), scene)
 		assert_has(rides.court.event_state.flags, "spears_rode", scene)
-		assert_eq(StateRecord.save_table(rides.regiments), regiments, scene)
+		assert_eq(StateRecord.save_table(rides.force.regiments), regiments, scene)
 
 
 ## --- when C0-29 comes -----------------------------------------------------------

@@ -56,7 +56,7 @@ func __men(codes: Array) -> int:
 
 
 func __rebels() -> Array:
-	return s.foes.keys().filter(func(code: String) -> bool: return s.foes[code].host == theirs)
+	return s.force.foes.keys().filter(func(code: String) -> bool: return s.force.foes[code].host == theirs)
 
 
 func __day() -> void:
@@ -122,14 +122,14 @@ func test_a_share_of_the_men_goes() -> void:
 	var codes := HouseMen.regiments_of(data, s, ASHVALE)
 	var all := __men(codes)
 	__rise([CORINA])
-	var went := codes.filter(func(code: String) -> bool: return s.foes.has(code))
+	var went := codes.filter(func(code: String) -> bool: return s.force.foes.has(code))
 	var biggest := codes.map(func(code: String) -> int: return ArmySystem.living_count(data, s, code)).max() as int
 	assert_almost_eq(__men(went), all * 7 / 10, biggest / 2 + 1)
 	assert_true(went.all(func(code: String) -> bool: return code in __rebels()), "all under the rebels' host")
 	for code: String in went:
 		assert_eq(Units.realm_of(data, code, s), theirs)
-		assert_eq(s.foes[code].house_service.house, ASHVALE, "it knows whose it is")
-		assert_eq(s.foes[code].order, ArmySystem.ORDER_STANDBY)
+		assert_eq(s.force.foes[code].house_service.house, ASHVALE, "it knows whose it is")
+		assert_eq(s.force.foes[code].order, ArmySystem.ORDER_STANDBY)
 	for code: String in codes:
 		if not code in went:
 			assert_true(HouseMen.is_kings(data, s, code), "who stays obeys the king: " + code)
@@ -160,9 +160,9 @@ func test_who_goes_first() -> void:
 	s.realm.peasant_contentment = 100.0   # 700 less 300
 	__rise([CORINA])
 	var home := codes.slice(2)
-	assert_true(home.any(func(code: String) -> bool: return s.foes.has(code)))
-	if codes.slice(0, 2).any(func(code: String) -> bool: return s.foes.has(code)):
-		assert_true(home.all(func(code: String) -> bool: return s.foes.has(code)), "all at home went before one that serves")
+	assert_true(home.any(func(code: String) -> bool: return s.force.foes.has(code)))
+	if codes.slice(0, 2).any(func(code: String) -> bool: return s.force.foes.has(code)):
+		assert_true(home.all(func(code: String) -> bool: return s.force.foes.has(code)), "all at home went before one that serves")
 
 
 ## Whoever asked who holds ground before they rose has the new sides after it, as a loaded game has.
@@ -189,8 +189,8 @@ func test_it_lets_go_of_what_bound_it_to_the_crown() -> void:
 	s.realm.peasant_contentment = 0.0
 	__rise([CORINA])
 	for code: String in codes:
-		assert_true(s.foes.has(code) and not s.regiments.has(code), code)
-		var entry := s.foes[code]
+		assert_true(s.force.foes.has(code) and not s.force.regiments.has(code), code)
+		var entry := s.force.foes[code]
 		assert_eq([entry.order_id, entry.follow_foe, entry.order, entry.camp_town], [-1, "", ArmySystem.ORDER_STANDBY, ""])
 		assert_null(entry.house_service.service)
 		assert_eq(entry.march.route_m, [])
@@ -219,7 +219,7 @@ func test_the_dukes_son_stays_when_the_king_has_him() -> void:
 func test_the_officers() -> void:
 	var codes := HouseMen.regiments_of(data, s, ASHVALE)
 	__rise([CORINA])
-	for code: String in codes.filter(func(c: String) -> bool: return s.foes.has(c)):
+	for code: String in codes.filter(func(c: String) -> bool: return s.force.foes.has(c)):
 		for id: String in UnitRoster.cohort_ids_of(s, code):
 			var place := s.force.military_cohorts[id]
 			if data.commissions.has(place.person_id) and data.commissions[place.person_id].story_cast and place.held() > 0:
@@ -236,7 +236,7 @@ func test_the_western_command_follows_nora() -> void:
 	var beyond: Array = west.filter(func(p: String) -> bool: return not p in __lands(HARROW))
 	assert_eq(beyond.size(), 1)
 	var raised := func(state: GameState) -> Array: return state.force.army_roster.keys().filter(func(code: String) -> bool:
-		return Units.province_of(data, code, state) == beyond[0] and state.foes.has(code) and state.foes[code].host == theirs)
+		return Units.province_of(data, code, state) == beyond[0] and state.force.foes.has(code) and state.force.foes[code].host == theirs)
 	for hers: bool in [false, true]:
 		s = SuiteData.campaign(data, 7)
 		if hers:
@@ -247,13 +247,13 @@ func test_the_western_command_follows_nora() -> void:
 
 
 func test_a_nora_without_the_west_brings_the_regiment_she_led() -> void:
-	var led: Array = s.regiments.keys().filter(func(code: String) -> bool: return UnitRoster.commander_of(s, code) == NORA)
+	var led: Array = s.force.regiments.keys().filter(func(code: String) -> bool: return UnitRoster.commander_of(s, code) == NORA)
 	assert_eq(led.size(), 1)
 	EventEffects.apply("faction_found:half_brother:conspiracy:70:%s" % CORINA, s, data)
 	EventEffects.apply("go_over:%s:half_brother:70:she rode to the duke" % NORA, s, data)
 	assert_true(Revolts._open(data, s, PARTY))
-	assert_eq(s.foes.has(led[0]), not HouseMen.is_pinned(data, s, led[0]))
-	var others := __rebels().filter(func(code: String) -> bool: return s.foes[code].house_service.house != ASHVALE)
+	assert_eq(s.force.foes.has(led[0]), not HouseMen.is_pinned(data, s, led[0]))
+	var others := __rebels().filter(func(code: String) -> bool: return s.force.foes[code].house_service.house != ASHVALE)
 	assert_true(others.all(func(code: String) -> bool: return code == led[0]))
 
 
@@ -289,7 +289,7 @@ func test_no_offer_when_the_war_is_over() -> void:
 func test_a_house_comes_home() -> void:
 	var lands := __lands(HARROW)
 	__rise()
-	var his := __rebels().filter(func(code: String) -> bool: return s.foes[code].house_service.house == HARROW)
+	var his := __rebels().filter(func(code: String) -> bool: return s.force.foes[code].house_service.house == HARROW)
 	assert_false(his.is_empty())
 	FactionSystem.leave(data, s, PARTY, EDGAR, "he had enough")
 	__day()
@@ -299,7 +299,7 @@ func test_a_house_comes_home() -> void:
 		assert_eq(s.land.realm_of(province), ours)
 		assert_eq(ChangeLog.last(s.country.territory_log, province).reason["key"], "territory.reason.came_home")
 	for code: String in his:
-		assert_true(s.regiments.has(code) and not s.foes.has(code), code)
+		assert_true(s.force.regiments.has(code) and not s.force.foes.has(code), code)
 		assert_eq(Units.realm_of(data, code, s), ours)
 		assert_eq(HouseMen.house_of(data, s, code), HARROW)
 	assert_true(FactionSystem.at_court(s, EDGAR))

@@ -77,7 +77,7 @@ func test_the_real_pack_anchors() -> void:
 	var s := SuiteData.campaign(repo, 42)
 	# the supply lines are the regiments' own now: the first land regiment
 	# runs one
-	var codes: Array = s.regiments.keys()
+	var codes: Array = s.force.regiments.keys()
 	codes.sort()
 	for c in codes:
 		if not Units.is_naval(repo, String(c)):

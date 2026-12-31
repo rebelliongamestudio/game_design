@@ -41,7 +41,7 @@ func test_every_listed_instance_stands_once_in_its_cluster() -> void:
 	assert_eq(stars.size(), g.stars.size(), "no star twice")
 	for cid: String in s.people.characters:
 		assert_eq(stars["character:" + cid].cluster, "court")
-	for code: String in s.regiments:
+	for code: String in s.force.regiments:
 		if stars.has("regiment:" + code):
 			assert_eq(stars["regiment:" + code].cluster, "war")
 	assert_true(stars.has("type:gold") and stars.has("type:civil_goods"), "the pools stand as one star each")
@@ -127,7 +127,7 @@ func test_every_link_a_star_reads_of_itself_is_in_the_galaxy() -> void:
 		ids[l.id] = true
 	var stars := _stars(g)
 	var read := 0
-	for id: String in ["regiment:" + String(s.regiments.keys()[0]), "character:you",
+	for id: String in ["regiment:" + String(s.force.regiments.keys()[0]), "character:you",
 			"province:" + MapManors.home_province(data, s)]:
 		for r in data.ledger_links:
 			if r.status != "live" or not LedgerType.id_of(id) in [r.from_type, r.to_type]:
@@ -232,7 +232,7 @@ func test_the_read_memos_give_what_the_readers_give() -> void:
 	for r in data.ledger_links:
 		truth[r.link_id] = Ledger.governor(data, s, r)
 	var subj_a := MapTarget.province(MapManors.home_province(data, s))
-	var subj_b := MapTarget.regiment(String(s.regiments.keys()[0]))
+	var subj_b := MapTarget.regiment(String(s.force.regiments.keys()[0]))
 	var lvl_a := Intel.level(data, s, subj_a)
 	var lvl_b := Intel.level(data, s, subj_b)
 	var fact_a := Intel.fact(data, s, subj_a, "people", 1234)
@@ -321,7 +321,7 @@ func test_character_graph_memos_match_scans_and_expire_between_reads() -> void:
 
 func test_garrison_memo_matches_scan_and_expires_between_reads() -> void:
 	var ids: Array = ["regiment:missing", "town:missing"]
-	for code: String in s.regiments:
+	for code: String in s.force.regiments:
 		ids.append("regiment:" + code)
 	for town: String in s.land.seated:
 		ids.append("town:" + town)
@@ -334,6 +334,6 @@ func test_garrison_memo_matches_scan_and_expires_between_reads() -> void:
 	LedgerResolvers.end_memo()
 	SuiteData.no_seats(s)
 	LedgerResolvers.begin_memo()
-	for code: String in s.regiments:
+	for code: String in s.force.regiments:
 		assert_eq(LedgerFlows.garrisons(data, s, "regiment:" + code), [], "the next read sees emptied town seats")
 	LedgerResolvers.end_memo()

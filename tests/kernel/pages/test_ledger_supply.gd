@@ -20,7 +20,7 @@ func before_each() -> void:
 	s.realm.lord_civil = 100.0
 	# the supply lines are the regiments' own: the first land regiment
 	# runs one
-	var codes: Array = s.regiments.keys()
+	var codes: Array = s.force.regiments.keys()
 	codes.sort()
 	for c in codes:
 		if not Units.is_naval(data, String(c)):
@@ -84,9 +84,9 @@ func test_a_garrison_stands_in_its_town() -> void:
 	# the seat is emptied for it: the holder that stood on the town's point leaves it (a seat
 	# is taken only while no unit stands within clearance of the point)
 	var holder := ArmySeats.seat_of(data, s, town)
-	if holder != "" and holder != code and s.regiments.has(holder):
-		Regiment.edit_of(s, holder).x_m = int(s.regiments[holder].x_m) + 40000
-		Regiment.edit_of(s, holder).dest_x_m = int(s.regiments[holder].x_m)
+	if holder != "" and holder != code and s.force.regiments.has(holder):
+		Regiment.edit_of(s, holder).x_m = int(s.force.regiments[holder].x_m) + 40000
+		Regiment.edit_of(s, holder).dest_x_m = int(s.force.regiments[holder].x_m)
 	s.land.seat_unit(town, "")
 	var m := MapCoords.pack_to_metres(data, at)
 	Regiment.edit_of(s, code).x_m = m.x
@@ -102,7 +102,7 @@ func test_a_workshop_takes_its_rate_orders() -> void:
 	assert_eq(cold.params_on("workshop:%d" % cell), {"cell": cell, "rate": 0})
 
 func test_the_hungry_host_loop_runs_when_the_ranks_go_hungry() -> void:
-	for c in s.regiments.keys():
+	for c in s.force.regiments.keys():
 		Regiment.edit_of(s, c).supplies = 0
 	var running := false
 	for lp in Ledger.galaxy(data, s, {}).loops:

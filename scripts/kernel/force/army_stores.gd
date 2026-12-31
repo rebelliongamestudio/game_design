@@ -50,7 +50,7 @@ static func day_bite(use: int, day: int) -> int:
 ## the month's use where it stands now.
 static func eat_day(repo: DataRepository, state: GameState, today := SupplyToday.new()) -> void:
 	ArmySystem.ensure(repo, state)
-	var codes := state.regiments.keys()
+	var codes := state.force.regiments.keys()
 	codes.sort()
 	for c in codes:
 		var code := String(c)
@@ -116,7 +116,7 @@ static func stores_permille(_repo: DataRepository, supplies: int, use_per_month:
 ## army_morale_hungry_day, at none army_morale_starving_day instead. One that was
 ## brought its whole ration (`today`) has eaten its fill, whatever it holds in reserve.
 static func hunger_day(repo: DataRepository, state: GameState, today := SupplyToday.new()) -> void:
-	var codes := state.regiments.keys()
+	var codes := state.force.regiments.keys()
 	codes.sort()
 	for c in codes:
 		var code := String(c)
@@ -128,7 +128,7 @@ static func hunger_day(repo: DataRepository, state: GameState, today := SupplyTo
 			continue   # it eats nothing: it never starves
 		if today.brought_ration(state, code):
 			continue
-		var loss := hunger_loss(repo, state.regiments[code].supplies, use)
+		var loss := hunger_loss(repo, state.force.regiments[code].supplies, use)
 		if loss > 0:
 			var entry := Regiment.edit_of(state, code)
 			entry.morale = maxi(0, entry.morale - loss)
@@ -185,11 +185,11 @@ static func supply_score(repo: DataRepository, supplies: int, use_per_month: int
 ## host_hungry; the line hunger_day starts taking morale at).
 static func any_hungry(repo: DataRepository, state: GameState) -> bool:
 	var low := int(repo.bal("army_supply_low_days"))
-	for code: String in state.regiments:
+	for code: String in state.force.regiments:
 		var reg := Units.row(repo, code, state)
 		if reg == null or reg.is_naval:
 			continue
-		if days_in_hand(state.regiments[code].supplies, supply_use(repo, reg, state)) < low:
+		if days_in_hand(state.force.regiments[code].supplies, supply_use(repo, reg, state)) < low:
 			return true
 	return false
 
@@ -199,7 +199,7 @@ static func least_days(repo: DataRepository, state: GameState, host_code: String
 	var least := -1
 	for c: String in ArmySystem.live_regiments(repo, state, host_code):
 		var use := supply_use(repo, Units.row(repo, c, state), state)
-		var supplies: int = state.foes[c].supplies
+		var supplies: int = state.force.foes[c].supplies
 		if after_meal:
 			supplies = maxi(0, supplies - day_bite(use, state.day))
 		var days := days_in_hand(supplies, use)
@@ -212,6 +212,6 @@ static func mean_morale(repo: DataRepository, state: GameState, host_code: Strin
 	var live := ArmySystem.live_regiments(repo, state, host_code)
 	var sum := 0
 	for c: String in live:
-		sum += state.foes[c].morale
+		sum += state.force.foes[c].morale
 	@warning_ignore("integer_division")  # whole points
 	return sum / maxi(1, live.size())

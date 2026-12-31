@@ -291,7 +291,7 @@ func __take_prisoner(who: String) -> String:
 	var raiders := data.resolve_realm("raider_realm")
 	var foe: String = s.force.army_roster.keys().filter(func(c: String) -> bool:
 		return ArmySystem.realm_of(data, c, s) == raiders and MilitaryRoster.fit(s, c) > 100)[0]
-	s.foes[foe] = ArmySystem.starting_state(data, s.force.army_roster[foe], s)
+	s.force.put_foe(foe, ArmySystem.starting_state(data, s.force.army_roster[foe], s))
 	var place := (s.force.military_rosters[__command_of(who)] as UnitRoster).commander_cohort_id
 	var taken := BattleCaptives._take(data, s, PrisonerSystem.Capture.new("taken", 900001, {foe: 1},
 		[MenMove.OfCohort.new(place, "fit", "captured_current", 1)], "taken", {who: foe}))

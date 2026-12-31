@@ -288,7 +288,7 @@ static func fed_by(repo: DataRepository, state: GameState, town: String) -> Arra
 	for code in SupplyLines.drawing_on(state, town):
 		var line := SupplyLines.line(state, code)
 		if line.state == SupplyLines.FLOWING and line.pending == null \
-				and state.regiments.has(code) and HouseMen.is_kings(repo, state, code):
+				and state.force.regiments.has(code) and HouseMen.is_kings(repo, state, code):
 			out.append(code)
 	return out
 
@@ -296,7 +296,7 @@ static func fed_by(repo: DataRepository, state: GameState, town: String) -> Arra
 ## Whether a supply order can help `code`: a regiment of the king's with men in the field whose line is broken or
 ## that has none, with no order for one on its way.
 static func is_unfed(repo: DataRepository, state: GameState, code: String) -> bool:
-	if not state.regiments.has(code) or Units.is_naval(repo, code, state) or not HouseMen.is_kings(repo, state, code) \
+	if not state.force.regiments.has(code) or Units.is_naval(repo, code, state) or not HouseMen.is_kings(repo, state, code) \
 			or ArmySystem.fit_count(repo, state, code) <= 0 or SupplyLines.home_town(repo, state, code) != "":
 		return false
 	var line := SupplyLines.line(state, code)

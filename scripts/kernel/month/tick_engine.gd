@@ -267,7 +267,7 @@ func _resolve_phase(state: GameState, phase: String, in_parts := false) -> Progr
 			BattleTaskSystem.track_day(data, state)
 			ArmyTasks.step_day(data, state)
 			var columns: Dictionary[String, DayColumn] = {}
-			for table: Dictionary in [state.regiments, state.foes]:
+			for table: Dictionary in [state.force.regiments, state.force.foes]:
 				var codes: Array = table.keys()
 				codes.sort()
 				for code_value: Variant in codes:
@@ -625,6 +625,9 @@ func __month_pieces(state: GameState) -> Array[Callable]:
 		# the same goods into the towns that hold them: the metrics just raised are the towns' sums
 		func() -> void: TownStores.deposit_month(data, state, SiegeBlockade.open_shares(data, state)),
 		func() -> void: __month_costs(state, last_month_report),
+		# the provinces' markets, before the industry (__month_goods): they take the rent the month paid, and the
+		# buildings' inputs set which stand idle, which moves it. They move no purse, so purse_pieces has no such piece.
+		func() -> void: ProvinceMarkets.settle_month(data, state, __besieged_seats(state)),
 		func() -> void: __month_goods(state, last_month_report),
 	]
 	for share in WEALTH_SHARES:
@@ -685,6 +688,16 @@ func __month_goods(state: GameState, r: TickReport) -> void:
 	for line in MarketSystem.settle_month(data, state):
 		_apply(r, state, line.metric, line.delta, line.reason)
 	GoodsFactor.settle_month(data, state)
+
+
+## The seats of the realm's provinces that are under siege, by either side: no goods go to or from them.
+func __besieged_seats(state: GameState) -> Array[String]:
+	var out: Array[String] = []
+	for code: String in state.land.provinces_of(data.resolve_realm("player_realm")):
+		var seat := state.land.seat_of(code)
+		if seat != "" and TownPasses.is_besieged(data, state, seat):
+			out.append(seat)
+	return out
 
 
 func __month_towns(state: GameState) -> void:

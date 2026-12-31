@@ -50,7 +50,7 @@ func _law(c: String, law: String, value: String) -> void:
 
 
 func _forage(c: String) -> String:
-	return state.regiments[c].provisions.forage
+	return state.force.regiments[c].provisions.forage
 
 
 func _types(events: Array) -> Array:
@@ -238,8 +238,8 @@ func _pair() -> String:
 	var all := H.land_units(repo, state)
 	assert_gte(all.size(), 2)
 	var other := String(all[1])
-	Regiment.edit_of(state, other).x_m = state.regiments[code].x_m
-	Regiment.edit_of(state, other).y_m = state.regiments[code].y_m
+	Regiment.edit_of(state, other).x_m = state.force.regiments[code].x_m
+	Regiment.edit_of(state, other).y_m = state.force.regiments[code].y_m
 	_put(other, 20, 50, 50)
 	return other
 

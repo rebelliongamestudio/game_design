@@ -25,7 +25,7 @@ func before_each() -> void:
 ## Every regiment of the crown's stands at another town.
 func __empty_the_capital() -> void:
 	var away: String = TownStores.realm_towns(data, s).filter(func(town: String) -> bool: return town != capital)[0]
-	for code: String in s.regiments.keys():
+	for code: String in s.force.regiments.keys():
 		Play.place(data, s, code, Play.town_m(data, away), ArmySystem.ORDER_STANDBY)
 	assert_eq(SiegeSystem.garrison_fit(data, s, capital), 0)
 

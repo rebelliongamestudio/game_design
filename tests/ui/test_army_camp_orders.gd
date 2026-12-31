@@ -14,7 +14,7 @@ func before_each() -> void:
 	var data := session.kernel.data
 	session.fixture(func(s: GameState) -> void:
 		s.realm.treasury = 5000
-		s.foes.clear())
+		s.force.foes.clear())
 	_code = ArmyTraining.under_orders(data, session.kernel.state)[0]
 	__put(false)
 	_menu = ArmyOrderMenu.new()
@@ -58,7 +58,7 @@ func __encamp() -> void:
 		var camp := Regiment.edit_of(s, _code).camp_part()
 		camp.phase = CampSystem.CAMPED
 		camp.build_progress = CampSystem.WHOLE
-		camp.site = Regiment.Site.new(s.regiments[_code].at()))
+		camp.site = Regiment.Site.new(s.force.regiments[_code].at()))
 
 
 func __open() -> void:
@@ -92,9 +92,9 @@ func test_a_regiment_in_the_field_is_offered_a_camp() -> void:
 func test_a_regiment_in_camp_trains_and_takes_it_down() -> void:
 	__encamp()
 	__open()
-	var before: int = session.kernel.state.regiments[_code].training
+	var before: int = session.kernel.state.force.regiments[_code].training
 	await __press(0, "order.army.train.label")
-	assert_eq(session.kernel.state.regiments[_code].training, before + int(session.kernel.data.bal("drill_training")))
+	assert_eq(session.kernel.state.force.regiments[_code].training, before + int(session.kernel.data.bal("drill_training")))
 	__open()
 	assert_true(_menu.is_item_disabled(_menu.get_item_index(ArmyOrderMenu.ROW_BASE)), "it waits before it drills again")
 	await __press(1, "order.army.camp_strike.label")

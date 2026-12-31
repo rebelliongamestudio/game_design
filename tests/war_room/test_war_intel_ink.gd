@@ -24,7 +24,7 @@ func _letters() -> LetterAnswers:
 
 
 func test_supply_lines_are_not_inked_into_the_intel() -> void:
-	for c in state.regiments.keys():
+	for c in state.force.regiments.keys():
 		if not Units.is_naval(repo, String(c)):
 			state.march.set_line(c, SupplyLines._new_record(TownStores.realm_towns(repo, state)[0], 1000, 1))
 			state.march.line_to_write(c).state = SupplyLines.FLOWING
@@ -83,7 +83,7 @@ func test_a_spy_ring_names_its_source() -> void:
 
 
 func test_a_known_hazard_is_hatched_and_named_and_an_unknown_is_not() -> void:
-	var codes: Array = state.regiments.keys()
+	var codes: Array = state.force.regiments.keys()
 	codes.sort()
 	var home := Units.position_of(repo, state, Units.row(repo, String(codes[0])))
 	var s: Dictionary = WarSheets.series(repo)[WarSheets.sheet_of(repo, home)]
@@ -107,7 +107,7 @@ func test_a_known_hazard_is_hatched_and_named_and_an_unknown_is_not() -> void:
 
 
 func test_a_hazards_name_sits_inside_one_of_its_cells_and_on_the_sheet() -> void:
-	var codes: Array = state.regiments.keys()
+	var codes: Array = state.force.regiments.keys()
 	codes.sort()
 	var home := Units.position_of(repo, state, Units.row(repo, String(codes[0])))
 	var s: Dictionary = WarSheets.series(repo)[WarSheets.sheet_of(repo, home)]

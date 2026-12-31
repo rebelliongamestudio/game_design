@@ -225,7 +225,7 @@ func test_shipped_roster_reaches_tier_one_in_a_year() -> void:
 	# The invasion is not this test's: an empty town's militia fights the hosts in
 	# the first months, and its battle waits for the player's acknowledgement.
 	SuiteData.clear_hosts(s)
-	s.foes.clear()
+	s.force.foes.clear()
 	var eng := TickEngine.new(repo)
 	for i in 12:
 		eng.advance(s)

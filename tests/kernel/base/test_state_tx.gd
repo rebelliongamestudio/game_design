@@ -52,7 +52,7 @@ func test_a_copy_is_independent_of_its_original() -> void:
 	var before := SaveLoad.state_hash(s)
 	var c := s.copy()
 	c.realm.treasury = c.realm.treasury + 1.0
-	var code := String(c.regiments.keys()[0])
+	var code := String(c.force.regiments.keys()[0])
 	Regiment.edit_of(c, code).morale = 1
 	Character.edit_of(c, c.people.characters.keys()[0]).change_opinion(5, "test", c.tick)
 	Battle.edit_of(c, c.battle.battles[0].id).rounds = 99

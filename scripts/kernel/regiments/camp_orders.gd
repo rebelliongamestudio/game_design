@@ -22,7 +22,7 @@ static func pitch_refusal(repo: DataRepository, state: GameState, code: String) 
 
 ## Why the regiment `code` cannot strike its camp; Msg.ok() when it can.
 static func strike_refusal(state: GameState, code: String) -> Dictionary:
-	var entry: Regiment = state.regiments.get(code)
+	var entry: Regiment = state.force.regiments.get(code)
 	if entry != null and CampSystem.is_packing(entry):
 		return Msg.make("order.refused.camp_coming_down", {"regiment": code})
 	if entry == null or not (CampSystem.is_building(entry) or CampSystem.lives_in(entry)):
@@ -33,7 +33,7 @@ static func strike_refusal(state: GameState, code: String) -> Dictionary:
 ## The order to make a camp has reached `code`: it halts, and begins. Msg.ok(), or why it cannot.
 ## `today_is_over` as in CampSystem.pitch.
 static func pitch(repo: DataRepository, state: GameState, code: String, today_is_over: bool) -> Dictionary:
-	if not state.regiments.has(code):
+	if not state.force.regiments.has(code):
 		return Msg.make("order.refused.no_regiment", {"code": code})
 	var why := pitch_refusal(repo, state, code)
 	if not Msg.is_ok(why):

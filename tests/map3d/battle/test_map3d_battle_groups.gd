@@ -36,8 +36,8 @@ func test_a_unit_stands_in_four_files_by_three_ranks_and_thins_from_the_back() -
 	var repo := SuiteData.open_country(SuiteData.repo())
 	LookTables.numbers["map3d_battle_walk_s"] = 0.0  # the places themselves, not the walk to them
 	var state := Scenario.contact(repo, 10)
-	var foe := String(state.foes.keys()[0])
-	Personnel.replace(repo, state, foe, 950)
+	var foe := String(state.force.foes.keys()[0])
+	Personnel.replace(repo, state, foe, 1150)
 	assert_false(BattleContacts.discover_contacts(repo, state).is_empty(), "real contact starts the battle")
 	var battle := Battle.of(state, foe)
 	assert_true((battle.ground.cells as Dictionary).has(foe), "the unit holds a cell")
@@ -49,22 +49,22 @@ func test_a_unit_stands_in_four_files_by_three_ranks_and_thins_from_the_back() -
 	var sampled := Map3DBattleGroups.sample(ctx, ctx.game, foe)
 	var rows := sampled.groups
 	var at := Units.at_m(repo, state, foe)
-	assert_eq(rows.size(), 10, "a figure for each hundred men")
+	assert_eq(rows.size(), 12, "a figure for each hundred men")
 	var men := 0
 	for slot: int in rows.size():
 		men += rows[slot].count
 		assert_eq(rows[slot].count, 100, "slot %d stands for its hundred" % slot)
 		assert_eq(rows[slot].role, "front" if slot < 4 else "reserve")
 		assert_eq(Vector2i(rows[slot].x_m, rows[slot].y_m), at, "the kernel's one point")
-	assert_eq(men, 1000, "the figures stand for the men the crown reckons he has")
+	assert_eq(men, 1200, "the figures stand for the men the crown reckons he has")
 	var piece := Map3DBattleGroups.build(repo, UnitSign.of(repo, reg), sampled)
 	add_child_autofree(piece.build.node)
 	Map3DBattleGroups.place(ctx, ctx.cam, piece, Vector2.ZERO, false)
-	assert_eq(piece.build.figures, 10)
-	assert_eq(Map3DBattleGroups.evidence(piece).size(), 10, "one model a figure")
+	assert_eq(piece.build.figures, 12)
+	assert_eq(Map3DBattleGroups.evidence(piece).size(), 12, "one model a figure")
 	var spots := _spots(piece)
 	var pitch := piece.battle.shape.pitch
-	for slot in 10:
+	for slot in 12:
 		var ahead: Vector2 = spots[slot % 4]
 		@warning_ignore("integer_division")
 		assert_almost_eq(spots[slot], ahead - Vector2(0, slot / 4 * pitch.y), Vector2(0.01, 0.01), "slot %d stands behind its file's front man" % slot)
@@ -74,14 +74,14 @@ func test_a_unit_stands_in_four_files_by_three_ranks_and_thins_from_the_back() -
 		assert_almost_eq(files[i + 1] - files[i], pitch.x, 0.01, "the files stand a pitch apart")
 	assert_eq(SaveLoad.state_hash(state), frozen, "drawing leaves the kernel's state as it was")
 	# the dead leave the block from its back; those left keep their places
-	assert_true(Personnel.move(repo, state, foe, "fit", "dead", 160).is_ok())
+	assert_true(Personnel.move(repo, state, foe, "fit", "dead", 210).is_ok())
 	frozen = SaveLoad.state_hash(state)
 	var after := Map3DBattleGroups.sample(ctx, ctx.game, foe)
-	assert_eq(after.groups.size(), 8, "790 men left: he is reckoned at three quarters")
+	assert_eq(after.groups.size(), 9, "940 men left: he is reckoned at three quarters")
 	Map3DBattleGroups.sync(repo, UnitSign.of(repo, reg), piece, after)
-	assert_eq(piece.build.figures, 8)
+	assert_eq(piece.build.figures, 9)
 	Map3DBattleGroups.place(ctx, ctx.cam, piece, Vector2.ZERO, false)
-	assert_eq(_spots(piece), spots.slice(0, 8), "a figure lost moves no place")
+	assert_eq(_spots(piece), spots.slice(0, 9), "a figure lost moves no place")
 	assert_eq(SaveLoad.state_hash(state), frozen, "nor does a loss drawn change it")
 
 
@@ -89,7 +89,7 @@ func test_a_unit_stands_in_four_files_by_three_ranks_and_thins_from_the_back() -
 func test_men_lost_in_a_battle_are_a_loss_to_the_view() -> void:
 	var repo := SuiteData.repo()
 	var state := SuiteData.campaign(repo, 7)
-	var code := String(state.regiments.keys()[0])
+	var code := String(state.force.regiments.keys()[0])
 	Personnel.replace(repo, state, code, 950)
 	Battle.take_off(state, Battle.ids(state))
 	state.battle.add_battle(_battle_of(state, code, Vector2i(200, 300)))
@@ -108,12 +108,12 @@ func test_real_encounter_retains_ordinary_figure_size_and_returns_to_it() -> voi
 	# Scale continuity uses real installed figures on an explicitly open field.
 	var repo := SuiteData.open_country(SuiteData.repo())
 	var state := Scenario.contact(repo, 10)
-	var foe := String(state.foes.keys()[0])
+	var foe := String(state.force.foes.keys()[0])
 	Regiment.edit_of(state, foe).order = ArmySystem.ORDER_GARRISON
 	var own := ""
-	for code: String in state.regiments:
-		if Vector2(state.regiments[code].x_m, state.regiments[code].y_m).distance_to(
-				Vector2(state.foes[foe].x_m, state.foes[foe].y_m)) < 2000:
+	for code: String in state.force.regiments:
+		if Vector2(state.force.regiments[code].x_m, state.force.regiments[code].y_m).distance_to(
+				Vector2(state.force.foes[foe].x_m, state.force.foes[foe].y_m)) < 2000:
 			own = code
 			break
 	assert_ne(own, "")
@@ -184,7 +184,7 @@ func test_every_battle_arm_uses_its_ordinary_reference_scale() -> void:
 func test_only_a_unit_in_a_battle_has_rows() -> void:
 	var repo := SuiteData.repo()
 	var state := SuiteData.campaign(repo, 7)
-	var code := String(state.regiments.keys()[0])
+	var code := String(state.force.regiments.keys()[0])
 	var ctx := Map3DContext.new(repo, {"pack_origin": [0, 0], "m_per_px": 2.0})
 	ctx.game.state_fn = func() -> GameState: return state
 	Battle.take_off(state, Battle.ids(state))
@@ -248,7 +248,7 @@ func test_hand_computed_world_points_and_facing() -> void:
 func test_a_unit_stands_as_a_figure_for_each_hundred_of_its_men() -> void:
 	var repo := SuiteData.repo()
 	var state := SuiteData.campaign(repo, 7)
-	var code := String(state.regiments.keys()[0])
+	var code := String(state.force.regiments.keys()[0])
 	var ctx := Map3DContext.new(repo, {"pack_origin": [0, 0], "m_per_px": 2.0})
 	ctx.game.state_fn = func() -> GameState: return state
 	var men := [0, 1, 100, 101, 900, 1000]
@@ -278,7 +278,7 @@ func test_a_unit_stands_as_a_figure_for_each_hundred_of_its_men() -> void:
 func test_a_unit_moved_or_turned_on_the_same_day_is_drawn_anew() -> void:
 	var repo := SuiteData.repo()
 	var state := SuiteData.campaign(repo, 7)
-	var code := String(state.regiments.keys()[0])
+	var code := String(state.force.regiments.keys()[0])
 	var battle := _battle_of(state, code, Vector2i(200, 300), 90)
 	Battle.take_off(state, Battle.ids(state))
 	state.battle.add_battle(battle)
@@ -303,8 +303,8 @@ func test_a_unit_moved_or_turned_on_the_same_day_is_drawn_anew() -> void:
 func test_only_units_in_sight_expose_rows() -> void:
 	var repo := SuiteData.repo()
 	var state := SuiteData.campaign(repo, 7)
-	var own := String(state.regiments.keys()[0])
-	var foe := String(state.foes.keys()[0])
+	var own := String(state.force.regiments.keys()[0])
+	var foe := String(state.force.foes.keys()[0])
 	var battle := _battle_of(state, own, Vector2i(200, 300))
 	Regiment.edit_of(state, foe).x_m = -1000000
 	Regiment.edit_of(state, foe).y_m = -1000000
@@ -329,7 +329,7 @@ func test_only_units_in_sight_expose_rows() -> void:
 func test_reload_and_casualty_remove_stale_nodes() -> void:
 	var repo := SuiteData.repo()
 	var state := SuiteData.campaign(repo, 7)
-	var code := String(state.regiments.keys()[0])
+	var code := String(state.force.regiments.keys()[0])
 	Personnel.replace(repo, state, code, 201)
 	Battle.take_off(state, Battle.ids(state))
 	state.battle.add_battle(_battle_of(state, code, Vector2i(200, 300)))
@@ -363,7 +363,7 @@ func test_reload_and_casualty_remove_stale_nodes() -> void:
 func test_group_mode_preserves_unit_seams() -> void:
 	var repo := SuiteData.repo()
 	var state := SuiteData.campaign(repo, 7)
-	var code := String(state.regiments.keys()[0])
+	var code := String(state.force.regiments.keys()[0])
 	Personnel.replace(repo, state, code, 101)
 	Battle.take_off(state, Battle.ids(state))
 	state.battle.add_battle(_battle_of(state, code, Vector2i.ZERO, 90))
@@ -494,7 +494,7 @@ func test_evidence_bounds_enclose_actual_rotated_model() -> void:
 func test_stale_nodes_cannot_export_hidden_live_groups() -> void:
 	var repo := SuiteData.repo()
 	var state := SuiteData.campaign(repo, 7)
-	var foe := String(state.foes.keys()[0])
+	var foe := String(state.force.foes.keys()[0])
 	Personnel.replace(repo, state, foe, 1)
 	Battle.take_off(state, Battle.ids(state))
 	state.battle.add_battle(_battle_of(state, foe, Vector2i(-1000000, -1000000), 90))
@@ -543,7 +543,7 @@ func test_signal_resizes_when_physical_model_scale_changes() -> void:
 func test_ghost_nodes_keep_last_known_geometry_after_hidden_mutation() -> void:
 	var repo := SuiteData.repo()
 	var state := SuiteData.campaign(repo, 7)
-	var foe := String(state.foes.keys()[0])
+	var foe := String(state.force.foes.keys()[0])
 	Regiment.edit_of(state, foe).x_m = -1000000
 	Regiment.edit_of(state, foe).y_m = -1000000
 	Sighting._record(state, foe, Sighting.from_dict({"kind": Sighting.KIND_UNIT, "code": foe, "x_m": 200, "y_m": 300,
@@ -646,7 +646,7 @@ func test_nonbattle_fit_count_and_same_day_recovery_rebuild() -> void:
 func test_zero_fit_has_no_model_hit_box_and_fleet_keeps_counter_path() -> void:
 	var repo := SuiteData.repo()
 	var state := SuiteData.campaign(repo, 7)
-	var code := String(state.regiments.keys()[0])
+	var code := String(state.force.regiments.keys()[0])
 	var ctx := Map3DContext.new(repo, {"pack_origin": [0, 0], "m_per_px": 2.0})
 	ctx.game.state_fn = func() -> GameState: return state
 	var layer := Map3DLayerUnits.new()

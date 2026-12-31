@@ -13,9 +13,9 @@ const FIGURE := "army_quality"
 ## militia is not among them: it takes no order.
 static func under_orders(repo: DataRepository, state: GameState) -> Array[String]:
 	var out: Array[String] = []
-	for code: String in state.regiments:
+	for code: String in state.force.regiments:
 		if not Units.is_naval(repo, code, state) and not ServiceTerms.of(repo, state, code).stays_in_its_town() \
-				and not (state.regiments[code] as Regiment).tie.captured and HouseMen.is_kings(repo, state, code) \
+				and not (state.force.regiments[code] as Regiment).tie.captured and HouseMen.is_kings(repo, state, code) \
 				and ArmySystem.living_count(repo, state, code) > 0:
 			out.append(code)
 	out.sort()
@@ -33,7 +33,7 @@ static func quality(repo: DataRepository, state: GameState) -> float:
 static func pupils(repo: DataRepository, state: GameState) -> Array[String]:
 	var most := int(repo.bal("drill_training_most"))
 	return under_orders(repo, state).filter(func(code: String) -> bool:
-		return (state.regiments[code] as Regiment).training < most and not HouseLevies.engaged(repo, state, code))
+		return (state.force.regiments[code] as Regiment).training < most and not HouseLevies.engaged(repo, state, code))
 
 
 ## What a drill costs today, in whole gold: drill_gold_per_1000 for the men who drill, rounded up to
@@ -71,21 +71,33 @@ static func __drill(repo: DataRepository, state: GameState, codes: Array[String]
 ## army_camp_training_days full days in it, up to drill_training_most.
 static func camp_day(repo: DataRepository, state: GameState) -> void:
 	var needs := maxi(1, int(repo.bal("army_camp_training_days")))
-	for table: Dictionary in [state.regiments, state.foes]:
+	for table: Dictionary in [state.force.regiments, state.force.foes]:
 		for code: String in table:
 			var seen: Regiment = table[code]
 			if not CampSystem.lives_in(seen) or seen.camp_state.idle_days < needs:
 				continue
-			var entry := Regiment.edit_of(state, code)
-			entry.camp_state.idle_days = 0
-			if entry.training < int(repo.bal("drill_training_most")):
-				entry.training += 1
+			CampSystem.count_days_anew(state, code)
+			if seen.training < int(repo.bal("drill_training_most")):
+				Regiment.edit_of(state, code).training += 1
 
 
 ## An answer of the king's that trains his men or lets them go slack: every regiment under his orders
 ## moves by `points`. None falls under forage_training_floor by it.
 static func shift(repo: DataRepository, state: GameState, points: int, why: Variant) -> Change.OfMetric:
 	return __move(repo, state, under_orders(repo, state), points, 100, why)
+
+
+## The men of `code` learn `points` by what they came through; what they gained, for nobody knows more than 100.
+static func learn(state: GameState, code: String, points: int) -> int:
+	var entry := Regiment.edit_of(state, code)
+	var before := entry.training
+	entry.training = clampi(before + points, 0, 100)
+	return entry.training - before
+
+
+## The training of `code` is `to` from now on (DEV MODE).
+static func set_to(state: GameState, code: String, to: int) -> void:
+	Regiment.edit_of(state, code).training = to
 
 
 ## The month's wear: every army_training_wear_months months (0: never) each regiment of the realm, a
@@ -95,8 +107,8 @@ static func wear_month(repo: DataRepository, state: GameState, why: Variant) -> 
 	var led := under_orders(repo, state)
 	var before := __mean(repo, state, led)
 	if every > 0 and state.tick % every == 0:
-		for code: String in state.regiments:
-			if (state.regiments[code] as Regiment).training > __began(repo, state, code):
+		for code: String in state.force.regiments:
+			if (state.force.regiments[code] as Regiment).training > __began(repo, state, code):
 				Regiment.edit_of(state, code).training -= 1
 	return __change(before, __mean(repo, state, led), why)
 
@@ -108,7 +120,7 @@ static func untended_month(repo: DataRepository, state: GameState, share: float,
 	var led := under_orders(repo, state)
 	var before := __mean(repo, state, led)
 	for code in led:
-		var now := (state.regiments[code] as Regiment).training
+		var now := (state.force.regiments[code] as Regiment).training
 		var left := maxi(now - roundi(float(now) * share / 100.0), __began(repo, state, code))
 		if left < now:
 			Regiment.edit_of(state, code).training = left
@@ -125,7 +137,7 @@ static func __move(repo: DataRepository, state: GameState, codes: Array[String],
 	var before := __mean(repo, state, led)
 	var least := int(repo.bal("forage_training_floor"))
 	for code in codes:
-		var now := (state.regiments[code] as Regiment).training
+		var now := (state.force.regiments[code] as Regiment).training
 		Regiment.edit_of(state, code).training = maxi(now, mini(now + points, most)) if points > 0 \
 			else mini(now, maxi(now + points, least))
 	return __change(before, __mean(repo, state, led), why)
@@ -142,7 +154,7 @@ static func __mean(repo: DataRepository, state: GameState, codes: Array[String])
 	for code in codes:
 		var here := ArmySystem.living_count(repo, state, code)
 		men += here
-		sum += here * (state.regiments[code] as Regiment).training
+		sum += here * (state.force.regiments[code] as Regiment).training
 	return float(sum) / float(men) if men > 0 else 0.0
 
 

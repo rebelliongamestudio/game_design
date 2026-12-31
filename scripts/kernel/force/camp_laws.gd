@@ -16,7 +16,7 @@ static func received(repo: DataRepository, state: GameState, law: String, code: 
 	var entry := camp_read(state, ArmySeats.camped_by(repo, state, code), code, law)
 	if Units.is_foe(state, code):
 		# Foreign columns have independent received policies; crown decrees do not bind them.
-		var foe: Regiment = state.foes.get(code)
+		var foe: Regiment = state.force.foes.get(code)
 		entry = foe.received_laws.get(law) if foe != null else null
 	if entry != null:
 		return entry
@@ -26,7 +26,7 @@ static func received(repo: DataRepository, state: GameState, law: String, code: 
 
 ## The foes of a new reign's first day follow the default of each law of the camps: crown decrees do not bind them.
 static func begin_for_foes(repo: DataRepository, state: GameState) -> void:
-	for code: String in state.foes:
+	for code: String in state.force.foes:
 		var received_laws: Dictionary[String, LawVersion] = {}
 		for law in repo.laws:
 			if repo.laws[law].for_camps:
@@ -45,7 +45,7 @@ static func on_settle(repo: DataRepository, state: GameState, code: String) -> v
 ## cleared — its march order already stands): what it read there becomes its
 ## own entry, so it marches on under the same laws.
 static func on_leave(repo: DataRepository, state: GameState, code: String) -> void:
-	var entry: Regiment = state.regiments.get(code)
+	var entry: Regiment = state.force.regiments.get(code)
 	var reg := Units.row(repo, code, state)
 	var town := entry.camp_town if entry != null else ""
 	if town == "" or reg == null or not ArmySeats.holds(repo, state, reg.kingdom_code, town):
@@ -76,10 +76,10 @@ static func reconcile(repo: DataRepository, state: GameState) -> void:
 				camped = __camped_towns(repo, state)
 			if (camped as Dictionary).has(town):
 				continue
-			var codes := state.regiments.keys()
+			var codes := state.force.regiments.keys()
 			codes.sort()
 			for c in codes:
-				if state.regiments[c].camp_town == town \
+				if state.force.regiments[c].camp_town == town \
 						and __realm_land(repo, state, String(c)):
 					__take_camp(repo, state, String(c), town)
 			state.country.let_go_of_laws(key)

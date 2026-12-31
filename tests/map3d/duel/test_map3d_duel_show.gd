@@ -443,10 +443,7 @@ func test_the_envoys_meet_in_the_middle_and_ride_home() -> void:
 	var layer: Map3DLayerUnits = f["layer"]
 	var fronts: Array = [_block(ctx, layer.built_piece(f["own"]))["front"], _block(ctx, layer.built_piece(f["foe"]))["front"]]
 	var middle: Vector2 = (fronts[0] + fronts[1]) / 2.0
-	var row := {"key": "parley:1:1:envoys", "crown_code": f["own"], "enemy_code": f["foe"],
-		"crown_realm": ctx.repo.resolve_realm("player_realm"), "enemy_realm": ctx.repo.resolve_realm("raider_realm")}
-	layer.apply_battle_snapshot(Rows.fill(BattleMapView.new(),
-		{"envoy_shows": [Rows.fill(BattleMapView.EnvoyShow.new(), row)]}))
+	layer.apply_battle_snapshot(_talk(f))
 	var show := layer.envoy_show
 	assert_eq(show.riders().size(), 2)
 	assert_almost_eq(_xz(show.riders()[0]), fronts[0], Vector2.ONE * 0.01, "the crown's rides from its own front")
@@ -465,3 +462,70 @@ func test_the_envoys_meet_in_the_middle_and_ride_home() -> void:
 	for i: int in 100:
 		show._process(STEP)
 	assert_eq(show.riders(), [], "and is gone")
+
+
+## The snapshot of a talk between the fixture's two units.
+func _talk(f: Dictionary) -> BattleMapView:
+	var repo: DataRepository = (f["ctx"] as Map3DContext).repo
+	return Rows.fill(BattleMapView.new(), {"envoy_shows": [Rows.fill(BattleMapView.EnvoyShow.new(),
+		{"key": "parley:1:1:envoys", "crown_code": f["own"], "enemy_code": f["foe"],
+		"crown_realm": repo.resolve_realm("player_realm"), "enemy_realm": repo.resolve_realm("raider_realm")})]})
+
+
+## `piece`'s whole block stands `by` world metres from where it stood; its new front.
+func _draw_back(ctx: Map3DContext, piece: Map3DPiece, by: Vector2) -> Vector2:
+	piece.battle.centre += by
+	if piece.battle.shape == null:
+		var origin := MapCoords.metres_to_pack(ctx.repo, Vector2i.ZERO)
+		var pack := origin + by / ctx.to_world(origin).distance_to(ctx.to_world(origin + Vector2.RIGHT))
+		var moved := Vector2i(MapCoords.pack_to_metres(ctx.repo, pack))
+		for group: Map3DPiece.Group in piece.battle.groups:
+			group.x_m += moved.x
+			group.y_m += moved.y
+	return _block(ctx, piece)["front"]
+
+
+## The lines may draw apart while the envoys talk: each rides to the front of his own as it stands
+## now, never to where he set out from, which lies between the lines by then.
+func test_an_envoy_rides_back_to_where_his_line_stands_now() -> void:
+	var f := _field()
+	var ctx: Map3DContext = f["ctx"]
+	var layer: Map3DLayerUnits = f["layer"]
+	var show := layer.envoy_show
+	layer.apply_battle_snapshot(_talk(f))
+	for i: int in 100:
+		show._process(STEP)
+	var way := (_xz(show.riders()[1]) - _xz(show.riders()[0])).normalized()
+	var fronts: Array[Vector2] = [_draw_back(ctx, layer.built_piece(f["own"]), way * -200.0),
+		_draw_back(ctx, layer.built_piece(f["foe"]), way * 200.0)]
+	show._process(STEP)
+	layer.apply_battle_snapshot(BattleMapView.new())
+	var left: Array[float] = [_xz(show.riders()[0]).distance_to(fronts[0]), _xz(show.riders()[1]).distance_to(fronts[1])]
+	var frames := 0
+	while not show.riders().is_empty() and frames < 100:
+		show._process(STEP)
+		frames += 1
+		for i: int in show.riders().size():
+			var now := _xz(show.riders()[i]).distance_to(fronts[i])
+			assert_lt(now, left[i], "nearer to his own line in every frame")
+			left[i] = now
+	assert_lt(frames, 100, "they are home")
+	for i in 2:
+		assert_lt(left[i], 200.0 * STEP / LookTables.number("map3d_envoy_ride_s") * 3.0, "gone only at his line")
+
+
+## An answer given before they have met turns them where they are, with no leap.
+func test_an_envoy_called_back_on_his_way_turns_where_he_is() -> void:
+	var f := _field()
+	var layer: Map3DLayerUnits = f["layer"]
+	var show := layer.envoy_show
+	layer.apply_battle_snapshot(_talk(f))
+	for i: int in 10:
+		show._process(STEP)
+	var was := _xz(show.riders()[0])
+	var step := was
+	show._process(STEP)
+	step = _xz(show.riders()[0])
+	layer.apply_battle_snapshot(BattleMapView.new())
+	show._process(STEP)
+	assert_lte(_xz(show.riders()[0]).distance_to(step), was.distance_to(step) + 0.01, "he goes no farther in a frame than before")
