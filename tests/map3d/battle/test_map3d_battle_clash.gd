@@ -362,3 +362,37 @@ func test_a_step_out_of_place_costs_nobody_a_round() -> void:
 		f.from[slot] = f.home[slot] + Vector2(9.0, 0.0)
 	for way: Map3DBattleBout.Way in Map3DBattleBout.ways(f).values():
 		assert_gt(way.roads[0].times[0], 3.0, "he stands until they come on")
+
+
+## A foe who stood in the plain block forms his wedge as he sets out: the two outer men of the front ride round to its last
+## rank, looking where they go, and the others stand; he comes home into it.
+func test_a_plain_block_rides_into_its_wedge() -> void:
+	var f := Map3DBattleBout.Field.new()
+	f.tactic = "charge"
+	f.foe = "charge"
+	f.open = true
+	f.gap = GAP
+	f.lane = LANE
+	f.rank = RANK
+	f.corner = 45.0
+	f.ends = 15.5
+	var plain := PackedVector2Array()
+	var wedge := PackedVector2Array()
+	for slot: int in 12:
+		var from := Map3DBlock.place_of("", slot)
+		var to := Map3DBlock.place_of("charge", slot)
+		plain.append(Vector2(from.across * LANE, -from.back * RANK))
+		wedge.append(Vector2(to.across * LANE, -to.back * RANK))
+	var taken := Map3DBattleGroups.nearest(plain, wedge)
+	for i: int in 12:
+		f.home[taken[i]] = wedge[taken[i]]
+		f.from[taken[i]] = plain[i]
+	assert_eq(f.home.size(), 12, "every place has its man")
+	var ways := Map3DBattleBout.ways(f)
+	var early := ways.keys().filter(func(slot: int) -> bool: return ways[slot].roads[0].times[0] < 1.0)
+	assert_eq(early.size(), 2)
+	for slot: int in ways:
+		var track := Map3DBattleBout.track_of(ways[slot], func(p: Vector2) -> Vector2: return p, PI)
+		if slot in early:
+			assert_lt(_at([track], 3.3)[0].distance_to(f.home[slot]), 1.0, "in his place before they come on")
+		assert_lt(_at([track], f.ends)[0].distance_to(f.home[slot]), 1.0, "and home in it")

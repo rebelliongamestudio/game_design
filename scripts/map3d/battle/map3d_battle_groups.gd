@@ -306,6 +306,46 @@ static func sync(repo: DataRepository, seen: UnitSign, piece: Map3DPiece, sample
 	battle.sample_key = sampled.key()
 
 
+## `piece`'s block is to stand in the order of `tactic` before it was sampled in it: a foe shows his only as he sets out. Each
+## place falls to the figure nearest to it, so that most stand as they are; who has to ride there is the ride's to say.
+static func order_by(ctx: Map3DContext, cam: Map3DCameraView, piece: Map3DPiece, tactic: String) -> void:
+	var battle := piece.battle
+	if battle.tactic == tactic:
+		return
+	battle.tactic = tactic
+	var men: Array[Map3DPiece] = []
+	for group in battle.groups:
+		men.append(group.figure)
+		group.place = Map3DBlock.place_of(tactic, group.slot)
+		group.role = "front" if group.place.rank == 0 else "reserve"
+	battle.shape = shape_of(ctx, cam, piece)
+	var from := PackedVector2Array()
+	for man in men:
+		from.append(man.figure.at.xz if man.figure.at != null else battle.centre)
+	var to := PackedVector2Array()
+	for group in battle.groups:
+		to.append(stand_xz(ctx, piece, group))
+	var taken := nearest(from, to)
+	for i in men.size():
+		battle.groups[taken[i]].figure = men[i]
+
+
+## Which of the places `to` each of `from` takes: the pair that is nearest first.
+static func nearest(from: PackedVector2Array, to: PackedVector2Array) -> PackedInt32Array:
+	var pairs: Array[Vector3] = []
+	for i in from.size():
+		for j in to.size():
+			pairs.append(Vector3(roundf(from[i].distance_to(to[j])), i, j))
+	pairs.sort()
+	var out := PackedInt32Array()
+	out.resize(from.size())
+	out.fill(-1)
+	for pair in pairs:
+		if out[int(pair.y)] < 0 and not out.has(int(pair.z)):
+			out[int(pair.y)] = int(pair.z)
+	return out
+
+
 ## Hands `piece` its unit's place, world XZ, which its block is laid out round, each time the layer
 ## places it. A block that moves takes the men stepping up in it along: they walk to their places
 ## with the others, not at their own time.

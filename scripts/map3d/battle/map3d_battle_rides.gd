@@ -223,6 +223,9 @@ static func __lay_clash(ctx: Map3DContext, cam: Map3DCameraView, pieces: Diction
 		return [-1, 1].all(func(step: int) -> bool:
 			return BattleLines.holder(battle, Battle.side_of(battle, unit), BattleCells.FRONT, file + step) == ""))
 	var backed := BattleLines.holder(battle, Battle.side_of(battle, ride.foe), BattleCells.SECOND, int(BattleLines.cell_of(battle, ride.foe).get("file", 0))) != ""
+	for each: Array in [[piece, ride.tactic], [foe, BattleTacticUse.of(battle, ride.foe)]]:
+		if (each[0] as Map3DPiece).battle.ride == null:
+			Map3DBattleGroups.order_by(ctx, cam, each[0], each[1])
 	if not Map3DBattleClash.lay_out(ctx, piece, foe, ride, out, foe_out, BattleTacticUse.of(battle, ride.foe), open, backed, k, ends, afresh):
 		return false
 	ride.gallop = Map3DBattleCharge.fit(piece, ride, k)

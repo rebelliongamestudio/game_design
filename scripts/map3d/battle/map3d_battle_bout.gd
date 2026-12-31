@@ -118,7 +118,7 @@ class Way:
 				points.append_array([Vector3(at.x, maxf(at.y + 5.0, to.y - 48.0), 1.0), Vector3(to.x, maxf(at.y + 9.0, to.y - 10.0), 1.0)] as Array[Vector3])
 		else:
 			var side := -1.0 if at.x + to.x < 0.0 else 1.0
-			var beside := side * (maxf(absf(at.x), absf(to.x)) + 1.2 * lane)
+			var beside := side * (maxf(absf(at.x), absf(to.x)) + 0.9 * lane)
 			points.append_array([Vector3(at.x, at.y + 24.0, 1.0), Vector3(beside, at.y + 24.0, 1.0), Vector3(beside, to.y - 40.0, 1.0),
 				Vector3(to.x, to.y - 40.0, 1.0)] as Array[Vector3])
 		points.append(Vector3(to.x, to.y, 1.0))
@@ -173,7 +173,8 @@ static func ways(f: Field) -> Dictionary[int, Way]:
 			way.at = f.from[slot]
 			if absf(way.at.x - way.place.x) > 0.7 * f.lane or absf(way.at.y - way.place.y) > 0.3 * f.rank:
 				way.falls_in(way.place, FORMS.x, FORMS.y, f.lane)  # else he makes it up as he comes on
-			way.rears = [REARS + 0.25 * absf(fposmod(slot * 0.618, 1.0))]
+			if way.roads.is_empty():  # who is still on his way in rides on
+				way.rears = [REARS + 0.25 * absf(fposmod(slot * 0.618, 1.0))]
 			match f.tactic:
 				CHARGE:
 					__charge(f, way, ranks.size())
@@ -190,22 +191,17 @@ static func ways(f: Field) -> Dictionary[int, Way]:
 
 ## Where each stands once the unit is told off into waves: whoever is nearest takes a place, so that most stand as they are.
 static func __told_off(f: Field) -> Dictionary[int, Vector2]:
-	var pairs: Array[Vector3] = []  # how far, the slot, the place
 	var spots := PackedVector2Array()
 	var counts: Array = WAVE[clampi(f.home.size(), 1, 12)]
 	for row in counts.size():
 		for i: int in counts[row]:
 			spots.append(Vector2((i - (int(counts[row]) - 1) / 2.0) * f.lane, -row * f.rank))
-	for slot in f.home:
-		for i in spots.size():
-			pairs.append(Vector3(roundf(f.home[slot].distance_to(spots[i])), slot, i))
-	pairs.sort()
+	var slots := f.home.keys()
+	var taken := Map3DBattleGroups.nearest(PackedVector2Array(f.home.values()), spots)
 	var out: Dictionary[int, Vector2] = {}
-	for pair in pairs:
-		var at := spots[int(pair.z)]
-		if not out.has(int(pair.y)) and out.find_key(at) == null:
-			out[int(pair.y)] = at if pair.x > 1.0 else f.home[int(pair.y)]
-			spots[int(pair.z)] = out[int(pair.y)]
+	for i in slots.size():
+		var home := f.home[slots[i]]
+		out[slots[i]] = home if home.distance_to(spots[taken[i]]) < 2.0 else spots[taken[i]]
 	return out
 
 
