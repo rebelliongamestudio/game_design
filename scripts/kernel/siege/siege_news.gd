@@ -124,6 +124,7 @@ class Fall:
 	@export_group(UNLESS_AT_REST)
 	var terms := ""         ## how the garrison left when it opened the gates on terms; "" for none
 	var yielded := 0        ## 1 when hunger opened them
+	var won_back_by := ""   ## the realm whose own the town is, which has it again; "" where it was taken
 
 
 ## A siege is lifted, or a taken town is free again.
@@ -138,6 +139,8 @@ class Cost:
 	var gold := 0
 	var morale := 0
 	var opinion: Array = []   ## {character_id, delta, reason}
+	@export_group(UNLESS_AT_REST)
+	var conquest := false     ## no town of the realm: the council's opinion alone
 
 
 ## A town's militia has gone home (TownMilitia.stand_down).

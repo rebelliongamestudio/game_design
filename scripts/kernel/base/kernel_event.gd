@@ -6,7 +6,7 @@ extends RefCounted
 
 ## The kinds a day brings, told once it is over (DayEvents).
 const OF_A_DAY: Array[StringName] = [&"work_finished", &"work_advanced", &"attack_ended", &"courier_news", &"column_arrived", &"battle_ended",
-	&"town_besieged", &"storm_repulsed", &"siege_lifted", &"town_lost", &"town_freed", &"town_taken", &"town_given_up",
+	&"town_besieged", &"storm_repulsed", &"siege_lifted", &"town_lost", &"town_freed", &"town_taken", &"town_given_up", &"town_passed",
 	&"raid_began", &"raid_spoils", &"column_fed", &"supply_barred", &"supply_open_again", &"building_idle", &"hazard_news"]
 
 ## What it is registered under (Session.on).
@@ -135,9 +135,11 @@ class SiegeLifted:
 ## The enemy holds it.
 class TownLost:
 	extends OfTown
+	var won_back_by := ""  ## the realm whose own it is; "" where it was taken from its own
 
-	func _init(p_town: String, p_host: String) -> void:
+	func _init(p_town: String, p_host: String, p_won_back_by := "") -> void:
 		super(&"town_lost", p_town, p_host)
+		won_back_by = p_won_back_by
 
 
 ## The enemy who held it is gone.
@@ -151,9 +153,21 @@ class TownFreed:
 ## The crown has taken it.
 class TownTaken:
 	extends OfTown
+	var won_back := false  ## it is the crown's own
 
-	func _init(p_town: String, p_host: String) -> void:
+	func _init(p_town: String, p_host: String, p_won_back := false) -> void:
 		super(&"town_taken", p_town, p_host)
+		won_back = p_won_back
+
+
+## Held for so long that it is of its holder's realm from now on.
+class TownPassed:
+	extends OfTown
+	var to := ""  ## that realm
+
+	func _init(p_town: String, p_to: String) -> void:
+		super(&"town_passed", p_town, "")
+		to = p_to
 
 
 ## One the crown had taken is the crown's to hold no more.

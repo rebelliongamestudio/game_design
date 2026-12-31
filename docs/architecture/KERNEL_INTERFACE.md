@@ -177,7 +177,7 @@ not. One that brings something back is a small class that extends it, in its giv
 | `courier_set_out` | `OfCourier`: a `CourierRide`, of the class of what he rides for | a courier will ride from the next day on: at once for one an order sent, and as a reign begins for all who wait. The news says so as the clock starts that day (`PlayClock`) |
 | `column_fed`, `supply_barred`, `supply_open_again` | `ColumnFed`, `SupplyBarred`, `SupplyOpenAgain` | a town on its way fed a regiment; the town that supplies it lies ahead of it now; or no longer |
 | `battle_ended` | `BattleEnded` | a battle is over, one that a town's fall called off too |
-| `town_besieged`, `storm_repulsed`, `siege_lifted`, `town_lost`, `town_freed`, `town_taken`, `town_given_up` | the class of that name (`TownLost`, …): the `town`, and the enemy `host` | the war's turns at a town; the last two are of a town the crown took |
+| `town_besieged`, `storm_repulsed`, `siege_lifted`, `town_lost`, `town_freed`, `town_taken`, `town_given_up`, `town_passed` | the class of that name (`TownLost`, …): the `town`, and the enemy `host` | the war's turns at a town; `town_taken` and `town_given_up` are of a town the crown took; `won_back_by` and `won_back` say that its own realm has it again; `TownPassed` says to which realm (`to`) a town held for months now belongs |
 | `raid_began`, `raid_spoils` | `RaidBegan`, `RaidSpoils` | a host begins to plunder; a beaten one's plunder comes in |
 | `building_idle`, `hazard_news` | `BuildingIdle`, `HazardNews` | with a month's end: a building stands idle; a hazard's toll, or its end |
 

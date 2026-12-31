@@ -18,6 +18,9 @@ extends RefCounted
 ##     so a seat that prizes arms and reach takes it harder; never a gain;
 ##     reason in OpinionDrift's form "lost <town> to the raiders (opposes, <axis>)";
 ##
+## A conquest lost again, a town that is no town of the realm (`conquest`), costs the third alone, and no scene
+## follows; it is in no list of the crown's losses.
+##
 ## The scene the council has of it is the story's: WarBeats hears of the town (TownFell).
 ## Once per loss: SiegeData.town_losses keeps a TownTake.Loss; the same key
 ## again does nothing. Taking the town back (liberation) calls nothing here, so
@@ -29,8 +32,14 @@ const SOURCE := "defeat"
 
 ## The loss of `town_code` to `host_code` today: the three costs above. Returns
 ## null for a loss already paid, else what it cost.
-static func _on_town_lost(repo: DataRepository, state: GameState, town_code: String, host_code: String) -> SiegeNews.Cost:
+static func _on_town_lost(repo: DataRepository, state: GameState, town_code: String, host_code: String,
+		conquest := false) -> SiegeNews.Cost:
 	var day := state.absolute_day()
+	if conquest:
+		var blow: SiegeNews.Cost = SiegeNews.of(SiegeNews.COST, host_code, town_code, day)
+		blow.conquest = true
+		blow.opinion = StateRecord.save_list(_council(repo, state, town_code, "opinion.reason.conquest_lost"))
+		return blow
 	for l: TownTake.Loss in state.siege.town_losses:
 		if l.is_loss(town_code, host_code, day):
 			return null
@@ -38,7 +47,7 @@ static func _on_town_lost(repo: DataRepository, state: GameState, town_code: Str
 	var cost: SiegeNews.Cost = SiegeNews.of(SiegeNews.COST, host_code, town_code, day)
 	cost.gold = _treasury(repo, state, town_code, host_code)
 	cost.morale = _morale(repo, state, town_code, host_code)
-	cost.opinion = StateRecord.save_list(_council(repo, state, town_code, host_code))
+	cost.opinion = StateRecord.save_list(_council(repo, state, town_code, EnemyHost.told_of(state, host_code, "opinion.reason.town_lost")))
 	return cost
 
 
@@ -89,7 +98,8 @@ static func _points(v: float) -> String:
 	return str(int(v)) if v == floorf(v) else String.num(v, 2)
 
 
-static func _council(repo: DataRepository, state: GameState, town: String, host_code: String) -> Array[Change.OfOpinion]:
+## `why`: the key of the reason.
+static func _council(repo: DataRepository, state: GameState, town: String, why: String) -> Array[Change.OfOpinion]:
 	var out: Array[Change.OfOpinion] = []
 	var sig := OpinionDrift.signature_for(repo, SIGNATURE, {})
 	var base := int(repo.bal("battle_defeat_opinion"))
@@ -104,7 +114,7 @@ static func _council(repo: DataRepository, state: GameState, town: String, host_
 		if delta == 0:
 			continue
 		var axis := OpinionDrift.dominant_axis(sig, c.ideology) if not sig.is_empty() else "realm"
-		var reason := Msg.make(EnemyHost.told_of(state, host_code, "opinion.reason.town_lost"), {"town": town, "stance": "opposes", "axis": axis})
+		var reason := Msg.make(why, {"town": town, "stance": "opposes", "axis": axis})
 		Character.edit_of(state, id).change_opinion(delta, reason, state.tick)
 		out.append(Change.OfOpinion.new(id, delta, reason))
 	return out

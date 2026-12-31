@@ -21449,6 +21449,9 @@ msgstr "{town}陷落，王室国库损失 {gold} 金，民心下降 {morale}。"
 msgid "letter.battle.defeat_town_lost_bare"
 msgstr "{town}陷落时，国库空空，百姓也已麻木：再没有什么可供夺走。"
 
+msgid "letter.battle.defeat_town_lost_conquest"
+msgstr "{town}是攻占来的，本不属于王国：丢了它，国库和民心都不受损，只有御前会议对您不满。"
+
 msgid "letter.battle.defeat_town_lost_gold"
 msgstr "{town}陷落，王室国库损失 {gold} 金。"
 
@@ -21713,6 +21716,15 @@ msgstr "{town}之围已解：{raider_realm}的大军已经撤走。"
 
 msgid "letter.battle.siege_lifted_rebels"
 msgstr "{town}之围已解：叛军已经撤走。"
+
+msgid "letter.battle.siege_lost_again"
+msgstr "{town}被围 {days_as_days}后，被{kingdom}夺回。残余的守军撤出城外。"
+
+msgid "letter.battle.siege_lost_again_slain"
+msgstr "{town}被围 {days_as_days}后，被{kingdom}夺回。守军无一幸存。"
+
+msgid "letter.battle.siege_lost_again_terms"
+msgstr "{town}被围 {days_as_days}后，依约打开城门，重归{kingdom}。守军按约定出城离去。"
 
 msgid "letter.battle.siege_mine_fell"
 msgstr "{raider_realm}在{town}城墙下的地道塌了，挖地道的人被埋在里面。"
@@ -23893,11 +23905,26 @@ msgstr "{town}之围已解。"
 msgid "news.siege.lifted_rebels"
 msgstr "{town}之围已解。"
 
+msgid "news.siege.lost_again"
+msgstr "{kingdom}夺回了{town}。"
+
+msgid "news.siege.passed_ours"
+msgstr "{town}从此永久归入您的王国。"
+
+msgid "news.siege.passed_theirs"
+msgstr "{town}从此永久归入{kingdom}。"
+
 msgid "news.siege.repulsed"
 msgstr "{town}守军击退了攻城。"
 
 msgid "news.siege.repulsed_rebels"
 msgstr "{town}守军击退了攻城。"
+
+msgid "news.siege.taken"
+msgstr "我军攻下了{town}。"
+
+msgid "news.siege.won_back"
+msgstr "我军夺回了{town}。"
 
 msgid "opinion.reason.audited"
 msgstr "王室的书记官查了他的{flow_lower}账目"
@@ -23910,6 +23937,9 @@ msgstr "私吞{flow_lower}被抓"
 
 msgid "opinion.reason.confided"
 msgstr "你向此人吐露了心事"
+
+msgid "opinion.reason.conquest_lost"
+msgstr "攻占的{town}得而复失（{stance}{axis}）"
 
 msgid "opinion.reason.crown_in_debt"
 msgstr "王室负债 {gold} 金"

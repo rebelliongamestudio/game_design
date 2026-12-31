@@ -245,8 +245,8 @@ static func _take(repo: DataRepository, state: GameState, town: String, attacker
 	# the town's month, read before its manors move (the sack's measure)
 	var month := ManorBars.month_of(repo, state, MapManors.target_cell(repo, EnemyHost.KIND_TOWN, town)) \
 		if attacker == player and (terms == null or not terms.spared) else 0
-	var held: Occupation = state.land.occupation_of(town)
-	var won_back := held != null and held.occupier == defender and held.from == attacker
+	var won_back := __wins_back(state, town, attacker, defender)
+	var conquest := state.land.realm_of_town(town) != player   # a town of the crown's by arms alone
 	var reason: Variant = _occupy(repo, state, town, attacker, defender, by, lead)
 	var gains := Gains.new()
 	if attacker == player and state.land.occupation_of(town) != null and state.land.occupation_of(town).occupier == player:
@@ -277,6 +277,7 @@ static func _take(repo: DataRepository, state: GameState, town: String, attacker
 	fell.days = days
 	fell.reason = reason
 	fell.garrison_out = out
+	fell.won_back_by = attacker if won_back else ""
 	fell.opinion = gains.opinion
 	fell.sack = gains.sack
 	if terms != null:
@@ -286,7 +287,7 @@ static func _take(repo: DataRepository, state: GameState, town: String, attacker
 	NewsBus.post(repo, state, SiegeTold.of(fell))
 	if defender == player:
 		# what the fall costs the crown, once the manors have moved
-		var cost := DefeatSystem._on_town_lost(repo, state, town, lead)
+		var cost := DefeatSystem._on_town_lost(repo, state, town, lead, conquest)
 		if cost != null:
 			NewsBus.post(repo, state, SiegeTold.of(cost))
 	return fell
@@ -362,20 +363,26 @@ static func _sack(repo: DataRepository, state: GameState, town: String, units: A
 	return int(out.delta)
 
 
+## Whether `town`, which `defender` holds by arms, is `attacker`'s own: he wins it back, and nobody occupies it any
+## longer. Anybody else who storms it takes it like any other town, one who held it before too.
+static func __wins_back(state: GameState, town: String, attacker: String, defender: String) -> bool:
+	var held: Occupation = state.land.occupation_of(town)
+	return held != null and held.occupier == defender and state.land.realm_of_town(town) == attacker
+
+
 ## The manors of `town` move to `attacker`, with their reason (returned): a
-## town taken back from the occupation that took it from `attacker` (its
-## occupier the defender) gives each manor the occupier's house still holds
+## town that its own realm takes back from its occupier (__wins_back) gives each manor the occupier's house still holds
 ## back to its house before, "liberated: <by> retook <town> from <occupier>",
 ## and the occupation ends; else the town's manors (taken_cells) go to the
 ## attacker's ruling house, "taken by <by>: siege of <town>", and the town is
-## occupied (Town.occupation, the houses before kept) once a manor moved;
+## occupied (Town.occupation, the houses before kept), also where that house had all of them already;
 ## a foe of the crown's then holds what the town had in store (TownStores.hand_over).
 ## Where a third side takes it from its occupier, that occupation ends (__let_go) as the new one begins. A manor that
 ## the attacker's house has already by another town it took is of both: it stays while one of them stands.
 static func _occupy(repo: DataRepository, state: GameState, town: String, attacker: String, defender: String,
 		by: Variant, host: String) -> Variant:
 	var occ: Occupation = state.land.occupation_of(town)
-	if occ != null and occ.occupier == defender and occ.from == attacker:
+	if __wins_back(state, town, attacker, defender):
 		var back := Msg.make("siege.reason.liberated", {"by": by, "town": town, "occupier": occ.by})
 		_give_back(repo, state, town, Msg.make("manor.reason.liberated", {"by": by, "town": town, "occupier": occ.by}))
 		return back
@@ -384,8 +391,7 @@ static func _occupy(repo: DataRepository, state: GameState, town: String, attack
 	if house == "":
 		return reason
 	var land := _taken_cells(repo, state, town)
-	if not MapManors.is_known_house(repo, state, house) \
-			or land.all(func(cell: int) -> bool: return MapManors.owner_of(repo, state, cell) == house):
+	if not MapManors.is_known_house(repo, state, house):
 		return reason
 	var goes_to: Dictionary[int, String] = {}
 	if occ != null:
