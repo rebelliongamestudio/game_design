@@ -23,7 +23,7 @@ func wake(repo: DataRepository, state: GameState, news: News) -> void:
 		super(repo, state, news)
 
 
-## What came of the day's battles, read as the raids' day is over.
+## What came of the day's battles, one called off as its town fell among them, read as the raids' day is over.
 class Heard:
 	extends RefCounted
 	var over: Array[BattleNews.Over] = []
@@ -35,9 +35,8 @@ static func _of_battles(state: GameState) -> Heard:
 	for news in NewsBus.collect(state, NAME):
 		if news is UnitLeft:
 			out.left.append(news)
-		elif not news is BattleOver:
-			NewsBus.not_expected(NAME, news)
-		# one called off as its town fell never counted here
-		elif (news as BattleOver).in_the_fighting():
+		elif news is BattleOver:
 			out.over.append((news as BattleOver).end)
+		else:
+			NewsBus.not_expected(NAME, news)
 	return out
