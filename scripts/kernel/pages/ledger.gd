@@ -155,8 +155,8 @@ static func galaxy(repo: DataRepository, state: GameState, opened: Dictionary) -
 			if r.fold_to == "":
 				nodes["type:" + tid] = _star(repo, state, "type:" + tid)
 			continue
-		for row: Dictionary in LedgerResolvers.instances(r.instances, repo, state, tid):
-			var id := String(row["id"])
+		for one in LedgerResolvers.instances(r.instances, repo, state, tid):
+			var id := one.id
 			if not nodes.has(id):
 				nodes[id] = _star(repo, state, id)
 				queue.append(id)

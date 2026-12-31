@@ -17,8 +17,8 @@ func after_each() -> void:
 func _edit(kernel: Kernel, edit: Callable, bridge: Bridge) -> void:
 	kernel.post(&"fixture", [edit])
 	kernel.step()
-	for told: Dictionary in kernel.drain_outbox():
-		if told["kind"] == &"state_changed":
+	for told in kernel.drain_outbox():
+		if told.kind == &"state_changed":
 			bridge.state_moved()
 
 ## Regiment `code` of `state` packs its camp, in place of whatever it did.

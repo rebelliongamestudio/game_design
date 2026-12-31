@@ -29,10 +29,10 @@ func test_nothing_runs_until_the_step_and_ids_count_up() -> void:
 	assert_true(k.has_pending())
 	k.step()
 	assert_false(k.has_pending())
-	var replies := k.drain_outbox().filter(func(m: Dictionary) -> bool: return int(m["id"]) != 0)
-	assert_eq(replies.map(func(m: Dictionary) -> int: return int(m["id"])), [1, 2], "in the order posted")
-	assert_eq(replies[0]["reply"], Kernel.Result.OK)
-	assert_false(replies[1]["reply"], "an unknown place is refused")
+	var replies := k.drain_outbox().filter(func(m: Kernel.Sent) -> bool: return m.id != 0)
+	assert_eq(replies.map(func(m: Kernel.Sent) -> int: return m.id), [1, 2], "in the order posted")
+	assert_eq(replies[0].reply, Kernel.Result.OK)
+	assert_false(replies[1].reply, "an unknown place is refused")
 	assert_eq(k.drain_outbox(), [], "drained means empty")
 
 
@@ -40,9 +40,9 @@ func test_events_go_out_before_their_commands_reply() -> void:
 	k.post(&"start_campaign", [44])
 	k.step()
 	var out := k.drain_outbox()
-	assert_eq(String(out[0]["kind"]), "reign_began")
-	assert_eq(int(out[0]["id"]), 0)
-	assert_eq(String(out[0]["payload"]), "new")
+	assert_eq(String(out[0].kind), "reign_began")
+	assert_eq(int(out[0].id), 0)
+	assert_eq(String(out[0].payload), "new")
 	assert_eq(String(out[-1]["kind"]), "start_campaign")
 
 

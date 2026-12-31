@@ -240,7 +240,7 @@ func _seat_y(xz: Vector2, half: Vector2) -> float:
 ## by men, then by code; the first never moves, the rest step out
 ## war_spread_step_m at a time up to war_spread_max_m, and each is seated
 ## again where it lands.
-func _spread(entries: Array[WarRoomAnswers.Piece]) -> Dictionary:
+func _spread(entries: Array[WarRoom.Piece]) -> Dictionary:
 	var rows: Array = []
 	for p in entries:
 		var code := p.code

@@ -7,11 +7,11 @@ extends RefCounted
 
 ## The waiting step for the parley's window. It gives the two who speak, what they say, the king's
 ## answers and the agreements the law settles.
-static func asked(repo: DataRepository, state: GameState, battle: Battle, pending: Dictionary) -> DecisionView.Envoys:
+static func asked(repo: DataRepository, state: GameState, battle: Battle, pending: KingQuestion) -> DecisionView.Envoys:
 	var crown := BattleParley.crown_side(state, battle)
 	var foe := BattleParley.other_side(crown)
 	var enemy := BattleEnvoys.speaker(repo, state, battle, foe)
-	var opened := String(pending["called"])
+	var opened := pending.called
 	var out := DecisionView.Envoys.new()
 	out.step = BattleEnvoys.STEP
 	out.place = BattleStruggle.name_of(repo, state, battle)
@@ -23,7 +23,7 @@ static func asked(repo: DataRepository, state: GameState, battle: Battle, pendin
 	if not BattleEnvoys.affordable(state, opened):
 		out.said.append(Msg.make("battle.envoys.cannot_pay", {"gold": BattleEnvoys.gold_of(opened)}))
 	var hosts := BattleEnvoys.bound_hosts(repo, state, battle)
-	for choice: String in pending["choices"]:
+	for choice: String in pending.choices:
 		out.options.append(__option(repo, state, battle, hosts, opened, choice))
 	out.customs = BattleRules.summary(repo, battle)
 	return out

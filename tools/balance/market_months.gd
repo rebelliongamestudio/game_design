@@ -270,7 +270,7 @@ func __play_month() -> String:
 			if before == null and __player.state().day_resolution.phase == "MONTH_END_IF_NEEDED":
 				before = __player.state().copy()
 		elif reply.status == Progress.BLOCKED:
-			var answered: DecisionReply = __player.run(&"resolve_battle_decision", [String(reply.decision["token"]),
+			var answered: DecisionReply = __player.run(&"resolve_battle_decision", [reply.decision.token,
 				DevOrders.unattended_choice(repo, __player.state(), reply.decision)])
 			if answered.status != DecisionReply.ACCEPTED:
 				return "month %d: a decision of a battle was not taken" % (month + 1)

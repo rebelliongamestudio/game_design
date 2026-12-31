@@ -242,10 +242,10 @@ func test_the_tier_says_how_many_candles_cast_a_shadow_key_first() -> void:
 func test_a_pennant_with_no_model_still_plants_its_slip() -> void:
 	var pennants: WarPennants = view.get_node("%Pennants")
 	pennants.model = null
-	view.lay_sheet(int(WarRoom.pieces(repo, state)[0]["sheet"]))
+	view.lay_sheet(WarRoom.pieces(repo, state)[0].sheet)
 	var p := _first_land_piece()
-	var code := String(p["code"])
-	ArmyRoute.set_march(repo, state, code, (p["at"] as Vector2) + Vector2(6.0, 0.0))
+	var code := p.code
+	ArmyRoute.set_march(repo, state, code, p.at + Vector2(6.0, 0.0))
 	view.refresh()
 	var node := pennants.pennant(code)
 	assert_not_null(node, "planted without its art")

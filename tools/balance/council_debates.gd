@@ -69,9 +69,9 @@ func __close_month(kernel: Kernel, random: RandomOrders) -> bool:
 	for i in 200:
 		if kernel.state.tick > before:
 			return true
-		var decision: Dictionary = kernel.query(&"pending_decision")
-		if not decision.is_empty():
-			__ask(kernel, &"resolve_battle_decision", [String(decision["token"]), random.of(decision["choices"])])
+		var decision: KingQuestion = kernel.query(&"pending_decision")
+		if decision != null:
+			__ask(kernel, &"resolve_battle_decision", [decision.token, random.of(decision.choices)])
 		__ask(kernel, &"advance_day")
 	return false
 
@@ -79,4 +79,4 @@ func __close_month(kernel: Kernel, random: RandomOrders) -> bool:
 func __ask(kernel: Kernel, kind: StringName, args: Array = []) -> Variant:
 	kernel.post(kind, args)
 	kernel.step()
-	return kernel.drain_outbox().filter(func(m: Dictionary) -> bool: return m.has("reply")).back()["reply"]
+	return kernel.drain_outbox().filter(func(m: Kernel.Sent) -> bool: return m.id != 0).back().reply

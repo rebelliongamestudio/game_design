@@ -16,15 +16,15 @@ func before_each() -> void:
 
 
 ## What comes out as `kind` is run.
-func __out(kind: StringName, args: Array = []) -> Array[Dictionary]:
+func __out(kind: StringName, args: Array = []) -> Array[Kernel.Sent]:
 	k.post(kind, args)
 	k.step()
 	return k.drain_outbox()
 
 
-func __told(out: Array[Dictionary]) -> Array:
-	return out.filter(func(m: Dictionary) -> bool: return m["kind"] == &"letter_came").map(
-		func(m: Dictionary) -> int: return (m["payload"] as KernelEvent.LetterCame).id)
+func __told(out: Array[Kernel.Sent]) -> Array:
+	return out.filter(func(m: Kernel.Sent) -> bool: return m.kind == &"letter_came").map(
+		func(m: Kernel.Sent) -> int: return (m.payload as KernelEvent.LetterCame).id)
 
 
 ## An order that writes a letter as it is given.
@@ -45,10 +45,10 @@ func __since(id: int) -> Array:
 func test_a_letter_an_order_brings_is_told_before_its_reply() -> void:
 	var before := k.state.post.next_missive_id
 	var out := __out(&"try_execute", __decree())
-	assert_true((out.back()["reply"] as OrderOutcome).ok)
+	assert_true((out.back().reply as OrderOutcome).ok)
 	assert_gt(k.state.post.next_missive_id, before, "a decree is told by letter")
 	assert_eq(__told(out), __since(before))
-	assert_eq(int(out.back()["id"]) != 0, true, "the reply comes last")
+	assert_eq(int(out.back().id) != 0, true, "the reply comes last")
 
 
 func test_a_day_in_parts_tells_its_letters_once_it_is_over() -> void:
@@ -58,7 +58,7 @@ func test_a_day_in_parts_tells_its_letters_once_it_is_over() -> void:
 		while true:
 			var from := k.state.post.next_missive_id
 			var out := __out(&"advance_day", [1])
-			var reply: DayReply = out.back()["reply"]
+			var reply: DayReply = out.back().reply
 			told.append_array(__told(out))
 			if reply.status == Progress.RUNNING:
 				assert_eq(__told(out), [], "a day under way tells nothing")
@@ -75,7 +75,7 @@ func test_a_day_another_command_ended_is_told_with_its_own_reply() -> void:
 	__out(&"advance_day", [1])
 	assert_eq(__told(__out(&"try_execute", __decree())), [], "the day's news has not been told yet")
 	var out := __out(&"advance_day", [1])
-	assert_eq((out.back()["reply"] as DayReply).status, Progress.COMPLETE)
+	assert_eq((out.back().reply as DayReply).status, Progress.COMPLETE)
 	assert_eq(__told(out), __since(before))
 
 
@@ -90,8 +90,8 @@ func test_nothing_of_a_reign_that_is_over_is_told() -> void:
 		k.step()
 		var out := k.drain_outbox()
 		assert_eq(__told(out), [], String(begins[0]))
-		assert_eq(out.filter(func(m: Dictionary) -> bool: return m["id"] == 0)[0]["kind"], &"reign_began", String(begins[0]))
-		assert_eq(out.filter(func(m: Dictionary) -> bool: return m["id"] != 0).size(), 2, "the replies are kept")
+		assert_eq(out.filter(func(m: Kernel.Sent) -> bool: return m.id == 0)[0].kind, &"reign_began", String(begins[0]))
+		assert_eq(out.filter(func(m: Kernel.Sent) -> bool: return m.id != 0).size(), 2, "the replies are kept")
 
 
 func test_what_a_test_arranges_is_not_told() -> void:

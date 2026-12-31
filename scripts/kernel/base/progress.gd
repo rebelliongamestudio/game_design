@@ -14,11 +14,11 @@ const COMPLETE := "complete"
 const FAILED := "error"
 
 var status := COMPLETE
-## The question it waits on ({token, kind, battle_id, choices, ...}), {} when none.
-var decision := {}
+## The question it waits on, null for none.
+var decision: KingQuestion = null
 
 
-func _init(p_status := COMPLETE, p_decision := {}) -> void:
+func _init(p_status := COMPLETE, p_decision: KingQuestion = null) -> void:
 	status = p_status
 	decision = p_decision
 

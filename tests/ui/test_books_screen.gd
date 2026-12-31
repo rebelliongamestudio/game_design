@@ -210,7 +210,7 @@ func test_the_folios_names_open_their_entries_over_the_war_room() -> void:
 	var books := r.books_screen()
 	await __click(r, r.bottom_bar().button("WAR ROOM"))
 	var folio: WarFolioPanel = r.war_room_screen().get_node("%Folio")
-	r.war_room_screen().view().select(String(WarRoom.pieces(session.kernel.data, session.kernel.state)[0]["code"]))
+	r.war_room_screen().view().select(WarRoom.pieces(session.kernel.data, session.kernel.state)[0].code)
 	await wait_process_frames(3)
 	await __click(r, __folio_label(folio, "%DockRows", "Morale"))
 	assert_eq(books.open_entry(), "breaking")
@@ -226,9 +226,9 @@ func test_the_folios_names_open_their_entries_over_the_war_room() -> void:
 	assert_eq(books.open_entry(), "armour")
 	await __key(r, KEY_ESCAPE)
 	assert_true(folio.is_full())
-	var arm: Dictionary = WarFolio.arms_of(session.kernel.data, session.kernel.state, folio.code())[0]
-	var named := __folio_label(folio, "%Right", Words.icon_label(session.kernel.names, String(arm["arm"])))
-	assert_eq(BookTerm.entry_of(named), String(arm["arm"]))
+	var arm: String = WarFolio.arms_of(session.kernel.data, session.kernel.state, folio.code()).keys()[0]
+	var named := __folio_label(folio, "%Right", Words.icon_label(session.kernel.names, arm))
+	assert_eq(BookTerm.entry_of(named), arm)
 
 
 func test_the_prisoner_windows_names_open_their_entry_over_it() -> void:

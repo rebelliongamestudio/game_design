@@ -151,9 +151,9 @@ func test_tribute_is_paid_after_the_mens_pay() -> void:
 func _run(k: Kernel, kind: StringName, args: Array = []) -> Variant:
 	var id := k.post(kind, args)
 	k.step()
-	for out: Dictionary in k.drain_outbox():
-		if int(out["id"]) == id:
-			return out["reply"]
+	for out in k.drain_outbox():
+		if out.id == id:
+			return out.reply
 	return null
 
 ## --- the reserve stays home (ECONOMY_SYSTEM.md §7.2; PROLOGUE_ACTS.md §4.1) ---

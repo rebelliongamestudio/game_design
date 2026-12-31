@@ -23,7 +23,9 @@ const HANDED_TO: Array[String] = ["Msg.make", "Msg.diag", "OrderOffer.make", "Ac
 	"kept.merge", "PersonnelReceipt.file"]
 const MESSAGE := KERNEL + "base/msg.gd"
 
-const MOST := 73
+## The four: the kernel's two registers of its commands and of its queries, whose values are the functions they
+## call, and the two of the trade routes (MarketSystem).
+const MOST := 4
 
 
 func test_the_kernel_writes_no_new_struct_as_a_dictionary() -> void:

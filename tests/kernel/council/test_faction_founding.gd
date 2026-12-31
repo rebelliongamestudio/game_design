@@ -325,7 +325,7 @@ func test_an_order_that_meets_the_demand_takes_the_petition_back() -> void:
 	kernel.post(&"adopt_state", [s])
 	var id := kernel.post(&"try_execute", [ActionRequest.make("FACTION_NEGOTIATE", {"faction": WEARY, "terms": "all"})])
 	kernel.step()
-	var reply: OrderOutcome = kernel.drain_outbox().filter(func(m: Dictionary) -> bool: return int(m["id"]) == id)[0]["reply"]
+	var reply: OrderOutcome = kernel.drain_outbox().filter(func(m: Kernel.Sent) -> bool: return m.id == id)[0].reply
 	assert_true(Msg.is_ok(reply.error), str(reply.error))
 	assert_eq(LawSystem.decreed(data, kernel.state, "guild_charter"), "granted")
 	assert_null(kernel.state.court.pending_event)

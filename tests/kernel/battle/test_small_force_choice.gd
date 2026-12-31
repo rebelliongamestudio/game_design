@@ -2,6 +2,7 @@ extends GutTest
 ## The choice of a small force of the crown's (SmallForce) as the player meets it: the day that stops for
 ## it, what may be answered, a save in the middle of it, what the letters and the report tell, and the
 ## orders it closes.
+const Rows := preload("res://tests/view_rows.gd")
 const SuiteData := preload("res://tests/suite_data.gd")
 const Drawn := preload("res://tests/fixtures/battle_drawn_up.gd")
 const Scenario := preload("res://tests/fixtures/battle_scenario.gd")
@@ -20,23 +21,23 @@ func _field(ours: int, theirs: int) -> Dictionary:
 
 
 ## Plays on, with "continue" at an encounter and the last answer to a parley, until the day stops for the
-## tactics; its question, {} when none comes within ten days.
-func _asked(f: Dictionary) -> Dictionary:
+## tactics; its question, null when none comes within ten days.
+func _asked(f: Dictionary) -> KingQuestion:
 	for i: int in 30:
 		var out: TickEngine.Day = f.engine.resolve_day(f.state)
 		if out.status != "blocked":
 			continue
-		if out.decision["kind"] == BattleTacticChoice.KIND:
+		if out.decision.kind == BattleTacticChoice.KIND:
 			return out.decision
-		__answer(f, out.decision, "continue" if out.decision["kind"] == "encounter" else String(out.decision["choices"][-1]))
-	return {}
+		__answer(f, out.decision, "continue" if out.decision.kind == "encounter" else out.decision.choices[-1])
+	return null
 
 
-func __answer(f: Dictionary, decision: Dictionary, choice: String) -> DecisionReply:
-	return f.engine.resolve_decision(f.state, String(decision["token"]), choice)
+func __answer(f: Dictionary, decision: KingQuestion, choice: String) -> DecisionReply:
+	return f.engine.resolve_decision(f.state, decision.token, choice)
 
 
-func _view(f: Dictionary, decision: Dictionary) -> DecisionView.Tactics:
+func _view(f: Dictionary, decision: KingQuestion) -> DecisionView.Tactics:
 	return BattlePresentation.decision(f.repo, f.state, decision) as DecisionView.Tactics
 
 
@@ -84,7 +85,7 @@ func test_a_choice_it_may_not_take_is_refused_and_the_question_stands() -> void:
 		var refused := __answer(f, decision, wrong)
 		assert_eq(refused.status, "invalid", wrong)
 		assert_false(Msg.is_blank(refused.error))
-	assert_eq(Play.ask_again(_asked.bind(f)), decision, "and it is asked again")
+	assert_eq(Rows.of(Play.ask_again(_asked.bind(f))), Rows.of(decision), "and it is asked again")
 
 
 func test_a_save_in_the_middle_of_the_choice_asks_the_same_and_ends_the_same() -> void:
@@ -94,7 +95,7 @@ func test_a_save_in_the_middle_of_the_choice_asks_the_same_and_ends_the_same() -
 	g.state = Drawn.roundtrip(f.state)
 	g.engine = TickEngine.new(f.repo)
 	assert_eq(g.state.to_dict(), f.state.to_dict())
-	assert_eq(Play.ask_again(_asked.bind(g)), decision)
+	assert_eq(Rows.of(Play.ask_again(_asked.bind(g))), Rows.of(decision))
 	assert_eq(_open(_view(g, decision).force), SmallForce._DESPERATE)
 	for one: Dictionary in [f, g]:
 		assert_eq(__answer(one, decision, SmallForce._BREAK_OUT).status, "accepted")
@@ -109,7 +110,7 @@ func test_a_break_out_ends_the_battle_and_is_told_that_day() -> void:
 		f.repo.balance["break_out_least_permille"] = sure
 		f.repo.balance["break_out_most_permille"] = sure
 		assert_eq(__answer(f, decision, SmallForce._BREAK_OUT).status, "accepted")
-		var id: int = decision["battle_id"]
+		var id: int = decision.battle_id
 		assert_null(Battle.by_id(f.state, id))
 		f.battle_day = f.state.absolute_day()
 		var out: TickEngine.Day = f.engine.resolve_day(f.state)
@@ -132,7 +133,7 @@ func test_as_picked_is_the_commanders_own_choice() -> void:
 	var decision := _asked(f)
 	var pick := _view(f, decision).force_pick
 	assert_eq(__answer(f, decision, BattleTacticChoice.AS_PICKED).status, "accepted")
-	assert_eq(BattleTacticUse.of(Battle.by_id(f.state, decision["battle_id"]), f.own), pick)
+	assert_eq(BattleTacticUse.of(Battle.by_id(f.state, decision.battle_id), f.own), pick)
 
 
 ## Guns alone have no tactic of their own, and are asked all the same.
@@ -143,7 +144,7 @@ func test_the_rest_may_be_left_to_the_commander() -> void:
 		for left: bool in [false, true]:
 			var f := _field(150, row[0])
 			var decision := _asked(f)
-			var id: int = decision["battle_id"]
+			var id: int = decision.battle_id
 			Battle.edit_of(f.state, id).conduct.quiet = false
 			var reply := __answer(f, decision, (BattleTacticChoice.LEAVE if left else "") + String(row[1]))
 			assert_eq(reply.status, "accepted", str(row))
@@ -155,7 +156,7 @@ func test_the_rest_may_be_left_to_the_commander() -> void:
 	var g := _field(150, 200)
 	var asked := _asked(g)
 	assert_eq(__answer(g, asked, BattleTacticChoice.LEAVE + SmallForce._BREAK_OUT).status, "invalid")
-	assert_false(Battle.by_id(g.state, asked["battle_id"]).conduct.left_to_commander, "a refused answer leaves nothing")
+	assert_false(Battle.by_id(g.state, asked.battle_id).conduct.left_to_commander, "a refused answer leaves nothing")
 
 
 func test_a_force_of_guns_alone_is_asked() -> void:
@@ -166,7 +167,7 @@ func test_a_force_of_guns_alone_is_asked() -> void:
 		Drawn.next_day(f)
 	var asked := BattleTacticChoice.offer(f.repo, f.state, Drawn.ID)
 	assert_eq(asked.status, Progress.BLOCKED)
-	assert_eq(BattleTacticChoice.choose(f.repo, f.state, asked.decision["token"], SmallForce._HARRY).status, "accepted")
+	assert_eq(BattleTacticChoice.choose(f.repo, f.state, asked.decision.token, SmallForce._HARRY).status, "accepted")
 	assert_eq(BattleTacticUse.of(f.battle, f.att[0]), SmallForce._HARRY)
 
 
@@ -179,7 +180,7 @@ func test_who_joins_later_fights_by_his_own_commanders_pick() -> void:
 	var late: String = f.att[1]
 	f.battle.att.units.erase(late)
 	var asked := BattleTacticChoice.offer(f.repo, f.state, Drawn.ID)
-	assert_eq(BattleTacticChoice.choose(f.repo, f.state, asked.decision["token"], SmallForce._HARRY).status, "accepted")
+	assert_eq(BattleTacticChoice.choose(f.repo, f.state, asked.decision.token, SmallForce._HARRY).status, "accepted")
 	f.battle.att.units.append(late)
 	assert_eq(BattleTacticChoice.offer(f.repo, f.state, Drawn.ID).status, Progress.NONE, "never asked again")
 	assert_eq(BattleTacticUse.of(f.battle, f.att[0]), SmallForce._HARRY)
@@ -193,7 +194,7 @@ func test_foot_that_joins_guns_which_have_chosen_is_not_asked() -> void:
 			break
 		Drawn.next_day(f)
 	var asked := BattleTacticChoice.offer(f.repo, f.state, Drawn.ID)
-	assert_eq(BattleTacticChoice.choose(f.repo, f.state, asked.decision["token"], SmallForce._HARRY).status, "accepted")
+	assert_eq(BattleTacticChoice.choose(f.repo, f.state, asked.decision.token, SmallForce._HARRY).status, "accepted")
 	var late: String = f.state.force.regiments.keys().filter(func(code: String) -> bool:
 		return code != f.att[0] and BattleTacticUse.arm_of(f.repo, f.state, code) == BattleTactics._FOOT)[0]
 	f.battle.att.units.append(late)
@@ -204,7 +205,7 @@ func test_foot_that_joins_guns_which_have_chosen_is_not_asked() -> void:
 func test_no_order_takes_out_a_force_that_must_choose_or_has_sworn() -> void:
 	var f := _field(150, 400)
 	var decision := _asked(f)
-	var id: int = decision["battle_id"]
+	var id: int = decision.battle_id
 	var side := Battle.side_of(Battle.by_id(f.state, id), f.own)
 	assert_eq(_refusal(f, id, side, "retreat"), "battle.tactic.refused.no_retreat")
 	assert_ne(_refusal(f, id, side, "surrender"), "battle.tactic.refused.sworn")

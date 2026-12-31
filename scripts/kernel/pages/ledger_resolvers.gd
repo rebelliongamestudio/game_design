@@ -273,79 +273,90 @@ static func _stock(repo: DataRepository, state: GameState, pool: String, metrics
 
 # --- instances and names ---------------------------------------------------
 
-static func instances(name: String, repo: DataRepository, state: GameState, type_id: String = "") -> Array:
-	var out: Array = []
+## One of the things a type of the ledger stands for.
+class Instance:
+	extends RefCounted
+	var id := ""
+	var strain := 0           ## the greatest first in the list
+	var label: Variant = ""   ## its name, a text or a message
+
+	func _init(p_id: String, p_strain: int) -> void:
+		id = p_id
+		strain = p_strain
+
+
+## What there is of the list `name` (INSTANCE_LISTS), the most strained first.
+static func instances(name: String, repo: DataRepository, state: GameState, type_id: String = "") -> Array[Instance]:
+	var out: Array[Instance] = []
 	var realm := repo.resolve_realm("player_realm")
 	match name:
 		"peasants":
 			for code: String in MapManors.controlled_provinces(repo, state):
-				out.append({"id": "peasants:" + code, "strain": 0})
+				out.append(Instance.new("peasants:" + code, 0))
 		"manors":
 			for cell: int in LedgerLinks.controlled_manors(repo, state):
-				out.append({"id": "manor:%d" % cell,
-					"strain": RealmEconomy.line_of(repo, state, cell).people})
+				out.append(Instance.new("manor:%d" % cell, RealmEconomy.line_of(repo, state, cell).people))
 		"provinces":
 			for code: String in state.land.provinces_of(realm):
-				out.append({"id": "province:" + code, "strain": 2 - Intel.wealth_tier(repo, state, code)})
+				out.append(Instance.new("province:" + code, 2 - Intel.wealth_tier(repo, state, code)))
 		"regiments":
 			for reg: Unit in Units.regiments_of(repo, realm, state):
 				var code := reg.regiment_code
-				out.append({"id": "regiment:" + code, "strain": 1000 - ArmySystem.bars_of(repo, state, code).x})
+				out.append(Instance.new("regiment:" + code, 1000 - ArmySystem.bars_of(repo, state, code).x))
 		"characters":
 			for cid: String in state.people.characters:
-				out.append({"id": "character:" + cid, "strain": -(state.people.characters[cid] as Character).opinion})
+				out.append(Instance.new("character:" + cid, -(state.people.characters[cid] as Character).opinion))
 		"houses":
 			var seen := {}
 			for code: String in state.land.provinces_of(realm):
 				var fam := MapProvince.house_name_of(repo, code)
 				if fam != "" and not seen.has(fam):
 					seen[fam] = true
-					out.append({"id": "house:" + fam, "strain": 0})
+					out.append(Instance.new("house:" + fam, 0))
 		"seats":
 			for seat: String in repo.seats:
-				out.append({"id": "seat:" + seat, "strain": 0 if state.people.council.has(seat) else 1})
+				out.append(Instance.new("seat:" + seat, 0 if state.people.council.has(seat) else 1))
 		"reports":
 			for m in MissiveLog.letters(state):
-				out.append({"id": "report:%d" % m.id, "strain": m.day})
+				out.append(Instance.new("report:%d" % m.id, m.day))
 		"couriers":
 			for c in CourierSystem.riders(state):
-				out.append({"id": "courier:%d" % c.id, "strain": c.days})
+				out.append(Instance.new("courier:%d" % c.id, c.days))
 		"workshops":
 			for c: int in WorkshopSystem.cells(repo, state):
-				out.append({"id": "workshop:%d" % c, "strain": 1000 - WorkshopSystem.rate_of(state, c)})
+				out.append(Instance.new("workshop:%d" % c, 1000 - WorkshopSystem.rate_of(state, c)))
 		"supply_lines":
 			for month: SupplyRoad.Month in supply_plan(repo, state):
-				out.append({"id": "supply_line:" + month.code, "strain": month.road.loss_permille})
+				out.append(Instance.new("supply_line:" + month.code, month.road.loss_permille))
 		"artisans":
 			for code: String in MapManors.controlled_provinces(repo, state):
-				out.append({"id": "artisans:" + code,
-					"strain": Artisans.work_speed_permille(repo, state, code) - 1000})
+				out.append(Instance.new("artisans:" + code, Artisans.work_speed_permille(repo, state, code) - 1000))
 		"markets":
 			for m: String in MarketSystem.realm_markets(repo, state):
-				out.append({"id": "market:" + m, "strain": MarketSystem.market_value(repo, m, "civil")
-					+ MarketSystem.market_value(repo, m, "strategic")})
+				out.append(Instance.new("market:" + m, MarketSystem.market_value(repo, m, "civil")
+					+ MarketSystem.market_value(repo, m, "strategic")))
 		"trade_routes":
 			for r: Dictionary in routes(repo, state):
-				out.append({"id": "trade_route:" + String(r["kingdom"]), "strain": int(r["value"])})
+				out.append(Instance.new("trade_route:" + String(r["kingdom"]), int(r["value"])))
 		"static":
 			for n in repo.ledger_static_nodes:
 				if n.type_id == type_id:
-					out.append({"id": n.node_id, "strain": 0})
-	for row: Dictionary in out:
-		row["label"] = label_of(repo, state, String(row["id"]))
-	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
-		if int(a["strain"]) != int(b["strain"]):
-			return int(a["strain"]) > int(b["strain"])
+					out.append(Instance.new(n.node_id, 0))
+	for one in out:
+		one.label = label_of(repo, state, one.id)
+	out.sort_custom(func(a: Instance, b: Instance) -> bool:
+		if a.strain != b.strain:
+			return a.strain > b.strain
 		# a data label and a person sort by name; a composed one (a message) by its id
 		return _sort_name(state, a) < _sort_name(state, b))
 	return out
 
 
-static func _sort_name(state: GameState, row: Dictionary) -> String:
-	if row["label"] is String:
-		return String(row["label"])
-	var who := String(row["id"]).trim_prefix("character:")
-	return (state.people.characters[who] as Character).display_name if state.people.characters.has(who) else String(row["id"])
+static func _sort_name(state: GameState, one: Instance) -> String:
+	if one.label is String:
+		return one.label
+	var who := one.id.trim_prefix("character:")
+	return (state.people.characters[who] as Character).display_name if state.people.characters.has(who) else one.id
 
 
 ## A node's name, or "" when what it names no longer exists, cached per id

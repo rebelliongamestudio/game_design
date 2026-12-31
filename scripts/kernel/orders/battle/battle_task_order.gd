@@ -21,7 +21,7 @@ func unit_refusal(code: String) -> Dictionary:
 
 
 func warrant() -> Dictionary:
-	var asked := warrant_for(params.get("task", ""))
+	var asked := warrant_params(params.get("task", ""))
 	for field: String in __BOUNDS:
 		asked[field] = params.get(field, asked[field])
 	return asked

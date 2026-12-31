@@ -29,9 +29,9 @@ func __stops(engine: TickEngine) -> Array[int]:
 	var out: Array[int] = []
 	var day := engine.resolve_day(state)
 	while day.status == "blocked" and out.size() < 9:
-		if day.decision["kind"] == "encounter":
-			out.append(int(day.decision["battle_id"]))
-		engine.resolve_decision(state, String(day.decision["token"]), String(day.decision["choices"][0]))
+		if day.decision.kind == "encounter":
+			out.append(day.decision.battle_id)
+		engine.resolve_decision(state, day.decision.token, day.decision.choices[0])
 		day = engine.resolve_day(state)
 	assert_eq(day.status, "complete")
 	return out

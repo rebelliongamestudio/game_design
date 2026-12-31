@@ -375,8 +375,8 @@ func test_a_reach_ring_is_drawn_from_a_mark_just_outside_the_window() -> void:
 
 ## The sheet holding the first market's centre town (a work on the default pack).
 func _market_sheet() -> WarSheets.Sheet:
-	var m: Dictionary = WarEconomy.markets(repo)[0]
-	return WarSheets.series(repo)[WarSheets.sheet_of(repo, m["at"])]
+	var m := WarEconomy.markets(repo)[0]
+	return WarSheets.series(repo)[WarSheets.sheet_of(repo, m.at)]
 
 
 func test_towns_carry_their_works_and_market() -> void:
@@ -437,14 +437,14 @@ func test_trade_roads_are_inked_by_tier_in_texture_px() -> void:
 	for seg: Dictionary in ink["trade"]:
 		assert_between(int(seg["tier"]), 1, 3)
 		assert_eq((seg["poly"] as PackedVector2Array).size(), 2)
-	var first: Dictionary = segs[0]
-	assert_almost_eq((ink["trade"][0]["poly"] as PackedVector2Array)[0], ((first["poly"] as PackedVector2Array)[0] - r.position) * k, Vector2.ONE * 0.01)
+	var first := segs[0]
+	assert_almost_eq((ink["trade"][0]["poly"] as PackedVector2Array)[0], (first.poly[0] - r.position) * k, Vector2.ONE * 0.01)
 
 
 func test_a_window_keeps_the_trade_roads_in_its_own_px() -> void:
 	var sheet := _market_sheet()
-	var m: Dictionary = WarEconomy.markets(repo)[0]
-	var window := Rect2(m["at"] - Vector2(8, 8), Vector2(16, 16))
+	var m := WarEconomy.markets(repo)[0]
+	var window := Rect2(m.at - Vector2(8, 8), Vector2(16, 16))
 	var ink := WarSheetInk.strokes(repo, SuiteData.land(repo, state), sheet, 2048, null, window)
 	var k := 2048.0 / window.size.x
 	for seg: Dictionary in ink["trade"]:
@@ -452,7 +452,7 @@ func test_a_window_keeps_the_trade_roads_in_its_own_px() -> void:
 		var grown := Rect2(Vector2.ZERO, window.size * k).grow(window.size.x * k)
 		assert_true(grown.has_point(poly[0]) or grown.has_point(poly[1]), "an end in or beside the window")
 	for t: Dictionary in ink["towns"]:
-		if String(t["code"]) == String(m["burg"]):
+		if String(t["code"]) == m.burg:
 			assert_true(bool(t["market"]))
 
 

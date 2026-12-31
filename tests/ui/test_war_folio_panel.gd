@@ -95,10 +95,10 @@ func test_a_long_docked_page_stands_higher() -> void:
 func test_the_docked_page_reads_the_brief_and_follows_the_state() -> void:
 	panel.open_for(code)
 	var b := WarFolio.brief(session.kernel.data, session.kernel.state, code)
-	assert_eq((panel.get_node("%DockTitle") as Label).text, String(b["title"]))
+	assert_eq((panel.get_node("%DockTitle") as Label).text, b.title)
 	var want := {}
-	for row: Dictionary in b["rows"]:
-		want[Words.text(session.kernel.names, row["label"])] = Words.text(session.kernel.names, row["text"])
+	for row in b.rows:
+		want[Words.text(session.kernel.names, row.label)] = Words.text(session.kernel.names, row.text)
 	assert_eq(panel.brief_rows(), want)
 	var st := Units.record_or_start(session.kernel.data, session.kernel.state, code).clone() as Regiment
 	st.morale -= 7
@@ -178,7 +178,7 @@ func _court() -> GameRoot:
 
 
 func _own_code() -> String:
-	return String(WarRoom.pieces(session.kernel.data, session.kernel.state)[0]["code"])
+	return WarRoom.pieces(session.kernel.data, session.kernel.state)[0].code
 
 
 func test_all_six_sections_are_laid_in_the_panels_columns() -> void:

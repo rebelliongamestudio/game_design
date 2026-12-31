@@ -23,13 +23,13 @@ func before_each() -> void:
 
 
 func _home_sheet() -> int:
-	return int(WarRoom.pieces(repo, state)[0]["sheet"])
+	return WarRoom.pieces(repo, state)[0].sheet
 
 
 func _land_code() -> String:
-	for p: Dictionary in WarRoom.on_sheet(repo, state, _home_sheet()):
-		if not bool(p["naval"]):
-			return String(p["code"])
+	for p in WarRoom.on_sheet(repo, state, _home_sheet()):
+		if not p.naval:
+			return p.code
 	return ""
 
 
@@ -62,9 +62,9 @@ func _move_to(code: String, pack_px: Vector2) -> void:
 func _stand_alone(code: String) -> void:
 	var rect: Rect2 = WarSheets.series(repo)[_home_sheet()].rect
 	var others: Array = []
-	for p: Dictionary in WarRoom.on_sheet(repo, state, _home_sheet()):
-		if String(p["code"]) != code:
-			others.append(p["at"])
+	for p in WarRoom.on_sheet(repo, state, _home_sheet()):
+		if p.code != code:
+			others.append(p.at)
 	var best := rect.get_center()
 	var best_d := -1.0
 	for i in range(1, 8):
@@ -85,13 +85,13 @@ func test_every_regiment_on_the_sheet_stands_as_a_piece_where_we_know_it_is() ->
 	var pieces: WarPieces = view.get_node("%Pieces")
 	var on := WarRoom.on_sheet(repo, state, _home_sheet())
 	assert_eq(pieces.get_child_count(), on.size())
-	for p: Dictionary in on:
-		var node := pieces.piece(String(p["code"]))
+	for p in on:
+		var node := pieces.piece(p.code)
 		assert_not_null(node)
 		# where we know it is, or stepped aside from a neighbour on the table
-		var want := view.table_point(p["at"])
+		var want := view.table_point(p.at)
 		var off := Vector2(node.position.x - want.x, node.position.z - want.z)
-		assert_lte(maxf(absf(off.x), absf(off.y)), LookTables.number("war_spread_max_m") + 0.0001, String(p["code"]))
+		assert_lte(maxf(absf(off.x), absf(off.y)), LookTables.number("war_spread_max_m") + 0.0001, p.code)
 	_assert_apart(pieces)
 
 
@@ -112,9 +112,9 @@ func _assert_apart(pieces: WarPieces) -> void:
 ## the kernel's positions are untouched.
 func test_two_units_within_a_plinth_stand_apart() -> void:
 	var codes: Array = []
-	for p: Dictionary in WarRoom.on_sheet(repo, state, _home_sheet()):
-		if not bool(p["naval"]):
-			codes.append(String(p["code"]))
+	for p in WarRoom.on_sheet(repo, state, _home_sheet()):
+		if not p.naval:
+			codes.append(p.code)
 	assert_gte(codes.size(), 2, "premise: the home sheet holds two land units")
 	var rect: Rect2 = WarSheets.series(repo)[_home_sheet()].rect
 	var plinth_px := LookTables.number("war_piece_plinth_mm") / 1000.0 * rect.size.x / LookTables.number("war_table_w_m")
@@ -140,10 +140,10 @@ func test_a_land_piece_is_its_arms_wooden_piece_with_its_tag() -> void:
 	await wait_process_frames(2)
 	var pieces: WarPieces = view.get_node("%Pieces")
 	var seen := 0
-	for p: Dictionary in WarRoom.on_sheet(repo, state, _home_sheet()):
-		if bool(p["naval"]):
+	for p in WarRoom.on_sheet(repo, state, _home_sheet()):
+		if p.naval:
 			continue
-		var code := String(p["code"])
+		var code := p.code
 		var node := pieces.piece(code)
 		var key := Units.piece_of(repo, Units.row(repo, code))
 		var piece := node.get_node("Piece") as Node3D
@@ -170,9 +170,9 @@ func test_the_household_stands_as_the_royal_piece() -> void:
 			royal = r.regiment_code
 	assert_ne(royal, "", "the crown has a household")
 	var sheet := -1
-	for p: Dictionary in WarRoom.pieces(repo, state):
-		if String(p["code"]) == royal:
-			sheet = int(p["sheet"])
+	for p in WarRoom.pieces(repo, state):
+		if p.code == royal:
+			sheet = p.sheet
 	assert_gte(sheet, 0, "the royal regiment is on a sheet")
 	view.lay_sheet(sheet)
 	await wait_process_frames(2)
@@ -215,16 +215,16 @@ func test_a_moved_regiment_is_pushed_to_its_new_place() -> void:
 	view.lay_sheet(_home_sheet())
 	await wait_process_frames(2)
 	var pieces: WarPieces = view.get_node("%Pieces")
-	var code := String(WarRoom.on_sheet(repo, state, _home_sheet())[0]["code"])
+	var code := WarRoom.on_sheet(repo, state, _home_sheet())[0].code
 	ArmySystem.ensure(repo, state)
 	# stood in open ground: units camped nearer than the table's plinths are spread apart
 	# (WarPieces._spread), and the camp pitch (4400 m) puts a neighbour under a 5 px push
 	ClearPiece.stand_alone(view, repo, state, code)
-	var p: Dictionary = {}
-	for q: Dictionary in WarRoom.on_sheet(repo, state, _home_sheet()):
-		if String(q["code"]) == code:
+	var p: WarRoom.Piece = null
+	for q in WarRoom.on_sheet(repo, state, _home_sheet()):
+		if q.code == code:
 			p = q
-	var to: Vector2 = (p["at"] as Vector2) + Vector2(5.0, 0.0)
+	var to: Vector2 = p.at + Vector2(5.0, 0.0)
 	var m := MapCoords.pack_to_metres(repo, to)
 	Regiment.edit_of(state, code).x_m = m.x
 	Regiment.edit_of(state, code).y_m = m.y
@@ -238,8 +238,8 @@ func test_a_changed_order_keeps_the_wooden_piece() -> void:
 	view.lay_sheet(_home_sheet())
 	await wait_process_frames(2)
 	var pieces: WarPieces = view.get_node("%Pieces")
-	var p: Dictionary = WarRoom.on_sheet(repo, state, _home_sheet())[0]
-	var code := String(p["code"])
+	var p := WarRoom.on_sheet(repo, state, _home_sheet())[0]
+	var code := p.code
 	var before := pieces.piece(code)
 	ArmySystem.ensure(repo, state)
 	var now := ArmyRoute.order_of(repo, state, code)
@@ -308,9 +308,9 @@ func test_a_piece_sits_level_on_the_highest_relief_under_its_base() -> void:
 	view.lay_sheet(_home_sheet())
 	await wait_process_frames(2)
 	var pieces: WarPieces = view.get_node("%Pieces")
-	for p: Dictionary in WarRoom.on_sheet(repo, state, _home_sheet()):
-		var node := pieces.piece(String(p["code"]))
-		var ys := _corner_ys(Vector2(node.position.x, node.position.z), bool(p["naval"]))
+	for p in WarRoom.on_sheet(repo, state, _home_sheet()):
+		var node := pieces.piece(p.code)
+		var ys := _corner_ys(Vector2(node.position.x, node.position.z), p.naval)
 		assert_almost_eq(node.position.y, ys.max(), 0.00001)
 		for y: float in ys:
 			assert_lte(y, node.position.y + 0.00001, "no corner stands above the base's underside")
@@ -373,18 +373,18 @@ func test_a_click_on_the_pieces_top_picks_it_and_the_nearer_one_wins() -> void:
 
 func test_a_fleet_stands_as_a_flat_tin_token() -> void:
 	var fleet_sheet := -1
-	for p: Dictionary in WarRoom.pieces(repo, state):
-		if bool(p["naval"]):
-			fleet_sheet = int(p["sheet"])
+	for p in WarRoom.pieces(repo, state):
+		if p.naval:
+			fleet_sheet = p.sheet
 			break
 	assert_gte(fleet_sheet, 0, "the crown has a fleet")
 	view.lay_sheet(fleet_sheet)
 	await wait_process_frames(2)
 	var pieces: WarPieces = view.get_node("%Pieces")
 	var seen := 0
-	for p: Dictionary in WarRoom.on_sheet(repo, state, fleet_sheet):
-		if bool(p["naval"]):
-			var token := pieces.piece(String(p["code"])).get_node("Figures/Token") as MeshInstance3D
+	for p in WarRoom.on_sheet(repo, state, fleet_sheet):
+		if p.naval:
+			var token := pieces.piece(p.code).get_node("Figures/Token") as MeshInstance3D
 			assert_not_null(token)
 			assert_true(token.material_override is ShaderMaterial, "under the tin shader")
 			seen += 1
@@ -428,10 +428,10 @@ func test_a_push_in_flight_to_the_same_place_is_not_restarted() -> void:
 	var pieces: WarPieces = view.get_node("%Pieces")
 	var code := _land_code()
 	ClearPiece.stand_alone(view, repo, state, code)    # open ground, as above
-	var at: Vector2 = WarRoom.on_sheet(repo, state, _home_sheet())[0]["at"]
-	for p: Dictionary in WarRoom.on_sheet(repo, state, _home_sheet()):
-		if String(p["code"]) == code:
-			at = p["at"]
+	var at: Vector2 = WarRoom.on_sheet(repo, state, _home_sheet())[0].at
+	for p in WarRoom.on_sheet(repo, state, _home_sheet()):
+		if p.code == code:
+			at = p.at
 	_move_to(code, at + Vector2(5.0, 0.0))
 	view.refresh()
 	pieces._process(LookTables.number("war_plot_push_s") * 0.5)
@@ -469,8 +469,8 @@ func test_the_selection_glow_lies_under_a_pushed_piece() -> void:
 	view.lay_sheet(_home_sheet())
 	await wait_process_frames(2)
 	var pieces: WarPieces = view.get_node("%Pieces")
-	var p: Dictionary = WarRoom.on_sheet(repo, state, _home_sheet())[0]
-	var code := String(p["code"])
+	var p := WarRoom.on_sheet(repo, state, _home_sheet())[0]
+	var code := p.code
 	view.select(code)
 	assert_eq(pieces.glowing(), [code], "the selected piece glows")
 	assert_eq((view.get_node("%Hud") as WarHud).marks()["rings"], [], "no HUD ring round it")
@@ -479,7 +479,7 @@ func test_the_selection_glow_lies_under_a_pushed_piece() -> void:
 	assert_almost_eq((glow.mesh as PlaneMesh).size.x, maxf(half.x, half.y) * 2.0 * LookTables.number("war_select_glow_ratio"),
 		0.00001, "war_select_glow_ratio × the plinth across")
 	ArmySystem.ensure(repo, state)
-	var to: Vector2 = (p["at"] as Vector2) + Vector2(20.0, 0.0)
+	var to: Vector2 = p.at + Vector2(20.0, 0.0)
 	var m := MapCoords.pack_to_metres(repo, to)
 	Regiment.edit_of(state, code).x_m = m.x
 	Regiment.edit_of(state, code).y_m = m.y

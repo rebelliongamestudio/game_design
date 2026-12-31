@@ -23,8 +23,8 @@ func __ask(kind: StringName, args: Array = []) -> Variant:
 	var id := k.post(kind, args)
 	k.step()
 	for out in k.drain_outbox():
-		if out["id"] == id:
-			return out["reply"]
+		if out.id == id:
+			return out.reply
 	return null
 
 
@@ -92,7 +92,7 @@ func test_a_reign_run_on_is_one_that_was_played() -> void:
 	var play := func(kind: StringName, args: Array) -> Variant:
 		var id := other.post(kind, args)
 		other.step()
-		return other.drain_outbox().filter(func(out: Dictionary) -> bool: return out["id"] == id)[0]["reply"]
+		return other.drain_outbox().filter(func(out: Kernel.Sent) -> bool: return out.id == id)[0].reply
 	play.call(&"start_campaign", [44])
 	play.call(&"next_tick", [])
 	var to := k.state.tick + 3
@@ -104,7 +104,7 @@ func test_a_reign_run_on_is_one_that_was_played() -> void:
 			play.call(&"apply_event_choice", [other.state.court.pending_event.choices[0].choice_id])
 		var day: DayReply = play.call(&"advance_day", [])
 		if day.status == Progress.BLOCKED:
-			play.call(&"resolve_battle_decision", [day.decision["token"], DevOrders.unattended_choice(k.data, other.state, day.decision)])
+			play.call(&"resolve_battle_decision", [day.decision.token, DevOrders.unattended_choice(k.data, other.state, day.decision)])
 	assert_eq(SaveLoad.state_hash(k.state), SaveLoad.state_hash(other.state))
 
 

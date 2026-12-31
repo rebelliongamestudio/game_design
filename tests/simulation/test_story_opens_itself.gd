@@ -100,7 +100,7 @@ func __look() -> void:
 		root.battles.panel, root.cards.card(), root.pause_menu(), root.ledger_screen(), root.war_room_screen(),
 		root.missive_screen(), root.laws_screen()].filter(func(o: CanvasItem) -> bool: return o != null and o.visible)
 	assert_eq(over, [], "%s opens over nothing" % on_sheet)
-	assert_true(session.kernel.query(&"pending_decision").is_empty(), "nor while a battle asks")
+	assert_true(session.kernel.query(&"pending_decision") == null, "nor while a battle asks")
 
 
 ## Where a reign that stopped stands.

@@ -41,20 +41,20 @@ static func place(pointer: Vector2, sz: Vector2, bounds: Rect2, gap: float, left
 	return Vector2(maxf(at.x, bounds.position.x), maxf(at.y, bounds.position.y))
 
 
-func show_lines(lines: Array, pointer: Vector2, bounds: Rect2, left := false) -> void:
+func show_lines(lines: Array[SlipLine], pointer: Vector2, bounds: Rect2, left := false) -> void:
 	for c in _lines.get_children():
 		_lines.remove_child(c)
 		c.queue_free()
-	for l: Dictionary in lines:
-		if String(l["kind"]) == "rule":
+	for l in lines:
+		if l.kind == "rule":
 			var sep := HSeparator.new()
 			sep.theme_type_variation = &"WarHoverRule"
 			sep.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			_lines.add_child(sep)
 			continue
 		var label := Label.new()
-		label.text = Words.text(session.kernel.names, l["text"])
-		label.theme_type_variation = KINDS.get(String(l["kind"]), &"WarHoverLine")
+		label.text = Words.text(session.kernel.names, l.text)
+		label.theme_type_variation = KINDS.get(l.kind, &"WarHoverLine")
 		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		label.custom_minimum_size.x = _width
 		label.mouse_filter = Control.MOUSE_FILTER_IGNORE

@@ -39,7 +39,7 @@ func test_a_unit_before_the_town_has_the_page_and_no_other() -> void:
 
 
 func test_the_folio_says_that_the_unit_besieges_the_town() -> void:
-	var told: Array = WarFolio.brief(siege.repo, siege.state, siege.near)["rows"].map(func(row: Dictionary) -> Variant: return row.values())
+	var told: Array = WarFolio.brief(siege.repo, siege.state, siege.near).rows.map(func(row: WarFolio.Row) -> Array: return row.said())
 	assert_true(told.any(func(row: Array) -> bool: return Msg.make("army.folio.besieging", {"town": siege.town}) in row), str(told))
 
 

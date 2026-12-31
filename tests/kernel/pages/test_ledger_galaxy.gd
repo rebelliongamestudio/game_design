@@ -156,7 +156,7 @@ func test_the_regiment_province_index_matches_the_scan() -> void:
 	LedgerResolvers.end_memo()
 	for reg: Unit in Units.regiments_of(data, data.resolve_realm("player_realm"), s):
 		var code := reg.regiment_code
-		assert_eq(String((idx[code] as Dictionary)["province"]), Units.province_now(data, s, reg), code)
+		assert_eq(idx[code].province, Units.province_now(data, s, reg), code)
 
 
 ## A manor's cached Intel subject, read within a memo,

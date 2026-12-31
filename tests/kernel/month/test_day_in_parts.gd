@@ -22,7 +22,7 @@ func _run_day(engine: TickEngine, s: GameState, repo: DataRepository) -> int:
 		if out.status == "complete":
 			return parts
 		if out.status == "blocked":
-			engine.resolve_decision(s, String(out.decision["token"]), String(out.decision["choices"][0]))
+			engine.resolve_decision(s, out.decision.token, out.decision.choices[0])
 		elif out.status != "running":
 			fail_test("the day stopped: %s" % out)
 			return parts
@@ -42,7 +42,7 @@ func test_a_day_in_parts_ends_as_the_day_run_whole() -> void:
 		for i in 12:   # day20 closes its month on the way
 			var out := a.resolve_day(whole)
 			while out.status == "blocked":
-				a.resolve_decision(whole, String(out.decision["token"]), String(out.decision["choices"][0]))
+				a.resolve_decision(whole, out.decision.token, out.decision.choices[0])
 				out = a.resolve_day(whole)
 			assert_gt(_run_day(b, parted, repo), DayResolution.PHASES.size(), "a phase or a substep a part")
 		assert_eq(SaveLoad.state_hash(parted), SaveLoad.state_hash(whole), name)
@@ -66,7 +66,7 @@ func test_a_part_fights_one_battle_at_most_and_none_beside_the_march() -> void:
 			assert_true(marched, "the march and its contacts were a part before")
 			fought += 1
 		if out.status == "blocked":
-			engine.resolve_decision(s, String(out.decision["token"]), String(out.decision["choices"][0]))
+			engine.resolve_decision(s, out.decision.token, out.decision.choices[0])
 		elif out.status != "running":
 			break
 	assert_gt(fought, 0, "a battle was fought")
@@ -82,7 +82,7 @@ func test_a_command_runs_after_the_rest_of_the_day() -> void:
 	var revision := k.revision
 	k.post(&"advance_day", [1])
 	k.step()
-	assert_eq((k.drain_outbox().back()["reply"] as DayReply).status, "running")
+	assert_eq((k.drain_outbox().back().reply as DayReply).status, "running")
 	assert_eq(k.revision, revision, "half a day is no new revision")
 	var seen := []
 	k.post(&"fixture", [func(s: GameState) -> void: seen.append([s.absolute_day(), s.day_resolution])])
@@ -91,7 +91,7 @@ func test_a_command_runs_after_the_rest_of_the_day() -> void:
 	k.drain_outbox()
 	k.post(&"advance_day", [1])
 	k.step()
-	var reply: DayReply = k.drain_outbox().back()["reply"]
+	var reply: DayReply = k.drain_outbox().back().reply
 	assert_eq([reply.status, reply.ended], ["complete", day], "the clock still hears of the day")
 	assert_eq(k.state.absolute_day(), day + 1, "and no other day began")
 
@@ -202,7 +202,7 @@ func test_a_crowded_march_in_parts_ends_as_the_day_run_whole() -> void:
 			var out := engine.resolve_day(s, false, parts)
 			while out.status == "running" or out.status == "blocked":
 				if out.status == "blocked":
-					engine.resolve_decision(s, String(out.decision["token"]), String(out.decision["choices"][0]))
+					engine.resolve_decision(s, out.decision.token, out.decision.choices[0])
 				out = engine.resolve_day(s, false, parts)
 			assert_eq(out.status, "complete")
 		ends.append(SaveLoad.state_hash(s))

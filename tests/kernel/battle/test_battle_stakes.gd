@@ -58,10 +58,10 @@ func test_a_field_lost_under_the_banner_is_told_with_what_it_cost() -> void:
 	var realm := String(f.repo.resolve_realm("player_realm"))
 	for kind: String in ["duel", "rite"]:
 		var asked := BattleParley.offer(f.repo, s, battle.id)
-		assert_eq(asked.decision.get("step", ""), kind)
-		var choice := "banner" if kind == "rite" else String(asked.decision["choices"].filter(
+		assert_eq(asked.decision.step, kind)
+		var choice := "banner" if kind == "rite" else String(asked.decision.choices.filter(
 			func(c: String) -> bool: return c.begins_with("champion:"))[0])
-		assert_eq(BattleParley.choose(f.repo, s, String(asked.decision["token"]), choice).status, "accepted")
+		assert_eq(BattleParley.choose(f.repo, s, asked.decision.token, choice).status, "accepted")
 	var legitimacy := s.realm.legitimacy
 	var fought := BattleNews.copy_of(battle.book.report_events)
 	battle.def.units.clear()

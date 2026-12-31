@@ -1,4 +1,6 @@
 extends GutTest
+
+const Rows := preload("res://tests/view_rows.gd")
 const SuiteData := preload("res://tests/suite_data.gd")
 ## Up to four held cells laid as ONE sheet: WarSheets.union, and the pieces split by it.
 
@@ -90,8 +92,8 @@ func test_no_sheet_no_union() -> void:
 func test_the_pieces_split_by_a_union() -> void:
 	var p := _pair()
 	for i: int in p:
-		assert_eq(WarRoom.partition(repo, state, WarSheets.union(repo, [i])), WarRoom.partition(repo, state, i))
-	var both := WarRoom.on_sheet(repo, state, WarSheets.union(repo, p)).map(func(q: Dictionary) -> String: return String(q["code"]))
+		assert_eq(Rows.of(WarRoom.partition(repo, state, WarSheets.union(repo, [i]))), Rows.of(WarRoom.partition(repo, state, i)))
+	var both := WarRoom.on_sheet(repo, state, WarSheets.union(repo, p)).map(func(q: WarRoom.Piece) -> String: return q.code)
 	for i: int in p:
-		for q: Dictionary in WarRoom.on_sheet(repo, state, i):
-			assert_true(String(q["code"]) in both, "%s stands on the union" % q["code"])
+		for q in WarRoom.on_sheet(repo, state, i):
+			assert_true(q.code in both, "%s stands on the union" % q.code)

@@ -168,7 +168,7 @@ func map_view() -> BattleMapView:
 
 
 ## The question `pending` (Kernel.query's pending_decision) as its window is told it.
-func decision(pending: Dictionary) -> DecisionView:
+func decision(pending: KingQuestion) -> DecisionView:
 	return BattlePresentation.decision(_repo, _state(), pending)
 
 

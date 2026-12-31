@@ -13,8 +13,8 @@ func before_each() -> void:
 
 
 func _sheet_of_first_regiment() -> WarSheets.Sheet:
-	var p: Dictionary = WarRoom.pieces(repo, state)[0]
-	return WarSheets.series(repo)[int(p["sheet"])]
+	var p := WarRoom.pieces(repo, state)[0]
+	return WarSheets.series(repo)[p.sheet]
 
 
 ## The supply lines move with the pieces (WarSupplyFlow):

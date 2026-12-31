@@ -1342,16 +1342,16 @@ func _process(delta: float) -> void:
 		_battle_frame = false  # the world is loaded: frame the staged battle
 		frame_camera(_root.current_screen.map3d_view())
 		print("battle framed at frame %d: %s" % [_frames, _at3d])
-	if _battle_case == "field" and _frames >= 24 and String(session.kernel.query(&"pending_decision").get("kind", "")) == "encounter":
-		session.run(&"resolve_battle_decision", [String(session.kernel.query(&"pending_decision")["token"]), "continue"])
+	if _battle_case == "field" and _frames >= 24 and __asked_kind() == "encounter":
+		session.run(&"resolve_battle_decision", [(session.kernel.query(&"pending_decision") as KingQuestion).token, "continue"])
 		if _battle_arm != "" and _speed >= 0:
 			_start_clock()  # the encounter stopped the clock: play the battle on
 	if _envoys_read >= 0 and _frames >= _envoys_read:
 		_envoys_read = -1
 		_click_parley("GoOn")
 	if (_duel_fate != "" or _envoys != "" or _rite != "") and _frames >= _duel_at and _root != null \
-			and String(session.kernel.query(&"pending_decision").get("kind", "")) == BattleParley.KIND:
-		var step := String(session.kernel.query(&"pending_decision")["step"])
+			and __asked_kind() == BattleParley.KIND:
+		var step := (session.kernel.query(&"pending_decision") as KingQuestion).step
 		if step == BattleEnvoys.STEP:
 			_answer_envoys()
 		elif _rite != "":
@@ -2053,9 +2053,9 @@ func _ledger_step() -> void:
 ## scene for the plan layer's look.
 func _seed_war_plans() -> void:
 	var at := Vector2(-1, -1)
-	for q: Dictionary in WarRoom.pieces(session.kernel.data, session.kernel.state):
-		if not bool(q["naval"]) and (_war_focus == "" or String(q["code"]) == _war_focus):
-			at = q["at"]
+	for q in WarRoom.pieces(session.kernel.data, session.kernel.state):
+		if not q.naval and (_war_focus == "" or q.code == _war_focus):
+			at = q.at
 			break
 	var k := 1000.0 / float(MapCoords.metres_per_pack_px(session.kernel.data))
 	var km := func(x: float, y: float) -> Vector2: return at + Vector2(x, y) * k
@@ -2091,8 +2091,8 @@ func _war_room_step() -> void:
 			var tab := _root.bottom_bar().button("WAR ROOM")
 			_real_click(tab, tab.size * 0.5)
 			print("war: open=%s sheet=%d" % [screen.visible, view.sheet_index()])
-			print("war: pieces=%s" % [WarRoom.pieces(session.kernel.data, session.kernel.state).map(func(q: Dictionary) -> String:
-				return "%s@%d" % [q["code"], int(q["sheet"])])])
+			print("war: pieces=%s" % [WarRoom.pieces(session.kernel.data, session.kernel.state).map(func(q: WarRoom.Piece) -> String:
+				return "%s@%d" % [q.code, q.sheet])])
 			_war_to(1)
 	elif _war_phase == 1:
 		# the room is open and a sheet is laid and not rolling: ask for the other
@@ -2421,9 +2421,9 @@ func _seed_hold_line() -> void:
 ## --war-hint: a spy report of foreign men a few km off the focus, come in.
 func _seed_war_hint() -> void:
 	var at := Vector2(-1, -1)
-	for q: Dictionary in WarRoom.pieces(session.kernel.data, session.kernel.state):
-		if not bool(q["naval"]) and (_war_focus == "" or String(q["code"]) == _war_focus):
-			at = q["at"]
+	for q in WarRoom.pieces(session.kernel.data, session.kernel.state):
+		if not q.naval and (_war_focus == "" or q.code == _war_focus):
+			at = q.at
 			break
 	var k := MapCoords.px_per_unit(session.kernel.data)
 	var spot := at + Vector2(24.0, -5.0) * k if _war_focus_px.x < 0.0 else _war_focus_px
@@ -2787,12 +2787,12 @@ func _tactics_step() -> void:
 			if _root.report_popup() != null and _root.report_popup().visible:
 				var seal := _root.report_popup().seal_button()
 				_real_click(seal, seal.size * 0.5)
-			elif session.clock.speed == 0 and session.kernel.query(&"pending_decision").is_empty():
+			elif session.clock.speed == 0 and session.kernel.query(&"pending_decision") == null:
 				_start_clock()
 			if _frames % 200 < 20:
 				print("tactics: frame %d day %d clock %d asked %s" % [_frames, session.kernel.state.absolute_day(), session.clock.speed,
-					session.kernel.query(&"pending_decision").get("kind", "-")])
-			var asked := String(session.kernel.query(&"pending_decision").get("kind", ""))
+					__asked_kind()])
+			var asked := __asked_kind()
 			if not asked in ["", BattleTacticChoice.KIND]:
 				BattleStage.answer_pending(session)
 		return
@@ -3067,3 +3067,9 @@ func battle_capture_warm(paths: Array) -> String:
 			return "cannot load capture dependency: " + path
 		_held.append(resource)
 	return ""
+
+
+## The kind of the question the day waits on, "" for none.
+func __asked_kind() -> String:
+	var pending: KingQuestion = session.kernel.query(&"pending_decision")
+	return pending.kind if pending != null else ""

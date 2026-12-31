@@ -118,7 +118,7 @@ func test_labels() -> void:
 
 func test_the_instances_are_the_plans_rows() -> void:
 	var ws := LedgerResolvers.instances("workshops", data, s)
-	assert_eq(ws.map(func(r: Dictionary) -> String: return String(r["id"])), ["workshop:%d" % cell])
+	assert_eq(ws.map(func(r: LedgerResolvers.Instance) -> String: return r.id), ["workshop:%d" % cell])
 	var lines := LedgerResolvers.instances("supply_lines", data, s)
 	assert_eq(lines.size(), SupplyRoad.months(data, s).size())
 

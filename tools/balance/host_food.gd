@@ -156,10 +156,10 @@ static func __play_to(repo: DataRepository, engine: TickEngine, state: GameState
 		var day := engine.resolve_day(state)
 		while day.status == Progress.BLOCKED:
 			var asked := day.decision
-			var reply := engine.resolve_decision(state, String(asked["token"]),
+			var reply := engine.resolve_decision(state, asked.token,
 				DevOrders.unattended_choice(repo, state, asked))
 			if reply.status != DecisionReply.ACCEPTED:
-				printerr("host_food: day %d takes no answer to %s" % [state.absolute_day(), asked["kind"]])
+				printerr("host_food: day %d takes no answer to %s" % [state.absolute_day(), asked.kind])
 				return false
 			day = engine.resolve_day(state)
 		if day.status != Progress.COMPLETE:

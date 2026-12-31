@@ -754,9 +754,9 @@ func _measure_days(days: int) -> void:
 				Units.row(kernel.data, reg.regiment_code, kernel.state)), CARRY_M)
 			carried = ms.size()
 		if session.clock.speed == 0:  # a battle asks: play on
-			var asked: Dictionary = kernel.query(&"pending_decision")
-			if not asked.is_empty():
-				session.run(&"resolve_battle_decision", [String(asked["token"]), "continue"])
+			var asked: KingQuestion = kernel.query(&"pending_decision")
+			if asked != null:
+				session.run(&"resolve_battle_decision", [asked.token, "continue"])
 			session.clock.set_speed(4)
 		var day: int = kernel.state.absolute_day()
 		var settling := session.clock.settling
@@ -816,9 +816,9 @@ func _play(seconds: float, speed: int, held := true) -> int:
 		if held:
 			_root.day.hold_clock_before_month_end(DAY_CEILING)
 		if session.clock.speed != speed:  # a battle asks: play on
-			var asked: Dictionary = session.kernel.query(&"pending_decision")
-			if not asked.is_empty():
-				session.run(&"resolve_battle_decision", [String(asked["token"]), "continue"])
+			var asked: KingQuestion = session.kernel.query(&"pending_decision")
+			if asked != null:
+				session.run(&"resolve_battle_decision", [asked.token, "continue"])
 			session.clock.set_speed(speed)
 		await get_tree().process_frame
 		frames += 1

@@ -6,7 +6,7 @@ extends RefCounted
 
 ## The waiting step for the parley's window: the commander who performs the rite, the one he faces, and
 ## each rite with its gains and its price. A strike that honour or the laws bar is there too, with the reason.
-static func asked(repo: DataRepository, state: GameState, battle: Battle, pending: Dictionary) -> DecisionView.Rite:
+static func asked(repo: DataRepository, state: GameState, battle: Battle, pending: KingQuestion) -> DecisionView.Rite:
 	var crown := BattleParley.crown_side(state, battle)
 	var out := DecisionView.Rite.new()
 	out.step = BattleKingsRite.STEP
@@ -14,7 +14,7 @@ static func asked(repo: DataRepository, state: GameState, battle: Battle, pendin
 	out.place_pack = MapCoords.metres_to_pack(repo, battle.at())
 	out.leader = BattlePresentation.man_view(repo, state, BattleEnvoys.speaker(repo, state, battle, crown))
 	out.enemy = BattlePresentation.man_view(repo, state, BattleEnvoys.speaker(repo, state, battle, BattleParley.other_side(crown)))
-	for choice: String in pending["choices"]:
+	for choice: String in pending.choices:
 		var option := DecisionView.RiteAnswer.new()
 		option.choice = choice
 		if choice.begins_with(BattleKingsRite.RAISE):

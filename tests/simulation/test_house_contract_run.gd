@@ -194,9 +194,9 @@ func _kernel(s: GameState) -> Kernel:
 func _run(k: Kernel, kind: StringName, args: Array = []) -> Variant:
 	var id := k.post(kind, args)
 	k.step()
-	for out: Dictionary in k.drain_outbox():
-		if int(out["id"]) == id:
-			return out["reply"]
+	for out in k.drain_outbox():
+		if out.id == id:
+			return out.reply
 	return null
 
 
@@ -209,7 +209,7 @@ func _leave_unheard(k: Kernel) -> void:
 func _day(k: Kernel) -> void:
 	var out: DayReply = _run(k, &"advance_day")
 	while out.status == Progress.BLOCKED:
-		_run(k, &"resolve_battle_decision", [String(out.decision["token"]), Play.unattended_choice(repo, k.state, out.decision)])
+		_run(k, &"resolve_battle_decision", [out.decision.token, Play.unattended_choice(repo, k.state, out.decision)])
 		out = _run(k, &"advance_day")
 	if out.status != Progress.COMPLETE:
 		fail_test("day %d stopped: %s" % [k.state.absolute_day(), out])

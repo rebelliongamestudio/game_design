@@ -64,16 +64,18 @@ var __unsaved := false
 ## Whether the write seal runs. Off in release: it hashes the whole state twice a step.
 static var check_writes := OS.is_debug_build()
 
-var __inbound: Array[Dictionary] = []
-var __outbound: Array[Dictionary] = []
+var __inbound: Array[Posted] = []
+var __outbound: Array[Sent] = []
 var __next_id := 1
 var __steps := 0
 var __commands: Dictionary = {}
 var __queries: Dictionary = {}
 ## Set by a command that changed the state the views mirror.
 var __changed := false
-## The pending decision as last announced (the `decision` event).
-var __announced_decision: Dictionary = {}
+## The fingerprint of the pending decision as last announced (the `decision` event): 0 for none, __UNHEARD
+## when the announcement was dropped before anybody heard it.
+var __announced_decision := 0
+const __UNHEARD := -1
 ## What the day that ended last brought, until the reply that tells of it goes out.
 var __day_events: Array[KernelEvent] = []
 ## The last letter told by a `letter_came` event, or older than all that are to be told.
@@ -92,6 +94,46 @@ var __sealed_at := 0
 var __sealed_revisions: Array[int] = []
 ## Whether the next seal reads every record: a reign began, or a fixture ran.
 var __seal_in_full := false
+
+
+## A command as it waits for the next step.
+class Posted:
+	extends RefCounted
+
+	var id := 0
+	var kind: StringName
+	var args: Array = []
+
+
+	func _init(p_id: int, p_kind: StringName, p_args: Array) -> void:
+		id = p_id
+		kind = p_kind
+		args = p_args
+
+
+## What a step sends out: the `reply` to a command under the command's `id`, or an event, `id` 0, with its `payload`.
+class Sent:
+	extends RefCounted
+
+	var id := 0
+	var kind: StringName
+	var reply: Variant = null
+	var payload: Variant = null
+
+
+	static func answer(to: Posted, p_reply: Variant) -> Sent:
+		var sent := Sent.new()
+		sent.id = to.id
+		sent.kind = to.kind
+		sent.reply = p_reply
+		return sent
+
+
+	static func event(p_kind: StringName, p_payload: Variant) -> Sent:
+		var sent := Sent.new()
+		sent.kind = p_kind
+		sent.payload = p_payload
+		return sent
 
 
 func _init(repo: DataRepository) -> void:
@@ -142,7 +184,7 @@ func post(kind: StringName, args: Array = []) -> int:
 	assert(__commands.has(kind), "unknown kernel command: %s" % kind)
 	var id := __next_id
 	__next_id += 1
-	__inbound.append({"id": id, "kind": kind, "args": args})
+	__inbound.append(Posted.new(id, kind, args))
 	return id
 
 ## Runs every command queued so far, in the order posted. A command posted
@@ -153,12 +195,12 @@ func step() -> void:
 	__steps += 1
 	var batch := __inbound
 	__inbound = []
-	for cmd: Dictionary in batch:
+	for cmd in batch:
 		__changed = false
-		if __day_running and cmd["kind"] != &"advance_day":
+		if __day_running and cmd.kind != &"advance_day":
 			__day_ended = __advance_day()
 			__unsaved = true
-		var reply: Variant = (__commands[cmd["kind"]] as Callable).callv(cmd["args"])
+		var reply: Variant = (__commands[cmd.kind] as Callable).callv(cmd.args)
 		if __changed and state != null:
 			StoryWatch.settle(data, state)
 		# A command's events go out before its reply, so whoever handles the
@@ -167,13 +209,13 @@ func step() -> void:
 		if __changed:
 			__event(&"state_changed")
 		__announce_decision()
-		__announce_day(cmd["kind"])
-		__announce_letters(cmd["kind"])
+		__announce_day(cmd.kind)
+		__announce_letters(cmd.kind)
 		__announce_couriers()
-		__outbound.append({"id": cmd["id"], "kind": cmd["kind"], "reply": reply})
+		__outbound.append(Sent.answer(cmd, reply))
 		if __changed:
 			__revision += 1
-		__note_unsaved(cmd["kind"], reply)
+		__note_unsaved(cmd.kind, reply)
 	if not __day_running:
 		__seal_state()
 
@@ -194,9 +236,9 @@ func __note_unsaved(kind: StringName, reply: Variant) -> void:
 			if __changed:
 				__unsaved = true
 
-## The outbound queue, emptied: replies `{id, kind, reply}` in the order their
-## commands ran, and events `{id: 0, kind, payload}` where they were raised.
-func drain_outbox() -> Array[Dictionary]:
+## The outbound queue, emptied: replies in the order their commands ran, and events (`id` 0) where they
+## were raised.
+func drain_outbox() -> Array[Sent]:
 	var out := __outbound
 	__outbound = []
 	return out
@@ -221,15 +263,16 @@ func query_kinds() -> Array:
 
 
 func __event(kind: StringName, payload: Variant = null) -> void:
-	__outbound.append({"id": 0, "kind": kind, "payload": payload})
+	__outbound.append(Sent.event(kind, payload))
 
-## The `decision` event: the pending decision changed ({} when none is left).
+## The `decision` event: the pending decision changed (null when none is left).
 func __announce_decision() -> void:
 	var pending := __pending_decision()
-	if pending.hash() == __announced_decision.hash():
+	var now := pending.fingerprint() if pending != null else 0
+	if now == __announced_decision:
 		return
-	__announced_decision = pending.duplicate(true)
-	__event(&"decision", pending.duplicate(true))
+	__announced_decision = now
+	__event(&"decision", pending)
 
 ## The events of a day that is over, with the reply that tells of it; none of the days played at once (dev_run_on).
 func __announce_day(kind: StringName) -> void:
@@ -360,9 +403,9 @@ func __start_campaign(seed_value: int = 42) -> Result:
 func __begin_reign(reign: GameState, how: String) -> void:
 	state = reign
 	for waiting in __outbound:
-		if waiting["id"] == 0 and waiting["kind"] == &"decision":
-			__announced_decision = {"dropped": true}   # nobody heard it: told anew
-	__outbound = __outbound.filter(func(waiting: Dictionary) -> bool: return waiting["id"] != 0)
+		if waiting.id == 0 and waiting.kind == &"decision":
+			__announced_decision = __UNHEARD
+	__outbound = __outbound.filter(func(waiting: Sent) -> bool: return waiting.id != 0)
 	if reign != null:   # a preview is of the reign to come; the title may have made it before a restart ran
 		reign.land.lay(LandMap.of(data))   # one built elsewhere, or under another repository
 		__preview = null
@@ -430,7 +473,7 @@ func __restart() -> void:
 
 ## One day. Works step; when the day is the tick's last, the tick itself runs
 ## and the `month_closed` event carries its report. A day that stops short replies
-## its status, error and the raw pending `decision`; a kernel error also
+## its status, error and the pending `decision`; a kernel error also
 ## raises `day_stopped`.
 ##
 ## With `parts` > 0 it runs that many parts of the day (TickEngine.resolve_day)
@@ -486,15 +529,12 @@ func __close_month(report: TickReport) -> void:
 	MattersHeard.hear_anew(state)
 	__event(&"month_closed", report)
 
-## The battle decision the day waits on ({token, kind, battle_id, ...}), or {}
-## when none is open.
-func __pending_decision() -> Dictionary:
+## The decision the day waits on, a copy; null when none is open.
+func __pending_decision() -> KingQuestion:
 	if state == null or state.day_resolution == null:
-		return {}
+		return null
 	var pending := state.day_resolution.pending_decision
-	if pending.is_empty() or String(pending.get("selected", "")) != "":
-		return {}
-	return pending.duplicate(true)
+	return pending.clone() as KingQuestion if pending != null else null
 
 ## The player's answer to the pending decision.
 func __resolve_battle_decision(token: String, choice: String) -> DecisionReply:
@@ -540,9 +580,9 @@ func __dev_run_on(tick: int) -> Answer:
 		if day.status != Progress.BLOCKED:
 			return Answer.refused(day.error)
 		var asked := day.decision
-		var answered := __resolve_battle_decision(String(asked["token"]), DevOrders.unattended_choice(data, state, asked))
+		var answered := __resolve_battle_decision(asked.token, DevOrders.unattended_choice(data, state, asked))
 		if answered.status != DecisionReply.ACCEPTED:
-			return Answer.refused(Msg.make("dev.refused.no_answers", {"code": String(asked["kind"])}))
+			return Answer.refused(Msg.make("dev.refused.no_answers", {"code": asked.kind}))
 	return Answer.new()
 
 ## DEV MODE: `gold` for the treasury.

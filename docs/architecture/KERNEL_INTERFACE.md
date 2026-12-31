@@ -66,16 +66,16 @@ the kernel, or the title's preview.
 |---|---|
 | `post(kind, args := []) -> int` | puts a command on the inbound queue; returns its id |
 | `step()` | takes the **whole** inbound queue and runs it in the order posted; a command posted during the step waits for the next one |
-| `drain_outbox() -> Array[Dictionary]` | hands over the outbound queue and empties it |
+| `drain_outbox() -> Array[Kernel.Sent]` | hands over the outbound queue and empties it |
 | `query(kind, args := []) -> Variant` | a computed read, synchronous; returns values or copies, never a reference into the state |
 | `revision: int` | counts those commands (`state_changed`), for the kernel's own answers and for tests. No view reads it: it hears the event |
 | `unsaved: bool` | whether the reign holds anything its last `save_campaign` or `load_campaign` does not, the war room's plans among it. The `mark_…` commands of what the player has seen leave it as it was. What loading and leaving ask about (`GameRoot`) |
 | `has_pending() -> bool` | whether commands wait |
 
 An id is the kernel's own sequence number, 1, 2, 3 …: unique within one kernel and
-deterministic. A command's reply goes out as `{id, kind, reply}`. An event the kernel
-raises by itself goes out as `{id: 0, kind, payload}`, before the reply of the command
-that raised it.
+deterministic. A command's reply goes out as a `Kernel.Sent` with its `id`, `kind` and `reply`. An event the
+kernel raises by itself goes out as one with `id` 0 and its `payload`, before the reply of the
+command that raised it.
 
 `preview_campaign(seed) -> ReignAnswers` answers about the campaign `start_campaign(seed)` would begin, made
 once, for the title to show. The start then takes this very campaign, so one the title has shown is not made
@@ -138,7 +138,7 @@ not. One that brings something back is a small class that extends it, in its giv
 
 | Query (args) | Returns |
 |---|---|
-| `pending_decision()` | the decision the day waits on, `{token, kind, choices, ...}` (below); `{}` when none |
+| `pending_decision()` | the decision the day waits on, a `KingQuestion` (`token`, `kind`, `choices` and whom it is about; below); `null` when none |
 | `battle_view()` | a `BattleView` (`BattlePresentation.snapshot`): what the crown knows of its battles, made new for each call from copied facts and delivered estimates, never battle truth. `decision` is the waiting decision as its window shows it, a `DecisionView` by kind (`kernel.battles.decision` makes the same of `pending_decision()`); the war room reads a unit's tasks as a `TaskView` and prices one with `kernel.battles.task_quote` |
 | `event_costs()` | what each choice of the pending event would take: choice id -> `EventSystem.Cost`; `{}` when none waits. A what-if: each choice is answered on a copy |
 | `order_cost(req: ActionRequest)` | what the order would take now, as an `EventSystem.Cost`; null when it would be refused. A what-if: it is run on a copy |
@@ -166,7 +166,7 @@ not. One that brings something back is a small class that extends it, in its giv
 | `reign_began` | `"new"`, `"loaded"` or `"ended"` | a campaign started, loaded, or was dropped |
 | `month_closed` | `TickReport` | a month closed |
 | `order_explained` | `OrderLessons.Said`: the `speaker`, the `changes` as messages and the `lesson`, whose line the talk words | an order carried out by `try_execute` or `apply_order` is the first of its kind while the council explains (`COUNCIL_SYSTEM.md`, "Scaffolding decay"); it comes before the order's reply |
-| `decision` | the pending decision, `{}` when none | the pending decision changed |
+| `decision` | the pending decision (`KingQuestion`), `null` when none | the pending decision changed |
 | `day_stopped` | the kernel's error, a message or a String | a kernel error stopped the day; `CampaignMessages.day_stopped` words it |
 | `plans_changed` | — | a war-room plans write landed |
 | `missives_seen` | — | letters went from unseen to seen |
