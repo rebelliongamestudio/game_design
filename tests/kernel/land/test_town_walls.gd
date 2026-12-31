@@ -41,11 +41,12 @@ func __order() -> void:
 
 ## `count` days of work; the towns whose wall stood with the last of them.
 func __work(count: int) -> Array[String]:
-	var done: Array[String] = []
+	var stood: Array[String] = []
 	for i in count:
 		s.day += 1
-		done = TownWalls.work_day(repo, s, Siege.towns(s))
-	return done
+		stood = TownWalls.standing(s)
+		TownWalls.work_day(repo, s, Siege.towns(s))
+	return TownWalls.standing(s).filter(func(of: String) -> bool: return not of in stood)
 
 
 func __besiege() -> void:
@@ -164,7 +165,7 @@ func test_the_day_works_on_it_and_the_letter_tells() -> void:
 	__order()
 	s.land.wall_to_write(town).done = days - 1
 	var engine := TickEngine.new(repo)
-	assert_true(engine.advance_day(s) != null)
+	assert_true(engine.advance_day(s))
 	assert_true(s.land.town(town).wall.stands())
 	assert_eq(s.post.missives.filter(func(m: Missive) -> bool: return m.kind == "wall").size(), 1)
 

@@ -1,7 +1,7 @@
 class_name PostListener
 extends NewsListener
 ## What the king is written of as it happens, though who tells of it stands below the post and cannot file a letter
-## (NewsRegister): the crown's loans, and a house in a foreign pay. An order that is only tried tells it into the copy,
+## (NewsRegister): the crown's loans, a house in a foreign pay, and a town's new wall. An order that is only tried tells it into the copy,
 ## and the letter is written there alone.
 
 const NAME := "post"
@@ -23,5 +23,7 @@ func wake(repo: DataRepository, state: GameState, news: News) -> void:
 	elif news is PlotFound:
 		var plot := news as PlotFound
 		MissiveLog.add(repo, state, RealmLetters.plot_found(repo, state, plot.kingdom, plot.family, plot.gold))
+	elif news is WallStands:
+		MissiveLog.add(repo, state, RealmLetters.wall_stands(state, (news as WallStands).town))
 	else:
 		super(repo, state, news)

@@ -1,12 +1,22 @@
 class_name LettersListener
 extends NewsListener
-## What those who write to the king hear of (NewsRegister).
+## What those who write to the king hear of (NewsRegister): most of it in the evening, and what the realm learns at once.
 
 const NAME := "letters"
 
 
 func subject() -> String:
 	return NAME
+
+
+## What is written as it happens.
+func wake(repo: DataRepository, state: GameState, news: News) -> void:
+	if news is ThingMastered:
+		MissiveLog.add(repo, state, MonthLetters.mastered(repo, state, repo.learnings[(news as ThingMastered).thing]))
+	elif news is LearningOpens:
+		MissiveLog.add(repo, state, MonthLetters.learning_open(repo, state, repo.learnings[(news as LearningOpens).thing]))
+	else:
+		super(repo, state, news)
 
 
 ## What the letters have heard in a day, by kind, each in the order it came.

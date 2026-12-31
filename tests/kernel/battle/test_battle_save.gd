@@ -109,7 +109,7 @@ func test_blocked_day_transaction_round_trip_preserves_cursor_and_journal() -> v
 	s.day_resolution.substep_index = 2
 	s.day_resolution.battle_ids = [3, 4]
 	s.day_resolution.battle_index = 1
-	s.day_resolution.journal.works = [{"cell": 7, "building": "manor_house"}]
+	s.day_resolution.journal.battles = [BattleNews.of_kind(BattleNews.END)]
 	s.day_resolution.block_on_encounter(4)
 	var packed := JSON.stringify(s.to_dict(), "", true)
 	var back := SuiteData.load_save(repo, JSON.parse_string(packed))

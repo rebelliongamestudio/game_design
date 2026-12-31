@@ -58,24 +58,20 @@ static func begin(repo: DataRepository, state: GameState, code: String) -> Chang
 		Msg.make("development.reason.learning_chosen", {"thing": rule.named()}))
 
 
-## The day's end of learning: what is mastered from today on. The caller has the story know of each (FLAG).
-static func settle_day(repo: DataRepository, state: GameState) -> Array[LearningRule]:
-	var out: Array[LearningRule] = []
+## The day's end of learning: tells what is mastered from today on (ThingMastered).
+static func settle_day(repo: DataRepository, state: GameState) -> void:
 	for made in state.country.learning:
 		if made.ready_day() == state.absolute_day() and repo.learnings.has(made.code):
-			out.append(repo.learnings[made.code])
-	return out
+			NewsBus.post(repo, state, ThingMastered.of(made.code))
 
 
-## The choices that stand open and that the king has not been told of, one thing of each tier for all of
-## them; from now on he has. Told once, even if the score falls and comes back.
-static func newly_open(repo: DataRepository, state: GameState) -> Array[LearningRule]:
-	var out: Array[LearningRule] = []
+## Tells of the choices that stand open and that the king has not been told of (LearningOpens), one thing of each
+## tier for all of them; from now on he has. Told once, even if the score falls and comes back.
+static func tell_open(repo: DataRepository, state: GameState) -> void:
 	for rule in choices(repo, state):
 		var choice := "%s_%d" % [rule.axis, rule.tier]
 		if not choice in state.country.learning_told:
 			state.country.tell_open(choice)
-			out.append(rule)
-	return out
+			NewsBus.post(repo, state, LearningOpens.of(rule.code))
 
 

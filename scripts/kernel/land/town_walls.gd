@@ -122,14 +122,17 @@ static func begin(repo: DataRepository, state: GameState, town: String) -> void:
 	state.land.begin_wall(TownWall.new(town, state.absolute_day(), days_of_work(repo, state)))
 
 
-## One day's work on every wall in building, but round a town that is `besieged`. Returns the towns whose wall stands with it, in code order.
-static func work_day(repo: DataRepository, state: GameState, besieged: Array[String]) -> Array[String]:
+## One day's work on every wall in building, in code order, but round a town that is `besieged`. Tells of each that
+## stands with it (WallStands).
+static func work_day(repo: DataRepository, state: GameState, besieged: Array[String]) -> void:
 	var towns: Array[String] = []
 	for wall in state.land.walls():
 		if not wall.stands() and __is_ours(repo, state, wall.town) and not wall.town in besieged:
 			towns.append(wall.town)
 	towns.sort()
-	return towns.filter(func(town: String) -> bool: return state.land.wall_to_write(town).work(state.absolute_day()))
+	for town in towns:
+		if state.land.wall_to_write(town).work(state.absolute_day()):
+			NewsBus.post(repo, state, WallStands.of(town))
 
 
 static func __stands(state: GameState, town: String) -> bool:

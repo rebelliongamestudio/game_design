@@ -342,10 +342,9 @@ static func live_regiments(repo: DataRepository, state: GameState, host_code: St
 
 ## The month's toll on the crown's land regiments standing in an active
 ## hazard: its kind's wounds_permille of the fit heads (whole, never past the
-## headcount) and its morale, each reported with its reason. Code order. The
-## news are messages.
-static func settle_hazards(repo: DataRepository, state: GameState) -> Array:
-	var news: Array = []
+## headcount) and its morale. Code order. Tells of the wounded with their reason
+## (HazardTold).
+static func settle_hazards(repo: DataRepository, state: GameState) -> void:
 	var codes: Array = state.force.regiments.keys()
 	codes.sort()
 	for c in codes:
@@ -362,6 +361,7 @@ static func settle_hazards(repo: DataRepository, state: GameState) -> Array:
 			var fit := fit_count(repo, state, code)
 			@warning_ignore("integer_division")  # whole heads
 			var lost := fit * k.wounds_permille / 1000
+			var told: HazardTold = null
 			if lost > 0:
 				var result := MilitaryRoster.transfer_units(repo, state, "hazard:%d:%s:%s" % [state.tick, code, id],
 					[MenMove.OfUnit.new(code, "fit", "wounded", lost)], Msg.make("army.personnel.hazard_wounds", {"hazard": h.label}))
@@ -370,10 +370,11 @@ static func settle_hazards(repo: DataRepository, state: GameState) -> Array:
 				# a hazard we do not know is felt, never named
 				var what := Msg.make("hazard.news.the", {"hazard": h.label}) if Hazards.known(repo, state, id) \
 					else Msg.make("hazard.news.trouble")
-				news.append(Msg.make("hazard.news.wounds", {"regiment": code, "lost": lost, "what": what}))
+				told = HazardTold.of(Msg.make("hazard.news.wounds", {"regiment": code, "lost": lost, "what": what}))
 			state.force.mark_men(marker, state.tick)
 			# the month's drift toward the supply mark gives back more than this
 			# takes, so the regiment is HELD lower while it stands here: no news
 			var entry := Regiment.edit_of(state, code)
 			entry.morale = clampi(entry.morale + k.morale, 0, 100)
-	return news
+			if told != null:
+				NewsBus.post(repo, state, told)

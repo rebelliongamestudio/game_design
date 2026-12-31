@@ -121,14 +121,15 @@ func test_it_is_mastered_on_its_day_for_good() -> void:
 	assert_eq(ready, s.absolute_day() + repo.learnings["bombard"].days)
 	for i in repo.learnings["bombard"].days:
 		assert_eq(Learning.mastered(s), [] as Array[String])
-		assert_eq(Learnings.settle_day(repo, s), [] as Array[LearningRule])
+		assert_eq(__mastered_today(), 0)
 		__next_day()
 	assert_eq(Learning.mastered(s), ["bombard"] as Array[String])
-	assert_eq(Learnings.settle_day(repo, s), [repo.learnings["bombard"]] as Array[LearningRule])
+	assert_eq(__mastered_today(), 1)
+	assert_true("learned_bombard" in s.court.event_state.flags)
 	DevelopmentSystem.move(repo, s, player, "renaissance", -1000, Msg.make("test"))
 	assert_true("bombard" in DevelopmentSystem.unlocked(repo, s, player))
 	__next_day()
-	assert_eq(Learnings.settle_day(repo, s), [] as Array[LearningRule], "told once")
+	assert_eq(__mastered_today(), 0, "told once")
 
 
 ## The engine's day tells it by letter, once.
@@ -137,7 +138,7 @@ func test_the_day_brings_the_letter() -> void:
 	Learnings.chosen(s, "chivalry", 1).begun += 1
 	var engine := TickEngine.new(repo)
 	for i in 3:
-		assert_true(engine.advance_day(s) != null)
+		assert_true(engine.advance_day(s))
 	var letters := s.post.missives.filter(func(m: Missive) -> bool: return m.kind == "learned")
 	assert_eq(letters.size(), 1)
 	assert_true("learned_knights_oath" in s.court.event_state.flags, "and the story knows of it")
@@ -148,29 +149,30 @@ func test_the_day_brings_the_letter() -> void:
 func test_the_day_a_choice_opens_brings_the_letter() -> void:
 	var engine := TickEngine.new(repo)
 	var told := func() -> Array[Missive]: return s.post.missives.filter(func(m: Missive) -> bool: return m.kind == MissiveLog.LEARNING_OPEN)
-	assert_true(engine.advance_day(s) != null)
+	assert_true(engine.advance_day(s))
 	assert_eq(told.call().size(), 0)
 	__reach("renaissance")
-	assert_true(engine.advance_day(s) != null)
+	assert_true(engine.advance_day(s))
 	assert_eq(told.call().size(), 1)
 	var letter: Missive = told.call()[0]
 	assert_eq(letter.day, s.absolute_day(), "on the day the king has before him")
 	assert_eq(Words.text(NameAnswers.of(repo, s), letter.title), "A choice for the realm to learn: the Renaissance")
 	assert_string_contains(Words.fact_line(NameAnswers.of(repo, s), letter.facts[0]), "The Bombard, The Masons' School and The Printing House")
 	DevelopmentSystem.move(repo, s, player, "renaissance", -100, Msg.make("test"))
-	assert_true(engine.advance_day(s) != null)
+	assert_true(engine.advance_day(s))
 	__reach("renaissance")
-	assert_true(engine.advance_day(s) != null)
+	assert_true(engine.advance_day(s))
 	assert_eq(told.call().size(), 1, "told once")
 	__reach("chivalry")
-	assert_true(engine.advance_day(s) != null)
+	assert_true(engine.advance_day(s))
 	assert_eq(told.call().size(), 2, "the other side has its own")
 
 
 func test_a_choice_made_at_once_brings_no_letter() -> void:
 	__reach("renaissance")
 	sys.execute(__ask("bombard"), s)
-	assert_eq(Learnings.newly_open(repo, s), [] as Array[LearningRule])
+	Learnings.tell_open(repo, s)
+	assert_eq(__letters(MissiveLog.LEARNING_OPEN), 0)
 
 
 ## To the player's realm the bombard comes by the choice alone; the others have it with the tier and choose nothing.
@@ -264,3 +266,14 @@ func test_a_save_keeps_it() -> void:
 	assert_eq(JSON.stringify(back.to_dict()), JSON.stringify(saved))
 	assert_eq([Learnings.chosen(back, "renaissance", 1).code, Learnings.chosen(back, "renaissance", 1).ready_day()],
 		["bombard", Learnings.chosen(s, "renaissance", 1).ready_day()])
+
+
+## How many things the day's end tells the king his realm has mastered.
+func __mastered_today() -> int:
+	var before := __letters(MissiveLog.LEARNED)
+	Learnings.settle_day(repo, s)
+	return __letters(MissiveLog.LEARNED) - before
+
+
+func __letters(kind: String) -> int:
+	return s.post.missives.filter(func(m: Missive) -> bool: return m.kind == kind).size()

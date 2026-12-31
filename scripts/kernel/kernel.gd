@@ -525,8 +525,7 @@ func __advance_day(parts := 0) -> DayReply:
 	var start := journal.start if journal.start != null else now
 	reply.ticked = result.ticked
 	reply.ended = result.ended
-	__day_events = DayEvents.of(journal, result.ended, engine.newly_idle if result.ticked else [],
-		engine.month_hazard_news if result.ticked else [], DayEvents.advanced(data, state, start), engine.outside)
+	__day_events = DayEvents.of(result.ended, engine.outside, DayEvents.advanced(data, state, start))
 	return reply
 
 ## A whole month at once (tests, tools, the opening month): its report, or
