@@ -165,6 +165,15 @@ static func send_home(repo: DataRepository, state: GameState, family: String, co
 			Msg.make("house.reason.sent_early"))
 	return sent
 
+## The regiment `code` of a house is the crown's from now on, and its service is over.
+static func keep_for_crown(state: GameState, code: String) -> void:
+	var service := Regiment.edit_of(state, code).house_service
+	service.house = MapManors.crown(state)
+	service.service = null
+	service.unset("going_home")
+	service.unset("cut_off")
+
+
 ## Sends a regiment that is not engaged marching to `town` by itself, no courier and no gold: its
 ## orders lapse (OrdersLapsed, `why` the reason), its tasks and its supply line with them, and it carries the default
 ## days' load again. Its newest-order marks (order_id, stance_order_id, carry_order_id) pass every courier sent
@@ -172,11 +181,10 @@ static func send_home(repo: DataRepository, state: GameState, family: String, co
 static func walk_home(repo: DataRepository, state: GameState, code: String, town: String, why: Dictionary) -> void:
 	NewsBus.post(repo, state, OrdersLapsed.of(code, why))
 	var entry := Regiment.edit_of(state, code)
-	entry.carry_days = int(repo.bal("army_carry_default_days"))
 	var mark := CourierSystem.last_number(state) + 1   # PLACE_MARKS and the carry mark
+	ArmyStores.set_load(entry, int(repo.bal("army_carry_default_days")), mark)
 	entry.order_id = mark
-	entry.stance_order_id = mark
-	entry.carry_order_id = mark
+	BattleSystem.void_stance_orders(entry, mark)
 	if repo.burgs.has(town):
 		ArmyRoute.set_march(repo, state, code, Burg.px_of(repo, town))
 

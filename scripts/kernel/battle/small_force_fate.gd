@@ -147,7 +147,7 @@ static func __get_away(repo: DataRepository, state: GameState, battle: Battle, c
 		var entry := Regiment.edit_of(state, code)
 		@warning_ignore("integer_division")
 		var left_behind := entry.supplies * int(repo.bal("break_out_supplies_lost_permille")) / 1000
-		entry.supplies -= left_behind
+		ArmyStores.take_supplies(entry, left_behind)
 		effects.append(BattleRite.Moved.of(BattleRite.Moved.SUPPLIES, code, -left_behind, reason))
 		BattleRetreat._fall_back(repo, state, code, battle)
 		BattleBreak.let_go(repo, state, code, battle.side(BattleParley.other_side(crown)).codes())

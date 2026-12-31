@@ -57,7 +57,7 @@ static func _rest_day(repo: DataRepository, state: GameState, host: String) -> v
 	for code: String in ArmySystem.live_regiments(repo, state, host):
 		var column: Regiment = state.force.foes[code]
 		if column.morale < fed and __is_home(repo, state, host, code):
-			Regiment.edit_of(state, code).morale = mini(fed, column.morale + int(repo.bal("muster_morale_day")))
+			ArmyStores.set_morale(Regiment.edit_of(state, code), mini(fed, column.morale + int(repo.bal("muster_morale_day"))))
 
 
 ## `host` sets out from its camp, and leaves its guard there.
@@ -178,4 +178,4 @@ static func _stock_up(repo: DataRepository, state: GameState, host: String) -> v
 	var shares := MilitaryRoster.apportion(lacks, state.force.host_to_write(host).take_from_depot(wanted))
 	for i in live.size():
 		if int(shares[i]) > 0:
-			Regiment.edit_of(state, live[i]).supplies += int(shares[i])
+			ArmyStores.add_supplies(Regiment.edit_of(state, live[i]), int(shares[i]))

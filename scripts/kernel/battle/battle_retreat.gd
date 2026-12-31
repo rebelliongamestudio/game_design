@@ -69,10 +69,10 @@ static func _start_retreat(repo: DataRepository, state: GameState, code: String,
 	if SmallForce._harries(battle, code) and entry.tie.withdrawal_cause != "rout":
 		return true   # men who harry draw off as they please
 	var loss := int(repo.bal("battle_retreat_morale_loss"))
-	entry.morale = maxi(0, entry.morale - loss)
+	ArmyStores.move_morale(entry, -loss)
 	@warning_ignore("integer_division")
 	var abandoned := entry.supplies * int(repo.bal("battle_retreat_supply_loss_permille")) / 1000
-	entry.supplies = entry.supplies - abandoned
+	ArmyStores.take_supplies(entry, abandoned)
 	if abandoned > 0:
 		var at := Units.at_m(repo, state, code)
 		var source := "withdrawal:%d:%s:%d" % [battle.id, code, state.absolute_day()]

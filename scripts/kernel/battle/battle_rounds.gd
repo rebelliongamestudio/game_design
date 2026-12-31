@@ -273,8 +273,7 @@ static func _apply_round(repo: DataRepository, state: GameState, codes_att: Arra
 		if not applied.is_ok():
 			return {"error": applied.error}
 	for code: String in out:
-		var entry := Regiment.edit_of(state, code)
-		entry.morale += int(out[code]["morale"])
+		ArmyStores.move_morale(Regiment.edit_of(state, code), int(out[code]["morale"]))
 	# Zero-loss rounds still consume their morale effect exactly once.
 	PersonnelReceipt.file(state, event_id, request, [], out)
 	return out

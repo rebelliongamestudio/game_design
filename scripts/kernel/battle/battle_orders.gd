@@ -199,9 +199,8 @@ static func deliver(repo: DataRepository, state: GameState, id: String) -> Battl
 			var entry := Regiment.edit_of(state, code)
 			if entry == null:
 				entry = Units.record_or_start(repo, state, code)   # not stored: nothing to keep
-			var before := entry.morale
-			entry.morale = clampi(before + rule.morale_gain, 0, 100)
-			var cheered := Change.OfMetric.new("morale", entry.morale - before, Msg.make("army.warrant.reward_received"), true)
+			var gained := ArmyStores.move_morale(entry, rule.morale_gain)
+			var cheered := Change.OfMetric.new("morale", gained, Msg.make("army.warrant.reward_received"), true)
 			cheered.regiment = code
 			result.effects.append(cheered)
 		battle.side(side).inspire_cooldown = state.absolute_day() + rule.cooldown_days

@@ -232,10 +232,7 @@ static func choose(repo: DataRepository, state: GameState, token: String, choice
 		effects.append(__moved("", "treasury", -row.gold, reason))
 	var unit := event.unit
 	if row.morale != 0:
-		var entry := Regiment.edit_of(state, unit)
-		var before := entry.morale
-		entry.morale = clampi(before + row.morale, 0, 100)
-		effects.append(__moved(unit, "morale", entry.morale - before, reason))
+		effects.append(__moved(unit, "morale", ArmyStores.move_morale(Regiment.edit_of(state, unit), row.morale), reason))
 	if row.power_permille != 1000 or row.effect == "charge":
 		var modifier := Battle.Modifier.new()
 		modifier.token = token
@@ -436,8 +433,7 @@ static func __apply_special(repo: DataRepository, state: GameState, battle: Batt
 				var reg := Units.row(repo, unit, state)
 				var capacity := ArmyStores.max_units(repo, ArmyStores.supply_use(repo, reg, state))
 				taken = mini(taken, maxi(0, capacity - state.force.regiments[unit].supplies))
-				var held := Regiment.edit_of(state, unit)
-				held.supplies += taken
+				ArmyStores.add_supplies(Regiment.edit_of(state, unit), taken)
 			cache.amount = int(cache.amount) - taken
 			var food := __moved(unit, "supplies", taken if row.effect == "collect" else 0, reason)
 			food.cache_delta = -taken

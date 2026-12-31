@@ -505,9 +505,7 @@ static func deliver(repo: DataRepository, state: GameState, c: Courier, order: C
 			if entry == null or entry.carry_order_id > id:
 				done.type = Delivery.STALE
 				return done
-			entry = Regiment.edit_of(state, code)
-			entry.carry_days = (order as CourierOrder.Carry).days
-			entry.carry_order_id = id
+			ArmyStores.set_load(Regiment.edit_of(state, code), (order as CourierOrder.Carry).days, id)
 		"SUPPLY_POINT_SET":
 			var ln := line(state, code)
 			var p: SupplyLine.Point = ln.pending if ln != null else null
@@ -664,13 +662,13 @@ static func __refill_in_town(repo: DataRepository, state: GameState, code: Strin
 	if ServiceTerms.of(repo, state, code).eats_its_houses_stores() \
 			and MapManors.controller_of(repo, state, state.land.province_of_town(held)) == family:
 		var own := TownStores.take(state, held, "house", room)
-		entry.supplies += own
+		ArmyStores.add_supplies(entry, own)
 		room -= own
 		if room <= 0:
 			__wet(state, code)
 			return null
 	var d := _draw_from_town(repo, state, held, room, entry.provisions)
-	entry.supplies += int(d["got"])
+	ArmyStores.add_supplies(entry, int(d["got"]))
 	_count_buy(repo, state, entry.provisions.month, held, d)
 	var rest := room - int(d["got"])
 	if rest <= 0:
@@ -692,7 +690,7 @@ static func __refill_in_town(repo: DataRepository, state: GameState, code: Strin
 				break
 	if got + realm <= 0:
 		return null
-	entry.supplies += got + realm
+	ArmyStores.add_supplies(entry, got + realm)
 	entry.provisions.supply_fed = "" if realm > 0 else dep
 	if entry.provisions.supply_dry == held:
 		return null
@@ -766,7 +764,7 @@ static func __deliver_line(repo: DataRepository, state: GameState, code: String,
 	var skimmed := __carry(ln, "skim_milli", skim_thou)
 	var arrived := __carry(ln, "arrive_milli", arrive_thou)
 	var claimed := __carry(ln, "claim_milli", claim_thou)
-	Regiment.edit_of(state, code).supplies += arrived
+	ArmyStores.add_supplies(Regiment.edit_of(state, code), arrived)
 	var milli := ln.fee_milli + got * km * int(repo.bal("supply_cart_milligold_per_unit_km"))
 	@warning_ignore("integer_division")  # whole gold, the rest carried
 	var fee := milli / 1000

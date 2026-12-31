@@ -375,11 +375,7 @@ static func __keep_the_loyal(repo: DataRepository, state: GameState) -> void:
 	codes.sort()
 	for code: String in codes:
 		if state.force.regiments[code].house_service.house in state.realm.revolt.houses:
-			var service := Regiment.edit_of(state, code).house_service
-			service.house = MapManors.crown(state)
-			service.service = null
-			service.unset("going_home")
-			service.unset("cut_off")
+			HouseLevies.keep_for_crown(state, code)
 
 
 ## The crown's regiments that stand within a battle's reach of rebels -> the columns they stand beside, in

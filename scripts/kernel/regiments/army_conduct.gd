@@ -167,9 +167,8 @@ static func _take_day(repo: DataRepository, state: GameState, province: String, 
 		var reg := Units.row(repo, c, state)
 		var cap := ArmyStores.max_units(repo, ArmyStores.supply_use(repo, reg, state))
 		var entry := Regiment.edit_of(state, c)
-		var have := entry.supplies
-		var got := maxi(0, mini(int(shares.get(c, 0)), cap - have))
-		entry.supplies = have + got
+		var got := maxi(0, mini(int(shares.get(c, 0)), cap - entry.supplies))
+		ArmyStores.add_supplies(entry, got)
 		if got > 0:   # a day that took nothing is no day of foraging
 			entry.provisions.forage_days += 1
 		Forage.strip(repo, state, province, got)   # per taker, floored each
@@ -213,7 +212,7 @@ static func settle_units(repo: DataRepository, state: GameState) -> void:
 			continue
 		@warning_ignore("integer_division")
 		var entry := Regiment.edit_of(state, c)
-		entry.morale = mini(100, entry.morale + int(repo.bal("forage_morale_month")) * d / Calendar.DAYS_PER_TICK)
+		ArmyStores.move_morale(entry, int(repo.bal("forage_morale_month")) * d / Calendar.DAYS_PER_TICK)
 		var training := entry.training
 		# A unit already below the training floor keeps its existing training.
 		@warning_ignore("integer_division")

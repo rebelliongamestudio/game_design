@@ -122,7 +122,7 @@ static func __draw(repo: DataRepository, state: GameState, town: String, code: S
 	var entry := Regiment.edit_of(state, code)
 	var d := SupplyLines._draw_from_town(repo, state, town, units, entry.provisions)
 	var got := int(d["got"])
-	entry.supplies += got
+	ArmyStores.add_supplies(entry, got)
 	SupplyLines._count_buy(repo, state, entry.provisions.month, town, d)
 	if got > 0 and got >= ArmyStores.day_bite(ArmyStores.use_today(repo, state, Units.row(repo, code, state), today), state.day):
 		today.fed[code] = true

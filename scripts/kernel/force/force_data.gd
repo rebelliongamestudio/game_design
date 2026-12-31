@@ -48,6 +48,16 @@ func regiment_to_write(code: String) -> Regiment:
 	return _edit(foes if foes.has(code) else regiments, code) as Regiment
 
 
+## The foe `code` marches with `host` from now on ("" for a garrison or a militia).
+func give_to_host(code: String, host: String) -> void:
+	regiment_to_write(code).host = host
+
+
+## The foe `code` holds no town's garrison any longer (Regiment.garrison_of).
+func end_garrison(code: String) -> void:
+	regiment_to_write(code).unset("garrison_of")
+
+
 ## No regiment `code` stands in the field any more, on either side.
 func drop_regiment(code: String) -> void:
 	_drop(foes, code)

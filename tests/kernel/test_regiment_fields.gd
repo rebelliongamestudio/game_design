@@ -16,22 +16,19 @@ const RECORD := "res://scripts/kernel/force/regiment.gd"
 const OWNERS: Dictionary[String, String] = {
 	"x_m": "march", "y_m": "march", "dest_x_m": "march", "dest_y_m": "march", "order": "march", "order_id": "march",
 	"facing_deg": "march", "hold_after": "march", "march": "march", "gait": "march", "camp_town": "march", "camp_state": "march",
-	"supplies": "march", "carry_days": "march", "carry_order_id": "march", "provisions": "march",
+	"provisions": "march",
 	"provisions.forage": "regiments", "provisions.forage_days": "regiments",
 	"tie": "battle", "stance": "battle", "stance_next": "battle", "stance_order_id": "battle", "follow_foe": "battle",
 	"event_march_after": "battle",
-	"morale": "force", "desertion": "force", "wounded": "force", "dead": "force", "host": "force", "garrison_of": "force",
-	"militia_town": "force",
+	"supplies": "force", "carry_days": "force", "carry_order_id": "force", "morale": "force", "desertion": "force", "wounded": "force", "dead": "force", "host": "force", "garrison_of": "force",
+	"militia_town": "force", "received_laws": "force",
 	"training": "regiments", "house_service": "regiments", "burn_camp": "regiments",
-	"received_laws": "land",
 }
 ## How many writes from outside each field still has. It only falls: a write goes into a function of the owner's, and the
 ## last takes the line with it.
 const STILL_WRITTEN: Dictionary[String, int] = {
-	"burn_camp": 5, "by_a_name": 1, "carry_days": 1, "carry_order_id": 1, "dest_x_m": 3, "dest_y_m": 3, "facing_deg": 2,
-	"follow_foe": 5, "garrison_of": 1, "hold_after": 3, "host": 3, "house_service": 2, "march": 18, "morale": 11,
-	"order": 4, "order_id": 5, "received_laws": 1, "stance_next": 1, "stance_order_id": 2, "supplies": 12, "tie": 1,
-	"x_m": 3, "y_m": 3,
+	"by_a_name": 1, "dest_x_m": 3, "dest_y_m": 3, "facing_deg": 2, "hold_after": 3, "march": 18, "order": 4, "order_id": 5,
+	"tie": 1, "x_m": 3, "y_m": 3,
 }
 
 ## The classes of the record's parts -> the field the part stands under.

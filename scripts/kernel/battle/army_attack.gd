@@ -21,6 +21,16 @@ static func foe_of(state: GameState, code: String) -> String:
 	return entry.follow_foe if entry != null else ""
 
 
+## `entry`, a regiment taken with Regiment.edit_of, marches after `foe`.
+static func follow(entry: Regiment, foe: String) -> void:
+	entry.follow_foe = foe
+
+
+## `entry` marches after nobody any longer.
+static func let_be(entry: Regiment) -> void:
+	entry.unset("follow_foe")
+
+
 ## The foe's name, kept in what is written about him: a town's militia leaves the roster when it is
 ## gone, and is then only "the enemy" (a message).
 static func name_of(repo: DataRepository, state: GameState, foe: String) -> Variant:
@@ -55,12 +65,12 @@ static func follow_day(repo: DataRepository, state: GameState) -> Array:
 		var battle := Battle.of(state, code)
 		if battle != null:
 			if Battle.side_of(battle, foe) != "":
-				Regiment.edit_of(state, code).unset("follow_foe")   # it has reached him
+				let_be(Regiment.edit_of(state, code))   # it has reached him
 			continue
 		var end := __end_of(repo, state, code, foe)
 		if end != "":
 			var entry := Regiment.edit_of(state, code)
-			entry.unset("follow_foe")
+			let_be(entry)
 			if entry.order == ArmySystem.ORDER_MARCH and not entry.tie.battle_retreat:
 				ArmyRoute.set_garrison(repo, state, code)
 			said.append(Msg.make(end, {"regiment": code, "foe": name_of(repo, state, foe),
@@ -69,7 +79,7 @@ static func follow_day(repo: DataRepository, state: GameState) -> Array:
 		var there := Units.at_m(repo, state, foe)
 		if __sees(repo, state, code, foe) and not __in_contact(repo, Units.at_m(repo, state, code), there):
 			BattleTaskSystem.aim(repo, state, code, Regiment.edit_of(state, code), there)
-			Regiment.edit_of(state, code).follow_foe = foe
+			follow(Regiment.edit_of(state, code), foe)
 	for end: Dictionary in said:
 		NewsBus.post(repo, state, AttackOver.of(end))
 	return said

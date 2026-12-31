@@ -94,7 +94,7 @@ static func send_back(repo: DataRepository, state: GameState, known: Dictionary[
 		var town: String = state.force.foes[code].garrison_of
 		if MilitaryRoster.living(state, code) <= 0 or not at_post(repo, state, code, town) \
 				or MapOwnership.town_holder(repo, state, town) != ArmySystem.realm_of(repo, code, state):
-			Regiment.edit_of(state, code).unset("garrison_of")
+			state.force.end_garrison(code)
 			continue
 		if known.has(code) or PrisonerSystem.held_counts(state, code).total() > 0:
 			continue

@@ -282,11 +282,11 @@ static func __set_regiment(repo: DataRepository, state: GameState, code: String,
 	var entry := Regiment.edit_of(state, code)
 	match name:
 		"morale":
-			entry.morale = to
+			ArmyStores.set_morale(entry, to)
 		"training":
 			ArmyTraining.set_to(state, code, to)
 		"supplies":
-			entry.supplies = to
+			ArmyStores.set_supplies(entry, to)
 	return Msg.ok()
 
 

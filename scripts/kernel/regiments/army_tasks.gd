@@ -307,8 +307,8 @@ static func receive(repo: DataRepository, state: GameState, id: String, revision
 	if _current(state, unit) == task and (given.cancel or given.kind != "search"):
 		_stop_travel(state, unit)
 	if not given.cancel:
-		Regiment.edit_of(state, unit).unset("follow_foe")
-		Regiment.edit_of(state, unit).unset("burn_camp")
+		ArmyAttack.let_be(Regiment.edit_of(state, unit))
+		CampBurning.call_off(Regiment.edit_of(state, unit))
 		BattleMarch.forget(state, unit)
 	var status := Receipt.CANCELLED if given.cancel else Receipt.RECEIVED
 	member.status = status if revision == task.newest() else ArmyTask.Member.PENDING
