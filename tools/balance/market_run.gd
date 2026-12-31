@@ -73,10 +73,11 @@ func __print_months(reign: Months) -> void:
 
 
 func __print_gear(reign: Months) -> void:
-	print("gear,month,stores_held,from_stores,bought,gold")
+	print("gear,month,stores_held,from_stores,bought,gold,short,food_a_month,months_of_food_left")
 	for number: int in reign.gears:
 		var gear := reign.gears[number]
-		print("gear,%d,%d,%d,%d,%d" % [number, gear.held, gear.stored, gear.bought, gear.gold])
+		print("gear,%d,%d,%d,%d,%d,%d,%d,%.1f" % [number, gear.held, gear.stored, gear.bought, gear.gold, gear.short,
+			gear.food, float(gear.held - gear.stored) / maxi(gear.food, 1)])
 
 
 func __print_trade(reign: Months) -> void:

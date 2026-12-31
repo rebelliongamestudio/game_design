@@ -58,6 +58,8 @@ class Gear extends RefCounted:
 	var bought := 0   ## the units bought
 	var gold := 0     ## what they cost
 	var held := 0     ## what both stores held before
+	var short := 0    ## the units neither bought nor taken from them
+	var food := 0     ## the gold of goods that the army eats in the month
 
 
 ## The way one province's price of one pool has gone.
@@ -171,6 +173,8 @@ func __wear_out_gear(state: GameState) -> String:
 		return error
 	trial.realm.treasury = 1.0e9
 	var gear := Gear.new()
+	gear.food = TownStores.gold_of_units(repo, ArmyGear.food_a_month(repo, trial))
+	var worn := ArmyGear.wanted(repo, trial)
 	for line in ArmyGear.settle_month(repo, trial, TownPasses.besieged_towns(repo, trial)):
 		if Msg.key_of(line.reason) == "world.month.gear_bought":
 			gear.bought = int(line.reason["params"]["goods_as_strategic_carts"])
@@ -182,6 +186,7 @@ func __wear_out_gear(state: GameState) -> String:
 		if taken > 0:
 			Purses.move(state, metric, float(-taken), Msg.make("world.month.gear_stores"))
 	TownStores.reconcile(repo, state, TownPasses.besieged_towns(repo, state))
+	gear.short = worn - gear.stored - gear.bought
 	gears[state.tick + 1] = gear
 	for province: String in trial.market.provinces:
 		var gone: int = state.market.provinces[province].shelf(ArmyGear.POOL).stock \

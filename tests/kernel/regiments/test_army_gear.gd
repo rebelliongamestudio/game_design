@@ -5,8 +5,10 @@ extends GutTest
 const SuiteData := preload("res://tests/suite_data.gd")
 const Play := preload("res://tests/invasion_play.gd")
 const ME := CrownTrade.REALM
-## The months of the army's food that the stores keep from gear, in the tests about it; the others keep none.
+## The months of the army's food that the stores keep from gear while there is any to buy, and the fewer they keep
+## before the men go without, in the tests about it; the others keep none.
 const KEPT := 12.0
+const LEAST := 6.0
 
 var repo: DataRepository
 var s: GameState
@@ -421,6 +423,83 @@ func test_what_lies_in_a_besieged_town_is_neither_free_nor_taken() -> void:
 	assert_eq(__goods_of(out, "world.month.gear_bought"), 700)
 
 
+## A thousand men a month abroad with the game's own wear, a year and six months of their food kept from it and
+## nothing for sale: the gold of goods that one month of their food comes to.
+func __a_month_in_the_field_with_food_kept() -> int:
+	repo.balance["army_gear_food_kept"] = KEPT
+	repo.balance["army_gear_food_least"] = LEAST
+	__field(here, 1000, 30)
+	for code: String in __markets():
+		__sells(code, 0)   # anew: the men's province has other people to keep its goods for
+	var month := TownStores.gold_of_units(repo, ArmyStores.supply_use(repo, Units.row(repo, here, s), s))
+	assert_between(ArmyGear.wanted(repo, s), 10, month * 3, "premise: a month's wear is some months of food at most")
+	return month
+
+
+## With nothing for sale, or no gold over the men's pay, the food is broken into before the men go without.
+func test_with_none_to_be_bought_the_food_is_broken_into() -> void:
+	var month := __a_month_in_the_field_with_food_kept()
+	var wear := ArmyGear.wanted(repo, s)
+	var start := s.copy()
+	for gold: bool in [true, false]:
+		s = start.copy()
+		if not gold:
+			__sells(home, 2000)
+			s.realm.treasury = float(ArmyPay.due_at_close(repo, s))
+		s.realm.strategic = float(month * 10)
+		var stock := __stock(home)
+		var out := ArmyGear.settle_month(repo, s, __no_besieged())
+		var told := "nothing for sale" if gold else "no gold for it"
+		assert_eq(int(s.realm.strategic), month * 10 - wear, told)
+		assert_eq(s.force.regiments[here].training, 20, told + ": nobody goes without")
+		assert_eq([__stock(home), __lines(out, "world.month.gear_bought"), __lines(out, "world.month.gear_short")],
+			[stock, [], []], told)
+
+
+## Down to six months of food and no further: what is missing then costs training, and nothing of a besieged town
+## makes it up.
+func test_the_last_months_of_food_are_never_taken_for_gear() -> void:
+	var month := __a_month_in_the_field_with_food_kept()
+	var town := s.land.seat_of(__elsewhere())
+	SuiteData.no_stores(s)
+	SuiteData.store_in(s, town, month * 100 * TownStores.units_per_gold(repo), 0)
+	TownStores.sync_metrics(repo, s)
+	var shut := int(s.realm.strategic)
+	var besieged: Array[String] = [town]
+	var start := s.copy()
+	for gold: bool in [true, false]:
+		s = start.copy()
+		if not gold:
+			__sells(home, 2000)
+			s.realm.treasury = float(ArmyPay.due_at_close(repo, s))
+		s.realm.lord_strategic = float(month * 6)
+		var out := ArmyGear.settle_month(repo, s, besieged)
+		var told := "nothing for sale" if gold else "no gold for it"
+		assert_eq([int(s.realm.strategic), int(s.realm.lord_strategic)], [shut, month * 6], told + ": the food untouched")
+		assert_eq(s.force.regiments[here].training, 19, told)
+		assert_eq(__goods_of(out, "world.month.gear_short"), ArmyGear.wanted(repo, s), told)
+
+
+func test_what_the_markets_sell_is_bought_before_the_food_is_touched() -> void:
+	var month := __a_month_in_the_field_with_food_kept()
+	__sells(home, 2000)
+	s.realm.strategic = float(month * 10)
+	var out := ArmyGear.settle_month(repo, s, __no_besieged())
+	assert_eq(int(s.realm.strategic), month * 10)
+	assert_eq(__goods_of(out, "world.month.gear_bought"), ArmyGear.wanted(repo, s))
+	assert_eq(__lines(out, "world.month.gear_stores"), [])
+
+
+## What a store gives over the year's food and what it gives of it afterwards are one line.
+func test_a_store_has_one_line_for_both_its_takings() -> void:
+	var month := __a_month_in_the_field_with_food_kept()
+	var wear := ArmyGear.wanted(repo, s)
+	s.realm.strategic = float(month * int(KEPT) + 10)
+	var out := ArmyGear.settle_month(repo, s, __no_besieged())
+	assert_eq(__lines(out, "world.month.gear_stores").map(func(line: Change.OfMetric) -> Array:
+		return [line.metric, int(line.delta)]), [["strategic", -wear]])
+
+
 ## A month with the army abroad and no store to draw on: what MonthAhead says of the purses is what the month does,
 ## the gear bought in it.
 func test_the_forecast_and_the_month_agree() -> void:
@@ -470,6 +549,7 @@ func test_the_forecast_and_the_month_agree_when_the_surplus_goes_first() -> void
 	for code: String in ArmyTraining.under_orders(repo, reign):
 		food += ArmyStores.supply_use(repo, Units.row(repo, code, reign), reign)
 	food = TownStores.gold_of_units(repo, food * int(KEPT))
+	repo.balance["army_gear_permille"] = 100.0   # no more than the stores' surplus and the markets make good
 	__stores(reign, TownStores.depot(repo, reign), (food + 100) * TownStores.units_per_gold(repo), 0)
 	var report := __forecast_and_month(reign)
 	var taken := 0
@@ -478,6 +558,20 @@ func test_the_forecast_and_the_month_agree_when_the_surplus_goes_first() -> void
 	assert_gte(taken, 100, "what lay over the food")
 	assert_eq(int(reign.realm.strategic) + int(reign.realm.lord_strategic), food, "and the food is left")
 	assert_eq(__lines(report.metric_deltas, "world.month.gear_bought").size(), 1, "premise: the rest was bought")
+
+
+## Nothing for sale and the stores all food: it is broken into, in the forecast as in the month.
+func test_the_forecast_and_the_month_agree_when_the_food_is_broken_into() -> void:
+	repo.balance["army_gear_food_kept"] = 1000.0
+	repo.balance["army_gear_food_least"] = 1.0
+	var reign := __abroad_reign(100000.0)
+	repo.balance["army_gear_permille"] = 100.0
+	for code: String in reign.market.provinces.keys():
+		reign.market.market_to_write(code).strategic.stock = 0
+	__stores(reign, TownStores.depot(repo, reign), 60000, 0)
+	var report := __forecast_and_month(reign)
+	assert_eq(__lines(report.metric_deltas, "world.month.gear_stores").size(), 1, "premise: the food was broken into")
+	assert_eq(__lines(report.metric_deltas, "world.month.gear_short"), [], "and nobody went without")
 
 
 ## The raiders lie before a town full of goods on the month's last day: it keeps every unit while the army abroad

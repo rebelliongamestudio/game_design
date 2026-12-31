@@ -367,7 +367,7 @@ At the month's end the crown's income and its bills come in this order:
 1. the houses' dues come in;
 2. loans that fall due are paid, and the revenue of towns pledged for a loan in default;
 3. the ministers' salaries;
-4. what the field wore out of the army's gear is made good, out of what the stores hold over the army's food and then by purchase, with no more than stands over the men's pay of step 6, arrears among it ([GAME_RULES.md](GAME_RULES.md), "Worn gear");
+4. what the field wore out of the army's gear is made good: from the stores over `army_gear_food_kept` months of the army's food, then by purchase with no more than stands over the men's pay of step 6 (arrears among it), then from the stores down to `army_gear_food_least` months, and the rest goes short ([GAME_RULES.md](GAME_RULES.md), "Worn gear");
 5. the trade tolls come in;
 6. the men's pay: the crown's own first, a hired company among them, then the houses' men past their free days;
 7. tribute to foreign realms.
