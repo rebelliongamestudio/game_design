@@ -151,6 +151,15 @@ func test_the_offered_fields_are_the_writable_ones_with_their_caps() -> void:
 	assert_false(offers.own_provinces.is_empty())
 
 
+## A field the kernel would drop unsaid is not offered: the minister would tell of a change that never came.
+func test_every_offered_field_is_the_players_to_move() -> void:
+	var offers := WorldLedger.offered_fields(data, state)
+	for field in offers.fields:
+		var code := offers.towns[0] if field.path.contains(".burgs.") else offers.own_provinces[0]
+		var path := field.path.replace("<code>", code)
+		assert_true(WorldLedger.belongs_to_player(data, state, path), path)
+
+
 func test_the_months_end_holds_every_metric_in_points_within_its_bounds() -> void:
 	var points := ["unrest", "legitimacy", "church_opinion", "peasant_contentment"]
 	for metric: String in points:

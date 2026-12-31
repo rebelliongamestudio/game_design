@@ -40,10 +40,9 @@ func test_the_order_prompt_states_goods_in_carts() -> void:
 	TranslationServer.set_locale("en")
 	var system := String(PromptBuilder.order_prompts("Open the stores.", "", SuiteData.kernel(repo, state))["system"])
 	assert_string_contains(system, "grain 55.3 carts")
-	for path: String in ["metrics.grain", "metrics.civil", "economy.kingdoms.player_realm.civil"]:
+	for path: String in ["metrics.grain", "metrics.civil"]:
 		assert_string_contains(system, "- %s = 55.3 carts (cap 1.5 carts)" % path)
-	for path: String in ["metrics.strategic", "economy.kingdoms.player_realm.strategic"]:
-		assert_string_contains(system, "- %s = 13.6 carts (cap 0.3 carts)" % path)
+	assert_string_contains(system, "- metrics.strategic = 13.6 carts (cap 0.3 carts)")
 	assert_string_contains(system, "- metrics.unrest = %d (cap " % int(state.realm.unrest))
 	assert_string_contains(system, "A field whose value is shown in carts takes its delta in carts, decimals allowed (-0.5 is half a cart). Gold is counted in gold.")
 	assert_false(system.contains("1106") or system.contains("1,106"), "no store is told in units")
