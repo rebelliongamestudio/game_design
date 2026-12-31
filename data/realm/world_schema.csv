@@ -6,8 +6,8 @@ metrics.lord_civil,int,-100000000,100000000,,1,0,,,Your civil goods,"the civil g
 metrics.grain,int,0,100000000,,1,30,,,Civil goods,"the CIVIL pool in whole gold: food, timber, cloth, wares; the harvest fills it, the court eats from it, building spends it"
 metrics.strategic,int,0,100000000,,1,30,,,Strategic goods,"the STRATEGIC pool in whole gold: iron, horses, arms, ships — the army's capacity and reach"
 metrics.civil,int,0,100000000,,1,30,metrics.grain,,Civil goods,the schema's name for the civil pool; the metric key stays grain
-economy.kingdoms.player_realm.strategic,int,0,100000000,,1,30,metrics.strategic,,Strategic goods,
-economy.kingdoms.player_realm.civil,int,0,100000000,,1,30,metrics.grain,,Civil goods,
+economy.kingdoms.player_realm.strategic,int,0,100000000,,1,0,metrics.strategic,,Strategic goods,engine-only (llm_cap 0): the model moves metrics.strategic
+economy.kingdoms.player_realm.civil,int,0,100000000,,1,0,metrics.grain,,Civil goods,engine-only (llm_cap 0): the model moves metrics.grain
 metrics.unrest,float,0,100,,-1,5,,,Unrest,
 metrics.legitimacy,float,0,100,,1,3,,,Legitimacy,
 metrics.army_quality,float,0,100,,1,0,,,Army quality,"read only: the mean training of the regiments under the king's orders, by men (ArmyTraining); a drill or an answer moves theirs"
@@ -23,7 +23,7 @@ attribute.*.health,int,0,100,,1,2,,,Health,
 attribute.*.wealth,int,0,100,,1,2,,,Wealth,
 attribute.*.prestige,int,0,100,,1,2,,,Prestige,
 attribute.*.influence,int,0,100,,1,2,,,Influence,
-economy.kingdoms.player_realm.treasury,float,-100000000,100000000,,1,60,metrics.treasury,,Treasury,the player's row IS the metric (one truth)
+economy.kingdoms.player_realm.treasury,float,-100000000,100000000,,1,0,metrics.treasury,,Treasury,the player's row IS the metric (one truth); engine-only (llm_cap 0): the model moves metrics.treasury
 economy.kingdoms.player_realm.poll_tax,float,0,1,,0,0,metrics.tax_rate,tax_rate_per_poll_tax,Poll tax,derived from the tax rate
 economy.kingdoms.player_realm.sales_tax,float,0,1,,0,0,metrics.tariff_rate,tariff_rate_per_sales_tax,Sales tax,derived from the tariff rate
 economy.kingdoms.*.treasury,float,-100000000,100000000,,1,0,,,Treasury,foreign treasuries are engine-only
