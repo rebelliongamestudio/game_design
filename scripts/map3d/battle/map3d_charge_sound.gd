@@ -56,6 +56,9 @@ func step(camera: Camera3D, pieces: Dictionary, speed: int, delta: float) -> voi
 		if ride == null or camera == null or table == null or not piece.build.node.is_visible_in_tree():
 			__before.erase(code)
 			continue
+		if ride.foot != null:
+			__foot_calls(camera, piece, ride, table, speed)
+			continue
 		var at := __middle(ride)
 		var near := Map3DUnitSound.gain_db(camera.global_position.distance_to(at))
 		var swell := swell_db(ride, LookTables.number("map3d_charge_far_db"))
@@ -86,6 +89,21 @@ func step(camera: Camera3D, pieces: Dictionary, speed: int, delta: float) -> voi
 		player.volume_db -= fade
 		if player.volume_db < LookTables.number("map3d_unit_sound_floor_db") - 20.0:
 			__stop(code)
+
+
+## Foot's clash has no hoofs: the horn as it begins, and the shout of those who charge.
+func __foot_calls(camera: Camera3D, piece: Map3DPiece, ride: Map3DPiece.Ride, table: ArtTable, speed: int) -> void:
+	var play := ride.foot
+	var at := __middle(ride)
+	if play.horn and speed > 0:
+		play.horn = false
+		if __quiet_s <= 0.0:
+			__quiet_s = LookTables.number("map3d_charge_horn_gap_s")
+			Map3DUnitSound.play_once(camera, piece.build.node, table.of(HORN) as AudioStream, LookTables.number("map3d_charge_horn_db"), "HornSound", at)
+	if play.roar:
+		play.roar = false
+		if speed > 0:
+			Map3DUnitSound.play_once(camera, piece.build.node, table.of(ROAR) as AudioStream, LookTables.number("map3d_charge_roar_db"), "RoarSound", at)
 
 
 ## The loop of `code`, begun when it has none, from under its floor so it eases in; null with no sound.

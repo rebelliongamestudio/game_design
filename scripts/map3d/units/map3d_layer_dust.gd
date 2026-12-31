@@ -169,7 +169,7 @@ func step() -> void:
 		var shown := _units.shown_positions()
 		for code: String in shown:
 			var piece := _units.built_piece(code)
-			if piece != null and piece.in_battle() and piece.battle.ride != null:
+			if piece != null and piece.in_battle() and piece.battle.ride != null and piece.battle.ride.foot == null:
 				_ride(code, piece, h)
 			else:
 				_walk(code, shown[code], h)

@@ -76,6 +76,7 @@ func step(ctx: Map3DContext, cam: Map3DCameraView, game: Map3DGameView, pieces: 
 	falls.watch(game)
 	run(gather(game, pieces), delta, game.clock_speed() > 0, __tune)
 	__ridden_down(pieces)
+	__clash_blows(ctx, pieces)
 	sound.play_swings(ctx.repo, cam.camera)
 	sound.play_impacts(ctx.repo, cam.camera, take_impacts())
 	volleys.step(ctx, cam, game, pieces, delta)
@@ -106,6 +107,32 @@ func __ridden_down(pieces: Dictionary) -> void:
 							shield += shield.direction_to(bursts.eye) * h * 0.5  # on his near side: the horse would hide it
 						bursts.burst("BLOCK", shield, h * __tune.charge_spark_size)
 		ride.met.clear()
+
+
+## The blows of the foot's clashes that have come (Map3DBattleFoot.tell): each shows its burst and is told.
+func __clash_blows(ctx: Map3DContext, pieces: Dictionary) -> void:
+	for code: String in pieces:
+		var piece: Map3DPiece = pieces[code]
+		var play: Map3DBattleFoot.Play = piece.battle.ride.foot if piece.in_battle() and piece.battle.ride != null else null
+		if play == null:
+			continue
+		Map3DBattleFoot.tell(ctx, piece)
+		for note in play.due:
+			var f := Map3DDuellist.new(note.by if note.by != "" else code, note.slot)
+			f.child = note.man
+			var h := f.child.build.height_m * f.child.build.node.global_basis.get_scale().y
+			if note.burst != "" and bursts != null:
+				var at := note.at
+				if note.burst == "BLOCK" and bursts.eye.is_finite():  # on the near side: the men would hide it
+					at += at.direction_to(bursts.eye) * h * 0.8
+				bursts.burst(note.burst, at, h * note.size)
+			if note.sound != "":
+				var blow := Map3DDuelBout.Blow.new(note.sound, f, f, note.at)
+				if note.sound == "SWING":
+					sound.swings.append(blow)
+				else:
+					_impacts.append(blow)
+		play.due.clear()
 
 
 ## The men a unit lost at once fall one after the other, `tune.fall.apart_s` seconds between them.
@@ -161,8 +188,8 @@ static func __front(pieces: Dictionary, code: String, duel := true) -> Array[Map
 static func __standing(pieces: Dictionary, code: String, duel: bool, picked: Callable) -> Array[Map3DDuellist]:
 	var out: Array[Map3DDuellist] = []
 	var piece: Map3DPiece = pieces.get(code)
-	if piece == null or not piece.in_battle():
-		return out
+	if piece == null or not piece.in_battle() or piece.battle.foot != null:
+		return out  # foot in their clash strike by its film (Map3DBattleFoot)
 	var art := LookTables.all().figure_art(piece.build.model)
 	for group: Map3DPiece.Group in piece.battle.groups:
 		var child := group.figure

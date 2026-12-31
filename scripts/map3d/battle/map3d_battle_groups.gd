@@ -13,13 +13,14 @@ class Sample:
 	var lay_deg := 0
 	var closed := true  ## the lines have met (a storm forms none), so its front stands at a weapon's length
 	var tactic := ""  ## the one it is drawn in
+	var foot: Map3DBattleFoot.Meet = null  ## the clash of foot it takes part in
 
 	func men() -> int:
 		return groups.reduce(func(sum: int, group: Map3DPiece.Group) -> int: return sum + group.count, 0)
 
 	## What its block is built anew for when it changes (Map3DPiece.InBattle.sample_key).
 	func key() -> Array:
-		var out: Array = [facing_deg, lay_deg, closed, tactic]
+		var out: Array = [facing_deg, lay_deg, closed, tactic, foot.key() if foot != null else []]
 		for group in groups:
 			out.append([group.slot, group.count, group.role, group.x_m, group.y_m])
 		return out
@@ -43,6 +44,8 @@ static func sample(ctx: Map3DContext, game: Map3DGameView, code: String) -> Samp
 	out.tactic = String(game.weighed.get(code, stand.tactic))
 	out.groups = _block(game, stand.men, code, out.tactic)
 	out.closed = stand.closed
+	if not game.weighed.has(code):
+		out.foot = Map3DBattleFoot.meet_of(ctx, game, code, stand.battle)
 	return out
 
 
@@ -264,7 +267,7 @@ static func sync(repo: DataRepository, seen: UnitSign, piece: Map3DPiece, sample
 	if duels != null and Map3DFall.is_loss(piece, sampled):
 		var files := PackedInt32Array(range(Map3DBlock.full(repo)).map(
 			func(slot: int) -> int: return Map3DBlock.place_of(battle.tactic, slot).file))
-		var bodies := Map3DFall.out_of_ride(previous, sampled.groups.size(), battle.ride.t) if battle.ride != null and battle.ride.clash \
+		var bodies := Map3DFall.out_of_ride(previous, sampled.groups.size(), battle.ride.t) if battle.ride != null and (battle.ride.clash or battle.ride.foot != null) \
 			else Map3DFall.step_up(previous, sampled.groups.size(), files)
 		duels.lose(bodies,
 			LookTables.all().figure_art(piece.build.model), Map3DDuelTune.of(repo), battle.id)
@@ -303,6 +306,8 @@ static func sync(repo: DataRepository, seen: UnitSign, piece: Map3DPiece, sample
 	battle.lay_deg = sampled.lay_deg
 	battle.closed = sampled.closed
 	battle.tactic = sampled.tactic
+	if sampled.foot == null or battle.foot == null or sampled.foot.key() != battle.foot.key():
+		battle.foot = sampled.foot
 	battle.sample_key = sampled.key()
 
 
@@ -363,7 +368,12 @@ static func set_back(ctx: Map3DContext, cam: Map3DCameraView, piece: Map3DPiece,
 		return 0.0
 	var figure := piece.battle.groups[0].figure.build
 	var nose := shape_of(ctx, cam, piece).front - figure.bounds_model.position.z * scale_of(ctx, cam, figure.reference_height_m, figure.size)
-	return maxf(0.0, shape_of(ctx, cam, ahead).back + nose - lane_m(ctx))
+	var back := shape_of(ctx, cam, ahead).back
+	var foot := ahead.battle.foot
+	if foot != null and foot.k > 0.0:  # they form up farther back for their clash
+		back = maxf(back, foot.deep(ahead.battle.centre, MapCoords.facing_vector(ahead.battle.lay_deg))
+			- figure.bounds_model.position.z * scale_of(ctx, cam, figure.reference_height_m, figure.size))
+	return maxf(0.0, back + nose - lane_m(ctx))
 
 
 ## From one cell's centre to the next one's, world metres.
@@ -421,6 +431,8 @@ static func place(ctx: Map3DContext, cam: Map3DCameraView, piece: Map3DPiece, an
 	var repo := ctx.repo
 	Map3DUnitWalk.size_seat(piece, scale_of(ctx, cam, battle.reference_height_m, battle.reference_size))
 	battle.shape = shape_of(ctx, cam, piece) if not battle.groups.is_empty() else null
+	if battle.foot != null and not battle.groups.is_empty():
+		battle.foot.k = scale_of(ctx, cam, battle.reference_height_m, battle.reference_size)
 	var extent := Vector2.ZERO
 	var height := 0.0
 	var easing := false
@@ -530,6 +542,8 @@ static func ride_off(rider: Map3DPiece.Rider) -> void:
 static func ride_on(ctx: Map3DContext, cam: Map3DCameraView, piece: Map3DPiece, speed: int) -> void:
 	var repo := ctx.repo
 	var ride := piece.battle.ride
+	if ride.riders.is_empty():
+		return
 	var turn_s := LookTables.number("map3d_ride_turn_s")
 	var build := ride.riders[0].man.build
 	var k := scale_of(ctx, cam, build.reference_height_m, build.size)
@@ -538,6 +552,11 @@ static func ride_on(ctx: Map3DContext, cam: Map3DCameraView, piece: Map3DPiece, 
 		var rider := ride.riders[i]
 		var child := rider.man
 		var fig := child.figure
+		if ride.foot != null:
+			fig.walking = Map3DBattleFoot.stand(piece, rider)
+			__seat_moving(ctx, child, k, i, not fig.walking and not rider.still)
+			rider.still = not fig.walking
+			continue
 		if rider.track != null:
 			fig.walking = Map3DBattleClash.step(piece, rider, k, i, speed)
 			__seat_moving(ctx, child, k, i, not fig.walking and not rider.still)
@@ -630,6 +649,9 @@ static func target_yaw(piece: Map3DPiece, group: Map3DPiece.Group) -> float:
 
 ## The yaw a group's figure has in its place, whoever comes at him.
 static func home_yaw(piece: Map3DPiece, group: Map3DPiece.Group) -> float:
+	var foot := piece.battle.foot
+	if foot != null and foot.k > 0.0:
+		return foot.home_yaw(group.place.rank, group.place.file)
 	return Map3DUnits.facing_yaw(MapCoords.facing_vector(piece.battle.facing_deg + group.place.turn_deg), group.figure.build.stand_deg)
 
 
@@ -639,6 +661,8 @@ static func stand_xz(ctx: Map3DContext, piece: Map3DPiece, group: Map3DPiece.Gro
 	var battle := piece.battle
 	if battle.shape == null:
 		return ctx.to_world(MapCoords.metres_to_pack(ctx.repo, Vector2i(group.x_m, group.y_m)))
+	if battle.foot != null and battle.foot.k > 0.0:
+		return battle.foot.home(group.place.rank, group.place.file)
 	return spot_xz(battle, battle.shape, group.place)
 
 

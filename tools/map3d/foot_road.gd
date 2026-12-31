@@ -6,7 +6,7 @@ extends RefCounted
 ## is until he lifts it (`settle`, foot_legs.gd). So no foot that is down goes over the ground.
 
 const Legs := preload("res://tools/map3d/foot_legs.gd")
-const FPS := 30.0
+const FPS := Map3DFootFrame.FPS
 const BENDS: Dictionary[String, float] = {"CHARGE": 2.0}  ## degrees a frame his way bends as he goes in a clip
 const BEND := 2.2       ## the same of the others
 const AHEAD := 1.8      ## metres ahead he looks at the line he is to go along
@@ -290,7 +290,7 @@ func meet(a: String, b: String) -> Vector2:
 ## Where the balls of his feet are in what he does, as he looks.
 func toes_of(what: Array) -> Array[Vector3]:
 	var skeleton := Map3DLocomotionPolicy.skeleton(anim)
-	__set(skeleton, what)
+	Map3DFootFrame.pose(anim, skeleton, what)
 	var out: Array[Vector3] = [toe(fig, skeleton, 0), toe(fig, skeleton, 1)]
 	return out
 
@@ -304,14 +304,14 @@ func show(f: int) -> void:
 	if f == first:
 		__left = range(skeleton.get_bone_count()).map(skeleton.get_bone_pose) if f > 0 else []
 	__place(f)
-	__set(skeleton, shown[f])
+	Map3DFootFrame.pose(anim, skeleton, shown[f])
 	if into < 1.0:
 		for bone in __left.size():
 			skeleton.set_bone_pose(bone, (__left[bone] as Transform3D).interpolate_with(skeleton.get_bone_pose(bone), smoothstep(0.0, 1.0, into)))
 	var own := fig.transform * fig.global_transform.affine_inverse() * skeleton.global_transform
 	for s in feet.get(f, []).size():
 		if feet[f][s] != null:
-			Legs.stand(skeleton, s, own.affine_inverse() * (feet[f][s] as Transform3D))
+			Map3DFootFrame.stand(skeleton, s, own.affine_inverse() * (feet[f][s] as Transform3D))
 
 
 var __left: Array = []
@@ -320,19 +320,6 @@ var __left: Array = []
 func __place(f: int) -> void:
 	fig.position = Vector3(track[f].x, 0.0, track[f].y)
 	fig.rotation.y = deg_to_rad(looks[f])
-
-
-func __set(skeleton: Skeleton3D, what: Array) -> void:
-	var clip := Map3DAnimator.clip_named(anim, what[0])
-	var length := anim.get_animation(clip).length
-	if what.size() == 3:
-		Map3DAnimator.pose(anim, clip, minf(float(what[1]) / FPS, length - 0.0001))
-		return
-	var solve := Map3DLocomotionPolicy.policy("infantry").solve
-	var made: Map3DPivotPose = solve.call(anim, skeleton, clip, int(what[3]), float(what[1]))
-	Map3DPivotProvider.seek(anim, skeleton, clip, float(what[1]) * length)
-	if made.ok:
-		Map3DPivotProvider.set_pose(skeleton, made.pose)
 
 
 ## Once the whole road is known: wherever he goes from one clip into another, where each foot is till it is as that has it.
@@ -344,7 +331,7 @@ func settle() -> void:
 func foot_of(f: int, side: int) -> Transform3D:
 	var skeleton := Map3DLocomotionPolicy.skeleton(anim)
 	__place(f)
-	__set(skeleton, shown[f])
+	Map3DFootFrame.pose(anim, skeleton, shown[f])
 	var own := fig.transform * fig.global_transform.affine_inverse() * skeleton.global_transform
 	return own * skeleton.get_bone_global_pose(skeleton.find_bone(Legs.FOOT[side]))
 

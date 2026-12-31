@@ -3,11 +3,8 @@ extends RefCounted
 ## heel free to rise over the ball, until the new clip lifts it, and comes down where that has it; if the new clip
 ## stands, he takes a small step with the one and then with the other.
 
-const FOOT: Array[String] = ["foot.l", "foot.r"]
+const FOOT: Array[String] = Map3DFootFrame.FOOT
 const TOE: Array[String] = ["toes_01.l", "toes_01.r"]
-const THIGH: Array[String] = ["thigh_stretch.l", "thigh_stretch.r"]
-const SHIN: Array[String] = ["leg_stretch.l", "leg_stretch.r"]
-const TWIST: Array[String] = ["thigh_twist.l", "thigh_twist.r"]
 const BALL := Vector3(0.0, 0.144, 0.0)  ## the ball of the foot, from its ankle
 const DOWN := 0.045   ## metres over the ground within which the ball's bone is of a foot that is down
 const HEEL := 0.105    ## the same of its ankle: a foot set down on its heel is down too
@@ -113,33 +110,3 @@ static func __foot(road: RefCounted, out: Dictionary[int, Array], s: int, was: T
 
 static func __down(foot: Transform3D) -> bool:
 	return (foot * BALL).y < DOWN or foot.origin.y < HEEL
-
-
-## Bends the leg of side `s` so that its foot is at `foot`, in the skeleton's own space; a leg that is too short for it
-## is stretched out toward it.
-static func stand(skeleton: Skeleton3D, s: int, foot: Transform3D) -> void:
-	var bones: Array[int] = []
-	for name: String in [THIGH[s], SHIN[s], FOOT[s], TWIST[s]]:
-		bones.append(skeleton.find_bone(name))
-	var had: Array[Transform3D] = []
-	for bone in bones:
-		had.append(skeleton.get_bone_global_pose(bone))
-	var hip := had[0].origin
-	var upper := had[1].origin - hip
-	var lower := had[2].origin - had[1].origin
-	var way := foot.origin - hip
-	var far := clampf(way.length(), absf(upper.length() - lower.length()) + 0.01, (upper.length() + lower.length()) * 0.998)
-	way = way.normalized()
-	foot.origin = hip + way * far
-	var axis := had[2].origin - hip
-	var bend := upper - axis * upper.dot(axis) / axis.length_squared()
-	var plane := Quaternion(axis.normalized(), way) * (bend if bend.length() > 0.002 else Vector3(0.0, 0.0, 1.0))  # the knee keeps its side
-	plane = (plane - way * plane.dot(way)).normalized()
-	var along := (upper.length_squared() - lower.length_squared() + far * far) / (2.0 * far)
-	var knee := hip + way * along + plane * sqrt(maxf(upper.length_squared() - along * along, 0.0))
-	var thigh := Transform3D(Basis(Quaternion(upper.normalized(), (knee - hip).normalized())) * had[0].basis, hip)
-	var shin := Transform3D(Basis(Quaternion(lower.normalized(), (foot.origin - knee).normalized())) * had[1].basis, knee)
-	for made: Array in [[bones[0], thigh], [bones[1], shin], [bones[2], foot], [bones[3], thigh * had[0].affine_inverse() * had[3]]]:
-		var parent := skeleton.get_bone_parent(made[0])
-		var over := skeleton.get_bone_global_pose(parent) if parent >= 0 else Transform3D.IDENTITY
-		skeleton.set_bone_pose(made[0], over.affine_inverse() * (made[1] as Transform3D))

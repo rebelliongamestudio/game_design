@@ -216,7 +216,7 @@ The work file is `assets/3D/model_wip/blender_output/infantry/infantry_shortswor
 
 ## Foot against foot
 
-`passing.py` makes sixty clips on the infantry's source for two lines of foot that go through each other without stopping, and for the men who are run into (issue #2259). They are in `assets/3D/units/infantry/infantry.glb`; nothing on the map plays them yet, and the other arms of the foot do not have them.
+`passing.py` makes sixty clips on the infantry's source for two lines of foot that go through each other without stopping, and for the men who are run into (issue #2259). They are in `assets/3D/units/infantry/infantry.glb`; the other arms of the foot do not have them.
 
 | Clips | Frames | What they are |
 | --- | --- | --- |
@@ -235,6 +235,8 @@ The work file is `assets/3D/model_wip/blender_output/infantry/infantry_shortswor
 - **The names** do not end in `BLOCK` or `HIT`: `Map3DAnimator.clip_named` takes the first clip whose name ends in the action asked for.
 
 The work file is `assets/3D/model_wip/blender_output/infantry/infantry_shortsword_shield_passing_06.blend`, a copy of the falls' work file with these clips; the export runs on it, and the clips it had, the mesh and the atlases come out as they were. The loops are set in `infantry.glb.import`. `tools/map3d/foot_review.gd` shows two units in them on the real map, any two of the three ways a unit goes; what each man does is made in `foot_clash.gd`, and how a side is drawn up, who runs through which gap and who is stopped are the tables of `foot_side.gd`. Samuel has approved the look of four pairs, and `foot_check.gd` prints a hash by which each is known to be unchanged (roads, events): `charge-turtle` d6b35174, 25f6b26c; `charge-charge` a5974fbd, dabdd877; `charge-flanks` f22c6497, 4c862ac9; `flanks-turtle` b363863, 5bbb7f35.
+
+The map does not stage a clash: it plays films of the stage's, one for each pair of the three ways, in `assets/3D/units/infantry/foot_clash/` (`docs/architecture/MAP3D.md`; which film plays is `data/screens/map3d/foot_films.csv`). `tools/map3d/foot_bake.gd` makes them from `foot_clash.gd` and prints the same hashes; run it after any change to the stage or to these clips. `tests/map3d/battle/test_map3d_battle_foot.gd` holds that the four approved films carry the four pairs of hashes.
 
 ## Another body on the same contract: the heavy infantry (installed 2026-11-20)
 

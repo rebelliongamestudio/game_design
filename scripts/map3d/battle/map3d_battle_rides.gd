@@ -30,14 +30,16 @@ static func step(ctx: Map3DContext, cam: Map3DCameraView, game: Map3DGameView, p
 	var today := game.time.today()
 	for piece in riding:
 		var ride := piece.battle.ride
+		if ride.foot != null:
+			continue  # Map3DBattleFoot's
 		# the state turns to the next day a little before the day is over on the map: he rides it out
 		var t := (share + today - ride.day) * day_s
 		ride.t = t - day_s if game.settling() and t > ride.t + day_s / 2.0 else t
 		if ride.clash:
-			__drop_lost(piece)
+			drop_lost(piece)
 			var foe: Map3DPiece = pieces.get(ride.foe)
 			if ride.riders.is_empty() or not __stands(foe):
-				__end(piece, pieces)
+				end(piece, pieces)
 				continue
 			if ride.meeting != null:
 				if not game.settling():
@@ -45,7 +47,7 @@ static func step(ctx: Map3DContext, cam: Map3DCameraView, game: Map3DGameView, p
 				Map3DBattleClash.look(ride.meeting, ride.t + Map3DBattleClash.AHEAD_S)
 			Map3DBattleClash.strike(ride, foe)
 		if ride.t >= ride.ends or ride.t < 0.0:
-			__end(piece, pieces)
+			end(piece, pieces)
 	if not game.settling():
 		for battle in game.battles.fought():
 			__set_out(ctx, cam, game, pieces, battle, today, share * day_s)
@@ -67,8 +69,10 @@ static func __set_out(ctx: Map3DContext, cam: Map3DCameraView, game: Map3DGameVi
 			continue
 		var out: BattleTacticUse.RideOut = riding.get(code)
 		var ride := piece.battle.ride
+		if ride != null and ride.foot != null:
+			continue
 		if ride != null and (ride.day == today or ride.clash) and (out == null or ride.foe != out.foe or ride.day != today - out.day):
-			__end(piece, pieces)  # called off
+			end(piece, pieces)  # called off
 			ride = null
 		if begun and out != null and ride == null and __lay_out(ctx, cam, pieces, battle, code, out, riding[out.foe] if meet(riding, code) else null, today, t):
 			return
@@ -114,30 +118,46 @@ static func count_toll(piece: Map3DPiece, men: int, day: int) -> void:
 	ride.toll += falls
 
 
+## Puts `piece`'s block on `ride`, each man on his rider: a ride laid out by another, the foot's clash (Map3DBattleFoot).
+static func take(piece: Map3DPiece, ride: Map3DPiece.Ride) -> void:
+	piece.battle.ride = ride
+	for rider in ride.riders:
+		var fig := rider.man.figure
+		fig.rider = rider
+		fig.walk = null
+		if fig.at != null:  # a stepped turn of his is over
+			fig.at = Map3DPiece.Stand.new(fig.at.xz, fig.at.yaw)
+
+
 ## Riders whose men are no longer in the block, lost as a day ended, are out of the ride.
-static func __drop_lost(piece: Map3DPiece) -> void:
+static func drop_lost(piece: Map3DPiece) -> void:
 	var men := piece.battle.groups.map(func(group: Map3DPiece.Group) -> Map3DPiece: return group.figure)
 	var ride := piece.battle.ride
 	if ride.riders.size() == men.size() and ride.riders.all(func(rider: Map3DPiece.Rider) -> bool: return rider.man in men):
 		return
 	for rider in ride.riders:
 		if not rider.man in men:
-			rider.man.figure.rider = null
-			Map3DBattleClash.let_go(rider)
+			__let_go(piece, ride, rider)
 	ride.riders.assign(ride.riders.filter(func(rider: Map3DPiece.Rider) -> bool: return rider.man in men))
 
 
-static func __end(piece: Map3DPiece, pieces: Dictionary) -> void:
+static func end(piece: Map3DPiece, pieces: Dictionary) -> void:
 	var struck: Map3DPiece = pieces.get(piece.battle.ride.struck)
 	if struck != null and struck.in_battle() and struck.battle.groups.any(func(group: Map3DPiece.Group) -> bool:
 			return group.figure.figure.thrown in piece.battle.ride.throws.values()):
 		Map3DBattleThrow.release(struck, true)  # nobody is left to say when they get up
 	for rider in piece.battle.ride.riders:
-		rider.man.figure.rider = null
-		if piece.battle.ride.clash:
-			Map3DBattleClash.let_go(rider)
+		__let_go(piece, piece.battle.ride, rider)
 	piece.battle.ride = null
 	Map3DBattleGroups.rouse(piece)
+
+
+static func __let_go(piece: Map3DPiece, ride: Map3DPiece.Ride, rider: Map3DPiece.Rider) -> void:
+	rider.man.figure.rider = null
+	if ride.clash:
+		Map3DBattleClash.let_go(rider)
+	elif ride.foot != null:
+		Map3DBattleFoot.let_go(piece, rider)
 
 
 ## Whether `code`'s ride of the day was laid out; `foe_out` is the foe's where the two ride at each other.

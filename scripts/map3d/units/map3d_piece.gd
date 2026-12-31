@@ -179,6 +179,7 @@ class Ride:
 	var felled_s := -INF  ## when the last of them did
 	var counted_day := -1  ## the day whose toll was reckoned last (Map3DBattleRides.count_toll)
 	var meeting: Map3DBattleClash.Meeting = null  ## with the foe's ride, once both are laid out
+	var foot: Map3DBattleFoot.Play = null  ## of two units of foot (Map3DBattleFoot): its clashes, one after another; null else
 	var charge: Charge = null  ## the clips they charge with (Map3DBattleCharge); null when they do not lower their lances
 
 
@@ -251,6 +252,13 @@ class Rider:
 	var fresh: Map3DRideTrack = null  ## the way of who comes up into his place
 	var answered := -INF  ## of a clash: the last of them he took or answered standing, its second
 	var still := false  ## he stands, and is drawn where he stands. Owner: Map3DBattleGroups.ride_on
+	var road := -1  ## of foot: the road of the film he began on; these are Map3DBattleFoot's
+	var own := Transform3D.IDENTITY  ## his model's own place in his node, set back when he leaves the clash
+	var clip_key: Array = []  ## [clashes over, road, frame begun] of the clip he is in
+	var eased: Array = []  ## the bone poses he eases out of into it
+	var posed_f := -1.0  ## the frame and the clash he was last posed on
+	var posed_clash := -1
+	var lies := false  ## he lies where he fell
 
 
 ## One group of a battle piece: the men it stands for and its figure.
@@ -278,7 +286,8 @@ class InBattle:
 	var facing_deg := 0  ## the saved facing
 	var lay_deg := 0  ## the way the block's front lies (Map3DBattleGroups.sample)
 	var tactic := ""  ## the one its figures stand in (Map3DBlock.place_of); "" the plain block
-	var ride: Ride  ## its horse are out on their ride; null else. Owner: Map3DBattleRides
+	var ride: Ride  ## its horse are out on their ride, or its foot in their clash; null else. Owner: Map3DBattleRides, Map3DBattleFoot
+	var foot: Map3DBattleFoot.Meet = null  ## it is foot that goes at foot today, and where its men stand for that
 	var men_counted := 0  ## the men it had when its falls in a clash were last reckoned. Owner: Map3DBattleRides
 	var toll := 0.0  ## and the falls, in figures, that those it lost are worth and were not shown: under 0 what fell on account. Owner: Map3DBattleRides
 	var yields := 0  ## what its men do for horse who come at it: 1 they are ridden through, and 2 for each unit they turn to; 0 nothing. Owner: Map3DBattleRides

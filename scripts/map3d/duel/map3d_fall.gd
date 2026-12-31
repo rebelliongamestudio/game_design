@@ -77,6 +77,8 @@ static func out_of_ride(standing: Dictionary, left: int, t: float) -> Array[Map3
 
 static func __lies(man: Map3DPiece, t: float) -> bool:
 	var rider := man.figure.rider
+	if rider != null and rider.road >= 0:
+		return rider.lies
 	return rider != null and rider.fresh != null and t >= rider.falls_s and t < rider.fresh.roads[0].times[0]
 
 

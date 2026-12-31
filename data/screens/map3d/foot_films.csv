@@ -1,0 +1,7 @@
+arm,ours,theirs,film,notes
+infantry,advance,advance,assets/3D/units/infantry/foot_clash/charge_charge.res,"how two units of foot of one arm go at each other on the map (Map3DBattleFoot; view-only): the film of the pair, baked by tools/map3d/foot_bake.gd. arm: the figure both are drawn with. ours, theirs: their tactics; the unit with `ours` plays the film's first side, whichever realm's it is. An arm or a pair with no row fights as the blocks do"
+infantry,advance,guard_flanks,assets/3D/units/infantry/foot_clash/charge_flanks.res,
+infantry,advance,turtle,assets/3D/units/infantry/foot_clash/charge_turtle.res,
+infantry,guard_flanks,turtle,assets/3D/units/infantry/foot_clash/flanks_turtle.res,
+infantry,turtle,turtle,assets/3D/units/infantry/foot_clash/turtle_turtle.res,
+infantry,guard_flanks,guard_flanks,assets/3D/units/infantry/foot_clash/flanks_flanks.res,

@@ -440,6 +440,7 @@ func step(delta: float) -> bool:
 	var war := game.battles.has_any()
 	if war or __fought:
 		Map3DBattleRides.step(ctx, cam, game, pieces)  # who of the horse rides out today, before their blocks are placed
+		Map3DBattleFoot.run(ctx, game, pieces)  # and which foot are in their clash
 	__fought = false
 	var afoot := false
 	for code: String in pieces:

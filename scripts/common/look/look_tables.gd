@@ -59,6 +59,8 @@ var army_art: Dictionary[String, FigureArt] = {}
 var courier_art: Dictionary[String, FigureArt] = {}
 ## tactic -> Array[BlockPlace], in the order of their slots (places_of).
 var tactic_places: Dictionary[String, Array] = {}
+## "<arm>|<tactic>|<tactic>" -> the film of two units of that arm at each other (foot_films.csv).
+var foot_films: Dictionary[String, String] = {}
 ## By key: every resource, stat and arm shown as a glyph with a tooltip (ResourceIcon).
 var resource_icons: Dictionary[String, ResourceName] = {}
 ## The headings of the manor's card, and of a province's, a town's and a regiment's, in order.
@@ -186,6 +188,8 @@ func __read() -> bool:
 			var places := places_of(line.text("tactic"))
 			places.append(BlockPlace.of(line))
 			tactic_places[line.text("tactic")] = places) \
+		and __lines("foot_films", func(line: CsvLine) -> void:
+			foot_films["%s|%s|%s" % [line.text("arm"), line.text("ours"), line.text("theirs")]] = line.text("film")) \
 		and __lines("resource_icons", func(line: CsvLine) -> void:
 			resource_icons[line.text("key")] = ResourceName.of(line)) \
 		and __lines("manor_card_sections", func(line: CsvLine) -> void:
