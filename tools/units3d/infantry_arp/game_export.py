@@ -60,8 +60,8 @@ FALLS = ("CROUCH_IN", "BRACE", "CROUCH_OUT",
 PASSING_LOOPS = ("CHARGE", "SIDE_LEFT", "SIDE_RIGHT", "LOW_WALK", "LOW_WALK_L", "LOW_WALK_R", "LOW_WALK_BACK", "LOW_WALK_BACK_L",
                  "LOW_WALK_BACK_R", "ROOF_WALK", "ROOF_LEFT", "ROOF_RIGHT", "LOW_HOLD", "LOW_HOLD_L", "LOW_HOLD_R",
                  "ROOF_HOLD", "ROOF_HOLD_RIGHT", "ROOF_HOLD_LEFT")
-PASSING = (*PASSING_LOOPS, "CHARGE_CHOP", "CHARGE_CRASH", *(g + "_" + c for g in ("CHARGE", "ADVANCE") for c in ("STRIKE", "PARRY", "STRUCK")),
-           *(g + "_" + c for g in PASSING_LOOPS if g.startswith(("LOW_WALK", "ROOF_")) and "_HOLD" not in g for c in ("CUT", "STAB", "STRUCK")))
+PASSING = (*PASSING_LOOPS, "CHARGE_CHOP", "CHARGE_CRASH", "ADVANCE_STAB", *(g + "_" + c for g in ("CHARGE", "ADVANCE") for c in ("STRIKE", "PARRY", "STRUCK")),
+           *(g + "_" + c for g in PASSING_LOOPS if g.startswith(("LOW_WALK", "ROOF_", "SIDE_")) and "_HOLD" not in g for c in ("CUT", "STAB", "STRUCK")))
 LOOPS = {"WALK", "IDLE", "STANDBY", "DEFEND", "BRACE", *PASSING_LOOPS}
 # Mixamo lunges: 1.82 m forward / 2.17 m forward-left. The blocks are not here: taking their travel out of the whole
 # body slides their feet, so the source stands them on the guard's footprints (soldier_arp/hit_clips.py, plant).

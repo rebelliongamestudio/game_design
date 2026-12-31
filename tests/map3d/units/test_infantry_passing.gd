@@ -7,8 +7,8 @@ const GLB := "res://assets/3D/units/infantry/infantry.glb"
 const LOOPS: Array[String] = ["CHARGE", "SIDE_LEFT", "SIDE_RIGHT", "LOW_WALK", "LOW_WALK_L", "LOW_WALK_R", "LOW_WALK_BACK", "LOW_WALK_BACK_L",
 	"LOW_WALK_BACK_R", "ROOF_WALK", "ROOF_LEFT", "ROOF_RIGHT"]
 const BLOWS: Dictionary[String, Array] = {"CHARGE": ["CHARGE_STRIKE", "CHARGE_CHOP", "CHARGE_PARRY", "CHARGE_STRUCK"],
-	"MARCH": ["ADVANCE_STRIKE", "ADVANCE_PARRY", "ADVANCE_STRUCK"]}
-const CLOSED: Array[String] = ["_CUT", "_STAB", "_STRUCK"]  ## what a man of the closed formation does in each of its walks
+	"MARCH": ["ADVANCE_STRIKE", "ADVANCE_STAB", "ADVANCE_PARRY", "ADVANCE_STRUCK"]}
+const PRESSED: Array[String] = ["_CUT", "_STAB", "_STRUCK"]  ## what a man of the closed formation, or of the outer files, does in each of its walks
 ## A man of the closed formation as he stands, and the walk he stops in and goes on in.
 const HOLDS: Dictionary[String, String] = {"LOW_HOLD": "LOW_WALK", "LOW_HOLD_L": "LOW_WALK_L", "LOW_HOLD_R": "LOW_WALK_R", "ROOF_HOLD": "ROOF_WALK",
 	"ROOF_HOLD_RIGHT": "ROOF_RIGHT", "ROOF_HOLD_LEFT": "ROOF_LEFT"}
@@ -36,8 +36,8 @@ func test_the_walks_and_the_run_are_loops_without_a_seam() -> void:
 func test_a_blow_starts_and_ends_in_its_gait() -> void:
 	var blows := BLOWS.duplicate()
 	for walk in LOOPS:
-		if walk.begins_with("LOW_") or walk.begins_with("ROOF_"):
-			blows[walk] = CLOSED.map(func(does: String) -> String: return walk + does)
+		if walk != "CHARGE":
+			blows[walk] = PRESSED.map(func(does: String) -> String: return walk + does)
 	for gait: String in blows:
 		for clip: String in blows[gait]:
 			assert_eq(_player.get_animation(clip).loop_mode, Animation.LOOP_NONE, clip + " plays once")

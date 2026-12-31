@@ -1,30 +1,22 @@
 extends "res://tools/screens/snapshot_screen.gd"
 ## The infantry's clips for foot against foot (tools/units3d/infantry_arp/passing.py) looked at on the real map, from the
-## distance a battle is watched at: two units of twelve go through each other once, the men drawn, dyed and spaced as the
-## map does it. A stage for the look alone: no battle is fought, the rules are not asked, and what the map lays over a
-## clash (dust, sparks, sound) is not here.
+## distance a battle is watched at: two units of twelve go through each other, there and back, the men drawn and dyed as the
+## map does it, with the map's sparks. A stage for the look alone: no battle is fought and the rules are not asked. What
+## each man does is made in foot_clash.gd; its events are printed, for the sound to be laid on them.
 ##
 ##   Godot --path . --fixed-fps 30 res://scenes/tools/map3d/foot_review.tscn -- --screen root --resolution 1920x1080 \
 ##     --zoom3d 350 --at3d X,Y --foot-out DIR [--foot-pairs charge-charge,charge-flanks,…] [--foot-from 350,700]
-##     [--foot-frames N] [--foot-at X,Y;X,Y…]
+##     [--foot-frames N] [--foot-step N] [--foot-at X,Y;X,Y…]
 ##
 ## A pair is `ours-theirs`, each one of charge, flanks, turtle. Every frame goes to DIR as <pair>_<distance>_<frame>.jpg;
-## --foot-frames stops each after N, --foot-at shoots one pair on several grounds (<place>_<pair>_…). The map's other units are not drawn.
+## --foot-frames stops each after N, --foot-step draws every Nth only, for a quick look, --foot-at shoots one pair on several grounds (<place>_<pair>_…). The map's other units are not drawn.
 
 const FootMan := preload("res://tools/map3d/foot_man.gd")
 const FootClash := preload("res://tools/map3d/foot_clash.gd")
 const FIRST := 90
 const WAIT := 150        ## frames a view stands before it is shot: the grass and the woods come
-const BLOCK := 0.0366    ## a unit with men walking sideways goes at their pace
-const GAP := 13.0        ## metres between the two fronts at the start
-const RUN_FROM := 8.5    ## how far apart the fronts are when a charge breaks into its run
-const ROOM := 1.5        ## metres between two files, wide enough for a foe to go through
-const CLOSED := 1.2      ## the same in the closed formation
-const MEET := 1.2        ## metres between two men, along the road, when a blow lands
 const FPS := 30.0        ## frames a second of the film
 const LEAD := 2          ## frames a burst takes to be seen
-const ASIDE := 2.6       ## metres a clash with roads of its own is set off the middle, for both formations to stand in the picture after it
-const BLOW: Dictionary[String, int] = {"CHARGE": 9, "ADVANCE": 15, "LOW": 15, "ROOF": 15}
 
 var __pairs := PackedStringArray(["charge-charge", "charge-flanks", "charge-turtle", "flanks-turtle"])
 var __from := PackedFloat64Array([350.0, 700.0])
@@ -32,6 +24,7 @@ var __into := "user://foot_review"
 var __shots: Array[Array] = []  ## [pair, distance, the picture's name, where]
 var __grounds: Array[Vector2] = []
 var __most := 1 << 20
+var __step := 1
 var __at := -1
 var __f := 0
 var __last := 0
@@ -41,7 +34,7 @@ var __men: Array[FootMan] = []
 var __events: Array[Array] = []     ## what the clash shows and sounds (foot_clash.gd)
 var __bursts: Map3DImpactBursts
 var __k := 1.0
-var __pitch := Vector2.ONE  ## a man's room in model metres: across, and back
+var __middle := 0.0    ## metres the clash is set off the middle of the picture
 
 
 func _ready() -> void:
@@ -53,6 +46,7 @@ func _ready() -> void:
 			"--foot-pairs": __pairs = args[i + 1].split(",")
 			"--foot-from": __from = args[i + 1].split_floats(",")
 			"--foot-frames": __most = int(args[i + 1])
+			"--foot-step": __step = int(args[i + 1])
 			"--foot-at":
 				for at in args[i + 1].split(";"):
 					__grounds.append(Vector2(at.get_slice(",", 0).to_float(), at.get_slice(",", 1).to_float()))
@@ -91,6 +85,9 @@ func _process(delta: float) -> void:
 		RenderingServer.render_loop_enabled = true
 		__pose(view, 0)
 		return
+	while __f % __step != 0:
+		__pose(view, __f)
+		__f += 1
 	__pose(view, __f)
 	__burst(view, __f)
 	# drawn here and by nobody else: a covered window is not drawn by macOS, and the sparks burn by the drawn frames' time
@@ -126,29 +123,18 @@ func __stage(view: Map3DView, pair: PackedStringArray) -> void:
 		__pieces.append(piece)
 		var b := piece.build
 		__k = Map3DUnitWalk.scale_of(view._ctx, view._ctx.cam, piece) / LookTables.number("map3d_piece_size")
-		var shape := Map3DBlock.shape_of(session.kernel.data, b, art, __k, Map3DBattleGroups.lane_m(view._ctx), 0.0, true)
-		__pitch = shape.pitch / __k
 		Map3DUnitDress.paint(piece, Map3DUnitDress.tint_of(session.kernel.data, session.kernel.data.resolve_realm(realms[s])), GameArt.table(GameArt.UNIT_REALM_TINT))
 		Map3DFigureFront.apply(b.node, LookTables.number("map3d_figure_nearest_m"))
 		Map3DUnitGround.shade(piece)
 		__draw_up(piece, pair[s], 1.0 if s == 0 else -1.0)
-	print("%s: a man %.1f m high, his room %s model metres, his scale %.1f" % ["-".join(pair), __pieces[0].build.height_m * __k, __pitch, __k])
-	__break_into_run()
-	if "charge" in pair and "turtle" in pair:
-		var clash := FootClash.new(__men)
-		clash.run()
-		__events = clash.events
-		for event in __events:
-			print("event %d %s" % [event[0], event[4]])
-	else:
-		__give_blows()
-	__last = 0
-	for man in __men:
-		if man.road != null:
-			__last = maxi(__last, man.road.now() - 1)
-			continue
-		while __last < 700 and man.side * man.at(__last) > -2.5:
-			__last += 1
+	print("%s: a man %.1f m high, his scale %.1f" % ["-".join(pair), __pieces[0].build.height_m * __k, __k])
+	var clash := FootClash.new(__men)
+	clash.run()
+	__middle = clash.middle
+	__events = clash.events
+	for event in __events:
+		print("event %d %s" % [event[0], event[4]])
+	__last = __men[0].road.now() - 1
 
 
 func __draw_up(piece: Map3DPiece, way: String, side: float) -> void:
@@ -160,81 +146,16 @@ func __draw_up(piece: Map3DPiece, way: String, side: float) -> void:
 		man.fig = b.figs[i]
 		man.anim = b.anims[i]
 		Map3DAnimator.by_hand(man.anim, true)  # a frame of the film is a frame of the clip
-		var room := Vector2(ROOM, maxf(__pitch.y, 1.4)) if way != "turtle" else Vector2(CLOSED, __pitch.y * 0.72)
-		var stagger := Map3DMarchLag.unit("foot|%s|%d" % [side, i]) - 0.5 if way == "charge" else 0.0
-		if way != "charge":
-			man.pace = BLOCK
-		# theirs stand half a file over, so that every man goes by his foe on the left
-		man.x = side * ((man.file - 1.5) * room.x + stagger * 0.2 * room.x + 0.25 * ROOM)
-		man.z = side * (GAP / 2.0 + man.rank * room.y + stagger * 0.8 * room.y)
 		__men.append(man)
-
-
-## A charge runs the last stretch, each man at his own moment.
-func __break_into_run() -> void:
-	for side: float in [1.0, -1.0]:
-		var f := 0
-		while f < 900 and __front(1.0, f) - __front(-1.0, f) > RUN_FROM:
-			f += 1
-		for man in __men:
-			if man.side == side and man.blow == "CHARGE":
-				man.runs_at = f + int(8.0 * Map3DMarchLag.unit("foot run|%s|%f" % [side, man.x]))
-
-
-func __front(side: float, f: int) -> float:
-	var out := INF
-	for man in __men:
-		if man.side == side:
-			out = minf(out, side * man.at(f))
-	return side * out
-
-
-## Every man strikes or takes a blow as a foe goes by on his left, whenever both are free for it.
-func __give_blows() -> void:
-	var meets: Array[Array] = []
-	for a in __men.filter(func(m: FootMan) -> bool: return m.side > 0.0 and m.blow != ""):
-		for b in __men.filter(func(m: FootMan) -> bool: return m.side < 0.0 and m.blow != ""):
-			var over: float = a.x - b.x  # ours look to -Z, so their left is -X
-			if over < 0.35 or over > 0.8 * ROOM:
-				continue
-			var f := 0
-			while f < 900 and a.at(f) - b.at(f) > MEET:
-				f += 1
-			meets.append([f, a, b])
-	meets.sort_custom(func(p: Array, q: Array) -> bool: return p[0] < q[0])
-	for i in meets.size():
-		var men: Array[FootMan] = [meets[i][1], meets[i][2]]
-		var f: int = meets[i][0]
-		if men.any(func(m: FootMan) -> bool: return f - BLOW[m.blow] < m.free):
-			continue
-		var striker := i % 2
-		var parried := Map3DMarchLag.unit("foot blow|%d" % i) < 0.5 or men[1 - striker].blow == "LOW"
-		if men[1 - striker].blow == "ROOF":
-			striker = 1 - striker
-			parried = men[1 - striker].blow == "LOW" or parried
-		for j in 2:
-			if men[j].blow == "ROOF" and j != striker:
-				continue
-			var clip: String = men[j].blow + ("_STRIKE" if j == striker else ("_PARRY" if parried else "_STRUCK"))
-			men[j].acts.append([f - BLOW[men[j].blow], clip])
-			men[j].free = f - BLOW[men[j].blow] + int(men[j].anim.get_animation(Map3DAnimator.clip_named(men[j].anim, clip)).length * FootMan.FPS)
 
 
 func __pose(view: Map3DView, f: int) -> void:
 	var centre := view._ctx.to_world(_at3d)
-	if __men[0].road != null:
-		centre.y -= ASIDE * __k
+	centre.y -= __middle * __k
 	for piece in __pieces:
 		piece.build.node.global_transform = Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * __k), Vector3(centre.x, view._ctx.height_at(centre), centre.y))
 	for man in __men:
-		if man.road != null:
-			man.road.show(f)
-			continue
-		man.fig.position = Vector3(man.across(f), 0.0, man.at(f))
-		man.fig.rotation.y = deg_to_rad(man.turned(f) + (0.0 if man.side > 0.0 else 180.0))
-		__play(man, f)
-		if f > 0:
-			Map3DAnimator.advance(man.anim, 1.0 / FootMan.FPS)
+		man.road.show(f)
 	for piece in __pieces:
 		Map3DUnitRig.plant(view._ctx.height_at, piece)
 
@@ -255,28 +176,3 @@ func __burst(view: Map3DView, f: int) -> void:
 			if event[2] == "BLOCK":  # on the near side: the men would hide it
 				at += at.direction_to(__bursts.eye) * h * 0.8
 			__bursts.burst(event[2], at, h * float(event[3]))
-
-
-## The clip he is in on frame `f`, taken up at the footfall his road has brought him to.
-func __play(man: FootMan, f: int) -> void:
-	var want := "STANDBY" if man.gone(f) <= 0.0 and man.loop in ["MARCH", "SIDE_LEFT", "SIDE_RIGHT"] else man.loop
-	if man.running(f):
-		want = "CHARGE"
-	var since: float = man.gone(f) / float(FootMan.PACE.get(want, FootMan.WALK)) + 40.0 * Map3DMarchLag.unit("foot step|%f|%f" % [man.x, man.z])
-	var blend := 0.2
-	var begun := man.acts.filter(func(act: Array) -> bool: return f >= act[0])
-	if not begun.is_empty():
-		var act: Array = begun[-1]
-		if f - act[0] < man.frames(act[1]) or String(act[1]).contains("_FALL_"):  # he lies till he gets up
-			since = f - act[0]
-			want = act[1]
-			blend = 0.1
-	if want == "STANDBY":
-		since = f + 40.0 * Map3DMarchLag.unit("foot stand|%f|%f" % [man.x, man.z])
-	if want == man.clip:
-		return
-	man.clip = want
-	var clip := Map3DAnimator.clip_named(man.anim, want)
-	var length := man.anim.get_animation(clip).length
-	man.anim.speed_scale = man.speed(want)
-	Map3DAnimator.play_at(man.anim, clip, blend, fmod(since / FootMan.FPS, length))

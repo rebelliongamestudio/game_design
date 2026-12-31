@@ -216,16 +216,16 @@ The work file is `assets/3D/model_wip/blender_output/infantry/infantry_shortswor
 
 ## Foot against foot
 
-`passing.py` makes fifty-three clips on the infantry's source for two lines of foot that go through each other without stopping, and for the men who are run into (issue #2259). They are in `assets/3D/units/infantry/infantry.glb`; nothing on the map plays them yet, and the other arms of the foot do not have them.
+`passing.py` makes sixty clips on the infantry's source for two lines of foot that go through each other without stopping, and for the men who are run into (issue #2259). They are in `assets/3D/units/infantry/infantry.glb`; nothing on the map plays them yet, and the other arms of the foot do not have them.
 
 | Clips | Frames | What they are |
 | --- | --- | --- |
 | `CHARGE` (a loop), `CHARGE_STRIKE`, `_CHOP`, `_PARRY`, `_STRUCK` | 22 | the run with the sword up; a cut at the man on his left, one straight down before him, a blow taken on the shield, a blow taken on the body |
-| `ADVANCE_STRIKE`, `_PARRY`, `_STRUCK` | 34 | the same three at the guarded walk, which is `MARCH` |
+| `ADVANCE_STRIKE`, `_STAB`, `_PARRY`, `_STRUCK` | 34 | a cut, a thrust past the shield, a blow taken on the shield and one on the body, at the guarded walk, which is `MARCH` |
 | `SIDE_RIGHT`, `SIDE_LEFT` (loops) | 35, 40 | the outer files: he faces out and goes to his own right or left |
 | `LOW_WALK`, `LOW_WALK_BACK` (loops), each also `_L` and `_R` | 34 | the crouched walk behind the shield, forwards and backwards; `_L` and `_R` look out to his own left and right |
 | `ROOF_WALK`, `ROOF_RIGHT`, `ROOF_LEFT` (loops) | 34, 35, 40 | the shield held over the men in front, at the walk and sideways |
-| `_CUT`, `_STAB`, `_STRUCK` of each `LOW_WALK…` and `ROOF_…` walk | its walk's | the closed formation in the press: a cut (it lands on frame 16), a thrust past the shield (12), and being run into (10): the shield is driven in, he is thrown back and doubles up; none of them stops him |
+| `_CUT`, `_STAB`, `_STRUCK` of each `LOW_WALK…`, `ROOF_…` and `SIDE_…` walk | its walk's | the closed formation, and the outer files, in the press: a cut (it lands on frame 16), a thrust past the shield (12), and being run into (10): the shield is driven in, he is thrown back and doubles up; none of them stops him |
 | `LOW_HOLD`, `ROOF_HOLD` (loops), `LOW_HOLD_L`, `_R`, `ROOF_HOLD_LEFT`, `_RIGHT` | 76 | the closed formation stopped: the legs of its walk in the frame both feet are down (`stance`), the trunk breathing as in `STANDBY` |
 | `CHARGE_CRASH` | 14 | out of the run into the other's shield, chopping: he crashes onto it and stays jammed on it |
 
@@ -234,7 +234,7 @@ The work file is `assets/3D/model_wip/blender_output/infantry/infantry_shortswor
 - **No foot that is down goes over the ground.** A man goes just as far as his clip's planted foot goes back, so whatever slows him slows his feet with him; out of one clip into another a foot stays where it is until the new clip lifts it. The stage does it so (`tools/map3d/foot_road.gd`, `foot_legs.gd`), and `tools/map3d/foot_check.gd` measures it.
 - **The names** do not end in `BLOCK` or `HIT`: `Map3DAnimator.clip_named` takes the first clip whose name ends in the action asked for.
 
-The work file is `assets/3D/model_wip/blender_output/infantry/infantry_shortsword_shield_passing_05.blend`, a copy of the falls' work file with these clips; the export runs on it, and the clips it had, the mesh and the atlases come out as they were. The loops are set in `infantry.glb.import`. `tools/map3d/foot_review.gd` shows two units in them on the real map; what becomes of each man when a charge meets the closed formation is the table in `foot_clash.gd`.
+The work file is `assets/3D/model_wip/blender_output/infantry/infantry_shortsword_shield_passing_06.blend`, a copy of the falls' work file with these clips; the export runs on it, and the clips it had, the mesh and the atlases come out as they were. The loops are set in `infantry.glb.import`. `tools/map3d/foot_review.gd` shows two units in them on the real map, any two of the three ways a unit goes; what each man does is made in `foot_clash.gd`, and how a side is drawn up, who runs through which gap and who is stopped are the tables of `foot_side.gd`. `foot_check.gd` prints a hash of all roads: `charge-turtle`, whose look Samuel has approved, gives `roads d6b35174, events 25f6b26c`.
 
 ## Another body on the same contract: the heavy infantry (installed 2026-11-20)
 

@@ -1,12 +1,11 @@
 extends SceneTree
-## Do the feet slide? The charge into the closed formation (foot_clash.gd) gone through frame by frame without the map:
-## for every man, how far a foot that is down goes over the ground, by what he is in. Prints the worst of it and the
-## closest men; opens no window.
+## Do the feet slide? A clash of two units (foot_clash.gd) gone through frame by frame without the map: for every man, how
+## far a foot that is down goes over the ground, by what he is in. Prints the worst of it (ALL=1: every clip), the closest
+## men, and a hash of all roads and events, by which a pair that must not change is known; opens no window.
 ##
-##   [MAN=r11 AT=290] Godot --headless --path . -s tools/map3d/foot_check.gd
+##   [PAIR=charge-turtle] [ALL=1] [MAN=a11 AT=290] Godot --headless --path . -s tools/map3d/foot_check.gd
 ##
-## With MAN (r or c for the runners and the closed formation, his rank, his file) it also prints where his feet are on the
-## 26 frames from AT.
+## With MAN (a or b for ours and theirs, his rank, his file) it also prints where his feet are on the 26 frames from AT.
 
 const FootMan := preload("res://tools/map3d/foot_man.gd")
 const FootClash := preload("res://tools/map3d/foot_clash.gd")
@@ -16,6 +15,7 @@ const DOWN := 0.02     ## metres over the lowest a foot comes to within which it
 const SLIP := 0.012    ## metres a frame from which it is said to slide; a man walks at 0.044
 
 var __one := OS.get_environment("MAN")
+var __pair := OS.get_environment("PAIR") if OS.has_environment("PAIR") else "charge-turtle"
 var __from := int(OS.get_environment("AT"))
 
 
@@ -30,18 +30,27 @@ func __go() -> void:
 		var man := FootMan.new()
 		@warning_ignore("integer_division")
 		var rank := i % 12 / 4
-		man.takes_part("charge" if i < 12 else "turtle", 1.0 if i < 12 else -1.0, rank, i % 4)
+		@warning_ignore("integer_division")
+		man.takes_part(__pair.get_slice("-", i / 12), 1.0 if i < 12 else -1.0, rank, i % 4)
 		man.fig = scene.instantiate() as Node3D
 		root.add_child(man.fig)
 		man.anim = man.fig.find_child("AnimationPlayer", true, false) as AnimationPlayer
 		men.append(man)
-	FootClash.new(men).run()
+	var clash := FootClash.new(men)
+	clash.run()
+	var roads := men.map(func(man: FootMan) -> Array: return [man.road.track, man.road.looks, man.road.shown])
+	print("roads %x, events %x" % [hash(var_to_str(roads)), hash(var_to_str(clash.events))])
 	var by: Dictionary[String, Array] = {}  # what he is in -> [frames a foot is down, frames it slides, the worst, who, when, metres in all]
 	for man in men:
 		__look(man, by)
+	var slid := 0.0
 	for clip: String in by:
 		var row: Array = by[clip]
+		slid += row[5]
+		if row[5] < 0.1 and not OS.has_environment("ALL"):
+			continue
 		print("%-24s down %5d  slides %4d  worst %.3f (%s, frame %d)  in all %.2f m" % [clip, row[0], row[1], row[2], row[3], row[4], row[5]])
+	print("%s: %.2f m slid in all" % [__pair, slid])
 	quit()
 
 
@@ -68,8 +77,8 @@ func __look(man: FootMan, by: Dictionary[String, Array]) -> void:
 					row[5] += slip
 				if slip > row[2]:
 					row[2] = slip
-					row[3] = "%s %d%d" % ["runner" if man.side > 0.0 else "closed", man.rank, man.file]
+					row[3] = "%s %d%d" % ["ours" if man.side > 0.0 else "theirs", man.rank, man.file]
 					row[4] = f
-		if __one == "%s%d%d" % ["r" if man.side > 0.0 else "c", man.rank, man.file] and f >= __from and f < __from + 26:
+		if __one == "%s%d%d" % ["a" if man.side > 0.0 else "b", man.rank, man.file] and f >= __from and f < __from + 26:
 			print("%d %s %s L %.2f %.3f %.2f R %.2f %.3f %.2f fix %s" % [f, clip, man.road.shown[f][1], now[0].x, now[0].y, now[0].z, now[1].x, now[1].y, now[1].z, man.road.feet.has(f)])
 		was = now

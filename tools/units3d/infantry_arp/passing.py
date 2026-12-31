@@ -424,16 +424,18 @@ def _shocked(sword, shield, driven, share=1.0):
                      (32, (0.0,), "ease"), (34, (0.0,), "ease"))}
 
 
+CLIPS["ADVANCE_STAB"] = {"gait": "WALK", **_stab(OWN, OWN, OFF, LOW_THRUST, 1.0)}
 PRESSED = ((0.86, -0.10, 0.16), (-0.58, -0.06, 0.81), -50, (12, 2))        # the roof beaten down on the head and the shoulder under it
 # The closed formation in the press: each walk of it with a cut, a thrust and a blow taken, none of which stops him; and
 # each man of it stood, held in his gait's stance.
 HOLDS = {"LOW_WALK": "LOW_HOLD", "LOW_WALK_L": "LOW_HOLD_L", "LOW_WALK_R": "LOW_HOLD_R",
          "ROOF_WALK": "ROOF_HOLD", "ROOF_RIGHT": "ROOF_HOLD_RIGHT", "ROOF_LEFT": "ROOF_HOLD_LEFT"}
 CLOSED = [n for n in CLIPS if n.startswith(("LOW_WALK", "ROOF_"))]
+OUTER = ["SIDE_RIGHT", "SIDE_LEFT"]                     # the outer files of the men who guard the flanks do the same in their walk
 _kept = lambda K: {k: v if k == "jolt" else (*v, (60, *v[-1][1:])) for k, v in K.items()}  # a side-walk's stride is longer: the last key is held to its end
-for _name in CLOSED:
+for _name in CLOSED + OUTER:
     _own = CLIPS[_name]
-    _sword, _shield, _low = _own["sword"], _own["shield"], _name.startswith("LOW")
+    _sword, _shield, _low = _own["sword"], _own["shield"], not _name.startswith("ROOF")
     CLIPS[_name + "_CUT"] = {**_own, **_kept(_cut(_sword, _shield, 0.95))}
     CLIPS[_name + "_STAB"] = {**_own, **_kept(_stab(_sword, _shield, *((OFF, LOW_THRUST) if _low else (ROOF_STEADY, ROOF_THRUST)), 1.0))}
     CLIPS[_name + "_STRUCK"] = {**_own, **_kept(_shocked(_sword, _shield, DRIVEN if _low else PRESSED, 1.0 if _low else 0.95))}
