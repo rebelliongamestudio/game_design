@@ -306,7 +306,7 @@ func test_a_town_that_runs_low_under_a_line_is_named() -> void:
 	s.march.set_line(codes[1], SupplyLines._new_record(town, 1000, 1))
 	var line := s.march.line_to_write(codes[1])
 	line.state = SupplyLines.FLOWING
-	var rows := [_row(codes[0], 20), _row(codes[1], 15)]
+	var rows: Array[SupplyLines.Month] = [_row(codes[0], 20), _row(codes[1], 15)]
 	Rows.fill(rows[1], {"town": town, "rate": 1000})
 	assert_not_null(MonthLetters.marshal(data, s, 1, rows).fact("well"))
 	line.warned = "town_low"

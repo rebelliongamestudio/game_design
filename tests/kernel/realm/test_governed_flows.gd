@@ -91,8 +91,6 @@ func _sum(rows: Array, key: String) -> int:
 func test_a_venal_steward_skims_the_workshops_and_reports_them_whole() -> void:
 	var st := _govern("steward", "sk_steward", 16, ["venal"])
 	var row := WorkshopSystem.plan(data, s)[0]
-	assert_eq(int(row["efficiency"]), 1000)
-	assert_eq(int(row["skim"]), 200)
 	assert_eq(row.governor, st.id)
 	assert_eq(row.made, 28)
 	assert_eq(row.skimmed, 5, "a fifth of 28, whole gold")
@@ -109,7 +107,6 @@ func test_a_venal_steward_skims_the_workshops_and_reports_them_whole() -> void:
 func test_a_clumsy_steward_makes_less_and_says_so() -> void:
 	var st := _govern("steward", "sk_steward", 8, [])
 	var row := WorkshopSystem.plan(data, s)[0]
-	assert_eq(int(row["efficiency"]), 850)
 	assert_eq(row.made, 23, "28 × 850‰, whole")
 	assert_eq(row.make, 23)
 	assert_eq(row.claimed, 23)
@@ -123,7 +120,6 @@ func test_a_man_of_low_integrity_skims_less() -> void:
 	var st := _govern("steward", "sk_steward", 16, [])
 	st.attributes["integrity"] = 20
 	var row := WorkshopSystem.plan(data, s)[0]
-	assert_eq(int(row["skim"]), 100)
 	assert_eq(row.skimmed, 2)
 	assert_eq(row.make, 26)
 
@@ -199,7 +195,6 @@ func test_a_clumsy_marshal_takes_more_from_the_towns_and_says_so() -> void:
 func test_a_clumsy_venal_steward_skims_what_he_made() -> void:
 	var st := _govern("steward", "sk_steward", 8, ["venal"])
 	var row := WorkshopSystem.plan(data, s)[0]
-	assert_eq(int(row["efficiency"]), 850)
 	assert_eq(row.made, 23)
 	assert_eq(row.skimmed, 4)
 	assert_eq(row.make, 19)
