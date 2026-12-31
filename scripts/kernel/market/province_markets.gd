@@ -7,8 +7,10 @@ extends RefCounted
 ## MarketPrice has them; provinces are walked by code.
 
 
-## What a month did in one province's market, the units by pool (GoodWorth.POOLS). Not saved.
+## A month in one province's market, the units by pool (GoodWorth.POOLS): what its people need in it, worked out once,
+## and what the month did. Not saved.
 class Month extends RefCounted:
+	var need: Dictionary[String, int] = {}
 	var made: Dictionary[String, int] = {}    ## came of the province's own rent
 	var eaten: Dictionary[String, int] = {}
 	var short: Dictionary[String, int] = {}   ## would have been eaten at that price, and was not there
@@ -19,6 +21,14 @@ class Month extends RefCounted:
 		for pool: String in GoodWorth.POOLS:
 			came[pool] = 0
 			went[pool] = 0
+
+	## The month of the province `code` as it begins.
+	static func of(repo: DataRepository, state: GameState, code: String) -> Month:
+		var month := Month.new()
+		var people := RealmEconomy.people_of(repo, state, code)
+		for pool: String in GoodWorth.POOLS:
+			month.need[pool] = MarketPrice.need(repo, people, pool)
+		return month
 
 
 ## The markets as a reign begins: one in each province of the realm, market_open_cover months of its need in it.
@@ -32,12 +42,17 @@ static func open_reign(repo: DataRepository, state: GameState) -> void:
 static func settle_month(repo: DataRepository, state: GameState, besieged: Array[String]) -> Dictionary[String, Month]:
 	var provinces := __realm_provinces(repo, state)
 	__follow_the_realm(repo, state, provinces)
+	var rents := RealmEconomy.realm(repo, state).provinces   # asked once: each asking reads the realm over
+	var shares: Dictionary[String, int] = {}
+	for pool: String in GoodWorth.POOLS:
+		shares[pool] = int(repo.bal("market_share_%s" % pool))
 	var months: Dictionary[String, Month] = {}
 	for code: String in provinces:
-		months[code] = __make_and_eat(repo, state, code)
+		months[code] = Month.of(repo, state, code)
+		__make_and_eat(repo, state.market.market_to_write(code), rents.get(code, MonthYield.new()), shares, months[code])
 	MarketTrade.settle(repo, state, besieged, months)   # once every province has made and eaten
 	for code: String in provinces:   # once the goods have gone where they go
-		__step_prices(repo, state, code)
+		__step_prices(repo, state.market.market_to_write(code), months[code])
 	return months
 
 
@@ -69,26 +84,21 @@ static func __open(repo: DataRepository, state: GameState, code: String, cover: 
 	state.market.open(code, market)
 
 
-static func __make_and_eat(repo: DataRepository, state: GameState, code: String) -> Month:
-	var month := Month.new()
-	var market := state.market.market_to_write(code)
-	var people := RealmEconomy.people_of(repo, state, code)
-	var rent := RealmEconomy.realm_province(repo, state, code)
+## The province's share of its `rent` comes on the market, and its people eat of it.
+static func __make_and_eat(repo: DataRepository, market: ProvinceMarket, rent: MonthYield,
+		shares: Dictionary[String, int], month: Month) -> void:
 	for pool: String in GoodWorth.POOLS:
 		@warning_ignore("integer_division")  # whole units
-		var made := rent.of(pool) * int(repo.bal("market_share_%s" % pool)) / 1000
-		var wanted := MarketPrice.eaten(repo, MarketPrice.need(repo, people, pool), market.price(pool))
+		var made := rent.of(pool) * shares[pool] / 1000
+		var wanted := MarketPrice.eaten(repo, month.need[pool], market.price(pool))
 		var eaten := mini(wanted, market.stock(pool) + made)
 		market.set_stock(pool, market.stock(pool) + made - eaten)
 		month.made[pool] = made
 		month.eaten[pool] = eaten
 		month.short[pool] = wanted - eaten
-	return month
 
 
-static func __step_prices(repo: DataRepository, state: GameState, code: String) -> void:
-	var market := state.market.market_to_write(code)
-	var people := RealmEconomy.people_of(repo, state, code)
+static func __step_prices(repo: DataRepository, market: ProvinceMarket, month: Month) -> void:
 	for pool: String in GoodWorth.POOLS:
-		var lasts := MarketPrice.cover(repo, market.stock(pool), MarketPrice.need(repo, people, pool))
+		var lasts := MarketPrice.cover(repo, market.stock(pool), month.need[pool])
 		market.set_price(pool, MarketPrice.next(repo, market.price(pool), MarketPrice.asked(repo, lasts)))

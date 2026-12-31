@@ -23,13 +23,18 @@ static func cover(repo: DataRepository, stock: int, needed: int) -> int:
 ## The price that a cover of `lasts` asks: two straight lines through the base price at the normal cover, up to the
 ## ceiling with nothing in store and down to the floor at twice the normal, where it stays.
 static func asked(repo: DataRepository, lasts: int) -> int:
-	var normal := int(repo.bal("market_cover_normal"))
+	return asked_on(lasts, int(repo.bal("market_cover_normal")), int(repo.bal("market_price_ceiling")),
+		int(repo.bal("market_price_floor")))
+
+
+## The same by balance values already read, for who asks many times over.
+static func asked_on(lasts: int, normal: int, ceiling: int, least: int) -> int:
 	var base := ProvinceMarket.BASE_PRICE
 	if lasts <= normal:
 		@warning_ignore("integer_division")  # whole per mille
-		return base + (int(repo.bal("market_price_ceiling")) - base) * (normal - lasts) / normal
+		return base + (ceiling - base) * (normal - lasts) / normal
 	@warning_ignore("integer_division")
-	return base - (base - int(repo.bal("market_price_floor"))) * (mini(lasts, 2 * normal) - normal) / normal
+	return base - (base - least) * (mini(lasts, 2 * normal) - normal) / normal
 
 
 ## The units eaten of a month's need of `needed` at `price`: at twice the base price market_demand_answer per mille

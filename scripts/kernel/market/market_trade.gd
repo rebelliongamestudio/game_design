@@ -1,7 +1,7 @@
 class_name MarketTrade
 extends RefCounted
 ## The goods that go in a month between the markets of provinces that touch, from the cheap to the dear
-## (data/economy/balance.csv market_*). market_rounds times, for each pool, every open road (is_open) is judged by the
+## (data/economy/balance.csv market_*). For each pool, market_rounds times, every open road (is_open) is judged by the
 ## prices that the stocks ask as the round begins (MarketPrice.asked, not the posted ones), the roads in the order of
 ## the codes of their ends. Where the two ask prices further apart than the pool's haul, units go from the cheaper to
 ## the dearer: as many as would close half of what the gap has over the haul by the steeper line, the one below the
@@ -15,54 +15,69 @@ class Road extends RefCounted:
 	var second := ""
 
 
-## A province whose roads are open, for one month.
+## A province whose roads are open, for one month, and what it has of the pool in hand.
 class End extends RefCounted:
 	var market: ProvinceMarket
 	var month: ProvinceMarkets.Month
-	var need: Dictionary[String, int] = {}   ## a month's units, by pool
-	var asks := 0   ## what the stock of the pool in hand asked as the round began
+	var need := 0    ## a month's units
+	var stock := 0   ## what lies there, written to the market once the pool's rounds are done
+	var came := 0
+	var went := 0
+	var asks := 0    ## what the stock asked as the round began
 
 
-## A month of trade: the stocks of the markets move, and each province's Month in `months` (province code -> Month) is
-## told what came and went. `besieged`: the towns under siege, which the caller hands in.
+## A road that is open this month, between its two ends, in the order of its Road.
+class Link extends RefCounted:
+	var first: End
+	var second: End
+
+
+## A month of trade: the stocks of the markets move, and each province's Month in `months` (province code -> Month, its
+## need told) is told what came and went. `besieged`: the towns under siege, which the caller hands in.
 static func settle(repo: DataRepository, state: GameState, besieged: Array[String],
 		months: Dictionary[String, ProvinceMarkets.Month]) -> void:
 	var ends := __ends(repo, state, besieged, months)
+	var walked: Array[End] = ends.values()
+	var links := __links(repo, ends)   # which roads are open, worked out once: the rounds look nothing up by a code
 	var rounds := int(repo.bal("market_rounds"))
 	var road_permille := int(repo.bal("market_road_permille"))
 	var normal := int(repo.bal("market_cover_normal"))
-	var slope := int(repo.bal("market_price_ceiling")) - ProvinceMarket.BASE_PRICE
-	var haul: Dictionary[String, int] = {}
-	for pool: String in GoodWorth.POOLS:
-		haul[pool] = int(repo.bal("market_haul_%s" % pool))
-	var roads := __roads(repo)
-	for _round in rounds:
-		for pool: String in GoodWorth.POOLS:
-			for code: String in ends:
-				var end := ends[code]
-				end.asks = MarketPrice.asked(repo, MarketPrice.cover(repo, end.market.stock(pool), end.need[pool]))
-			for road in roads:
-				var cheap: End = ends.get(road.first)
-				var dear: End = ends.get(road.second)
-				if cheap == null or dear == null:
-					continue
+	var ceiling := int(repo.bal("market_price_ceiling"))
+	var least_price := int(repo.bal("market_price_floor"))
+	var slope := ceiling - ProvinceMarket.BASE_PRICE
+	for pool: String in GoodWorth.POOLS:   # no pool's trade hangs on another's
+		var haul := int(repo.bal("market_haul_%s" % pool))
+		for end in walked:
+			end.need = end.month.need[pool]
+			end.stock = end.market.stock(pool)
+			end.came = 0
+			end.went = 0
+		for _round in rounds:
+			for end in walked:
+				end.asks = MarketPrice.asked_on(MarketPrice.cover(repo, end.stock, end.need), normal, ceiling, least_price)
+			for link in links:
+				var cheap := link.first
+				var dear := link.second
 				if cheap.asks > dear.asks:
 					cheap = dear
-					dear = ends[road.first]
-				var gap := dear.asks - cheap.asks - haul[pool]
-				var least := mini(cheap.need[pool], dear.need[pool])
+					dear = link.first
+				var gap := dear.asks - cheap.asks - haul
+				var least := mini(cheap.need, dear.need)
 				if gap <= 0 or least == 0:   # a province without people takes and gives nothing
 					continue
 				@warning_ignore("integer_division")  # whole units, the products first
-				var even := gap * normal * cheap.need[pool] * dear.need[pool] \
-					/ (1000 * slope * 2 * (cheap.need[pool] + dear.need[pool]))
+				var even := gap * normal * cheap.need * dear.need / (1000 * slope * 2 * (cheap.need + dear.need))
 				@warning_ignore("integer_division")  # whole units
 				var carried := least * road_permille / 1000 / rounds
-				var units := mini(mini(even, carried), cheap.market.stock(pool))
-				cheap.market.set_stock(pool, cheap.market.stock(pool) - units)
-				dear.market.set_stock(pool, dear.market.stock(pool) + units)
-				cheap.month.went[pool] += units
-				dear.month.came[pool] += units
+				var units := mini(mini(even, carried), cheap.stock)
+				cheap.stock -= units
+				dear.stock += units
+				cheap.went += units
+				dear.came += units
+		for end in walked:
+			end.market.set_stock(pool, end.stock)
+			end.month.came[pool] += end.came
+			end.month.went[pool] += end.went
 
 
 ## Whether goods may pass between the provinces `a` and `b`: both are of the crown's realm, and neither's seat is
@@ -91,10 +106,19 @@ static func __ends(repo: DataRepository, state: GameState, besieged: Array[Strin
 		var end := End.new()
 		end.market = state.market.market_to_write(code)
 		end.month = months[code]
-		var people := RealmEconomy.people_of(repo, state, code)
-		for pool: String in GoodWorth.POOLS:
-			end.need[pool] = MarketPrice.need(repo, people, pool)
 		out[code] = end
+	return out
+
+
+## The roads whose two ends are among `ends`, in the order of __roads.
+static func __links(repo: DataRepository, ends: Dictionary[String, End]) -> Array[Link]:
+	var out: Array[Link] = []
+	for road in __roads(repo):
+		if ends.has(road.first) and ends.has(road.second):
+			var link := Link.new()
+			link.first = ends[road.first]
+			link.second = ends[road.second]
+			out.append(link)
 	return out
 
 

@@ -92,7 +92,7 @@ func __all_but(open: Array[String]) -> Array[String]:
 func __trade(besieged: Array[String] = []) -> Dictionary[String, ProvinceMarkets.Month]:
 	var months: Dictionary[String, ProvinceMarkets.Month] = {}
 	for code: String in __provinces():
-		months[code] = ProvinceMarkets.Month.new()
+		months[code] = ProvinceMarkets.Month.of(repo, state, code)
 	MarketTrade.settle(repo, state, besieged, months)
 	return months
 
@@ -269,12 +269,46 @@ func test_only_the_seat_cuts_a_province_off() -> void:
 	assert_true(MarketTrade.is_open(repo, state, besieged, pair[0], pair[1]))
 
 
+func test_a_province_without_a_town_keeps_its_roads_open() -> void:
+	var pair := __pair()
+	var towns := state.land.towns_of(pair[0])
+	state.land.join(state.land.manors_of(pair[0]).filter(   # its towns go, each with the manor it stands in
+		func(cell: int) -> bool: return repo.manor(cell).burg_code in towns), pair[1])
+	assert_eq(state.land.seat_of(pair[0]), "", "no town is left to it")
+	assert_true(MarketTrade.is_open(repo, state, [], pair[0], pair[1]))
+	__level()
+	__hold(pair[1], 0)
+	var months := __trade(__all_but(pair))
+	for pool: String in GoodWorth.POOLS:
+		assert_gt(months[pair[0]].went[pool], 0, pool)
+		assert_eq(months[pair[1]].came[pool], months[pair[0]].went[pool], pool)
+
+
 func test_no_goods_leave_the_realm() -> void:
 	var code := __pair()[0]
 	var other := __pair()[1]
 	assert_true(MapOwnership.set_owner(repo, state, other, repo.resolve_realm("neighbor_realm"), "a test"))
 	assert_false(MarketTrade.is_open(repo, state, [], code, other))
 	assert_false(MarketTrade.is_open(repo, state, [], other, code))
+
+
+func test_nothing_moves_to_or_from_a_lost_province_that_is_still_among_the_months() -> void:
+	var pair := __pair()
+	var codes := __provinces()   # as they are before the loss
+	var normal := int(repo.bal("market_cover_normal"))
+	for i in 2:   # the one that would send, then the one that would get
+		__level()
+		__hold(pair[0], 2 * normal)
+		__hold(pair[1], 0)
+		var held := __stock(pair[i], "civil")
+		assert_true(MapOwnership.set_owner(repo, state, pair[i], repo.resolve_realm("neighbor_realm"), "a test"))
+		var months: Dictionary[String, ProvinceMarkets.Month] = {}
+		for code: String in codes:
+			months[code] = ProvinceMarkets.Month.of(repo, state, code)
+		MarketTrade.settle(repo, state, [], months)
+		__assert_untouched(months[pair[i]], "lost %d" % i)
+		assert_eq(__stock(pair[i], "civil"), held, "lost %d" % i)
+		assert_true(MapOwnership.set_owner(repo, state, pair[i], repo.resolve_realm("player_realm"), "a test"))
 
 
 func test_nothing_is_carried_to_or_from_a_province_without_people() -> void:
