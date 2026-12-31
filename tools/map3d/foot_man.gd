@@ -4,7 +4,7 @@ extends RefCounted
 const FPS := 30.0
 const STAND_S := 1.0
 const WALK := 0.0458     ## metres a frame, as the clips' own feet go (passing.py, PACE)
-const RUN := 0.118
+const RUN := 0.126
 const PACE: Dictionary[String, float] = {"CHARGE": RUN, "SIDE_RIGHT": 0.03665, "ROOF_RIGHT": 0.03665, "SIDE_LEFT": 0.03291, "ROOF_LEFT": 0.03291}
 
 var fig: Node3D
@@ -21,59 +21,52 @@ var pace := WALK       ## metres a frame
 var runs_at := -1      ## the frame he breaks into the run, -1 for never
 var acts: Array[Array] = []  ## [first frame, clip] of his blows, in order
 var free := 0          ## the first frame he is free for another
-var tempo := 1.0       ## how fast he falls and gets up, so that no two do it together
 var clip := ""
-var track := PackedVector2Array()  ## where he is on every frame, if his road was worked out (foot_clash.gd): x, z
-var spin := PackedFloat32Array()   ## and how far he is turned further, degrees
-var then: Array[Array] = []  ## [first frame, loop] of what he goes over to later: `goes_on`
-var up_at := -1        ## the frame he walks on after he was thrown down
+var road: RefCounted = null  ## his road if it was made before the first frame (foot_road.gd), for the pairs that have one
+
+
+## Gives him his part in a unit of twelve that is drawn up `way` (charge, flanks or turtle): what he walks in, how he
+## looks and how he strikes, by his rank and file.
+func takes_part(way: String, his_side: float, his_rank: int, his_file: int) -> void:
+	side = his_side
+	rank = his_rank
+	file = his_file
+	var end := -1 if file == 0 else (1 if file == 3 else 0)  # the unit's left end, its right end
+	if way == "charge":
+		blow = "CHARGE"
+		return
+	blow = "ADVANCE" if end == 0 else ""
+	if way == "flanks" and end != 0:
+		loop = "SIDE_RIGHT" if end < 0 else "SIDE_LEFT"
+		turn = 90.0 * -end
+	if way == "turtle":
+		blow = "LOW" if rank == 0 and end == 0 else ("ROOF" if rank == 1 and end == 0 else "")
+		loop = ["LOW_WALK", "ROOF_WALK", "LOW_WALK_BACK"][rank]
+		if rank == 1 and end != 0:
+			loop = "ROOF_RIGHT" if end < 0 else "ROOF_LEFT"
+			turn = 90.0 * -end
+		elif end != 0:
+			loop += ("_L" if end < 0 else "_R") if rank == 0 else ("_R" if end < 0 else "_L")
+		if rank == 2:
+			turn = 180.0
 
 
 func gone(f: int) -> float:
-	if not track.is_empty():
-		return absf(at(f) - z)
 	var walked := maxi(f - int(STAND_S * FPS), 0)
 	return walked * pace if runs_at < 0 or f <= runs_at else (runs_at - int(STAND_S * FPS)) * pace + (f - runs_at) * RUN
 
 
 func at(f: int) -> float:
-	return z - side * gone(f) if track.is_empty() else track[mini(f, track.size() - 1)].y
-
-
-func across(f: int) -> float:
-	return x if track.is_empty() else track[mini(f, track.size() - 1)].x
-
-
-func turned(f: int) -> float:
-	return turn if spin.is_empty() else turn + spin[mini(f, spin.size() - 1)]
+	return z - side * gone(f)
 
 
 func running(f: int) -> bool:
-	return runs_at >= 0 and f >= runs_at and (up_at < 0 or f < up_at)
+	return runs_at >= 0 and f >= runs_at
 
 
-## How fast a clip is played, so that its feet go as he does; a fall and a rise go as they were made.
+## How fast a clip is played, so that its feet go as he does.
 func speed(clip_name: String) -> float:
-	if clip_name.contains("_FALL_") or clip_name.contains("_RISE_"):
-		return tempo
-	if clip_name == "STANDBY" or clip_name.begins_with("CHARGE"):
-		return 1.0
-	return pace / float(PACE.get(clip_name.trim_suffix("_STRUCK"), WALK))
-
-
-## What he walks or stands in on frame f; at the common pace once he has left his unit's.
-func goes_on(f: int) -> void:
-	for change in then:
-		if f >= change[0]:
-			loop = change[1]
-			pace = WALK
-
-
-## He does `clip_name` from frame f on, and is not free before its end.
-func act(f: int, clip_name: String) -> int:
-	acts.append([f, clip_name])
-	free = f + frames(clip_name)
-	return free
+	return 1.0 if clip_name == "STANDBY" or clip_name.begins_with("CHARGE") else pace / float(PACE.get(clip_name, WALK))
 
 
 func frames(clip_name: String) -> int:

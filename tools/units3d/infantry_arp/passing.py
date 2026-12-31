@@ -280,10 +280,24 @@ def _shared(P, side, keys, f, shake):
     return Q if share == 1.0 else falls["mix"](P, Q, share, only=ARM[side])
 
 
+def stance(name):
+    """The frame of a gait on which he can stop: both feet are down, half way from the one's touch to the other's lift."""
+    legs = gait(name)
+    n, down = len(legs), PACE[id(legs)][2]
+    on = {s: {(a - 1 + k) % n for k in range((b - a) % n + 1)} for s, (a, b) in down.items()}
+    both = [i for i in range(n) if all(i in v for v in on.values())]
+    first = next(i for i in both if (i - 1) % n not in both)
+    run = next(k for k in range(1, n + 1) if (first + k) % n not in both)
+    return (first + run // 2) % n + 1
+
+
 def poses(name):
-    """The poses of the clip `name`, its first and its last the gait's own."""
+    """The poses of the clip `name`, its first and its last the gait's own; a clip that stands (`stand`: its frames) has
+    the gait's legs as they are in its stance."""
     K, out = CLIPS[name], []
     legs = gait(K.get("gait", "RUN"))
+    if "stand" in K:
+        legs = [legs[stance(K["gait"]) - 1]] * (K["stand"] - 1)
     n = len(legs)
     steady = [(1, NONE, ""), (n + 1, NONE, "ease")]
     big = K.get("jolt", (7.0, 5.0))
@@ -382,28 +396,31 @@ CLIPS = {
 }
 
 
-def _shocked(gait, sword, shield, driven, share=1.0, end=34, **more):
-    """A man of the closed formation run into, on frame 10 of a stride of `end`: the shield is driven in on him, the knees give
-    and the trunk goes back over feet that keep their ground and is then doubled, and he comes up again within the stride."""
+def _shocked(gait, sword, shield, driven, share=1.0, **more):
+    """A man of the closed formation run into, as he stands, on frame 10 of 34: the shield is driven in on him, the knees give
+    and the trunk goes back over feet that keep their ground and is then doubled, and he comes up again."""
     k = lambda *v: tuple(x * share for x in v[:3]) + v[3:]
-    return {"gait": gait, "jolt": SOFT, **more,
-            "sword": ((1, sword, ""), (8, sword, "ease"), (12, HIP, "ease"), (18, HIP, "ease"), (30, sword, "ease"), (end, sword, "ease")),
+    return {"gait": gait, "stand": 34, "jolt": (0.0, 0.0), **more,
+            "sword": ((1, sword, ""), (8, sword, "ease"), (12, HIP, "ease"), (18, HIP, "ease"), (30, sword, "ease"), (34, sword, "ease")),
             "shield": ((1, shield, ""), (8, shield, "ease"), (10, driven, "go"), (15, _mixed(driven, shield, 0.25), "ease"),
-                       (21, _mixed(driven, shield, 0.6), "ease"), (30, shield, "ease"), (end, shield, "ease")),
+                       (21, _mixed(driven, shield, 0.6), "ease"), (30, shield, "ease"), (34, shield, "ease")),
             "trunk": ((1, NONE, ""), (8, k(4.0, 0.0, 0.0, 0.0, 0.0, 0.0), "ease"), (11, k(-32.0, 26.0, -12.0, -12.0, 0.13, 14.0), "go"),
                       (17, k(18.0, 18.0, -9.0, -8.0, 0.15, 18.0), "ease"), (24, k(2.0, 8.0, -4.0, -4.0, 0.07, 6.0), "ease"),
-                      (32, NONE, "ease"), (end, NONE, "ease")),
-            "back": ((1, (0.0,), ""), (8, (0.0,), "ease"), (11, (0.20,), "go"), (17, (0.13,), "ease"), (29, (0.0,), "ease"), (end, (0.0,), "ease"))}
+                      (32, NONE, "ease"), (34, NONE, "ease")),
+            "back": ((1, (0.0,), ""), (8, (0.0,), "ease"), (11, (0.20,), "go"), (17, (0.13,), "ease"), (29, (0.0,), "ease"), (34, (0.0,), "ease"))}
 
 
 PRESSED = ((0.86, -0.10, 0.16), (-0.58, -0.06, 0.81), -50, (12, 2))        # the roof beaten down on the head and the shoulder under it
-CLIPS.update({"LOW_WALK" + g[3:] + "_STRUCK": _shocked(g, LOW_SWORD, LOW_SHIELD, DRIVEN)
-              for g in ("LOW", "LOW_L", "LOW_R", "LOW_BACK", "LOW_BACK_L", "LOW_BACK_R")})
-CLIPS.update({"ROOF_WALK_STRUCK": _shocked("ROOF", ROOF_SWORD, ROOF_SHIELD, PRESSED, 0.8, eyes=10.0),
-              "ROOF_RIGHT_STRUCK": _shocked("ROOF_RIGHT", SIDE_ROOF_SWORD, SIDE_ROOF_SHIELD, PRESSED, 0.8, 35, eyes=10.0),
-              "ROOF_LEFT_STRUCK": _shocked("ROOF_LEFT", SIDE_ROOF_SWORD, SIDE_ROOF_SHIELD, PRESSED, 0.8, 40, eyes=10.0)})
+# The closed formation stopped: each man of it held in his gait's stance, and run into as he stands.
+for _name, _g, _sword, _shield, _more in (
+        ("LOW_HOLD", "LOW", LOW_SWORD, LOW_SHIELD, {}), ("LOW_HOLD_L", "LOW_L", LOW_SWORD, LOW_SHIELD, {}),
+        ("LOW_HOLD_R", "LOW_R", LOW_SWORD, LOW_SHIELD, {}), ("ROOF_HOLD", "ROOF", ROOF_SWORD, ROOF_SHIELD, {"eyes": 10.0}),
+        ("ROOF_HOLD_RIGHT", "ROOF_RIGHT", SIDE_ROOF_SWORD, SIDE_ROOF_SHIELD, {"eyes": 10.0}),
+        ("ROOF_HOLD_LEFT", "ROOF_LEFT", SIDE_ROOF_SWORD, SIDE_ROOF_SHIELD, {"eyes": 10.0})):
+    CLIPS[_name] = {"gait": _g, "sword": _sword, "shield": _shield, "stand": 34, "jolt": (0.0, 0.0), "breathes": 0.6, **_more}
+    CLIPS[_name + "_STRUCK"] = _shocked(_g, _sword, _shield, *((DRIVEN, 1.0) if _g.startswith("LOW") else (PRESSED, 0.8)), **_more)
 
-# A man thrown down out of his gait: the clip he is in, the fall of falls.py he goes over into, the frame of it he is in
+# A man thrown down: the clip he is in, the fall of falls.py he goes over into, the frame of it he is in
 # when he has lost his feet, and whether he is stopped at the shield before he does. The end is that fall's own, so its
 # rise takes him up.
 MET = 10                                                # the frame he runs into the other, or is run into
@@ -412,8 +429,8 @@ SLOWER = 1.35                                           # how much longer than u
 FELLED = {
     "CHARGE_FALL_BACK": ("CHARGE", "STANDBY_FALL_BACK", 6, True),
     "CHARGE_FALL_SIDE": ("CHARGE", "STANDBY_FALL_SIDE", 6, True),
-    "LOW_FALL_BACK": ("LOW_WALK_STRUCK", "BRACE_FALL_BACK", 6, False),
-    "ROOF_FALL_BACK": ("ROOF_WALK_STRUCK", "STANDBY_FALL_BACK", 6, False),
+    "LOW_FALL_BACK": ("LOW_HOLD_STRUCK", "BRACE_FALL_BACK", 6, False),
+    "ROOF_FALL_BACK": ("ROOF_HOLD_STRUCK", "STANDBY_FALL_BACK", 6, False),
 }
 JAMMED = ((0.42, -0.45, -0.79), (-0.86, -0.42, 0.28), -8, (3, 0))           # the shield arm folded between the two of them
 
@@ -456,6 +473,9 @@ def run_past(names=None):
                 keys, hard = felled(name)
                 out[name] = falls["bake"](name, keys, hard=hard, clear=True)
                 continue
+            K = CLIPS[name]
+            if "breathes" in K:                         # a loop as long as the guard's, breathing as it does, the feet kept
+                K = CLIPS[name] = {**K, "stand": int(bpy.data.actions["STANDBY"].frame_range[1])}
             made = poses(name)
             if "back" in CLIPS[name]:
                 falls["_part"](made)                    # the shield driven in stops at the man
@@ -466,6 +486,11 @@ def run_past(names=None):
             for f, P in enumerate(made, 1):
                 bpy.context.scene.frame_set(f)
                 worst = max(worst, falls["write"](rig, P, f))
+            if "breathes" in K:
+                bpy.context.scene.frame_set(1)
+                home = falls["legs"](rig)
+                SPEAR["sway"](bpy.data.actions[name], "STANDBY", K["breathes"])
+                worst = max(worst, AXE["stand"](bpy.data.actions[name], home))
             out[name] = round(worst * 1000, 1)
     finally:
         for o, h in shown:

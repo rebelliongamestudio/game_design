@@ -21,6 +21,7 @@ const RUN_FROM := 8.5    ## how far apart the fronts are when a charge breaks in
 const ROOM := 1.5        ## metres between two files, wide enough for a foe to go through
 const CLOSED := 1.2      ## the same in the closed formation
 const MEET := 1.2        ## metres between two men, along the road, when a blow lands
+const ASIDE := 2.4       ## metres a clash with roads of its own is set off the middle, for both formations to stand in the picture after it
 const BLOW: Dictionary[String, int] = {"CHARGE": 9, "ADVANCE": 15, "LOW": 15, "ROOF": 15}
 
 var __pairs := PackedStringArray(["charge-charge", "charge-flanks", "charge-turtle", "flanks-turtle"])
@@ -119,8 +120,6 @@ func __stage(view: Map3DView, pair: PackedStringArray) -> void:
 		__pitch = shape.pitch / __k
 		Map3DUnitDress.paint(piece, Map3DUnitDress.tint_of(session.kernel.data, session.kernel.data.resolve_realm(realms[s])), GameArt.table(GameArt.UNIT_REALM_TINT))
 		Map3DFigureFront.apply(b.node, LookTables.number("map3d_figure_nearest_m"))
-		for fig: Node3D in b.figs:
-			fig.transform = Transform3D.IDENTITY  # a shade is measured with the figure's own place in it
 		Map3DUnitGround.shade(piece)
 		__draw_up(piece, pair[s], 1.0 if s == 0 else -1.0)
 	print("%s: a man %.1f m high, his room %s model metres, his scale %.1f" % ["-".join(pair), __pieces[0].build.height_m * __k, __pitch, __k])
@@ -131,6 +130,9 @@ func __stage(view: Map3DView, pair: PackedStringArray) -> void:
 		__give_blows()
 	__last = 0
 	for man in __men:
+		if man.road != null:
+			__last = maxi(__last, man.road.now() - 1)
+			continue
 		while __last < 700 and man.side * man.at(__last) > -2.5:
 			__last += 1
 
@@ -140,39 +142,17 @@ func __draw_up(piece: Map3DPiece, way: String, side: float) -> void:
 	for i in b.figs.size():
 		var man := FootMan.new()
 		@warning_ignore("integer_division")
-		var rank := i / 4
-		var file := i % 4
-		var end := -1 if file == 0 else (1 if file == 3 else 0)  # the unit's left end, its right end
-		man.file = file
-		man.rank = rank
+		man.takes_part(way, side, i / 4, i % 4)
 		man.fig = b.figs[i]
 		man.anim = b.anims[i]
 		Map3DAnimator.by_hand(man.anim, true)  # a frame of the film is a frame of the clip
-		man.side = side
 		var room := Vector2(ROOM, maxf(__pitch.y, 1.4)) if way != "turtle" else Vector2(CLOSED, __pitch.y * 0.72)
-		var stagger := 0.0
-		if way == "charge":
-			man.blow = "CHARGE"
-			stagger = Map3DMarchLag.unit("foot|%s|%d" % [side, i]) - 0.5
-		else:
+		var stagger := Map3DMarchLag.unit("foot|%s|%d" % [side, i]) - 0.5 if way == "charge" else 0.0
+		if way != "charge":
 			man.pace = BLOCK
-			man.blow = "ADVANCE" if end == 0 else ""
-			if way == "flanks" and end != 0:
-				man.loop = "SIDE_RIGHT" if end < 0 else "SIDE_LEFT"
-				man.turn = 90.0 * -end
-		if way == "turtle":
-			man.blow = "LOW" if rank == 0 and end == 0 else ("ROOF" if rank == 1 and end == 0 else "")
-			man.loop = ["LOW_WALK", "ROOF_WALK", "LOW_WALK_BACK"][rank]
-			if rank == 1 and end != 0:
-				man.loop = "ROOF_RIGHT" if end < 0 else "ROOF_LEFT"
-				man.turn = 90.0 * -end
-			elif end != 0:
-				man.loop += ("_L" if end < 0 else "_R") if rank == 0 else ("_R" if end < 0 else "_L")
-			if rank == 2:
-				man.turn = 180.0
 		# theirs stand half a file over, so that every man goes by his foe on the left
-		man.x = side * ((file - 1.5) * room.x + stagger * 0.2 * room.x + 0.25 * ROOM)
-		man.z = side * (GAP / 2.0 + rank * room.y + stagger * 0.8 * room.y)
+		man.x = side * ((man.file - 1.5) * room.x + stagger * 0.2 * room.x + 0.25 * ROOM)
+		man.z = side * (GAP / 2.0 + man.rank * room.y + stagger * 0.8 * room.y)
 		__men.append(man)
 
 
@@ -228,9 +208,14 @@ func __give_blows() -> void:
 
 func __pose(view: Map3DView, f: int) -> void:
 	var centre := view._ctx.to_world(_at3d)
+	if __men[0].road != null:
+		centre.y -= ASIDE * __k
 	for piece in __pieces:
 		piece.build.node.global_transform = Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * __k), Vector3(centre.x, view._ctx.height_at(centre), centre.y))
 	for man in __men:
+		if man.road != null:
+			man.road.show(f)
+			continue
 		man.fig.position = Vector3(man.across(f), 0.0, man.at(f))
 		man.fig.rotation.y = deg_to_rad(man.turned(f) + (0.0 if man.side > 0.0 else 180.0))
 		__play(man, f)
@@ -242,7 +227,6 @@ func __pose(view: Map3DView, f: int) -> void:
 
 ## The clip he is in on frame `f`, taken up at the footfall his road has brought him to.
 func __play(man: FootMan, f: int) -> void:
-	man.goes_on(f)
 	var want := "STANDBY" if man.gone(f) <= 0.0 and man.loop in ["MARCH", "SIDE_LEFT", "SIDE_RIGHT"] else man.loop
 	if man.running(f):
 		want = "CHARGE"

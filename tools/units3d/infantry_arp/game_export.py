@@ -58,10 +58,11 @@ FALLS = ("CROUCH_IN", "BRACE", "CROUCH_OUT",
 # Foot against foot (passing.py beside this script), shipped the same way. No name ends in BLOCK or HIT: an action's lookup
 # (Map3DAnimator.clip_named) takes the first clip whose name ends in it.
 PASSING_LOOPS = ("CHARGE", "SIDE_LEFT", "SIDE_RIGHT", "LOW_WALK", "LOW_WALK_L", "LOW_WALK_R", "LOW_WALK_BACK", "LOW_WALK_BACK_L",
-                 "LOW_WALK_BACK_R", "ROOF_WALK", "ROOF_LEFT", "ROOF_RIGHT")
+                 "LOW_WALK_BACK_R", "ROOF_WALK", "ROOF_LEFT", "ROOF_RIGHT", "LOW_HOLD", "LOW_HOLD_L", "LOW_HOLD_R",
+                 "ROOF_HOLD", "ROOF_HOLD_RIGHT", "ROOF_HOLD_LEFT")
 PASSING = (*PASSING_LOOPS, *(g + "_" + c for g in ("CHARGE", "ADVANCE", "LOW") for c in ("STRIKE", "PARRY", "STRUCK")
                              if (g, c) != ("LOW", "STRUCK")), "ROOF_STRIKE",
-           *(c + "_STRUCK" for c in PASSING_LOOPS if c.startswith(("LOW", "ROOF"))),
+           *(c + "_STRUCK" for c in PASSING_LOOPS if "_HOLD" in c),
            "CHARGE_FALL_BACK", "CHARGE_FALL_SIDE", "LOW_FALL_BACK", "ROOF_FALL_BACK")
 LOOPS = {"WALK", "IDLE", "STANDBY", "DEFEND", "BRACE", *PASSING_LOOPS}
 # Mixamo lunges: 1.82 m forward / 2.17 m forward-left. The blocks are not here: taking their travel out of the whole
