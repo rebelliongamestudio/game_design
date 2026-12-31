@@ -72,20 +72,20 @@ static func rows(repo: DataRepository, state: GameState) -> Array[Dictionary]:
 		var camp := __at_camp(repo, state, host)
 		var horizon := EnemyTargets._supply_reach_days(repo, camp, host.host_code)
 		var found: Array[Dictionary] = []
-		for target: Dictionary in EnemyTargets._gather(repo, camp, host.host_code):
-			if String(target["kind"]) != EnemyHost.KIND_TOWN:
+		for target in EnemyTargets._gather(repo, camp, host.host_code):
+			if target.kind != EnemyHost.KIND_TOWN:
 				continue
-			var town := String(target["id"])
+			var town := target.id
 			var route := SupplyLines.road_between_px(repo, town, host.start_px)
 			var km := SupplyLines.road_km(repo, route)
 			var weighed := __weigh(repo, camp, host.host_code, town)
-			var days := int(weighed["distance_days"])
+			var days := weighed.distance_days
 			found.append({"host": host.host_code, "town": town, "need": need,
 				"inflow": __inflow(repo, state, town), "km": km,
 				"loss_permille": RoadLoss.of(repo, state, String(units[0]), route).whole(repo, km),
 				"garrisons": __beside_road(repo, state, route, town),
 				"days": days, "horizon": horizon, "reachable": days >= 0 and days <= horizon,
-				"worth": int(weighed["score"]),
+				"worth": weighed.score,
 				"stock": TownStores.stock_of(state, town).total()})
 		found.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 			if a["reachable"] != b["reachable"]:
@@ -113,7 +113,7 @@ static func __at_camp(repo: DataRepository, state: GameState, host: RaidHost) ->
 
 ## The enemy's candidate for `town`, with its distance_days and its score, for a host standing in
 ## `camp` (EnemyTargets.weigh_target, which weighs the target of the host's mind).
-static func __weigh(repo: DataRepository, camp: GameState, host: String, town: String) -> Dictionary:
+static func __weigh(repo: DataRepository, camp: GameState, host: String, town: String) -> EnemyTargets.Target:
 	var record := camp.force.host_to_write(host)
 	record.target_kind = EnemyHost.KIND_TOWN
 	record.target_id = town

@@ -35,13 +35,13 @@ func _mind() -> EnemyHost:
 
 
 func test_a_besieged_town_of_its_realm_is_a_target() -> void:
-	var reliefs := EnemyTargets._candidates(siege.repo, siege.state, host).filter(func(c: Dictionary) -> bool:
-		return c["kind"] == EnemyHost.KIND_RELIEF)
-	assert_eq(reliefs.map(func(c: Dictionary) -> String: return c["id"]), [siege.town])
-	assert_gt(int(reliefs[0]["value"]), siege.repo.ai_doctrines[RaidHost.ROLE_MAIN].relief_bonus)
+	var reliefs := EnemyTargets._candidates(siege.repo, siege.state, host).filter(func(c: EnemyTargets.Target) -> bool:
+		return c.kind == EnemyHost.KIND_RELIEF)
+	assert_eq(reliefs.map(func(c: EnemyTargets.Target) -> String: return c.id), [siege.town])
+	assert_gt(reliefs[0].value, siege.repo.ai_doctrines[RaidHost.ROLE_MAIN].relief_bonus)
 	siege.repo.balance["ai_sight_km"] = 200.0
 	var row := EnemyRelief._candidates(siege.repo, siege.state, host, _town_m(), 1000, [siege.near])[0]
-	assert_eq(row["defence"], ArmyPower.power(siege.repo, siege.state, siege.near, "defend"), "the besiegers it sees")
+	assert_eq(row.defence, ArmyPower.power(siege.repo, siege.state, siege.near, "defend"), "the besiegers it sees")
 
 
 func test_a_raiding_host_leaves_its_raid_and_falls_on_the_besiegers() -> void:

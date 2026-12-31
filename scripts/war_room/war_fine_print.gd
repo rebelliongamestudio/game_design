@@ -16,10 +16,10 @@ static func town_note(b: Burg, works: String) -> String:
 
 ## "works: artillery, coal, bronze" — a works town's three largest strategic
 ## goods, the slip's own list.
-static func works_note(repo: DataRepository, w: Dictionary) -> String:
+static func works_note(repo: DataRepository, w: TownOutput.Works) -> String:
 	var names: Array = []
-	for g: Dictionary in (w["goods"] as Array).slice(0, 3):
-		names.append(GoodKind.label_of(repo, String(g["good"])))
+	for g: TownOutput.Made in w.goods.slice(0, 3):
+		names.append(GoodKind.label_of(repo, g.good))
 	return Words.say(NameAnswers.of_the_tables(repo), "ui.war.works_note", {"items_lower": names})
 
 static func strokes(repo: DataRepository, land: LandAnswers, sheet: WarSheets.Sheet, tex_px: int, bake: WarBake) -> Dictionary:

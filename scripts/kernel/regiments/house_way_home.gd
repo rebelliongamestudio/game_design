@@ -13,11 +13,20 @@ extends RefCounted
 const STAY := Vector2i(-1, -1)
 
 
+## A regiment whose way home an enemy shuts.
+class Shut:
+	extends RefCounted
+	var regiment := ""
+	var foe := ""         ## who stands in the way
+	var at_home := false  ## an enemy stands at its home; otherwise it goes round him
+	var town := ""        ## then where it goes to wait, "" for where it stands
+
+
 ## The day's end: finds the regiments cut off today and tells the king, a letter a house.
 ## After HouseLevies ended the service of those stopped on their march home.
 static func _step_day(repo: DataRepository, state: GameState) -> void:
 	var ground: MarchGround = null   # made for the first regiment that asks
-	var told := {}
+	var told: Dictionary[String, Array] = {}   # by family, its Shut
 	var codes: Array = state.force.regiments.keys()
 	codes.sort()
 	for code: String in codes:
@@ -41,10 +50,13 @@ static func _step_day(repo: DataRepository, state: GameState) -> void:
 				code) in HouseContract.provinces_of(repo, state, family):
 			continue
 		Regiment.edit_of(state, code).house_service.cut_off = state.absolute_day()
-		var line := {"regiment": code, "foe": foe}
+		var line := Shut.new()
+		line.regiment = code
+		line.foe = foe
 		if __shut(repo, state, code, _home_m(repo, state, code), ground):
-			line["town"] = __refuge(repo, state, code, ground)
-		(told.get_or_add(family, []) as Array).append(line)
+			line.at_home = true
+			line.town = __refuge(repo, state, code, ground)
+		(told.get_or_add(family, [] as Array[Shut]) as Array[Shut]).append(line)
 	for family: String in told:
 		MissiveLog.add(repo, state, RegimentLetters._cut_off(repo, state, family, told[family]))
 

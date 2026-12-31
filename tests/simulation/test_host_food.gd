@@ -69,13 +69,13 @@ func test_days_worth_and_reach_are_the_enemys_own() -> void:
 	var all := HostFood.rows(repo, state)
 	for host: String in [Play.host(repo, RaidHost.ROLE_MAIN), Play.host(repo, RaidHost.ROLE_RESERVE)]:
 		var open: Array = EnemyTargets._candidates(repo, state, host).filter(
-			func(c: Dictionary) -> bool: return c["kind"] == EnemyHost.KIND_TOWN).map(
-			func(c: Dictionary) -> String: return c["id"])
+			func(c: EnemyTargets.Target) -> bool: return c.kind == EnemyHost.KIND_TOWN).map(
+			func(c: EnemyTargets.Target) -> String: return c.id)
 		var reached: Array = []
 		for row: Dictionary in __rows_of(all, host):
 			var weighed := __weighed(host, row["town"])
-			assert_eq(int(row.get("days", -1)), int(weighed["distance_days"]), "%s: %s" % [host, row["town"]])
-			assert_eq(int(row["worth"]), int(weighed["score"]), "%s: %s" % [host, row["town"]])
+			assert_eq(int(row.get("days", -1)), weighed.distance_days, "%s: %s" % [host, row["town"]])
+			assert_eq(int(row["worth"]), weighed.score, "%s: %s" % [host, row["town"]])
 			if row.get("reachable", false):
 				reached.append(row["town"])
 		open.sort()
@@ -148,7 +148,7 @@ func test_a_host_not_yet_in_its_camp_is_measured_and_the_campaign_is_left_as_it_
 
 
 ## What the enemy makes of `town` from where `host` stands, no other host's claim on it.
-func __weighed(host: String, town: String) -> Dictionary:
+func __weighed(host: String, town: String) -> EnemyTargets.Target:
 	var weighing := state.copy()
 	var record := weighing.force.host_to_write(host)
 	record.target_kind = EnemyHost.KIND_TOWN

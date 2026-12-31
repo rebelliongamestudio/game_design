@@ -247,7 +247,7 @@ static func _think(repo: DataRepository, state: GameState, host_code: String) ->
 	if not (record.mode == EnemyHost.MODE_ADVANCE or (raiding and not EnemyRelief._besieged(repo, state, host_code).is_empty())):
 		return
 	var today := state.absolute_day()
-	var pick: Dictionary = {}
+	var pick: EnemyTargets.Target = null
 	var why := "nothing within reach is worth taking"
 	if EnemyHost.role_of(repo, state, host_code) == RaidHost.ROLE_RESERVE:
 		var lead := __main_mind(repo, state)
@@ -258,7 +258,7 @@ static func _think(repo: DataRepository, state: GameState, host_code: String) ->
 		elif lead.target_id == "" or record.is_weak():
 			return
 		else:
-			pick = {"kind": lead.target_kind, "id": lead.target_id}
+			pick = EnemyTargets.Target.new(lead.target_kind, lead.target_id)
 		record.think_on(today)
 	else:
 		if record.is_weak() or record.target_id != "" and today - record.think_day < int(repo.bal("ai_think_days")):
@@ -268,14 +268,14 @@ static func _think(repo: DataRepository, state: GameState, host_code: String) ->
 		record.think_on(today)
 		pick = EnemyTargets._choose_target(repo, state, host_code)
 	if raiding:
-		if String(pick.get("kind", "")) != EnemyHost.KIND_RELIEF:
+		if pick == null or pick.kind != EnemyHost.KIND_RELIEF:
 			return
 		HostIntent.turn(repo, state, host_code, EnemyHost.MODE_ADVANCE, "goes to relieve a town")
-	if pick.is_empty():
+	if pick == null:
 		record.aim("", "")
 		HostIntent.turn(repo, state, host_code, EnemyHost.MODE_WITHDRAW, why)
 	else:
-		record.aim(String(pick["kind"]), String(pick["id"]))
+		record.aim(pick.kind, pick.id)
 	_march_host(repo, state, host_code)
 
 

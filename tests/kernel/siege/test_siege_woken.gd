@@ -210,10 +210,10 @@ func test_the_enemy_weighs_an_empty_towns_militia() -> void:
 	repo = SuiteData.no_clearance(repo)
 	var town := _empty_crown_town(s)
 	var main := _arrive(s, EnemyHost.KIND_TOWN, town, Play.town_m(repo, town))
-	var found := (EnemyTargets._gather(repo, s, main) as Array).filter(func(c: Dictionary) -> bool:
-		return String(c["kind"]) == EnemyHost.KIND_TOWN and String(c["id"]) == town)
+	var found := (EnemyTargets._gather(repo, s, main) as Array).filter(func(c: EnemyTargets.Target) -> bool:
+		return c.kind == EnemyHost.KIND_TOWN and c.id == town)
 	assert_eq(found.size(), 1, "the town is a candidate")
-	assert_eq(int(found[0]["defence"]), TownMilitia.defend_power(repo, s, town), "its would-be militia")
+	assert_eq(found[0].defence, TownMilitia.defend_power(repo, s, town), "its would-be militia")
 
 
 ## --- the arrival --------------------------------------------------------------

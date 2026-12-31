@@ -66,7 +66,7 @@ static func _move_on(repo: DataRepository, state: GameState, host: String, march
 	if stay.is_empty():
 		return
 	var pick := EnemyTargets._choose_target(repo, state, host)
-	if pick.is_empty():
+	if pick == null:
 		return
 	var garrison := _key_of(host, town)
 	EnemyRoll.raise(state, garrison, EnemyHost.make(EnemyHost.MODE_HOLD, EnemyHost.KIND_TOWN, town, today, host))
@@ -75,7 +75,7 @@ static func _move_on(repo: DataRepository, state: GameState, host: String, march
 	if held != null:
 		state.land.occupation_to_write(town).hand_to(garrison)
 	__set_out(repo, state, host, town)
-	record.aim(String(pick["kind"]), String(pick["id"]))
+	record.aim(pick.kind, pick.id)
 	march.call(host)
 	for h: String in EnemyHost.host_codes(state):
 		var other := EnemyHost.of(state, h)

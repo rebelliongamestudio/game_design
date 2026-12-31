@@ -192,8 +192,12 @@ static func __take_promise(work: GameState, proposal: PrisonerProposal) -> void:
 		var source := proposal.frozen.batches[some.batch_id].source_cohort
 		var cohort: MilitaryCohort = work.force.military_cohorts[source].clone()   # replaced, never edited in place
 		work.force.put_cohort(source, cohort)
-		cohort.add_promise({"count": some.count, "until_day": terms.no_fighting_until_day,
-			"reason": Msg.make("prisoner.agreed_not_to_fight", {"reason": terms.reason}), "proposal_id": terms.id})
+		var promise := MilitaryCohort.Promise.new()
+		promise.count = some.count
+		promise.until_day = terms.no_fighting_until_day
+		promise.reason = Msg.make("prisoner.agreed_not_to_fight", {"reason": terms.reason})
+		promise.proposal_id = terms.id
+		cohort.add_promise(promise)
 
 
 ## The kin of those who go home think better or worse of whoever held them.

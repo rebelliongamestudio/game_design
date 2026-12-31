@@ -206,13 +206,14 @@ const COUNTER_WORDS := {"gold": "letter.order.counter_gold", "manor": "letter.or
 static func _counter_offers(repo: DataRepository, state: GameState, family: String, gap: int) -> Array[OrderOffer]:
 	var year := __year_tax(repo, state, family)
 	var points := mini(gap, int(repo.bal("summons_counter_gold_max")))
-	var offers: Array = [{"offer": "gold", "gold": maxi((points * year + 99) / 100, 1)}]
+	var gold_params := {"offer": "gold", "gold": maxi((points * year + 99) / 100, 1)}
+	var offers: Array[Dictionary] = [gold_params]
 	var manor := __manor_worth(repo, state, family, mini(gap, int(repo.bal("summons_counter_manor_max"))))
 	if manor >= 0:
-		offers.append({"offer": "manor", "manor": manor})
+		offers.append(__manor_params(manor))
 	offers.append({"offer": "forgive"})
 	var out: Array[OrderOffer] = []
-	for offer: Dictionary in offers:
+	for offer in offers:
 		var params := offer.duplicate()
 		params["house"] = family
 		var said := offer.duplicate()
@@ -220,6 +221,10 @@ static func _counter_offers(repo: DataRepository, state: GameState, family: Stri
 		out.append(OrderOffer.make("HOUSE_COUNTER", params,
 			Msg.make(String(COUNTER_WORDS[String(offer["offer"])]), said)))
 	return out
+
+## The order's parameters for a manor offered.
+static func __manor_params(manor: int) -> Dictionary:
+	return {"offer": "manor", "manor": manor}
 
 ## Why the king may not counter the house's answer, Msg.ok() for nothing: it
 ## gave no short answer (none yet, or all now), he countered already, or it
@@ -364,6 +369,6 @@ static func __manor_worth(repo: DataRepository, state: GameState, family: String
 		value[c] = ManorPrice.base_value_of(repo, state, c)
 	cells.sort_custom(func(a: int, b: int) -> bool: return a < b if value[a] == value[b] else value[a] < value[b])
 	for c: int in cells:
-		if _counter_worth(repo, state, family, {"offer": "manor", "manor": c}) >= points:
+		if _counter_worth(repo, state, family, __manor_params(c)) >= points:
 			return c
 	return int(cells.back())

@@ -57,9 +57,9 @@ static func reading(repo: DataRepository, state: GameState, at: Vector2, code: S
 	# the war economy at the point: public,
 	# save a home works' live month
 	out["trade"] = 0 if sea or String(out["road"]) == "" else WarEconomy.trade_at(repo, at)
-	out["making"] = TownOutput.works(repo).get(town, {}) if town != "" else {}
+	out["making"] = TownOutput.works(repo).get(town) if town != "" else null
 	out["making_live"] = -1
-	if not (out["making"] as Dictionary).is_empty() and state != null and TownStores.is_realm_town(repo, state, town):
+	if out["making"] != null and state != null and TownStores.is_realm_town(repo, state, town):
 		var town_cell := int(MapEconomy.burg_cells(repo).get(town, -1))
 		if town_cell >= 0:
 			out["making_live"] = int(ManorEconomy.line_of(repo, state, town_cell, state.tick)["strategic"])
@@ -199,12 +199,12 @@ static func _hazard_lines(repo: DataRepository, r: Dictionary, out: Array) -> vo
 static func _economy_lines(repo: DataRepository, r: Dictionary, out: Array) -> void:
 	if int(r.get("trade", 0)) > 0:
 		_add(out, Msg.make("war.ground.trade", {"gold": Msg.num(int(r["trade"]))}))
-	var mk: Dictionary = r.get("making", {})
-	if not mk.is_empty():
+	var mk: TownOutput.Works = r.get("making")
+	if mk != null:
 		var parts: Array = []
-		for g: Dictionary in (mk["goods"] as Array).slice(0, 3):
-			parts.append(GoodKind.label_of(repo, String(g["good"])))   # the pack's units mean nothing to a reader: the gold below says how much
-		var words := {"items_lower": parts, "gold": Msg.num(int(mk["gold"])), "live_as_strategic_carts": int(r.get("making_live", -1))}
+		for g: TownOutput.Made in mk.goods.slice(0, 3):
+			parts.append(GoodKind.label_of(repo, g.good))   # the pack's units mean nothing to a reader: the gold below says how much
+		var words := {"items_lower": parts, "gold": Msg.num(mk.gold), "live_as_strategic_carts": int(r.get("making_live", -1))}
 		_add(out, Msg.make("war.ground.works_live", words) if int(r.get("making_live", -1)) >= 0 \
 			else Msg.make("war.ground.works", words))
 	var m: Dictionary = r.get("market", {})

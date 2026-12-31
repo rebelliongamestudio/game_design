@@ -386,7 +386,7 @@ func test_towns_carry_their_works_and_market() -> void:
 	var seen_market := false
 	for t: Dictionary in ink["towns"]:
 		var code := String(t["code"])
-		assert_eq(String(t["works"]), String((works.get(code, {}) as Dictionary).get("glyph", "")), code)
+		assert_eq(String(t["works"]), works[code].glyph if works.has(code) else "", code)
 		assert_eq(bool(t["market"]), WarEconomy.market_of_town(repo, code) != "", code)
 		seen_market = seen_market or bool(t["market"])
 	assert_true(seen_market)

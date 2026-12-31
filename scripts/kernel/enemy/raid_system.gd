@@ -98,7 +98,8 @@ static func _hazard_id(cell: int) -> String:
 ## all that goes with it: the food loaded, the plunder, the crown's ledger
 ## line, the Raided hazard on the first take.
 static func _day_take(repo: DataRepository, state: GameState, host_code: String) -> int:
-	return int(__take(repo, state, host_code).get("take", 0))
+	var haul := __take(repo, state, host_code)
+	return haul.take if haul != null else 0
 
 
 ## The crown beat `host_code` at `place`: battle_spoils_permille of its plunder
@@ -161,18 +162,18 @@ static func settle_day(repo: DataRepository, state: GameState) -> Array[Taking]:
 		if record.mode != __RAID:
 			continue
 		var r := __take(repo, state, h)
-		if not r.is_empty():
+		if r != null:
 			var at := MapManors.target_point_m(repo, record.target_kind, record.target_id)
-			if bool(r["begun"]):
-				NewsBus.post(repo, state, RaidBegun.of(h, int(r["cell"]), MapManors.place_label(repo, state, MapCoords.metres_to_pack(repo, at)), at))
+			if r.begun:
+				NewsBus.post(repo, state, RaidBegun.of(h, r.cell, MapManors.place_label(repo, state, MapCoords.metres_to_pack(repo, at)), at))
 			var taken := Taking.new()
 			taken.host = h
-			taken.cell = int(r["cell"])
-			taken.worth = int(r["take"])
-			taken.food = int(r["food"])
+			taken.cell = r.cell
+			taken.worth = r.take
+			taken.food = r.food
 			taken.plunder = record.plunder
-			taken.debit = int(r["debit"])
-			taken.purse = String(r["purse"])
+			taken.debit = r.debit
+			taken.purse = r.purse
 			takings.append(taken)
 		var why := __done_why(repo, state, h)
 		if why != "":
@@ -228,18 +229,30 @@ static func __at_target(repo: DataRepository, state: GameState, h: String, recor
 	return false
 
 
-## A host's day at its target: {} when it takes nothing today (not raiding,
-## not there, the target lost); else {cell, take, food, debit, purse, begun}.
-static func __take(repo: DataRepository, state: GameState, h: String) -> Dictionary:
+## What a host took in a day at its target.
+class Haul:
+	extends RefCounted
+	var cell := -1
+	var take := 0         ## gold, of all it took
+	var begun := false    ## its first day there
+	var food := 0         ## units its columns loaded, and their gold
+	var food_gold := 0
+	var debit := 0        ## the crown's share of the loss, and the purse it left
+	var purse := ""
+
+
+## A host's day at its target: null when it takes nothing today (not raiding,
+## not there, the target lost).
+static func __take(repo: DataRepository, state: GameState, h: String) -> Haul:
 	if not state.force.hosts.has(h):
-		return {}
+		return null
 	var record := EnemyHost.of(state, h)
 	if record.mode != __RAID:
-		return {}
+		return null
 	var cell := __cell_of(repo, state, record)
 	if cell < 0 or not SiegeSystem.target_held(repo, state, record.target_kind, record.target_id) \
 			or not __at_target(repo, state, h, record):
-		return {}
+		return null
 	var permille := int(repo.bal("raid_plunder_permille"))
 	var month := ManorBars.month_of(repo, state, cell)
 	var key := str(cell)
@@ -251,21 +264,24 @@ static func __take(repo: DataRepository, state: GameState, h: String) -> Diction
 	var begun := days == 0
 	state.enemy.mind_to_write(h)._note_raid(key, take)
 	__mark(repo, state, cell, h)
-	var food := __feed(repo, state, h, cell, take)
-	state.force.host_to_write(h).add_plunder(take - int(food["gold"]))
-	var debit := __debit(repo, state, h, cell, before, take)
-	return {"cell": cell, "take": take, "food": int(food["units"]), "debit": int(debit["gold"]),
-		"purse": String(debit["purse"]), "begun": begun}
+	var haul := Haul.new()
+	haul.cell = cell
+	haul.take = take
+	haul.begun = begun
+	__feed(repo, state, h, haul)
+	state.force.host_to_write(h).add_plunder(take - haul.food_gold)
+	__debit(repo, state, h, before, haul)
+	return haul
 
 
 ## Loads the take's food into the host's live columns by their free room (never
-## past army_supply_max_days, MilitaryRoster.apportion); {units, gold}. Land that foragers stripped
+## past army_supply_max_days, MilitaryRoster.apportion). Land that foragers stripped
 ## (Province.stripped) has so much the less food to take.
-static func __feed(repo: DataRepository, state: GameState, h: String, cell: int, take: int) -> Dictionary:
+static func __feed(repo: DataRepository, state: GameState, h: String, haul: Haul) -> void:
 	var gp := int(repo.bal("army_supply_gold_permille"))
-	var stripped := Forage.stripped(state, state.land.province_of(cell))
+	var stripped := Forage.stripped(state, state.land.province_of(haul.cell))
 	@warning_ignore("integer_division")  # whole units
-	var units := _food_units(take, int(repo.bal("raid_supply_permille")), gp) * (1000 - stripped) / 1000
+	var units := _food_units(haul.take, int(repo.bal("raid_supply_permille")), gp) * (1000 - stripped) / 1000
 	var live := ArmySystem.live_regiments(repo, state, h)
 	var rooms: Array = []
 	var room := 0
@@ -279,14 +295,17 @@ static func __feed(repo: DataRepository, state: GameState, h: String, cell: int,
 	var shares := MilitaryRoster.apportion(rooms, carried)
 	for i in live.size():
 		ArmyStores.add_supplies(Regiment.edit_of(state, live[i]), int(shares[i]))
-	return {"units": carried, "gold": mini(take, _food_gold(carried, gp))}
+	haul.food = carried
+	haul.food_gold = mini(haul.take, _food_gold(carried, gp))
 
 
 ## The crown's ledger line for the take: the lord's purse the whole take when
 ## the crown's house holds the manor, else the treasury its
 ## crown_share_permille of it, on the host's running sum there; the rest comes
-## out of the purse of the house that holds the manor. {gold, purse}.
-static func __debit(repo: DataRepository, state: GameState, h: String, cell: int, before: int, take: int) -> Dictionary:
+## out of the purse of the house that holds the manor.
+static func __debit(repo: DataRepository, state: GameState, h: String, before: int, haul: Haul) -> void:
+	var cell := haul.cell
+	var take := haul.take
 	var path := "metrics.lord_gold"
 	var gold := take
 	var crowns := MapManors.is_crowns(repo, state, cell)
@@ -300,7 +319,8 @@ static func __debit(repo: DataRepository, state: GameState, h: String, cell: int
 			Msg.make("world.reason.raided", {"host": SiegeSystem.host_label(repo, state, h), "manor": cell}), "raid")
 	if not crowns:
 		HouseContract.pay_out(repo, state, MapManors.owner_of(repo, state, cell), take - gold)
-	return {"gold": gold, "purse": path.trim_prefix("metrics.")}
+	haul.debit = gold
+	haul.purse = path.trim_prefix("metrics.")
 
 
 ## The manor's Raided hazard, once (the kind's months from this tick).

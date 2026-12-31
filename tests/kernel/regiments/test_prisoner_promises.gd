@@ -47,8 +47,12 @@ func __oath() -> Dictionary:
 
 
 func _promise(id: String, count: int, until_day: int) -> void:
-	state.force.military_cohorts[id]["civilian_promises"] = [{"count": count, "until_day": until_day,
-		"reason": __oath(), "proposal_id": "release:" + id}]
+	var word := MilitaryCohort.Promise.new()
+	word.count = count
+	word.until_day = until_day
+	word.reason = __oath()
+	word.proposal_id = "release:" + id
+	state.force.military_cohorts[id].civilian_promises = [word]
 
 func test_partial_release_restricts_source_after_conquest_and_json() -> void:
 	assert_true(_recruit("source", 60).is_ok())
@@ -63,7 +67,7 @@ func test_partial_release_restricts_source_after_conquest_and_json() -> void:
 	assert_false(_recruit("too_many", 941).is_ok())
 	assert_true(_recruit("remaining", 940).is_ok())
 	assert_eq(MilitaryPopulation.available(repo, state, province, "rural_population"), 0)
-	assert_eq(state.force.military_cohorts["source"]["civilian_promises"][0]["count"], 10)
+	assert_eq(state.force.military_cohorts["source"].civilian_promises[0].count, 10)
 
 func test_expiry_is_inclusive_and_zero_or_expired_promises_do_not_reserve_people() -> void:
 	assert_true(_recruit("source", 60).is_ok())
@@ -86,7 +90,7 @@ func test_named_promise_blocks_reenlistment_pool_and_appointment() -> void:
 	assert_eq(SaveLoad.state_hash(state), before, "refused reenlistment changes nothing")
 	var arm := repo.commissions[officer].arms[0]
 	assert_false(RecruitmentSystem.available_commanders(repo, state, arm).has(officer))
-	state.force.military_cohorts["old_officer"]["civilian_promises"] = []
+	state.force.military_cohorts["old_officer"].civilian_promises = []
 	assert_true(_recruit("new_officer", 1, officer).is_ok())
 	_promise("old_officer", 1, 0)
 	before = SaveLoad.state_hash(state)

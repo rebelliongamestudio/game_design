@@ -32,8 +32,7 @@ static func march_days_between(repo: DataRepository, state: GameState, code: Str
 		return 0
 	if not Battle.may_withdraw(state, code):
 		return __endless(max_days)   # its battle keeps it: no day of the walk moves it
-	var entry := Regiment.from_dict({"x_m": a.x, "y_m": a.y, "dest_x_m": b.x, "dest_y_m": b.y,
-		"order": ArmySystem.ORDER_MARCH})
+	var entry := __marcher(a, b)
 	if carry >= 0:
 		entry.carry_days = carry
 	var wps: Array = []
@@ -55,8 +54,7 @@ static func days_out(repo: DataRepository, state: GameState, code: String) -> in
 	if ArmyRoute.order_of(repo, state, code) != ArmySystem.ORDER_MARCH or ArmyRoute.day_step_m(repo, state, code) <= 0:
 		return 0
 	var st := Units.record_or_start(repo, state, code)
-	var entry := Regiment.from_dict({"x_m": st.x_m, "y_m": st.y_m, "dest_x_m": st.dest_x_m,
-		"dest_y_m": st.dest_y_m, "order": ArmySystem.ORDER_MARCH})
+	var entry := __marcher(st.at(), Vector2i(st.dest_x_m, st.dest_y_m))
 	if not st.march.route_m.is_empty():
 		entry.march.route_m = st.march.route_m.duplicate(true)
 	if st.camp_state != null:
@@ -66,6 +64,17 @@ static func days_out(repo: DataRepository, state: GameState, code: String) -> in
 	if MarchRoute.length_from(st.at(), ArmyRoute.path_of(entry)) <= 0.0:
 		return 0
 	return __days_walking(repo, state, code, entry, state.absolute_day() if state != null else 0)
+
+
+## A regiment to walk ahead with: at `from`, ordered to `to`.
+static func __marcher(from: Vector2i, to: Vector2i) -> Regiment:
+	var out := Regiment.new()
+	out.x_m = from.x
+	out.y_m = from.y
+	out.dest_x_m = to.x
+	out.dest_y_m = to.y
+	out.order = ArmySystem.ORDER_MARCH
+	return out
 
 
 ## Days an `entry` (a copy) takes to arrive, walked from `day`.

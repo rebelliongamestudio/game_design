@@ -35,6 +35,17 @@ class Paid:
 	var owed := 0
 
 
+## What the crown owes a regiment at the month's end, and what of it it pays.
+class Due:
+	extends RefCounted
+	var due := 0
+	var paid := 0
+
+	func _init(p_due: int, p_paid: int) -> void:
+		due = p_due
+		paid = p_paid
+
+
 ## The month's end. Each payer's charge is floored once, from the exact sum of
 ## its regiments' men at the month's end x the rate x their days over 30. The
 ## crown pays its own men first, then the houses' men past their free days,
@@ -59,7 +70,7 @@ static func settle_month(repo: DataRepository, state: GameState) -> Paid:
 	var others: Array = codes.filter(func(c: String) -> bool: return not c in own)
 	var left := maxi(int(state.realm.treasury), 0)
 	var run := 0
-	var dues: Dictionary = {}
+	var dues: Dictionary[String, Due] = {}
 	var house_exact: Dictionary = {}
 	for code: String in own + others:
 		var service := (state.force.regiments[code] as Regiment).house_service
@@ -71,7 +82,7 @@ static func settle_month(repo: DataRepository, state: GameState) -> Paid:
 		var due := share + service.owed
 		var gets := mini(due, left)
 		left -= gets
-		dues[code] = {"due": due, "paid": gets}
+		dues[code] = Due.new(due, gets)
 		if house_part > 0:
 			var family := HouseMen.house_of(repo, state, code)
 			house_exact[family] = int(house_exact.get(family, 0)) + house_part
@@ -84,10 +95,10 @@ static func settle_month(repo: DataRepository, state: GameState) -> Paid:
 	for code: String in codes:
 		var service := Regiment.edit_of(state, code).house_service
 		service.pay_days = null
-		var d: Dictionary = dues[code]
-		if int(d["due"]) == 0:
+		var d := dues[code]
+		if d.due == 0:
 			continue
-		service.owed = int(d["due"]) - int(d["paid"])
+		service.owed = d.due - d.paid
 		service.owed_months = 0 if service.owed == 0 else service.owed_months + 1
 		paid.owed += service.owed
 	var families: Array = house_exact.keys()

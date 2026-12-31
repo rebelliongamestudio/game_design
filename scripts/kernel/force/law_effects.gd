@@ -214,29 +214,33 @@ static func unit_pace_permille(repo: DataRepository, state: GameState, code: Str
 	return maxi(out, 0)
 
 
-## The realm's host under `law`: {total: its land men, men: value -> men,
-## units: value -> units}, the units walked in code order; a unit no courier
+## The realm's land units by the value of a law each follows.
+class Host:
+	extends RefCounted
+	var total := 0                           ## its land men
+	var men: Dictionary[String, int] = {}    ## by value
+	var units: Dictionary[String, int] = {}
+
+
+## The realm's host under `law`, the units walked in code order; a unit no courier
 ## has told follows the default (`CampLaws.value`).
-static func _host(repo: DataRepository, state: GameState, law: String) -> Dictionary:
-	var men := {}
-	var units := {}
-	var total := 0
+static func _host(repo: DataRepository, state: GameState, law: String) -> Host:
+	var out := Host.new()
 	for r: Unit in Units.regiments_of(repo, repo.resolve_realm("player_realm"), state):
 		if r.is_naval:
 			continue
 		var n := ArmySystem.headcount(repo, r)
 		var v := CampLaws.value(repo, state, law, r.regiment_code)
-		men[v] = int(men.get(v, 0)) + n
-		units[v] = int(units.get(v, 0)) + 1
-		total += n
-	return {"total": total, "men": men, "units": units}
+		out.men[v] = out.men.get(v, 0) + n
+		out.units[v] = out.units.get(v, 0) + 1
+		out.total += n
+	return out
 
 
-static func _share_of(host: Dictionary, value: String) -> int:
-	var total := int(host["total"])
-	if total <= 0:
+static func _share_of(host: Host, value: String) -> int:
+	if host.total <= 0:
 		return 0
-	return _round_div(int((host["men"] as Dictionary).get(value, 0)) * 1000, total)
+	return _round_div(host.men.get(value, 0) * 1000, host.total)
 
 
 ## Per mille of the realm's land men (ArmySystem.headcount) whose unit
@@ -253,7 +257,7 @@ static func army_share_permille(repo: DataRepository, state: GameState, law: Str
 ## applies them after the regiments' month. `only`: the lines of that law alone.
 static func month_lines(repo: DataRepository, state: GameState, only := "") -> Array[Change.OfMetric]:
 	var out: Array[Change.OfMetric] = []
-	var hosts := {}
+	var hosts: Dictionary[String, Host] = {}
 	for row in repo.law_effects:
 		if row.once or (only != "" and row.law_code != only):
 			continue
@@ -280,7 +284,7 @@ static func month_lines(repo: DataRepository, state: GameState, only := "") -> A
 			continue
 		if not hosts.has(law):
 			hosts[law] = _host(repo, state, law)
-		var host: Dictionary = hosts[law]
+		var host := hosts[law]
 		var share := _share_of(host, v)
 		if share <= 0:
 			continue
@@ -289,12 +293,12 @@ static func month_lines(repo: DataRepository, state: GameState, only := "") -> A
 		var whole := metric in WHOLE_POOLS
 		var delta := 0.0
 		if whole:
-			delta = float(_round_div(milli * int((host["men"] as Dictionary).get(v, 0)), 1000 * 1000))
+			delta = float(_round_div(milli * host.men.get(v, 0), 1000 * 1000))
 		else:
 			delta = float(_round_div(milli * share, 100 * 1000)) / 10.0
 		if is_zero_approx(delta):
 			continue
-		var n := int((host["units"] as Dictionary).get(v, 0))
+		var n: int = host.units.get(v, 0)
 		var words := {"law_phrase": "%s:%s" % [law, v], "channel": metric, "n": n, "share": _round_div(share, 10)}
 		if whole:
 			words["delta_signed"] = roundi(delta)

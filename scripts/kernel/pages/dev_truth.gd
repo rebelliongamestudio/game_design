@@ -135,10 +135,10 @@ static func __target(repo: DataRepository, state: GameState, host: String, recor
 	var place := Msg.make("dev.place.town", {"town": record.target_id}) if record.target_kind in EnemyHost.AT_TOWNS \
 		else Msg.make("dev.place.manor", {"manor": record.target_id})
 	var worth := EnemyTargets.weigh_target(repo, state, host)
-	if worth.is_empty():
+	if worth == null:
 		return Msg.make("dev.host.target", {"place_name": place})
-	return Msg.make("dev.host.target_worth", {"place_name": place, "score": int(worth["score"]), "value": int(worth["value"]),
-		"days": int(worth["distance_days"]), "defence": int(worth["defence"])})
+	return Msg.make("dev.host.target_worth", {"place_name": place, "score": worth.score, "value": worth.value,
+		"days": worth.distance_days, "defence": worth.defence})
 
 
 static func __waits_for(repo: DataRepository, state: GameState, host: String, record: EnemyHost) -> Array[Dictionary]:
