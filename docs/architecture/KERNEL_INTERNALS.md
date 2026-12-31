@@ -229,9 +229,11 @@ itself, and what follows is not for them.
 
 **A struct is a class.** A value whose fields are known when the code is written is a class with typed
 fields, also when it only passes from one function to the next and is never saved. A Dictionary is for keys
-that are data (a town's code to its value), a set, a cache, JSON from outside, the words of a `Msg` and the
-parameters of an order. `tests/kernel/test_struct_dictionaries.gd` counts what is left of the others, and
-the number only falls.
+that are data (a town's code to its value), a set, a cache, JSON from outside, the words of a `Msg`, the
+parameters of an order and the request whose digest a `PersonnelReceipt` keeps. Those last ones stand in a
+variable called `words`, `params` or `request`, or in a function whose name ends so.
+`tests/kernel/test_struct_dictionaries.gd` tells them by that, counts what is left of the others, and the
+number only falls.
 
 What the state keeps of one thing (a person, a regiment, a battle, a siege) is a record: an
 object of a class that extends `StateRecord`. `GameState.RECORDS` names every field that holds

@@ -9,7 +9,7 @@ extends Button
 ## This view's session, found as the view enters the tree (Session.of).
 var session: Session
 ## The offer: a suggestion of the month's report as it can be proposed today (CourtAnswers.matters).
-var offer: Dictionary
+var offer: Suggestion
 ## Its small line; whoever lays the offer lays this under it.
 var under := CostLine.new()
 ## What each purse pays, a message each (CourtWords.paid), and whether that is of the state as it is.
@@ -48,7 +48,7 @@ func __read_price() -> void:
 	if __priced or disabled or not session.kernel.has_reign():
 		return
 	__priced = true
-	__price = CourtWords.paid(session.kernel.query(&"order_cost", [offer["request"]]))
+	__price = CourtWords.paid(session.kernel.query(&"order_cost", [offer.request]))
 	tell()
 
 
@@ -56,12 +56,12 @@ func __read_price() -> void:
 func tell() -> void:
 	var kernel := session.kernel
 	var said: Array = []
-	var who := kernel.court.spokesman_for(String(offer["seat"]))
+	var who := kernel.court.spokesman_for(offer.seat)
 	if who != "":
 		said.append(Msg.make("ui.court.adviser", {"character": who, "seat": kernel.people.seat_of(who)}))
 	said.append_array(__price)
-	if not Msg.is_blank(offer["tradeoff"]):
-		said.append(offer["tradeoff"])
+	if not Msg.is_blank(offer.tradeoff):
+		said.append(offer.tradeoff)
 	under.say(kernel.names, said)
 
 
@@ -69,4 +69,4 @@ func _get_tooltip(_at_position: Vector2) -> String:
 	if not session.kernel.has_reign():
 		return ""
 	__read_price()
-	return "\n".join(Words.each(session.kernel.names, [offer["tradeoff"]] + __price))
+	return "\n".join(Words.each(session.kernel.names, [offer.tradeoff] + __price))

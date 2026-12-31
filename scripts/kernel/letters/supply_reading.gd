@@ -102,10 +102,10 @@ func __tell(plan: SupplyRelief.Plan) -> void:
 		return
 	for share: SupplyRelief.Share in plan.shares.slice(0, MOST_TOWNS):
 		var n := share.regiments.size()
-		var holds := {"town": share.town, "days": mini(share.days, ArmyPlight.MOST_DAYS)}
-		var said := Msg.make("letter.supply.next_town_some", holds.merged({"n": n}))
+		var words := {"town": share.town, "days": mini(share.days, ArmyPlight.MOST_DAYS)}
+		var said := Msg.make("letter.supply.next_town_some", words.merged({"n": n}))
 		if plan.left.is_empty() and plan.shares.size() == 1:
-			said = Msg.make("letter.supply.next_town_one" if n == 1 else "letter.supply.next_town_all", holds)
+			said = Msg.make("letter.supply.next_town_one" if n == 1 else "letter.supply.next_town_all", words)
 		facts.append(Missive.Said.new("next_%d" % facts.size(), Msg.make("letter.label.next_town"), said))
 	if not plan.left.is_empty():
 		var label := Msg.make("letter.label.next_town")

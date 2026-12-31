@@ -51,16 +51,16 @@ func test_a_click_seats_the_queen_and_she_is_heard_from_the_chair() -> void:
 	assert_true(await __hear(String(session.kernel.state.people.council["steward"])), "the Steward speaks")
 	var stage := root.current_screen as ConversationScene
 	var offers: Array = stage.reply_buttons().filter(func(b: Node) -> bool:
-		var sug: Dictionary = b.get_parent().get_meta("offer", {})
-		return not sug.is_empty() and (sug["request"] as ActionRequest).params.get("candidate", "") == QUEEN)
+		var sug: Suggestion = b.get_parent().get_meta("offer", null)
+		return sug != null and sug.request.params.get("candidate", "") == QUEEN)
 	assert_eq(offers.size(), 1, "and asks for the Queen")
 	if offers.is_empty():
 		return
 	(offers[0] as BaseButton).pressed.emit()
 	await wait_process_frames(3)
 	assert_eq(String(session.kernel.state.people.council.get(SEAT, "")), QUEEN)
-	for sug: Dictionary in session.kernel.current_report.suggestions:
-		if (sug["request"] as ActionRequest).action_code == CouncilSeats.RECRUIT:
+	for sug: Suggestion in session.kernel.current_report.suggestions:
+		if sug.request.action_code == CouncilSeats.RECRUIT:
 			assert_false(SuggestionGenerator.holds(session.kernel.data, session.kernel.state, sug), "nobody else is offered the chair")
 	session.fixture(func(s: GameState) -> void: s.realm.unrest = 90.0)
 	__close_the_month()

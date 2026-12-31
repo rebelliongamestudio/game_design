@@ -240,7 +240,7 @@ static func __terms_view(repo: DataRepository, state: GameState, rec: Siege) -> 
 	if rec == null or rec.terms == null:
 		return out
 	var lead := SiegeGround.lead_of(repo, state, rec.town)
-	var about := {"town": rec.town, "defend": SiegeSystem.defend_power(repo, state, rec.town),
+	var words := {"town": rec.town, "defend": SiegeSystem.defend_power(repo, state, rec.town),
 		"attack": SiegeSystem.attack_power(repo, state, rec.town), "walls": SiegeTactics.walls_word(repo, state, rec),
 		"food": Msg.make("siege.terms.ask.starving" if SiegeSystem.starving(repo, state, rec.town) else "siege.terms.ask.fed"),
 		"leaves": Msg.make({SiegeOffer.ARMED: "siege.terms.ask.armed", SiegeOffer.UNARMED: "siege.terms.ask.unarmed",
@@ -250,17 +250,17 @@ static func __terms_view(repo: DataRepository, state: GameState, rec: Siege) -> 
 		var on := DecisionView.Option.new()
 		on.id = SiegeTerms.ON
 		on.label = Msg.make("siege.terms.off.on")
-		on.effects_text = Msg.make("siege.terms.ask.refuse_brings", about)
+		on.effects_text = Msg.make("siege.terms.ask.refuse_brings", words)
 		out.scene = Msg.make("siege.terms.off.scene", {"town": rec.town, "reason": SiegeTerms.undone(repo, state, rec)})
 		out.options.append(on)
 		return out
-	out.scene = Msg.make(EnemyHost.told_of(state, lead, "siege.terms.ask.scene"), about)
+	out.scene = Msg.make(EnemyHost.told_of(state, lead, "siege.terms.ask.scene"), words)
 	for choice: Array in [[SiegeTerms.ACCEPT, "siege.terms.ask.accept", "siege.terms.ask.accept_brings"],
 			[SiegeTerms.REFUSE, "siege.terms.ask.refuse", "siege.terms.ask.refuse_brings"]]:
 		var option := DecisionView.Option.new()
 		option.id = choice[0]
 		option.label = Msg.make(choice[1])
-		option.effects_text = Msg.make(choice[2], about)
+		option.effects_text = Msg.make(choice[2], words)
 		out.options.append(option)
 	return out
 

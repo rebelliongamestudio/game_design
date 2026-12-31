@@ -55,8 +55,8 @@ func _said(seat: String, told: String) -> Variant:
 
 func _codes(seat: String) -> Array:
 	var beat := _beat_of(seat)
-	return [] if beat == null else beat.suggestions.map(func(s: Dictionary) -> String:
-		return SuggestionGenerator.order_key(s["request"]))
+	return [] if beat == null else beat.suggestions.map(func(s: Suggestion) -> String:
+		return SuggestionGenerator.order_key(s.request))
 
 
 func _figure(line: Variant, param: String) -> int:
@@ -93,18 +93,18 @@ func test_a_thin_harvest_is_counted_in_what_the_steward_says() -> void:
 func test_grain_is_not_offered_without_what_it_does_to_the_bonds_gold() -> void:
 	_tenth_month(GOLD, GRAIN)
 	var steward := _figure(_said("steward", "concern_treasury_bond"), "value")
-	var offers: Array = _beat_of("chancellor").suggestions.filter(func(s: Dictionary) -> bool:
-		return (s["request"] as ActionRequest).action_code == "GOODS_BUY")
+	var offers: Array = _beat_of("chancellor").suggestions.filter(func(s: Suggestion) -> bool:
+		return s.request.action_code == "GOODS_BUY")
 	assert_eq(offers.size(), 1)
-	var price := int((session.kernel.query(&"order_cost", [offers[0]["request"]]) as EventSystem.Cost).paid["treasury"])
+	var price := int((session.kernel.query(&"order_cost", [offers[0].request]) as EventSystem.Cost).paid["treasury"])
 	assert_gt(price, 0)
-	var said: Dictionary = offers[0]["tradeoff"]["params"]
+	var said: Dictionary = offers[0].tradeoff["params"]
 	assert_true(said.has("purse"), "it says what the purse is left with")
 	if not said.has("purse"):
 		return
-	assert_eq(_figure(offers[0]["tradeoff"], "purse"), steward - price)
-	assert_eq(_figure(offers[0]["tradeoff"], "line"), 13500)
-	assert_true((session.run(&"try_execute", [offers[0]["request"]]) as OrderOutcome).ok)
+	assert_eq(_figure(offers[0].tradeoff, "purse"), steward - price)
+	assert_eq(_figure(offers[0].tradeoff, "line"), 13500)
+	assert_true((session.run(&"try_execute", [offers[0].request]) as OrderOutcome).ok)
 	assert_eq(_figure(_said("steward", "concern_treasury_bond"), "value"), steward - price, "and it was so")
 
 
@@ -127,10 +127,10 @@ func test_the_first_advice_says_what_it_brings() -> void:
 	session.run(&"start_campaign", [42])
 	session.run(&"next_tick")
 	var generator := SuggestionGenerator.new(session.kernel.data, ActionSystem.new(session.kernel.data))
-	var concern := {"metric": "grain", "seat": "steward", "told": "grain", "value": 3497.0, "line": 12000.0}
+	var concern := Concern.new("steward", "grain", 3497.0, 12000.0)
 	var said := {}
-	for sug: Dictionary in generator._candidates_for(concern, session.kernel.state):
-		said[sug["pitch_key"]] = Words.text(session.kernel.names, sug["tradeoff"])
+	for sug: Suggestion in generator._candidates_for(concern, session.kernel.state):
+		said[sug.pitch_key] = Words.text(session.kernel.names, sug.tradeoff)
 	assert_string_contains(said["build_granary"], "it would take 25 days")
 	assert_string_contains(said["build_granary"], "the land there yields 5% more, and at least 50% of a common harvest in a lean year")
 	assert_string_contains(said["build_granary"], "the crown's stores gain 25 carts more")

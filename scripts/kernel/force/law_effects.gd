@@ -295,10 +295,10 @@ static func month_lines(repo: DataRepository, state: GameState, only := "") -> A
 		if is_zero_approx(delta):
 			continue
 		var n := int((host["units"] as Dictionary).get(v, 0))
-		var why := {"law_phrase": "%s:%s" % [law, v], "channel": metric, "n": n, "share": _round_div(share, 10)}
+		var words := {"law_phrase": "%s:%s" % [law, v], "channel": metric, "n": n, "share": _round_div(share, 10)}
 		if whole:
-			why["delta_signed"] = roundi(delta)
+			words["delta_signed"] = roundi(delta)
 		else:
-			why["delta_tenths"] = roundi(delta * 10.0)
-		out.append(Change.OfMetric.new(metric, delta, Msg.make("law.reason.army" if whole else "law.reason.army_tenths", why)))
+			words["delta_tenths"] = roundi(delta * 10.0)
+		out.append(Change.OfMetric.new(metric, delta, Msg.make("law.reason.army" if whole else "law.reason.army_tenths", words)))
 	return out

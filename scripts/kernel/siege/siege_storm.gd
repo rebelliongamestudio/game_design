@@ -123,7 +123,7 @@ static func __storm_power(repo: DataRepository, state: GameState, id: String) ->
 
 
 static func __power(repo: DataRepository, state: GameState, id: String, code: String, storms: bool) -> int:
-	return int(BattleStrength.unit(repo, state, code, storms, [], -1, 0, Siege.by_id(state, id).town).get("power", 0))
+	return BattleStrength.unit(repo, state, code, storms, [], -1, 0, Siege.by_id(state, id).town).power
 
 
 ## The day's storms: every record whose assault flag is up, a host's or the crown's, sends its

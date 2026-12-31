@@ -148,8 +148,8 @@ func test_the_council_proposes_them() -> void:
 	s.realm.grain = 0.0
 	var gen := SuggestionGenerator.new(data, sys)
 	var codes := func(metric: String) -> Array:
-		return gen._candidates_for({"metric": metric, "value": 0.0, "line": 1.0}, s).map(
-			func(sug: Dictionary) -> String: return SuggestionGenerator.order_key(sug["request"]))
+		return gen._candidates_for(Concern.new("", metric, 0.0, 1.0), s).map(
+			func(sug: Suggestion) -> String: return SuggestionGenerator.order_key(sug.request))
 	assert_has(codes.call("treasury"), "GOODS_SELL:civil:lord")
 	assert_has(codes.call("peasant_contentment"), "GOODS_GIVE:people")
 
@@ -192,9 +192,9 @@ func test_the_steward_names_his_purse_when_the_pay_runs_out() -> void:
 	var income := ArmyPay.month_bill(data, s) - drain
 	var ahead := drain * int(data.bal("steward_treasury_warn_months"))
 	var named := func(metric: String) -> Array:
-		return gen._candidates_for({"metric": metric, "value": 1.0, "line": 1.0}, s, income).filter(
-			func(sug: Dictionary) -> bool: return (sug["request"] as ActionRequest).action_code == "TREASURY_GIFT").map(
-			func(sug: Dictionary) -> int: return (sug["request"] as ActionRequest).params["gold"])
+		return gen._candidates_for(Concern.new("", metric, 1.0, 1.0), s, income).filter(
+			func(sug: Suggestion) -> bool: return sug.request.action_code == "TREASURY_GIFT").map(
+			func(sug: Suggestion) -> int: return sug.request.params["gold"])
 	s.realm.treasury = 100.0
 	s.realm.lord_gold = 50000.0
 	var sum: int = named.call("treasury_months")[0]

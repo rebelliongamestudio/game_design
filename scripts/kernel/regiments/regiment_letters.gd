@@ -125,13 +125,13 @@ static func _summons_said(state: GameState, family: String, result: HouseSummons
 	var gold := result.shield_gold
 	if answer != "refuse" and result.asked == 0:
 		return Msg.make("letter.summons.none_left", {"house": family})
-	var said := {"house": family, "day": Calendar.date_of_day(state.absolute_day() + result.delay_days)}
+	var words := {"house": family, "day": Calendar.date_of_day(state.absolute_day() + result.delay_days)}
 	if sent > 0:
-		said["n"] = sent
+		words["n"] = sent
 	if gold == 0 and SUMMONS_UNPAID_WORDS.has(answer):
-		return Msg.make(String(SUMMONS_UNPAID_WORDS[answer]), said)
-	said["gold"] = gold
-	return Msg.make(String(SUMMONS_ANSWER_WORDS[answer]), said)
+		return Msg.make(String(SUMMONS_UNPAID_WORDS[answer]), words)
+	words["gold"] = gold
+	return Msg.make(String(SUMMONS_ANSWER_WORDS[answer]), words)
 
 
 ## The marshal's letter as a levy ends unfinished (RecruitmentSystem): the

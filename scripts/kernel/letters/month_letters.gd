@@ -108,12 +108,12 @@ static func __withheld_said(repo: DataRepository, state: GameState, family: Stri
 		if entry.kind == HouseBook.DUES:
 			for_party = Msg.key_of(entry.reason) == "house.reason.withheld_for_party"
 	var month: HouseContract.Month = RealmEconomy.purses(repo, state).houses.get(family)
-	var said := {"house": family, "gold": Msg.num(gold),
+	var words := {"house": family, "gold": Msg.num(gold),
 		"dues": Msg.num(maxi(month.dues if month != null else 0, gold))}
 	if for_party:
-		return Msg.make("letter.dues.party", said)
-	said["regard_signed"] = HouseContract.regard(repo, state, family)
-	return Msg.make("letter.dues.regard", said)
+		return Msg.make("letter.dues.party", words)
+	words["regard_signed"] = HouseContract.regard(repo, state, family)
+	return Msg.make("letter.dues.regard", words)
 
 
 ## The king's two answers and what each brings, as the kernel would settle them today.
@@ -156,7 +156,7 @@ static func steward(repo: DataRepository, state: GameState, tick: int) -> Missiv
 		var month := HeldLand.month_of(repo, state, town)
 		total += month.tax
 		facts.append(Missive.Said.new("held@" + town, Msg.make("letter.label.held_town", {"town": town}),
-			Msg.make("letter.steward.held_town", __goods_of(month).merged({"share": __percent(HeldLand.share_of(repo, state, town))}))))
+			Msg.make("letter.steward.held_town", __goods_words(month).merged({"share": __percent(HeldLand.share_of(repo, state, town))}))))
 	var owed := 0
 	for family: String in state.realm.houses:
 		owed += HouseBook.of(state, family).unpaid
@@ -183,13 +183,13 @@ static func held_land(repo: DataRepository, state: GameState, town: String) -> D
 		return Msg.ok()
 	var ours := state.land.occupation_of(town).occupier == repo.resolve_realm("player_realm")
 	var shares := repo.held_shares
-	var said := __goods_of(HeldLand.makes(repo, state, town))
-	said.merge({"town": town, "share": __percent(shares[0].share_permille), "last": __percent(shares[-1].share_permille),
+	var words := __goods_words(HeldLand.makes(repo, state, town))
+	words.merge({"town": town, "share": __percent(shares[0].share_permille), "last": __percent(shares[-1].share_permille),
 		"months": shares[-1].from_month - 1})
-	return Msg.make("letter.held.ours" if ours else "letter.held.theirs", said)
+	return Msg.make("letter.held.ours" if ours else "letter.held.theirs", words)
 
 
-static func __goods_of(month: MonthYield) -> Dictionary:
+static func __goods_words(month: MonthYield) -> Dictionary:
 	return {"tax": Msg.num(month.tax), "strategic_as_strategic_carts": month.strategic, "civil_as_civil_carts": month.civil}
 
 
@@ -199,11 +199,14 @@ static func __percent(permille: int) -> int:
 
 
 ## A concern's figure and its line as its matter takes them: goods under their pool's cart ending, any other grouped.
-static func __against(concern: Dictionary) -> Dictionary:
-	var metric := String(concern["metric"])
+static func __against(concern: Concern) -> Dictionary:
+	var metric := concern.metric
 	var out := {}
-	for name: String in ["value", "line"]:
-		var units := int(concern[name])
+	var figures: Dictionary[String, int] = {}
+	figures["value"] = int(concern.value)
+	figures["line"] = int(concern.line)
+	for name: String in figures:
+		var units := figures[name]
 		out[GoodsFigure.param(metric, name)] = Msg.num(units) if GoodsFigure.pool_of(metric) == "" else units
 	return out
 
@@ -211,11 +214,11 @@ static func __against(concern: Dictionary) -> Dictionary:
 ## Opens the Steward's report, not yet filed, with what he says: the matters of his among the
 ## month's `concerns` (ConcernScanner._scan, the gravest first), or that nothing needs the king. They are
 ## figures to be minded: what to do about one is the council's to propose, not his letter's.
-static func steward_judges(state: GameState, letter: Missive, concerns: Array) -> void:
+static func steward_judges(state: GameState, letter: Missive, concerns: Array[Concern]) -> void:
 	var matters: Array[Dictionary] = []
-	for concern: Dictionary in concerns:
-		if STEWARD_MATTERS.has(concern["told"]):
-			matters.append(Msg.make(String(STEWARD_MATTERS[concern["told"]]), {"day": concern["day"]} if concern.has("day") \
+	for concern: Concern in concerns:
+		if STEWARD_MATTERS.has(concern.told):
+			matters.append(Msg.make(String(STEWARD_MATTERS[concern.told]), {"day": concern.day} if not Msg.is_blank(concern.day) \
 				else __against(concern)))
 	var facts := __opening(matters, "letter.report.mind", Msg.make("letter.steward.well",
 		{"gold": Msg.num(int(state.realm.treasury)), "grain_as_civil_carts": int(state.realm.grain)}))
@@ -356,21 +359,21 @@ static func __regiment_said(repo: DataRepository, state: GameState, row: Diction
 	var town := String(row["town"]) if repo.burgs.has(String(row["town"])) else ""
 	var home := SupplyLines.home_town(repo, state, String(row["code"]))
 	var unmanned := int(row["days"]) == ArmyStores.NO_ONE_EATS
-	var said := {"days": int(row["days"]), "carry": int(row["carry"]), "where": Msg.make("letter.supply.no_point")}
+	var words := {"days": int(row["days"]), "carry": int(row["carry"]), "where": Msg.make("letter.supply.no_point")}
 	if town != "":
-		said["where"] = Msg.make("letter.marshal.where", {"town": town, "times": "%.1f" % (float(int(row["rate"])) / 1000.0), "km": int(row["km"])})
+		words["where"] = Msg.make("letter.marshal.where", {"town": town, "times": "%.1f" % (float(int(row["rate"])) / 1000.0), "km": int(row["km"])})
 	elif home != "":
-		said["where"] = Msg.make("letter.marshal.fed_in", {"town": home})
+		words["where"] = Msg.make("letter.marshal.fed_in", {"town": home})
 	if town == "" and int(row["claimed"]) == 0 and int(row["fee"]) == 0:
-		return Msg.make("letter.marshal.row_none") if unmanned else Msg.make("letter.marshal.row_kept", said)
+		return Msg.make("letter.marshal.row_none") if unmanned else Msg.make("letter.marshal.row_kept", words)
 	@warning_ignore("integer_division")  # whole per cent of the permille
 	var lost := int(row.get("loss_permille", RoadLoss.of_length(repo, int(row["km"])))) / 10
 	var robbers: Array = row.get("robbers", [])
-	said["loss"] = "" if town == "" else (Msg.make("letter.marshal.loss", {"lost": lost}) if robbers.is_empty() \
+	words["loss"] = "" if town == "" else (Msg.make("letter.marshal.loss", {"lost": lost}) if robbers.is_empty() \
 		else Msg.make("letter.marshal.loss_robbed", {"lost": lost, "items": robbers}))
-	said["arrived"] = int(row["claimed"])
-	said["fee"] = int(row["fee"])
-	return Msg.make("letter.marshal.row_unmanned" if unmanned else "letter.marshal.row", said)
+	words["arrived"] = int(row["claimed"])
+	words["fee"] = int(row["fee"])
+	return Msg.make("letter.marshal.row_unmanned" if unmanned else "letter.marshal.row", words)
 
 
 ## The letter on the day the king may choose what his realm learns at the tier of `rule` (Learnings).

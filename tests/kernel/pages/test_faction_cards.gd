@@ -186,8 +186,8 @@ func test_the_letter_is_about_the_faction() -> void:
 
 ## The minister who raises it, and the order he proposes.
 func test_the_chancellor_raises_it_and_proposes_the_cheapest_order() -> void:
-	var concern: Dictionary = __concern()
-	assert_eq([concern["seat"], concern["faction"]], ["chancellor", PARTY])
+	var concern: Concern = __concern()
+	assert_eq([concern.seat, concern.faction], ["chancellor", PARTY])
 	assert_eq(__proposed(), {"faction": PARTY, "character": EDGAR})
 	s.realm.treasury = 700.0
 	assert_eq(__proposed(), {"faction": PARTY, "terms": "part"}, "what the crown can pay")
@@ -197,23 +197,23 @@ func test_the_chancellor_raises_it_and_proposes_the_cheapest_order() -> void:
 
 func test_the_spymaster_raises_it_where_the_chancellor_stands_in_it_or_there_is_none() -> void:
 	FactionSystem.join(s, PARTY, s.people.council["chancellor"], 50, "he signed")
-	assert_eq(__concern()["seat"], "spymaster")
+	assert_eq(__concern().seat, "spymaster")
 	FactionSystem.leave(data, s, PARTY, s.people.council["chancellor"], "he thought better of it")
-	assert_eq(__concern()["seat"], "chancellor")
+	assert_eq(__concern().seat, "chancellor")
 	s.people.empty_seat("chancellor")
-	assert_eq(__concern()["seat"], "spymaster")
+	assert_eq(__concern().seat, "spymaster")
 	s.people.empty_seat("spymaster")
-	assert_eq(__concern(), {})
+	assert_null(__concern())
 
 
 func test_nobody_raises_what_the_king_was_not_told_of() -> void:
 	__party().told = "grumbling"
-	assert_eq(__concern(), {}, "a grumble is no matter for the council")
+	assert_null(__concern(), "a grumble is no matter for the council")
 	__party().told = ""
-	assert_eq(__concern(), {})
+	assert_null(__concern())
 	__party().told = "petition"
 	FactionSystem.end(data, s, PARTY, "over")
-	assert_eq(__concern(), {})
+	assert_null(__concern())
 
 
 func test_what_the_minister_says_names_the_faction_and_the_price() -> void:
@@ -233,15 +233,15 @@ func test_what_the_minister_says_names_the_faction_and_the_price() -> void:
 	assert_false(said.contains("{") or said.contains("missing template"), said)
 
 
-func __concern() -> Dictionary:
-	for c: Dictionary in ConcernScanner._scan(s, data):
-		if c["metric"] == "faction":
+func __concern() -> Concern:
+	for c: Concern in ConcernScanner._scan(s, data):
+		if c.metric == "faction":
 			return c
-	return {}
+	return null
 
 
 func __proposed() -> Dictionary:
-	for sug: Dictionary in SuggestionGenerator.new(data, ActionSystem.new(data)).generate(s, [__concern()]):
-		if sug["source"] == "concern":
-			return sug["request"].params
+	for sug: Suggestion in SuggestionGenerator.new(data, ActionSystem.new(data)).generate(s, [__concern()]):
+		if sug.source == "concern":
+			return sug.request.params
 	return {}

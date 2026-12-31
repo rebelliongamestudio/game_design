@@ -120,9 +120,9 @@ func test_a_manor_sold_brings_him_nothing_from_the_road() -> void:
 func test_the_steward_proposes_the_best_road_the_king_can_pay() -> void:
 	var generator := SuggestionGenerator.new(data, ActionSystem.new(data))
 	var roads := func() -> Array:
-		return generator._standing_menu(state).filter(func(sug: Dictionary) -> bool: return sug["pitch_key"] == "build_road")
-	assert_eq(roads.call()[0]["request"].params["province"], home)
-	var said := Words.text(NameAnswers.of(data, state), roads.call()[0]["tradeoff"])
+		return generator._standing_menu(state).filter(func(sug: Suggestion) -> bool: return sug.pitch_key == "build_road")
+	assert_eq(roads.call()[0].request.params["province"], home)
+	var said := Words.text(NameAnswers.of(data, state), roads.call()[0].tradeoff)
 	assert_string_contains(said, data.provinces[home].label)
 	assert_string_contains(said, Msg.grouped(ProvinceRoads.price_of(data, state, home)))
 	state.realm.lord_gold = 0.0

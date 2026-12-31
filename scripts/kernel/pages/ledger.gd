@@ -408,7 +408,7 @@ static func _account(repo: DataRepository, state: GameState, t: LedgerLink.Readi
 	@warning_ignore("integer_division")
 	var reckoned := t.flow if GoodsFigure.pool_of(t.pool) == "" else t.flow / GoodsFigure.units_a_cart(t.pool, repo)
 	var f := fact(repo, state, t.subject, t.key, reckoned)
-	var account := LedgerLink.Account.new(t.flow if lvl == "full" else LedgerLink.Account.IN_WORDS, f["text"], f["source"], int(f["day"]), lvl)
+	var account := LedgerLink.Account.new(t.flow if lvl == "full" else LedgerLink.Account.IN_WORDS, f.text, f.source, f.day, lvl)
 	if lvl == "full" and t.pool != "":
 		account.text = LedgerLink.Account.told(t.pool, t.flow, t.cost)
 	account.pool = t.pool
@@ -432,7 +432,7 @@ static func governor(repo: DataRepository, state: GameState, r: LedgerLinkType) 
 
 
 ## Intel.fact, remembered within one read per subject, key and figure.
-static func fact(repo: DataRepository, state: GameState, subj: MapTarget, key: String, flow: int) -> Dictionary:
+static func fact(repo: DataRepository, state: GameState, subj: MapTarget, key: String, flow: int) -> Intel.Reading:
 	if not LedgerResolvers.memo_active():
 		return Intel.fact(repo, state, subj, key, flow)
 	var cache := LedgerResolvers.memo_bucket("fact")

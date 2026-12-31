@@ -52,11 +52,11 @@ func test_the_councils_matters_month_by_month() -> void:
 			var matters := k.court.matters(report)
 			var concerns := ConcernScanner.today(k.state, data, report)
 			var proposals := SuggestionGenerator.today(data, k.state, report, concerns)
-			assert_eq(matters.concerns, concerns, when)
+			assert_eq(StateRecord.save_list(matters.concerns), StateRecord.save_list(concerns), when)
 			assert_eq(matters.proposals.keys(), proposals.keys(), when)
 			for key in proposals:
-				assert_eq(matters.proposals[key]["seat"], proposals[key]["seat"], "%s, %s" % [when, key])
-				assert_eq(matters.proposals[key]["tradeoff"], proposals[key]["tradeoff"], "%s, %s" % [when, key])
+				assert_eq(matters.proposals[key].seat, proposals[key].seat, "%s, %s" % [when, key])
+				assert_eq(matters.proposals[key].tradeoff, proposals[key].tradeoff, "%s, %s" % [when, key])
 				assert_true(k.court.still_holds(proposals[key]), "%s, %s" % [when, key])
 			for who: String in k.state.people.council.values():
 				var remark: Variant = k.court.remark_of(report.tick, who)
@@ -72,7 +72,7 @@ func test_an_order_the_crown_can_no_longer_give_does_not_hold() -> void:
 	__run(&"next_tick")
 	var proposals: Array = k.court.matters(k.current_report).proposals.values()
 	__run(&"fixture", [func(s: GameState) -> void: s.realm.treasury = -100000.0])
-	for proposal: Dictionary in proposals:
+	for proposal: Suggestion in proposals:
 		assert_eq(k.court.still_holds(proposal), SuggestionGenerator.holds(data, k.state, proposal))
 
 

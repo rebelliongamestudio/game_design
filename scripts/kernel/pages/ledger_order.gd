@@ -87,12 +87,12 @@ func params_on(node_id: String) -> Dictionary:
 ## order writes its charge as its cost. A sale says what it brings instead, the fee taken off: `brings`,
 ## which the caller works out (Ledger.line_of).
 func line_on(repo: DataRepository, node_id: String, names: Dictionary = {}, brings := NO_SALE) -> Variant:
-	var filled := params_on(node_id).merged(names)
+	var words := params_on(node_id).merged(names)
 	if action_code.begins_with("GOODS_"):   # a label counts the goods in carts of its pool
-		var units := int(filled.get("gold", 0))
-		filled.merge({"goods_as_civil_carts": units, "goods_as_strategic_carts": units})
+		var units := int(words.get("gold", 0))
+		words.merge({"goods_as_civil_carts": units, "goods_as_strategic_carts": units})
 	var called: Variant = named()
-	var text: Variant = Msg.make(String(called["key"]), filled) if Msg.is_message(called) else String(called).format(filled)
+	var text: Variant = Msg.make(String(called["key"]), words) if Msg.is_message(called) else String(called).format(words)
 	if character != "":
 		text = Msg.make("ledger.order.for_character", {"order": text, "character": character})
 	if brings != NO_SALE:
@@ -100,4 +100,4 @@ func line_on(repo: DataRepository, node_id: String, names: Dictionary = {}, brin
 	var fee := absi(int(OrderCost.gold_of(repo, action_code)))
 	if fee == 0:
 		return text
-	return Msg.make("ledger.order.fee" if filled.has("gold") else "ledger.order.cost", {"order": text, "gold": fee})
+	return Msg.make("ledger.order.fee" if words.has("gold") else "ledger.order.cost", {"order": text, "gold": fee})

@@ -347,7 +347,7 @@ static func __keep_exact(repo: DataRepository, state: GameState, codes: Array) -
 	for code: String in codes:
 		var service := (state.force.regiments[code] as Regiment).house_service
 		var days := service.free_days if service.free_days >= 0 else int(repo.bal("house_free_days"))
-		sum += ArmyPay._exact(repo, int(MilitaryQuality.profile(repo, state, code)["wage_milli"]), 0, days)
+		sum += ArmyPay._exact(repo, MilitaryQuality.profile(repo, state, code).wage_milli, 0, days)
 	return sum
 
 ## The crown's manor outside a town and pledged to no loan of least base value

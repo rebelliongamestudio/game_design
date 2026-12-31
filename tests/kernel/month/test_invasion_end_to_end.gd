@@ -236,7 +236,7 @@ func _run(engine: TickEngine, s: GameState, last: int, garrison: Array, seen: Di
 				r["on"] = today
 				seen["storm_rounds"].append(r)
 			if e is BattleNews.Round or e is BattleNews.Pursuit:
-				var results: Dictionary[String, BattleNews.Toll] = e.results
+				var results: Dictionary[String, UnitToll] = e.results
 				for code in results:
 					if code in seen["garrison"]:
 						seen["garrison_battle_dead"] += results[code].dead

@@ -6,8 +6,8 @@ extends KernelAnswers
 
 ## What a month's report still gives the council to say.
 class Matters:
-	var concerns: Array = []                              ## as they stand today, in the council's order
-	var proposals: Dictionary[String, Dictionary] = {}    ## the orders that can still be given, by SuggestionGenerator.order_key
+	var concerns: Array[Concern] = []                              ## as they stand today, in the council's order
+	var proposals: Dictionary[String, Suggestion] = {}    ## the orders that can still be given, by SuggestionGenerator.order_key
 
 ## The first card of the chapter that is due, null when none is.
 func title_card_due() -> TitleCard:
@@ -86,7 +86,7 @@ func was_heard(who: String) -> bool:
 
 
 ## Whether a proposal that was made can still be given.
-func still_holds(proposal: Dictionary) -> bool:
+func still_holds(proposal: Suggestion) -> bool:
 	return SuggestionGenerator.holds(_repo, _state(), proposal)
 
 

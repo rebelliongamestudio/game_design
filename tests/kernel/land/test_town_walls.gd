@@ -138,12 +138,12 @@ func test_the_card_says_its_terms_and_how_far_it_is() -> void:
 ## The Marshal speaks of the open towns while a wall can still be finished in time, until one is ordered.
 func test_the_marshal_reminds_the_king_in_time() -> void:
 	var told := func() -> Array:
-		return ConcernScanner._scan(s, repo).filter(func(c: Dictionary) -> bool: return c["metric"] == ConcernScanner.OPEN_TOWNS)
+		return ConcernScanner._scan(s, repo).filter(func(c: Concern) -> bool: return c.metric == ConcernScanner.OPEN_TOWNS)
 	for month: int in [13, 17]:
 		s.tick = month
 		assert_eq(told.call(), [], "not in month %d" % month)
 	s.tick = 14
-	assert_eq(told.call().map(func(c: Dictionary) -> String: return c["seat"]), ["marshal"])
+	assert_eq(told.call().map(func(c: Concern) -> String: return c.seat), ["marshal"])
 	__order()
 	assert_eq(told.call(), [])
 
@@ -152,9 +152,9 @@ func test_the_marshal_reminds_the_king_in_time() -> void:
 ## Steward's line.
 func test_the_marshal_proposes_the_most_exposed_town() -> void:
 	var proposed := func() -> Array:
-		return SuggestionGenerator.new(repo, sys)._candidates_for({"metric": ConcernScanner.OPEN_TOWNS}, s)
+		return SuggestionGenerator.new(repo, sys)._candidates_for(Concern.new("", ConcernScanner.OPEN_TOWNS), s)
 	s.realm.treasury = ConcernScanner.line_of(s, repo, "treasury") + gold
-	assert_eq((proposed.call()[0]["request"] as ActionRequest).params["town"], TownWalls.most_exposed(repo, s, Siege.towns(s)))
+	assert_eq((proposed.call()[0].request as ActionRequest).params["town"], TownWalls.most_exposed(repo, s, Siege.towns(s)))
 	assert_eq(TownWalls.works_of(repo, s, TownWalls.most_exposed(repo, s, Siege.towns(s))), "town")
 	s.realm.treasury -= 1.0
 	assert_eq(proposed.call(), [])

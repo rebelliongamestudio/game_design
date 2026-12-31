@@ -34,9 +34,9 @@ func __rows(code: String) -> Array:
 ## The ministers' lines about the war, {metric: words}, as the talk says them.
 func __lines() -> Dictionary:
 	var out := {}
-	for c: Dictionary in ConcernScanner._scan(s, data):
-		if String(c["metric"]).begins_with("revolt_"):
-			out[c["metric"]] = [c["seat"], c["told"], __said(TemplateVoicer.line(data, "concern_" + String(c["told"]), [], s.tick, c["said"]))]
+	for c: Concern in ConcernScanner._scan(s, data):
+		if c.metric.begins_with("revolt_"):
+			out[c.metric] = [c.seat, c.told, __said(TemplateVoicer.line(data, "concern_" + c.told, [], s.tick, c.said))]
 	return out
 
 
@@ -118,8 +118,8 @@ func test_the_spymaster_speaks_of_the_time() -> void:
 
 func test_the_war_comes_first_and_the_chancellors_line_goes() -> void:
 	var concerns := ConcernScanner._scan(s, data)
-	assert_false(concerns.any(func(c: Dictionary) -> bool: return c["metric"] == "faction"))
-	assert_eq(concerns.filter(func(c: Dictionary) -> bool: return c["seat"] == "marshal")[0]["metric"], "revolt_field")
+	assert_false(concerns.any(func(c: Concern) -> bool: return c.metric == "faction"))
+	assert_eq(concerns.filter(func(c: Concern) -> bool: return c.seat == "marshal")[0].metric, "revolt_field")
 
 
 func test_the_end_is_on_the_page_and_the_ministers_fall_silent() -> void:

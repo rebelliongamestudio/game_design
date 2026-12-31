@@ -85,36 +85,35 @@ static func build(report: TickReport, kernel: Kernel, taken: Array[String] = [])
 	var per_minister: Dictionary[String, OfMinister] = {}   # by character id; each text is a list
 	var matters := kernel.court.matters(report)
 	var seats := kernel.court.seats()
-	for c: Dictionary in matters.concerns:
-		var id := seats.get(c["seat"], "") as String
+	for c: Concern in matters.concerns:
+		var id := seats.get(c.seat, "") as String
 		if id == "":
 			continue
 		# a concern that carries a date (treasury_months) names it as {day}
-		var metric := String(c["metric"])   # goods go under their pool's cart ending (GoodsFigure)
+		var metric := c.metric   # goods go under their pool's cart ending (GoodsFigure)
 		var goods := GoodsFigure.pool_of(metric) != ""
-		var vars := {GoodsFigure.param(metric, "value"): int(c["value"]) if goods else Msg.grouped(int(c["value"]))}
-		if c.has("line"):   # one past a line names it as {line}
-			vars[GoodsFigure.param(metric, "line")] = int(c["line"]) if goods else Msg.grouped(int(c["line"]))
-		if c.has("day"):
-			vars["day"] = c["day"]
-		if c.has("faction"):   # and one about a faction names it as {faction}
-			vars["faction"] = data.factions[String(c["faction"])].named()
-		vars.merge(c.get("said", {}))   # what else its line names (RevoltReport)
-		(__beat_of(id, per_minister).text as Array).append(TemplateVoicer.line(data, "concern_" + String(c["told"]),
+		var vars := {GoodsFigure.param(metric, "value"): int(c.value) if goods else Msg.grouped(int(c.value))}
+		vars[GoodsFigure.param(metric, "line")] = int(c.line) if goods else Msg.grouped(int(c.line))   # one past a line names it
+		if not Msg.is_blank(c.day):
+			vars["day"] = c.day
+		if c.faction != "":   # and one about a faction names it as {faction}
+			vars["faction"] = data.factions[c.faction].named()
+		vars.merge(c.said)   # what else its line names (RevoltReport)
+		(__beat_of(id, per_minister).text as Array).append(TemplateVoicer.line(data, "concern_" + c.told,
 			kernel.people.person(id).traits, report.tick, vars))
-	for sug: Dictionary in matters.proposals.values():
+	for sug: Suggestion in matters.proposals.values():
 		# Standing-menu fillers raise no topic of their own, so they neither
 		# speak a pitch line nor render a reply option here;
 		# they stay available on the court screen's order bar.
-		if String(sug.get("source", "concern")) == "standing":
+		if sug.source == Suggestion.STANDING:
 			continue
-		if SuggestionGenerator.order_key(sug["request"]) in taken:
+		if SuggestionGenerator.order_key(sug.request) in taken:
 			continue
-		var id := seats.get(sug["seat"], "") as String
+		var id := seats.get(sug.seat, "") as String
 		if id == "":
 			continue
-		(__beat_of(id, per_minister).text as Array).append(TemplateVoicer.line(data, "pitch_" + String(sug["pitch_key"]),
-			kernel.people.person(id).traits, report.tick, {"tradeoff": sug["tradeoff"]}))
+		(__beat_of(id, per_minister).text as Array).append(TemplateVoicer.line(data, "pitch_" + sug.pitch_key,
+			kernel.people.person(id).traits, report.tick, {"tradeoff": sug.tradeoff}))
 		per_minister[id].suggestions.append(sug)
 	for id: String in seats.values():   # in the council's order
 		if per_minister.has(id):

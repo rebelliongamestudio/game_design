@@ -30,7 +30,7 @@ func __month(tick: int, seats: Array[String] = ALL) -> Change.Entry:
 	s.tick = tick
 	var report := TickReport.new()
 	report.tick = tick
-	report.concerns = seats.map(func(seat: String) -> Dictionary: return {"seat": seat})
+	report.concerns.assign(seats.map(func(seat: String) -> Concern: return Concern.new(seat)))
 	Remarks.settle_month(data, s, report)
 	s.court.hear([], true)   # the king hears them all
 	return s.court.remarks.back() if not s.court.remarks.is_empty() and s.court.remarks.back().tick == tick else null
@@ -91,10 +91,10 @@ func test_a_standing_order_is_no_matter() -> void:
 	TestDeeds.report(s, 1, false, 410)
 	s.tick = 10
 	var report := TickReport.new()
-	report.suggestions = [{"seat": "marshal", "source": "standing"}]
+	report.suggestions = [Suggestion.new("marshal", null, "", "", Suggestion.STANDING)]
 	Remarks.settle_month(data, s, report)
 	assert_eq(s.court.remarks.size(), 0)
-	report.suggestions = [{"seat": "marshal", "source": "concern"}]
+	report.suggestions = [Suggestion.new("marshal")]
 	Remarks.settle_month(data, s, report)
 	assert_eq(s.court.remarks.size(), 1)
 

@@ -81,11 +81,11 @@ static func __say_term(card: FactCard.OfLand, repo: DataRepository, state: GameS
 static func __brings(repo: DataRepository, state: GameState, town: String, key: String) -> Dictionary:
 	var month := HeldLand.month_of(repo, state, town)
 	@warning_ignore("integer_division")  # the shares are whole per cents
-	var said := {"share": HeldLand.share_of(repo, state, town) / 10, "tax": Msg.num(month.tax),
+	var words := {"share": HeldLand.share_of(repo, state, town) / 10, "tax": Msg.num(month.tax),
 		"strategic_as_strategic_carts": month.strategic, "civil_as_civil_carts": month.civil, "next": ""}
 	var next := HeldLand.next_share(repo, state, town)
 	if next != null:
 		@warning_ignore("integer_division")
-		said["next"] = Msg.make("card.taken.next", {"share": next.share_permille / 10,
+		words["next"] = Msg.make("card.taken.next", {"share": next.share_permille / 10,
 			"date": Calendar.date_of_day(HeldLand.day_of(state, town, next))})
-	return Msg.make(key, said)
+	return Msg.make(key, words)

@@ -1306,8 +1306,8 @@ func _minister_beat(id: String) -> ConversationBeats.OfMinister:
 				return b
 			speakers.append(b.portrait_id)
 		var seats: Array[String] = []
-		for sug: Dictionary in session.kernel.current_report.suggestions:
-			seats.append(String(sug.get("seat", "")))
+		for sug: Suggestion in session.kernel.current_report.suggestions:
+			seats.append(sug.seat)
 		print("snapshot: %s has no beat this month; these do: %s; options by seat: %s"
 			% [id, ", ".join(speakers), ", ".join(seats)])
 	var st := session.kernel.state
@@ -1318,12 +1318,12 @@ func _minister_beat(id: String) -> ConversationBeats.OfMinister:
 		# the stand-in raises the courtier's standing options, so the sheet
 		# shows its options and their costs even in a quiet month
 		var report: TickReport = session.kernel.current_report
-		for sug: Dictionary in (report.suggestions if report != null else []):
-			if String(st.people.council.get(String(sug["seat"]), "")) != id or sugs.size() >= 3:
+		for sug: Suggestion in (report.suggestions if report != null else []):
+			if String(st.people.council.get(sug.seat, "")) != id or sugs.size() >= 3:
 				continue
 			sugs.append(sug)
-			texts.append(TemplateVoicer.line(session.kernel.data, "pitch_" + String(sug["pitch_key"]),
-				pc.traits, report.tick, {"tradeoff": sug["tradeoff"]}))
+			texts.append(TemplateVoicer.line(session.kernel.data, "pitch_" + sug.pitch_key,
+				pc.traits, report.tick, {"tradeoff": sug.tradeoff}))
 	return ConversationBeats.OfMinister.of(id,
 		texts if not texts.is_empty() else "Your Grace, the accounts are before you.", sugs)
 

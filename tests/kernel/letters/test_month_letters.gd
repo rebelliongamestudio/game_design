@@ -143,7 +143,7 @@ func test_every_house_of_the_kings_family_has_its_words() -> void:
 
 # --- the Steward's report
 
-func _steward(concerns: Array) -> Missive:
+func _steward(concerns: Array[Concern]) -> Missive:
 	var letter := MonthLetters.steward(data, s, 1)
 	MonthLetters.steward_judges(s, letter, concerns)
 	return letter
@@ -192,9 +192,9 @@ func test_every_concern_of_the_stewards_has_its_sentence() -> void:
 	for matter: String in told:
 		var metric := "treasury" if matter == "treasury_months" else String(data.concerns.filter(
 			func(row: ConcernRule) -> bool: return row.told == matter)[0].metric)
-		var concern := {"told": matter, "metric": metric, "value": 1200, "line": 3400}
+		var concern := Concern.new("steward", metric, 1200.0, 3400.0, 0.5, matter)
 		if matter == "treasury_months":
-			concern["day"] = Calendar.date(4)
+			concern.day = Calendar.date(4)
 		_whole(_steward([concern]))
 
 
@@ -204,7 +204,7 @@ func test_the_filed_report_names_the_councils_own_matters() -> void:
 	s.realm.treasury = 10.0
 	var report := engine.advance(s)
 	var letter: Missive = s.post.missives.filter(func(m: Missive) -> bool: return m.kind == "monthly")[0]
-	var his := report.concerns.filter(func(c: Dictionary) -> bool: return MonthLetters.STEWARD_MATTERS.has(c["told"]))
+	var his := report.concerns.filter(func(c: Concern) -> bool: return MonthLetters.STEWARD_MATTERS.has(c.told))
 	assert_gt(his.size(), 0)
 	assert_eq(_keys(letter).filter(func(k: String) -> bool: return k.begins_with("needs_")).size(), his.size())
 	assert_null(letter.fact("well"))

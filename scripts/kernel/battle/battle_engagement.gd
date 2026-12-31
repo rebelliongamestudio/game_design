@@ -180,8 +180,8 @@ static func _powers(repo: DataRepository, state: GameState, battle: Battle, pair
 	for side: String in Battle.SIDES:
 		var foes := pair.fighters("def" if side == "att" else "att")
 		for code in pair.fighters(side) + pair.shots(side):
-			out[code] = int(BattleRounds._unit_strength(repo, state, code, stance,
-				BattleRounds.unit_action(repo, state, battle, code).kind == "attack", foes).get("power", 0))
+			out[code] = BattleRounds._unit_strength(repo, state, code, stance,
+				BattleRounds.unit_action(repo, state, battle, code).kind == "attack", foes).power
 	return out
 
 

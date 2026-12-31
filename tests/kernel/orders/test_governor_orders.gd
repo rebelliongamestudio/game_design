@@ -100,7 +100,8 @@ func test_an_audit_letter_is_no_estimate_of_a_place() -> void:
 	var subj := MapTarget.province(home).placed(p.at)
 	var before := Intel.fact(data, s, subj, "people", 1234)
 	sys.execute(ActionRequest.make("LEDGER_AUDIT", {"flow": "workshop"}), s)
-	assert_eq(Intel.fact(data, s, subj, "people", 1234), before)
+	var after := Intel.fact(data, s, subj, "people", 1234)
+	assert_eq([after.text, after.source, after.day, after.column], [before.text, before.source, before.day, before.column])
 
 
 # --- the books are the FLOW's -----------------------------

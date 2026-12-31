@@ -52,7 +52,7 @@ static func power_on(repo: DataRepository, state: GameState, code: String, stanc
 	var base := power_of_arms(repo, reg.arms(), fit, st.training, st.morale, stance, terrain, works,
 		code, 0 if state == null else state.tick, DevelopmentSystem.arm_permille(repo, state, realm))
 	# Identity modifies the equipment-based result once, never the crew count.
-	var quality := 1000 if state == null else int(MilitaryQuality.profile(repo, state, code)["power_permille"])
+	var quality := 1000 if state == null else MilitaryQuality.profile(repo, state, code).power_permille
 	@warning_ignore("integer_division")
 	return base * quality / 1000
 

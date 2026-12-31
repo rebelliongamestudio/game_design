@@ -297,8 +297,9 @@ func __manor_row(state: GameState, cell: int, holder: String, line: Dictionary) 
 		row.tax = int(line.get("tax", 0))
 		row.value = ManorPrice.value_of_line(_repo, state, cell, line)
 	else:
-		row.people = Intel.fact(_repo, state, place, "people", people)["text"]
-		row.tax = Intel.estimate(_repo, state, place, "tax").get("text", "")
+		row.people = Intel.fact(_repo, state, place, "people", people).text
+		var told := Intel.estimate(_repo, state, place, "tax")
+		row.tax = told.text if told != null else ""
 	return row
 
 

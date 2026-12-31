@@ -16,15 +16,15 @@ func refusal(fee: float) -> Dictionary:
 	if not how.is_ok():
 		return how.error
 	var price := ManorPrice.price_of(data, state, at)
-	var asks := {"manor": at, "house": MapManors.owner_of(data, state, at), "price": int(price)}
+	var words := {"manor": at, "house": MapManors.owner_of(data, state, at), "price": int(price)}
 	var kept := __house_keeps_province(at)
 	if kept != "":
-		return Msg.make("order.refused.house_keeps_province", {"manor": at, "house": asks["house"], "province": kept})
+		return Msg.make("order.refused.house_keeps_province", {"manor": at, "house": words["house"], "province": kept})
 	if how.kind == "foreign":
 		if Purses.available_gold(state) < price + fee:
-			return Purses.too_dear(state, price + fee, Msg.make("order.refused.manor_treasury_short", asks))
+			return Purses.too_dear(state, price + fee, Msg.make("order.refused.manor_treasury_short", words))
 	elif state.realm.lord_gold < price:
-		return Msg.make("order.refused.manor_purse_short", asks)
+		return Msg.make("order.refused.manor_purse_short", words)
 	return Msg.ok()
 
 

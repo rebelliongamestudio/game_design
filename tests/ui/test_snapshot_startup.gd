@@ -27,7 +27,7 @@ func test_bare_screen_shot_frames_start_without_a_game_root() -> void:
 ## A talk's answers surface one by one: a shot taken on its frame would show a page that lacks some.
 func test_the_shot_of_a_talk_waits_for_every_answer() -> void:
 	session.run(&"start_campaign", [42])
-	var levy := {"seat": "marshal", "request": ActionRequest.make("LEVY_RAISE"), "pitch_key": "raise_levies", "tradeoff": ""}
+	var levy := Suggestion.new("marshal", ActionRequest.make("LEVY_RAISE"), "raise_levies")
 	var stage: ConversationScene = load("res://scenes/screens/conversation.tscn").instantiate()
 	add_child_autofree(stage)
 	stage.start([ConversationBeats.OfMinister.of("char_marshal", "Levies?", [levy, levy])], TickReport.new())

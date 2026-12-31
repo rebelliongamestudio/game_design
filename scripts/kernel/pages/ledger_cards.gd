@@ -101,9 +101,9 @@ static func _head(repo: DataRepository, state: GameState, kind: String, rest: St
 			# The route's state and its trade.
 			for r: Dictionary in MarketSystem.routes(repo, state):
 				if String(r["kingdom"]) == rest:
-					var p := {"gold": Msg.num(int(r["value"])), "deals": int(r["deals"])}
-					return Msg.make("ledger.card.route_open", p) if bool(r["open"]) \
-						else Msg.make("ledger.card.route_closed", p)
+					var words := {"gold": Msg.num(int(r["value"])), "deals": int(r["deals"])}
+					return Msg.make("ledger.card.route_open", words) if bool(r["open"]) \
+						else Msg.make("ledger.card.route_closed", words)
 			return ""
 		"artisans":
 			# Uncontrolled: no master of works, no card — matches

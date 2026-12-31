@@ -241,7 +241,7 @@ static func _due_now(repo: DataRepository, state: GameState, code: String) -> in
 ## A month's field pay of the regiment's living men at the rate it serves for, in milli-gold.
 @warning_ignore("integer_division")  # whole milli-gold
 static func __wage_milli(repo: DataRepository, state: GameState, code: String) -> int:
-	return int(MilitaryQuality.profile(repo, state, code)["wage_milli"]) * ServiceTerms.of(repo, state, code).pay_permille() / 1000
+	return MilitaryQuality.profile(repo, state, code).wage_milli * ServiceTerms.of(repo, state, code).pay_permille() / 1000
 
 
 ## Who pays the regiment's day where it stands (`province`, "" for none). A

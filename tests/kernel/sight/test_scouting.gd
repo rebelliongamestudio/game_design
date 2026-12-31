@@ -81,11 +81,11 @@ func _put_foe(at: Vector2i) -> void:
 	Play.place(repo, s, foe, at, ArmySystem.ORDER_STANDBY)
 
 
-func _fan(code: String) -> Dictionary:
-	for f: Dictionary in Sight.sectors(repo, s):
-		if String(f["code"]) == code:
+func _fan(code: String) -> Sight.Sector:
+	for f in Sight.sectors(repo, s):
+		if f.code == code:
 			return f
-	return {}
+	return null
 
 
 func _letters(kind: String) -> Array:
@@ -153,7 +153,7 @@ func test_a_letter_names_a_unit_as_the_campaign_does() -> void:
 	s.force.unit_to_write(horse).label = "The Queen's Riders"
 	s.force.put_unit("raised_in_play", s.force.army_roster[foe].clone())
 	s.force.unit_to_write("raised_in_play").label = "The New Levy"
-	var fact := SightLetters._scout_report(repo, s, [{"foe": "raised_in_play", "unit": horse}]).facts[0]
+	var fact := SightLetters._scout_report(repo, s, [Sight.Met.new("raised_in_play", horse)]).facts[0]
 	var text := Words.text(NameAnswers.of(repo, s), fact.told())
 	assert_string_contains(text, "The Queen's Riders")
 	assert_string_contains(text, "The New Levy")

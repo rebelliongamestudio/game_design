@@ -164,17 +164,17 @@ static func conduct_dispatch(repo: DataRepository, state: GameState, events: Arr
 					Msg.make("conduct.deserting_all", {"regiments": names_of(deserted)})))
 			continue
 		var plunder := e as RegimentNews.Plunder
-		var params := {}
+		var words := {}
 		if plunder != null:
-			params = {"regiment": plunder.regiment, "province": plunder.province}
+			words = {"regiment": plunder.regiment, "province": plunder.province}
 			if plunder.kind == RegimentNews.INCIDENT:
-				params["kingdom"] = plunder.kingdom
+				words["kingdom"] = plunder.kingdom
 		elif e is RegimentNews.Conduct:
-			params = {"province": (e as RegimentNews.Conduct).province}
+			words = {"province": (e as RegimentNews.Conduct).province}
 		else:
-			params = {"regiment": e.regiment}
+			words = {"regiment": e.regiment}
 		facts.append(Missive.Said.new("conduct_%d" % i, Msg.make("letter.label.conduct_" + e.kind),
-			Msg.make(CONDUCT_KEYS.get(e.kind, "conduct.deserting"), params)))
+			Msg.make(CONDUCT_KEYS.get(e.kind, "conduct.deserting"), words)))
 		if plunder != null and plunder.legitimacy > 0:
 			facts.append(Missive.Said.new("conduct_%d_crown" % i, Msg.make("letter.label.conduct_crown_answers"),
 				Msg.make("conduct.crown_answers", {"regiment": plunder.regiment, "legitimacy": plunder.legitimacy})))
@@ -479,10 +479,10 @@ static func _militia_fact(repo: DataRepository, state: GameState, e: SiegeNews.M
 ## (EnemyHost.told_of), with the town's name and the event's own figures.
 static func siege_fact(repo: DataRepository, state: GameState, e: SiegeNews.Before) -> Missive.Fact:
 	var kind := e.kind
-	var vars := {"town": repo.burg_label(e.town), "defend": 0, "days": 0, "ways": 0, "closed": 0, "reason": ""}
+	var words := {"town": repo.burg_label(e.town), "defend": 0, "days": 0, "ways": 0, "closed": 0, "reason": ""}
 	if e is SiegeNews.Fall:
 		var fell: SiegeNews.Fall = e
-		vars.merge({"days": fell.days, "reason": fell.reason}, true)
+		words.merge({"days": fell.days, "reason": fell.reason}, true)
 		if kind == FALLEN and fell.terms != "":
 			kind = "siege_fallen_terms"
 		elif kind == FALLEN and fell.garrison_out == 0:
@@ -493,15 +493,15 @@ static func siege_fact(repo: DataRepository, state: GameState, e: SiegeNews.Befo
 		kind = "siege_repulsed_ladders"
 	elif e is SiegeNews.Day:
 		var day: SiegeNews.Day = e
-		vars.merge({"defend": day.defend, "ways": day.ways, "closed": day.closed}, true)
+		words.merge({"defend": day.defend, "ways": day.ways, "closed": day.closed}, true)
 		if kind == "siege_begin":
 			kind = "siege_sat_down"
 	elif e is SiegeNews.Terms:
-		vars.merge({"days": (e as SiegeNews.Terms).days, "reason": (e as SiegeNews.Terms).reason}, true)
+		words.merge({"days": (e as SiegeNews.Terms).days, "reason": (e as SiegeNews.Terms).reason}, true)
 	elif e is SiegeNews.Reasoned:
-		vars["reason"] = (e as SiegeNews.Reasoned).reason
+		words["reason"] = (e as SiegeNews.Reasoned).reason
 	return Missive.Said.new(MissiveLog.SIEGE_LINE % [kind, e.town, e.day], Msg.make("letter.label.siege"),
-		MissiveLog.letter_words(kind if kind.begins_with(SiegeSystem.OURS) else EnemyHost.told_of(state, e.host, kind), vars))
+		MissiveLog.letter_words(kind if kind.begins_with(SiegeSystem.OURS) else EnemyHost.told_of(state, e.host, kind), words))
 
 
 ## --- Scouts and contact ---
@@ -622,14 +622,14 @@ static func _round_facts(repo: DataRepository, state: GameState, e: BattleNews.R
 		own[0] += r.dead
 		own[1] += r.wounded
 	var fallen := KnownStrength.fallen(repo, foe_men)
-	var told := {"round": n, "place": place, "tier": BattleSystem.outcome_word(repo, e.tier),
-		"own_dead": own[0], "own_wounded": own[1], "foe_lo": int(fallen["lo"]), "foe_hi": int(fallen["hi"])}
+	var words := {"round": n, "place": place, "tier": BattleSystem.outcome_word(repo, e.tier),
+		"own_dead": own[0], "own_wounded": own[1], "foe_lo": fallen.lo, "foe_hi": fallen.hi}
 	if from == n:
-		facts.append(Missive.Said.new("round@%d.%d" % [id, n], Msg.make("letter.label.battle_day", {"day": n}), MissiveLog.letter_words("battle_round", told)))
+		facts.append(Missive.Said.new("round@%d.%d" % [id, n], Msg.make("letter.label.battle_day", {"day": n}), MissiveLog.letter_words("battle_round", words)))
 	else:
-		told["from"] = from
+		words["from"] = from
 		facts.append(Missive.Said.new("round@%d.%d-%d" % [id, from, n], Msg.make("letter.label.battle_days", {"from": from, "to": n}),
-			MissiveLog.letter_words("battle_rounds", told)))
+			MissiveLog.letter_words("battle_rounds", words)))
 	ours.sort()
 	for code: String in ours:
 		var r := e.results[code]
@@ -660,7 +660,7 @@ static func __pursuit_facts(repo: DataRepository, state: GameState, e: BattleNew
 	if foes_struck and foe_men > 0:
 		var fallen := KnownStrength.fallen(repo, foe_men)
 		facts.append(Missive.Said.new("pursuit@%d.%d.foe" % [e.battle_id, e.day], Msg.make("letter.label.pursuit"),
-			MissiveLog.letter_words("battle_pursuit_foe", {"foe_lo": int(fallen["lo"]), "foe_hi": int(fallen["hi"])})))
+			MissiveLog.letter_words("battle_pursuit_foe", {"foe_lo": fallen.lo, "foe_hi": fallen.hi})))
 
 
 ## A line for each unit that left the field in event `e` and is not in `gone` yet. One that broke

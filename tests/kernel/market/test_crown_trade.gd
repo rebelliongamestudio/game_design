@@ -441,14 +441,14 @@ func test_advice_to_buy_no_more_than_is_for_sale_is_still_given() -> void:
 		__shelf(code, "civil").stock = __need(code, "civil")
 	__shelf(__provinces()[0], "civil").stock += step * 2 + 1
 	assert_eq(CrownTrade.for_sale(repo, state, "civil", ME), step * 2 + 1)
-	var concern := {"metric": "grain", "seat": "steward", "told": "grain", "value": 0.0, "line": 100000.0}
+	var concern := Concern.new("steward", "grain", 0.0, 100000.0)
 	state.realm.grain = 0.0
 	var offers := SuggestionGenerator.new(repo, sys)._candidates_for(concern, state).filter(
-		func(offer: Dictionary) -> bool: return offer["pitch_key"] == "buy_grain")
+		func(offer: Suggestion) -> bool: return offer.pitch_key == "buy_grain")
 	assert_eq(offers.size(), 1)
 	if offers.size() == 1:
-		assert_eq(int(offers[0]["request"].params["gold"]), step * 2, "in whole steps")
-		assert_eq(Msg.key_of(sys.validate(offers[0]["request"], state)), "")
+		assert_eq(int(offers[0].request.params["gold"]), step * 2, "in whole steps")
+		assert_eq(Msg.key_of(sys.validate(offers[0].request, state)), "")
 
 
 func test_the_ledgers_quote_is_what_the_treasury_then_pays() -> void:

@@ -354,9 +354,9 @@ func show_speaker(portrait_id: String, speaker: String) -> void:
 	# be asked to make, by their human-readable labels — seat-bound kingdom
 	# operations in gold, person-to-person tools in teal (CharacterTools).
 	for entry in CharacterTools.kingdom_tools(host.session.kernel.data, seat):
-		host.get_node("%ToolsList").add_child(__tool_row(Words.text(host.session.kernel.names, entry["label"]), UiPalette.TOOL_KINGDOM))
+		host.get_node("%ToolsList").add_child(__tool_row(Words.text(host.session.kernel.names, entry.label), UiPalette.TOOL_KINGDOM))
 	for entry in CharacterTools.personal_tools(host.session.kernel.data, seat):
-		host.get_node("%ToolsList").add_child(__tool_row(Words.text(host.session.kernel.names, entry["label"]),
+		host.get_node("%ToolsList").add_child(__tool_row(Words.text(host.session.kernel.names, entry.label),
 			UiPalette.table_color("tool_personal", UiPalette.TOOL_PERSONAL) if on_paper else UiPalette.TOOL_PERSONAL))
 
 

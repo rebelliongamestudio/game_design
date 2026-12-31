@@ -12,36 +12,36 @@ extends RefCounted
 const END := "$"
 const TRIES := 24
 
-## The chain over `bank`: {"starts": [first two letters of each name],
-## "next": {two letters: [what followed, END for a name's end]}}.
-static func chain(bank: PackedStringArray) -> Dictionary:
-	var starts: Array = []
-	var next: Dictionary = {}
+class Chain:
+	var starts: Array[String] = []  ## the first two letters of each name
+	var next: Dictionary[String, Array] = {}  ## two letters -> what followed them, END for a name's end
+
+
+## The chain over `bank`.
+static func chain(bank: PackedStringArray) -> Chain:
+	var out := Chain.new()
 	for raw in bank:
 		var name := raw.strip_edges().to_lower()
 		if name.length() < 2:
 			continue
-		starts.append(name.substr(0, 2))
+		out.starts.append(name.substr(0, 2))
 		for i in range(2, name.length() + 1):
 			var gram := name.substr(i - 2, 2)
 			var ch := name.substr(i, 1) if i < name.length() else END
-			if not next.has(gram):
-				next[gram] = []
-			(next[gram] as Array).append(ch)
-	return {"starts": starts, "next": next}
+			out.next.get_or_add(gram, []).append(ch)
+	return out
 
 ## One name from the chain, min_len..max_len letters, capitalised. Empty
 ## when the chain is empty.
-static func forge(model: Dictionary, rng: RandomNumberGenerator, min_len: int, max_len: int) -> String:
-	var starts: Array = model.get("starts", [])
-	var next: Dictionary = model.get("next", {})
+static func forge(model: Chain, rng: RandomNumberGenerator, min_len: int, max_len: int) -> String:
+	var starts := model.starts
 	if starts.is_empty():
 		return ""
 	var best := ""
 	for attempt in TRIES:
 		var s: String = starts[rng.randi_range(0, starts.size() - 1)]
 		while s.length() < max_len:
-			var opts: Array = next.get(s.substr(s.length() - 2, 2), [])
+			var opts: Array = model.next.get(s.substr(s.length() - 2, 2), [])
 			if opts.is_empty():
 				break
 			var ch: String = opts[rng.randi_range(0, opts.size() - 1)]
@@ -64,7 +64,7 @@ static func forge(model: Dictionary, rng: RandomNumberGenerator, min_len: int, m
 ## A name no one in `taken` (lower-cased labels) has: forged again while it
 ## clashes, and past TRIES joined to a second forged word ("Aldern Wick"),
 ## which is how a country runs out of short names and starts using long ones.
-static func forge_unique(model: Dictionary, rng: RandomNumberGenerator, min_len: int, max_len: int,
+static func forge_unique(model: Chain, rng: RandomNumberGenerator, min_len: int, max_len: int,
 		taken: Dictionary) -> String:
 	var first := ""
 	for attempt in TRIES:

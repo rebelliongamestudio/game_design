@@ -100,11 +100,11 @@ func test_a_suggestion_is_a_law_set() -> void:
 	var sugs := engine.suggestions.generate(s, concerns)
 	var now := int(LawSystem.decreed(repo, s, "justice_severity"))
 	var found := false
-	for sug: Dictionary in sugs:
-		if String(sug["pitch_key"]) != "harsh_justice":
+	for sug: Suggestion in sugs:
+		if sug.pitch_key != "harsh_justice":
 			continue
 		found = true
-		var req: ActionRequest = sug["request"]
+		var req: ActionRequest = sug.request
 		assert_eq(req.action_code, "LAW_SET")
 		assert_eq(String(req.params["law"]), "justice_severity")
 		assert_eq(String(req.params["value"]), str(now + 1))

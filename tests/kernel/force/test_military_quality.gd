@@ -64,30 +64,26 @@ func test_living_wounded_eat_but_only_fit_nobles_grant_quality() -> void:
 	assert_eq(ArmyPower.power_on(repo, state, code, "attack", "", ""), 490)
 	assert_eq(ArmyStores.day_bite(ArmyStores.supply_use(repo, state.force.army_roster[code], state), 1), 616)
 
-func test_profile_counts_fit_and_living_by_identity_with_reasoned_factors() -> void:
-	var quality := ArmySystem.Quality.profile(repo, state, code)
-	assert_eq(quality["fit_by_identity"], {"commoner": 570, "noble": 30})
-	assert_eq(quality["living_by_identity"], {"commoner": 570, "noble": 30})
-	assert_eq(int(quality["power_permille"]), 1050)
-	assert_eq(int(quality["discipline_permille"]), 1050)
-	assert_eq(int(quality["supply_milli"]), 660000)
-	assert_eq(int(quality["monthly_wages"]), 90)
-	for line: Dictionary in quality["breakdown"]:
-		assert_false(Msg.is_blank(line["reason"]))
-	assert_eq(ArmySystem.Quality.from_counts(repo, 570, 30), quality)
+func test_profile_counts_the_fit_and_the_living_by_identity() -> void:
+	var quality := MilitaryQuality.profile(repo, state, code)
+	assert_eq([quality.commoners_fit, quality.nobles_fit], [570, 30])
+	assert_eq([quality.power_permille, quality.discipline_permille, quality.supply_milli, quality.monthly_wages], [1050, 1050, 660000, 90])
+	var asked := MilitaryQuality.from_counts(repo, 570, 30)
+	assert_eq([asked.power_permille, asked.discipline_permille, asked.supply_milli, asked.wage_milli],
+		[quality.power_permille, quality.discipline_permille, quality.supply_milli, quality.wage_milli])
 	_move("noble_wounds", "noble", "fit", "wounded", 30)
-	quality = ArmySystem.Quality.profile(repo, state, code)
-	assert_eq(int(quality["discipline_permille"]), 1000)
-	assert_eq(int(quality["power_permille"]), 1000)
-	assert_eq(int(quality["supply_milli"]), 660000)
-	assert_eq(int(quality["monthly_wages"]), 90)
+	quality = MilitaryQuality.profile(repo, state, code)
+	assert_eq([quality.commoners_fit, quality.nobles_fit], [570, 0])
+	assert_eq([quality.power_permille, quality.discipline_permille, quality.supply_milli, quality.monthly_wages], [1000, 1000, 660000, 90],
+		"the wounded still eat and are paid")
+
 
 func test_wages_count_the_active_living_not_captives_released_or_assembling() -> void:
 	_move("noble_wounds", "noble", "fit", "wounded", 10)
 	_move("common_captured", "common", "fit", "captured_current", 10)
 	_move("common_released", "common", "fit", "released", 10)
 	_add(code, "assembling", "noble", 100, "assembling")
-	assert_eq(int(ArmySystem.Quality.profile(repo, state, code)["wage_milli"]), 550 * 125 + 30 * 625,
+	assert_eq(MilitaryQuality.profile(repo, state, code).wage_milli, 550 * 125 + 30 * 625,
 		"the wounded draw the field wage; captives, the released and recruits still assembling do not")
 
 func test_supply_rounds_only_after_identity_per_head_and_terrain_factors() -> void:

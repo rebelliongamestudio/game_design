@@ -41,8 +41,7 @@ func test_quick_reply_executes_suggestion_and_speaks_prose() -> void:
 	var report: TickReport = session.run(&"next_tick")
 	if session.kernel.state.court.pending_event != null:
 		session.run(&"apply_event_choice", [session.kernel.state.court.pending_event.choices[0].choice_id])
-	var sug := {"seat": "marshal", "request": ActionRequest.make("LEVY_RAISE"),
-		"pitch_key": "raise_levies", "tradeoff": "Gold and grumbling."}
+	var sug := Suggestion.new("marshal", ActionRequest.make("LEVY_RAISE"), "raise_levies", "Gold and grumbling.")
 	var beats: Array[ConversationBeats.Beat] = [ConversationBeats.OfMinister.of("char_marshal", "Fresh levies, my lord?", [sug])]
 	var c := _scene_with(beats, report)
 	await wait_process_frames(2)
@@ -193,9 +192,7 @@ func test_selection_gates_the_beats_reply_options() -> void:
 	var report: TickReport = session.run(&"next_tick")
 	if session.kernel.state.court.pending_event != null:
 		session.run(&"apply_event_choice", [session.kernel.state.court.pending_event.choices[0].choice_id])
-	var sug := {"seat": "marshal", "request": ActionRequest.make("LEVY_RAISE"),
-		"pitch_key": "raise_levies", "tradeoff": "Gold and grumbling.",
-		"source": "concern"}
+	var sug := Suggestion.new("marshal", ActionRequest.make("LEVY_RAISE"), "raise_levies", "Gold and grumbling.")
 	var beats: Array[ConversationBeats.Beat] = [ConversationBeats.OfMinister.of("char_marshal", "Fresh levies, my lord?", [sug])]
 	var c := _scene_with(beats, report)
 	await wait_process_frames(2)
@@ -406,8 +403,7 @@ func test_top_bar_and_dossier_reflect_speaker_and_order() -> void:
 	var report: TickReport = session.run(&"next_tick")
 	if session.kernel.state.court.pending_event != null:
 		session.run(&"apply_event_choice", [session.kernel.state.court.pending_event.choices[0].choice_id])
-	var sug := {"seat": "marshal", "request": ActionRequest.make("LEVY_RAISE"),
-		"pitch_key": "raise_levies", "tradeoff": "Gold and grumbling."}
+	var sug := Suggestion.new("marshal", ActionRequest.make("LEVY_RAISE"), "raise_levies", "Gold and grumbling.")
 	var beats: Array[ConversationBeats.Beat] = [ConversationBeats.OfMinister.of("char_marshal", "Fresh levies, my lord?", [sug])]
 	var c := _scene_with(beats, report)
 	await wait_process_frames(2)
@@ -441,8 +437,7 @@ func test_summary_shows_this_session_resolution_after_quick_reply() -> void:
 	var report: TickReport = session.run(&"next_tick")
 	if session.kernel.state.court.pending_event != null:
 		session.run(&"apply_event_choice", [session.kernel.state.court.pending_event.choices[0].choice_id])
-	var sug := {"seat": "marshal", "request": ActionRequest.make("LEVY_RAISE"),
-		"pitch_key": "raise_levies", "tradeoff": "Gold and grumbling."}
+	var sug := Suggestion.new("marshal", ActionRequest.make("LEVY_RAISE"), "raise_levies", "Gold and grumbling.")
 	var beats: Array[ConversationBeats.Beat] = [
 		ConversationBeats.OfMinister.of("char_marshal", "Fresh levies, my lord?", [sug]),
 		ConversationBeats.OfSummary.new(),
@@ -463,8 +458,7 @@ func test_summary_shows_this_session_resolution_after_quick_reply() -> void:
 func test_quick_reply_narrates_kept_promise_effect() -> void:
 	session.run(&"start_campaign", [42])
 	session.fixture(func(st: GameState) -> void: st.court.promise(RoyalPromise.new("char_marshal", "LEVY_RAISE", 0, 999)))
-	var sug := {"seat": "marshal", "request": ActionRequest.make("LEVY_RAISE"),
-		"pitch_key": "raise_levies", "tradeoff": "Gold and grumbling."}
+	var sug := Suggestion.new("marshal", ActionRequest.make("LEVY_RAISE"), "raise_levies", "Gold and grumbling.")
 	var beats: Array[ConversationBeats.Beat] = [ConversationBeats.OfMinister.of("char_marshal", "Fresh levies, my lord?", [sug])]
 	var c := _scene_with(beats, TickReport.new())
 	await wait_process_frames(2)
@@ -674,8 +668,7 @@ func test_an_event_uses_the_same_window() -> void:
 ## An option says what it trades before it is taken.
 func test_an_option_tells_its_tradeoff() -> void:
 	session.run(&"start_campaign", [42])
-	var sug := {"seat": "marshal", "request": ActionRequest.make("LEVY_RAISE"),
-		"pitch_key": "raise_levies", "tradeoff": "Gold and grumbling."}
+	var sug := Suggestion.new("marshal", ActionRequest.make("LEVY_RAISE"), "raise_levies", "Gold and grumbling.")
 	var c := _scene_with([ConversationBeats.OfMinister.of("char_marshal", "Fresh levies?", [sug])], TickReport.new())
 	await wait_process_frames(2)
 	var btn: Button = c.reply_buttons()[0]
@@ -687,9 +680,7 @@ func test_an_option_tells_its_tradeoff() -> void:
 func test_buying_grain_names_the_whole_price_once() -> void:
 	session.run(&"start_campaign", [42])
 	var request := ActionRequest.make("GOODS_BUY", {"pool": "civil", "gold": 500})
-	var sug := {"seat": "chancellor", "request": request, "pitch_key": "buy_grain",
-		"tradeoff": Msg.make("order.tradeoff.dear_grain", {"goods_as_civil_carts": 500, "price": 25, "where": CrownTrade.place(CrownTrade.REALM),
-			"what": Msg.make("order.tradeoff.stores_short", {"stores_line_as_civil_carts": 12000, "short_as_civil_cost": 8003})})}
+	var sug := Suggestion.new("chancellor", request, "buy_grain", Msg.make("order.tradeoff.dear_grain", {"goods_as_civil_carts": 500, "price": 25, "where": CrownTrade.place(CrownTrade.REALM), "what": Msg.make("order.tradeoff.stores_short", {"stores_line_as_civil_carts": 12000, "short_as_civil_cost": 8003})}))
 	var c := _scene_with([ConversationBeats.OfMinister.of("char_chancellor", "Grain?", [sug])], TickReport.new())
 	await wait_process_frames(2)
 	var had: float = session.kernel.state.realm.treasury
@@ -737,10 +728,8 @@ func __road() -> ActionRequest:
 ## rubric; one that does not, in plain ink.
 func test_a_cost_to_the_speakers_goodwill_is_written_in_rubric() -> void:
 	session.run(&"start_campaign", [42])
-	var dear := {"seat": "steward", "request": __road(),
-		"pitch_key": "raise_levies", "tradeoff": "The treasury frets."}
-	var plain := {"seat": "marshal", "request": ActionRequest.make("LEVY_RAISE"),
-		"pitch_key": "raise_levies", "tradeoff": "Gold and grumbling."}
+	var dear := Suggestion.new("steward", __road(), "raise_levies", "The treasury frets.")
+	var plain := Suggestion.new("marshal", ActionRequest.make("LEVY_RAISE"), "raise_levies", "Gold and grumbling.")
 	var c := _scene_with([ConversationBeats.OfMinister.of("char_steward", "Coin?", [dear, plain])], TickReport.new())
 	await wait_process_frames(2)
 	var costs: Array = []
@@ -752,8 +741,7 @@ func test_a_cost_to_the_speakers_goodwill_is_written_in_rubric() -> void:
 ## what the player's answer did to their opinion with their face first (TalkPose).
 func test_the_speaker_opens_speaking_and_the_face_answers_the_cost() -> void:
 	session.run(&"start_campaign", [42])
-	var sug := {"seat": "steward", "request": __road(),
-		"pitch_key": "raise_levies", "tradeoff": "The treasury frets."}
+	var sug := Suggestion.new("steward", __road(), "raise_levies", "The treasury frets.")
 	var c := _scene_with([
 		ConversationBeats.OfMinister.of("char_steward", "Coin?", [sug]),
 		ConversationBeats.OfMinister.of("char_chancellor", "A word.")], TickReport.new())
@@ -785,8 +773,7 @@ func test_the_face_changes_before_the_outcome_line() -> void:
 		var path := CharacterPortrait.FULL_PNG_DIR + "char_steward__%s.png" % pose
 		paths.append(path)
 		UiPalette.art_cache[path] = ImageTexture.create_from_image(img)
-	var sug := {"seat": "steward", "request": __road(),
-		"pitch_key": "raise_levies", "tradeoff": "The treasury frets."}
+	var sug := Suggestion.new("steward", __road(), "raise_levies", "The treasury frets.")
 	var c := _scene_with([ConversationBeats.OfMinister.of("char_steward", "Coin?", [sug])], TickReport.new())
 	await wait_process_frames(2)
 	assert_eq(c.figure_drawn_pose(), "speaking", "her speaking picture")
@@ -815,8 +802,7 @@ func test_a_law_option_quotes_the_whole_decree() -> void:
 	var req := ActionRequest.make("LAW_SET", {"law": "justice_severity", "value": str(now + 1)})
 	var pv := LawDecrees.preview(session.kernel.data, session.kernel.state, "justice_severity", str(now + 1))
 	assert_gt(int(pv["fee"]), 0, "couriers ride with a decree")
-	var sug := {"seat": "chancellor", "request": req,
-		"pitch_key": "harsh_justice", "tradeoff": "Order through fear."}
+	var sug := Suggestion.new("chancellor", req, "harsh_justice", "Order through fear.")
 	var c := _scene_with([ConversationBeats.OfMinister.of("char_chancellor", "The courts?", [sug])], TickReport.new())
 	await wait_process_frames(2)
 	assert_string_contains(c.option_cost(c.reply_buttons()[0]),
@@ -847,8 +833,7 @@ func test_the_stage_follows_a_change_of_language() -> void:
 	var data := session.kernel.data
 	var pitch: Variant = TemplateVoicer.line(data, "pitch_raise_levies", [], 0, {"tradeoff": Msg.make("order.tradeoff.raise_levies")})
 	var greeting: Variant = TemplateVoicer.line(data, "audience_open", [], 0)
-	var sug := {"seat": "marshal", "request": ActionRequest.make("LEVY_RAISE"), "pitch_key": "raise_levies",
-		"tradeoff": Msg.make("order.tradeoff.raise_levies"), "source": "concern"}
+	var sug := Suggestion.new("marshal", ActionRequest.make("LEVY_RAISE"), "raise_levies", Msg.make("order.tradeoff.raise_levies"))
 	var c := _scene_with([
 		ConversationBeats.OfMinister.of("char_steward", greeting),
 		ConversationBeats.OfMinister.of("char_marshal", [pitch], [sug]),

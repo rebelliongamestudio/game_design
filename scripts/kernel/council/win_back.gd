@@ -25,7 +25,7 @@ class Plan:
 
 
 	## What the Marshal's lines may name.
-	func said() -> Dictionary:
+	func words() -> Dictionary:
 		return {"town": town, "men": Msg.grouped(men), "foes": Msg.grouped(foes), "wanted": Msg.grouped(wanted), "house": house}
 
 

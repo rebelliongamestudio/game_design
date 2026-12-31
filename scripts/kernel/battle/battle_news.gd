@@ -204,16 +204,6 @@ static func copies(gone: Array[Leaver]) -> Array[Leaver]:
 	return out
 
 
-## What a day's fighting did to a unit: men, and points of morale.
-class Toll:
-	extends StateRecord
-	var dead := 0
-	var wounded := 0
-	var morale := 0
-	@export_group(UNLESS_AT_REST)
-	var reason: Variant = null
-
-
 ## Two met and no battle came of it. It has no battle, so it says itself who they were.
 class Declined:
 	extends BattleNews
@@ -266,7 +256,7 @@ class Round:
 	extends BattleNews
 	var round := 0
 	var tier := ""   ## a tier of battle_outcomes.csv
-	var results: Dictionary[String, Toll] = {}   ## by unit
+	var results: Dictionary[String, UnitToll] = {}   ## by unit
 	var left: Array[Leaver] = []
 	@export_group(UNLESS_AT_REST)
 	## The first of the days made one; 0 for a day by itself.
@@ -281,16 +271,15 @@ class Round:
 	func leavers() -> Array[Leaver]:
 		return left
 
-	## The round `pending` of `battle` as it was fought: `tolls` as BattleRounds._apply_round has them.
-	static func of(battle: Battle, pending: PendingRound, number: int, tolls: Dictionary, gone: Array[Leaver]) -> Round:
+	## The round `pending` of `battle` as it was fought: `tolls` as BattleRounds._apply_round has them, copied.
+	static func of(battle: Battle, pending: PendingRound, number: int, tolls: Dictionary[String, UnitToll], gone: Array[Leaver]) -> Round:
 		var news := Round.new(ROUND, battle.id, Field.of(battle))
 		news.field.att.assign(pending.att)
 		news.field.def.assign(pending.def)
 		news.round = number
 		news.tier = pending.tier.tier
 		for code: String in tolls:
-			news.results[code] = Toll.new()
-			news.results[code].read(tolls[code])
+			news.results[code] = tolls[code].clone()
 		news.left = copies(gone)
 		news.drawn = Drawn.of(pending)
 		return news
@@ -335,7 +324,7 @@ class Over:
 class Pursuit:
 	extends BattleNews
 	var day := 0
-	var results: Dictionary[String, Toll] = {}   ## by unit
+	var results: Dictionary[String, UnitToll] = {}   ## by unit
 	var strikes: Array = []   ## {by, on}: who struck whom
 
 

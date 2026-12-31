@@ -48,7 +48,7 @@ class View:
 	extends RefCounted
 	var reach_m := 0
 	var points: Array = []
-	var fans: Array = []
+	var fans: Array[Sector] = []
 
 	static func of(repo: DataRepository, state: GameState) -> View:
 		var out := View.new()
@@ -60,7 +60,7 @@ class View:
 	## Whether the crown sees the place `at`, whole metres.
 	func sees(at: Vector2i) -> bool:
 		return points.any(func(from: Vector2i) -> bool: return MapCoords.within_m(at, from, reach_m)) \
-			or fans.any(func(fan: Dictionary) -> bool: return Sight.in_sector(at, fan))
+			or fans.any(func(fan: Sector) -> bool: return Sight.in_sector(at, fan))
 
 
 ## What the crown last knew of the enemy's men, by SightData.sightings' keys: a table of its own, the records to be read.
@@ -172,11 +172,38 @@ static func scout_shape(repo: DataRepository, state: GameState, unit: String) ->
 	return out
 
 
-## The sectors the crown's marching units sweep now, in code order: {code, at
-## (whole metres), heading (a unit vector, ArmyRoute.heading_of), r_m, arc_deg}.
+## A unit of the crown's and where it stands, whole metres.
+class Post:
+	var code := ""
+	var at := Vector2i.ZERO
+
+	func _init(p_code: String, p_at: Vector2i) -> void:
+		code = p_code
+		at = p_at
+
+
+## What a marching unit sweeps: `r_m` far, half of `arc_deg` either side of its `heading`.
+class Sector:
+	extends Post
+	var heading := Vector2.ZERO  ## a unit vector (ArmyRoute.heading_of)
+	var r_m := 0
+	var arc_deg := 0
+
+
+## A foe that `unit` of the crown's has met or seen.
+class Met:
+	var foe := ""
+	var unit := ""
+
+	func _init(p_foe: String, p_unit: String) -> void:
+		foe = p_foe
+		unit = p_unit
+
+
+## The sectors the crown's marching units sweep now, in code order.
 ## A column with no heading (it stands on its end) sweeps none.
-static func sectors(repo: DataRepository, state: GameState) -> Array:
-	var out: Array = []
+static func sectors(repo: DataRepository, state: GameState) -> Array[Sector]:
+	var out: Array[Sector] = []
 	if state == null:
 		return out
 	var codes: Array = state.force.regiments.keys()
@@ -190,30 +217,33 @@ static func sectors(repo: DataRepository, state: GameState) -> Array:
 		if heading == Vector2.ZERO:
 			continue
 		var e: Regiment = state.force.regiments[unit]
-		out.append({"code": unit, "at": e.at(), "heading": heading,
-			"r_m": shape.r_m, "arc_deg": shape.arc_deg})
+		var fan := Sector.new(unit, e.at())
+		fan.heading = heading
+		fan.r_m = shape.r_m
+		fan.arc_deg = shape.arc_deg
+		out.append(fan)
 	return out
 
 
 ## Whether `p` (whole metres) lies in the sector `fan` (one of `sectors`): within
 ## its radius and within half its arc either side of its heading, both
 ## inclusive; the apex itself is in it.
-static func in_sector(p: Vector2i, fan: Dictionary) -> bool:
-	var d: Vector2i = p - (fan["at"] as Vector2i)
-	var r := int(fan["r_m"])
+static func in_sector(p: Vector2i, fan: Sector) -> bool:
+	var d: Vector2i = p - fan.at
+	var r := fan.r_m
 	var d2 := d.x * d.x + d.y * d.y
 	if d2 > r * r:
 		return false
 	if d2 == 0:
 		return true
 	var way := Vector2(d).normalized()
-	var half := deg_to_rad(float(fan["arc_deg"]) / 2.0)
-	return way.dot(fan["heading"] as Vector2) >= cos(half) - 1.0e-9
+	var half := deg_to_rad(fan.arc_deg / 2.0)
+	return way.dot(fan.heading) >= cos(half) - 1.0e-9
 
 
-## The crown's land units with men under arms: [{code, at}] in code order.
-static func crown_units(repo: DataRepository, state: GameState) -> Array:
-	var out: Array = []
+## The crown's land units with men under arms, in code order.
+static func crown_units(repo: DataRepository, state: GameState) -> Array[Post]:
+	var out: Array[Post] = []
 	var realm := repo.resolve_realm("player_realm")
 	var codes: Array = state.force.regiments.keys()
 	codes.sort()
@@ -225,7 +255,7 @@ static func crown_units(repo: DataRepository, state: GameState) -> Array:
 		if men_of(repo, state, unit) <= 0:
 			continue
 		var e: Regiment = state.force.regiments[unit]
-		out.append({"code": unit, "at": e.at()})
+		out.append(Post.new(unit, e.at()))
 	return out
 
 
@@ -238,10 +268,10 @@ static func __contacts(repo: DataRepository, state: GameState) -> Dictionary:
 	var mine := crown_units(repo, state)
 	for unit: String in _living_foes(repo, state):
 		var at := state.force.foes[unit].at()
-		for u: Dictionary in mine:
-			var d: Vector2i = at - (u["at"] as Vector2i)
+		for u in mine:
+			var d: Vector2i = at - u.at
 			if d.x * d.x + d.y * d.y <= reach * reach:
-				out[unit] = String(u["code"])
+				out[unit] = u.code
 				break
 	return out
 
@@ -255,9 +285,9 @@ static func _scouted(repo: DataRepository, state: GameState, in_contact: Diction
 		if in_contact.has(unit):
 			continue
 		var at := state.force.foes[unit].at()
-		for fan: Dictionary in fans:
+		for fan in fans:
 			if in_sector(at, fan):
-				out[unit] = String(fan["code"])
+				out[unit] = fan.code
 				break
 	return out
 
@@ -284,25 +314,25 @@ static func scout_day(repo: DataRepository, state: GameState) -> void:
 			state.sight.forget_scouted(unit)
 	var touching := __contacts(repo, state)
 	var sighted := _scouted(repo, state, touching)
-	var contact_rows: Array = []
-	var scout_rows: Array = []
+	var contacts: Array[Met] = []
+	var scouted: Array[Met] = []
 	for unit: String in foes:
 		if touching.has(unit):
 			var seen_on := state.sight.scouted(unit)
 			if Battle.of(state, unit) != null:
 				pass   # the battle's own letters tell of it
 			elif ScoutedOn._is_long_ago(seen_on.contact, today, gap):
-				contact_rows.append({"foe": unit, "unit": String(touching[unit])})
+				contacts.append(Met.new(unit, String(touching[unit])))
 			seen_on._touched(today)      # kept fresh while it lasts: one letter an episode
 		elif sighted.has(unit):
 			var seen_on := state.sight.scouted(unit)
 			if ScoutedOn._is_long_ago(seen_on.scout, today, gap):
-				scout_rows.append({"foe": unit, "unit": String(sighted[unit])})
+				scouted.append(Met.new(unit, String(sighted[unit])))
 			seen_on._sighted(today)
-	if not contact_rows.is_empty():
-		MissiveLog.add(repo, state, SightLetters._contact_report(repo, state, contact_rows))
-	if not scout_rows.is_empty():
-		MissiveLog.add(repo, state, SightLetters._scout_report(repo, state, scout_rows))
+	if not contacts.is_empty():
+		MissiveLog.add(repo, state, SightLetters._contact_report(repo, state, contacts))
+	if not scouted.is_empty():
+		MissiveLog.add(repo, state, SightLetters._scout_report(repo, state, scouted))
 
 
 ## "About how many": the middle of SpySystem._estimate's span for `v` at

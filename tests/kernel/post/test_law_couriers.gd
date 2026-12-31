@@ -84,14 +84,14 @@ func test_a_province_law_sends_one_courier_to_each_held_province() -> void:
 
 
 func test_a_province_courier_ends_at_its_capital() -> void:
-	for r: Dictionary in LawDecrees._recipients(repo, s, "tax_rate"):
-		var code := String(r["scope_key"]).trim_prefix("province:")
+	for r in LawDecrees._recipients(repo, s, "tax_rate"):
+		var code := r.scope_key.trim_prefix("province:")
 		var row := repo.provinces[code]
 		var cap := row.capital_burg
 		var want := repo.burgs[cap].at if repo.burgs.has(cap) \
 			else row.at
-		assert_eq(r["to_px"], want, code)
-		assert_eq(String(r["kind"]), "province")
+		assert_eq(r.to_px, want, code)
+		assert_eq(r.kind(), "province")
 
 
 func test_a_camp_law_sends_one_per_camp_and_one_per_field_unit() -> void:
@@ -109,7 +109,7 @@ func test_a_camp_law_sends_one_per_camp_and_one_per_field_unit() -> void:
 	assert_false(towns.is_empty(), "the realm has camps")
 	var recips := LawDecrees._recipients(repo, s, "plunder")
 	assert_eq(recips.size(), towns.size() + field.size())
-	var keys: Array = recips.map(func(r: Dictionary) -> String: return r["scope_key"])
+	var keys: Array = recips.map(func(r: LawDecrees.Recipient) -> String: return r.scope_key)
 	var sorted_keys := keys.duplicate()
 	sorted_keys.sort()
 	assert_eq(keys, sorted_keys, "recipients come sorted by scope key")
@@ -299,8 +299,8 @@ func test_the_delivery_counts_each_kind_of_place_apart() -> void:
 	assert_ne(marcher, "")
 	var towns := 0
 	var field := 0
-	for r: Dictionary in LawDecrees._recipients(repo, s, "plunder"):
-		if String(r["kind"]) == "town":
+	for r in LawDecrees._recipients(repo, s, "plunder"):
+		if r.scope_key.begins_with(LawsHeld.TOWN_PREFIX):
 			towns += 1
 		else:
 			field += 1

@@ -16,7 +16,7 @@ func __made() -> Array:
 
 
 func __orders(suggestions: Array) -> Array:
-	return suggestions.map(func(s: Dictionary) -> Dictionary: return (s["request"] as ActionRequest).to_dict())
+	return suggestions.map(func(s: Suggestion) -> Dictionary: return s.request.to_dict())
 
 
 ## The suggestions standing in the court's column.
@@ -25,7 +25,7 @@ func __shown(root: GameRoot) -> Array:
 	var standing := court.suggestions_box.get_children().filter(func(row: Node) -> bool:
 		return not row.is_queued_for_deletion()).map(func(row: Node) -> Node: return row.get_child(0))
 	assert_eq(standing, court.suggestion_buttons(), "only this month's stand in the column")
-	return __orders(standing.map(func(b: Node) -> Dictionary: return (b as OfferButton).offer))
+	return __orders(standing.map(func(b: Node) -> Suggestion: return (b as OfferButton).offer))
 
 
 ## Presses the talk's own buttons until the court is back: a page's or an event's
@@ -140,7 +140,7 @@ func test_a_siege_ordered_stands_as_taken() -> void:
 	var court := root.current_screen as CourtScreen
 	court.enter_court(report)
 	var siege: Button = court.suggestion_buttons()[0]
-	assert_eq(((siege as OfferButton).offer["request"] as ActionRequest).action_code, "ARMY_TASK")
+	assert_eq(((siege as OfferButton).offer.request as ActionRequest).action_code, "ARMY_TASK")
 	siege.pressed.emit()
 	await wait_process_frames(2)
 	assert_true(court.suggestion_buttons()[0].disabled, "taken")

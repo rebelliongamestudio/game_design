@@ -139,9 +139,9 @@ static func __leaving(repo: DataRepository, state: GameState, code: String) -> A
 			or Forage.land_kind(repo, state, ArmyTerrain.province_of(repo, state, reg)) != Forage.HOME:
 		return out
 	# only what its sentence says, so that regiments of which the same is said are told of together (`facts`)
-	var figures := {"morale": {"morale": state.force.regiments[code].morale}, "unpaid": {"months": state.force.regiments[code].house_service.owed_months}}
+	var words := {"morale": {"morale": state.force.regiments[code].morale}, "unpaid": {"months": state.force.regiments[code].house_service.owed_months}}
 	for reason in Desertion.reasons(repo, state, code, SupplyLines.feeds(state, code)):
-		out.append(Msg.make("letter.now.leaving_" + reason, figures.get(reason, {})))
+		out.append(Msg.make("letter.now.leaving_" + reason, words.get(reason, {})))
 	return out
 
 

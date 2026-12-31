@@ -1300,9 +1300,9 @@ func _play_minister(minister: ConversationBeats.OfMinister) -> void:
 	else:
 		_say(minister.speaker, minister.text)
 		__explain(minister.speaker)
-	for sug: Dictionary in minister.suggestions:
+	for sug: Suggestion in minister.suggestions:
 		var label: Variant = TemplateVoicer.line(session.kernel.data,
-			"reply_" + String(sug["pitch_key"]), [], session.kernel.time.tick())
+			"reply_" + sug.pitch_key, [], session.kernel.time.tick())
 		var line := _add_reply(label, _on_quick_reply.bind(sug), _option_cost(sug),
 			_costs_their_goodwill(sug))
 		line.set_meta("offer", sug)
@@ -1319,12 +1319,12 @@ func __explain(only := "") -> void:
 ## read before it is taken. The trade-off is the pitch's own words; what each purse
 ## pays is the kernel's (its query `order_cost`: the whole price, fees and all). Each is
 ## a message; [] for an option that costs nothing.
-func _option_cost(sug: Dictionary) -> Array:
+func _option_cost(sug: Suggestion) -> Array:
 	var lines: Array = []
-	var tradeoff: Variant = sug.get("tradeoff", "")
+	var tradeoff: Variant = sug.tradeoff
 	if not Msg.is_blank(tradeoff):
 		lines.append(tradeoff)
-	lines.append_array(CourtWords.paid(session.kernel.query(&"order_cost", [sug["request"]])))
+	lines.append_array(CourtWords.paid(session.kernel.query(&"order_cost", [sug.request])))
 	return lines
 
 ## The purses as the event's costs were last worked out (_refresh_event_costs).
@@ -1366,9 +1366,9 @@ func _choice_cost(cost: EventSystem.Cost) -> Array:
 
 ## Whether the option's cost row takes the opinion of the one who proposes it
 ## (their seat's opinion op): that cost line is written in rubric.
-func _costs_their_goodwill(sug: Dictionary) -> bool:
-	var request = sug.get("request")
-	return request != null and String(sug.get("seat", "")) in \
+func _costs_their_goodwill(sug: Suggestion) -> bool:
+	var request = sug.request
+	return request != null and sug.seat in \
 		OrderCost.opinion_seats_of(session.kernel.data, String(request.action_code))
 
 ## The answers go. They leave the sheet at once, before they are freed: the next page's take
@@ -1462,19 +1462,19 @@ func _reveal_replies_staggered() -> void:
 			i += 1
 
 
-func _on_quick_reply(sug: Dictionary) -> void:
+func _on_quick_reply(sug: Suggestion) -> void:
 	var since := _opinion_mark()
-	var outcome: OrderOutcome = await session.ask(&"try_execute", [sug["request"]])
+	var outcome: OrderOutcome = await session.ask(&"try_execute", [sug.request])
 	if not outcome.ok:
 		_say("herald", outcome.error)
 		__drop_stale_offers()
 		return
-	session.note_advice_taken(sug["request"])
+	session.note_advice_taken(sug.request)
 	for child in _replies_box.get_children():
 		child.queue_free()
 	await _react(since)
 	_say("herald", [TemplateVoicer.line(session.kernel.data,
-		"outcome_" + String(sug["request"].action_code), [], session.kernel.time.tick())] \
+		"outcome_" + String(sug.request.action_code), [], session.kernel.time.tick())] \
 		+ outcome.reasons_under("promise"))
 	__explain()
 

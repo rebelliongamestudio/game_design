@@ -113,7 +113,10 @@ class Quote:
 	var final_composition := People.new() ## the regiment once they have joined
 	var build_days := 0
 	var earliest_completion_day := 0
-	var quality := {}                     ## MilitaryQuality's row of the regiment once they have joined
+	## The regiment once they have joined (MilitaryQuality.Reading).
+	var monthly_wages := 0
+	var power_permille := 0
+	var discipline_permille := 0
 	var food_per_month := 0
 	var available_population := 0         ## who could be called up where they come from
 	@export_group(UNLESS_AT_REST)

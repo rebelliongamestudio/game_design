@@ -158,22 +158,36 @@ static func magnitude(repo: DataRepository, n: int) -> Dictionary:
 	return Msg.make("intel.magnitude.many")
 
 
+## What the crown has of one fact, and where from.
+class Reading:
+	var text: Variant = ""    ## a message, or a figure's text
+	var source: Variant = ""  ## where it comes from, a message
+	var day := 0              ## of what day it is
+	var column := ""          ## how far it can be trusted (Missive.column); "" for what everybody knows
+
+	func _init(p_text: Variant, p_source: Variant, p_day: int, p_column := "") -> void:
+		text = p_text
+		source = p_source
+		day = p_day
+		column = p_column
+
+
 ## What may be shown of one fact about a thing on the map.
 static func fact(repo: DataRepository, state: GameState, about: MapTarget, key: String,
-		exact: Variant) -> Dictionary:
+		exact: Variant) -> Reading:
 	var lvl := level(repo, state, about)
 	var today := state.absolute_day() if state != null else 0
 	if lvl == "full":
-		return {"text": __show(repo, key, exact), "source": Msg.make("intel.source.own_records"), "day": today, "column": "truth"}
+		return Reading.new(__show(repo, key, exact), Msg.make("intel.source.own_records"), today, "truth")
 	# an enemy is an enemy to the whole country, whatever a spy wrote of his realm before
-	var m := estimate(repo, state, about, key) if key != "stance" or str(exact) != ENEMY else {}
-	if not m.is_empty():
+	var m := estimate(repo, state, about, key) if key != "stance" or str(exact) != ENEMY else null
+	if m != null:
 		return m
 	if key in ["holder", "stance", "wealth"]:
-		return {"text": __show(repo, key, exact), "source": Msg.make("intel.source.common_knowledge"), "day": today, "column": ""}
+		return Reading.new(__show(repo, key, exact), Msg.make("intel.source.common_knowledge"), today)
 	if lvl == "general" and exact is int:
-		return {"text": magnitude(repo, int(exact)), "source": Msg.make("intel.source.common_knowledge"), "day": today, "column": ""}
-	return {"text": "—", "source": "", "day": today, "column": ""}
+		return Reading.new(magnitude(repo, int(exact)), Msg.make("intel.source.common_knowledge"), today)
+	return Reading.new("—", "", today)
 
 
 static func __show(repo: DataRepository, key: String, v: Variant) -> Variant:
@@ -185,17 +199,16 @@ static func __show(repo: DataRepository, key: String, v: Variant) -> Variant:
 
 
 ## The newest report carrying `key` about `about` (see `_latest`'s own
-## matching rules), rendered as `fact()` would: {text, source, day, column},
-## or {} when no report answers. Public — a caller that already knows its
+## matching rules), rendered as `fact()` would,
+## or null when no report answers. Public — a caller that already knows its
 ## subject is not `full` (a table row, say) can ask for a report's estimate
 ## directly rather than reaching into `_latest` itself.
-static func estimate(repo: DataRepository, state: GameState, about: MapTarget, key: String) -> Dictionary:
+static func estimate(repo: DataRepository, state: GameState, about: MapTarget, key: String) -> Reading:
 	var found := __latest(repo, state, about, key)
 	if found == null:
-		return {}
+		return null
 	var letter := found.letter
-	return {"text": found.fact.told(), "source": Msg.make(String(REPORT_WORDS.get(letter.kind, "intel.source.letter"))), "day": letter.day,
-		"column": letter.column}
+	return Reading.new(found.fact.told(), Msg.make(String(REPORT_WORDS.get(letter.kind, "intel.source.letter"))), letter.day, letter.column)
 
 
 ## The newest letter carrying `key` about this subject:
