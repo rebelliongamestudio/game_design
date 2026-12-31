@@ -353,7 +353,7 @@ func test_a_market_town_names_its_market_and_food_price() -> void:
 	var m: Dictionary = WarEconomy.markets(repo)[0]
 	var r := WarGround.reading(repo, state, m["at"], "")
 	var label := repo.burgs[String(m["burg"])].label
-	var price := String.num(float(WarEconomy.food_price_permille(repo, String(m["id"]))) / 1000.0, 2)
+	var price := String.num(float(WarEconomy.food_price_permille(repo, state, String(m["id"]))) / 1000.0, 2)
 	assert_true(_texts(r).any(func(t: String) -> bool: return t.begins_with("Market of %s (" % label) and t.ends_with("— food at ×%s" % price)))
 
 

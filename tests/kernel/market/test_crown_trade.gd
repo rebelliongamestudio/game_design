@@ -443,3 +443,28 @@ func test_the_ledgers_quote_is_what_the_treasury_then_pays() -> void:
 		var before := int(state.realm.treasury)
 		assert_true(sys.execute(ActionRequest.make(row.action_code, row.params_on(node)), state).ok)
 		assert_eq(before - int(state.realm.treasury), total, str(row.params_on(node)))
+
+
+## A house's stock is bought at its worth and supply_buy_markup_permille on top, both at the posted price of strategic
+## goods in the town's province; where the province has no market, at the base price.
+func test_the_army_pays_the_provinces_price() -> void:
+	HouseContract.ensure(repo, state)
+	var town := TownStores.depot(repo, state)
+	var province := state.land.province_of_town(town)
+	var at_base := int(repo.bal("army_supply_gold_permille")) * (1000 + int(repo.bal("supply_buy_markup_permille"))) / 1000
+	for case: Array in [[1000, at_base], [2000, at_base * 2], [650, at_base * 650 / 1000], [0, at_base]]:
+		var at := state.copy()
+		if case[0] == 0:
+			at.market.close(province)
+		else:
+			__shelf(province, "strategic", at).price = case[0]
+		at.land.stock_to_fill(town).put("crown", 0)
+		at.land.stock_to_fill(town).put("lord", 0)
+		at.land.stock_to_fill(town).put("house", 1000)
+		var markets := at.market.fingerprints()
+		var line := SupplyLine.new()
+		var treasury := int(at.realm.treasury)
+		var drawn := SupplyLines._draw_from_town(repo, at, town, 1000, line)
+		assert_eq(int(drawn["house"]), 1000, "price %d" % case[0])
+		assert_eq(treasury - int(at.realm.treasury), 1000 * case[1] / 1000, "price %d" % case[0])
+		assert_eq(at.market.fingerprints(), markets, "the goods lie in the house's own store")

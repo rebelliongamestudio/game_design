@@ -2234,7 +2234,7 @@ msgid "card.spy.days"
 msgstr "在途中，约{days_as_days}后到达"
 
 msgid "card.store.buys_at"
-msgstr "高于市价 {pct}%"
+msgstr "比本省市价高 {pct}%"
 
 msgid "card.store.crown"
 msgstr "王室所有"

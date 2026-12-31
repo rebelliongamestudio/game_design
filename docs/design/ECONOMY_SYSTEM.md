@@ -480,7 +480,7 @@ His own gold he may give to the treasury (§8, "The king's own gold").
 
 ### What the army buys from the houses
 
-A town that feeds a regiment gives the crown's goods first, then the king's own, then the houses' own. These are bought at their worth and `supply_buy_markup_permille` (`data/army/balance.csv`) on top, as far as the treasury goes. The gold enters the purse of the house that controls the town's province.
+A town that feeds a regiment gives the crown's goods first, then the king's own, then the houses' own. These are bought at their worth at the posted price of strategic goods in the town's province (§13), at the base price where it has no market, and `supply_buy_markup_permille` (`data/army/balance.csv`) on top, as far as the treasury goes. No market's stock moves: these goods lie in the house's own store. The gold enters the purse of the house that controls the town's province.
 
 ## 11. Trade routes and tolls
 

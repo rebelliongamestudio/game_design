@@ -68,7 +68,7 @@ static func reading(repo: DataRepository, state: GameState, at: Vector2, code: S
 	if market != "":
 		out["market"] = {"id": market, "label": repo.burgs[town].label,
 			"holder": MarketSystem.kingdom_of_party(repo, state, "market", market) if state != null else "",
-			"food_permille": WarEconomy.food_price_permille(repo, market)}
+			"food_permille": WarEconomy.food_price_permille(repo, state, market)}
 	if code != "":
 		out["regiment"] = _for_regiment(repo, state, at, code, out)
 	return out

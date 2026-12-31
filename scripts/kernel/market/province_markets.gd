@@ -64,6 +64,13 @@ static func _tariff_over_opening(repo: DataRepository, state: GameState, code: S
 	return int(stands) - int(WorldLedger.opening_rates(repo)["tariff_rate"])
 
 
+## The posted price of `pool` in the province `code`, per mille of the base price; the base price where the province
+## has no market.
+static func posted_price(state: GameState, code: String, pool: String) -> int:
+	var market: ProvinceMarket = state.market.provinces.get(code)
+	return ProvinceMarket.BASE_PRICE if market == null else market.shelf(pool).price
+
+
 ## What the price of `pool` on the market `code` is made of, as [the prices times their weights, the weights]: the
 ## price, per mille of the base, is the one over the other. A province's own market alone; for "" the mean of the
 ## realm's by their needs. Both 0 where there is no market, or nobody to need the goods.

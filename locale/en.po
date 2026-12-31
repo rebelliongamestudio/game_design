@@ -2452,7 +2452,7 @@ msgid "card.spy.days"
 msgstr "on the road, there in about {days_as_days}"
 
 msgid "card.store.buys_at"
-msgstr "{pct}% over the market"
+msgstr "{pct}% over the province's price"
 
 msgid "card.store.crown"
 msgstr "the crown's"
