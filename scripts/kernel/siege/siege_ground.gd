@@ -140,3 +140,16 @@ static func stationed(repo: DataRepository, state: GameState, id: String) -> Arr
 		if state.force.regiments.has(c) and ArmySystem.fit_count(repo, state, c) > 0 and deployed_at(repo, state, c, town):
 			out.append(c)
 	return out
+
+
+## The unit whose commander leads the siege, whom its orders reach: of those stationed at the town the
+## one with the most fit men, ties in code order. "" for no siege.
+static func commander(repo: DataRepository, state: GameState, town: String) -> String:
+	var lead := ""
+	var most := 0
+	for code: String in stationed(repo, state, Siege.of_town(state, town)):
+		var men := ArmySystem.fit_count(repo, state, code)
+		if men > most:
+			lead = code
+			most = men
+	return lead

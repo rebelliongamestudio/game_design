@@ -23,7 +23,7 @@ func _init() -> void:
 			ticks = int(args[i + 1])
 	var repo := DataRepository.load_all("res://data")
 	if repo == null or (repo.map_id != map and not MapPackLoader.load_map(repo, map)):
-		push_error("chapter0_numbers: cannot load pack %s: %s" % [map, DataRepository.last_error])
+		push_error("chapter0_numbers: cannot load pack %s: %s" % [map, DataCsv.last_error])
 		quit(1)
 		return
 	var state := CampaignFactory.new_campaign(repo, 44)

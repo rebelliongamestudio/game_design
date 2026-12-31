@@ -121,7 +121,7 @@ func _init(repo: DataRepository = null) -> void:
 	add_child(__voice)
 	if repo == null:
 		repo = DataRepository.load_all("res://data")
-	assert(repo != null, "data load failed: " + DataRepository.last_error)
+	assert(repo != null, "data load failed: " + DataCsv.last_error)
 	kernel = Kernel.new(repo)
 
 

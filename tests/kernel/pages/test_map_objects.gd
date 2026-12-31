@@ -10,7 +10,7 @@ var real: DataRepository
 
 func before_all() -> void:
 	real = SuiteData.repo()
-	assert_not_null(real, DataRepository.last_error)
+	assert_not_null(real, DataCsv.last_error)
 
 ## A 4x4 world: state 6 / province 72 / biome 6 on the left half, water right.
 ## Capital "cap" at (0.5, 0.5), village "vil" at (1.5, 2.5) with 300 people,

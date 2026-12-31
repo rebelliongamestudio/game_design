@@ -30,7 +30,7 @@ func before_each() -> void:
 			s.force.foes.erase(c)
 	for h: String in s.force.hosts.keys():
 		if h != host:
-			EnemyAi.dismiss(s, h)
+			EnemyRoll.dismiss(s, h)
 	Play.place(repo, s, guard, at, ArmySystem.ORDER_GARRISON)
 	Play.place(repo, s, first, at + Vector2i(3000, 0), ArmySystem.ORDER_STANDBY)
 	Play.place(repo, s, late, at + Vector2i(46000, 0), ArmySystem.ORDER_STANDBY)

@@ -70,7 +70,7 @@ func _process(_delta: float) -> bool:
 func _initialize() -> void:
 	__repo = DataRepository.load_all("res://data")
 	if __repo == null:
-		push_error("siege_trial: %s" % DataRepository.last_error)
+		push_error("siege_trial: %s" % DataCsv.last_error)
 		return
 	var plans := __arg("--plans", ",".join(PLANS.keys())).split(",", false)
 	var learned := __arg("--learned", "")
@@ -519,7 +519,7 @@ func __who_cuts(cut: Dictionary) -> String:
 	var least := INF
 	for code: String in ArmySystem.roster(__repo, state):
 		var far := Units.position_of(__repo, state, Units.row(__repo, code, state)).distance_to(cut["at"])
-		if far < least and ArmySystem.realm_of(__repo, code, state) != player:
+		if far < least and Units.realm_of(__repo, code, state) != player:
 			least = far
 			best = code
 	__cutter = best

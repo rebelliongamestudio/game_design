@@ -123,7 +123,7 @@ func _foe_in(province: String) -> void:
 
 func test_a_host_across_the_border_drops_standing_to_minus_100_and_locks_it() -> void:
 	_foe_in(String(MapManors.controlled_provinces(data, s)[0]))
-	var kingdom := ArmySystem.realm_of(data, String(s.force.foes.keys()[0]), s)
+	var kingdom := Units.realm_of(data, String(s.force.foes.keys()[0]), s)
 	ForeignCourts.step_day(data, s, SiegeGround.besieged_by_the_crown(data, s))
 	assert_eq(ForeignCourts.standing(s, kingdom), -100)
 	assert_eq(ForeignCourts.band(s, kingdom), "Enemy")

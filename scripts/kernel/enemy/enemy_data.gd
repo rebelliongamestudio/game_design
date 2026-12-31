@@ -11,12 +11,12 @@ func mind_of(code: String) -> HostMind:
 	return minds.get(code)
 
 
-## `mind`, for the host that is new under `code` (EnemyAi.raise).
+## `mind`, for the host that is new under `code` (EnemyRoll.raise).
 func add_mind(code: String, mind: HostMind) -> void:
 	_put(minds, code, mind)
 
 
-## The host `code` is no more, and its mind with it (EnemyAi.dismiss).
+## The host `code` is no more, and its mind with it (EnemyRoll.dismiss).
 func drop_mind(code: String) -> void:
 	_drop(minds, code)
 

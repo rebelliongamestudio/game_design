@@ -183,7 +183,7 @@ func test_what_a_scan_reads_of_all_makes_it_look_again() -> void:
 		"a province": func() -> void: state.land.move_province(f.repo.provinces.keys()[0], ""),
 		"a manor": func() -> void: state.land.join([f.repo.manors.keys()[0]], f.repo.provinces.keys()[-1]),
 		"a host's aim": func() -> void:
-			EnemyAi.raise(state, "host", EnemyHost.new())
+			EnemyRoll.raise(state, "host", EnemyHost.new())
 			state.force.hosts["host"].target_id = "nowhere",
 		"the reach of a contact": func() -> void: f.repo.balance["battle_contact_km"] += 1.0,
 	}

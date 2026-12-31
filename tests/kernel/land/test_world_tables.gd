@@ -8,7 +8,7 @@ var repo: DataRepository
 
 func before_all() -> void:
 	repo = SuiteData.repo()
-	assert_not_null(repo, DataRepository.last_error)
+	assert_not_null(repo, DataCsv.last_error)
 
 func _player() -> String:
 	return repo.resolve_realm("player_realm")

@@ -33,7 +33,7 @@ func of_the_screens() -> bool:
 	return not of_a_pack() and DataCsv.is_of_the_screens("res://data", table)
 
 
-## The manifest's rows; none, with DataRepository.last_error, when it cannot be read.
+## The manifest's rows; none, with DataCsv.last_error, when it cannot be read.
 static func all(dir: String) -> Array[MirroredTable]:
 	var out: Array[MirroredTable] = []
 	if not DataCsv.read_lines(DataCsv.table_path(dir, "words"), func(line: CsvLine) -> void: out.append(MirroredTable.of(line))):
@@ -50,12 +50,12 @@ func rows_in(holder: Object) -> Variant:
 ## Gives each of its rows in `holder`, a WordedRow, its line's key: the prefix, then each key column's
 ## value in lower case ("any" when empty); `#` is the row's count among the rows before it with the same
 ## values. A cell is that key + "." + column (WordedRow.said). tools/words/data_words.py writes the same
-## keys into locale/en.po. False with DataRepository.last_error when `holder` has no such rows or a row
+## keys into locale/en.po. False with DataCsv.last_error when `holder` has no such rows or a row
 ## no such column.
 func key_rows(holder: Object) -> bool:
 	var rows: Variant = rows_in(holder)
 	if not (rows is Array):
-		DataRepository.last_error = "words.csv: %s is not a member holding rows" % field
+		DataCsv.last_error = "words.csv: %s is not a member holding rows" % field
 		return false
 	var seen := {}
 	for row: WordedRow in rows:
@@ -66,7 +66,7 @@ func key_rows(holder: Object) -> bool:
 				parts.append(str(int(seen.get(so_far, 0))))
 				seen[so_far] = int(seen.get(so_far, 0)) + 1
 			elif not col in row:
-				DataRepository.last_error = "words.csv: %s has no column %s" % [table, col]
+				DataCsv.last_error = "words.csv: %s has no column %s" % [table, col]
 				return false
 			else:
 				parts.append(__part(str(row.get(col))))

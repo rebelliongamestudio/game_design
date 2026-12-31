@@ -95,7 +95,7 @@ each column is in, and answers what its readers would work out from it (`Burg.wo
 
 - Each getter of `CsvLine` converts and checks one cell. A missing column or a wrong cell
   ends the loading: the line keeps the file, the row and the column in its own `error`, and
-  `DataCsv.read_lines` hands it on to `DataRepository.last_error`.
+  `DataCsv.read_lines` hands it on to `DataCsv.last_error`.
 - The object is made once and never written again. It is not a `StateRecord`: it has no
   `edit_of` and no saved form, and a thread may read it. What changes in play is the state's
   (`Land`, `WorldLedger`).
@@ -130,7 +130,7 @@ The state holds only what differs from the map pack, plus a log for each kind of
 
 `to_dict()` is the save (invariant 7): one JSON file, every table in the order its
 keys were added, floats as `"f"` + 16 hex digits, whole numbers as `"i5"`. A text that would be read back as one of
-these has `=` before it (`GameState.WORDS_MARK`), so the words a player types are safe in any field that is encoded.
+these has `=` before it (`SavedValues.WORDS_MARK`), so the words a player types are safe in any field that is encoded.
 
 **A save is read only by the version that wrote it.** `SaveLoad.load_game` refuses one of any other `SAVE_VERSION`
 (`game_state.gd`); of an older one the title says that it is too old. Whoever changes what a save holds (a field more, fewer,
@@ -157,7 +157,7 @@ a clone (`StateRecord`, section 4). Unsaved caches start empty, the `StateCache`
 A subject keeps its data in one object on the state, of a class that extends `SubjectData`
 (`state.sight` is a `SightData`); its class stands in the subject's folder, and `GameState.subjects()` lists them. The field
 has the folder's name, but for `regiments`: what the regiments' days leave is `state.army`, and the regiments themselves are `state.force.regiments` and `foes`; and for `council`:
-what the council keeps is `state.court`, and who holds which seat is `state.people.council`. The land keeps two: `state.land` (`Land`) is who has which place, `state.country` (`CountryData`) what holds there, the laws, the hazards, what is learned. What the kernel keeps of a host at war with the crown is in two: `state.force.hosts` (`EnemyHost`) is what battles, sieges and the king's scouts may find of it, `state.enemy.minds` (`HostMind`) what it thinks and remembers. `EnemyAi.raise` and `EnemyAi.dismiss` make and drop both. The armed men of every realm are `state.force` too: the units (`army_roster`), who serves in them (`military_rosters`, `military_cohorts`), the receipts of what was done to them, and the prisoners. The fields that are not yet with a subject stand in `GameState`
+what the council keeps is `state.court`, and who holds which seat is `state.people.council`. The land keeps two: `state.land` (`Land`) is who has which place, `state.country` (`CountryData`) what holds there, the laws, the hazards, what is learned. What the kernel keeps of a host at war with the crown is in two: `state.force.hosts` (`EnemyHost`) is what battles, sieges and the king's scouts may find of it, `state.enemy.minds` (`HostMind`) what it thinks and remembers. `EnemyRoll.raise` and `EnemyRoll.dismiss` make and drop both. The armed men of every realm are `state.force` too: the units (`army_roster`), who serves in them (`military_rosters`, `military_cohorts`), the receipts of what was done to them, and the prisoners. The fields that are not yet with a subject stand in `GameState`
 itself, and what follows is not for them.
 
 - **The class declares its fields and no more**, as a record does (section 4). The save, the copy, the
@@ -552,7 +552,7 @@ A new order is written so: every order that is carried out has its class (`test_
 - **Order.** A loop whose order decides an outcome sorts its keys (`codes.sort()`) or
   relies on dictionary insertion order, which the save keeps.
 - **Whole numbers.** Positions are whole metres; gold is whole and rounded once, at the
-  manor (invariant 11); personnel are whole people. `GameState.whole()` normalises
+  manor (invariant 11); personnel are whole people. `SavedValues.whole()` normalises
   loaded numbers.
 - **No outside input.** No wall-clock, no frame time, no camera, no `day_progress`.
 - **The check.** `SaveLoad.state_hash(state)`: two runs from the same save and inputs

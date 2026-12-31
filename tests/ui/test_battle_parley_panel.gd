@@ -556,7 +556,7 @@ func _with_envoys(role: String, takes: bool) -> void:
 	session.fixture(func(s: GameState) -> void:
 		for code: String in s.force.foes:
 			Regiment.edit_of(s, code).host = host
-		EnemyAi.raise(s, host, EnemyHost.from_dict({"mode": EnemyHost.MODE_ADVANCE, "target_kind": "", "target_id": "", "think_day": 0, "plunder": 0})))
+		EnemyRoll.raise(s, host, EnemyHost.from_dict({"mode": EnemyHost.MODE_ADVANCE, "target_kind": "", "target_id": "", "think_day": 0, "plunder": 0})))
 
 
 ## Presses the envoys' answer `choice` and waits for the talk's result; the "Go on" button.

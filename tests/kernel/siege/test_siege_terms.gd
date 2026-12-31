@@ -114,7 +114,7 @@ func test_the_order_is_refused_with_its_reason() -> void:
 	var most := SiegeTerms.most_gold(repo, state, town)
 	assert_gt(most, 0)
 	assert_eq(siege.give(_request({"gold": most + 1})), Msg.make("order.refused.siege_terms_gold", {"gold": most}))
-	var lead := SiegeOrders.commander(repo, state, town)
+	var lead := SiegeGround.commander(repo, state, town)
 	state.country.hold("unit:" + lead, LawsHeld.new({"quarter": LawVersion.new("refuse", 1)}))
 	assert_eq(siege.give(_request({"garrison": "captive"})), Msg.make("order.refused.siege_terms_quarter"))
 

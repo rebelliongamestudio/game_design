@@ -241,7 +241,7 @@ static func custody_batches(repo: DataRepository, state: GameState, battle_id: i
 	for event_id: String in state.force.prisoner_events:
 		if not event_id.begins_with("battle_holder:%d:" % battle_id): continue
 		var event := state.force.prisoner_events[event_id]
-		var realm := ArmySystem.realm_of(repo, event.handover.holder, state) if repo != null else ""
+		var realm := Units.realm_of(repo, event.handover.holder, state) if repo != null else ""
 		for id in event.batch_ids:
 			if not changed.has(id): changed[id] = []
 			if not realm in changed[id]: changed[id].append(realm)

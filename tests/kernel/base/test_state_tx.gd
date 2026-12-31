@@ -35,7 +35,7 @@ func test_a_copy_saves_exactly_as_its_original() -> void:
 
 
 ## A save round trip also normalises what it reads back
-## (GameState.whole, decode_values). On the corpus the copy holds exactly what
+## (SavedValues.whole, decode_values). On the corpus the copy holds exactly what
 ## the round trip holds, field by field.
 func test_a_copy_holds_what_the_old_save_round_trip_held() -> void:
 	for name: String in Corpus.NAMES:

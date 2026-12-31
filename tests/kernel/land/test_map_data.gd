@@ -7,7 +7,7 @@ var repo: DataRepository
 
 func before_all() -> void:
 	repo = SuiteData.repo()
-	assert_not_null(repo, DataRepository.last_error)
+	assert_not_null(repo, DataCsv.last_error)
 
 
 func test_every_province_kingdom_resolves() -> void:

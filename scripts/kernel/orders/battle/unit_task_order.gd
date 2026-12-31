@@ -50,7 +50,7 @@ func refusal(_fee: float) -> Dictionary:
 
 ## Msg.ok(), or that `code` is no column of the crown's.
 func unit_refusal(code: String) -> Dictionary:
-	return Msg.ok() if ArmySystem.realm_of(data, code, state) == data.resolve_realm("player_realm") \
+	return Msg.ok() if Units.realm_of(data, code, state) == data.resolve_realm("player_realm") \
 			and CourierSystem.carries_orders(Units.row(data, code, state)) \
 		else Msg.make("order.refused.field_unit_not_yours")
 

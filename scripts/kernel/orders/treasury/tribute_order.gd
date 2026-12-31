@@ -12,12 +12,12 @@ func refusal(_fee: float) -> Dictionary:
 	var months: Variant = params.get("months")
 	if not state.realm.realms.has(kingdom):
 		return Msg.make("order.refused.no_such_realm", {"kingdom": kingdom})
-	if not GameState.is_whole_count(gold):
+	if not SavedValues.is_whole_count(gold):
 		return Msg.make("order.refused.bad_tribute", {"kingdom": kingdom})
 	if int(gold) == 0:
 		return Msg.ok() if ForeignRealm.of(state, kingdom).tribute != null \
 			else Msg.make("order.refused.no_tribute", {"kingdom": kingdom})
-	if not GameState.is_whole_count(months) or int(months) < 1:
+	if not SavedValues.is_whole_count(months) or int(months) < 1:
 		return Msg.make("order.refused.bad_tribute", {"kingdom": kingdom})
 	return Msg.ok()
 

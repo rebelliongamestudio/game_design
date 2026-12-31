@@ -81,7 +81,7 @@ static func _settle_end(repo: DataRepository, state: GameState, battle: Battle, 
 	if won_by == SmallForce._LAST_STAND:
 		for code in stood:
 			line.effects.append(BattleRite.Moved.of(BattleRite.Moved.TRAINING, code,
-				ArmyTraining.learn(state, code, int(repo.bal("last_stand_training"))), reason))
+				Regiment.edit_of(state, code).learn(int(repo.bal("last_stand_training"))), reason))
 	return [line]
 
 

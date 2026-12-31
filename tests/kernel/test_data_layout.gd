@@ -60,7 +60,7 @@ func test_balance_files_sit_in_indexed_folders() -> void:
 ## Of the rules' folders and the screens' together: a key says by itself who reads it.
 func test_no_balance_key_repeats() -> void:
 	var merged := DataCsv.load_balance(DATA)
-	assert_eq(DataRepository.last_error, "")
+	assert_eq(DataCsv.last_error, "")
 	assert_gt(merged.size(), 0)
 
 func _engine_source() -> String:

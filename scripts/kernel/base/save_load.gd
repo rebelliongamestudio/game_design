@@ -77,7 +77,7 @@ static func __version_error(version: int) -> String:
 		return "outdated"
 	return "newer" if version > GameState.SAVE_VERSION else ""
 
-## The whole number that stands under `key` in the first lines of a save, plain or as GameState.encode_values writes
+## The whole number that stands under `key` in the first lines of a save, plain or as SavedValues.encode_values writes
 ## one ("i12"); -1 where none does.
 static func __number_in(head: String, key: String) -> int:
 	var found := RegEx.create_from_string("\"%s\":\\s*(?:\"i)?(\\d+)" % key).search(head)

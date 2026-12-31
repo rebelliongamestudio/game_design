@@ -44,14 +44,14 @@ func test_all_news_is_read_back_from_a_file_as_it_was() -> void:
 	var table := NewsRegister.table()
 	for news in __every_news():
 		var row := {"kind": news.kind()}.merged(news.to_dict())
-		var read: Dictionary = GameState.decode_values(JSON.parse_string(JSON.stringify(GameState.encode_values(row))))
+		var read: Dictionary = SavedValues.decode_values(JSON.parse_string(JSON.stringify(SavedValues.encode_values(row))))
 		var back := table.of_saved(read)
 		assert_eq(var_to_str(back.to_dict()), var_to_str(news.to_dict()), var_to_str(news.to_dict()))
 
 
 func test_the_check_sees_a_place_on_the_map() -> void:
 	var row := {"at": Vector2(3.5, 4.0)}
-	var read: Dictionary = GameState.decode_values(JSON.parse_string(JSON.stringify(GameState.encode_values(row))))
+	var read: Dictionary = SavedValues.decode_values(JSON.parse_string(JSON.stringify(SavedValues.encode_values(row))))
 	assert_ne(var_to_str(read), var_to_str(row))
 
 

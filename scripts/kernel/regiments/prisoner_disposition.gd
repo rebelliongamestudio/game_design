@@ -359,7 +359,7 @@ static func __look(repo: DataRepository, state: GameState, terms: PrisonerPropos
 		var code := batch.holder_code
 		if not PrisonerSystem.live_holder(repo, state, code):
 			return Msg.make("order.refused.prisoner_holder_cannot")
-		var realm := ArmySystem.realm_of(repo, code, state)
+		var realm := Units.realm_of(repo, code, state)
 		if not repo.kingdoms.has(realm) or not repo.kingdoms.has(batch.origin_realm) or realm == batch.origin_realm:
 			return Msg.make("order.refused.prisoner_same_realm")
 		var refusal := _prisoner_refusal(repo, state, batch, terms.kind)

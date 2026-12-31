@@ -11,13 +11,13 @@ var deals_path: String
 
 func before_all() -> void:
 	repo = SuiteData.repo()
-	assert_not_null(repo, DataRepository.last_error)
+	assert_not_null(repo, DataCsv.last_error)
 	deals_path = repo.pack().data_dir + "/economy/deals.csv"
 
 func test_deals_csv_exists_and_parses_with_expected_columns() -> void:
 	var rows := DataCsv.parse_csv(deals_path,
 		["seller_type", "seller", "buyer_type", "buyer", "good_code", "units", "price"])
-	assert_gt(rows.size(), 0, "deals.csv has rows: " + DataRepository.last_error)
+	assert_gt(rows.size(), 0, "deals.csv has rows: " + DataCsv.last_error)
 
 func test_every_deal_resolves_its_good_and_its_market_or_burg_party() -> void:
 	var rows := DataCsv.parse_csv(deals_path,

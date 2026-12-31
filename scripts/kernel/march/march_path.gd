@@ -246,7 +246,7 @@ static func blocked_runs(repo: DataRepository, from: Vector2i, wps: Array, to: V
 		legs = MarchRoute.legs(ctrl, int(repo.bal("army_route_sample_m")))
 	for i in legs.size():
 		var leg: Array = legs[i]
-		if ArmyRoute._leg_clear(grid, ctrl[i], leg):
+		if grid._leg_clear(ctrl[i], leg):
 			continue
 		if grid.road(ctrl[i], ctrl[i + 1]) == [ctrl[i + 1]]:
 			continue   # walled in: the column walks the straight line

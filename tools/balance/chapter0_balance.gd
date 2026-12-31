@@ -29,7 +29,7 @@ func _init() -> void:
 			months = int(args[i + 1])
 	var repo := DataRepository.load_all("res://data")
 	if repo == null:
-		push_error("chapter0_balance: %s" % DataRepository.last_error)
+		push_error("chapter0_balance: %s" % DataCsv.last_error)
 		quit(1)
 		return
 	var policies: Array = []

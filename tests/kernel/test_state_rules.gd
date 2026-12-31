@@ -17,7 +17,7 @@ func before_each() -> void:
 	codes.sort()
 	unit = codes.filter(func(c: String) -> bool: return UnitRoster.commander_of(s, c) != "")[0]
 	foe = s.force.army_roster.keys().filter(func(c: String) -> bool:
-		return ArmySystem.realm_of(repo, c, s) == repo.resolve_realm("raider_realm") and MilitaryRoster.fit(s, c) > 100)[0]
+		return Units.realm_of(repo, c, s) == repo.resolve_realm("raider_realm") and MilitaryRoster.fit(s, c) > 100)[0]
 
 
 func test_the_opening_state_breaks_no_rule() -> void:

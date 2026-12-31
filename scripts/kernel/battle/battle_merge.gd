@@ -86,8 +86,8 @@ static func __compatible(repo: DataRepository, state: GameState, a: Battle, b: B
 	var feuds := RealmFeuds.new(repo)
 	for ua: String in __units(a):
 		for ub: String in __units(b):
-			var ra := ArmySystem.realm_of(repo, ua, state)
-			var rb := ArmySystem.realm_of(repo, ub, state)
+			var ra := Units.realm_of(repo, ua, state)
+			var rb := Units.realm_of(repo, ub, state)
 			if ra == "" or rb == "" or feuds.at_war(ra, rb) != (Units.is_foe(state, ua) != Units.is_foe(state, ub)):
 				return false
 	return true

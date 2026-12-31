@@ -457,7 +457,7 @@ func test_a_foe_standoff_survives_the_hosts_daily_reaim() -> void:
 	var held := _at(s, f)
 	assert_eq(s.force.foes[f].order, ArmySystem.ORDER_GARRISON)
 	Regiment.edit_of(s, f).host = "h_test"
-	EnemyAi.raise(s, "h_test", EnemyHost.from_dict({"mode": "ADVANCE", "target_kind": "town", "target_id": "", "think_day": 0,
+	EnemyRoll.raise(s, "h_test", EnemyHost.from_dict({"mode": "ADVANCE", "target_kind": "town", "target_id": "", "think_day": 0,
 		"plunder": 0}))
 	assert_true(ArmyRoute.stands_halted(repo, s, f, s.force.foes[f], aim), "same aim, the blocker in front: it holds")
 	assert_false(ArmyRoute.stands_halted(repo, s, f, s.force.foes[f], aim + Vector2i(500, 0)), "a new target releases it")
@@ -780,7 +780,7 @@ func test_a_besieging_host_stands_at_the_town_within_days_of_sitting_down() -> v
 		Regiment.edit_of(state, garrison).order = ArmySystem.ORDER_GARRISON
 		state.land.seat_unit(town, garrison)
 		SuiteData.clear_hosts(state)
-		EnemyAi.raise(state, host, EnemyHost.from_dict({"mode": EnemyHost.MODE_SIEGE,
+		EnemyRoll.raise(state, host, EnemyHost.from_dict({"mode": EnemyHost.MODE_SIEGE,
 			"target_kind": EnemyHost.KIND_TOWN, "target_id": town}))
 		for i in cavalry.size():
 			var code := String(cavalry[i])
@@ -825,7 +825,7 @@ func test_a_column_halted_by_its_own_side_camps_round_the_town_it_was_bound_for(
 	var centre := Play.town_m(repo, town)
 	SuiteData.no_seats(state)
 	SuiteData.clear_hosts(state)
-	EnemyAi.raise(state, host, EnemyHost.make(EnemyHost.MODE_ADVANCE, EnemyHost.KIND_TOWN, town, state.absolute_day()))
+	EnemyRoll.raise(state, host, EnemyHost.make(EnemyHost.MODE_ADVANCE, EnemyHost.KIND_TOWN, town, state.absolute_day()))
 	_foe(state, codes[0], centre)
 	_foe(state, codes[1], centre + Vector2i(30000, 0))
 	Regiment.edit_of(state, codes[1]).host = host

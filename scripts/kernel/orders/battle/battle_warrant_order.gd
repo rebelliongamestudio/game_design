@@ -27,7 +27,7 @@ func refusal(_fee: float) -> Dictionary:
 	var code := str(params.get("regiment", ""))
 	var reg := Units.row(data, code, state)
 	if reg == null or not state.force.regiments.has(code) or Units.is_foe(state, code) \
-			or ArmySystem.realm_of(data, code, state) != data.resolve_realm("player_realm"):
+			or Units.realm_of(data, code, state) != data.resolve_realm("player_realm"):
 		return Msg.make("order.refused.army_not_yours")
 	if not CourierSystem.carries_orders(reg):
 		return Msg.make("order.refused.fleet_no_warrant")

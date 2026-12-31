@@ -44,6 +44,20 @@ class Selection:
 	var named_ids: Array[String] = []
 
 
+## The people a unit holds.
+class Held:
+	extends RefCounted
+
+	var commoners := 0
+	var nobles := 0
+	## How many of them all are wounded.
+	var wounded := 0
+
+
+	func total() -> int:
+		return commoners + nobles
+
+
 ## `count` people of `cohort`, `wounds` of whom are wounded, in the hands of `holder` since the
 ## capture `capture_id`.
 static func taken(capture_id: String, cohort: MilitaryCohort, realm: String, holder: String, count: int, wounds: int,
@@ -142,3 +156,16 @@ func died(why: Variant) -> void:
 	holder_code = ""
 	if why != null:
 		reason = why
+
+
+## Whom `holder` holds, over all its batches.
+static func held_counts(state: GameState, holder: String) -> Held:
+	var counts := Held.new()
+	if state == null:
+		return counts
+	for batch in state.force.prisoner_batches:
+		if batch.held_by(holder):
+			counts.commoners += batch.commoners
+			counts.nobles += batch.nobles
+			counts.wounded += batch.wounded_subset
+	return counts

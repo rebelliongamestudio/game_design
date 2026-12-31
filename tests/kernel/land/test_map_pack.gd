@@ -6,7 +6,7 @@ const SuiteData := preload("res://tests/suite_data.gd")
 
 func _fresh() -> DataRepository:
 	var repo := SuiteData.repo()
-	assert_not_null(repo, "data load failed: " + DataRepository.last_error)
+	assert_not_null(repo, "data load failed: " + DataCsv.last_error)
 	return repo
 
 func test_default_pack_loads_with_its_world_and_art() -> void:
@@ -131,7 +131,7 @@ func test_unknown_map_fails_loudly() -> void:
 	var repo := _fresh()
 	var before := repo.map_id
 	assert_false(MapPackLoader.load_map(repo, "no_such_map"), "refuses an uninstalled pack")
-	assert_ne(DataRepository.last_error, "", "and says why")
+	assert_ne(DataCsv.last_error, "", "and says why")
 	assert_eq(repo.map_id, before, "leaving the loaded pack untouched")
 
 ## The save names its world: reloading must restore the same

@@ -13,14 +13,14 @@ func test_a_host_and_its_mind_come_and_go_together() -> void:
 	var s := SuiteData.campaign(SuiteData.repo(), 7)
 	assert_gt(s.force.hosts.size(), 0, "a host stands at its camp")
 	assert_eq(s.enemy.minds.keys(), s.force.hosts.keys())
-	EnemyAi.raise(s, "one", EnemyHost.make(EnemyHost.MODE_HOLD))
+	EnemyRoll.raise(s, "one", EnemyHost.make(EnemyHost.MODE_HOLD))
 	assert_eq(EnemyHost.of(s, "one").mode, EnemyHost.MODE_HOLD)
 	assert_not_null(s.enemy.mind_of("one"))
 	s.enemy.mind_to_write("one")._lost_field(4)
-	EnemyAi.dismiss(s, "one")
+	EnemyRoll.dismiss(s, "one")
 	assert_null(EnemyHost.of(s, "one"))
 	assert_null(s.enemy.mind_of("one"))
-	EnemyAi.raise(s, "one", EnemyHost.make(EnemyHost.MODE_HOLD))
+	EnemyRoll.raise(s, "one", EnemyHost.make(EnemyHost.MODE_HOLD))
 	assert_eq(s.enemy.mind_of("one").field_lost_day, -1, "a new one remembers nothing")
 
 

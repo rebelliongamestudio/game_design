@@ -24,7 +24,7 @@ func _init() -> void:
 	var repo := DataRepository.load_all("res://data")
 	if repo == null or repo.map_id != map:
 		if repo == null or not MapPackLoader.load_map(repo, map):
-			push_error("bake_manors: cannot load pack %s: %s" % [map, DataRepository.last_error])
+			push_error("bake_manors: cannot load pack %s: %s" % [map, DataCsv.last_error])
 			quit(1)
 			return
 	var art_dir := "res://assets/maps/%s" % map

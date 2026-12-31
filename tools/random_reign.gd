@@ -382,10 +382,10 @@ func __besiege(state: GameState, random: RandomOrders) -> void:
 func __capture(state: GameState, random: RandomOrders, day: int) -> void:
 	for ours: bool in [true, false]:
 		var takers := (state.force.regiments.keys() + state.force.foes.keys()).filter(func(c: String) -> bool:
-			return PrisonerSystem.live_holder(__repo, state, c) and (ArmySystem.realm_of(__repo, c, state) == random.realm) == ours)
+			return PrisonerSystem.live_holder(__repo, state, c) and (Units.realm_of(__repo, c, state) == random.realm) == ours)
 		var identity: String = random.of(["noble", "commoner", "commander"])
 		var from: Array = state.force.military_cohorts.values().filter(func(c: MilitaryCohort) -> bool:
-			return c.stage == "active" and __can_be_taken(state, c, identity) and (ArmySystem.realm_of(__repo, c.unit_code, state) == random.realm) != ours)
+			return c.stage == "active" and __can_be_taken(state, c, identity) and (Units.realm_of(__repo, c.unit_code, state) == random.realm) != ours)
 		if takers.is_empty() or from.is_empty():
 			continue
 		var id := "random-%d-%s" % [day, ours]

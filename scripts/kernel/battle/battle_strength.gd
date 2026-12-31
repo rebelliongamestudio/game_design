@@ -70,7 +70,7 @@ static func unit(repo: DataRepository, state: GameState, code: String,
 	var fit := all_fit - guards
 	if candidate and capacity < 0: return {"error": Msg.diag("battle_strength.invalid_equipment_crew_row", {"detail": code})}
 	var quality := MilitaryQuality.profile(repo, state, code)
-	var development := DevelopmentSystem.arm_permille(repo, state, ArmySystem.realm_of(repo, code, state))
+	var development := DevelopmentSystem.arm_permille(repo, state, Units.realm_of(repo, code, state))
 	var equipment := 0
 	var terrain_weight := 0
 	var terrain := ArmyTerrain.terrain_of(repo, reg, state)

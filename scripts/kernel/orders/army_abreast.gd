@@ -72,7 +72,7 @@ static func __radius(repo: DataRepository, state: GameState, code: String) -> in
 ## ground is not looked at: a place that moved aside for him would tell where he is.
 static func __held_by_others(repo: DataRepository, state: GameState, codes: Array) -> Dictionary:
 	var taken := CampSlots.new_taken(repo)
-	var realm := ArmySystem.realm_of(repo, codes[0], state)
+	var realm := Units.realm_of(repo, codes[0], state)
 	for row: Unit in Units.regiments_of(repo, realm, state):
 		var code := row.regiment_code
 		if not code in codes and ArmyRoute.order_of(repo, state, code) != ArmySystem.ORDER_MARCH:

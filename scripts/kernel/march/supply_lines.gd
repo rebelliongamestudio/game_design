@@ -836,7 +836,6 @@ static func __points_to(c: Courier) -> String:
 static func day_step(repo: DataRepository, state: GameState, couriers: Array[Courier], today := SupplyToday.new()) -> Array[RegimentNews]:
 	today.day = state.absolute_day()
 	today.men_moved()   # a day of its own begins
-	TownStores.reconcile(repo, state, TownPasses.besieged_towns(repo, state))
 	var events: Array[RegimentNews] = []
 	var codes: Array = state.force.regiments.keys()
 	codes.sort()

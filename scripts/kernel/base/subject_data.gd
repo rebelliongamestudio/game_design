@@ -174,7 +174,7 @@ static func __wrong_content(type: int, script: Variant) -> String:
 
 ## This subject's part of the save, encoded, into `saved`: its fields are keys of the save's own.
 func save_into(saved: Dictionary) -> void:
-	saved.merge(GameState.encode_values(to_dict()), true)
+	saved.merge(SavedValues.encode_values(to_dict()), true)
 
 
 ## Takes its fields out of the whole save.
@@ -182,7 +182,7 @@ func load_from(saved: Dictionary) -> void:
 	var own := {}
 	for field in row_keys():
 		if saved.has(field):
-			own[field] = GameState.decode_values(saved[field])
+			own[field] = SavedValues.decode_values(saved[field])
 	read(own)
 	revision = RefCounted.new().get_instance_id()
 

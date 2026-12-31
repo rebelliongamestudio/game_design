@@ -201,7 +201,7 @@ func test_they_get_away_when_their_unit_is_taken() -> void:
 		var taking := PrisonerSystem.Capture.new("yield", 0, {foe: 1}, all, "they gave themselves up")
 		var out := PrisonerSystem.capture(data, s, taking)
 		assert_eq(out.men, men - 1, who)
-		assert_eq(PrisonerSystem.held_counts(s, foe).total(), men - 1, who)
+		assert_eq(PrisonerBatch.held_counts(s, foe).total(), men - 1, who)
 		assert_eq([s.force.military_cohorts[place].released, s.force.military_cohorts[place].captured_current], [1, 0], who)
 		assert_eq((s.force.military_rosters[code] as UnitRoster).commander_id, "", who)
 		assert_eq((s.force.military_rosters[code] as UnitRoster).appointments[-1]["reason"], Msg.make("army.personnel.got_away", {"character": who}), who)
@@ -300,7 +300,7 @@ func test_a_surrender_reports_only_the_taken() -> void:
 	for men_moved in out.handoff.personnel:
 		assert_ne(men_moved.cohort_id, place)
 		named += men_moved.count
-	assert_eq([named, PrisonerSystem.held_counts(s, out.handoff.captor_unit).total()], [men - 1, men - 1])
+	assert_eq([named, PrisonerBatch.held_counts(s, out.handoff.captor_unit).total()], [men - 1, men - 1])
 	assert_eq(s.force.military_cohorts[place].released, 1)
 
 
@@ -419,6 +419,6 @@ func __kill(code: String, n: int) -> void:
 func __foe() -> String:
 	var raiders := data.resolve_realm("raider_realm")
 	var foe: String = s.force.army_roster.keys().filter(func(c: String) -> bool:
-		return ArmySystem.realm_of(data, c, s) == raiders and MilitaryRoster.fit(s, c) > 100)[0]
+		return Units.realm_of(data, c, s) == raiders and MilitaryRoster.fit(s, c) > 100)[0]
 	s.force.put_foe(foe, ArmySystem.starting_state(data, s.force.army_roster[foe], s))
 	return foe

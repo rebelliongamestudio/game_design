@@ -16,7 +16,7 @@ class Table:
 		take = p_take
 
 
-## Reads every table. False, with DataRepository.last_error, when one cannot be read or says what cannot be.
+## Reads every table. False, with DataCsv.last_error, when one cannot be read or says what cannot be.
 static func load_into(repo: DataRepository, dir: String) -> bool:
 	for table in __court(repo) + __story(repo) + __realm(repo) + __goods_and_ground(repo) + __ledger(repo) \
 			+ __intelligence(repo) + __battle(repo) + __tactics(repo) + __army(repo):
@@ -27,8 +27,8 @@ static func load_into(repo: DataRepository, dir: String) -> bool:
 	repo.event_scenes = repo.event_scenes_authored.duplicate()
 	repo.event_titles = StorySource.load_all_titles()
 	__set_in_order(repo)
-	DataRepository.last_error = __missing(repo, dir)
-	return DataRepository.last_error == ""
+	DataCsv.last_error = __missing(repo, dir)
+	return DataCsv.last_error == ""
 
 
 ## The tactics of a field battle and what each is worth against each other, from the two tables of the

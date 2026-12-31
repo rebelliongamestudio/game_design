@@ -12,7 +12,7 @@ func before_each() -> void:
 	# its marches are short hops between the capital and its towns, which the
 	# pack's bay and scarps would bend: walked straight
 	data = SuiteData.open_country(SuiteData.repo())
-	assert_not_null(data, DataRepository.last_error)
+	assert_not_null(data, DataCsv.last_error)
 	s = SuiteData.campaign(data, 42)
 	_able_honest_governors()
 	cell = int(s.land.manors_of(MapManors.home_province(data, s))[0])

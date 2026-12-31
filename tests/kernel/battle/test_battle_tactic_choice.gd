@@ -240,7 +240,7 @@ func test_the_report_tells_every_foes_tactic() -> void:
 ## The options of a unit of horse of the crown's of `men`, its realm at `tier` of chivalry: tactic -> why not, "" where it can.
 func _horse_options(men: int, tier: int) -> Dictionary:
 	var f := Drawn.draw_up(Drawn.field(SuiteData.with_standoff(SuiteData.repo()), 9471, ["cavalry"], ["cavalry"], men))
-	f.state.country.development.get_or_add(ArmySystem.realm_of(f.repo, f.att[0], f.state), DevelopmentScore.new()).tier_chivalry = tier
+	f.state.country.development.get_or_add(Units.realm_of(f.repo, f.att[0], f.state), DevelopmentScore.new()).tier_chivalry = tier
 	f.battle.conduct.tactics = null
 	var out := {}
 	for option in BattleTacticChoice.options(f.repo, f.state, f.battle, f.att[0]):

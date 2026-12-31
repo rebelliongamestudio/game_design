@@ -99,8 +99,8 @@ func test_a_load_says_why_and_leaves_the_file_alone() -> void:
 ## king may say them.
 func test_words_that_look_like_a_saved_number_stay_words() -> void:
 	var words: Array[String] = ["i5", "i-12", "f0000000000001440", "=", "=i5", "==x", "i05", "if", "", "five"]
-	assert_eq(GameState.decode_values(JSON.parse_string(JSON.stringify(GameState.encode_values(words)))), Array(words))
-	assert_eq(GameState.decode_values(GameState.encode_values({"a": [5, "i5", 1.5, true]})), {"a": [5, "i5", 1.5, true]})
+	assert_eq(SavedValues.decode_values(JSON.parse_string(JSON.stringify(SavedValues.encode_values(words)))), Array(words))
+	assert_eq(SavedValues.decode_values(SavedValues.encode_values({"a": [5, "i5", 1.5, true]})), {"a": [5, "i5", 1.5, true]})
 	var s := SuiteData.campaign(data, 42)
 	for said: String in ["i5", "=i5"]:
 		AgentMemory.remember(data, s, "char_steward", "you", said, ["char_steward"], "council_chamber", s.tick)

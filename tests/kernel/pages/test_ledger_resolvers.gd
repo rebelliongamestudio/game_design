@@ -9,7 +9,7 @@ var s: GameState
 
 func before_each() -> void:
 	data = SuiteData.repo()
-	assert_not_null(data, DataRepository.last_error)
+	assert_not_null(data, DataCsv.last_error)
 	s = SuiteData.campaign(data, 42)
 
 func _row(link_id: String) -> LedgerLinkType:

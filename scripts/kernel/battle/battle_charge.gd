@@ -59,7 +59,7 @@ static func into_spears(repo: DataRepository, state: GameState, code: String, fo
 ## What the development of the riders' realm makes of the harm their charge does, per mille: `riders` are the
 ## units on one side of the fight.
 static func _shock_permille(repo: DataRepository, state: GameState, riders: Array[String]) -> int:
-	var realm := ArmySystem.realm_of(repo, riders[0], state)
+	var realm := Units.realm_of(repo, riders[0], state)
 	return maxi(1000 + DevelopmentSystem.total(repo, state, realm, "charge_permille"), 0)
 
 

@@ -149,7 +149,7 @@ static func options(repo: DataRepository, state: GameState, battle: Battle, code
 ## `all`: whatever tier its realm stands at.
 static func __of_its_arm(repo: DataRepository, state: GameState, battle: Battle, code: String, all := false) -> Array[DecisionView.TacticOption]:
 	var out: Array[DecisionView.TacticOption] = []
-	var realm := ArmySystem.realm_of(repo, code, state)
+	var realm := Units.realm_of(repo, code, state)
 	var legal := BattleRules.legal_actions(repo, state, battle.id, Battle.side_of(battle, code), code)
 	for tactic: String in BattleTactics._of_arm(repo, BattleTacticUse.arm_of(repo, state, code)):
 		var reason := Msg.ok()

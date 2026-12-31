@@ -189,10 +189,10 @@ func params_of(code: String, state: GameState) -> Dictionary:
 func __unit(state: GameState) -> String:
 	if chance(0.5) and not state.battle.battles.is_empty():
 		var battle: Battle = of(state.battle.battles)
-		var fighting: Array = (battle.att.units + battle.def.units).filter(func(c: String) -> bool: return ArmySystem.realm_of(repo, c, state) == realm)
+		var fighting: Array = (battle.att.units + battle.def.units).filter(func(c: String) -> bool: return Units.realm_of(repo, c, state) == realm)
 		if not fighting.is_empty():
 			return of(fighting)
-	return of(state.force.regiments.keys().filter(func(c: String) -> bool: return ArmySystem.realm_of(repo, c, state) == realm))
+	return of(state.force.regiments.keys().filter(func(c: String) -> bool: return Units.realm_of(repo, c, state) == realm))
 
 
 func __battle_of(state: GameState, unit: String) -> int:

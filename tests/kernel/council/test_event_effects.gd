@@ -238,7 +238,7 @@ func test_a_captive_who_dies_leaves_no_prisoner_behind() -> void:
 	var foe := __take_prisoner(who)
 	var batch: PrisonerBatch = s.force.prisoner_batches[0]
 	EventEffects.apply("die:%s:he was old" % who, s, data)
-	assert_eq(PrisonerSystem.held_counts(s, foe).total(), 0, "nobody holds a dead man")
+	assert_eq(PrisonerBatch.held_counts(s, foe).total(), 0, "nobody holds a dead man")
 	batch = PrisonerBatch.find(s, batch.id)
 	assert_eq([batch.disposition, batch.holder_code, batch.named_ids.size(), batch.initial_count], ["dead", "", 0, 1])
 	assert_eq(TickEngine.new(data).resolve_day(s).status, "complete", "the next day ends")
@@ -249,7 +249,7 @@ func test_a_captive_who_dies_leaves_no_prisoner_behind() -> void:
 func test_a_ransom_for_a_captive_who_died_is_refused() -> void:
 	var who := "char_lord_malvern"
 	var foe := __take_prisoner(who)
-	var realm := ArmySystem.realm_of(data, foe, s)
+	var realm := Units.realm_of(data, foe, s)
 	var ours := data.resolve_realm("player_realm")
 	var asked := PrisonerDisposition._propose(data, s, {"id": "ransom", "kind": "ransom", "reason": "agreed", "money": 1,
 		"batches": [{"batch_id": s.force.prisoner_batches[0].id, "count": 1, "named_ids": [who]}],
@@ -269,7 +269,7 @@ func test_a_captive_who_leaves_the_court_stays_a_prisoner() -> void:
 	var foe := __take_prisoner(who)
 	for op: String in ["leave_court", "return_court"]:
 		EventEffects.apply("%s:%s:his place is elsewhere" % [op, who], s, data)
-		assert_eq(PrisonerSystem.held_counts(s, foe).total(), 1, op)
+		assert_eq(PrisonerBatch.held_counts(s, foe).total(), 1, op)
 		assert_eq(TickEngine.new(data).resolve_day(s).status, "complete", op)
 
 
@@ -290,7 +290,7 @@ func __take_prisoner(who: String) -> String:
 	SuiteData.let_go_of(data, s, who)   # as in a reign from before the story kept its people (StoryPeople)
 	var raiders := data.resolve_realm("raider_realm")
 	var foe: String = s.force.army_roster.keys().filter(func(c: String) -> bool:
-		return ArmySystem.realm_of(data, c, s) == raiders and MilitaryRoster.fit(s, c) > 100)[0]
+		return Units.realm_of(data, c, s) == raiders and MilitaryRoster.fit(s, c) > 100)[0]
 	s.force.put_foe(foe, ArmySystem.starting_state(data, s.force.army_roster[foe], s))
 	var place := (s.force.military_rosters[__command_of(who)] as UnitRoster).commander_cohort_id
 	var taken := BattleCaptives._take(data, s, PrisonerSystem.Capture.new("taken", 900001, {foe: 1},

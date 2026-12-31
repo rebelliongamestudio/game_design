@@ -28,7 +28,7 @@ static func supply_milli(repo: DataRepository, state: GameState, code: String) -
 ## The morale at or under which a unit breaks in a battle: battle_break_morale, and what the development of
 ## its realm makes of it.
 static func break_morale(repo: DataRepository, state: GameState, code: String) -> int:
-	return break_morale_at(repo, DevelopmentSystem.total(repo, state, ArmySystem.realm_of(repo, code, state), "break_morale"))
+	return break_morale_at(repo, DevelopmentSystem.total(repo, state, Units.realm_of(repo, code, state), "break_morale"))
 
 
 ## The same for a realm whose development moves it by so many points.

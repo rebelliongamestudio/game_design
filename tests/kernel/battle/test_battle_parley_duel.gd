@@ -15,7 +15,7 @@ func _battle(second := false) -> Dictionary:
 	var s: GameState = f.state
 	for code: String in f.battle.att.units:
 		Regiment.edit_of(s, code).host = HOST
-	EnemyAi.raise(s, HOST, EnemyHost.from_dict({}))
+	EnemyRoll.raise(s, HOST, EnemyHost.from_dict({}))
 	f["crown"] = BattleParley.champions(f.repo, s, f.battle, "def")
 	f["foe"] = BattleParley.champions(f.repo, s, f.battle, "att")[0]
 	# plain men: no traits, even skills, a cautious foe who never calls

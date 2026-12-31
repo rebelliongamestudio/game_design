@@ -435,7 +435,7 @@ static func __read_units(repo: DataRepository, state: GameState, id: int, payloa
 	for row: BattleRecord.UnitEntry in participants:
 		codes[row.code] = true
 	for code: String in codes:
-		if ArmySystem.realm_of(repo, code, state) != realm: continue
+		if Units.realm_of(repo, code, state) != realm: continue
 		var unit := Units.record_or_start(repo, state, code)
 		var reading := KingReport.UnitReading.new()
 		reading.fit = MilitaryRoster.fit(state, code)
@@ -466,7 +466,7 @@ static func _militia_fact(repo: DataRepository, state: GameState, e: SiegeNews.M
 	var crown := repo.resolve_realm("player_realm")
 	var key := "militia_home" if MapOwnership.town_holder(repo, state, e.town) == crown else "militia_fallen"
 	if e.prisoners > 0:
-		key += "_freed" if e.to == "" else ("_handed" if ArmySystem.realm_of(repo, e.to, state) == crown else "_lost")
+		key += "_freed" if e.to == "" else ("_handed" if Units.realm_of(repo, e.to, state) == crown else "_lost")
 	return Missive.Said.new("%s@%s.%d" % [e.kind, e.town, e.day], Msg.make("letter.label.siege"),
 		MissiveLog.letter_words(key, {"town": repo.burg_label(e.town), "prisoners": e.prisoners, "unit": _unit_label(repo, state, e.to)}))
 

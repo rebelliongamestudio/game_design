@@ -27,7 +27,7 @@ static func create() -> OrderSheet:
 ## The order an offer's sheet gives.
 static func order_of(in_session: Session, offer: OrderOffer) -> SheetOrder:
 	match offer.sheet:
-		CampBurning.SHEET:
+		CampCards.SHEET:
 			return BurnCampOrder.new(in_session, String(offer.request.params["burn"]))
 		ScorchedLand.SHEET:
 			return WasteLandOrder.new(String(offer.request.params["province"]))

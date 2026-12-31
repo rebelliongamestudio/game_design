@@ -11,7 +11,7 @@ extends RefCounted
 ## slot each time, never a code a previous map already resolved.
 static func load_map(repo: DataRepository, id: String) -> bool:
 	if not repo.maps.has(id):
-		DataRepository.last_error = "unknown map_id: " + id
+		DataCsv.last_error = "unknown map_id: " + id
 		return false
 	var pack := repo.maps[id]
 	var dir := pack.data_dir

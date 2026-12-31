@@ -750,11 +750,11 @@ static func house_card(repo: DataRepository, state: GameState, family: String) -
 	card.house = family
 	card.ask = Msg.make("card.ask.what_known", {"name": title})
 	card.say("voice", Msg.person(voice) if voice != "" else Msg.make("card.no_voice"))
-	card.say("regard", signed(HouseContract.regard(repo, state, family)))
-	card.say("opinion", signed(HouseVoices.house_opinion(repo, state, family)))
-	card.say("memory", signed(book.memory))
+	card.say("regard", Msg.signed(HouseContract.regard(repo, state, family)))
+	card.say("opinion", Msg.signed(HouseVoices.house_opinion(repo, state, family)))
+	card.say("memory", Msg.signed(book.memory))
 	if HouseContract.standing_with_all(repo, state) != 0:
-		card.say("learned", signed(HouseContract.standing_with_all(repo, state)))
+		card.say("learned", Msg.signed(HouseContract.standing_with_all(repo, state)))
 	card.say("purse", Msg.make(String(PURSE_BANDS[HouseContract.purse_band(repo, state, family)])) if known == null \
 		else Msg.make("card.purse.report", {"figure": known.fact.told(),
 			"change_signed": month.change, "date": Calendar.date_of_day(known.letter.day),
@@ -859,8 +859,3 @@ static func __has_record(repo: DataRepository, state: GameState, family: String)
 ## The page of a family, for the value that names it; null for one without a page.
 static func house_page(repo: DataRepository, state: GameState, family: String) -> MapTarget:
 	return MapTarget.house(family) if __has_record(repo, state, family) else null
-
-
-## "+10", "−6", or a plain "0".
-static func signed(n: int) -> Variant:
-	return Msg.make("card.signed", {"figure_signed": n}) if n != 0 else "0"

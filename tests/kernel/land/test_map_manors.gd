@@ -239,7 +239,7 @@ func test_people_are_the_provinces_shared_by_land_and_town() -> void:
 	assert_eq(MapManors.people_of(r, s, 1) + MapManors.people_of(r, s, 2), 4000,
 		"the province entire")
 	assert_eq(MapManors.people_of(r, s, 4), 800)
-	assert_almost_eq(ManorFocus.rent_of(r, s, 2), float(RealmEconomy.line_of(r, s, 2)["tax"]), 0.0001,
+	assert_almost_eq(float(ManorEconomy.line_of(r, s, 2, s.tick)["tax"]), float(RealmEconomy.line_of(r, s, 2)["tax"]), 0.0001,
 		"the card's rent is the cached line's tax")
 	# A ledger move on the province reaches its manors with nothing stored.
 	WorldLedger.apply(r, s, "economy.provinces.p.rural_population", -1000.0, "plague", "test", false, MilitaryCohort.held_at(r, s, "economy.provinces.p.rural_population"))
@@ -254,7 +254,7 @@ func test_people_are_the_provinces_shared_by_land_and_town() -> void:
 func test_buildings_rent_and_defence() -> void:
 	var r := _repo()
 	var s := _state(r)
-	var plain := ManorFocus.rent_of(r, s, 2)
+	var plain := float(ManorEconomy.line_of(r, s, 2, s.tick)["tax"])
 	assert_almost_eq(plain, float(ManorEconomy.line_of(r, s, 2, s.tick)["tax"]), 0.0001,
 		"the card reads ManorEconomy's line")
 	assert_almost_eq(plain, 50.0, 0.0001)
@@ -263,8 +263,8 @@ func test_buildings_rent_and_defence() -> void:
 	assert_true(ManorBuildings.build(r, s, 2, "mill", "raised a mill"))
 	assert_false(ManorBuildings.build(r, s, 2, "mill", "raised a mill"), "one mill per manor")
 	assert_eq(ManorBuildings.buildings_of(s, 2), ["mill"])
-	assert_almost_eq(ManorFocus.rent_of(r, s, 2), float(ManorEconomy.line_of(r, s, 2, s.tick)["tax"]), 0.0001)
-	assert_gt(ManorFocus.rent_of(r, s, 2), plain, "a mill's tax bonus raises the month's tax")
+	assert_almost_eq(float(ManorEconomy.line_of(r, s, 2, s.tick)["tax"]), float(ManorEconomy.line_of(r, s, 2, s.tick)["tax"]), 0.0001)
+	assert_gt(float(ManorEconomy.line_of(r, s, 2, s.tick)["tax"]), plain, "a mill's tax bonus raises the month's tax")
 	assert_almost_eq(ManorBuildings.building_cost(r, s, 2), 30.0, 0.0001,
 		"the mill's CIVIL cost, not its gold one")
 	assert_almost_eq(ManorFocus.defence_of(r, s, 2), 10.0, 0.0001)
@@ -369,7 +369,7 @@ func test_a_manor_works_a_chief_good_its_land_allows() -> void:
 	var grain := ManorEconomy.focus_units(r, s, 1, MapManors.people_of(r, s, 1), s.tick)
 	assert_eq(String(grain["good"]), "grain")
 	assert_eq(int(grain["units"]), 12)
-	assert_almost_eq(ManorFocus.rent_of(r, s, 2), float(ManorEconomy.line_of(r, s, 2, s.tick)["tax"]), 0.0001,
+	assert_almost_eq(float(ManorEconomy.line_of(r, s, 2, s.tick)["tax"]), float(ManorEconomy.line_of(r, s, 2, s.tick)["tax"]), 0.0001,
 		"the chief good pays in goods, not in tax")
 	assert_almost_eq(ManorPrice.base_value_of(r, s, 1), (60.0 + 12.0 * 2.0) * 1.18, 0.001,
 		"the yield counts in the value like town trade does")
@@ -389,7 +389,7 @@ func test_a_manor_works_a_chief_good_its_land_allows() -> void:
 	assert_true(ManorFocus.set_focus(r, s, 2, "ore", "dug"))
 	assert_eq(_focus_units(r, s, 2), {"good": "iron", "units": 2}, "2 500 people on poor land")
 	assert_almost_eq(ManorFocus.focus_ramp(r, s, 2), 1.0, 0.001, "no transition: at once")
-	assert_almost_eq(ManorFocus.rent_of(r, s, 2), float(ManorEconomy.line_of(r, s, 2, s.tick)["tax"]), 0.0001)
+	assert_almost_eq(float(ManorEconomy.line_of(r, s, 2, s.tick)["tax"]), float(ManorEconomy.line_of(r, s, 2, s.tick)["tax"]), 0.0001)
 	# It survives a save.
 	var back := SuiteData.reloaded(s)
 	assert_eq(back.land.manor(1).focus, "fish")

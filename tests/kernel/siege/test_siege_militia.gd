@@ -143,7 +143,7 @@ func test_empty_foreign_town_raises_militia() -> void:
 	assert_true(s.force.foes.has(code) and not s.force.regiments.has(code), "a foe")
 	assert_eq(String(s.force.foes[code].host), "", "in no host")
 	assert_eq(Regiment.militia_town_of(s, code), town)
-	assert_eq(ArmySystem.realm_of(repo, code, s), repo.resolve_realm("raider_realm"), "the defender's")
+	assert_eq(Units.realm_of(repo, code, s), repo.resolve_realm("raider_realm"), "the defender's")
 	assert_eq(ArmySeats.seat_of(repo, s, town), code, "on the seat")
 	assert_eq(ArmySeats.seated_in(repo, s, code), town, "it fights from the works")
 	assert_eq(ArmyGround.defenders_of(repo, s, town), [code], "the town's defender")
@@ -166,7 +166,7 @@ func test_crown_town_militia_is_its_garrison() -> void:
 	assert_eq(militia.size(), 1, "a militia")
 	var code := String(militia[0])
 	assert_true(s.force.regiments.has(code), "the crown's own unit")
-	assert_eq(ArmySystem.realm_of(repo, code, s), repo.resolve_realm("player_realm"))
+	assert_eq(Units.realm_of(repo, code, s), repo.resolve_realm("player_realm"))
 	assert_eq(ArmyGround.garrison_of(repo, s, f.town), [code], "the town's garrison")
 	assert_gt(SiegeSystem.defend_power(repo, s, f.town), 0, "it defends")
 	assert_eq(s.force.regiments[code].house_service.house, MapManors.crown(s), "the king's, as the design says")
@@ -421,7 +421,7 @@ func test_a_fallen_towns_prisoners_are_told_of() -> void:
 		assert_string_contains(told.text, "40 in all")
 		if beside:
 			assert_string_contains(told.text, Units.label_of(repo, keeper, s))
-		assert_eq(PrisonerSystem.held_counts(s, keeper).total(), 40 if beside else 0, "as the letter says")
+		assert_eq(PrisonerBatch.held_counts(s, keeper).total(), 40 if beside else 0, "as the letter says")
 		assert_false("militia_stood_down" in _kinds(Play.sieges_day(repo, s, [])), "told once")
 
 
@@ -478,7 +478,7 @@ func test_prisoners_of_a_militia_pass_to_the_regiment_at_the_town() -> void:
 		assert_string_contains(told, "40", "the crown is told of its prisoners")
 		assert_string_contains(told, Units.label_of(repo, keeper, s) if beside else "let go")
 		PrisonerSystem.settle_unguarded(repo, s, Battle.fighters(s))
-		assert_eq(PrisonerSystem.held_counts(s, keeper).total(), 40 if beside else 0)
+		assert_eq(PrisonerBatch.held_counts(s, keeper).total(), 40 if beside else 0)
 		assert_eq(int(s.force.military_cohorts[cohort].captured_current), 40 if beside else 0, "nobody is held by a unit that is gone")
 		assert_eq(BattlePresentation.prisoner_view(repo, s, crown).current_count, 40 if beside else 0, "and the crown's list says so")
 

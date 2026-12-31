@@ -278,7 +278,7 @@ func _war_floats(s: GameState) -> Array:
 	Play.floats_in(StateRecord.save_table(s.force.hosts), "hosts", out)
 	Play.floats_in(StateRecord.save_table(s.enemy.minds), "minds", out)
 	Play.floats_in(s.battle.battles, "battles", out)
-	Play.floats_in(GameState.decode_values(s.to_dict()["town_losses"]), "town_losses", out)
+	Play.floats_in(SavedValues.decode_values(s.to_dict()["town_losses"]), "town_losses", out)
 	return out
 
 

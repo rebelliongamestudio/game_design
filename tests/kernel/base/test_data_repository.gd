@@ -11,8 +11,8 @@ func test_loads_real_data_dir() -> void:
 func test_malformed_row_fails_loud_with_location() -> void:
 	var rows := DataCsv.parse_csv("res://tests/fixtures/bad_balance.csv", ["key", "value"])
 	assert_eq(rows, [])
-	assert_string_contains(DataRepository.last_error, "bad_balance.csv")
-	assert_string_contains(DataRepository.last_error, "row 3")
+	assert_string_contains(DataCsv.last_error, "bad_balance.csv")
+	assert_string_contains(DataCsv.last_error, "row 3")
 
 ## Regression: founding_council.csv is a live-data file (not a genuinely-absent
 ## optional one), so a truncated row must fail load_all loudly instead of
@@ -22,8 +22,8 @@ func test_malformed_row_fails_loud_with_location() -> void:
 func test_founding_council_truncated_row_fails_loud() -> void:
 	var repo := DataRepository.load_all("res://tests/fixtures/bad_founding")
 	assert_null(repo)
-	assert_string_contains(DataRepository.last_error, "founding_council.csv")
-	assert_string_contains(DataRepository.last_error, "row 2")
+	assert_string_contains(DataCsv.last_error, "founding_council.csv")
+	assert_string_contains(DataCsv.last_error, "row 2")
 
 func test_house_service_data() -> void:
 	var repo := DataRepository.load_all("res://data")

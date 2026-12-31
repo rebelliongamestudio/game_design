@@ -36,7 +36,7 @@ static func load_csv(path: String, only := "") -> Dictionary[String, Array]:
 	if not FileAccess.file_exists(path):
 		return {}
 	var rows := DataCsv.parse_csv(path, COLUMNS, only)
-	if DataRepository.last_error != "":
+	if DataCsv.last_error != "":
 		return {}
 	var out: Dictionary[String, Array] = {}
 	for r: Dictionary in rows:

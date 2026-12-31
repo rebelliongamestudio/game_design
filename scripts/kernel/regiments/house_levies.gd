@@ -36,7 +36,7 @@ static func order_refusal(repo: DataRepository, state: GameState, req: ActionReq
 	for c: Variant in codes:
 		var code := str(c)
 		if not state.force.regiments.has(code) or Units.is_foe(state, code) \
-				or ArmySystem.realm_of(repo, code, state) != repo.resolve_realm("player_realm") \
+				or Units.realm_of(repo, code, state) != repo.resolve_realm("player_realm") \
 				or HouseMen.is_kings(repo, state, code):
 			continue
 		var service := (state.force.regiments[code] as Regiment).house_service

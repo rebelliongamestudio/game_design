@@ -73,20 +73,7 @@ static func spawn(repo: DataRepository, state: GameState, host: RaidHost) -> voi
 		if state.land.seated[town] in units:
 			state.land.seat_unit(town, "")
 			ArmyGround.refill(repo, state, town)
-	raise(state, code, EnemyHost.make(EnemyHost.MODE_ASSEMBLE))
-
-
-## `host`, new under `code`, with a mind that remembers nothing. Every host comes here and goes by `dismiss`, so that
-## none is without its mind, and no mind without its host.
-static func raise(state: GameState, code: String, host: EnemyHost) -> void:
-	state.force.add_host(code, host)
-	state.enemy.add_mind(code, HostMind.new())
-
-
-## The host `code` is no more.
-static func dismiss(state: GameState, code: String) -> void:
-	state.force.drop_host(code)
-	state.enemy.drop_mind(code)
+	EnemyRoll.raise(state, code, EnemyHost.make(EnemyHost.MODE_ASSEMBLE))
 
 
 ## Raises the hosts whose camp_day is today: their regiments leave their
@@ -314,7 +301,7 @@ static func thinkers(repo: DataRepository, state: GameState) -> Array[String]:
 static func decide(repo: DataRepository, state: GameState, host_code: String) -> void:
 	if state.force.hosts.has(host_code) and state.force.hosts[host_code].mode == EnemyHost.MODE_HOLD \
 			and EnemyHost.role_of(repo, state, host_code) != RaidHost.ROLE_RESERVE:
-		EnemyGarrison._move_on(repo, state, host_code)
+		EnemyGarrison._move_on(repo, state, host_code, func(host: String) -> void: _march_host(repo, state, host))
 	else:
 		_think(repo, state, host_code)
 

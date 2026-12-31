@@ -26,11 +26,6 @@ static func follow(entry: Regiment, foe: String) -> void:
 	entry.follow_foe = foe
 
 
-## `entry` marches after nobody any longer.
-static func let_be(entry: Regiment) -> void:
-	entry.unset("follow_foe")
-
-
 ## The foe's name, kept in what is written about him: a town's militia leaves the roster when it is
 ## gone, and is then only "the enemy" (a message).
 static func name_of(repo: DataRepository, state: GameState, foe: String) -> Variant:
@@ -65,12 +60,12 @@ static func follow_day(repo: DataRepository, state: GameState) -> void:
 		var battle := Battle.of(state, code)
 		if battle != null:
 			if Battle.side_of(battle, foe) != "":
-				let_be(Regiment.edit_of(state, code))   # it has reached him
+				Regiment.edit_of(state, code).unset("follow_foe")   # it has reached him
 			continue
 		var end := __end_of(repo, state, code, foe)
 		if end != "":
 			var entry := Regiment.edit_of(state, code)
-			let_be(entry)
+			entry.unset("follow_foe")
 			if entry.order == ArmySystem.ORDER_MARCH and not entry.tie.battle_retreat:
 				ArmyRoute.set_garrison(repo, state, code)
 			said.append(Msg.make(end, {"regiment": code, "foe": name_of(repo, state, foe),

@@ -34,7 +34,7 @@ func _init() -> void:
 			war = int(args[i + 1])
 	var repo := DataRepository.load_all("res://data")
 	if repo == null:
-		push_error("market_run: %s" % DataRepository.last_error)
+		push_error("market_run: %s" % DataCsv.last_error)
 		quit(1)
 		return
 	var reign := Months.new(repo)
