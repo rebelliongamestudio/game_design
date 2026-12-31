@@ -11,6 +11,7 @@ const BENDS: Dictionary[String, float] = {"CHARGE": 2.0}  ## degrees a frame his
 const BEND := 2.2       ## the same of the others
 const AHEAD := 1.8      ## metres ahead he looks at the line he is to go along
 const EASE := 8         ## frames he takes to get into his step, and out of it
+const OFF := Vector2i(16, 32)  ## the frames of a fall in which he is off his feet
 const PIVOT_FROM := 14.0  ## degrees from which he turns on the spot before he sets off
 const STRETCH := 0.12   ## the most his step is made longer or shorter, for him to come out on the right foot
 
@@ -46,6 +47,20 @@ func put(what: Array, new: bool) -> void:
 	shown.append(what)
 
 
+## Where his road is now, for `back` to take him back to.
+func mark() -> Array:
+	return [now(), at, yaw]
+
+
+func back(to: Array) -> void:
+	shown.resize(to[0])
+	begins.resize(to[0])
+	track.resize(to[0])
+	looks.resize(to[0])
+	at = to[1]
+	yaw = to[2]
+
+
 func frames(clip: String) -> int:
 	return int(roundf(anim.get_animation(Map3DAnimator.clip_named(anim, clip)).length * FPS))
 
@@ -65,25 +80,29 @@ func hold(f: int) -> void:
 		put(what, false)
 
 
-## Does `clip` once at `tempo`; he goes on as in a run for its first `going` frames, and is turned `by` degrees in it
-## while he is off his feet, between the frames `off.x` and `off.y`.
-func once(clip: String, tempo := 1.0, blend := 4, going := 0, by := 0.0, off := Vector2i(16, 32)) -> void:
+## Does `clip` once at `tempo`; he goes on as in a run for its first `going` frames, and is turned `by` degrees and thrown
+## `far` in it while he is off his feet, between the frames OFF.x and OFF.y.
+func once(clip: String, tempo := 1.0, blend := 4, going := 0, by := 0.0, far := Vector2.ZERO) -> void:
 	var n := int(ceilf(frames(clip) / tempo))
 	var from := yaw
+	var flown := 0.0
 	for i in n + 1:
 		var t := minf(i * tempo, frames(clip))
 		put([clip, t, blend], i == 0)
 		if t < going:
 			at += turned(steps["CHARGE"].pace * minf(tempo, going - t))
-		yaw = from + by * smoothstep(off.x, off.y, t)
+		var share := smoothstep(OFF.x, OFF.y, t)
+		yaw = from + by * share
+		at += far * (share - flown)
+		flown = share
 
 
 func turned(v: Vector2) -> Vector2:
 	return v.rotated(-deg_to_rad(yaw))
 
 
-## Turns on the spot to `to` degrees, as the map turns a standing man.
-func pivot(to: float) -> void:
+## Turns on the spot to `to` degrees, as the map turns a standing man, in `haste` of the time it gives him.
+func pivot(to: float, haste := 1.0) -> void:
 	var by := wrapf(to - yaw, -180.0, 180.0)
 	if absf(by) < 2.0:
 		return
@@ -95,7 +114,7 @@ func pivot(to: float) -> void:
 		for i in 2 * Legs.STEP:
 			put(["MARCH", from_step, 2 * Legs.STEP], i == 0)
 	var from := yaw
-	var n := maxi(int(frames(clip) * clampf(absf(by) / 90.0, 0.7, 1.5)), 12)
+	var n := maxi(int(frames(clip) * clampf(absf(by) / 90.0, 0.7, 1.5) * haste), 12)
 	for i in n + 1:
 		yaw = from + by * i / n
 		put([clip, float(i) / n, 9, Map3DUnitTurn.grid_udeg(roundi(by), 1)], i == 0)
@@ -122,6 +141,7 @@ func go(clip: String, to: Vector2, ends := -1.0, quick := Vector3(0.0, 1.0, 0.3)
 				off = long
 				n = clampf(strides, total / (1.0 + STRETCH), total * (1.0 + STRETCH))
 				t = from
+	quick *= n / total  # a longer step does not make him faster
 	var rates := PackedFloat32Array()
 	var sum := 0.0
 	while sum < n - 0.001:

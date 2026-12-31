@@ -21,7 +21,7 @@ const RUN_FROM := 8.5    ## how far apart the fronts are when a charge breaks in
 const ROOM := 1.5        ## metres between two files, wide enough for a foe to go through
 const CLOSED := 1.2      ## the same in the closed formation
 const MEET := 1.2        ## metres between two men, along the road, when a blow lands
-const ASIDE := 2.4       ## metres a clash with roads of its own is set off the middle, for both formations to stand in the picture after it
+const ASIDE := 2.6       ## metres a clash with roads of its own is set off the middle, for both formations to stand in the picture after it
 const BLOW: Dictionary[String, int] = {"CHARGE": 9, "ADVANCE": 15, "LOW": 15, "ROOF": 15}
 
 var __pairs := PackedStringArray(["charge-charge", "charge-flanks", "charge-turtle", "flanks-turtle"])
