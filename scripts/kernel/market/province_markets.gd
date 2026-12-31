@@ -76,20 +76,28 @@ static func _priced(repo: DataRepository, state: GameState, code: String, pool: 
 	return out
 
 
-## The provinces that the market `code` is made of, and what each weighs: itself alone, or for "" every province of
-## the realm that has a market, by its need of `pool`.
-static func _weights(repo: DataRepository, state: GameState, code: String, pool: String) -> Dictionary[String, int]:
-	var out: Dictionary[String, int] = {}
+## The provinces that the market `code` is made of: itself alone, or for "" every province of the realm that has a
+## market, by code.
+static func _codes(repo: DataRepository, state: GameState, code: String) -> Array[String]:
+	var out: Array[String] = []
 	if code != "":
 		if state.market.provinces.has(code):
-			out[code] = 1
+			out.append(code)
 		return out
 	var realm := repo.resolve_realm("player_realm")
-	var codes: Array = state.market.provinces.keys()
-	codes.sort()
-	for province: String in codes:
+	for province: String in state.market.provinces.keys():
 		if state.land.realm_of(province) == realm:
-			out[province] = need_of(repo, state, province, pool)
+			out.append(province)
+	out.sort()
+	return out
+
+
+## The provinces that the market `code` is made of (_codes), and what each weighs: itself alone, or for "" each by its
+## need of `pool`.
+static func _weights(repo: DataRepository, state: GameState, code: String, pool: String) -> Dictionary[String, int]:
+	var out: Dictionary[String, int] = {}
+	for province: String in _codes(repo, state, code):
+		out[province] = 1 if code != "" else need_of(repo, state, province, pool)
 	return out
 
 

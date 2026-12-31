@@ -20530,10 +20530,10 @@ msgid "goods.buy.quote"
 msgstr "{where}每车 {price} 金，共 {total} 金。"
 
 msgid "goods.factor.barns_empty"
-msgstr "经纪现在{where}以每车 {price} 金收{pool}物资：你先前卖给他的货，他已经全部转手。卖给他的越多，他出价越低。他每月转手 {month}。"
+msgstr "经纪如今{where}以每车 {price} 金收{pool}物资：你先前卖给他的货，他已经全部转手。卖给他的越多，他出价越低。他每月转手 {month}。"
 
 msgid "goods.factor.barns_fill"
-msgstr "经纪现在{where}以每车 {price} 金收{pool}物资，而不是 {full} 金：你先前卖给他的货，还有 {held}压在他仓里。他每月转手 {month}。"
+msgstr "经纪如今{where}以每车 {price} 金收{pool}物资，而不是 {full} 金：你先前卖给他的货，还有 {held}压在他仓里。他每月转手 {month}。"
 
 msgid "goods.factor.barns_full"
 msgstr "经纪不再收{pool}物资：他的仓满了，你卖给他的货还压着 {held}。他每月转手 {month}。"
@@ -24450,10 +24450,10 @@ msgid "order.refused.give_town_besieged"
 msgstr "{town}正被围困，车队进不去"
 
 msgid "order.refused.goods_factor_full"
-msgstr "经纪的仓里只放得下 {room}的{pool}物资了。他每月转手 {month}。"
+msgstr "经纪的仓里只放得下 {room}{pool}物资了。他每月转手 {month}。"
 
 msgid "order.refused.goods_no_gold"
-msgstr "{where}付不起 {goods}的{pool}物资：要 {price} 金，每车 {cart} 金"
+msgstr "{where}付不起 {goods}{pool}物资：要 {price} 金，每车 {cart} 金"
 
 msgid "order.refused.goods_stock_low"
 msgstr "王室的{pool}物资储备只有 {have}"
@@ -24551,8 +24551,11 @@ msgstr "{house}家族不肯出让{manor}：那会使它失去{province}，而它
 msgid "order.refused.march_rides"
 msgstr "给{regiment}的行军令已在途中，约{days_as_days}后送到。"
 
+msgid "order.refused.market_cut_off"
+msgstr "{province}的首府被围或已被武力占据，货物运不进也运不出"
+
 msgid "order.refused.market_keeps"
-msgstr "{where}只有 {left}的{pool}物资出售：市场要给百姓留够一个月的用度。"
+msgstr "{where}只有 {left}{pool}物资出售：市场要给百姓留够一个月的用度。"
 
 msgid "order.refused.no_camp"
 msgstr "{regiment}没有兵营"
@@ -25801,7 +25804,7 @@ msgid "outcome.faction.price"
 msgstr "{character}的价钱"
 
 msgid "outcome.goods.bought"
-msgstr "{where}以每车 {price} 金买入 {goods}的{pool}物资"
+msgstr "{where}以每车 {price} 金买入 {goods}{pool}物资"
 
 msgid "outcome.goods.given"
 msgstr "送出你自己的 {goods}货"
@@ -25816,7 +25819,7 @@ msgid "outcome.goods.people_fed"
 msgstr "领主向百姓开了自己的仓"
 
 msgid "outcome.goods.sold"
-msgstr "{where}卖出 {goods}的{pool}物资，起价每车 {price} 金"
+msgstr "{where}以每车 {price} 金卖出 {goods}{pool}物资"
 
 msgid "outcome.goods.town_stocked"
 msgstr "领主用自己的货为{town}添置军需"

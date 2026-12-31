@@ -456,7 +456,7 @@ The LEDGER shows the price, what lies in the barns and what the buildings add be
 | `GOODS_SELL` | sells goods of a pool out of the crown's stores, or the king's own (`from=lord`), into the treasury |
 | `GOODS_BUY` | buys goods of a pool for the crown's stores, out of the treasury |
 
-Either may name a province of the realm: it is then made at that province's market (§13). With none named it is made on all the realm's markets together, at their prices weighed by their needs.
+Either may name a province of the realm: it is then made at that province's market (§13). With none named it is made on all the realm's markets together, at their prices weighed by their needs. A province whose seat is besieged, by either side, or held by force is not traded with by name.
 
 - **A purchase** costs the market's price and the factor's cut on top (`goods_trade_spread`).
 - **A sale** fetches the price less the cut, and never more than the cheapest purchase in the realm costs at that moment, so nobody is paid more for goods than it takes to fetch them. A purchase that empties the cheapest market raises its price at the month's end, and that limit with it: a round trip over the month can then gain a few gold.

@@ -62,11 +62,7 @@ static func cart_brings(repo: DataRepository, state: GameState, pool: String, ma
 ## The units of `pool` that are for sale at `market`: what lies there over market_keeps per mille of a month's need,
 ## which a market keeps for its people.
 static func for_sale(repo: DataRepository, state: GameState, pool: String, market: String) -> int:
-	var sum := 0
-	var spare := __spare(repo, state, pool, market)
-	for code: String in spare:
-		sum += spare[code]
-	return sum
+	return __sum(__spare(repo, state, pool, market))
 
 
 ## Puts `units` of `pool` on `market` at once, over the realm's markets by their needs for REALM, and tells them to
@@ -83,7 +79,7 @@ static func put(repo: DataRepository, state: GameState, pool: String, market: St
 static func take(repo: DataRepository, state: GameState, pool: String, market: String, units: int,
 		cause := CAUSE) -> void:
 	var spare := __spare(repo, state, pool, market)
-	var shares := TownStores.apportion(mini(units, for_sale(repo, state, pool, market)), spare)
+	var shares := TownStores.apportion(mini(units, __sum(spare)), spare)
 	for code: String in shares:
 		__move(state, code, pool, -int(shares[code]), cause)
 
@@ -96,7 +92,7 @@ static func _sell_millionths(repo: DataRepository, state: GameState, pool: Strin
 	var spread := __spread(repo)
 	@warning_ignore("integer_division")  # down to a whole millionth
 	var most := priced[0] * (1000 - spread) / priced[1]
-	for code: String in ProvinceMarkets._weights(repo, state, REALM, pool):
+	for code: String in ProvinceMarkets._codes(repo, state, REALM):
 		most = mini(most, state.market.provinces[code].shelf(pool).price * (1000 + spread))
 	return most
 
@@ -123,11 +119,18 @@ static func __up(part: int, whole: int) -> int:
 static func __spare(repo: DataRepository, state: GameState, pool: String, market: String) -> Dictionary[String, int]:
 	var keeps := int(repo.bal("market_keeps"))
 	var out: Dictionary[String, int] = {}
-	for code: String in ProvinceMarkets._weights(repo, state, market, pool):
+	for code: String in ProvinceMarkets._codes(repo, state, market):
 		@warning_ignore("integer_division")  # whole units
 		var kept := ProvinceMarkets.need_of(repo, state, code, pool) * keeps / 1000
 		out[code] = maxi(state.market.provinces[code].shelf(pool).stock - kept, 0)
 	return out
+
+
+static func __sum(units: Dictionary[String, int]) -> int:
+	var sum := 0
+	for code: String in units:
+		sum += units[code]
+	return sum
 
 
 static func __move(state: GameState, code: String, pool: String, units: int, cause: String) -> void:

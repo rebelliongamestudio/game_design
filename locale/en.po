@@ -25202,6 +25202,9 @@ msgstr "An order to march is on the road to {regiment}; it arrives in about {day
 msgid "order.refused.march_through_sea"
 msgstr "{regiment} cannot march through the sea"
 
+msgid "order.refused.market_cut_off"
+msgstr "No goods go to or from {province}: its seat is besieged or held by force"
+
 msgid "order.refused.market_keeps"
 msgstr "For sale {where}: only {left} of {pool} goods. The market keeps a month of its people's need."
 
@@ -26540,7 +26543,7 @@ msgid "outcome.goods.people_fed"
 msgstr "the lord's own barns opened to the people"
 
 msgid "outcome.goods.sold"
-msgstr "sold {goods} of {pool} goods {where}, from {price} gold a cart"
+msgstr "sold {goods} of {pool} goods {where} at {price} gold a cart"
 
 msgid "outcome.goods.town_stocked"
 msgstr "army stores for {town} from the lord's own goods"

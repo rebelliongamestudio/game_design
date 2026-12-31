@@ -131,12 +131,13 @@ static func __figure(data: DataRepository, pool: String, v: float) -> String:
 	return str(int(v)) if v == floorf(v) else String.num(v, 2)
 
 
-## What a cart is worth: the actions that trade or give goods take gold, so a player's "a hundred carts"
-## has to become their worth.
+## What a cart is worth at the base price: the actions that trade or give goods take gold, so a player's "a hundred
+## carts" has to become their worth.
 static func __cart_worths(data: DataRepository) -> String:
 	var civil := GoodsFigure.units_a_cart("civil", data)
-	return ("A cart of civil goods is worth %d gold, a cart of strategic goods %d. An action that takes gold for goods"
-		+ " takes their worth: a hundred carts of civil goods is gold %d.") % [civil, GoodsFigure.units_a_cart("strategic", data), civil * 100]
+	return ("At the base price a cart of civil goods is worth %d gold, a cart of strategic goods %d; what is paid for"
+		+ " them follows the market. An action that takes gold for goods takes their worth at the base price: a hundred"
+		+ " carts of civil goods is gold %d.") % [civil, GoodsFigure.units_a_cart("strategic", data), civil * 100]
 
 
 ## The single order call: the kernel-chosen speaker

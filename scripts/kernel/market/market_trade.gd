@@ -115,8 +115,13 @@ static func __keep(state: GameState, links: Array[Link]) -> void:
 ## Whether goods may pass between the provinces `a` and `b`: both are of the crown's realm, and neither's seat is
 ## among the `besieged` towns or taken by arms. It does not ask whether the two touch: a road joins only those that do.
 static func is_open(repo: DataRepository, state: GameState, besieged: Array[String], a: String, b: String) -> bool:
-	var realm := repo.resolve_realm("player_realm")
-	return __trades(state, besieged, realm, a) and __trades(state, besieged, realm, b)
+	return is_free(repo, state, besieged, a) and is_free(repo, state, besieged, b)
+
+
+## Whether goods may pass into and out of the province `code`: it is of the crown's realm, and its seat is neither
+## among the `besieged` towns nor taken by arms.
+static func is_free(repo: DataRepository, state: GameState, besieged: Array[String], code: String) -> bool:
+	return __trades(state, besieged, repo.resolve_realm("player_realm"), code)
 
 
 ## Whether the province `code` is of `realm` with its seat free. One without a town has no seat to be cut off.

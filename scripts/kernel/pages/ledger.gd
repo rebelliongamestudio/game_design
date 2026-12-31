@@ -512,8 +512,8 @@ static func line_of(repo: DataRepository, state: GameState, order: LedgerOrder, 
 	return order.line_on(repo, node_id, names, maxi(paid, 0))
 
 
-## What an order's line is explained by, as a message: a purchase's by the price a cart at its market and what it
-## comes to, a sale's by the factor's price and why it is low, a gift's by what it comes to.
+## What an order's line is explained by, as a message: a purchase's by the price a cart at its market and what the
+## treasury pays in all, the factor's fee in it, a sale's by the factor's price and why it is low, a gift's by what it comes to.
 static func hint_of(repo: DataRepository, state: GameState, order: LedgerOrder, node_id: String) -> Variant:
 	var request := ActionRequest.make(order.action_code, order.params_on(node_id))
 	if order.action_code == "GOODS_GIVE":
@@ -523,7 +523,8 @@ static func hint_of(repo: DataRepository, state: GameState, order: LedgerOrder, 
 		var market := GoodsTrade.market_of(request.params)
 		return Msg.make("goods.buy.quote", {"where": CrownTrade.place(market),
 			"price": CrownTrade.cart_cost(repo, state, pool, market),
-			"total": CrownTrade.cost(repo, state, pool, market, int(request.params["gold"]))})
+			"total": CrownTrade.cost(repo, state, pool, market, int(request.params["gold"]))
+				+ int(OrderCost.gold_of(repo, order.action_code))})
 	if order.action_code != "GOODS_SELL":
 		return order.explained()
 	return GoodsFactor.said(repo, state, String(request.params["pool"]), GoodsTrade.market_of(request.params))

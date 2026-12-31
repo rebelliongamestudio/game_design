@@ -94,8 +94,9 @@ static func settle_month(repo: DataRepository, state: GameState) -> void:
 ## `units` at `full` millionths of their worth, with `lying` halves of a unit in his barns, down to whole gold: the
 ## share of the full price falls in a straight line to goods_factor_least_permille with full barns.
 static func __paid(repo: DataRepository, state: GameState, units: int, full: int, lying: int) -> int:
-	var whole := 2000 * barns(repo, state)
-	var share := whole - (1000 - int(repo.bal("goods_factor_least_permille"))) * mini(lying, 2 * barns(repo, state))
+	var room_of_barns := barns(repo, state)
+	var whole := 2000 * room_of_barns
+	var share := whole - (1000 - int(repo.bal("goods_factor_least_permille"))) * mini(lying, 2 * room_of_barns)
 	var worth := units * full
 	@warning_ignore("integer_division")  # units x full x share / whole, in two parts to stay in 64 bits
 	return (worth / whole * share + worth % whole * share / whole) / 1_000_000

@@ -24,7 +24,8 @@ func carry_out() -> void:
 	var units := int(params["gold"])
 	var market := market_of(params)
 	var paid := brings(data, state, params)
-	var cart := CrownTrade.cart_brings(data, state, pool, market)   # as the sale begins
+	@warning_ignore("integer_division")  # what was paid for a cart on the whole, to the nearest whole gold
+	var cart := (paid * GoodsFigure.units_a_cart(pool, data) + units / 2) / units
 	pay(__sold_metric(), float(-units), Msg.make("outcome.goods.out", {"pool": pool}))
 	pay("treasury", float(paid), Msg.make("outcome.goods.sold", {
 		"goods": GoodsFigure.stored(pool, units), "pool": pool, "where": CrownTrade.place(market), "price": cart}))

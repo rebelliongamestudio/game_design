@@ -1,12 +1,12 @@
 class_name MarketCauses
 extends RefCounted
 ## Why a price is what it is. Each shelf of a province's market (MarketShelf.causes) keeps what has moved its stock
-## of late, in thousandths of a unit, more goods positive, under a code of CODES: `fields` what the hazards took of its own rent,
-## `hands` what its hands turn over what comes with them at rest, `trade` what came in over the roads less what went,
-## `thrift` what the price holds back of the need (less than nothing where it has more eaten), `law` what the laws
-## take off what would be eaten, `king` and `army` what the crown and its army put on the market or take off it
-## (note). Each month every cause is first kept at market_cause_kept per mille (data/economy/balance.csv), then gets
-## the month's units.
+## of late, in thousandths of a unit, more goods positive, under a code of CODES: `fields` what the hazards took of
+## its own rent, `hands` what its hands turn over what comes with them at rest, `trade` what came in over the roads
+## less what went, `thrift` what the price holds back of the need (less than nothing where it has more eaten), `law`
+## what the laws take off what would be eaten, `king` and `army` what the crown and its army put on the market or take
+## off it (note). Each month every cause is first kept at market_cause_kept per mille (data/economy/balance.csv), then
+## gets the month's units.
 ##
 ## What a price stands over or under the base is told in lines (of). A cause's goods are worth what they move the
 ## cover, at the slope of the price line on the side of the normal cover where the stock now lies. The line LAND is
