@@ -49,7 +49,7 @@ func __part_of(s: GameState, town: String, permille: int) -> MonthYield:
 	for cell: int in SiegeSystem._taken_cells(repo, s, town):
 		var line := RealmEconomy.line_of(repo, s, cell)
 		@warning_ignore("integer_division")
-		out.add(MonthYield.new(int(line["tax"]) * permille / 1000, int(line["strategic"]) * permille / 1000, int(line["civil"]) * permille / 1000))
+		out.add(MonthYield.new(line.tax * permille / 1000, line.strategic * permille / 1000, line.civil * permille / 1000))
 	return out
 
 

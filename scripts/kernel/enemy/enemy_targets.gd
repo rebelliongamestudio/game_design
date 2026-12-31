@@ -174,7 +174,7 @@ static func _gather(repo: DataRepository, state: GameState, host_code: String) -
 	var seen := Sight.seen_by_host(repo, state, host_code)
 	var player := repo.resolve_realm("player_realm")
 	for prov: String in state.land.provinces_of(player):
-		var lines: Dictionary = {}   # the province's months, read when a manor of it is a candidate
+		var lines: Dictionary[int, RealmEconomy.Line] = {}   # the province's months, read when a manor of it is a candidate
 		for cell: int in state.land.manors_of(prov):
 			var town := MapManors.burg_of(repo, cell)
 			var kind := EnemyHost.KIND_TOWN if town != "" else EnemyHost.KIND_MANOR

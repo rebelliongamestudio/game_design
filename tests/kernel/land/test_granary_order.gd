@@ -37,7 +37,7 @@ func test_it_stands_when_its_days_are_up() -> void:
 		state.day += 1
 		Artisans.advance_works(data, state)
 	assert_true(ManorBuildings.has_building(state, site, GRANARY))
-	assert_eq(ManorBuildings.crown_building_effects(data, state)["grain"], data.manor_buildings[GRANARY].yields.grain)
+	assert_eq(ManorBuildings.crown_building_effects(data, state).grain, data.manor_buildings[GRANARY].yields.grain)
 
 
 ## A typed order may leave the manor to the kernel, and may name the province.

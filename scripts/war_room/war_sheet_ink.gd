@@ -145,16 +145,16 @@ static func strokes(repo: DataRepository, land: LandAnswers, sheet: WarSheets.Sh
 		t["works_at"] = (t["at"] as Vector2) - Vector2(0.0, ring + LookTables.number("war_ink_works_px") * px_k * 0.75)
 		t["market_at"] = (t["at"] as Vector2) + Vector2(0.0, ring + LookTables.number("war_ink_market_px") * px_k * 0.75)
 		(out["towns"] as Array).append(t)
-	for m: Dictionary in Elevation.landmarks(repo):
-		if String(m["kind"]) != "high":
+	for m in Elevation.landmarks(repo):
+		if m.kind != "high":
 			continue
-		var at: Vector2 = m["pos"]
+		var at := m.pos
 		if keep.has_point(at):
-			(out["peaks"] as Array).append({"at": (at - r.position) * k, "metres": int(m["metres"]), "lod": int(m["lod"])})
-	for m: Dictionary in Elevation.landmarks(repo):
-		if String(m["kind"]) == "low" and keep.has_point(m["pos"]):
-			(out["hollows"] as Array).append({"at": ((m["pos"] as Vector2) - r.position) * k,
-				"metres": int(m["metres"]), "lod": int(m["lod"])})
+			(out["peaks"] as Array).append({"at": (at - r.position) * k, "metres": m.metres, "lod": m.lod})
+	for m in Elevation.landmarks(repo):
+		if m.kind == "low" and keep.has_point(m.pos):
+			(out["hollows"] as Array).append({"at": (m.pos - r.position) * k,
+				"metres": m.metres, "lod": m.lod})
 	# the map's marks: sheet-layer glyphs, a
 	# brigand's or pirate's reach as a ring
 	out["places"] = []
@@ -164,11 +164,11 @@ static func strokes(repo: DataRepository, land: LandAnswers, sheet: WarSheets.Sh
 	for t: String in repo.war_mark_hazards:
 		reach_px = maxf(reach_px, repo.war_mark_hazards[t].reach_km / per_px)
 	var reach_keep := keep.grow(reach_px)
-	for m: Dictionary in MarkLook.inked(repo, "sheet"):
-		var at: Vector2 = m["at"]
+	for m in MarkLook.inked(repo, "sheet"):
+		var at: Vector2 = m.mark.at
 		if not reach_keep.has_point(at):
 			continue
-		var hz: MarkHazard = repo.war_mark_hazards.get(String(m["type"]))
+		var hz: MarkHazard = repo.war_mark_hazards.get(m.mark.type)
 		var spot := (at - r.position) * k
 		# a mark on a town stands aside, left of its ring (the name runs right):
 		# the reach ring keeps the true spot
@@ -178,7 +178,7 @@ static func strokes(repo: DataRepository, land: LandAnswers, sheet: WarSheets.Sh
 			var ring := LookTables.number("war_ink_town_px") * px_k * (1.0 + LookTables.number("war_ink_town_tier_growth") * float(int(t["tier"])))
 			if glyph_at.distance_to(t["at"]) < ring + half * 1.4:
 				glyph_at = (t["at"] as Vector2) - Vector2(ring + half * 1.5, 0.0)   # a clear gap, never touching
-		(out["places"] as Array).append({"at": glyph_at, "ring_at": spot, "glyph": String(m["glyph"]),
+		(out["places"] as Array).append({"at": glyph_at, "ring_at": spot, "glyph": m.look.glyph,
 			"hazard_r": 0.0 if hz == null else hz.reach_km / per_px * k})
 	if bake != null:
 		var step := LookTables.number("war_ink_wood_step_km") * MapCoords.px_per_unit(repo)

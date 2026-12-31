@@ -318,15 +318,16 @@ static func controlled_provinces(repo: DataRepository, state: GameState) -> Arra
 	var c := StateCache.of(state, &"map_manors")
 	var sig := hash([repo.get_instance_id(), state.land.houses_revision, state.land.tree_revision,
 		crown(state), state.house_was])
-	if c.has("control") and int(c["control"]["sig"]) == sig:
-		return c["control"]["provinces"]
+	if c.get("control_key") == sig:
+		return c["controlled"]
 	var out: Array = []
 	var codes: Array = repo.provinces.keys()
 	codes.sort()
 	for code: String in codes:
 		if crown_controls(repo, state, code):
 			out.append(code)
-	c["control"] = {"sig": sig, "provinces": out}
+	c["control_key"] = sig
+	c["controlled"] = out
 	return out
 
 ## The province the player's view opens on: the controlled province holding the realm's capital, else the first
@@ -470,8 +471,10 @@ static func people_by_field(repo: DataRepository, state: GameState, province_cod
 		if burg != "":
 			burg_cells.append(id)
 			burg_weights.append(float(repo.burgs[burg].population))
-	return {"rural_population": apportion(cells, weights, __folk_of(repo, state, province_code, "rural_population")),
-		"urban_population": apportion(burg_cells, burg_weights, __folk_of(repo, state, province_code, "urban_population"))}
+	var out: Dictionary[String, Dictionary] = {}
+	out["rural_population"] = apportion(cells, weights, __folk_of(repo, state, province_code, "rural_population"))
+	out["urban_population"] = apportion(burg_cells, burg_weights, __folk_of(repo, state, province_code, "urban_population"))
+	return out
 
 ## The province's people of one kind (WorldField.PEOPLE), 0 where nothing says.
 static func __folk_of(repo: DataRepository, state: GameState, province_code: String, field: String) -> int:

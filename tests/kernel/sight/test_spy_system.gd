@@ -36,7 +36,7 @@ func _foreign_manor(s: GameState) -> int:
 	ids.sort()
 	for id: int in ids:
 		if s.land.realm_of(s.land.province_of(id)) != realm \
-				and not towns.has(id) and int(RealmEconomy.line_of(repo, s, id)["people"]) >= 500:
+				and not towns.has(id) and RealmEconomy.line_of(repo, s, id).people >= 500:
 			return id
 	return -1
 
@@ -107,7 +107,7 @@ func test_the_column_and_the_facts() -> void:
 	assert_eq(good.column, "credible")
 	assert_eq(good.subject.kind, MapTarget.Kind.MANOR)
 	var p := good.fact("people") as Missive.Span
-	assert_true(p.lo <= int(line["people"]) and int(line["people"]) <= p.hi, "true value inside")
+	assert_true(p.lo <= line.people and line.people <= p.hi, "true value inside")
 	assert_eq(Words.text(NameAnswers.of(repo, s), good.fact("holder").told()), "House " + MapManors.owner_of(repo, s, f))
 	var bad := SpySystem._report(repo, s, _at(f), 200, 300)
 	assert_eq(bad.column, "rumour")
@@ -275,12 +275,12 @@ func test_the_report_names_the_chief_good() -> void:
 	var s := SuiteData.campaign(repo, 7)
 	var f := _foreign_manor(s)
 	var line := RealmEconomy.line_of(repo, s, f)
-	var chief := ManorEconomy.focus_units(repo, s, f, int(line["people"]), s.tick)
-	assert_ne(String(chief["good"]), "", "the manor works a good")
-	var good_label := repo.goods[String(chief["good"])].label
+	var chief := ManorEconomy.focus_units(repo, s, f, line.people, s.tick)
+	assert_ne(chief.good, "", "the manor works a good")
+	var good_label := repo.goods[chief.good].label
 	var out := SpySystem._report(repo, s, _at(f), 1000, 0).fact("output") as Missive.Span
 	assert_eq(Words.text(NameAnswers.of(repo, s), out.label), "%s a month" % good_label)
-	assert_true(out.lo <= int(chief["units"]) and int(chief["units"]) <= out.hi,
+	assert_true(out.lo <= chief.units and chief.units <= out.hi,
 		"the chief good's own units inside the span")
 
 

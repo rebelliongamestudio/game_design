@@ -131,7 +131,7 @@ static func __inflow(repo: DataRepository, state: GameState, town: String) -> in
 	var lines := RealmEconomy.lines_table(repo, state, SiegeSystem._taken_cells(repo, state, town))
 	var gold := 0
 	for cell: int in lines:
-		gold += int(lines[cell]["strategic"])
+		gold += (lines[cell] as RealmEconomy.Line).strategic
 	return gold * TownStores.units_per_gold(repo)
 
 

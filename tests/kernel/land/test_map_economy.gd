@@ -46,14 +46,6 @@ func test_production_from_a_burg_with_no_province_is_dropped() -> void:
 		assert_false(out[province].has("iron") and out[province]["iron"] > 50.0,
 			"the orphan's 99 iron went nowhere, and so did the unknown burg's")
 
-func test_the_dominant_good_carries_its_share_of_the_province() -> void:
-	var repo := _repo()
-	var d := MapEconomy.dominant(repo, "p1")
-	assert_eq(String(d["good"]), "grain")
-	assert_eq(d["units"], 15.0)
-	assert_almost_eq(float(d["share"]), 15.0 / 19.0, 0.0001, "15 of the 19 p1 makes")
-	assert_eq(MapEconomy.dominant(repo, "nowhere"), {}, "a province that makes nothing")
-
 func test_a_good_is_filed_under_its_first_tag() -> void:
 	var repo := _repo()
 	assert_eq(GoodKind.tag_of(repo, "iron"), "ore")
@@ -96,15 +88,15 @@ func test_a_burg_stands_in_the_land_cell_that_holds_its_point() -> void:
 func test_a_manor_gathers_what_its_settlements_make() -> void:
 	var manors := MapEconomy.manors(_manor_repo())
 	assert_eq(manors.size(), 2, "two working manors; the water cell has none")
-	var home: Dictionary = manors[0]
-	assert_eq(home["burgs"], ["a", "b"])
-	assert_eq(home["goods"]["grain"], 15.0, "10 from a, 5 from b")
-	assert_eq(String(home["good"]), "grain", "its chief good")
-	assert_eq(home["units"], 15.0)
-	assert_eq(home["total"], 19.0, "15 grain and 4 iron")
-	var east: Dictionary = manors[1]
-	assert_eq(String(east["good"]), "iron", "the orphan's 99 iron outweighs c's 7 wine")
-	assert_eq(east["total"], 106.0)
+	var home := manors[0]
+	assert_eq(home.burgs, ["a", "b"])
+	assert_eq(home.goods["grain"], 15.0, "10 from a, 5 from b")
+	assert_eq(home.good, "grain", "its chief good")
+	assert_eq(home.units, 15.0)
+	assert_eq(home.total, 19.0, "15 grain and 4 iron")
+	var east := manors[1]
+	assert_eq(east.good, "iron", "the orphan's 99 iron outweighs c's 7 wine")
+	assert_eq(east.total, 106.0)
 
 func test_a_manors_land_value_is_its_biomes_habitability() -> void:
 	var repo := _manor_repo()

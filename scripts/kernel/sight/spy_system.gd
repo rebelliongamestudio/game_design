@@ -113,9 +113,9 @@ class Output:
 static func chief_output(repo: DataRepository, state: GameState, cell: int, people: int,
 		all_units: int) -> Output:
 	var chief := ManorEconomy.focus_units(repo, state, cell, people, state.tick)
-	if not repo.goods.has(String(chief["good"])):
+	if not repo.goods.has(chief.good):
 		return Output.new(__label(repo, "output"), all_units)
-	return Output.new(Msg.make("letter.label.good_a_month", {"good": String(chief["good"])}), int(chief["units"]), String(chief["good"]))
+	return Output.new(Msg.make("letter.label.good_a_month", {"good": chief.good}), chief.units, chief.good)
 
 
 ## The report a spy at `at` files for quality q and bias (per mille). Pure. What the whole country knows
@@ -147,7 +147,7 @@ static func _report(repo: DataRepository, state: GameState, at: Vector2, q: int,
 		var wl := _estimate(repo, ManorBars._worth_of(line), q, bias, __round_to(repo, "worth"))
 		facts.append(Missive.Span.new("worth", __label(repo, "worth"), int(wl[0]), int(wl[1])))
 		# The chief good by name and ITS units a month.
-		var made := chief_output(repo, state, cell, int(line["people"]), int(line.get("units", 0)))
+		var made := chief_output(repo, state, cell, line.people, line.units)
 		var units := _estimate(repo, made.units, q, bias, __round_to(repo, "output"))
 		var output := Missive.Span.new("output", made.label, int(units[0]), int(units[1]))
 		if made.good != "":

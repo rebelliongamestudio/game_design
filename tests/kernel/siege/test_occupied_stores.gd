@@ -67,7 +67,7 @@ func _fall(s: GameState) -> void:
 func _strategic_of(s: GameState, cells: Array) -> int:
 	var gold := 0
 	for cell: int in cells:
-		gold += int(RealmEconomy.line_of(repo, s, cell)["strategic"])
+		gold += RealmEconomy.line_of(repo, s, cell).strategic
 	return gold
 
 
@@ -187,7 +187,7 @@ func test_the_months_goods_of_its_manors_go_to_the_holder() -> void:
 	assert_eq(s.land.occupation_of(town).stores, had + month)
 	assert_false(s.land.town(town).stock != null)
 	for cell: int in before:
-		if int(RealmEconomy.line_of(repo, s, cell)["strategic"]) > 0:
+		if RealmEconomy.line_of(repo, s, cell).strategic > 0:
 			assert_true(MapManors.set_owner(repo, s, cell, String(before[cell]), "test"))
 			break
 	assert_lt(TownStores.month_of_occupied(repo, s, town), month, "a manor it lost gives it nothing")

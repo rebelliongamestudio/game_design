@@ -103,7 +103,7 @@ func test_a_third_repository_gets_what_the_second_worked_out() -> void:
 	var second := MapEconomy.land_grid(SuiteData.repo())
 	var third := SuiteData.repo()
 	assert_same(MapEconomy.land_grid(third), second)
-	assert_true(second.is_read_only(), "nobody writes what the others read")
+	assert_true(second.grid.is_read_only(), "nobody writes what the others read")
 	third.cells.erase(third.cells.keys()[0])
 	assert_same(MapEconomy.land_grid(third), second, "as any bucket: until it is dropped")
 	third.derived_cache.drop(&"map_economy")

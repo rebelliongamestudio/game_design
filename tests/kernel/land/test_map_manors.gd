@@ -76,7 +76,7 @@ func _repo() -> DataRepository:
 	return r
 
 ## The manor's chief-good yield, whole units a month.
-func _focus_units(r: DataRepository, s: GameState, cell: int) -> Dictionary:
+func _focus_units(r: DataRepository, s: GameState, cell: int) -> ManorEconomy.Chief:
 	return ManorEconomy.focus_units(r, s, cell, MapManors.people_of(r, s, cell), s.tick)
 
 func _state(r: DataRepository) -> GameState:
@@ -239,7 +239,7 @@ func test_people_are_the_provinces_shared_by_land_and_town() -> void:
 	assert_eq(MapManors.people_of(r, s, 1) + MapManors.people_of(r, s, 2), 4000,
 		"the province entire")
 	assert_eq(MapManors.people_of(r, s, 4), 800)
-	assert_almost_eq(float(ManorEconomy.line_of(r, s, 2, s.tick)["tax"]), float(RealmEconomy.line_of(r, s, 2)["tax"]), 0.0001,
+	assert_almost_eq(ManorEconomy.line_of(r, s, 2, s.tick).tax, RealmEconomy.line_of(r, s, 2).tax, 0.0001,
 		"the card's rent is the cached line's tax")
 	# A ledger move on the province reaches its manors with nothing stored.
 	WorldLedger.apply(r, s, "economy.provinces.p.rural_population", -1000.0, "plague", "test", false, MilitaryCohort.held_at(r, s, "economy.provinces.p.rural_population"))
@@ -254,8 +254,8 @@ func test_people_are_the_provinces_shared_by_land_and_town() -> void:
 func test_buildings_rent_and_defence() -> void:
 	var r := _repo()
 	var s := _state(r)
-	var plain := float(ManorEconomy.line_of(r, s, 2, s.tick)["tax"])
-	assert_almost_eq(plain, float(ManorEconomy.line_of(r, s, 2, s.tick)["tax"]), 0.0001,
+	var plain := ManorEconomy.line_of(r, s, 2, s.tick).tax
+	assert_almost_eq(plain, ManorEconomy.line_of(r, s, 2, s.tick).tax, 0.0001,
 		"the card reads ManorEconomy's line")
 	assert_almost_eq(plain, 50.0, 0.0001)
 	assert_false(ManorBuildings.build(r, s, 2, "castle", "raised"), "no such building")
@@ -263,8 +263,8 @@ func test_buildings_rent_and_defence() -> void:
 	assert_true(ManorBuildings.build(r, s, 2, "mill", "raised a mill"))
 	assert_false(ManorBuildings.build(r, s, 2, "mill", "raised a mill"), "one mill per manor")
 	assert_eq(ManorBuildings.buildings_of(s, 2), ["mill"])
-	assert_almost_eq(float(ManorEconomy.line_of(r, s, 2, s.tick)["tax"]), float(ManorEconomy.line_of(r, s, 2, s.tick)["tax"]), 0.0001)
-	assert_gt(float(ManorEconomy.line_of(r, s, 2, s.tick)["tax"]), plain, "a mill's tax bonus raises the month's tax")
+	assert_almost_eq(ManorEconomy.line_of(r, s, 2, s.tick).tax, ManorEconomy.line_of(r, s, 2, s.tick).tax, 0.0001)
+	assert_gt(ManorEconomy.line_of(r, s, 2, s.tick).tax, plain, "a mill's tax bonus raises the month's tax")
 	assert_almost_eq(ManorBuildings.building_cost(r, s, 2), 30.0, 0.0001,
 		"the mill's CIVIL cost, not its gold one")
 	assert_almost_eq(ManorFocus.defence_of(r, s, 2), 10.0, 0.0001)
@@ -367,9 +367,9 @@ func test_a_manor_works_a_chief_good_its_land_allows() -> void:
 	assert_eq(ManorFocus.default_focus(r, 1), "grain")
 	assert_eq(ManorFocus.focus_of(r, s, 1), "grain")
 	var grain := ManorEconomy.focus_units(r, s, 1, MapManors.people_of(r, s, 1), s.tick)
-	assert_eq(String(grain["good"]), "grain")
-	assert_eq(int(grain["units"]), 12)
-	assert_almost_eq(float(ManorEconomy.line_of(r, s, 2, s.tick)["tax"]), float(ManorEconomy.line_of(r, s, 2, s.tick)["tax"]), 0.0001,
+	assert_eq(grain.good, "grain")
+	assert_eq(grain.units, 12)
+	assert_almost_eq(ManorEconomy.line_of(r, s, 2, s.tick).tax, ManorEconomy.line_of(r, s, 2, s.tick).tax, 0.0001,
 		"the chief good pays in goods, not in tax")
 	assert_almost_eq(ManorPrice.base_value_of(r, s, 1), (60.0 + 12.0 * 2.0) * 1.18, 0.001,
 		"the yield counts in the value like town trade does")
@@ -380,16 +380,17 @@ func test_a_manor_works_a_chief_good_its_land_allows() -> void:
 	assert_eq(s.land.tables()["manor_focus"], {"1": {"focus": "fish", "since": 3}})
 	assert_eq(String(s.country.manor_log[0].to), "fish")
 	assert_almost_eq(ManorFocus.focus_ramp(r, s, 1), 0.0, 0.001, "nothing on the tick it turns")
-	assert_eq(int(_focus_units(r, s, 1)["units"]), 0)
+	assert_eq(_focus_units(r, s, 1).units, 0)
 	s.tick = 4
-	assert_eq(int(_focus_units(r, s, 1)["units"]), 5, "half settled: 4.8 rounds to 5")
+	assert_eq(_focus_units(r, s, 1).units, 5, "half settled: 4.8 rounds to 5")
 	s.tick = 5
-	assert_eq(int(_focus_units(r, s, 1)["units"]), 10, "9.6 rounds to 10")
-	assert_eq(String(_focus_units(r, s, 1)["good"]), "fish")
+	assert_eq(_focus_units(r, s, 1).units, 10, "9.6 rounds to 10")
+	assert_eq(_focus_units(r, s, 1).good, "fish")
 	assert_true(ManorFocus.set_focus(r, s, 2, "ore", "dug"))
-	assert_eq(_focus_units(r, s, 2), {"good": "iron", "units": 2}, "2 500 people on poor land")
+	var dug := _focus_units(r, s, 2)
+	assert_eq([dug.good, dug.units], ["iron", 2], "2 500 people on poor land")
 	assert_almost_eq(ManorFocus.focus_ramp(r, s, 2), 1.0, 0.001, "no transition: at once")
-	assert_almost_eq(float(ManorEconomy.line_of(r, s, 2, s.tick)["tax"]), float(ManorEconomy.line_of(r, s, 2, s.tick)["tax"]), 0.0001)
+	assert_almost_eq(ManorEconomy.line_of(r, s, 2, s.tick).tax, ManorEconomy.line_of(r, s, 2, s.tick).tax, 0.0001)
 	# It survives a save.
 	var back := SuiteData.reloaded(s)
 	assert_eq(back.land.manor(1).focus, "fish")
@@ -484,21 +485,21 @@ func test_finished_buildings_add_to_the_crowns_metrics_each_tick() -> void:
 	assert_true(ManorBuildings.build(r, s, 1, "market", "raised"))
 	assert_true(ManorBuildings.start_work(r, s, 1, "mill", "begun"))
 	var fx := ManorBuildings.building_effects(r, s, [1, 2])
-	assert_almost_eq(float(fx["treasury"]), 3.0, 0.001, "the market's tolls")
-	assert_almost_eq(float(fx["grain"]), 0.0, 0.001, "the mill is not built yet")
+	assert_almost_eq(fx.gold, 3.0, 0.001, "the market's tolls")
+	assert_almost_eq(fx.grain, 0.0, 0.001, "the mill is not built yet")
 	assert_eq(ManorBuildings.building_output_of(r, s, 1), {"cloth": 1.0})
 	assert_eq(ManorBuildings.building_output_of(r, s, 2), {})
 	s.day = 10
 	Artisans.advance_works(r, s)
-	assert_almost_eq(float(ManorBuildings.building_effects(r, s, [1])["grain"]), 2.0, 0.001, "and now it is")
+	assert_almost_eq(ManorBuildings.building_effects(r, s, [1]).grain, 2.0, 0.001, "and now it is")
 	# Only the crown's: cell 2 is Valorin's, so its palisade counts for nothing.
 	assert_true(ManorBuildings.build(r, s, 2, "palisade", "dug"))
 	r.manor_buildings["palisade"].yields.unrest = -0.1
 	r.provinces["p"].kingdom_code = "k"
 	r.realm_bindings = {"player_realm": "k"}
 	var crown := ManorBuildings.crown_building_effects(r, s)
-	assert_almost_eq(float(crown["treasury"]), 3.0, 0.001)
-	assert_almost_eq(float(crown["unrest"]), 0.0, 0.001, "another house's wall")
+	assert_almost_eq(crown.gold, 3.0, 0.001)
+	assert_almost_eq(crown.unrest, 0.0, 0.001, "another house's wall")
 
 ## The default focus follows the terrain: default_on
 ## rows claim cells — coast, high, peak, biomes — in file order, provided

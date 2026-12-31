@@ -32,14 +32,14 @@ func test_the_crowns_manors_bring_what_was_said() -> void:
 	var gain := ProvinceRoads.gain_of(data, state, home)
 	var before := {}
 	for cell: int in state.land.manors_of(home):
-		before[cell] = int(ManorEconomy.line_of(data, state, cell, state.tick)["tax"])
+		before[cell] = ManorEconomy.line_of(data, state, cell, state.tick).tax
 	var province := __tax(state)
 	ProvinceRoads.build(state, home)
 	var more := 0
 	for cell: int in before:
 		var line := ManorEconomy.line_of(data, state, cell, state.tick)
-		var by: int = int(line["tax"]) - int(before[cell])
-		assert_eq(by, int(line["road"]))
+		var by: int = line.tax - int(before[cell])
+		assert_eq(by, line.road)
 		assert_true(by == 0 or MapManors.is_crowns(data, state, cell), "manor %d is not the crown's" % cell)
 		more += by
 	assert_gt(gain, 0)
@@ -110,9 +110,9 @@ func test_a_manor_sold_brings_him_nothing_from_the_road() -> void:
 	ProvinceRoads.build(state, home)
 	var gain := ProvinceRoads.gain_of(data, state, home)
 	for cell: int in state.land.manors_of(home):
-		if int(ManorEconomy.line_of(data, state, cell, state.tick)["road"]) > 0:
+		if ManorEconomy.line_of(data, state, cell, state.tick).road > 0:
 			state.land.give(cell, "Somebody")
-			assert_eq(int(ManorEconomy.line_of(data, state, cell, state.tick)["road"]), 0)
+			assert_eq(ManorEconomy.line_of(data, state, cell, state.tick).road, 0)
 			break
 	assert_lt(ProvinceRoads.gain_of(data, state, home), gain)
 

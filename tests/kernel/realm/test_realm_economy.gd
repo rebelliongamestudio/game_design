@@ -1,4 +1,6 @@
 extends GutTest
+
+const Rows := preload("res://tests/view_rows.gd")
 const SuiteData := preload("res://tests/suite_data.gd")
 ## RealmEconomy: province sums from the columnar cache, the realm
 ## and the crown over the real pack, exact tie-out, and a cache that
@@ -18,14 +20,13 @@ func test_a_province_is_the_sum_of_its_manors_lines() -> void:
 		var sum := MonthYield.new()
 		for cell: int in LandMap.of(data).begins.manors_of(code):
 			var line := ManorEconomy.line_of(data, s, cell, s.tick)
-			sum.add(MonthYield.new(int(line["tax"]), int(line["strategic"]), int(line["civil"]),
-				int(line["lost_strategic"]), int(line["lost_civil"])))
+			sum.add(line)
 			var cached := RealmEconomy.line_of(data, s, cell)
 			var units := 0
-			for good: String in (line["units"] as Dictionary):
-				units += int((line["units"] as Dictionary)[good])
-			assert_eq(cached, {"people": line["people"], "tax": line["tax"],
-				"strategic": line["strategic"], "civil": line["civil"], "units": units},
+			for good: String in line.units:
+				units += int(line.units[good])
+			assert_eq([cached.people, cached.tax, cached.strategic, cached.civil, cached.units],
+				[line.people, line.tax, line.strategic, line.civil, units],
 				"the cache keeps the line of %d" % cell)
 		_assert_same(RealmEconomy.province(data, s, code), sum, "province %s ties out" % code)
 
@@ -135,7 +136,7 @@ func test_a_provinces_lines_come_out_together() -> void:
 	var cells: Array = LandMap.of(data).begins.manors_of(code)
 	assert_eq(lines.size(), cells.size(), "one line per manor of %s" % code)
 	for cell: int in cells:
-		assert_eq(lines[cell], RealmEconomy.line_of(data, s, cell),
+		assert_eq(Rows.of(lines[cell]), Rows.of(RealmEconomy.line_of(data, s, cell)),
 			"the bulk read agrees with the single read on %d" % cell)
 	assert_eq(RealmEconomy.lines_of_province(data, s, "no_such_province"), {})
 
@@ -149,7 +150,7 @@ func test_the_tax_table_groups_its_cells_by_province() -> void:
 	RealmEconomy.realm(data, s)
 	var n := RealmEconomy.compute_count
 	for cell: int in table:
-		assert_eq(int(table[cell]), int(RealmEconomy.line_of(data, s, cell)["tax"]))
+		assert_eq(int(table[cell]), RealmEconomy.line_of(data, s, cell).tax)
 	assert_eq(RealmEconomy.compute_count, n, "the table left the cache warm")
 	assert_eq(RealmEconomy.tax_table(data, s, []), {})
 

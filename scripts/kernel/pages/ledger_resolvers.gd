@@ -116,7 +116,7 @@ static func intel_level(repo: DataRepository, state: GameState, subj: MapTarget)
 	return cache[key]
 
 
-static func industry_plan(repo: DataRepository, state: GameState) -> Array:
+static func industry_plan(repo: DataRepository, state: GameState) -> Array[IndustrySystem.Need]:
 	if not memo_active():
 		return IndustrySystem.plan(repo, state)
 	if not memo_has("industry"):
@@ -283,7 +283,7 @@ static func instances(name: String, repo: DataRepository, state: GameState, type
 		"manors":
 			for cell: int in LedgerLinks.controlled_manors(repo, state):
 				out.append({"id": "manor:%d" % cell,
-					"strain": int(RealmEconomy.line_of(repo, state, cell)["people"])})
+					"strain": RealmEconomy.line_of(repo, state, cell).people})
 		"provinces":
 			for code: String in state.land.provinces_of(realm):
 				out.append({"id": "province:" + code, "strain": 2 - Intel.wealth_tier(repo, state, code)})

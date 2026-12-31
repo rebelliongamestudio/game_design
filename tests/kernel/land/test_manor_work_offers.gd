@@ -17,7 +17,7 @@ func before_each() -> void:
 
 func __goods() -> int:
 	var line := ManorEconomy.line_of(repo, state, field, state.tick)
-	return int(line["strategic"]) + int(line["civil"])
+	return line.strategic + line.civil
 
 
 func __offer(focus: String) -> OrderOffer:

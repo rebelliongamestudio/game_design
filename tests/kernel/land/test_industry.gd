@@ -1,4 +1,6 @@
 extends GutTest
+
+const Rows := preload("res://tests/view_rows.gd")
 const SuiteData := preload("res://tests/suite_data.gd")
 ## Buildings eat: a standing input building is fed from its own manor's
 ## units first (ManorEconomy.line_of nets them — still the only rounding),
@@ -15,7 +17,7 @@ func before_each() -> void:
 	data = SuiteData.repo()
 	s = SuiteData.campaign(data, 42)
 	cell = _home_manor(func(c: int) -> bool:
-		return not (ManorEconomy.line_of(data, s, c, s.tick)["units"] as Dictionary).has("iron"))
+		return not ManorEconomy.line_of(data, s, c, s.tick).units.has("iron"))
 
 ## The first manor of the home province (cell order) that `ok` accepts.
 func _home_manor(ok: Callable, skip: int = -1) -> int:
@@ -34,8 +36,8 @@ func test_a_fed_smithy_makes_tools() -> void:
 	assert_ne(cell, -1, "a home manor without iron of its own")
 	_smithy()
 	var line := ManorEconomy.line_of(data, s, cell, s.tick)
-	assert_gt(int((line["units"] as Dictionary).get("tools", 0)), 0)
-	assert_eq(line["fed"], {"smithy": {"iron": 0}}, "no iron of its own: it eats none of the manor's")
+	assert_gt(int(line.units.get("tools", 0)), 0)
+	assert_eq(line.fed, {"smithy": {"iron": 0}}, "no iron of its own: it eats none of the manor's")
 
 func test_its_own_iron_feeds_it_first() -> void:
 	var miner := _home_manor(func(c: int) -> bool: return ManorFocus.focus_allowed(data, c, "iron"))
@@ -51,27 +53,27 @@ func test_its_own_iron_feeds_it_first() -> void:
 	data.manor_buildings["smithy"].inputs = []
 	var bare := ManorEconomy.line_of(data, s, miner, s.tick)
 	data.manor_buildings["smithy"].inputs = inputs
-	var iron := int((bare["units"] as Dictionary).get("iron", 0))
+	var iron := int(bare.units.get("iron", 0))
 	assert_gt(iron, 0, "a manor working iron makes iron")
 	var line := ManorEconomy.line_of(data, s, miner, s.tick)
-	var own := int((line["fed"]["smithy"] as Dictionary).get("iron", 0))
+	var own := int((line.fed["smithy"] as Dictionary).get("iron", 0))
 	assert_eq(own, mini(iron, 3), "a manor working iron feeds its own forge first")
-	assert_eq(int((line["units"] as Dictionary).get("iron", 0)), iron - own, "what it ate is not shipped")
+	assert_eq(int(line.units.get("iron", 0)), iron - own, "what it ate is not shipped")
 	# Hand-computed: the strategic pool loses the eaten iron (4 gold a unit);
 	# the tools are made either way; nothing else moved.
-	assert_eq(int((line["units"] as Dictionary).get("tools", 0)), 3, "3 tools a month at growth index 1000")
-	assert_eq(int(line["strategic"]), int(bare["strategic"]) - own * 4)
-	assert_eq(int(line["tax"]), int(bare["tax"]), "eating moves no tax")
+	assert_eq(int(line.units.get("tools", 0)), 3, "3 tools a month at growth index 1000")
+	assert_eq(line.strategic, bare.strategic - own * 4)
+	assert_eq(line.tax, bare.tax, "eating moves no tax")
 	assert_eq(IndustrySystem.missing_of(data, s, miner, "smithy"), [] if own == 3 else ["iron"])
-	var rows := IndustrySystem.plan(data, s).filter(func(r: Dictionary) -> bool: return int(r["cell"]) == miner)
+	var rows := IndustrySystem.plan(data, s).filter(func(r: IndustrySystem.Need) -> bool: return r.cell == miner)
 	assert_eq(rows.size(), 1)
-	assert_eq(int(rows[0]["own"]), own)
-	assert_eq(int(rows[0]["buy"]), 3 - own)
-	assert_eq(int(rows[0]["gold"]), (3 - own) * 4)
+	assert_eq(rows[0].own, own)
+	assert_eq(rows[0].buy, 3 - own)
+	assert_eq(rows[0].gold, (3 - own) * 4)
 
 func test_the_plan_row() -> void:
 	_smithy()
-	assert_eq(IndustrySystem.plan(data, s), [{"cell": cell, "code": "smithy", "good": "iron", "need": 3,
+	assert_eq(Rows.of(IndustrySystem.plan(data, s)), [{"cell": cell, "code": "smithy", "good": "iron", "need": 3,
 		"own": 0, "buy": 3, "gold": 12, "pool": "strategic"}])
 
 func test_the_rest_is_bought_from_the_lords_stores() -> void:
@@ -89,13 +91,13 @@ func test_unfed_it_idles_and_eats_and_makes_nothing() -> void:
 	assert_eq(_settle(s), [])
 	assert_true(ManorBuildings.is_idle(s, cell, "smithy"))
 	var line := ManorEconomy.line_of(data, s, cell, s.tick)
-	assert_eq(int((line["units"] as Dictionary).get("tools", 0)), 0, "an idle forge makes nothing")
-	assert_false((line["fed"] as Dictionary).has("smithy"), "and eats nothing")
+	assert_eq(int(line.units.get("tools", 0)), 0, "an idle forge makes nothing")
+	assert_false(line.fed.has("smithy"), "and eats nothing")
 	assert_eq(ManorBuildings.building_output_of(data, s, cell), {})
 
 func test_a_short_pool_feeds_the_first_forge_in_cell_order() -> void:
 	var other := _home_manor(func(c: int) -> bool:
-		return not (ManorEconomy.line_of(data, s, c, s.tick)["units"] as Dictionary).has("iron"), cell)
+		return not ManorEconomy.line_of(data, s, c, s.tick).units.has("iron"), cell)
 	assert_ne(other, -1)
 	_smithy()
 	_smithy(other)
@@ -141,7 +143,7 @@ func test_two_buildings_on_one_manor_wanting_the_same_good_idle_and_wake_togethe
 
 func test_a_civil_input_is_bought_from_the_civil_stores() -> void:
 	var dry := _home_manor(func(c: int) -> bool:
-		return not (ManorEconomy.line_of(data, s, c, s.tick)["units"] as Dictionary).has("grain"))
+		return not ManorEconomy.line_of(data, s, c, s.tick).units.has("grain"))
 	if dry == -1:
 		pending("every home manor makes grain on this pack")
 		return
@@ -185,7 +187,7 @@ func test_the_tick_buys_after_the_economy_and_idles_the_unpaid() -> void:
 
 func test_the_plan_is_deterministic() -> void:
 	_smithy()
-	assert_eq(IndustrySystem.plan(data, s), IndustrySystem.plan(data, s))
+	assert_eq(Rows.of(IndustrySystem.plan(data, s)), Rows.of(IndustrySystem.plan(data, s)))
 	assert_eq(IndustrySystem.buildings(data, s), [[cell, "smithy"]])
 
 func test_idle_state_survives_a_save() -> void:
@@ -207,12 +209,12 @@ func test_an_idle_smithy_lifts_nothing() -> void:
 	var working := ManorEconomy.line_of(data, s, cell, s.tick)
 	SuiteData.stand_idle(s, cell, ["smithy"])
 	var idle := ManorEconomy.line_of(data, s, cell, s.tick)
-	assert_eq(idle["units"], bare["units"], "its output bonus no longer lifts the manor's goods")
-	assert_eq(int(idle["strategic"]), int(bare["strategic"]))
-	assert_eq(int(idle["civil"]), int(bare["civil"]))
-	assert_eq(int(idle["tax"]), int(bare["tax"]))
-	assert_eq(idle["fed"], {})
-	assert_gt(int(working["strategic"]), int(idle["strategic"]), "working, it did lift the line")
+	assert_eq(idle.units, bare.units, "its output bonus no longer lifts the manor's goods")
+	assert_eq(idle.strategic, bare.strategic)
+	assert_eq(idle.civil, bare.civil)
+	assert_eq(idle.tax, bare.tax)
+	assert_eq(idle.fed, {})
+	assert_gt(working.strategic, idle.strategic, "working, it did lift the line")
 
 func test_an_idle_armoury_does_not_defend() -> void:
 	var base := ManorFocus.defence_of(data, s, cell)
@@ -223,9 +225,9 @@ func test_an_idle_armoury_does_not_defend() -> void:
 
 func test_an_idle_brewery_cheers_no_one() -> void:
 	assert_true(ManorBuildings.build(data, s, cell, "brewery", "a test brewery"))
-	assert_almost_eq(float(ManorBuildings.building_effects(data, s, [cell])["peasant_contentment"]), 0.1, 0.0001)
+	assert_almost_eq(ManorBuildings.building_effects(data, s, [cell]).contentment, 0.1, 0.0001)
 	SuiteData.stand_idle(s, cell, ["brewery"])
-	assert_eq(float(ManorBuildings.building_effects(data, s, [cell])["peasant_contentment"]), 0.0,
+	assert_eq(ManorBuildings.building_effects(data, s, [cell]).contentment, 0.0,
 		"idle, its monthly effect lapses")
 
 func test_what_an_idle_building_lacks() -> void:
@@ -290,12 +292,12 @@ func test_a_waking_forge_pays_only_what_its_manor_cannot_give() -> void:
 	_smithy(miner)
 	SuiteData.stand_idle(s, miner, ["smithy"])
 	# Idle, it ate nothing: the manor's whole iron is its own supply.
-	var iron := int((ManorEconomy.line_of(data, s, miner, s.tick)["units"] as Dictionary).get("iron", 0))
+	var iron := int(ManorEconomy.line_of(data, s, miner, s.tick).units.get("iron", 0))
 	var own := mini(iron, 3)
-	var row: Dictionary = IndustrySystem.plan(data, s).filter(
-		func(r: Dictionary) -> bool: return int(r["cell"]) == miner)[0]
-	assert_eq(int(row["own"]), own, "an idle forge's own is what its manor could give it")
-	assert_eq(int(row["buy"]), 3 - own, "only the shortfall is bought")
+	var row: IndustrySystem.Need = IndustrySystem.plan(data, s).filter(
+		func(r: IndustrySystem.Need) -> bool: return r.cell == miner)[0]
+	assert_eq(row.own, own, "an idle forge's own is what its manor could give it")
+	assert_eq(row.buy, 3 - own, "only the shortfall is bought")
 	s.realm.lord_strategic = 100.0
 	var want: Array = [] if own == 3 else [{"metric": "lord_strategic", "delta": -(3 - own) * 4,
 		"reason": Msg.make(IndustrySystem.REASON)}]
@@ -307,7 +309,7 @@ func test_an_iron_manor_forge_wakes_on_empty_stores() -> void:
 	if miner == -1:
 		pending("no home manor may work iron on this pack")
 		return
-	var iron := int((ManorEconomy.line_of(data, s, miner, s.tick)["units"] as Dictionary).get("iron", 0))
+	var iron := int(ManorEconomy.line_of(data, s, miner, s.tick).units.get("iron", 0))
 	if iron < 3:
 		pending("this pack's iron manor makes under 3 iron")
 		return
@@ -340,7 +342,7 @@ func test_only_the_crowns_manors_buy_through_the_lord() -> void:
 	assert_eq(_settle(s), [], "the lord is charged nothing")
 	assert_eq(s.land.tables()["idle_buildings"], {}, "and nothing is idle for it")
 	var line := ManorEconomy.line_of(data, s, cell, s.tick)
-	assert_gt(int((line["units"] as Dictionary).get("tools", 0)), 0, "it keeps working as the pack counts it")
+	assert_gt(int(line.units.get("tools", 0)), 0, "it keeps working as the pack counts it")
 
 func test_the_idle_words() -> void:
 	assert_eq(Words.text(NameAnswers.of_the_tables(data), IndustrySystem.idle_words([])), "idle")

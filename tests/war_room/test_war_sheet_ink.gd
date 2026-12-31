@@ -95,8 +95,8 @@ func test_hollows_are_the_low_landmarks_on_the_sheet() -> void:
 	var s := _richest_sheet()
 	var ink := WarSheetInk.strokes(repo, SuiteData.land(repo, state), s, 1024)
 	var want := 0
-	for m: Dictionary in Elevation.landmarks(repo):
-		if String(m["kind"]) == "low" and s.rect.has_point(m["pos"]):
+	for m in Elevation.landmarks(repo):
+		if m.kind == "low" and s.rect.has_point(m.pos):
 			want += 1
 	assert_eq((ink["hollows"] as Array).size(), want)
 
@@ -329,13 +329,13 @@ func test_sheet_marks_are_inked_with_their_reach() -> void:
 		var tex := int(LookTables.number("war_sheet_texture_px"))
 		var k := float(tex) / r.size.x
 		var ink := WarSheetInk.strokes(repo, SuiteData.land(repo, state), s, tex)
-		for m: Dictionary in MarkLook.inked(repo, "sheet"):
-			if not r.has_point(m["at"]):
+		for m in MarkLook.inked(repo, "sheet"):
+			if not r.has_point(m.mark.at):
 				continue
 			var hit := (ink["places"] as Array).filter(func(p: Dictionary) -> bool:
-				return (p["ring_at"] as Vector2).distance_to(((m["at"] as Vector2) - r.position) * k) < 0.01)
-			assert_eq(hit.size(), 1, String(m["code"]))
-			var hz: MarkHazard = repo.war_mark_hazards.get(String(m["type"]))
+				return (p["ring_at"] as Vector2).distance_to((m.mark.at - r.position) * k) < 0.01)
+			assert_eq(hit.size(), 1, m.mark.code)
+			var hz: MarkHazard = repo.war_mark_hazards.get(m.mark.type)
 			var want := 0.0 if hz == null else hz.reach_km / WarMarks.km_per_px(repo) * k
 			assert_almost_eq(float(hit[0]["hazard_r"]), want, 0.01)
 			placed += 1
@@ -360,9 +360,9 @@ func test_a_reach_ring_is_drawn_from_a_mark_just_outside_the_window() -> void:
 	var s := WarSheets.series(repo)[0]
 	var r: Rect2 = s.rect
 	var code: String = ""
-	for m: Dictionary in MarkLook.inked(repo, "sheet"):
-		if String(m["type"]) == "pirates":
-			code = String(m["code"])
+	for m in MarkLook.inked(repo, "sheet"):
+		if m.mark.type == "pirates":
+			code = m.mark.code
 	var reach_px := repo.war_mark_hazards["pirates"].reach_km / WarMarks.km_per_px(repo)
 	var win := Rect2(r.position + r.size * 0.3, r.size * 0.2)
 	# the mark stands just past the window's right edge, its ring reaching in

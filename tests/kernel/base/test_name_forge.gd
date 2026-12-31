@@ -79,23 +79,23 @@ func test_forge_table_names_every_cell_once() -> void:
 	var labels: Dictionary = {}
 	var codes: Dictionary = {}
 	for i in rows.size():
-		var row: Dictionary = rows[i]
-		assert_eq(int(row["cell_id"]), i + 1, "in cell order")
-		assert_false(labels.has(String(row["label"]).to_lower()), "unique label: " + String(row["label"]))
-		assert_false(codes.has(String(row["manor_code"])), "unique code: " + String(row["manor_code"]))
-		labels[String(row["label"]).to_lower()] = true
-		codes[String(row["manor_code"])] = true
-		assert_eq(String(row["province_code"]), "p1")
-	assert_eq(String(rows[4]["label"]), "Shole Manor")
-	assert_eq(String(rows[4]["manor_code"]), "shole_manor")
-	assert_eq(String(rows[4]["burg_code"]), "shole")
-	assert_eq(String(rows[9]["label"]), "Shole Manor 2", "the second Shole is told apart")
+		var row := rows[i]
+		assert_eq(row.cell_id, i + 1, "in cell order")
+		assert_false(labels.has(row.label.to_lower()), "unique label: " + row.label)
+		assert_false(codes.has(row.manor_code), "unique code: " + row.manor_code)
+		labels[row.label.to_lower()] = true
+		codes[row.manor_code] = true
+		assert_eq(row.province_code, "p1")
+	assert_eq(rows[4].label, "Shole Manor")
+	assert_eq(rows[4].manor_code, "shole_manor")
+	assert_eq(rows[4].burg_code, "shole")
+	assert_eq(rows[9].label, "Shole Manor 2", "the second Shole is told apart")
 	var again := ManorNames.forge_table(42, specs, banks)
 	for i in rows.size():
-		assert_eq(String(again[i]["label"]), String(rows[i]["label"]), "the same seed, the same table")
+		assert_eq(again[i].label, rows[i].label, "the same seed, the same table")
 	var other := ManorNames.forge_table(43, specs, banks)
 	var differ := 0
 	for i in rows.size():
-		if String(other[i]["label"]) != String(rows[i]["label"]):
+		if other[i].label != rows[i].label:
 			differ += 1
 	assert_gt(differ, 20, "another seed forges other names")

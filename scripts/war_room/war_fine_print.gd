@@ -97,29 +97,29 @@ static func strokes(repo: DataRepository, land: LandAnswers, sheet: WarSheets.Sh
 			taken.append(rb)
 			(out["routes"] as Array).append({"at": mid, "angle": ang, "text": label})
 	var mark_px := LookTables.number("war_fine_mark_px")
-	for m: Dictionary in Elevation.landmarks(repo):
-		if int(m["lod"]) == 0 or not r.has_point(m["pos"]):
+	for m in Elevation.landmarks(repo):
+		if m.lod == 0 or not r.has_point(m.pos):
 			continue
-		var at := ((m["pos"] as Vector2) - r.position) * k
+		var at := (m.pos - r.position) * k
 		var mb := Rect2(at - Vector2(mark_px, mark_px), Vector2(mark_px * 2.0 + note_px * 4.0, mark_px * 2.0))
 		if _clear(mb, taken):
 			taken.append(mb)
-			(out["marks"] as Array).append({"at": at, "kind": String(m["kind"]), "metres": int(m["metres"])})
+			(out["marks"] as Array).append({"at": at, "kind": m.kind, "metres": m.metres})
 	# the map's marks as fine print: the fine layer's glyph and name, and a
 	# sheet-layer mark's name beside its glyph
 	out["places"] = []
 	var place_px := LookTables.number("war_fine_note_px")
-	for m: Dictionary in MarkLook.inked(repo, ""):
-		var at: Vector2 = m["at"]
+	for m in MarkLook.inked(repo, ""):
+		var at: Vector2 = m.mark.at
 		if not r.has_point(at):
 			continue
-		var fine_layer := String(m["layer"]) == "fine"
+		var fine_layer := m.look.layer == "fine"
 		var pos := (at - r.position) * k + Vector2(LookTables.number("war_mark_px") * 0.8, place_px * 0.35)
-		var label := String(m["label"])
+		var label := m.mark.label
 		var pb := Rect2(pos - Vector2(0, place_px), Vector2(float(label.length()) * place_px * char_w, place_px * 1.2))
 		if _clear(pb, taken):
 			taken.append(pb)
-			(out["places"] as Array).append({"at": (at - r.position) * k, "glyph": String(m["glyph"]) if fine_layer else "",
+			(out["places"] as Array).append({"at": (at - r.position) * k, "glyph": m.look.glyph if fine_layer else "",
 				"label": label, "label_at": pos})
 	if bake != null:
 		var nx := int(LookTables.number("war_fine_contour_grid"))

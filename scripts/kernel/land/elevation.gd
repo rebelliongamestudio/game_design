@@ -38,9 +38,9 @@ static func _above(ha: float, a: int, hb: float, b: int) -> bool:
 
 ## The high points (land cells above every land neighbour; a tie goes to the
 ## lower id, so a plateau keeps one) and the low points (land cells below
-## every neighbour and touching no water — a basin, not a shore), each in id
-## order. Pure on a cells dict so a test can hand-build one.
-static func extremes(cells: Dictionary) -> Dictionary:
+## every neighbour and touching no water — a basin, not a shore): [high, low], each
+## in id order. Pure on a cells dict so a test can hand-build one.
+static func extremes(cells: Dictionary) -> Array[PackedInt32Array]:
 	var high := PackedInt32Array()
 	var low := PackedInt32Array()
 	var ids := cells.keys()
@@ -72,7 +72,7 @@ static func extremes(cells: Dictionary) -> Dictionary:
 			high.append(id)
 		elif is_low:
 			low.append(id)
-	return {"high": high, "low": low}
+	return [high, low]
 
 
 ## The land cells out to `rings` rings round `id` (not `id` itself), in
@@ -106,38 +106,56 @@ static func local_edge_m(repo: DataRepository, id: int) -> int:
 	return metres_of_cell(repo, id) - int(round(float(sum) / ring.size()))
 
 
+## A height or a hollow that stands out of the land round it.
+class Landmark:
+	extends RefCounted
+	var cell := -1
+	var kind := ""        ## "high" or "low"
+	var metres := 0
+	var prominence := 0   ## metres above or below its surroundings (local_edge_m)
+	var lod := 0          ## 0 shown from afar, 2 only from near
+	var name := ""
+	var pos := Vector2.ZERO   ## pack px
+
+
 ## Every landmark of the pack, biggest prominence first (ties by cell id),
 ## named; cached per pack.
-static func landmarks(repo: DataRepository) -> Array:
+static func landmarks(repo: DataRepository) -> Array[Landmark]:
 	var kept := repo.derived_cache.bucket(&"elevation")
 	if kept.has("landmarks"):
 		return kept["landmarks"]
 	var e := extremes(repo.cells)
-	var out: Array = []
+	var out: Array[Landmark] = []
 	var floor_m := int(repo.bal("landmark_min_prominence_m"))
 	for kind: String in ["high", "low"]:
-		for id: int in e[kind]:
+		for id: int in e[0 if kind == "high" else 1]:
 			var edge := local_edge_m(repo, id)
 			var prom := absi(edge)
 			if prom < floor_m:
 				continue
-			out.append({"cell": id, "kind": kind, "metres": metres_of_cell(repo, id),
-				"prominence": prom, "lod": _lod(repo, prom), "name": "",
-				"pos": MapCoords.cell_center(repo, repo.cells[id])})
-	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
-		if a["prominence"] == b["prominence"]:
-			return int(a["cell"]) < int(b["cell"])
-		return a["prominence"] > b["prominence"])
+			var mark := Landmark.new()
+			mark.cell = id
+			mark.kind = kind
+			mark.metres = metres_of_cell(repo, id)
+			mark.prominence = prom
+			mark.lod = _lod(repo, prom)
+			mark.pos = MapCoords.cell_center(repo, repo.cells[id])
+			out.append(mark)
+	out.sort_custom(func(a: Landmark, b: Landmark) -> bool:
+		if a.prominence == b.prominence:
+			return a.cell < b.cell
+		return a.prominence > b.prominence)
 	_name_all(repo, out)
 	kept["landmarks"] = out
 	return out
 
 
-static func landmark_at(repo: DataRepository, cell: int) -> Dictionary:
-	for m: Dictionary in landmarks(repo):
-		if int(m["cell"]) == cell:
+## The landmark on `cell`, null for none.
+static func landmark_at(repo: DataRepository, cell: int) -> Landmark:
+	for m in landmarks(repo):
+		if m.cell == cell:
 			return m
-	return {}
+	return null
 
 
 static func _lod(repo: DataRepository, prominence: int) -> int:
@@ -149,15 +167,15 @@ static func _lod(repo: DataRepository, prominence: int) -> int:
 
 
 ## Whether `town`'s patterns (tried from `start`) can name `m`: sets
-## m["name"] to the first untaken one and returns true, else leaves it
+## m.name to the first untaken one and returns true, else leaves it
 ## untouched and returns false.
-static func _try_town(repo: DataRepository, m: Dictionary, town: String, patterns: Array,
+static func _try_town(repo: DataRepository, m: Landmark, town: String, patterns: Array,
 		start: int, taken: Dictionary) -> bool:
 	var label := repo.burgs[town].label
 	for k in patterns.size():
 		var name := String(patterns[(start + k) % patterns.size()]).replace("{town}", label)
 		if not taken.has(name):
-			m["name"] = name
+			m.name = name
 			return true
 	return false
 
@@ -205,23 +223,23 @@ static func _towns_by_distance(repo: DataRepository, towns: Array, at: Vector2) 
 ## — and only once per landmark — on a name clash, when that nearest
 ## town's patterns are all already spoken for. Towns are tried
 ## nearest first, ties by code.
-static func _name_all(repo: DataRepository, marks: Array) -> void:
+static func _name_all(repo: DataRepository, marks: Array[Landmark]) -> void:
 	var taken := {}
-	for m: Dictionary in marks:
-		var id := int(m["cell"])
+	for m in marks:
+		var id := m.cell
 		if repo.landmark_name_overrides.has(id):
-			m["name"] = String(repo.landmark_name_overrides[id])
-			taken[m["name"]] = true
+			m.name = String(repo.landmark_name_overrides[id])
+			taken[m.name] = true
 	var towns := repo.burgs.keys()
 	towns.sort()
-	for m: Dictionary in marks:
-		if String(m["name"]) != "":
+	for m in marks:
+		if m.name != "":
 			continue
-		var id := int(m["cell"])
-		var patterns: Array = repo.landmark_names.get(String(m["kind"]), [])
+		var id := m.cell
+		var patterns: Array = repo.landmark_names.get(m.kind, [])
 		if patterns.is_empty():
 			continue
-		var at: Vector2 = m["pos"]
+		var at: Vector2 = m.pos
 		var start := posmod(str(id).hash(), patterns.size())
 		var nearest := _nearest_town(repo, towns, at)
 		if nearest == "" or not _try_town(repo, m, nearest, patterns, start, taken):
@@ -230,4 +248,4 @@ static func _name_all(repo: DataRepository, marks: Array) -> void:
 					continue
 				if _try_town(repo, m, town, patterns, start, taken):
 					break
-		taken[m["name"]] = true
+		taken[m.name] = true

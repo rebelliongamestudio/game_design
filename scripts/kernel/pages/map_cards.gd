@@ -383,24 +383,24 @@ static func manor_card(repo: DataRepository, state: GameState, cell: int) -> Fac
 ## foreign land (known "basic") only carries the one BUY order, and only when
 ## it touches the realm's border at all, so a distant foreign manor does not
 ## carry a button that can never fire.
-static func __fill_foreign_manor(card: FactCard.OfManor, repo: DataRepository, state: GameState, line: Dictionary, about: MapTarget) -> void:
+static func __fill_foreign_manor(card: FactCard.OfManor, repo: DataRepository, state: GameState, line: ManorEconomy.Line, about: MapTarget) -> void:
 	var crowns := MapManors.is_crowns(repo, state, card.cell)
 	if state != null and (card.known == "general" or (not crowns \
 			and ManorPrice.purchase_of(repo, state, card.cell).kind == "foreign")):
 		card.actions = manor_actions(repo, state, card.cell)
 	card.stats.append(__price_stat(repo, state, card.cell, crowns))
 	var output_total := 0
-	for g: String in (line["units"] as Dictionary):
-		output_total += int((line["units"] as Dictionary)[g])
+	for g: String in line.units:
+		output_total += int(line.units[g])
 	# the chief good's units, named, as a spy's report measures them
-	var made := SpySystem.chief_output(repo, state, card.cell, int(line["people"]), output_total)
+	var made := SpySystem.chief_output(repo, state, card.cell, line.people, output_total)
 	var province := LandMap.land(repo, state).province_of(card.cell)
 	var output_row: Array = ["output", made.label, made.units]
 	if made.good != "":   # one good's figure: its own records tell it in carts
 		output_row.append(GoodsFigure.of_good(repo, made.good, made.units))
 	card.estimates = __estimates(repo, state, about, [
-		["people", Msg.make("card.field.people"), int(line["people"])],
-		["tax", Msg.make("card.field.tax"), int(line["tax"])],
+		["people", Msg.make("card.field.people"), line.people],
+		["tax", Msg.make("card.field.tax"), line.tax],
 		output_row,
 		["wealth", Msg.make("card.field.wealth"), Intel.wealth_tier(repo, state, province)],
 		["stance", Msg.make("card.field.stance"), ForeignCourts.stance_of(repo, state, card.kingdom_code)]], card.kingdom_code)
@@ -408,16 +408,16 @@ static func __fill_foreign_manor(card: FactCard.OfManor, repo: DataRepository, s
 	card.actions.append(MapObjects.spy_send_action(repo, state, card.center))
 
 ## The manor's ground, its people and its tax.
-static func __fill_ground(card: FactCard.OfManor, repo: DataRepository, _state: GameState, line: Dictionary) -> void:
+static func __fill_ground(card: FactCard.OfManor, repo: DataRepository, _state: GameState, line: ManorEconomy.Line) -> void:
 	var ground: Variant = __ground_of(repo, card.cell)
 	if not Msg.is_blank(ground):
 		card.say("terrain", __terrain_of(repo, card.cell, ground))
 	card.say("land", "%d%%" % roundi(MapManors.land_value_of(repo, card.cell) * 100.0))
 	card.say("area", "%d %s²" % [__area_of(repo, card.cell), String(repo.map_info.get("distance_unit", "px"))])
-	var people := int(line["people"])
+	var people := line.people
 	var town := MapManors.burg_of(repo, card.cell)
 	card.say("people", Msg.make("card.people_town", {"people": people, "town": town}) if town != "" else str(people))
-	card.say("tax", Msg.make("card.gold_month", {"gold": int(line["tax"])}))
+	card.say("tax", Msg.make("card.gold_month", {"gold": line.tax}))
 
 static func __ground_of(repo: DataRepository, cell: int) -> Variant:
 	var row: Dictionary = repo.cells.get(cell, {})
@@ -438,7 +438,7 @@ static func __area_of(repo: DataRepository, cell: int) -> int:
 
 ## The chief good (what the manor works at, what it ships of that good in a
 ## month, how far a switch has settled in), its estate and its defence.
-static func __fill_work(card: FactCard.OfManor, repo: DataRepository, state: GameState, line: Dictionary) -> void:
+static func __fill_work(card: FactCard.OfManor, repo: DataRepository, state: GameState, line: ManorEconomy.Line) -> void:
 	var focus_code := ManorFocus.focus_of(repo, state, card.cell)
 	var focus: FocusRule = repo.manor_focus.get(focus_code)
 	if focus != null:
@@ -446,11 +446,11 @@ static func __fill_work(card: FactCard.OfManor, repo: DataRepository, state: Gam
 		var ramp := ManorFocus.focus_ramp(repo, state, card.cell)
 		var settling: Variant = Msg.make("card.settling", {"pct": roundi(ramp * 100.0)}) if ramp < 1.0 else ""
 		card.say("chief_good", Msg.make("card.chief_good", {"focus": focus_code,
-			"carts": GoodsFigure.of_good(repo, good, int((line["units"] as Dictionary).get(good, 0))),
+			"carts": GoodsFigure.of_good(repo, good, int(line.units.get(good, 0))),
 			"good": good, "settling": settling}))
 	else:
 		card.say("chief_good", Msg.make("card.chief_good_none"))
-	var est := __estate_of(repo, state, card.cell, int(line["people"]))
+	var est := __estate_of(repo, state, card.cell, line.people)
 	if est != null:
 		# Its name says its size ("3 of 3" says nothing);
 		# the fact keeps the industry and the rank for tools and tooltips.
@@ -500,7 +500,7 @@ static func __fill_slots(card: FactCard.OfManor, repo: DataRepository, state: Ga
 	card.say("slots", Msg.make("card.slots_taken", {"used": ManorBuildings.slots_used(state, card.cell), "of": card.slot_count}))
 
 ## The full manor's facts as icons, a short value beside each.
-static func __fill_stats(card: FactCard.OfManor, repo: DataRepository, state: GameState, line: Dictionary) -> void:
+static func __fill_stats(card: FactCard.OfManor, repo: DataRepository, state: GameState, line: ManorEconomy.Line) -> void:
 	var cell := card.cell
 	var ground: Variant = __ground_of(repo, cell)
 	if not Msg.is_blank(ground):
@@ -510,16 +510,16 @@ static func __fill_stats(card: FactCard.OfManor, repo: DataRepository, state: Ga
 	var area := __area_of(repo, cell)
 	var unit := String(repo.map_info.get("distance_unit", "px"))
 	card.stats.append(FactCard.Stat.new("manor_area", "%d %s²" % [area, unit], Msg.make("card.tip.area", {"area": area, "unit": unit})))
-	var people := int(line["people"])
+	var people := line.people
 	card.stats.append(FactCard.Stat.new("manor_people", _short_num(float(people)),
 		Msg.make("card.tip.people_town" if MapManors.burg_of(repo, cell) != "" else "card.tip.people", {"people": people})))
-	var tariff := int(line["tariff"])
-	card.stats.append(FactCard.Stat.month("manor_tax", int(line["tax"]), Msg.make("card.tip.tax", {"gold": int(line["tax"]),
+	var tariff := line.tariff
+	card.stats.append(FactCard.Stat.month("manor_tax", line.tax, Msg.make("card.tip.tax", {"gold": line.tax,
 		"tariff": Msg.make("card.tip.tariff", {"gold": tariff}) if tariff > 0 else "",
-		"road": Msg.make("card.tip.road", {"gold": int(line["road"])}) if int(line["road"]) > 0 else ""})))
-	card.stats.append(FactCard.Stat.month("manor_strategic", int(line["strategic"]), Msg.make("card.tip.strategic", {"gold": int(line["strategic"])}),
+		"road": Msg.make("card.tip.road", {"gold": line.road}) if line.road > 0 else ""})))
+	card.stats.append(FactCard.Stat.month("manor_strategic", line.strategic, Msg.make("card.tip.strategic", {"gold": line.strategic}),
 		"strategic"))
-	card.stats.append(FactCard.Stat.month("manor_civil", int(line["civil"]), Msg.make("card.tip.civil", {"gold": int(line["civil"])}),
+	card.stats.append(FactCard.Stat.month("manor_civil", line.civil, Msg.make("card.tip.civil", {"gold": line.civil}),
 		"civil"))
 	var focus := ManorFocus.focus_of(repo, state, cell)
 	card.stats.append(FactCard.Stat.new("manor_focus", Msg.make("card.focus", {"focus": focus}) if repo.manor_focus.has(focus) else Msg.make("card.focus_none"),
@@ -598,9 +598,9 @@ static func estate_key(repo: DataRepository, state: GameState, cell: int) -> Str
 ## A manor's output a month, good by good, from its ManorEconomy line: the
 ## worthiest first, ties by code — every good its chief work, its buildings and its
 ## town make.
-static func production_rates(repo: DataRepository, line: Dictionary) -> Array[FactCard.Output]:
+static func production_rates(repo: DataRepository, line: ManorEconomy.Line) -> Array[FactCard.Output]:
 	var out: Array[FactCard.Output] = []
-	var units: Dictionary = line.get("units", {})
+	var units: Dictionary = line.units
 	for good: String in units:
 		var n := int(units[good])
 		if n <= 0:

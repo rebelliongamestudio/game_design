@@ -37,8 +37,8 @@ func test_cell_at_finds_the_cell_it_stands_in() -> void:
 ## buckets — checked over a grid of points across the pack.
 func test_cell_at_agrees_with_an_uncached_search_everywhere() -> void:
 	var lg := MapEconomy.land_grid(repo)
-	var bucket: float = lg["bucket"]
-	var grid: Dictionary = lg["grid"]
+	var bucket := lg.bucket
+	var grid := lg.grid
 	var w := float(repo.map_info.get("width", 2560))
 	var h := float(repo.map_info.get("height", 929))
 	var checked := 0

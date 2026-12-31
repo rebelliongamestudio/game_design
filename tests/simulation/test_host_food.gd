@@ -56,7 +56,7 @@ func test_every_row_holds_the_kernels_own_figures() -> void:
 		assert_eq(int(row["need"]), need, town)
 		var gold := 0
 		for cell: int in SiegeSystem._taken_cells(repo, state, town):
-			gold += int(RealmEconomy.line_of(repo, state, cell)["strategic"])
+			gold += RealmEconomy.line_of(repo, state, cell).strategic
 		assert_eq(int(row["inflow"]), gold * TownStores.units_per_gold(repo), town)
 		assert_eq(int(row["stock"]), TownStores.stock_of(state, town).total(), town)
 		inflows += 1 if int(row["inflow"]) > 0 else 0

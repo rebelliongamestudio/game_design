@@ -47,7 +47,7 @@ func _cut() -> Array:
 	var all := MapEconomy.manors(repo)
 	var out: Array = []
 	for id: int in _open_manors():
-		var m: Dictionary = all[id]
+		var m := all[id]
 		var ground := ctx.cell_ground(id)
 		if camera.is_position_behind(ground):
 			continue
@@ -56,7 +56,7 @@ func _cut() -> Array:
 			continue
 		var seen := m_per_pack / Map3DGeometry.metres_per_pixel(eye.distance_to(ground), fov, h)
 		var burg := ""
-		for code: String in m["burgs"]:
+		for code in m.burgs:
 			if is_town_shown(repo.burgs[code], seen):
 				burg = code
 				break
@@ -65,8 +65,8 @@ func _cut() -> Array:
 		var badge := ManorBadge.new()
 		badge.cell = id
 		badge.burg = burg
-		badge.good = String(m["good"])
-		badge.units = float(m["units"])
+		badge.good = m.good
+		badge.units = m.units
 		badge.center = center
 		out.append(badge)
 	out.sort_custom(func(a: ManorBadge, b: ManorBadge) -> bool:

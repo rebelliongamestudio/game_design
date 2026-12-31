@@ -27,8 +27,8 @@ static func __offer(repo: DataRepository, state: GameState, cell: int, working: 
 	var people := MapManors.people_of(repo, state, cell)
 	var made := ManorEconomy.focus_units(repo, state, cell, people, state.tick)
 	var would := ManorEconomy.focus_units(repo, state, cell, people, state.tick, focus)
-	offer.hint = Msg.make("card.work.hint", {"carts_from": GoodsFigure.of_good(repo, made["good"], int(made["units"])), "good_from": made["good"], "worth_from": now,
-		"carts_to": GoodsFigure.of_good(repo, would["good"], int(would["units"])), "good_to": would["good"], "worth_to": settled, "ticks": rule.transition_ticks})
+	offer.hint = Msg.make("card.work.hint", {"carts_from": GoodsFigure.of_good(repo, made.good, made.units), "good_from": made.good, "worth_from": now,
+		"carts_to": GoodsFigure.of_good(repo, would.good, would.units), "good_to": would.good, "worth_to": settled, "ticks": rule.transition_ticks})
 	if now > at_first:
 		offer.loses = Msg.make("card.work.loses", {"focus": working, "worth_from": now, "worth_to": at_first})
 	return offer
@@ -37,4 +37,4 @@ static func __offer(repo: DataRepository, state: GameState, cell: int, working: 
 ## What all the goods of the manor's month are worth, whole gold: as it works now, or for `focus` settled in so far.
 static func __goods_of(repo: DataRepository, state: GameState, cell: int, focus: String, settled: float) -> int:
 	var line := ManorEconomy.line_of(repo, state, cell, state.tick, Vector2i(-1, -1), -1, focus, settled)
-	return int(line["strategic"]) + int(line["civil"])
+	return line.strategic + line.civil

@@ -41,7 +41,7 @@ func _hand_tax(cell: int, rate: int) -> int:
 func _province_tax(code: String, rate: int) -> int:
 	var sum := 0
 	for cell: int in s.land.manors_of(code):
-		sum += _hand_tax(cell, rate) + int(ManorEconomy.line_of(data, s, cell, s.tick)["tariff"])
+		sum += _hand_tax(cell, rate) + ManorEconomy.line_of(data, s, cell, s.tick).tariff
 	return sum
 
 ## The first manor of a province with people in it.
@@ -67,7 +67,7 @@ func test_a_province_pays_its_own_rate() -> void:
 		var cell := _peopled_manor(String(pair[0]))
 		assert_gt(cell, -1, "a peopled manor in %s" % pair[0])
 		var line := ManorEconomy.line_of(data, s, cell, s.tick)
-		assert_eq(int(line["tax"]) - int(line["tariff"]), _hand_tax(cell, int(pair[1])),
+		assert_eq(line.tax - line.tariff, _hand_tax(cell, int(pair[1])),
 			"a manor in %s pays at %d" % [pair[0], pair[1]])
 	assert_ne(_hand_tax(_peopled_manor(a), 8), _hand_tax(_peopled_manor(a), 2), "the rates tell apart")
 	var expected := 0
@@ -112,9 +112,9 @@ func test_the_first_month_after_a_change_mixes_rates() -> void:
 		for cell: int in s.land.manors_of(code):
 			var holder := MapManors.owner_of(data, s, cell)
 			by_holder[holder] = int(by_holder.get(holder, 0)) + _hand_tax(cell, rate) \
-				+ int(ManorEconomy.line_of(data, s, cell, s.tick)["tariff"])
+				+ ManorEconomy.line_of(data, s, cell, s.tick).tariff
 			if holder == crown:
-				all_old += _hand_tax(cell, old) + int(ManorEconomy.line_of(data, s, cell, s.tick)["tariff"])
+				all_old += _hand_tax(cell, old) + ManorEconomy.line_of(data, s, cell, s.tick).tariff
 	var expected := 0
 	for holder: String in by_holder:
 		# A house pays its dues less what its regard of the crown makes it withhold.
@@ -218,15 +218,15 @@ func test_a_repository_without_laws_follows_what_is_held() -> void:
 	SuiteData.rates(st, "p", "5", "3")
 	st.family_name = "Rex"
 	assert_true(r.laws.is_empty())
-	assert_eq(ManorEconomy.line_of(r, st, 1, 0)["tax"], 30)
-	assert_eq(ManorEconomy.line_of(r, st, 2, 0)["tax"], 51)
-	assert_eq(ManorEconomy.line_of(r, st, 2, 0)["tariff"], 1)
+	assert_eq(ManorEconomy.line_of(r, st, 1, 0).tax, 30)
+	assert_eq(ManorEconomy.line_of(r, st, 2, 0).tax, 51)
+	assert_eq(ManorEconomy.line_of(r, st, 2, 0).tariff, 1)
 	assert_eq(RealmEconomy.province(r, st, "p").tax, 81)
 	SuiteData.rates(st, "p", "10", "3")
-	assert_eq(ManorEconomy.line_of(r, st, 1, 0)["tax"], 60)
+	assert_eq(ManorEconomy.line_of(r, st, 1, 0).tax, 60)
 	assert_eq(RealmEconomy.province(r, st, "p").tax, 161, "the key follows the law")
 	SuiteData.rates(st, "p", "10", "0")
-	assert_eq(ManorEconomy.line_of(r, st, 2, 0)["tariff"], 0)
+	assert_eq(ManorEconomy.line_of(r, st, 2, 0).tariff, 0)
 
 func _hand_repo() -> DataRepository:
 	var r := DataRepository.new()

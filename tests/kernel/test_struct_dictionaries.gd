@@ -5,7 +5,7 @@ extends GutTest
 ## MOST is how many dictionaries the kernel writes with two fixed keys or more, all its scripts together. The
 ## test fails on one more. Fewer, and one that moved to another script, are fine: whoever makes some of them
 ## classes writes the new number in the same change (#2090), and nobody writes a higher one. Not counted is what
-## stays a Dictionary: a constant table, what `to_dict` writes, a message itself (Msg), and the words of a message
+## stays a Dictionary: a constant table, what `to_dict` or a function called `saved_…` writes, a message itself (Msg), and the words of a message
 ## and the parameters of an order, what the council judges it by (CrownOrder.judged) among them. Those are told by
 ## where they stand: handed to a call of HANDED_TO, in a variable called `words`, `params`, `judged` or `decreed`
 ## (or `pace_words`), or in a function whose name ends so. So is a table of numbers or of words by name that its
@@ -23,7 +23,7 @@ const HANDED_TO: Array[String] = ["Msg.make", "Msg.diag", "OrderOffer.make", "Ac
 	"kept.merge", "PersonnelReceipt.file"]
 const MESSAGE := KERNEL + "base/msg.gd"
 
-const MOST := 97
+const MOST := 73
 
 
 func test_the_kernel_writes_no_new_struct_as_a_dictionary() -> void:
@@ -111,7 +111,8 @@ static func structs_in(code: String) -> Array[int]:
 		elif not open.is_empty():
 			var closed: Dictionary = open.pop_back()
 			if closed.bracket == "{" and closed.keys >= 2 and not closed.words and not constant \
-					and function != "to_dict" and not function.ends_with("words") and not function.ends_with("params") and not function.ends_with("request"):
+					and function != "to_dict" and not function.ends_with("words") and not function.ends_with("params") and not function.ends_with("request") \
+					and not function.begins_with("saved_"):
 				out.append(code.count("\n", 0, closed.at) + 1)
 	out.sort()
 	return out

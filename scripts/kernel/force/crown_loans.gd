@@ -112,7 +112,7 @@ static func revenue_of(repo: DataRepository, state: GameState, burg: String) -> 
 	var cell := int(MapEconomy.burg_cells(repo).get(burg, -1))
 	if cell < 0:
 		return 0
-	return int(ManorEconomy.line_of(repo, state, cell, state.tick)["tax"])
+	return ManorEconomy.line_of(repo, state, cell, state.tick).tax
 
 ## A security a lender would take, and what it is worth now, whole gold.
 class Pledge:
@@ -138,7 +138,7 @@ static func securities(repo: DataRepository, state: GameState, lender: String) -
 		var lines := RealmEconomy.lines_table(repo, state, cells)
 		for c: int in cells:
 			manors.append(Pledge.new(CrownLoan.Security.of_manor(c),
-				int(floorf(ManorPrice.value_of_line(repo, state, c, lines.get(c, {}))))))
+				int(floorf(ManorPrice.value_of_line(repo, state, c, lines[c] if lines.has(c) else RealmEconomy.Line.new())))))
 	# only the towns of the provinces the crown controls: any other is worth nothing
 	var towns := MapEconomy.burg_cells(repo)
 	var held := MapManors.controlled_provinces(repo, state)

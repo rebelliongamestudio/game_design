@@ -118,11 +118,11 @@ func test_fine_marks_and_the_names_of_sheet_marks_are_fine_print() -> void:
 		var r: Rect2 = s.rect
 		var fine := WarFinePrint.strokes(repo, SuiteData.land(repo, state), s, tex, null)
 		var labels: Array = (fine["places"] as Array).map(func(p: Dictionary) -> String: return String(p["label"]))
-		for m: Dictionary in MarkLook.inked(repo, ""):
-			if not r.grow(-r.size.x * 0.1).has_point(m["at"]):
+		for m in MarkLook.inked(repo, ""):
+			if not r.grow(-r.size.x * 0.1).has_point(m.mark.at):
 				continue
-			if labels.has(String(m["label"])):
-				if LookTables.all().war_mark_looks[m["type"]].layer == "fine":
+			if labels.has(m.mark.label):
+				if LookTables.all().war_mark_looks[m.mark.type].layer == "fine":
 					found_fine = true
 				else:
 					found_name = true

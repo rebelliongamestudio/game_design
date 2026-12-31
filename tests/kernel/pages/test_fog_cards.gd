@@ -23,7 +23,7 @@ func _foreign_manor(s: GameState) -> int:
 	ids.sort()
 	for id: int in ids:
 		if s.land.realm_of(s.land.province_of(id)) != realm \
-				and int(RealmEconomy.line_of(repo, s, id)["people"]) >= 500:
+				and RealmEconomy.line_of(repo, s, id).people >= 500:
 			return id
 	return -1
 
@@ -80,10 +80,10 @@ func test_a_foreign_manor_card_shows_no_true_figures() -> void:
 	var line := RealmEconomy.line_of(repo, s, cell)
 	var card := MapCards.manor_card(repo, s, cell)
 	assert_eq(card.known, "basic")
-	assert_false(_leaks(_texts(s, card), int(line["people"])), "people")
+	assert_false(_leaks(_texts(s, card), line.people), "people")
 	assert_false(card.estimates.is_empty())
 	for e in card.estimates:
-		assert_false(_leaks(Words.text(NameAnswers.of(repo, s), e.text), int(line["tax"])), "tax")
+		assert_false(_leaks(Words.text(NameAnswers.of(repo, s), e.text), line.tax), "tax")
 
 
 func test_a_foreign_burg_card_is_fogged() -> void:
@@ -257,13 +257,13 @@ func _two_goods_manor(s: GameState) -> int:
 		if s.land.realm_of(prov) != realm or prov in MapManors.controlled_provinces(repo, s):
 			continue
 		var line := ManorEconomy.line_of(repo, s, id, s.tick)
-		var units: Dictionary = line["units"]
+		var units: Dictionary = line.units
 		if units.size() < 2:
 			continue
 		var total := 0
 		for g: String in units:
 			total += int(units[g])
-		var chief := int(ManorEconomy.focus_units(repo, s, id, int(line["people"]), s.tick)["units"])
+		var chief := ManorEconomy.focus_units(repo, s, id, line.people, s.tick).units
 		if chief <= 0 or chief == total:
 			continue
 		if Words.text(NameAnswers.of(repo, s), Intel.magnitude(repo, chief)) != Words.text(NameAnswers.of(repo, s), Intel.magnitude(repo, total)):
@@ -283,20 +283,20 @@ func test_the_cards_output_is_the_chief_good_the_spy_reports() -> void:
 	if cell < 0:
 		return
 	var line := ManorEconomy.line_of(repo, s, cell, s.tick)
-	var chief := ManorEconomy.focus_units(repo, s, cell, int(line["people"]), s.tick)
-	var label := "%s a month" % repo.goods[String(chief["good"])].label
+	var chief := ManorEconomy.focus_units(repo, s, cell, line.people, s.tick)
+	var label := "%s a month" % repo.goods[chief.good].label
 	var card := MapCards.manor_card(repo, s, cell)
 	assert_eq(card.known, "general")
 	var output := _known(card, "output")
 	assert_eq(Words.text(NameAnswers.of(repo, s), output.label), label, "the row is named for the chief good")
-	assert_eq(Words.text(NameAnswers.of(repo, s), output.text), Words.text(NameAnswers.of(repo, s), Intel.magnitude(repo, int(chief["units"]))),
+	assert_eq(Words.text(NameAnswers.of(repo, s), output.text), Words.text(NameAnswers.of(repo, s), Intel.magnitude(repo, chief.units)),
 		"in words, the chief good's own units")
 	var at := MapCoords.cell_center(repo, repo.cells[cell])
 	var m := SpySystem._report(repo, s, at, 1000, 0)
 	MissiveLog.add(repo, s, m)
 	var said := m.fact("output") as Missive.Span
 	assert_eq(Words.text(NameAnswers.of(repo, s), said.label), label, "the report names the same good")
-	assert_true(said.lo <= int(chief["units"]) and int(chief["units"]) <= said.hi,
+	assert_true(said.lo <= chief.units and chief.units <= said.hi,
 		"the estimate brackets the chief good's units")
 	output = _known(MapCards.manor_card(repo, s, cell), "output")
 	assert_eq(Words.text(NameAnswers.of(repo, s), output.label), label)

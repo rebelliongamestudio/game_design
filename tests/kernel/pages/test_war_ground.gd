@@ -217,28 +217,28 @@ func test_a_land_regiment_cannot_march_into_the_sea() -> void:
 
 func test_the_slip_names_the_marks_near_the_pointer_nearest_first() -> void:
 	var all := MarkLook.inked(repo, "")
-	var m: Dictionary = all[0]
-	var at: Vector2 = (m["at"] as Vector2) + Vector2(0.3, 0.0)
+	var m := all[0].mark
+	var at := m.at + Vector2(0.3, 0.0)
 	var r := WarGround.reading(repo, state, at, "")
-	var places: Array = r["places"]
+	var places: Array[WarMarks.Near] = r["places"]
 	assert_gt(places.size(), 0)
 	assert_lte(places.size(), int(repo.bal("war_mark_hover_max")))
-	assert_eq(String(places[0]["code"]), String(m["code"]))
+	assert_eq(places[0].mark.code, m.code)
 	var texts := WarGround.lines(repo, r).map(func(l: Dictionary) -> String: return Words.text(NameAnswers.of(repo, state), l["text"]))
-	assert_true(texts.any(func(t: String) -> bool: return t.begins_with(String(m["label"]) + ",")))
+	assert_true(texts.any(func(t: String) -> bool: return t.begins_with(m.label + ",")))
 
 
 func test_a_brigand_mark_states_its_toll() -> void:
-	for m: Dictionary in MarkLook.inked(repo, "sheet"):
-		if String(m["type"]) != "brigands":
+	for m in MarkLook.inked(repo, "sheet"):
+		if m.mark.type != "brigands":
 			continue
-		var r := WarGround.reading(repo, state, m["at"], "")
+		var r := WarGround.reading(repo, state, m.mark.at, "")
 		var hz := repo.war_mark_hazards["brigands"]
 		var texts := WarGround.lines(repo, r).map(func(l: Dictionary) -> String: return Words.text(NameAnswers.of(repo, state), l["text"]))
 		@warning_ignore("integer_division")
 		var toll := "Supply lines within %d\u00a0km lose %d%%" % [int(hz.reach_km), hz.supply_loss_permille / 10]
 		assert_true(texts.has(toll), "the toll on a line of its own, its figure and unit unbroken: " + toll)
-		var head: Array = texts.filter(func(t: String) -> bool: return t.begins_with(String(m["label"]) + ","))
+		var head: Array = texts.filter(func(t: String) -> bool: return t.begins_with(m.mark.label + ","))
 		assert_eq(head.size(), 1)
 		assert_string_contains(String(head[0]), repo.war_marks["brigands"].note, "and what it is")
 		return
@@ -248,13 +248,13 @@ func test_a_brigand_mark_states_its_toll() -> void:
 func test_no_marks_far_from_everything() -> void:
 	var r := WarGround.reading(repo, state, _sea_point(), "")
 	assert_lte((r["places"] as Array).size(), int(repo.bal("war_mark_hover_max")))
-	for p: Dictionary in r["places"]:
-		assert_lte(float(p["distance_km"]), repo.bal("war_mark_hover_km"))
+	for p: WarMarks.Near in r["places"]:
+		assert_lte(p.km, repo.bal("war_mark_hover_km"))
 
 
 func test_a_pointer_inside_a_hazards_reach_names_it() -> void:
-	for m: Dictionary in MarkLook.inked(repo, "sheet"):
-		if String(m["type"]) != "brigands":
+	for m in MarkLook.inked(repo, "sheet"):
+		if m.mark.type != "brigands":
 			continue
 		var reach := repo.war_mark_hazards["brigands"].reach_km
 		var hover := repo.bal("war_mark_hover_km")
@@ -262,9 +262,9 @@ func test_a_pointer_inside_a_hazards_reach_names_it() -> void:
 			pass_test("the hover reach already covers it")
 			return
 		var off := (hover + reach) * 0.5 / WarMarks.km_per_px(repo)
-		var r := WarGround.reading(repo, state, (m["at"] as Vector2) + Vector2(off, 0.0), "")
-		var codes: Array = (r["places"] as Array).map(func(p: Dictionary) -> String: return String(p["code"]))
-		assert_true(codes.has(String(m["code"])), "inside the dotted ring, the brigands are named")
+		var r := WarGround.reading(repo, state, m.mark.at + Vector2(off, 0.0), "")
+		var codes: Array = (r["places"] as Array).map(func(p: WarMarks.Near) -> String: return p.mark.code)
+		assert_true(codes.has(m.mark.code), "inside the dotted ring, the brigands are named")
 		return
 	pass_test("no brigands on this pack")
 

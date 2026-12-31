@@ -169,12 +169,12 @@ func _busiest_manor() -> int:
 
 
 func _find_busiest_manor() -> int:
-	var all: Dictionary = MapEconomy.manors(session.kernel.data)
+	var all := MapEconomy.manors(session.kernel.data)
 	var best := -1
 	for id: int in all:
 		if Intel.level(session.kernel.data, session.kernel.state, MapTarget.manor(id)) != "full":
 			continue
-		if best < 0 or float(all[id]["units"]) > float(all[best]["units"]):
+		if best < 0 or all[id].units > all[best].units:
 			best = id
 	return best
 
@@ -197,7 +197,7 @@ func test_output_badges_stand_over_the_working_manors() -> void:
 			mine = b
 	assert_not_null(mine, "the busiest manor in view wears its badge")
 	assert_almost_eq(mine.center.x, v.size.x * 0.5, 2.0, "over its cell's centre")
-	assert_eq(mine.good, String(MapEconomy.manors(session.kernel.data)[cell]["good"]))
+	assert_eq(mine.good, MapEconomy.manors(session.kernel.data)[cell].good)
 
 
 func test_badges_never_overlap() -> void:

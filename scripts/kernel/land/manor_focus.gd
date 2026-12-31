@@ -147,4 +147,5 @@ static func defence_of(repo: DataRepository, state: GameState, cell_id: int) -> 
 
 ## Units of goods a working manor makes (MapEconomy.manors), 0 otherwise.
 static func output_of(repo: DataRepository, cell_id: int) -> float:
-	return float((MapEconomy.manors(repo).get(cell_id, {}) as Dictionary).get("total", 0.0))
+	var here: MapEconomy.Works = MapEconomy.manors(repo).get(cell_id)
+	return here.total if here != null else 0.0

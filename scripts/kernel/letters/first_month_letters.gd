@@ -112,4 +112,4 @@ static func __ordered(state: GameState, purse: String) -> int:
 
 
 static func __goods_of(repo: DataRepository, state: GameState, cell: int) -> int:
-	return int(ManorEconomy.line_of(repo, state, cell, state.tick)["civil"])
+	return ManorEconomy.line_of(repo, state, cell, state.tick).civil

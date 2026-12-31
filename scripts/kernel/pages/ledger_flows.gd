@@ -287,11 +287,11 @@ static func builds(repo: DataRepository, state: GameState, id: String) -> Array[
 static func consumes(repo: DataRepository, state: GameState, id: String, to_t: String) -> Array[LedgerLink.Reading]:
 	var pool := _pool_of_type(to_t)
 	var by: Dictionary = {}  # building node id -> gold, in the plan's order
-	for row: Dictionary in LedgerResolvers.industry_plan(repo, state):
-		if String(row["pool"]) != pool:
+	for row in LedgerResolvers.industry_plan(repo, state):
+		if row.pool != pool:
 			continue
-		var bid := "building:%d:%s" % [int(row["cell"]), String(row["code"])]
-		by[bid] = int(by.get(bid, 0)) + int(row["gold"])
+		var bid := "building:%d:%s" % [row.cell, row.code]
+		by[bid] = int(by.get(bid, 0)) + row.gold
 	if not by.has(id):
 		return []
 	return [LedgerLink.Reading.between(id, "type:" + to_t, int(by[id]), "gold").of_goods(pool).as_cost()]

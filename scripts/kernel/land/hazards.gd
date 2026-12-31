@@ -84,7 +84,7 @@ static func at_point(repo: DataRepository, state: GameState, at: Vector2) -> Arr
 ## point (MapEconomy.cell_at).
 static func reach_px(repo: DataRepository, state: GameState, id: String) -> Rect2:
 	var land := MapEconomy.land_grid(repo)
-	var centres: Dictionary = land["centres"]
+	var centres := land.centres
 	var out := Rect2()
 	var first := true
 	for c in state.country.hazards[id].cells:
@@ -93,7 +93,7 @@ static func reach_px(repo: DataRepository, state: GameState, id: String) -> Rect
 		var at := Rect2(centres[c], Vector2.ZERO)
 		out = at if first else out.merge(at)
 		first = false
-	return Rect2() if first else out.grow(float(land["bucket"]) * 2.0 + 0.001)
+	return Rect2() if first else out.grow(land.bucket * 2.0 + 0.001)
 
 
 ## Whether a view shows it: one the crown knows, in DEV MODE any.

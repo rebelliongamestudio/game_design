@@ -62,7 +62,7 @@ static func reading(repo: DataRepository, state: GameState, at: Vector2, code: S
 	if out["making"] != null and state != null and TownStores.is_realm_town(repo, state, town):
 		var town_cell := int(MapEconomy.burg_cells(repo).get(town, -1))
 		if town_cell >= 0:
-			out["making_live"] = int(ManorEconomy.line_of(repo, state, town_cell, state.tick)["strategic"])
+			out["making_live"] = ManorEconomy.line_of(repo, state, town_cell, state.tick).strategic
 	out["market"] = {}
 	var market := WarEconomy.market_of_town(repo, town) if town != "" else ""
 	if market != "":
@@ -234,16 +234,16 @@ static func hazard_words(repo: DataRepository, kind: String) -> Dictionary:
 ## The marks the slip names: within war_mark_hover_km, or within a hazard's
 ## own reach (a pointer inside a brigands' dotted ring names them), nearest
 ## first, at most war_mark_hover_max.
-static func _places_near(repo: DataRepository, at: Vector2) -> Array:
+static func _places_near(repo: DataRepository, at: Vector2) -> Array[WarMarks.Near]:
 	var hover := repo.bal("war_mark_hover_km")
 	var widest := hover
 	for t: String in repo.war_mark_hazards:
 		widest = maxf(widest, repo.war_mark_hazards[t].reach_km)
-	var out: Array = []
-	for p: Dictionary in WarMarks.near(repo, at, widest, 1 << 20):
-		var hz: MarkHazard = repo.war_mark_hazards.get(String(p["type"]))
+	var out: Array[WarMarks.Near] = []
+	for p in WarMarks.near(repo, at, widest, 1 << 20):
+		var hz: MarkHazard = repo.war_mark_hazards.get(p.mark.type)
 		var reach := hz.reach_km if hz != null else hover
-		if float(p["distance_km"]) <= maxf(hover, reach):
+		if p.km <= maxf(hover, reach):
 			out.append(p)
 	return out.slice(0, int(repo.bal("war_mark_hover_max")))
 
@@ -252,10 +252,10 @@ static func _places_near(repo: DataRepository, at: Vector2) -> Array:
 ## each, nearest first, and a hazard's toll on supply.
 static func _place_lines(repo: DataRepository, r: Dictionary, out: Array) -> void:
 	var places: Array = r.get("places", [])
-	for p: Dictionary in places:
-		var hz: MarkHazard = repo.war_mark_hazards.get(String(p["type"]))
+	for p: WarMarks.Near in places:
+		var hz: MarkHazard = repo.war_mark_hazards.get(p.mark.type)
 		# a hazard's toll is a line of its own; figures and units never broken apart
-		var words := {"place": String(p["label"]), "km": roundi(float(p["distance_km"])), "note": p["note"]}
+		var words := {"place": p.mark.label, "km": roundi(p.km), "note": p.mark.note}
 		_add(out, Msg.make("war.ground.mark_note", words))
 		if hz != null:
 			@warning_ignore("integer_division")
