@@ -116,22 +116,29 @@ func test_rumour_templates_spell_no_kingdom() -> void:
 	assert_gt(found, 0, "the rumour's words are lines of the English table")
 
 
+## The letters of a host that gathers which today brings.
+func __rumours(s: GameState) -> Array:
+	var before := s.post.missives.size()
+	EnemyAi.tell_of_gathering(repo, s)
+	return s.post.missives.slice(before)
+
+
 func test_warnings_are_once_and_only_for_a_campaign_with_hosts() -> void:
 	var s := SuiteData.campaign(repo, 11)
 	var on := _first_appear() - int(repo.bal("raid_rumour_lead_days"))
 	s.tick = 1
 	s.day = on - 1
-	assert_eq(EnemyAi.warnings(repo, s), [], "not the day before")
+	assert_eq(__rumours(s), [], "not the day before")
 	s.day = on
-	assert_eq(EnemyAi.warnings(repo, s).size(), 1, "the day itself")
+	assert_eq(__rumours(s).size(), 1, "the day itself")
 	s.day = on + 1
-	assert_eq(EnemyAi.warnings(repo, s), [], "not the day after")
+	assert_eq(__rumours(s), [], "not the day after")
 	var old := SuiteData.campaign(repo, 11)
 	old.force.foes = {}
 	SuiteData.clear_hosts(old)
 	old.tick = 1
 	old.day = on
-	assert_eq(EnemyAi.warnings(repo, old), [], "a save without hosts hears nothing")
+	assert_eq(__rumours(old), [], "a save without hosts hears nothing")
 
 
 ## --- the scout (about day 12, a spy's credible report) -------------------
@@ -329,7 +336,7 @@ func test_the_minds_and_their_letters_draw_no_random_number() -> void:
 		var before: Dictionary = s.rng.to_dict()
 		var ev := Play.hosts_tell(s, EnemyAi.step_day.bind(repo, s))
 		ev.append_array(Play.hosts_tell(s, EnemyAi._think_day.bind(repo, s)))
-		var letters: Array = EnemyAi.warnings(repo, s)
+		var letters := __rumours(s)
 		letters.append(MissiveWriter.host_news(repo, s, ev))
 		events += ev.size()
 		if s.rng.to_dict() != before:

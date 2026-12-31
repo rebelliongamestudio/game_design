@@ -132,18 +132,12 @@ static func month(repo: DataRepository, tax: int, purse: int, regard: int, held_
 ## Applies a month of RealmEconomy.purses().houses: each purse moves by its
 ## change, the withheld gold is added to what is owed, a withholding is logged
 ## as "dues", and each house's memory fades toward 0 by house_memory_fade.
-## Returns the families whose debt became worth a letter this month: it reached dues_letter_least_gold.
-static func settle_month(repo: DataRepository, state: GameState, months: Dictionary[String, Month]) -> Array[String]:
-	var began: Array[String] = []
+static func settle_month(repo: DataRepository, state: GameState, months: Dictionary[String, Month]) -> void:
 	var fade := int(repo.bal("house_memory_fade"))
-	var least := int(repo.bal("dues_letter_least_gold"))
 	for family: String in months:
 		var m := months[family]
 		var withheld := m.withheld
 		if withheld > 0:
-			var owed := HouseBook.of(state, family).unpaid
-			if owed < least and owed + withheld >= least:
-				began.append(family)
 			HouseBook.edit_of(state, family).unpaid += withheld
 			log_line(repo, state, family, HouseBook.DUES, withheld, Msg.make("house.reason.withheld_for_party", {"gold": withheld}) \
 				if m.for_party else Msg.make("house.reason.withheld",
@@ -151,7 +145,23 @@ static func settle_month(repo: DataRepository, state: GameState, months: Diction
 		var book := HouseBook.edit_of(state, family)
 		book.purse += m.change
 		book.fade(fade)
-	return began
+
+
+## Once the month's purses are settled: tells of the houses whose debt what they withheld this month has brought to
+## dues_letter_least_gold (DuesWithheld), all of them at once.
+static func tell_of_debts(repo: DataRepository, state: GameState) -> void:
+	var least := int(repo.bal("dues_letter_least_gold"))
+	var told: Array[String] = []
+	for family: String in houses(repo, state):
+		var book := HouseBook.of(state, family)
+		var withheld := 0
+		for line in book.log:
+			if line.kind == HouseBook.DUES and line.tick == state.tick:
+				withheld = int(line.delta)
+		if book.unpaid >= least and book.unpaid - withheld < least:
+			told.append(family)
+	if not told.is_empty():
+		NewsBus.post(repo, state, DuesWithheld.of(told))
 
 ## Whether the family has a purse: a house of the realm, or one with a record
 ## that held land and lost it. Its purse is its own still: it is paid into and

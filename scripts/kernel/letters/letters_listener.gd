@@ -1,6 +1,7 @@
 class_name LettersListener
 extends NewsListener
-## What those who write to the king hear of (NewsRegister): most of it in the evening, and what the realm learns at once.
+## What those who write to the king hear of (NewsRegister):
+## the news of the war and the sieges in the evening (of_the_day), the rest as it happens (wake).
 
 const NAME := "letters"
 
@@ -15,6 +16,16 @@ func wake(repo: DataRepository, state: GameState, news: News) -> void:
 		MissiveLog.add(repo, state, MonthLetters.mastered(repo, state, repo.learnings[(news as ThingMastered).thing]))
 	elif news is LearningOpens:
 		MissiveLog.add(repo, state, MonthLetters.learning_open(repo, state, repo.learnings[(news as LearningOpens).thing]))
+	elif news is AttackOver:
+		MissiveLog.add(repo, state, OrderLetters.attack_ended(repo, state, (news as AttackOver).said))
+	elif news is CampBurningOver:
+		MissiveLog.add(repo, state, OrderLetters.camp_burning(repo, state, (news as CampBurningOver).said))
+	elif news is NoRoomForCamp:
+		MissiveLog.add(repo, state, OrderLetters.no_camp(repo, state, (news as NoRoomForCamp).regiment, (news as NoRoomForCamp).why))
+	elif news is HostGathers:
+		MissiveLog.add(repo, state, SightLetters.raid_rumour(repo, state, EnemyHost.home_m(repo, state, (news as HostGathers).host)))
+	elif news is DuesWithheld:
+		MissiveLog.add(repo, state, MonthLetters.dues_withheld(repo, state, (news as DuesWithheld).families))
 	else:
 		super(repo, state, news)
 

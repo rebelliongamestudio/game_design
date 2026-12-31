@@ -71,7 +71,7 @@ static func __arm_word(repo: DataRepository, state: GameState, code: String) -> 
 	return Msg.make("army.arm." + Units.arm_of(repo, Units.row(repo, code, state)))
 
 
-## The border rumour (EnemyAi.warnings): men gathering beyond the border near
+## The border rumour (HostGathers): men gathering beyond the border near
 ## `at_m` (a host's assembly point, whole metres), under the raider realm's
 ## banners — no figure, column and source `rumour`. Fixed prose, the
 ## `letter.battle.raid_rumour*` lines. It offers the summons of the house that

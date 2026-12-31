@@ -53,9 +53,9 @@ static func __sees(repo: DataRepository, state: GameState, code: String, foe: St
 
 
 ## Once a day, before the march: every regiment after a foe is aimed at him anew, or its attack
-## ends. Returns the ends as messages, one a regiment.
-static func follow_day(repo: DataRepository, state: GameState) -> Array:
-	var said: Array = []
+## ends. Tells of each end (AttackOver), one a regiment.
+static func follow_day(repo: DataRepository, state: GameState) -> void:
+	var said: Array[Dictionary] = []
 	var codes: Array = state.force.regiments.keys()
 	codes.sort()
 	for code: String in codes:
@@ -80,9 +80,8 @@ static func follow_day(repo: DataRepository, state: GameState) -> Array:
 		if __sees(repo, state, code, foe) and not __in_contact(repo, Units.at_m(repo, state, code), there):
 			BattleTaskSystem.aim(repo, state, code, Regiment.edit_of(state, code), there)
 			follow(Regiment.edit_of(state, code), foe)
-	for end: Dictionary in said:
+	for end in said:
 		NewsBus.post(repo, state, AttackOver.of(end))
-	return said
 
 
 ## The news that ends the attack today (a message's key), "" while it goes on.
