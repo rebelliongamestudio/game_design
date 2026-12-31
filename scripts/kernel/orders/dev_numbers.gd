@@ -183,7 +183,8 @@ static func __of_market(repo: DataRepository, state: GameState, code: String) ->
 	var people := RealmEconomy.people_of(repo, state, code)
 	for pool: String in GoodWorth.POOLS:
 		var stock := market.stock(pool)
-		out.append(Figure.of(path + pool + "_stock", Msg.make("dev.number.market_stock", {"pool": pool}), stock, 0,
+		var label := Msg.make("dev.number.market_stock", {"pool": pool, "cart": GoodsFigure.units_a_cart(pool, repo)})
+		out.append(Figure.of(path + pool + "_stock", label, stock, 0,
 			maxi(__STOCK_MONTHS_MOST * MarketPrice.need(repo, people, pool), stock)))
 	for pool: String in GoodWorth.POOLS:
 		out.append(Figure.of(path + pool + "_price", Msg.make("dev.number.market_price", {"pool": pool}), market.price(pool),

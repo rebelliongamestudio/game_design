@@ -20666,10 +20666,10 @@ msgid "dev.number.law"
 msgstr "In force everywhere"
 
 msgid "dev.number.market_price"
-msgstr "Price of {pool} goods (1000 is the base)"
+msgstr "{Pool} price, 1000 = base"
 
 msgid "dev.number.market_stock"
-msgstr "In the market: {pool} goods"
+msgstr "{Pool} stock\n{cart} units a cart"
 
 msgid "dev.number.memory"
 msgstr "What it holds for or against the crown"
