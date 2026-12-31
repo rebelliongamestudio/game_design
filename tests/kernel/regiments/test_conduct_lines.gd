@@ -45,16 +45,16 @@ func _supply_rows() -> Dictionary:
 	for s in WarFolio.sections(repo, state, code):
 		if s.key == "supply":
 			var out := {}
-			for row: Dictionary in s.rows:
-				out[_name(row["label"])] = row["text"]
+			for row in s.rows:
+				out[_name(row.label)] = row.text
 			return out
 	return {}
 
 
 func _brief_rows() -> Dictionary:
 	var out := {}
-	for row: Dictionary in WarFolio.brief(repo, state, code)["rows"]:
-		out[_name(row["label"])] = row["text"]
+	for row in WarFolio.brief(repo, state, code).rows:
+		out[_name(row.label)] = row.text
 	return out
 
 
@@ -65,8 +65,8 @@ func _point_in(province: String) -> Vector2:
 
 
 func _slip(province: String, unit: String) -> Array:
-	var lines: Array = WarGround.lines(repo, WarGround.reading(repo, state, _point_in(province), unit))
-	return lines.map(func(l: Dictionary) -> Variant: return l["text"])
+	var lines := WarGround.lines(repo, WarGround.reading(repo, state, _point_in(province), unit))
+	return lines.map(func(l: SlipLine) -> Variant: return l.text)
 
 
 # --- word_of
@@ -160,8 +160,8 @@ func test_under_arms_excludes_the_deserted() -> void:
 	var comp := {}
 	for s in WarFolio.sections(repo, state, code):
 		if s.key == "composition":
-			for row: Dictionary in s.rows:
-				comp[_name(row["label"])] = row["text"]
+			for row in s.rows:
+				comp[_name(row.label)] = row.text
 	assert_eq(comp["war.folio.label.under_arms"], want)
 	assert_eq(MapRegiments.army_card(repo, code, state).fact("under_arms").text, str(heads - 30))
 

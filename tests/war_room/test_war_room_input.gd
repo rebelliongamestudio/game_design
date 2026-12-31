@@ -2,25 +2,25 @@ extends "res://tests/war_room/war_room_view_test.gd"
 ## Input on the room's view: picking and boxing pieces, panning, the arrows, the pennants, the easel's board.
 
 func test_a_click_on_a_piece_selects_its_regiments_and_arms_nothing() -> void:
-	view.lay_sheet(int(WarRoom.pieces(repo, state)[0]["sheet"]))
+	view.lay_sheet(WarRoom.pieces(repo, state)[0].sheet)
 	await wait_process_frames(2)
 	var p := _first_land_piece()
-	var at: Vector2 = p["press"]
+	var at: Vector2 = p.press
 	watch_signals(view)
 	_press(at)
 	_move(at + Vector2(2, 0))   # under war_rake_min_px
 	_release(at + Vector2(2, 0))
-	assert_signal_emitted_with_parameters(view, "piece_selected", [String(p["code"])])
+	assert_signal_emitted_with_parameters(view, "piece_selected", [p.code])
 	assert_eq(view.plan_input().sel_side, "blue")
-	assert_eq(view.plan_input().sel, [String(p["code"])], "one unit a piece")
+	assert_eq(view.plan_input().sel, [p.code], "one unit a piece")
 	assert_false(view.aim.aiming, "a click arms no march")
 
 
 func test_a_drag_from_a_piece_pans_and_orders_nothing() -> void:
-	view.lay_sheet(int(WarRoom.pieces(repo, state)[0]["sheet"]))
+	view.lay_sheet(WarRoom.pieces(repo, state)[0].sheet)
 	await wait_process_frames(2)
 	var p := _first_land_piece()
-	var at: Vector2 = p["press"]
+	var at: Vector2 = p.press
 	var target := view.camera_rig().target
 	watch_signals(view)
 	_press(at)
@@ -74,11 +74,11 @@ func test_shift_drag_boxes_every_land_piece_inside() -> void:
 	var want: Array = []
 	var box := Rect2()
 	for q: Dictionary in _land_pieces():
-		var at: Variant = view.screen_pos_of_px(q["at"])
+		var at: Variant = view.screen_pos_of_px(q.at)
 		if at == null:
 			continue
 		box = Rect2(at, Vector2.ZERO) if want.is_empty() else box.expand(at)
-		want.append(String(q["code"]))
+		want.append(q.code)
 	var start := Vector2(-1, -1)
 	var end := Vector2(-1, -1)
 	for g: float in [20.0, 35.0, 50.0, 70.0]:
@@ -158,7 +158,7 @@ func test_a_plain_drag_with_the_red_row_lit_boxes_only_supposed_pieces() -> void
 ## No row lit (the hand, as the room opens): a plain drag on open table pans
 ## and selects nothing; the HAND slot puts the row out again.
 func test_with_no_row_lit_a_plain_drag_pans() -> void:
-	view.lay_sheet(int(WarRoom.pieces(repo, state)[0]["sheet"]))
+	view.lay_sheet(WarRoom.pieces(repo, state)[0].sheet)
 	await wait_process_frames(2)
 	var at := _open_spot([])
 	assert_true(at.x >= 0.0)
@@ -174,7 +174,7 @@ func test_with_no_row_lit_a_plain_drag_pans() -> void:
 ## Space held: a plain drag pans whatever is in hand — a row lit, or a stick
 ## that would draw — and boxes or draws nothing.
 func test_space_and_a_drag_pans_whatever_is_in_hand() -> void:
-	view.lay_sheet(int(WarRoom.pieces(repo, state)[0]["sheet"]))
+	view.lay_sheet(WarRoom.pieces(repo, state)[0].sheet)
 	await wait_process_frames(2)
 	var at := _open_spot([])
 	assert_true(at.x >= 0.0)
@@ -198,12 +198,12 @@ func test_space_and_a_drag_pans_whatever_is_in_hand() -> void:
 ## A drag that starts on one of our pieces keeps its meaning with a row lit:
 ## it pans, and the selection stays as it was.
 func test_a_drag_from_our_piece_with_a_row_lit_still_pans() -> void:
-	view.lay_sheet(int(WarRoom.pieces(repo, state)[0]["sheet"]))
+	view.lay_sheet(WarRoom.pieces(repo, state)[0].sheet)
 	await wait_process_frames(2)
 	var p := _first_land_piece()
 	view.plan_input().pick_stick("blue")
 	var target := view.camera_rig().target
-	_drag(p["press"], (p["press"] as Vector2) + Vector2(80, 0))
+	_drag(p.press, p.press + Vector2(80, 0))
 	assert_ne(view.camera_rig().target, target, "the drag panned the room")
 	assert_true(view.plan_input().sel.is_empty(), "nothing boxed")
 
@@ -216,11 +216,11 @@ func test_shift_click_toggles_and_a_shift_box_adds() -> void:
 		return
 	await wait_process_frames(2)
 	var p := _first_land_piece()
-	var code := String(p["code"])
+	var code := p.code
 	var click := func(shift: bool) -> void:
 		var e := InputEventMouseButton.new()
 		e.button_index = MOUSE_BUTTON_LEFT
-		e.position = p["press"]
+		e.position = p.press
 		e.pressed = true
 		e.shift_pressed = shift
 		view._gui_input(e)
@@ -246,7 +246,7 @@ func test_shift_click_toggles_and_a_shift_box_adds() -> void:
 
 
 func test_the_blue_arrow_waits_for_a_selection_then_draws_its_march() -> void:
-	view.lay_sheet(int(WarRoom.pieces(repo, state)[0]["sheet"]))
+	view.lay_sheet(WarRoom.pieces(repo, state)[0].sheet)
 	await wait_process_frames(2)
 	var input := view.plan_input()
 	watch_signals(input)
@@ -255,7 +255,7 @@ func test_the_blue_arrow_waits_for_a_selection_then_draws_its_march() -> void:
 	assert_false(input.tool.in_hand(), "no selection: the arrow cannot be taken")
 	assert_ne(input.why_of("blue", "arrow"), Msg.ok())
 	var p := _first_land_piece()
-	var at: Vector2 = p["press"]
+	var at: Vector2 = p.press
 	_press(at)
 	_release(at)
 	assert_eq(input.why_of("blue", "arrow"), Msg.ok())
@@ -268,15 +268,15 @@ func test_the_blue_arrow_waits_for_a_selection_then_draws_its_march() -> void:
 	_release(from + Vector2(120, -60))
 	assert_signal_emitted(input, "order_drawn")
 	var args: Array = get_signal_parameters(input, "order_drawn")
-	assert_eq(args[0], [String(p["code"])], "one unit a piece")
+	assert_eq(args[0], [p.code], "one unit a piece")
 	assert_gt((args[1] as PackedVector2Array).size(), 2, "the stroke's own samples, for the fit")
 	assert_eq(state.orders.war_plans.rev, 0, "an order is no stroke on the paper")
 
 
 func test_a_right_click_on_our_piece_opens_no_menu() -> void:
-	view.lay_sheet(int(WarRoom.pieces(repo, state)[0]["sheet"]))
+	view.lay_sheet(WarRoom.pieces(repo, state)[0].sheet)
 	await wait_process_frames(2)
-	var at: Vector2 = _first_land_piece()["press"]
+	var at: Vector2 = _first_land_piece().press
 	watch_signals(view)
 	for pressed: bool in [true, false]:
 		var e := InputEventMouseButton.new()
@@ -290,11 +290,11 @@ func test_a_right_click_on_our_piece_opens_no_menu() -> void:
 
 
 func test_a_pennant_stands_where_the_order_goes_and_its_click_asks_the_route() -> void:
-	view.lay_sheet(int(WarRoom.pieces(repo, state)[0]["sheet"]))
+	view.lay_sheet(WarRoom.pieces(repo, state)[0].sheet)
 	await wait_process_frames(2)
 	var p := _first_land_piece()
-	var code := String(p["code"])
-	var to: Vector2 = (p["at"] as Vector2) + Vector2(6.0, 0.0)
+	var code := p.code
+	var to: Vector2 = p.at + Vector2(6.0, 0.0)
 	var dest := MapCoords.pack_to_metres(repo, to)
 	CourierSystem.dispatch(repo, state, CourierKind.ORDINARY, code,
 		CourierOrder.March.new(dest))
@@ -352,7 +352,7 @@ func test_the_hud_draws_rings_hints_a_marquee_and_the_live_layer_the_supply_road
 
 
 func test_a_sheet_roll_hides_the_pennants() -> void:
-	view.lay_sheet(int(WarRoom.pieces(repo, state)[0]["sheet"]))
+	view.lay_sheet(WarRoom.pieces(repo, state)[0].sheet)
 	await wait_process_frames(2)
 	view.swap_to((view.sheet_index() + 1) % WarSheets.series(repo).size())
 	view._process(0.01)
@@ -406,13 +406,13 @@ func test_entering_the_board_flies_the_camera_square_in_front_of_it_and_back() -
 ## a march's arrow pinned on the table still hung over the
 ## board after the camera turned to it. The HUD's marks are the table's.
 func test_the_huds_marks_are_put_away_while_the_board_holds_the_camera() -> void:
-	var p: Dictionary = WarRoom.pieces(repo, state)[0]
-	view.lay_sheet(int(p["sheet"]))
+	var p := WarRoom.pieces(repo, state)[0]
+	view.lay_sheet(p.sheet)
 	await wait_process_frames(2)
-	var code := String(p["code"])
+	var code := p.code
 	view.aim.aiming = true
 	view.aim.code = code
-	view.aim.dest = WarSheets.series(repo)[int(p["sheet"])].rect.get_center()
+	view.aim.dest = WarSheets.series(repo)[p.sheet].rect.get_center()
 	view.select(code)
 	var hud := view.get_node("%Hud") as WarHud
 	# a selected piece glows on the table itself (no HUD ring): a lit town is the HUD's mark here

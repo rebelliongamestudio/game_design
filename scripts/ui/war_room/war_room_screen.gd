@@ -149,7 +149,7 @@ func open(places: Array[Vector2] = []) -> void:
 		_view.ground_hovered.connect(_on_ground_hovered)
 		_view.piece_hovered.connect(_on_piece_hovered)
 		_view.enemy_road_hovered.connect(func(at: Vector2) -> void:
-			_show_slip([{"text": Msg.make("ui.map.enemy_road.hint"), "kind": "line"}], at))
+			_show_slip([SlipLine.new(Msg.make("ui.map.enemy_road.hint"))], at))
 		_view.order_aimed.connect(_on_order_aimed)
 		_view.hover_cleared.connect(slip.hide_slip)
 		_view.plan_input().order_drawn.connect(_on_order_drawn)
@@ -350,7 +350,7 @@ func _fill_margin() -> void:
 	var sheet := _view.sheet_key()
 	var split := session.kernel.war_room.split_by(_view.laid_sheet(), _drawn)
 	var off := split.off
-	var sig: Array = [sheet, off.map(func(p: WarRoomAnswers.Piece) -> String: return "%s@%d" % [p.code, p.sheet]),
+	var sig: Array = [sheet, off.map(func(p: WarRoom.Piece) -> String: return "%s@%d" % [p.code, p.sheet]),
 		split.on.is_empty()]
 	if sig == _margin_sig:
 		return   # the same list: its buttons stand (a click mid-refresh is not lost)
@@ -519,7 +519,7 @@ func _on_order_aimed(code: String, pack_px: Vector2, screen_px: Vector2) -> void
 	_show_slip(lines, screen_px, true)
 
 
-func _show_slip(lines: Array, view_px: Vector2, left := false) -> void:
+func _show_slip(lines: Array[SlipLine], view_px: Vector2, left := false) -> void:
 	var slip := %HoverSlip as WarHoverSlip
 	var origin := _view.get_global_rect().position - get_global_rect().position
 	slip.show_lines(lines, origin + view_px, Rect2(origin, _view.size), left)

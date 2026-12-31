@@ -43,40 +43,40 @@ func _sea_point() -> Vector2:
 func test_the_ground_alone_with_no_regiment_chosen() -> void:
 	var at := _land_point()
 	var r := WarGround.reading(repo, state, at, "")
-	assert_false(bool(r["sea"]))
-	assert_eq(r["terrain"], ArmyTerrain.terrain_at(repo, at))
-	assert_eq(r["road"], ArmyTerrain.road_at(repo, at))
-	assert_eq(r["metres"], Elevation.metres_of_cell(repo, MapEconomy.cell_at(repo, at)))
-	assert_eq(r["place"], MapManors.place_label(repo, state, at))
-	assert_eq(r["regiment"], {})
-	var kinds := WarGround.lines(repo, r).map(func(l: Dictionary) -> String: return String(l["kind"]))
+	assert_false(r.sea)
+	assert_eq(r.terrain, ArmyTerrain.terrain_at(repo, at))
+	assert_eq(r.road, ArmyTerrain.road_at(repo, at))
+	assert_eq(r.metres, Elevation.metres_of_cell(repo, MapEconomy.cell_at(repo, at)))
+	assert_eq(r.place, MapManors.place_label(repo, state, at))
+	assert_null(r.unit)
+	var kinds := WarGround.lines(repo, r).map(func(l: SlipLine) -> String: return l.kind)
 	assert_false(kinds.has("rubric"), "no regiment section without a choice")
 
 
 func test_the_sea_reads_as_open_sea() -> void:
 	var at := _sea_point()
 	var r := WarGround.reading(repo, state, at, "")
-	assert_true(bool(r["sea"]))
-	assert_eq(Words.text(NameAnswers.of(repo, state), WarGround.lines(repo, r)[0]["text"]), "the open sea")
+	assert_true(r.sea)
+	assert_eq(Words.text(NameAnswers.of(repo, state), WarGround.lines(repo, r)[0].text), "the open sea")
 
 
 func test_a_chosen_regiment_reads_its_factors_against_open_plains() -> void:
 	var code := _land_code()
 	var at := _land_point() + Vector2(3, 3)
 	var r := WarGround.reading(repo, state, at, code)
-	var g: Dictionary = r["regiment"]
-	var town := String(r["town"])
+	var g := r.unit
+	var town := r.town
 	# a town's works only for the unit on its seat, or one that would take an
 	# empty seat
 	var seat := ArmySeats.seat_of(repo, state, town) if town != "" else ""
-	var works := String(r["works"]) if town != "" and String(r["town_holder"]) == Units.realm_of(repo, code) \
+	var works := r.works if town != "" and r.town_holder == Units.realm_of(repo, code) \
 		and (seat == "" or seat == code) else ""
 	var plains := ArmyPower.power_on(repo, state, code, "defend", "plains", "")
 	@warning_ignore("integer_division")
-	assert_eq(g["defend"], ArmyPower.power_on(repo, state, code, "defend", String(r["terrain"]), works) * 1000 / plains)
-	assert_eq(g["ground"], ArmyTerrain.ground_permille(repo, Units.row(repo, code), at))
-	assert_eq(g["height"], ArmyTerrain.height_factor(repo, int(g["delta_m"])))
-	assert_gte(int(g["days"]), 1)
+	assert_eq(g.defend, ArmyPower.power_on(repo, state, code, "defend", r.terrain, works) * 1000 / plains)
+	assert_eq(g.ground, ArmyTerrain.ground_permille(repo, Units.row(repo, code), at))
+	assert_eq(g.height, ArmyTerrain.height_factor(repo, g.delta_m))
+	assert_gte(g.days, 1)
 
 
 func test_a_fleet_cannot_go_ashore() -> void:
@@ -85,8 +85,8 @@ func test_a_fleet_cannot_go_ashore() -> void:
 		pass_test("the realm has no fleet")
 		return
 	var r := WarGround.reading(repo, state, _land_point(), code)
-	assert_true(bool(r["regiment"]["ashore"]))
-	var texts := WarGround.lines(repo, r).map(func(l: Dictionary) -> String: return Words.text(NameAnswers.of(repo, state), l["text"]))
+	assert_true(r.unit.ashore)
+	var texts := WarGround.lines(repo, r).map(func(l: SlipLine) -> String: return Words.text(NameAnswers.of(repo, state), l.text))
 	assert_true(texts.has("A fleet cannot go ashore"))
 
 
@@ -98,10 +98,10 @@ func test_an_empty_banner_reads_no_power_no_pace_and_no_days() -> void:
 		row.set_men(arm, 0)   # day_step_m is 0 only for an empty banner (base_pace_km 0)
 	assert_true(Personnel.replace(repo, state, code, 0).is_ok())
 	var r := WarGround.reading(repo, state, at, code)
-	var g: Dictionary = r["regiment"]
-	assert_eq(int(g["defend"]), 0)
-	assert_eq(int(g["days"]), 0)
-	var texts := WarGround.lines(repo, r).map(func(l: Dictionary) -> String: return Words.text(NameAnswers.of(repo, state), l["text"]))
+	var g := r.unit
+	assert_eq(g.defend, 0)
+	assert_eq(g.days, 0)
+	var texts := WarGround.lines(repo, r).map(func(l: SlipLine) -> String: return Words.text(NameAnswers.of(repo, state), l.text))
 	assert_true(texts.any(func(t: String) -> bool: return t.contains("cannot march")))
 
 
@@ -114,7 +114,7 @@ func test_a_foreign_town_never_shows_a_garrison() -> void:
 		if holder == mine or holder == "":
 			continue
 		var r := WarGround.reading(repo, state, at, "")
-		assert_eq(r["garrison"], [], "foreign town %s" % code)
+		assert_eq(r.garrison, [] as Array[String], "foreign town %s" % code)
 		return
 	pass_test("no foreign town on this pack")
 
@@ -150,9 +150,9 @@ func test_the_garrison_is_the_seat_and_the_camp_a_count() -> void:
 	Regiment.edit_of(state, through).y_m = MapCoords.pack_to_metres(repo, cap["at"]).y
 	var r := WarGround.reading(repo, state, cap["at"], "")
 	var label := Units.label_of(repo, seat, state)
-	assert_eq(r["garrison"], [label], "one name: the seat's")
-	assert_eq(int(r["camped"]), n - 1, "the camp, less the column on the march")
-	var texts := WarGround.lines(repo, r).map(func(l: Dictionary) -> String: return Words.text(NameAnswers.of(repo, state), l["text"]))
+	assert_eq(r.garrison, [label] as Array[String], "one name: the seat's")
+	assert_eq(r.camped, n - 1, "the camp, less the column on the march")
+	var texts := WarGround.lines(repo, r).map(func(l: SlipLine) -> String: return Words.text(NameAnswers.of(repo, state), l.text))
 	assert_true(texts.has("Garrison: %s · %d camped round it" % [label, n - 1]), str(texts))
 
 
@@ -165,25 +165,25 @@ func test_only_the_seat_reads_the_towns_works() -> void:
 	var camper := String((cap["camped"] as Array)[0])
 	var at: Vector2 = cap["at"]
 	var r := WarGround.reading(repo, state, at, "")
-	var works := String(r["works"])
-	var terrain := String(r["terrain"])
+	var works := r.works
+	var terrain := r.terrain
 	assert_eq(works, ArmyTerrain.works_of(repo, Units.row(repo, seat, state), state), "premise: the seat's works")
 	var factor := func(c: String, w: String) -> int:
 		@warning_ignore("integer_division")
 		return ArmyPower.power_on(repo, state, c, "defend", terrain, w) * 1000 \
 			/ ArmyPower.power_on(repo, state, c, "defend", "plains", "")
-	assert_eq(int(WarGround.reading(repo, state, at, seat)["regiment"]["defend"]), factor.call(seat, works))
+	assert_eq(WarGround.reading(repo, state, at, seat).unit.defend, factor.call(seat, works))
 	assert_ne(factor.call(camper, works), factor.call(camper, ""), "premise: the works would tell on the camper")
-	assert_eq(int(WarGround.reading(repo, state, at, camper)["regiment"]["defend"]), factor.call(camper, ""),
+	assert_eq(WarGround.reading(repo, state, at, camper).unit.defend, factor.call(camper, ""),
 		"a camp fights on the field's terrain")
 	state.land.seat_unit(String(cap["town"]), "")
-	assert_eq(int(WarGround.reading(repo, state, at, camper)["regiment"]["defend"]), factor.call(camper, works),
+	assert_eq(WarGround.reading(repo, state, at, camper).unit.defend, factor.call(camper, works),
 		"an empty seat is the next arrival's")
 
 
 func test_raking_leaves_the_days_out() -> void:
 	var r := WarGround.reading(repo, state, _land_point() + Vector2(3, 3), _land_code())
-	var texts := WarGround.lines(repo, r, true).map(func(l: Dictionary) -> String: return Words.text(NameAnswers.of(repo, state), l["text"]))
+	var texts := WarGround.lines(repo, r, true).map(func(l: SlipLine) -> String: return Words.text(NameAnswers.of(repo, state), l.text))
 	assert_false(texts.any(func(t: String) -> bool: return t.contains("away")))
 
 
@@ -201,7 +201,7 @@ func test_a_reading_walks_its_march_once() -> void:
 	counted.asked = 0
 	var r := WarGround.reading(counted, state, far, code)
 	gut.p("%d days: the march reads %d balance values, the reading %d" % [days, march, counted.asked])
-	assert_eq(int(r["regiment"]["days"]), days)
+	assert_eq(r.unit.days, days)
 	assert_gt(days, 3, "a long march")
 	assert_lt(march, 30 * days, "a day of the march reads few values")
 	assert_lt(counted.asked - march, 120, "beside its march a reading reads few values")
@@ -209,8 +209,8 @@ func test_a_reading_walks_its_march_once() -> void:
 
 func test_a_land_regiment_cannot_march_into_the_sea() -> void:
 	var r := WarGround.reading(repo, state, _sea_point(), _land_code())
-	assert_true(bool(r["regiment"]["afloat"]))
-	var texts := WarGround.lines(repo, r).map(func(l: Dictionary) -> String: return Words.text(NameAnswers.of(repo, state), l["text"]))
+	assert_true(r.unit.afloat)
+	var texts := WarGround.lines(repo, r).map(func(l: SlipLine) -> String: return Words.text(NameAnswers.of(repo, state), l.text))
 	assert_true(texts.has("It cannot march into the sea"))
 	assert_false(texts.any(func(t: String) -> bool: return t.contains("away") or t.contains("Defend")))
 
@@ -220,11 +220,11 @@ func test_the_slip_names_the_marks_near_the_pointer_nearest_first() -> void:
 	var m := all[0].mark
 	var at := m.at + Vector2(0.3, 0.0)
 	var r := WarGround.reading(repo, state, at, "")
-	var places: Array[WarMarks.Near] = r["places"]
+	var places: Array[WarMarks.Near] = r.places
 	assert_gt(places.size(), 0)
 	assert_lte(places.size(), int(repo.bal("war_mark_hover_max")))
 	assert_eq(places[0].mark.code, m.code)
-	var texts := WarGround.lines(repo, r).map(func(l: Dictionary) -> String: return Words.text(NameAnswers.of(repo, state), l["text"]))
+	var texts := WarGround.lines(repo, r).map(func(l: SlipLine) -> String: return Words.text(NameAnswers.of(repo, state), l.text))
 	assert_true(texts.any(func(t: String) -> bool: return t.begins_with(m.label + ",")))
 
 
@@ -234,7 +234,7 @@ func test_a_brigand_mark_states_its_toll() -> void:
 			continue
 		var r := WarGround.reading(repo, state, m.mark.at, "")
 		var hz := repo.war_mark_hazards["brigands"]
-		var texts := WarGround.lines(repo, r).map(func(l: Dictionary) -> String: return Words.text(NameAnswers.of(repo, state), l["text"]))
+		var texts := WarGround.lines(repo, r).map(func(l: SlipLine) -> String: return Words.text(NameAnswers.of(repo, state), l.text))
 		@warning_ignore("integer_division")
 		var toll := "Supply lines within %d\u00a0km lose %d%%" % [int(hz.reach_km), hz.supply_loss_permille / 10]
 		assert_true(texts.has(toll), "the toll on a line of its own, its figure and unit unbroken: " + toll)
@@ -247,8 +247,8 @@ func test_a_brigand_mark_states_its_toll() -> void:
 
 func test_no_marks_far_from_everything() -> void:
 	var r := WarGround.reading(repo, state, _sea_point(), "")
-	assert_lte((r["places"] as Array).size(), int(repo.bal("war_mark_hover_max")))
-	for p: WarMarks.Near in r["places"]:
+	assert_lte(r.places.size(), int(repo.bal("war_mark_hover_max")))
+	for p: WarMarks.Near in r.places:
 		assert_lte(p.km, repo.bal("war_mark_hover_km"))
 
 
@@ -263,7 +263,7 @@ func test_a_pointer_inside_a_hazards_reach_names_it() -> void:
 			return
 		var off := (hover + reach) * 0.5 / WarMarks.km_per_px(repo)
 		var r := WarGround.reading(repo, state, m.mark.at + Vector2(off, 0.0), "")
-		var codes: Array = (r["places"] as Array).map(func(p: WarMarks.Near) -> String: return p.mark.code)
+		var codes: Array = r.places.map(func(p: WarMarks.Near) -> String: return p.mark.code)
 		assert_true(codes.has(m.mark.code), "inside the dotted ring, the brigands are named")
 		return
 	pass_test("no brigands on this pack")
@@ -274,8 +274,8 @@ func test_the_slip_names_a_known_hazard_with_its_months_and_effect() -> void:
 	var cell := MapEconomy.cell_at(repo, at)
 	Hazards.add(state, "pl", "Disease", "Test Plague", [cell], state.tick, state.tick + 7, "test")
 	var r := WarGround.reading(repo, state, at, "")
-	assert_true((r["hazards"] as Array).any(func(h: Dictionary) -> bool: return String(h["id"]) == "pl"))
-	var texts := WarGround.lines(repo, r).map(func(l: Dictionary) -> String: return Words.text(NameAnswers.of(repo, state), l["text"]))
+	assert_true(r.hazards.any(func(h: WarGround.HazardHere) -> bool: return h.hazard == state.country.hazards["pl"]))
+	var texts := WarGround.lines(repo, r).map(func(l: SlipLine) -> String: return Words.text(NameAnswers.of(repo, state), l.text))
 	assert_true(texts.any(func(t: String) -> bool:
 		return t.begins_with("Test Plague") and t.contains("7 months left") and t.contains(Words.text(NameAnswers.of(repo, state), WarGround.hazard_words(repo, "Disease")))))
 
@@ -289,7 +289,7 @@ func test_the_slip_never_names_an_unknown_hazard() -> void:
 		if holder != "" and holder != mine and not MapTerrain.is_water(repo.cells[c]):
 			Hazards.add(state, "sr", "Rebels", "Secret Rebels", [c], state.tick, -1, "test")
 			var r := WarGround.reading(repo, state, MapCoords.cell_center(repo, repo.cells[c]), "")
-			var texts := WarGround.lines(repo, r).map(func(l: Dictionary) -> String: return Words.text(NameAnswers.of(repo, state), l["text"]))
+			var texts := WarGround.lines(repo, r).map(func(l: SlipLine) -> String: return Words.text(NameAnswers.of(repo, state), l.text))
 			assert_false(texts.any(func(t: String) -> bool: return t.contains("Secret Rebels")))
 			return
 	pass_test("no foreign land")
@@ -301,8 +301,8 @@ func test_hazard_words_by_kind() -> void:
 	assert_eq(WarGround.hazard_words(repo, "Fault"), Msg.make("war.ground.effect.none"))
 
 
-func _texts(r: Dictionary) -> Array:
-	return WarGround.lines(repo, r).map(func(l: Dictionary) -> String: return Words.text(NameAnswers.of(repo, state), l["text"]))
+func _texts(r: WarGround.Reading) -> Array:
+	return WarGround.lines(repo, r).map(func(l: SlipLine) -> String: return Words.text(NameAnswers.of(repo, state), l.text))
 
 
 func _town_point(code: String) -> Vector2:
@@ -319,8 +319,8 @@ func test_a_road_carrying_trade_names_it() -> void:
 			busiest = seg
 	var at := MapCoords.metres_to_pack(repo, Vector2i((Vector2(g.nodes[busiest.x]) + Vector2(g.nodes[busiest.y])) * 0.5))
 	var r := WarGround.reading(repo, state, at, "")
-	assert_eq(int(r["trade"]), WarEconomy.trade_at(repo, at))
-	assert_true(_texts(r).any(func(t: String) -> bool: return t == "Trade: about %s gold a month passes" % Msg.num(int(r["trade"]))))
+	assert_eq(r.trade, WarEconomy.trade_at(repo, at))
+	assert_true(_texts(r).any(func(t: String) -> bool: return t == "Trade: about %s gold a month passes" % Msg.num(r.trade)))
 
 
 func test_a_work_names_its_goods_and_at_home_its_month() -> void:
@@ -350,18 +350,18 @@ func test_a_work_names_its_goods_and_at_home_its_month() -> void:
 
 
 func test_a_market_town_names_its_market_and_food_price() -> void:
-	var m: Dictionary = WarEconomy.markets(repo)[0]
-	var r := WarGround.reading(repo, state, m["at"], "")
-	var label := repo.burgs[String(m["burg"])].label
-	var price := String.num(float(WarEconomy.food_price_permille(repo, state, String(m["id"]))) / 1000.0, 2)
+	var m := WarEconomy.markets(repo)[0]
+	var r := WarGround.reading(repo, state, m.at, "")
+	var label := repo.burgs[m.burg].label
+	var price := String.num(float(WarEconomy.food_price_permille(repo, state, m.id)) / 1000.0, 2)
 	assert_true(_texts(r).any(func(t: String) -> bool: return t.begins_with("Market of %s (" % label) and t.ends_with("— food at ×%s" % price)))
 
 
 func test_a_market_won_reads_ours() -> void:
-	var m: Dictionary = WarEconomy.markets(repo)[0]
-	var prov := repo.burgs[String(m["burg"])].province_code
+	var m := WarEconomy.markets(repo)[0]
+	var prov := repo.burgs[m.burg].province_code
 	MapOwnership.set_owner(repo, state, prov, repo.resolve_realm("player_realm"), "test: the market's province is taken")
-	var r := WarGround.reading(repo, state, m["at"], "")
+	var r := WarGround.reading(repo, state, m.at, "")
 	assert_true(_texts(r).any(func(t: String) -> bool: return t.begins_with("Market of ") and t.contains("(ours)")))
 
 
@@ -381,10 +381,10 @@ func test_an_occupied_town_is_read_as_its_occupiers() -> void:
 				town = code
 				break
 		var at: Vector2 = repo.burgs[town].at
-		assert_eq(WarGround.reading(repo, state, at, "")["town_holder"], pair[0])
+		assert_eq(WarGround.reading(repo, state, at, "").town_holder, pair[0])
 		state.land.occupy(Occupation.make(town, pair[1], pair[0], "", "", "a test", state.absolute_day(), {}))
 		var r := WarGround.reading(repo, state, at, "")
-		assert_eq(r["town"], town)
-		assert_eq(r["town_holder"], pair[1], "the occupier's from the day it falls")
-		assert_eq(r["making_live"], -1, "a taken town stores nothing of its own")
+		assert_eq(r.town, town)
+		assert_eq(r.town_holder, pair[1], "the occupier's from the day it falls")
+		assert_eq(r.making_live, -1, "a taken town stores nothing of its own")
 		state.land.end_occupation(town)

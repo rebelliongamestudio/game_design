@@ -1,4 +1,6 @@
 extends GutTest
+
+const Rows := preload("res://tests/view_rows.gd")
 const SuiteData := preload("res://tests/suite_data.gd")
 const Roster := preload("res://scripts/kernel/force/military_roster.gd")
 var repo: DataRepository
@@ -121,15 +123,15 @@ func test_failed_round_keeps_day_transaction_at_same_battle() -> void:
 func test_visible_unit_readers_use_survivors_and_wounds_from_cohorts() -> void:
 	assert_true(_round().is_ok())
 	assert_eq(MapRegiments.army_card(repo, "a", state).fact("under_arms").text, "576")
-	var brief: Dictionary = Words.worded(NameAnswers.of(repo, state), WarFolio.brief(repo, state, "a"))
+	var brief: Dictionary = Words.worded(NameAnswers.of(repo, state), Rows.of(WarFolio.brief(repo, state, "a")))
 	var brief_count := ""
 	for row: Dictionary in brief["rows"]:
 		if row["label"] == "Under arms":
 			brief_count = row["text"]
 	assert_eq(brief_count, "576 · 540 fit")
 	var slip := WarPieceSlip.reading(repo, state, ["a"])
-	assert_eq(int(slip[0]["heads"]), 576)
-	assert_eq(int(slip[0]["fit"]), 540)
+	assert_eq(slip[0].heads, 576)
+	assert_eq(slip[0].fit, 540)
 
 func test_defeated_foreign_column_cannot_fight_from_legacy_full_strength() -> void:
 	Regiment.edit_of(state, "b").host = "test_host"

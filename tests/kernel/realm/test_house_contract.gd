@@ -220,8 +220,8 @@ func test_forgive_is_refused_only_for_no_house_or_no_debt() -> void:
 ## A province Harrow controls where no crown regiment stands.
 func _harrow_province() -> String:
 	var held: Dictionary = {}
-	for entry: Dictionary in LedgerLinks.regiment_provinces(data, s).values():
-		held[String(entry["province"])] = true
+	for entry: LedgerLinks.Based in LedgerLinks.regiment_provinces(data, s).values():
+		held[entry.province] = true
 	for code: String in data.provinces.keys():
 		if not held.has(code) and MapOwnership.province_is_players(data, s, code) and MapManors.controller_of(data, s, code) == "Harrow":
 			return code
@@ -286,7 +286,7 @@ func test_a_regiment_without_living_men_defends_nothing() -> void:
 		cohort.fit = 0
 		cohort.wounded = 0
 	HouseMen.step_day(data, s)
-	assert_eq(String(LedgerLinks.regiment_provinces(data, s)[code]["province"]), province, "the roster keeps it there")
+	assert_eq(LedgerLinks.regiment_provinces(data, s)[code].province, province, "the roster keeps it there")
 	assert_eq(s.realm.houses["Harrow"].enemy_days, 1)
 
 func test_a_captured_regiment_defends_nothing() -> void:
@@ -488,8 +488,8 @@ func test_a_foe_without_men_does_not_count() -> void:
 func test_a_foe_outside_the_realm_does_not_count() -> void:
 	_foe_in(_harrow_province())
 	var held: Dictionary = {}
-	for entry: Dictionary in LedgerLinks.regiment_provinces(data, s).values():
-		held[String(entry["province"])] = true
+	for entry: LedgerLinks.Based in LedgerLinks.regiment_provinces(data, s).values():
+		held[entry.province] = true
 	var outside := ""
 	for code: String in data.provinces.keys():
 		if not held.has(code) and not MapOwnership.province_is_players(data, s, code) \

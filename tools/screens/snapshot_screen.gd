@@ -2053,9 +2053,9 @@ func _ledger_step() -> void:
 ## scene for the plan layer's look.
 func _seed_war_plans() -> void:
 	var at := Vector2(-1, -1)
-	for q: Dictionary in WarRoom.pieces(session.kernel.data, session.kernel.state):
-		if not bool(q["naval"]) and (_war_focus == "" or String(q["code"]) == _war_focus):
-			at = q["at"]
+	for q in WarRoom.pieces(session.kernel.data, session.kernel.state):
+		if not q.naval and (_war_focus == "" or q.code == _war_focus):
+			at = q.at
 			break
 	var k := 1000.0 / float(MapCoords.metres_per_pack_px(session.kernel.data))
 	var km := func(x: float, y: float) -> Vector2: return at + Vector2(x, y) * k
@@ -2091,8 +2091,8 @@ func _war_room_step() -> void:
 			var tab := _root.bottom_bar().button("WAR ROOM")
 			_real_click(tab, tab.size * 0.5)
 			print("war: open=%s sheet=%d" % [screen.visible, view.sheet_index()])
-			print("war: pieces=%s" % [WarRoom.pieces(session.kernel.data, session.kernel.state).map(func(q: Dictionary) -> String:
-				return "%s@%d" % [q["code"], int(q["sheet"])])])
+			print("war: pieces=%s" % [WarRoom.pieces(session.kernel.data, session.kernel.state).map(func(q: WarRoom.Piece) -> String:
+				return "%s@%d" % [q.code, q.sheet])])
 			_war_to(1)
 	elif _war_phase == 1:
 		# the room is open and a sheet is laid and not rolling: ask for the other
@@ -2421,9 +2421,9 @@ func _seed_hold_line() -> void:
 ## --war-hint: a spy report of foreign men a few km off the focus, come in.
 func _seed_war_hint() -> void:
 	var at := Vector2(-1, -1)
-	for q: Dictionary in WarRoom.pieces(session.kernel.data, session.kernel.state):
-		if not bool(q["naval"]) and (_war_focus == "" or String(q["code"]) == _war_focus):
-			at = q["at"]
+	for q in WarRoom.pieces(session.kernel.data, session.kernel.state):
+		if not q.naval and (_war_focus == "" or q.code == _war_focus):
+			at = q.at
 			break
 	var k := MapCoords.px_per_unit(session.kernel.data)
 	var spot := at + Vector2(24.0, -5.0) * k if _war_focus_px.x < 0.0 else _war_focus_px

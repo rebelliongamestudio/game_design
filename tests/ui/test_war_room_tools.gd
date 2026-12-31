@@ -54,7 +54,7 @@ func _open_land(screen: WarRoomScreen) -> Vector2:
 	return Vector2(-1, -1)
 
 
-func _land_piece(screen: WarRoomScreen) -> Dictionary:
+func _land_piece(screen: WarRoomScreen) -> ClearPiece.Found:
 	return ClearPiece.find(screen.view(), session.kernel.data, session.kernel.state)
 
 
@@ -93,7 +93,7 @@ func test_a_box_over_our_units_selects_them_after_red_work() -> void:
 	await wait_process_frames(2)
 	_click(view, view.screen_pos_of_px(session.kernel.state.orders.war_plans.pieces[id].at_px(session.kernel.data)))
 	assert_eq(view.plan_input().sel_side, "red")
-	var code := String(_land_piece(screen)["code"])
+	var code := _land_piece(screen).code
 	var roll := screen.get_node("%ToolRoll") as WarToolRoll
 	roll.slot("blue", "blue").pressed.emit("blue")   # ours lit: a plain drag boxes our units
 	_box_round(view, _drawn_spot(screen, code), 90.0, false)
@@ -104,7 +104,7 @@ func test_a_box_over_our_units_selects_them_after_red_work() -> void:
 func test_a_second_box_over_the_same_units_keeps_them() -> void:
 	var screen := await _room()
 	var view := screen.view()
-	var code := String(_land_piece(screen)["code"])
+	var code := _land_piece(screen).code
 	var spot := _drawn_spot(screen, code)
 	_box_round(view, spot)
 	var first: Array = view.plan_input().sel.duplicate()
@@ -118,7 +118,7 @@ func test_an_empty_box_keeps_the_selection() -> void:
 	var screen := await _room()
 	var view := screen.view()
 	var p := _land_piece(screen)
-	_click(view, p["press"])
+	_click(view, p.press)
 	var before: Array = view.plan_input().sel.duplicate()
 	assert_false(before.is_empty())
 	var at := _open_land(screen)
@@ -136,7 +136,7 @@ func test_a_supposed_piece_clicked_with_our_unit_chosen_stays_selected() -> void
 	var id: String = session.run(&"place_plan_piece", ["cavalry", 2000, WarPlans.UNKNOWN, view.pack_at(at), 0])
 	await wait_process_frames(2)
 	var p := _land_piece(screen)
-	_click(view, p["press"])
+	_click(view, p.press)
 	assert_true(folio.visible, "our unit's book is docked")
 	var spot: Vector2 = view.screen_pos_of_px(session.kernel.state.orders.war_plans.pieces[id].at_px(session.kernel.data))
 	_click(view, spot)
@@ -151,8 +151,8 @@ func test_escape_lays_the_stick_down_before_closing_the_book() -> void:
 	var folio := screen.get_node("%Folio") as WarFolioPanel
 	var roll := screen.get_node("%ToolRoll") as WarToolRoll
 	var p := _land_piece(screen)
-	var code := String(p["code"])
-	_click(view, p["press"])
+	var code := p.code
+	_click(view, p.press)
 	assert_true(folio.visible)
 	roll.slot("arrow", "blue").pressed.emit("arrow")
 	assert_true(view.plan_input().tool.in_hand())
@@ -166,9 +166,9 @@ func test_escape_lays_the_stick_down_before_closing_the_book() -> void:
 
 
 func _fleet_code(view: WarRoomView) -> String:
-	for q: Dictionary in WarRoom.on_sheet(session.kernel.data, session.kernel.state, view.sheet_index(), view.drawn()):
-		if bool(q["naval"]):
-			return String(q["code"])
+	for q in WarRoom.on_sheet(session.kernel.data, session.kernel.state, view.sheet_index(), view.drawn()):
+		if q.naval:
+			return q.code
 	return ""
 
 
@@ -178,15 +178,15 @@ func test_a_new_sheet_drops_off_sheet_units_and_closes_their_book() -> void:
 	var folio := screen.get_node("%Folio") as WarFolioPanel
 	var roll := screen.get_node("%ToolRoll") as WarToolRoll
 	var p := _land_piece(screen)
-	var code := String(p["code"])
-	_click(view, p["press"])
+	var code := p.code
+	_click(view, p.press)
 	assert_true(folio.visible)
 	var other := -1
 	for i in range(WarSheets.series(session.kernel.data).size()):
 		if i == view.sheet_index():
 			continue
 		var held := WarRoom.on_sheet(session.kernel.data, session.kernel.state, i, view.drawn()).any(
-			func(q: Dictionary) -> bool: return String(q["code"]) == code)
+			func(q: WarRoom.Piece) -> bool: return q.code == code)
 		if not held:
 			other = i
 			break
@@ -216,10 +216,10 @@ func test_a_click_with_a_front_in_hand_selects_our_piece() -> void:
 	var screen := await _room()
 	var view := screen.view()
 	var p := _land_piece(screen)
-	var code := String(p["code"])
+	var code := p.code
 	_pick_stick(screen, "red")
 	assert_true(view.plan_input().tool.in_hand(), "a red front is in hand")
-	_click(view, p["press"])
+	_click(view, p.press)
 	assert_true(code in view.plan_input().sel, "the click selected our piece")
 	assert_true(session.kernel.state.orders.war_plans.strokes.is_empty(), "no stroke was written")
 	assert_true(view.plan_input().tool.in_hand(), "the stick is still in hand")
@@ -229,7 +229,7 @@ func test_a_click_on_open_table_with_a_stick_lets_the_selection_go() -> void:
 	var screen := await _room()
 	var view := screen.view()
 	var p := _land_piece(screen)
-	_click(view, p["press"])
+	_click(view, p.press)
 	assert_false(view.plan_input().sel.is_empty())
 	_pick_stick(screen, "red")
 	var at := _open_land(screen)
@@ -243,9 +243,9 @@ func test_a_click_on_open_table_with_a_stick_lets_the_selection_go() -> void:
 func _blue_drag_from_piece(screen: WarRoomScreen) -> String:
 	var view := screen.view()
 	var p := _land_piece(screen)
-	var code := String(p["code"])
-	var from: Vector2 = p["press"]
-	var to: Vector2 = view.screen_pos_of_px(_land_near(screen, p["drawn"], LookTables.number("war_plan_min_len_px") + 16.0))
+	var code := p.code
+	var from: Vector2 = p.press
+	var to: Vector2 = view.screen_pos_of_px(_land_near(screen, p.drawn, LookTables.number("war_plan_min_len_px") + 16.0))
 	_click(view, from)
 	var roll := screen.get_node("%ToolRoll") as WarToolRoll
 	roll.slot("arrow", "blue").pressed.emit("arrow")
@@ -340,8 +340,8 @@ func test_a_shift_drawn_blue_arrow_marches_straight() -> void:
 	var screen := await _room()
 	var view := screen.view()
 	var p := _land_piece(screen)
-	var from: Vector2 = p["press"]
-	var to: Vector2 = view.screen_pos_of_px(_land_near(screen, p["drawn"], LookTables.number("war_plan_min_len_px") + 90.0))
+	var from: Vector2 = p.press
+	var to: Vector2 = view.screen_pos_of_px(_land_near(screen, p.drawn, LookTables.number("war_plan_min_len_px") + 90.0))
 	var away := (to - from).orthogonal().normalized() * 90.0
 	_click(view, from)
 	var roll := screen.get_node("%ToolRoll") as WarToolRoll
@@ -515,7 +515,7 @@ func test_undo_of_a_march_since_sealed_revives_nothing() -> void:
 func test_undo_of_a_march_puts_the_earlier_draft_back() -> void:
 	var screen := await _room()
 	var p := _land_piece(screen)
-	var code := String(p["code"])
+	var code := p.code
 	session.run(&"plant_draft", [code, WarDraft.halt()])
 	var earlier := WarDraft.of(session.kernel.state, code).clone()
 	_blue_drag_from_piece(screen)
@@ -564,7 +564,7 @@ func test_a_stick_drag_out_and_back_is_no_click() -> void:
 	var screen := await _room()
 	var view := screen.view()
 	var p := _land_piece(screen)
-	_click(view, p["press"])
+	_click(view, p.press)
 	assert_false(view.plan_input().sel.is_empty())
 	_pick_stick(screen, "red")
 	var at := _open_land(screen)
@@ -687,7 +687,7 @@ func test_the_margin_slip_comes_back_when_the_confirm_closes() -> void:
 func test_the_open_book_is_a_blocked_rect_where_it_stands() -> void:
 	var screen := await _room()
 	var land := _land_piece(screen)
-	screen._on_piece(String(land["code"]))
+	screen._on_piece(land.code)
 	await wait_process_frames(2)
 	var folio := screen.get_node("%Folio") as Control
 	var docket := folio.get_node("%Docket") as Control
@@ -775,7 +775,7 @@ func test_the_confirm_stays_in_the_map_and_off_an_open_column() -> void:
 func test_a_held_up_book_is_blocked_whole() -> void:
 	var screen := await _room()
 	var land := _land_piece(screen)
-	screen._on_piece(String(land["code"]))
+	screen._on_piece(land.code)
 	await wait_process_frames(2)
 	var folio := screen.get_node("%Folio") as WarFolioPanel
 	folio.set_full(true)
@@ -796,8 +796,8 @@ func test_a_blue_front_with_our_piece_chosen_pencils_a_hold_draft() -> void:
 	var screen := await _room()
 	var view := screen.view()
 	var p := _land_piece(screen)
-	var code := String(p["code"])
-	_click(view, p["press"])
+	var code := p.code
+	_click(view, p.press)
 	assert_true(code in view.plan_input().sel)
 	var roll := screen.get_node("%ToolRoll") as WarToolRoll
 	roll.slot("front", "blue").pressed.emit("front")

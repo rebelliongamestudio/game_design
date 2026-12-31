@@ -225,7 +225,7 @@ func test_supply_lines_and_ledger_do_not_see_foes() -> void:
 		for rc: String in foes:
 			assert_false(link.id.contains(rc), "%s names %s" % [link.id, rc])
 	for nm: String in ["regiments"]:
-		var ids := str(LedgerResolvers.instances(nm, repo, s))
+		var ids := str(LedgerResolvers.instances(nm, repo, s).map(func(one: LedgerResolvers.Instance) -> String: return one.id))
 		for rc: String in foes:
 			assert_false(ids.contains(rc), "the LEDGER's %s omit %s" % [nm, rc])
 

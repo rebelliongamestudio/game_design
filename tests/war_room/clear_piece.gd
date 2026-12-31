@@ -7,43 +7,55 @@ extends RefCounted
 ## OWN drawn point the view's real pick (WarRoomView.piece_under) takes up,
 ## the few px round it included (a click may drift under war_rake_min_px);
 ## with none, the first land piece is stood apart from every other first.
-## Returns the piece's WarRoom.on_sheet entry plus `press`, the screen point
-## (design px) to click, and `drawn`, the pack point the piece stands on.
 
 ## The drift a click may make before it is a drag, probed round the point.
 const PROBE := [Vector2.ZERO, Vector2(2, 0), Vector2(-2, 0), Vector2(0, 2), Vector2(0, -2)]
 
 
-static func find(view: WarRoomView, repo: DataRepository, state: GameState) -> Dictionary:
+class Found:
+	extends RefCounted
+	var code := ""
+	var at := Vector2.ZERO      ## where the kernel has it, pack px
+	var sheet := -1
+	var press := Vector2.ZERO   ## the screen point (design px) to click
+	var drawn := Vector2.ZERO   ## the pack point it stands on
+
+	func _init(q: WarRoom.Piece, p_press: Vector2, p_drawn: Vector2) -> void:
+		code = q.code
+		at = q.at
+		sheet = q.sheet
+		press = p_press
+		drawn = p_drawn
+
+
+## Null when the sheet has none.
+static func find(view: WarRoomView, repo: DataRepository, state: GameState) -> Found:
 	var p := _first_clear(view, repo, state)
-	if not p.is_empty():
+	if p != null:
 		return p
 	var first := ""
-	for q: Dictionary in WarRoom.on_sheet(repo, state, view.sheet_index()):
-		if not bool(q["naval"]):
-			first = String(q["code"])
+	for q in WarRoom.on_sheet(repo, state, view.sheet_index()):
+		if not q.naval:
+			first = q.code
 			break
 	if first == "":
-		return {}
+		return null
 	stand_alone(view, repo, state, first)
 	p = _first_clear(view, repo, state)
-	if not p.is_empty():
+	if p != null:
 		return p
 	# nothing pickable yet (a sheet laid this very frame): the piece, at its point
-	for q: Dictionary in WarRoom.on_sheet(repo, state, view.sheet_index()):
-		if String(q["code"]) == first:
-			var out := q.duplicate()
-			out["press"] = view.screen_pos_of_px(q["at"])
-			out["drawn"] = q["at"]
-			return out
-	return {}
+	for q in WarRoom.on_sheet(repo, state, view.sheet_index()):
+		if q.code == first:
+			return Found.new(q, view.screen_pos_of_px(q.at), q.at)
+	return null
 
 
-static func _first_clear(view: WarRoomView, repo: DataRepository, state: GameState) -> Dictionary:
+static func _first_clear(view: WarRoomView, repo: DataRepository, state: GameState) -> Found:
 	var drawn := view.piece_pack_positions()
-	for q: Dictionary in WarRoom.on_sheet(repo, state, view.sheet_index()):
-		var code := String(q["code"])
-		if bool(q["naval"]) or not drawn.has(code):
+	for q in WarRoom.on_sheet(repo, state, view.sheet_index()):
+		var code := q.code
+		if q.naval or not drawn.has(code):
 			continue
 		var at: Variant = view.screen_pos_of_px(drawn[code])
 		if at == null:
@@ -54,11 +66,8 @@ static func _first_clear(view: WarRoomView, repo: DataRepository, state: GameSta
 				mine = false
 				break
 		if mine:
-			var out := q.duplicate()
-			out["press"] = at
-			out["drawn"] = drawn[code]
-			return out
-	return {}
+			return Found.new(q, at, drawn[code])
+	return null
 
 
 ## Stand `code` on the laid sheet's point farthest from every other piece and
@@ -66,9 +75,9 @@ static func _first_clear(view: WarRoomView, repo: DataRepository, state: GameSta
 static func stand_alone(view: WarRoomView, repo: DataRepository, state: GameState, code: String) -> void:
 	var rect: Rect2 = WarSheets.series(repo)[view.sheet_index()].rect
 	var others: Array = []
-	for p: Dictionary in WarRoom.on_sheet(repo, state, view.sheet_index()):
-		if String(p["code"]) != code:
-			others.append(p["at"])
+	for p in WarRoom.on_sheet(repo, state, view.sheet_index()):
+		if p.code != code:
+			others.append(p.at)
 	var best := rect.get_center()
 	var best_d := -1.0
 	for i in range(1, 8):

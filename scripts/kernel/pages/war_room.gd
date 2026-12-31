@@ -16,6 +16,37 @@ extends RefCounted
 ## kernel's).
 
 
+## One unit of the crown's on the table.
+class Piece:
+	extends RefCounted
+	var code := ""
+	var at := Vector2.ZERO   ## pack px
+	var naval := false
+	var sheet := -1          ## the sheet it lies on, or the nearest
+
+
+## The crown's units, split by the sheet that is laid.
+class Split:
+	extends RefCounted
+	var on: Array[Piece] = []    ## inside its rect, or on no sheet at all and this the nearest
+	var off: Array[Piece] = []
+
+
+## The mark of an order to march, at its end.
+class Pennant:
+	extends RefCounted
+	var at := Vector2.ZERO   ## pack px
+	var status := ""         ## riding, countermanded or received
+	var issued := 0          ## the absolute day its courier left, 0 once received
+
+
+## A place where a report told of foreign men.
+class Hint:
+	extends RefCounted
+	var id := ""             ## the same for every report about the place
+	var at := Vector2.ZERO   ## pack px
+
+
 static func believed_position(repo: DataRepository, state: GameState, reg: Unit,
 		drawn: Dictionary = {}) -> Vector2:
 	var code := reg.regiment_code
@@ -24,20 +55,12 @@ static func believed_position(repo: DataRepository, state: GameState, reg: Unit,
 	return Units.position_of(repo, state, reg)
 
 
-## The foreign hosts the crown believes in, as intel_hints reads them: {code, at,
-## low, high, source, day}. None: the table's foreign hosts are the spy reports'.
-static func believed_hosts(_repo: DataRepository, _state: GameState) -> Array:
-	return []
-
-
 ## Where the crown KNOWS of foreign men: every spy report that has come in (a
 ## `spy` missive) whose
 ## `troops_foreign` span reaches war_intel_hint_min_heads, the newest about a
-## place standing for it, then the believed hosts. Each {id ("h" +
-## the place's rounded px, "b" + a host's code), at (pack px), lo, hi, day, title} —
-## only what a report said, never a force the crown was not told of.
-static func intel_hints(repo: DataRepository, state: GameState) -> Array:
-	var out: Array = []
+## place standing for it. Only what a report said, never a force the crown was not told of.
+static func intel_hints(repo: DataRepository, state: GameState) -> Array[Hint]:
+	var out: Array[Hint] = []
 	var least := int(repo.bal("war_intel_hint_min_heads"))
 	var seen: Dictionary = {}
 	for m in MissiveLog.newest_first(state, func(one: Missive) -> bool: return one.kind == "spy"):
@@ -47,60 +70,51 @@ static func intel_hints(repo: DataRepository, state: GameState) -> Array:
 		seen[key] = true   # the newest report about a place stands for it
 		var men := m.fact("troops_foreign") as Missive.Span
 		if men != null and men.hi >= maxi(least, 1):
-			out.append({"id": "h%d_%d" % [key.x, key.y], "at": Vector2(key), "lo": men.lo, "hi": men.hi,
-				"day": m.day, "title": m.title})
-	for h: Dictionary in believed_hosts(repo, state):
-		out.append({"id": "b" + String(h["code"]), "at": h["at"], "lo": int(h.get("low", 0)),
-			"hi": int(h.get("high", 0)), "day": int(h.get("day", 0)), "title": String(h.get("source", ""))})
+			var hint := Hint.new()
+			hint.id = "h%d_%d" % [key.x, key.y]
+			hint.at = Vector2(key)
+			out.append(hint)
 	return out
 
 
-## One hint by id, {} when no report stands for it now.
-static func hint_of(repo: DataRepository, state: GameState, id: String) -> Dictionary:
-	for h: Dictionary in intel_hints(repo, state):
-		if String(h["id"]) == id:
-			return h
-	return {}
-
-
-## The crown's units as pieces, one a unit: code, believed place, naval,
-## home sheet.
-static func pieces(repo: DataRepository, state: GameState, drawn: Dictionary = {}) -> Array:
-	var out: Array = []
+## The crown's units as pieces, one a unit, by code.
+static func pieces(repo: DataRepository, state: GameState, drawn: Dictionary = {}) -> Array[Piece]:
+	var out: Array[Piece] = []
 	for reg: Unit in Units.regiments_of(repo, repo.resolve_realm("player_realm"), state):
-		var at := believed_position(repo, state, reg, drawn)
-		out.append({"code": reg.regiment_code, "at": at,
-			"naval": reg.is_naval, "sheet": WarSheets.sheet_of(repo, at)})
-	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return String(a["code"]) < String(b["code"]))
+		var piece := Piece.new()
+		piece.code = reg.regiment_code
+		piece.at = believed_position(repo, state, reg, drawn)
+		piece.naval = reg.is_naval
+		piece.sheet = WarSheets.sheet_of(repo, piece.at)
+		out.append(piece)
+	out.sort_custom(func(a: Piece, b: Piece) -> bool: return a.code < b.code)
 	return out
 
 
-## The pieces split by a sheet, computed once: "on" those inside its rect (or
-## on no sheet at all and this the nearest), "off" the rest. `sheet` is a
+## The pieces split by a sheet, computed once. `sheet` is a
 ## sheet's index or a laid union (WarSheets.union: its rect, its indices).
 static func partition(repo: DataRepository, state: GameState, sheet: Variant,
-		drawn: Dictionary = {}) -> Dictionary:
-	var on: Array = []
-	var off: Array = []
+		drawn: Dictionary = {}) -> Split:
+	var out := Split.new()
 	var all := WarSheets.series(repo)
 	var laid: WarSheets.Sheet = WarSheets.union(repo, [int(sheet)]) if sheet is int else sheet
-	for p: Dictionary in pieces(repo, state, drawn):
+	for p in pieces(repo, state, drawn):
 		# the sheet of a point that lies on any holds it (WarSheets.sheet_of)
-		if laid != null and (laid.rect.has_point(p["at"]) or (laid.indices.has(int(p["sheet"])) and not all[int(p["sheet"])].rect.has_point(p["at"]))):
-			on.append(p)
+		if laid != null and (laid.rect.has_point(p.at) or (laid.indices.has(p.sheet) and not all[p.sheet].rect.has_point(p.at))):
+			out.on.append(p)
 		else:
-			off.append(p)
-	return {"on": on, "off": off}
+			out.off.append(p)
+	return out
 
 
 static func on_sheet(repo: DataRepository, state: GameState, sheet: Variant,
-		drawn: Dictionary = {}) -> Array:
-	return partition(repo, state, sheet, drawn)["on"]
+		drawn: Dictionary = {}) -> Array[Piece]:
+	return partition(repo, state, sheet, drawn).on
 
 
 static func off_sheet(repo: DataRepository, state: GameState, sheet: Variant,
-		drawn: Dictionary = {}) -> Array:
-	return partition(repo, state, sheet, drawn)["off"]
+		drawn: Dictionary = {}) -> Array[Piece]:
+	return partition(repo, state, sheet, drawn).off
 
 
 ## The clip a frozen piece is posed in.
@@ -116,12 +130,12 @@ static func pose_action(order: String) -> String:
 ## The pennant over a march order: where the newest ARMY_MARCH courier still
 ## riding for the regiment carries it ("riding"; one the regiment has since
 ## been ordered past — a newer order delivered — is set aside and plants
-## nothing), else the march the column is under ("received"); {} when neither.
+## nothing), else the march the column is under ("received"); null when neither.
 ## A garrison courier NEWER than the march's countermands it: the pennant
 ## stands with status "countermanded" (its `issued` the garrison courier's day)
 ## until he arrives, so Cancel march visibly lands on it. `issued` is the
 ## absolute day the courier left (riding / countermanded).
-static func pennant_of(repo: DataRepository, state: GameState, code: String) -> Dictionary:
+static func pennant_of(repo: DataRepository, state: GameState, code: String) -> Pennant:
 	var record := Units.record_or_start(repo, state, code)
 	var delivered := record.order_given() if record != null else 0
 	# each order ranked by its courier's id, then its place among his orders
@@ -152,11 +166,15 @@ static func pennant_of(repo: DataRepository, state: GameState, code: String) -> 
 		at = ArmyRoute.destination_of(repo, state, code)
 		status = "received"
 	else:
-		return {}
+		return null
 	if halt_k > march_k:
 		status = "countermanded"
 		issued = halted
-	return {"at": at, "status": status, "issued": issued}
+	var out := Pennant.new()
+	out.at = at
+	out.status = status
+	out.issued = issued
+	return out
 
 
 ## The slip pinned beside a piece: heads under arms and whole months of stores

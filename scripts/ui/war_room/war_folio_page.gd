@@ -17,13 +17,13 @@ static func of(told: Array[WarFolio.Section]) -> Array:
 
 
 ## The rows of the arms' section with the pieces each arm wears; what two arms share is told once, with the first.
-static func __with_the_kit(section: WarFolio.Section) -> Array:
-	var rows: Array = []
+static func __with_the_kit(section: WarFolio.Section) -> Array[WarFolio.Row]:
+	var rows: Array[WarFolio.Row] = []
 	var seen := {}
 	for arm in section.arms:
 		for piece in KitPiece.kit_of(arm):
 			if not seen.has(piece.label):
 				seen[piece.label] = true
-				rows.append({"label": piece.named(), "text": piece.noted(), "code": ""})
-		rows.append_array(section.rows.filter(func(row: Dictionary) -> bool: return row["arm"] == arm))
+				rows.append(WarFolio.Row.new(piece.named(), piece.noted()))
+		rows.append_array(section.rows.filter(func(row: WarFolio.Row) -> bool: return row.arm == arm))
 	return rows

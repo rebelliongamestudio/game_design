@@ -73,7 +73,7 @@ func _release(at: Vector2) -> void:
 ## with that point as `press` (tests/war_room/clear_piece.gd: the camp's
 ## spread moves pieces off their kernel points and may stand one's figures
 ## over another's base, whatever army_slot_spacing_m is).
-func _first_land_piece() -> Dictionary:
+func _first_land_piece() -> ClearPiece.Found:
 	return ClearPiece.find(view, repo, state)
 
 
@@ -83,7 +83,7 @@ func _shift(e: InputEventWithModifiers) -> InputEventWithModifiers:
 
 
 func _land_pieces() -> Array:
-	return WarRoom.on_sheet(repo, state, view.sheet_index()).filter(func(q: Dictionary) -> bool: return not bool(q["naval"]))
+	return WarRoom.on_sheet(repo, state, view.sheet_index()).filter(func(q: WarRoom.Piece) -> bool: return not q.naval)
 
 
 ## `n` land regiments stood out in the field side by side (no town's
@@ -129,11 +129,11 @@ func _box_corners() -> Array:
 	var want: Array = []
 	var box := Rect2()
 	for q: Dictionary in _land_pieces():
-		var at: Variant = view.screen_pos_of_px(q["at"])
+		var at: Variant = view.screen_pos_of_px(q.at)
 		if at == null:
 			continue
 		box = Rect2(at, Vector2.ZERO) if want.is_empty() else box.expand(at)
-		want.append(String(q["code"]))
+		want.append(q.code)
 	for g: float in [20.0, 35.0, 50.0, 70.0]:
 		var bx := box.grow(g)
 		var corners := [bx.position, Vector2(bx.end.x, bx.position.y), bx.end, Vector2(bx.position.x, bx.end.y)]
@@ -206,8 +206,8 @@ func _open_ground() -> Vector2:
 	return at
 
 
-func _first_land_piece_anywhere() -> Dictionary:
-	for p: Dictionary in WarRoom.pieces(repo, state):
-		if not bool(p["naval"]):
+func _first_land_piece_anywhere() -> WarRoom.Piece:
+	for p in WarRoom.pieces(repo, state):
+		if not p.naval:
 			return p
-	return {}
+	return null

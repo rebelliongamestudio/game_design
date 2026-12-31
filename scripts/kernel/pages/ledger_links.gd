@@ -173,16 +173,26 @@ static func sits(state: GameState, id: String) -> Array[LedgerLink.Reading]:
 	return []
 
 
+## A regiment and the province it is in now.
+class Based:
+	extends RefCounted
+	var province := ""
+	var reg: Unit = null
+
+
 ## Every regiment's province NOW (province_now) plus its own row, from ONE pass — a galaxy asks `based_in` once per province
 ## AND once per regiment, and each call scanned every regiment's position afresh (the costliest reader after `holds`'s house
 ## index). Built once regardless of the memo (no duplicated loop) and cached only while a memo is on, so `based_in` never has
 ## to call `Units.regiments_of` a second time to get at the regiment rows.
-static func regiment_provinces(repo: DataRepository, state: GameState) -> Dictionary:
+static func regiment_provinces(repo: DataRepository, state: GameState) -> Dictionary[String, Based]:
 	if LedgerResolvers.memo_active() and LedgerResolvers.memo_has("regiment_provinces"):
 		return LedgerResolvers.memo_value("regiment_provinces")
-	var idx := {}
+	var idx: Dictionary[String, Based] = {}
 	for reg: Unit in Units.regiments_of(repo, repo.resolve_realm("player_realm"), state):
-		idx[reg.regiment_code] = {"province": Units.province_now(repo, state, reg), "reg": reg}
+		var based := Based.new()
+		based.province = Units.province_now(repo, state, reg)
+		based.reg = reg
+		idx[reg.regiment_code] = based
 	if LedgerResolvers.memo_active():
 		LedgerResolvers.memo_put("regiment_provinces", idx)
 	return idx
@@ -194,13 +204,11 @@ static func based_in(repo: DataRepository, state: GameState, id: String) -> Arra
 	var codes: Array = here_of.keys()
 	codes.sort()
 	for code: String in codes:
-		var entry: Dictionary = here_of[code]
-		var here := String(entry["province"])
+		var here := here_of[code].province
 		if here == "":
 			continue
 		if id == "regiment:" + code or id == "province:" + here:
-			var reg: Unit = entry["reg"]
-			out.append(LedgerLink.Reading.between("regiment:" + code, "province:" + here, ArmySystem.headcount(repo, reg), "heads",
+			out.append(LedgerLink.Reading.between("regiment:" + code, "province:" + here, ArmySystem.headcount(repo, here_of[code].reg), "heads",
 				MapTargets.on_map(repo, MapTarget.regiment(code), state)))
 	return out
 

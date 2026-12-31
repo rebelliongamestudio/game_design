@@ -247,7 +247,7 @@ func test_ensure_counts_a_captured_or_placeless_house_regiment_at_home() -> void
 	Regiment.edit_of(s, code).tie.unset("captured")
 	Regiment.edit_of(s, code).x_m = -100000000
 	Regiment.edit_of(s, code).y_m = -100000000
-	assert_eq(String(LedgerLinks.regiment_provinces(data, s)[code]["province"]), "")
+	assert_eq(LedgerLinks.regiment_provinces(data, s)[code].province, "")
 	HouseLevies.ensure(data, s)
 	assert_false(s.force.regiments[code].house_service.service != null, "one in no province is at home")
 	Regiment.edit_of(s, code).house_service.unset("house")

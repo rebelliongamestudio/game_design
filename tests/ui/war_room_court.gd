@@ -38,7 +38,7 @@ func _real_press(view: WarRoomView, at: Vector2, pressed: bool) -> void:
 ## that point as `press` and the pack point it stands on as `drawn`
 ## (tests/war_room/clear_piece.gd: the camp's spread moves pieces off their
 ## kernel points, whatever army_slot_spacing_m is).
-func _land_piece(screen: WarRoomScreen) -> Dictionary:
+func _land_piece(screen: WarRoomScreen) -> ClearPiece.Found:
 	return ClearPiece.find(screen.view(), session.kernel.data, session.kernel.state)
 
 
@@ -60,7 +60,7 @@ func _room_with_a_draft() -> GameRoot:
 	var r: GameRoot = await _court()
 	r.bottom_bar().button("WAR ROOM").pressed.emit()
 	await wait_process_frames(2)
-	var code := String(_land_piece(r.war_room_screen())["code"])
+	var code := _land_piece(r.war_room_screen()).code
 	session.run(&"plant_draft", [code, WarDraft.march(session.kernel.data, Units.position_of(session.kernel.data, session.kernel.state,
 		Units.row(session.kernel.data, code, session.kernel.state)) + Vector2(10, 0))])
 	return r

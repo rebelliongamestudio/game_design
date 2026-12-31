@@ -91,8 +91,8 @@ func test_instances_come_most_strained_first() -> void:
 	var rows := LedgerResolvers.instances("regiments", data, s)
 	assert_gt(rows.size(), 0)
 	for i in range(1, rows.size()):
-		assert_true(int(rows[i - 1]["strain"]) >= int(rows[i]["strain"]))
-	assert_ne(Words.text(NameAnswers.of(data, s), rows[0]["label"]), "")
+		assert_true(rows[i - 1].strain >= rows[i].strain)
+	assert_ne(Words.text(NameAnswers.of(data, s), rows[0].label), "")
 
 func test_what_is_gone_has_no_label() -> void:
 	assert_eq(LedgerResolvers.label_of(data, s, "manor:999999999"), "")

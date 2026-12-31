@@ -1,4 +1,6 @@
 extends GutTest
+
+const Rows := preload("res://tests/view_rows.gd")
 const SuiteData := preload("res://tests/suite_data.gd")
 ## A supply line whose town ends up AHEAD of its column breaks by itself and
 ## says so, checked daily. The column is laid on the straight ray from the crown's rear
@@ -234,13 +236,13 @@ func test_the_cards_the_slip_and_the_news_say_it_plainly() -> void:
 	assert_eq(Words.text(NameAnswers.of(repo, s), stat.text), "Line broken: town ahead")
 	assert_eq(Words.text(NameAnswers.of(repo, s), stat.tooltip), broken)
 	assert_true(stat.warns, "the card writes a broken line in its warning ink")
-	var brief: Array = ((Words.worded(NameAnswers.of(repo, s), WarFolio.brief(repo, s, code)) as Dictionary)["rows"] as Array).filter(
+	var brief: Array = ((Words.worded(NameAnswers.of(repo, s), Rows.of(WarFolio.brief(repo, s, code))) as Dictionary)["rows"] as Array).filter(
 		func(r: Dictionary) -> bool: return String(r["label"]) == "Line")
 	assert_eq(String(brief[0]["text"]), broken)
 	var supply: WarFolio.Section = WarFolio.sections(repo, s, code).filter(func(x: WarFolio.Section) -> bool: return x.key == "supply")[0]
-	var row: Array = (Words.worded(NameAnswers.of(repo, s), supply.rows) as Array).filter(func(r: Dictionary) -> bool: return String(r["label"]) == "Line")
+	var row: Array = (Words.worded(NameAnswers.of(repo, s), Rows.of(supply.rows)) as Array).filter(func(r: Dictionary) -> bool: return String(r["label"]) == "Line")
 	assert_true(String(row[0]["text"]).begins_with(broken), String(row[0]["text"]))
-	var slip: Array = Words.worded(NameAnswers.of(repo, s), WarPieceSlip.lines(repo, WarPieceSlip.reading(repo, s, [code])))
+	var slip: Array = Words.worded(NameAnswers.of(repo, s), Rows.of(WarPieceSlip.lines(repo, WarPieceSlip.reading(repo, s, [code]))))
 	assert_eq(String(slip[slip.size() - 2]["text"]), "Line broken")
 	assert_eq(String(slip[slip.size() - 2]["kind"]), "rubric")
 	assert_eq(String(slip.back()["text"]),
@@ -257,7 +259,7 @@ func test_the_cards_the_slip_and_the_news_say_it_plainly() -> void:
 		["The supply line of %s from %s flows again: the town lies behind the column once more" % [reg, label]])
 	assert_eq(SupplyLines.front_words(repo, s, code), "", "a flowing line has no broken words")
 	assert_false(WarPieceSlip.lines(repo, WarPieceSlip.reading(repo, s, [code])).any(
-		func(l: Dictionary) -> bool: return String(l["kind"]) == "rubric"), "a flowing line says nothing")
+		func(l: SlipLine) -> bool: return l.kind == "rubric"), "a flowing line says nothing")
 
 
 ## Cut wins over front: the foe and the place are the news; once the road is

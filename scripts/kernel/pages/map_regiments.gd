@@ -145,10 +145,10 @@ static func army_card(repo: DataRepository, code: String, state: GameState = nul
 		var carry := ArmyStores.carry_of(repo, st)
 		var held := Msg.grouped(st.supplies)
 		var living: Variant = ""
-		for row: Dictionary in WarFolio.conduct_rows(repo, state, code):
-			card.tell(row["label"], row["text"])
-			if Msg.is_message(row["text"]) and Msg.is_ok(living):
-				living = row["text"]
+		for row in WarFolio.conduct_rows(repo, state, code):
+			card.tell(row.label, row.text)
+			if Msg.is_message(row.text) and Msg.is_ok(living):
+				living = row.text
 		# how long they last, in days; the store itself is the tooltip's (no "(≈ 20 days)")
 		var words := {"held": held, "in_hand": in_hand, "carry": carry, "low": int(repo.bal("army_supply_low_days"))}
 		if st.provisions.forage != "" and not Msg.is_ok(living):

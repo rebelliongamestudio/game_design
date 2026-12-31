@@ -6,24 +6,44 @@ extends RefCounted
 ## MapEconomy's are; the food price of a market of the realm is the reign's.
 
 
-## The pack's markets at their centre towns, ids in numeric order.
-static func markets(repo: DataRepository) -> Array:
+## A market of the pack at its centre town.
+class Market:
+	extends RefCounted
+	var id := ""
+	var burg := ""
+	var at := Vector2.ZERO   ## pack px
+
+
+## A stretch of road that trade passes on.
+class Segment:
+	extends RefCounted
+	var poly := PackedVector2Array()   ## pack px
+	var tier := 0                      ## trade_tier
+	var kind := ""                     ## "road" or "trail"
+
+
+## The pack's markets, ids in numeric order.
+static func markets(repo: DataRepository) -> Array[Market]:
 	var ids: Array = repo.market_towns.keys()
 	ids.sort_custom(func(a: Variant, b: Variant) -> bool: return int(a) < int(b))
-	var out: Array = []
+	var out: Array[Market] = []
 	for id: String in ids:
 		var burg := repo.market_towns[id]
 		if not repo.burgs.has(burg):
 			continue
-		out.append({"id": id, "burg": burg, "at": repo.burgs[burg].at})
+		var market := Market.new()
+		market.id = id
+		market.burg = burg
+		market.at = repo.burgs[burg].at
+		out.append(market)
 	return out
 
 
 ## The market centred on this town, "" when none is.
 static func market_of_town(repo: DataRepository, burg: String) -> String:
-	for m: Dictionary in markets(repo):
-		if String(m["burg"]) == burg:
-			return String(m["id"])
+	for m in markets(repo):
+		if m.burg == burg:
+			return m.id
 	return ""
 
 
@@ -58,8 +78,8 @@ static func trade_flows(repo: DataRepository) -> Dictionary:
 	if kept.has("flows"):
 		return kept["flows"]
 	var centre: Dictionary = {}
-	for m: Dictionary in markets(repo):
-		centre[String(m["id"])] = String(m["burg"])
+	for m in markets(repo):
+		centre[m.id] = m.burg
 	var pairs: Dictionary = {}   # market id -> {town: gold}
 	for d in repo.deals:
 		var market := ""
@@ -129,12 +149,12 @@ static func trade_tier(repo: DataRepository, gold: int) -> int:
 	return tier
 
 
-## The drawn segments (tier >= 1) with an end inside `rect`: {poly (pack px),
-## tier, kind ("road" | "trail")}, in the flows' own order.
-static func trade_segments(repo: DataRepository, rect: Rect2) -> Array:
+## The drawn segments (tier >= 1) with an end inside `rect`,
+## in the flows' own order.
+static func trade_segments(repo: DataRepository, rect: Rect2) -> Array[Segment]:
 	var g := RoadGraph.of_pack(repo)
 	var flows := trade_flows(repo)
-	var out: Array = []
+	var out: Array[Segment] = []
 	for seg: Vector2i in flows:
 		var tier := trade_tier(repo, int(flows[seg]))
 		if tier <= 0:
@@ -143,7 +163,11 @@ static func trade_segments(repo: DataRepository, rect: Rect2) -> Array:
 		var b := MapCoords.metres_to_pack(repo, g.nodes[seg.y])
 		if rect.has_point(a) or rect.has_point(b):
 			# the edge's own kind: a trail keeps its dashes however busy it is
-			out.append({"poly": PackedVector2Array([a, b]), "tier": tier, "kind": g.kind_between(seg.x, seg.y)})
+			var one := Segment.new()
+			one.poly = PackedVector2Array([a, b])
+			one.tier = tier
+			one.kind = g.kind_between(seg.x, seg.y)
+			out.append(one)
 	return out
 
 

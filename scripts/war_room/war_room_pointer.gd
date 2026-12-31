@@ -322,7 +322,7 @@ func _order_ink(groups: Array[WarOrderArrows.Arrow], mm: float) -> WarPlanInk:
 
 
 ## A pennant's waypoints still ahead: a riding march courier's, else the column's.
-func _pennant_waypoints(code: String, pen: WarRoomAnswers.Pennant) -> Array:
+func _pennant_waypoints(code: String, pen: WarRoom.Pennant) -> Array:
 	if pen.status == "riding":
 		var riding := _view.st.couriers.riding_march(code)
 		return riding.waypoints_px(_repo) if riding != null else []

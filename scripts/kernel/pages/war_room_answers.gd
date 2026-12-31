@@ -11,30 +11,6 @@ extends KernelAnswers
 ## Where a unit stands that is no piece of the table's: off every sheet.
 const NOWHERE := Vector2(-1, -1)
 
-## One unit of the crown's on the table.
-class Piece:
-	var code := ""
-	var at := Vector2.ZERO   ## pack px
-	var naval := false
-	var sheet := -1          ## the sheet it lies on, or the nearest
-
-## The crown's units, split by the sheet that is laid.
-class Split:
-	var on: Array[Piece] = []
-	var off: Array[Piece] = []
-
-## The mark of an order to march, at its end.
-class Pennant:
-	var at := Vector2.ZERO   ## pack px
-	var status := ""         ## riding, countermanded or received
-	var issued := 0          ## the absolute day its courier left, 0 once received
-
-## A place where a report told of foreign men.
-class Hint:
-	var id := ""
-	var at := Vector2.ZERO   ## pack px
-
-
 ## A courier or a spy of the crown's on his way.
 class Ride:
 	var road := PackedVector2Array()   ## pack px: where he is, then what lies before him
@@ -49,23 +25,19 @@ class KnownHazard:
 
 ## Every piece, by code. `drawn` (code -> pack px) is where the 3D map draws them; one it does not name stands
 ## where the kernel has it.
-func pieces(drawn := {}) -> Array[Piece]:
-	return __typed(WarRoom.pieces(_repo, _state(), drawn))
+func pieces(drawn := {}) -> Array[WarRoom.Piece]:
+	return WarRoom.pieces(_repo, _state(), drawn)
 
 
 ## The pieces on `sheet` and those off it: a sheet's index, or what several laid together make
 ## (WarSheets.union).
-func split_by(sheet: Variant, drawn := {}) -> Split:
-	var parts := WarRoom.partition(_repo, _state(), sheet, drawn)
-	var out := Split.new()
-	out.on = __typed(parts["on"])
-	out.off = __typed(parts["off"])
-	return out
+func split_by(sheet: Variant, drawn := {}) -> WarRoom.Split:
+	return WarRoom.partition(_repo, _state(), sheet, drawn)
 
 
 ## The pieces on `sheet` alone.
-func pieces_on(sheet: Variant, drawn := {}) -> Array[Piece]:
-	return __typed(WarRoom.on_sheet(_repo, _state(), sheet, drawn))
+func pieces_on(sheet: Variant, drawn := {}) -> Array[WarRoom.Piece]:
+	return WarRoom.on_sheet(_repo, _state(), sheet, drawn)
 
 
 ## Where the crown's unit stands, `drawn` first.
@@ -75,15 +47,8 @@ func place_of(code: String, drawn := {}) -> Vector2:
 
 
 ## The pennant of the unit's march, null for none.
-func pennant_of(code: String) -> Pennant:
-	var found := WarRoom.pennant_of(_repo, _state(), code) if __ours(code) != null else {}
-	if found.is_empty():
-		return null
-	var out := Pennant.new()
-	out.at = found["at"]
-	out.status = found["status"]
-	out.issued = int(found["issued"])
-	return out
+func pennant_of(code: String) -> WarRoom.Pennant:
+	return WarRoom.pennant_of(_repo, _state(), code) if __ours(code) != null else null
 
 
 ## The slip beside the unit's piece: its men and its stores, a text or a message.
@@ -97,18 +62,12 @@ func figures_of(code: String) -> int:
 
 
 ## Every place a report told of foreign men, the newest report of each.
-func hints() -> Array[Hint]:
-	var out: Array[Hint] = []
-	for found: Dictionary in WarRoom.intel_hints(_repo, _state()):
-		var hint := Hint.new()
-		hint.id = found["id"]
-		hint.at = found["at"]
-		out.append(hint)
-	return out
+func hints() -> Array[WarRoom.Hint]:
+	return WarRoom.intel_hints(_repo, _state())
 
 
 ## The hint `id`, null once no report stands for it.
-func hint_of(id: String) -> Hint:
+func hint_of(id: String) -> WarRoom.Hint:
 	for hint in hints():
 		if hint.id == id:
 			return hint
@@ -121,12 +80,12 @@ func hint_of(id: String) -> Hint:
 
 ## What the ground at `at` (pack px) is, as the lines of a slip (WarGround.lines); with one of the crown's
 ## units, what it is to that unit.
-func ground_lines(at: Vector2, code := "") -> Array:
+func ground_lines(at: Vector2, code := "") -> Array[SlipLine]:
 	return WarGround.lines(_repo, WarGround.reading(_repo, _state(), at, __mine(code)))
 
 
 ## The same for a piece the king supposes there: `heads` men of `arm` on `side`, against his own unit `code`.
-func supposed_lines(arm: String, heads: int, side: String, at: Vector2, code := "") -> Array:
+func supposed_lines(arm: String, heads: int, side: String, at: Vector2, code := "") -> Array[SlipLine]:
 	return WarGround.plan_lines(_repo, WarGround.plan_reading(_repo, _state(), arm, heads, side, at, __mine(code)))
 
 
@@ -143,13 +102,13 @@ func side_at(at: Vector2, last: String) -> String:
 
 
 ## The slip of a piece: the crown's unit and its figures where it stands, in lines (WarPieceSlip.lines).
-func slip_of(code: String) -> Array:
+func slip_of(code: String) -> Array[SlipLine]:
 	return WarPieceSlip.lines(_repo, WarPieceSlip.reading(_repo, _state(), [code] if __ours(code) != null else []))
 
 
-## The folio's first page of a unit, {title, rows} (WarFolio.brief), and its sections (WarFolio.sections). Of
+## The folio's first page of a unit (WarFolio.brief), and its sections (WarFolio.sections). Of
 ## one the king does not know in full they say no more than he was told.
-func brief_of(code: String) -> Dictionary:
+func brief_of(code: String) -> WarFolio.Brief:
 	return WarFolio.brief(_repo, _state(), code)
 
 
@@ -158,8 +117,10 @@ func sections_of(code: String) -> Array[WarFolio.Section]:
 
 
 ## The arms of the crown's unit with their men (WarFolio.arms_of).
-func arms_of(code: String) -> Array:
-	return WarFolio.arms_of(_repo, _state(), code) if __ours(code) != null else []
+func arms_of(code: String) -> Dictionary[String, int]:
+	if __ours(code) == null:
+		return {}
+	return WarFolio.arms_of(_repo, _state(), code)
 
 
 # --- What the king has been told, inked over the sheet ------------------------------
@@ -214,15 +175,3 @@ func __mine(code: String) -> String:
 func __ours(code: String) -> Unit:
 	var unit := Units.row(_repo, code, _state())
 	return unit if unit != null and unit.kingdom_code == _repo.resolve_realm("player_realm") else null
-
-
-static func __typed(rows: Array) -> Array[Piece]:
-	var out: Array[Piece] = []
-	for row: Dictionary in rows:
-		var piece := Piece.new()
-		piece.code = row["code"]
-		piece.at = row["at"]
-		piece.naval = row["naval"]
-		piece.sheet = row["sheet"]
-		out.append(piece)
-	return out

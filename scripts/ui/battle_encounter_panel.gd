@@ -44,10 +44,9 @@ func open(decision: DecisionView) -> void:
 	var own_realms: Array[String] = []
 	var enemy_realms: Array[String] = []
 	for code in contact.att + contact.def:
-		var brief: Dictionary = Words.worded(session.kernel.names, session.kernel.war_room.brief_of(code))
-		var rows: Array = brief.get("rows", [])
-		var strength := Words.text(session.kernel.names, rows[0]["text"]) if not rows.is_empty() else Words.say(session.kernel.names, "ui.battle.strength_unknown")
-		var line := "%s — %s" % [String(brief.get("title", Words.say(session.kernel.names, "ui.battle.troops"))), strength]
+		var brief := session.kernel.war_room.brief_of(code)
+		var strength := Words.text(session.kernel.names, brief.rows[0].text) if not brief.rows.is_empty() else Words.say(session.kernel.names, "ui.battle.strength_unknown")
+		var line := "%s — %s" % [brief.title if brief.title != "" else Words.say(session.kernel.names, "ui.battle.troops"), strength]
 		var ours := session.kernel.units.is_ours(code)
 		(own if ours else enemy).append(line)
 		var realm := Words.realm_name(session.kernel.names, session.kernel.units.realm_of(code))

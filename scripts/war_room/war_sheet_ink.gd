@@ -95,8 +95,8 @@ static func strokes(repo: DataRepository, land: LandAnswers, sheet: WarSheets.Sh
 	# the pack's trade on the roads: a busy
 	# road is drawn heavier, by tier
 	out["trade"] = []
-	for s: Dictionary in WarEconomy.trade_segments(repo, r.grow(r.size.x * 0.02)):
-		(out["trade"] as Array).append({"poly": to_tex(r, k, s["poly"]), "tier": int(s["tier"]), "kind": String(s["kind"])})
+	for s in WarEconomy.trade_segments(repo, r.grow(r.size.x * 0.02)):
+		(out["trade"] as Array).append({"poly": to_tex(r, k, s.poly), "tier": s.tier, "kind": s.kind})
 	for row: Dictionary in repo.coasts:
 		var poly: PackedVector2Array = row["polyline"]
 		if touches(r, poly):

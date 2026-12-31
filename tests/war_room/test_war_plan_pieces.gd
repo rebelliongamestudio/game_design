@@ -20,13 +20,13 @@ func before_each() -> void:
 	view.bind(repo, ReignAnswers.of(repo, state), func() -> bool: return true)
 	view.set_active(true)
 	plans = view.get_node_or_null("%PlanPieces")
-	view.lay_sheet(int(WarRoom.pieces(repo, state)[0]["sheet"]))
+	view.lay_sheet(WarRoom.pieces(repo, state)[0].sheet)
 	await wait_process_frames(2)
 
 
 ## A land point on the laid sheet, near our first piece.
 func _land() -> Vector2:
-	return WarRoom.pieces(repo, state)[0]["at"] + Vector2(6, 4)
+	return WarRoom.pieces(repo, state)[0].at + Vector2(6, 4)
 
 
 func _foreign() -> String:
