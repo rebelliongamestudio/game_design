@@ -4738,6 +4738,9 @@ above, cold slate blue with the comet in pale ochre [C-SCENE]
 > - `V-84` 他们留下的东西：六个变体共用一幅，只画桌上的权杖、清单和裹着的剑，不画任何人。
 > - `V-85` 儿子：来接人的有时是 Edgar，有时是老仆人，所以只画背影，看不到脸。
 > - `V-86` 白布之下：桌边没有人，桌上只有一支没点的蜡烛；羊毛长袜只在一个变体里有，不画。
+> - `V-87` 一双靴子：只画脱下的靴子和门外背对着的士兵，不画公爵，也不画 Aymer。
+> - `V-88` 回来的人：回来的有时是王后，有时是 Brandt，有时是 Nora，所以看不到脸；只有 Nora 牵着马，不画马。
+> - `V-89` 废黜：椅子空着，不画国王和公爵，也不画 Nora（有一个变体里她在窗边）。
 >
 > **构图是宽带**：图画在会见窗顶端的横幅里，主体居中，上下留空。
 >
@@ -5361,28 +5364,31 @@ table, damp and hushed
 
 #### `V-87` 一双靴子 · A Pair of Boots
 ```
-[S] the inside of a timber barn in dusty morning light, a grain sack with the hollow of somebody
-who has been sitting on it, a pair of worn muddy riding boots standing side by side on the straw
-before it, the big door open on a grey field where three soldiers in plain kettle hats and
-quilted coats wait with their backs turned, quiet
+[S] the inside of an old dark timber barn in cold morning light, a big open grain sack
+on the straw and beside it a pair of worn soft brown leather boots standing side by
+side, nobody there, the door wide open on a pale grey field where three soldiers in
+plain iron kettle hats, belted tunics and tight hose stand with their spears and their
+backs turned, quiet
 [C-EVENT]
 ```
 
 #### `V-88` 回来的人 · Those Who Came Back
 ```
-[S] the gate passage of a stone castle seen from inside in evening light, one person in a plain
-travelling cloak walking up it alone and on foot, leading a tired horse, seen from far off with
-the light behind them, a sentry in a quilted coat and kettle hat standing very straight at the
-side, fresh stonework in the old wall beside him, long shadows, quiet
+[S] the gate of an old stone castle on a grey evening, one person in a long plain hooded
+robe coming in through the open arch alone and on foot, small in the middle of the
+picture, the face hidden in the shadow of the hood and the hands empty, a muddy road and
+bare trees behind, a sentry in a quilted jacket and an iron kettle hat standing very
+straight beside the gate with his spear upright, no horse, quiet
 [C-EVENT]
 ```
 
 #### `V-89` 废黜 · Deposition
 ```
-[S] a council chamber in pale noon light, a high-backed chair at the head of a long oak table
-pushed back and empty, a plain gold circlet lying on the table before it, a heavy door standing
-open on a stair and grey daylight, men in long dark gowns standing in twos along the wall and
-looking at the floor, seen from behind the chair, silent
+[S] a bare stone council chamber in pale noon light, a high-backed oak chair standing
+empty in the middle behind a bare dark oak table, a plain thin gold circlet lying on the
+table before it, three men on either side in long plain wool cloaks, all on their feet
+with folded hands and bent heads, looking at the floor, a heavy oak door standing open
+at the right on a stone stair and grey daylight, silent and ashamed
 [C-EVENT]
 ```
 
