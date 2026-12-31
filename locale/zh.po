@@ -20322,6 +20322,9 @@ msgstr "{dev_axis}"
 msgid "dev.number.law"
 msgstr "全国通行"
 
+msgid "dev.number.market_hands"
+msgstr "战略物资上的人手，1000 为平常"
+
 msgid "dev.number.market_price"
 msgstr "{Pool}价格，1000 为基价"
 

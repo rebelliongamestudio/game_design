@@ -29,6 +29,7 @@ static func __shelves(market: ProvinceMarket) -> Array:
 
 func test_a_new_market_stands_at_the_base_price() -> void:
 	assert_eq(__shelves(ProvinceMarket.new()), [[0, 1000, 1000], [0, 1000, 1000]])
+	assert_eq(ProvinceMarket.new().hands, 1000, "and with its hands at rest")
 
 
 func test_each_pool_has_a_shelf_of_its_own() -> void:
@@ -59,10 +60,12 @@ func test_a_save_gives_the_markets_back() -> void:
 	market.civil.price = 1100
 	market.civil.before = 1000
 	market.strategic.before = 950
+	market.hands = 1150
 	state.market.open("p", market)
 	var loaded := SuiteData.reloaded(state)
 	assert_eq(loaded.market.provinces.keys(), ["p"])
 	assert_eq(__shelves(loaded.market.provinces["p"]), [[840, 1100, 1000], [20, 1000, 950]])
+	assert_eq(loaded.market.provinces["p"].hands, 1150)
 	assert_eq(loaded.to_dict(), state.to_dict())
 
 
@@ -70,6 +73,8 @@ func test_writing_a_copy_leaves_the_market_it_came_from() -> void:
 	state.market.open("p", __market(840, 20))
 	var copy := state.copy()
 	copy.market.market_to_write("p").civil.stock = 1
+	copy.market.market_to_write("p").hands = 1500
+	assert_eq([state.market.provinces["p"].hands, copy.market.provinces["p"].hands], [1000, 1500])
 	assert_eq(state.market.provinces["p"].civil.stock, 840)
 	assert_eq(copy.market.provinces["p"].civil.stock, 1)
 

@@ -495,14 +495,15 @@ A change to the economy's numbers keeps these true of the default map. The runs 
 
 ## 13. The markets of the provinces
 
-Each province of the crown's realm has a market of its own: how many units of each pool (§10) lie there for sale, and what each pool fetches, as a share of its base price. A cart at the base price fetches the gold of its units. No other province has one. These are not the market towns of §10, "Buying and selling". The values are the `market_*` rows of `data/economy/balance.csv`.
+Each province of the crown's realm has a market of its own: how many units of each pool (§10) lie there for sale, what each pool fetches, as a share of its base price, and how many of the province's working hands stand at strategic goods, as a share of those at rest. A cart at the base price fetches the gold of its units. No other province has one. These are not the market towns of §10, "Buying and selling". The values are the `market_*` rows of `data/economy/balance.csv`.
 
-A reign opens with some months of each province's need in its market, at the base price. The reign's opening month is settled like any other, so the prices have usually moved a step when the player first acts. A province the realm loses loses its market at the month's turn, and one it gains opens one then. The month's turn does this, before the buildings take their inputs:
+A reign opens with some months of each province's need in its market, at the base price and with its hands at rest. The reign's opening month is settled like any other, so the prices have usually moved a step when the player first acts. A province the realm loses loses its market at the month's turn, and one it gains opens one then. The month's turn does this, before the buildings take their inputs:
 
-- **Make.** Goods of each pool come on its market, in proportion to what the province's manors yield of that pool.
+- **Make.** Goods of each pool come on its market, in proportion to what the province's manors yield of that pool, and as its hands turn it: with more of them at strategic goods more of those come and fewer civil goods, several units of civil goods lost for each strategic unit gained, and the other way round with fewer of them. The civil goods that the hands add or take are never more than a set share of what comes with the hands at rest. A market that already holds enough months of a pool takes no more of the province's own than a month's need of it. Neither rule moves what the manors yield, nor what any purse or store takes of it.
 - **Eat.** Its people eat their need out of the market: less of it above the base price, more below. What the market does not have is not eaten.
 - **Trade.** Goods go between provinces that touch, from the cheaper to the dearer, in several trips: no more on a road than it carries, and none where the two prices are nearer than the trip costs. A road carries a share of what the smaller of the two needs in a month. Cheaper and dearer go by the prices that the stocks ask as each trip sets out, not by the posted ones, which move at most one step a month. The road to a province is cut while its seat is besieged, by either side, or held by force, and no goods leave the realm.
 - **Price.** Each pool's price takes one step towards what its stock asks: the longer the stock lasts, the less.
+- **Hands.** Last, the province's hands take one step towards what the two new prices ask: more of them at strategic goods the further those stand above civil goods, each against its base price, fewer the further they stand below, and those at rest where the two are alike. The benches bound them both ways.
 
 Two laws, as each is in force in the province, and the king's roads ([`MANOR_SYSTEM.md`](MANOR_SYSTEM.md), "A province's road") reach the markets:
 
@@ -512,7 +513,7 @@ Two laws, as each is in force in the province, and the king's roads ([`MANOR_SYS
 
 The need that these laws leave is the province's need everywhere: in what is eaten, in how long a stock lasts and so what it asks, in what a road carries and in the months a market opens with. Neither law moves the need of strategic goods.
 
-Nothing is paid for what moves, and no purse, store or mood moves with the markets. No screen shows them; DEV MODE sets a market's stocks and prices.
+Nothing is paid for what moves, and no purse, store or mood moves with the markets. No screen shows them; DEV MODE sets a market's stocks, prices and hands.
 
 A change to the `market_*` values, or to what the markets take from the land, keeps these true of the first two years of a reign with no order given. `tests/simulation/test_market_steadies.gd` holds them, with their figures, and plays only when asked for; `tools/balance/market_run.gd` prints them for longer and for any seed.
 

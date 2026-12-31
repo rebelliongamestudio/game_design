@@ -103,14 +103,15 @@ func test_a_number_is_what_it_was_set_to_and_the_save_keeps_it() -> void:
 	assert_string_contains(str(k.state.to_dict()["purse_month"]), "dev.reason.gold")
 
 
-## A province with a market has its four numbers: stocks in units, up to a hundred months of its people's need and
-## never less than what lies there; prices per mille, between the market's floor and ceiling. One without has none.
+## A province with a market has its five numbers: stocks in units, up to a hundred months of its people's need and
+## never less than what lies there; prices per mille, between the market's floor and ceiling; its hands per mille,
+## between the fewest and the most. One without has none.
 func test_a_market_s_numbers_are_set_and_read_back() -> void:
 	var mine := k.data.resolve_realm("player_realm")
 	var code: String = k.state.land.provinces_of(mine)[0]
 	var path := "market.%s." % code
 	var asked := {path + "civil_stock": 123.0, path + "strategic_stock": 45.0,
-		path + "civil_price": 1450.0, path + "strategic_price": 700.0}
+		path + "civil_price": 1450.0, path + "strategic_price": 700.0, path + "hands": 1200.0}
 	var offered := k.dev.figures(DevNumbers.PROVINCE, code).map(func(f: DevNumbers.Figure) -> String: return f.path)
 	for one: String in asked:
 		assert_has(offered, one)
@@ -118,6 +119,7 @@ func test_a_market_s_numbers_are_set_and_read_back() -> void:
 		assert_eq(__now(one), float(asked[one]), one)
 	var market := k.state.market.provinces[code]
 	assert_eq([market.civil.stock, market.strategic.stock, market.civil.price, market.strategic.price], [123, 45, 1450, 700])
+	assert_eq(market.hands, 1200)
 	var read := GameState.from_dict(JSON.parse_string(JSON.stringify(k.state.to_dict(), "", true, true)))
 	assert_eq(SaveLoad.state_hash(read), SaveLoad.state_hash(k.state))
 
@@ -129,6 +131,10 @@ func test_a_market_s_numbers_are_set_and_read_back() -> void:
 		assert_eq([price.least, price.most], [k.data.bal("market_price_floor"), k.data.bal("market_price_ceiling")], pool)
 		for wrong: Array in [[stock.path, -1.0], [stock.path, stock.most + 1], [price.path, price.least - 1], [price.path, price.most + 1]]:
 			assert_eq(__set(wrong[0], wrong[1])["key"], "dev.refused.out_of_range", str(wrong))
+	var hands := DevNumbers.figure_at(k.data, k.state, path + "hands")
+	assert_eq([hands.least, hands.most], [k.data.bal("market_hands_least"), k.data.bal("market_hands_most")])
+	for wrong: float in [hands.least - 1, hands.most + 1]:
+		assert_eq(__set(hands.path, wrong)["key"], "dev.refused.out_of_range", str(wrong))
 	var much := 200 * MarketPrice.need(k.data, RealmEconomy.people_of(k.data, k.state, code), "civil")
 	__ask(&"fixture", [func(s: GameState) -> void: s.market.market_to_write(code).civil.stock = much])
 	assert_eq(DevNumbers.figure_at(k.data, k.state, path + "civil_stock").most, float(much), "never less than what lies there")

@@ -20665,6 +20665,9 @@ msgstr "{dev_axis}"
 msgid "dev.number.law"
 msgstr "In force everywhere"
 
+msgid "dev.number.market_hands"
+msgstr "Hands on strategic goods, 1000 = at rest"
+
 msgid "dev.number.market_price"
 msgstr "{Pool} price, 1000 = base"
 
