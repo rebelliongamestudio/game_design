@@ -19,6 +19,7 @@ func before_each() -> void:
 	s.realm.treasury = 1000.0
 	for code: String in s.market.provinces.keys():   # the base price, at which the factor gives 750 per mille
 		s.market.market_to_write(code).civil.price = ProvinceMarket.BASE_PRICE
+		s.market.market_to_write(code).strategic.price = ProvinceMarket.BASE_PRICE
 
 
 func __give(more: Dictionary) -> OrderOutcome:
@@ -59,6 +60,38 @@ func test_a_towns_stores_take_what_it_would_fetch() -> void:
 	assert_eq(int(s.realm.strategic), stores + worth)
 	TownStores.reconcile(data, s)
 	assert_eq(int(s.realm.strategic), stores + worth, "the towns and the purse agree")
+
+
+## What it would fetch buys arms at the day's price of them where the town lies, not a gold's worth for a gold.
+func test_a_gift_to_a_town_buys_arms_at_the_days_price() -> void:
+	TownStores.reconcile(data, s)
+	var town := TownStores.depot(data, s)
+	var province := s.land.province_of_town(town)
+	s.market.market_to_write(province).strategic.price = 1600
+	__assert_arms(town, LordGoods.worth(data, s, GIFT) * 1000 / 1600)
+
+
+func test_a_town_with_no_market_takes_arms_at_the_realms_price() -> void:
+	TownStores.reconcile(data, s)
+	var town := TownStores.depot(data, s)
+	s.market.close(s.land.province_of_town(town))
+	for code: String in s.market.provinces.keys():
+		s.market.market_to_write(code).strategic.price = 800
+	__assert_arms(town, LordGoods.worth(data, s, GIFT) * 1000 / 800)
+
+
+## Gives GIFT to `town`: the quote and the order both name `arms`, and they are in its stores.
+func __assert_arms(town: String, arms: int) -> void:
+	var units := TownStores.stock_of(s, town).crown
+	var stores := int(s.realm.strategic)
+	var quote := LordGoods.said(data, s, ActionRequest.make("GOODS_GIVE", {"gold": GIFT, "to": "town", "town": town}))
+	assert_eq(int(quote["params"]["goods_as_strategic_carts"]), arms, "the quote")
+	var out := __give({"to": "town", "town": town})
+	assert_true(out.ok, str(out.error))
+	var told: Array = out.effects.filter(func(line: Change) -> bool: return Msg.key_of(line.reason) == "outcome.goods.town_stocked")
+	assert_eq(told.map(func(line: Change) -> int: return int(line.delta)), [arms], "the line")
+	assert_eq(TownStores.stock_of(s, town).crown, units + arms * TownStores.units_per_gold(data))
+	assert_eq(int(s.realm.strategic), stores + arms)
 
 
 ## One market for the crown's grain, his own goods and his gifts.

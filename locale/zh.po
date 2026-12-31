@@ -20572,7 +20572,7 @@ msgid "goods.give.people"
 msgstr "送出去的货，按能卖的价钱算人情：民心 {points_tenths}。{why}"
 
 msgid "goods.give.town"
-msgstr "经纪把它换成 {goods_as_strategic_carts}军需。{why}"
+msgstr "经纪按当地今天的军需价，把它换成 {goods_as_strategic_carts}军需。{why}"
 
 msgid "goods.market.province"
 msgstr "在{province}"

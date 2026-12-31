@@ -71,6 +71,17 @@ static func posted_price(state: GameState, code: String, pool: String) -> int:
 	return ProvinceMarket.BASE_PRICE if market == null else market.shelf(pool).price
 
 
+## What `pool` fetches today where the province `code` trades, per mille of the base price: its market's posted price;
+## where it has no market, the realm's (the mean of its provinces' by their needs), and the base price where the realm
+## has none.
+static func price_at(repo: DataRepository, state: GameState, code: String, pool: String) -> int:
+	var priced := _priced(repo, state, code if state.market.provinces.has(code) else "", pool)
+	if priced[1] == 0:
+		return ProvinceMarket.BASE_PRICE
+	@warning_ignore("integer_division")  # a whole per mille
+	return priced[0] / priced[1]
+
+
 ## What the price of `pool` on the market `code` is made of, as [the prices times their weights, the weights]: the
 ## price, per mille of the base, is the one over the other. A province's own market alone; for "" the mean of the
 ## realm's by their needs. Both 0 where there is no market, or nobody to need the goods.

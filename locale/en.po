@@ -20924,7 +20924,7 @@ msgid "goods.give.people"
 msgstr "Given away it counts for what it would fetch: contentment {points_tenths}. {why}"
 
 msgid "goods.give.town"
-msgstr "The factor changes it into {goods_as_strategic_carts} of army stores. {why}"
+msgstr "The factor changes it into {goods_as_strategic_carts} of army stores, at what arms fetch there today. {why}"
 
 msgid "goods.market.province"
 msgstr "in {province}"

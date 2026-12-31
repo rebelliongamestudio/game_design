@@ -473,7 +473,7 @@ What the king's own lands yield is not only for building. He may turn his civil 
 |---|---|
 | `GOODS_SELL`, `from=lord` | gold for the treasury. His strategic goods can be sold so too |
 | `GOODS_GIVE`, `to=people` | contentment, `goods_give_contentment_per_1000` for each 1,000 gold of worth; the goods go on the realm's markets |
-| `GOODS_GIVE`, `to=town` | strategic goods in the crown's stores in one town of the realm that is not besieged |
+| `GOODS_GIVE`, `to=town` | strategic goods in the crown's stores in one town of the realm that is not besieged: as many as that worth buys at the day's price of arms in the town's province (§13), the realm's where it has no market |
 
 So he chooses each month between the three, and with the crown's grain, which sells to the same factor. The LEDGER offers them with what each comes to today. The Steward proposes the sale when the treasury is low and the crown has no grain to spare, the Chaplain the gift when the people are discontented.
 
