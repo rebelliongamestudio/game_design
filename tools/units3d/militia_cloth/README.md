@@ -3,7 +3,8 @@
 `assets/3D/units/militia/`, scene `scenes/models/units/militia.tscn`. He is the militia arm's piece, and the figure a
 town's own militia wears (`TownMilitia._FIGURE`). His body is the longbowman's (`../archer_parts/README.md`) without bow,
 arrow and quiver; skeleton, sword, shield and all 37 clips are the infantry's (`../infantry_arp/README.md`), but for the
-sword arm in eleven clips, which is mended (`clips.py`). 17,740 triangles, 3,299 of them sword and shield; 70 bones; one mesh, one material.
+sword arm in eleven clips, which is mended (`clips.py`). 17,740 triangles, 3,299 of them sword and shield; 70 bones; one
+mesh, one material.
 
 ## The steps
 
@@ -18,11 +19,12 @@ Work files (git-ignored): `assets/3D/model_wip/blender_output/units/militia/`.
 | `measure.py` | the check, clip by clip: what comes through what lies over it, the ground, the soles |
 
 How each is run stands in its head. They use the mail soldier's modules (`../mail_soldier/README.md`), the first man set
-on this skeleton. `game_files.py` reads the installed infantry and archers and expects both atlases to have the body in
-the lower left and the gear in the strip at the right; it stops where they do not.
+on this skeleton. `game_files.py` reads the installed archers, and the infantry's file and atlases as `../infantry_arp/`
+exports them, which are kept in the work folder, `gear/`. It expects both atlases to have the body in the lower left and
+the gear in the strip at the right, and stops where they do not.
 
 The pivot pair comes with the clips, so `militia_pivot_plan.json` is the infantry's plan. If the infantry's clips change,
-run `game_files.py` again and copy the plan.
+replace the file in `gear/`, run `fit.py` and `game_files.py` again and copy the plan.
 
 ## What differs from the archer
 
@@ -34,8 +36,8 @@ run `game_files.py` again and copy the plan.
 - The belt's loose end goes with the skirt under it and stands 12 mm off it, or the front of the skirt cuts it in two.
 - What the hood covers of coat and sleeves is left out, for a turned shoulder brought it through the mail. The hood's
   collar goes with the head, and the throat is skin.
-- The coat's armholes are closed with a round shoulder of cloth, or a lifted arm grows out of a hole. It is a
-  piece of the coat's back; the helmet is darker, the quilting deeper. `tunic_luminance` is the
+- The coat's armholes are closed with a round shoulder of cloth, or a lifted arm grows out of a hole. It has the
+  quilting of the coat's back. The helmet is darker, the quilting deeper. `tunic_luminance` is the
   median of the cloth that is seen: with the atlas's black parts counted in, the realm's colour came out too light.
 - The hood goes with what it lies on, and the coat below the belt with the leg under it. In the deepest squat
   (`SLASH_3`) a thigh still comes 15 mm through it.

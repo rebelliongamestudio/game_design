@@ -1,8 +1,9 @@
 """The militiaman's game files: the archer's man with the infantry's sword and shield, in the infantry's own .glb.
 
-  python3 tools/units3d/militia_cloth/game_files.py FIT.npz UNITS OUT_FOLDER
-FIT.npz is `fit.py`'s, UNITS the repository's assets/3D/units. Skeleton, rest pose, bind matrices and clips are the
-infantry's byte for byte, and checked to be so. The atlas is the archers' with the infantry's strip of sword and shield
+  python3 tools/units3d/militia_cloth/game_files.py FIT.npz ARCHERS GEAR OUT_FOLDER
+FIT.npz is `fit.py`'s, ARCHERS the repository's assets/3D/units/archers, GEAR the folder with the infantry's file from
+`infantry_arp/` (body, sword and shield) and its atlases. Skeleton, rest pose, bind matrices and clips are the infantry's
+byte for byte, and checked to be so, before `clips.py` mends the sword arm. The atlas is the archers' with the infantry's strip of sword and shield
 in place of bow and quiver: both have the body in the same corner and the gear in the same strip. The mask of the
 realm's colour is the archers'.
 """
@@ -61,11 +62,12 @@ def gear(g, joints, names):
     return {n: x[ids] for n, x in of.items()}, back.ravel()
 
 
-def atlas(units, suffix, d):
-    img, strip = (cv2.imread(str(units / u / ("%s_%s_atlas%s.jpg" % (u, u, suffix)))) for u in ("archers", "infantry"))
+def atlas(archers, held, suffix, d):
+    img = cv2.imread(str(archers / ("archers_archers_atlas%s.jpg" % suffix)))
+    strip = cv2.imread(str(held / ("infantry_infantry_atlas%s.jpg" % suffix)))
     size = img.shape[0]
     if suffix == "":
-        img = throat(d, steel(d, quilting(cloth_over_black(d, img), units)))
+        img = throat(d, steel(d, quilting(cloth_over_black(d, img), archers)))
     img[:int(size * TOP)] = EMPTY[suffix]
     img[:, int(size * STRIP):] = strip[:, int(size * STRIP):]
     return cv2.imencode(".jpg", img, [cv2.IMWRITE_JPEG_QUALITY, 95])[1].tobytes()
@@ -118,9 +120,9 @@ def pieced(d, img):
     return np.tile(tile, (n, n, 1))[:img.shape[0], :img.shape[0]]
 
 
-def quilting(img, units):
+def quilting(img, archers):
     """The quilting's lines deeper, so that they are still seen from the map's height."""
-    mask = cv2.imread(str(units / "archers/archers_tunic_mask.png"), 0)[..., None] / 255.0
+    mask = cv2.imread(str(archers / "archers_tunic_mask.png"), 0)[..., None] / 255.0
     lab = cv2.cvtColor(img, cv2.COLOR_BGR2LAB).astype(np.float32)
     light = lab[..., :1]
     even = lambda x: cv2.GaussianBlur(x.astype(np.float32), (0, 0), 14)[..., None]
@@ -159,10 +161,10 @@ def new_keys(g, before, sampler):
     return g.b[at] != before[at]
 
 
-def main(fitted, units, out):
-    units, out = Path(units), Path(out)
+def main(fitted, archers, held, out):
+    archers, held, out = Path(archers), Path(held), Path(out)
     out.mkdir(parents=True, exist_ok=True)
-    d, infantry = np.load(fitted), units / "infantry/infantry.glb"
+    d, infantry = np.load(fitted), held / "infantry.glb"
     g = Glb(infantry)
     joints = [g.j["nodes"][i]["name"] for i in g.j["skins"][0]["joints"]]
     man, his = body(d, joints)
@@ -176,7 +178,7 @@ def main(fitted, units, out):
         g.j["accessors"][second]["count"] = 1
         g.j["bufferViews"][g.j["accessors"][second]["bufferView"]]["byteLength"] = 8
     export.UNIT = UNIT
-    images = {s: atlas(units, s, d) for s in ("_n", "", "_mr")}     # the order of the infantry's file
+    images = {s: atlas(archers, held, s, d) for s in ("_n", "", "_mr")}     # the order of the infantry's file
     assert [i["name"].removeprefix("infantry_atlas") for i in g.j["images"]] == list(images)
     for s, data in images.items():
         (out / ("%s_%s_atlas%s.jpg" % (UNIT, UNIT, s))).write_bytes(data)
@@ -187,10 +189,10 @@ def main(fitted, units, out):
     mended(g)
     changed = [c["name"] for c in g.j["animations"] if any(new_keys(g, before, s) for s in c["samplers"])]
     export.write(g, corners, triangles.astype(np.uint16), images, file)
-    shutil.copyfile(units / "archers/archers_tunic_mask.png", out / (UNIT + "_tunic_mask.png"))
+    shutil.copyfile(archers / "archers_tunic_mask.png", out / (UNIT + "_tunic_mask.png"))
     print(json.dumps({"triangles": len(triangles) // 3, "of them sword and shield": len(theirs) // 3,
                       "corners": len(corners["POSITION"]), "clips": clips, "tracks": tracks, "sword arm mended in": changed}))
 
 
 if __name__ == "__main__":
-    main(*sys.argv[1:4])
+    main(*sys.argv[1:5])
