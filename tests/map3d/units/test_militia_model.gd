@@ -1,5 +1,5 @@
 extends GutTest
-## The town militia's figure as installed (tools/units3d/militia_arp/) and as worn: a raised town militia's
+## The town militia's figure as installed (tools/units3d/militia_cloth/) and as worn: a raised town militia's
 ## unit (its roster row's `figure`, TownMilitia._FIGURE) is drawn with scenes/models/units/militia.tscn while
 ## its piece stays its first arm's (Map3DFormation.figure_of).
 
@@ -12,10 +12,10 @@ const FALLS: Array[String] = ["DEATH", "DEATH_2"]
 const DUEL: Array[String] = ["BLOCK", "BLOCK_2", "BLOCK_3", "BLOCK_4", "HIT", "HIT_2", "HIT_3"]
 
 
-func test_the_militia_figure_carries_its_clips_and_its_skirt() -> void:
+func test_the_militia_figure_carries_the_infantrys_skeleton_and_clips() -> void:
 	var node: Node = (load(GLB) as PackedScene).instantiate()
 	autofree(node)
-	assert_not_null(node.get_node_or_null("mil_rig"), "the armature is mil_rig")
+	assert_not_null(node.get_node_or_null("inf_rig"), "the armature is the infantry's")
 	var player: AnimationPlayer = node.find_child("AnimationPlayer", true, false)
 	for clip in LOOPS:
 		assert_true(player.has_animation(clip), clip)
@@ -26,11 +26,16 @@ func test_the_militia_figure_carries_its_clips_and_its_skirt() -> void:
 	# 34 keyed frames at 30 a second: an export at the source scene's 24 would read 1.375 s
 	assert_almost_eq(player.get_animation("MARCH").length, 1.1, 0.001, "MARCH is timed at 30 frames a second")
 	var skeleton: Skeleton3D = node.find_child("Skeleton3D", true, false)
-	var skirt := 0
+	var infantry: Node = (load("res://assets/3D/units/infantry/infantry.glb") as PackedScene).instantiate()
+	autofree(infantry)
+	var theirs: Skeleton3D = infantry.find_child("Skeleton3D", true, false)
+	assert_eq(skeleton.get_bone_count(), theirs.get_bone_count(), "no bone of his own")
 	for i in skeleton.get_bone_count():
-		if skeleton.get_bone_name(i).begins_with("skirt_"):
-			skirt += 1
-	assert_eq(skirt, 30, "ten chains of three skirt bones, their keys baked into every clip")
+		assert_eq(skeleton.get_bone_name(i), theirs.get_bone_name(i))
+		assert_true(skeleton.get_bone_rest(i).is_equal_approx(theirs.get_bone_rest(i)), skeleton.get_bone_name(i))
+	var clips: AnimationPlayer = infantry.find_child("AnimationPlayer", true, false)
+	for clip in clips.get_animation_list():
+		assert_true(player.has_animation(clip), clip + ": none falls back to another")
 	assert_gte(skeleton.find_bone("cc_weapon.r"), 0, "the sword's socket")
 	assert_gte(skeleton.find_bone("cc_weapon.l"), 0, "the shield's socket")
 	var meshes := Map3DUnits.meshes(node)
@@ -38,16 +43,16 @@ func test_the_militia_figure_carries_its_clips_and_its_skirt() -> void:
 	assert_eq(String(meshes[0].name), "militia")
 	assert_eq(meshes[0].mesh.get_surface_count(), 1, "one material on one atlas")
 	var mat := meshes[0].mesh.surface_get_material(0) as BaseMaterial3D
-	assert_eq(mat.cull_mode, BaseMaterial3D.CULL_DISABLED, "the skirt is open underneath: drawn two-sided")
+	assert_eq(mat.cull_mode, BaseMaterial3D.CULL_DISABLED, "the coat is open underneath: drawn two-sided")
 
 
 func test_the_militia_is_recorded_within_budget() -> void:
 	var info: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/3D/units/units3d.json"))
 	var row: Dictionary = info["militia"]
 	assert_between(int(row["tris"]), 15000, 20000, "the infantry figure's budget")
-	assert_eq(int(row["bones"]), 100)
+	assert_eq(int(row["bones"]), 70)
 	assert_eq(int(row["fps"]), 30)
-	assert_gt(float(row["stride_m"]), 0.0, "measured off its own MARCH")
+	assert_eq(float(row["stride_m"]), float((info["infantry"] as Dictionary)["stride_m"]), "the infantry's MARCH")
 	for clip: String in LOOPS + STRIKES + DUEL + FALLS:
 		assert_true((row["actions"] as Dictionary).has(clip), clip)
 
@@ -55,7 +60,7 @@ func test_the_militia_is_recorded_within_budget() -> void:
 func test_the_realm_tints_mask_covers_the_dyed_cloth_only() -> void:
 	var mask := load("res://assets/3D/units/militia/militia_tunic_mask.png") as Texture2D
 	var atlas := load("res://assets/3D/units/militia/militia_militia_atlas.jpg") as Texture2D
-	assert_not_null(mask, "exported with the atlases (tools/units3d/militia_arp/game_export.py)")
+	assert_not_null(mask, "exported with the atlases (tools/units3d/militia_cloth/game_files.py)")
 	assert_eq(mask.get_size(), atlas.get_size(), "in the atlas's frame")
 	var img := Image.load_from_file(ProjectSettings.globalize_path(mask.resource_path))  # the import is compressed
 	img.convert(Image.FORMAT_L8)
@@ -64,8 +69,7 @@ func test_the_realm_tints_mask_covers_the_dyed_cloth_only() -> void:
 		if byte > 127:
 			set_texels += 1
 	var share := float(set_texels) / float(img.get_width() * img.get_height())
-	# the tunic and the skirt are 30 % of the body's faces; the body sits in 9/16 of the atlas
-	assert_between(share, 0.08, 0.18, "the tunic and the skirt, not the whole body")
+	assert_between(share, 0.05, 0.12, "the coat and its sleeves, not the whole body")
 	# the sword's and the shield's strip (the right-hand quarter) carries no cloth
 	var gear := img.get_region(Rect2i(img.get_width() * 3 / 4, 0, img.get_width() / 4, img.get_height()))
 	var stray := 0
@@ -97,15 +101,15 @@ func test_a_militia_wears_its_own_figure_and_no_other_unit_of_its_arm_does() -> 
 	autofree(built.build.node)
 	assert_eq(String(built.build.model), "militia")
 	assert_eq(String(built.build.footprint), "infantry", "the battle rows close up by the engine bodies' footprint")
-	assert_not_null((built.build.figs[0] as Node).get_node_or_null("mil_rig"), "the militia scene stands")
-	assert_almost_eq(float(built.build.stride_m), 1.5042, 1e-9, "its own MARCH's stride (the lock's planted-sole speed x 33 frames)")
+	assert_not_null((built.build.figs[0] as Node).find_child("militia", true, false), "the militia scene stands")
 	var other := Map3DFormation.of_regiment(UnitSign.of(repo, rows.plain), 1, 1.6)
 	autofree(other.build.node)
-	assert_null((other.build.figs[0] as Node).get_node_or_null("mil_rig"), "the infantry keeps its figure")
-	# a size draws the rest box (hat to sole) at one map height: 0.62, so his head stands level with the heavy
+	assert_null((other.build.figs[0] as Node).find_child("militia", true, false), "the infantry keeps its figure")
+	assert_eq(float(built.build.stride_m), float(other.build.stride_m), "the infantry's MARCH")
+	# a size draws the rest box (helmet to sole) at one map height: 0.62, so his head stands level with the heavy
 	# infantry's; the infantry's own size counts the point of its helmet
 	assert_eq(float(built.build.size), 0.62)
-	assert_almost_eq(float(built.build.height_m), 1.7051, 0.001)
+	assert_almost_eq(float(built.build.height_m), 1.6182, 0.001)
 
 
 ## The front-rank duel and the falls, and its
@@ -126,8 +130,8 @@ func test_the_militia_duels_and_falls() -> void:
 	for clip: String in ["PIVOT_LEFT", "PIVOT_RIGHT"]:
 		assert_ne(Map3DAnimator.clip_named(player, clip), "", clip + ": the arm's locomotion pivots")
 	var tint := GameArt.table(GameArt.UNIT_REALM_TINT).of("militia") as ShaderMaterial
-	assert_not_null(tint, "its tunic and skirt wear the realm's colour")
+	assert_not_null(tint, "its coat wears the realm's colour")
 	assert_eq((tint.get_shader_parameter("tunic_mask") as Texture2D).resource_path,
 		"res://assets/3D/units/militia/militia_tunic_mask.png", "by its own mask")
-	# the cloth's mean linear luminance under the mask (the exporter reports 0.052)
-	assert_almost_eq(float(tint.get_shader_parameter("tunic_luminance")), 0.052, 0.002)
+	# the cloth's mean linear luminance under the mask
+	assert_almost_eq(float(tint.get_shader_parameter("tunic_luminance")), 0.072, 0.002)

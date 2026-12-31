@@ -80,15 +80,13 @@ LOCK = {"WALK": {"legs": [(s, "thigh_twist" + s, "thigh_stretch" + s, "leg_stret
 # across the ankle), so it enters the planting band a sixth of a frame before its
 # touchdown key, while the foot still closes on its landing place at 0.09 m a frame: 12.1 mm of
 # slide and a 11.6 mm margin, 23.7 against a bound of 22.7.
-# The militiaman's low shoe is skinned across the ankle: with its rigid points on the ground the
+# `skin_ground`: where a low shoe is skinned across the ankle, with its rigid points on the ground the
 # skinned sole is 2 mm off it and the toe digs 8 mm under at push-off, so each frame's height is
-# then set by the skinned sole (`skin_ground`: a stance sole on the ground, a swinging one clear
-# of it); his approach frame as the plate soldier's (without it the sole is in the planting band
-# a frame before its touchdown key, 81 mm from its landing place; the left leg's approach point
-# is 18 mm past its reach and pulled back, in the air).
-ARM_LOCK = {"heavy_infantry": {"WALK": {"approach_frames": 1}}, "militia": {"WALK": {"skin_ground": True, "approach_frames": 1}}}
+# then set by the skinned sole (a stance sole on the ground, a swinging one clear
+# of it).
+ARM_LOCK = {"heavy_infantry": {"WALK": {"approach_frames": 1}}}
 BODY = "Infantry_body"
-# Knobs another soldier built on this pipeline sets before install() (tools/units3d/militia_arp/game_export.py):
+# Knobs another soldier built on this pipeline sets before install() (tools/units3d/archer_parts/game_export.py):
 # the unit's name (output folder, GLB, mesh, atlas files), its armature's node name, and whether the body
 # carries the infantry's authored material classes (textures/body_class.npy: mail calming, class lifts, the
 # realm tint's tunic mask). Without them the body's atlas goes in as baked and no tunic mask is written here.
@@ -433,7 +431,7 @@ LOCKED = {}
 
 def _foot_points(src, foot, toe):
     """Each vertex skinned mostly to the foot or toe bone, in that bone's rest frame (rigid). Only a
-    bone's group counts: the militia body also carries its parts as groups (`p_shoes`, weight 1), which
+    bone's group counts: a body may also carry its parts as groups of weight 1, which
     would hide most of a shoe from the lock."""
     body = bpy.data.objects[BODY]
     groups = {g.index: g.name for g in body.vertex_groups if g.name in src.data.bones}
@@ -623,8 +621,8 @@ def _lock_feet(src, clip, poses):
         report[side + "_max_lift_m"] = round(max(o.z for o in off), 4)
         worst = pull = 0.0
         moves = [(f, off[f]) for f in range(n)]
-        # `skin_ground` (a body whose shoe is skinned across the ankle: the militiaman's sole sinks
-        # 21 mm where a stance flexes the ankle far from rest, rigid points still on the ground):
+        # `skin_ground` (a body whose shoe is skinned across the ankle: its sole sinks
+        # where a stance flexes the ankle far from rest, rigid points still on the ground):
         # after the rigid lock, each frame's foot is moved in height by what its SKINNED sole
         # shows: a stance sole onto the ground, a swinging one clear of it (clear_m while `early`).
         skin = _foot_skin(src, foot, toe, poses[0]) if cfg.get("skin_ground") else None

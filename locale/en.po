@@ -16875,10 +16875,10 @@ msgid "data.kit.infantry.sword.note"
 msgstr "a plain short blade"
 
 msgid "data.kit.militia.helmet.label"
-msgstr "Kettle hat"
+msgstr "Helmet"
 
 msgid "data.kit.militia.helmet.note"
-msgstr "a broad-brimmed iron hat over a linen coif"
+msgstr "iron, with a nose bar and a neck guard, over a mail hood"
 
 msgid "data.kit.militia.shield.label"
 msgstr "Round shield"
@@ -16893,10 +16893,10 @@ msgid "data.kit.militia.sword.note"
 msgstr "a plain short blade"
 
 msgid "data.kit.militia.tunic.label"
-msgstr "Tunic"
+msgstr "Quilted coat"
 
 msgid "data.kit.militia.tunic.note"
-msgstr "belted wool to the knee, dyed in the realm's colour; trousers and leg wraps under it"
+msgstr "padded and belted, to mid-thigh, dyed in the realm's colour; trousers and boots under it"
 
 msgid "data.kit.spearman.cuirass.label"
 msgstr "Breastplate"

@@ -66,9 +66,8 @@ ARMS = {
                "lag": 2, "aim": ()},   # by his side on its way: its guard (across his body) and the fist up are opposite
     },
 }
-# the infantry's clips on the other shield arms: the axe, the plate, the militiaman's own rig (his skirt is baked
-# under the clip after it, militia_arp/README.md)
-ARMS["axemen"] = ARMS["heavy_infantry"] = ARMS["militia"] = ARMS["infantry"]
+# the infantry's clips on the other shield arms: the axe and the plate
+ARMS["axemen"] = ARMS["heavy_infantry"] = ARMS["infantry"]
 
 
 def _fig(v):

@@ -11,7 +11,7 @@ older layout.
 | --- | --- | --- |
 | infantry | `assets/3D/units/infantry/`, its maps in `mail_soldier/` | `mail_soldier/` (the body, and `install.py`), on the clips and with the gear of `infantry_arp/` |
 | heavy infantry | `assets/3D/units/heavy_infantry/` | `infantry_arp/` |
-| militia | `assets/3D/units/militia/militia.glb` | `militia_arp/` |
+| militia (the archers' man with the infantry's sword, shield, skeleton and clips) | `assets/3D/units/militia/` | `militia_cloth/` |
 | archers | `assets/3D/units/archers/` | `archer_parts/` |
 | cavalry | `assets/3D/units/cavalry/` | `cavalry_arp/` |
 | artillery | `assets/3D/units/artillery/` | `artillery_arp/` |

@@ -44,7 +44,7 @@ def bake(source, samples, destination, seconds, rig="inf_rig"):
     Read source and samples before replacing destination atomically. Existing animations,
     mesh/skin/gear/material/image data and binary bytes are preserved, including native binds.
     Engine duration/phase select playback; ``seconds`` only authors the reference clip length.
-    ``rig`` names the armature node above the joints (the militiaman's is ``mil_rig``).
+    ``rig`` names the armature node above the joints.
     """
     assert type(seconds) in (int, float) and math.isfinite(seconds) and seconds > 0
     data, binary = _read(source)

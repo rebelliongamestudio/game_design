@@ -4,7 +4,7 @@
 Both .npz are `dump.py`'s. The skeleton does not move, since the clips are the infantry's: the man moves onto it. The
 two skeletons have the same bones and nearly the same lengths, so each bone carries its own share of him from where it
 lies in his rig to where it lies in the infantry's, and he keeps the weights he has as an archer
-but at the sleeves' heads and in the coat's skirt.
+but at the sleeves' heads, in the coat's skirt and at the ball of the foot.
 """
 import sys
 from pathlib import Path
@@ -18,10 +18,11 @@ sys.path.insert(0, str(MAIL))
 from glb import Glb, clip_worlds  # noqa: E402
 from rig import STEP, arc, blend, even, four, guard_pose, smooth, taken  # noqa: E402
 
-COAT, TROUSERS, HOOD, SLEEVES = 0, 4, 8, (10, 12)                   # the import's parts (the archers' README)
+COAT, TROUSERS, HOOD, SLEEVES, BOOTS = 0, 4, 8, (10, 12), (1, 7)                   # the import's parts (the archers' README)
 CAP = (0.19, 0.28)                              # from the coat's armhole out to where the sleeve is the arm's alone
 TWIST = (0.18, 0.28)                            # where the upper arm turns about itself
 TUCK = 0.010                                    # how far a sleeve's head is drawn in under the hood
+HEEL = 0.016                                    # how far the heel's edge is rounded up
 SKIRT = (1.02, 0.88)                            # from the belt down to where the coat follows the leg
 
 
@@ -71,6 +72,29 @@ def sleeve_heads(man, f, part):
     even(man, ids, 4)
 
 
+def boots(man, f, part, carry, other):
+    """His boot is as long as the infantry's, rounded behind like it, and bends at the ball where that one does: the clips set that one down."""
+    foot = lambda side: [man.bones.index(n + side) for n in ("foot", "toes_01")]
+    for p, side in zip(BOOTS, (".l", ".r")):
+        k, ids = foot(side), np.unique(f[part == p])
+        theirs = np.flatnonzero(other["w"][:, k].sum(1) > 0.6)
+        ankle, ball = other["rest"][k, :3, 3]
+        ahead = (ball - ankle) * (1, 1, 0) / np.linalg.norm((ball - ankle)[:2])
+        laid = blend(man.w[ids], carry, man.v[ids])
+        ours = man.w[ids][:, k].sum(1) > 0.6
+        long = ((other["v"][theirs] - ankle) @ ahead).max() / ((laid[ours] - ankle) @ ahead).max()
+        m = np.eye(4)
+        m[:3, :3] += (long - 1) * np.outer(ahead, ahead)
+        m[:3, 3] = ankle - m[:3, :3] @ ankle
+        carry[k] = m @ carry[k]
+        laid = blend(man.w[ids], carry, man.v[ids])
+        back = smooth((laid - ankle) @ ahead, -0.015, -0.068)     # a square heel goes into the ground at a footfall
+        man.v[ids, 2] += HEEL * back ** 1.5 * smooth(laid[:, 2], 0.050, 0.010)
+        toe = taken(laid, other["v"][theirs], other["w"][np.ix_(theirs, k)])[:, 1]
+        own = man.w[ids][:, k].sum(1)
+        man.w[np.ix_(ids, k)] = np.stack([own * (1 - toe), own * toe], 1)
+
+
 def fins(f):
     """Triangles that hang on the body by one edge alone."""
     e = np.sort(np.stack([f[:, [0, 1]], f[:, [1, 2]], f[:, [2, 0]]], 1), axis=2)
@@ -99,8 +123,9 @@ def main(archer, infantry, glb, out):
     man = SimpleNamespace(bones=[str(n) for n in a["bones"]], v=a["v"].copy(), f=f, w=a["w"].copy(), rest=b["rest"], guard=rest[0, order])
     sleeve_heads(man, f, part)
     coat_skirt(man, f, part)
-    man.w = four(man.w)
     carry = carries(a, b)
+    boots(man, f, part, carry, b)
+    man.w = four(man.w)
     poses = [m for clip in g.j["animations"] for m in clip_worlds(g, clip)[0][::STEP, order]]
     laid = blend(man.w, carry, man.v)
     np.savez(out, bones=a["bones"], weights=man.w, carry=carry, rest=b["rest"], guard_bones=man.guard, laid=laid,

@@ -1,7 +1,7 @@
 """Bake the TUNIC MASK of the land arms whose art has no exported one, for the
 3D map's realm-coloured tunics (Map3DUnitDress, scenes/map3d/materials/
 unit_realm_tint*.tres). The infantry's mask comes from its export
-(tools/units3d/infantry_arp/tunic_mask.py), the archers', the militia's and
+(tools/units3d/infantry_arp/tunic_mask.py), the archers' and
 the commander's from theirs; these Tripo atlases have no cloth material, so
 the dyed cloth is picked by an HSV window per atlas (RECIPES), median-cleaned
 and feathered so seams do not alias. A recipe's `close` closes holes of that
