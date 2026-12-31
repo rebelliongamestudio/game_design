@@ -146,7 +146,7 @@ func test_a_garrison_never_sets_out() -> void:
 	_think_after(s, HOLD_DAYS)
 	_think_after(s, HOLD_DAYS * 3)
 	assert_eq(s.force.hosts[garrison].mode, EnemyHost.MODE_HOLD)
-	assert_eq(s.force.hosts.keys().filter(func(h: String) -> bool: return EnemyGarrison.is_garrison(s, h)), [garrison])
+	assert_eq(s.force.hosts.keys().filter(func(h: String) -> bool: return EnemyHost.is_garrison(s, h)), [garrison])
 
 
 func test_the_crown_is_told_it_goes_on() -> void:

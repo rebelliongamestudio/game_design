@@ -15,7 +15,7 @@ func _field() -> Dictionary:
 	var s: GameState = f.state
 	for code: String in f.battle.att.units:
 		Regiment.edit_of(s, code).host = HOST
-	EnemyAi.raise(s, HOST, EnemyHost.from_dict({}))
+	EnemyRoll.raise(s, HOST, EnemyHost.from_dict({}))
 	f["men"] = BattleParley.champions(f.repo, s, f.battle, "def")
 	f["commander"] = BattleEnvoys.speaker(f.repo, s, f.battle, "def")
 	f["other"] = f.men[1] if f.men[0] == f.commander else f.men[0]
@@ -270,7 +270,7 @@ func test_a_struck_host_fights_the_first_round() -> void:
 		var foe := String(s.force.foes.keys()[0])
 		var host := Play.host(repo, RaidHost.ROLE_RAIDER)
 		Regiment.edit_of(s, foe).host = host
-		EnemyAi.raise(s, host, EnemyHost.from_dict({"mode": EnemyHost.MODE_ADVANCE, "target_kind": "", "target_id": "", "think_day": 0, "plunder": 0}))
+		EnemyRoll.raise(s, host, EnemyHost.from_dict({"mode": EnemyHost.MODE_ADVANCE, "target_kind": "", "target_id": "", "think_day": 0, "plunder": 0}))
 		var engine := TickEngine.new(repo)
 		var told: Array = []
 		var asked := false

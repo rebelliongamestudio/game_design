@@ -17,7 +17,7 @@ func _field(role: String) -> Dictionary:
 	var own := String(Play.land_regiments(repo, 400)[0])
 	var host := Play.host(repo, role)
 	Regiment.edit_of(s, foe).host = host
-	EnemyAi.raise(s, host, EnemyHost.from_dict({"mode": EnemyHost.MODE_ADVANCE, "target_kind": "", "target_id": "", "think_day": 0, "plunder": 0}))
+	EnemyRoll.raise(s, host, EnemyHost.from_dict({"mode": EnemyHost.MODE_ADVANCE, "target_kind": "", "target_id": "", "think_day": 0, "plunder": 0}))
 	repo.balance["envoys_price_permille"] = 0   # whatever its target yields, it asks the least
 	repo.balance["envoys_price_min"] = PRICE
 	s.realm.treasury = 1000.0
@@ -167,7 +167,7 @@ func test_the_guard_of_a_camp_keeps_a_truce_where_it_stands() -> void:
 	_mind(f, "truce", true)
 	var guard := EnemyGarrison._key_of(f.host, EnemyGarrison._CAMP)
 	EnemyHost.row_of(f.repo, f.state, f.host).start_px = MapCoords.metres_to_pack(f.repo, f.state.force.foes[f.foe].at())
-	EnemyAi.raise(f.state, guard, EnemyHost.make(EnemyHost.MODE_ASSEMBLE, "", "", f.state.absolute_day(), f.host))
+	EnemyRoll.raise(f.state, guard, EnemyHost.make(EnemyHost.MODE_ASSEMBLE, "", "", f.state.absolute_day(), f.host))
 	Regiment.edit_of(f.state, f.foe).host = guard
 	assert_eq(_answer(f, "accept").reply.talk.agreed, "truce")
 	assert_true(f.state.battle.battles.is_empty())

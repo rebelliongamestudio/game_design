@@ -27,7 +27,7 @@ func _init() -> void:
 				seed_value = int(args[i + 1])
 	var repo := DataRepository.load_all("res://data")
 	if repo == null:
-		push_error("council_advice: %s" % DataRepository.last_error)
+		push_error("council_advice: %s" % DataCsv.last_error)
 		quit(1)
 		return
 	print("policy,month,treasury,grain,unrest,content,church,army,legitimacy,concerns,orders")

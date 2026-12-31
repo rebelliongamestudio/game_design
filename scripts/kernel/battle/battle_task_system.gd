@@ -81,7 +81,7 @@ static func _combat_action(repo: DataRepository, state: GameState, battle: Battl
 		result.reason = Msg.make("battle.reason.task_barred")
 		return result
 	if request.source == "player" and (Units.is_foe(state, unit) \
-			or ArmySystem.realm_of(repo, unit, state) != repo.resolve_realm("player_realm")):
+			or Units.realm_of(repo, unit, state) != repo.resolve_realm("player_realm")):
 		result.reason = Msg.make("battle.reason.task_not_ours")
 		return result
 	if target != "" and (Battle.side_of(battle, target) != ("def" if side == "att" else "att") \
@@ -230,7 +230,7 @@ static func __refusal(repo: DataRepository, state: GameState, request: UnitTask.
 		return Msg.make("order.refused.unit_task_unit_cannot_fight")
 	if request.task == "cancel":
 		if request.source != "player" or not state.force.regiments.has(unit) or Units.is_foe(state, unit) \
-				or ArmySystem.realm_of(repo, unit, state) != repo.resolve_realm("player_realm"):
+				or Units.realm_of(repo, unit, state) != repo.resolve_realm("player_realm"):
 			return Msg.make("order.refused.unit_task_cancel_not_crown")
 		if request.formation != "" or request.target_unit != "" or request.issuer != "" \
 				or request.max_route_m != 0 or request.region != "":
@@ -257,7 +257,7 @@ static func __refusal(repo: DataRepository, state: GameState, request: UnitTask.
 	var source := request.source
 	if source == "player":
 		if not state.force.regiments.has(unit) or Units.is_foe(state, unit) \
-				or ArmySystem.realm_of(repo, unit, state) != repo.resolve_realm("player_realm"):
+				or Units.realm_of(repo, unit, state) != repo.resolve_realm("player_realm"):
 			return Msg.make("order.refused.unit_task_not_crowns_unit")
 	elif source == "general":
 		var issuer := request.issuer
@@ -501,7 +501,7 @@ static func track_day(repo: DataRepository, state: GameState) -> void:
 	codes.sort()
 	for unit: String in codes:
 		if not __tracks(repo, _current(state, unit)) or not state.force.regiments.has(unit) or Units.is_foe(state, unit) \
-				or ArmySystem.realm_of(repo, unit, state) != repo.resolve_realm("player_realm") \
+				or Units.realm_of(repo, unit, state) != repo.resolve_realm("player_realm") \
 				or Battle.of(state, unit) != null:
 			continue
 		_note_interception(repo, state, null, unit)

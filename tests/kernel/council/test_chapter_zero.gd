@@ -1090,7 +1090,7 @@ func __take(s: GameState, lost: Array[MenMove.OfCohort]) -> PrisonerSystem.Captu
 	SuiteData.let_go_of(data, s, OLD_MAN)   # as in a reign from before the story kept its people (StoryPeople)
 	var raiders := data.resolve_realm("raider_realm")
 	var foe: String = s.force.army_roster.keys().filter(func(c: String) -> bool:
-		return ArmySystem.realm_of(data, c, s) == raiders and MilitaryRoster.fit(s, c) > 100)[0]
+		return Units.realm_of(data, c, s) == raiders and MilitaryRoster.fit(s, c) > 100)[0]
 	s.force.put_foe(foe, ArmySystem.starting_state(data, s.force.army_roster[foe], s))
 	return BattleCaptives._take(data, s, PrisonerSystem.Capture.new("taken", 900001, {foe: 1}, lost, "taken"))
 

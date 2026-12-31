@@ -166,7 +166,7 @@ func save_into(saved: Dictionary) -> void:
 		if get(field) == null:
 			saved[field] = {}
 	saved["arcs"] = save_table(arcs)
-	saved["caught"] = GameState.encode_values(CaughtSkim._save(caught))
+	saved["caught"] = SavedValues.encode_values(CaughtSkim._save(caught))
 
 
 func load_from(saved: Dictionary) -> void:
@@ -174,5 +174,5 @@ func load_from(saved: Dictionary) -> void:
 	own.erase("arcs")
 	own.erase("caught")
 	super(own)
-	load_table(GameState.whole(saved.get("arcs", {})), arcs)
-	CaughtSkim._load_saved(GameState.decode_values(saved.get("caught", {})), caught)
+	load_table(SavedValues.whole(saved.get("arcs", {})), arcs)
+	CaughtSkim._load_saved(SavedValues.decode_values(saved.get("caught", {})), caught)

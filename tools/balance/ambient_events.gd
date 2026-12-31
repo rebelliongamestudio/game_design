@@ -20,7 +20,7 @@ const AmbientRun := preload("res://tools/balance/ambient_run.gd")
 func _init() -> void:
 	var repo := DataRepository.load_all("res://data")
 	if repo == null:
-		push_error("ambient_events: %s" % DataRepository.last_error)
+		push_error("ambient_events: %s" % DataCsv.last_error)
 		quit(1)
 		return
 	var player := AmbientRun.new(repo)

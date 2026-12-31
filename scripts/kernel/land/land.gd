@@ -772,7 +772,7 @@ func __of_the_manors() -> Dictionary[String, Dictionary]:
 func save_into(saved: Dictionary) -> void:
 	var said := tables()
 	for key in KEYS:
-		saved[key] = GameState.encode_values(said[key].duplicate(true)) if key in ENCODED else said[key].duplicate(true)
+		saved[key] = SavedValues.encode_values(said[key].duplicate(true)) if key in ENCODED else said[key].duplicate(true)
 	for key in LISTS:
 		saved[key] = (saved[key] as Dictionary).values()
 
@@ -782,11 +782,11 @@ func load_from(saved: Dictionary) -> void:
 	for key in KEYS:
 		if key in LISTS:
 			waiting[key] = {}
-			for row: Dictionary in GameState.decode_values(saved.get(key, [])):
+			for row: Dictionary in SavedValues.decode_values(saved.get(key, [])):
 				waiting[key][row["town"]] = row
 			continue
 		var said: Dictionary = saved.get(key, {})
-		waiting[key] = GameState.decode_values(said) if key in ENCODED else GameState.whole(said)
+		waiting[key] = SavedValues.decode_values(said) if key in ENCODED else SavedValues.whole(said)
 	touch()
 	for key in REVISIONS:
 		set(key, revision)

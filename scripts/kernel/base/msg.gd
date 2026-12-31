@@ -54,6 +54,11 @@ static func short_list(names: Array) -> Variant:
 	return list(names)
 
 
+## A change as "+10", "−6", or a plain "0".
+static func signed(n: int) -> Variant:
+	return make("card.signed", {"figure_signed": n}) if n != 0 else "0"
+
+
 ## Whether `v` is a message ({key, params}).
 static func is_message(v: Variant) -> bool:
 	return v is Dictionary and (v as Dictionary).has("key") and (v as Dictionary).has("params")

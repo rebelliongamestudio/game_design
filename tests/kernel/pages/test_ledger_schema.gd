@@ -7,7 +7,7 @@ var data: DataRepository
 
 func before_each() -> void:
 	data = SuiteData.repo()
-	assert_not_null(data, DataRepository.last_error)
+	assert_not_null(data, DataCsv.last_error)
 
 func _has(errors: Array[String], fragment: String) -> bool:
 	for e in errors:

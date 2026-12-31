@@ -416,7 +416,7 @@ static func _settle_defeated_holders(repo: DataRepository, state: GameState, bat
 		var codes: Array = battle.side(side).codes()
 		codes.sort()
 		for code: String in codes:
-			if MilitaryRoster.fit(state, code) > 0 or PrisonerSystem.held_counts(state, code).total() == 0:
+			if MilitaryRoster.fit(state, code) > 0 or PrisonerBatch.held_counts(state, code).total() == 0:
 				continue
 			var other := "def" if side == "att" else "att"
 			var receivers: Array = battle.side(other).units.filter(func(member: String) -> bool: return MilitaryRoster.fit(state, member) > 0)

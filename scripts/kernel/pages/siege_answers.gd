@@ -13,7 +13,7 @@ func is_ours(town: String) -> bool:
 ## The unit whose commander leads the siege of `town`; "" for no siege.
 func commander_of(town: String) -> String:
 	var state := _state()
-	return SiegeOrders.commander(_repo, state, town) if state != null else ""
+	return SiegeGround.commander(_repo, state, town) if state != null else ""
 
 
 ## The town whose siege the king can command from the card of `kind` and `code`; "" for any other card.

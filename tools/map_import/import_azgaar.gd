@@ -78,12 +78,12 @@ const RoutesAshore = preload("res://tools/map_import/routes_ashore.gd")
 ## export's unit shape: {"defs": [...]}, or {"error": ...} when the table is missing or malformed,
 ## so a re-import fails rather than silently dropping an arm.
 static func game_arm_defs(data: String) -> Dictionary:
-	DataRepository.last_error = ""
+	DataCsv.last_error = ""
 	var path := DataCsv.table_path(data, "game_arms")
 	var rows := DataCsv.parse_csv(path,
 			["unit_code", "label", "type", "rural_rate", "urban_rate", "crew", "power", "separate"])
-	if DataRepository.last_error != "" or rows.is_empty():
-		return {"error": "cannot read the game's own arms at %s: %s" % [path, DataRepository.last_error]}
+	if DataCsv.last_error != "" or rows.is_empty():
+		return {"error": "cannot read the game's own arms at %s: %s" % [path, DataCsv.last_error]}
 	var defs: Array = []
 	for row: Dictionary in rows:
 		defs.append({"name": String(row["unit_code"]), "label": String(row["label"]), "type": String(row["type"]),

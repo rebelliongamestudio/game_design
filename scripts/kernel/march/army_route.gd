@@ -233,8 +233,7 @@ static func set_march_m(repo: DataRepository, state: GameState, code: String, de
 	entry.unset("facing_deg")   # a column on the march faces its road
 	for k: String in ["halted_by", "halt_day", "halt_aim_m", "road_blocked_by", "waited", "wait_on"]:
 		entry.march.unset(k)          # a new march is no halt before anyone
-	ArmyAttack.let_be(entry)   # nor after anyone: ArmyAttack and the courier name the foe anew
-	CampBurning.call_off(entry)   # nor on any other errand
+	entry.end_errand()   # nor after anyone, nor to a camp: whoever sends it on one names the foe or the host anew
 	clear_route(entry)
 	var here := entry.at()
 	var route := route_m_of(repo, here, waypoints, dest, is_naval(repo, state, code))
@@ -328,26 +327,10 @@ static func route_m_of(repo: DataRepository, from: Vector2i, waypoints: Array, t
 	var legs := MarchRoute.legs(ctrl, int(repo.bal("army_route_sample_m")))
 	for i in legs.size():
 		var leg: Array = legs[i]
-		if grid != null and not _leg_clear(grid, ctrl[i], leg):
+		if grid != null and not grid._leg_clear(ctrl[i], leg):
 			leg = grid.road(ctrl[i], ctrl[i + 1])
 		out.append_array(leg)
 	return out
-
-
-## True when a leg's samples, from `start`, cross no closed cell of `grid`
-## but its two ends', and no water (MarchPath._walkable).
-static func _leg_clear(grid: MarchPath, start: Vector2i, leg: Array) -> bool:
-	if grid == null:
-		return true
-	if leg.is_empty():
-		return false
-	var ends := [grid.cell_of(start), grid.cell_of(leg[leg.size() - 1])]
-	var prev := start
-	for p: Vector2i in leg:
-		if not grid._walkable(prev, p, ends):
-			return false
-		prev = p
-	return true
 
 
 ## The road a march from `from` through `waypoints` to `to` (all pack px) would
@@ -418,8 +401,7 @@ static func set_garrison(repo: DataRepository, state: GameState, code: String) -
 	var marching := entry.order == ArmySystem.ORDER_MARCH
 	stand(entry)
 	drop_departure(entry)
-	ArmyAttack.let_be(entry)
-	CampBurning.call_off(entry)
+	entry.end_errand()
 	drop_hold(entry)
 	clear_route(entry)
 	if marching and Battle.of(state, code) == null:

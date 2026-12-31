@@ -34,7 +34,7 @@ func _run() -> void:
 		_save(img, name)
 	var repo := DataRepository.load_all("res://data")
 	if repo == null:
-		push_error("make_previews: data failed to load: " + DataRepository.last_error)
+		push_error("make_previews: data failed to load: " + DataCsv.last_error)
 		quit(1)
 		return
 	# the deck's own seed (scenes/map3d/map3d_world.tscn's Clouds)

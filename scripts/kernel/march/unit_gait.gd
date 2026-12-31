@@ -76,7 +76,7 @@ static func _refresh(repo: DataRepository, state: GameState, code: String, entry
 ## A received march into a known town contested by a current filed observation.
 ## Read the observation only: hidden enemy movement or losses cannot decide gait.
 static func _key_point(repo: DataRepository, state: GameState, code: String, entry: Regiment) -> String:
-	if state.force.foes.has(code) or ArmySystem.realm_of(repo, code, state) != repo.resolve_realm("player_realm"):
+	if state.force.foes.has(code) or Units.realm_of(repo, code, state) != repo.resolve_realm("player_realm"):
 		return ""
 	var dest := Vector2i(entry.dest_x_m, entry.dest_y_m)
 	var town := ArmyTerrain.town_at(repo, MapCoords.metres_to_pack(repo, dest))

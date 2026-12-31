@@ -114,7 +114,7 @@ static func _at_refuge(repo: DataRepository, state: GameState, code: String) -> 
 	if before != "":
 		var ahead := Units.record(state, before)
 		return (Units.is_foe(state, before) == Units.is_foe(state, code) \
-				or ArmySystem.realm_of(repo, before, state) == ArmySystem.realm_of(repo, code, state)) \
+				or Units.realm_of(repo, before, state) == Units.realm_of(repo, code, state)) \
 			and (ahead == null or (ahead.order != ArmySystem.ORDER_MARCH and not ahead.tie.battle_retreat))
 	return entry.x_m == entry.dest_x_m and entry.y_m == entry.dest_y_m
 

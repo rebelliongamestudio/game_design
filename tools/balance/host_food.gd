@@ -39,7 +39,7 @@ func _process(_delta: float) -> bool:
 func _initialize() -> void:
 	var repo := DataRepository.load_all("res://data")
 	if repo == null:
-		printerr("host_food: ", DataRepository.last_error)
+		printerr("host_food: ", DataCsv.last_error)
 		return
 	var state := CampaignFactory.new_campaign(repo, int(__arg("--seed", SEED)))
 	if state == null:

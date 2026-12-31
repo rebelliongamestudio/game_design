@@ -73,9 +73,9 @@ func _enter_tree() -> void:
 ## The tables did not load (a build without its files, a damaged install): nothing of the game
 ## can be right without them. Says why in a window of the system's and ends the game.
 func __stop_without_data() -> void:
-	push_error("the game's data did not load: " + DataRepository.last_error)
+	push_error("the game's data did not load: " + DataCsv.last_error)
 	process_mode = Node.PROCESS_MODE_DISABLED
-	OS.alert(Words.say(null, "ui.launch.no_data", {"why": DataRepository.last_error}),
+	OS.alert(Words.say(null, "ui.launch.no_data", {"why": DataCsv.last_error}),
 		String(ProjectSettings.get_setting("application/config/name")))
 	get_tree().quit(1)
 

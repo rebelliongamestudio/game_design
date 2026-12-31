@@ -206,7 +206,7 @@ func test_the_card_of_a_host_says_what_is_known_of_its_food() -> void:
 	assert_eq(card.fact("foe_judgement").text, Msg.make("card.foe_food.judge_starving_cut"))
 	assert_not_null(card.fact("foe_doing"))
 	var garrison := EnemyGarrison._key_of(main, town)
-	EnemyAi.raise(s, garrison, EnemyHost.make(EnemyHost.MODE_HOLD, EnemyHost.KIND_TOWN, town, s.absolute_day(), main))
+	EnemyRoll.raise(s, garrison, EnemyHost.make(EnemyHost.MODE_HOLD, EnemyHost.KIND_TOWN, town, s.absolute_day(), main))
 	Regiment.edit_of(s, column).host = garrison
 	assert_null(MapRegiments.army_card(repo, column, s).fact("foe_food"), "of a garrison it left nothing is told")
 

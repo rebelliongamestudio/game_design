@@ -43,8 +43,8 @@ func test_capture_is_atomic_and_replays_before_source_validation() -> void:
 	assert_eq(s.force.military_cohorts.source_cohort.fit, 0)
 	assert_eq(s.force.military_cohorts.source_cohort.wounded, 0)
 	assert_eq(s.force.military_cohorts.source_cohort.captured_current, 10)
-	assert_eq(Prisoners.held_counts(s, "u_a").total() + Prisoners.held_counts(s, "u_b").total(), 10)
-	assert_eq(Prisoners.held_counts(s, "u_a").wounded + Prisoners.held_counts(s, "u_b").wounded, 2)
+	assert_eq(PrisonerBatch.held_counts(s, "u_a").total() + PrisonerBatch.held_counts(s, "u_b").total(), 10)
+	assert_eq(PrisonerBatch.held_counts(s, "u_a").wounded + PrisonerBatch.held_counts(s, "u_b").wounded, 2)
 	before = s.to_dict()
 	var again := BattleCaptives._take(f.repo, s, request)
 	assert_eq([again.is_ok(), again.batch_ids, again.men], [true, result.batch_ids, result.men])
@@ -77,7 +77,7 @@ func test_named_captives_reserve_places_and_king_is_rejected() -> void:
 	person.category = "noble"
 	var result := BattleCaptives._take(f.repo, s, request)
 	assert_true(result.is_ok(), str(result.error))
-	assert_eq(Prisoners.held_counts(s, "u_b").nobles, 1)
+	assert_eq(PrisonerBatch.held_counts(s, "u_b").nobles, 1)
 	assert_eq(s.force.military_rosters.source.commander_id, "")
 	for batch: PrisonerBatch in s.force.prisoner_batches:
 		if "officer" in batch.named_ids:
@@ -106,8 +106,8 @@ func test_holder_defeat_transfers_or_releases_and_requires_live_controllers() ->
 	assert_true(Prisoners.holder_defeated(f.repo, s, "u_a", ["other"], "defeat_one").is_ok())
 	assert_eq([Prisoners.given_up(s, "u_a").count, Prisoners.given_up(s, "u_a").to], [10, "other"])
 	assert_eq(s.force.prisoner_events["defeat_one"].handover.transferred, 10)
-	assert_eq(Prisoners.held_counts(s, "u_a").total(), 0)
-	assert_eq(Prisoners.held_counts(s, "other").total(), 10)
+	assert_eq(PrisonerBatch.held_counts(s, "u_a").total(), 0)
+	assert_eq(PrisonerBatch.held_counts(s, "other").total(), 10)
 	before = s.to_dict()
 	assert_true(Prisoners.holder_defeated(f.repo, s, "u_a", ["other"], "defeat_one").is_ok())
 	assert_false(Prisoners.holder_defeated(f.repo, s, "u_a", ["rescue"], "defeat_one").is_ok(), "the id stands for another defeat")
@@ -117,7 +117,7 @@ func test_holder_defeat_transfers_or_releases_and_requires_live_controllers() ->
 	assert_eq(s.force.military_cohorts.source_cohort.released, 10)
 	assert_eq(s.force.military_cohorts.source_cohort.captured_current, 0)
 	assert_eq(MilitaryRoster.living(s, "source"), 0)
-	assert_eq(Prisoners.held_counts(s, "rescue").total(), 0)
+	assert_eq(PrisonerBatch.held_counts(s, "rescue").total(), 0)
 	before = s.to_dict()
 	assert_true(Prisoners.holder_defeated(f.repo, s, "other", ["rescue"], "defeat_two").is_ok())
 	assert_true(Prisoners.holder_defeated(f.repo, s, "other", [], "no_prisoners").is_ok())
@@ -184,7 +184,7 @@ func test_invalid_capture_shapes_are_atomic_and_null_preview_is_empty() -> void:
 			var before: Dictionary = f.state.to_dict()
 			assert_false(BattleCaptives._take(f.repo, f.state, request).is_ok(), part)
 			assert_eq(f.state.to_dict(), before)
-	assert_eq(Prisoners.held_counts(null, "u_a").total(), 0)
+	assert_eq(PrisonerBatch.held_counts(null, "u_a").total(), 0)
 
 func test_no_surviving_controller_explicitly_releases_civilians_once() -> void:
 	var f := _fixture()

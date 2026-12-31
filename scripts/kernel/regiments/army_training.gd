@@ -96,14 +96,6 @@ static func slacken(repo: DataRepository, state: GameState, codes: Array[String]
 	return out if __points(state, codes) < before else null
 
 
-## The men of `code` learn `points` by what they came through; what they gained, for nobody knows more than 100.
-static func learn(state: GameState, code: String, points: int) -> int:
-	var entry := Regiment.edit_of(state, code)
-	var before := entry.training
-	entry.training = clampi(before + points, 0, 100)
-	return entry.training - before
-
-
 ## The training of `code` is `to` from now on (DEV MODE).
 static func set_to(state: GameState, code: String, to: int) -> void:
 	Regiment.edit_of(state, code).training = to

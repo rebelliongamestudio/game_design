@@ -105,7 +105,7 @@ func test_the_room_opens_on_the_chosen_army_and_on_a_siege() -> void:
 	assert_true(screen.visible)
 	assert_true(screen.view().sheet_rect().has_point(data.burgs[siege.town].at), "the town's own sheet")
 	var folio := screen.get_node("%Folio") as WarFolioPanel
-	assert_eq(folio.code(), SiegeOrders.commander(data, session.kernel.state, siege.town))
+	assert_eq(folio.code(), SiegeGround.commander(data, session.kernel.state, siege.town))
 	assert_true((folio.get_node("%SiegeOrders") as Control).visible)
 	var there: Array[Vector2] = [data.burgs[siege.town].at]
 	var series := WarSheets.series(data)

@@ -26,7 +26,7 @@ func refusal(_fee: float) -> Dictionary:
 	var why := siege_refusal(town)
 	if not Msg.is_ok(why):
 		return why
-	var lead := SiegeOrders.commander(data, state, town)
+	var lead := SiegeGround.commander(data, state, town)
 	var ride := OrderCost.gold_of(data, request.action_code) + float(ActionValidators.fee_for(data, state, lead))
 	if Purses.available_gold(state) < ride:
 		return Purses.too_dear(state, ride, Msg.make("order.refused.courier_fee", {"regiment": lead}))
@@ -35,4 +35,4 @@ func refusal(_fee: float) -> Dictionary:
 
 func carry_out() -> void:
 	var town := String(params["town"])
-	send(data, state, effects, SiegeOrders.commander(data, state, town), carried(town), said(town))
+	send(data, state, effects, SiegeGround.commander(data, state, town), carried(town), said(town))

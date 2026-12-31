@@ -143,7 +143,7 @@ static func __may_give(repo: DataRepository, state: GameState, id: String) -> bo
 	var rec := Siege.by_id(state, id)
 	var rule := repo.battle_events[EVENT]
 	if rec.mine <= 0 or not wanted(repo, state, rec) or rec.has_agreed() or percent(repo, state, rec) < rule.threshold \
-			or SiegeTactics.men_for(repo, state, id, SiegeTactics.MINE) <= 0 or SiegeOrders.commander(repo, state, rec.town) == "":
+			or SiegeTactics.men_for(repo, state, id, SiegeTactics.MINE) <= 0 or SiegeGround.commander(repo, state, rec.town) == "":
 		return false
 	return rec.tunnel == null or rec.tunnel.checked < state.absolute_day() \
 		and (rec.tunnel.day < 0 or state.absolute_day() - rec.tunnel.day >= rule.cooldown_days)
@@ -197,7 +197,7 @@ static func __unpaid(repo: DataRepository, state: GameState, rec: Siege, row: Ba
 
 ## What the besiegers' commander would do about the mine of record `id`.
 static func commander_choice(repo: DataRepository, state: GameState, id: String) -> String:
-	var lead := SiegeOrders.commander(repo, state, Siege.by_id(state, id).town)
+	var lead := SiegeGround.commander(repo, state, Siege.by_id(state, id).town)
 	var character: Character = state.people.characters.get(UnitRoster.commander_of(state, lead)) as Character
 	var morale := Units.record(state, lead).morale
 	var best: BattleChoice = null
@@ -276,7 +276,7 @@ static func __give_up(rec: Siege) -> void:
 ## The mine of record `id` falls in on the men in it, of the commander's own unit; how many it killed.
 static func __bury(repo: DataRepository, state: GameState, id: String) -> int:
 	var town: String = Siege.by_id(state, id).town
-	var lead := SiegeOrders.commander(repo, state, town)
+	var lead := SiegeGround.commander(repo, state, town)
 	var dead := mini(int(repo.bal("siege_mine_collapse_dead")), mini(ArmySystem.fit_count(repo, state, lead),
 		diggers(repo, SiegeTactics.men_for(repo, state, id, SiegeTactics.MINE))))
 	var moves: Array[MenMove.OfUnit] = [MenMove.OfUnit.new(lead, "fit", "dead", dead)]

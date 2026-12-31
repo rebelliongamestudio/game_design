@@ -93,7 +93,7 @@ static func all() -> LookTables:
 		var made := LookTables.new()
 		var whole := made.__read()
 		var read := DataCsv.load_balance("res://data", DataCsv.balance_folders("res://data", true))
-		assert(whole and not read.is_empty(), DataRepository.last_error)
+		assert(whole and not read.is_empty(), DataCsv.last_error)
 		numbers = Dictionary(read, TYPE_STRING, &"", null, TYPE_FLOAT, &"", null)
 		__all = made
 	return __all

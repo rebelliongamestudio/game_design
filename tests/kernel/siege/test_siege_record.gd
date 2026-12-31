@@ -125,5 +125,5 @@ func test_round_trip() -> void:
 	var back := SuiteData.reloaded(s)
 	assert_eq(back.to_dict()["sieges"], s.to_dict()["sieges"])
 	assert_eq(back.siege.siege_next_id, s.siege.siege_next_id)
-	assert_eq(typeof(GameState.decode_values(back.to_dict()["sieges"])["s1"]["days"]), TYPE_INT)
+	assert_eq(typeof(SavedValues.decode_values(back.to_dict()["sieges"])["s1"]["days"]), TYPE_INT)
 	assert_eq(SaveLoad.state_hash(back), SaveLoad.state_hash(s))

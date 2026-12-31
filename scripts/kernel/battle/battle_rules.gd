@@ -71,7 +71,7 @@ static func legal_actions(repo: DataRepository, state: GameState, battle_id: int
 			actions.erase("charge")
 			actions.erase("pursue")
 	for code: String in members:
-		if DevelopmentSystem.flag(repo, state, ArmySystem.realm_of(repo, code, state), "honour_bound"):
+		if DevelopmentSystem.flag(repo, state, Units.realm_of(repo, code, state), "honour_bound"):
 			actions.erase("red_flag")
 	var today := state.absolute_day()
 	if Battle.binds(battle, "surrender", "accept", today, members, target):

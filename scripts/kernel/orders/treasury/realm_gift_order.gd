@@ -10,7 +10,7 @@ func refusal(_fee: float) -> Dictionary:
 	if not state.realm.realms.has(kingdom):
 		return Msg.make("order.refused.no_such_realm", {"kingdom": kingdom})
 	var have := Purses.available_gold(state)
-	if not GameState.is_whole_count(gold) or int(gold) <= 0 or int(gold) > have:
+	if not SavedValues.is_whole_count(gold) or int(gold) <= 0 or int(gold) > have:
 		return Msg.make("order.refused.bad_gold", {"gold": maxi(have, 0)})
 	return Msg.ok()
 

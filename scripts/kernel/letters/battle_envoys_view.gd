@@ -61,8 +61,8 @@ static func meeting(repo: DataRepository, state: GameState, battle: Battle) -> B
 	show.key = pending.token
 	show.crown_code = rides_from(state, battle, crown)
 	show.enemy_code = rides_from(state, battle, BattleParley.other_side(crown))
-	show.crown_realm = ArmySystem.realm_of(repo, show.crown_code, state)
-	show.enemy_realm = ArmySystem.realm_of(repo, show.enemy_code, state)
+	show.crown_realm = Units.realm_of(repo, show.crown_code, state)
+	show.enemy_realm = Units.realm_of(repo, show.enemy_code, state)
 	return show
 
 

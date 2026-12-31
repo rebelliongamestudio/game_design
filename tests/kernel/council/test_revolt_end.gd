@@ -267,12 +267,12 @@ func test_prisoners_of_each_other_go_free() -> void:
 	__take(our_one, theirs_one)
 	__take(theirs_one, our_one)
 	assert_eq(StateRules.broken(repo, s, false), [] as Array[String])
-	assert_true(PrisonerSystem.held_counts(s, our_one).commoners > 0 and PrisonerSystem.held_counts(s, theirs_one).commoners > 0)
+	assert_true(PrisonerBatch.held_counts(s, our_one).commoners > 0 and PrisonerBatch.held_counts(s, theirs_one).commoners > 0)
 	Revolts._end(repo, s, Revolt.WON, "a test")
 	Revolts.step_day(repo, s)
 	assert_true(s.force.regiments.has(theirs_one))
 	for code: String in [our_one, theirs_one]:
-		assert_eq(PrisonerSystem.held_counts(s, code).commoners, 0, code)
+		assert_eq(PrisonerBatch.held_counts(s, code).commoners, 0, code)
 	assert_eq(StateRules.broken(repo, s, false), [] as Array[String])
 
 

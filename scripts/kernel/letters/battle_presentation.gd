@@ -49,7 +49,7 @@ static func __field(repo: DataRepository, state: GameState, battle: Battle, real
 	var side := ""
 	for candidate: String in Battle.SIDES:
 		for code: String in battle.side(candidate).units:
-			if not state.force.regiments.has(code) or ArmySystem.realm_of(repo, code, state) != realm:
+			if not state.force.regiments.has(code) or Units.realm_of(repo, code, state) != realm:
 				continue
 			side = candidate
 			var unit := BattleView.Troops.new()
@@ -424,7 +424,7 @@ static func order_options(repo: DataRepository, state: GameState, battle: Battle
 ## Opponents are named only (seen in contact); their strength stays with intel.
 static func task_view(repo: DataRepository, state: GameState, code: String) -> TaskView:
 	if state == null or not state.force.regiments.has(code) or Units.is_foe(state, code) \
-			or ArmySystem.realm_of(repo, code, state) != repo.resolve_realm("player_realm"):
+			or Units.realm_of(repo, code, state) != repo.resolve_realm("player_realm"):
 		return null
 	for battle: Battle in Battle.all(state):
 		var side := Battle.side_of(battle, code)
@@ -544,7 +544,7 @@ static func map_snapshot(repo: DataRepository, state: GameState, realm: String) 
 		for side: String in Battle.SIDES:
 			var own: Array[String] = []
 			for code: String in battle.side(side).units:
-				if state.force.regiments.has(code) and ArmySystem.realm_of(repo, code, state) == realm:
+				if state.force.regiments.has(code) and Units.realm_of(repo, code, state) == realm:
 					own.append(code)
 			if own.is_empty(): continue
 			out.fields.append(__site(repo, state, battle, seen))
@@ -580,7 +580,7 @@ static func is_fighting(repo: DataRepository, state: GameState, realm: String) -
 			continue
 		for side: String in Battle.SIDES:
 			for code: String in battle.side(side).units:
-				if state.force.regiments.has(code) and ArmySystem.realm_of(repo, code, state) == realm:
+				if state.force.regiments.has(code) and Units.realm_of(repo, code, state) == realm:
 					return true
 	return false
 
@@ -664,7 +664,7 @@ static func custody_observations(repo: DataRepository, state: GameState, realm: 
 	batches.sort_custom(func(a: PrisonerBatch, b: PrisonerBatch) -> bool: return a.id < b.id)
 	for batch in batches:
 		var holder := batch.holder_code
-		var holder_realm := ArmySystem.realm_of(repo, holder, state) if holder != "" else ""
+		var holder_realm := Units.realm_of(repo, holder, state) if holder != "" else ""
 		var told_of := batch as BattleRecord.Custody
 		if holder_realm != realm and batch.origin_realm != realm and not (told_of != null and realm in told_of.previous_holder_realms):
 			continue

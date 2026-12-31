@@ -214,7 +214,7 @@ static func tribute_buys(repo: DataRepository, state: GameState, kingdom: String
 		elif today >= row.camp_day:
 			continue
 		var units := ArmySystem.host_units(repo, state, row)
-		if units.is_empty() or ArmySystem.realm_of(repo, String(units[0]), state) != kingdom:
+		if units.is_empty() or Units.realm_of(repo, String(units[0]), state) != kingdom:
 			continue
 		any = true
 		if keeps_home(repo, state, code) == "road_closed":
@@ -247,7 +247,7 @@ static func __months_needed(repo: DataRepository, state: GameState, kingdom: Str
 ## The kingdom a host's columns serve, "" for a host with none.
 static func __realm_of_host(repo: DataRepository, state: GameState, host_code: String) -> String:
 	var codes := EnemyHost.regiments_of(state, host_code)
-	return "" if codes.is_empty() else ArmySystem.realm_of(repo, String(codes[0]), state)
+	return "" if codes.is_empty() else Units.realm_of(repo, String(codes[0]), state)
 
 ## A plot (§7): a Rival or Enemy realm whose treasury holds more than
 ## plot_spare_months of its month_income pays plot_permille of the excess,
@@ -330,7 +330,7 @@ static func __at_arms(repo: DataRepository, state: GameState, kingdom: String, t
 ## of the player's realm.
 static func __host_in_realm(repo: DataRepository, state: GameState, kingdom: String) -> bool:
 	for code: String in state.force.foes:
-		if ArmySystem.realm_of(repo, code, state) != kingdom or ArmySystem.living_count(repo, state, code) <= 0:
+		if Units.realm_of(repo, code, state) != kingdom or ArmySystem.living_count(repo, state, code) <= 0:
 			continue
 		var province := Units.province_of_code(repo, state, code)
 		if province != "" and MapOwnership.province_is_players(repo, state, province):

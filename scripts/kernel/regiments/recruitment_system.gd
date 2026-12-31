@@ -335,7 +335,7 @@ static func __progress_refusal(repo: DataRepository, state: GameState, project: 
 	if not request.is_new():
 		for code in project.units():
 			if not state.force.army_roster.has(code) or not state.force.regiments.has(code) \
-					or ArmySystem.realm_of(repo, code, state) != realm:
+					or Units.realm_of(repo, code, state) != realm:
 				return Msg.make("order.refused.recruit_unit_gone")
 			var elsewhere := __place_refusal(repo, state, code, town)
 			if not Msg.is_ok(elsewhere):
@@ -371,7 +371,7 @@ static func __lost(repo: DataRepository, state: GameState, project: RecruitmentP
 		return Msg.ok()
 	for code in project.units():
 		if not state.force.army_roster.has(code) or not state.force.regiments.has(code) \
-				or ArmySystem.realm_of(repo, code, state) != repo.resolve_realm("player_realm"):
+				or Units.realm_of(repo, code, state) != repo.resolve_realm("player_realm"):
 			return Msg.make("order.refused.recruit_unit_gone")
 		if (state.force.regiments[code] as Regiment).tie.captured:
 			return Msg.make("order.refused.regiment_surrendered")

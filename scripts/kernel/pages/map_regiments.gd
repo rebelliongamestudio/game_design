@@ -194,7 +194,7 @@ static func __say_house(card: FactCard.Army, repo: DataRepository, state: GameSt
 	var code := card.code
 	if state == null or not state.force.regiments.has(code) or Units.is_foe(state, code) \
 			or Units.is_naval(repo, code, state) \
-			or ArmySystem.realm_of(repo, code, state) != repo.resolve_realm("player_realm"):
+			or Units.realm_of(repo, code, state) != repo.resolve_realm("player_realm"):
 		return
 	if ServiceTerms.of(repo, state, code).is_for_hire():
 		__say_for_hire(card, repo, state)

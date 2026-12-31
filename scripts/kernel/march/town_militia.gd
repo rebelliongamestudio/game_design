@@ -68,7 +68,7 @@ static func wake(repo: DataRepository, state: GameState, town: String, defender:
 	for c: String in _standing_at(repo, state, town, defender):
 		rouse(repo, state, c, town)
 	var codes := state.force.foes.keys().filter(func(c: String) -> bool:
-		return at_post(repo, state, c, town) and ArmySystem.realm_of(repo, c, state) == defender)
+		return at_post(repo, state, c, town) and Units.realm_of(repo, c, state) == defender)
 	codes.sort()
 	return codes
 
@@ -93,10 +93,10 @@ static func send_back(repo: DataRepository, state: GameState, known: Dictionary[
 	for code: String in codes:
 		var town: String = state.force.foes[code].garrison_of
 		if MilitaryRoster.living(state, code) <= 0 or not at_post(repo, state, code, town) \
-				or MapOwnership.town_holder(repo, state, town) != ArmySystem.realm_of(repo, code, state):
+				or MapOwnership.town_holder(repo, state, town) != Units.realm_of(repo, code, state):
 			state.force.end_garrison(code)
 			continue
-		if known.has(code) or PrisonerSystem.held_counts(state, code).total() > 0:
+		if known.has(code) or PrisonerBatch.held_counts(state, code).total() > 0:
 			continue
 		state.force.drop_regiment(code)
 		events.append({"kind": "garrison_returned", "unit": code, "town": town, "day": state.absolute_day()})
@@ -295,9 +295,9 @@ static func __label(repo: DataRepository, town: String) -> String:
 ## The prisoners the militia `code` holds go to the nearest unit of its own realm with fit men at the
 ## town (SiegeGround.at_town); with none there nobody can guard them, and they are released.
 static func __hand_over(repo: DataRepository, state: GameState, code: String, town: String) -> Answer:
-	var realm := ArmySystem.realm_of(repo, code, state)
+	var realm := Units.realm_of(repo, code, state)
 	var beside := (state.force.regiments.keys() + state.force.foes.keys()).filter(func(c: String) -> bool:
-		return c != code and Regiment.militia_town_of(state, c) == "" and ArmySystem.realm_of(repo, c, state) == realm \
+		return c != code and Regiment.militia_town_of(state, c) == "" and Units.realm_of(repo, c, state) == realm \
 			and PrisonerSystem.live_holder(repo, state, c) and SiegeGround.at_town(repo, state, c, town))
 	return PrisonerSystem.holder_defeated(repo, state, code, PrisonerSystem.nearest(repo, state, code, beside))
 
@@ -329,7 +329,7 @@ static func stand_down(repo: DataRepository, state: GameState, besieged := {}) -
 			continue
 		var prisoners := PrisonerSystem.given_up(state, code)
 		var crown := repo.resolve_realm("player_realm")
-		var ours := ArmySystem.realm_of(repo, code, state) == crown \
+		var ours := Units.realm_of(repo, code, state) == crown \
 			and (MapOwnership.town_holder(repo, state, town) == crown or prisoners.count > 0)
 		var gone := __release(repo, state, code, code + ":stood_down", Msg.make("army.personnel.militia_stood_down", {"town": town}))
 		if not gone.is_ok():

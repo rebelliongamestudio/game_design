@@ -358,7 +358,7 @@ func training() -> float:
 ## What it asks of the unit to burn the camp of `host`, and what it brings, as the crown knows it; "" for no unit
 ## chosen yet.
 func burn_terms(code: String, host: String) -> FactCard:
-	return CampBurning.terms(_repo, _state(), code, host)
+	return CampCards.terms(_repo, _state(), code, host)
 
 ## Whole km from the unit to the camp of `host`, as the crow flies.
 func km_to_camp(code: String, host: String) -> int:

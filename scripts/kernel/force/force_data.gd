@@ -189,7 +189,7 @@ func file_custody(event: String, what: CustodyEvent) -> void:
 
 # --- The hosts -------------------------------------------------------------------
 
-## `host`, new under `code`. Its mind comes with it (EnemyAi.raise).
+## `host`, new under `code`. Its mind comes with it (EnemyRoll.raise).
 func add_host(code: String, host: EnemyHost) -> void:
 	_put(hosts, code, host)
 

@@ -255,4 +255,4 @@ class Paid:
 
 	## Over whole numbers: 100 before a save and 100.0 after it are the same order.
 	static func __digest(order: Dictionary) -> String:
-		return PersonnelReceipt.digest_of(GameState.whole(order))
+		return PersonnelReceipt.digest_of(SavedValues.whole(order))

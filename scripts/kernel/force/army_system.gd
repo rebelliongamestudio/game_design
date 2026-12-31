@@ -213,11 +213,6 @@ static func forget_marks(state: GameState) -> void:
 	state.force.keep_marks_of(state.tick)
 
 
-## The realm a unit serves: its row's kingdom ("" for an unknown unit). The
-## crown's regiments are the player realm's, the raider's the raider realm's.
-static func realm_of(repo: DataRepository, code: String, state: GameState = null) -> String:
-	return Units.realm_of(repo, code, state)
-
 ## The training grade a hidden training value shows as: its mirrored cell (a message).
 static func training_grade(repo: DataRepository, training: int) -> Variant:
 	for grade in repo.army_training_grades:

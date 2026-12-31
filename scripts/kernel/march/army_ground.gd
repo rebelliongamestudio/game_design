@@ -286,7 +286,7 @@ static func defenders_of(repo: DataRepository, state: GameState, town: String) -
 	var codes: Array = state.force.foes.keys()
 	codes.sort()
 	for c: String in codes:
-		if ArmySystem.realm_of(repo, c, state) == holder \
+		if Units.realm_of(repo, c, state) == holder \
 				and state.force.foes[c].order != ArmySystem.ORDER_MARCH \
 				and ArmySystem.fit_count(repo, state, c) > 0 \
 				and (SiegeGround.at_town(repo, state, c, town) if state.force.foes[c].garrison_of == "" else TownMilitia.at_post(repo, state, c, town)):

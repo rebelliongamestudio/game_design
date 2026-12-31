@@ -483,7 +483,7 @@ static func summoned(data: DataRepository, state: GameState) -> GameState:
 	HouseLevies.ensure(data, state)
 	var player := data.resolve_realm("player_realm")
 	for code: String in state.force.regiments:
-		if ArmySystem.realm_of(data, code, state) == player \
+		if Units.realm_of(data, code, state) == player \
 				and not HouseMen.is_kings(data, state, code):
 			var stored := Regiment.edit_of(state, code)
 			stored.house_service.service = Regiment.Service.new(state.absolute_day())
@@ -644,4 +644,4 @@ static func let_go_of(repo: DataRepository, state: GameState, who: String) -> vo
 ## No host is at war with the crown in `state`.
 static func clear_hosts(state: GameState) -> void:
 	for code: String in state.force.hosts.keys():
-		EnemyAi.dismiss(state, code)
+		EnemyRoll.dismiss(state, code)

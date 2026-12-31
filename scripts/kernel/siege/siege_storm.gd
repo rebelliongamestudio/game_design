@@ -35,7 +35,7 @@ static func __under_way(repo: DataRepository, state: GameState, id: String) -> B
 	var rec := Siege.by_id(state, id)
 	var battle := BattleContacts.battle_at(state, rec.town)
 	return battle if battle != null and battle.att.units.any(func(code: String) -> bool:
-		return ArmySystem.realm_of(repo, code, state) == rec.attacker) else null
+		return Units.realm_of(repo, code, state) == rec.attacker) else null
 
 
 ## Whether the storm of record `id`, ordered or fought today, is off for want of food: somebody still

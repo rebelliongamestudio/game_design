@@ -139,6 +139,19 @@ func at() -> Vector2i:
 	return Vector2i(x_m, y_m)
 
 
+## It follows no foe and goes to burn no camp any longer: a new order takes the place of the errand it was on.
+func end_errand() -> void:
+	unset("follow_foe")
+	unset("burn_camp")
+
+
+## Its men learn `points` by what they came through; what they gained, for nobody knows more than 100.
+func learn(points: int) -> int:
+	var before := training
+	training = clampi(before + points, 0, 100)
+	return training - before
+
+
 ## The id of the march order it is under as a courier names it: 0 when there is none.
 func order_given() -> int:
 	return maxi(order_id, 0)

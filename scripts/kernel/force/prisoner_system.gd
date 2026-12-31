@@ -81,20 +81,6 @@ class Captured:
 		return captured
 
 
-## The people a unit holds.
-class Held:
-	extends RefCounted
-
-	var commoners := 0
-	var nobles := 0
-	## How many of them all are wounded.
-	var wounded := 0
-
-
-	func total() -> int:
-		return commoners + nobles
-
-
 ## What became of the prisoners a unit lost.
 class GivenUp:
 	extends RefCounted
@@ -403,18 +389,6 @@ static func close_dead(state: GameState, reason: Variant = null) -> void:
 		var place: MilitaryCohort = state.force.military_cohorts.get(batch.source_cohort)
 		if place != null and place.dead > 0:
 			state.force.batch_to_write(batch.id).died(reason)
-
-
-static func held_counts(state: GameState, holder: String) -> Held:
-	var counts := Held.new()
-	if state == null:
-		return counts
-	for batch in state.force.prisoner_batches:
-		if batch.held_by(holder):
-			counts.commoners += batch.commoners
-			counts.nobles += batch.nobles
-			counts.wounded += batch.wounded_subset
-	return counts
 
 
 ## What became of the prisoners `holder` lost with its last fit man or as it stood down.

@@ -8,7 +8,7 @@ var realm := ""
 
 func before_each() -> void:
 	data = SuiteData.repo()
-	assert_not_null(data, DataRepository.last_error)
+	assert_not_null(data, DataCsv.last_error)
 	s = SuiteData.campaign(data, 42)
 	realm = data.resolve_realm("player_realm")
 	_able_honest_steward()

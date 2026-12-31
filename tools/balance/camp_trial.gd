@@ -39,7 +39,7 @@ func _process(_delta: float) -> bool:
 func _initialize() -> void:
 	__repo = DataRepository.load_all("res://data")
 	if __repo == null:
-		push_error("camp_trial: %s" % DataRepository.last_error)
+		push_error("camp_trial: %s" % DataCsv.last_error)
 		return
 	__reign = KingPlay.new(__repo)
 	var ways := ["let be", "road"] + Array(__arg("--burnt", "90,150").split(",", false)).map(func(n: String) -> String: return "burnt " + n)

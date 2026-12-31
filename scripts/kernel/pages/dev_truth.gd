@@ -157,7 +157,7 @@ static func __waits_for(repo: DataRepository, state: GameState, host: String, re
 		EnemyHost.MODE_HOLD:
 			var held := SiegeSystem.occupation_of_host(state, host)
 			var stays := EnemyHost.doctrine_of(repo, state, host).hold_days
-			if held != null and stays > 0 and not EnemyGarrison.is_garrison(state, host):
+			if held != null and stays > 0 and not EnemyHost.is_garrison(state, host):
 				out.append(Msg.make("dev.host.moves_on", {"date": Calendar.date_of_day(maxi(state.absolute_day(), held.day + stays))}))
 		EnemyHost.MODE_TRUCE:
 			var until := state.absolute_day()

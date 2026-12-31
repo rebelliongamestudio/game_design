@@ -40,7 +40,7 @@ static func all() -> Map3DTables:
 		assert(OS.get_thread_caller_id() == OS.get_main_thread_id(), "the tables are first asked for on another thread")
 		var made := Map3DTables.new()
 		var whole := made.__read()
-		assert(whole, DataRepository.last_error)
+		assert(whole, DataCsv.last_error)
 		__all = made
 	return __all
 

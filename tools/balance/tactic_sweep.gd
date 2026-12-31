@@ -40,7 +40,7 @@ func _initialize() -> void:
 func __retable(repo: DataRepository, dir: String) -> void:
 	repo.battle_tactics.clear()
 	if not DataLoad.tactics(repo, dir):
-		push_error(DataRepository.last_error)
+		push_error(DataCsv.last_error)
 
 
 ## Per cent of `seeds` fights won by `own` against `foe`.

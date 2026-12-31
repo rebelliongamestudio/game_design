@@ -322,7 +322,7 @@ func test_a_garrison_defends_no_town_but_its_own() -> void:
 	for code: String in met:
 		assert_false(code in ArmyGround.defenders_of(repo, siege.state, town))
 		assert_has(ArmyGround.defenders_of(repo, siege.state, siege.state.force.foes[code].garrison_of), code)
-		assert_eq(ArmySystem.realm_of(repo, code, siege.state), raider)
+		assert_eq(Units.realm_of(repo, code, siege.state), raider)
 
 
 ## The council judges the king's sieges as his marches: one choice about war a month, however many

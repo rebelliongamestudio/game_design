@@ -187,14 +187,14 @@ func test_the_order_rides_the_regiment_marches_and_the_letter_comes() -> void:
 
 
 func test_the_sheet_says_what_the_way_asks_and_what_the_fire_brings() -> void:
-	var sheet := CampBurning.terms(repo, s, ours, main)
+	var sheet := CampCards.terms(repo, s, ours, main)
 	for code in ["burn_ride", "burn_march", "burn_food", "burn_guard", "burn_town", "burn_host", "burn_depot"]:
 		assert_not_null(sheet.fact(code), code)
 	assert_eq(sheet.fact("burn_guard").text, Msg.make("card.burn_camp.guard_unclear"))
 	Sighting._record(s, EnemyHost.regiments_of(s, guard)[0],
 		Sighting.unit_entry(s, EnemyHost.regiments_of(s, guard)[0], Sighting.SPY, 300))
-	assert_eq(Msg.key_of(CampBurning.terms(repo, s, ours, main).fact("burn_guard").text), "card.burn_camp.guard")
-	assert_null(CampBurning.terms(repo, s, "", main).fact("burn_march"), "no way there before somebody is chosen")
+	assert_eq(Msg.key_of(CampCards.terms(repo, s, ours, main).fact("burn_guard").text), "card.burn_camp.guard")
+	assert_null(CampCards.terms(repo, s, "", main).fact("burn_march"), "no way there before somebody is chosen")
 
 
 func test_the_cards_say_that_the_camp_is_burned() -> void:

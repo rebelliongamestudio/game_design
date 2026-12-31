@@ -134,7 +134,7 @@ func test_without_timber_it_cannot_be_shored() -> void:
 
 func test_digging_on_may_bury_men_and_the_work() -> void:
 	var asked := _alarm()
-	var lead := SiegeOrders.commander(repo, state, siege.town)
+	var lead := SiegeGround.commander(repo, state, siege.town)
 	var men := ArmySystem.fit_count(repo, state, lead)
 	__risk(1000)
 	assert_true(SiegeMine.choose(repo, state, asked, "continue").is_ok())

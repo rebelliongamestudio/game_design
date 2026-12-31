@@ -234,7 +234,7 @@ func __says_learned(family: String) -> bool:
 ## The crown's men break later, and are called shaken later; a foe's do not.
 func test_the_knights_oath_lets_the_crowns_men_stand_longer() -> void:
 	var f := Drawn.draw_up(Drawn.field(repo, 9461, ["infantry"], ["infantry"], 50))
-	var ours: String = f.att[0] if ArmySystem.realm_of(f.repo, f.att[0], f.state) == player else f.def[0]
+	var ours: String = f.att[0] if Units.realm_of(f.repo, f.att[0], f.state) == player else f.def[0]
 	var theirs: String = f.def[0] if ours == f.att[0] else f.att[0]
 	var at := int(f.repo.bal("battle_break_morale"))
 	Regiment.edit_of(f.state, ours).morale = at
@@ -252,7 +252,7 @@ func test_the_couched_lance_makes_the_charge_strike_harder() -> void:
 	assert_true(BattleCharge._charging(f.repo, f.state, f.battle, f.att[0], f.def[0]))
 	var plain := Drawn.context(f, f.def[0]).loss_permille
 	SuiteData.master(repo, f.state, "couched_lance")
-	var crowns := ArmySystem.realm_of(f.repo, f.att[0], f.state) == player
+	var crowns := Units.realm_of(f.repo, f.att[0], f.state) == player
 	@warning_ignore("integer_division")
 	assert_eq(Drawn.context(f, f.def[0]).loss_permille, plain * 1150 / 1000 if crowns else plain)
 	assert_true(crowns, "the fixture's horse are the crown's")

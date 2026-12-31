@@ -81,7 +81,7 @@ func read(row: Dictionary) -> void:
 
 ## The same outcome with every number in it a whole one: an army's orders count so.
 func in_whole_numbers() -> OrderOutcome:
-	return of_row(GameState.whole(to_dict()))
+	return of_row(SavedValues.whole(to_dict()))
 
 
 ## More lines for one that is filed already (LawEffects gathers a month's).

@@ -315,6 +315,7 @@ func _resolve_phase(state: GameState, phase: String, in_parts := false) -> Progr
 			return __run_pieces([
 				func() -> void:
 					__supply = SupplyToday.new()
+					TownStores.reconcile(data, state, TownPasses.besieged_towns(data, state))
 					SupplyLines.day_step(data, state, CourierSystem.riders(state), __supply),
 				func() -> void:
 					ArmyStores.eat_day(data, state, __supply)

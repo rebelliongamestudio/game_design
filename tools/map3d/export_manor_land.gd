@@ -17,7 +17,7 @@ extends SceneTree
 func _init() -> void:
 	var repo := DataRepository.load_all("res://data")
 	if repo == null:
-		push_error("export_manor_land: data failed to load: " + DataRepository.last_error)
+		push_error("export_manor_land: data failed to load: " + DataCsv.last_error)
 		quit(1)
 		return
 	var map := DataRepository.default_pack_id()

@@ -12,7 +12,7 @@ func _init() -> void:
 func _run() -> void:
 	var repo := DataRepository.load_all("res://data")
 	if repo == null:
-		push_error("bake_layers: data failed to load: " + DataRepository.last_error)
+		push_error("bake_layers: data failed to load: " + DataCsv.last_error)
 		quit(1)
 		return
 	var args := OS.get_cmdline_user_args()

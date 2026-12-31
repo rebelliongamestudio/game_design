@@ -22,7 +22,7 @@ func _filled() -> GameState:
 	s.force.put_foe(code, Regiment.from_dict({"morale": 80, "wounded": 3, "dead": 1, "supplies": 40, "x_m": 5100,
 		"y_m": -620, "order": "march", "dest_x_m": 7000, "dest_y_m": 8800, "stance": "steady",
 		"host": "raid_main", "wounded_arms": {"infantry": 2, "archer": 1}}))
-	EnemyAi.raise(s, "raid_main", EnemyHost.from_dict({"mode": "ADVANCE", "role": "main", "target": "burg_3",
+	EnemyRoll.raise(s, "raid_main", EnemyHost.from_dict({"mode": "ADVANCE", "role": "main", "target": "burg_3",
 		"regiments": [code], "plunder": 12, "assault": 0, "next_think": 17, "sieged_days": 0}))
 	s.battle.add_battle(Battle.from_dict({"id": 1, "x_m": 5100, "y_m": -620, "start_day": 16, "rounds": 2,
 		"attackers": [code], "defenders": ["player_reg"], "stance": {"player_reg": "hold"},
@@ -43,10 +43,10 @@ func _floats_in(v: Variant, path: String, out: Array) -> void:
 			_floats_in(v[i], path + "[%d]" % i, out)
 
 
-## An encoded float is the string "f" + 16 hex digits (GameState.float_to_hex);
+## An encoded float is the string "f" + 16 hex digits (SavedValues.float_to_hex);
 ## none may appear among the encoded keys, since none was put in.
 func _encoded_floats_in(v: Variant, path: String, out: Array) -> void:
-	if v is String and GameState.is_encoded_float(v):
+	if v is String and SavedValues.is_encoded_float(v):
 		out.append(path)
 	elif v is Dictionary:
 		for k in v:

@@ -19,7 +19,7 @@ func refusal(_fee: float) -> Dictionary:
 	var have := CrownLoans.can_lend(data, state, lender)
 	if have <= 0:
 		return Msg.make("order.refused.lender_empty", {"lender": word})
-	if not GameState.is_whole_count(gold) or int(gold) <= 0:
+	if not SavedValues.is_whole_count(gold) or int(gold) <= 0:
 		return Msg.make("order.refused.bad_gold_amount")
 	if int(gold) > have:
 		return Msg.make("order.refused.lender_short", {"lender": word, "gold": have})

@@ -1,7 +1,6 @@
 class_name DataRepository
 extends RefCounted
 
-static var last_error: String = ""
 
 ## What the rules work out from the tables and keep, a bucket each (KERNEL_INTERNALS.md §4.1).
 ## The one thing here that is written during play.
@@ -530,7 +529,7 @@ var __people_cache: Dictionary[String, AuthoredPerson] = {}
 
 ## Gives the rows of the tables here that the translation table mirrors their keys (MirroredTable.key_rows).
 ## `pack`: the map pack's (load_map), else those under data/. The screens' are keyed where they are held
-## (LookTables). False with last_error when the manifest names a table or a column there is not.
+## (LookTables). False with DataCsv.last_error when the manifest names a table or a column there is not.
 func key_words(pack: bool) -> bool:
 	for m in mirrored_tables:
 		if m.of_a_pack() == pack and not m.of_the_screens() and not m.key_rows(self):
@@ -544,7 +543,7 @@ var mirrored_tables: Array[MirroredTable] = []
 
 func __read_mirrored_tables(dir: String) -> bool:
 	mirrored_tables = MirroredTable.all(dir)
-	return last_error == ""
+	return DataCsv.last_error == ""
 
 
 ## An order's name; its code for one the tables lack.
@@ -568,7 +567,7 @@ func load_if_present(path: String, required_cols: Array, sink: Callable) -> bool
 	if not FileAccess.file_exists(path):
 		return true
 	var rows := DataCsv.parse_csv(path, required_cols)
-	if DataRepository.last_error != "":
+	if DataCsv.last_error != "":
 		return false
 	for r in rows:
 		sink.call(r)

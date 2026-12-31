@@ -52,5 +52,5 @@ func test_a_battle_that_contact_begins_has_its_sides() -> void:
 	var b := state.battle.battles[-1]
 	assert_eq([b.att.units.size(), b.def.units.size()], [1, 1])
 	assert_ne(b.att.units, b.def.units)
-	var saved: Dictionary = GameState.encode_values(b.to_dict())
-	assert_eq(Battle.from_dict(GameState.decode_values(JSON.parse_string(JSON.stringify(saved)))).to_dict(), b.to_dict())
+	var saved: Dictionary = SavedValues.encode_values(b.to_dict())
+	assert_eq(Battle.from_dict(SavedValues.decode_values(JSON.parse_string(JSON.stringify(saved)))).to_dict(), b.to_dict())

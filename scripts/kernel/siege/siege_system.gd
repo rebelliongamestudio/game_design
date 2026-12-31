@@ -239,7 +239,7 @@ static func _take(repo: DataRepository, state: GameState, town: String, attacker
 			var winner := ""
 			for side: String in Battle.SIDES:
 				for unit: String in bt.side(side).units:
-					if ArmySystem.realm_of(repo, unit, state) == attacker: winner = side
+					if Units.realm_of(repo, unit, state) == attacker: winner = side
 			BattleRetreat.call_off(state, bt.id, repo, winner)
 	var garrison := ArmyGround.defenders_of(repo, state, town)
 	# the town's month, read before its manors move (the sack's measure)

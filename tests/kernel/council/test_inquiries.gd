@@ -103,7 +103,7 @@ func test_the_order_is_paid_and_saves_who_and_when_and_no_more() -> void:
 	var out := sys.execute(__ask(QUEEN), s)
 	assert_true(out.ok)
 	assert_eq(gold - s.realm.treasury, 15.0)
-	assert_eq(s.to_dict()["inquiry"], GameState.encode_values({"who": QUEEN,
+	assert_eq(s.to_dict()["inquiry"], SavedValues.encode_values({"who": QUEEN,
 		"due_day": s.absolute_day() + int(data.bal("inquiry_days"))}))
 	assert_true(s.realm.factions[PARTY].members[QUEEN].hidden, "nothing is known before the letter")
 
