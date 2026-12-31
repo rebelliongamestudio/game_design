@@ -7,7 +7,7 @@ extends RefCounted
 ## The house a regiment belongs to: the one stored on its record, else the one
 ## it would be given (house_by_land).
 static func house_of(repo: DataRepository, state: GameState, code: String) -> String:
-	var entry: Regiment = state.regiments.get(code)
+	var entry: Regiment = state.force.regiments.get(code)
 	if entry != null and entry.house_service.house != "":
 		return entry.house_service.house
 	return house_by_land(repo, state, code)
@@ -18,7 +18,7 @@ static func house_of(repo: DataRepository, state: GameState, code: String) -> St
 static func is_kings(repo: DataRepository, state: GameState, code: String) -> bool:
 	if house_of(repo, state, code) == MapManors.crown(state):
 		return true
-	var entry: Regiment = state.regiments.get(code)
+	var entry: Regiment = state.force.regiments.get(code)
 	if entry == null or entry.house_service.service == null or entry.house_service.going_home:
 		return false
 	return state.absolute_day() >= int(entry.house_service.service.from_day)
@@ -27,8 +27,8 @@ static func is_kings(repo: DataRepository, state: GameState, code: String) -> bo
 ## The living, uncaptured land regiments of `family`, in ArmySystem.ordered order.
 static func regiments_of(repo: DataRepository, state: GameState, family: String) -> Array:
 	var out: Array = []
-	for code: String in state.regiments:
-		var entry: Regiment = state.regiments[code]
+	for code: String in state.force.regiments:
+		var entry: Regiment = state.force.regiments[code]
 		if house_of(repo, state, code) == family and not entry.tie.captured \
 				and not Units.is_naval(repo, code, state) \
 				and ArmySystem.living_count(repo, state, code) > 0:
@@ -57,7 +57,7 @@ static func house_by_land(repo: DataRepository, state: GameState, code: String) 
 static func is_pinned(repo: DataRepository, state: GameState, code: String) -> bool:
 	var r := Units.row(repo, code, state)
 	return Regiment.militia_town_of(state, code) != "" \
-		or (state.regiments.has(code) and (state.regiments[code] as Regiment).house_service.crown_raised) \
+		or (state.force.regiments.has(code) and (state.force.regiments[code] as Regiment).house_service.crown_raised) \
 		or r == null or r.is_royal or r.is_naval or r.parent_code == ""
 
 
@@ -81,7 +81,7 @@ static func step_day(repo: DataRepository, state: GameState) -> void:
 ## arms; an enemy garrison holding a town of the realm counts.
 static func foe_provinces(repo: DataRepository, state: GameState) -> Array:
 	var out: Array = []
-	for code: String in state.foes:
+	for code: String in state.force.foes:
 		if ArmySystem.living_count(repo, state, code) <= 0:
 			continue
 		var province := Units.province_of_code(repo, state, code)
@@ -97,7 +97,7 @@ static func __guarded_provinces(repo: DataRepository, state: GameState) -> Dicti
 	var at := Units.provinces_now(repo, state)
 	for code: String in at:
 		if ArmySystem.living_count(repo, state, code) > 0 and not ServiceTerms.of(repo, state, code).stays_in_its_town() \
-				and not (state.regiments.has(code) and (state.regiments[code] as Regiment).tie.captured):
+				and not (state.force.regiments.has(code) and (state.force.regiments[code] as Regiment).tie.captured):
 			out[at[code]] = true
 	return out
 

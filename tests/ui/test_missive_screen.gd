@@ -681,7 +681,7 @@ func test_a_letter_on_supplies_opens_before_the_next_town_is_found() -> void:
 	session.run(&"start_campaign", [42])
 	var data := session.kernel.data
 	var id: int = session.fixture(func(st: GameState) -> Variant:
-		var code: String = st.regiments.keys().filter(func(c: String) -> bool:
+		var code: String = st.force.regiments.keys().filter(func(c: String) -> bool:
 			return not Units.is_naval(data, c, st) and HouseMen.is_kings(data, st, c))[0]
 		var town := TownStores.nearest(data, Units.position_of(data, st, Units.row(data, code, st)), TownStores.realm_towns(data, st))
 		for other: String in TownStores.realm_towns(data, st):

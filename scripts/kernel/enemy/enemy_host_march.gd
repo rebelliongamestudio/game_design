@@ -70,12 +70,12 @@ static func _empty_town(repo: DataRepository, state: GameState, host: String) ->
 	if there.is_empty():
 		return
 	var rooms: Array = there.map(func(code: String) -> int:
-		return maxi(0, ArmyStores.max_units(repo, ArmyStores.supply_use(repo, Units.row(repo, code, state), state)) - state.foes[code].supplies))
+		return maxi(0, ArmyStores.max_units(repo, ArmyStores.supply_use(repo, Units.row(repo, code, state), state)) - state.force.foes[code].supplies))
 	var room: int = rooms.reduce(func(sum: int, units: int) -> int: return sum + units, 0)
 	var shares := MilitaryRoster.apportion(rooms, mini(room, held.stores))
 	for i in there.size():
 		if int(shares[i]) > 0:
-			Regiment.edit_of(state, there[i]).supplies += int(shares[i])
+			ArmyStores.add_supplies(Regiment.edit_of(state, there[i]), int(shares[i]))
 	state.land.occupation_to_write(held.town).put_stores(0)
 
 
@@ -84,12 +84,12 @@ static func _fill_stores(repo: DataRepository, state: GameState, host: String) -
 	for code: String in ArmySystem.live_regiments(repo, state, host):
 		var full := ArmySystem.starting_state(repo, Units.row(repo, code, state), state)
 		var entry := Regiment.edit_of(state, code)
-		entry.supplies = maxi(entry.supplies, full.supplies)
+		ArmyStores.set_supplies(entry, maxi(entry.supplies, full.supplies))
 
 
 ## Whether `code` marches for a place outside `town`: it is on an errand (HostErrands), and does not stop there.
 static func _bound_elsewhere(repo: DataRepository, state: GameState, code: String, town: String) -> bool:
-	var column := state.foes[code]
+	var column := state.force.foes[code]
 	return column.order == ArmySystem.ORDER_MARCH and not MapCoords.within_m(Vector2i(column.dest_x_m, column.dest_y_m),
 		MapManors.target_point_m(repo, EnemyHost.KIND_TOWN, town), int(round(CampSlots.town_reach_m(repo, town))))
 
@@ -97,18 +97,15 @@ static func _bound_elsewhere(repo: DataRepository, state: GameState, code: Strin
 ## Stop only arrived columns; distant frozen routes keep their daily budget.
 static func _station_at_town(repo: DataRepository, state: GameState, code: String,
 		town: String, occupation: String) -> bool:
-	if Battle.of(state, code) != null or state.foes[code].tie.disengaging != 0:
+	if Battle.of(state, code) != null or state.force.foes[code].tie.disengaging != 0:
 		return false
 	if code == occupation and BattleContacts.town_contact(repo, state, town, code) == "":
 		return false
 	if not SiegeGround.at_town(repo, state, code, town):
 		return false
 	var entry := Regiment.edit_of(state, code)
-	entry.order = ArmySystem.ORDER_GARRISON
-	entry.dest_x_m = entry.x_m
-	entry.dest_y_m = entry.y_m
-	entry.march.unset("route_m")
-	entry.march.unset("waypoints_m")
+	ArmyRoute.stand(entry)
+	ArmyRoute.clear_route(entry)
 	return true
 
 
@@ -118,7 +115,7 @@ static func _occupation_column(repo: DataRepository, state: GameState, host: Str
 	var chosen := ""
 	var best := 0
 	for c: String in ArmySystem.live_regiments(repo, state, host):
-		var e: Regiment = state.foes[c]
+		var e: Regiment = state.force.foes[c]
 		if e.tie.disengaging != 0 or Battle.of(state, c) != null:
 			continue
 		var dx := e.x_m - to.x

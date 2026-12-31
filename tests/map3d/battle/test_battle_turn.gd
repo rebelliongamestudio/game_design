@@ -242,7 +242,7 @@ func test_the_solves_a_frame_are_bounded() -> void:
 func test_a_battle_walk_in_steps_its_turns() -> void:
 	var repo := SuiteData.open_country(SuiteData.repo())
 	var state := preload("res://tests/fixtures/battle_scenario.gd").contact(repo, 10)
-	var foe := String(state.foes.keys()[0])
+	var foe := String(state.force.foes.keys()[0])
 	var ctx := Map3DContext.new(repo, {"pack_origin": [0, 0], "m_per_px": 50.0})
 	ctx.game.state_fn = func() -> GameState: return state
 	ctx.cam.view_size = Vector2(2560, 1600)

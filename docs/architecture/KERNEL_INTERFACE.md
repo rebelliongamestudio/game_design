@@ -457,7 +457,7 @@ and the month settlement are listed in `KERNEL_INTERNALS.md` §6. For a caller:
 ### 6.3 Change keys
 
 `state_changed` says only that something changed. A view rebuilds when its key changes:
-`[state, state.absolute_day(), StateRecord.revision_of(state.regiments), ...]`, and works the key out only
+`[state, state.absolute_day(), StateRecord.revision_of(state.force.regiments), ...]`, and works the key out only
 then: hashing the tables is the dearer part. The 3D map hears it from its screen (`MapScreen.feed_from`,
 `Map3DView.state_moved`) and keeps its keys through `Map3DGameView.per_revision`; nobody tells of a state with
 no kernel behind it (a test's, the title's preview), and its keys are worked out on every read.

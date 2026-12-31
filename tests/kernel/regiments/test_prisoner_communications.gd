@@ -60,7 +60,7 @@ func test_production_offer_needs_return_delivery_before_consent() -> void:
 	assert_true(PrisonerProposal.find(state, "ransom52").consents[buyer])
 	assert_eq(_view().status, "accepted")
 	assert_eq(int(state.realm.treasury), 100 - fee)
-	assert_false(state.regiments.holder.holds("order_id"))
+	assert_false(state.force.regiments.holder.holds("order_id"))
 
 func test_foreign_policy_rejects_above_reference_and_current_funds() -> void:
 	var proposal := _proposal("high")
@@ -123,7 +123,7 @@ func test_remote_fulfillment_moves_money_once_and_its_receipt_rides_home() -> vo
 	assert_eq(_view().status, "fulfilled")
 	assert_eq(int(_view().result.released), 10)
 	assert_eq(int(state.realm.treasury), funds - 1 - CourierKind.fee_of(repo, CourierKind.ORDINARY) + 70)
-	assert_false(state.regiments.holder.holds("order_id"))
+	assert_false(state.force.regiments.holder.holds("order_id"))
 	var before := state.to_dict()
 	assert_eq(_act("PRISONER_SETTLE", {"proposal_id": "ransom52"}).to_dict(), sent.to_dict())
 	assert_eq(state.to_dict(), before)
@@ -184,7 +184,7 @@ func test_batching_pays_one_rider_and_ordinary_foe_orders_stay_forbidden() -> vo
 	_day()
 	assert_eq(_view("one").status, "accepted")
 	assert_eq(_view("two").status, "accepted")
-	state.foes["holder2"] = Regiment.from_dict({"x_m": 1000, "y_m": 0})
+	state.force.put_foe("holder2", Regiment.from_dict({"x_m": 1000, "y_m": 0}))
 	state.force.army_roster.holder2 = Unit.from_row({"regiment_code": "holder2", "kingdom_code": buyer})
 	assert_null(CourierSystem.dispatch(repo, state, "ordinary", "holder2", CourierOrder.new("ARMY_GARRISON")))
 
@@ -237,8 +237,8 @@ func test_last_holder_success_releases_both_sides_once_after_moving_target() -> 
 
 func test_treaty_commands_reach_foreign_holder_without_military_authority() -> void:
 	var second := _second_capture(buyer, seller, 10)
-	state.foes["holder2"] = Regiment.from_dict({"x_m": 1000, "y_m": 0})
-	state.regiments.erase("holder2")
+	state.force.put_foe("holder2", Regiment.from_dict({"x_m": 1000, "y_m": 0}))
+	state.force.regiments.erase("holder2")
 	var proposal := _proposal("treaty")
 	proposal.kind = "exchange"
 	proposal.money = 0
@@ -250,7 +250,7 @@ func test_treaty_commands_reach_foreign_holder_without_military_authority() -> v
 	_day()
 	assert_eq(int(state.force.military_cohorts.source.released), 10)
 	assert_eq(int(state.force.military_cohorts.source2.released), 10)
-	assert_false(state.foes.holder2.holds("order_id"))
+	assert_false(state.force.foes.holder2.holds("order_id"))
 	_day()
 	assert_eq(_view("treaty").status, "fulfilled")
 
@@ -290,7 +290,7 @@ func test_removed_holder_fails_without_releasing_and_waits_for_failure_receipt()
 	_move("holder", 1000)
 	assert_true(_act("PRISONER_SETTLE", {"proposal_id": "release"}).ok)
 	var funds := int(state.realm.treasury)
-	state.regiments.erase("holder")
+	state.force.regiments.erase("holder")
 	_day()
 	assert_eq(_view("release").status, "fulfilling")
 	assert_null(_view("release").result)

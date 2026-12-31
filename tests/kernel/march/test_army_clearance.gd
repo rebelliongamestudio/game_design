@@ -64,8 +64,8 @@ func _alone(keep: Array) -> GameState:
 	for c: String in s.force.army_roster.keys():
 		if not c in keep:
 			s.force.drop_unit(c)
-			s.regiments.erase(c)
-			s.foes.erase(c)
+			s.force.regiments.erase(c)
+			s.force.foes.erase(c)
 	for t: String in s.land.seated.keys():
 		if not s.land.town(t).seat in keep:
 			s.land.seat_unit(t, "")
@@ -91,7 +91,7 @@ func _stand(s: GameState, code: String, at: Vector2i) -> void:
 
 func _foe(s: GameState, code: String, at: Vector2i) -> void:
 	var st := ArmySystem.starting_state(repo, Units.row(repo, code))
-	s.foes[code] = st
+	s.force.put_foe(code, st)
 	_stand(s, code, at)
 
 
@@ -314,7 +314,7 @@ func test_a_regiment_marches_out_from_among_its_own_sides_camps() -> void:
 func test_a_forecast_goes_round_its_own_sides_camps_alone() -> void:
 	var repo2 := Play.open_on_invasion(SuiteData.repo())
 	var s := SuiteData.campaign(repo2, 42)
-	var own: Array = MarchGround.of(repo2, s).units.filter(func(u: MarchGround.Holder) -> bool: return s.regiments.has(u.code))
+	var own: Array = MarchGround.of(repo2, s).units.filter(func(u: MarchGround.Holder) -> bool: return s.force.regiments.has(u.code))
 	assert_gt(own.size(), 4)
 	var code: String = own[0].code
 	var marches: String = own[1].code
@@ -396,7 +396,7 @@ func test_the_raiders_standing_units_are_enemies_too() -> void:
 	var all := SuiteData.campaign(repo, 7)
 	for c: String in all.force.army_roster.keys():
 		var reg: Unit = all.force.army_roster[c]
-		if reg.kingdom_code == raider and not all.foes.has(c) and not reg.is_naval \
+		if reg.kingdom_code == raider and not all.force.foes.has(c) and not reg.is_naval \
 				and ArmySystem.headcount(repo, reg) > 0:
 			q = c
 			break
@@ -436,10 +436,10 @@ func test_a_foe_column_halts_before_a_crown_unit_and_faces_it() -> void:
 	var o := _o()
 	_stand(s, r, o + Vector2i(14000, 0))
 	_foe(s, f, o)
-	ArmyRoute.aim_entry(repo, s.foes[f], o + Vector2i(30000, 0))
+	ArmyRoute.aim_entry(repo, s.force.foes[f], o + Vector2i(30000, 0))
 	_day(s)
 	assert_eq(_at(s, f), o + Vector2i(14000 - d - 1, 0))
-	assert_eq(s.foes[f].march.halted_by, r)
+	assert_eq(s.force.foes[f].march.halted_by, r)
 	assert_eq(ArmyRoute.facing_of(s, f), MapCoords.facing_vector(0), "facing_of reads a foe's too")
 
 
@@ -452,19 +452,19 @@ func test_a_foe_standoff_survives_the_hosts_daily_reaim() -> void:
 	_stand(s, r, o + Vector2i(14000, 0))
 	_foe(s, f, o)
 	var aim := o + Vector2i(30000, 0)
-	ArmyRoute.aim_entry(repo, s.foes[f], aim)
+	ArmyRoute.aim_entry(repo, s.force.foes[f], aim)
 	_day(s)
 	var held := _at(s, f)
-	assert_eq(s.foes[f].order, ArmySystem.ORDER_GARRISON)
+	assert_eq(s.force.foes[f].order, ArmySystem.ORDER_GARRISON)
 	Regiment.edit_of(s, f).host = "h_test"
 	EnemyAi.raise(s, "h_test", EnemyHost.from_dict({"mode": "ADVANCE", "target_kind": "town", "target_id": "", "think_day": 0,
 		"plunder": 0}))
-	assert_true(ArmyRoute.stands_halted(repo, s, f, s.foes[f], aim), "same aim, the blocker in front: it holds")
-	assert_false(ArmyRoute.stands_halted(repo, s, f, s.foes[f], aim + Vector2i(500, 0)), "a new target releases it")
+	assert_true(ArmyRoute.stands_halted(repo, s, f, s.force.foes[f], aim), "same aim, the blocker in front: it holds")
+	assert_false(ArmyRoute.stands_halted(repo, s, f, s.force.foes[f], aim + Vector2i(500, 0)), "a new target releases it")
 	_stand(s, r, held + Vector2i(0, 10000))
-	assert_false(ArmyRoute.stands_halted(repo, s, f, s.foes[f], aim), "a blocker moved sideways off the road releases it")
+	assert_false(ArmyRoute.stands_halted(repo, s, f, s.force.foes[f], aim), "a blocker moved sideways off the road releases it")
 	Regiment.edit_of(s, r).x_m = held.x + 200000
-	assert_false(ArmyRoute.stands_halted(repo, s, f, s.foes[f], aim), "the blocker gone, it is released")
+	assert_false(ArmyRoute.stands_halted(repo, s, f, s.force.foes[f], aim), "the blocker gone, it is released")
 	assert_eq(_at(s, f), held)
 
 
@@ -512,7 +512,7 @@ func test_march_ahead_shows_the_halt_without_writing() -> void:
 	_stand(s, ids[0], o + Vector2i(10000, 0))
 	_stand(s, ids[1], o)
 	_march(s, ids[1], o + Vector2i(10000, 0))
-	var copy: Regiment = s.regiments[ids[1]].clone()
+	var copy: Regiment = s.force.regiments[ids[1]].clone()
 	assert_eq(ArmyMarch._march_ahead(repo, s, ids[1], copy, MarchGround.of(repo, s)).at, o + Vector2i(10000 - _d(ids[0], ids[1]) - 1, 0))
 	assert_eq(_at(s, ids[1]), o, "the state itself stands")
 
@@ -529,7 +529,7 @@ func test_the_days_path_carries_the_corners_a_detour_splices_in() -> void:
 	var path := ArmyMarch._day_path_of(repo, s, ids[1], MarchGround.of(repo, s))
 	assert_true(path.has(o + Vector2i(10000, MarchClearance._r8(d))), "the piece walks the unit's far corner, not through it")
 	assert_eq(path[path.size() - 1], ArmyMarch._march_ahead(repo, s, ids[1],
-		s.regiments[ids[1]].clone(), MarchGround.of(repo, s)).at)
+		s.force.regiments[ids[1]].clone(), MarchGround.of(repo, s)).at)
 
 
 func test_clearance_off_walks_through() -> void:
@@ -715,7 +715,7 @@ func test_each_seed_establishes_a_siege_with_only_physically_deployed_columns() 
 			var expected_attack := 0
 			for h: String in SiegeGround._besiegers(repo2, s, town):
 				for c: String in ArmySystem.live_regiments(repo2, s, h):
-					var e: Regiment = s.foes[c]
+					var e: Regiment = s.force.foes[c]
 					if SiegeGround.deployed_at(repo2, s, c, town):
 						assert_true(SiegeGround.at_town(repo2, s, c, town))
 						assert_true((e.march.route_m as Array).is_empty(), "stationed columns have no stale march route")
@@ -853,7 +853,7 @@ func test_a_detour_then_an_enemy_halt_keeps_the_drawn_corners() -> void:
 	var path := ArmyMarch._day_path_of(repo, s, ids[1], MarchGround.of(repo, s))
 	assert_true(path.has(o + Vector2i(10000, MarchClearance._r8(_d(ids[0], ids[1])))),
 		"halting after a detour preserves the corner around the standing friendly unit")
-	var copy: Regiment = s.regiments[ids[1]].clone()
+	var copy: Regiment = s.force.regiments[ids[1]].clone()
 	assert_eq(path.back(), ArmyMarch._march_ahead(repo, s, ids[1], copy, MarchGround.of(repo, s)).at)
 	assert_eq(copy.march.halted_by, f)
 

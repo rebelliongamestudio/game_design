@@ -54,7 +54,7 @@ static func _left_unpaid(repo: DataRepository, state: GameState, family: String,
 	var house := {"house": family}
 	var owed := 0
 	for code: String in sent:
-		owed += state.regiments[code].house_service.owed
+		owed += state.force.regiments[code].house_service.owed
 	return Missive.new("left_unpaid", "truth", state.absolute_day(),
 		RealmLetters.house_subject(repo, state, family), Msg.make("letter.title.left_unpaid", house),
 		[Missive.Exact.new("regiments@" + family, Msg.make("letter.label.left_regiments", house), sent.size()),
@@ -173,7 +173,7 @@ static func _company_unpaid(repo: DataRepository, state: GameState, company: Str
 	return Missive.new("company", "truth", state.absolute_day(), MapManors.home_target(repo, state),
 		Msg.make("letter.title.company_unpaid", {"company": repo.companies[company].named()}),
 		[Missive.Said.new("captain", "", Msg.make("letter.company.unpaid", {"date": last})),
-		Missive.Exact.new("owed", Msg.make("letter.label.company_owed"), state.regiments[code].house_service.owed)])
+		Missive.Exact.new("owed", Msg.make("letter.label.company_owed"), state.force.regiments[code].house_service.owed)])
 
 
 ## The company goes unpaid, with what the crown still owed it.
@@ -181,4 +181,4 @@ static func _company_left(repo: DataRepository, state: GameState, company: Strin
 	return Missive.new("company", "truth", state.absolute_day(), MapManors.home_target(repo, state),
 		Msg.make("letter.title.company_left", {"company": repo.companies[company].named()}),
 		[Missive.Said.new("captain", "", Msg.make("letter.company.left")),
-		Missive.Exact.new("owed", Msg.make("letter.label.company_owed"), state.regiments[code].house_service.owed)])
+		Missive.Exact.new("owed", Msg.make("letter.label.company_owed"), state.force.regiments[code].house_service.owed)])

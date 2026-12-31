@@ -267,7 +267,7 @@ func test_a_struck_host_fights_the_first_round() -> void:
 		doctrine.engage_odds_permille = 2000   # it never likes the odds
 	for choice: String in ["pass", "strike"]:
 		var s := Scenario.contact(repo, 10)
-		var foe := String(s.foes.keys()[0])
+		var foe := String(s.force.foes.keys()[0])
 		var host := Play.host(repo, RaidHost.ROLE_RAIDER)
 		Regiment.edit_of(s, foe).host = host
 		EnemyAi.raise(s, host, EnemyHost.from_dict({"mode": EnemyHost.MODE_ADVANCE, "target_kind": "", "target_id": "", "think_day": 0, "plunder": 0}))

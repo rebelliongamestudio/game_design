@@ -166,7 +166,7 @@ func _init() -> void:
 					sums["won" if won == 1 else ("lost" if won == -1 else "drawn")] += 1
 					lines.append("  END    %d after %d rounds: %s, winner %s" % [e.battle_id, over.rounds,
 						over.why, SIDE.get(over.winner, over.winner)])
-		for news in engine.day_siege:
+		for news in engine.outside.sieges:
 			var e := news.to_dict()
 			var k := String(e.get("kind", ""))
 			if e.has("type"):
@@ -275,7 +275,7 @@ func _hosts(repo: DataRepository, s: GameState) -> String:
 		var live := ArmySystem.live_regiments(repo, s, h)
 		var where := "gone"
 		if not live.is_empty():
-			var at: Vector2i = s.foes[live[0]].at()
+			var at: Vector2i = s.force.foes[live[0]].at()
 			where = "(%d,%d)km x%d" % [roundi(at.x / 1000.0), roundi(at.y / 1000.0), live.size()]
 			if m.target_id != "":
 				var to := MapManors.target_point_m(repo, m.target_kind, m.target_id)
@@ -294,7 +294,7 @@ func _sight(repo: DataRepository, s: GameState) -> String:
 		return ""
 	var by_host: Dictionary = {}
 	for c: String in seen:
-		var h: String = s.foes[c].host.trim_prefix("raid_")
+		var h: String = s.force.foes[c].host.trim_prefix("raid_")
 		by_host[h] = int(by_host.get(h, 0)) + 1
 	var parts: Array = []
 	for h: String in by_host:
@@ -351,7 +351,7 @@ func _summary(repo: DataRepository, s: GameState, start: Dictionary, sums: Dicti
 			"FELL on day %d" % int(sums["fell"]) if int(sums["fell"]) > 0 else "HELD",
 			int(sums["days"])])
 		for c: String in sums["garrison"]:
-			var e: Regiment = s.regiments[c]
+			var e: Regiment = s.force.regiments[c]
 			print("  garrison %s: dead %d wounded %d morale %d" % [c, e.dead, e.wounded, e.morale])
 	print("  battles %d (crown won %d, lost %d, neither %d); manors moved %d; town losses %d" % [
 		int(sums["battles"]), int(sums["won"]), int(sums["lost"]), int(sums["drawn"]), s.country.manor_log.size(),

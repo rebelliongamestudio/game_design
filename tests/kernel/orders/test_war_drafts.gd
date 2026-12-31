@@ -88,7 +88,7 @@ func test_a_halt_is_struck_as_its_regiment_arrives() -> void:
 		ArmyRoute.set_march(repo, s, code, to)
 		WarDrafts.plant(s, code, case[1])
 		TickEngine.new(repo).resolve_day(s)
-		assert_eq(s.regiments[code].order == ArmySystem.ORDER_MARCH, case[0] > 2.0, str(case))
+		assert_eq(s.force.regiments[code].order == ArmySystem.ORDER_MARCH, case[0] > 2.0, str(case))
 		assert_eq(WarDraft.of(s, code) != null, case[2], str(case))
 
 

@@ -92,7 +92,7 @@ func _foe(s: GameState, code: String, at: Vector2i, host := "") -> Regiment:
 	st.extra["battle_plan"] = "attack"
 	if host != "":
 		st.host = host
-	s.foes[code] = st
+	s.force.put_foe(code, st)
 	return st
 
 
@@ -153,7 +153,7 @@ func test_field_contact_starts_one_battle() -> void:
 		"fought on the ground between the two")
 	assert_gt(b.id, 0)
 	assert_ne(ArmyRoute.order_of(repo, s, p), ArmySystem.ORDER_MARCH, "the column halts to fight")
-	assert_ne(s.foes[f].order, ArmySystem.ORDER_MARCH)
+	assert_ne(s.force.foes[f].order, ArmySystem.ORDER_MARCH)
 	assert_eq(_kinds(events, "start").size(), 1)
 	assert_eq(_kinds(events, "round").size(), 1)
 	# the next day: the same battle, no second one
@@ -281,19 +281,19 @@ func test_round_matches_hand_computed_tier() -> void:
 	# exactly 400 fit men a side (a unit is at most army_split_cap_men)
 	assert_true(People.move(repo, s, p, "fit", "dead", _heads(p) - 400, "prior_player_loss").is_ok())
 	assert_true(People.move(repo, s, f, "fit", "dead", _heads(f) - 400, "prior_foe_loss").is_ok())
-	var morale_p: int = s.regiments[p].morale
-	var morale_f: int = s.foes[f].morale
+	var morale_p: int = s.force.regiments[p].morale
+	var morale_f: int = s.force.foes[f].morale
 	BattleDay._settle_day(repo, s)
 	# neither marched: the foe attacks
 	assert_eq(s.battle.battles[0].att.units, [f])
 	# the foe: lost 400 x 100 / 1000 = 40, wounded 40 x 600 / 1000 = 24, dead 16
 	assert_eq(People.count(s, f, "wounded"), 24)
 	assert_eq(People.count(s, f, "dead"), _heads(f) - 400 + 16)
-	assert_eq(s.foes[f].morale, morale_f - 5)
+	assert_eq(s.force.foes[f].morale, morale_f - 5)
 	# the player: lost 400 x 50 / 1000 = 20, wounded 12, dead 8
 	assert_eq(People.count(s, p, "wounded"), 12)
 	assert_eq(People.count(s, p, "dead"), _heads(p) - 400 + 8)
-	assert_eq(s.regiments[p].morale, morale_p - 2)
+	assert_eq(s.force.regiments[p].morale, morale_p - 2)
 
 
 func test_round_uses_the_outcome_table_tier_of_the_odds() -> void:
@@ -337,13 +337,13 @@ func test_hold_loses_heart_slower() -> void:
 	_place(s, p, _spot(s))
 	_foe(s, f, _spot(s) + Vector2i(1000, 0))
 	Regiment.edit_of(s, p).stance = "hold"
-	var before: int = s.regiments[p].morale
+	var before: int = s.force.regiments[p].morale
 	BattleDay._settle_day(repo, s)
 	# -8 x morale_decay_permille / 1000, toward zero
 	var decay := repo.battle_stances["hold"].morale_decay_permille
 	@warning_ignore("integer_division")
-	assert_eq(s.regiments[p].morale, before + (-8 * decay / 1000))
-	assert_eq(s.regiments[p].morale, before - 4, "hold: 500 per mille of the fall")
+	assert_eq(s.force.regiments[p].morale, before + (-8 * decay / 1000))
+	assert_eq(s.force.regiments[p].morale, before - 4, "hold: 500 per mille of the fall")
 
 
 ## --- the end -------------------------------------------------------------
@@ -379,8 +379,8 @@ func test_battle_keeps_its_id_beyond_five_rounds_and_rout_until_separation() -> 
 	assert_eq(BattleOrders.kind(battle, "def"), "retreat")
 	assert_eq(Battle.of(s2, p).id, routed_id)
 	assert_eq(ArmyRoute.order_of(repo, s2, p), ArmySystem.ORDER_MARCH, "the routed fall back to a town")
-	assert_eq(s2.regiments[p].tie.disengaging, 1)
-	assert_eq(s2.foes[f].order, ArmySystem.ORDER_GARRISON, "the winner holds the field")
+	assert_eq(s2.force.regiments[p].tie.disengaging, 1)
+	assert_eq(s2.force.foes[f].order, ArmySystem.ORDER_GARRISON, "the winner holds the field")
 	var reach := int(repo.bal("battle_contact_km")) * 1000
 	Play.shift(s2, p, Vector2i(-3 * reach, 0))
 	_next_day(s2)
@@ -422,19 +422,18 @@ func test_evade_stance_starts_its_route_on_contact_and_leaves_once_apart() -> vo
 	_place(s, q, _spot(s) + Vector2i(0, 1000))
 	_foe(s, f, _spot(s) + Vector2i(1000, 0))
 	Regiment.edit_of(s, p).stance = "evade"
-	var morale: int = s.regiments[p].morale
+	var morale: int = s.force.regiments[p].morale
 	var events := BattleDay._settle_day(repo, s)
-	assert_eq(s.regiments[p].morale, morale - int(repo.bal("battle_retreat_morale_loss")), "the retreat costs it heart")
+	assert_eq(s.force.regiments[p].morale, morale - int(repo.bal("battle_retreat_morale_loss")), "the retreat costs it heart")
 	assert_true(_in_battle(s, p), "the route has not yet carried it clear")
 	assert_true(_in_battle(s, q), "its steady neighbour stays")
 	assert_eq(ArmyRoute.order_of(repo, s, p), ArmySystem.ORDER_MARCH)
-	assert_true(s.regiments[p].tie.battle_retreat)
+	assert_true(s.force.regiments[p].tie.battle_retreat)
 	assert_eq(_kinds(events, "withdrawal").size(), 0, "it has not left yet")
 	_next_day(s)
 	var next := BattleDay._settle_day(repo, s)
 	assert_true(_in_battle(s, p), "no movement: still in it the next day")
 	assert_eq(_kinds(next, "round")[0].units_of("def"), [q] as Array[String], "its neighbour has come up and fights alone")
-	assert_false(s.regiments[p].tie.holds("disengaged_until"))
 
 
 func test_hold_stance_never_retreats() -> void:
@@ -459,7 +458,7 @@ func test_hold_stance_never_retreats() -> void:
 			assert_eq(s.battle.battles.size(), 1)
 		else:
 			assert_true(_in_battle(s, p), "steady remains exposed until it moves clear")
-			assert_true(s.regiments[p].tie.battle_retreat)
+			assert_true(s.force.regiments[p].tie.battle_retreat)
 
 
 func test_steady_retreats_below_retreat_odds() -> void:
@@ -481,7 +480,7 @@ func test_steady_retreats_below_retreat_odds() -> void:
 		var mine_odds := 1000 - BattleRounds.odds_permille(a, d)   # the defender's share
 		repo.battle_stances["steady"].retreat_odds_permille = mine_odds + margin
 		BattleDay._settle_day(repo, s)
-		outcomes[margin] = s.regiments[p].tie.battle_retreat
+		outcomes[margin] = s.force.regiments[p].tie.battle_retreat
 	assert_true(bool(outcomes[1]), "odds one below retreat_odds_permille: withdrawal starts")
 	assert_false(bool(outcomes[0]), "odds at retreat_odds_permille: no withdrawal")
 
@@ -501,8 +500,7 @@ func test_no_safe_town_leaves_withdrawing_army_exposed() -> void:
 	BattleDay._settle_day(repo, s)
 	assert_true(_in_battle(s, p), "no destination: it stays in contact")
 	assert_ne(ArmyRoute.order_of(repo, s, p), ArmySystem.ORDER_MARCH, "no town to march for: it halts")
-	assert_false(s.regiments[p].tie.holds("disengaged_until"))
-	assert_false(Msg.is_blank(s.regiments[p].tie.withdrawal_reason))
+	assert_false(Msg.is_blank(s.force.regiments[p].tie.withdrawal_reason))
 	_next_day(s)
 	BattleDay._settle_day(repo, s)
 	assert_true(_in_battle(s, p), "still exposed next morning")
@@ -559,12 +557,12 @@ func test_march_away_mid_battle_removes_unit() -> void:
 	assert_eq(s.battle.battles.size(), 1, "the battle goes on")
 	assert_eq(s.battle.battles[0].def.units, [mine[0], mine[1]], "an order alone does not move the column clear")
 	assert_eq(ArmyRoute.order_of(repo, s, mine[0]), ArmySystem.ORDER_MARCH, "on its own orders")
-	assert_eq(s.regiments[mine[0]].dest_x_m, _spot(s).x - 30_000, "to where it was sent")
+	assert_eq(s.force.regiments[mine[0]].dest_x_m, _spot(s).x - 30_000, "to where it was sent")
 	var left: Array[BattleNews.Leaver] = _kinds(events, "round")[0].left
 	assert_eq(left.size(), 0, "still within contact range")
 	# Place it at its route endpoint to isolate the physical exit condition.
 	_next_day(s)
-	Play.shift(s, mine[0], Vector2i(_spot(s).x - 30_000 - s.regiments[mine[0]].x_m, 0))
+	Play.shift(s, mine[0], Vector2i(_spot(s).x - 30_000 - s.force.regiments[mine[0]].x_m, 0))
 	BattleDay._settle_day(repo, s)
 	assert_false(_in_battle(s, mine[0]), "physical separation completes withdrawal")
 
@@ -578,7 +576,7 @@ func test_battle_with_one_side_emptied_ends() -> void:
 	_foe(s, f, _spot(s) + Vector2i(1000, 0))
 	BattleDay._settle_day(repo, s)
 	ArmyRoute.set_march(repo, s, p, MapCoords.metres_to_pack(repo, _spot(s) - Vector2i(30_000, 0)))
-	Play.shift(s, p, Vector2i(_spot(s).x - 30_000 - s.regiments[p].x_m, 0))
+	Play.shift(s, p, Vector2i(_spot(s).x - 30_000 - s.force.regiments[p].x_m, 0))
 	_next_day(s)
 	var events := BattleDay._settle_day(repo, s)
 	assert_eq(s.battle.battles.size(), 0, "no battle is left with one side")
@@ -590,7 +588,7 @@ func test_battle_with_one_side_emptied_ends() -> void:
 	_place(s2, p, _spot(s2))
 	_foe(s2, f, _spot(s2) + Vector2i(1000, 0))
 	BattleDay._settle_day(repo, s2)
-	s2.foes.erase(f)
+	s2.force.foes.erase(f)
 	_next_day(s2)
 	var ev2 := BattleDay._settle_day(repo, s2)
 	assert_eq(s2.battle.battles.size(), 0)
@@ -626,8 +624,8 @@ func test_battle_state_is_deterministic() -> void:
 	assert_true((a[0] as Array).any(func(e: Dictionary) -> bool: return e["kind"] == "start"), "they fought")
 	assert_eq(a, b, "the same events")
 	assert_eq(StateRecord.save_list(s.battle.battles), StateRecord.save_list(twin.battle.battles))
-	assert_eq(StateRecord.save_table(s.regiments), StateRecord.save_table(twin.regiments))
-	assert_eq(StateRecord.save_table(s.foes), StateRecord.save_table(twin.foes))
+	assert_eq(StateRecord.save_table(s.force.regiments), StateRecord.save_table(twin.force.regiments))
+	assert_eq(StateRecord.save_table(s.force.foes), StateRecord.save_table(twin.force.foes))
 	assert_eq(s.battle.foe_next_id, twin.battle.foe_next_id)
 
 
@@ -682,8 +680,8 @@ func test_a_battle_saves_whole_numbers_and_loads_back() -> void:
 	BattleDay._settle_day(repo, s)
 	assert_eq(s.battle.battles.size(), 1)
 	_no_floats(s.battle.battles, "battles")
-	for code: String in s.foes:
-		_no_floats(s.foes[code].to_dict(), code)
+	for code: String in s.force.foes:
+		_no_floats(s.force.foes[code].to_dict(), code)
 	var back := SuiteData.reloaded(s)
 	assert_eq(StateRecord.save_list(back.battle.battles), StateRecord.save_list(s.battle.battles), "the battle survives the save")
 	_next_day(s)

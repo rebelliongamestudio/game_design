@@ -15,7 +15,7 @@ func before_each() -> void:
 	repo = SuiteData.repo()
 	s = SuiteData.summoned(repo, SuiteData.campaign(repo, 42))
 	s.march.supply_lines.clear()
-	var codes: Array = s.regiments.keys().filter(func(c: String) -> bool:
+	var codes: Array = s.force.regiments.keys().filter(func(c: String) -> bool:
 		return not Units.is_naval(repo, c, s) and ArmyStores.supply_use(repo, Units.row(repo, c, s), s) >= Calendar.DAYS_PER_TICK)
 	codes.sort()
 	code = codes[0]
@@ -65,7 +65,7 @@ func _stock(units: int) -> void:
 
 
 func _held(c := "") -> int:
-	return s.regiments[c if c != "" else code].supplies
+	return s.force.regiments[c if c != "" else code].supplies
 
 
 ## A day's draws, as [regiment, town, units].
@@ -169,7 +169,7 @@ func test_several_columns_share_what_a_town_can_spare() -> void:
 
 ## The plan reckons with what the towns give: the same day's march, as the kernel would feed it.
 func test_a_planned_march_is_not_short_where_a_town_feeds_it() -> void:
-	var here := s.regiments[code].at()
+	var here := s.force.regiments[code].at()
 	var way: Array[Vector2i] = []
 	for n in 12:
 		way.append(here if n == 1 else here + Vector2i(0, 900000))   # past the town on its second day, else out of the realm

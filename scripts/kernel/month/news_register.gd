@@ -4,8 +4,8 @@ extends RefCounted
 ## To add a thing that can happen: a class of News, and a row. To have a subject hear of it: a word in that row.
 ##
 ## A class is called by what has happened, never by who hears it, and tells of one thing, so that the row says who hears
-## of that. RegimentTold, HostTold and CourierTold are the exceptions: each has several kinds of news in one class, for
-## one who hears them all alone, the king's letters or the screens. A kind of these that another hears too gets a class
+## of that. RegimentTold, HostTold, SiegeTold and CourierTold are the exceptions: each has several kinds of news in one class, for
+## those who hear them all, the king's letters or the screens. A kind of these that another hears too gets a class
 ## of its own, as UnitEmptied and LineBarred have.
 
 
@@ -23,8 +23,8 @@ static func table() -> NewsTable:
 	const WAKE := NewsTable.WAKE
 	return NewsTable.new([MarchListener, PostListener, BattleListener, RegimentsListener, EnemyListener, CouncilListener, LettersListener,
 			OutsideListener], {
-		# Two of these write in the regiment too, which is not theirs, until it has data of its own (#2207, the last step):
-		# the line folds its month's figures into it, and the tasks halt it where it was travelling for one.
+		# The tasks also have the march halt it where it was travelling for one (ArmyTasks.release), until the march does
+		# that as it hears of it (#2207).
 		OrdersLapsed: {MarchListener: WAKE, BattleListener: WAKE, RegimentsListener: WAKE},
 		DevelopmentTierMoved: {CouncilListener: WAKE},
 		TownFell: {CouncilListener: WAKE},
@@ -42,6 +42,7 @@ static func table() -> NewsTable:
 		RegimentArrived: {OutsideListener: ON_TURN},
 		AttackOver: {OutsideListener: ON_TURN},
 		HostTold: {LettersListener: ON_TURN},
+		SiegeTold: {LettersListener: ON_TURN, OutsideListener: ON_TURN},
 		RaidBegun: {LettersListener: ON_TURN, OutsideListener: ON_TURN},
 		SpoilsPaid: {LettersListener: ON_TURN, OutsideListener: ON_TURN},
 		BattleOver: {CouncilListener: ON_TURN, LettersListener: ON_TURN, OutsideListener: ON_TURN},

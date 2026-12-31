@@ -21,7 +21,7 @@ func before_each() -> void:
 	s.day = 1
 	capital = repo.capital_of(repo.resolve_realm("player_realm")).code
 	away = TownStores.realm_towns(repo, s).filter(func(town: String) -> bool: return town != capital)[0]
-	for code: String in s.regiments.keys():
+	for code: String in s.force.regiments.keys():
 		Play.place(repo, s, code, Play.town_m(repo, away), ArmySystem.ORDER_STANDBY)
 	guard = Play.by_size(repo, Play.land_regiments(repo).filter(func(c: String) -> bool: return HouseMen.is_kings(repo, s, c)), false)[0]
 	Play.place(repo, s, guard, Play.town_m(repo, capital), ArmySystem.ORDER_GARRISON)
@@ -42,11 +42,11 @@ func __besiege(of: String) -> Array:
 	s.force.hosts[host].aim(EnemyHost.KIND_TOWN, capital)
 	EnemyHostMarch._ensure_deployments(repo, s)
 	SiegeOpening.ensure_for(repo, s, host)
-	return HostSieges.settle_day(repo, s, [])
+	return Play.sieges_day(repo, s, [])
 
 
 ## The capital's letter of a day whose sieges brought `events`.
-func __write(events: Array[WarNews]) -> void:
+func __write(events: Array[SiegeNews]) -> void:
 	CapitalLetters.route(repo, s, LettersOfTheDay.told_in(repo, events, LettersOfTheDay.Teller.CAPITAL))
 
 
@@ -82,11 +82,11 @@ func test_a_foreign_host_makes_the_same_letter_without_the_war_to_win() -> void:
 
 func test_another_town_and_the_days_after_make_none() -> void:
 	var events := __besiege(Play.host(repo, RaidHost.ROLE_MAIN))
-	for e: WarNews in events:
+	for e: SiegeNews in events:
 		if e is SiegeNews:
 			(e as SiegeNews).town = away
 	__write(events)
-	__write(HostSieges.settle_day(repo, s, []))
+	__write(Play.sieges_day(repo, s, []))
 	assert_eq(__letters(), [])
 
 

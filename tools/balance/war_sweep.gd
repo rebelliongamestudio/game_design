@@ -126,7 +126,7 @@ func __war(state: GameState, days: int) -> String:
 				turned[event["host"]] = event["day"]
 				print("TURNED day %d %s %s: %s" % [int(event["day"]) - __crossing(), event["host"], event["mode"], event["why"]])
 				tally["beaten"] += 1 if String(event["why"]).begins_with("beaten") else 0
-		for news in engine.day_siege:
+		for news in engine.outside.sieges:
 			var event := news.to_dict()
 			if event.get("kind", "") == "siege_begin":
 				print("SIEGE day %d %s %s" % [state.absolute_day() - __crossing(), event["town"], TownWalls.works_of(__repo, state, event["town"])])
@@ -186,7 +186,7 @@ func __men(state: GameState, foes: bool) -> int:
 		for host: String in EnemyHost.hosts_in(__repo, state, __roles):
 			codes.append_array(EnemyHost.regiments_of(state, host))
 	else:
-		codes = state.regiments.keys().filter(func(c: String) -> bool: return Regiment.militia_town_of(state, c) == "")
+		codes = state.force.regiments.keys().filter(func(c: String) -> bool: return Regiment.militia_town_of(state, c) == "")
 	return codes.reduce(func(sum: int, c: String) -> int: return sum + MilitaryRoster.living(state, c), 0)
 
 
@@ -198,7 +198,7 @@ func __raise(state: GameState) -> Array:
 		return [MapCoords.dist2(Play.town_m(__repo, town), home), town])
 	towns.sort()
 	__muster = Play.town_m(__repo, towns[0][1])
-	var units: Array = state.regiments.keys().filter(func(c: String) -> bool:
+	var units: Array = state.force.regiments.keys().filter(func(c: String) -> bool:
 		return not Units.is_naval(__repo, c, state) and Units.can_fight(__repo, state, c)).map(func(c: String) -> Array:
 			return [-ArmyPower.power(__repo, state, c, "attack"), c])
 	units.sort()
@@ -222,9 +222,9 @@ func __apart() -> bool:
 ## attack order sends it; the others come back to the muster town. `--crown apart`: each for itself.
 func __strike(state: GameState, army: Array) -> void:
 	var free: Array = army.filter(func(c: String) -> bool:
-		if not state.regiments.has(c) or not Units.can_fight(__repo, state, c) or Battle.of(state, c) != null:
+		if not state.force.regiments.has(c) or not Units.can_fight(__repo, state, c) or Battle.of(state, c) != null:
 			return false
-		var unit: Regiment = state.regiments[c]
+		var unit: Regiment = state.force.regiments[c]
 		return unit.tie.disengaging == 0 and unit.tie.let_go_until < 0 and unit.morale >= 40 and not unit.tie.captured)
 	if __apart():
 		for code: String in free:
@@ -253,5 +253,5 @@ func __send(state: GameState, free: Array, least: int) -> void:
 			Regiment.edit_of(state, code).follow_foe = foes[0][1]
 		return
 	for code: String in free:
-		if not MapCoords.within_m(Units.at_m(__repo, state, code), __muster, BODY_M) and state.regiments[code].order != ArmySystem.ORDER_MARCH:
+		if not MapCoords.within_m(Units.at_m(__repo, state, code), __muster, BODY_M) and state.force.regiments[code].order != ArmySystem.ORDER_MARCH:
 			ArmyRoute.set_march_m(__repo, state, code, __muster)

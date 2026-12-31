@@ -1091,7 +1091,7 @@ func __take(s: GameState, lost: Array[MenMove.OfCohort]) -> PrisonerSystem.Captu
 	var raiders := data.resolve_realm("raider_realm")
 	var foe: String = s.force.army_roster.keys().filter(func(c: String) -> bool:
 		return ArmySystem.realm_of(data, c, s) == raiders and MilitaryRoster.fit(s, c) > 100)[0]
-	s.foes[foe] = ArmySystem.starting_state(data, s.force.army_roster[foe], s)
+	s.force.put_foe(foe, ArmySystem.starting_state(data, s.force.army_roster[foe], s))
 	return BattleCaptives._take(data, s, PrisonerSystem.Capture.new("taken", 900001, {foe: 1}, lost, "taken"))
 
 ## The three answers cost what §6b says: the one read out in the hall is paid

@@ -16,7 +16,7 @@ func before_each() -> void:
 	s = SuiteData.campaign(repo, 11)
 	main = Play.host(repo, RaidHost.ROLE_MAIN)
 	var depot := TownStores.depot(repo, s)
-	for code: String in s.regiments.keys():
+	for code: String in s.force.regiments.keys():
 		Play.place(repo, s, code, Play.town_m(repo, depot), ArmySystem.ORDER_STANDBY)
 	for row in repo.raid_hosts:
 		if row.host_code == main:
@@ -94,16 +94,16 @@ func test_on_half_rations_it_eats_half_and_attacks_nobody() -> void:
 	__hungry_days(1)
 	assert_eq([__host().hunger, __host().is_weak()], ["half", true])
 	var column: String = EnemyHost.regiments_of(s, main)[0]
-	var before := s.foes[column].supplies
+	var before := s.force.foes[column].supplies
 	var bite := ArmyStores.day_bite(ArmyStores.supply_use(repo, Units.row(repo, column, s), s), s.day)
 	__hungry_days(1)
 	@warning_ignore("integer_division")
-	assert_eq(before - s.foes[column].supplies, (bite + 1) / 2)
+	assert_eq(before - s.force.foes[column].supplies, (bite + 1) / 2)
 	# one that nobody has sent to open the host's road for its wagons
 	column = EnemyHost.regiments_of(s, main).filter(func(code: String) -> bool: return not HostErrands._of_day(repo, s, main).has(code))[0]
 	Regiment.edit_of(s, column).order = ArmySystem.ORDER_MARCH
 	EnemyAi.step_day(repo, s)
-	assert_ne(s.foes[column].order, ArmySystem.ORDER_MARCH, "it halts where it is")
+	assert_ne(s.force.foes[column].order, ArmySystem.ORDER_MARCH, "it halts where it is")
 	s.force.host_to_write(main).aim("", "")
 	assert_eq(Play.hosts_tell(s, EnemyAi._think.bind(repo, s, main)), [], "it stands, and does not go home for want of a target")
 	assert_eq(__host().mode, EnemyHost.MODE_ADVANCE)
@@ -118,7 +118,7 @@ func test_with_nothing_left_men_leave_by_the_crowns_own_rule() -> void:
 	__hungry_days(1)
 	@warning_ignore("integer_division")
 	assert_eq(Desertion.total(s, column), fit * int(repo.bal("desert_permille_per_day")) / 1000)
-	assert_eq(s.foes[column].morale, 60 - int(repo.bal("army_morale_starving_day")))
+	assert_eq(s.force.foes[column].morale, 60 - int(repo.bal("army_morale_starving_day")))
 
 
 func test_seven_days_with_nothing_on_end_send_it_home_and_a_fed_one_starts_the_count_again() -> void:

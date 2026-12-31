@@ -11,7 +11,7 @@ extends RefCounted
 ## A town the crown knows: a realm town, one of a province that rose against it (it was the king's until
 ## then), or one a filed report covers (the same gate as the town card: Intel.known_level above `basic`, else
 ## a `town_people` report).
-static func _known_town(repo: DataRepository, state: GameState, burg: String) -> bool:
+static func known_town(repo: DataRepository, state: GameState, burg: String) -> bool:
 	if not repo.burgs.has(burg):
 		return false
 	if state.realm.revolt != null and state.land.realm_of_town(burg) == state.realm.revolt.realm:
@@ -24,10 +24,10 @@ static func _known_town(repo: DataRepository, state: GameState, burg: String) ->
 ## The crown's own land unit with men under arms and not captured.
 static func _own_land_unit(repo: DataRepository, state: GameState, realm: String, code: String) -> bool:
 	var reg := Units.row(repo, code, state)
-	if reg == null or Units.is_foe(state, code) or not state.regiments.has(code):
+	if reg == null or Units.is_foe(state, code) or not state.force.regiments.has(code):
 		return false
 	return reg.kingdom_code == realm and not reg.is_naval \
-		and not (state.regiments[code] as Regiment).tie.captured \
+		and not (state.force.regiments[code] as Regiment).tie.captured \
 		and ArmySystem.fit_count(repo, state, code) > 0
 
 
@@ -38,7 +38,7 @@ static func __known_towns_in(repo: DataRepository, state: GameState, center_m: V
 	var r2 := radius_m * radius_m
 	for c: String in codes:
 		var d := MapManors.town_point_m(repo, c) - center_m
-		if d.x * d.x + d.y * d.y <= r2 and _known_town(repo, state, c):
+		if d.x * d.x + d.y * d.y <= r2 and known_town(repo, state, c):
 			out.append(c)
 	return out
 
@@ -307,8 +307,8 @@ static func receive(repo: DataRepository, state: GameState, id: String, revision
 	if _current(state, unit) == task and (given.cancel or given.kind != "search"):
 		_stop_travel(state, unit)
 	if not given.cancel:
-		Regiment.edit_of(state, unit).unset("follow_foe")
-		Regiment.edit_of(state, unit).unset("burn_camp")
+		ArmyAttack.let_be(Regiment.edit_of(state, unit))
+		CampBurning.call_off(Regiment.edit_of(state, unit))
 		BattleMarch.forget(state, unit)
 	var status := Receipt.CANCELLED if given.cancel else Receipt.RECEIVED
 	member.status = status if revision == task.newest() else ArmyTask.Member.PENDING
@@ -398,7 +398,7 @@ static func besiegers(state: GameState) -> Dictionary[String, String]:
 	var out: Dictionary[String, String] = {}
 	if state.army.army_tasks.is_empty():
 		return out
-	for code: String in state.regiments:
+	for code: String in state.force.regiments:
 		var town := _besieging(state, code)
 		if town != "":
 			out[code] = town
@@ -407,7 +407,7 @@ static func besiegers(state: GameState) -> Dictionary[String, String]:
 
 ## The way it goes for its task ends where it stands. Whether it went one.
 static func _stop_travel(state: GameState, code: String) -> bool:
-	var record: Regiment = state.regiments.get(code)
+	var record: Regiment = state.force.regiments.get(code)
 	if record == null or record.march.travel_task_id == "":
 		return false
 	var entry := Regiment.edit_of(state, code)
@@ -415,7 +415,7 @@ static func _stop_travel(state: GameState, code: String) -> bool:
 	# Battle withdrawal owns its route even after separation from combat.
 	if entry.tie.battle_retreat or entry.tie.disengaging != 0:
 		return false
-	entry.march.departure = null
+	ArmyRoute.drop_departure(entry)
 	ArmyRoute.clear_route(entry)
 	ArmyRoute.halt(state, code)
 	return true
@@ -426,7 +426,7 @@ static func pause_battles(state: GameState) -> Array:
 	var stopped: Array = []
 	if state.army.army_tasks.is_empty() or Battle.all(state).is_empty():
 		return stopped
-	var codes: Array = state.regiments.keys()
+	var codes: Array = state.force.regiments.keys()
 	codes.sort()
 	for code: String in codes:
 		if Battle.of(state, code) == null:
@@ -456,7 +456,7 @@ static func pause_battles(state: GameState) -> Array:
 static func step_day(repo: DataRepository, state: GameState) -> void:
 	pause_battles(state)
 	ArmySieges._muster(repo, state)
-	var codes: Array = state.regiments.keys()
+	var codes: Array = state.force.regiments.keys()
 	codes.sort()
 	for code: String in codes:
 		var task := _current(state, code)

@@ -99,7 +99,7 @@ func test_a_fresh_campaign_follows_the_defaults_and_the_packs_rates() -> void:
 		assert_eq(LawSystem.number(repo, s, "tariff_rate", code), int(opens["tariff_rate"]), code)
 		assert_eq(LawSystem.value(repo, s, "justice_severity", code), "3", code)
 		assert_eq(LawSystem.value(repo, s, "church_policy", code), "none", code)
-	var unit := String(s.regiments.keys()[0]) if not s.regiments.is_empty() else "no_such_unit"
+	var unit := String(s.force.regiments.keys()[0]) if not s.force.regiments.is_empty() else "no_such_unit"
 	assert_eq(CampLaws.value(repo, s, "plunder", unit), "forbid", "a military law reads its default")
 	assert_eq(CampLaws.value(repo, s, "obey_command", unit), "off", "a toggle defaults to off")
 	assert_eq(LawSystem.as_number(repo, "obey_command", CampLaws.value(repo, s, "obey_command", unit)), 0)

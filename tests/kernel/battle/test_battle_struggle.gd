@@ -16,11 +16,11 @@ func __two(apart_m: int) -> void:
 	repo.balance["battle_stop_odds_permille"] = 0
 	state = Scenario.two_battles(repo, 10)
 	var mine: Array = Play.land_regiments(repo, 400)
-	var at := state.regiments[String(mine[0])].at() + Vector2i(0, apart_m)
+	var at := state.force.regiments[String(mine[0])].at() + Vector2i(0, apart_m)
 	Play.place(repo, state, String(mine[1]), at, ArmySystem.ORDER_STANDBY)
-	var foes: Array = state.foes.keys()
+	var foes: Array = state.force.foes.keys()
 	var second: String = foes.filter(func(code: String) -> bool:
-		return absi(state.foes[code].y_m - state.regiments[String(mine[0])].y_m) > 50000)[0]
+		return absi(state.force.foes[code].y_m - state.force.regiments[String(mine[0])].y_m) > 50000)[0]
 	Play.place(repo, state, second, at + Vector2i(1000, 0), ArmySystem.ORDER_STANDBY)
 
 

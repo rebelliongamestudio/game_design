@@ -28,9 +28,9 @@ func before_each() -> void:
 	var land := Play.land_regiments(repo)
 	code = String(land[0])
 	comrade = String(land[1])
-	foe = String(s.foes.keys()[0])
-	s.foes = {foe: s.foes[foe]}
-	for unit: String in s.regiments:
+	foe = String(s.force.foes.keys()[0])
+	s.force.foes = {foe: s.force.foes[foe]}
+	for unit: String in s.force.regiments:
 		_put(Regiment.edit_of(s, unit), FAR)
 	home = _dry_ground()
 	_put(Regiment.edit_of(s, code), home)
@@ -76,7 +76,7 @@ func _day() -> Array:
 
 
 func _dest() -> Vector2i:
-	return Vector2i(s.regiments[code].dest_x_m, s.regiments[code].dest_y_m)
+	return Vector2i(s.force.regiments[code].dest_x_m, s.force.regiments[code].dest_y_m)
 
 
 func test_it_follows_the_foe_it_sees() -> void:
@@ -120,7 +120,7 @@ func test_a_comrade_near_by_reports_him_and_a_distant_one_does_not() -> void:
 
 func test_it_ends_with_the_foe() -> void:
 	_attack()
-	s.foes.erase(foe)
+	s.force.foes.erase(foe)
 	assert_eq(_day(), ["news.army.attack_destroyed"])
 	assert_eq(ArmyAttack.foe_of(s, code), "")
 	assert_eq(ArmyRoute.order_of(repo, s, code), ArmySystem.ORDER_GARRISON)

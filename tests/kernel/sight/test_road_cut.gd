@@ -15,7 +15,7 @@ func before_each() -> void:
 	repo = SuiteData.repo()
 	s = SuiteData.campaign(repo, 42)
 	_stands = repo.pack_stances.duplicate()
-	s.foes.clear()
+	s.force.foes.clear()
 	s.sight.sightings.clear()
 	var realm := repo.resolve_realm("player_realm")
 	for kingdom: String in s.realm.realms:
@@ -24,7 +24,7 @@ func before_each() -> void:
 	repo.pack_stances["%s>%s" % [realm, _raider()]] = "Enemy"
 	ForeignRealm.edit_of(s, _raider()).band = "Enemy"
 	# a road with no enemy near it, long enough for two to stand on it apart
-	for unit: String in s.regiments:
+	for unit: String in s.force.regiments:
 		if Units.is_naval(repo, unit, s):
 			continue
 		for from: String in TownStores.realm_towns(repo, s):
@@ -70,7 +70,7 @@ func _stand(unit: String, share: float) -> void:
 func _stand_as_host(unit: String, share: float, host := HOST) -> void:
 	var entry := ArmySystem.starting_state(repo, s.force.army_roster[unit], s)
 	entry.host = host
-	s.foes[unit] = entry
+	s.force.put_foe(unit, entry)
 	var at := MapCoords.pack_to_metres(repo, _on_the_road(share))
 	Regiment.edit_of(s, unit).x_m = at.x
 	Regiment.edit_of(s, unit).y_m = at.y
@@ -205,7 +205,7 @@ func test_the_letter_and_the_card_say_it() -> void:
 ## Regiments whose roads one enemy cuts at one place share a line; another cut has its own.
 func test_roads_cut_alike_share_a_line() -> void:
 	_stand(_garrisons()[0], 0.5)
-	var beside: String = s.regiments.keys().filter(func(unit: String) -> bool: return unit != code and not Units.is_naval(repo, unit, s))[0]
+	var beside: String = s.force.regiments.keys().filter(func(unit: String) -> bool: return unit != code and not Units.is_naval(repo, unit, s))[0]
 	var there := Regiment.edit_of(s, beside)
 	there.x_m = Units.at_m(repo, s, code).x
 	there.y_m = Units.at_m(repo, s, code).y

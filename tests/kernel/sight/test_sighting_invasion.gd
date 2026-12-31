@@ -57,7 +57,7 @@ func test_the_no_orders_run_sees_the_invasion() -> void:
 		var today := s.absolute_day()
 		Play.day(engine, s, true)
 		var seen := Sight.seen_foes(repo, s).filter(func(c: String) -> bool:
-			return String(s.foes[c].host) == main)
+			return String(s.force.foes[c].host) == main)
 		if seen.is_empty():
 			continue
 		seen_on = today
@@ -67,21 +67,21 @@ func test_the_no_orders_run_sees_the_invasion() -> void:
 			assert_eq(s.sight.sightings[c].source, "seen")
 			assert_eq(s.sight.sightings[c].day, today, "refreshed as the day ended")
 			assert_eq(s.sight.sightings[c].men % 100, 0, "an estimate, rounded")
-		for c: String in s.foes:
+		for c: String in s.force.foes:
 			if not c in Sight.seen_foes(repo, s):
 				assert_false(c in drawn, c + " is out of sight: not drawn")
 		assert_false(s.sight.sightings.has(Sighting.HOST_KEY + main), "the main host is seen: its rumour is done")
 	assert_gt(seen_on, first - 1, "the main host is seen after it crosses (day %d)" % seen_on)
 	# a spy sent to a column out of sight
 	var hidden := ""
-	var codes: Array = s.foes.keys()
+	var codes: Array = s.force.foes.keys()
 	codes.sort()
 	for c: String in codes:
 		if Sight.men_of(repo, s, c) > 0 and not c in Sight.seen_foes(repo, s) and not s.sight.sightings.has(c):
 			hidden = c
 			break
 	assert_ne(hidden, "", "a column the crown has not seen")
-	var e: Regiment = s.foes[hidden]
+	var e: Regiment = s.force.foes[hidden]
 	SpySystem.observe(repo, s, Courier.new(0, CourierKind.SPY, "", e.at()))
 	var g: Sighting = s.sight.sightings.get(hidden)
 	assert_eq(g.source, "spy", "the spy's report leaves a ghost")

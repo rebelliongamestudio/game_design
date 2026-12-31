@@ -10,15 +10,25 @@ extends RefCounted
 static func refusal(repo: DataRepository, state: GameState, reg: Unit, foe: String) -> Dictionary:
 	if reg.is_naval:
 		return Msg.make("order.refused.attack_by_fleet", {"regiment": reg.regiment_code})
-	if not state.foes.has(foe) or not foe in Sight.seen_foes(repo, state):
+	if not state.force.foes.has(foe) or not foe in Sight.seen_foes(repo, state):
 		return Msg.make("order.refused.attack_unseen")
 	return Msg.ok()
 
 
 ## The foe the regiment follows, "" when it follows none.
 static func foe_of(state: GameState, code: String) -> String:
-	var entry: Regiment = state.regiments.get(code)
+	var entry: Regiment = state.force.regiments.get(code)
 	return entry.follow_foe if entry != null else ""
+
+
+## `entry`, a regiment taken with Regiment.edit_of, marches after `foe`.
+static func follow(entry: Regiment, foe: String) -> void:
+	entry.follow_foe = foe
+
+
+## `entry` marches after nobody any longer.
+static func let_be(entry: Regiment) -> void:
+	entry.unset("follow_foe")
 
 
 ## The foe's name, kept in what is written about him: a town's militia leaves the roster when it is
@@ -46,7 +56,7 @@ static func __sees(repo: DataRepository, state: GameState, code: String, foe: St
 ## ends. Returns the ends as messages, one a regiment.
 static func follow_day(repo: DataRepository, state: GameState) -> Array:
 	var said: Array = []
-	var codes: Array = state.regiments.keys()
+	var codes: Array = state.force.regiments.keys()
 	codes.sort()
 	for code: String in codes:
 		var foe := foe_of(state, code)
@@ -55,12 +65,12 @@ static func follow_day(repo: DataRepository, state: GameState) -> Array:
 		var battle := Battle.of(state, code)
 		if battle != null:
 			if Battle.side_of(battle, foe) != "":
-				Regiment.edit_of(state, code).unset("follow_foe")   # it has reached him
+				let_be(Regiment.edit_of(state, code))   # it has reached him
 			continue
 		var end := __end_of(repo, state, code, foe)
 		if end != "":
 			var entry := Regiment.edit_of(state, code)
-			entry.unset("follow_foe")
+			let_be(entry)
 			if entry.order == ArmySystem.ORDER_MARCH and not entry.tie.battle_retreat:
 				ArmyRoute.set_garrison(repo, state, code)
 			said.append(Msg.make(end, {"regiment": code, "foe": name_of(repo, state, foe),
@@ -69,7 +79,7 @@ static func follow_day(repo: DataRepository, state: GameState) -> Array:
 		var there := Units.at_m(repo, state, foe)
 		if __sees(repo, state, code, foe) and not __in_contact(repo, Units.at_m(repo, state, code), there):
 			BattleTaskSystem.aim(repo, state, code, Regiment.edit_of(state, code), there)
-			Regiment.edit_of(state, code).follow_foe = foe
+			follow(Regiment.edit_of(state, code), foe)
 	for end: Dictionary in said:
 		NewsBus.post(repo, state, AttackOver.of(end))
 	return said
@@ -77,14 +87,14 @@ static func follow_day(repo: DataRepository, state: GameState) -> Array:
 
 ## The news that ends the attack today (a message's key), "" while it goes on.
 static func __end_of(repo: DataRepository, state: GameState, code: String, foe: String) -> String:
-	var entry: Regiment = state.regiments[code]
-	if not state.foes.has(foe) or Sight.men_of(repo, state, foe) <= 0:
+	var entry: Regiment = state.force.regiments[code]
+	if not state.force.foes.has(foe) or Sight.men_of(repo, state, foe) <= 0:
 		return "news.army.attack_destroyed"
 	if entry.tie.battle_retreat or entry.tie.captured or not Units.can_fight(repo, state, code):
 		return "news.army.attack_broken_off"
 	# his host camps round its home (ArmyMarch._spread_foe): he is home where he has stopped in that camp
-	if state.foes[foe].order != ArmySystem.ORDER_MARCH and EnemyHost.homeward(state, foe) and MapCoords.within_m(Units.at_m(repo, state, foe),
-			EnemyHost.home_m(repo, state, state.foes[foe].host), int(repo.bal("army_spread_reach_m"))):
+	if state.force.foes[foe].order != ArmySystem.ORDER_MARCH and EnemyHost.homeward(state, foe) and MapCoords.within_m(Units.at_m(repo, state, foe),
+			EnemyHost.home_m(repo, state, state.force.foes[foe].host), int(repo.bal("army_spread_reach_m"))):
 		return "news.army.attack_foe_home"
 	if entry.order != ArmySystem.ORDER_MARCH and not __sees(repo, state, code, foe):
 		return "news.army.attack_lost"

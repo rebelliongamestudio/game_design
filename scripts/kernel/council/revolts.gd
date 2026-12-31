@@ -6,7 +6,7 @@ extends RefCounted
 ## data/council/revolt_commands.csv and revolt_kin.csv.
 ##
 ## Their land is the rebel realm's (`rebel_realm` of the pack), so whatever asks which provinces are
-## the king's leaves it out by itself; their regiments are foes (GameState.foes) under one host.
+## the king's leaves it out by itself; their regiments are foes (ForceData.foes) under one host.
 
 const __REALM := "rebel_realm"
 const __OUR_REALM := "player_realm"
@@ -275,7 +275,7 @@ static func __claims(repo: DataRepository, state: GameState) -> Dictionary[Strin
 	var goes := __families(state, state.realm.revolt.faction, 101)   # nobody hidden goes that far
 	var commands := __commands(repo, state)
 	var out: Dictionary[String, int] = {}
-	var codes: Array = state.regiments.keys() + EnemyHost.columns_of(state, state.realm.revolt.host)
+	var codes: Array = state.force.regiments.keys() + EnemyHost.columns_of(state, state.realm.revolt.host)
 	codes.sort()
 	for code: String in codes:
 		var family := Regiment.of(state, code).house_service.house
@@ -325,7 +325,7 @@ static func __going(repo: DataRepository, state: GameState, claims: Dictionary[S
 		var place := {}  # code -> [serves the king, square of the way to the seat, code]
 		for code in codes:
 			share += ArmySystem.living_count(repo, state, code) * _share_permille(repo, state, code, claims[code])
-			var entry := state.regiments[code]
+			var entry := state.force.regiments[code]
 			place[code] = [int(entry.house_service.service != null and not entry.house_service.going_home),
 				(entry.at() - from).length_squared(), code]
 		codes.sort_custom(func(a: String, b: String) -> bool: return place[a] < place[b])
@@ -339,7 +339,7 @@ static func __going(repo: DataRepository, state: GameState, claims: Dictionary[S
 
 ## Whether `code` cannot go where it would.
 static func __is_held(repo: DataRepository, state: GameState, code: String) -> bool:
-	return state.regiments[code].tie.captured \
+	return state.force.regiments[code].tie.captured \
 		or HouseLevies.engaged(repo, state, code) or SiegeGround.crown_record_of(state, code) != null
 
 
@@ -351,7 +351,7 @@ static func __go_over(repo: DataRepository, state: GameState, code: String) -> v
 	ArmyGroups.leave(repo, state, code, why)
 	ArmyGround.leave(repo, state, code)
 	__send_loyal_officers_home(repo, state, code)
-	Regiment.go_over(state, code, state.realm.revolt.realm, state.realm.revolt.host).order = ArmySystem.ORDER_STANDBY
+	ArmyRoute.await_orders(Regiment.go_over(state, code, state.realm.revolt.realm, state.realm.revolt.host))
 	NewsBus.post(repo, state, UnitLeftService.of(code))
 
 
@@ -371,15 +371,11 @@ static func __send_loyal_officers_home(repo: DataRepository, state: GameState, c
 ## What stays of a rebel house's regiments is the crown's while the war lasts, for its house is no
 ## longer the realm's. HouseLevies.settle_owners gives it back once the province is.
 static func __keep_the_loyal(repo: DataRepository, state: GameState) -> void:
-	var codes := state.regiments.keys()
+	var codes := state.force.regiments.keys()
 	codes.sort()
 	for code: String in codes:
-		if state.regiments[code].house_service.house in state.realm.revolt.houses:
-			var service := Regiment.edit_of(state, code).house_service
-			service.house = MapManors.crown(state)
-			service.service = null
-			service.unset("going_home")
-			service.unset("cut_off")
+		if state.force.regiments[code].house_service.house in state.realm.revolt.houses:
+			HouseLevies.keep_for_crown(state, code)
 
 
 ## The crown's regiments that stand within a battle's reach of rebels -> the columns they stand beside, in
@@ -387,15 +383,15 @@ static func __keep_the_loyal(repo: DataRepository, state: GameState) -> void:
 static func __beside_rebels(repo: DataRepository, state: GameState) -> Dictionary[String, Array]:
 	var reach := roundi(repo.bal("battle_contact_km") * 1000.0)
 	var rebels := EnemyHost.columns_of(state, state.realm.revolt.host)
-	var codes := state.regiments.keys()
+	var codes := state.force.regiments.keys()
 	codes.sort()
 	var out: Dictionary[String, Array] = {}
 	for code: String in codes:
-		if state.regiments[code].tie.captured or not Units.can_fight(repo, state, code) or Units.is_naval(repo, code, state) \
+		if state.force.regiments[code].tie.captured or not Units.can_fight(repo, state, code) or Units.is_naval(repo, code, state) \
 				or ServiceTerms.of(repo, state, code).stays_in_its_town():
 			continue
-		var here := state.regiments[code].at()
-		var near := rebels.filter(func(r: String) -> bool: return MapCoords.within_m(here, state.foes[r].at(), reach))
+		var here := state.force.regiments[code].at()
+		var near := rebels.filter(func(r: String) -> bool: return MapCoords.within_m(here, state.force.foes[r].at(), reach))
 		if not near.is_empty():
 			out[code] = near
 	return out
@@ -407,7 +403,7 @@ static func __beside_rebels(repo: DataRepository, state: GameState) -> Dictionar
 static func __part(repo: DataRepository, state: GameState, beside: Dictionary[String, Array]) -> Array[String]:
 	var out: Array[String] = []
 	for code in beside:
-		var entry := state.regiments[code]
+		var entry := state.force.regiments[code]
 		if entry.order == ArmySystem.ORDER_MARCH or HouseLevies.engaged(repo, state, code):
 			continue
 		BattleRetreat.march_out(repo, state, code, entry.at())
@@ -422,7 +418,7 @@ static func __leave_the_court(repo: DataRepository, state: GameState) -> void:
 	for who in state.realm.factions[state.realm.revolt.faction].member_ids():
 		if not __is_rebel(state, who):
 			continue
-		if state.regiments.keys().any(func(code: String) -> bool: return UnitRoster.commander_of(state, code) == who):
+		if state.force.regiments.keys().any(func(code: String) -> bool: return UnitRoster.commander_of(state, code) == who):
 			MilitaryCommanders.relieve(state, who, Msg.make("army.personnel.rebelled"))
 		CouncilSeats._go_over(state, who)
 	__kin_go_over(repo, state)
@@ -498,7 +494,7 @@ static func __bring_home(repo: DataRepository, state: GameState) -> void:
 		var freed := PrisonerSystem.make_peace(repo, state, code, repo.resolve_realm(__OUR_REALM), Msg.make("army.personnel.war_over"))
 		if not freed.is_ok():
 			push_error("Revolts: %s" % [freed.error])
-		Regiment.go_over(state, code, repo.resolve_realm(__OUR_REALM), "").order = ArmySystem.ORDER_STANDBY
+		ArmyRoute.await_orders(Regiment.go_over(state, code, repo.resolve_realm(__OUR_REALM), ""))
 		var leader := UnitRoster.commander_of(state, code)
 		if leader != "" and Character.LEFT_COURT in (state.people.characters[leader] as Character).flags:
 			MilitaryCommanders.relieve(state, leader, Msg.make("army.personnel.rebelled"))

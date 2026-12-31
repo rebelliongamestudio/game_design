@@ -266,7 +266,8 @@ static func __parley_of(token: String) -> String:
 ## A new choice of tactics turns the camera as a new parley does, with the field beside the panel.
 func __open_tactics(decision: DecisionView.Tactics) -> void:
 	var is_new := tactics.token() != decision.token
-	tactics.show_choice(decision)
+	var view := __map3d()
+	tactics.show_choice(decision, view != null and view.is_loaded())
 	__fit_encounter()
 	if is_new:
 		__look_at_field(decision.place_pack, "map3d_tactics_camera_m", Vector2(tactics.aside(), 0))

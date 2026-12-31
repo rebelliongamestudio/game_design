@@ -232,8 +232,8 @@ func _foe_in(province: String) -> String:
 	var host := data.raid_hosts[0]
 	host.appear_day = s.absolute_day() - 10
 	EnemyAi.spawn(data, s, host)
-	var code := String(s.foes.keys()[0])
-	for c: String in s.foes:
+	var code := String(s.force.foes.keys()[0])
+	for c: String in s.force.foes:
 		Regiment.edit_of(s, c).x_m = m.x
 		Regiment.edit_of(s, c).y_m = m.y
 	return code
@@ -242,7 +242,7 @@ func _foe_in(province: String) -> String:
 func _crown_regiment_in(province: String) -> String:
 	var prov := data.provinces[province]
 	var m := MapCoords.pack_to_metres(data, prov.at)
-	var code := String(s.regiments.keys()[0])
+	var code := String(s.force.regiments.keys()[0])
 	Regiment.edit_of(s, code).x_m = m.x
 	Regiment.edit_of(s, code).y_m = m.y
 	return code
@@ -335,7 +335,7 @@ func test_the_crowns_own_province_taken_counts_for_no_house() -> void:
 			province = code
 	assert_ne(province, "")
 	_foe_in(province)
-	for code: String in s.regiments:
+	for code: String in s.force.regiments:
 		Regiment.edit_of(s, code).tie.captured = true
 	_raider_takes(province)
 	var before := StateRecord.save_table(s.realm.houses)
@@ -475,7 +475,7 @@ func test_only_the_house_with_a_foe_in_its_province_counts() -> void:
 
 func test_a_foe_without_men_does_not_count() -> void:
 	_foe_in(_harrow_province())
-	for code: String in s.foes:
+	for code: String in s.force.foes:
 		for id: String in UnitRoster.cohort_ids_of(s, code):
 			var cohort := s.force.cohort_to_write(id)
 			cohort.fit = 0
@@ -501,7 +501,7 @@ func test_a_foe_outside_the_realm_does_not_count() -> void:
 	assert_eq(MapManors.controller_of(data, s, outside), "Harrow")
 	var prov := data.provinces[outside]
 	var m := MapCoords.pack_to_metres(data, prov.at)
-	for code: String in s.foes:
+	for code: String in s.force.foes:
 		Regiment.edit_of(s, code).x_m = m.x
 		Regiment.edit_of(s, code).y_m = m.y
 		assert_eq(Units.province_now(data, s, Unit.from_row({"regiment_code": code})), outside)

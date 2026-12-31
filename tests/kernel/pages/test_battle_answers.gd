@@ -186,7 +186,7 @@ func test_the_kernel_answers_for_its_reign() -> void:
 	k.campaign_maker = SuiteData.campaign
 	k.post(&"start_campaign", [44])
 	k.step()
-	var code: String = k.state.regiments.keys()[0]
+	var code: String = k.state.force.regiments.keys()[0]
 	assert_eq(k.battles.battle_of(code), -1)
 	k.post(&"fixture", [func(s: GameState) -> void:
 		Battle.take_off(s, Battle.ids(s))

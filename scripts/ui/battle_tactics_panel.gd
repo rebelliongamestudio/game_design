@@ -10,7 +10,7 @@ extends Control
 ## by name, and the tactics of its regiments are shown closed. In a larger army the four are the closed ones.
 ## A regiment faces one foe. One with a single candidate has it from the start; with more, the player clicks one on
 ## the map for the regiment aimed, the first without one or the one whose name he clicked, and "To battle" waits
-## until each has its foe.
+## until each has its foe. Where no map stands to click on, it asks for none, and each faces the one opposite.
 
 signal decision_selected(token: String, choice: String)
 ## The tactics as they stand chosen, unit -> tactic, and the one pointed at, {unit, tactic} or {}.
@@ -36,6 +36,7 @@ var __token := ""
 var __chosen: Dictionary = {}  ## unit -> its tactic
 var __foes: Dictionary = {}  ## unit -> the foe it is set to face
 var __aim := ""  ## the unit whose foe a click on the map sets, "" for none
+var __on_map := true  ## whether a map stands on which a foe can be clicked
 var __buttons: Dictionary = {}  ## unit -> {tactic: its Button}
 var __told: Array = []  ## [unit, tactic] the lines below tell of
 var __map_rect := Rect2()
@@ -100,7 +101,7 @@ func __unit(code: String) -> DecisionView.TacticUnit:
 
 ## The first regiment that has a foe to choose and none yet, "" for none.
 func __first_unfaced() -> String:
-	if not __view.small:
+	if __on_map and not __view.small:
 		for unit in __view.units:
 			if unit.foes.size() > 1 and not __foes.has(unit.code):
 				return unit.code
@@ -110,7 +111,7 @@ func __first_unfaced() -> String:
 ## The player clicked a regiment's name: its foe is the one now chosen.
 func __aim_at(code: String) -> void:
 	var unit := __unit(code)
-	if unit == null or unit.foes.size() < 2:
+	if unit == null or unit.foes.size() < 2 or not __on_map:
 		return
 	__aim = code
 	__word_foes()
@@ -133,6 +134,7 @@ func __word_foes() -> void:
 		var faces := row.find_child("Faces", true, false) as Label
 		faces.text = Words.say(names, "ui.battle.tactics.faces", {"foe": names.unit(String(__foes[unit.code]))}) \
 			if __foes.has(unit.code) else Words.say(names, "ui.battle.tactics.no_foe")
+		faces.visible = __on_map or __foes.has(unit.code)
 		var named := row.find_child("Unit", true, false) as Label
 		if unit.code == __aim:
 			named.add_theme_color_override("font_color", get_theme_color("font_color", "CardTitle"))
@@ -178,9 +180,10 @@ func fit_to(map_rect: Rect2) -> void:
 
 
 ## The waiting choice (BattleAnswers.decision for kind "tactics"). The same one shown again
-## keeps what the player has chosen.
-func show_choice(view: DecisionView.Tactics) -> void:
+## keeps what the player has chosen. `on_map`: whether the map can take the click that picks a foe.
+func show_choice(view: DecisionView.Tactics, on_map := true) -> void:
 	__view = view
+	__on_map = on_map
 	if __token != view.token:
 		__token = view.token
 		__chosen = {}
@@ -191,6 +194,8 @@ func show_choice(view: DecisionView.Tactics) -> void:
 				__foes[unit.code] = unit.foes[0]
 		__aim = __first_unfaced()
 		__told = __first_told()
+	elif __aim == "":
+		__aim = __first_unfaced()   # the map has come since
 	show_status("")
 	__word()
 	show()
@@ -307,7 +312,7 @@ func __row(unit: DecisionView.TacticUnit) -> Control:
 			named.add_theme_constant_override("separation", CROWDED_LINE_GAP)
 			label.add_theme_font_size_override("font_size", CROWDED_FONT)
 			faces.add_theme_font_size_override("font_size", CROWDED_FONT)
-		if unit.foes.size() > 1:
+		if unit.foes.size() > 1 and __on_map:
 			for part: Label in [label, faces]:
 				part.mouse_filter = Control.MOUSE_FILTER_STOP
 				part.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND

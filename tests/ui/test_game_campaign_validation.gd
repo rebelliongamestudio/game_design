@@ -38,7 +38,7 @@ func test_loading_a_day_half_done_replays_none_of_it() -> void:
 	assert_true(SaveLoad.save_game(state, path))
 	assert_eq(session.run(&"load_campaign", [path]), Kernel.Result.OK, session.kernel.last_error_detail)
 	assert_eq(session.kernel.state.day_resolution.to_dict(), state.day_resolution.to_dict())
-	assert_eq(StateRecord.save_table(session.kernel.state.foes), StateRecord.save_table(state.foes), "loading does not move or feed columns")
+	assert_eq(StateRecord.save_table(session.kernel.state.force.foes), StateRecord.save_table(state.force.foes), "loading does not move or feed columns")
 	assert_eq(session.kernel.state.day, state.day)
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 
@@ -67,13 +67,13 @@ func test_failed_personnel_round_pauses_clock_and_preserves_transaction() -> voi
 	var player := String(preload("res://tests/invasion_play.gd").land_regiments(session.kernel.data, 400)[0])
 	var at := Units.at_m(session.kernel.data, session.kernel.state, player)
 	session.fixture(func(st: GameState) -> void:
-		for code: String in st.foes:
+		for code: String in st.force.foes:
 			preload("res://tests/invasion_play.gd").place(session.kernel.data, st, code, at + Vector2i(140, 0), ArmySystem.ORDER_STANDBY))
 	session.fixture(func(st: GameState) -> void: BattleContacts._detect_contacts(session.kernel.data, st))
 	session.fixture(func(st: GameState) -> void:
 		st.battle.battles[0].att.order = Battle.Order.new("attack")
 		st.battle.battles[0].def.order = Battle.Order.new("hold")
-		for code: String in st.regiments.keys() + st.foes.keys():
+		for code: String in st.force.regiments.keys() + st.force.foes.keys():
 			var entry := Regiment.edit_of(st, code)
 			entry.morale = 80
 			entry.supplies = 10000)

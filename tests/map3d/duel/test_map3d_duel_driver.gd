@@ -349,7 +349,7 @@ func test_a_man_in_a_fallen_mans_place_takes_up_his_fight() -> void:
 func test_one_who_joins_a_storm_part_way_through_a_day_waits_for_its_end() -> void:
 	var repo := SuiteData.repo()
 	var state := SuiteData.campaign(repo, 11)
-	var foes := state.foes.keys().filter(func(code: String) -> bool: return not BattleLines.is_shooter(repo, state, code))
+	var foes := state.force.foes.keys().filter(func(code: String) -> bool: return not BattleLines.is_shooter(repo, state, code))
 	var own := String(Play.land_regiments(repo).filter(func(code: String) -> bool: return not BattleLines.is_shooter(repo, state, code))[0])
 	var town: String = TownStores.realm_towns(repo, state)[0]
 	var at := MapManors.town_point_m(repo, town)

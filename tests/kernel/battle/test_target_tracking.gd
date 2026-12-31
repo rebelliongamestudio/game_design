@@ -17,8 +17,8 @@ func _fixture(task := "pursue") -> Dictionary:
 	state.day = 10
 	Battle.take_off(state, Battle.ids(state))
 	SuiteData.clear_hosts(state)
-	var enemy := String(state.foes.keys()[0])
-	var codes: Array = state.regiments.keys()
+	var enemy := String(state.force.foes.keys()[0])
+	var codes: Array = state.force.regiments.keys()
 	codes.sort()
 	var a := String(codes[0])
 	var battle := Battle.from_dict({"id": 9444, "att": {"units": [a], "order": {"kind": "hold"}}, "def": {"units": [enemy], "order": {"kind": "retreat"}}, "rounds": 0, "town": "",
@@ -51,7 +51,7 @@ func _next_day(f: Dictionary) -> void:
 	BattleTaskSystem.track_day(f.repo, f.state)
 
 func _dest(f: Dictionary) -> Vector2i:
-	var e: Regiment = f.state.regiments[f.a]
+	var e: Regiment = f.state.force.regiments[f.a]
 	return Vector2i(int(e.dest_x_m), int(e.dest_y_m))
 
 ## the unit stands on its saved point, as after the march's arrival
@@ -67,7 +67,7 @@ func test_a_seen_target_is_followed_and_saved() -> void:
 	var f := _fixture()
 	BattleTaskSystem.track_day(f.repo, f.state)
 	assert_eq(_dest(f), BASE + Vector2i(5000, 0))
-	assert_eq(f.state.regiments[f.a].order, ArmySystem.ORDER_MARCH)
+	assert_eq(f.state.force.regiments[f.a].order, ArmySystem.ORDER_MARCH)
 	var t := _track(f)
 	assert_eq([t.x_m, t.y_m, t.phase, t.day], [BASE.x + 5000, BASE.y, "follow", f.state.absolute_day()])
 
@@ -85,7 +85,7 @@ func test_the_target_is_seen_from_the_recipient_alone() -> void:
 	Regiment.edit_of(f.state, f.a).x_m = BASE.x - 8000   # 13 000 m from the foe
 	BattleTaskSystem.track_day(f.repo, f.state)
 	assert_null(_track(f), "no sighting, no snapshot, no march")
-	assert_eq(f.state.regiments[f.a].order, ArmySystem.ORDER_GARRISON)
+	assert_eq(f.state.force.regiments[f.a].order, ArmySystem.ORDER_GARRISON)
 
 func test_tracking_is_once_a_day() -> void:
 	var f := _fixture()
@@ -118,7 +118,7 @@ func test_a_failed_search_ends_the_task_for_good() -> void:
 	f.state.day += 1
 	BattleTaskSystem.track_day(f.repo, f.state)
 	assert_eq(BattleTaskSystem._current(f.state, f.a).status, "search_failed")
-	assert_eq(f.state.regiments[f.a].order, ArmySystem.ORDER_GARRISON)
+	assert_eq(f.state.force.regiments[f.a].order, ArmySystem.ORDER_GARRISON)
 	assert_eq(_dest(f), BASE + Vector2i(5000, 0), "garrisoned where it stands: the point it searched")
 	_place_foe(f, BASE + Vector2i(5000 + 1000, 0))
 	_next_day(f)
@@ -152,7 +152,7 @@ func test_the_gait_runs_a_followed_pursuit_but_never_a_flank() -> void:
 	assert_false(e.holds("gait"))
 	var g := _fixture("flank")
 	BattleTaskSystem.track_day(g.repo, g.state)
-	assert_eq(g.state.regiments[g.a].order, ArmySystem.ORDER_MARCH, "a flank is followed too")
+	assert_eq(g.state.force.regiments[g.a].order, ArmySystem.ORDER_MARCH, "a flank is followed too")
 	var ge := Regiment.edit_of(g.state, g.a)
 	UnitGait._refresh(g.repo, g.state, g.a, ge)
 	assert_false(ge.holds("gait"))
@@ -177,7 +177,7 @@ func test_a_reaim_of_a_packing_march_keeps_its_packing() -> void:
 	e.march.departure = Regiment.Departure.new(Vector2i(BASE.x + 900, BASE.y), [], 3)
 	BattleTaskSystem.track_day(f.repo, f.state)
 	assert_eq(_dest(f), BASE + Vector2i(5000, 0))
-	e = f.state.regiments[f.a]
+	e = f.state.force.regiments[f.a]
 	assert_eq(e.camp_state.build_progress, 600)
 	assert_eq(int(e.march.departure.dest_x_m), BASE.x + 5000)
 

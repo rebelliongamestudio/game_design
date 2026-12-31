@@ -14,7 +14,7 @@ func before_each() -> void:
 
 func _land_codes() -> Array:
 	var out: Array = []
-	for c in state.regiments.keys():
+	for c in state.force.regiments.keys():
 		if not Units.is_naval(repo, String(c)):
 			out.append(String(c))
 	out.sort()

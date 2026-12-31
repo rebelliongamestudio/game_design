@@ -224,7 +224,7 @@ func test_the_rounds_of_a_lost_battle_leave_them_alive() -> void:
 		var men := MilitaryRoster.fit(s, code)
 		var dead := __count(code, "dead")
 		for n in 6:
-			var out := BattleRounds._apply_round(data, s, [code], [s.foes.keys()[0]],
+			var out := BattleRounds._apply_round(data, s, [code], [s.force.foes.keys()[0]],
 				PendingRound.Toll.from_dict({"attacker_loss_permille": 700 if n < 5 else 1000, "wounded_share_permille": 0}), "a round", Callable(), "round %d" % n)
 			assert_false(out.has("error"), str(out.get("error")))
 		var spared := 0 if not needed else 1
@@ -350,7 +350,7 @@ func __into_battle(needed: bool, done_when := "never") -> String:
 	data = SuiteData.repo()
 	s = Scenario.contact(data, 10)
 	BattleContacts._detect_contacts(data, s)
-	var crown: String = (s.battle.battles[0].att.units + s.battle.battles[0].def.units).filter(func(c: String) -> bool: return s.regiments.has(c))[0]
+	var crown: String = (s.battle.battles[0].att.units + s.battle.battles[0].def.units).filter(func(c: String) -> bool: return s.force.regiments.has(c))[0]
 	var who := UnitRoster.commander_of(s, crown)
 	data.story_needs.erase(who)
 	if needed:
@@ -420,5 +420,5 @@ func __foe() -> String:
 	var raiders := data.resolve_realm("raider_realm")
 	var foe: String = s.force.army_roster.keys().filter(func(c: String) -> bool:
 		return ArmySystem.realm_of(data, c, s) == raiders and MilitaryRoster.fit(s, c) > 100)[0]
-	s.foes[foe] = ArmySystem.starting_state(data, s.force.army_roster[foe], s)
+	s.force.put_foe(foe, ArmySystem.starting_state(data, s.force.army_roster[foe], s))
 	return foe

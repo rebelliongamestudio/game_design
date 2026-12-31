@@ -112,7 +112,7 @@ func test_a_friend_walking_two_files_away_leaves_the_lane_open() -> void:
 
 ## A foot unit of the crown's joins the attackers from `off_m` behind them: its code.
 func _comes_up(f: Dictionary, off_m: int) -> String:
-	var others: Array = f.state.regiments.keys().filter(func(code: String) -> bool:
+	var others: Array = f.state.force.regiments.keys().filter(func(code: String) -> bool:
 		return not code in f.att and not ArmyRoute.is_naval(f.repo, f.state, code))
 	others.sort()
 	var code := String(others[0])
@@ -209,7 +209,7 @@ func test_a_second_line_of_foot_neither_strikes_nor_is_struck() -> void:
 	var round := Drawn.fight(f)
 	assert_false(waiting in round.units_of("att"))
 	assert_eq(_dead(f, waiting), 0)
-	assert_eq(f.state.regiments[waiting].morale, 100)
+	assert_eq(f.state.force.regiments[waiting].morale, 100)
 	assert_eq(_dead(f, f.att[0]), 5)
 
 

@@ -50,7 +50,7 @@ func before_each() -> void:
 ## The land regiments of a parent regiment raised in `province`, not royal, in code order.
 func __raised_in(province: String) -> Array[String]:
 	var out: Array[String] = []
-	var codes: Array = s.regiments.keys()
+	var codes: Array = s.force.regiments.keys()
 	codes.sort()
 	for code: String in codes:
 		var row := Units.row(repo, code, s)
@@ -142,8 +142,8 @@ func test_a_houses_men_count_while_they_serve_the_king() -> void:
 
 
 func test_a_foreign_host_wears_nothing_of_ours() -> void:
-	assert_false(s.foes.is_empty(), "premise: there are foes")
-	for code: String in s.foes:
+	assert_false(s.force.foes.is_empty(), "premise: there are foes")
+	for code: String in s.force.foes:
 		var entry := Regiment.edit_of(s, code)
 		entry.house_service.pay_days = Regiment.PayDays.new()
 		entry.house_service.pay_days.crown_field = 30
@@ -176,7 +176,7 @@ func test_the_crowns_stores_go_first_then_his_own_then_the_market() -> void:
 	assert_eq([bought[0].metric, int(bought[0].delta), int(bought[0].reason["params"]["goods_as_strategic_carts"])],
 		["treasury", -cost, 500])
 	assert_eq(out.size(), 3)
-	assert_eq(s.regiments[here].training, 20)
+	assert_eq(s.force.regiments[here].training, 20)
 	assert_string_contains(Words.text(NameAnswers.of(repo, s), bought[0].reason), "6.2 carts")
 
 
@@ -242,7 +242,7 @@ func test_the_mens_pay_is_not_spent_on_gear() -> void:
 	var stock := __stock(home)
 	var out := ArmyGear.settle_month(repo, s, __no_besieged())
 	assert_eq([int(s.realm.treasury), __stock(home)], [bill, stock], "nothing bought")
-	assert_eq(s.regiments[here].training, 19)
+	assert_eq(s.force.regiments[here].training, 19)
 	var short := __lines(out, "world.month.gear_short")
 	assert_eq(short.size(), 1)
 	assert_eq([short[0].metric, int(short[0].reason["params"]["goods_as_strategic_carts"])], [ArmyTraining.FIGURE, 1000])
@@ -278,7 +278,7 @@ func test_no_drill_is_lost_under_the_floor() -> void:
 	var least := int(repo.bal("forage_training_floor"))
 	Regiment.edit_of(s, here).training = least
 	ArmyGear.settle_month(repo, s, __no_besieged())
-	assert_eq(s.regiments[here].training, least)
+	assert_eq(s.force.regiments[here].training, least)
 
 
 ## What is missing falls on the regiments by their part of the wear: one unit on the larger, a large want on both.
@@ -289,10 +289,10 @@ func test_what_is_short_falls_on_the_regiments_by_their_part() -> void:
 	s.realm.treasury = 0.0
 	s.realm.strategic = 399.0
 	ArmyGear.settle_month(repo, s, __no_besieged())
-	assert_eq([s.regiments[here].training, s.regiments[other].training], [20, 19])
+	assert_eq([s.force.regiments[here].training, s.force.regiments[other].training], [20, 19])
 	s.realm.strategic = 0.0
 	ArmyGear.settle_month(repo, s, __no_besieged())
-	assert_eq([s.regiments[here].training, s.regiments[other].training], [19, 18])
+	assert_eq([s.force.regiments[here].training, s.force.regiments[other].training], [19, 18])
 
 
 ## A month with the army abroad and no store to draw on: what MonthAhead says of the purses is what the month does,

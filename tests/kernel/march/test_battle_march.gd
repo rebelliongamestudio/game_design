@@ -28,9 +28,9 @@ func before_each() -> void:
 	var land := Play.by_size(repo, Play.land_regiments(repo), false)
 	comrade = String(land[0])
 	marcher = String(land[1])
-	foe = String(s.foes.keys()[0])
-	s.foes = {foe: s.foes[foe]}
-	for unit: String in s.regiments:
+	foe = String(s.force.foes.keys()[0])
+	s.force.foes = {foe: s.force.foes[foe]}
+	for unit: String in s.force.regiments:
 		_put(unit, FAR)
 	home = _dry_ground()
 	_put(marcher, home)
@@ -104,15 +104,15 @@ func _letters(key: String) -> Array:
 func test_a_march_with_a_fight_beside_the_road_arrives_whole() -> void:
 	_fight_beside_the_road()
 	assert_true(_joined(), "it comes to help")
-	assert_eq(s.regiments[marcher].order, ArmySystem.ORDER_GARRISON, "and stands in the line")
+	assert_eq(s.force.regiments[marcher].order, ArmySystem.ORDER_GARRISON, "and stands in the line")
 	s = SuiteData.reloaded(s)
 	Regiment.edit_of(s, foe).morale = 1   # the foe is soon beaten
 	assert_true(_over())
 	assert_ne(_at(), home + TOWARD)
 	assert_true(_until(func() -> bool: return _at() == home + TOWARD), "stands at %s, bound for %s" % [_at(), home + TOWARD])
-	assert_eq(s.regiments[marcher].facing_deg, 90, "to the front it was to take")
-	assert_eq(s.regiments[marcher].march.departure, null)
-	assert_gt(s.regiments[marcher].supplies, 0)
+	assert_eq(s.force.regiments[marcher].facing_deg, 90, "to the front it was to take")
+	assert_eq(s.force.regiments[marcher].march.departure, null)
+	assert_gt(s.force.regiments[marcher].supplies, 0)
 	assert_true(_until(func() -> bool: return _letters("letter.battle.march_goes_on").size() == 1), "the battle's letter said so")
 
 
@@ -126,7 +126,7 @@ func test_a_newer_order_ends_the_march_that_waits() -> void:
 			ArmyRoute.set_garrison(repo, s, marcher)
 		else:
 			ArmyRoute.set_march_m(repo, s, marcher, home)
-		assert_eq(s.regiments[marcher].march.departure, null, order)
+		assert_eq(s.force.regiments[marcher].march.departure, null, order)
 		Regiment.edit_of(s, foe).morale = 1
 		assert_true(_over())
 		for _i: int in 4:
@@ -139,7 +139,7 @@ func test_one_that_falls_back_gives_its_march_up_and_the_letter_offers_it_again(
 	assert_true(_joined())
 	Regiment.edit_of(s, marcher).morale = 1
 	assert_true(_until(func() -> bool: return not _letters("letter.battle.march_given_up").is_empty()), "the king is told")
-	assert_eq(s.regiments[marcher].march.departure, null)
+	assert_eq(s.force.regiments[marcher].march.departure, null)
 	var letter: Missive = _letters("letter.battle.march_given_up")[0]
 	s.realm.treasury = 5000.0
 	var again := func() -> Array:
@@ -154,7 +154,7 @@ func test_one_that_falls_back_gives_its_march_up_and_the_letter_offers_it_again(
 	if CourierSystem.riding_march(s, marcher) != null:
 		assert_eq(Msg.key_of((again.call() as Array)[0].error), "order.refused.march_rides", "sent, and not to be paid twice")
 	assert_true(_until(func() -> bool: return CourierSystem.riding_march(s, marcher) == null, 20))
-	var e: Regiment = s.regiments[marcher]
+	var e: Regiment = s.force.regiments[marcher]
 	assert_true(MapCoords.within_m(Vector2i(e.dest_x_m, e.dest_y_m), home + TOWARD, 100), "sent there again: %s" % [Vector2i(e.dest_x_m, e.dest_y_m) - home])
 	assert_eq(again.call(), [], "on its way: nothing more to offer")
 
@@ -162,10 +162,10 @@ func test_one_that_falls_back_gives_its_march_up_and_the_letter_offers_it_again(
 func test_one_that_stood_or_follows_a_foe_keeps_no_march() -> void:
 	_fight_beside_the_road()
 	Regiment.edit_of(s, marcher).follow_foe = foe
-	BattleMarch._halt(s, marcher)
-	assert_eq(s.regiments[marcher].march.departure, null, "ArmyAttack aims it anew each day")
+	BattleMarch.halt(s, marcher)
+	assert_eq(s.force.regiments[marcher].march.departure, null, "ArmyAttack aims it anew each day")
 	Regiment.edit_of(s, marcher).unset("follow_foe")
-	BattleMarch._halt(s, marcher)
-	assert_eq(s.regiments[marcher].march.departure, null, "it stood")
+	BattleMarch.halt(s, marcher)
+	assert_eq(s.force.regiments[marcher].march.departure, null, "it stood")
 	assert_eq(BattleMarch.goes_on_to(repo, s, marcher), CampSlots.NONE)
 	assert_eq(BattleMarch.given_up(repo, s, marcher), CampSlots.NONE)

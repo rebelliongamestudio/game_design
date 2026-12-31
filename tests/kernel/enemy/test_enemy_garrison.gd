@@ -39,7 +39,7 @@ func _taken() -> GameState:
 			break
 	assert_ne(town, "", "the pack quarters a regiment in a town that is not the depot")
 	garrison = EnemyGarrison._key_of(main, town)
-	for c: String in s.regiments.keys():
+	for c: String in s.force.regiments.keys():
 		Play.place(repo, s, c, Play.town_m(repo, depot), ArmySystem.ORDER_STANDBY)
 	for c: String in EnemyHost.regiments_of(s, main):
 		Play.place(repo, s, c, Play.town_m(repo, town), ArmySystem.ORDER_GARRISON)
@@ -104,13 +104,13 @@ func test_it_goes_on_with_what_it_carries_and_not_hungry() -> void:
 	s.force.host_to_write(main).go_hungry("")
 	_think_after(s, 0)
 	assert_eq(s.force.hosts[main].mode, EnemyHost.MODE_ADVANCE)
-	assert_eq(s.foes[first].supplies, 7, "nobody fills its trains by magic")
+	assert_eq(s.force.foes[first].supplies, 7, "nobody fills its trains by magic")
 
 
 func test_the_town_stays_taken_while_the_host_is_away() -> void:
 	var s := _taken()
 	_think_after(s, HOLD_DAYS)
-	assert_eq(HostSieges.settle_day(repo, s, []).filter(func(e: WarNews) -> bool: return e.get("kind") == "siege_liberated"), [])
+	assert_eq(Play.sieges_day(repo, s, []).filter(func(e: SiegeNews) -> bool: return e.get("kind") == "siege_liberated"), [])
 	assert_true(s.land.occupation_of(town) != null)
 	assert_false(SiegeSystem.target_held(repo, s, EnemyHost.KIND_TOWN, town))
 

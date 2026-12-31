@@ -68,7 +68,7 @@ func test_nobody_on_either_side_is_neutral() -> void:
 func test_resolved_battles_carry_the_matchup_factor() -> void:
 	var data := SuiteData.repo()
 	var state := SuiteData.campaign(data, 42)
-	var codes: Array = state.regiments.keys()
+	var codes: Array = state.force.regiments.keys()
 	codes.sort()
 	var code := String(codes[0])
 	var enemies := [String(codes[1]), String(codes[2])]

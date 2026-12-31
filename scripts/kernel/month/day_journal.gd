@@ -6,7 +6,6 @@ extends StateRecord
 
 var works: Array = []  ## finished: {cell, building}
 var battles: Array[BattleNews] = []  ## each with the `substep_index` it came in
-var sieges: Array[WarNews] = []  ## HostSieges.settle_day's
 @export_group(UNLESS_AT_REST)
 var start: DayStart = null  ## null until the day begins
 

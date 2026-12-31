@@ -73,8 +73,8 @@ static func army_card(repo: DataRepository, code: String, state: GameState = nul
 	var sighted: Variant = Sight.card_line(repo, state, code)
 	if not Msg.is_blank(sighted):
 		card.say("sighted", sighted)
-	if state != null and state.foes.has(code):
-		EnemyFood.say_on(card, repo, state, state.foes[code].host)
+	if state != null and state.force.foes.has(code):
+		EnemyFood.say_on(card, repo, state, state.force.foes[code].host)
 	if st != null:
 		# The ground, the height and the supply tier are the ground the
 		# regiment is on NOW, not the one the pack quartered it on: a column
@@ -92,7 +92,7 @@ static func army_card(repo: DataRepository, code: String, state: GameState = nul
 				"pct": int(repo.bal("army_height_bonus_permille_per_100m")) / 10,
 				"cap": int(repo.bal("army_height_bonus_cap_permille")) / 10})))
 		var use := ArmyStores.supply_use(repo, r, state)
-		if state != null and state.regiments.has(code) and not naval:
+		if state != null and state.force.regiments.has(code) and not naval:
 			var road := SupplyRoad.of(repo, state, code)
 			var from := road.town if road != null and repo.burgs.has(road.town) else ""
 			var refill: Variant = SupplyLines.refill_words(repo, state, code)
@@ -192,7 +192,7 @@ static func army_card(repo: DataRepository, code: String, state: GameState = nul
 ## page and brings the summons of this regiment. Nothing for any other regiment.
 static func __say_house(card: FactCard.Army, repo: DataRepository, state: GameState) -> void:
 	var code := card.code
-	if state == null or not state.regiments.has(code) or Units.is_foe(state, code) \
+	if state == null or not state.force.regiments.has(code) or Units.is_foe(state, code) \
 			or Units.is_naval(repo, code, state) \
 			or ArmySystem.realm_of(repo, code, state) != repo.resolve_realm("player_realm"):
 		return

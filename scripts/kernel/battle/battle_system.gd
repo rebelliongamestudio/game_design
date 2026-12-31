@@ -12,7 +12,7 @@ extends RefCounted
 ## A battle is a Dictionary in BattleData.battles: {id (from foe_next_id), att,
 ## def (regiment codes, in the order they came), start_day (absolute),
 ## rounds (fought so far), place_x_m, place_y_m (whole metres), town ("" in
-## the open)}. Hostility is the player's regiments against GameState.foes.
+## the open)}. Hostility is the player's regiments against ForceData.foes.
 ## A day (TickEngine; settle_day for a test) goes: contacts as the columns
 ## walk, then a round for every battle in id order, then who leaves
 ## and which battles are over; last, the stances couriers delivered today take
@@ -27,16 +27,33 @@ static func stance_of(state: GameState, code: String) -> String:
 	return r.stance if r != null and r.stance != "" else ArmySystem.STANCE_DEFAULT
 
 
+## The order `order_id` gives `entry`, a regiment taken with Regiment.edit_of, the stance `stance`: it takes hold when the
+## day's battles are over (_settle_stances).
+static func order_stance(entry: Regiment, stance: String, order_id: int) -> void:
+	entry.stance_next = stance
+	void_stance_orders(entry, order_id)
+
+
+## An order for the stance of `entry` with a lower number than `order_id` is void from now on.
+static func void_stance_orders(entry: Regiment, order_id: int) -> void:
+	entry.stance_order_id = order_id
+
+
+## No order for its stance has reached `entry`: any that comes is taken.
+static func forget_stance_orders(entry: Regiment) -> void:
+	entry.unset("stance_order_id")
+
+
 ## The battle stance of one of the CROWN's regiments in words, for its card
 ## and the folio: the battle_stances.csv label of today's stance, and a
 ## stance a courier has landed for tomorrow (`stance_next`) beside it
 ## ("Hold, Evade from tomorrow"); "" for a foe or a regiment with no state —
 ## a foe's stance is not the crown's to read.
 static func stance_words(repo: DataRepository, state: GameState, code: String) -> Variant:
-	if state == null or not state.regiments.has(code):
+	if state == null or not state.force.regiments.has(code):
 		return ""
 	var now: Variant = _stance_rule(repo, stance_of(state, code)).named()
-	var e: Regiment = state.regiments[code]
+	var e: Regiment = state.force.regiments[code]
 	if e.stance_next == "" or e.stance_next == stance_of(state, code):
 		return now
 	var next := e.stance_next
@@ -115,7 +132,7 @@ static func finish_day(_repo: DataRepository, state: GameState) -> void:
 ## A stance a courier delivered (`stance_next`) becomes the regiment's stance
 ## — at the end of the day's battles, so it fights from the next day.
 static func _settle_stances(state: GameState) -> void:
-	for table: Dictionary in [state.regiments, state.foes]:
+	for table: Dictionary in [state.force.regiments, state.force.foes]:
 		for code: String in table:
 			if (table[code] as Regiment).stance_next != "":
 				var e := Regiment.edit_of(state, code)
@@ -307,8 +324,7 @@ static func __finish_round(repo: DataRepository, state: GameState, b: Battle, le
 	if custody.has("error"):
 		return custody
 	for cost in pending.costs:
-		var entry := Regiment.edit_of(state, cost.code)
-		entry.supplies = maxi(0, entry.supplies - cost.supplies)
+		ArmyStores.take_supplies(Regiment.edit_of(state, cost.code), cost.supplies)
 	for code: String in pending.unit_actions:
 		var action := pending.unit_actions[code]
 		if action.kind == "attack" and action.task_id != "":

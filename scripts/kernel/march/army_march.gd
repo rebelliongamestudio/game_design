@@ -11,7 +11,7 @@ const __ROAD: Array[String] = ["route_m", "waypoints_m", "waited", "waited_day",
 const __SETTING_OUT: Array[String] = ["departure", "moved_day"]
 
 ## One DAY of marching for every regiment under a march order, in code order,
-## the player's first and then the foes' (GameState.foes).
+## the player's first and then the foes' (ForceData.foes).
 ## Each arrival settles at once (ArmyGround.settle: first come, first in).
 ## Returns the player's codes that arrived today, for the news bar. The column
 ## walks at its own pace along its route, else
@@ -24,14 +24,14 @@ static func _march_day(repo: DataRepository, state: GameState, pace_divisor := 1
 	# each unit walks its day against the places the units before it have left
 	# theirs at, and writes its own back
 	var ground := MarchGround.of(repo, state)
-	var codes := state.regiments.keys()
+	var codes := state.force.regiments.keys()
 	codes.sort()
 	for c in codes:
 		var code := String(c)
 		if restrict_to_codes and not code in allowed_codes:
 			continue
 		if Battle.may_withdraw(state, code):
-			resume_departure(repo, state, code, state.regiments[code])
+			resume_departure(repo, state, code, state.force.regiments[code])
 		var entry := Regiment.edit_of(state, code)
 		var origin := entry.at()
 		var had_departure := entry.march.departure != null
@@ -43,10 +43,10 @@ static func _march_day(repo: DataRepository, state: GameState, pace_divisor := 1
 		if pursuit_stopped and entry.order == ArmySystem.ORDER_MARCH:
 			ArmyRoute.halt(state, code)
 			ArmyRoute.clear_route(entry)
-			__drop_departure(entry)
+			ArmyRoute.drop_departure(entry)
 		var arrived_today := false
 		if not pursuit_stopped:
-			var walked := _march_one(repo, state, code, entry, state.absolute_day(), ground, pace_divisor,
+			var walked := march_one(repo, state, code, entry, state.absolute_day(), ground, pace_divisor,
 				substep_index, int(daily_budgets.get(code, -1)))
 			arrived_today = walked.arrived
 			if not entry.tie.battle_retreat and entry.tie.disengaging != 1:
@@ -72,27 +72,27 @@ static func _march_day(repo: DataRepository, state: GameState, pace_divisor := 1
 				entry.facing_deg = posmod(hold.facing, 360)
 				if hold.id >= entry.stance_order_id:
 					ArmyRoute.apply_hold(entry, hold.stance, -1, hold.id)
-		ground.moved(code, state.regiments[code])
+		ground.moved(code, state.force.regiments[code])
 	# The foes' second pass, in code
 	# order and by the same even step: a column in a battle stands; one that
 	# arrives holds its ground, and a foreign column's arrival is not news, so
 	# it is not in `arrived`.
-	var foes := state.foes.keys()
+	var foes := state.force.foes.keys()
 	foes.sort()
 	for c in foes:
 		var code := String(c)
 		if restrict_to_codes and not code in allowed_codes:
 			continue
 		if Battle.may_withdraw(state, code):
-			resume_departure(repo, state, code, state.foes[code])
+			resume_departure(repo, state, code, state.force.foes[code])
 			var fe := Regiment.edit_of(state, code)
 			var aim := Vector2i(fe.dest_x_m, fe.dest_y_m)
-			if _march_one(repo, state, code, fe, state.absolute_day(), ground, pace_divisor,
+			if march_one(repo, state, code, fe, state.absolute_day(), ground, pace_divisor,
 					substep_index, int(daily_budgets.get(code, -1))).arrived:
 				var hb := fe.march.halted_by
 				if Battle.of(state, code) == null and hb != "" and not ground.enemies(code, hb):
 					_spread_foe(repo, state, code, fe, aim, ground)
-			ground.moved(code, state.foes[code])
+			ground.moved(code, state.force.foes[code])
 	return arrived
 
 ## `record` is the regiment `code` as it stands; one with a departure is taken to write. A march that
@@ -100,7 +100,7 @@ static func _march_day(repo: DataRepository, state: GameState, pace_divisor := 1
 static func resume_departure(repo: DataRepository, state: GameState, code: String, record: Regiment) -> void:
 	if record.march.departure == null:
 		return
-	if state.regiments.has(code) and not CampSystem.is_packing(record):
+	if state.force.regiments.has(code) and not CampSystem.is_packing(record):
 		if not record.tie.battle_retreat and not record.tie.captured:
 			BattleMarch.take_up(repo, state, code)
 		return
@@ -169,7 +169,7 @@ static func _spread_foe(repo: DataRepository, state: GameState, code: String, en
 static func untold_arrivals(repo: DataRepository, state: GameState, arrivals: Array) -> Array:
 	var reach := int(repo.bal("army_arrival_told_m"))
 	return arrivals.filter(func(code: String) -> bool:
-		var entry: Regiment = state.regiments[code]
+		var entry: Regiment = state.force.regiments[code]
 		var march := entry.march
 		var before := march.road_blocked_by if march.road_blocked_by != "" else march.halted_by
 		var told := march.arrival_told
@@ -188,7 +188,7 @@ static func arrival_headline(repo: DataRepository, state: GameState, code: Strin
 	var reg := Units.row(repo, code, state)
 	if reg == null or reg.kingdom_code != repo.resolve_realm("player_realm"):
 		return ""
-	var own: Regiment = state.regiments.get(code)
+	var own: Regiment = state.force.regiments.get(code)
 	var blocked := own.march.road_blocked_by if own != null else ""
 	if blocked != "":
 		return Msg.make("news.army.road_blocked", {"regiment": code,
@@ -218,7 +218,7 @@ static func _day_path_of(repo: DataRepository, state: GameState, code: String, g
 ## each other (BattleApproach), he too having walked his day so far. An unseen foe stops it as well, for
 ## there the two see each other: the map shows the halt when it happens, and never where he was before.
 static func day_walk_of(repo: DataRepository, state: GameState, code: String, ground: MarchGround) -> MarchWalk:
-	var record: Regiment = state.regiments.get(code)
+	var record: Regiment = state.force.regiments.get(code)
 	var entry: Regiment = record.clone() as Regiment if record != null else null
 	var walked := _march_ahead(repo, state, code, entry, ground)
 	if record == null or ground == null or walked.at == record.at():
@@ -239,8 +239,8 @@ static func day_walk_of(repo: DataRepository, state: GameState, code: String, gr
 static func __foes_near(repo: DataRepository, state: GameState, own: MarchDay, ground: MarchGround) -> Array[MarchDay]:
 	var out: Array[MarchDay] = []
 	var reach := BattleApproach.sight_m(repo) + own.metres
-	for foe: String in state.foes:
-		var record: Regiment = state.foes[foe]
+	for foe: String in state.force.foes:
+		var record: Regiment = state.force.foes[foe]
 		var marches := record.order == ArmySystem.ORDER_MARCH
 		var far := reach + (day_walk_budget(repo, state, foe) if marches else 0)
 		if not MapCoords.within_m(Vector2i(own.road[0]), record.at(), far) or not Units.can_fight(repo, state, foe):
@@ -260,7 +260,7 @@ static func __foes_near(repo: DataRepository, state: GameState, own: MarchDay, g
 static func _march_ahead(repo: DataRepository, state: GameState, code: String, entry: Regiment,
 		ground: MarchGround) -> MarchWalk:
 	if entry != null:
-		return _march_one(repo, state, code, entry, state.absolute_day(), ground)
+		return march_one(repo, state, code, entry, state.absolute_day(), ground)
 	var stands := MarchWalk.new()
 	stands.at = MapCoords.pack_to_metres(repo, Units.position_of(repo, state, Units.row(repo, code, state)))
 	return stands
@@ -314,7 +314,7 @@ static func begin_step(repo: DataRepository, state: GameState, pace_divisor: int
 	step.columns = columns
 	step.roads_due = roads_due
 	step.ground = MarchGround.of(repo, state)
-	for table: Dictionary in [state.regiments, state.foes]:
+	for table: Dictionary in [state.force.regiments, state.force.foes]:
 		var codes: Array = table.keys().filter(func(c: Variant) -> bool: return columns.has(String(c)))
 		codes.sort()
 		step.codes.append_array(codes)
@@ -357,7 +357,7 @@ static func __march_column(repo: DataRepository, state: GameState, step: MarchSt
 			if current.order == ArmySystem.ORDER_MARCH:
 				ArmyRoute.halt(state, code)
 			ArmyRoute.clear_route(current)
-			__drop_departure(current)
+			ArmyRoute.drop_departure(current)
 			UnitGait._refresh(repo, state, code, current)
 			retire_column(saved, current)
 			ground.moved(code, current)
@@ -389,7 +389,7 @@ static func __march_column(repo: DataRepository, state: GameState, step: MarchSt
 	if saved.order == ArmySystem.ORDER_MARCH \
 			and UnitGait._pays_run(repo, state, code, current, pace_divisor):
 		step_budget = UnitGait._run_step_m(repo, step_budget)
-	var walked := _march_one(repo, state, code, saved, state.absolute_day(), ground,
+	var walked := march_one(repo, state, code, saved, state.absolute_day(), ground,
 		pace_divisor, substep_index, budget, step_budget)
 	saved.day_walked_m = walked_today + walked.metres
 	if saved.march.moved_day == state.absolute_day():
@@ -400,7 +400,7 @@ static func __march_column(repo: DataRepository, state: GameState, step: MarchSt
 		# the newer order found it where the day began and may have settled it there
 		ArmyGround.leave(repo, state, code)
 	if walked.arrived:
-		if state.regiments.has(code):
+		if state.force.regiments.has(code):
 			var halted_by := saved.march.halted_by
 			if command_changed:
 				current.x_m = saved.x_m
@@ -436,7 +436,7 @@ static func __march_column(repo: DataRepository, state: GameState, step: MarchSt
 				current.y_m = saved.y_m
 			else:
 				_publish_march_state(current, saved)
-		if state.regiments.has(code):
+		if state.force.regiments.has(code):
 			step.arrived.append(code)
 		if command_changed:
 			retire_column(saved, current)
@@ -470,10 +470,6 @@ static func _entry_of(state: GameState, code: String) -> Regiment:
 	return Regiment.of(state, code)
 
 
-static func __drop_departure(entry: Regiment) -> void:
-	entry.march.departure = null
-
-
 ## `current` is where the walk left `marched`: its place, its order, its road and what it met.
 static func _publish_march_state(current: Regiment, marched: Regiment) -> void:
 	current.take(marched, __PLACE)
@@ -492,7 +488,7 @@ static func retire_column(saved: DayColumn, current: Regiment) -> void:
 
 ## One regiment's day on the road, written to `entry`. Without `ground` nobody
 ## stands in its way.
-static func _march_one(repo: DataRepository, state: GameState, code: String, entry: Regiment,
+static func march_one(repo: DataRepository, state: GameState, code: String, entry: Regiment,
 		abs_day: int, ground: MarchGround = null, pace_divisor := 1,
 		substep_index := 0, daily_budget := -1, step_budget := -1) -> MarchWalk:
 	var today := MarchWalk.new()
@@ -681,7 +677,7 @@ static func _stop_pursuit(entry: Regiment, at: Vector2i, abs_day: int) -> void:
 	entry.march.moved_day = abs_day
 	ArmyRoute.clear_route(entry)
 	ArmyRoute.drop_hold(entry)
-	__drop_departure(entry)
+	ArmyRoute.drop_departure(entry)
 
 
 ## Whether a column waiting on `blocker` is the one to stop: always unless the

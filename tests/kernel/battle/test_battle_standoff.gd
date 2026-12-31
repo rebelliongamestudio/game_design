@@ -13,10 +13,10 @@ func _fixture(apart_m := 4000) -> Dictionary:
 	var repo := SuiteData.with_standoff(SuiteData.open_country(SuiteData.repo()))
 	var state := SuiteData.campaign(repo, 9446)
 	SuiteData.no_seats(state)
-	var codes := state.regiments.keys()
+	var codes := state.force.regiments.keys()
 	codes.sort()
 	codes = codes.filter(func(c: String) -> bool: return Units.can_fight(repo, state, c))
-	var f := {"repo": repo, "state": state, "a": String(codes[0]), "enemy": String(state.foes.keys()[0]), "codes": codes}
+	var f := {"repo": repo, "state": state, "a": String(codes[0]), "enemy": String(state.force.foes.keys()[0]), "codes": codes}
 	for code: String in [f.a, f.enemy]:
 		_arm(f, code, "infantry")
 	_stand(f, f.a, Vector2i(apart_m, 0))
@@ -394,7 +394,7 @@ func test_field_battle_forms_stands_off_closes_then_fights() -> void:
 	var battle: Battle = state.battle.battles[0]
 	battle.att.order = Battle.Order.new("attack")
 	battle.def.order = Battle.Order.new("attack")
-	for entry: Regiment in state.regiments.values() + state.foes.values():
+	for entry: Regiment in state.force.regiments.values() + state.force.foes.values():
 		entry.morale = 80
 		entry.supplies = 10000
 	var widest := 0

@@ -28,7 +28,7 @@ func _steward() -> Character:
 ## skimmed some units, and SupplyLines.settle_month banks the gold to its
 ## governor.
 func _bank_a_supply_month() -> void:
-	var codes: Array = s.regiments.keys()
+	var codes: Array = s.force.regiments.keys()
 	codes.sort()
 	for c in codes:
 		if not Units.is_naval(data, String(c)):
@@ -115,7 +115,7 @@ func test_an_audit_catches_a_skimmer_the_flow_was_taken_from() -> void:
 	var ch := Character.edit_of(s, String(s.people.council["chancellor"]))
 	ch.traits = ["honest"]
 	s.realm.strategic = 1000000.0
-	for c in s.regiments.keys():
+	for c in s.force.regiments.keys():
 		Regiment.edit_of(s, c).supplies = 0
 	_bank_a_supply_month()
 	var skimmed := Governance.skimmed_on(s, ma.id, "supply_line")
@@ -149,7 +149,7 @@ func test_a_man_holding_two_flows_is_caught_per_flow() -> void:
 	sys.execute(ActionRequest.make("GOVERNOR_SET", {"flow": "supply_line", "character": st.id}), s)
 	s.realm.lord_civil = 100.0
 	s.realm.strategic = 1000000.0
-	for c in s.regiments.keys():
+	for c in s.force.regiments.keys():
 		Regiment.edit_of(s, c).supplies = 0
 	WorkshopSystem.settle_month(data, s)
 	_bank_a_supply_month()

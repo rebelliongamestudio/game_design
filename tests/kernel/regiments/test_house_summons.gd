@@ -36,7 +36,7 @@ func _foe_in(province: String) -> void:
 	var host := data.raid_hosts[0]
 	host.appear_day = s.absolute_day() - 10
 	EnemyAi.spawn(data, s, host)
-	for c: String in s.foes:
+	for c: String in s.force.foes:
 		Regiment.edit_of(s, c).x_m = m.x
 		Regiment.edit_of(s, c).y_m = m.y
 
@@ -66,7 +66,7 @@ func test_an_enemy_on_the_houses_land_adds_twenty_more() -> void:
 
 func test_pay_the_crown_owes_takes_twenty() -> void:
 	_regard(25)
-	Regiment.edit_of(s, String(s.regiments.keys()[0])).house_service.owed = 5
+	Regiment.edit_of(s, String(s.force.regiments.keys()[0])).house_service.owed = 5
 	var r := HouseSummons._answer(data, s, "Harrow", _four())
 	assert_eq([r.score["owed"], HouseSummons._total_of(r.score), r.answer], [-20, 5, "all_late"])
 
@@ -177,7 +177,7 @@ func test_a_late_answer_starts_service_on_its_day() -> void:
 	_regard(5)
 	ActionSystem.new(data).execute(ActionRequest.make("HOUSE_SUMMON", {"house": "Harrow", "regiments": _four()}), s)
 	_ride()
-	assert_eq(s.regiments[String(_four()[0])].house_service.service.from_day, s.absolute_day() + 15)
+	assert_eq(s.force.regiments[String(_four()[0])].house_service.service.from_day, s.absolute_day() + 15)
 
 func test_shield_money_moves_from_the_purse_to_the_treasury() -> void:
 	_regard(-40)
@@ -236,7 +236,7 @@ func test_a_summons_again_leaves_a_serving_regiment_as_it_is() -> void:
 	assert_false(code in r.sent)
 	ActionSystem.new(data).execute(ActionRequest.make("HOUSE_SUMMON", {"house": "Harrow"}), s)
 	_ride()
-	assert_eq(s.regiments[code].house_service.service.from_day, since)
+	assert_eq(s.force.regiments[code].house_service.service.from_day, since)
 
 ## --- the counter-offer ---
 
@@ -290,7 +290,7 @@ func test_a_counter_that_lifts_the_answer_to_all_late_sends_the_rest_and_returns
 	for code: String in four.slice(0, 2):
 		assert_true(HouseMen.is_kings(data, s, code), code)
 	for code: String in four.slice(2):
-		assert_eq(s.regiments[code].house_service.service.from_day, s.absolute_day() + 15, code)
+		assert_eq(s.force.regiments[code].house_service.service.from_day, s.absolute_day() + 15, code)
 	assert_eq(s.realm.houses["Harrow"].summons.shield_gold, 0)
 	assert_eq(s.realm.treasury, treasury - float(paid))
 	assert_eq(s.realm.houses["Harrow"].purse, purse + paid)

@@ -46,11 +46,11 @@ func _ready_to_take() -> Dictionary:
 	assert_ne(town, "", "an undefended town of the raider realm")
 	var unit := ""
 	for c: String in Play.land_regiments(repo):
-		if s.regiments.has(c) and ArmySystem.fit_count(repo, s, c) > 0:
+		if s.force.regiments.has(c) and ArmySystem.fit_count(repo, s, c) > 0:
 			unit = c
 			break
 	var away := Play.town_m(repo, TownStores.depot(repo, s))
-	for c: String in s.regiments.keys():
+	for c: String in s.force.regiments.keys():
 		if c != unit:
 			Play.place(repo, s, c, away, ArmySystem.ORDER_STANDBY)
 	return {"s": s, "town": town, "unit": unit, "away": away}
@@ -65,7 +65,7 @@ func _take(f: Dictionary, allow := false) -> Array:
 		assert_true(LawDecrees.impose(repo, s, "plunder", "allow").is_ok())
 		assert_eq(CampLaws.value(repo, s, "plunder", String(f.unit)), "allow", "the unit reads it")
 	SiegeOpening.open_units(repo, s, String(f.town), repo.resolve_realm("player_realm"), [String(f.unit)], "task_test")
-	var ev := HostSieges.settle_day(repo, s, [])
+	var ev := Play.sieges_day(repo, s, [])
 	assert_eq(_of(ev, "siege_ours_taken").size(), 1, "the town falls")
 	return ev
 

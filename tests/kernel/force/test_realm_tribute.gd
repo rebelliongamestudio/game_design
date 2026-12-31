@@ -143,8 +143,8 @@ func test_tribute_is_paid_after_the_mens_pay() -> void:
 		if line.source.begins_with("military_wages:"):
 			wages -= int(line.delta)
 	assert_gt(wages, 0, "the crown paid its men this month")
-	for code: String in k.state.regiments:
-		assert_eq(int(k.state.regiments[code].house_service.owed), 0, "%s is paid" % code)
+	for code: String in k.state.force.regiments:
+		assert_eq(int(k.state.force.regiments[code].house_service.owed), 0, "%s is paid" % code)
 	assert_eq(k.state.realm.realms["corwyn"].tribute.months_left, 2)
 	assert_eq(k.state.realm.realms["corwyn"].tribute_row.paid, 0, "the tribute month is short")
 
@@ -201,7 +201,7 @@ func test_three_months_of_tribute_before_the_crossing_keep_the_reserve_home() ->
 	assert_eq(String(s.force.hosts["raid_reserve"].mode), EnemyHost.MODE_ASSEMBLE,
 		"a host kept home on its day stays home for good")
 	for code: String in EnemyHost.regiments_of(s, "raid_reserve"):
-		assert_eq(String(s.foes[code].order), ArmySystem.ORDER_STANDBY, "%s never sets out" % code)
+		assert_eq(String(s.force.foes[code].order), ArmySystem.ORDER_STANDBY, "%s never sets out" % code)
 
 func test_two_months_are_not_enough() -> void:
 	_paid_in_row(2)

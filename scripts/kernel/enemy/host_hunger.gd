@@ -17,7 +17,7 @@ static func days_of(repo: DataRepository, state: GameState, host: String) -> int
 	var supplies := 0
 	var use := 0
 	for code: String in ArmySystem.live_regiments(repo, state, host):
-		supplies += state.foes[code].supplies
+		supplies += state.force.foes[code].supplies
 		use += ArmyStores.supply_use(repo, Units.row(repo, code, state), state)
 	return ArmyStores.days_in_hand(supplies, use)
 
@@ -39,10 +39,10 @@ static func _settle_day(repo: DataRepository, state: GameState, host: String, fe
 		at_home = false
 		if fed.has(code):
 			continue
-		var column: Regiment = state.foes[code]
+		var column: Regiment = state.force.foes[code]
 		var loss := ArmyStores.hunger_loss(repo, column.supplies, ArmyStores.supply_use(repo, Units.row(repo, code, state), state))
 		if loss > 0:
-			Regiment.edit_of(state, code).morale = maxi(0, column.morale - loss)
+			ArmyStores.move_morale(Regiment.edit_of(state, code), -loss)
 		if column.supplies <= 0:
 			Desertion.daily_loss(repo, state, code)
 	var was := EnemyHost.of(state, host).hunger
@@ -77,7 +77,7 @@ static func _forage_day(repo: DataRepository, state: GameState) -> void:
 		var shares := MilitaryRoster.apportion(needs, taken)   # a poor day split among many: no unit is lost
 		for i in codes.size():
 			if int(shares[i]) > 0:
-				Regiment.edit_of(state, codes[i]).supplies += int(shares[i])
+				ArmyStores.add_supplies(Regiment.edit_of(state, codes[i]), int(shares[i]))
 		Forage.strip(repo, state, province, taken)
 		if taken > 0 and Forage.stripped(state, province) >= int(repo.bal("forage_hazard_strip_permille")):
 			ArmyConduct.lay_hazard(repo, state, province)

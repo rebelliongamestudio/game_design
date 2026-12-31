@@ -10,7 +10,7 @@ extends RefCounted
 
 
 ## The end of a siege day: every held town that is full changes realm, the first to be full first; the others count the day.
-static func settle_day(repo: DataRepository, state: GameState, events: Array[WarNews]) -> void:
+static func settle_day(repo: DataRepository, state: GameState) -> void:
 	var towns: Array = state.land.occupied_towns()
 	towns.sort_custom(func(a: String, b: String) -> bool:
 		var more := state.land.occupation_of(a).days_held - state.land.occupation_of(b).days_held
@@ -26,11 +26,11 @@ static func settle_day(repo: DataRepository, state: GameState, events: Array[War
 				soon.town = town
 				soon.day = state.absolute_day()
 				soon.from = state.land.occupation_of(town).from
-				events.append(soon)
+				NewsBus.post(repo, state, SiegeTold.of(soon))
 			continue
 		var into := goes_to(repo, state, town)
 		if into != "":
-			events.append(__pass(repo, state, town, into))
+			NewsBus.post(repo, state, SiegeTold.of(__pass(repo, state, town, into)))
 
 
 ## Whether the days `town` is held count towards its change of realm.

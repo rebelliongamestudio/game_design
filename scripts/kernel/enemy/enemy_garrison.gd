@@ -44,7 +44,7 @@ static func _leave_guard(repo: DataRepository, state: GameState, host: String) -
 	live.sort_custom(func(a: String, b: String) -> bool: return a < b if men[a] == men[b] else men[a] < men[b])
 	var guard := _key_of(host, _CAMP)
 	EnemyAi.raise(state, guard, EnemyHost.make(EnemyHost.MODE_ASSEMBLE, "", "", state.absolute_day(), host))
-	Regiment.edit_of(state, live[0]).host = guard
+	state.force.give_to_host(live[0], guard)
 
 
 ## `host` is home and gathers: the guard it left at the camp, or what is left of it, is its own again.
@@ -76,7 +76,7 @@ static func _move_on(repo: DataRepository, state: GameState, host: String) -> vo
 	var garrison := _key_of(host, town)
 	EnemyAi.raise(state, garrison, EnemyHost.make(EnemyHost.MODE_HOLD, EnemyHost.KIND_TOWN, town, today, host))
 	for code: String in stay:
-		Regiment.edit_of(state, code).host = garrison
+		state.force.give_to_host(code, garrison)
 	if held != null:
 		state.land.occupation_to_write(town).hand_to(garrison)
 	__set_out(repo, state, host, town)
@@ -92,7 +92,7 @@ static func _move_on(repo: DataRepository, state: GameState, host: String) -> vo
 static func _rejoin(state: GameState, host: String) -> void:
 	var parent := EnemyHost.parent_of(state, host)
 	for code: String in EnemyHost.regiments_of(state, host):
-		Regiment.edit_of(state, code).host = parent
+		state.force.give_to_host(code, parent)
 	EnemyAi.dismiss(state, host)
 
 

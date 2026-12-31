@@ -256,7 +256,7 @@ func test_a_halt_in_the_open_is_a_field_camp() -> void:
 	# the morale mark: no garrison bonus in a field camp
 	var reg := Units.row(repo, code)
 	var use := ArmyStores.supply_use(repo, reg, s)
-	var score := ArmyStores.supply_score(repo, s.regiments[code].supplies, use)
+	var score := ArmyStores.supply_score(repo, s.force.regiments[code].supplies, use)
 	assert_eq(ArmyStores.morale_mark(repo, score, ArmySeats.seated_in(repo, s, code) != ""),
 		ArmyStores.morale_mark(repo, score, false))
 

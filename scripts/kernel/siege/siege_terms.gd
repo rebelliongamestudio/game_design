@@ -87,7 +87,7 @@ static func __food_permille(repo: DataRepository, state: GameState, rec: Siege) 
 		days = int(repo.bal("siege_terms_full_days"))
 		units = TownStores.stock_of(state, rec.town).total()
 		for code: String in ArmyGround.defenders_of(repo, state, rec.town):
-			units += state.regiments[code].supplies
+			units += state.force.regiments[code].supplies
 	var full := SiegeBlockade.need(repo, state, rec.town) * days
 	return clampi(units * 1000 / full, 0, 1000) if full > 0 else 1000
 
@@ -109,14 +109,14 @@ static func relief_comes(repo: DataRepository, state: GameState, rec: Siege) -> 
 			return record.target_kind == EnemyHost.KIND_RELIEF and record.target_id == rec.town \
 				and SiegeSystem.kingdom_of(repo, state, host) == rec.defender)
 	var inside := ArmyGround.defenders_of(repo, state, rec.town)
-	return state.regiments.keys().any(func(code: String) -> bool:
+	return state.force.regiments.keys().any(func(code: String) -> bool:
 		return not code in inside and is_bound_for(repo, state, rec.town, code) and Units.can_fight(repo, state, code) \
-			and not Units.is_naval(repo, code, state) and state.regiments[code].tie.disengaging == 0)
+			and not Units.is_naval(repo, code, state) and state.force.regiments[code].tie.disengaging == 0)
 
 
 ## Whether the crown's regiment `code` marches on `town`, or stands at it.
 static func is_bound_for(repo: DataRepository, state: GameState, town: String, code: String) -> bool:
-	var unit := state.regiments[code]
+	var unit := state.force.regiments[code]
 	var bound := Vector2i(unit.dest_x_m, unit.dest_y_m) if unit.order == ArmySystem.ORDER_MARCH else unit.at()
 	return MapCoords.within_m(bound, MapManors.town_point_m(repo, town), int(repo.bal("army_spread_reach_m")))
 
@@ -146,7 +146,7 @@ static func _there(repo: DataRepository, state: GameState, rec: Siege) -> Array:
 
 ## The units of the realm of the town of `rec` that stand at it or at one of `ways`, none of them by sea.
 static func __stand_by(repo: DataRepository, state: GameState, rec: Siege, ways: Array) -> Array:
-	var table := state.regiments if rec.defender == repo.resolve_realm("player_realm") else state.foes
+	var table := state.force.regiments if rec.defender == repo.resolve_realm("player_realm") else state.force.foes
 	var reach := int(repo.bal("siege_entry_reach_m"))
 	return table.keys().filter(func(code: String) -> bool:
 		var unit: Regiment = table[code]
@@ -159,8 +159,8 @@ static func __stand_by(repo: DataRepository, state: GameState, rec: Siege, ways:
 
 ## The terms of record `id` on this day of its siege: an offer that waits is answered, an agreement that a
 ## relief or a missing payment undoes is off; while a relief still fights for it the gates stay shut.
-## Events, named with `prefix`: terms_agreed, terms_refused and terms_off. True when the gates open today.
-static func _day(repo: DataRepository, state: GameState, id: String, prefix: String, lead: String, events: Array[WarNews]) -> bool:
+## Told, named with `prefix`: terms_agreed, terms_refused and terms_off. True when the gates open today.
+static func _day(repo: DataRepository, state: GameState, id: String, prefix: String, lead: String) -> bool:
 	var offer := Siege.by_id(state, id).terms
 	if offer == null:
 		return false
@@ -172,13 +172,13 @@ static func _day(repo: DataRepository, state: GameState, id: String, prefix: Str
 			offer._agree(today, _there(repo, state, Siege.by_id(state, id)))
 		else:
 			offer._refuse(why)
-		events.append(__told(state, id, prefix + ("terms_agreed" if offer.stands() else "terms_refused"), lead))
+		NewsBus.post(repo, state, SiegeTold.of(__told(state, id, prefix + ("terms_agreed" if offer.stands() else "terms_refused"), lead)))
 	if not offer.stands():
 		return false
 	var off := undone(repo, state, Siege.by_id(state, id))
 	if not Msg.is_ok(off):
 		state.siege.siege_to_write(id)._write_terms()._fall_through(off)
-		events.append(__told(state, id, prefix + "terms_off", lead))
+		NewsBus.post(repo, state, SiegeTold.of(__told(state, id, prefix + "terms_off", lead)))
 		return false
 	return today >= offer.falls_on and _help_at(repo, state, Siege.by_id(state, id)).is_empty()
 
@@ -226,7 +226,7 @@ static func _march_out(repo: DataRepository, state: GameState, code: String, pla
 	var left := repo.siege_terms[offer.garrison].morale
 	if left >= 0:
 		var unit := Regiment.edit_of(state, code)
-		unit.morale = mini(unit.morale, left)
+		ArmyStores.set_morale(unit, mini(unit.morale, left))
 
 
 # --- What a host offers, and the player's answer ------------------------------------

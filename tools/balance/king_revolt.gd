@@ -29,7 +29,7 @@ static func rise(repo: DataRepository, state: GameState, nudge: int) -> Dictiona
 		if host != state.realm.revolt.host:
 			invaders[host] = __fit(repo, state, ArmySystem.live_regiments(repo, state, host))
 	return {"rebels": __fit(repo, state, ArmySystem.live_regiments(repo, state, state.realm.revolt.host)),
-		"crown": __fit(repo, state, state.regiments.keys()), "invaders": invaders, "lost": lost(repo, state)}
+		"crown": __fit(repo, state, state.force.regiments.keys()), "invaders": invaders, "lost": lost(repo, state)}
 
 
 ## The crown's towns a foe holds today and the crown's gold: {day, gold, towns: town -> its garrison's fit men}.

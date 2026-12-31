@@ -48,7 +48,7 @@ static func speed_km_per_day(repo: DataRepository, state: GameState, code: Strin
 ## A regiment's LIVE position is whole METRES on the pack's own measure —
 ## map_info's distance_scale in its distance_unit, the same measure the scale
 ## bar and the ruler show, so a day's march covers the distance the ruler
-## says it does. It lives in GameState.regiments beside the morale; the
+## says it does. It lives in ForceData.regiments beside the morale; the
 ## pack's own x,y stay what the regiment STARTED from and are never written.
 ##
 ## Whole metres, and not pack pixels and not a float. Not pixels because a
@@ -60,15 +60,52 @@ static func speed_km_per_day(repo: DataRepository, state: GameState, code: Strin
 ## lost by keeping the whole thing in metres.
 
 
-## A battle stance taking hold: `stance_next` and its newest-wins
-## `stance_order_id`; BattleSystem._settle_stances makes it the stance at the
-## day's end. `facing` >= 0 is a whole degree the regiment faces (WarFront's
+## A battle stance taking hold (BattleSystem.order_stance). `facing` >= 0 is a whole degree the regiment faces (WarFront's
 ## frame); < 0 leaves the facing alone.
 static func apply_hold(entry: Regiment, stance: String, facing: int, order_id: int) -> void:
-	entry.stance_next = stance
-	entry.stance_order_id = order_id
+	BattleSystem.order_stance(entry, stance, order_id)
 	if facing >= 0:
 		entry.facing_deg = posmod(facing, 360)
+
+
+## `entry`, a regiment taken with Regiment.edit_of, holds the ground it stands on, bound nowhere.
+static func stand(entry: Regiment) -> void:
+	entry.order = ArmySystem.ORDER_GARRISON
+	entry.dest_x_m = entry.x_m
+	entry.dest_y_m = entry.y_m
+
+
+## `entry` has no order about its place.
+static func await_orders(entry: Regiment) -> void:
+	entry.order = ArmySystem.ORDER_STANDBY
+
+
+## `entry` faces `deg` whole degrees; below 0 it faces nowhere yet.
+static func face(entry: Regiment, deg: int) -> void:
+	if deg < 0:
+		entry.unset("facing_deg")
+	else:
+		entry.facing_deg = deg
+
+
+## The newest order about its place that has reached `entry` is `order_id`; one with a lower number is void from now on.
+static func count_order(entry: Regiment, order_id: int) -> void:
+	entry.order_id = order_id
+
+
+## No order about its place has reached `entry`: any that comes is taken.
+static func forget_orders(entry: Regiment) -> void:
+	entry.unset("order_id")
+
+
+## The march that waited for `entry` (Regiment.Departure) waits no longer.
+static func drop_departure(entry: Regiment) -> void:
+	entry.march.departure = null
+
+
+## `entry` does `hold` once its march is over.
+static func park_hold(entry: Regiment, hold: Regiment.HoldAfter) -> void:
+	entry.hold_after = hold
 
 
 ## A hold parked for a march's arrival (`hold_after`) is dropped by any new
@@ -181,7 +218,7 @@ static func set_march(repo: DataRepository, state: GameState, code: String, dest
 static func set_march_m(repo: DataRepository, state: GameState, code: String, dest: Vector2i,
 		waypoints: Array = []) -> void:
 	ArmySystem.ensure(repo, state)
-	if not state.regiments.has(code):
+	if not state.force.regiments.has(code):
 		return
 	var entry := Regiment.edit_of(state, code)
 	entry.dest_x_m = dest.x
@@ -196,8 +233,8 @@ static func set_march_m(repo: DataRepository, state: GameState, code: String, de
 	entry.unset("facing_deg")   # a column on the march faces its road
 	for k: String in ["halted_by", "halt_day", "halt_aim_m", "road_blocked_by", "waited", "wait_on"]:
 		entry.march.unset(k)          # a new march is no halt before anyone
-	entry.unset("follow_foe")   # nor after anyone: ArmyAttack and the courier name the foe anew
-	entry.unset("burn_camp")   # nor on any other errand
+	ArmyAttack.let_be(entry)   # nor after anyone: ArmyAttack and the courier name the foe anew
+	CampBurning.call_off(entry)   # nor on any other errand
 	clear_route(entry)
 	var here := entry.at()
 	var route := route_m_of(repo, here, waypoints, dest, is_naval(repo, state, code))
@@ -236,6 +273,15 @@ static func aim_entry(repo: DataRepository, entry: Regiment, to: Vector2i, naval
 		entry.march.route_m = StateRecord.to_pairs(route)
 	if not waypoints.is_empty():
 		entry.march.waypoints_m = StateRecord.to_pairs(waypoints)
+
+
+## `code` goes to the destination it has by `way`, whole metres, and so does the march that waits on its record.
+static func go_round(repo: DataRepository, state: GameState, code: String, way: Array) -> void:
+	var march := Regiment.edit_of(state, code).march
+	march.waypoints_m = StateRecord.to_pairs(way)
+	if march.departure != null:
+		march.departure.waypoints_m = StateRecord.to_pairs(way)
+	resume_road(repo, state, code)
 
 
 ## Lay the road of a column on the march again from where it stands now, through the waypoints still
@@ -366,16 +412,14 @@ static func clear_route(entry: Regiment) -> void:
 ## arrival does; admitted battle rows retain their physical halt point.
 static func set_garrison(repo: DataRepository, state: GameState, code: String) -> void:
 	ArmySystem.ensure(repo, state)
-	if not state.regiments.has(code):
+	if not state.force.regiments.has(code):
 		return
 	var entry := Regiment.edit_of(state, code)
 	var marching := entry.order == ArmySystem.ORDER_MARCH
-	entry.order = ArmySystem.ORDER_GARRISON
-	entry.dest_x_m = entry.x_m
-	entry.dest_y_m = entry.y_m
-	entry.march.departure = null
-	entry.unset("follow_foe")
-	entry.unset("burn_camp")
+	stand(entry)
+	drop_departure(entry)
+	ArmyAttack.let_be(entry)
+	CampBurning.call_off(entry)
 	drop_hold(entry)
 	clear_route(entry)
 	if marching and Battle.of(state, code) == null:
@@ -423,9 +467,7 @@ static func halt(state: GameState, code: String, toward := Vector2i(-1, -1)) -> 
 	if e == null:
 		return
 	e = Regiment.edit_of(state, code)
-	e.order = ArmySystem.ORDER_GARRISON
-	e.dest_x_m = e.x_m
-	e.dest_y_m = e.y_m
+	stand(e)
 	drop_hold(e)   # caught on the road: no front
 	if toward != Vector2i(-1, -1) and e.facing_deg < 0:
 		e.facing_deg = MapCoords.facing_deg(Vector2(toward - e.at()))

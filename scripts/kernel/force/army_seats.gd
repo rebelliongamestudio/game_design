@@ -26,7 +26,7 @@ static func seat_of(repo: DataRepository, state: GameState, town: String) -> Str
 ## What earns the works and the garrison's morale. A unit holds one seat at
 ## most; were it ever on two, the earlier town code is the one.
 static func seated_in(repo: DataRepository, state: GameState, code: String) -> String:
-	if Units.is_foe(state, code) and state.foes[code].host != "":
+	if Units.is_foe(state, code) and state.force.foes[code].host != "":
 		return ""   # a raised host's unit left its camp (EnemyAi.spawn); a host-less foe (a militia) may hold one
 	var seats := in_play(repo, state)
 	if seats.find_key(code) == null:
@@ -49,8 +49,8 @@ static func camped_by(repo: DataRepository, state: GameState, code: String) -> S
 	if reg == null or reg.is_naval or Units.is_foe(state, code):
 		return ""
 	var town := reg.camp_town
-	if state != null and state.regiments.has(code):
-		var entry: Regiment = state.regiments[code]
+	if state != null and state.force.regiments.has(code):
+		var entry: Regiment = state.force.regiments[code]
 		if entry.order == ArmySystem.ORDER_MARCH:
 			return ""
 		town = entry.camp_town

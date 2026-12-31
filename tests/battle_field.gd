@@ -28,7 +28,7 @@ static func meet(repo: DataRepository, seed_value: int, ours: int, theirs: int, 
 	foes = foes.slice(0, theirs)
 	var mine: Array = Play.land_regiments(repo, 400).slice(0, ours)
 	for i: int in foes.size():
-		s.foes[foes[i]] = ArmySystem.starting_state(repo, Units.row(repo, foes[i], s), s)
+		s.force.put_foe(foes[i], ArmySystem.starting_state(repo, Units.row(repo, foes[i], s), s))
 		Regiment.edit_of(s, foes[i]).extra["battle_plan"] = "attack"
 		__set_down(repo, s, foes[i], spot, 1, i, foes.size())
 	for i: int in mine.size():

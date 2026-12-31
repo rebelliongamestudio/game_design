@@ -34,7 +34,7 @@ func test_a_unit_before_the_town_has_the_page_and_no_other() -> void:
 	assert_eq(page.men, SiegeTactics.pool(siege.repo, siege.state, Siege.of_town(siege.state, siege.town)))
 	assert_eq(page.works.map(func(work: SiegePage.Work) -> String: return work.tactic), ["blockade", "mine", "bombard", "ladders", "engines"])
 	assert_eq(page.works[0].men, page.men, "undivided, all of them blockade")
-	var other: String = siege.state.regiments.keys().filter(func(code: String) -> bool: return not code in [siege.near, siege.far])[0]
+	var other: String = siege.state.force.regiments.keys().filter(func(code: String) -> bool: return not code in [siege.near, siege.far])[0]
 	assert_null(_page(other))
 
 
@@ -194,9 +194,8 @@ func test_the_guns_that_march_off_are_told() -> void:
 	var entry := Regiment.edit_of(siege.state, siege.near)
 	entry.supplies = 0
 	entry.tie.disengaging = 5
-	var events: Array[WarNews] = []
-	SiegeSystem.siege_day(siege.repo, siege.state, "", id, [], events)
-	var gone := events.filter(func(e: WarNews) -> bool: return e.get("kind") == "siege_ours_guns_left")
+	var events := Play.sieges_tell(siege.state, func() -> void: SiegeSystem.siege_day(siege.repo, siege.state, "", id, []))
+	var gone := events.filter(func(e: SiegeNews) -> bool: return e.get("kind") == "siege_ours_guns_left")
 	assert_eq(gone.map(func(e: SiegeNews.Reasoned) -> Dictionary: return e.reason),
 		[Msg.make("letter.siege.guns_hungry", {"regiment": siege.near, "town": siege.town})])
 	siege.state.post.couriers.clear()
@@ -207,10 +206,9 @@ func test_the_guns_that_march_off_are_told() -> void:
 	assert_eq(told[0], (gone[0] as SiegeNews.Reasoned).reason)
 	assert_has(told, Msg.make("letter.siege.guns_none", {"men": 20}))
 	assert_eq(_buys_at(siege.far), "siege.buys.no_guns")
-	var again: Array[WarNews] = []
 	siege.state.day += 1
-	SiegeSystem.siege_day(siege.repo, siege.state, "", id, [], again)
-	assert_eq(again.filter(func(e: WarNews) -> bool: return e.get("kind") == "siege_ours_guns_left").size(), 0)
+	var again := Play.sieges_tell(siege.state, func() -> void: SiegeSystem.siege_day(siege.repo, siege.state, "", id, []))
+	assert_eq(again.filter(func(e: SiegeNews) -> bool: return e.get("kind") == "siege_ours_guns_left").size(), 0)
 	var saved := SuiteData.reloaded(siege.state)
 	assert_eq(saved.to_dict(), siege.state.to_dict())
 

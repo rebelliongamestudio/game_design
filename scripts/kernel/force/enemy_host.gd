@@ -109,8 +109,8 @@ static func host_codes(state: GameState) -> Array:
 ## The regiment codes of a host's foes, in code order; [] for an unknown host.
 static func regiments_of(state: GameState, host_code: String) -> Array:
 	var out: Array = []
-	for c: Variant in state.foes:
-		if state.foes[c].host == host_code:
+	for c: Variant in state.force.foes:
+		if state.force.foes[c].host == host_code:
 			out.append(String(c))
 	out.sort()
 	return out
@@ -119,8 +119,8 @@ static func regiments_of(state: GameState, host_code: String) -> Array:
 ## The regiment codes of a host and of the garrisons it left, in code order.
 static func columns_of(state: GameState, host_code: String) -> Array[String]:
 	var out: Array[String] = []
-	for c: String in state.foes:
-		if state.foes[c].host != "" and parent_of(state, state.foes[c].host) == host_code:
+	for c: String in state.force.foes:
+		if state.force.foes[c].host != "" and parent_of(state, state.force.foes[c].host) == host_code:
 			out.append(c)
 	out.sort()
 	return out
@@ -239,7 +239,7 @@ static func main_host(repo: DataRepository, state: GameState) -> String:
 ## Whether `code` is a column of a host that goes home. That intent makes a real retreat, never
 ## immunity from contact.
 static func homeward(state: GameState, code: String) -> bool:
-	var foe: Regiment = state.foes.get(code)
+	var foe: Regiment = state.force.foes.get(code)
 	var host := foe.host if foe != null else ""
 	return host != "" and state.force.hosts.has(host) \
 		and state.force.hosts[host].mode in HOMEWARD

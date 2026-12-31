@@ -28,7 +28,7 @@ func _task(kind: String, at: Vector2i, radius: int, extra: Dictionary = {}) -> D
 
 
 func _unit_m() -> Vector2i:
-	return Vector2i(s.regiments[unit].x_m, s.regiments[unit].y_m)
+	return Vector2i(s.force.regiments[unit].x_m, s.force.regiments[unit].y_m)
 
 
 func _town_m(t: String) -> Vector2i:
@@ -82,7 +82,7 @@ func test_refusals_name_their_keys() -> void:
 func test_a_fleet_is_not_a_land_unit() -> void:
 	var fleet := ""
 	for reg: Unit in Units.regiments_of(repo, realm, s):
-		if reg.is_naval and s.regiments.has(reg.regiment_code):
+		if reg.is_naval and s.force.regiments.has(reg.regiment_code):
 			fleet = reg.regiment_code
 	if fleet == "":
 		pending("no fleet in this pack")
@@ -167,7 +167,7 @@ func test_task_preview_does_not_reveal_hidden_state() -> void:
 			foe = c
 			break
 	assert_ne(foe, "")
-	s2.foes[foe] = ArmySystem.starting_state(repo, Units.row(repo, foe))
+	s2.force.put_foe(foe, ArmySystem.starting_state(repo, Units.row(repo, foe)))
 	Regiment.edit_of(s2, foe).x_m = at.x
 	Regiment.edit_of(s2, foe).y_m = at.y
 	assert_eq(_shown(ArmyTasks.preview(repo, s2, realm, _task("search", at, 1500))), _shown(a), "a hidden foe changes nothing")

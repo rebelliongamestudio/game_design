@@ -5,9 +5,9 @@ const SuiteData := preload("res://tests/suite_data.gd")
 func _fixture() -> Dictionary:
 	var repo := SuiteData.repo()
 	var state := SuiteData.campaign(repo, 944)
-	var codes := state.regiments.keys()
+	var codes := state.force.regiments.keys()
 	codes.sort()
-	var enemy := String(state.foes.keys()[0])
+	var enemy := String(state.force.foes.keys()[0])
 	var battle := Battle.from_dict({"id": 944, "att": {"units": [codes[0], codes[1]]}, "def": {"units": [enemy]}, "rounds": 0,
 		"place_x_m": 0, "place_y_m": 0})
 	Battle.take_off(state, Battle.ids(state))
@@ -197,7 +197,7 @@ func test_general_dispatched_after_royal_order_cannot_replace_it_on_arrival() ->
 func test_stale_battle_membership_does_not_keep_missing_target_or_general_alive() -> void:
 	var f := _fixture()
 	BattleTaskSystem.issue_task(f.repo, f.state, _order(f, "missing-target"))
-	f.state.foes.erase(f.enemy)
+	f.state.force.foes.erase(f.enemy)
 	assert_eq(BattleTaskSystem.deliver_task(f.repo, f.state, "missing-target").status, "invalid")
 	assert_null(BattleTaskSystem._current(f.state, f.a))
 	f = _fixture()
@@ -206,7 +206,7 @@ func test_stale_battle_membership_does_not_keep_missing_target_or_general_alive(
 	general.issuer = String(f.state.force.military_rosters[f.a].commander_id)
 	f.battle.att.commander = general.issuer
 	BattleTaskSystem.issue_task(f.repo, f.state, general)
-	f.state.regiments.erase(f.a)
+	f.state.force.regiments.erase(f.a)
 	assert_eq(BattleTaskSystem.deliver_task(f.repo, f.state, "missing-general").status, "invalid")
 	assert_null(BattleTaskSystem._current(f.state, f.b))
 

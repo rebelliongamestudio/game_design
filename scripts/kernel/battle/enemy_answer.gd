@@ -72,14 +72,14 @@ static func called(repo: DataRepository, state: GameState, host: String) -> Dict
 			all[code] = battle.at()
 	var out: Dictionary[String, Vector2i] = {}
 	for code in all:
-		if state.foes[code].host == host:
+		if state.force.foes[code].host == host:
 			out[code] = all[code]
 	return out
 
 
 ## Whether `code` is on its way to a field battle: it marches for the place of one.
 static func on_its_way(state: GameState, code: String) -> bool:
-	var column: Regiment = state.foes[code]
+	var column: Regiment = state.force.foes[code]
 	return column.order == ArmySystem.ORDER_MARCH and state.battle.battles.any(func(battle: Battle) -> bool:
 		return battle.town == "" and battle.at() == Vector2i(column.dest_x_m, column.dest_y_m))
 
@@ -136,7 +136,7 @@ static func __men_who_came(state: GameState, host: String, battle_id: int) -> Di
 		entries = record.entries
 	var out: Dictionary[String, int] = {}
 	for entry: BattleRecord.PersonnelEntry in entries.values():
-		var column: Regiment = state.foes.get(entry.unit_code)
+		var column: Regiment = state.force.foes.get(entry.unit_code)
 		if column != null and column.host == host:
 			out[entry.unit_code] = out.get(entry.unit_code, 0) + int(entry.counts["fit"])
 	return out
@@ -163,7 +163,7 @@ static func __side_asking(repo: DataRepository, state: GameState, battle: Battle
 static func __hosts(state: GameState, battle: Battle, side: String) -> Array[String]:
 	var out: Array[String] = []
 	for code: String in battle.side(side).units:
-		var column: Regiment = state.foes.get(code)
+		var column: Regiment = state.force.foes.get(code)
 		if column != null and column.host != "" and not column.host in out:
 			out.append(column.host)
 	return out
@@ -215,7 +215,7 @@ static func __callable(repo: DataRepository, state: GameState, battle: Battle, s
 ## The free columns of `host` that its town does not need.
 static func spared(repo: DataRepository, state: GameState, host: String) -> Array:
 	var free := ArmySystem.live_regiments(repo, state, host).filter(func(code: String) -> bool:
-		var tie := (state.foes[code] as Regiment).tie
+		var tie := (state.force.foes[code] as Regiment).tie
 		return Battle.of(state, code) == null and tie.disengaging == 0 and tie.let_go.is_empty() \
 			and tie.let_go_until < 0 and Units.can_fight(repo, state, code) and not MilitaryQuality.worn(repo, state, code))
 	var record := EnemyHost.of(state, host)

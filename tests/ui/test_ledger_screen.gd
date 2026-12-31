@@ -229,11 +229,11 @@ func test_a_strand_opens_its_links_card() -> void:
 		m.skills["sk_admin"] = 16
 		m.opinion = 50)
 	session.fixture(func(s: GameState) -> void: s.realm.strategic = 1000000.0)
-	for c in session.kernel.state.regiments.keys():
+	for c in session.kernel.state.force.regiments.keys():
 		session.fixture(func(s: GameState) -> void: Regiment.edit_of(s, c).supplies = 0)
 	# the supply lines are the regiments' own now: the first land regiment
 	# runs one
-	var codes: Array = session.kernel.state.regiments.keys()
+	var codes: Array = session.kernel.state.force.regiments.keys()
 	codes.sort()
 	for c in codes:
 		if not Units.is_naval(session.kernel.data, String(c)):

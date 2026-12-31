@@ -117,20 +117,20 @@ func _foe_in(province: String) -> void:
 	var host := data.raid_hosts[0]
 	host.appear_day = s.absolute_day() - 10
 	EnemyAi.spawn(data, s, host)
-	for c: String in s.foes:
+	for c: String in s.force.foes:
 		Regiment.edit_of(s, c).x_m = m.x
 		Regiment.edit_of(s, c).y_m = m.y
 
 func test_a_host_across_the_border_drops_standing_to_minus_100_and_locks_it() -> void:
 	_foe_in(String(MapManors.controlled_provinces(data, s)[0]))
-	var kingdom := ArmySystem.realm_of(data, String(s.foes.keys()[0]), s)
+	var kingdom := ArmySystem.realm_of(data, String(s.force.foes.keys()[0]), s)
 	ForeignCourts.step_day(data, s, SiegeGround.besieged_by_the_crown(data, s))
 	assert_eq(ForeignCourts.standing(s, kingdom), -100)
 	assert_eq(ForeignCourts.band(s, kingdom), "Enemy")
 	var logged := s.realm.realms[kingdom].log.size()
 	assert_eq(ForeignCourts.move(data, s, kingdom, 20, why), 0)
 	assert_eq(s.realm.realms[kingdom].log.size(), logged, "a move that applies nothing logs nothing")
-	s.foes.clear()
+	s.force.foes.clear()
 	ForeignRealm.edit_of(s, kingdom).host_day = s.absolute_day() - int(data.bal("standing_lock_days"))
 	assert_eq(ForeignCourts.move(data, s, kingdom, 20, why), 20)
 

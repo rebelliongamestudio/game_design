@@ -65,7 +65,7 @@ func _foe(s: GameState, code: String, at: Vector2i) -> void:
 	st.dest_x_m = at.x
 	st.dest_y_m = at.y
 	st.extra["battle_plan"] = "attack"
-	s.foes[code] = st
+	s.force.put_foe(code, st)
 
 
 ## One outcome row for every eff, so a round's result is known by hand.
@@ -253,8 +253,8 @@ func test_a_delivered_stance_takes_hold_the_day_the_courier_lands() -> void:
 		if s.post.couriers.is_empty():
 			break
 	assert_true(s.post.couriers.is_empty(), "delivered")
-	assert_eq(s.regiments[code].stance, "hold", "settled in the day's own end")
-	assert_false(s.regiments[code].holds("stance_next"))
+	assert_eq(s.force.regiments[code].stance, "hold", "settled in the day's own end")
+	assert_false(s.force.regiments[code].holds("stance_next"))
 
 
 ## --- the numbers -------------------------------------------------------------
@@ -534,7 +534,7 @@ func _withdrawn_key(left: Array, stayed: Array = []) -> String:
 	var s := SuiteData.campaign(repo, 7)
 	var mine := String(_mine()[0])
 	var foe := String(_theirs()[0])
-	s.foes[foe] = ArmySystem.starting_state(repo, Units.row(repo, foe, s))
+	s.force.put_foe(foe, ArmySystem.starting_state(repo, Units.row(repo, foe, s)))
 	var departures: Array = []
 	for code: String in left:
 		var c := mine if code == "mine" else foe

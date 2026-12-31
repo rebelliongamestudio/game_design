@@ -443,7 +443,7 @@ const __MONTH_KEYS := ["m_drawn", "m_arrived", "m_claimed", "m_skim", "m_fee", "
 ## marshal's report still tells of its cartage and its skim is still banked.
 static func _retire(state: GameState, code: String) -> void:
 	var ln := line(state, code)
-	if ln != null and state.regiments.has(code):
+	if ln != null and state.force.regiments.has(code):
 		__fold_month(Regiment.edit_of(state, code).provisions.month, ln)
 	state.march.drop_line(code)
 
@@ -501,13 +501,11 @@ static func deliver(repo: DataRepository, state: GameState, c: Courier, order: C
 	var done := Delivery.new()
 	match order.action_code:
 		"SUPPLY_CARRY_SET":
-			var entry: Regiment = state.regiments.get(code)
+			var entry: Regiment = state.force.regiments.get(code)
 			if entry == null or entry.carry_order_id > id:
 				done.type = Delivery.STALE
 				return done
-			entry = Regiment.edit_of(state, code)
-			entry.carry_days = (order as CourierOrder.Carry).days
-			entry.carry_order_id = id
+			ArmyStores.set_load(Regiment.edit_of(state, code), (order as CourierOrder.Carry).days, id)
 		"SUPPLY_POINT_SET":
 			var ln := line(state, code)
 			var p: SupplyLine.Point = ln.pending if ln != null else null
@@ -610,7 +608,7 @@ static func home_town(repo: DataRepository, state: GameState, code: String) -> S
 ## towns fed it too (`supply_fed`)}.
 static func _refill_of(repo: DataRepository, state: GameState, code: String) -> Dictionary:
 	var town := home_town(repo, state, code)
-	var entry: Regiment = state.regiments.get(code) if state != null else null
+	var entry: Regiment = state.force.regiments.get(code) if state != null else null
 	var eats: Regiment.Provisions = entry.provisions if entry != null else Regiment.Provisions.new()
 	if town == "" or eats.supply_dry != town:
 		return {"town": town, "from": town}
@@ -650,7 +648,7 @@ static func fed_from_words(repo: DataRepository, from: String) -> Variant:
 ## short: HouseLevies.step_day) that stock is not its house's, and it draws as
 ## every regiment does there too.
 static func __refill_in_town(repo: DataRepository, state: GameState, code: String, reg: Unit, today: SupplyToday) -> RegimentNews.Dry:
-	var entry: Regiment = state.regiments[code]
+	var entry: Regiment = state.force.regiments[code]
 	var held := home_town(repo, state, code)
 	if held == "":
 		__wet(state, code)
@@ -667,13 +665,13 @@ static func __refill_in_town(repo: DataRepository, state: GameState, code: Strin
 	if ServiceTerms.of(repo, state, code).eats_its_houses_stores() \
 			and MapManors.controller_of(repo, state, state.land.province_of_town(held)) == family:
 		var own := TownStores.take(state, held, "house", room)
-		entry.supplies += own
+		ArmyStores.add_supplies(entry, own)
 		room -= own
 		if room <= 0:
 			__wet(state, code)
 			return null
 	var d := _draw_from_town(repo, state, held, room, entry.provisions)
-	entry.supplies += int(d["got"])
+	ArmyStores.add_supplies(entry, int(d["got"]))
 	_count_buy(repo, state, entry.provisions.month, held, d)
 	var rest := room - int(d["got"])
 	if rest <= 0:
@@ -695,7 +693,7 @@ static func __refill_in_town(repo: DataRepository, state: GameState, code: Strin
 				break
 	if got + realm <= 0:
 		return null
-	entry.supplies += got + realm
+	ArmyStores.add_supplies(entry, got + realm)
 	entry.provisions.supply_fed = "" if realm > 0 else dep
 	if entry.provisions.supply_dry == held:
 		return null
@@ -708,7 +706,7 @@ static func __refill_in_town(repo: DataRepository, state: GameState, code: Strin
 
 ## Its own town feeds it again (or it has left town): the dry marks go.
 static func __wet(state: GameState, code: String) -> void:
-	var eats := state.regiments[code].provisions
+	var eats := state.force.regiments[code].provisions
 	if eats == null or not (eats.supply_dry != "" or eats.supply_fed != Regiment.Provisions.UNFED):
 		return
 	var marks := Regiment.edit_of(state, code).provisions
@@ -742,7 +740,7 @@ static func __carry(ln: SupplyLine, key: String, thou: int) -> int:
 ## regiment its whole ration: read off the load, for the whole units come a day early or late.
 static func __deliver_line(repo: DataRepository, state: GameState, code: String, reg: Unit,
 		ln: SupplyLine, km: int, loss: int, today: SupplyToday) -> bool:
-	var entry: Regiment = state.regiments[code]
+	var entry: Regiment = state.force.regiments[code]
 	var use := ArmyStores.use_today(repo, state, reg, today)
 	var g := Governance.factors(repo, state, "supply_line")
 	var eff := int(g["efficiency"])
@@ -769,7 +767,7 @@ static func __deliver_line(repo: DataRepository, state: GameState, code: String,
 	var skimmed := __carry(ln, "skim_milli", skim_thou)
 	var arrived := __carry(ln, "arrive_milli", arrive_thou)
 	var claimed := __carry(ln, "claim_milli", claim_thou)
-	Regiment.edit_of(state, code).supplies += arrived
+	ArmyStores.add_supplies(Regiment.edit_of(state, code), arrived)
 	var milli := ln.fee_milli + got * km * int(repo.bal("supply_cart_milligold_per_unit_km"))
 	@warning_ignore("integer_division")  # whole gold, the rest carried
 	var fee := milli / 1000
@@ -851,16 +849,16 @@ static func day_step(repo: DataRepository, state: GameState, couriers: Array[Cou
 	today.men_moved()   # a day of its own begins
 	TownStores.reconcile(repo, state)
 	var events: Array[RegimentNews] = []
-	var codes: Array = state.regiments.keys()
+	var codes: Array = state.force.regiments.keys()
 	codes.sort()
 	for c in codes:
 		var code := String(c)
 		var reg := Units.row(repo, code, state)
 		if reg == null or reg.is_naval:
 			continue
-		var held := state.regiments[code].supplies
+		var held := state.force.regiments[code].supplies
 		var dry := __refill_in_town(repo, state, code, reg, today)
-		var got := state.regiments[code].supplies - held
+		var got := state.force.regiments[code].supplies - held
 		if got > 0 and got >= ArmyStores.day_bite(ArmyStores.use_today(repo, state, reg, today), state.day):
 			today.fed[code] = true
 		if dry != null:
@@ -876,7 +874,7 @@ static func day_step(repo: DataRepository, state: GameState, couriers: Array[Cou
 		var code := String(c)
 		var ln: SupplyLine = state.march.supply_lines[code]
 		var reg := Units.row(repo, code, state)
-		if reg == null or not state.regiments.has(code):
+		if reg == null or not state.force.regiments.has(code):
 			_retire(state, code)
 			continue
 		var town := ln.town
@@ -961,14 +959,14 @@ static func warn_day(repo: DataRepository, state: GameState, today := SupplyToda
 	var out: Array[RegimentNews] = []
 	var low := int(repo.bal("army_supply_low_days"))
 	var margin := int(repo.bal("supply_recovered_days"))
-	var codes: Array = state.regiments.keys()
+	var codes: Array = state.force.regiments.keys()
 	codes.sort()
 	for c in codes:
 		var code := String(c)
 		var reg := Units.row(repo, code, state)
 		if reg == null or reg.is_naval:
 			continue
-		var entry: Regiment = state.regiments[code]
+		var entry: Regiment = state.force.regiments[code]
 		var use := ArmyStores.supply_use(repo, reg, state)
 		if use <= 0:
 			continue   # it eats nothing: never low, never empty
@@ -1019,13 +1017,13 @@ static func settle_month(repo: DataRepository, state: GameState) -> Array:
 	var rows: Array = []
 	var gov := Governance.governor_of(repo, state, "supply_line")
 	var upg := TownStores.units_per_gold(repo)
-	var codes: Array = ArmySystem.ordered(repo, state, state.regiments.keys())
+	var codes: Array = ArmySystem.ordered(repo, state, state.force.regiments.keys())
 	for c in codes:
 		var code := String(c)
 		var reg := Units.row(repo, code, state)
 		if reg == null or reg.is_naval:
 			continue
-		var entry: Regiment = state.regiments[code]
+		var entry: Regiment = state.force.regiments[code]
 		var ln := line(state, code)
 		var use := ArmyStores.supply_use(repo, reg, state)
 		# The month's figures: the line's own plus those folded onto the regiment

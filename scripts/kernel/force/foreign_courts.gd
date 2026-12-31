@@ -329,7 +329,7 @@ static func __at_arms(repo: DataRepository, state: GameState, kingdom: String, t
 ## Whether a foe column of the kingdom with men under arms stands in a province
 ## of the player's realm.
 static func __host_in_realm(repo: DataRepository, state: GameState, kingdom: String) -> bool:
-	for code: String in state.foes:
+	for code: String in state.force.foes:
 		if ArmySystem.realm_of(repo, code, state) != kingdom or ArmySystem.living_count(repo, state, code) <= 0:
 			continue
 		var province := Units.province_of_code(repo, state, code)

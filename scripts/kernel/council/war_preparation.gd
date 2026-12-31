@@ -67,7 +67,7 @@ static func __fights(repo: DataRepository, state: GameState, hosts: Array, came:
 		if record.rounds == 0 or record.start_day < came:
 			continue
 		var theirs := record.participants.filter(func(unit: BattleRecord.Participant) -> bool:
-			return state.foes.has(unit.code) and state.foes[unit.code].host in hosts)
+			return state.force.foes.has(unit.code) and state.force.foes[unit.code].host in hosts)
 		if theirs.is_empty():
 			continue
 		var fight := __Fight.new(record, "def" if theirs[0].side == "att" else "att")
@@ -139,11 +139,11 @@ static func __raised(repo: DataRepository, state: GameState, fights: Array[__Fig
 static func __house(repo: DataRepository, state: GameState, came: int, fights: Array[__Fight]) -> Named:
 	for fight in fights:
 		for unit in fight.ours():
-			if not state.regiments.has(unit.code) or state.regiments[unit.code].house_service.service == null:
+			if not state.force.regiments.has(unit.code) or state.force.regiments[unit.code].house_service.service == null:
 				continue
 			var family := HouseMen.house_of(repo, state, unit.code)
 			var summons := HouseBook.of(state, family).summons
-			var from_day := state.regiments[unit.code].house_service.service.from_day
+			var from_day := state.force.regiments[unit.code].house_service.service.from_day
 			if summons != null and summons.is_answered() and summons.sent_day < came \
 					and from_day >= summons.answered_day and from_day <= maxi(unit.day, fight.record.start_day):
 				return Named.new(_HOUSE, {"house": family, "place": Deeds._field_of(repo, fight.record)})
@@ -158,6 +158,6 @@ static func __articles(repo: DataRepository, state: GameState, fights: Array[__F
 	var read_by := decree.day + (int(repo.bal("courier_max_days")) if not decree.sent.is_empty() else 0)
 	for fight in fights:
 		if fight.record.start_day >= read_by and fight.ours().any(func(unit: BattleRecord.Participant) -> bool:
-				return state.regiments.has(unit.code) and CampLaws.value(repo, state, __ARTICLE, unit.code) == "on"):
+				return state.force.regiments.has(unit.code) and CampLaws.value(repo, state, __ARTICLE, unit.code) == "on"):
 			return Named.new(_ARTICLES)
 	return null

@@ -49,10 +49,10 @@ func test_the_debt_that_comes_due_is_a_loan_the_crown_has() -> void:
 	assert_true(TriggerDsl.evaluate(trigger, s, data))
 
 func test_host_hungry_reads_the_regiments() -> void:
-	for c in s.regiments.keys():
+	for c in s.force.regiments.keys():
 		Regiment.edit_of(s, c).supplies = 0
 	assert_true(TriggerDsl.evaluate("host_hungry", s, data))
-	for c in s.regiments.keys():
+	for c in s.force.regiments.keys():
 		var use := ArmyStores.supply_use(data, Units.row(data, String(c)), s)
 		Regiment.edit_of(s, c).supplies = ArmyStores.max_units(data, use)
 	assert_false(TriggerDsl.evaluate("host_hungry", s, data))
@@ -61,7 +61,7 @@ func test_host_hungry_reads_the_regiments() -> void:
 ## line the morale loss starts at.
 func test_host_hungry_is_under_the_low_days() -> void:
 	var low := int(data.bal("army_supply_low_days"))
-	var codes: Array = s.regiments.keys()
+	var codes: Array = s.force.regiments.keys()
 	codes.sort()
 	var land := ""
 	for c in codes:

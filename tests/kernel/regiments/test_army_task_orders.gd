@@ -28,7 +28,7 @@ func before_each() -> void:
 
 
 func _at(code: String) -> Vector2i:
-	return Vector2i(s.regiments[code].x_m, s.regiments[code].y_m)
+	return Vector2i(s.force.regiments[code].x_m, s.force.regiments[code].y_m)
 
 
 func _req(id: String, extra: Dictionary = {}) -> ActionRequest:
@@ -124,7 +124,7 @@ func test_cancel_is_a_revision_delivered_like_any_other() -> void:
 func test_a_refused_preview_changes_nothing_and_pays_nothing() -> void:
 	var fleet := ""
 	for reg: Unit in Units.regiments_of(repo, repo.resolve_realm("player_realm"), s):
-		if reg.is_naval and s.regiments.has(reg.regiment_code):
+		if reg.is_naval and s.force.regiments.has(reg.regiment_code):
 			fleet = reg.regiment_code
 	if fleet == "":
 		pending("no fleet in this pack")

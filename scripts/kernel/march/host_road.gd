@@ -46,7 +46,7 @@ static func of(repo: DataRepository, state: GameState, host: String, foes: Suppl
 	if leads_to == "":
 		return null
 	var occ := Occupation.behind(state, host)
-	var out := along(repo, state, host, occ.town if occ != null else "", MapCoords.metres_to_pack(repo, state.foes[leads_to].at()), foes)
+	var out := along(repo, state, host, occ.town if occ != null else "", MapCoords.metres_to_pack(repo, state.force.foes[leads_to].at()), foes)
 	if out != null:
 		out.lead = leads_to
 	return out
@@ -91,12 +91,12 @@ static func blockers(repo: DataRepository, state: GameState) -> SupplyLines.Foes
 	var out := SupplyLines.Foes.new()
 	var shut := __shut_in(repo, state)
 	var realm := repo.resolve_realm("player_realm")
-	var codes: Array = state.regiments.keys()
+	var codes: Array = state.force.regiments.keys()
 	codes.sort()
 	for code: String in codes:
-		if not shut.has(code) and not state.regiments[code].tie.captured and not ServiceTerms.of(repo, state, code).stays_in_its_town() \
+		if not shut.has(code) and not state.force.regiments[code].tie.captured and not ServiceTerms.of(repo, state, code).stays_in_its_town() \
 				and Units.can_fight(repo, state, code):
-			out.regiments.append([MapCoords.metres_to_pack(repo, state.regiments[code].at()), realm, code])
+			out.regiments.append([MapCoords.metres_to_pack(repo, state.force.regiments[code].at()), realm, code])
 	return out
 
 
@@ -134,7 +134,7 @@ static func deliver_day(repo: DataRepository, state: GameState, host: String, ro
 	var shares := MilitaryRoster.apportion(wants, came)
 	for i in columns.size():
 		if int(shares[i]) > 0:
-			Regiment.edit_of(state, columns[i]).supplies += int(shares[i])
+			ArmyStores.add_supplies(Regiment.edit_of(state, columns[i]), int(shares[i]))
 		var ration := ArmyStores.day_bite(ArmyStores.supply_use(repo, Units.row(repo, columns[i], state), state), state.day)
 		if int(shares[i]) >= mini(ration, int(wants[i])):
 			fed[columns[i]] = true
@@ -179,16 +179,16 @@ static func __shut_in(repo: DataRepository, state: GameState) -> Dictionary[Stri
 
 
 static func __within_reach(repo: DataRepository, state: GameState, host: String, to: String) -> Array:
-	var at := state.foes[to].at()
+	var at := state.force.foes[to].at()
 	var reach := int(repo.bal("host_ration_reach_m"))
 	return ArmySystem.live_regiments(repo, state, host).filter(func(code: String) -> bool:
-		return MapCoords.within_m(state.foes[code].at(), at, reach))
+		return MapCoords.within_m(state.force.foes[code].at(), at, reach))
 
 
 ## The units the wagons should bring a column today.
 static func __wants(repo: DataRepository, state: GameState, code: String) -> int:
 	var use := ArmyStores.supply_use(repo, Units.row(repo, code, state), state)
-	var held := state.foes[code].supplies
+	var held := state.force.foes[code].supplies
 	var bite := ArmyStores.day_bite(use, state.day)
 	var short := ArmyStores.days_in_hand(held, use) < int(repo.bal("army_start_supply_days"))
 	@warning_ignore("integer_division")  # whole units, rounded up

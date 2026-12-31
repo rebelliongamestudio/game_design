@@ -13,9 +13,9 @@ const BattleScenario := preload("res://tests/fixtures/battle_scenario.gd")
 func _fixture(gap := 3300) -> Dictionary:
 	var repo := SuiteData.open_country(SuiteData.repo())
 	var state := SuiteData.campaign(repo, 9447)
-	var mine := state.regiments.keys()
+	var mine := state.force.regiments.keys()
 	mine.sort()
-	var foes := state.foes.keys()
+	var foes := state.force.foes.keys()
 	foes.sort()
 	var p1 := String(mine[0])
 	var p2 := String(mine[1])
@@ -90,11 +90,11 @@ func test_json_and_retry_preserve_once_only_daily_receipt() -> void:
 	assert_eq(BattleMerge.day(f.repo, loaded), [])
 	assert_eq(JSON.stringify(loaded.to_dict()).sha256_text(), before.sha256_text())
 	var personnel := JSON.stringify(StateRecord.save_table(loaded.force.military_cohorts)).sha256_text()
-	var supplies := int(loaded.regiments[f.p1].supplies)
+	var supplies := int(loaded.force.regiments[f.p1].supplies)
 	BattleSystem.step_battle(f.repo, loaded, 2)
 	assert_eq(loaded.battle.battles[0].rounds, 3)
 	assert_eq(JSON.stringify(StateRecord.save_table(loaded.force.military_cohorts)).sha256_text(), personnel)
-	assert_eq(int(loaded.regiments[f.p1].supplies), supplies)
+	assert_eq(int(loaded.force.regiments[f.p1].supplies), supplies)
 
 
 func test_incompatible_enemy_relations_do_not_merge() -> void:
@@ -168,11 +168,11 @@ func test_actual_merged_round_settles_once_through_either_alias() -> void:
 	assert_eq(BattleTaskSystem.deliver_task(f.repo, f.state, "merge-advance").status, "received")
 	var tasks: Dictionary = StateRecord.save_table(f.state.battle.unit_tasks)
 	var gold := int(f.state.realm.treasury)
-	var supplies := int(f.state.regiments[f.p1].supplies)
+	var supplies := int(f.state.force.regiments[f.p1].supplies)
 	assert_eq(BattleMerge.day(f.repo, f.state).size(), 1)
 	assert_eq(StateRecord.save_table(f.state.battle.unit_tasks), tasks)
 	assert_eq(int(f.state.realm.treasury), gold)
-	assert_eq(int(f.state.regiments[f.p1].supplies), supplies)
+	assert_eq(int(f.state.force.regiments[f.p1].supplies), supplies)
 	# The absorbed walk to their new cells first; the merged lines then fight as one.
 	for i: int in 4:
 		if Personnel.count(f.state, f.f2, "dead") > 0:

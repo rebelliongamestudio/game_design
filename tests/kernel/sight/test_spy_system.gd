@@ -152,10 +152,10 @@ func test_troops_near_the_point_split_own_and_foreign() -> void:
 ## counts 0, never less), and his own side's count drops by its own dead.
 func test_troops_near_count_men_under_arms() -> void:
 	var s := SuiteData.campaign(repo, 7)
-	var codes: Array = s.foes.keys()
+	var codes: Array = s.force.foes.keys()
 	codes.sort()
 	var code: String = codes[0]
-	var e: Regiment = s.foes[code]
+	var e: Regiment = s.force.foes[code]
 	var at := MapCoords.metres_to_pack(repo, Vector2i(int(e.x_m), int(e.y_m)))
 	var heads := ArmySystem.headcount(repo, Units.row(repo, code))
 	assert_gt(heads, 300)

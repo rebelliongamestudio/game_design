@@ -47,7 +47,7 @@ static func settle_month(repo: DataRepository, state: GameState, besieged: Array
 static func __men_days(repo: DataRepository, state: GameState) -> Dictionary[String, int]:
 	var out: Dictionary[String, int] = {}
 	for code: String in ArmyTraining.under_orders(repo, state):
-		var days := state.regiments[code].house_service.pay_days
+		var days := state.force.regiments[code].house_service.pay_days
 		var in_field := 0 if days == null else days.crown_field + days.house_field
 		out[code] = ArmySystem.living_count(repo, state, code) * in_field
 	return out

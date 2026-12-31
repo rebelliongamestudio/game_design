@@ -85,7 +85,7 @@ func test_loss_by_conditions_and_law() -> void:
 	_law("hanging")
 	assert_eq(Desertion.multiplier_permille(repo, state, code), 400)
 	assert_eq(Desertion.daily_loss(repo, state, code), 2)
-	assert_eq(int(state.regiments[code].desertion.desert_rem), 40000)
+	assert_eq(int(state.force.regiments[code].desertion.desert_rem), 40000)
 
 
 func test_small_unit_remainder() -> void:
@@ -96,10 +96,10 @@ func test_small_unit_remainder() -> void:
 	for i in 3:
 		state.day = i + 1
 		assert_eq(Desertion.daily_loss(repo, state, code), 0)
-		assert_eq(int(state.regiments[code].desertion.desert_rem), rems[i])
+		assert_eq(int(state.force.regiments[code].desertion.desert_rem), rems[i])
 	state.day = 4
 	assert_eq(Desertion.daily_loss(repo, state, code), 1)
-	assert_eq(int(state.regiments[code].desertion.desert_rem), 20000)
+	assert_eq(int(state.force.regiments[code].desertion.desert_rem), 20000)
 	assert_eq(Desertion.total(state, code), 1)
 
 
@@ -109,7 +109,7 @@ func test_no_fit_men() -> void:
 	_law("lenient")
 	assert_eq(Desertion.daily_loss(repo, state, code), 0)
 	assert_eq(Desertion.total(state, code), 0)
-	assert_eq(int(state.regiments[code].desertion.desert_rem), 0)
+	assert_eq(int(state.force.regiments[code].desertion.desert_rem), 0)
 	# many days at a huge rate never desert more than the fit men
 	before_each()
 	_cond(10, 50, false)
@@ -125,7 +125,7 @@ func test_no_fit_men() -> void:
 
 func test_fleet_untouched() -> void:
 	var fleet := ""
-	for c: String in state.regiments.keys():
+	for c: String in state.force.regiments.keys():
 		if Units.is_naval(repo, c, state):
 			fleet = c
 			break

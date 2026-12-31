@@ -211,7 +211,7 @@ func test_the_order_row_tells_the_seat_from_the_camp_and_the_field() -> void:
 	Regiment.edit_of(state, camped).camp_town = ""   # settled in the open
 	assert_eq(_rows("march")["Order"], "Halted in the field")
 	var camp := Regiment.edit_of(state, camped).camp_part()
-	camp.site = Regiment.Site.new(state.regiments[camped].at())
+	camp.site = Regiment.Site.new(state.force.regiments[camped].at())
 	camp.build_progress = 400
 	for phase: String in WarFolio.CAMP_WORDS:
 		camp.phase = phase
@@ -317,7 +317,7 @@ func test_the_battle_stance_is_on_the_march_page() -> void:
 	Regiment.edit_of(state, code).stance_next = "evade"
 	assert_eq(_rows("march").get("Battle stance", ""), "%s, %s from tomorrow" % [
 		repo.battle_stances["hold"].label, repo.battle_stances["evade"].label])
-	var foe: String = (state.foes.keys() as Array)[0]
+	var foe: String = (state.force.foes.keys() as Array)[0]
 	DevMode.on = true
 	var rows := {}
 	for s in WarFolio.sections(repo, state, foe):

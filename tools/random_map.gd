@@ -81,7 +81,7 @@ func step() -> bool:
 			__session.clock.set_speed(0)
 	elif roll < 0.44:
 		__note.call("look at a unit")
-		var codes := __session.kernel.state.regiments.keys()
+		var codes := __session.kernel.state.force.regiments.keys()
 		var code := String(codes[__rng.randi() % codes.size()])
 		var row := Units.row(__session.kernel.data, code, __session.kernel.state)
 		v.look_at_pack(Units.position_of(__session.kernel.data, __session.kernel.state, row), __rng.randf_range(300.0, 6000.0))
@@ -108,7 +108,7 @@ func home() -> void:
 func __march(v: Map3DView) -> void:
 	__session.clock.set_speed(0)
 	var state := __session.kernel.state
-	var codes := state.regiments.keys().filter(func(c: String) -> bool:
+	var codes := state.force.regiments.keys().filter(func(c: String) -> bool:
 		return Msg.is_ok(ArmyOrderChecks.refusal(__session, false, "ARMY_MARCH", c)))
 	if codes.is_empty():
 		return
@@ -316,7 +316,7 @@ func __aim(v: Map3DView) -> Vector2:
 	var spots: Array[Vector2] = []
 	var roll := __rng.randf()
 	if roll < 0.3:
-		for code: String in __session.kernel.state.regiments:
+		for code: String in __session.kernel.state.force.regiments:
 			var row := Units.row(__session.kernel.data, code, __session.kernel.state)
 			var on_screen: Variant = v.screen_pos_of_px(Units.position_of(__session.kernel.data, __session.kernel.state, row)) if row != null else null
 			if on_screen != null:

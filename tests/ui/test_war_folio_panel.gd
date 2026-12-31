@@ -102,7 +102,7 @@ func test_the_docked_page_reads_the_brief_and_follows_the_state() -> void:
 	assert_eq(panel.brief_rows(), want)
 	var st := Units.record_or_start(session.kernel.data, session.kernel.state, code).clone() as Regiment
 	st.morale -= 7
-	session.fixture(func(s: GameState) -> void: s.regiments[code] = st)
+	session.fixture(func(s: GameState) -> void: s.force.put_regiment(code, st))
 	panel.refresh()
 	assert_true(String(panel.brief_rows()["Morale"]).begins_with("%d / 100" % st.morale))
 
@@ -213,7 +213,7 @@ func test_the_page_is_laid_again_when_the_state_moves_under_it() -> void:
 	var st := Units.record_or_start(session.kernel.data, session.kernel.state, code)
 	var before := _row_text("Morale")
 	assert_ne(before, "")
-	session.fixture(func(s: GameState) -> void: s.regiments[code] = st.clone() as Regiment)
+	session.fixture(func(s: GameState) -> void: s.force.put_regiment(code, st.clone() as Regiment))
 	session.fixture(func(s: GameState) -> void: Regiment.edit_of(s, code).morale = st.morale - 7)
 	panel.refresh()
 	assert_ne(_row_text("Morale"), before)
@@ -287,7 +287,7 @@ func test_the_screens_refresh_lays_an_open_folio_again() -> void:
 	await wait_process_frames(1)
 	var st := Units.record_or_start(session.kernel.data, session.kernel.state, c).clone() as Regiment
 	st.morale -= 9
-	session.fixture(func(s: GameState) -> void: s.regiments[c] = st)
+	session.fixture(func(s: GameState) -> void: s.force.put_regiment(c, st))
 	screen.refresh()
 	await wait_process_frames(2)
 	var found := false
@@ -352,7 +352,7 @@ func test_a_changed_order_replays_the_current_drill_without_a_reload() -> void:
 	var before := fig.loads()
 	var st := Units.record_or_start(session.kernel.data, session.kernel.state, code).clone() as Regiment
 	st.order = ArmySystem.ORDER_MARCH
-	session.fixture(func(s: GameState) -> void: s.regiments[code] = st)
+	session.fixture(func(s: GameState) -> void: s.force.put_regiment(code, st))
 	panel.refresh()
 	assert_eq(fig.loads(), before)
 	var arm := Units.arm_of(session.kernel.data, Units.row(session.kernel.data, code))
@@ -581,7 +581,7 @@ func test_closing_puts_the_kit_back_together() -> void:
 ## A battlefield unit's docked page carries its task block; Send task
 ## runs the quoted BATTLE_TASK through the session and the page then reads it received.
 func _on_battlefield() -> String:
-	var enemy := String(session.kernel.state.foes.keys()[0])
+	var enemy := String(session.kernel.state.force.foes.keys()[0])
 	var at := MapCoords.pack_to_metres(session.kernel.data, Units.position_of(session.kernel.data, session.kernel.state, Units.row(session.kernel.data, code, session.kernel.state)))
 	session.fixture(func(s: GameState) -> void: Battle.take_off(s, Battle.ids(s)); s.battle.add_battle(Battle.from_dict({"id": 77, "att": {"units": [code]}, "def": {"units": [enemy]}, "rounds": 0, "town": "", "place_x_m": at.x, "place_y_m": at.y})))
 	session.fixture(func(s: GameState) -> void: s.realm.treasury = 500)

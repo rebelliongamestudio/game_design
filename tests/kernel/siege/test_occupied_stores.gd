@@ -35,7 +35,7 @@ func _before_the_fall() -> GameState:
 			break
 	assert_ne(town, "", "a garrisoned town whose manors make strategic goods")
 	var at := Play.town_m(repo, town)
-	for c: String in s.regiments.keys():
+	for c: String in s.force.regiments.keys():
 		if c != garrison:
 			Play.place(repo, s, c, Play.town_m(repo, depot), ArmySystem.ORDER_STANDBY)
 		if c != garrison and crown_unit == "" and ArmySystem.fit_count(repo, s, c) > 0:
@@ -305,7 +305,7 @@ func test_a_host_that_leaves_gives_back_what_is_left() -> void:
 	var s := _before_the_fall()
 	_stock(s, 500, 300, 200)
 	_fall(s)
-	SiegeSystem.liberate(repo, s, main, "gone home", [])
+	SiegeSystem.liberate(repo, s, main, "gone home")
 	assert_false(s.land.occupation_of(town) != null)
 	assert_eq(TownStores.stock_of(s, town).crown, 1000)
 	_assert_metrics_are_the_towns(s)

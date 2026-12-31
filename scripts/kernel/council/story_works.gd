@@ -52,7 +52,7 @@ static func _men_there(repo: DataRepository, state: GameState, arm := "") -> Arr
 	var at := __point(repo, works.cell)
 	var reach := int(repo.bal("works_men_km") * 1000.0)
 	for code in __men(repo, state, arm):
-		if state.regiments[code].order != ArmySystem.ORDER_MARCH and MapCoords.within_m(state.regiments[code].at(), at, reach):
+		if state.force.regiments[code].order != ArmySystem.ORDER_MARCH and MapCoords.within_m(state.force.regiments[code].at(), at, reach):
 			out.append(code)
 	return out
 
@@ -67,7 +67,7 @@ static func nearest(repo: DataRepository, state: GameState, arm: String) -> Stri
 	var best := ""
 	var least := -1
 	for code in __men(repo, state, arm):
-		var far := (state.regiments[code].at() - at).length_squared()
+		var far := (state.force.regiments[code].at() - at).length_squared()
 		if least < 0 or far < least:
 			least = far
 			best = code
@@ -90,7 +90,7 @@ static func _men_bound(repo: DataRepository, state: GameState) -> bool:
 	var at := __point(repo, works.cell)
 	var reach := int(repo.bal("works_men_km") * 1000.0)
 	return __men(repo, state, "").any(func(code: String) -> bool:
-		var entry := state.regiments[code]
+		var entry := state.force.regiments[code]
 		var riding := CourierSystem.riding_march(state, code)
 		return (riding != null and MapCoords.within_m(riding.dest(), at, reach)) or (entry.order == ArmySystem.ORDER_MARCH \
 			and MapCoords.within_m(Vector2i(entry.dest_x_m, entry.dest_y_m), at, reach)))
@@ -147,7 +147,7 @@ static func __point(repo: DataRepository, cell: int) -> Vector2i:
 
 static func __men(repo: DataRepository, state: GameState, arm: String) -> Array[String]:
 	var out: Array[String] = []
-	for code: String in state.regiments:
+	for code: String in state.force.regiments:
 		if HouseMen.is_kings(repo, state, code) and Units.can_fight(repo, state, code) \
 				and (arm == "" or Units.arm_of(repo, Units.row(repo, code, state)) == arm):
 			out.append(code)

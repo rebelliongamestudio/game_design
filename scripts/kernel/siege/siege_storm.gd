@@ -97,7 +97,7 @@ static func fought_odds(repo: DataRepository, state: GameState, battle: Battle) 
 ## counted, and of any other as its commander there sees them (BattleStruggle.crown_odds).
 static func crown_odds(repo: DataRepository, state: GameState, battle: Battle) -> int:
 	var siege := Siege.at_town(state, battle.town) if battle.town != "" else null
-	if siege != null and siege.attacker == repo.resolve_realm("player_realm") and state.regiments.has(battle.att.units[0]):
+	if siege != null and siege.attacker == repo.resolve_realm("player_realm") and state.force.regiments.has(battle.att.units[0]):
 		var odds := fought_odds(repo, state, battle)
 		if odds >= 0:
 			return odds
@@ -231,11 +231,8 @@ static func __open_battle(repo: DataRepository, state: GameState, town: String, 
 ## Stand unit `code` at `at`, facing `face` degrees (below 0: nowhere yet).
 static func __place(state: GameState, code: String, at: Vector2i, face: int) -> void:
 	var entry := Regiment.edit_of(state, code)
-	entry.x_m = at.x
-	entry.y_m = at.y
-	entry.facing_deg = face
-	if face < 0:
-		entry.unset("facing_deg")
+	ArmyGround.stand_at(entry, at)
+	ArmyRoute.face(entry, face)
 
 
 ## The attackers of `battle`, fought at a town, come up to its defenders: a unit that attacks

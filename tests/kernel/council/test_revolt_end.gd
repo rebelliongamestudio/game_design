@@ -103,7 +103,7 @@ func test_the_invaders_towns_are_not_counted() -> void:
 
 func test_won_when_they_have_no_regiment_left() -> void:
 	for code in EnemyHost.columns_of(s, s.realm.revolt.host):
-		s.foes.erase(code)
+		s.force.foes.erase(code)
 	assert_eq(__judged(), [Revolt.WON, "revolt.reason.no_army"])
 
 
@@ -200,7 +200,7 @@ func test_a_lost_field_costs_the_lords_heart() -> void:
 ## All the rebels' columns rout out of a battle at `town`, in which they were `side`.
 func __lose_a_battle(town: String, side: String) -> void:
 	var other := "def" if side == "att" else "att"
-	var mine: String = s.regiments.keys().filter(func(c: String) -> bool: return Units.can_fight(repo, s, c))[0]
+	var mine: String = s.force.regiments.keys().filter(func(c: String) -> bool: return Units.can_fight(repo, s, c))[0]
 	var left := EnemyHost.columns_of(s, s.realm.revolt.host).map(func(c: String) -> Dictionary: return {"code": c, "side": side, "why": "rout"})
 	Play.tell(repo, s, BattleNews._of_rows([{"kind": "end", "battle_id": 1, "winner": other, "rounds": 3, "town": town,
 		side: [], other: [mine], "place_x_m": 0, "place_y_m": 0, "left": left}]))
@@ -246,13 +246,13 @@ func test_the_letter_of_the_end_offers_no_bargain() -> void:
 ## The town of a province that is the crown's again is no conquest any longer, though his men still stand in it.
 func test_the_crowns_occupation_ends_with_the_war() -> void:
 	var town := s.realm.revolt.seat
-	var code: String = s.regiments.keys().filter(func(c: String) -> bool: return Units.can_fight(repo, s, c) and not Units.is_naval(repo, c, s))[0]
+	var code: String = s.force.regiments.keys().filter(func(c: String) -> bool: return Units.can_fight(repo, s, c) and not Units.is_naval(repo, c, s))[0]
 	Play.place(repo, s, code, Play.town_m(repo, town), ArmySystem.ORDER_GARRISON)
 	__hold(town, ours)
 	HostSieges.settle_day(repo, s, [])
 	assert_true(s.land.occupation_of(town) != null)
 	Revolts._end(repo, s, Revolt.WON, "a test")
-	var ended := HostSieges.settle_day(repo, s, []).filter(func(e: WarNews) -> bool: return e.get("kind") == "siege_ours_liberated")
+	var ended := Play.sieges_day(repo, s, []).filter(func(e: SiegeNews) -> bool: return e.get("kind") == "siege_ours_liberated")
 	assert_eq(ended.map(func(e: SiegeNews.Ended) -> String: return e.why), [SiegeSystem.LAND_IS_OURS])
 	assert_false(s.land.occupation_of(town) != null)
 	assert_eq(MapOwnership.town_holder(repo, s, town), ours)
@@ -262,7 +262,7 @@ func test_the_crowns_occupation_ends_with_the_war() -> void:
 ## not leave a man the prisoner of his own side.
 func test_prisoners_of_each_other_go_free() -> void:
 	var theirs_one := EnemyHost.columns_of(s, s.realm.revolt.host)[0]
-	var our_one: String = s.regiments.keys().filter(func(c: String) -> bool:
+	var our_one: String = s.force.regiments.keys().filter(func(c: String) -> bool:
 		return Units.can_fight(repo, s, c) and not Units.is_naval(repo, c, s) and ArmySystem.fit_count(repo, s, c) > 100)[0]
 	__take(our_one, theirs_one)
 	__take(theirs_one, our_one)
@@ -270,7 +270,7 @@ func test_prisoners_of_each_other_go_free() -> void:
 	assert_true(PrisonerSystem.held_counts(s, our_one).commoners > 0 and PrisonerSystem.held_counts(s, theirs_one).commoners > 0)
 	Revolts._end(repo, s, Revolt.WON, "a test")
 	Revolts.step_day(repo, s)
-	assert_true(s.regiments.has(theirs_one))
+	assert_true(s.force.regiments.has(theirs_one))
 	for code: String in [our_one, theirs_one]:
 		assert_eq(PrisonerSystem.held_counts(s, code).commoners, 0, code)
 	assert_eq(StateRules.broken(repo, s, false), [] as Array[String])
@@ -286,7 +286,7 @@ func __take(code: String, holder: String) -> void:
 
 func test_the_king_knows_the_towns_that_were_his() -> void:
 	for town: String in __towns(theirs):
-		assert_true(ArmyTasks._known_town(repo, s, town), town)
+		assert_true(ArmyTasks.known_town(repo, s, town), town)
 
 
 func test_what_the_story_can_ask() -> void:

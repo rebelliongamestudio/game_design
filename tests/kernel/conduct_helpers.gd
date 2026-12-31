@@ -62,7 +62,7 @@ static func set_food(repo: DataRepository, province: String, units: int) -> void
 ## Every non-naval regiment code of the state, sorted.
 static func land_units(_repo: DataRepository, state: GameState) -> Array:
 	var out: Array = []
-	for c: String in state.regiments.keys():
+	for c: String in state.force.regiments.keys():
 		if not Units.is_naval(_repo, c, state):
 			out.append(c)
 	out.sort()

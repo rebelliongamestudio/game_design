@@ -19,7 +19,7 @@ func before_each() -> void:
 	state = SuiteData.campaign(repo, 42)
 	state.force.military_cohorts.clear()
 	state.force.military_rosters.clear()
-	state.regiments.clear()
+	state.force.regiments.clear()
 	var realm := repo.resolve_realm("player_realm")
 	province = state.land.provinces_of(realm)[0]
 	officer = Commanders.pick(repo, state, realm, "cavalry", {})

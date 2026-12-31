@@ -15,7 +15,7 @@ func before_each() -> void:
 	repo = SuiteData.repo()
 	s = SuiteData.campaign(repo, 7)
 	SuiteData.clear_hosts(s)
-	s.foes.clear()
+	s.force.foes.clear()
 	ours = repo.resolve_realm("player_realm")
 	raider = repo.resolve_realm("raider_realm")
 	term = int(repo.bal("town_passes_days"))
@@ -54,10 +54,8 @@ func __people(realm: String) -> int:
 	return sum
 
 
-func __day() -> Array[WarNews]:
-	var events: Array[WarNews] = []
-	TownPasses.settle_day(repo, s, events)
-	return events
+func __day() -> Array[SiegeNews]:
+	return Play.sieges_tell(s, func() -> void: TownPasses.settle_day(repo, s))
 
 
 func test_a_full_town_and_its_country_are_the_takers() -> void:
@@ -158,7 +156,7 @@ func test_a_save_from_the_middle_of_the_count_goes_on() -> void:
 	assert_eq(TownPasses.days_left(repo, back, town), term - 100)
 	assert_eq(SaveLoad.state_hash(back), SaveLoad.state_hash(s))
 	for i in term - 100 + 1:
-		TownPasses.settle_day(repo, back, [])
+		TownPasses.settle_day(repo, back)
 		__day()
 	assert_eq(back.land.realm_of_town(town), raider)
 	assert_eq(SaveLoad.state_hash(back), SaveLoad.state_hash(s), "and plays on alike")
@@ -171,7 +169,7 @@ func test_the_king_is_warned_while_there_is_time() -> void:
 
 
 func test_a_regiment_whose_home_is_gone_goes_home_to_the_seat() -> void:
-	for code: String in s.regiments:
+	for code: String in s.force.regiments:
 		var row := Units.row(repo, code, s)
 		var town := row.camp_town
 		if town == "" or s.land.province_of_town(town) != row.province_code or town == s.land.seat_of(row.province_code):

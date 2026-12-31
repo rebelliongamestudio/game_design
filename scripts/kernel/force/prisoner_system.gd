@@ -463,4 +463,4 @@ static func nearest(repo: DataRepository, state: GameState, holder: String, code
 static func live_holder(repo: DataRepository, state: GameState, code: String) -> bool:
 	var unit := Units.row(repo, code, state)
 	return unit != null and not unit.is_naval \
-		and (state.regiments.has(code) or state.foes.has(code)) and MilitaryRoster.fit(state, code) > 0
+		and (state.force.regiments.has(code) or state.force.foes.has(code)) and MilitaryRoster.fit(state, code) > 0

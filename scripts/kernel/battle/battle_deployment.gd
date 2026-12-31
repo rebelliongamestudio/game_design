@@ -268,8 +268,7 @@ static func __stand(state: GameState, code: String, at: Vector2i) -> void:
 	var entry := Regiment.edit_of(state, code)
 	if entry == null:
 		return
-	entry.x_m = at.x
-	entry.y_m = at.y
+	ArmyGround.stand_at(entry, at)
 
 
 ## Where the foes of `code` that stand their ground are: the blocks that stop it.

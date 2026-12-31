@@ -1,5 +1,5 @@
 extends GutTest
-## The news bar's siege lines (DayNews), from the day's journal (DayEvents): one message for each turn of an enemy's siege, told of
+## The news bar's siege lines (DayNews), from what the bus brought (DayEvents): one message for each turn of an enemy's siege, told of
 ## the raider realm or of the rebels, and the capital's said last, which the bar shows first.
 
 const SuiteData := preload("res://tests/suite_data.gd")
@@ -23,11 +23,11 @@ func __event(kind: String, at: String, host := "H1") -> Dictionary:
 	return {"kind": kind, "host": host, "town": at, "day": 40}
 
 
-## The lines of a day whose journal has the sieges' `rows`.
+## The lines of a day that brought `rows` of the sieges.
 func __lines(rows: Array) -> Array:
-	var journal := DayJournal.new()
-	journal.sieges = WarNews.of_saved(rows)
-	return DayNews.lines(repo, s, DayEvents.of(journal, 40, [], []))
+	var outside := OutsideListener.Heard.new()
+	outside.sieges = SiegeNews.of_rows(rows)
+	return DayNews.lines(repo, s, DayEvents.of(DayJournal.new(), 40, [], [], [], outside))
 
 
 func __words(events: Array) -> Array:
@@ -45,7 +45,7 @@ func test_one_line_for_each_turn_of_a_siege() -> void:
 
 
 func test_the_quiet_day_and_the_crowns_own_sieges_make_none() -> void:
-	assert_eq(__words([__event("siege_day", town), __event("siege_ours_begin", town), {"kind": "end"}]), [])
+	assert_eq(__words([__event("siege_day", town), __event("siege_ours_begin", town)]), [])
 
 
 func test_the_capital_is_read_first() -> void:

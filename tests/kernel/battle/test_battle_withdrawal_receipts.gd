@@ -36,7 +36,7 @@ func test_partial_withdrawal_without_an_attack_has_one_public_receipt() -> void:
 	_separate(f)
 	var saved := Scenario.roundtrip(f.state)
 	var before: Dictionary = f.state.to_dict()
-	var supplies: int = f.state.regiments[f.unit].supplies
+	var supplies: int = f.state.force.regiments[f.unit].supplies
 	var out := BattleSystem.step_battle(f.repo, f.state, f.battle.id)
 	assert_eq(out.status, "complete")
 	assert_false(f.unit in f.battle.def.units, "the separated unit really leaves")
@@ -44,7 +44,7 @@ func test_partial_withdrawal_without_an_attack_has_one_public_receipt() -> void:
 	assert_eq(f.state.battle.battles.size(), 1, "partial withdrawal does not end the battle")
 	assert_eq(f.battle.rounds, 0, "no artificial combat round")
 	assert_eq(f.state.to_dict()["rng"], before["rng"], "no draw without an attack")
-	assert_eq(f.state.regiments[f.unit].supplies, supplies)
+	assert_eq(f.state.force.regiments[f.unit].supplies, supplies)
 	assert_eq(StateRecord.save_table(f.state.force.military_cohorts), GameState.decode_values(before["military_cohorts"]), "a quiet departure causes no casualties")
 	var events := out.events
 	assert_eq(events.size(), 1, "a real departure cannot disappear on a quiet day")
@@ -153,7 +153,7 @@ func test_a_retreating_column_gives_up_its_deployed_clearance() -> void:
 	Drawn.set_arm(repo, state, column, "infantry", 50)
 	var undeployed := MarchGround.of(repo, state).unit(column).radius
 	assert_lt(undeployed, 1500, "a small column")
-	var entry: Regiment = state.foes[column]
+	var entry: Regiment = state.force.foes[column]
 	Battle.take_off(state, Battle.ids(state))
 	state.battle.add_battle(Battle.from_dict({"id": 1, "att": {"units": [column]}, "def": {"units": []}}))
 	assert_eq(MarchGround.of(repo, state).unit(column).radius, 1500, "the ground it holds")
@@ -173,9 +173,9 @@ func test_only_a_withdrawing_column_goes_round_an_enemy_on_its_road() -> void:
 	for code: String in state.force.army_roster.keys():
 		if code != column and code != enemy:
 			state.force.drop_unit(code)
-			state.regiments.erase(code)
-			state.foes.erase(code)
-	var entry: Regiment = state.foes[column]
+			state.force.regiments.erase(code)
+			state.force.foes.erase(code)
+	var entry: Regiment = state.force.foes[column]
 	var here := Vector2i(int(entry.x_m), int(entry.y_m))
 	Play.place(repo, state, enemy, here + Vector2i(20000, 0), ArmySystem.ORDER_STANDBY)
 	var aim := here + Vector2i(60000, 0)

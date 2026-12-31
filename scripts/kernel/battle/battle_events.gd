@@ -111,7 +111,7 @@ static func __offer_record(repo: DataRepository, state: GameState, battle_id: in
 			break
 		cursor += band
 	record.known_context = BattleEvent.Known.new()
-	record.known_context.morale = state.regiments[record.unit].morale
+	record.known_context.morale = state.force.regiments[record.unit].morale
 	StateRecord.load_table(StateRecord.save_table(Sight.sightings(state)), record.known_context.observations)
 	record.commander_id = UnitRoster.commander_of(state, record.unit)
 	for option in choices_for(repo, state, record):
@@ -143,7 +143,7 @@ static func choices_for(repo: DataRepository, state: GameState, event: BattleEve
 	var battle := Battle.by_id(state, event.battle_id)
 	var unit := event.unit
 	var target_present: bool = battle != null and unit in battle.side(event.side).units \
-		and state.regiments.has(unit) and not state.regiments[unit].tie.captured
+		and state.force.regiments.has(unit) and not state.force.regiments[unit].tie.captured
 	for row in repo.battle_event_choices:
 		if row.event_id != event.event_id:
 			continue
@@ -232,10 +232,7 @@ static func choose(repo: DataRepository, state: GameState, token: String, choice
 		effects.append(__moved("", "treasury", -row.gold, reason))
 	var unit := event.unit
 	if row.morale != 0:
-		var entry := Regiment.edit_of(state, unit)
-		var before := entry.morale
-		entry.morale = clampi(before + row.morale, 0, 100)
-		effects.append(__moved(unit, "morale", entry.morale - before, reason))
+		effects.append(__moved(unit, "morale", ArmyStores.move_morale(Regiment.edit_of(state, unit), row.morale), reason))
 	if row.power_permille != 1000 or row.effect == "charge":
 		var modifier := Battle.Modifier.new()
 		modifier.token = token
@@ -326,10 +323,10 @@ static func __trigger(repo: DataRepository, state: GameState, battle: Battle, ru
 		var codes: Array = battle.side(side).codes()
 		codes.sort()
 		for code: String in codes:
-			if not state.regiments.has(code) or ArmySystem.fit_count(repo, state, code) <= 0 \
+			if not state.force.regiments.has(code) or ArmySystem.fit_count(repo, state, code) <= 0 \
 					or battle.flight.broken.has(code):   # nobody leads a unit that broke
 				continue
-			var entry: Regiment = state.regiments[code]
+			var entry: Regiment = state.force.regiments[code]
 			var matches := false
 			match rule.trigger:
 				"flank":
@@ -366,7 +363,7 @@ static func __horse_in_line(repo: DataRepository, state: GameState, battle: Batt
 static func __reserves(repo: DataRepository, state: GameState, battle: Battle, side: String) -> Array[String]:
 	var out: Array[String] = []
 	for code: String in battle.side(side).units:
-		if state.regiments.has(code) and battle.ground.reserves.has(code) and ArmySystem.fit_count(repo, state, code) > 0:
+		if state.force.regiments.has(code) and battle.ground.reserves.has(code) and ArmySystem.fit_count(repo, state, code) > 0:
 			out.append(code)
 	out.sort()
 	return out
@@ -435,9 +432,8 @@ static func __apply_special(repo: DataRepository, state: GameState, battle: Batt
 			if row.effect == "collect":
 				var reg := Units.row(repo, unit, state)
 				var capacity := ArmyStores.max_units(repo, ArmyStores.supply_use(repo, reg, state))
-				taken = mini(taken, maxi(0, capacity - state.regiments[unit].supplies))
-				var held := Regiment.edit_of(state, unit)
-				held.supplies += taken
+				taken = mini(taken, maxi(0, capacity - state.force.regiments[unit].supplies))
+				ArmyStores.add_supplies(Regiment.edit_of(state, unit), taken)
 			cache.amount = int(cache.amount) - taken
 			var food := __moved(unit, "supplies", taken if row.effect == "collect" else 0, reason)
 			food.cache_delta = -taken

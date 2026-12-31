@@ -26,7 +26,7 @@ func after_each() -> void:
 
 
 func _mine() -> String:
-	for code: String in state.regiments:
+	for code: String in state.force.regiments:
 		return code
 	return ""
 

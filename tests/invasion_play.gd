@@ -84,6 +84,22 @@ static func hosts_told(s: GameState) -> Array[HostNews]:
 	return out
 
 
+## The sieges' day on the battle events `fight`, and what it tells.
+static func sieges_day(repo: DataRepository, s: GameState, fight: Array[BattleNews] = []) -> Array[SiegeNews]:
+	return sieges_tell(s, func() -> void: HostSieges.settle_day(repo, s, fight))
+
+
+## What is told of the towns while `run` runs (SiegeTold). It stays in the letters' inbox with the rest.
+static func sieges_tell(s: GameState, run: Callable) -> Array[SiegeNews]:
+	var before := NewsBus.waiting(s, LettersListener.NAME).size()
+	run.call()
+	var out: Array[SiegeNews] = []
+	for news in NewsBus.waiting(s, LettersListener.NAME).slice(before):
+		if news is SiegeTold:
+			out.append((news as SiegeTold).what)
+	return out
+
+
 ## The spoils the raids' day pays.
 static func spoils_paid(repo: DataRepository, s: GameState) -> Array[SpoilsPaid]:
 	RaidSystem.settle_day(repo, s)
@@ -287,7 +303,7 @@ static func park_army(repo: DataRepository, s: GameState, away_from: Vector2i) -
 			far = t
 			far_d = d
 	var at := town_m(repo, far)
-	for c: String in s.regiments:
+	for c: String in s.force.regiments:
 		if not Units.is_naval(repo, c, s):
 			place(repo, s, c, at, ArmySystem.ORDER_STANDBY)
 
@@ -318,7 +334,7 @@ static func place(repo: DataRepository, s: GameState, code: String, at: Vector2i
 	e.dest_x_m = at.x
 	e.dest_y_m = at.y
 	e.order = order
-	if Units.is_foe(s, code) or not s.regiments.has(code):
+	if Units.is_foe(s, code) or not s.force.regiments.has(code):
 		return
 	e.camp_town = ""
 	for t: Variant in s.land.seated.keys():
@@ -347,6 +363,6 @@ static func floats_in(v: Variant, path: String, out: Array) -> void:
 
 ## `codes` of the crown's stand in one battle with a foe, so that they take their orders at once.
 static func in_battle(s: GameState, codes: Array) -> void:
-	var foe: String = s.foes.keys()[0]
-	s.battle.add_battle(Battle.from_dict({"id": 990, "att": {"units": [foe]}, "def": {"units": codes}, "place_x_m": s.regiments[codes[0]].x_m,
-		"place_y_m": s.regiments[codes[0]].y_m}))
+	var foe: String = s.force.foes.keys()[0]
+	s.battle.add_battle(Battle.from_dict({"id": 990, "att": {"units": [foe]}, "def": {"units": codes}, "place_x_m": s.force.regiments[codes[0]].x_m,
+		"place_y_m": s.force.regiments[codes[0]].y_m}))

@@ -101,10 +101,10 @@ func test_a_foe_of_the_battle_beside_it_bars_the_road_too() -> void:
 
 func test_fall_back_lays_the_road_round_and_keeps_it_through_a_save() -> void:
 	assert_true(BattleRetreat._fall_back(f.repo, f.state, f.att[0], f.battle))
-	var entry: Regiment = f.state.regiments[f.att[0]]
+	var entry: Regiment = f.state.force.regiments[f.att[0]]
 	var to := Vector2i(int(entry.dest_x_m), int(entry.dest_y_m))
 	var planned := BattleWayRound._waypoints(f.repo, f.state, f.battle, f.att[0], to)
-	entry = f.state.regiments[f.att[0]]
+	entry = f.state.force.regiments[f.att[0]]
 	assert_eq(StateRecord.from_pairs(entry.march.waypoints_m), planned)
 	assert_eq(StateRecord.from_pairs(entry.march.route_m), ArmyRoute.route_m_of(f.repo, at, planned, to) if not planned.is_empty() else [])
 	var again := SuiteData.reloaded(f.state)
@@ -112,7 +112,7 @@ func test_fall_back_lays_the_road_round_and_keeps_it_through_a_save() -> void:
 
 
 func test_a_unit_that_packs_its_camp_first_keeps_the_way_round() -> void:
-	var entry: Regiment = f.state.regiments[f.att[0]]
+	var entry: Regiment = f.state.force.regiments[f.att[0]]
 	var to := at - Vector2i((out * 40000.0).round())
 	var round_it := BattleWayRound._waypoints(f.repo, f.state, f.battle, f.att[0], to)
 	assert_false(round_it.is_empty())
@@ -129,32 +129,32 @@ func test_a_unit_that_packs_its_camp_first_keeps_the_way_round() -> void:
 
 func test_a_foe_who_comes_to_stand_across_the_road_is_gone_round_the_next_day() -> void:
 	_beset([out * -30000.0])
-	var entry: Regiment = f.state.regiments[f.att[0]]
+	var entry: Regiment = f.state.force.regiments[f.att[0]]
 	var to := at + Vector2i((out * 40000.0).round())
 	entry = Regiment.edit_of(f.state, f.att[0])
 	entry.tie.disengaging = 1
 	ArmyRoute.aim_entry(f.repo, entry, to)
 	BattleWayRound.look_ahead(f.repo, f.state, f.att[0])
-	entry = f.state.regiments[f.att[0]]
+	entry = f.state.force.regiments[f.att[0]]
 	assert_false(entry.march.holds("waypoints_m"), "nobody in the way yet")
 	var across := at + Vector2i((out * 9000.0).round())
 	Regiment.edit_of(f.state, f.def[0]).x_m = across.x
 	Regiment.edit_of(f.state, f.def[0]).y_m = across.y
 	BattleWayRound.look_ahead(f.repo, f.state, f.att[0])
-	entry = f.state.regiments[f.att[0]]
+	entry = f.state.force.regiments[f.att[0]]
 	assert_gt(_nearest(StateRecord.from_pairs(entry.march.route_m), f.def[0]), float(BattleCells.cell_m(f.repo) - 100))
 	assert_eq(Vector2i(entry.dest_x_m, entry.dest_y_m), to, "bound for the same place")
 
 
 func test_the_waypoints_of_a_march_order_are_kept() -> void:
 	_beset([out * -9000.0])
-	var entry: Regiment = f.state.regiments[f.att[0]]
+	var entry: Regiment = f.state.force.regiments[f.att[0]]
 	var through := [at - Vector2i((out * 9000.0).round())]
 	entry = Regiment.edit_of(f.state, f.att[0])
 	entry.tie.disengaging = 1
 	ArmyRoute.aim_entry(f.repo, entry, at - Vector2i((out * 40000.0).round()), false, through)
 	BattleWayRound.look_ahead(f.repo, f.state, f.att[0])
-	entry = f.state.regiments[f.att[0]]
+	entry = f.state.force.regiments[f.att[0]]
 	assert_eq(StateRecord.from_pairs(entry.march.waypoints_m), through)
 
 

@@ -25,10 +25,13 @@ import numpy as np
 from PIL import Image, ImageFilter
 
 UNITS = Path("assets/3D/units")
-# model -> atlas, hue window (degrees; lo > hi wraps through red), min saturation, value window (0..1)
+# model -> atlas, hue window (degrees; lo > hi wraps through red), min saturation, value window (0..1); `also`: boxes (atlas px)
+# where paint and what shows through it lie too fine for the texture, so their mixed texels count as dyed (ALSO's windows)
+ALSO = dict(hue=(330, 24), sat=0.45, val=(0.06, 1.0))
 RECIPES = {
     "cavalry": dict(atlas="cavalry/cavalry_cavalry_atlas.jpg", hue=(330, 12), sat=0.40, val=(0.15, 1.0),
-                    close=2, anchor=(2048, 0, 3584, 1536)),   # the horse's region of the atlas
+                    close=2, anchor=(2048, 0, 3584, 1536),    # the horse's region of the atlas
+                    also=[(2048, 1536, 2304, 1970), (2140, 1970, 2220, 2048)]),   # the face of the shield
     "royal": dict(atlas="royal/royal_royal_atlas.jpg", hue=(100, 180), sat=0.30, val=(0.06, 1.0)),
 }
 
@@ -39,14 +42,20 @@ def linear_luminance(rgb: np.ndarray) -> np.ndarray:
     return lin @ np.array([0.2126, 0.7152, 0.0722])
 
 
-def mask_of(rgb: Image.Image, hue, sat, val, close=0, anchor=None):
+def mask_of(rgb: Image.Image, hue, sat, val, close=0, anchor=None, also=()):
     hsv = np.asarray(rgb.convert("HSV")).astype(np.float32) / 255.0
     h, s, v = hsv[..., 0] * 360.0, hsv[..., 1], hsv[..., 2]
-    in_hue = (h >= hue[0]) & (h <= hue[1]) if hue[0] <= hue[1] else (h >= hue[0]) | (h <= hue[1])
-    m = in_hue & (s >= sat) & (v >= val[0]) & (v <= val[1])
+
+    def window(hue, sat, val):
+        in_hue = (h >= hue[0]) & (h <= hue[1]) if hue[0] <= hue[1] else (h >= hue[0]) | (h <= hue[1])
+        return in_hue & (s >= sat) & (v >= val[0]) & (v <= val[1])
+    m = window(hue, sat, val)
     img = Image.fromarray((m * 255).astype(np.uint8), "L").filter(ImageFilter.MedianFilter(3))
     if close:                                # grow, then shrink back: holes this small are cloth
         img = img.filter(ImageFilter.MaxFilter(2 * close + 1)).filter(ImageFilter.MinFilter(2 * close + 1))
+    fine = Image.fromarray((window(**ALSO) * 255).astype(np.uint8), "L")
+    for box in also:
+        img.paste(fine.crop(box), box[:2])
     img = img.filter(ImageFilter.GaussianBlur(1.0))
     lin = linear_luminance(np.asarray(rgb).astype(np.float32))
     if anchor:
@@ -64,7 +73,7 @@ def main() -> None:
     for model, r in RECIPES.items():
         src = UNITS / r["atlas"]
         rgb = Image.open(src).convert("RGB")
-        m, lum = mask_of(rgb, r["hue"], r["sat"], r["val"], r.get("close", 0), r.get("anchor"))
+        m, lum = mask_of(rgb, r["hue"], r["sat"], r["val"], r.get("close", 0), r.get("anchor"), r.get("also", ()))
         out = src.parent / f"{model}_tunic_mask.png"
         m.save(out)
         print(f"{out}  coverage {np.asarray(m).mean() / 255:.3f}  tunic_luminance {lum:.3f}")

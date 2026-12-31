@@ -14,7 +14,7 @@ var field := Vector2i.ZERO
 func before_each() -> void:
 	repo = SuiteData.repo()
 	s = SuiteData.campaign(repo, 3)
-	s.foes.clear()
+	s.force.foes.clear()
 	SuiteData.clear_hosts(s)
 	s.day = 1
 	var land: Array[String] = []
@@ -61,7 +61,7 @@ func __encamp(unit: String, phase := CampSystem.CAMPED, progress := CampSystem.W
 	var camp := Regiment.edit_of(s, unit).camp_part()
 	camp.phase = phase
 	camp.build_progress = progress
-	camp.site = Regiment.Site.new(s.regiments[unit].at())
+	camp.site = Regiment.Site.new(s.force.regiments[unit].at())
 	camp.last_updated_day = s.absolute_day() - 1
 
 
@@ -81,9 +81,9 @@ func test_a_march_leaves_the_camp_standing_and_the_men_go_at_once() -> void:
 	ArmyRoute.set_march_m(repo, s, code, field + Vector2i(30000, 0))
 	assert_eq(__places(), [field])
 	assert_eq(s.march.abandoned_camps[0].left_day, s.absolute_day())
-	assert_eq(CampSystem.standing(s.regiments[code]), 0)
+	assert_eq(CampSystem.standing(s.force.regiments[code]), 0)
 	assert_true(CampSystem.can_march(s, code, s.absolute_day()))
-	assert_null(s.regiments[code].march.departure)
+	assert_null(s.force.regiments[code].march.departure)
 
 
 func test_an_unfinished_camp_leaves_nothing_and_holds_nobody() -> void:
@@ -106,8 +106,8 @@ func test_one_told_to_take_it_down_takes_it_down_before_it_marches() -> void:
 
 func test_the_enemy_leaves_his_standing_too() -> void:
 	var foe := String(ArmySystem.host_units(repo, s, repo.raid_hosts[0])[0])
-	s.foes[foe] = s.regiments[code]
-	s.regiments.erase(code)
+	s.force.put_foe(foe, s.force.regiments[code])
+	s.force.regiments.erase(code)
 	var camp := Regiment.edit_of(s, foe).camp_part()
 	camp.phase = CampSystem.CAMPED
 	camp.site = Regiment.Site.new(field)
@@ -120,7 +120,7 @@ func test_a_regiment_that_is_gone_from_its_camp_leaves_it_behind() -> void:
 	Regiment.edit_of(s, code).x_m += 9000
 	__encamp(other)
 	Regiment.edit_of(s, other).tie.captured = true
-	var second: Vector2i = s.regiments[other].at()
+	var second: Vector2i = s.force.regiments[other].at()
 	__evening()
 	assert_eq(__places(), [field, second], "driven out of it, or with nobody left")
 
@@ -131,26 +131,26 @@ func test_whoever_halts_there_lives_in_it_that_evening() -> void:
 	AbandonedCamps._leave(s, field)
 	__put(code, field + Vector2i(2000, 0))
 	Regiment.edit_of(s, code).march.moved_day = s.absolute_day()
-	var training: int = s.regiments[code].training
+	var training: int = s.force.regiments[code].training
 	__evening()
-	assert_true(CampSystem.lives_in(s.regiments[code]))
+	assert_true(CampSystem.lives_in(s.force.regiments[code]))
 	assert_eq(CampSystem.defence_factor(repo, s, code), 1200)
 	assert_eq(__places(), [])
 	for i in 9:
 		__evening()
 		ArmyTraining.camp_day(repo, s)
-	assert_eq(s.regiments[code].training, training, "his own ten days begin anew")
+	assert_eq(s.force.regiments[code].training, training, "his own ten days begin anew")
 	__evening()
 	ArmyTraining.camp_day(repo, s)
-	assert_eq(s.regiments[code].training, training + 1)
+	assert_eq(s.force.regiments[code].training, training + 1)
 
 
 func test_the_enemy_lives_in_ours() -> void:
 	AbandonedCamps._leave(s, field)
 	var foe := String(ArmySystem.host_units(repo, s, repo.raid_hosts[0])[0])
 	assert_true(AbandonedCamps._near(repo, s, field))
-	s.foes[foe] = s.regiments[code].clone() as Regiment
-	s.regiments.erase(code)
+	s.force.put_foe(foe, s.force.regiments[code].clone() as Regiment)
+	s.force.regiments.erase(code)
 	assert_eq(AbandonedCamps._move_in(repo, s, [foe]), [foe] as Array[String])
 
 
@@ -159,8 +159,8 @@ func test_the_nearest_of_two_has_it_and_the_other_counts_his_own_days() -> void:
 	__put(code, field + Vector2i(2000, 0))
 	__put(other, field - Vector2i(1500, 0))
 	__evening()
-	assert_true(CampSystem.lives_in(s.regiments[other]))
-	assert_eq(s.regiments[code].camp_state.phase, CampSystem.NONE)
+	assert_true(CampSystem.lives_in(s.force.regiments[other]))
+	assert_eq(s.force.regiments[code].camp_state.phase, CampSystem.NONE)
 
 
 func test_who_does_not_move_in() -> void:

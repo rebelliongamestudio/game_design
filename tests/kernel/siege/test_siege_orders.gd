@@ -112,7 +112,7 @@ func test_a_storm_thrown_back_waits_for_another_order() -> void:
 	var told := 0
 	for _i: int in 5:
 		siege.day()
-		told += siege.engine.day_siege.filter(func(e: WarNews) -> bool: return e.get("kind") == "siege_ours_repulsed").size()
+		told += siege.engine.outside.sieges.filter(func(e: SiegeNews) -> bool: return e.get("kind") == "siege_ours_repulsed").size()
 	assert_eq(told, 1, "both were driven from the town, and that is told once")
 	assert_not_null(siege.record(), "the siege goes on")
 	assert_eq([siege.record().assault_due, siege.record().assault], [false, false], "nobody storms again by himself")
@@ -194,7 +194,7 @@ func test_the_commander_reckons_the_odds_by_the_men_he_sees() -> void:
 	SpySystem._fact_of(repo, "foe_troops").round_to = 20000
 	assert_lt(SiegeStorm.known_odds(repo, siege.state, id), odds, "he takes the few there for many")
 	assert_eq(SiegeStorm.odds(repo, siege.state, id), odds)
-	siege.state.foes.clear()
+	siege.state.force.foes.clear()
 	assert_eq(SiegeStorm.known_odds(repo, siege.state, id), -1, "nobody defends it")
 
 
@@ -202,7 +202,7 @@ func test_the_ways_to_the_siege_are_its_towns_card_and_its_besiegers() -> void:
 	_set_out("walls")
 	assert_eq(SiegeOrders.town_on_card(repo, siege.state, "burg", town), town)
 	assert_eq(SiegeOrders.town_on_card(repo, siege.state, "army", siege.near), town)
-	var other: String = siege.state.regiments.keys().filter(func(code: String) -> bool: return not code in [siege.near, siege.far])[0]
+	var other: String = siege.state.force.regiments.keys().filter(func(code: String) -> bool: return not code in [siege.near, siege.far])[0]
 	assert_eq(SiegeOrders.town_on_card(repo, siege.state, "army", other), "")
 	assert_eq(SiegeOrders.town_on_card(repo, siege.state, "province", town), "")
 
@@ -215,12 +215,12 @@ func _feed(supplies: int, codes: Array = [siege.near, siege.far]) -> void:
 
 
 func _told_off() -> Array:
-	return siege.engine.day_siege.filter(func(e: WarNews) -> bool: return e.get("kind") == "siege_ours_storm_off")
+	return siege.engine.outside.sieges.filter(func(e: SiegeNews) -> bool: return e.get("kind") == "siege_ours_storm_off")
 
 
 func test_an_army_without_food_is_refused_the_storm() -> void:
 	_set_out("town")
-	var full := siege.state.regiments[siege.far].supplies
+	var full := siege.state.force.regiments[siege.far].supplies
 	var hungry := Msg.make("order.refused.siege_storm_no_food", {"town": town})
 	_feed(0)
 	var paid := siege.state.realm.treasury

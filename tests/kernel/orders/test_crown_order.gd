@@ -56,7 +56,7 @@ func test_the_place_is_asked_whatever_the_purse_holds() -> void:
 	for code: String in data.actions:
 		if CrownOrders.of(data, s, ActionRequest.make(code)) == null:
 			continue
-		for params: Dictionary in [{}, {"regiment": mine}, {"regiment": s.foes.keys()[0] if not s.foes.is_empty() else ""}]:
+		for params: Dictionary in [{}, {"regiment": mine}, {"regiment": s.force.foes.keys()[0] if not s.force.foes.is_empty() else ""}]:
 			var order := ActionRequest.make(code, params)
 			assert_eq(system.validate_place(order, poor), system.validate_place(order, s), "%s %s" % [code, params])
 	assert_eq(system.validate_place(ActionRequest.make("SUPPLY_POINT_CLEAR", {"regiment": mine}), poor), Msg.ok())

@@ -15,7 +15,7 @@ func _fixture() -> Dictionary:
 	for code: String in ["source", "u_a", "u_b", "rescue", "other"]:
 		var realm := "origin" if code in ["source", "rescue"] else "captor"
 		state.force.put_unit(code, Unit.from_row({"code": code, "kingdom_code": realm, "is_naval": "0"}))
-		state.regiments[code] = Regiment.new()
+		state.force.put_regiment(code, Regiment.new())
 		var id := code + "_cohort"
 		state.force.put_roster(code, UnitRoster.from_dict({"cohort_ids": [id], "commander_id": ""}))
 		state.force.put_cohort(id, MilitaryCohort.from_dict({"id": id, "unit_code": code, "stage": "active", "identity": "commoner",
@@ -132,7 +132,7 @@ func test_receivers_must_be_fit_live_land_units() -> void:
 		elif invalid == "fleet":
 			s.force.unit_to_write("u_a").is_naval = true
 		elif invalid == "removed":
-			s.regiments.erase("u_a")
+			s.force.regiments.erase("u_a")
 		var request := _request()
 		request.receivers = {"missing" if invalid == "missing" else "u_a": 1}
 		var before := s.to_dict()
@@ -212,7 +212,7 @@ func test_saved_capture_replays_after_sources_and_holders_change() -> void:
 	var result := BattleCaptives._take(f.repo, s, request)
 	assert_true(result.is_ok())
 	var restored := SuiteData.reloaded(s)
-	restored.regiments.erase("u_a")
+	restored.force.regiments.erase("u_a")
 	var before := restored.to_dict()
 	assert_eq(BattleCaptives._take(f.repo, restored, request).batch_ids, result.batch_ids)
 	assert_eq(restored.to_dict(), before)

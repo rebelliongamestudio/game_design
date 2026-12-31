@@ -100,12 +100,12 @@ func test_a_seen_foe_gets_no_fan() -> void:
 	var r := Units.row(session.kernel.data, crown[0], session.kernel.state)
 	v.look_at_pack(Vector2(float(r.x), float(r.y)), 2500.0)
 	session.fixture(func(st: GameState) -> void:
-		for code: Variant in st.foes:
+		for code: Variant in st.force.foes:
 			Regiment.edit_of(st, code).order = ArmySystem.ORDER_MARCH)
 	units.step(0.0)
 	for code: String in units.scout_codes():
-		assert_false(session.kernel.state.foes.has(code), "%s is a foe" % code)
-	for code: String in session.kernel.state.foes:
+		assert_false(session.kernel.state.force.foes.has(code), "%s is a foe" % code)
+	for code: String in session.kernel.state.force.foes:
 		assert_false(session.kernel.sight.scouting().has(code))
 
 

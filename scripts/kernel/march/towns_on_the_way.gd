@@ -11,7 +11,7 @@ extends RefCounted
 ## what it asked for.
 static func _day_step(repo: DataRepository, state: GameState, today: SupplyToday) -> void:
 	var wants: Dictionary[String, int] = {}
-	for code: String in state.regiments:
+	for code: String in state.force.regiments:
 		var need := __need(repo, state, code)
 		if need > 0:
 			wants[code] = need
@@ -47,7 +47,7 @@ static func _day_step(repo: DataRepository, state: GameState, today: SupplyToday
 ## What `code` would take up today: what its load lacks, once that is `way_feed_room_days` of its food. 0 for
 ## one that is not on the march, stands in a battle or is on land that is not the crown's.
 static func __need(repo: DataRepository, state: GameState, code: String) -> int:
-	var entry := state.regiments[code]
+	var entry := state.force.regiments[code]
 	if entry.order != ArmySystem.ORDER_MARCH or entry.tie.captured or Battle.of(state, code) != null:
 		return 0
 	var reg := Units.row(repo, code, state)
@@ -93,7 +93,7 @@ static func _gives(repo: DataRepository, state: GameState, foes: SupplyLines.Foe
 ## lines that draw on it use.
 static func _kept_of(repo: DataRepository, state: GameState) -> Dictionary[String, int]:
 	var month: Dictionary[String, int] = {}
-	for code: String in state.regiments:
+	for code: String in state.force.regiments:
 		var home := SupplyLines.home_town(repo, state, code)
 		if home != "":
 			month[home] = month.get(home, 0) + ArmyStores.supply_use(repo, Units.row(repo, code, state), state)
@@ -122,7 +122,7 @@ static func __draw(repo: DataRepository, state: GameState, town: String, code: S
 	var entry := Regiment.edit_of(state, code)
 	var d := SupplyLines._draw_from_town(repo, state, town, units, entry.provisions)
 	var got := int(d["got"])
-	entry.supplies += got
+	ArmyStores.add_supplies(entry, got)
 	SupplyLines._count_buy(repo, state, entry.provisions.month, town, d)
 	if got > 0 and got >= ArmyStores.day_bite(ArmyStores.use_today(repo, state, Units.row(repo, code, state), today), state.day):
 		today.fed[code] = true

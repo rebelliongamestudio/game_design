@@ -118,7 +118,7 @@ func test_a_seal_of_many_drafts_tells_the_screens_once() -> void:
 ## sealed, and the line counts both.
 func test_a_draft_with_a_new_load_seals_the_load_then_the_march() -> void:
 	var code := String(codes[0])
-	var carry := ArmyStores.carry_of(session.kernel.data, session.kernel.state.regiments[code])
+	var carry := ArmyStores.carry_of(session.kernel.data, session.kernel.state.force.regiments[code])
 	var other := 30 if carry != 30 else 10
 	session.run(&"plant_draft", [code, WarDraft.march(session.kernel.data, _near(code))])
 	var plain: int = session.kernel.query(&"review_drafts").lines[0].gold

@@ -153,7 +153,7 @@ func test_a_way_into_a_garrisoned_town_is_shut_beside_it() -> void:
 	if roads.is_empty():
 		return
 	var way: Siege.Entry = roads[0]
-	var at := siege.state.regiments[way.closed_by].at()
+	var at := siege.state.force.regiments[way.closed_by].at()
 	assert_true(MapCoords.within_m(at, Vector2i(way.x_m, way.y_m), int(siege.repo.bal("siege_entry_reach_m"))), "within reach of the way")
 	assert_true(SiegeGround.deployed_at(siege.repo, siege.state, way.closed_by, siege.town), "and still before the town")
 	var arm := Units.arm_of(siege.repo, Units.row(siege.repo, way.closed_by, siege.state))
@@ -254,11 +254,11 @@ func test_a_foreign_town_opens_with_its_stores_and_starves() -> void:
 	s.siege.siege_to_write(f["id"])._set_stores(0)
 	var morale := {}
 	for c: String in defs:
-		morale[c] = int(s.foes[c].morale)
+		morale[c] = int(s.force.foes[c].morale)
 	SiegeBlockade._day(repo, s, f["id"])
 	assert_true(SiegeSystem.starving(repo, s, town), "no stores, defenders standing")
 	for c: String in defs:
-		assert_eq(int(s.foes[c].morale), maxi(0, int(morale[c]) - int(repo.bal("army_morale_starving_day"))),
+		assert_eq(int(s.force.foes[c].morale), maxi(0, int(morale[c]) - int(repo.bal("army_morale_starving_day"))),
 			c + " goes hungry")
 
 
@@ -272,8 +272,8 @@ func test_a_starving_town_yields_under_quarter() -> void:
 		men += ArmySystem.living_count(repo, s, c)
 		Regiment.edit_of(s, c).morale = 10
 	s.siege.siege_to_write(f["id"])._set_stores(0)
-	var events := HostSieges.settle_day(repo, s)
-	var taken := events.filter(func(e: WarNews) -> bool: return e.get("kind") == "siege_ours_taken")
+	var events := Play.sieges_day(repo, s)
+	var taken := events.filter(func(e: SiegeNews) -> bool: return e.get("kind") == "siege_ours_taken")
 	assert_eq(taken.size(), 1, "the town is handed over")
 	assert_eq(taken[0].yielded, 1, "by hunger")
 	assert_eq(s.land.occupation_of(town).occupier, repo.resolve_realm("player_realm"))
@@ -318,9 +318,9 @@ func _crown_besieged() -> Dictionary:
 	var town := TownStores.depot(repo, s)
 	var at := Play.town_m(repo, town)
 	Play.park_army(repo, s, at + Vector2i(500000, 0))
-	for c: String in s.foes.keys():
+	for c: String in s.force.foes.keys():
 		if c != first:
-			s.foes.erase(c)
+			s.force.foes.erase(c)
 	for h: String in s.force.hosts.keys():
 		if h != host:
 			EnemyAi.dismiss(s, h)
@@ -420,9 +420,9 @@ func test_a_garrison_shut_in_reaches_a_road_only_by_a_way_out() -> void:
 	var raider := repo.resolve_realm("raider_realm")
 	repo.pack_stances["%s>%s" % [repo.resolve_realm("player_realm"), raider]] = "Enemy"
 	ForeignRealm.edit_of(s, raider).band = "Enemy"
-	for code: String in s.foes.keys():
+	for code: String in s.force.foes.keys():
 		if not code in ArmyGround.defenders_of(repo, s, town):
-			s.foes.erase(code)
+			s.force.foes.erase(code)
 	var guards := ArmyGround.defenders_of(repo, s, town)
 	assert_gt(guards.size(), 0, "the town has raised its men")
 	assert_eq(ArmyGround._shut_in(repo, s).keys(), guards)
@@ -453,9 +453,9 @@ func test_a_siege_with_a_supply_line_keeps_its_food() -> void:
 	ForeignRealm.edit_of(s, raider).band = "Enemy"
 	var guards := ArmyGround.defenders_of(repo, s, f["town"])
 	assert_gt(guards.size(), 0)
-	for code: String in s.foes.keys():
+	for code: String in s.force.foes.keys():
 		if not code in guards:
-			s.foes.erase(code)
+			s.force.foes.erase(code)
 	var towns := SupplyLines.mark_ahead(repo, s, unit, SupplyLines.eligibility(repo, s, unit))
 	var from := String(SupplyLines.rear_order(repo, s, unit, towns)[0])
 	assert_eq(towns[from], Msg.ok())
@@ -470,7 +470,7 @@ func test_a_siege_with_a_supply_line_keeps_its_food() -> void:
 		SupplyLines.day_step(repo, s, s.post.couriers)
 		ArmyStores.eat_day(repo, s)
 	assert_eq(SupplyLines.state_of(s, unit), SupplyLines.FLOWING)
-	assert_gt(s.regiments[unit].supplies, 0, "half a month's food has lasted the month")
+	assert_gt(s.force.regiments[unit].supplies, 0, "half a month's food has lasted the month")
 	s.siege.siege_to_write(f["id"])._close_entries({})
 	SupplyLines.day_step(repo, s, s.post.couriers)
 	assert_eq(SupplyLines.state_of(s, unit), SupplyLines.CUT, "by the way out")

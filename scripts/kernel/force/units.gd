@@ -2,7 +2,7 @@ class_name Units
 extends RefCounted
 ## One unit's records, read one way everywhere. A unit — a regiment of the crown, a foe's host, a fleet — has a
 ## ROW (the roster: what it is) and, once it has acted, a RECORD in the state
-## (GameState.regiments for the crown's, GameState.foes for a foe's: where it
+## (ForceData.regiments for the crown's, ForceData.foes for a foe's: where it
 ## stands, its order, its stance, its supplies). Ask here:
 ##
 ##   row(repo, code, state)              the roster row (Unit); null when there is none
@@ -52,12 +52,12 @@ static func record(state: GameState, code: String) -> Regiment:
 ## null for a unit that is neither a foe's nor the crown's.
 static func record_or_start(repo: DataRepository, state: GameState, code: String) -> Regiment:
 	if is_foe(state, code):
-		return state.foes[code]
+		return state.force.foes[code]
 	var reg := row(repo, code, state)
 	if reg == null or reg.kingdom_code != repo.resolve_realm("player_realm"):
 		return null
-	if state != null and state.regiments.has(code):
-		return state.regiments[code]
+	if state != null and state.force.regiments.has(code):
+		return state.force.regiments[code]
 	return ArmySystem.starting_state(repo, reg)
 
 ## Where a unit stands, in whole metres: its record's point, else where its
@@ -155,9 +155,9 @@ static func cavalry_heads(repo: DataRepository, kingdom_code: String, state: Gam
 	return heads
 
 
-## True for a regiment of the raider realm in the field (GameState.foes).
+## True for a regiment of the raider realm in the field (ForceData.foes).
 static func is_foe(state: GameState, code: String) -> bool:
-	return state != null and state.foes.has(code)
+	return state != null and state.force.foes.has(code)
 
 
 ## The province a regiment has REACHED (position_of), not the one

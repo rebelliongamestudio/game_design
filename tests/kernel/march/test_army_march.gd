@@ -68,10 +68,10 @@ func test_a_day_of_marching_covers_the_regiments_own_pace() -> void:
 	# pace_tenths is TENTHS of a km a day, so the step is that times 100 m, under the carried load.
 	@warning_ignore("integer_division")
 	assert_eq(step, ArmyRoute._pace_tenths(repo, ArmyRoute.base_pace_km(repo, r),
-		ArmyStores.supply_score(repo, s.regiments[code].supplies,
+		ArmyStores.supply_score(repo, s.force.regiments[code].supplies,
 			ArmyStores.supply_use(repo, r)),
-		s.regiments[code].morale, s.regiments[code].training) * 100
-		* ArmyStores.load_permille(repo, ArmyStores.carry_of(repo, s.regiments[code])) / 1000)
+		s.force.regiments[code].morale, s.force.regiments[code].training) * 100
+		* ArmyStores.load_permille(repo, ArmyStores.carry_of(repo, s.force.regiments[code])) / 1000)
 
 	# Send it due east, far enough that it cannot arrive in one day.
 	var far := home + Vector2(float(step) / float(MapCoords.metres_per_pack_px(repo)) * 3.0, 0.0)
@@ -209,7 +209,7 @@ func test_the_months_last_day_is_a_day_on_the_road_too() -> void:
 	var step2 := float(ArmyRoute.day_step_m(repo, s, code))
 	# what is left in the whole metres the kernel stores (the float day1 can
 	# tip an exact quotient over a whole day)
-	var left2 := float(s.regiments[code].dest_x_m - s.regiments[code].x_m)
+	var left2 := float(s.force.regiments[code].dest_x_m - s.force.regiments[code].x_m)
 	var even2 := ceilf(left2 / ceilf(left2 / step2))
 	engine.advance(s)       # day 30 ends, inside the tick
 	assert_eq([s.tick, s.day], [2, 1], "the new month's first day runs")
@@ -233,8 +233,8 @@ func test_the_same_orders_from_the_same_save_give_the_same_march() -> void:
 	for i in 4:
 		ArmyMarch._march_day(repo, a)
 		ArmyMarch._march_day(repo, b)
-	assert_eq(b.regiments[code].x_m, a.regiments[code].x_m)
-	assert_eq(b.regiments[code].y_m, a.regiments[code].y_m)
+	assert_eq(b.force.regiments[code].x_m, a.force.regiments[code].x_m)
+	assert_eq(b.force.regiments[code].y_m, a.force.regiments[code].y_m)
 
 
 func test_the_orders_validate_against_the_regiment_and_the_ground() -> void:
@@ -359,7 +359,7 @@ func test_in_rain_the_card_the_days_out_and_the_ruler_agree() -> void:
 func test_an_arrival_is_told_once() -> void:
 	var repo := SuiteData.repo()
 	var state := SuiteData.campaign(repo, 11)
-	var code := String(state.regiments.keys()[0])
+	var code := String(state.force.regiments.keys()[0])
 	var entry := Regiment.edit_of(state, code)
 	assert_eq(ArmyMarch.untold_arrivals(repo, state, [code]), [code])
 	entry.x_m = entry.x_m + 500

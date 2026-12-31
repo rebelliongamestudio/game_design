@@ -84,7 +84,7 @@ func test_frozen_capture_checks_actual_nodes_and_unchanged_state() -> void:
 		return
 	var repo := preload("res://tests/suite_data.gd").repo()
 	var state := preload("res://tests/suite_data.gd").campaign(repo, 7)
-	var code := String(state.regiments.keys()[0])
+	var code := String(state.force.regiments.keys()[0])
 	preload("res://tests/kernel/personnel_helpers.gd").replace(repo, state, code, 1)
 	Regiment.edit_of(state, code).x_m = 200
 	Regiment.edit_of(state, code).y_m = 300
@@ -118,7 +118,7 @@ func test_a_save_with_no_battle_figure_is_rejected_before_world_startup() -> voi
 		return
 	var repo := preload("res://tests/suite_data.gd").repo()
 	var state := preload("res://tests/suite_data.gd").campaign(repo, 7)
-	var code := String(state.regiments.keys()[0])
+	var code := String(state.force.regiments.keys()[0])
 	preload("res://tests/kernel/personnel_helpers.gd").replace(repo, state, code, 1)
 	var ctx := Map3DContext.new(repo, {})
 	ctx.game.state_fn = func() -> GameState: return state

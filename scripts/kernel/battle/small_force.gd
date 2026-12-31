@@ -171,7 +171,7 @@ static func _stands_sworn(repo: DataRepository, state: GameState, battle: Battle
 ## Why `code` may not leave its battle by an ordinary retreat; Msg.ok() when it may. A small force that faces
 ## more than twice its number has only its two choices, from the day they meet until it has made one.
 static func _retreat_refusal(repo: DataRepository, state: GameState, battle: Battle, code: String) -> Dictionary:
-	if battle == null or not state.regiments.has(code) or ArmySystem.fit_count(repo, state, code) <= 0:
+	if battle == null or not state.force.regiments.has(code) or ArmySystem.fit_count(repo, state, code) <= 0:
 		return Msg.ok()
 	if _sworn(battle, code):
 		return Msg.make("battle.tactic.refused.sworn")
@@ -192,7 +192,7 @@ static func _surrender_refusal(battle: Battle, code: String) -> Dictionary:
 static func __awaits_choice(repo: DataRepository, state: GameState, battle: Battle) -> bool:
 	return BattleDeployment.standoff_on(repo, battle) and battle.rounds == 0 and battle.ground.joined_day < 0 \
 		and battle.flight.routed_side == "" and not battle.conduct.chosen().keys().any(
-			func(code: String) -> bool: return state.regiments.has(code))
+			func(code: String) -> bool: return state.force.regiments.has(code))
 
 
 ## Per mille of its losses that `code` takes: men who harry never stand to be hit.
@@ -232,7 +232,7 @@ static func _wear(repo: DataRepository, battle: Battle, code: String) -> int:
 static func harried(repo: DataRepository, state: GameState, battle_id: int) -> bool:
 	var battle := Battle.by_id(state, battle_id)
 	if battle != null:
-		var ours := (battle.att.units + battle.def.units).filter(func(code: String) -> bool: return state.regiments.has(code))
+		var ours := (battle.att.units + battle.def.units).filter(func(code: String) -> bool: return state.force.regiments.has(code))
 		return not ours.is_empty() and ours.all(func(code: String) -> bool: return _harries(battle, code))
 	var record := BattleRecord.find(state, Battle.canonical(state, battle_id))
 	if record == null:

@@ -44,7 +44,7 @@ func _point_of(v: Map3DView, code: String) -> Vector2:
 
 func _two_on_screen(v: Map3DView) -> Array:
 	var out: Array = []
-	var codes := session.kernel.state.regiments.keys()
+	var codes := session.kernel.state.force.regiments.keys()
 	codes.sort()
 	for c: String in codes:
 		if ArmyGroups.eligible(session.kernel.data, session.kernel.state, c) and _point_of(v, c).x >= 0.0:

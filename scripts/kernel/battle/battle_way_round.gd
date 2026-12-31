@@ -47,11 +47,7 @@ static func look_ahead(repo: DataRepository, state: GameState, code: String) -> 
 		Vector2i(entry.dest_x_m, entry.dest_y_m))
 	if way.is_empty():
 		return
-	var march := Regiment.edit_of(state, code).march
-	march.waypoints_m = StateRecord.to_pairs(way)
-	if march.departure != null:
-		march.departure.waypoints_m = StateRecord.to_pairs(way)
-	ArmyRoute.resume_road(repo, state, code)
+	ArmyRoute.go_round(repo, state, code, way)
 
 
 ## Where the foes who hold their ground stand, each with the whole metres a road keeps from him: off
@@ -65,7 +61,7 @@ static func foes_about(repo: DataRepository, state: GameState, code: String) -> 
 	var battle := Battle.of(state, code)
 	var gap := int(repo.bal("battle_line_gap_m"))
 	var own := CampSlots.unit_radius(repo, Units.row(repo, code, state))
-	var others: Array = (state.foes if crown else state.regiments).keys()
+	var others: Array = (state.force.foes if crown else state.force.regiments).keys()
 	others.sort()
 	for foe: String in others:
 		var at := Units.at_m(repo, state, foe)

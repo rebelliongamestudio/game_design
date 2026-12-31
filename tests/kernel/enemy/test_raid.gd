@@ -55,8 +55,8 @@ func _manor(s: GameState, controlled: bool, least: int, far_km := 0.0) -> int:
 
 func _near_mine(s: GameState, at: Vector2i, km: float) -> bool:
 	var r := int(km * 1000.0)
-	for c: Variant in s.regiments:
-		var e: Regiment = s.regiments[c]
+	for c: Variant in s.force.regiments:
+		var e: Regiment = s.force.regiments[c]
 		var p := Vector2i(int(e.x_m), int(e.y_m))
 		if not e.holds("x_m"):
 			p = MapCoords.pack_to_metres(repo, Units.position_of(repo, s, Units.row(repo, String(c))))
@@ -88,7 +88,7 @@ func _raid(s: GameState, host: String, cell: int) -> void:
 func _supplies(s: GameState, host: String) -> int:
 	var n := 0
 	for c: String in EnemyHost.regiments_of(s, host):
-		n += int(s.foes[c].supplies)
+		n += int(s.force.foes[c].supplies)
 	return n
 
 
@@ -214,7 +214,7 @@ func test_plunder_feeds_the_host() -> void:
 	assert_eq(_supplies(s, h), before + room, "filled to the carry cap and no further")
 	for c: String in EnemyHost.regiments_of(s, h):
 		var use := ArmyStores.supply_use(repo, Units.row(repo, c), s)
-		assert_lte(int(s.foes[c].supplies), ArmyStores.max_units(repo, use), c + " within its carry")
+		assert_lte(int(s.force.foes[c].supplies), ArmyStores.max_units(repo, use), c + " within its carry")
 	@warning_ignore("integer_division")
 	var food2 := (room * 100 + 999) / 1000
 	assert_eq(int(s.force.hosts[h].plunder), plunder + t2 - food2, "what is not carried as food stays plunder")
@@ -347,7 +347,7 @@ func _rout_the_raiders(s: GameState, h: String) -> Array:
 	# The two sides draw up on open ground.
 	repo = SuiteData.open_country(repo)
 	var mine := String(Play.land_regiments(repo, 400)[0])
-	var at := Vector2i(int(s.regiments[mine].x_m), int(s.regiments[mine].y_m))
+	var at := Vector2i(int(s.force.regiments[mine].x_m), int(s.force.regiments[mine].y_m))
 	# the rest of the army out of the way: a camp round the spot would join
 	Play.park_army(repo, s, at)
 	Play.place(repo, s, mine, at, ArmySystem.ORDER_STANDBY)
@@ -541,7 +541,7 @@ func test_raiding_keeps_a_host_in_the_field_but_not_for_ever() -> void:
 			return
 		var today := s.absolute_day()
 		Play.day(engine, s, true)
-		for news in engine.day_siege:
+		for news in engine.outside.sieges:
 			var e := news.to_dict()
 			if String(e.get("host", "")) == main and String(e.get("kind", "")) == "siege_begin" and begun < 0:
 				begun = today

@@ -104,14 +104,14 @@ static func __leaders(state: GameState, end: BattleNews.Over, side: String) -> A
 	codes.sort()
 	for code in codes:
 		var person := UnitRoster.commander_of(state, code)
-		if not code in left and state.regiments.has(code) and person != "" and not person in out:
+		if not code in left and state.force.regiments.has(code) and person != "" and not person in out:
 			out.append(person)
 	return out
 
 
 ## The host the foe's unit `code` marches with, "" for any other unit.
 static func __host_of(state: GameState, code: String) -> String:
-	var foe: Regiment = state.foes.get(code)
+	var foe: Regiment = state.force.foes.get(code)
 	return foe.host if foe != null else ""
 
 

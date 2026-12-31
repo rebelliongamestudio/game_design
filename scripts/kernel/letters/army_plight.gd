@@ -91,7 +91,7 @@ static func __told_of(news: Missive.SupplyNews, code: String, types: Array[Strin
 
 
 static func __days(repo: DataRepository, state: GameState, code: String) -> int:
-	return ArmyStores.days_in_hand(state.regiments[code].supplies, ArmyStores.supply_use(repo, Units.row(repo, code, state), state))
+	return ArmyStores.days_in_hand(state.force.regiments[code].supplies, ArmyStores.supply_use(repo, Units.row(repo, code, state), state))
 
 
 static func __goes_short(repo: DataRepository, state: GameState, code: String) -> bool:
@@ -128,18 +128,18 @@ static func __sentences(said: Array[Dictionary]) -> Dictionary:
 
 
 static func __lives(repo: DataRepository, state: GameState, code: String) -> bool:
-	return state.regiments.has(code) and ArmySystem.fit_count(repo, state, code) > 0
+	return state.force.regiments.has(code) and ArmySystem.fit_count(repo, state, code) > 0
 
 
 ## Why men still slip away from `code`; none on land that is not the crown's own, where nobody deserts.
 static func __leaving(repo: DataRepository, state: GameState, code: String) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	var reg := Units.row(repo, code, state)
-	if reg == null or not state.regiments.has(code) \
+	if reg == null or not state.force.regiments.has(code) \
 			or Forage.land_kind(repo, state, ArmyTerrain.province_of(repo, state, reg)) != Forage.HOME:
 		return out
 	# only what its sentence says, so that regiments of which the same is said are told of together (`facts`)
-	var figures := {"morale": {"morale": state.regiments[code].morale}, "unpaid": {"months": state.regiments[code].house_service.owed_months}}
+	var figures := {"morale": {"morale": state.force.regiments[code].morale}, "unpaid": {"months": state.force.regiments[code].house_service.owed_months}}
 	for reason in Desertion.reasons(repo, state, code, SupplyLines.feeds(state, code)):
 		out.append(Msg.make("letter.now.leaving_" + reason, figures.get(reason, {})))
 	return out

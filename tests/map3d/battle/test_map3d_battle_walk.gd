@@ -108,7 +108,7 @@ func test_the_men_of_a_unit_keep_clear_of_one_another_on_the_way_into_their_bloc
 	for arm: String in ["infantry", "spearman", "halberdier"]:
 		var repo := SuiteData.open_country(SuiteData.repo())
 		var state := preload("res://tests/fixtures/battle_scenario.gd").contact(repo, 10)
-		var foe := String(state.foes.keys()[0])
+		var foe := String(state.force.foes.keys()[0])
 		ArmySystem.ensure(repo, state)
 		state.force.unit_to_write(foe).figure = arm
 		var layer := _layer(repo, state, foe)
@@ -151,7 +151,7 @@ func _layer(repo: DataRepository, state: GameState, code: String) -> Map3DLayerU
 func test_entering_a_battle_walks_the_figures_in() -> void:
 	var repo := SuiteData.open_country(SuiteData.repo())
 	var state := preload("res://tests/fixtures/battle_scenario.gd").contact(repo, 10)
-	var foe := String(state.foes.keys()[0])
+	var foe := String(state.force.foes.keys()[0])
 	var ctx := Map3DContext.new(repo, {"pack_origin": [0, 0], "m_per_px": 50.0})
 	ctx.game.state_fn = func() -> GameState: return state
 	ctx.cam.view_size = Vector2(2560, 1600)
@@ -208,7 +208,7 @@ func test_entering_a_battle_walks_the_figures_in() -> void:
 func test_a_loaded_save_places_its_battle_without_a_walk() -> void:
 	var repo := SuiteData.open_country(SuiteData.repo())
 	var state := preload("res://tests/fixtures/battle_scenario.gd").contact(repo, 10)
-	var foe := String(state.foes.keys()[0])
+	var foe := String(state.force.foes.keys()[0])
 	var ctx := Map3DContext.new(repo, {"pack_origin": [0, 0], "m_per_px": 50.0})
 	ctx.game.state_fn = func() -> GameState: return state
 	ctx.cam.view_size = Vector2(2560, 1600)
@@ -345,7 +345,7 @@ func test_a_duellist_is_left_to_its_driver() -> void:
 func test_battle_figures_stand_on_a_hillside() -> void:
 	var repo := SuiteData.open_country(SuiteData.repo())
 	var state := preload("res://tests/fixtures/battle_scenario.gd").contact(repo, 10)
-	var foe := String(state.foes.keys()[0])
+	var foe := String(state.force.foes.keys()[0])
 	var ctx := Map3DContext.new(repo, {"pack_origin": [0, 0], "m_per_px": 50.0})
 	ctx.game.state_fn = func() -> GameState: return state
 	ctx.height_fn = func(xz: Vector2) -> float: return 0.12 * xz.x - 0.05 * xz.y  # a plane, grade 0.13

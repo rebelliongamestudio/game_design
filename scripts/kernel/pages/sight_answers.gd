@@ -27,7 +27,7 @@ func units() -> Array[String]:
 func foes() -> Array[String]:
 	return _once(&"foes", func() -> Array[String]:
 		var state := _state()
-		if state == null or state.foes.is_empty():
+		if state == null or state.force.foes.is_empty():
 			return [] as Array[String]
 		var key := __sight_key(state)
 		if key != __seen_for:
@@ -43,14 +43,14 @@ func foes() -> Array[String]:
 static func __sight_key(state: GameState) -> Array:
 	var empty: Array[String] = []
 	var rows := 0
-	for table: Dictionary in [state.regiments, state.foes]:
+	for table: Dictionary in [state.force.regiments, state.force.foes]:
 		for code: String in table:
 			var row: Unit = state.force.army_roster.get(code)
 			rows = hash([rows, row.revision if row != null else -1])
 			if not MilitaryRoster.has_living(state, code):
 				empty.append(code)
 	return [state.get_instance_id(), state.absolute_day(), empty, rows,
-		StateRecord.revision_of(state.regiments), StateRecord.revision_of(state.foes),
+		StateRecord.revision_of(state.force.regiments), StateRecord.revision_of(state.force.foes),
 		state.land.held_revision, state.land.tree_revision]
 
 ## Whether the crown sees the foe `code` now; false for any other unit.
@@ -72,8 +72,8 @@ func scouting() -> Dictionary[String, Sight.ScoutShape]:
 		var out: Dictionary[String, Sight.ScoutShape] = {}
 		var state := _state()
 		if state != null:
-			for code: String in state.regiments:
-				if state.regiments[code].order == ArmySystem.ORDER_MARCH:   # no other scouts
+			for code: String in state.force.regiments:
+				if state.force.regiments[code].order == ArmySystem.ORDER_MARCH:   # no other scouts
 					var shape := Sight.scout_shape(_repo, state, code)
 					if shape != null:
 						out[code] = shape
@@ -136,7 +136,7 @@ func enemy_roads_key() -> int:
 			return 0
 		return hash([state.get_instance_id(), state.absolute_day(), EnemyFood.news_key(state),
 			state.force.revision, Sight.sightings_key(state), MissiveLog.last_id(state),
-			_table_key(state.regiments), _table_key(state.foes), state.land.held_revision]))
+			_table_key(state.force.regiments), _table_key(state.force.foes), state.land.held_revision]))
 
 ## Where the enemy's camps lie that the crown knows of, pack px, by the host each feeds.
 func enemy_camps() -> Dictionary[String, Vector2]:

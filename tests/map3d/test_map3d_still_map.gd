@@ -136,7 +136,7 @@ func test_a_march_puts_up_the_fan_and_a_halt_takes_it_down() -> void:
 	var data := session.kernel.data
 	var code: String = v._units._build.pieces.keys().filter(func(c: String) -> bool:
 		var rule: ArmRule = data.arm_rules.get(Units.arm_of(data, Units.row(data, c, session.kernel.state)))
-		return c in session.kernel.state.regiments and rule != null and rule.scout_km > 0)[0]
+		return c in session.kernel.state.force.regiments and rule != null and rule.scout_km > 0)[0]
 	v.look_at_pack(_at(code), NEAR_M)
 	await wait_process_frames(REST_FRAMES)
 	for order: String in [ArmySystem.ORDER_MARCH, ArmySystem.ORDER_STANDBY]:
