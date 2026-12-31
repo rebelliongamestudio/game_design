@@ -11,8 +11,8 @@ extends RefCounted
 ## Returns rows sorted by cell id.
 static func forge_table(map_seed: int, specs: Array, banks: Dictionary) -> Array[Row]:
 	var ordered := specs.duplicate()
-	ordered.sort_custom(func(a: Row, b: Row) -> bool:
-		return a.cell_id < b.cell_id)
+	ordered.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		return int(a["cell_id"]) < int(b["cell_id"]))
 	var models: Dictionary = {}
 	var taken: Dictionary = {}
 	var rows: Array[Row] = []
