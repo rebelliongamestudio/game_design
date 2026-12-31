@@ -174,10 +174,10 @@ static func affordable(state: GameState, term: String) -> bool:
 ## The king's answers to `opened`: to accept it, one term of his own (half the gold asked, or the
 ## whole of the price to an enemy who asked none and may go home for it or has no terms at all; a
 ## truce; that a foray go home), or no terms. A term the treasury cannot cover is left out.
-static func __choices_for(repo: DataRepository, state: GameState, battle: Battle, opened: String) -> Array:
+static func __choices_for(repo: DataRepository, state: GameState, battle: Battle, opened: String) -> Array[String]:
 	var hosts := bound_hosts(repo, state, battle)
 	var home := __may_go_home(repo, state, hosts)
-	var out: Array = []
+	var out: Array[String] = []
 	if opened != __DEFIANCE and affordable(state, opened):
 		out.append(__ACCEPT)
 	var gold := gold_of(opened)

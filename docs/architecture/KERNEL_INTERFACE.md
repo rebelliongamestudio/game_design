@@ -66,7 +66,7 @@ the kernel, or the title's preview.
 |---|---|
 | `post(kind, args := []) -> int` | puts a command on the inbound queue; returns its id |
 | `step()` | takes the **whole** inbound queue and runs it in the order posted; a command posted during the step waits for the next one |
-| `drain_outbox() -> Array[Dictionary]` | hands over the outbound queue and empties it |
+| `drain_outbox() -> Array[Kernel.Sent]` | hands over the outbound queue and empties it |
 | `query(kind, args := []) -> Variant` | a computed read, synchronous; returns values or copies, never a reference into the state |
 | `revision: int` | counts those commands (`state_changed`), for the kernel's own answers and for tests. No view reads it: it hears the event |
 | `unsaved: bool` | whether the reign holds anything its last `save_campaign` or `load_campaign` does not, the war room's plans among it. The `mark_…` commands of what the player has seen leave it as it was. What loading and leaving ask about (`GameRoot`) |

@@ -275,7 +275,7 @@ func test_encounter_blocks_before_losses_and_resumes_after_roundtrip() -> void:
 	var battle_rounds: Array = resumed.journal.battles.filter(
 		func(event: BattleNews) -> bool: return event.kind == BattleNews.ROUND and event.battle_id == battle_id)
 	assert_eq(battle_rounds.size(), 1)
-	assert_eq(battle_rounds[0].substep_index, int(pending["substep_index"]),
+	assert_eq(battle_rounds[0].substep_index, int(pending.token.get_slice(":", 1)),
 		"the confirmed battle round is journaled in the contact substep before the cursor advances")
 	assert_eq(loaded.day, 11)
 	assert_gt(Personnel.count(loaded, p, "dead") + Personnel.count(loaded, p, "wounded"), 0,
