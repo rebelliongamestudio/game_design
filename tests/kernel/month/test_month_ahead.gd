@@ -73,6 +73,14 @@ func test_asking_changes_nothing() -> void:
 	assert_eq(JSON.stringify(s.to_dict()), before)
 
 
+func test_the_forecast_leaves_the_markets_alone() -> void:
+	var s := __reign(800.0, 0)
+	var work := s.copy()
+	for piece: Callable in TickEngine.new(repo).purse_pieces(work):
+		piece.call()
+	assert_eq(work.market.fingerprints(), s.market.fingerprints())
+
+
 func test_a_treasury_with_gold_and_no_debts_is_not_short() -> void:
 	assert_false(MonthAhead.is_short(__reign(800.0, 0)))
 	assert_true(MonthAhead.is_short(__reign(800.0, 1)), "gold that is owed is not his to count on")

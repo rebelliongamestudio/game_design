@@ -625,6 +625,9 @@ func __month_pieces(state: GameState) -> Array[Callable]:
 		# the same goods into the towns that hold them: the metrics just raised are the towns' sums
 		func() -> void: TownStores.deposit_month(data, state, SiegeBlockade.open_shares(data, state)),
 		func() -> void: __month_costs(state, last_month_report),
+		# the provinces' markets, before the industry (__month_goods): they take the rent the month paid, and the
+		# buildings' inputs set which stand idle, which moves it. They move no purse, so purse_pieces has no such piece.
+		func() -> void: ProvinceMarkets.settle_month(data, state, __besieged_seats(state)),
 		func() -> void: __month_goods(state, last_month_report),
 	]
 	for share in WEALTH_SHARES:
@@ -659,9 +662,6 @@ func __month_wealth(state: GameState, share: int) -> void:
 
 
 func __month_goods(state: GameState, r: TickReport) -> void:
-	# The provinces' markets first: they take the rent the month paid, before the buildings' inputs set which stand
-	# idle, which moves it. They move nothing else.
-	ProvinceMarkets.settle_month(data, state, __besieged_seats(state))
 	# Buildings eat: with this month's goods in, the lord's input buildings buy
 	# next month's inputs, or stand idle. The province key and
 	# the realm signature carry the idle buildings, so only a
