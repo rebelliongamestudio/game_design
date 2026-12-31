@@ -243,7 +243,8 @@ func test_the_read_memos_give_what_the_readers_give() -> void:
 	for i in 2:
 		assert_eq(LedgerResolvers.intel_level(data, s, subj_a), lvl_a)
 		assert_eq(LedgerResolvers.intel_level(data, s, subj_b), lvl_b)
-		assert_eq(Ledger.fact(data, s, subj_a, "people", 1234), fact_a)
+		var fact := Ledger.fact(data, s, subj_a, "people", 1234)
+		assert_eq([fact.text, fact.source, fact.day, fact.column], [fact_a.text, fact_a.source, fact_a.day, fact_a.column])
 	LedgerResolvers.end_memo()
 
 
