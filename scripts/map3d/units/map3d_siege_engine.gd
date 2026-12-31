@@ -1,15 +1,19 @@
 class_name Map3DSiegeEngine
 extends Map3DSiegeSign
 ## One siege engine before a besieged town (scenes/models/buildings/trebuchet.tscn): a counterweight trebuchet, drawn
-## and ready; or the trestle with the besiegers' ladders (ladders_begun.tscn, ladders_ready.tscn). It is of the figures' world and no place in proportion, as a camp is. The model is one mesh, laid on the
+## and ready; or the trestle with the besiegers' ladders (ladders_begun.tscn, ladders_ready.tscn); or the mouth of their mine (mine_mouth.tscn). It is of the figures' world and no place in proportion, as a camp is. The model is one mesh, laid on the
 ## land by its shader as a camp's is (Map3DLaidGround): the engine leans with the slope under it, as far as LEAN, and
-## what lies beside it lies on the ground. It throws towards its -Z. Map3DSiegeEngines says which stand, and where.
+## what lies beside it lies on the ground. It throws towards its -Z, and the
+## mine runs that way. Map3DSiegeEngines says which stand, and where.
 
 const KIND := "trebuchet"  ## its key in the art table
+const PATH: Texture2D = preload("res://assets/3D/buildings/siege_ground/siege_path.png")
+const PATH_WIDE := 3.6  ## how wide the picture of the path to it is laid, the model's metres
 const LEAN := 0.14  ## the steepest slope it leans with, rise over run
 
 var kind := KIND
 var towards := Vector2.UP  ## the way it throws
+var trod := Vector2.INF  ## where the path its men have trodden to it comes from, world XZ; INF for none
 
 
 ## The engine, not yet in the tree; null where there is none.
@@ -47,3 +51,42 @@ func lay(place: Vector2, to: Vector2, k: float, height_at: Callable) -> void:
 	var earth: Decal = $Earth
 	earth.position.y = (lifts.x + lifts.y) * 0.5
 	earth.size.y = lifts.y - lifts.x + 2.0
+
+
+## Its men have trodden a path to it from `from` (world XZ): bare earth on the ground from there to its own.
+func tread(from: Vector2, height_at: Callable) -> void:
+	trod = from
+	if from.distance_to(at()) <= reach():
+		return
+	var low := INF
+	var high := -INF
+	for spot in __along():
+		var land := float(height_at.call(spot))
+		low = minf(low, land)
+		high = maxf(high, land)
+	var middle := at().lerp(from, 0.5)
+	var way := (from - at()).normalized()
+	var path := Decal.new()
+	path.texture_albedo = PATH
+	path.cull_mask = ($Earth as Decal).cull_mask
+	path.size = Vector3(PATH_WIDE, (high - low) / _k + 4.0, from.distance_to(at()) / _k)
+	add_child(path)  # no owner: never saved into the authored scene
+	path.global_transform = Transform3D(Basis(Vector3(-way.y, 0.0, way.x), Vector3.UP, Vector3(-way.x, 0.0, -way.y)).scaled(Vector3.ONE * _k), Vector3(middle.x, (low + high) * 0.5, middle.y))
+
+
+## The bare ground of the path, as the grass takes it (Map3DSwardBare).
+func path_trodden() -> PackedVector3Array:
+	var out := PackedVector3Array()
+	if trod != Vector2.INF:
+		for spot in __along():
+			out.append(Vector3(spot.x, spot.y, PATH_WIDE * _k * 0.2))
+	return out
+
+
+## Spots along the path, from its own ground to where it comes from.
+func __along() -> PackedVector2Array:
+	var out := PackedVector2Array()
+	var steps := maxi(ceili(at().distance_to(trod) / Map3DSwardBare.STEP_M), 1)
+	for i in steps + 1:
+		out.append(at().lerp(trod, float(i) / steps))
+	return out

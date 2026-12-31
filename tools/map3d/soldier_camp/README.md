@@ -8,7 +8,7 @@ The three camps a regiment lives in on the 3D map (`docs/design/ART_DIRECTION.md
 | `export_game.py` | the three `camp_<size>.glb`, with the places of the men and the hearth as empties, and the marks `mark_build.glb` and `mark_strike.glb` |
 | `clean_wood.py` | `camp_wood_*.jpg` from Poly Haven's `rough_wood` (CC0), without the scars that repeat on every timber |
 | `make_canvas.py` | `camp_canvas_*.jpg`, drawn from nothing |
-| `make_earth.py` | `camp_earth.png`, the trodden ground, from the game's own dirt floor |
+| `make_earth.py` | `camp_earth.png`, the trodden ground, from the game's own dirt floor; and for the siege works `../siege_ground/siege_earth.png` and `siege_path.png` |
 
 The pictures and the models lie in `assets/3D/buildings/soldier_camp/`. In Blender's Python, `R` being the checkout:
 

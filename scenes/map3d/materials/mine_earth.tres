@@ -1,0 +1,13 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://scenes/map3d/materials/camp.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://assets/3D/terrain/textures/excavated_soil_wall_alb_ht.png" id="2"]
+[ext_resource type="Texture2D" path="res://assets/3D/terrain/textures/excavated_soil_wall_nrm_rgh.png" id="3"]
+
+[resource]
+resource_name = "mine_earth"
+shader = ExtResource("1")
+shader_parameter/albedo = ExtResource("2")
+shader_parameter/normals = ExtResource("3")
+shader_parameter/tint = Color(0.93, 1.09, 1.55, 1)
+shader_parameter/rough = 1.0
