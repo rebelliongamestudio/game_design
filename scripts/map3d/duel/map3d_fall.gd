@@ -53,6 +53,33 @@ static func step_up(standing: Dictionary, left: int, files: PackedInt32Array) ->
 	return bodies
 
 
+## The same for horse out in a clash at its second `t`: those who lie already (Map3DBattleClash) are the first counted as
+## lost, then the last of the block, and nobody steps up: whoever rides on takes a lost man's slot as he rides.
+static func out_of_ride(standing: Dictionary, left: int, t: float) -> Array[Map3DPiece]:
+	var slots := standing.keys()
+	slots.sort_custom(func(a: int, b: int) -> bool:
+		var lies_a := __lies(standing[a], t)
+		var lies_b := __lies(standing[b], t)
+		return lies_a if lies_a != lies_b else a > b)
+	var bodies: Array[Map3DPiece] = []
+	for slot: int in slots.slice(0, standing.keys().filter(func(each: int) -> bool: return each >= left).size()):
+		var man: Map3DPiece = standing[slot]
+		man.figure.dead = __lies(man, t)
+		bodies.append(man)
+		standing.erase(slot)
+	for slot: int in standing.keys():
+		if slot >= left:
+			var free: int = range(left).filter(func(each: int) -> bool: return not standing.has(each))[0]
+			standing[free] = standing[slot]
+			standing.erase(slot)
+	return bodies
+
+
+static func __lies(man: Map3DPiece, t: float) -> bool:
+	var rider := man.figure.rider
+	return rider != null and rider.fresh != null and t >= rider.falls_s and t < rider.fresh.roads[0].times[0]
+
+
 ## A fallen body's opacity: whole for `hold_s`, then gone linearly over `fade_s`.
 static func alpha(elapsed: float, hold_s: float, fade_s: float) -> float:
 	return Map3DCourierRide.alpha(elapsed - hold_s, fade_s)

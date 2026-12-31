@@ -95,19 +95,48 @@ func bars() -> Array[Bar]:
 	return out
 
 
+## Where the bar of `piece` stands over horse out in a clash: over the thick of them, so that a wing or a wave that rides off,
+## or a man who lies, does not draw it over empty ground. It goes from the one place to the other and back as they set out and
+## are home, and moves with them, never at a leap. `rest`: where it stands over a block.
+func __over_riders(ride: Map3DPiece.Ride, heads: PackedVector2Array, rest: Vector2, room: float) -> Vector2:
+	var weights := PackedFloat32Array()
+	var sum := 0.0
+	var middle := Vector2.ZERO
+	for head in heads:
+		var near := 0.0
+		for other in heads:
+			near += exp(-head.distance_squared_to(other) / (2.0 * room * room))
+		weights.append(pow(near, 4.0))
+		sum += weights[-1]
+		middle += head * weights[-1]
+	middle /= sum
+	var rise := 0.0
+	for i in heads.size():
+		rise += weights[i] * pow(heads[i].y - middle.y, 2.0)
+	var over := Vector2(middle.x, middle.y - 1.4 * sqrt(rise / sum))
+	return rest.lerp(over, smoothstep(2.0, 4.5, ride.t) * (1.0 - smoothstep(ride.ends - 2.0, ride.ends, ride.t)))
+
+
 ## The middle of `piece`'s block as it is drawn, over the highest of its men's heads, design px: the
 ## bar stands clear of the men behind the first, and a lance held up does not lift it. Null with a
 ## man of it behind the camera.
 func __over(piece: Map3DPiece) -> Variant:
 	var heads := Rect2()
+	var riding := PackedVector2Array()
+	var ride := piece.battle.ride if piece.battle.ride != null and piece.battle.ride.clash else null
 	for group in piece.battle.groups:
 		var build := group.figure.build
 		var head := build.node.global_position + Vector3.UP * build.head_m * build.node.global_basis.get_scale().y
 		if cam.camera.is_position_behind(head):
 			return null
 		var at := cam.camera.unproject_position(head) / cam.viewport_px_scale()
+		var rider := group.figure.figure.rider
+		if ride == null or rider == null or ride.t < rider.falls_s:
+			riding.append(at)
 		heads = Rect2(at, Vector2.ZERO) if heads == Rect2() else heads.expand(at)
-	return Vector2(heads.get_center().x, heads.position.y)
+	var rest := Vector2(heads.get_center().x, heads.position.y)
+	return rest if ride == null or riding.is_empty() else __over_riders(ride, riding, rest,
+		piece.battle.shape.pitch.x * 2.0 / maxf(cam.metres_per_pixel(), 0.0001))
 
 
 func _draw() -> void:

@@ -11,6 +11,7 @@ class Jolt:
 	var side := 1.0  ## the hand the foe is on: 1 his right, -1 his left
 	var weight := 1.0  ## 1 a shock at the full gallop
 	var close := 0.0  ## how far it shoves him aside, world metres
+	var draws := 0.0  ## how far he has swerved to the foe to meet him, world metres
 	var hard := false  ## he takes the worst of it: his horse goes back on its haunches and he is all but out of the saddle
 
 	func _init(p_at_s: float, p_side: float, p_weight: float, p_close: float) -> void:
@@ -21,6 +22,8 @@ class Jolt:
 
 
 const RISES := 0.14  ## seconds in which a shock grows
+const CHECKS := 0.3  ## and in which it holds him up
+const SWERVES := 0.45  ## the seconds before it in which he swerves to the foe
 const LASTS := 1.3  ## and after which nothing of it is left
 
 
@@ -29,16 +32,18 @@ static func checked(jolts: Array[Jolt], t: float) -> float:
 	var out := 0.0
 	var most := LookTables.number("map3d_clash_check_s")
 	for jolt in jolts:
-		out += most * jolt.weight * __swell(t - jolt.at_s, LookTables.number("map3d_clash_checked_s"))
+		out += most * jolt.weight * __swell(t - jolt.at_s, LookTables.number("map3d_clash_checked_s"), CHECKS)
 	return minf(out, most * 2.5)
 
 
-## How far to his right they shove him, world metres.
+## How far to his right they bring him, world metres: he swerves at a foe who would pass him by, and is shoved off as they meet.
 static func shoved(jolts: Array[Jolt], t: float) -> float:
 	var out := 0.0
 	for jolt in jolts:
-		out -= jolt.side * jolt.close * __swell(t - jolt.at_s, 0.5)
-	return out
+		var since := t - jolt.at_s
+		out -= jolt.side * jolt.close * __swell(since, 0.5, RISES)
+		out += jolt.side * jolt.draws * (smoothstep(-SWERVES, 0.0, since) if since < 0.0 else 1.0 - smoothstep(0.0, 0.6, since))
+	return clampf(out, -LookTables.number("map3d_clash_swerve_m"), LookTables.number("map3d_clash_swerve_m"))
 
 
 ## How they tilt horse and man: x to his right, y back on its haunches, radians.
@@ -65,10 +70,10 @@ static func forget(jolts: Array[Jolt], t: float) -> void:
 		jolts.pop_front()
 
 
-static func __swell(since: float, falls: float) -> float:
-	if since <= 0.0 or since >= RISES + falls:
+static func __swell(since: float, falls: float, rises: float) -> float:
+	if since <= 0.0 or since >= rises + falls:
 		return 0.0
-	return smoothstep(0.0, 1.0, since / RISES) if since < RISES else 1.0 - smoothstep(0.0, 1.0, (since - RISES) / falls)
+	return smoothstep(0.0, 1.0, since / rises) if since < rises else 1.0 - smoothstep(0.0, 1.0, (since - rises) / falls)
 
 
 ## Up at once, held for a breath, back over the middle, and still: a sprung body that has been struck.

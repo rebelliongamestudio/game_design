@@ -264,7 +264,9 @@ static func sync(repo: DataRepository, seen: UnitSign, piece: Map3DPiece, sample
 	if duels != null and Map3DFall.is_loss(piece, sampled):
 		var files := PackedInt32Array(range(Map3DBlock.full(repo)).map(
 			func(slot: int) -> int: return Map3DBlock.place_of(battle.tactic, slot).file))
-		duels.lose(Map3DFall.step_up(previous, sampled.groups.size(), files),
+		var bodies := Map3DFall.out_of_ride(previous, sampled.groups.size(), battle.ride.t) if battle.ride != null and battle.ride.clash \
+			else Map3DFall.step_up(previous, sampled.groups.size(), files)
+		duels.lose(bodies,
 			LookTables.all().figure_art(piece.build.model), Map3DDuelTune.of(repo), battle.id)
 	var groups: Array[Map3DPiece.Group] = []
 	var anims: Array = []

@@ -144,7 +144,7 @@ func _rides(a: String, b: String, ends: float) -> Array[Map3DPiece.Ride]:
 			rider.track = track
 			ride.riders.append(rider)
 		rides.append(ride)
-	Map3DBattleClash.meet(rides[0], rides[1], 17.0)
+	Map3DBattleClash.meet(rides[0], rides[1], 28.7, 13.5)
 	return rides
 
 
@@ -174,7 +174,7 @@ func test_every_wave_strikes_a_frontal_charge() -> void:
 	var waves: Array = _shocks(_rides("charge", "wave_charge", ends), ends)[1]
 	for when: Array in [[0, 5.0, 6.2], [1, 5.9, 7.6], [2, 9.5, 11.0]]:
 		for mine: Array in waves.slice(when[0] * 4, when[0] * 4 + 4):
-			assert_true(mine.any(func(at: float) -> bool: return at > when[1] and at < when[2]), "wave %d: %s" % [when[0], mine])
+			assert_true(mine.any(func(at: float) -> bool: return at > when[1] and at < when[2]), "wave %d, one of them at %s" % [when[0], mine])
 
 
 ## The middle of an envelopment stays among the foe's men, and its wings come in on his flanks three times.
@@ -256,3 +256,109 @@ func test_two_charges_meet_twice() -> void:
 	var first := touches.filter(func(touch: Map3DBattleClash.Touch) -> bool: return touch.first)
 	assert_eq(first.size(), 2, "one heavy blow each time")
 	assert_gt(touches.size(), 14, "and a din after it")
+
+
+## He goes where his horse looks, from the first second to the last: into his place too.
+func test_nobody_slides() -> void:
+	for pair: Array in _pairings():
+		for counts: Array in [[12, 12], [10, 7]]:
+			var ends := _ends(pair[0], pair[1])
+			for side: Array in _tracks(pair[0], pair[1], counts, true, ends):
+				for track: Map3DRideTrack in side:
+					var at := Map3DPiece.Stand.new()
+					track.stand(0.0, 0.25, at)
+					var was := at.xz
+					var t := 0.0
+					while t < ends:
+						t += 0.05
+						track.stand(t, 0.25, at)
+						var went := at.xz - was
+						was = at.xz
+						if went.length() > 0.5:
+							assert_gt(went.normalized().dot(-Vector2(sin(at.yaw), cos(at.yaw))), 0.8, "%s %s at %.2f" % [pair, counts, t])
+
+
+## Two who would pass a horse's width apart are drawn to each other as they meet, and shoved off again.
+func test_who_would_slip_past_swerves_at_his_foe() -> void:
+	var jolt := Map3DClashJolts.Jolt.new(1.0, 1.0, 1.0, 3.5)
+	jolt.draws = 6.0
+	var jolts: Array[Map3DClashJolts.Jolt] = [jolt]
+	assert_eq(Map3DClashJolts.shoved(jolts, 0.4), 0.0)
+	assert_almost_eq(Map3DClashJolts.shoved(jolts, 1.0), 6.0, 0.1, "at him, on his right")
+	assert_lt(Map3DClashJolts.shoved(jolts, 1.3), Map3DClashJolts.shoved(jolts, 1.0) - 3.0, "and off")
+	assert_almost_eq(Map3DClashJolts.shoved(jolts, 2.0), 0.0, 0.01)
+
+
+func _counted(men: int, day: int, piece: Map3DPiece) -> float:
+	var was := piece.battle.ride.toll
+	Map3DBattleRides.count_toll(piece, men, day)
+	return piece.battle.ride.toll - was
+
+
+## One falls on the first day, on account; then as many as the men lost are worth, and never none.
+func test_riders_fall_by_the_men_their_unit_loses() -> void:
+	var piece := Map3DPiece.new()
+	piece.battle = Map3DPiece.InBattle.new()
+	piece.battle.ride = Map3DPiece.Ride.new()
+	assert_eq(_counted(1200, 5, piece), 1.0)
+	assert_eq(_counted(1200, 5, piece), 0.0, "once a day")
+	assert_eq(_counted(1190, 6, piece), 1.0, "a light day")
+	assert_eq(_counted(1050, 7, piece), 3.0, "a heavy one")
+
+
+func test_a_fallen_rider_is_struck_no_more_and_another_takes_his_place() -> void:
+	var ends := _ends("charge", "charge")
+	var rides := _rides("charge", "charge", ends)
+	for ride in rides:
+		ride.ends = ends
+		ride.toll = 2.0
+	_shocks(rides, ends)
+	for ride in rides:
+		var fallen := ride.riders.filter(func(rider: Map3DPiece.Rider) -> bool: return rider.fresh != null)
+		assert_eq(fallen.size(), 2)
+		for rider: Map3DPiece.Rider in fallen:
+			assert_true(rider.jolts.all(func(jolt: Map3DClashJolts.Jolt) -> bool: return jolt.at_s <= rider.falls_s))
+			var at := Map3DPiece.Stand.new()
+			rider.fresh.stand(ends, 0.25, at)
+			var home := Map3DPiece.Stand.new()
+			rider.track.stand(ends, 0.25, home)
+			assert_lt(at.xz.distance_to(home.xz), 1.0, "in his place as the ride ends")
+
+
+## A block that loses a figure while its horse are out loses one who lies already.
+func test_the_figure_lost_is_the_one_who_lies() -> void:
+	var standing := {}
+	for slot: int in 12:
+		var man := Map3DPiece.new()
+		man.figure = Map3DPiece.Figure.new()
+		man.figure.rider = Map3DPiece.Rider.new()
+		standing[slot] = man
+	var lies: Map3DPiece = standing[3]
+	var last: Map3DPiece = standing[11]
+	lies.figure.rider.falls_s = 6.0
+	lies.figure.rider.fresh = _tracks("charge", "charge", [1, 1], true, 15.5)[0][0]
+	lies.figure.rider.fresh.roads[0].times[0] = 13.0
+	var bodies := Map3DFall.out_of_ride(standing, 11, 8.0)
+	assert_eq(bodies, [lies] as Array[Map3DPiece])
+	assert_true(lies.figure.dead)
+	assert_eq(standing.size(), 11)
+	assert_same(standing[3], last, "and who rides on has his slot")
+
+
+## Who stands a few steps off his place makes it up as he comes on, and does not ride a round for it.
+func test_a_step_out_of_place_costs_nobody_a_round() -> void:
+	var f := Map3DBattleBout.Field.new()
+	f.tactic = "wave_charge"
+	f.foe = "charge"
+	f.open = true
+	f.gap = GAP
+	f.lane = LANE
+	f.rank = RANK
+	f.corner = 45.0
+	f.ends = 23.5
+	for slot: int in 12:
+		var place := Map3DBlock.place_of(f.tactic, slot)
+		f.home[slot] = Vector2(place.across * LANE, -place.back * RANK)
+		f.from[slot] = f.home[slot] + Vector2(9.0, 0.0)
+	for way: Map3DBattleBout.Way in Map3DBattleBout.ways(f).values():
+		assert_gt(way.roads[0].times[0], 3.0, "he stands until they come on")

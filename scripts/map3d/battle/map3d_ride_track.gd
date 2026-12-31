@@ -12,7 +12,6 @@ class Road:
 	var times := PackedFloat32Array()  ## of the points he is told to pass, the first and the last included
 	var dists := PackedFloat32Array()  ## how far along they lie
 	var slopes := PackedFloat32Array()  ## his speed at each
-	var look := NAN  ## the yaw he keeps while he sidles into a place; NAN: he looks along the road
 	var stays := false  ## at its end he stands as he came, and does not turn to the way he looks when he stands
 
 
@@ -49,7 +48,7 @@ class Road:
 
 
 var roads: Array[Road] = []
-var yaw := 0.0  ## the way he looks when he stands, but between two roads of which the next says
+var yaw := 0.0  ## the way he looks when he stands
 var rears := PackedFloat32Array()  ## the seconds at which his horse goes up on its hind legs
 var lances: Array[Vector2] = []  ## from when to when his lance is down
 
@@ -68,11 +67,10 @@ func stand(t: float, turn_s: float, at: Map3DPiece.Stand) -> float:
 	if done < 0.0:
 		var along := last.metres(t)
 		var there := last.way.sample_baked_with_rotation(clampf(along, 0.01, last.way.get_baked_length() - 0.01))
-		var look := last.look if not is_nan(last.look) else Map3DUnits.facing_yaw(there.x)
-		at.be(there.origin, look)
+		at.be(there.origin, Map3DUnits.facing_yaw(there.x))
 		return last.speed(t)
 	var end := last.way.get_baked_length()
-	var came := last.look if not is_nan(last.look) else Map3DUnits.facing_yaw(last.way.sample_baked_with_rotation(maxf(end - 1.0, 0.0)).x)
+	var came := Map3DUnits.facing_yaw(last.way.sample_baked_with_rotation(maxf(end - 1.0, 0.0)).x)
 	var share := clampf(done / turn_s, 0.0, 1.0)
 	at.be(last.way.get_point_position(last.way.point_count - 1), came if last.stays else lerp_angle(came, yaw, smoothstep(0.0, 1.0, share)))
 	return 0.0

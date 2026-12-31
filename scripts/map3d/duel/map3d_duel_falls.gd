@@ -38,6 +38,13 @@ func fall(child: Map3DPiece, art: FigureArt, tune: Map3DDuelTune, battle := -1, 
 	body.fan = Map3DFall.turn_of(lying, tune.fall.fan)
 	body.aside = child.build.node.basis.x * child.build.height_m * tune.fall.aside_h * (1.0 if lying % 2 == 0 else -1.0)
 	_bodies.append(body)
+	if child.figure.dead:  # he fell some time ago: he lies on as he lay
+		body.t = body.clip_s
+		body.down = true
+		body.still = true
+		Map3DAnimator.play_at(anim, clip, 0.0, body.clip_s)
+		anim.pause()
+		return true
 	if wait_s <= 0.0:
 		__drop(body)
 	return true

@@ -17,7 +17,7 @@ const CHARGE := "charge"
 const WAVES := "wave_charge"
 const WINGS := "strike_flank"
 
-const FORMS := Vector2(0.3, 1.3)  ## the seconds in which they draw up
+const FORMS := Vector2(0.3, 3.2)  ## the seconds in which who stands wrong for it rides round into his place
 const HORN := 1.3
 const REARS := 1.45
 const GOES := 3.4  ## they come on, at a walk
@@ -35,9 +35,6 @@ const RING_ENDS := 90.0
 const LOWERED := 0.8  ## seconds the lance takes to come down
 
 const RANKS := 3  ## of a block
-const WEDGE: Dictionary[int, Array] = {1: [1], 2: [2], 3: [1, 2], 4: [1, 3], 5: [2, 3], 6: [1, 2, 3], 7: [1, 2, 4], 8: [1, 3, 4],
-	9: [2, 3, 4], 10: [2, 3, 5], 11: [2, 4, 5], 12: [3, 4, 5]}  ## how many ride in each rank of a wedge, the front first, by how many they are
-const NARROW: Dictionary[int, Array] = {10: [1, 2, 3, 4], 11: [1, 3, 3, 4], 12: [2, 3, 3, 4]}  ## a wedge where friends stand beside them
 const WAVE: Dictionary[int, Array] = {1: [1], 2: [2], 3: [2, 1], 4: [2, 2], 5: [3, 2], 6: [4, 2], 7: [4, 3], 8: [4, 4],
 	9: [4, 3, 2], 10: [4, 3, 3], 11: [4, 4, 3], 12: [4, 4, 4]}
 
@@ -68,8 +65,9 @@ class Way:
 	var roads: Array[Map3DRideTrack.Road] = []
 	var rears: Array[float] = []
 	var lances: Array[Vector2] = []
-	var x := 0.0
+	var x := 0.0  ## the lane he charges in
 	var row := 0
+	var place := Vector2.ZERO  ## where he stands in the order they charge in
 	var at := Vector2.ZERO  ## where the last road ends
 	var free := 0.0  ## and when
 	var corner := 0.0
@@ -107,15 +105,30 @@ class Way:
 		ride(points, begins, meets)
 		lances.append(Vector2(roads[-1].times[0] + 0.15, free - 0.3))
 
-	## A shuffle into a place, no sooner than he has come where he is, and no faster than a horse goes at a trot.
-	func sidle(to: Vector2, from_s: float, until_s: float) -> void:
-		var far := at.distance_to(to)
-		if far < 1.0:
+	## Rides into a place, no sooner than he has come where he is: a horse goes where it looks. One that lies ahead he
+	## rides up to; for any other he rides out to the side, back, and in from behind. `lane`: from one file to the next.
+	func falls_in(to: Vector2, from_s: float, until_s: float, lane: float) -> void:
+		var far := to - at
+		if far.length() < 4.0:
 			return
 		var begins := maxf(from_s, free + 0.05)
-		var before := roads.size()
-		ride([Vector3(at.x, at.y, 0.0), Vector3(to.x, to.y, minf(70.0, far / maxf(until_s - begins, 0.1)))], begins)
-		roads[before].look = 0.0
+		var points: Array[Vector3] = [Vector3(at.x, at.y, 0.0)]
+		if far.y >= 12.0 and far.y >= 1.5 * absf(far.x):
+			if absf(far.x) > 1.0:
+				points.append_array([Vector3(at.x, maxf(at.y + 5.0, to.y - 48.0), 1.0), Vector3(to.x, maxf(at.y + 9.0, to.y - 10.0), 1.0)] as Array[Vector3])
+		else:
+			var side := -1.0 if at.x + to.x < 0.0 else 1.0
+			var beside := side * (maxf(absf(at.x), absf(to.x)) + 1.2 * lane)
+			points.append_array([Vector3(at.x, at.y + 24.0, 1.0), Vector3(beside, at.y + 24.0, 1.0), Vector3(beside, to.y - 40.0, 1.0),
+				Vector3(to.x, to.y - 40.0, 1.0)] as Array[Vector3])
+		points.append(Vector3(to.x, to.y, 1.0))
+		var length := 0.0
+		for i in range(1, points.size()):
+			length += Vector2(points[i].x - points[i - 1].x, points[i].y - points[i - 1].y).length()
+		var pace := minf(WHEELS, length / maxf(until_s - begins, 0.1))
+		for i in range(1, points.size()):
+			points[i].z = pace
+		ride(points, begins)
 
 	## How far along the road each corner lies: a turn is shorter than its corner, and half of what it saves is on either leg.
 	func __gone(corners: PackedVector2Array, length: float) -> PackedFloat32Array:
@@ -136,62 +149,64 @@ class Way:
 		return out
 
 
-## The ways of all, by slot.
+## The ways of all, by slot. The block stands in its tactic's order already (tactic_places.csv): they set out from it and come
+## home into it, each in the lane of his own file. Only waves are told off anew where a unit is not whole.
 static func ways(f: Field) -> Dictionary[int, Way]:
 	var out: Dictionary[int, Way] = {}
-	var counts: Array = (WEDGE if f.tactic == CHARGE else WAVE)[clampi(f.home.size(), 1, 12)]
-	if f.tactic == CHARGE and not f.open:
-		counts = NARROW.get(f.home.size(), counts)
-	if f.tactic == WINGS:
-		counts = __rows_of_four(f.home.size())
-	var left := __by(f, func(slot: int) -> float: return -f.home[slot].y * 100.0 + absf(f.home[slot].x))
-	for row in counts.size():
-		var rank := left.slice(0, counts[row])
-		left = left.slice(counts[row])
-		rank.sort_custom(func(a: int, b: int) -> bool: return f.home[a].x < f.home[b].x)
+	var places := __told_off(f) if f.tactic == WAVES else f.home
+	var ranks: Array[Array] = []
+	for slot in places:
+		var row := maxi(roundi(-places[slot].y / f.rank), 0)
+		while ranks.size() <= row:
+			ranks.append([])
+		ranks[row].append(slot)
+	for row in ranks.size():
+		var rank := ranks[row]
+		rank.sort_custom(func(a: int, b: int) -> bool: return places[a].x < places[b].x)
 		for i in rank.size():
 			var slot: int = rank[i]
 			var way := Way.new()
 			way.corner = f.corner
 			way.row = row
-			way.x = __lane(f, __lane_of(i, rank.size(), row, f.tactic))
+			way.place = places[slot]
+			way.x = way.place.x - f.lane / 4.0
 			way.at = f.from[slot]
-			way.sidle(Vector2(way.x, -row * f.rank), FORMS.x, FORMS.y)
+			if absf(way.at.x - way.place.x) > 0.7 * f.lane or absf(way.at.y - way.place.y) > 0.3 * f.rank:
+				way.falls_in(way.place, FORMS.x, FORMS.y, f.lane)  # else he makes it up as he comes on
 			way.rears = [REARS + 0.25 * absf(fposmod(slot * 0.618, 1.0))]
 			match f.tactic:
 				CHARGE:
-					__charge(f, way, counts.size())
+					__charge(f, way, ranks.size())
 				WAVES:
-					__wave(f, way, i, rank.size(), counts.size())
+					__wave(f, way, i, rank.size(), ranks.size())
 				_:
-					__envelop(f, way, i, rank.size(), counts.size())
-			way.sidle(f.home[slot], f.ends - 1.2, f.ends - 0.2)
+					__envelop(f, way, i, rank.size(), ranks.size())
+			way.falls_in(f.home[slot], f.ends - 2.4, f.ends - 0.2, f.lane)
 			if way.roads.is_empty():
 				way.ride([Vector3(way.at.x, way.at.y, 0.0), Vector3(f.home[slot].x, f.home[slot].y + 0.5, 1.0)], 0.0)
 			out[slot] = way
 	return out
 
 
-static func __rows_of_four(count: int) -> Array:
-	var out := []
-	while count > 0:
-		out.append(mini(count, 4))
-		count -= 4
+## Where each stands once the unit is told off into waves: whoever is nearest takes a place, so that most stand as they are.
+static func __told_off(f: Field) -> Dictionary[int, Vector2]:
+	var pairs: Array[Vector3] = []  # how far, the slot, the place
+	var spots := PackedVector2Array()
+	var counts: Array = WAVE[clampi(f.home.size(), 1, 12)]
+	for row in counts.size():
+		for i: int in counts[row]:
+			spots.append(Vector2((i - (int(counts[row]) - 1) / 2.0) * f.lane, -row * f.rank))
+	for slot in f.home:
+		for i in spots.size():
+			pairs.append(Vector3(roundf(f.home[slot].distance_to(spots[i])), slot, i))
+	pairs.sort()
+	var out: Dictionary[int, Vector2] = {}
+	for pair in pairs:
+		var at := spots[int(pair.z)]
+		if not out.has(int(pair.y)) and out.find_key(at) == null:
+			out[int(pair.y)] = at if pair.x > 1.0 else f.home[int(pair.y)]
+			spots[int(pair.z)] = out[int(pair.y)]
 	return out
-
-
-## The lanes of a rank of `count`, of -2 to 2, the middle ones first; a rank of three stands to either side by turns.
-static func __lane_of(i: int, count: int, row: int, tactic: String) -> int:
-	match count:
-		5:
-			return i - 2
-		1:
-			return row % 2
-		2:
-			return i * 2 - 1 if tactic == WAVES else i
-		3:
-			return i - (row % 2 if tactic == CHARGE else 1) + int(tactic == WINGS and i == 2)
-	return i - 1
 
 
 static func __lane(f: Field, lane: float) -> float:
@@ -202,13 +217,13 @@ static func __lane(f: Field, lane: float) -> float:
 static func __out(f: Field, way: Way) -> Array[Vector3]:
 	var back := way.row * f.rank
 	var walked := (LOWERS - GOES) * WALK
-	return [Vector3(way.x, -back, 0.0), Vector3(way.x, walked - back, WALK),
+	return [Vector3(way.at.x, way.at.y, 0.0), Vector3(way.x, walked - back, WALK),
 		Vector3(way.x, f.gap / 2.0 - back, (f.gap / 2.0 - walked) / (MEETS - LOWERS)), Vector3(way.x, f.gap / 2.0 + 2.0 * f.rank - back, PRESS)]
 
 
 ## Sets off on `road`, a road begun by `__out`, `later` seconds after the first time.
 static func __sets_off(way: Way, road: Array[Vector3], later := 0.0) -> void:
-	way.ride(road, GOES + later)
+	way.ride(road, MEETS + later, 2)
 	way.lances.append(Vector2(LOWERS + later - 0.3, way.free - 0.3))
 
 
@@ -225,7 +240,6 @@ static func __charge(f: Field, way: Way, ranks: int) -> void:
 	var back := way.row * f.rank
 	var wheel := (3.0 if f.open else 1.5) * f.lane  # a round turn, a horse's length and more across
 	var x := way.x + f.lane / 2.0  # the lane home: again half a lane from his, and every file of either has one of the other's beside it
-	var place := Vector2(way.x, -back)
 	var far := f.beyond(ranks) - back + 9.0 * sin(way.x * 0.21 + way.row * 1.7)  # not all at one instant
 	if f.foe != WAVES:
 		var road := __out(f, way)
@@ -233,14 +247,14 @@ static func __charge(f: Field, way: Way, ranks: int) -> void:
 			Vector3(x, f.gap / 2.0 + 60.0, GALLOP)] as Array[Vector3])
 		if f.foe == CHARGE:
 			road.append(Vector3(x, f.gap / 2.0 - 60.0, PRESS))
-			__sets_off(way, road + __home(f, x, minf(70.0, f.gap / 2.0 - 90.0), place))
+			__sets_off(way, road + __home(f, x, minf(70.0, f.gap / 2.0 - 90.0), way.place))
 			return
 		__sets_off(way, road + __home(f, x, minf(70.0, f.gap / 2.0), __strewn(f, way)))
-		way.sidle(place, way.free + 0.7, way.free + 1.7)  # among those who ride rings round him there
+		way.falls_in(way.place, way.free + 0.7, way.free + 1.7, f.lane)  # among those who ride rings round him there
 		return
 	# the first wave in mid-field, the second as they wheel where it stood, the third as they draw up at home
 	wheel = minf(wheel, 1.5 * f.lane)
-	x = way.x - f.lane / 2.0  # to the hand on which the second wave is widest
+	x = way.x  # his own lane again: the second wave, as wide as his last rank, has one of them before each
 	for round_ in 2:
 		var later := round_ * AGAIN
 		var road := __out(f, way)
@@ -249,18 +263,18 @@ static func __charge(f: Field, way: Way, ranks: int) -> void:
 		if round_ > 0:
 			way.rears.append(maxf(REARS + later + 0.2 + 0.1 * way.row, way.free + 0.1))
 		__sets_off(way, road + __home(f, x, minf(70.0, turns - 130.0), __strewn(f, way)), later)
-		way.sidle(place, HORN + later + AGAIN - 1.3, HORN + later + AGAIN - 0.2)
+		way.falls_in(way.place, HORN + later + AGAIN - 1.3, HORN + later + AGAIN - 0.2, f.lane)
 
 
-## Where he pulls up when he comes home in no order.
+## Where he pulls up when he comes home in no order: short of his place, and he has yet to ride up into it.
 static func __strewn(f: Field, way: Way) -> Vector2:
-	return Vector2(way.x + sin(way.x * 3.1 + way.row) * 0.15 * f.lane, -way.row * f.rank + cos(way.x * 1.7 + way.row * 2.0) * 0.25 * f.rank)
+	return way.place + Vector2(sin(way.x * 3.1 + way.row) * 0.08 * f.lane, -20.0 + cos(way.x * 1.7 + way.row * 2.0) * 6.0)
 
 
 ## A wave goes through him to behind his ground, parts to both sides and rides home round the field.
 static func __wave(f: Field, way: Way, i: int, count: int, waves: int) -> void:
 	var wave := way.row
-	var place := Vector2(way.x, -wave * f.rank)
+	var place := way.place
 	if f.foe == WAVES:
 		__wave_goes(f, way, i, count, MEETS + wave * 2.1, place)
 		return
@@ -275,14 +289,14 @@ static func __wave(f: Field, way: Way, i: int, count: int, waves: int) -> void:
 	var goes := __strikes(f).slice(0, waves - 1).map(func(second: float) -> float: return second - 2.0)
 	if wave == 0:
 		var gone := goes.filter(func(second: float) -> bool: return second < BACK).size()
-		__wave_goes(f, way, i, count, MEETS, Vector2(way.x, -(waves - 1 - gone) * f.rank))
+		__wave_goes(f, way, i, count, MEETS, Vector2(way.place.x, -(waves - 1 - gone) * f.rank))
 	else:
-		way.sidle(way.at + Vector2(0.0, f.rank), 4.8, 5.7)
+		way.falls_in(way.at + Vector2(0.0, f.rank), 4.8, 5.7, f.lane)
 	for other in goes.size():
 		if other + 1 == wave:
-			__wave_at_wings(f, way, i, count, goes[other], Vector2(way.x, -(waves - 1) * f.rank))
+			__wave_at_wings(f, way, i, count, goes[other], Vector2(way.place.x, -(waves - 1) * f.rank))
 		elif wave > 0 or goes[other] >= BACK:
-			way.sidle(way.at + Vector2(0.0, f.rank), goes[other] + 0.4, goes[other] + 1.4)
+			way.falls_in(way.at + Vector2(0.0, f.rank), goes[other] + 0.4, goes[other] + 1.4, f.lane)
 
 
 ## One ride of a wave: at the height of mid-field at the second `meets`, or where the charge it falls on is.
@@ -296,17 +310,20 @@ static func __wave_goes(f: Field, way: Way, i: int, count: int, meets: float, pl
 	var first := way.lances.is_empty() and way.row == 0 or meets > AGAIN and way.row == 0
 	var turns := f.beyond(1) + outer * 26.0
 	var meets_at := 2
+	var lane := way.x
 	if first:
 		road = __out(f, way)
 	elif f.foe == CHARGE and way.row == 1:  # as he wheels before it: through him, and off short of his ground
 		turns = f.gap - 90.0 + outer * 26.0
-		road.append_array([Vector3(from.x, from.y + 40.0, 150.0), Vector3(from.x, 55.0, GALLOP)] as Array[Vector3])
+		lane += 1.4 * f.lane  # after him, to the hand he wheels to
+		x += side * (0.8 if f.open else 0.4) * f.lane  # clear of the first wave, who ride home there now
+		road.append_array([Vector3(way.x, from.y + 20.0, 150.0), Vector3(lane, 55.0, GALLOP)] as Array[Vector3])
 		meets_at = 1
 	elif f.foe == CHARGE:  # as he draws up at home
-		road.append_array([Vector3(from.x, from.y + 60.0, 130.0), Vector3(from.x, f.gap - 20.0, GALLOP), Vector3(from.x, f.gap + 2.0 * f.rank, PRESS)] as Array[Vector3])
+		road.append_array([Vector3(way.x, from.y + 60.0, 130.0), Vector3(way.x, f.gap - 20.0, GALLOP), Vector3(way.x, f.gap + 2.0 * f.rank, PRESS)] as Array[Vector3])
 	else:
-		road.append_array([Vector3(from.x, from.y + 60.0, 130.0), Vector3(from.x, f.gap / 2.0, GALLOP), Vector3(from.x, f.gap / 2.0 + f.rank, PRESS)] as Array[Vector3])
-	road.append_array([Vector3(from.x, turns, GALLOP), Vector3(x, turns, WHEELS), Vector3(x, minf(f.gap / 2.0, turns - 90.0), GALLOP), Vector3(x, -rear + 60.0, GALLOP),
+		road.append_array([Vector3(way.x, from.y + 60.0, 130.0), Vector3(way.x, f.gap / 2.0, GALLOP), Vector3(way.x, f.gap / 2.0 + f.rank, PRESS)] as Array[Vector3])
+	road.append_array([Vector3(lane, turns, GALLOP), Vector3(x, turns, WHEELS), Vector3(x, minf(f.gap / 2.0, turns - 90.0), GALLOP), Vector3(x, -rear + 60.0, GALLOP),
 		Vector3(x, -rear, GALLOP * 0.9), Vector3(place.x, -rear, WHEELS * 0.9), Vector3(place.x, place.y, GALLOP * 0.6)] as Array[Vector3])
 	if first:
 		__sets_off(way, road, meets - MEETS)
@@ -381,7 +398,7 @@ static func __middle(f: Field, way: Way, side: int, rows: int) -> void:
 		road.append_array([Vector3(outer, near, RINGS * pace), Vector3(way.x, near, RING_ENDS * pace), Vector3(way.x, far, RINGS * pace), Vector3(outer, far, RING_ENDS * pace)] as Array[Vector3])
 	var out := __lane(f, 2 if side > 0 else -1)
 	road.append_array([Vector3(outer, near, GALLOP), Vector3(out, f.gap / 2.0, GALLOP)] as Array[Vector3])
-	road += __home(f, out, 80.0, Vector2(way.x, -way.row * f.rank))
+	road += __home(f, out, 80.0, way.place)
 	if f.foe == CHARGE:
 		way.charge(road, begins)
 	else:
@@ -394,7 +411,7 @@ static func __wing(f: Field, way: Way, side: int) -> void:
 	var flank := __lane(f, (3.0 if files == 5 else 2.0) if side > 0 else -2.0)
 	var bow := side * __bow(f) - f.lane / 4.0
 	var off := flank + side * (1.7 if f.open else 1.0) * f.lane
-	var place := Vector2(way.x, -way.row * f.rank)
+	var place := way.place
 	var lag := way.row * f.rank / GALLOP
 	var road: Array[Vector3] = [Vector3(place.x, place.y, 0.0), Vector3(place.x, place.y + 26.0, 90.0)]
 	var strikes := __strikes(f)
@@ -411,16 +428,6 @@ static func __wing(f: Field, way: Way, side: int) -> void:
 	way.charge(road, strikes[0] + lag, meets)
 
 
-static func __by(f: Field, key: Callable) -> Array[int]:
-	var out: Array[int] = []
-	out.assign(f.home.keys())
-	out.sort_custom(func(a: int, b: int) -> bool:
-		var ka: float = key.call(a)
-		var kb: float = key.call(b)
-		return a < b if is_equal_approx(ka, kb) else ka < kb)
-	return out
-
-
 ## `way` as a track in the world: `lay` takes a point of the unit's frame there, `yaw` is the way the unit looks.
 static func track_of(way: Way, lay: Callable, yaw: float) -> Map3DRideTrack:
 	var out := Map3DRideTrack.new()
@@ -434,6 +441,5 @@ static func track_of(way: Way, lay: Callable, yaw: float) -> Map3DRideTrack:
 		for i in road.way.point_count:
 			there.add_point(lay.call(road.way.get_point_position(i)), lay.call(road.way.get_point_in(i)) - origin, lay.call(road.way.get_point_out(i)) - origin)
 		road.way = there
-		road.look = NAN if is_nan(road.look) else yaw
 		out.roads.append(road)
 	return out

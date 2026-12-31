@@ -40,6 +40,8 @@ static func step(ctx: Map3DContext, cam: Map3DCameraView, game: Map3DGameView, p
 				__end(piece, pieces)
 				continue
 			if ride.meeting != null:
+				if not game.settling():
+					count_toll(piece, Map3DFall.men_of(piece), today)
 				Map3DBattleClash.look(ride.meeting, ride.t + Map3DBattleClash.AHEAD_S)
 			Map3DBattleClash.strike(ride, foe)
 		if ride.t >= ride.ends or ride.t < 0.0:
@@ -95,6 +97,21 @@ static func drawn_out(battle: Battle, riding: Dictionary[String, BattleTacticUse
 ## Whether `code` and the foe it rides at ride at each other.
 static func meet(riding: Dictionary[String, BattleTacticUse.RideOut], code: String) -> bool:
 	return riding[code].clash and riding.has(riding[code].foe) and riding[riding[code].foe].foe == code
+
+
+## Counts what `piece`'s unit has lost since it was last counted, `men` of it now: so many of its riders are to fall today.
+## Whoever rides at horse loses some each day, before the crown knows of it: the first of the day falls on account.
+static func count_toll(piece: Map3DPiece, men: int, day: int) -> void:
+	var ride := piece.battle.ride
+	if ride.counted_day == day:
+		return
+	ride.counted_day = day
+	if piece.battle.men_counted > 0:
+		piece.battle.toll += maxi(piece.battle.men_counted - men, 0) / LookTables.number("map3d_clash_fall_men")
+	piece.battle.men_counted = men
+	var falls := clampf(floorf(piece.battle.toll), 1.0, LookTables.number("map3d_clash_falls_most"))
+	piece.battle.toll = maxf(piece.battle.toll - falls, -1.0)
+	ride.toll += falls
 
 
 ## Riders whose men are no longer in the block, lost as a day ended, are out of the ride.
@@ -214,7 +231,8 @@ static func __lay_clash(ctx: Map3DContext, cam: Map3DCameraView, pieces: Diction
 		Map3DBattleGroups.ride_off(rider)
 	var theirs := foe.battle.ride
 	if theirs != null and theirs.clash and theirs.foe == code:
-		Map3DBattleClash.meet(ride, theirs, figure.bounds_model.size.x * k * LookTables.number("map3d_clash_reach"))
+		Map3DBattleClash.meet(ride, theirs, figure.bounds_model.size.x * k * LookTables.number("map3d_clash_reach"),
+			figure.bounds_model.size.x * k * LookTables.number("map3d_clash_touch"))
 	return true
 
 

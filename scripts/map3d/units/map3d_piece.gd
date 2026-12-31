@@ -162,6 +162,9 @@ class Ride:
 	var horn_s := 0.0  ## of a clash: when the horn sounds; else it does before they set off
 	var gallop := 0.0  ## of a clash: their gallop's own pace, world metres a second
 	var touches: Array[Map3DBattleClash.Touch] = []  ## its shocks still to come
+	var toll := 0.0  ## of a clash: how many of them have yet to fall
+	var felled_s := -INF  ## when the last of them did
+	var counted_day := -1  ## the day whose toll was reckoned last (Map3DBattleRides.count_toll)
 	var meeting: Map3DBattleClash.Meeting = null  ## with the foe's ride, once both are laid out
 	var charge: Charge = null  ## the clips they charge with (Map3DBattleCharge); null when they do not lower their lances
 
@@ -229,6 +232,10 @@ class Rider:
 	var track: Map3DRideTrack = null  ## of a clash: his whole way, in place of `out` and `back`
 	var jolts: Array[Map3DClashJolts.Jolt] = []  ## of a clash: the shocks he feels now, or will in a moment
 	var heel := Vector3.ZERO  ## of a clash: how far horse and man lean off the ground's own up, the way they do, as a tangent
+	var falls_s := INF  ## of a clash: the second he is struck from the saddle and dies; INF while he rides
+	var fell := Stand.new()  ## and where, at `fell_mps`
+	var fell_mps := 0.0
+	var fresh: Map3DRideTrack = null  ## the way of who comes up into his place
 	var answered := -INF  ## of a clash: the last of them he took or answered standing, its second
 	var still := false  ## he stands, and is drawn where he stands. Owner: Map3DBattleGroups.ride_on
 
@@ -259,6 +266,8 @@ class InBattle:
 	var lay_deg := 0  ## the way the block's front lies (Map3DBattleGroups.sample)
 	var tactic := ""  ## the one its figures stand in (Map3DBlock.place_of); "" the plain block
 	var ride: Ride  ## its horse are out on their ride; null else. Owner: Map3DBattleRides
+	var men_counted := 0  ## the men it had when its falls in a clash were last reckoned. Owner: Map3DBattleRides
+	var toll := 0.0  ## and the falls, in figures, that those it lost are worth and were not shown: under 0 what fell on account. Owner: Map3DBattleRides
 	var yields := 0  ## what its men do for horse who come at it: 1 they are ridden through, and 2 for each unit they turn to; 0 nothing. Owner: Map3DBattleRides
 	var hurried := false  ## its men give way or fall in again: they turn on the spot, with no pivot stepped. Owner: Map3DBattleRides
 	var braced := false  ## its men are down behind their spears for horse that charge them, or getting up. Owner: Map3DBattleBrace
@@ -293,6 +302,7 @@ class Figure:
 	var duels_for := 0  ## the AnimationPlayer `duels` was worked out for
 	var duels := false  ## whether it can duel (Map3DDuelDriver.can_duel)
 	var step_up := false  ## it walks up into a fallen man's place (Map3DFall.step_up)
+	var dead := false  ## a body's: he lay already, fallen in a clash of horse (Map3DBattleClash)
 	var fell_ahead := false  ## a body's: he fell at the front, ahead of his place
 	var walkers: Array[Map3DPiece] = []  ## a body's: the men of its file stepping up, held until it lies
 

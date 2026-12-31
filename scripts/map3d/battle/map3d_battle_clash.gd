@@ -5,8 +5,11 @@ extends RefCounted
 ## them run into each other: every rank is struck as it comes to the foe's, not the first alone, and both feel it
 ## (Map3DClashJolts). Map3DBattleRides lays a clash out and ends it as any other ride; Map3DBattleGroups.ride_on steps it.
 ## Where a rider goes is a function of the ride's second, so it stops with the clock. The shocks are looked for a little
-## ahead of it, at the steps of a fixed grid, for each one checks two riders and so moves the next. View-only: nobody
-## falls in it, for the kernel settles the losses as a day ends.
+## ahead of it, at the steps of a fixed grid, for each one checks two riders and so moves the next. Two who would pass
+## each other close by swerve at each other: nobody slips past a foe within reach of him.
+## Riders fall in it, by the men their unit loses (Map3DBattleRides.count_toll): one at a shock, who lies where he fell until his unit draws up
+## for the last time, when another rides up from behind into his place. View-only: the kernel settles the losses as a day
+## ends, and a figure stands for many more men than a day costs.
 
 const STEP_S := 0.05  ## between two looks for who runs into whom
 const AHEAD_S := 0.8  ## how far ahead of the ride's second they are looked for
@@ -24,6 +27,7 @@ class Meeting:
 	var a: Map3DPiece.Ride
 	var b: Map3DPiece.Ride
 	var reach := 0.0  ## how near two must pass, world metres
+	var touch := 0.0  ## and how near they are when horse is against horse
 	var step := -1  ## the last step of the grid that was looked at
 	var was := PackedVector2Array()  ## where everybody was then, `a`'s riders first
 	var met: Dictionary[int, float] = {}  ## a pair -> when it last met
@@ -92,8 +96,12 @@ static func lay_out(ctx: Map3DContext, piece: Map3DPiece, foe: Map3DPiece, ride:
 	return true
 
 
-## `rider` is out of the clash: nothing bends him any more.
+## `rider` is out of the clash: nothing bends him any more, and one who had fallen is seen again.
 static func let_go(rider: Map3DPiece.Rider) -> void:
+	if rider.fresh != null:
+		Map3DCourierRide.fade(rider.man.build.node, 1.0)
+		if not rider.man.figure.dead:
+			rider.fresh.stand(INF, 1.0, rider.man.figure.at)
 	if not rider.man.build.anims.is_empty() and is_instance_valid(rider.man.build.anims[0]):
 		Map3DFlungRider.bend(rider.man.build.anims[0], Vector2.ZERO)
 
@@ -108,11 +116,12 @@ static func __front(ctx: Map3DContext, piece: Map3DPiece) -> Vector2:
 
 
 ## Lets `a` and `b`, both laid out, run into each other where two of them pass within `reach`.
-static func meet(a: Map3DPiece.Ride, b: Map3DPiece.Ride, reach: float) -> void:
+static func meet(a: Map3DPiece.Ride, b: Map3DPiece.Ride, reach: float, touch: float) -> void:
 	var meeting := Meeting.new()
 	meeting.a = a
 	meeting.b = b
 	meeting.reach = reach
+	meeting.touch = touch
 	a.meeting = meeting
 	b.meeting = meeting
 
@@ -131,20 +140,24 @@ static func look(meeting: Meeting, until: float) -> void:
 		var now := own + __stands(meeting.b, t)
 		if meeting.was.size() == now.size():
 			for i in own.size():
+				if t > meeting.a.riders[i].falls_s:
+					continue
 				for j in range(own.size(), now.size()):
+					if t > meeting.b.riders[j - own.size()].falls_s or t > meeting.a.riders[i].falls_s:
+						continue
 					var before := meeting.was[j] - meeting.was[i]
 					if maxf(absf(before.x), absf(before.y)) > meeting.reach + 40.0:
 						continue
 					var on := now[j] - now[i] - before
 					var closing := on.length() / STEP_S
-					if closing < 0.35 * most:
+					if closing < 0.25 * most:
 						continue  # they ride side by side, or stand
 					var share := -before.dot(on) / on.length_squared()
 					var apart := (before + on * share).length()
 					if share < 0.0 or share >= 1.0 or apart > meeting.reach or t < meeting.met.get(i * 64 + j, -INF) + LookTables.number("map3d_clash_pair_s"):
 						continue
 					meeting.met[i * 64 + j] = t
-					__strike_both(meeting, i, j - own.size(), t - STEP_S * (1.0 - share), clampf(closing / (2.0 * most), 0.35, 1.0), meeting.reach - apart, on)
+					__strike_both(meeting, i, j - own.size(), t - STEP_S * (1.0 - share), clampf(closing / (2.0 * most), 0.35, 1.0), apart)
 		meeting.was = now
 
 
@@ -157,8 +170,8 @@ static func __stands(ride: Map3DPiece.Ride, t: float) -> PackedVector2Array:
 	return out
 
 
-## The rider `i` of the one and `j` of the other run into each other at `at_s`; `on` is the way the second goes past the first.
-static func __strike_both(meeting: Meeting, i: int, j: int, at_s: float, weight: float, close: float, on: Vector2) -> void:
+## The rider `i` of the one and `j` of the other run into each other at `at_s`, who would pass `apart` from each other.
+static func __strike_both(meeting: Meeting, i: int, j: int, at_s: float, weight: float, apart: float) -> void:
 	var one := meeting.a.riders[i]
 	var other := meeting.b.riders[j]
 	for pair: Array in [[one, other], [other, one]]:
@@ -166,8 +179,12 @@ static func __strike_both(meeting: Meeting, i: int, j: int, at_s: float, weight:
 		var side := __hand(rider, pair[1], at_s)
 		var fresh: bool = rider.jolts.is_empty() or at_s > rider.jolts[-1].at_s + LookTables.number("map3d_clash_apart_s")
 		# two of a rank strike him at one time: he is checked once
-		rider.jolts.append(Map3DClashJolts.Jolt.new(at_s, side, weight if fresh else 0.25 * weight, close / 2.0 + LookTables.number("map3d_clash_shove_m")))
+		rider.jolts.append(Map3DClashJolts.Jolt.new(at_s, side, weight if fresh else 0.25 * weight,
+			maxf(meeting.touch - apart, 0.0) / 2.0 + LookTables.number("map3d_clash_shove_m")))
+		rider.jolts[-1].draws = maxf(apart - meeting.touch, 0.0) / 2.0
 		rider.jolts[-1].hard = fresh and Map3DMarchLag.unit("%d|%d" % [i * 64 + j + (0 if rider == one else 4096), roundi(at_s * 20.0)]) < LookTables.number("map3d_clash_hard_share")
+	for ride: Map3DPiece.Ride in [meeting.a, meeting.b]:
+		__fells(ride, one if ride == meeting.a else other, at_s)
 	if at_s > meeting.began_s + LookTables.number("map3d_clash_lasts_s"):
 		meeting.began_s = at_s
 		meeting.shocks = 0
@@ -182,6 +199,34 @@ static func __strike_both(meeting: Meeting, i: int, j: int, at_s: float, weight:
 	touch.first = meeting.told == 1
 	touch.foe = other.man if to_b else one.man
 	(meeting.a if to_b else meeting.b).touches.append(touch)
+
+
+## `rider` of `ride`, struck at `at_s`, falls by it if his unit still owes a man and he took it hard; two do not fall at one moment.
+static func __fells(ride: Map3DPiece.Ride, rider: Map3DPiece.Rider, at_s: float) -> void:
+	if ride.toll < 1.0 or not rider.jolts[-1].hard or at_s < ride.felled_s + LookTables.number("map3d_clash_fall_apart_s") \
+			or at_s > ride.ends - LookTables.number("map3d_clash_fall_last_s"):
+		return
+	ride.toll -= 1.0
+	ride.felled_s = at_s
+	rider.falls_s = at_s + 0.06
+	rider.track.stand(rider.falls_s - Map3DClashJolts.checked(rider.jolts, rider.falls_s), 1.0, rider.fell)
+	rider.fell_mps = rider.track.stand(at_s, 1.0, Map3DPiece.Stand.new())
+	# who takes his place comes up between two files from behind the block
+	var home := rider.track.roads[-1].way.get_point_position(rider.track.roads[-1].way.point_count - 1)
+	var ahead := -Vector2(sin(rider.to_yaw), cos(rider.to_yaw))
+	var far := LookTables.number("map3d_clash_fresh_m")
+	var side := __right(rider.to_yaw) * LookTables.number("map3d_clash_fresh_side_m")
+	var way := Curve2D.new()
+	way.add_point(home - ahead * far + side, Vector2.ZERO, ahead * far * 0.4)
+	way.add_point(home, -ahead * far * 0.4)
+	var road := Map3DRideTrack.Road.new()
+	road.way = way
+	road.times = PackedFloat32Array([ride.ends - LookTables.number("map3d_clash_fresh_s"), ride.ends - 0.1])
+	road.dists = PackedFloat32Array([0.0, way.get_baked_length()])
+	road.settle()
+	rider.fresh = Map3DRideTrack.new()
+	rider.fresh.yaw = rider.to_yaw
+	rider.fresh.roads.append(road)
 
 
 ## The hand of `rider` that `foe` is on at the second `t`.
@@ -216,6 +261,8 @@ static func strike(ride: Map3DPiece.Ride, foe: Map3DPiece) -> void:
 static func step(piece: Map3DPiece, rider: Map3DPiece.Rider, k: float, slot: int, speed: int) -> bool:
 	var ride := piece.battle.ride
 	var anim: AnimationPlayer = rider.man.build.anims[0]
+	if ride.t >= rider.falls_s and ride.t < rider.fresh.roads[0].times[0]:
+		return __lies(piece, rider, anim, speed)
 	var goes := __stand(piece, rider, anim)
 	if anim.has_meta("duel"):
 		return goes > 0.5
@@ -253,12 +300,44 @@ static func step(piece: Map3DPiece, rider: Map3DPiece.Rider, k: float, slot: int
 	return true
 
 
+## `rider`, fallen, at the ride's second: his horse's way carries him on a little, he goes down and lies, and is gone
+## before another comes up into his place.
+static func __lies(piece: Map3DPiece, rider: Map3DPiece.Rider, anim: AnimationPlayer, speed: int) -> bool:
+	var ride := piece.battle.ride
+	var since := ride.t - rider.falls_s
+	var slides := LookTables.number("map3d_clash_slide_s")
+	var on := -Vector2(sin(rider.fell.yaw), cos(rider.fell.yaw)) * rider.fell_mps * slides / 3.0 * (1.0 - pow(1.0 - clampf(since / slides, 0.0, 1.0), 3.0))
+	rider.man.figure.at.be(rider.fell.xz + on, rider.fell.yaw)
+	rider.heel = Vector3.ZERO
+	Map3DFlungRider.bend(anim, Vector2.ZERO)
+	var deaths: Array = LookTables.all().figure_art(rider.man.build.model).duel.get(
+		Map3DAnimator.row_of(Map3DTables.all().animation, Map3DSituations.FALLEN).action, [])
+	var clip := Map3DAnimator.clip_named(anim, String(deaths[0])) if not deaths.is_empty() else ""
+	var lasts := anim.get_animation(clip).length if clip != "" else 0.0
+	if clip != "" and (anim.current_animation != clip or anim.is_playing() and since >= lasts):
+		Map3DClipChain.stop(anim)
+		Map3DAnimator.play_at(anim, clip, 0.08 if since < lasts else 0.0, minf(since, lasts))
+		if since >= lasts:
+			anim.pause()
+	if since < lasts:
+		anim.speed_scale = speed
+	Map3DCourierRide.fade(rider.man.build.node, clampf((rider.fresh.roads[0].times[0] - ride.t) / 0.6, 0.0, 1.0))
+	return since < maxf(lasts, slides) + 0.2
+
+
 ## Stands `rider` where he is at the ride's second, with what the shocks do to him; his speed.
 static func __stand(piece: Map3DPiece, rider: Map3DPiece.Rider, anim: AnimationPlayer) -> float:
 	var ride := piece.battle.ride
 	var fig := rider.man.figure
 	var turn_s := LookTables.number("map3d_ride_turn_s")
 	Map3DClashJolts.forget(rider.jolts, ride.t)
+	if ride.t >= rider.falls_s:  # another, who comes up into the fallen man's place
+		rider.heel = Vector3.ZERO
+		Map3DCourierRide.fade(rider.man.build.node, clampf((ride.t - rider.fresh.roads[0].times[0]) / 0.5, 0.0, 1.0))
+		var march := Map3DAnimator.clip_named(anim, "MARCH")
+		if march != "" and not __moves(piece, anim) and ride.t < rider.fresh.roads[0].times[0] + 0.5:
+			Map3DAnimator.play_at(anim, march, 0.0, 0.0)  # he is seen in the saddle from the first
+		return rider.fresh.stand(ride.t, turn_s, fig.at)
 	var t := ride.t - Map3DClashJolts.checked(rider.jolts, ride.t)
 	rider.track.stand(t - 0.04, turn_s, fig.at)
 	var before := fig.at.yaw
