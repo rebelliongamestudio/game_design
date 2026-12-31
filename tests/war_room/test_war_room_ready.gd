@@ -26,7 +26,7 @@ func _shut() -> WarRoomView:
 
 
 func _open(room: WarRoomView, share: FrameShare, index: int) -> void:
-	room.bind(repo, func() -> GameState: return state, func() -> bool: return true, Callable(), share)
+	room.bind(repo, ReignAnswers.of(repo, state), func() -> bool: return true, Callable(), share)
 	room.set_active(true)
 	room.lay_sheet(index)
 

@@ -52,7 +52,7 @@ func __read_enemy() -> void:
 	enemy_camps.clear()
 	enemy_labels.clear()
 	enemy.mesh = null
-	if host.st.sheet < 0 or host.state() == null:
+	if host.st.sheet < 0 or not host.st.reign.has_reign():
 		return
 	var lines: Array = []
 	var starts: Array = []

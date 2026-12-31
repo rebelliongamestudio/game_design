@@ -28,7 +28,7 @@ func _battle() -> Dictionary:
 	var state := preload("res://tests/fixtures/battle_scenario.gd").contact(repo, 10)
 	var foe := String(state.force.foes.keys()[0])
 	var ctx := Map3DContext.new(repo, {"pack_origin": [0, 0], "m_per_px": 50.0})
-	ctx.game.state_fn = func() -> GameState: return state
+	ctx.game.reign = ReignAnswers.of(ctx.game.repo, state)
 	ctx.cam.view_size = Vector2(2560, 1600)
 	ctx.cam.camera = Camera3D.new()
 	add_child_autofree(ctx.cam.camera)
@@ -111,7 +111,7 @@ func test_a_unit_with_no_man_left_falls() -> void:
 		assert_true(is_instance_valid(man[0]), "the body outlives its piece")
 	for i in men.size():  # one after the other
 		assert_string_contains(String((men[i][1] as AnimationPlayer).current_animation), "DEATH")
-		layer._duels.falls.step(LookTables.number("map3d_fall_apart_s") + 0.001, true, Map3DDuelTune.of(b["repo"]))
+		layer._duels.falls.step(LookTables.number("map3d_fall_apart_s") + 0.001, true, Map3DDuelTune.of())
 
 
 func test_the_commander_leaves_with_his_men() -> void:

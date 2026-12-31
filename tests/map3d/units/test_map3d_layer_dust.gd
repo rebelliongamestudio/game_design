@@ -43,7 +43,7 @@ func before_each() -> void:
 	_share = 0.0
 	_ctx = Map3DContext.new(repo, WORLD)
 	_ctx.cam.view_size = Vector2(800, 450)
-	_ctx.game.state_fn = func() -> GameState: return _s
+	_ctx.game.reign = ReignAnswers.of(_ctx.game.repo, _s)
 	_ctx.game.clock_fn = func() -> int: return _clock
 	_ctx.game.day_fn = func() -> float: return _share
 	_ctx.height_fn = func(_xz: Vector2) -> float: return 50.0

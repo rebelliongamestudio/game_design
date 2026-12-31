@@ -106,7 +106,7 @@ func piece(code: String) -> Node3D:
 
 ## Every piece of the laid sheet, freshly built and standing where we know it
 ## is (no push): a laid sheet, a changed regiment set.
-func rebuild(_state: GameState) -> void:
+func rebuild() -> void:
 	_clear()
 	var entries := _view.st.room.pieces_on(_view.laid_sheet(), _view.drawn())
 	var spot := _spread(entries)
@@ -117,7 +117,7 @@ func rebuild(_state: GameState) -> void:
 
 ## A state change: a moved piece is pushed over war_plot_push_s, a new piece
 ## built and a gone one freed, a changed pose or figure count rebuilt in place.
-func update(_state: GameState) -> void:
+func update() -> void:
 	var keep: Dictionary = {}
 	var entries := _view.st.room.pieces_on(_view.laid_sheet(), _view.drawn())
 	var spot := _spread(entries)

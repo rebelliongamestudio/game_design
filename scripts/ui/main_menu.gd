@@ -29,7 +29,7 @@ var _status_said: Variant = ""
 ## title (null without a built world), the reign it shows, and the words that
 ## fade as the camera sweeps in.
 var _realm: TitleRealm
-var _preview: GameState
+var _preview: ReignAnswers
 var _starting := false
 ## The launch: the scene's Curtain holds the window black while the boot's threaded
 ## loads come in and the overlays are made (`world_ready`), and the living map is made behind it a step a
@@ -88,7 +88,7 @@ func _start() -> void:
 ## takes the live view through `hand_over` as it lays the first screen). False
 ## — nothing done — without a living map (none, or not yet open): the caller
 ## goes on.
-func leave(done: Callable, to: GameState = null) -> bool:
+func leave(done: Callable, to: ReignAnswers = null) -> bool:
 	if _starting:
 		return true
 	if _realm == null or not _realm.is_open() or _realm.view == null or _realm.view.context() == null:
@@ -145,9 +145,8 @@ func _fill_living_title() -> void:
 		(%StartGame as Button).disabled = true
 		return
 	_realm_waiting = TitleRealm.available(session.kernel.data)
-	var land := LandAnswers.new(session.kernel.data, func() -> GameState: return _preview)
-	var crown := land.crown()
-	(%TitleArms as HeraldicShield).set_texture(HouseArms.texture_of_house(session.kernel.data, land, crown))
+	var crown := _preview.land.crown()
+	(%TitleArms as HeraldicShield).set_texture(HouseArms.texture_of_house(session.kernel.data, _preview.land, crown))
 	(%House as Label).text = Words.say(session.kernel.names, "ui.manors.house", {"family": crown})
 	_menu_col = %Nav
 	_status = %Status

@@ -67,7 +67,7 @@ func test_a_column_before_the_gate_needs_no_cart() -> void:
 func _layer(state: GameState) -> Map3DLayerTownCarts:
 	var repo := SuiteData.repo()
 	var ctx := Map3DContext.new(repo, {"m_per_px": 50.0, "pack_origin": [0.0, 0.0], "pack_px": [1500.0, 900.0], "sea_y": 0.0})
-	ctx.game.state_fn = func() -> GameState: return state
+	ctx.game.reign = ReignAnswers.of(ctx.game.repo, state)
 	var layer := Map3DLayerTownCarts.new()
 	add_child_autofree(layer)
 	var units := Map3DLayerUnits.new()

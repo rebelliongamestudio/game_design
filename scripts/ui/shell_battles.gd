@@ -172,7 +172,7 @@ func __end_review() -> void:
 
 
 func show_decision(pending: Dictionary) -> void:
-	if host.state == GameShell.State.MENU or encounter == null or host.session.kernel.state == null:
+	if host.state == GameShell.State.MENU or encounter == null or not host.session.kernel.has_reign():
 		return
 	__put_off = __is_reading()
 	if __put_off:
@@ -473,14 +473,14 @@ func __end_orders() -> void:
 
 func refresh_panel() -> void:
 	view_revision += 1
-	if host.session.kernel.state != null:
+	if host.session.kernel.has_reign():
 		if prisoner_panel != null and prisoner_panel.visible:
 			prisoner_panel.show_view(__battle_view().prisoners)
 		if report_panel != null and report_panel.visible:
 			report_panel.show_view(host.session.kernel.query(&"battle_view"), report_panel.battle_id())
-	if panel != null and panel.visible and host.session.kernel.state != null:
+	if panel != null and panel.visible and host.session.kernel.has_reign():
 		panel.show_view(host.session.kernel.query(&"battle_view"))
-	if __ordering >= 0 and host.session.kernel.state != null:
+	if __ordering >= 0 and host.session.kernel.has_reign():
 		__show_orders()
 
 

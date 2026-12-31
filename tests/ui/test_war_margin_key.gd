@@ -17,7 +17,7 @@ func before_each() -> void:
 	view.set_anchors_preset(Control.PRESET_TOP_LEFT)
 	view.size = Vector2(1000, 600)
 	add_child_autofree(view)
-	view.bind(repo, func() -> GameState: return state, func() -> bool: return true)
+	view.bind(repo, ReignAnswers.of(repo, state), func() -> bool: return true)
 	view.set_active(true)
 	key = WarMarginKey.new()
 	add_child_autofree(key)

@@ -30,7 +30,7 @@ class Rules:
 	var end_over_water_m := 0.0
 	var max_drop_m := INF
 
-	static func of(repo: DataRepository) -> Rules:
+	static func of() -> Rules:
 		var out := Rules.new()
 		out.abut_m = LookTables.number("map3d_bridge_abut_m")
 		out.clear_m = LookTables.number("map3d_bridge_clear_m")

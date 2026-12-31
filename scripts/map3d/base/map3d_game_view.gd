@@ -1,42 +1,44 @@
 class_name Map3DGameView
 extends RefCounted
 ## The game the 3D map draws, for the parts that read it (docs/architecture/MAP3D.md):
-## the live state, the clock's speed, the day's share run and how often the state has changed
+## the reign, the clock's speed, the day's share run and how often the state has changed
 ## (the screen's feed, Map3DFeed), DEV MODE, and what the map may see of the regiments
 ## (the player's own, foes under the fog, the ghosts). The view fills it;
 ## a part that reads it gets this at bind, nothing else of the map's.
 
 var repo: DataRepository
-## The kernel's answers about the units, of the state fed here.
-var units: UnitAnswers
-## ... what a person and a unit are called.
-var names: NameAnswers
-## ... and about its land.
-var land: LandAnswers
-## And about the couriers.
-var rides: CourierAnswers
-## And about what the king knows: the foes in sight, the ghosts, what may be said of a place.
-var sight: SightAnswers
-## And about the supply lines.
-var supply: SupplyAnswers
-## And about the battles.
-var battles: BattleAnswers
-## And about the time of the reign.
-var time: TimeAnswers
+## All that is answered about the reign the map draws (Map3DFeed.reign; a preview's has none in it); about no reign
+## until one is fed.
+var reign: ReignAnswers
+## Its answers about the units, what a person and a unit are called, the land, the couriers, what the king knows (the
+## foes in sight, the ghosts, what may be said of a place), the supply lines, the battles and the time.
+var units: UnitAnswers:
+	get: return reign.units
+var names: NameAnswers:
+	get: return reign.names
+var land: LandAnswers:
+	get: return reign.land
+var rides: CourierAnswers:
+	get: return reign.couriers
+var sight: SightAnswers:
+	get: return reign.sight
+var supply: SupplyAnswers:
+	get: return reign.supply
+var battles: BattleAnswers:
+	get: return reign.battles
+var time: TimeAnswers:
+	get: return reign.time
 ## DEV MODE (the pause menu's switch): every realm's
 ## regiments on the map, not only the player's.
 var dev: bool:
 	get: return DevMode.on
-## -> GameState (Map3DFeed.state_fn; a preview gives a blank state).
-## Unset (the default), the state is null.
-var state_fn: Callable = Callable()
 ## -> int, the clock's speed. Unset: 0 (paused).
 var clock_fn: Callable = Callable()
 ## -> float, the share of the day already run (PlayClock.banked: past 1, or under 0, as a
 ## day settles late or early). Unset: 0.
 var day_fn: Callable = Callable()
 ## -> int, how often the state has changed (Map3DView.moves): it stands while this does.
-## Unset (a state with no kernel: tests, the title): per_revision works its answer out every call.
+## Unset (a reign with no kernel: tests, the title): per_revision works its answer out every call.
 var revision_fn: Callable = Callable()
 ## -> bool, whether the kernel is part-way through a day (PlayClock.settling). Unset: no.
 ## The day goes on on the map meanwhile: a part walks what it already knows of the day
@@ -49,25 +51,18 @@ var motion := Map3DMotion.new()
 ## unit -> the tactic the player is weighing for it (Map3DView.weigh_tactics): its men stand in it on
 ## the map, though nothing is chosen yet.
 var weighed: Dictionary = {}
-var _revised: Array = []  ## the [state, revision] _per_revision holds answers for
+var _revised: Array = []  ## the [reign, revision] _per_revision holds answers for
 var _per_revision: Dictionary = {}
 
 
 func _init(p_repo: DataRepository) -> void:
 	repo = p_repo
-	sight = SightAnswers.new(repo, state, revision)
-	units = UnitAnswers.new(repo, state, revision, sight)
-	names = NameAnswers.new(repo, state)
-	land = LandAnswers.new(repo, state)
-	rides = CourierAnswers.new(repo, state, revision)
-	supply = SupplyAnswers.new(repo, state, revision)
-	battles = BattleAnswers.new(repo, state, revision)
-	time = TimeAnswers.new(repo, state)
+	reign = ReignAnswers.of(repo, null)
 
 
 ## How often the state has changed, -1 when nobody says.
 func revision() -> int: return int(revision_fn.call()) if revision_fn.is_valid() else -1
-func state() -> GameState: return state_fn.call() if state_fn.is_valid() else null
+func has_reign() -> bool: return reign.has_reign()
 ## The speed the map is drawn at: the clock's, or while the map is still the one it was last drawn
 ## moving at, so that a man stopped in his stride keeps it.
 func clock_speed() -> int: return motion.speed if motion.still else running_speed()
@@ -92,7 +87,7 @@ func per_revision(name: StringName, make: Callable) -> Variant:
 	var rev := revision()
 	if rev < 0:
 		return make.call()
-	var now := [state(), rev]
+	var now := [time.reign(), rev]
 	if now != _revised:
 		_revised = now
 		_per_revision.clear()

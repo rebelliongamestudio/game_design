@@ -239,11 +239,11 @@ func __top_bar_height() -> float:
 ## OPEN board takes the letter in too and sees it — unless the board itself
 ## asked, having just redrawn.
 func refresh_missive_badge(and_board := true) -> void:
-	if host.session.kernel.state != null and missive_board_shown():
+	if host.session.kernel.has_reign() and missive_board_shown():
 		host.session.send(&"mark_missives_seen")   # its signal comes back here once, then finds nothing new
-	if host.bottom_bar() != null and host.session.kernel.state != null:
+	if host.bottom_bar() != null and host.session.kernel.has_reign():
 		host.bottom_bar().set_badge("MISSIVE", host.session.kernel.letters.unseen())
-	if and_board and host.missive_screen() != null and host.missive_screen().visible and host.session.kernel.state != null:
+	if and_board and host.missive_screen() != null and host.missive_screen().visible and host.session.kernel.has_reign():
 		host.missive_screen().refresh()
 	if and_board and host.war_room_is_open():
 		host.war_room_screen().refresh_board()
@@ -339,8 +339,7 @@ func __toggle_page(page: MapPage) -> void:
 
 ## The LEARNING tab's badge: how many choices wait for the king (LearningAnswers.waiting).
 func refresh_learning_badge() -> void:
-	var state := host.session.kernel.state
-	if state == null or host.bottom_bar() == null:
+	if not host.session.kernel.has_reign() or host.bottom_bar() == null:
 		return
 	var waiting := host.session.kernel.learning.waiting()
 	if waiting != host.bottom_bar().badge("LEARNING"):

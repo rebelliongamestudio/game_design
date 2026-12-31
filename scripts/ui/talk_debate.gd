@@ -23,7 +23,7 @@ func _init(stage: ConversationScene) -> void:
 
 ## A talk begins.
 func begin() -> void:
-	var debate := __stage.session.kernel.court.debate() if __stage.session.kernel.state != null else null
+	var debate := __stage.session.kernel.court.debate() if __stage.session.kernel.has_reign() else null
 	__known = debate.since_day if debate != null else -1
 	__worded_day = -1
 	__lines = null
@@ -34,7 +34,7 @@ func begin() -> void:
 ## council's next matter; none when there is no new one.
 func newly_opened() -> Array[ConversationBeats.Beat]:
 	var kernel := __stage.session.kernel
-	var debate := kernel.court.debate() if kernel.state != null else null
+	var debate := kernel.court.debate() if kernel.has_reign() else null
 	if debate == null or debate.since_day == __known:
 		return []
 	__known = debate.since_day

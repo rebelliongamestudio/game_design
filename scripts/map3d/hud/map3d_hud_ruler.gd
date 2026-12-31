@@ -27,9 +27,8 @@ func _process(_delta: float) -> void:
 ## per frame — the route depends only on where the column stands, and the
 ## weather only on the day.
 func _courier_eta(code: String) -> int:
-	var st := src.game.state()
 	var reg := src.game.units.row(code)
-	if st == null or reg == null or not CourierSystem.carries_orders(reg):
+	if not src.game.has_reign() or reg == null or not CourierSystem.carries_orders(reg):
 		return 0
 	var key := [src.game.time.reign(), src.game.time.today(), code, src.game.units.position_of(reg.regiment_code), src.game.land.border_key()]
 	if key != _eta_key:
@@ -95,9 +94,8 @@ func _draw_aim() -> void:
 	# ONE arrival day: the confirm's own while it stands; till then the courier's ride, then the march
 	# over the ground and the weather it will meet
 	var days := src.aim.days
-	var st := src.game.state()
 	var pacer := src.aim.pacer if src.aim.pacer != "" else code
-	if days == 0 and st != null and src.game.units.day_march_m(pacer) > 0:
+	if days == 0 and src.game.has_reign() and src.game.units.day_march_m(pacer) > 0:
 		var ride := _courier_eta(pacer)
 		days = src.game.units.march_days(pacer,
 			src.game.units.position_of(pacer), to_px, src.game.time.today() + ride, Array(wps))

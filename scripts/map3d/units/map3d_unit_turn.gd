@@ -38,7 +38,7 @@ static func follow(piece: Map3DPiece, track: Map3DTrack, at: Vector2, day: Map3D
 
 ## One frame of a piece's turn from `yaw` to `want`: walking (or settling) it wheels at `rate` rad/s
 ## and any standing step is ended; standing it steps round (`pivot`).
-static func turn(repo: DataRepository, piece: Map3DPiece, yaw: float, want: float, delta: float, rate: float,
+static func turn(piece: Map3DPiece, yaw: float, want: float, delta: float, rate: float,
 		walks: bool) -> float:
 	if walks or piece.clip.settling:
 		stop(piece)

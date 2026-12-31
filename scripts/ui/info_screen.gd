@@ -59,7 +59,7 @@ func show_tab(tab: String) -> void:
 	show()
 
 func _render() -> void:
-	if session.kernel.state == null:
+	if not session.kernel.has_reign():
 		return
 	_title.text = Words.say(session.kernel.names, "ui.scene.hud.bottom_bar.bar.row." + _current_tab.to_lower() + ".text")
 	_grid.visible = _current_tab != "CHRONICLE"

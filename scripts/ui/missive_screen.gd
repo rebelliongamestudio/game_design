@@ -83,7 +83,7 @@ func _ready() -> void:
 			__page = null)   # opened again, the letter tells what is so then
 	# the bond's page tells the realm as it stands (MissiveBoard.Page)
 	session.on(&"revision", func() -> void:
-		if not visible or session.kernel.state == null:
+		if not visible or not session.kernel.has_reign():
 			return
 		var m := session.kernel.letters.letter(_selected)
 		if m != null and m.bond != null:
@@ -184,7 +184,7 @@ func _notification(what: int) -> void:
 
 ## The notes and the letter on the desk in the current language.
 func reword() -> void:
-	if visible and session.kernel.state != null:
+	if visible and session.kernel.has_reign():
 		refresh()
 
 
@@ -342,7 +342,7 @@ const READ_USEC := 2000
 
 ## A little more of the letter on the desk; laid out once it is whole.
 func __read_step() -> bool:
-	if __page == null or session.kernel.state == null:
+	if __page == null or not session.kernel.has_reign():
 		return true
 	var until := Time.get_ticks_usec() + READ_USEC
 	while not session.kernel.letters.read_on(__page):

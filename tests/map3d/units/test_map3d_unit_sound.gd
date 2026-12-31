@@ -201,7 +201,7 @@ func test_an_impact_plays_its_kind() -> void:
 	root.add_child(cam)
 	var blows := _blows(root, "HIT", 1, 2000.0) + _blows(root, "BLOCK", 1, 500.0)
 	var sound := Map3DUnitSound.new()
-	sound.play_impacts(repo, cam, blows)
+	sound.play_impacts(cam, blows)
 	var hit: AudioStreamPlayer3D = blows[0].struck.child.build.node.get_node("ImpactSound")
 	assert_not_null(Map3DUnitSound.impact_sound_of("HIT"), "the table has a HIT")
 	assert_eq(hit.stream, Map3DUnitSound.impact_sound_of("HIT"), "on the struck figure's node")
@@ -225,8 +225,8 @@ func test_impacts_are_capped() -> void:
 	assert_not_null(Map3DUnitSound.impact(cam, node, stream, 5), "the 6th voice plays")
 	assert_null(Map3DUnitSound.impact(cam, node, stream, 6), "the 7th live is refused")
 	var sound := Map3DUnitSound.new()
-	sound.play_impacts(repo, cam, _blows(root, "HIT", 4, 500.0))
-	sound.play_impacts(repo, cam, _blows(root, "BLOCK", 4, 500.0))  # the first four still sound
+	sound.play_impacts(cam, _blows(root, "HIT", 4, 500.0))
+	sound.play_impacts(cam, _blows(root, "BLOCK", 4, 500.0))  # the first four still sound
 	assert_eq(root.find_children("ImpactSound", "AudioStreamPlayer3D", true, false).size(), 6 + 1)
 
 
@@ -244,8 +244,8 @@ func test_a_swing_whooshes_on_its_striker_under_its_own_cap() -> void:
 	for b in _blows(root, "SWING", 3, 2000.0):
 		sound.swings.append(Map3DDuelBout.Blow.new("SWING", b.struck))
 	var swings := sound.swings.duplicate()
-	sound.play_impacts(repo, cam, _blows(root, "HIT", 6, 500.0))  # the blows' cap is full
-	sound.play_swings(repo, cam)
+	sound.play_impacts(cam, _blows(root, "HIT", 6, 500.0))  # the blows' cap is full
+	sound.play_swings(cam)
 	assert_eq(sound.swings, [], "drained")
 	var first: AudioStreamPlayer3D = (swings[0] as Map3DDuelBout.Blow).striker.child.build.node.get_node("SwingSound")
 	assert_not_null(Map3DUnitSound.impact_sound_of("SWING"), "the table has a SWING")
@@ -295,7 +295,7 @@ func test_far_impacts_are_silent() -> void:
 	var cam := Camera3D.new()
 	root.add_child(cam)
 	var sound := Map3DUnitSound.new()
-	sound.play_impacts(repo, cam, _blows(root, "HIT", 1, 11001.0))  # past map3d_unit_sound_far_m
+	sound.play_impacts(cam, _blows(root, "HIT", 1, 11001.0))  # past map3d_unit_sound_far_m
 	assert_eq(root.find_children("ImpactSound", "AudioStreamPlayer3D", true, false).size(), 0)
 
 

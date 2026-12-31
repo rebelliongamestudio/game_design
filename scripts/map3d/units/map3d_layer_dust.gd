@@ -153,8 +153,7 @@ func writes() -> int: return _writes
 func step() -> void:
 	if ctx == null or _units == null or _mat == null:
 		return
-	var st := game.state()
-	if not dust_on or not visible or st == null or not _units.shown:
+	if not dust_on or not visible or not game.has_reign() or not _units.shown:
 		clear()
 		return
 	var now := float(game.time.today()) + game.day_share()

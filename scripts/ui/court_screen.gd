@@ -315,7 +315,7 @@ func _notification(what: int) -> void:
 
 ## The suggestions in the current language; the log keeps the words it was written in.
 func reword() -> void:
-	if session.kernel.state == null:
+	if not session.kernel.has_reign():
 		return
 	for i in _suggestion_buttons.size():
 		if is_instance_valid(_suggestion_buttons[i]):

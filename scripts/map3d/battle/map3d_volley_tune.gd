@@ -1,6 +1,6 @@
 class_name Map3DVolleyTune
 extends RefCounted
-## The balance of the arrow rain (balance.csv `map3d_volley_*`), read once for a repo. Lengths ending
+## The balance of the arrow rain (balance.csv `map3d_volley_*`), read once. Lengths ending
 ## in `_h` are in heights of the figure they belong to; seconds are real seconds.
 
 
@@ -51,9 +51,9 @@ var arrows_max := 0  ## how many are drawn at once
 var fade_s := 0.0
 
 
-static func of(repo: DataRepository) -> Map3DVolleyTune:
+static func of() -> Map3DVolleyTune:
 	var out := Map3DVolleyTune.new()
-	out.clips = Map3DClipTune.of(repo)
+	out.clips = Map3DClipTune.of()
 	out.flight.speed_m = LookTables.number("map3d_volley_speed_m")
 	out.flight.min_s = LookTables.number("map3d_volley_min_s")
 	out.flight.max_s = LookTables.number("map3d_volley_max_s")

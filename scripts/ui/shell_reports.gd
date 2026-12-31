@@ -125,7 +125,7 @@ func on_new_missives(ids: Array, in_talk := false) -> void:
 ## once the state itself is gone (a reset always clears pending too,
 ## but this guard holds even if a caller somehow doesn't).
 func __next() -> void:
-	if host.session.kernel.state == null:
+	if not host.session.kernel.has_reign():
 		return
 	while not pending.is_empty():
 		var m := host.session.kernel.letters.letter(int(pending.pop_front()))
@@ -158,7 +158,7 @@ func on_sealed(from: Rect2) -> void:
 ## A restart, a load or a fresh campaign discards any spy report waiting or
 ## open: its id may no longer exist in the
 ## new state, or a fresh state's own id could coincidentally collide with a
-## stale pending one. Called from every handler that replaces host.session.kernel.state.
+## stale pending one. Called from every handler that replaces the reign.
 func reset() -> void:
 	pending = []
 	forget_new()

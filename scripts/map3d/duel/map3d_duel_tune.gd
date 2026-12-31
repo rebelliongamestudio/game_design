@@ -1,7 +1,7 @@
 class_name Map3DDuelTune
 extends RefCounted
 ## The balance of the battles' duels and falls (balance.csv `map3d_duel_*`, `map3d_melee_*`,
-## `map3d_fall_*`), read once for a repo. Seconds are real seconds, not game time.
+## `map3d_fall_*`), read once. Seconds are real seconds, not game time.
 
 
 ## How the fallen lie.
@@ -32,9 +32,9 @@ var impact_off_m := 0.0  ## how far before the centre of a man who is hit at lea
 var parry_off_m := 0.0  ## and of one who parries: where his shield is
 
 
-static func of(repo: DataRepository) -> Map3DDuelTune:
+static func of() -> Map3DDuelTune:
 	var out := Map3DDuelTune.new()
-	out.clips = Map3DClipTune.of(repo)
+	out.clips = Map3DClipTune.of()
 	out.fall.hold_s = LookTables.number("map3d_fall_hold_s")
 	out.fall.fade_s = LookTables.number("map3d_fall_fade_s")
 	out.trample_size = LookTables.number("map3d_throw_dust_size")

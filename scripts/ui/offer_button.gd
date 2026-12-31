@@ -45,7 +45,7 @@ func __price_step() -> bool:
 
 
 func __read_price() -> void:
-	if __priced or disabled or session.kernel.state == null:
+	if __priced or disabled or not session.kernel.has_reign():
 		return
 	__priced = true
 	__price = CourtWords.paid(session.kernel.query(&"order_cost", [offer["request"]]))
@@ -66,7 +66,7 @@ func tell() -> void:
 
 
 func _get_tooltip(_at_position: Vector2) -> String:
-	if session.kernel.state == null:
+	if not session.kernel.has_reign():
 		return ""
 	__read_price()
 	return "\n".join(Words.each(session.kernel.names, [offer["tradeoff"]] + __price))

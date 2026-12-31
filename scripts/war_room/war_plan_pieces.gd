@@ -12,15 +12,15 @@ var _plan_sig: Dictionary = {}   # id -> [arm, side]
 
 
 ## Every supposed piece on the laid sheet, built anew.
-func rebuild(state: GameState) -> void:
+func rebuild() -> void:
 	_clear()
 	_plan_sig.clear()
-	update(state)
+	update()
 
 
 ## The plans changed: a new piece built, a gone one freed, a changed arm or
 ## side rebuilt, every one stood at its place, faced and tagged.
-func update(_state: GameState) -> void:
+func update() -> void:
 	var keep: Dictionary = {}
 	var here := _view.st.plans.paper().pieces_in(_repo, _view.sheet_rect())
 	for id: String in here:

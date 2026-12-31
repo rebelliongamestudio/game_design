@@ -11,7 +11,7 @@ var rest_min_s := 0.0  ## the shortest guard between two clips of a chain
 var rest_max_s := 0.0  ## the longest
 
 
-static func of(repo: DataRepository) -> Map3DClipTune:
+static func of() -> Map3DClipTune:
 	var out := Map3DClipTune.new()
 	out.rows = Map3DTables.all().animation
 	out.rest_min_s = LookTables.number("map3d_unit_chain_rest_min_s")

@@ -116,7 +116,6 @@ func __fold(on: bool) -> void:
 ## The waiting choice (BattleAnswers.decision for kind "parley").
 func show_parley(view: DecisionView.Called) -> void:
 	__fold(false)
-	var s := session.kernel.state
 	_asked = view
 	_result = null
 	_talk = null
@@ -326,7 +325,6 @@ func __answer_button(choice: String) -> Button:
 ## The answer's result: the battle view's duel (BattlePresentation.duel_view), null when none stood.
 func show_result(duel: BattleView.Duel) -> void:
 	__fold(false)
-	var s := session.kernel.state
 	_result = duel
 	if duel == null:
 		duel = BattleView.Duel.new()

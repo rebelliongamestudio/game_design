@@ -31,7 +31,7 @@ func test_the_no_orders_run_sees_the_invasion() -> void:
 	var engine := TickEngine.new(repo)
 	var s := Play.opened(repo, engine)
 	var ctx := Map3DContext.new(repo, {})
-	ctx.game.state_fn = func() -> GameState: return s
+	ctx.game.reign = ReignAnswers.of(ctx.repo, s)
 	var first := Play.first_appear(repo)
 	var rumour_day := first - int(repo.bal("raid_rumour_lead_days"))
 	var host := _rumour_host()

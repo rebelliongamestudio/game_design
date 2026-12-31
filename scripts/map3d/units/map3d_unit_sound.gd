@@ -164,7 +164,7 @@ static func impact(camera: Camera3D, at_node: Node3D, stream: AudioStream, live:
 ## Each frame: the duels' contacts (Map3DDuelDriver.take_impacts) sounded, each
 ## while fewer than map3d_impact_voices are still ringing (the cap stops a din); a man ridden down
 ## (TRAMPLE) and the first of them (SHOCK) under caps and levels of their own.
-func play_impacts(repo: DataRepository, camera: Camera3D, contacts: Array[Map3DDuelBout.Blow]) -> void:
+func play_impacts(camera: Camera3D, contacts: Array[Map3DDuelBout.Blow]) -> void:
 	_shocks = _ring(camera, contacts.filter(func(b: Map3DDuelBout.Blow) -> bool: return b.kind == "SHOCK"), _shocks, "map3d_shock", "ShockSound")
 	var ridden := func(blow: Map3DDuelBout.Blow) -> bool: return blow.kind == "TRAMPLE"
 	_tramples = _ring(camera, contacts.filter(ridden), _tramples, "map3d_trample", "TrampleSound")
@@ -173,7 +173,7 @@ func play_impacts(repo: DataRepository, camera: Camera3D, contacts: Array[Map3DD
 
 ## Each frame: the strikes about to land (`swings`, drained) whoosh from their
 ## striker, under their own cap and level (map3d_swing_voices / _db).
-func play_swings(repo: DataRepository, camera: Camera3D) -> void:
+func play_swings(camera: Camera3D) -> void:
 	_swings = _ring(camera, swings, _swings, "map3d_swing", "SwingSound")
 	swings.clear()
 

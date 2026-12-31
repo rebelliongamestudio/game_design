@@ -146,7 +146,7 @@ func add_item(said: Dictionary) -> void:
 	if Msg.is_ok(said):
 		return
 	var entry := {"said": __named(said), "on": Msg.ok()}
-	if session.kernel.state != null:
+	if session.kernel.has_reign():
 		entry["on"] = Calendar.date_of_day(NewsDate.day(session.kernel.time.today(), session.news_day))
 	__word_entry(entry)
 	_items.push_front(entry)

@@ -283,7 +283,7 @@ func _supply_rings() -> Array:
 ## (WarOrderArrows.group). None while the table rolls, or with no reign behind the room (it
 ## closes after a restart has cleared it).
 func orders() -> Array[WarOrderArrows.Arrow]:
-	if _view.rolling() or _view.state() == null:
+	if _view.rolling() or not _view.st.reign.has_reign():
 		return []
 	var marches: Array[WarOrderArrows.March] = []
 	var rect := _view.sheet_rect()

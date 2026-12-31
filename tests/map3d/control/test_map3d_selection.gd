@@ -6,7 +6,7 @@ func test_shift_toggle_keeps_unit_ids_and_one_order_request() -> void:
 	var repo := SuiteData.repo()
 	var st := SuiteData.campaign(repo, 7)
 	var ctx := Map3DContext.new(repo, {})
-	ctx.game.state_fn = func() -> GameState: return st
+	ctx.game.reign = ReignAnswers.of(ctx.game.repo, st)
 	var selection := Map3DSelection.new()
 	selection.bind(ctx, ctx.cam, ctx.game, null, null, Map3DAim.new(), null, null, null)
 	var code := String(Units.regiments_of(repo, repo.resolve_realm("player_realm"), st)[0]["regiment_code"])

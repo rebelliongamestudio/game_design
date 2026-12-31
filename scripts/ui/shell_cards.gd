@@ -17,7 +17,7 @@ func _init(shell: GameShell) -> void:
 ## The card that is due, over the court.
 func show_due() -> void:
 	var kernel := host.session.kernel
-	if host.state != GameShell.State.COURT or kernel.state == null:
+	if host.state != GameShell.State.COURT or not kernel.has_reign():
 		return
 	var due := kernel.court.title_card_due()
 	if due == null:

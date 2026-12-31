@@ -1,5 +1,5 @@
 class_name Kernel
-extends RefCounted
+extends ReignAnswers
 ## The kernel: the one object that holds a running
 ## campaign — `data`, `state`, the `TickEngine` — and the only code that
 ## changes it. docs/architecture/KERNEL_INTERFACE.md is its interface.
@@ -10,7 +10,7 @@ extends RefCounted
 ## same id, and so does every event the step raised (id 0). `drain_outbox()`
 ## hands the outbound queue over and empties it.
 ##
-## Reads are synchronous. `state` and `data` are read directly; a computed
+## Reads are synchronous: `data` is read directly, the reign is asked about (ReignAnswers), and a computed
 ## read goes through `query(kind, args)`. Nothing outside this folder writes
 ## what the kernel holds, by any route (the write seal, below, checks it).
 ##
@@ -26,61 +26,18 @@ enum Result { OK = 0, NO_SAVE = -1, MAP_MISSING = -2, PERSONNEL = -3,
 
 ## The static design data (the tables under data/ and the map pack).
 var data: DataRepository
-## The running campaign's state; null before a campaign and after a restart.
+## The running campaign's state; null before a campaign and after a restart. No view reads it.
 var state: GameState
 ## The day and month machinery of the running campaign; null with no state.
 var engine: TickEngine
-## What the views ask about the units.
-var units: UnitAnswers
-## What the player's words ask: what a person and a unit are called.
-var names: NameAnswers
-## ... about the land, its month and its realm, its laws, what it learns, and the crown's sieges.
-var land: LandAnswers
-var realm: RealmAnswers
-var laws: LawAnswers
-var learning: LearningAnswers
-var sieges: SiegeAnswers
-## What the views ask about the markets of the provinces.
-var market: MarketAnswers
-## What the views ask about the people at court, who is where and who hears.
-var people: PeopleAnswers
-## What the views ask about the couriers and the decrees they carry.
-var couriers: CourierAnswers
-## What the views ask about what the king knows.
-var sight: SightAnswers
-## What the views ask about the supply lines.
-var supply: SupplyAnswers
-## What the views ask about the battles.
-var battles: BattleAnswers
-## What the views ask about the letters.
-var letters: LetterAnswers
-## What the views ask about the council and the story before the crown.
-var court: CourtAnswers
-## What the views ask about orders before they are given, the WAR ROOM's drafts among them.
-var orders: OrderAnswers
-## The WAR ROOM's plans.
-var plans: PlanAnswers
-## What the views ask about raising units.
-var muster: MusterAnswers
-## What the WAR ROOM's table asks: its pieces, pennants and hints.
-var war_room: WarRoomAnswers
-## The cards of the LEFT column.
-var cards: CardAnswers
-## What the views ask about the time of the reign.
-var time: TimeAnswers
-## What the views ask about the month under way.
-var month: MonthAnswers
-## What the LEDGER asks.
-var ledger: LedgerAnswers
-## The numbers DEV MODE may set.
-var dev: DevAnswers
 ## The month's report, from the last month that closed.
 var current_report: TickReport
 ## Makes a new campaign from (data, seed): CampaignFactory.new_campaign unless
 ## the test suite hands its cached copier here (tests/session_test.gd).
 var campaign_maker: Callable = CampaignFactory.new_campaign
-## The campaign preview_campaign made, until a reign begins.
+## The campaign preview_campaign made, until a reign begins, and what it answers.
 var __preview: GameState
+var __previewed: ReignAnswers
 var __preview_seed := 0
 
 ## The kernel's own reason behind the last non-OK Result ("" after an OK): a
@@ -138,32 +95,9 @@ var __seal_in_full := false
 
 
 func _init(repo: DataRepository) -> void:
+	super(repo, __state_now, __revision_now)
 	NewsRegister.open()
 	data = repo
-	sight = SightAnswers.new(data, __state_now, __revision_now)
-	units = UnitAnswers.new(data, __state_now, __revision_now, sight)
-	names = NameAnswers.new(data, __state_now)
-	land = LandAnswers.new(data, __state_now)
-	market = MarketAnswers.new(data, __state_now)
-	realm = RealmAnswers.new(data, __state_now)
-	laws = LawAnswers.new(data, __state_now)
-	learning = LearningAnswers.new(data, __state_now)
-	sieges = SiegeAnswers.new(data, __state_now)
-	people = PeopleAnswers.new(data, __state_now)
-	couriers = CourierAnswers.new(data, __state_now, __revision_now)
-	supply = SupplyAnswers.new(data, __state_now, __revision_now)
-	battles = BattleAnswers.new(data, __state_now, __revision_now)
-	letters = LetterAnswers.new(data, __state_now)
-	court = CourtAnswers.new(data, __state_now)
-	orders = OrderAnswers.new(data, __state_now)
-	plans = PlanAnswers.new(data, __state_now)
-	muster = MusterAnswers.new(data, __state_now)
-	war_room = WarRoomAnswers.new(data, __state_now)
-	cards = CardAnswers.new(data, __state_now)
-	time = TimeAnswers.new(data, __state_now)
-	dev = DevAnswers.new(data, __state_now)
-	month = MonthAnswers.new(data, __state_now)
-	ledger = LedgerAnswers.new(data, __state_now)
 	__commands = {
 		&"start_campaign": __start_campaign, &"load_campaign": __load_campaign,
 		&"save_campaign": __save_campaign, &"restart": __restart,
@@ -396,18 +330,23 @@ func __check_seal() -> void:
 
 # --- Campaign -------------------------------------------------------------------
 
-## The campaign `start_campaign(seed_value)` would begin, to be looked at and never
-## written (the title shows it): made once, and the start then takes this very state.
-## Null when it cannot be made (CampaignFactory.last_error).
-func preview_campaign(seed_value: int) -> GameState:
+## What the campaign `start_campaign(seed_value)` would begin answers, for the title to show: made once, and the
+## start then takes this very campaign. Null when it cannot be made (CampaignFactory.last_error).
+func preview_campaign(seed_value: int) -> ReignAnswers:
+	return __previewed if __campaign_of(seed_value) != null else null
+
+
+func __campaign_of(seed_value: int) -> GameState:
 	if __preview == null or __preview_seed != seed_value or __preview.map_id != data.map_id:
 		__preview = campaign_maker.call(data, seed_value)
 		__preview_seed = seed_value
+		__previewed = ReignAnswers.of(data, __preview)
 	return __preview
+
 
 ## A new reign from `seed_value`. OK, or CAMPAIGN_INVALID with last_error_detail.
 func __start_campaign(seed_value: int = 42) -> Result:
-	var candidate := preview_campaign(seed_value)
+	var candidate := __campaign_of(seed_value)
 	if candidate == null:
 		__last_error_detail = CampaignFactory.last_error
 		return Result.CAMPAIGN_INVALID
@@ -427,6 +366,7 @@ func __begin_reign(reign: GameState, how: String) -> void:
 	if reign != null:   # a preview is of the reign to come; the title may have made it before a restart ran
 		reign.land.lay(LandMap.of(data))   # one built elsewhere, or under another repository
 		__preview = null
+		__previewed = null
 	engine = TickEngine.new(data) if reign != null else null
 	current_report = reign.month_report if reign != null else null
 	__day_running = false

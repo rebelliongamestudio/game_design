@@ -870,7 +870,7 @@ func _ready() -> void:
 			return
 		_frozen_loaded_hash = SaveLoad.state_hash(session.kernel.state)
 		var source_ctx := Map3DContext.new(session.kernel.data, {})
-		source_ctx.game.state_fn = func() -> GameState: return session.kernel.state
+		source_ctx.game.reign = session.kernel
 		var source_check := battle_capture_source(source_ctx)
 		if source_check.has("error"):
 			_frozen_fail(String(source_check["error"]))

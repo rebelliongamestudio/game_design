@@ -90,7 +90,7 @@ func reword() -> void:
 	refresh()
 
 func refresh() -> void:
-	if session.kernel.state == null:
+	if not session.kernel.has_reign():
 		return
 	# the day of the season on the brass, the season and year on the wood: the date as every letter writes it;
 	# the hint has it whole, and the day the month closes
@@ -148,7 +148,7 @@ var __monthly_later := FrameWork.new(FrameWork.For.DAY, __monthly_step)
 
 ## A province a step, then the realm from all of them, then the month ahead, then the figures.
 func __monthly_step() -> bool:
-	if not is_inside_tree() or session.kernel.state == null:
+	if not is_inside_tree() or not session.kernel.has_reign():
 		return true
 	if not session.kernel.realm.reckon_a_part():
 		return false

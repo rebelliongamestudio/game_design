@@ -81,7 +81,7 @@ func cell() -> Vector2:
 ## hostile, then last known, each later one takes the nearest clear place within
 ## map3d_unit_stack_nudge_px, on land where `on_land` finds any. All of them step
 ## off `taken`, the boxes of what the player asked to read there (MANORS' badges).
-func layout(repo: DataRepository, stacks: Array[Map3DSymbolStack], on_land := Callable(),
+func layout(stacks: Array[Map3DSymbolStack], on_land := Callable(),
 		taken: Array = []) -> Array[Map3DSymbolMarker]:
 	var rank := {"own": 0, "hostile": 1, "ghost": 2}
 	var order := stacks.duplicate()
