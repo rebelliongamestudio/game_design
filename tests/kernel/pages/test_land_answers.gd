@@ -90,8 +90,7 @@ func test_a_renamed_crown_is_known_to_the_pack_by_its_old_name() -> void:
 	assert_eq(k.land.pack_name_of(old), old)
 	__edit(func(s: GameState) -> void:
 		s.house_was = old
-		s.family_name = "Aurel"
-		(s.characters["you"] as Character).family_name = "Aurel")
+		s.family_name = "Aurel")
 	assert_eq(k.land.crown(), "Aurel")
 	assert_eq(k.land.pack_name_of("Aurel"), old)
 	assert_eq(k.land.pack_name_of("Nobody"), "Nobody")
@@ -166,7 +165,7 @@ func test_what_a_map_of_the_land_shows() -> void:
 		var wall := TownWall.new(town, 1, 100)
 		wall.built = wall.days
 		s.land.begin_wall(wall)
-		s.forage_stripped[province] = 1000000)
+		s.land.strip_to(province, 1000))
 	assert_eq(k.land.new_walls(), TownWalls.standing(k.state))
 	assert_eq(k.land.has_walls(town), TownWalls.has_walls(k.data, k.state, town))
 	assert_eq(k.land.stripped_bare(), [province] as Array[String])

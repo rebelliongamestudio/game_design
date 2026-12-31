@@ -62,7 +62,7 @@ func __fight(code: String, won := true, day := came + 10, at_town := "", dead :=
 		if (row.side == "def") != won:
 			row.exit_supplies = 0
 		record.participants.append(row)
-	s.battle_records.append(record)
+	s.battle.add_record(record)
 	return record
 
 
@@ -113,7 +113,7 @@ func test_a_wall_counts_where_a_host_came_to_it() -> void:
 	__wall(came - 5)
 	assert_eq(__named(), "", "nobody came to it")
 	__fight(codes[0], true, came + 10, town)
-	assert_eq(__named(), WarPreparation.WALL)
+	assert_eq(__named(), WarPreparation._WALL)
 	assert_eq(WarPreparation.of(repo, s).params, {"town": town})
 	s.land.wall_to_write(town).built = came + 11
 	assert_eq(__named(), "", "it stood only after they had been there")
@@ -127,9 +127,9 @@ func test_a_wall_besieged_and_never_stormed_is_known_by_the_siege_or_its_letter(
 	siege.town = town
 	siege.hosts = [main]
 	siege.opened_day = came + 9
-	s.sieges["s0"] = siege
-	assert_eq(__named(), WarPreparation.WALL, "they sit there still")
-	s.sieges.clear()
+	s.siege.put("s0", siege)
+	assert_eq(__named(), WarPreparation._WALL, "they sit there still")
+	s.siege.sieges.clear()
 	assert_eq(__named(), "")
 	for told: Array in [[came - 20, ""], [came + 20, main]]:
 		__at_day(told[0])
@@ -137,7 +137,7 @@ func test_a_wall_besieged_and_never_stormed_is_known_by_the_siege_or_its_letter(
 			"day": s.absolute_day(), "why": "hungry"}]))
 		MissiveLog.add(repo, s, letter)
 		__at_day(came + 40)
-		assert_eq(__named(), WarPreparation.WALL if told[1] != "" else "", "a siege on day %d" % told[0])
+		assert_eq(__named(), WarPreparation._WALL if told[1] != "" else "", "a siege on day %d" % told[0])
 
 
 func test_a_letter_of_another_town_or_of_the_crowns_own_siege_is_none() -> void:
@@ -152,11 +152,11 @@ func test_a_letter_of_another_town_or_of_the_crowns_own_siege_is_none() -> void:
 func test_a_wall_that_did_not_save_its_town_is_not_named() -> void:
 	__wall(came - 5)
 	__fight(codes[0], false, came + 10, town)
-	s.town_losses.append(TownTake.Loss.lost(town, main, came + 11))
+	s.siege.add_loss(TownTake.Loss.lost(town, main, came + 11))
 	assert_eq(__named(), "")
 	__raise(codes[1])
 	__fight(codes[1])
-	assert_eq(__named(), WarPreparation.REGIMENT, "what told is")
+	assert_eq(__named(), WarPreparation._REGIMENT, "what told is")
 
 
 func test_a_raised_regiment_counts_where_it_held_a_field() -> void:
@@ -164,7 +164,7 @@ func test_a_raised_regiment_counts_where_it_held_a_field() -> void:
 	var record := __fight(codes[0])
 	assert_eq(__named(), "", "a levy that never mustered")
 	__raise(codes[0])
-	assert_eq(__named(), WarPreparation.REGIMENT)
+	assert_eq(__named(), WarPreparation._REGIMENT)
 	assert_eq(WarPreparation.of(repo, s).params, {"regiment": codes[0], "place": "the ford"})
 	record.participants[1].exit_supplies = 0
 	assert_eq(__named(), "", "it left the field to others")
@@ -200,11 +200,11 @@ func test_a_battle_of_another_war_is_not_this_ones() -> void:
 
 func test_a_hired_company_counts_where_it_held_a_field() -> void:
 	var company: String = repo.companies.keys()[0]
-	s.army.hire(company, CompanyService.of(came - 40, 8))
+	s.army.hire(company, CompanyService._of(came - 40, 8))
 	__fight(Companies.unit_of(s, company), false)
 	assert_eq(__named(), "")
 	__fight(Companies.unit_of(s, company))
-	assert_eq(__named(), WarPreparation.COMPANY)
+	assert_eq(__named(), WarPreparation._COMPANY)
 	assert_eq(WarPreparation.of(repo, s).params["company"], repo.companies[company].named())
 
 
@@ -213,7 +213,7 @@ func test_a_house_counts_where_it_was_called_before_they_crossed_and_fought() ->
 	__fight(code, false)
 	assert_eq(__named(), "", "its men fought for their own land")
 	var family := __summon(code, came - 30, came - 25)
-	assert_eq(__named(), WarPreparation.HOUSE, "though the field was lost")
+	assert_eq(__named(), WarPreparation._HOUSE, "though the field was lost")
 	assert_eq(WarPreparation.of(repo, s).params["house"], family)
 	__summon(code, came + 1, came + 6)
 	assert_eq(__named(), "", "called once they had come")
@@ -227,14 +227,15 @@ func test_the_articles_count_where_men_who_follow_them_fought() -> void:
 	__at_day(came - 100)
 	LawDecrees.impose(repo, s, "obey_command", "on")
 	__at_day(now)
-	assert_eq(__named(), WarPreparation.ARTICLES)
-	s.law_decree["obey_command"].day = came + 11
+	assert_eq(__named(), WarPreparation._ARTICLES)
+	s.country.decree_to_write("obey_command").day = came + 11
 	assert_eq(__named(), "", "written after the battle")
-	s.law_decree["obey_command"].day = came - 5
-	s.law_decree["obey_command"].sent = ["unit:" + codes[0]] as Array[String]
+	s.country.decree_to_write("obey_command").day = came - 5
+	s.country.decree_to_write("obey_command").sent = ["unit:" + codes[0]] as Array[String]
 	assert_eq(__named(), "", "a courier may not have been there yet")
-	s.battle_records.clear()
-	s.law_decree["obey_command"].day = came - 100
+	s.battle.battle_records.clear()
+	s.battle.touch()
+	s.country.decree_to_write("obey_command").day = came - 100
 	assert_eq(__named(), "", "nobody fought")
 
 
@@ -246,26 +247,27 @@ func test_the_first_that_is_true_is_named() -> void:
 	__at_day(came - 100)
 	LawDecrees.impose(repo, s, "obey_command", "on")
 	__at_day(now)
-	assert_eq(__named(), WarPreparation.ARTICLES)
+	assert_eq(__named(), WarPreparation._ARTICLES)
 	__summon(code, came - 30, came - 25)
-	assert_eq(__named(), WarPreparation.HOUSE)
+	assert_eq(__named(), WarPreparation._HOUSE)
 	var company: String = repo.companies.keys()[0]
-	s.army.hire(company, CompanyService.of(came - 40, 8))
+	s.army.hire(company, CompanyService._of(came - 40, 8))
 	__fight(Companies.unit_of(s, company))
-	assert_eq(__named(), WarPreparation.COMPANY)
-	s.battle_records.erase(BattleRecord.find(s, 2))
+	assert_eq(__named(), WarPreparation._COMPANY)
+	s.battle.battle_records.erase(BattleRecord.find(s, 2))
+	s.battle.touch()
 	__raise(code)
-	assert_eq(__named(), WarPreparation.REGIMENT)
+	assert_eq(__named(), WarPreparation._REGIMENT)
 	__wall(came - 5)
 	__fight(code, true, came + 12, town)
-	assert_eq(__named(), WarPreparation.WALL)
+	assert_eq(__named(), WarPreparation._WALL)
 
 
 func test_every_line_is_there_in_both_languages_with_its_names() -> void:
-	var params := {WarPreparation.WALL: {"town": town},
-		WarPreparation.REGIMENT: {"regiment": codes[0], "place": "the ford"},
-		WarPreparation.COMPANY: {"company": repo.companies.values()[0].named(), "place": "the ford"},
-		WarPreparation.HOUSE: {"house": "Hale", "place": "the ford"}, WarPreparation.ARTICLES: {}}
+	var params := {WarPreparation._WALL: {"town": town},
+		WarPreparation._REGIMENT: {"regiment": codes[0], "place": "the ford"},
+		WarPreparation._COMPANY: {"company": repo.companies.values()[0].named(), "place": "the ford"},
+		WarPreparation._HOUSE: {"house": "Hale", "place": "the ford"}, WarPreparation._ARTICLES: {}}
 	for locale: String in ["en", "zh"]:
 		TranslationServer.set_locale(locale)
 		for kind: String in params:

@@ -18,7 +18,7 @@ func before_each() -> void:
 
 
 func _decree(law: String, value: String) -> void:
-	s.law_decree[law] = LawDecree.new(value, 1, 1)
+	s.country.decree(law, LawDecree.new(value, 1, 1))
 
 
 ## Every default undone, so only a test's own decree drifts.
@@ -33,7 +33,7 @@ func _score(axis: String) -> int:
 
 func test_drift_sums_law_rows_in_file_order() -> void:
 	_undefault()
-	s.development[player]["renaissance"] = 140
+	s.country.development_to_write(player).renaissance = 140
 	_decree("patronage", "scholars")
 	_decree("guild_charter", "granted")
 	var lines := _settle()
@@ -48,7 +48,7 @@ func test_drift_sums_law_rows_in_file_order() -> void:
 
 func test_decay_never_overshoots_start() -> void:
 	_undefault()
-	s.development[player]["renaissance"] = 101
+	s.country.development_to_write(player).renaissance = 101
 	var lines := _settle()
 	assert_eq(_score("renaissance"), 100)
 	assert_eq(lines.size(), 1)
@@ -64,7 +64,7 @@ func test_untouched_realm_at_start_logs_nothing() -> void:
 func test_pinned_at_bounds_logs_no_zero_line() -> void:
 	_undefault()
 	repo.balance["dev_decay_per_month"] = 0.0
-	s.development[player]["renaissance"] = 1000
+	s.country.development_to_write(player).renaissance = 1000
 	_decree("patronage", "court")
 	_decree("guild_charter", "granted")
 	var lines := _settle()
@@ -74,8 +74,8 @@ func test_pinned_at_bounds_logs_no_zero_line() -> void:
 	repo.balance["dev_decay_per_month"] = 2.0
 	_decree("patronage", "none")
 	_decree("guild_charter", "none")
-	s.development[player]["renaissance"] = 0
-	DevelopmentSystem.settle_month(repo, s)
+	s.country.development_to_write(player).renaissance = 0
+	DevelopmentSystem.settle_month(repo, s, ForeignRulers.lines(repo, s))
 	assert_eq(_score("renaissance"), 2)
 
 
@@ -98,7 +98,7 @@ func test_the_months_to_a_score_are_the_months_it_takes() -> void:
 
 ## The month's lines of the player's realm (the foreign realms' follow theirs).
 func _settle() -> Array:
-	return DevelopmentSystem.settle_month(repo, s).filter(
+	return DevelopmentSystem.settle_month(repo, s, ForeignRulers.lines(repo, s)).filter(
 		func(l: DevelopmentSystem.Step) -> bool: return l.realm == player)
 
 
@@ -123,14 +123,11 @@ func test_settle_month_runs_in_tick() -> void:
 	assert_true(found, "a DEVELOPMENT outcome rides the report")
 
 
-func test_dev_channel_does_not_touch_metrics() -> void:
+func test_dev_channel_asks_for_no_figure_of_the_realms() -> void:
 	_decree("knightly_orders", "on")
 	_decree("tolerance", "edict")
-	var keys_before := s.metrics.keys()
-	LawEffects.apply_lines(repo, s, LawEffects.month_lines(repo, s))
-	for k: String in s.metrics:
-		assert_false(String(k).begins_with("dev_"))
-	assert_eq(s.metrics.keys().size(), keys_before.size())
+	for line in LawEffects.month_lines(repo, s):
+		assert_true(line.metric in RealmData.FIGURES, line.metric)
 	# tolerance's church row IS a metric line
 	var church := LawEffects.month_lines(repo, s).filter(
 		func(l: Change.OfMetric) -> bool: return l.metric == "church_opinion" and l.delta < 0.0)

@@ -1,6 +1,7 @@
 extends GutTest
 const SuiteData := preload("res://tests/suite_data.gd")
 const Play := preload("res://tests/invasion_play.gd")
+const Fixtures := preload("res://tests/fixtures/battle_scenario.gd")
 ## The march confirm's rows: one per carried load — the arrival day at its pace,
 ## the supplies a train of it holds, the days they last, and how many days short
 ## the column would fall.
@@ -117,3 +118,35 @@ func _load(days: int, arrive: int, march: int, units: int, set_out: int, short: 
 	out.set_out = set_out
 	out.short = short
 	return out
+
+
+## A regiment its battle holds has no day of arrival, neither on the loads nor counted with a courier's ride, and
+## is told what helps; ordered off, it has one again. With a limit the count stays under it.
+func test_a_regiment_held_in_battle_has_no_day_of_arrival() -> void:
+	var fight := Fixtures.formed()
+	var s: GameState = fight["state"]
+	repo = fight["repo"]
+	var code: String = (fight["battle"] as Battle).def.units[0]
+	var r := Units.row(repo, code, s)
+	var to := _far(s, r)
+	assert_eq(MarchForecast.arrival_days(repo, s, code, to), MarchForecast.NEVER)
+	assert_eq(MarchForecast.march_days_between(repo, s, code, Units.position_of(repo, s, r), to, -1, [], -1, 5), 5)
+	assert_eq(Msg.key_of(MarchForecast.never_why(s, [code])), "army.march.held_why")
+	for row in MarchLoad.of(repo, s, code, to, []):
+		assert_eq([row.arrive, row.short, Msg.key_of(row.never)], [MarchForecast.NEVER, 0, "army.march.held"])
+	Regiment.edit_of(s, code).tie.battle_retreat = true
+	assert_gt(MarchForecast.arrival_days(repo, s, code, to), 0)
+
+
+## A march longer than a forecast walks is told as one that does not get there; so is one of several with it.
+func test_a_march_without_end_is_no_number_of_days() -> void:
+	var s := SuiteData.campaign(repo, 7)
+	var r := _marcher()
+	var code := r.regiment_code
+	var ends := MarchLoad.of(repo, s, code, _far(s, r), [])
+	repo.balance["army_march_days_cap"] = 1.0
+	var endless := MarchLoad.of(repo, s, code, _far(s, r), [])
+	assert_eq([endless[0].arrive, Msg.key_of(endless[0].never)], [MarchForecast.NEVER, "army.march.never"])
+	assert_gt(ends[0].arrive, 0)
+	assert_eq(ends[0].with(endless[0]).arrive, MarchForecast.NEVER)
+	assert_eq(endless[0].with(ends[0]).arrive, MarchForecast.NEVER)

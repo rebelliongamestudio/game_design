@@ -32,7 +32,7 @@ static func is_under_way(repo: DataRepository, state: GameState, id: String) -> 
 
 ## The battle in which the besiegers of record `id` storm its town, null for none.
 static func __under_way(repo: DataRepository, state: GameState, id: String) -> Battle:
-	var rec: Siege = state.sieges[id]
+	var rec := Siege.by_id(state, id)
 	var battle := BattleContacts.battle_at(state, rec.town)
 	return battle if battle != null and battle.att.units.any(func(code: String) -> bool:
 		return ArmySystem.realm_of(repo, code, state) == rec.attacker) else null
@@ -40,8 +40,8 @@ static func __under_way(repo: DataRepository, state: GameState, id: String) -> B
 
 ## Whether the storm of record `id`, ordered or fought today, is off for want of food: somebody still
 ## defends the town, nobody fights for it now, and nobody who would has the food (has_food).
-static func off_for_food(repo: DataRepository, state: GameState, id: String) -> bool:
-	var town := state.sieges[id].town
+static func _off_for_food(repo: DataRepository, state: GameState, id: String) -> bool:
+	var town := Siege.by_id(state, id).town
 	return BattleContacts.battle_at(state, town) == null and SiegeSystem.garrison_fit(repo, state, town) > 0 \
 		and not has_food(repo, state, id)
 
@@ -50,8 +50,8 @@ static func off_for_food(repo: DataRepository, state: GameState, id: String) -> 
 ## would go in have the food for it, the host is not on half rations (EnemyHost.is_weak), and either the town starves, or the host has waited its doctrine's
 ## storm_rest_days since it sat down or last stormed and its odds are at least the doctrine's
 ## storm_odds_permille.
-static func wanted(repo: DataRepository, state: GameState, id: String) -> bool:
-	var rec: Siege = state.sieges[id]
+static func _wanted(repo: DataRepository, state: GameState, id: String) -> bool:
+	var rec := Siege.by_id(state, id)
 	var lead := EnemyHost.of(state, SiegeGround.lead_of(repo, state, rec.town))
 	if not possible(repo, state, rec) or not has_food(repo, state, id) or (lead != null and lead.is_weak()):
 		return false
@@ -65,7 +65,7 @@ static func wanted(repo: DataRepository, state: GameState, id: String) -> bool:
 ## to battle_max_units, against all its defenders behind the works as they stand.
 static func odds(repo: DataRepository, state: GameState, id: String) -> int:
 	var def := 0
-	for code: String in ArmyGround.defenders_of(repo, state, state.sieges[id].town):
+	for code: String in ArmyGround.defenders_of(repo, state, Siege.by_id(state, id).town):
 		def += __power(repo, state, id, code, false)
 	return BattleRounds.odds_permille(__storm_power(repo, state, id), def)
 
@@ -106,7 +106,7 @@ static func crown_odds(repo: DataRepository, state: GameState, battle: Battle) -
 
 static func __seen_odds(repo: DataRepository, state: GameState, id: String, storms: int) -> int:
 	var def := 0
-	for code: String in ArmyGround.defenders_of(repo, state, state.sieges[id].town):
+	for code: String in ArmyGround.defenders_of(repo, state, Siege.by_id(state, id).town):
 		var men := Sight.men_of(repo, state, code)
 		if men > 0:
 			var seen := Sight.about(repo, men, int(repo.bal("player_sight_estimate_quality")), 0)
@@ -123,19 +123,19 @@ static func __storm_power(repo: DataRepository, state: GameState, id: String) ->
 
 
 static func __power(repo: DataRepository, state: GameState, id: String, code: String, storms: bool) -> int:
-	return int(BattleStrength.unit(repo, state, code, storms, [], -1, 0, state.sieges[id].town).get("power", 0))
+	return int(BattleStrength.unit(repo, state, code, storms, [], -1, 0, Siege.by_id(state, id).town).get("power", 0))
 
 
 ## The day's storms: every record whose assault flag is up, a host's or the crown's, sends its
 ## columns in, then the stormers of every battle at a town come up to the defenders. One whose stormers
 ## have all run out of food sends nobody, and a battle of theirs is broken off (__break_off).
 static func day(repo: DataRepository, state: GameState, events: Array[BattleNews]) -> void:
-	var ids: Array = state.sieges.keys()
+	var ids: Array = Siege.ids(state)
 	ids.sort()
 	for id: String in ids:
-		if state.sieges[id].assault and has_food(repo, state, id):
+		if Siege.by_id(state, id).assault and has_food(repo, state, id):
 			__send(repo, state, id, events)
-		elif state.sieges[id].assault:
+		elif Siege.by_id(state, id).assault:
 			__break_off(repo, state, id, events)
 
 
@@ -159,7 +159,7 @@ static func __break_off(repo: DataRepository, state: GameState, id: String, even
 ## over the number waits its turn. Whoever fled a battle neither storms nor is stormed until its
 ## days are out (BattleBreak.let_go), and a column too worn to stand goes in only when no other can.
 static func __send(repo: DataRepository, state: GameState, id: String, events: Array[BattleNews]) -> void:
-	var town: String = state.sieges[id].town
+	var town: String = Siege.by_id(state, id).town
 	var guards: Array = ArmyGround.defenders_of(repo, state, town).filter(__free.bind(repo, state))
 	for column: String in __stormers(repo, state, id):
 		var battle := BattleContacts.battle_at(state, town)
@@ -179,7 +179,7 @@ static func __send(repo: DataRepository, state: GameState, id: String, events: A
 ## that fight nowhere, those without the food to attack, and then the worn, only when there is no other.
 static func __stormers(repo: DataRepository, state: GameState, id: String) -> Array:
 	var columns := __by_distance(repo, state, SiegeGround.stationed(repo, state, id).filter(__free.bind(repo, state)).filter(
-		func(c: String) -> bool: return Battle.of(state, c) == null), MapManors.town_point_m(repo, state.sieges[id].town))
+		func(c: String) -> bool: return Battle.of(state, c) == null), MapManors.town_point_m(repo, Siege.by_id(state, id).town))
 	var fed := columns.filter(func(c: String) -> bool: return BattleRounds.can_attack(repo, state, c))
 	if not fed.is_empty():
 		columns = fed
@@ -265,7 +265,7 @@ static func __come_up(repo: DataRepository, state: GameState, battle: Battle, co
 
 ## Whether `code` is in the battle at `town` and stands at its walls: its block touches the town's
 ## reach, or the block on its seat.
-static func at_walls(repo: DataRepository, state: GameState, town: String, code: String) -> bool:
+static func _at_walls(repo: DataRepository, state: GameState, town: String, code: String) -> bool:
 	var battle := BattleContacts.battle_at(state, town)
 	if battle == null or Battle.side_of(battle, code) == "":
 		return false
@@ -288,7 +288,7 @@ static func __beside(repo: DataRepository, state: GameState, code: String, foe: 
 	var grid := MarchPath.of_pack(repo)
 	var bearing := Vector2(from - at).normalized() if from != at else Vector2.RIGHT
 	var others: Array[Vector2i] = []
-	for battle: Battle in state.battles:
+	for battle: Battle in Battle.all(state):
 		for other: String in battle.att.units + battle.def.units:
 			if other != code and other != foe:
 				others.append(Units.at_m(repo, state, other))

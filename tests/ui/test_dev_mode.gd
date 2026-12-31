@@ -110,10 +110,10 @@ func test_its_buttons_give_gold_run_on_and_open_an_event() -> void:
 	game.settings().set_dev_mode(true)
 	game.toggle_pause_menu()
 	var tools := game.dev_tools()
-	var held := float(session.kernel.state.metrics["treasury"])
+	var held := session.kernel.state.realm.treasury
 	(tools.get_node("%Give") as Button).pressed.emit()
 	await wait_process_frames(3)
-	assert_eq(float(session.kernel.state.metrics["treasury"]), held + (tools.get_node("%Gold") as SpinBox).value)
+	assert_eq(session.kernel.state.realm.treasury, held + (tools.get_node("%Gold") as SpinBox).value)
 	assert_string_contains((tools.get_node("%Said") as Label).text, "The treasury now holds")
 	var month := session.kernel.state.tick
 	session.pump_on_send = false   # a month a frame, as in the game
@@ -132,3 +132,54 @@ func test_its_buttons_give_gold_run_on_and_open_an_event() -> void:
 	assert_false(game.pause_menu().visible)
 	assert_true(game.current_screen is ConversationScene, "it is heard at once")
 	game.settings().set_dev_mode(was)
+
+
+## The panel of numbers (#2352): the search narrows the list, a number written and set is the reign's, one that is refused
+## is said, and with the switch off neither panel stands.
+func test_a_number_is_found_written_and_set() -> void:
+	session.run(&"next_tick")
+	var r := await __game()
+	var was := r.settings().dev_mode()
+	r.settings().set_dev_mode(true)
+	r.toggle_pause_menu()
+	await wait_process_frames(1)
+	var panel := r.dev_numbers()
+	assert_true(panel.is_visible_in_tree())
+	assert_eq(panel.get_node("%Rows").get_child_count(), 12, "the player's realm stands first")
+	var row: DevNumberRow = panel.get_node("%Rows").get_child(0)
+	(row.get_node("%Value") as SpinBox).get_line_edit().text = "4321"
+	(row.get_node("%Set") as Button).pressed.emit()
+	await wait_process_frames(2)
+	assert_eq(int(session.kernel.state.realm.treasury), 4321, "what is still being typed counts")
+
+	var kind: OptionButton = panel.get_node("%Kind")
+	var subject: OptionButton = panel.get_node("%Subject")
+	kind.select(DevNumbers.KINDS.find(DevNumbers.PERSON))
+	kind.item_selected.emit(kind.selected)
+	var all := subject.item_count
+	var find: LineEdit = panel.get_node("%Find")
+	find.text = QUEEN
+	find.text_changed.emit(QUEEN)
+	assert_between(subject.item_count, 1, all - 1)
+	for i in subject.item_count:
+		assert_string_contains(String(subject.get_item_metadata(i)), QUEEN)
+	find.text = "nobody at all"
+	find.text_changed.emit(find.text)
+	assert_eq([subject.item_count, panel.get_node("%Rows").get_child_count()], [0, 0])
+
+	kind.select(DevNumbers.KINDS.find(DevNumbers.LAW))
+	kind.item_selected.emit(kind.selected)
+	assert_eq(subject.item_count, session.kernel.data.laws.size(), "the search begins anew")
+	row = panel.get_node("%Rows").get_child(0)
+	var choice: OptionButton = row.get_node("%Choice")
+	choice.select(7)
+	(row.get_node("%Set") as Button).pressed.emit()
+	await wait_process_frames(2)
+	assert_eq(LawSystem.decreed(session.kernel.data, session.kernel.state, "tax_rate"), "8")
+
+	row.asked.emit("metrics.unrest", 500.0)
+	await wait_process_frames(2)
+	assert_string_contains((panel.get_node("%Said") as Label).text, "Between 0 and 100")
+	r.settings().set_dev_mode(false)
+	assert_false(panel.is_visible_in_tree(), "as the switch turns")
+	r.settings().set_dev_mode(was)

@@ -9,21 +9,6 @@ extends RefCounted
 ##
 ## Kernel-pure: no Nodes, no RNG, no wall clock.
 
-## The realms there are now, in the pack's order: each that holds a province or has a regiment in the
-## field against the crown. A list of realms that a player or the model meets is made from this and
-## not from the pack's kingdoms, one of which has neither until something gives it land: the rebels'.
-static func realms_in_play(data: DataRepository, state: GameState) -> Array[String]:
-	var there := {}
-	for k in state.land.realms_with_land():
-		there[k] = true
-	for code in state.foes:
-		if state.army_roster.has(code):
-			there[state.army_roster[code].kingdom_code] = true
-	var out: Array[String] = []
-	out.assign(data.kingdoms.keys().filter(func(k: String) -> bool: return there.has(k)))
-	return out
-
-
 ## Move one province to a new kingdom. Carries a reason, like every other
 ## state change in the kernel — a border that moved without one is a border
 ## nobody can explain later. Returns false when nothing changed.
@@ -37,7 +22,7 @@ static func set_owner(data: DataRepository, state: GameState,
 	if before == kingdom_code:
 		return false
 	state.land.move_province(province_code, kingdom_code)
-	ChangeLog.add(state.territory_log, Change.Entry.of(state.tick, province_code, "", reason).between(before, kingdom_code))
+	state.country.log_territory(Change.Entry.of(state.tick, province_code, "", reason).between(before, kingdom_code))
 	return true
 
 

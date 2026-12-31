@@ -32,7 +32,7 @@ static var _campaigns := {}   # key -> pristine GameState, least recently used f
 const FOUNDED := &"founded"   # a repository's meta: its first campaign, as the cache has it
 ## The tables that hold most of a campaign's people, half of the time it took to give a test records
 ## of its own. Tests rarely write them, so their records stay shared with the cached campaign, and a
-## test takes one to write as the kernel does (StateRecord.edit, UnitRoster.edit_of);
+## test takes one to write as the kernel does (ForceData.cohort_to_write);
 ## `shared_records_written` finds one that did not.
 const SHARED_RECORDS: Array[String] = ["military_cohorts", "military_rosters", "army_roster"]
 static var _records_hash := {}   # a cached campaign -> its SHARED_RECORDS' hashes, as built
@@ -189,9 +189,38 @@ static func no_stores(state: GameState) -> void:
 		state.land.drop_stock(town)
 
 
+## Those figures of the realm's, by name.
+static func figures(state: GameState, to: Dictionary) -> void:
+	for name: String in to:
+		state.realm.set_figure(name, to[name])
+
+
+## The tax and the tariff that `province` follows.
+static func rates(state: GameState, province: String, tax: String, tariff: String) -> void:
+	state.country.hold(LawsHeld.PROVINCE_PREFIX + province, LawsHeld.new({"tax_rate": LawVersion.new(tax), "tariff_rate": LawVersion.new(tariff)}))
+
+
+## The hazard `id` was never laid.
+static func no_hazard(state: GameState, id: String) -> void:
+	state.country.hazards.erase(id)
+	state.country.touch()
+	state.country.hazards_revision = state.country.revision
+
+
+static func no_hazards(state: GameState) -> void:
+	for id: String in state.country.hazards.keys():
+		no_hazard(state, id)
+
+
+## No province's land is stripped.
+static func grow_again(state: GameState) -> void:
+	for province in state.land.stripped_provinces():
+		state.land.strip_to(province, 0)
+
+
 ## `state` saved and loaded again, through JSON as a save file goes, on the same map.
 static func reloaded(state: GameState) -> GameState:
-	var out := GameState.from_dict(JSON.parse_string(JSON.stringify(state.to_dict())))
+	var out := GameState.from_dict(JSON.parse_string(JSON.stringify(state.to_dict(), "", false, true)))
 	if state.land.is_laid():
 		out.land.lay(state.land.map)
 	return out
@@ -281,7 +310,7 @@ class CountingRepository extends DataRepository:
 ## The crown's realm has mastered `code` (LearningRule.code), from today on.
 static func master(data: DataRepository, state: GameState, code: String) -> void:
 	var rule := data.learnings[code]
-	state.learning.append(Learning.of(rule, state.absolute_day() - rule.days))
+	state.country.learn(Learning.of(rule, state.absolute_day() - rule.days))
 
 
 ## The battle stand-off on:
@@ -300,10 +329,10 @@ static func with_standoff(data: DataRepository) -> DataRepository:
 static func _install_grids(data: DataRepository) -> void:
 	for water_open in [false, true]:
 		if not _grids.has(water_open):
-			_grids[water_open] = MarchPath.load_pack(_pristine, water_open) \
+			_grids[water_open] = MarchPath._load_pack(_pristine, water_open) \
 				if int(_pristine.bal("army_march_grid_px")) > 0 else null
 		if _grids[water_open] != null:
-			MarchPath.use(data, _grids[water_open], water_open)
+			MarchPath._use(data, _grids[water_open], water_open)
 
 
 ## Every ground at the base pace (data/army/army_ground_speed.csv all 1000), for
@@ -417,7 +446,7 @@ static func __check_records(snapshot: GameState) -> void:
 static func __hash_records(snapshot: GameState) -> Array[int]:
 	var out: Array[int] = []
 	for field in SHARED_RECORDS:
-		out.append(StateRecord.fingerprint_of(snapshot.get(field)))
+		out.append(StateRecord.fingerprint_of(snapshot.force.get(field)))
 	return out
 
 
@@ -438,7 +467,7 @@ static func own_records(state: GameState, shared: Array[String] = []) -> GameSta
 		elif held != null:
 			state.set(field, (held as StateRecord).to_write())
 	for subject in state.subjects():
-		subject.own_records()
+		subject.own_records(shared)
 	return state
 
 

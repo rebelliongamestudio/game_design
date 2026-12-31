@@ -21,7 +21,7 @@ static func found(repo: DataRepository, state: GameState, faction: String, stage
 		return false
 	var rule: FactionRule = repo.factions.get(faction)
 	var leader := rule.leader if rule != null and rule.leader != "" else founder
-	if rule == null or not repo.faction_stages.has(stage) or not state.characters.has(leader):
+	if rule == null or not repo.faction_stages.has(stage) or not state.people.characters.has(leader):
 		push_error("FactionSystem: no such faction, stage or leader: %s at %s" % [faction, stage])
 		return false
 	var f := Faction.new()
@@ -139,7 +139,7 @@ static func obstructing(repo: DataRepository, state: GameState) -> Dictionary[St
 		if faction in state.story_hold.put_down:
 			how = how.enforced()
 		for who: String in f.member_ids():
-			var family := (state.characters[who] as Character).family_name
+			var family := (state.people.characters[who] as Character).family_name
 			if family == "" or family == MapManors.crown(state) or f.members[who].hidden:
 				continue
 			out[family] = how.harder(out[family]) if out.has(family) else how
@@ -175,7 +175,7 @@ static func is_beat(repo: DataRepository, event_id: String) -> bool:
 ## better of him than that, whatever he has been given since.
 static func resolve_of(state: GameState, who: String, leader: String) -> int:
 	var tie := LEADERS_TIE if who == leader else Tie.feeling(state, who, leader)
-	var regard := float((state.characters[who] as Character).opinion)
+	var regard := float((state.people.characters[who] as Character).opinion)
 	var to_the_king := Tie.edge(state, who, __KING)
 	if to_the_king != null and to_the_king.type == Tie.FEUD:
 		regard = minf(regard, to_the_king.sentiment)
@@ -184,25 +184,25 @@ static func resolve_of(state: GameState, who: String, leader: String) -> int:
 
 ## Whether `who` is a person of the state, alive and not gone from the court.
 static func at_court(state: GameState, who: String) -> bool:
-	return state.characters.has(who) and not Character.LEFT_COURT in (state.characters[who] as Character).flags \
+	return state.people.characters.has(who) and not Character.LEFT_COURT in (state.people.characters[who] as Character).flags \
 		and not MilitaryIndex.is_dead(state, who)
 
 
 ## Whether `who` sits in the crown's cells: held, and gone from the court.
 static func in_a_cell(state: GameState, who: String) -> bool:
-	return (state.characters[who] as Character).is_held() and not at_court(state, who)
+	return (state.people.characters[who] as Character).is_held() and not at_court(state, who)
 
 
 ## Whether `who` is one of the king's own people within his reach: of his realm, at his court.
 static func at_kings_court(repo: DataRepository, state: GameState, who: String) -> bool:
 	return who != __KING and at_court(state, who) \
-		and (state.characters[who] as Character).kingdom == repo.resolve_realm("player_realm")
+		and (state.people.characters[who] as Character).kingdom == repo.resolve_realm("player_realm")
 
 
 ## Whether `who` may stand with a faction: a person at court, or one who left it to do so.
 static func may_stand(state: GameState, who: String) -> bool:
-	return at_court(state, who) or (state.characters.has(who) and not MilitaryIndex.is_dead(state, who)
-		and Character.WENT_OVER in (state.characters[who] as Character).flags)
+	return at_court(state, who) or (state.people.characters.has(who) and not MilitaryIndex.is_dead(state, who)
+		and Character.WENT_OVER in (state.people.characters[who] as Character).flags)
 
 
 ## Nobody stands in two factions: whom one of the story takes in has left the one that formed by itself,

@@ -15,6 +15,7 @@ var rout := "none"                ## the side that breaks: attacker, defender or
 var siege := ""                   ## what an assault's round does to the siege: breach or ""
 
 
+## A row of data/battle/battle_outcomes.csv.
 static func of(line: CsvLine) -> RoundTier:
 	var out := RoundTier.new()
 	out.tier = line.text("tier")
@@ -35,5 +36,6 @@ func loss_permille(side: String) -> int:
 	return attacker_loss_permille if side == "att" else defender_loss_permille
 
 
+## What the round does to the morale of `side`.
 func morale(side: String) -> int:
 	return attacker_morale if side == "att" else defender_morale

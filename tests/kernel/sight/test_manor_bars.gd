@@ -103,6 +103,6 @@ func test_a_spy_report_on_a_manor_carries_its_worth() -> void:
 	var s := SuiteData.campaign(repo, 7)
 	var cell := _foreign_manor(s)
 	var at := MapCoords.cell_center(repo, repo.cells[cell])
-	var rep := SpySystem.report(repo, s, at, 1000, 0)
+	var rep := SpySystem._report(repo, s, at, 1000, 0)
 	var keys: Array = rep.facts.map(func(f: Missive.Fact) -> String: return f.key)
 	assert_has(keys, "worth")

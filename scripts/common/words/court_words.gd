@@ -44,5 +44,5 @@ static func paid(cost: EventSystem.Cost) -> Array:
 	for pool: String in cost.paid:
 		var amount := cost.paid[pool]
 		lines.append(Msg.make("ui.talk.costs", {"gold": amount}) if pool == "treasury" \
-			else Msg.make("ui.talk.costs_from." + pool, {"amount": amount}))
+			else Msg.make("ui.talk.costs_from." + pool, {GoodsFigure.param(pool, "amount", "cost"): amount}))
 	return lines

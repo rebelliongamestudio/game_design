@@ -42,5 +42,6 @@ func vacancy_told() -> Dictionary:
 	return Msg.make("council.vacancy." + vacancy_of, {"amount": String.num(absf(vacancy_amount), 1).trim_suffix(".0")})
 
 
+## The seat's name, in the table's words.
 func named() -> Variant:
 	return said("label", label)

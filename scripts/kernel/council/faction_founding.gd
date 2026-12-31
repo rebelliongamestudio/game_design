@@ -47,8 +47,8 @@ static func __found(repo: DataRepository, state: GameState, faction: String) -> 
 ## loyal nor without ambition, and are nobody whom a faction of the story may yet draw in.
 static func __founders(repo: DataRepository, state: GameState, faction: String) -> Array[String]:
 	var out: Array[String] = []
-	for who: String in state.council.values():
-		var c: Character = state.characters[who]
+	for who: String in state.people.council.values():
+		var c: Character = state.people.characters[who]
 		if int(c.attributes.get("loyalty", 100)) <= int(repo.bal("faction_found_max_loyalty")) \
 				and int(c.attributes.get("ambition", 0)) >= int(repo.bal("faction_found_min_ambition")) \
 				and __is_free(repo, state, faction, who, who):
@@ -59,14 +59,14 @@ static func __founders(repo: DataRepository, state: GameState, faction: String) 
 ## Who would stand with `founder`, who will go farthest first.
 static func __sharers(repo: DataRepository, state: GameState, faction: String, founder: String) -> Array[String]:
 	var out: Array[String] = []
-	for who: String in state.characters:
+	for who: String in state.people.characters:
 		if who != founder and __is_free(repo, state, faction, founder, who):
 			out.append(who)
 	return __by_resolve(state, out, founder)
 
 
 static func __is_free(repo: DataRepository, state: GameState, faction: String, leader: String, who: String) -> bool:
-	return FactionCourse.may_join(repo, state, faction, leader, who) and not FactionCourse.story_calls(repo, state, who)
+	return FactionCourse._may_join(repo, state, faction, leader, who) and not FactionCourse._story_calls(repo, state, who)
 
 
 ## `people` by how far each would go beside `leader`, or as the leader himself for "", then by id.
@@ -80,7 +80,7 @@ static func __by_resolve(state: GameState, people: Array[String], leader: String
 
 ## Whether `who` would found a faction with nobody beside him: the king's own blood, or one whom nothing stops.
 static func __goes_alone(state: GameState, who: String) -> bool:
-	return __ALONE.any(func(kind: String) -> bool: return kind in (state.characters[who] as Character).traits)
+	return __ALONE.any(func(kind: String) -> bool: return kind in (state.people.characters[who] as Character).traits)
 
 
 ## Why a faction that formed by itself is over, {} while it is not: it has what it asked for, its leader has
@@ -89,7 +89,7 @@ static func __why_over(repo: DataRepository, state: GameState, faction: String) 
 	var leader := FactionSystem.leader_of(repo, state, faction)
 	if FactionOrders.demand(repo, state, faction) == null:
 		return Msg.make("faction.reason.has_it")
-	if (state.characters[leader] as Character).opinion >= int(repo.bal("faction_found_peace_opinion")):
+	if (state.people.characters[leader] as Character).opinion >= int(repo.bal("faction_found_peace_opinion")):
 		return Msg.make("faction.reason.made_peace")
 	if state.realm.factions[faction].members.size() == 1 and not __goes_alone(state, leader):
 		return Msg.make("faction.reason.alone")

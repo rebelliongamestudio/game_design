@@ -1,5 +1,5 @@
 extends GutTest
-## How a battle is decided (BattleBreak) and what a day of it costs each fight (BattleSystem.fight).
+## How a battle is decided (BattleBreak) and what a day of it costs each fight (BattleSystem._fight).
 const SuiteData := preload("res://tests/suite_data.gd")
 const Play := preload("res://tests/invasion_play.gd")
 const Personnel := preload("res://tests/kernel/personnel_helpers.gd")
@@ -42,20 +42,21 @@ func _field(ours: int, theirs: int, town := "") -> Dictionary:
 		"place_x_m": AT.x, "place_y_m": AT.y})
 	for side: String in Battle.SIDES:
 		for code: String in battle.side(side).units:
-			BattleBreak.bring(battle, side, code)
-	s.battles.assign([battle])
+			BattleBreak._bring(battle, side, code)
+	Battle.take_off(s, Battle.ids(s))
+	s.battle.add_battle(battle)
 	BattleRules.freeze(repo, s, battle)
 	BattleFormation.ensure(battle)
-	BattleDeployment.choose_ground(repo, s, battle)
+	BattleDeployment._choose_ground(repo, s, battle)
 	BattleDeployment.deploy_day(repo, s, battle)
 	return {"state": s, "battle": battle, "ours": mine, "theirs": foes}
 
 
 func _foot(s: GameState, code: String, at: Vector2i, men := 1000) -> void:
 	for arm: String in repo.arms:
-		Unit.edit_of(s, code).set_men(arm, 0)
-	Unit.edit_of(s, code).infantry = men
-	Unit.edit_of(s, code).organization_arm = "infantry"
+		s.force.unit_to_write(code).set_men(arm, 0)
+	s.force.unit_to_write(code).infantry = men
+	s.force.unit_to_write(code).organization_arm = "infantry"
 	Personnel.replace(repo, s, code, men)
 	Play.place(repo, s, code, at, ArmySystem.ORDER_STANDBY)
 	var entry := Regiment.edit_of(s, code)
@@ -71,7 +72,7 @@ func _one_tier(att_loss: int, def_loss: int, att_morale := 0, def_morale := 0) -
 
 
 func _day(f: Dictionary) -> Array:
-	var events := BattleDay.settle_day(repo, f["state"])
+	var events := BattleDay._settle_day(repo, f["state"])
 	f["state"].day += 1
 	return events
 
@@ -149,14 +150,14 @@ func test_beaten_at_half() -> void:
 		f["battle"].flight.broken = {}
 		for i: int in int(row[1]):
 			f["battle"].flight.broken[f["ours"][i]] = 1
-		assert_eq(BattleBreak.beaten(repo, f["state"], f["battle"], "def"), row[2], "%d of %d broken" % [row[1], row[0]])
+		assert_eq(BattleBreak._beaten(repo, f["state"], f["battle"], "def"), row[2], "%d of %d broken" % [row[1], row[0]])
 
 
 func test_those_who_left_on_an_order_are_not_broken() -> void:
 	var f := _field(3, 1)
 	f["battle"].def.units.assign([f["ours"][0]])
 	assert_eq(f["battle"].def.brought.size(), 3)
-	assert_false(BattleBreak.beaten(repo, f["state"], f["battle"], "def"))
+	assert_false(BattleBreak._beaten(repo, f["state"], f["battle"], "def"))
 
 
 func test_beaten_when_the_front_is_empty_and_no_reserve() -> void:
@@ -164,7 +165,7 @@ func test_beaten_when_the_front_is_empty_and_no_reserve() -> void:
 	f["battle"].flight.broken = {f["ours"][0]: 1}
 	for code: String in f["ours"]:
 		Regiment.edit_of(f["state"], code).tie.battle_retreat = true
-	assert_true(BattleBreak.beaten(repo, f["state"], f["battle"], "def"), "one of three broke, the others leave")
+	assert_true(BattleBreak._beaten(repo, f["state"], f["battle"], "def"), "one of three broke, the others leave")
 
 
 func test_both_beaten_routs_the_weaker_side_once() -> void:
@@ -205,7 +206,7 @@ func test_ten_rounds_is_a_draw() -> void:
 			break
 	assert_eq(rounds, 10)
 	assert_eq([end.why, end.winner], ["rounds", ""])
-	assert_eq(f["state"].battles, [])
+	assert_eq(f["state"].battle.battles, [])
 	var marcher: Regiment = Units.record(f["state"], f["theirs"][0])
 	assert_eq(marcher.order, ArmySystem.ORDER_MARCH, "the attackers go")
 	assert_eq(marcher.tie.let_go, f["ours"])
@@ -215,12 +216,12 @@ func test_ten_rounds_is_a_draw() -> void:
 func test_a_storm_and_a_pursuit_are_not_capped() -> void:
 	var f := _field(2, 2)
 	f["battle"]["rounds"] = 10
-	assert_true(BattleBreak.draw_due(repo, f["state"], f["battle"]))
+	assert_true(BattleBreak._draw_due(repo, f["state"], f["battle"]))
 	f["battle"]["town"] = "burg_1"
-	assert_false(BattleBreak.draw_due(repo, f["state"], f["battle"]))
+	assert_false(BattleBreak._draw_due(repo, f["state"], f["battle"]))
 	f["battle"]["town"] = ""
 	f["battle"].flight.routed_side = "def"
-	assert_false(BattleBreak.draw_due(repo, f["state"], f["battle"]))
+	assert_false(BattleBreak._draw_due(repo, f["state"], f["battle"]))
 
 
 func test_the_last_fit_man_frees_the_cell() -> void:
@@ -231,13 +232,13 @@ func test_the_last_fit_man_frees_the_cell() -> void:
 	assert_eq(_rounds(events)[0].left.map(func(gone: BattleNews.Leaver) -> Array: return [gone.code, gone.why]), [[f["ours"][0], "broken"]])
 	var ends := events.filter(func(event: BattleNews) -> bool: return event.kind == "end")
 	assert_eq(ends.map(func(event: BattleNews.Over) -> String: return event.why), ["rout_defender"])
-	assert_eq(f["state"].battles, [])
+	assert_eq(f["state"].battle.battles, [])
 
 
 func test_the_same_save_gives_the_same_round() -> void:
 	var f := _field(3, 3)
 	var twin := SuiteData.reloaded(f["state"])
-	assert_eq(StateRecord.save_list(BattleDay.settle_day(repo, twin)), StateRecord.save_list(BattleDay.settle_day(repo, f["state"])))
+	assert_eq(StateRecord.save_list(BattleDay._settle_day(repo, twin)), StateRecord.save_list(BattleDay._settle_day(repo, f["state"])))
 	assert_eq(SaveLoad.state_hash(twin), SaveLoad.state_hash(f["state"]))
 
 
@@ -257,7 +258,7 @@ func test_a_beaten_unit_leaves_the_battle_at_its_refuge() -> void:
 	entry.y_m = foe.y
 	entry.dest_x_m = foe.x + 2500
 	entry.dest_y_m = foe.y
-	assert_false(BattleRetreat.separated(repo, s, code, f["ours"]))
+	assert_false(BattleRetreat._separated(repo, s, code, f["ours"]))
 	var ends := _day(f).filter(func(event: BattleNews) -> bool: return event.kind == "end")
 	assert_eq(ends.map(func(event: BattleNews.Over) -> String: return event.why), ["rout_attacker"])
 	assert_eq(ends[0].left.map(func(gone: BattleNews.Leaver) -> String: return gone.why), ["rout"])
@@ -270,7 +271,7 @@ func test_a_unit_halted_before_a_foe_has_no_refuge() -> void:
 	entry.tie.battle_retreat = true
 	entry.order = ArmySystem.ORDER_GARRISON
 	entry.march.halted_by = f["ours"][0]
-	assert_false(BattleRetreat.at_refuge(repo, f["state"], f["theirs"][0]))
+	assert_false(BattleRetreat._at_refuge(repo, f["state"], f["theirs"][0]))
 
 
 ## A regiment of the raider's realm that has not joined the war is no foe of the crown's, but the
@@ -285,7 +286,7 @@ func test_a_unit_halted_before_a_peacetime_camp_of_its_realm_is_home() -> void:
 	drawn.tie.battle_retreat = true
 	drawn.order = ArmySystem.ORDER_GARRISON
 	drawn.march.halted_by = camped
-	assert_true(BattleRetreat.at_refuge(repo, s, rider))
+	assert_true(BattleRetreat._at_refuge(repo, s, rider))
 
 
 ## A field of three a side whose first defender breaks on the first day.
@@ -302,7 +303,7 @@ func test_no_order_turns_back_a_unit_that_broke() -> void:
 	var s: GameState = f["state"]
 	var entry: Regiment = Units.record(s, f["ours"][0])
 	var before := entry.clone()
-	s.battle_orders.append(BattleOrder.new(BattleOrder.Request.new("w", 1, "def", "hold", 0, {"regiment": f["ours"][1]})))
+	s.battle.add_order(BattleOrder.new(BattleOrder.Request.new("w", 1, "def", "hold", 0, {"regiment": f["ours"][1]})))
 	assert_eq(BattleOrders.deliver(repo, s, "w").status, "delivered")
 	assert_eq(Units.record(s, f["ours"][0]).to_dict(), before.to_dict(), "it runs on")
 	assert_true(entry.tie.battle_retreat)
@@ -342,7 +343,7 @@ func test_a_unit_that_broke_does_not_come_back_to_the_battle() -> void:
 	var code := String(f["ours"][0])
 	(f["battle"].def.units as Array).erase(code)
 	Regiment.edit_of(f["state"], code).morale = 80
-	assert_false(BattleContacts.join(repo, f["state"], 1, code, "def"))
+	assert_false(BattleContacts._join(repo, f["state"], 1, code, "def"))
 
 
 func test_worn_friends_nearby_do_not_lose_the_battle_for_fresh_units() -> void:

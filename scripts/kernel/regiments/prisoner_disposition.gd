@@ -52,8 +52,8 @@ class __Moved:
 	var effect: Effect
 
 
-static func propose(repo: DataRepository, state: GameState, raw: Dictionary) -> Answer:
-	var asked := normalize(raw)
+static func _propose(repo: DataRepository, state: GameState, raw: Dictionary) -> Answer:
+	var asked := __normalize(raw)
 	if not asked.is_ok():
 		return asked
 	var terms := asked.terms
@@ -61,12 +61,12 @@ static func propose(repo: DataRepository, state: GameState, raw: Dictionary) -> 
 	if old != null:
 		return Answer.new() if old.request.to_dict() == terms.to_dict() \
 			else Answer.refused(Msg.make("order.refused.prisoner_id_reused"))
-	var checked := inspect(repo, state, terms)
+	var checked := _inspect(repo, state, terms)
 	if not checked.is_ok():
 		return checked
 	var proposal := PrisonerProposal.new()
 	if terms.kind == "ransom":
-		var valued := valuation_of(repo, state, terms, checked.custody)
+		var valued := __valuation_of(repo, state, terms, checked.custody)
 		if not valued.is_ok():
 			return valued
 		proposal.valuation = valued.valuation
@@ -77,7 +77,7 @@ static func propose(repo: DataRepository, state: GameState, raw: Dictionary) -> 
 	return Answer.new()
 
 
-static func respond(state: GameState, id: String, party: String, accepted: bool) -> Answer:
+static func _respond(state: GameState, id: String, party: String, accepted: bool) -> Answer:
 	var proposal := PrisonerProposal.find(state, id)
 	if proposal == null:
 		return Answer.refused(Msg.make("order.refused.prisoner_no_proposal"))
@@ -94,7 +94,7 @@ static func respond(state: GameState, id: String, party: String, accepted: bool)
 
 ## Carries the terms out, once: the ransom is paid, the captives go home and their houses remember
 ## it. What was done stands in the proposal's `result`.
-static func settle(repo: DataRepository, state: GameState, id: String) -> Done:
+static func _settle(repo: DataRepository, state: GameState, id: String) -> Done:
 	var done := Done.new()
 	var proposal := PrisonerProposal.find(state, id)
 	if proposal == null:
@@ -105,7 +105,7 @@ static func settle(repo: DataRepository, state: GameState, id: String) -> Done:
 	if proposal.status != "accepted":
 		done.error = Msg.make("order.refused.prisoner_all_must_accept")
 		return done
-	var checked := inspect(repo, state, proposal.request)
+	var checked := _inspect(repo, state, proposal.request)
 	if not checked.is_ok():
 		done.error = checked.error
 		return done
@@ -135,11 +135,7 @@ static func settle(repo: DataRepository, state: GameState, id: String) -> Done:
 	var written := tx.work.army.proposal_to_write(id)
 	written.status = "fulfilled"
 	written.result = result
-	tx.commit(["prisoner_batches", "prisoner_events", "military_cohorts", "military_rosters", "military_events", "metrics", "world"],
-		["characters"])   # below: whoever holds one of them goes on holding the same
-	for person: String in tx.work.characters:
-		(state.characters[person] as Character).opinion = (tx.work.characters[person] as Character).opinion
-		(state.characters[person] as Character).opinion_log = (tx.work.characters[person] as Character).opinion_log
+	tx.commit(["world"])
 	return done
 
 
@@ -148,13 +144,13 @@ static func settle(repo: DataRepository, state: GameState, id: String) -> Done:
 static func __pay_ransom(repo: DataRepository, work: GameState, proposal: PrisonerProposal,
 		result: PrisonerProposal.Settlement, effects: Array[Effect]) -> Variant:
 	var terms := proposal.request
-	if purse_of(repo, work, terms.payer) < terms.money:
+	if _purse_of(repo, work, terms.payer) < terms.money:
 		return Msg.make("order.refused.prisoner_ransom_unaffordable")
 	var debit := __move(repo, work, terms.payer, -terms.money, terms)
 	if not debit.is_ok():
 		return debit.error
 	effects.append(debit.effect)
-	var codes := proposal.frozen.holder_codes()
+	var codes := proposal.frozen._holder_codes()
 	var weights: Array = codes.map(func(code: String) -> int: return proposal.frozen.holders[code].count)
 	var gross := MilitaryRoster.apportion(weights, terms.money)
 	for i in codes.size():
@@ -194,8 +190,8 @@ static func __take_promise(work: GameState, proposal: PrisonerProposal) -> void:
 	var terms := proposal.request
 	for some in terms.batches:
 		var source := proposal.frozen.batches[some.batch_id].source_cohort
-		var cohort: MilitaryCohort = work.military_cohorts[source].clone()   # replaced, never edited in place
-		work.military_cohorts[source] = cohort
+		var cohort: MilitaryCohort = work.force.military_cohorts[source].clone()   # replaced, never edited in place
+		work.force.put_cohort(source, cohort)
 		cohort.add_promise({"count": some.count, "until_day": terms.no_fighting_until_day,
 			"reason": Msg.make("prisoner.agreed_not_to_fight", {"reason": terms.reason}), "proposal_id": terms.id})
 
@@ -205,30 +201,30 @@ static func __tell_houses(repo: DataRepository, work: GameState, proposal: Priso
 	var held_by := {}   # [house, its realm] -> {the realms that held its people}
 	for some in proposal.request.batches:
 		var batch := proposal.frozen.batches[some.batch_id]
-		var house := work.military_cohorts[batch.source_cohort].family_name
+		var house := work.force.military_cohorts[batch.source_cohort].family_name
 		if house != "":
 			held_by.get_or_add([house, batch.origin_realm], {})[proposal.frozen.holders[batch.holder_code].realm] = true
 	var term := repo.prisoner_terms[proposal.request.kind]
 	var points := term.family_opinion
 	var said := Msg.make("opinion.reason.prisoner_terms",
 		{"label": term.explained(), "said": proposal.request.reason})
-	var people := work.characters.keys()
+	var people := work.people.characters.keys()
 	people.sort()
 	for id: String in people:
-		var person: Character = work.characters[id]
+		var person: Character = work.people.characters[id]
 		var realms: Array = held_by.get([person.family_name, person.kingdom], {}).keys()
 		realms.sort()
 		for realm: String in realms:
 			if realm == repo.resolve_realm("player_realm"):
-				person.change_opinion(points, said, work.tick)
+				Character.edit_of(work, id).change_opinion(points, said, work.tick)
 				continue
-			var ruler := DevelopmentSystem.ruler_of(repo, work, realm)
+			var ruler := ForeignRulers.ruler_of(repo, work, realm)
 			if ruler != null and ruler.id != id:
 				RelationshipGraph.adjust(work, id, ruler.id, points, said, work.tick)
 
 
 ## The reference informs negotiation; a consensual price remains independent.
-static func valuation_of(repo: DataRepository, state: GameState, terms: PrisonerProposal.Terms,
+static func __valuation_of(repo: DataRepository, state: GameState, terms: PrisonerProposal.Terms,
 		custody: PrisonerProposal.Custody) -> Valued:
 	var valued := Valued.new()
 	var ransom := repo.prisoner_terms["ransom"]
@@ -237,7 +233,7 @@ static func valuation_of(repo: DataRepository, state: GameState, terms: Prisoner
 		var named := custody.batches[some.batch_id].named_ids
 		var wealth := ransom.unnamed_wealth
 		if not named.is_empty():
-			var person := state.characters.get(named[0]) as Character
+			var person := state.people.characters.get(named[0]) as Character
 			if person == null:
 				valued.error = Msg.make("order.refused.prisoner_captive_unknown")
 				return valued
@@ -248,12 +244,12 @@ static func valuation_of(repo: DataRepository, state: GameState, terms: Prisoner
 		return valued
 	valued.valuation = PrisonerProposal.Valuation.new()
 	valued.valuation.asking_gold = asking
-	valued.valuation.affordable_gold = mini(asking, maxi(0, purse_of(repo, state, terms.payer)))
+	valued.valuation.affordable_gold = mini(asking, maxi(0, _purse_of(repo, state, terms.payer)))
 	return valued
 
 
 ## What `realm` could pay today, nothing where it has no purse; of the crown's gold, what no order has reserved.
-static func purse_of(repo: DataRepository, state: GameState, realm: String) -> int:
+static func _purse_of(repo: DataRepository, state: GameState, realm: String) -> int:
 	if realm == repo.resolve_realm("player_realm"):
 		return Purses.available_gold(state)
 	return floori(float(WorldFigures.value_of(repo, state, __treasury(repo, realm)))) if __has_purse(repo, state, realm) else 0
@@ -279,7 +275,7 @@ static func __move(repo: DataRepository, work: GameState, realm: String, amount:
 
 ## Reads the terms an order asked for, {id, kind, reason, batches, money, parties, terms}: the
 ## player's or a model's words, so nothing in them is taken for granted.
-static func normalize(raw: Dictionary) -> Asked:
+static func __normalize(raw: Dictionary) -> Asked:
 	var asked := Asked.new()
 	asked.error = __misshapen(raw)
 	if not asked.is_ok():
@@ -334,7 +330,7 @@ static func __whole(value: Variant) -> bool:
 
 
 ## Whether the terms can be carried out today, and the custody they are about.
-static func inspect(repo: DataRepository, state: GameState, terms: PrisonerProposal.Terms) -> Inspected:
+static func _inspect(repo: DataRepository, state: GameState, terms: PrisonerProposal.Terms) -> Inspected:
 	var found := Inspected.new()
 	found.custody = PrisonerProposal.Custody.new()
 	found.error = __look(repo, state, terms, found.custody)
@@ -357,7 +353,7 @@ static func __look(repo: DataRepository, state: GameState, terms: PrisonerPropos
 		names.sort()
 		if names != some.named_ids or (not names.is_empty() and (some.count != batch.held() or some.count != names.size())):
 			return Msg.make("order.refused.prisoner_named_once")
-		var source: MilitaryCohort = state.military_cohorts.get(batch.source_cohort)
+		var source: MilitaryCohort = state.force.military_cohorts.get(batch.source_cohort)
 		if source == null or source.captured_current < some.count:
 			return Msg.make("order.refused.prisoner_source_gone")
 		var code := batch.holder_code
@@ -366,10 +362,10 @@ static func __look(repo: DataRepository, state: GameState, terms: PrisonerPropos
 		var realm := ArmySystem.realm_of(repo, code, state)
 		if not repo.kingdoms.has(realm) or not repo.kingdoms.has(batch.origin_realm) or realm == batch.origin_realm:
 			return Msg.make("order.refused.prisoner_same_realm")
-		var refusal := prisoner_refusal(repo, state, batch, terms.kind)
+		var refusal := _prisoner_refusal(repo, state, batch, terms.kind)
 		if not Msg.is_ok(refusal):
 			return refusal
-		var share := prisoner_share(repo, state, code)
+		var share := _prisoner_share(repo, state, code)
 		if not share.is_ok():
 			return share.error
 		custody.batches[some.batch_id] = batch.clone()
@@ -399,7 +395,7 @@ static func __look(repo: DataRepository, state: GameState, terms: PrisonerPropos
 
 
 ## The captor follows the division delivered to its own column.
-static func prisoner_share(repo: DataRepository, state: GameState, holder: String) -> __CaptorShare:
+static func _prisoner_share(repo: DataRepository, state: GameState, holder: String) -> __CaptorShare:
 	var d := LawRule.def(repo, "ransom_captor_share")
 	if d == null or not d.is_range() or not d.for_camps or d.lowest != 0 or d.highest != 1000:
 		return __CaptorShare.refused(Msg.diag("law_system.ransom_share_law_invalid"))
@@ -411,7 +407,7 @@ static func prisoner_share(repo: DataRepository, state: GameState, holder: Strin
 
 ## Execution is never a disposition; an accepted ransom protection remains binding.
 ## Msg.ok() when the holder may dispose of `batch` by `kind`, else why not.
-static func prisoner_refusal(repo: DataRepository, state: GameState, batch: PrisonerBatch, kind: String) -> Dictionary:
+static func _prisoner_refusal(repo: DataRepository, state: GameState, batch: PrisonerBatch, kind: String) -> Dictionary:
 	if not kind in ["ransom", "exchange", "release"]:
 		return Msg.make("order.refused.prisoner_kind_unavailable")
 	if kind != "ransom":
@@ -426,7 +422,7 @@ static func prisoner_refusal(repo: DataRepository, state: GameState, batch: Pris
 	var over := BattleRecord.find(state, battle_id)
 	if battle == null and over != null:
 		agreed = over.agreements
-	var cohort: MilitaryCohort = state.military_cohorts.get(batch.source_cohort)
+	var cohort: MilitaryCohort = state.force.military_cohorts.get(batch.source_cohort)
 	var source := cohort.unit_code if cohort != null else ""
 	if source != "" and Battle.binds_in(agreed, "noble_ransom", "allow", state.absolute_day(),
 			[batch.holder_code], source):

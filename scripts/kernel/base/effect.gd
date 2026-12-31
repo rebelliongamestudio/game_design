@@ -23,8 +23,10 @@ func line(_data: DataRepository) -> Variant:
 
 
 ## The ledger's words for a number that moved.
-static func numbered(what: Variant, delta: float, why: Variant) -> Dictionary:
-	var num := (("%+d" % roundi(delta)) if delta == floorf(delta) else ("%+.1f" % delta)).replace("-", "−")
+static func numbered(what: Variant, delta: float, why: Variant, pool := "") -> Dictionary:
+	var num: Variant = GoodsFigure.change(pool, roundi(delta))
+	if num == null:
+		num = (("%+d" % roundi(delta)) if delta == floorf(delta) else ("%+.1f" % delta)).replace("-", "−")
 	return Msg.make("court.effect", {"what": what, "num": num}) if Msg.is_blank(why) \
 		else Msg.make("court.effect_reason", {"what": what, "num": num, "reason": why})
 

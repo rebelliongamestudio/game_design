@@ -1,7 +1,7 @@
 class_name DefeatSystem
 extends RefCounted
 ## What a lost town costs the crown — never a Game Over: the campaign plays on.
-## SiegeSystem.capture calls on_town_lost once the town's manors have moved.
+## SiegeSystem._capture calls on_town_lost once the town's manors have moved.
 ##
 ##  1. the treasury: battle_defeat_treasury_permille of a POSITIVE treasury,
 ##     whole gold rounded down (treasury x permille / 1000), one ledger line
@@ -19,7 +19,7 @@ extends RefCounted
 ##     reason in OpinionDrift's form "lost <town> to the raiders (opposes, <axis>)";
 ##
 ## The scene the council has of it is the story's: WarBeats hears of the town (TownFell).
-## Once per loss: GameState.town_losses keeps a TownTake.Loss; the same key
+## Once per loss: SiegeData.town_losses keeps a TownTake.Loss; the same key
 ## again does nothing. Taking the town back (liberation) calls nothing here, so
 ## nothing is refunded. Whole numbers but the drift weight, no random number.
 
@@ -29,12 +29,12 @@ const SOURCE := "defeat"
 
 ## The loss of `town_code` to `host_code` today: the three costs above. Returns
 ## null for a loss already paid, else what it cost.
-static func on_town_lost(repo: DataRepository, state: GameState, town_code: String, host_code: String) -> SiegeNews.Cost:
+static func _on_town_lost(repo: DataRepository, state: GameState, town_code: String, host_code: String) -> SiegeNews.Cost:
 	var day := state.absolute_day()
-	for l: TownTake.Loss in state.town_losses:
+	for l: TownTake.Loss in state.siege.town_losses:
 		if l.is_loss(town_code, host_code, day):
 			return null
-	state.town_losses.append(TownTake.Loss.lost(town_code, host_code, day))
+	state.siege.add_loss(TownTake.Loss.lost(town_code, host_code, day))
 	var cost: SiegeNews.Cost = SiegeNews.of(SiegeNews.COST, host_code, town_code, day)
 	cost.gold = _treasury(repo, state, town_code, host_code)
 	cost.morale = _morale(repo, state, town_code, host_code)
@@ -44,7 +44,7 @@ static func on_town_lost(repo: DataRepository, state: GameState, town_code: Stri
 
 ## The gold a loss takes from `treasury`: permille of it, rounded down; 0 for
 ## an empty or indebted treasury.
-static func treasury_loss(treasury: int, permille: int) -> int:
+static func __treasury_loss(treasury: int, permille: int) -> int:
 	if treasury <= 0 or permille <= 0:
 		return 0
 	@warning_ignore("integer_division")  # whole gold, rounded down
@@ -52,14 +52,14 @@ static func treasury_loss(treasury: int, permille: int) -> int:
 
 
 ## One seat's blow: −round(base x (1 + weight)), weight in −1..1, so 0..−2 x base.
-static func opinion_loss(base: int, w: float) -> int:
+static func __opinion_loss(base: int, w: float) -> int:
 	return -roundi(float(base) * (1.0 + clampf(w, -1.0, 1.0)))
 
 
 ## --- inside ------------------------------------------------------------------
 
 static func _treasury(repo: DataRepository, state: GameState, town: String, host_code: String) -> int:
-	var gold := treasury_loss(int(state.metrics.get("treasury", 0)), int(repo.bal("battle_defeat_treasury_permille")))
+	var gold := __treasury_loss(int(state.realm.treasury), int(repo.bal("battle_defeat_treasury_permille")))
 	if gold <= 0:
 		return 0
 	var out := WorldLedger.apply(repo, state, "metrics.treasury", -float(gold),
@@ -93,18 +93,18 @@ static func _council(repo: DataRepository, state: GameState, town: String, host_
 	var out: Array[Change.OfOpinion] = []
 	var sig := OpinionDrift.signature_for(repo, SIGNATURE, {})
 	var base := int(repo.bal("battle_defeat_opinion"))
-	var seats: Array = state.council.keys()
+	var seats: Array = state.people.council.keys()
 	seats.sort()
 	for seat: String in seats:
-		var id := String(state.council[seat])
-		var c: Character = state.characters.get(id)
+		var id := String(state.people.council[seat])
+		var c: Character = state.people.characters.get(id)
 		if c == null:
 			continue
-		var delta := opinion_loss(base, OpinionDrift.weight(sig, c) if not sig.is_empty() else 0.0)
+		var delta := __opinion_loss(base, OpinionDrift.weight(sig, c) if not sig.is_empty() else 0.0)
 		if delta == 0:
 			continue
 		var axis := OpinionDrift.dominant_axis(sig, c.ideology) if not sig.is_empty() else "realm"
 		var reason := Msg.make(EnemyHost.told_of(state, host_code, "opinion.reason.town_lost"), {"town": town, "stance": "opposes", "axis": axis})
-		c.change_opinion(delta, reason, state.tick)
+		Character.edit_of(state, id).change_opinion(delta, reason, state.tick)
 		out.append(Change.OfOpinion.new(id, delta, reason))
 	return out

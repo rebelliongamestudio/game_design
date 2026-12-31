@@ -5,7 +5,7 @@ extends RefCounted
 ## BattleChoice.
 
 ## The phase of an event that a siege asks (SiegeMine) and no battle does.
-const SIEGE := "siege"
+const _SIEGE := "siege"
 
 var event_id := ""
 var trigger := ""          ## BattleEvents.__trigger
@@ -17,6 +17,7 @@ var cooldown_days := 0
 var threshold := 0         ## the trigger's
 
 
+## A row of data/battle/battle_events.csv.
 static func of(line: CsvLine) -> BattleEventRule:
 	var out := BattleEventRule.new()
 	out.event_id = line.text("event_id")

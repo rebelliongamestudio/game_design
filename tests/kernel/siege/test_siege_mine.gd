@@ -28,7 +28,7 @@ func _id() -> String:
 ## The mine half dug, and the timbers begin to give today; the king is far away.
 func _alarm() -> Dictionary:
 	_dig()
-	Siege.edit_of(state, _id()).set_mine(1500)
+	state.siege.siege_to_write(_id())._set_mine(1500)
 	repo.battle_events[SiegeMine.EVENT].chance_permille = 1000
 	return SiegeMine.question(repo, state)
 
@@ -39,20 +39,20 @@ func _kinds() -> Array:
 
 func test_two_hundred_men_dig_at_most_and_pay_by_the_day() -> void:
 	_dig()
-	Siege.edit_of(state, _id()).set_plan({"mine": 300})
-	var gold := float(state.metrics["treasury"])
-	SiegeMine.dig(repo, state, _id())
+	state.siege.siege_to_write(_id())._set_plan({"mine": 300})
+	var gold := state.realm.treasury
+	SiegeMine._dig(repo, state, _id())
 	assert_eq(siege.record().mine, 200, "no more find room")
-	assert_almost_eq(float(state.metrics["treasury"]), gold - 10.0, 0.01, "200 of 3,000 man-days of 150 gold")
+	assert_almost_eq(state.realm.treasury, gold - 10.0, 0.01, "200 of 3,000 man-days of 150 gold")
 	assert_eq(SiegeMine.days_left(repo, state, siege.record(), 300), 14)
-	state.metrics["treasury"] = 5
-	SiegeMine.dig(repo, state, _id())
+	state.realm.treasury = 5
+	SiegeMine._dig(repo, state, _id())
 	assert_eq(siege.record().mine, 200, "a day that cannot be paid is not dug")
 
 
 func test_the_whole_mine_costs_its_price_and_breaches_the_walls() -> void:
 	_dig()
-	Siege.edit_of(state, _id()).set_mine(2800)
+	state.siege.siege_to_write(_id())._set_mine(2800)
 	assert_false(SiegeStorm.possible(repo, state, siege.record()))
 	siege.day()
 	assert_true(siege.record().breach)
@@ -71,13 +71,13 @@ func test_the_whole_mine_costs_its_price_and_breaches_the_walls() -> void:
 func test_no_mine_under_a_citadel_or_an_open_town() -> void:
 	for works: String in ["citadel", "town"]:
 		_dig(works)
-		SiegeMine.dig(repo, state, _id())
+		SiegeMine._dig(repo, state, _id())
 		assert_eq(siege.record().mine, 0, works)
 
 
 func test_the_player_is_asked_and_the_day_waits() -> void:
 	_alarm()
-	state.sieges[_id()].tunnel = null
+	state.siege.sieges[_id()].tunnel = null
 	var day := siege.engine.resolve_day(state)
 	assert_eq(day.status, Progress.BLOCKED)
 	assert_eq(day.decision["kind"], SiegeMine.KIND)
@@ -90,7 +90,7 @@ func test_the_player_is_asked_and_the_day_waits() -> void:
 	for s: GameState in [state, saved]:
 		assert_true(siege.engine.resolve_decision(s, token, "reroute").is_ok())
 		assert_eq(siege.engine.resolve_day(s).status, Progress.COMPLETE)
-		assert_eq(s.sieges[_id()].mine, 1400, "a fifth lost, and the day's digging")
+		assert_eq(s.siege.sieges[_id()].mine, 1400, "a fifth lost, and the day's digging")
 	assert_eq(SaveLoad.state_hash(saved), SaveLoad.state_hash(state))
 
 
@@ -102,19 +102,19 @@ func test_a_commander_takes_the_steadiest_answer_he_can_pay_for() -> void:
 
 func test_shoring_is_paid_and_stops_the_work_two_days() -> void:
 	var asked := _alarm()
-	var gold := float(state.metrics["treasury"])
-	var goods := float(state.metrics["grain"])
+	var gold := state.realm.treasury
+	var goods := state.realm.grain
 	assert_true(SiegeMine.choose(repo, state, asked, "shore").is_ok())
-	assert_almost_eq(float(state.metrics["treasury"]), gold - 7.0, 0.01)
-	assert_almost_eq(float(state.metrics["grain"]), goods - 20.0, 0.01)
-	SiegeMine.dig(repo, state, _id())
+	assert_almost_eq(state.realm.treasury, gold - 7.0, 0.01)
+	assert_almost_eq(state.realm.grain, goods - 20.0, 0.01)
+	SiegeMine._dig(repo, state, _id())
 	assert_eq(siege.record().mine, 1500, "nobody digs today")
 	assert_eq(SiegeMine.choose(repo, state, asked, "stop").status, DecisionReply.STALE, "it is answered")
 
 
 func test_without_timber_it_cannot_be_shored() -> void:
 	var asked := _alarm()
-	state.metrics["grain"] = 10
+	state.realm.grain = 10
 	assert_eq(SiegeMine.choose(repo, state, asked, "shore").error, Msg.make("siege.mine.no_timber"))
 	assert_false("shore" in SiegeMine.question(repo, state)["choices"])
 
@@ -154,16 +154,16 @@ func test_a_mine_given_up_sends_its_men_to_the_blockade() -> void:
 func test_the_alarm_waits_its_days_and_a_part_of_the_work() -> void:
 	SiegeMine.choose(repo, state, _alarm(), "continue")
 	__risk(0)
-	var first := state.sieges[_id()].tunnel.token
-	Siege.edit_of(state, _id()).set_mine(1500)
+	var first := state.siege.sieges[_id()].tunnel.token
+	state.siege.siege_to_write(_id())._set_mine(1500)
 	assert_true(SiegeMine.question(repo, state).is_empty(), "not twice a day")
-	assert_eq(state.sieges[_id()].tunnel.token, first)
+	assert_eq(state.siege.sieges[_id()].tunnel.token, first)
 	_dig()
-	Siege.edit_of(state, _id()).set_mine(500)
+	state.siege.siege_to_write(_id())._set_mine(500)
 	repo.battle_events[SiegeMine.EVENT].chance_permille = 1000
 	assert_true(SiegeMine.question(repo, state).is_empty(), "too short to fall in")
 	repo.battle_events.clear()
-	Siege.edit_of(state, _id()).set_mine(1500)
+	state.siege.siege_to_write(_id())._set_mine(1500)
 	assert_true(SiegeMine.question(repo, state).is_empty(), "no such event, no danger")
 	assert_null(siege.record().tunnel, "and not looked at")
 
@@ -171,11 +171,11 @@ func test_the_alarm_waits_its_days_and_a_part_of_the_work() -> void:
 ## The phase begins again after an answer: a siege already looked at today is not drawn a second time.
 func test_of_two_sieges_the_first_is_drawn_once_when_the_second_asks() -> void:
 	_dig()
-	Siege.edit_of(state, _id()).set_mine(1500)
+	state.siege.siege_to_write(_id())._set_mine(1500)
 	var first := _id()
 	var second := "zz"
 	assert_lt(first, second, "it is looked at after the first")
-	state.sieges[second] = state.sieges[first].clone()
+	state.siege.put(second, state.siege.sieges[first].clone())
 	repo.battle_events[SiegeMine.EVENT].chance_permille = 500
 	# a stream whose first draw brings nothing and whose second asks
 	for tried: int in 200:
@@ -185,12 +185,12 @@ func test_of_two_sieges_the_first_is_drawn_once_when_the_second_asks() -> void:
 			break
 	var asked := SiegeMine.question(repo, state)
 	assert_eq(asked["siege"], second)
-	assert_eq(state.sieges[first].tunnel.checked, state.absolute_day())
+	assert_eq(state.siege.sieges[first].tunnel.checked, state.absolute_day())
 	assert_true(SiegeMine.choose(repo, state, asked, "reroute").is_ok())
 	var stream: Dictionary = state.rng.to_dict()
 	assert_true(SiegeMine.question(repo, state).is_empty())
 	assert_eq(state.rng.to_dict(), stream, "nothing is drawn again")
-	assert_eq(state.sieges[first].tunnel.token, "")
+	assert_eq(state.siege.sieges[first].tunnel.token, "")
 
 
 func test_an_old_save_has_no_mine() -> void:
@@ -209,13 +209,13 @@ func test_a_hosts_spare_diggers_go_to_the_blockade() -> void:
 	var rec := siege.record().clone()
 	rec.attacker = repo.resolve_realm("raider_realm")
 	var plan := {"blockade": 600, "mine": 1200, "bombard": 0, "ladders": 100, "engines": 100}
-	assert_eq(SiegeMine.spare(repo, state, rec, plan), {"blockade": 1600, "mine": 200, "bombard": 0, "ladders": 100, "engines": 100},
+	assert_eq(SiegeMine._spare(repo, state, rec, plan), {"blockade": 1600, "mine": 200, "bombard": 0, "ladders": 100, "engines": 100},
 		"no more find room")
-	rec.write_tunnel().answer("stop")
-	assert_eq(SiegeMine.spare(repo, state, rec, plan)["mine"], 0, "a mine given up is not begun again")
+	rec._write_tunnel()._answer("stop")
+	assert_eq(SiegeMine._spare(repo, state, rec, plan)["mine"], 0, "a mine given up is not begun again")
 	rec.tunnel = null
 	rec.breach = true
-	assert_eq(SiegeMine.spare(repo, state, rec, plan)["mine"], 0, "nor behind a breach")
+	assert_eq(SiegeMine._spare(repo, state, rec, plan)["mine"], 0, "nor behind a breach")
 
 
 func test_a_host_digs_without_gold_and_the_king_is_told() -> void:
@@ -231,8 +231,8 @@ func test_a_host_digs_without_gold_and_the_king_is_told() -> void:
 	HostIntent.turn(repo, state, host, "SIEGE", "test")
 	record.target_kind = "town"
 	record.target_id = town
-	EnemyHostMarch.ensure_deployments(repo, state)
-	state.sieges.clear()
+	EnemyHostMarch._ensure_deployments(repo, state)
+	state.siege.sieges.clear()
 	SiegeOpening.ensure_for(repo, state, host)
 	var events := HostSieges.settle_day(repo, state)
 	assert_eq(Siege.at_town(state, town).mine, 200)

@@ -17,6 +17,11 @@ var stage := ""            # the stage it has come to as far as the king knows; 
 var moves: Array[ArcMove] = []   # oldest first, those from before it opened with them
 
 
+## How the story `arc` stands, null for one that nothing has moved yet.
+static func of(state: GameState, arc: String) -> ChapterArc:
+	return state.court.arcs.get(arc)
+
+
 ## The month it came to the stage it stands at; 0 before it opens.
 func stage_tick() -> int:
 	for at in range(moves.size() - 1, -1, -1):
@@ -25,12 +30,14 @@ func stage_tick() -> int:
 	return 0
 
 
-func count(months: Dictionary[String, int]) -> void:
+## The month's count of the endings that need a run.
+func _count(months: Dictionary[String, int]) -> void:
 	touch()
 	months_held = months
 
 
-func end(how: String, month: int, why: Dictionary) -> void:
+## The story is over: its outcome, the month, and the message that says why.
+func _end(how: String, month: int, why: Dictionary) -> void:
 	touch()
 	months_held = {}
 	outcome = how
@@ -38,12 +45,14 @@ func end(how: String, month: int, why: Dictionary) -> void:
 	reason = why
 
 
-func tell(month: int) -> void:
+## Its ending went before the council in `month`.
+func _tell(month: int) -> void:
 	touch()
 	told = month
 
 
-func move(by: ArcMove) -> void:
+## Something moved it, and maybe to a new stage.
+func _move(by: ArcMove) -> void:
 	touch()
 	moves.append(by)
 	if by.stage != "":

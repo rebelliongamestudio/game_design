@@ -81,7 +81,8 @@ text = "0"
 [node name="Name_grain" type="Label" parent="Scroll/Body/Resources/Pair_grain" unique_id=1351329625]
 layout_mode = 2
 theme_type_variation = &"DashCaption"
-text = "civil goods"
+text = "carts of civil goods"
+autowrap_mode = 3
 
 [node name="Icon_population" type="Control" parent="Scroll/Body/Resources" unique_id=394620965]
 custom_minimum_size = Vector2(24, 24)

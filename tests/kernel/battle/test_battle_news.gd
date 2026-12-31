@@ -52,7 +52,7 @@ func test_there_is_a_row_for_every_kind() -> void:
 func test_a_row_reads_back_as_it_was_saved() -> void:
 	for kind in rows():
 		var row := rows()[kind]
-		var news := BattleNews.of_row(row)
+		var news := BattleNews._of_row(row)
 		if kind == "round":   # a pair's outcome is null when it is empty
 			row["pairs"][0]["outcome"] = news.to_dict()["pairs"][0]["outcome"]
 		assert_eq(JSON.stringify(news.to_dict(), "", true), JSON.stringify(row, "", true), kind)
@@ -61,37 +61,37 @@ func test_a_row_reads_back_as_it_was_saved() -> void:
 
 func test_a_copy_has_every_field_and_shares_none() -> void:
 	for kind in rows():
-		var news := BattleNews.of_row(rows()[kind])
+		var news := BattleNews._of_row(rows()[kind])
 		var copy := news.clone() as BattleNews
 		assert_eq(copy.get_script(), news.get_script(), kind)
 		assert_eq(copy.to_dict(), news.to_dict(), kind)
 		assert_eq(copy.fingerprint(), news.fingerprint(), kind)
-		assert_true(copy.says_the_same(news), kind)
+		assert_true(copy._says_the_same(news), kind)
 
 
 ## Each value of each row is changed in turn: it must show in the save, in the fingerprint and in a copy.
 func test_every_value_shows_in_the_save_the_copy_and_the_fingerprint() -> void:
 	var seen := 0
 	for kind in rows():
-		var news := BattleNews.of_row(rows()[kind])
+		var news := BattleNews._of_row(rows()[kind])
 		for way in EveryValue.ways(rows()[kind]):
 			if way == ["kind"] or way.has("outcome"):
 				continue
 			var row := rows()[kind].duplicate(true)
 			EveryValue.spoil(row, way)
-			var other := BattleNews.of_row(row)
+			var other := BattleNews._of_row(row)
 			var said := "%s: %s" % [kind, "/".join(way.map(func(step: Variant) -> String: return str(step)))]
 			assert_ne(other.to_dict(), news.to_dict(), said + " in the save")
 			assert_ne(other.fingerprint(), news.fingerprint(), said + " in the fingerprint")
 			assert_eq((other.clone() as BattleNews).to_dict(), other.to_dict(), said + " in the copy")
-			assert_false(other.says_the_same(news), said)
+			assert_false(other._says_the_same(news), said)
 			seen += 1
 	assert_gt(seen, 150, "values changed")
 
 
 ## A kind that names no sides and no place saves none, and says so.
 func test_a_join_has_no_field() -> void:
-	var news := BattleNews.of_row(rows()["join"])
+	var news := BattleNews._of_row(rows()["join"])
 	assert_null(news.field)
 	assert_eq(news.units_of("att"), [] as Array[String])
 	assert_false(news.to_dict().has("town"))
@@ -99,18 +99,18 @@ func test_a_join_has_no_field() -> void:
 
 ## Days made one for a letter say from which day, and no longer how each was drawn.
 func test_days_made_one_are_saved_without_a_draw() -> void:
-	var day := BattleNews.of_row(rows()["round"]) as BattleNews.Round
+	var day := BattleNews._of_row(rows()["round"]) as BattleNews.Round
 	var next := day.clone() as BattleNews.Round
 	next.round = 3
 	next.field.att.append("a3")
-	var told := BattleLetters.fold([day, BattleNews.of_row(rows()["join"]), next] as Array[BattleNews])
+	var told := BattleLetters.fold([day, BattleNews._of_row(rows()["join"]), next] as Array[BattleNews])
 	assert_eq(told.map(func(news: BattleNews) -> String: return news.kind), ["join", "round"])
 	var sum := told[1] as BattleNews.Round
 	assert_eq([sum.from_round, sum.round, sum.results["a1"].dead, sum.results["a1"].morale, sum.left.size()], [2, 3, 6, -10, 4])
 	assert_eq(sum.units_of("att"), ["a1", "a2", "a3"] as Array[String])
 	assert_eq([day.round, day.results["a1"].dead, day.left.size()], [2, 3, 2], "the days themselves are not written")
 	assert_false(sum.to_dict().has("odds"))
-	assert_eq(BattleNews.of_row(sum.to_dict()).to_dict(), sum.to_dict())
+	assert_eq(BattleNews._of_row(sum.to_dict()).to_dict(), sum.to_dict())
 
 
 ## Each list of the state that holds news gives every row back as its class, saves the rows it was given, and
@@ -118,13 +118,13 @@ func test_days_made_one_are_saved_without_a_draw() -> void:
 func test_every_list_reads_saves_and_copies_its_news() -> void:
 	var saved := rows().values()
 	for i in saved.size():   # as the classes save them: an empty outcome of a pair is null
-		saved[i] = BattleNews.of_row(saved[i]).to_dict()
+		saved[i] = BattleNews._of_row(saved[i]).to_dict()
 	var book := Battle.Book.new()
 	book.read({"report_events": saved})
 	var journal := DayJournal.new()
 	journal.read({"battles": saved})
 	var record := BattleRecord.from_dict({"battle_id": 3, "events": saved})
-	var untold := BattleNews.Untold.new(BattleNews.of_rows(saved))
+	var untold := BattleNews.Untold.new(BattleNews._of_rows(saved))
 	for held: Array in [[book, "report_events", "report_events"], [journal, "battles", "battles"], [record, "news", "events"],
 			[untold, "news", "news"]]:
 		var owner_: StateRecord = held[0]
@@ -154,28 +154,29 @@ func test_a_record_tells_its_news_from_its_choices() -> void:
 	assert_eq(BattleRecord.from_dict(record.to_dict()).fingerprint(), record.fingerprint())
 
 
-## The news no letter has told is saved under its battle as the bare list it always was.
-func test_the_untold_news_is_saved_as_a_list() -> void:
+## The news no letter has told is read back from a save in its own classes.
+func test_the_untold_news_is_saved_by_its_battle() -> void:
 	var state := GameState.new()
-	state.battle_untold["7"] = BattleNews.Untold.new(BattleNews.of_rows([rows()["start"], rows()["join"]]))
-	var saved := BattleNews.Untold.save_all(state.battle_untold)
-	assert_eq((saved["7"] as Array).map(func(row: Dictionary) -> String: return row["kind"]), ["start", "join"])
-	var back: Dictionary[String, BattleNews.Untold] = {}
-	BattleNews.Untold.load_all(saved, back)
-	assert_eq(BattleNews.Untold.save_all(back), saved)
+	state.letters.hold_news(7, BattleNews._of_rows([rows()["start"], rows()["join"]]))
+	var back := LettersData.new()
+	var saved := {}
+	state.letters.save_into(saved)
+	back.load_from(JSON.parse_string(JSON.stringify(saved)))
+	assert_eq(back.battle_untold["7"].news.map(func(news: BattleNews) -> String: return news.kind), ["start", "join"])
+	assert_eq(back.to_dict(), state.letters.to_dict())
 
 
 ## A battle's book has each news once, whoever says it again, and keeps a copy of its own.
 func test_the_book_notes_the_same_news_once() -> void:
 	var battle := Battle.new()
-	var news := BattleNews.of_row(rows()["round"])
+	var news := BattleNews._of_row(rows()["round"])
 	battle.id = news.battle_id
-	var again := BattleNews.of_row(rows()["round"])
-	BattleReport.note(battle, [news] as Array[BattleNews])
-	BattleReport.note(battle, [again] as Array[BattleNews])
+	var again := BattleNews._of_row(rows()["round"])
+	BattleReport._note(battle, [news] as Array[BattleNews])
+	BattleReport._note(battle, [again] as Array[BattleNews])
 	assert_eq(battle.book.report_events.size(), 1)
 	news.substep_index = 5   # as the day files it
 	assert_eq(battle.book.report_events[0].substep_index, 0)
 	(again as BattleNews.Round).round += 1
-	BattleReport.note(battle, [again] as Array[BattleNews])
+	BattleReport._note(battle, [again] as Array[BattleNews])
 	assert_eq(battle.book.report_events.size(), 2)

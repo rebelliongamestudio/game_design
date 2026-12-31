@@ -28,11 +28,11 @@ func _refused(occasion: String) -> String:
 	return String(sys.validate(_ask(occasion), s).get("key", ""))
 
 func _memory(family: String) -> int:
-	return s.houses[family].memory
+	return s.realm.houses[family].memory
 
 func test_a_knighting_aid_takes_a_tenth_of_each_houses_year_and_costs_no_memory() -> void:
 	_rich_houses()
-	var treasury := int(s.metrics["treasury"])
+	var treasury := int(s.realm.treasury)
 	var owed := 0
 	var purses := {}
 	var memories := {}
@@ -44,14 +44,14 @@ func test_a_knighting_aid_takes_a_tenth_of_each_houses_year_and_costs_no_memory(
 	var req := _ask("knight")
 	assert_true(Msg.is_ok(sys.validate(req, s)))
 	sys.execute(req, s)
-	assert_eq(int(s.metrics["treasury"]), treasury + owed - 2, "the aid, less the letter under the great seal")
+	assert_eq(int(s.realm.treasury), treasury + owed - 2, "the aid, less the letter under the great seal")
 	for family: String in HouseContract.houses(data, s):
 		assert_eq(HouseContract.purse_of(s, family), int(purses[family]) - _tax(family) * Calendar.TICKS_PER_YEAR * int(data.bal("aid_permille")) / 1000)
 		assert_eq(_memory(family), int(memories[family]), "a custom aid costs no memory")
 
 func test_the_aids_ledger_line_carries_the_gold_raised() -> void:
 	_rich_houses()
-	var treasury := float(s.metrics["treasury"])
+	var treasury := s.realm.treasury
 	var out := sys.execute(_ask("other"), s)
 	var lines := out.under("treasury").filter(
 		func(e: Change.OfMetric) -> bool: return Msg.key_of(e.reason) == "outcome.aid.asked")
@@ -59,7 +59,7 @@ func test_the_aids_ledger_line_carries_the_gold_raised() -> void:
 	var raised := int((lines[0].reason as Dictionary)["params"]["gold"])
 	assert_gt(raised, 0)
 	assert_almost_eq(lines[0].delta, float(raised), 0.001)
-	assert_almost_eq(float(s.metrics["treasury"]), treasury + raised - 2.0, 0.001, "less the letter under the great seal")
+	assert_almost_eq(s.realm.treasury, treasury + raised - 2.0, 0.001, "less the letter under the great seal")
 
 func test_the_knighting_aid_is_once_a_reign() -> void:
 	_rich_houses()
@@ -122,11 +122,11 @@ func test_a_house_pays_only_what_its_purse_holds() -> void:
 	_rich_houses()
 	var family: String = HouseContract.houses(data, s)[0]
 	HouseBook.edit_of(s, family).purse = 7
-	var treasury := int(s.metrics["treasury"])
+	var treasury := int(s.realm.treasury)
 	var gold := __given("other")
 	assert_eq(HouseContract.purse_of(s, family), 0)
-	assert_eq(int(s.metrics["treasury"]), treasury + gold)
-	var lines := s.houses[family].log.filter(func(e: Change.Entry) -> bool: return e.kind == HouseBook.AID)
+	assert_eq(int(s.realm.treasury), treasury + gold)
+	var lines := s.realm.houses[family].log.filter(func(e: Change.Entry) -> bool: return e.kind == HouseBook.AID)
 	assert_eq(lines[0].delta, -7.0)
 
 ## What leaves a purse is what reaches the treasury: the ledger holds the chest
@@ -134,7 +134,7 @@ func test_a_house_pays_only_what_its_purse_holds() -> void:
 func test_an_aid_takes_from_the_purses_only_what_the_treasury_receives() -> void:
 	_rich_houses()
 	var most := WorldField.schema_for(data, "metrics.treasury").highest
-	s.metrics["treasury"] = most - 10.0
+	s.realm.treasury = most - 10.0
 	var before := 0
 	for family: String in HouseContract.houses(data, s):
 		before += HouseContract.purse_of(s, family)
@@ -143,11 +143,11 @@ func test_an_aid_takes_from_the_purses_only_what_the_treasury_receives() -> void
 	var told := 0
 	for family: String in HouseContract.houses(data, s):
 		after += HouseContract.purse_of(s, family)
-		for e in s.houses[family].log:
+		for e in s.realm.houses[family].log:
 			told += int(e.delta) if e.kind == HouseBook.AID else 0
 	assert_eq(before - after, 10, "no gold vanishes on the way")
 	assert_eq(told, -10, "and the houses' logs say what they gave")
-	assert_eq(float(s.metrics["treasury"]), most)
+	assert_eq(s.realm.treasury, most)
 
 ## A ledger that refuses the line moves no gold at all.
 func test_an_aid_the_ledger_refuses_costs_the_houses_nothing() -> void:

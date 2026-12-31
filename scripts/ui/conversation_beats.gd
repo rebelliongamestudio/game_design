@@ -90,9 +90,11 @@ static func build(report: TickReport, kernel: Kernel, taken: Array[String] = [])
 		if id == "":
 			continue
 		# a concern that carries a date (treasury_months) names it as {day}
-		var vars := {"value": Msg.grouped(int(c["value"]))}
+		var metric := String(c["metric"])   # goods go under their pool's cart ending (GoodsFigure)
+		var goods := GoodsFigure.pool_of(metric) != ""
+		var vars := {GoodsFigure.param(metric, "value"): int(c["value"]) if goods else Msg.grouped(int(c["value"]))}
 		if c.has("line"):   # one past a line names it as {line}
-			vars["line"] = Msg.grouped(int(c["line"]))
+			vars[GoodsFigure.param(metric, "line")] = int(c["line"]) if goods else Msg.grouped(int(c["line"]))
 		if c.has("day"):
 			vars["day"] = c["day"]
 		if c.has("faction"):   # and one about a faction names it as {faction}
@@ -233,7 +235,9 @@ static func summary_lines(report: TickReport, kernel: Kernel) -> Array:
 		lines.append(TemplateVoicer.line(data, "council_summary_reminds", [], report.tick))
 	return lines
 
-## What a minister says of an order he explains (OrderLessons): messages, said together.
+## What a minister says of an order he explains (OrderLessons): messages, said together. Of one given on
+## an earlier day he says which and when.
 static func lesson_lines(said: OrderLessons.Said, kernel: Kernel) -> Array:
-	return said.changes + [TemplateVoicer.line(kernel.data, "lesson_" + said.lesson, kernel.people.person(said.speaker).traits,
+	var when: Array = [] if said.day == kernel.time.today() else [Msg.make("court.lesson.given_on", {"date": Calendar.date_of_day(said.day), "label": said.order})]
+	return when + said.changes + [TemplateVoicer.line(kernel.data, "lesson_" + said.lesson, kernel.people.person(said.speaker).traits,
 		kernel.time.tick(), {"months": said.months})]

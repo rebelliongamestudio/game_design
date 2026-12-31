@@ -10,8 +10,8 @@ var told: Array[OrderLessons.Said] = []
 func before_each() -> void:
 	data = SuiteData.repo()
 	state = SuiteData.campaign(data, 42)
-	state.metrics["treasury"] = 60000.0
-	state.metrics["lord_gold"] = 60000.0
+	state.realm.treasury = 60000.0
+	state.realm.lord_gold = 60000.0
 	session.use_data(data)
 	session.run(&"adopt_state", [state])
 	told = []
@@ -42,11 +42,14 @@ func __words(lesson: OrderLessons.Said) -> String:
 func test_the_first_relief_is_explained_from_what_it_moved() -> void:
 	__order("ROYAL_RELIEF")
 	assert_eq(told.size(), 1)
-	assert_eq(told[0].speaker, session.kernel.state.council["chaplain"])
+	assert_eq(told[0].speaker, session.kernel.state.people.council["chaplain"])
 	var words := __words(told[0])
 	assert_string_contains(words, "treasury down %s" % Msg.grouped(int(data.bal("relief_gold"))))
 	assert_string_contains(words, "peasant contentment up %d" % int(data.bal("relief_contentment")))
 	assert_string_contains(words, "%d months" % data.actions["ROYAL_RELIEF"].cooldown_ticks)
+	assert_false(words.contains("you ordered"), "it is of today")
+	told[0].day -= 3
+	assert_string_contains(__words(told[0]), "you ordered this: ", "told late, he says which order and when")
 	TranslationServer.set_locale("zh")
 	assert_string_contains(__words(told[0]), "国库少了%s" % Msg.grouped(int(data.bal("relief_gold"))))
 
@@ -85,8 +88,8 @@ func test_the_minister_who_proposed_it_explains_it() -> void:
 	var report := TickReport.new()
 	report.suggestions = [{"seat": "marshal", "request": ActionRequest.make("ROYAL_RELIEF")}]
 	var outcome := OrderOutcome.new("ROYAL_RELIEF")
-	assert_eq(OrderLessons.of(data, state, report, {}, outcome).speaker, state.council["marshal"])
-	assert_eq(OrderLessons.of(data, state, null, {}, outcome).speaker, state.council["chaplain"])
+	assert_eq(OrderLessons.of(data, state, report, {}, outcome).speaker, state.people.council["marshal"])
+	assert_eq(OrderLessons.of(data, state, null, {}, outcome).speaker, state.people.council["chaplain"])
 
 
 ## Nothing is said to have moved that the order did not move.
@@ -101,15 +104,15 @@ func test_what_moved_is_called_by_its_name() -> void:
 	outcome.effects = [Change.OfMetric.new("lord_civil", -125.0, Msg.make("world.month.lord_civil")),
 		Change.OfMetric.new("lord_strategic", -20.0, Msg.make("world.month.lord_civil")), Change.OfMetric.new("treasury", -1.0, Msg.make("world.month.crown_tax"))]
 	assert_eq(Words.text(NameAnswers.of(data, state), OrderLessons.of(data, state, null, {}, outcome).changes[0]),
-		"So far this has moved: your civil goods down 125, your strategic goods down 20, treasury down 1.")
+		"It moved: your civil goods down 6.3 carts, your strategic goods down 0.3 carts, treasury down 1.")
 
 
 func test_it_names_whom_the_order_pleased_and_displeased() -> void:
 	var outcome := OrderOutcome.new("ROYAL_RELIEF")
-	var marshal: String = state.council["marshal"]
-	var steward: String = state.council["steward"]
+	var marshal: String = state.people.council["marshal"]
+	var steward: String = state.people.council["steward"]
 	outcome.drift = [Change.OfOpinion.new(marshal, -4), Change.OfOpinion.new(steward, 3),
-		Change.OfOpinion.new(state.council["chaplain"], 9)]
+		Change.OfOpinion.new(state.people.council["chaplain"], 9)]
 	var lines := OrderLessons.of(data, state, null, {}, outcome).changes
 	assert_eq(lines, [Msg.make("court.lesson.pleased", {"character": steward}),
 		Msg.make("court.lesson.displeased", {"character": marshal})])

@@ -1,5 +1,5 @@
 extends GutTest
-## What DEV MODE may do to a reign (DevOrders, #1696): three commands of the kernel, refused while it is
+## What DEV MODE may do to a reign (DevOrders, #1696): commands of the kernel, refused while it is
 ## off, and a reign run on by them is one that was played.
 
 const SuiteData := preload("res://tests/suite_data.gd")
@@ -34,7 +34,8 @@ func __begun() -> void:
 
 
 func test_none_is_taken_while_dev_mode_is_off_or_no_reign_runs() -> void:
-	var orders := {&"dev_run_on": [9], &"dev_gold": [1000], &"dev_event": [k.data.events_by_id.keys()[0]]}
+	var orders := {&"dev_run_on": [9], &"dev_gold": [1000], &"dev_event": [k.data.events_by_id.keys()[0]],
+		&"dev_set": ["metrics.treasury", 5.0]}
 	DevMode.on = true
 	for kind: StringName in orders:
 		assert_eq((__ask(kind, orders[kind]) as Answer).error["key"], "dev.refused.no_reign", kind)
@@ -50,12 +51,12 @@ func test_none_is_taken_while_dev_mode_is_off_or_no_reign_runs() -> void:
 
 func test_gold_reaches_the_treasury_with_its_reason() -> void:
 	__begun()
-	var held := float(k.state.metrics["treasury"])
+	var held := k.state.realm.treasury
 	assert_true((__ask(&"dev_gold", [5000]) as Answer).is_ok())
-	assert_eq(float(k.state.metrics["treasury"]), held + 5000.0)
+	assert_eq(k.state.realm.treasury, held + 5000.0)
 	assert_string_contains(str(k.state.to_dict()["purse_month"]), "dev.reason.gold")
 	assert_false((__ask(&"dev_gold", [0]) as Answer).is_ok())
-	assert_eq(float(k.state.metrics["treasury"]), held + 5000.0)
+	assert_eq(k.state.realm.treasury, held + 5000.0)
 
 
 func test_an_event_opens_by_its_code_and_the_one_that_waited_comes_again() -> void:
@@ -117,4 +118,4 @@ func test_two_years_run_on_to_the_end() -> void:
 		if not answer.is_ok():
 			return
 	gut.p("25 months in %d ms" % (Time.get_ticks_msec() - from))
-	assert_gt(k.state.battle_records.size() + k.state.battles.size(), 0, "the war came")
+	assert_gt(k.state.battle.battle_records.size() + k.state.battle.battles.size(), 0, "the war came")

@@ -15,22 +15,31 @@ func towns() -> Array[String]:
 	return out
 
 
+## The crown's units that recruits may join, in code order.
+func units_to_fill() -> Array[Unit]:
+	var out: Array[Unit] = []
+	for unit in Units.regiments_of(_repo, _repo.resolve_realm("player_realm"), _state()):
+		if ServiceTerms.of_unit(_repo, unit).takes_recruits():
+			out.append(unit)
+	return out
+
+
 ## Whether `id` can name a new order: no levy was paid for by it, and no unit came of it.
 func is_free(id: String) -> bool:
-	return RecruitmentProject.find(_state(), id) == null and not _state().army_roster.has("recruited:" + id)
+	return RecruitmentProject.find(_state(), id) == null and not _state().force.army_roster.has("recruited:" + id)
 
 
 ## The levies that were paid for, copies, the oldest first.
 func projects() -> Array[RecruitmentProject]:
 	var out: Array[RecruitmentProject] = []
-	for project in _state().army.recruitment_projects:
+	for project in RecruitmentSystem.projects(_state()):
 		out.append(project.clone() as RecruitmentProject)
 	return out
 
 
 ## The name of the unit that `project` fills up, "" for one that is still to be raised.
 func unit_filled_by(project: RecruitmentProject) -> String:
-	var unit: Unit = _state().army_roster.get(project.quote.unit_code)
+	var unit: Unit = _state().force.army_roster.get(project.quote.unit_code)
 	return unit.label if unit != null else ""
 
 

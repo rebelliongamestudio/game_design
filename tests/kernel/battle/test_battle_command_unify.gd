@@ -25,26 +25,28 @@ func _fixture(a_skill := 5, b_skill := 7) -> Dictionary:
 		"place_x_m": 0, "place_y_m": 0, "parley": {"battle_id": 1, "agreed": {}, "parties": {"att": [f1], "def": [p1]}}})
 	var b2 := Battle.from_dict({"id": 2, "att": {"units": [p2]}, "def": {"units": [f2]}, "rounds": 3, "start_day": 3, "town": "",
 		"place_x_m": 80, "place_y_m": 0, "parley": {"battle_id": 2, "agreed": {}, "parties": {"att": [p2], "def": [f2]}}})
-	state.battles.assign([b1, b2])
+	Battle.take_off(state, Battle.ids(state))
+	state.battle.add_battle(b1)
+	state.battle.add_battle(b2)
 	state.tick = 1
 	state.day = 7
-	for b: Battle in state.battles:
+	for b: Battle in state.battle.battles:
 		BattleFormation.ensure(b)
-		BattleReport.enroll(state, b, String(b.att.units[0]), "att")
-		BattleReport.enroll(state, b, String(b.def.units[0]), "def")
-		BattleDeployment.lay_out(repo, state, b)
-		BattleCommand.update_battle(repo, state, b)
-	var a := String(state.military_rosters[p1].commander_id)
-	var b_id := String(state.military_rosters[p2].commander_id)
+		BattleReport._enroll(state, b, String(b.att.units[0]), "att")
+		BattleReport._enroll(state, b, String(b.def.units[0]), "def")
+		BattleDeployment._lay_out(repo, state, b)
+		BattleCommand._update_battle(repo, state, b)
+	var a := String(state.force.military_rosters[p1].commander_id)
+	var b_id := String(state.force.military_rosters[p2].commander_id)
 	assert_ne(a, b_id)
-	state.characters[a].skills["sk_martial"] = a_skill
-	state.characters[b_id].skills["sk_martial"] = b_skill
+	Character.edit_of(state, a).skills["sk_martial"] = a_skill
+	Character.edit_of(state, b_id).skills["sk_martial"] = b_skill
 	return {"repo": repo, "state": state, "p1": p1, "p2": p2, "a": a, "b": b_id, "b1": b1, "b2": b2}
 
 func _merge(f: Dictionary) -> Battle:
-	BattleMerge.fold_battles(f.repo, f.state, f.b1, f.b2)   # the commander rule, not the contact test, is under test
-	assert_eq(f.state.battles.size(), 1)
-	return f.state.battles[0]
+	BattleMerge._fold_battles(f.repo, f.state, f.b1, f.b2)   # the commander rule, not the contact test, is under test
+	assert_eq(f.state.battle.battles.size(), 1)
+	return f.state.battle.battles[0]
 
 func test_better_martial_commander_wins_and_union_row_names_both() -> void:
 	var f := _fixture(5, 7)
@@ -59,12 +61,12 @@ func test_better_martial_commander_wins_and_union_row_names_both() -> void:
 
 func test_prestige_then_smaller_id_break_ties() -> void:
 	var f := _fixture(6, 6)
-	f.state.characters[f.a].attributes["prestige"] = 3
-	f.state.characters[f.b].attributes["prestige"] = 4
+	Character.edit_of(f.state, f.a).attributes["prestige"] = 3
+	Character.edit_of(f.state, f.b).attributes["prestige"] = 4
 	assert_eq(_merge(f).def.commander, f.b)
 	var g := _fixture(6, 6)
-	g.state.characters[g.a].attributes["prestige"] = 4
-	g.state.characters[g.b].attributes["prestige"] = 4
+	Character.edit_of(g.state, g.a).attributes["prestige"] = 4
+	Character.edit_of(g.state, g.b).attributes["prestige"] = 4
 	var want: String = g.a if g.a < g.b else g.b
 	assert_eq(_merge(g).def.commander, want)
 
@@ -90,7 +92,7 @@ func test_reinforcement_after_merge_keeps_the_unified_commander() -> void:
 	var spare: Array = f.state.regiments.keys().filter(func(c: String) -> bool: return not c in [f.p1, f.p2])
 	spare.sort()
 	s.def.units.append(spare[0])
-	BattleCommand.update_battle(f.repo, f.state, s)
+	BattleCommand._update_battle(f.repo, f.state, s)
 	assert_eq(s.def.commander, f.b)
 
 func test_pending_warrant_of_the_losing_commander_is_refused() -> void:

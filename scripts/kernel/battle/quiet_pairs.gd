@@ -24,7 +24,7 @@ var __now: Dictionary[String, Array] = {}
 
 
 ## What the last scan of `state` passed over, held against its units `codes` as they stand now.
-static func recall(repo: DataRepository, state: GameState, codes: Array) -> QuietPairs:
+static func _recall(repo: DataRepository, state: GameState, codes: Array) -> QuietPairs:
 	var kept := StateCache.of(state, &"quiet_pairs")
 	if not kept.has("pairs"):
 		kept["pairs"] = QuietPairs.new()
@@ -34,7 +34,7 @@ static func recall(repo: DataRepository, state: GameState, codes: Array) -> Quie
 
 
 ## Whether the scan must look at `code`: it moves, it is new, or what was read of it has changed.
-func has_stirred(code: String) -> bool:
+func _has_stirred(code: String) -> bool:
 	return not __stood.has(code)
 
 
@@ -96,6 +96,6 @@ static func __grounds(repo: DataRepository, state: GameState) -> Array:
 		var row: Unit = roster.get(seats[town])
 		seated.append(row)
 		seated.append(row.revision if row != null else 0)
-	return [repo.get_instance_id(), repo.resolve_realm("player_realm"), BattleApproach.contact_m(repo),
+	return [repo.get_instance_id(), repo.resolve_realm("player_realm"), BattleApproach._contact_m(repo),
 		BattleApproach.sight_m(repo), CampSlots.max_radius(repo), int(repo.bal("army_clearance_touch_m")),
 		state.land.tree_revision, occupiers, seats, seated, minds]

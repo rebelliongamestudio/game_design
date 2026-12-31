@@ -264,9 +264,11 @@ static func gauges_of(repo: DataRepository, state: GameState, id: String) -> Arr
 static func _stock(repo: DataRepository, state: GameState, pool: String, metrics: Array) -> LedgerPicture.Gauge:
 	var n := 0
 	for m: String in metrics:
-		n += maxi(int(state.metrics.get(m, 0.0)), 0)
+		n += maxi(int(state.realm.figure(m)), 0)
 	var cap := maxi(LedgerLinks.intake(repo, state).of(pool) * int(repo.bal("ledger_gauge_stock_months")), 1)
-	return LedgerPicture.Gauge.new("stock", Msg.make("ledger.gauge.stock"), n, cap)
+	var out := LedgerPicture.Gauge.new("stock", Msg.make("ledger.gauge.stock"), n, cap)
+	out.figure = GoodsFigure.stored(pool, n)
+	return out
 
 
 # --- instances and names ---------------------------------------------------
@@ -284,14 +286,14 @@ static func instances(name: String, repo: DataRepository, state: GameState, type
 					"strain": int(RealmEconomy.line_of(repo, state, cell)["people"])})
 		"provinces":
 			for code: String in state.land.provinces_of(realm):
-				out.append({"id": "province:" + code, "strain": 2 - int(state.wealth_tiers.get(code, 1))})
+				out.append({"id": "province:" + code, "strain": 2 - Intel.wealth_tier(repo, state, code)})
 		"regiments":
 			for reg: Unit in Units.regiments_of(repo, realm, state):
 				var code := reg.regiment_code
 				out.append({"id": "regiment:" + code, "strain": 1000 - ArmySystem.bars_of(repo, state, code).x})
 		"characters":
-			for cid: String in state.characters:
-				out.append({"id": "character:" + cid, "strain": -(state.characters[cid] as Character).opinion})
+			for cid: String in state.people.characters:
+				out.append({"id": "character:" + cid, "strain": -(state.people.characters[cid] as Character).opinion})
 		"houses":
 			var seen := {}
 			for code: String in state.land.provinces_of(realm):
@@ -301,12 +303,12 @@ static func instances(name: String, repo: DataRepository, state: GameState, type
 					out.append({"id": "house:" + fam, "strain": 0})
 		"seats":
 			for seat: String in repo.seats:
-				out.append({"id": "seat:" + seat, "strain": 0 if state.council.has(seat) else 1})
+				out.append({"id": "seat:" + seat, "strain": 0 if state.people.council.has(seat) else 1})
 		"reports":
-			for m in state.post.missives:
+			for m in MissiveLog.letters(state):
 				out.append({"id": "report:%d" % m.id, "strain": m.day})
 		"couriers":
-			for c in state.post.couriers:
+			for c in CourierSystem.riders(state):
 				out.append({"id": "courier:%d" % c.id, "strain": c.days})
 		"workshops":
 			for c: int in WorkshopSystem.cells(repo, state):
@@ -317,7 +319,7 @@ static func instances(name: String, repo: DataRepository, state: GameState, type
 		"artisans":
 			for code: String in MapManors.controlled_provinces(repo, state):
 				out.append({"id": "artisans:" + code,
-					"strain": ManorBuildings.work_speed_permille(repo, state, code) - 1000})
+					"strain": Artisans.work_speed_permille(repo, state, code) - 1000})
 		"markets":
 			for m: String in MarketSystem.realm_markets(repo, state):
 				out.append({"id": "market:" + m, "strain": MarketSystem.market_value(repo, m, "civil")
@@ -343,7 +345,7 @@ static func _sort_name(state: GameState, row: Dictionary) -> String:
 	if row["label"] is String:
 		return String(row["label"])
 	var who := String(row["id"]).trim_prefix("character:")
-	return (state.characters[who] as Character).display_name if state.characters.has(who) else String(row["id"])
+	return (state.people.characters[who] as Character).display_name if state.people.characters.has(who) else String(row["id"])
 
 
 ## A node's name, or "" when what it names no longer exists, cached per id
@@ -413,7 +415,7 @@ static func _label_of_raw(repo: DataRepository, state: GameState, id: String) ->
 					return Msg.make("ledger.label.trade_route", {"kingdom": rest})
 			return ""
 		"character":
-			return Msg.person(rest) if state.characters.has(rest) else ""
+			return Msg.person(rest) if state.people.characters.has(rest) else ""
 		"house":
 			return "" if rest == "" else Msg.make("ledger.label.house", {"house": rest})
 		"seat":
@@ -426,13 +428,13 @@ static func _label_of_raw(repo: DataRepository, state: GameState, id: String) ->
 		"supply_line":
 			var reg := Units.row(repo, rest, state)
 			# one per ordered line: a land regiment of the crown's with a supply point
-			if reg == null or not state.march.supply_lines.has(rest) \
+			if reg == null or SupplyLines.line(state, rest) == null \
 					or reg.is_naval:
 				return ""
-			var from := state.march.supply_lines[rest].town
+			var from := SupplyLines.town_of(state, rest)
 			return Msg.make("ledger.label.supply_line", {"town": from, "regiment": rest})
 		"courier":
-			for c in state.post.couriers:
+			for c in CourierSystem.riders(state):
 				if str(c.id) == rest:
 					return Msg.make("ledger.label.spy", {"id": rest}) if c.is_spy() \
 						else Msg.make("ledger.label.courier", {"id": rest})

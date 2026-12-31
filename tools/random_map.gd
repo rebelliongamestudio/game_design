@@ -296,7 +296,7 @@ func confirm() -> bool:
 
 
 func __gold(state: GameState) -> float:
-	return float(state.metrics.get("treasury", 0))
+	return state.realm.treasury
 
 
 ## The order menu standing open over the map, null for none.

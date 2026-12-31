@@ -73,7 +73,7 @@ func test_with_dev_mode_off_nothing_is_written() -> void:
 	__on_the_twentieth_day()
 	FactionSystem.found(data, s, BROTHER, "petition", 75, [CORINA, "?" + QUEEN])
 	Faction.edit_of(s, BROTHER).told = "petition"
-	s.skims["char_steward"] = {"workshop": 40}
+	s.realm.skims_of("char_steward").by_flow.assign({"workshop": 40})
 	assert_eq(DevTruth.of_faction(data, s, BROTHER), [] as Array[Dictionary])
 	assert_eq(DevTruth.of_members(data, s, BROTHER), [] as Array[Dictionary])
 	assert_eq(DevTruth.armies_of_others(data, s).size(), 0)
@@ -147,29 +147,29 @@ func test_a_target_is_weighed_as_the_host_weighs_it() -> void:
 	__on_the_twentieth_day()
 	var weighed := 0
 	for host: String in EnemyHost.host_codes(s):
-		var pick := EnemyTargets.choose_target(data, s, host)
+		var pick := EnemyTargets._choose_target(data, s, host)
 		if pick.is_empty():
 			continue
 		s.force.host_to_write(host).aim(String(pick["kind"]), String(pick["id"]))
 		var worth := EnemyTargets.weigh_target(data, s, host)
 		assert_eq(worth["distance_days"], pick["distance_days"], host)
-		assert_eq(worth["score"], EnemyTargets.rank([pick], EnemyHost.doctrine_of(data, s, host),
-			EnemyTargets.taken_by_others(data, s, host), int(data.bal("ai_target_overlap_permille"))).get("score", 0), host)
+		assert_eq(worth["score"], EnemyTargets._rank([pick], EnemyHost.doctrine_of(data, s, host),
+			EnemyTargets._taken_by_others(data, s, host), int(data.bal("ai_target_overlap_permille"))).get("score", 0), host)
 		weighed += 1
 	assert_gt(weighed, 0)
 
 
 func test_a_house_and_a_person_keep_nothing_back() -> void:
-	var house := (s.characters[CORINA] as Character).family_name
+	var house := (s.people.characters[CORINA] as Character).family_name
 	HouseContract.log_line(data, s, house, HouseBook.PLOT, 300, Msg.make("faction.reason.stronger"))
 	assert_string_contains(__log(MapCards.house_card(data, s, house)), Words.say(NameAnswers.of(data, s), "house.reason.unknown"))
 	DevMode.on = true
 	var card := MapCards.house_card(data, s, house)
 	assert_string_contains(__truths(card), Msg.grouped(HouseContract.purse_of(s, house)))
 	assert_string_contains(__log(card), "[unknown to you]")
-	s.skims[CORINA] = {"workshop": 40}
+	s.realm.skims_of(CORINA).by_flow.assign({"workshop": 40})
 	var said := str(DevTruth.of_person(s, CORINA).map(func(m: Dictionary) -> String: return Words.text(NameAnswers.of(data, s), m)))
-	assert_string_contains(said, "loyalty %d" % int((s.characters[CORINA] as Character).attributes["loyalty"]))
+	assert_string_contains(said, "loyalty %d" % int((s.people.characters[CORINA] as Character).attributes["loyalty"]))
 	assert_string_contains(said, "40 gold")
 
 
@@ -191,7 +191,7 @@ func test_the_war_room_is_told_where_the_armies_of_others_stand() -> void:
 ## What a rule asks does not hear of DEV MODE: no town becomes known by it, and no hazard named.
 func test_dev_mode_makes_no_order_legal() -> void:
 	var known := func() -> Array: return data.burgs.keys().filter(func(town: String) -> bool:
-		return ArmyTasks.known_town(data, s, town))
+		return ArmyTasks._known_town(data, s, town))
 	var before: Array = known.call()
 	assert_lt(before.size(), data.burgs.size(), "some town is unknown")
 	DevMode.on = true

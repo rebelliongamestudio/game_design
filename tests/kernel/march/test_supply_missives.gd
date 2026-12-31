@@ -24,7 +24,7 @@ func _row(rows: Array, code: String) -> Dictionary:
 func test_one_dispatch_gathers_the_days_events() -> void:
 	var code := _land()
 	var town: String = TownStores.realm_towns(repo, s)[0]
-	var m := MissiveWriter.supply_dispatch(repo, s, RegimentNews.of_rows([
+	var m := MissiveWriter.supply_dispatch(repo, s, RegimentNews._of_rows([
 		{"type": "opened", "regiment": code, "town": town},
 		{"type": "low", "regiment": code, "town": town}]))
 	assert_eq(m.kind, "supply")
@@ -35,10 +35,10 @@ func test_one_dispatch_gathers_the_days_events() -> void:
 func test_regiments_that_run_out_together_share_a_line() -> void:
 	var codes: Array = s.regiments.keys().slice(0, 3)
 	var labels: Array = codes.map(func(c: String) -> String: return Units.label_of(repo, c, s))
-	var facts: Array = MissiveWriter.supply_dispatch(repo, s, RegimentNews.of_rows(codes.map(func(c: String) -> Dictionary: return {"type": "empty", "regiment": c, "town": ""}))).facts
+	var facts: Array = MissiveWriter.supply_dispatch(repo, s, RegimentNews._of_rows(codes.map(func(c: String) -> Dictionary: return {"type": "empty", "regiment": c, "town": ""}))).facts
 	assert_eq(facts.size(), 1)
 	assert_string_starts_with(Words.text(NameAnswers.of(repo, s), facts[0].told()), "%s, %s and %s have eaten" % labels)
-	facts = MissiveWriter.conduct_dispatch(repo, s, RegimentNews.of_rows(codes.map(func(c: String) -> Dictionary: return {"type": "deserting", "regiment": c, "lost": 2}))).facts
+	facts = MissiveWriter.conduct_dispatch(repo, s, RegimentNews._of_rows(codes.map(func(c: String) -> Dictionary: return {"type": "deserting", "regiment": c, "lost": 2}))).facts
 	assert_eq(facts.size(), 1)
 	for label: String in labels:
 		assert_string_contains(Words.text(NameAnswers.of(repo, s), facts[0].told()), label)
@@ -52,7 +52,7 @@ func test_every_event_kind_reads_as_a_sentence() -> void:
 	for t: String in ["set_out", "opened", "cut", "restored", "town_low", "low", "empty", "cancelled", "town_dry", "order_lost"]:
 		events.append({"type": t, "regiment": code, "town": town, "by": kingdom, "days": 3, "depot": town,
 			"place_x_m": at.x, "place_y_m": at.y})
-	var m := MissiveWriter.supply_dispatch(repo, s, RegimentNews.of_rows(events))
+	var m := MissiveWriter.supply_dispatch(repo, s, RegimentNews._of_rows(events))
 	for f: Missive.Fact in m.facts:
 		assert_ne(Words.text(NameAnswers.of(repo, s), f.told()), "")
 		assert_false(Words.text(NameAnswers.of(repo, s), f.told()).contains("%"), "no unfilled placeholder")
@@ -63,7 +63,7 @@ func test_a_dry_town_names_the_depot_that_feeds_its_regiments() -> void:
 	var towns := TownStores.realm_towns(repo, s)
 	var dry := String(towns[0])
 	var dep := TownStores.depot(repo, s)
-	var m := MissiveWriter.supply_dispatch(repo, s, RegimentNews.of_rows([{"type": "town_dry", "regiment": code, "town": dry, "depot": dep},
+	var m := MissiveWriter.supply_dispatch(repo, s, RegimentNews._of_rows([{"type": "town_dry", "regiment": code, "town": dry, "depot": dep},
 		{"type": "town_dry", "regiment": "another", "town": dry, "depot": dep}]))
 	assert_eq(m.facts.size(), 1)
 	assert_eq(Words.text(NameAnswers.of(repo, s), m.facts[0].told()), "%s's stores are empty: its regiments are fed from %s." % [
@@ -73,13 +73,13 @@ func test_a_dry_town_names_the_depot_that_feeds_its_regiments() -> void:
 func test_a_dry_town_fed_by_the_realm_says_so() -> void:
 	var code := _land()
 	var dry := String(TownStores.realm_towns(repo, s)[0])
-	var m := MissiveWriter.supply_dispatch(repo, s, RegimentNews.of_rows([{"type": "town_dry", "regiment": code, "town": dry,
+	var m := MissiveWriter.supply_dispatch(repo, s, RegimentNews._of_rows([{"type": "town_dry", "regiment": code, "town": dry,
 		"depot": TownStores.depot(repo, s), "realm": true}]))
 	assert_eq(Words.text(NameAnswers.of(repo, s), m.facts[0].told()), "%s's stores are empty: its regiments are fed from the realm's stores."
 		% repo.burgs[dry].label)
 
 func test_a_low_event_with_no_town_reads_whole() -> void:
-	var m := MissiveWriter.supply_dispatch(repo, s, RegimentNews.of_rows([
+	var m := MissiveWriter.supply_dispatch(repo, s, RegimentNews._of_rows([
 		{"type": "low", "regiment": _land(), "town": ""}, {"type": "empty", "regiment": _land(), "town": ""}]))
 	for f: Missive.Fact in m.facts:
 		var t := Words.text(NameAnswers.of(repo, s), f.told())
@@ -128,7 +128,7 @@ func test_a_day_with_events_files_one_letter_and_a_quiet_day_none() -> void:
 func test_the_marshals_report_has_every_regiment_on_a_line_and_resets_the_month() -> void:
 	var code := _land()
 	var town: String = TownStores.realm_towns(repo, s)[0]
-	s.march.set_line(code, SupplyLines.new_record(town, 1000, 1))
+	s.march.set_line(code, SupplyLines._new_record(town, 1000, 1))
 	s.march.line_to_write(code).m_fee = 9
 	var rows := SupplyLines.settle_month(repo, s)
 	var row := _row(rows, code)
@@ -144,7 +144,7 @@ func test_the_marshals_report_has_every_regiment_on_a_line_and_resets_the_month(
 func test_the_row_adds_the_regiments_own_refill_purchases_and_keeps_the_remainders() -> void:
 	var code := _land()
 	var town: String = TownStores.realm_towns(repo, s)[0]
-	s.march.set_line(code, SupplyLines.new_record(town, 1000, 1))
+	s.march.set_line(code, SupplyLines._new_record(town, 1000, 1))
 	var ln := s.march.line_to_write(code)
 	ln.m_buy = 4
 	ln.m_bought = {"h1": 3}
@@ -170,7 +170,7 @@ func test_a_regiment_without_a_line_still_has_a_row() -> void:
 func test_the_skim_is_banked_to_the_governor() -> void:
 	var code := _land()
 	var town: String = TownStores.realm_towns(repo, s)[0]
-	s.march.set_line(code, SupplyLines.new_record(town, 1000, 1))
+	s.march.set_line(code, SupplyLines._new_record(town, 1000, 1))
 	s.march.line_to_write(code).m_skim = 100000
 	var rows := SupplyLines.settle_month(repo, s)
 	var row := _row(rows, code)
@@ -234,7 +234,7 @@ func test_a_line_cancelled_mid_month_still_reports_its_fee_and_banks_its_skim() 
 			far = b
 			break
 	assert_ne(far, "")
-	s.march.set_line(code, SupplyLines.new_record(far, 1000, 1))
+	s.march.set_line(code, SupplyLines._new_record(far, 1000, 1))
 	s.march.line_to_write(code).state = SupplyLines.FLOWING
 	s.march.line_to_write(code).m_fee = 7
 	s.march.line_to_write(code).m_skim = 100000
@@ -253,7 +253,7 @@ func test_the_skims_odd_units_carry_to_next_month() -> void:
 	var code := _land()
 	var town: String = TownStores.realm_towns(repo, s)[0]
 	var upg := TownStores.units_per_gold(repo)
-	s.march.set_line(code, SupplyLines.new_record(town, 1000, 1))
+	s.march.set_line(code, SupplyLines._new_record(town, 1000, 1))
 	s.march.line_to_write(code).m_skim = upg * 3 + 1
 	var row := _row(SupplyLines.settle_month(repo, s), code)
 	assert_eq(int(row["skimmed"]), 3)
@@ -302,7 +302,7 @@ func test_the_cut_letter_says_where() -> void:
 	var town: String = TownStores.realm_towns(repo, s)[0]
 	var kingdom: String = String(repo.kingdoms.keys()[0])
 	var at := repo.burgs[town].at
-	var m := MissiveWriter.supply_dispatch(repo, s, RegimentNews.of_rows([{"type": "cut", "regiment": code, "town": town,
+	var m := MissiveWriter.supply_dispatch(repo, s, RegimentNews._of_rows([{"type": "cut", "regiment": code, "town": town,
 		"by": kingdom, "place_x_m": MapCoords.pack_to_metres(repo, at).x, "place_y_m": MapCoords.pack_to_metres(repo, at).y}]))
 	assert_eq(Words.text(NameAnswers.of(repo, s), m.facts[0].told()), "The road from %s to %s is cut near %s by %s." % [
 		repo.burgs[town].label, Units.label_of(repo, code),

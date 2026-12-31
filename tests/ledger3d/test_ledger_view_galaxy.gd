@@ -23,7 +23,7 @@ func before_each() -> void:
 	var town: String = TownStores.realm_towns(repo, s)[0]
 	for c in s.regiments.keys():
 		if not Units.is_naval(repo, String(c), s):
-			s.march.set_line(c, SupplyLines.new_record(town, 1000, 1))
+			s.march.set_line(c, SupplyLines._new_record(town, 1000, 1))
 			s.march.line_to_write(c).state = SupplyLines.FLOWING
 	view = _new_view()
 
@@ -51,7 +51,7 @@ static var _galaxies := {}
 
 ## Ledger.galaxy of the test's campaign, read once for each start.
 func _galaxy(opened: Dictionary) -> LedgerPicture:
-	var start := hash([SuiteData.content_hash(repo), s.army_roster, StateRecord.save_table(s.regiments), s.march.supply_lines, opened])
+	var start := hash([SuiteData.content_hash(repo), s.force.army_roster, StateRecord.save_table(s.regiments), s.march.supply_lines, opened])
 	if not _galaxies.has(start):
 		_galaxies[start] = Ledger.galaxy(repo, s, opened)
 	return _galaxies[start]
@@ -96,10 +96,10 @@ func _one_unit_a_regiment() -> void:
 	for rule: Dictionary in ArmyStarts.rules("res://data").get("rules", []):
 		opening[String(rule["arm"])] = true
 	var seen := {}
-	var codes: Array = s.army_roster.keys()
+	var codes: Array = s.force.army_roster.keys()
 	codes.sort()
 	for c: String in codes:
-		var reg: Unit = s.army_roster[c]
+		var reg: Unit = s.force.army_roster[c]
 		if reg.kingdom_code != repo.resolve_realm("player_realm"):
 			continue
 		var parent := reg.parent_code
@@ -108,7 +108,7 @@ func _one_unit_a_regiment() -> void:
 		elif parent == "" or not seen.has(parent):
 			seen[parent] = true
 			continue
-		s.army_roster.erase(c)
+		s.force.drop_unit(c)
 		s.regiments.erase(c)
 		s.march.drop_line(c)
 
@@ -870,7 +870,7 @@ func test_ordinary_names_avoid_stars_and_the_selected_name_stays_nearby() -> voi
 				assert_false((discs[id] as Rect2).intersects(box), "%s lies on %s" % [e["text"], id])
 	var names: Array = view._hud._entries.map(func(e: Dictionary) -> String: return String(e.get("id", "")))
 	assert_true(names.has("character:you"), "the selected star is named")
-	var house := "house:" + (s.characters["you"] as Character).family_name
+	var house := "house:" + (s.people.characters["you"] as Character).family_name
 	assert_true(names.has(house), "and the house he is of, beside him")
 	for id: String in view.st.near:
 		if int(view.st.near[id]) == LedgerLineage.FULL and discs.has(id):

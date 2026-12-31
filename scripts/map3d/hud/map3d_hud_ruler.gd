@@ -97,12 +97,16 @@ func _draw_aim() -> void:
 	var days := src.aim.days
 	var st := src.game.state()
 	var pacer := src.aim.pacer if src.aim.pacer != "" else code
-	if days <= 0 and st != null and src.game.units.day_march_m(pacer) > 0:
+	if days == 0 and st != null and src.game.units.day_march_m(pacer) > 0:
 		var ride := _courier_eta(pacer)
-		days = ride + src.game.units.march_days(pacer,
+		days = src.game.units.march_days(pacer,
 			src.game.units.position_of(pacer), to_px, src.game.time.today() + ride, Array(wps))
+		if days != MarchForecast.NEVER:
+			days += ride
 	var text := MapRuler.reading(total, Map3DGeometry.map_unit(ctx.repo.map_info, ctx.meta))
-	if days > 0:
+	if days == MarchForecast.NEVER:
+		text += " · " + Words.text(src.game.names, src.game.units.never_word([pacer] + src.aim.places.keys()))
+	elif days > 0:
 		text += " · " + Words.say(src.game.names, "words.days", {"n": days})
 	var ink := MapPalette.color_of(repo, reg.kingdom_code)
 	MapRuler.draw(self, path[0], path[path.size() - 1], ticks, text, 1.0, ink, true, path)

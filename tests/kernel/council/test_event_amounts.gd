@@ -97,9 +97,9 @@ func test_a_short_pool_is_one_under_the_bonds_line() -> void:
 
 
 func test_the_bread_riots_never_take_more_than_the_granary_holds() -> void:
-	s.metrics["grain"] = 100.0
+	s.realm.grain = 100.0
 	_answer("ev_24", "grain")
-	assert_eq(float(s.metrics["grain"]), 0.0)
+	assert_eq(s.realm.grain, 0.0)
 
 
 func test_saying_nothing_of_the_cloak_calls_in_no_loan() -> void:
@@ -136,74 +136,74 @@ func test_the_loan_called_in_is_the_largest_not_in_default() -> void:
 
 func test_paying_in_full_pays_the_loan_the_crown_has() -> void:
 	var loan := _loan(1000)
-	s.metrics["treasury"] = 5000.0
-	var opinion := (s.characters[CrownLoans.GUILDMASTER] as Character).opinion
+	s.realm.treasury = 5000.0
+	var opinion := (s.people.characters[CrownLoans.GUILDMASTER] as Character).opinion
 	var out := _answer("ev_18", "pay")
-	assert_eq(int(s.metrics["treasury"]), 5000 - loan.repay)
-	assert_eq(s.loans, [])
-	assert_gt((s.characters[CrownLoans.GUILDMASTER] as Character).opinion, opinion, "a loan repaid is remembered")
+	assert_eq(int(s.realm.treasury), 5000 - loan.repay)
+	assert_eq(s.realm.loans, [])
+	assert_gt((s.people.characters[CrownLoans.GUILDMASTER] as Character).opinion, opinion, "a loan repaid is remembered")
 	assert_true(out.under("treasury").any(func(e: Change.OfMetric) -> bool: return int(e.delta) == -loan.repay))
 
 
 func test_paying_is_offered_only_to_a_chest_that_holds_the_sum() -> void:
 	var loan := _loan(1000)
-	s.metrics["treasury"] = float(loan.repay) - 1.0
+	s.realm.treasury = float(loan.repay) - 1.0
 	assert_eq(_offered("ev_18"), ["renegotiate", "default"])
 	s.court.close_event()
-	s.metrics["treasury"] = float(loan.repay)
+	s.realm.treasury = float(loan.repay)
 	assert_eq(_offered("ev_18"), ["pay", "renegotiate", "default"])
 
 
 func test_new_terms_are_a_new_year_and_the_lenders_gift_once_more() -> void:
 	var loan := _loan(1000)
 	s.tick += 5
-	s.metrics["treasury"] = 100.0
+	s.realm.treasury = 100.0
 	var owed := loan.repay
 	var gift := CrownLoans.gift_permille(data, CrownLoans.lender_regard(data, s, CrownLoans.GUILDS))
 	loan.warned = 2
 	_answer("ev_18", "renegotiate")
-	assert_eq(int(s.metrics["treasury"]), 100, "no gold passes")
+	assert_eq(int(s.realm.treasury), 100, "no gold passes")
 	@warning_ignore("integer_division")  # floored once, as the loan's own
 	assert_eq(loan.repay, owed * (1000 + gift) / 1000)
 	assert_eq(loan.due_tick, s.tick + int(data.bal("loan_term_months")))
 	assert_eq(loan.warned, 0, "the lender writes again before the new term")
-	assert_eq(s.loans.size(), 1)
+	assert_eq(s.realm.loans.size(), 1)
 
 
 func test_a_lender_who_would_not_lend_gives_no_new_terms() -> void:
 	_loan(1000)
-	s.metrics["treasury"] = 0.0
-	(s.characters[CrownLoans.GUILDMASTER] as Character).opinion = int(data.bal("loan_min_regard")) - 1
+	s.realm.treasury = 0.0
+	Character.edit_of(s, CrownLoans.GUILDMASTER).opinion = int(data.bal("loan_min_regard")) - 1
 	assert_eq(_offered("ev_18"), ["default"])
 
 
 func test_defaulting_keeps_the_gold_and_the_town_pays() -> void:
 	var loan := _loan(1000)
-	s.metrics["treasury"] = 5000.0
-	var legitimacy := float(s.metrics["legitimacy"])
+	s.realm.treasury = 5000.0
+	var legitimacy := s.realm.legitimacy
 	_answer("ev_18", "default")
-	assert_eq(int(s.metrics["treasury"]), 5000, "the gold stays")
+	assert_eq(int(s.realm.treasury), 5000, "the gold stays")
 	assert_true(loan.is_broken())
 	assert_eq(loan.left, loan.repay)
-	assert_lt(float(s.metrics["legitimacy"]), legitimacy)
+	assert_lt(s.realm.legitimacy, legitimacy)
 	assert_true(s.post.missives.any(func(letter: Missive) -> bool: return Msg.key_of(letter.title) == "letter.title.loan_defaulted"),
 		"the lender writes, whoever else falls out over it")
 	CrownLoans.settle_month(data, s, 100000)
-	assert_lt(int(s.metrics["treasury"]), 5000, "the town's month goes to the lender")
+	assert_lt(int(s.realm.treasury), 5000, "the town's month goes to the lender")
 
 
 ## The answer may come weeks after the question: a loan repaid meanwhile is
 ## not paid twice, and a chest emptied meanwhile pays what it holds.
 func test_an_answer_given_late_finds_the_loan_as_it_is() -> void:
 	var loan := _loan(1000)
-	s.metrics["treasury"] = 5000.0
+	s.realm.treasury = 5000.0
 	_offered("ev_18")
 	CrownLoans.repay(data, s, loan.id)
 	es.apply_choice("pay", s)
-	assert_eq(int(s.metrics["treasury"]), 5000)
+	assert_eq(int(s.realm.treasury), 5000)
 	loan = _loan(1000)
 	_offered("ev_18")
-	s.metrics["treasury"] = 200.0
+	s.realm.treasury = 200.0
 	es.apply_choice("pay", s)
-	assert_eq(int(s.metrics["treasury"]), 0)
+	assert_eq(int(s.realm.treasury), 0)
 	assert_eq(loan.left, loan.repay - 200)

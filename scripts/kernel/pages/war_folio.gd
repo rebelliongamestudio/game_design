@@ -84,7 +84,9 @@ static func brief(repo: DataRepository, state: GameState, code: String) -> Dicti
 		var dest := ArmyRoute.destination_of(repo, state, code)
 		var si := WarSheets.sheet_of(repo, dest)
 		var days := MarchForecast.days_to_arrival(repo, state, code)
-		said = Msg.make("army.folio.march_to", {"order": said, "n": days,
+		if days == MarchForecast.NEVER:
+			said = Msg.make("words.list", {"parts": [said, MarchForecast.never_word(state, [code])]})
+		else: said = Msg.make("army.folio.march_to", {"order": said, "n": days,
 			"grid": WarSheets.grid_ref(repo, WarSheets.series(repo)[si], dest)}) if si >= 0 \
 			else Msg.make("army.folio.march", {"order": said, "n": days})
 	rows.append(_row(Msg.make("war.folio.label.order"), said))
@@ -312,7 +314,8 @@ static func _march(repo: DataRepository, state: GameState, code: String, reg: Un
 		if si >= 0:
 			rows.append(_row(Msg.make("war.folio.label.bound_for"), WarSheets.grid_ref(repo, WarSheets.series(repo)[si], dest)))
 		var days := MarchForecast.days_to_arrival(repo, state, code)
-		rows.append(_row(Msg.make("war.folio.label.arrives"), Msg.make("war.folio.in_days", {"n": days})))
+		rows.append(_row(Msg.make("war.folio.label.arrives"), MarchForecast.never_word(state, [code]) if days == MarchForecast.NEVER \
+			else Msg.make("war.folio.in_days", {"n": days})))
 	return rows
 
 

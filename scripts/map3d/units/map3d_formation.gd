@@ -216,7 +216,7 @@ static func placed(model: String, figures: Array[Node3D]) -> Map3DPiece:
 
 ## The figure a unit is drawn with, an army_models.tres / army_art.csv key:
 ## its sign's `figure` when the art has that row (a town militia's,
-## TownMilitia.FIGURE), else its piece.
+## TownMilitia._FIGURE), else its piece.
 static func figure_of(seen: UnitSign) -> String:
 	return seen.figure if LookTables.all().army_art.has(seen.figure) else seen.piece
 

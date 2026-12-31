@@ -19,26 +19,26 @@ func before_each() -> void:
 			town = code
 			break
 	province = repo.burgs[town].province_code
-	state.army_roster.clear()
+	state.force.army_roster.clear()
 	state.regiments.clear()
 	state.foes.clear()
 	SuiteData.no_seats(state)
-	state.military_rosters.clear()
-	state.military_cohorts.clear()
-	state.military_events.clear()
+	state.force.military_rosters.clear()
+	state.force.military_cohorts.clear()
+	state.force.military_events.clear()
 	state.army.recruitment_projects.clear()
-	state.battles.clear()
+	Battle.take_off(state, Battle.ids(state))
 	var ids := repo.commissions.keys()
 	ids.sort()
 	for id: String in ids:
-		if (state.characters[id] as Character).kingdom == realm \
+		if (state.people.characters[id] as Character).kingdom == realm \
 				and Msg.is_ok(MilitaryCommanders.candidate_error(repo, state, id)) \
 				and "infantry" in repo.commissions[id].arms:
 			officer = id
 			break
-	state.metrics["treasury"] = 2000
+	state.realm.treasury = 2000
 	repo.balance["recruitment_eligible_permille"] = 1000
-	state.world[WorldField.people_path(province, "rural_population")] = 1000
+	state.land.set_people(province, "rural_population", 1000)
 	repo.arm_rules["infantry"].hire = SuiteData.filled(ArmRule.Hire.new(), {"commoner_gold": 2, "noble_gold": 10, "build_days": 2})
 	request = RecruitmentProject.Request.of({"request_id": "test-paid-600", "mode": "new", "arm": "infantry", "total": 600,
 		"source_province": province, "source_population_field": "rural_population", "assembly_town": town,
@@ -55,17 +55,17 @@ func test_quote_and_paid_reservation_include_commander_without_free_supplies() -
 	assert_gt(quote.food_per_month, 0)
 	assert_eq(SaveLoad.state_hash(state), before, "a preview reserves nothing")
 	assert_eq(RecruitmentSystem.recruit(repo, state, request).error, Msg.ok())
-	assert_eq(int(state.metrics["treasury"]), 560)
+	assert_eq(int(state.realm.treasury), 560)
 	assert_eq(Words.text(NameAnswers.of(repo, state), state.realm.world_log.back().reason), "paid personnel and equipment for a new regiment mustering at %s"
 		% repo.burgs[request.assembly_town].label, "it has no name yet")
 	assert_eq(MilitaryPopulation.available(repo, state, province, "rural_population"), 400)
 	assert_eq(int(WorldFigures.value_of(repo, state, WorldField.people_path(province, "rural_population"))), 1000)
-	assert_eq(state.army_roster.size(), 0, "assembling people cannot be commanded or drawn as ready")
+	assert_eq(state.force.army_roster.size(), 0, "assembling people cannot be commanded or drawn as ready")
 	assert_eq(MilitaryRoster.fit(state, quote.unit_code), 0)
 	assert_eq(state.army.recruitment_projects.size(), 1)
 
 func test_insufficient_gold_or_population_changes_nothing() -> void:
-	state.metrics["treasury"] = 1439
+	state.realm.treasury = 1439
 	var before := SaveLoad.state_hash(state)
 	var unaffordable := RecruitmentSystem.quote(repo, state, request)
 	assert_false(Msg.is_ok(unaffordable.error))
@@ -73,8 +73,8 @@ func test_insufficient_gold_or_population_changes_nothing() -> void:
 	assert_eq(unaffordable.composition.commoners, 570)
 	assert_false(RecruitmentSystem.recruit(repo, state, request).is_ok())
 	assert_eq(SaveLoad.state_hash(state), before)
-	state.metrics["treasury"] = 2000
-	state.world[WorldField.people_path(province, "rural_population")] = 599
+	state.realm.treasury = 2000
+	state.land.set_people(province, "rural_population", 599)
 	before = SaveLoad.state_hash(state)
 	assert_false(RecruitmentSystem.recruit(repo, state, request).is_ok())
 	assert_eq(SaveLoad.state_hash(state), before)
@@ -82,7 +82,7 @@ func test_insufficient_gold_or_population_changes_nothing() -> void:
 func test_replay_survives_json_and_changed_world_but_conflicting_payload_refuses() -> void:
 	assert_eq(RecruitmentSystem.recruit(repo, state, request).error, Msg.ok())
 	state = SuiteData.reloaded(state)
-	state.metrics["treasury"] = 0
+	state.realm.treasury = 0
 	var before := SaveLoad.state_hash(state)
 	assert_eq(RecruitmentSystem.recruit(repo, state, request).error, Msg.ok())
 	assert_eq(SaveLoad.state_hash(state), before)
@@ -108,10 +108,10 @@ func test_two_effective_day_ends_pause_and_resume_without_catching_up() -> void:
 	state.day += 1
 	RecruitmentSystem.step_day(repo, state)
 	assert_eq(MilitaryRoster.fit(state, code), 600)
-	assert_eq(state.military_rosters[code]["commander_id"], officer)
+	assert_eq(state.force.military_rosters[code]["commander_id"], officer)
 	assert_eq(state.regiments[code].supplies, 0, "equipment purchase creates no grain")
-	assert_eq(int(state.army_roster[code].infantry), 600)
-	assert_eq(int(state.metrics["treasury"]), 560)
+	assert_eq(int(state.force.army_roster[code].infantry), 600)
+	assert_eq(int(state.realm.treasury), 560)
 	before = SaveLoad.state_hash(state)
 	RecruitmentSystem.step_day(repo, state)
 	assert_eq(SaveLoad.state_hash(state), before)
@@ -130,7 +130,7 @@ func test_invalid_counts_commander_and_unfinished_journal_refuse_atomically() ->
 
 func test_reserved_officer_cannot_enlist_twice() -> void:
 	RecruitmentSystem.recruit(repo, state, request)
-	state.metrics["treasury"] = 2000
+	state.realm.treasury = 2000
 	var second: RecruitmentProject.Request = request.clone()
 	second.request_id = "second"
 	second.total = 100
@@ -145,7 +145,7 @@ func test_action_order_replay_has_no_second_cost_drift_or_history() -> void:
 	if not Msg.is_ok(actions.validate(req, state)): return
 	var result := actions.execute(req, state)
 	assert_true(result.ok, str(result.to_dict()))
-	assert_eq(int(state.metrics["treasury"]), 560)
+	assert_eq(int(state.realm.treasury), 560)
 	state = SuiteData.reloaded(state)
 	var before := SaveLoad.state_hash(state)
 	assert_eq(actions.execute(req, state).to_dict(), result.to_dict())
@@ -161,7 +161,7 @@ func test_completed_calendar_days_finish_assembly_once_through_day_transaction()
 	var second := engine.resolve_day(state)
 	assert_eq(second.status, "complete")
 	assert_eq(MilitaryRoster.fit(state, code), 600)
-	assert_eq(int(state.metrics["treasury"]), 560)
+	assert_eq(int(state.realm.treasury), 560)
 
 ## Pays for the levy; answers the regiment its people join.
 func _recruit(form: RecruitmentProject.Request) -> String:
@@ -205,8 +205,8 @@ func test_reinforcements_fill_vacant_crews_then_purchase_only_needed_equipment()
 	state.day += 1
 	RecruitmentSystem.step_day(repo, state)
 	assert_eq(MilitaryRoster.living(state, code), 460)
-	assert_eq(int(state.army_roster[code].infantry), 460)
-	assert_eq(state.military_rosters[code]["commander_id"], officer)
+	assert_eq(int(state.force.army_roster[code].infantry), 460)
+	assert_eq(state.force.military_rosters[code]["commander_id"], officer)
 
 func test_reinforcements_end_when_the_regiment_has_surrendered() -> void:
 	var code := _ready_unit()
@@ -229,7 +229,7 @@ func test_reinforcements_pause_while_the_target_is_away_and_go_on_without_its_co
 	assert_eq(RecruitmentProject.find(state, "reinforce").status, "paused")
 	Regiment.edit_of(state, code).order = ArmySystem.ORDER_GARRISON
 	Regiment.edit_of(state, code).camp_town = town
-	var commander_cohort := String(state.military_rosters[code]["commander_cohort_id"])
+	var commander_cohort := String(state.force.military_rosters[code]["commander_cohort_id"])
 	assert_true(MilitaryRoster.transition(repo, state, "officer-wound", [MenMove.OfCohort.new(commander_cohort, "fit", "wounded", 1)], "fixture commander wounded").is_ok())
 	state.day += 1
 	RecruitmentSystem.step_day(repo, state)
@@ -245,7 +245,7 @@ func test_fleet_crews_assemble_at_real_water_and_can_receive_port_reinforcements
 			town = burg
 			break
 	province = repo.burgs[town].province_code
-	state.world[WorldField.people_path(province, "urban_population")] = 1000
+	state.land.set_people(province, "urban_population", 1000)
 	repo.arm_rules["fleet"].hire = SuiteData.filled(ArmRule.Hire.new(), {"commoner_gold": 1, "noble_gold": 2, "equipment_gold": 3, "build_days": 2, "requires_port": true})
 	var officers: Array = RecruitmentSystem.available_commanders(repo, state, "fleet")
 	assert_false(officers.is_empty(), "authored reserves include naval commanders")
@@ -262,8 +262,8 @@ func test_fleet_crews_assemble_at_real_water_and_can_receive_port_reinforcements
 	state.day += 1
 	RecruitmentSystem.step_day(repo, state)
 	assert_eq(MilitaryRoster.fit(state, code), 200)
-	assert_eq(int(state.army_roster[code].fleet), 2, "200 people are two ships, not 200 ships")
-	var here := Units.position_of(repo, state, state.army_roster[code])
+	assert_eq(int(state.force.army_roster[code].fleet), 2, "200 people are two ships, not 200 ships")
+	var here := Units.position_of(repo, state, state.force.army_roster[code])
 	var afloat := false
 	for cell: Dictionary in repo.cells.values():
 		if MapTerrain.is_sea(cell) and Geometry2D.is_point_in_polygon(here, MapEconomy.cell_polygon(repo, cell)):
@@ -279,7 +279,7 @@ func test_fleet_crews_assemble_at_real_water_and_can_receive_port_reinforcements
 	state.day += 1
 	RecruitmentSystem.step_day(repo, state)
 	assert_eq(MilitaryRoster.fit(state, code), 300)
-	assert_eq(int(state.army_roster[code].fleet), 3)
+	assert_eq(int(state.force.army_roster[code].fleet), 3)
 
 func test_reinforcement_equipment_capacity_does_not_replace_living_cap() -> void:
 	repo.arms["infantry"].crew = 7
@@ -297,7 +297,7 @@ func test_paid_reinforcement_keeps_its_people_after_later_casualties_and_reports
 	_recruit(req)
 	assert_eq(RecruitmentProject.find(state, "reinforce").quote.composition.to_dict(),
 		{"commoners": 255, "noble_troops": 45, "commander": 0})
-	var treasury := int(state.metrics["treasury"])
+	var treasury := int(state.realm.treasury)
 	var commoners := "recruit:" + request.request_id + ":commoners"
 	assert_true(MilitaryRoster.transition(repo, state, "later-loss-270", [
 		MenMove.OfCohort.new(commoners, "fit", "dead", 270)], "losses after the paid contract").is_ok())
@@ -310,13 +310,13 @@ func test_paid_reinforcement_keeps_its_people_after_later_casualties_and_reports
 	assert_eq(project.completion_composition[code].to_dict(),
 		{"commoners": 270, "noble_troops": 59, "commander": 1}, "the completion records actual survivors, not its stale target")
 	assert_false(Msg.is_blank(project.completion_reason))
-	assert_eq(int(state.metrics["treasury"]), treasury)
+	assert_eq(int(state.realm.treasury), treasury)
 	state = SuiteData.reloaded(state)
 	var before := SaveLoad.state_hash(state)
 	assert_eq(RecruitmentSystem.recruit(repo, state, req).error, Msg.ok())
 	RecruitmentSystem.step_day(repo, state)
 	assert_eq(SaveLoad.state_hash(state), before, "completion, money and surviving composition are idempotent")
-	state.metrics["treasury"] = 1000
+	state.realm.treasury = 1000
 	var next := _reinforcement(code, 270, 100)
 	next.request_id = "restore-share"
 	var quote := RecruitmentSystem.quote(repo, state, next)
@@ -328,17 +328,17 @@ func test_released_commander_is_civilian_and_reenlists_only_after_promise_and_ne
 	var realm := repo.resolve_realm("player_realm")
 	var enemy := repo.resolve_realm("raider_realm")
 	for code: String in ["captured_unit", "captor"]:
-		state.army_roster[code] = Unit.from_row({"regiment_code": code, "kingdom_code": realm if code == "captured_unit" else enemy, "is_naval": "0"})
+		state.force.put_unit(code, Unit.from_row({"regiment_code": code, "kingdom_code": realm if code == "captured_unit" else enemy, "is_naval": "0"}))
 		state.regiments[code] = Regiment.new()
-	var person: Character = state.characters[officer]
+	var person: Character = state.people.characters[officer]
 	var enlisted := MilitaryRoster.mobilize(repo, state, "old_service", [
 		MilitaryCohort.of("old_officer", "captured_unit", province, "rural_population",
 				"noble", 1, "active", person.family_name, officer),
 		MilitaryCohort.of("old_troops", "captured_unit", province, "rural_population", "commoner", 59),
 		MilitaryCohort.of("guards", "captor", province, "rural_population", "commoner", 10)], "Previous paid service")
 	assert_true(enlisted.is_ok(), str(enlisted.error))
-	state.military_rosters.captured_unit.commander_id = officer
-	state.military_rosters.captured_unit.commander_cohort_id = "old_officer"
+	state.force.military_rosters.captured_unit.commander_id = officer
+	state.force.military_rosters.captured_unit.commander_cohort_id = "old_officer"
 	var captured := PrisonerSystem.capture(repo, state, PrisonerSystem.Capture.new("named", 0, {"captor": 1}, [
 			MenMove.OfCohort.new("old_officer", "fit", "captured_current", 1),
 			MenMove.OfCohort.new("old_troops", "fit", "captured_current", 59)], "Accepted surrender"))
@@ -350,40 +350,40 @@ func test_released_commander_is_civilian_and_reenlists_only_after_promise_and_ne
 	var proposal := {"id": "named_release", "kind": "release", "money": 0,
 		"batches": selections, "parties": {"proposer": enemy, "payer": ""},
 		"terms": {"no_fighting_until_day": state.absolute_day()}, "reason": "Released on a noncombat undertaking"}
-	assert_true(PrisonerDisposition.propose(repo, state, proposal).is_ok())
-	assert_true(PrisonerDisposition.respond(state, proposal.id, realm, true).is_ok())
+	assert_true(PrisonerDisposition._propose(repo, state, proposal).is_ok())
+	assert_true(PrisonerDisposition._respond(state, proposal.id, realm, true).is_ok())
 	var old_opinion := person.opinion
-	var settled := PrisonerDisposition.settle(repo, state, proposal.id)
+	var settled := PrisonerDisposition._settle(repo, state, proposal.id)
 	assert_true(settled.is_ok(), str(settled.error))
 	assert_eq(PrisonerProposal.find(state, "named_release").result.released, 60)
 	assert_eq(person.opinion, old_opinion, "Enemy release must not credit the player ruler")
-	var enemy_ruler := DevelopmentSystem.ruler_of(repo, state, enemy)
+	var enemy_ruler := ForeignRulers.ruler_of(repo, state, enemy)
 	assert_not_null(enemy_ruler)
 	assert_eq(int(Tie.feeling(state, officer, enemy_ruler.id)), 2)
-	assert_eq(state.military_rosters.captured_unit.commander_id, "")
-	assert_eq(state.military_cohorts.old_officer.released, 1)
+	assert_eq(state.force.military_rosters.captured_unit.commander_id, "")
+	assert_eq(state.force.military_cohorts.old_officer.released, 1)
 	assert_eq(MilitaryRoster.living(state, "captured_unit"), 0)
 	assert_eq(MilitaryPopulation.restricted(state, province, "rural_population"), 60)
 	assert_false(Msg.is_ok(RecruitmentSystem.quote(repo, state, request).error))
 	var before := state.to_dict()
-	assert_true(PrisonerDisposition.settle(repo, state, proposal.id).is_ok())
+	assert_true(PrisonerDisposition._settle(repo, state, proposal.id).is_ok())
 	assert_eq(state.to_dict(), before)
 	state.day += 1
 	assert_eq(MilitaryPopulation.restricted(state, province, "rural_population"), 0)
 	var quote := RecruitmentSystem.quote(repo, state, request)
 	assert_eq(quote.error, Msg.ok())
-	var gold := int(state.metrics.treasury)
+	var gold := int(state.realm.treasury)
 	assert_eq(RecruitmentSystem.recruit(repo, state, request).error, Msg.ok())
-	assert_eq(int(state.metrics.treasury), gold - quote.gold)
-	assert_eq(state.military_cohorts.old_officer.released, 1)
+	assert_eq(int(state.realm.treasury), gold - quote.gold)
+	assert_eq(state.force.military_cohorts.old_officer.released, 1)
 	assert_eq(MilitaryRoster.living(state, "captured_unit"), 0)
-	assert_eq(person.family_name, (state.characters[officer] as Character).family_name)
+	assert_eq(person.family_name, (state.people.characters[officer] as Character).family_name)
 
 func test_all_arms_reserve_living_headroom_before_payment() -> void:
 	for arm: String in ["infantry", "artillery", "fleet"]:
 		before_each()
-		state.metrics["treasury"] = 100000
-		state.world[WorldField.people_path(province, "rural_population")] = 10000
+		state.realm.treasury = 100000
+		state.land.set_people(province, "rural_population", 10000)
 		repo.arms[arm].crew = 1
 		repo.arm_rules[arm].hire = repo.arm_rules["infantry"].hire
 		var choices := RecruitmentSystem.available_commanders(repo, state, arm)
@@ -395,7 +395,7 @@ func test_all_arms_reserve_living_headroom_before_payment() -> void:
 					town = burg
 					break
 			province = repo.burgs[town].province_code
-			state.world[WorldField.people_path(province, "rural_population")] = 10000
+			state.land.set_people(province, "rural_population", 10000)
 		request.arm = arm
 		request.commander_id = choices[0]
 		request.source_province = province
@@ -411,10 +411,10 @@ func test_all_arms_reserve_living_headroom_before_payment() -> void:
 		assert_eq(int(refused["params"]["cap"]), 1000, arm)
 		assert_eq(SaveLoad.state_hash(state), before)
 		req.total = 100
-		var gold := int(state.metrics.treasury)
+		var gold := int(state.realm.treasury)
 		_recruit(req)
 		assert_eq(RecruitmentProject.find(state, req.request_id).quote.gold, 240, "95 commoners at2 +5 nobles at10; serving officer has no new fee")
-		assert_eq(int(state.metrics.treasury), gold - 240)
+		assert_eq(int(state.realm.treasury), gold - 240)
 		before = SaveLoad.state_hash(state)
 		assert_eq(RecruitmentSystem.recruit(repo, state, req).error, Msg.ok())
 		assert_eq(SaveLoad.state_hash(state), before)
@@ -435,8 +435,8 @@ func test_new_overcap_request_refuses_with_limit_before_debit() -> void:
 
 func test_pending_new_unit_survives_real_save_load_and_migration() -> void:
 	state = SuiteData.campaign(repo, 42)
-	state.metrics.treasury = 1000000
-	state.world[WorldField.people_path(province, "rural_population")] = 100000
+	state.realm.treasury = 1000000
+	state.land.set_people(province, "rural_population", 100000)
 	request.commander_id = RecruitmentSystem.available_commanders(repo, state, "infantry")[0]
 	var code := _recruit(request)
 	var path := "user://pending_new_living_cap.json"
@@ -456,8 +456,8 @@ func test_pending_new_unit_survives_real_save_load_and_migration() -> void:
 
 func test_pending_new_save_requires_the_original_paid_contract_and_unique_cohorts() -> void:
 	state = SuiteData.campaign(repo, 42)
-	state.metrics.treasury = 1000000
-	state.world[WorldField.people_path(province, "rural_population")] = 100000
+	state.realm.treasury = 1000000
+	state.land.set_people(province, "rural_population", 100000)
 	request.commander_id = RecruitmentSystem.available_commanders(repo, state, "infantry")[0]
 	assert_eq(RecruitmentSystem.recruit(repo, state, request).error, Msg.ok())
 	var original := state.to_dict()
@@ -494,7 +494,7 @@ func test_a_regiment_the_crown_recruits_in_a_houses_province_is_the_kings() -> v
 	assert_ne(town, "")
 	province = repo.burgs[town].province_code
 	assert_eq(MapManors.controller_of(repo, state, province), "Harrow")
-	state.world[WorldField.people_path(province, "rural_population")] = 1000
+	state.land.set_people(province, "rural_population", 1000)
 	request.source_province = province
 	request.assembly_town = town
 	var code := _ready_unit()
@@ -513,12 +513,12 @@ func _house_province() -> String:
 	for code: String in repo.burgs:
 		var holder := MapManors.controller_of(repo, state, repo.burgs[code].province_code)
 		if repo.burgs[code].kingdom_code == realm and holder != "" and holder != MapManors.crown(state) \
-				and state.houses.has(holder) and ArmySeats.holds(repo, state, realm, code):
+				and state.realm.houses.has(holder) and ArmySeats.holds(repo, state, realm, code):
 			province = repo.burgs[code].province_code
 			town = code
 			request.source_province = province
 			request.assembly_town = town
-			state.world[WorldField.people_path(province, "rural_population")] = 1000
+			state.land.set_people(province, "rural_population", 1000)
 			return holder
 	return ""
 
@@ -552,7 +552,7 @@ func _named(id: String, total: int) -> String:
 	var ids := repo.commissions.keys()
 	ids.sort()
 	for other: String in ids:
-		if not other in busy and (state.characters[other] as Character).kingdom == repo.resolve_realm("player_realm") \
+		if not other in busy and (state.people.characters[other] as Character).kingdom == repo.resolve_realm("player_realm") \
 				and Msg.is_ok(MilitaryCommanders.candidate_error(repo, state, other)) and "infantry" in repo.commissions[other].arms:
 			form.commander_id = other
 			break
@@ -560,10 +560,10 @@ func _named(id: String, total: int) -> String:
 	RecruitmentSystem.step_day(repo, state)
 	state.day += 1
 	RecruitmentSystem.step_day(repo, state)
-	return state.army_roster[code].label
+	return state.force.army_roster[code].label
 
 func test_regiments_raised_in_one_town_have_names_of_their_own() -> void:
-	state.metrics["treasury"] = 20000
+	state.realm.treasury = 20000
 	var name := repo.burgs[town].label + " " + repo.arms["infantry"].label
 	assert_eq(_named("first", 100), name)
 	assert_eq(_named("second", 100), "2nd " + name)

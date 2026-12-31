@@ -83,7 +83,7 @@ func __walk() -> void:
 	var with_map := __arg("--map", "0") == "1"
 	if not with_map:
 		SetNumber.to(__session.kernel.data, "map3d_default", 0.0)   # the 3D map stays unloaded
-	__session.save_path = dir.path_join("save.json")
+	__session.saves = SavedReigns.new(dir.path_join("saves"))
 	__orders = RandomOrders.new(__session.kernel.data, seed_value * 7919)
 	__root = load("res://scenes/game_root.tscn").instantiate()
 	holder.add_child(__root)
@@ -116,8 +116,10 @@ func __walk() -> void:
 		print("ENGLISH ", text, "   at ", __english[text])
 	holder.queue_free()
 	await __frames(2)
-	for file: String in DirAccess.get_files_at(dir):
-		DirAccess.remove_absolute(dir.path_join(file))
+	for folder: String in [dir.path_join("saves"), dir]:
+		for file: String in DirAccess.get_files_at(folder):
+			DirAccess.remove_absolute(folder.path_join(file))
+	DirAccess.remove_absolute(dir.path_join("saves"))
 	DirAccess.remove_absolute(dir)
 	quit(1 if not __faults.is_empty() else 0)
 

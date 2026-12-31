@@ -62,10 +62,10 @@ func test_the_chest_must_pay_the_courier() -> void:
 	var actions := ActionSystem.new(repo)
 	var req := _stance(_mine(), "hold")
 	var needs := OrderCost.gold_of(repo, "ARMY_STANCE") + float(CourierKind.fee_of(repo, CourierKind.ORDINARY))
-	s.metrics["treasury"] = needs - 0.5
-	s.metrics["lord_gold"] = 0.0
+	s.realm.treasury = needs - 0.5
+	s.realm.lord_gold = 0.0
 	assert_eq(Msg.key_of(actions.validate(req, s)), "order.refused.courier_fee")
-	s.metrics["treasury"] = needs
+	s.realm.treasury = needs
 	assert_eq(actions.validate(req, s), Msg.ok())
 
 
@@ -74,13 +74,13 @@ func test_the_stance_rides_by_courier_and_waits_for_the_day_to_end() -> void:
 	var actions := ActionSystem.new(repo)
 	var code := _mine()
 	assert_eq(s.regiments[code].stance, "steady", "a regiment starts steady")
-	var before: float = s.metrics["treasury"]
+	var before: float = s.realm.treasury
 	var out := actions.execute(_stance(code, "hold"), s)
 	assert_eq(s.post.couriers.size(), 1, "one courier rides")
 	var c: Courier = s.post.couriers[0]
 	assert_eq(c.first().action_code, "ARMY_STANCE")
 	assert_eq(c.first().stance, "hold")
-	assert_lt(float(s.metrics["treasury"]), before)
+	assert_lt(s.realm.treasury, before)
 	var fee := false
 	for reason: Variant in out.reasons_under("treasury"):
 		if Words.text(NameAnswers.of(repo, s), reason).begins_with("a courier rides for"):
@@ -102,7 +102,7 @@ func test_the_stance_rides_by_courier_and_waits_for_the_day_to_end() -> void:
 	var receipt: Missive = s.post.missives.back()
 	assert_string_contains(str(receipt.facts.map(func(f: Missive.Fact) -> String: return Words.text(NameAnswers.of(repo, s), f.told()))), repo.battle_stances["hold"].label,
 		"the receipt names the stance")
-	BattleDay.settle_day(repo, s)
+	BattleDay._settle_day(repo, s)
 	assert_eq(s.regiments[code].stance, "hold", "from the next day on")
 	assert_false(s.regiments[code].holds("stance_next"))
 
@@ -110,9 +110,9 @@ func test_the_stance_rides_by_courier_and_waits_for_the_day_to_end() -> void:
 ## The day's order as TickEngine runs it:
 ## the columns march, the couriers ride, then the battles are settled.
 func _end_day(s: GameState) -> Array:
-	ArmyMarch.march_day(repo, s)
+	ArmyMarch._march_day(repo, s)
 	CourierArrivals.ride_day(repo, s)
-	return BattleDay.settle_day(repo, s)
+	return BattleDay._settle_day(repo, s)
 
 
 func test_stance_order_lands_after_day_end_and_applies_next_day() -> void:
@@ -132,8 +132,8 @@ func test_stance_order_lands_after_day_end_and_applies_next_day() -> void:
 	# Isolate stance timing from whether ranged personnel have a legal shot.
 	var fit := ArmySystem.fit_count(repo, s, p)
 	for arm: String in repo.arms:
-		Unit.edit_of(s, p).set_men(arm, 0)
-	Unit.edit_of(s, p).infantry = fit
+		s.force.unit_to_write(p).set_men(arm, 0)
+	s.force.unit_to_write(p).infantry = fit
 	var e: Regiment = s.regiments[p]
 	var at := Vector2i(e.x_m, e.y_m)
 	# the rest of the army out of the way (its camp would join), the column back
@@ -146,30 +146,30 @@ func test_stance_order_lands_after_day_end_and_applies_next_day() -> void:
 	st.dest_y_m = at.y
 	st.extra["battle_plan"] = "attack"
 	s.foes[f] = st
-	BattleContacts.detect_contacts(repo, s)
+	BattleContacts._detect_contacts(repo, s)
 	actions.execute(_stance(p, "hold"), s)
 	var steady := func(_c: String) -> String: return "steady"
 	var hold := func(_c: String) -> String: return "hold"
 	var landed := false
 	for n in int(repo.bal("courier_max_days")) + 1:
-		ArmyMarch.march_day(repo, s)
+		ArmyMarch._march_day(repo, s)
 		CourierArrivals.ride_day(repo, s)
 		var d_steady := BattleRounds.side_power(repo, s, [p], steady, false, [f])
 		var d_hold := BattleRounds.side_power(repo, s, [p], hold, false, [f])
 		assert_ne(d_steady, d_hold, "the stance changes the defence")
 		landed = s.post.couriers.is_empty()
-		var rounds: Array = BattleDay.settle_day(repo, s).filter(func(x: BattleNews) -> bool: return x is BattleNews.Round)
-		assert_eq((s.battles[0].def.units as Array), [p], "the column defends")
+		var rounds: Array = BattleDay._settle_day(repo, s).filter(func(x: BattleNews) -> bool: return x is BattleNews.Round)
+		assert_eq((s.battle.battles[0].def.units as Array), [p], "the column defends")
 		assert_eq(rounds[0].drawn.def_power, d_steady,
 			"day %d (courier %s): the old stance fights" % [n + 1, "lands" if landed else "rides"])
 		s.day = mini(s.day + 1, Calendar.DAYS_PER_TICK)
 		if landed:
 			break
 	assert_true(landed, "he arrived")
-	ArmyMarch.march_day(repo, s)
+	ArmyMarch._march_day(repo, s)
 	CourierArrivals.ride_day(repo, s)
 	var d_next := BattleRounds.side_power(repo, s, [p], hold, false, [f])
-	var ev: Array = BattleDay.settle_day(repo, s).filter(func(x: BattleNews) -> bool: return x is BattleNews.Round)
+	var ev: Array = BattleDay._settle_day(repo, s).filter(func(x: BattleNews) -> bool: return x is BattleNews.Round)
 	assert_eq(ev[0].drawn.def_power, d_next, "the day after he lands, the new stance fights")
 
 

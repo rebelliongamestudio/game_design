@@ -43,6 +43,7 @@ static func lives_in(entry: Regiment) -> bool:
 	return standing(entry) == WHOLE and entry.camp_state.phase == CAMPED
 
 
+## Whether the regiment is building its camp and does not live in it yet.
 static func is_building(entry: Regiment) -> bool:
 	return entry.camp_state != null and entry.camp_state.phase == BUILDING
 
@@ -52,12 +53,13 @@ static func is_packing(entry: Regiment) -> bool:
 	return entry.camp_state != null and entry.camp_state.phase == PACKING
 
 
+## Per mille of its strength in defence, more behind a camp the further that stands.
 static func defence_factor(repo: DataRepository, state: GameState, code: String) -> int:
 	@warning_ignore("integer_division")  # whole per mille
 	return WHOLE + int(repo.bal("army_camp_defence_permille")) * standing(Regiment.of(state, code)) / WHOLE
 
 
-static func reduced_supply_loss(repo: DataRepository, state: GameState, code: String, loss: int) -> int:
+static func _reduced_supply_loss(repo: DataRepository, state: GameState, code: String, loss: int) -> int:
 	if not lives_in(state.regiments.get(code)):
 		return loss
 	return maxi(0, loss - int(repo.bal("army_camp_supply_loss_reduction_permille")))
@@ -74,18 +76,18 @@ static func is_quartered(repo: DataRepository, state: GameState, code: String) -
 
 ## Whether the ground at `at` (whole metres) is too steep for a camp: a mountain or a peak
 ## (army_camp_blocked.csv), or a cell of the march's grid that rises more than army_camp_max_slope.
-static func too_steep(repo: DataRepository, at: Vector2i) -> bool:
+static func _too_steep(repo: DataRepository, at: Vector2i) -> bool:
 	if repo.army_camp_blocked.has(ArmyTerrain.terrain_at(repo, MapCoords.metres_to_pack(repo, at))):
 		return true
 	var grid := MarchPath.of_pack(repo)
-	return grid != null and grid.rise_permille(at) > int(repo.bal("army_camp_max_slope"))
+	return grid != null and grid._rise_permille(at) > int(repo.bal("army_camp_max_slope"))
 
 
 ## Why the regiment can make no camp where it stands, Msg.ok() when it can.
 static func ground_refusal(repo: DataRepository, state: GameState, code: String) -> Dictionary:
 	if is_quartered(repo, state, code):
 		return Msg.make("order.refused.camp_at_town", {"regiment": code})
-	if too_steep(repo, Units.at_m(repo, state, code)):
+	if _too_steep(repo, Units.at_m(repo, state, code)):
 		return Msg.make("order.refused.camp_too_steep", {"regiment": code})
 	return Msg.ok()
 
@@ -133,7 +135,7 @@ static func forecast_departure(camp: Regiment.Camp) -> Regiment.Camp:
 ## The regiment is gone from `camp`: a finished one stays behind, unless it was a siege's.
 static func __leave(repo: DataRepository, state: GameState, code: String, camp: Regiment.Camp) -> void:
 	if camp.phase == CAMPED and camp.site != null and not __is_of_siege(repo, state, code, camp):
-		AbandonedCamps.leave(state, camp.site.at())
+		AbandonedCamps._leave(state, camp.site.at())
 	__clear(camp)
 
 
@@ -227,7 +229,7 @@ static func __go_up(repo: DataRepository, state: GameState, code: String, part: 
 		if not Msg.is_ok(why):
 			__clear(camp)
 			return why
-		if AbandonedCamps.near(repo, state, entry.at()):
+		if AbandonedCamps._near(repo, state, entry.at()):
 			return Msg.ok()   # one stands beside it: it moves in this evening
 		camp.site = Regiment.Site.new(entry.at())
 	camp.build_progress = mini(WHOLE, camp.build_progress + part)
@@ -256,11 +258,13 @@ static func is_down(entry: Regiment) -> void:
 
 # --- May it march -----------------------------------------------------------------
 
+## Whether nothing keeps the regiment of `code` from marching on `day`: no order to stay, no camp to take down.
 static func can_march(state: GameState, code: String, day: int) -> bool:
 	var entry := Regiment.of(state, code)
 	return entry == null or can_march_entry(entry, day)
 
 
+## `can_march` for a record that need not stand in the state.
 static func can_march_entry(entry: Regiment, day: int) -> bool:
 	if day < entry.event_march_after:
 		return false
@@ -313,7 +317,7 @@ static func finish_day(repo: DataRepository, state: GameState, day: int) -> void
 				elif camp.phase == CAMPED and Battle.of(state, code) == null:
 					camp.idle_days += 1
 	__move_in(repo, state, day)
-	AbandonedCamps.fall(repo, state)
+	AbandonedCamps._fall(repo, state)
 
 
 ## Those that ended the day halted, with no finished camp of their own, live in the abandoned one they
@@ -326,7 +330,7 @@ static func __move_in(repo: DataRepository, state: GameState, day: int) -> void:
 		for code: String in table:
 			if __may_move_in(repo, state, code):
 				halted.append(code)
-	for code in AbandonedCamps.move_in(repo, state, halted):
+	for code in AbandonedCamps._move_in(repo, state, halted):
 		var entry := Regiment.edit_of(state, code)
 		var camp := entry.camp_part()
 		camp.phase = CAMPED
@@ -340,7 +344,7 @@ static func __may_move_in(repo: DataRepository, state: GameState, code: String) 
 	var entry := Regiment.of(state, code)
 	return entry.order != ArmySystem.ORDER_MARCH and (entry.camp_state == null or entry.camp_state.phase in [NONE, BUILDING]) \
 		and not Units.is_naval(repo, code, state) and Battle.of(state, code) == null \
-		and AbandonedCamps.near(repo, state, entry.at()) and not __is_lost(repo, state, code) \
+		and AbandonedCamps._near(repo, state, entry.at()) and not __is_lost(repo, state, code) \
 		and Msg.is_ok(ground_refusal(repo, state, code))
 
 
@@ -355,7 +359,7 @@ static func __rest(repo: DataRepository, state: GameState, code: String, camp: R
 		camp.idle_days = 0
 		return
 	camp.idle_days = mini(camp.idle_days + 1, maxi(1, needs))
-	if camp.idle_days >= needs and not too_steep(repo, camp.site.at()):
+	if camp.idle_days >= needs and not _too_steep(repo, camp.site.at()):
 		camp.phase = BUILDING
 		camp.build_progress = 0
 		camp.idle_days = 0

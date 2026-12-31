@@ -1,5 +1,5 @@
 extends SessionTest
-## The page of what the realm learns: LEARNING in the bottom bar opens it over the map while the clock runs; a
+## The page of what the realm learns: LEARNING in the bottom bar opens it over the map; a
 ## sheet lights up at the first choice's score, is taken in hand and sealed, and the page then says what is at
 ## work and what is shut. Driven through real input: mouse presses at the controls' centres, a real Escape key.
 
@@ -26,7 +26,7 @@ func __court(renaissance := 0, chivalry := 0) -> GameRoot:
 	session.run(&"next_tick")
 	if session.kernel.state.court.pending_event != null:
 		session.run(&"apply_event_choice", [session.kernel.state.court.pending_event.choices[0].choice_id])
-	session.fixture(func(s: GameState) -> void: s.metrics["treasury"] = 9000.0)
+	session.fixture(func(s: GameState) -> void: s.realm.treasury = 9000.0)
 	var r: GameRoot = load("res://scenes/game_root.tscn").instantiate()
 	add_child_autofree(r)
 	await wait_process_frames(2)
@@ -85,19 +85,21 @@ func __stands(page: LearningScreen, axis: String) -> Array:
 	return page.sheets(axis).map(func(sheet: LearningSheet) -> LearningAnswers.Stand: return sheet.stand())
 
 
-func test_the_bookmark_opens_and_shuts_it_and_holds_no_clock() -> void:
+func test_the_bookmark_opens_and_shuts_it() -> void:
 	var r: GameRoot = await __court()
 	session.clock.set_speed(1)
 	var page := await __open(r)
 	assert_true(page.visible)
-	assert_eq(session.clock.speed, 1, "time runs on")
+	assert_eq(session.clock.speed, 0, "the open page stops the clock")
 	await __click(r, r.bottom_bar().button("LAWS"))
 	assert_false(page.visible, "the laws put it away")
 	assert_true(r.laws_screen().visible)
+	assert_eq(session.clock.speed, 0, "from one page to the next it stands")
 	await __click(r, r.bottom_bar().button("LEARNING"))
 	assert_false(r.laws_screen().visible, "and it puts the laws away")
 	await __escape(r)
 	assert_false(page.visible, "Escape shuts it")
+	assert_eq(session.clock.speed, 1, "and time runs on")
 	assert_false(r.pause_menu().visible, "and opens no menu")
 
 
@@ -212,13 +214,12 @@ func test_its_letters_are_news_and_open_it() -> void:
 		await __click(r, board.show_on_map_button())
 		assert_false(board.visible)
 		assert_true(r.learning_screen().visible)
-		assert_false(session.clock.held, "a page holds no clock")
 		r.learning_screen().close()
 
 
 func test_without_the_gold_it_says_so_and_takes_no_seal() -> void:
 	var r: GameRoot = await __court(__bound("renaissance"))
-	session.fixture(func(s: GameState) -> void: s.metrics["treasury"] = 10.0)
+	session.fixture(func(s: GameState) -> void: s.realm.treasury = 10.0)
 	var page := await __open(r)
 	await __click(r, page.sheets("renaissance")[0])
 	assert_true(page.seal_button().disabled)
@@ -231,7 +232,8 @@ func test_what_is_mastered_says_so() -> void:
 	session.run(&"try_execute", [ActionRequest.make(Learnings.ORDER, {"learning": "knights_oath"})])
 	session.fixture(func(s: GameState) -> void:
 		var rule := session.kernel.data.learnings["knights_oath"]
-		s.learning = [Learning.of(rule, s.absolute_day() - rule.days)] as Array[Learning])
+		s.country.learning.clear()
+		s.country.learn(Learning.of(rule, s.absolute_day() - rule.days)))
 	var page := await __open(r)
 	assert_eq(__stands(page, "chivalry")[2], LearningAnswers.Stand.MASTERED)
 	assert_string_contains(page.foot_text(), "Your realm has mastered the Knights' Oath.")

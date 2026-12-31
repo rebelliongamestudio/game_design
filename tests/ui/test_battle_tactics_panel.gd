@@ -44,7 +44,7 @@ func _asked() -> DecisionView.Tactics:
 
 
 func _tactics() -> Dictionary:
-	var chosen: Variant = session.kernel.state.battles[0].conduct.tactics
+	var chosen: Variant = session.kernel.state.battle.battles[0].conduct.tactics
 	return chosen if chosen != null else {}
 
 
@@ -80,7 +80,7 @@ func test_the_rest_is_left_to_the_commander_in_one_click() -> void:
 	await wait_until(func() -> bool: return not panel.visible, 3.0)
 	assert_false(panel.visible, "it begins the battle too")
 	assert_eq(_tactics()[unit.code], unit.pick)
-	assert_true(session.kernel.state.battles[0].conduct.left_to_commander)
+	assert_true(session.kernel.state.battle.battles[0].conduct.left_to_commander)
 
 
 func test_a_refused_tactic_cannot_be_clicked_and_says_why() -> void:
@@ -136,6 +136,21 @@ func test_a_tactics_name_opens_its_entry_over_the_window() -> void:
 	assert_gt(books.get_index(), panel.get_index(), "over the window")
 	assert_lt(books.get_index(), root.pause_menu().get_index(), "and under the pause menu")
 	books.close()
-	assert_lt(books.get_index(), panel.get_index(), "in its place again")
+	assert_true(panel.visible)
+	assert_eq(panel.answer(), chosen)
+
+
+## A page opened during the choice lies over the window and says that the battle waits; shut, it leaves what was chosen.
+func test_a_page_lies_over_the_window_and_leaves_the_choice() -> void:
+	var panel: BattleTacticsPanel = await _to_tactics()
+	var root := panel.get_parent() as GameRoot
+	_click(_button(panel, _asked().units[0], _asked().units[0].options[-1].tactic))
+	var chosen := panel.answer()
+	root.info_screen().show_tab("CHRONICLE")
+	root.battles.refresh_encounter()
+	root._process(0.0)
+	assert_gt(root.info_screen().get_index(), panel.get_index())
+	assert_eq(root.battles.waits_behind().get("key"), "ui.shell.battle_waits_behind")
+	root.info_screen().hide()
 	assert_true(panel.visible)
 	assert_eq(panel.answer(), chosen)

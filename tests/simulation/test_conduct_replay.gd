@@ -26,15 +26,15 @@ func before_each() -> void:
 	state.tick = 5
 	for t in range(0, 12):
 		state.tick = t
-		if Forage.season_permille(repo, state) == 1000:
+		if Forage._season_permille(repo, state) == 1000:
 			break
 	state.day = 1
-	state.forage_stripped.clear()
+	SuiteData.grow_again(state)
 	state.army.conduct_marks.clear()
-	state.men_marks.clear()
-	state.hazards.clear()
+	state.force.men_marks.clear()
+	SuiteData.no_hazards(state)
 	state.army.grievance.clear()
-	state.metrics["legitimacy"] = 50.0
+	state.realm.legitimacy = 50.0
 	for c: String in state.regiments:
 		var e := Regiment.edit_of(state, c)
 		e.provisions.forage = ""
@@ -87,8 +87,8 @@ func test_twenty_four_months_twice_identical() -> void:
 				Regiment.edit_of(state, a).supplies = 0
 			for d in Calendar.DAYS_PER_TICK:
 				Play.day(engine, state, true)
-			run_log.append(JSON.stringify([StateRecord.save_table(state.regiments), StateRecord.save_table(state.military_cohorts), state.forage_stripped, state.army.grievance, state.army.conduct_marks, state.men_marks]))
-			busy = busy or not state.forage_stripped.is_empty() or not state.army.conduct_marks.is_empty() \
+			run_log.append(JSON.stringify([StateRecord.save_table(state.regiments), StateRecord.save_table(state.force.military_cohorts), state.land.tables()["forage_stripped"], state.army.grievance, state.army.conduct_marks, state.force.men_marks]))
+			busy = busy or not state.land.stripped_provinces().is_empty() or not state.army.conduct_marks.is_empty() \
 				or (state.regiments.has(a) and state.regiments[a].provisions.forage_days > 0)
 		assert_eq([state.tick, state.day], [from + MONTHS, 1], "a question nobody answers stops the reign, and then nothing is compared")
 		runs.append(run_log)

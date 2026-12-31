@@ -97,11 +97,11 @@ func test_need_along_a_path_by_hand() -> void:
 		"tier_plains": 1000, "tier_hills": 1000, "tier_mountains": 1000, "tier_peak": 1000}
 	# 100 km of road + 100 km across country at 500‰ = 100,000 + 200,000.
 	var path := [[100000, 0, "road"], [200000, 0, "offroad"]]
-	assert_eq(CourierSystem.need_along(repo, s, Vector2i(0, 0), path, 10), 300000)
+	assert_eq(CourierSystem._need_along(repo, s, Vector2i(0, 0), path, 10), 300000)
 	# 160 km a day at 1000‰: 300,000 / 160,000 -> 2 days, rounded up.
-	assert_eq(CourierSystem.days_for(repo, CourierKind.ORDINARY, 300000), 2)
-	assert_eq(CourierSystem.days_for(repo, CourierKind.ORDINARY, 0), 1, "never less than a day")
-	assert_eq(CourierSystem.days_for(repo, CourierKind.SECRET, 300000), 3, "750‰: 120 km a day")
+	assert_eq(CourierSystem._days_for(repo, CourierKind.ORDINARY, 300000), 2)
+	assert_eq(CourierSystem._days_for(repo, CourierKind.ORDINARY, 0), 1, "never less than a day")
+	assert_eq(CourierSystem._days_for(repo, CourierKind.SECRET, 300000), 3, "750‰: 120 km a day")
 
 
 func test_the_estimate_is_the_dispatched_couriers() -> void:
@@ -161,17 +161,17 @@ func test_a_leg_off_the_land_is_a_sea_crossing_by_hand() -> void:
 	assert_ne(sea, Vector2(-1, -1), "the pack has open sea far from the roads")
 	var cap := MapCoords.pack_to_metres(repo, _capital_px())
 	var out := MapCoords.pack_to_metres(repo, sea)
-	assert_eq(RoadGraph.leg_kind(repo, cap, out), "sea", "a leg ending off the land grid")
-	assert_eq(RoadGraph.leg_kind(repo, out, cap), "sea", "and one starting there")
+	assert_eq(RoadGraph._leg_kind(repo, cap, out), "sea", "a leg ending off the land grid")
+	assert_eq(RoadGraph._leg_kind(repo, out, cap), "sea", "and one starting there")
 	# the tier is 1000 at sea, even from a point on the land (every tier forced to 300‰)
-	assert_eq(CourierSystem.stretch_factor(repo, "sea", cap, "clear"), 625 * 1000 * 1000)
-	assert_eq(CourierSystem.stretch_factor(repo, "offroad", cap, "clear"), 500 * 300 * 1000,
+	assert_eq(CourierSystem._stretch_factor(repo, "sea", cap, "clear"), 625 * 1000 * 1000)
+	assert_eq(CourierSystem._stretch_factor(repo, "offroad", cap, "clear"), 500 * 300 * 1000,
 		"across country the tier counts")
 	# need: length x 10^9 / (625 x 1000 x 1000) = length x 1000 / 625, rounded up.
 	var length := int(round(Vector2(out).distance_to(Vector2(cap))))
 	@warning_ignore("integer_division")
 	var by_hand := (length * 1000 + 624) / 625
-	assert_eq(CourierSystem.need_along(repo, s, out, [[cap.x, cap.y, "sea"]], 10), by_hand)
+	assert_eq(CourierSystem._need_along(repo, s, out, [[cap.x, cap.y, "sea"]], 10), by_hand)
 
 
 ## Farther than courier_offroad_max_km from every road node: no network, one
@@ -195,9 +195,9 @@ func test_only_a_unit_in_a_battle_needs_no_courier() -> void:
 	assert_false(CourierSystem.needs_none(s, land[0]))
 	Play.in_battle(s, [land[0]])
 	assert_true(CourierSystem.needs_none(s, land[0]))
-	assert_false(KnownStrength.awaits_report(repo, s, land[0]))
+	assert_false(BattleReports.awaits_report(repo, s, land[0]))
 	assert_false(CourierSystem.needs_none(s, land[1]), "another unit is not in it")
-	assert_false(KnownStrength.local_unit(s, foe), "a foe is seen no better for it")
+	assert_false(BattleReports.local_unit(s, foe), "a foe is seen no better for it")
 
 
 ## The land as it is, with its hills and its weather: the need of a road is what its stretches ask one by one, on the first
@@ -219,7 +219,7 @@ func test_the_need_of_a_road_is_the_sum_of_its_stretches() -> void:
 					var weather := Weather.at(land, s, MapCoords.metres_to_pack(land, here), day)
 					weathers[weather] = true
 					by_hand += RoadGraph.stretch_need(int(round(Vector2(here).distance_to(Vector2(to)))),
-						CourierSystem.stretch_factor(land, String(leg[2]), here, weather))
+						CourierSystem._stretch_factor(land, String(leg[2]), here, weather))
 					here = to
-				assert_eq(CourierSystem.need_along(land, s, start, way.slice(skipped), day), by_hand, "%s, day %d" % [province, day])
+				assert_eq(CourierSystem._need_along(land, s, start, way.slice(skipped), day), by_hand, "%s, day %d" % [province, day])
 	assert_gt(weathers.size(), 1, "it was not all under one sky")

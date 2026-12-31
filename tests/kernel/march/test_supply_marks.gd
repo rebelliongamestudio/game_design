@@ -26,7 +26,7 @@ func test_a_route_through_a_brigand_mark_pays_its_share_once() -> void:
 	# past it and back again: one mark, counted once
 	var route := PackedVector2Array([at + Vector2(-20, 0.5), at + Vector2(20, 0.5), at + Vector2(-20, 1.0)])
 	var got := RoadLoss.new()
-	got.add_marks(repo, route)
+	got._add_marks(repo, route)
 	var mine: Array = got.takers.filter(func(t: RoadLoss.Taker) -> bool: return t.code == String(m["code"]))
 	assert_eq(mine.size(), 1)
 	assert_eq((mine[0] as RoadLoss.Taker).permille, hz.supply_loss_permille)
@@ -39,7 +39,7 @@ func test_a_route_out_of_reach_pays_nothing() -> void:
 	var at: Vector2 = m["at"]
 	var route := PackedVector2Array([at + Vector2(-20, reach_px * 1.5), at + Vector2(20, reach_px * 1.5)])
 	var got := RoadLoss.new()
-	got.add_marks(repo, route)
+	got._add_marks(repo, route)
 	assert_false(got.takers.any(func(t: RoadLoss.Taker) -> bool: return t.code == String(m["code"])))
 
 
@@ -50,7 +50,7 @@ func test_a_mark_that_is_no_hazard_takes_nothing() -> void:
 		return
 	var at: Vector2 = m["at"]
 	var got := RoadLoss.new()
-	got.add_marks(repo, PackedVector2Array([at + Vector2(-1, 0), at + Vector2(1, 0)]))
+	got._add_marks(repo, PackedVector2Array([at + Vector2(-1, 0), at + Vector2(1, 0)]))
 	assert_false(got.takers.any(func(t: RoadLoss.Taker) -> bool: return t.code == String(m["code"])))
 
 
@@ -71,7 +71,7 @@ func test_the_total_never_passes_the_cap() -> void:
 ## and every other regiment too full to draw — [code, town], or [] when the
 ## pack offers none.
 func _flowing_line(state: GameState) -> Array:
-	var m: Character = state.characters[String(state.council["marshal"])]
+	var m := Character.edit_of(state, String(state.people.council["marshal"]))
 	m.skills["sk_admin"] = 16
 	m.opinion = 50
 	m.traits = []
@@ -94,7 +94,7 @@ func _flowing_line(state: GameState) -> Array:
 			Regiment.edit_of(state, c).camp_town = ""
 			var town := _eligible_town(state, String(c)) if ArmyTerrain.held_town_of(repo, reg, state) == "" else ""
 			if town != "":
-				state.march.set_line(String(c), SupplyLines.new_record(town, 1000, 1))
+				state.march.set_line(String(c), SupplyLines._new_record(town, 1000, 1))
 				state.march.line_to_write(String(c)).state = SupplyLines.FLOWING
 				for o in codes:
 					if o != c:
@@ -221,7 +221,7 @@ func test_an_unknown_hazard_is_never_named() -> void:
 	route.append(at + Vector2(0.2, 0))
 	Hazards.add(state, "far", "Rebels", "Secret Rebels", [foreign], state.tick, -1, "test")
 	var got := RoadLoss.new()
-	got.add_hazards(repo, state, route)
+	got._add_hazards(repo, state, route)
 	assert_eq(got.permille, HazardKind.find(repo, "Rebels").supply_loss_permille)
 	assert_eq(Words.text(NameAnswers.of(repo, state), got.takers[0].label), "trouble on the road")
 
@@ -241,12 +241,12 @@ func test_a_roads_hazards_are_those_every_sample_finds() -> void:
 				var n := maxi(1, ceili(route[i].distance_to(route[i + 1]) / step))
 				for j in n + 1:
 					for id: String in Hazards.at_point(repo, state, route[i].lerp(route[i + 1], float(j) / float(n))):
-						if HazardKind.find(repo, state.hazards[id].kind).supply_loss_permille > 0:
+						if HazardKind.find(repo, state.country.hazards[id].kind).supply_loss_permille > 0:
 							want[id] = true
 			var ids: Array = want.keys()
 			ids.sort()
 			var got := RoadLoss.new()
-			got.add_hazards(repo, state, route)
+			got._add_hazards(repo, state, route)
 			assert_eq(got.takers.map(func(t: RoadLoss.Taker) -> String: return t.code), ids, "%s from %s" % [code, town])
 			met += ids.size()
 	assert_gt(met, 0, "some of these roads run through a hazard")

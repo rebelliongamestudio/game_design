@@ -21,9 +21,9 @@ func before_each() -> void:
 	var province := repo.burgs[town].province_code
 	state.army.recruitment_projects.clear()
 	SuiteData.clear_hosts(state)
-	state.metrics["treasury"] = 5000
+	state.realm.treasury = 5000
 	repo.balance["recruitment_eligible_permille"] = 1000
-	state.world[WorldField.people_path(province, "rural_population")] = 1000
+	state.land.set_people(province, "rural_population", 1000)
 	var officers := RecruitmentSystem.available_commanders(repo, state, "militia")
 	assert_gt(officers.size(), 0, "a commander may lead militia")
 	request = {"request_id": "raise-militia", "mode": "new", "arm": "militia", "total": 300,
@@ -32,10 +32,10 @@ func before_each() -> void:
 
 func test_raise_a_militia_regiment() -> void:
 	# The opening's own cohorts draw on the same origins: start from an empty muster, as test_recruitment.
-	for table: Dictionary in [state.army_roster, state.regiments, state.foes, state.land.seated, state.military_rosters,
-			state.military_cohorts, state.military_events]:
+	for table: Dictionary in [state.force.army_roster, state.regiments, state.foes, state.land.seated, state.force.military_rosters,
+			state.force.military_cohorts, state.force.military_events]:
 		table.clear()
-	state.battles.clear()
+	Battle.take_off(state, Battle.ids(state))
 	var actions := ActionSystem.new(repo)
 	var req := ActionRequest.make("ARMY_RECRUIT", request)
 	assert_eq(actions.validate(req, state), Msg.ok())

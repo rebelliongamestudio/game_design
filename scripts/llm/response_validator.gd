@@ -55,7 +55,8 @@ static func parse_debate(json_text: String, data: DataRepository) -> DebateLines
 
 ## One proposed world delta, clamped to its cap; null when the court may not have
 ## it. It needs a reason, a number, a schema row the model may move (llm_cap > 0,
-## not an enum), and a field of the player's own realm.
+## not an enum), and a field of the player's own realm. A delta on a goods field
+## is told in carts and read here, before the clamp, into whole units.
 static func __impact_of(imp: Variant, data: DataRepository, realm: RealmAnswers) -> CourtAnswer.Impact:
 	if not imp is Dictionary:
 		return null
@@ -70,7 +71,11 @@ static func __impact_of(imp: Variant, data: DataRepository, realm: RealmAnswers)
 	var cap := WorldField.llm_cap_of(data, path)
 	if cap <= 0.0 or not realm.is_own_field(path):
 		return null
-	return CourtAnswer.Impact.new(path, clampf(float(delta), -cap, cap), reason)
+	var asked := float(delta)
+	var pool := GoodsFigure.pool_of_path(path)
+	if pool != "":
+		asked = roundf(asked * GoodsFigure.units_a_cart(pool, data))
+	return CourtAnswer.Impact.new(path, clampf(asked, -cap, cap), reason)
 
 
 ## Fills in the answer's actions; "", or why the reply is refused.

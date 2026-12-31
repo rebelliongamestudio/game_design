@@ -35,6 +35,7 @@ The rites between two armies before they fight are in [BATTLE_PARLEY.md](BATTLE_
 - **Days and months.** The clock runs in days. A month is 30 days and settles at its end: economy, morale, recovery, development, hazards. There are twelve months in a year.
 - **A date is the day of its season and the year**: "Spring 32, Year 1", of the season's 90 days, on the disc of the top bar and in letters, reports, cards and hints alike. A whole month is told by its days, "Spring 31–60, Year 1". The month closes on the 30th, 60th and 90th day of a season, and the disc's hint says so. No line counts the days of the reign.
 - **The clock runs at a chosen speed, and Space pauses it.** A pause holds the day where it stands, the marching columns, the couriers and the light with it, and play goes on from there. Everything on the map stands meanwhile, down to the wind and the idle soldiers, and a faint compass with a pause sign lies over it ([ART_DIRECTION.md](ART_DIRECTION.md), "Lines and marks"). A change of speed moves nothing either. There is no End Turn, and an order never starts the clock.
+- **Every open page stops the clock**, and closing it puts back what was: a running clock runs on at its speed, a stopped one stands.
 - **A day ends in a fixed order**: works, marches set out, couriers, the enemy's thinking, scouting, the day's movement in tactical steps with the battles in them, sieges, raids, camps and sight, supply and meals, hunger and conduct, the economy, reports; then, on the 30th, the month's settlement.
 
 ### How events open
@@ -210,7 +211,7 @@ A letter on hunger, a cut road or deserters keeps the news of its day, and below
 
 - It is full when the host comes to the camp: its doctrine's `depot_days` of the whole host's food. At each month's end its realm brings `host_depot_refill_days` more, up to that.
 - The columns come to the camp with a campaign's supplies in their own trains. What a host needs to fill them again before it sets out is taken from its depot, and it does not set out before that holds `host_set_out_days`. At the camp itself its realm feeds it, and the depot is not touched.
-- **A guard stays at the camp** when the host sets out: of its columns the one with the fewest fit men (`EnemyGarrison.leave_guard`). It marches nowhere, its realm feeds it, and it fights whoever comes to the camp. When the host is home again it is the host's own once more. A host of one column leaves none.
+- **A guard stays at the camp** when the host sets out: of its columns the one with the fewest fit men (`EnemyGarrison._leave_guard`). It marches nowhere, its realm feeds it, and it fights whoever comes to the camp. When the host is home again it is the host's own once more. A host of one column leaves none.
 
 **The road** (`HostRoad`). Over the border a host of the invasion eats by a road, the mirror of the crown's supply lines.
 
@@ -398,7 +399,8 @@ Authored decisions can arise during a battle (`data/battle/battle_events.csv`: r
 
 - **A contact stops the clock**, with a notice of both sides, only when it is the first of its struggle, or when the odds are bad for the crown: its share of the power, as its commander sees it, is `battle_stop_odds_permille` or less. Any other battle begins without a stop: its tag stands over the map at once, and its letter goes to the log. The rites, the tactics and the events of a battle stop the clock in every one of them, but for the events of one left to its commander.
 - **A struggle** is the crown's battles with one foe, each within `battle_struggle_km` of an earlier one and begun within `battle_struggle_days` of its end. Where a struggle has more than one battle at places of the same name, each after the first is numbered ("Battle at Maldock, no. 2"), on the map, on its windows and in its report.
-- **A battle's window waits for the reader.** It does not open over a scene of the talk or its outcome, a card of the chapter or a report: it opens when that is closed, and the clock is held until then.
+- **A battle's window waits for the reader.** It does not open over a scene of the talk or its outcome, a card of the chapter or a report: it opens when that is closed, and the clock is held until then. A page he opens lies over the battle's window and says that the battle waits; when it is closed the window stands as he left it.
+- **A battle's question names its battle**: the place stands in its title, and under it the crown's units there, the foe's men as the crown reckons them and the odds in tenths.
 - **The notice of a storm** says which town is stormed, by the breach, on ladders or by its unwalled streets, and how the crown's own storm stands, in tenths as the commander's letter gives it.
 - **Review deployment** puts the notice and the council's talk away and turns the camera so that every unit the crown sees in the battle, both lines and the ground between, stands in the view. The clock stays held, and **Back to the notice** over the map returns to it. Another screen or another question ends the review.
 - **A battle he looked at so begins before his eyes**: the camera stays, and the clock runs at 1x to the end of the first whole day, then at the speed it had. The crown's own storm of a town begins so on **Continue** too: the camera turns to it.
@@ -737,6 +739,6 @@ The court is a war table: the realm's map in 3D, under its own day and night, wh
 ### The other rooms
 
 - **The WAR ROOM** is a separate 3D operations room (ink, vellum, brass, wax): sheets of the front with the crown's supply lines and the enemy's road as far as it is known, pieces for each regiment, a folio of orders and drafts, a blue front line that posts regiments, and the staff's plans.
-- **The LEDGER** draws the realm as a galaxy of things, links and actions (economy, war, court, intelligence). It shows belief, not truth, and holds the clock while open.
+- **The LEDGER** draws the realm as a galaxy of things, links and actions (economy, war, court, intelligence). It shows belief, not truth.
 - **The missive board** collects every letter, counted until seen. One the king has not opened carries an unbroken seal there. The desk opens on the newest of these, on a receipt of his own orders only when nothing else is unopened, and on the letter that lay there last when he has read them all. A letter that opened by itself (a spy's report, a battle's result, news of a siege) counts as read.
 - **The page of the bond** the king gives his council in the prologue stands on the board too ([CHAPTER_0.md](CHAPTER_0.md) §7). Its figures are the realm's of the day until the reckoning's month opens, and that day's from then on. While the bond stands its page hangs first in its column, above newer letters. A matter left waiting past it, the harvest included, comes too late to count.

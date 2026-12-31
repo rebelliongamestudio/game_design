@@ -40,7 +40,7 @@ func _always() -> Array[String]:
 	return ALWAYS
 
 
-static func make(of_kind: String, of_code: String, at: Vector2i, on_day: int, from: String, count: int) -> Sighting:
+static func _make(of_kind: String, of_code: String, at: Vector2i, on_day: int, from: String, count: int) -> Sighting:
 	var g := Sighting.new()
 	g.kind = of_kind
 	g.code = of_code
@@ -52,6 +52,7 @@ static func make(of_kind: String, of_code: String, at: Vector2i, on_day: int, fr
 	return g
 
 
+## A sighting as a save writes it.
 static func from_dict(d: Dictionary) -> Sighting:
 	var g := Sighting.new()
 	g.read(d)
@@ -65,7 +66,7 @@ func beats(old: Sighting) -> bool:
 
 
 ## Notes `ghost` under `key` (SightData.see). A unit's ghost takes its host's rumour ghost away.
-static func record(state: GameState, key: String, ghost: Sighting) -> void:
+static func _record(state: GameState, key: String, ghost: Sighting) -> void:
 	if not state.sight.see(key, ghost) or ghost.kind != KIND_UNIT:
 		return
 	var foe: Regiment = state.foes.get(ghost.code)
@@ -76,4 +77,4 @@ static func record(state: GameState, key: String, ghost: Sighting) -> void:
 ## A unit's ghost where it stands now, today.
 static func unit_entry(state: GameState, of_code: String, from: String, count: int) -> Sighting:
 	var e: Regiment = state.foes[of_code]
-	return make(KIND_UNIT, of_code, e.at(), state.absolute_day(), from, count)
+	return _make(KIND_UNIT, of_code, e.at(), state.absolute_day(), from, count)

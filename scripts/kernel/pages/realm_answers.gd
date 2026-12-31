@@ -63,7 +63,7 @@ func figure(metric: String) -> float:
 
 ## Whether there is a figure of that name.
 func has_figure(metric: String) -> bool:
-	return RealmFigures.has(_state(), metric)
+	return RealmFigures.has(metric)
 
 
 # --- Its people --------------------------------------------------------------------
@@ -96,9 +96,9 @@ func opening_news() -> Array[Dictionary]:
 
 # --- What the model may move ----------------------------------------------------------
 
-## The world's fields an order's prompt offers, a line each, with the places it may name (WorldLedger).
-func world_fields() -> String:
-	return WorldLedger.prompt_catalog(_repo, _state())
+## The world's fields an order's prompt offers, with the places it may name (WorldLedger).
+func world_fields() -> WorldOffers:
+	return WorldLedger.offered_fields(_repo, _state())
 
 
 ## Whether the world's field `path` is the player's own.

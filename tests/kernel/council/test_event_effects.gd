@@ -11,25 +11,25 @@ func before_each() -> void:
 	s.tick = 3
 
 func test_metric_gold_and_opinion_ops() -> void:
-	var t0: float = s.metrics["treasury"]
-	var o0: int = s.characters["char_chaplain"].opinion
+	var t0: float = s.realm.treasury
+	var o0: int = s.people.characters["char_chaplain"].opinion
 	var res := EventEffects.apply(
 		"gold:-30; metric:church_opinion:8; opinion:chaplain:4:blessed the gift", s, data)
-	assert_eq(s.metrics["treasury"], t0 - 30.0)
-	assert_eq(s.characters["char_chaplain"].opinion, o0 + 4)
+	assert_eq(s.realm.treasury, t0 - 30.0)
+	assert_eq(s.people.characters["char_chaplain"].opinion, o0 + 4)
 	assert_string_contains(
-		s.characters["char_chaplain"].opinion_log[-1].reason, "blessed the gift")
+		s.people.characters["char_chaplain"].opinion_log[-1].reason, "blessed the gift")
 	assert_eq(res.size(), 3)
 
 ## A branch rule that names no event opens nothing: neither a beat on the
 ## schedule nor a line in the answer's results.
 func test_a_branch_may_open_nothing() -> void:
 	s.court.event_state_to_write().scheduled.clear()
-	s.metrics["unrest"] = 0.0
-	s.metrics["peasant_contentment"] = 90.0
+	s.realm.unrest = 0.0
+	s.realm.peasant_contentment = 90.0
 	assert_eq(StateRecord.save_list(EventEffects.apply("branch:c0_br_sermons", s, data)), [])
 	assert_eq(s.court.event_state.scheduled, [])
-	s.metrics["unrest"] = 90.0
+	s.realm.unrest = 90.0
 	assert_eq(EventEffects.apply("branch:c0_br_sermons", s, data).size(), 1)
 	assert_eq(StateRecord.save_list(s.court.event_state.scheduled), [{"event_id": "c0_26", "due_tick": 4}])
 
@@ -64,14 +64,14 @@ func test_no_reason_label_omits_reason_key() -> void:
 func test_leave_court_vacates_the_seat_and_the_chamber() -> void:
 	var res := EventEffects.apply("leave_court:chancellor:the book was his", s, data)
 	assert_eq(StateRecord.save_list(res), [{"kind": "leave_court", "character_id": "char_chancellor", "about": "chancellor", "reason": "the book was his"}])
-	assert_false(s.council.has("chancellor"))
-	assert_eq((s.characters["char_chancellor"] as Character).seat, "")
+	assert_false(s.people.council.has("chancellor"))
+	assert_eq(s.people.seat_of("char_chancellor"), "")
 	assert_does_not_have(LocationSystem.occupants(data, s, "council_chamber"), "char_chancellor")
 	assert_has(LocationSystem.occupants(data, s, "council_chamber"), "char_steward")
 	assert_eq(StateRecord.save_list(EventEffects.apply("leave_court:char_chancellor:again", s, data)), [], "he goes once")
 	assert_has(LocationSystem.occupants(data, s, "royal_apartments"), "char_lady_ysolde")
 	EventEffects.apply("leave_court:char_lady_ysolde:sent north", s, data)
-	assert_eq(s.council.size(), 4, "a person with no seat empties none")
+	assert_eq(s.people.council.size(), 4, "a person with no seat empties none")
 	assert_does_not_have(LocationSystem.occupants(data, s, "royal_apartments"), "char_lady_ysolde")
 	assert_eq(SaveLoad.state_hash(SuiteData.reloaded(s)), SaveLoad.state_hash(s))
 
@@ -114,7 +114,7 @@ func test_world_and_attribute_ops_go_through_the_ledger() -> void:
 	assert_true(results[0] is Change.OfWorld)
 	assert_eq(String(results[0].reason), "a plague in the barracks")
 	assert_true(results[1] is Change.OfAttribute)
-	assert_eq(String(s.characters["you"].attribute_log[-1].reason), "the court whispers")
+	assert_eq(String(s.people.characters["you"].attribute_log[-1].reason), "the court whispers")
 
 func test_gold_and_metric_ops_take_an_optional_reason() -> void:
 	var results := EventEffects.apply("gold:-5:the clerks;metric:grain:3:a gift", s, data)
@@ -128,15 +128,15 @@ func test_gold_and_metric_ops_take_an_optional_reason() -> void:
 func test_a_decree_is_the_laws_screens_order() -> void:
 	var twin := SuiteData.reloaded(s)
 	var quote := LawDecrees.preview(data, s, "grain_ration", "release")
-	var purse := float(s.metrics["treasury"])
+	var purse := s.realm.treasury
 	var res := EventEffects.apply("decree:grain_ration:release", s, data)
 	ActionSystem.new(data).execute(ActionRequest.make("LAW_SET", {"law": "grain_ration", "value": "release"}), twin)
-	assert_eq(purse - float(s.metrics["treasury"]), float(quote.gold + quote.fee), "the quoted price")
-	assert_eq(s.metrics["treasury"], twin.metrics["treasury"])
-	assert_eq(StateRecord.save_table(s.law_decree), StateRecord.save_table(twin.law_decree))
-	assert_eq(s.law_cooldown, twin.law_cooldown)
+	assert_eq(purse - s.realm.treasury, float(quote.gold + quote.fee), "the quoted price")
+	assert_eq(s.realm.treasury, twin.realm.treasury)
+	assert_eq(StateRecord.save_table(s.country.law_decree), StateRecord.save_table(twin.country.law_decree))
+	assert_eq(s.country.law_cooldown, twin.country.law_cooldown)
 	assert_eq(StateRecord.save_list(s.post.couriers), StateRecord.save_list(twin.post.couriers))
-	assert_eq(StateRecord.save_table(s.law_in_force), StateRecord.save_table(twin.law_in_force), "nothing is in force before a courier arrives")
+	assert_eq(StateRecord.save_table(s.country.law_in_force), StateRecord.save_table(twin.country.law_in_force), "nothing is in force before a courier arrives")
 	for code: String in s.land.provinces_of(data.resolve_realm("player_realm")):
 		assert_eq(LawSystem.value(data, s, "grain_ration", code), "market", code)
 	var law: Effect.LawSet = res.filter(func(e: Effect) -> bool: return e is Effect.LawSet)[0]
@@ -148,13 +148,13 @@ func test_a_decree_is_the_laws_screens_order() -> void:
 ## The council proclaims the law that already stands: riders go out and are paid,
 ## and the law, which has not changed, is not paid for again.
 func test_a_decree_of_the_standing_law_is_proclaimed() -> void:
-	var purse := float(s.metrics["treasury"])
-	var steward := (s.characters["char_steward"] as Character).opinion
+	var purse := s.realm.treasury
+	var steward := (s.people.characters["char_steward"] as Character).opinion
 	EventEffects.apply("decree:grain_ration:market", s, data)
-	assert_eq(s.post.couriers.size(), LawDecrees.recipients(data, s, "grain_ration").size())
-	assert_eq(purse - float(s.metrics["treasury"]), OrderCost.gold_of(data, "LAW_SET")
+	assert_eq(s.post.couriers.size(), LawDecrees._recipients(data, s, "grain_ration").size())
+	assert_eq(purse - s.realm.treasury, OrderCost.gold_of(data, "LAW_SET")
 		+ s.post.couriers.size() * CourierKind.fee_of(data, CourierKind.ORDINARY))
-	assert_eq((s.characters["char_steward"] as Character).opinion, steward)
+	assert_eq((s.people.characters["char_steward"] as Character).opinion, steward)
 
 
 ## A council's matter is answered whatever was decreed a month ago: the
@@ -165,7 +165,7 @@ func test_a_decree_is_not_refused_by_the_cooldown() -> void:
 	assert_ne(LawDecrees.refusal(data, s, "grain_ration", "release"), Msg.ok(), "an order would be refused")
 	EventEffects.apply("decree:grain_ration:release", s, data)
 	assert_eq(LawSystem.decreed(data, s, "grain_ration"), "release")
-	assert_eq(int(s.law_cooldown["grain_ration"]), s.tick + data.laws["grain_ration"].cooldown_ticks)
+	assert_eq(int(s.country.law_cooldown["grain_ration"]), s.tick + data.laws["grain_ration"].cooldown_ticks)
 
 
 func test_a_decree_of_no_law_or_no_value_changes_nothing() -> void:
@@ -183,14 +183,14 @@ func test_whom_the_crown_holds_and_lets_go() -> void:
 	assert_true(FactionSystem.at_court(s, who), "under the king's eye")
 	assert_eq(StateRecord.save_list(EventEffects.apply("hold:%s:again" % who, s, data)), [])
 	EventEffects.apply("leave_court:%s:to a cell" % who, s, data)
-	assert_true(SuiteData.reloaded(s).characters[who].is_held())
+	assert_true(SuiteData.reloaded(s).people.characters[who].is_held())
 	assert_eq(StateRecord.save_list(EventEffects.apply("free:%s:let go" % who, s, data)),
 		[{"kind": "free", "character_id": who, "reason": "let go"}])
 	assert_false(TriggerDsl.evaluate("held=" + who, s, data))
 	assert_eq(StateRecord.save_list(EventEffects.apply("free:%s:again" % who, s, data)), [])
 	assert_false(TriggerDsl.evaluate("held=nobody", s, data))
 	EventEffects.apply("hold:%s:taken; die:%s:a fever" % [who, who], s, data)
-	assert_false(s.characters[who].is_held(), "nobody holds the dead")
+	assert_false(s.people.characters[who].is_held(), "nobody holds the dead")
 
 
 ## The way back from `leave_court`: the court finds the person again, and no
@@ -202,8 +202,8 @@ func test_return_court_brings_a_person_home() -> void:
 		[{"kind": "return_court", "character_id": "char_lady_ysolde", "reason": "home for the funeral"},
 		{"kind": "return_court", "character_id": "char_chancellor", "reason": "forgiven"}])
 	assert_has(LocationSystem.occupants(data, s, "royal_apartments"), "char_lady_ysolde")
-	assert_does_not_have((s.characters["char_lady_ysolde"] as Character).flags, Character.LEFT_COURT)
-	assert_false(s.council.has("chancellor"), "a seat is given, not kept")
+	assert_does_not_have((s.people.characters["char_lady_ysolde"] as Character).flags, Character.LEFT_COURT)
+	assert_false(s.people.council.has("chancellor"), "a seat is given, not kept")
 	assert_eq(SaveLoad.state_hash(SuiteData.reloaded(s)), SaveLoad.state_hash(s))
 
 ## A death of age or illness: the person goes from the court and from every
@@ -213,21 +213,21 @@ func test_die_takes_a_person_from_court_and_command() -> void:
 	var who := "char_lord_malvern"
 	var code := __command_of(who)
 	assert_ne(code, "", "he commands at the start")
-	var cohort: MilitaryCohort = s.military_cohorts[(s.military_rosters[code] as UnitRoster).commander_cohort_id]
+	var cohort: MilitaryCohort = s.force.military_cohorts[(s.force.military_rosters[code] as UnitRoster).commander_cohort_id]
 	var id := cohort.id
 	var people := __people_of(cohort)
-	assert_eq(MapManors.house_voice(data, s, "Malvern"), who)
+	assert_eq(HouseVoices.house_voice(data, s, "Malvern"), who)
 	assert_eq(StateRecord.save_list(EventEffects.apply("die:%s:he was old" % who, s, data)),
 		[{"kind": "die", "character_id": who, "reason": "he was old"}])
-	var c: Character = s.characters[who]
+	var c: Character = s.people.characters[who]
 	assert_true(c.is_dead())
 	assert_has(c.flags, Character.LEFT_COURT)
 	assert_eq(c.attribute_log[-1].reason, "he was old")
-	assert_eq((s.military_rosters[code] as UnitRoster).commander_id, "", "the regiment has no commander")
-	assert_eq(s.military_cohorts[id].dead, 1)
-	assert_eq(__people_of(s.military_cohorts[id]), people - 1, "his province counts him")
+	assert_eq((s.force.military_rosters[code] as UnitRoster).commander_id, "", "the regiment has no commander")
+	assert_eq(s.force.military_cohorts[id].dead, 1)
+	assert_eq(__people_of(s.force.military_cohorts[id]), people - 1, "his province counts him")
 	assert_false(Msg.is_ok(MilitaryCommanders.candidate_error(data, s, who)), "nobody appoints him")
-	var heir := MapManors.house_voice(data, s, "Malvern")
+	var heir := HouseVoices.house_voice(data, s, "Malvern")
 	assert_true(heir != "" and heir != who, "another of the house speaks for it")
 	assert_eq(StateRecord.save_list(EventEffects.apply("die:%s:again; return_court:%s:walks again" % [who, who], s, data)), [])
 	assert_eq(SaveLoad.state_hash(SuiteData.reloaded(s)), SaveLoad.state_hash(s))
@@ -236,7 +236,7 @@ func test_die_takes_a_person_from_court_and_command() -> void:
 func test_a_captive_who_dies_leaves_no_prisoner_behind() -> void:
 	var who := "char_lord_malvern"
 	var foe := __take_prisoner(who)
-	var batch: PrisonerBatch = s.prisoner_batches[0]
+	var batch: PrisonerBatch = s.force.prisoner_batches[0]
 	EventEffects.apply("die:%s:he was old" % who, s, data)
 	assert_eq(PrisonerSystem.held_counts(s, foe).total(), 0, "nobody holds a dead man")
 	batch = PrisonerBatch.find(s, batch.id)
@@ -251,14 +251,14 @@ func test_a_ransom_for_a_captive_who_died_is_refused() -> void:
 	var foe := __take_prisoner(who)
 	var realm := ArmySystem.realm_of(data, foe, s)
 	var ours := data.resolve_realm("player_realm")
-	var asked := PrisonerDisposition.propose(data, s, {"id": "ransom", "kind": "ransom", "reason": "agreed", "money": 1,
-		"batches": [{"batch_id": s.prisoner_batches[0].id, "count": 1, "named_ids": [who]}],
+	var asked := PrisonerDisposition._propose(data, s, {"id": "ransom", "kind": "ransom", "reason": "agreed", "money": 1,
+		"batches": [{"batch_id": s.force.prisoner_batches[0].id, "count": 1, "named_ids": [who]}],
 		"parties": {"proposer": realm, "payer": ours}})
 	assert_true(asked.is_ok(), str(asked.error))
-	PrisonerDisposition.respond(s, "ransom", ours, true)
+	PrisonerDisposition._respond(s, "ransom", ours, true)
 	EventEffects.apply("die:%s:he was old" % who, s, data)
 	var before := SaveLoad.state_hash(s)
-	assert_false(PrisonerDisposition.settle(data, s, "ransom").is_ok())
+	assert_false(PrisonerDisposition._settle(data, s, "ransom").is_ok())
 	assert_eq(SaveLoad.state_hash(s), before, "nothing was paid")
 	assert_eq(TickEngine.new(data).resolve_day(s).status, "complete")
 
@@ -277,10 +277,10 @@ func test_a_captive_who_leaves_the_court_stays_a_prisoner() -> void:
 ## his house, and neither a second death nor a way home does anything.
 func test_a_commander_who_fell_is_dead() -> void:
 	var who := "char_lord_malvern"
-	var place := (s.military_rosters[__command_of(who)] as UnitRoster).commander_cohort_id
+	var place := (s.force.military_rosters[__command_of(who)] as UnitRoster).commander_cohort_id
 	assert_true(MilitaryRoster.transition(data, s, "battle", [MenMove.OfCohort.new(place, "fit", "dead", 1)], "he fell").is_ok())
 	assert_true(MilitaryIndex.is_dead(s, who))
-	assert_ne(MapManors.house_voice(data, s, "Malvern"), who)
+	assert_ne(HouseVoices.house_voice(data, s, "Malvern"), who)
 	assert_eq(StateRecord.save_list(EventEffects.apply("leave_court:%s:he fell; die:%s:again; return_court:%s:walks again" % [who, who, who], s, data)),
 		[{"kind": "leave_court", "character_id": who, "reason": "he fell"}])
 
@@ -289,11 +289,11 @@ func test_a_commander_who_fell_is_dead() -> void:
 func __take_prisoner(who: String) -> String:
 	SuiteData.let_go_of(data, s, who)   # as in a reign from before the story kept its people (StoryPeople)
 	var raiders := data.resolve_realm("raider_realm")
-	var foe: String = s.army_roster.keys().filter(func(c: String) -> bool:
+	var foe: String = s.force.army_roster.keys().filter(func(c: String) -> bool:
 		return ArmySystem.realm_of(data, c, s) == raiders and MilitaryRoster.fit(s, c) > 100)[0]
-	s.foes[foe] = ArmySystem.starting_state(data, s.army_roster[foe], s)
-	var place := (s.military_rosters[__command_of(who)] as UnitRoster).commander_cohort_id
-	var taken := PrisonerSystem.capture(data, s, PrisonerSystem.Capture.new("taken", 900001, {foe: 1},
+	s.foes[foe] = ArmySystem.starting_state(data, s.force.army_roster[foe], s)
+	var place := (s.force.military_rosters[__command_of(who)] as UnitRoster).commander_cohort_id
+	var taken := BattleCaptives._take(data, s, PrisonerSystem.Capture.new("taken", 900001, {foe: 1},
 		[MenMove.OfCohort.new(place, "fit", "captured_current", 1)], "taken", {who: foe}))
 	assert_true(taken.is_ok(), str(taken.error))
 	return foe
@@ -302,12 +302,12 @@ func __take_prisoner(who: String) -> String:
 func test_a_minister_who_dies_leaves_his_seat_empty() -> void:
 	assert_eq(StateRecord.save_list(EventEffects.apply("die:chaplain:a fever", s, data)),
 		[{"kind": "die", "character_id": "char_chaplain", "about": "chaplain", "reason": "a fever"}])
-	assert_false(s.council.has("chaplain"))
+	assert_false(s.people.council.has("chaplain"))
 	assert_does_not_have(LocationSystem.occupants(data, s, "council_chamber"), "char_chaplain")
 
 func __command_of(who: String) -> String:
-	for code: String in s.military_rosters:
-		if (s.military_rosters[code] as UnitRoster).commander_id == who:
+	for code: String in s.force.military_rosters:
+		if (s.force.military_rosters[code] as UnitRoster).commander_id == who:
 			return code
 	return ""
 

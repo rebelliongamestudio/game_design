@@ -131,7 +131,7 @@ static func __event_lines(e: SiegeNews.Before) -> Array:
 			var how: String = OPENED[fell.terms] if fell.terms != "" else "letter.siege.yielded" if fell.yielded > 0 else "letter.siege.taken"
 			var lines: Array = [Msg.make(how, {"town": town, "days": fell.days})]
 			if fell.sack > 0:
-				lines.append(Msg.make("letter.siege.sacked", {"town": town, "goods": fell.sack}))
+				lines.append(Msg.make("letter.siege.sacked", {"town": town, "goods_as_strategic_carts": fell.sack}))
 			return lines
 		"siege_ours_lifted":
 			return [Msg.make({"recalled": "letter.siege.lifted_recalled", "lost": "letter.siege.lifted_over"}.get((e as SiegeNews.Ended).why,
@@ -149,7 +149,7 @@ static func odds_words(key: String, odds: int) -> Dictionary:
 ## What the storm of `town` that ended today cost the crown, a line; none when no battle there ended.
 static func __cost_lines(state: GameState, town: String) -> Array:
 	var fought: BattleRecord = null
-	for record in state.battle_records:
+	for record in BattleRecord.all(state):
 		if record.town == town and record.end_day == state.absolute_day() and (fought == null or record.battle_id > fought.battle_id):
 			fought = record
 	if fought == null:

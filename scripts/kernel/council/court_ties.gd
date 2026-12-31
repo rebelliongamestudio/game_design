@@ -9,7 +9,7 @@ extends RefCounted
 
 
 ## Why such a tie formed, as its log says it.
-const REASONS: Array[String] = ["opinion.reason.fell_out", "opinion.reason.of_one_mind", "opinion.reason.wants_seat",
+const _REASONS: Array[String] = ["opinion.reason.fell_out", "opinion.reason.of_one_mind", "opinion.reason.wants_seat",
 	"opinion.reason.seat_wanted"]
 
 
@@ -35,7 +35,7 @@ class Pair:
 
 	## A rivalry before a friendship; the widest gap first, or the narrowest between friends;
 	## at last by name.
-	func is_before(than: Pair) -> bool:
+	func __is_before(than: Pair) -> bool:
 		if kind != than.kind:
 			return kind == Tie.RIVAL
 		if apart != than.apart:
@@ -58,8 +58,8 @@ class Sides:
 	func _init(data: DataRepository, state: GameState, one: String, other: String) -> void:
 		var from := state.tick - int(data.bal("tie_sides_months"))
 		var least := int(data.bal("tie_sides_least"))
-		var others := __stances(state.characters[other])
-		var ones := __stances(state.characters[one])
+		var others := __stances(state.people.characters[other])
+		var ones := __stances(state.people.characters[one])
 		for decision: String in ones:
 			var facing: Array = others.get(decision, [])
 			for i in mini(facing.size(), (ones[decision] as Array).size()):
@@ -91,7 +91,7 @@ class Sides:
 ## The month's new tie, if one forms: what moved, for the month's report.
 static func settle_month(data: DataRepository, state: GameState) -> Array[Change.OfRelationship]:
 	var out: Array[Change.OfRelationship] = []
-	var pairs := may_form(data, state)
+	var pairs := __may_form(data, state)
 	if pairs.is_empty():
 		return out
 	var pair := pairs[0]
@@ -101,29 +101,29 @@ static func settle_month(data: DataRepository, state: GameState) -> Array[Change
 		tie.become(pair.kind, felt)
 		tie.move(felt, way[2], state.tick)
 		out.append(Change.OfRelationship.new(way[0], way[1], felt, way[2]))
-	MissiveLog.add(data, state, CouncilLetters.court_tie(state, pair))
+	MissiveLog.add(data, state, CouncilLetters._court_tie(state, pair))
 	return out
 
 
 ## The same on a day inside the month, unless this month has brought one already.
 static func look_in(data: DataRepository, state: GameState) -> void:
 	var has_come := state.people.relationships.any(func(tie: Tie) -> bool:
-		return tie.log.any(func(line: Change.Entry) -> bool: return line.tick == state.tick and Msg.key_of(line.reason) in REASONS))
+		return tie.log.any(func(line: Change.Entry) -> bool: return line.tick == state.tick and Msg.key_of(line.reason) in _REASONS))
 	if not has_come:
 		@warning_ignore("return_value_discarded")  # what moved is for the month's report; the king has the letter
 		settle_month(data, state)
 
 
 ## The pairs a tie may form between now, the first to form first.
-static func may_form(data: DataRepository, state: GameState) -> Array[Pair]:
+static func __may_form(data: DataRepository, state: GameState) -> Array[Pair]:
 	var out: Array[Pair] = []
-	var seats: Array = state.council.keys()
+	var seats: Array = state.people.council.keys()
 	seats.sort()
-	seats = seats.filter(func(seat: String) -> bool: return FactionSystem.at_court(state, state.council[seat]))
+	seats = seats.filter(func(seat: String) -> bool: return FactionSystem.at_court(state, state.people.council[seat]))
 	for i in seats.size():
-		var sits: String = state.council[seats[i]]
+		var sits: String = state.people.council[seats[i]]
 		for seat: String in seats.slice(i + 1):
-			var pair := __ministers(data, state, sits, state.council[seat])
+			var pair := __ministers(data, state, sits, state.people.council[seat])
 			if pair != null:
 				out.append(pair)
 		for who: String in __without_a_seat(data, state):
@@ -131,7 +131,7 @@ static func may_form(data: DataRepository, state: GameState) -> Array[Pair]:
 				out.append(Pair.new(Tie.RIVAL, who, sits, __apart(state, who, sits),
 					Msg.make("opinion.reason.wants_seat", {"seat": seats[i]}),
 					Msg.make("opinion.reason.seat_wanted", {"seat": seats[i]})))
-	out.sort_custom(func(a: Pair, b: Pair) -> bool: return a.is_before(b))
+	out.sort_custom(func(a: Pair, b: Pair) -> bool: return a.__is_before(b))
 	return out
 
 
@@ -141,8 +141,8 @@ static func may_form(data: DataRepository, state: GameState) -> Array[Pair]:
 static func __ministers(data: DataRepository, state: GameState, one: String, other: String) -> Pair:
 	if not __free(state, one, other):
 		return null
-	var a: Character = state.characters[one]
-	var b: Character = state.characters[other]
+	var a: Character = state.people.characters[one]
+	var b: Character = state.people.characters[other]
 	var apart := __apart(state, one, other)
 	var sides := Sides.new(data, state, one, other)
 	if __far(data, apart) and __ambitious(data, a) and __ambitious(data, b) \
@@ -163,8 +163,8 @@ static func __ministers(data: DataRepository, state: GameState, one: String, oth
 ## Whether `who`, without a seat, is a rival for the one `sits` has held for a while: both
 ## ambitious, far apart in their views, and `who` not much below them in the seat's own skill.
 static func __after_the_seat(data: DataRepository, state: GameState, who: String, sits: String, seat: String) -> bool:
-	var claimant: Character = state.characters[who]
-	var minister: Character = state.characters[sits]
+	var claimant: Character = state.people.characters[who]
+	var minister: Character = state.people.characters[sits]
 	var skill := data.seats[seat].primary_skill
 	return __ambitious(data, claimant) and __ambitious(data, minister) \
 		and int(claimant.skills[skill]) >= int(minister.skills[skill]) - int(data.bal("tie_rival_skill_below")) \
@@ -183,8 +183,8 @@ static func __without_a_seat(data: DataRepository, state: GameState) -> Array[St
 	var out: Array[String] = []
 	for who: String in known:
 		if FactionSystem.at_court(state, who):
-			var c: Character = state.characters[who]
-			if c.seat == "" and c.kingdom == realm and c.category != "player":
+			var c: Character = state.people.characters[who]
+			if state.people.seat_of(who) == "" and c.kingdom == realm and c.category != "player":
 				out.append(who)
 	out.sort()
 	return out
@@ -216,4 +216,4 @@ static func __far(data: DataRepository, apart: float) -> bool:
 
 
 static func __apart(state: GameState, one: String, other: String) -> float:
-	return OpinionDrift.distance((state.characters[one] as Character).ideology, (state.characters[other] as Character).ideology)
+	return OpinionDrift.distance((state.people.characters[one] as Character).ideology, (state.people.characters[other] as Character).ideology)

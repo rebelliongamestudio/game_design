@@ -21,6 +21,7 @@ func see(key: String, ghost: Sighting) -> bool:
 	return true
 
 
+## The sighting under `key` is struck.
 func forget_sighting(key: String) -> void:
 	_drop(sightings, key)
 
@@ -32,6 +33,7 @@ func scouted(foe: String) -> ScoutedOn:
 	return _edit(scout_log, foe) as ScoutedOn
 
 
+## The scouts' entry of `foe` is struck.
 func forget_scouted(foe: String) -> void:
 	_drop(scout_log, foe)
 

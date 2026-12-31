@@ -9,9 +9,9 @@ var tier: Dictionary
 func before_each() -> void:
 	repo = SuiteData.repo()
 	repo.balance["recruitment_eligible_permille"] = 1000
-	state = GameState.new()
+	state = SuiteData.blank(repo)
 	state.rng = Rng.new(42)
-	state.metrics = GameState.default_metrics(repo)
+	WorldLedger.open_figures(repo, state)
 	origins.assign(repo.provinces.keys().slice(0, 2))
 	var realms := [repo.resolve_realm("player_realm"), repo.resolve_realm("raider_realm")]
 	for i: int in 2:
@@ -19,14 +19,14 @@ func before_each() -> void:
 		var count := 600 if i == 0 else 400
 		var unit := Unit.from_row({"regiment_code": code, "label": code, "kingdom_code": realms[i],
 			"infantry": count, "is_naval": false, "x": 0.0, "y": 0.0, "province_code": origins[i]})
-		state.army_roster[code] = unit
+		state.force.put_unit(code, unit)
 		var entry := ArmySystem.starting_state(repo, unit)
 		entry.morale = 70
 		if i == 0:
 			state.regiments[code] = entry
 		else:
 			state.foes[code] = entry
-		state.world[_path(i)] = 2000
+		state.land.set_people(origins[i], "rural_population", 2000)
 		assert_true(Roster.mobilize(repo, state, "raise:" + code, [MilitaryCohort.of(code, code, origins[i], "rural_population", "commoner", count)], "test enlistment").is_ok())
 	tier = {"attacker_loss_permille": 100, "defender_loss_permille": 250,
 		"wounded_share_permille": 600, "attacker_morale": -8, "defender_morale": -12}
@@ -35,24 +35,16 @@ func _path(i: int) -> String:
 	return "economy.provinces.%s.rural_population" % origins[i]
 
 func _round(id: String = "battle:1:round:1") -> Dictionary:
-	var service := BattleRounds.new()
-	var arguments := 0
-	for method: Dictionary in service.get_method_list():
-		if method["name"] == "apply_round":
-			arguments = method["args"].size()
-	assert_eq(arguments, 8, "battle rounds must accept a stable transaction ID")
-	if arguments != 8:
-		return {"error": "missing atomic round interface"}
-	return service.call("apply_round", repo, state, ["a"], ["b"], PendingRound.Toll.from_dict(tier), "battle at the ford", Callable(), id)
+	return BattleRounds._apply_round(repo, state, ["a"], ["b"], PendingRound.Toll.from_dict(tier), "battle at the ford", Callable(), id)
 
 func test_both_sides_commit_personnel_and_origin_deaths_together() -> void:
 	assert_false(_round().has("error"))
 	assert_eq(Roster.fit(state, "a"), 540)
 	assert_eq(Roster.fit(state, "b"), 300)
-	assert_eq(int(state.military_cohorts["a"]["wounded"]), 36)
-	assert_eq(int(state.military_cohorts["a"]["dead"]), 24)
-	assert_eq(int(state.military_cohorts["b"]["wounded"]), 60)
-	assert_eq(int(state.military_cohorts["b"]["dead"]), 40)
+	assert_eq(int(state.force.military_cohorts["a"]["wounded"]), 36)
+	assert_eq(int(state.force.military_cohorts["a"]["dead"]), 24)
+	assert_eq(int(state.force.military_cohorts["b"]["wounded"]), 60)
+	assert_eq(int(state.force.military_cohorts["b"]["dead"]), 40)
 	assert_eq(int(WorldFigures.value_of(repo, state, _path(0))), 1976)
 	assert_eq(int(WorldFigures.value_of(repo, state, _path(1))), 1960)
 	assert_eq(int(state.regiments["a"].morale), 62)
@@ -60,7 +52,7 @@ func test_both_sides_commit_personnel_and_origin_deaths_together() -> void:
 	assert_eq(int(state.regiments["a"].dead), 0, "legacy state is not a second writable casualty ledger")
 
 func test_defender_population_failure_changes_neither_side() -> void:
-	state.world[_path(1)] = 399
+	state.land.set_people(origins[1], "rural_population", 399)
 	var before := SaveLoad.state_hash(state)
 	assert_true(_round().has("error"))
 	assert_eq(SaveLoad.state_hash(state), before)
@@ -87,11 +79,12 @@ func test_zero_loss_round_records_morale_once() -> void:
 	assert_eq(SaveLoad.state_hash(state), before)
 
 func test_failed_round_keeps_day_transaction_at_same_battle() -> void:
-	state.world[_path(1)] = 399
+	state.land.set_people(origins[1], "rural_population", 399)
 	repo.battle_outcomes = [SuiteData.filled(RoundTier.new(), tier)]
 	SuiteData.filled(repo.battle_outcomes[0], {"tier": "draw", "eff_max": 1000})
-	state.battles = [Battle.from_dict({"id": 1, "att": {"units": ["a"], "order": {"kind": "attack"}}, "def": {"units": ["b"], "order": {"kind": "hold"}}, "rounds": 0,
-		"town": "", "place_x_m": 0, "place_y_m": 0, "start_day": state.absolute_day(), "cells_version": 1})]
+	Battle.take_off(state, Battle.ids(state))
+	state.battle.add_battle(Battle.from_dict({"id": 1, "att": {"units": ["a"], "order": {"kind": "attack"}}, "def": {"units": ["b"], "order": {"kind": "hold"}}, "rounds": 0,
+		"town": "", "place_x_m": 0, "place_y_m": 0, "start_day": state.absolute_day(), "cells_version": 1}))
 	# The two stand in their cells, their lines closed, before the day's cursor is frozen.
 	SuiteData.open_country(repo)
 	var attacker := Regiment.edit_of(state, "a")
@@ -100,8 +93,8 @@ func test_failed_round_keeps_day_transaction_at_same_battle() -> void:
 	var defender := Regiment.edit_of(state, "b")
 	defender.x_m = 140
 	defender.y_m = 0
-	BattleDeployment.lay_out(repo, state, state.battles[0])
-	BattleDeployment.deploy_day(repo, state, state.battles[0])
+	BattleDeployment._lay_out(repo, state, state.battle.battles[0])
+	BattleDeployment.deploy_day(repo, state, state.battle.battles[0])
 	state.day_resolution = DayResolution.begin(state.day, false, state.absolute_day())
 	state.day_resolution.phase = "FIXED_TACTICAL_SUBSTEPS"
 	state.day_resolution.phase_cursor = DayResolution.PHASES.find("FIXED_TACTICAL_SUBSTEPS")
@@ -112,13 +105,15 @@ func test_failed_round_keeps_day_transaction_at_same_battle() -> void:
 	var before := SuiteData.reloaded(state)
 	var result := TickEngine.new(repo).resolve_day(state)
 	assert_eq(result.status, "error")
-	assert_eq(state.battles[0].rounds, 0)
+	assert_eq(state.battle.battles[0].rounds, 0)
 	assert_eq(state.day_resolution.to_dict(), before.day_resolution.to_dict(), "failed commit cannot advance the day cursor")
 	assert_eq(state.day, int(before.day))
-	assert_eq(StateRecord.save_table(state.military_cohorts), StateRecord.save_table(before.military_cohorts))
-	assert_eq(state.metrics, before.metrics)
+	assert_eq(StateRecord.save_table(state.force.military_cohorts), StateRecord.save_table(before.force.military_cohorts))
+	assert_eq(state.realm.figures(), before.realm.figures())
 	assert_eq(state.world, before.world)
-	assert_not_null(state.battles[0].pending_round, "the failed round retains its one saved RNG draw")
+	for origin: String in origins:
+		assert_eq(state.land.people_of(origin, "rural_population"), before.land.people_of(origin, "rural_population"))
+	assert_not_null(state.battle.battles[0].pending_round, "the failed round retains its one saved RNG draw")
 	var held := SaveLoad.state_hash(state)
 	assert_eq(TickEngine.new(repo).resolve_day(state).status, "error")
 	assert_eq(SaveLoad.state_hash(state), held, "retry draws and charges nothing")

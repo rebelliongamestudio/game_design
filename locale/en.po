@@ -156,6 +156,19 @@ msgstr "no longer under arms"
 msgid "army.group.reason.too_few"
 msgstr "too few regiments left"
 
+#. in place of a march's days (MarchForecast.NEVER), after " · " or alone in a row
+msgid "army.march.held"
+msgstr "held by its battle"
+
+msgid "army.march.held_why"
+msgstr "Held in battle: {regiments}. The march waits until the battle is over; to leave sooner, order a retreat."
+
+msgid "army.march.never"
+msgstr "does not get there"
+
+msgid "army.march.never_why"
+msgstr "This march does not get there: choose another end or another way."
+
 msgid "army.morale.short_rations"
 msgstr "on short rations"
 
@@ -1100,6 +1113,24 @@ msgstr "the {works} of {place} at {integrity}/1000"
 msgid "battle.refused.commander_unavailable"
 msgstr "The nominated battlefield commander is unavailable or absent"
 
+msgid "battle.report.end.foe_emptied"
+msgstr "the enemy has nobody left on the field"
+
+msgid "battle.report.end.foe_unfought"
+msgstr "the enemy left before the lines met"
+
+msgid "battle.report.end.foe_withdrawn"
+msgstr "the enemy drew off"
+
+msgid "battle.report.end.own_emptied"
+msgstr "we have nobody left on the field"
+
+msgid "battle.report.end.own_unfought"
+msgstr "our men left before the lines met"
+
+msgid "battle.report.end.own_withdrawn"
+msgstr "our men drew off"
+
 msgid "battle.report.event"
 msgstr "Battlefield event"
 
@@ -1177,6 +1208,12 @@ msgstr "Your knights are bound by their honour: they will not strike an enemy wh
 
 msgid "battle.rite.refused.raise_self"
 msgstr "A commander raises others, never himself."
+
+msgid "battle.sides"
+msgstr "{items} against about {men} men of {kingdom}. {odds}"
+
+msgid "battle.sides.odds"
+msgstr "The odds are about {ours} for us to {theirs} for them."
 
 msgid "battle.small_force.chance.even"
 msgstr "An even chance"
@@ -1533,7 +1570,7 @@ msgid "card.changed_hands_province"
 msgstr "from {kingdom_from} to {kingdom_to}, {tick} ({reason})"
 
 msgid "card.chief_good"
-msgstr "{Focus} — {units} {good} a month{settling}"
+msgstr "{Focus} — {carts} of {good} a month{settling}"
 
 msgid "card.chief_good_none"
 msgstr "none the land allows"
@@ -2202,7 +2239,7 @@ msgid "card.order.aid_ask_outside"
 msgstr "ASK AN AID FOR {occasion} ({points_signed} with every house)"
 
 msgid "card.order.build"
-msgstr "BUILD {building_upper} — {civil} civil, {days}d"
+msgstr "BUILD {building_upper} — {civil_as_civil_cost} of civil goods, {days}d"
 
 msgid "card.order.buy_purse"
 msgstr "BUY — {gold} gold from your purse"
@@ -2214,7 +2251,7 @@ msgid "card.order.buy_treasury"
 msgstr "BUY — {gold} gold from the crown's treasury"
 
 msgid "card.order.demolish"
-msgstr "Pull down the {building} — {civil} civil goods back"
+msgstr "Pull down the {building} — {civil_as_civil_carts} of civil goods back"
 
 msgid "card.order.dues_forgive"
 msgstr "FORGIVE THE DUES — {gold} GOLD FOR THE LETTER"
@@ -2238,10 +2275,10 @@ msgid "card.order.free"
 msgstr "LET GO"
 
 msgid "card.order.granary"
-msgstr "GRANARY — {civil} of your civil goods"
+msgstr "GRANARY — {civil_as_civil_cost} of your civil goods"
 
 msgid "card.order.granary_full"
-msgstr "BUILD A GRANARY at {manor} — {civil} civil goods of your own and {days_as_days} of work. Then the land there yields {pct}% more, and at least {share}% of a common harvest in a lean year; {goods} civil goods a month come to your own stores besides."
+msgstr "BUILD A GRANARY at {manor} — {civil_as_civil_cost} of civil goods of your own and {days_as_days} of work. Then the land there yields {pct}% more, and at least {share}% of a common harvest in a lean year; {goods_as_civil_carts} of civil goods a month come to your own stores besides."
 
 msgid "card.order.hurry"
 msgstr "HURRY {building_upper} — {gold}g"
@@ -2459,6 +2496,9 @@ msgstr "The road from {town} is cut near {place} by {who}. {help}"
 msgid "card.supply.cutter.garrison"
 msgstr "the garrison of {town}"
 
+msgid "card.supply.cutter.hosts"
+msgstr "{count} hosts of {raider_realm}"
+
 msgid "card.supply.cutter.unseen"
 msgstr "an enemy we have not seen"
 
@@ -2497,7 +2537,7 @@ msgid "card.taken.brings_them"
 msgstr "nothing to you: its holder gets {share}% of what its land makes{next}"
 
 msgid "card.taken.brings_us"
-msgstr "{share}% of what its land makes: {tax} gold, {strategic} strategic and {civil} civil goods a month{next}"
+msgstr "{share}% of what its land makes: {tax} gold, {strategic_as_strategic_carts} of strategic and {civil_as_civil_carts} of civil goods a month{next}"
 
 msgid "card.taken.garrison"
 msgid_plural "card.taken.garrison"
@@ -2554,9 +2594,6 @@ msgstr "{terrain} · coast"
 
 msgid "card.the_crown"
 msgstr "the crown"
-
-msgid "card.the_crown_cap"
-msgstr "The crown"
 
 msgid "card.tip.area"
 msgstr "Area — {area} {unit}²"
@@ -2748,7 +2785,7 @@ msgstr "Goods a month: {worth_from} gold now, {worth_to} in {ticks_as_months}"
 
 #. The hint of a WORK button.
 msgid "card.work.hint"
-msgstr "Now {units_from} {good_from} a month; all the manor's goods are worth {worth_from} gold.\nAfter {ticks_as_months} {units_to} {good_to} a month; all its goods worth {worth_to} gold. The new work begins from nothing and grows month by month."
+msgstr "Now {carts_from} of {good_from} a month; all the manor's goods are worth {worth_from} gold.\nAfter {ticks_as_months} {carts_to} of {good_to} a month; all its goods worth {worth_to} gold. The new work begins from nothing and grows month by month."
 
 #. Said under a WORK button after the first press, before the second gives the order.
 msgid "card.work.loses"
@@ -3057,16 +3094,16 @@ msgstr "My lord, {faction} will not go quiet by itself. Every month we leave it,
 
 #. an authored data cell, by table, row and column (data/words/words.csv; tools/words/data_words.py)
 msgid "council.template.concern_grain.any.0.text"
-msgstr "Grain stores stand at {value} — thinner than I would like with winter ahead. {pace}"
+msgstr "Grain stores stand at {value_as_civil_carts} — thinner than I would like with winter ahead. {pace}"
 
 msgid "council.template.concern_grain.cynical.0.text"
-msgstr "We have {value} Grain. Prayers will not refill a granary, whatever the Chaplain says. {pace}"
+msgstr "We have {value_as_civil_carts} of grain. Prayers will not refill a granary, whatever the Chaplain says. {pace}"
 
 msgid "council.template.concern_grain_bond.any.0.text"
-msgstr "At this pace the stores hold {value} when the bond falls due, before the harvest is counted. The bond asks {line}."
+msgstr "At this pace the stores hold {value_as_civil_carts} when the bond falls due, before the harvest is counted. The bond asks {line_as_civil_carts}."
 
 msgid "council.template.concern_grain_bond_counted.any.0.text"
-msgstr "The harvest is counted, my lord, and at this pace the stores hold {value} when the bond falls due. The bond asks {line}."
+msgstr "The harvest is counted, my lord, and at this pace the stores hold {value_as_civil_carts} when the bond falls due. The bond asks {line_as_civil_carts}."
 
 msgid "council.template.concern_legitimacy.any.0.text"
 msgstr "There are whispers about the crown itself, my lord. Best answered before they harden."
@@ -3555,7 +3592,7 @@ msgid "council.template.event_c0_06p_split.any.0.text"
 msgstr "Two sets of keys are cut. The Steward signs for hers in front of everyone, and reads what she is signing aloud."
 
 msgid "council.template.event_c0_07_lend.any.0.text"
-msgstr "Six thousand out of the stores, carted down the Louthton in the worst week of the year and handed out in the mill yards. The decree rides ahead of the carts, one rider to a province, and the stores stand open in each from the hour he gets there. They will not forget who sent it, one way or the other."
+msgstr "Three hundred carts out of the stores, down the Louthton in the worst week of the year and handed out in the mill yards. The decree rides ahead of the carts, one rider to a province, and the stores stand open in each from the hour he gets there. They will not forget who sent it, one way or the other."
 
 msgid "council.template.event_c0_07_refuse.any.0.text"
 msgstr "The stores stay shut, and a rider goes to every province to put its tables on the ration. That is the only answer the letter gets, and the Chaplain preaches on it, at length, on Sunday."
@@ -3870,16 +3907,16 @@ msgid "council.template.event_c0_24w_officers.any.0.text"
 msgstr "They go out in pairs, with a clerk and a strongbox, and they are received with every courtesy and given the room over the stables. They read your decrees out in the hall at supper, in full, standing up. The dues come in to the penny after that. So does a good deal of news about who has been dining with whom, and all of it is about people who have stopped writing beautiful letters and stopped writing altogether."
 
 msgid "council.template.event_c0_25_open_stores.any.0.text"
-msgstr "Twelve thousand goes down the river road, and the law rides ahead of it. The Brotherhood's carts meet the crown's in the mill yards, and there is some confusion about who is to thank whom. In the end, the Steward hears, they thanked the drivers."
+msgstr "Six hundred carts go down the river road, and the law rides ahead of them. The Brotherhood's carts meet the crown's in the mill yards, and there is some confusion about who is to thank whom. In the end, the Steward hears, they thanked the drivers."
 
 msgid "council.template.event_c0_25_send_half.any.0.text"
-msgstr "Six thousand is unloaded at Mandford under the eyes of a small woman with a pen. She writes down what came, and then, after thinking about it, who sent it. It is the first time that the crown has been on the list."
+msgstr "Three hundred carts are unloaded at Mandford under the eyes of a small woman with a pen. She writes down what came, and then, after thinking about it, who sent it. It is the first time that the crown has been on the list."
 
 msgid "council.template.event_c0_25_stop_carts.any.0.text"
 msgstr "The carts are stopped at the bridges, and what was in them goes into the crown's stores under guard. A rider goes to every province to put its tables on the ration. No second letter comes."
 
 msgid "council.template.event_c0_25g_open_stores.any.0.text"
-msgstr "Twelve thousand goes down the river road, and the law rides ahead of it. The woman from the Louthton carries her flour bag home as heavy as it came. They are a little put out at the Guildhall, Guildmaster Marden reports. They had been looking forward to being customers."
+msgstr "Six hundred carts go down the river road, and the law rides ahead of them. The woman from the Louthton carries her flour bag home as heavy as it came. They are a little put out at the Guildhall, Guildmaster Marden reports. They had been looking forward to being customers."
 
 msgid "council.template.event_c0_25g_sell_autumn.any.0.text"
 msgstr "The Steward counts the money, the woman counts the sacks, and both of them sign. It is the dullest thing that has happened in this room all year. By the end of the week the valley's bread has the crown's grain in it and the guild's mark on the crust."
@@ -3888,13 +3925,13 @@ msgid "council.template.event_c0_25g_take_warehouse.any.0.text"
 msgstr "The crown's officers put a second lock on the guild's warehouse, and a rider goes to every province to put its tables on the ration. The book stays on the Steward's desk. It is still open at the page where the columns stop."
 
 msgid "council.template.event_c0_25l_carry_it.any.0.text"
-msgstr "Twelve thousand goes down the river road, and the law rides ahead of it. The drivers read the names off the cheap paper at every door, and at every door somebody asks whose hand it is."
+msgstr "Six hundred carts go down the river road, and the law rides ahead of them. The drivers read the names off the cheap paper at every door, and at every door somebody asks whose hand it is."
 
 msgid "council.template.event_c0_25l_keep_list.any.0.text"
 msgstr "A rider goes to every province to put its tables on the ration. The list goes into a drawer in the chancery. On Thursday the Chaplain does not come in to supper."
 
 msgid "council.template.event_c0_25l_let_him_out.any.0.text"
-msgstr "They open the door, and he asks for the list back before he asks for his bread. Six thousand goes down the river road behind a man with no shoes on, who knows every house along it. He did not thank you. The Chaplain thinks that he meant to."
+msgstr "They open the door, and he asks for the list back before he asks for his bread. Three hundred carts go down the river road behind a man with no shoes on, who knows every house along it. He did not thank you. The Chaplain thinks that he meant to."
 
 msgid "council.template.event_c0_25m_clear_gate.any.0.text"
 msgstr "The guard clears the gate before light, with rakes. What they have raked up is burned in the ditch, and it burns badly. The clerks write out the harder law the same morning, and the couriers who carry it ride out through the smoke."
@@ -3903,19 +3940,19 @@ msgid "council.template.event_c0_25m_clear_gate_by_law.any.0.text"
 msgstr "The guard clears the gate before light, with rakes. No new law is needed; the one you have covers it. What they have raked up is burned in the ditch, and it burns badly, and the smell of it is in the hall until Sunday."
 
 msgid "council.template.event_c0_25m_open_stores.any.0.text"
-msgstr "Twelve thousand goes down the river road, and the law rides ahead of it. The bread is eaten. In the morning there are as many pairs at the gate as there were the night before, and in the middle of them, on a clean cloth, one loaf."
+msgstr "Six hundred carts go down the river road, and the law rides ahead of them. The bread is eaten. In the morning there are as many pairs at the gate as there were the night before, and in the middle of them, on a clean cloth, one loaf."
 
 msgid "council.template.event_c0_25m_pardon.any.0.text"
-msgstr "The pardon goes out under the great seal, and Cassian goes out under the gate. He stops when he sees them. He walks the whole length of the wall with one hand on the stone, and then he asks for carts. By evening six thousand is on the river road, and there is not a shoe left."
+msgstr "The pardon goes out under the great seal, and Cassian goes out under the gate. He stops when he sees them. He walks the whole length of the wall with one hand on the stone, and then he asks for carts. By evening three hundred are on the river road, and there is not a shoe left."
 
 msgid "council.template.event_c0_25u_leave_carts.any.0.text"
-msgstr "Six thousand, on forty carts. In the morning they are empty, the oxen have been watered, and on the tailboard of the last cart somebody has left six eggs in a cloth. Quill had a man watching after all. He swears that he never closed his eyes."
+msgstr "Three hundred carts. In the morning they are empty, the oxen have been watered, and on the tailboard of the last cart somebody has left six eggs in a cloth. Quill had a man watching after all. He swears that he never closed his eyes."
 
 msgid "council.template.event_c0_25u_open_cellars.any.0.text"
 msgstr "It takes one night. There are sacks in all eleven, and nobody in any of them. The sacks go up to the crown's stores, and a rider goes to every province to put its tables on the ration. Under the chapel trapdoor the sheaf had been planed off already, neatly, by somebody who knew that you were coming."
 
 msgid "council.template.event_c0_25u_open_stores.any.0.text"
-msgstr "Twelve thousand goes down the river road, and the law rides ahead of it. It is taken in at every door, with thanks and some surprise. Nobody mentions the cellars. The sacks in them have stopped going down, Quill reports, and they have not started going up."
+msgstr "Six hundred carts go down the river road, and the law rides ahead of them. The grain is taken in at every door, with thanks and some surprise. Nobody mentions the cellars. The sacks in them have stopped going down, Quill reports, and they have not started going up."
 
 msgid "council.template.event_c0_26_answer_him.any.0.text"
 msgstr "You stand two steps below him, because he was there first. He asks his question and you answer it, and it takes the better part of an hour, and somebody lends you a cup of water. Nobody could say afterwards who had won. They could say that the king came."
@@ -6226,9 +6263,12 @@ msgstr "{character} thinks worse of you for it."
 msgid "court.lesson.down"
 msgstr "{field_lower} down {num}"
 
+msgid "court.lesson.given_on"
+msgstr "On {date} you ordered this: {label}."
+
 #. what a minister says his king's order has moved (OrderLessons); items: council.lesson.up / .down
 msgid "court.lesson.moved"
-msgstr "So far this has moved: {items}."
+msgstr "It moved: {items}."
 
 msgid "court.lesson.pleased"
 msgstr "{character} thinks better of you for it."
@@ -6238,17 +6278,17 @@ msgstr "{field_lower} up {num}"
 
 #. what the Steward says of the pace of the stores, after her concern for them (ConcernScanner)
 msgid "court.stores.line"
-msgstr "We need {line}."
+msgstr "We need {line_as_civil_carts}."
 
 #. what the Steward says of the pace of the stores, after her concern for them (ConcernScanner)
 msgid "court.stores.never"
-msgstr "Nothing is being added to them as things stand, and we need {line}."
+msgstr "Nothing is being added to them as things stand, and we need {line_as_civil_carts}."
 
 #. what the Steward says of the pace of the stores, after her concern for them (ConcernScanner)
 msgid "court.stores.reached"
 msgid_plural "court.stores.reached"
-msgstr[0] "They gain {gain} a month, and at this pace they reach the {line} we need in {n} month."
-msgstr[1] "They gain {gain} a month, and at this pace they reach the {line} we need in {n} months."
+msgstr[0] "They gain {gain_as_civil_carts} a month, and at this pace they reach the {line_as_civil_carts} we need in {n} month."
+msgstr[1] "They gain {gain_as_civil_carts} a month, and at this pace they reach the {line_as_civil_carts} we need in {n} months."
 
 msgid "data.action.aid_ask.label"
 msgstr "Ask the houses for an aid"
@@ -6569,7 +6609,7 @@ msgid "data.arc_text.half_brother.petition.stands.2.text"
 msgstr "Your brother's party has put what it wants in writing, with the seals of two houses under it."
 
 msgid "data.arc_text.hungry_crowd.gap_again.help.1.text"
-msgstr "They want bread, and now they hold a grudge as well. Grain above {grain} and contentment above {peasant_contentment}, for {months} months together, would still settle it."
+msgstr "They want bread, and now they hold a grudge as well. Grain above {grain_as_civil_carts} and contentment above {peasant_contentment}, for {months} months together, would still settle it."
 
 msgid "data.arc_text.hungry_crowd.gap_again.help.2.text"
 msgstr "They want to feed their own, and they have your leave. Keep unrest below {unrest} and let Cassian go about his work, and they will manage."
@@ -6578,7 +6618,7 @@ msgid "data.arc_text.hungry_crowd.gap_again.help.3.text"
 msgstr "They want to feed their own, and they have your leave. Keep unrest below {unrest} and let Cassian go about his work, and they will manage."
 
 msgid "data.arc_text.hungry_crowd.gap_again.help.4.text"
-msgstr "They want to stop being afraid of the summer. Grain above {grain} and contentment above {peasant_contentment}, for {months} months together, would settle it."
+msgstr "They want to stop being afraid of the summer. Grain above {grain_as_civil_carts} and contentment above {peasant_contentment}, for {months} months together, would settle it."
 
 msgid "data.arc_text.hungry_crowd.gap_again.stands.1.text"
 msgstr "The valley came to the hungry gap a second time, and you opened the stores."
@@ -6605,10 +6645,10 @@ msgid "data.arc_text.hungry_crowd.hungry_gap.stands.2.text"
 msgstr "Last autumn's grain is eaten and this autumn's is still green. The Louthton valley is hungry, and has written to ask for the crown's."
 
 msgid "data.arc_text.hungry_crowd.sermons.help.1.text"
-msgstr "They want bread, and now they hold a grudge as well. Grain above {grain} and contentment above {peasant_contentment}, for {months} months together, would still settle it."
+msgstr "They want bread, and now they hold a grudge as well. Grain above {grain_as_civil_carts} and contentment above {peasant_contentment}, for {months} months together, would still settle it."
 
 msgid "data.arc_text.hungry_crowd.sermons.help.2.text"
-msgstr "They want bread, and now they hold a grudge as well. Grain above {grain} and contentment above {peasant_contentment}, for {months} months together, would still settle it."
+msgstr "They want bread, and now they hold a grudge as well. Grain above {grain_as_civil_carts} and contentment above {peasant_contentment}, for {months} months together, would still settle it."
 
 msgid "data.arc_text.hungry_crowd.sermons.help.3.text"
 msgstr "They want to feed their own, and they have your leave. Keep unrest below {unrest} and let Cassian go about his work, and they will manage."
@@ -6623,7 +6663,7 @@ msgid "data.arc_text.hungry_crowd.sermons.help.6.text"
 msgstr "They want to feed their own, and they have your leave. Keep unrest below {unrest} and let Cassian go about his work, and they will manage."
 
 msgid "data.arc_text.hungry_crowd.sermons.help.7.text"
-msgstr "They want to stop being afraid of the summer. Grain above {grain} and contentment above {peasant_contentment}, for {months} months together, would settle it."
+msgstr "They want to stop being afraid of the summer. Grain above {grain_as_civil_carts} and contentment above {peasant_contentment}, for {months} months together, would settle it."
 
 msgid "data.arc_text.hungry_crowd.sermons.stands.1.text"
 msgstr "You stopped the sermons in the market towns. It is quiet at the market crosses, and what was said there is said at home now."
@@ -7134,7 +7174,7 @@ msgid "data.book.flanked.title"
 msgstr "Struck from the side"
 
 msgid "data.book.grain_policy.lines"
-msgstr "Ration: contentment {ration_signed}, once|Open the stores: contentment {open_signed}, stores {stores_signed}, once"
+msgstr "Ration: contentment {ration_signed}, once|Open the stores: contentment {open_signed}, stores {stores_as_civil_carts_signed}, once"
 
 msgid "data.book.grain_policy.quote"
 msgstr "Stores opened. One man queued twice, the second time with a limp."
@@ -7146,7 +7186,7 @@ msgid "data.book.grain_policy.title"
 msgstr "Grain policy"
 
 msgid "data.book.granary.lines"
-msgstr "Output {output_signed}%|In a lean year: at least {kept}% of a common harvest|Grain in your own stores {grain_signed} a month|Goods the crown can sell: {sells} gold more a month of each kind"
+msgstr "Output {output_signed}%|In a lean year: at least {kept}% of a common harvest|Grain in your own stores {grain_as_civil_carts_signed} a month|Goods the crown can sell: {sells} gold more a month of each kind"
 
 msgid "data.book.granary.quote"
 msgstr "Rats again. Two cats bought, at a penny each. Cats now in the granary: one."
@@ -7278,7 +7318,7 @@ msgid "data.book.mill.history"
 msgstr "In medieval England many tenants had to grind their grain at the lord's mill and leave a share of it there. At St Albans the abbey took people's hand mills away and paved its parlour with the stones. In the rising of 1381 the townsmen dug them up, broke them and shared out the pieces."
 
 msgid "data.book.mill.lines"
-msgstr "Output {output_signed}%|Tax {tax_signed}%|Grain in the stores {grain_signed} a month"
+msgstr "Output {output_signed}%|Tax {tax_signed}%|Grain in the stores {grain_as_civil_carts_signed} a month"
 
 msgid "data.book.mill.quote"
 msgstr "The widow kept a hand mill in her house. Fined two pence, and the mill taken. Fined again the next year. It was the same mill."
@@ -9664,7 +9704,7 @@ msgid "data.chapter_choice.c0_25.open_stores.label"
 msgstr "Open the stores, and let them remember who can be asked"
 
 msgid "data.chapter_choice.c0_25.send_half.effects.1"
-msgstr "six thousand sent to the Brotherhood's own list"
+msgstr "three hundred carts sent to the Brotherhood's own list"
 
 msgid "data.chapter_choice.c0_25.send_half.effects.2"
 msgstr "the crown's grain on the Brotherhood's list"
@@ -9682,7 +9722,7 @@ msgid "data.chapter_choice.c0_25.send_half.effects.6"
 msgstr "a crown on somebody else's list"
 
 msgid "data.chapter_choice.c0_25.send_half.label"
-msgstr "Send six thousand to the widow, and ask for no receipt"
+msgstr "Send three hundred carts to the widow, and ask for no receipt"
 
 msgid "data.chapter_choice.c0_25.stop_carts.effects.1"
 msgstr "the Brotherhood's carts taken into the stores"
@@ -9718,7 +9758,7 @@ msgid "data.chapter_choice.c0_25g.open_stores.label"
 msgstr "Open the stores, to the valley and to whoever walked there"
 
 msgid "data.chapter_choice.c0_25g.sell_autumn.effects.1"
-msgstr "six thousand sold to the Louthton guild"
+msgstr "three hundred carts sold to the Louthton guild"
 
 msgid "data.chapter_choice.c0_25g.sell_autumn.effects.2"
 msgstr "the guild's money for the crown's grain"
@@ -9799,7 +9839,7 @@ msgid "data.chapter_choice.c0_25l.let_him_out.effects.11"
 msgstr "let out to carry his own list"
 
 msgid "data.chapter_choice.c0_25l.let_him_out.effects.2"
-msgstr "six thousand sent down with the man who wrote the list"
+msgstr "three hundred carts sent down with the man who wrote the list"
 
 msgid "data.chapter_choice.c0_25l.let_him_out.effects.3"
 msgstr "Cassian let out to carry his own list"
@@ -9871,7 +9911,7 @@ msgid "data.chapter_choice.c0_25m.pardon.effects.11"
 msgstr "pardoned under the great seal"
 
 msgid "data.chapter_choice.c0_25m.pardon.effects.2"
-msgstr "six thousand sent down with a pardoned man"
+msgstr "three hundred carts sent down with a pardoned man"
 
 msgid "data.chapter_choice.c0_25m.pardon.effects.3"
 msgstr "Cassian pardoned"
@@ -9892,16 +9932,16 @@ msgid "data.chapter_choice.c0_25m.pardon.label"
 msgstr "Pardon him, and let him carry the bread"
 
 msgid "data.chapter_choice.c0_25u.leave_carts.effects.1"
-msgstr "forty carts left by a chapel"
+msgstr "three hundred carts left by a chapel"
 
 msgid "data.chapter_choice.c0_25u.leave_carts.effects.2"
-msgstr "forty carts left by a chapel"
+msgstr "three hundred carts left by a chapel"
 
 msgid "data.chapter_choice.c0_25u.leave_carts.effects.3"
-msgstr "forty carts left by a chapel"
+msgstr "three hundred carts left by a chapel"
 
 msgid "data.chapter_choice.c0_25u.leave_carts.effects.4"
-msgstr "forty carts and nobody watching"
+msgstr "three hundred carts and nobody watching"
 
 msgid "data.chapter_choice.c0_25u.leave_carts.effects.5"
 msgstr "eleven cellars found and left alone"
@@ -9910,7 +9950,7 @@ msgid "data.chapter_choice.c0_25u.leave_carts.effects.6"
 msgstr "a crown that gives by night"
 
 msgid "data.chapter_choice.c0_25u.leave_carts.label"
-msgstr "Leave forty carts by the chapel, and no guard on them"
+msgstr "Leave three hundred carts by the chapel, and no guard on them"
 
 msgid "data.chapter_choice.c0_25u.open_cellars.effects.1"
 msgstr "the sacks from eleven cellars"
@@ -13393,7 +13433,7 @@ msgid "data.chapter_choice.c0_38f.holiday.effects.2"
 msgstr "a holiday for the whole valley"
 
 msgid "data.chapter_choice.c0_38f.holiday.effects.3"
-msgstr "two thousand for a holiday"
+msgstr "a hundred carts for a holiday"
 
 msgid "data.chapter_choice.c0_38f.holiday.label"
 msgstr "Give the valley a day's holiday"
@@ -13564,7 +13604,7 @@ msgid "data.chapter_choice.c0_38w.send_it.effects.2"
 msgstr "the winter's last grain for the valley"
 
 msgid "data.chapter_choice.c0_38w.send_it.effects.3"
-msgstr "six thousand gone before the spring"
+msgstr "three hundred carts gone before the spring"
 
 msgid "data.chapter_choice.c0_38w.send_it.label"
 msgstr "Send down what can be spared"
@@ -16226,7 +16266,7 @@ msgid "data.icon.grain.label"
 msgstr "Civil goods"
 
 msgid "data.icon.grain.tooltip"
-msgstr "Civil goods, in gold: food, timber, cloth and wares. The harvest and your provinces fill them each month; the court eats from them and building spends them."
+msgstr "Civil goods, in carts: food, timber, cloth and wares. The harvest and your provinces fill them each month; the court eats from them and building spends them."
 
 msgid "data.icon.halberdier.label"
 msgstr "Halberdiers"
@@ -16286,7 +16326,7 @@ msgid "data.icon.manor_civil.label"
 msgstr "Civil goods"
 
 msgid "data.icon.manor_civil.tooltip"
-msgstr "What the manor's civil goods are worth a month."
+msgstr "The manor's civil goods a month, in carts."
 
 msgid "data.icon.manor_defence.label"
 msgstr "Defence"
@@ -16352,7 +16392,7 @@ msgid "data.icon.manor_strategic.label"
 msgstr "Strategic goods"
 
 msgid "data.icon.manor_strategic.tooltip"
-msgstr "What the manor's strategic goods are worth a month."
+msgstr "The manor's strategic goods a month, in carts."
 
 msgid "data.icon.manor_tax.label"
 msgstr "Tax"
@@ -16424,7 +16464,7 @@ msgid "data.icon.strategic.label"
 msgstr "Strategic goods"
 
 msgid "data.icon.strategic.tooltip"
-msgstr "Strategic goods, in gold: iron, horses, arms and ships. Your provinces fill them each month; the levy and the campaign spend them — the army goes as far as they stretch."
+msgstr "Strategic goods, in carts: iron, horses, arms and ships. Your provinces fill them each month; the levy and the campaign spend them — the army goes as far as they stretch."
 
 msgid "data.icon.tag_aquatic.label"
 msgstr "Fishing"
@@ -20565,6 +20605,24 @@ msgstr "Stays at home: its road is closed."
 msgid "dev.kept_home.tribute"
 msgstr "Stays at home: your tribute keeps it there."
 
+msgid "dev.kind.house"
+msgstr "House"
+
+msgid "dev.kind.law"
+msgstr "Law"
+
+msgid "dev.kind.person"
+msgstr "Person"
+
+msgid "dev.kind.province"
+msgstr "Province"
+
+msgid "dev.kind.realm"
+msgstr "Realm"
+
+msgid "dev.kind.regiment"
+msgstr "Regiment"
+
 msgid "dev.lines"
 msgstr "{lines}"
 
@@ -20595,6 +20653,33 @@ msgstr "under a truce"
 msgid "dev.mode.withdraw"
 msgstr "on its way home"
 
+msgid "dev.number.axis"
+msgstr "{dev_axis}"
+
+msgid "dev.number.law"
+msgstr "In force everywhere"
+
+msgid "dev.number.memory"
+msgstr "What it holds for or against the crown"
+
+msgid "dev.number.men"
+msgstr "Fit men"
+
+msgid "dev.number.morale"
+msgstr "Morale"
+
+msgid "dev.number.purse"
+msgstr "Gold in its purse"
+
+msgid "dev.number.supplies"
+msgstr "Food carried"
+
+msgid "dev.number.training"
+msgstr "Drill"
+
+msgid "dev.panel.set"
+msgstr "Set"
+
 msgid "dev.panel.treasury"
 msgstr "The treasury now holds {gold} gold"
 
@@ -20613,6 +20698,9 @@ msgstr "{town}"
 msgid "dev.reason.gold"
 msgstr "dev mode"
 
+msgid "dev.refused.fighting"
+msgstr "Not while it is in a battle or a siege"
+
 msgid "dev.refused.month_past"
 msgstr "That month has come already"
 
@@ -20622,11 +20710,17 @@ msgstr "{code}: no answer can be given to it now"
 msgid "dev.refused.no_event"
 msgstr "There is no event {code}"
 
+msgid "dev.refused.no_number"
+msgstr "{code} cannot be set"
+
 msgid "dev.refused.no_reign"
 msgstr "No reign is running yet"
 
 msgid "dev.refused.off"
 msgstr "Only while dev mode is on"
+
+msgid "dev.refused.out_of_range"
+msgstr "Between {least} and {most}"
 
 msgid "dev.regiment.no_word"
 msgstr "You have had no word yet of its last battle."
@@ -20639,6 +20733,12 @@ msgstr "Heading for “{end_name}”: {held} of the {of} months it takes."
 
 msgid "dev.story.unopened"
 msgstr "Not opened yet"
+
+msgid "dev.subject.province"
+msgstr "{province}"
+
+msgid "dev.subject.regiment"
+msgstr "{regiment}, {kingdom}"
 
 msgid "dev.town.food"
 msgstr "Food left in the town: {units}. It eats {need} a day."
@@ -20764,19 +20864,43 @@ msgid "faction.reason.went_over"
 msgstr "stands with another party now"
 
 msgid "goods.factor.barns_empty"
-msgstr "The factor gives {price} gold for 100 of {pool} goods: nothing you sold him is left in his barns. The more he is sold, the less he gives. He sells on {month} a month."
+msgstr "The factor gives {price} gold for 100 gold's worth of {pool} goods: nothing you sold him is left in his barns. The more he is sold, the less he gives. He sells on {month} gold's worth a month."
 
 msgid "goods.factor.barns_fill"
-msgstr "The factor gives {price} gold for 100 of {pool} goods, not {full}: {held} of what you sold him still lies in his barns. He sells on {month} a month."
+msgstr "The factor gives {price} gold for 100 gold's worth of {pool} goods, not {full}: {held} gold's worth of what you sold him still lies in his barns. He sells on {month} gold's worth a month."
 
 msgid "goods.factor.barns_full"
-msgstr "The factor buys no more {pool} goods: his barns are full, with {held} of what you sold him. He sells on {month} a month."
+msgstr "The factor buys no more {pool} goods: his barns are full, with {held} gold's worth of what you sold him. He sells on {month} gold's worth a month."
 
 msgid "goods.factor.buildings"
-msgstr "Of that, {more} is trade your granaries, markets and harbours bring him."
+msgstr "Of that, {more} gold's worth is trade your granaries, markets and harbours bring him."
 
 msgid "goods.factor.no_buildings"
 msgstr "A granary, a market or a harbour on your land would let him sell on more."
+
+msgid "goods.figure.civil_change"
+msgstr "{units_as_civil_carts_signed}"
+
+msgid "goods.figure.civil_cost"
+msgstr "{units_as_civil_cost}"
+
+msgid "goods.figure.civil_span"
+msgstr "≈ {low_as_civil_figure}–{high_as_civil_carts}"
+
+msgid "goods.figure.civil_stored"
+msgstr "{units_as_civil_carts}"
+
+msgid "goods.figure.strategic_change"
+msgstr "{units_as_strategic_carts_signed}"
+
+msgid "goods.figure.strategic_cost"
+msgstr "{units_as_strategic_cost}"
+
+msgid "goods.figure.strategic_span"
+msgstr "≈ {low_as_strategic_figure}–{high_as_strategic_carts}"
+
+msgid "goods.figure.strategic_stored"
+msgstr "{units_as_strategic_carts}"
 
 msgid "goods.give.people"
 msgstr "Given away it counts for what it would fetch: contentment {points_tenths}. {why}"
@@ -21247,7 +21371,7 @@ msgid "law.places"
 msgstr "Places"
 
 msgid "law.price"
-msgstr "{couriers} · {gold} gold · {days} at most"
+msgstr "{couriers} · {gold} gold · about {days} in this weather"
 
 msgid "law.price_couriers"
 msgid_plural "law.price_couriers"
@@ -21897,7 +22021,7 @@ msgid "letter.battle.raid_rumour_title"
 msgstr "Rumour from the border"
 
 msgid "letter.battle.raid_spoils"
-msgstr "{raider_realm}'s beaten host leaves its plunder on the field at {place}: {spoils} in strategic goods come into {player_realm}'s stores."
+msgstr "{raider_realm}'s beaten host leaves its plunder on the field at {place}. {player_realm}'s stores gain {spoils_as_strategic_carts} of strategic goods."
 
 msgid "letter.battle.rite_banner"
 msgstr "Before the lines met at {place}, the royal banner went up in the king's name."
@@ -22132,7 +22256,7 @@ msgid "letter.dues.talk"
 msgstr "You may first hear {character}, who sits at your council and speaks for the house."
 
 msgid "letter.first_account.crown"
-msgstr "The realm paid the crown, once the court and the army were kept, {gold} gold and {goods} civil goods."
+msgstr "The realm paid the crown, once the court and the army were kept, {gold} gold and {goods_as_civil_carts} of civil goods."
 
 msgid "letter.first_account.next"
 msgstr "From now on these figures stand in the bar at the top every day. Rest the pointer on one and it says where it came from."
@@ -22141,10 +22265,10 @@ msgid "letter.first_account.orders"
 msgstr "The orders you gave yourself cost {gold} gold in all."
 
 msgid "letter.first_account.own"
-msgstr "This is your first month, and I have written the accounts apart. Your own manors put into your hand {gold} gold and {goods} civil goods."
+msgstr "This is your first month, and I have written the accounts apart. Your own manors put into your hand {gold} gold and {goods_as_civil_carts} of civil goods."
 
 msgid "letter.first_account.works"
-msgstr "Since the {building} was finished, {manor} has given {goods} this month. Without it, it would have been {without}."
+msgstr "Since the {building} was finished, {manor} has given {goods_as_civil_carts} of civil goods this month. Without it, it would have been {without_as_civil_carts}."
 
 msgid "letter.first_works.text"
 msgstr "The footings are dug and the stone has come. With the hands we have, the {building} is finished in {days_as_days}. If you would pay the wages of thirty men more, it could be {sooner} days sooner."
@@ -22154,7 +22278,7 @@ msgid "letter.gold_change"
 msgstr "{gold_signed} gold"
 
 msgid "letter.held.ours"
-msgstr "The land that fell with {town} makes {tax} gold, {strategic} strategic and {civil} civil goods a month. {share}% of it is yours now, {last}% after {months} months. It goes to your own purse and stores."
+msgstr "The land that fell with {town} makes {tax} gold, {strategic_as_strategic_carts} of strategic and {civil_as_civil_carts} of civil goods a month. {share}% of it is yours now, {last}% after {months} months. It goes to your own purse and stores."
 
 msgid "letter.held.term_ours"
 msgstr "Hold {town} for {days_as_days} and it is yours for good, with the country round it. Days on which it is besieged do not count."
@@ -22163,7 +22287,7 @@ msgid "letter.held.term_theirs"
 msgstr "If they hold {town} for {days_as_days}, it is theirs for good, with the country round it. Days on which you besiege it do not count."
 
 msgid "letter.held.theirs"
-msgstr "What the land there made, {tax} gold, {strategic} strategic and {civil} civil goods a month, no longer reaches your realm. Its holder takes {share}% of it now, {last}% after {months} months."
+msgstr "What the land there made, {tax} gold, {strategic_as_strategic_carts} of strategic and {civil_as_civil_carts} of civil goods a month, no longer reaches your realm. Its holder takes {share}% of it now, {last}% after {months} months."
 
 msgid "letter.horse_fair.text"
 msgstr "Merchants back from {raider_realm} say that they are buying horses there again, and only such as go far. They bought horses first too, before they burned those two granaries of ours. Nothing will come of it before the summer. After that I would not swear to it."
@@ -23057,7 +23181,7 @@ msgid "letter.siege.repulsed_ladders"
 msgstr "The storm of {town} was thrown back and the ladders are lost. We must make new ones before we can go over the walls."
 
 msgid "letter.siege.sacked"
-msgstr "The men sacked the town: goods worth {goods} go to your war stores."
+msgstr "The men sacked the town: {goods_as_strategic_carts} of goods go to your war stores."
 
 msgid "letter.siege.storm_broken_off"
 msgstr "The men who stormed {town} have no food left to fight on, and I have broken off the storm. Once supplies reach us it needs a new order from you."
@@ -23108,19 +23232,19 @@ msgid "letter.siege.yielded"
 msgstr "The garrison of {town} was starving and has given itself up, after {days_as_days} of siege. The town is yours, and our regiments hold it."
 
 msgid "letter.steward.grain"
-msgstr "the crown's stores hold {value} grain, and they should not be under {line}."
+msgstr "the crown's stores hold {value_as_civil_carts} of grain, and they should not be under {line_as_civil_carts}."
 
 msgid "letter.steward.grain_bond"
-msgstr "at this pace the stores hold {value} grain when the bond falls due, before the harvest is counted, and the bond asks {line}."
+msgstr "at this pace the stores hold {value_as_civil_carts} of grain when the bond falls due, before the harvest is counted, and the bond asks {line_as_civil_carts}."
 
 msgid "letter.steward.grain_bond_counted"
-msgstr "the harvest is counted, and at this pace the stores hold {value} grain when the bond falls due. The bond asks {line}."
+msgstr "the harvest is counted, and at this pace the stores hold {value_as_civil_carts} of grain when the bond falls due. The bond asks {line_as_civil_carts}."
 
 msgid "letter.steward.held_town"
-msgstr "{tax} gold of tax · {strategic} strategic goods · {civil} civil goods · {share}% of what its land makes"
+msgstr "{tax} gold of tax · {strategic_as_strategic_carts} of strategic goods · {civil_as_civil_carts} of civil goods · {share}% of what its land makes"
 
 msgid "letter.steward.province"
-msgstr "{tax} gold of tax · {strategic} strategic goods · {civil} civil goods · {people} people"
+msgstr "{tax} gold of tax · {strategic_as_strategic_carts} of strategic goods · {civil_as_civil_carts} of civil goods · {people} people"
 
 msgid "letter.steward.treasury"
 msgstr "the treasury holds {value} gold, and with the pay and salaries we owe it should not be under {line}."
@@ -23132,7 +23256,7 @@ msgid "letter.steward.treasury_months"
 msgstr "the men's pay takes more than comes in, and at this rate the treasury is empty by {day}."
 
 msgid "letter.steward.well"
-msgstr "Nothing here needs you this month, my lord. The treasury holds {gold} gold and the crown's stores {grain} grain, and both are enough."
+msgstr "Nothing here needs you this month, my lord. The treasury holds {gold} gold and the crown's stores {grain_as_civil_carts} of grain, and both are enough."
 
 msgid "letter.summons.all"
 msgid_plural "letter.summons.all"
@@ -24306,7 +24430,7 @@ msgid "news.raid.begin"
 msgstr "{raider_realm}'s raiders are stripping {place}."
 
 msgid "news.raid.spoils"
-msgstr "Spoils at {place}: {spoils} in strategic goods come into the stores."
+msgstr "Spoils at {place}: {spoils_as_strategic_carts} of strategic goods for the stores."
 
 msgid "news.siege.begin"
 msgstr "{raider_realm}'s host besieges {town}."
@@ -24578,7 +24702,7 @@ msgid "order.army.drill.hint"
 msgstr "Every regiment under your orders drills, not this one alone, except those in a battle or a town under siege.\nEach gains {training} training, up to {most}, and fights the better for it. Unrest rises by {unrest}."
 
 msgid "order.army.drill.label"
-msgstr "Drill the whole army · {gold} gold, {goods} strategic goods"
+msgstr "Drill the whole army · {gold} gold, {goods_as_strategic_cost} of strategic goods"
 
 msgid "order.army.march_out.hint"
 msgstr "Then click where on the map to send it. The men go at once and the camp stays standing, empty, for {days} days: whoever halts there lives in it, the enemy too."
@@ -24747,7 +24871,7 @@ msgid "order.refused.building_needs_land"
 msgstr "The {building} needs {land}"
 
 msgid "order.refused.building_no_civil"
-msgstr "Not enough of your own civil goods for a {building} at {manor} ({need} needed)"
+msgstr "Not enough of your own civil goods for a {building} at {manor} ({need_as_civil_cost} needed)"
 
 msgid "order.refused.building_underway"
 msgstr "A {building} is already being built at {manor}"
@@ -24924,7 +25048,7 @@ msgid "order.refused.going_home"
 msgstr "{regiment} is marching home to House {house} and takes no more orders"
 
 msgid "order.refused.goods_factor_full"
-msgstr "The factor has room for only {room} gold more of {pool} goods. He sells on {month} a month."
+msgstr "The factor has room for only {room} gold's worth more of {pool} goods. He sells on {month} gold's worth a month."
 
 msgid "order.refused.goods_no_gold"
 msgstr "Cannot afford {gold} gold of {pool} goods ({price} with the factor's cut)"
@@ -25092,7 +25216,7 @@ msgid "order.refused.no_gold"
 msgstr "Cannot afford to {action_lower} (needs {gold} gold)"
 
 msgid "order.refused.no_goods"
-msgstr "Cannot afford to {action_lower} (needs {need} {pool} goods, the stores hold {have})"
+msgstr "Cannot afford to {action_lower} (needs {need} of {pool} goods, the stores hold {have})"
 
 msgid "order.refused.no_kingdom"
 msgstr "No such kingdom"
@@ -25763,11 +25887,11 @@ msgstr "Unknown unit task warrant."
 msgid "order.refused.unknown_action"
 msgstr "Unknown action: {action}"
 
-msgid "order.refused.unreadable"
-msgstr "Nobody understands this order as it is written: {action}."
-
 msgid "order.refused.unknown_kingdom"
 msgstr "No such kingdom: {kingdom}"
+
+msgid "order.refused.unreadable"
+msgstr "Nobody understands this order as it is written: {action}."
 
 msgid "order.refused.wall_besieged"
 msgstr "{town} is besieged: no mason can work on a wall there"
@@ -26011,19 +26135,19 @@ msgid "order.tradeoff.build_road"
 msgstr "{price} gold from your own purse for a road in {province}; the crown's manors there bring you {gain} gold more a month."
 
 msgid "order.tradeoff.buy_grain"
-msgstr "{goods} civil goods into the stores, that much nearer to enough."
+msgstr "{goods_as_civil_carts} of civil goods into the stores, that much nearer to enough."
 
 msgid "order.tradeoff.buy_grain_bond"
-msgstr "{goods} civil goods into the stores; at this pace that leaves the purse {purse} gold when the bond falls due, and the bond asks {line}."
+msgstr "{goods_as_civil_carts} of civil goods into the stores; at this pace that leaves the purse {purse} gold when the bond falls due, and the bond asks {line}."
 
 msgid "order.tradeoff.charter_guilds"
 msgstr "The crafts grow month by month; the guilds hold the Steward to account."
 
 msgid "order.tradeoff.dear_grain"
-msgstr "{goods} civil goods into the stores. {what}"
+msgstr "{goods_as_civil_carts} of civil goods into the stores. {what}"
 
 msgid "order.tradeoff.dear_grain_bond"
-msgstr "{goods} civil goods into the stores. {what} The purse would hold {purse} gold when the bond falls due, and it asks for {line}."
+msgstr "{goods_as_civil_carts} of civil goods into the stores. {what} The purse would hold {purse} gold when the bond falls due, and it asks for {line}."
 
 msgid "order.tradeoff.ease_tax"
 msgstr "Costs income; cools the villages fastest."
@@ -26051,16 +26175,16 @@ msgstr "{goods} gold of your own goods to the villages. {what}"
 
 #. a suggestion's tradeoff, by its pitch key (SuggestionGenerator; I18N step 24b)
 msgid "order.tradeoff.grain_ration"
-msgstr "The court's table takes {saved} civil goods a month less from them, {then} where it is {now} today; the villages will grumble."
+msgstr "The court's table takes {saved_as_civil_cost} of civil goods a month less from them, {then_as_civil_cost} where it is {now_as_civil_cost} today; the villages will grumble."
 
 msgid "order.tradeoff.granary_harvest"
-msgstr "At {manor} it would take {days_as_days}. Then the land there yields {pct}% more, and at least {share}% of a common harvest in a lean year; {goods} civil goods a month come to your own stores besides. If it stands by this year's harvest, the crown's stores gain {harvest} more."
+msgstr "At {manor} it would take {days_as_days}. Then the land there yields {pct}% more, and at least {share}% of a common harvest in a lean year; {goods_as_civil_carts} of civil goods a month come to your own stores besides. If it stands by this year's harvest, the crown's stores gain {harvest_as_civil_carts} more."
 
 msgid "order.tradeoff.granary_once"
-msgstr "It comes stocked with {goods} civil goods, once; it brings no more after that."
+msgstr "It comes stocked with {goods_as_civil_carts} of civil goods, once; it brings no more after that."
 
 msgid "order.tradeoff.granary_works"
-msgstr "At {manor} it would take {days_as_days}. Then the land there yields {pct}% more, and at least {share}% of a common harvest in a lean year; {goods} civil goods a month come to your own stores besides."
+msgstr "At {manor} it would take {days_as_days}. Then the land there yields {pct}% more, and at least {share}% of a common harvest in a lean year; {goods_as_civil_carts} of civil goods a month come to your own stores besides."
 
 msgid "order.tradeoff.harsh_justice"
 msgstr "Order through fear; contentment pays for it."
@@ -26111,13 +26235,13 @@ msgid "order.tradeoff.sell_own_goods"
 msgstr "{gold} gold into the treasury; what you sell cannot build on your manors. {why}"
 
 msgid "order.tradeoff.stores_enough"
-msgstr "That brings them to the {stores_line} we need."
+msgstr "That brings them to the {stores_line_as_civil_carts} we need."
 
 msgid "order.tradeoff.stores_short"
-msgstr "That still leaves them {short} short of the {stores_line} we need."
+msgstr "That still leaves them {short_as_civil_cost} short of the {stores_line_as_civil_carts} we need."
 
 msgid "order.tradeoff.stores_short_bond"
-msgstr "At this pace that still leaves them {short} short of the {stores_line} the bond will ask for."
+msgstr "At this pace that still leaves them {short_as_civil_cost} short of the {stores_line_as_civil_carts} the bond will ask for."
 
 msgid "order.tradeoff.tithe_church"
 msgstr "Quick silver; Father Odo will not thank you."
@@ -27224,6 +27348,9 @@ msgstr "The lines stand formed and no one has ridden out. You may send a champio
 msgid "ui.battle.parley.watching"
 msgstr "Click the map to go straight to the outcome."
 
+msgid "ui.battle.question_at"
+msgstr "{place}: {title}"
+
 msgid "ui.battle.riding"
 msgstr "A courier rides with: {order}."
 
@@ -27310,6 +27437,10 @@ msgstr "Learning"
 
 msgid "ui.book.section.manor"
 msgstr "Manors"
+
+#. who advises it, first in the small line under a line of THE COUNCIL ADVISES; the price and the effect follow
+msgid "ui.court.adviser"
+msgstr "{character}, {seat}"
 
 msgid "ui.court.busy"
 msgstr "The council is still at your last order. Wait for its answer."
@@ -27520,9 +27651,6 @@ msgstr "Manor"
 msgid "ui.manors.column.value"
 msgstr "Value"
 
-msgid "ui.manors.crown_short"
-msgstr "Crown"
-
 msgid "ui.manors.every_house"
 msgstr "Every house"
 
@@ -27545,10 +27673,7 @@ msgid "ui.manors.subsistence"
 msgstr "subsistence"
 
 msgid "ui.manors.summary"
-msgstr "{count} manors in {scope} — the crown holds {crown} of them, for {gold} gold a month in taxes"
-
-msgid "ui.manors.the_crown"
-msgstr "The crown"
+msgstr "{count} manors in {scope} — your house holds {crown} of them, for {gold} gold a month in taxes"
 
 msgid "ui.manors.the_realm"
 msgstr "THE REALM"
@@ -27728,7 +27853,7 @@ msgstr "BUILD"
 
 #. An entry of the menu of buildings a manor may raise: its cost in civil goods, its days
 msgid "ui.map.build_entry"
-msgstr "{building_upper} — {civil} civil, {days}d: {brings}"
+msgstr "{building_upper} — {civil_as_civil_cost}, {days}d: {brings}"
 
 msgid "ui.map.card.faction_page"
 msgstr "{what}\nClick to open the faction's page."
@@ -27749,10 +27874,10 @@ msgid "ui.map.card.person_page"
 msgstr "{what}\nClick to open their page."
 
 msgid "ui.map.card.rate_short"
-msgstr "+{units} / mo"
+msgstr "+{carts} / mo"
 
 msgid "ui.map.card.rate_tip"
-msgstr "{name} — {units} units a month, worth {gold} gold to the {pool_name} goods"
+msgstr "{name} — {carts} a month, worth {gold} gold to the {pool_name} goods"
 
 msgid "ui.map.card.realm_page"
 msgstr "{what}\nClick to open the realm's page."
@@ -27776,6 +27901,9 @@ msgstr "Enemy camp"
 
 msgid "ui.map.enemy_road"
 msgstr "Enemy supply road"
+
+msgid "ui.map.enemy_road.hint"
+msgstr "A regiment of ours standing on this road stops the wagons."
 
 msgid "ui.map.enemy_road_news"
 msgstr "Enemy supply road · as of {ago}"
@@ -27853,7 +27981,7 @@ msgid "ui.map.yield.church"
 msgstr "church {value_tenths} a month"
 
 msgid "ui.map.yield.civil"
-msgstr "{units_signed} civil goods a month"
+msgstr "{units_as_civil_carts_signed} of civil goods a month"
 
 msgid "ui.map.yield.contentment"
 msgstr "contentment {value_tenths} a month"
@@ -27862,7 +27990,7 @@ msgid "ui.map.yield.defence"
 msgstr "defence {value_signed}"
 
 msgid "ui.map.yield.eats"
-msgstr "uses up {units} {good} a month"
+msgstr "uses up {carts} of {good} a month"
 
 msgid "ui.map.yield.gold"
 msgstr "{gold_signed} gold a month"
@@ -27886,7 +28014,7 @@ msgid "ui.map.yield.output"
 msgstr "output {pct_signed}%"
 
 msgid "ui.map.yield.produce"
-msgstr "+{units} {good} a month"
+msgstr "+{carts} of {good} a month"
 
 msgid "ui.map.yield.tax"
 msgstr "tax {pct_signed}%"
@@ -28238,6 +28366,10 @@ msgstr "{name} read them rightly before the battle: {how}."
 msgid "ui.report.hint_wrong"
 msgstr "{name} was wrong before the battle: he looked for “{how}”."
 
+#. how: a clause without a stop, such as battle.report.end.foe_withdrawn
+msgid "ui.report.how_it_ended"
+msgstr "How it ended: {how}."
+
 #. the battle report panel's own lines (BattleReportPanel; I18N step 22d4)
 msgid "ui.report.item"
 msgstr "{place} — {date}"
@@ -28303,7 +28435,7 @@ msgid "ui.report.snapshot"
 msgstr "The counts are as the battle ended; prisoners freed since are told at the end."
 
 msgid "ui.report.spoils"
-msgstr "Battlefield spoils: {count}."
+msgstr "Battlefield spoils: {spoils_as_strategic_carts} of strategic goods."
 
 msgid "ui.report.stake.banner"
 msgstr "The royal banner flew over our men."
@@ -28348,13 +28480,13 @@ msgid "ui.report.stake.night_raid_won"
 msgstr "Before dawn our men broke into the enemy's camp."
 
 msgid "ui.report.stake.pray"
-msgstr "The king knelt and prayed with his men."
+msgstr "Our commander knelt and prayed with the men in the king's name."
 
 msgid "ui.report.stake.raise"
-msgstr "The king raised {character} to banneret."
+msgstr "{character} was raised to banneret in the king's name."
 
 msgid "ui.report.stake.strike"
-msgstr "The king struck before the enemy was ready."
+msgstr "Our commander struck in the king's name before the enemy was ready."
 
 msgid "ui.report.storm.thrown_back"
 msgstr "The storm of {name} was thrown back."
@@ -28629,22 +28761,22 @@ msgstr "Issue this order"
 msgid "ui.scene.panels.battle_order_panel.body.title.text"
 msgstr "The ford"
 
-msgid "ui.scene.panels.battle_panel.panel.body.scroll.content.choices.row1.choice1.text"
+msgid "ui.scene.panels.battle_panel.center.panel.body.scroll.content.choices.row1.choice1.text"
 msgstr "Authored choice"
 
-msgid "ui.scene.panels.battle_panel.panel.body.scroll.content.choices.row2.choice2.text"
+msgid "ui.scene.panels.battle_panel.center.panel.body.scroll.content.choices.row2.choice2.text"
 msgstr "Authored choice"
 
-msgid "ui.scene.panels.battle_panel.panel.body.scroll.content.choices.row3.choice3.text"
+msgid "ui.scene.panels.battle_panel.center.panel.body.scroll.content.choices.row3.choice3.text"
 msgstr "Authored choice"
 
-msgid "ui.scene.panels.battle_panel.panel.body.scroll.content.choices.row4.choice4.text"
+msgid "ui.scene.panels.battle_panel.center.panel.body.scroll.content.choices.row4.choice4.text"
 msgstr "Authored choice"
 
-msgid "ui.scene.panels.battle_panel.panel.body.scroll.content.summary.text"
+msgid "ui.scene.panels.battle_panel.center.panel.body.scroll.content.summary.text"
 msgstr "The scene of the question."
 
-msgid "ui.scene.panels.battle_panel.panel.body.title.text"
+msgid "ui.scene.panels.battle_panel.center.panel.body.title.text"
 msgstr "Battlefield decision"
 
 msgid "ui.scene.panels.battle_parley_panel.window.body.middle.head.goon.text"
@@ -28742,6 +28874,15 @@ msgstr "What moved it"
 
 msgid "ui.scene.panels.country_panel.head.title.text"
 msgstr "The realm"
+
+msgid "ui.scene.panels.dev_number_row.set.text"
+msgstr "Set"
+
+msgid "ui.scene.panels.dev_numbers.col.find.placeholder_text"
+msgstr "Part of a name"
+
+msgid "ui.scene.panels.dev_numbers.col.title.text"
+msgstr "Numbers"
 
 msgid "ui.scene.panels.dev_tools.col.eventlabel.text"
 msgstr "Story event"
@@ -29032,7 +29173,7 @@ msgid "ui.scene.panels.realm_dashboard.scroll.body.resources.pair_army.name_army
 msgstr "host"
 
 msgid "ui.scene.panels.realm_dashboard.scroll.body.resources.pair_grain.name_grain.text"
-msgstr "civil goods"
+msgstr "carts of civil goods"
 
 msgid "ui.scene.panels.realm_dashboard.scroll.body.resources.pair_population.name_population.text"
 msgstr "people"
@@ -29617,6 +29758,9 @@ msgstr "Ultra"
 msgid "ui.settings.unlimited"
 msgstr "Unlimited"
 
+msgid "ui.shell.battle_waits_behind"
+msgstr "The battle at {place} is waiting for your word. Close this page to give it."
+
 msgid "ui.shell.drafts_kept"
 msgstr "The war room's drafts are kept on the table."
 
@@ -29686,23 +29830,23 @@ msgid "ui.talk.continue"
 msgstr "Continue"
 
 msgid "ui.talk.costs"
-msgstr "Costs {gold} gold"
+msgstr "Costs {gold} gold from the treasury"
 
 #. what an event's choice takes from a purse other than the treasury, by the purse's metric (EventSystem.POOLS)
 msgid "ui.talk.costs_from.grain"
-msgstr "Costs {amount} civil goods"
+msgstr "Costs {amount_as_civil_cost} of civil goods"
 
 msgid "ui.talk.costs_from.lord_civil"
-msgstr "Costs {amount} civil goods of your own"
+msgstr "Costs {amount_as_civil_cost} of civil goods of your own"
 
 msgid "ui.talk.costs_from.lord_gold"
 msgstr "Costs {amount} gold from your own purse"
 
 msgid "ui.talk.costs_from.lord_strategic"
-msgstr "Costs {amount} strategic goods of your own"
+msgstr "Costs {amount_as_strategic_cost} of strategic goods of your own"
 
 msgid "ui.talk.costs_from.strategic"
-msgstr "Costs {amount} strategic goods"
+msgstr "Costs {amount_as_strategic_cost} of strategic goods"
 
 msgid "ui.talk.debate_costs_neither"
 msgstr "Both will think a little worse of you, and of each other."
@@ -30492,7 +30636,7 @@ msgid "war.ground.works"
 msgstr "Works: {items_lower} ({gold} gold a month)"
 
 msgid "war.ground.works_live"
-msgstr "Works: {items_lower} ({gold} gold a month) (this month: {live})"
+msgstr "Works: {items_lower} ({gold} gold a month) (this month: {live_as_strategic_carts} of strategic goods)"
 
 msgid "war.plan.against"
 msgstr "{regiment} against it"
@@ -30621,6 +30765,11 @@ msgstr "{heads} · stores {months} mo"
 
 msgid "words.and"
 msgstr "{items} and {last}"
+
+msgid "words.carts"
+msgid_plural "words.carts"
+msgstr[0] "{figure} cart"
+msgstr[1] "{figure} carts"
 
 #. clauses of one sentence, joined by words.semi
 msgid "words.clauses"
@@ -30858,3 +31007,60 @@ msgstr "{path} is not numeric"
 
 msgid "world.refused.reserved_personnel"
 msgstr "Population change would remove reserved military personnel."
+
+msgid "ui.saves.ask_delete"
+msgstr "Delete this save? It cannot be had back."
+
+msgid "ui.saves.ask_over"
+msgstr "Write over this save? What is in it is lost."
+
+msgid "ui.saves.back"
+msgstr "Back"
+
+msgid "ui.saves.cancel"
+msgstr "Cancel"
+
+msgid "ui.saves.delete"
+msgstr "Delete"
+
+msgid "ui.saves.name"
+msgstr "Name (optional)"
+
+msgid "ui.saves.load"
+msgstr "Load"
+
+msgid "ui.saves.new"
+msgstr "Save as a new one"
+
+msgid "ui.saves.none"
+msgstr "No reign has been saved yet."
+
+msgid "ui.saves.over"
+msgstr "Save over it"
+
+msgid "ui.saves.rename"
+msgstr "Rename"
+
+msgid "ui.saves.title_load"
+msgstr "Saved Reigns"
+
+msgid "ui.saves.title_save"
+msgstr "Save the Reign"
+
+msgid "ui.saves.unknown"
+msgstr "A saved reign"
+
+msgid "ui.saves.written"
+msgstr "Saved {when}"
+
+msgid "ui.saves.damaged"
+msgstr "The file is damaged and cannot be read."
+
+msgid "ui.saves.newer"
+msgstr "From a newer version: update the game to read it."
+
+msgid "ui.saves.older"
+msgstr "From an earlier version: this one cannot read it."
+
+msgid "ui.saves.went_on_with_earlier"
+msgstr "The latest save cannot be read. The reign goes on from the one saved {when}."

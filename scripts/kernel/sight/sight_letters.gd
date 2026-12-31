@@ -9,13 +9,13 @@ extends RefCounted
 ## of ours saw it, the foe's unit and arm, where, what it is doing, and ABOUT
 ## how many men (Sight.about). Kind `scout`, column `credible`: our own men's
 ## word from a distance. About the first foe's place.
-static func scout_report(repo: DataRepository, state: GameState, rows: Array) -> Missive:
+static func _scout_report(repo: DataRepository, state: GameState, rows: Array) -> Missive:
 	return __sighting_letter(repo, state, rows, "scout", "credible", Msg.make("letter.label.scouts"))
 
 
 ## A contact letter: the same facts for a foe within contact of one of ours, seen
 ## at close range with our own eyes — kind `contact`, column `truth`; the men still ABOUT.
-static func contact_report(repo: DataRepository, state: GameState, rows: Array) -> Missive:
+static func _contact_report(repo: DataRepository, state: GameState, rows: Array) -> Missive:
 	return __sighting_letter(repo, state, rows, "contact", "truth", Msg.make("letter.label.contact"))
 
 
@@ -92,11 +92,11 @@ static func raid_rumour(repo: DataRepository, state: GameState, at_m: Vector2i) 
 		actions)
 
 
-## The Marshal's word that `wave` (BorderWatch.WAVES) is in the realm, first seen at `at_m` (whole
+## The Marshal's word that `wave` (BorderWatch.__WAVES) is in the realm, first seen at `at_m` (whole
 ## metres): our own men saw it, so it stands among what is known. With no Marshal it is word from the
 ## border.
 static func border_crossed(repo: DataRepository, state: GameState, wave: String, at_m: Vector2i) -> Missive:
-	var marshal := String(state.council.get("marshal", ""))
+	var marshal := String(state.people.council.get("marshal", ""))
 	return Missive.new(MissiveLog.BORDER, "truth", state.absolute_day(), MapTarget.point(MapCoords.metres_to_pack(repo, at_m)),
 		MissiveLog.letter_words("border_crossed_title", {}),
 		[Missive.Said.new(wave, Msg.person(marshal) if marshal != "" else Msg.make("letter.label.border_word"),

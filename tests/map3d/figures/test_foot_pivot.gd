@@ -94,6 +94,17 @@ func test_every_grid_turn_solves_and_keeps_the_march_endpoints() -> void:
 			_solved_globals(clip, turn, 0.5)
 
 
+## What a turn's solved pose leaves on the figure is not where its next turn starts.
+func test_a_figure_turns_again_and_again() -> void:
+	for arm in ARMS:
+		_stand_up(arm)
+		var clip := "PIVOT_LEFT"
+		var ends := [_clip_globals(clip, 0.0), _clip_globals(clip, 1.0)]
+		for turn in 3:
+			_solved_globals(clip, -45000000 * (turn + 1), 0.5)
+		assert_eq([_clip_globals(clip, 0.0), _clip_globals(clip, 1.0)], ends, arm)
+
+
 func test_a_small_turn_holds_the_body_above_the_legs() -> void:
 	# Near zero turn the clip's MARCH arm swing is scaled out: the head stays at its entry place.
 	var head := _skeleton.find_bone("head")

@@ -28,7 +28,7 @@ static func open(data: DataRepository, state: GameState, at_rest: bool, order: S
 		sig: Dictionary, drift: Array[Change.OfOpinion], law := "", law_before := "") -> void:
 	if at_rest or standing(state) != null:
 		return
-	var debate := clash(data, state, sig, drift)
+	var debate := _clash(data, state, sig, drift)
 	if debate == null:
 		return
 	debate.order = order
@@ -38,23 +38,23 @@ static func open(data: DataRepository, state: GameState, at_rest: bool, order: S
 		debate.law = law
 		debate.was = int(law_before) if LawRule.def(data, law).is_range() else law_before
 	state.court.open_debate(debate)
-	MissiveLog.add(data, state, CouncilLetters.council_debate(debate))
+	MissiveLog.add(data, state, CouncilLetters._council_debate(debate))
 
 
 ## The two who clash over a decision, null where nobody does: it moved one up and the other
 ## down, for the same axis, on which it is no trifle and they lie far apart, and both have the
 ## temper to say so. Of several pairs the one farthest apart, then the first by seat.
-static func clash(data: DataRepository, state: GameState, sig: Dictionary, drift: Array[Change.OfOpinion]) -> CouncilDebate:
+static func _clash(data: DataRepository, state: GameState, sig: Dictionary, drift: Array[Change.OfOpinion]) -> CouncilDebate:
 	var found: CouncilDebate = null
 	var widest := data.bal("debate_distance")
 	var hot := drift.filter(func(moved: Change.OfOpinion) -> bool:
-		return int((state.characters[moved.character_id] as Character).attributes["temper"]) >= int(data.bal("debate_temper")))
+		return int((state.people.characters[moved.character_id] as Character).attributes["temper"]) >= int(data.bal("debate_temper")))
 	for one: Change.OfOpinion in hot:
 		for two: Change.OfOpinion in hot:
 			if one.delta <= 0.0 or two.delta >= 0.0:
 				continue
-			var ones: Dictionary = (state.characters[one.character_id] as Character).ideology
-			var twos: Dictionary = (state.characters[two.character_id] as Character).ideology
+			var ones: Dictionary = (state.people.characters[one.character_id] as Character).ideology
+			var twos: Dictionary = (state.people.characters[two.character_id] as Character).ideology
 			var axis := OpinionDrift.dominant_axis(sig, ones)
 			if axis != OpinionDrift.dominant_axis(sig, twos) or absf(float(sig[axis])) < data.bal("debate_weight"):
 				continue
@@ -73,7 +73,7 @@ static func clash(data: DataRepository, state: GameState, sig: Dictionary, drift
 static func withdrawable(state: GameState, debate: CouncilDebate) -> bool:
 	if debate.law == "":
 		return false
-	var now: LawDecree = state.law_decree.get(debate.law)
+	var now: LawDecree = state.country.law_decree.get(debate.law)
 	return now != null and now.day == debate.since_day and LawRule.phrase(debate.law, now.value) == debate.label
 
 
@@ -101,6 +101,11 @@ static func offers(state: GameState, day: int) -> Array[OrderOffer]:
 			Msg.make("letter.order.debate_withdraw", {"character": debate.opposes})))
 	out.append(OrderOffer.make(RULE, {"side": NEITHER}, Msg.make("letter.order.debate_neither")))
 	return out
+
+
+## The debate that stands is over: the king has ruled.
+static func close(state: GameState) -> void:
+	state.court.close_debate()
 
 
 ## Whether the debate that stands has gone a month without the king's ruling.
@@ -143,7 +148,7 @@ static func move_opinion(data: DataRepository, state: GameState, debate: Council
 		figure: String, why: String) -> Change.OfOpinion:
 	var delta := int(data.bal(figure))
 	var reason := Msg.make(why, {"character": debate.other(who), "label": debate.label})
-	(state.characters[who] as Character).change_opinion(delta, reason, state.tick)
+	Character.edit_of(state, who).change_opinion(delta, reason, state.tick)
 	var change := Change.OfOpinion.new(who, delta, reason)
 	change.kind = "opinion"
 	return change
@@ -159,4 +164,4 @@ static func move_tie(data: DataRepository, state: GameState, debate: CouncilDeba
 
 
 static func __sits(state: GameState, who: String) -> bool:
-	return who in state.council.values() and FactionSystem.at_court(state, who)
+	return who in state.people.council.values() and FactionSystem.at_court(state, who)

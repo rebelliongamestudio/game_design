@@ -138,7 +138,7 @@ func _selected(index: int) -> void:
 	for settlement in _result.settlements:
 		lines.append(__line("ui.report.settlement", {"kind": __settlement(settlement.kind), "why": settlement.reason}))
 		if settlement.holds("released"): lines.append(__line("ui.report.released", {"count": _number(settlement.released)}))
-		if settlement.holds("strategic"): lines.append(__line("ui.report.spoils", {"count": _number(settlement.strategic)}))
+		if settlement.holds("strategic"): lines.append(__line("ui.report.spoils", {"spoils_as_strategic_carts": settlement.strategic}))
 		for payment in settlement.payments: lines.append(__line("ui.report.payment", {"who": _unit(payment.holder_code), "captor": _number(payment.captor_gold), "crown": _number(payment.crown_gold), "why": payment.reason}))
 	%Summary.text = "\n\n".join(lines)
 	__fold_account()
@@ -174,6 +174,8 @@ func __fill_result() -> void:
 	BookTerm.mark(%Fled, session, "window:fled")
 	%When.text = __line("ui.report.when", {"days": _report.duration_days, "from": Calendar.date_of_day(_report.start_day),
 		"to": Calendar.date_of_day(_report.end_day)})
+	if _report.outcome.holds("reason"):
+		%When.text = __line("ui.report.how_it_ended", {"how": _report.outcome.reason}) + "\n" + %When.text
 	%When.visible = true
 	var own := _report.personnel.own
 	var foe := _report.personnel.enemy

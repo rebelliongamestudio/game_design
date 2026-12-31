@@ -187,12 +187,12 @@ func test_an_earlier_save_finds_its_stages() -> void:
 
 ## An order that moves a story is a line of its own, and brings no stage; an ended story takes none.
 func test_a_relief_is_kept_in_the_crowds_story() -> void:
-	s.metrics["treasury"] = 20000.0
+	s.realm.treasury = 20000.0
 	assert_true(ActionSystem.new(data).execute(ActionRequest.make("ROYAL_RELIEF"), s).ok)
 	assert_eq(__moves(CROWD), [{"tick": s.tick, "reason": Msg.make("outcome.relief.thanked")}])
 	assert_eq(ChapterArcs.stage_of(s, CROWD), "")
 	assert_eq(__moves(SPEARS), [])
-	s.court.story(CROWD).end("fed", s.tick, Msg.make("outcome.relief.thanked"))
+	s.court.story(CROWD)._end("fed", s.tick, Msg.make("outcome.relief.thanked"))
 	ChapterArcs.ordered(data, s, "ROYAL_RELIEF", Msg.make("outcome.relief.thanked"))
 	assert_eq(__moves(CROWD).size(), 1)
 

@@ -66,7 +66,7 @@ func _state(r: DataRepository) -> GameState:
 	var s := SuiteData.blank(r)
 	s.rng = Rng.new(1)
 	s.tick = 0
-	s.metrics = {"tax_rate": 5.0, "tariff_rate": 3.0}
+	SuiteData.rates(s, "p", "5", "3")
 	s.family_name = "Rex"
 	return s
 
@@ -149,9 +149,9 @@ func test_a_buildings_produce_grows_but_takes_no_output_bonus() -> void:
 func test_the_tax_levels_scale_the_lines() -> void:
 	var r := _repo()
 	var s := _state(r)
-	s.metrics["tax_rate"] = 10.0
+	SuiteData.rates(s, "p", "10", "3")
 	assert_eq(ManorEconomy.line_of(r, s, 1, 0)["tax"], 60)
-	s.metrics["tax_rate"] = 1.0
+	SuiteData.rates(s, "p", "1", "3")
 	assert_eq(ManorEconomy.line_of(r, s, 1, 0)["tax"], 6)
-	s.metrics["tariff_rate"] = 0.0
+	SuiteData.rates(s, "p", "1", "0")
 	assert_eq(ManorEconomy.line_of(r, s, 2, 0)["tariff"], 0)

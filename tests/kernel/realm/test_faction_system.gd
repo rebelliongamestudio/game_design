@@ -60,10 +60,10 @@ func test_a_faction_is_founded_once() -> void:
 
 func test_commitment_follows_what_a_member_thinks_of_the_king() -> void:
 	FactionSystem.found(data, s, PARTY, "petition", 50, [CORINA])
-	s.characters[CORINA].opinion = -60
+	Character.edit_of(s, CORINA).opinion = -60
 	__month()
 	assert_eq(__party().members[CORINA].commitment, 52)
-	s.characters[CORINA].opinion = 100
+	Character.edit_of(s, CORINA).opinion = 100
 	__month()
 	assert_eq(__party().members[CORINA].commitment, 50)
 	for i in 20:
@@ -97,14 +97,14 @@ func test_it_draws_in_who_has_a_grievance_and_no_loyalty() -> void:
 	FactionSystem.found(data, s, PARTY, "grumbling", 60, [])
 	__month()
 	assert_eq(__party().member_ids(), [DUKE, CORINA] as Array[String])
-	s.characters[EDGAR].opinion = -60
-	s.characters[EDGAR].attributes.merge({"loyalty": 45, "ambition": 45}, true)
+	Character.edit_of(s, EDGAR).opinion = -60
+	Character.edit_of(s, EDGAR).attributes.merge({"loyalty": 45, "ambition": 45}, true)
 	__month()
 	assert_does_not_have(__party().member_ids(), EDGAR, "nobody has spoken to him")
 	RelationshipGraph.adjust(s, EDGAR, DUKE, 5.0, "a dinner", s.tick)
 	__month()
 	assert_has(__party().member_ids(), EDGAR)
-	s.characters["char_princess"].opinion = -100
+	Character.edit_of(s, "char_princess").opinion = -100
 	__month()
 	assert_does_not_have(__party().member_ids(), "char_princess", "Nora is loyal enough")
 
@@ -177,7 +177,7 @@ func test_a_faction_without_its_leader_is_over() -> void:
 
 
 func test_the_king_is_told_of_what_can_be_seen() -> void:
-	s.council.erase("spymaster")
+	s.people.empty_seat("spymaster")
 	FactionSystem.found(data, s, PARTY, "grumbling", 90, ["?" + QUEEN])
 	__month()
 	assert_eq(__letters().size(), 0, "nobody hears grumbling without a Spymaster")
@@ -268,7 +268,7 @@ func test_the_houses_of_open_members_obstruct() -> void:
 
 
 func test_a_house_that_obstructs_holds_back_half_its_dues() -> void:
-	s.characters[CORINA].opinion = 50
+	Character.edit_of(s, CORINA).opinion = 50
 	var before := RealmEconomy.purses(data, s).houses
 	assert_eq(before["Ashvale"].withheld, 0)
 	__obstruct()
@@ -280,24 +280,24 @@ func test_a_house_that_obstructs_holds_back_half_its_dues() -> void:
 		[before["Harrow"].withheld, before["Harrow"].paid, before["Harrow"].change], "a house outside it pays as before")
 	HouseContract.ensure(data, s)
 	HouseContract.settle_month(data, s, after)
-	assert_eq(s.houses["Ashvale"].log[-1].reason["key"], "house.reason.withheld_for_party")
+	assert_eq(s.realm.houses["Ashvale"].log[-1].reason["key"], "house.reason.withheld_for_party")
 
 
 func test_a_house_that_obstructs_answers_a_summons_worse() -> void:
-	var before := HouseSummons.total_of(HouseSummons.score(data, s, "Ashvale"))
+	var before := HouseSummons._total_of(HouseSummons._score(data, s, "Ashvale"))
 	__obstruct()
-	assert_eq(HouseSummons.total_of(HouseSummons.score(data, s, "Ashvale")), before - 40)
+	assert_eq(HouseSummons._total_of(HouseSummons._score(data, s, "Ashvale")), before - 40)
 	s.court.event_state_to_write().flags.append("crown_officers")
 	StoryWatch.settle(data, s)
-	assert_eq(HouseSummons.total_of(HouseSummons.score(data, s, "Ashvale")), before - 40, "an officer raises no levy")
+	assert_eq(HouseSummons._total_of(HouseSummons._score(data, s, "Ashvale")), before - 40, "an officer raises no levy")
 
 
 func test_a_house_that_obstructs_lays_a_decree_aside() -> void:
 	__obstruct()
-	s.metrics["treasury"] = 50000.0
+	s.realm.treasury = 50000.0
 	var hers: Array = HouseContract.provinces_of(data, s, "Ashvale")
 	assert_gt(hers.size(), 0)
-	LawDecrees.decree(data, s, "tax_rate", "3")
+	LawDecrees._decree(data, s, "tax_rate", "3")
 	var events := __ride_all()
 	for province: String in hers:
 		assert_eq(LawSystem.value(data, s, "tax_rate", province), "5", "the old tax stands in " + province)
@@ -311,7 +311,7 @@ func test_a_house_that_obstructs_lays_a_decree_aside() -> void:
 	assert_eq([told.laid_aside, told.lost], [hers.size(), 0], "counted as laid aside, not as lost")
 	s.court.event_state_to_write().flags.append("crown_officers")
 	StoryWatch.settle(data, s)
-	LawDecrees.decree(data, s, "tax_rate", "3")
+	LawDecrees._decree(data, s, "tax_rate", "3")
 	__ride_all()
 	for province: String in hers:
 		assert_eq(LawSystem.value(data, s, "tax_rate", province), "3", "read out by the crown's officers")
@@ -336,7 +336,7 @@ func test_what_each_answer_to_the_obstruction_does() -> void:
 	for choice: String in ["honours", "officers", "name_it"]:
 		var one := s.copy()
 		one.tick = 20
-		one.metrics["treasury"] = 5000.0
+		one.realm.treasury = 5000.0
 		FactionSystem.found(data, one, PARTY, "obstruction", 60, [CORINA, EDGAR])
 		one.court.event_state_to_write().scheduled = [EventState.Beat.new("c0_24", 20)]
 		var events := EventSystem.new(data)
@@ -362,8 +362,8 @@ func test_the_queen_chooses() -> void:
 		events.apply_choice(case[0], one)
 		var members := one.realm.factions[PARTY].members
 		assert_eq(members.has(QUEEN), case[1], case[0])
-		one.characters[QUEEN].opinion = -100
-		one.characters[QUEEN].attributes.merge({"loyalty": 0, "ambition": 100}, true)
+		Character.edit_of(one, QUEEN).opinion = -100
+		Character.edit_of(one, QUEEN).attributes.merge({"loyalty": 0, "ambition": 100}, true)
 		one.tick = 21
 		FactionCourse.settle_month(data, one)
 		assert_eq(members.has(QUEEN), case[1], "and is not drawn in again: " + String(case[0]))
@@ -393,21 +393,21 @@ func test_the_queens_scene_knows_what_the_king_knows() -> void:
 	assert_eq(opens.call(s.copy()), "c0_27w")
 	var unseen := s.copy()
 	Faction.edit_of(unseen, PARTY).members[QUEEN].commitment = 0
-	unseen.characters[QUEEN].opinion = 100
+	Character.edit_of(unseen, QUEEN).opinion = 100
 	FactionCourse.settle_month(data, unseen)
 	assert_false(unseen.realm.factions[PARTY].members.has(QUEEN))
 	assert_eq(opens.call(unseen), "c0_27w", "she left it, and he never knew that she had stood in it")
-	FactionCourse.find_out(data, s, PARTY, QUEEN, "x")
+	FactionCourse._find_out(data, s, PARTY, QUEEN, "x")
 	assert_eq(opens.call(s.copy()), "c0_27k")
 	var cooled := s.copy()
 	Faction.edit_of(cooled, PARTY).members[QUEEN].commitment = 0
-	cooled.characters[QUEEN].opinion = 100
+	Character.edit_of(cooled, QUEEN).opinion = 100
 	FactionCourse.settle_month(data, cooled)
 	assert_eq(opens.call(cooled), "c0_27k")
 	FactionSystem.leave(data, s, PARTY, QUEEN, "bought")
-	s.metrics["treasury"] = 3999.0
+	s.realm.treasury = 3999.0
 	assert_eq(opens.call(s.copy()), "c0_27")
-	s.metrics["treasury"] = 4000.0
+	s.realm.treasury = 4000.0
 	s.tick = 20
 	s.court.event_state_to_write().scheduled = [EventState.Beat.new("c0_27w", 20), EventState.Beat.new("c0_30", 20)]
 	assert_eq(EventSystem.new(data).roll(s).event_id, "c0_30")
@@ -429,7 +429,7 @@ func test_the_counting_house_opens_where_it_should() -> void:
 		var one := s.copy()
 		one.tick = 18
 		one.court.event_state_to_write().flags.append_array(case[0])
-		one.metrics["treasury"] = case[1]
+		one.realm.treasury = case[1]
 		EventEffects.apply("branch:c0_br_counting", one, data)
 		var due := StateRecord.save_list(one.court.event_state.scheduled)
 		assert_eq(due, [] if case[2] == "" else [{"event_id": case[2], "due_tick": 20}])
@@ -440,7 +440,7 @@ func __conspire() -> void:
 	FactionSystem.found(data, s, PARTY, "conspiracy", 75, [CORINA, EDGAR])
 	__party().heard.merge({"petition": 16, "obstruction": 18})
 	s.tick = 24
-	s.council["spymaster"] = "char_spymaster"
+	s.people.fill_seat("spymaster", "char_spymaster")
 	s.court.event_state_to_write().last_action_tick.erase("SPY_MISSION")
 
 
@@ -452,7 +452,7 @@ func test_a_conspiracy_is_heard_of_only_when_somebody_finds_it_out() -> void:
 		var one := s.copy()
 		one.court.event_state_to_write().flags.append_array(case[0])
 		if not case[1]:
-			one.council.erase("spymaster")
+			one.people.empty_seat("spymaster")
 		if int(case[2]) >= 0:
 			one.court.event_state_to_write().last_action_tick["SPY_MISSION"] = case[2]
 		one.tick = 25
@@ -483,12 +483,12 @@ func test_what_each_answer_to_the_conspiracy_does() -> void:
 	__conspire()
 	for choice: String in ["arrest", "confront", "strike", "concede"]:
 		var one := s.copy()
-		one.metrics["treasury"] = 5000.0
+		one.realm.treasury = 5000.0
 		__answer(one, "c0_32", choice)
 		var f := one.realm.factions[PARTY]
 		assert_eq(f.stands(), choice in ["confront", "strike"], choice)
-		assert_eq(Character.LEFT_COURT in one.characters[DUKE].flags, choice == "arrest", choice)
-		assert_eq((one.characters[DUKE] as Character).is_held(), choice == "arrest", choice)
+		assert_eq(Character.LEFT_COURT in one.people.characters[DUKE].flags, choice == "arrest", choice)
+		assert_eq((one.people.characters[DUKE] as Character).is_held(), choice == "arrest", choice)
 		assert_eq("arc1_crushed" in one.court.event_state.flags, choice == "arrest", choice)
 		if choice == "strike":
 			assert_eq(f.member_ids(), [DUKE] as Array[String])
@@ -513,9 +513,9 @@ func test_the_strongbox_and_the_knife_are_settled() -> void:
 	for case: Array in [[[], 0, "arrest", "confront"], [["c0_ledger_quill"], 20, "arrest_book", "confront"],
 			[["c0_ledger_quill", "c0_attempt"], 19, "arrest_book_dear", "confront_knife"]]:
 		var one := s.copy()
-		one.metrics["treasury"] = 5000.0
+		one.realm.treasury = 5000.0
 		one.court.event_state_to_write().flags.append_array(case[0])
-		one.characters["char_spymaster"].opinion = case[1]
+		Character.edit_of(one, "char_spymaster").opinion = case[1]
 		var offered := __c0_32(one)
 		assert_eq(offered, [case[2], case[3], "strike", "concede"], str(case))
 		if "c0_ledger_quill" in case[0]:
@@ -526,14 +526,14 @@ func test_the_strongbox_and_the_knife_are_settled() -> void:
 ## A duke taken in the night leads no regiment, and is given none.
 func test_who_leaves_the_court_leaves_his_command() -> void:
 	var code := ""
-	for unit: String in s.military_rosters:
-		if s.military_rosters[unit].commander_id == DUKE:
+	for unit: String in s.force.military_rosters:
+		if s.force.military_rosters[unit].commander_id == DUKE:
 			code = unit
 	if code == "":
 		code = MilitaryCommanders.serving(s).values()[0]
-		UnitRoster.edit_of(s, code).appoint(s.absolute_day(), DUKE, s.military_rosters[code].commander_cohort_id, "test")
+		s.force.roster_to_write(code).appoint(s.absolute_day(), DUKE, s.force.military_rosters[code].commander_cohort_id, "test")
 	EventEffects.apply("leave_court:%s:taken" % DUKE, s, data)
-	assert_eq(s.military_rosters[code].commander_id, "")
+	assert_eq(s.force.military_rosters[code].commander_id, "")
 	assert_false(Msg.is_ok(MilitaryCommanders.candidate_error(data, s, DUKE)))
 
 
@@ -546,10 +546,10 @@ func __answer(one: GameState, event_id: String, choice: String) -> void:
 
 func test_the_crown_never_has_less_than_no_capacity() -> void:
 	__conspire()
-	s.council.erase("chancellor")
+	s.people.empty_seat("chancellor")
 	TickEngine.new(data).advance(s)
 	assert_eq(__party().stage, "conspiracy")
-	assert_eq(s.metrics["admin_capacity"], 0.0)
+	assert_eq(s.realm.admin_capacity, 0.0)
 
 
 ## Tomas's party after its petition and its obstruction, in the month before its story may end.
@@ -557,7 +557,7 @@ func __late(members: Array) -> void:
 	FactionSystem.found(data, s, PARTY, "petition", 60, members)
 	__party().heard.merge({"petition": 16, "obstruction": 18})
 	s.court.event_state_to_write().flags.append("petition_refused")
-	s.characters[DUKE].opinion = -40
+	Character.edit_of(s, DUKE).opinion = -40
 	s.tick = 26
 
 
@@ -577,7 +577,7 @@ func test_a_brother_who_was_kept_comes_with_a_candle() -> void:
 	for case: Array in [[0, "", [], "c0_36"], [-1, "", [], ""], [0, "open", [], "c0_36"], [0, "broken", [], ""],
 			[0, "kept", ["c0_attempt"], "c0_36k"], [0, "", ["c0_attempt", "knife_answered"], "c0_36"]]:
 		var one := s.copy()
-		one.characters[DUKE].opinion = __line() + int(case[0])
+		Character.edit_of(one, DUKE).opinion = __line() + int(case[0])
 		if case[1] != "":
 			one.court.promise(RoyalPromise.new(DUKE, "CHARACTER_REWARD", 20, 40))
 			one.court.settle_promise(one.court.promises.size() - 1, case[1])
@@ -597,7 +597,7 @@ func test_a_duke_nobody_stands_with_asks_what_becomes_of_him() -> void:
 			[["petition_refused", "struck_first"], [], "c0_37s"], [["petition_refused"], [CORINA, EDGAR], ""], [[], [], ""]]:
 		var one := s.copy()
 		one.court.event_state_to_write().flags.assign(case[0])
-		one.characters[CORINA].opinion = 60   # nobody is drawn in
+		Character.edit_of(one, CORINA).opinion = 60   # nobody is drawn in
 		for who: String in case[1]:
 			FactionSystem.join(one, PARTY, who, 60, "a friend still")
 		one.tick = 27
@@ -625,12 +625,12 @@ func test_no_scene_of_his_party_speaks_of_somebody_who_is_gone() -> void:
 			[[CORINA], "brothers", [], "c0_36"], [[EDGAR], "brothers", ["c0_attempt"], "c0_36k"], [[CORINA, EDGAR], "brothers", [], "c0_36"]]:
 		var one := s.copy()
 		one.tick = 27
-		one.council["spymaster"] = "char_spymaster"
+		one.people.fill_seat("spymaster", "char_spymaster")
 		one.court.event_state_to_write().flags.assign(case[2])
 		one.court.event_state_to_write().last_action_tick["SPY_MISSION"] = 27
 		FactionSystem.found(data, one, PARTY, "conspiracy" if case[1] == "conspiracy" else "petition", 75, [])
 		one.realm.factions[PARTY].heard.merge({"petition": 16, "obstruction": 18})
-		one.characters[DUKE].opinion = 60 if case[1] == "brothers" else -40
+		Character.edit_of(one, DUKE).opinion = 60 if case[1] == "brothers" else -40
 		for who: String in case[0]:
 			EventEffects.apply("leave_court:%s:gone" % who, one, data)
 		var due := EventEffects.apply("branch:c0_br_%s" % {"conspiracy": "conspiracy", "petition": "alone", "brothers": "brothers"}[case[1]], one, data)
@@ -660,9 +660,9 @@ func test_one_house_is_taken_where_the_other_has_nobody() -> void:
 	__conspire()
 	EventEffects.apply("leave_court:%s:gone" % CORINA, s, data)
 	FactionSystem.leave(data, s, PARTY, CORINA, "gone")
-	s.metrics["treasury"] = 5000.0
+	s.realm.treasury = 5000.0
 	__answer(s, "c0_32g", "strike_harrow")
-	assert_eq(s.metrics["treasury"], 4250.0)
+	assert_eq(s.realm.treasury, 4250.0)
 	assert_eq(__party().member_ids(), [DUKE] as Array[String])
 	assert_has(s.court.event_state.flags, "struck_first")
 	assert_has(s.court.event_state.flags, "struck_harrow_only")
@@ -685,7 +685,7 @@ func test_a_party_that_was_bought_off_is_spent() -> void:
 ## taken (StoryPeople).
 func test_an_ending_comes_before_the_chapter_is_over() -> void:
 	__late([])
-	s.characters[CORINA].opinion = 60   # nobody is drawn in
+	Character.edit_of(s, CORINA).opinion = 60   # nobody is drawn in
 	for month: int in [35, 36]:
 		var one := s.copy()
 		one.tick = month
@@ -701,7 +701,7 @@ func test_an_ending_comes_before_the_chapter_is_over() -> void:
 ## while the council has yet to answer what it brought before.
 func test_an_ending_waits_for_a_secret_and_for_the_council() -> void:
 	__conspire()
-	s.characters[DUKE].opinion = 100
+	Character.edit_of(s, DUKE).opinion = 100
 	s.tick = 27
 	FactionCourse.settle_month(data, s)
 	assert_eq(__due(s), [], "the king has not heard of the conspiracy")
@@ -725,14 +725,14 @@ func test_how_the_story_of_the_duke_ends() -> void:
 			["c0_37s", "stay", "arc1_marginalized", false], ["c0_37s", "work", "arc1_marginalized", false]]:
 		var one := s.copy()
 		one.tick = 27
-		one.metrics["treasury"] = 5000.0
+		one.realm.treasury = 5000.0
 		__answer(one, case[0], case[1])
 		var flags: Array = one.court.event_state.flags
 		for outcome: String in ["arc1_reconciled", "arc1_marginalized", "arc1_crushed"]:
 			assert_eq(outcome in flags, outcome == case[2], "%s: %s" % [case, outcome])
 		assert_eq(one.realm.factions[PARTY].stands(), case[2] == "", str(case))
 		assert_eq("knife_answered" in flags, case[0] == "c0_36k", str(case))
-		assert_eq(Character.LEFT_COURT in one.characters[DUKE].flags, case[3], str(case))
+		assert_eq(Character.LEFT_COURT in one.people.characters[DUKE].flags, case[3], str(case))
 
 
 ## Each answer closes the Duke's story as the scene told it, in the last month a beat may
@@ -749,7 +749,7 @@ func test_the_story_ends_as_the_king_answered() -> void:
 				["c0_37s", "stay", "marginalized"], ["c0_37", "work", "marginalized"]]:
 			var one := s.copy()
 			one.tick = beat.to_tick
-			one.metrics["treasury"] = 5000.0
+			one.realm.treasury = 5000.0
 			ChapterArcs.settle_month(data, one)
 			assert_eq(ChapterArcs.outcome_of(one, PARTY), "", "open before the answer")
 			__answer(one, case[0], case[1])
@@ -763,12 +763,12 @@ func test_the_story_ends_as_the_king_answered() -> void:
 ## save remembers it.
 func test_a_brother_sent_away_does_not_come_again() -> void:
 	__late([CORINA])
-	s.characters[DUKE].opinion = 100
+	Character.edit_of(s, DUKE).opinion = 100
 	__month()
 	assert_eq(__due(s), ["c0_36"])
 	__answer(s, "c0_36", "refuse")
 	assert_eq(__party().members[DUKE].commitment, 73, "what he had left, and 15")
-	s.characters[DUKE].opinion = 100
+	Character.edit_of(s, DUKE).opinion = 100
 	s = SuiteData.reloaded(s)
 	__month()
 	assert_eq(__due(s), [])

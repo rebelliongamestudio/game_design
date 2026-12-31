@@ -5,11 +5,11 @@ extends StateRecord
 
 const PENDING := "pending"
 const RECEIVED := "received"
-const BOUNDED := "bounded"   ## a pursuit that went as far as it may
-const COMPLETED := "completed"
-const SEARCH_FAILED := "search_failed"
-const REPLACED := "replaced"
-const CANCELLED := "cancelled"
+const _BOUNDED := "bounded"   ## a pursuit that went as far as it may
+const _COMPLETED := "completed"
+const _SEARCH_FAILED := "search_failed"
+const _REPLACED := "replaced"
+const _CANCELLED := "cancelled"
 const SUPERSEDED := "superseded"
 const INVALID := "invalid"
 
@@ -211,10 +211,10 @@ func turn(p_status: String, why: Variant, day: int) -> void:
 	history.append(step)
 
 
-func is_flank() -> bool:
+func _is_flank() -> bool:
 	return request.task == "flank"
 
 
 ## It struck the flank it went for.
-func has_struck() -> bool:
+func _has_struck() -> bool:
 	return flank != null and flank.phase == "contact"

@@ -32,7 +32,7 @@ func __order(code: String) -> Button:
 
 ## A town of the crown's that has no wall and could have one, with the gold for it.
 func __open_town() -> String:
-	session.fixture(func(s: GameState) -> void: s.metrics["treasury"] = 20000.0)
+	session.fixture(func(s: GameState) -> void: s.realm.treasury = 20000.0)
 	return TownStores.realm_towns(session.kernel.data, __state()).filter(func(town: String) -> bool:
 		return TownWalls.works_of(session.kernel.data, __state(), town) == "town")[0]
 
@@ -42,12 +42,12 @@ func test_a_wall_paid_for_is_on_the_card_at_once() -> void:
 	panel.show_target(MapTarget.burg(town))
 	var wall := __order("TOWN_WALL")
 	assert_not_null(wall)
-	var gold := float(__state().metrics["treasury"])
+	var gold := __state().realm.treasury
 	wall.pressed.emit()
 	await wait_process_frames(2)
 	__order("TOWN_WALL").pressed.emit()
 	await wait_process_frames(2)
-	assert_lt(float(__state().metrics["treasury"]), gold)
+	assert_lt(__state().realm.treasury, gold)
 	assert_null(__order("TOWN_WALL"), "it is not offered a second time")
 	assert_string_contains(__value("wall"), "90")
 	session.run(&"advance_day")
@@ -58,7 +58,7 @@ func test_a_wall_paid_for_is_on_the_card_at_once() -> void:
 func test_a_card_that_says_nothing_new_is_not_drawn_again() -> void:
 	panel.show_target(MapTarget.landmark(int(session.kernel.data.cells.keys()[0])))
 	var line := panel.rows().get_child(0)
-	session.fixture(func(s: GameState) -> void: s.metrics["prestige"] = 1.0)
+	session.fixture(func(s: GameState) -> void: s.realm.set_figure("tax_income", 1.0))
 	await wait_process_frames(2)
 	assert_eq(panel.rows().get_child(0), line)
 
@@ -104,7 +104,7 @@ func test_the_place_in_the_card_and_the_building_chosen_stay() -> void:
 	var scroll: ScrollContainer = panel.find_child("CardScroll", true, false)
 	scroll.scroll_vertical = 60
 	var first := panel.actions_box().get_child(0)
-	session.fixture(func(s: GameState) -> void: s.characters.values()[0].flags.append("elsewhere"))
+	session.fixture(func(s: GameState) -> void: Character.edit_of(s, s.people.characters.keys()[0]).flags.append("elsewhere"))
 	await wait_process_frames(4)
 	assert_ne(panel.actions_box().get_child(0), first, "drawn again")
 	assert_eq(scroll.scroll_vertical, 60)
@@ -116,13 +116,13 @@ func test_a_refusal_outlives_a_day() -> void:
 	panel.show_target(MapTarget.burg(town))
 	var wall := __order("TOWN_WALL")
 	__mouse(true)   # the card stands, so its button is still there when the gold is gone
-	session.fixture(func(s: GameState) -> void: s.metrics["treasury"] = 0.0)
+	session.fixture(func(s: GameState) -> void: s.realm.treasury = 0.0)
 	wall.pressed.emit()
 	__mouse(false)
 	await wait_process_frames(3)
 	var said := panel.hint_label().text
 	assert_ne(said, "")
-	session.fixture(func(s: GameState) -> void: s.metrics["treasury"] = 1.0)
+	session.fixture(func(s: GameState) -> void: s.realm.treasury = 1.0)
 	session.run(&"advance_day")
 	await wait_process_frames(3)
 	assert_eq(panel.hint_label().text, said)
@@ -133,7 +133,7 @@ func test_a_refusal_outlives_a_day() -> void:
 
 ## The realm's page with 20,000 gold in the treasury, and what the news bar was told since.
 func __realms_page() -> Array:
-	session.fixture(func(s: GameState) -> void: s.metrics["treasury"] = 20000.0)
+	session.fixture(func(s: GameState) -> void: s.realm.treasury = 20000.0)
 	panel.show_realm(session.kernel.data.resolve_realm("player_realm"))
 	var news: Array = []
 	session.news_published.connect(func(said: Dictionary) -> void: news.append(Words.text(NameAnswers.of(session.kernel.data, __state()), said)))
@@ -144,15 +144,15 @@ func test_much_gold_goes_by_a_second_press_with_its_price_said() -> void:
 	var news := __realms_page()
 	__order("ROYAL_RELIEF").pressed.emit()
 	await wait_process_frames(2)
-	assert_eq(float(__state().metrics["treasury"]), 20000.0, "nothing is paid yet")
+	assert_eq(__state().realm.treasury, 20000.0, "nothing is paid yet")
 	assert_string_starts_with(__order("ROYAL_RELIEF").text, "Press again: ")
 	assert_eq((panel.actions_box().get_node("PriceNote") as Label).text, "It takes 3,000 gold from the treasury and leaves 17,000.")
-	session.fixture(func(s: GameState) -> void: s.characters.values()[0].flags.append("elsewhere"))
+	session.fixture(func(s: GameState) -> void: Character.edit_of(s, s.people.characters.keys()[0]).flags.append("elsewhere"))
 	await wait_process_frames(2)
 	assert_string_starts_with(__order("ROYAL_RELIEF").text, "Press again: ", "a day does not make him start again")
 	__order("ROYAL_RELIEF").pressed.emit()
 	await wait_process_frames(2)
-	assert_eq(float(__state().metrics["treasury"]), 17000.0)
+	assert_eq(__state().realm.treasury, 17000.0)
 	assert_true(__order("ROYAL_RELIEF").disabled)
 	assert_null(panel.actions_box().get_node_or_null("PriceNote"))
 	assert_eq(news, ["The almoners go out with the treasury's gold, and in the villages they say your name."])
@@ -160,7 +160,7 @@ func test_much_gold_goes_by_a_second_press_with_its_price_said() -> void:
 
 ## A manor whose work is settled is not turned by one click: what is lost is said first.
 func test_settled_work_is_thrown_away_only_by_a_second_press() -> void:
-	session.fixture(func(s: GameState) -> void: s.metrics["lord_gold"] = 900.0)   # less than what asks by itself
+	session.fixture(func(s: GameState) -> void: s.realm.lord_gold = 900.0)   # less than what asks by itself
 	var cell := ManorBuildings.first_site(session.kernel.data, __state(), "mill")
 	var working := ManorFocus.focus_of(session.kernel.data, __state(), cell)
 	panel.show_manor(cell)
@@ -169,7 +169,7 @@ func test_settled_work_is_thrown_away_only_by_a_second_press() -> void:
 	__order("MANOR_FOCUS_stone").pressed.emit()
 	await wait_process_frames(2)
 	assert_eq(ManorFocus.focus_of(session.kernel.data, __state(), cell), working, "nothing is turned yet")
-	assert_eq(float(__state().metrics["lord_gold"]), 900.0)
+	assert_eq(__state().realm.lord_gold, 900.0)
 	assert_string_starts_with(__order("MANOR_FOCUS_stone").text, "Press again: ")
 	assert_string_starts_with((panel.actions_box().get_node("PriceNote") as Label).text, "This throws away the settled work")
 	__order("MANOR_FOCUS_stone").pressed.emit()
@@ -188,7 +188,7 @@ func test_the_buildings_stand_at_the_head_of_a_manors_card() -> void:
 
 
 func test_another_order_or_another_card_forgets_the_first_press() -> void:
-	session.fixture(func(s: GameState) -> void: s.metrics["lord_gold"] = 8000.0)
+	session.fixture(func(s: GameState) -> void: s.realm.lord_gold = 8000.0)
 	__realms_page()
 	__order("ROYAL_RELIEF").pressed.emit()
 	await wait_process_frames(2)
@@ -202,10 +202,10 @@ func test_another_order_or_another_card_forgets_the_first_press() -> void:
 
 func test_an_order_that_takes_little_goes_at_once() -> void:
 	panel.show_province(MapManors.home_province(session.kernel.data, __state()))
-	var goods := float(__state().metrics["lord_civil"])
+	var goods := __state().realm.lord_civil
 	__order("MANOR_BUILD_granary").pressed.emit()
 	await wait_process_frames(2)
-	assert_eq(float(__state().metrics["lord_civil"]), goods - 100.0)
+	assert_eq(__state().realm.lord_civil, goods - 100.0)
 
 
 func __mouse(down: bool) -> void:
@@ -244,8 +244,8 @@ func test_another_card_opens_at_its_head() -> void:
 func test_a_card_leads_to_his_own_gold_when_it_would_pay() -> void:
 	var town := __open_town()
 	session.fixture(func(s: GameState) -> void:
-		s.metrics["treasury"] = -51.0
-		s.metrics["lord_gold"] = 12145.0)
+		s.realm.treasury = -51.0
+		s.realm.lord_gold = 12145.0)
 	var asked: Array[int] = [0]
 	session.own_page_requested.connect(func() -> void: asked[0] += 1)
 	panel.show_target(MapTarget.burg(town))
@@ -253,11 +253,11 @@ func test_a_card_leads_to_his_own_gold_when_it_would_pay() -> void:
 	assert_string_contains(__order("TOWN_WALL").tooltip_text, "Your own purse holds 12,145 gold")
 	__order("GiveOwnGold").pressed.emit()
 	assert_eq(asked[0], 1)
-	session.fixture(func(s: GameState) -> void: s.metrics["lord_gold"] = 10.0)
+	session.fixture(func(s: GameState) -> void: s.realm.lord_gold = 10.0)
 	panel.show_target(MapTarget.burg(town))
 	assert_null(__order("GiveOwnGold"), "ten gold would not do")
 	assert_false(__order("TOWN_WALL").tooltip_text.contains("Your own purse"))
-	session.fixture(func(s: GameState) -> void: s.metrics["lord_gold"] = 12145.0)
+	session.fixture(func(s: GameState) -> void: s.realm.lord_gold = 12145.0)
 	panel.show_realm(session.kernel.data.resolve_realm("player_realm"))
 	assert_not_null(__order("TREASURY_GIFT"))
 	assert_null(__order("GiveOwnGold"), "the page itself needs no way to it")

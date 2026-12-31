@@ -21,7 +21,7 @@ func test_each_realm_seeds_the_middle_of_its_stance() -> void:
 	assert_eq(ForeignCourts.band(s, "corwyn"), "Neutral")
 	assert_eq(ForeignCourts.standing(s, "irongate"), -25)
 	assert_eq(ForeignCourts.band(s, "irongate"), "Suspicion")
-	assert_false(s.realms.has("kelvarn"), "the player's own realm keeps no record")
+	assert_false(s.realm.realms.has("kelvarn"), "the player's own realm keeps no record")
 
 ## What the prologue needs of the pack's opening stances (PROLOGUE_ACTS.md §7.4).
 func test_the_north_is_no_ones_vassal_and_the_raider_opens_in_a_band_it_can_fall_from() -> void:
@@ -58,7 +58,7 @@ func test_stance_of_reads_the_band() -> void:
 
 func test_every_move_is_logged_with_its_reason() -> void:
 	ForeignCourts.move(data, s, "corwyn", 4, why)
-	var last := s.realms["corwyn"].log[-1]
+	var last := s.realm.realms["corwyn"].log[-1]
 	assert_eq(last.delta, 4.0)
 	assert_eq(last.reason, why)
 
@@ -74,7 +74,7 @@ func test_a_reign_without_a_realm_gets_it() -> void:
 	var d := s.to_dict()
 	d.erase("realms")
 	var old := SuiteData.load_save(data, d)
-	assert_eq(old.realms, {})
+	assert_eq(old.realm.realms, {})
 	ForeignCourts.ensure(data, old)
 	assert_eq(ForeignCourts.standing(old, "corwyn"), 10)
 
@@ -109,7 +109,7 @@ func test_closing_a_route_costs_ten() -> void:
 
 func test_a_kingdom_without_a_record_does_not_move() -> void:
 	assert_eq(ForeignCourts.move(data, s, "kelvarn", 5, why), 0)
-	assert_false(s.realms.has("kelvarn"))
+	assert_false(s.realm.realms.has("kelvarn"))
 
 func _foe_in(province: String) -> void:
 	var prov := data.provinces[province]
@@ -124,12 +124,12 @@ func _foe_in(province: String) -> void:
 func test_a_host_across_the_border_drops_standing_to_minus_100_and_locks_it() -> void:
 	_foe_in(String(MapManors.controlled_provinces(data, s)[0]))
 	var kingdom := ArmySystem.realm_of(data, String(s.foes.keys()[0]), s)
-	ForeignCourts.step_day(data, s)
+	ForeignCourts.step_day(data, s, SiegeGround.besieged_by_the_crown(data, s))
 	assert_eq(ForeignCourts.standing(s, kingdom), -100)
 	assert_eq(ForeignCourts.band(s, kingdom), "Enemy")
-	var logged := s.realms[kingdom].log.size()
+	var logged := s.realm.realms[kingdom].log.size()
 	assert_eq(ForeignCourts.move(data, s, kingdom, 20, why), 0)
-	assert_eq(s.realms[kingdom].log.size(), logged, "a move that applies nothing logs nothing")
+	assert_eq(s.realm.realms[kingdom].log.size(), logged, "a move that applies nothing logs nothing")
 	s.foes.clear()
 	ForeignRealm.edit_of(s, kingdom).host_day = s.absolute_day() - int(data.bal("standing_lock_days"))
 	assert_eq(ForeignCourts.move(data, s, kingdom, 20, why), 20)

@@ -213,7 +213,7 @@ func __learn_of_a_town(nth: int) -> bool:
 		return false
 	var at := MapCoords.metres_to_pack(__repo, MapManors.town_point_m(__repo, __town))
 	for waited in SPY_DAYS:
-		if ArmyTasks.known_town(__repo, __state(), __town):
+		if ArmyTasks._known_town(__repo, __state(), __town):
 			__out["learnt"] = waited
 			return true
 		if not __state().post.couriers.any(func(rider: Courier) -> bool: return rider.kind == CourierKind.SPY):
@@ -240,7 +240,7 @@ func __march_and_sit(plan: String, cut: int) -> void:
 	__codes = __strongest(int(__arg("--army", "6")), plan == "guns")
 	__out["men"] = __living()
 	__out["regiments"] = __codes.size()
-	__out["guns"] = __codes.reduce(func(sum: int, code: String) -> int: return sum + SiegeTactics.fit_guns(__repo, __state(), code), 0)
+	__out["guns"] = __codes.reduce(func(sum: int, code: String) -> int: return sum + SiegeTactics._fit_guns(__repo, __state(), code), 0)
 	if __codes.is_empty() or not __order(ArmySieges.order_for(__repo, __state(), __codes, __town)):
 		__out["end"] = "no army"
 		return
@@ -271,7 +271,7 @@ func __strongest(most: int, guns: bool) -> Array:
 	var free := state.regiments.keys().filter(func(code: String) -> bool:
 		return HouseMen.is_kings(__repo, state, code) and Regiment.militia_town_of(state, code) == "" \
 			and not Units.is_naval(__repo, code, state) and Units.can_fight(__repo, state, code) and Battle.of(state, code) == null)
-	var ranked := free.map(func(code: String) -> Array: return [-SiegeTactics.fit_guns(__repo, state, code) if guns else 0, -ArmyPower.power(__repo, state, code, "attack"), code])
+	var ranked := free.map(func(code: String) -> Array: return [-SiegeTactics._fit_guns(__repo, state, code) if guns else 0, -ArmyPower.power(__repo, state, code, "attack"), code])
 	ranked.sort()
 	return ranked.slice(0, most).map(func(row: Array) -> String: return row[2])
 
@@ -280,11 +280,11 @@ func __strongest(most: int, guns: bool) -> Array:
 ## it stopped or the siege is over.
 func __goes_on() -> bool:
 	__feed()
-	var fought := __state().battle_records.size()
+	var fought := __state().battle.battle_records.size()
 	__out["error"] = __day()
 	if __out["error"] != "":
 		return false
-	return __look(__state().battle_records.slice(fought))
+	return __look(__state().battle.battle_records.slice(fought))
 
 
 ## The orders for the army's supply: what the marshal would offer each regiment that is low, or only what
@@ -356,7 +356,7 @@ func __offer_terms() -> void:
 ## The storm ordered, when it can be and the commander's odds are good enough; none on its way already.
 func __storm() -> void:
 	var state := __state()
-	if not Msg.is_ok(SiegeOrders.assault_refusal(__repo, state, __town)):
+	if not Msg.is_ok(SiegeOrders._assault_refusal(__repo, state, __town)):
 		return
 	var odds := SiegeStorm.known_odds(__repo, state, Siege.of_town(state, __town))
 	__out["odds"] = maxi(int(__out["odds"]), odds)
@@ -469,7 +469,7 @@ func __count_food() -> void:
 			if why == "road cut":
 				var cut := __cut_story(code)
 				__out["cut_days"][cut] = int(__out["cut_days"].get(cut, 0)) + 1
-	if int(__out["guns_at"]) == NEVER and besiegers.any(func(code: String) -> bool: return SiegeTactics.fit_guns(__repo, state, code) > 0):
+	if int(__out["guns_at"]) == NEVER and besiegers.any(func(code: String) -> bool: return SiegeTactics._fit_guns(__repo, state, code) > 0):
 		__out["guns_at"] = int(__out["days"])
 	__out["unfed_regiment_days"] += unfed
 	__out["unfed"] += 1 if unfed > 0 else 0

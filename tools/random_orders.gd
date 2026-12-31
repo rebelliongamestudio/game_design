@@ -47,7 +47,7 @@ func order(state: GameState, actions: ActionSystem) -> ActionRequest:
 	var code: String = of(OFTEN) if chance(OFTEN_SHARE) else of(repo.actions.keys())
 	var out: ActionRequest = null
 	for i in THROWS:
-		var target: String = of(state.characters.keys()) if repo.actions[code].on_character else ""
+		var target: String = of(state.people.characters.keys()) if repo.actions[code].on_character else ""
 		out = ActionRequest.make(code, params_of(code, state), target)
 		if chance(0.1) or Msg.is_ok(actions.validate(out, state)):  # some that are refused, too
 			break
@@ -89,11 +89,11 @@ func params_of(code: String, state: GameState) -> Dictionary:
 			return task
 		"ARMY_TASK_CANCEL": return {"request_id": id, "task_id": of(state.army.army_tasks.map(func(task: ArmyTask) -> String: return task.id))}
 		"SIEGE_PLAN", "SIEGE_ASSAULT":
-			var sieges := state.sieges.values().map(func(rec: Siege) -> String: return rec.town)
+			var sieges := state.siege.sieges.values().map(func(rec: Siege) -> String: return rec.town)
 			return {"town": of(sieges + repo.burgs.keys() if sieges.is_empty() else sieges),
 				"alloc": {of(AiDoctrine.SIEGE_TACTICS): rng.randi_range(0, 2000), "blockade": rng.randi_range(0, 2000)}}
 		"SIEGE_TERMS":
-			var besieged := state.sieges.values().map(func(rec: Siege) -> String: return rec.town)
+			var besieged := state.siege.sieges.values().map(func(rec: Siege) -> String: return rec.town)
 			return {"town": of(besieged + repo.burgs.keys() if besieged.is_empty() else besieged), "garrison": of(SiegeOffer.GARRISON),
 				"spared": chance(0.5), "respite": of([0, int(repo.bal("siege_terms_respite_days"))]), "gold": rng.randi_range(0, 60)}
 		"ARMY_RECRUIT": return __recruits(state, id, unit)
@@ -128,14 +128,14 @@ func params_of(code: String, state: GameState) -> Dictionary:
 			var law: String = of(repo.laws.keys())
 			var rule := repo.laws[law]
 			return {"law": law, "value": str(rng.randi_range(rule.lowest, rule.highest) if rule.is_range() else of(rule.options))}
-		"GOVERNOR_SET", "LEDGER_AUDIT": return {"flow": of(repo.ledger_governance.keys()), "character": of(state.council.values())}
+		"GOVERNOR_SET", "LEDGER_AUDIT": return {"flow": of(repo.ledger_governance.keys()), "character": of(state.people.council.values())}
 		"TRADE_ROUTE_SET": return {"kingdom": of(repo.kingdoms.keys()), "open": rng.randi() % 2}
 		"REALM_GIFT": return {"kingdom": of(repo.kingdoms.keys()), "gold": rng.randi_range(10, 500)}
 		"TRIBUTE_SET": return {"kingdom": of(repo.kingdoms.keys()), "gold": rng.randi_range(0, 200), "months": rng.randi_range(1, 12)}
 		"LOAN_BORROW":
-			return {"lender": of(["guild", "church", "char_guildmaster_tessa"] + state.houses.keys()), "gold": rng.randi_range(1, 200),
+			return {"lender": of(["guild", "church", "char_guildmaster_tessa"] + state.realm.houses.keys()), "gold": rng.randi_range(1, 200),
 				"security": {"manor": cell} if chance(0.7) else {"tariff": of(repo.burgs.keys())}}
-		"LOAN_REPAY": return {"loan": of(state.loans.map(func(l: CrownLoan) -> int: return l.id), 0)}
+		"LOAN_REPAY": return {"loan": of(state.realm.loans.map(func(l: CrownLoan) -> int: return l.id), 0)}
 		"AID_ASK": return {"occasion": of(["knight", "ransom", "marriage", "other"])}
 		"GOODS_BUY": return {"pool": of(["strategic", "civil"]), "gold": rng.randi_range(10, 400)}
 		"GOODS_SELL": return {"pool": of(["strategic", "civil"]), "gold": rng.randi_range(10, 400), "from": of(["crown", "lord"])}
@@ -145,9 +145,9 @@ func params_of(code: String, state: GameState) -> Dictionary:
 		Learnings.ORDER: return {"learning": of(repo.learnings.keys())}
 		"TREASURY_GIFT": return {"gold": rng.randi_range(10, 1000)}
 		"GOODS_GIVE": return {"gold": rng.randi_range(10, 1000), "to": of(["people", "town"]), "town": of(towns)}
-		"DUES_PRESS", "DUES_FORGIVE", "HOUSE_SUMMON", "HOUSE_SEND_HOME": return {"house": of(state.houses.keys())}
+		"DUES_PRESS", "DUES_FORGIVE", "HOUSE_SUMMON", "HOUSE_SEND_HOME": return {"house": of(state.realm.houses.keys())}
 		"HOUSE_COUNTER":
-			return {"house": of(state.houses.keys()), "offer": of(["gold", "manor", "forgive"]), "gold": rng.randi_range(10, 500), "manor": cell}
+			return {"house": of(state.realm.houses.keys()), "offer": of(["gold", "manor", "forgive"]), "gold": rng.randi_range(10, 500), "manor": cell}
 		"COUNCIL_DEBATE_RULE":
 			if state.court.debate == null:
 				return {}
@@ -185,8 +185,8 @@ func params_of(code: String, state: GameState) -> Dictionary:
 
 ## A crown unit, half the time one in a battle.
 func __unit(state: GameState) -> String:
-	if chance(0.5) and not state.battles.is_empty():
-		var battle: Battle = of(state.battles)
+	if chance(0.5) and not state.battle.battles.is_empty():
+		var battle: Battle = of(state.battle.battles)
 		var fighting: Array = (battle.att.units + battle.def.units).filter(func(c: String) -> bool: return ArmySystem.realm_of(repo, c, state) == realm)
 		if not fighting.is_empty():
 			return of(fighting)
@@ -194,7 +194,7 @@ func __unit(state: GameState) -> String:
 
 
 func __battle_of(state: GameState, unit: String) -> int:
-	for battle: Battle in state.battles:
+	for battle: Battle in state.battle.battles:
 		if unit in battle.att.units or unit in battle.def.units:
 			return battle.id
 	return -1
@@ -217,7 +217,7 @@ func __off(most: int) -> Vector2i:
 func __recruits(state: GameState, id: String, unit: String) -> Dictionary:
 	var town: String = of(towns)
 	var free: Array = repo.commissions.keys().filter(func(c: String) -> bool:
-		return Msg.is_ok(MilitaryCommanders.candidate_error(repo, state, c)) and state.characters.has(c) and state.characters[c].kingdom == realm)
+		return Msg.is_ok(MilitaryCommanders.candidate_error(repo, state, c)) and state.people.characters.has(c) and state.people.characters[c].kingdom == realm)
 	if town == "" or free.is_empty():
 		return {}
 	var who: String = of(free)

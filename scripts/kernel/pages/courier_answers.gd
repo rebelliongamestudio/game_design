@@ -32,12 +32,12 @@ func riding_march(code: String) -> CourierOrder.March:
 
 ## The couriers on the road at the last step, the kernel's own: read them, never write them.
 func riding() -> Array[Courier]:
-	return _once(&"riding", func() -> Array[Courier]: return _state().post.couriers.duplicate() if _state() != null else ([] as Array[Courier]))
+	return _once(&"riding", func() -> Array[Courier]: return CourierSystem.riders(_state()) if _state() != null else ([] as Array[Courier]))
 
 
 ## How many couriers have set out in this reign.
 func sent() -> int:
-	return _state().post.next_courier_id
+	return CourierSystem.last_number(_state())
 
 
 ## Where the next day on the road takes `courier`.
@@ -55,15 +55,15 @@ func decree_key() -> int:
 		var state := _state()
 		if state == null:
 			return 0
-		var riders := state.post.couriers.map(func(c: Courier) -> Array: return [c.id, c.at()])
+		var riders := CourierSystem.riders(state).map(func(c: Courier) -> Array: return [c.id, c.at()])
 		var asides: Array = []
 		var held_back := FactionSystem.obstructing(_repo, state)
 		for family in held_back:
 			asides.append([family, held_back[family].lays_decrees_aside])
-		return hash([state.get_instance_id(), state.absolute_day(), _table_key(state.law_decree),
-			LawsHeld.key_of(state), state.law_cooldown.hash(), riders, state.land.tree_revision, state.land.houses_revision, Occupation.key_of(state), _table_key(state.army_roster),
+		return hash([state.get_instance_id(), state.absolute_day(), _table_key(state.country.law_decree),
+			LawsHeld.key_of(state), state.country.law_cooldown.hash(), riders, state.land.tree_revision, state.land.houses_revision, Occupation.key_of(state), _table_key(state.force.army_roster),
 			_table_key(state.regiments),
-			asides, state.metrics.hash()]))
+			asides, state.realm.figures().hash()]))
 
 
 ## How far the standing decree of `law` has got.

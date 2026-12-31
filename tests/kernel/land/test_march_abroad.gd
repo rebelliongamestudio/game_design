@@ -17,7 +17,7 @@ var theirs: String
 func before_each() -> void:
 	data = SuiteData.repo()
 	state = SuiteData.campaign(data, 42)
-	state.metrics["treasury"] = 10000.0
+	state.realm.treasury = 10000.0
 	actions = ActionSystem.new(data)
 	ours = data.resolve_realm("player_realm")
 	theirs = data.resolve_realm("raider_realm")
@@ -50,14 +50,14 @@ func test_a_march_inside_the_realm_moves_nobody() -> void:
 
 func test_the_marches_of_a_month_over_the_border_are_one_decision() -> void:
 	var columns := _columns()
-	var chaplain: int = state.characters[CHAPLAIN].opinion
-	var marshal: int = state.characters[MARSHAL].opinion
+	var chaplain: int = state.people.characters[CHAPLAIN].opinion
+	var marshal: int = state.people.characters[MARSHAL].opinion
 	assert_gt(_march(columns[0], _capital(theirs)).size(), 0)
-	var once: int = state.characters[CHAPLAIN].opinion
+	var once: int = state.people.characters[CHAPLAIN].opinion
 	assert_lt(once, chaplain, "a pious man has no love for a war")
-	assert_gt(state.characters[MARSHAL].opinion, marshal)
+	assert_gt(state.people.characters[MARSHAL].opinion, marshal)
 	assert_eq(_march(columns[1], _capital(theirs)), [], "the second regiment is the same decision")
-	assert_eq(state.characters[CHAPLAIN].opinion, once)
+	assert_eq(state.people.characters[CHAPLAIN].opinion, once)
 
 
 func test_the_next_month_is_a_new_decision() -> void:

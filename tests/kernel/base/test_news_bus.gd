@@ -234,7 +234,7 @@ func test_a_commit_brings_what_the_woken_wrote() -> void:
 		state.world.erase("somewhere")
 		var tx := StateTx.begin(state)
 		assert_eq(tx.changed_fields(), [] as Array[String])
-		tx.work.metrics["treasury"] = 1.0
+		tx.work.family_name = "Nobody"
 		var inner := StateTx.begin(tx.work)
 		if posted:
 			NewsBus.post(repo, inner.work, TownLost.of("ashford", "corwyn"))
@@ -242,8 +242,8 @@ func test_a_commit_brings_what_the_woken_wrote() -> void:
 			inner.work.world["somewhere"] = "corwyn"
 		assert_true("world" in inner.changed_fields())
 		inner.commit([], [] if posted else ["world"])
-		tx.commit(["metrics"])
-		assert_eq(state.metrics["treasury"], 1.0)
+		tx.commit(["family_name"])
+		assert_eq(state.family_name, "Nobody")
 		assert_eq(state.world.has("somewhere"), posted)
 		assert_eq(NewsBus.collect(state, "letters").size(), int(posted))
 	var heard: Array[String] = []
@@ -251,15 +251,16 @@ func test_a_commit_brings_what_the_woken_wrote() -> void:
 	StateRecord.on_shared_write = func(what: String) -> void: heard.append(what)
 	var both := StateTx.begin(state)
 	NewsBus.post(repo, both.work, TownLost.of("ashford", "corwyn"))
-	both.commit([], ["characters"])
+	both.commit([], ["world"])
 	StateRecord.on_shared_write = suite
 	assert_eq(heard.size(), 1, "who carries a field by hand and has news posted must say who brings it")
 	var tx := StateTx.begin(state)
-	(tx.work.characters.values()[0] as Character).opinion += 1
+	Character.edit_of(tx.work, tx.work.people.characters.keys()[0]).opinion += 1
 	tx.work.day += 1
-	var found := tx.changed_fields()
-	found.sort()
-	assert_eq(found, ["characters", "day"] as Array[String], "people are looked into")
+	assert_eq(tx.changed_fields(), ["day"] as Array[String], "people are records: none of the fields looked into")
+	var id := String(tx.work.people.characters.keys()[0])
+	tx.commit(["day"])
+	assert_same(state.people.characters[id], tx.work.people.characters[id], "and the commit brings the one written")
 
 
 ## An inbox is empty once it is read, so a subject of the game's says when it was given news it has no use for.
@@ -267,8 +268,8 @@ func test_the_games_subjects_report_a_kind_they_were_never_taught() -> void:
 	NewsBus.use(NewsTable.new([EnemyListener, CouncilListener, LettersListener, OutsideListener], {LineCut: {EnemyListener: NewsTable.ON_TURN,
 		CouncilListener: NewsTable.ON_TURN, LettersListener: NewsTable.ON_TURN, OutsideListener: NewsTable.ON_TURN}}))
 	_post(LineCut.new())
-	EnemyListener.units_left(state)
-	CouncilListener.of_battles(state)
+	EnemyListener._units_left(state)
+	CouncilListener._of_battles(state)
 	LettersListener.of_the_day(state)
 	OutsideListener.of_the_day(state)
 	assert_eq(faults, ["enemy", "council", "letters", "outside"].map(func(who: String) -> String:

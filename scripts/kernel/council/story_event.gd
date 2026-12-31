@@ -17,7 +17,7 @@ var awaits := ""           ## TriggerDsl; a beat laid by its day opens as soon a
 
 ## Whether it is a beat of the main story, which opens by itself and holds the clock until it is
 ## answered; an ambient event waits with the councillor who brings it.
-func is_story() -> bool:
+func _is_story() -> bool:
 	return category == "chapter"
 
 
@@ -38,7 +38,7 @@ static func of(line: CsvLine) -> StoryEvent:
 	return out
 
 
-## Whether `event_id` is a beat of the main story (is_story).
+## Whether `event_id` is a beat of the main story (_is_story).
 static func is_beat(repo: DataRepository, event_id: String) -> bool:
 	var event: StoryEvent = repo.events_by_id.get(event_id)
-	return event != null and event.is_story()
+	return event != null and event._is_story()

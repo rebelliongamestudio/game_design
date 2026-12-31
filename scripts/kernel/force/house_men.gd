@@ -74,17 +74,7 @@ static func step_day(repo: DataRepository, state: GameState) -> void:
 		for province: String in foes:
 			if not held.has(province):
 				stood[__house_left(repo, state, province)] = true
-	for family: String in state.houses:
-		if not stood.has(family):
-			if HouseBook.of(state, family).enemy_days != 0:
-				HouseBook.edit_of(state, family).enemy_days = 0
-			continue
-		var book := HouseBook.edit_of(state, family)
-		book.enemy_days += 1
-		if book.enemy_days >= int(repo.bal("house_undefended_days")):
-			book.enemy_days = 0
-			HouseContract.remember(repo, state, family, int(repo.bal("house_memory_undefended")),
-				Msg.make("house.reason.undefended"))
+	HouseContract.count_undefended(repo, state, stood)
 
 
 ## The provinces of the player's realm that hold a foe column with men under
@@ -106,7 +96,7 @@ static func __guarded_provinces(repo: DataRepository, state: GameState) -> Dicti
 	var out: Dictionary = {}
 	var at := Units.provinces_now(repo, state)
 	for code: String in at:
-		if ArmySystem.living_count(repo, state, code) > 0 and Regiment.militia_town_of(state, code) == "" \
+		if ArmySystem.living_count(repo, state, code) > 0 and not ServiceTerms.of(repo, state, code).stays_in_its_town() \
 				and not (state.regiments.has(code) and (state.regiments[code] as Regiment).tie.captured):
 			out[at[code]] = true
 	return out

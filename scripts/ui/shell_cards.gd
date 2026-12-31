@@ -24,7 +24,7 @@ func show_due() -> void:
 		return
 	if __card == null:
 		__make()
-	__card.open(kernel.names, due, FileAccess.file_exists(host.session.save_path))
+	__card.open(kernel.names, due, not host.session.saves.is_empty())
 	host.raise_from(__card)
 
 
@@ -38,6 +38,12 @@ func say(said: Dictionary) -> void:
 		__card.say(said)
 
 
+## `page` is made while a card may stand, and lies over it.
+func step_under(page: Control) -> void:
+	if __card != null:
+		__card.above.append(page)
+
+
 ## The card's screen, or null before the first.
 func card() -> ChapterCard:
 	return __card
@@ -45,9 +51,9 @@ func card() -> ChapterCard:
 
 func __make() -> void:
 	__card = host.new_overlay("res://scenes/screens/chapter_card.tscn", "ChapterCard") as ChapterCard
-	__card.above = [host.report_popup(), host.pause_menu()]
+	__card.above = [host.report_popup(), host.pause_menu(), host.saves_page()]
 	__card.passed.connect(__on_passed)
-	__card.load_asked.connect(host.load_saved_reign)
+	__card.load_asked.connect(host.open_saves_to_load)
 	__card.title_asked.connect(host.restart_reign)
 	host.place_overlay(__card, func(_s: GameShell.State) -> void: __card.close())
 

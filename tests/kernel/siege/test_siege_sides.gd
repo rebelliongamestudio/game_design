@@ -27,7 +27,7 @@ func _label(town: String) -> String:
 
 ## The last manor_log line of `cell`.
 func _last_reason(s: GameState, cell: int) -> String:
-	var lines: Array = s.manor_log.filter(func(m: Change.Entry) -> bool: return int(m.about) == cell)
+	var lines: Array = s.country.manor_log.filter(func(m: Change.Entry) -> bool: return int(m.about) == cell)
 	return "" if lines.is_empty() else Words.text(NameAnswers.of(repo, s), lines[-1].reason)
 
 
@@ -68,9 +68,9 @@ func _occupied() -> Dictionary:
 	HostIntent.turn(repo, s, main, "SIEGE", "test")
 	record.target_kind = "town"
 	record.target_id = town
-	EnemyHostMarch.ensure_deployments(repo, s)
+	EnemyHostMarch._ensure_deployments(repo, s)
 	var before := {}
-	for cell: int in SiegeSystem.taken_cells(repo, s, town):
+	for cell: int in SiegeSystem._taken_cells(repo, s, town):
 		before[cell] = MapManors.owner_of(repo, s, cell)
 	HostSieges.settle_day(repo, s, Play.storm_won(repo, s, town))
 	assert_eq(String(record.mode), "HOLD", "the host holds the town")
@@ -132,7 +132,7 @@ func test_a_crown_record_has_the_shared_day() -> void:
 	var town: String = f.town
 	var unit: String = f.crown
 	var id := _crown_besieges(s, town, unit)
-	var rec: Siege = s.sieges[id]
+	var rec: Siege = s.siege.sieges[id]
 	assert_eq(rec.attacker, repo.resolve_realm("player_realm"))
 	assert_eq(rec.defender, repo.resolve_realm("raider_realm"), "the occupier defends")
 	assert_eq(rec.units, [unit])
@@ -162,7 +162,7 @@ func test_crown_record_storms_only_by_order() -> void:
 	var f := _occupied()
 	var s: GameState = f.s
 	var id := _crown_besieges(s, f.town, f.crown)
-	var rec: Siege = s.sieges[id]
+	var rec: Siege = s.siege.sieges[id]
 	rec.touch()
 	rec.quiet_days = 100
 	rec.breach = true
@@ -200,10 +200,10 @@ func test_foe_held_town_is_retaken_through_the_shared_path() -> void:
 		assert_eq(int(taken[0]["garrison_out"]), ArmySystem.live_regiments(repo, s, f.main).size())
 	assert_false(ev.any(func(e: WarNews) -> bool: return e is SiegeNews.Cost),
 		"the crown lost nothing")
-	assert_true(s.town_takes.is_empty(), "a retake is no capture: it pays nothing (step 3b)")
+	assert_true(s.siege.town_takes.is_empty(), "a retake is no capture: it pays nothing (step 3b)")
 	if taken.size() == 1:
 		assert_eq(taken[0].opinion, [], "no seat moves for a retake")
-	assert_eq(s.battles.filter(func(b: Battle) -> bool: return b.town == town), [])
+	assert_eq(s.battle.battles.filter(func(b: Battle) -> bool: return b.town == town), [])
 
 
 func test_crown_occupation_and_liberation_reasons() -> void:
@@ -218,7 +218,7 @@ func test_crown_occupation_and_liberation_reasons() -> void:
 	codes.sort()
 	for t: String in codes:
 		if MapOwnership.town_holder(repo, s, t) == raider and ArmyGround.defenders_of(repo, s, t).is_empty() \
-				and not SiegeSystem.taken_cells(repo, s, t).is_empty():
+				and not SiegeSystem._taken_cells(repo, s, t).is_empty():
 			town = t
 			break
 	assert_ne(town, "", "an undefended town of the raider realm")
@@ -228,7 +228,7 @@ func test_crown_occupation_and_liberation_reasons() -> void:
 		if c != unit:
 			Play.place(repo, s, c, away, ArmySystem.ORDER_STANDBY)
 	var before := {}
-	for cell: int in SiegeSystem.taken_cells(repo, s, town):
+	for cell: int in SiegeSystem._taken_cells(repo, s, town):
 		before[cell] = MapManors.owner_of(repo, s, cell)
 	_crown_besieges(s, town, unit)
 	var ev := HostSieges.settle_day(repo, s, [])
@@ -260,14 +260,14 @@ func test_crown_besieger_does_not_fight_the_defenders_before_the_assault() -> vo
 	var s: GameState = f.s
 	var town: String = f.town
 	_crown_besieges(s, town, f.crown)
-	BattleContacts.detect_contacts(repo, s)
-	assert_eq(s.battles, [], "the besiegers wait for the order to storm")
+	BattleContacts._detect_contacts(repo, s)
+	assert_eq(s.battle.battles, [], "the besiegers wait for the order to storm")
 	var relief := _other_unit(s, [f.g, f.crown])
 	Play.place(repo, s, relief, Play.town_m(repo, town), ArmySystem.ORDER_GARRISON)
-	BattleContacts.detect_contacts(repo, s)
-	assert_eq(s.battles.size(), 1, "a unit outside the record fights them")
-	if s.battles.size() == 1:
-		var b: Battle = s.battles[0]
+	BattleContacts._detect_contacts(repo, s)
+	assert_eq(s.battle.battles.size(), 1, "a unit outside the record fights them")
+	if s.battle.battles.size() == 1:
+		var b: Battle = s.battle.battles[0]
 		assert_eq(b.town, "", "in the field")
 		assert_false(f.crown in (b.att.units as Array) or f.crown in (b.def.units as Array), "the besieger stays out")
 
@@ -277,13 +277,13 @@ func test_raised_flag_gives_the_town_battle_with_the_crown_attacking() -> void:
 	var s: GameState = f.s
 	var town: String = f.town
 	var id := _crown_besieges(s, town, f.crown)
-	Siege.edit_of(s, id).owe_assault(true)
-	Siege.edit_of(s, id).arm_assault(true)
+	s.siege.siege_to_write(id)._owe_assault(true)
+	s.siege.siege_to_write(id)._arm_assault(true)
 	SiegeStorm.day(repo, s, [])
-	BattleContacts.detect_contacts(repo, s)
-	assert_eq(s.battles.size(), 1, "one battle a town")
-	if s.battles.size() == 1:
-		var b: Battle = s.battles[0]
+	BattleContacts._detect_contacts(repo, s)
+	assert_eq(s.battle.battles.size(), 1, "one battle a town")
+	if s.battle.battles.size() == 1:
+		var b: Battle = s.battle.battles[0]
 		assert_eq(b.town, town, "the town battle")
 		assert_eq(b.att.units, [f.crown], "the crown storms")
 		assert_false((b.def.units as Array).is_empty())

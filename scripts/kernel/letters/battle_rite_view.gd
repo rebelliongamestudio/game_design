@@ -36,7 +36,7 @@ static func asked(repo: DataRepository, state: GameState, battle: Battle, pendin
 	return out
 
 
-## What was done, for the window (BattleKingsRite.perform's news).
+## What was done, for the window (BattleKingsRite._perform's news).
 static func result(repo: DataRepository, state: GameState, done: BattleNews.Rite) -> BattleView.RiteDone:
 	var out := BattleView.RiteDone.new()
 	var battle := Battle.by_id(state, done.battle_id)
@@ -73,7 +73,7 @@ static func letter(done: BattleNews.Rite, place: Variant) -> Dictionary:
 
 
 static func __tell_raise(repo: DataRepository, state: GameState, battle: Battle, man: String, option: DecisionView.RiteAnswer) -> void:
-	var house := (state.characters[man] as Character).family_name
+	var house := (state.people.characters[man] as Character).family_name
 	option.man = BattlePresentation.man_view(repo, state, man)
 	option.gains = [Msg.make("battle.rite.gain.raise", {"character": man, "opinion": int(repo.bal("rite_raise_opinion")),
 		"prestige": int(repo.bal("rite_raise_prestige")), "morale": int(repo.bal("rite_raise_morale"))})]

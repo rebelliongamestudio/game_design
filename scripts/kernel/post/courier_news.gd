@@ -34,7 +34,7 @@ static func news(repo: DataRepository, events: Array[CourierRide]) -> Array:
 	for ride in events:
 		var e := ride as CourierRide.Decree
 		if e == null:
-			var line: Variant = headline(repo, ride)
+			var line: Variant = _headline(repo, ride)
 			if Msg.is_blank(line):
 				continue
 			var names: Array = alike.get(__but_for_whom(line), [])
@@ -51,11 +51,11 @@ static func news(repo: DataRepository, events: Array[CourierRide]) -> Array:
 				var n := int(counts[k])
 				out.append(Msg.make("news.decree.sent", {"law_label": law, "n": n}))
 		elif e.what == CourierRide.LAID_ASIDE:
-			out.append(headline(repo, e))
+			out.append(_headline(repo, e))
 		elif e.what in MISSED:
 			var m: Array = missed[k]
 			if int(m[0]) + int(m[1]) == 1:
-				out.append(headline(repo, e))
+				out.append(_headline(repo, e))
 			elif not said.has("missed " + k):
 				said["missed " + k] = true
 				var p := {"count": int(m[0]) + int(m[1]), "law_label": law}
@@ -88,7 +88,7 @@ const TOGETHER: Dictionary[String, String] = {
 static func __alike(repo: DataRepository, events: Array[CourierRide]) -> Dictionary[Dictionary, Array]:
 	var out: Dictionary[Dictionary, Array] = {}
 	for e in events:
-		var line: Variant = headline(repo, e) if not e is CourierRide.Decree else ""
+		var line: Variant = _headline(repo, e) if not e is CourierRide.Decree else ""
 		if TOGETHER.has(Msg.key_of(line)):
 			var of: Array = out.get_or_add(__but_for_whom(line), [])
 			if not line["params"]["regiment"] in of:
@@ -111,7 +111,7 @@ static func __together(line: Dictionary, codes: Array) -> Dictionary:
 
 
 ## The news bar's line for one ride, a message ("" for none).
-static func headline(repo: DataRepository, ride: CourierRide) -> Variant:
+static func _headline(repo: DataRepository, ride: CourierRide) -> Variant:
 	if ride is CourierRide.Decree:
 		return __law_headline(repo, ride)
 	if ride is CourierRide.Summons:

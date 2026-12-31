@@ -220,7 +220,7 @@ func burnt_cells() -> Dictionary[int, int]:
 		return out
 	var left := ScorchedLand.burnt_permille(state)
 	for province in left:
-		for cell in state.hazards[ScorchedLand.hazard_of(province)].cells:
+		for cell in state.country.hazards[ScorchedLand.hazard_of(province)].cells:
 			out[cell] = left[province]
 	return out
 
@@ -248,7 +248,7 @@ func crown_people() -> Dictionary[String, People]:
 
 ## The days `building` would take at a manor, at its province's pace now.
 func days_to_build(cell: int, building: String) -> int:
-	return ManorBuildings.days_to_build(_repo, _state(), cell, building)
+	return Artisans.days_to_build(_repo, _state(), cell, building)
 
 
 ## Where the king could build a road, the most gold first.
@@ -295,7 +295,7 @@ func manors(whole_map := false, house := "") -> ManorList:
 ## its tax by the newest letter about them, and by none once that letter is gone.
 func manors_told_key() -> Array[int]:
 	var out: Array[int] = []
-	for letter in _state().post.missives:
+	for letter in MissiveLog.letters(_state()):
 		if letter.fact("people") != null or letter.fact("tax") != null:
 			out.append(letter.id)
 	return out

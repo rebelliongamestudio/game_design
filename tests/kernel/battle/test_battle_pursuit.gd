@@ -21,7 +21,7 @@ func _field(ours: Array, theirs: Array, apart := false) -> Dictionary:
 		f.battle.side(side).order = Battle.Order.new("hold")
 	for code: String in f.att + f.def:
 		Regiment.edit_of(f.state, code).supplies = 10000
-	assert_eq(BattlePursuit.apart(repo, f.battle), apart)
+	assert_eq(BattlePursuit._apart(repo, f.battle), apart)
 	return f
 
 
@@ -32,7 +32,7 @@ func _leave(f: Dictionary, side := "att") -> void:
 ## The day of the battle, and its blow at those who left, null for none.
 func _day(f: Dictionary) -> BattleNews.Pursuit:
 	var events: Array[BattleNews] = []
-	f.ended = BattleSystem.fight(f.repo, f.state, f.battle, events)["ended"]
+	f.ended = BattleSystem._fight(f.repo, f.state, f.battle, events)["ended"]
 	f.events = events
 	var blows := events.filter(func(e: BattleNews) -> bool: return e.kind == BattleNews.PURSUIT)
 	assert_lte(blows.size(), 1)
@@ -128,7 +128,7 @@ func test_no_blow_where_the_terms_the_law_or_the_choice_forbid_it() -> void:
 	var by_law := _field(["infantry"], ["infantry"])
 	Regiment.edit_of(by_law.state, by_law.def[0]).received_laws = {"battle_tactics": LawVersion.new("restrained", 0)}
 	var harrying := _field(["infantry"], ["infantry"])
-	harrying.battle.conduct.tactics = {harrying.att[0]: SmallForce.HARRY}
+	harrying.battle.conduct.tactics = {harrying.att[0]: SmallForce._HARRY}
 	for f: Dictionary in [by_terms, by_law, harrying]:
 		_leave(f)
 		var dice: Dictionary = f.state.rng.to_dict()
@@ -140,7 +140,7 @@ func test_no_blow_where_the_terms_the_law_or_the_choice_forbid_it() -> void:
 func test_the_forecast_names_what_the_blow_then_takes() -> void:
 	var f := _field(["infantry", "infantry"], ["infantry", "infantry"], true)
 	assert_eq(BattlePursuit.forecast(f.repo, f.state, f.battle, f.att), {"lo": 120, "hi": 120}, "one tier for every draw")
-	assert_eq(BattlePursuit.price_permille(f.repo, f.state, f.battle, "att"), 100)
+	assert_eq(BattlePursuit._price_permille(f.repo, f.state, f.battle, "att"), 100)
 	var told := BattlePresentation.retreat_text(f.repo, f.state, f.battle, f.att, "battle.effect.retreat", "battle.effect.retreat_struck")
 	assert_string_contains(Words.text(NameAnswers.of(f.repo, f.state), told), "120")
 	_leave(f)
@@ -151,7 +151,7 @@ func test_the_forecast_names_what_the_blow_then_takes() -> void:
 func test_the_letter_tells_no_victory_of_a_field_left_before_the_first_round() -> void:
 	for side: String in Battle.SIDES:
 		var f := _field(["infantry"], ["infantry"])
-		var end := BattleNews.of_row({"kind": "end", "battle_id": f.battle.id, "why": "emptied", "winner": "def" if side == "att" else "att",
+		var end := BattleNews._of_row({"kind": "end", "battle_id": f.battle.id, "why": "emptied", "winner": "def" if side == "att" else "att",
 			"att": f.att if side == "def" else [], "def": f.def if side == "att" else [], "rounds": 0, "town": "",
 			"place_x_m": f.battle.at().x, "place_y_m": f.battle.at().y, "left": [{"code": f[side][0], "side": side, "why": "retreat"}]})
 		var told := MissiveWriter.battle_report(f.repo, f.state, [end]).facts.map(func(fact: Missive.Fact) -> String: return Msg.key_of(fact.told()))

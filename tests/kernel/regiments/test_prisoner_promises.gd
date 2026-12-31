@@ -9,9 +9,9 @@ var officer: String
 func before_each() -> void:
 	repo = SuiteData.repo()
 	state = SuiteData.campaign(repo, 42)
-	state.military_rosters.clear()
-	state.military_cohorts.clear()
-	state.military_events.clear()
+	state.force.military_rosters.clear()
+	state.force.military_cohorts.clear()
+	state.force.military_events.clear()
 	state.tick = 2
 	state.day = 1
 	var realm := repo.resolve_realm("player_realm")
@@ -25,16 +25,16 @@ func before_each() -> void:
 	var ids := repo.commissions.keys()
 	ids.sort()
 	for person: String in ids:
-		if (state.characters[person] as Character).kingdom == realm and Msg.is_ok(MilitaryCommanders.candidate_error(repo, state, person)):
+		if (state.people.characters[person] as Character).kingdom == realm and Msg.is_ok(MilitaryCommanders.candidate_error(repo, state, person)):
 			officer = person
 			break
 	assert_ne(officer, "")
 	repo.balance["recruitment_eligible_permille"] = 1000
-	state.world[WorldField.people_path(province, "rural_population")] = 1000
+	state.land.set_people(province, "rural_population", 1000)
 
 func _recruit(id: String, count: int, person := "") -> Answer:
 	return MilitaryRoster.mobilize(repo, state, "raise:" + id, [MilitaryCohort.of(id, code, province, "rural_population",
-			"commoner" if person == "" else "noble", count, "active", "" if person == "" else (state.characters[person] as Character).family_name, person)], "Test enlistment")
+			"commoner" if person == "" else "noble", count, "active", "" if person == "" else (state.people.characters[person] as Character).family_name, person)], "Test enlistment")
 
 func _release(id: String, count: int) -> void:
 	for move: Array in [["fit", "captured_current"], ["captured_current", "released"]]:
@@ -47,7 +47,7 @@ func __oath() -> Dictionary:
 
 
 func _promise(id: String, count: int, until_day: int) -> void:
-	state.military_cohorts[id]["civilian_promises"] = [{"count": count, "until_day": until_day,
+	state.force.military_cohorts[id]["civilian_promises"] = [{"count": count, "until_day": until_day,
 		"reason": __oath(), "proposal_id": "release:" + id}]
 
 func test_partial_release_restricts_source_after_conquest_and_json() -> void:
@@ -59,11 +59,11 @@ func test_partial_release_restricts_source_after_conquest_and_json() -> void:
 	assert_eq(MilitaryCohort.held_from(state, province, "rural_population"), 50)
 	assert_eq(MilitaryPopulation.available(repo, state, province, "rural_population"), 940, "1000 residents - 50 serving - 10 promised civilians")
 	assert_eq(int(WorldFigures.value_of(repo, state, WorldField.people_path(province, "rural_population"))), 1000)
-	assert_eq(int(state.military_cohorts["source"]["released"]), 10)
+	assert_eq(int(state.force.military_cohorts["source"]["released"]), 10)
 	assert_false(_recruit("too_many", 941).is_ok())
 	assert_true(_recruit("remaining", 940).is_ok())
 	assert_eq(MilitaryPopulation.available(repo, state, province, "rural_population"), 0)
-	assert_eq(state.military_cohorts["source"]["civilian_promises"][0]["count"], 10)
+	assert_eq(state.force.military_cohorts["source"]["civilian_promises"][0]["count"], 10)
 
 func test_expiry_is_inclusive_and_zero_or_expired_promises_do_not_reserve_people() -> void:
 	assert_true(_recruit("source", 60).is_ok())
@@ -86,7 +86,7 @@ func test_named_promise_blocks_reenlistment_pool_and_appointment() -> void:
 	assert_eq(SaveLoad.state_hash(state), before, "refused reenlistment changes nothing")
 	var arm := repo.commissions[officer].arms[0]
 	assert_false(RecruitmentSystem.available_commanders(repo, state, arm).has(officer))
-	state.military_cohorts["old_officer"]["civilian_promises"] = []
+	state.force.military_cohorts["old_officer"]["civilian_promises"] = []
 	assert_true(_recruit("new_officer", 1, officer).is_ok())
 	_promise("old_officer", 1, 0)
 	before = SaveLoad.state_hash(state)

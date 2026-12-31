@@ -26,13 +26,14 @@ static func field(repo: DataRepository, seed_value: int, att: Array, def: Array,
 		arm.crew = 1
 	var battle := Battle.from_dict({"id": ID, "att": {"units": __units(repo, state, state.regiments, att, 1, people), "order": {"kind": "attack"}},
 		"def": {"units": __units(repo, state, state.foes, def, -1, people), "order": {"kind": "hold"}}, "rounds": 0, "start_day": state.absolute_day(), "town": ""})
-	state.battles.assign([battle])
+	Battle.take_off(state, Battle.ids(state))
+	state.battle.add_battle(battle)
 	for side: String in Battle.SIDES:
 		for code: String in battle.side(side).units:
-			BattleBreak.bring(battle, side, code)
+			BattleBreak._bring(battle, side, code)
 	BattleFormation.ensure(battle)
 	BattleRules.freeze(repo, state, battle)
-	BattleDeployment.choose_ground(repo, state, battle)
+	BattleDeployment._choose_ground(repo, state, battle)
 	return {"repo": repo, "state": state, "battle": battle, "att": battle.att.units.duplicate(), "def": battle.def.units.duplicate()}
 
 
@@ -54,7 +55,7 @@ static func __units(repo: DataRepository, state: GameState, table: Dictionary, a
 
 ## `code` is `people` fit men of one arm.
 static func set_arm(repo: DataRepository, state: GameState, code: String, arm: String, people: int) -> void:
-	var row := Unit.edit_of(state, code)
+	var row := state.force.unit_to_write(code)
 	row.is_royal = false
 	for other: String in repo.arms:
 		row.set_men(other, 0)
@@ -86,7 +87,7 @@ static func next_day(f: Dictionary) -> void:
 static func draw_up(f: Dictionary) -> Dictionary:
 	BattleDeployment.deploy_day(f.repo, f.state, f.battle)
 	for i: int in 4:
-		if f.battle.ground.cells.keys().all(func(code: String) -> bool: return BattleDeployment.formed(f.battle, code)):
+		if f.battle.ground.cells.keys().all(func(code: String) -> bool: return BattleDeployment._formed(f.battle, code)):
 			return f
 		next_day(f)
 	push_error("battle_drawn_up: the lines never formed")
@@ -99,13 +100,13 @@ static func pairs(f: Dictionary) -> Array[LinePair]:
 
 ## The fight `code` is in today, null when it is in none.
 static func pair_of(f: Dictionary, code: String) -> LinePair:
-	return BattleEngagement.pair_of(pairs(f), code)
+	return BattleEngagement._pair_of(pairs(f), code)
 
 
 ## What scales `code`'s losses today, null when nobody strikes it.
 static func context(f: Dictionary, code: String) -> PendingRound.Context:
 	var pair := pair_of(f, code)
-	return null if pair == null else BattleEngagement.context(f.repo, f.state, f.battle, pair, code)
+	return null if pair == null else BattleEngagement._context(f.repo, f.state, f.battle, pair, code)
 
 
 ## The battle's day: its round, null when none was fought.
@@ -156,8 +157,8 @@ static func order(f: Dictionary, id: String, code: String, task: String, target 
 
 ## A cohort of `code` with fit men, spoilt so that the round's losses cannot be written: `{id, origin}`.
 static func spoil(state: GameState, code: String) -> Dictionary:
-	for id: String in state.military_rosters[code].cohort_ids:
-		var cohort := StateRecord.edit(state.military_cohorts, id) as MilitaryCohort
+	for id: String in state.force.military_rosters[code].cohort_ids:
+		var cohort := state.force.cohort_to_write(id)
 		if cohort.fit > 0:
 			var origin := cohort.source_population_field
 			cohort.source_population_field = "invalid"
@@ -167,7 +168,7 @@ static func spoil(state: GameState, code: String) -> Dictionary:
 
 
 static func mend(state: GameState, spoilt: Dictionary) -> void:
-	state.military_cohorts[spoilt["id"]].source_population_field = spoilt["origin"]
+	state.force.military_cohorts[spoilt["id"]].source_population_field = spoilt["origin"]
 
 
 static func roundtrip(state: GameState) -> GameState:

@@ -146,7 +146,8 @@ var _debate := 0
 ## opening narration, its two busts over the sheet.
 var _narration := 0
 ## --council also opens the council column beside the talk (the map, and the
-## sheet over it, narrower).
+## sheet over it, narrower); without a talk it opens the court's own column, with what
+## the council advises in the opening month.
 var _council := false
 ## --pose <code> (with --speaker or --event) stands the person at the sheet in
 ## that pose (a talk_poses.csv code) instead of the one their beat opens with,
@@ -890,8 +891,8 @@ func _ready() -> void:
 		session.fixture(_wear_figure)
 	if not _purses.is_empty():
 		session.fixture(func(s: GameState) -> void:
-			s.metrics["treasury"] = float(_purses[0])
-			s.metrics["lord_gold"] = float(_purses[1])
+			s.realm.treasury = float(_purses[0])
+			s.realm.lord_gold = float(_purses[1])
 			for code: String in s.regiments if _purses.size() > 2 else {}:
 				Regiment.edit_of(s, code).house_service.owed = int(_purses[2]))
 	if _score != "" or _learnt != "":
@@ -903,7 +904,7 @@ func _ready() -> void:
 				DevelopmentSystem.move(repo, s, realm, axis, int(_score.get_slice("=", 1)) - DevelopmentSystem.score(s, realm, axis), Msg.make("test"))
 			if _learnt != "":
 				var rule := repo.learnings[_learnt]
-				s.learning.append(Learning.of(rule, s.absolute_day() + 1 - rule.days)))
+				s.country.learn(Learning.of(rule, s.absolute_day() + 1 - rule.days)))
 	# the news bar's lines, so a run shows what the player was told
 	session.news_published.connect(func(said: Dictionary) -> void:
 		print("news [%s]: %s" % [Words.text(null, Calendar.date_of_day(NewsDate.day(session.kernel.time.today()))) if session.kernel.state != null else "", Words.text(session.kernel.names, said)]))
@@ -981,7 +982,7 @@ func _ready() -> void:
 		DevMode.on = _dev
 		_root.fps_counter().visible = false
 	elif screen.has_method("enter_court"):
-		screen.call("enter_court", null)
+		_enter_court(screen as CourtScreen)
 	if screen.has_method("start"):
 		_stage_talk(screen)
 
@@ -1052,7 +1053,7 @@ func _march3d_step(o: int) -> void:
 			session.fixture(func(st: GameState) -> void:
 				var foe := String(st.foes.keys()[0])
 				Drawn.set_arm(session.kernel.data, st, own, "infantry", int(_battle_men[0]))
-				Sighting.record(st, foe, Sighting.make(Sighting.KIND_UNIT, foe, Units.at_m(session.kernel.data, st, own) + Vector2i(5000, 0),
+				Sighting._record(st, foe, Sighting._make(Sighting.KIND_UNIT, foe, Units.at_m(session.kernel.data, st, own) + Vector2i(5000, 0),
 					st.absolute_day(), Sighting.SPY, int(_battle_men[1]))))
 	elif o < _march_steps():
 		@warning_ignore("integer_division")
@@ -1235,6 +1236,17 @@ var _talk: ConversationScene = null
 func _wants_talk() -> bool:
 	return _event != "" or _speaker != "" or _narration > 0 or _debate > 0
 
+## The court as it is entered; its column stands open for --council alone.
+func _enter_court(court: CourtScreen) -> void:
+	if not _council or _wants_talk():
+		court.enter_court(null)
+		return
+	if session.kernel.current_report == null:
+		session.run(&"next_tick")
+	session.fixture(func(s: GameState) -> void: s.court.close_event())
+	court.enter_court(session.kernel.current_report)
+	court.enter_council()
+
 func _stage_talk(screen: Node) -> void:
 	if not _wants_talk():
 		return
@@ -1256,7 +1268,7 @@ func _stage_talk(screen: Node) -> void:
 	elif _debate > 0:
 		session.fixture(func(s: GameState) -> void:
 			s.court.close_event()
-			s.metrics["treasury"] = 10000.0)
+			s.realm.treasury = 10000.0)
 		session.run(&"try_execute", [ActionRequest.make("LEVY_RAISE")])
 		screen.call("start", ConversationBeats.of_debate(session.kernel.state.court.debate).slice(_debate - 1), TickReport.new())
 	elif _speaker != "":
@@ -1301,13 +1313,13 @@ func _minister_beat(id: String) -> ConversationBeats.OfMinister:
 	var st := session.kernel.state
 	var texts: Array = []
 	var sugs: Array = []
-	if st != null and st.characters.has(id):
-		var pc: Character = st.characters[id]
+	if st != null and st.people.characters.has(id):
+		var pc: Character = st.people.characters[id]
 		# the stand-in raises the courtier's standing options, so the sheet
 		# shows its options and their costs even in a quiet month
 		var report: TickReport = session.kernel.current_report
 		for sug: Dictionary in (report.suggestions if report != null else []):
-			if String(st.council.get(String(sug["seat"]), "")) != id or sugs.size() >= 3:
+			if String(st.people.council.get(String(sug["seat"]), "")) != id or sugs.size() >= 3:
 				continue
 			sugs.append(sug)
 			texts.append(TemplateVoicer.line(session.kernel.data, "pitch_" + String(sug["pitch_key"]),
@@ -1388,7 +1400,7 @@ func _process(delta: float) -> void:
 		_root.laws_screen().row(_laws_choose.get_slice("=", 0)).choice().show_popup()
 	if _root != null and _frames == 4 and not _title:
 		_root._switch_to(GameShell.State.COURT)
-		_root.current_screen.enter_court(null)
+		_enter_court(_root.current_screen as CourtScreen)
 		if _layer != "":
 			if _layer.to_upper() == "LAWS" and _laws_decree != "":
 				var at := _laws_decree.split("@")
@@ -1417,7 +1429,7 @@ func _process(delta: float) -> void:
 				push_error("no such manor: " + _manor)
 			else:
 				if _build != "":
-					session.fixture(func(s: GameState) -> void: s.metrics["treasury"] += 1000.0)
+					session.fixture(func(s: GameState) -> void: s.realm.treasury += 1000.0)
 					session.run(&"try_execute", [ActionRequest.make("MANOR_BUILD", {"manor": cell, "building": _build})])
 					session.fixture(func(s: GameState) -> void: s.day = mini(session.kernel.state.day + 5, Calendar.DAYS_PER_TICK))
 				_root.current_screen.map3d_view().look_at_pack(
@@ -1661,7 +1673,7 @@ func _lay_supply_flow() -> void:
 		var at := Units.position_of(repo, session.kernel.state, r)
 		session.fixture(func(st: GameState) -> void: ArmyRoute.set_march(repo, st, code, at + _supply_flow))
 		_supply_flow_code = code
-		var rec := SupplyLines.new_record(cap, 1000, 1)
+		var rec := SupplyLines._new_record(cap, 1000, 1)
 		rec.state = SupplyLines.FLOWING
 		session.fixture(func(s: GameState) -> void: s.march.set_line(code, rec))
 		print("supply-flow: %s at %s marching to %s, fed from %s" % [code, at, at + _supply_flow, cap])
@@ -1710,7 +1722,7 @@ func _lay_supply_front() -> void:
 		for t: String in towns:
 			var b := repo.burgs[t]
 			if SupplyLines.is_ahead(repo, rear, at, b.at):
-				var rec := SupplyLines.new_record(t, 1000, 1)
+				var rec := SupplyLines._new_record(t, 1000, 1)
 				rec.state = SupplyLines.FLOWING
 				session.fixture(func(s: GameState) -> void: s.march.set_line(code, rec))
 				var ev: Array = [] if _supply_front_before else SupplyLines.day_step(repo, session.kernel.state, session.kernel.state.post.couriers)
@@ -1736,8 +1748,8 @@ func _lay_supply_cut() -> void:
 	session.fixture(func(st: GameState) -> void:
 		var raider := repo.resolve_realm("raider_realm")
 		ForeignRealm.edit_of(st, raider).band = "Enemy"
-		var foes := st.army_roster.keys().filter(func(unit: String) -> bool:
-			return st.army_roster[unit].kingdom_code == raider and not st.army_roster[unit].is_naval and ArmySeats.camped_by(repo, st, unit) != "")
+		var foes := st.force.army_roster.keys().filter(func(unit: String) -> bool:
+			return st.force.army_roster[unit].kingdom_code == raider and not st.force.army_roster[unit].is_naval and ArmySeats.camped_by(repo, st, unit) != "")
 		foes.sort()
 		if _supply_cut == "garrison":
 			for foe: String in foes:
@@ -1745,7 +1757,7 @@ func _lay_supply_cut() -> void:
 					if _cut_behind(repo, st, foe, Vector2i(Vector2.from_angle(way * PI / 4.0) * 14000.0)):
 						return
 			return
-		var entry := ArmySystem.starting_state(repo, st.army_roster[foes[0]], st)
+		var entry := ArmySystem.starting_state(repo, st.force.army_roster[foes[0]], st)
 		entry.host = "raid_main"
 		st.foes[foes[0]] = entry
 		for unit: String in st.regiments:
@@ -1762,7 +1774,7 @@ func _lay_supply_cut() -> void:
 				if Sight.View.of(repo, st).sees(at):
 					continue
 				if _supply_cut == "host":
-					Sighting.record(st, foes[0], Sighting.make(Sighting.KIND_UNIT, foes[0], at, st.absolute_day(), Sighting.SPY, 500))
+					Sighting._record(st, foes[0], Sighting._make(Sighting.KIND_UNIT, foes[0], at, st.absolute_day(), Sighting.SPY, 500))
 				if _cut_line(repo, st, unit, town):
 					return)
 
@@ -1801,7 +1813,7 @@ func _cut_behind(repo: DataRepository, st: GameState, foe: String, beyond: Vecto
 
 ## Feeds `unit` from `town` and runs the day's supply; whether the road is cut. The Marshal writes of it.
 func _cut_line(repo: DataRepository, st: GameState, unit: String, town: String) -> bool:
-	st.march.set_line(unit, SupplyLines.new_record(town, 1000, 1))
+	st.march.set_line(unit, SupplyLines._new_record(town, 1000, 1))
 	st.march.line_to_write(unit).state = SupplyLines.FLOWING
 	SupplyLines.day_step(repo, st, st.post.couriers)
 	var news := LettersListener.of_the_day(st).of_regiments.filter(func(e: RegimentNews) -> bool: return e.kind == "cut")
@@ -1879,7 +1891,7 @@ func _moment(what: String) -> void:
 
 ## Each battle unit's phase (BattlePresentation.unit_phase), printed with a shot.
 func _print_phases() -> void:
-	for battle: Battle in session.kernel.state.battles if session.kernel.state != null else []:
+	for battle: Battle in session.kernel.state.battle.battles if session.kernel.state != null else []:
 		print("day %d battle %d rounds=%d phases=%s" % [session.kernel.state.absolute_day(), battle.id, battle.rounds,
 			(battle.att.units + battle.def.units).map(func(c: String) -> String: return c + ":" + BattlePresentation.unit_phase(session.kernel.data, session.kernel.state, battle, c))])
 		var units: Map3DLayerUnits = _root.current_screen.map3d_view()._units \
@@ -1981,7 +1993,7 @@ func _spy_step() -> void:
 			menu.id_pressed.emit(SpyOrderMenu.SEND)
 			var riding := session.kernel.state.post.couriers
 			print("spy3d: sent kind=%s couriers=%d treasury=%d" % ["-" if riding.is_empty() else riding[-1].kind,
-				session.kernel.state.post.couriers.size(), int(session.kernel.state.metrics.get("treasury", 0))])
+				session.kernel.state.post.couriers.size(), int(session.kernel.state.realm.treasury)])
 
 
 ## --ledger LENS [--ledger-open CODE] [--ledger-select ID] [--ledger-search TEXT
@@ -2351,9 +2363,9 @@ func _wear_figure(state: GameState) -> void:
 	var repo := session.kernel.data
 	ArmySystem.ensure(repo, state)
 	var worn: Array = []
-	for code: String in state.army_roster.keys():
+	for code: String in state.force.army_roster.keys():
 		if Units.piece_of(repo, Units.row(repo, code, state)) == _figure_piece:
-			Unit.edit_of(state, code).figure = _figure
+			state.force.unit_to_write(code).figure = _figure
 			worn.append(code)
 	print("figure: %s worn by %d regiments (%s)" % [_figure, worn.size(), ", ".join(worn.slice(0, 6))])
 
@@ -2749,7 +2761,7 @@ func __set_men(st: GameState, own: String) -> void:
 		if code == own or not MapCoords.within_m(Units.at_m(data, st, code), Units.at_m(data, st, own), 30000) \
 				or ArmyRoute.is_naval(data, st, code) or ArmySystem.living_count(data, st, code) <= 0:
 			continue
-		var arm: String = {BattleTactics.HORSE: "cavalry", BattleTactics.ARCHERS: "archers"}.get(BattleTacticUse.arm_of(data, st, code), "infantry")
+		var arm: String = {BattleTactics._HORSE: "cavalry", BattleTactics._ARCHERS: "archers"}.get(BattleTacticUse.arm_of(data, st, code), "infantry")
 		Drawn.set_arm(data, st, code, arm, 1)
 		left -= 1
 	Drawn.set_arm(data, st, own, "infantry", left)
@@ -2758,7 +2770,7 @@ func __set_men(st: GameState, own: String) -> void:
 	fight.book.unit_entries.clear()
 	for side: String in Battle.SIDES:
 		for code: String in fight.side(side).units:
-			BattleReport.enroll(st, fight, code, side)
+			BattleReport._enroll(st, fight, code, side)
 
 
 ## The next real click or move in the tactics window (--tactic, --tactic-point, --tactic-go), or the parley

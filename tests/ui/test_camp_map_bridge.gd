@@ -37,7 +37,8 @@ func test_camps_hide_unseen_enemies_and_keep_attacked_packing_progress() -> void
 	Regiment.edit_of(state, code).camp_state = camp
 	camp.phase = "packing"
 	camp.build_progress = 1
-	state.battles.assign([Battle.from_dict({"id": 33, "att": {"units": [code]}, "def": {"units": []}, "status": "active"})])
+	Battle.take_off(state, Battle.ids(state))
+	state.battle.add_battle(Battle.from_dict({"id": 33, "att": {"units": [code]}, "def": {"units": []}, "status": "active"}))
 	var bridge := Bridge.new()
 	var snapshot := bridge.make(kernel)
 	assert_true(snapshot.camps.has(code))
@@ -54,11 +55,11 @@ func test_the_snapshot_names_the_abandoned_camps_the_crown_knows_of() -> void:
 	var bridge := Bridge.new()
 	assert_eq(bridge.make(kernel).abandoned_camps, [] as Array[Vector2i])
 	var at: Vector2i = state.regiments[state.regiments.keys()[0]].at()
-	_edit(kernel, func(s: GameState) -> void: AbandonedCamps.leave(s, at), bridge)
+	_edit(kernel, func(s: GameState) -> void: AbandonedCamps._leave(s, at), bridge)
 	assert_eq(bridge.make(kernel).abandoned_camps, [at] as Array[Vector2i])
 	_edit(kernel, func(s: GameState) -> void:
 		s.tick = maxi(s.tick, 1) + ceili(repo.bal("army_camp_abandoned_days") / Calendar.DAYS_PER_TICK)
-		AbandonedCamps.fall(repo, s), bridge)
+		AbandonedCamps._fall(repo, s), bridge)
 	assert_eq(bridge.make(kernel).abandoned_camps, [] as Array[Vector2i])
 
 
@@ -125,7 +126,7 @@ func test_land_that_joins_the_realm_makes_the_snapshot_anew() -> void:
 	var made := bridge.revision
 	var abroad: Array = state.land.manors_of(state.land.provinces_of(repo.resolve_realm("raider_realm"))[0])
 	_edit(kernel, func(s: GameState) -> void:
-		Annexation.join(repo, s, [abroad[0]], s.land.provinces_of(repo.resolve_realm("player_realm"))[0], "a test"), bridge)
+		Annexation.join(repo, s, [abroad[0]], s.land.provinces_of(repo.resolve_realm("player_realm"))[0], "a test", MilitaryCohort.held_by_field(s, s.land.province_of(abroad[0]))), bridge)
 	bridge.make(kernel)
 	assert_gt(bridge.revision, made)
 

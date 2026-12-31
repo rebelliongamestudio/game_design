@@ -30,12 +30,12 @@ func test_shows_tick_deltas_from_current_report() -> void:
 func test_the_monthly_figure_is_what_the_month_did_to_the_purse() -> void:
 	session.run(&"start_campaign", [42])
 	session.run(&"next_tick")
-	var before := float(session.kernel.state.metrics["treasury"])
+	var before := session.kernel.state.realm.treasury
 	session.fixture(func(st: GameState) -> void: Purses.move(st, "treasury", -80.0, "a gift", true))
 	session.run(&"next_tick")
 	var t := _bar()
 	await wait_process_frames(2)
-	var month := float(session.kernel.state.metrics["treasury"]) - before + 80.0
+	var month := session.kernel.state.realm.treasury - before + 80.0
 	assert_string_contains(t.delta_text("treasury"), UiPalette.format_delta(roundi(month)))
 	var tip := t.value_label("treasury").tooltip_text
 	assert_string_contains(tip, Words.say(NameAnswers.of_the_tables(session.kernel.data), "world.month.salaries"))
@@ -52,7 +52,7 @@ func test_a_treasury_under_nothing_shows_what_this_month_settles() -> void:
 	session.fixture(func(s: GameState) -> void:
 		for code: String in s.regiments:
 			Regiment.edit_of(s, code).house_service.owed = 2000
-		s.metrics["treasury"] = -51.0)
+		s.realm.treasury = -51.0)
 	var t := _bar()
 	await wait_process_frames(2)
 	var shown := t.delta_text("treasury")
@@ -74,7 +74,7 @@ func test_a_treasury_under_nothing_shows_what_this_month_settles() -> void:
 	session.fixture(func(s: GameState) -> void:
 		for code: String in s.regiments:
 			Regiment.edit_of(s, code).house_service.owed = 0
-		s.metrics["treasury"] = 800.0)
+		s.realm.treasury = 800.0)
 	await wait_process_frames(2)
 	assert_string_contains(t.delta_text("treasury"), UiPalette.format_delta(month), "one with gold shows the month that closed")
 	assert_string_contains(t.value_label("treasury").tooltip_text, "last month %+d" % month)
@@ -91,12 +91,12 @@ func test_a_reading_under_way_is_told_though_days_go_on() -> void:
 	LookTables.numbers["frame_share_ms"] = 6.0
 	session.frame_share = autofree(FrameShare.new())
 	session.frame_share.steps_a_frame = 1
-	session.fixture(func(s: GameState) -> void: s.metrics["treasury"] = -51.0)
+	session.fixture(func(s: GameState) -> void: s.realm.treasury = -51.0)
 	var before := t.value_label("treasury").tooltip_text
 	var told := false
 	for i in 400:
 		if i % 5 == 0:
-			session.fixture(func(s: GameState) -> void: s.metrics["lord_gold"] += 1.0)   # the state moves
+			session.fixture(func(s: GameState) -> void: s.realm.lord_gold += 1.0)   # the state moves
 		session.frame_share.share_out()
 		told = told or t.value_label("treasury").tooltip_text != before
 	LookTables.numbers["frame_share_ms"] = 0.0
@@ -176,7 +176,7 @@ func test_the_months_figures_wait_for_a_share_of_a_frame_after_the_settlement() 
 	session.run(&"next_tick")
 	assert_eq(RealmEconomy.compute_count, before, "the tick's frame recomputes no province for the bar")
 	for m in ["treasury", "lord_gold"]:
-		assert_eq(bar.metric_text(m), UiPalette.format_int(int(session.kernel.state.metrics[m])), "%s shows at once" % m)
+		assert_eq(bar.metric_text(m), UiPalette.format_int(int(session.kernel.state.realm.figure(m))), "%s shows at once" % m)
 	session.frame_share.steps_a_frame = 1
 	for i in 3:
 		before = RealmEconomy.compute_count
@@ -201,10 +201,22 @@ func test_before_a_month_has_been_lived_the_bar_speaks_of_this_one_alone() -> vo
 	var ahead := MonthAhead.of(session.kernel.data, session.kernel.state)
 	for m in Purses.ALL:
 		assert_eq(bar.delta_text(m), Words.say(NameAnswers.of_the_tables(session.kernel.data), "card.per_month",
-			{"count": UiPalette.format_delta(ahead.brings[m])}), m)
+			{"count": _change(m, ahead.brings[m], UiPalette.format_delta(ahead.brings[m]))}), m)
 		assert_does_not_have(bar.value_label(m).tooltip_text.split(" "), "last", m)
 	assert_lt(ahead.brings["grain"], int(RealmEconomy.purses(session.kernel.data, session.kernel.state).crown.civil),
 		"the court's ration comes off what comes in")
+
+## What the bar writes for a purse's stock: goods in carts.
+func _stored(purse: String, units: int) -> String:
+	var pool := GoodsFigure.pool_of(purse)
+	return UiPalette.format_int(units) if pool == "" else Carts.stored(units, pool, session.kernel.data)
+
+
+## A purse's change as the bar writes it: goods in carts with their sign, gold as `gold` says.
+func _change(purse: String, units: int, gold: String) -> String:
+	var pool := GoodsFigure.pool_of(purse)
+	return gold if pool == "" else Carts.signed(units, pool, session.kernel.data)
+
 
 ## Two purses: the crown's row — treasury, strategic and
 ## civil goods under a crown — and the lord's own purse under the house's
@@ -216,9 +228,9 @@ func test_the_bar_shows_the_crowns_pools_and_the_lords_purse() -> void:
 	await wait_process_frames(2)
 	var ahead := MonthAhead.of(session.kernel.data, session.kernel.state)
 	for m in Purses.ALL:
-		assert_eq(bar.metric_text(m), UiPalette.format_int(int(session.kernel.state.metrics[m])), m)
-		assert_eq(bar.monthly_text(m), "%+d" % ahead.brings[m], m)
-	assert_gt(int(session.kernel.state.metrics["lord_gold"]), 0, "the lord starts with what his towns hold")
+		assert_eq(bar.metric_text(m), _stored(m, int(session.kernel.state.realm.figure(m))), m)
+		assert_eq(bar.monthly_text(m), _change(m, ahead.brings[m], "%+d" % ahead.brings[m]), m)
+	assert_gt(int(session.kernel.state.realm.lord_gold), 0, "the lord starts with what his towns hold")
 	assert_not_null(bar.crown_mark(), "a crown marks the realm's pools")
 	assert_not_null(bar.lord_crest(), "the house's arms mark the lord's purse")
 	assert_ne(bar.crown_mark().tooltip_text, bar.lord_crest().tooltip_text, "and each says whose it is")

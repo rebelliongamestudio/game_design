@@ -39,7 +39,7 @@ func test_every_listed_instance_stands_once_in_its_cluster() -> void:
 	var g := Ledger.galaxy(data, s, {})
 	var stars := _stars(g)
 	assert_eq(stars.size(), g.stars.size(), "no star twice")
-	for cid: String in s.characters:
+	for cid: String in s.people.characters:
 		assert_eq(stars["character:" + cid].cluster, "court")
 	for code: String in s.regiments:
 		if stars.has("regiment:" + code):
@@ -114,7 +114,7 @@ func test_an_annexed_manor_folds_into_its_new_province() -> void:
 			to = t
 			break
 	assert_ne(cell, -1, "the pack has a manor that can be annexed")
-	assert_true(Annexation.join(data, s, [cell], to, "test: annexed"))
+	assert_true(Annexation.join(data, s, [cell], to, "test: annexed", MilitaryCohort.held_by_field(s, s.land.province_of(cell))))
 	var g := Ledger.galaxy(data, s, {to: true})
 	assert_true(_stars(g).has("manor:%d" % cell), "opened, the annexed manor stands in its new province")
 	assert_eq(g.star("manor:%d" % cell).home_id, "province:" + to)
@@ -142,7 +142,7 @@ func test_every_link_a_star_reads_of_itself_is_in_the_galaxy() -> void:
 
 func test_the_house_index_gives_the_scans_manors() -> void:
 	LedgerResolvers.begin_memo()
-	for fam: String in [(s.characters["you"] as Character).family_name,
+	for fam: String in [(s.people.characters["you"] as Character).family_name,
 			MapProvince.house_name_of(data, MapManors.home_province(data, s))]:
 		assert_eq(LedgerResolvers.manors_of_house(data, s, fam), MapManors.manors_of_house(data, s, fam), fam)
 	LedgerResolvers.end_memo()
@@ -295,7 +295,7 @@ func test_character_graph_memos_match_scans_and_expire_between_reads() -> void:
 		var tie := s.people.tie_or_new(row[0], row[1])
 		tie.become(row[2], row[3])
 		tie.move(row[3], "a test", 0)
-	var family := (s.characters["you"] as Character).family_name
+	var family := (s.people.characters["you"] as Character).family_name
 	var ids := ["character:you", "character:other", "character:missing", ""]
 	var expected := {}
 	for id: String in ids:
@@ -310,7 +310,7 @@ func test_character_graph_memos_match_scans_and_expire_between_reads() -> void:
 	assert_eq(LedgerLinks.relations(s, "character:you", "kin").size(), 2)
 	LedgerResolvers.end_memo()
 	s.people.relationships.clear()
-	(s.characters["you"] as Character).family_name = ""
+	Character.edit_of(s, "you").family_name = ""
 	var remaining := str(LedgerLinks.member(s, "house:" + family))
 	LedgerResolvers.begin_memo()
 	assert_eq(LedgerLinks.relations(s, "character:you", "kin"), [])

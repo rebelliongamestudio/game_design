@@ -14,17 +14,22 @@ class Removal:
 ## The person `id`, a copy; null for nobody the realm knows.
 func person(id: String) -> Character:
 	var state := _state()
-	var who: Character = state.characters.get(id) if state != null else null
+	var who: Character = state.people.characters.get(id) if state != null else null
 	return who.clone() if who != null else null
 
 
+## The seat `id` holds at the council, "" for none.
+func seat_of(id: String) -> String:
+	return _state().people.seat_of(id) if _state() != null else ""
+
+
 func has(id: String) -> bool:
-	return _state() != null and _state().characters.has(id)
+	return _state() != null and _state().people.characters.has(id)
 
 
 ## Every person's id, the dead and the gone among them.
 func everybody() -> Array[String]:
-	return __ids(_state().characters.keys() if _state() != null else [])
+	return __ids(_state().people.characters.keys() if _state() != null else [])
 
 
 ## The place the king stands in, "" with no reign.
@@ -82,7 +87,7 @@ func fates_key() -> int:
 	if state == null:
 		return 0
 	# of hundreds, so in one pass; a health of 0 is Character.is_dead
-	return [state.get_instance_id(), MilitaryIndex.fallen(state), state.characters.values().map(func(who: Character) -> Array:
+	return [state.get_instance_id(), state.force.fallen(), state.people.characters.values().map(func(who: Character) -> Array:
 		return [who.flags, who.attributes.get("health", 1) <= 0])].hash()
 
 
@@ -103,7 +108,8 @@ func removal_of(id: String) -> Removal:
 
 ## Whether the Spymaster looks into `id` now.
 func is_inquired_into(id: String) -> bool:
-	return _state().court.inquiry != null and _state().court.inquiry.who == id
+	var under_way := Inquiry.under_way(_state())
+	return under_way != null and under_way.who == id
 
 
 ## Whom the Spymaster looks into and when his letter comes, a message; asked while an inquiry stands.

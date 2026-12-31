@@ -23,12 +23,12 @@ func is_crown_lost() -> bool:
 
 ## The id of the event that waits before the crown, "" when none does.
 func event_waiting() -> String:
-	return PendingEvent.id_of(_state().court.pending_event) if _state() != null else ""
+	return PendingEvent.id_of(PendingEvent.waiting(_state())) if _state() != null else ""
 
 
 ## That event with its answers, a copy; null for none.
 func event() -> PendingEvent:
-	var waits := _state().court.pending_event if _state() != null else null
+	var waits := PendingEvent.waiting(_state()) if _state() != null else null
 	return waits.clone() as PendingEvent if waits != null else null
 
 
@@ -43,13 +43,13 @@ func has_heard(event_id: String) -> bool:
 func seats() -> Dictionary[String, String]:
 	var out: Dictionary[String, String] = {}
 	if _state() != null:
-		out.assign(_state().council)
+		out.assign(_state().people.council)
 	return out
 
 
 ## Who holds `seat`, "" for nobody.
 func holder_of(seat: String) -> String:
-	return String(_state().council.get(seat, ""))
+	return String(_state().people.council.get(seat, ""))
 
 
 # --- What the council says -------------------------------------------------------
@@ -61,7 +61,7 @@ func proposes_orders() -> bool:
 
 ## Whether the king has settled which phase the council keeps to; else its first year proposes, and no later one.
 func keeps_to_a_phase() -> bool:
-	return _state().court.council_phase_kept != ""
+	return CouncilPhase.kept(_state()) != ""
 
 
 ## Whether it stopped proposing them with this month.
@@ -78,11 +78,11 @@ func matters(report: TickReport) -> Matters:
 
 ## Whether the king has heard what the month's report gave the council to say: all of it, or what `who` had.
 func is_heard_out() -> bool:
-	return _state().court.heard_all
+	return MattersHeard.all_heard(_state())
 
 
 func was_heard(who: String) -> bool:
-	return _state().court.heard_all or who in _state().court.heard_ids
+	return MattersHeard.was_heard(_state(), who)
 
 
 ## Whether a proposal that was made can still be given.
@@ -102,7 +102,7 @@ func worries(metric: String) -> bool:
 
 ## Who speaks for `seat` at the council: its holder, else the first minister there is; "" for nobody.
 func spokesman_for(seat: String) -> String:
-	return String(_state().council.get(EmptySeats.speaker(_repo, _state(), seat), ""))
+	return String(_state().people.council.get(EmptySeats.speaker(_repo, _state(), seat), ""))
 
 
 ## What the king prepared that told against the invasion, null for nothing.

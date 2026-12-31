@@ -61,8 +61,9 @@ func _ready() -> void:
 		# Each figure names itself under it; on the report in
 		# the paper's lower case
 		cap.visible = named_figures
-		var word := Words.icon_label(session.kernel.names, key, key)
-		cap.text = word.to_lower()
+		# the civil goods' figure is in carts, which its own caption, the scene's, says
+		if key != "grain":
+			cap.text = Words.icon_label(session.kernel.names, key, key).to_lower()
 	_temper = _body.get_node("Temper")
 	_people_line = _body.get_node("PeopleLine")
 	_host_line = _body.get_node("HostLine")
@@ -96,7 +97,7 @@ func refresh() -> void:
 	_sub.text = Words.say(session.kernel.names, "ui.dashboard.account", {"date": session.kernel.time.date()})
 	var pop := _people_of_crown()
 	_resource_values["treasury"].text = UiPalette.format_int(int(session.kernel.realm.figure("treasury")))
-	_resource_values["grain"].text = UiPalette.format_int(int(session.kernel.realm.figure("grain")))
+	_resource_values["grain"].text = Carts.stored(int(session.kernel.realm.figure("grain")), "civil", data)
 	_resource_values["population"].text = compact(pop["urban"] + pop["rural"])
 	var host := _host_of()
 	var troops := 0.0

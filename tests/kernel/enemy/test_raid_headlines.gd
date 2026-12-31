@@ -24,7 +24,7 @@ func test_a_raid_begun_and_spoils_make_one_line_each() -> void:
 		SpoilsPaid.of("H2", 3, 340, 500, "Treton", Vector2i.ZERO)]))
 	assert_eq(lines.size(), 2)
 	assert_eq(lines[0], "%s's raiders are stripping Walborough." % raider)
-	assert_eq(lines[1], "Spoils at Treton: 340 in strategic goods come into the stores.")
+	assert_eq(lines[1], "Spoils at Treton: 4.2 carts of strategic goods for the stores.")
 
 
 func test_no_raid_event_makes_no_line() -> void:

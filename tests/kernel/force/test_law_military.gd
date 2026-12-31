@@ -28,7 +28,7 @@ func before_each() -> void:
 	repo = SuiteData.repo()
 	s = SuiteData.campaign(repo, 42)
 	realm = repo.resolve_realm("player_realm")
-	s.metrics["treasury"] = 5000.0
+	s.realm.treasury = 5000.0
 
 
 func _land_units(state: GameState = s) -> Array:
@@ -51,7 +51,7 @@ func _entry(state: GameState, key: String, law: String) -> LawVersion:
 ## infantry), every other land unit none.
 func _set_men(sizes: Dictionary) -> void:
 	for code: String in _land_units():
-		var row := Unit.edit_of(s, code)
+		var row := s.force.unit_to_write(code)
 		for arm: String in repo.arms:
 			row.set_men(arm, 0)
 		row.infantry = int(sizes.get(code, 0))
@@ -299,8 +299,8 @@ func test_a_year_of_a_law_is_visible_against_the_drift() -> void:
 	assert_almost_eq(protect, 0.3, EPS)
 	assert_almost_eq(quarter, 0.1, EPS)
 	assert_almost_eq(pull, 0.2, EPS)
-	assert_almost_eq(float(s.metrics["church_opinion"]), 50.0, EPS)
-	assert_almost_eq(float(off.metrics["church_opinion"]), 50.0, EPS)
+	assert_almost_eq(s.realm.church_opinion, 50.0, EPS)
+	assert_almost_eq(off.realm.church_opinion, 50.0, EPS)
 	var engine := TickEngine.new(repo)
 	for i in 12:
 		engine.advance(s)
@@ -309,14 +309,14 @@ func test_a_year_of_a_law_is_visible_against_the_drift() -> void:
 	#   on:  +0.3 (protect the church) +0.1 (give quarter) = +0.4, pulled -0.2:
 	#        +0.2 a month, 12 months: 50 + 2.4 = 52.4
 	#   off: +0.1 (give quarter), pulled -0.1 back to 50: 50.0
-	assert_almost_eq(float(s.metrics["church_opinion"]), 52.4, EPS)
-	assert_almost_eq(float(off.metrics["church_opinion"]), 50.0, EPS)
+	assert_almost_eq(s.realm.church_opinion, 52.4, EPS)
+	assert_almost_eq(off.realm.church_opinion, 50.0, EPS)
 
 
 # --- flags --------------------------------------------------------------------
 
 func test_the_flags_are_readable() -> void:
-	LawDecrees.decree(repo, s, "plunder", "allow")
+	LawDecrees._decree(repo, s, "plunder", "allow")
 	for i in int(repo.bal("courier_max_days")) + 2:
 		if s.post.couriers.is_empty():
 			break
@@ -423,19 +423,19 @@ func test_reconcile_forgets_a_lost_province_and_a_campless_town() -> void:
 	_put(s, LawsHeld.TOWN_PREFIX + empty, "plunder", "allow", 1)
 	_put(s, LawsHeld.TOWN_PREFIX + town, "plunder", "allow", 1)
 	CampLaws.reconcile(repo, s)
-	assert_false(s.law_in_force.has(LawsHeld.TOWN_PREFIX + empty), "a campless town is forgotten")
-	assert_true(s.law_in_force.has(LawsHeld.TOWN_PREFIX + town), "a camp keeps its entry")
-	assert_true(s.law_in_force.has(LawsHeld.PROVINCE_PREFIX + other), "a held province keeps its entry")
+	assert_false(s.country.law_in_force.has(LawsHeld.TOWN_PREFIX + empty), "a campless town is forgotten")
+	assert_true(s.country.law_in_force.has(LawsHeld.TOWN_PREFIX + town), "a camp keeps its entry")
+	assert_true(s.country.law_in_force.has(LawsHeld.PROVINCE_PREFIX + other), "a held province keeps its entry")
 	# the province is lost, then retaken: it reads the default
 	MapOwnership.set_owner(repo, s, other, _another_kingdom(), "test: lost")
 	CampLaws.reconcile(repo, s)
-	assert_false(s.law_in_force.has(LawsHeld.PROVINCE_PREFIX + other), "a lost province is forgotten")
+	assert_false(s.country.law_in_force.has(LawsHeld.PROVINCE_PREFIX + other), "a lost province is forgotten")
 	MapOwnership.set_owner(repo, s, other, realm, "test: retaken")
 	assert_eq(LawSystem.value(repo, s, "tax_rate", other), repo.laws["tax_rate"].default_value)
 	# the camp's town is lost: its units keep what they read, the town is forgotten
 	MapOwnership.set_owner(repo, s, province, _another_kingdom(), "test: the camp's town lost")
 	CampLaws.reconcile(repo, s)
-	assert_false(s.law_in_force.has(LawsHeld.TOWN_PREFIX + town), "a lost town is forgotten")
+	assert_false(s.country.law_in_force.has(LawsHeld.TOWN_PREFIX + town), "a lost town is forgotten")
 	assert_eq(_entry(s, LawsHeld.UNIT_PREFIX + c, "plunder").to_dict(), {"value": "allow", "decree_id": 1},
 		"its camp's units keep the law they followed")
 
@@ -469,21 +469,21 @@ func test_reconcile_drops_a_gone_units_entry_and_gives_none_to_a_foreign_one() -
 	_put(s, LawsHeld.TOWN_PREFIX + empty, "plunder", "allow", 1)
 	Regiment.edit_of(s, foreign).camp_town = empty
 	CampLaws.reconcile(repo, s)
-	assert_false(s.law_in_force.has(LawsHeld.UNIT_PREFIX + "no_such_unit"), "a gone unit's entry goes")
-	assert_true(s.law_in_force.has(LawsHeld.UNIT_PREFIX + own), "the realm's unit keeps its own")
-	assert_false(s.law_in_force.has(LawsHeld.UNIT_PREFIX + foreign), "another kingdom's column takes no law")
-	assert_false(s.law_in_force.has(LawsHeld.TOWN_PREFIX + empty), "the campless town is forgotten")
+	assert_false(s.country.law_in_force.has(LawsHeld.UNIT_PREFIX + "no_such_unit"), "a gone unit's entry goes")
+	assert_true(s.country.law_in_force.has(LawsHeld.UNIT_PREFIX + own), "the realm's unit keeps its own")
+	assert_false(s.country.law_in_force.has(LawsHeld.UNIT_PREFIX + foreign), "another kingdom's column takes no law")
+	assert_false(s.country.law_in_force.has(LawsHeld.TOWN_PREFIX + empty), "the campless town is forgotten")
 	_put(s, LawsHeld.UNIT_PREFIX + foreign, "plunder", "allow", 1)
 	CampLaws.reconcile(repo, s)
-	assert_false(s.law_in_force.has(LawsHeld.UNIT_PREFIX + foreign), "nor keeps one it was given")
+	assert_false(s.country.law_in_force.has(LawsHeld.UNIT_PREFIX + foreign), "nor keeps one it was given")
 
 
 func test_a_camp_whose_units_all_carry_the_decree_is_told() -> void:
 	var camp := _a_camp()
 	var town := String(camp["town"])
 	var key := LawsHeld.TOWN_PREFIX + town
-	LawDecrees.decree(repo, s, "plunder", "allow")
-	var id := s.law_decree["plunder"].decree_id
+	LawDecrees._decree(repo, s, "plunder", "allow")
+	var id := s.country.law_decree["plunder"].decree_id
 	s.post.couriers = []
 	assert_true(key in LawDecrees.delivery(repo, s, "plunder").missing, "no courier reached it")
 	var here: Array = []
@@ -506,4 +506,4 @@ func test_a_day_reconciles_the_laws() -> void:
 	var p := String(held[held.size() - 1])
 	MapOwnership.set_owner(repo, s, p, _another_kingdom(), "test: lost")
 	TickEngine.new(repo).advance_day(s)
-	assert_false(s.law_in_force.has(LawsHeld.PROVINCE_PREFIX + p), "the day's end forgot it")
+	assert_false(s.country.law_in_force.has(LawsHeld.PROVINCE_PREFIX + p), "the day's end forgot it")

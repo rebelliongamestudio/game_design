@@ -38,7 +38,7 @@ func test_the_order_rides_and_the_regiment_waits() -> void:
 	if dest == Vector2.ZERO:
 		return
 	var home: Vector2 = Units.position_of(repo, s, r)
-	var before: float = s.metrics["treasury"]
+	var before: float = s.realm.treasury
 	var req := ActionRequest.make("ARMY_MARCH", {"regiment": code, "x": dest.x, "y": dest.y})
 	assert_eq(actions.validate(req, s), Msg.ok())
 	var out := actions.execute(req, s)
@@ -50,7 +50,7 @@ func test_the_order_rides_and_the_regiment_waits() -> void:
 		if Words.text(NameAnswers.of(repo, s), paid.reason).begins_with("a courier rides for"):
 			fee = is_equal_approx(paid.delta, -float(CourierKind.fee_of(repo, CourierKind.ORDINARY)))
 	assert_true(fee, "the fee is a ledger line with its reason")
-	assert_lt(float(s.metrics["treasury"]), before)
+	assert_lt(s.realm.treasury, before)
 	for day in int(repo.bal("courier_max_days")):
 		CourierArrivals.ride_day(repo, s)
 		if s.post.couriers.is_empty():
@@ -74,7 +74,7 @@ func test_a_unit_in_a_battle_takes_its_order_without_a_courier_or_fee() -> void:
 	var dest := _land_near(s, r)
 	assert_ne(dest, Vector2.ZERO)
 	var dest_m := MapCoords.pack_to_metres(repo, dest)
-	var treasury := float(s.metrics["treasury"])
+	var treasury := s.realm.treasury
 	var req := ActionRequest.make("ARMY_MARCH", {"regiment": code, "x": dest.x, "y": dest.y})
 	assert_eq(actions.validate(req, s), Msg.ok())
 	var expected_days := MarchForecast.march_days_between(repo, s, code, Units.position_of(repo, s, r),
@@ -85,7 +85,7 @@ func test_a_unit_in_a_battle_takes_its_order_without_a_courier_or_fee() -> void:
 	assert_true(result.ok)
 	assert_eq(s.post.couriers.size(), 1, "the local order adds no courier")
 	assert_eq(ArmyRoute.order_of(repo, s, code), ArmySystem.ORDER_MARCH)
-	assert_eq(float(s.metrics["treasury"]), treasury - OrderCost.gold_of(repo, "ARMY_MARCH"))
+	assert_eq(s.realm.treasury, treasury - OrderCost.gold_of(repo, "ARMY_MARCH"))
 	var old_id := s.post.couriers[0].id
 	assert_gt(int(s.regiments[code].order_id), old_id, "a local order supersedes the waiting remote order")
 	assert_true(CourierSystem.pending_for(s, code) == null, "superseded courier does not delay the local order")
@@ -122,10 +122,10 @@ func test_the_garrison_window_is_the_fee_and_the_orders_own_cost() -> void:
 	var actions := ActionSystem.new(repo)
 	var req := ActionRequest.make("ARMY_GARRISON", {"regiment": String(_marcher()["regiment_code"])})
 	var needs := OrderCost.gold_of(repo, "ARMY_GARRISON") + float(CourierKind.fee_of(repo, CourierKind.ORDINARY))
-	s.metrics["treasury"] = needs - 0.5
-	s.metrics["lord_gold"] = 0.0
+	s.realm.treasury = needs - 0.5
+	s.realm.lord_gold = 0.0
 	assert_eq(Msg.key_of(actions.validate(req, s)), "order.refused.courier_fee", "half a gold under the window")
-	s.metrics["treasury"] = needs
+	s.realm.treasury = needs
 	assert_eq(actions.validate(req, s), Msg.ok(), "exactly at the window")
 
 
@@ -137,10 +137,10 @@ func test_the_march_window_is_the_fee_and_the_orders_own_cost() -> void:
 	assert_ne(dest, Vector2.ZERO, "open land near the regiment")
 	var req := ActionRequest.make("ARMY_MARCH", {"regiment": r.regiment_code, "x": dest.x, "y": dest.y})
 	var needs := OrderCost.gold_of(repo, "ARMY_MARCH") + float(CourierKind.fee_of(repo, CourierKind.ORDINARY))
-	s.metrics["treasury"] = needs - 0.5
-	s.metrics["lord_gold"] = 0.0
+	s.realm.treasury = needs - 0.5
+	s.realm.lord_gold = 0.0
 	assert_eq(Msg.key_of(actions.validate(req, s)), "order.refused.courier_fee", "half a gold under the window")
-	s.metrics["treasury"] = needs
+	s.realm.treasury = needs
 	assert_eq(actions.validate(req, s), Msg.ok(), "exactly at the window")
 
 

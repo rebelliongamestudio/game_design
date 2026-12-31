@@ -19,7 +19,7 @@ func before_each() -> void:
 
 func __realm(figures: Dictionary) -> void:
 	for k: String in figures:
-		s.metrics[k] = figures[k]
+		s.realm.set_figure(k, figures[k])
 
 
 ## The answers to `event_id`, id -> its effects.
@@ -65,7 +65,7 @@ func test_the_page_holds_every_line_and_the_day_it_is_read() -> void:
 	assert_eq(page.keys(), ["treasury", "grain", "unrest", "peasant_contentment", "due"])
 	assert_string_contains(page["treasury"], "20,000")
 	assert_string_contains(page["treasury"], "13,500")
-	assert_string_contains(page["grain"], "39,600")
+	assert_string_contains(page["grain"], "1,980 carts")
 	assert_string_contains(page["unrest"], "25")
 	assert_string_contains(page["peasant_contentment"], "45")
 	assert_eq(page["due"], Words.text(NameAnswers.of(data, s), Calendar.date(11, 1)))
@@ -130,9 +130,9 @@ func test_the_page_keeps_the_figures_it_was_read_at() -> void:
 	EventEffects.apply("branch:c0_br_ending", s, data)
 	__realm({"grain": 90000.0})
 	assert_eq(MissiveLog.column(s, "truth").size(), 1, "one page")
-	assert_null(Bond.standing(s), "and no bond stands")
-	assert_string_contains(__page()["grain"], "37,200")
-	assert_string_contains(__page()["verdict"], "2,400 short")
+	assert_null(Bond._standing(s), "and no bond stands")
+	assert_string_contains(__page()["grain"], "1,860 carts")
+	assert_string_contains(__page()["verdict"], "120 carts short")
 	assert_eq(MissiveLog.unseen(s), 1, "it lies there to be read again")
 
 
@@ -146,7 +146,7 @@ func test_the_ending_says_which_line_decided_it() -> void:
 	var ending := EventSystem.new(data).roll(s)
 	assert_eq(ending.event_id, "c0_16")
 	var said := Words.text(NameAnswers.of(data, s), ending.note)
-	assert_string_contains(said, "2,400 short")
+	assert_string_contains(said, "120 carts short")
 	assert_string_contains(said, "6 too high")
 	assert_false(said.contains("13,500"), "nothing of a line that was met")
 
@@ -155,7 +155,7 @@ func test_no_other_letter_pushes_the_page_off_the_board() -> void:
 	__give()
 	for i in int(data.bal("missive_keep_per_column")) + 5:
 		MissiveLog.add(data, s, Missive.new("monthly", "truth", i, MapTarget.point(Vector2.ZERO), "A letter", []))
-	assert_not_null(Bond.standing(s))
+	assert_not_null(Bond._standing(s))
 
 
 ## The figures are noted when the month of the reckoning opens. What the king gathers, or loses,
@@ -173,11 +173,11 @@ func test_a_king_who_waits_past_the_reckoning_is_held_to_its_month() -> void:
 	Bond.open_month(data, s)
 	s = SuiteData.reloaded(s)
 	assert_eq(s.court.event_state.reckoning.tick, int(data.bal("bond_month")))
-	assert_string_contains(__page()["grain"], "2,400 short")
+	assert_string_contains(__page()["grain"], "120 carts short")
 	EventEffects.apply("branch:c0_br_ending", s, data)
 	assert_eq(s.court.event_state.scheduled[0].event_id, "c0_16")
-	assert_string_contains(__page()["grain"], "37,200")
-	assert_string_contains(__page()["verdict"], "2,400 short")
+	assert_string_contains(__page()["grain"], "1,860 carts")
+	assert_string_contains(__page()["verdict"], "120 carts short")
 	assert_false(__page()["verdict"].contains("unrest"), "nor is he charged with what came after")
 
 
@@ -195,8 +195,8 @@ func test_only_the_bonds_branches_read_the_noted_figures() -> void:
 	__give()
 	s.tick = int(data.bal("bond_month"))
 	Bond.open_month(data, s)
-	assert_false(Bond.figures_for(s, "c0_br_ending").is_empty())
-	assert_eq(Bond.figures_for(s, "c0_br_sermons"), {} as Dictionary[String, float])
+	assert_false(Bond._figures_for(s, "c0_br_ending").is_empty())
+	assert_eq(Bond._figures_for(s, "c0_br_sermons"), {} as Dictionary[String, float])
 
 
 ## A reign begun before there was a page reads its branch as it did.
@@ -215,5 +215,5 @@ func test_the_council_speaks_of_the_pages_lines() -> void:
 		s.court.event_state_to_write().flags.assign(flags)
 		for tick in range(6, 12):
 			s.tick = tick
-			for l: TriggerDsl.MetricLine in Bond.lines(data, s, "c0_br_ending"):
+			for l: TriggerDsl.MetricLine in Bond._lines(data, s, "c0_br_ending"):
 				assert_eq(ConcernScanner.line_of(s, data, l.metric), l.bound, "%s, month %d, %s" % [l.metric, tick, flags])

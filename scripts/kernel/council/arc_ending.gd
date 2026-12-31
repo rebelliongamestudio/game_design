@@ -23,5 +23,6 @@ static func of(line: CsvLine) -> ArcEnding:
 	return out
 
 
+## Why the story ended so, in the table's words.
 func explained() -> Variant:
 	return said("reason", reason)

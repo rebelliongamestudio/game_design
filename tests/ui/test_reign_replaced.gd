@@ -3,6 +3,7 @@ extends "res://tests/ui/battle_window_test.gd"
 ## old one stands over it, whichever were open, and none holds its clock.
 
 
+const SavesList := preload("res://tests/ui/saves_list.gd")
 func before_each() -> void:
 	super()
 	LookTables.numbers["map3d_default"] = 0.0   # one test alone needs the map open
@@ -33,15 +34,12 @@ func __saved_court() -> GameRoot:
 ## Saves a reign that is under way: its title card is behind it, so a load brings none.
 func __save() -> void:
 	session.run(&"mark_card_seen", ["title"])
-	assert_true(session.run(&"save_campaign", [session.save_path, 1]))
+	assert_true(session.run(&"save_campaign", [save_path(), 1]))
 
 
 func __load(root: GameRoot) -> void:
 	session.menu_requested.emit()
-	var row := root.pause_menu().get_node("Panel/Col/LoadGame") as Button
-	if session.kernel.unsaved:
-		row.pressed.emit()   # an unsaved reign: the first press only asks
-	row.pressed.emit()
+	await SavesList.go_on_with(root)
 	await wait_process_frames(3)
 
 
@@ -58,7 +56,7 @@ func test_no_overlay_of_the_old_reign_stands_over_a_loaded_one() -> void:
 	root.ledger_screen().open()
 	root.battles.open_prisoners()
 	root.battles.open_result_of_the_day(-1)
-	root.battles.open_character_record(session.kernel.state.characters.keys()[0])
+	root.battles.open_character_record(session.kernel.state.people.characters.keys()[0])
 	root.open_recruitment()
 	root.open_graphics_page()
 	session.clock.hold("parley_result")
@@ -78,7 +76,7 @@ func test_every_window_of_the_shell_is_an_overlay_in_order() -> void:
 	__make_pages(root)
 	root.battles.open_prisoners()
 	root.battles.open_reports()
-	root.battles.open_character_record(session.kernel.state.characters.keys()[0])
+	root.battles.open_character_record(session.kernel.state.people.characters.keys()[0])
 	root.open_recruitment()
 	root.open_graphics_page()
 	var known: Array[Node] = [root.current_screen, root.fps_counter()]

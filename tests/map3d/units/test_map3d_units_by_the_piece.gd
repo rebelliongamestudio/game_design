@@ -55,8 +55,9 @@ func _fight(count: int) -> void:
 		var battle := Battle.from_dict({"id": 1, "town": "", "rounds": 0, "place_x_m": int(row.x), "place_y_m": int(row.y), "att": {"units": []},
 			"def": {"units": _codes.slice(0, count)}, "deployment_axis_deg": 0, "cells": cells, "cells_version": 1})
 		for i in count:
-			BattleReport.enroll(st, battle, _codes[i], "def")
-		st.battles.assign([battle]))
+			BattleReport._enroll(st, battle, _codes[i], "def")
+		Battle.take_off(st, Battle.ids(st))
+		st.battle.add_battle(battle))
 
 
 func _nodes(units: Map3DLayerUnits) -> Array:
@@ -130,7 +131,7 @@ func test_a_piece_made_for_a_battle_that_is_over_is_let_go() -> void:
 			break
 		_share.share_out()
 	assert_eq(units._build.__spares.size(), 2, "half are made")
-	session.fixture(func(st: GameState) -> void: st.battles.clear())
+	session.fixture(func(st: GameState) -> void: Battle.take_off(st, Battle.ids(st)))
 	_settle(units, func() -> void: assert_eq(_formed(units), 0))
 	assert_eq(_nodes(units), were, "nobody was built anew")
 	assert_eq(units._build.__spares.size(), 0)

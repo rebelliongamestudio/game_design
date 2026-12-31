@@ -23,7 +23,7 @@ func before_each() -> void:
 	s = SuiteData.summoned(repo, SuiteData.campaign(repo, 42))
 	code = ""
 	town = ""
-	var m: Character = s.characters[String(s.council["marshal"])]
+	var m := Character.edit_of(s, String(s.people.council["marshal"]))
 	m.skills["sk_admin"] = 16
 	m.opinion = 50
 	m.traits = []
@@ -52,11 +52,11 @@ func before_each() -> void:
 		if String(c) != code:
 			var use := ArmyStores.supply_use(repo, Units.row(repo, String(c)), s)
 			Regiment.edit_of(s, c).supplies = ArmyStores.max_units(repo, use) + use
-	s.march.set_line(code, SupplyLines.new_record(town, 1000, 1))
+	s.march.set_line(code, SupplyLines._new_record(town, 1000, 1))
 	s.march.line_to_write(code).state = SupplyLines.FLOWING
 	Regiment.edit_of(s, code).supplies = 0
 	s.day = 5
-	s.metrics["treasury"] = 100000.0
+	s.realm.treasury = 100000.0
 	_stock(town, 100000)
 
 func _px_km(px: float) -> float:
@@ -102,7 +102,7 @@ func test_a_town_ahead_breaks_the_line_once_and_it_delivers_nothing() -> void:
 	assert_eq(int(s.regiments[code].supplies), 0, "nothing arrives")
 	assert_eq(int(_ln().m_drawn), 0)
 	assert_eq(int(_ln().m_fee), 0, "no cartage, as a cut line")
-	assert_eq(float(s.metrics["treasury"]), 100000.0)
+	assert_eq(s.realm.treasury, 100000.0)
 	var again := SupplyLines.day_step(repo, s, s.post.couriers)
 	assert_eq(String(_ln().state), SupplyLines.FRONT)
 	assert_eq(_of(again, "front").size(), 0, "not said every day")
@@ -183,7 +183,7 @@ func test_the_home_town_refill_is_not_touched() -> void:
 		_stock(held, 100000)
 		if ahead != held:
 			_stock(ahead, 100000)
-		s.march.set_line(c, SupplyLines.new_record(ahead, 1000, 1))
+		s.march.set_line(c, SupplyLines._new_record(ahead, 1000, 1))
 		s.march.line_to_write(c).state = SupplyLines.FLOWING
 		var ev := SupplyLines.day_step(repo, s, s.post.couriers)
 		assert_eq(String(s.march.supply_lines[c].state), SupplyLines.FRONT)
@@ -280,14 +280,14 @@ func test_a_cut_road_wins_and_clears_into_front() -> void:
 	var was := [foe.x, foe.y]
 	@warning_ignore("integer_division")
 	var mid := route[route.size() / 2]
-	Unit.edit_of(s, foe.regiment_code).x = mid.x
-	Unit.edit_of(s, foe.regiment_code).y = mid.y
+	s.force.unit_to_write(foe.regiment_code).x = mid.x
+	s.force.unit_to_write(foe.regiment_code).y = mid.y
 	var ev := SupplyLines.day_step(repo, s, s.post.couriers)
 	assert_eq(String(_ln().state), SupplyLines.CUT)
 	assert_eq(_of(ev, "cut").size(), 1)
 	assert_eq(_of(ev, "front").size(), 0)
-	Unit.edit_of(s, foe.regiment_code).x = was[0]
-	Unit.edit_of(s, foe.regiment_code).y = was[1]
+	s.force.unit_to_write(foe.regiment_code).x = was[0]
+	s.force.unit_to_write(foe.regiment_code).y = was[1]
 	ev = SupplyLines.day_step(repo, s, s.post.couriers)
 	assert_eq(String(_ln().state), SupplyLines.FRONT)
 	assert_eq(_of(ev, "front").size(), 1)

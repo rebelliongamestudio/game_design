@@ -24,7 +24,7 @@ func _filled() -> GameState:
 		"host": "raid_main", "wounded_arms": {"infantry": 2, "archer": 1}})
 	EnemyAi.raise(s, "raid_main", EnemyHost.from_dict({"mode": "ADVANCE", "role": "main", "target": "burg_3",
 		"regiments": [code], "plunder": 12, "assault": 0, "next_think": 17, "sieged_days": 0}))
-	s.battles.append(Battle.from_dict({"id": 1, "x_m": 5100, "y_m": -620, "start_day": 16, "rounds": 2,
+	s.battle.add_battle(Battle.from_dict({"id": 1, "x_m": 5100, "y_m": -620, "start_day": 16, "rounds": 2,
 		"attackers": [code], "defenders": ["player_reg"], "stance": {"player_reg": "hold"},
 		"log": [{"round": 1, "eff": 640, "lines": ["The raiders press the ford."]}],
 		"decided": false, "tier": ""}))
@@ -62,14 +62,14 @@ func test_foes_hosts_battles_round_trip() -> void:
 	assert_eq(StateRecord.save_table(back.foes), StateRecord.save_table(s.foes), "foes item for item")
 	assert_eq(StateRecord.save_table(back.force.hosts), StateRecord.save_table(s.force.hosts), "hosts item for item")
 	assert_eq(StateRecord.save_table(back.enemy.minds), StateRecord.save_table(s.enemy.minds), "and their minds")
-	assert_eq(StateRecord.save_list(back.battles), StateRecord.save_list(s.battles), "battles item for item")
+	assert_eq(StateRecord.save_list(back.battle.battles), StateRecord.save_list(s.battle.battles), "battles item for item")
 	assert_eq(back.battle.foe_next_id, 4)
 	var code := String(ArmySystem.host_units(repo, null, repo.raid_hosts[0])[0])
 	assert_eq(back.foes[code].x_m, 5100)
 	assert_eq(back.foes[code].y_m, -620, "a negative metre survives")
 	assert_eq(String(back.force.hosts["raid_main"].mode), "ADVANCE")
-	assert_eq(back.battles.size(), 1)
-	var b: Battle = back.battles[0]
+	assert_eq(back.battle.battles.size(), 1)
+	var b: Battle = back.battle.battles[0]
 	assert_eq((b.extra["attackers"] as Array)[0], code, "the battle's attackers list survives in order")
 	assert_eq(int(((b.extra["log"] as Array)[0] as Dictionary)["eff"]), 640, "nested log lines survive")
 	assert_false(bool(b.extra["decided"]))
@@ -80,7 +80,7 @@ func test_no_float_in_the_values_or_the_encoding() -> void:
 	var found: Array = []
 	_floats_in(StateRecord.save_table(s.foes), "foes", found)
 	_floats_in(StateRecord.save_table(s.force.hosts), "hosts", found)
-	_floats_in(s.battles, "battles", found)
+	_floats_in(s.battle.battles, "battles", found)
 	assert_eq(found, [], "no float in the state's own values")
 	var d := s.to_dict()
 	for key: String in ["foes", "hosts", "minds", "battles", "foe_next_id"]:
@@ -89,7 +89,7 @@ func test_no_float_in_the_values_or_the_encoding() -> void:
 	var back := SuiteData.load_save(repo, d)
 	_floats_in(StateRecord.save_table(back.foes), "foes", found)
 	_floats_in(StateRecord.save_table(back.force.hosts), "hosts", found)
-	_floats_in(back.battles, "battles", found)
+	_floats_in(back.battle.battles, "battles", found)
 	assert_eq(found, [], "and none comes back from a load")
 	assert_eq(typeof(back.battle.foe_next_id), TYPE_INT)
 
@@ -147,15 +147,15 @@ func test_a_saved_battle_round_trips_bit_exact() -> void:
 	var state := BattleScenario.contact(repo, 10)
 	var engine := TickEngine.new(repo)
 	Play.day(engine, state, true)
-	assert_eq(state.battles.size(), 1)
-	var battle: Battle = state.battles[0]
+	assert_eq(state.battle.battles.size(), 1)
+	var battle: Battle = state.battle.battles[0]
 	for key: String in ["cells", "cells_version", "joined_day", "formed_day"]:
 		assert_true(battle.to_dict().has(key), key)
 	for side: String in Battle.SIDES:
 		assert_true(battle.side(side).to_dict().has("brought"), side)
 	var text := JSON.stringify(state.to_dict(), "", true)
 	var back := SuiteData.load_save(repo, JSON.parse_string(text))
-	assert_eq(StateRecord.save_list(back.battles), StateRecord.save_list(state.battles))
+	assert_eq(StateRecord.save_list(back.battle.battles), StateRecord.save_list(state.battle.battles))
 	assert_eq(JSON.stringify(back.to_dict(), "", true), text)
 	for day: int in 3:
 		Play.day(engine, state, true)

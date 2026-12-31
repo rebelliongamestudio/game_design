@@ -43,12 +43,12 @@ func _view() -> Map3DView:
 	var own := Units.regiments_of(repo, repo.resolve_realm("player_realm"), state)
 	var keep: Array = own.filter(func(r: Unit) -> bool: return not r.is_naval).slice(0, 2)
 	var fleet: Unit = own.filter(func(r: Unit) -> bool: return r.is_naval)[0]
-	for code: String in state.army_roster.keys():
-		if state.army_roster[code].kingdom_code == repo.resolve_realm("player_realm"): state.army_roster.erase(code)
+	for code: String in state.force.army_roster.keys():
+		if state.force.army_roster[code].kingdom_code == repo.resolve_realm("player_realm"): state.force.drop_unit(code)
 	for i: int in keep.size():
 		var row: Unit = keep[i]
 		var code := row.regiment_code
-		state.army_roster[code] = row
+		state.force.put_unit(code, row)
 		assert_true(Personnel.replace(repo, state, code, 1000 if i == 0 else 1).is_ok())
 	var view := Map3DView.create(repo, _fixture).feed(func() -> GameState: return state)
 	view.set_meta("fleet_fixture", fleet)
@@ -94,7 +94,7 @@ func test_one_mode_swaps_models_legend_and_unit_rectangles_without_state_changes
 	var view := _view()
 	var st := view._ctx.game.state()
 	var before := SaveLoad.state_hash(st)
-	var geometry := StateRecord.save_list(st.battles)
+	var geometry := StateRecord.save_list(st.battle.battles)
 	assert_false(view._mode.symbols)
 	assert_eq(view._units.drawn_count(), 2)
 	var layer := view._world.get_node("Units") as Map3DLayerUnits
@@ -128,7 +128,7 @@ func test_one_mode_swaps_models_legend_and_unit_rectangles_without_state_changes
 	assert_false(legend.visible)
 	assert_eq(view._units.drawn_count(), 2)
 	assert_eq(SaveLoad.state_hash(st), before)
-	assert_eq(StateRecord.save_list(st.battles), geometry)
+	assert_eq(StateRecord.save_list(st.battle.battles), geometry)
 
 
 func test_wounded_only_unit_remains_one_symbol_and_never_reads_strength() -> void:
@@ -395,8 +395,8 @@ func test_hidden_mutation_keeps_one_stale_unknown_symbol_and_no_unseen_symbol() 
 	var before := SaveLoad.state_hash(st)
 	view._hud.armies().markers()
 	assert_eq(SaveLoad.state_hash(st), before, "drawing never publishes sightings")
-	Unit.edit_of(st, foes[0]).organization_arm = "cavalry"
-	Unit.edit_of(st, foes[0]).is_royal = true
+	st.force.unit_to_write(foes[0]).organization_arm = "cavalry"
+	st.force.unit_to_write(foes[0]).is_royal = true
 	assert_eq(looks.call(view._hud.armies().markers()), looks.call(markers), "stale symbols never sample hidden live arm or royal metadata")
 
 
@@ -405,7 +405,7 @@ func test_fleet_counter_and_symbol_are_mutually_exclusive() -> void:
 	var st := view._ctx.game.state()
 	var reg: Unit = view.get_meta("fleet_fixture")
 	var code := reg.regiment_code
-	st.army_roster[code] = reg
+	st.force.put_unit(code, reg)
 	view.look_at_pack(Units.position_of(view._repo, st, reg), 1500)
 	var near := view._hud.armies().markers().filter(func(m: ArmyMark) -> bool: return m.code == code)
 	assert_eq(near.size(), 1)
@@ -421,13 +421,13 @@ func test_camera_jitter_and_json_reload_preserve_the_campaign_and_its_battles() 
 	var view := _view()
 	var st := view._ctx.game.state()
 	var before := SaveLoad.state_hash(st)
-	var battles := StateRecord.save_list(st.battles)
+	var battles := StateRecord.save_list(st.battle.battles)
 	var target := view._ctx.to_pack(view.context().cam.target)
 	for sample: Array in [[2000.0, true], [1790.0, true], [1810.0, true], [1600.0, false], [1790.0, false], [1810.0, false]]:
 		view.look_at_pack(target, sample[0])
 		assert_eq(view._mode.symbols, sample[1])
 		assert_eq(SaveLoad.state_hash(st), before)
-		assert_eq(StateRecord.save_list(st.battles), battles)
+		assert_eq(StateRecord.save_list(st.battle.battles), battles)
 	var reloaded := SuiteData.reloaded(st)
 	view._ctx.game.state_fn = func() -> GameState: return reloaded
 	view.look_at_pack(target, 2000)
@@ -449,8 +449,9 @@ func test_a_pan_places_no_figure_and_their_boxes_follow() -> void:
 	var at := MapCoords.pack_to_metres(repo, target)
 	Regiment.edit_of(st, code).x_m = at.x
 	Regiment.edit_of(st, code).y_m = at.y
-	st.battles = [Battle.from_dict({"place_x_m": at.x, "place_y_m": at.y, "town": "", "att": {"units": []}, "def": {"units": [code]}, "deployment_axis_deg": 0,
-		"cells": {code: {"line": BattleCells.FRONT, "file": 0}}, "cells_version": 1})]
+	Battle.take_off(st, Battle.ids(st))
+	st.battle.add_battle(Battle.from_dict({"place_x_m": at.x, "place_y_m": at.y, "town": "", "att": {"units": []}, "def": {"units": [code]}, "deployment_axis_deg": 0,
+		"cells": {code: {"line": BattleCells.FRONT, "file": 0}}, "cells_version": 1}))
 	units.refresh()
 	var piece := units.built_piece(code)
 	assert_true(piece.in_battle())

@@ -16,7 +16,7 @@ func before_each() -> void:
 	repo = SuiteData.repo()
 	s = SuiteData.campaign(repo, 42)
 	realm = repo.resolve_realm("player_realm")
-	s.metrics["treasury"] = 5000.0
+	s.realm.treasury = 5000.0
 	s.post.missives = []
 
 
@@ -43,7 +43,7 @@ func _ride_all() -> Array[CourierRide]:
 
 
 func test_a_decree_files_a_letter_with_its_courier_count() -> void:
-	var sent := LawDecrees.decree(repo, s, "tax_rate", "7")
+	var sent := LawDecrees._decree(repo, s, "tax_rate", "7")
 	assert_gt(sent.size(), 0)
 	var letters := _law_letters()
 	assert_eq(letters.size(), 1, "one letter, at once")
@@ -66,7 +66,7 @@ func test_a_decree_files_a_letter_with_its_courier_count() -> void:
 
 
 func test_the_last_delivery_files_the_reach_letter_once() -> void:
-	var sent := LawDecrees.decree(repo, s, "tax_rate", "7")
+	var sent := LawDecrees._decree(repo, s, "tax_rate", "7")
 	# ride day by day, the calendar turning after each day's end as
 	# TickEngine.advance_day turns it
 	var events: Array = []
@@ -96,7 +96,7 @@ func test_the_last_delivery_files_the_reach_letter_once() -> void:
 
 
 func test_a_lost_last_courier_files_the_reach_letter_with_the_short_count() -> void:
-	var sent := LawDecrees.decree(repo, s, "tax_rate", "7")
+	var sent := LawDecrees._decree(repo, s, "tax_rate", "7")
 	assert_gt(sent.size(), 1, "a realm of more than one province")
 	# every courier but the first has delivered; the first's fuse runs out
 	var last: Courier = sent[0]
@@ -140,15 +140,15 @@ func test_law_letters_are_kept_apart_from_the_rest() -> void:
 		"the receipts untouched")
 	assert_eq(s.post.missives.filter(func(m: Missive) -> bool: return m.kind == "supply").size(), 3,
 		"the supply letters untouched")
-	assert_eq(MissiveLog.keep_group("law"), "law")
-	assert_eq(MissiveLog.keep_group("supply_month"), "supply")
-	assert_eq(MissiveLog.keep_group("battle"), "battle")
-	assert_eq(MissiveLog.keep_group("receipt"), "receipt")
-	assert_eq(MissiveLog.keep_group("monthly"), "")
+	assert_eq(MissiveLog._keep_group("law"), "law")
+	assert_eq(MissiveLog._keep_group("supply_month"), "supply")
+	assert_eq(MissiveLog._keep_group("battle"), "battle")
+	assert_eq(MissiveLog._keep_group("receipt"), "receipt")
+	assert_eq(MissiveLog._keep_group("monthly"), "")
 
 
 func test_the_news_bar_is_told_once_when_all_have_arrived() -> void:
-	var sent := LawDecrees.decree(repo, s, "tax_rate", "7")
+	var sent := LawDecrees._decree(repo, s, "tax_rate", "7")
 	assert_gt(sent.size(), 1)
 	var leaving := CourierSystem.setting_out(repo, s, 0)
 	assert_eq(leaving.size(), sent.size(), "every courier sets out")
@@ -164,7 +164,7 @@ func test_the_news_bar_is_told_once_when_all_have_arrived() -> void:
 	var other := CourierRide.Orders.new()
 	other.what = CourierRide.DELIVERED
 	other.regiment = "x"
-	assert_eq(Array(Words.each(NameAnswers.of(repo, s), CourierNews.news(repo, [other]))), [Words.text(NameAnswers.of(repo, s), CourierNews.headline(repo, other))])
+	assert_eq(Array(Words.each(NameAnswers.of(repo, s), CourierNews.news(repo, [other]))), [Words.text(NameAnswers.of(repo, s), CourierNews._headline(repo, other))])
 
 
 ## A decree overtaken while its couriers ride (here the newer decree's
@@ -172,9 +172,9 @@ func test_the_news_bar_is_told_once_when_all_have_arrived() -> void:
 ## nothing and files no reach letter, and the news says them as ONE counted
 ## line, never a line a courier.
 func test_a_stale_courier_of_an_older_decree_closes_nothing() -> void:
-	var old := LawDecrees.decree(repo, s, "tax_rate", "7")
-	s.law_cooldown.erase("tax_rate")
-	var newer := LawDecrees.decree(repo, s, "tax_rate", "4")
+	var old := LawDecrees._decree(repo, s, "tax_rate", "7")
+	s.country.law_cooldown.erase("tax_rate")
+	var newer := LawDecrees._decree(repo, s, "tax_rate", "4")
 	assert_eq(newer.size(), old.size())
 	assert_gt(old.size(), 1, "a realm of more than one province")
 	# the newer decree's couriers are delivered first, where they rode
@@ -202,7 +202,7 @@ func test_a_stale_courier_of_an_older_decree_closes_nothing() -> void:
 ## news says them as one line at most, counted when more than one.
 func test_an_event_over_a_riding_decree_is_said_once_a_day() -> void:
 	var was := int(LawSystem.decreed(repo, s, "tariff_rate"))
-	var sent := LawDecrees.decree(repo, s, "tariff_rate", str(was + 1 if was < 10 else was - 1))
+	var sent := LawDecrees._decree(repo, s, "tariff_rate", str(was + 1 if was < 10 else was - 1))
 	assert_gt(sent.size(), 1)
 	EventEffects.apply("law:tariff_rate:+1", s, repo, "test")
 	var label := repo.laws["tariff_rate"].label
@@ -223,7 +223,7 @@ func test_an_event_over_a_riding_decree_is_said_once_a_day() -> void:
 	assert_true(crowded, "some day brought more than one home")
 	# one courier alone is still said by name (headline)
 	var one := CourierSystem.event_of("stale", sent[0])
-	assert_eq(Array(Words.each(NameAnswers.of(repo, s), CourierNews.news(repo, [one]))), [Words.text(NameAnswers.of(repo, s), CourierNews.headline(repo, one))])
+	assert_eq(Array(Words.each(NameAnswers.of(repo, s), CourierNews.news(repo, [one]))), [Words.text(NameAnswers.of(repo, s), CourierNews._headline(repo, one))])
 	# a batch of set-aside and lost couriers of one decree: one line
 	var lost := CourierSystem.event_of("fuse", sent[1])
 	assert_eq(Array(Words.each(NameAnswers.of(repo, s), CourierNews.news(repo, [one, lost]))),

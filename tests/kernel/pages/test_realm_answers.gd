@@ -54,7 +54,7 @@ func test_another_realms_strength_is_common_talk() -> void:
 
 
 func test_who_is_at_court() -> void:
-	var minister := String(k.state.council.values()[0])
+	var minister := String(k.state.people.council.values()[0])
 	assert_true(k.realm.is_at_court(minister))
 	assert_false(k.realm.is_at_court("you"), "the king himself")
 	assert_false(k.realm.is_at_court("nobody"))
@@ -65,7 +65,7 @@ func test_a_decree_is_answered_at_once_and_has_its_number() -> void:
 	assert_eq(k.laws.decreed(law), LawSystem.decreed(k.data, k.state, law))
 	assert_eq(k.laws.decree_id(law), LawDecree.id_of(k.state, law))
 	assert_eq(k.laws.decreed("no such law"), "")
-	__edit(func(s: GameState) -> void: s.law_decree[law] = LawDecree.new("x", 9, 1))
+	__edit(func(s: GameState) -> void: s.country.decree(law, LawDecree.new("x", 9, 1)))
 	assert_eq(k.laws.decreed(law), "x")
 	assert_eq(k.laws.decree_id(law), 9)
 
@@ -73,7 +73,7 @@ func test_a_decree_is_answered_at_once_and_has_its_number() -> void:
 func test_how_a_thing_stands_with_the_king() -> void:
 	var things := LearningRule.at_tier(k.data, "renaissance", 1)
 	var stands := func() -> Array: return things.map(func(r: LearningRule) -> int: return k.learning.stand_of(r.code))
-	__edit(func(s: GameState) -> void: s.learning.clear())
+	__edit(func(s: GameState) -> void: s.country.learning.clear())
 	assert_eq(stands.call(), [0, 0, 0], "SHUT below the score")
 	assert_eq(k.learning.stand_of("no such thing"), LearningAnswers.Stand.SHUT)
 	var need := DevelopmentTier.score_for(k.data, "renaissance", 1)
@@ -84,19 +84,19 @@ func test_how_a_thing_stands_with_the_king() -> void:
 	assert_eq(k.learning.waiting(), Learnings.waiting(k.data, k.state))
 	assert_null(k.learning.chosen("renaissance", 1))
 	var today := k.state.absolute_day()
-	__edit(func(s: GameState) -> void: s.learning.append(Learning.of(things[1], today)))
+	__edit(func(s: GameState) -> void: s.country.learn(Learning.of(things[1], today)))
 	assert_eq(stands.call(), [LearningAnswers.Stand.CLOSED, LearningAnswers.Stand.AT_WORK, LearningAnswers.Stand.CLOSED])
 	assert_eq(k.learning.chosen("renaissance", 1).ready_day, today + things[1].days)
 	__edit(func(s: GameState) -> void:
-		s.learning.clear()
-		s.learning.append(Learning.of(things[1], today - things[1].days)))
+		s.country.learning.clear()
+		s.country.learn(Learning.of(things[1], today - things[1].days)))
 	assert_eq(k.learning.stand_of(things[1].code), LearningAnswers.Stand.MASTERED)
 
 
 func test_a_figure_by_its_name() -> void:
-	for metric: String in k.state.metrics.keys() + [ArmyTraining.FIGURE, "no such figure"]:
+	for metric: String in RealmData.FIGURES + [ArmyTraining.FIGURE, "no such figure"]:
 		assert_eq([k.realm.figure(metric), k.realm.has_figure(metric)],
-			[RealmFigures.now(k.data, k.state, metric), RealmFigures.has(k.state, metric)], metric)
+			[RealmFigures.now(k.data, k.state, metric), RealmFigures.has(metric)], metric)
 
 
 func test_a_faction_is_there_once_it_is_founded() -> void:

@@ -12,6 +12,8 @@ class Said:
 	extends RefCounted
 	var kind := ""      ## OrderLesson.kind
 	var speaker := ""   ## the person's id
+	var day := 0        ## the day the order was given
+	var order: Variant = ""  ## its name (OrderOutcome.notes)
 	var changes: Array = []  ## messages: what it moved and whom it pleased; [] when nothing changed yet
 	var lesson := ""    ## OrderLesson.lesson: what follows from it
 	var months := 0     ## for how long the order cannot be given again
@@ -29,11 +31,13 @@ static func of(data: DataRepository, state: GameState, report: TickReport, known
 		return null
 	var proposed := SuggestionGenerator.adviser_seat(report, ActionRequest.make(outcome.action_code, outcome.params))
 	var seat := EmptySeats.speaker(data, state, proposed if proposed != "" else row.seat)
-	if not state.council.has(seat):
+	if not state.people.council.has(seat):
 		return null
 	var said := Said.new()
 	said.kind = row.kind()
-	said.speaker = state.council[seat]
+	said.day = state.absolute_day()
+	said.order = outcome.notes
+	said.speaker = state.people.council[seat]
 	said.changes = __moved(data, state, outcome) + __judged(state, outcome, said.speaker)
 	said.lesson = row.unfelt if row.unfelt != "" and not __won_regard(outcome) else row.lesson
 	said.months = data.actions[row.order].cooldown_ticks
@@ -59,16 +63,19 @@ static func __moved(data: DataRepository, state: GameState, outcome: OrderOutcom
 	var sums: Dictionary[String, float] = {}
 	for effect in outcome.effects:
 		var change := effect as Change.OfMetric
-		if change != null and change.regiment == "" and RealmFigures.has(state, change.metric):
+		if change != null and change.regiment == "" and RealmFigures.has(change.metric):
 			sums[change.metric] = sums.get(change.metric, 0.0) + change.delta
 	var items: Array = []
 	for metric in sums:
 		var by := absf(sums[metric])
 		if by < LEAST:
 			continue
+		var told: Variant = Msg.grouped(roundi(by)) if is_equal_approx(by, roundf(by)) else "%.1f" % by
+		if GoodsFigure.pool_of(metric) != "":   # goods are told in carts, a loss rounded up
+			told = GoodsFigure.cost(metric, roundi(by)) if sums[metric] < 0.0 else GoodsFigure.stored(metric, roundi(by))
 		items.append(Msg.make("court.lesson.up" if sums[metric] > 0.0 else "court.lesson.down",
 			{"field_lower": WorldField.label_of(data, "metrics." + metric),
-				"num": Msg.grouped(roundi(by)) if is_equal_approx(by, roundf(by)) else "%.1f" % by}))
+				"num": told}))
 	return [] if items.is_empty() else [Msg.make("court.lesson.moved", {"items": items})]
 
 
@@ -78,7 +85,7 @@ static func __judged(state: GameState, outcome: OrderOutcome, speaker: String) -
 	var most := ""
 	var least := ""
 	for id in sums:
-		if id == speaker or not state.characters.has(id):
+		if id == speaker or not state.people.characters.has(id):
 			continue
 		if sums[id] > (sums[most] if most != "" else 0.0):
 			most = id

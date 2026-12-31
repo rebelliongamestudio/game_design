@@ -32,6 +32,11 @@ func _new_part(field: String) -> StateRecord:
 	return Letters.new()
 
 
+## Every proposal, the oldest first. To be read.
+static func all(state: GameState) -> Array[PrisonerProposal]:
+	return state.army.prisoner_proposals
+
+
 ## The proposal `id`, null for none.
 static func find(state: GameState, id: String) -> PrisonerProposal:
 	for proposal in state.army.prisoner_proposals:
@@ -108,7 +113,7 @@ class Custody:
 	func same_as(other: Custody) -> bool:
 		return to_dict() == other.to_dict()
 
-	func holder_codes() -> Array[String]:
+	func _holder_codes() -> Array[String]:
 		var codes := holders.keys()
 		codes.sort()
 		return codes

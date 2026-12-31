@@ -19,7 +19,7 @@ func before_all() -> void:
 	data = SuiteData.repo()
 	s = SuiteData.summoned(data, SuiteData.campaign(data, 42))
 	for purse: String in ["treasury", "lord_gold"]:
-		s.metrics[purse] = 90000.0
+		s.realm.set_figure(purse, 90000.0)
 	system = ActionSystem.new(data)
 
 
@@ -29,7 +29,7 @@ func test_every_order_answers_in_words_whatever_it_is_given() -> void:
 		var rule := data.actions[code]
 		if not ActionRule.executes(data, code):
 			continue
-		for target: String in ["", String(s.council.values()[0])]:
+		for target: String in ["", String(s.people.council.values()[0])]:
 			for param in rule.params:
 				for odd: Variant in ODD:
 					var request := ActionRequest.make(code, __sound(rule).merged({param: odd}, true), target)
@@ -117,7 +117,7 @@ func __sound(rule: ActionRule) -> Dictionary:
 	var of_kind := {ActionRule.TEXT: "x", ActionRule.NAME: 1, ActionRule.WHOLE: 5, ActionRule.NUMBER: 100.0, ActionRule.FLAG: true,
 		ActionRule.LIST: [], ActionRule.POINTS: [], ActionRule.RECORD: {}}
 	var known := {"regiment": mine, "town": TownStores.realm_towns(data, s)[0], "house": HouseContract.houses(data, s)[0],
-		"kingdom": s.realms.keys()[0], "pool": "civil", "manor": data.manors.keys()[0], "province": data.provinces.keys()[0], "lender": "guilds"}
+		"kingdom": s.realm.realms.keys()[0], "pool": "civil", "manor": data.manors.keys()[0], "province": data.provinces.keys()[0], "lender": "guilds"}
 	var out := {}
 	for param in rule.params:
 		if rule.params[param] != ActionRule.OWN:

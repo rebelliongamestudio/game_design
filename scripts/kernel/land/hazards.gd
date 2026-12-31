@@ -36,42 +36,37 @@ static func add(state: GameState, id: String, kind: String, label: Variant, cell
 	hazard.start = start
 	hazard.end = end
 	hazard.source = source
-	state.hazards[id] = hazard
-	state.hazards_rev += 1
+	state.country.lay(id, hazard)
 
 
 ## Ends a hazard now (an event's hook); its record stays.
 static func end_now(state: GameState, id: String) -> void:
-	if state.hazards.has(id):
-		var hazard := StateRecord.edit(state.hazards, id) as Hazard
-		hazard.touch()
-		hazard.end = state.tick
-		state.hazards_rev += 1
+	if state.country.hazards.has(id):
+		state.country.hazard_to_write(id).end = state.tick
 
 
 static func is_active(state: GameState, id: String) -> bool:
-	return state.hazards.has(id) and state.hazards[id].is_active(state)
+	return state.country.hazards.has(id) and state.country.hazards[id].is_active(state)
 
 
 static func active_ids(state: GameState) -> Array:
-	var out: Array = state.hazards.keys().filter(func(id: String) -> bool: return is_active(state, id))
+	var out: Array = state.country.hazards.keys().filter(func(id: String) -> bool: return is_active(state, id))
 	out.sort()
 	return out
 
 
 ## The active hazards holding a cell, id order. The cell index (cell ->
 ## [hazard id], active or not) is cached on the state (StateCache, bucket
-## &"hazards"), keyed by the state object and hazards_rev: a transaction's
-## `work` shares the cache but restarts the rev, so the object is in the key.
+## &"hazards"), keyed by CountryData.hazards_revision, which no two writes share in any state.
 static func at_cell(state: GameState, cell: int) -> Array:
 	var cache := StateCache.of(state, &"hazards")
-	var key := [state.get_instance_id(), state.hazards_rev]
-	if cache.get("key", []) != key:
+	var key := state.country.hazards_revision
+	if cache.get("key", -1) != key:
 		var index: Dictionary = {}
-		var ids: Array = state.hazards.keys()
+		var ids: Array = state.country.hazards.keys()
 		ids.sort()
 		for id: String in ids:
-			for c in state.hazards[id].cells:
+			for c in state.country.hazards[id].cells:
 				(index.get_or_add(c, []) as Array).append(id)
 		cache["index"] = index
 		cache["key"] = key
@@ -92,7 +87,7 @@ static func reach_px(repo: DataRepository, state: GameState, id: String) -> Rect
 	var centres: Dictionary = land["centres"]
 	var out := Rect2()
 	var first := true
-	for c in state.hazards[id].cells:
+	for c in state.country.hazards[id].cells:
 		if not centres.has(c):
 			continue   # water: cell_at never answers with it
 		var at := Rect2(centres[c], Vector2.ZERO)
@@ -108,7 +103,7 @@ static func shown(repo: DataRepository, state: GameState, id: String) -> bool:
 
 ## In the crown's realm every hazard is known; abroad only a public kind. The letters and the news go by it.
 static func known(repo: DataRepository, state: GameState, id: String) -> bool:
-	var h := state.hazards[id]
+	var h := state.country.hazards[id]
 	if HazardKind.find(repo, h.kind).public:
 		return true
 	for c in h.cells:
@@ -118,7 +113,7 @@ static func known(repo: DataRepository, state: GameState, id: String) -> bool:
 
 
 static func touches_province(repo: DataRepository, state: GameState, id: String, province: String) -> bool:
-	for c in state.hazards[id].cells:
+	for c in state.country.hazards[id].cells:
 		if state.land.province_of(c) == province:
 			return true
 	return false
@@ -131,7 +126,7 @@ static func touches_province(repo: DataRepository, state: GameState, id: String,
 static func opening_news(repo: DataRepository, state: GameState) -> Array[Dictionary]:
 	var found: Array = []   # [rank, -cells of the crown's, id]
 	for id: String in active_ids(state):
-		var h := state.hazards[id]
+		var h := state.country.hazards[id]
 		var rank := HazardKind.find(repo, h.kind).opening_rank
 		if rank == 0:
 			continue
@@ -143,7 +138,7 @@ static func opening_news(repo: DataRepository, state: GameState) -> Array[Dictio
 	var named := found.size() if found.size() <= most else most - 1
 	var news: Array[Dictionary] = []
 	for row: Array in found.slice(0, named):
-		var h := state.hazards[String(row[2])]
+		var h := state.country.hazards[String(row[2])]
 		news.append(Msg.make("hazard.news.began", {"hazard": h.label}))
 	if found.size() > named:
 		news.append(Msg.make("hazard.news.more", {"places": found.size() - named}))
@@ -157,10 +152,10 @@ static func __on_crown_land(repo: DataRepository, state: GameState, cell: int) -
 ## After the tick turns: the hazards ending this tick, as news (messages), id order.
 static func settle_month(repo: DataRepository, state: GameState) -> Array:
 	var news: Array = []
-	var ids: Array = state.hazards.keys()
+	var ids: Array = state.country.hazards.keys()
 	ids.sort()
 	for id: String in ids:
-		var h := state.hazards[id]
+		var h := state.country.hazards[id]
 		if h.end == state.tick and known(repo, state, id):
 			news.append(Msg.make("hazard.news.over", {"hazard": h.label}))
 	return news
@@ -170,7 +165,7 @@ static func settle_month(repo: DataRepository, state: GameState) -> Array:
 static func pace_permille(repo: DataRepository, state: GameState, at: Vector2) -> int:
 	var p := 1000
 	for id: String in at_point(repo, state, at):
-		var f := HazardKind.find(repo, state.hazards[id].kind).pace_permille
+		var f := HazardKind.find(repo, state.country.hazards[id].kind).pace_permille
 		@warning_ignore("integer_division")  # whole per mille
 		p = p * f / 1000
 	return p
@@ -182,7 +177,7 @@ static func pace_permille(repo: DataRepository, state: GameState, at: Vector2) -
 static func yield_permille(repo: DataRepository, state: GameState, cell: int, good: String) -> int:
 	var p := 1000
 	for id: String in at_cell(state, cell):
-		var k := HazardKind.find(repo, state.hazards[id].kind)
+		var k := HazardKind.find(repo, state.country.hazards[id].kind)
 		if good in k.goods:
 			@warning_ignore("integer_division")  # whole per mille
 			p = p * k.yield_permille / 1000
@@ -194,11 +189,11 @@ static func yield_permille(repo: DataRepository, state: GameState, cell: int, go
 static func realm_toll(repo: DataRepository, state: GameState) -> Array[Change.OfMetric]:
 	var out: Array[Change.OfMetric] = []
 	for id: String in active_ids(state):
-		var k := HazardKind.find(repo, state.hazards[id].kind)
+		var k := HazardKind.find(repo, state.country.hazards[id].kind)
 		var toll: Dictionary[String, float] = {"unrest": k.unrest, "peasant_contentment": k.contentment}
 		for metric in toll:
 			if not is_zero_approx(toll[metric]):
-				out.append(Change.OfMetric.new(metric, toll[metric], Msg.make("world.month.hazard", {"hazard": state.hazards[id].label})))
+				out.append(Change.OfMetric.new(metric, toll[metric], Msg.make("world.month.hazard", {"hazard": state.country.hazards[id].label})))
 	return out
 
 
@@ -217,7 +212,7 @@ static func open_reign(repo: DataRepository, state: GameState) -> void:
 static func lay_over_goods(repo: DataRepository, state: GameState, kind: String) -> String:
 	var k: HazardKind = repo.hazard_kinds.get(kind)
 	var id := kind.to_lower()
-	if k == null or state.hazards.has(id):
+	if k == null or state.country.hazards.has(id):
 		return ""
 	var cells: Array = []
 	var provinces: Array = Array(state.land.provinces_of(repo.resolve_realm("player_realm")))

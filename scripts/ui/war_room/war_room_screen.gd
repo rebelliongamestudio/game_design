@@ -16,6 +16,8 @@ var session: Session
 
 signal closed
 
+## What stands above the room (the pause menu, a report): while one shows, the keys are its.
+var above: Array[Control] = []
 var _bound := false
 var _dirty := false
 var _board_vp: SubViewport
@@ -23,7 +25,7 @@ var _board_screen: MissiveScreen
 var _margin_sig: Array = []   # [sheet, the off-sheet (code, sheet) pairs, none on this sheet] last filled
 ## Where the 3D map DRAWS each regiment, pack px (Map3DView.unit_pack_positions):
 ## the room's pieces stand there. Read on open and after each state change; the
-## clock is held while the room is open, so no day moves it in between.
+## clock stands while the room is open, so no day moves it in between.
 var _drawn: Dictionary = {}
 ## Where `_drawn` comes from: the map under the room (_map_drawn); a test hands
 ## in its own (the suite has no 3D map).
@@ -74,13 +76,6 @@ func _ready() -> void:
 
 func view() -> WarRoomView:
 	return _view
-
-
-## Freed while open (the game quits, a test ends): the clock is let go, never
-## left held for whatever comes next.
-func _exit_tree() -> void:
-	if visible:
-		session.clock.release("war_room")
 
 
 func _read_drawn() -> Dictionary:
@@ -153,6 +148,8 @@ func open(places: Array[Vector2] = []) -> void:
 		slip.setup()
 		_view.ground_hovered.connect(_on_ground_hovered)
 		_view.piece_hovered.connect(_on_piece_hovered)
+		_view.enemy_road_hovered.connect(func(at: Vector2) -> void:
+			_show_slip([{"text": Msg.make("ui.map.enemy_road.hint"), "kind": "line"}], at))
 		_view.order_aimed.connect(_on_order_aimed)
 		_view.hover_cleared.connect(slip.hide_slip)
 		_view.plan_input().order_drawn.connect(_on_order_drawn)
@@ -161,8 +158,6 @@ func open(places: Array[Vector2] = []) -> void:
 		_view.set_caps_font(UiPalette.role_font("header"))
 		session.on(&"plans_changed", _view.refresh_plans)
 		_plans.bind(self, _view, %GroundMenu, %PlanForm, %PlanName, %ToolRoll, slip, _orders)
-	# the clock stops and nothing starts it while the room is open
-	session.clock.hold("war_room")
 	_drawn = _read_drawn()
 	visible = true
 	_view.set_active(true)
@@ -274,22 +269,27 @@ func refresh_board() -> void:
 		_board_screen.refresh()
 
 
-## Escape in the board's view flies back to the table (before GameRoot's
-## pause menu, which takes it in its own _unhandled_input).
+## Escape gives up one thing at a time: what is in hand on the table, the open book or the unrolled scroll, the
+## board's view, and last the room itself, as its × does (before GameRoot's pause menu, which takes it in its
+## own _unhandled_input).
 func _unhandled_input(event: InputEvent) -> void:
 	var key := event as InputEventKey
+	if above.any(func(o: Control) -> bool: return o.visible):
+		return
 	if visible and key != null and _view.board.mode == "table" and _plans.key(key):
 		get_viewport().set_input_as_handled()
 		return
 	if not visible or key == null or not key.pressed or key.keycode != KEY_ESCAPE:
 		return
-	if _view.board.mode == "table" and _folio.visible:
-		_folio.close()
-		get_viewport().set_input_as_handled()
-		return
+	get_viewport().set_input_as_handled()
 	if _view.board.mode == "board" or _view.board.mode == "to_board":
 		_view.board.leave()
-		get_viewport().set_input_as_handled()
+	elif (%Deploy as WarDeployScroll).review_open():
+		(%Deploy as WarDeployScroll).cancel()
+	elif _folio.visible:
+		_folio.close()
+	else:
+		request_close()
 
 
 func _home_sheet() -> int:
@@ -473,8 +473,6 @@ func close(animate := true) -> void:
 	_dirty = false
 	_view.set_active(false)
 	_view.clear_selection()   # a closed room's selection must never take Escape
-	# let go, but not restarted: the player starts the clock again
-	session.clock.release("war_room")
 	closed.emit()
 	if animate and get_parent() != null:
 		WarScrollReveal.play(get_parent(), rect, picture, false,

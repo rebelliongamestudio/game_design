@@ -5,7 +5,7 @@ extends RefCounted
 ## tables ask for them (TriggerDsl).
 
 
-static func raise(repo: DataRepository, state: GameState, news: DevelopmentTierMoved) -> void:
+static func _raise(repo: DataRepository, state: GameState, news: DevelopmentTierMoved) -> void:
 	var story := state.court.event_state_to_write()
 	var up := news.to_tier > news.from_tier
 	var prefixes: Array[String] = []
@@ -25,4 +25,4 @@ static func raise(repo: DataRepository, state: GameState, news: DevelopmentTierM
 		var n := news.from_tier
 		while n != news.to_tier:
 			n += 1 if up else -1
-			story.raise_flag("%s_%s_%d" % [prefix, "up" if up else "down", n if up else n + 1])
+			story._raise_flag("%s_%s_%d" % [prefix, "up" if up else "down", n if up else n + 1])

@@ -18,7 +18,7 @@ static func settle_month(repo: DataRepository, state: GameState, report: TickRep
 	var seats := __with_a_matter(repo, state, report)
 	if seats.is_empty():
 		return
-	var deeds := Deeds.standing(repo, state).filter(func(deed: Deeds.Deed) -> bool:
+	var deeds := Deeds._standing(repo, state).filter(func(deed: Deeds.Deed) -> bool:
 		var age := state.tick - deed.tick
 		return age >= int(repo.bal("deed_from_months")) and age <= int(repo.bal("deed_until_months")))
 	for often in int(repo.bal("deed_most_remarks")):   # those nobody has spoken of yet come first
@@ -33,7 +33,7 @@ static func settle_month(repo: DataRepository, state: GameState, report: TickRep
 static func __is_told(repo: DataRepository, state: GameState, deed: Deeds.Deed, seats: Array[String],
 		said: Array[Change.Entry]) -> bool:
 	for seat in seats:
-		var who := state.council[seat] as String
+		var who := state.people.council[seat] as String
 		var line := __line(repo, state, deed, seat)
 		if line == "" or said.any(func(e: Change.Entry) -> bool: return e.source == who):
 			continue
@@ -45,11 +45,11 @@ static func __is_told(repo: DataRepository, state: GameState, deed: Deeds.Deed, 
 
 
 ## What `who` adds to their matter in the month `tick`, a message; "" for nothing, and once the deed
-## holds no longer (Deeds.standing).
+## holds no longer (Deeds._standing).
 static func of(repo: DataRepository, state: GameState, tick: int, who: String) -> Variant:
 	for entry in state.court.remarks:
 		if entry.tick == tick and entry.source == who \
-				and Deeds.standing(repo, state).any(func(deed: Deeds.Deed) -> bool: return deed.id == entry.about):
+				and Deeds._standing(repo, state).any(func(deed: Deeds.Deed) -> bool: return deed.id == entry.about):
 			return entry.reason
 	return ""
 
@@ -60,7 +60,7 @@ static func __forget_unheard(state: GameState) -> void:
 	if state.court.remarks.is_empty():
 		return
 	var last: Change.Entry = state.court.remarks.back()
-	if last.tick == state.tick - 1 and not state.court.heard_all and not last.source in state.court.heard_ids:
+	if last.tick == state.tick - 1 and not MattersHeard.was_heard(state, last.source):
 		state.court.take_back_remark()
 
 
@@ -75,16 +75,16 @@ static func __with_a_matter(repo: DataRepository, state: GameState, report: Tick
 			speak[sug["seat"]] = true
 	var out: Array[String] = []
 	for seat: String in repo.seats:
-		if speak.has(seat) and state.characters.has(String(state.council.get(seat, ""))):
+		if speak.has(seat) and state.people.characters.has(String(state.people.council.get(seat, ""))):
 			out.append(seat)
 	return out
 
 
 ## The key of the first line `seat` has about `deed` that nobody has said yet; "" for none.
 static func __line(repo: DataRepository, state: GameState, deed: Deeds.Deed, seat: String) -> String:
-	var keys: Array[String] = [Deeds.LINE % deed.kind + seat]
+	var keys: Array[String] = [Deeds._LINE % deed.kind + seat]
 	if deed.seat == seat:
-		keys.push_front(Deeds.LINE % deed.kind + __SUCCESSOR)
+		keys.push_front(Deeds._LINE % deed.kind + __SUCCESSOR)
 	for key in keys:
 		for row: TemplateLine in repo.templates:
 			if row.key == key:

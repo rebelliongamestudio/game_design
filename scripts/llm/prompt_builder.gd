@@ -25,7 +25,8 @@ static func persona_context(id: String, kernel: Kernel) -> String:
 	var skills: Array = []
 	for sk in c.skills:
 		skills.append("%s %d/20" % [String(sk).trim_prefix("sk_"), int(c.skills[sk])])
-	var station := c.seat if c.seat != "" else c.category
+	var seat := kernel.people.seat_of(id)
+	var station := seat if seat != "" else c.category
 	var lines := "%s — %s%s%s%s." % [c.display_name, station,
 		(", House " + c.family_name) if c.family_name != "" else "",
 		(", of " + c.kingdom) if c.kingdom != "" else "",
@@ -95,20 +96,55 @@ static func language() -> String:
 
 
 ## Compact kernel-truth snapshot for a typed order's reply ("how is my
-## army?" must be answered from these, not hallucinated).
+## army?" must be answered from these, not hallucinated). A store of goods is
+## told in carts, as the screens show it; any other figure as a whole number.
 static func realm_facts(kernel: Kernel) -> String:
 	var parts: Array = []
 	for m in ["treasury", "grain", "unrest", "legitimacy", "army_quality",
 			"church_opinion", "peasant_contentment", "tax_income", "tax_rate"]:
 		if kernel.realm.has_figure(m):
-			parts.append("%s %d" % [m, int(kernel.realm.figure(m))])
+			var pool := GoodsFigure.pool_of(m)
+			var v := kernel.realm.figure(m)
+			parts.append("%s %s" % [m, str(int(v)) if pool == "" else __figure(kernel.data, pool, v)])
 	return ", ".join(parts) + ". Season: %s, year %d." % [kernel.time.season().to_lower(), kernel.time.year()]
+
+## The fields the model may move, a line each with what it holds and its cap,
+## then the codes it may put in a path. A goods field is told in carts; its cap,
+## rounded down, is what an answer may really move.
+static func world_field_catalog(kernel: Kernel) -> String:
+	var offers := kernel.realm.world_fields()
+	var lines: Array[String] = []
+	for field in offers.fields:
+		var pool := GoodsFigure.pool_of_path(field.path)
+		var now := "" if field.value == null else " = " + __figure(kernel.data, pool, field.value)
+		lines.append("- %s%s (cap %s)" % [field.path, now, __figure(kernel.data, pool, field.cap)])
+	lines.append("Your provinces: " + ", ".join(PackedStringArray(offers.own_provinces)))
+	lines.append("Other provinces of your realm (not yours to change): " + ", ".join(PackedStringArray(offers.other_provinces)))
+	lines.append("Your largest towns: " + ", ".join(PackedStringArray(offers.towns)))
+	return "\n".join(lines)
+
+
+## A figure as the prompt states it: a pool of goods in carts (Carts), any other as it is.
+static func __figure(data: DataRepository, pool: String, v: float) -> String:
+	if pool != "":
+		return Carts.stored(int(v), pool, data) + " carts"
+	return str(int(v)) if v == floorf(v) else String.num(v, 2)
+
+
+## What a cart is worth: the actions that trade or give goods take gold, so a player's "a hundred carts"
+## has to become their worth.
+static func __cart_worths(data: DataRepository) -> String:
+	var civil := GoodsFigure.units_a_cart("civil", data)
+	return ("A cart of civil goods is worth %d gold, a cart of strategic goods %d. An action that takes gold for goods"
+		+ " takes their worth: a hundred carts of civil goods is gold %d.") % [civil, GoodsFigure.units_a_cart("strategic", data), civil * 100]
+
 
 ## The single order call: the kernel-chosen speaker
 ## answers in character AND translates the words into impacts. Two parts,
 ## one reply, bound by the correlation rules below; the validator and the
 ## ledger clamp everything the model proposes, and the model may only move
-## the fields RealmAnswers.world_fields offers.
+## the fields RealmAnswers.world_fields offers. Goods are told in carts and
+## answered in carts; ResponseValidator reads them back into units.
 static func order_prompts(player_text: String, speaker_id: String, kernel: Kernel) -> Dictionary:
 	var persona := persona_context(speaker_id, kernel) if speaker_id != "" else \
 		"the court herald — a neutral clerk who records the ruler's orders and answers plainly."
@@ -145,6 +181,8 @@ Rules that bind the two parts together:
 - Every world impact is something the narrative says happens; the narrative claims no change that is not in impacts.
 - Prefer a legal action whenever one fits the order; use world impacts only for concrete consequences no action covers.
 - Every impact carries a reason of a few words, in your voice.
+- A field whose value is shown in carts takes its delta in carts, decimals allowed (-0.5 is half a cart). Gold is counted in gold.
+- %s
 - If the ruler only asks or converses, leave actions and world empty and let the narrative answer.
 Legal action codes (use ONLY these):
 %s
@@ -154,8 +192,8 @@ Character ids for target/addressed: %s
 tone is one of respectful|neutral|curt|flattering|threatening|dismissive.%s
 promise_code in promises MUST be one of the legal action codes above.
 %s
-Current tick: %d.""" % [persona, realm_facts(kernel), catalog,
-		kernel.realm.world_fields(), ids, event_ctx, language_line(), kernel.time.tick()]
+Current tick: %d.""" % [persona, realm_facts(kernel), __cart_worths(kernel.data), catalog,
+		world_field_catalog(kernel), ids, event_ctx, language_line(), kernel.time.tick()]
 	return {"system": system, "user": player_text}
 
 ## A council debate's one call: both ministers' speeches, and nothing else. Who argues, over

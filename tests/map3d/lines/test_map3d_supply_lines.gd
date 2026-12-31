@@ -34,7 +34,7 @@ func before_each() -> void:
 	codes.sort()
 	_code = String(codes[0])
 	_town = String(TownStores.realm_towns(_repo, _s)[0])
-	_s.march.set_line(_code, SupplyLines.new_record(_town, 1000, 1))
+	_s.march.set_line(_code, SupplyLines._new_record(_town, 1000, 1))
 
 
 func _ctx() -> Map3DContext:
@@ -305,7 +305,7 @@ func test_the_layer_draws_a_cut_line_to_where_it_is_cut() -> void:
 	var there := _ctx().to_world(RoadCut.of(_repo, _s, _code).at)
 	var middle := tick.get_aabb().get_center()
 	assert_lt(Vector2(middle.x, middle.z).distance_to(there), 200.0, "the tick lies where the road is cut")
-	_s.march.line_to_write(_code).clear_cut()
+	_s.march.line_to_write(_code)._clear_cut()
 	_s.march.line_to_write(_code).state = SupplyLines.FLOWING
 	layer.step(0.016)
 	assert_null(lines.line_mesh("SupplyCut"))

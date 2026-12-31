@@ -78,7 +78,7 @@ func test_a_message_names_a_person_in_the_current_language() -> void:
 ## A name the state holds that the data did not author (an older save's) is its own.
 func test_a_name_that_is_not_the_authored_one_is_shown_as_it_stands() -> void:
 	TranslationServer.set_locale("zh")
-	session.fixture(func(s: GameState) -> void: s.characters["char_captain_hale"].display_name = "Captain Hale")
+	session.fixture(func(s: GameState) -> void: Character.edit_of(s, "char_captain_hale").display_name = "Captain Hale")
 	assert_eq(_name("char_captain_hale"), "Captain Hale")
 
 

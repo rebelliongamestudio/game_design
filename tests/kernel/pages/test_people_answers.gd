@@ -25,11 +25,11 @@ func __situations() -> Dictionary[String, GameState]:
 		if place != talked.people.current_location and not LocationSystem.occupants(data, talked, place).is_empty():
 			talked.people.current_location = place
 			break
-	CourtSpeech.hear(data, talked, "you", "The granary must be filled.", talked.characters.keys())
+	CourtSpeech.hear(data, talked, "you", "The granary must be filled.", talked.people.characters.keys())
 	out["elsewhere"] = talked
 	var left := SuiteData.campaign(data, 42)
 	for seat: String in ["chancellor", "steward"]:
-		EventEffects.apply("leave_court:%s:gone" % left.council[seat], left, data)
+		EventEffects.apply("leave_court:%s:gone" % left.people.council[seat], left, data)
 	out["empty chairs"] = left
 	return out
 
@@ -60,7 +60,7 @@ func test_what_each_person_carries() -> void:
 	var said := {"ties": 0, "memory": 0, "knowledge": 0}
 	for name in situations:
 		state = situations[name]
-		for id: String in state.characters:
+		for id: String in state.people.characters:
 			assert_eq(people.ties_of(id), RelationshipGraph.ties_for(state, id), "%s, %s" % [name, id])
 			assert_eq(people.memory_of(id), AgentMemory.describe_for(state, id), "%s, %s" % [name, id])
 			assert_eq(people.knowledge_of(id), KnowledgeBase.describe_for(data, state, id), "%s, %s" % [name, id])
@@ -74,7 +74,7 @@ func test_what_each_person_carries() -> void:
 ## The persona sheet holds those three under their heads, and nothing for one who has none.
 func test_the_persona_is_made_of_the_answers() -> void:
 	state = __situations()["elsewhere"]
-	for id: String in state.characters:
+	for id: String in state.people.characters:
 		var sheet := PromptBuilder.persona_context(id, SuiteData.kernel(data, state))
 		var ties := Words.each(NameAnswers.of(data, state), people.ties_of(id))
 		var tail := "\nRelationships:\n" + "\n".join(ties) if not ties.is_empty() else ""
@@ -82,7 +82,7 @@ func test_the_persona_is_made_of_the_answers() -> void:
 			tail += "\nWhat you remember being said:\n" + people.memory_of(id)
 		if people.knowledge_of(id) != "":
 			tail += "\nWhat you know and believe:\n" + people.knowledge_of(id)
-		var opinion := "\nOpinion of the ruler: %d." % (state.characters[id] as Character).opinion
+		var opinion := "\nOpinion of the ruler: %d." % (state.people.characters[id] as Character).opinion
 		assert_true(sheet.ends_with(opinion + tail), id)
 
 
@@ -110,19 +110,19 @@ func test_who_is_dead() -> void:
 	state = SuiteData.campaign(data, 42)
 	assert_false(people.is_dead(ANSEL))
 	assert_false(people.is_dead("nobody"))
-	for id: String in state.characters:
+	for id: String in state.people.characters:
 		assert_eq(people.is_dead(id), MilitaryIndex.is_dead(state, id), id)
 
 
 func test_a_person_is_a_copy() -> void:
 	state = SuiteData.campaign(data, 42)
-	assert_eq(people.everybody(), Array(state.characters.keys(), TYPE_STRING, &"", null), "in the reign's order")
+	assert_eq(people.everybody(), Array(state.people.characters.keys(), TYPE_STRING, &"", null), "in the reign's order")
 	var who := people.person(ANSEL)
-	assert_eq(who.to_dict(), state.characters[ANSEL].to_dict())
-	var before: int = state.characters[ANSEL].fingerprint()
+	assert_eq(who.to_dict(), state.people.characters[ANSEL].to_dict())
+	var before: int = state.people.characters[ANSEL].fingerprint()
 	who.change_opinion(-30, "a test's", 1)
 	who.hold(true)
-	assert_eq(state.characters[ANSEL].fingerprint(), before, "what a view does to it does not reach the reign")
+	assert_eq(state.people.characters[ANSEL].fingerprint(), before, "what a view does to it does not reach the reign")
 	assert_true(people.has(ANSEL))
 	assert_false(people.has("nobody"))
 	assert_null(people.person("nobody"))

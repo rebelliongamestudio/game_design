@@ -126,7 +126,7 @@ static func _solve(key: Array, solve: Callable, anim: AnimationPlayer, skeleton:
 		if solved.size() >= SOLVED_MAX: solved.clear()
 		solved[key] = solve.call(anim, skeleton, name, int(key[2]), float(key[3]))
 		if not solved[key].ok:  # said once a solve, not once a figure a frame
-			push_error("pivot provider %s %s: %s" % [name, key[2], solved[key].reason])
+			push_error("pivot provider %s %s %s: %s" % [key[0], name, key[2], solved[key].reason])
 	return solved[key]
 
 

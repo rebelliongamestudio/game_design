@@ -1,8 +1,8 @@
 class_name Siege
 extends StateRecord
-## One besieged town's record: GameState.sieges[id], id "s<n>" from GameState.siege_next_id.
+## One besieged town's record (SiegeData).
 ## A StateRecord (docs/architecture/KERNEL_INTERNALS.md §4): read its fields, write it only
-## through its methods, on the record Siege.edit_of hands out.
+## through its methods, on the record SiegeData.siege_to_write hands out.
 ##
 ## The sides: `town`, `attacker` and `defender` (kingdom codes; the defender is the town's
 ## holder when it opened, MapOwnership.town_holder: the occupier for an occupied town), `hosts`
@@ -14,8 +14,8 @@ extends StateRecord
 ## The men's plan and its cuts: `alloc` (tactic code -> men), `plan_order` (the king's, SiegeOrders)
 ## and `history` (SiegeTactics).
 ## The bombardment: `engines_built`, `engine_work`, `engine_wear`, `breach`
-## (SiegeTactics.bombard). The storm: `ladders` (the man-days of work in them,
-## SiegeTactics.make_ladders) and `quiet_days` (days of siege since it opened or was last
+## (SiegeTactics._bombard). The storm: `ladders` (the man-days of work in them,
+## SiegeTactics._make_ladders) and `quiet_days` (days of siege since it opened or was last
 ## stormed). The blockade: `entries` and `stores` (SiegeBlockade). The besieger's last offer to the
 ## town and its answer: `terms` (SiegeTerms). The mine: `mine` (the man-days of work in it) and `tunnel`
 ## (what the danger in it has come to) (SiegeMine).
@@ -69,7 +69,7 @@ var mine := 0
 var tunnel: SiegeTunnel = null
 
 
-## A way into the town (SiegeBlockade.entries_of): its route's group, its point in whole metres,
+## A way into the town (SiegeBlockade._entries_of): its route's group, its point in whole metres,
 ## its share of the town's inflow (per mille, the town's entries sum to 1000), and the
 ## besieging unit holding it shut ("" while open).
 class Entry:
@@ -172,7 +172,7 @@ func clone() -> Siege:
 
 
 ## A record as it stands when the siege opens: it saves its plan and its bombardment from the first day.
-static func opened(town_code: String, by: String, held_by: String, today: int, has_walls: bool) -> Siege:
+static func _opened(town_code: String, by: String, held_by: String, today: int, has_walls: bool) -> Siege:
 	var rec := Siege.new()
 	rec.town = town_code
 	rec.attacker = by
@@ -184,57 +184,100 @@ static func opened(town_code: String, by: String, held_by: String, today: int, h
 	return rec
 
 
-# --- Finding a record --------------------------------------------------------------
+# --- The sieges there are ----------------------------------------------------------
+# What is handed out is to be read; only the sieges' own files write a record.
+
+
+## The ids of the records, in the order the sieges began.
+static func ids(state: GameState) -> Array[String]:
+	return state.siege.sieges.keys()
+
+
+## The record `id`, null for none.
+static func by_id(state: GameState, id: String) -> Siege:
+	return state.siege.sieges.get(id)
 
 
 ## The id of `town_code`'s record, "" for none.
 static func of_town(state: GameState, town_code: String) -> String:
-	for id: String in state.sieges:
-		if state.sieges[id].town == town_code:
+	for id in state.siege.sieges:
+		if state.siege.sieges[id].town == town_code:
 			return id
 	return ""
 
 
-## The record of `town_code`, null for none. Read only.
+## The record of `town_code`, null for none.
 static func at_town(state: GameState, town_code: String) -> Siege:
-	return state.sieges.get(of_town(state, town_code))
+	for id in state.siege.sieges:
+		if state.siege.sieges[id].town == town_code:
+			return state.siege.sieges[id]
+	return null
 
 
-## The record `host` is in, or has left and is still to be told the end of; null for none. Read only.
+## The record `host` is in, or has left and is still to be told the end of; null for none.
 static func of_host(state: GameState, host: String) -> Siege:
-	for id: String in state.sieges:
-		var rec := state.sieges[id]
+	for id in state.siege.sieges:
+		var rec := state.siege.sieges[id]
 		if host in rec.hosts or host in rec.untold:
 			return rec
 	return null
 
 
-## Record `id`, to be written (StateRecord.edit).
-static func edit_of(state: GameState, id: String) -> Siege:
-	return edit(state.sieges, id) as Siege
+## The towns that have a record.
+static func towns(state: GameState) -> Array[String]:
+	var out: Array[String] = []
+	for rec: Siege in state.siege.sieges.values():
+		out.append(rec.town)
+	return out
+
+
+## The militia units raised for a siege, code -> true.
+static func militia_units(state: GameState) -> Dictionary:
+	return __listed(state, "militia")
+
+
+## The garrison units woken by a siege, code -> true.
+static func woken_units(state: GameState) -> Dictionary:
+	return __listed(state, "woken")
+
+
+static func __listed(state: GameState, field: String) -> Dictionary:
+	var out := {}
+	for rec: Siege in state.siege.sieges.values():
+		for code: String in rec.get(field):
+			out[code] = true
+	return out
+
+
+# --- What others bring about -------------------------------------------------------
 
 
 ## The host leaves its town's record, which has its end still to tell (drop); the figures reset once no host is left.
 static func leave(state: GameState, host: String) -> void:
-	for id: String in state.sieges.keys():
-		if not host in state.sieges[id].hosts:
+	for id in ids(state):
+		if not host in by_id(state, id).hosts:
 			continue
-		var rec := edit_of(state, id)
-		rec.remove_host(host)
+		var rec := state.siege.siege_to_write(id)
+		rec._remove_host(host)
 		if rec.hosts.is_empty():
-			WallDamage.leave(state, rec)
-			rec.reset_figures()
+			WallDamage.leave(state, rec.town, rec.integrity, rec.breach)
+			rec._reset_figures()
 
 
 ## The end has been told of `host`; the record goes once no host is in it and no other is still to be told of.
 static func drop(state: GameState, host: String) -> void:
-	for id: String in state.sieges.keys():
-		if not host in state.sieges[id].untold:
+	for id in ids(state):
+		if not host in by_id(state, id).untold:
 			continue
-		var rec := edit_of(state, id)
-		rec.told_of(host)
+		var rec := state.siege.siege_to_write(id)
+		rec._told_of(host)
 		if rec.hosts.is_empty() and not rec.untold.any(func(other: String) -> bool: return state.force.hosts.has(other)):
-			state.sieges.erase(id)
+			state.siege.end(id)
+
+
+## Of the crown's units besieging in record `id` only those of `codes` stay.
+static func keep_units(state: GameState, id: String, codes: Array) -> void:
+	state.siege.siege_to_write(id)._stay(codes)
 
 
 # --- Reading ---------------------------------------------------------------------
@@ -267,7 +310,7 @@ func has_agreed() -> bool:
 
 
 ## The works as an earlier siege left them (WallDamage): they are not whole when this one opens.
-func meet(damage: WallDamage) -> void:
+func _meet(damage: WallDamage) -> void:
 	touch()
 	integrity = damage.integrity
 	breach = damage.breach
@@ -281,7 +324,7 @@ func standing_integrity() -> int:
 # --- Writing ---------------------------------------------------------------------
 
 
-func add_host(host: String) -> void:
+func _add_host(host: String) -> void:
 	if host in hosts:
 		return
 	touch()
@@ -291,25 +334,25 @@ func add_host(host: String) -> void:
 
 
 ## `host` leaves, and the end is still to be told of it.
-func remove_host(host: String) -> void:
+func _remove_host(host: String) -> void:
 	touch()
 	hosts.erase(host)
-	owe_the_end(host)
+	_owe_the_end(host)
 
 
-func owe_the_end(host: String) -> void:
+func _owe_the_end(host: String) -> void:
 	touch()
 	if not host in untold:
 		untold.append(host)
 
 
-func told_of(host: String) -> void:
+func _told_of(host: String) -> void:
 	touch()
 	untold.erase(host)
 
 
 ## Adds the crown's besieging units, code order.
-func add_units(codes: Array) -> void:
+func _add_units(codes: Array) -> void:
 	touch()
 	for c: String in codes:
 		if not c in units:
@@ -318,18 +361,18 @@ func add_units(codes: Array) -> void:
 
 
 ## Of the crown's besieging units those of `codes` stay.
-func keep_units(codes: Array) -> void:
+func _stay(codes: Array) -> void:
 	touch()
 	units.assign(units.filter(func(c: String) -> bool: return c in codes))
 
 
-func set_task(task: String) -> void:
+func _set_task(task: String) -> void:
 	touch()
 	task_id = task
 
 
 ## The figures at rest: the last host left.
-func reset_figures() -> void:
+func _reset_figures() -> void:
 	touch()
 	days = 0
 	assault = false
@@ -347,7 +390,7 @@ func reset_figures() -> void:
 
 
 ## One more day of the siege, and one more since its last storm.
-func count_day() -> void:
+func _count_day() -> void:
 	touch()
 	days += 1
 	quiet_days += 1
@@ -355,72 +398,72 @@ func count_day() -> void:
 
 
 ## The town was stormed today.
-func note_storm() -> void:
+func _note_storm() -> void:
 	touch()
 	quiet_days = 0
 	_hold("quiet_days")
 
 
 ## The work in the ladders, man-days: 0 when a storm thrown back has lost them.
-func set_ladders(work: int) -> void:
+func _set_ladders(work: int) -> void:
 	touch()
 	ladders = work
 	_hold("ladders")
 
 
 ## The work in the mine, man-days.
-func set_mine(work: int) -> void:
+func _set_mine(work: int) -> void:
 	touch()
 	mine = work
 
 
 ## What the danger in the mine has come to, to write.
-func write_tunnel() -> SiegeTunnel:
+func _write_tunnel() -> SiegeTunnel:
 	touch()
 	if tunnel == null:
 		tunnel = SiegeTunnel.new()
 	return tunnel
 
 
-func owe_assault(owed: bool) -> void:
+func _owe_assault(owed: bool) -> void:
 	touch()
 	assault_due = owed
 
 
-func arm_assault(armed: bool) -> void:
+func _arm_assault(armed: bool) -> void:
 	touch()
 	assault = armed
 
 
 ## The hunger has been told.
-func mark_starved() -> void:
+func _mark_starved() -> void:
 	touch()
 	starved = true
 
 
 ## The men's plan for the day (SiegeTactics): tactic code -> men.
-func set_plan(plan: Dictionary) -> void:
+func _set_plan(plan: Dictionary) -> void:
 	touch()
 	alloc = plan.duplicate()
 	_hold("alloc")
 
 
 ## The king's plan came with courier `courier`.
-func set_plan_order(courier: int) -> void:
+func _set_plan_order(courier: int) -> void:
 	touch()
 	plan_order = courier
 	_hold("plan_order")
 
 
-func add_lines(lines: Array[Line]) -> void:
+func _add_lines(lines: Array[Line]) -> void:
 	touch()
 	history.append_array(lines)
 	_hold("history")
 
 
-## The bombardment's day (SiegeTactics.bombard): the engines standing, the work towards the
+## The bombardment's day (SiegeTactics._bombard): the engines standing, the work towards the
 ## next, the wear on them, the walls; `breached` sets the breach for good.
-func bombarded(built: int, work: int, wear: int, walls: int, breached: bool) -> void:
+func _bombarded(built: int, work: int, wear: int, walls: int, breached: bool) -> void:
 	touch()
 	engines_built = built
 	engine_work = work
@@ -431,8 +474,8 @@ func bombarded(built: int, work: int, wear: int, walls: int, breached: bool) -> 
 		_hold(f)
 
 
-## The blockade's opening (SiegeBlockade.ensure): the town's entries, all open, and its food.
-func set_blockade(ways: Dictionary[String, Entry], food: int) -> void:
+## The blockade's opening (SiegeBlockade._ensure): the town's entries, all open, and its food.
+func _set_blockade(ways: Dictionary[String, Entry], food: int) -> void:
 	touch()
 	entries = ways
 	stores = food
@@ -441,37 +484,37 @@ func set_blockade(ways: Dictionary[String, Entry], food: int) -> void:
 
 
 ## The besiegers holding each entry shut today: entry id -> unit code ("" for open).
-func close_entries(by: Dictionary) -> void:
+func _close_entries(by: Dictionary) -> void:
 	touch()
 	for e: String in entries:
 		entries[e].touch()
 		entries[e].closed_by = String(by.get(e, ""))
 
 
-func set_stores(food: int) -> void:
+func _set_stores(food: int) -> void:
 	touch()
 	stores = food
 	_hold("stores")
 
 
 ## `offer` reaches the town today; `starving`: it has nothing left to eat.
-func put_terms(offer: SiegeOffer, today: int, starving: bool) -> void:
+func _put_terms(offer: SiegeOffer, today: int, starving: bool) -> void:
 	touch()
 	terms = offer.clone()
-	terms.reach(today, starving)
+	terms._reach(today, starving)
 
 
 ## The terms, to write what came of them.
-func write_terms() -> SiegeOffer:
+func _write_terms() -> SiegeOffer:
 	touch()
 	return terms
 
 
-func add_woken(codes: Array) -> void:
+func _add_woken(codes: Array) -> void:
 	touch()
 	woken.append_array(codes)
 
 
-func add_militia(code: String) -> void:
+func _add_militia(code: String) -> void:
 	touch()
 	militia.append(code)

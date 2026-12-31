@@ -52,10 +52,10 @@ func test_revision_moves_with_a_change_and_not_with_a_refusal_or_a_plan() -> voi
 	k.post(&"move_to", ["nowhere"])
 	k.step()
 	assert_eq(k.revision, r, "a refused write changes nothing")
-	k.post(&"fixture", [func(s: GameState) -> void: s.metrics["treasury"] = 5.0])
+	k.post(&"fixture", [func(s: GameState) -> void: s.realm.treasury = 5.0])
 	k.step()
 	assert_eq(k.revision, r + 1)
-	assert_eq(float(k.state.metrics["treasury"]), 5.0, "a fixture writes inside the step")
+	assert_eq(k.state.realm.treasury, 5.0, "a fixture writes inside the step")
 
 
 func test_queries_change_nothing() -> void:
@@ -69,7 +69,7 @@ func test_queries_change_nothing() -> void:
 
 func test_a_write_from_outside_between_steps_breaks_the_seal() -> void:
 	_start()
-	k.state.metrics["treasury"] = 1.0   # the forbidden write, on purpose
+	k.state.realm.treasury = 1.0   # the forbidden write, on purpose
 	assert_true(Kernel.check_writes, "the seal is on in the test suite")
 	assert_true(k.seal_broken(), "the seal sees the write")
 
@@ -81,8 +81,8 @@ func test_a_write_deep_in_the_state_from_outside_breaks_the_seal() -> void:
 	k.step()
 	assert_false(k.seal_broken())
 	var regiment: Regiment = k.state.regiments.values()[-1]
-	var cohort: MilitaryCohort = k.state.military_cohorts.values()[-1]
-	var unit: Unit = k.state.army_roster.values().filter(func(u: Unit) -> bool: return not u.source_parts.is_empty())[-1]
+	var cohort: MilitaryCohort = k.state.force.military_cohorts.values()[-1]
+	var unit: Unit = k.state.force.army_roster.values().filter(func(u: Unit) -> bool: return not u.source_parts.is_empty())[-1]
 	for write: Array in [[cohort, "dead"], [unit.source_parts[-1], "equipment_count"], [regiment.march, "waited"]]:
 		var was: Variant = write[0].get(write[1])
 		write[0].set(write[1], was + 1)
@@ -95,13 +95,13 @@ func test_a_write_deep_in_the_state_from_outside_breaks_the_seal() -> void:
 class Careless extends TickEngine:
 	func resolve_day(state: GameState, close_month := false, parts := 0) -> Day:
 		var day := super(state, close_month, parts)
-		(state.military_cohorts.values()[-1] as MilitaryCohort).dead += 1
+		(state.force.military_cohorts.values()[-1] as MilitaryCohort).dead += 1
 		return day
 
 
 ## The reign's last cohort, its own to write: the suite's campaigns share theirs.
 func _own_cohort() -> void:
-	k.post(&"fixture", [func(s: GameState) -> void: StateRecord.edit(s.military_cohorts, s.military_cohorts.keys()[-1])])
+	k.post(&"fixture", [func(s: GameState) -> void: s.force.cohort_to_write(s.force.military_cohorts.keys()[-1])])
 	k.step()
 
 
@@ -120,7 +120,7 @@ func test_a_kernel_write_without_a_touch_breaks_the_seal() -> void:
 func test_a_fixture_may_set_a_field_without_a_touch() -> void:
 	_start()
 	_own_cohort()
-	k.post(&"fixture", [func(s: GameState) -> void: (s.military_cohorts.values()[-1] as MilitaryCohort).dead += 1])
+	k.post(&"fixture", [func(s: GameState) -> void: (s.force.military_cohorts.values()[-1] as MilitaryCohort).dead += 1])
 	k.step()
 	assert_false(k.seal_broken())
 

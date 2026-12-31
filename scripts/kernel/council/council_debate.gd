@@ -17,6 +17,7 @@ var law := ""             ## a quarrel over a decree: the law's code
 var was: Variant = null   ## and what stood before it: a range law's whole number, else the value's name
 
 
+## Whether `who` is one of the two.
 func has(who: String) -> bool:
 	return who in [favours, opposes]
 

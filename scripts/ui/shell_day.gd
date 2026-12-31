@@ -14,8 +14,6 @@ var __announced_event := ""
 var __camp_bridge := CampMapBridge.new()
 ## Who holds the clock while an event of the main story waits (PlayClock.hold).
 const STORY := "story_event"
-## The speed the clock ran at as the story stopped it, 0 when it stood.
-var __speed_before := 0
 ## Whether a faction took up arms in the scenes that hold the clock now.
 var __war_opened := false
 ## What stands on the talk sheet and is heard to its end before the story's event opens: a debate
@@ -63,10 +61,9 @@ func __say_who_waits() -> void:
 		host.session.publish_news(Msg.make("ui.shell.waits", {"character": p}))
 
 
-## Another reign begins: whom the news bar named, and the speed and the war a held scene kept, were the old one's.
+## Another reign begins: whom the news bar named, and the war a held scene kept, were the old one's.
 func forget_reign() -> void:
 	__announced_event = ""
-	__speed_before = 0
 	__war_opened = false
 	__at_the_land = false
 
@@ -74,7 +71,6 @@ func forget_reign() -> void:
 ## An answer sends the king to a manor, a regiment or a law: the clock stands from then on, whatever it did before,
 ## until the player starts it.
 func stand_the_clock() -> void:
-	__speed_before = 0
 	host.session.clock.set_speed(0)
 
 
@@ -123,8 +119,11 @@ func bring_story() -> void:
 
 ## A page over the screen keeps the scene and the clock standing, so it is said on the page who waits.
 func __say_who_waits_behind() -> void:
-	if not __story_waits() or not host.is_page_open():
+	if not host.is_page_open():
 		host.say_waiting(Msg.ok())
+		return
+	if not __story_waits():
+		host.say_waiting(host.battles.waits_behind())
 		return
 	var p := ConversationBeats.event_presenter(host.session.kernel)
 	host.say_waiting(Msg.make("ui.shell.waits_behind", {"character": p}) if p != "" else Msg.make("ui.shell.waits_behind_unnamed"))
@@ -144,12 +143,12 @@ func __hold_for_story() -> void:
 	if (__story_waits() or kernel.court.is_crown_lost()) == clock.is_holding(STORY):
 		return
 	if clock.is_holding(STORY):
-		clock.release(STORY)
-		clock.set_speed(0 if __war_opened else __speed_before)
+		if __war_opened:
+			clock.set_speed(0)
 		__war_opened = false
+		clock.release(STORY)
 	else:
-		__speed_before = clock.speed
-		clock.hold(STORY)
+		clock.hold(STORY, true)
 
 
 ## The map of the current screen kept up with the state: the battles' and the camps' snapshots

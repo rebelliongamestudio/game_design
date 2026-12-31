@@ -46,17 +46,18 @@ class Surrendered:
 		return out
 
 
+## What `side` has been ordered to do; it holds while nobody ordered anything.
 static func kind(battle: Battle, side: String) -> String:
 	var order := battle.side(side).order
 	return order.kind if order != null else "hold"
 
 ## What an order does; a blank one, which changes nothing, for a kind the table lacks.
-static func rule_of(repo: DataRepository, action: String) -> BattleOrderRule:
+static func _rule_of(repo: DataRepository, action: String) -> BattleOrderRule:
 	var rule: BattleOrderRule = repo.battle_orders.get(action)
 	return rule if rule != null else BattleOrderRule.new()
 
 ## Why `request` may not be given, or may no longer be carried out.
-static func refusal(repo: DataRepository, state: GameState, request: BattleOrder.Request) -> Dictionary:
+static func _refusal(repo: DataRepository, state: GameState, request: BattleOrder.Request) -> Dictionary:
 	var battle := Battle.by_id(state, request.battle_id)
 	var side := request.side
 	var action := request.kind
@@ -80,22 +81,23 @@ static func refusal(repo: DataRepository, state: GameState, request: BattleOrder
 	if battle.flight.routed_side == side and action in ["hold", "attack"]:
 		return Msg.make("order.refused.warrant_side_broken")
 	for member: String in battle.side(side).units:
-		var held := SmallForce.retreat_refusal(repo, state, battle, member) if action == "retreat" \
-			else SmallForce.surrender_refusal(battle, member) if action == "surrender" else Msg.ok()
+		var held := SmallForce._retreat_refusal(repo, state, battle, member) if action == "retreat" \
+			else SmallForce._surrender_refusal(battle, member) if action == "surrender" else Msg.ok()
 		if not Msg.is_ok(held):
 			return held
 	if action == "inspire" and battle.side(side).inspire_cooldown > state.absolute_day():
 		return Msg.make("order.refused.warrant_inspire_cooldown")
 	return Msg.ok()
 
-static func reward_gold(repo: DataRepository, heads: int) -> int:
+static func _reward_gold(repo: DataRepository, heads: int) -> int:
 	var rate := repo.battle_orders["inspire"].reserve_gold_per_1000
 	@warning_ignore("integer_division")
 	return (heads * rate + 999) / 1000
 
+## What the warrant of `request` would keep of the treasury, or why it cannot be given. Writes nothing.
 static func preview(repo: DataRepository, state: GameState, request: BattleOrder.Request) -> Quote:
 	var quote := Quote.new()
-	quote.error = refusal(repo, state, request)
+	quote.error = _refusal(repo, state, request)
 	quote.available_gold = Purses.available_gold(state)
 	if not quote.is_ok():
 		return quote
@@ -103,12 +105,13 @@ static func preview(repo: DataRepository, state: GameState, request: BattleOrder
 		var heads := 0
 		for code: String in Battle.by_id(state, request.battle_id).side(request.side).units:
 			heads += MilitaryRoster.living(state, code)
-		quote.reserved_gold = reward_gold(repo, heads)
+		quote.reserved_gold = _reward_gold(repo, heads)
 	if quote.reserved_gold > 0 and quote.available_gold < quote.reserved_gold:
 		quote.error = Purses.too_dear(state, quote.reserved_gold, Msg.make("order.refused.warrant_cannot_reserve"))
 	return quote
 
 
+## The warrant of `request` is given and its reward set aside. The same request again gives the warrant that stands.
 static func issue(repo: DataRepository, state: GameState, request: BattleOrder.Request) -> Issued:
 	var old := BattleOrder.find(state, request.id)
 	if old != null:
@@ -121,29 +124,35 @@ static func issue(repo: DataRepository, state: GameState, request: BattleOrder.R
 	if not quote.is_ok():
 		return Issued.refused(quote.error)
 	var order := BattleOrder.new(request)
-	order.reserved_gold = quote.reserved_gold
+	Purses.set_aside(state, BattleOrder._purse_of(request.id), quote.reserved_gold)
 	order.reason = Msg.make("army.warrant.reward_reserved")
 	order.targets = Battle.by_id(state, request.battle_id).side(request.side).codes()
 	for code: String in order.targets:
 		order.target_counts[code] = MilitaryRoster.living(state, code)
-	state.battle_orders.append(order)
+	state.battle.add_order(order)
 	return Issued.new(order)
 
 
 ## A warrant given and not yet received lapses for `reason`. The warrant `id` as it now stands, null for none.
-static func invalidate(_repo: DataRepository, state: GameState, id: String, reason: Variant) -> BattleOrder:
+static func _invalidate(_repo: DataRepository, state: GameState, id: String, reason: Variant) -> BattleOrder:
 	var order := BattleOrder.find(state, id)
 	if order == null or order.status != BattleOrder.PENDING:
 		return order
-	order = BattleOrder.edit_of(state, id)
-	order.close(BattleOrder.INVALID, reason, BattleOrder.Result.new(state.absolute_day(), reason))
+	return __close(state, id, BattleOrder.INVALID, reason, BattleOrder.Result.new(state.absolute_day(), reason))
+
+
+## The warrant `id` is over: the reward kept for it is free again.
+static func __close(state: GameState, id: String, status: String, why: Variant, result: BattleOrder.Result) -> BattleOrder:
+	Purses.let_go(state, BattleOrder._purse_of(id))
+	var order := BattleOrder.edit_of(state, id)
+	order.close(status, why, result)
 	return order
 
 
-static func end_battle(repo: DataRepository, state: GameState, battle_id: int, reason: Variant) -> void:
-	for order in state.battle_orders:
+static func _end_battle(repo: DataRepository, state: GameState, battle_id: int, reason: Variant) -> void:
+	for order in state.battle.battle_orders:
 		if order.is_of(state, battle_id):
-			invalidate(repo, state, order.request.id, reason)
+			_invalidate(repo, state, order.request.id, reason)
 
 ## The warrant `id` reaches the field: it is carried out, refused or found void. The warrant as it
 ## then stands, null for none.
@@ -152,28 +161,26 @@ static func deliver(repo: DataRepository, state: GameState, id: String) -> Battl
 	if order == null or order.status != BattleOrder.PENDING:
 		return order
 	var request := order.request
-	var why := refusal(repo, state, request)
+	var why := _refusal(repo, state, request)
 	var live := Battle.by_id(state, request.battle_id)
 	for code: String in order.targets:
 		if live == null or not code in live.side(request.side).units:
 			why = Msg.make("order.refused.warrant_named_army_left")
 	if not Msg.is_ok(why):
-		return invalidate(repo, state, id, why)
+		return _invalidate(repo, state, id, why)
 	var battle := Battle.edit_of(state, request.battle_id)
 	var side := request.side
 	var action := request.kind
 	var rule := repo.battle_orders[action]
 	var result := BattleOrder.Result.new(state.absolute_day())
 	if action == "surrender":
-		var capture := surrender(repo, state, battle, side, id)
+		var capture := _surrender(repo, state, battle, side, id)
 		if not capture.is_ok():
-			return invalidate(repo, state, id, capture.error)
+			return _invalidate(repo, state, id, capture.error)
 		battle = Battle.edit_of(state, request.battle_id)   # the commit may have moved the record
 		result.capture_handoff = capture.handoff
 		if not capture.handoff.accepted:
-			order = BattleOrder.edit_of(state, id)
-			order.close(BattleOrder.REFUSED, Msg.make("army.warrant.surrender_refused"), result)
-			return order
+			return __close(state, id, BattleOrder.REFUSED, Msg.make("army.warrant.surrender_refused"), result)
 		var men := Effect.OfMen.new()
 		men.reason = capture.handoff.reason
 		men.units = StateRecord.save_list(capture.handoff.units)
@@ -183,9 +190,9 @@ static func deliver(repo: DataRepository, state: GameState, id: String) -> Battl
 		var heads := 0
 		for code: String in order.targets:
 			heads += mini(MilitaryRoster.living(state, code), int(order.target_counts[code]))
-		var price := mini(reward_gold(repo, heads), order.reserved_gold)
-		if int(state.metrics["treasury"]) < price:
-			return invalidate(repo, state, id, Msg.make("army.warrant.reward_gone"))
+		var price := mini(_reward_gold(repo, heads), Purses.kept_for(state, BattleOrder._purse_of(id)))
+		if int(state.realm.treasury) < price:
+			return _invalidate(repo, state, id, Msg.make("army.warrant.reward_gone"))
 		Purses.move(state, "treasury", -price, Msg.make("army.warrant.reward_paid"), true)
 		result.effects.append(Change.OfMetric.new("treasury", -price, Msg.make("army.warrant.reward_paid"), true))
 		for code: String in order.targets:
@@ -203,24 +210,22 @@ static func deliver(repo: DataRepository, state: GameState, id: String) -> Battl
 		if action in ["hold", "attack"]:
 			for code: String in battle.side(side).units:
 				if not battle.flight.broken.has(code):   # no order turns back a unit that broke
-					BattleRetreat.stop_withdrawal(state, code)
+					BattleRetreat._stop_withdrawal(state, code)
 		if action == "attack":
 			for code: String in battle.side(side).units:
 				battle.ground.reserves.erase(code)
 		battle.side(side).order = Battle.Order.new(action,
 			Msg.make("army.warrant.orders", {"action": BattleOrderRule.word(repo, action)}), id, state.absolute_day())
-	order = BattleOrder.edit_of(state, id)
-	order.close(BattleOrder.DELIVERED, Msg.make("army.warrant.executed", {"action": BattleOrderRule.word(repo, action)}), result)
-	return order
+	return __close(state, id, BattleOrder.DELIVERED, Msg.make("army.warrant.executed", {"action": BattleOrderRule.word(repo, action)}), result)
 
 
-static func _equipment(repo: DataRepository, reg: Unit) -> Dictionary:
+static func __equipment(repo: DataRepository, reg: Unit) -> Dictionary:
 	var equipment := {}
 	for arm: String in repo.arms:
 		equipment[arm] = reg.men(arm)
 	return equipment
 
-static func surrender(repo: DataRepository, state: GameState, battle: Battle, side: String, id: String) -> Surrendered:
+static func _surrender(repo: DataRepository, state: GameState, battle: Battle, side: String, id: String) -> Surrendered:
 	var enemy := "def" if side == "att" else "att"
 	for receiver: String in battle.side(enemy).units:
 		if CampLaws.received(repo, state, "quarter", receiver).value == "give":
@@ -244,11 +249,11 @@ static func surrender(repo: DataRepository, state: GameState, battle: Battle, si
 	var codes: Array = battle.side(side).codes()
 	for code: String in codes:
 		var fielded: Array = UnitRoster.cohort_ids_of(state, code).filter(func(id: String) -> bool:
-			return (state.military_cohorts[id] as MilitaryCohort).stage == "active")   # recruits still muster in their town
+			return (state.force.military_cohorts[id] as MilitaryCohort).stage == "active")   # recruits still muster in their town
 		for cohort_id: String in fielded:
-			var cohort: MilitaryCohort = state.military_cohorts[cohort_id]
+			var cohort: MilitaryCohort = state.force.military_cohorts[cohort_id]
 			var person := cohort.person_id
-			var character: Character = state.characters.get(person) as Character
+			var character: Character = state.people.characters.get(person) as Character
 			if person == "you" or (character != null and character.category == "player"):
 				return Surrendered.refused(Msg.make("army.warrant.surrender_king"))
 			for from: String in ["fit", "wounded"]:
@@ -258,7 +263,7 @@ static func surrender(repo: DataRepository, state: GameState, battle: Battle, si
 		var reg := Units.row(repo, code, state)
 		var yielded := BattleOrder.Yielded.new()
 		yielded.unit_code = code
-		yielded.equipment = _equipment(repo, reg)
+		yielded.equipment = __equipment(repo, reg)
 		yielded.cohort_ids = fielded
 		yielded.commander_id = UnitRoster.commander_of(state, code)
 		yielded.equipment_sources = StateRecord.save_list(reg.source_parts)
@@ -272,8 +277,8 @@ static func surrender(repo: DataRepository, state: GameState, battle: Battle, si
 	var candidate_battle := Battle.edit_of(candidate, battle.id)
 	for entry_side: String in Battle.SIDES:
 		for member: String in battle.side(entry_side).units:
-			BattleReport.enroll(candidate, candidate_battle, member, entry_side)
-	var moved := PrisonerSystem.capture(repo, candidate, PrisonerSystem.Capture.new("battle_surrender:" + id,
+			BattleReport._enroll(candidate, candidate_battle, member, entry_side)
+	var moved := BattleCaptives._take(repo, candidate, PrisonerSystem.Capture.new("battle_surrender:" + id,
 		battle.id, {captor: 1}, moves, reason))
 	if not moved.is_ok():
 		return Surrendered.refused(moved.error)
@@ -282,15 +287,14 @@ static func surrender(repo: DataRepository, state: GameState, battle: Battle, si
 		var custody := PrisonerSystem.holder_defeated(repo, candidate, code, controllers, "surrender_custody:" + id + ":" + code)
 		if not custody.is_ok():
 			return Surrendered.refused(custody.error)
-	tx.commit(["military_cohorts", "military_rosters", "military_events", "prisoner_batches",
-		"prisoner_events", "characters"])
+	tx.commit([])
 	battle = Battle.edit_of(state, battle.id)   # the commit may have moved the record
 	var taken: Array[MenMove.OfCohort] = moves.filter(func(move: MenMove.OfCohort) -> bool: return not StoryPeople.moves_needed(state, move))
 	for code: String in codes:
 		var kept := __kept_row(repo, state, code)
 		if kept != null:
 			kept.tie.captured = true
-		BattleReport.leave(state, battle, code)
+		BattleReport._leave(state, battle, code)
 		battle.side(side).units.erase(code)
 	var handoff := BattleOrder.Handoff.new()
 	handoff.accepted = true

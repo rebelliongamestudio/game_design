@@ -14,18 +14,19 @@ static func is_controlled(repo: DataRepository, state: GameState, at: Vector2) -
 	return cell >= 0 and province_controlled(repo, state, state.land.province_of(cell))
 
 
+## Whether the crown has a spy's reach over all of `province`.
 static func province_controlled(repo: DataRepository, state: GameState, province: String) -> bool:
 	return province != "" and province in MapManors.controlled_provinces(repo, state)
 
 
-static func quality(repo: DataRepository, state: GameState, at: Vector2, roll: int) -> int:
+static func _quality(repo: DataRepository, state: GameState, at: Vector2, roll: int) -> int:
 	var q := roll
 	var cell := MapEconomy.cell_at(repo, at)
 	if is_controlled(repo, state, at):
 		q += int(repo.spy_difficulty.get("home", 0))
 	else:
 		q += int(repo.spy_difficulty.get("foreign", 0))
-	if cell >= 0 and _walled(repo, state, cell):
+	if cell >= 0 and __walled(repo, state, cell):
 		q += int(repo.spy_difficulty.get("walled", 0))
 	q += int(repo.spy_difficulty.get("weather_" + Weather.at(repo, state, at, state.absolute_day()), 0))
 	return clampi(q, 0, 999)
@@ -34,7 +35,7 @@ static func quality(repo: DataRepository, state: GameState, at: Vector2, roll: i
 ## Whether walls or a citadel stand in this cell, by MapEconomy.burg_cells
 ## (burg_code -> cell_id, so the cell is found by scanning for the burg whose
 ## cell matches, not looked up by cell).
-static func _walled(repo: DataRepository, state: GameState, cell: int) -> bool:
+static func __walled(repo: DataRepository, state: GameState, cell: int) -> bool:
 	var cells := MapEconomy.burg_cells(repo)
 	for code: String in cells:
 		if int(cells[code]) == cell and TownWalls.is_fortified(repo, state, code):
@@ -44,7 +45,7 @@ static func _walled(repo: DataRepository, state: GameState, cell: int) -> bool:
 
 ## The town standing in this cell (MapEconomy.burg_cells, the same map a
 ## town card's query resolves through), the first by code; "" for none.
-static func town_at(repo: DataRepository, cell: int) -> String:
+static func _town_at(repo: DataRepository, cell: int) -> String:
 	var cells := MapEconomy.burg_cells(repo)
 	var codes := cells.keys()
 	codes.sort()
@@ -56,7 +57,7 @@ static func town_at(repo: DataRepository, cell: int) -> String:
 
 ## [lo, hi] around the true value v: half-width by quality, centre moved by
 ## bias (per mille of v), rounded OUT to round_to, lo never below zero.
-static func estimate(repo: DataRepository, v: int, q: int, bias: int, round_to: int) -> Array:
+static func _estimate(repo: DataRepository, v: int, q: int, bias: int, round_to: int) -> Array:
 	var best := int(repo.bal("spy_width_best"))
 	var worst := int(repo.bal("spy_width_worst"))
 	@warning_ignore("integer_division")  # whole per mille
@@ -72,17 +73,17 @@ static func estimate(repo: DataRepository, v: int, q: int, bias: int, round_to: 
 
 
 ## A fact's row; one the table lacks is a blank one, told to the last unit.
-static func fact_of(repo: DataRepository, key: String) -> IntelFact:
+static func _fact_of(repo: DataRepository, key: String) -> IntelFact:
 	var known: IntelFact = repo.intel_facts.get(key)
 	return known if known != null else IntelFact.new()
 
 
-static func _round_to(repo: DataRepository, key: String) -> int:
-	return fact_of(repo, key).round_to
+static func __round_to(repo: DataRepository, key: String) -> int:
+	return _fact_of(repo, key).round_to
 
 
 ## A fact's name: its mirrored cell (a message), the key for one the table lacks.
-static func _label(repo: DataRepository, key: String) -> Variant:
+static func __label(repo: DataRepository, key: String) -> Variant:
 	var known: IntelFact = repo.intel_facts.get(key)
 	return known.named() if known != null else key
 
@@ -90,71 +91,75 @@ static func _label(repo: DataRepository, key: String) -> Variant:
 ## What a manor's "output" fact measures — the one measure the spy's report
 ## and the fogged manor card share: its CHIEF good, named, and that good's
 ## units a month; land that works nothing keeps the plain output label over
-## `all_units`, every unit it makes. {label, units}.
+## `all_units`, every unit it makes. {label, units, good}: `good` is "" for the latter.
 static func chief_output(repo: DataRepository, state: GameState, cell: int, people: int,
 		all_units: int) -> Dictionary:
 	var chief := ManorEconomy.focus_units(repo, state, cell, people, state.tick)
 	if not repo.goods.has(String(chief["good"])):
-		return {"label": _label(repo, "output"), "units": all_units}
-	return {"label": Msg.make("letter.label.good_a_month", {"good": String(chief["good"])}), "units": int(chief["units"])}
+		return {"label": __label(repo, "output"), "units": all_units, "good": ""}
+	return {"label": Msg.make("letter.label.good_a_month", {"good": String(chief["good"])}), "units": int(chief["units"]), "good": String(chief["good"])}
 
 
 ## The report a spy at `at` files for quality q and bias (per mille). Pure. What the whole country knows
 ## of a place (its holder, the stance, its wealth in a word: Intel.fact, and the works round its town)
 ## is told whatever his quality; only the figures are his estimate.
-static func report(repo: DataRepository, state: GameState, at: Vector2, q: int, bias: int) -> Missive:
+static func _report(repo: DataRepository, state: GameState, at: Vector2, q: int, bias: int) -> Missive:
 	var credible := q >= int(repo.bal("spy_credible_threshold"))
 	var facts: Array[Missive.Fact] = []
 	var cell := MapEconomy.cell_at(repo, at)
 	var about := MapTarget.point(at)
-	var seat := town_at(repo, cell) if cell >= 0 else ""
+	var seat := _town_at(repo, cell) if cell >= 0 else ""
 	if seat != "":   # first: a siege is planned on it
-		facts.append(Missive.Said.new("works", _label(repo, "works"), TownWalls.word(TownWalls.works_of(repo, state, seat))))
+		facts.append(Missive.Said.new("works", __label(repo, "works"), TownWalls.word(TownWalls.works_of(repo, state, seat))))
 	if cell >= 0 and MapManors.is_manor(repo, cell):
 		about = MapTarget.manor(cell, MapManors.code_of(repo, cell)).placed(at)
 		var line := RealmEconomy.line_of(repo, state, cell)
 		for key in ["people", "tax"]:
-			var lh := estimate(repo, int(line[key]), q, bias, _round_to(repo, key))
-			facts.append(Missive.Span.new(key, _label(repo, key), int(lh[0]), int(lh[1])))
+			var lh := _estimate(repo, int(line[key]), q, bias, __round_to(repo, key))
+			facts.append(Missive.Span.new(key, __label(repo, key), int(lh[0]), int(lh[1])))
 			# A town in the cell: its own people too, under their own key
 			# — the town card reads this, never the manor's.
 			var town := seat if key == "people" else ""
 			if town != "":
-				var tp := estimate(repo, repo.burgs[town].population,
-					q, bias, _round_to(repo, "town_people"))
-				facts.append(Missive.Span.new("town_people", _label(repo, "town_people"), int(tp[0]), int(tp[1])))
+				var tp := _estimate(repo, repo.burgs[town].population,
+					q, bias, __round_to(repo, "town_people"))
+				facts.append(Missive.Span.new("town_people", __label(repo, "town_people"), int(tp[0]), int(tp[1])))
 		# Its worth a month, tax and goods in gold — the MANORS bars read it
 		# for land the crown does not hold.
-		var wl := estimate(repo, ManorBars.worth_of(line), q, bias, _round_to(repo, "worth"))
-		facts.append(Missive.Span.new("worth", _label(repo, "worth"), int(wl[0]), int(wl[1])))
+		var wl := _estimate(repo, ManorBars._worth_of(line), q, bias, __round_to(repo, "worth"))
+		facts.append(Missive.Span.new("worth", __label(repo, "worth"), int(wl[0]), int(wl[1])))
 		# The chief good by name and ITS units a month.
 		var made := chief_output(repo, state, cell, int(line["people"]), int(line.get("units", 0)))
-		var units := estimate(repo, int(made["units"]), q, bias, _round_to(repo, "output"))
-		facts.append(Missive.Span.new("output", made["label"], int(units[0]), int(units[1])))
+		var units := _estimate(repo, int(made["units"]), q, bias, __round_to(repo, "output"))
+		var output := Missive.Span.new("output", made["label"], int(units[0]), int(units[1]))
+		if made["good"] != "":
+			var ge := repo.goods_economy_of(made["good"])
+			output.of_good(ge.pool, ge.price_gold)
+		facts.append(output)
 		var prov := state.land.province_of(cell)
 		var holder := MapManors.owner_of(repo, state, cell)
 		# The purse of the house of the realm whose manor it is, an estimate.
 		if holder in HouseContract.houses(repo, state):
-			var pl := estimate(repo, HouseContract.purse_of(state, holder), q, bias, _round_to(repo, "purse"))
+			var pl := _estimate(repo, HouseContract.purse_of(state, holder), q, bias, __round_to(repo, "purse"))
 			facts.append(Missive.Span.new("purse@" + holder, Msg.make("letter.label.house_purse", {"house": holder}), int(pl[0]), int(pl[1])))
-		facts.append(Missive.Said.new("holder", _label(repo, "holder"),
-			Msg.make("letter.house", {"house": holder}) if holder != "" else Intel.unclear()))
-		facts.append(Missive.Said.new("stance", _label(repo, "stance"),
+		facts.append(Missive.Said.new("holder", __label(repo, "holder"),
+			Msg.make("letter.house", {"house": holder}) if holder != "" else Intel._unclear()))
+		facts.append(Missive.Said.new("stance", __label(repo, "stance"),
 			Intel.stance_word(ForeignCourts.stance_of(repo, state, state.land.realm_of(prov)))))
-		facts.append(Missive.Said.new("wealth", _label(repo, "wealth"),
+		facts.append(Missive.Said.new("wealth", __label(repo, "wealth"),
 			Intel.wealth_word(repo, Intel.wealth_tier(repo, state, prov))))
-	var troops := troops_near(repo, state, at)
+	var troops := _troops_near(repo, state, at)
 	for key in ["troops_own", "troops_foreign"]:
-		var tl := estimate(repo, int(troops[key]), q, bias, _round_to(repo, key))
-		facts.append(Missive.Span.new(key, _label(repo, key), int(tl[0]), int(tl[1])))
+		var tl := _estimate(repo, int(troops[key]), q, bias, __round_to(repo, key))
+		facts.append(Missive.Span.new(key, __label(repo, key), int(tl[0]), int(tl[1])))
 	# The enemy hosts' columns he can count ("how many, about how many men"),
 	# only when there is one in reach.
-	var foes := foes_near(repo, state, at)
+	var foes := _foes_near(repo, state, at)
 	if int(foes["foe_columns"]) > 0:
 		for key in ["foe_columns", "foe_troops"]:
-			var fl := estimate(repo, int(foes[key]), q, bias, _round_to(repo, key))
-			facts.append(Missive.Span.new(key, _label(repo, key), int(fl[0]), int(fl[1])))
-	facts.append_array(EnemyFood.depot_facts(repo, state, at, q, bias))
+			var fl := _estimate(repo, int(foes[key]), q, bias, __round_to(repo, key))
+			facts.append(Missive.Span.new(key, __label(repo, key), int(fl[0]), int(fl[1])))
+	facts.append_array(EnemyFood._depot_facts(repo, state, at, q, bias))
 	return Missive.new("spy", "credible" if credible else "rumour", state.absolute_day(), about,
 		Msg.make("letter.title.spy", {"place": MapManors.place_label(repo, state, at)}), facts)
 
@@ -163,7 +168,7 @@ static func report(repo: DataRepository, state: GameState, at: Vector2, q: int, 
 ## its live place (Units.position_of: a foe where its host has marched
 ## it): ours and foreign — ArmySystem.living_count, the fit and the wounded,
 ## so beside an enemy host troops_foreign and foe_troops count the same men.
-static func troops_near(repo: DataRepository, state: GameState, at: Vector2) -> Dictionary:
+static func _troops_near(repo: DataRepository, state: GameState, at: Vector2) -> Dictionary:
 	var reach := repo.bal("spy_radius_km") * 1000.0 / float(MapCoords.metres_per_pack_px(repo))
 	var realm := repo.resolve_realm("player_realm")
 	var own := 0
@@ -186,10 +191,10 @@ static func troops_near(repo: DataRepository, state: GameState, at: Vector2) -> 
 ## The enemy hosts' columns (GameState.foes) within spy_radius_km of a point
 ## (PACK px), by their live place in whole metres: how many, and their men
 ## under arms (ArmySystem.living_count). {foe_columns, foe_troops}.
-static func foes_near(repo: DataRepository, state: GameState, at: Vector2) -> Dictionary:
+static func _foes_near(repo: DataRepository, state: GameState, at: Vector2) -> Dictionary:
 	var cols := 0
 	var men := 0
-	for c: String in foe_codes_near(repo, state, at):
+	for c: String in _foe_codes_near(repo, state, at):
 		cols += 1
 		men += ArmySystem.living_count(repo, state, c)
 	return {"foe_columns": cols, "foe_troops": men}
@@ -197,8 +202,8 @@ static func foes_near(repo: DataRepository, state: GameState, at: Vector2) -> Di
 
 ## The foe columns foes_near counts — within spy_radius_km of a point (PACK
 ## px) by their live place in whole metres, with men under arms — in code
-## order. A spy's ghosts are these (Sight.on_spy).
-static func foe_codes_near(repo: DataRepository, state: GameState, at: Vector2) -> Array:
+## order. A spy's ghosts are these (Sight._on_spy).
+static func _foe_codes_near(repo: DataRepository, state: GameState, at: Vector2) -> Array:
 	var here := MapCoords.pack_to_metres(repo, at)
 	var reach := int(round(repo.bal("spy_radius_km") * 1000.0))
 	var out: Array = []
@@ -220,7 +225,7 @@ static func foe_codes_near(repo: DataRepository, state: GameState, at: Vector2) 
 ## place, of ground from which he would have counted the columns at `at`, in whole metres.
 static func reported_near(repo: DataRepository, state: GameState, at: Vector2i) -> bool:
 	var reach := int(round(repo.bal("spy_radius_km") * 1000.0))
-	return state.post.missives.any(func(letter: Missive) -> bool:
+	return MissiveLog.letters(state).any(func(letter: Missive) -> bool:
 		return letter.kind == "spy" and state.absolute_day() - letter.day <= int(repo.bal("ghost_keep_days")) \
 			and MapCoords.within_m(at, MapCoords.pack_to_metres(repo, Vector2(letter.subject.at)), reach))
 
@@ -229,17 +234,17 @@ static func reported_near(repo: DataRepository, state: GameState, at: Vector2i) 
 ## bias), file the report, and say so for the news bar and GameRoot.
 static func observe(repo: DataRepository, state: GameState, c: Courier) -> CourierRide:
 	var at := MapCoords.metres_to_pack(repo, c.at())
-	var q := quality(repo, state, at, state.rng.randi_range(0, 999))
+	var q := _quality(repo, state, at, state.rng.randi_range(0, 999))
 	var bias := 0
 	if q < int(repo.bal("spy_credible_threshold")):
 		var most := int(repo.bal("spy_bias_max"))
 		bias = state.rng.randi_range(-most, most)
-	var id := MissiveLog.add(repo, state, report(repo, state, at, q, bias))
+	var id := MissiveLog.add(repo, state, _report(repo, state, at, q, bias))
 	# what he saw of the enemy's columns stays on the map as their ghosts
 	# His own estimate, no new roll
-	Sight.on_spy(repo, state, at, q, bias)
+	Sight._on_spy(repo, state, at, q, bias)
 	var ride: CourierRide.Spy = CourierSystem.event_of(CourierRide.SPY_REPORT, c)
 	ride.place = MapManors.place_label(repo, state, at)
 	ride.missive = id
-	EnemyFood.on_spy(repo, state, at)
+	EnemyFood._on_spy(repo, state, at)
 	return ride

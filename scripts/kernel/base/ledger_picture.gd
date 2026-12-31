@@ -38,6 +38,7 @@ class Gauge:
 	var label: Variant = ""   ## a String or a message
 	var value := 0
 	var most := 0             ## the full bar
+	var figure: Variant = ""  ## the value as it is told, where not as a number: a store of goods in carts
 
 	func _init(p_key: String, p_label: Variant, p_value: int, p_most: int) -> void:
 		key = p_key
@@ -80,6 +81,8 @@ func relabelled(say: Callable) -> LedgerPicture:
 		t.folds = s.folds
 		t.home_id = s.home_id
 		for g in s.gauges:
-			t.gauges.append(Gauge.new(g.key, say.call(g.label), g.value, g.most))
+			var gauge := Gauge.new(g.key, say.call(g.label), g.value, g.most)
+			gauge.figure = say.call(g.figure)
+			t.gauges.append(gauge)
 		p.stars.append(t)
 	return p

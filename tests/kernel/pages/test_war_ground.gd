@@ -93,7 +93,7 @@ func test_a_fleet_cannot_go_ashore() -> void:
 func test_an_empty_banner_reads_no_power_no_pace_and_no_days() -> void:
 	var code := _land_code()
 	var at := _land_point() + Vector2(3, 3)
-	var row := Unit.edit_of(state, code)
+	var row := state.force.unit_to_write(code)
 	for arm in ["infantry", "archers", "cavalry", "artillery", "fleet"]:
 		row.set_men(arm, 0)   # day_step_m is 0 only for an empty banner (base_pace_km 0)
 	assert_true(Personnel.replace(repo, state, code, 0).is_ok())

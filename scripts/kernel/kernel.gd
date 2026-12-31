@@ -70,6 +70,8 @@ var time: TimeAnswers
 var month: MonthAnswers
 ## What the LEDGER asks.
 var ledger: LedgerAnswers
+## The numbers DEV MODE may set.
+var dev: DevAnswers
 ## The month's report, from the last month that closed.
 var current_report: TickReport
 ## Makes a new campaign from (data, seed): CampaignFactory.new_campaign unless
@@ -156,6 +158,7 @@ func _init(repo: DataRepository) -> void:
 	war_room = WarRoomAnswers.new(data, __state_now)
 	cards = CardAnswers.new(data, __state_now)
 	time = TimeAnswers.new(data, __state_now)
+	dev = DevAnswers.new(data, __state_now)
 	month = MonthAnswers.new(data, __state_now)
 	ledger = LedgerAnswers.new(data, __state_now)
 	__commands = {
@@ -176,7 +179,7 @@ func _init(repo: DataRepository) -> void:
 		&"move_to": __move_to, &"mark_missive_read": __mark_missive_read,
 		&"mark_missives_seen": __mark_missives_seen, &"mark_card_seen": __mark_card_seen, &"mark_matters_heard": __mark_matters_heard, &"keep_council_phase": __keep_council_phase, &"hear": __hear,
 		&"apply_order": __apply_order,
-		&"dev_run_on": __dev_run_on, &"dev_gold": __dev_gold, &"dev_event": __dev_event,
+		&"dev_run_on": __dev_run_on, &"dev_gold": __dev_gold, &"dev_event": __dev_event, &"dev_set": __dev_set,
 		&"hold_day_before_month_end": __hold_day_before_month_end, &"fixture": __fixture,
 		&"adopt_state": __adopt_state,
 	}
@@ -317,23 +320,23 @@ func __announce_letters(kind: StringName) -> void:
 	if kind in __UNTOLD:
 		__letters_told = __letters_before_the_day()
 	elif state.day_resolution == null:
-		while __letters_told < state.post.next_missive_id:
+		while __letters_told < MissiveLog.last_id(state):
 			__letters_told += 1
 			__tell(KernelEvent.LetterCame.new(__letters_told))
 
 ## The `courier_set_out` events of those whose first day on the road is still to come, each once: with the command
 ## that sent them, or with the day that did; as a reign begins, of all who wait.
 func __announce_couriers() -> void:
-	if state == null or __day_running or __day_ended != null or __couriers_told == state.post.next_courier_id:
+	if state == null or __day_running or __day_ended != null or __couriers_told == CourierSystem.last_number(state):
 		return
 	for ride in CourierSystem.setting_out(data, state, __couriers_told):
 		__tell(KernelEvent.OfCourier.new(ride))
-	__couriers_told = state.post.next_courier_id
+	__couriers_told = CourierSystem.last_number(state)
 
 ## The last letter there was as the day under way began, or now when none is.
 func __letters_before_the_day() -> int:
 	var day := state.day_resolution
-	return day.journal.start.missive_id if day != null and day.journal.start != null else state.post.next_missive_id
+	return day.journal.start.missive_id if day != null and day.journal.start != null else MissiveLog.last_id(state)
 
 
 # --- The write seal -------------------------------------------------------------
@@ -497,7 +500,7 @@ func __advance_day(parts := 0) -> DayReply:
 		__day_ended = null
 		return held
 	var ended := state.absolute_day()
-	var now := DayStart.of(state)
+	var now := DayStart.of(state, MissiveLog.last_id(state))
 	var result := engine.resolve_day(state, false, parts)
 	__day_running = result.status == Progress.RUNNING
 	var reply := DayReply.new(result.status)
@@ -538,7 +541,7 @@ func __next_tick() -> TickReport:
 func __close_month(report: TickReport) -> void:
 	current_report = report
 	state.month_report = report
-	state.court.hear_anew()
+	MattersHeard.hear_anew(state)
 	__event(&"month_closed", report)
 
 ## The battle decision the day waits on ({token, kind, battle_id, ...}), or {}
@@ -608,6 +611,10 @@ func __dev_gold(gold: int) -> Answer:
 func __dev_event(id: String) -> Answer:
 	return __dev_answer(DevOrders.open_event(engine.events, state, id) if engine != null else DevOrders.refusal(state))
 
+## DEV MODE: the number at `path` is `value` from now on (DevNumbers).
+func __dev_set(path: String, value: Variant) -> Answer:
+	return __dev_answer(DevOrders.set_number(data, state, path, value))
+
 func __dev_answer(refused: Dictionary) -> Answer:
 	__changed = __changed or Msg.is_ok(refused)
 	return Answer.refused(refused)
@@ -646,7 +653,7 @@ func __try_execute(req: ActionRequest) -> OrderOutcome:
 	var err := engine.actions.validate(req, state)
 	if not Msg.is_ok(err):
 		return OrderOutcome.refused(req.action_code, err)
-	var known := state.court.event_state.last_action_tick.duplicate()
+	var known := EventState.orders_given(state)
 	var outcome := engine.actions.execute(req, state)
 	engine.events.withdraw_settled(state)
 	__changed = true
@@ -695,7 +702,7 @@ func __hear(speaker: String, text: String, heard_by: Array) -> bool:
 ## ResponseValidator read it): the kernel applies its actions, world deltas and court
 ## reaction through OrderPipeline. Replies OrderPipeline.apply_order's result.
 func __apply_order(answer: CourtAnswer) -> OrderPipeline.Done:
-	var known := state.court.event_state.last_action_tick.duplicate()
+	var known := EventState.orders_given(state)
 	var out := OrderPipeline.apply_order(data, state, engine, answer, "order")
 	engine.events.withdraw_settled(state)
 	__changed = true
@@ -802,14 +809,8 @@ func __mark_card_seen(card: String) -> bool:
 
 ## The ministers `ids` have been heard on the month's matters; with `all`, the whole council.
 func __mark_matters_heard(ids: Array, all := false) -> void:
-	if state == null:
-		return
-	var fresh: Array[String] = []
-	fresh.assign(ids.filter(func(id: Variant) -> bool: return not String(id) in state.court.heard_ids))
-	if fresh.is_empty() and (state.court.heard_all or not all):
-		return
-	state.court.hear(fresh, all)
-	__changed = true
+	if state != null and MattersHeard.hear(state, ids, all):
+		__changed = true
 
 
 ## The phase of the council's help the king keeps, "" to let it follow the months (CouncilPhase.keep).

@@ -41,7 +41,7 @@ func test_odo_hates_the_tithe_worked_example() -> void:
 	# dot = 10*10 + (-50)*70 = -3400; alignment = -3400/6000 = -0.5667
 	# delta = round(-0.5667 * 0.8 * 0.7 * 20) = round(-6.35) = -6
 	var sig := OpinionDrift.signature_for(data, "LAW_SET", {"law": "church_policy", "value": "tithe"})
-	var odo: Character = s.characters["char_chaplain"]
+	var odo: Character = s.people.characters["char_chaplain"]
 	var before: int = odo.opinion
 	var applied := OpinionDrift.apply(data, s, sig, "tithed the church")
 	assert_eq(odo.opinion, before - 6)
@@ -57,12 +57,12 @@ func test_pragmatist_barely_notices() -> void:
 	# Mirella on tithe: dot = 10*10 + (-50)*(-20) = 1100; a = 0.1833
 	# delta = round(0.1833 * 0.55 * 0.25 * 20) = round(0.50) = 1
 	var sig := OpinionDrift.signature_for(data, "LAW_SET", {"law": "church_policy", "value": "tithe"})
-	var before: int = s.characters["char_steward"].opinion
+	var before: int = s.people.characters["char_steward"].opinion
 	OpinionDrift.apply(data, s, sig, "tithed the church")
-	assert_eq(s.characters["char_steward"].opinion, before + 1)
+	assert_eq(s.people.characters["char_steward"].opinion, before + 1)
 
 func test_zero_signature_applies_nothing() -> void:
-	var logs_before: int = s.characters["char_marshal"].opinion_log.size()
+	var logs_before: int = s.people.characters["char_marshal"].opinion_log.size()
 	OpinionDrift.apply(data, s, {}, "nothing")
 	OpinionDrift.apply(data, s, OpinionDrift.signature_for(data, "COUNCIL_CONSULT", {}), "consulted")
-	assert_eq(s.characters["char_marshal"].opinion_log.size(), logs_before)
+	assert_eq(s.people.characters["char_marshal"].opinion_log.size(), logs_before)

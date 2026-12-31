@@ -18,12 +18,17 @@ class Choice extends StateRecord:
 	var label: Variant = ""   ## the table's line, or a message (WordedRow.said)
 
 
-static func of(p_event_id: String, p_title_key := "", p_voice := "") -> PendingEvent:
+static func _of(p_event_id: String, p_title_key := "", p_voice := "") -> PendingEvent:
 	var event := PendingEvent.new()
 	event.event_id = p_event_id
 	event.title_key = p_title_key
 	event.voice = p_voice
 	return event
+
+
+## The event that waits before the crown, null for none.
+static func waiting(state: GameState) -> PendingEvent:
+	return state.court.pending_event
 
 
 ## The id of `event`, "" when none waits.
@@ -40,5 +45,6 @@ func offer(choice_id: String, label: Variant = "") -> void:
 	choices.append(choice)
 
 
+## Whether `choice_id` is one of its answers.
 func offers(choice_id: String) -> bool:
 	return choices.any(func(choice: Choice) -> bool: return choice.choice_id == choice_id)

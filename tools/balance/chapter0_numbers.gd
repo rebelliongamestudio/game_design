@@ -33,9 +33,9 @@ func _init() -> void:
 	for k: String in ["treasury", "grain", "strategic", "unrest", "legitimacy",
 			"peasant_contentment", "church_opinion", "army_quality", "tax_rate"]:
 		print("  %-20s %s" % [k, RealmFigures.now(repo, state, k)])
-	print("  %-20s %s" % ["lord_gold", state.metrics.get("lord_gold", "-")])
-	print("  %-20s %s" % ["lord_civil", state.metrics.get("lord_civil", "-")])
-	print("  %-20s %s" % ["lord_strategic", state.metrics.get("lord_strategic", "-")])
+	print("  %-20s %s" % ["lord_gold", state.realm.lord_gold])
+	print("  %-20s %s" % ["lord_civil", state.realm.lord_civil])
+	print("  %-20s %s" % ["lord_strategic", state.realm.lord_strategic])
 	var purses := RealmEconomy.purses(repo, state)
 	print("  month's purses  lord %s / crown share %s" % [purses.lord, purses.crown])
 	var e := RealmEconomy.realm(repo, state)
@@ -79,13 +79,13 @@ func _init() -> void:
 			if rep.event != null:
 				state.court.close_event()  # nobody is at the table to answer it
 			var purses_held := 0
-			for family: String in state.houses:
+			for family: String in state.realm.houses:
 				purses_held += HouseContract.purse_of(state, family)
 			print("  %-16s %10d %10d %10d %10d %10d %8.1f %8.1f" % [
 				Words.text(null, Calendar.date(state.tick, 1)),
-				int(state.metrics["treasury"]), int(state.metrics["grain"]),
-				int(state.metrics["lord_gold"]), int(state.metrics["lord_civil"]),
-				purses_held, float(state.metrics["unrest"]), float(state.metrics["peasant_contentment"])])
+				int(state.realm.treasury), int(state.realm.grain),
+				int(state.realm.lord_gold), int(state.realm.lord_civil),
+				purses_held, state.realm.unrest, state.realm.peasant_contentment])
 	quit(0)
 
 

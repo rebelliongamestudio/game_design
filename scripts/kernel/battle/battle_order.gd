@@ -1,6 +1,6 @@
 class_name BattleOrder
 extends StateRecord
-## A warrant for one side of a battle, in GameState.battle_orders under its request's id: what was
+## A warrant for one side of a battle, in BattleData.battle_orders under its request's id: what was
 ## asked, the reward kept for it, and what came of it when a courier delivered it (BattleOrders).
 
 const PENDING := "pending"
@@ -98,7 +98,6 @@ class Remap:
 
 var request := Request.new()
 var status := PENDING
-var reserved_gold := 0
 var reason: Variant = ""   ## how it stands, a message
 var result := Result.new()
 var targets: Array = []    ## the units of its side when it was given
@@ -118,9 +117,14 @@ func _new_part(_field: String) -> StateRecord:
 	return Remap.new()
 
 
+## The warrants of battle in the order they were given, those that are through among them.
+static func all(state: GameState) -> Array[BattleOrder]:
+	return state.battle.battle_orders
+
+
 ## The warrant `id`, null for none.
 static func find(state: GameState, id: String) -> BattleOrder:
-	for order in state.battle_orders:
+	for order in state.battle.battle_orders:
 		if order.request.id == id:
 			return order
 	return null
@@ -128,9 +132,7 @@ static func find(state: GameState, id: String) -> BattleOrder:
 
 ## The same, for the one who writes it.
 static func edit_of(state: GameState, id: String) -> BattleOrder:
-	var order := edit_in(state.battle_orders, find(state, id)) as BattleOrder
-	order.touch()
-	return order
+	return state.battle.order_to_write(id)
 
 
 ## Whether it is for battle `battle_id`, or for one that has become part of it.
@@ -138,10 +140,14 @@ func is_of(state: GameState, battle_id: int) -> bool:
 	return Battle.canonical(state, request.battle_id) == Battle.canonical(state, battle_id)
 
 
-## It is over: the reward kept for it is free again.
+## The name under which the realm keeps the reward of the warrant `id` aside (Purses.set_aside).
+static func _purse_of(id: String) -> String:
+	return "warrant:" + id
+
+
+## It is over (BattleOrders.__close).
 func close(p_status: String, why: Variant, p_result: Result) -> void:
 	touch()
 	status = p_status
 	reason = why
 	result = p_result
-	reserved_gold = 0

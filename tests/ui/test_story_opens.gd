@@ -102,12 +102,12 @@ func test_a_save_made_while_one_waits_opens_to_it_again() -> void:
 	await __month_end()
 	await __run()
 	assert_true(await __wait_for(STORY))
-	assert_true(await session.ask(&"save_campaign", [session.save_path, 4]))
+	assert_true(await session.ask(&"save_campaign", [save_path(), 4]))
 	root.restart_reign()
 	await wait_process_frames(5)
 	assert_eq(root.state, GameShell.State.MENU)
 	assert_false(session.clock.held)
-	await root.load_saved_reign()
+	await root.load_saved_reign(save_path())
 	assert_true(await __wait_for(STORY))
 	await _answer()
 	assert_null(session.kernel.state.court.pending_event)
@@ -115,10 +115,9 @@ func test_a_save_made_while_one_waits_opens_to_it_again() -> void:
 
 
 func test_it_waits_for_what_covers_the_screen() -> void:
-	await __month_end()
-	await __run()
-	root._on_bottom_tab("MISSIVE")
-	assert_true(await __month_closed())
+	await __month_end("")
+	root._on_bottom_tab("MISSIVE")   # opened as the month's last day was ending
+	session.fixture(func(s: GameState) -> void: session.kernel.engine.events._fire(STORY, s))
 	await wait_process_frames(10)
 	assert_eq(root.state, GameShell.State.COURT, "not over the letters")
 	assert_true(session.clock.is_holding(ShellDay.STORY), "and the clock stands")
@@ -171,7 +170,7 @@ func test_it_waits_for_an_order_being_written() -> void:
 
 func test_it_waits_for_words_being_written_on_the_talk_sheet() -> void:
 	await __month_end()
-	root.audience_with(String(session.kernel.state.council["marshal"]))
+	root.audience_with(String(session.kernel.state.people.council["marshal"]))
 	assert_true(await wait_until(func() -> bool: return _stage() != null and _stage().current_beat() is ConversationBeats.OfMinister, 5.0))
 	_stage().ask_about("Where is the enemy?")
 	session.clock.set_speed(4)
@@ -347,7 +346,7 @@ func test_an_answer_leads_to_a_law() -> void:
 func test_it_is_taken_up_in_an_open_talk() -> void:
 	await __month_end()
 	LookTables.numbers["time_day_seconds"] = 1000.0
-	var who := String(session.kernel.state.council["marshal"])
+	var who := String(session.kernel.state.people.council["marshal"])
 	root.audience_with(who)
 	assert_true(await wait_until(func() -> bool: return _stage() != null and _stage().current_beat() is ConversationBeats.OfMinister, 5.0))
 	var stage := _stage()
@@ -389,7 +388,7 @@ func test_it_takes_the_place_of_an_ambient_one_left_open_on_the_sheet() -> void:
 
 func test_one_that_nobody_can_bring_still_opens() -> void:
 	await __month_end()
-	session.fixture(func(s: GameState) -> void: s.council.clear())
+	session.fixture(func(s: GameState) -> void: s.people.touch(); s.people.council.clear())
 	session.fixture(func(s: GameState) -> void: session.kernel.engine.events._fire(STORY, s))
 	assert_eq(ConversationBeats.event_presenter(session.kernel), "")
 	assert_true(await __wait_for(STORY))

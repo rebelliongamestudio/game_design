@@ -4,7 +4,7 @@ extends RefCounted
 ## battle report with its sieges and raids, and the hosts' news. Any other letter is written by its own
 ## subject (KERNEL_INTERNALS.md §1); MissiveLog files them all.
 
-## The event of a town of the crown's fallen (SiegeSystem.capture).
+## The event of a town of the crown's fallen (SiegeSystem._capture).
 const FALLEN := "siege_fallen"
 
 
@@ -292,7 +292,8 @@ static func __raid_fact(e: RaidTold) -> Missive.Fact:
 	var paid := e as SpoilsPaid
 	var key := "raid_begin" if paid == null else "raid_spoils"
 	return Missive.Said.new("%s@%s.%d" % [key, e.host, e.day], Msg.make("letter.label.raid"), MissiveLog.letter_words(key,
-		{"place": e.place, "spoils": 0 if paid == null else paid.spoils, "plunder": 0 if paid == null else paid.plunder}))
+		{"place": e.place, "spoils_as_strategic_carts": 0 if paid == null else paid.spoils,
+			"plunder": 0 if paid == null else paid.plunder}))
 
 
 static func __declined_fact(repo: DataRepository, state: GameState, news: BattleNews.Declined) -> Missive.Fact:
@@ -446,7 +447,7 @@ static func __read_units(repo: DataRepository, state: GameState, id: int, payloa
 	payload.custody = BattlePresentation.custody_observations(repo, state, realm, id)
 
 
-## One line of a fall's cost (DefeatSystem.on_town_lost):
+## One line of a fall's cost (DefeatSystem._on_town_lost):
 ## `letter.battle.<kind>` (defeat_town_lost) with the town's name and the event's own
 ## figures: the gold the treasury lost and the contentment's points. A figure
 ## of 0 has no clause: `_gold` (only gold lost), `_people` (only contentment),

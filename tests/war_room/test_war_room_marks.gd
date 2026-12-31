@@ -230,7 +230,7 @@ func test_resting_on_a_piece_reads_the_piece_not_the_ground() -> void:
 func test_a_flowing_supply_line_is_laid_and_follows_its_piece() -> void:
 	var p := _first_land_piece_anywhere()
 	var code := String(p["code"])
-	state.march.set_line(code, SupplyLines.new_record(TownStores.realm_towns(repo, state)[0], 1000, 1))
+	state.march.set_line(code, SupplyLines._new_record(TownStores.realm_towns(repo, state)[0], 1000, 1))
 	state.march.line_to_write(code).state = SupplyLines.FLOWING
 	view.lay_sheet(int(p["sheet"]))
 	await wait_process_frames(2)
@@ -252,7 +252,7 @@ func test_a_flowing_supply_line_is_laid_and_follows_its_piece() -> void:
 func test_a_broken_supply_line_is_laid_dark_dashed() -> void:
 	var p := _first_land_piece_anywhere()
 	var code := String(p["code"])
-	state.march.set_line(code, SupplyLines.new_record(TownStores.realm_towns(repo, state)[0], 1000, 1))
+	state.march.set_line(code, SupplyLines._new_record(TownStores.realm_towns(repo, state)[0], 1000, 1))
 	state.march.line_to_write(code).state = SupplyLines.FRONT
 	view.lay_sheet(int(p["sheet"]))
 	await wait_process_frames(2)
@@ -340,7 +340,7 @@ func test_the_enemys_road_and_camp_are_laid_by_the_news_of_them() -> void:
 	assert_eq([hud.marks()["enemy_camps"].size(), hud.marks()["enemy_roads"].size()], [0, 0])
 
 	var town := Play.town_m(repo, TownStores.realm_towns(repo, state)[0])
-	state.sight.enemy_food_news.append(EnemyFoodNews.make(main, state.absolute_day() - 3, Sighting.SPY, EnemyFood.AMPLE, town, ""))
+	state.sight.enemy_food_news.append(EnemyFoodNews._make(main, state.absolute_day() - 3, Sighting.SPY, EnemyFood.AMPLE, town, ""))
 	view.refresh()
 	assert_true(__whole(view.supply_marks.enemy_mesh_now()), "his wagons roll on all of it")
 	assert_eq(hud.marks()["enemy_camps"].keys(), [main])

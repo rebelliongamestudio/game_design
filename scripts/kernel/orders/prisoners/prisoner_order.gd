@@ -47,19 +47,15 @@ func whole(commit: bool) -> OrderOutcome:
 	outcome.effects.append(paid.in_order())
 	outcome.effects.append_array(done.effects)
 	outcome = outcome.in_whole_numbers()
-	tx.work.army.proposal_to_write(id).answered[__receipt()] = PrisonerProposal.Paid.of(request, outcome)
+	PrisonerCommunications.file_receipt(tx.work, id, __receipt(), PrisonerProposal.Paid.of(request, outcome))
 	if commit:
 		__commit(tx, outcome)
 	return outcome
 
 
 func __commit(tx: StateTx, outcome: OrderOutcome) -> void:
-	tx.commit(["prisoner_batches", "prisoner_events", "military_cohorts", "military_rosters", "military_events", "metrics",
-		"world"], ["characters"])   # below: whoever holds one of them goes on holding the same
-	for person: String in state.characters:
-		(state.characters[person] as Character).opinion = (tx.work.characters[person] as Character).opinion
-		(state.characters[person] as Character).opinion_log = (tx.work.characters[person] as Character).opinion_log
-	state.court.event_state_to_write().note_action(request.action_code, state.tick)
+	tx.commit(["world"])
+	EventState.note_order(state, request.action_code)
 	state.orders.file(outcome)
 
 

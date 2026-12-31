@@ -247,7 +247,7 @@ func follow(king: String, save: Dictionary, choice: String, last: int) -> Dictio
 	__begin()
 	player.run(&"apply_event_choice", [choice])
 	var why := __reign(king, last, {"month": [], "year": {}, "gold": {}})
-	return __figures().merged({"towns_lost": __state().town_losses.size(), "error": why})
+	return __figures().merged({"towns_lost": __state().siege.town_losses.size(), "error": why})
 
 
 ## Days on end until month `months` has closed, written into `out`; "" or why a day stopped.
@@ -255,7 +255,7 @@ func __reign(king: String, months: int, out: Dictionary) -> String:
 	while __state().tick <= months:
 		var month := __state().tick
 		var rules := __rules_as(king, month)
-		if month == rising and __state().revolt == null:
+		if month == rising and __state().realm.revolt == null:
 			player.run(&"fixture", [func(live: GameState) -> void: __rose = KingRevolt.rise(repo, live, nudge)])
 		__answer(rules)
 		if __state().day == 2:   # he hears his whole council every month
@@ -284,7 +284,7 @@ func __reign(king: String, months: int, out: Dictionary) -> String:
 				out["year"][str(month)] = __full_row()
 				out["gold"][str(month)] = __gold
 				__gold = {}
-		if rising > 0 and __state().revolt != null and not __state().revolt.is_open():
+		if rising > 0 and __state().realm.revolt != null and not __state().realm.revolt.is_open():
 			out["year"][str(month)] = __full_row()
 			return ""
 	return ""
@@ -448,12 +448,12 @@ func __answer(king: String) -> void:
 
 ## Which lines of the bond that stands the reckoning's figures miss.
 func __read_bond() -> void:
-	var page := Bond.standing(__state())
+	var page := Bond._standing(__state())
 	if page == null:
 		return
 	var branch: String = page.bond.branches[0]
-	var figures := Bond.figures_for(__state(), branch)
-	for line in Bond.lines(repo, __state(), branch):
+	var figures := Bond._figures_for(__state(), branch)
+	for line in Bond._lines(repo, __state(), branch):
 		if not line.holds(__state(), repo, figures):
 			__missed.append(line.metric)
 
@@ -492,7 +492,7 @@ func __may(request: ActionRequest) -> bool:
 ## two gifts that the realm's page offers, or all he has where that is less.
 func __gives_his_own(refusal: Dictionary) -> bool:
 	return Purses.own_would_do(refusal) and __order(ActionRequest.make("TREASURY_GIFT",
-		{"gold": mini(int(repo.bal("own_gold_gift_step")), int(__state().metrics["lord_gold"]))}))
+		{"gold": mini(int(repo.bal("own_gold_gift_step")), int(__state().realm.lord_gold))}))
 
 
 ## Gives the orders the marshal's letter on missed pay offers: the men who stand in the field for nothing go home.
@@ -508,7 +508,7 @@ func __heed_the_pay() -> void:
 
 ## The whole army at drill, when his habit has it so and the order is his to give.
 func __drill() -> void:
-	var last := __state().court.event_state.last_action(RealmOrders.DRILL)
+	var last := __state().court.event_state._last_action(RealmOrders.DRILL)
 	var order := ActionRequest.make(RealmOrders.DRILL)
 	if drill_every > 0 and (last < 0 or __state().tick - last >= drill_every) and __may(order):
 		__order(order)
@@ -531,7 +531,7 @@ func __build(most: int) -> void:
 			if site == null or not __order(site):
 				break
 	var left := mini(most, GoodsFactor.room(repo, __state(), "civil"))
-	var own := mini(int(__state().metrics["lord_civil"]), left)
+	var own := mini(int(__state().realm.lord_civil), left)
 	if own > 0:
 		var gift := ActionRequest.make("GOODS_GIVE", {"gold": own, "to": LordGoods.PEOPLE})
 		var sale := ActionRequest.make("GOODS_SELL", {"pool": "civil", "gold": own, "from": GoodsSellOrder.LORD})
@@ -539,14 +539,14 @@ func __build(most: int) -> void:
 			left -= own
 	if __are_hungry():
 		__order(ActionRequest.make("ROYAL_RELIEF"))
-	var spare := int(__state().metrics["grain"] - ConcernScanner.line_of(__state(), repo, "grain"))
+	var spare := int(__state().realm.grain - ConcernScanner.line_of(__state(), repo, "grain"))
 	if mini(spare, left) > 0:
 		__order(ActionRequest.make("GOODS_SELL", {"pool": "civil", "gold": mini(spare, left)}))
 
 
 ## Whether the people are under the line the chaplain worries at.
 func __are_hungry() -> bool:
-	return float(__state().metrics["peasant_contentment"]) < ConcernScanner.line_of(__state(), repo, "peasant_contentment")
+	return __state().realm.peasant_contentment < ConcernScanner.line_of(__state(), repo, "peasant_contentment")
 
 
 ## The first of the crown's manors where `work` can be begun today, or one it needs first; null for none.
@@ -592,7 +592,7 @@ func __be_hard() -> void:
 
 ## Decrees `value` unless it stands or the law still rests.
 func __decree(law: String, value: String) -> void:
-	if LawSystem.decreed(repo, __state(), law) == value or __state().tick < int(__state().law_cooldown.get(law, 0)):
+	if LawSystem.decreed(repo, __state(), law) == value or __state().tick < int(__state().country.law_cooldown.get(law, 0)):
 		return
 	__order(ActionRequest.make(CourierOrder.Decree.ACTION, {"law": law, "value": value}))
 
@@ -638,7 +638,7 @@ func __raise(arm := "infantry", men := RECRUITS) -> bool:
 			"source_province": repo.burgs[town].province_code, "assembly_town": town}
 		var offer := RecruitmentSystem.quote(repo, s, RecruitmentProject.Request.of(form))
 		if Msg.is_ok(offer.error):
-			if s.metrics["treasury"] - offer.gold >= WAGES_KEPT * ArmyPay.month_bill(repo, s):
+			if s.realm.treasury - offer.gold >= WAGES_KEPT * ArmyPay.month_bill(repo, s):
 				return __order(ActionRequest.make("ARMY_RECRUIT", form))
 			return false
 	return false
@@ -647,7 +647,7 @@ func __raise(arm := "infantry", men := RECRUITS) -> bool:
 ## The king's regiments against the main host that makes for a town or holds it, or home; while they besiege a town,
 ## the siege.
 func __defend() -> void:
-	if WinBack.is_under_way(__state()):
+	if WinBack._is_under_way(__state()):
 		for town: String in __state().land.occupied_towns():
 			if ArmyTasks.besiegers(__state()).values().has(town):
 				__press_the_siege(town)
@@ -664,9 +664,9 @@ func __defend() -> void:
 ## Whether he lies before the town the rebels muster at, or sends his men there today.
 func __besiege_the_seat() -> bool:
 	var s := __state()
-	if s.revolt == null or not s.revolt.is_open():
+	if s.realm.revolt == null or not s.realm.revolt.is_open():
 		return false
-	return __besiege(s.revolt.seat)
+	return __besiege(s.realm.revolt.seat)
 
 
 ## The nearest to his capital of his towns that a foe holds, besieged; false when there is none he can take on.
@@ -685,7 +685,7 @@ func __besiege(seat: String) -> bool:
 	var s := __state()
 	if not ArmySieges.can_besiege(repo, s, __realm, seat):
 		return false
-	var before := s.regiments.keys().filter(func(c: String) -> bool: return ArmyTasks.besieging(s, c) == seat)
+	var before := s.regiments.keys().filter(func(c: String) -> bool: return ArmyTasks._besieging(s, c) == seat)
 	if not before.is_empty():
 		__press_the_siege(seat)
 	__summon()
@@ -771,7 +771,7 @@ func __wall() -> void:
 	towns.sort_custom(func(a: String, b: String) -> bool:
 		return __far(a, camp) < __far(b, camp) if __far(a, camp) != __far(b, camp) else a < b)
 	for town: String in towns:
-		if float(__state().metrics["treasury"]) - TownWalls.price(repo, __state()) < ArmyPay.month_bill(repo, __state()) * WAGES_KEPT:
+		if __state().realm.treasury - TownWalls.price(repo, __state()) < ArmyPay.month_bill(repo, __state()) * WAGES_KEPT:
 			return
 		var wall := ActionRequest.make("TOWN_WALL", {"town": town})
 		if __may(wall):
@@ -1010,7 +1010,7 @@ func __rest_the_broken() -> void:
 ## when a foe holds that.
 func __call_home(code: String) -> void:
 	var s := __state()
-	var home := HouseLevies.home_town(repo, s, code)
+	var home := HouseLevies._home_town(repo, s, code)
 	if not __afield.has(code) or home == "":
 		return
 	if SupplyLines.home_town(repo, s, code) != "":
@@ -1073,15 +1073,15 @@ func __because(figure: String, why: String, by: float) -> void:
 ## What moved since `before`, all of it for one reason.
 func __moved(before: Dictionary, why: String) -> void:
 	for figure: String in FIGURES:
-		__because(figure, why, float(__state().metrics.get(figure, 0.0)) - float(before[figure]))
+		__because(figure, why, float(__state().realm.figure(figure)) - float(before[figure]))
 
 
 ## What moved the opinion of each who sits in the council at the end: {character: {seat, why: {reason: sum}}}.
 ## A decision's own drift is told by the order it was given for.
 func __minds() -> Dictionary:
 	var out := {}
-	for seat: String in __state().council:
-		var who: Character = __state().characters.get(__state().council[seat])
+	for seat: String in __state().people.council:
+		var who: Character = __state().people.characters.get(__state().people.council[seat])
 		if who == null:
 			continue
 		var sums := {}
@@ -1097,7 +1097,7 @@ func __minds() -> Dictionary:
 func __figures() -> Dictionary:
 	var out := {}
 	for figure: String in FIGURES + PURSES + ["tax_rate"]:
-		out[figure] = snappedf(float(__state().metrics.get(figure, 0.0)), 0.01)
+		out[figure] = snappedf(RealmFigures.now(repo, __state(), figure), 0.01)
 	return out
 
 
@@ -1113,8 +1113,8 @@ func __full_row() -> Dictionary:
 		men["crown" if HouseMen.house_of(repo, s, code) == MapManors.crown(s) else "houses"] += MilitaryRoster.living(s, code)
 		owed += unit.house_service.owed
 	var court := {}
-	for seat: String in s.council:
-		court[seat] = s.characters[s.council[seat]].opinion if s.characters.has(s.council[seat]) else null
+	for seat: String in s.people.council:
+		court[seat] = s.people.characters[s.people.council[seat]].opinion if s.people.characters.has(s.people.council[seat]) else null
 	var houses := {}
 	for family: String in HouseContract.houses(repo, s):
 		houses[family] = HouseContract.regard(repo, s, family)
@@ -1126,7 +1126,7 @@ func __full_row() -> Dictionary:
 		laws[law] = LawSystem.decreed(repo, s, law)
 	var out := __figures()
 	out.merge({"laws": laws, "men": men, "owed": owed, "wages": ArmyPay.month_bill(repo, s), "court": court, "houses": houses,
-		"factions": stages, "revolt": __revolt(), "battles": __tally(), "towns_lost": s.town_losses.size(), "towns_held_by_foes": __held.size(),
+		"factions": stages, "revolt": __revolt(), "battles": __tally(), "towns_lost": s.siege.town_losses.size(), "towns_held_by_foes": __held.size(),
 		"towns_back": __turns.filter(func(t: String) -> bool: return "given back" in t).size(),
 		"plundered": __plundered.size(), "men_lost": __men_lost.duplicate(), "food": __food.duplicate(true),
 		"deserted": __deserters.values().reduce(func(sum: int, men: int) -> int: return sum + men, 0)})
@@ -1135,7 +1135,7 @@ func __full_row() -> Dictionary:
 
 ## The revolt so far: "none", "open", or how it ended (Revolt.verdict).
 func __revolt() -> String:
-	var revolt := __state().revolt
+	var revolt := __state().realm.revolt
 	if revolt == null:
 		return "none"
 	return "open" if revolt.is_open() else revolt.verdict
@@ -1151,7 +1151,7 @@ func __tally() -> Dictionary:
 ## The day's news: battles that ended, towns that changed hands, manors that were plundered.
 func __look() -> void:
 	var s := __state()
-	for record in s.battle_records:
+	for record in s.battle.battle_records:
 		if not __battles.has(str(record.battle_id)):
 			__count_battle(str(record.battle_id), record)
 	var held := {}

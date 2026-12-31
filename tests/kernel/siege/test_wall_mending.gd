@@ -22,27 +22,28 @@ func before_each() -> void:
 
 ## A siege that ends with the walls at `integrity`.
 func _siege(integrity: int, breached: bool) -> void:
-	var id := SiegeOpening.open(repo, s, town, "raiders", false)
-	Siege.edit_of(s, id).bombarded(0, 0, 0, integrity, breached)
+	var id := SiegeOpening._open(repo, s, town, "raiders", false)
+	s.siege.siege_to_write(id)._bombarded(0, 0, 0, integrity, breached)
 	_end(id)
 
 
 func _end(id: String) -> void:
-	WallDamage.leave(s, s.sieges[id])
-	s.sieges.erase(id)
+	var siege := Siege.by_id(s, id)
+	WallDamage.leave(s, siege.town, siege.integrity, siege.breach)
+	s.siege.end(id)
 
 
 func _work(count: int) -> void:
 	for i in count:
-		WallMending.work_day(repo, s)
+		WallMending.work_day(repo, s, Siege.towns(s))
 
 
 func _damage() -> WallDamage:
-	return WallDamage.find(s, town)
+	return s.land.town(town).damage
 
 
 func _met() -> Siege:
-	return s.sieges[SiegeOpening.open(repo, s, town, "raiders", false)]
+	return s.siege.sieges[SiegeOpening._open(repo, s, town, "raiders", false)]
 
 
 func _card() -> Dictionary:
@@ -55,11 +56,11 @@ func test_a_breach_stands_open_half_the_days_and_is_mended_in_all() -> void:
 	assert_eq([WallMending.days_open(repo, _damage()), WallMending.days_left(repo, _damage())], [open_days, days])
 	_work(open_days - 1)
 	assert_true(_damage().breach)
-	assert_eq(WallMending.breached(s), [town] as Array[String])
+	assert_eq(WallMending.breached(s, Siege.towns(s)), [town] as Array[String])
 	assert_eq([WallMending.days_open(repo, _damage()), WallMending.days_left(repo, _damage())], [1, days - open_days + 1])
 	_work(1)
 	assert_false(_damage().breach)
-	assert_eq(WallMending.breached(s), [] as Array[String])
+	assert_eq(WallMending.breached(s, Siege.towns(s)), [] as Array[String])
 	assert_eq(_damage().integrity, int(repo.bal("wall_breach_closes_permille")))
 	_work(days - open_days - 1)
 	assert_not_null(_damage())
@@ -80,10 +81,10 @@ func test_a_battered_wall_is_mended_from_where_it_stands() -> void:
 
 func test_a_whole_wall_and_an_open_town_keep_nothing() -> void:
 	_siege(1000, false)
-	assert_eq(s.wall_damage.size(), 0)
+	assert_eq(s.land.battered.size(), 0)
 	town = TownStores.realm_towns(repo, s).filter(func(t: String) -> bool: return TownWalls.works_of(repo, s, t) == "town")[0]
-	_end(SiegeOpening.open(repo, s, town, "raiders", false))
-	assert_eq(s.wall_damage.size(), 0)
+	_end(SiegeOpening._open(repo, s, town, "raiders", false))
+	assert_eq(s.land.battered.size(), 0)
 
 
 func test_a_new_siege_meets_the_walls_as_they_stand() -> void:
@@ -108,7 +109,7 @@ func test_a_wall_battered_again_is_mended_anew() -> void:
 	_work(10)
 	_siege(0, true)
 	assert_eq([_damage().mended, _damage().integrity], [0, 0])
-	assert_eq(s.wall_damage.size(), 1)
+	assert_eq(s.land.battered.size(), 1)
 
 
 ## A host's siege leaves its damage by the host's own way out (EnemyHost.set_mode).
@@ -118,11 +119,11 @@ func test_a_host_that_leaves_and_the_day_that_mends() -> void:
 	HostIntent.turn(repo, s, host, EnemyHost.MODE_SIEGE, "test")
 	record.target_kind = EnemyHost.KIND_TOWN
 	record.target_id = town
-	SiegeOpening.ensure_for(repo, s, host).bombarded(0, 0, 0, 100, true)
+	SiegeOpening.ensure_for(repo, s, host)._bombarded(0, 0, 0, 100, true)
 	HostIntent.turn(repo, s, host, EnemyHost.MODE_WITHDRAW, "test")
 	assert_true(_damage().breach)
 	Siege.drop(s, host)
-	assert_eq(s.sieges.size(), 0)
+	assert_eq(s.siege.sieges.size(), 0)
 	var view := BattlePresentation.map_snapshot(repo, s, repo.resolve_realm("player_realm"))
 	assert_eq(view.breached, {town: repo.burgs[town].at} as Dictionary[String, Vector2])
 	assert_eq(view.sieges.size(), 0)
@@ -142,4 +143,4 @@ func test_a_save_keeps_it() -> void:
 	_work(3)
 	var back := SuiteData.reloaded(s)
 	assert_eq(back.to_dict(), s.to_dict())
-	assert_eq(WallDamage.find(back, town).to_dict(), _damage().to_dict())
+	assert_eq(back.land.town(town).damage.to_dict(), _damage().to_dict())

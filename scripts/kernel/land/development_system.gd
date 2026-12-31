@@ -4,7 +4,7 @@ extends RefCounted
 ## realm has a Renaissance and a Chivalry score (whole numbers, 0..1000) and a
 ## confirmed tier per axis. Tiers are cut by data/realm/development_axes.csv
 ## with hysteresis, so a score hovering on a bound does not flicker. Every move
-## carries a reason and is logged in `GameState.development_log`.
+## carries a reason and is logged in `CountryData.development_log`.
 
 const SLOTS: Array = ["player_realm", "raider_realm", "neighbor_realm", "empire_realm"]
 
@@ -20,17 +20,15 @@ static func realms(repo: DataRepository, _state: GameState = null) -> Array:
 	return out
 
 
-## Fill every realm's missing axes with the start score and tier 0. Idempotent:
-## an entry already present is left alone.
+## Every realm that stands nowhere yet begins at the start scores and tier 0.
 static func seed(repo: DataRepository, state: GameState) -> void:
 	for realm: String in realms(repo, state):
-		var entry: Dictionary = state.development.get(realm, {})
+		if state.country.development.has(realm):
+			continue
+		var score_of := DevelopmentScore.new()
 		for axis: String in DevelopmentTier.AXES:
-			if not entry.has(axis):
-				entry[axis] = clampi(int(repo.bal("dev_start_" + axis)), 0, DevelopmentTier.SCORE_MAX)
-			if not entry.has("tier_" + axis):
-				entry["tier_" + axis] = 0
-		state.development[realm] = entry
+			score_of.set(axis, clampi(int(repo.bal("dev_start_" + axis)), 0, DevelopmentTier.SCORE_MAX))
+		state.country.develop(realm, score_of)
 
 
 ## Seeds what a loaded reign lacks, once a table has gained a row (the kernel's load_campaign).
@@ -39,12 +37,12 @@ static func ensure(repo: DataRepository, state: GameState) -> void:
 
 
 static func score(state: GameState, realm: String, axis: String) -> int:
-	return int(state.development.get(realm, {}).get(axis, 0))
+	return int(state.country.development[realm].get(axis)) if state.country.development.has(realm) else 0
 
 
 ## The confirmed tier.
 static func tier(state: GameState, realm: String, axis: String) -> int:
-	return int(state.development.get(realm, {}).get("tier_" + axis, 0))
+	return int(state.country.development[realm].get("tier_" + axis)) if state.country.development.has(realm) else 0
 
 
 static func _rows(repo: DataRepository, axis: String) -> Dictionary[int, DevelopmentTier]:
@@ -96,7 +94,7 @@ static func tier_for(repo: DataRepository, axis: String, score_value: int, confi
 static func move(repo: DataRepository, state: GameState, realm: String, axis: String,
 		delta: int, reason: Variant) -> Change.Entry:
 	DevelopmentSystem.seed(repo, state)
-	if not state.development.has(realm):
+	if not state.country.development.has(realm):
 		return null
 	var before := score(state, realm, axis)
 	var after := clampi(before + delta, 0, DevelopmentTier.SCORE_MAX)
@@ -105,10 +103,11 @@ static func move(repo: DataRepository, state: GameState, realm: String, axis: St
 		return null
 	var from_tier := tier(state, realm, axis)
 	var to_tier := tier_for(repo, axis, after, from_tier)
-	state.development[realm][axis] = after
-	state.development[realm]["tier_" + axis] = to_tier
+	var now := state.country.development_to_write(realm)
+	now.set(axis, after)
+	now.set("tier_" + axis, to_tier)
 	var entry := Change.Entry.of(state.tick, DevelopmentTier.path_of(realm, axis), "", reason).by(applied, true).between(str(from_tier), str(to_tier))
-	ChangeLog.add(state.development_log, entry, maxi(int(repo.bal("dev_log_keep")), 1))
+	state.country.log_development(entry, maxi(int(repo.bal("dev_log_keep")), 1))
 	if to_tier != from_tier:
 		NewsBus.post(repo, state, DevelopmentTierMoved.of(realm, axis, from_tier, to_tier))
 	return entry
@@ -175,32 +174,6 @@ static func decree_sign(repo: DataRepository, law: String, value: String, axis: 
 	return signi(LawRule.decree_points(repo, law, value, axis))
 
 
-## The opinion every council minister takes from a decree that shifts an axis:
-## roundi(preference x sign x dev_decree_opinion_per_100 / 100), one reasoned
-## line per axis, applied now.
-static func decree_opinions(repo: DataRepository, state: GameState, law: String, value: String, adviser := "") -> Array[Change.OfOpinion]:
-	var out: Array[Change.OfOpinion] = []
-	var per_100 := repo.bal("dev_decree_opinion_per_100")
-	for axis: String in DevelopmentTier.AXES:
-		var s := decree_sign(repo, law, value, axis)
-		if s == 0:
-			continue
-		var seats: Array = state.council.keys()
-		seats.sort()   # the same order before and after a load: `out` is saved
-		for seat: String in seats:
-			var id := String(state.council[seat])
-			if not state.characters.has(id):
-				continue
-			var c: Character = state.characters[id]
-			var delta := roundi(preference(repo, c, axis) * s * per_100 / 100.0)
-			if delta == 0 or (delta < 0 and id == adviser):
-				continue
-			var reason := Msg.make("opinion.reason.decreed_development", {"law": law, "stance": "favours" if delta > 0 else "opposes", "dev_axis": axis})
-			c.change_opinion(delta, reason, state.tick)
-			out.append(Change.OfOpinion.new(id, delta, reason))
-	return out
-
-
 ## The untended line: `score` moves toward `dev_start_<axis>` by
 ## min(dev_decay_per_month, distance). null when it does not move.
 static func decay_line(repo: DataRepository, state: GameState, realm: String, axis: String) -> Step:
@@ -228,9 +201,9 @@ static func months_to(repo: DataRepository, state: GameState, axis: String, aim:
 
 ## The month's settlement of the axes (TickEngine.advance, once a month):
 ## for the player's realm and each axis, the laws' drift lines in file order via
-## `move`, then the decay line; then the foreign realms', which follow their rulers.
+## `move`, then the decay line; then the foreign realms' steps (ForeignRulers.lines), `foreign`.
 ## Returns the applied steps. The king is told of his own (`lines_of`) under one OUTCOME.
-static func settle_month(repo: DataRepository, state: GameState) -> Array[Step]:
+static func settle_month(repo: DataRepository, state: GameState, foreign: Array[Step] = []) -> Array[Step]:
 	DevelopmentSystem.seed(repo, state)
 	var out: Array[Step] = []
 	var player := repo.resolve_realm("player_realm")
@@ -240,62 +213,12 @@ static func settle_month(repo: DataRepository, state: GameState) -> Array[Step]:
 		for step in DevelopmentSystem.law_drift(repo, state, axis):
 			DevelopmentSystem._take_step(repo, state, step, out)
 		DevelopmentSystem._take_step(repo, state, decay_line(repo, state, player, axis), out)
-	for step in ai_lines(repo, state):
+	for step in foreign:
 		DevelopmentSystem._take_step(repo, state, step, out)
 	return out
 
 
 const OUTCOME := "DEVELOPMENT"
-
-
-## The ruler of a foreign realm: the lowest-id character with trait
-## `crowned_head` whose `kingdom` names the realm. The roster's `kingdom` column
-## holds the SLOT (`raider_realm`), not the kingdom code, so a character matches
-## when `kingdom` is the realm's code or a slot that resolves to it. null for
-## the player's realm or when nobody rules it.
-static func ruler_of(repo: DataRepository, state: GameState, realm: String) -> Character:
-	if realm == "" or realm == repo.resolve_realm("player_realm"):
-		return null
-	var keys: Array = [realm]
-	for slot: String in SLOTS:
-		if repo.resolve_realm(slot) == realm and not keys.has(slot):
-			keys.append(slot)
-	var ids: Array = state.characters.keys()
-	ids.sort()
-	for id in ids:
-		var c: Character = state.characters[id]
-		if c.traits.has("crowned_head") and keys.has(c.kingdom):
-			return c
-	return null
-
-
-## Each foreign realm's monthly steps: the score
-## steps toward clamp(start + preference x dev_ai_target_per_pref, 0, 1000) by
-## at most dev_ai_step. Realms in sorted order, then DevelopmentTier.AXES order; a realm without
-## a ruler, or already at its target, gives no line.
-static func ai_lines(repo: DataRepository, state: GameState) -> Array[Step]:
-	DevelopmentSystem.seed(repo, state)
-	var out: Array[Step] = []
-	var player := repo.resolve_realm("player_realm")
-	var per_pref := int(repo.bal("dev_ai_target_per_pref"))
-	var step_max := maxi(int(repo.bal("dev_ai_step")), 0)
-	for realm: String in realms(repo, state):
-		if realm == player:
-			continue
-		var ruler := ruler_of(repo, state, realm)
-		if ruler == null:
-			continue
-		for axis: String in DevelopmentTier.AXES:
-			var pref := preference(repo, ruler, axis)
-			var target := clampi(int(repo.bal("dev_start_" + axis)) + pref * per_pref, 0, DevelopmentTier.SCORE_MAX)
-			var gap := target - score(state, realm, axis)
-			var step := mini(step_max, absi(gap))
-			if step == 0:
-				continue
-			out.append(Step.new(realm, axis, step if gap > 0 else -step,
-				Msg.make("development.reason.ruler_favours" if gap > 0 else "development.reason.ruler_turns_from",
-					{"character": ruler.id, "dev_axis": axis})))
-	return out
 
 
 ## `step` may be null; what the score's ends let through of it joins `out`.
@@ -334,7 +257,7 @@ static func __in_force(repo: DataRepository, state: GameState, realm: String, ch
 
 static func __mastered(repo: DataRepository, state: GameState, realm: String) -> Array[LearningEffect]:
 	var out: Array[LearningEffect] = []
-	if state.learning.is_empty() or realm != repo.resolve_realm("player_realm"):
+	if state.country.learning.is_empty() or realm != repo.resolve_realm("player_realm"):
 		return out
 	var codes := Learning.mastered(state)
 	for r in repo.learning_effects:

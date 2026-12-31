@@ -30,8 +30,8 @@ func refusal(_fee: float) -> Dictionary:
 		return Msg.make("order.refused.manor_no_room", {"manor": at, "used": ManorBuildings.slots_used(state, at),
 			"slots": ManorBuildings.slots_of(data, at)})
 	var civil := data.manor_buildings[building].civil_cost
-	if int(state.metrics.get("lord_civil", 0.0)) < civil:
-		return Msg.make("order.refused.building_no_civil", {"manor": at, "building": building, "need": civil})
+	if int(state.realm.lord_civil) < civil:
+		return Msg.make("order.refused.building_no_civil", {"manor": at, "building": building, "need_as_civil_cost": civil})
 	return Msg.ok()
 
 

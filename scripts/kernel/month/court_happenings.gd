@@ -13,11 +13,9 @@ const ORDER: Array[String] = ["debate_settles", "court_tie", "faction_ends", "fa
 static func of_the_day(repo: DataRepository, state: GameState, events: EventSystem, day: int) -> void:
 	for happening in ORDER:
 		if repo.happenings[happening].comes_on(day) and not FactionCourse.crown_is_lost(state):
-			var waiting := state.court.event_state.scheduled.size()
+			var waiting := EventState.beats_waiting(state)
 			__ask(repo, state, events, happening)
-			if state.court.event_state.scheduled.size() > waiting:   # it has a scene, which waits for no council
-				@warning_ignore("return_value_discarded")
-				events.open_due(state)
+			events.open_laid_since(state, waiting)   # its own scene waits for no council
 			StoryWatch.settle(repo, state)   # the next one may ask what this one changed
 
 
@@ -36,7 +34,7 @@ static func __ask(repo: DataRepository, state: GameState, events: EventSystem, h
 		"story_moves":
 			ChapterArcs.look_in(repo, state)
 		"chance_event":
-			events.draw(state)
+			events.draw_in(state)
 
 
 ## A quarrel left alone settles itself, and the council then rests as after a ruling. The ties it moved.

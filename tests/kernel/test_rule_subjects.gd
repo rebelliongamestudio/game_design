@@ -1,29 +1,30 @@
 extends GutTest
-## The subjects of the kernel's rules, in their order (docs/architecture/KERNEL_INTERNALS.md §1, #1536):
-## a rule names its own subject and those before it, never a later one, so whoever changes a subject
-## needs to know only what stands before it. Which file is a rule: test_kernel_layers.gd.
+## The kernel's subjects in their three layers (docs/architecture/KERNEL_INTERNALS.md §1): the ground, what everybody
+## stands on; the peers, who call one another; the top, which calls them all. Which file is a rule: test_kernel_layers.gd.
 ##
 ## - The first folder under scripts/kernel/ a file stands in is its subject; one inside it only sorts
-##   the subject's files (orders/court). A new rule goes into the folder whose rules it
-##   changes; the first in which it names nothing later is the lowest it can stand in.
-## - LEFT: the pairs that still name a later subject, sorted. It only shrinks: nothing joins it, and a
+##   the subject's files (orders/court). A new rule goes into the folder whose rules it changes.
+## - GROUND and TOP are orders: a rule there names its own subject and those before it. The peers have none among them.
+## - LEFT: the pairs that still name a later one, sorted. It only shrinks: nothing joins it, and a
 ##   pair that no longer occurs is taken out. A pair goes when what only looks into the state moves to
 ##   the record it reads, when the call moves up to the caller, or when the caller hands the value in,
-##   not through a function that only passes the call on. One that could go only so stays, with a word why.
-## - Rules of one subject may name each other.
+##   not through a function that only passes the call on.
 
 const SourceCode := preload("res://tests/source_code.gd")
 const Layers := preload("res://tests/kernel/test_kernel_layers.gd")
 
-## Lowest first.
-const SUBJECTS: Array[String] = [
-	"base", "land", "people", "realm", "force", "march", "post", "sight", "battle", "siege", "regiments",
-	"enemy", "council", "orders", "letters", "pages", "month",
-]
+const GROUND: Array[String] = ["base", "land", "people", "realm", "force"]
+const PEERS: Array[String] = ["march", "post", "sight", "battle", "siege", "regiments", "enemy", "council", "letters"]
+const TOP: Array[String] = ["orders", "pages", "month"]
 ## The way in: it stands in no folder, and above them all.
 const KERNEL := "res://scripts/kernel/kernel.gd"
 
-const LEFT: Array[String] = []
+## The letters stood above the orders once: what they ask of them moves up to the pages, or down.
+const LEFT: Array[String] = [
+	"ArmyPlight -> SupplyRelief", "BattleLetters -> ActionSystem", "BattlePresentation -> ActionSystem",
+	"BattlePresentation -> BattleWarrantOrder", "BattlePresentation -> CrownOrders", "BattlePresentation -> UnitTaskOrder",
+	"MissiveBoard -> ActionSystem", "SupplyReading -> SupplyRelief",
+]
 
 
 func test_no_rule_names_a_later_subject() -> void:
@@ -35,12 +36,29 @@ func test_no_rule_names_a_later_subject() -> void:
 	assert_eq(gone.size(), 0, "gone, take it out of LEFT: " + ", ".join(gone))
 
 
-## Where a rule stands in SUBJECTS. One in no subject's folder stands below them all, so that
-## whatever it names is above it.
+func test_every_folder_of_the_kernel_is_in_one_layer() -> void:
+	var there := Array(DirAccess.get_directories_at("res://scripts/kernel"))
+	var named := GROUND + PEERS + TOP
+	named.sort()
+	there.sort()
+	assert_eq(named, there as Array[String])
+
+
+## Where a script stands: its layer and, in the ground and the top, its subject's place there. The peers all stand at one
+## place. One in no subject's folder stands below them all, so that whatever it names is above it.
 static func place_of(path: String) -> int:
 	if path == KERNEL:
-		return SUBJECTS.size()
-	return SUBJECTS.find(path.get_base_dir().trim_prefix("res://scripts/kernel/").get_slice("/", 0))
+		return GROUND.size() + 1 + TOP.size()
+	var subject := subject_of(path)
+	if subject in PEERS:
+		return GROUND.size()
+	return GROUND.size() + 1 + TOP.find(subject) if subject in TOP else GROUND.find(subject)
+
+
+## The folder of its subject, "" for kernel.gd and for what is not the kernel's.
+static func subject_of(path: String) -> String:
+	var inside := path.get_base_dir().trim_prefix("res://scripts/kernel")
+	return inside.get_slice("/", 1) if path.begins_with("res://scripts/kernel/") else ""
 
 
 ## Every reference of a rule to a rule of a later subject, "<class> -> <class>", sorted.

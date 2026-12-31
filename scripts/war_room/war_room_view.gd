@@ -39,6 +39,8 @@ signal piece_hovered(code: String, screen_px: Vector2)
 signal order_aimed(code: String, pack_px: Vector2, screen_px: Vector2)
 ## The slip goes: the pointer moved, the arrow ended, the room got busy.
 signal hover_cleared
+## The pointer rests on the label of an enemy's supply road.
+signal enemy_road_hovered(screen_px: Vector2)
 ## A right click on a supposed piece or a stroke: its own menu.
 signal plan_menu_requested(id: String, screen_px: Vector2)
 ## The pointer has rested on a supposed piece: the screen shows its slip.
@@ -484,7 +486,9 @@ func _process(delta: float) -> void:
 		var pk := pack_at(at)
 		var piece := piece_under(at)
 		var plan := "" if piece != "" else _plan_pieces.pick(_camera, window_scale(), at, LookTables.number("war_pick_px"))
-		if piece != "":
+		if (%Hud as WarHud).is_on_road_label(at):
+			enemy_road_hovered.emit(at)
+		elif piece != "":
 			piece_hovered.emit(piece, at)   # its combat figures
 		elif plan != "":
 			plan_hovered.emit(plan, at)   # a supposed piece: its men on this ground (the same slip)

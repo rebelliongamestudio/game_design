@@ -25,7 +25,7 @@ func before_each() -> void:
 	s.court.event_state_to_write().scheduled.clear()
 	FactionSystem.found(data, s, PARTY, "petition", 60, [CORINA])
 	s.realm.factions[PARTY].heard.merge({"petition": 16, "obstruction": 18})
-	s.characters[DUKE].opinion = -40
+	Character.edit_of(s, DUKE).opinion = -40
 	s.tick = 26
 
 
@@ -38,7 +38,7 @@ func __settled(flags: Array, month := 27, from: GameState = s) -> Array:
 
 
 func __answer(one: GameState, event_id: String, choice: String) -> void:
-	one.metrics["treasury"] = 5000.0
+	one.realm.treasury = 5000.0
 	one.court.event_state_to_write().scheduled = [EventState.Beat.new(event_id, one.tick)]
 	var events := EventSystem.new(data)
 	events.roll(one)
@@ -56,7 +56,7 @@ func __line() -> int:
 func test_the_text_is_the_one_of_how_she_learned_it() -> void:
 	for case: Array in [["nora_told", 0, "c0_33"], ["malvern_shamed", 0, "c0_33s"],
 			["malvern_secret_buried", 0, "c0_33d"], ["malvern_secret_buried", -1, "c0_33n"]]:
-		s.characters[NORA].opinion = __line() + int(case[1])
+		Character.edit_of(s, NORA).opinion = __line() + int(case[1])
 		assert_eq(__settled([case[0], "aymer_resentful"]), [case[2]], str(case))
 		assert_eq(__settled([case[0], "aymer_resentful"], 26), [], "not before month 27")
 		assert_eq(__settled([case[0], "aymer_resentful"], 36), [], "nor after month 35")
@@ -81,7 +81,7 @@ func test_every_answer_leaves_aymer_somewhere_and_the_offer_known() -> void:
 			one.court.event_state_to_write().flags.append_array(case[2])
 			__answer(one, event_id, case[0])
 			var flags := one.court.event_state.flags
-			var held := (one.characters["char_aymer"] as Character).is_held()
+			var held := (one.people.characters["char_aymer"] as Character).is_held()
 			assert_eq([held, FactionSystem.at_court(one, "char_aymer")], [case[1] == "held", true], "%s %s" % [event_id, case[0]])
 			for fate: String in ["aymer_home", "aymer_kings"]:
 				assert_eq(fate in flags, fate == case[1], "%s %s: %s" % [event_id, case[0], fate])
@@ -100,16 +100,16 @@ func test_the_offer_once_known_costs_the_faction() -> void:
 func test_the_princess_who_goes_over_stands_in_the_faction() -> void:
 	s.tick = 27
 	__answer(s, "c0_33n", "home")
-	assert_has(s.characters[NORA].flags, Character.LEFT_COURT)
-	assert_eq(s.characters[NORA].seat, "")
-	assert_false(NORA in s.council.values())
+	assert_has(s.people.characters[NORA].flags, Character.LEFT_COURT)
+	assert_eq(s.people.seat_of(NORA), "")
+	assert_false(NORA in s.people.council.values())
 	assert_eq(s.realm.factions[PARTY].members[NORA].commitment, 70)
 	s = SuiteData.reloaded(s)
 	s.court.event_state_to_write().scheduled.clear()
 	s.tick = 28
 	FactionCourse.settle_month(data, s)
 	assert_true(s.realm.factions[PARTY].members.has(NORA), "a month does not take her from it")
-	s.characters[DUKE].opinion = 100
+	Character.edit_of(s, DUKE).opinion = 100
 	assert_eq(__settled(["petition_refused"], 29), [], "no candle, and no empty table")
 
 
@@ -122,11 +122,11 @@ func test_leaving_and_going_over_are_two_things() -> void:
 	assert_eq(EventEffects.apply("go_over:char_princess:half_brother:70:she rode to him", s, data).size(), 1)
 	assert_true(s.realm.factions[PARTY].members.has(NORA))
 	EventEffects.apply("return_court:char_princess:called back", s, data)
-	assert_does_not_have(s.characters[NORA].flags, Character.LEFT_COURT)
-	assert_does_not_have(s.characters[NORA].flags, Character.WENT_OVER)
+	assert_does_not_have(s.people.characters[NORA].flags, Character.LEFT_COURT)
+	assert_does_not_have(s.people.characters[NORA].flags, Character.WENT_OVER)
 
 
 func test_nobody_goes_over_to_a_faction_that_does_not_stand() -> void:
 	FactionSystem.end(data, s, PARTY, "it is over")
 	assert_eq(EventEffects.apply("go_over:char_princess:half_brother:70:nowhere to go", s, data).size(), 0)
-	assert_does_not_have(s.characters[NORA].flags, Character.LEFT_COURT)
+	assert_does_not_have(s.people.characters[NORA].flags, Character.LEFT_COURT)

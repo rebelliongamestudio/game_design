@@ -28,15 +28,17 @@ func _fixture(flip: bool) -> Dictionary:
 		"place_x_m": 0, "place_y_m": 0, "parley": {"battle_id": 1, "agreed": {}, "parties": {"att": [p1], "def": [f1]}}})
 	var b2 := Battle.from_dict({"id": 2, "att": {"units": [f2] if flip else [p2]}, "def": {"units": [p2] if flip else [f2]}, "rounds": 3, "start_day": 3,
 		"town": "", "place_x_m": 80, "place_y_m": 0, "parley": {"battle_id": 2, "agreed": {}, "parties": {"att": [f2], "def": [p2]}}})
-	state.battles.assign([b1, b2])
+	Battle.take_off(state, Battle.ids(state))
+	state.battle.add_battle(b1)
+	state.battle.add_battle(b2)
 	state.tick = 1
 	state.day = 7
-	state.metrics.treasury = 100
-	for b: Battle in state.battles:
+	state.realm.treasury = 100
+	for b: Battle in state.battle.battles:
 		BattleFormation.ensure(b)
-		BattleReport.enroll(state, b, String(b.att.units[0]), "att")
-		BattleReport.enroll(state, b, String(b.def.units[0]), "def")
-		BattleDeployment.choose_ground(repo, state, b)
+		BattleReport._enroll(state, b, String(b.att.units[0]), "att")
+		BattleReport._enroll(state, b, String(b.def.units[0]), "def")
+		BattleDeployment._choose_ground(repo, state, b)
 	return {"repo": repo, "state": state, "p1": p1, "p2": p2, "f1": f1, "f2": f2}
 
 func _warrant(f: Dictionary, side: String) -> void:
@@ -55,8 +57,8 @@ func test_opposite_orientation_remaps_the_side_and_delivers() -> void:
 	assert_false(Msg.is_blank(rec.merge_remap.reason))
 	assert_eq(rec.targets, [f.p2])
 	assert_eq(BattleOrders.deliver(f.repo, f.state, "w2").status, "delivered")
-	assert_eq(f.state.battles[0].att.order.order_id, "w2")
-	assert_null(f.state.battles[0].def.order)
+	assert_eq(f.state.battle.battles[0].att.order.order_id, "w2")
+	assert_null(f.state.battle.battles[0].def.order)
 
 func test_same_orientation_changes_nothing() -> void:
 	var f := _fixture(false)
@@ -82,7 +84,7 @@ func test_presentation_reads_stored_ids_canonically() -> void:
 	assert_true(ActionSystem.new(f.repo).execute(quote.request, f.state).ok)
 	assert_eq(Words.text(NameAnswers.of(f.repo, f.state), BattlePresentation.task_view(f.repo, f.state, f.p2).current.task), "Steady defence")
 	BattleMerge.day(f.repo, f.state)
-	assert_eq(f.state.battles.size(), 1)
+	assert_eq(f.state.battle.battles.size(), 1)
 	var rows := BattlePresentation.warrants(f.state, 1)
 	assert_eq(rows.size(), 1)
 	assert_eq(rows[0].request.id, "w2")

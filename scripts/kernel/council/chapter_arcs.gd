@@ -25,9 +25,10 @@ extends RefCounted
 ## (`event_state`), so the save keeps nothing more for it.
 
 ## The arc of the row that waits for every story.
-const ALL := "all"
+const __ALL := "all"
 
 
+## The month turns: each open story moves, counts the months its endings have held, and ends where one is due.
 static func settle_month(repo: DataRepository, state: GameState) -> void:
 	for arc: String in ids(repo):
 		if outcome_of(state, arc) != "":
@@ -46,9 +47,9 @@ static func settle_month(repo: DataRepository, state: GameState) -> void:
 			if ending == null and state.tick >= rule.from_tick and now.get(rule.outcome, 1) >= rule.run_months:
 				ending = rule
 		if ending != null:
-			state.court.story(arc).end(ending.outcome, state.tick, ending.explained())
+			state.court.story(arc)._end(ending.outcome, state.tick, ending.explained())
 		elif now != before:
-			state.court.story(arc).count(now)
+			state.court.story(arc)._count(now)
 	__tell(repo, state)
 
 
@@ -66,25 +67,25 @@ static func look_in(repo: DataRepository, state: GameState) -> void:
 static func __end_at_once(repo: DataRepository, state: GameState, arc: String) -> void:
 	for rule in rules_of(repo, arc):
 		if rule.run_months <= 1 and state.tick >= rule.from_tick and TriggerDsl.evaluate(rule.requires, state, repo):
-			state.court.story(arc).end(rule.outcome, state.tick, rule.explained())
+			state.court.story(arc)._end(rule.outcome, state.tick, rule.explained())
 			return
 
 
 ## The king is about to answer a scene: what changed since the month began is not his answer's doing.
-static func before_answer(repo: DataRepository, state: GameState) -> void:
+static func _before_answer(repo: DataRepository, state: GameState) -> void:
 	for arc: String in ids(repo):
 		if outcome_of(state, arc) == "":
 			__come_on(repo, state, arc)
 
 
 ## The king has answered `event_id` with `choice_id`, and what the answer does is done.
-static func answered(repo: DataRepository, state: GameState, event_id: String, choice_id: String) -> void:
+static func _answered(repo: DataRepository, state: GameState, event_id: String, choice_id: String) -> void:
 	for arc: String in ids(repo):
 		if outcome_of(state, arc) != "":
 			continue
 		var to := __new_stage(repo, state, arc)
 		if repo.arc_moves.any(func(row: ArcAnswers) -> bool: return row.arc_id == arc and row.has(event_id, choice_id)):
-			state.court.story(arc).move(ArcMove.by_answer(state.tick, event_id, choice_id, to.stage if to != null else ""))
+			state.court.story(arc)._move(ArcMove._by_answer(state.tick, event_id, choice_id, to.stage if to != null else ""))
 		else:
 			__come_on(repo, state, arc)
 		__end_at_once(repo, state, arc)
@@ -96,14 +97,14 @@ static func ordered(repo: DataRepository, state: GameState, order: String, said:
 	for arc: String in ids(repo):
 		if outcome_of(state, arc) == "" \
 				and repo.arc_moves.any(func(row: ArcAnswers) -> bool: return row.arc_id == arc and order in row.orders):
-			state.court.story(arc).move(ArcMove.by_order(state.tick, said))
+			state.court.story(arc)._move(ArcMove._by_order(state.tick, said))
 
 
 ## The story comes to the stage it stands at now, where that is a new one.
 static func __come_on(repo: DataRepository, state: GameState, arc: String) -> void:
 	var to := __new_stage(repo, state, arc)
 	if to != null:
-		state.court.story(arc).move(ArcMove.to_stage(state.tick, to.stage, __why(repo, state, to)))
+		state.court.story(arc)._move(ArcMove._to_stage(state.tick, to.stage, __why(repo, state, to)))
 
 
 ## The row that brings `arc` to another stage than the record's; null where it stays.
@@ -132,22 +133,22 @@ static func __tell(repo: DataRepository, state: GameState) -> void:
 		var arc := beat.arc_id
 		if state.tick < beat.from_tick:
 			continue
-		if arc == ALL:
-			if over(repo, state) and not __chain_goes_on(repo, state) and not __opened(repo, state, beat.branch):
+		if arc == __ALL:
+			if _over(repo, state) and not __chain_goes_on(repo, state) and not __opened(repo, state, beat.branch):
 				EventEffects.apply("branch:" + beat.branch, state, repo)
 			continue
 		if outcome_of(state, arc) == "" or state.court.arcs[arc].told > 0:
 			continue
 		EventEffects.apply("branch:" + beat.branch, state, repo)
-		state.court.story(arc).tell(state.tick)
+		state.court.story(arc)._tell(state.tick)
 
 
 ## Whether a beat of the chain is to come in a later month. The war's beats are not the chain's.
 static func __chain_goes_on(repo: DataRepository, state: GameState) -> bool:
 	return state.court.event_state.scheduled.any(func(beat: EventState.Beat) -> bool:
 		var event: StoryEvent = repo.events_by_id.get(beat.event_id)
-		return beat.due_tick > state.tick and event != null and event.is_story() \
-			and not beat.event_id.begins_with(WarBeats.BEAT_PREFIX))
+		return beat.due_tick > state.tick and event != null and event._is_story() \
+			and not beat.event_id.begins_with(WarBeats._BEAT_PREFIX))
 
 
 ## Whether one of the branch's beats waits for its council or has come before one.
@@ -158,7 +159,7 @@ static func __opened(repo: DataRepository, state: GameState, branch: String) -> 
 
 
 ## Whether the event is the scene of an ended story, or the first page of the chapter's close.
-static func is_beat(repo: DataRepository, event_id: String) -> bool:
+static func _is_beat(repo: DataRepository, event_id: String) -> bool:
 	return repo.arc_beats.any(func(beat: ArcBeat) -> bool: return repo.branch_opens(beat.branch, event_id))
 
 
@@ -173,7 +174,7 @@ static func stage_of(state: GameState, arc: String) -> String:
 
 
 ## Whether every story of the chapter has ended.
-static func over(repo: DataRepository, state: GameState) -> bool:
+static func _over(repo: DataRepository, state: GameState) -> bool:
 	return ids(repo).all(func(arc: String) -> bool: return outcome_of(state, arc) != "")
 
 

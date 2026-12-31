@@ -25,24 +25,25 @@ static func speaker_for(repo: DataRepository, state: GameState, text: String, hi
 		return hint
 	var lower := text.to_lower()
 	for id in present:
-		var c: Character = state.characters.get(String(id))
+		var c: Character = state.people.characters.get(String(id))
 		if c == null or String(id) == "you":
 			continue
 		for token in c.display_name.split(" ", false):
 			if token.length() > 3 and lower.contains(token.to_lower()):
 				return String(id)
-		if c.seat != "" and lower.contains(c.seat.to_lower()):
+		var seat := state.people.seat_of(String(id))
+		if seat != "" and lower.contains(seat.to_lower()):
 			return String(id)
 	# A question in a seat's domain goes to that seat's holder when present
 	# ("how is my army?" -> the Marshal).
 	for seat: String in repo.seats:
-		var holder := String(state.council.get(seat, ""))
+		var holder := String(state.people.council.get(seat, ""))
 		if holder == "" or not holder in present:
 			continue
 		for word in repo.seats[seat].topics:
 			if mentions(lower, word):
 				return holder
-	var chancellor := String(state.council.get("chancellor", ""))
+	var chancellor := String(state.people.council.get("chancellor", ""))
 	if chancellor in present:
 		return chancellor
 	return String(present[0]) if not present.is_empty() else ""
@@ -52,7 +53,7 @@ static func speaker_for(repo: DataRepository, state: GameState, text: String, hi
 static func addressed_absent(state: GameState, addressed: Array[String], heard_by: Array) -> bool:
 	var named := 0
 	for id in addressed:
-		if state.characters.has(id) and id != "you":
+		if state.people.characters.has(id) and id != "you":
 			named += 1
 			if id in heard_by:
 				return false
@@ -65,7 +66,7 @@ static func addressed_absent(state: GameState, addressed: Array[String], heard_b
 ## written.
 static func hear(repo: DataRepository, state: GameState, speaker_id: String, text: String,
 		heard_by: Array) -> bool:
-	if speaker_id == "" or (speaker_id != "you" and not state.characters.has(speaker_id)):
+	if speaker_id == "" or (speaker_id != "you" and not state.people.characters.has(speaker_id)):
 		return false
 	for id in heard_by:
 		AgentMemory.remember(repo, state, String(id), speaker_id, text, heard_by,

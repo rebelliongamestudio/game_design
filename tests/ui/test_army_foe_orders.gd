@@ -16,7 +16,7 @@ func before_each() -> void:
 	session.run(&"start_campaign", [42])
 	session.fixture(func(s: GameState) -> void:
 		SuiteData.summoned(session.kernel.data, s)
-		s.metrics["treasury"] = 1000)
+		s.realm.treasury = 1000)
 	session.clock.set_speed(0)
 	_menu = ArmyOrderMenu.new()
 	add_child_autofree(_menu)
@@ -54,10 +54,10 @@ func test_attack_sends_every_selected_unit_after_the_foe() -> void:
 ## Presses the open menu's row `id`, whose order is `label`: the price it names is what the treasury loses.
 func _pays_what_it_names(id: int, label: Dictionary) -> void:
 	var said := _menu.get_item_text(_row(id))
-	var before := float(session.kernel.state.metrics["treasury"])
+	var before := session.kernel.state.realm.treasury
 	_menu.id_pressed.emit(id)
 	await wait_process_frames(2)
-	var paid := roundi(before - float(session.kernel.state.metrics["treasury"]))
+	var paid := roundi(before - session.kernel.state.realm.treasury)
 	assert_gt(paid, 0)
 	assert_eq(said, Words.text(session.kernel.names,
 		Msg.make("order.foe.with_cost", {"order": label, "gold": paid})))
@@ -115,7 +115,7 @@ func test_pursue_and_retreat_are_offered_only_in_a_battle_and_are_sent() -> void
 
 func test_an_empty_chest_greys_them_with_the_reason() -> void:
 	_battle()
-	session.fixture(func(s: GameState) -> void: s.metrics["treasury"] = 0)
+	session.fixture(func(s: GameState) -> void: s.realm.treasury = 0)
 	_map.army_menu_requested.emit(_mine[0], Vector2(10, 10))
 	var at := _row(ArmyOrderMenu.ROW_BASE)
 	assert_true(_menu.is_item_disabled(at))
@@ -125,8 +125,9 @@ func test_an_empty_chest_greys_them_with_the_reason() -> void:
 func _battle() -> void:
 	_foe_beside(3000)
 	session.fixture(func(s: GameState) -> void:
-		s.battles = [Battle.from_dict({"id": 944, "att": {"units": [_mine[0]]}, "def": {"units": [_foe]}, "rounds": 0, "town": "",
-			"place_x_m": s.foes[_foe].x_m, "place_y_m": s.foes[_foe].y_m})])
+		Battle.take_off(s, Battle.ids(s))
+		s.battle.add_battle(Battle.from_dict({"id": 944, "att": {"units": [_mine[0]]}, "def": {"units": [_foe]}, "rounds": 0, "town": "",
+			"place_x_m": s.foes[_foe].x_m, "place_y_m": s.foes[_foe].y_m})))
 
 
 ## The player learns why an attack ended, in the news and in the regiment's letter, by the units' names.

@@ -270,14 +270,14 @@ func _fields(state: GameState, card: FactCard) -> Dictionary:
 
 func test_the_manor_card_offers_the_orders_the_crown_can_give() -> void:
 	var state := _campaign()
-	state.metrics["treasury"] = 100000.0
+	state.realm.treasury = 100000.0
 	var own := _manor_where(state, true)
 	var card := MapCards.manor_card(real, state, own)
 	assert_eq(card.kind, "manor")
 	assert_eq(card.cell, own)
 	assert_eq(card.known, "full")
 	var fields := _fields(state, card)
-	assert_eq(fields["held_by"], "The crown")
+	assert_eq(fields["held_by"], "House " + MapManors.crown(state), "the king's land is his house's")
 	for key in ["province", "land", "area", "people", "tax", "chief_good", "defence", "buildings", "slots", "value", "sells_for"]:
 		assert_true(fields.has(key), key + " is on the card")
 	# One economy on the card: every figure is ManorEconomy's
@@ -288,8 +288,8 @@ func test_the_manor_card_offers_the_orders_the_crown_can_give() -> void:
 	assert_string_contains(fields["chief_good"], " a month", "the focus and its yield")
 	var good := String(ManorEconomy.focus_units(real, state, own, int(line["people"]), state.tick)["good"])
 	if good != "":
-		assert_string_contains(fields["chief_good"],
-			"%d " % int((line["units"] as Dictionary).get(good, 0)))
+		assert_string_contains(fields["chief_good"], Words.text(NameAnswers.of(real, state),
+			GoodsFigure.of_good(real, good, int((line["units"] as Dictionary).get(good, 0)))) + " of ")
 	var codes: Array = []
 	for a in card.actions:
 		codes.append(a.request.action_code)
@@ -323,7 +323,7 @@ func test_the_manor_card_offers_the_orders_the_crown_can_give() -> void:
 	var begun := MapCards.manor_card(real, state, own)
 	assert_eq(begun.slots.size(), 1)
 	assert_true(begun.slot("mill").is_work())
-	assert_eq(begun.slot("mill").days_left, ManorBuildings.days_to_build(real, state, own, "mill"))
+	assert_eq(begun.slot("mill").days_left, Artisans.days_to_build(real, state, own, "mill"))
 	assert_eq(begun.slot("mill").pull_down.request.action_code, "MANOR_DEMOLISH")
 	assert_true(begun.slot("mill").pull_down.allowed())
 	var begun_fields := _fields(state, begun)
@@ -351,8 +351,8 @@ func test_the_manor_card_offers_the_orders_the_crown_can_give() -> void:
 	assert_false(of.has("asking_price"), "the exact price is a full-card field; general land is fogged")
 	assert_false(other.estimates.is_empty(), "the fogged card carries what is known instead")
 	# Poor: the button stays but carries its reason.
-	state.metrics["treasury"] = 0.0
-	state.metrics["lord_gold"] = 0.0
+	state.realm.treasury = 0.0
+	state.realm.lord_gold = 0.0
 	var poor := MapCards.manor_card(real, state, theirs)
 	assert_eq(Msg.key_of(poor.actions[0].error), "order.refused.no_gold")
 	# A spy the treasury cannot afford is disabled too:
@@ -374,8 +374,8 @@ func test_the_manor_card_offers_the_orders_the_crown_can_give() -> void:
 ## work in progress gets a HURRY button that buys days with gold.
 func test_the_manor_card_prices_a_build_in_civil_goods_and_offers_to_hurry_it() -> void:
 	var state := _campaign()
-	state.metrics["treasury"] = 100000.0
-	state.metrics["grain"] = 100000.0
+	state.realm.treasury = 100000.0
+	state.realm.grain = 100000.0
 	var own := _manor_where(state, true)
 	var card := MapCards.manor_card(real, state, own)
 	var build: OrderOffer = null
@@ -383,7 +383,7 @@ func test_the_manor_card_prices_a_build_in_civil_goods_and_offers_to_hurry_it() 
 		if a.request.action_code == "MANOR_BUILD" and String(a.request.params["building"]) == "mill":
 			build = a
 	assert_not_null(build, "a mill is offered")
-	assert_string_contains(Words.text(NameAnswers.of(real, state), build.label), "%d civil" % real.manor_buildings["mill"].civil_cost,
+	assert_string_contains(Words.text(NameAnswers.of(real, state), build.label), "%s carts of civil goods" % Carts.cost(real.manor_buildings["mill"].civil_cost, "civil", real),
 		"the BUILD button prices the work in civil goods")
 	assert_does_not_have(card.actions.map(func(a: OrderOffer) -> String: return a.request.action_code),
 		"MANOR_RUSH", "nothing to hurry before a work is begun")
@@ -399,10 +399,10 @@ func test_the_manor_card_prices_a_build_in_civil_goods_and_offers_to_hurry_it() 
 	assert_eq(Words.text(NameAnswers.of(real, state), hurry.label), "HURRY MILL — %dg" % (per_click * int(real.bal("build_rush_gold_per_day"))))
 	assert_eq(hurry.error, Msg.ok(), "the order can be given: " + str(hurry.error))
 	# The order it carries is the one that runs.
-	var before := ManorBuildings.work_days_left(real, state, own, "mill")
+	var before := Artisans.work_days_left(real, state, own, "mill")
 	var outcome := ActionSystem.new(real).execute(hurry.request, state)
 	assert_true(outcome.ok, "the order the button carries runs")
-	assert_eq(ManorBuildings.work_days_left(real, state, own, "mill"), before - per_click, "the days came off")
+	assert_eq(Artisans.work_days_left(real, state, own, "mill"), before - per_click, "the days came off")
 
 func test_the_province_card_counts_its_manors_by_house() -> void:
 	var state := _campaign()
@@ -437,4 +437,20 @@ func test_the_crown_is_the_household() -> void:
 		if Units.piece_of(data, r) == "royal":
 			crowned.append(r.regiment_code)
 	assert_eq(crowned.size(), 1)
-	assert_true(Units.is_royal(data, String(crowned[0]), s))
+	assert_true(Units.row(data, String(crowned[0]), s).is_royal)
+
+
+## Goods are read in carts, and a cart of one pool is worth four of the other: the list is ordered by worth,
+## so a column of one pool never runs out of order and the card's first four are the worthiest.
+func test_goods_made_are_listed_by_their_worth() -> void:
+	var made := MapCards.production_of(real, real.burgs.keys())
+	var worth := made.map(func(o: FactCard.Output) -> int: return o.gold)
+	var sorted := worth.duplicate()
+	sorted.sort()
+	sorted.reverse()
+	assert_gt(made.size(), 4)
+	assert_eq(worth, sorted)
+	var line := {"units": {"iron": 3, "grain": 5}}
+	assert_eq(MapCards.production_rates(real, line).map(func(o: FactCard.Output) -> String: return o.good), ["iron", "grain"],
+		"3 iron are worth more than 5 grain")
+

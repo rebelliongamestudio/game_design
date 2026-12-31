@@ -54,6 +54,8 @@ func told(repo: DataRepository, column: String) -> Variant:
 	var params := {}
 	for figure in figures:
 		var value: Variant = figure.shown(repo)
-		var plain := not (figure.name.ends_with("_signed") or figure.name.ends_with("_tenths"))
+		# goods stay numbers: Words writes their carts
+		var plain := not (figure.name.ends_with("_signed") or figure.name.ends_with("_tenths")
+			or figure.name.ends_with("_carts") or figure.name.ends_with("_civil_cost") or figure.name.ends_with("_strategic_cost"))
 		params[figure.name] = Msg.grouped(value) if plain and value is int and value >= 1000 else value
 	return said(column, get(column), params)

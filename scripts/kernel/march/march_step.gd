@@ -23,5 +23,6 @@ var came_to_stand: Array[String] = []
 var roads_due: Dictionary[String, bool] = {}
 
 
+## Whether every column has walked it.
 func is_over() -> bool:
 	return next >= codes.size()

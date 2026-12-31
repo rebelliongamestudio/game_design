@@ -25,6 +25,11 @@ static func offer(who: String) -> OrderOffer:
 	return OrderOffer.new(ActionRequest.make(ORDER, {}, who), Msg.make("card.order.inquiry", {"character_upper": who}))
 
 
+## The Spymaster looks into `who` from today.
+static func begin(repo: DataRepository, state: GameState, who: String) -> void:
+	state.court.begin_inquiry(Inquiry._of(who, state.absolute_day() + int(repo.bal("inquiry_days"))))
+
+
 ## Whom the Spymaster looks into, and the day his letter comes: the inquiry that stands.
 static func begun(state: GameState) -> Dictionary:
 	return Msg.make("outcome.inquiry.begun",
@@ -39,11 +44,11 @@ static func step_day(repo: DataRepository, state: GameState) -> void:
 	state.court.end_inquiry()
 	var spymaster := spymaster_of(state)
 	if spymaster == "":
-		__file(repo, state, InquiryLetter.ended(state, who, "letter.inquiry.no_spymaster"))
+		__file(repo, state, InquiryLetter._ended(state, who, "letter.inquiry.no_spymaster"))
 	elif spymaster == who:
-		__file(repo, state, InquiryLetter.ended(state, who, "letter.inquiry.himself"))
+		__file(repo, state, InquiryLetter._ended(state, who, "letter.inquiry.himself"))
 	elif not FactionSystem.at_kings_court(repo, state, who):
-		__file(repo, state, InquiryLetter.ended(state, who, "letter.inquiry.gone"))
+		__file(repo, state, InquiryLetter._ended(state, who, "letter.inquiry.gone"))
 	else:
 		__answer(repo, state, who, spymaster)
 
@@ -67,9 +72,9 @@ static func __answer(repo: DataRepository, state: GameState, who: String, spymas
 	findings.who = who
 	if overheard:
 		findings.heard = int(repo.bal("inquiry_heard_opinion"))
-		(state.characters[who] as Character).change_opinion(findings.heard, Msg.make("opinion.reason.inquired"), state.tick)
+		Character.edit_of(state, who).change_opinion(findings.heard, Msg.make("opinion.reason.inquired"), state.tick)
 	if quality < int(repo.bal("spy_text_threshold")):
-		__file(repo, state, InquiryLetter.unclear(repo, state, findings))
+		__file(repo, state, InquiryLetter._unclear(repo, state, findings))
 		return
 	findings.sure = quality >= int(repo.bal("spy_credible_threshold"))
 	var seen := FactionSystem.known_of(repo, state, who)
@@ -78,20 +83,20 @@ static func __answer(repo: DataRepository, state: GameState, who: String, spymas
 			findings.known.append(faction)
 		elif not state.realm.factions[faction].members.has(spymaster):   # one of them himself says that he found nothing
 			findings.found.append(faction)
-			FactionCourse.find_out(repo, state, faction, who, Msg.make("faction.reason.found_out", {"character": spymaster}))
-	__file(repo, state, InquiryLetter.report(repo, state, findings))
+			FactionCourse._find_out(repo, state, faction, who, Msg.make("faction.reason.found_out", {"character": spymaster}))
+	__file(repo, state, InquiryLetter._report(repo, state, findings))
 
 
 ## How much he found out, 0..999: the roll, moved by his skill and by his own loyalty.
 static func __quality(repo: DataRepository, state: GameState, spymaster: String, roll: int) -> int:
-	var c: Character = state.characters[spymaster]
+	var c: Character = state.people.characters[spymaster]
 	return clampi(roll + __skill_worth(repo, c)
 		+ (int(c.attributes.get("loyalty", 0)) - int(repo.bal("inquiry_middling_loyalty"))) * int(repo.bal("inquiry_loyalty_step")), 0, 999)
 
 
 ## How likely the person is to hear of it, per mille: less for a Spymaster of skill.
 static func __chance_heard(repo: DataRepository, state: GameState, spymaster: String) -> int:
-	return int(repo.bal("inquiry_heard_chance")) - __skill_worth(repo, state.characters[spymaster])
+	return int(repo.bal("inquiry_heard_chance")) - __skill_worth(repo, state.people.characters[spymaster])
 
 
 static func __skill_worth(repo: DataRepository, c: Character) -> int:
@@ -100,7 +105,7 @@ static func __skill_worth(repo: DataRepository, c: Character) -> int:
 
 ## Who holds the Spymaster's seat, "" for nobody.
 static func spymaster_of(state: GameState) -> String:
-	return String(state.council.get(SEAT, ""))
+	return String(state.people.council.get(SEAT, ""))
 
 
 static func __file(repo: DataRepository, state: GameState, letter: Missive) -> void:

@@ -6,15 +6,56 @@ extends RefCounted
 ## than GameState.SAVE_VERSION); "" after a good load. A load never writes the file.
 static var last_error := ""
 
+
+## What the head of a save tells of it, and that its end is there (`peek`).
+class Peeked:
+	var error := ""   ## as last_error; "" for a save that this game can read as far as its head tells
+	var tick := -1    ## -1 where the head does not tell
+	var day := 1
+
+
+const HEAD_BYTES := 512
+
 ## Every table is written in the order its keys were added, and read back in it: a loop that follows
 ## that order goes on after a load as it would have (KERNEL_INTERNALS.md §8).
+## It is written beside `path` and takes its place once it is whole, so a write that fails leaves the save that was there.
 static func save_game(state: GameState, path: String) -> bool:
-	var f := FileAccess.open(path, FileAccess.WRITE)
+	var part := path + ".part"
+	var f := FileAccess.open(part, FileAccess.WRITE)
 	if f == null:
 		push_error("SaveLoad: cannot write " + path)
 		return false
-	f.store_string(JSON.stringify(state.to_dict(), "\t", false, true))
-	return true
+	var bytes := JSON.stringify(state.to_dict(), "\t", false, true).to_utf8_buffer()
+	f.store_buffer(bytes)
+	f.close()
+	# the last of it is written as the file closes, which tells nobody that it failed: the length does
+	var whole := FileAccess.get_size(part) == bytes.size()
+	if whole and DirAccess.rename_absolute(part, path) == OK:
+		return true
+	push_error("SaveLoad: cannot write " + path)
+	if not whole or FileAccess.file_exists(path):   # else the old save is gone, and this is all there is
+		DirAccess.remove_absolute(part)
+	return false
+
+## The version and the date of the save at `path`, from its first lines (GameState.to_dict writes them first): for a
+## list of saves, which reads none of them whole.
+static func peek(path: String) -> Peeked:
+	var peeked := Peeked.new()
+	var f := FileAccess.open(path, FileAccess.READ)
+	if f == null:
+		peeked.error = "corrupt" if FileAccess.file_exists(path) else "missing"
+		return peeked
+	var head := f.get_buffer(HEAD_BYTES).get_string_from_ascii()
+	var version := __number_in(head, "version")
+	if version >= 0:
+		f.seek_end(-1)
+	if version < 0 or f.get_8() != "}".unicode_at(0):   # not a save, or one that breaks off
+		peeked.error = "corrupt"
+		return peeked
+	peeked.error = __version_error(version)
+	peeked.tick = __number_in(head, "tick")
+	peeked.day = maxi(__number_in(head, "day"), 1)
+	return peeked
 
 static func load_game(path: String) -> GameState:
 	var f := FileAccess.open(path, FileAccess.READ)
@@ -28,15 +69,19 @@ static func load_game(path: String) -> GameState:
 		push_warning("SaveLoad: corrupt save " + path)
 		return null
 	var parsed: Dictionary = json.data
-	var version := int(parsed.get("version", 1))
+	last_error = __version_error(int(parsed.get("version", 1)))
+	return GameState.from_dict(parsed) if last_error == "" else null
+
+static func __version_error(version: int) -> String:
 	if version < GameState.MIN_SAVE_VERSION:
-		last_error = "outdated"
-		return null
-	if version > GameState.SAVE_VERSION:
-		last_error = "newer"
-		return null
-	last_error = ""
-	return GameState.from_dict(parsed)
+		return "outdated"
+	return "newer" if version > GameState.SAVE_VERSION else ""
+
+## The whole number that stands under `key` in the first lines of a save, plain or as GameState.encode_values writes
+## one ("i12"); -1 where none does.
+static func __number_in(head: String, key: String) -> int:
+	var found := RegEx.create_from_string("\"%s\":\\s*(?:\"i)?(\\d+)" % key).search(head)
+	return found.get_string(1).to_int() if found != null else -1
 
 static func state_hash(state: GameState) -> String:
 	var canonical := JSON.stringify(state.to_dict(), "", true, true)

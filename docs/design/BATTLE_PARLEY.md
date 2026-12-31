@@ -35,7 +35,7 @@ The stand-off is the tense, ceremonious moment before a medieval battle, and a m
 
 ## 3. When it opens
 
-`BattleParley.stands_ready`. Once in a field battle, on the day the lines stand drawn up and before any round. It adds no day to the stand-off. The clock stands while a choice waits.
+`BattleParley._stands_ready`. Once in a field battle, on the day the lines stand drawn up and before any round. It adds no day to the stand-off. The clock stands while a choice waits.
 
 - **Each side has** at least `parley_min_fit_men` fit men, and no unit of either is withdrawing, routed or a town's militia.
 - **The steps follow one another on that day**: the envoys, the champions, the king's rite, and then the choice of tactics. A step that cannot be held is left out: no envoys ride where the enemy cannot bind himself (§4), and there is no champions' step where either side has nobody to send. The rite is asked all the same.
@@ -46,7 +46,7 @@ The stand-off is the tense, ceremonious moment before a medieval battle, and a m
 ## 4. Who decides, and whom terms bind
 
 - **For the crown the player decides**, in every such battle, and the day waits for each answer.
-- **For the enemy his commander decides**, by scores and with no dice (`BattleEnvoys`, `BattleParley.calls`). Only a duel is drawn.
+- **For the enemy his commander decides**, by scores and with no dice (`BattleEnvoys`, `BattleParley._calls`). Only a duel is drawn.
 - **Terms bind** every enemy host with a unit in the battle, and the crown's units in it. Where hosts of different roles share the field, the strictest decides what may be granted: main, then reserve, then raider.
 - **No envoys ride** when an enemy unit there belongs to no host or to the rebels', or when its host is going home.
 
@@ -67,7 +67,7 @@ One rider from each side meets in the middle. The enemy opens with one of four t
 
 A foray with no host of the invasion beside it may always be asked to go home for nothing, and the king may always give no terms. What the treasury does not hold cannot be offered.
 
-**What the enemy wants** is a score (`BattleEnvoys.reluctance`): his odds as he weighs any fight, his men's morale, his days of supply, and his commander's boldness and temper. One who would rather not fight asks a truce, and one who wants the battle has no terms. Between them, one who is much the stronger and not greedy bids the crown leave, and the rest ask gold. What gold is worth to him goes by his doctrine's greed, and it is worth more to a venal or vain commander. A host that would win easily does not leave; a hungry one may. The rows are `envoys_*`.
+**What the enemy wants** is a score (`BattleEnvoys.__reluctance`): his odds as he weighs any fight, his men's morale, his days of supply, and his commander's boldness and temper. One who would rather not fight asks a truce, and one who wants the battle has no terms. Between them, one who is much the stronger and not greedy bids the crown leave, and the rest ask gold. What gold is worth to him goes by his doctrine's greed, and it is worth more to a venal or vain commander. A host that would win easily does not leave; a hungry one may. The rows are `envoys_*`.
 
 **The price** is `envoys_price_permille` of what the host's target yields in a month, in whole tens, at least `envoys_price_min`: never a flat sum.
 

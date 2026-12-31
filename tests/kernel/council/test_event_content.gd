@@ -86,7 +86,7 @@ func test_every_event_reachable_or_chained() -> void:
 ## that plants him cannot be drawn in the prologue's 36 months.
 func test_the_orphan_waits_until_the_prologue_is_over() -> void:
 	var s := SuiteData.campaign(data, 7)
-	s.metrics["legitimacy"] = 10.0
+	s.realm.legitimacy = 10.0
 	var trigger := data.events_by_id["ev_19"].trigger
 	s.tick = 36
 	assert_false(TriggerDsl.evaluate(trigger, s, data), "month 36, the prologue's last")
@@ -119,9 +119,9 @@ func test_effect_op_arity_and_colon_safety() -> void:
 					head, parts.size(), arity[head], c.event_id, c.choice_id, op])
 
 ## Target resolution. Every opinion:/promise: op's target (part 1)
-## must resolve the same way EventEffects._resolve resolves it at runtime:
-## a founding seat code (state.council key) or an existing character id
-## (state.characters key): founding_council.csv's seat/id columns, or a
+## must resolve the same way EventEffects.__resolve resolves it at runtime:
+## a founding seat code (state.people.council key) or an existing character id
+## (state.people.characters key): founding_council.csv's seat/id columns, or a
 ## roles.csv id (the cast outside the council — Cassian, Ysolde, the Duke),
 ## so we validate against those files directly rather than duplicating
 ## kernel internals.
