@@ -86,7 +86,7 @@ func test_the_collars_mail_is_the_militiamans_rings() -> void:
 	for arm: String in ["archers", "militia"]:
 		var figure := (load("res://scenes/models/units/%s.tscn" % arm) as PackedScene).instantiate() as Node3D
 		autofree(figure)
-		var mesh := Map3DUnits.meshes(figure)[0]
+		var mesh: MeshInstance3D = Map3DUnits.meshes(figure)[0]
 		mats.append(mesh.get_active_material(0) as StandardMaterial3D)
 		ring.append(_ring_size(mesh.mesh))
 	for p: String in ["detail_enabled", "detail_albedo", "detail_normal", "detail_blend_mode", "detail_uv_layer", "uv2_scale"]:
