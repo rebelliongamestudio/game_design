@@ -16,15 +16,15 @@ import cv2
 import numpy as np
 
 import fit
+import hat
 import export                                   # mail_soldier's: `fit` puts its folder on the path
 from clips import mended
 from glb import UP, Glb
 
 UNIT = "militia"
 STRIP, TOP = 0.75, 0.25                         # the gear's strip begins here; above the body lay the arrow
-FACE, HELMET = 2, 3                             # the import's parts
+FACE = 2                                        # the import's part
 JAW = 1.512                                     # below this the face is throat
-STEEL = 0.60                                    # how light his helmet is beside the archers'
 QUILT = 0.35                                    # how much deeper the quilting's lines are
 EMPTY = {"": (0, 0, 0), "_mr": (0, 0, 0), "_n": (255, 128, 128)}
 
@@ -71,10 +71,11 @@ def atlas(archers, held, mail, suffix, d):
     strip = cv2.imread(str(held / ("infantry_infantry_atlas%s.jpg" % suffix)))
     size = img.shape[0]
     if suffix == "":
-        img = throat(d, steel(d, quilting(cloth_over_black(d, img), archers)))
+        img = hair(d, throat(d, quilting(cloth_over_black(d, img), archers)))
     img = under_the_rings(d, img, mail, suffix)
     img[:int(size * TOP)] = EMPTY[suffix]
     img[:, int(size * STRIP):] = strip[:, int(size * STRIP):]
+    img = hat.painted(held / "hat", img, suffix)
     return cv2.imencode(".jpg", img, [cv2.IMWRITE_JPEG_QUALITY, 95])[1].tobytes()
 
 
@@ -153,17 +154,6 @@ def quilting(img, archers):
     return cv2.cvtColor(np.clip(lab, 0, 255).astype(np.uint8), cv2.COLOR_LAB2BGR)
 
 
-def steel(d, img):
-    """The helmet a grey in the mail's family (the map's sun warms it): the archers' is so light that it reads as chalk."""
-    own = cv2.GaussianBlur(cv2.dilate(drawn(d, d["part"] == HELMET, img.shape[0]), np.ones((3, 3), np.uint8)), (0, 0), 1)
-    own = own[..., None] / 255.0
-    lab = cv2.cvtColor(img, cv2.COLOR_BGR2LAB).astype(np.float32)
-    mean = np.median(lab[own[..., 0] > 0.5], axis=0)
-    new = (lab - mean) * (1.35, 1, 1) + (mean[0] * STEEL, 128, 128.5)
-    lab = lab * (1 - own) + new * own
-    return cv2.cvtColor(np.clip(lab, 0, 255).astype(np.uint8), cv2.COLOR_LAB2BGR)
-
-
 def throat(d, img):
     """Skin under the jaw: the import has it as dark as the beard, and a head thrown back showed a brown board."""
     size, at = img.shape[0], d["v"][d["f"]].mean(1)
@@ -174,6 +164,52 @@ def throat(d, img):
     skin = np.median(lab[drawn(d, face & (at[:, 2] > 1.58) & (at[:, 2] < 1.64) & (at[:, 1] < -0.04), size) > 0], axis=0)
     dark = np.clip((skin[0] * 0.85 - lab[..., :1]) / (skin[0] * 0.2), 0, 1) * soft
     lab = lab * (1 - dark) + (skin * (0.85, 1, 1)) * dark
+    return cv2.cvtColor(np.clip(lab, 0, 255).astype(np.uint8), cv2.COLOR_LAB2BGR)
+
+
+def places(d, faces, size):
+    """Where on the man each texel of these triangles lies, and which texels those are."""
+    at, own = np.zeros((size, size, 3), np.float32), np.zeros((size, size), bool)
+    px = np.stack([d["uv"][..., 0] * STRIP, 1 - d["uv"][..., 1] * STRIP], -1) * size
+    for t, v in zip(px[faces], d["laid"][d["f"][faces]]):
+        (x0, y0), (x1, y1) = np.maximum(np.floor(t.min(0)).astype(int) - 2, 0), np.minimum(np.ceil(t.max(0)).astype(int) + 3, size)
+        side = np.stack([t[1] - t[0], t[2] - t[0]], 1)
+        if abs(np.linalg.det(side)) < 1e-6:
+            continue
+        x, y = np.meshgrid(np.arange(x0, x1), np.arange(y0, y1))
+        u = (np.stack([x, y], -1) + 0.5 - t[0]) @ np.linalg.inv(side).T
+        u = np.dstack([1 - u.sum(-1), u])
+        near = (u.min(-1) > -0.15) & ((u.min(-1) >= 0) | ~own[y, x])     # a little over the edge, where no other lies
+        at[y[near], x[near]], own[y[near], x[near]] = u[near] @ v, True
+    return at, own
+
+
+def hair(d, img):
+    """The archer's helmet hid the sides of the head: the import has the skull grey there and the cheeks in the brown
+    shadow of its plates. The kettle hat shows them, so they get hair to the nape, a beard up to it, and skin."""
+    size, faces = img.shape[0], d["part"] == FACE
+    at, own = places(d, np.flatnonzero(faces), size)
+    y, z = at[..., 1], at[..., 2]
+    lab = cv2.cvtColor(img, cv2.COLOR_BGR2LAB).astype(np.float32)
+    ear = own & (np.abs(y - 0.011) < 0.021) & (np.abs(z - 1.588) < 0.036) & (lab[..., 1] > 133) & (lab[..., 0] > 105)
+    ear = cv2.morphologyEx(ear.astype(np.uint8), cv2.MORPH_CLOSE, np.ones((5, 5), np.uint8)).astype(np.float32)
+    skin = np.median(lab[own & (np.abs(z - 1.585) < 0.015) & (y < -0.078)], axis=0) * (0.93, 1, 1)
+    brown = np.median(lab[own & (np.abs(z - 1.510) < 0.010) & (y < -0.085)], axis=0) * (0.75, 1, 1)
+    rng = np.random.default_rng(5)
+    grain = cv2.GaussianBlur(rng.standard_normal((size, size)).astype(np.float32), (0, 0), 1.2)
+    grain /= grain.std()
+    y, z = y + grain * 0.0015, z + grain * 0.002                 # no line of hair is a clean cut
+    line = np.interp(z, (1.56, 1.60, 1.63, 1.68), (-0.035, -0.038, -0.045, -0.090))
+    nape = np.interp(y, (-0.01, 0.03, 0.08), (1.562, 1.550, 1.538))
+    cheek = np.interp(y, (-0.075, -0.035), (1.552, 1.578))
+    skull = fit.smooth(y, line - 0.005, line + 0.005) * np.where(y > -0.008, fit.smooth(z, nape - 0.007, nape + 0.007), 1)
+    beard = fit.smooth(z, cheek + 0.008, cheek - 0.006) * fit.smooth(y, 0.004, -0.006) * 0.9
+    cover = np.maximum(skull, beard)[..., None]
+    new = skin * (1 - cover) + brown * (1 + 0.08 * grain[..., None] * (1, 0, 0)) * cover
+    front = np.interp(at[..., 2], (1.598, 1.615), (-0.085, -0.077))    # behind the corner of the eye, and lower further on
+    change = np.maximum(fit.smooth(at[..., 1] - front, 0, 0.010), fit.smooth(at[..., 2], 1.643, 1.656))
+    change = change * fit.smooth(at[..., 2], 1.494, 1.506) * own * (1 - ear)
+    lab = lab * (1 - change[..., None]) + new * change[..., None]
     return cv2.cvtColor(np.clip(lab, 0, 255).astype(np.uint8), cv2.COLOR_LAB2BGR)
 
 
@@ -191,8 +227,10 @@ def main(fitted, hood, mail, archers, held, out):
     joints = [g.j["nodes"][i]["name"] for i in g.j["skins"][0]["joints"]]
     man, his = body(d, np.load(hood)["uv"], joints)
     arms, theirs = gear(g, joints, man)
-    corners = {n: np.concatenate([x, arms[n].astype(x.dtype)]) for n, x in man.items()}
-    triangles = np.concatenate([his, theirs + len(man["POSITION"])])
+    size = len(cv2.imread(str(archers / "archers_archers_atlas.jpg"), 0))
+    worn, hats = hat.put_on(held / "hat", g, man, size)
+    corners = {n: np.concatenate([x, worn[n], arms[n].astype(x.dtype)]) for n, x in man.items()}
+    triangles = np.concatenate([his, hats + len(man["POSITION"]), theirs + len(man["POSITION"]) + len(worn["POSITION"])])
     assert len(corners["POSITION"]) < 65536
     export.UNIT = UNIT
     images = {s: atlas(archers, held, mail, s, d) for s in ("_n", "", "_mr")}     # the order of the infantry's file
@@ -207,7 +245,6 @@ def main(fitted, hood, mail, archers, held, out):
     changed = [c["name"] for c in g.j["animations"] if any(new_keys(g, before, s) for s in c["samplers"])]
     export.write(g, corners, triangles.astype(np.uint16), images, file)
     shutil.copyfile(archers / "archers_tunic_mask.png", out / (UNIT + "_tunic_mask.png"))
-    size = cv2.imdecode(np.frombuffer(images[""], np.uint8), 0).shape[0]
     cv2.imwrite(str(out / (UNIT + "_mail_mask.png")), mail_mask(d, size))
     print(json.dumps({"triangles": len(triangles) // 3, "of them sword and shield": len(theirs) // 3,
                       "corners": len(corners["POSITION"]), "clips": clips, "tracks": tracks, "sword arm mended in": changed}))

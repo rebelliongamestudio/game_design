@@ -493,7 +493,7 @@
    "clips": ["ATTACK", "ATTACK_2", "ATTACK_VAR1", "BLOCK", "BLOCK_2", "BLOCK_3", "BLOCK_4", "BRACE", "BRACE_FALL_BACK", "BRACE_FALL_SIDE", "BRACE_RISE_BACK", "BRACE_RISE_SIDE", "CHEER", "CROUCH_IN", "CROUCH_OUT", "DEATH", "DEATH_2", "DEFEND", "DEFEND_FALL_BACK", "DEFEND_FALL_SIDE", "DEFEND_RISE_BACK", "DEFEND_RISE_SIDE", "GARRISON", "HIT", "HIT_2", "HIT_3", "MARCH", "PIVOT_LEFT", "PIVOT_RIGHT", "SLASH", "SLASH_2", "SLASH_3", "STANDBY", "STANDBY_FALL_BACK", "STANDBY_FALL_SIDE", "STANDBY_RISE_BACK", "STANDBY_RISE_SIDE"],
    "optional": [],
    "loops": ["DEFEND", "GARRISON", "MARCH", "STANDBY"],
-   "shipped_tris": 17740,
+   "shipped_tris": 18358,
    "shipped_height_m": 1.618,
    "rig": "inf_rig",
    "meshes": ["militia"],
