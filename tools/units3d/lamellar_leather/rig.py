@@ -43,6 +43,15 @@ def follow(b, ids, *parts, near=8):
     b.w[ids] = np.einsum("ij,ijk->ik", k / k.sum(1, keepdims=True), b.w[under][i])
 
 
+def lie_on(b, ids, *parts, n=12):
+    """Each of these points moves as the spot of cloth right under it, between the cloth's own points."""
+    f = b.f[np.isin(b.part[b.f[:, 0]], np.setdiff1d(b.part[b.ids(*parts)], b.part[ids]))]        # "belt" finds "belt_end" too
+    share = np.array([(i, j, n - i - j) for i in range(n + 1) for j in range(n + 1 - i)]) / n
+    spots = np.einsum("kc,fcd->fkd", share, b.v[f]).reshape(-1, 3)
+    at = cKDTree(spots).query(b.v[ids])[1]
+    b.w[ids] = np.einsum("nc,ncb->nb", share[at % len(share)], b.w[f[at // len(share)]])
+
+
 def heel(b):
     """`round_heel`, for a boot faded out up its shaft."""
     m.round_heel(b)
@@ -65,7 +74,7 @@ def limbs(b):
             b.w[ids, low] -= roll
             b.w[ids, b.at["forearm_twist" + e]] += roll
             b.give(b.ids("splint_" + side), {"forearm_twist" + e: 1.0})
-            follow(b, b.ids("armstrap_" + side), "sleeve_" + side)
+            lie_on(b, b.ids("armstrap_" + side), "sleeve_" + side)
             ids = np.flatnonzero(b.part == b.names.index("buckle_%s_arm" % side))
             follow(b, ids, "sleeve_" + side)
             b.w[ids] = b.w[ids].mean(0)
@@ -153,8 +162,7 @@ def trunk(man):
                 follow(b, ids, "sleeve_" + side, "cuirass", near=4)
                 m.even(b, ids, 2)
         ids = b.ids("belt_end")
-        follow(b, ids, "skirt", "belt")
-        m.even(b, ids, 4)
+        lie_on(b, ids, "skirt", "belt")
     return run
 
 

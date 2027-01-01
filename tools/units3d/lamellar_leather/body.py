@@ -207,7 +207,7 @@ def belt(man):
 
 def strap_end(man, name, part, at, mid, half, over):
     """A strap's end that lies along the skirt: cuts of four points, as the hanging one has them."""
-    angles = np.linspace(at[0], at[1], 8) * DEG
+    angles = np.linspace(at[0], at[1], 13) * DEG
     zs = np.interp(angles, np.linspace(at[0], at[1], len(mid)) * DEG, mid)
     tree, rows = man.tree((part,)), []
     far = []
@@ -224,6 +224,21 @@ def strap_end(man, name, part, at, mid, half, over):
         d = np.array([np.sin(a), -np.cos(a), 0])
         o = np.array([ms.AXIS.x, ms.AXIS.y, 0])
         rows.append([o + d * (r - over) + Z * (z + w), o + d * r + Z * (z + w), o + d * r + Z * (z - w), o + d * (r - over) + Z * (z - w)])
+    v, f, n = [], [], 0                                          # on the game's own belt and skirt it lies free, not in them
+    for o in ("skirt", "belt"):
+        p, q, _ = arrays(bpy.data.objects[ms.PREFIX + o].data)
+        v.append(p), f.append(q + n)
+        n += len(p)
+    below = BVHTree.FromPolygons([tuple(p) for p in np.concatenate(v)], np.concatenate(f).tolist())
+    for row in rows:
+        need = 0.0
+        for p in (row[1], row[2]):
+            c, d = Vector((ms.AXIS.x, ms.AXIS.y, p[2])), Vector((p[0] - ms.AXIS.x, p[1] - ms.AXIS.y, 0))
+            hit = below.ray_cast(c + d.normalized() * 0.5, -d.normalized(), 0.42)[0]
+            if hit is not None:
+                need = max(need, (hit - c).length + 0.0085 - d.length)
+        out = np.array((row[1][0] + row[2][0] - 2 * ms.AXIS.x, row[1][1] + row[2][1] - 2 * ms.AXIS.y, 0))
+        row[:] = [p + out / np.linalg.norm(out) * need for p in row]
     return capped(name, rows, "leather")
 
 
@@ -657,7 +672,8 @@ def belt_buckle(man, deg, z):
 
 
 def arm_strap(man):
-    """The strap above the elbow's bend, once round the sleeve."""
+    """The strap above the elbow's bend, once round the sleeve. The import has it on
+    the bend itself, where a raised forearm would fold it in."""
     me = bpy.data.objects[ms.PREFIX + "sleeve_l"].data
     tree = BVHTree.FromPolygons([p.co for p in me.vertices], [tuple(p.vertices) for p in me.polygons])
 
@@ -673,7 +689,7 @@ def arm_strap(man):
             rows.append(row)
         return rows
 
-    rows = strand("a", np.arange(0, 360, 22.5), lambda a: 0.457, 0.0058, 0.0105)
+    rows = strand("a", np.arange(0, 360, 22.5), lambda a: 0.417, 0.0058, 0.0105)
     v, f, uv = ms._grid(rows + rows[:1], False)
     a, b, c = (np.array(v[i]) for i in f[1][:3])
     if np.cross(b - a, c - a) @ ((a + c) / 2 - np.array([(a + c)[0] / 2, 0.022, 1.373])) < 0:
@@ -681,7 +697,7 @@ def arm_strap(man):
     ms._object("armstrap_l", v, f, "leather", uv, turn=False)
     a = 215 * DEG
     d = np.array([0, np.sin(a), np.cos(a)])
-    c = Vector((0.457, 0.022, 1.373))
+    c = Vector((0.417, 0.022, 1.373))
     hit = tree.ray_cast(c + Vector(d) * 0.2, -Vector(d), 0.2)[0]
     frame("buckle_l_arm", np.array(c) + d * ((hit - c).length + 0.0075), (0, np.cos(a), -np.sin(a)), (1, 0, 0), d, (0.0125, 0.0135), 0.004, 0.0038)
 
@@ -851,7 +867,7 @@ def lamellar(dk, man):
 def leather(dk, man):
     report = {}
     sleeve(man, (0.118, 0.145, 0.17, 0.20, 0.235, 0.272, 0.31, 0.35, 0.385, 0.415, 0.44, 0.465, 0.49), 0.50, (11,), (3,), 0.172,
-           ((0.505, 0.95), (0.54, 0.78), (0.575, 0.66)))
+           ((0.505, 0.93), (0.528, 0.72)))
     bracer(man, 3)
     hose(man, (4, 17), (15,), (0.95, 0.88, 0.8, 0.72, 0.65, 0.6, 0.56, 0.525, 0.485, 0.455, 0.42, 0.39, 0.33), (2,), 0.385)
     skirt(man), belt(man)
@@ -876,10 +892,11 @@ def leather(dk, man):
 
 
 def bracer(man, part):
-    """The laced bracer: a tapered tube with a turned-in edge at both ends; its laces are baked."""
+    """The laced bracer: a tapered tube with a turned-in edge at both ends, drawn to inside the elbow's so that
+    nobody looks through it; its laces are baked."""
     ang = np.arange(20) / 20 * 2 * np.pi
     rows = []
-    for x, at, k in ((0.560, 0.55, 0.86), (0.515, 0.505, 0.94), (0.494, 0.505, 0.99), (0.492, 0.505, 1.03), (0.497, 0.505, 1.04), (0.53, 0.53, 1.01),
+    for x, at, k in ((0.550, 0.55, 0.22), (0.515, 0.505, 0.94), (0.494, 0.505, 0.99), (0.492, 0.505, 1.03), (0.497, 0.505, 1.04), (0.53, 0.53, 1.01),
                      (0.57, 0.57, 1.01), (0.62, 0.62, 1.01), (0.67, 0.67, 1.01), (0.706, 0.702, 1.05), (0.710, 0.702, 1.02), (0.695, 0.70, 0.95), (0.660, 0.68, 0.86)):
         rows.append(shrink(arm_ring(man, at, ang, (part,), centre=(0.0, 1.38)), x, k))
     return lay("vambrace_l", rows, "leather")

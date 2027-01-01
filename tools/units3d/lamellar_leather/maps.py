@@ -107,7 +107,7 @@ def main(man, folder):
             bad = red | (l > 0.48)
         elif kind in ("lames",) or name.startswith("guard"):
             bad = red
-        elif name.startswith(("belt", "strap")):
+        elif name.startswith(("belt", "strap", "armstrap")):
             bad = red | (l > 0.45)
         elif kind == "collar":
             bad = brown & (l < 0.30)                            # the strap of the helmet, and the cuirass's edge
