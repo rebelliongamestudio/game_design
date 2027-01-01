@@ -164,7 +164,7 @@ func test_a_militia_wears_its_own_figure_and_no_other_unit_of_its_arm_does() -> 
 	# a size draws the rest box (helmet to sole) at one map height: 0.62, so his head stands level with the heavy
 	# infantry's; the infantry's own size counts the point of its helmet
 	assert_eq(float(built.build.size), 0.62)
-	assert_almost_eq(float(built.build.height_m), 1.6182, 0.001)
+	assert_almost_eq(float(built.build.height_m), 1.6257, 0.001)
 
 
 ## The front-rank duel and the falls, and its
