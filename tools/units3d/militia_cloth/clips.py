@@ -9,6 +9,7 @@ Only the tracks of the right arm change (BONES), in the clips of STRIKES and GUA
 - The guard behind the shield has the elbow down, the forearm forward and the thumb up, the sword upright beside the
   shield (`READY`): the infantry's turns the forearm by 167 degrees. The falls out of it and the rises into it go over to
   this arm (`JOIN`).
+Another man on this skeleton names his own sword and clips to `mended`, the shield arm's too (`../scale_soldier/`).
 """
 import sys
 from pathlib import Path
@@ -28,7 +29,8 @@ PARENT = {UPPER: CHEST, ARM: None, FORE: None, ROLL: FORE, HAND: CHEST}
 STRIKES = ("ATTACK", "ATTACK_2", "ATTACK_VAR1", "SLASH", "SLASH_2", "SLASH_3")
 WRIST, TURN = np.radians(34), np.radians(62)
 TIP = np.array([-0.562, 0.227, -0.054])         # the sword's point in the hand's frame
-THUMB = np.array([-1.0, 0, 0])                  # the thumb's side of the hand
+BOSS = np.array([0.0, 0.15, 0.17])              # the shield's boss in the other hand's frame
+THUMB = np.array([-1.0, 0, 0])                  # the thumb's side of the right hand
 # the arm in the guard, as the world sees it (he faces -Y, his right is -X): along the upper arm, along the forearm, the
 # forearm's turn from neutral and the wrist's bend towards the little finger, in degrees
 READY = ((-0.42, 0.45, -0.79), (-0.38, -0.88, 0.28), -38, 24)
@@ -42,13 +44,18 @@ def unit(x):
 
 
 class Arm:
-    """The right arm through one clip: turns (frames x 3 x 3) and where shoulder, elbow and wrist stand."""
+    """One arm through one clip: turns (frames x 3 x 3) and where shoulder, elbow and wrist stand. `tip` is the point of
+    what it holds that keeps its path. The left arm's bones go by the right arm's names here (`bone`)."""
 
-    def __init__(self, worlds, names):
-        self.turn = {b: worlds[:, names.index(b), :3, :3].copy() for b in BONES}
-        self.at = {b: worlds[:, names.index(b), :3, 3].copy() for b in BONES}
+    def __init__(self, worlds, names, left=False, tip=TIP):
+        self.left, self.tip, self.side = left, tip, -1.0 if left else 1.0
+        self.turn = {b: worlds[:, names.index(self.bone(b)), :3, :3].copy() for b in BONES}
+        self.at = {b: worlds[:, names.index(self.bone(b)), :3, 3].copy() for b in BONES}
         self.long = [np.linalg.norm(self.at[b][0] - self.at[a][0]) for a, b in ((UPPER, FORE), (FORE, HAND))]
         self.part = [np.linalg.norm(self.at[ARM][0] - self.at[UPPER][0]), np.linalg.norm(self.at[ROLL][0] - self.at[FORE][0])]
+
+    def bone(self, b):
+        return b.replace(".r", ".l") if self.left else b
 
     def lines(self):
         return unit(self.at[FORE] - self.at[UPPER]), unit(self.at[HAND] - self.at[FORE])
@@ -73,12 +80,12 @@ class Arm:
         self.at[HAND] = self.at[FORE] + f * self.long[1]
 
 
-def pronation(u, f, hand):
+def pronation(u, f, hand, side=1.0):
     """The forearm's turn about its length, 0 with the thumb towards the shoulder, and how well it can be told."""
     up = -u + (u * f).sum(-1, keepdims=True) * f
-    thumb = hand @ THUMB
+    thumb = hand @ (THUMB * side)
     thumb = thumb - (thumb * f).sum(-1, keepdims=True) * f
-    turn = -np.arctan2((f * np.cross(up, thumb)).sum(-1), (up * thumb).sum(-1))
+    turn = -side * np.arctan2((f * np.cross(up, thumb)).sum(-1), (up * thumb).sum(-1))
     return turn, np.linalg.norm(up, axis=-1)
 
 
@@ -99,6 +106,16 @@ def moved(arm, x):
     return a, fore, roll, hand, u2, f2, wrist
 
 
+def turned(arm, x):
+    """Sets the arm to `moved` by x."""
+    if not hasattr(arm, "hinge_"):
+        arm.hinge_ = arm.hinge()
+    a, fore, roll, hand, u, f, _ = moved(arm, x)
+    swing = np.stack([fit.arc(p, q) for p, q in zip(arm.lines()[0], u)])   # close under the armhole he does not roll
+    arm.set(swing @ arm.turn[UPPER], a.as_matrix() @ arm.turn[ARM], fore.as_matrix() @ arm.turn[FORE],
+            roll.as_matrix() @ arm.turn[ROLL], hand, u, f)
+
+
 def over(x, limit, soft):
     return np.logaddexp(0, (x - limit) / soft)
 
@@ -108,15 +125,15 @@ def mend(arm):
     n = len(arm.at[HAND])
     arm.hinge_ = arm.hinge()
     hand0 = arm.turn[HAND]
-    tip0, wrist0, blade0 = arm.at[HAND] + hand0 @ TIP, arm.at[HAND], hand0 @ unit(TIP)
+    tip0, wrist0, blade0 = arm.at[HAND] + hand0 @ arm.tip, arm.at[HAND], hand0 @ unit(arm.tip)
     weigh = np.array([0.35, 0.35, 0.35, 0.35, 0.2, 0.05, 0.05])
 
     def cost(flat):
         x = flat.reshape(n, 7)
         *_, hand, u, f, wrist = moved(arm, x)
-        turn, told = pronation(u, f, hand)
+        turn, told = pronation(u, f, hand, arm.side)
         straight = np.arccos(np.clip((u * f).sum(1), -1, 1))
-        rows = [(wrist + hand @ TIP - tip0) / 0.12, (wrist - wrist0) / 0.16, (hand @ unit(TIP) - blade0) * 0.5, x * weigh,
+        rows = [(wrist + hand @ arm.tip - tip0) / 0.12, (wrist - wrist0) / 0.16, (hand @ unit(arm.tip) - blade0) * 0.5, x * weigh,
                 1.6 * over(bend(f, hand), WRIST, np.radians(3))[:, None],
                 (1.2 * over(np.abs(turn), TURN, np.radians(4)) * smooth(told, 0.25, 0.5))[:, None],
                 over(-straight, -np.radians(10), np.radians(3))[:, None]]
@@ -130,10 +147,7 @@ def mend(arm):
     for i in range(n):
         near[i * wide:(i + 1) * wide, max(i - 1, 0) * 7:(min(i + 1, n - 1) + 1) * 7] = 1
     x = least_squares(cost, np.zeros(n * 7), jac_sparsity=near, max_nfev=60).x.reshape(n, 7)
-    a, fore, roll, hand, u, f, _ = moved(arm, x)
-    swing = np.stack([fit.arc(p, q) for p, q in zip(arm.lines()[0], u)])   # close under the armhole he does not roll
-    arm.set(swing @ arm.turn[UPPER], a.as_matrix() @ arm.turn[ARM], fore.as_matrix() @ arm.turn[FORE],
-            roll.as_matrix() @ arm.turn[ROLL], hand, u, f)
+    turned(arm, x)
 
 
 def chained(arm, i):
@@ -181,15 +195,15 @@ def join(arm, name, goal):
 
 def write(g, clip, arm):
     """The arm's keys into the clip's own places in the file."""
-    nodes, world = g.j["nodes"], {}
+    nodes, world, parent = g.j["nodes"], {}, {arm.bone(b): p and arm.bone(p) for b, p in PARENT.items()}
     for b in BONES:
-        world[b] = np.tile(np.eye(4), (len(arm.at[b]), 1, 1))
-        world[b][:, :3, :3], world[b][:, :3, 3] = arm.turn[b], arm.at[b]
+        w = world[arm.bone(b)] = np.tile(np.eye(4), (len(arm.at[b]), 1, 1))
+        w[:, :3, :3], w[:, :3, 3] = arm.turn[b], arm.at[b]
     for c in clip["channels"]:
         b, path = nodes[c["target"]["node"]]["name"], c["target"]["path"]
-        if b not in PARENT or path == "scale":
+        if b not in parent or path == "scale":
             continue
-        up = world[PARENT[b]] if PARENT[b] else UP[None]
+        up = world[parent[b]] if parent[b] else UP[None]
         m = np.linalg.inv(up) @ world[b]
         a = clip["samplers"][c["sampler"]]["output"]
         was = g.array(a)
@@ -205,20 +219,23 @@ def write(g, clip, arm):
         g.b[at:at + was.nbytes] = new.astype(np.float32).tobytes()
 
 
-def mended(g):
-    """Mend the clips of `g` in place."""
+def mended(g, strikes=STRIKES, left=(), tip=TIP):
+    """Mend the clips of `g` in place: the sword arm in `strikes` and JOIN, the shield arm in the clips of `left`."""
     g.b = bytearray(g.b)
     names = clip_worlds(g, None)[1]
     clips = {c["name"]: c for c in g.j["animations"]}
-    arms = {k: Arm(clip_worlds(g, clips[k])[0], names) for k in ("STANDBY", *STRIKES, *JOIN)}
-    for k in STRIKES:
-        mend(arms[k])
+    arms = {k: Arm(clip_worlds(g, clips[k])[0], names, tip=tip) for k in ("STANDBY", *strikes, *JOIN)}
+    shields = {k: Arm(clip_worlds(g, clips[k])[0], names, True, BOSS) for k in left}
+    for arm in (*(arms[k] for k in strikes), *shields.values()):
+        mend(arm)
     stand = arms["STANDBY"]
     goal = ready((stand, arms["DEFEND"].turn[CHEST][0]))
     for k in JOIN:
         join(arms[k], k, goal)
-    for k in (*STRIKES, *JOIN):
+    for k in (*strikes, *JOIN):
         write(g, clips[k], arms[k])
+    for k in left:
+        write(g, clips[k], shields[k])
     g.b = bytes(g.b)
 
 
