@@ -81,11 +81,11 @@ static func province_neighbours(repo: DataRepository) -> Dictionary:
 	if not c.has("neighbours"):
 		var out: Dictionary = {}
 		for id: int in repo.manors:
-			var mine := LandMap.of(repo).begins.province_of(id)
+			var mine := LandMap.begins(repo).province_of(id)
 			if mine == "":
 				continue
 			for n: int in ((repo.cells.get(id, {}) as Dictionary).get("neighbor_ids", PackedInt32Array()) as PackedInt32Array):
-				var other := LandMap.of(repo).begins.province_of(n)
+				var other := LandMap.begins(repo).province_of(n)
 				if other == "" or other == mine:
 					continue
 				if not out.has(mine):

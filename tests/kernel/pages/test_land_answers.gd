@@ -24,7 +24,7 @@ func __edit(edit: Callable) -> void:
 func __foreign_province() -> String:
 	for province: String in k.data.provinces:
 		var realm := k.land.realm_of(province)
-		if realm != "" and realm != mine and not LandMap.of(k.data).begins.manors_of(province).is_empty():
+		if realm != "" and realm != mine and not LandMap.begins(k.data).manors_of(province).is_empty():
 			return province
 	return ""
 
@@ -107,7 +107,7 @@ func test_the_crowns_people_are_its_provinces_figures() -> void:
 ## The king sees the books of the provinces he controls. Of the others, his lords' and foreign, the true people,
 ## tax and value stay in the kernel.
 func test_the_list_of_manors_tells_only_what_the_king_knows() -> void:
-	var cell: int = LandMap.of(k.data).begins.manors_of(__foreign_province())[0]
+	var cell: int = LandMap.begins(k.data).manors_of(__foreign_province())[0]
 	var realms := k.land.manors()
 	var controlled := MapManors.controlled_provinces(k.data, k.state)
 	var wrong := realms.rows.filter(func(r: LandAnswers.ManorRow) -> bool:

@@ -35,7 +35,7 @@ func _build(cell: int) -> void:
 func _another_family() -> String:
 	var realm := data.resolve_realm("player_realm")
 	for province: String in s.land.provinces_of(realm):
-		for cell: int in LandMap.of(data).begins.manors_of(province):
+		for cell: int in LandMap.begins(data).manors_of(province):
 			if not MapManors.is_crowns(data, s, cell):
 				return MapManors.owner_of(data, s, cell)
 	return ""

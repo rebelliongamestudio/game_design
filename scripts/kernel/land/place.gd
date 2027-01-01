@@ -3,7 +3,7 @@ extends StateRecord
 ## One place of the land's tree (Land): a realm, a province, a town or a manor. Above and below it are named by their
 ## ids, never held: two objects that hold each other are never freed.
 ##
-## A reign shares with the map every place it has not written (LandMap.begins). Read the fields; Land alone writes them.
+## A reign shares with the map every place it has not written (LandMap). Read the fields; Land alone writes them.
 
 ## The kinds, each from its own number: an id says what it is of, and `id - TOWN` is its place in Land.towns.
 const REALM := 1_000_000

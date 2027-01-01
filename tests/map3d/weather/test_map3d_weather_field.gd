@@ -25,7 +25,7 @@ func _largest() -> String:
 	var best := ""
 	var most := 0
 	for code: String in repo.provinces:
-		var n := LandMap.of(repo).begins.manors_of(code).size()
+		var n := LandMap.begins(repo).manors_of(code).size()
 		if n > most:
 			most = n
 			best = code
@@ -142,7 +142,7 @@ func test_a_provinces_weather_is_a_cell_round_its_centre_not_a_blanket() -> void
 	assert_true(share > 0.1 and share < 0.6, "a snowbound land is patches, not a sheet (%.2f of it)" % share)
 	# along a line from the largest province's centre outward, the snow fades
 	var best := _largest()
-	var most := LandMap.of(repo).begins.manors_of(best).size()
+	var most := LandMap.begins(repo).manors_of(best).size()
 	var c := _seat_px(best)
 	assert_gt(field.sample(ground, c).b, 0.8, "whole at the centre")
 	var r := sqrt(float(most) * 250.0 / PI)  # a cell is ~250 pack px²: well past the core

@@ -119,7 +119,7 @@ static func __towns_that_moved(repo: DataRepository, state: GameState) -> Array[
 	var out: Array[String] = []
 	out.assign(state.land.occupied_towns())
 	for once: TownTake in TownTake.takes(state):
-		if not once.town in out and state.land.realm_of_town(once.town) == ours and LandMap.of(repo).begins.realm_of_town(once.town) != ours:
+		if not once.town in out and state.land.realm_of_town(once.town) == ours and LandMap.begins(repo).realm_of_town(once.town) != ours:
 			out.append(once.town)
 	for once: TownTake.Loss in TownTake.losses(state):
 		if not once.town in out and state.land.realm_of_town(once.town) != ours \
