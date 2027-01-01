@@ -6,8 +6,8 @@ extends RefCounted
 ## FactionCourse moves its members and its stage. Rows: data/council/factions.csv,
 ## faction_escalation.csv, faction_beats.csv. No random number.
 
-const LEADERS_TIE := 50.0      # a leader stands by himself
-const ALL := "all"
+const __LEADERS_TIE := 50.0      # a leader stands by himself
+const _ALL := "all"
 const __KING := "you"
 
 
@@ -65,7 +65,7 @@ static func join(state: GameState, faction: String, who: String,
 	return true
 
 
-## Moves the commitment of `who` (a member's id, or ALL) by `delta`, within 0..100;
+## Moves the commitment of `who` (a member's id, or _ALL) by `delta`, within 0..100;
 ## id -> what it really moved by, for those it moved, sorted by id. Nobody where the
 ## faction does not stand.
 static func commit(state: GameState, faction: String, who: String, delta: int, reason: Variant) -> Dictionary[String, int]:
@@ -74,7 +74,7 @@ static func commit(state: GameState, faction: String, who: String, delta: int, r
 		return moved
 	var f := Faction.edit_of(state, faction)
 	for id: String in f.member_ids():
-		if who == ALL or who == id:
+		if who == _ALL or who == id:
 			var by := __push(state, f, id, delta, reason)
 			if by != 0:
 				moved[id] = by
@@ -174,7 +174,7 @@ static func is_beat(repo: DataRepository, event_id: String) -> bool:
 ## for a tie to the leader. Commitment moves toward it. One who has a feud with the king thinks no
 ## better of him than that, whatever he has been given since.
 static func resolve_of(state: GameState, who: String, leader: String) -> int:
-	var tie := LEADERS_TIE if who == leader else Tie.feeling(state, who, leader)
+	var tie := __LEADERS_TIE if who == leader else Tie.feeling(state, who, leader)
 	var regard := float((state.people.characters[who] as Character).opinion)
 	var to_the_king := Tie.edge(state, who, __KING)
 	if to_the_king != null and to_the_king.type == Tie.FEUD:

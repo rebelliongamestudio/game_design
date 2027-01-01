@@ -169,13 +169,7 @@ func execute(req: ActionRequest, state: GameState) -> OrderOutcome:
 			# narration (ConversationScene's _promises_kept, CourtScreen's
 			# _promise_kept_suffix) voices the kept promise.
 			effects.append(Change.OfMetric.new("promise", data.bal("promise_kept_opinion"), Msg.make("outcome.promise_kept", {"action_label": named})))
-	# Every order carries a cost: always-rows ride along
-	# every time, the fallback row only when nothing above cost anything.
-	if is_free:
-		pass
-	elif OrderCosts.always(data, req.action_code):
-		effects.append_array(OrderCosts.charge(data, state, req.action_code, req.target, adviser))
-	else:
+	if not is_free:
 		OrderCosts.ensure(data, state, effects, drift, before, req.action_code, req.target, adviser)
 	given._conclude()
 	EventState.note_order(state, req.action_code)

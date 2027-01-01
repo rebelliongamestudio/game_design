@@ -225,7 +225,7 @@ func test_actual_day_delivery_json_and_retry_strike_the_same_flank() -> void:
 		assert_eq(Play.day(TickEngine.new(f.repo), state, true).status, "complete")
 		assert_eq(Battle.by_id(state, Drawn.ID).rounds, 1)
 		assert_eq(BattleTaskSystem._current(state, flanker).flank.phase, "contact")
-	assert_eq(SaveLoad.state_hash(f.state), SaveLoad.state_hash(restored))
+	assert_eq(SaveLoad._state_hash(f.state), SaveLoad._state_hash(restored))
 	var battle := Battle.by_id(f.state, Drawn.ID)
 	BattleDeployment._deploy_day(f.repo, f.state, battle)
 	# DayResolution publishes a candidate; always use its current battle object.
@@ -255,7 +255,7 @@ func test_failed_round_keeps_its_flank_through_a_change_of_line_and_json_retry()
 		Drawn.mend(state, spoilt)
 		assert_false(BattleSystem._fight(f.repo, state, Battle.by_id(state, Drawn.ID), []).has("error"))
 		assert_eq(BattleTaskSystem._current(state, flanker).flank.phase, "contact")
-	assert_eq(SaveLoad.state_hash(f.state), SaveLoad.state_hash(restored))
+	assert_eq(SaveLoad._state_hash(f.state), SaveLoad._state_hash(restored))
 	assert_eq(f.state.rng.to_dict(), draw)
 
 
@@ -315,7 +315,7 @@ func test_field_side_route_uses_saved_substep_budget_and_json_continuity() -> vo
 	for state: GameState in [f.state, restored]:
 		ArmyMarch._march_day_saved(f.repo, state, 4, 1, state.day_resolution.march_entries)
 		assert_eq(Units.at_m(f.repo, state, f.a), BASE + Vector2i(0, -40))
-	assert_eq(SaveLoad.state_hash(f.state), SaveLoad.state_hash(restored))
+	assert_eq(SaveLoad._state_hash(f.state), SaveLoad._state_hash(restored))
 	var floats: Array = []
 	Play.floats_in(BattleTaskSystem._current(restored, f.a).flank.to_dict(), "flank", floats)
 	assert_eq(floats, [], "saved approach contains whole geometry and path coordinates")

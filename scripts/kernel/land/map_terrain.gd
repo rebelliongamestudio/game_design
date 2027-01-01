@@ -18,8 +18,8 @@ static func is_sea(cell: Dictionary) -> bool:
 	return kind != "" and kind != "lake"
 
 ## How far the cell reaches from its hub, on average: the mean distance from
-## the centre to its own vertices. MapEconomy.land_grid takes its bucket reach from it.
-static func cell_radius(repo: DataRepository, cell: Dictionary) -> float:
+## the centre to its own vertices. MapEconomy._land_grid takes its bucket reach from it.
+static func _cell_radius(repo: DataRepository, cell: Dictionary) -> float:
 	var ids: PackedInt32Array = cell["vertex_ids"]
 	if ids.is_empty():
 		return 0.0

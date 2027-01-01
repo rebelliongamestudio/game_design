@@ -11,7 +11,7 @@ func after_each() -> void:
 
 
 func test_the_export_makes_the_committed_pack() -> void:
-	var map := DataRepository.default_pack_id()
+	var map := DataRepository._default_pack_id()
 	_delete(OUT)
 	_run_tool("res://tools/map_import/import_azgaar.gd", ["--map-id", map, "--json", _export_of(map)])
 	_run_tool("res://tools/bake_manors.gd", ["--map", map])

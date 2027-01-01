@@ -45,7 +45,7 @@ var assault_due := false
 var starved := false
 var militia: Array[String] = []
 var woken: Array[String] = []
-@export_group(UNLESS_AT_REST)
+@export_group(_UNLESS_AT_REST)
 ## Tactic code -> the men put to it (SiegeTactics); empty for no plan received.
 var alloc: Dictionary = {}
 var untold: Array[String] = []  ## the hosts that have left and whose siege's end is still to be told
@@ -102,7 +102,7 @@ class Line:
 	extends StateRecord
 	var day := 0
 	var kind := ""
-	@export_group(UNLESS_AT_REST)
+	@export_group(_UNLESS_AT_REST)
 	var tactic := ""
 	var from := 0
 	var to := 0

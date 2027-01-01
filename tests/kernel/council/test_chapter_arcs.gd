@@ -121,7 +121,7 @@ func test_the_stories_are_saved_as_they_stand() -> void:
 	assert_eq(s.court.arcs[CROWD].months_held, {"fed": 1} as Dictionary[String, int])
 	var back := SuiteData.reloaded(s)
 	assert_eq(StateRecord.save_table(back.court.arcs), StateRecord.save_table(s.court.arcs))
-	assert_eq(SaveLoad.state_hash(back), SaveLoad.state_hash(s))
+	assert_eq(SaveLoad._state_hash(back), SaveLoad._state_hash(s))
 
 
 func test_a_copy_of_the_state_has_stories_of_its_own() -> void:

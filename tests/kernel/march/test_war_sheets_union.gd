@@ -92,8 +92,8 @@ func test_no_sheet_no_union() -> void:
 func test_the_pieces_split_by_a_union() -> void:
 	var p := _pair()
 	for i: int in p:
-		assert_eq(Rows.of(WarRoom.partition(repo, state, WarSheets.union(repo, [i]))), Rows.of(WarRoom.partition(repo, state, i)))
-	var both := WarRoom.on_sheet(repo, state, WarSheets.union(repo, p)).map(func(q: WarRoom.Piece) -> String: return q.code)
+		assert_eq(Rows.of(WarRoom._partition(repo, state, WarSheets.union(repo, [i]))), Rows.of(WarRoom._partition(repo, state, i)))
+	var both := WarRoom._on_sheet(repo, state, WarSheets.union(repo, p)).map(func(q: WarRoom.Piece) -> String: return q.code)
 	for i: int in p:
-		for q in WarRoom.on_sheet(repo, state, i):
+		for q in WarRoom._on_sheet(repo, state, i):
 			assert_true(q.code in both, "%s stands on the union" % q.code)

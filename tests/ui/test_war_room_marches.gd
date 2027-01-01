@@ -27,7 +27,7 @@ func test_a_committed_march_pencils_a_draft_pennant() -> void:
 	session.clock.set_speed(0)
 	var screen := r.war_room_screen()
 	var p: WarRoom.Piece = null
-	for q in WarRoom.on_sheet(session.kernel.data, session.kernel.state, screen.view().sheet_index()):
+	for q in WarRoom._on_sheet(session.kernel.data, session.kernel.state, screen.view().sheet_index()):
 		if not q.naval:
 			p = q
 			break
@@ -41,7 +41,7 @@ func test_a_committed_march_pencils_a_draft_pennant() -> void:
 	screen.orders().shown_confirm().confirm_button().pressed.emit()
 	await wait_process_frames(2)
 	assert_true(WarDraft.of(session.kernel.state, code).is_march(), "the war room pencils a draft")
-	assert_null(WarRoom.pennant_of(session.kernel.data, session.kernel.state, code), "no courier rides for a draft")
+	assert_null(WarRoom._pennant_of(session.kernel.data, session.kernel.state, code), "no courier rides for a draft")
 	var pennants: WarPennants = screen.view().get_node("%Pennants")
 	assert_not_null(pennants.pennant(code + "_draft"))
 	assert_eq((pennants.pennant(code + "_draft").get_node("Slip") as Label3D).text, "draft")
@@ -80,7 +80,7 @@ func test_a_real_blue_arrow_drawn_for_a_selected_piece_pencils_its_march() -> vo
 	screen.orders().shown_confirm().confirm_button().pressed.emit()
 	await wait_process_frames(2)
 	assert_true(WarDraft.of(session.kernel.state, code).is_march(), "the war room pencils a draft")
-	assert_null(WarRoom.pennant_of(session.kernel.data, session.kernel.state, code), "no courier rides for a draft")
+	assert_null(WarRoom._pennant_of(session.kernel.data, session.kernel.state, code), "no courier rides for a draft")
 	assert_not_null((view.get_node("%Pennants") as WarPennants).pennant(code + "_draft"))
 	assert_eq(session.kernel.state.orders.war_plans.rev, 0, "an order is no mark on the paper")
 
@@ -95,7 +95,7 @@ func test_a_march_drawn_for_two_pencils_two_drafts_with_their_supply_town() -> v
 	var screen := r.war_room_screen()
 	var view := screen.view()
 	var codes: Array = []   # two land units on the laid sheet that may march
-	for q in WarRoom.on_sheet(session.kernel.data, session.kernel.state, view.sheet_index(), view.drawn()):
+	for q in WarRoom._on_sheet(session.kernel.data, session.kernel.state, view.sheet_index(), view.drawn()):
 		var reg := Units.row(session.kernel.data, q.code, session.kernel.state)
 		if not q.naval and ArmyRoute.base_pace_km(session.kernel.data, reg) > 0 and Msg.is_ok(ArmyOrderChecks.refusal(session, screen.orders().drafting, "ARMY_MARCH", q.code)):
 			codes.append(q.code)
@@ -144,7 +144,7 @@ func test_a_regiment_unticked_on_the_confirm_stays() -> void:
 	var screen := r.war_room_screen()
 	var view := screen.view()
 	var codes: Array = []   # two land units on the laid sheet that may march
-	for q in WarRoom.on_sheet(session.kernel.data, session.kernel.state, view.sheet_index(), view.drawn()):
+	for q in WarRoom._on_sheet(session.kernel.data, session.kernel.state, view.sheet_index(), view.drawn()):
 		var reg := Units.row(session.kernel.data, q.code, session.kernel.state)
 		if not q.naval and ArmyRoute.base_pace_km(session.kernel.data, reg) > 0 and Msg.is_ok(ArmyOrderChecks.refusal(session, screen.orders().drafting, "ARMY_MARCH", q.code)):
 			codes.append(q.code)

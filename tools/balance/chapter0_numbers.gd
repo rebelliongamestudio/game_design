@@ -10,7 +10,7 @@ const Play := preload("res://tests/invasion_play.gd")
 
 
 func _init() -> void:
-	var map := DataRepository.default_pack_id()
+	var map := DataRepository._default_pack_id()
 	var province := "bineterston"
 	var ticks := 0
 	var args := OS.get_cmdline_user_args()

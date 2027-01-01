@@ -1,5 +1,5 @@
 class_name LedgerLink
-extends LedgerLink.Edge
+extends LedgerLink.__Edge
 ## A line of the LEDGER as the crown believes it: what the chart draws and a
 ## card tells. One link may stand for many (`count`), where the galaxy folds
 ## manors into their province.
@@ -14,7 +14,7 @@ var count := 1            ## how many links it stands for
 ## A line of the LEDGER between two nodes: what a reader found (Reading)
 ## and what the crown believes of it (LedgerLink) have the same two ends.
 @abstract
-class Edge:
+class __Edge:
 	extends RefCounted
 	var from := ""       ## a node id
 	var to := ""         ## a node id
@@ -71,7 +71,7 @@ class Account:
 	## worth named as gold (WORTH), any other as it stands.
 	static func told(p_pool: String, p_value: int, p_cost := false) -> Variant:
 		if p_pool == WORTH:
-			return GoodsFigure.worth(p_value)
+			return GoodsFigure._worth(p_value)
 		return GoodsFigure.cost(p_pool, p_value) if p_cost else GoodsFigure.stored(p_pool, p_value)
 
 	## Says a figure of goods at its worth in gold, for a thread whose accounts differ. The pool stays: lines
@@ -103,10 +103,10 @@ class Account:
 		return out
 
 
-## A line as its reader found it (LedgerResolvers.run): the truth, never shown.
+## A line as its reader found it (LedgerResolvers._run): the truth, never shown.
 ## Ledger makes the LedgerLink of it, which holds what the crown was told.
 class Reading:
-	extends Edge
+	extends __Edge
 	var flow := Account.TIE   ## the true figure, Account.TIE for a tie
 	var subject: MapTarget    ## whom Intel is asked about; null: the crown's own books
 	var key := ""             ## the fact Intel is asked for

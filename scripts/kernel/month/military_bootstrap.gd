@@ -2,9 +2,6 @@ class_name MilitaryBootstrap
 extends RefCounted
 ## Build the complete opening personnel ledger before deploying any army.
 ## Opening station is an explicit origin policy, not invented ancestry.
-const __Roster := preload("res://scripts/kernel/force/military_roster.gd")
-const __Commanders := preload("res://scripts/kernel/force/military_commanders.gd")
-const __Population := preload("res://scripts/kernel/force/military_population.gd")
 const __RATE_SCALE := 1_000_000
 const _INITIAL_EVENT := "military:initial"
 
@@ -75,11 +72,11 @@ static func _initialize(repo: DataRepository, state: GameState) -> Answer:
 		return divided
 	var recruits: Array[MilitaryCohort] = []
 	recruits.assign(host.people.values().filter(func(cohort: MilitaryCohort) -> bool: return cohort.initial > 0))
-	var result := __Roster.mobilize(repo, candidate, _INITIAL_EVENT, recruits, Msg.make("army.personnel.opening_service"))
+	var result := MilitaryRoster.mobilize(repo, candidate, _INITIAL_EVENT, recruits, Msg.make("army.personnel.opening_service"))
 	if not result.is_ok():
 		return result
 	for code in plan.appointments:
-		result = __Roster.assign_commander(repo, candidate, code, plan.appointments[code], Msg.make("army.personnel.opening_command"))
+		result = MilitaryRoster.assign_commander(repo, candidate, code, plan.appointments[code], Msg.make("army.personnel.opening_command"))
 		if not result.is_ok():
 			return result
 	tx.commit([])
@@ -124,12 +121,12 @@ static func _plan(repo: DataRepository, state: GameState) -> Plan:
 		for origin in origins.places:
 			weights.append(origin.count)
 			total += origin.count
-		if total != __Roster.unit_capacity(repo, unit):
+		if total != MilitaryRoster.unit_capacity(repo, unit):
 			return Plan.none(Msg.diag("military_bootstrap.equipment_source_personnel_disagree", {"detail": code}))
-		var composition := __Roster.composition(total, int(repo.bal("army_noble_start_permille")), int(repo.bal("army_noble_cap_permille")))
+		var composition := MilitaryRoster.composition(total, int(repo.bal("army_noble_start_permille")), int(repo.bal("army_noble_cap_permille")))
 		if not Msg.is_ok(composition.error):
 			return Plan.none(code + ": " + Msg.key_of(composition.error))
-		var person := __Commanders.pick(repo, state, unit.kingdom_code, Units.arm_of(repo, unit), assigned)
+		var person := MilitaryCommanders.pick(repo, state, unit.kingdom_code, Units.arm_of(repo, unit), assigned)
 		if person.is_empty():
 			return Plan.none(Msg.diag("military_bootstrap.no_eligible_unassigned_commander", {"detail": code}))
 		assigned[person] = true
@@ -216,7 +213,7 @@ static func __ledger_error(repo: DataRepository, state: GameState) -> Variant:
 				or not cohort.stage in ["active", "assembling"]:
 			return Msg.diag("military_bootstrap.invalid_personnel_identity_origin", {"detail": id})
 		var total := 0
-		for status: String in __Roster.PERSONNEL_STATES:
+		for status: String in MilitaryRoster.PERSONNEL_STATES:
 			if cohort.count_of(status) < 0:
 				return Msg.diag("military_bootstrap.invalid_personnel_status_count", {"detail": id})
 			total += cohort.count_of(status)
@@ -242,7 +239,7 @@ static func __ledger_error(repo: DataRepository, state: GameState) -> Variant:
 		if commanders.has(person) or cohort == null or cohort.person_id != person \
 				or cohort.unit_code != code or cohort.fit != 1 \
 				or cohort.stage != "active" \
-				or not Msg.is_ok(__Commanders.command_error(repo, state, person, unit.kingdom_code)) \
+				or not Msg.is_ok(MilitaryCommanders.command_error(repo, state, person, unit.kingdom_code)) \
 				or not Units.arm_of(repo, unit) in repo.commissions[person].arms:
 			return Msg.diag("military_bootstrap.invalid_saved_commander_appointment", {"detail": code})
 		commanders[person] = true

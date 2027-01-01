@@ -168,7 +168,7 @@ func __day() -> String:
 func __adopt(save: Dictionary) -> void:
 	__king = Policies.new(__repo)
 	__king.kernel = Kernel.new(__repo)
-	var state := GameState.from_dict(save)
+	var state := GameState._from_dict(save)
 	if __arg("--learned", "") != "":
 		SuiteData.master(__repo, state, __arg("--learned", ""))
 	__king.run(&"adopt_state", [state])
@@ -200,7 +200,7 @@ func __play(save: Dictionary, plan: String, nth: int, cut: int) -> Dictionary:
 	if __learn_of_a_town(nth):
 		__march_and_sit(plan, cut)
 	__out["lost"] = int(__out["men"]) - __living()
-	__out["state"] = SaveLoad.state_hash(__state())
+	__out["state"] = SaveLoad._state_hash(__state())
 	return __out
 
 
@@ -304,7 +304,7 @@ func __feed() -> void:
 	for letter: Missive in state.post.missives:
 		if letter.supply == null or letter.day < state.absolute_day() - 1:
 			continue
-		for offer in MissiveBoard.orders_of(__repo, state, letter):
+		for offer in MissiveBoard._orders_of(__repo, state, letter):
 			var of: Array = offer.request.params.get("regiments", [offer.request.params.get("regiment", "")])
 			if Msg.is_ok(offer.error) and offer.request.action_code.begins_with("SUPPLY_") \
 					and of.any(func(code: String) -> bool: return code in __codes):

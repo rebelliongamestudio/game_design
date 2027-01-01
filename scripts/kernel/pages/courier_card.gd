@@ -4,14 +4,14 @@ extends RefCounted
 ## (invariant 10): a FactCard.Rider. The painting is CardArt's, by courier kind.
 
 ## The ground a rider is on, by its code: the key of its words.
-const GROUND := {"road": "courier.ground.road", "trail": "courier.ground.trail", "offroad": "courier.ground.offroad",
+const __GROUND := {"road": "courier.ground.road", "trail": "courier.ground.trail", "offroad": "courier.ground.offroad",
 	"river": "courier.ground.river", "sea": "courier.ground.sea"}
 ## A courier's kind, by its code: the key of its word.
-const KINDS := {"ordinary": "courier.kind.ordinary", "secret": "courier.kind.secret"}
+const __KINDS := {"ordinary": "courier.kind.ordinary", "secret": "courier.kind.secret"}
 
 
 ## A courier's title, a message: where he rides and for what.
-static func title(repo: DataRepository, state: GameState, id: int) -> Dictionary:
+static func _title(repo: DataRepository, state: GameState, id: int) -> Dictionary:
 	var c := Courier.find(state, id) if state != null else null
 	if c == null:
 		return Msg.make("courier.title.unknown")
@@ -21,7 +21,7 @@ static func title(repo: DataRepository, state: GameState, id: int) -> Dictionary
 ## What a courier carries, an order after another in the sequence they run
 ## ("Supply orders for … · Orders to carry 10 days · Orders to march"): a
 ## message whose `orders` the screen words and joins.
-static func carrying_words(repo: DataRepository, state: GameState, c: Courier) -> Dictionary:
+static func _carrying_words(repo: DataRepository, state: GameState, c: Courier) -> Dictionary:
 	return Msg.make("courier.carrying", {"orders": Errands.all_of(repo, state, c).map(func(errand: Errand) -> Dictionary:
 		return errand.carried())})
 
@@ -29,7 +29,7 @@ static func carrying_words(repo: DataRepository, state: GameState, c: Courier) -
 ## "Rain ×0.85", or just "Clear": the province and manor cards say what the
 ## factor is for; a courier's card is about his ride. The weather's label, or
 ## a message with its factor.
-static func weather_short(repo: DataRepository, kind: String) -> Variant:
+static func _weather_short(repo: DataRepository, kind: String) -> Variant:
 	var permille := Weather.speed_permille(repo, kind)
 	if permille >= 1000:
 		return WeatherKind.label_of(repo, kind)
@@ -40,13 +40,13 @@ static func weather_short(repo: DataRepository, kind: String) -> Variant:
 ## painting: it slows a rider to courier_paint_foul_permille or less. The
 ## card carries the flag; which painting that is, and whether it is
 ## installed, is CardArt's (scripts/ui/).
-static func foul_weather(repo: DataRepository, weather: String) -> bool:
+static func _foul_weather(repo: DataRepository, weather: String) -> bool:
 	return repo.weather_kinds.has(weather) \
 		and Weather.speed_permille(repo, weather) <= int(repo.bal("courier_paint_foul_permille"))
 
 
 ## The card; null for a courier who rides no more.
-static func card(repo: DataRepository, state: GameState, id: int) -> FactCard.Rider:
+static func _card(repo: DataRepository, state: GameState, id: int) -> FactCard.Rider:
 	var c := Courier.find(state, id) if state != null else null
 	if c == null:
 		return null
@@ -54,17 +54,17 @@ static func card(repo: DataRepository, state: GameState, id: int) -> FactCard.Ri
 	var realm_label := repo.realm_label(realm)
 	var wx := Weather.at(repo, state, MapCoords.metres_to_pack(repo, c.at()), state.absolute_day())
 	var ground := String(c.path[0][2]) if not c.path.is_empty() else "offroad"
-	var out := FactCard.Rider.new("courier", "", title(repo, state, id), realm, "C")
+	var out := FactCard.Rider.new("courier", "", _title(repo, state, id), realm, "C")
 	out.subtitle = Msg.make("courier.card.spy_of", {"kingdom_label": realm_label}) if c.is_spy() \
-		else Msg.make("courier.card.courier_of", {"kind": Msg.make(String(KINDS.get(c.kind, "courier.kind.ordinary"))),
+		else Msg.make("courier.card.courier_of", {"kind": Msg.make(String(__KINDS.get(c.kind, "courier.kind.ordinary"))),
 			"kingdom_label": realm_label})
 	out.courier_kind = c.kind
-	out.foul_weather = foul_weather(repo, wx)
+	out.foul_weather = _foul_weather(repo, wx)
 	# short: the fixed left column wraps a long value line by line, and
 	# the title already names the regiment
-	out.say("carrying", Errands.of(repo, state, c, c.first()).carried() if c.is_spy() else carrying_words(repo, state, c))
+	out.say("carrying", Errands.of(repo, state, c, c.first()).carried() if c.is_spy() else _carrying_words(repo, state, c))
 	out.say("ordered", Calendar.date_of_day(c.issued))
 	out.say("arrives", Msg.make("courier.card.arrives", {"n": CourierSystem.days_left(repo, state, c)}))
-	out.say("ground", Msg.make(String(GROUND[ground])) if GROUND.has(ground) else ground)
-	out.say("weather", weather_short(repo, wx))
+	out.say("ground", Msg.make(String(__GROUND[ground])) if __GROUND.has(ground) else ground)
+	out.say("weather", _weather_short(repo, wx))
 	return out

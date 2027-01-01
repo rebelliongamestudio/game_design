@@ -1,6 +1,5 @@
 class_name ArmySystem
 extends RefCounted
-const Quality := preload("res://scripts/kernel/force/military_quality.gd")
 ## The player's regiments as more than a headcount: morale, wounded,
 ## supplies and a hidden training value, stored in ForceData.regiments,
 ## moved once a month by settle_month — but for the supplies, eaten a
@@ -12,7 +11,7 @@ const Quality := preload("res://scripts/kernel/force/military_quality.gd")
 static func roster(repo: DataRepository, state: GameState = null) -> Dictionary[String, Unit]:
 	if state != null and not state.force.army_roster.is_empty():
 		return state.force.army_roster
-	return ArmySplit.roster_of(repo)
+	return ArmySplit._roster_of(repo)
 
 ## The realms there are now, in the pack's order: each that holds a province or has a regiment in the
 ## field against the crown. A list of realms that a player or the model meets is made from this and
@@ -99,7 +98,7 @@ static func personnel_by_arm(repo: DataRepository, state: GameState, realm: Stri
 
 ## A regiment's STRENGTH: its fit men (headcount less the wounded, the dead and the deserted)
 ## per mille of its headcount — what its WAR ROOM piece shows (full, depleted,
-## remnant: WarFolio.figures). A regiment that is not the player's has no state and
+## remnant: WarFolio._figures). A regiment that is not the player's has no state and
 ## reads as it would start (full); one with no one under arms is 0.
 static func fit_permille(repo: DataRepository, state: GameState, code: String) -> int:
 	var reg := Units.row(repo, code, state)
@@ -151,7 +150,7 @@ static func wound_recovery(repo: DataRepository, wounded: int) -> int:
 ## supplies are not spent here: eat_day eats the month a day at a
 ## time, so the stores fall under the player's eyes. `striking`, and what it gives back: recover_month.
 static func settle_month(repo: DataRepository, state: GameState, today := SupplyToday.new(), striking: Array[String] = []) -> Array[MenMove.OfCohort]:
-	var recovered := recover_month(repo, state, striking)
+	var recovered := _recover_month(repo, state, striking)
 	ensure(repo, state)
 	var codes := state.force.regiments.keys()
 	codes.sort()
@@ -164,10 +163,10 @@ static func settle_month(repo: DataRepository, state: GameState, today := Supply
 		if not state.force.military_rosters.has(code) or state.force.men_marks.get(marker, -1) == state.tick:
 			continue
 		state.force.mark_men(marker, state.tick)
-		var mark := month_mark(repo, state, code, today.brought_ration(state, code))
+		var mark := _month_mark(repo, state, code, today.brought_ration(state, code))
 		var entry := Regiment.edit_of(state, code)
 		if not reg.is_naval:
-			entry.morale = ArmyStores.drift_morale(entry.morale, mark, int(repo.bal("army_morale_drift_per_month")))
+			entry.morale = ArmyStores._drift_morale(entry.morale, mark, int(repo.bal("army_morale_drift_per_month")))
 	return recovered
 
 ## The morale a land regiment drifts toward this month, 0..100. It reads the
@@ -178,7 +177,7 @@ static func settle_month(repo: DataRepository, state: GameState, today := Supply
 ## its walls. The camp laws it follows add their mark, and a regiment the
 ## crown left unpaid (owed_months > 0) army_morale_unpaid_mark
 ## (ECONOMY_SYSTEM.md §8).
-static func month_mark(repo: DataRepository, state: GameState, code: String, fed := false) -> int:
+static func _month_mark(repo: DataRepository, state: GameState, code: String, fed := false) -> int:
 	var entry: Regiment = state.force.regiments[code]
 	var use := ArmyStores.supply_use(repo, Units.row(repo, code, state), state)
 	var unpaid := int(repo.bal("army_morale_unpaid_mark")) if entry.house_service.owed_months > 0 else 0
@@ -188,7 +187,7 @@ static func month_mark(repo: DataRepository, state: GameState, code: String, fed
 ## Recovery includes personnel not deployed into regiments/foes. A zero-wound
 ## month is consumed too, so later wounds cannot be healed by replaying it. A unit of `striking` waits: its round
 ## counts its wounded still. The men who are fit again, for a battle's book (BattleReport.recovered).
-static func recover_month(repo: DataRepository, state: GameState, striking: Array[String]) -> Array[MenMove.OfCohort]:
+static func _recover_month(repo: DataRepository, state: GameState, striking: Array[String]) -> Array[MenMove.OfCohort]:
 	var out: Array[MenMove.OfCohort] = []
 	var codes := state.force.military_rosters.keys()
 	codes.sort()
@@ -277,7 +276,7 @@ static func bars_of(repo: DataRepository, state: GameState, code: String) -> Vec
 	var use := ArmyStores.supply_use(repo, reg, state)
 	var supply := ArmyStores.supply_score(repo, st.supplies, use)
 	return Vector2i(readiness_permille(repo, supply, st.morale, st.training),
-		ArmyStores.stores_permille(repo, st.supplies, use, ArmyStores.carry_of(repo, st)))
+		ArmyStores._stores_permille(repo, st.supplies, use, ArmyStores.carry_of(repo, st)))
 
 
 ## --- Orders ---------------------------------------------

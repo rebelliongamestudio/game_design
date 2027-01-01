@@ -29,34 +29,34 @@ class Muster:
 		return out
 
 
-## The pack's split, made once a repository; never edited — split() copies.
+## The pack's split, made once a repository; never edited — _split() copies.
 static func _of(repo: DataRepository) -> Muster:
 	var kept := repo.derived_cache.bucket(&"army_split")
 	if not kept.has("muster"):
-		kept["muster"] = make(repo)
+		kept["muster"] = _make(repo)
 	return kept["muster"]
 
 
 ## The roster where there is no campaign (the editor's previews, a reader
 ## with no state). Read-only.
-static func roster_of(repo: DataRepository) -> Dictionary[String, Unit]:
+static func _roster_of(repo: DataRepository) -> Dictionary[String, Unit]:
 	return _of(repo).roster
 
 
 ## The opening seats, town -> unit. Read-only.
-static func seats_of(repo: DataRepository) -> Dictionary:
+static func _seats_of(repo: DataRepository) -> Dictionary:
 	return _of(repo).seats
 
 
 ## A new campaign's own copy.
-static func split(repo: DataRepository) -> Muster:
+static func _split(repo: DataRepository) -> Muster:
 	return _of(repo).copy()
 
 
 ## `men` as ceil(men / cap) shares, the sizes at most one apart, the larger
 ## first: 1268 by 600 is [423, 423, 422]. [] for none.
 @warning_ignore("integer_division")  # whole men
-static func shares(men: int, cap: int) -> Array:
+static func _shares(men: int, cap: int) -> Array:
 	if men <= 0 or cap <= 0:
 		return []
 	@warning_ignore("integer_division")
@@ -103,15 +103,15 @@ static func __paths(living: int, cap: int, path: String) -> Array[String]:
 
 
 ## Whole equipment elements split below the personnel capacity.
-static func element_shares(elements: int, crew: int, cap_men: int) -> Array:
+static func _element_shares(elements: int, crew: int, cap_men: int) -> Array:
 	if crew <= 0 or crew > cap_men:
 		return []
 	@warning_ignore("integer_division")
-	return shares(elements, cap_men / crew)
+	return _shares(elements, cap_men / crew)
 
 
 ## Where a kingdom's first land regiment (by code) stands: its town ("" in the field), the point it camps round, its province.
-class Home:
+class __Home:
 	extends RefCounted
 	var town := ""
 	var centre := Vector2i.ZERO
@@ -125,10 +125,10 @@ class Home:
 
 ## Unpartitioned sources are consumed once by the personnel bootstrap.
 static func opening_sources(repo: DataRepository) -> Muster:
-	return make(repo, true)
+	return _make(repo, true)
 
 
-static func make(repo: DataRepository, unpartitioned := false) -> Muster:
+static func _make(repo: DataRepository, unpartitioned := false) -> Muster:
 	var cap := int(repo.bal("army_living_cap_men"))
 	var rows: Array[Unit] = []
 	rows.assign(repo.opening_regiments.values().map(Unit.of))
@@ -139,10 +139,10 @@ static func make(repo: DataRepository, unpartitioned := false) -> Muster:
 		return "%s|%s" % [a.kingdom_code, a.regiment_code] < "%s|%s" % [b.kingdom_code, b.regiment_code])
 	var roster: Dictionary[String, Unit] = {}
 	var taken := CampSlots.new_taken(repo)
-	var own_arms := arms_split(repo)
+	var own_arms := _arms_split(repo)
 	var guns: Dictionary = {}
 	var gun_sources: Dictionary[String, Array] = {}
-	var home: Dictionary[String, Home] = {}   # of each kingdom
+	var home: Dictionary[String, __Home] = {}   # of each kingdom
 	for row in rows:
 		if row.is_naval:
 			var fleet := row.clone()
@@ -163,7 +163,7 @@ static func make(repo: DataRepository, unpartitioned := false) -> Muster:
 		var town := _held(repo, ArmyTerrain.town_at(repo, at), k)
 		var centre := MapManors.town_point_m(repo, town) if town != "" else MapCoords.pack_to_metres(repo, at)
 		if not home.has(k):
-			home[k] = Home.new(town, centre, row.province_code)
+			home[k] = __Home.new(town, centre, row.province_code)
 		var armed := 0
 		for arm in own_arms:
 			if row.men(arm) > 0:
@@ -180,7 +180,7 @@ static func make(repo: DataRepository, unpartitioned := false) -> Muster:
 	ks.sort()
 	for k: String in ks:
 		if int(guns[k]) > 0:
-			var arm := pooled_arm(repo)
+			var arm := _pooled_arm(repo)
 			var train := _train(repo, k, arm, int(guns[k]), home[k])
 			train.set_parts(gun_sources[k])
 			var t_town := train.camp_town
@@ -253,7 +253,7 @@ static func _configuration_error(repo: DataRepository, rows: Array[Unit], cap: i
 	for row in rows:
 		if row.is_naval:
 			continue
-		for arm in arms_split(repo):
+		for arm in _arms_split(repo):
 			if row.men(arm) <= 0:
 				continue
 			var crew := repo.arms[arm].crew
@@ -263,7 +263,7 @@ static func _configuration_error(repo: DataRepository, rows: Array[Unit], cap: i
 
 
 ## The arms a regiment is split into, in their order; the pooled one is not among them.
-static func arms_split(repo: DataRepository) -> Array[String]:
+static func _arms_split(repo: DataRepository) -> Array[String]:
 	var out: Array[String] = []
 	for arm in repo.arm_rules:
 		var split := repo.arm_rules[arm].split
@@ -273,7 +273,7 @@ static func arms_split(repo: DataRepository) -> Array[String]:
 
 
 ## The arm a kingdom has all of in one unit, its royal train.
-static func pooled_arm(repo: DataRepository) -> String:
+static func _pooled_arm(repo: DataRepository) -> String:
 	for arm in repo.arm_rules:
 		var split := repo.arm_rules[arm].split
 		if split != null and split.pooled:
@@ -331,7 +331,7 @@ static func _source_part(repo: DataRepository, row: Unit, arm: String, count: in
 
 ## A kingdom's royal train: every gun it has, quartered on its capital — or,
 ## with no capital, where its first land regiment (by code) stands (`home`), so no gun is lost.
-static func _train(repo: DataRepository, k: String, arm: String, men: int, home: Home) -> Unit:
+static func _train(repo: DataRepository, k: String, arm: String, men: int, home: __Home) -> Unit:
 	var capital := repo.capital_of(k)
 	var split := repo.arm_rules[arm].split
 	var out := Unit.new()
@@ -427,7 +427,7 @@ static func _seat(repo: DataRepository, roster: Dictionary[String, Unit]) -> Dic
 ## The name of part `i` (0 the first) of a regiment split into several: the regiment's own and the
 ## part's number, "2nd (Somerlis) Horse I".
 static func part_label(label: String, i: int) -> String:
-	return label + " " + roman(i + 1)
+	return label + " " + __roman(i + 1)
 
 
 ## `base` where no regiment of `roster` bears it, whole or as one of its numbered parts, else
@@ -438,12 +438,12 @@ static func free_label(roster: Dictionary[String, Unit], base: String) -> String
 	while roster.values().any(func(u: Unit) -> bool:
 			return u.label == label or (u.label.begins_with(label + " ") and u.label.substr(label.length()).lstrip(" IVXLCDM") == "")):
 		n += 1
-		label = "%s %s" % [ordinal(n), base]
+		label = "%s %s" % [_ordinal(n), base]
 	return label
 
 
 ## 2 -> 2nd, 3 -> 3rd, 11 -> 11th, 21 -> 21st.
-static func ordinal(n: int) -> String:
+static func _ordinal(n: int) -> String:
 	var suffix := "th"
 	@warning_ignore("integer_division")
 	if n / 10 % 10 != 1 and n % 10 in [1, 2, 3]:
@@ -452,7 +452,7 @@ static func ordinal(n: int) -> String:
 
 
 ## 1 -> I, 4 -> IV, 12 -> XII.
-static func roman(n: int) -> String:
+static func __roman(n: int) -> String:
 	var vals := [1000, 900, 500, 400, 100, 90, 50, 40, 10, 9, 5, 4, 1]
 	var syms := ["M", "CM", "D", "CD", "C", "XC", "L", "XL", "X", "IX", "V", "IV", "I"]
 	var out := ""

@@ -66,7 +66,7 @@ func test_index_bitmap_decodes_each_kingdom_at_its_center() -> void:
 	for code in _landed():
 		var row := repo.kingdoms[code]
 		var px := Vector2i(row.at.x, row.at.y)
-		assert_eq(MapIndex.state_at(img, px), row.id,
+		assert_eq(MapIndex._state_at(img, px), row.id,
 			"%s center pixel decodes to its state_id" % code)
 
 ## Border loops (borders.csv, from tools/map_import/import_azgaar.gd): every kingdom has
@@ -97,7 +97,7 @@ func _touches_state(img: Image, p: Vector2, sid: int) -> bool:
 	var c := Vector2i(p.floor())
 	for dy in range(-2, 3):
 		for dx in range(-2, 3):
-			if MapIndex.state_at(img, c + Vector2i(dx, dy)) == sid:
+			if MapIndex._state_at(img, c + Vector2i(dx, dy)) == sid:
 				return true
 	return false
 
@@ -208,7 +208,7 @@ func test_biome_bitmap_marks_land_with_a_real_biome() -> void:
 	for code in _landed():
 		var row := repo.kingdoms[code]
 		var px := Vector2i(row.at.x, row.at.y)
-		var biome := MapIndex.biome_at(img, px)
+		var biome := MapIndex._biome_at(img, px)
 		assert_true(biome > 0 and repo.biomes.has(biome),
 			"%s center is land with a named biome, got %d" % [code, biome])
 
@@ -275,7 +275,7 @@ func test_terrain_cells_share_the_bitmaps_coordinate_space() -> void:
 		var px := Vector2i(center.floor())
 		if px.x < 0 or px.y < 0 or px.x >= biome_img.get_width() or px.y >= biome_img.get_height():
 			continue
-		var land_in_bitmap := MapIndex.biome_at(biome_img, px) > 0
+		var land_in_bitmap := MapIndex._biome_at(biome_img, px) > 0
 		assert_eq(land_in_bitmap, String(cell["water"]) == "",
 			"cell %d at %s: bitmap and cells.csv agree on land/water" % [ids[i], center])
 		checked += 1

@@ -27,11 +27,11 @@ static func _fields(o: Object) -> Array:
 static func _other(v: Variant) -> Variant:
 	if v is StateRecord:   # a part that may be missing
 		return null
-	if StateRecord.holds_records(v) and v.is_empty():
+	if StateRecord._holds_records(v) and v.is_empty():
 		var more: Array = v.duplicate()
 		more.append(v.get_typed_script().new())
 		return more
-	if StateRecord.holds_records(v):   # it takes nothing but records: one goes
+	if StateRecord._holds_records(v):   # it takes nothing but records: one goes
 		var fewer: Variant = v.duplicate()
 		fewer.erase(fewer.keys()[0] if fewer is Dictionary else fewer[0])
 		return fewer
@@ -68,8 +68,8 @@ func test_reading_twice_gives_the_same_hashes() -> void:
 ## An object in any other field would hash by its identity, and a write inside it would not show.
 func test_a_field_that_holds_objects_is_a_known_one() -> void:
 	for field: String in _fields(state):
-		if not field in GameState.UNSAVED and _holds_object(state.get(field)):
-			assert_true(field in GameState.RECORDS or field in GameState.OBJECTS or state.get(field) in state.subjects(), field)
+		if not field in GameState._UNSAVED and _holds_object(state.get(field)):
+			assert_true(field in GameState._RECORDS or field in GameState._OBJECTS or state.get(field) in state.subjects(), field)
 
 
 func test_a_write_to_any_field_of_a_held_object_shows() -> void:
@@ -77,7 +77,7 @@ func test_a_write_to_any_field_of_a_held_object_shows() -> void:
 	for table: String in ["military_cohorts", "military_rosters"]:
 		var held: Dictionary = state.force.get(table)
 		if table in SuiteData.SHARED_RECORDS:
-			StateRecord.edit(held, held.keys()[-1])
+			StateRecord._edit_held(held, held.keys()[-1])
 		_assert_every_write_shows(table, held.values()[-1])
 
 

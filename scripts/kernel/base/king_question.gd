@@ -6,7 +6,7 @@ extends StateRecord
 var token := ""
 var kind := ""   ## "encounter", or the KIND of the class that asks it
 var choices: Array[String] = []
-@export_group(UNLESS_AT_REST)
+@export_group(_UNLESS_AT_REST)
 var battle_id := -1
 var siege := ""   ## the id of the siege it is about, "" for none
 var step := ""    ## which step of a parley it is (BattleParley), and `called` who or what opened that step

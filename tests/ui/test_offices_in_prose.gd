@@ -39,11 +39,11 @@ func __empty(seats: Array[String]) -> void:
 func __scene(event_id: String) -> String:
 	var event := PendingEvent.new()
 	event.event_id = event_id
-	return Words.text(NameAnswers.of(data, state), Voicer.scene(event, SuiteData.kernel(data, state)))
+	return Words.text(NameAnswers._of(data, state), Voicer.scene(event, SuiteData.kernel(data, state)))
 
 
 func __outcome(key: String) -> String:
-	return Words.text(NameAnswers.of(data, state), TemplateVoicer.line(data, key, [], 25, CouncilSeats.spoken_of(state)))
+	return Words.text(NameAnswers._of(data, state), TemplateVoicer.line(data, key, [], 25, CouncilSeats.spoken_of(state)))
 
 
 func __late_scenes() -> Array:
@@ -102,7 +102,7 @@ func test_no_late_line_names_an_office_outright() -> void:
 	for key: String in outcomes:
 		if not key in RIGHT:
 			TranslationServer.set_locale("en")
-			wrong.append_array(__named(outcomes[key][0], Words.text(NameAnswers.of(data, state), outcomes[key][1]), key))
+			wrong.append_array(__named(outcomes[key][0], Words.text(NameAnswers._of(data, state), outcomes[key][1]), key))
 	assert_eq(wrong, [] as Array[String])
 
 

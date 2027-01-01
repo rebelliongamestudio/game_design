@@ -94,12 +94,12 @@ func test_the_notice_of_a_storm_names_it() -> void:
 	SiegeStorm.day(repo, siege.state, [])   # the morning of it, before a blow is struck
 	var battle := BattleContacts.battle_at(siege.state, town)
 	assert_not_null(battle)
-	var told := BattlePresentation.decision(repo, siege.state, KingQuestion.of_battle("encounter", "t", ["continue"], battle.id)) as DecisionView.Encounter
+	var told := BattlePresentation._decision(repo, siege.state, KingQuestion.of_battle("encounter", "t", ["continue"], battle.id)) as DecisionView.Encounter
 	assert_eq(told.storm, Msg.make("battle.storm.ours", {"town": town, "way": way}))
 	var odds := SiegeStorm.fought_odds(repo, siege.state, battle)
 	assert_eq(told.odds, SiegeLetters.odds_words("battle.storm.odds", odds))
 	battle.town = ""
-	told = BattlePresentation.decision(repo, siege.state, KingQuestion.of_battle("encounter", "t", ["continue"], battle.id)) as DecisionView.Encounter
+	told = BattlePresentation._decision(repo, siege.state, KingQuestion.of_battle("encounter", "t", ["continue"], battle.id)) as DecisionView.Encounter
 	assert_eq([told.storm, told.odds], ["", ""], "a battle in the field is no storm")
 	siege.record().breach = true
 	assert_eq(SiegeStorm.way_in(repo, siege.state, siege.record()), Msg.make("siege.way_in.breach"))
@@ -153,7 +153,7 @@ func test_one_order_to_storm_rides_at_a_time() -> void:
 	assert_eq([siege.state.post.couriers.size(), siege.state.realm.treasury], [1, paid], "nobody else sent, nothing paid")
 	assert_eq(siege.give(_plan({"blockade": 100})), Msg.ok(), "another order rides all the same")
 	var letter := Missive.new(SiegeLetters.KIND, "credible", siege.state.absolute_day(), MapTargets.on_map(repo, MapTarget.burg(town)), "", [])
-	var offer := MissiveBoard.orders_of(repo, siege.state, letter)[0]
+	var offer := MissiveBoard._orders_of(repo, siege.state, letter)[0]
 	assert_eq([offer.label, offer.error], [rides, rides], "every letter that offers the storm says so in its place")
 	for _i: int in 10:   # the days he was told are a fair day's
 		if siege.record().assault_due:
@@ -226,9 +226,9 @@ func test_an_army_without_food_is_refused_the_storm() -> void:
 	var paid := siege.state.realm.treasury
 	assert_eq(siege.give(_storm()), hungry)
 	assert_eq(siege.state.realm.treasury, paid, "and nothing is paid")
-	assert_eq(SiegePage.storm_quote(repo, siege.state, town).reason, hungry, "the page says it before the order is given")
+	assert_eq(SiegePage._storm_quote(repo, siege.state, town).reason, hungry, "the page says it before the order is given")
 	var letter := Missive.new(SiegeLetters.KIND, "credible", siege.state.absolute_day(), MapTargets.on_map(repo, MapTarget.burg(town)), "", [])
-	assert_eq(MissiveBoard.orders_of(repo, siege.state, letter)[0].error, hungry, "and so does the letter")
+	assert_eq(MissiveBoard._orders_of(repo, siege.state, letter)[0].error, hungry, "and so does the letter")
 	var said := SiegeLetters.camp_lines(repo, siege.state, siege.record()).map(func(line: Dictionary) -> String: return Msg.key_of(line))
 	assert_has(said, "letter.siege.awaits_food")
 	assert_does_not_have(said, "letter.siege.awaits_order")

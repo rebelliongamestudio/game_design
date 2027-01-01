@@ -24,12 +24,12 @@ static func eligible_for_unit(repo: DataRepository, state: GameState, code: Stri
 ## Whether somebody leads regiment `code` where it is sent: an officer who may command it, or the
 ## captain it brings itself (ServiceTerms), who is no person of the court.
 static func is_led(repo: DataRepository, state: GameState, code: String) -> bool:
-	if ServiceTerms.of(repo, state, code).brings_its_captain():
+	if ServiceTerms.of(repo, state, code)._brings_its_captain():
 		return true
 	var person := UnitRoster.commander_of(state, code)
 	return person != "" and eligible_for_unit(repo, state, code, person)
 
-static func assign(repo: DataRepository, state: GameState, code: String, person: String, reason: Variant) -> Answer:
+static func _assign(repo: DataRepository, state: GameState, code: String, person: String, reason: Variant) -> Answer:
 	if Msg.is_blank(reason):
 		return Answer.refused(Msg.diag("military_commanders.no_reason"))
 	var place := __eligibility(repo, state, code, person)
@@ -109,7 +109,7 @@ static func __order(repo: DataRepository, realm: String, arm: String) -> Array[S
 
 ## Everyone who holds or has held a personnel place, or a command: none of them is free to be
 ## named again without a fresh paid enlistment.
-static func serving(state: GameState) -> Dictionary:
+static func _serving(state: GameState) -> Dictionary:
 	var out: Dictionary = {}
 	for cohort: MilitaryCohort in state.force.military_cohorts.values():
 		if cohort.person_id != "":
@@ -151,11 +151,11 @@ static func __service_error(repo: DataRepository, state: GameState, person: Stri
 		return Msg.make("order.refused.commander_other_realm")
 	if state.people.seat_of(person) != "" or int(character.attributes.get("health", 0)) <= 0:
 		return Msg.make("order.refused.commander_conflicting_office")
-	return MilitaryPopulation.service_refusal(state, person)
+	return MilitaryPopulation._service_refusal(state, person)
 
 ## A casualty cannot remain in command. Recovery or release never silently
 ## restores the appointment; selection is a separate legal decision.
-static func clear_unfit(state: GameState, reason: Variant) -> void:
+static func _clear_unfit(state: GameState, reason: Variant) -> void:
 	var codes := state.force.military_rosters.keys()
 	codes.sort()
 	for code: String in codes:

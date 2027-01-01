@@ -121,7 +121,7 @@ class Fall:
 	var garrison_out := 0   ## the units that marched out
 	var opinion: Array = []   ## what the council made of it: {character_id, delta, reason}
 	var sack := 0           ## gold
-	@export_group(UNLESS_AT_REST)
+	@export_group(_UNLESS_AT_REST)
 	var terms := ""         ## how the garrison left when it opened the gates on terms; "" for none
 	var yielded := 0        ## 1 when hunger opened them
 	var won_back_by := ""   ## the realm whose own the town is, which has it again; "" where it was taken
@@ -139,7 +139,7 @@ class Cost:
 	var gold := 0
 	var morale := 0
 	var opinion: Array = []   ## {character_id, delta, reason}
-	@export_group(UNLESS_AT_REST)
+	@export_group(_UNLESS_AT_REST)
 	var conquest := false     ## no town of the realm: the council's opinion alone
 
 

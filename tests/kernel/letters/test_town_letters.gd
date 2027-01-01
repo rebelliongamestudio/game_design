@@ -23,9 +23,9 @@ func __told(event: Dictionary) -> Missive:
 
 
 func __text(letter: Missive) -> String:
-	var said := " ".join(letter.facts.map(func(f: Missive.Fact) -> String: return Words.text(NameAnswers.of(repo, s), f.told())))
+	var said := " ".join(letter.facts.map(func(f: Missive.Fact) -> String: return Words.text(NameAnswers._of(repo, s), f.told())))
 	assert_false(said.contains("{") or said.contains("letter."), said)
-	return Words.text(NameAnswers.of(repo, s), letter.title) + ". " + said
+	return Words.text(NameAnswers._of(repo, s), letter.title) + ". " + said
 
 
 func __passed(from: String, to: String) -> Dictionary:
@@ -56,6 +56,6 @@ func test_a_town_no_land_of_his_reaches_is_told_so() -> void:
 
 func test_the_letter_of_the_fall_names_the_term_but_for_the_rebels() -> void:
 	s.land.occupy(Occupation.make("maldock_2", raider, ours, "", "", "a test", s.absolute_day(), {}))
-	assert_string_contains(Words.text(NameAnswers.of(repo, s), TownLetters._term(repo, s, "maldock_2")), "180 days")
+	assert_string_contains(Words.text(NameAnswers._of(repo, s), TownLetters._term(repo, s, "maldock_2")), "180 days")
 	s.realm.rise(Revolt.of("", raider, 1, [] as Array[String], "maldock_2"))
 	assert_true(Msg.is_ok(TownLetters._term(repo, s, "maldock_2")))

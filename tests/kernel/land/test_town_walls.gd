@@ -115,14 +115,14 @@ func test_what_is_refused() -> void:
 ## The town's card says the price and the days before the order is given, then how far the work is.
 func test_the_card_says_its_terms_and_how_far_it_is() -> void:
 	var offers := func() -> Array:
-		return MapCards.burg_card(repo, s, town).actions.filter(func(o: OrderOffer) -> bool: return o.request.action_code == "TOWN_WALL")
-	var said := func() -> String: return Words.text(NameAnswers.of(repo, s), MapCards.burg_card(repo, s, town).fact("wall").text)
-	var text := Words.text(NameAnswers.of(repo, s), (offers.call()[0] as OrderOffer).short)
+		return MapCards._burg_card(repo, s, town).actions.filter(func(o: OrderOffer) -> bool: return o.request.action_code == "TOWN_WALL")
+	var said := func() -> String: return Words.text(NameAnswers._of(repo, s), MapCards._burg_card(repo, s, town).fact("wall").text)
+	var text := Words.text(NameAnswers._of(repo, s), (offers.call()[0] as OrderOffer).short)
 	for part: String in [Msg.grouped(gold), str(days)]:
 		assert_string_contains(text, part)
 	assert_true((offers.call()[0] as OrderOffer).allowed())
-	assert_eq(String(MapCards.burg_card(repo, s, town).fact("wall").text["key"]), "card.wall.none", "and that a wall wants men")
-	assert_eq(MapCards.burg_card(repo, s, town).actions[0].request.action_code, "TOWN_WALL", "in sight, before the spy")
+	assert_eq(String(MapCards._burg_card(repo, s, town).fact("wall").text["key"]), "card.wall.none", "and that a wall wants men")
+	assert_eq(MapCards._burg_card(repo, s, town).actions[0].request.action_code, "TOWN_WALL", "in sight, before the spy")
 	s.realm.treasury = gold - 1.0
 	s.realm.lord_gold = 0.0
 	assert_eq(String((offers.call()[0] as OrderOffer).error["key"]), "order.refused.no_gold", "before the click")
@@ -131,8 +131,8 @@ func test_the_card_says_its_terms_and_how_far_it_is() -> void:
 	assert_eq(offers.call(), [])
 	assert_string_contains(said.call(), str(days))
 	__work(days)
-	assert_string_contains(said.call(), Words.text(NameAnswers.of(repo, s), Calendar.date_of_day(s.absolute_day())))
-	assert_true("walls" in MapCards.burg_card(repo, s, town).features)
+	assert_string_contains(said.call(), Words.text(NameAnswers._of(repo, s), Calendar.date_of_day(s.absolute_day())))
+	assert_true("walls" in MapCards._burg_card(repo, s, town).features)
 
 
 ## The Marshal speaks of the open towns while a wall can still be finished in time, until one is ordered.

@@ -72,7 +72,7 @@ func __look_for_it() -> void:
 func __try(way: String) -> Dictionary:
 	if way.begins_with("burnt"):
 		__repo.balance["host_depot_burnt_days"] = float(way.trim_prefix("burnt "))
-	var from := GameState.from_dict(__found)
+	var from := GameState._from_dict(__found)
 	__way = way
 	__began = from.absolute_day()
 	__days = []

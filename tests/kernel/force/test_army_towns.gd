@@ -122,12 +122,12 @@ func test_only_the_side_that_holds_the_town_gets_its_works() -> void:
 	var s := SuiteData.campaign(repo, 7)
 	var foe := _seat_at(s, town, theirs)
 	assert_eq(ArmyTerrain.town_of(repo, foe), town, "the foe stands in it")
-	assert_eq(ArmyTerrain.held_town_of(repo, foe), "", "but does not hold it")
+	assert_eq(ArmyTerrain._held_town_of(repo, foe), "", "but does not hold it")
 	assert_eq(ArmyTerrain.works_of(repo, foe, s), "", "so even on its seat it fights in the field")
 	assert_eq(ArmyTerrain.terrain_label(repo, foe, s), ArmyTerrain.word(ArmyTerrain.terrain_of(repo, foe, s)))
 	var own := _seat_at(s, town, mine)
 	assert_eq(ArmyTerrain.works_of(repo, own, s), "walls")
-	assert_eq(Words.text(NameAnswers.of(repo, s), ArmyTerrain.terrain_label(repo, own, s)), "%s — behind the walls of %s" % [
+	assert_eq(Words.text(NameAnswers._of(repo, s), ArmyTerrain.terrain_label(repo, own, s)), "%s — behind the walls of %s" % [
 		ArmyTerrain.terrain_of(repo, own, s).capitalize(), repo.burgs[town].label])
 
 func test_a_town_follows_its_province_when_it_changes_hands() -> void:
@@ -187,7 +187,7 @@ func test_the_works_follow_the_regiment() -> void:
 	assert_eq(ArmyTerrain.works_of(repo, reg, s), "walls")
 	put.call(_xy(open))
 	assert_eq(ArmyTerrain.works_of(repo, reg, s), "town")
-	assert_string_contains(Words.text(NameAnswers.of(repo, s), ArmyTerrain.terrain_label(repo, reg, s)), " — in " + repo.burgs[open].label)
+	assert_string_contains(Words.text(NameAnswers._of(repo, s), ArmyTerrain.terrain_label(repo, reg, s)), " — in " + repo.burgs[open].label)
 
 # --- the garrison -------------------------------------------------------------
 
@@ -246,13 +246,13 @@ func test_a_halt_in_the_open_is_a_field_camp() -> void:
 	assert_eq(ArmySeats.seated_in(repo, s, code), "", "no garrison in the open")
 	assert_eq(ArmySeats.camped_by(repo, s, code), "", "nor a camp by a town")
 	var rows: Array[WarFolio.Row] = []
-	for sec in WarFolio.sections(repo, s, code):
+	for sec in WarFolio._sections(repo, s, code):
 		rows.append_array(sec.rows)
 	var order: Variant = ""
 	for row in rows:
-		if Words.text(NameAnswers.of(repo, s), row.label) == "Order":
+		if Words.text(NameAnswers._of(repo, s), row.label) == "Order":
 			order = row.text
-	assert_eq(order, WarFolio.order_word("afield"), "the folio says it stands in the field")
+	assert_eq(order, WarFolio._order_word("afield"), "the folio says it stands in the field")
 	# the morale mark: no garrison bonus in a field camp
 	var reg := Units.row(repo, code)
 	var use := ArmyStores.supply_use(repo, reg, s)
@@ -397,7 +397,7 @@ func test_every_land_regiment_starts_in_a_town_its_kingdom_holds() -> void:
 		var reg := Unit.of(rows[code])
 		if reg.is_naval:
 			continue
-		var town := ArmyTerrain.held_town_of(repo, reg)
+		var town := ArmyTerrain._held_town_of(repo, reg)
 		assert_ne(town, "", code + " stands in a town of its own")
 		assert_true(_land_at(Units.position_of(repo, null, reg)), code + " stands on land")
 		assert_eq(ArmyTerrain.province_of(repo, null, reg), reg.province_code, code + " in its province")
@@ -421,7 +421,7 @@ func test_every_live_land_unit_starts_camped_by_a_town_its_kingdom_holds() -> vo
 		var parent := unit.parent_code
 		var want := ""
 		if parent != "":
-			want = ArmyTerrain.held_town_of(repo, Unit.of(parents[parent]))
+			want = ArmyTerrain._held_town_of(repo, Unit.of(parents[parent]))
 		else:
 			want = repo.kingdoms[unit.kingdom_code].capital_burg
 		assert_ne(want, "", code + ": its regiment stood in a held town")

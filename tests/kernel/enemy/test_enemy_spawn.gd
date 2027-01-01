@@ -190,7 +190,7 @@ func test_a_foe_is_seated_once_at_its_foe_position() -> void:
 	# a hostile regiment cutting a road is counted once per regiment, at its foe place
 	var key := "%s>%s" % [repo.resolve_realm("player_realm"), raider]
 	var was := repo.pack_stances[key]
-	var band := ForeignCourts.band(s, raider)
+	var band := ForeignCourts._band(s, raider)
 	repo.pack_stances[key] = "Enemy"
 	ForeignRealm.edit_of(s, raider).band = "Enemy"
 	var hostiles := SupplyLines._hostiles(repo, s)
@@ -221,11 +221,11 @@ func test_supply_lines_and_ledger_do_not_see_foes() -> void:
 	for rc: String in foes:
 		assert_false(text.contains(rc), "supply news names no foe")
 		assert_null(SupplyLines.line(s, rc), "no supply line for " + rc)
-	for link in Ledger.galaxy(repo, s, {}).links:
+	for link in Ledger._galaxy(repo, s, {}).links:
 		for rc: String in foes:
 			assert_false(link.id.contains(rc), "%s names %s" % [link.id, rc])
 	for nm: String in ["regiments"]:
-		var ids := str(LedgerResolvers.instances(nm, repo, s).map(func(one: LedgerResolvers.Instance) -> String: return one.id))
+		var ids := str(LedgerResolvers._instances(nm, repo, s).map(func(one: LedgerResolvers._Instance) -> String: return one.id))
 		for rc: String in foes:
 			assert_false(ids.contains(rc), "the LEDGER's %s omit %s" % [nm, rc])
 

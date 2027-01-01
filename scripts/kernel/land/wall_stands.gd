@@ -5,7 +5,7 @@ extends News
 var town := ""
 
 
-static func of(p_town: String) -> WallStands:
+static func _of(p_town: String) -> WallStands:
 	var out := WallStands.new()
 	out.town = p_town
 	return out

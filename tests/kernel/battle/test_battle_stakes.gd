@@ -68,7 +68,7 @@ func test_a_field_lost_under_the_banner_is_told_with_what_it_cost() -> void:
 	BattleSystem.close(f.repo, s, battle, "rout_defender", fought)
 	BattleLetters._route(f.repo, s, fought, [], [])
 	s = Scenario.roundtrip(s)
-	var results := BattlePresentation.detailed_reports(s, realm)
+	var results := BattlePresentation._detailed_reports(s, realm)
 	assert_eq(results.size(), 1)
 	var stakes := results[0].stakes
 	assert_eq(stakes.map(func(k: BattleView.Stake) -> String: return k.kind).slice(1), ["banner", "banner_lost"])
@@ -86,7 +86,7 @@ func test_a_field_lost_under_the_banner_is_told_with_what_it_cost() -> void:
 	assert_true(String(keys[0]).begins_with("letter.battle.duel_"))
 	for language: String in ["en", "zh"]:
 		TranslationServer.set_locale(language)
-		var words := Words.text(NameAnswers.of(f.repo, s), letter.facts[2].told())
+		var words := Words.text(NameAnswers._of(f.repo, s), letter.facts[2].told())
 		TranslationServer.set_locale("en")
 		assert_string_contains(words, "−6")
 		assert_false("{" in words or "battle." in words, words)

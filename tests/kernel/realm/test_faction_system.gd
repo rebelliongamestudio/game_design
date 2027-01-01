@@ -162,7 +162,7 @@ func test_a_faction_waits_until_the_king_has_heard_it() -> void:
 
 func test_a_faction_without_the_power_goes_back() -> void:
 	FactionSystem.found(data, s, PARTY, "petition", 90, [CORINA])
-	FactionSystem.commit(s, PARTY, FactionSystem.ALL, -80, Msg.make("faction.reason.cooled"))
+	FactionSystem.commit(s, PARTY, FactionSystem._ALL, -80, Msg.make("faction.reason.cooled"))
 	__month()
 	assert_eq(__party().stage, "grumbling")
 
@@ -175,7 +175,7 @@ func test_a_faction_without_its_leader_is_over() -> void:
 	__month()
 	assert_false(FactionSystem.stands(s, PARTY))
 	assert_eq(FactionSystem.admin_capacity(data, s), 0.0)
-	assert_eq(FactionSystem.commit(s, PARTY, FactionSystem.ALL, 5, "late"), {} as Dictionary[String, int])
+	assert_eq(FactionSystem.commit(s, PARTY, FactionSystem._ALL, 5, "late"), {} as Dictionary[String, int])
 
 
 ## Dead of an illness, gone from the court, or fallen at the head of his men: out of it the same day, and its power is
@@ -217,7 +217,7 @@ func test_the_king_is_told_of_what_can_be_seen() -> void:
 	assert_eq(__letters().size(), 0, "nobody hears grumbling without a Spymaster")
 	__month()
 	assert_eq(__letters().size(), 1, "a petition is seen by everybody")
-	var letter := Words.text(NameAnswers.of(data, s), __letters()[0].facts[1].told())
+	var letter := Words.text(NameAnswers._of(data, s), __letters()[0].facts[1].told())
 	assert_string_contains(letter, "Tomas")
 	assert_false(letter.contains("Victoria"), "the hidden member is not named")
 	__month()
@@ -285,7 +285,7 @@ func test_a_faction_is_saved_as_it_stands() -> void:
 	assert_eq(kept.to_dict(), __party().to_dict())
 	assert_eq(kept.members[QUEEN].hidden, true)
 	assert_eq(StateRecord.save_list(kept.log), StateRecord.save_list(__party().log))
-	assert_eq(SaveLoad.state_hash(back), SaveLoad.state_hash(s))
+	assert_eq(SaveLoad._state_hash(back), SaveLoad._state_hash(s))
 
 
 ## The faction at obstruction, with Corina in it openly and the Queen not.
@@ -338,7 +338,7 @@ func test_a_house_that_obstructs_lays_a_decree_aside() -> void:
 	assert_eq(LawSystem.value(data, s, "tax_rate", MapManors.home_province(data, s)), "3")
 	var aside := events.filter(func(e: CourierRide) -> bool: return e.what == "laid_aside")
 	assert_eq(aside.size(), hers.size())
-	assert_string_contains(Words.text(NameAnswers.of(data, s), CourierNews.news(data, [aside[0]])[0]), "laid it aside")
+	assert_string_contains(Words.text(NameAnswers._of(data, s), CourierNews.news(data, [aside[0]])[0]), "laid it aside")
 	var untold := LawDecrees.untold(data, s, "tax_rate").filter(func(place: LawDecrees.Untold) -> bool: return place.laid_aside)
 	assert_eq(untold.size(), hers.size())
 	var told := LawDecrees.delivery(data, s, "tax_rate")
@@ -564,7 +564,7 @@ func test_who_leaves_the_court_leaves_his_command() -> void:
 		if s.force.military_rosters[unit].commander_id == DUKE:
 			code = unit
 	if code == "":
-		code = MilitaryCommanders.serving(s).values()[0]
+		code = MilitaryCommanders._serving(s).values()[0]
 		s.force.roster_to_write(code).appoint(s.absolute_day(), DUKE, s.force.military_rosters[code].commander_cohort_id, "test")
 	EventEffects.apply("leave_court:%s:taken" % DUKE, s, data)
 	assert_eq(s.force.military_rosters[code].commander_id, "")
@@ -706,7 +706,7 @@ func test_a_party_that_was_bought_off_is_spent() -> void:
 	__late([CORINA, EDGAR])
 	assert_false(FactionSystem.spent(data, s, PARTY))
 	s.court.event_state_to_write().flags.append_array(["petition_granted", "obstruction_bought"])
-	FactionSystem.commit(s, PARTY, FactionSystem.ALL, -30, "bought")
+	FactionSystem.commit(s, PARTY, FactionSystem._ALL, -30, "bought")
 	__month()
 	assert_eq(__party().stage, "grumbling")
 	assert_gt(__party().members.size(), 1, "his friends are still in it, by name")

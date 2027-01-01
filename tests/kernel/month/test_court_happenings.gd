@@ -165,7 +165,7 @@ func test_a_faction_forms_and_ends_on_a_day() -> void:
 ## It goes a stage down as soon as its power is gone, one a month, and nobody's commitment moves by a day.
 func test_a_faction_moves_on_a_day_one_stage_a_month() -> void:
 	FactionSystem.found(data, s, DUKES, "conspiracy", 1, [])
-	var goes := StateRecord.fingerprint_of(s.realm.factions[DUKES].members)
+	var goes := StateRecord._fingerprint_of(s.realm.factions[DUKES].members)
 	s.tick += 1
 	var rank := func() -> int: return data.faction_stages[s.realm.factions[DUKES].stage].rank
 	var was: int = rank.call()
@@ -173,7 +173,7 @@ func test_a_faction_moves_on_a_day_one_stage_a_month() -> void:
 	assert_eq(rank.call(), was - 1)
 	__ask("faction_moves", 13)
 	assert_eq(rank.call(), was - 1, "no more this month")
-	assert_eq(StateRecord.fingerprint_of(s.realm.factions[DUKES].members), goes)
+	assert_eq(StateRecord._fingerprint_of(s.realm.factions[DUKES].members), goes)
 	s.tick += 1
 	__ask("faction_moves", 1)
 	assert_eq(rank.call(), was - 2)
@@ -230,4 +230,4 @@ func test_a_save_inside_a_month_goes_on_the_same() -> void:
 		for one: GameState in [s, twin]:
 			assert_not_null(TickEngine.new(data).resolve_day(one))
 			one.court.close_event()
-		assert_eq(SaveLoad.state_hash(twin), SaveLoad.state_hash(s), "day %d" % s.day)
+		assert_eq(SaveLoad._state_hash(twin), SaveLoad._state_hash(s), "day %d" % s.day)

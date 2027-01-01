@@ -6,7 +6,7 @@ extends RefCounted
 ## The seats in play: the campaign's, else — no state, or a state with no
 ## roster, as ArmySystem.roster reads it — the pack's opening ones.
 static func in_play(repo: DataRepository, state: GameState) -> Dictionary:
-	return state.land.seated if state != null and not state.force.army_roster.is_empty() else ArmySplit.seats_of(repo)
+	return state.land.seated if state != null and not state.force.army_roster.is_empty() else ArmySplit._seats_of(repo)
 
 
 ## Whether kingdom `k` holds `town` now (MapOwnership.town_holder): its occupier

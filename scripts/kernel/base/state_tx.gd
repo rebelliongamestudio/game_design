@@ -10,7 +10,7 @@ extends RefCounted
 ##
 ## `work` is GameState.copy: its own dictionaries, and its own tables of the records it shares
 ## with the live state. A shared record is never written: a writer takes its own through
-## StateRecord.edit. So letting `work` go undoes everything, and a commit puts work's fields
+## SubjectData._edit. So letting `work` go undoes everything, and a commit puts work's fields
 ## in the live state's place. `work` also shares the live state's StateCache: every bucket is
 ## keyed by what it reads (or by the state object), so what `work` built is right or
 ## unreachable whatever the end. A transaction may begin on another's `work` (nesting): its
@@ -38,7 +38,7 @@ static func begin(state: GameState) -> StateTx:
 		tx.__subjects_at.append(subject.revision)
 	tx.work.cache = state.cache   # warm reads; kept whatever the end (StateCache)
 	if StateRecord.on_shared_write.is_valid():
-		for record: StateRecord in state.held_records():
+		for record: StateRecord in state._held_records():
 			tx.__began[record] = record.fingerprint()
 	return tx
 
@@ -61,19 +61,19 @@ func commit(fields: Array, by_hand: Array = []) -> void:
 		push_error("StateTx: another transaction on the same state was committed since this one began")
 	live.commits += 1
 	if work.news_posts > 0:
-		fields = fields + changed_fields().filter(func(field: String) -> bool: return not field in fields)
+		fields = fields + _changed_fields().filter(func(field: String) -> bool: return not field in fields)
 		live.news_posts += work.news_posts   # it may be the work of another transaction itself
 		if not by_hand.is_empty() and StateRecord.on_shared_write.is_valid():
 			StateRecord.report_shared_write("StateTx: news was posted in a work whose %s the caller carries over by hand: " % ", ".join(by_hand)
 				+ "whoever is woken may write there too, so settle first who brings it back")
 	elif StateRecord.on_shared_write.is_valid():
-		for field in changed_fields():
+		for field in _changed_fields():
 			if not field in fields and not field in by_hand:
 				StateRecord.report_shared_write("StateTx: %s was written in the work and is not named in the commit: it is lost" % field)
 	for field: String in fields:
 		assert(not live.get(field) is SubjectData, "StateTx: %s is a subject, brought below without its being named" % field)
 		live.set(field, work.get(field))
-	for field in GameState.RECORDS:
+	for field in GameState._RECORDS:
 		if work.get(field) != live.get(field):   # compared record by record, by identity
 			live.set(field, work.get(field))
 	var into := live.subjects()
@@ -85,14 +85,14 @@ func commit(fields: Array, by_hand: Array = []) -> void:
 
 ## The saved fields, tables of records and subjects aside, that stand otherwise in `work` than in the live state, found by looking
 ## and not by anybody's word. Compares the whole state, a few milliseconds: asked where news was posted.
-func changed_fields() -> Array[String]:
+func _changed_fields() -> Array[String]:
 	var out: Array[String] = []
 	for p: Dictionary in live.get_property_list():
 		var name: String = p["name"]
-		if not (p["usage"] & PROPERTY_USAGE_SCRIPT_VARIABLE) or name in GameState.UNSAVED or name in GameState.RECORDS \
+		if not (p["usage"] & PROPERTY_USAGE_SCRIPT_VARIABLE) or name in GameState._UNSAVED or name in GameState._RECORDS \
 				or live.get(name) is SubjectData:   # what a subject keeps is brought whole
 			continue
-		if name in GameState.OBJECTS:
+		if name in GameState._OBJECTS:
 			if __print_of(live.get(name)) != __print_of(work.get(name)):
 				out.append(name)
 		elif live.get(name) != work.get(name):
@@ -100,7 +100,7 @@ func changed_fields() -> Array[String]:
 	return out
 
 
-## A field of objects that are no records (GameState.OBJECTS), as one value.
+## A field of objects that are no records (GameState._OBJECTS), as one value.
 static func __print_of(held: Variant) -> Variant:
 	if held is Dictionary:
 		var out := {}
@@ -118,12 +118,12 @@ func rollback() -> void:
 
 func __end() -> void:
 	__done = true
-	for name in changed(__began):
-		StateRecord.report_shared_write("StateTx: a %s that the live state shares was written (StateRecord.edit)" % name)
+	for name in _changed(__began):
+		StateRecord.report_shared_write("StateTx: a %s that the live state shares was written (SubjectData._edit)" % name)
 
 
 ## The classes of the records in `began` (record -> its fingerprint then) that have changed.
-static func changed(began: Dictionary) -> Array[String]:
+static func _changed(began: Dictionary) -> Array[String]:
 	var out: Array[String] = []
 	for record: StateRecord in began:
 		if record.fingerprint() != began[record]:

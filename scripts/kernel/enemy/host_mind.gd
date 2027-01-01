@@ -12,7 +12,7 @@ extends StateRecord
 ## where the road it eats by is cut, null while it is open (HostRoad); `empty_days`, for how many days on end it has
 ## had no food (HostHunger).
 
-@export_group(UNLESS_AT_REST)
+@export_group(_UNLESS_AT_REST)
 var meal_due_day := -1
 var meal_eaten_day := -1
 ## Manor cell (as a text) -> what the host has had of it.

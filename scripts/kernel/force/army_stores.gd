@@ -14,7 +14,7 @@ extends RefCounted
 ## worth of supply to truncation twice.
 static func supply_use(repo: DataRepository, reg: Unit, state: GameState = null) -> int:
 	var supply_milli := ArmySystem.personnel_capacity(repo, reg) * 1000 if state == null \
-		else MilitaryQuality.supply_milli(repo, state, reg.regiment_code)
+		else MilitaryQuality._supply_milli(repo, state, reg.regiment_code)
 	if state != null:
 		supply_milli += PrisonerBurden.supply_milli(repo, state, reg.regiment_code)
 	var per_head := int(repo.bal("army_supply_per_head_permille"))
@@ -137,7 +137,7 @@ static func load_permille(repo: DataRepository, carry_days: int) -> int:
 
 ## The map's yellow bar: days in hand over the carried load, per mille,
 ## capped at 1000 — it falls a little every day the column eats.
-static func stores_permille(_repo: DataRepository, supplies: int, use_per_month: int, carry_days: int) -> int:
+static func _stores_permille(_repo: DataRepository, supplies: int, use_per_month: int, carry_days: int) -> int:
 	if use_per_month <= 0:
 		return 1000
 	var full := maxi(1, carry_days)
@@ -186,7 +186,7 @@ static func morale_mark(repo: DataRepository, score: int, garrison: bool) -> int
 	return clampi(mark, 0, 100)
 
 ## One month's drift of morale toward its mark, never overshooting.
-static func drift_morale(morale: int, mark: int, step: int) -> int:
+static func _drift_morale(morale: int, mark: int, step: int) -> int:
 	if morale < mark:
 		return mini(morale + step, mark)
 	return maxi(morale - step, mark)

@@ -184,7 +184,7 @@ func test_the_inboxes_are_saved_with_the_reign() -> void:
 	assert_does_not_have(state.to_dict(), "news_box")
 	_post(TownLost.of("ashford", "corwyn"))
 	var loaded := SuiteData.load_save(repo, JSON.parse_string(JSON.stringify(state.to_dict(), "", true, true)))
-	assert_eq(SaveLoad.state_hash(loaded), SaveLoad.state_hash(state))
+	assert_eq(SaveLoad._state_hash(loaded), SaveLoad._state_hash(state))
 	var came := NewsBus.collect(loaded, "letters")
 	assert_true(came[0] is TownLost)
 	assert_eq(came[0].to_dict(), NewsBus.collect(state, "letters")[0].to_dict())
@@ -233,14 +233,14 @@ func test_a_commit_brings_what_the_woken_wrote() -> void:
 	for posted: bool in [false, true]:
 		state.world.erase("somewhere")
 		var tx := StateTx.begin(state)
-		assert_eq(tx.changed_fields(), [] as Array[String])
+		assert_eq(tx._changed_fields(), [] as Array[String])
 		tx.work.family_name = "Nobody"
 		var inner := StateTx.begin(tx.work)
 		if posted:
 			NewsBus.post(repo, inner.work, TownLost.of("ashford", "corwyn"))
 		else:
 			inner.work.world["somewhere"] = "corwyn"
-		assert_true("world" in inner.changed_fields())
+		assert_true("world" in inner._changed_fields())
 		inner.commit([], [] if posted else ["world"])
 		tx.commit(["family_name"])
 		assert_eq(state.family_name, "Nobody")
@@ -257,7 +257,7 @@ func test_a_commit_brings_what_the_woken_wrote() -> void:
 	var tx := StateTx.begin(state)
 	Character.edit_of(tx.work, tx.work.people.characters.keys()[0]).opinion += 1
 	tx.work.day += 1
-	assert_eq(tx.changed_fields(), ["day"] as Array[String], "people are records: none of the fields looked into")
+	assert_eq(tx._changed_fields(), ["day"] as Array[String], "people are records: none of the fields looked into")
 	var id := String(tx.work.people.characters.keys()[0])
 	tx.commit(["day"])
 	assert_same(state.people.characters[id], tx.work.people.characters[id], "and the commit brings the one written")

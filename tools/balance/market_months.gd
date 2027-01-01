@@ -253,7 +253,7 @@ func turns(pool: String) -> Dictionary:
 static func __end_the_lean_year(state: GameState) -> void:
 	for id: String in state.country.hazards.keys():
 		if state.country.hazards[id].kind == "Dearth":
-			Hazards.end_now(state, id)
+			Hazards._end_now(state, id)
 
 
 ## The days to the next month's end, and that month noted.

@@ -154,12 +154,12 @@ func test_a_save_from_the_middle_of_the_count_goes_on() -> void:
 	var town: String = s.land.occupied_towns()[0]
 	var back := SuiteData.reloaded(s)
 	assert_eq(TownPasses.days_left(repo, back, town), term - 100)
-	assert_eq(SaveLoad.state_hash(back), SaveLoad.state_hash(s))
+	assert_eq(SaveLoad._state_hash(back), SaveLoad._state_hash(s))
 	for i in term - 100 + 1:
 		TownPasses._settle_day(repo, back)
 		__day()
 	assert_eq(back.land.realm_of_town(town), raider)
-	assert_eq(SaveLoad.state_hash(back), SaveLoad.state_hash(s), "and plays on alike")
+	assert_eq(SaveLoad._state_hash(back), SaveLoad._state_hash(s), "and plays on alike")
 
 
 func test_the_king_is_warned_while_there_is_time() -> void:

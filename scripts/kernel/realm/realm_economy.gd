@@ -16,7 +16,7 @@ extends RefCounted
 ## has almost nothing left (the bucket count is the calendar's, in the
 ## save by construction). The buckets are BALANCED BY MANOR COUNT, not
 ## `province index mod 30` (which gives a 196-manor bucket
-## against a 117 mean and an 18 ms day step): layout() walks the
+## against a 117 mean and an 18 ms day step): _layout() walks the
 ## provinces heaviest first and drops each into the lightest bucket so
 ## far. Deterministic — pack data, a fixed sort, ties to the lower index
 ## and the lower bucket; no RNG, nothing stored, so a save is unaffected.
@@ -103,7 +103,7 @@ static var compute_count := 0
 
 ## The state's cache, its manors indexed province-major: once per repository
 ## and set of annexations. `state` may be null (no annexations, nothing kept).
-static func layout(repo: DataRepository, state: GameState) -> Cache:
+static func _layout(repo: DataRepository, state: GameState) -> Cache:
 	var bucket := StateCache.of(state, &"realm_economy")
 	var c: Cache = bucket.get("cache", null)
 	var sig := 0 if state == null else state.land.manors_revision
@@ -181,7 +181,7 @@ static func _manor_count(c: Cache, province_index: int) -> int:
 
 
 ## Everything a province's lines depend on, as one string.
-static func province_key(repo: DataRepository, state: GameState, code: String) -> String:
+static func _province_key(repo: DataRepository, state: GameState, code: String) -> String:
 	var parts := PackedStringArray()
 	parts.append(str(state.tick))
 	# the tax and tariff in force HERE (laws): a
@@ -204,7 +204,7 @@ static func province_key(repo: DataRepository, state: GameState, code: String) -
 		# An idle building makes and eats nothing: its line moves.
 		if not here.idle.is_empty():
 			parts.append("i%d=%s" % [id, here.idle])
-		# A hazard there may cut its yield (Hazards.yield_permille): the
+		# A hazard there may cut its yield (Hazards._yield_permille): the
 		# tick above catches one ending, this one beginning.
 		var hazards := Hazards.at_cell(state, id)
 		if not hazards.is_empty():
@@ -212,8 +212,8 @@ static func province_key(repo: DataRepository, state: GameState, code: String) -
 	return "|".join(parts)
 
 ## `key`: the province's, from a caller that has just worked it out.
-static func recompute_province(repo: DataRepository, state: GameState, code: String, key := "") -> void:
-	var c := layout(repo, state)
+static func _recompute_province(repo: DataRepository, state: GameState, code: String, key := "") -> void:
+	var c := _layout(repo, state)
 	compute_count += 1
 	var r: Array = c.province_range[code]
 	var sum := MonthYield.new()
@@ -232,22 +232,22 @@ static func recompute_province(repo: DataRepository, state: GameState, code: Str
 			c.units[i] += n
 		sum.add(line)
 	c.sums[code] = sum
-	c.keys[code] = key if key != "" else province_key(repo, state, code)
+	c.keys[code] = key if key != "" else _province_key(repo, state, code)
 
 ## A province's month, current: recomputed when its key moved.
 static func province(repo: DataRepository, state: GameState, code: String) -> MonthYield:
-	var c := layout(repo, state)
+	var c := _layout(repo, state)
 	if not c.province_range.has(code):
 		return MonthYield.new()
-	var key := province_key(repo, state, code)
+	var key := _province_key(repo, state, code)
 	if String(c.keys.get(code, "")) != key:
-		recompute_province(repo, state, code, key)
+		_recompute_province(repo, state, code, key)
 	return c.sums[code]
 
 ## A manor's cached line, current.
 static func line_of(repo: DataRepository, state: GameState, cell: int) -> Line:
 	province(repo, state, state.land.province_of(cell))
-	var c := layout(repo, state)
+	var c := _layout(repo, state)
 	if not c.index.has(cell):
 		return Line.new()
 	return c.line(c.index[cell])
@@ -256,7 +256,7 @@ static func line_of(repo: DataRepository, state: GameState, cell: int) -> Line:
 ## off the columnar arrays, so a table of a thousand rows (the Manor
 ## Master) costs one key build, not one per row.
 static func lines_of_province(repo: DataRepository, state: GameState, code: String) -> Dictionary[int, Line]:
-	var c := layout(repo, state)
+	var c := _layout(repo, state)
 	if not c.province_range.has(code):
 		return {}
 	province(repo, state, code)
@@ -272,7 +272,7 @@ static func lines_of_province(repo: DataRepository, state: GameState, code: Stri
 ## rows must never go through `line_of` per row, which is O(the province's
 ## manors) each time. Cells that are no manor are left out.
 static func lines_table(repo: DataRepository, state: GameState, cells: Array) -> Dictionary[int, Line]:
-	var c := layout(repo, state)
+	var c := _layout(repo, state)
 	var by_province: Dictionary = {}
 	for cell: int in cells:
 		var code := state.land.province_of(cell)
@@ -290,7 +290,7 @@ static func lines_table(repo: DataRepository, state: GameState, cells: Array) ->
 	return out
 
 ## The month's tax alone: cell -> whole gold.
-static func tax_table(repo: DataRepository, state: GameState, cells: Array) -> Dictionary:
+static func _tax_table(repo: DataRepository, state: GameState, cells: Array) -> Dictionary:
 	var out: Dictionary = {}
 	var lines := lines_table(repo, state, cells)
 	for cell: int in lines:
@@ -306,7 +306,7 @@ static func realm_signature(state: GameState) -> String:
 		state.land.yields_revision, state.land.roads_revision,
 		state.world.hash(), state.land.people_revision,
 		state.land.tree_revision, StateRecord.revision_of_list(state.country.law_in_force.values()),
-		Occupation.key_of(state), HeldLand.key_of(state)]
+		Occupation.key_of(state), HeldLand._key_of(state)]
 
 ## Whether realm() (and so purses()) would answer from its cache: the realm
 ## is cut for this state and none of its provinces has gone stale since — a
@@ -320,7 +320,7 @@ static func is_warm(repo: DataRepository, state: GameState) -> bool:
 
 ## The month of the player's realm (live ownership).
 static func realm(repo: DataRepository, state: GameState) -> RealmMonth:
-	var c := layout(repo, state)
+	var c := _layout(repo, state)
 	var sig := realm_signature(state)
 	if sig == c.realm_sig and c.realm != null:
 		return c.realm
@@ -401,22 +401,22 @@ static func purses(repo: DataRepository, state: GameState) -> PurseSplit:
 ## The day's bucket: recompute the stale provinces whose index falls on
 ## today. Returns how many were recomputed.
 static func step_day(repo: DataRepository, state: GameState) -> int:
-	var c := layout(repo, state)
+	var c := _layout(repo, state)
 	var n := 0
 	var bucket := (state.day - 1) % Calendar.DAYS_PER_TICK
 	for pi: int in c.province_codes.size():
 		if c.bucket_of[pi] != bucket:
 			continue
 		var code := c.province_codes[pi]
-		var key := province_key(repo, state, code)
+		var key := _province_key(repo, state, code)
 		if String(c.keys.get(code, "")) != key:
-			recompute_province(repo, state, code, key)
+			_recompute_province(repo, state, code, key)
 			n += 1
 	return n
 
 ## Every province from scratch, no cache, by code.
-static func recompute_all(repo: DataRepository, state: GameState) -> Dictionary[String, MonthYield]:
-	var c := layout(repo, state)
+static func _recompute_all(repo: DataRepository, state: GameState) -> Dictionary[String, MonthYield]:
+	var c := _layout(repo, state)
 	var out: Dictionary[String, MonthYield] = {}
 	for code: String in c.province_codes:
 		var r: Array = c.province_range[code]
@@ -430,8 +430,8 @@ static func recompute_all(repo: DataRepository, state: GameState) -> Dictionary[
 
 ## The provinces whose cached sum differs from a fresh one. Empty is the only right answer.
 static func check_full(repo: DataRepository, state: GameState) -> Array[String]:
-	var fresh := recompute_all(repo, state)
-	var c := layout(repo, state)
+	var fresh := _recompute_all(repo, state)
+	var c := _layout(repo, state)
 	var out: Array[String] = []
 	for code: String in c.province_codes:
 		if not province(repo, state, code).same_as(fresh[code]):
@@ -439,12 +439,12 @@ static func check_full(repo: DataRepository, state: GameState) -> Array[String]:
 	return out
 
 ## The one number the military reads as the army's capacity and reach.
-static func strategic_stock(state: GameState) -> int:
+static func __strategic_stock(state: GameState) -> int:
 	return int(state.realm.strategic)
 
 
 ## A province's people: rural plus urban, the figures `RealmEconomy.court_people`
-## sums. The weight of `weighted_number` and of the one-shots' shares.
+## sums. The weight of `_weighted_number` and of the one-shots' shares.
 static func people_of(repo: DataRepository, state: GameState, code: String) -> int:
 	var land := LandMap.land(repo, state)   # the land holds both fields
 	return maxi(land.people_of(code, "rural_population"), 0) + maxi(land.people_of(code, "urban_population"), 0)
@@ -454,7 +454,7 @@ static func people_of(repo: DataRepository, state: GameState, code: String) -> i
 ## people (rural plus urban, the figures `RealmEconomy.court_people` sums).
 ## With no people anywhere, what a place with no entry reads (the default;
 ## the metric with no law state).
-static func weighted_number(repo: DataRepository, state: GameState, law: String) -> float:
+static func _weighted_number(repo: DataRepository, state: GameState, law: String) -> float:
 	var weighted := 0
 	var people := 0
 	for code: String in state.land.provinces_of(repo.resolve_realm("player_realm")):
@@ -469,7 +469,7 @@ static func weighted_number(repo: DataRepository, state: GameState, law: String)
 ## What the tax in force adds to the realm's unrest in a month, less what the villages forget in one: the
 ## rate each province pays, weighted by its people, and not the decree still on the road.
 static func tax_unrest(repo: DataRepository, state: GameState) -> float:
-	return (weighted_number(repo, state, "tax_rate") - repo.bal("unrest_tax_pivot")) * repo.bal("unrest_tax_pressure") \
+	return (_weighted_number(repo, state, "tax_rate") - repo.bal("unrest_tax_pivot")) * repo.bal("unrest_tax_pressure") \
 		- repo.bal("unrest_decay")
 
 
@@ -486,7 +486,7 @@ static func court_people(repo: DataRepository, state: GameState) -> int:
 ## The province the court sits in, whose grain law rations its table: the
 ## realm's capital's province while the realm holds it, else the crown's
 ## home province (MapManors.home_province).
-static func court_province(repo: DataRepository, state: GameState) -> String:
+static func __court_province(repo: DataRepository, state: GameState) -> String:
 	var realm := repo.resolve_realm("player_realm")
 	var capital := repo.capital_of(realm)
 	if capital != null and state.land.realm_of_town(capital.code) == realm:
@@ -498,7 +498,7 @@ static func court_province(repo: DataRepository, state: GameState) -> String:
 ## in force where the court sits is `ration` (`market` and `release` feed it
 ## in full). Whole gold (invariant 11).
 static func ration_of(repo: DataRepository, state: GameState) -> int:
-	return ration_under(repo, state, LawSystem.value(repo, state, "grain_ration", court_province(repo, state)))
+	return ration_under(repo, state, LawSystem.value(repo, state, "grain_ration", __court_province(repo, state)))
 
 
 ## The same, were `grain_law` in force there.

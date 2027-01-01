@@ -87,7 +87,7 @@ func test_a_fight_takes_exactly_two_draws_and_replays() -> void:
 	var f := _battle()
 	Character.edit_of(f.state, f.foe).attributes["boldness"] = 80  # he accepts any call
 	var token := BattleParley.offer(f.repo, f.state, int(f.battle["id"])).decision.token
-	var expect := Rng.from_dict(f.state.rng.to_dict())
+	var expect := Rng._from_dict(f.state.rng.to_dict())
 	var w := expect.randi_range(0, 999)
 	var roll := expect.randi_range(0, 999)
 	var fate := "unhorsed" if roll < 400 else "wounded" if roll < 750 else "captured" if roll < 900 else "killed"
@@ -247,9 +247,9 @@ func test_refusing_a_caller_who_left_costs_nothing() -> void:
 
 
 func test_a_fate_table_must_weigh_something() -> void:
-	assert_ne(DataLoad.duel_fates_error([]), "")
-	assert_ne(DataLoad.duel_fates_error([DuelFate.new()]), "")
-	assert_eq(DataLoad.duel_fates_error(SuiteData.loaded().duel_fates), "")
+	assert_ne(DataLoad._duel_fates_error([]), "")
+	assert_ne(DataLoad._duel_fates_error([DuelFate.new()]), "")
+	assert_eq(DataLoad._duel_fates_error(SuiteData.loaded().duel_fates), "")
 
 
 func test_captured_goes_to_the_winner_and_killed_without_quarter() -> void:
@@ -375,7 +375,7 @@ func test_the_price_shown_is_the_price_charged() -> void:
 		+ BattleParley._chosen_regard(f.repo, f.state, f.battle, weak, f.foe)
 	var keys := ["battle.reason.duel_passed_over", "battle.reason.duel_sent_to_lose", "battle.reason.duel_chosen"]
 	assert_eq(charges.map(func(e: BattleParley.Charge) -> String: return Msg.key_of(e.reason)), keys)
-	var view := BattlePresentation.decision(f.repo, f.state, pending) as DecisionView.Parley
+	var view := BattlePresentation._decision(f.repo, f.state, pending) as DecisionView.Parley
 	assert_eq(view.options[0].choice, "champion:" + weak)
 	assert_eq(view.options[0].price, charges.map(func(e: BattleParley.Charge) -> Dictionary: return e.price)
 		+ BattleParley._fall_price(f.repo, f.state, f.battle, weak), "every charge is shown, then the house's grief")

@@ -25,7 +25,7 @@ func test_a_march_kept_is_the_march_played() -> void:
 		played.engine.outside.sieges.map(func(e: SiegeNews) -> Dictionary: return e.to_dict()), "the engine tells of the last day")
 	played.day()
 	kept.day()
-	assert_eq(SaveLoad.state_hash(kept.state), SaveLoad.state_hash(played.state), "and they go on alike")
+	assert_eq(SaveLoad._state_hash(kept.state), SaveLoad._state_hash(played.state), "and they go on alike")
 	# what a test writes in place, in the state it played or in one it was given, reaches no other
 	for siege: CrownSiege in [played, kept]:
 		siege.record().days = 99

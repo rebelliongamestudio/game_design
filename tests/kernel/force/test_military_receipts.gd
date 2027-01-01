@@ -69,9 +69,9 @@ func test_a_message_reason_replays_after_a_save() -> void:
 	var moved := MilitaryRoster.transfer_units(repo, state, "test:wound", orders, why)
 	assert_true(moved.is_ok(), str(moved.error))
 	var loaded := SuiteData.reloaded(state)
-	var before := SaveLoad.state_hash(loaded)
+	var before := SaveLoad._state_hash(loaded)
 	assert_true(MilitaryRoster.mobilize(repo, loaded, "test:mobilize", _recruits("test:one"), why).is_ok())
 	assert_true(MilitaryRoster.transfer_units(repo, loaded, "test:wound", orders, why).is_ok())
-	assert_eq(SaveLoad.state_hash(loaded), before, "nothing is done again")
+	assert_eq(SaveLoad._state_hash(loaded), before, "nothing is done again")
 	assert_false(MilitaryRoster.transfer_units(repo, loaded, "test:wound", orders,
 		Msg.make("army.personnel.wound_recovery", {"regiment": "x"})).is_ok(), "another reason is another request")

@@ -11,17 +11,6 @@ static func _ensure(battle: Battle) -> void:
 			battle.side(side).formation = Battle.Formation.first(__DEFAULT, Msg.make("battle.reason.first_deployment"))
 
 
-static func __of_unit(state: GameState, code: String) -> String:
-	var battle := Battle.of(state, code)
-	if battle == null:
-		return ""
-	for side: String in Battle.SIDES:
-		if code in battle.side(side).units:
-			var drawn := __deployment(battle, side, code)
-			return drawn.current if drawn != null and drawn.holds("current") else __DEFAULT
-	return ""
-
-
 static func __deployment(battle: Battle, side: String, unit := "") -> Battle.Formation:
 	return battle.conduct.unit_formations.get(unit, battle.side(side).formation)
 

@@ -24,7 +24,7 @@ func test_the_crowns_own_have_the_common_terms() -> void:
 			continue
 		seen += 1
 		var terms := ServiceTerms.of(repo, s, code)
-		assert_eq([terms.pay_permille(), terms.has_home(), terms.brings_its_captain(), terms.takes_recruits(), terms.colours(), terms.is_for_hire()],
+		assert_eq([terms.pay_permille(), terms.has_home(), terms._brings_its_captain(), terms.takes_recruits(), terms.colours(), terms.is_for_hire()],
 			[1000, true, false, true, "", false], code)
 		assert_eq([terms.paid_by(true), terms.paid_by(false), terms.is_paid_at_home(), terms.is_called_home_unpaid(), terms.eats_its_houses_stores()],
 			["crown_home", "crown_field", true, false, false], code)
@@ -77,7 +77,7 @@ func test_a_company_serves_by_its_own() -> void:
 		var rule := repo.companies[company]
 		var unit := Unit.from_row({"regiment_code": "x", "label": "A company", "company": company})
 		var terms := ServiceTerms.of_unit(repo, unit)
-		assert_eq([terms.pay_permille(), terms.has_home(), terms.brings_its_captain(), terms.takes_recruits(), terms.is_for_hire()],
+		assert_eq([terms.pay_permille(), terms.has_home(), terms._brings_its_captain(), terms.takes_recruits(), terms.is_for_hire()],
 			[rule.pay_permille, false, true, false, true], company)
 		assert_eq(terms.named(), rule.named())
 		assert_eq(terms.first_training(repo), rule.training)
@@ -86,7 +86,7 @@ func test_a_company_serves_by_its_own() -> void:
 
 func test_one_with_no_row_asks_nothing_special() -> void:
 	var terms := ServiceTerms.of(repo, s, "nobody")
-	assert_eq([terms.pay_permille(), terms.brings_its_captain(), terms.named()], [1000, false, ""])
+	assert_eq([terms.pay_permille(), terms._brings_its_captain(), terms.named()], [1000, false, ""])
 
 
 ## A rule that looks whether a unit is a company's would have to be found again for the next kind.

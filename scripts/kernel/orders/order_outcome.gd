@@ -16,7 +16,7 @@ var target := ""
 var params := {}
 ## What the council thinks of it.
 var drift: Array[Change.OfOpinion] = []
-@export_group(UNLESS_AT_REST)
+@export_group(_UNLESS_AT_REST)
 ## Why nothing was done, a message; Msg.ok() when it was. A refused order is not kept, so no save has it.
 var error := Msg.ok()
 

@@ -40,7 +40,7 @@ static func _above(ha: float, a: int, hb: float, b: int) -> bool:
 ## lower id, so a plateau keeps one) and the low points (land cells below
 ## every neighbour and touching no water — a basin, not a shore): [high, low], each
 ## in id order. Pure on a cells dict so a test can hand-build one.
-static func extremes(cells: Dictionary) -> Array[PackedInt32Array]:
+static func _extremes(cells: Dictionary) -> Array[PackedInt32Array]:
 	var high := PackedInt32Array()
 	var low := PackedInt32Array()
 	var ids := cells.keys()
@@ -124,7 +124,7 @@ static func landmarks(repo: DataRepository) -> Array[Landmark]:
 	var kept := repo.derived_cache.bucket(&"elevation")
 	if kept.has("landmarks"):
 		return kept["landmarks"]
-	var e := extremes(repo.cells)
+	var e := _extremes(repo.cells)
 	var out: Array[Landmark] = []
 	var floor_m := int(repo.bal("landmark_min_prominence_m"))
 	for kind: String in ["high", "low"]:

@@ -33,7 +33,7 @@ func _events(type: String, n: int) -> Array[RegimentNews]:
 
 
 func _titles() -> Array:
-	return s.post.missives.map(func(m: Missive) -> String: return Words.text(NameAnswers.of(repo, s), m.title))
+	return s.post.missives.map(func(m: Missive) -> String: return Words.text(NameAnswers._of(repo, s), m.title))
 
 
 func _label(regiment: int) -> String:
@@ -65,8 +65,8 @@ func test_a_week_of_news_is_one_letter_that_grows() -> void:
 	var letter := MissiveLog.find(s, id)
 	assert_eq(letter.facts.size(), 2)
 	assert_false(letter.opened, "what was added has not been read")
-	assert_string_starts_with(Words.text(NameAnswers.of(repo, s), letter.facts[1].label),
-		Words.text(NameAnswers.of(repo, s), Calendar.date_of_day(s.absolute_day())))
+	assert_string_starts_with(Words.text(NameAnswers._of(repo, s), letter.facts[1].label),
+		Words.text(NameAnswers._of(repo, s), Calendar.date_of_day(s.absolute_day())))
 	_wait(1)
 	ArmyLetters._file(repo, s, [_event("low", 2, 0)])
 	assert_eq(s.post.missives.size(), 2, "the week is over")
@@ -90,7 +90,7 @@ func test_deserters_and_plunder_gather_apart_from_supplies() -> void:
 		"Plunder: %s and %s" % [_label(2), _province()], "Supplies: %s" % _label(0)])
 	assert_eq(s.post.missives.map(func(m: Missive) -> int: return m.facts.size()), [2, 2, 1])
 	assert_eq(s.post.missives[0].column, "credible", "the Marshal's word, not a count")
-	assert_false(MissiveBoard.orders_of(repo, s, s.post.missives[0]).any(func(o: OrderOffer) -> bool:
+	assert_false(MissiveBoard._orders_of(repo, s, s.post.missives[0]).any(func(o: OrderOffer) -> bool:
 		return o.request.action_code.begins_with("SUPPLY_")), "their towns feed them")
 
 
@@ -155,7 +155,7 @@ func test_a_hungry_regiment_in_the_field_is_offered_a_town_that_feeds_it() -> vo
 	var at := Units.position_of(repo, s, Units.row(repo, code, s))
 	ArmyLetters._file(repo, s, [_event("empty")])
 	if SupplyLines.home_town(repo, s, code) != "":
-		assert_eq(MissiveBoard.orders_of(repo, s, s.post.missives[0]), [], "its town feeds it")
+		assert_eq(MissiveBoard._orders_of(repo, s, s.post.missives[0]), [], "its town feeds it")
 	for d: Vector2 in [Vector2(40, 0), Vector2(-40, 0), Vector2(0, 40), Vector2(0, -40)]:
 		if MapEconomy.is_dry(repo, at + d):
 			ArmyRoute.set_march(repo, s, code, at + d)
@@ -164,16 +164,16 @@ func test_a_hungry_regiment_in_the_field_is_offered_a_town_that_feeds_it() -> vo
 			for k: String in ["y_m", "dest_y_m"]: Regiment.edit_of(s, code).set(k, m.y)
 			break
 	assert_eq(SupplyLines.home_town(repo, s, code), "")
-	var offered := MissiveBoard.orders_of(repo, s, s.post.missives[0])
+	var offered := MissiveBoard._orders_of(repo, s, s.post.missives[0])
 	assert_eq(offered.size(), 1)
-	assert_true(offered[0].allowed(), Words.text(NameAnswers.of(repo, s), offered[0].error))
-	assert_string_starts_with(Words.text(NameAnswers.of(repo, s), offered[0].label), "Supply %s from " % _label(0))
+	assert_true(offered[0].allowed(), Words.text(NameAnswers._of(repo, s), offered[0].error))
+	assert_string_starts_with(Words.text(NameAnswers._of(repo, s), offered[0].label), "Supply %s from " % _label(0))
 	var params := offered[0].request.params
 	ActionSystem.new(repo).execute(offered[0].request, s)
-	assert_eq(MissiveBoard.orders_of(repo, s, s.post.missives[0]), [], "the order is on its way")
+	assert_eq(MissiveBoard._orders_of(repo, s, s.post.missives[0]), [], "the order is on its way")
 	s.march.set_line(code, SupplyLines._new_record(params["town"], 1000, 0))
 	s.march.line_to_write(code).state = SupplyLines.FLOWING
-	offered = MissiveBoard.orders_of(repo, s, s.post.missives[0])
+	offered = MissiveBoard._orders_of(repo, s, s.post.missives[0])
 	assert_eq(int(offered[0].request.params["rate"]), 1200, "more from the town that feeds it")
 
 
@@ -190,8 +190,8 @@ func _in_field(i: int, days := 0) -> void:
 
 ## The lines of `m` for today: `now_` a regiment's numbers, `today_` what is wrong and what helps.
 func _now(m: Missive, key := "now_") -> Array:
-	return MissiveBoard.facts_of(repo, s, m).filter(func(f: Missive.Fact) -> bool: return f.key.begins_with(key)) \
-		.map(func(f: Missive.Fact) -> String: return Words.fact_line(NameAnswers.of(repo, s), f))
+	return MissiveBoard._facts_of(repo, s, m).filter(func(f: Missive.Fact) -> bool: return f.key.begins_with(key)) \
+		.map(func(f: Missive.Fact) -> String: return Words.fact_line(NameAnswers._of(repo, s), f))
 
 
 func _stores(days: int) -> void:
@@ -214,17 +214,17 @@ func test_each_hungry_regiment_has_a_line_and_one_order_feeds_them() -> void:
 		assert_string_contains(wrong, " can feed them for ")
 	assert_string_contains(said[0], "with food for 2 days")
 	assert_string_contains(said[1], "no food left")
-	var offers := MissiveBoard.orders_of(repo, s, s.post.missives[0])
+	var offers := MissiveBoard._orders_of(repo, s, s.post.missives[0])
 	var sent: Array = []
 	for offer in offers:
 		assert_eq(offer.request.action_code, SupplyRelief.ORDER)
-		assert_true(offer.allowed(), Words.text(NameAnswers.of(repo, s), offer.error))
+		assert_true(offer.allowed(), Words.text(NameAnswers._of(repo, s), offer.error))
 		sent.append_array(offer.request.params["regiments"])
 	sent.sort()
 	assert_eq(sent, codes.slice(0, 5), "an order for each")
 	for offer in offers:
 		assert_true(ActionSystem.new(repo).execute(offer.request, s).ok)
-	assert_eq(MissiveBoard.orders_of(repo, s, s.post.missives[0]), [])
+	assert_eq(MissiveBoard._orders_of(repo, s, s.post.missives[0]), [])
 	assert_string_contains(_now(s.post.missives[0], "today_")[0], "is still on its way")
 
 
@@ -234,10 +234,10 @@ func test_a_regiment_no_town_can_feed_is_called_back() -> void:
 	SuiteData.store_in(s, refuge, 1, 0, 0)
 	_in_field(0)
 	ArmyLetters._file(repo, s, [_event("empty")])
-	var offers := MissiveBoard.orders_of(repo, s, s.post.missives[0])
+	var offers := MissiveBoard._orders_of(repo, s, s.post.missives[0])
 	assert_eq(offers.map(func(o: OrderOffer) -> String: return o.request.action_code), ["ARMY_MARCH"])
-	assert_true(offers[0].allowed(), Words.text(NameAnswers.of(repo, s), offers[0].error))
-	assert_eq(Words.text(NameAnswers.of(repo, s), offers[0].label), "Call %s back to %s" % [_label(0), repo.burgs[refuge].label])
+	assert_true(offers[0].allowed(), Words.text(NameAnswers._of(repo, s), offers[0].error))
+	assert_eq(Words.text(NameAnswers._of(repo, s), offers[0].label), "Call %s back to %s" % [_label(0), repo.burgs[refuge].label])
 	assert_string_contains(_now(s.post.missives[0], "today_")[0], "Called back to %s" % repo.burgs[refuge].label)
 
 
@@ -250,7 +250,7 @@ func test_deserters_are_counted_with_the_cause() -> void:
 	ArmyLetters._file(repo, s, [_event("deserting")])
 	assert_string_contains(_now(s.post.missives[0])[0], "Deserted so far: 38.")
 	assert_string_starts_with(_now(s.post.missives[0], "today_")[0], "Today: More will go: their morale is down to 5, they have nothing to eat and they have had no full pay for 2 months.")
-	assert_eq(MissiveBoard.orders_of(repo, s, s.post.missives[0]).map(func(o: OrderOffer) -> String: return o.request.action_code),
+	assert_eq(MissiveBoard._orders_of(repo, s, s.post.missives[0]).map(func(o: OrderOffer) -> String: return o.request.action_code),
 		[SupplyRelief.ORDER, "LAW_SET"])
 	Regiment.edit_of(s, codes[0]).morale = 80
 	Regiment.edit_of(s, codes[0]).house_service.owed_months = 0
@@ -268,10 +268,10 @@ func test_deserters_whose_town_runs_dry_are_offered_another() -> void:
 	s.march.line_to_write(codes[0]).state = SupplyLines.FLOWING
 	ArmyLetters._file(repo, s, [_event("deserting")])
 	assert_string_contains(_now(s.post.missives[0], "today_")[0], " can feed them for ")
-	var offers := MissiveBoard.orders_of(repo, s, s.post.missives[0])
+	var offers := MissiveBoard._orders_of(repo, s, s.post.missives[0])
 	assert_eq(offers.map(func(o: OrderOffer) -> String: return o.request.action_code), [SupplyRelief.ORDER, "LAW_SET"])
 	assert_eq(offers[0].request.params["from"], dry)
-	assert_true(offers[0].allowed(), Words.text(NameAnswers.of(repo, s), offers[0].error))
+	assert_true(offers[0].allowed(), Words.text(NameAnswers._of(repo, s), offers[0].error))
 
 
 ## The decree in the letter is the order of the laws page: its price told and paid, its refusals the same.
@@ -289,8 +289,8 @@ func test_the_decree_to_hang_costs_and_is_refused_as_any_other() -> void:
 	assert_eq(poor.error, LawDecrees.refusal_of(repo, s, ArmyPlight._LAW, ArmyPlight._HARSHEST).error)
 	s.realm.treasury = price + 100
 	var decree := _decree()
-	assert_true(decree.allowed(), Words.text(NameAnswers.of(repo, s), decree.error))
-	assert_string_contains(Words.text(NameAnswers.of(repo, s), decree.hint), "%d gold in all" % price)
+	assert_true(decree.allowed(), Words.text(NameAnswers._of(repo, s), decree.error))
+	assert_string_contains(Words.text(NameAnswers._of(repo, s), decree.hint), "%d gold in all" % price)
 	assert_true(ActionSystem.new(repo).execute(decree.request, s).ok)
 	assert_eq(int(s.realm.treasury), 100, "it pays what it said")
 	assert_eq(LawSystem.decreed(repo, s, ArmyPlight._LAW), ArmyPlight._HARSHEST)
@@ -300,7 +300,7 @@ func test_the_decree_to_hang_costs_and_is_refused_as_any_other() -> void:
 
 
 func _decree() -> OrderOffer:
-	for offer in MissiveBoard.orders_of(repo, s, s.post.missives[0]):
+	for offer in MissiveBoard._orders_of(repo, s, s.post.missives[0]):
 		if offer.request.action_code == "LAW_SET":
 			return offer
 	return null
@@ -324,7 +324,7 @@ func test_a_regiment_that_is_no_more() -> void:
 	s.force.regiments.erase(codes[0])
 	for m in s.post.missives:
 		assert_eq(_now(m), ["%s: This regiment is no more." % _label(0)])
-		assert_eq(MissiveBoard.orders_of(repo, s, m), [])
+		assert_eq(MissiveBoard._orders_of(repo, s, m), [])
 
 
 func test_plunder_and_havoc_of_one_day_are_one_letter() -> void:

@@ -125,7 +125,7 @@ func test_a_workshop_sold_away_works_for_nobody() -> void:
 	assert_true(MapManors.set_owner(data, s, cell, family, "a test sale"))
 	assert_eq(WorkshopSystem.plan(data, s), [], "no workshop is the crown's any more")
 	assert_eq(WorkshopSystem.settle_month(data, s), [], "a workshop not the crown's takes and makes nothing")
-	assert_false(s.land.manor(cell).rate != Manor.IN_FULL, "and it forgets its rate")
+	assert_false(s.land.manor(cell).rate != Manor._IN_FULL, "and it forgets its rate")
 
 ## A rate survives a save — through JSON as the same whole number, never a
 ## float.
@@ -144,7 +144,7 @@ func test_a_demolished_workshop_forgets_its_rate() -> void:
 	_build(cell)
 	WorkshopSystem.set_rate(s, cell, 0)
 	assert_true(ManorBuildings.demolish(data, s, cell, ManorBuildings.WORKSHOP, "a test demolition") >= 0.0)
-	assert_false(s.land.manor(cell).rate != Manor.IN_FULL, "the demolished workshop's rate is gone")
+	assert_false(s.land.manor(cell).rate != Manor._IN_FULL, "the demolished workshop's rate is gone")
 	_build(cell)
 	assert_eq(WorkshopSystem.rate_of(s, cell), 1000, "a new workshop starts in full")
 

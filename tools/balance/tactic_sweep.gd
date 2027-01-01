@@ -39,7 +39,7 @@ func _initialize() -> void:
 
 func __retable(repo: DataRepository, dir: String) -> void:
 	repo.battle_tactics.clear()
-	if not DataLoad.tactics(repo, dir):
+	if not DataLoad._tactics(repo, dir):
 		push_error(DataCsv.last_error)
 
 

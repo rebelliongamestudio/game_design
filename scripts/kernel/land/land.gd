@@ -8,7 +8,7 @@ extends SubjectData
 ##
 ## `lay` puts the map under it, as a campaign begins or is loaded. Asked before that it is an error, never "nobody's".
 
-@export_group(SAVED_BY_HAND)
+@export_group(_SAVED_BY_HAND)
 var map: LandMap
 var realms: Array[Realm] = []
 var provinces: Array[Province] = []
@@ -761,8 +761,8 @@ func __of_the_manors() -> Dictionary[String, Dictionary]:
 		if not here.works.is_empty():
 			out["manor_works"][here.code] = here.works.map(func(work: ManorWork) -> Dictionary: return work.saved_on_its_manor())
 		if here.focus != "":
-			out["manor_focus"][here.code] = here.saved_focus()
-		if here.rate != Manor.IN_FULL:
+			out["manor_focus"][here.code] = here._saved_focus()
+		if here.rate != Manor._IN_FULL:
 			out["workshop_rate"][here.code] = here.rate
 		if not here.idle.is_empty():
 			out["idle_buildings"][here.code] = here.idle
@@ -814,7 +814,7 @@ func copy() -> SubjectData:
 
 
 ## The places this reign has written: the others are the map's.
-func held_records() -> Array:
+func _held_records() -> Array:
 	return changed.keys().map(at)
 
 

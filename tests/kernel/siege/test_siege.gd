@@ -408,8 +408,8 @@ func test_a_capture_takes_the_towns_manors_with_a_reason() -> void:
 		var moved: Array = s.country.manor_log.filter(func(m: Change.Entry) -> bool: return int(m.about) == c)
 		assert_eq(moved.size(), 1, "manor %d moved once" % c)
 		if moved.size() == 1:
-			assert_true(Words.text(NameAnswers.of(repo, s), moved[0].reason).begins_with("taken by "), Words.text(NameAnswers.of(repo, s), moved[0].reason))
-			assert_true(Words.text(NameAnswers.of(repo, s), moved[0].reason).contains("siege of " + town_label), Words.text(NameAnswers.of(repo, s), moved[0].reason))
+			assert_true(Words.text(NameAnswers._of(repo, s), moved[0].reason).begins_with("taken by "), Words.text(NameAnswers._of(repo, s), moved[0].reason))
+			assert_true(Words.text(NameAnswers._of(repo, s), moved[0].reason).contains("siege of " + town_label), Words.text(NameAnswers._of(repo, s), moved[0].reason))
 	assert_eq(s.country.manor_log.size(), cells.size(), "only the town's manors")
 	assert_false(SiegeSystem.target_held(repo, s, "town", town), "an occupied town is no target of the crown's")
 	assert_eq(String(s.force.hosts[main].mode), "HOLD", "the host holds the town")
@@ -444,7 +444,7 @@ func test_hold_host_leaving_liberates_the_manors() -> void:
 		var mlog: Array = s.country.manor_log.filter(func(m: Change.Entry) -> bool: return int(m.about) == c)
 		assert_eq(mlog.size(), 2, "taken and given back")
 		if mlog.size() == 2:
-			assert_true(Words.text(NameAnswers.of(repo, s), mlog[1].reason).begins_with("liberated"), Words.text(NameAnswers.of(repo, s), mlog[1].reason))
+			assert_true(Words.text(NameAnswers._of(repo, s), mlog[1].reason).begins_with("liberated"), Words.text(NameAnswers._of(repo, s), mlog[1].reason))
 	assert_true(SiegeSystem.target_held(repo, s, "town", town), "the town is the crown's again")
 	assert_eq(_of(ev, "siege_liberated").size(), 1, "told")
 	assert_eq(_of(Play.sieges_day(repo, s, []), "siege_liberated").size(), 0, "once")
@@ -483,10 +483,10 @@ func test_liberation_restores_a_non_default_prior_holder() -> void:
 	assert_eq(mlog.size(), 3, "bought, taken, liberated")
 	if mlog.size() == 3:
 		assert_eq(String(mlog[0].to), buyer)
-		assert_true(Words.text(NameAnswers.of(repo, s), mlog[1].reason).begins_with("taken by "), Words.text(NameAnswers.of(repo, s), mlog[1].reason))
+		assert_true(Words.text(NameAnswers._of(repo, s), mlog[1].reason).begins_with("taken by "), Words.text(NameAnswers._of(repo, s), mlog[1].reason))
 		assert_eq(String(mlog[2].from), String(mlog[1].to), "from the raider's house")
 		assert_eq(String(mlog[2].to), buyer, "to the buyer")
-		assert_true(Words.text(NameAnswers.of(repo, s), mlog[2].reason).begins_with("liberated"), Words.text(NameAnswers.of(repo, s), mlog[2].reason))
+		assert_true(Words.text(NameAnswers._of(repo, s), mlog[2].reason).begins_with("liberated"), Words.text(NameAnswers._of(repo, s), mlog[2].reason))
 
 
 ## An occupation saved to disk and loaded plays on exactly as the one that
@@ -507,7 +507,7 @@ func test_save_and_load_mid_occupation_continues_identically() -> void:
 	var path := RunDir.dir("siege").path_join("mid_occupation.json")
 	assert_true(SaveLoad.save_game(s, path), "saved")
 	var c := SuiteData.load_file(repo, path)
-	assert_eq(SaveLoad.state_hash(c), SaveLoad.state_hash(s), "the same state loaded")
+	assert_eq(SaveLoad._state_hash(c), SaveLoad._state_hash(s), "the same state loaded")
 	assert_eq(c.land.occupation_of(town).cells, s.land.occupation_of(town).cells, "the holders before, kept")
 	for st: GameState in [s, c]:
 		SiegesDay.settle_day(repo, st)  # a day held
@@ -518,7 +518,7 @@ func test_save_and_load_mid_occupation_continues_identically() -> void:
 	assert_eq(String(c.force.hosts[main].mode), "RETREAT")
 	for cell: int in before:
 		assert_eq(MapManors.owner_of(repo, c, cell), before[cell], "manor %d freed after the load" % cell)
-	assert_eq(SaveLoad.state_hash(c), SaveLoad.state_hash(s), "and the same state after")
+	assert_eq(SaveLoad._state_hash(c), SaveLoad._state_hash(s), "and the same state after")
 
 
 ## The shipped data/battle/battle_outcomes.csv (the file, not the loaded table) maps
@@ -1363,7 +1363,7 @@ func test_a_siege_on_the_day_loop_wears_down_storms_and_takes_the_town() -> void
 	var mlog: Array = s.country.manor_log.filter(func(l: Change.Entry) -> bool: return int(l.about) == cell)
 	assert_eq(mlog.size(), 1, "its manor moved once, with its reason")
 	if mlog.size() == 1:
-		assert_true(Words.text(NameAnswers.of(repo, s), mlog[0].reason).contains("siege of"), Words.text(NameAnswers.of(repo, s), mlog[0].reason))
+		assert_true(Words.text(NameAnswers._of(repo, s), mlog[0].reason).contains("siege of"), Words.text(NameAnswers._of(repo, s), mlog[0].reason))
 	assert_eq(s.country.territory_log.size(), 0, "no border moved")
 	var letters: Array = s.post.missives.filter(func(m: Missive) -> bool: return m.kind == "battle")
 	var said := false
@@ -1419,7 +1419,7 @@ func test_a_strongly_held_walled_town_outlasts_the_besiegers_supplies() -> void:
 		"the decision to withdraw is caused by exhausted supplies: " + str(run["first_homeward"]))
 	assert_true(SiegeSystem.target_held(repo, s, "town", town), "the town is still the crown's")
 	assert_true(s.country.manor_log.filter(func(e: Change.Entry) -> bool:
-		return Words.text(NameAnswers.of(repo, s), e.reason).contains("siege of " + repo.burgs[town].label)).is_empty(), "this siege took no manor")
+		return Words.text(NameAnswers._of(repo, s), e.reason).contains("siege of " + repo.burgs[town].label)).is_empty(), "this siege took no manor")
 	var hungry := 0
 	for e: SiegeNews in run["events"]:
 		if e.kind == "siege_day":
@@ -1458,8 +1458,8 @@ func test_siege_is_deterministic() -> void:
 	var d_engine := TickEngine.new(repo)
 	for n in 14 - played:
 		_day(d_engine, d)
-	assert_eq(SaveLoad.state_hash(d), SaveLoad.state_hash(a), "same save, same days, same state")
-	assert_eq(SaveLoad.state_hash(c), SaveLoad.state_hash(a), "a save mid-siege plays on the same")
+	assert_eq(SaveLoad._state_hash(d), SaveLoad._state_hash(a), "same save, same days, same state")
+	assert_eq(SaveLoad._state_hash(c), SaveLoad._state_hash(a), "a save mid-siege plays on the same")
 	var floats: Array = []
 	_floats_in(StateRecord.save_table(a.force.hosts), "hosts", floats)
 	_floats_in(StateRecord.save_table(a.enemy.minds), "minds", floats)

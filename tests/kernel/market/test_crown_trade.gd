@@ -74,7 +74,7 @@ func __quiet() -> GameState:
 	var out := SuiteData.campaign(repo, 44)
 	for id: String in out.country.hazards.keys():
 		if out.country.hazards[id].kind == "Dearth":
-			Hazards.end_now(out, id)
+			Hazards._end_now(out, id)
 	return out
 
 
@@ -139,7 +139,7 @@ func test_a_market_keeps_a_month_for_its_people() -> void:
 	assert_eq(CrownTrade.for_sale(repo, state, "civil", code), 0)
 	var why := sys.validate(ActionRequest.make("GOODS_BUY", {"pool": "civil", "gold": 1, "market": code}), state)
 	assert_eq(Msg.key_of(why), "order.refused.market_keeps")
-	assert_string_contains(Words.text(NameAnswers.of(repo, state), why), "0 carts")
+	assert_string_contains(Words.text(NameAnswers._of(repo, state), why), "0 carts")
 	__shelf(code, "civil").stock = need * 1500 / 1000
 	var spare := CrownTrade.for_sale(repo, state, "civil", code)
 	assert_between(spare, 1, need / 2 + 1, "what is over a month")
@@ -156,7 +156,7 @@ func test_an_order_pays_and_tells_the_market_it_names() -> void:
 	assert_true(out.ok, str(out.error))
 	assert_eq(int(state.realm.treasury), 100000 - 144 - 1, "143.75, and the fee")
 	assert_eq(int(state.realm.grain), 100100)
-	var names := NameAnswers.of(repo, state)
+	var names := NameAnswers._of(repo, state)
 	var told := Words.text(names, out.effects[0].reason)
 	assert_string_contains(told, repo.province_label(code))
 	assert_string_contains(told, "29 gold a cart")
@@ -356,13 +356,13 @@ func test_the_ledger_buys_at_the_province_of_a_market_town() -> void:
 	var node := "market:" + market
 	var town := repo.market_towns[market]
 	var province := state.land.province_of_town(town)
-	var rows := Ledger.actions_for(repo, node, state)
+	var rows := Ledger._actions_for(repo, node, state)
 	assert_eq(rows.size(), 2)
 	for row: LedgerOrder in rows:
 		assert_eq(row.params_on(node)["market"], province)
-		var names := NameAnswers.of(repo, state)
-		assert_string_contains(Words.text(names, Ledger.line_of(repo, state, row, node)), "cart")
-		var hint := Words.text(names, Ledger.hint_of(repo, state, row, node))
+		var names := NameAnswers._of(repo, state)
+		assert_string_contains(Words.text(names, Ledger._line_of(repo, state, row, node)), "cart")
+		var hint := Words.text(names, Ledger._hint_of(repo, state, row, node))
 		assert_string_contains(hint, repo.province_label(province))
 		assert_string_contains(hint, "gold a cart")
 
@@ -381,7 +381,7 @@ func test_a_sale_line_names_what_a_cart_really_fetched() -> void:
 	assert_eq(told.size(), 1)
 	assert_eq(int(told[0].delta), paid)
 	assert_eq(int(told[0].reason["params"]["price"]), average)
-	assert_string_contains(Words.text(NameAnswers.of(repo, state), told[0].reason), "at %d gold a cart" % average)
+	assert_string_contains(Words.text(NameAnswers._of(repo, state), told[0].reason), "at %d gold a cart" % average)
 
 
 func test_the_model_is_told_the_markets_it_may_name() -> void:
@@ -429,7 +429,7 @@ func test_a_province_cut_off_does_not_trade_with_the_crown() -> void:
 		for order: String in ["GOODS_BUY", "GOODS_SELL"]:
 			var why := sys.validate(ActionRequest.make(order, {"pool": "civil", "gold": 20, "market": code}), state)
 			assert_eq(Msg.key_of(why), "order.refused.market_cut_off", order)
-			assert_string_contains(Words.text(NameAnswers.of(repo, state), why), repo.province_label(code))
+			assert_string_contains(Words.text(NameAnswers._of(repo, state), why), repo.province_label(code))
 			assert_eq(__refusal(order, {"pool": "civil", "gold": 20}), "", order + ": the realm's markets as a whole")
 		assert_eq(CrownTrade.for_sale(repo, state, "civil", ME), for_all)
 
@@ -457,8 +457,8 @@ func test_the_ledgers_quote_is_what_the_treasury_then_pays() -> void:
 	for pool: String in GoodWorth.POOLS:
 		__shelf(province, pool).price = 1730
 		__shelf(province, pool).stock += 4000
-	for row: LedgerOrder in Ledger.actions_for(repo, node, state):
-		var total := int(Ledger.hint_of(repo, state, row, node)["params"]["total"])
+	for row: LedgerOrder in Ledger._actions_for(repo, node, state):
+		var total := int(Ledger._hint_of(repo, state, row, node)["params"]["total"])
 		var before := int(state.realm.treasury)
 		assert_true(sys.execute(ActionRequest.make(row.action_code, row.params_on(node)), state).ok)
 		assert_eq(before - int(state.realm.treasury), total, str(row.params_on(node)))

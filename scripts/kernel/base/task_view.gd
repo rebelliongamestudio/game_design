@@ -1,7 +1,7 @@
 class_name TaskView
 extends RefCounted
 ## One crown unit's task choices and what has come of those given, on its battlefield
-## (BattlePresentation.task_view). Foes are named only; their strength stays with intel.
+## (BattlePresentation._task_view). Foes are named only; their strength stays with intel.
 
 var battle_id := -1
 var place: Variant = ""
@@ -40,7 +40,7 @@ class Task:
 	var formation: Variant = ""
 
 
-## The exact order and its validation (BattlePresentation.task_quote).
+## The exact order and its validation (BattlePresentation._task_quote).
 class Quote:
 	extends OrderQuote
 	## Null off a battlefield.

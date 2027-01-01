@@ -59,7 +59,7 @@ func test_the_months_end_settles_the_three_pools() -> void:
 	var wages: Array = s.realm.world_log.filter(func(line: Change.Entry) -> bool: return line.source == "military_wages:0")
 	assert_eq(wages.size(), 1, "one whole-realm military wage debit")
 	assert_eq(int(wages[0].delta), -military_wages)
-	assert_ne(Words.text(NameAnswers.of(data, s), wages[0].reason), "", "the wage debit explains its cause")
+	assert_ne(Words.text(NameAnswers._of(data, s), wages[0].reason), "", "the wage debit explains its cause")
 	assert_eq(int(s.realm.strategic), before["strategic"] + p.crown.strategic)
 	assert_eq(int(s.realm.grain), before["grain"] + p.crown.civil - ration)
 	# The lord: his own provinces in full, and his buildings.
@@ -325,7 +325,7 @@ func test_the_month_reports_its_hazard_news() -> void:
 	var cell := MapEconomy.cell_at(data, Units.position_of(data, state, Units.row(data, code)))
 	Hazards.add(state, "p", "Disease", "Test Plague", [cell], state.tick, -1, "test")
 	engine.advance(state)
-	assert_true(Array(Words.each(NameAnswers.of(data, state), engine.outside.hazards)).any(func(n: String) -> bool: return n.contains("Test Plague")))
+	assert_true(Array(Words.each(NameAnswers._of(data, state), engine.outside.hazards)).any(func(n: String) -> bool: return n.contains("Test Plague")))
 
 
 ## A month line's reason as a name to look for: a sentence, or a message's key
@@ -338,7 +338,7 @@ func _reason(x: Variant) -> String:
 func test_the_first_day_tells_nothing_of_the_month_before() -> void:
 	var s := SuiteData.campaign(data, 42)
 	engine.advance(s)
-	assert_eq(NewsBus.waiting(s, OutsideListener._NAME), [] as Array[News])
+	assert_eq(NewsBus._waiting(s, OutsideListener._NAME), [] as Array[News])
 
 
 ## The buildings finished in the next day, [cell, building] each.

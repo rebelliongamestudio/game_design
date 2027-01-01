@@ -58,4 +58,4 @@ func test_every_equipment_row_names_a_real_arm() -> void:
 func test_the_folio_sections_are_the_six_of_the_spec_in_order() -> void:
 	var keys: Array = LookTables.all().war_folio_sections.map(func(r: FolioSection) -> String: return r.key)
 	assert_eq(keys, ["composition", "arms", "morale", "supply", "ground", "march"])
-	assert_eq(keys, WarFolio.SECTIONS, "and the kernel tells of each")
+	assert_eq(keys, WarFolio._SECTIONS, "and the kernel tells of each")

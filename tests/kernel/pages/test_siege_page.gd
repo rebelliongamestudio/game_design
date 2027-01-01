@@ -16,11 +16,11 @@ func before_each() -> void:
 
 
 func _page(code: String) -> SiegePage:
-	return SiegePage.of(siege.repo, siege.state, code)
+	return SiegePage._of(siege.repo, siege.state, code)
 
 
 func _buys(tactic: String, men: int) -> Dictionary:
-	return SiegePage.buys(siege.repo, siege.state, siege.town, tactic, men)
+	return SiegePage._buys(siege.repo, siege.state, siege.town, tactic, men)
 
 
 ## Who serves the guns, of what `men` at them buy.
@@ -39,7 +39,7 @@ func test_a_unit_before_the_town_has_the_page_and_no_other() -> void:
 
 
 func test_the_folio_says_that_the_unit_besieges_the_town() -> void:
-	var told: Array = WarFolio.brief(siege.repo, siege.state, siege.near).rows.map(func(row: WarFolio.Row) -> Array: return row.said())
+	var told: Array = WarFolio._brief(siege.repo, siege.state, siege.near).rows.map(func(row: WarFolio.Row) -> Array: return row.said())
 	assert_true(told.any(func(row: Array) -> bool: return Msg.make("army.folio.besieging", {"town": siege.town}) in row), str(told))
 
 
@@ -214,35 +214,35 @@ func test_the_guns_that_march_off_are_told() -> void:
 
 
 func _buys_at(code: String) -> String:
-	return Msg.key_of(SiegePage.buys(siege.repo, siege.state, _page(code).town, "bombard", 100))
+	return Msg.key_of(SiegePage._buys(siege.repo, siege.state, _page(code).town, "bombard", 100))
 
 
 func test_the_quotes_are_the_orders_with_their_price() -> void:
-	var plan := SiegePage.plan_quote(siege.repo, siege.state, siege.town, {"ladders": 100})
+	var plan := SiegePage._plan_quote(siege.repo, siege.state, siege.town, {"ladders": 100})
 	assert_eq(plan.reason, Msg.ok())
 	assert_eq([plan.filing_gold, plan.courier_gold, plan.local], [int(OrderCost.gold_of(siege.repo, "SIEGE_PLAN")),
 		CourierKind.fee_of(siege.repo, CourierKind.ORDINARY), false])
 	assert_eq(siege.give(plan.requests[0]), Msg.ok())
 	assert_eq(_page(siege.near).works[3].men, 100)
-	assert_eq(SiegePage.storm_quote(siege.repo, siege.state, siege.town).reason,
+	assert_eq(SiegePage._storm_quote(siege.repo, siege.state, siege.town).reason,
 		Msg.make("order.refused.siege_no_way_in", {"town": siege.town}))
 
 
 func test_an_order_on_the_road_is_told() -> void:
 	siege.rides = true
-	siege.give(SiegePage.plan_quote(siege.repo, siege.state, siege.town, {"ladders": 100}).requests[0])
+	siege.give(SiegePage._plan_quote(siege.repo, siege.state, siege.town, {"ladders": 100}).requests[0])
 	assert_eq(_page(siege.near).riding, [Msg.make("siege.page.riding_plan")] as Array[Dictionary])
 
 
 func test_lifting_the_siege_calls_every_task_off() -> void:
-	var quote := SiegePage.lift_quote(siege.repo, siege.state, siege.town)
+	var quote := SiegePage._lift_quote(siege.repo, siege.state, siege.town)
 	assert_eq(quote.requests.size(), 2, "one order besieged with each regiment")
 	assert_eq(quote.reason, Msg.ok())
 	for request in quote.requests:
 		assert_eq(siege.give(request), Msg.ok())
 	siege.day()
 	assert_null(siege.record())
-	assert_eq(SiegePage.lift_quote(siege.repo, siege.state, siege.town).reason, Msg.make("order.refused.siege_none", {"town": siege.town}))
+	assert_eq(SiegePage._lift_quote(siege.repo, siege.state, siege.town).reason, Msg.make("order.refused.siege_none", {"town": siege.town}))
 
 
 ## `kernel.sieges` hands out the same page and the same quotes.
@@ -255,7 +255,7 @@ func test_the_kernel_answers_with_the_page_and_its_quotes() -> void:
 		return [quote.requests.map(func(r: ActionRequest) -> Array: return [r.action_code, r.params]), quote.reason, quote.filing_gold, quote.courier_gold, quote.local]
 	var alloc := {"blockade": 300}
 	var offer := {"garrison": "free", "spared": true, "respite": 0, "gold": 10}
-	assert_eq(row.call(sieges.plan_quote(siege.town, alloc)), row.call(SiegePage.plan_quote(siege.repo, siege.state, siege.town, alloc)))
-	assert_eq(row.call(sieges.storm_quote(siege.town)), row.call(SiegePage.storm_quote(siege.repo, siege.state, siege.town)))
-	assert_eq(row.call(sieges.terms_quote(siege.town, offer)), row.call(SiegePage.terms_quote(siege.repo, siege.state, siege.town, offer)))
-	assert_eq(row.call(sieges.lift_quote(siege.town)), row.call(SiegePage.lift_quote(siege.repo, siege.state, siege.town)))
+	assert_eq(row.call(sieges.plan_quote(siege.town, alloc)), row.call(SiegePage._plan_quote(siege.repo, siege.state, siege.town, alloc)))
+	assert_eq(row.call(sieges.storm_quote(siege.town)), row.call(SiegePage._storm_quote(siege.repo, siege.state, siege.town)))
+	assert_eq(row.call(sieges.terms_quote(siege.town, offer)), row.call(SiegePage._terms_quote(siege.repo, siege.state, siege.town, offer)))
+	assert_eq(row.call(sieges.lift_quote(siege.town)), row.call(SiegePage._lift_quote(siege.repo, siege.state, siege.town)))

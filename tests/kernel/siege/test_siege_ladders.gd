@@ -162,7 +162,7 @@ func test_a_storm_thrown_back_loses_the_ladders() -> void:
 
 
 func _ring() -> BattleMapView.Ring:
-	return BattlePresentation.map_snapshot(repo, s, repo.resolve_realm("player_realm")).sieges[0]
+	return BattlePresentation._map_snapshot(repo, s, repo.resolve_realm("player_realm")).sieges[0]
 
 
 func test_the_map_is_told_of_the_ladders_the_breach_and_the_storm() -> void:

@@ -1,12 +1,12 @@
 class_name DataLoad
 extends RefCounted
 ## The register of DataRepository's tables: every table that the kernel's rules read has one line here, which says what
-## its lines become and where in the repository they go. `load_into` reads them in this order. A new table needs its row
+## its lines become and where in the repository they go. `_load_into` reads them in this order. A new table needs its row
 ## in data/tables.csv, the class of its rows, its field in DataRepository and its line here.
 
 
 ## One table of data/tables.csv, and what is done with each of its lines.
-class Table:
+class __Table:
 	extends RefCounted
 	var name := ""
 	var take: Callable  ## (line: CsvLine)
@@ -17,7 +17,7 @@ class Table:
 
 
 ## Reads every table. False, with DataCsv.last_error, when one cannot be read or says what cannot be.
-static func load_into(repo: DataRepository, dir: String) -> bool:
+static func _load_into(repo: DataRepository, dir: String) -> bool:
 	for table in __court(repo) + __story(repo) + __realm(repo) + __goods_and_ground(repo) + __ledger(repo) \
 			+ __intelligence(repo) + __battle(repo) + __tactics(repo) + __army(repo):
 		if not DataCsv.read_lines(DataCsv.table_path(dir, table.name), table.take):
@@ -33,13 +33,13 @@ static func load_into(repo: DataRepository, dir: String) -> bool:
 
 ## The tactics of a field battle and what each is worth against each other, from the two tables of the
 ## folder `dir`.
-static func tactics(repo: DataRepository, dir: String) -> bool:
-	return __tactics(repo).all(func(table: Table) -> bool:
+static func _tactics(repo: DataRepository, dir: String) -> bool:
+	return __tactics(repo).all(func(table: __Table) -> bool:
 		return DataCsv.read_lines(dir.path_join(table.name + ".csv"), table.take))
 
 
 ## Why the loser's fate cannot be drawn from `fates`, "" when it can.
-static func duel_fates_error(fates: Array[DuelFate]) -> String:
+static func _duel_fates_error(fates: Array[DuelFate]) -> String:
 	var total := 0
 	for some in fates:
 		total += some.weight
@@ -50,7 +50,7 @@ static func duel_fates_error(fates: Array[DuelFate]) -> String:
 
 ## The orders, what each always costs and what the council thinks of it; the council's seats, the traits, the people the
 ## story has, and who of them may command.
-static func __court(repo: DataRepository) -> Array[Table]:
+static func __court(repo: DataRepository) -> Array[__Table]:
 	return [
 		__keyed("policy_actions_court_additions", "action_code", __court_order, repo.actions),
 		__keyed("policy_actions_domain", "action_code", ActionRule.of, repo.actions),
@@ -71,7 +71,7 @@ static func __court(repo: DataRepository) -> Array[Table]:
 	]
 
 
-static func __story(repo: DataRepository) -> Array[Table]:
+static func __story(repo: DataRepository) -> Array[__Table]:
 	return [
 		__keyed("world_rules", "rule_code", WorldRule.of, repo.world_rules),
 		__keyed("regions", "region_code", Region.of, repo.regions),
@@ -82,7 +82,7 @@ static func __story(repo: DataRepository) -> Array[Table]:
 		__listed("chapter_events", StoryEvent.of, repo.chapter_events),
 		__listed("event_choices", EventChoice.of, repo.event_choices),
 		__listed("chapter_event_choices", EventChoice.of, repo.chapter_event_choices),
-		Table.new("chapter_branches", func(line: CsvLine) -> void:
+		__Table.new("chapter_branches", func(line: CsvLine) -> void:
 			var rule := BranchRule.of(line)
 			(repo.chapter_branches.get_or_add(rule.branch_id, [] as Array[BranchRule]) as Array[BranchRule]).append(rule)),
 		__listed("chapter_arcs", ArcEnding.of, repo.chapter_arcs),
@@ -91,7 +91,7 @@ static func __story(repo: DataRepository) -> Array[Table]:
 		__listed("arc_moves", ArcAnswers.of, repo.arc_moves),
 		__listed("arc_texts", ArcText.of, repo.arc_texts),
 		__listed("chapter_cards", TitleCard.of, repo.chapter_cards),
-		Table.new("story_people", func(line: CsvLine) -> void:
+		__Table.new("story_people", func(line: CsvLine) -> void:
 			var need := StoryNeed.of(line)
 			(repo.story_needs.get_or_add(need.person, [] as Array[StoryNeed]) as Array[StoryNeed]).append(need)),
 		__listed("crown_proofs", CrownProof.of, repo.crown_proofs),
@@ -100,7 +100,7 @@ static func __story(repo: DataRepository) -> Array[Table]:
 
 
 ## The laws, the factions, the houses' answers, the realm's development and what it may learn.
-static func __realm(repo: DataRepository) -> Array[Table]:
+static func __realm(repo: DataRepository) -> Array[__Table]:
 	return [
 		__keyed("faction_escalation", "stage_code", FactionStage.of, repo.faction_stages),
 		__keyed("factions", "faction_id", FactionRule.of, repo.factions),
@@ -120,23 +120,23 @@ static func __realm(repo: DataRepository) -> Array[Table]:
 		__listed("development_axes", DevelopmentTier.of, repo.development_axes),
 		__listed("development_tier_effects", TierEffect.of, repo.development_tier_effects),
 		__keyed("learning", "code", LearningRule.of, repo.learnings),
-		Table.new("learning_effects", func(line: CsvLine) -> void:
+		__Table.new("learning_effects", func(line: CsvLine) -> void:
 			repo.learning_effects.append(LearningEffect.of(line))
 			if not repo.learnings.has(line.text("code")):
 				line.wrong("code", "learning.csv has no such thing")),
-		Table.new("honour_bound_options", func(line: CsvLine) -> void:
+		__Table.new("honour_bound_options", func(line: CsvLine) -> void:
 			(repo.honour_bound_options.get_or_add(line.text("law_code"), []) as Array).append(line.text("value"))),
 	]
 
 
 ## army_speed.csv has every arm and is read before the other tables of the arms: its order is the arms' order, in the
 ## lists and in a regiment's split.
-static func __goods_and_ground(repo: DataRepository) -> Array[Table]:
+static func __goods_and_ground(repo: DataRepository) -> Array[__Table]:
 	return [
 		__keyed("goods_economy", "good_code", GoodWorth.of, repo.goods_economy),
 		__keyed("goods_economy_defaults", "tag", GoodWorth.of, repo.goods_economy_defaults),
 		__keyed("manor_buildings", "building_code", BuildingRule.of, repo.manor_buildings),
-		Table.new("building_inputs", func(line: CsvLine) -> void:
+		__Table.new("building_inputs", func(line: CsvLine) -> void:
 			var eater: BuildingRule = repo.manor_buildings.get(line.text("building_code"))
 			if eater == null:
 				line.wrong("building_code", "no manor raises a \"%s\"" % line.text("building_code"))
@@ -145,11 +145,11 @@ static func __goods_and_ground(repo: DataRepository) -> Array[Table]:
 		__keyed("manor_focus", "focus_code", FocusRule.of, repo.manor_focus),
 		__listed("manor_estates", ManorEstate.of, repo.manor_estates),
 		__listed("workshop_rates", WorkshopRate.of, repo.workshop_rates),
-		Table.new("landmark_names", func(line: CsvLine) -> void:
+		__Table.new("landmark_names", func(line: CsvLine) -> void:
 			(repo.landmark_names.get_or_add(line.text("kind"), []) as Array).append(line.text("pattern"))),
-		Table.new("army_terrain_biomes", func(line: CsvLine) -> void:
+		__Table.new("army_terrain_biomes", func(line: CsvLine) -> void:
 			repo.army_terrain_biomes[line.whole("biome_id")] = line.text("terrain")),
-		Table.new("army_town_reach", func(line: CsvLine) -> void:
+		__Table.new("army_town_reach", func(line: CsvLine) -> void:
 			repo.army_town_reach[line.text("group")] = line.number("reach_km")),
 		__whole("army_ground_speed", "key", "permille", repo.army_ground_speed),
 		__arm("army_speed", repo, func(rule: ArmRule, line: CsvLine) -> void:
@@ -167,7 +167,7 @@ static func __goods_and_ground(repo: DataRepository) -> Array[Table]:
 	]
 
 
-static func __ledger(repo: DataRepository) -> Array[Table]:
+static func __ledger(repo: DataRepository) -> Array[__Table]:
 	return [
 		__listed("ledger_clusters", LedgerCluster.of, repo.ledger_clusters),
 		__listed("ledger_static_nodes", LedgerStaticNode.of, repo.ledger_static_nodes),
@@ -182,14 +182,14 @@ static func __ledger(repo: DataRepository) -> Array[Table]:
 
 ## What rides, marches and is known goes by: the roads, the weather, the hazards, the couriers, what can be learned, the
 ## sieges, the enemy's doctrines and the terms between two sides.
-static func __intelligence(repo: DataRepository) -> Array[Table]:
+static func __intelligence(repo: DataRepository) -> Array[__Table]:
 	return [
 		__whole("road_speed", "key", "permille", repo.road_speed),
 		__whole("spy_difficulty", "key", "permille", repo.spy_difficulty),
-		Table.new("army_hostile_stances", func(line: CsvLine) -> void:
+		__Table.new("army_hostile_stances", func(line: CsvLine) -> void:
 			repo.army_hostile_stances.append(line.text("stance"))),
 		__keyed("weather", "kind", WeatherKind.of, repo.weather_kinds),
-		Table.new("weather_odds", repo.add_weather_odds),
+		__Table.new("weather_odds", repo._add_weather_odds),
 		__keyed("hazard_kinds", "kind", HazardKind.of, repo.hazard_kinds),
 		__keyed("war_mark_hazards", "type", MarkHazard.of, repo.war_mark_hazards),
 		__keyed("courier_kinds", "kind", CourierKind.of, repo.courier_kinds),
@@ -206,10 +206,10 @@ static func __intelligence(repo: DataRepository) -> Array[Table]:
 	]
 
 
-static func __battle(repo: DataRepository) -> Array[Table]:
+static func __battle(repo: DataRepository) -> Array[__Table]:
 	return [
 		# an arm's matchups stand in the file's order
-		Table.new("army_matchups", func(line: CsvLine) -> void:
+		__Table.new("army_matchups", func(line: CsvLine) -> void:
 			var met := FightFactor.of_arm(repo, line.text("arm"))
 			var factor := FightFactor.of(line, "defense_permille")
 			factor.braced = line.flag("braced")
@@ -225,10 +225,10 @@ static func __battle(repo: DataRepository) -> Array[Table]:
 	]
 
 
-static func __tactics(repo: DataRepository) -> Array[Table]:
+static func __tactics(repo: DataRepository) -> Array[__Table]:
 	return [
 		__keyed("tactics", "tactic", TacticRule.of, repo.battle_tactics),
-		Table.new("tactic_matchups", func(line: CsvLine) -> void:
+		__Table.new("tactic_matchups", func(line: CsvLine) -> void:
 			var tactic: TacticRule = repo.battle_tactics.get(line.text("tactic"))
 			if tactic == null or not repo.battle_tactics.has(line.text("vs_tactic")):
 				line.wrong("tactic", "tactics.csv has no such pair")
@@ -239,21 +239,21 @@ static func __tactics(repo: DataRepository) -> Array[Table]:
 
 ## What a regiment stands on, eats, carries and shows, and the places, the works and the strokes of a plan that the WAR
 ## ROOM knows.
-static func __army(repo: DataRepository) -> Array[Table]:
+static func __army(repo: DataRepository) -> Array[__Table]:
 	return [
-		Table.new("army_terrain", func(line: CsvLine) -> void:
+		__Table.new("army_terrain", func(line: CsvLine) -> void:
 			repo.army_terrain["%s|%s" % [line.text("terrain"), line.text("arm")]] = FightFactor.of(line)),
-		Table.new("army_town_defence", func(line: CsvLine) -> void:
+		__Table.new("army_town_defence", func(line: CsvLine) -> void:
 			repo.army_town_defence["%s|%s" % [line.text("works"), line.text("arm")]] = FightFactor.of(line)),
 		__listed("army_height_supply", HeightTier.of, repo.army_height_supply),
 		__listed("army_morale_bands", MoraleBand.of, repo.army_morale_bands),
 		__listed("army_training_grades", TrainingGrade.of, repo.army_training_grades),
 		__listed("army_carry_loads", CarryLoad.of, repo.army_carry_loads),
 		__listed("army_formations", PieceFormation.of, repo.army_formations),
-		Table.new("army_group_names", func(line: CsvLine) -> void:
+		__Table.new("army_group_names", func(line: CsvLine) -> void:
 			repo.army_group_names.append(line.text("name"))),
 		__listed("army_orders", MenuOrder.of, repo.army_orders),
-		Table.new("army_camp_blocked", func(line: CsvLine) -> void:
+		__Table.new("army_camp_blocked", func(line: CsvLine) -> void:
 			repo.army_camp_blocked[line.text("terrain")] = true),
 		__keyed("war_marks", "type", MarkKind.of, repo.war_marks),
 		__keyed("war_plan_kinds", "kind", StrokeKind.of, repo.war_plan_kinds),
@@ -264,23 +264,23 @@ static func __army(repo: DataRepository) -> Array[Table]:
 # --- What a line of the register says ----------------------------------------------
 
 ## A row's object goes into `into` under what its line says in the column `key`.
-static func __keyed(table: String, key: String, of: Callable, into: Dictionary) -> Table:
-	return Table.new(table, func(line: CsvLine) -> void: into[line.text(key)] = of.call(line))
+static func __keyed(table: String, key: String, of: Callable, into: Dictionary) -> __Table:
+	return __Table.new(table, func(line: CsvLine) -> void: into[line.text(key)] = of.call(line))
 
 
 ## The rows' objects stand in `into` in the file's order.
-static func __listed(table: String, of: Callable, into: Array) -> Table:
-	return Table.new(table, func(line: CsvLine) -> void: into.append(of.call(line)))
+static func __listed(table: String, of: Callable, into: Array) -> __Table:
+	return __Table.new(table, func(line: CsvLine) -> void: into.append(of.call(line)))
 
 
 ## The whole number of a line's `column` goes into `into` under its `key`.
-static func __whole(table: String, key: String, column: String, into: Dictionary) -> Table:
-	return Table.new(table, func(line: CsvLine) -> void: into[line.text(key)] = line.whole(column))
+static func __whole(table: String, key: String, column: String, into: Dictionary) -> __Table:
+	return __Table.new(table, func(line: CsvLine) -> void: into[line.text(key)] = line.whole(column))
 
 
 ## A table that says something of the arms, one a line: `read` puts it on the arm's rule.
-static func __arm(table: String, repo: DataRepository, read: Callable) -> Table:
-	return Table.new(table, func(line: CsvLine) -> void:
+static func __arm(table: String, repo: DataRepository, read: Callable) -> __Table:
+	return __Table.new(table, func(line: CsvLine) -> void:
 		read.call(repo.arm_rules.get_or_add(line.text("arm"), ArmRule.new()), line))
 
 
@@ -312,4 +312,4 @@ static func __set_in_order(repo: DataRepository) -> void:
 static func __missing(repo: DataRepository, dir: String) -> String:
 	if repo.traits.is_empty() or repo.seats.is_empty():
 		return "no traits or no seats of the council in " + dir
-	return duel_fates_error(repo.duel_fates)
+	return _duel_fates_error(repo.duel_fates)

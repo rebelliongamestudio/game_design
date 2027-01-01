@@ -5,7 +5,7 @@ extends LawVersion
 
 
 var day := 0  ## the day it was decreed
-@export_group(UNLESS_AT_REST)
+@export_group(_UNLESS_AT_REST)
 ## Every place a courier of it set out for, by scope key, sorted (LawsHeld.PROVINCE_PREFIX …), so
 ## a place it is missing in is told apart: its courier was lost, or none was sent. An event's
 ## decree rides with nobody.

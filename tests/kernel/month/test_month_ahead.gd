@@ -146,9 +146,9 @@ func test_the_kernel_answers_for_its_month() -> void:
 	k.step()
 	assert_true(k.month.has_lived_one())
 	assert_true(k.month.is_short())
-	var before := SaveLoad.state_hash(k.state)
+	var before := SaveLoad._state_hash(k.state)
 	var ahead := k.month.ahead()
 	while not ahead.step():
 		pass
 	assert_eq(ahead.brings, MonthAhead._of(repo, k.state).brings)
-	assert_eq(SaveLoad.state_hash(k.state), before)
+	assert_eq(SaveLoad._state_hash(k.state), before)

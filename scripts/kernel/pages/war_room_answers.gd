@@ -5,11 +5,11 @@ extends KernelAnswers
 ## of foreign men. The rules are WarRoom's.
 ##
 ## Only the crown's own units are pieces here. By a foreign unit's code there is nothing to learn: it stands
-## NOWHERE, under no pennant and with no tag. What is known of foreign men is `hints`, from the letters
+## _NOWHERE, under no pennant and with no tag. What is known of foreign men is `hints`, from the letters
 ## that came in.
 
 ## Where a unit stands that is no piece of the table's: off every sheet.
-const NOWHERE := Vector2(-1, -1)
+const _NOWHERE := Vector2(-1, -1)
 
 ## A courier or a spy of the crown's on his way.
 class Ride:
@@ -26,44 +26,44 @@ class KnownHazard:
 ## Every piece, by code. `drawn` (code -> pack px) is where the 3D map draws them; one it does not name stands
 ## where the kernel has it.
 func pieces(drawn := {}) -> Array[WarRoom.Piece]:
-	return WarRoom.pieces(_repo, _state(), drawn)
+	return WarRoom._pieces(_repo, _state(), drawn)
 
 
 ## The pieces on `sheet` and those off it: a sheet's index, or what several laid together make
 ## (WarSheets.union).
 func split_by(sheet: Variant, drawn := {}) -> WarRoom.Split:
-	return WarRoom.partition(_repo, _state(), sheet, drawn)
+	return WarRoom._partition(_repo, _state(), sheet, drawn)
 
 
 ## The pieces on `sheet` alone.
 func pieces_on(sheet: Variant, drawn := {}) -> Array[WarRoom.Piece]:
-	return WarRoom.on_sheet(_repo, _state(), sheet, drawn)
+	return WarRoom._on_sheet(_repo, _state(), sheet, drawn)
 
 
 ## Where the crown's unit stands, `drawn` first.
 func place_of(code: String, drawn := {}) -> Vector2:
 	var unit := __ours(code)
-	return WarRoom.believed_position(_repo, _state(), unit, drawn) if unit != null else NOWHERE
+	return WarRoom._believed_position(_repo, _state(), unit, drawn) if unit != null else _NOWHERE
 
 
 ## The pennant of the unit's march, null for none.
 func pennant_of(code: String) -> WarRoom.Pennant:
-	return WarRoom.pennant_of(_repo, _state(), code) if __ours(code) != null else null
+	return WarRoom._pennant_of(_repo, _state(), code) if __ours(code) != null else null
 
 
 ## The slip beside the unit's piece: its men and its stores, a text or a message.
 func tag_of(code: String) -> Variant:
-	return WarRoom.tag_text(_repo, _state(), code) if __ours(code) != null else ""
+	return WarRoom._tag_text(_repo, _state(), code) if __ours(code) != null else ""
 
 
 ## How many figures stand for the unit on its base: fewer as it loses men.
 func figures_of(code: String) -> int:
-	return WarFolio.figures(_repo, _state(), code) if __ours(code) != null else 0
+	return WarFolio._figures(_repo, _state(), code) if __ours(code) != null else 0
 
 
 ## Every place a report told of foreign men, the newest report of each.
 func hints() -> Array[WarRoom.Hint]:
-	return WarRoom.intel_hints(_repo, _state())
+	return WarRoom._intel_hints(_repo, _state())
 
 
 ## The hint `id`, null once no report stands for it.
@@ -78,49 +78,49 @@ func hint_of(id: String) -> WarRoom.Hint:
 
 # --- Slips and pages, in lines ------------------------------------------------------
 
-## What the ground at `at` (pack px) is, as the lines of a slip (WarGround.lines); with one of the crown's
+## What the ground at `at` (pack px) is, as the lines of a slip (WarGround._lines); with one of the crown's
 ## units, what it is to that unit.
 func ground_lines(at: Vector2, code := "") -> Array[SlipLine]:
-	return WarGround.lines(_repo, WarGround.reading(_repo, _state(), at, __mine(code)))
+	return WarGround._lines(_repo, WarGround._reading(_repo, _state(), at, __mine(code)))
 
 
 ## The same for a piece the king supposes there: `heads` men of `arm` on `side`, against his own unit `code`.
 func supposed_lines(arm: String, heads: int, side: String, at: Vector2, code := "") -> Array[SlipLine]:
-	return WarGround.plan_lines(_repo, WarGround.plan_reading(_repo, _state(), arm, heads, side, at, __mine(code)))
+	return WarGround._plan_lines(_repo, WarGround._plan_reading(_repo, _state(), arm, heads, side, at, __mine(code)))
 
 
 ## The sides a supposed piece may take: the realms in play but the crown, then WarPlans.UNKNOWN.
 func sides() -> Array[String]:
 	var out: Array[String] = []
-	out.assign(WarGround.sides(_repo, _state()))
+	out.assign(WarGround._sides(_repo, _state()))
 	return out
 
 
 ## The side a supposed piece at `at` most likely takes: who holds the land, else `last`.
 func side_at(at: Vector2, last: String) -> String:
-	return WarGround.side_at(_repo, _state(), at, last)
+	return WarGround._side_at(_repo, _state(), at, last)
 
 
-## The slip of a piece: the crown's unit and its figures where it stands, in lines (WarPieceSlip.lines).
+## The slip of a piece: the crown's unit and its figures where it stands, in lines (WarPieceSlip._lines).
 func slip_of(code: String) -> Array[SlipLine]:
-	return WarPieceSlip.lines(_repo, WarPieceSlip.reading(_repo, _state(), [code] if __ours(code) != null else []))
+	return WarPieceSlip._lines(_repo, WarPieceSlip._reading(_repo, _state(), [code] if __ours(code) != null else []))
 
 
-## The folio's first page of a unit (WarFolio.brief), and its sections (WarFolio.sections). Of
+## The folio's first page of a unit (WarFolio._brief), and its sections (WarFolio._sections). Of
 ## one the king does not know in full they say no more than he was told.
 func brief_of(code: String) -> WarFolio.Brief:
-	return WarFolio.brief(_repo, _state(), code)
+	return WarFolio._brief(_repo, _state(), code)
 
 
 func sections_of(code: String) -> Array[WarFolio.Section]:
-	return WarFolio.sections(_repo, _state(), code)
+	return WarFolio._sections(_repo, _state(), code)
 
 
-## The arms of the crown's unit with their men (WarFolio.arms_of).
+## The arms of the crown's unit with their men (WarFolio._arms_of).
 func arms_of(code: String) -> Dictionary[String, int]:
 	if __ours(code) == null:
 		return {}
-	return WarFolio.arms_of(_repo, _state(), code)
+	return WarFolio._arms_of(_repo, _state(), code)
 
 
 # --- What the king has been told, inked over the sheet ------------------------------
@@ -165,7 +165,7 @@ func hazards() -> Array[KnownHazard]:
 
 ## In DEV MODE the armies that are not the crown's, where they are; none while it is off.
 func armies_of_others() -> Array[DevTruth.Army]:
-	return DevTruth.armies_of_others(_repo, _state())
+	return DevTruth._armies_of_others(_repo, _state())
 
 ## `code` when the unit is the crown's, else "".
 func __mine(code: String) -> String:

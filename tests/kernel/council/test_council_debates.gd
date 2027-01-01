@@ -166,11 +166,11 @@ func test_the_letter_offers_the_three_answers_while_the_debate_stands() -> void:
 	_order("LEVY_RAISE")
 	var letter := state.post.missives[-1]
 	assert_eq(letter.kind, "debate")
-	var offers := MissiveBoard.orders_of(data, state, letter)
+	var offers := MissiveBoard._orders_of(data, state, letter)
 	assert_eq(offers.map(func(o: OrderOffer) -> String: return o.request.params["side"]), [MARSHAL, STEWARD, CouncilDebates.NEITHER])
 	assert_true(offers.all(func(o: OrderOffer) -> bool: return o.allowed()))
 	actions.execute(offers[0].request, state)
-	assert_eq(MissiveBoard.orders_of(data, state, letter), [])
+	assert_eq(MissiveBoard._orders_of(data, state, letter), [])
 
 
 func test_a_minister_who_leaves_takes_the_debate_with_him() -> void:
@@ -191,7 +191,7 @@ func test_the_same_save_with_the_same_orders_has_the_same_debate() -> void:
 	assert_eq(twin.court.debate.to_dict(), state.court.debate.to_dict())
 	var loaded := SuiteData.reloaded(state)
 	assert_eq(loaded.court.debate.to_dict(), state.court.debate.to_dict(), "it is in the save")
-	assert_eq(SaveLoad.state_hash(loaded), SaveLoad.state_hash(state))
+	assert_eq(SaveLoad._state_hash(loaded), SaveLoad._state_hash(state))
 
 
 ## Decree the church's tithe, which sets the Spymaster against the Chaplain.

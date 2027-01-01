@@ -5,7 +5,7 @@ extends StateRecord
 ## (docs/architecture/KERNEL_INTERNALS.md §4).
 
 var battles: Array[BattleNews] = []  ## each with the `substep_index` it came in
-@export_group(UNLESS_AT_REST)
+@export_group(_UNLESS_AT_REST)
 var start: DayStart = null  ## null until the day begins
 
 

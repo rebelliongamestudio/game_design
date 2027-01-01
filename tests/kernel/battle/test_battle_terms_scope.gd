@@ -182,10 +182,10 @@ func test_whom_an_agreement_binds_does_not_strike_the_other_and_the_blow_replays
 	assert_has(strikes, {"by": f.f2, "on": f.p1}, "f2 is no party of the agreement")
 	assert_has(strikes, {"by": f.f1, "on": f.p2}, "nor is p2: f1 may follow him, and not p1")
 	assert_eq(blows[0].strikes.size(), 2)
-	assert_eq(SaveLoad.state_hash(twin), SaveLoad.state_hash(f.state))
-	var after := SaveLoad.state_hash(f.state)
+	assert_eq(SaveLoad._state_hash(twin), SaveLoad._state_hash(f.state))
+	var after := SaveLoad._state_hash(f.state)
 	BattleSystem._fight(f.repo, f.state, b, events)
-	assert_eq(SaveLoad.state_hash(f.state), after, "same-day replay is inert")
+	assert_eq(SaveLoad._state_hash(f.state), after, "same-day replay is inert")
 
 func _surrender_fixture(survivor: int) -> Dictionary:
 	var f := _fixture(false)
@@ -238,12 +238,12 @@ func test_surrender_obligation_does_not_spread_to_allies_or_new_opponents() -> v
 			else:
 				_quarter(f, f.f1, "refuse")
 			assert_true(_offer(f, f.p1, "unbound").is_ok())
-			var before := SaveLoad.state_hash(f.state)
+			var before := SaveLoad._state_hash(f.state)
 			assert_eq(BattleOrders.deliver(f.repo, f.state, "unbound").status, "refused")
 			assert_eq(MilitaryRoster.living(f.state, f.p1), 40, "whole-side surrender cannot partially capture")
 			assert_eq(f.state.force.prisoner_batches.size(), 0)
 			assert_eq(BattleOrders.kind(b, Battle.side_of(b, f.p1)), "hold")
-			assert_ne(SaveLoad.state_hash(f.state), before, "only the refusal receipt is recorded")
+			assert_ne(SaveLoad._state_hash(f.state), before, "only the refusal receipt is recorded")
 
 func test_surrender_expiry_and_live_quarter_are_checked_on_delivery() -> void:
 	for survivor: int in [1, 2]:
@@ -286,6 +286,6 @@ func test_absorbed_surrender_saves_atomic_failure_and_replays_once() -> void:
 	assert_eq(int(f.state.force.military_cohorts[cohort].captured_current), 40)
 	assert_eq(BattleOrders.deliver(f.repo, twin, "saved").status, "delivered", "saved source agreement still accepts")
 	var saved := preload("res://tests/fixtures/battle_scenario.gd").roundtrip(f.state)
-	var after := SaveLoad.state_hash(saved)
+	var after := SaveLoad._state_hash(saved)
 	assert_eq(BattleOrders.deliver(f.repo, saved, "retry").to_dict(), result.to_dict())
-	assert_eq(SaveLoad.state_hash(saved), after, "terminal receipt replays without capturing twice")
+	assert_eq(SaveLoad._state_hash(saved), after, "terminal receipt replays without capturing twice")

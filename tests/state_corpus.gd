@@ -72,6 +72,6 @@ static func paused_day(repo: DataRepository) -> GameState:
 
 ## The state as the save file holds it: JSON text, parsed back.
 static func through_save_text(state: GameState) -> GameState:
-	var out := GameState.from_dict(JSON.parse_string(JSON.stringify(state.to_dict(), "\t", true, true)))
+	var out := GameState._from_dict(JSON.parse_string(JSON.stringify(state.to_dict(), "\t", true, true)))
 	out.land.lay(state.land.map)
 	return out

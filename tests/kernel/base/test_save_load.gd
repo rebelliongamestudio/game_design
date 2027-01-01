@@ -23,7 +23,7 @@ func test_save_load_round_trip_hash_equal() -> void:
 	assert_true(SaveLoad.save_game(s, path))
 	var loaded := SaveLoad.load_game(path)
 	assert_not_null(loaded)
-	assert_eq(SaveLoad.state_hash(loaded), SaveLoad.state_hash(s))
+	assert_eq(SaveLoad._state_hash(loaded), SaveLoad._state_hash(s))
 
 func __turn_a_manor(s: GameState) -> bool:
 	for cell: int in data.cells:
@@ -32,15 +32,15 @@ func __turn_a_manor(s: GameState) -> bool:
 				return true
 	return false
 
-## Saves are versioned (GameState.SAVE_VERSION): a save from a NEWER build is refused (null) rather than
+## Saves are versioned (GameState._SAVE_VERSION): a save from a NEWER build is refused (null) rather than
 ## half-loaded.
 func test_save_version_written_and_newer_save_refused() -> void:
 	var s := SuiteData.campaign(data, 42)
 	var d := s.to_dict()
-	assert_eq(int(d["version"]), GameState.SAVE_VERSION)
+	assert_eq(int(d["version"]), GameState._SAVE_VERSION)
 	var newer := d.duplicate(true)
-	newer["version"] = GameState.SAVE_VERSION + 1
-	assert_null(GameState.from_dict(newer),
+	newer["version"] = GameState._SAVE_VERSION + 1
+	assert_null(GameState._from_dict(newer),
 		"a save from a newer build must be refused, not half-loaded")
 
 
@@ -50,9 +50,9 @@ func test_save_version_written_and_newer_save_refused() -> void:
 func test_a_record_message_round_trips_bit_exact() -> void:
 	var d := SuiteData.campaign(data, 42).to_dict()
 	d["records"] = {"char_x": {"lines": [Msg.make("record.caught_skimming", {"flow": "workshop", "season": "spring", "year": 1, "gold": 5})]}}
-	var s := GameState.from_dict(d)
+	var s := GameState._from_dict(d)
 	var back := SuiteData.reloaded(s)
-	assert_eq(SaveLoad.state_hash(back), SaveLoad.state_hash(s))
+	assert_eq(SaveLoad._state_hash(back), SaveLoad._state_hash(s))
 	assert_eq(back.people.record_of("char_x")[0], s.people.record_of("char_x")[0])
 
 
@@ -63,7 +63,7 @@ func test_roster_and_seats_round_trip() -> void:
 	assert_true(SaveLoad.save_game(s, path))
 	var back := SuiteData.load_file(repo, path)
 	assert_not_null(back)
-	assert_eq(SaveLoad.state_hash(back), SaveLoad.state_hash(s))
+	assert_eq(SaveLoad._state_hash(back), SaveLoad._state_hash(s))
 	assert_eq(StateRecord.save_table(back.force.army_roster), StateRecord.save_table(s.force.army_roster))
 	assert_eq(back.land.seated, s.land.seated)
 
@@ -72,8 +72,8 @@ func test_roster_and_seats_round_trip() -> void:
 func test_a_save_of_the_version_before_is_refused() -> void:
 	var repo := SuiteData.repo()
 	var d := SuiteData.campaign(repo, 11).to_dict()
-	assert_eq(GameState.MIN_SAVE_VERSION, GameState.SAVE_VERSION)
-	d["version"] = GameState.SAVE_VERSION - 1
+	assert_eq(GameState._MIN_SAVE_VERSION, GameState._SAVE_VERSION)
+	d["version"] = GameState._SAVE_VERSION - 1
 	var path := RunDir.dir("save_load").path_join("test_old_save.json")
 	var f := FileAccess.open(path, FileAccess.WRITE)
 	f.store_string(JSON.stringify(d))
@@ -84,7 +84,7 @@ func test_a_save_of_the_version_before_is_refused() -> void:
 
 func test_a_load_says_why_and_leaves_the_file_alone() -> void:
 	var newer := SuiteData.campaign(SuiteData.repo(), 11).to_dict()
-	newer["version"] = GameState.SAVE_VERSION + 1
+	newer["version"] = GameState._SAVE_VERSION + 1
 	var path := RunDir.dir("save_load").path_join("test_refused_save.json")
 	for case: Array in [[JSON.stringify(newer), "newer"], ["{\"version\": ", "corrupt"], ["[1]", "corrupt"]]:
 		var f := FileAccess.open(path, FileAccess.WRITE)
@@ -106,4 +106,4 @@ func test_words_that_look_like_a_saved_number_stay_words() -> void:
 		AgentMemory.remember(data, s, "char_steward", "you", said, ["char_steward"], "council_chamber", s.tick)
 	var back := SuiteData.reloaded(s)
 	assert_eq(AgentMemory.exchanges_for(back, "char_steward").map(func(heard: AgentMemory.Exchange) -> String: return heard.text), ["i5", "=i5"])
-	assert_eq(SaveLoad.state_hash(back), SaveLoad.state_hash(s))
+	assert_eq(SaveLoad._state_hash(back), SaveLoad._state_hash(s))

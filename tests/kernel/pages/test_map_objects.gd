@@ -32,16 +32,16 @@ func _tiny() -> DataRepository:
 	}
 	var road := {"route_code": "rd", "label": "Old Road", "group": "roads", "from_burg": "cap",
 		"to_burg": "vil", "length": "2.2", "points": "0.5 0.5|1.5 2.5"}
-	road["polyline"] = MapGeometry.parse_points(String(road["points"]))
+	road["polyline"] = MapGeometry._parse_points(String(road["points"]))
 	road["bbox"] = MapGeometry.bounds(road["polyline"])
 	var trail := {"route_code": "tr", "label": "Trail to Village", "group": "trails", "from_burg": "",
 		"to_burg": "", "length": "2", "points": "1 1.5|3 1.5"}
-	trail["polyline"] = MapGeometry.parse_points(String(trail["points"]))
+	trail["polyline"] = MapGeometry._parse_points(String(trail["points"]))
 	trail["bbox"] = MapGeometry.bounds(trail["polyline"])
 	repo.routes = {"rd": road, "tr": trail}
 	var river := {"river_code": "rv", "label": "Silver", "type": "River", "length": "3",
 		"kingdom_codes": "k", "points": "0 3.5|3 3.5"}
-	river["polyline"] = MapGeometry.parse_points(String(river["points"]))
+	river["polyline"] = MapGeometry._parse_points(String(river["points"]))
 	river["bbox"] = MapGeometry.bounds(river["polyline"])
 	repo.rivers = {"rv": river}
 	repo.markers = {"inn": SuiteData.filled(MapMarker.new(), {"marker_code": "inn", "label": "The Inn",
@@ -73,11 +73,11 @@ func test_house_of_uses_the_binding_then_the_capital_town() -> void:
 	session.run(&"start_campaign", [42])
 	assert_false(session.kernel.data.house_bindings.is_empty(), "the pack binds houses to land")
 	var bound: String = session.kernel.data.house_bindings.keys()[0]
-	assert_eq(Words.text(NameAnswers.of_the_tables(session.kernel.data), MapObjects.house_of(session.kernel.data, bound)),
+	assert_eq(Words.text(NameAnswers.of_the_tables(session.kernel.data), MapObjects._house_of(session.kernel.data, bound)),
 		"House " + String(session.kernel.data.house_bindings[bound]))
 	var unbound := _foreign_province()
 	var cap := session.kernel.data.burgs[session.kernel.data.provinces[unbound].capital_burg]
-	assert_eq(Words.text(NameAnswers.of_the_tables(session.kernel.data), MapObjects.house_of(session.kernel.data, unbound)), "House " + cap.label,
+	assert_eq(Words.text(NameAnswers.of_the_tables(session.kernel.data), MapObjects._house_of(session.kernel.data, unbound)), "House " + cap.label,
 		"an unbound province is held by the house of its seat")
 
 # --- info cards after Azgaar's burg editor --------
@@ -86,7 +86,7 @@ func test_burg_card_carries_the_towns_facts_and_goods() -> void:
 	session.run(&"start_campaign", [42])
 	var realm := session.kernel.data.kingdoms[_player_realm()]
 	var code := realm.capital_burg
-	var card := MapCards.burg_card(session.kernel.data, session.kernel.state, code)
+	var card := MapCards._burg_card(session.kernel.data, session.kernel.state, code)
 	assert_eq(card.kind, "burg")
 	assert_eq(card.title, session.kernel.data.burgs[code].label)
 	assert_string_contains(Words.text(session.kernel.names, card.subtitle), realm.label)
@@ -105,7 +105,7 @@ func test_burg_card_offers_a_spy_at_its_point() -> void:
 	session.run(&"start_campaign", [42])
 	var realm := session.kernel.data.kingdoms[_player_realm()]
 	var code := realm.capital_burg
-	var card := MapCards.burg_card(session.kernel.data, session.kernel.state, code)
+	var card := MapCards._burg_card(session.kernel.data, session.kernel.state, code)
 	var spy: OrderOffer = null
 	for a in card.actions:
 		if a.request.action_code == "SPY_SEND":
@@ -116,13 +116,13 @@ func test_burg_card_offers_a_spy_at_its_point() -> void:
 
 func test_province_card_is_full_at_home_and_basic_abroad() -> void:
 	session.run(&"start_campaign", [42])
-	var mine := MapCards.province_card(session.kernel.data, session.kernel.state, _own_province())
+	var mine := MapCards._province_card(session.kernel.data, session.kernel.state, _own_province())
 	assert_eq(mine.known, "full")
 	for want: String in ["held_by", "seat", "population", "area", "terrain"]:
 		assert_not_null(mine.fact(want), want)
 	assert_false(mine.towns.is_empty(), "and names its towns")
 	assert_true(mine.production.size() > 0, "the province's towns make goods")
-	var theirs := MapCards.province_card(session.kernel.data, session.kernel.state, _foreign_province())
+	var theirs := MapCards._province_card(session.kernel.data, session.kernel.state, _foreign_province())
 	assert_eq(theirs.known, "basic")
 	assert_eq(theirs.facts.size(), 3, "house, seat and weather, nothing more")
 	assert_true(theirs.production.is_empty())
@@ -144,7 +144,7 @@ func test_a_regiment_card_paints_its_piece_and_lists_its_arms() -> void:
 	var checked := 0
 	for r: Unit in Units.regiments_of(session.kernel.data, mine, session.kernel.state):
 		var code := r.regiment_code
-		var card := MapRegiments.army_card(session.kernel.data, code, session.kernel.state)
+		var card := MapRegiments._army_card(session.kernel.data, code, session.kernel.state)
 		assert_eq(card.kind, "army")
 		assert_eq(card.title, r.label)
 		var piece := Units.piece_of(session.kernel.data, r)
@@ -173,7 +173,7 @@ func test_a_regiment_card_paints_its_piece_and_lists_its_arms() -> void:
 		assert_eq(keys["army"], men if hurt == 0 else "%s (%s wounded)" % [men, Msg.grouped(hurt)], "the host under arms")
 		checked += 1
 	assert_gt(checked, 0)
-	assert_null(MapRegiments.army_card(session.kernel.data, "no_such_regiment"))
+	assert_null(MapRegiments._army_card(session.kernel.data, "no_such_regiment"))
 	var arms := session.kernel.data.arms
 	for piece: String in LookTables.all().army_art:
 		if not (arms.has(piece) or piece in ["fleet", "royal"]):
@@ -189,7 +189,7 @@ func test_a_regiment_card_names_its_battle_stance() -> void:
 	var code := Units.regiments_of(session.kernel.data, mine)[0].regiment_code
 	Regiment.edit_of(s, code).stance = "hold"
 	var stance := func() -> String:
-		return Words.text(NameAnswers.of(session.kernel.data, s), MapRegiments.army_card(session.kernel.data, code, s).fact("battle_stance").text)
+		return Words.text(NameAnswers._of(session.kernel.data, s), MapRegiments._army_card(session.kernel.data, code, s).fact("battle_stance").text)
 	assert_eq(stance.call(), session.kernel.data.battle_stances["hold"].label)
 	Regiment.edit_of(s, code).stance_next = "steady"
 	assert_eq(stance.call(), "%s, %s from tomorrow" % [
@@ -197,7 +197,7 @@ func test_a_regiment_card_names_its_battle_stance() -> void:
 	var foe: String = (s.force.foes.keys() as Array)[0]
 	var was := DevMode.on
 	DevMode.on = true
-	var foe_card := MapRegiments.army_card(session.kernel.data, foe, s)
+	var foe_card := MapRegiments._army_card(session.kernel.data, foe, s)
 	DevMode.on = was
 	assert_null(foe_card.fact("battle_stance"), "never a foe's, even in dev mode")
 
@@ -212,13 +212,13 @@ func test_a_regiment_card_shows_its_state() -> void:
 	var code := r.regiment_code
 	var heads := ArmySystem.headcount(session.kernel.data, r)
 	assert_true(People.move(session.kernel.data, s, code, "fit", "wounded", 120, "card_wounded").is_ok())
-	var card := MapRegiments.army_card(session.kernel.data, code, s)
+	var card := MapRegiments._army_card(session.kernel.data, code, s)
 	var order: Array = []
 	var text: Dictionary = {}
 	for st in card.stats:
 		order.append(st.code)
-		text[st.code] = Words.text(NameAnswers.of(session.kernel.data, s), st.text)
-		assert_ne(Words.text(NameAnswers.of(session.kernel.data, s), st.tooltip), "", "%s explains itself" % st.code)
+		text[st.code] = Words.text(NameAnswers._of(session.kernel.data, s), st.text)
+		assert_ne(Words.text(NameAnswers._of(session.kernel.data, s), st.tooltip), "", "%s explains itself" % st.code)
 	for key in ["army_terrain", "army_height", "army_morale", "army_wounded", "army_supply", "army_training", "army_strength"]:
 		assert_true(text.has(key), key)
 	assert_true(text.has("army_height"))
@@ -232,10 +232,10 @@ func test_a_regiment_card_shows_its_state() -> void:
 	assert_eq(text["army_supply"], "%d day%s in hand" % [in_hand, "" if in_hand == 1 else "s"],
 		"the days the stores last, in words (AR-4: no multiplier, no ≈)")
 	assert_eq(text["army_height"], "%s m" % Msg.grouped(ArmyTerrain.elevation_of(session.kernel.data, r, s)), "the metres alone")
-	assert_string_contains(Words.text(NameAnswers.of(session.kernel.data, s), card.stat("army_supply").tooltip), "it carries %d days" % ArmyStores.carry_of(session.kernel.data, s.force.regiments[code]))
-	assert_eq(text["army_training"], Words.text(NameAnswers.of(session.kernel.data, s), ArmySystem.training_grade(session.kernel.data, int(s.force.regiments[code].training))))
+	assert_string_contains(Words.text(NameAnswers._of(session.kernel.data, s), card.stat("army_supply").tooltip), "it carries %d days" % ArmyStores.carry_of(session.kernel.data, s.force.regiments[code]))
+	assert_eq(text["army_training"], Words.text(NameAnswers._of(session.kernel.data, s), ArmySystem.training_grade(session.kernel.data, int(s.force.regiments[code].training))))
 	assert_true(text["army_strength"] in ["Strong", "Average", "Weak"])
-	assert_eq(text["army_terrain"], Words.text(NameAnswers.of(session.kernel.data, s), ArmyTerrain.terrain_label(session.kernel.data, r)))
+	assert_eq(text["army_terrain"], Words.text(NameAnswers._of(session.kernel.data, s), ArmyTerrain.terrain_label(session.kernel.data, r)))
 	# No number leaks for the hidden values.
 	assert_false(text["army_training"].is_valid_int())
 
@@ -265,14 +265,14 @@ func _manor_where(state: GameState, crowns: bool, in_realm: bool = true) -> int:
 func _fields(state: GameState, card: FactCard) -> Dictionary:
 	var out := {}
 	for f in card.facts:
-		out[f.code] = Words.text(NameAnswers.of(real, state), f.text)
+		out[f.code] = Words.text(NameAnswers._of(real, state), f.text)
 	return out
 
 func test_the_manor_card_offers_the_orders_the_crown_can_give() -> void:
 	var state := _campaign()
 	state.realm.treasury = 100000.0
 	var own := _manor_where(state, true)
-	var card := MapCards.manor_card(real, state, own)
+	var card := MapCards._manor_card(real, state, own)
 	assert_eq(card.kind, "manor")
 	assert_eq(card.cell, own)
 	assert_eq(card.known, "full")
@@ -288,21 +288,21 @@ func test_the_manor_card_offers_the_orders_the_crown_can_give() -> void:
 	assert_string_contains(fields["chief_good"], " a month", "the focus and its yield")
 	var good := ManorEconomy.focus_units(real, state, own, line.people, state.tick).good
 	if good != "":
-		assert_string_contains(fields["chief_good"], Words.text(NameAnswers.of(real, state),
+		assert_string_contains(fields["chief_good"], Words.text(NameAnswers._of(real, state),
 			GoodsFigure.of_good(real, good, int(line.units.get(good, 0)))) + " of ")
 	var codes: Array = []
 	for a in card.actions:
 		codes.append(a.request.action_code)
 		# The demesne has no house to sell back to; every other order stands —
 		# except a building whose prerequisites are not up yet, which says so.
-		if a.request.action_code == "MANOR_BUILD" and not ManorBuildings.building_prereqs(real,
+		if a.request.action_code == "MANOR_BUILD" and not ManorBuildings._building_prereqs(real,
 				String(a.request.params["building"])).is_empty():
-			assert_eq(Msg.key_of(a.error), "order.refused.building_needs_first", Words.text(NameAnswers.of(real, state), a.label))
+			assert_eq(Msg.key_of(a.error), "order.refused.building_needs_first", Words.text(NameAnswers._of(real, state), a.label))
 		elif a.request.action_code == "SPY_SEND":
 			# no spy rides to the crown's controlled lands.
 			assert_eq(a.error, Msg.make("order.refused.spy_own_lands"))
 		elif a.request.action_code != "MANOR_SELL":
-			assert_eq(a.error, Msg.ok(), "%s can be given: %s" % [Words.text(NameAnswers.of(real, state), a.label), a.error])
+			assert_eq(a.error, Msg.ok(), "%s can be given: %s" % [Words.text(NameAnswers._of(real, state), a.label), a.error])
 	assert_has(codes, "MANOR_SELL")
 	assert_has(codes, "MANOR_BUILD")
 	assert_does_not_have(codes, "MANOR_BUY")
@@ -316,11 +316,11 @@ func test_the_manor_card_offers_the_orders_the_crown_can_give() -> void:
 	assert_true(card.slots.is_empty(), "nothing to pull down yet")
 	for a in card.actions:
 		if a.request.action_code == "MANOR_BUILD":
-			assert_true(Words.text(NameAnswers.of(real, state), a.label).ends_with("d"), "a building says how long it takes: " + Words.text(NameAnswers.of(real, state), a.label))
+			assert_true(Words.text(NameAnswers._of(real, state), a.label).ends_with("d"), "a building says how long it takes: " + Words.text(NameAnswers._of(real, state), a.label))
 	# A work begun: the card carries it with its days, and a
 	# cross to stop it.
 	assert_true(ManorBuildings.start_work(real, state, own, "mill", "test"))
-	var begun := MapCards.manor_card(real, state, own)
+	var begun := MapCards._manor_card(real, state, own)
 	assert_eq(begun.slots.size(), 1)
 	assert_true(begun.slot("mill").is_work())
 	assert_eq(begun.slot("mill").days_left, Artisans.days_to_build(real, state, own, "mill"))
@@ -338,14 +338,14 @@ func test_the_manor_card_offers_the_orders_the_crown_can_give() -> void:
 	# real price; that mechanism is not fogged), but the detailed fields (Asking price among them) are the
 	# full branch's alone, so the card falls back to the intel rows instead.
 	var theirs := _manor_where(state, false)
-	var other := MapCards.manor_card(real, state, theirs)
+	var other := MapCards._manor_card(real, state, theirs)
 	assert_eq(other.known, "general")
 	var other_codes: Array = []
 	for a in other.actions:
 		other_codes.append(a.request.action_code)
 	# Every land card offers a spy too, after its own orders.
 	assert_eq(other_codes, ["MANOR_BUY", "SPY_SEND"])
-	assert_true(Words.text(NameAnswers.of(real, state), other.actions[0].label).begins_with("BUY — "))
+	assert_true(Words.text(NameAnswers._of(real, state), other.actions[0].label).begins_with("BUY — "))
 	var of := _fields(state, other)
 	assert_true(of["held_by"].begins_with("House "))
 	assert_false(of.has("asking_price"), "the exact price is a full-card field; general land is fogged")
@@ -353,7 +353,7 @@ func test_the_manor_card_offers_the_orders_the_crown_can_give() -> void:
 	# Poor: the button stays but carries its reason.
 	state.realm.treasury = 0.0
 	state.realm.lord_gold = 0.0
-	var poor := MapCards.manor_card(real, state, theirs)
+	var poor := MapCards._manor_card(real, state, theirs)
 	assert_eq(Msg.key_of(poor.actions[0].error), "order.refused.no_gold")
 	# A spy the treasury cannot afford is disabled too:
 	# SPY_SEND's "error" is ActionSystem's own answer,
@@ -362,7 +362,7 @@ func test_the_manor_card_offers_the_orders_the_crown_can_give() -> void:
 	assert_eq(Msg.key_of(poor.actions[1].error), "order.refused.no_gold")
 	# Abroad: basic, no orders.
 	var abroad := _manor_where(state, false, false)
-	var far := MapCards.manor_card(real, state, abroad)
+	var far := MapCards._manor_card(real, state, abroad)
 	assert_eq(far.known, "basic")
 	# No BUY out of the border's reach, but a spy still may be sent anywhere.
 	var far_codes: Array = []
@@ -377,26 +377,26 @@ func test_the_manor_card_prices_a_build_in_civil_goods_and_offers_to_hurry_it() 
 	state.realm.treasury = 100000.0
 	state.realm.grain = 100000.0
 	var own := _manor_where(state, true)
-	var card := MapCards.manor_card(real, state, own)
+	var card := MapCards._manor_card(real, state, own)
 	var build: OrderOffer = null
 	for a in card.actions:
 		if a.request.action_code == "MANOR_BUILD" and String(a.request.params["building"]) == "mill":
 			build = a
 	assert_not_null(build, "a mill is offered")
-	assert_string_contains(Words.text(NameAnswers.of(real, state), build.label), "%s carts of civil goods" % Carts.cost(real.manor_buildings["mill"].civil_cost, "civil", real),
+	assert_string_contains(Words.text(NameAnswers._of(real, state), build.label), "%s carts of civil goods" % Carts.cost(real.manor_buildings["mill"].civil_cost, "civil", real),
 		"the BUILD button prices the work in civil goods")
 	assert_does_not_have(card.actions.map(func(a: OrderOffer) -> String: return a.request.action_code),
 		"MANOR_RUSH", "nothing to hurry before a work is begun")
 	assert_true(ManorBuildings.start_work(real, state, own, "mill", "test"))
 	var hurry: OrderOffer = null
-	for a: OrderOffer in MapCards.manor_actions(real, state, own):
+	for a: OrderOffer in MapCards._manor_actions(real, state, own):
 		if a.request.action_code == "MANOR_RUSH":
 			hurry = a
 	assert_not_null(hurry, "a work in progress can be hurried")
 	var per_click := int(real.bal("manor_rush_days_per_click"))
 	assert_eq(String(hurry.request.params["building"]), "mill")
 	assert_eq(int(hurry.request.params["days"]), per_click, "one press buys manor_rush_days_per_click days")
-	assert_eq(Words.text(NameAnswers.of(real, state), hurry.label), "HURRY MILL — %dg" % (per_click * int(real.bal("build_rush_gold_per_day"))))
+	assert_eq(Words.text(NameAnswers._of(real, state), hurry.label), "HURRY MILL — %dg" % (per_click * int(real.bal("build_rush_gold_per_day"))))
 	assert_eq(hurry.error, Msg.ok(), "the order can be given: " + str(hurry.error))
 	# The order it carries is the one that runs.
 	var before := Artisans.work_days_left(real, state, own, "mill")
@@ -408,7 +408,7 @@ func test_the_province_card_counts_its_manors_by_house() -> void:
 	var state := _campaign()
 	var realm := real.resolve_realm("player_realm")
 	var province: String = state.land.provinces_of(realm)[0]
-	assert_true(Words.text(NameAnswers.of(real, state), MapCards.province_card(real, state, province).fact("manors").text).begins_with(str(LandMap.begins(real).manors_of(province).size())))
+	assert_true(Words.text(NameAnswers._of(real, state), MapCards._province_card(real, state, province).fact("manors").text).begins_with(str(LandMap.begins(real).manors_of(province).size())))
 
 
 func test_the_province_card_lists_only_active_known_hazards() -> void:
@@ -420,9 +420,9 @@ func test_the_province_card_lists_only_active_known_hazards() -> void:
 	state.tick = 5   # an ended hazard's end must not read as -1, "never ends"
 	Hazards.add(state, "on", "Flood", "Live Flood", [cell], state.tick, state.tick + 2, "test")
 	Hazards.add(state, "off", "Flood", "Old Flood", [cell], state.tick - 3, state.tick - 1, "test")
-	var lines: Array = MapCards.province_card(repo, state, prov).facts.filter(
+	var lines: Array = MapCards._province_card(repo, state, prov).facts.filter(
 		func(f: FactCard.Fact) -> bool: return f.code == "hazard").map(
-		func(f: FactCard.Fact) -> String: return Words.text(NameAnswers.of(repo, state), f.text))
+		func(f: FactCard.Fact) -> String: return Words.text(NameAnswers._of(repo, state), f.text))
 	assert_true(lines.any(func(t: String) -> bool: return t.begins_with("Live Flood") and t.contains("2 months left")))
 	assert_false(lines.any(func(t: String) -> bool: return t.contains("Old Flood")))
 
@@ -443,7 +443,7 @@ func test_the_crown_is_the_household() -> void:
 ## Goods are read in carts, and a cart of one pool is worth four of the other: the list is ordered by worth,
 ## so a column of one pool never runs out of order and the card's first four are the worthiest.
 func test_goods_made_are_listed_by_their_worth() -> void:
-	var made := MapCards.production_of(real, real.burgs.keys())
+	var made := MapCards._production_of(real, real.burgs.keys())
 	var worth := made.map(func(o: FactCard.Output) -> int: return o.gold)
 	var sorted := worth.duplicate()
 	sorted.sort()
@@ -452,6 +452,6 @@ func test_goods_made_are_listed_by_their_worth() -> void:
 	assert_eq(worth, sorted)
 	var line := ManorEconomy.Line.new()
 	line.units = {"iron": 3, "grain": 5}
-	assert_eq(MapCards.production_rates(real, line).map(func(o: FactCard.Output) -> String: return o.good), ["iron", "grain"],
+	assert_eq(MapCards._production_rates(real, line).map(func(o: FactCard.Output) -> String: return o.good), ["iron", "grain"],
 		"3 iron are worth more than 5 grain")
 

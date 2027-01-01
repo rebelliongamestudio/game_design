@@ -610,7 +610,7 @@ func test_a_factions_letter_offers_the_orders_against_it() -> void:
 	var id: int = session.fixture(func(st: GameState) -> Variant:
 		st.realm.treasury = 20000.0
 		FactionSystem.found(data, st, "half_brother", "petition", 75, ["char_lord_edgar"])
-		return MissiveLog.add(data, st, RealmLetters.faction_stage(data, st, "half_brother")))
+		return MissiveLog.add(data, st, RealmLetters._faction_stage(data, st, "half_brother")))
 	var r := _root()
 	await _enter(r)
 	r.tools.toggle_missives()

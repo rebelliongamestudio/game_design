@@ -92,9 +92,9 @@ func test_the_lean_year_takes_the_yield_of_food_land_and_gives_it_back() -> void
 			timber, "timber is not food")
 	assert_lt(RealmEconomy.realm(repo, s).whole.civil, before,
 		"the realm's month sees it at once, in the same tick")
-	assert_eq(Hazards.yield_permille(repo, s, field, "grain"), permille)
+	assert_eq(Hazards._yield_permille(repo, s, field, "grain"), permille)
 	s.tick = s.country.hazards["dearth"].end
-	assert_eq(Hazards.yield_permille(repo, s, field, "grain"), 1000, "the harvest ends it")
+	assert_eq(Hazards._yield_permille(repo, s, field, "grain"), 1000, "the harvest ends it")
 
 
 ## A granary keeps half of a common harvest, on whosever land it stands, and changes no common year.
@@ -117,8 +117,8 @@ func test_a_granary_saves_half_the_harvest_of_its_manor() -> void:
 	for cell: int in [crowns, others]:
 		assert_almost_eq(float(__harvest(s, cell)), full[cell] * kept / 1000.0, 1.0, "manor %d" % cell)
 		SuiteData.stand(s, cell, [])
-		assert_eq(Hazards.yield_permille(repo, s, cell, "grain"), HazardKind.find(repo, "Dearth").yield_permille, "without it, as before")
-	assert_eq(Hazards.yield_permille(repo, s, crowns, "wood"), 1000, "what no hazard cuts is not raised")
+		assert_eq(Hazards._yield_permille(repo, s, cell, "grain"), HazardKind.find(repo, "Dearth").yield_permille, "without it, as before")
+	assert_eq(Hazards._yield_permille(repo, s, crowns, "wood"), 1000, "what no hazard cuts is not raised")
 
 
 ## The realm's month sees a granary finished in the lean year in the same tick.

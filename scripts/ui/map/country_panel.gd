@@ -10,7 +10,7 @@ extends VBoxContainer
 ## it covers (a card the player CLICKED outranks the
 ## country the cursor happens to be over, so the screen orders the column).
 ##
-## Content is MapObjects.kingdom_card, so this renders exactly
+## Content is MapObjects._kingdom_card, so this renders exactly
 ## what the click-through card would, and follows live ownership.
 
 ## This view's session: the nearest provider above it, found once as the view

@@ -29,10 +29,10 @@ func test_encounter_blocks_before_any_round_and_retries_do_nothing() -> void:
 	assert_eq(s.battle.battles[0].rounds, 0)
 	for e: Regiment in s.force.foes.values():
 		assert_eq(int(e.dead), 0)
-	var held := SaveLoad.state_hash(s)
+	var held := SaveLoad._state_hash(s)
 	Play.ask_again(engine.resolve_day.bind(s))
 	Play.ask_again(engine.resolve_day.bind(s))
-	assert_eq(SaveLoad.state_hash(s), held, "retry must not repeat march, food, scouts or RNG")
+	assert_eq(SaveLoad._state_hash(s), held, "retry must not repeat march, food, scouts or RNG")
 
 ## The suite listens for a day asked for while the last one waits, and fails the test (tests/pre_run.gd); here
 ## the test listens itself.
@@ -90,7 +90,7 @@ func test_blocked_roundtrip_preserves_journal_and_rng() -> void:
 	var uninterrupted := _resolve(engine, s)
 	var restored := _resolve(resumed, loaded)
 	assert_eq(restored.journal.to_dict(), uninterrupted.journal.to_dict())
-	assert_eq(SaveLoad.state_hash(loaded), SaveLoad.state_hash(s))
+	assert_eq(SaveLoad._state_hash(loaded), SaveLoad._state_hash(s))
 
 func test_month_end_blocks_before_settlement() -> void:
 	var s := Scenario.contact(repo, 30)
@@ -168,7 +168,7 @@ func test_each_first_contact_is_acknowledged_before_its_losses() -> void:
 	resumed.resolve_day(loaded)
 	assert_eq(out.status, "complete")
 	assert_eq(out.journal.battles.filter(func(e: BattleNews) -> bool: return e.kind == "round").size(), 2)
-	assert_eq(SaveLoad.state_hash(loaded), SaveLoad.state_hash(s))
+	assert_eq(SaveLoad._state_hash(loaded), SaveLoad._state_hash(s))
 	assert_eq(engine.resolve_decision(s, first.decision.token, "continue").status, "stale")
 
 func test_month_end_roundtrip_settles_once_with_same_report() -> void:
@@ -184,7 +184,7 @@ func test_month_end_roundtrip_settles_once_with_same_report() -> void:
 	var restored := resumed.resolve_day(loaded)
 	assert_eq(restored.journal.to_dict(), original.journal.to_dict())
 	assert_eq(StateRecord.save_list(restored.report.metric_deltas), StateRecord.save_list(original.report.metric_deltas))
-	assert_eq(SaveLoad.state_hash(loaded), SaveLoad.state_hash(s))
+	assert_eq(SaveLoad._state_hash(loaded), SaveLoad._state_hash(s))
 	assert_eq(loaded.tick, 2)
 	assert_eq(loaded.day, 1)
 
@@ -207,9 +207,9 @@ func test_a_camp_comes_down_over_a_blocked_day_and_its_save() -> void:
 	assert_true(CampSystem.is_packing(entry))
 	var engine := TickEngine.new(repo)
 	assert_eq(engine.resolve_day(state).status, "blocked")
-	var before_retry := SaveLoad.state_hash(state)
+	var before_retry := SaveLoad._state_hash(state)
 	assert_eq(Play.ask_again(engine.resolve_day.bind(state)).status, "blocked")
-	assert_eq(SaveLoad.state_hash(state), before_retry, "blocked retry is idempotent")
+	assert_eq(SaveLoad._state_hash(state), before_retry, "blocked retry is idempotent")
 	var restored: GameState = Scenario.roundtrip(state)
 	restored.day_resolution.acknowledge(restored.day_resolution.pending_decision.token, "continue")
 	assert_eq(TickEngine.new(repo).resolve_day(restored).status, "complete")

@@ -17,7 +17,7 @@ const SPY_REPORT := "spy_report"
 var what := ""       ## one of these
 var courier := 0     ## his id
 var regiment := ""   ## whom he rides to (CourierNews._recipient)
-@export_group(UNLESS_AT_REST)
+@export_group(_UNLESS_AT_REST)
 var weather := ""          ## what slows him
 var from_capital := false  ## he sets out from there
 
@@ -45,7 +45,7 @@ static func _for_row(row: Dictionary) -> CourierRide:
 class Orders:
 	extends CourierRide
 	var town := ""   ## that is to feed it, where he takes a supply order; "" for none
-	@export_group(UNLESS_AT_REST)
+	@export_group(_UNLESS_AT_REST)
 	var why: Variant = ""   ## his order lapsed, a message; "" where nothing says it
 
 
@@ -54,7 +54,7 @@ class Decree:
 	extends CourierRide
 	var law := ""
 	var decree_id := 0
-	@export_group(UNLESS_AT_REST)
+	@export_group(_UNLESS_AT_REST)
 	var reach: Reach = null   ## with the decree's last courier
 
 	func _new_part(_field: String) -> StateRecord:
@@ -90,5 +90,5 @@ class Report:
 class Spy:
 	extends CourierRide
 	var place: Variant = ""   ## he is bound for, a message
-	@export_group(UNLESS_AT_REST)
+	@export_group(_UNLESS_AT_REST)
 	var missive := 0                     ## the letter that tells what he saw

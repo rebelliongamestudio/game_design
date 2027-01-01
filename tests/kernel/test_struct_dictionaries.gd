@@ -18,7 +18,7 @@ const KERNEL := "res://scripts/kernel/"
 
 ## The calls whose dictionary is words or an order's parameters: its keys come with the message or the action.
 const HANDED_TO: Array[String] = ["Msg.make", "Msg.diag", "OrderOffer.make", "ActionRequest.make",
-	"MissiveLog.letter_words", "SupplyLines.words", "Named.new", "Deed.new", "FamilyLosses.consume",
+	"MissiveLog.letter_words", "SupplyLines.words", "Named.new", "_Deed.new", "FamilyLosses.consume",
 	"FactionOrders.split_refusal", "pattern.format", "_sug", "__sentence", "__say", "__line", "__quote", "__with_weather",
 	"kept.merge", "PersonnelReceipt.file"]
 const MESSAGE := KERNEL + "base/msg.gd"
@@ -114,7 +114,7 @@ static func structs_in(code: String) -> Array[int]:
 			var closed: Dictionary = open.pop_back()
 			if closed.bracket == "{" and closed.keys >= 2 and not closed.words and not constant \
 					and function != "to_dict" and not function.ends_with("words") and not function.ends_with("params") and not function.ends_with("request") \
-					and not function.begins_with("saved_"):
+					and not function.trim_prefix("_").begins_with("saved_"):
 				out.append(code.count("\n", 0, closed.at) + 1)
 	out.sort()
 	return out

@@ -345,7 +345,7 @@ static func __tell(repo: DataRepository, state: GameState, faction: String, news
 			or __hidden(repo, state, faction, f.stage):
 		return
 	Faction.edit_of(state, faction).told = f.stage
-	var letter := RealmLetters.faction_stage(repo, state, faction)
+	var letter := RealmLetters._faction_stage(repo, state, faction)
 	if RevoltReport.is_open(state, faction):
 		letter.facts.append_array(RevoltReport._facts(repo, state))
 	letter.facts.append_array(news)

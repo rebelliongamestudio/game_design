@@ -133,7 +133,7 @@ func test_unit_storming_weights_attack_permille_for_the_attacker_only() -> void:
 	assert_eq(storm.permille, 1200)
 	assert_eq(storm.category, "formation_terrain")
 	assert_eq(storm.reason, Msg.make("battle.reason.storming", {"works": "walls", "town": town, "items": ["axemen 1200"]}))
-	assert_eq(Words.text(NameAnswers.of(repo, state), storm.reason), "storming the walls of %s (axemen 1200)" % label)
+	assert_eq(Words.text(NameAnswers._of(repo, state), storm.reason), "storming the walls of %s (axemen 1200)" % label)
 	row.axemen = 0
 	row.infantry = 600
 	var foot := BattleStrength.unit(repo, state, code, true)

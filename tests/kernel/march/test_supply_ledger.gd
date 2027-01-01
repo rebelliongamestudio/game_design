@@ -25,7 +25,7 @@ func _flow() -> void:
 func _run(link_id: String, id: String) -> Array[LedgerLink.Reading]:
 	for row in repo.ledger_links:
 		if row.link_id == link_id:
-			return LedgerResolvers.run(row, repo, s, id)
+			return LedgerResolvers._run(row, repo, s, id)
 	return []
 
 func test_no_line_no_plan_row() -> void:
@@ -53,8 +53,8 @@ func test_the_link_types_are_the_new_chain() -> void:
 func test_the_regiment_card_names_the_supply_point() -> void:
 	s.march.set_line(code, SupplyLines._new_record(town, 800, 1))
 	s.march.line_to_write(code).state = SupplyLines.FLOWING
-	var stat := MapRegiments.army_card(repo, code, s).stat("army_supply_line")
-	assert_true(Words.text(NameAnswers.of(repo, s), stat.tooltip).contains(repo.burgs[town].label))
+	var stat := MapRegiments._army_card(repo, code, s).stat("army_supply_line")
+	assert_true(Words.text(NameAnswers._of(repo, s), stat.tooltip).contains(repo.burgs[town].label))
 
 func test_dispatches_runs_town_to_line() -> void:
 	_flow()
@@ -67,7 +67,7 @@ func test_dispatches_runs_town_to_line() -> void:
 	assert_eq(_run("dispatches", "town:" + town).size(), 1)
 
 func test_stocks_runs_manor_to_town() -> void:
-	var inflow := TownStores.month_inflow(repo, s)
+	var inflow := TownStores._month_inflow(repo, s)
 	var sum := 0
 	for t: String in inflow:
 		sum += inflow[t].total()
@@ -93,9 +93,9 @@ func test_stocks_runs_manor_to_town() -> void:
 	for l in from_town:
 		assert_eq(l.flow, RealmEconomy.line_of(repo, s, int(l.from.substr(6))).strategic)
 	# the memoised index agrees with the plain one
-	LedgerResolvers.begin_memo()
+	LedgerResolvers._begin_memo()
 	var memo_town := _run("stocks", "town:" + String(catch[cell]))
-	LedgerResolvers.end_memo()
+	LedgerResolvers._end_memo()
 	assert_eq(memo_town.size(), from_town.size())
 
 func test_sells_to_reads_the_month_counters() -> void:
@@ -113,17 +113,17 @@ func test_sells_to_reads_the_month_counters() -> void:
 	assert_eq(_run("sells_to", "town:" + town).size(), 1)
 
 func test_the_supply_line_is_named_from_its_town() -> void:
-	assert_eq(LedgerResolvers.label_of(repo, s, "supply_line:" + code), "", "no line, no node")
+	assert_eq(LedgerResolvers._label_of(repo, s, "supply_line:" + code), "", "no line, no node")
 	_flow()
-	var label := Words.text(NameAnswers.of(repo, s), LedgerResolvers.label_of(repo, s, "supply_line:" + code))
+	var label := Words.text(NameAnswers._of(repo, s), LedgerResolvers._label_of(repo, s, "supply_line:" + code))
 	assert_true(label.contains(repo.burgs[town].label), label)
 	assert_true(label.contains(Units.label_of(repo, code)), label)
 
 func test_the_town_card_shows_its_stores() -> void:
 	_flow()
-	var card := MapCards.burg_card(repo, s, town)
+	var card := MapCards._burg_card(repo, s, town)
 	assert_not_null(card.fact("in_store"), "a realm town reads its stores")
-	assert_eq(Words.text(NameAnswers.of(repo, s), card.fact("supply_lines").text), "1 from here")
+	assert_eq(Words.text(NameAnswers._of(repo, s), card.fact("supply_lines").text), "1 from here")
 
 func _a_family() -> String:
 	for c: Character in s.people.characters.values():
@@ -181,6 +181,6 @@ func test_the_town_card_says_how_long_its_stores_last() -> void:
 			draw += month.need
 	assert_gt(draw, 0)
 	@warning_ignore("integer_division")
-	assert_eq(Words.text(NameAnswers.of(repo, s), MapCards.burg_card(repo, s, town).fact("stores_last").text), "%d days at today's draw" % (1000 * Calendar.DAYS_PER_TICK / draw))
+	assert_eq(Words.text(NameAnswers._of(repo, s), MapCards._burg_card(repo, s, town).fact("stores_last").text), "%d days at today's draw" % (1000 * Calendar.DAYS_PER_TICK / draw))
 	s.march.supply_lines.clear()
-	assert_null(MapCards.burg_card(repo, s, town).fact("stores_last"), "no draw, no line to read")
+	assert_null(MapCards._burg_card(repo, s, town).fact("stores_last"), "no draw, no line to read")

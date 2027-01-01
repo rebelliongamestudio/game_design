@@ -229,7 +229,7 @@ func test_the_hosts_of_a_revolt_that_is_over_go_home_without_another_letter() ->
 	LettersListener._of_the_day(s)
 	Revolts._end(repo, s, Revolt.WON, Msg.make("revolt.reason.no_army"))
 	assert_eq(s.force.hosts[s.realm.revolt.host].mode, EnemyHost.MODE_WITHDRAW)
-	assert_gt(NewsBus.waiting(s, LettersListener._NAME).size(), 0, "it is told")
+	assert_gt(NewsBus._waiting(s, LettersListener._NAME).size(), 0, "it is told")
 	assert_eq(LettersListener._of_the_day(s).of_hosts, [] as Array[HostNews])
 
 
@@ -240,7 +240,7 @@ func test_the_letter_of_the_end_offers_no_bargain() -> void:
 	Faction.edit_of(s, PARTY).stage = "conspiracy"
 	s.realm.factions[PARTY].heard[repo.factions[PARTY].bargain_after] = 1
 	assert_gt(FactionOrders.offers(repo, s, PARTY).size(), 0, "the faction's own page does")
-	assert_eq(MissiveBoard.orders_of(repo, s, letter).size(), 0)
+	assert_eq(MissiveBoard._orders_of(repo, s, letter).size(), 0)
 
 
 ## The town of a province that is the crown's again is no conquest any longer, though his men still stand in it.

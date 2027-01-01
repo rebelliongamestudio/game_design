@@ -99,7 +99,7 @@ class Duel:
 	var rite_waits := false
 
 
-## How the envoys' talk ended (BattleEnvoysView.result).
+## How the envoys' talk ended (BattleEnvoysView._result).
 class Talk:
 	extends RefCounted
 	## Whether terms were agreed, which ends the battle.
@@ -110,7 +110,7 @@ class Talk:
 	var effects: Array[BattleRite.Moved] = []
 
 
-## The king's rite as it was done (BattleRiteView.result).
+## The king's rite as it was done (BattleRiteView._result).
 class RiteDone:
 	extends RefCounted
 	## The commander who performed it, null for none.

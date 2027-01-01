@@ -17,12 +17,12 @@ func decree_id(law: String) -> int:
 ## What the realm would be with `law` at `value` (LawAhead). It settles a copy: keep the answer until
 ## `ahead_key` moves.
 func ahead(law: String, value: String) -> LawAhead:
-	return LawAhead.of(_repo, _state(), law, value)
+	return LawAhead._of(_repo, _state(), law, value)
 
 
 ## Who at the table minds the decree that was given most; null where nobody does.
 func objection(outcome: OrderOutcome) -> LawJudgement.Objection:
-	return LawJudgement.objection(_state(), outcome)
+	return LawJudgement._objection(_state(), outcome)
 
 
 ## Moves with anything `ahead` reads of the reign for `law` but the decrees given since: a change key

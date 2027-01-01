@@ -35,7 +35,7 @@ func test_each_is_worded_on_the_card_and_in_the_receipt() -> void:
 		var of_the_receipt := [errand.said()].filter(func(line: Dictionary) -> bool: return not Msg.is_ok(line))
 		for message: Dictionary in [errand.title(), errand.carried()] + of_the_receipt:
 			var key := Msg.key_of(message)
-			assert_ne(Words.text(NameAnswers.of(repo, state), message), key, "%s: no line %s" % [order.action_code, key])
+			assert_ne(Words.text(NameAnswers._of(repo, state), message), key, "%s: no line %s" % [order.action_code, key])
 
 
 ## A regiment answers by receipt what it is to do itself, but for a battle's orders; what is done as the courier comes

@@ -16,7 +16,7 @@ var urban_population := -1
 var rural_population := -1
 
 
-static func of(line: CsvLine) -> MapProvince:
+static func _of(line: CsvLine) -> MapProvince:
 	var out := MapProvince.new()
 	out.code = line.text("province_code")
 	out.label = line.text("label")
@@ -31,7 +31,7 @@ static func of(line: CsvLine) -> MapProvince:
 	return out
 
 
-func read_economy(line: CsvLine) -> void:
+func _read_economy(line: CsvLine) -> void:
 	urban_population = line.whole("urban_population")
 	rural_population = line.whole("rural_population")
 

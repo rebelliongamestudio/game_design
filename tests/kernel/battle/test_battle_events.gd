@@ -44,7 +44,7 @@ func test_event_is_saved_and_reward_is_once() -> void:
 	_leave(f, "ev_31")
 	f.repo.battle_events.ev_31.chance_permille = 1000
 	f.repo.battle_events.ev_31.weight = 100
-	var expected_rng := Rng.from_dict(f.state.rng.to_dict())
+	var expected_rng := Rng._from_dict(f.state.rng.to_dict())
 	var draw := expected_rng.randi_range(0, 99999)
 	var event: KingQuestion = BattleEvents.offer(f.repo, f.state, 430).decision
 	assert_eq(BattleEvent.find(f.state, event.token).event_id, "ev_31")
@@ -374,11 +374,11 @@ func test_a_day_whose_events_carry_no_place_is_reported_from_the_battle() -> voi
 		assert_eq(state.post.missives.size(), 1)
 		if state.post.missives.is_empty():
 			continue
-		var place := Words.text(NameAnswers.of(f.repo, state), MapManors.field_label(f.repo, state, f.battle.town, f.battle.at()))
+		var place := Words.text(NameAnswers._of(f.repo, state), MapManors.field_label(f.repo, state, f.battle.town, f.battle.at()))
 		assert_ne(place, "")
 		var letter: Missive = state.post.missives[0]
-		assert_eq(Words.text(NameAnswers.of(f.repo, state), letter.title), "Field report: " + place)
-		assert_string_ends_with(Words.text(NameAnswers.of(f.repo, state), letter.facts[0].told()), " joined the attackers at %s." % place)
+		assert_eq(Words.text(NameAnswers._of(f.repo, state), letter.title), "Field report: " + place)
+		assert_string_ends_with(Words.text(NameAnswers._of(f.repo, state), letter.facts[0].told()), " joined the attackers at %s." % place)
 
 
 func test_failed_round_retry_keeps_one_event_and_one_paid_receipt() -> void:
@@ -405,9 +405,9 @@ func test_failed_round_retry_keeps_one_event_and_one_paid_receipt() -> void:
 	assert_eq(engine.resolve_decision(f.state, token, "rally").status, "accepted")
 	PersonnelReceipt.file(f.state, "battle:430:round:2", {"conflict": true})
 	assert_eq(engine.resolve_day(f.state).status, "error")
-	var once := SaveLoad.state_hash(f.state)
+	var once := SaveLoad._state_hash(f.state)
 	assert_eq(engine.resolve_day(f.state).status, "error")
-	assert_eq(SaveLoad.state_hash(f.state), once)
+	assert_eq(SaveLoad._state_hash(f.state), once)
 	assert_eq(f.state.day_resolution.journal.battles.size(), 1)
 	assert_eq(int(f.state.realm.treasury), 93)
 
@@ -537,9 +537,9 @@ func test_noble_charge_cannot_resume_a_routed_line_and_fallback_preserves_retrea
 	var charge: DecisionView.Option = options.filter(func(option: DecisionView.Option) -> bool: return option.id == "charge")[0]
 	assert_false(charge.legal)
 	assert_eq(charge.reason, refusal)
-	var before := SaveLoad.state_hash(f.state)
+	var before := SaveLoad._state_hash(f.state)
 	assert_eq(BattleEvents.choose(f.repo, f.state, event.token, "charge").status, "invalid")
-	assert_eq(SaveLoad.state_hash(f.state), before, "The refused charge applies no cost, modifier or action")
+	assert_eq(SaveLoad._state_hash(f.state), before, "The refused charge applies no cost, modifier or action")
 	assert_eq(BattleEvents.commander_choice(f.repo, f.state, BattleEvent.find(f.state, event.token)), "organize")
 	assert_eq(BattleEvents.choose(f.repo, f.state, event.token, "organize").status, "accepted")
 	assert_eq(BattleOrders.kind(f.battle, "att"), "retreat")

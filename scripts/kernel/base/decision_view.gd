@@ -1,6 +1,6 @@
 class_name DecisionView
 extends RefCounted
-## The question a battle has for the king, as its window is told it (BattlePresentation.decision).
+## The question a battle has for the king, as its window is told it (BattlePresentation._decision).
 ## Each kind of question is a class of its own.
 
 var token := ""
@@ -74,7 +74,7 @@ class Champion:
 	var stake: Array = []
 
 
-## The envoys between the lines (BattleEnvoysView.asked). What the enemy will take is never told.
+## The envoys between the lines (BattleEnvoysView._asked). What the enemy will take is never told.
 class Envoys:
 	extends Called
 	var crown: BattleView.Man = null
@@ -92,7 +92,7 @@ class EnvoyAnswer:
 	var price: Array = []
 
 
-## The king's rite before the lines go forward (BattleRiteView.asked).
+## The king's rite before the lines go forward (BattleRiteView._asked).
 class Rite:
 	extends Called
 	## The commander who performs it, null for none.

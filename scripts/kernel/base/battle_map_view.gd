@@ -1,6 +1,6 @@
 class_name BattleMapView
 extends RefCounted
-## What the 3D map is told of the crown's battles (BattlePresentation.map_snapshot), made new for
+## What the 3D map is told of the crown's battles (BattlePresentation._map_snapshot), made new for
 ## each call.
 
 ## Unit code -> its battle's action (GARRISON, ATTACK, DEFEND): a foe the crown sees in a fought

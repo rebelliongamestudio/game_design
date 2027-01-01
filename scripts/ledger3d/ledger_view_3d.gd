@@ -4,7 +4,7 @@ extends Control
 ## The LEDGER's galaxy: every
 ## object the crown knows of is a small bright star in its tab's cluster, the
 ## links shade from one cluster's colour to the other's, on a warm black
-## night. It draws a picture (Ledger.galaxy) and signals what the player did;
+## night. It draws a picture (Ledger._galaxy) and signals what the player did;
 ## it reads no session and changes no state. It renders into a SubViewport at
 ## WINDOW resolution shown by a TextureRect, and only while active. How a
 ## star or a link is drawn comes from its type's row alone (`cluster`, `star`,

@@ -183,7 +183,7 @@ func test_the_crowns_stores_go_first_then_his_own_then_the_market() -> void:
 		["treasury", -cost, 500])
 	assert_eq(out.size(), 3)
 	assert_eq(s.force.regiments[here].training, 20)
-	assert_string_contains(Words.text(NameAnswers.of(repo, s), bought[0].reason), "6.2 carts")
+	assert_string_contains(Words.text(NameAnswers._of(repo, s), bought[0].reason), "6.2 carts")
 
 
 func test_what_his_stores_cover_is_not_bought() -> void:
@@ -527,7 +527,7 @@ func test_the_forecast_and_the_month_agree_when_gear_goes_short() -> void:
 	assert_eq(owed, 0, "the men's pay was kept back")
 	var letters := reign.post.missives.filter(func(m: Missive) -> bool: return m.kind == "supply_month")
 	var said: Array = (letters.back() as Missive).facts.filter(func(f: Missive.Fact) -> bool: return f.key.begins_with("needs_")) \
-		.map(func(f: Missive.Fact) -> String: return Words.fact_line(NameAnswers.of(repo, reign), f))
+		.map(func(f: Missive.Fact) -> String: return Words.fact_line(NameAnswers._of(repo, reign), f))
 	assert_string_contains(" ".join(said), "gear")
 
 
@@ -579,7 +579,7 @@ func test_the_forecast_and_the_month_agree_when_the_food_is_broken_into() -> voi
 func test_the_forecast_and_the_month_agree_with_a_town_besieged() -> void:
 	var reign := __abroad_reign(100000.0)
 	var town := ""   # the seat with the most goods a month but the depot: its besiegers let them in
-	var inflow := TownStores.month_inflow(repo, reign)
+	var inflow := TownStores._month_inflow(repo, reign)
 	for code: String in inflow:
 		if code != TownStores.depot(repo, reign) and reign.land.seat_of(reign.land.province_of_town(code)) == code \
 				and (town == "" or inflow[code].crown + inflow[code].lord > inflow[town].crown + inflow[town].lord):

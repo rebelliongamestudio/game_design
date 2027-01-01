@@ -2,7 +2,7 @@ class_name SiegeTold
 extends News
 ## Something that happened at a town under siege or taken by arms (SiegeNews).
 
-@export_group(UNLESS_AT_REST)
+@export_group(_UNLESS_AT_REST)
 var what: SiegeNews = null
 
 

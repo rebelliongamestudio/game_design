@@ -337,9 +337,9 @@ func test_a_king_with_an_empty_treasury_may_surrender_for_nothing() -> void:
 	assert_true(told.ok, str(told.error))
 	assert_eq(f.state.realm.treasury, 0.0)
 	assert_eq(told.effects.filter(func(e: Effect) -> bool: return e is Change.OfMetric and (e as Change.OfMetric).metric == "treasury"), [])
-	var before := SaveLoad.state_hash(f.state)
+	var before := SaveLoad._state_hash(f.state)
 	assert_eq(system.execute(order, f.state).to_dict(), told.to_dict(), "the same order again")
-	assert_eq(SaveLoad.state_hash(f.state), before)
+	assert_eq(SaveLoad._state_hash(f.state), before)
 	assert_eq(f.state.orders.recent_outcomes[-1].to_dict(), told.to_dict(), "what the month remembers")
 	order.params["kind"] = "inspire"
 	order.params["request_id"] = "cheer"

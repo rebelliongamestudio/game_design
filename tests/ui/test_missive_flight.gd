@@ -105,7 +105,7 @@ func test_a_town_taken_or_lost_and_a_wars_end_open_the_dialog() -> void:
 		st.realm.rise(Revolt.of("half_brother", data.resolve_realm("rebel_realm"), st.absolute_day(), [], town))
 		st.realm.revolt.verdict = Revolt.WON
 		st.realm.revolt.reason = Msg.make("revolt.reason.seat_held")
-		ids.append(MissiveLog.add(data, st, RealmLetters.revolt_over(data, st)))
+		ids.append(MissiveLog.add(data, st, RealmLetters._revolt_over(data, st)))
 		return ids)
 	session.clock.set_speed(4)
 	r.reports.on_new_missives(letters)

@@ -27,11 +27,11 @@ func __event(kind: String, at: String, host := "H1") -> Dictionary:
 func __lines(rows: Array) -> Array:
 	var outside := OutsideListener.Heard.new()
 	outside.sieges = SiegeNews.of_rows(rows)
-	return DayNews.lines(repo, s, DayEvents.of(40, outside))
+	return DayNews._lines(repo, s, DayEvents.of(40, outside))
 
 
 func __words(events: Array) -> Array:
-	return Words.each(NameAnswers.of(repo, s), __lines(events))
+	return Words.each(NameAnswers._of(repo, s), __lines(events))
 
 
 func test_one_line_for_each_turn_of_a_siege() -> void:

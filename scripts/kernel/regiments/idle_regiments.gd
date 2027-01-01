@@ -21,7 +21,7 @@ static func _of(repo: DataRepository, state: GameState) -> Array[ArmyPay.Upkeep]
 	return out
 
 
-## The orders that send them home as they stand now, unchecked (MissiveBoard.orders_of checks them):
+## The orders that send them home as they stand now, unchecked (MissiveBoard._orders_of checks them):
 ## one for the crown's own, one for the men of each house, in the order of their dearest.
 static func offers(repo: DataRepository, state: GameState) -> Array[OrderOffer]:
 	var out: Array[OrderOffer] = []

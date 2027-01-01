@@ -128,7 +128,7 @@ static func unit(repo: DataRepository, state: GameState, code: String,
 				storm_arms.append("%s %d" % [arm, attack])
 			if siege != null:
 				var defend := FightFactor.at(repo.army_town_defence, siege.works, arm).defend
-				walls_weight += power * ArmyTerrain.works_permille(defend, siege.integrity, works != "")
+				walls_weight += power * _works_permille(defend, siege.integrity, works != "")
 	@warning_ignore("integer_division")
 	var base := equipment * quality.power_permille / 1000
 	@warning_ignore("integer_division")
@@ -205,3 +205,13 @@ static func __arm_power(n: int, e: int, h: int, fit: int, capacity: int, base: i
 	@warning_ignore("integer_division")
 	return [m0, m1, (m1 * maxi(0, dev) + 999999) / 1000000]
 
+
+## The "siege works" figure for one arm: the walls' bonus
+## `defend` (army_town_defence.csv) scaled by `integrity`,
+## 1000 + (defend − 1000) × integrity / 1000; for a unit that already `holds`
+## the works (ArmyTerrain.works_of), that over the full figure, never above 1000.
+static func _works_permille(defend: int, integrity: int, holds: bool) -> int:
+	@warning_ignore("integer_division")
+	var scaled := 1000 + (defend - 1000) * clampi(integrity, 0, 1000) / 1000
+	@warning_ignore("integer_division")
+	return mini(1000, scaled * 1000 / defend) if holds and defend > 0 else scaled

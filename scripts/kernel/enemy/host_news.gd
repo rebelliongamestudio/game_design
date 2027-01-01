@@ -68,7 +68,7 @@ class Turn:
 
 	var mode := ""
 	var why := ""
-	@export_group(UNLESS_AT_REST)
+	@export_group(_UNLESS_AT_REST)
 	var left := ""   ## the town it goes on from, a garrison in it; "" for none
 	var cause := ""  ## one of those above, "" for any other
 
@@ -77,5 +77,5 @@ class Turn:
 class Food:
 	extends HostNews
 	var news := ""   ## how it stands, or its road: cut, open
-	@export_group(UNLESS_AT_REST)
+	@export_group(_UNLESS_AT_REST)
 	var by := ""     ## the regiment that cut the road

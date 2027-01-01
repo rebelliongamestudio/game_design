@@ -73,7 +73,7 @@ func test_leave_court_vacates_the_seat_and_the_chamber() -> void:
 	EventEffects.apply("leave_court:char_lady_ysolde:sent north", s, data)
 	assert_eq(s.people.council.size(), 4, "a person with no seat empties none")
 	assert_does_not_have(LocationSystem.occupants(data, s, "royal_apartments"), "char_lady_ysolde")
-	assert_eq(SaveLoad.state_hash(SuiteData.reloaded(s)), SaveLoad.state_hash(s))
+	assert_eq(SaveLoad._state_hash(SuiteData.reloaded(s)), SaveLoad._state_hash(s))
 
 ## A person is taught a fact at a credibility, and never loses a surer hold on it.
 func test_learn_teaches_a_fact() -> void:
@@ -86,7 +86,7 @@ func test_learn_teaches_a_fact() -> void:
 	assert_eq(KnowledgeBase.credibility_of(s, "you", "fact_raider_muster"), 90.0)
 	EventEffects.apply("learn:steward:fact_raider_muster:50", s, data)
 	assert_true(KnowledgeBase._knows(s, "char_steward", "fact_raider_muster"), "a seat stands for who holds it")
-	assert_eq(SaveLoad.state_hash(SuiteData.reloaded(s)), SaveLoad.state_hash(s))
+	assert_eq(SaveLoad._state_hash(SuiteData.reloaded(s)), SaveLoad._state_hash(s))
 
 func test_clear_flag_ends_a_standing_fact() -> void:
 	EventEffects.apply("flag:held; flag:other; clear_flag:held; clear_flag:never_set", s, data)
@@ -100,7 +100,7 @@ func test_unknown_op_is_loud_but_safe() -> void:
 func test_event_state_round_trip() -> void:
 	EventEffects.apply("schedule:ev_x:5; flag:f1", s, data)
 	var s2 := SuiteData.reloaded(s)
-	assert_eq(SaveLoad.state_hash(s2), SaveLoad.state_hash(s))
+	assert_eq(SaveLoad._state_hash(s2), SaveLoad._state_hash(s))
 	assert_true("f1" in s2.court.event_state.flags)
 
 ## Ledger ops: events reach the same fields orders do.
@@ -169,9 +169,9 @@ func test_a_decree_is_not_refused_by_the_cooldown() -> void:
 
 
 func test_a_decree_of_no_law_or_no_value_changes_nothing() -> void:
-	var before := SaveLoad.state_hash(s)
+	var before := SaveLoad._state_hash(s)
 	assert_eq(StateRecord.save_list(EventEffects.apply("decree:no_such_law:on; decree:grain_ration:feast", s, data)), [])
-	assert_eq(SaveLoad.state_hash(s), before)
+	assert_eq(SaveLoad._state_hash(s), before)
 
 ## Who is held is a mark on the person, in a cell or at court, and it is given once.
 func test_whom_the_crown_holds_and_lets_go() -> void:
@@ -204,7 +204,7 @@ func test_return_court_brings_a_person_home() -> void:
 	assert_has(LocationSystem.occupants(data, s, "royal_apartments"), "char_lady_ysolde")
 	assert_does_not_have((s.people.characters["char_lady_ysolde"] as Character).flags, Character.LEFT_COURT)
 	assert_false(s.people.council.has("chancellor"), "a seat is given, not kept")
-	assert_eq(SaveLoad.state_hash(SuiteData.reloaded(s)), SaveLoad.state_hash(s))
+	assert_eq(SaveLoad._state_hash(SuiteData.reloaded(s)), SaveLoad._state_hash(s))
 
 ## A death of age or illness: the person goes from the court and from every
 ## office, and a commander's one place in his regiment is a death on its roster
@@ -230,7 +230,7 @@ func test_die_takes_a_person_from_court_and_command() -> void:
 	var heir := HouseVoices.house_voice(data, s, "Malvern")
 	assert_true(heir != "" and heir != who, "another of the house speaks for it")
 	assert_eq(StateRecord.save_list(EventEffects.apply("die:%s:again; return_court:%s:walks again" % [who, who], s, data)), [])
-	assert_eq(SaveLoad.state_hash(SuiteData.reloaded(s)), SaveLoad.state_hash(s))
+	assert_eq(SaveLoad._state_hash(SuiteData.reloaded(s)), SaveLoad._state_hash(s))
 
 ## A captive's death closes his batch in the same step: nobody holds a dead man, and the next day ends.
 func test_a_captive_who_dies_leaves_no_prisoner_behind() -> void:
@@ -242,7 +242,7 @@ func test_a_captive_who_dies_leaves_no_prisoner_behind() -> void:
 	batch = PrisonerBatch.find(s, batch.id)
 	assert_eq([batch.disposition, batch.holder_code, batch.named_ids.size(), batch.initial_count], ["dead", "", 0, 1])
 	assert_eq(TickEngine.new(data).resolve_day(s).status, "complete", "the next day ends")
-	assert_eq(SaveLoad.state_hash(SuiteData.reloaded(s)), SaveLoad.state_hash(s))
+	assert_eq(SaveLoad._state_hash(SuiteData.reloaded(s)), SaveLoad._state_hash(s))
 
 
 ## A ransom agreed for a man who then dies moves no money: there is nobody to give up.
@@ -257,9 +257,9 @@ func test_a_ransom_for_a_captive_who_died_is_refused() -> void:
 	assert_true(asked.is_ok(), str(asked.error))
 	PrisonerDisposition._respond(s, "ransom", ours, true)
 	EventEffects.apply("die:%s:he was old" % who, s, data)
-	var before := SaveLoad.state_hash(s)
+	var before := SaveLoad._state_hash(s)
 	assert_false(PrisonerDisposition._settle(data, s, "ransom").is_ok())
-	assert_eq(SaveLoad.state_hash(s), before, "nothing was paid")
+	assert_eq(SaveLoad._state_hash(s), before, "nothing was paid")
 	assert_eq(TickEngine.new(data).resolve_day(s).status, "complete")
 
 

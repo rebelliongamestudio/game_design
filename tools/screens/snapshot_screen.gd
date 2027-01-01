@@ -862,13 +862,13 @@ func _ready() -> void:
 		if raw == null:
 			_frozen_fail("missing/corrupt save")
 			return
-		_frozen_raw_hash = SaveLoad.state_hash(raw)
+		_frozen_raw_hash = SaveLoad._state_hash(raw)
 		var loaded: Kernel.Result = session.run(&"load_campaign", [_battle_save])
 		if loaded != Kernel.Result.OK:
 			_frozen_fail("%s (%s)" % [CampaignMessages.text(session.kernel.names, loaded, session.kernel.last_error_detail),
 				Words.text(session.kernel.names, session.kernel.last_error_detail)])
 			return
-		_frozen_loaded_hash = SaveLoad.state_hash(session.kernel.state)
+		_frozen_loaded_hash = SaveLoad._state_hash(session.kernel.state)
 		var source_ctx := Map3DContext.new(session.kernel.data, {})
 		source_ctx.game.reign = session.kernel
 		var source_check := battle_capture_source(source_ctx)
@@ -1889,11 +1889,11 @@ func _moment(what: String) -> void:
 		print("moment %s at frame %d (day %d)" % [what, _frames, session.kernel.state.absolute_day()])
 
 
-## Each battle unit's phase (BattlePresentation.unit_phase), printed with a shot.
+## Each battle unit's phase (BattlePresentation._unit_phase), printed with a shot.
 func _print_phases() -> void:
 	for battle: Battle in session.kernel.state.battle.battles if session.kernel.state != null else []:
 		print("day %d battle %d rounds=%d phases=%s" % [session.kernel.state.absolute_day(), battle.id, battle.rounds,
-			(battle.att.units + battle.def.units).map(func(c: String) -> String: return c + ":" + BattlePresentation.unit_phase(session.kernel.data, session.kernel.state, battle, c))])
+			(battle.att.units + battle.def.units).map(func(c: String) -> String: return c + ":" + BattlePresentation._unit_phase(session.kernel.data, session.kernel.state, battle, c))])
 		var units: Map3DLayerUnits = _root.current_screen.map3d_view()._units \
 			if _root != null and _root.current_screen != null and _root.current_screen.has_method("map3d_view") else null
 		if units == null:
@@ -2053,13 +2053,13 @@ func _ledger_step() -> void:
 ## scene for the plan layer's look.
 func _seed_war_plans() -> void:
 	var at := Vector2(-1, -1)
-	for q in WarRoom.pieces(session.kernel.data, session.kernel.state):
+	for q in WarRoom._pieces(session.kernel.data, session.kernel.state):
 		if not q.naval and (_war_focus == "" or q.code == _war_focus):
 			at = q.at
 			break
 	var k := 1000.0 / float(MapCoords.metres_per_pack_px(session.kernel.data))
 	var km := func(x: float, y: float) -> Vector2: return at + Vector2(x, y) * k
-	var side := String(WarGround.sides(session.kernel.data, session.kernel.state)[0])
+	var side := String(WarGround._sides(session.kernel.data, session.kernel.state)[0])
 	print("war plans: ", [
 		session.run(&"draw_plan", ["front", "blue", PackedVector2Array([km.call(14, -14), km.call(15, -4), km.call(16, 4), km.call(17, 10)]), 0.0, "", false, 1]),
 		session.run(&"draw_plan", ["front", "red", PackedVector2Array([km.call(24, -14), km.call(25, -6), km.call(27, 2), km.call(30, 8)]), 0.0, "", false, 0]),
@@ -2091,7 +2091,7 @@ func _war_room_step() -> void:
 			var tab := _root.bottom_bar().button("WAR ROOM")
 			_real_click(tab, tab.size * 0.5)
 			print("war: open=%s sheet=%d" % [screen.visible, view.sheet_index()])
-			print("war: pieces=%s" % [WarRoom.pieces(session.kernel.data, session.kernel.state).map(func(q: WarRoom.Piece) -> String:
+			print("war: pieces=%s" % [WarRoom._pieces(session.kernel.data, session.kernel.state).map(func(q: WarRoom.Piece) -> String:
 				return "%s@%d" % [q.code, q.sheet])])
 			_war_to(1)
 	elif _war_phase == 1:
@@ -2421,7 +2421,7 @@ func _seed_hold_line() -> void:
 ## --war-hint: a spy report of foreign men a few km off the focus, come in.
 func _seed_war_hint() -> void:
 	var at := Vector2(-1, -1)
-	for q in WarRoom.pieces(session.kernel.data, session.kernel.state):
+	for q in WarRoom._pieces(session.kernel.data, session.kernel.state):
 		if not q.naval and (_war_focus == "" or q.code == _war_focus):
 			at = q.at
 			break
@@ -2952,7 +2952,7 @@ func _frozen_capture() -> void:
 		_shot_frame += 1
 		return
 	var measured := view._units.group_geometry()
-	var final_hash := SaveLoad.state_hash(session.kernel.state)
+	var final_hash := SaveLoad._state_hash(session.kernel.state)
 	var pieces := {}
 	for code: String in measured: pieces[code] = view._units.built_piece(code)
 	var checked := battle_capture_check(view._ctx, measured, _frozen_loaded_hash, final_hash, pieces)

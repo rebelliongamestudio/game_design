@@ -35,7 +35,7 @@ var m_skim := 0
 var m_fee := 0
 var m_buy := 0
 var m_bought: Dictionary = {}
-@export_group(UNLESS_AT_REST)
+@export_group(_UNLESS_AT_REST)
 ## The point ordered while the line runs, or null.
 var pending: Point = null
 

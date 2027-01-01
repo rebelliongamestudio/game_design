@@ -21,7 +21,7 @@ func after_each() -> void:
 
 func _said(letter: Missive, key: String) -> String:
 	var fact := letter.fact(key)
-	return "" if fact == null else Words.fact_line(NameAnswers.of(data, s), fact)
+	return "" if fact == null else Words.fact_line(NameAnswers._of(data, s), fact)
 
 
 ## The letter's lines in both languages, each whole: worded, no key and no empty slot showing.
@@ -29,7 +29,7 @@ func _whole(letter: Missive) -> void:
 	for locale: String in ["en", "zh"]:
 		TranslationServer.set_locale(locale)
 		for fact in letter.facts:
-			var line := Words.fact_line(NameAnswers.of(data, s), fact)
+			var line := Words.fact_line(NameAnswers._of(data, s), fact)
 			assert_ne(line, "")
 			assert_false(line.contains("letter.") or line.contains("{") or line.contains("}"), "%s: %s" % [locale, line])
 	TranslationServer.set_locale("en")
@@ -68,10 +68,10 @@ func test_the_dues_letters_figures_are_what_the_orders_bring() -> void:
 	var letter := _withholds(HOUSE)
 	var press := (letter.fact("choice@" + HOUSE) as Missive.Said).text["params"]["press"]["params"] as Dictionary
 	var worth := HouseContract.forgive_worth(data, s, HOUSE)
-	assert_eq(MissiveBoard.orders_of(data, s, letter).map(func(o: OrderOffer) -> String: return o.request.action_code),
+	assert_eq(MissiveBoard._orders_of(data, s, letter).map(func(o: OrderOffer) -> String: return o.request.action_code),
 		["DUES_PRESS", "DUES_FORGIVE"])
-	for offer in MissiveBoard.orders_of(data, s, letter):
-		assert_true(offer.allowed(), Words.text(NameAnswers.of(data, s), offer.error))
+	for offer in MissiveBoard._orders_of(data, s, letter):
+		assert_true(offer.allowed(), Words.text(NameAnswers._of(data, s), offer.error))
 	var forgiving := s.copy()
 	var before := HouseBook.of(forgiving, HOUSE).memory
 	HouseContract.forgive(data, forgiving, HOUSE)
@@ -79,7 +79,7 @@ func test_the_dues_letters_figures_are_what_the_orders_bring() -> void:
 	var pressing := CrownOrders.of(data, s, ActionRequest.make("DUES_PRESS", {"house": HOUSE}))
 	pressing.carry_out()
 	assert_eq(Msg.num(int((pressing.effects[0] as Change.OfMetric).delta)), String(press["gold"]))
-	for offer in MissiveBoard.orders_of(data, s, letter):
+	for offer in MissiveBoard._orders_of(data, s, letter):
 		assert_false(offer.allowed(), "nothing is owed any more")
 
 
@@ -89,10 +89,10 @@ func test_an_old_letters_order_takes_what_is_owed_that_day() -> void:
 	HouseBook.edit_of(s, HOUSE).unpaid = 40
 	HouseBook.edit_of(s, HOUSE).purse = 500
 	s.realm.treasury = 1000.0
-	var press := MissiveBoard.orders_of(data, s, letter)[0]
+	var press := MissiveBoard._orders_of(data, s, letter)[0]
 	ActionSystem.new(data).execute(press.request, s)
 	assert_eq([HouseBook.of(s, HOUSE).unpaid, HouseBook.of(s, HOUSE).purse], [0, 460])
-	for offer in MissiveBoard.orders_of(data, s, letter):
+	for offer in MissiveBoard._orders_of(data, s, letter):
 		assert_eq(Msg.key_of(offer.error), "order.refused.nothing_owed", "and then the letter says why not")
 
 
@@ -101,7 +101,7 @@ func test_a_house_with_an_empty_purse_offers_nothing_to_press_for() -> void:
 	HouseBook.edit_of(s, HOUSE).purse = 0
 	var letter := MonthLetters._dues_withheld(data, s, [HOUSE])
 	assert_string_contains(_said(letter, "choice@" + HOUSE), "Its purse is empty")
-	assert_false(MissiveBoard.orders_of(data, s, letter)[0].allowed())
+	assert_false(MissiveBoard._orders_of(data, s, letter)[0].allowed())
 	_whole(letter)
 
 
@@ -270,7 +270,7 @@ func test_a_bad_month_of_the_marshals_names_the_regiments_in_trouble_first() -> 
 		"days@" + codes[2], "days@" + codes[1], "days@" + codes[3],
 		"fed@" + SupplyLines.home_town(data, s, codes[0])])
 	assert_string_contains(_said(letter, "needs_0"), "under %d days of supplies are left with %s" % [
-		int(data.bal("army_supply_low_days")), Words.say(NameAnswers.of(data, s), "words.regiment", {"regiment": codes[2]})])
+		int(data.bal("army_supply_low_days")), Words.say(NameAnswers._of(data, s), "words.regiment", {"regiment": codes[2]})])
 	assert_string_contains(_said(letter, "needs_1"), "is cut")
 	assert_string_contains(_said(letter, "needs_2"), "lies ahead of them")
 	TranslationServer.set_locale("zh")
@@ -313,7 +313,7 @@ func test_a_town_that_runs_low_under_a_line_is_named() -> void:
 	var letter := MonthLetters.marshal(data, s, 1, rows)
 	assert_null(letter.fact("well"))
 	assert_string_contains(_said(letter, "needs_0"), "the stores of %s are running out, and nothing else feeds %s" % [
-		data.burgs[town].label, Words.say(NameAnswers.of(data, s), "words.regiment", {"regiment": codes[1]})])
+		data.burgs[town].label, Words.say(NameAnswers._of(data, s), "words.regiment", {"regiment": codes[1]})])
 	_whole(letter)
 	var point := SupplyLine.Point.new()
 	point.town = town

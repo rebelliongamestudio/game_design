@@ -16,7 +16,7 @@ class Beat:
 
 	var event_id := ""
 	var due_tick := 0
-	@export_group(UNLESS_AT_REST)
+	@export_group(_UNLESS_AT_REST)
 	var note := {}  ## the message said before its scene; {} for none
 	## The absolute day it opens on, at the latest where its row waits for something
 	## (StoryEvent.awaits); _NO_LAST_DAY for one that only waits; 0 for a beat of a month.
@@ -42,7 +42,7 @@ class Reckoning extends StateRecord:
 ## What the council has been told of a host at war with the crown (WarBeats): the days on which its beats were laid, -1
 ## until they are. The invasion's stand under the first host of it that crossed.
 class WarTold extends StateRecord:
-	@export_group(UNLESS_AT_REST)
+	@export_group(_UNLESS_AT_REST)
 	var beat_day := -1   ## that it has come, or of a foray that it has gone
 	var after_day := -1  ## how it ended
 
@@ -53,7 +53,7 @@ var pity := 0  ## the months since the last event of the random pool
 var scheduled: Array[Beat] = []  ## in the order they were laid
 var flags: Array[String] = []  ## the facts the story has set down
 var last_action_tick: Dictionary[String, int] = {}  ## order (or law) -> the month it was last given
-@export_group(UNLESS_AT_REST)
+@export_group(_UNLESS_AT_REST)
 var reckoning: Reckoning = null  ## null until its month has opened
 var last_day_beat := 0  ## the absolute day on which a beat last opened by its day, 0 for none yet
 var war_told: Dictionary[String, WarTold] = {}  ## host -> what the council has been told of it

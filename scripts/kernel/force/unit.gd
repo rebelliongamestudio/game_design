@@ -37,7 +37,7 @@ var is_royal := false
 ## The regiment of the pack it was split from; "" for a fleet or a whole regiment.
 var parent_code := ""
 var camp_town := ""
-@export_group(UNLESS_AT_REST)
+@export_group(_UNLESS_AT_REST)
 ## The arm it was raised in, the unit it was split from and why (a message).
 var organization_arm := ""
 var organization_parent := ""
@@ -122,7 +122,7 @@ class Part:
 	var arm := ""
 	var equipment_count := 0
 	var crew_per_element := 0
-	@export_group(UNLESS_AT_REST)
+	@export_group(_UNLESS_AT_REST)
 	var origin_basis := ""
 	var origin_reason: Variant = null
 

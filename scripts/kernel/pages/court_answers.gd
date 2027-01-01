@@ -155,4 +155,4 @@ func seat_offers(seat: String) -> Array[OrderOffer]:
 
 ## The stories that have opened, in the table's order.
 func stories() -> Array[Chronicle.Story]:
-	return Chronicle.stories(_repo, _state())
+	return Chronicle._stories(_repo, _state())

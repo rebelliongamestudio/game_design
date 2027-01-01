@@ -13,7 +13,7 @@ const MANOR := 4_000_000
 
 const NONE := -1
 
-@export_group(SAVED_BY_HAND)   # Land saves what moved, by its name
+@export_group(_SAVED_BY_HAND)   # Land saves what moved, by its name
 var id := NONE
 var code := ""                ## what a save calls it; a manor's is its cell
 var parent := NONE            ## the place it lies in; NONE for a realm, and for a manor of the wildlands

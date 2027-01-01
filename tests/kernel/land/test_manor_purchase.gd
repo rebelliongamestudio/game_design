@@ -254,7 +254,7 @@ func test_a_manor_that_leaves_control_unchanged_is_bought_as_before() -> void:
 func test_a_manor_nobody_holds_is_not_for_sale() -> void:
 	var beside := -1
 	for cell: int in data.manors:
-		if MapManors.owner_of(data, s, cell) == "" and ManorPrice.annex_target(data, s, cell) != "":
+		if MapManors.owner_of(data, s, cell) == "" and ManorPrice._annex_target(data, s, cell) != "":
 			beside = cell
 	assert_gt(beside, -1, "the pack has one beside the realm")
 	s.realm.treasury = 1000000.0

@@ -40,7 +40,7 @@ static func add(state: GameState, id: String, kind: String, label: Variant, cell
 
 
 ## Ends a hazard now (an event's hook); its record stays.
-static func end_now(state: GameState, id: String) -> void:
+static func _end_now(state: GameState, id: String) -> void:
 	if state.country.hazards.has(id):
 		state.country.hazard_to_write(id).end = state.tick
 
@@ -83,7 +83,7 @@ static func at_point(repo: DataRepository, state: GameState, at: Vector2) -> Arr
 ## with a cell whose centre is within two of the land grid's buckets of the
 ## point (MapEconomy.cell_at).
 static func reach_px(repo: DataRepository, state: GameState, id: String) -> Rect2:
-	var land := MapEconomy.land_grid(repo)
+	var land := MapEconomy._land_grid(repo)
 	var centres := land.centres
 	var out := Rect2()
 	var first := true
@@ -170,9 +170,9 @@ static func pace_permille(repo: DataRepository, state: GameState, at: Vector2) -
 
 
 ## A manor's chief good under the active hazards holding its cell, per mille
-## (1000 none): each kind's yield_permille, where `good` is one of its goods, and never less than the
+## (1000 none): each kind's _yield_permille, where `good` is one of its goods, and never less than the
 ## manor's working buildings save of it (a granary: BuildingRule.Yield.lean).
-static func yield_permille(repo: DataRepository, state: GameState, cell: int, good: String) -> int:
+static func _yield_permille(repo: DataRepository, state: GameState, cell: int, good: String) -> int:
 	var p := 1000
 	for id: String in at_cell(state, cell):
 		var k := HazardKind.find(repo, state.country.hazards[id].kind)

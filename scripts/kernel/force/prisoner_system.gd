@@ -100,7 +100,7 @@ class __Source:
 
 
 ## `count` people shared out among the receivers by their shares, in code order.
-static func allocate(receivers: Dictionary[String, int], count: int) -> Dictionary[String, int]:
+static func _allocate(receivers: Dictionary[String, int], count: int) -> Dictionary[String, int]:
 	var codes := receivers.keys()
 	codes.sort()
 	var weights: Array = []
@@ -170,7 +170,7 @@ static func capture(repo: DataRepository, state: GameState, taking: Capture, bat
 		if not people.has(person) or not taking.receivers.has(pinned[person]):
 			return Captured.not_done(Msg.diag("prisoner_system.named_custody_identify_captured_person"))
 	# Those whose captor is known have their places there before the rest are shared out.
-	var room := allocate(taking.receivers, total - pinned.size())
+	var room := _allocate(taking.receivers, total - pinned.size())
 	var takers := pinned.duplicate()   # person -> who takes them
 	var names := people.keys()
 	names.sort()
@@ -382,7 +382,7 @@ static func make_peace(repo: DataRepository, state: GameState, code: String, rea
 ## nobody holds him any more ("dead", with no holder). A death off the field asks
 ## it in the step that kills him (MilitaryRoster.person_died). `reason`: of the
 ## death; null keeps the batch's own.
-static func close_dead(state: GameState, reason: Variant = null) -> void:
+static func _close_dead(state: GameState, reason: Variant = null) -> void:
 	for batch in state.force.prisoner_batches:
 		if not batch.is_held() or batch.named_ids.is_empty():
 			continue

@@ -100,7 +100,7 @@ func _books() -> Dictionary:
 		"people": int(WorldFigures.value_of(repo, state, WorldField.people_path(province, "rural_population"))),
 		"gold": int(state.realm.treasury), "strategic": int(state.realm.strategic),
 		"in_town": TownStores.stock_of(state, town).crown,
-		"in_towns": TownStores.total(state, "crown")}
+		"in_towns": TownStores._total(state, "crown")}
 
 
 func _letters() -> Array:
@@ -134,7 +134,7 @@ func test_an_ended_levy_stays_ended_and_blocks_nothing() -> void:
 	Regiment.edit_of(state, code).tie.captured = true
 	_days(1)
 	var saved := SuiteData.reloaded(state)
-	assert_eq(SaveLoad.state_hash(saved), SaveLoad.state_hash(state))
+	assert_eq(SaveLoad._state_hash(saved), SaveLoad._state_hash(state))
 	var books := _books()
 	_days(3)
 	assert_eq(_books(), books)
@@ -327,9 +327,9 @@ func test_the_marshals_letter_says_all_of_it_in_both_languages() -> void:
 	var seen: Array[String] = []
 	for language: String in ["en", "zh"]:
 		TranslationServer.set_locale(language)
-		var lines: Array[String] = [Words.text(NameAnswers.of(repo, state), letter.title)]
+		var lines: Array[String] = [Words.text(NameAnswers._of(repo, state), letter.title)]
 		for f: Missive.Fact in letter.facts:
-			lines.append(Words.text(NameAnswers.of(repo, state), f.label) + Words.text(NameAnswers.of(repo, state), f.told()))
+			lines.append(Words.text(NameAnswers._of(repo, state), f.label) + Words.text(NameAnswers._of(repo, state), f.told()))
 		var said := "\n".join(lines)
 		assert_false("letter." in said or "{" in said or "army.assembly" in said, said)
 		assert_string_contains(said, repo.burgs[town].label)

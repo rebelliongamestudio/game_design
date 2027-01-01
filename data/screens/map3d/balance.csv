@@ -40,7 +40,7 @@ map_manor_shade_step,0.12,"manor views: how far each shade level moves a manor's
 map_biome_blur_px,4,"BIOMES LAYER: radius in native map px over which one biome's tile fades into the next (no cell shape may show; 40 read too soft, 24 keeps the terrain legible) — BAKED into assets/maps/<id>/world_biome_weights_N.png by tools/bake_biome_weights.gd, so re-run it after changing this"
 map3d_route_grab_px,10,"march waypoints: on the 3D map a left press this near (design px) a planned route's waypoint takes it, this near its line inserts one (Map3DRouteEdit)"
 map3d_route_handle_px,5,"march waypoints: the radius (design px) of the ring each waypoint of a planned route is drawn with on the 3D map (Map3DHudRuler)"
-map_biome_hill_height,45,BIOMES LAYER: cell height at/above which a land pixel wears the HILL tile (biome id 13) — about the top 30% of beria's land. MapIndex.raise_high_ground; re-bake with tools/bake_relief.gd after changing
+map_biome_hill_height,45,BIOMES LAYER: cell height at/above which a land pixel wears the HILL tile (biome id 13) — about the top 30% of beria's land. MapIndex._raise_high_ground; re-bake with tools/bake_relief.gd after changing
 map_biome_mountain_height,62,BIOMES LAYER: cell height at/above which a pixel wears the MOUNTAIN tile (id 14) — about the top 10% of the land
 map_biome_peak_height,72,BIOMES LAYER: cell height at/above which a pixel wears the PEAK tile (id 15). At 80 the snow is scattered white specks; at 72 the peaks join into a range
 map_relief_blur_px,4,"BIOMES LAYER: native px of smoothing on the height field before the slope is taken — just enough to kill the cell edges, not the landforms (the first bake used the tiles' own radius 3 at 1/4 scale, i.e. 48 native px)"

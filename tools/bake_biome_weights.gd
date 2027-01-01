@@ -3,7 +3,7 @@ extends SceneTree
 ## (the BIOMES LAYER): per biome 1..12, its share of the
 ## LAND within screens/map3d/balance.csv map_biome_blur_px of every point, at 1/scale of
 ## the index's resolution, four biomes per RGBA image
-## (MapIndex.bake_biome_weights). Mixed by these, one biome fades into the
+## (MapIndex._bake_biome_weights). Mixed by these, one biome fades into the
 ## next with no cell edge.
 ## Re-run after changing map_biome_blur_px or re-importing the pack.
 ## No autoloads needed:
@@ -11,10 +11,10 @@ extends SceneTree
 ##     -s tools/bake_biome_weights.gd -- [--map ID]  (default: data/world/maps.csv is_default) [--scale 4]
 ## A tool, not simulation: it reads the clock to report its own run time.
 
-const BIOMES := 16  # 13..15 are the high ground (MapIndex.raise_high_ground)
+const BIOMES := 16  # 13..15 are the high ground (MapIndex._raise_high_ground)
 
 func _init() -> void:
-	var map := DataRepository.default_pack_id()
+	var map := DataRepository._default_pack_id()
 	var scale := 4
 	var args := OS.get_cmdline_user_args()
 	for i in range(args.size() - 1):
@@ -32,7 +32,7 @@ func _init() -> void:
 		return
 	var t0 := Time.get_ticks_msec()
 	var radius := maxi(int(round(blur / float(scale))), 0)
-	var baked := MapIndex.bake_biome_weights(img, scale, radius, BIOMES)
+	var baked := MapIndex._bake_biome_weights(img, scale, radius, BIOMES)
 	var ok := true
 	for i in baked.size():
 		var out := ProjectSettings.globalize_path(dir + "/world_biome_weights_%d.png" % i)

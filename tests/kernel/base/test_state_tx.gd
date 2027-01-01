@@ -16,8 +16,8 @@ func _fields(s: GameState) -> Dictionary:
 		var name: String = p["name"]
 		if name in ["rng", "cache", "commits", "news_posts"]:   # cache: unsaved, each its own
 			continue
-		if name in GameState.RECORDS:   # compared by what they hold
-			out[name] = StateRecord.records_in(s.get(name)).map(
+		if name in GameState._RECORDS:   # compared by what they hold
+			out[name] = StateRecord._records_in(s.get(name)).map(
 				func(r: StateRecord) -> PackedByteArray: return var_to_bytes(r.to_dict()))
 			continue
 		if s.get(name) is SubjectData:
@@ -31,7 +31,7 @@ func _fields(s: GameState) -> Dictionary:
 func test_a_copy_saves_exactly_as_its_original() -> void:
 	for name: String in Corpus.NAMES:
 		var s := Corpus.build(name)
-		assert_eq(SaveLoad.state_hash(s.copy()), SaveLoad.state_hash(s), name)
+		assert_eq(SaveLoad._state_hash(s.copy()), SaveLoad._state_hash(s), name)
 
 
 ## A save round trip also normalises what it reads back
@@ -42,14 +42,14 @@ func test_a_copy_holds_what_the_old_save_round_trip_held() -> void:
 		var s := Corpus.build(name)
 		var by_copy := _fields(s.copy())
 		var saved := s.to_dict()   # not through JSON: that sorts the keys of a table
-		var by_round_trip := _fields(GameState.from_dict(saved))
+		var by_round_trip := _fields(GameState._from_dict(saved))
 		for field: String in by_round_trip:
 			assert_true(by_copy[field] == by_round_trip[field], "%s: %s" % [name, field])
 
 
 func test_a_copy_is_independent_of_its_original() -> void:
 	var s := Corpus.build("battle")
-	var before := SaveLoad.state_hash(s)
+	var before := SaveLoad._state_hash(s)
 	var c := s.copy()
 	c.realm.treasury = c.realm.treasury + 1.0
 	var code := String(c.force.regiments.keys()[0])
@@ -57,8 +57,8 @@ func test_a_copy_is_independent_of_its_original() -> void:
 	Character.edit_of(c, c.people.characters.keys()[0]).change_opinion(5, "test", c.tick)
 	Battle.edit_of(c, c.battle.battles[0].id).rounds = 99
 	c.rng.randf()
-	assert_eq(SaveLoad.state_hash(s), before, "the original is untouched")
-	assert_ne(SaveLoad.state_hash(c), before)
+	assert_eq(SaveLoad._state_hash(s), before, "the original is untouched")
+	assert_ne(SaveLoad._state_hash(c), before)
 
 
 func test_a_copied_stream_draws_what_the_original_draws() -> void:
@@ -97,28 +97,28 @@ func _write(work: GameState) -> void:
 
 func test_an_uncommitted_transaction_changes_nothing() -> void:
 	var s := Corpus.build("opening")
-	var before := SaveLoad.state_hash(s)
+	var before := SaveLoad._state_hash(s)
 	var tx := StateTx.begin(s)
 	_write(tx.work)
 	tx.work.force.military_cohorts.clear()
 	tx.rollback()
-	assert_eq(SaveLoad.state_hash(s), before)
+	assert_eq(SaveLoad._state_hash(s), before)
 
 
 func test_a_dropped_transaction_rolls_back_when_freed() -> void:
 	var s := Corpus.build("opening")
-	var before := SaveLoad.state_hash(s)
+	var before := SaveLoad._state_hash(s)
 	var trial := func() -> void:
 		var tx := StateTx.begin(s)
 		_write(tx.work)   # returns without a commit, like a refusal
 	trial.call()
-	assert_eq(SaveLoad.state_hash(s), before)
+	assert_eq(SaveLoad._state_hash(s), before)
 
 
 func test_a_copy_has_its_own_tables_of_the_same_records() -> void:
 	var s := Corpus.build("opening")
 	var c := s.copy()
-	for field: String in GameState.RECORDS:
+	for field: String in GameState._RECORDS:
 		if s.get(field) is Dictionary or s.get(field) is Array:   # a field that is one record has no table
 			assert_false(is_same(c.get(field), s.get(field)), field)
 		assert_eq(c.get(field), s.get(field), field + ": the records themselves")

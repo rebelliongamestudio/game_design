@@ -12,7 +12,7 @@ var order := ""           ## the order's code; EVENT_CHOICE for an answer given 
 var label: Variant = ""   ## what it is called, a message: the order's name, a decreed law, the king's answer
 var axis := ""            ## what set them apart, one of AuthoredPerson.AXES
 var since_day := 0        ## the day it broke out, counted from the reign's first
-@export_group(UNLESS_AT_REST)
+@export_group(_UNLESS_AT_REST)
 var law := ""             ## a quarrel over a decree: the law's code
 var was: Variant = null   ## and what stood before it: a range law's whole number, else the value's name
 

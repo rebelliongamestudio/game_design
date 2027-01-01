@@ -17,7 +17,7 @@ const DESERTERS := "deserters"     ## how many run, against the usual, per mille
 const __STANDING: Array[String] = [LawEffect.MARK, LawEffect.PACE, DESERTERS]
 
 ## The laws whose rate is gold in the month's purses (ManorEconomy.rates_of).
-const RATES: Array[String] = ["tax_rate", "tariff_rate"]
+const __RATES: Array[String] = ["tax_rate", "tariff_rate"]
 
 
 class Figure:
@@ -45,14 +45,14 @@ var once: Array[Figure] = []
 var judged: OrderOutcome
 
 
-static func of(repo: DataRepository, state: GameState, p_law: String, p_value: String) -> LawAhead:
+static func _of(repo: DataRepository, state: GameState, p_law: String, p_value: String) -> LawAhead:
 	var out := LawAhead.new()
 	out.law = p_law
 	out.value = p_value
 	var now := __month(repo, state, p_law)
 	var kept := RealmEconomy.set_aside(state)
 	var tx := StateTx.begin(state)
-	out.judged = LawJudgement.foretell(repo, tx.work, p_law, p_value)
+	out.judged = LawJudgement._foretell(repo, tx.work, p_law, p_value)
 	var paid: Dictionary[String, float] = {}
 	for line in LawDecrees.arrive_everywhere(repo, tx.work, p_law, p_value):
 		paid[line.metric] = paid.get(line.metric, 0.0) + line.delta
@@ -95,7 +95,7 @@ static func __good(repo: DataRepository, what: String) -> int:
 ## What `p_law` is worth a month in `state`: what -> how much, by the rules that settle the month.
 static func __month(repo: DataRepository, state: GameState, p_law: String) -> Dictionary[String, float]:
 	var out: Dictionary[String, float] = {}
-	if p_law in RATES:
+	if p_law in __RATES:
 		var split := RealmEconomy.purses(repo, state)
 		out[DUES] = split.crown.tax
 		out[OWN_TAX] = split.lord.tax

@@ -5,7 +5,7 @@ extends RefCounted
 
 
 ## Promises reserve released civilians at their original population source.
-static func restricted(state: GameState, province: String, field := "") -> int:
+static func _restricted(state: GameState, province: String, field := "") -> int:
 	var total := 0
 	for cohort: MilitaryCohort in state.force.military_cohorts.values():
 		if cohort.source_province != province:
@@ -19,7 +19,7 @@ static func restricted(state: GameState, province: String, field := "") -> int:
 
 ## Msg.ok(), or why `person` may not serve: a live promise not to fight
 ## (order.refused.commander_promised[_until]), its saved reason nested.
-static func service_refusal(state: GameState, person: String) -> Dictionary:
+static func _service_refusal(state: GameState, person: String) -> Dictionary:
 	if person.is_empty():
 		return Msg.ok()
 	# The person's first cohort by id that holds a live promise answers. UnitGait asks
@@ -55,4 +55,4 @@ static func available(repo: DataRepository, state: GameState, province: String, 
 		return 0
 	@warning_ignore("integer_division")
 	var eligible := int(people) * clampi(int(repo.bal("recruitment_eligible_permille")), 0, 1000) / 1000
-	return maxi(0, eligible - MilitaryCohort.held_from(state, province, field) - restricted(state, province, field))
+	return maxi(0, eligible - MilitaryCohort.held_from(state, province, field) - _restricted(state, province, field))

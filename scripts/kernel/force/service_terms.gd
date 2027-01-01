@@ -18,9 +18,9 @@ static func of(repo: DataRepository, state: GameState, code: String) -> ServiceT
 	var out := of_unit(repo, unit)
 	if out.__is_common():
 		if Regiment.militia_town_of(state, code) != "":
-			out = OfMilitia.new()
+			out = __OfMilitia.new()
 		elif state.force.regiments.has(code) and HouseMen.house_of(repo, state, code) != MapManors.crown(state):
-			out = OfHouse.new(state.force.regiments[code], HouseMen.is_kings(repo, state, code))
+			out = __OfHouse.new(state.force.regiments[code], HouseMen.is_kings(repo, state, code))
 		out.__unit = unit
 	return out
 
@@ -29,9 +29,9 @@ static func of(repo: DataRepository, state: GameState, code: String) -> ServiceT
 static func of_unit(repo: DataRepository, unit: Unit) -> ServiceTerms:
 	var out := ServiceTerms.new()
 	if unit != null and repo.companies.has(unit.company):
-		out = OfCompany.new(repo.companies[unit.company])
+		out = __OfCompany.new(repo.companies[unit.company])
 	elif unit != null and unit.is_royal:
-		out = OfHousehold.new()
+		out = __OfHousehold.new()
 	out.__unit = unit
 	return out
 
@@ -90,7 +90,7 @@ func may_send_a_champion() -> bool:
 
 
 ## Whether it brings a captain of its own, who is no person of the court and leads it wherever it is sent.
-func brings_its_captain() -> bool:
+func _brings_its_captain() -> bool:
 	return false
 
 
@@ -122,7 +122,7 @@ func is_for_hire() -> bool:
 # --- Whose terms are their own ------------------------------------------------------
 
 ## A company of soldiers for hire (Companies, docs/design/ECONOMY_SYSTEM.md §5.6).
-class OfCompany:
+class __OfCompany:
 	extends ServiceTerms
 
 	var __rule: CompanyRule
@@ -140,7 +140,7 @@ class OfCompany:
 		return false
 
 
-	func brings_its_captain() -> bool:
+	func _brings_its_captain() -> bool:
 		return true
 
 
@@ -165,7 +165,7 @@ class OfCompany:
 
 
 ## A town's militia (TownMilitia): raised in it, and gone when it is beaten or no longer needed.
-class OfMilitia:
+class __OfMilitia:
 	extends ServiceTerms
 
 	func stays_in_its_town() -> bool:
@@ -177,7 +177,7 @@ class OfMilitia:
 
 
 ## The royal household, the king's own guard: whoever leads it stays by him.
-class OfHousehold:
+class __OfHousehold:
 	extends ServiceTerms
 
 	func may_send_a_champion() -> bool:
@@ -186,7 +186,7 @@ class OfHousehold:
 
 ## A house's men (HouseLevies, docs/design/ECONOMY_SYSTEM.md §5): their house keeps them at home, and in the king's
 ## service for their free days of the year.
-class OfHouse:
+class __OfHouse:
 	extends ServiceTerms
 
 	var __service: Regiment.HouseService

@@ -2,7 +2,6 @@ extends GutTest
 ## The regiments a campaign opens with, divided at the living cap (OpeningDivision). What the enlistment makes of the
 ## parts: test_military_bootstrap.
 const SuiteData := preload("res://tests/suite_data.gd")
-const Commanders := preload("res://scripts/kernel/force/military_commanders.gd")
 
 const CODE := "u"
 const SECOND := "u:living:v2:1"
@@ -22,8 +21,8 @@ func before_each() -> void:
 	state.force.regiments.clear()
 	var realm := repo.resolve_realm("player_realm")
 	province = state.land.provinces_of(realm)[0]
-	officer = Commanders.pick(repo, state, realm, "cavalry", {})
-	spare = Commanders.pick(repo, state, realm, "cavalry", {officer: true})
+	officer = MilitaryCommanders.pick(repo, state, realm, "cavalry", {})
+	spare = MilitaryCommanders.pick(repo, state, realm, "cavalry", {officer: true})
 	_pool([officer, spare])
 
 

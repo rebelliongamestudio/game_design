@@ -45,7 +45,7 @@ func test_a_unit_stands_in_four_files_by_three_ranks_and_thins_from_the_back() -
 	var ctx := Map3DContext.new(repo, {"pack_origin": [0, 0], "m_per_px": 50.0})
 	ctx.game.reign = ReignAnswers.of(ctx.game.repo, state)
 	var reg := Units.row(repo, foe, state)
-	var frozen := SaveLoad.state_hash(state)
+	var frozen := SaveLoad._state_hash(state)
 	var sampled := Map3DBattleGroups.sample(ctx, ctx.game, foe)
 	var rows := sampled.groups
 	var at := Units.at_m(repo, state, foe)
@@ -72,17 +72,17 @@ func test_a_unit_stands_in_four_files_by_three_ranks_and_thins_from_the_back() -
 	files.sort()
 	for i in 3:
 		assert_almost_eq(files[i + 1] - files[i], pitch.x, 0.01, "the files stand a pitch apart")
-	assert_eq(SaveLoad.state_hash(state), frozen, "drawing leaves the kernel's state as it was")
+	assert_eq(SaveLoad._state_hash(state), frozen, "drawing leaves the kernel's state as it was")
 	# the dead leave the block from its back; those left keep their places
 	assert_true(Personnel.move(repo, state, foe, "fit", "dead", 210).is_ok())
-	frozen = SaveLoad.state_hash(state)
+	frozen = SaveLoad._state_hash(state)
 	var after := Map3DBattleGroups.sample(ctx, ctx.game, foe)
 	assert_eq(after.groups.size(), 9, "940 men left: he is reckoned at three quarters")
 	Map3DBattleGroups.sync(repo, UnitSign.of(repo, reg), piece, after)
 	assert_eq(piece.build.figures, 9)
 	Map3DBattleGroups.place(ctx, ctx.cam, piece, Vector2.ZERO, false)
 	assert_eq(_spots(piece), spots.slice(0, 9), "a figure lost moves no place")
-	assert_eq(SaveLoad.state_hash(state), frozen, "nor does a loss drawn change it")
+	assert_eq(SaveLoad._state_hash(state), frozen, "nor does a loss drawn change it")
 
 
 ## The falls of the men lost are shown only for a sample the view knows as a loss.
@@ -139,7 +139,7 @@ func test_real_encounter_retains_ordinary_figure_size_and_returns_to_it() -> voi
 	assert_false(contacts.is_empty(), "real contact starts the encounter")
 	assert_false(state.battle.battles.is_empty())
 	assert_eq(state.battle.battles[0].att.units, [own], "marching into the enemy garrison makes the player attack")
-	var frozen := SaveLoad.state_hash(state)
+	var frozen := SaveLoad._state_hash(state)
 	for code: String in [own, foe]:
 		var piece := layer._build.piece_of(layer.ctx, layer.ctx.game, code)
 		assert_true(piece.in_battle())
@@ -147,7 +147,7 @@ func test_real_encounter_retains_ordinary_figure_size_and_returns_to_it() -> voi
 		for group: Map3DPiece.Group in piece.battle.groups:
 			assert_almost_eq(group.figure.build.node.scale.x, float(scales[code]) / LookTables.number("map3d_piece_size"), 0.0001,
 				code + " keeps its ordinary miniature size on contact")
-	assert_eq(SaveLoad.state_hash(state), frozen, "drawing never changes the saved battle")
+	assert_eq(SaveLoad._state_hash(state), frozen, "drawing never changes the saved battle")
 	Battle.take_off(state, Battle.ids(state))
 	for code: String in [own, foe]:
 		var piece := layer._build.piece_of(layer.ctx, layer.ctx.game, code)
@@ -268,11 +268,11 @@ func test_a_unit_stands_as_a_figure_for_each_hundred_of_its_men() -> void:
 	var path := WorldField.people_path(origin.source_province, origin.source_population_field)
 	state.land.set_people(origin.source_province, origin.source_population_field,
 		maxi(int(WorldFigures.value_of(repo, state, path)), MilitaryCohort.held_from(state, origin.source_province, origin.source_population_field) + 20000))
-	var before := SaveLoad.state_hash(state)
+	var before := SaveLoad._state_hash(state)
 	var refused := MilitaryRoster.mobilize(repo, state, "oversized-model-input", [MilitaryCohort.of("oversized-model-input", code, origin.source_province, origin.source_population_field,
 			"commoner", 10000)], "Rejected oversized model fixture")
 	assert_false(refused.is_ok())
-	assert_eq(SaveLoad.state_hash(state), before)
+	assert_eq(SaveLoad._state_hash(state), before)
 
 
 func test_a_unit_moved_or_turned_on_the_same_day_is_drawn_anew() -> void:
@@ -404,13 +404,13 @@ func test_group_mode_preserves_unit_seams() -> void:
 	assert_almost_eq(child.scale.x, source_scale, 0.0001, "legacy footprint setting cannot resize battle figures")
 	assert_eq(Vector2(child.global_position.x, child.global_position.z), source_xz)
 	assert_eq(piece.seat.camp_scale, camp_before)
-	var state_hash := SaveLoad.state_hash(state)
+	var state_hash := SaveLoad._state_hash(state)
 	layer._build.live = [code]
 	layer._build.roster_was = Map3DUnitBuild.roster_key(layer.ctx.game)
 	layer.shown = true
 	layer.step(0.0)
 	ctx.cam.camera_moved.emit()
-	assert_eq(SaveLoad.state_hash(state), state_hash, "refresh/paused step/camera operations remain read-only")
+	assert_eq(SaveLoad._state_hash(state), state_hash, "refresh/paused step/camera operations remain read-only")
 	for group: Map3DPiece.Group in piece.battle.groups:
 		var node: Node3D = group.figure.build.node
 		var screen := ctx.cam.camera.unproject_position(node.global_position) / ctx.cam.viewport_px_scale()

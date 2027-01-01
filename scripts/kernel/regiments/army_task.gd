@@ -37,7 +37,7 @@ class Member:
 	var status := PENDING         ## how it stands to the newest revision
 	var received_revision := 0    ## the newest that reached it; 0: none yet
 	var received_day := 0
-	@export_group(UNLESS_AT_REST)
+	@export_group(_UNLESS_AT_REST)
 	var released := false         ## it left the task: its house sent it home
 	var phase := ""               ## how far its travel for `travel_revision` has got
 	var reason: Variant = ""

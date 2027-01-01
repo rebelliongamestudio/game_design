@@ -42,7 +42,7 @@ func _name(x: Variant) -> String:
 
 
 func _supply_rows() -> Dictionary:
-	for s in WarFolio.sections(repo, state, code):
+	for s in WarFolio._sections(repo, state, code):
 		if s.key == "supply":
 			var out := {}
 			for row in s.rows:
@@ -53,7 +53,7 @@ func _supply_rows() -> Dictionary:
 
 func _brief_rows() -> Dictionary:
 	var out := {}
-	for row in WarFolio.brief(repo, state, code).rows:
+	for row in WarFolio._brief(repo, state, code).rows:
 		out[_name(row.label)] = row.text
 	return out
 
@@ -65,7 +65,7 @@ func _point_in(province: String) -> Vector2:
 
 
 func _slip(province: String, unit: String) -> Array:
-	var lines := WarGround.lines(repo, WarGround.reading(repo, state, _point_in(province), unit))
+	var lines := WarGround._lines(repo, WarGround._reading(repo, state, _point_in(province), unit))
 	return lines.map(func(l: SlipLine) -> Variant: return l.text)
 
 
@@ -128,12 +128,12 @@ func test_the_intel_ink_names_a_stripped_province() -> void:
 		if sheet != null:
 			break
 	assert_not_null(sheet, "a province on a sheet")
-	var ink := WarIntelInk.strokes(repo, NameAnswers.of(repo, state), SuiteData.war_room(repo, state), SuiteData.land(repo, state), _letters(), sheet, 1024)
+	var ink := WarIntelInk.strokes(repo, NameAnswers._of(repo, state), SuiteData.war_room(repo, state), SuiteData.land(repo, state), _letters(), sheet, 1024)
 	assert_gte((ink["stripped"] as Array).size(), 1)
 	var names: Array = (ink["stripped"] as Array).map(func(x: Dictionary) -> String: return String(x["text"]))
 	assert_has(names, String(TranslationServer.translate("conduct.ink_stripped")))
 	SuiteData.grow_again(state)
-	assert_eq((WarIntelInk.strokes(repo, NameAnswers.of(repo, state), SuiteData.war_room(repo, state), SuiteData.land(repo, state), _letters(), sheet, 1024)["stripped"] as Array).size(), 0)
+	assert_eq((WarIntelInk.strokes(repo, NameAnswers._of(repo, state), SuiteData.war_room(repo, state), SuiteData.land(repo, state), _letters(), sheet, 1024)["stripped"] as Array).size(), 0)
 
 
 # --- the folio and the card
@@ -158,12 +158,12 @@ func test_under_arms_excludes_the_deserted() -> void:
 	var want := WarRoom.group(heads - 30)
 	assert_eq(_brief_rows()["war.folio.label.under_arms"], want)
 	var comp := {}
-	for s in WarFolio.sections(repo, state, code):
+	for s in WarFolio._sections(repo, state, code):
 		if s.key == "composition":
 			for row in s.rows:
 				comp[_name(row.label)] = row.text
 	assert_eq(comp["war.folio.label.under_arms"], want)
-	assert_eq(MapRegiments.army_card(repo, code, state).fact("under_arms").text, str(heads - 30))
+	assert_eq(MapRegiments._army_card(repo, code, state).fact("under_arms").text, str(heads - 30))
 
 
 func test_under_arms_never_below_nothing() -> void:
@@ -182,7 +182,7 @@ func test_the_card_names_the_state_and_the_deserted() -> void:
 ## The facts of its card that a message names, by that message's key.
 func _told() -> Dictionary:
 	var out := {}
-	for f in MapRegiments.army_card(repo, code, state).facts:
+	for f in MapRegiments._army_card(repo, code, state).facts:
 		if f.code == "":
 			out[_name(f.label)] = f.text
 	return out
@@ -191,7 +191,7 @@ func _told() -> Dictionary:
 # --- the kingdom card
 
 func _kingdom_lines(kingdom: String) -> Array:
-	return MapObjects.kingdom_card(repo, kingdom, state).lines
+	return MapObjects._kingdom_card(repo, kingdom, state).lines
 
 
 func test_kingdom_card_grievance_only_when_above_nothing() -> void:

@@ -49,7 +49,7 @@ func __told() -> Array[News]:
 	loan.to = "Harrow"
 	loan.repay = 100
 	loan.security = CrownLoan.Security.of_tariff(String(repo.burgs.keys()[0]))
-	return [LoanComesDue.of(loan, 2), LoanDefaulted.of(loan, 40, loan.security), PlotFound.of(repo.resolve_realm("neighbor_realm"), "Harrow", 50)]
+	return [LoanComesDue._of(loan, 2), LoanDefaulted._of(loan, 40, loan.security), PlotFound._of(repo.resolve_realm("neighbor_realm"), "Harrow", 50)]
 
 
 func test_what_happened_is_written_of_at_once() -> void:
@@ -62,9 +62,9 @@ func test_what_happened_is_written_of_at_once() -> void:
 ## An order is tried on a copy: what it would bring about is told there, and the king gets no letter of it.
 func test_what_is_only_tried_writes_to_nobody() -> void:
 	var tried := StateTx.trial(s)
-	var before := SaveLoad.state_hash(s)
+	var before := SaveLoad._state_hash(s)
 	for news in __told():
 		NewsBus.post(repo, tried, news)
 	assert_eq(tried.post.missives.size(), 3)
 	assert_true(s.post.missives.is_empty())
-	assert_eq(SaveLoad.state_hash(s), before)
+	assert_eq(SaveLoad._state_hash(s), before)

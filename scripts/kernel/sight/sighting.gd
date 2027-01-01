@@ -20,7 +20,7 @@ const KIND_HOST := "host"
 ## A host ghost's key: HOST_KEY + the host code.
 const HOST_KEY := "host:"
 ## A map pick of a ghost's piece names GHOST_CODE + its key (Map3DLayerUnits);
-## MapRegiments.army_card hands such a code to Sight.ghost_card.
+## MapRegiments._army_card hands such a code to Sight.ghost_card.
 const GHOST_CODE := "ghost:"
 ## Which source wins the same day: a sight over a spy over the rumour.
 const _RANK := {RUMOUR: 0, SPY: 1, SEEN: 2}

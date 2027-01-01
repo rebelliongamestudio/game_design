@@ -45,7 +45,7 @@ func test_a_day_in_parts_ends_as_the_day_run_whole() -> void:
 				a.resolve_decision(whole, out.decision.token, out.decision.choices[0])
 				out = a.resolve_day(whole)
 			assert_gt(_run_day(b, parted, repo), DayResolution.PHASES.size(), "a phase or a substep a part")
-		assert_eq(SaveLoad.state_hash(parted), SaveLoad.state_hash(whole), name)
+		assert_eq(SaveLoad._state_hash(parted), SaveLoad._state_hash(whole), name)
 
 
 func test_a_part_fights_one_battle_at_most_and_none_beside_the_march() -> void:
@@ -205,5 +205,5 @@ func test_a_crowded_march_in_parts_ends_as_the_day_run_whole() -> void:
 					engine.resolve_decision(s, out.decision.token, out.decision.choices[0])
 				out = engine.resolve_day(s, false, parts)
 			assert_eq(out.status, "complete")
-		ends.append(SaveLoad.state_hash(s))
+		ends.append(SaveLoad._state_hash(s))
 	assert_eq(ends[1], ends[0])

@@ -101,7 +101,7 @@ var siege_terms: Dictionary[String, SiegeTermsRule] = {}
 var siege_entries: Dictionary = {}
 ## The pack's, in the file's order. Cleared by MapPackLoader.load_map.
 var raid_hosts: Array[RaidHost] = []
-## The weakest regiment's first (WarFolio.figures).
+## The weakest regiment's first (WarFolio._figures).
 var army_formations: Array[PieceFormation] = []
 ## How the game treats each arm, in the arms' own order (data/army/army_speed.csv's).
 var arm_rules: Dictionary[String, ArmRule] = {}
@@ -167,7 +167,7 @@ var goods_economy: Dictionary[String, GoodWorth] = {}
 var goods_economy_defaults: Dictionary[String, GoodWorth] = {}
 ## data/economy/manor_focus.csv by focus_code, in file order: a tie between two goods goes by it.
 var manor_focus: Dictionary[String, FocusRule] = {}
-## data/economy/manor_estates.csv in file order; MapObjects.estate_rows picks an industry's.
+## data/economy/manor_estates.csv in file order; MapObjects._estate_rows picks an industry's.
 var manor_estates: Array[ManorEstate] = []
 var estate_rows_cache: Dictionary = {}   ## focus code -> its estates, by people
 ## The pool a month draws from, and the answers to its events, each in its file's order.
@@ -303,7 +303,7 @@ var map_id: String = ""
 var realm_bindings: Dictionary = {}
 ## province_code -> the authored house holding it (maps/<id>/house_bindings.csv,
 ## hand-maintained like realm_bindings). Unbound provinces are held by a house
-## named after their capital town — see MapObjects.house_of.
+## named after their capital town — see MapObjects._house_of.
 var house_bindings: Dictionary = {}
 ## A command the story speaks of -> the province codes whose regiments are in it
 ## (maps/<id>/command_bindings.csv, hand-maintained): `western`, the raiders' border.
@@ -343,7 +343,7 @@ func goods_economy_of(good_code: String) -> GoodWorth:
 ## The default map pack's id straight from data/world/maps.csv (is_default = 1,
 ## else the first row) — for tools that run before any repository loads,
 ## so none of them names a pack.
-static func default_pack_id(maps_csv: String = MapPack.TABLE) -> String:
+static func _default_pack_id(maps_csv: String = MapPack.TABLE) -> String:
 	return MapPack.first_of(MapPack.all(maps_csv))
 
 ## Where pack `id`'s 3D build lives ("" = the loaded map): its maps.csv
@@ -380,23 +380,23 @@ static func load_all(dir: String) -> DataRepository:
 	return repo
 
 func _load(dir: String) -> bool:
-	if not DataCsv.check_index(dir):
+	if not DataCsv._check_index(dir):
 		return false
 	balance = DataCsv.load_balance(dir, DataCsv.balance_folders(dir, false))
 	if balance.is_empty():
 		return false
-	if not DataLoad.load_into(self, dir):
+	if not DataLoad._load_into(self, dir):
 		return false
 	if not __read_mirrored_tables(dir) or not key_words(false):
 		return false
 	# A campaign always has a world under it; which one is data, not code.
-	if not maps.is_empty() and not MapPackLoader.load_map(self, default_map_id()):
+	if not maps.is_empty() and not MapPackLoader.load_map(self, _default_map_id()):
 		return false
 	return true
 
 ## The map a fresh campaign opens on: the is_default row, else the first
 ## row in file order (Dictionary keeps insertion order, so this is stable).
-func default_map_id() -> String:
+func _default_map_id() -> String:
 	return MapPack.first_of(maps)
 
 
@@ -532,7 +532,7 @@ var __people_cache: Dictionary[String, AuthoredPerson] = {}
 ## (LookTables). False with DataCsv.last_error when the manifest names a table or a column there is not.
 func key_words(pack: bool) -> bool:
 	for m in mirrored_tables:
-		if m.of_a_pack() == pack and not m.of_the_screens() and not m.key_rows(self):
+		if m._of_a_pack() == pack and not m.of_the_screens() and not m.key_rows(self):
 			return false
 	return true
 
@@ -551,7 +551,7 @@ func action_named(code: String) -> Variant:
 	return actions[code].named() if actions.has(code) else code
 
 
-func add_weather_odds(line: CsvLine) -> void:
+func _add_weather_odds(line: CsvLine) -> void:
 	var w: Dictionary[String, int] = {}
 	for kind in weather_kinds:
 		w[kind] = line.whole(kind)

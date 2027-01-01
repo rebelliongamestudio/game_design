@@ -43,10 +43,10 @@ func _floats_in(v: Variant, path: String, out: Array) -> void:
 			_floats_in(v[i], path + "[%d]" % i, out)
 
 
-## An encoded float is the string "f" + 16 hex digits (SavedValues.float_to_hex);
+## An encoded float is the string "f" + 16 hex digits (SavedValues._float_to_hex);
 ## none may appear among the encoded keys, since none was put in.
 func _encoded_floats_in(v: Variant, path: String, out: Array) -> void:
-	if v is String and SavedValues.is_encoded_float(v):
+	if v is String and SavedValues._is_encoded_float(v):
 		out.append(path)
 	elif v is Dictionary:
 		for k in v:
@@ -138,7 +138,7 @@ func test_real_substep_encounter_save_resumes_the_same_round_once() -> void:
 	var rounds: Array = resumed.journal.battles \
 			.filter(func(e: BattleNews) -> bool: return e.kind == "round" and e.battle_id == battle_id)
 	assert_eq(rounds.size(), 1, "the acknowledged contact substep resolves one battle round")
-	assert_eq(SaveLoad.state_hash(state), SaveLoad.state_hash(back), "save/resume matches uninterrupted continuation")
+	assert_eq(SaveLoad._state_hash(state), SaveLoad._state_hash(back), "save/resume matches uninterrupted continuation")
 
 
 ## Played days of a real battle: the same save, loaded and played on, is the same state.
@@ -160,4 +160,4 @@ func test_a_saved_battle_round_trips_bit_exact() -> void:
 	for day: int in 3:
 		Play.day(engine, state, true)
 		Play.day(TickEngine.new(repo), back, true)
-		assert_eq(SaveLoad.state_hash(back), SaveLoad.state_hash(state), "day %d" % day)
+		assert_eq(SaveLoad._state_hash(back), SaveLoad._state_hash(state), "day %d" % day)

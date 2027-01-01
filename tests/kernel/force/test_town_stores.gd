@@ -87,7 +87,7 @@ func test_a_lost_town_takes_its_stores_with_it() -> void:
 	TownStores.reconcile(repo, s)
 	assert_false(s.land.town(lose).stock != null, "the lost town's entry is gone")
 	assert_eq(int(s.realm.strategic), TownStores.gold_of_units(repo, 3000))
-	assert_eq(TownStores.total(s, "crown"), 3000)
+	assert_eq(TownStores._total(s, "crown"), 3000)
 
 func test_the_catchment_follows_a_province_lost() -> void:
 	var towns: Array = TownStores.realm_towns(repo, s)
@@ -184,12 +184,12 @@ func test_reconcile_follows_a_metric_moved_elsewhere() -> void:
 	SuiteData.store_in(s, towns[0], 1000, 0, 0)
 	SuiteData.store_in(s, towns[1], 1000, 0, 0)
 	TownStores.sync_metrics(repo, s)
-	var before := TownStores.total(s, "crown")
+	var before := TownStores._total(s, "crown")
 	# an order cost takes 20 gold of the crown's strategic goods (LEVY_RAISE)
 	s.realm.strategic = s.realm.strategic - 20.0
 	TownStores.reconcile(repo, s)
-	assert_eq(TownStores.total(s, "crown"), before - 20 * TownStores.units_per_gold(repo))
-	assert_eq(int(s.realm.strategic), TownStores.gold_of_units(repo, TownStores.total(s, "crown")))
+	assert_eq(TownStores._total(s, "crown"), before - 20 * TownStores.units_per_gold(repo))
+	assert_eq(int(s.realm.strategic), TownStores.gold_of_units(repo, TownStores._total(s, "crown")))
 	for b: String in s.land.stocked_towns():
 		assert_true(int(s.land.town(b).stock["crown"]) >= 0)
 	# an event gives 7 gold: it lands in the depot

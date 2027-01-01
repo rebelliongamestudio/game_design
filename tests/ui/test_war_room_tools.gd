@@ -166,7 +166,7 @@ func test_escape_lays_the_stick_down_before_closing_the_book() -> void:
 
 
 func _fleet_code(view: WarRoomView) -> String:
-	for q in WarRoom.on_sheet(session.kernel.data, session.kernel.state, view.sheet_index(), view.drawn()):
+	for q in WarRoom._on_sheet(session.kernel.data, session.kernel.state, view.sheet_index(), view.drawn()):
 		if q.naval:
 			return q.code
 	return ""
@@ -185,7 +185,7 @@ func test_a_new_sheet_drops_off_sheet_units_and_closes_their_book() -> void:
 	for i in range(WarSheets.series(session.kernel.data).size()):
 		if i == view.sheet_index():
 			continue
-		var held := WarRoom.on_sheet(session.kernel.data, session.kernel.state, i, view.drawn()).any(
+		var held := WarRoom._on_sheet(session.kernel.data, session.kernel.state, i, view.drawn()).any(
 			func(q: WarRoom.Piece) -> bool: return q.code == code)
 		if not held:
 			other = i

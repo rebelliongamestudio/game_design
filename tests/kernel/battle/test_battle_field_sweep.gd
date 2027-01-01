@@ -47,4 +47,4 @@ func test_the_same_save_fights_the_same_battle() -> void:
 	var twin := {"state": SuiteData.reloaded(scene["state"]),
 		"ours": scene["ours"], "theirs": scene["theirs"]}
 	assert_eq(Field.play(repo, twin), Field.play(repo, scene))
-	assert_eq(SaveLoad.state_hash(twin["state"]), SaveLoad.state_hash(scene["state"]))
+	assert_eq(SaveLoad._state_hash(twin["state"]), SaveLoad._state_hash(scene["state"]))

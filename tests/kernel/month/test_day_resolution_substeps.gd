@@ -21,11 +21,11 @@ func test_saved_protocol_is_validated_before_resume() -> void:
 	var saved := state.to_dict()
 	saved.day_resolution.substep_order = ["CONTACT", "MARCH"]
 	var changed_order := SuiteData.load_save(repo, saved)
-	var before := SaveLoad.state_hash(changed_order)
+	var before := SaveLoad._state_hash(changed_order)
 	var result := TickEngine.new(repo).resolve_day(changed_order)
 	assert_eq(result.status, "error")
 	assert_eq(result.error, Msg.diag("day_resolution.saved_tactical_substep_order_mismatch"))
-	assert_eq(SaveLoad.state_hash(changed_order), before, "incompatible transaction is left untouched")
+	assert_eq(SaveLoad._state_hash(changed_order), before, "incompatible transaction is left untouched")
 
 func _march_fixture(repo: DataRepository) -> Dictionary:
 	var state := SuiteData.campaign(repo, 42)
@@ -263,9 +263,9 @@ func test_encounter_blocks_before_losses_and_resumes_after_roundtrip() -> void:
 	var battle_id := pending.battle_id
 	var p_before: Regiment = state.force.regiments[p].clone()
 	var f_before: Regiment = state.force.foes[f].clone()
-	var blocked_hash := SaveLoad.state_hash(state)
+	var blocked_hash := SaveLoad._state_hash(state)
 	assert_eq(Play.ask_again(engine.resolve_day.bind(state)).status, "blocked")
-	assert_eq(SaveLoad.state_hash(state), blocked_hash, "re-polling a blocked transaction has no effects")
+	assert_eq(SaveLoad._state_hash(state), blocked_hash, "re-polling a blocked transaction has no effects")
 	assert_eq(int(p_before.dead) + int(p_before.wounded), 0)
 	assert_eq(int(f_before.dead) + int(f_before.wounded), 0)
 	var loaded := BattleScenario.roundtrip(state)
@@ -289,9 +289,9 @@ func test_encounter_blocks_before_losses_and_resumes_after_roundtrip() -> void:
 	TickEngine.new(repo).resolve_day(second_copy)
 	state.day_resolution.acknowledge(pending.token, "continue")
 	engine.resolve_day(state)
-	assert_eq(SaveLoad.state_hash(loaded), SaveLoad.state_hash(second_copy),
+	assert_eq(SaveLoad._state_hash(loaded), SaveLoad._state_hash(second_copy),
 		"JSON continuation matches a second deterministic continuation")
-	assert_eq(SaveLoad.state_hash(loaded), SaveLoad.state_hash(state),
+	assert_eq(SaveLoad._state_hash(loaded), SaveLoad._state_hash(state),
 		"JSON continuation matches the uninterrupted live transaction")
 
 
@@ -367,21 +367,21 @@ func test_second_battle_does_not_replay_first() -> void:
 	var loaded := BattleScenario.roundtrip(state)
 	var results: Array = []
 	for branch: GameState in [state, loaded]:
-		var pending_hash := SaveLoad.state_hash(branch)
+		var pending_hash := SaveLoad._state_hash(branch)
 		assert_eq(Play.ask_again(TickEngine.new(repo).resolve_day.bind(branch)).status, "blocked")
-		assert_eq(SaveLoad.state_hash(branch), pending_hash, "polling the second pause changes nothing")
+		assert_eq(SaveLoad._state_hash(branch), pending_hash, "polling the second pause changes nothing")
 		assert_eq(_paid_fixture_continue(branch, "stale-token").status, "stale")
 		assert_eq(branch.realm.treasury, 100.0)
 		branch.realm.treasury = 6.0
-		var poor_hash := SaveLoad.state_hash(branch)
+		var poor_hash := SaveLoad._state_hash(branch)
 		assert_eq(_paid_fixture_continue(branch, second_token).status, "unaffordable")
-		assert_eq(SaveLoad.state_hash(branch), poor_hash, "failed payment does not consume the decision")
+		assert_eq(SaveLoad._state_hash(branch), poor_hash, "failed payment does not consume the decision")
 		branch.realm.treasury = 100.0
 		assert_eq(_paid_fixture_continue(branch, second_token).status, "accepted")
 		assert_eq(branch.realm.treasury, 93.0)
-		var paid_hash := SaveLoad.state_hash(branch)
+		var paid_hash := SaveLoad._state_hash(branch)
 		assert_eq(_paid_fixture_continue(branch, second_token).status, "duplicate")
-		assert_eq(SaveLoad.state_hash(branch), paid_hash, "retrying a paid choice charges nothing")
+		assert_eq(SaveLoad._state_hash(branch), paid_hash, "retrying a paid choice charges nothing")
 		var complete := TickEngine.new(repo).resolve_day(branch)
 		assert_eq(complete.status, "complete")
 		assert_eq(branch.realm.treasury, 93.0)
@@ -392,7 +392,7 @@ func test_second_battle_does_not_replay_first() -> void:
 		results.append(complete)
 	assert_eq(results[0].journal.to_dict(), results[1].journal.to_dict(), "second-pause JSON preserves the battles of the journal")
 	assert_eq(state.rng.to_dict(), loaded.rng.to_dict())
-	assert_eq(SaveLoad.state_hash(state), SaveLoad.state_hash(loaded))
+	assert_eq(SaveLoad._state_hash(state), SaveLoad._state_hash(loaded))
 
 
 func test_later_substep_reinforcement_joins_after_round_and_fights_once_in_line() -> void:

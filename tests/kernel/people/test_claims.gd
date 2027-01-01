@@ -102,7 +102,7 @@ func test_caught_lie_costs_relationship_sentiment_with_a_reason() -> void:
 	ClaimLedger.resolve_due(data, state, 9)
 	var edge := Tie.edge(state, "char_lord_malvern", "you")
 	assert_almost_eq(edge.sentiment, edge_before - 12.0, 0.001)
-	assert_string_contains(Words.text(NameAnswers.of(data, state), edge.why()), "lied")
+	assert_string_contains(Words.text(NameAnswers._of(data, state), edge.why()), "lied")
 
 func test_caught_lie_mints_a_betrayal_fact_the_wronged_character_knows() -> void:
 	_tell_lie_to_malvern()

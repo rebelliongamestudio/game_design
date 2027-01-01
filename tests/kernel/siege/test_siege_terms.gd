@@ -235,7 +235,7 @@ func test_a_courier_carries_the_terms() -> void:
 	for courier in state.post.couriers:
 		riding.append_array(courier.orders.filter(func(o: CourierOrder) -> bool: return o is CourierOrder.Terms))
 	assert_eq(riding.size(), 1)
-	assert_has(SiegePage.of(repo, state, siege.near).riding, Msg.make("siege.page.riding_terms"))
+	assert_has(SiegePage._of(repo, state, siege.near).riding, Msg.make("siege.page.riding_terms"))
 	var order := CourierOrder._of_row(JSON.parse_string(JSON.stringify((riding[0] as CourierOrder).to_dict()))) as CourierOrder.Terms
 	assert_eq([order.town, order.offer.garrison, order.offer.gold], [town, "armed", 10])
 
@@ -298,7 +298,7 @@ func test_a_hosts_terms_are_put_to_the_player_before_its_storm() -> void:
 		assert_false(state.siege.sieges[_id()].assault_due, "and no storm goes in meanwhile")
 		var pending := SiegeTerms.question(repo, state)
 		assert_eq(pending.kind, SiegeTerms.KIND)
-		var view := BattlePresentation.decision(repo, state, pending) as DecisionView.Event
+		var view := BattlePresentation._decision(repo, state, pending) as DecisionView.Event
 		assert_eq(view.options.map(func(o: DecisionView.Option) -> String: return o.id), [SiegeTerms.ACCEPT, SiegeTerms.REFUSE])
 		assert_true(SiegeTerms.choose(repo, state, pending, choice).is_ok())
 		assert_null(SiegeTerms.question(repo, state), "once")
@@ -365,7 +365,7 @@ func test_an_agreement_of_the_kings_that_falls_through_stops_the_clock() -> void
 	_camped_by()
 	var pending := SiegeTerms.question(repo, state)
 	assert_eq(pending.choices, [SiegeTerms.ON])
-	var view := BattlePresentation.decision(repo, state, pending) as DecisionView.Event
+	var view := BattlePresentation._decision(repo, state, pending) as DecisionView.Event
 	assert_eq(view.options.map(func(o: DecisionView.Option) -> String: return o.id), [SiegeTerms.ON])
 	assert_eq(Msg.key_of(view.scene), "siege.terms.off.scene")
 	assert_eq(SiegeTerms.choose(repo, state, pending, SiegeTerms.ACCEPT).status, DecisionReply.INVALID)

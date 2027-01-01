@@ -2,7 +2,7 @@ class_name FolioSection
 extends WordedRow
 ## A section of the folio's right page: a row of data/screens/war_room/war_folio_sections.csv.
 
-var key := ""     ## one of WarFolio.SECTIONS
+var key := ""     ## one of WarFolio._SECTIONS
 var label := ""
 
 

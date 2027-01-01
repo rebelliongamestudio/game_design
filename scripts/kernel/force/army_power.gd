@@ -8,7 +8,7 @@ extends RefCounted
 ## A regiment's hidden value against an arm floats round its base, month by
 ## month: a hash of (regiment, arm, tick), never a draw from the kernel's
 ## RNG stream, so it is deterministic and moves no other seeded roll.
-static func float_factor(repo: DataRepository, code: String, vs_arm: String, tick: int) -> int:
+static func _float_factor(repo: DataRepository, code: String, vs_arm: String, tick: int) -> int:
 	var spread := int(repo.bal("army_float_permille"))
 	return 1000 - spread + posmod(("%s|%s|%d" % [code, vs_arm, tick]).hash(), spread * 2 + 1)
 
@@ -21,7 +21,7 @@ static func arm_base(repo: DataRepository, code: String, arm: String, tick: int)
 		return 1000
 	var sum := 0
 	for vs: String in rows:
-		var f := 1000 if code == "" else float_factor(repo, code, vs, tick)
+		var f := 1000 if code == "" else _float_factor(repo, code, vs, tick)
 		@warning_ignore("integer_division")  # whole per-mille: the arms' mean, then the float factor
 		sum += (rows[vs].attack + rows[vs].defend) / 2 * f / 1000
 	@warning_ignore("integer_division")  # the arms' whole mean
@@ -68,7 +68,7 @@ static func power_on(repo: DataRepository, state: GameState, code: String, stanc
 static func power_of_arms(repo: DataRepository, arms: Dictionary, fit: int, training: int, morale: int,
 		stance: String, terrain: String, works: String, float_code := "", tick := 0,
 		dev_permille: Dictionary = {}) -> int:
-	return _power_of_counts(repo, arms, MilitaryRoster.personnel_capacity(repo, arms), fit, training, morale,
+	return _power_of_counts(repo, arms, MilitaryRoster._personnel_capacity(repo, arms), fit, training, morale,
 		stance, terrain, works, float_code, tick, dev_permille)
 
 
@@ -118,7 +118,7 @@ static func _power_of_counts(repo: DataRepository, arms: Dictionary, heads: int,
 ## BattleSystem, which sums whole sides and settles in per mille with the
 ## same height factor: the higher side's power is scaled up and the lower
 ## side's down by the same height_factor.
-static func battle_odds(repo: DataRepository, state: GameState, attacker_code: String, defender_code: String) -> float:
+static func _battle_odds(repo: DataRepository, state: GameState, attacker_code: String, defender_code: String) -> float:
 	var delta := ArmyTerrain.elevation_of(repo, Units.row(repo, attacker_code, state), state) \
 		- ArmyTerrain.elevation_of(repo, Units.row(repo, defender_code, state), state)
 	@warning_ignore("integer_division")  # whole power, per-mille height factor

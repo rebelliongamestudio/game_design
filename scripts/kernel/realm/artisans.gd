@@ -87,4 +87,4 @@ static func advance_works(repo: DataRepository, state: GameState) -> void:
 		for building in over:
 			state.land.end_work(cell, building)
 		for building in stand:
-			NewsBus.post(repo, state, BuildingStands.of(cell, building))
+			NewsBus.post(repo, state, BuildingStands._of(cell, building))

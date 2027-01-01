@@ -221,9 +221,9 @@ func test_the_news_of_a_letters_rider_names_its_place() -> void:
 	var s := _campaign(7)
 	var rider := CourierSystem.dispatch_letter(repo, s, Missive.new("siege", "credible", s.absolute_day(), MapTarget.point(Vector2.ZERO), "A letter", []),
 		Vector2i(200000, 90000))
-	var place := Words.text(NameAnswers.of(repo, s), MapManors.field_label(repo, s, "", Vector2i(200000, 90000)))
+	var place := Words.text(NameAnswers._of(repo, s), MapManors.field_label(repo, s, "", Vector2i(200000, 90000)))
 	assert_ne(place, "")
-	assert_eq(Words.text(NameAnswers.of(repo, s), CourierNews._headline(repo, CourierSystem.event_of("delivered", rider))),
+	assert_eq(Words.text(NameAnswers._of(repo, s), CourierNews._headline(repo, CourierSystem.event_of("delivered", rider))),
 		"A letter from the siege of %s has come." % place)
 
 
@@ -302,7 +302,7 @@ func test_every_morale_change_carries_a_reason_the_letter_leaves_out() -> void:
 		if r.morale == 0 or Units.is_foe(s, code):
 			continue
 		changed += 1
-		assert_ne(Words.text(NameAnswers.of(repo, s), r["reason"]), "", "the engine gave a reason")
+		assert_ne(Words.text(NameAnswers._of(repo, s), r["reason"]), "", "the engine gave a reason")
 		var label := Units.label_of(repo, code, s)
 		assert_string_contains(text, "%s: %d dead, %d wounded, morale %s." % [label,
 			r.dead, r.wounded, ("%+d" % r.morale).replace("-", "−")])
@@ -347,8 +347,8 @@ func test_the_letter_gives_no_exact_foe_figure() -> void:
 	var text := _text_of(_battle_letters(s)[0])
 	var f_label := Units.label_of(repo, f, s)
 	assert_false(text.contains("%s: %d dead" % [f_label, fr.dead]), "no foe regiment's exact dead")
-	var fr_why := Words.text(NameAnswers.of(repo, s), fr.reason)
-	assert_false(text.contains(fr_why) and fr_why != Words.text(NameAnswers.of(repo, s), round_ev.results[m[1]].reason),
+	var fr_why := Words.text(NameAnswers._of(repo, s), fr.reason)
+	assert_false(text.contains(fr_why) and fr_why != Words.text(NameAnswers._of(repo, s), round_ev.results[m[1]].reason),
 		"no foe morale reason")
 	assert_false(text.contains("morale " + ("%+d" % fr.morale).replace("-", "−")) and fr.morale != round_ev.results[m[1]].morale,
 		"no foe morale")
@@ -395,7 +395,7 @@ func test_report_text_uses_templates_and_no_realm_names() -> void:
 	var text := _text_of(letter)
 	assert_false(text.contains("{") or text.contains("[missing") or text.contains("%"), text)
 	var start: BattleNews = engine.day_battles.filter(func(e: BattleNews) -> bool: return e.kind == "start")[0]
-	var place := Words.text(NameAnswers.of(repo, s), BattleSystem.place_label(repo, s, start.field))
+	var place := Words.text(NameAnswers._of(repo, s), BattleSystem.place_label(repo, s, start.field))
 	assert_string_contains(text, place)
 	assert_string_contains(Words.text(NameAnswers.of_the_tables(repo), letter.title), place)
 	var p_label := Units.label_of(repo, String(m[1]), s)
@@ -431,7 +431,7 @@ func _ending_text(rout: String) -> Array:
 	_day(engine, s)
 	_separate_routed_side(s, engine, m, rout)
 	var end: BattleNews.Over = engine.day_battles.filter(func(e: BattleNews) -> bool: return e.kind == "end")[0]
-	var place := Words.text(NameAnswers.of(repo, s), BattleSystem.place_label(repo, s, end.field))
+	var place := Words.text(NameAnswers._of(repo, s), BattleSystem.place_label(repo, s, end.field))
 	return [_text_of(_battle_letters(s).back()), place, end.rounds]
 
 
@@ -490,14 +490,14 @@ func test_under_arms_does_not_count_the_dead() -> void:
 	var heads := MilitaryRoster.living(s, code)
 	assert_true(People.move(repo, s, code, "fit", "dead", 123, "reported_dead").is_ok())
 	assert_true(People.move(repo, s, code, "fit", "wounded", 45, "reported_wounded").is_ok())
-	var card := MapRegiments.army_card(repo, code, s)
-	assert_eq(Words.text(NameAnswers.of(repo, s), card.stat("army").text), "%d (45 wounded)" % (heads - 123))
+	var card := MapRegiments._army_card(repo, code, s)
+	assert_eq(Words.text(NameAnswers._of(repo, s), card.stat("army").text), "%d (45 wounded)" % (heads - 123))
 	assert_eq(card.fact("under_arms").text, str(heads - 123))
 	var rows: Dictionary = {}
-	for sec in WarFolio.sections(repo, s, code):
+	for sec in WarFolio._sections(repo, s, code):
 		if sec.key == "composition":
 			for r in sec.rows:
-				rows[Words.text(NameAnswers.of(repo, s), r.label)] = Words.text(NameAnswers.of(repo, s), r.text)
+				rows[Words.text(NameAnswers._of(repo, s), r.label)] = Words.text(NameAnswers._of(repo, s), r.text)
 	assert_eq(rows["Under arms"], WarRoom.group(heads - 123))
 	assert_eq(rows["Fit"], WarRoom.group(heads - 123 - 45))
 

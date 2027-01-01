@@ -26,7 +26,7 @@ class Reading:
 
 
 ## One reading per regiment code, in the order given.
-static func reading(repo: DataRepository, state: GameState, codes: Array) -> Array[Reading]:
+static func _reading(repo: DataRepository, state: GameState, codes: Array) -> Array[Reading]:
 	var out: Array[Reading] = []
 	for c: Variant in codes:
 		var code := String(c)
@@ -57,7 +57,7 @@ static func reading(repo: DataRepository, state: GameState, codes: Array) -> Arr
 ## The slip's lines (WarHoverSlip's kinds). One regiment: its name, then its
 ## arm and heads, its fighting figures, its readiness and morale, its stores.
 ## Several (a garrison): the garrison's name, then each regiment briefly.
-static func lines(repo: DataRepository, readings: Array[Reading], town := "") -> Array[SlipLine]:
+static func _lines(repo: DataRepository, readings: Array[Reading], town := "") -> Array[SlipLine]:
 	var out: Array[SlipLine] = []
 	if readings.size() == 1:
 		var r := readings[0]
@@ -65,7 +65,7 @@ static func lines(repo: DataRepository, readings: Array[Reading], town := "") ->
 		out.append(SlipLine.new(_strength(repo, r), "sub"))
 		out.append(SlipLine.new(Msg.make("war.slip.fight", {"defend": Msg.num(r.defend), "attack": Msg.num(r.attack)})))
 		out.append(SlipLine.new(_readiness(r)))
-		out.append(SlipLine.new(supplies_text(r)))
+		out.append(SlipLine.new(_supplies_text(r)))
 		var broken := r.broken
 		if not broken.is_empty():   # its supply town ahead of it
 			out.append(SlipLine.new(broken["title"], "rubric"))
@@ -82,7 +82,7 @@ static func lines(repo: DataRepository, readings: Array[Reading], town := "") ->
 		out.append(SlipLine.new(r.label, "rubric"))
 		out.append(SlipLine.new(Msg.make("war.slip.strength_fight", {"strength": _strength(repo, r), "defend": Msg.num(r.defend),
 			"attack": Msg.num(r.attack)})))
-		out.append(SlipLine.new(Msg.make("words.list", {"parts": [_readiness(r), supplies_text(r)]})))
+		out.append(SlipLine.new(Msg.make("words.list", {"parts": [_readiness(r), _supplies_text(r)]})))
 		var broken := r.broken
 		if not broken.is_empty():
 			out.append(SlipLine.new(Msg.make("war.slip.broken", {"title": broken["title"], "why": broken["text"]})))
@@ -91,7 +91,7 @@ static func lines(repo: DataRepository, readings: Array[Reading], town := "") ->
 
 ## "Supplies 1,240 (≈ 18 days)" (the bracket's spaces unbreakable, in the
 ## words); a banner that eats nothing, the bare figure. A message.
-static func supplies_text(r: Reading) -> Dictionary:
+static func _supplies_text(r: Reading) -> Dictionary:
 	var days := r.days
 	if days >= 0:
 		return Msg.make("war.slip.supplies_days", {"supplies": Msg.num(r.supplies), "n": days})

@@ -4,7 +4,7 @@ extends StateRecord
 ## proposal on every clause, what they agreed and did not, and who is bound.
 
 
-@export_group(UNLESS_AT_REST)
+@export_group(_UNLESS_AT_REST)
 ## By clause.
 var agreed: Dictionary[String, Term] = {}
 var rejected: Dictionary[String, Split] = {}

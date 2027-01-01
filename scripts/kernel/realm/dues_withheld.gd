@@ -5,7 +5,7 @@ extends News
 var families: Array[String] = []
 
 
-static func of(p_families: Array[String]) -> DuesWithheld:
+static func _of(p_families: Array[String]) -> DuesWithheld:
 	var out := DuesWithheld.new()
 	out.families = p_families
 	return out

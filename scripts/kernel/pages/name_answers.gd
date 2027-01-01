@@ -11,11 +11,11 @@ extends KernelAnswers
 ## The tables' own names, for who has the tables alone. Where a kernel is at hand its `names` say the same before a
 ## reign, and are not made anew.
 static func of_the_tables(repo: DataRepository) -> NameAnswers:
-	return NameAnswers.of(repo, null)
+	return NameAnswers._of(repo, null)
 
 
 ## The answers for a state no kernel holds: a test's.
-static func of(repo: DataRepository, state: GameState) -> NameAnswers:
+static func _of(repo: DataRepository, state: GameState) -> NameAnswers:
 	return NameAnswers.new(repo, func() -> GameState: return state)
 
 

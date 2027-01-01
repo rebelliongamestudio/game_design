@@ -51,15 +51,15 @@ func test_the_cards_and_the_letter_lead_to_the_siege() -> void:
 	var card: MapDetailPanel = load("res://scenes/panels/map_detail_panel.tscn").instantiate()
 	add_child_autofree(card)
 	watch_signals(card)
-	for shown: FactCard in [MapCards.burg_card(siege.repo, session.kernel.state, siege.town), MapRegiments.army_card(siege.repo, siege.near, session.kernel.state)]:
+	for shown: FactCard in [MapCards._burg_card(siege.repo, session.kernel.state, siege.town), MapRegiments._army_card(siege.repo, siege.near, session.kernel.state)]:
 		card.show_card(shown)
 		var button := card.get_node("Col/DetailSiege") as Button
 		assert_true(button.visible)
 		button.pressed.emit()
 		assert_signal_emitted_with_parameters(card, "siege_requested", [siege.town])
-	card.show_card(MapCards.burg_card(siege.repo, session.kernel.state, siege.repo.burgs.keys().filter(func(t: String) -> bool: return t != siege.town)[0]))
+	card.show_card(MapCards._burg_card(siege.repo, session.kernel.state, siege.repo.burgs.keys().filter(func(t: String) -> bool: return t != siege.town)[0]))
 	assert_false((card.get_node("Col/DetailSiege") as Button).visible, "no other town has one")
-	card.show_card(MapCards.burg_card(siege.repo, session.kernel.state, siege.town))
+	card.show_card(MapCards._burg_card(siege.repo, session.kernel.state, siege.town))
 	card.show_list("A list", [])
 	assert_false((card.get_node("Col/DetailSiege") as Button).visible, "nor has a list")
 	var board: MissiveScreen = load("res://scenes/screens/missive_screen.tscn").instantiate()

@@ -7,7 +7,7 @@ extends RefCounted
 
 
 ## A market of the pack at its centre town.
-class Market:
+class _Market:
 	extends RefCounted
 	var id := ""
 	var burg := ""
@@ -23,15 +23,15 @@ class Segment:
 
 
 ## The pack's markets, ids in numeric order.
-static func markets(repo: DataRepository) -> Array[Market]:
+static func _markets(repo: DataRepository) -> Array[_Market]:
 	var ids: Array = repo.market_towns.keys()
 	ids.sort_custom(func(a: Variant, b: Variant) -> bool: return int(a) < int(b))
-	var out: Array[Market] = []
+	var out: Array[_Market] = []
 	for id: String in ids:
 		var burg := repo.market_towns[id]
 		if not repo.burgs.has(burg):
 			continue
-		var market := Market.new()
+		var market := _Market.new()
 		market.id = id
 		market.burg = burg
 		market.at = repo.burgs[burg].at
@@ -41,7 +41,7 @@ static func markets(repo: DataRepository) -> Array[Market]:
 
 ## The market centred on this town, "" when none is.
 static func market_of_town(repo: DataRepository, burg: String) -> String:
-	for m in markets(repo):
+	for m in _markets(repo):
 		if m.burg == burg:
 			return m.id
 	return ""
@@ -50,7 +50,7 @@ static func market_of_town(repo: DataRepository, burg: String) -> String:
 ## The food price of the market `market_id` against the goods' base prices (goods_economy.csv), per mille. A market
 ## town in a province with a market of ours (state.market) has the posted price of civil goods there. Any other, and
 ## every one with no `state`, has the pack's: stock-weighted over its food-tagged goods, 1000 when it holds no food.
-static func food_price_permille(repo: DataRepository, state: GameState, market_id: String) -> int:
+static func _food_price_permille(repo: DataRepository, state: GameState, market_id: String) -> int:
 	if state != null and repo.market_towns.has(market_id):
 		var province := state.land.province_of_town(repo.market_towns[market_id])
 		if ProvinceMarkets.market_of(state, province) != null:
@@ -78,7 +78,7 @@ static func trade_flows(repo: DataRepository) -> Dictionary:
 	if kept.has("flows"):
 		return kept["flows"]
 	var centre: Dictionary = {}
-	for m in markets(repo):
+	for m in _markets(repo):
 		centre[m.id] = m.burg
 	var pairs: Dictionary = {}   # market id -> {town: gold}
 	for d in repo.deals:
@@ -141,7 +141,7 @@ static func _node_of(repo: DataRepository, g: RoadGraph, town: String, reach: fl
 
 
 ## A segment's weight on the sheet, 0..3 by war_trade_tier<N>_gold.
-static func trade_tier(repo: DataRepository, gold: int) -> int:
+static func _trade_tier(repo: DataRepository, gold: int) -> int:
 	var tier := 0
 	for n in [1, 2, 3]:
 		if float(gold) >= repo.bal("war_trade_tier%d_gold" % n):
@@ -156,7 +156,7 @@ static func trade_segments(repo: DataRepository, rect: Rect2) -> Array[Segment]:
 	var flows := trade_flows(repo)
 	var out: Array[Segment] = []
 	for seg: Vector2i in flows:
-		var tier := trade_tier(repo, int(flows[seg]))
+		var tier := _trade_tier(repo, int(flows[seg]))
 		if tier <= 0:
 			continue
 		var a := MapCoords.metres_to_pack(repo, g.nodes[seg.x])
@@ -173,7 +173,7 @@ static func trade_segments(repo: DataRepository, rect: Rect2) -> Array[Segment]:
 
 ## The gold a month on the flow segment nearest `at` (pack px) within
 ## army_road_reach_m; 0 when no trade road is that near. The first of equals wins.
-static func trade_at(repo: DataRepository, at: Vector2) -> int:
+static func _trade_at(repo: DataRepository, at: Vector2) -> int:
 	var g := RoadGraph.of_pack(repo)
 	var flows := trade_flows(repo)
 	var m := Vector2(MapCoords.pack_to_metres(repo, at))

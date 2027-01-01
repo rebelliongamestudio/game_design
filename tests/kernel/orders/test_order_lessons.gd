@@ -103,7 +103,7 @@ func test_what_moved_is_called_by_its_name() -> void:
 	var outcome := OrderOutcome.new("MANOR_BUILD")
 	outcome.effects = [Change.OfMetric.new("lord_civil", -125.0, Msg.make("world.month.lord_civil")),
 		Change.OfMetric.new("lord_strategic", -20.0, Msg.make("world.month.lord_civil")), Change.OfMetric.new("treasury", -1.0, Msg.make("world.month.crown_tax"))]
-	assert_eq(Words.text(NameAnswers.of(data, state), OrderLessons.of(data, state, null, {}, outcome).changes[0]),
+	assert_eq(Words.text(NameAnswers._of(data, state), OrderLessons.of(data, state, null, {}, outcome).changes[0]),
 		"It moved: your civil goods down 6.3 carts, your strategic goods down 0.3 carts, treasury down 1.")
 
 

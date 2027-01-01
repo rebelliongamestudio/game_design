@@ -39,8 +39,8 @@ func test_a_day_is_told_in_the_order_it_went() -> void:
 	over.battle_id = 7
 	over.winner = "att"
 	var outside := OutsideListener.Heard.new()
-	outside.buildings_done = [BuildingStands.of(3, "granary")]
-	outside.buildings_idle = [BuildingIdles.of(3, "smithy", ["iron"])]
+	outside.buildings_done = [BuildingStands._of(3, "granary")]
+	outside.buildings_idle = [BuildingIdles._of(3, "smithy", ["iron"])]
 	outside.hazards = [Msg.make("hazard.news.over")]
 	outside.sieges = SiegeNews.of_rows([{"kind": "siege_day", "host": "H1", "town": "t", "day": 5},
 		{"kind": "siege_fallen", "host": "H1", "town": "t", "day": 5},

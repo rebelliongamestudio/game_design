@@ -51,7 +51,7 @@ static func _open(repo: DataRepository, state: GameState, faction: String) -> bo
 	var parted := __part(repo, state, beside)
 	__leave_the_court(repo, state)
 	FactionCourse._rise(repo, state, faction, Msg.make("faction.reason.rose"),
-		RealmLetters.beside_rebels(repo, state, beside.keys(), parted, state.absolute_day() + int(repo.bal("revolt_parting_days"))))
+		RealmLetters._beside_rebels(repo, state, beside.keys(), parted, state.absolute_day() + int(repo.bal("revolt_parting_days"))))
 	return true
 
 
@@ -96,7 +96,7 @@ static func _end(repo: DataRepository, state: GameState, verdict: String, reason
 	revolt.ended_day = state.absolute_day()
 	revolt.verdict = verdict
 	revolt.reason = reason
-	MissiveLog.add(repo, state, RealmLetters.revolt_over(repo, state))
+	MissiveLog.add(repo, state, RealmLetters._revolt_over(repo, state))
 	if verdict == Revolt.LOST:
 		return
 	for province in _rebel_lands(repo, state):

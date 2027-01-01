@@ -66,14 +66,14 @@ func test_a_sound_order_with_one_odd_thing_in_it_answers_in_words() -> void:
 
 ## An order that is refused so is refused by execute too, and changes nothing.
 func test_an_order_nobody_understands_changes_nothing() -> void:
-	var before := SaveLoad.state_hash(s)
+	var before := SaveLoad._state_hash(s)
 	for code: String in data.actions:
 		var rule := data.actions[code]
 		for param in rule.params:
 			if rule.params[param] != ActionRule._OWN and ActionRule.executes(data, code):
 				var told := system.execute(ActionRequest.make(code, {param: null}), s)
 				assert_eq([told.ok, Msg.key_of(told.error)], [false, "order.refused.unreadable"], "%s %s" % [code, param])
-	assert_eq(SaveLoad.state_hash(s), before)
+	assert_eq(SaveLoad._state_hash(s), before)
 
 
 func test_a_kind_takes_what_can_be_read_as_it() -> void:

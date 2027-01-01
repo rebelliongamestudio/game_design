@@ -77,7 +77,7 @@ class Step:
 ## The tier a score holds given the confirmed one: it rises to tier n when the
 ## score reaches min_score(n); it falls from tier t only when the score is below
 ## min_score(t) - hysteresis(t). It lands on the tier the score implies at most.
-static func tier_for(repo: DataRepository, axis: String, score_value: int, confirmed: int) -> int:
+static func _tier_for(repo: DataRepository, axis: String, score_value: int, confirmed: int) -> int:
 	var rows := _rows(repo, axis)
 	var t := confirmed
 	while rows.has(t + 1) and score_value >= rows[t + 1].min_score:
@@ -102,14 +102,14 @@ static func move(repo: DataRepository, state: GameState, realm: String, axis: St
 	if applied == 0:
 		return null
 	var from_tier := tier(state, realm, axis)
-	var to_tier := tier_for(repo, axis, after, from_tier)
+	var to_tier := _tier_for(repo, axis, after, from_tier)
 	var now := state.country.development_to_write(realm)
 	now.set(axis, after)
 	now.set("tier_" + axis, to_tier)
-	var entry := Change.Entry.of(state.tick, DevelopmentTier.path_of(realm, axis), "", reason).by(applied, true).between(str(from_tier), str(to_tier))
+	var entry := Change.Entry.of(state.tick, DevelopmentTier._path_of(realm, axis), "", reason).by(applied, true).between(str(from_tier), str(to_tier))
 	state.country.log_development(entry, maxi(int(repo.bal("dev_log_keep")), 1))
 	if to_tier != from_tier:
-		NewsBus.post(repo, state, DevelopmentTierMoved.of(realm, axis, from_tier, to_tier))
+		NewsBus.post(repo, state, DevelopmentTierMoved._of(realm, axis, from_tier, to_tier))
 	return entry
 
 
@@ -117,7 +117,7 @@ static func move(repo: DataRepository, state: GameState, realm: String, axis: St
 ## `dev_<axis>`, monthly, whose value is the one the crown has DECREED (decree_id above 0)
 ## (`LawSystem.decreed`), in file order. A row of a range law has a blank value and pays amount x
 ## (decreed value - the law's default). A row that pays nothing is skipped.
-static func law_drift(repo: DataRepository, state: GameState, axis: String) -> Array[Step]:
+static func _law_drift(repo: DataRepository, state: GameState, axis: String) -> Array[Step]:
 	var out: Array[Step] = []
 	var player := repo.resolve_realm("player_realm")
 	for row in repo.law_effects:
@@ -176,7 +176,7 @@ static func decree_sign(repo: DataRepository, law: String, value: String, axis: 
 
 ## The untended line: `score` moves toward `dev_start_<axis>` by
 ## min(dev_decay_per_month, distance). null when it does not move.
-static func decay_line(repo: DataRepository, state: GameState, realm: String, axis: String) -> Step:
+static func __decay_line(repo: DataRepository, state: GameState, realm: String, axis: String) -> Step:
 	var step := DevelopmentTier.untended(repo, axis, score(state, realm, axis))
 	return null if step == 0 else Step.new(realm, axis, step, Msg.make("development.reason.untended"))
 
@@ -210,9 +210,9 @@ static func settle_month(repo: DataRepository, state: GameState, foreign: Array[
 	for axis: String in DevelopmentTier.AXES:
 		# The decay is read AFTER the drift has moved the score, so it never
 		# overshoots the start.
-		for step in DevelopmentSystem.law_drift(repo, state, axis):
+		for step in DevelopmentSystem._law_drift(repo, state, axis):
 			DevelopmentSystem._take_step(repo, state, step, out)
-		DevelopmentSystem._take_step(repo, state, decay_line(repo, state, player, axis), out)
+		DevelopmentSystem._take_step(repo, state, __decay_line(repo, state, player, axis), out)
 	for step in foreign:
 		DevelopmentSystem._take_step(repo, state, step, out)
 	return out
@@ -268,14 +268,14 @@ static func __mastered(repo: DataRepository, state: GameState, realm: String) ->
 
 ## The one place a rule asks what development is worth to a realm: the rows in force for one channel, of
 ## its tiers and of what it has mastered.
-static func effect_rows(repo: DataRepository, state: GameState, realm: String, channel: String) -> Array[DevelopmentEffect]:
+static func _effect_rows(repo: DataRepository, state: GameState, realm: String, channel: String) -> Array[DevelopmentEffect]:
 	return __in_force(repo, state, realm, channel)
 
 
 ## What those rows come to together, in whole points of the channel; `target` "" counts them all.
 static func total(repo: DataRepository, state: GameState, realm: String, channel: String, target := "") -> int:
 	var sum := 0
-	for r in effect_rows(repo, state, realm, channel):
+	for r in _effect_rows(repo, state, realm, channel):
 		if target == "" or r.target == target:
 			sum += roundi(r.worth(repo))
 	return sum
@@ -286,7 +286,7 @@ static func total(repo: DataRepository, state: GameState, realm: String, channel
 static func arm_permille(repo: DataRepository, state: GameState, realm: String) -> Dictionary:
 	var worth: Dictionary = {}
 	# No state (a state-less host): no development, every arm at 1000.
-	for r in effect_rows(repo, state, realm, "arm_power_permille") if state != null else [] as Array[DevelopmentEffect]:
+	for r in _effect_rows(repo, state, realm, "arm_power_permille") if state != null else [] as Array[DevelopmentEffect]:
 		worth[r.target] = int(worth.get(r.target, 0)) + roundi(r.worth(repo))
 	var out: Dictionary = {}
 	for arm: String in repo.arms:
@@ -334,7 +334,7 @@ static func month_lines(repo: DataRepository, state: GameState, horse: int) -> A
 		if delta != 0.0:
 			out.append(Change.OfMetric.new(r.channel, delta, r.explained()))
 	if horse > 0:
-		var rows := effect_rows(repo, state, player, "cavalry_upkeep_permille")
+		var rows := _effect_rows(repo, state, player, "cavalry_upkeep_permille")
 		var milli := total(repo, state, player, "cavalry_upkeep_permille")
 		# Whole integers, one rounding at the end, half away from zero.
 		var num := roundi(repo.bal("dev_cavalry_upkeep_per_head")) * horse * milli

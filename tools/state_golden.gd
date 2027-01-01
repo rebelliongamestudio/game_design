@@ -21,7 +21,7 @@ func _initialize() -> void:
 	for name: String in Corpus.NAMES:
 		var repo := Corpus.repo_for(name)
 		var s := Corpus.build(name)
-		var h0 := SaveLoad.state_hash(s)
+		var h0 := SaveLoad._state_hash(s)
 		var engine := TickEngine.new(repo)
 		for i in days:
 			var day := Play.day(engine, s, true)
@@ -29,5 +29,5 @@ func _initialize() -> void:
 				printerr("%s stands still at day %d of %d: %s" % [name, i + 1, days, day.decision if day.is_ok() else day.error])
 				quit(1)
 				return
-		print("%s\t%s\t%s" % [name, h0, SaveLoad.state_hash(s)])
+		print("%s\t%s\t%s" % [name, h0, SaveLoad._state_hash(s)])
 	quit()

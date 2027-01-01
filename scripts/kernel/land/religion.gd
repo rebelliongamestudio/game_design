@@ -8,7 +8,7 @@ var urban_population := 0
 var rural_population := 0
 
 
-static func of(line: CsvLine) -> Religion:
+static func _of(line: CsvLine) -> Religion:
 	var out := Religion.new()
 	out.religion_code = line.text("religion_code")
 	out.label = line.text("label")

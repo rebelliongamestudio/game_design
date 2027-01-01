@@ -7,7 +7,7 @@ extends News
 var code := ""
 
 
-static func of(p_code: String) -> UnitEmptied:
+static func _of(p_code: String) -> UnitEmptied:
 	var out := UnitEmptied.new()
 	out.code = p_code
 	return out

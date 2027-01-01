@@ -180,7 +180,7 @@ func __open_choice(enemy: BattleView.Man) -> void:
 	show()
 	fit_to(_map_rect)
 
-## The envoys' step (BattleEnvoysView.asked): what the enemy opened with, the two sides'
+## The envoys' step (BattleEnvoysView._asked): what the enemy opened with, the two sides'
 ## strength as the king knows it, and the answers side by side, so that all of them are in sight.
 func __show_envoys(view: DecisionView.Envoys) -> void:
 	%Title.text = Words.say(session.kernel.names, "ui.battle.parley.title_envoys", {"place": _place()})
@@ -196,7 +196,7 @@ func __show_envoys(view: DecisionView.Envoys) -> void:
 	_first_man = view.crown
 	__open_choice(view.enemy)
 
-## The king's rite (BattleRiteView.asked): the rites side by side, the men who may be raised behind
+## The king's rite (BattleRiteView._asked): the rites side by side, the men who may be raised behind
 ## one button of their own, and in the head the answer that does nothing.
 func __show_rites(view: DecisionView.Rite) -> void:
 	%Title.text = __say("ui.battle.parley.title_rite", {"place": _place()})
@@ -322,7 +322,7 @@ func __answer_button(choice: String) -> Button:
 	button.pressed.connect(func() -> void: decision_selected.emit(_token, choice))
 	return button
 
-## The answer's result: the battle view's duel (BattlePresentation.duel_view), null when none stood.
+## The answer's result: the battle view's duel (BattlePresentation.__duel_view), null when none stood.
 func show_result(duel: BattleView.Duel) -> void:
 	__fold(false)
 	_result = duel

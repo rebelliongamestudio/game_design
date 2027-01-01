@@ -8,9 +8,9 @@ extends RefCounted
 
 const DAYS_PER_TICK := 30
 const TICKS_PER_YEAR := 12
-const DAYS_PER_SEASON := 90
+const __DAYS_PER_SEASON := 90
 const DAYS_PER_YEAR := 360
-const SEASONS := ["Spring", "Summer", "Autumn", "Winter"]
+const __SEASONS := ["Spring", "Summer", "Autumn", "Winter"]
 
 static func absolute_day(tick: int, day_in_tick: int = DAYS_PER_TICK) -> int:
 	var t := maxi(tick, 1)
@@ -23,13 +23,13 @@ static func year_of(tick: int) -> int:
 ## The season's code (Words' `season` param words it).
 static func season_name(tick: int) -> String:
 	@warning_ignore("integer_division")  # whole seasons
-	return SEASONS[((absolute_day(tick, 1) - 1) % DAYS_PER_YEAR) / DAYS_PER_SEASON]
+	return __SEASONS[((absolute_day(tick, 1) - 1) % DAYS_PER_YEAR) / __DAYS_PER_SEASON]
 
 ## The season of an absolute day, lower case ("spring".."winter") — the
 ## weather's odds are keyed by it.
 static func season_of_day(abs_day: int) -> String:
 	@warning_ignore("integer_division")  # whole seasons
-	return String(SEASONS[((maxi(abs_day, 1) - 1) % DAYS_PER_YEAR) / DAYS_PER_SEASON]).to_lower()
+	return String(__SEASONS[((maxi(abs_day, 1) - 1) % DAYS_PER_YEAR) / __DAYS_PER_SEASON]).to_lower()
 
 ## How many months after month `tick` the next winter begins, 0 in winter itself.
 static func months_to_winter(tick: int) -> int:
@@ -40,7 +40,7 @@ static func months_to_winter(tick: int) -> int:
 
 
 static func day_of_season(tick: int, day_in_tick: int = DAYS_PER_TICK) -> int:
-	return ((absolute_day(tick, day_in_tick) - 1) % DAYS_PER_SEASON) + 1
+	return ((absolute_day(tick, day_in_tick) - 1) % __DAYS_PER_SEASON) + 1
 
 ## The tick an absolute day lies in.
 static func tick_of_day(abs_day: int) -> int:

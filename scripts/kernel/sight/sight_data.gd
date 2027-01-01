@@ -7,7 +7,7 @@ extends SubjectData
 var sightings: Dictionary[String, Sighting] = {}
 ## A foe unit's code -> when it was last touched and last in the scouts' sight (Sight.scout_day).
 var scout_log: Dictionary[String, ScoutedOn] = {}
-@export_group(UNLESS_AT_REST)
+@export_group(_UNLESS_AT_REST)
 ## What the crown was last told of each enemy host's food (EnemyFood), in the order in which they were first heard of.
 var enemy_food_news: Array[EnemyFoodNews] = []
 

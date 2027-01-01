@@ -11,7 +11,7 @@ extends StateRecord
 
 ## What was asked for (digest_of).
 var request_digest := ""
-@export_group(UNLESS_AT_REST)
+@export_group(_UNLESS_AT_REST)
 ## Why, a message; "" for a request that gives none.
 var reason: Variant = ""
 ## The men who went from one condition to another; empty for an event that moved none.

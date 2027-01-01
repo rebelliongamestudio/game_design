@@ -60,9 +60,10 @@ func test_no_script_reaches_the_views_parts() -> void:
 	parts.erase("_ctx")  # a name many parts use for their own context
 	assert_gt(parts.size(), 15, "the view's parts are found")
 	var re := RegEx.create_from_string("\\.(" + "|".join(parts) + ")\\b")
+	var of_a_class := RegEx.create_from_string("\\b[A-Z]\\w*\\._\\w+")  # a static of some class: a part is the view's own, never a class's
 	var bad := PackedStringArray()
 	for path in _scripts():
-		if path != VIEW and re.search(_code(path)) != null:
+		if path != VIEW and re.search(of_a_class.sub(_code(path), "", true)) != null:
 			bad.append(path)
 	assert_eq(bad, PackedStringArray(), "scripts call the view's commands, never its parts")
 

@@ -36,7 +36,7 @@ func test_cell_at_finds_the_cell_it_stands_in() -> void:
 ## polygon holds the point, else the nearest centre in the neighbouring
 ## buckets — checked over a grid of points across the pack.
 func test_cell_at_agrees_with_an_uncached_search_everywhere() -> void:
-	var lg := MapEconomy.land_grid(repo)
+	var lg := MapEconomy._land_grid(repo)
 	var bucket := lg.bucket
 	var grid := lg.grid
 	var w := float(repo.map_info.get("width", 2560))
@@ -133,7 +133,7 @@ func test_a_regiment_is_in_the_province_it_marched_into() -> void:
 	entry.y_m = m.y
 	assert_eq(ArmyTerrain.province_of(repo, s, reg), there)
 	var label := repo.provinces[there].label
-	assert_eq(MapRegiments.army_card(repo, code, s).fact("quartered_in").text, label,
+	assert_eq(MapRegiments._army_card(repo, code, s).fact("quartered_in").text, label,
 		"the card names the province it is in now")
 
 func test_a_fleet_keeps_its_home_province() -> void:

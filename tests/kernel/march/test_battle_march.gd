@@ -143,7 +143,7 @@ func test_one_that_falls_back_gives_its_march_up_and_the_letter_offers_it_again(
 	var letter: Missive = _letters("letter.battle.march_given_up")[0]
 	s.realm.treasury = 5000.0
 	var again := func() -> Array:
-		return MissiveBoard.orders_of(repo, s, letter).filter(func(o: OrderOffer) -> bool: return o.request.params["regiment"] == marcher)
+		return MissiveBoard._orders_of(repo, s, letter).filter(func(o: OrderOffer) -> bool: return o.request.params["regiment"] == marcher)
 	assert_true(_over())
 	var offers: Array = again.call()
 	assert_eq(offers.size(), 1)

@@ -27,7 +27,7 @@ var supplies: Array[Stores] = []
 var news: Array[BattleNews] = []
 var choices: Array[BattleEvent] = []
 var family_changes: Array[Grief] = []
-@export_group(UNLESS_AT_REST)
+@export_group(_UNLESS_AT_REST)
 ## Metres on the map, null in the record of a battle with no place.
 var place_x_m: Variant = null
 var place_y_m: Variant = null
@@ -81,7 +81,7 @@ class PersonnelEntry:
 	var counts: Dictionary = {}   ## {personnel state: men} on entry; who came wounded and healed since is fit (healed)
 	var identity := ""
 	var person_id := ""
-	@export_group(UNLESS_AT_REST)
+	@export_group(_UNLESS_AT_REST)
 	var exit_counts: Dictionary = {}     ## as `counts`, when its unit left; {} while it fights
 	var outside_delta: Dictionary = {}   ## what befell it between two visits, by state
 	var away_survivors := 0
@@ -101,7 +101,7 @@ class UnitEntry:
 	var commander_id := ""
 	var supplies := 0
 	var day := 0
-	@export_group(UNLESS_AT_REST)
+	@export_group(_UNLESS_AT_REST)
 	var label: Variant = ""   ## a unit's name
 	var realm := ""
 	var exit_supplies: Variant = null   ## what it carried when it left, null while it fights
@@ -110,7 +110,7 @@ class UnitEntry:
 ## A unit as the record tells of it.
 class Participant:
 	extends UnitEntry
-	@export_group(UNLESS_AT_REST)
+	@export_group(_UNLESS_AT_REST)
 	var fled: Variant = null      ## the fit men who fled, null while nobody counted them
 	var commander: Variant = ""   ## its commander's name, a message
 	var tactic := ""
@@ -130,7 +130,7 @@ class Named:
 ## Captives taken in the battle, with their holder's name and theirs.
 class Captive:
 	extends PrisonerBatch
-	@export_group(UNLESS_AT_REST)
+	@export_group(_UNLESS_AT_REST)
 	var holder_label: Variant = ""
 	var named: Array[Named] = []
 

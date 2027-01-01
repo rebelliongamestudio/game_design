@@ -9,7 +9,7 @@ var from_tier := 0
 var to_tier := 0
 
 
-static func of(p_realm: String, p_axis: String, p_from_tier: int, p_to_tier: int) -> DevelopmentTierMoved:
+static func _of(p_realm: String, p_axis: String, p_from_tier: int, p_to_tier: int) -> DevelopmentTierMoved:
 	var out := DevelopmentTierMoved.new()
 	out.realm = p_realm
 	out.axis = p_axis

@@ -375,7 +375,7 @@ func test_a_reach_ring_is_drawn_from_a_mark_just_outside_the_window() -> void:
 
 ## The sheet holding the first market's centre town (a work on the default pack).
 func _market_sheet() -> WarSheets.Sheet:
-	var m := WarEconomy.markets(repo)[0]
+	var m := WarEconomy._markets(repo)[0]
 	return WarSheets.series(repo)[WarSheets.sheet_of(repo, m.at)]
 
 
@@ -443,7 +443,7 @@ func test_trade_roads_are_inked_by_tier_in_texture_px() -> void:
 
 func test_a_window_keeps_the_trade_roads_in_its_own_px() -> void:
 	var sheet := _market_sheet()
-	var m := WarEconomy.markets(repo)[0]
+	var m := WarEconomy._markets(repo)[0]
 	var window := Rect2(m.at - Vector2(8, 8), Vector2(16, 16))
 	var ink := WarSheetInk.strokes(repo, SuiteData.land(repo, state), sheet, 2048, null, window)
 	var k := 2048.0 / window.size.x

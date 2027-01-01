@@ -3,11 +3,11 @@ extends RefCounted
 ## What a noble house feels when its kin die or are taken in battle. A loss is charged once:
 ## its id is a PersonnelReceipt, "family:<id>".
 
-const CAUSES := {"dead": "dead", "captured_current": "captured"}
+const __CAUSES := {"dead": "dead", "captured_current": "captured"}
 ## The words of a loss's cause and of who was lost: a noble of the family's following, or one of its own named kin.
 ## A capture has a line of its own, which names no order.
-const CAUSE_WORDS := {"dead": "opinion.reason.family_loss_dead"}
-const PART_WORDS := {"cadre": "opinion.reason.family_loss_cadre", "named": "opinion.reason.family_loss_named"}
+const __CAUSE_WORDS := {"dead": "opinion.reason.family_loss_dead"}
+const __PART_WORDS := {"cadre": "opinion.reason.family_loss_cadre", "named": "opinion.reason.family_loss_named"}
 
 ## The loss was charged, or why not.
 class Charged:
@@ -43,7 +43,7 @@ static func rows_for(repo: DataRepository, state: GameState, moves: Array[MenMov
 	var tally: Dictionary = {}
 	for move in moves:
 		var cohort: MilitaryCohort = state.force.military_cohorts.get(move.cohort_id)
-		var cause: String = CAUSES.get(move.to, "")
+		var cause: String = __CAUSES.get(move.to, "")
 		if cohort == null or cohort.identity != "noble" or cause == "" or cohort.family_name == "" or not move.from in ["fit", "wounded"]:
 			continue
 		var family := cohort.family_name
@@ -64,11 +64,11 @@ static func rows_for(repo: DataRepository, state: GameState, moves: Array[MenMov
 				if delta == 0:
 					continue
 				var parts := slot.split("_")
-				var words := {"family": family, "heads": heads, "part": Msg.make(PART_WORDS[String(parts[1])], {"n": heads}),
+				var words := {"family": family, "heads": heads, "part": Msg.make(__PART_WORDS[String(parts[1])], {"n": heads}),
 					"place": context.get("place", Msg.make("prisoner.the_field"))}
 				var reason := Msg.make("opinion.reason.family_captured", words)
 				if String(parts[0]) != "captured":
-					words["kind"] = Msg.make(CAUSE_WORDS[String(parts[0])])
+					words["kind"] = Msg.make(__CAUSE_WORDS[String(parts[0])])
 					words["order"] = __order(repo, context.get("order", Msg.make("battle.reason.no_order")))
 					reason = Msg.make("opinion.reason.family_losses", words)
 				var grief := BattleRecord.Grief.new()

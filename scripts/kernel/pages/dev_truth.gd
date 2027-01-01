@@ -7,11 +7,11 @@ extends RefCounted
 ## reasons by it.
 
 ## The code of a truth on a card (data/screens/ui/fact_card_sections.csv, `truth`).
-const FACT := "dev_truth"
+const _FACT := "dev_truth"
 
 
 ## One line of a faction's log, and whether the king knows of it.
-class LogLine extends RefCounted:
+class __LogLine extends RefCounted:
 	var row: Faction.Line
 	var known := true
 
@@ -20,7 +20,7 @@ class LogLine extends RefCounted:
 		known = p_known
 
 	func said() -> Dictionary:
-		var line := FactionCards.log_line(row)
+		var line := FactionCards._log_line(row)
 		return line if known else Msg.make("dev.unknown_to_the_king", {"said": line})
 
 
@@ -32,25 +32,25 @@ class Army extends RefCounted:
 	var said: Dictionary = {}
 
 
-static func say_on(card: FactCard, lines: Array[Dictionary]) -> void:
+static func _say_on(card: FactCard, lines: Array[Dictionary]) -> void:
 	for line in lines:
-		card.say(FACT, line)
+		card.say(_FACT, line)
 
 
 # --- Factions ----------------------------------------------------------------------
 
 ## A faction's log, oldest first: the lines the king knows of, in DEV MODE every line.
-static func log_of(repo: DataRepository, state: GameState, faction: String) -> Array[LogLine]:
-	var out: Array[LogLine] = []
+static func _log_of(repo: DataRepository, state: GameState, faction: String) -> Array[__LogLine]:
+	var out: Array[__LogLine] = []
 	var known := FactionCourse.known_log(repo, state, faction)
 	for row: Faction.Line in state.realm.factions[faction].log if DevMode.on else known:
-		out.append(LogLine.new(row, row in known))
+		out.append(__LogLine.new(row, row in known))
 	return out
 
 
 ## The stage it stands at beside the one the king was told of, its strength in figures and what the
 ## next stage takes.
-static func of_faction(repo: DataRepository, state: GameState, faction: String) -> Array[Dictionary]:
+static func _of_faction(repo: DataRepository, state: GameState, faction: String) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	if not DevMode.on or not repo.factions.has(faction) or not FactionSystem.stands(state, faction):
 		return out
@@ -70,7 +70,7 @@ static func of_faction(repo: DataRepository, state: GameState, faction: String) 
 
 
 ## Every member's commitment and where it is heading, those the king does not see among them.
-static func of_members(repo: DataRepository, state: GameState, faction: String) -> Array[Dictionary]:
+static func _of_members(repo: DataRepository, state: GameState, faction: String) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	if not DevMode.on or not repo.factions.has(faction) or not FactionSystem.stands(state, faction):
 		return out
@@ -83,8 +83,8 @@ static func of_members(repo: DataRepository, state: GameState, faction: String) 
 
 
 ## Of a story of the chapter: how its faction really stands, and the ends whose months are running.
-static func of_story(repo: DataRepository, state: GameState, arc: String) -> Array[Dictionary]:
-	var out := of_faction(repo, state, arc)
+static func _of_story(repo: DataRepository, state: GameState, arc: String) -> Array[Dictionary]:
+	var out := _of_faction(repo, state, arc)
 	var story := ChapterArc.of(state, arc)
 	if not DevMode.on or story == null or story.outcome != "":
 		return out
@@ -105,13 +105,13 @@ static func __points(hundredths: int) -> String:
 
 ## The mind of the host that the foe `code` marches with: what it is about, what it wants and why,
 ## what it waits for and what would turn it home.
-static func of_host(repo: DataRepository, state: GameState, code: String) -> Array[Dictionary]:
+static func _of_host(repo: DataRepository, state: GameState, code: String) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	var host := state.force.foes[code].host if DevMode.on and state != null and state.force.foes.has(code) else ""
 	var record := EnemyHost.of(state, host) if host != "" else null
 	if record == null:
 		return out
-	out.append(Msg.make("dev.host.mode", {"host_name": SiegeSystem.host_label(repo, state, host), "mode_name": mode_word(record.mode)}))
+	out.append(Msg.make("dev.host.mode", {"host_name": SiegeSystem.host_label(repo, state, host), "mode_name": _mode_word(record.mode)}))
 	if record.target_id != "" and record.mode in EnemyHost.TARGETING:
 		out.append(__target(repo, state, host, record))
 	out.append_array(__waits_for(repo, state, host, record))
@@ -126,7 +126,7 @@ static func of_host(repo: DataRepository, state: GameState, code: String) -> Arr
 	return out
 
 
-static func mode_word(mode: String) -> Dictionary:
+static func _mode_word(mode: String) -> Dictionary:
 	return Msg.make("dev.mode." + mode.to_lower())
 
 
@@ -206,7 +206,7 @@ static func __turns_home(repo: DataRepository, state: GameState, host: String, r
 
 ## The armies that are not the crown's: the regiments of one host, or of one realm, that stand within a
 ## camp's reach of each other are one. In the roster's order.
-static func armies_of_others(repo: DataRepository, state: GameState) -> Array[Army]:
+static func _armies_of_others(repo: DataRepository, state: GameState) -> Array[Army]:
 	var out: Array[Army] = []
 	if not DevMode.on:
 		return out
@@ -232,27 +232,27 @@ static func armies_of_others(repo: DataRepository, state: GameState) -> Array[Ar
 		var record := EnemyHost.of(state, army.whose)
 		army.said = Msg.make("dev.war.army", {"army_name": repo.realm_named(army.whose), "men": Msg.grouped(army.men)}) if record == null \
 			else Msg.make("dev.war.host", {"army_name": SiegeSystem.host_label(repo, state, army.whose),
-				"men": Msg.grouped(army.men), "mode_name": mode_word(record.mode)})
+				"men": Msg.grouped(army.men), "mode_name": _mode_word(record.mode)})
 	return out
 
 
 # --- The realm's people and places --------------------------------------------------
 
 ## Of a regiment of the crown's: that the king has yet to hear how its last battle went.
-static func of_regiment(repo: DataRepository, state: GameState, code: String) -> Array[Dictionary]:
+static func _of_regiment(repo: DataRepository, state: GameState, code: String) -> Array[Dictionary]:
 	if DevMode.on and state != null and state.force.regiments.has(code) and BattleReports.word_is_on_its_way(repo, state, code):
 		return [Msg.make("dev.regiment.no_word")]
 	return []
 
 
-static func of_house(state: GameState, family: String) -> Array[Dictionary]:
+static func _of_house(state: GameState, family: String) -> Array[Dictionary]:
 	if not DevMode.on:
 		return []
 	return [Msg.make("dev.house.purse", {"gold": Msg.grouped(HouseContract.purse_of(state, family))})]
 
 
 ## The food left in a besieged town that is not the crown's (its own towns' cards say theirs).
-static func of_town(repo: DataRepository, state: GameState, town: String) -> Array[Dictionary]:
+static func _of_town(repo: DataRepository, state: GameState, town: String) -> Array[Dictionary]:
 	var rec := Siege.at_town(state, town) if DevMode.on and state != null else null
 	if rec == null or not rec.has_blockade() or TownStores.is_realm_town(repo, state, town):
 		return []
@@ -261,7 +261,7 @@ static func of_town(repo: DataRepository, state: GameState, town: String) -> Arr
 
 ## What a person keeps to himself: his loyalty and ambition, and what he has taken off the flows he runs
 ## that no audit has found.
-static func of_person(state: GameState, who: String) -> Array[Dictionary]:
+static func _of_person(state: GameState, who: String) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	if not DevMode.on or not state.people.characters.has(who):
 		return out

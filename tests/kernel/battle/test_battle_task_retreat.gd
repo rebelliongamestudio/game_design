@@ -102,7 +102,7 @@ func test_unreachable_retreat_stays_exposed_without_cost_and_retries_after_json(
 	assert_true(f.unit in f.battle.att.units)
 	assert_eq(int(f.state.force.regiments[f.unit].supplies), int(before.supplies))
 	assert_eq(int(f.state.force.regiments[f.unit].morale), int(before.morale))
-	assert_string_contains(Words.text(NameAnswers.of(f.repo, f.state), f.state.force.regiments[f.unit].tie.withdrawal_reason), "Nowhere safe")
+	assert_string_contains(Words.text(NameAnswers._of(f.repo, f.state), f.state.force.regiments[f.unit].tie.withdrawal_reason), "Nowhere safe")
 	var twin := Drawn.roundtrip(f.state)
 	f.repo.burgs = towns
 	f.state.day += 1
@@ -111,7 +111,7 @@ func test_unreachable_retreat_stays_exposed_without_cost_and_retries_after_json(
 	_fight(f)
 	BattleSystem._fight(f.repo, twin, twin.battle.battles[0], events)
 	assert_true(bool(f.state.force.regiments[f.unit].tie.battle_retreat))
-	assert_eq(SaveLoad.state_hash(twin), SaveLoad.state_hash(f.state))
+	assert_eq(SaveLoad._state_hash(twin), SaveLoad._state_hash(f.state))
 
 func test_protected_unit_withdrawal_does_not_protect_fighting_allies() -> void:
 	var f := _fixture()
@@ -148,11 +148,11 @@ func test_failed_round_and_json_retry_preserve_single_withdrawal_cost() -> void:
 	var events: Array[BattleNews] = []
 	_fight(f)
 	BattleSystem._fight(f.repo, twin, twin.battle.battles[0], events)
-	assert_eq(SaveLoad.state_hash(twin), SaveLoad.state_hash(f.state))
+	assert_eq(SaveLoad._state_hash(twin), SaveLoad._state_hash(f.state))
 	assert_eq(f.battle.flight.withdrawal_costs.size(), 1)
-	var final_hash := SaveLoad.state_hash(f.state)
+	var final_hash := SaveLoad._state_hash(f.state)
 	_fight(f)
-	assert_eq(SaveLoad.state_hash(f.state), final_hash)
+	assert_eq(SaveLoad._state_hash(f.state), final_hash)
 
 func test_frozen_round_waits_to_start_newly_received_retreat() -> void:
 	var f := _fixture()
@@ -223,7 +223,7 @@ func test_a_withdrawing_unit_walks_from_its_cell_once_a_substep() -> void:
 			ArmyMarch._march_day_saved(f.repo, f.state, 1, 0, f.state.day_resolution.march_entries)
 			var twin := Drawn.roundtrip(f.state)
 			ArmyMarch._march_day_saved(f.repo, twin, 1, 0, twin.day_resolution.march_entries)
-			assert_eq(SaveLoad.state_hash(twin), SaveLoad.state_hash(f.state), "JSON retains the consumed substep")
+			assert_eq(SaveLoad._state_hash(twin), SaveLoad._state_hash(f.state), "JSON retains the consumed substep")
 			ArmyMarch._march_day_saved(f.repo, f.state, 1, 0, f.state.day_resolution.march_entries)
 		else:
 			ArmyMarch._march_day(f.repo, f.state, 1, 0, true, [code], {code: 50})

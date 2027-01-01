@@ -52,8 +52,8 @@ func test_every_land_card_offers_a_spy() -> void:
 		if s.land.province_of(c) != "":
 			cell = c
 			break
-	for card: FactCard in [MapCards.manor_card(session.kernel.data, s, cell),
-			MapCards.province_card(session.kernel.data, s, s.land.province_of(cell))]:
+	for card: FactCard in [MapCards._manor_card(session.kernel.data, s, cell),
+			MapCards._province_card(session.kernel.data, s, s.land.province_of(cell))]:
 		var codes: Array = card.actions.map(func(offer: OrderOffer) -> String: return offer.request.action_code)
 		assert_has(codes, "SPY_SEND", card.kind)
 

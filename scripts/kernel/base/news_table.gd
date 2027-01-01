@@ -55,7 +55,7 @@ func faults(all: Array[Script]) -> Array[String]:
 	return out
 
 
-func knows(kind: String) -> bool:
+func _knows(kind: String) -> bool:
 	return __hears.has(kind)
 
 
@@ -69,7 +69,7 @@ func name_of(listener: Script) -> String:
 
 
 ## The news a saved row holds; null for a kind that no row of the table has any more.
-func of_saved(row: Dictionary) -> News:
+func _of_saved(row: Dictionary) -> News:
 	var news_class: Script = __classes.get(String(row.get("kind", "")))
 	if news_class == null:
 		return null

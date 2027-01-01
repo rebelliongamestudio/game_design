@@ -30,7 +30,7 @@ static func burg_cells(repo: DataRepository) -> Dictionary:
 	return out
 
 ## The land cells by square of the map.
-class LandGrid:
+class _LandGrid:
 	extends RefCounted
 	var bucket := 1.0                                   ## the square, pack px
 	var grid: Dictionary[Vector2i, Array] = {}          ## square -> the cells whose centre is in it
@@ -41,7 +41,7 @@ class LandGrid:
 
 ## The land cells bucketed by centre, so a point only tests a handful of
 ## polygons, not all of them. Cached: the pack's land cells never move.
-static func land_grid(repo: DataRepository) -> LandGrid:
+static func _land_grid(repo: DataRepository) -> _LandGrid:
 	var kept := repo.derived_cache.bucket(&"map_economy")
 	if kept.has("land_grid"):
 		return kept["land_grid"]
@@ -52,7 +52,7 @@ static func land_grid(repo: DataRepository) -> LandGrid:
 		if MapTerrain.is_water(cell) or (cell["vertex_ids"] as PackedInt32Array).size() < 3:
 			continue
 		land.append(id)
-		reach = maxf(reach, MapTerrain.cell_radius(repo, cell))
+		reach = maxf(reach, MapTerrain._cell_radius(repo, cell))
 	var bucket := maxf(reach * 2.0, 1.0)
 	var grid: Dictionary[Vector2i, Array] = {}
 	# Each land cell's polygon, its bounding box (grown a hair, so a point it
@@ -64,7 +64,7 @@ static func land_grid(repo: DataRepository) -> LandGrid:
 	var boxes: Dictionary[int, Rect2] = {}
 	var centres: Dictionary[int, Vector2] = {}
 	for id: int in land:
-		var poly := cell_polygon(repo, repo.cells[id])
+		var poly := _cell_polygon(repo, repo.cells[id])
 		var box := Rect2(poly[0], Vector2.ZERO)
 		for q: Vector2 in poly:
 			box = box.expand(q)
@@ -75,7 +75,7 @@ static func land_grid(repo: DataRepository) -> LandGrid:
 		if not grid.has(g):
 			grid[g] = []
 		(grid[g] as Array).append(id)
-	var out := LandGrid.new()
+	var out := _LandGrid.new()
 	out.bucket = bucket
 	out.grid = grid
 	out.polys = polys
@@ -89,7 +89,7 @@ static func land_grid(repo: DataRepository) -> LandGrid:
 ## on the shoreline can sit a hair outside every land polygon). -1 when no
 ## land cell is near.
 static func cell_at(repo: DataRepository, p: Vector2) -> int:
-	var lg := land_grid(repo)
+	var lg := _land_grid(repo)
 	var bucket := lg.bucket
 	var grid := lg.grid
 	var polys := lg.polys
@@ -112,7 +112,7 @@ static func cell_at(repo: DataRepository, p: Vector2) -> int:
 ## Navigation needs exact coastline containment; the economy's nearest-land
 ## fallback is deliberately unsuitable for a fleet in its coastal berth.
 static func contains_land(repo: DataRepository, p: Vector2) -> bool:
-	var lg := land_grid(repo)
+	var lg := _land_grid(repo)
 	var home := Vector2i((p / lg.bucket).floor())
 	for dy: int in range(-1, 2):
 		for dx: int in range(-1, 2):
@@ -166,7 +166,7 @@ static func ashore(repo: DataRepository, p: Vector2, inset_px: float) -> Vector2
 	return line
 
 
-static func cell_polygon(repo: DataRepository, cell: Dictionary) -> PackedVector2Array:
+static func _cell_polygon(repo: DataRepository, cell: Dictionary) -> PackedVector2Array:
 	var pts := PackedVector2Array()
 	for v in (cell["vertex_ids"] as PackedInt32Array):
 		pts.append(repo.vertices[v] as Vector2)
@@ -183,7 +183,7 @@ class Works:
 
 
 ## The goods the settlements of manor `cell` make, {} for none: good -> units.
-static func made_at(repo: DataRepository, cell: int) -> Dictionary[String, float]:
+static func _made_at(repo: DataRepository, cell: int) -> Dictionary[String, float]:
 	var here: Works = manors(repo).get(cell)
 	if here != null:
 		return here.goods
@@ -223,11 +223,11 @@ static func manors(repo: DataRepository) -> Dictionary[int, Works]:
 ## How good a manor's land is, 0..1: its biome's habitability from the pack
 ## (geography/biomes.csv, 0-100). A manor's yield, weight and price read it
 ## (MapManors.land_value_of).
-static func land_value(repo: DataRepository, cell: Dictionary) -> float:
+static func _land_value(repo: DataRepository, cell: Dictionary) -> float:
 	var ground: Biome = repo.biomes.get(int(cell.get("biome_id", -1)))
 	return clampf(float(ground.habitability) / 100.0, 0.0, 1.0) if ground != null else 0.0
 
-static func province_output(repo: DataRepository) -> Dictionary:
+static func _province_output(repo: DataRepository) -> Dictionary:
 	var kept := repo.derived_cache.bucket(&"map_economy")
 	if kept.has("province_output"):
 		return kept["province_output"]

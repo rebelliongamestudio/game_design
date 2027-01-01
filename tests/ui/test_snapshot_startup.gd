@@ -188,7 +188,7 @@ func test_frame_camera_applies_default_and_requested_yaw_without_state_writes() 
 	var state := preload("res://tests/suite_data.gd").campaign(repo, 7)
 	view._ctx = Map3DContext.new(repo, {})
 	view._ctx.game.reign = ReignAnswers.of(view._ctx.game.repo, state)
-	var before := SaveLoad.state_hash(state)
+	var before := SaveLoad._state_hash(state)
 	shot._zoom3d = 400.0
 	shot.frame_camera(view)
 	assert_eq(view.capture_rig.placed, [Vector2(10, 20), 400.0, 0.0])
@@ -196,7 +196,7 @@ func test_frame_camera_applies_default_and_requested_yaw_without_state_writes() 
 	shot._at3d = Vector2(30, 40)
 	shot.frame_camera(view)
 	assert_eq(view.capture_rig.placed, [Vector2(30, 40), 400.0, 90.0])
-	assert_eq(SaveLoad.state_hash(state), before)
+	assert_eq(SaveLoad._state_hash(state), before)
 
 
 func test_frame_camera_preserves_missing_world_notice_path() -> void:

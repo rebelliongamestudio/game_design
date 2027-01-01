@@ -184,12 +184,12 @@ func test_the_month_is_settled_once_and_survives_a_save() -> void:
 			found = true
 			assert_false(Msg.is_blank(line.reason))
 	assert_true(found, "the wage debit is a reasoned WorldLedger line")
-	var before := SaveLoad.state_hash(s)
+	var before := SaveLoad._state_hash(s)
 	s = SuiteData.reloaded(s)
 	var again := ArmyPay.settle_month(data, s)
 	assert_true(again.is_ok())
 	assert_eq([again.crown, again.houses.size()], [0, 0], "nobody is paid twice")
-	assert_eq(SaveLoad.state_hash(s), before)
+	assert_eq(SaveLoad._state_hash(s), before)
 
 func test_a_regiment_with_no_men_counts_no_days() -> void:
 	_men(crown_reg, 1000)
@@ -288,11 +288,11 @@ func _memory_lines(reason: String) -> int:
 
 func test_a_month_unpaid_lowers_the_morale_mark_by_fifteen() -> void:
 	_men(crown_reg, 1000)
-	var mark := ArmySystem.month_mark(data, s, crown_reg)
+	var mark := ArmySystem._month_mark(data, s, crown_reg)
 	assert_gte(mark, 15, "the mark has room to fall")
 	Regiment.edit_of(s, crown_reg).house_service.owed = 10
 	Regiment.edit_of(s, crown_reg).house_service.owed_months = 1
-	assert_eq(ArmySystem.month_mark(data, s, crown_reg), mark - 15)
+	assert_eq(ArmySystem._month_mark(data, s, crown_reg), mark - 15)
 
 func test_the_marshal_writes_when_pay_is_missed_naming_the_day_the_houses_go_home() -> void:
 	_men(crown_reg, 1000)
@@ -439,7 +439,7 @@ func _a_month_owed() -> Missive:
 
 
 func _offer(letter: Missive, action: String) -> OrderOffer:
-	for offer in MissiveBoard.orders_of(data, s, letter):
+	for offer in MissiveBoard._orders_of(data, s, letter):
 		if offer.request.action_code == action:
 			return offer
 	return null

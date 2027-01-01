@@ -29,7 +29,7 @@ static func of(line: CsvLine) -> WorldRule:
 
 
 ## Whether it speaks of this claim. `lowered`: the claim's words in lower case.
-func covers(claimed: String, lowered: String, magnitude: float) -> bool:
+func _covers(claimed: String, lowered: String, magnitude: float) -> bool:
 	if kind == "magnitude":
 		return claim_type == claimed and (magnitude < bound_min or magnitude > bound_max)
 	if claim_type != "" and claim_type != claimed:

@@ -35,13 +35,13 @@ func _repo() -> DataRepository:
 	return r
 
 func test_a_province_sums_the_burgs_inside_it() -> void:
-	var out := MapEconomy.province_output(_repo())
+	var out := MapEconomy._province_output(_repo())
 	assert_eq(out["p1"]["grain"], 15.0, "10 from a, 5 from b")
 	assert_eq(out["p1"]["iron"], 4.0)
 	assert_eq(out["p2"]["wine"], 7.0)
 
 func test_production_from_a_burg_with_no_province_is_dropped() -> void:
-	var out := MapEconomy.province_output(_repo())
+	var out := MapEconomy._province_output(_repo())
 	for province: String in out:
 		assert_false(out[province].has("iron") and out[province]["iron"] > 50.0,
 			"the orphan's 99 iron went nowhere, and so did the unknown burg's")
@@ -100,6 +100,6 @@ func test_a_manor_gathers_what_its_settlements_make() -> void:
 
 func test_a_manors_land_value_is_its_biomes_habitability() -> void:
 	var repo := _manor_repo()
-	assert_almost_eq(MapEconomy.land_value(repo, repo.cells[0]), 1.0, 0.0001)
-	assert_almost_eq(MapEconomy.land_value(repo, repo.cells[1]), 0.3, 0.0001)
-	assert_eq(MapEconomy.land_value(repo, {"biome_id": 99}), 0.0, "an unknown biome is worthless")
+	assert_almost_eq(MapEconomy._land_value(repo, repo.cells[0]), 1.0, 0.0001)
+	assert_almost_eq(MapEconomy._land_value(repo, repo.cells[1]), 0.3, 0.0001)
+	assert_eq(MapEconomy._land_value(repo, {"biome_id": 99}), 0.0, "an unknown biome is worthless")

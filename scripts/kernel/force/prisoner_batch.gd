@@ -27,7 +27,7 @@ var disposition := ""
 var ransom_protected := false
 ## The last change's, a message.
 var reason: Variant = ""
-@export_group(UNLESS_AT_REST)
+@export_group(_UNLESS_AT_REST)
 var released_count := 0
 
 

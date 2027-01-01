@@ -1060,10 +1060,10 @@ func test_an_old_reign_hears_the_confession_as_a_new_one_does() -> void:
 			kernel.step()
 			assert_true(KnowledgeBase._knows(kernel.state, "you", SECRET), answer)
 			assert_true(SaveLoad.save_game(kernel.state, path))
-			assert_eq(SaveLoad.state_hash(SaveLoad.load_game(path)), SaveLoad.state_hash(kernel.state), answer)
+			assert_eq(SaveLoad._state_hash(SaveLoad.load_game(path)), SaveLoad._state_hash(kernel.state), answer)
 			reigns.append(kernel.state)
 			DirAccess.remove_absolute(path)
-		assert_eq(SaveLoad.state_hash(reigns[1]), SaveLoad.state_hash(reigns[0]), answer)
+		assert_eq(SaveLoad._state_hash(reigns[1]), SaveLoad._state_hash(reigns[0]), answer)
 
 ## Whatever the war did to Malvern, his last night leaves a state the reign goes on
 ## from: every answer closes the batch of a captive one, and kills a fallen one no

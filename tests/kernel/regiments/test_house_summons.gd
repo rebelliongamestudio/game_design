@@ -380,11 +380,11 @@ func test_a_short_answers_letter_offers_one_counter_an_offer() -> void:
 	assert_true(MapManors.is_crowns(data, s, cell), "a manor of the crown's")
 	assert_eq(MapManors.burg_of(data, cell), "", "never a town's")
 	assert_gte(HouseSummons._counter_worth(data, s, "Harrow", actions[1].request.params), gap)
-	var shown := MissiveBoard.orders_of(data, s, letter)
+	var shown := MissiveBoard._orders_of(data, s, letter)
 	assert_eq(shown.map(func(offer: OrderOffer) -> String: return Msg.key_of(offer.error)),
 		["", "", "order.refused.nothing_owed"], "nothing owed, nothing to forgive")
 	ActionSystem.new(data).execute(_counter(actions[0].request.params), s)
-	for offer in MissiveBoard.orders_of(data, s, letter):
+	for offer in MissiveBoard._orders_of(data, s, letter):
 		assert_eq(Msg.key_of(offer.error), "order.refused.counter_not_open", "the answer stands")
 	assert_true(_summons_letters().back().orders.is_empty(), "the counter's own letter offers nothing")
 
@@ -397,7 +397,7 @@ func test_every_answer_reads_as_a_sentence() -> void:
 		reply.asked = asked
 		reply.sent.resize(sent)
 		reply.shield_gold = gold
-		return Words.text(NameAnswers.of(data, s), RegimentLetters._summons_said(s, "Harrow", reply))
+		return Words.text(NameAnswers._of(data, s), RegimentLetters._summons_said(s, "Harrow", reply))
 	assert_eq(said.call("all", 1, 1, 0), "It sends its 1 regiment now")
 	assert_eq(said.call("half", 4, 2, 30), "It sends 2 regiments and 30 gold for the rest")
 	assert_eq(said.call("half", 1, 1, 0), "It sends 1 regiment and no gold")
@@ -435,7 +435,7 @@ func test_the_raid_rumour_offers_the_summons_of_the_threatened_march() -> void:
 	assert_eq(actions[0].request.action_code, "HOUSE_SUMMON")
 	assert_eq(actions[0].request.params, {"house": "Harrow"})
 	assert_eq(actions[0].label, Msg.make("letter.order.summon", {"house": "Harrow"}))
-	assert_eq(Msg.key_of(MissiveBoard.orders_of(data, s, letter)[0].error), "")
+	assert_eq(Msg.key_of(MissiveBoard._orders_of(data, s, letter)[0].error), "")
 
 func test_a_number_among_the_regiments_is_refused_not_a_crash() -> void:
 	var sys := ActionSystem.new(data)

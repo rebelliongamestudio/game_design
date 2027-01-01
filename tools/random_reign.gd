@@ -109,7 +109,7 @@ func __every_event(prefix: String) -> void:
 func __one_answer(save: Dictionary, id: String, trigger: String, row: EventChoice) -> void:
 	var what := "%s>%s" % [id, row.choice_id]
 	var kernel := Kernel.new(__repo)
-	__ask(kernel, &"adopt_state", [GameState.from_dict(save)])
+	__ask(kernel, &"adopt_state", [GameState._from_dict(save)])
 	var opened := [false]
 	__ask(kernel, &"fixture", [func(state: GameState) -> void:
 		state.court.close_event()
@@ -119,7 +119,7 @@ func __one_answer(save: Dictionary, id: String, trigger: String, row: EventChoic
 	if not opened[0]:
 		print("  EVENT %s: %s & %s is not met by a fixture, opened all the same" % [what, trigger, row.requires])
 	var twin := Kernel.new(__repo)
-	__ask(twin, &"adopt_state", [GameState.from_dict(kernel.state.to_dict())])
+	__ask(twin, &"adopt_state", [GameState._from_dict(kernel.state.to_dict())])
 	__ask(kernel, &"fixture", [func(state: GameState) -> void:
 		state.court.event_state_to_write().scheduled.clear()
 		state.court.event_state_to_write()._schedule(id, state.tick)

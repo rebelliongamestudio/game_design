@@ -2,7 +2,7 @@ class_name CourierTold
 extends News
 ## A courier was held up on the day's road, or has done with his errand (CourierArrivals.ride_day).
 
-@export_group(UNLESS_AT_REST)
+@export_group(_UNLESS_AT_REST)
 var ride: CourierRide = null
 
 

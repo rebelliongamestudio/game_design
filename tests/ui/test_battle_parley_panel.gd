@@ -317,8 +317,8 @@ func test_a_refusal_and_a_passed_parley_each_have_their_line() -> void:
 	add_child_autofree(panel)
 	var ids: Array = session.kernel.state.people.characters.keys()
 	ids.sort()
-	var crown := BattlePresentation.man_view(session.kernel.data, session.kernel.state, String(ids[0]))
-	var enemy := BattlePresentation.man_view(session.kernel.data, session.kernel.state, String(ids[1]))
+	var crown := BattlePresentation._man_view(session.kernel.data, session.kernel.state, String(ids[0]))
+	var enemy := BattlePresentation._man_view(session.kernel.data, session.kernel.state, String(ids[1]))
 	var code := String(Play.land_regiments(session.kernel.data, 400)[0])
 	var reason := Words.text(session.kernel.names, Msg.make("battle.reason.duel_refused", {"character": enemy.id}))
 	panel.show_result(_duel({"crown_side": "def", "called_by": "att", "refused_by": "def",
@@ -344,7 +344,7 @@ func test_every_answer_to_a_challenge_is_in_sight() -> void:
 		while men.size() < 6:
 			var more := DecisionView.Champion.new()
 			more.choice = "champion:more_%d" % men.size()
-			more.man = BattlePresentation.man_view(session.kernel.data, session.kernel.state, "char_lord_malvern")
+			more.man = BattlePresentation._man_view(session.kernel.data, session.kernel.state, "char_lord_malvern")
 			more.odds_word = men[0].odds_word
 			more.worst = men[0].worst
 			more.stake = men[0].stake
@@ -406,7 +406,7 @@ func test_the_contact_names_the_realms_and_who_attacks() -> void:
 	var contact: DecisionView.Encounter = Rows.fill(DecisionView.Encounter.new(),
 		{"token": "1:encounter:1", "kind": "encounter", "battle_id": battle.id})
 	var notice := root.battles.encounter
-	var foe := MarketSystem.label_of(d, d.resolve_realm("raider_realm"))
+	var foe := MarketSystem._label_of(d, d.resolve_realm("raider_realm"))
 	for ours_attack: bool in [true, false]:
 		var turned := battle.clone() as Battle
 		if session.kernel.state.force.regiments.has(battle.att.units[0]) != ours_attack:
@@ -414,7 +414,7 @@ func test_the_contact_names_the_realms_and_who_attacks() -> void:
 			turned.def.units.assign(battle.att.units)
 		session.fixture(func(st: GameState) -> void: Battle.take_off(st, Battle.ids(st)); st.battle.add_battle(turned))
 		notice.open(contact)
-		assert_string_contains((notice.find_child("OwnHeading", true, false) as Label).text, MarketSystem.label_of(d, d.resolve_realm("player_realm")))
+		assert_string_contains((notice.find_child("OwnHeading", true, false) as Label).text, MarketSystem._label_of(d, d.resolve_realm("player_realm")))
 		assert_string_contains((notice.find_child("EnemyHeading", true, false) as Label).text, foe)
 		assert_eq((notice.find_child("Notice", true, false) as Label).text, Words.say(session.kernel.names,
 			"ui.battle.contact_we_attack" if ours_attack else "ui.battle.contact_they_attack", {"items": [foe]}))
@@ -439,8 +439,8 @@ func _usual_result_fits(locale: String) -> void:
 	var d := session.kernel.data
 	var s := session.kernel.state
 	var code := String(Play.land_regiments(d, 400)[0])
-	var crown := BattlePresentation.man_view(d, s, "char_lady_corina")
-	var enemy := BattlePresentation.man_view(d, s, "char_lord_malvern")
+	var crown := BattlePresentation._man_view(d, s, "char_lady_corina")
+	var enemy := BattlePresentation._man_view(d, s, "char_lord_malvern")
 	var won := Msg.make("battle.reason.duel_won", {"character": crown.id})
 	var lost := Msg.make("battle.reason.duel_lost", {"character": enemy.id})
 	var effects: Array = [
@@ -635,7 +635,7 @@ func test_every_answer_and_every_end_has_its_words() -> void:
 			var talk: BattleNews.Talk = BattleNews._of_row({"kind": BattleNews.ENVOYS, "crown": enemy, "enemy": enemy, "opening": opened, "choice": ended[0], "agreed": ended[1], "gold": 100, "effects": []})
 			said.append(BattleLetters._envoys_line(talk, "the ford"))
 			if ended[0] != "":
-				said.append_array(BattleEnvoysView.result(repo, s, talk)["said"])
+				said.append_array(BattleEnvoysView._result(repo, s, talk)["said"])
 	for end: String in BattleEnvoys.ENDS.values():
 		said.append(Msg.make(BattleSystem._ENDS[end]))
 		said.append(MissiveLog.letter_words("battle_end_" + end, {"place": "the ford"}))

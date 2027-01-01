@@ -24,9 +24,9 @@ var concerns: Array[Concern] = []
 var outcomes: Array[OrderOutcome] = []
 var promise_events: Array[RoyalPromise] = []
 var status: String = "complete"
-@export_group(UNLESS_AT_REST)
+@export_group(_UNLESS_AT_REST)
 var event: PendingEvent = null   ## the event the month opened, null for none
-@export_group(SAVED_BY_HAND)
+@export_group(_SAVED_BY_HAND)
 var suggestions: Array[Suggestion] = []
 var claim_resolutions: Array[Claim.Reckoning] = []
 

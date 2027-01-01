@@ -31,13 +31,6 @@ static func _record_of(state: GameState, host: String) -> Siege:
 	return Siege.of_host(state, host)
 
 
-## True when the host is in its record and the record's assault flag is up:
-## tomorrow's battles may storm the town.
-static func __assault_armed(state: GameState, host: String) -> bool:
-	var rec := Siege.of_host(state, host)
-	return rec != null and host in rec.hosts and rec.assault
-
-
 ## True while the player's realm holds the target: a town it besieges, to relieve; a town's holder
 ## (MapOwnership.town_holder: its occupier while occupied, else its province's
 ## owner), a manor's province as it stands now (Land.province_of) — and no

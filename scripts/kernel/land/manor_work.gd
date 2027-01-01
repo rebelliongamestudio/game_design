@@ -10,7 +10,7 @@ var cell := 0
 var building := ""  ## a row of data/economy/manor_buildings.csv
 var start := 0  ## the day it was begun
 var days := 0  ## what it takes at the plain pace
-@export_group(UNLESS_AT_REST)
+@export_group(_UNLESS_AT_REST)
 ## Its progress at the artisans' pace, DAY a day at the plain one; NOT_STEPPED until its first day
 ## was settled, when the days since `start` stand for it.
 var done := NOT_STEPPED

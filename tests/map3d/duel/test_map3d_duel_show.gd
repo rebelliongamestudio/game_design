@@ -15,7 +15,7 @@ func _field(gap_m := 3000) -> Dictionary:
 	return Field.stand(self, gap_m)
 
 
-## A `duel_shows` row (BattlePresentation.map_snapshot) of the fixture's battle, where the crown is "def":
+## A `duel_shows` row (BattlePresentation._map_snapshot) of the fixture's battle, where the crown is "def":
 ## `winner` is a side.
 func _row(f: Dictionary, fate: String, passes := 3, winner := "def", key := "duel:1") -> BattleMapView.DuelShow:
 	return Rows.fill(BattleMapView.DuelShow.new(), {"key": key, "crown_code": f["own"], "enemy_code": f["foe"],
@@ -289,7 +289,7 @@ func test_the_kernels_winner_wins_on_the_field() -> void:
 	var duel := BattleParley.choose(repo, state, offer.decision.token, "champion:" + crown[0]).duel
 	assert_eq(duel.fate, "killed")
 	var layer: Map3DLayerUnits = f["layer"]
-	layer.apply_battle_snapshot(BattlePresentation.map_snapshot(repo, state, repo.resolve_realm("player_realm")))
+	layer.apply_battle_snapshot(BattlePresentation._map_snapshot(repo, state, repo.resolve_realm("player_realm")))
 	var show := _show(layer)
 	assert_true(show.playing(), "the kernel's duel plays on the field")
 	var crown_anim := Map3DUnits.find_anim(show.riders()[0])

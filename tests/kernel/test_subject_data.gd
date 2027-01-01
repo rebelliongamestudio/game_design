@@ -62,12 +62,12 @@ func test_no_two_keys_of_the_save_are_the_same() -> void:
 
 
 ## Written from outside, `table` being a pattern: assigned to, filled, emptied, or a record of it taken with
-## StateRecord.edit.
+## an edit of any kind.
 static func __writes_to(code: String, table: String) -> Array[String]:
 	var out: Array[String] = []
 	for pattern: String in [table + "(\\[[^\\n]*?\\])?(\\.\\w+)*\\s*([-+*/|]?=)(?!=)",
 			table + "\\.(append|append_array|push_back|push_front|insert|erase|remove_at|clear|assign|merge|sort|sort_custom|pop_\\w+|resize|get_or_add|fill|reverse|shuffle|set)\\(",
-			"\\bedit(_in|_at)?\\([\\w.()]*" + table]:
+			"\\b_?edit(_held)?(_at|_where)?\\([\\w.()]*" + table]:
 		for m in RegEx.create_from_string(pattern).search_all(code):
 			out.append(m.get_string().strip_edges())
 	return out
@@ -101,7 +101,7 @@ func test_only_its_own_methods_write_what_a_subject_keeps() -> void:
 func test_the_scan_sees_each_way_to_write() -> void:
 	var fields: Array[String] = ["seen", "log"]
 	for line: String in ["s.sight.seen[k] = g", "state.sight.log = []", "s.sight.seen[k].day += 1", "f.state.sight.seen.erase(k)",
-			"StateRecord.edit(state.sight.seen, k)", "_state().sight.log.append(x)",
+			"StateRecord._edit_held(state.sight.seen, k)", "_state().sight.log.append(x)",
 			"func f() -> void:\n\tvar t := s.sight.seen\n\tt.erase(k)\n", "func f() -> void:\n\tvar d := s.sight\n\td.seen[k] = g\n"]:
 		assert_eq(writes_in(line, "sight", fields).size(), 1, line)
 	for line: String in ["state.realm.treasury -= 5.0", "tx.work.realm.treasury = 0.0", "func f() -> void:\n\tvar r := tx.work.realm\n\tr.treasury += 1.0\n"]:
@@ -308,13 +308,13 @@ func test_a_copy_marks_every_record_it_shares() -> void:
 		state.sight.scouted("foe %d" % i)._sighted(i)
 		state.sight.hear_of_food(EnemyFoodNews._make("host", i, Sighting.SPY, EnemyFood._AMPLE, Vector2i.ZERO, ""))
 		var c := state.copy()
-		assert_eq(c.sight.held_records(), state.sight.held_records())
-		assert_true(c.sight.held_records().all(func(r: StateRecord) -> bool: return r.is_shared()), "copy %d" % i)
+		assert_eq(c.sight._held_records(), state.sight._held_records())
+		assert_true(c.sight._held_records().all(func(r: StateRecord) -> bool: return r._is_shared()), "copy %d" % i)
 	var tx := StateTx.begin(state)
 	tx.work.sight.scouted("foe 0")._sighted(9)
 	tx.commit([])
 	assert_eq(state.sight.written.size(), 1, "the one the work wrote")
-	assert_true(state.copy().sight.held_records().all(func(r: StateRecord) -> bool: return r.is_shared()), "after a commit")
+	assert_true(state.copy().sight._held_records().all(func(r: StateRecord) -> bool: return r._is_shared()), "after a commit")
 
 
 func test_a_commit_takes_a_subject_whole_into_the_same_object() -> void:
@@ -338,7 +338,7 @@ func test_a_commit_leaves_a_subject_it_did_not_write() -> void:
 func test_a_subject_is_no_changed_field_of_the_state() -> void:
 	var tx := StateTx.begin(state)
 	tx.work.sight.scouted("b")._sighted(3)
-	assert_eq(tx.changed_fields(), [] as Array[String])
+	assert_eq(tx._changed_fields(), [] as Array[String])
 
 
 ## A number that a dropped copy had must not come again for another content.
@@ -424,7 +424,7 @@ class Field:
 	var by_town: Dictionary[String, Tent] = {}
 	var row: Array[Tent] = []
 	var first := Tent.new()
-	@export_group(UNLESS_AT_REST)
+	@export_group(_UNLESS_AT_REST)
 	var spare: Tent = null
 	var name := ""
 
@@ -481,7 +481,7 @@ func test_every_shape_is_copied_written_apart_committed_and_saved() -> void:
 		var other := live.copy() as Field
 		assert_eq(__saved(one), was, "a copy")
 		assert_eq(one.fingerprints(), live.fingerprints())
-		assert_true(live.held_records().all(func(r: StateRecord) -> bool: return r.is_shared()), "all marked")
+		assert_true(live._held_records().all(func(r: StateRecord) -> bool: return r._is_shared()), "all marked")
 		one.write(10 * round + 2)
 		other.write(10 * round + 3)
 		assert_eq(__saved(live), was, "neither copy reaches it")
@@ -491,7 +491,7 @@ func test_every_shape_is_copied_written_apart_committed_and_saved() -> void:
 		var done := __saved(one)
 		live.take_over(one)
 		assert_eq(__saved(live), done, "a commit")
-		assert_true(live.copy().held_records().all(func(r: StateRecord) -> bool: return r.is_shared()), "all marked after it")
+		assert_true(live.copy()._held_records().all(func(r: StateRecord) -> bool: return r._is_shared()), "all marked after it")
 		var back := Field.new()
 		back.load_from(JSON.parse_string(JSON.stringify(done, "", false, true)))
 		assert_eq(__saved(back), done, "read back from the file")

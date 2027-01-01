@@ -11,7 +11,7 @@ const __TOWNS: Dictionary[StringName, String] = {&"town_besieged": "begin", &"st
 	&"town_taken": "taken", &"town_passed": "passed"}
 
 
-static func lines(data: DataRepository, state: GameState, events: Array[KernelEvent]) -> Array:
+static func _lines(data: DataRepository, state: GameState, events: Array[KernelEvent]) -> Array:
 	var said: Array = []
 	for event in events:
 		if event is KernelEvent.WorkFinished:

@@ -3,15 +3,15 @@ extends WordedRow
 ## A law the crown may decree: a row of data/realm/laws.csv. What was decreed and what each place
 ## follows are the state's (LawSystem). A value is always a String, a range's in digits.
 
-const RANGE := "range"
+const _RANGE := "range"
 const TOGGLE := "toggle"
-const CHOICE := "choice"
+const _CHOICE := "choice"
 
 var law_code := ""
 var label := ""
 var tab := ""                       ## the page of the laws' screen: economy, politics or military
 var group := ""                     ## the title it stands under on its page, or ""
-var kind := ""                      ## RANGE, TOGGLE or CHOICE
+var kind := ""                      ## _RANGE, TOGGLE or _CHOICE
 var options: Array[String] = []     ## a toggle's or a choice's values, in order; none for a range
 var lowest := 0                     ## a range's ends
 var highest := 0
@@ -35,16 +35,16 @@ static func of(line: CsvLine) -> LawRule:
 	out.cooldown_ticks = line.whole("cooldown_ticks")
 	out.cost_ops = line.text("cost_ops")
 	var values := line.parts("values")
-	if out.kind == RANGE and values.size() == 2 and values[0].is_valid_int() and values[1].is_valid_int():
+	if out.kind == _RANGE and values.size() == 2 and values[0].is_valid_int() and values[1].is_valid_int():
 		out.lowest = int(values[0])
 		out.highest = int(values[1])
-	elif out.kind == TOGGLE or out.kind == CHOICE:
+	elif out.kind == TOGGLE or out.kind == _CHOICE:
 		out.options = values
 	else:
 		line.wrong("kind", "a law is a range of two whole numbers, a toggle or a choice")
 	if not out.for_camps and line.text("scope") != "province":
 		line.wrong("scope", "a law binds a province or a camp")
-	if not out.allows(out.default_value):
+	if not out._allows(out.default_value):
 		line.wrong("default", "\"%s\" is no value of the law" % out.default_value)
 	return out
 
@@ -54,10 +54,10 @@ func named() -> Variant:
 
 
 func is_range() -> bool:
-	return kind == RANGE
+	return kind == _RANGE
 
 
-func allows(value: String) -> bool:
+func _allows(value: String) -> bool:
 	if is_range():
 		return value.is_valid_int() and int(value) >= lowest and int(value) <= highest
 	return value in options

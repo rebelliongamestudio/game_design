@@ -27,14 +27,14 @@ func _sea() -> Vector2:
 
 
 func _foreign() -> String:
-	var sides := WarGround.sides(repo, state)
+	var sides := WarGround._sides(repo, state)
 	return String(sides[0])
 
 
 # --- supposed pieces ---------------------------------------------------------
 
 func test_the_sides_are_the_foreign_kingdoms_then_unknown() -> void:
-	var sides := WarGround.sides(repo, state)
+	var sides := WarGround._sides(repo, state)
 	assert_false(sides.has(repo.resolve_realm("player_realm")), "never the crown's own realm")
 	assert_eq(sides.back(), WarPlans.UNKNOWN)
 	for k: String in sides.slice(0, sides.size() - 1):
@@ -95,8 +95,8 @@ func test_move_edit_and_remove_each_raise_the_revision() -> void:
 
 func test_the_default_side() -> void:
 	var at := _land()
-	assert_eq(WarGround.side_at(repo, state, at, ""), WarPlans.UNKNOWN, "our own ground: no holder to take")
-	assert_eq(WarGround.side_at(repo, state, at, _foreign()), _foreign(), "else the last side chosen")
+	assert_eq(WarGround._side_at(repo, state, at, ""), WarPlans.UNKNOWN, "our own ground: no holder to take")
+	assert_eq(WarGround._side_at(repo, state, at, _foreign()), _foreign(), "else the last side chosen")
 
 
 func test_clear_takes_only_what_lies_in_the_rect() -> void:

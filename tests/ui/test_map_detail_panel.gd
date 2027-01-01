@@ -207,7 +207,7 @@ func test_a_courier_flies_his_kingdoms_arms() -> void:
 	p.show_target(MapTarget.courier(c.id))
 	await wait_process_frames(1)
 	assert_true(p.visible)
-	assert_eq(p.title_label().text, Words.text(session.kernel.names, CourierCard.title(session.kernel.data, session.kernel.state, c.id)))
+	assert_eq(p.title_label().text, Words.text(session.kernel.names, CourierCard._title(session.kernel.data, session.kernel.state, c.id)))
 	assert_not_null(HouseArms.texture_of_kingdom(session.kernel.data, mine), "the realm has arms to fly")
 	assert_same(p.shield().texture, HouseArms.texture_of_kingdom(session.kernel.data, mine))
 
@@ -429,7 +429,7 @@ func test_a_manor_card_shows_its_painting_its_facts_as_icons_and_its_output_rate
 	assert_gt(cell, -1)
 	p.show_target(MapTarget.manor(cell))
 	await wait_process_frames(2)
-	var card := MapCards.manor_card(session.kernel.data, session.kernel.state, cell)
+	var card := MapCards._manor_card(session.kernel.data, session.kernel.state, cell)
 	var path := CardArt.painting(card)
 	assert_string_contains(path, "res://assets/2D/paintings/estates/", "every manor names its painting")
 	assert_eq(p.card_painting.box.visible, UiPalette.load_art(path) != null, "shown when the art is installed")
@@ -718,7 +718,7 @@ func test_the_longest_chief_good_row_fits_the_left_column() -> void:
 		if prov != "" and session.kernel.state.land.realm_of(prov) != realm:
 			cell = c
 			break
-	var card := MapCards.manor_card(session.kernel.data, session.kernel.state, cell)
+	var card := MapCards._manor_card(session.kernel.data, session.kernel.state, cell)
 	var found := false
 	for row in card.estimates:
 		if row.code == "output":

@@ -23,7 +23,7 @@ func _link(g: LedgerPicture, type: String, id: String = "") -> LedgerLink:
 
 func test_the_court_is_the_web_of_every_relation() -> void:
 	var by_id := {}
-	for l in Ledger.galaxy(data, s, {}).links:
+	for l in Ledger._galaxy(data, s, {}).links:
 		by_id[l.id] = l
 	assert_gt(s.people.relationships.size(), 0)
 	for tie in s.people.relationships:
@@ -35,7 +35,7 @@ func test_the_court_is_the_web_of_every_relation() -> void:
 func test_a_fresh_reign_with_no_letters_still_draws() -> void:
 	s.post.missives.clear()
 	s.post.couriers.clear()
-	var g := Ledger.galaxy(data, s, {})
+	var g := Ledger._galaxy(data, s, {})
 	assert_gt(g.stars.size(), 0)
 	assert_null(_link(g, "describes_province"))
 	assert_null(_link(g, "carries"))
@@ -51,11 +51,11 @@ func test_the_intel_gate_blurs_what_the_crown_does_not_control() -> void:
 	assert_ne(other, "", "the realm has a province the crown does not control")
 	var cell := int(s.land.manors_of(other)[0])
 	var id := "manor:%d" % cell
-	var acc: LedgerLink.Account = _link(Ledger.galaxy(data, s, {other: true}), "yields_civil", id).accounts[0]
+	var acc: LedgerLink.Account = _link(Ledger._galaxy(data, s, {other: true}), "yields_civil", id).accounts[0]
 	assert_eq(acc.level, "general")
 	assert_eq(acc.value, LedgerLink.Account.IN_WORDS, "words, not a figure")
 	DevMode.on = true
-	acc = _link(Ledger.galaxy(data, s, {other: true}), "yields_civil", id).accounts[0]
+	acc = _link(Ledger._galaxy(data, s, {other: true}), "yields_civil", id).accounts[0]
 	assert_eq(acc.level, "full")
 	assert_eq(acc.value, RealmEconomy.line_of(data, s, cell).civil)
 
@@ -70,19 +70,19 @@ func test_a_tie_is_never_a_belief_word() -> void:
 	assert_ne(other, "", "the realm has a province the crown does not control")
 	var cell := int(s.land.manors_of(other)[0])
 	var id := "manor:%d" % cell
-	var acc: LedgerLink.Account = _link(Ledger.galaxy(data, s, {other: true}), "part_of", id).accounts[0]
-	assert_eq(Words.text(NameAnswers.of(data, s), acc.text), "")
+	var acc: LedgerLink.Account = _link(Ledger._galaxy(data, s, {other: true}), "part_of", id).accounts[0]
+	assert_eq(Words.text(NameAnswers._of(data, s), acc.text), "")
 	assert_eq(acc.value, LedgerLink.Account.TIE)
 	assert_eq(acc.level, "general")
 
 func test_the_home_provinces_tax_is_the_crowns_own_record() -> void:
 	var home := "province:" + MapManors.home_province(data, s)
-	var acc: LedgerLink.Account = _link(Ledger.galaxy(data, s, {}), "taxed", home).accounts[0]
+	var acc: LedgerLink.Account = _link(Ledger._galaxy(data, s, {}), "taxed", home).accounts[0]
 	assert_eq(acc.level, "full")
-	assert_eq(Words.text(NameAnswers.of(data, s), acc.source), "own records")
+	assert_eq(Words.text(NameAnswers._of(data, s), acc.source), "own records")
 
 func test_the_same_state_gives_the_same_picture() -> void:
-	assert_eq_deep(_told(Ledger.galaxy(data, s, {})), _told(Ledger.galaxy(data, s, {})))
+	assert_eq_deep(_told(Ledger._galaxy(data, s, {})), _told(Ledger._galaxy(data, s, {})))
 
 ## `value` with every record in it written out as its fields, so two readings compare by what they say.
 func _told(value: Variant) -> Variant:
@@ -99,20 +99,20 @@ func _told(value: Variant) -> Variant:
 
 func test_a_loop_runs_by_its_condition() -> void:
 	s.realm.grain = 0.0
-	var famine := Ledger.galaxy(data, s, {}).loops[0]
+	var famine := Ledger._galaxy(data, s, {}).loops[0]
 	assert_eq(famine.id, "famine")
 	assert_true(famine.running)
 	s.realm.grain = 500.0
-	assert_false(Ledger.galaxy(data, s, {}).loops[0].running)
+	assert_false(Ledger._galaxy(data, s, {}).loops[0].running)
 
 func test_a_loop_with_a_planned_link_never_runs() -> void:
-	for lp in Ledger.galaxy(data, s, {}).loops:
+	for lp in Ledger._galaxy(data, s, {}).loops:
 		if lp.id == "war_chest":
 			assert_false(lp.running)
 
 func test_orders_follow_the_node() -> void:
 	var codes := func(id: String) -> Array:
-		return Ledger.actions_for(data, id).map(func(a: LedgerOrder) -> String: return a.action_code)
+		return Ledger._actions_for(data, id).map(func(a: LedgerOrder) -> String: return a.action_code)
 	assert_has(codes.call("type:civil_goods"), "GOODS_BUY", "a pool is a singleton: the type sphere")
 	assert_has(codes.call("manor:12"), "MANOR_BUILD")
 	assert_false("MANOR_BUILD" in codes.call("type:manor"), "a type with instances takes orders per instance")
@@ -120,21 +120,21 @@ func test_orders_follow_the_node() -> void:
 	# a march garrisons on arrival, so no Garrison order is offered
 	assert_false("ARMY_GARRISON" in codes.call("regiment:r7"), "no Garrison button")
 	assert_eq(SuiteData.filled(LedgerOrder.new(), {"params": "regiment=@id"}).params_on("regiment:r7"), {"regiment": "r7"})
-	var buy := Ledger.actions_for(data, "type:civil_goods")[0]
+	var buy := Ledger._actions_for(data, "type:civil_goods")[0]
 	assert_eq(buy.params_on("type:civil_goods"), {"pool": "civil", "gold": 50})
 	# a numeric id is a number, as an order's params expect
 	assert_eq(SuiteData.filled(LedgerOrder.new(), {"params": "cell=@id|rate=0"}).params_on("manor:12"), {"cell": 12, "rate": 0})
 
 ## An order that spends a sum says so, and its fee apart.
 func test_an_order_names_what_it_spends_and_its_fee() -> void:
-	var buy := Ledger.actions_for(data, "type:civil_goods")[0]
+	var buy := Ledger._actions_for(data, "type:civil_goods")[0]
 	var gold := int(buy.params_on("type:civil_goods")["gold"])
 	var fee := int(OrderCost.gold_of(data, buy.action_code))
-	var text := Words.text(NameAnswers.of(data, s), buy.line_on(data, "type:civil_goods"))
+	var text := Words.text(NameAnswers._of(data, s), buy._line_on(data, "type:civil_goods"))
 	assert_string_contains(text, "%s carts of civil goods" % Carts.stored(gold, "civil", data))
 	assert_string_contains(text, "+%d fee" % fee)
-	for a in Ledger.actions_for(data, "regiment:r7"):
-		assert_false(Words.text(NameAnswers.of(data, s), a.line_on(data, "regiment:r7")).contains("{"), "no placeholder left")
+	for a in Ledger._actions_for(data, "regiment:r7"):
+		assert_false(Words.text(NameAnswers._of(data, s), a._line_on(data, "regiment:r7")).contains("{"), "no placeholder left")
 
 ## A spy's `tax` estimate reaches the LEDGER's `taxed` thread.
 ## Shaped as SpySystem._report files one: a "spy" letter in the credible column about a manor subject of
@@ -153,10 +153,10 @@ func test_a_spy_report_on_a_manors_tax_reaches_its_taxed_thread() -> void:
 	MissiveLog.add(data, s, Missive.new("spy", "credible", s.absolute_day(),
 		MapTarget.manor(cell, MapManors.code_of(data, cell)).placed(at), "A spy report",
 		[Missive.Span.new("tax", "Tax", 40, 60)]))
-	var acc: LedgerLink.Account = _link(Ledger.galaxy(data, s, {other: true}), "taxed",
+	var acc: LedgerLink.Account = _link(Ledger._galaxy(data, s, {other: true}), "taxed",
 		"manor:%d" % cell).accounts[0]
-	assert_eq(Words.text(NameAnswers.of(data, s), acc.source), "spy", "the report's own kind")
-	assert_string_contains(Words.text(NameAnswers.of(data, s), acc.text), "40")
+	assert_eq(Words.text(NameAnswers._of(data, s), acc.source), "spy", "the report's own kind")
+	assert_string_contains(Words.text(NameAnswers._of(data, s), acc.text), "40")
 
 
 func test_no_spy_row_for_a_controlled_node() -> void:
@@ -167,7 +167,7 @@ func test_no_spy_row_for_a_controlled_node() -> void:
 			foreign = code
 			break
 	var codes := func(id: String) -> Array:
-		return Ledger.actions_for(data, id, s).map(func(a: LedgerOrder) -> String: return a.action_code)
+		return Ledger._actions_for(data, id, s).map(func(a: LedgerOrder) -> String: return a.action_code)
 	assert_false("SPY_SEND" in codes.call("province:" + held), "the crown's own province needs no spy")
 	assert_has(codes.call("province:" + foreign), "SPY_SEND")
 	var capital := data.kingdoms[data.resolve_realm("player_realm")].capital_burg

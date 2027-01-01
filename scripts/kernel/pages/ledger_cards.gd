@@ -7,13 +7,13 @@ extends RefCounted
 ## credibility.
 
 ## The stars of the goods the factor buys.
-const FACTORS_GOODS: Array[String] = ["civil_goods", "strategic_goods"]
+const __FACTORS_GOODS: Array[String] = ["civil_goods", "strategic_goods"]
 
 
 ## The thing whose own card the map already has, null for a node with none
 ## (its card is `entry`).
-static func carded(repo: DataRepository, state: GameState, node_id: String) -> MapTarget:
-	var rest := LedgerLinks.rest(node_id)
+static func _carded(repo: DataRepository, state: GameState, node_id: String) -> MapTarget:
+	var rest := LedgerLinks._rest(node_id)
 	match node_id.get_slice(":", 0):
 		"manor":
 			return MapTarget.manor(int(rest))
@@ -29,17 +29,17 @@ static func carded(repo: DataRepository, state: GameState, node_id: String) -> M
 
 
 ## The card of a node's threads.
-static func entry(repo: DataRepository, state: GameState, node_id: String, picture: LedgerPicture) -> LineCard:
+static func _entry(repo: DataRepository, state: GameState, node_id: String, picture: LedgerPicture) -> LineCard:
 	var kind := node_id.get_slice(":", 0)
 	var rest := node_id.substr(kind.length() + 1)
 	var lines: Array = []   # a String, or a message (a link line)
-	var written := LedgerLinks.static_node(repo, node_id)
+	var written := LedgerLinks._static_node(repo, node_id)
 	if written != null and written.note != "":
 		lines.append(written.note)   # a data note
 	var head: Variant = _head(repo, state, kind, rest)
 	if not Msg.is_blank(head):
 		lines.append(head)
-	if kind == "type" and rest in FACTORS_GOODS:
+	if kind == "type" and rest in __FACTORS_GOODS:
 		lines.append(GoodsFactor.said_of_buildings(repo, state, rest.trim_suffix("_goods")))
 	var folds: Variant = _folds_line(repo, node_id, picture)
 	if not Msg.is_blank(folds):
@@ -63,12 +63,12 @@ static func entry(repo: DataRepository, state: GameState, node_id: String, pictu
 			if l.leaves(node_id) and _governed_flow(repo, l) == gflow:
 				n += 1
 		lines[int(governs[gflow])] = Msg.make("ledger.card.governs", {"flow": gflow, "count": n,
-			"factors": factors_text(repo, state, gflow)})
+			"factors": _factors_text(repo, state, gflow)})
 	if kind == "character":
 		# his record (PeopleData.records): what the crown has caught him at
 		for rec in state.people.record_of(rest):
 			lines.append(rec)
-	return LineCard.new(LedgerResolvers.label_of(repo, state, node_id), lines)
+	return LineCard.new(LedgerResolvers._label_of(repo, state, node_id), lines)
 
 
 ## The first line of a store of goods' card: the factor's price for them today and why it is low. Of a
@@ -78,7 +78,7 @@ static func entry(repo: DataRepository, state: GameState, node_id: String, pictu
 static func _head(repo: DataRepository, state: GameState, kind: String, rest: String) -> Variant:
 	match kind:
 		"type":
-			if rest in FACTORS_GOODS:
+			if rest in __FACTORS_GOODS:
 				return GoodsFactor.said(repo, state, rest.trim_suffix("_goods"), CrownTrade.REALM)
 		"supply_line":
 			if not state.force.regiments.has(rest) \
@@ -108,7 +108,7 @@ static func _head(repo: DataRepository, state: GameState, kind: String, rest: St
 		"artisans":
 			# Uncontrolled: no master of works, no card — matches
 			# work_speed_permille's own plain 1000‰ there and
-			# LedgerResolvers.label_of's "" (the focus falls back).
+			# LedgerResolvers._label_of's "" (the focus falls back).
 			if not repo.provinces.has(rest) or not MapManors.controlled_provinces(repo, state).has(rest):
 				return ""
 			@warning_ignore("integer_division")  # whole percent from per-mille
@@ -143,7 +143,7 @@ static func _count_prefix(repo: DataRepository, l: LedgerLink) -> Variant:
 	var n := l.count
 	if n <= 1:
 		return ""
-	var row := Ledger.link_row(repo, l.type)
+	var row := Ledger._link_row(repo, l.type)
 	for end: String in [row.from_type, row.to_type]:
 		var t := LedgerType.find(repo, end)
 		if t != null and t.fold_to != "":
@@ -151,18 +151,18 @@ static func _count_prefix(repo: DataRepository, l: LedgerLink) -> Variant:
 	return Msg.make("ledger.card.count", {"count": n})
 
 
-static func thread_entry(repo: DataRepository, state: GameState, link: LedgerLink) -> LineCard:
-	var type := Ledger.link_row(repo, link.type)
+static func _thread_entry(repo: DataRepository, state: GameState, link: LedgerLink) -> LineCard:
+	var type := Ledger._link_row(repo, link.type)
 	var title := Msg.make("ledger.card.link_title", {"prefix": _count_prefix(repo, link),
-		"from": LedgerResolvers.label_of(repo, state, link.from),
-		"does": type.does_to(LedgerResolvers.label_of(repo, state, link.to))})
+		"from": LedgerResolvers._label_of(repo, state, link.from),
+		"does": type._does_to(LedgerResolvers._label_of(repo, state, link.to))})
 	var lines: Array = []
 	if link.accounts.size() > 1:
 		lines.append(Msg.make("ledger.card.accounts_head"))
 	for acc in link.accounts:
 		lines.append(_account(acc, state.absolute_day()))
 	if type.resolver == "court_relations":
-		var tie := Tie.edge(state, LedgerLinks.rest(link.from), LedgerLinks.rest(link.to))
+		var tie := Tie.edge(state, LedgerLinks._rest(link.from), LedgerLinks._rest(link.to))
 		if tie != null:
 			lines.append(Msg.make("ledger.card.tie_why", {"reason": tie.why()}))
 	if link.governor != "":
@@ -179,12 +179,12 @@ static func thread_entry(repo: DataRepository, state: GameState, link: LedgerLin
 ## percentage, his skill, and his opinion when it holds him back — never
 ## whether he skims. "Runs it at 85% of what it could — skill 8".
 static func _factors_line(repo: DataRepository, state: GameState, flow: String) -> Dictionary:
-	return Msg.make("ledger.card.factors_line", {"factors": factors_text(repo, state, flow)})
+	return Msg.make("ledger.card.factors_line", {"factors": _factors_text(repo, state, flow)})
 
 
 ## "runs it at 85% of what it could — skill 8"; an empty seat's flow "no one
 ## governs it: it runs at 60% of what it could".
-static func factors_text(repo: DataRepository, state: GameState, flow: String) -> Dictionary:
+static func _factors_text(repo: DataRepository, state: GameState, flow: String) -> Dictionary:
 	var f := Governance.factors(repo, state, flow)
 	@warning_ignore("integer_division")  # whole percent from per-mille
 	var pct := f.efficiency / 10
@@ -199,15 +199,15 @@ static func factors_text(repo: DataRepository, state: GameState, flow: String) -
 ## "supply_line", "trade_route"; "works" for a tie to the artisans), or ""
 ## for any other link.
 static func _governed_flow(repo: DataRepository, link: LedgerLink) -> String:
-	var row := Ledger.link_row(repo, link.type)
+	var row := Ledger._link_row(repo, link.type)
 	if row.resolver != "governs":
 		return ""
 	return Governance.flow_of_type(repo, row.to_type)
 
 
 ## The thing a node stands for, where the map has it; null for a node that has no place there.
-static func place_of(repo: DataRepository, state: GameState, node_id: String) -> MapTarget:
-	var rest := LedgerLinks.rest(node_id)
+static func _place_of(repo: DataRepository, state: GameState, node_id: String) -> MapTarget:
+	var rest := LedgerLinks._rest(node_id)
 	match node_id.get_slice(":", 0):
 		"manor":
 			return MapTargets.on_map(repo, MapTarget.manor(int(rest)))
@@ -221,9 +221,9 @@ static func place_of(repo: DataRepository, state: GameState, node_id: String) ->
 
 
 static func _line(repo: DataRepository, state: GameState, l: LedgerLink, node_id: String, today: int) -> Variant:
-	var other: Variant = LedgerResolvers.label_of(repo, state, l.other_end(node_id))
-	var type := Ledger.link_row(repo, l.type)
-	var head := Msg.make("ledger.card.link_out", {"prefix": _count_prefix(repo, l), "does": type.does_to(other)}) if l.leaves(node_id) \
+	var other: Variant = LedgerResolvers._label_of(repo, state, l.other_end(node_id))
+	var type := Ledger._link_row(repo, l.type)
+	var head := Msg.make("ledger.card.link_out", {"prefix": _count_prefix(repo, l), "does": type._does_to(other)}) if l.leaves(node_id) \
 		else Msg.make("ledger.card.link_in", {"prefix": _count_prefix(repo, l), "other": other, "does": type.does()})
 	var accs := l.accounts
 	if accs.size() > 1:  # accounts that differ are all named

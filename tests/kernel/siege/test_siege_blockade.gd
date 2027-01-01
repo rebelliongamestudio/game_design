@@ -349,9 +349,9 @@ func test_a_crown_towns_month_comes_in_by_its_open_share() -> void:
 	rec = s.siege.sieges[c["id"]]
 	var share := 1000 - rec.entries[Siege.COUNTRYSIDE].inflow_share
 	assert_eq(rec.open_share(), share)
-	var outside := TownStores.nearest_unbesieged(repo, s, town, SiegeBlockade.open_shares(repo, s))
+	var outside := TownStores._nearest_unbesieged(repo, s, town, SiegeBlockade.open_shares(repo, s))
 	assert_ne(outside, town, "another realm town takes what is kept out")
-	var inflow := TownStores.month_inflow(repo, s)
+	var inflow := TownStores._month_inflow(repo, s)
 	var row: TownStock = inflow.get(town, TownStock.new())
 	var other: TownStock = inflow.get(outside, TownStock.new())
 	assert_gt(row.lord + row.crown, 0, "the town has a month")

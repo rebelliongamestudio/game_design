@@ -123,7 +123,7 @@ func test_the_council_raises_the_empty_chair() -> void:
 	assert_eq(advice.map(func(s: Suggestion) -> String: return s.request.params["candidate"]), [QUEEN, CORINA])
 	assert_ne(advice[0].seat, advice[1].seat)
 	for sug: Suggestion in advice:
-		var cost := Words.text(NameAnswers.of(data, state), sug.tradeoff)
+		var cost := Words.text(NameAnswers._of(data, state), sug.tradeoff)
 		var paid := roundi(OrderCost.gold_of(data, CouncilSeats.RECRUIT)) + __price(sug.request)
 		assert_string_contains(cost, str(paid), "the whole price, the order's own gold in it")
 		assert_string_contains(cost, (state.people.characters[sug.request.params["candidate"]] as Character).display_name)
@@ -237,8 +237,8 @@ func test_a_full_council_costs_nothing() -> void:
 	assert_eq(EmptySeats.vacant(data, state).size(), 0)
 	for seat: String in data.seats:
 		if data.seats[seat].founding:
-			assert_ne(Words.text(NameAnswers.of(data, state), data.seats[seat].vacancy_told()), "")
-			assert_false(Words.text(NameAnswers.of(data, state), data.seats[seat].vacancy_told()).begins_with("council."), seat)
+			assert_ne(Words.text(NameAnswers._of(data, state), data.seats[seat].vacancy_told()), "")
+			assert_false(Words.text(NameAnswers._of(data, state), data.seats[seat].vacancy_told()).begins_with("council."), seat)
 
 
 ## Whoever takes a second office leaves the first: nobody sits twice.

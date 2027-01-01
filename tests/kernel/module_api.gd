@@ -11,7 +11,7 @@ const Subjects := preload("res://tests/kernel/test_rule_subjects.gd")
 const Layers := preload("res://tests/kernel/test_kernel_layers.gd")
 
 ## The subjects that have a list.
-const LISTED: Array[String] = ["battle", "enemy", "letters", "march", "market", "month", "orders", "people", "post", "regiments", "siege", "sight"]
+const LISTED: Array[String] = ["base", "battle", "council", "enemy", "force", "land", "letters", "march", "market", "month", "orders", "pages", "people", "post", "realm", "regiments", "siege", "sight"]
 const DIR := "res://tests/kernel/api"
 const __HEAD := "What the rest of the game may use of scripts/kernel/%s (KERNEL_INTERNALS.md §1). Written by tools/module_api.gd.\n"
 
@@ -121,7 +121,9 @@ static func unused(subject: String) -> Array[String]:
 static func __used(subject: String) -> Dictionary:
 	var out := {}
 	var off := RegEx.create_from_string("(\\w*)\\.([A-Za-z]\\w*)")
-	for path in outside(subject):
+	for path: String in SourceCode.scripts():
+		if Subjects.subject_of(path) == subject:
+			continue
 		for m in off.search_all(SourceCode.of(path)):
 			out[m.get_string()] = true
 			out["." + m.get_string(2)] = true

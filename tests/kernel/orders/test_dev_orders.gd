@@ -41,11 +41,11 @@ func test_none_is_taken_while_dev_mode_is_off_or_no_reign_runs() -> void:
 		assert_eq((__ask(kind, orders[kind]) as Answer).error["key"], "dev.refused.no_reign", kind)
 	__begun()
 	DevMode.on = false
-	var before := SaveLoad.state_hash(k.state)
+	var before := SaveLoad._state_hash(k.state)
 	var revision := k.revision
 	for kind: StringName in orders:
 		assert_eq((__ask(kind, orders[kind]) as Answer).error["key"], "dev.refused.off", kind)
-	assert_eq(SaveLoad.state_hash(k.state), before)
+	assert_eq(SaveLoad._state_hash(k.state), before)
 	assert_eq(k.revision, revision)
 
 
@@ -105,7 +105,7 @@ func test_a_reign_run_on_is_one_that_was_played() -> void:
 		var day: DayReply = play.call(&"advance_day", [])
 		if day.status == Progress.BLOCKED:
 			play.call(&"resolve_battle_decision", [day.decision.token, DevOrders.unattended_choice(k.data, other.state, day.decision)])
-	assert_eq(SaveLoad.state_hash(k.state), SaveLoad.state_hash(other.state))
+	assert_eq(SaveLoad._state_hash(k.state), SaveLoad._state_hash(other.state))
 
 
 ## The whole prologue, battles and sieges and all, without a decision that nobody answers.

@@ -8,7 +8,7 @@ func before_each() -> void:
 
 ## What a beat says (messages, or a list of them) as the stage words it.
 func _said(what: Variant, state: GameState) -> String:
-	return " ".join(Words.each(NameAnswers.of(data, state), what if what is Array else [what]))
+	return " ".join(Words.each(NameAnswers._of(data, state), what if what is Array else [what]))
 
 ## The first beat of minister `id`, null when they have none.
 func _beat_of(id: String, beats: Array[ConversationBeats.Beat]) -> ConversationBeats.OfMinister:
@@ -116,7 +116,7 @@ func test_the_treasury_months_concern_names_the_day_it_runs_dry() -> void:
 	r.concerns = [Concern.new("steward", "treasury_months", 3.0, 0.0, 0.5)]
 	r.concerns[0].day = Calendar.date(5)
 	var text := _said(_beat_of("char_steward", ConversationBeats.build(r, SuiteData.kernel(data, s))).text, s)
-	assert_string_contains(text, Words.text(NameAnswers.of(data, s), Calendar.date(5)))
+	assert_string_contains(text, Words.text(NameAnswers._of(data, s), Calendar.date(5)))
 	assert_false(text.contains("missing template"), text)
 
 

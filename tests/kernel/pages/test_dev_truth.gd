@@ -35,17 +35,17 @@ func after_each() -> void:
 
 
 func __truths(card: FactCard) -> String:
-	return "\n".join(card.facts.filter(func(f: FactCard.Fact) -> bool: return f.code == DevTruth.FACT).map(
-		func(f: FactCard.Fact) -> String: return Words.text(NameAnswers.of(data, s), f.text)))
+	return "\n".join(card.facts.filter(func(f: FactCard.Fact) -> bool: return f.code == DevTruth._FACT).map(
+		func(f: FactCard.Fact) -> String: return Words.text(NameAnswers._of(data, s), f.text)))
 
 
 func __log(card: FactCard) -> String:
 	return "\n".join(card.facts.filter(func(f: FactCard.Fact) -> bool: return f.code == "").map(
-		func(f: FactCard.Fact) -> String: return Words.text(NameAnswers.of(data, s), f.label)))
+		func(f: FactCard.Fact) -> String: return Words.text(NameAnswers._of(data, s), f.label)))
 
 
 func __story(arc: String) -> Chronicle.Story:
-	for story in Chronicle.stories(data, s):
+	for story in Chronicle._stories(data, s):
 		if story.arc == arc:
 			return story
 	return null
@@ -74,41 +74,41 @@ func test_with_dev_mode_off_nothing_is_written() -> void:
 	FactionSystem.found(data, s, BROTHER, "petition", 75, [CORINA, "?" + QUEEN])
 	Faction.edit_of(s, BROTHER).told = "petition"
 	s.realm.skims_of("char_steward").by_flow.assign({"workshop": 40})
-	assert_eq(DevTruth.of_faction(data, s, BROTHER), [] as Array[Dictionary])
-	assert_eq(DevTruth.of_members(data, s, BROTHER), [] as Array[Dictionary])
-	assert_eq(DevTruth.armies_of_others(data, s).size(), 0)
-	assert_eq(DevTruth.of_house(s, "Malvern"), [] as Array[Dictionary])
-	assert_eq(DevTruth.of_person(s, CORINA), [] as Array[Dictionary])
+	assert_eq(DevTruth._of_faction(data, s, BROTHER), [] as Array[Dictionary])
+	assert_eq(DevTruth._of_members(data, s, BROTHER), [] as Array[Dictionary])
+	assert_eq(DevTruth._armies_of_others(data, s).size(), 0)
+	assert_eq(DevTruth._of_house(s, "Malvern"), [] as Array[Dictionary])
+	assert_eq(DevTruth._of_person(s, CORINA), [] as Array[Dictionary])
 	for arc in ChapterArcs.ids(data):
-		assert_eq(DevTruth.of_story(data, s, arc), [] as Array[Dictionary], arc)
+		assert_eq(DevTruth._of_story(data, s, arc), [] as Array[Dictionary], arc)
 	assert_gt(s.force.foes.size(), 0, "a host is in the field")
 	for code: String in s.force.foes:
-		assert_eq(DevTruth.of_host(data, s, code), [] as Array[Dictionary], code)
-		assert_eq(__truths(MapRegiments.army_card(data, code, s)), "", code)
+		assert_eq(DevTruth._of_host(data, s, code), [] as Array[Dictionary], code)
+		assert_eq(__truths(MapRegiments._army_card(data, code, s)), "", code)
 	for town: String in data.burgs:
-		assert_eq(DevTruth.of_town(data, s, town), [] as Array[Dictionary], town)
-	assert_eq(__truths(FactionCards.card(data, s, BROTHER)), "")
+		assert_eq(DevTruth._of_town(data, s, town), [] as Array[Dictionary], town)
+	assert_eq(__truths(FactionCards._card(data, s, BROTHER)), "")
 
 
 func test_a_faction_shows_the_stage_told_and_the_true_one() -> void:
 	DevMode.on = true
-	var card := FactionCards.card(data, s, BROTHER)
-	assert_eq(Words.text(NameAnswers.of(data, s), card.fact("faction_stage").text), "Formal Petition", "what he was told stays")
+	var card := FactionCards._card(data, s, BROTHER)
+	assert_eq(Words.text(NameAnswers._of(data, s), card.fact("faction_stage").text), "Formal Petition", "what he was told stays")
 	var truth := __truths(card)
 	assert_string_contains(truth, "Conspiracy")
 	assert_string_contains(truth, "Formal Petition")
-	assert_string_contains(truth, "[unknown to you] " + Words.person_name(NameAnswers.of(data, s), QUEEN))
+	assert_string_contains(truth, "[unknown to you] " + Words.person_name(NameAnswers._of(data, s), QUEEN))
 	assert_string_contains(truth, "commitment 75")
 	assert_string_contains(__log(card), "[unknown to you]")
 
 
 func test_a_faction_nobody_told_the_king_of_has_a_page() -> void:
 	Faction.edit_of(s, BROTHER).told = ""
-	assert_null(FactionCards.card(data, s, BROTHER))
-	assert_eq(FactionCards.shown_of(data, s, QUEEN), [])
+	assert_null(FactionCards._card(data, s, BROTHER))
+	assert_eq(FactionCards._shown_of(data, s, QUEEN), [])
 	DevMode.on = true
-	assert_string_contains(__truths(FactionCards.card(data, s, BROTHER)), "Conspiracy")
-	assert_eq(FactionCards.shown_of(data, s, QUEEN), [BROTHER])
+	assert_string_contains(__truths(FactionCards._card(data, s, BROTHER)), "Conspiracy")
+	assert_eq(FactionCards._shown_of(data, s, QUEEN), [BROTHER])
 
 
 func test_the_chronicle_tells_the_stories_whole() -> void:
@@ -116,8 +116,8 @@ func test_the_chronicle_tells_the_stories_whole() -> void:
 	DevMode.on = true
 	var story := __story(BROTHER)
 	assert_false(story.opened)
-	assert_string_contains(str(story.truth.map(func(m: Dictionary) -> String: return Words.text(NameAnswers.of(data, s), m))), "Conspiracy")
-	assert_string_contains(str(story.moves.map(func(m: Chronicle.Move) -> String: return Words.text(NameAnswers.of(data, s), m.said))),
+	assert_string_contains(str(story.truth.map(func(m: Dictionary) -> String: return Words.text(NameAnswers._of(data, s), m))), "Conspiracy")
+	assert_string_contains(str(story.moves.map(func(m: Chronicle.Move) -> String: return Words.text(NameAnswers._of(data, s), m.said))),
 		"[unknown to you]")
 	ChapterArcs.settle_month(data, s)
 	assert_true(__story(BROTHER).opened)
@@ -133,8 +133,8 @@ func test_a_hosts_card_tells_its_mind() -> void:
 		var record := EnemyHost.of(s, s.force.foes[code].host)
 		if record == null:
 			continue
-		var truth := __truths(MapRegiments.army_card(data, code, s))
-		assert_string_contains(truth, Words.text(NameAnswers.of(data, s), DevTruth.mode_word(record.mode)))
+		var truth := __truths(MapRegiments._army_card(data, code, s))
+		assert_string_contains(truth, Words.text(NameAnswers._of(data, s), DevTruth._mode_word(record.mode)))
 		if record.target_id != "" and record.mode in EnemyHost.TARGETING:
 			aims += 1
 			assert_string_contains(truth, "Its target: ")
@@ -162,13 +162,13 @@ func test_a_target_is_weighed_as_the_host_weighs_it() -> void:
 func test_a_house_and_a_person_keep_nothing_back() -> void:
 	var house := (s.people.characters[CORINA] as Character).family_name
 	HouseContract.log_line(data, s, house, HouseBook.PLOT, 300, Msg.make("faction.reason.stronger"))
-	assert_string_contains(__log(MapCards.house_card(data, s, house)), Words.say(NameAnswers.of(data, s), "house.reason.unknown"))
+	assert_string_contains(__log(MapCards._house_card(data, s, house)), Words.say(NameAnswers._of(data, s), "house.reason.unknown"))
 	DevMode.on = true
-	var card := MapCards.house_card(data, s, house)
+	var card := MapCards._house_card(data, s, house)
 	assert_string_contains(__truths(card), Msg.grouped(HouseContract.purse_of(s, house)))
 	assert_string_contains(__log(card), "[unknown to you]")
 	s.realm.skims_of(CORINA).by_flow.assign({"workshop": 40})
-	var said := str(DevTruth.of_person(s, CORINA).map(func(m: Dictionary) -> String: return Words.text(NameAnswers.of(data, s), m)))
+	var said := str(DevTruth._of_person(s, CORINA).map(func(m: Dictionary) -> String: return Words.text(NameAnswers._of(data, s), m)))
 	assert_string_contains(said, "loyalty %d" % int((s.people.characters[CORINA] as Character).attributes["loyalty"]))
 	assert_string_contains(said, "40 gold")
 
@@ -176,7 +176,7 @@ func test_a_house_and_a_person_keep_nothing_back() -> void:
 func test_the_war_room_is_told_where_the_armies_of_others_stand() -> void:
 	__on_the_twentieth_day()
 	DevMode.on = true
-	var armies := DevTruth.armies_of_others(data, s)
+	var armies := DevTruth._armies_of_others(data, s)
 	var men := 0
 	for army in armies:
 		men += army.men
@@ -207,13 +207,13 @@ func test_the_days_run_the_same_with_dev_mode_on() -> void:
 	for on: bool in [false, true]:
 		DevMode.on = on
 		__invaded(35)
-		hashes.append(SaveLoad.state_hash(s))
+		hashes.append(SaveLoad._state_hash(s))
 		if on:
 			for code: String in ArmySystem.roster(data, s):
-				MapRegiments.army_card(data, code, s)
-			Chronicle.stories(data, s)
-			DevTruth.armies_of_others(data, s)
-			assert_eq(SaveLoad.state_hash(s), hashes[1], "reading writes nothing")
+				MapRegiments._army_card(data, code, s)
+			Chronicle._stories(data, s)
+			DevTruth._armies_of_others(data, s)
+			assert_eq(SaveLoad._state_hash(s), hashes[1], "reading writes nothing")
 	assert_eq(hashes[1], hashes[0])
 
 
@@ -224,4 +224,4 @@ func __after(name: String, on: bool) -> String:
 	var engine := TickEngine.new(repo)
 	for i in 32:   # over a month's close
 		assert_eq(Play.day(engine, state, true).status, Progress.COMPLETE, "%s: day %d was played" % [name, i])
-	return SaveLoad.state_hash(state)
+	return SaveLoad._state_hash(state)

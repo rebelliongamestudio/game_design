@@ -75,7 +75,7 @@ Each province has weather in spells, by season and terrain. It slows couriers an
 - **Its sheet** sets the month as it is beside the month at the value he chose, once every courier has arrived: the dues to the treasury, the tax to his own purse, what the houses keep, and whatever else the law moves each month. It says what the men have of it while it stands, what is paid once as the word reaches the provinces, and whether contentment and legitimacy stay as they are.
 - **Under that are the people it would move**, the one who minds most first, each with the points and, on hover, the reasons.
 - A figure no rule can give is not shown. A law whose figures do not say what it settles says so in a sentence.
-- **The councillor who minds a decree most says so once**, on the sheet, as soon as it is given: the seated one whose opinion of the king fell furthest (`LawJudgement.objection`). The line, one of `law_minds_*` in `data/council/templates.csv`, names what weighed most with him: an axis and his side of it, a development axis, or the work it makes. No model is called. Where nobody seated minds, nobody speaks.
+- **The councillor who minds a decree most says so once**, on the sheet, as soon as it is given: the seated one whose opinion of the king fell furthest (`LawJudgement._objection`). The line, one of `law_minds_*` in `data/council/templates.csv`, names what weighed most with him: an axis and his side of it, a development axis, or the work it makes. No model is called. Where nobody seated minds, nobody speaks.
 
 ## Regiments and the march
 

@@ -18,7 +18,7 @@ var eff := 0
 var contexts: Dictionary[String, Context] = {}      ## by side
 var costs: Array[Cost] = []
 var reason: Variant = ""                            ## what the personnel ledger writes of it
-@export_group(UNLESS_AT_REST)
+@export_group(_UNLESS_AT_REST)
 var pairs: Array[LinePair] = []
 var charged: Array[String] = []
 var unit_actions: Dictionary[String, UnitAction] = {}   ## by unit
@@ -29,7 +29,7 @@ var unit_actions: Dictionary[String, UnitAction] = {}   ## by unit
 ## (`attacker_…`, `defender_…`).
 class Toll:
 	extends StateRecord
-	@export_group(UNLESS_AT_REST)
+	@export_group(_UNLESS_AT_REST)
 	var tier := ""
 	var wounded_share_permille := 0
 	var unit_loss_permille: Dictionary = {}     ## {unit: permille of its men}, over its side's

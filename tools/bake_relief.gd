@@ -4,11 +4,11 @@ extends SceneTree
 ##
 ## Two products, from the pack's own cells and its cell-index bitmap:
 ##   world_relief.png            every pixel its cell's height, smoothed
-##                               (MapIndex.bake_relief) — the war room's table
+##                               (MapIndex._bake_relief) — the war room's table
 ##                               and its chart read the land from it
 ##   world_biome_weights_N.png   re-baked over an index whose high land has
 ##                               been rewritten to 13 hill / 14 mountain /
-##                               15 peak (MapIndex.raise_high_ground), so the
+##                               15 peak (MapIndex._raise_high_ground), so the
 ##                               high ground cross-fades in like any biome
 ##
 ## The bands and the smoothing come from screens/map3d/balance.csv (map_biome_hill_height,
@@ -25,7 +25,7 @@ const BIOMES := 16
 
 
 func _init() -> void:
-	var map := DataRepository.default_pack_id()
+	var map := DataRepository._default_pack_id()
 	var args := OS.get_cmdline_user_args()
 	for i in range(args.size() - 1):
 		if args[i] == "--map":
@@ -63,34 +63,34 @@ func _init() -> void:
 	var river_px: float = bal.get("map_relief_detail_river_px", 0.0)
 	var coast_px: float = bal.get("map_relief_detail_coast_px", 0.0)
 	var courses := _courses(map, r_scale, river_px, coast_px)
-	var mask := MapIndex.stamp_polylines(lw, lh, courses["lines"], courses["radii"])
-	var dist := MapIndex.distance_to_land(mask, lw, lh)
+	var mask := MapIndex._stamp_polylines(lw, lh, courses["lines"], courses["radii"])
+	var dist := MapIndex._distance_to_land(mask, lw, lh)
 	var reach := maxf(maxf(river_px, coast_px) / float(r_scale), 1.0)
 	var suppression := PackedFloat32Array()
 	suppression.resize(lw * lh)
 	for i in lw * lh:
 		suppression[i] = smoothstep(0.0, reach, dist[i])
 
-	var detail := MapIndex.detail_field(lw, lh,
+	var detail := MapIndex._detail_field(lw, lh,
 		int(bal.get("map_relief_detail_seed", 0.0)),
 		bal.get("map_relief_detail_freq_px", 180.0) / float(r_scale),
 		int(bal.get("map_relief_detail_octaves", 4.0)),
 		bal.get("map_relief_detail_warp_px", 0.0) / float(r_scale))
 
-	var relief := MapIndex.bake_relief(cells_img, heights, r_scale, r_radius,
+	var relief := MapIndex._bake_relief(cells_img, heights, r_scale, r_radius,
 		detail, suppression,
 		bal.get("map_relief_detail_gain", 0.0),
 		bal.get("map_relief_detail_floor", 0.0))
 	var relief_path := ProjectSettings.globalize_path(dir + "/world_relief.png")
 	print("bake_relief: %s -> %s (%s)" % [map, relief_path, "ok" if relief.save_png(relief_path) == OK else "FAILED"])
 
-	var raised := MapIndex.raise_high_ground(biome_img, cells_img, heights,
+	var raised := MapIndex._raise_high_ground(biome_img, cells_img, heights,
 		hill, mountain, peak, relief)
 	# The weights get their own scale too: too coarse, and the blend between
 	# two biomes shows as a straight step.
 	var w_scale := maxi(int(bal.get("map_biome_weights_scale", 4.0)), 1)
 	var w_radius := maxi(int(round(blur / float(w_scale))), 0)
-	var images := MapIndex.bake_biome_weights(raised, w_scale, w_radius, BIOMES)
+	var images := MapIndex._bake_biome_weights(raised, w_scale, w_radius, BIOMES)
 	for i in images.size():
 		var path := ProjectSettings.globalize_path(dir + "/world_biome_weights_%d.png" % i)
 		print("bake_relief: %s -> %s (%s)" % [map, path, "ok" if images[i].save_png(path) == OK else "FAILED"])
@@ -134,7 +134,7 @@ func _courses(map: String, scale: int, river_px: float, coast_px: float) -> Dict
 	for row: Dictionary in rivers:
 		most = maxf(most, float(row.get("discharge", 0)))
 	for row: Dictionary in rivers:
-		var pts := MapGeometry.parse_points(String(row.get("points", "")))
+		var pts := MapGeometry._parse_points(String(row.get("points", "")))
 		if pts.size() < 2:
 			continue
 		lines.append(_scaled(pts, scale))
@@ -145,7 +145,7 @@ func _courses(map: String, scale: int, river_px: float, coast_px: float) -> Dict
 	for row: Dictionary in coasts:
 		if String(row.get("kind", "")) != "land":
 			continue
-		var pts := MapGeometry.parse_points(String(row.get("points", "")))
+		var pts := MapGeometry._parse_points(String(row.get("points", "")))
 		if pts.size() < 2:
 			continue
 		lines.append(_scaled(pts, scale))
@@ -174,7 +174,7 @@ func _count_high(raised: Image) -> PackedInt32Array:
 	var out := PackedInt32Array([0, 0, 0])
 	for y in raised.get_height():
 		for x in raised.get_width():
-			var id := MapIndex.biome_at(raised, Vector2i(x, y))
+			var id := MapIndex._biome_at(raised, Vector2i(x, y))
 			if id >= 13 and id <= 15:
 				out[id - 13] += 1
 	return out

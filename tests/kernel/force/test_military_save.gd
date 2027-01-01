@@ -15,7 +15,7 @@ func test_personnel_and_pending_recruitment_survive_json() -> void:
 	}
 	for key: String in fields:
 		raw[key] = SavedValues.encode_values(fields[key])
-	var loaded := GameState.from_dict(JSON.parse_string(JSON.stringify(raw)))
+	var loaded := GameState._from_dict(JSON.parse_string(JSON.stringify(raw)))
 	assert_not_null(loaded)
 	for key: String in fields:
 		var held: Variant = loaded.army.recruitment_projects if key == "recruitment_projects" else loaded.force.get(key)

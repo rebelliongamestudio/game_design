@@ -11,7 +11,7 @@ extends RefCounted
 ## and an aliased row (the player's treasury)
 ## has no copy at all — it reads and writes the metric. Kernel-pure.
 
-const UNSAID := -1
+const __UNSAID := -1
 
 ## Move a numeric field by delta, clamped to the schema range. Refuses an
 ## unlisted path, an enum, or an empty reason: the change it returns then says
@@ -19,7 +19,7 @@ const UNSAID := -1
 ## `serving`: how many of the people at `path` are in the ranks or a captor's hands (MilitaryCohort.held_at). None of them
 ## is there to be lost, so whoever takes people away must say it.
 static func apply(data: DataRepository, state: GameState, path: String, delta: float,
-		reason: Variant, source: String, by_king := false, serving := UNSAID) -> Change.OfWorld:
+		reason: Variant, source: String, by_king := false, serving := __UNSAID) -> Change.OfWorld:
 	var resolved := WorldField.resolve(data, path)
 	var row := WorldField.schema_for(data, resolved)
 	if row == null:
@@ -48,9 +48,9 @@ static func apply(data: DataRepository, state: GameState, path: String, delta: f
 	if row.type == "int":
 		target = roundf(target)
 	if population.size() == 4 and population[0] == "economy" and population[1] == "provinces" and population[3] in WorldField.PEOPLE and delta < 0.0:
-		if serving == UNSAID:
+		if serving == __UNSAID:
 			push_error("WorldLedger: people are taken from %s, and nobody said how many of them serve" % resolved)
-		if serving == UNSAID or int(target) < serving:
+		if serving == __UNSAID or int(target) < serving:
 			return Change.OfWorld.refusal(Msg.make("world.refused.reserved_personnel"))
 	var applied := target - float(current)
 	_write(state, resolved, target, applied, reason, by_king)
@@ -85,7 +85,7 @@ static func __told(path: String, delta: float, value: Variant, reason: Variant, 
 	return change
 
 ## Set an enum field to one of its listed values.
-static func set_enum(data: DataRepository, state: GameState, path: String, value: String,
+static func _set_enum(data: DataRepository, state: GameState, path: String, value: String,
 		reason: Variant, source: String) -> Change.OfWorld:
 	var resolved := WorldField.resolve(data, path)
 	var row := WorldField.schema_for(data, resolved)
@@ -156,11 +156,11 @@ static func offered_fields(data: DataRepository, state: GameState) -> WorldOffer
 			continue
 		var pat := row.path
 		var parts := pat.split(WorldField.SEP)
-		if parts.size() == 4 and parts[1] == "kingdoms" and parts[2] == WorldField.WILDCARD:
+		if parts.size() == 4 and parts[1] == "kingdoms" and parts[2] == WorldField._WILDCARD:
 			parts[2] = "player_realm"
 			pat = WorldField.SEP.join(parts)
-		if pat.contains(WorldField.WILDCARD):
-			out.fields.append(WorldOffers.Field.new(pat.replace(WorldField.WILDCARD, "<code>"), null, cap))
+		if pat.contains(WorldField._WILDCARD):
+			out.fields.append(WorldOffers.Field.new(pat.replace(WorldField._WILDCARD, "<code>"), null, cap))
 			continue
 		var v: Variant = WorldFigures.value_of(data, state, pat)
 		if v == null:
@@ -202,8 +202,8 @@ static func seed_metrics(data: DataRepository, state: GameState) -> void:
 	# player's own provinces hold; the CROWN's treasury its share of the rest
 	# of the realm's towns (crown_share_permille, the rate of the houses' dues).
 	var scale := data.bal("pack_treasury_scale")
-	state.realm.set_figure("lord_gold", roundf(crown_town_treasury(data, state) * scale * data.bal("start_lord_gold_scale")))
-	state.realm.set_figure("treasury", roundf(realm_share_town_treasury(data, state) * scale))
+	state.realm.set_figure("lord_gold", roundf(_crown_town_treasury(data, state) * scale * data.bal("start_lord_gold_scale")))
+	state.realm.set_figure("treasury", roundf(_realm_share_town_treasury(data, state) * scale))
 	# The pools start with months of their own month: the lord's of his
 	# provinces' goods, the crown's of its share of the realm's.
 	var p := RealmEconomy.purses(data, state)
@@ -226,11 +226,11 @@ static func opening_rates(data: DataRepository) -> Dictionary[String, String]:
 	}
 
 ## The pack's treasuries of every town in a province the crown controls.
-static func crown_town_treasury(data: DataRepository, state: GameState) -> float:
-	return town_treasury(data, state, MapManors.controlled_provinces(data, state))
+static func _crown_town_treasury(data: DataRepository, state: GameState) -> float:
+	return _town_treasury(data, state, MapManors.controlled_provinces(data, state))
 
 ## The pack's treasuries of every town in the given provinces.
-static func town_treasury(data: DataRepository, state: GameState, provinces: Array) -> float:
+static func _town_treasury(data: DataRepository, state: GameState, provinces: Array) -> float:
 	var total := 0.0
 	for code: String in data.burgs:
 		if state.land.province_of_town(code) in provinces:
@@ -239,7 +239,7 @@ static func town_treasury(data: DataRepository, state: GameState, provinces: Arr
 
 ## The crown's share (crown_share_permille) of what the towns of the realm's
 ## OTHER provinces hold — the treasury's starting chest.
-static func realm_share_town_treasury(data: DataRepository, state: GameState) -> float:
+static func _realm_share_town_treasury(data: DataRepository, state: GameState) -> float:
 	var total := 0.0
 	var mine := MapManors.controlled_provinces(data, state)
 	var realm := data.resolve_realm("player_realm")

@@ -47,7 +47,7 @@ func _fixture(path: Array, extra: Dictionary) -> Dictionary:
 		repo.manors[i + 1] = SuiteData.filled(ManorPlace.new(), {"province_code": outside if i == 3 else inside})
 	repo.province_borders = {inside: [], outside: []}
 	for i in polys.size():
-		repo.province_borders[outside if i == 3 else inside].append(MapEconomy.cell_polygon(repo, repo.cells[i + 1]))
+		repo.province_borders[outside if i == 3 else inside].append(MapEconomy._cell_polygon(repo, repo.cells[i + 1]))
 	repo.derived_cache.drop(&"map_economy")
 	SuiteData.lay_anew(repo, state)
 	Battle.take_off(state, Battle.ids(state))

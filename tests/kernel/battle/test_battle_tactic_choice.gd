@@ -102,7 +102,7 @@ func test_the_king_is_never_told_the_foes_tactic() -> void:
 	var decision: KingQuestion = _offer(f).decision
 	var truth := BattleTacticUse.of(f.battle, f.def[0])
 	f.battle.conduct.hint = null
-	var told := JSON.stringify([decision.to_dict(), (BattlePresentation.decision(f.repo, f.state, decision) as DecisionView.Tactics).units.map(
+	var told := JSON.stringify([decision.to_dict(), (BattlePresentation._decision(f.repo, f.state, decision) as DecisionView.Tactics).units.map(
 		func(unit: DecisionView.TacticUnit) -> Array: return [unit.code, unit.pick])])
 	assert_false(truth in told, told)
 	assert_false(f.def[0] in told, told)
@@ -112,7 +112,7 @@ func test_the_king_is_never_told_the_foes_tactic() -> void:
 func test_the_charge_warns_of_the_spears_before_it() -> void:
 	for row: Array in [["spearman", true], ["halberdier", true], ["infantry", false]]:
 		var f := _field(["cavalry"], [row[0]])
-		var units := (BattlePresentation.decision(f.repo, f.state, _offer(f).decision) as DecisionView.Tactics).units
+		var units := (BattlePresentation._decision(f.repo, f.state, _offer(f).decision) as DecisionView.Tactics).units
 		for option in units[0].options:
 			var warned: bool = row[1] and option.tactic in BattleCharge.CHARGES
 			assert_eq(Msg.key_of(option.warning), "battle.tactic.into_spears" if warned else "", "%s %s" % [row[0], option.tactic])

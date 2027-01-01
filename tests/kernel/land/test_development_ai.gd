@@ -132,8 +132,8 @@ func test_ai_lines_carry_reasons() -> void:
 	var down := _line(lines, "chivalry")
 	var name := ForeignRulers.ruler_of(repo, s, realm).display_name
 	assert_eq(up.reason, Msg.make("development.reason.ruler_favours", {"character": ForeignRulers.ruler_of(repo, s, realm).id, "dev_axis": "renaissance"}))
-	assert_eq(Words.text(NameAnswers.of(repo, s), up.reason), "%s favours the Renaissance" % name)
-	assert_eq(Words.text(NameAnswers.of(repo, s), down.reason), "%s turns from chivalry" % name)
+	assert_eq(Words.text(NameAnswers._of(repo, s), up.reason), "%s favours the Renaissance" % name)
+	assert_eq(Words.text(NameAnswers._of(repo, s), down.reason), "%s turns from chivalry" % name)
 
 
 func test_foreign_lines_are_not_the_players_outcome() -> void:

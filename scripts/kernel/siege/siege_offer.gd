@@ -20,7 +20,7 @@ var garrison := ARMED
 var spared := false       ## the town is not sacked
 var respite := 0          ## the days it waits for a relief before it opens; 0: at once
 var gold := 0             ## what the besieger pays when the gates open
-@export_group(UNLESS_AT_REST)
+@export_group(_UNLESS_AT_REST)
 var day := -1             ## the day it reached the town, -1 while it rides
 var answer := ""
 var reason: Variant = ""  ## why it was refused, or is off: a message

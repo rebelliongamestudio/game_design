@@ -57,14 +57,14 @@ func test_a_sour_governor_gives_less() -> void:
 func test_the_venal_skim_the_low_skim_less_the_honest_never() -> void:
 	var c := _steward()
 	_plain(c, "sk_steward", 8)
-	assert_eq(Governance.skim_of(data, c), 0)
+	assert_eq(Governance._skim_of(data, c), 0)
 	c.traits = ["venal"]
-	assert_eq(Governance.skim_of(data, c), 200)
+	assert_eq(Governance._skim_of(data, c), 200)
 	c.traits = []
 	c.attributes["integrity"] = 20
-	assert_eq(Governance.skim_of(data, c), 100)
+	assert_eq(Governance._skim_of(data, c), 100)
 	c.traits = ["honest"]
-	assert_eq(Governance.skim_of(data, c), 0, "honest never skims, whatever his integrity")
+	assert_eq(Governance._skim_of(data, c), 0, "honest never skims, whatever his integrity")
 
 func test_an_empty_seat_runs_at_the_floor() -> void:
 	s.people.empty_seat("steward")

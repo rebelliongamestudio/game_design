@@ -27,7 +27,7 @@ class Line extends StateRecord:
 	var tick := 0
 	var kind := ""            ## one of these
 	var reason: Variant = ""  ## a message
-	@export_group(UNLESS_AT_REST)
+	@export_group(_UNLESS_AT_REST)
 	var who := ""
 	var delta := 0
 	var hidden := false       ## the king did not see him in it then

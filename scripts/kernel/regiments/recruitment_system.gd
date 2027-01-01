@@ -1,6 +1,5 @@
 class_name RecruitmentSystem
 extends RefCounted
-const __Quality := preload("res://scripts/kernel/force/military_quality.gd")
 const _Request := RecruitmentProject.Request
 const _Quote := RecruitmentProject.Quote
 const _People := RecruitmentProject.People
@@ -200,8 +199,8 @@ static func __quote_anew(repo: DataRepository, state: GameState, request: _Reque
 		+ (hire.commander_gold if needs_officer else 0) + equipment * hire.equipment_gold
 	if gold <= 0 or hire.build_days <= 0:
 		return _Quote.refused(Msg.make("order.refused.recruit_no_price"))
-	var now := __Quality.profile(repo, state, code)
-	var quality := __Quality.from_counts(repo, now.commoners_fit + total - added_nobles, now.nobles_fit + added_nobles,
+	var now := MilitaryQuality.profile(repo, state, code)
+	var quality := MilitaryQuality.from_counts(repo, now.commoners_fit + total - added_nobles, now.nobles_fit + added_nobles,
 		now.commoners_wounded, now.nobles_wounded)
 	var at := Unit.new()
 	at.regiment_code = code

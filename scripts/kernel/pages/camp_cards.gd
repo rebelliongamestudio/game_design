@@ -8,7 +8,7 @@ const SHEET := "burn_camp"
 
 
 ## The card of the camp of `host`; null for one the crown does not know of.
-static func card(repo: DataRepository, state: GameState, host: String) -> FactCard:
+static func _card(repo: DataRepository, state: GameState, host: String) -> FactCard:
 	var out := EnemyFood.camp_card(repo, state, host)
 	if out == null:
 		return null
@@ -21,7 +21,7 @@ static func card(repo: DataRepository, state: GameState, host: String) -> FactCa
 
 
 ## What the errand asks and what it brings, as the crown knows it, for the regiment `code` ("" for none chosen yet).
-static func terms(repo: DataRepository, state: GameState, code: String, host: String) -> FactCard:
+static func _terms(repo: DataRepository, state: GameState, code: String, host: String) -> FactCard:
 	var realm := repo.resolve_realm("raider_realm")
 	var card := FactCard.new(SHEET, host, Msg.make("card.burn_camp.title"), realm, repo.realm_label(realm))
 	card.subtitle = Msg.make("card.camp.title")

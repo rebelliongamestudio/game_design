@@ -28,10 +28,10 @@ func test_every_charge_is_foreseen_on_its_morning_the_closing_day_included() -> 
 		if f.state.battle.battles.is_empty():
 			break
 		var today: int = f.state.absolute_day()
-		var frozen := SaveLoad.state_hash(f.state)
+		var frozen := SaveLoad._state_hash(f.state)
 		if BattleTacticUse.riding_out(f.repo, f.state, f.battle).has(horse):
 			foreseen.append(today)
-		assert_eq(SaveLoad.state_hash(f.state), frozen, "asking changes nothing")
+		assert_eq(SaveLoad._state_hash(f.state), frozen, "asking changes nothing")
 		_day(f)
 		if (Units.record(f.state, horse).tie.charge.ready_day if Units.record(f.state, horse).tie.charge != null else 0) == today + 2:
 			ridden.append(today)

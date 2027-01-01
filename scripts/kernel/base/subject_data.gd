@@ -29,7 +29,7 @@ extends StateRecord
 ##     one record        a class that extends StateRecord, or null at rest with a `_new_part`
 ##
 ## A list in a table, an untyped container or an object of another class could hide a record that two states then
-## write. It becomes a record, or stands under SAVED_BY_HAND, where the class answers for it.
+## write. It becomes a record, or stands under _SAVED_BY_HAND, where the class answers for it.
 ##
 ## WRITING RECORDS. A record comes into a field, and is taken to be written, by these alone. They note it in `written`,
 ## so that a copy marks as shared what was written since the last one and need not go through thousands that were not:
@@ -49,7 +49,7 @@ extends StateRecord
 ##
 ## One that makes the record where there is none has a name of its own (SightData.scouted).
 
-@export_group(SAVED_BY_HAND)
+@export_group(_SAVED_BY_HAND)
 ## The records that came into a field or were taken to be written since the last copy, once every other is marked
 ## as shared (`rest_is_shared`). What a copy goes by, and nothing else: in no save and no fingerprint.
 var written: Array[StateRecord] = []
@@ -130,7 +130,7 @@ func misnamed() -> Array[String]:
 	for field in _always() + _sometimes():
 		var why := __wrong_shape(field)
 		if why != "":
-			out.append("the field %s is %s: a value, a container typed to hold values or records, or a record; else it stands under SAVED_BY_HAND" % [field, why])
+			out.append("the field %s is %s: a value, a container typed to hold values or records, or a record; else it stands under _SAVED_BY_HAND" % [field, why])
 	return out
 
 
@@ -190,14 +190,14 @@ func load_from(saved: Dictionary) -> void:
 # --- Copying ---------------------------------------------------------------------
 
 ## The same for another state: its own tables of the same records (StateRecord, "SHARING"). A class with fields of its own
-## under SAVED_BY_HAND gives them to the copy, around `super`.
+## under _SAVED_BY_HAND gives them to the copy, around `super`.
 func copy() -> SubjectData:
-	hand_out(written if rest_is_shared else held_records())
+	hand_out(written if rest_is_shared else _held_records())
 	written.clear()
 	rest_is_shared = true
 	if on_shared_write.is_valid():
-		for record: StateRecord in held_records():
-			if not record.is_shared():
+		for record: StateRecord in _held_records():
+			if not record._is_shared():
 				report_shared_write("%s: a %s came into a field by none of the functions that note it, and a copy would share it unmarked" \
 					% [(get_script() as Script).get_global_name(), (record.get_script() as Script).get_global_name()])
 	var plan := _plan()
@@ -225,10 +225,10 @@ func take_over(work: SubjectData) -> void:
 
 
 ## Every record in its tables.
-func held_records() -> Array:
+func _held_records() -> Array:
 	var out: Array = []
 	for field in _plan().nested:
-		out.append_array(records_in(get(field)))
+		out.append_array(_records_in(get(field)))
 	return out
 
 
@@ -241,10 +241,10 @@ func own_records(but: Array[String] = []) -> void:
 		var held: Variant = get(field)
 		if held is Dictionary:
 			for id: Variant in held:
-				edit(held, id)
+				_edit(held, id)
 		elif held is Array:
 			for i in (held as Array).size():
-				edit_at(held, i)
+				_edit_at(held, i)
 		elif held != null:
 			set(field, (held as StateRecord).to_write())
 	written.clear()
@@ -259,7 +259,7 @@ func fingerprints(known := false, remember := true) -> Dictionary[String, int]:
 	for field in plan.scalars + plan.plain:
 		out[field] = hash(get(field))
 	for field in plan.nested:
-		out[field] = fingerprint_table(get(field), known) if remember else fingerprint_of(get(field))
+		out[field] = _fingerprint_table(get(field), known) if remember else _fingerprint_of(get(field))
 	for field in plan.sometimes:
 		out[field] = hash([out[field], holds(field)])
 	return out

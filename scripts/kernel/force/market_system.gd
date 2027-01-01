@@ -4,7 +4,7 @@ extends RefCounted
 ## LIVE ownership (invariant 6). A trade route is every deal a market the realm holds makes
 ## with a buyer of one foreign kingdom, a month's units × price; the crown takes
 ## trade_toll_permille of an open route, scaled by the buyer realm's band
-## (ForeignCourts.toll_permille), then scaled and skimmed by the steward (Governance flow
+## (ForeignCourts._toll_permille), then scaled and skimmed by the steward (Governance flow
 ## "trade_route"). Only a realm MARKET sells abroad: a town's sale into a market supplies
 ## that market, domestic and never tolled (counting a town's sales would
 ## make losing the home province RAISE the crown's tolls). Pure; no RNG.
@@ -121,7 +121,7 @@ static func routes(repo: DataRepository, state: GameState) -> Array:
 		var open := not k in state.realm.closed_routes
 		# the toll floors ONCE, whole gold: one division over the toll, the
 		# steward's efficiency and the buyer realm's band (ForeignCourts)
-		var band := ForeignCourts.toll_permille(repo, state, k)
+		var band := ForeignCourts._toll_permille(repo, state, k)
 		@warning_ignore("integer_division")
 		var claimed := value * toll_permille * eff * band / 1000000000 if open else 0
 		@warning_ignore("integer_division")
@@ -133,7 +133,7 @@ static func routes(repo: DataRepository, state: GameState) -> Array:
 
 
 ## A route's name for prose: the buyer kingdom's live label (invariant 5).
-static func label_of(repo: DataRepository, kingdom: String) -> String:
+static func _label_of(repo: DataRepository, kingdom: String) -> String:
 	return repo.realm_label(kingdom)
 
 

@@ -11,7 +11,7 @@ extends StateRecord
 ## change, which the map views key their caches on.
 ##
 ## The five counts partition `initial`: fit + wounded + captured_current + dead
-## + released == initial (MilitaryRoster.cohort_error).
+## + released == initial (MilitaryRoster._cohort_error).
 
 const COUNTS: Array[String] = ["fit", "wounded", "captured_current", "dead", "released"]
 
@@ -28,7 +28,7 @@ var wounded: int = 0
 var captured_current: int = 0
 var dead: int = 0
 var released: int = 0
-@export_group(UNLESS_AT_REST)
+@export_group(_UNLESS_AT_REST)
 ## The named person (an officer), "" for an anonymous cohort.
 var person_id: String = ""
 ## Released civilians' promises.
@@ -41,7 +41,7 @@ class Promise:
 	var count := 0
 	var until_day := 0          ## the last day of it; 0 for good
 	var reason: Variant = ""    ## a message
-	@export_group(UNLESS_AT_REST)
+	@export_group(_UNLESS_AT_REST)
 	var proposal_id := ""       ## the terms they went on (PrisonerProposal)
 
 	func is_live(state: GameState) -> bool:

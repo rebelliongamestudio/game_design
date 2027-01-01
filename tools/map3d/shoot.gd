@@ -70,7 +70,7 @@ func _camera(cam_name: String) -> Camera3D:
 func _map_id() -> String:
 	var args := OS.get_cmdline_user_args()
 	var at := args.find("--map")
-	return args[at + 1] if at >= 0 and at + 1 < args.size() else DataRepository.default_pack_id()
+	return args[at + 1] if at >= 0 and at + 1 < args.size() else DataRepository._default_pack_id()
 
 
 func _scene_path(map_id: String) -> String:

@@ -355,7 +355,7 @@ func test_of_two_columns_waiting_on_each_other_the_later_code_gives_way() -> voi
 			break
 	assert_eq(_entry(s, b).order, ArmySystem.ORDER_GARRISON, "the later code stops")
 	assert_eq(_entry(s, b).march.road_blocked_by, a)
-	var line := Words.text(NameAnswers.of(repo, s), ArmyMarch.arrival_headline(repo, s, b))
+	var line := Words.text(NameAnswers._of(repo, s), ArmyMarch.arrival_headline(repo, s, b))
 	assert_true(line.contains("blocked"), line)
 	assert_false(line.contains("{"), line)
 	assert_eq(_entry(s, a).order, ArmySystem.ORDER_MARCH, "the earlier keeps its order")

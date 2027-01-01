@@ -11,14 +11,14 @@ func test_campaign_cache_is_bounded_and_keeps_the_recently_used() -> void:
 		return repo
 	var cap := SuiteData.CAMPAIGN_CACHE_SIZE
 	var first := SuiteData.campaign(tuned.call(0), 1000)
-	var first_hash := SaveLoad.state_hash(first)
+	var first_hash := SaveLoad._state_hash(first)
 	for i in range(1, cap):
 		SuiteData.campaign(tuned.call(i), 1000)
 	assert_eq(SuiteData.cached_campaign_count(), cap, "the cache fills to its bound")
 	SuiteData.campaign(tuned.call(0), 1000)   # used again: now the most recent
 	SuiteData.campaign(tuned.call(cap), 1000)   # one more evicts the least recent (variant 1)
 	assert_eq(SuiteData.cached_campaign_count(), cap, "never above its bound")
-	assert_eq(SaveLoad.state_hash(SuiteData.campaign(tuned.call(0), 1000)), first_hash,
+	assert_eq(SaveLoad._state_hash(SuiteData.campaign(tuned.call(0), 1000)), first_hash,
 		"the recently used campaign stays and stays pristine")
 	SuiteData.clear_campaigns()
 
@@ -33,23 +33,23 @@ func test_a_campaign_of_another_seed_is_the_one_the_factory_makes() -> void:
 	for seed_value: int in [7, 994]:
 		var made := CampaignFactory.new_campaign(repo, seed_value)
 		assert_eq(made.rng.to_dict(), Rng.new(seed_value).to_dict(), "nothing drawn")
-		assert_eq(SaveLoad.state_hash(SuiteData.campaign(repo, seed_value)), SaveLoad.state_hash(made), "seed %d" % seed_value)
+		assert_eq(SaveLoad._state_hash(SuiteData.campaign(repo, seed_value)), SaveLoad._state_hash(made), "seed %d" % seed_value)
 	assert_eq(SuiteData.cached_campaign_count(), 1, "built once")
 
 
 func test_eviction_preserves_live_state_and_deterministic_rebuild() -> void:
 	var repo := SuiteData.repo()
 	var state := SuiteData.campaign(repo, 917)
-	var before := SaveLoad.state_hash(state)
+	var before := SaveLoad._state_hash(state)
 	assert_gt(SuiteData.cached_campaign_count(), 0)
 	SuiteData.clear_campaigns()
 	assert_eq(SuiteData.cached_campaign_count(), 0)
-	assert_eq(SaveLoad.state_hash(state), before, "Eviction leaves an already returned state intact")
+	assert_eq(SaveLoad._state_hash(state), before, "Eviction leaves an already returned state intact")
 	var rebuilt := SuiteData.campaign(repo, 917)
-	assert_eq(SaveLoad.state_hash(rebuilt), before, "A cold rebuild of the same input stays identical")
+	assert_eq(SaveLoad._state_hash(rebuilt), before, "A cold rebuild of the same input stays identical")
 	rebuilt.realm.treasury += 1
-	assert_eq(SaveLoad.state_hash(state), before, "Returned campaigns remain independent")
-	assert_eq(SaveLoad.state_hash(SuiteData.campaign(repo, 917)), before, "The cached snapshot remains pristine")
+	assert_eq(SaveLoad._state_hash(state), before, "Returned campaigns remain independent")
+	assert_eq(SaveLoad._state_hash(SuiteData.campaign(repo, 917)), before, "The cached snapshot remains pristine")
 
 
 func test_two_copies_of_the_same_data_share_a_campaign() -> void:
@@ -63,9 +63,9 @@ func test_a_shared_record_written_in_place_is_found() -> void:
 	var first := func(state: GameState, field: String) -> StateRecord: return (state.force.get(field) as Dictionary).values()[0]
 	var state := SuiteData.campaign(repo, 42)
 	for field in SuiteData.SHARED_RECORDS:
-		assert_true(first.call(state, field).is_shared(), field)
+		assert_true(first.call(state, field)._is_shared(), field)
 		var table: Dictionary = state.force.get(field)
-		StateRecord.edit(table, table.keys()[0]).extra["x"] = 1
+		StateRecord._edit_held(table, table.keys()[0]).extra["x"] = 1
 	assert_eq(SuiteData.shared_records_written(), [] as Array[String], "taken first: his own")
 	state = SuiteData.campaign(repo, 42)
 	for field in SuiteData.SHARED_RECORDS:
@@ -101,14 +101,14 @@ func test_a_table_changed_is_not_shared_with_the_others() -> void:
 
 func test_a_third_repository_gets_what_the_second_worked_out() -> void:
 	SuiteData.repo().derived_cache.bucket(&"map_economy")
-	var second := MapEconomy.land_grid(SuiteData.repo())
+	var second := MapEconomy._land_grid(SuiteData.repo())
 	var third := SuiteData.repo()
-	assert_same(MapEconomy.land_grid(third), second)
+	assert_same(MapEconomy._land_grid(third), second)
 	assert_true(second.grid.is_read_only(), "nobody writes what the others read")
 	third.cells.erase(third.cells.keys()[0])
-	assert_same(MapEconomy.land_grid(third), second, "as any bucket: until it is dropped")
+	assert_same(MapEconomy._land_grid(third), second, "as any bucket: until it is dropped")
 	third.derived_cache.drop(&"map_economy")
-	assert_not_same(MapEconomy.land_grid(third), second)
+	assert_not_same(MapEconomy._land_grid(third), second)
 
 
 func test_a_network_on_a_grid_built_by_hand_is_not_shared() -> void:

@@ -7,7 +7,7 @@ extends RefCounted
 
 
 ## One for each chief good the land allows but the one it works, in the table's order.
-static func of(repo: DataRepository, state: GameState, cell: int) -> Array[OrderOffer]:
+static func _of(repo: DataRepository, state: GameState, cell: int) -> Array[OrderOffer]:
 	var out: Array[OrderOffer] = []
 	var working := ManorFocus.focus_of(repo, state, cell)
 	for focus: String in ManorFocus.focuses_for(repo, cell):

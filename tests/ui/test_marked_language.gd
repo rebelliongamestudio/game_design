@@ -200,7 +200,7 @@ func test_the_cards_write_no_english_of_their_own() -> void:
 			await wait_process_frames(1)
 			found.append_array(_offences(p))
 	for realm: String in [mine, repo.provinces[foreign].kingdom_code]:
-		p.show_card(MapCards.burg_card(repo, state, repo.kingdoms[realm].capital_burg))
+		p.show_card(MapCards._burg_card(repo, state, repo.kingdoms[realm].capital_burg))
 		await wait_process_frames(1)
 		found.append_array(_offences(p))
 	var code := _land_regiment()

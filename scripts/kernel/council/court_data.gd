@@ -26,7 +26,7 @@ var arcs: Dictionary[String, ChapterArc] = {}
 var council_phase_kept := ""
 ## Every time an audit caught a man skimming; their order says something for one man alone.
 var caught: Array[CaughtSkim] = []
-@export_group(UNLESS_AT_REST)
+@export_group(_UNLESS_AT_REST)
 ## What the king did that no record dates, an arrest, an exile or a fact of the story (Deeds).
 var deeds: Array[Change.Entry] = []
 ## What his councillors have said since of any deed of his (Remarks): a line is about the deed, its `source` who

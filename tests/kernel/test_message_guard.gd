@@ -103,7 +103,7 @@ const MOVED := {
 	"recruitment_system.gd": ["form_refusal", "quote", "__quote_anew", "__progress_refusal"],
 	"military_roster.gd": ["composition", "capacity_error"],
 	"military_commanders.gd": ["candidate_error"],
-	"military_population.gd": ["service_refusal"],
+	"military_population.gd": ["_service_refusal"],
 	"prisoner_disposition.gd": ["_propose", "_respond", "_settle", "__pay_ransom", "__valuation_of", "__move", "__misshapen", "__look", "_prisoner_refusal"],
 	"prisoner_communications.gd": ["__court", "__send", "__stands", "__decision"],
 }
@@ -144,7 +144,7 @@ func test_opinion_and_attribute_reasons_are_never_sentences() -> void:
 	var offences: Array = []
 	for f: String in _engine():
 		var code := SourceCode.of(_engine()[f])
-		for call: String in ["change_opinion(", "change_attribute(", "set_owner(", "annex(", "start_work(", "rush_work(", "demolish(", "set_focus(", "WorldLedger.apply(", "WorldLedger.set_enum(", "ArmyGroups.form(", "ArmyGroups.disband(", "ArmyGroups.leave(", "leave(repo, state, c,", "_log(repo, state, id,", "DevelopmentSystem.move(", "MilitaryRoster.mobilize(", "MilitaryRoster.transition(", "MilitaryRoster.transfer_units(", "MilitaryRoster.activate(", "assign_commander(", "Commanders.assign(", "clear_unfit(", ".vacate(", "_transition(state, record,", "_transition(state, previous,", "_note(state, task,", "_revise(state,"]:
+		for call: String in ["change_opinion(", "change_attribute(", "set_owner(", "annex(", "start_work(", "rush_work(", "demolish(", "set_focus(", "WorldLedger.apply(", "WorldLedger._set_enum(", "ArmyGroups.form(", "ArmyGroups.disband(", "ArmyGroups.leave(", "leave(repo, state, c,", "_log(repo, state, id,", "DevelopmentSystem.move(", "MilitaryRoster.mobilize(", "MilitaryRoster.transition(", "MilitaryRoster.transfer_units(", "MilitaryRoster.activate(", "assign_commander(", "Commanders.assign(", "clear_unfit(", ".vacate(", "_transition(state, record,", "_transition(state, previous,", "_note(state, task,", "_revise(state,"]:
 			var at := code.find(call)
 			while at >= 0:
 				var depth := 0
@@ -373,7 +373,7 @@ func test_the_worded_screens_write_no_words() -> void:
 				var s := m.get_string(1)
 				if two_words.search(s) != null and lower.search(s) != null:
 					offences.append("%s:%d  %s" % [path, n, s])
-	assert_eq(offences, [], "a screen's line is Words.say(NameAnswers.of(data, state), \"ui.<screen>.<what>\", params)")
+	assert_eq(offences, [], "a screen's line is Words.say(NameAnswers._of(data, state), \"ui.<screen>.<what>\", params)")
 
 
 ## A field that carries a message is never read as text: `String()` on

@@ -68,7 +68,7 @@ func test_the_step_follows_the_champions_and_waits_across_a_save() -> void:
 		assert_eq(BattleParley.choose(f.repo, s, asked.token, "nonsense").status, "invalid")
 		assert_eq(BattleParley.choose(f.repo, s, asked.token, "pray").status, "accepted")
 		assert_eq(BattleParley.offer(f.repo, s, f.battle.id).status, "complete", "one rite a battle")
-	assert_eq(SaveLoad.state_hash(loaded), SaveLoad.state_hash(f.state), "the answer after a load")
+	assert_eq(SaveLoad._state_hash(loaded), SaveLoad._state_hash(f.state), "the answer after a load")
 
 
 func test_it_stands_alone_where_neither_side_has_a_man_to_send() -> void:
@@ -89,7 +89,7 @@ func test_passing_it_over_changes_nothing() -> void:
 	(before.battle.battles[0] as Battle).talk.rites.pending = null
 	var reply := _do(f, "pass")
 	assert_eq([reply.status, reply.rite, reply.events], ["accepted", null, [] as Array[BattleNews]])
-	assert_eq(SaveLoad.state_hash(f.state), SaveLoad.state_hash(before), "as though it had never been asked")
+	assert_eq(SaveLoad._state_hash(f.state), SaveLoad._state_hash(before), "as though it had never been asked")
 
 
 func test_a_banneret_is_raised_once_in_his_life() -> void:
@@ -161,7 +161,7 @@ func test_a_prayer_is_worth_no_more_than_the_banner() -> void:
 	for church: float in [0.0, 59.0, 60.0, 100.0]:
 		f.state.realm.church_opinion = church
 		assert_lte(BattleKingsRite.prayer_morale(f.repo, f.state), int(f.repo.bal("rite_banner_morale")), "church %d" % church)
-		var prayer: DecisionView.RiteAnswer = BattleRiteView.asked(f.repo, f.state, f.battle, KingQuestion.of(BattleParley.KIND, "t", [BattleKingsRite.PRAY])).options.filter(
+		var prayer: DecisionView.RiteAnswer = BattleRiteView._asked(f.repo, f.state, f.battle, KingQuestion.of(BattleParley.KIND, "t", [BattleKingsRite.PRAY])).options.filter(
 			func(o: DecisionView.RiteAnswer) -> bool: return o.choice == BattleKingsRite.PRAY)[0]
 		assert_eq(prayer.gains.map(func(m: Dictionary) -> String: return Msg.key_of(m)),
 			["battle.rite.gain.pray"] + (["battle.rite.gain.pray_pious"] if church >= 60.0 else []))
@@ -207,7 +207,7 @@ func test_a_field_lost_under_the_banner_costs_the_king_and_no_other_does() -> vo
 		assert_eq(told.size(), paid, str(case))
 		if paid == 1:
 			assert_eq([told[0]["rite"], told[0]["crown_side"]], ["banner_lost", "def"])
-			assert_false(Words.text(NameAnswers.of(f.repo, f.state), BattleLetters.rite_line(told[0], "the ford")).contains("letter."))
+			assert_false(Words.text(NameAnswers._of(f.repo, f.state), BattleLetters.rite_line(told[0], "the ford")).contains("letter."))
 
 
 func test_a_merged_line_keeps_the_banner() -> void:
@@ -338,9 +338,9 @@ func test_a_commander_who_fell_in_the_duel_performs_no_rite() -> void:
 	var asked := BattleParley.offer(f.repo, s, f.battle.id)
 	assert_eq(BattleParley.choose(f.repo, s, asked.decision.token, "champion:" + fallen).duel.fate, "killed")
 	var rite := BattleParley.offer(f.repo, s, f.battle.id).decision
-	assert_eq((BattlePresentation.decision(f.repo, s, rite) as DecisionView.Rite).leader.id, String(f.men[1]))
+	assert_eq((BattlePresentation._decision(f.repo, s, rite) as DecisionView.Rite).leader.id, String(f.men[1]))
 	assert_eq(BattleParley.choose(f.repo, s, rite.token, "pray").status, "accepted")
-	var show: BattleMapView.RiteShow = BattlePresentation.map_snapshot(f.repo, s, f.repo.resolve_realm("player_realm")).rite_shows[0]
+	var show: BattleMapView.RiteShow = BattlePresentation._map_snapshot(f.repo, s, f.repo.resolve_realm("player_realm")).rite_shows[0]
 	assert_eq(show.lead_code, BattleParley.unit_of(s, f.battle, "def", f.men[1]))
 
 
@@ -349,7 +349,7 @@ func test_the_map_is_told_of_the_rite_on_its_day_only() -> void:
 	var s: GameState = f.state
 	var realm: String = f.repo.resolve_realm("player_realm")
 	var shows := func(state: GameState) -> Array[BattleMapView.RiteShow]:
-		return BattlePresentation.map_snapshot(f.repo, state, realm).rite_shows
+		return BattlePresentation._map_snapshot(f.repo, state, realm).rite_shows
 	_to_rite(f)
 	assert_eq(shows.call(s).size(), 0, "nothing while he chooses")
 	_do(f, "raise:" + String(f.other))

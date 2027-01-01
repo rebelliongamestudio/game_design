@@ -181,7 +181,7 @@ func test_the_summons_from_the_page() -> void:
 	assert_eq(p.shown_house(), HOUSE, "the page drawn again")
 	summon = _order(p, "HOUSE_SUMMON")
 	assert_true(summon.disabled, "one summons at a time")
-	assert_eq(summon.tooltip_text, Words.text(NameAnswers.of(data, _state()), HouseSummons.refusal(data, _state(), HOUSE)))
+	assert_eq(summon.tooltip_text, Words.text(NameAnswers._of(data, _state()), HouseSummons.refusal(data, _state(), HOUSE)))
 
 
 ## With every regiment serving or on its way there is no one to summon: the
@@ -484,7 +484,7 @@ func test_the_crowns_house_is_no_link_and_has_no_page() -> void:
 	await wait_process_frames(1)
 	assert_null(p.find_child("HouseLink_manor_owner", true, false))
 	for family: String in [MapManors.crown(_state()), "Nobody", ""]:
-		assert_null(MapCards.house_card(session.kernel.data, _state(), family), family)
+		assert_null(MapCards._house_card(session.kernel.data, _state(), family), family)
 		p.show_house(family)
 		assert_false(p.has_content(), "no page for '%s'" % family)
 		assert_eq(p.shown_house(), "")
@@ -494,7 +494,7 @@ func test_the_crowns_house_is_no_link_and_has_no_page() -> void:
 func test_any_other_card_forgets_the_house() -> void:
 	var p := await _panel()
 	var data := session.kernel.data
-	var spy := MapObjects.spy_send_action(data, _state(), MapCoords.cell_center(data, data.cells[_harrow_manor()]))
+	var spy := MapObjects._spy_send_action(data, _state(), MapCoords.cell_center(data, data.cells[_harrow_manor()]))
 	var sent: OrderOutcome = session.run(&"try_execute", [spy.request])
 	assert_true(sent.ok, "a courier rides")
 	var regiment := String(Units.regiments_of(data, _realm(), _state())[0]["regiment_code"])
@@ -551,7 +551,7 @@ func test_the_page_shows_what_the_crown_owes_and_offers_borrow_and_repay() -> vo
 	assert_eq(loan.security.kind, "manor", "a house takes a manor")
 	assert_eq(p.shown_house(), HOUSE, "the page is drawn again")
 	assert_eq(_value(p, "you_owe"), "%s gold" % Msg.grouped(loan.repay))
-	assert_eq(_value(p, "due"), Words.say(NameAnswers.of(session.kernel.data, _state()), "card.loan_due",
+	assert_eq(_value(p, "due"), Words.say(NameAnswers._of(session.kernel.data, _state()), "card.loan_due",
 		{"date": Calendar.date(loan.due_tick)}))
 	var repay := _order(p, "LOAN_REPAY")
 	assert_not_null(repay)

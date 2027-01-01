@@ -17,7 +17,7 @@ var day := 0                     ## the day they rose, counted from the reign's 
 var houses: Array[String] = []   ## the families in arms, the most committed first
 var seat := ""                   ## the town they muster at, the chief town of the first house's land; "" with no house left
 var host := ""                   ## the host their regiments march with (Regiment.host)
-@export_group(UNLESS_AT_REST)
+@export_group(_UNLESS_AT_REST)
 var ended_day := 0
 var verdict := ""
 var reason: Variant = ""         ## why it ended, a message

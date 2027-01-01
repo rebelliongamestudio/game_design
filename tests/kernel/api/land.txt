@@ -1,0 +1,904 @@
+What the rest of the game may use of scripts/kernel/land (KERNEL_INTERNALS.md §1). Written by tools/module_api.gd.
+
+Biome (WordedRow)
+	var biome_id := 0
+	var label := ""
+	var color := ""
+	var habitability := 0
+	func named() -> Variant
+
+BuildingIdles (News)
+	var cell := -1
+	var building := ""
+	var missing: Array = []
+
+BuildingRule (WordedRow)
+	var building_code := ""
+	var label := ""
+	var tier := 1
+	var land := ""
+	var prereqs: Array[String] = []
+	var civil_cost := 0
+	var build_days := 0
+	var yields := Yield.new()
+	var produce_good := ""
+	var produce_units := 0.0
+	var inputs: Array[Need] = []
+	class Yield
+		var tax := 0.0
+		var output := 0.0
+		var defence := 0.0
+		var church := 0.0
+		var gold := 0.0
+		var grain := 0.0
+		var contentment := 0.0
+		var unrest := 0.0
+		var market := 0
+		var lean := 0
+		func add(other: Yield) -> void
+	class Need
+		var good := ""
+		var units := 0
+	static func of(line: CsvLine) -> BuildingRule
+	func eat(line: CsvLine) -> void
+	func named() -> Variant
+
+Burg (PackPlace)
+	var province_code := ""
+	var kingdom_code := ""
+	var is_capital := false
+	var is_port := false
+	var type := ""
+	var group := ""
+	var features: Array[String] = []
+	var culture_code := ""
+	var elevation_m := 0
+	var treasury := 0.0
+	var product := 0.0
+	func has_walls() -> bool
+	func works() -> String
+	func figure(field: String) -> Variant
+	static func px_of(repo: DataRepository, town: String) -> Vector2
+
+Culture (RefCounted)
+	var culture_code := ""
+	var label := ""
+
+DevelopmentSystem (RefCounted)
+	const SLOTS: Array = ["player_realm", "raider_realm", "neighbor_realm", "empire_realm"]
+	static func realms(repo: DataRepository, _state: GameState = null) -> Array
+	static func seed(repo: DataRepository, state: GameState) -> void
+	static func ensure(repo: DataRepository, state: GameState) -> void
+	static func score(state: GameState, realm: String, axis: String) -> int
+	static func tier(state: GameState, realm: String, axis: String) -> int
+	class Step
+		const ALWAYS: Array[String] = ["realm", "axis", "delta", "reason"]
+		var realm := ""
+		var axis := ""
+	static func move(repo: DataRepository, state: GameState, realm: String, axis: String, delta: int, reason: Variant) -> Change.Entry
+	static func points_by_law(repo: DataRepository, state: GameState, axis: String) -> Dictionary[String, int]
+	static func preference(repo: DataRepository, character: Character, axis: String) -> int
+	static func decree_sign(repo: DataRepository, law: String, value: String, axis: String) -> int
+	static func months_to(repo: DataRepository, state: GameState, axis: String, aim: int) -> int
+	static func settle_month(repo: DataRepository, state: GameState, foreign: Array[Step] = []) -> Array[Step]
+	const OUTCOME := "DEVELOPMENT"
+	static func lines_of(steps: Array[Step], realm: String) -> Array[Change.OfMetric]
+	static func total(repo: DataRepository, state: GameState, realm: String, channel: String, target := "") -> int
+	static func arm_permille(repo: DataRepository, state: GameState, realm: String) -> Dictionary
+	static func flag(repo: DataRepository, state: GameState, realm: String, name: String) -> bool
+	static func unlocked(repo: DataRepository, state: GameState, realm: String) -> Array[String]
+	static func month_lines(repo: DataRepository, state: GameState, horse: int) -> Array[Change.OfMetric]
+
+DevelopmentTier (RefCounted)
+	const AXES: Array = ["renaissance", "chivalry"]
+	const SCORE_MAX := 1000
+	var axis := ""
+	var tier := 0
+	var min_score := 0
+	var hysteresis := 0
+	static func of(line: CsvLine) -> DevelopmentTier
+	static func score_for(repo: DataRepository, axis: String, tier: int) -> int
+	static func start_of(repo: DataRepository, axis: String) -> int
+	static func untended(repo: DataRepository, axis: String, at: int) -> int
+
+DevelopmentTierMoved (News)
+	var realm := ""
+	var axis := ""
+	var from_tier := 0
+	var to_tier := 0
+
+Elevation (RefCounted)
+	static func metres_of_height(repo: DataRepository, height: float) -> int
+	static func metres_of_cell(repo: DataRepository, id: int) -> int
+	static func tier_of(repo: DataRepository, height: float) -> HeightTier
+	static func local_edge_m(repo: DataRepository, id: int) -> int
+	class Landmark
+		var cell := -1
+		var kind := ""
+		var metres := 0
+		var prominence := 0
+		var lod := 0
+		var name := ""
+		var pos := Vector2.ZERO
+	static func landmarks(repo: DataRepository) -> Array[Landmark]
+	static func landmark_at(repo: DataRepository, cell: int) -> Landmark
+
+FocusRule (WordedRow)
+	var focus_code := ""
+	var label := ""
+	var good_code := ""
+	var any_biome := false
+	var biomes: Array[int] = []
+	var needs_coast := false
+	var yield_per_1000 := 0.0
+	var switch_cost_gold := 0
+	var transition_ticks := 0
+	var default_on: Array[String] = []
+	static func of(line: CsvLine) -> FocusRule
+	func named() -> Variant
+
+GoodKind (WordedRow)
+	var good_code := ""
+	var label := ""
+	var tags: Array[String] = []
+	func named() -> Variant
+	func first_tag() -> String
+	func is_food() -> bool
+	static func label_of(repo: DataRepository, good_code: String) -> Variant
+	static func tag_of(repo: DataRepository, good_code: String) -> String
+
+GoodWorth (RefCounted)
+	const POOLS: Array[String] = ["civil", "strategic"]
+	var pool := "civil"
+	var price_gold := 1
+	var growth_permille := 0
+	func worth_of(units: int) -> int
+	static func of(line: CsvLine) -> GoodWorth
+
+GovernedFlow (WordedRow)
+	var flow_type := ""
+	var seat := ""
+	var skill := ""
+	var base_permille := 0
+	var skill_mid := 0
+	var skill_step_permille := 0
+	var min_permille := 0
+	var max_permille := 0
+	var label := ""
+	var books := false
+	var ledger_type := ""
+	static func of(line: CsvLine) -> GovernedFlow
+	func named() -> Variant
+
+Hazard (StateRecord)
+	var kind := ""
+	var label: Variant = ""
+	var cells: Array[int] = []
+	var start := 0
+	var end := -1
+	var source := ""
+	func is_active(state: GameState) -> bool
+	func months_left(state: GameState) -> int
+
+HazardKind (WordedRow)
+	var kind := ""
+	var label := ""
+	var months := 0
+	var public := false
+	var wounds_permille := 0
+	var morale := 0
+	var supply_loss_permille := 0
+	var pace_permille := 1000
+	var ink := "none"
+	var yield_permille := 1000
+	var goods: Array[String] = []
+	var unrest := 0.0
+	var contentment := 0.0
+	var opens_reign := false
+	var opening_rank := 0
+	static func of(line: CsvLine) -> HazardKind
+	func named() -> Variant
+	func end_from(tick: int) -> int
+	static func find(repo: DataRepository, kind: String) -> HazardKind
+
+HazardTold (News)
+	var said: Dictionary = {}
+	static func of(p_said: Dictionary) -> HazardTold
+
+HazardZone (WordedRow)
+	var zone_code := ""
+	var label := ""
+	var type := ""
+	var cells: Array[int] = []
+	func named() -> Variant
+
+Hazards (RefCounted)
+	static func seed_pack(repo: DataRepository, state: GameState, start_tick: int) -> void
+	static func add(state: GameState, id: String, kind: String, label: Variant, cells: Array, start: int, end: int, source: String) -> void
+	static func is_active(state: GameState, id: String) -> bool
+	static func active_ids(state: GameState) -> Array
+	static func at_cell(state: GameState, cell: int) -> Array
+	static func at_point(repo: DataRepository, state: GameState, at: Vector2) -> Array
+	static func reach_px(repo: DataRepository, state: GameState, id: String) -> Rect2
+	static func shown(repo: DataRepository, state: GameState, id: String) -> bool
+	static func known(repo: DataRepository, state: GameState, id: String) -> bool
+	static func touches_province(repo: DataRepository, state: GameState, id: String, province: String) -> bool
+	static func opening_news(repo: DataRepository, state: GameState) -> Array[Dictionary]
+	static func settle_month(repo: DataRepository, state: GameState) -> void
+	static func pace_permille(repo: DataRepository, state: GameState, at: Vector2) -> int
+	static func realm_toll(repo: DataRepository, state: GameState) -> Array[Change.OfMetric]
+	static func open_reign(repo: DataRepository, state: GameState) -> void
+	static func lay_over_goods(repo: DataRepository, state: GameState, kind: String) -> String
+
+HeightTier (RefCounted)
+	var tier := "plains"
+	var min_height := 0
+	var supply_permille := 1000
+	static func of(line: CsvLine) -> HeightTier
+
+IndustrySystem (RefCounted)
+	class Need
+		var cell := -1
+		var code := ""
+		var good := ""
+		var need := 0
+		var own := 0
+		var buy := 0
+		var gold := 0
+		var pool := ""
+	static func plan(repo: DataRepository, state: GameState) -> Array[Need]
+	static func settle_month(repo: DataRepository, state: GameState, strategic: int, civil: int) -> Array[Change.OfMetric]
+	static func idle_words(missing: Array) -> Dictionary
+	static func idle_text(repo: DataRepository, state: GameState, cell: int, code: String) -> Dictionary
+
+Kingdom (PackPlace)
+	var id := 0
+	var capital_burg := ""
+	var full_name := ""
+	var neighbor_codes: Array[String] = []
+	var color := ""
+	var purse: Purse
+	var men: Dictionary[String, int] = {}
+	var alert := 0.0
+	class Purse
+		var treasury := 0.0
+		var sales_tax := 0.0
+		var poll_tax := 0.0
+	func named() -> Variant
+	func figure(field: String) -> Variant
+
+Land (SubjectData)
+	var map: LandMap
+	var realms: Array[Realm] = []
+	var provinces: Array[Province] = []
+	var towns: Array[Town] = []
+	var manors: Array[Manor] = []
+	var moved: Dictionary[int, bool] = {}
+	var tree_revision := 0
+	var manors_revision := 0
+	var houses_revision := 0
+	var yields_revision := 0
+	var roads_revision := 0
+	var forage_revision := 0
+	var held_revision := 0
+	var people_revision := 0
+	var strayed: Dictionary[int, int] = {}
+	var roads: Array[int] = []
+	var occupied: Array[int] = []
+	var battered: Array[int] = []
+	var stocked: Array[int] = []
+	var seated: Dictionary[String, String] = {}
+	var changed: Dictionary[int, bool] = {}
+	var waiting: Dictionary[String, Dictionary] = {}
+	const KEYS: Array[String] = ["province_owner", "manor_province", "manor_owner", "manor_buildings", "manor_works", "manor_focus", "workshop_rate", "idle_buildings", "town_seat", "town_stock", "town_walls", "wall_damage", "occupations", "province_rural", "province_urban", "province_road", "forage_stripped", "wealth_tiers"]
+	const OF_PEOPLE: Dictionary[String, String] = {"province_rural": "rural_population", "province_urban": "urban_population"}
+	const OF_PROVINCES: Array[String] = ["province_road", "forage_stripped", "wealth_tiers"]
+	const OF_TOWNS: Array[String] = ["town_seat", "town_stock", "town_walls", "wall_damage", "occupations"]
+	const LISTS: Array[String] = ["town_walls", "wall_damage"]
+	const ENCODED: Array[String] = ["manor_works", "workshop_rate", "town_stock", "town_walls", "wall_damage", "occupations", "province_rural", "province_urban", "forage_stripped", "wealth_tiers"]
+	const REVISIONS: Array[StringName] = [&"revision", &"tree_revision", &"manors_revision", &"houses_revision", &"yields_revision", &"held_revision", &"people_revision", &"roads_revision", &"forage_revision"]
+	func lay(under: LandMap) -> void
+	func is_laid() -> bool
+	func province(code: String) -> Province
+	func town(code: String) -> Town
+	func manor(cell: int) -> Manor
+	func realm_of(code: String) -> String
+	func provinces_of(realm: String) -> Array[String]
+	func realms_with_land() -> Array[String]
+	func province_of(cell: int) -> String
+	func manors_of(code: String) -> Array[int]
+	func provinces_moved() -> Array[String]
+	func joined() -> Dictionary[int, String]
+	func province_of_town(code: String) -> String
+	func realm_of_town(code: String) -> String
+	func towns_of(code: String) -> Array[String]
+	func seat_of(code: String) -> String
+	func move_province(code: String, realm: String) -> void
+	func set_people(code: String, field: String, people: int) -> void
+	func people_of(code: String, field: String) -> int
+	func build_road(code: String, tick: int) -> void
+	func strip_to(code: String, permille: int) -> void
+	func stripped_provinces() -> Array[String]
+	func set_wealth(tiers: Dictionary) -> void
+	func join(cells: Array, code: String) -> void
+	func give(cell: int, house: String) -> void
+	func raise_building(cell: int, building: String) -> void
+	func pull_down(cell: int, building: String) -> void
+	func begin_work(work: ManorWork) -> void
+	func work_to_write(cell: int, building: String) -> ManorWork
+	func end_work(cell: int, building: String) -> void
+	func set_focus(cell: int, focus: String, tick: int) -> void
+	func set_rate(cell: int, rate: int) -> void
+	func set_idle(idle: Dictionary[int, Array]) -> void
+	func cells_where(is_so: Callable) -> Array[int]
+	func built() -> Array[int]
+	func works_under_way() -> Array[ManorWork]
+	func towns_where(is_so: Callable) -> Array[String]
+	func seat_unit(code: String, unit: String) -> void
+	func stocked_towns() -> Array[String]
+	func stores_of(pool: StringName) -> int
+	func stock_to_fill(code: String) -> TownStock
+	func drop_stock(code: String) -> void
+	func begin_wall(wall: TownWall) -> void
+	func wall_to_write(code: String) -> TownWall
+	func walls() -> Array[TownWall]
+	func batter(damage: WallDamage) -> void
+	func damage_to_write(code: String) -> WallDamage
+	func mend(code: String) -> void
+	func battered_towns() -> Array[String]
+	func occupied_towns() -> Array[String]
+	func occupation_of(code: String) -> Occupation
+	func occupy(held: Occupation) -> void
+	func occupation_to_write(code: String) -> Occupation
+	func end_occupation(code: String) -> void
+	func at(id: int) -> Place
+	func tables() -> Dictionary[String, Dictionary]
+	func save_into(saved: Dictionary) -> void
+	func load_from(saved: Dictionary) -> void
+	func copy() -> SubjectData
+	func fingerprints(_known := false, _remember := true) -> Dictionary[String, int]
+
+LandMap (RefCounted)
+	var realm_ids: Dictionary[String, int] = {}
+	var province_ids: Dictionary[String, int] = {}
+	var town_ids: Dictionary[String, int] = {}
+	var manor_ids: Dictionary[int, int] = {}
+	var cells: Array[int] = []
+	var homes: Array[int] = []
+	var own_manors: Dictionary[int, int] = {}
+	var lay_in: Dictionary[int, int] = {}
+	var wild: Array[int] = []
+	var rank: Dictionary[int, int] = {}
+	var seats: Dictionary[int, int] = {}
+	var realms: Array[Realm] = []
+	var provinces: Array[Province] = []
+	var towns: Array[Town] = []
+	var manors: Array[Manor] = []
+	static func of(repo: DataRepository) -> LandMap
+	static func begins(repo: DataRepository) -> Land
+	static func land(repo: DataRepository, state: GameState) -> Land
+
+LawDecree (LawVersion)
+	var day := 0
+	var sent: Array[String] = []
+	static func of(state: GameState, law: String) -> LawDecree
+	static func id_of(state: GameState, law: String) -> int
+	static func send(state: GameState, law: String, places: Array[String]) -> void
+
+LawEffect (WordedRow)
+	const PACE := "pace"
+	const MARK := "morale_mark"
+	const FLAG := "flag"
+	const DEV_PREFIX := "dev_"
+	const PEOPLE := "people"
+	const ARMY := "army"
+	const UNIT := "unit"
+	const FLAT := "flat"
+	const UP := "up"
+	const DOWN := "down"
+	var law_code := ""
+	var value := ""
+	var channel := ""
+	var amount := ""
+	var once := false
+	var share := ""
+	var reason := ""
+	static func of(line: CsvLine) -> LawEffect
+	func worth(repo: DataRepository) -> float
+	func on_axis(axis := "") -> bool
+	func explained() -> Variant
+
+LawRule (WordedRow)
+	const TOGGLE := "toggle"
+	var law_code := ""
+	var label := ""
+	var tab := ""
+	var group := ""
+	var kind := ""
+	var options: Array[String] = []
+	var lowest := 0
+	var highest := 0
+	var default_value := ""
+	var for_camps := false
+	var gold_cost := 0
+	var cooldown_ticks := 0
+	var cost_ops := ""
+	static func of(line: CsvLine) -> LawRule
+	func named() -> Variant
+	func is_range() -> bool
+	func nearest(level: int) -> String
+	func values() -> Array[String]
+	static func def(repo: DataRepository, law: String) -> LawRule
+	static func codes_on(repo: DataRepository, tab: String) -> Array
+	static func canonical(repo: DataRepository, law: String, raw: Variant) -> String
+	static func phrase(law: String, value: String) -> Dictionary
+	static func decree_points(repo: DataRepository, law: String, value: String, axis: String) -> int
+
+LawSystem (RefCounted)
+	const FIGURES: Array[String] = ["tax_rate", "tariff_rate", "grain_ration"]
+	static func figure(repo: DataRepository, state: GameState, law: String) -> float
+	static func decreed(repo: DataRepository, state: GameState, law: String) -> String
+	static func value(repo: DataRepository, state: GameState, law: String, province: String) -> String
+	static func standing(repo: DataRepository, state: GameState, law: String, entry: LawVersion) -> String
+	static func as_number(repo: DataRepository, law: String, text: String) -> int
+	static func number(repo: DataRepository, state: GameState, law: String, scope_code: String) -> int
+	static func begin(repo: DataRepository, state: GameState, opening: Dictionary[String, String]) -> void
+	static func decree_anew(state: GameState, law: String, val: String) -> int
+	static func rest(repo: DataRepository, state: GameState, law: String) -> void
+	static func allowed(repo: DataRepository, law: String, text: String) -> bool
+
+LawVersion (StateRecord)
+	var value := ""
+	var decree_id := 0
+	func same_as(other: LawVersion) -> bool
+
+LawsHeld (StateRecord)
+	const PROVINCE_PREFIX := "province:"
+	const TOWN_PREFIX := "town:"
+	const UNIT_PREFIX := "unit:"
+	var laws: Dictionary[String, LawVersion] = {}
+	func to_dict() -> Dictionary
+	func read(d: Dictionary) -> void
+	static func key_of(state: GameState) -> int
+	static func at(state: GameState, key: String, law: String) -> LawVersion
+	static func follow(state: GameState, key: String, law: String, version: LawVersion) -> void
+
+Learning (StateRecord)
+	var axis := ""
+	var tier := 0
+	var code := ""
+	var begun := 0
+	var days := 0
+	static func of(rule: LearningRule, today: int) -> Learning
+	func ready_day() -> int
+	static func mastered(state: GameState) -> Array[String]
+
+LearningEffect (DevelopmentEffect)
+	var code := ""
+	static func of(line: CsvLine) -> LearningEffect
+
+LearningOpens (News)
+	var thing := ""
+
+LearningRule (WordedRow)
+	var code := ""
+	var axis := ""
+	var tier := 0
+	var gold := 0
+	var days := 0
+	var other_score := 0
+	var label := ""
+	static func of(line: CsvLine) -> LearningRule
+	func named() -> Variant
+	func other_axis() -> String
+	static func at_tier(repo: DataRepository, axis: String, tier: int) -> Array[LearningRule]
+	static func worth(repo: DataRepository, code: String, channel: String) -> float
+
+Learnings (RefCounted)
+	const ORDER := "REALM_LEARN"
+	const FLAG := "learned_"
+	static func waiting(repo: DataRepository, state: GameState) -> int
+	static func chosen(state: GameState, axis: String, tier: int) -> Learning
+	static func refusal(repo: DataRepository, state: GameState, code: String) -> Dictionary
+	static func begin(repo: DataRepository, state: GameState, code: String) -> Change.Entry
+	static func settle_day(repo: DataRepository, state: GameState) -> void
+	static func tell_open(repo: DataRepository, state: GameState) -> void
+
+Manor (Place)
+	var house := ""
+	var buildings: Array[String] = []
+	var works: Array[ManorWork] = []
+	var focus := ""
+	var focus_since := 0
+	var rate := _IN_FULL
+	var idle: Array[String] = []
+	func clone() -> StateRecord
+	func fingerprint() -> int
+	func work_at(building: String) -> int
+
+ManorBuildings (RefCounted)
+	const WORKSHOP := "war_workshop"
+	static func buildings_of(state: GameState, cell_id: int) -> Array
+	static func has_building(state: GameState, cell_id: int, building_code: String) -> bool
+	static func build(repo: DataRepository, state: GameState, cell_id: int, building_code: String, reason: Variant) -> bool
+	static func building_land_ok(repo: DataRepository, state: GameState, cell_id: int, building_code: String) -> bool
+	static func building_blocked(repo: DataRepository, state: GameState, cell_id: int, building_code: String) -> Dictionary
+	static func grain_manors(repo: DataRepository, state: GameState) -> Array
+	static func first_site(repo: DataRepository, state: GameState, building_code: String, province := "") -> int
+	static func grain_works(repo: DataRepository, state: GameState) -> int
+	static func harvest_share(repo: DataRepository, state: GameState) -> int
+	static func slots_of(repo: DataRepository, cell_id: int) -> int
+	static func works_of(state: GameState, cell_id: int) -> Array[ManorWork]
+	static func is_building(state: GameState, cell_id: int, building_code: String) -> bool
+	static func slots_used(state: GameState, cell_id: int) -> int
+	static func free_slots(repo: DataRepository, state: GameState, cell_id: int) -> int
+	static func start_work(repo: DataRepository, state: GameState, cell_id: int, building_code: String, reason: Variant) -> bool
+	static func delay_work(state: GameState, cell_id: int, building_code: String, days: int, reason: Variant) -> bool
+	static func demolish(repo: DataRepository, state: GameState, cell_id: int, building_code: String, reason: Variant) -> float
+	static func crown_building_effects(repo: DataRepository, state: GameState) -> BuildingRule.Yield
+	static func is_idle(state: GameState, cell_id: int, code: String) -> bool
+	static func yields_of(repo: DataRepository, state: GameState, cell_id: int) -> BuildingRule.Yield
+	static func building_cost(repo: DataRepository, state: GameState, cell_id: int) -> float
+
+ManorEconomy (RefCounted)
+	class Line
+		var people := 0
+		var tariff := 0
+		var road := 0
+		var units: Dictionary[String, int] = {}
+		var fed: Dictionary[String, Dictionary] = {}
+	class Chief
+		var good := ""
+		var units := 0
+		var lost := 0
+	static func focus_units(repo: DataRepository, state: GameState, cell: int, people: int, tick: int, works := "", settled := 1.0, yields: BuildingRule.Yield = null) -> Chief
+	static func rates_of(repo: DataRepository, state: GameState, province: String) -> Vector2i
+	static func line_of(repo: DataRepository, state: GameState, cell: int, tick: int, rates := Vector2i(-1, -1), people := -1, works := "", settled := 1.0) -> Line
+
+ManorEstate (WordedRow)
+	var focus_code := ""
+	var tier := 0
+	var min_people := 0
+	var label := ""
+	static func of(line: CsvLine) -> ManorEstate
+	func named() -> Variant
+	func key() -> String
+
+ManorFocus (RefCounted)
+	static func focus_allowed(repo: DataRepository, cell_id: int, focus_code: String) -> bool
+	static func focuses_for(repo: DataRepository, cell_id: int) -> Array
+	static func focus_of(repo: DataRepository, state: GameState, cell_id: int) -> String
+	static func focus_ramp(repo: DataRepository, state: GameState, cell_id: int) -> float
+	static func set_focus(repo: DataRepository, state: GameState, cell_id: int, focus_code: String, reason: Variant) -> bool
+	static func defence_of(repo: DataRepository, state: GameState, cell_id: int) -> float
+
+ManorPlace (RefCounted)
+	var cell_id := 0
+	var manor_code := ""
+	var label := ""
+	var province_code := ""
+	var burg_code := ""
+	static func label_of(repo: DataRepository, cell_id: int) -> String
+
+ManorWork (StateRecord)
+	const NOT_STEPPED := -1
+	const DAY := 1000
+	var cell := 0
+	var building := ""
+	var start := 0
+	var days := 0
+	var done := NOT_STEPPED
+	func progress(today: int) -> float
+	func progress_on(today: int) -> int
+	func days_left(today: int, speed: int) -> int
+	func saved_on_its_manor() -> Dictionary
+
+MapEconomy (RefCounted)
+	static func burg_cells(repo: DataRepository) -> Dictionary
+	static func cell_at(repo: DataRepository, p: Vector2) -> int
+	static func contains_land(repo: DataRepository, p: Vector2) -> bool
+	static func is_dry(repo: DataRepository, p: Vector2) -> bool
+	static func is_dry_in(coasts: Array[Dictionary], p: Vector2) -> bool
+	static func ashore(repo: DataRepository, p: Vector2, inset_px: float) -> Vector2
+	class Works
+		var burgs: Array[String] = []
+		var goods: Dictionary[String, float] = {}
+		var good := ""
+		var units := 0.0
+		var total := 0.0
+	static func manors(repo: DataRepository) -> Dictionary[int, Works]
+
+MapGeometry (RefCounted)
+	static func bounds(pts: PackedVector2Array) -> Rect2
+	static func nice_step(raw: float) -> float
+	static func smooth_open(pts: PackedVector2Array, steps: int) -> PackedVector2Array
+	static func smooth_closed_through(pts: PackedVector2Array, steps: int, pinned := PackedByteArray()) -> PackedVector2Array
+	static func tick_across(pts: PackedVector2Array, half: float) -> PackedVector2Array
+	static func stopped_at(pts: PackedVector2Array, at: Vector2) -> PackedVector2Array
+	static func stop_outside(pts: PackedVector2Array, centre: Vector2, radius: float) -> PackedVector2Array
+
+MapIndex (RefCounted)
+	static func id_at(img: Image, px: Vector2i) -> int
+
+MapManors (RefCounted)
+	static func is_manor(repo: DataRepository, cell_id: int) -> bool
+	static func code_of(repo: DataRepository, cell_id: int) -> String
+	static func burg_of(repo: DataRepository, cell_id: int) -> String
+	static func find(repo: DataRepository, text: String) -> int
+	static func province_neighbours(repo: DataRepository) -> Dictionary
+	static func province_shades(repo: DataRepository, levels: int) -> Dictionary
+	static func crown(state: GameState) -> String
+	static func default_owner(repo: DataRepository, state: GameState, cell_id: int) -> String
+	static func province_house(repo: DataRepository, state: GameState, province: String) -> String
+	static func owner_of(repo: DataRepository, state: GameState, cell_id: int) -> String
+	class Holding
+		var province := ""
+		var house := ""
+		var cells := PackedInt32Array()
+	static func holdings(repo: DataRepository, state: GameState) -> Array[Holding]
+	static func foe_town_of(repo: DataRepository, state: GameState, cell_id: int) -> String
+	static func is_crowns(repo: DataRepository, state: GameState, cell_id: int) -> bool
+	static func in_players_realm(repo: DataRepository, state: GameState, cell_id: int) -> bool
+	static func is_known_house(repo: DataRepository, state: GameState, family: String) -> bool
+	static func no_reason(reason: Variant) -> bool
+	static func set_owner(repo: DataRepository, state: GameState, cell_id: int, family: String, reason: Variant, by_arms := false) -> bool
+	static func controller_of(repo: DataRepository, state: GameState, province_code: String) -> String
+	static func controller_among(repo: DataRepository, state: GameState, province_code: String, counts: Dictionary) -> String
+	static func crown_controls(repo: DataRepository, state: GameState, province_code: String) -> bool
+	static func controlled_provinces(repo: DataRepository, state: GameState) -> Array
+	static func home_province(repo: DataRepository, state: GameState) -> String
+	static func holdings_of_province(repo: DataRepository, state: GameState, province_code: String) -> Dictionary
+	static func manors_of_house(repo: DataRepository, state: GameState, family: String, kingdom_code: String = "") -> Array
+	static func area_of(repo: DataRepository, cell_id: int) -> float
+	static func land_value_of(repo: DataRepository, cell_id: int) -> float
+	static func apportion(ids: Array, weights: PackedFloat64Array, total: int) -> Dictionary
+	static func people_table(repo: DataRepository, state: GameState, province_code: String) -> Dictionary
+	static func people_by_field(repo: DataRepository, state: GameState, province_code: String) -> Dictionary[String, Dictionary]
+	static func people_of(repo: DataRepository, state: GameState, cell_id: int) -> int
+	static func target_point_m(repo: DataRepository, kind: String, id: String) -> Vector2i
+	static func target_cell(repo: DataRepository, kind: String, id: String) -> int
+	static func town_point_m(repo: DataRepository, town: String) -> Vector2i
+	static func place_label(repo: DataRepository, state: GameState, px: Vector2) -> Variant
+	static func field_label(repo: DataRepository, state: GameState, town: String, at: Vector2i) -> Variant
+	static func province_at(repo: DataRepository, target: MapTarget, state: GameState) -> String
+	static func province_px(repo: DataRepository, state: GameState, code: String) -> Vector2
+	static func home_target(repo: DataRepository, state: GameState) -> MapTarget
+	static func province_target(repo: DataRepository, code: String) -> MapTarget
+
+MapMarker (RefCounted)
+	var marker_code := ""
+	var label := ""
+	var type := ""
+	var at := Vector2.ZERO
+
+MapOwnership (RefCounted)
+	static func set_owner(data: DataRepository, state: GameState, province_code: String, kingdom_code: String, reason: Variant) -> bool
+	static func largest_piece(data: DataRepository, state: GameState, kingdom_code: String) -> Array[String]
+	static func ground_of(data: DataRepository, provinces: Array[String]) -> float
+	static func label_anchor(data: DataRepository, state: GameState, kingdom_code: String) -> Vector2
+	static func town_holder(repo: DataRepository, state: GameState, town: String) -> String
+	static func province_is_players(repo: DataRepository, state: GameState, province_code: String) -> bool
+
+MapPack (RefCounted)
+	const TABLE := "res://data/world/maps.csv"
+	var map_id := ""
+	var index_texture := ""
+	var province_texture := ""
+	var biome_texture := ""
+	var sea_texture := ""
+	var cell_texture := ""
+	var biome_weights := ""
+	var relief_texture := ""
+	var data_dir := ""
+	var is_default := false
+	var map3d_dir := ""
+	static func of(line: CsvLine) -> MapPack
+	static func all(table: String = TABLE) -> Dictionary[String, MapPack]
+	static func first_of(packs: Dictionary[String, MapPack]) -> String
+	static func built_in(id: String) -> String
+
+MapPackLoader (RefCounted)
+	static func load_map(repo: DataRepository, id: String) -> bool
+
+MapProvince (PackPlace)
+	var id := -1
+	var kingdom_code := ""
+	var capital_burg := ""
+	var form := ""
+	var full_name: String:
+	var area := 0
+	var biome_id := -1
+	var urban_population := -1
+	var rural_population := -1
+	func figure(field: String) -> Variant
+	static func house_name_of(repo: DataRepository, province_code: String) -> String
+
+MapTerrain (RefCounted)
+	const SEA_LEVEL := 20.0
+	const ROAD_GROUPS := {"roads": "road", "trails": "trail"}
+	static func is_water(cell: Dictionary) -> bool
+	static func is_sea(cell: Dictionary) -> bool
+
+MarkKind (WordedRow)
+	var type := ""
+	var note := ""
+	static func of(line: CsvLine) -> MarkKind
+	func noted() -> Variant
+
+PackPlace (WordedRow)
+	var code := ""
+	var label := ""
+	var population := 0
+	var at := Vector2.ZERO
+
+Place (StateRecord)
+	const REALM := 1_000_000
+	const PROVINCE := 2_000_000
+	const TOWN := 3_000_000
+	const MANOR := 4_000_000
+	const NONE := -1
+	var id := NONE
+	var code := ""
+	var parent := NONE
+	var children: Array[int] = []
+	func clone() -> StateRecord
+	func fingerprint() -> int
+
+Province (Place)
+	var manors: Array[int] = []
+	var rural := -1
+	var urban := -1
+	var road := NONE
+	var stripped := 0
+	var wealth := NONE
+	func clone() -> StateRecord
+	func fingerprint() -> int
+
+ProvinceRoads (RefCounted)
+	const PROJECT := "road"
+	static func stands(state: GameState, province: String) -> bool
+	static func find(repo: DataRepository, text: String) -> String
+	static func gain_of(repo: DataRepository, state: GameState, province: String) -> int
+	static func price_of(repo: DataRepository, state: GameState, province: String) -> int
+	static func refusal(repo: DataRepository, state: GameState, named: String, own_gold: float) -> Dictionary
+	static func build(state: GameState, province: String) -> void
+	static func sites(repo: DataRepository, state: GameState) -> Array[String]
+
+Realm (Place)
+
+RealmBorders (RefCounted)
+	static func of(repo: DataRepository, state: GameState) -> RealmBorders
+	static func now(repo: DataRepository, state: GameState) -> RealmBorders
+	func realms() -> Array[String]
+	func outline_of(kingdom_code: String) -> Array
+	func seams_of(kingdom_code: String) -> Array
+	func outline_pins(kingdom_code: String) -> Array
+	func province_loops(code: String) -> Array
+
+RealmRear (RefCounted)
+	static func of(repo: DataRepository, state: GameState) -> Vector2
+	static func at_m(repo: DataRepository, state: GameState) -> Vector2i
+
+Religion (RefCounted)
+	var religion_code := ""
+	var label := ""
+	var urban_population := 0
+	var rural_population := 0
+	func figure(field: String) -> Variant
+
+ThingMastered (News)
+	var thing := ""
+
+TierEffect (DevelopmentEffect)
+	var axis := ""
+	var tier := 0
+	static func of(line: CsvLine) -> TierEffect
+
+Town (Place)
+	var near: Array[int] = []
+	var seat := ""
+	var stock: TownStock = null
+	var wall: TownWall = null
+	var damage: WallDamage = null
+	var occupation: Occupation = null
+	func clone() -> StateRecord
+	func fingerprint() -> int
+
+TownWall (StateRecord)
+	var town := ""
+	var begun := 0
+	var days := 0
+	var done := 0
+	var built := 0
+	func stands() -> bool
+	func days_left() -> int
+	func work(today: int) -> bool
+
+TownWalls (RefCounted)
+	static func works_of(repo: DataRepository, state: GameState, town: String) -> String
+	static func word(works: String) -> Dictionary
+	static func is_fortified(repo: DataRepository, state: GameState, town: String) -> bool
+	static func has_walls(repo: DataRepository, state: GameState, town: String) -> bool
+	static func features_of(repo: DataRepository, state: GameState, town: String) -> Array[String]
+	static func standing(state: GameState) -> Array[String]
+	static func refusal(repo: DataRepository, state: GameState, town: String, besieged: Array[String]) -> Dictionary
+	static func most_exposed(repo: DataRepository, state: GameState, besieged: Array[String]) -> String
+	static func price(repo: DataRepository, state: GameState) -> int
+	static func price_at(repo: DataRepository, permille: int) -> int
+	static func days_of_work(repo: DataRepository, state: GameState) -> int
+	static func days_at(repo: DataRepository, more: int) -> int
+	static func begin(repo: DataRepository, state: GameState, town: String) -> void
+	static func work_day(repo: DataRepository, state: GameState, besieged: Array[String]) -> void
+
+WallDamage (StateRecord)
+	var town := ""
+	var start := 0
+	var mended := 0
+	var integrity := 0
+	var breach := false
+	static func leave(state: GameState, of_town: String, left: int, breached: bool) -> void
+	func work(days: int, closes: int) -> void
+
+WallMending (RefCounted)
+	static func work_day(repo: DataRepository, state: GameState, besieged: Array[String]) -> void
+	static func days_left(repo: DataRepository, damage: WallDamage) -> int
+	static func days_open(repo: DataRepository, damage: WallDamage) -> int
+	static func breached(state: GameState, besieged: Array[String]) -> Array[String]
+
+WallStands (News)
+	var town := ""
+
+WarMarks (RefCounted)
+	static func km_per_px(repo: DataRepository) -> float
+	class Mark
+		var code := ""
+		var label := ""
+		var type := ""
+		var at := Vector2.ZERO
+		var note: Variant = ""
+	class Near
+		var mark: Mark
+		var km := 0.0
+	static func all(repo: DataRepository) -> Array[Mark]
+	static func near(repo: DataRepository, at: Vector2, km: float, max_n: int) -> Array[Near]
+
+Weather (RefCounted)
+	const CLEAR := "clear"
+	static func spell_of(repo: DataRepository, abs_day: int) -> int
+	static func of(repo: DataRepository, state: GameState, province: String, abs_day: int) -> String
+	static func at(repo: DataRepository, state: GameState, pack_px: Vector2, abs_day: int) -> String
+	static func speed_permille(repo: DataRepository, kind: String) -> int
+	static func describe_kind(repo: DataRepository, kind: String) -> Variant
+	static func describe(repo: DataRepository, state: GameState, province: String) -> Variant
+
+WeatherKind (WordedRow)
+	var kind := ""
+	var speed_permille := 1000
+	var icon := ""
+	var label := ""
+	var road_words := ""
+	var overcast := 0.0
+	var wet := 0.0
+	var mud := 0.0
+	var snow := 0.0
+	var rainfall := 0.0
+	var snowfall := 0.0
+	var gust := 0.0
+	static func of(line: CsvLine) -> WeatherKind
+	func named() -> Variant
+	static func find(repo: DataRepository, kind: String) -> WeatherKind
+	static func label_of(repo: DataRepository, kind: String) -> Variant
+
+WorldRule (RefCounted)
+	var rule_code := ""
+	var kind := ""
+	var claim_type := ""
+	var pattern: Array[String] = []
+	var bound_min := 0.0
+	var bound_max := 0.0
+	var verdict := ""
+	var notes := ""
+	static func of(line: CsvLine) -> WorldRule
+
+WorldRules (RefCounted)
+	static func broken_by(data: DataRepository, said: Statement) -> String
