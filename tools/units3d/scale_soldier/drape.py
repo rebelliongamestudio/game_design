@@ -30,12 +30,13 @@ AROUND, DOWN = 48, 13                           # the net's points round the hip
 TOP, EDGE = 1.045, 0.660
 HELD = 0.985                                    # above it the belt holds the net
 STEPS = 24                                      # of the cloth in one frame
-ROOM = 0.034                                    # metres from the net, the coat's outside, to the hose: the tunic lies between
+ROOM = 0.040                                    # metres from the net, the coat's outside, to the hose: the tunic lies between
 GROUND = 0.008
+STIFF = 0.35                                    # of a column's bend from belt to edge, taken out at each step: 0 a shirt, 1 a board
 DRAG = 6.0                                      # a second: what the rubbing of scale on scale takes of its swing about the belt
 GRIP = 0.3                                      # of the slide over what it lies on
 # how much it gives: down, round (it has fullness: its edge widens over spread thighs), slantwise, bent, folded up
-SOFT = {"down": 0.0, "round": 1e-3, "slant": 5e-4, "bend": 1e-4, "fold": 1e-5}
+SOFT = {"down": 0.0, "round": 1.5e-3, "slant": 5e-4, "bend": 1e-4, "fold": 1e-5}
 # how far the net may get from where it would be if it went with pelvis and thigh, in front and from the sides on back: without
 # it a thigh thrown up quickly turns the front's two flaps inside out. Behind it hangs free
 LEASH, FREE = (0.08, 0.45), (np.radians(35), np.radians(90))
@@ -91,8 +92,16 @@ def out(x):
     return n / np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-12)
 
 
+def columns(x):
+    """Threes of points down the net that want to lie in one line; at the belt it turns freely, as on a hinge."""
+    n = np.arange(len(x)).reshape(DOWN, AROUND + 1)
+    held = int((x[n[:, 0], 2] >= HELD).sum())
+    threes = [(n[i - k], n[i], n[i + k]) for k in (1, 2, 4) for i in range(held - 1 + k, DOWN - k)]
+    return np.concatenate([np.column_stack(t) for t in threes]).astype(np.int64)
+
+
 @njit(cache=True, fastmath=True)
-def fall(x, old, free, a, b, far, soft, pin0, pin1, s0, s1, n0, n1, led0, led1, leash, dt, steps, drag, grip, room, ground):
+def fall(x, old, free, a, b, far, soft, lines, stiff, pin0, pin1, s0, s1, n0, n1, led0, led1, leash, dt, steps, drag, grip, room, ground):
     """One frame: the points fall, keep their distances, and stay outside the body (spots s with normals n) and the ground."""
     h = dt / steps
     with_him = np.zeros(3)                                      # the belt's own way in one step
@@ -141,6 +150,14 @@ def fall(x, old, free, a, b, far, soft, pin0, pin1, s0, s1, n0, n1, led0, led1, 
                     x[q, 0] -= f * dx
                     x[q, 1] -= f * dy
                     x[q, 2] -= f * dz
+        for j in range(len(lines)):
+            p, i, q = lines[j]
+            for k in range(3):
+                off = stiff * (x[i, k] - (x[p, k] + x[q, k]) / 2) / 1.5
+                x[i, k] -= off
+                x[q, k] += off / 2
+                if free[p]:
+                    x[p, k] += off / 2
         for i in range(len(x)):
             if not free[i]:
                 continue
@@ -192,6 +209,7 @@ class Cloth:
         self.x = net(m, self.v)
         self.free = self.x[:, 2] < HELD
         self.a, self.b, self.far, self.soft = threads(self.x)
+        self.lines = columns(self.x)
         own = len(d["keep"])
         coat = np.concatenate([m.of("skirt"), m.of("hem")])
         belt = r["weights"][coat].copy()
@@ -263,7 +281,7 @@ class Cloth:
         old, out = x.copy(), []
         play = lead + [f[:4] for f in frames] * (2 if name in ROUND else 1)
         for p, q in zip([play[0]] + play[:-1], play):
-            fall(x, old, self.free, self.a, self.b, self.far, self.soft, p[0], q[0], p[1], q[1], p[2], q[2], p[3], q[3], self.leash, dt, STEPS, DRAG, GRIP, ROOM, GROUND)
+            fall(x, old, self.free, self.a, self.b, self.far, self.soft, self.lines, STIFF, p[0], q[0], p[1], q[1], p[2], q[2], p[3], q[3], self.leash, dt, STEPS, DRAG, GRIP, ROOM, GROUND)
             out.append(x.copy())
         out = np.array(out[-len(worlds):])
         hips = worlds[:, m.order[self.hips]]

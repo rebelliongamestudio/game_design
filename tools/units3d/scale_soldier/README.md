@@ -56,16 +56,18 @@ his legs and the ground, clip by clip, and fits the bones to it. Nothing is reck
 
 - Behind, the skirt hangs free from the hips. In front its two flaps keep within 8 cm of where the thighs would take them
   (`LEASH`), or a quick lunge turns them inside out.
-- It widens over spread thighs and does not fold up like a shirt (`SOFT`).
+- It widens over spread thighs (`SOFT`), and from belt to edge it is stiff as scales on leather are (`STIFF`): it stands off the
+  thighs as a cone and turns at the belt as on a hinge.
 - A clip that starts or ends in `STANDBY`, `DEFEND` or `BRACE` has that stance's skirt there, and what goes round closes.
 - After a change to the body, the clips or the weights, run `drape.py` again, last.
 
 ## What the checks read
 
 Sword and shield do not touch him in `MARCH`, the pivots, `STANDBY`, `DEFEND` and `BRACE`. For single frames they still do in
-quick blows (`SLASH`: the sword grazes the helmet once; the shield's rim the visor in `ATTACK_VAR1` and `ATTACK_2`), and in
+quick blows (`SLASH`: the sword grazes the helmet once, the shield the skirt; the shield's rim the visor in `ATTACK_VAR1` and
+`ATTACK_2`), and in
 `DEATH_2` the shield lies against his arm, as it does on the heavy infantryman. His soles slide 0 to 3 mm. In the deepest
-squats and the rises (`SLASH_3`, `BLOCK_3`, `BLOCK_4`) the layers of the front come through each other by up to 57 mm where the
+squats and the rises (`SLASH_3`, `BLOCK_3`, `BLOCK_4`) the layers of the front come through each other by up to 58 mm where the
 skirt is slit: a flap shows its lining or the thigh a patch through the tunic, mostly behind the shield. In the rises
 something of him goes 33 to 51 mm under the ground for a moment.
 
