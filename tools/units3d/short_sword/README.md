@@ -28,8 +28,11 @@ In each `gear/` folder the file whose name ends in `_star.glb` is the one before
 
 - At the blade the bar is 4.5 cm deep, which closes the grip; that part is no longer than the blade is wide. The arms are
   2 to 2.5 cm deep and run out straight.
-- It stays inside the space the star took, so no clip brings it against body, forearm or shield where the star did not
-  come. What is left is the clips' own and was there with the star: at one frame of `ATTACK_VAR1` (the scale infantry: two,
-  and one of `SLASH_2`) it passes through the shield's rim, and the heavy infantry's touches him in `BLOCK_3` and `BLOCK_4`.
-  A shorter bar does not cure it.
+- Its ends reach as far to the side as the star's points did, to the thousandth of a millimetre: at rest they are the
+  farthest the infantryman and the militiaman reach, and the formation places the men by that reach
+  (`Map3DUnits.stand_extent`). A bar 1.5 mm shorter there moved every man of a regiment.
+- It brings nothing through body, forearm or shield that the star did not, but for a touch of 0.3 mm on the heavy
+  infantry's left sleeve at one frame of `SLASH_2`. What else is left is the clips' own and was there with the star: at one
+  frame of `ATTACK_VAR1` (the scale infantry: two, and one of `SLASH_2`) it passes through the shield's rim, and the heavy
+  infantry's touches him in `BLOCK_3` and `BLOCK_4`. A shorter bar does not cure it.
 - The forefinger of infantry and militia lies against its underside and presses 8 mm into it, as into the star's.

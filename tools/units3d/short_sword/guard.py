@@ -13,11 +13,13 @@ Y0, Y1 = 0.0622, 0.0848                         # what the bar covers at the bla
 MIDDLE = (Y0 + Y1) / 2
 # from the blade outwards: along z, how deep (x), how high (y). The middle, no longer than the blade is wide, is as deep as
 # it takes to close the grip; from there the bar runs out straight.
+# The ends are no free choice: at rest a corner of one is the farthest the infantryman and the militiaman reach to the
+# side, and the formation places the men by that reach. It is the star's, so the men stand where they stood.
 STATIONS = ((0.0, 0.0450, Y1 - Y0), (0.011, 0.0435, Y1 - Y0), (0.018, 0.0350, 0.0222), (0.0245, 0.0265, 0.0206),
-            (0.030, 0.0245, 0.0196), (0.0825, 0.0215, 0.0176), (0.0850, 0.0165, 0.0126))
+            (0.030, 0.0245, 0.0196), (0.0825, 0.0221, 0.0184), (0.0850, 0.020705, 0.0176))
 EDGE = 0.0028                                   # the chamfer
 # the two places the star's faces had in the weapon's cell of the atlas (512 x 1024 pixels): left, top; and pixels a metre
-CELL, PLACES, SCALE = (512, 1024), ((108, 520), (108, 770)), 1250
+CELL, PLACES, SCALE = (512, 1024), ((108, 517), (108, 767)), 1250
 FINER = 4                                       # the maps are baked this much finer than the cell
 IRON = (0.128, 0.120, 0.106)                    # linear; the star's own, as its rust-free parts read
 ROUGH, METAL = 0.39, 0.31
