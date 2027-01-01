@@ -3,7 +3,8 @@
   python3 tools/units3d/scale_soldier/export.py RIG_IN.npz RIG_OUT.npz HEAVY_INFANTRY.glb TEXTURES OUT_FOLDER
 It is the heavy infantry's own file with another body in it: skeleton, rest pose, bind matrices and clips are taken
 over byte for byte, and checked to be so. Then the bones of his skirt are put beside them (`skirt.py`). The body has no
-sword and no shield. `clips.py` corrects the clips that do not suit him, and `drape.py` lets the skirt hang in them. Written with the tools of `../mail_soldier/export.py`.
+sword and no shield. `clips.py` corrects the clips that do not suit him, and `drape.py` lets the skirt hang in
+them. Written with the tools of `../mail_soldier/export.py`.
 """
 import sys
 from pathlib import Path
