@@ -88,8 +88,10 @@ extends Node
 ##                       than a small layer costs. FireShadows is the shadows of the
 ##                       fires (with --hour 0). RiteShow (with --battle-arm) is the royal
 ##                       banner's rite before the staged battle, the dearest of them: the
-##                       commander and a bearer riding out; the clock stands, as it does in play. TownCarts
-##                       (with --march) is the carts of the three nearest towns going out to columns.
+##                       commander and a bearer riding out; the clock is held, as it is in play. The
+##                       map stands while no rite plays, so the price has its wind, water and fires
+##                       in it too. TownCarts (with --march) is the carts of the three nearest
+##                       towns going out to columns.
 ##   --wall TOWN         the crown has walled that town (Town.wall): frames it as --at does,
 ##                       so that --switch Walls prices the wall as it stands.
 ##   --waste PROVINCE    the crown has just laid that province waste (ScorchedLand); --at frames it.
@@ -347,8 +349,10 @@ func _ready() -> void:
 		for i in 4:
 			await get_tree().process_frame
 		BattleStage.answer_pending(session)
-		# the battle plays on, as the recordings see it, but not under a rite
-		session.clock.set_speed(0 if _switch == RITE else _pace)
+		if _switch == RITE:  # held, as a battle's question holds it: a clock only stopped stands the show too (Map3DMotion)
+			session.clock.hold(RITE)
+		else:  # the battle plays on, as the recordings see it
+			session.clock.set_speed(_pace)
 		var ni := args.find("--battle-rounds")
 		var until := int(args[ni + 1]) if ni >= 0 and ni + 1 < args.size() else 0
 		while _switch != RITE and not session.kernel.state.battle.battles.is_empty() \
