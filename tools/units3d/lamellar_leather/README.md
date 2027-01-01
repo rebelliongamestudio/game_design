@@ -1,7 +1,7 @@
 # The lamellar and the leather soldier (札甲兵, 皮甲兵): from the import to the game mesh
 
 Issue #2473. Two bodies on the infantry's skeleton with its 37 clips, the sword arm mended in eleven of them as on the mail
-soldier in the game (`../militia_cloth/clips.py`). They are made the mail soldier's way: `../mail_soldier/README.md` says how
+soldier in the game (`../mail_soldier/arm.py`). They are made the mail soldier's way: `../mail_soldier/README.md` says how
 and why, and its scripts do the work. This folder holds what differs. They are not in the game yet.
 
 Work files (git-ignored): `assets/3D/model_wip/blender_output/units/lamellar_soldier/` and `leather_soldier/`, of which
@@ -19,7 +19,7 @@ Work files (git-ignored): `assets/3D/model_wip/blender_output/units/lamellar_sol
 | `maps.py` | Python | the finished maps; one part can hold steel, cord and leather, told apart by the import's colour and by the place |
 | `join.py` | Blender | one mesh, one material; `dump` writes what the rig needs, with the infantry's skeleton from the mail soldier's `rig_in.npz` |
 | `rig.py` | Python | where his joints and fingers lie in the import, and what the parts follow that the mail soldier does not have |
-| `../militia_cloth/clips.py` | Python | the mended clips, from the mail soldier's `gear/infantry.glb` into a file that `rig.py`, `export.py` and `measure.py` read |
+| `../mail_soldier/arm.py` | Python | the mended clips, from the mail soldier's `gear/infantry.glb` into a file that `rig.py`, `export.py` and `measure.py` read |
 | `../mail_soldier/export.py`, `measure.py`, `side_by_side.gd` | Python, Godot | the `.glb`, the check of every clip, the film and the review pictures |
 
 Only the left arm and leg are made. `join.py` mirrors them onto the same place in the atlas, so both sides share its pixels;

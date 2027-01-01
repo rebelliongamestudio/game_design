@@ -4,6 +4,7 @@ extends SceneTree
 ##
 ##   Godot --path PROJECT -s tools/units3d/mail_soldier/side_by_side.gd -- OUT_FOLDER GEAR.glb LABEL=MAN.glb ... [--rings FOLDER] [--clips A,B]
 ##   ... --shots SHOTS.json
+##   ... --close CLIP:FRAME,CLIP:FRAME
 ## GEAR.glb is a file with the infantry's sword and shield on its sockets: a man without them gets these. A man whose file
 ## has a `_mail_mask.png` beside it gets the scene's tile of rings from the folder `--rings`. PROJECT may be an empty one:
 ## nothing is read from it. Each clip runs once seen from the front and once from behind; a long one (over 3 s) once, from
@@ -11,6 +12,8 @@ extends SceneTree
 ## SHOTS.json is a list of {"out", "man": his place in the row, "clip", "time": seconds, "at": a bone or a point, "from": the
 ## direction towards the eye as he faces +Z, his left at +X, "wide": metres the picture's height shows}.
 ## It also writes `joints.json`: of each picture, where the bones stand.
+## `--close` draws the last man of the row alone: whole from six sides (`CLIP_FRAME_body.jpg`) and each hand with its forearm
+## from three (`CLIP_FRAME_hands.jpg`, left hand above, right hand below).
 
 const FPS := 30.0
 const SIZE := Vector2i(1600, 900)
@@ -28,7 +31,6 @@ var label: Label
 var layer := CanvasLayer.new()
 var font := SystemFont.new()
 var frame := 0
-var captions: CanvasLayer
 var out := ""
 
 
@@ -43,6 +45,7 @@ func __film() -> void:
 	var rings := ""
 	var clips := PackedStringArray()
 	var shots := ""
+	var stills := PackedStringArray()
 	var row: Array[PackedStringArray] = []
 	var i := 2
 	while i < args.size():
@@ -50,6 +53,7 @@ func __film() -> void:
 			"--rings": rings = args[i + 1]
 			"--clips": clips = args[i + 1].split(",")
 			"--shots": shots = args[i + 1]
+			"--close": stills = args[i + 1].split(",")
 			_:
 				row.append(args[i].split("=", true, 1))
 				i -= 1
@@ -63,7 +67,11 @@ func __film() -> void:
 			__arm(man, gear)
 		if not shots:
 			__text(row[k][0], 0.5 + man.position.x / WIDE, 800)
-	if shots:
+	if stills:
+		for p in players:
+			(p.get_parent() as Node3D).visible = p == players[-1]
+		await __close(players[-1].get_parent(), stills)
+	elif shots:
 		await __picture(JSON.parse_string(FileAccess.get_file_as_string(shots)) as Array)
 	else:
 		await __play(clips if clips else players[0].get_animation_list())
@@ -107,6 +115,7 @@ func __picture(shots: Array) -> void:
 			(p.get_parent() as Node3D).visible = p == player
 		man.position = Vector3.ZERO
 		man.rotation = Vector3(0, PI, 0)
+		__at_rest()
 		player.play(String(shot["clip"]))
 		player.seek(float(shot["time"]), true)
 		await process_frame
@@ -130,7 +139,7 @@ func __vector(v: Array) -> Vector3:
 
 
 func __close(man: Node3D, stills: PackedStringArray) -> void:
-	captions.visible = false
+	layer.visible = false
 	man.position = Vector3.ZERO
 	man.rotation_degrees.y = 180.0
 	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
@@ -140,7 +149,7 @@ func __close(man: Node3D, stills: PackedStringArray) -> void:
 	for still: String in stills:
 		var clip := still.get_slice(":", 0)
 		var at := still.get_slice(":", 1).to_float() / FPS
-		var player := players[1]
+		var player := players[-1]
 		__at_rest()
 		player.play(clip)
 		player.seek(minf(at, player.get_animation(clip).length), true)
@@ -206,7 +215,7 @@ func __look(behind: bool) -> void:
 		(players[i].get_parent() as Node3D).position.x = (i - (players.size() - 1) / 2.0) * APART * side
 
 
-func __stage(names: PackedStringArray) -> void:
+func __stage() -> void:
 	var sky := Sky.new()
 	sky.sky_material = ProceduralSkyMaterial.new()
 	var env := Environment.new()
@@ -299,15 +308,17 @@ func __texture(path: String) -> ImageTexture:
 	return ImageTexture.create_from_image(image)
 
 
+func __bind_name(body: MeshInstance3D, skeleton: Skeleton3D, i: int) -> String:
+	var bone := String(body.skin.get_bind_name(i))             # a file read at run time names the bone by its number
+	return bone if bone else String(skeleton.get_bone_name(body.skin.get_bind_bone(i)))
+
+
 ## The places of a man's two weapon sockets among the binds of his skin.
 func __sockets(body: MeshInstance3D) -> Array[int]:
 	var sockets: Array[int] = []
 	var skeleton: Skeleton3D = body.get_node(body.skeleton)
 	for i in body.skin.get_bind_count():
-		var bone := String(body.skin.get_bind_name(i))         # a file read at run time names the bone by its number
-		if bone == "":
-			bone = skeleton.get_bone_name(body.skin.get_bind_bone(i))
-		if bone.begins_with("cc_weapon"):
+		if __bind_name(body, skeleton, i).begins_with("cc_weapon"):
 			sockets.append(i)
 	assert(sockets.size() == 2)
 	return sockets
@@ -341,7 +352,11 @@ func __arm(man: Node3D, infantry: Node3D) -> void:
 	mesh.surface_set_material(0, from.mesh.surface_get_material(0))
 	var gear := MeshInstance3D.new()
 	gear.mesh = mesh
-	gear.skin = from.skin
+	var held := Skin.new()                                     # by name: the man may have bones of his own besides
+	var skeleton: Skeleton3D = from.get_node(from.skeleton)
+	for i in from.skin.get_bind_count():
+		held.add_named_bind(__bind_name(from, skeleton, i), from.skin.get_bind_pose(i))
+	gear.skin = held
 	var body := __body(man)
 	body.get_parent().add_child(gear)
 	gear.skeleton = body.skeleton
