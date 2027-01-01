@@ -9,10 +9,10 @@ func said() -> Dictionary:
 	return Msg.make("letter.order.stand")
 
 
-func arrive(local: bool) -> Delivery:
+func _arrive(local: bool) -> Delivery:
 	var entry := _entry()
 	if entry != null and entry.order_id > courier.id:
-		return stale()
+		return _stale()
 	var not_done := _obey(local)
 	if not_done != null:
 		return not_done

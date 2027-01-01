@@ -112,7 +112,7 @@ func is_spy() -> bool:
 
 ## Whether he bears a report to the king.
 func is_king_report() -> bool:
-	return kind == CourierKind.KING_REPORT
+	return kind == CourierKind._KING_REPORT
 
 
 ## Whether he carries a letter.

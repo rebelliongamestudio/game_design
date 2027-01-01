@@ -158,12 +158,12 @@ func test_an_older_clear_arriving_first_leaves_the_new_point_waiting() -> void:
 	actions.execute(ActionRequest.make("SUPPLY_POINT_CLEAR", {"regiment": code}), s)
 	var clear: Courier = s.post.couriers[s.post.couriers.size() - 1]
 	var again := _order_set(code, town, 800)
-	Errands.of(repo, s, clear, clear.first()).arrive(false)
+	Errands.of(repo, s, clear, clear.first())._arrive(false)
 	var ln := SupplyLines.line(s, code)
 	assert_false(ln == null)
 	assert_eq(String(ln.state), SupplyLines.ORDERED, "waiting for the SET's courier")
 	assert_eq(int(ln.order_id), again.id)
-	Errands.of(repo, s, again, again.first()).arrive(false)
+	Errands.of(repo, s, again, again.first())._arrive(false)
 	assert_eq(String(SupplyLines.line(s, code).state), SupplyLines.RIDING)
 	assert_eq(int(SupplyLines.line(s, code).rate), 800)
 
@@ -225,7 +225,7 @@ func test_a_town_bound_courier_is_named_by_its_town() -> void:
 	assert_eq(e.town, town)
 	assert_eq(Words.text(NameAnswers.of(repo, s), CourierNews._headline(repo, e)), "A courier %s %s with supply orders for %s." % [
 		"leaves the capital for" if e.from_capital else "rides for", tl, rl])
-	assert_eq(Errands.of(repo, s, c, c.first()).arrive(false).type, Delivery.DELIVERED)
+	assert_eq(Errands.of(repo, s, c, c.first())._arrive(false).type, Delivery.DELIVERED)
 	assert_eq(Words.text(NameAnswers.of(repo, s), CourierNews._headline(repo, CourierSystem.event_of("delivered", c))), "Supply orders for %s delivered at %s." % [rl, tl])
 	actions.execute(ActionRequest.make("SUPPLY_CARRY_SET", {"regiment": code, "days": 25}), s)
 	var carry: Courier = s.post.couriers[s.post.couriers.size() - 1]
@@ -250,7 +250,7 @@ func test_a_new_rate_from_the_same_town_keeps_the_line_flowing() -> void:
 		ln.warned = "town_low"
 		var c := _order_set(code, town, 1200)
 		assert_not_null(SupplyLines.line(s, code).pending)
-		Errands.of(repo, s, c, c.first()).arrive(false)
+		Errands.of(repo, s, c, c.first())._arrive(false)
 		ln = SupplyLines.line(s, code)
 		assert_eq(String(ln.state), st, "still %s" % st)
 		assert_eq(int(ln.rate), 1200)
@@ -275,7 +275,7 @@ func test_a_new_town_rides_afresh() -> void:
 	_run_until_no_couriers()
 	s.march.line_to_write(code).state = SupplyLines.FLOWING
 	var c := _order_set(code, String(towns[1]), 1000)
-	Errands.of(repo, s, c, c.first()).arrive(false)
+	Errands.of(repo, s, c, c.first())._arrive(false)
 	assert_eq(String(SupplyLines.line(s, code).state), SupplyLines.RIDING)
 	assert_eq(String(SupplyLines.line(s, code).town), String(towns[1]))
 
@@ -339,7 +339,7 @@ func test_an_order_with_the_columns_courier_says_it_in_the_receipt() -> void:
 	var of := _ordered_to_another_town(true)
 	assert_eq(s.post.couriers.size(), 1, "it rides")
 	_falls(of[2])
-	var ev := CourierArrivals.deliver(repo, s, s.post.couriers[0]) as CourierRide.Orders
+	var ev := CourierArrivals._deliver(repo, s, s.post.couriers[0]) as CourierRide.Orders
 	assert_eq(ev.what, Delivery.LAPSED)
 	assert_eq(LettersListener.of_the_day(s).of_regiments.size(), 0, "no dispatch beside the receipt")
 	assert_eq(SupplyLines.town_of(s, of[0]), of[1])

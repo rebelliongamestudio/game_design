@@ -3,32 +3,32 @@ extends RefCounted
 ## How the king's letters are filed, kept and found again (PostData). Each column keeps
 ## missive_keep_per_column letters; the oldest leaves when one more arrives.
 
-const COLUMNS := ["truth", "credible", "consult", "rumour"]
+const _COLUMNS := ["truth", "credible", "consult", "rumour"]
 ## The marshal's letters: capped apart (missive_keep_supply), so a campaign's
 ## daily dispatches never push a spy's report or a receipt off a column.
-const SUPPLY_KINDS := ["supply", "supply_month"]
+const _SUPPLY_KINDS := ["supply", "supply_month"]
 ## The battle reports, several a battle
 ## (BattleLetters): capped apart too (missive_keep_battle).
-const BATTLE_KINDS := ["battle"]
+const _BATTLE_KINDS := ["battle"]
 ## A decree's letters (its sending and its reach): capped apart
 ## too (missive_keep_law), so a decree to every camp never pushes a spy's
 ## report or a receipt off a column.
-const LAW_KINDS := ["law"]
+const _LAW_KINDS := ["law"]
 ## The couriers' receipts (the crown's own orders are ground
 ## truth): capped apart too (missive_keep_receipt), so a campaign's orders
 ## never push the steward's monthly report off the truth column.
 const RECEIPT_KINDS := ["receipt"]
 ## The scouts' and contact letters: capped apart too (missive_keep_scout), so a march across the
 ## border never pushes a spy's report or a receipt off a column.
-const SCOUT_KINDS := ["scout", "contact"]
+const _SCOUT_KINDS := ["scout", "contact"]
 ## The page of the king's bond (Bond): one, and no other letter pushes it off (missive_keep_bond).
-const BOND_KINDS := ["bond"]
+const _BOND_KINDS := ["bond"]
 ## The answer to an inquiry of the king's (Inquiries).
 const INQUIRY := "inquiry"
 ## The word that a wave of the enemy is in the realm (BorderWatch): one a wave, and no other letter
 ## pushes it off (missive_keep_border), since it is also how the watch knows whom it has told of.
 const BORDER := "border_crossed"
-const BORDER_KINDS := [BORDER]
+const _BORDER_KINDS := [BORDER]
 ## A choice of what the realm learns stands open, and a thing is mastered (Learnings): their button opens the
 ## page LEARNING.
 const LEARNING_OPEN := "learning_open"
@@ -45,19 +45,19 @@ const NEWS_KINDS := [BORDER, LEARNING_OPEN, LEARNED, FIRST_WORKS, FIRST_ACCOUNT,
 ## Which cap a kind of letter counts against: "supply", "battle", "law",
 ## "receipt", "scout", "bond", "border", or "" for the rest (missive_keep_per_column).
 static func _keep_group(kind: String) -> String:
-	if kind in SCOUT_KINDS:
+	if kind in _SCOUT_KINDS:
 		return "scout"
-	if kind in BOND_KINDS:
+	if kind in _BOND_KINDS:
 		return "bond"
-	if kind in BORDER_KINDS:
+	if kind in _BORDER_KINDS:
 		return "border"
 	if kind in RECEIPT_KINDS:
 		return "receipt"
-	if kind in SUPPLY_KINDS:
+	if kind in _SUPPLY_KINDS:
 		return "supply"
-	if kind in BATTLE_KINDS:
+	if kind in _BATTLE_KINDS:
 		return "battle"
-	if kind in LAW_KINDS:
+	if kind in _LAW_KINDS:
 		return "law"
 	return ""
 
@@ -84,11 +84,11 @@ static func __keep_key(group: String) -> String:
 ## File a new letter: a fresh id, then the column's cap. Returns the id.
 static func add(repo: DataRepository, state: GameState, m: Missive) -> int:
 	var id := state.post.file(m)
-	# The cap counts the new letter's own sort (keep_group), each against its
-	# own balance row (_keep_key).
+	# The cap counts the new letter's own sort (_keep_group), each against its
+	# own balance row (__keep_key).
 	var group := _keep_group(m.kind)
 	var keep := maxi(1, int(repo.bal(__keep_key(group))))
-	var mine := column(state, m.column).filter(func(one: Missive) -> bool: return _keep_group(one.kind) == group)
+	var mine := newest_first(state, func(one: Missive) -> bool: return one.column == m.column and _keep_group(one.kind) == group)
 	for i in range(keep, mine.size()):
 		state.post.drop_letter(mine[i])
 	return id
@@ -107,11 +107,6 @@ static func last_id(state: GameState) -> int:
 ## The letter numbered `id`, to be written; null for none.
 static func to_write(state: GameState, id: int) -> Missive:
 	return state.post.letter_to_write(id)
-
-
-## A column's letters, newest first.
-static func column(state: GameState, col: String) -> Array[Missive]:
-	return newest_first(state, func(m: Missive) -> bool: return m.column == col)
 
 
 ## The letters of which `wanted` (a letter -> bool) holds, newest (highest id) first.

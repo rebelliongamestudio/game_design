@@ -20,7 +20,7 @@ func refusal(fee: float) -> Dictionary:
 	if Purses.available_gold(state) < gold:
 		return Purses.too_dear(state, gold, Msg.make("order.refused.spy_no_fee"))
 	# One who rides longer than courier_max_days is lost with his fee.
-	var days := CourierSystem.spy_eta_days(data, state, to)
+	var days := CourierSystem.eta_days_to(data, state, CourierKind.SPY, to)
 	if days > int(data.bal("courier_max_days")):
 		return Msg.make("order.refused.spy_too_far", {"max_days": int(data.bal("courier_max_days")), "days": days})
 	return Msg.ok()

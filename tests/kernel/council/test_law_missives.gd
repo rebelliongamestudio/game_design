@@ -101,7 +101,7 @@ func test_a_lost_last_courier_files_the_reach_letter_with_the_short_count() -> v
 	# every courier but the first has delivered; the first's fuse runs out
 	var last: Courier = sent[0]
 	for c: Courier in sent.slice(1):
-		assert_eq(CourierArrivals.deliver(repo, s, c).what, "delivered")
+		assert_eq(CourierArrivals._deliver(repo, s, c).what, "delivered")
 	s.post.couriers = [last]
 	last.days = int(repo.bal("courier_max_days"))
 	var events := CourierArrivals.ride_day(repo, s)
@@ -180,7 +180,7 @@ func test_a_stale_courier_of_an_older_decree_closes_nothing() -> void:
 	# the newer decree's couriers are delivered first, where they rode
 	var newer_id: int = newer[0].first().decree_id
 	for c: Courier in newer:
-		assert_eq(CourierArrivals.deliver(repo, s, c).what, "delivered")
+		assert_eq(CourierArrivals._deliver(repo, s, c).what, "delivered")
 	s.post.couriers = s.post.couriers.filter(func(c: Courier) -> bool: return c.first().decree_id != newer_id)
 	assert_eq(s.post.couriers.size(), old.size(), "the older decree's couriers still ride")
 	# the ride's own events (a weather delay, "slow", is said by no one here)

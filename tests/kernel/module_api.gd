@@ -3,15 +3,15 @@ extends RefCounted
 ## (docs/architecture/KERNEL_INTERNALS.md §1). tools/module_api.gd writes it into DIR, a file a subject, and
 ## test_module_api.gd holds the code to that.
 ##
-## A class is on the list when a script outside the subject names it, or when a name that is on the list gives or takes
-## it. Its fields are there to be read. What holds and saves the state (Layers.STATE_TOO) is no such script.
+## A class, and one inside another, is on the list when a script outside the subject names it, or when a name that is on
+## the list gives or takes it. Its fields are there to be read. What holds and saves the state (Layers.STATE_TOO) is no such script.
 
 const SourceCode := preload("res://tests/source_code.gd")
 const Subjects := preload("res://tests/kernel/test_rule_subjects.gd")
 const Layers := preload("res://tests/kernel/test_kernel_layers.gd")
 
 ## The subjects that have a list.
-const LISTED: Array[String] = ["market"]
+const LISTED: Array[String] = ["market", "post"]
 const DIR := "res://tests/kernel/api"
 const __HEAD := "What the rest of the game may use of scripts/kernel/%s (KERNEL_INTERNALS.md §1). Written by tools/module_api.gd.\n"
 
@@ -34,13 +34,14 @@ static func text_of(subject: String) -> String:
 	var all := classes_of(subject)
 	var shown := __shown(subject, all)
 	var out := __HEAD % subject
+	var words := __words(shown, all)
+	var used := __used(subject)
 	for name: String in shown:
 		out += "\n%s (%s)\n" % [name, __parent_of(name)]
-		var words := __words(shown, all)
 		for member in all[name]:
 			if member.kind != "class":
 				out += "\t%s\n" % member.line
-			elif words.has(member.name):
+			elif words.has(member.name) or used.has(name + "." + member.name):
 				out += "\tclass %s\n" % member.name
 				for of_it in member.inside:
 					out += "\t\t%s\n" % of_it.line
@@ -101,12 +102,7 @@ static func outside(subject: String) -> Array[String]:
 ## has from the one it extends.
 static func unused(subject: String) -> Array[String]:
 	var all := classes_of(subject)
-	var used := {}
-	var off := RegEx.create_from_string("(\\w+|\\))\\.([A-Za-z]\\w*)")
-	for path in outside(subject):
-		for m in off.search_all(SourceCode.of(path)):
-			used[m.get_string(1) + "." + m.get_string(2)] = true
-			used["." + m.get_string(2)] = true
+	var used := __used(subject)
 	var words := __words(__shown(subject, all), all)
 	var out: Array[String] = []
 	for name in all:
@@ -118,6 +114,17 @@ static func unused(subject: String) -> Array[String]:
 			if member.kind != "var" and not used.has((name if at_class else "") + "." + member.name) \
 					and not (member.kind == "class" and words.has(member.name)) and not __inherits(name, member.name):
 				out.append(name + "." + member.name)
+	return out
+
+
+## What the scripts outside `subject` take with a dot: "<name>.<member>", and ".<member>" whatever it is taken from.
+static func __used(subject: String) -> Dictionary:
+	var out := {}
+	var off := RegEx.create_from_string("(\\w+|\\))\\.([A-Za-z]\\w*)")
+	for path in outside(subject):
+		for m in off.search_all(SourceCode.of(path)):
+			out[m.get_string(1) + "." + m.get_string(2)] = true
+			out["." + m.get_string(2)] = true
 	return out
 
 

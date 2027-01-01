@@ -3,7 +3,7 @@ extends Errand
 ## BATTLE_TASK: a regiment's task in a battle has reached it (BattleTaskSystem). No receipt tells of it.
 
 
-func arrive(_local: bool) -> Delivery:
+func _arrive(_local: bool) -> Delivery:
 	var id := (order as CourierOrder.UnitWarrant).unit_task_id
 	var task := BattleTaskSystem.task_by_id(state, id)
 	if task == null:

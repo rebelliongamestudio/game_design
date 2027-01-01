@@ -5,7 +5,7 @@ extends RefCounted
 
 ## The errand of `order`, which courier `c` carries.
 static func of(repo: DataRepository, state: GameState, c: Courier, order: CourierOrder) -> Errand:
-	return __new_one(order.action_code).setup(repo, state, c, order)
+	return __new_one(order.action_code)._setup(repo, state, c, order)
 
 
 ## All that he carries, in the sequence it was given.

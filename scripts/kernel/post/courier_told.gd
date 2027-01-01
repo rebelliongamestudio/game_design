@@ -7,7 +7,7 @@ var ride: CourierRide = null
 
 
 ## The news of `p_ride`.
-static func of(p_ride: CourierRide) -> CourierTold:
+static func _of(p_ride: CourierRide) -> CourierTold:
 	var out := CourierTold.new()
 	out.ride = p_ride.clone() as CourierRide
 	return out

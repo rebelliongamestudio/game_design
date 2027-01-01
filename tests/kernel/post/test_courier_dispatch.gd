@@ -101,7 +101,7 @@ func test_need_along_a_path_by_hand() -> void:
 	# 160 km a day at 1000‰: 300,000 / 160,000 -> 2 days, rounded up.
 	assert_eq(CourierSystem._days_for(repo, CourierKind.ORDINARY, 300000), 2)
 	assert_eq(CourierSystem._days_for(repo, CourierKind.ORDINARY, 0), 1, "never less than a day")
-	assert_eq(CourierSystem._days_for(repo, CourierKind.SECRET, 300000), 3, "750‰: 120 km a day")
+	assert_eq(CourierSystem._days_for(repo, CourierKind._SECRET, 300000), 3, "750‰: 120 km a day")
 
 
 func test_the_estimate_is_the_dispatched_couriers() -> void:

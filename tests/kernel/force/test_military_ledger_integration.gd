@@ -92,7 +92,7 @@ func test_delivered_march_waits_for_a_valid_commander() -> void:
 	var before: Dictionary = state.force.regiments[code].to_dict()
 	var courier := Courier.new(999, "", code)
 	var order := CourierOrder.March.new(Vector2i(12345, 67890))
-	var result := CourierArrivals.deliver_one(repo, state, courier, order)
+	var result := CourierArrivals._deliver_one(repo, state, courier, order)
 	assert_eq(result.type, "lapsed")
 	assert_eq(state.force.regiments[code].to_dict(), before)
 

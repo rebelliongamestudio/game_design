@@ -40,7 +40,7 @@ read `KERNEL_INTERFACE.md`; for the tables and where their data comes from,
   | Layer | Subjects | Who may use what |
   |---|---|---|
   | The top: the day, the orders, the pages | orders: orders and their checks; pages: what a page shows; month: the day, the month, the campaign; and `kernel.gd` | calls the public functions of all below |
-  | The peers | march: the ground, the way, the camps, supply; post: the couriers' ride, and the letters the king has; sight: what the crown sees and knows; battle; siege; regiments: what a regiment does in its day; enemy: what the enemy wants; council: the story and the council's affairs; letters: what gathers the letters for the king | call one another's public functions, for an answer needed on the spot; what needs none is news on the bus (§5.1) |
+  | The peers | march: the ground, the way, the camps, supply, a land laid waste; post: the couriers' ride, and the letters the king has; sight: what the crown sees and knows; battle; siege; regiments: what a regiment does in its day; enemy: what the enemy wants; council: the story, the council's affairs, the decrees of a law; letters: what gathers the letters for the king | call one another's public functions, for an answer needed on the spot; what needs none is news on the bus (§5.1) |
   | The ground | base: the state and what holds and saves it, the tables' reader, dates, messages; land: the map and its manors; people: who there is; realm: money, laws, houses, factions, the realms abroad; market: what each province has for sale, and at what price; force: units, their men, stores and pay | everybody reads its data, but that of a subject with a list (below); its owner alone writes it. land, people, realm, market and force call one another's public functions, and `base` calls none of them. The ground calls no peer: what it must know of one its caller hands in, or it is news |
 
   Only the top's subjects stand in an order, as listed: a rule there names its own and those before it. In the ground
@@ -55,6 +55,11 @@ read `KERNEL_INTERFACE.md`; for the tables and where their data comes from,
   - To rename or take away a listed name, or to change what it takes or gives, say so in the issue first and change its
     callers in the same pull request. A new one is added where no listed one will do.
   - Its data is its own, in the ground too: the others ask its functions.
+  - It does one thing, whole: what only makes use of it stands with whom it concerns (a decree rides with a courier and is the
+    council's), and the steps of its own work are not taken one by one from outside (`CourierArrivals.ride_day`).
+  - Two functions that answer the same question are one; several always called in turn are one, their steps private; one that
+    only passes the call on for a single caller is not there. A short one that many use stays, and two are not made one by
+    a parameter that switches between them.
 - **The kernel stops at the regiment.** It keeps regiment-level state (position in
   whole metres, order, counts) and tells what happens between regiments; it has no model of a
   single figure. Where each figure stands, walks and turns is the 3D map's, derived and

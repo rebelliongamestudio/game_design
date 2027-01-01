@@ -16,7 +16,7 @@ const SPY_REPORT := "spy_report"
 
 var what := ""       ## one of these
 var courier := 0     ## his id
-var regiment := ""   ## whom he rides to (CourierNews.recipient)
+var regiment := ""   ## whom he rides to (CourierNews._recipient)
 @export_group(UNLESS_AT_REST)
 var weather := ""          ## what slows him
 var from_capital := false  ## he sets out from there

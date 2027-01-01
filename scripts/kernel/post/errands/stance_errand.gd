@@ -19,22 +19,22 @@ func said() -> Dictionary:
 		{"stance_label": __label(), "compass": MapCoords.compass_words(stance.facing)})
 
 
-func give_here() -> void:
+func _give_here() -> void:
 	var stance := order as CourierOrder.Stance
 	if stance.on_arrival:
 		var entry: Regiment = state.force.regiments.get(courier.target)
 		stance.march_order_id = entry.order_given() if entry != null else 0
 
 
-func arrive(local: bool) -> Delivery:
+func _arrive(local: bool) -> Delivery:
 	var entry: Regiment = state.force.regiments.get(courier.target)
 	if entry == null or entry.stance_order_id > courier.id:
-		return stale()
+		return _stale()
 	var given := order as CourierOrder.Stance
 	var stance := given.stance if given.stance != "" else ArmySystem.STANCE_DEFAULT
 	if given.on_arrival:
 		if entry.order_given() != (given.march_order_id if given.march_order_id >= 0 else courier.id):
-			return stale()
+			return _stale()
 		if entry.order == ArmySystem.ORDER_MARCH:
 			ArmyRoute.park_hold(Regiment.edit_of(state, courier.target), Regiment.HoldAfter.new(stance, maxi(given.facing, 0), courier.id))
 			return super(local)

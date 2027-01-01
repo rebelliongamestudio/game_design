@@ -18,18 +18,18 @@ func said() -> Dictionary:
 		else Msg.make("letter.order.supply_from", {"town": supply.town, "times": "%.1f" % (float(supply.rate) / 1000.0)})
 
 
-func give_here() -> void:
+func _give_here() -> void:
 	var supply := order as CourierOrder.Supply
 	if not __clears():
 		SupplyLines.order_set(state, courier.target, supply.town, supply.rate, courier.id)
 
 
-func arrive(_local: bool) -> Delivery:
+func _arrive(_local: bool) -> Delivery:
 	var done := SupplyLines.take_clear(state, courier) if __clears() \
 		else SupplyLines.take_set(data, state, courier, (order as CourierOrder.Supply).to_town != "")
 	match done.type:
 		Delivery.STALE:
-			return stale()
+			return _stale()
 		Delivery.DELIVERED:
 			done.said = said()
 	return done

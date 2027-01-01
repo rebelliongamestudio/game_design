@@ -206,7 +206,7 @@ func test_two_battles_far_from_the_king_write_each_its_own_letter_at_once() -> v
 	assert_eq(String(_day(engine, s).status), "complete")
 	assert_eq(s.battle.battles.size(), 2, "two battles")
 	assert_eq(_round_events(engine.day_battles).size(), 2)
-	assert_false(s.post.couriers.any(func(c: Courier) -> bool: return c.kind == CourierKind.KING_REPORT), "nobody rides with a report")
+	assert_false(s.post.couriers.any(func(c: Courier) -> bool: return c.kind == CourierKind._KING_REPORT), "nobody rides with a report")
 	var fought: Array = s.battle.battles.map(func(b: Battle) -> int: return b.id)
 	var letters: Array = _battle_letters(s).map(func(m: Missive) -> int: return m.battle.battle_id)
 	var reports: Array = s.letters.battle_reports.map(func(report: KingReport) -> int: return report.battle_id)

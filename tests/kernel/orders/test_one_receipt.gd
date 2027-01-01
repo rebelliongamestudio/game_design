@@ -34,7 +34,7 @@ func __arrives(code: String) -> CourierRide:
 	var i := s.post.couriers.find_custom(func(c: Courier) -> bool: return c.target == code)
 	var rider := s.post.couriers[i]
 	s.post.couriers.remove_at(i)
-	return CourierArrivals.deliver(repo, s, rider)
+	return CourierArrivals._deliver(repo, s, rider)
 
 
 func __receipts() -> Array[Missive]:

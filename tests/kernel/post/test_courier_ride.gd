@@ -52,7 +52,7 @@ func test_a_days_ride_by_hand() -> void:
 	# The whole road: 100 km of road costs 100,000 and 300 km across country
 	# at 500‰ costs 600,000 — 700,000, five days at 160,000 a day, so he rides
 	# 700,000 / 5 = 140,000 a day and ends on the fifth day's end.
-	assert_eq(CourierSystem.day_pace(repo, s, c, s.absolute_day() + 1), 140000)
+	assert_eq(CourierSystem._day_pace(repo, s, c, s.absolute_day() + 1), 140000)
 	assert_eq(CourierSystem.days_left(repo, s, c), 5)
 	# Day 1: the road's 100,000, then 40,000 at 500‰ carries him 20 km more.
 	# His setting out is said when the day begins (setting_out), not here.

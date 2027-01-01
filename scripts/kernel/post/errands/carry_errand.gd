@@ -11,9 +11,9 @@ func said() -> Dictionary:
 	return Msg.make("letter.order.carry", {"days": (order as CourierOrder.Carry).days})
 
 
-func arrive(local: bool) -> Delivery:
+func _arrive(local: bool) -> Delivery:
 	var entry: Regiment = state.force.regiments.get(courier.target)
 	if entry == null or entry.carry_order_id > courier.id:
-		return stale()
+		return _stale()
 	ArmyStores.set_load(Regiment.edit_of(state, courier.target), (order as CourierOrder.Carry).days, courier.id)
 	return super(local)

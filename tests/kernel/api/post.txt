@@ -1,0 +1,218 @@
+What the rest of the game may use of scripts/kernel/post (KERNEL_INTERNALS.md §1). Written by tools/module_api.gd.
+
+Courier (StateRecord)
+	const TO_KING := "king"
+	const TO_REALM := "realm:"
+	var id := 0
+	var kind := ""
+	var x_m := 0
+	var y_m := 0
+	var path: Array = []
+	var target := ""
+	var orders: Array[CourierOrder] = []
+	var issued := 0
+	var aim_x_m := 0
+	var aim_y_m := 0
+	var days := 0
+	var day_m := 0
+	var slow_spell := -1
+	static func from_dict(row: Dictionary) -> Courier
+	func read(row: Dictionary) -> void
+	static func find(state: GameState, id: int) -> Courier
+	func clone() -> Courier
+	func at() -> Vector2i
+	func aim() -> Vector2i
+	func stand(where: Vector2i) -> void
+	func aim_at(where: Vector2i) -> void
+	func waits(today: int) -> bool
+	func first() -> CourierOrder
+	func march_order() -> CourierOrder
+	func is_spy() -> bool
+	func is_king_report() -> bool
+	func is_letter() -> bool
+	func to_town() -> String
+	func place_bound() -> bool
+	func wastes() -> String
+	func house_bound() -> bool
+	func chases() -> bool
+	func report_place() -> Variant
+
+CourierArrivals (RefCounted)
+	class Sent
+		var order_id := 0
+		var rider: Courier
+		var obeyed: Delivery
+	class Ahead
+		var points: Array = []
+		var share := 1.0
+		var ends := false
+	static func ride_day(repo: DataRepository, state: GameState, paid: Array[Change.OfMetric] = []) -> Array[CourierRide]
+	static func ride_ahead(repo: DataRepository, state: GameState, c: Courier) -> Ahead
+	static func deliver_local(repo: DataRepository, state: GameState, code: String, order: CourierOrder) -> Sent
+
+CourierKind (RefCounted)
+	const ORDINARY := "ordinary"
+	const SPY := "spy"
+	var kind := ""
+	var speed_permille := 1000
+	var fee_gold := 0
+	var offered := false
+	static func of(line: CsvLine) -> CourierKind
+	static func fee_of(repo: DataRepository, kind: String) -> int
+
+CourierNews (RefCounted)
+	static func news(repo: DataRepository, events: Array[CourierRide]) -> Array
+
+CourierOrder (StateRecord)
+	const WASTE := "PROVINCE_WASTE"
+	var action_code := ""
+	class March
+		var dest_x_m := 0
+		var dest_y_m := 0
+		var waypoints_m: Array = []
+		var foe := ""
+		var burn := ""
+		func dest() -> Vector2i
+		func dest_px(repo: DataRepository) -> Vector2
+		func waypoints() -> Array
+		func waypoints_px(repo: DataRepository) -> Array
+	class Stance
+		var stance := ""
+		var facing := -1
+		var on_arrival := false
+		var march_order_id := -1
+	class Supply
+		var town := ""
+		var rate := 0
+		var to_town := ""
+	class Carry
+		var days := 0
+	class BattleWarrant
+		var battle_order_id := ""
+	class UnitWarrant
+		var unit_task_id := ""
+	class SiegePlan
+		var town := ""
+		var alloc: Dictionary = {}
+	class Assault
+		var town := ""
+	class Terms
+		var town := ""
+		var offer := SiegeOffer.new()
+	class AreaWarrant
+		var army_task_id := ""
+		var task_revision := 0
+	class Decree
+		const ACTION := "LAW_SET"
+		var law := ""
+		var value := ""
+		var decree_id := 0
+		var scope_key := ""
+	class Summons
+		const ACTION := "HOUSE_SUMMON"
+		var house := ""
+	class Letter
+		const ACTION := "PRISONER_LETTER"
+		const HOMEWARD: Array[String] = ["response", "offer_failure", "receipt"]
+		var proposal_id := ""
+		var phase := ""
+		var realm := ""
+		func is_homeward() -> bool
+
+CourierRide (StateRecord)
+	const SET_OUT := "set_out"
+	const SLOW := "slow"
+	const DELIVERED := "delivered"
+	const STALE := "stale"
+	const LAPSED := "lapsed"
+	const LOST := "lost"
+	const FUSE := "fuse"
+	const LAID_ASIDE := "laid_aside"
+	const SPY_REPORT := "spy_report"
+	var what := ""
+	var courier := 0
+	var regiment := ""
+	var weather := ""
+	var from_capital := false
+	class Decree
+		var law := ""
+		var decree_id := 0
+		var reach: Reach = null
+	class Reach
+		var reached := 0
+		var total := 0
+		var days := 0
+	class Spy
+		var place: Variant = ""
+		var missive := 0
+
+CourierSystem (RefCounted)
+	static func carries_orders(reg: Unit) -> bool
+	static func needs_none(state: GameState, code: String) -> bool
+	static func dispatch(repo: DataRepository, state: GameState, kind: String, code: String, order: CourierOrder) -> Courier
+	static func dispatch_to(repo: DataRepository, state: GameState, kind: String, code: String, order: CourierOrder, to_px: Vector2) -> Courier
+	static func dispatch_spy(repo: DataRepository, state: GameState, to_px: Vector2) -> Courier
+	static func spy_bound_for(repo: DataRepository, state: GameState, to_px: Vector2) -> Courier
+	static func dispatch_letter(repo: DataRepository, state: GameState, letter: Missive, from_m: Vector2i) -> Courier
+	static func joinable(state: GameState, kind: String, code: String, order: CourierOrder = null) -> Courier
+	static func fee_for(repo: DataRepository, state: GameState, code: String, local_ok := true) -> int
+	static func days_left(repo: DataRepository, state: GameState, c: Courier) -> int
+	static func eta_days(repo: DataRepository, state: GameState, kind: String, code: String) -> int
+	static func eta_days_to(repo: DataRepository, state: GameState, kind: String, to_px: Vector2) -> int
+	static func riders(state: GameState) -> Array[Courier]
+	static func last_number(state: GameState) -> int
+	static func send_out(state: GameState, rider: Courier) -> void
+	static func add_order(state: GameState, id: int, order: CourierOrder) -> void
+	static func setting_out(repo: DataRepository, state: GameState, after: int) -> Array[CourierRide]
+	static func advance(repo: DataRepository, state: GameState, c: Courier, today: int, events: Array[CourierRide]) -> int
+	static func reaim(repo: DataRepository, state: GameState, c: Courier) -> void
+	static func event_of(what: String, c: Courier, weather: String = "") -> CourierRide
+	static func pending_for(state: GameState, code: String) -> Courier
+	static func riding_march(state: GameState, code: String) -> CourierOrder.March
+
+CourierTold (News)
+	var ride: CourierRide = null
+	func read(d: Dictionary) -> void
+
+Errand (RefCounted)
+	var data: DataRepository
+	var state: GameState
+	var courier: Courier
+	var order: CourierOrder
+	var paid: Array[Change.OfMetric] = []
+	func title() -> Dictionary
+	func carried() -> Dictionary
+	func said() -> Dictionary
+
+Errands (RefCounted)
+	static func of(repo: DataRepository, state: GameState, c: Courier, order: CourierOrder) -> Errand
+	static func all_of(repo: DataRepository, state: GameState, c: Courier) -> Array[Errand]
+
+MissiveLog (RefCounted)
+	const RECEIPT_KINDS := ["receipt"]
+	const INQUIRY := "inquiry"
+	const BORDER := "border_crossed"
+	const LEARNING_OPEN := "learning_open"
+	const LEARNED := "learned"
+	const LEARNING_KINDS := [LEARNING_OPEN, LEARNED]
+	const FIRST_WORKS := "first_works"
+	const FIRST_ACCOUNT := "first_account"
+	const HORSE_FAIR := "horse_fair"
+	const NEWS_KINDS := [BORDER, LEARNING_OPEN, LEARNED, FIRST_WORKS, FIRST_ACCOUNT, HORSE_FAIR]
+	static func add(repo: DataRepository, state: GameState, m: Missive) -> int
+	static func letters(state: GameState) -> Array[Missive]
+	static func last_id(state: GameState) -> int
+	static func to_write(state: GameState, id: int) -> Missive
+	static func newest_first(state: GameState, wanted: Callable) -> Array[Missive]
+	static func find(state: GameState, id: int) -> Missive
+	static func newest_with(state: GameState, key: String, answers := Callable()) -> Missive.Found
+	static func first_unread(state: GameState) -> Missive
+	static func unseen(state: GameState) -> int
+	static func mark_seen(state: GameState, id := -1) -> bool
+	static func mark_read(state: GameState, id: int) -> void
+	const SIEGE_LINE := "%s@%s.%d"
+	static func letter_words(key: String, vars: Dictionary) -> Dictionary
+
+PostListener (NewsListener)
+	func subject() -> String
+	func wake(repo: DataRepository, state: GameState, news: News) -> void

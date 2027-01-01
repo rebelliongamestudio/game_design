@@ -3,7 +3,7 @@ extends SubjectData
 ## The couriers on the road and the king's letters. How a courier rides: CourierSystem. How the letters are filed, kept
 ## and found again: MissiveLog; what a letter says is written by whoever has something to tell.
 
-## The couriers on the road, walked in the order of their numbers (CourierSystem.in_order).
+## The couriers on the road, in the order of their numbers, as they were sent.
 var couriers: Array[Courier] = []
 ## The number the newest courier got, or the newest order the king gave himself.
 var next_courier_id := 0

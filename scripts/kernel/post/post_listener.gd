@@ -4,12 +4,10 @@ extends NewsListener
 ## (NewsRegister): the crown's loans, a house in a foreign pay, and a town's new wall. An order that is only tried tells it into the copy,
 ## and the letter is written there alone.
 
-const NAME := "post"
-
 
 ## The subject whose news it hears.
 func subject() -> String:
-	return NAME
+	return "post"
 
 
 ## Hands post one piece of news.

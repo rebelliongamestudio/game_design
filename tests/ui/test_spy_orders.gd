@@ -25,7 +25,7 @@ func _land() -> Vector2:
 	for id: int in ids:
 		if not SpySystem.province_controlled(session.kernel.data, session.kernel.state, session.kernel.state.land.province_of(id)):
 			var p := MapCoords.cell_center(session.kernel.data, session.kernel.data.cells[id])
-			if CourierSystem.spy_eta_days(session.kernel.data, session.kernel.state, p) <= int(session.kernel.data.bal("courier_max_days")):
+			if CourierSystem.eta_days_to(session.kernel.data, session.kernel.state, CourierKind.SPY, p) <= int(session.kernel.data.bal("courier_max_days")):
 				return p
 	assert_true(false, "no reachable foreign point")
 	return Vector2(-1, -1)
