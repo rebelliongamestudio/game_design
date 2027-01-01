@@ -53,8 +53,10 @@ func add_pending(pending_text):
 	pending_texts.append(pending_text)
 
 
+# bkw local patch, to keep when GUT is upgraded: without a window only the number of
+# passes is read, and the texts of a whole run came to hundreds of MB. The editor's panel shows them.
 func add_pass(passing_text):
-	pass_texts.append(passing_text)
+	pass_texts.append('' if DisplayServer.get_name() == 'headless' else passing_text)
 
 
 # must have passed an assert and not have any other status to be passing
