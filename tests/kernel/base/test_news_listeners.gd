@@ -78,7 +78,7 @@ func __every_news() -> Array[News]:
 		elif script == CourierTold:
 			for ride: Script in [CourierRide, CourierRide.Orders, CourierRide.Decree, CourierRide.Summons, CourierRide.Waste, CourierRide.Report,
 					CourierRide.Spy]:
-				out.append(CourierTold.of(__filled(ride.new(), []) as CourierRide))
+				out.append(CourierTold._of(__filled(ride.new(), []) as CourierRide))
 		elif script == BattleOver:
 			out.append(BattleOver._of(__filled(BattleNews.of_kind(BattleNews.END), ["kind"]) as BattleNews.Over))
 		elif script in [LoanComesDue, LoanDefaulted]:

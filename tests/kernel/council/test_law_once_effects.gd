@@ -112,8 +112,10 @@ func _lines() -> Array:
 
 
 func _deliver_all(sent: Array) -> void:
+	var paid: Array[Change.OfMetric] = []
 	for c: Courier in sent:
-		CourierArrivals.deliver(repo, s, c)
+		CourierArrivals._deliver(repo, s, c, paid)
+	s.orders.file_lines(LawEffects.OUTCOME, Msg.make("law.effects_paid"), paid)   # as TickEngine does
 
 
 ## Whether every treasury and grain line is a whole number (invariant 11).
@@ -166,7 +168,7 @@ func test_justice_effect_is_the_old_total_times_the_provinces_people_share() -> 
 	var sent := _decree("justice_severity", "4")
 	var unrest := _m("unrest")
 	var content := _m("peasant_contentment")
-	CourierArrivals.deliver(repo, s, _courier_for(sent, code))
+	_deliver_all([_courier_for(sent, code)])
 	# Severity one point up: unrest and contentment each move by their
 	# per-point keys over the full realm.
 	var want_unrest := _share("unrest", repo.bal("justice_unrest_per_point"), code)
@@ -210,7 +212,7 @@ func test_church_endow_and_tithe_pay_their_old_numbers_in_shares() -> void:
 	var sent := _decree("church_policy", "endow")
 	var gold := _m("treasury")
 	var church := _m("church_opinion")
-	CourierArrivals.deliver(repo, s, _courier_for(sent, code))
+	CourierArrivals._deliver(repo, s, _courier_for(sent, code))
 	assert_eq(_m("treasury") - gold, _share("treasury", -repo.bal("church_endow_cost"), code), "endow: the chest")
 	assert_almost_eq(_m("church_opinion") - church, _share("church_opinion", repo.bal("church_endow_gain"), code),
 		EPS, "endow: the church")
@@ -239,30 +241,30 @@ func test_release_pays_once_and_a_second_release_needs_a_change_between() -> voi
 	var c1 := _courier_for(sent, code)
 	var grain := _m("grain")
 	var content := _m("peasant_contentment")
-	CourierArrivals.deliver(repo, s, c1)
+	CourierArrivals._deliver(repo, s, c1)
 	assert_eq(_m("grain") - grain, want_grain, "stores opened, its people's part, whole")
 	assert_almost_eq(_m("peasant_contentment") - content, want_content, EPS)
 	# the same courier again pays nothing
 	grain = _m("grain")
-	CourierArrivals.deliver(repo, s, c1)
+	CourierArrivals._deliver(repo, s, c1)
 	assert_eq(_m("grain"), grain, "a courier arriving twice pays once")
 	# market, lost on the road to this province; release again reaches it:
 	# its value there never changed, so nothing is paid
 	_decree("grain_ration", "market")
 	var again := _decree("grain_ration", "release")
-	CourierArrivals.deliver(repo, s, _courier_for(again, code))
+	CourierArrivals._deliver(repo, s, _courier_for(again, code))
 	assert_eq(_m("grain"), grain, "release → release is no change")
 	# market reaches it, then release again: paid again
 	var back := _decree("grain_ration", "market")
-	CourierArrivals.deliver(repo, s, _courier_for(back, code))
+	CourierArrivals._deliver(repo, s, _courier_for(back, code))
 	assert_eq(_m("grain"), grain, "market has no one-shot")
 	content = _m("peasant_contentment")
-	CourierArrivals.deliver(repo, s, _courier_for(_decree("grain_ration", "release"), code))
+	CourierArrivals._deliver(repo, s, _courier_for(_decree("grain_ration", "release"), code))
 	assert_eq(_m("grain") - grain, want_grain, "a change between, paid again")
 	assert_almost_eq(_m("peasant_contentment") - content, want_content, EPS)
 	# ration bites
 	content = _m("peasant_contentment")
-	CourierArrivals.deliver(repo, s, _courier_for(_decree("grain_ration", "ration"), code))
+	CourierArrivals._deliver(repo, s, _courier_for(_decree("grain_ration", "ration"), code))
 	assert_almost_eq(_m("peasant_contentment") - content,
 		_share("peasant_contentment", repo.bal("grain_ration_contentment"), code), EPS, "rationing bites")
 	assert_true(_whole_pools_whole(), "every grain line is whole")
@@ -273,12 +275,12 @@ func test_a_stale_courier_pays_nothing() -> void:
 	var first := _courier_for(_decree("justice_severity", "4"), code)
 	var second := _courier_for(_decree("justice_severity", "5"), code)
 	var unrest := _m("unrest")
-	CourierArrivals.deliver(repo, s, second)
+	CourierArrivals._deliver(repo, s, second)
 	assert_almost_eq(_m("unrest") - unrest, _share("unrest", 2.0 * repo.bal("justice_unrest_per_point"), code), EPS,
 		"3 → 5 here: two points")
 	unrest = _m("unrest")
 	var lines := _lines().size()
-	assert_eq(CourierArrivals.deliver(repo, s, first).what, "stale")
+	assert_eq(CourierArrivals._deliver(repo, s, first).what, "stale")
 	assert_eq(_m("unrest"), unrest, "the older decree pays nothing")
 	assert_eq(_lines().size(), lines, "and writes no line")
 	# a lost province pays nothing
@@ -294,7 +296,7 @@ func test_a_stale_courier_pays_nothing() -> void:
 	assert_true(MapOwnership.set_owner(repo, s, lost, foe, "test: the province falls"))
 	unrest = _m("unrest")
 	var content := _m("peasant_contentment")
-	assert_eq(CourierArrivals.deliver(repo, s, to_lost).what, "lost")
+	assert_eq(CourierArrivals._deliver(repo, s, to_lost).what, "lost")
 	assert_eq(_m("unrest"), unrest, "a lost province pays nothing")
 	assert_eq(_m("peasant_contentment"), content)
 
@@ -306,7 +308,7 @@ func test_a_resend_pays_nothing_for_a_province_that_already_has_the_value() -> v
 	# every courier but this province's arrives; its courier is lost
 	for c: Courier in sent:
 		if c != mine:
-			CourierArrivals.deliver(repo, s, c)
+			CourierArrivals._deliver(repo, s, c)
 	s.post.couriers = s.post.couriers.filter(func(c: Courier) -> bool:
 		return c.first().action_code != CourierOrder.Decree.ACTION)
 	assert_true(LawDecrees.is_resend(repo, s, "church_policy", "endow"))
@@ -315,16 +317,16 @@ func test_a_resend_pays_nothing_for_a_province_that_already_has_the_value() -> v
 	var resent := LawDecrees._decree(repo, s, "church_policy", "endow")
 	assert_eq(resent.size(), 1, "a re-send rides only for the missing province")
 	assert_eq(resent[0].first().decree_id, mine.first().decree_id, "the same decree")
-	CourierArrivals.deliver(repo, s, resent[0])
+	CourierArrivals._deliver(repo, s, resent[0])
 	assert_eq(_m("treasury") - gold, _share("treasury", -repo.bal("church_endow_cost"), code),
 		"the missing province pays its part once")
 	assert_almost_eq(_m("church_opinion") - church, _share("church_opinion", repo.bal("church_endow_gain"), code), EPS)
 	# the re-sent courier, or the first, arriving where the value already is
 	gold = _m("treasury")
-	CourierArrivals.deliver(repo, s, resent[0])
-	CourierArrivals.deliver(repo, s, mine)
+	CourierArrivals._deliver(repo, s, resent[0])
+	CourierArrivals._deliver(repo, s, mine)
 	for c: Courier in sent:
-		CourierArrivals.deliver(repo, s, c)
+		CourierArrivals._deliver(repo, s, c)
 	assert_eq(_m("treasury"), gold, "a province that already has the value pays nothing")
 
 

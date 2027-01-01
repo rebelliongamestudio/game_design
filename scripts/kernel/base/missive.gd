@@ -181,7 +181,7 @@ class Found:
 
 var id := 0
 var kind := ""
-var column := ""  ## how far it is to be believed: one of MissiveLog.COLUMNS
+var column := ""  ## how far it is to be believed: one of MissiveLog._COLUMNS
 var day := 0
 var title: Variant = ""
 var facts: Array[Fact] = []

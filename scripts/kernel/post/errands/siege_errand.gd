@@ -3,7 +3,7 @@ extends Errand
 ## An order for the king's siege, given to the commander there (SiegeOrders).
 
 
-func arrive(local: bool) -> Delivery:
+func _arrive(local: bool) -> Delivery:
 	var why := _take()
 	return super(local) if Msg.is_ok(why) else Delivery.new(Delivery.LAPSED, why)
 

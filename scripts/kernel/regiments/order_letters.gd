@@ -59,7 +59,7 @@ static func asked_of(repo: DataRepository, state: GameState, c: Courier) -> Arra
 ## The lines of receipt `m` for the regiments that its order still rides to.
 static func riding(repo: DataRepository, state: GameState, m: Missive) -> Array[Missive.Fact]:
 	var out: Array[Missive.Fact] = []
-	for c in CourierSystem.in_order(state):
+	for c in CourierSystem.riders(state):
 		if c.chases() and c.to_town() == "" and __answers(m, c.issued, asked_of(repo, state, c)):
 			out.append(Missive.Said.new("riding_" + c.target, Msg.make("words.regiment", {"regiment": c.target}),
 				Msg.make("letter.receipt.riding", {"n": CourierSystem.days_left(repo, state, c)})))

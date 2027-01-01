@@ -12,7 +12,7 @@ func carried() -> Dictionary:
 	return Msg.make("courier.order.siege_letter", {"town": (order as CourierOrder.Report).letter.subject.code})
 
 
-func close() -> CourierRide:
+func _close() -> CourierRide:
 	var written := (order as CourierOrder.Report).letter.clone()
 	written.day = state.absolute_day()
 	MissiveLog.add(data, state, written)

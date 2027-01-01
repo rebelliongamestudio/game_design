@@ -375,7 +375,7 @@ func __besiege(state: GameState, random: RandomOrders) -> void:
 	for i in units.size():
 		InvasionPlay.place(__repo, state, units[i], at + Vector2i(12000, 0) * (1 if i == 0 else -1), ArmySystem.ORDER_STANDBY)
 		var rider := Courier.new(state.force.regiments[units[i]].order_id, "", units[i])
-		CourierArrivals.deliver_one(__repo, state, rider, CourierOrder.AreaWarrant.new(given.id, given.revision))
+		CourierArrivals._deliver_one(__repo, state, rider, CourierOrder.AreaWarrant.new(given.id, given.revision))
 
 
 ## The crown takes some of a foe's men and a foe some of the crown's.

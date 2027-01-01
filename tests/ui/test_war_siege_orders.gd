@@ -85,7 +85,7 @@ func _comes() -> void:
 	session.fixture(func(s: GameState) -> void:
 		assert_false(s.post.couriers.is_empty(), "a courier has it")
 		while not s.post.couriers.is_empty():
-			CourierArrivals.deliver(session.kernel.data, s, s.post.couriers.pop_front()))
+			CourierArrivals._deliver(session.kernel.data, s, s.post.couriers.pop_front()))
 	await wait_process_frames(3)
 
 

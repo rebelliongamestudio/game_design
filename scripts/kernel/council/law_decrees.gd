@@ -365,12 +365,12 @@ static func impose(repo: DataRepository, state: GameState, law: String, raw: Str
 	return Imposed.new(text, was)
 
 
-## A law courier arrives (CourierArrivals.deliver): his place's entry takes
+## A law courier arrives (CourierArrivals._deliver): his place's entry takes
 ## the decree when it is newer than the entry's, or the same decree with a
 ## different value; else he is set aside ("stale"). A province the realm no
 ## longer holds, or a town with no camp now, is "lost", and one held by a house
 ## that obstructs (FactionSystem.lays_aside) is "laid_aside": nothing is written.
-## A unit's courier was already lost (CourierArrivals.ride_one) if the unit is gone.
+## A unit's courier was already lost (CourierArrivals._ride_one) if the unit is gone.
 ## `paid` takes what the realm pays for the change, applied already, for the caller to tell.
 static func deliver(repo: DataRepository, state: GameState, c: Courier, paid: Array[Change.OfMetric]) -> CourierRide:
 	var order := c.first() as CourierOrder.Decree   # a decree's courier carries it alone
@@ -438,7 +438,7 @@ static func delivery(repo: DataRepository, state: GameState, law: String) -> Rea
 ## The couriers of the standing decree of `law` still on the road.
 static func __riders(state: GameState, law: String) -> Array[Courier]:
 	var id := LawDecree.id_of(state, law)
-	return state.post.couriers.filter(func(c: Courier) -> bool:
+	return CourierSystem.riders(state).filter(func(c: Courier) -> bool:
 		var order := c.first() as CourierOrder.Decree
 		return order != null and order.law == law and order.decree_id == id)
 

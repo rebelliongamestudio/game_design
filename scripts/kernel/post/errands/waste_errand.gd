@@ -11,5 +11,5 @@ func carried() -> Dictionary:
 	return Msg.make("courier.order.waste")
 
 
-func close() -> CourierRide:
+func _close() -> CourierRide:
 	return ScorchedLand.arrive(data, state, courier)

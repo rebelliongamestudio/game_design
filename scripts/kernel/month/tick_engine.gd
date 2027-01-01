@@ -276,7 +276,10 @@ func _resolve_phase(state: GameState, phase: String, in_parts := false) -> Progr
 						columns[code] = column
 			DayResolution.edit_of(state).march_entries = columns
 		"COURIERS":
-			CourierArrivals.ride_day(data, state)
+			var paid: Array[Change.OfMetric] = []
+			CourierArrivals.ride_day(data, state, paid)
+			if not paid.is_empty():
+				state.orders.file_lines(LawEffects.OUTCOME, Msg.make("law.effects_paid"), paid)
 		"AI_AND_SCOUT":
 			return __run_pieces([
 				func() -> void:

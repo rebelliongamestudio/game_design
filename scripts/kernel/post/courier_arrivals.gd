@@ -24,33 +24,35 @@ class Ahead:
 ## One DAY on the road for every courier, in id order (TickEngine, after
 ## the day's marches are set up: an order delivered today is marched
 ## on from tomorrow). Returns what the day brought, and tells it (CourierTold); his setting
-## out is said when the day he rides begins (setting_out), not here.
-static func ride_day(repo: DataRepository, state: GameState) -> Array[CourierRide]:
+## out is said when the day he rides begins (setting_out), not here. `paid` gets what the realm paid for it, for the
+## caller to file.
+static func ride_day(repo: DataRepository, state: GameState, paid: Array[Change.OfMetric] = []) -> Array[CourierRide]:
 	var events: Array[CourierRide] = []
 	var today := state.absolute_day()
-	CourierSystem.take_to_write(state)
+	state.post.take_couriers_to_write()
 	var keep: Array[Courier] = []
-	for c in CourierSystem.in_order(state):
-		if ride_one(repo, state, c, today, events):
+	for c in CourierSystem.riders(state):
+		if _ride_one(repo, state, c, today, events, paid):
 			keep.append(c)
-	CourierSystem.keep_riding(state, keep)
+	state.post.keep_couriers(keep)
 	# a decree whose last courier is home files its reach letter
 	LawDecrees.close_rides(repo, state, events)
 	for ride in events:
-		NewsBus.post(repo, state, CourierTold.of(ride))
+		NewsBus.post(repo, state, CourierTold._of(ride))
 	return events
 
 
 ## One day of courier `c`, who is the caller's to write; false when he is done (delivered, lost, or
 ## out of time).
-static func ride_one(repo: DataRepository, state: GameState, c: Courier, today: int, events: Array[CourierRide]) -> bool:
+static func _ride_one(repo: DataRepository, state: GameState, c: Courier, today: int, events: Array[CourierRide],
+		paid: Array[Change.OfMetric]) -> bool:
 	if c.is_letter():
 		return PrisonerCommunications.ride(repo, state, c, today, events)
 	if not state.force.regiments.has(c.target) and c.orders.any(func(o: CourierOrder) -> bool: return o is CourierOrder.Warrant):
 		__lapse(repo, state, c, Msg.make("army.warrant.target_not_ours"))
 		events.append(CourierSystem.event_of(CourierRide.LOST, c))
 		return false
-	if CourierSystem.lost_his_unit(repo, state, c):
+	if CourierSystem._lost_his_unit(repo, state, c):
 		__lapse(repo, state, c, Msg.make("army.warrant.target_lost"))
 		OrderLetters.undelivered(state, c.target, c.issued, OrderLetters.asked_of(repo, state, c), Msg.make("letter.receipt.gone"))
 		events.append(CourierSystem.event_of(CourierRide.LOST, c))
@@ -59,14 +61,14 @@ static func ride_one(repo: DataRepository, state: GameState, c: Courier, today: 
 	if c.days > int(repo.bal("courier_max_days")):
 		__lapse(repo, state, c, Msg.make("army.warrant.deadline_passed"))
 		OrderLetters.undelivered(state, c.target, c.issued, OrderLetters.asked_of(repo, state, c), Msg.make("letter.receipt.never_found"))
-		events.append(CourierSystem.spy_placed(repo, state, c, CourierSystem.event_of(CourierRide.FUSE, c)))
+		events.append(CourierSystem._spy_placed(repo, state, c, CourierSystem.event_of(CourierRide.FUSE, c)))
 		return false
-	CourierSystem.aim_anew(repo, state, c)
+	CourierSystem._aim_anew(repo, state, c)
 	@warning_ignore("return_value_discarded")  # the budget left matters only to the preview
 	CourierSystem.advance(repo, state, c, today, events)
 	if not c.path.is_empty():
 		return true
-	events.append(deliver(repo, state, c))
+	events.append(_deliver(repo, state, c, paid))
 	return false
 
 
@@ -76,18 +78,18 @@ static func ride_one(repo: DataRepository, state: GameState, c: Courier, today: 
 ## ends his errand the map fades him out then. Nothing of `state` or `c` is written.
 static func ride_ahead(repo: DataRepository, state: GameState, c: Courier) -> Ahead:
 	var ahead := Ahead.new()
-	if CourierSystem.lost_his_unit(repo, state, c):
+	if CourierSystem._lost_his_unit(repo, state, c):
 		return ahead
 	var copy := c.clone()
 	if not c.is_letter():
-		CourierSystem.aim_anew(repo, state, copy)
+		CourierSystem._aim_anew(repo, state, copy)
 	elif not Msg.is_blank(PrisonerCommunications.prepare(repo, state, copy)):
 		return ahead
 	var before := copy.path.duplicate()
 	var day := state.absolute_day()
-	var pace := CourierSystem.day_pace(repo, state, copy, day)
+	var pace := CourierSystem._day_pace(repo, state, copy, day)
 	var left := CourierSystem.advance(repo, state, copy, day, [])
-	ahead.points = CourierSystem.passed_points(before, copy.path.size(), copy.at())
+	ahead.points = CourierSystem._passed_points(before, copy.path.size(), copy.at())
 	ahead.share = 1.0 - float(left) / float(pace) if pace > 0 else 1.0
 	ahead.ends = copy.path.is_empty()
 	return ahead
@@ -102,12 +104,11 @@ static func ride_ahead(repo: DataRepository, state: GameState, c: Courier) -> Ah
 ## was; what came of a supply point goes to the Marshal's letter by the bus (SupplyLines.take_set,
 ## MarshalNews). When none could be obeyed any more it adds `why`, the
 ## last one's reason ("" where nothing says it).
-static func deliver(repo: DataRepository, state: GameState, c: Courier) -> CourierRide:
+static func _deliver(repo: DataRepository, state: GameState, c: Courier, paid: Array[Change.OfMetric] = []) -> CourierRide:
 	if c.first() != null:
 		var errand := Errands.of(repo, state, c, c.first())
-		var closed := errand.close()
-		if not errand.paid.is_empty():
-			state.orders.file_lines(LawEffects.OUTCOME, Msg.make("law.effects_paid"), errand.paid)
+		var closed := errand._close()
+		paid.append_array(errand.paid)
 		if closed != null:
 			return closed
 	var said: Array = []
@@ -115,7 +116,7 @@ static func deliver(repo: DataRepository, state: GameState, c: Courier) -> Couri
 	var type := Delivery.STALE
 	var delivered := false
 	for order in c.orders:
-		var done := deliver_one(repo, state, c, order)
+		var done := _deliver_one(repo, state, c, order)
 		type = done.type
 		delivered = delivered or type == Delivery.DELIVERED
 		said.append(done.said)
@@ -131,13 +132,13 @@ static func deliver(repo: DataRepository, state: GameState, c: Courier) -> Couri
 
 ## An order the king gives himself, obeyed at once.
 static func deliver_local(repo: DataRepository, state: GameState, code: String, order: CourierOrder) -> Sent:
-	var by_hand := Courier.new(CourierSystem.number_an_order(state), "", code)
-	Errands.of(repo, state, by_hand, order).give_here()
+	var by_hand := Courier.new(state.post.number_an_order(), "", code)
+	Errands.of(repo, state, by_hand, order)._give_here()
 	var sent := Sent.new()
 	sent.order_id = by_hand.id
 	by_hand.orders = [order]
 	var asked := OrderLetters.asked_of(repo, state, by_hand)
-	sent.obeyed = deliver_one(repo, state, by_hand, order, true)
+	sent.obeyed = _deliver_one(repo, state, by_hand, order, true)
 	OrderLetters.file(repo, state, code, state.absolute_day(), asked, [sent.obeyed.said], sent.obeyed.type == Delivery.DELIVERED)
 	return sent
 
@@ -145,8 +146,8 @@ static func deliver_local(repo: DataRepository, state: GameState, code: String, 
 ## Delivers one of a courier's orders to the unit he rides to; `local`: no courier brings it
 ## (CourierSystem.needs_none). An order it carries out breaks the rest that would bring it into camp
 ## (CampSystem.stir).
-static func deliver_one(repo: DataRepository, state: GameState, c: Courier, order: CourierOrder, local := false) -> Delivery:
-	var done := Errands.of(repo, state, c, order).arrive(local)
+static func _deliver_one(repo: DataRepository, state: GameState, c: Courier, order: CourierOrder, local := false) -> Delivery:
+	var done := Errands.of(repo, state, c, order)._arrive(local)
 	if done.type == Delivery.DELIVERED and c.to_town() == "":
 		CampSystem.stir(state, c.target, not local)
 	return done
@@ -155,4 +156,4 @@ static func deliver_one(repo: DataRepository, state: GameState, c: Courier, orde
 ## What courier `c` carries never arrives, for `reason`.
 static func __lapse(repo: DataRepository, state: GameState, c: Courier, reason: Dictionary) -> void:
 	for errand in Errands.all_of(repo, state, c):
-		errand.lapse(reason)
+		errand._lapse(reason)

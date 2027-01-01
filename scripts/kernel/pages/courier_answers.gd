@@ -16,7 +16,7 @@ func days_to(to_px: Vector2) -> int:
 
 ## The same for a spy.
 func spy_days_to(to_px: Vector2) -> int:
-	return CourierSystem.spy_eta_days(_repo, _state(), to_px)
+	return CourierSystem.eta_days_to(_repo, _state(), CourierKind.SPY, to_px)
 
 
 ## The courier's gold for an order to the unit: 0 when it rides with one who has not set out yet.

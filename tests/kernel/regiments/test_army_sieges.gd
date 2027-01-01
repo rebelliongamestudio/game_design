@@ -188,12 +188,12 @@ func test_an_older_order_that_comes_late_is_set_aside() -> void:
 	var task := siege.besiege([near])
 	var late := Courier.new(siege.state.force.regiments[near].order_id - 1, "", near)
 	var away := Play.town_m(repo, town) + Vector2i(90000, 0)
-	assert_eq(CourierArrivals.deliver_one(repo, siege.state, late, CourierOrder.March.new(away)).type, Delivery.STALE)
+	assert_eq(CourierArrivals._deliver_one(repo, siege.state, late, CourierOrder.March.new(away)).type, Delivery.STALE)
 	assert_eq(ArmyTasks._besieging(siege.state, near), town)
 	Regiment.edit_of(siege.state, near).order_id += 10
 	ArmyTasks.issue(repo, siege.state, siege.order(town, [near]).params.merged({"id": task.id}))
 	late = Courier.new(siege.state.force.regiments[near].order_id - 1, "", near)
-	assert_eq(CourierArrivals.deliver_one(repo, siege.state, late, CourierOrder.AreaWarrant.new(task.id, 2)).type, Delivery.STALE)
+	assert_eq(CourierArrivals._deliver_one(repo, siege.state, late, CourierOrder.AreaWarrant.new(task.id, 2)).type, Delivery.STALE)
 	assert_eq(ArmyTasks._besieging(siege.state, near), "", "the march it obeys was given after the siege")
 
 

@@ -100,7 +100,7 @@ func test_the_first_month_after_a_change_mixes_rates() -> void:
 	for courier: Courier in s.post.couriers.duplicate():
 		var key := (courier.first() as CourierOrder.Decree).scope_key
 		if key.trim_prefix(LawsHeld.PROVINCE_PREFIX) in reached:
-			CourierArrivals.deliver(data, s, courier)
+			CourierArrivals._deliver(data, s, courier)
 	s.post.couriers = s.post.couriers.filter(func(cc: Courier) -> bool:
 		return cc.first().action_code != CourierOrder.Decree.ACTION)
 	assert_eq(LawSystem.figure(data, s, "tax_rate"), float(new_rate), "the realm's figure is the decree's at once")
