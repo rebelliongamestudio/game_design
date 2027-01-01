@@ -39,8 +39,8 @@ BELT = {"lamellar": {"at": (-180, -120, -90, -60, -30, -10, 10, 30, 60, 90, 120,
                     "top": (1.102, 1.106, 1.104, 1.098, 1.095, 1.094, 1.097, 1.103, 1.106, 1.102),
                     "low": (1.073, 1.075, 1.070, 1.059, 1.052, 1.052, 1.060, 1.070, 1.074, 1.073)}}
 WAIST = {"lamellar": (0,), "leather": (1,)}             # the part the belt is carved on
-SKIRT = {"lamellar": dict(part=7, slit=0.885, spread=(0.055, -0.045), levels=(0.945, 0.885, 0.83, 0.775, 0.73), foot=(0.75, 0.675)),
-         "leather": dict(part=0, slit=0.905, spread=(0.02, -0.05), levels=(0.99, 0.94, 0.88, 0.82, 0.765), foot=(0.77, 0.70))}
+SKIRT = {"lamellar": dict(part=7, slit=0.885, spread=(0.055, -0.045), levels=(0.975, 0.945, 0.915, 0.885, 0.857, 0.83, 0.802, 0.775, 0.752, 0.73), foot=(0.75, 0.675)),
+         "leather": dict(part=0, slit=0.905, spread=(0.02, -0.05), levels=(0.99, 0.965, 0.935, 0.905, 0.877, 0.848, 0.82, 0.792, 0.765), foot=(0.77, 0.70))}
 
 
 def edge(man, which, angles):
@@ -542,7 +542,7 @@ def neck(man, parts):
     for z, at in ((1.43, 1.50), (1.49, 1.51), (1.53, 1.535), (1.565, 1.565)):
         c = Vector((0, 0.0, at))
         r = ms._fill(ms._ring(man.tree(parts), c, np.array([1.0, 0, 0]), np.array([0, -1.0, 0]), a, 0.2))
-        r = np.minimum((np.roll(r, 1) + 2 * r + np.roll(r, -1)) / 4, 0.075) - 0.006
+        r = np.minimum((np.roll(r, 1) + 2 * r + np.roll(r, -1)) / 4, 0.075) - 0.013
         rows.append(np.stack([np.sin(a) * r, -np.cos(a) * r, np.full(16, z)], 1))
     return lay("neck", rows, "skin")
 
@@ -783,8 +783,8 @@ def leather(dk, man):
 
     tables = {
         "head": ((7, 21), None, 1700, "head", 53, 0, None, 100, ()),
-        "chinstrap": ((16,), None, 320, "leather", 45, 1, 0.002, 200, ()),
-        "helmet": ((6,), None, 1000, "plate", 34, 0, None, 100, ()),
+        "chinstrap": ((16,), None, 520, "leather", 45, 2, 0.002, 200, ()),
+        "helmet": ((6,), lambda m: np.abs(m - (-0.092, 0.0025, 1.674)).max(1) > 0.006, 1060, "plate", 34, 0, None, 100, ()),
         "hand_l": ((5,), None, 680, "skin", 52, 0, None, 400, (((0.690, 0, 0), (-1, 0, 0)),)),
         "knee_l": ((15,), None, 320, "leather", 42, 2, 0.002, 200, (((0, 0.030, 0), (0, 1, 0)),)),
         "boot_l": ((2,), None, 1700, "leather", 45, 1, 0.002, 200, ()),

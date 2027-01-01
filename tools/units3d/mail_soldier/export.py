@@ -1,7 +1,7 @@
 """The mail soldier, step 8: the game's .glb.
 
-  python3 tools/units3d/mail_soldier/export.py RIG_IN.npz RIG_OUT.npz INFANTRY.glb TEXTURES OUT_FOLDER
-It is the infantry's own file with another body in it: skeleton, rest pose, bind matrices and the clips are taken over
+  python3 tools/units3d/mail_soldier/export.py RIG_IN.npz RIG_OUT.npz INFANTRY.glb TEXTURES OUT_FOLDER [UNIT MASK...]
+UNIT and the masks he has (mail, tunic) name another man made the same way. It is the infantry's own file with another body in it: skeleton, rest pose, bind matrices and the clips are taken over
 byte for byte, and checked to be so. The body has no sword and no shield. Beside it go the maps at the game's size.
 """
 import json
@@ -17,7 +17,8 @@ from rig import four
 
 UNIT = "mail_soldier"
 SIZE = 2048
-MAPS = {"_n": "mail_soldier_n.png", "": "mail_soldier_base.png", "_mr": "mail_soldier_mr.png"}      # the infantry's order
+MAPS = {"_n": "_n.png", "": "_base.png", "_mr": "_mr.png"}      # in the infantry's order
+MASKS = ("mail", "tunic")
 
 
 def corners(d, r, joints):
@@ -50,7 +51,7 @@ def jpeg(path):
     return img, cv2.imencode(".jpg", img, [cv2.IMWRITE_JPEG_QUALITY, 92])[1].tobytes()
 
 
-def write(g, attributes, triangles, images, path):
+def write(g, attributes, triangles, images, path, unit):
     j = json.loads(json.dumps(g.j))
     new = {}                                                    # buffer view -> its new bytes
     prim = j["meshes"][0]["primitives"][0]
@@ -61,12 +62,12 @@ def write(g, attributes, triangles, images, path):
             a["min"], a["max"] = x.min(0).tolist(), x.max(0).tolist()
         new[a["bufferView"]] = x.tobytes()
     for image, (suffix, data) in zip(j["images"], images.items()):
-        image["name"] = UNIT + "_atlas" + suffix
+        image["name"] = unit + "_atlas" + suffix
         new[image["bufferView"]] = data
-    j["meshes"][0]["name"] = UNIT
-    j["materials"][0]["name"] = UNIT + "_atlas_mat"
+    j["meshes"][0]["name"] = unit
+    j["materials"][0]["name"] = unit + "_atlas_mat"
     node = next(x for x in j["nodes"] if "mesh" in x)
-    node["name"] = UNIT
+    node["name"] = unit
     blob = bytearray()
     for i, view in enumerate(j["bufferViews"]):
         at = view.get("byteOffset", 0)
@@ -101,7 +102,7 @@ def same_motion(ours, theirs):
     return len(a.j["animations"]), tracks
 
 
-def main(src, rigged, infantry, textures, out):
+def main(src, rigged, infantry, textures, out, unit=UNIT, masks=MASKS):
     out, textures = Path(out), Path(textures)
     out.mkdir(parents=True, exist_ok=True)
     d, r, g = np.load(src), np.load(rigged), Glb(infantry)
@@ -109,15 +110,15 @@ def main(src, rigged, infantry, textures, out):
     attributes, triangles = corners(d, r, joints)
     images = {}
     for suffix, name in MAPS.items():
-        img, images[suffix] = jpeg(textures / name)
-    write(g, attributes, triangles, images, out / (UNIT + ".glb"))
-    for mask in ("mail", "tunic"):
-        name = "%s_%s_mask.png" % (UNIT, mask)
+        img, images[suffix] = jpeg(textures / (unit + name))
+    write(g, attributes, triangles, images, out / (unit + ".glb"), unit)
+    for mask in masks:
+        name = "%s_%s_mask.png" % (unit, mask)
         (out / name).write_bytes((textures / name).read_bytes())
-    clips, tracks = same_motion(out / (UNIT + ".glb"), infantry)
+    clips, tracks = same_motion(out / (unit + ".glb"), infantry)
     print("%d triangles, %d corners; %d clips and their %d tracks are the infantry's, bit for bit"
           % (len(triangles) // 3, len(attributes["POSITION"]), clips, tracks))
 
 
 if __name__ == "__main__":
-    main(*sys.argv[1:6])
+    main(*sys.argv[1:6], *([sys.argv[6], sys.argv[7:]] if len(sys.argv) > 6 else []))

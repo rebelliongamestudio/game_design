@@ -24,7 +24,7 @@ GREY = np.array([0.299, 0.587, 0.114])
 LAMES = np.array([0.250, 0.256, 0.262])
 CORD = np.array([0.60, 0.53, 0.41])
 THREAD = np.array([0.47, 0.38, 0.26])
-CLOTH = {"lamellar": np.array([0.450, 0.155, 0.190]), "leather": np.array([0.480, 0.215, 0.235])}         # the tunic at the neck
+CLOTH = {"lamellar": np.array([0.395, 0.172, 0.184]), "leather": np.array([0.440, 0.248, 0.246])}         # the three views' cloth
 TONE = {"lamellar": {"hose": (0.200, 0.128, 0.082), "leather": (0.315, 0.185, 0.115)},
         "leather": {"hose": (0.345, 0.300, 0.225), "leather": (0.300, 0.175, 0.110)}}
 #        metal, roughness
@@ -32,6 +32,7 @@ STUFF = {"steel": (0.45, 0.40), "iron": (0.45, 0.42), "lames": (0.45, 0.42), "co
          "leather": (0.0, 0.60), "skin": (0.0, 0.58), "hair": (0.0, 0.78), "linen": (0.0, 0.85)}
 RELIEF = {"helmet": 0.35, "greave": 0.0, "hose": 0.5, "buckle": 0.0, "strap": 0.0, "armstrap": 0.0, "kneestrap": 0.0, "belt": 0.6, "splint": 0.25, "neck": 0.5}
 LIFT, STEEP = 1.27, np.radians(420)             # as in `body.py`
+JAW = ((-0.13, -0.08, -0.03, 0.05), (1.485, 1.495, 1.555, 1.570))       # the line from chin to nape, as in `rig.py`; the leather man's lies 25 mm higher
 NECK = {"lamellar": ((0, 20, 35, 45, 60, 75, 90, 105, 120, 140, 180), (1.398, 1.399, 1.405, 1.412, 1.428, 1.444, 1.444, 1.438, 1.431, 1.426, 1.424)),
         "leather": ((0, 20, 35, 50, 60, 75, 90, 105, 120, 135, 150, 180), (1.394, 1.395, 1.401, 1.411, 1.419, 1.429, 1.434, 1.434, 1.428, 1.417, 1.410, 1.409))}
 HOLE = ((57, 57, 60, 70, 80, 90, 100, 110, 118, 123, 126, 126, 123, 118, 110, 100, 90, 80, 70, 60, 57),
@@ -112,8 +113,14 @@ def main(man, folder):
             bad = brown & (l < 0.30)                            # the strap of the helmet, and the cuirass's edge
         elif kind in ("head", "skin"):
             bad = red & (l < 0.28) | (l < 0.03)
+            if name == "head":                                  # specks of strap and collar on the bare throat
+                y = at[..., 1]
+                throat = at[..., 2] < np.interp(y, *JAW) + (0.025 if man == "leather" else 0)
+                bad |= throat & (y > -0.07) & (l < 0.34)
         bad = cv2.dilate((bad & ok).astype(np.uint8), np.ones((9, 9) if kind == "cloth" else (3, 3), np.uint8)) > 0
         ok = ok & ~bad
+        cuff = name.startswith("hand") & (man == "lamellar") & (np.abs(at[..., 0]) < 0.711) & ((l < 0.42) | red) & ok
+        ok = ok & ~cuff
         baked = ok.sum() > 50
         detail, slow, mean = np.ones((*m.shape, 1), np.float32), b, tone["leather"]
         if baked:
@@ -152,7 +159,7 @@ def main(man, folder):
         elif kind == "hose":
             c = tone["hose"] * (1 + 0.05 * bn + 0.05 * fn)[..., None] * detail ** 0.8
         elif kind == "cloth":
-            c = 1.04 * mean * (slow / np.maximum(mean, 0.01)) ** 0.25 * detail ** 0.9 * (1 + 0.06 * bn)[..., None]
+            c = 1.04 * CLOTH[man] * (slow / np.maximum(mean, 0.01)) ** 0.25 * detail ** 0.9 * (1 + 0.06 * bn)[..., None]
             dye[box][m] = 1
         elif kind == "collar":
             linen = (l > 0.36) & (b[..., 0] < 1.5 * b[..., 2] + 0.05)
@@ -174,6 +181,8 @@ def main(man, folder):
                 hair = (l < 0.36) & (b[..., 0] > 1.3 * b[..., 2])
                 metal[:], rough[:] = STUFF["skin"]
                 rough[hair] = STUFF["hair"][1]
+            if name.startswith("hand") and man == "lamellar":   # the narrow cuff that closes the sleeve is made with the hand
+                put(cv2.morphologyEx(cuff.astype(np.uint8), cv2.MORPH_CLOSE, np.ones((9, 9), np.uint8)) > 0, CLOTH[man] * 0.8 * wear, "cloth")
             if name == "neck":
                 c = np.array([0.52, 0.36, 0.29]) * (1 + 0.05 * bn)[..., None]
         elif kind == "jerkin":
@@ -187,6 +196,7 @@ def main(man, folder):
                 detail = np.clip((l + 0.03) / (soft(l, m, n / 170) + 0.03), 0.6, 1.5)[..., None]
                 flat_ = thread.astype(np.float32)
             c = (0.45 * mean + 0.55 * tone["leather"] * 1.1) * (slow / np.maximum(mean, 0.01)) ** 0.45 * detail * (1 + 0.10 * bn + 0.05 * fn)[..., None]
+            c = np.maximum(c, 0.42 * tone["leather"])           # the slit under the side's lacing is no hole
             w = (stitches(a, h) * (at[..., 1] > 0.02) * (h > 1.29))[..., None]
             c = c * (1 - w) + THREAD * w
         else:                                                   # leather
