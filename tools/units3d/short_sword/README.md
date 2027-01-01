@@ -1,0 +1,33 @@
+# The short sword's crossguard
+
+The infantry, the militia and the heavy infantry carry one sword, and the WAR ROOM's kit of the infantry
+(`infantry_parts.glb`) holds it too. Its source, `Weapon` in the infantry's work files, has a guard of four points like a
+star. In the game it is a plain straight iron bar, 17 cm across the blade, as such a sword had c. 1450. This folder makes
+the bar once and puts it into each file. Blade, grip, pommel, length and the hand's seat are the source's, so clips,
+`reach` and contact times do not know of it.
+
+| Step | What it does |
+| --- | --- |
+| `swap.py --sword` | the sword out of an exported file, in its socket's frame |
+| `guard.py` | in Blender: the bar (204 triangles) on that sword, and its surface: forged iron, pitted, bare on the edges |
+| `swap.py` | in an exported file the star's 173 triangles out, the bar in, and the bar's surface where the star's two faces were in the atlas |
+
+Work files (git-ignored): `assets/3D/model_wip/blender_output/units/short_sword/`: the bar with its maps, `short_sword.blend`
+and the heavy infantry's file as it was.
+
+`swap.py` runs on a file as `../infantry_arp/game_export.py` writes it, before anything is built from that file:
+
+- **Infantry, axemen's shared atlas, kit**: the mail soldier's `gear/infantry.glb`, then `../mail_soldier/install.py`.
+- **Militia**: the militia's `gear/infantry.glb` with its atlases, then `../militia_cloth/game_files.py`.
+- **Heavy infantry**: the installed file itself.
+
+In both `gear/` folders `infantry_star.glb` is the file before the swap. The scale soldier takes his sword from the heavy
+infantry's file.
+
+## The shape
+
+- At the blade the bar is 4.5 cm deep, which closes the grip; that part is no longer than the blade is wide. The arms are
+  2 to 2.5 cm deep and run out straight.
+- It stays inside the space the star took: in no clip does it cut body, forearm or shield where the star
+  did not. The forefinger lies against its underside and presses 8 mm into it, as into the star's; the heavy infantry's
+  does not touch it.

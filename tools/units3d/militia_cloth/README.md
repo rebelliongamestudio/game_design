@@ -3,7 +3,7 @@
 `assets/3D/units/militia/`, scene `scenes/models/units/militia.tscn`. He is the militia arm's piece, and the figure a
 town's own militia wears (`TownMilitia._FIGURE`). His body is the longbowman's (`../archer_parts/README.md`) without bow,
 arrow, quiver and helmet, in a kettle hat; skeleton, sword, shield and all 37 clips are the infantry's (`../infantry_arp/README.md`), but for the
-sword arm in eleven clips, which is mended (`clips.py`). 18,358 triangles, 3,299 of them sword and shield; 70 bones; one
+sword arm in eleven clips, which is mended (`clips.py`). 18,389 triangles, 3,330 of them sword and shield; 70 bones; one
 mesh, one material.
 
 ## The steps

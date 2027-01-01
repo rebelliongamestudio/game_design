@@ -26,6 +26,7 @@ older layout.
 
 Shared by several arms:
 
+- `short_sword/`: the straight crossguard of the infantry's, the militia's and the heavy infantry's sword.
 - `soldier_arp/`: the foot arms' turns on the spot, hit reactions, planted blocks and cheer.
 - `archer_arp/`: the post-import scripts the units' `.glb.import` files name, and the transplant of a MARCH from one file to another.
 - `helpers/`: `crisp_atlas.py`, `loop_seam.py`, `shoot_glb.py`, `cloth_mask.py`,
