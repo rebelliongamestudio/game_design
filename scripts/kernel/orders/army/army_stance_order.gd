@@ -18,7 +18,7 @@ func refusal(_fee: float) -> Dictionary:
 		return Msg.make("order.refused.no_stance", {"stance": stance})
 	if params.has("facing") and (int(params["facing"]) < 0 or int(params["facing"]) > 359):
 		return Msg.make("order.refused.bad_facing", {"facing": str(params["facing"])})
-	var ride := OrderCost.gold_of(data, request.action_code) + float(ActionValidators.fee_for(data, state, code))
+	var ride := OrderCost.gold_of(data, request.action_code) + float(CourierSystem.fee_for(data, state, code))
 	if Purses.available_gold(state) < ride:
 		return Purses.too_dear(state, ride, Msg.make("order.refused.courier_fee", {"regiment": code}))
 	return Msg.ok()

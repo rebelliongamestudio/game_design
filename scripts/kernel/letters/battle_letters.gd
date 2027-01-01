@@ -108,41 +108,33 @@ static func __march_lost(news: BattleNews, repo: DataRepository, state: GameStat
 		return BattleMarch.given_up(repo, state, gone.code) != CampSlots.NONE)
 
 
-## The orders a battle's letter offers: to march again, for each regiment that gave its march up and is
-## neither there nor on the way, each checked against the state now. While a march order rides to it the
-## letter says so in the order's place, so that nobody pays for it twice.
-static func offers(repo: DataRepository, state: GameState, letter: Missive) -> Array[OrderOffer]:
-	var out: Array[OrderOffer] = []
-	for fact in letter.facts:
-		if Msg.key_of(fact.told()) != "letter.battle.march_given_up":
-			continue
-		var told: Dictionary = fact.told()["params"]
-		var code: String = told["regiment"]
-		var bound := Vector2i(int(told["x_m"]), int(told["y_m"]))
-		var entry: Regiment = state.force.regiments.get(code)
-		if entry == null or __is_bound_for(repo, entry, bound):
-			continue
-		var to := MapCoords.metres_to_pack(repo, bound)
-		var offer := OrderOffer.make("ARMY_MARCH", {"regiment": code, "x": to.x, "y": to.y},
-			Msg.make("letter.order.march_again", {"regiment": code, "place": told["place"]}))
-		if not Msg.is_ok(HouseLevies.order_refusal(repo, state, offer.request)):
-			continue
-		ActionSystem.check_offers([offer], repo, state)
-		if CourierSystem.riding_march(state, code) != null:
-			offer.error = Msg.make("order.refused.march_rides", {"regiment": code,
-				"days": maxi(CourierSystem.days_left(repo, state, CourierSystem.pending_for(state, code)), 1)})
-			offer.label = offer.error
-		out.append(offer)
-	return out
+## The talk as one line of the day's letter: what was asked, then how it ended.
+static func envoys_line(talk: BattleNews.Talk, place: Variant) -> Dictionary:
+	var text := opening_words("letter.battle.envoys_opening_", talk.opening, talk.enemy, place)
+	if talk.agreed != "":
+		return Msg.make("letter.battle.envoys_agreed_" + talk.agreed, {"text": text, "gold": talk.gold})
+	return parted("letter.battle.envoys_parted_", talk, {"text": text})
 
 
-## Whether the regiment stands at `at` (whole metres) or marches there: at most as far from it as a battle
-## reaches, or in the camp round its town.
-static func __is_bound_for(repo: DataRepository, entry: Regiment, at: Vector2i) -> bool:
-	var reach := roundi(repo.bal("battle_contact_km") * 1000.0)
-	var town := ArmyTerrain.town_at(repo, MapCoords.metres_to_pack(repo, at))
-	return MapCoords.within_m(entry.at(), at, reach) or MapCoords.within_m(Vector2i(entry.dest_x_m, entry.dest_y_m), at, reach) \
-		or (town != "" and entry.camp_town == town)
+## What the enemy opened with, under `prefix` ("…pay", "…truce", "…leave", "…defiance").
+static func opening_words(prefix: String, opened: String, enemy: String, place: Variant = "") -> Dictionary:
+	var gold := BattleEnvoys.gold_of(opened)
+	return Msg.make(prefix + ("pay" if gold > 0 else opened), {"character": enemy, "gold": gold, "place": place})
+
+
+## The talk ended in nothing: the king gave no terms, or the enemy would not have his.
+static func parted(prefix: String, talk: BattleNews.Talk, params: Dictionary) -> Dictionary:
+	var choice := talk.choice
+	if not choice.begins_with(BattleEnvoys.OFFER):
+		return Msg.make(prefix + "refused", params)
+	var term := choice.trim_prefix(BattleEnvoys.OFFER)
+	var gold := BattleEnvoys.gold_of(term)
+	return Msg.make(prefix + ("pay" if gold > 0 else term), params.merged({"gold": gold}))
+
+
+## The rite as one line of the day's letter.
+static func rite_line(done: BattleNews.Rite, place: Variant) -> Dictionary:
+	return MissiveLog.letter_words("rite_" + done.rite, {"character": done.man, "place": place})
 
 
 ## What was held for battle `id` and for the battles merged into it, oldest battle first; it is no

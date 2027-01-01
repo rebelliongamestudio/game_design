@@ -20,7 +20,7 @@ static func regiment_refusal(data: DataRepository, state: GameState, req: Action
 	# apart against the same treasury, the two could still drive it negative;
 	# this is MANOR_BUY's own pattern, gold_of summed with the extra spend), so an order the chest cannot
 	# cover in full is refused, not sent into the red.
-	var ride := OrderCost.gold_of(data, req.action_code) + float(fee_for(data, state, code))
+	var ride := OrderCost.gold_of(data, req.action_code) + float(CourierSystem.fee_for(data, state, code))
 	if check_purse and CourierSystem.carries_orders(reg) and Purses.available_gold(state) < ride:
 		return Purses.too_dear(state, ride, Msg.make("order.refused.courier_fee", {"regiment": code}))
 	return Msg.ok()
@@ -44,13 +44,3 @@ static func place_refusal(data: DataRepository, reg: Unit, at: Vector2, off_map:
 	if not naval and not on_land:
 		return Msg.make(into_sea, {"regiment": reg.regiment_code})
 	return Msg.ok()
-
-
-## The fee an order for `code` would pay its courier now: none when it would
-## ride with one already waiting to set out (CourierSystem.joinable).
-static func fee_for(data: DataRepository, state: GameState, code: String, local_ok := true) -> int:
-	if local_ok and CourierSystem.needs_none(state, code):
-		return 0
-	if CourierSystem.joinable(state, CourierKind.ORDINARY, code) != null:
-		return 0
-	return CourierKind.fee_of(data, CourierKind.ORDINARY)

@@ -160,6 +160,16 @@ static func joinable(state: GameState, kind: String, code: String, order: Courie
 	return newest
 
 
+## The fee an order for `code` would pay its courier now: none when it would
+## ride with one already waiting to set out (`joinable`).
+static func fee_for(repo: DataRepository, state: GameState, code: String, local_ok := true) -> int:
+	if local_ok and needs_none(state, code):
+		return 0
+	if joinable(state, CourierKind.ORDINARY, code) != null:
+		return 0
+	return CourierKind.fee_of(repo, CourierKind.ORDINARY)
+
+
 ## The number of the newest order `code` has had, of any sort; 0 for none.
 static func __newest_order(state: GameState, code: String) -> int:
 	var newest := 0

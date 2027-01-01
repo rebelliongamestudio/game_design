@@ -85,7 +85,7 @@ func test_received_custody_tracks_actual_fulfilled_release_once() -> void:
 	var sent := KingReport.new()
 	sent.battle_id = 53
 	sent.day = state.absolute_day()
-	sent.custody = BattlePresentation.custody_observations(repo, state, player, 53)
+	sent.custody = BattleReports.custody_observations(repo, state, player, 53)
 	BattleReports.receive(state, sent)
 	var batch: PrisonerBatch = state.force.prisoner_batches[0]
 	var proposal := {"id": "p53-release", "kind": "release", "money": 0, "batches": [{"batch_id": batch.id, "count": 10, "wounded_count": 0}],
@@ -251,7 +251,7 @@ func test_remote_fulfillment_is_hidden_until_its_receipt_arrives() -> void:
 	Battle.take_off(state, Battle.ids(state))
 	var payload := KingReport.new()
 	payload.details = BattleReport.for_realm(repo, BattleRecord.find(state, 53), player)
-	payload.custody = BattlePresentation.custody_observations(repo, state, player, 53)
+	payload.custody = BattleReports.custody_observations(repo, state, player, 53)
 	payload.battle_id = 53
 	payload.day = state.absolute_day()
 	BattleReports.receive(state, payload)

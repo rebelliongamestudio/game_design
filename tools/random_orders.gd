@@ -232,7 +232,7 @@ func __recruits(state: GameState, id: String, unit: String) -> Dictionary:
 
 
 func __proposal(state: GameState, id: String) -> Dictionary:
-	var held := BattlePresentation.custody_observations(repo, state, realm).filter(
+	var held := BattleReports.custody_observations(repo, state, realm).filter(
 		func(b: KingReport.CustodyReading) -> bool: return b.count > 0)
 	if held.is_empty():
 		return {}

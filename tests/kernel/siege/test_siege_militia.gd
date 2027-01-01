@@ -468,7 +468,7 @@ func test_prisoners_of_a_militia_pass_to_the_regiment_at_the_town() -> void:
 			Play.place(repo, s, keeper, Play.town_m(repo, f.town), ArmySystem.ORDER_GARRISON)
 		var crown := repo.resolve_realm("player_realm")
 		var sent := KingReport.new()
-		sent.custody = BattlePresentation.custody_observations(repo, s, crown)
+		sent.custody = BattleReports.custody_observations(repo, s, crown)
 		s.letters.battle_reports = [sent]
 		assert_eq(BattlePresentation.prisoner_view(repo, s, crown).current_count, 40)
 		s.siege.sieges.clear()

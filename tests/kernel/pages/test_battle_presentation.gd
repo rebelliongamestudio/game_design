@@ -5,17 +5,14 @@ const Scenario := preload("res://tests/fixtures/battle_scenario.gd")
 const Rows := preload("res://tests/view_rows.gd")
 var repo: DataRepository
 var state: GameState
-var presentation: GDScript
 
 func before_each() -> void:
 	repo = SuiteData.no_clearance(SuiteData.open_country(SuiteData.repo()))
 	state = SuiteData.summoned(repo, Scenario.contact(repo, 10))
 	BattleContacts._detect_contacts(repo, state)
-	presentation = load("res://scripts/kernel/letters/battle_presentation.gd") if ResourceLoader.exists("res://scripts/kernel/letters/battle_presentation.gd") else null
 
 func _view() -> BattleView:
-	assert_not_null(presentation, "The informed projection must exist")
-	return BattleView.new() if presentation == null else presentation.snapshot(repo, state, repo.resolve_realm("player_realm"))
+	return BattlePresentation.snapshot(repo, state, repo.resolve_realm("player_realm"))
 
 func test_hidden_enemy_changes_leave_projection_identical() -> void:
 	var code := String(state.battle.battles[0].att.units[0])
@@ -45,7 +42,7 @@ func test_projection_is_detached_and_does_not_mutate_state_or_rng() -> void:
 	assert_eq(_view().battles.size(), 1)
 
 func test_other_realm_receives_no_crown_commands() -> void:
-	assert_eq(Rows.of(presentation.snapshot(repo, state, repo.resolve_realm("raider_realm"))), Rows.of(BattleView.new()))
+	assert_eq(Rows.of(BattlePresentation.snapshot(repo, state, repo.resolve_realm("raider_realm"))), Rows.of(BattleView.new()))
 
 func test_orders_explain_reservation_cooldown_and_law() -> void:
 	var battle: Battle = state.battle.battles[0]
@@ -70,25 +67,25 @@ func test_map_projection_obeys_our_delivered_law_and_omits_hidden_armies() -> vo
 	var battle: Battle = state.battle.battles[0]
 	var code := String(battle.def.units[0])
 	var enemy := String(battle.att.units[0])
-	var map_view: BattleMapView = presentation.map_snapshot(repo, state, repo.resolve_realm("player_realm"))
+	var map_view: BattleMapView = BattlePresentation.map_snapshot(repo, state, repo.resolve_realm("player_realm"))
 	assert_true(map_view.map_units.has(code))
 	assert_false(map_view.map_units.has(enemy))
 	var refusals := func(flag: BattleMapView.Flag) -> bool: return flag.kind == "refusal"
 	assert_eq(map_view.battle_signals.filter(refusals).size(), 0)
 	battle.talk.parley.agreed.erase("surrender")
 	LawDecrees.impose(repo, state, "quarter", "refuse")
-	map_view = presentation.map_snapshot(repo, state, repo.resolve_realm("player_realm"))
+	map_view = BattlePresentation.map_snapshot(repo, state, repo.resolve_realm("player_realm"))
 	assert_eq(map_view.battle_signals.filter(refusals).size(), 1)
 	var before: Variant = Rows.of(map_view)
 	Regiment.edit_of(state, enemy).order = "secret"
 	Regiment.edit_of(state, enemy).morale = 1
-	assert_eq(Rows.of(presentation.map_snapshot(repo, state, repo.resolve_realm("player_realm"))), before)
+	assert_eq(Rows.of(BattlePresentation.map_snapshot(repo, state, repo.resolve_realm("player_realm"))), before)
 
 ## One row a battle of the crown's: where it is, and the units in it the crown sees.
 func test_the_map_is_told_each_battle_of_the_crowns_once() -> void:
 	var battle: Battle = state.battle.battles[0]
 	var realm := repo.resolve_realm("player_realm")
-	var fields: Array = presentation.map_snapshot(repo, state, realm).fields
+	var fields: Array = BattlePresentation.map_snapshot(repo, state, realm).fields
 	assert_eq(fields.size(), 1)
 	assert_eq(fields[0].id, battle.id)
 	assert_true(String(battle.def.units[0]) in fields[0].units)
@@ -96,7 +93,7 @@ func test_the_map_is_told_each_battle_of_the_crowns_once() -> void:
 	for code: String in fields[0].units:
 		assert_true(not Units.is_foe(state, code) or code in seen, "a foe out of sight is not told")
 	battle.def.units.assign([])
-	assert_eq(presentation.map_snapshot(repo, state, realm).fields.size(), 0, "a battle with no unit of the crown's is not its battle")
+	assert_eq(BattlePresentation.map_snapshot(repo, state, realm).fields.size(), 0, "a battle with no unit of the crown's is not its battle")
 
 ## The crown fights from the first round on, and only where men of its own stand.
 func test_the_crown_fights_once_a_round_is_fought() -> void:
@@ -115,14 +112,14 @@ func test_a_seen_foe_in_a_fought_battle_fights_without_telling_its_order() -> vo
 	battle.rounds = 1
 	var realm := repo.resolve_realm("player_realm")
 	assert_true(enemy in Sight.seen_foes(repo, state), "the fixture's foe stands in sight")
-	var map_view: BattleMapView = presentation.map_snapshot(repo, state, realm)
+	var map_view: BattleMapView = BattlePresentation.map_snapshot(repo, state, realm)
 	assert_eq(map_view.map_units.get(enemy, ""), "ATTACK")
 	var before: Variant = Rows.of(map_view)
 	Regiment.edit_of(state, enemy).order = "secret"
 	battle.att.order = Battle.Order.new("attack")
-	assert_eq(Rows.of(presentation.map_snapshot(repo, state, realm)), before, "its clip never tells its order")
+	assert_eq(Rows.of(BattlePresentation.map_snapshot(repo, state, realm)), before, "its clip never tells its order")
 	Regiment.edit_of(state, enemy).x_m = 90000000
-	assert_false(presentation.map_snapshot(repo, state, realm).map_units.has(enemy), "an unseen foe gets nothing")
+	assert_false(BattlePresentation.map_snapshot(repo, state, realm).map_units.has(enemy), "an unseen foe gets nothing")
 
 ## The king far away: each unit of the crown's in the battle is told as it stands today.
 func test_a_unit_in_a_battle_is_told_as_it_stands() -> void:
@@ -169,10 +166,15 @@ func _parley_battle() -> Battle:
 	return b
 
 
+## The parley's question as its window is told it.
+func __asked(pending: KingQuestion) -> DecisionView.Parley:
+	return BattlePresentation.decision(repo, state, pending) as DecisionView.Parley
+
+
 func test_parley_decision_view_names_men_odds_and_worst() -> void:
 	var b := _parley_battle()
 	var pending: KingQuestion = BattleParley.offer(repo, state, b.id).decision
-	var view := BattlePresentation.decision(repo, state, pending)
+	var view := __asked(pending)
 	assert_eq(view.kind, "parley")
 	assert_eq(view.step, "duel")
 	assert_null(view.enemy, "no call: no enemy man")
@@ -191,7 +193,7 @@ func test_parley_decision_view_names_men_odds_and_worst() -> void:
 	var called := BattleParley.champions(repo, state, b, "att")[0]
 	pending.called = called
 	pending.choices = ["champion:" + id, "refuse"]
-	view = BattlePresentation.decision(repo, state, pending)
+	view = __asked(pending)
 	assert_eq(view.enemy.id, called)
 	assert_eq(view.options.back().choice, "refuse")
 	assert_eq(view.options.back().price, BattleParley.refusal_price(repo, state, b, called))
@@ -205,10 +207,10 @@ func test_story_cast_worst_is_wounded() -> void:
 	var id := pending.choices[0].trim_prefix("champion:")
 	SuiteData.own(repo.commissions, id)
 	repo.commissions[id].story_cast = true
-	assert_eq(Msg.key_of(BattlePresentation.decision(repo, state, pending).options[0].worst), "battle.duel.worst.wounded")
+	assert_eq(Msg.key_of(__asked(pending).options[0].worst), "battle.duel.worst.wounded")
 	SuiteData.own(repo.commissions, id)
 	repo.commissions[id].story_cast = false
-	assert_eq(Msg.key_of(BattlePresentation.decision(repo, state, pending).options[0].worst), "battle.duel.worst.killed")
+	assert_eq(Msg.key_of(__asked(pending).options[0].worst), "battle.duel.worst.killed")
 
 
 func test_map_snapshot_carries_the_duel_only_on_its_day() -> void:
@@ -280,10 +282,10 @@ func test_the_odds_word_follows_the_odds_against_the_enemys_best_fighter() -> vo
 		c.attributes["health"] = 50
 	them.skills["sk_martial"] = 40
 	me.skills["sk_martial"] = 80
-	assert_eq(Msg.key_of(BattlePresentation.decision(repo, state, pending).options[0].odds_word), "battle.duel.odds.better")
+	assert_eq(Msg.key_of(__asked(pending).options[0].odds_word), "battle.duel.odds.better")
 	me.skills["sk_martial"] = 10
 	them.skills["sk_martial"] = 70
-	assert_eq(Msg.key_of(BattlePresentation.decision(repo, state, pending).options[0].odds_word), "battle.duel.odds.worse")
+	assert_eq(Msg.key_of(__asked(pending).options[0].odds_word), "battle.duel.odds.worse")
 	me.skills["sk_martial"] = 40
 	them.skills["sk_martial"] = 40
-	assert_eq(Msg.key_of(BattlePresentation.decision(repo, state, pending).options[0].odds_word), "battle.duel.odds.even")
+	assert_eq(Msg.key_of(__asked(pending).options[0].odds_word), "battle.duel.odds.even")

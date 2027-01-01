@@ -137,7 +137,7 @@ class UnitReading:
 	var day := -1
 
 
-## Captives as the crown last saw or heard of them (BattlePresentation.custody_observations).
+## Captives as the crown last saw or heard of them (BattleReports.custody_observations).
 class CustodyReading:
 	extends StateRecord
 	var id := ""

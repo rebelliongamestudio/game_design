@@ -35,7 +35,7 @@ func refusal(_fee: float) -> Dictionary:
 	if not quote.is_ok():
 		return quote.error
 	# The clerks are paid only where neither a bounty nor a rider is.
-	var gold := float(quote.reserved_gold + ActionValidators.fee_for(data, state, code))
+	var gold := float(quote.reserved_gold + CourierSystem.fee_for(data, state, code))
 	if gold == 0.0 and not is_free():
 		gold = OrderCost.gold_of(data, request.action_code)
 	if gold > 0.0 and Purses.available_gold(state) < gold:

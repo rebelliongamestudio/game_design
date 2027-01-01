@@ -2,8 +2,7 @@ class_name BattleAnswers
 extends KernelAnswers
 ## What the kernel answers about the battles (docs/architecture/KERNEL_INTERFACE.md §6): `kernel.battles`. A
 ## view asks by a unit's code or a battle's id and gets a value or a view of its own to keep, never the Battle.
-## Rules inside the kernel go on asking BattlePresentation, BattleEngagement and the others, which these answers
-## come from.
+## BattlePresentation, BattleEngagement and the others, which these answers come from, are asked by the kernel alone.
 ##
 ## How a unit stands in its battle, the day's fights and whether the crown's men are at blows are asked for
 ## every frame: each is kept from its first question after a step until the next. The rest is worked out when
