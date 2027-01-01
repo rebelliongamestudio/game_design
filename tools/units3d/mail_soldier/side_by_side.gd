@@ -1,9 +1,12 @@
 extends SceneTree
-## The present infantry and the mail soldier side by side on every clip, drawn by the engine, as pictures for a film.
+## An arm's present man and the new one side by side on every clip, drawn by the engine, as pictures for a film.
 ##
-##   Godot --path PROJECT -s tools/units3d/mail_soldier/side_by_side.gd -- INFANTRY_FOLDER HIS_FOLDER OUT_FOLDER [CLIP ...]
-## Each clip runs once seen from the front and once from behind; a long one (over 3 s) once, from the front. The mail
-## soldier wears the infantry's sword and shield on the same two sockets. PROJECT may be an empty one: nothing is
+##   Godot --path PROJECT -s tools/units3d/mail_soldier/side_by_side.gd -- OLD_FOLDER HIS_FOLDER OUT_FOLDER [--names=OLD,NEW] [CLIP ...]
+## Each folder holds one `.glb` (and, for mail, its `_mail_mask.png` and the old man's tile of rings). Each clip runs once
+## seen from the front and once from behind; a long one (over 3 s) once, from the front. The new man wears the old one's
+## sword and shield on the same two sockets. With `--close` every argument is CLIP:FRAME, and the pictures are the new man
+## alone: whole from six sides (`CLIP_FRAME_body.jpg`) and each hand with its forearm from three (`CLIP_FRAME_hands.jpg`,
+## left hand above, right hand below). PROJECT may be an empty one: nothing is
 ## read from it. Then: ffmpeg -framerate 30 -i OUT_FOLDER/%05d.jpg FILM.mp4
 
 const FPS := 30.0
@@ -18,6 +21,7 @@ var players: Array[AnimationPlayer] = []
 var camera := Camera3D.new()
 var label := Label.new()
 var frame := 0
+var captions: CanvasLayer
 var out := ""
 
 
@@ -26,15 +30,29 @@ func _initialize() -> void:
 
 
 func __film() -> void:
-	var args := OS.get_cmdline_user_args()
+	var args: Array[String] = []
+	var names := PackedStringArray(["现在的步兵", "链甲兵"])
+	var close := false
+	for arg: String in OS.get_cmdline_user_args():
+		if arg.begins_with("--names="):
+			names = arg.trim_prefix("--names=").split(",")
+		elif arg == "--close":
+			close = true
+		else:
+			args.append(arg)
 	out = args[2]
 	DirAccess.make_dir_recursive_absolute(out)
 	root.size = SIZE
-	__stage()
-	var infantry := __man(args[0] + "/infantry.glb", args[0] + "/infantry_mail_mask.png", args[0], -APART)
-	var mail := __man(args[1] + "/mail_soldier.glb", args[1] + "/mail_soldier_mail_mask.png", args[0], APART)
-	__arm(mail, infantry)
-	var clips: PackedStringArray = args.slice(3)
+	__stage(names)
+	var old := __man(args[0], args[0], -APART)
+	var new := __man(args[1], args[0], APART)
+	__arm(new, old)
+	var clips := PackedStringArray(args.slice(3))
+	if close:
+		old.visible = false
+		await __close(new, clips)
+		quit()
+		return
 	if clips.is_empty():
 		clips = players[0].get_animation_list()
 	for clip: String in clips:
@@ -43,6 +61,7 @@ func __film() -> void:
 		var length := players[0].get_animation(clip).length
 		assert(is_equal_approx(length, players[1].get_animation(clip).length))
 		label.text = "%s  %s  %.2f 秒" % [__title(clip), clip, length]
+		__at_rest()
 		for behind: bool in ([false] if length > LONG else [false, true]):
 			__look(behind)
 			for i in int(round(length * FPS)) + 1:
@@ -55,6 +74,67 @@ func __film() -> void:
 				frame += 1
 	print("FILMED %d pictures" % frame)
 	quit()
+
+
+func __close(man: Node3D, stills: PackedStringArray) -> void:
+	captions.visible = false
+	man.position = Vector3.ZERO
+	man.rotation_degrees.y = 180.0
+	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
+	camera.near = 0.01
+	var body := __body(man)
+	var skeleton: Skeleton3D = body.get_node(body.skeleton)
+	for still: String in stills:
+		var clip := still.get_slice(":", 0)
+		var at := still.get_slice(":", 1).to_float() / FPS
+		var player := players[1]
+		__at_rest()
+		player.play(clip)
+		player.seek(minf(at, player.get_animation(clip).length), true)
+		await process_frame
+		var hips := skeleton.global_transform * skeleton.get_bone_global_pose(skeleton.find_bone("root.x")).origin
+		var shots: Array[Image] = []
+		camera.size = 2.15
+		for turn: float in [0.0, 60.0, 120.0, 180.0, 240.0, 300.0]:
+			var way := Vector3(sin(deg_to_rad(turn)), 0.35, cos(deg_to_rad(turn))).normalized()
+			shots.append(await __shot(Vector3(hips.x, 0.85, hips.z), way * 6.0, Vector2i(600, 640)))
+		__sheet(shots, 3).save_jpg("%s/%s_body.jpg" % [out, still.replace(":", "_")], 0.92)
+		shots.clear()
+		camera.size = 0.42
+		for side: String in [".l", ".r"]:
+			var hand := skeleton.global_transform * skeleton.get_bone_global_pose(skeleton.find_bone("hand" + side))
+			var elbow := skeleton.global_transform * skeleton.get_bone_global_pose(skeleton.find_bone("forearm_stretch" + side)).origin
+			var along := (hand.origin - elbow).normalized()
+			var middle := hand.origin + along * 0.01
+			for axis: Vector3 in [hand.basis.x, hand.basis.z, -hand.basis.x]:
+				var way := (axis - along * axis.dot(along)).normalized()
+				shots.append(await __shot(middle, way * 0.24, Vector2i(620, 620), along))
+		__sheet(shots, 3).save_jpg("%s/%s_hands.jpg" % [out, still.replace(":", "_")], 0.92)
+		print("CLOSE ", still)
+
+
+## A bone that does not move in a clip has no track of its own after the import and keeps the last clip's place.
+func __at_rest() -> void:
+	for player in players:
+		for skeleton: Skeleton3D in player.get_parent().find_children("*", "Skeleton3D", true, false):
+			skeleton.reset_bone_poses()
+
+
+func __shot(at: Vector3, away: Vector3, size: Vector2i, up := Vector3.UP) -> Image:
+	root.size = size
+	camera.position = at + away
+	camera.look_at(at, up)
+	await process_frame
+	RenderingServer.force_draw(false)
+	return root.get_texture().get_image()
+
+
+func __sheet(shots: Array[Image], across: int) -> Image:
+	var one := shots[0].get_size()
+	var sheet := Image.create(one.x * across, one.y * ceili(shots.size() / float(across)), false, shots[0].get_format())
+	for i in shots.size():
+		sheet.blit_rect(shots[i], Rect2i(Vector2i.ZERO, one), Vector2i(one.x * (i % across), one.y * (i / across)))
+	return sheet
 
 
 func __title(clip: String) -> String:
@@ -75,7 +155,7 @@ func __look(behind: bool) -> void:
 		man.position.x = absf(man.position.x) * side * (-1.0 if p == players[0] else 1.0)
 
 
-func __stage() -> void:
+func __stage(names: PackedStringArray) -> void:
 	var sky := Sky.new()
 	sky.sky_material = ProceduralSkyMaterial.new()
 	var env := Environment.new()
@@ -113,7 +193,7 @@ func __stage() -> void:
 	font.font_names = PackedStringArray(["PingFang SC", "Heiti SC"])
 	var layer := CanvasLayer.new()
 	root.add_child(layer)
-	for spec: Array in [[label, "", 0.5, 30], [Label.new(), "现在的步兵", 0.27, 800], [Label.new(), "链甲兵", 0.73, 800]]:
+	for spec: Array in [[label, "", 0.5, 30], [Label.new(), names[0], 0.27, 800], [Label.new(), names[1], 0.73, 800]]:
 		var text: Label = spec[0]
 		text.text = spec[1]
 		text.add_theme_font_override("font", font)
@@ -124,9 +204,15 @@ func __stage() -> void:
 		text.position = Vector2(SIZE.x * float(spec[2]) - 400.0, spec[3])
 		text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		layer.add_child(text)
+	captions = layer
 
 
-func __man(path: String, mask: String, rings: String, x: float) -> Node3D:
+func __man(folder: String, rings: String, x: float) -> Node3D:
+	var path := ""
+	for file: String in DirAccess.get_files_at(folder):
+		if file.ends_with(".glb") and not file.ends_with("_parts.glb"):
+			path = folder + "/" + file
+	var mask := path.trim_suffix(".glb") + "_mail_mask.png"
 	var doc := GLTFDocument.new()
 	var state := GLTFState.new()
 	var failed := doc.append_from_file(path, state, 8)     # 8: tangents, as the game's import makes them
@@ -138,13 +224,14 @@ func __man(path: String, mask: String, rings: String, x: float) -> Node3D:
 	var body := __body(man)
 	var skin: StandardMaterial3D = body.mesh.surface_get_material(0)
 	skin.cull_mode = BaseMaterial3D.CULL_DISABLED
-	skin.detail_enabled = true                             # as scenes/models/units/infantry.tscn sets it
-	skin.detail_mask = __texture(mask)
-	skin.detail_blend_mode = BaseMaterial3D.BLEND_MODE_MUL
-	skin.detail_uv_layer = BaseMaterial3D.DETAIL_UV_2
-	skin.detail_albedo = __texture(rings + "/infantry_mail_rings.png")
-	skin.detail_normal = __texture(rings + "/infantry_mail_rings_n.png")
-	skin.uv2_scale = Vector3(6.4516, 6.4516, 1)
+	if FileAccess.file_exists(mask):
+		skin.detail_enabled = true                             # as scenes/models/units/infantry.tscn sets it
+		skin.detail_mask = __texture(mask)
+		skin.detail_blend_mode = BaseMaterial3D.BLEND_MODE_MUL
+		skin.detail_uv_layer = BaseMaterial3D.DETAIL_UV_2
+		skin.detail_albedo = __texture(rings + "/infantry_mail_rings.png")
+		skin.detail_normal = __texture(rings + "/infantry_mail_rings_n.png")
+		skin.uv2_scale = Vector3(6.4516, 6.4516, 1)
 	var player: AnimationPlayer = man.find_children("*", "AnimationPlayer", true, false)[0]
 	player.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
 	players.append(player)
@@ -169,10 +256,12 @@ func __arm(mail: Node3D, infantry: Node3D) -> void:
 	var wide := bones.size() / (arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()
 	var sockets: Array[int] = []
 	var skeleton: Skeleton3D = from.get_node(from.skeleton)
+	var held := Skin.new()                                     # by name: the new man may have bones of his own besides
 	for i in from.skin.get_bind_count():
 		var bone := String(from.skin.get_bind_name(i))         # a file read at run time names the bone by its number
 		if bone == "":
 			bone = skeleton.get_bone_name(from.skin.get_bind_bone(i))
+		held.add_named_bind(bone, from.skin.get_bind_pose(i))
 		if bone.begins_with("cc_weapon"):
 			sockets.append(i)
 	assert(sockets.size() == 2)
@@ -187,7 +276,7 @@ func __arm(mail: Node3D, infantry: Node3D) -> void:
 	mesh.surface_set_material(0, from.mesh.surface_get_material(0))
 	var gear := MeshInstance3D.new()
 	gear.mesh = mesh
-	gear.skin = from.skin
+	gear.skin = held
 	var body := __body(mail)
 	body.get_parent().add_child(gear)
 	gear.skeleton = body.skeleton
