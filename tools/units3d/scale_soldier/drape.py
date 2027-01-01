@@ -3,7 +3,8 @@
   python3 tools/units3d/scale_soldier/drape.py RIG_IN.npz RIG_OUT.npz IN.glb OUT.glb [CLIP ...]
 A net of points, held at the belt and open at the slit in front, falls as cloth does over his hips, legs and the ground in
 each clip; the bones of the skirt (`skirt.py`) are then fitted to it frame by frame and written as tracks. IN.glb is what
-`clips.py` wrote. In the clips that go round, the last frame is the first.
+`clips.py` wrote. In the clips that go round, the last frame is the first, and a rise begins as its fall ends. Asked for
+some clips, name a rise together with its fall.
 """
 import os
 import sys
@@ -42,6 +43,7 @@ LEASH, FREE = (0.08, 0.45), (np.radians(35), np.radians(90))
 THIGH = (1.00, 0.80)                            # from where to where the front goes over from the pelvis to the thigh
 THICK = 0.04
 HOLDS = ("STANDBY", "DEFEND", "BRACE")          # the stances other clips come out of and go over into
+FALLS, RISES = "_FALL_", "_RISE_"               # a rise begins as its fall has left him
 MEET = 10                                       # frames over which a clip's skirt comes to lie as it does in that stance
 EVEN = 1.0                                      # frames: small jumps are evened out over so many
 SETTLE = 45                                     # frames in which he takes the first pose before the clip begins
@@ -281,7 +283,8 @@ class Cloth:
                     k = 1 - skirt.smooth(np.arange(len(out)), 0, min(MEET, len(out) - 1))
                     out += (k if end == 0 else k[::-1])[:, None, None] * (lies - out[end])
                     break
-        hold = (worlds[0, :, :3, :3], out[0].copy())
+        end = -1 if FALLS in name else 0
+        hold = (worlds[end, :, :3, :3], out[end].copy())
         out = np.einsum("fij,fnj->fni", hips[:, :3, :3], out) + hips[:, None, :3, 3]
         tracks, miss = self.fitted(out, worlds)
         stretch = np.linalg.norm(out[:, self.a] - out[:, self.b], axis=2)[:, self.soft == 0] / self.far[self.soft == 0]
@@ -338,8 +341,11 @@ def main(src, rig, glb, out, *names):
     names = sorted(names or long, key=long.get, reverse=True)
     with ProcessPoolExecutor(6) as pool:
         holds = list(pool.map(one, [(src, rig, glb, n, ()) for n in HOLDS]))
-        rest = pool.map(one, [(src, rig, glb, n, [h[-1] for h in holds]) for n in names if n not in HOLDS])
-        for name, own, miss, drawn, _ in chain(holds, rest):
+        stands = [h[-1] for h in holds]
+        falls = list(pool.map(one, [(src, rig, glb, n, stands) for n in names if FALLS in n]))
+        lies = {f[0].replace(FALLS, RISES): [f[-1]] for f in falls}
+        rest = pool.map(one, [(src, rig, glb, n, lies.get(n, []) + stands) for n in names if n not in HOLDS and FALLS not in n])
+        for name, own, miss, drawn, _ in chain(holds, falls, rest):
             clip = next(a for a in g.j["animations"] if a["name"] == name)
             times = max((s["input"] for s in clip["samplers"]), key=lambda i: g.j["accessors"][i]["count"])
             for j, bone in enumerate(skirt.NAMES):

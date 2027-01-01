@@ -83,6 +83,15 @@ heavy_infantry,gun_defence_signed,army_matchups,heavy_infantry|artillery,defend,
 heavy_infantry,halberd_defence_signed,army_matchups,heavy_infantry|halberdier,defend,1000,0.1
 heavy_infantry,plate_km,arms,heavy_infantry,km_per_day,0,1
 heavy_infantry,foot_km,arms,infantry,km_per_day,0,1
+scale_infantry,axe_attack_signed,army_matchups,scale_infantry|axemen,attack,1000,0.1
+scale_infantry,axe_defence_signed,army_matchups,scale_infantry|axemen,defend,1000,0.1
+scale_infantry,foot_attack_signed,army_matchups,scale_infantry|infantry,attack,1000,0.1
+scale_infantry,foot_defence_signed,army_matchups,scale_infantry|infantry,defend,1000,0.1
+scale_infantry,spear_defence_signed,army_matchups,scale_infantry|spearman,defend,1000,0.1
+scale_infantry,scale_gold,arms,scale_infantry,equipment_gold,0,1
+scale_infantry,plate_gold,arms,heavy_infantry,equipment_gold,0,1
+scale_infantry,scale_km,arms,scale_infantry,km_per_day,0,1
+scale_infantry,plate_km,arms,heavy_infantry,km_per_day,0,1
 archers,foot_attack_signed,army_matchups,archers|infantry,attack,1000,0.1
 archers,foot_defence_signed,army_matchups,archers|infantry,defend,1000,0.1
 archers,plate_attack_signed,army_matchups,archers|heavy_infantry,attack,1000,0.1

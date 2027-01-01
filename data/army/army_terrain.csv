@@ -17,3 +17,6 @@ jungle,spearman,750,750,"a long spear and a tall shield catch among trees"
 forest,spearman,850,850,
 jungle,halberdier,750,750,"a long shaft and a tall shield catch among trees"
 forest,halberdier,900,900,"a shorter shaft than the spear's catches less"
+jungle,scale_infantry,750,750,"scales catch on branches and hold the wet; lighter than plate"
+marsh,scale_infantry,900,900,
+forest,scale_infantry,950,950,

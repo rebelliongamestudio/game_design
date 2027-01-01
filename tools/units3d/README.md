@@ -18,6 +18,7 @@ older layout.
 | commander (a figure, not an arm) | `assets/3D/units/commander/commander.glb` | `commander_arp/` |
 | royal regiment (the king) | `assets/3D/units/royal/` | `royal_install/` |
 | courier | `assets/3D/units/courier/courier.glb` | model: `courier/` (`build.py` is the one command); rig and clips: `courier_rig/` |
+| scale infantry (the scale soldier: #2474) | `assets/3D/units/scale_infantry/` | `scale_soldier/` (`install.py`) |
 | halberdier (the spearman with a halberd: #1901) | `assets/3D/units/halberdier/` | `halberdier/` (`game_export.py` over `spearman/`'s) |
 | spearman | `assets/3D/units/spearman/` | `spearman/` (`game_export.py` over `infantry_arp/`'s) |
 | axemen (the infantry's body with the hand axe and their own clips) | `assets/3D/units/axemen/`, its maps in `mail_soldier/` | `mail_soldier/`, on the clips and with the gear of `axemen/` |

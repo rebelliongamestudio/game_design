@@ -12,6 +12,7 @@
 [ext_resource type="Texture2D" uid="uid://mcgif450vn22" path="res://assets/2D/ui/military/marks/infantry.svg" id="m_infantry"]
 [ext_resource type="Texture2D" uid="uid://bimaybjdky0c2" path="res://assets/2D/ui/military/marks/militia.svg" id="m_militia"]
 [ext_resource type="Texture2D" uid="uid://ddtk1jrx1qm35" path="res://assets/2D/ui/military/marks/royal.svg" id="m_royal"]
+[ext_resource type="Texture2D" path="res://assets/2D/ui/military/marks/scale_infantry.svg" id="m_scale_infantry"]
 [ext_resource type="Texture2D" uid="uid://jqskyqun620l" path="res://assets/2D/ui/military/marks/spearman.svg" id="m_spearman"]
 [ext_resource type="Texture2D" uid="uid://4jeta11shpuy" path="res://assets/2D/ui/military/marks/unknown.svg" id="m_unknown"]
 
@@ -28,6 +29,7 @@ glyphs = {
 "infantry": ExtResource("m_infantry"),
 "militia": ExtResource("m_militia"),
 "royal": ExtResource("m_royal"),
+"scale_infantry": ExtResource("m_scale_infantry"),
 "spearman": ExtResource("m_spearman"),
 "unknown": ExtResource("m_unknown")
 }
@@ -41,7 +43,7 @@ glyph_share = {
 "hostile": 0.76,
 "own": 0.8
 }
-legend_keys = PackedStringArray("infantry", "heavy_infantry", "axemen", "militia", "spearman", "halberdier", "archers", "cavalry", "artillery", "fleet", "royal", "unknown", "own", "hostile", "ghost")
+legend_keys = PackedStringArray("infantry", "heavy_infantry", "axemen", "militia", "spearman", "halberdier", "scale_infantry", "archers", "cavalry", "artillery", "fleet", "royal", "unknown", "own", "hostile", "ghost")
 marker_size = Vector2(30, 28)
 line_px = 1.6
 frame_px = 2.7

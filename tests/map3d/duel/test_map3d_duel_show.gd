@@ -114,7 +114,7 @@ func test_the_champion_wears_a_crest_in_his_realms_colour() -> void:
 ## Every arm's line can raise its weapons for its champion (BATTLE_PARLEY.md §6): its row names a
 ## CHEER (army_art.csv `duel`) that its model has, played once.
 func test_every_arm_has_its_cheer() -> void:
-	for arm: String in ["infantry", "archers", "axemen", "heavy_infantry", "militia", "cavalry"]:
+	for arm: String in ["infantry", "archers", "axemen", "heavy_infantry", "scale_infantry", "militia", "cavalry"]:
 		var clips: Array = LookTables.all().army_art[arm].duel.get("CHEER", [])
 		assert_false(clips.is_empty(), arm + " names a CHEER")
 		var root := (load(GameArt.path(GameArt.ARMY_MODELS, arm)) as PackedScene).instantiate() as Node3D

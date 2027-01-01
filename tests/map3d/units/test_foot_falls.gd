@@ -4,7 +4,7 @@ extends GutTest
 ## starts in its guard, the rise takes him up where the fall left him, and leaves him in that guard again.
 
 const GLB := "res://assets/3D/units/%s/%s.glb"
-const ARMS: Array[String] = ["infantry", "heavy_infantry", "militia", "axemen", "spearman", "halberdier", "archers"]
+const ARMS: Array[String] = ["infantry", "heavy_infantry", "militia", "axemen", "spearman", "halberdier", "scale_infantry", "archers"]
 const GUARDS: Array[String] = ["STANDBY", "DEFEND", "BRACE"]
 const WAYS: Array[String] = ["BACK", "SIDE"]
 ## The longbowman does not kneel, and his GARRISON, the aim, is what the map plays for DEFEND.

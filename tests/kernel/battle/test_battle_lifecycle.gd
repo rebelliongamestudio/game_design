@@ -542,7 +542,7 @@ func test_march_away_mid_battle_removes_unit() -> void:
 	var s := _campaign(7)
 	_one_tier(0, 0, 600, 0, 0)
 	var mine := _mine().filter(func(code: String) -> bool:  # on foot: a day's march does not take them clear
-		return Units.arm_of(repo, Units.row(repo, code)) in ["infantry", "heavy_infantry", "axemen", "militia", "spearman", "halberdier"])
+		return Units.arm_of(repo, Units.row(repo, code)) in ["infantry", "heavy_infantry", "axemen", "militia", "spearman", "halberdier", "scale_infantry"])
 	var f: String = _theirs()[0]
 	_place(s, mine[0], _spot(s))
 	_place(s, mine[1], _spot(s) + Vector2i(0, 1000))
