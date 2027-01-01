@@ -98,8 +98,8 @@ func __assert_arms(town: String, arms: int) -> void:
 func test_gifts_and_sales_share_the_factors_barns() -> void:
 	s.realm.grain = 50000.0
 	assert_true(__give({"to": "people"}).ok)
-	assert_eq(GoodsFactor.held(s, "civil"), GIFT)
-	var room := GoodsFactor.room(data, s, "civil")
+	assert_eq(GoodsFactor._held(s, "civil"), GIFT)
+	var room := GoodsFactor._room(data, s, "civil")
 	assert_eq(__refused("GOODS_SELL", {"pool": "civil", "gold": room + 1}), "order.refused.goods_factor_full")
 	assert_true(sys.execute(ActionRequest.make("GOODS_SELL", {"pool": "civil", "gold": room}), s).ok)
 	assert_eq(__refused("GOODS_GIVE", {"gold": 1, "to": "people"}), "order.refused.goods_factor_full")

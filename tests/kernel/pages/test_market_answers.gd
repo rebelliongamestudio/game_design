@@ -41,7 +41,7 @@ func __provinces() -> Array[String]:
 
 
 func __need(code: String, pool: String) -> int:
-	return MarketPrice.need(k.data, RealmEconomy.people_of(k.data, k.state, code), pool)
+	return MarketPrice._need(k.data, RealmEconomy.people_of(k.data, k.state, code), pool)
 
 
 ## Every market's stocks and prices, by province code.

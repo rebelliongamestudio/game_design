@@ -171,8 +171,8 @@ func test_the_crowns_stores_go_first_then_his_own_then_the_market() -> void:
 	assert_eq([int(s.realm.strategic), int(s.realm.lord_strategic)], [0, 0])
 	assert_eq([stocks[0] - __stock(home), stocks[1] - __stock(__elsewhere())], [300, 200],
 		"his own province first, though it is the dearer")
-	assert_eq([MarketCauses.units(s.market.provinces[home].strategic, "army"),
-		MarketCauses.units(s.market.provinces[__elsewhere()].strategic, "army")], [-300, -200])
+	assert_eq([MarketCauses._units(s.market.provinces[home].strategic, "army"),
+		MarketCauses._units(s.market.provinces[__elsewhere()].strategic, "army")], [-300, -200])
 	assert_eq(int(s.realm.treasury), 100000 - cost)
 	var stores := __lines(out, "world.month.gear_stores")
 	assert_eq(stores.map(func(line: Change.OfMetric) -> Array: return [line.metric, int(line.delta)]),

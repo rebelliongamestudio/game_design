@@ -152,7 +152,7 @@ static func set_to(repo: DataRepository, state: GameState, path: String, value: 
 		REGIMENT:
 			return __set_regiment(repo, state, parts[1], parts[2], int(to), why)
 		__MARKET:
-			__set_market(state, parts[1], parts[2], int(to))
+			ProvinceMarkets.set_figure(state, parts[1], parts[2], int(to))
 		_:
 			return WorldLedger.apply(repo, state, path, to - figure.now, why, "dev", false, MilitaryCohort.held_at(repo, state, path)).refused
 	return Msg.ok()
@@ -176,7 +176,7 @@ static func __of_realm(repo: DataRepository, state: GameState, code: String) -> 
 ## A market's two stocks, each up to what lies there if that is more, its two prices, within what a market asks, and
 ## its hands, within the fewest and the most.
 static func __of_market(repo: DataRepository, state: GameState, code: String) -> Array[Figure]:
-	var market: ProvinceMarket = state.market.provinces.get(code)
+	var market := ProvinceMarkets.market_of(state, code)
 	if market == null:
 		return []
 	var out: Array[Figure] = []
@@ -266,19 +266,6 @@ static func __set_house(repo: DataRepository, state: GameState, family: String, 
 		return
 	HouseBook.edit_of(state, family).purse += delta
 	HouseContract.log_line(repo, state, family, HouseBook.AID, delta, why)
-
-
-## `name` is `<pool>_stock`, `<pool>_price` or `hands`.
-static func __set_market(state: GameState, code: String, name: String, to: int) -> void:
-	var market := state.market.market_to_write(code)
-	if name == "hands":
-		market.hands = to
-		return
-	var shelf := market.shelf(name.get_slice("_", 0))
-	if name.ends_with("_stock"):
-		shelf.stock = to
-	else:
-		shelf.price = to
 
 
 static func __set_regiment(repo: DataRepository, state: GameState, code: String, name: String, to: int, why: Dictionary) -> Dictionary:

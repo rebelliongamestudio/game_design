@@ -55,7 +55,7 @@ func __chain() -> Array[String]:
 
 
 func __need(code: String, pool: String) -> int:
-	return MarketPrice.need(repo, RealmEconomy.people_of(repo, state, code), pool)
+	return MarketPrice._need(repo, RealmEconomy.people_of(repo, state, code), pool)
 
 
 func __stock(code: String, pool: String) -> int:
@@ -64,7 +64,7 @@ func __stock(code: String, pool: String) -> int:
 
 ## The price the stock of `code` asks as it stands.
 func __asked(code: String, pool: String) -> int:
-	return MarketPrice.asked(repo, MarketPrice.cover(repo, __stock(code, pool), __need(code, pool)))
+	return MarketPrice._asked(repo, MarketPrice._cover(repo, __stock(code, pool), __need(code, pool)))
 
 
 ## Has `code` hold `cover` per mille of its month's need of each pool.
@@ -117,7 +117,7 @@ func __trade(besieged: Array[String] = []) -> Dictionary[String, ProvinceMarkets
 	var months: Dictionary[String, ProvinceMarkets.Month] = {}
 	for code: String in __provinces():
 		months[code] = ProvinceMarkets.Month.of(repo, state, code)
-	MarketTrade.settle(repo, state, besieged, months)
+	MarketTrade._settle(repo, state, besieged, months)
 	return months
 
 
@@ -176,7 +176,7 @@ func test_nothing_moves_for_less_than_the_haul() -> void:
 		repo.balance["market_haul_%s" % pool] = float(haul)
 		var need := __need(pair[1], pool)
 		var stock := need * normal / 1000
-		while MarketPrice.asked(repo, MarketPrice.cover(repo, stock - 1, need)) - ProvinceMarket.BASE_PRICE <= haul:
+		while MarketPrice._asked(repo, MarketPrice._cover(repo, stock - 1, need)) - ProvinceMarket.BASE_PRICE <= haul:
 			stock -= 1
 		__hold(pair[0], normal)
 		state.market.market_to_write(pair[1]).shelf(pool).stock = stock
@@ -260,10 +260,10 @@ func test_no_goods_pass_a_besieged_or_an_occupied_seat() -> void:
 	var pair := __pair()
 	var seats: Array[String] = [state.land.seat_of(pair[0]), state.land.seat_of(pair[1])]
 	var normal := int(repo.bal("market_cover_normal"))
-	assert_true(MarketTrade.is_open(repo, state, [], pair[0], pair[1]))
+	assert_true(MarketTrade._is_open(repo, state, [], pair[0], pair[1]))
 	for i in 2:
 		var besieged: Array[String] = [seats[i]]
-		assert_false(MarketTrade.is_open(repo, state, besieged, pair[0], pair[1]), "besieged %d" % i)
+		assert_false(MarketTrade._is_open(repo, state, besieged, pair[0], pair[1]), "besieged %d" % i)
 		__level()
 		__hold(pair[i], 2 * normal if i == 0 else 0)
 		var held := __stock(pair[i], "civil")
@@ -273,13 +273,13 @@ func test_no_goods_pass_a_besieged_or_an_occupied_seat() -> void:
 	for i in 2:
 		state.land.occupy(Occupation.make(seats[i], repo.resolve_realm("neighbor_realm"),
 			repo.resolve_realm("player_realm"), "", "", "", state.absolute_day(), {}))
-		assert_false(MarketTrade.is_open(repo, state, [], pair[0], pair[1]), "occupied %d" % i)
+		assert_false(MarketTrade._is_open(repo, state, [], pair[0], pair[1]), "occupied %d" % i)
 		__level()
 		__hold(pair[i], 2 * normal if i == 0 else 0)
 		var months := __trade()
 		__assert_untouched(months[pair[i]], "occupied %d" % i)
 		state.land.end_occupation(seats[i])
-	assert_true(MarketTrade.is_open(repo, state, [], pair[0], pair[1]))
+	assert_true(MarketTrade._is_open(repo, state, [], pair[0], pair[1]))
 
 
 func test_only_the_seat_cuts_a_province_off() -> void:
@@ -290,7 +290,7 @@ func test_only_the_seat_cuts_a_province_off() -> void:
 		towns.erase(state.land.seat_of(code))
 		besieged.append_array(towns)
 	assert_gt(besieged.size(), 0, "the pair has towns that are not seats")
-	assert_true(MarketTrade.is_open(repo, state, besieged, pair[0], pair[1]))
+	assert_true(MarketTrade._is_open(repo, state, besieged, pair[0], pair[1]))
 
 
 func test_a_province_without_a_town_keeps_its_roads_open() -> void:
@@ -299,7 +299,7 @@ func test_a_province_without_a_town_keeps_its_roads_open() -> void:
 	state.land.join(state.land.manors_of(pair[0]).filter(   # its towns go, each with the manor it stands in
 		func(cell: int) -> bool: return repo.manor(cell).burg_code in towns), pair[1])
 	assert_eq(state.land.seat_of(pair[0]), "", "no town is left to it")
-	assert_true(MarketTrade.is_open(repo, state, [], pair[0], pair[1]))
+	assert_true(MarketTrade._is_open(repo, state, [], pair[0], pair[1]))
 	__level()
 	__hold(pair[1], 0)
 	var months := __trade(__all_but(pair))
@@ -312,8 +312,8 @@ func test_no_goods_leave_the_realm() -> void:
 	var code := __pair()[0]
 	var other := __pair()[1]
 	assert_true(MapOwnership.set_owner(repo, state, other, repo.resolve_realm("neighbor_realm"), "a test"))
-	assert_false(MarketTrade.is_open(repo, state, [], code, other))
-	assert_false(MarketTrade.is_open(repo, state, [], other, code))
+	assert_false(MarketTrade._is_open(repo, state, [], code, other))
+	assert_false(MarketTrade._is_open(repo, state, [], other, code))
 
 
 func test_nothing_moves_to_or_from_a_lost_province_that_is_still_among_the_months() -> void:
@@ -329,7 +329,7 @@ func test_nothing_moves_to_or_from_a_lost_province_that_is_still_among_the_month
 		var months: Dictionary[String, ProvinceMarkets.Month] = {}
 		for code: String in codes:
 			months[code] = ProvinceMarkets.Month.of(repo, state, code)
-		MarketTrade.settle(repo, state, [], months)
+		MarketTrade._settle(repo, state, [], months)
 		__assert_untouched(months[pair[i]], "lost %d" % i)
 		assert_eq(__stock(pair[i], "civil"), held, "lost %d" % i)
 		assert_true(MapOwnership.set_owner(repo, state, pair[i], repo.resolve_realm("player_realm"), "a test"))
@@ -361,7 +361,7 @@ func test_a_month_trades_after_the_eating_and_prices_after_the_trade() -> void:
 		assert_eq(month.eaten[pool], 0, "%s: eaten before anything came" % pool)
 		assert_gt(month.came[pool], 0, pool)
 		assert_eq(__stock(pair[1], pool), month.came[pool], pool)
-		var price := MarketPrice.next(repo, ProvinceMarket.BASE_PRICE, __asked(pair[1], pool))
+		var price := MarketPrice._next(repo, ProvinceMarket.BASE_PRICE, __asked(pair[1], pool))
 		assert_eq(state.market.provinces[pair[1]].shelf(pool).price, price, pool)
 
 

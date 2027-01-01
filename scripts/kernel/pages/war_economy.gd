@@ -53,7 +53,7 @@ static func market_of_town(repo: DataRepository, burg: String) -> String:
 static func food_price_permille(repo: DataRepository, state: GameState, market_id: String) -> int:
 	if state != null and repo.market_towns.has(market_id):
 		var province := state.land.province_of_town(repo.market_towns[market_id])
-		if state.market.provinces.has(province):
+		if ProvinceMarkets.market_of(state, province) != null:
 			return ProvinceMarkets.posted_price(state, province, "civil")
 	var paid := 0.0
 	var list := 0.0

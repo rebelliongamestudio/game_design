@@ -85,25 +85,25 @@ func __seats() -> Array[String]:
 
 func test_a_cause_enters_at_its_place_and_leaves_at_nothing() -> void:
 	var shelf := MarketShelf.new()
-	MarketCauses.note(shelf, "king", 5)
-	MarketCauses.note(shelf, "fields", -3)
-	MarketCauses.note(shelf, "trade", 2)
-	MarketCauses.note(shelf, "hands", 0)
+	MarketCauses._note(shelf, "king", 5)
+	MarketCauses._note(shelf, "fields", -3)
+	MarketCauses._note(shelf, "trade", 2)
+	MarketCauses._note(shelf, "hands", 0)
 	assert_eq(__held(shelf), [["fields", -3000], ["trade", 2000], ["king", 5000]])
-	MarketCauses.note(shelf, "trade", -2)
-	MarketCauses.note(shelf, "king", 1)
+	MarketCauses._note(shelf, "trade", -2)
+	MarketCauses._note(shelf, "king", 1)
 	assert_eq(__held(shelf), [["fields", -3000], ["king", 6000]])
-	assert_eq([MarketCauses.units(shelf, "king"), MarketCauses.units(shelf, "army")], [6, 0])
+	assert_eq([MarketCauses._units(shelf, "king"), MarketCauses._units(shelf, "army")], [6, 0])
 
 
 func test_an_old_cause_fades() -> void:
 	var code := __province()
-	MarketCauses.note(__shelf(code, "civil"), "king", 1000)
+	MarketCauses._note(__shelf(code, "civil"), "king", 1000)
 	__play(1)
 	var kept := int(repo.bal("market_cause_kept"))
-	assert_eq(MarketCauses.units(state.market.provinces[code].civil, "king"), 1000 * kept / 1000)
+	assert_eq(MarketCauses._units(state.market.provinces[code].civil, "king"), 1000 * kept / 1000)
 	__play(11)
-	assert_between(MarketCauses.units(state.market.provinces[code].civil, "king"), 1, 79)
+	assert_between(MarketCauses._units(state.market.provinces[code].civil, "king"), 1, 79)
 	__play(60)
 	assert_false(state.market.provinces[code].civil.causes.any(func(c: MarketCause) -> bool: return c.code == "king"),
 		"faded to nothing, it leaves the list")
@@ -114,8 +114,8 @@ func test_a_unit_a_month_does_not_vanish() -> void:
 	var code := __province()
 	for i in 40:
 		__play(1)
-		MarketCauses.note(__shelf(code, "civil"), "king", 1)
-	assert_between(MarketCauses.units(state.market.provinces[code].civil, "king"), 4, 5)
+		MarketCauses._note(__shelf(code, "civil"), "king", 1)
+	assert_between(MarketCauses._units(state.market.provinces[code].civil, "king"), 4, 5)
 
 
 ## Units, more goods positive: the hazards' share of the fields, what the hands turn, what goes by the roads, what
@@ -133,18 +133,18 @@ func test_the_month_keeps_each_cause() -> void:
 	var month: ProvinceMarkets.Month = ProvinceMarkets.settle_month(repo, state, __seats())[code]   # no road
 	for pool: String in GoodWorth.POOLS:
 		var need := __need(code, pool)
-		var plain := MarketPrice.need(repo, 1_000_000, pool)
+		var plain := MarketPrice._need(repo, 1_000_000, pool)
 		var share := int(repo.bal("market_share_%s" % pool))
 		var shelf := state.market.provinces[code].shelf(pool)
-		assert_eq(MarketCauses.units(shelf, "fields"), -(rent.lost_of(pool) * share / 1000), pool)
-		var comes := MarketHands.shifted(repo, month.rest["civil"], month.rest["strategic"], 1200)
-		assert_eq(MarketCauses.units(shelf, "hands"), (comes.x if pool == "civil" else comes.y) - month.rest[pool], pool)
-		assert_eq(MarketCauses.units(shelf, "trade"), 0, pool)
-		assert_eq(MarketCauses.units(shelf, "thrift"), need - MarketPrice.eaten(repo, need, 1500), pool)
-		assert_eq(MarketCauses.units(shelf, "law"),
-			MarketPrice.eaten(repo, plain, 1500) - MarketPrice.eaten(repo, need, 1500), pool)
-	assert_gt(MarketCauses.units(state.market.provinces[code].civil, "law"), 0, "the ration leaves more")
-	assert_eq(MarketCauses.units(state.market.provinces[code].strategic, "law"), 0, "no law of arms")
+		assert_eq(MarketCauses._units(shelf, "fields"), -(rent.lost_of(pool) * share / 1000), pool)
+		var comes := MarketHands._shifted(repo, month.rest["civil"], month.rest["strategic"], 1200)
+		assert_eq(MarketCauses._units(shelf, "hands"), (comes.x if pool == "civil" else comes.y) - month.rest[pool], pool)
+		assert_eq(MarketCauses._units(shelf, "trade"), 0, pool)
+		assert_eq(MarketCauses._units(shelf, "thrift"), need - MarketPrice._eaten(repo, need, 1500), pool)
+		assert_eq(MarketCauses._units(shelf, "law"),
+			MarketPrice._eaten(repo, plain, 1500) - MarketPrice._eaten(repo, need, 1500), pool)
+	assert_gt(MarketCauses._units(state.market.provinces[code].civil, "law"), 0, "the ration leaves more")
+	assert_eq(MarketCauses._units(state.market.provinces[code].strategic, "law"), 0, "no law of arms")
 
 
 ## What the hands bring is told before a filling market takes its part of it.
@@ -155,16 +155,16 @@ func test_the_hands_cause_is_what_the_hands_bring() -> void:
 		__shelf(code, pool).stock = __need(code, pool) * 100
 	state.market.market_to_write(code).hands = 1200
 	var month: ProvinceMarkets.Month = ProvinceMarkets.settle_month(repo, state, __seats())[code]
-	var comes := MarketHands.shifted(repo, month.rest["civil"], month.rest["strategic"], 1200)
+	var comes := MarketHands._shifted(repo, month.rest["civil"], month.rest["strategic"], 1200)
 	assert_ne(comes.y, month.made["strategic"], "the full market took less than came")
-	assert_eq(MarketCauses.units(state.market.provinces[code].strategic, "hands"), comes.y - month.rest["strategic"])
+	assert_eq(MarketCauses._units(state.market.provinces[code].strategic, "hands"), comes.y - month.rest["strategic"])
 
 
 func test_what_came_and_went_is_the_trade_cause() -> void:
 	var month := __play(1)
 	for code: String in __provinces():
 		for pool: String in GoodWorth.POOLS:
-			assert_eq(MarketCauses.units(state.market.provinces[code].shelf(pool), "trade"),
+			assert_eq(MarketCauses._units(state.market.provinces[code].shelf(pool), "trade"),
 				month[code].came[pool] - month[code].went[pool], "%s %s" % [code, pool])
 
 
@@ -213,12 +213,12 @@ func test_each_cause_says_what_it_is_worth() -> void:
 	shelf.causes.clear()
 	shelf.stock = 40000   # asks 1333
 	shelf.price = 1500
-	MarketCauses.note(shelf, "king", -6000)    # 100 per mille
-	MarketCauses.note(shelf, "trade", 3000)    # -50
-	MarketCauses.note(shelf, "law", -1)        # nothing
+	MarketCauses._note(shelf, "king", -6000)    # 100 per mille
+	MarketCauses._note(shelf, "trade", 3000)    # -50
+	MarketCauses._note(shelf, "law", -1)        # nothing
 	# land 283 and step 167 are what is left: 2 - 1 + 5.66 + 3.34 gold, to 10 by the largest remainder
 	assert_eq(__lines(code, "civil"), [["land", 6], ["step", 3], ["king", 2], ["trade", -1]])
-	MarketCauses.note(shelf, "hands", -6000)   # 100, and the land 100 less
+	MarketCauses._note(shelf, "hands", -6000)   # 100, and the land 100 less
 	assert_eq(__lines(code, "civil"), [["land", 4], ["step", 3], ["hands", 2], ["king", 2], ["trade", -1]],
 		"like gold in the order of the codes, the land and the step last")
 
@@ -231,7 +231,7 @@ func test_a_store_over_the_normal_cover_moves_the_price_less() -> void:
 	shelf.causes.clear()
 	shelf.stock = 90000   # asks 800
 	shelf.price = 800
-	MarketCauses.note(shelf, "trade", 3000)   # -20 per mille, and the land -180: -0.4 and -3.6 gold, to -4
+	MarketCauses._note(shelf, "trade", 3000)   # -20 per mille, and the land -180: -0.4 and -3.6 gold, to -4
 	assert_eq(__lines(code, "civil"), [["land", -4]])
 
 
@@ -243,7 +243,7 @@ func test_the_realm_weighs_its_provinces_by_their_needs() -> void:
 		shelf.causes.clear()
 		shelf.stock = __need(codes[i], "civil") * 3   # the normal cover: the base price is asked
 		shelf.price = 2000 if i == 1 else 1000
-	MarketCauses.note(__shelf(codes[0], "civil"), "king", -6000)   # 100 per mille there, 25 over the realm
+	MarketCauses._note(__shelf(codes[0], "civil"), "king", -6000)   # 100 per mille there, 25 over the realm
 	var answers := MarketAnswers.new(repo, func() -> GameState: return state)
 	assert_eq(answers.gold_a_cart("", "civil"), 35, "20 and 40 gold, three parts of four the dearer")
 	assert_eq(__lines("", "civil"), [["step", 15], ["king", 1], ["land", -1]])

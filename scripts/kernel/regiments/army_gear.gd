@@ -11,7 +11,7 @@ extends RefCounted
 ## costs the regiments training. Whole numbers; no RNG.
 
 const POOL := "strategic"
-## The cause under which a market keeps what the army took off it (MarketCauses.CODES).
+## The cause under which a market keeps what the army took off it (MarketCauses._CODES).
 const CAUSE := "army"
 ## The metrics of the crown's stores of strategic goods and of the king's own, in the order they give.
 const STORES: Array[String] = ["strategic", "lord_strategic"]
@@ -137,7 +137,7 @@ static func __buy(repo: DataRepository, state: GameState, besieged: Array[String
 static func __lots(repo: DataRepository, state: GameState, besieged: Array[String],
 		lacking: Dictionary) -> Array[Dictionary]:
 	var for_sale: Dictionary[String, int] = {}
-	for province: String in state.market.provinces:
+	for province in ProvinceMarkets.codes(state):
 		if CrownTrade.has_market(repo, state, province) and MarketTrade.is_free(repo, state, besieged, province):
 			for_sale[province] = CrownTrade.for_sale(repo, state, POOL, province)
 	var at_home: Dictionary[String, int] = {}

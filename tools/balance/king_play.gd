@@ -382,8 +382,8 @@ func __rule(king: String) -> void:
 			__heed_the_pay()
 		match king:
 			"steward", "hirer", "raiser": __take_advice()
-			"builder": __build(GoodsFactor.a_month(repo, __state()))
-			"dumper": __build(GoodsFactor.barns(repo, __state()))
+			"builder": __build(GoodsFactor._a_month(repo, __state()))
+			"dumper": __build(GoodsFactor._barns(repo, __state()))
 			"soldier", "captain", "reclaimer": __raise()
 			"gentle": __be_gentle()
 			"hard": __be_hard()
@@ -530,7 +530,7 @@ func __build(most: int) -> void:
 			var site := __site_for(work)
 			if site == null or not __order(site):
 				break
-	var left := mini(most, GoodsFactor.room(repo, __state(), "civil"))
+	var left := mini(most, GoodsFactor._room(repo, __state(), "civil"))
 	var own := mini(int(__state().realm.lord_civil), left)
 	if own > 0:
 		var gift := ActionRequest.make("GOODS_GIVE", {"gold": own, "to": LordGoods.PEOPLE})

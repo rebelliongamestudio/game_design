@@ -257,8 +257,8 @@ func __buy_grain(state: GameState, concern: Concern, treasury_income: Variant) -
 	if Bond.is_noted(state) or concern.in_time:
 		return []
 	var market := CrownTrade.REALM
-	var most := int(state.realm.treasury * data.bal("advice_trade_permille")
-		/ CrownTrade.buy_permille(data, state, "civil", market))
+	var most := CrownTrade.affords(data, state, "civil", market,
+		int(state.realm.treasury * data.bal("advice_trade_permille") / 1000.0))
 	var gold := __in_steps(mini(mini(most, ceili(concern.line - concern.value)),
 		CrownTrade.for_sale(data, state, "civil", market)))
 	if gold == 0:
@@ -349,8 +349,8 @@ func __grant_relief(state: GameState) -> Array[Suggestion]:
 ## `line`, at most the share he advises and what the factor sells on in a month, and only what he takes.
 func __for_the_factor(state: GameState, metric: String, line: float) -> int:
 	var stock: float = state.realm.figure(metric)
-	var most := mini(int(stock * data.bal("advice_trade_permille") / 1000.0), GoodsFactor.a_month(data, state))
-	return __in_steps(mini(mini(int(stock - line), most), GoodsFactor.room(data, state, "civil")))
+	var most := int(stock * data.bal("advice_trade_permille") / 1000.0)
+	return __in_steps(mini(mini(int(stock - line), most), GoodsFactor.takes_for_a_month(data, state, "civil")))
 
 
 ## `gold` in whole steps of advice_trade_step, 0 when it is less than one.

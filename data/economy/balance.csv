@@ -73,6 +73,6 @@ market_hands_most,1500,"ECONOMY (tune): per mille of the hands at rest; the most
 market_hands_step,50,"ECONOMY (tune): per mille of the hands at rest; the most a province's hands move in a month"
 market_hands_weight,10,"ECONOMY (tune): units of civil goods lost for each unit of strategic goods that more hands gain, and gained for each that fewer lose"
 market_hands_reach,300,"ECONOMY (tune): per mille of the civil goods that come with the hands at rest; the most that hands add to them or take from them"
-market_full_cover,6000,"ECONOMY (tune): per mille of a month; a market that holds more of a pool than this takes less than all of what its own rent brings over the month's need (MarketPrice.taken)"
+market_full_cover,6000,"ECONOMY (tune): per mille of a month; a market that holds more of a pool than this takes less than all of what its own rent brings over the month's need (MarketPrice._taken)"
 market_full_end,9000,"ECONOMY (tune): per mille of a month, over market_full_cover; a market that holds this much of a pool takes nothing of its own rent over the month's need. The share taken falls by a straight line between the two"
 market_cause_kept,800,"ECONOMY (tune): per mille of what a market's shelf keeps of each cause of its stock that it still keeps a month later (MarketCauses)"
