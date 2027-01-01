@@ -32,6 +32,9 @@ msgstr "步兵"
 msgid "army.arm.militia"
 msgstr "民兵"
 
+msgid "army.arm.scale_infantry"
+msgstr "鳞甲步兵"
+
 msgid "army.arm.spearman"
 msgstr "枪兵"
 
@@ -7155,6 +7158,15 @@ msgstr "你的王国在学问、手艺和火炮这条路上走了多远。你的
 
 msgid "data.book.renaissance.title"
 msgstr "文艺复兴"
+
+msgid "data.book.scale_infantry.lines"
+msgstr "对斧兵：攻 {axe_attack_signed}%，守 {axe_defence_signed}%|对步兵：攻 {foot_attack_signed}%，守 {foot_defence_signed}%|对枪兵：守 {spear_defence_signed}%|一个人的兵器和甲：鳞甲步兵 {scale_gold} 金，重步兵 {plate_gold} 金|行军：每天 {scale_km} 公里，重步兵 {plate_km} 公里"
+
+msgid "data.book.scale_infantry.rule"
+msgstr "身披钢鳞甲的步兵，甲片像鱼鳞一样一层压一层。刀剑斧头砍上去都会滑开，哪里的阵线快被斧兵劈开，就把他们派到哪里。尖的就不一样了：枪尖能从鳞片底下挑进去，枪兵和长戟兵都懂这个。他们比板甲便宜，走得也快一点，守在城墙后面差不多一样牢靠。"
+
+msgid "data.book.scale_infantry.title"
+msgstr "鳞甲步兵"
 
 msgid "data.book.seals.history"
 msgstr "圣奥尔本斯修道院的院长下葬那天，他的大印要拿到祭坛前，当着众人用锤子敲碎。1479 年阿拉贡国王胡安二世下葬时，他的一枚印也是这样敲碎的。"
@@ -16153,6 +16165,12 @@ msgstr "港口"
 msgid "data.icon.port.tooltip"
 msgstr "港口：船只与海上贸易往来于此。"
 
+msgid "data.icon.scale_infantry.label"
+msgstr "鳞甲步兵"
+
+msgid "data.icon.scale_infantry.tooltip"
+msgstr "身披钢鳞甲的步兵。刀剑斧头砍不透，枪尖却挡不住。"
+
 msgid "data.icon.shanty.label"
 msgstr "棚户区"
 
@@ -16587,6 +16605,36 @@ msgstr "绗缝棉衣"
 
 msgid "data.kit.militia.tunic.note"
 msgstr "填棉绗缝，腰间束带，长及大腿，染成本国颜色；内着长裤与皮靴"
+
+msgid "data.kit.scale_infantry.clothes.label"
+msgstr "内袍与衣袖"
+
+msgid "data.kit.scale_infantry.clothes.note"
+msgstr "鳞甲下的羊毛衣，染成本国的颜色"
+
+msgid "data.kit.scale_infantry.helmet.label"
+msgstr "面甲盔"
+
+msgid "data.kit.scale_infantry.helmet.note"
+msgstr "护住整个头的钢盔，面甲掀起"
+
+msgid "data.kit.scale_infantry.scales.label"
+msgstr "鳞甲"
+
+msgid "data.kit.scale_infantry.scales.note"
+msgstr "钢片如鱼鳞，层层缀在皮衣上，前面开衩好迈腿"
+
+msgid "data.kit.scale_infantry.shield.label"
+msgstr "圆盾"
+
+msgid "data.kit.scale_infantry.shield.note"
+msgstr "包钢的圆盾"
+
+msgid "data.kit.scale_infantry.sword.label"
+msgstr "短剑"
+
+msgid "data.kit.scale_infantry.sword.note"
+msgstr "剑身宽短，适合贴身混战"
 
 msgid "data.kit.spearman.cuirass.label"
 msgstr "胸甲"
@@ -20181,6 +20229,9 @@ msgstr "步兵"
 msgid "data.world_field.military_kingdoms___militia.label"
 msgstr "民兵"
 
+msgid "data.world_field.military_kingdoms___scale_infantry.label"
+msgstr "鳞甲步兵"
+
 msgid "data.world_field.military_kingdoms___spearman.label"
 msgstr "枪兵"
 
@@ -23673,6 +23724,9 @@ msgstr "步兵"
 
 msgid "map.unit_type.militia.label"
 msgstr "民兵"
+
+msgid "map.unit_type.scale_infantry.label"
+msgstr "鳞甲步兵"
 
 msgid "map.unit_type.spearman.label"
 msgstr "枪兵"

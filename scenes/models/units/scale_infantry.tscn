@@ -1,0 +1,27 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/3D/units/scale_infantry/scale_infantry.glb" id="1_glb"]
+[ext_resource type="Texture2D" path="res://assets/3D/units/scale_infantry/scale_infantry_atlas.jpg" id="2_base"]
+[ext_resource type="Texture2D" path="res://assets/3D/units/scale_infantry/scale_infantry_atlas_mr.jpg" id="3_mr"]
+[ext_resource type="Texture2D" path="res://assets/3D/units/scale_infantry/scale_infantry_atlas_n.jpg" id="4_n"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_scale"]
+resource_name = "scale_infantry_atlas_mat"
+cull_mode = 2
+albedo_texture = ExtResource("2_base")
+metallic = 1.0
+metallic_texture = ExtResource("3_mr")
+metallic_texture_channel = 2
+roughness_texture = ExtResource("3_mr")
+roughness_texture_channel = 1
+normal_enabled = true
+normal_texture = ExtResource("4_n")
+
+[node name="ScaleInfantry" instance=ExtResource("1_glb")]
+editor_description = "One FIGURE of a scale infantry regiment's piece: the body tools/units3d/scale_soldier/install.py put in the game, on the heavy infantry's skeleton with 24 bones more for his skirt. The 3D map (Map3DLayerUnits) stands instances of this scene in formation and plays its clips by order. Its material, shadow and look are edited HERE; the clips' loops are the .glb's import settings; its sizes are data/screens/map3d/army_art.csv."
+
+[node name="Skeleton3D" parent="inf_rig" index="0"]
+modifier_callback_mode_process = 2
+
+[node name="scale_infantry" parent="inf_rig/Skeleton3D" index="0"]
+surface_material_override/0 = SubResource("StandardMaterial3D_scale")

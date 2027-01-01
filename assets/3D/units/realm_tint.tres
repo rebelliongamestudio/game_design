@@ -9,6 +9,7 @@
 [ext_resource type="Material" path="res://scenes/map3d/materials/unit_realm_tint_spearman.tres" id="8_spear"]
 [ext_resource type="Material" path="res://scenes/map3d/materials/unit_realm_tint_halberdier.tres" id="9_halberd"]
 [ext_resource type="Material" uid="uid://or4li50sgs2a" path="res://scenes/map3d/materials/unit_realm_tint_commander.tres" id="7_0bxp6"]
+[ext_resource type="Material" path="res://scenes/map3d/materials/unit_realm_tint_scale_infantry.tres" id="10_scale"]
 
 [resource]
 script = ExtResource("2_no1d4")
@@ -23,5 +24,6 @@ art = Dictionary[String, Resource]({
 "infantry": ExtResource("1_ujrw1"),
 "militia": ExtResource("5_fpujd"),
 "royal": ExtResource("5_roy"),
+"scale_infantry": ExtResource("10_scale"),
 "spearman": ExtResource("8_spear")
 })

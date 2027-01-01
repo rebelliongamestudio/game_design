@@ -9,7 +9,7 @@ extends GutTest
 const Fixture := preload("res://tests/map3d/piece_fixture.gd")
 const SuiteData := preload("res://tests/suite_data.gd")
 const Tip := preload("res://tests/map3d/weapon_tip.gd")
-const ARMS := ["infantry", "axemen", "heavy_infantry", "militia", "archers", "cavalry"]
+const ARMS := ["infantry", "axemen", "heavy_infantry", "scale_infantry", "militia", "archers", "cavalry"]
 ## Arms whose `reach` is measured here and which stand in no pairing below. Two
 ## blocks stand half of each one's longest blow from the middle (Map3DBlock.hold_of), which lands a blow in
 ## the chest only between weapons of nearly one length: the spearman's 2.2 m thrust ends up to 0.25 m past
@@ -178,7 +178,7 @@ static func _overlap(a: Map3DDuellist, xa: Vector2, yaw_a: float, b: Map3DDuelli
 
 ## The front rank of a block of `arm` in the cell at `at`, looking `yaw`, drawn at a miniature's
 ## scale (`K` world metres to its model metre), closed on the block a lane before it.
-const K := {"infantry": 25.84, "axemen": 25.84, "heavy_infantry": 25.84, "militia": 25.84, "archers": 25.72, "cavalry": 18.19}
+const K := {"infantry": 25.84, "axemen": 25.84, "heavy_infantry": 25.84, "scale_infantry": 25.84, "militia": 25.84, "archers": 25.72, "cavalry": 18.19}
 func _front(arm: String, code: String, at: Vector2, yaw: float) -> Array[Map3DDuellist]:
 	var repo := SuiteData.repo()
 	var k: float = K[arm]

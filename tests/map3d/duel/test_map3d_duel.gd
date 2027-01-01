@@ -128,7 +128,7 @@ func test_a_pairs_spacing_read_back_is_the_one_worked_out_afresh() -> void:
 		f.child = child
 		return f
 	var figs: Array = []
-	for model: String in ["infantry", "axemen", "heavy_infantry", "militia", "archers", "cavalry"]:
+	for model: String in ["infantry", "axemen", "heavy_infantry", "scale_infantry", "militia", "archers", "cavalry"]:
 		figs.append(figure.call(model, 2.0, 1.8, Vector2(0.3, 0.3)))
 		figs.append(figure.call(model, 2.3, 1.8, Vector2(0.5, 1.1)))
 	var asked := 0
@@ -139,7 +139,7 @@ func test_a_pairs_spacing_read_back_is_the_one_worked_out_afresh() -> void:
 				assert_eq(Map3DDuel.pair_spacing(a, b, tune[0], tune[1], tune[2]), fresh)
 				assert_eq(Map3DDuel.pair_spacing(a, b, tune[0], tune[1], tune[2]), fresh, "and the same asked again")
 				asked += 1
-	assert_eq(asked, 288)
+	assert_eq(asked, 392)
 	var a: Map3DDuellist = figs[0]
 	var b: Map3DDuellist = figs[11]
 	var before := Map3DDuel.pair_spacing(a, b, 1.0, 0.04, 0.12)

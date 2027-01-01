@@ -6,21 +6,27 @@ extends RefCounted
 ## their last pose, so a clip runs at its own pace and the figure's place on the ground still moves
 ## in every frame. It advances every player of a piece and of its commander, those near by in every
 ## frame; a figure taken out of its piece (the fallen, the men leaving a field) is handed back to
-## the engine (Map3DAnimator.by_hand).
+## the engine (Map3DAnimator.by_hand). A figure whose cloth has bones of its own leaves them still while
+## he is small (FarCloth).
+
+const CHANGES := 4  ## figures a frame that take other clips as they grow or shrink: each costs a fifth of a millisecond
 
 ## A player it advances: the time it is behind, and how much of it calls for a pose.
 class Beat:
 	var anim: AnimationPlayer
 	var owed := 0.0
 	var clip := ""  ## what it played when last posed
+	var hung := ""  ## the clip its cloth hangs for while it wears its far clips
 	var due := INF  ## before its first pose, its turn in the interval: the figures of a piece take turns
 
 var __beats: Dictionary[int, Beat] = {}  ## by the player's instance id
+var __changes := 0  ## figures that may still change their clips in this frame
 
 
 ## After the pieces are placed and their clips picked: poses those whose turn it is. A piece off
 ## the view is not posed; its clips go on from there when it is seen again.
 func step(cam: Map3DCameraView, pieces: Dictionary, delta: float) -> void:
+	__changes = CHANGES
 	for code: String in pieces:
 		var piece: Map3DPiece = pieces[code]
 		if not piece.lag.running:
@@ -30,6 +36,7 @@ func step(cam: Map3DCameraView, pieces: Dictionary, delta: float) -> void:
 		var moves := rate(px, false)
 		for i in piece.build.anims.size():
 			__beat(piece.build.anims[i], stands, moves, delta, code, i)
+			__drape(piece.build.anims[i], px)
 		var rider := Map3DCommanderRider.of_piece(piece)
 		if rider != null:
 			__beat(rider.player(), stands, moves, delta, code, piece.build.anims.size())
@@ -48,6 +55,7 @@ func step_camps(cam: Map3DCameraView, camps: Array, delta: float) -> void:
 		var px := camp.man_m() / maxf(cam.camera.global_position.distance_to(camp.ground()) * cam.px_per_dist(), 0.0001)
 		for i in camp.anims.size():
 			__beat(camp.anims[i], rate(px, true), rate(px, false), delta, camp.name, i)
+			__drape(camp.anims[i], px)
 
 
 ## How high `piece`'s figures stand on the screen, in the view's own pixels.
@@ -70,6 +78,24 @@ static func rate(px: float, stands: bool) -> float:
 ## frame. The piece's code says where they begin, so two pieces do not keep the same beat.
 static func __turn(code: String, index: int) -> float:
 	return fmod(code.hash() % 1009 / 1009.0 + index * 0.618034, 1.0)
+
+
+## The cloth of `anim`'s figure, `px` high: still under map3d_pose_cloth_px, and moving again only
+## map3d_pose_cloth_margin above it, so a zoom resting at the line changes nothing.
+func __drape(anim: AnimationPlayer, px: float) -> void:
+	var cloth := FarCloth.of(anim)
+	if cloth == null or not Map3DAnimator.runs(anim):
+		return
+	var beat := __beats[anim.get_instance_id()]
+	var worn := cloth.worn(anim)
+	var line := LookTables.number("map3d_pose_cloth_px")
+	var far := px < (line * (1.0 + LookTables.number("map3d_pose_cloth_margin")) if worn else line)
+	if far != worn and __changes > 0 and Map3DAnimator.wear_far(anim, far):
+		__changes -= 1
+		beat.hung = anim.current_animation
+	elif worn and beat.hung != anim.current_animation:
+		beat.hung = anim.current_animation
+		cloth.hang(anim, beat.hung)
 
 
 ## `anim` posed if its turn has come: `stands` times a second while its figure stands, `moves` times

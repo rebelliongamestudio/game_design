@@ -70,8 +70,10 @@ static func stands(anim: AnimationPlayer) -> bool:
 
 ## Whether `anim` waits to be advanced (`advance`, Map3DPoses) or the engine poses its figure in every
 ## frame. Set once when a figure joins or leaves a piece: like `active`, a change has it look up its
-## tracks again.
+## tracks again. One the engine poses wears his own clips, for nobody watches his size then.
 static func by_hand(anim: AnimationPlayer, on: bool) -> void:
+	if not on:
+		wear_far(anim, false)
 	anim.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL if on \
 		else AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_IDLE
 
@@ -79,6 +81,29 @@ static func by_hand(anim: AnimationPlayer, on: bool) -> void:
 ## Takes `anim` on by `delta` seconds, at its own pace, and poses its figure.
 static func advance(anim: AnimationPlayer, delta: float) -> void:
 	anim.advance(delta)
+
+
+## Puts `anim` in the clips its figure wears while he is small (FarCloth), or back in his own; a figure without them
+## keeps the ones he has. The clip goes on from where it is, without the blend it may be in, and so does what waits
+## after it. A player that plays nothing is left as it is: false, and ask again.
+static func wear_far(anim: AnimationPlayer, on: bool) -> bool:
+	var cloth := FarCloth.of(anim)
+	if cloth == null or cloth.worn(anim) == on:
+		return true
+	if not anim.is_playing():
+		return false
+	var clip := anim.current_animation
+	var at := anim.current_animation_position
+	var waiting := anim.get_queue()
+	anim.remove_animation_library(&"")
+	anim.add_animation_library(&"", cloth.clips if on else cloth.own)
+	anim.play(clip, 0.0)
+	anim.seek(at, true)
+	for next in waiting:
+		anim.queue(next)
+	if on:
+		cloth.hang(anim, clip)
+	return true
 
 
 ## Has `anim` look up the tracks of its clips now, which its first frame would do.
@@ -92,6 +117,9 @@ static func pose(anim: AnimationPlayer, clip: String, time_s: float) -> void:
 	anim.play(clip, 0.0)
 	anim.seek(time_s, true)
 	anim.stop(true)
+	var cloth := FarCloth.of(anim)
+	if cloth != null and cloth.worn(anim):
+		cloth.hang(anim, clip)
 
 
 ## Puts a piece's figures (`anims`) into an action by name, blended over

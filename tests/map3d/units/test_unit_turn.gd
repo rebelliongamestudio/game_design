@@ -4,7 +4,7 @@ const Fixture := preload("res://tests/map3d/piece_fixture.gd")
 ## one steps its turn through its arm's pivot provider.
 
 const SuiteData := preload("res://tests/suite_data.gd")
-const ARMS := ["infantry", "heavy_infantry", "axemen", "militia", "archers", "spearman", "halberdier", "cavalry", "royal", "artillery"]
+const ARMS := ["infantry", "heavy_infantry", "axemen", "militia", "archers", "spearman", "halberdier", "scale_infantry", "cavalry", "royal", "artillery"]
 
 
 func before_all() -> void:

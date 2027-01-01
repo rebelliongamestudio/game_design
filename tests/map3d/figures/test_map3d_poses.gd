@@ -168,3 +168,65 @@ class Stepper:
 
 	func _process(delta: float) -> void:
 		test._poses.step(test._cam, {"a": test._piece}, delta)
+
+
+## The scale infantryman of the game in the piece, playing `clip`; his player.
+func _man_with_a_skirt(clip: String) -> AnimationPlayer:
+	var man: Node3D = load("res://scenes/models/units/scale_infantry.tscn").instantiate()
+	add_child_autofree(man)
+	var anim: AnimationPlayer = man.find_children("*", "AnimationPlayer", true, false)[0]
+	anim.play(clip)
+	_piece.build.anims = [anim]
+	return anim
+
+
+func test_a_small_figures_skirt_stands_still_and_his_clip_goes_on() -> void:
+	var anim := _man_with_a_skirt("MARCH")
+	var cloth := FarCloth.of(anim)
+	var skeleton: Skeleton3D = anim.get_node(anim.root_node).get_node(cloth.skeleton)
+	var line := LookTables.number("map3d_pose_cloth_px")
+	_seen_at(line * 1.05)
+	_play(0.2)
+	assert_false(cloth.worn(anim), "above the line he wears his own clips")
+	_seen_at(line * 0.9)
+	_play(0.1)
+	assert_true(cloth.worn(anim))
+	assert_eq(anim.current_animation, "MARCH")
+	assert_almost_eq(anim.current_animation_position, 0.3, 2.0 * FRAME, "the march goes on from where it was")
+	var thigh := skeleton.find_bone("thigh_stretch.l")
+	var was := [skeleton.get_bone_pose(cloth.bones[0]), skeleton.get_bone_pose(thigh)]
+	_play(0.2)
+	assert_eq(skeleton.get_bone_pose(cloth.bones[0]), was[0], "the skirt stands still")
+	assert_ne(skeleton.get_bone_pose(thigh), was[1], "his legs do not")
+	anim.play("DEFEND")
+	_play(0.1)
+	assert_true(skeleton.get_bone_pose(cloth.bones[5]).is_equal_approx(cloth.hangs[&"DEFEND"][5]), "in another clip it hangs as it does there")
+	_seen_at(line * 1.05)
+	_play(0.1)
+	assert_true(cloth.worn(anim), "a zoom that rests at the line changes nothing")
+	_seen_at(line * 1.2)
+	_play(0.1)
+	assert_false(cloth.worn(anim))
+
+
+func test_a_figure_handed_to_the_engine_has_his_own_clips_again() -> void:
+	var anim := _man_with_a_skirt("DEATH")
+	_seen_at(20.0)
+	_play(0.1)
+	assert_true(FarCloth.of(anim).worn(anim))
+	Map3DAnimator.by_hand(anim, false)
+	assert_false(FarCloth.of(anim).worn(anim))
+	assert_eq(anim.current_animation, "DEATH")
+
+
+func test_a_zoom_out_of_a_host_changes_a_few_figures_a_frame() -> void:
+	var players: Array = []
+	for i in 9:
+		players.append(_man_with_a_skirt("MARCH"))
+	_piece.build.anims = players
+	_seen_at(20.0)
+	var worn := func() -> int: return players.filter(func(a: AnimationPlayer) -> bool: return FarCloth.of(a).worn(a)).size()
+	_poses.step(_cam, {"a": _piece}, FRAME)
+	assert_eq(worn.call(), Map3DPoses.CHANGES)
+	_play(2.0 * FRAME)
+	assert_eq(worn.call(), 9)

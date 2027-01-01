@@ -103,4 +103,5 @@ heavy_infantry,Heavy infantry,shield,"Heavy infantry: plate-armoured foot. Slow 
 militia,Militia,shield,"Militia: townsmen under arms. Cheap and quick to raise, poor in the open, steady on their own walls."
 spearman,Spearmen,shield,"Spearmen: long spears and tall shields. Nothing holds a charge of horse as well."
 halberdier,Halberdiers,shield,"Halberdiers: halberds and tall shields. Nothing opens plate as well."
+scale_infantry,Scale infantry,shield,"Scale infantry: foot in steel scales. Swords and axes slide off, spear points do not."
 letter,Letter,letter,"A sealed letter: a courier carrying your word."
