@@ -108,7 +108,7 @@ func test_a_building_widens_the_market() -> void:
 	@warning_ignore("integer_division")
 	assert_eq(GoodsFactor._barns(data, s), room + trade * room / a_month)
 	assert_gt(CrownTrade.brings(data, s, "civil", CrownTrade.REALM, 1000), low)
-	assert_string_contains(Words.text(NameAnswers.of(data, s), GoodsFactor.said_of_buildings(data, s, "civil")),
+	assert_string_contains(Words.text(NameAnswers._of(data, s), GoodsFactor.said_of_buildings(data, s, "civil")),
 		Carts.stored(trade, "civil", data))
 	GoodsFactor.settle_month(data, s)
 	assert_eq(GoodsFactor._held(s, "civil"), a_month - trade)
@@ -133,7 +133,7 @@ func test_a_buildings_tooltip_says_how_far_it_widens_the_market() -> void:
 
 ## Every building that brings him trade is named where the player learns what would.
 func test_the_card_names_the_buildings_that_widen_the_market() -> void:
-	var text := Words.text(NameAnswers.of(data, s), Msg.make("goods.factor.no_buildings")).to_lower()
+	var text := Words.text(NameAnswers._of(data, s), Msg.make("goods.factor.no_buildings")).to_lower()
 	for code: String in data.manor_buildings:
 		assert_eq(text.contains(Words.building_name(NameAnswers.of_the_tables(data), code).to_lower()), data.manor_buildings[code].yields.market > 0, code)
 
@@ -147,14 +147,14 @@ func test_the_price_as_it_stands_survives_a_save() -> void:
 ## What the menu says before the sale is what the sale brings, and why.
 func test_the_ledger_says_what_a_sale_brings_and_why() -> void:
 	__sell(2000)
-	var rows := Ledger.actions_for(data, "type:civil_goods", s).filter(
+	var rows := Ledger._actions_for(data, "type:civil_goods", s).filter(
 		func(row: LedgerOrder) -> bool: return row.action_code == "GOODS_SELL")
 	assert_gt(rows.size(), 1, "a little and much")
 	for row: LedgerOrder in rows:
-		var line: Dictionary = Ledger.line_of(data, s, row, "type:civil_goods")
-		var hint: Dictionary = Ledger.hint_of(data, s, row, "type:civil_goods")
+		var line: Dictionary = Ledger._line_of(data, s, row, "type:civil_goods")
+		var hint: Dictionary = Ledger._hint_of(data, s, row, "type:civil_goods")
 		assert_eq(Msg.key_of(hint), "goods.factor.barns_fill")
-		assert_string_contains(Words.text(NameAnswers.of(data, s), hint), "100 carts")
+		assert_string_contains(Words.text(NameAnswers._of(data, s), hint), "100 carts")
 		var trial := s.copy()
 		var before := int(trial.realm.treasury)
 		sys.execute(ActionRequest.make(row.action_code, row.params_on("type:civil_goods")), trial)
@@ -163,8 +163,8 @@ func test_the_ledger_says_what_a_sale_brings_and_why() -> void:
 
 func test_the_stores_card_says_the_price() -> void:
 	__sell(2000)
-	var card := LedgerCards.entry(data, s, "type:civil_goods", Ledger.galaxy(data, s, {}))
-	assert_true(Array(Words.each(NameAnswers.of(data, s), card.lines)).any(func(line: String) -> bool: return line.contains("still hold 100 carts of what you sold him")), str(card.lines))
+	var card := LedgerCards._entry(data, s, "type:civil_goods", Ledger._galaxy(data, s, {}))
+	assert_true(Array(Words.each(NameAnswers._of(data, s), card.lines)).any(func(line: String) -> bool: return line.contains("still hold 100 carts of what you sold him")), str(card.lines))
 
 
 ## The Steward offers no more than the factor sells on in a month, and says the price.
@@ -173,7 +173,7 @@ func test_the_steward_offers_what_the_market_bears() -> void:
 		func(sug: Suggestion) -> bool: return sug.request.action_code == "GOODS_SELL")
 	assert_eq(offers.size(), 1)
 	assert_lte(int(offers[0].request.params["gold"]), a_month)
-	assert_string_contains(Words.text(NameAnswers.of(data, s), offers[0].tradeoff), "15 gold a cart of civil goods on the realm's markets")
+	assert_string_contains(Words.text(NameAnswers._of(data, s), offers[0].tradeoff), "15 gold a cart of civil goods on the realm's markets")
 	__sell(room)
 	assert_eq(SuggestionGenerator.new(data, sys)._candidates_for(Concern.new("", "treasury", 0.0, 1.0), s).filter(
 		func(sug: Suggestion) -> bool: return sug.request.action_code == "GOODS_SELL").size(), 0, "with full barns, nothing")

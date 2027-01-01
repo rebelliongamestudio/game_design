@@ -42,7 +42,7 @@ func test_interceptor_holds_the_flank_then_clearing_resumes_the_original_order()
 	assert_eq(task.status, "received")
 	assert_true(task.obstruction.active)
 	assert_eq(task.obstruction.units, [f.interceptor])
-	assert_string_ends_with(Words.text(NameAnswers.of(f.repo, f.state), task.obstruction.reason),
+	assert_string_ends_with(Words.text(NameAnswers._of(f.repo, f.state), task.obstruction.reason),
 		"against " + Units.label_of(f.repo, f.interceptor, f.state), "the enemy by name")
 	var restored := Drawn.roundtrip(f.state)
 	for state: GameState in [f.state, restored]:

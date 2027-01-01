@@ -53,6 +53,6 @@ func test_the_morale_row_names_the_stores() -> void:
 	codes.sort()
 	var code: String = codes[0]
 	Regiment.edit_of(s, code).supplies = 0
-	var card := MapRegiments.army_card(data, code, s)
-	assert_string_contains(Words.text(NameAnswers.of(data, s), card.stat("army_morale").tooltip), "starving")
-	assert_false(Words.text(NameAnswers.of(data, s), card.stat("army_supply_line").tooltip).contains("starving"), "said once, on the morale row")
+	var card := MapRegiments._army_card(data, code, s)
+	assert_string_contains(Words.text(NameAnswers._of(data, s), card.stat("army_morale").tooltip), "starving")
+	assert_false(Words.text(NameAnswers._of(data, s), card.stat("army_supply_line").tooltip).contains("starving"), "said once, on the morale row")

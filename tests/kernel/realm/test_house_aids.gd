@@ -105,7 +105,7 @@ func test_the_second_aid_costs_the_houses_thirty_and_the_page_says_so() -> void:
 	s.tick += 12
 	var family: String = HouseContract.houses(data, s)[0]
 	var before := _memory(family)
-	var page := RealmCards.card(data, s, data.resolve_realm("player_realm"))
+	var page := RealmCards._card(data, s, data.resolve_realm("player_realm"))
 	var offer: OrderOffer = page.actions.filter(func(o: OrderOffer) -> bool: return o.request.params.get("occasion", "") == "other")[0]
 	assert_eq(offer.label["params"]["points_signed"], -30)
 	sys.execute(_ask("other"), s)

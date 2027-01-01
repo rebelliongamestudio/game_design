@@ -17,7 +17,7 @@ static func snapshot(repo: DataRepository, state: GameState, realm: String) -> B
 		out.enemies.append(known[key].clone() as Sighting)
 	var pending := state.day_resolution.pending_decision if state.day_resolution != null else null
 	if pending != null:
-		out.decision = decision(repo, state, pending)
+		out.decision = _decision(repo, state, pending)
 	for report in BattleReports.received(state):
 		# the report's title and its facts' texts, each a message or a sentence
 		var line := BattleView.Line.new()
@@ -28,8 +28,8 @@ static func snapshot(repo: DataRepository, state: GameState, realm: String) -> B
 		for fact in report.facts:
 			line.lines.append(fact.told())
 		out.reports.append(line)
-	out.detailed_reports = detailed_reports(state, realm)
-	out.prisoners = prisoner_view(repo, state, realm)
+	out.detailed_reports = _detailed_reports(state, realm)
+	out.prisoners = _prisoner_view(repo, state, realm)
 	for record in BattleEvent.all(state):
 		if record.received_day < 0 or record.selected == "": continue
 		var line := BattleView.Line.new()
@@ -65,15 +65,15 @@ static func __field(repo: DataRepository, state: GameState, battle: Battle, real
 	field.place = BattleStruggle.name_of(repo, state, battle)
 	field.action = BattleOrders.kind(battle, side)
 	field.agreements = BattleRules.summary(repo, battle)
-	field.orders = order_options(repo, state, battle, side, field.units[0].code)
-	field.warrants = warrants(state, battle.id)
-	field.duel = duel_view(repo, state, battle)
+	field.orders = __order_options(repo, state, battle, side, field.units[0].code)
+	field.warrants = _warrants(state, battle.id)
+	field.duel = __duel_view(repo, state, battle)
 	return field
 
 ## A unit's place in its battle's sequence, for the view and any text: "forming" (walking to its
 ## line), "standoff" (formed, out of the rounds: its stand-off days, or clear but no round has
 ## taken it yet) or "fight" (a round fought with it in).
-static func unit_phase(repo: DataRepository, state: GameState, battle: Battle, code: String) -> String:
+static func _unit_phase(repo: DataRepository, state: GameState, battle: Battle, code: String) -> String:
 	if battle == null:
 		return "forming"
 	if not Msg.is_blank(BattleDeployment.standing_off(repo, state, battle, code)):
@@ -86,7 +86,7 @@ static func unit_phase(repo: DataRepository, state: GameState, battle: Battle, c
 	return "standoff"
 
 ## Frozen battle totals and subsequent received transactions have separate histories.
-static func detailed_reports(state: GameState, realm: String) -> Array[BattleView.Result]:
+static func _detailed_reports(state: GameState, realm: String) -> Array[BattleView.Result]:
 	var reports: Dictionary[int, BattleView.Result] = {}
 	var batch_battles := {}
 	var received := BattleReports.received(state)
@@ -138,7 +138,7 @@ static func __known_settlements(state: GameState, realm: String) -> Array[Prison
 
 
 ## The battle's duel for the result; null while none stands.
-static func duel_view(repo: DataRepository, state: GameState, battle: Battle) -> BattleView.Duel:
+static func __duel_view(repo: DataRepository, state: GameState, battle: Battle) -> BattleView.Duel:
 	var duel := battle.talk.rites.duel if battle.talk.rites != null else null
 	if duel == null:
 		return null
@@ -148,15 +148,15 @@ static func duel_view(repo: DataRepository, state: GameState, battle: Battle) ->
 	view.called_by = duel.called_by
 	view.refused_by = duel.refused_by
 	view.lapsed = duel.lapsed
-	view.crown = man_view(repo, state, duel.crown)
-	view.enemy = man_view(repo, state, duel.enemy)
+	view.crown = _man_view(repo, state, duel.crown)
+	view.enemy = _man_view(repo, state, duel.enemy)
 	view.fate = duel.fate
 	view.effects = BattleRite.Moved.copies_of(duel.effects)
 	view.rite_waits = battle.talk.rites.pending != null
 	return view
 
 ## The question `pending` (the day's waiting decision) as its window is told it.
-static func decision(repo: DataRepository, state: GameState, pending: KingQuestion) -> DecisionView:
+static func _decision(repo: DataRepository, state: GameState, pending: KingQuestion) -> DecisionView:
 	var kind := pending.kind
 	var out: DecisionView
 	if kind == "battle_event":
@@ -308,16 +308,16 @@ static func __tactics_view(repo: DataRepository, state: GameState, battle_id: in
 		if out.small and Msg.is_ok(option.reason) and chance >= 0:
 			option.chance = SmallForce.chance_word(repo, chance)
 	out.force_pick = SmallForce.pick(repo, state, battle)
-	out.hint = hint_view(repo, state, battle.conduct.hint)
+	out.hint = __hint_view(repo, state, battle.conduct.hint)
 	return out
 
 
 ## The word of the crown's commander on the foe's tactic, for the panel and the report; null for none.
-static func hint_view(repo: DataRepository, state: GameState, hint: Battle.Hint) -> BattleView.Hint:
+static func __hint_view(repo: DataRepository, state: GameState, hint: Battle.Hint) -> BattleView.Hint:
 	if hint == null:
 		return null
 	var out := BattleView.Hint.new()
-	var man := man_view(repo, state, hint.by)
+	var man := _man_view(repo, state, hint.by)
 	if man != null:
 		out.name = man.name
 		out.portrait_id = man.portrait_id
@@ -334,9 +334,9 @@ static func hint_view(repo: DataRepository, state: GameState, hint: Battle.Hint)
 static func __parley_view(repo: DataRepository, state: GameState, pending: KingQuestion) -> DecisionView.Called:
 	var battle := Battle.by_id(state, pending.battle_id)
 	if pending.step == BattleEnvoys.STEP:
-		return BattleEnvoysView.asked(repo, state, battle, pending)
+		return BattleEnvoysView._asked(repo, state, battle, pending)
 	if pending.step == BattleKingsRite.STEP:
-		return BattleRiteView.asked(repo, state, battle, pending)
+		return BattleRiteView._asked(repo, state, battle, pending)
 	var out := DecisionView.Parley.new()
 	var crown := BattleParley.crown_side(state, battle)
 	var called := pending.called
@@ -345,7 +345,7 @@ static func __parley_view(repo: DataRepository, state: GameState, pending: KingQ
 	out.step = pending.step
 	out.place = BattleStruggle.name_of(repo, state, battle)
 	out.place_pack = MapCoords.metres_to_pack(repo, battle.at())
-	out.enemy = man_view(repo, state, called) if called != "" else null
+	out.enemy = _man_view(repo, state, called) if called != "" else null
 	for choice in pending.choices:
 		var option := DecisionView.Champion.new()
 		option.choice = choice
@@ -361,7 +361,7 @@ static func __parley_view(repo: DataRepository, state: GameState, pending: KingQ
 			var odds := BattleParley.odds_permille(repo, state.people.characters[id], state.people.characters[foe])
 			word = "better" if odds > even + margin else ("worse" if odds < even - margin else "even")
 		var story := BattleParley.is_story_cast(repo, id)
-		option.man = man_view(repo, state, id)
+		option.man = _man_view(repo, state, id)
 		option.odds_word = Msg.make("battle.duel.odds." + word)
 		option.worst = Msg.make("battle.duel.worst." + ("wounded" if story else "killed"))
 		option.price = BattleParley.champion_price(repo, state, battle, called, id)
@@ -373,7 +373,7 @@ static func __parley_view(repo: DataRepository, state: GameState, pending: KingQ
 
 
 ## A man for the view: name, house, portrait key and the two stats a duel turns on; null for none.
-static func man_view(repo: DataRepository, state: GameState, id: String) -> BattleView.Man:
+static func _man_view(repo: DataRepository, state: GameState, id: String) -> BattleView.Man:
 	var c: Character = state.people.characters.get(id) as Character
 	if c == null:
 		return null
@@ -386,14 +386,14 @@ static func man_view(repo: DataRepository, state: GameState, id: String) -> Batt
 	man.boldness = int(c.attributes.get("boldness", 50))
 	return man
 
-static func warrants(state: GameState, id: int) -> Array[BattleOrder]:
+static func _warrants(state: GameState, id: int) -> Array[BattleOrder]:
 	var out: Array[BattleOrder] = []
 	for order in BattleOrder.all(state):
 		if order.is_of(state, id):
 			out.append(order.clone() as BattleOrder)
 	return out
 
-static func order_options(repo: DataRepository, state: GameState, battle: Battle, side: String, code: String) -> Array[BattleView.SideOrder]:
+static func __order_options(repo: DataRepository, state: GameState, battle: Battle, side: String, code: String) -> Array[BattleView.SideOrder]:
 	var out: Array[BattleView.SideOrder] = []
 	var actions := ActionSystem.new(repo)
 	for kind: String in repo.battle_orders:
@@ -413,14 +413,14 @@ static func order_options(repo: DataRepository, state: GameState, battle: Battle
 		if kind == "inspire":
 			option.cooldown_days = maxi(0, battle.side(side).inspire_cooldown - state.absolute_day())
 		option.reason = actions.validate(req, state)
-		option.effects_text = retreat_text(repo, state, battle, battle.side(side).codes(), "battle.effect.retreat", "battle.effect.retreat_struck") if kind == "retreat" \
-			else effect_text(rule)
+		option.effects_text = _retreat_text(repo, state, battle, battle.side(side).codes(), "battle.effect.retreat", "battle.effect.retreat_struck") if kind == "retreat" \
+			else __effect_text(rule)
 		out.append(option)
 	return out
 
 ## One crown unit's task choices and ledger status on its battlefield; null off any.
 ## Opponents are named only (seen in contact); their strength stays with intel.
-static func task_view(repo: DataRepository, state: GameState, code: String) -> TaskView:
+static func _task_view(repo: DataRepository, state: GameState, code: String) -> TaskView:
 	if state == null or not state.force.regiments.has(code) or Units.is_foe(state, code) \
 			or Units.realm_of(repo, code, state) != repo.resolve_realm("player_realm"):
 		return null
@@ -470,10 +470,10 @@ static func _task_row(repo: DataRepository, state: GameState, task: UnitTask) ->
 
 ## The exact request and its validation using observable target condition:
 ## the refusal and the filing gold. It is delivered at once. Task "cancel" cancels.
-static func task_quote(repo: DataRepository, state: GameState, code: String, task: String,
+static func _task_quote(repo: DataRepository, state: GameState, code: String, task: String,
 		target := "", formation := "") -> TaskView.Quote:
 	var quote := TaskView.Quote.new()
-	var view := task_view(repo, state, code)
+	var view := _task_view(repo, state, code)
 	if view == null:
 		quote.reason = Msg.make("order.refused.unit_task_not_on_battlefield")
 		return quote
@@ -493,14 +493,14 @@ static func task_quote(repo: DataRepository, state: GameState, code: String, tas
 
 ## What leaving `battle` means for `codes`, units of the crown's: the text `free`, or, where the foe would strike
 ## them as they go (BattlePursuit), `struck` with the men it may cost, {lo} to {hi}.
-static func retreat_text(repo: DataRepository, state: GameState, battle: Battle, codes: Array, free: String, struck: String) -> Dictionary:
+static func _retreat_text(repo: DataRepository, state: GameState, battle: Battle, codes: Array, free: String, struck: String) -> Dictionary:
 	var price := BattlePursuit.forecast(repo, state, battle, codes)
 	return Msg.make(free) if price.most == 0 else Msg.make(struck, {"lo": price.least, "hi": price.most})
 
 
 ## What a side action does, a message ("" for a kind with no words): each figure is a per cent of
 ## change from the plain 1000 permille.
-static func effect_text(rule: BattleOrderRule) -> Variant:
+static func __effect_text(rule: BattleOrderRule) -> Variant:
 	match rule.kind:
 		"attack": return Msg.make("battle.effect.attack", {"attack_signed": __change_percent(rule.attack_permille), "defence_signed": __change_percent(rule.defence_permille),
 			"supply": rule.extra_supply_permille / 10})
@@ -518,7 +518,7 @@ static func __change_percent(permille: int) -> int:
 ## What the 3D map draws of the battles the crown knows. `fields` has one row for each battle with a
 ## unit of the crown's in it: its id, its place in words and on the pack, and the units in it the
 ## crown sees.
-static func map_snapshot(repo: DataRepository, state: GameState, realm: String) -> BattleMapView:
+static func _map_snapshot(repo: DataRepository, state: GameState, realm: String) -> BattleMapView:
 	var out := BattleMapView.new()
 	if state == null or realm != repo.resolve_realm("player_realm"): return out
 	out.sieges.assign(__rings(repo, state, realm))
@@ -527,10 +527,10 @@ static func map_snapshot(repo: DataRepository, state: GameState, realm: String) 
 	if Battle.all(state).is_empty(): return out
 	var seen := Sight.seen_foes(repo, state)
 	for battle: Battle in Battle.all(state):
-		var meeting := BattleEnvoysView.meeting(repo, state, battle)
+		var meeting := BattleEnvoysView._meeting(repo, state, battle)
 		if meeting != null:
 			out.envoy_shows.append(meeting)
-		var rite := BattleRiteView.show(repo, state, battle)
+		var rite := BattleRiteView._show(repo, state, battle)
 		if rite != null:
 			out.rite_shows.append(rite)
 		# A foe the crown sees in a fought battle fights: one clip for all, so it never tells its order.
@@ -572,7 +572,7 @@ static func map_snapshot(repo: DataRepository, state: GameState, realm: String) 
 	return out
 
 ## Whether men of `realm` stand in a battle where a round has been fought: they know it, whatever they see.
-static func is_fighting(repo: DataRepository, state: GameState, realm: String) -> bool:
+static func _is_fighting(repo: DataRepository, state: GameState, realm: String) -> bool:
 	for battle: Battle in Battle.all(state):
 		if battle.rounds <= 0:
 			continue
@@ -642,7 +642,7 @@ static func __flag(id: int, side: String, kind: String, code: String) -> BattleM
 	return flag
 
 
-static func prisoner_view(repo: DataRepository, state: GameState, realm: String) -> PrisonerView:
+static func _prisoner_view(repo: DataRepository, state: GameState, realm: String) -> PrisonerView:
 	var known: Dictionary[String, KingReport.CustodyReading] = {}
 	for report in BattleReports.received(state):
 		for row in report.custody:

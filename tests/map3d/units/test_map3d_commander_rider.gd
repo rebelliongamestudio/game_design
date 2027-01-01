@@ -608,7 +608,7 @@ func test_when_the_fight_begins_he_keeps_his_place_and_commands() -> void:
 
 func test_his_phase_is_his_units_own_not_the_battles() -> void:
 	# a battle fought, but its rounds took only the foe (a reinforcement still out of them): the
-	# crown's commander stands off, the foe's commands (BattlePresentation.unit_phase)
+	# crown's commander stands off, the foe's commands (BattlePresentation._unit_phase)
 	var f := _field()
 	var battle: Battle = (f["state"] as GameState).battle.battles[0]
 	_fought(f["state"])

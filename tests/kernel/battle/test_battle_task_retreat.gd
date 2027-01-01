@@ -102,7 +102,7 @@ func test_unreachable_retreat_stays_exposed_without_cost_and_retries_after_json(
 	assert_true(f.unit in f.battle.att.units)
 	assert_eq(int(f.state.force.regiments[f.unit].supplies), int(before.supplies))
 	assert_eq(int(f.state.force.regiments[f.unit].morale), int(before.morale))
-	assert_string_contains(Words.text(NameAnswers.of(f.repo, f.state), f.state.force.regiments[f.unit].tie.withdrawal_reason), "Nowhere safe")
+	assert_string_contains(Words.text(NameAnswers._of(f.repo, f.state), f.state.force.regiments[f.unit].tie.withdrawal_reason), "Nowhere safe")
 	var twin := Drawn.roundtrip(f.state)
 	f.repo.burgs = towns
 	f.state.day += 1

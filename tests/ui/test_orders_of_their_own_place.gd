@@ -61,25 +61,25 @@ func __place_of(req: ActionRequest) -> String:
 			var law := LawRule.def(data, String(req.params["law"]))
 			return "LAWS" if law.tab in LawsScreen.PAGES and String(req.params["value"]) in law.values() else ""
 		"GOODS_BUY", "GOODS_SELL", "GOODS_GIVE":
-			for order in Ledger.actions_for(data, "type:civil_goods", state):
+			for order in Ledger._actions_for(data, "type:civil_goods", state):
 				var asks := order.params_on("type:civil_goods")
 				if order.action_code == req.action_code and ["pool", "from", "to"].all(func(p: String) -> bool:
 						return req.params.get(p) == asks.get(p)):
 					return "LEDGER"
 		FactionOrders.NEGOTIATE, FactionOrders.SPLIT:
-			if FactionCards.card(data, state, String(req.params["faction"])).actions.any(same):
+			if FactionCards._card(data, state, String(req.params["faction"])).actions.any(same):
 				return "the faction's page"
 		"ROYAL_RELIEF":
-			if RealmCards.card(data, state, data.resolve_realm("player_realm")).actions.any(same):
+			if RealmCards._card(data, state, data.resolve_realm("player_realm")).actions.any(same):
 				return "the realm's page"
 		"TOWN_WALL":
-			if MapCards.burg_card(data, state, String(req.params["town"])).actions.any(same):
+			if MapCards._burg_card(data, state, String(req.params["town"])).actions.any(same):
 				return "the town's card"
 		RealmOrders.WORKS:
-			if MapCards.province_card(data, state, String(req.params.get("province", __home()))).actions.any(same):
+			if MapCards._province_card(data, state, String(req.params.get("province", __home()))).actions.any(same):
 				return "the province's card"
 		"MANOR_BUILD":
-			if MapCards.province_card(data, state, __home()).actions.any(same):
+			if MapCards._province_card(data, state, __home()).actions.any(same):
 				return "the province's card"
 		RealmOrders.DRILL:
 			return "the army's menu" if same.call(RealmOrders.drill(data, state)) else ""
@@ -156,7 +156,7 @@ func test_the_army_is_drilled_from_a_regiments_menu() -> void:
 	var price := ArmyTraining.price(__data(), __state())
 	assert_eq(menu.get_item_text(at), "Drill the whole army · %s gold, 0.3 carts of strategic goods" % Msg.grouped(price))
 	assert_false(menu.is_item_disabled(at))
-	assert_eq(menu.get_item_tooltip(at), Words.text(NameAnswers.of(__data(), __state()), RealmOrders.drill_hint(__data())))
+	assert_eq(menu.get_item_tooltip(at), Words.text(NameAnswers._of(__data(), __state()), RealmOrders.drill_hint(__data())))
 	var quality := ArmyTraining.quality(__data(), __state())
 	var before: Dictionary = __state().realm.figures()
 	menu.id_pressed.emit(ArmyOrderMenu.DRILL)
@@ -211,7 +211,7 @@ func test_a_granary_is_begun_from_the_provinces_card() -> void:
 	assert_eq(__state().realm.grain, before["grain"], "nothing is given at once")
 	assert_eq(__news.size(), 1)
 	assert_true(ManorBuildings.is_building(__state(), site, RealmOrders._GRANARY))
-	var card := MapCards.manor_card(__data(), __state(), site)
+	var card := MapCards._manor_card(__data(), __state(), site)
 	assert_false(card.actions.any(func(o: OrderOffer) -> bool:
 		return o.request.action_code == "MANOR_BUILD" and o.request.params["building"] == RealmOrders._GRANARY), "it is begun there")
 
@@ -234,7 +234,7 @@ func test_a_road_is_built_from_the_card_of_its_province() -> void:
 	var province := ProvinceRoads.sites(__data(), __state())[0]
 	var price := ProvinceRoads.price_of(__data(), __state(), province)
 	var gain := ProvinceRoads.gain_of(__data(), __state(), province)
-	var says := func() -> String: return Words.text(NameAnswers.of(__data(), __state()), MapCards.province_card(__data(), __state(), province).fact("road").text)
+	var says := func() -> String: return Words.text(NameAnswers._of(__data(), __state()), MapCards._province_card(__data(), __state(), province).fact("road").text)
 	assert_eq(says.call(), "None. It would bring %d gold a month" % gain)
 	var panel := MapDetailPanel.create()
 	add_child_autofree(panel)
@@ -253,7 +253,7 @@ func test_no_works_are_offered_abroad() -> void:
 	var player := __data().resolve_realm("player_realm")
 	for code: String in __data().provinces:
 		if __state().land.realm_of(code) != player:
-			assert_false(MapCards.province_card(__data(), __state(), code).actions.any(func(o: OrderOffer) -> bool:
+			assert_false(MapCards._province_card(__data(), __state(), code).actions.any(func(o: OrderOffer) -> bool:
 				return o.request.action_code == RealmOrders.WORKS), code)
 			return
 

@@ -12,7 +12,7 @@ const SEAT := "spymaster"
 
 
 ## What the Spymaster found out, as his letter tells it.
-class Findings extends RefCounted:
+class _Findings extends RefCounted:
 	var who := ""
 	var sure := false                ## he would swear to it; else it is hearsay
 	var known: Array[String] = []    ## the factions the king knew the person to stand in
@@ -68,7 +68,7 @@ static func offers(repo: DataRepository, state: GameState, letter: Missive) -> A
 static func __answer(repo: DataRepository, state: GameState, who: String, spymaster: String) -> void:
 	var quality := __quality(repo, state, spymaster, state.rng.randi_range(0, 999))
 	var overheard := state.rng.randi_range(0, 999) < __chance_heard(repo, state, spymaster)
-	var findings := Findings.new()
+	var findings := _Findings.new()
 	findings.who = who
 	if overheard:
 		findings.heard = int(repo.bal("inquiry_heard_opinion"))

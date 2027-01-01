@@ -138,7 +138,7 @@ static func apply(ops: String, state: GameState, data: DataRepository,
 				if rules.is_empty():
 					push_error("EventEffects: no branch table: " + p[1])
 				var figures := Bond._figures_for(state, p[1])   # before the page is read and settled
-				var verdict := Bond.read(data, state, p[1])
+				var verdict := Bond._read(data, state, p[1])
 				var taken: BranchRule = null
 				for rule: BranchRule in rules:
 					if TriggerDsl.evaluate(rule.requires, state, data, figures):
@@ -453,8 +453,8 @@ static func send_decree(repo: DataRepository, state: GameState, effects: Array[E
 	if d.cost_ops != "" and was != value:
 		effects.append_array(apply(d.cost_ops, state, repo,
 			Msg.make("outcome.decree.cost", {"law": law}), d.line_of("cost_ops"), adviser))
-	var sent := LawDecrees.send(repo, state, law, value)
-	var last := LawDecrees.tell_sent(repo, state, law, sent)
+	var sent := LawDecrees._send(repo, state, law, value)
+	var last := LawDecrees._tell_sent(repo, state, law, sent)
 	if not again:   # what TriggerDsl's action_since=LAW_<law> and LAW_<law>_raised read
 		var story := state.court.event_state_to_write()
 		story._note_action("LAW_" + law, state.tick)

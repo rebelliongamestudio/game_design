@@ -223,7 +223,7 @@ func __tour() -> void:
 		await __open("MANOR", card.show_manor.bind(int(state.land.manors_of(code)[0])))
 	for realm: String in [mine, repo.provinces[foreign].kingdom_code]:
 		await __open("REALM", card.show_realm.bind(realm))
-		await __open("TOWN", card.show_card.bind(MapCards.burg_card(repo, state, repo.kingdoms[realm].capital_burg)))
+		await __open("TOWN", card.show_card.bind(MapCards._burg_card(repo, state, repo.kingdoms[realm].capital_burg)))
 	for house: String in repo.house_bindings.values().slice(0, 3):
 		await __open("HOUSE", card.show_house.bind(house))
 	for r: Unit in land.slice(0, 2) + sea.slice(0, 1):

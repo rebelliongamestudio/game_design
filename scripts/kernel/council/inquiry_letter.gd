@@ -9,7 +9,7 @@ const __KNOWN := {"well": "letter.inquiry.thinks_well", "ill": "letter.inquiry.t
 const __HEARSAY := {"well": "letter.inquiry.said_well", "ill": "letter.inquiry.said_ill", "cool": "letter.inquiry.said_little"}
 
 
-static func _report(repo: DataRepository, state: GameState, findings: Inquiries.Findings) -> Missive:
+static func _report(repo: DataRepository, state: GameState, findings: Inquiries._Findings) -> Missive:
 	var who := findings.who
 	var person := {"character": who}
 	var c: Character = state.people.characters[who]
@@ -37,7 +37,7 @@ static func _report(repo: DataRepository, state: GameState, findings: Inquiries.
 
 
 ## He learned nothing he can use.
-static func _unclear(repo: DataRepository, state: GameState, findings: Inquiries.Findings) -> Missive:
+static func _unclear(repo: DataRepository, state: GameState, findings: Inquiries._Findings) -> Missive:
 	var facts: Array[Missive.Fact] = [__sentence("unclear", "letter.inquiry.unclear",
 		{"character": findings.who, "days": int(repo.bal("inquiry_days"))})]
 	__own_up(facts, findings)
@@ -66,7 +66,7 @@ static func __offer_to_buy(facts: Array[Missive.Fact], orders: Array[OrderOffer]
 			"gold": Msg.grouped(FactionOrders.price_of(repo, state, faction, who))}))
 
 
-static func __own_up(facts: Array[Missive.Fact], findings: Inquiries.Findings) -> void:
+static func __own_up(facts: Array[Missive.Fact], findings: Inquiries._Findings) -> void:
 	if findings.heard != 0:
 		facts.append(__sentence("heard", "letter.inquiry.heard", {"character": findings.who, "lost": absi(findings.heard)}))
 

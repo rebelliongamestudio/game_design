@@ -61,7 +61,7 @@ func __make(state: GameState, battle: Battle, code: String) -> Stand:
 	out.gone = cell == null and BattleEngagement.leaving(state, battle, code) \
 		and not __fights_of(state, battle).any(func(fight: LinePair) -> bool:
 			return Battle.SIDES.any(func(each: String) -> bool: return code in fight.fighters(each)))
-	out.engaged = BattlePresentation.unit_phase(_repo, state, battle, code) == "fight"
+	out.engaged = BattlePresentation._unit_phase(_repo, state, battle, code) == "fight"
 	out.shooter = BattleLines.is_shooter(_repo, state, code)
 	out.fires = out.shooter and BattleRanged.fires_in(_repo, state, battle, code, __fights_of(state, battle))
 	if cell != null and cell.line != BattleCells.FRONT:
@@ -113,7 +113,7 @@ func is_on(id: int) -> bool:
 ## Whether men of the crown's stand in a battle where a round has been fought.
 func crown_is_fighting() -> bool:
 	return _once(&"crown_is_fighting", func() -> bool:
-		return _state() != null and BattlePresentation.is_fighting(_repo, _state(), __crown()))
+		return _state() != null and BattlePresentation._is_fighting(_repo, _state(), __crown()))
 
 
 ## The stance a unit fights in today; the common one for a unit with no record.
@@ -163,34 +163,34 @@ func contact(id: int) -> Contact:
 
 ## What the 3D map draws of the battles and the sieges the crown knows.
 func map_view() -> BattleMapView:
-	return BattlePresentation.map_snapshot(_repo, _state(), __crown())
+	return BattlePresentation._map_snapshot(_repo, _state(), __crown())
 
 
 ## The question `pending` (Kernel.query's pending_decision) as its window is told it.
 func decision(pending: KingQuestion) -> DecisionView:
-	return BattlePresentation.decision(_repo, _state(), pending)
+	return BattlePresentation._decision(_repo, _state(), pending)
 
 
 ## How the envoys' talk ended (`talk` of resolve_battle_decision's reply).
 func talk_result(talk: BattleNews.Talk) -> BattleView.Talk:
-	return BattleEnvoysView.result(_repo, _state(), talk)
+	return BattleEnvoysView._result(_repo, _state(), talk)
 
 
 ## What the king's rite did (`rite` of resolve_battle_decision's reply).
 func rite_result(rite: BattleNews.Rite) -> BattleView.RiteDone:
-	return BattleRiteView.result(_repo, _state(), rite)
+	return BattleRiteView._result(_repo, _state(), rite)
 
 
 # --- Orders --------------------------------------------------------------------------
 
 ## The tasks one of the crown's units may be given in its battle, and those it has; null when it is in none.
 func task_view(code: String) -> TaskView:
-	return BattlePresentation.task_view(_repo, _state(), code)
+	return BattlePresentation._task_view(_repo, _state(), code)
 
 
 ## The order of `task` for `code` as it would be sent, its price and why it is refused; "cancel" cancels.
 func task_quote(code: String, task: String, target := "") -> TaskView.Quote:
-	return BattlePresentation.task_quote(_repo, _state(), code, task, target)
+	return BattlePresentation._task_quote(_repo, _state(), code, task, target)
 
 
 ## What it means to leave the battle of the first of `codes`, for those of them in it, a message: `free`, or
@@ -198,7 +198,7 @@ func task_quote(code: String, task: String, target := "") -> TaskView.Quote:
 func retreat_text(codes: Array, free: String, struck: String) -> Dictionary:
 	var state := _state()
 	var battle := Battle.of(state, codes[0])
-	return BattlePresentation.retreat_text(_repo, state, battle,
+	return BattlePresentation._retreat_text(_repo, state, battle,
 		codes.filter(func(code: String) -> bool: return Battle.of(state, code) == battle), free, struck)
 
 

@@ -21,7 +21,7 @@ flowchart TB
   L1["L1 定义层（静态，git 管理）<br/>data/ 的表 · 地图包 data/maps/{id}/ · 数据位图 · 故事文本 · 美术资源 · 3D 世界（构建产物）"]
   ENG(["内核<br/>TickEngine · ActionSystem · WorldLedger"])
   L2["L2 状态层<br/>GameState：只存和定义不一样的部分"]
-  L3["L3 派生层（可随时重算）<br/>RealmEconomy 缓存 · Intel 认知 · Ledger.galaxy 星图 · 3D 地图图层"]
+  L3["L3 派生层（可随时重算）<br/>RealmEconomy 缓存 · Intel 认知 · Ledger._galaxy 星图 · 3D 地图图层"]
   L4["L4 输出<br/>卡片 · 地图 · 新闻条 · 信件 · TickReport 月报 · 存档 JSON"]
   L0 -->|"导入、烘焙、出图安装、build_pack.sh"| L1
   L1 -->|"只读"| ENG
@@ -43,7 +43,7 @@ flowchart TB
 | L0 上游原料 | Azgaar 地图 JSON、提示词库、生成的原图、Tripo 原始模型 | `assets/maps/model_wip/<id>/*Full*.json`、`docs/references/`、各 `model_wip/`（git 忽略，`.gitignore` 列着例外） | 人和外部工具 | 重新导入或重新安装 |
 | L1 定义层 | 规则和内容：所有数值、表、地图包、故事文本、美术 | `data/`、`data/maps/<id>/`、`assets/`、`game_story/` | 人、导入器、安装脚本、构建脚本 | 多数只要重启游戏；3D 外观的一部分要重建世界（§5） |
 | L2 状态层 | 一局游戏此刻的样子 | `GameState`（`scripts/kernel/base/game_state.gd`）和它的记录 | 只有内核 | 新字段要进存档（§5） |
-| L3 派生层 | 由 L1 + L2 算出来、可丢弃的结果 | `state.cache`、`Intel`、`Ledger.galaxy`、`RealmBorders` 的边界线、3D 图层 | 内核和视图 | 不用管，输入变了自动重算 |
+| L3 派生层 | 由 L1 + L2 算出来、可丢弃的结果 | `state.cache`、`Intel`、`Ledger._galaxy`、`RealmBorders` 的边界线、3D 图层 | 内核和视图 | 不用管，输入变了自动重算 |
 | L4 输出 | 玩家看到的和存下来的 | 界面、3D 地图、新闻条、信件、存档 JSON、`TickReport` | 界面和信件；存档由 `SaveLoad` | — |
 
 ## 2. Schema
@@ -209,7 +209,7 @@ flowchart LR
 
 DEV MODE 把国王不知道的也显示出来，只改变显示什么，不改变发生什么（`DevMode`、`DevTruth`）。规则、信件和存档里的东西一律按国王所知来算。
 
-账簿的星图（`Ledger.galaxy`）同样只画国王所知：官员报的数字和审计查出来的不一致时，画成两股线。
+账簿的星图（`Ledger._galaxy`）同样只画国王所知：官员报的数字和审计查出来的不一致时，画成两股线。
 
 ## 4. 变更影响示例
 

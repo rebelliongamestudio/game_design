@@ -10,7 +10,7 @@ extends RefCounted
 ## validation, exactly like the card's other actions, so a spy the treasury
 ## cannot afford shows disabled too — the kernel still decides, this only
 ## reads its answer).
-static func spy_send_action(repo: DataRepository, state: GameState, centre: Vector2) -> OrderOffer:
+static func _spy_send_action(repo: DataRepository, state: GameState, centre: Vector2) -> OrderOffer:
 	var offer := OrderOffer.make("SPY_SEND", {"x": centre.x, "y": centre.y}, Msg.make("card.action.send_spy"))
 	if state != null:
 		ActionSystem.check_offers([offer], repo, state)
@@ -21,16 +21,16 @@ static func spy_send_action(repo: DataRepository, state: GameState, centre: Vect
 ## drawing per manor, its house and its INDUSTRY's workplace together).
 ## The estate a manor of so many people is: of its industry's (the first industry's where its own
 ## has none), the last whose min_people they reach; null for none.
-static func estate_tier(repo: DataRepository, focus_code: String, people: float) -> ManorEstate:
+static func _estate_tier(repo: DataRepository, focus_code: String, people: float) -> ManorEstate:
 	var out: ManorEstate = null
-	for estate in estate_rows(repo, focus_code):
+	for estate in _estate_rows(repo, focus_code):
 		if people >= float(estate.min_people):
 			out = estate
 	return out
 
 
 ## An industry's estates, fewest people first; the first industry's for a code that has none.
-static func estate_rows(repo: DataRepository, focus_code: String) -> Array[ManorEstate]:
+static func _estate_rows(repo: DataRepository, focus_code: String) -> Array[ManorEstate]:
 	if repo.estate_rows_cache.has(focus_code) or repo.manor_estates.is_empty():
 		return repo.estate_rows_cache.get(focus_code, [] as Array[ManorEstate])
 	var out := repo.manor_estates.filter(func(estate: ManorEstate) -> bool: return estate.focus_code == focus_code)
@@ -42,19 +42,19 @@ static func estate_rows(repo: DataRepository, focus_code: String) -> Array[Manor
 	return out
 
 ## A kingdom's card, the country under the cursor (CountryPanel); null for a code the pack lacks.
-static func kingdom_card(repo: DataRepository, code: String, state: GameState = null) -> LineCard:
+static func _kingdom_card(repo: DataRepository, code: String, state: GameState = null) -> LineCard:
 	var kingdom: Kingdom = repo.kingdoms.get(code)
-	return LineCard.new(kingdom.label, kingdom_lines(repo, kingdom, state)) if kingdom != null else null
+	return LineCard.new(kingdom.label, _kingdom_lines(repo, kingdom, state)) if kingdom != null else null
 
 ## A province with what it is ("Rudograd County"), a message that holds its name; its code for
 ## one the pack lacks.
-static func province_title(repo: DataRepository, code: String) -> Variant:
+static func _province_title(repo: DataRepository, code: String) -> Variant:
 	var province: MapProvince = repo.provinces.get(code)
 	return __title(province.label, province.full_name, "map.province_form.") if province != null else code
 
 ## A realm with what it is ("Kingdom of Corwyn"), a message that holds its name; the name alone of a
 ## realm without a state behind it; its code for one the pack lacks.
-static func realm_title(repo: DataRepository, code: String) -> Variant:
+static func _realm_title(repo: DataRepository, code: String) -> Variant:
 	var kingdom: Kingdom = repo.kingdoms.get(code)
 	if kingdom == null:
 		return code
@@ -70,7 +70,7 @@ static func __title(label: String, full_name: String, prefix: String) -> Variant
 ## holder's house wears the province's own name, no leading " — " when
 ## there is no province to name (an off-pack cell) but a holder still
 ## reads, and just the province when there is no holder at all.
-static func landmark_where_line(where: String, holder: String) -> String:
+static func _landmark_where_line(where: String, holder: String) -> String:
 	if holder == "":
 		return where
 	if where == "" or where == holder:
@@ -80,7 +80,7 @@ static func landmark_where_line(where: String, holder: String) -> String:
 ## A landmark's facts, one per line:
 ## height · tier · biome; province — holder; the garrison's supply; the
 ## edge over the land round it and what it is worth in a fight.
-static func landmark_lines(repo: DataRepository, state: GameState, cell: int) -> Array:
+static func _landmark_lines(repo: DataRepository, state: GameState, cell: int) -> Array:
 	var c: Dictionary = repo.cells[cell]
 	var tier := Elevation.tier_of(repo, float(c["height"]))
 	var ground: Biome = repo.biomes.get(int(c["biome_id"]))
@@ -95,7 +95,7 @@ static func landmark_lines(repo: DataRepository, state: GameState, cell: int) ->
 	var out: Array = []   # a String or a message each; the panel words them
 	out.append(Msg.make("card.landmark.ground", {"metres": Elevation.metres_of_cell(repo, cell),
 		"terrain": ArmyTerrain.word(tier.tier), "biome": biome}))
-	out.append(landmark_where_line(where, holder))
+	out.append(_landmark_where_line(where, holder))
 	out.append(Msg.make("card.landmark.garrison", {"times": "%.1f" % mult, "tier_lower": ArmyTerrain.word(tier.tier)}))
 	if edge >= 0:
 		out.append(Msg.make("card.landmark.above", {"metres": edge, "pct": pct}))
@@ -105,7 +105,7 @@ static func landmark_lines(repo: DataRepository, state: GameState, cell: int) ->
 
 ## The kingdom overview lines:
 ## each a String or a message (Msg) the screen words.
-static func kingdom_lines(repo: DataRepository, kingdom: Kingdom,
+static func _kingdom_lines(repo: DataRepository, kingdom: Kingdom,
 		state: GameState = null) -> Array:
 	var code := kingdom.code
 	# Counted from who holds what NOW, not from the pack's starting map, so a
@@ -150,5 +150,5 @@ static func kingdom_lines(repo: DataRepository, kingdom: Kingdom,
 		lines.append(Msg.make("card.kingdom.court", {"items": court}))
 	return lines
 
-static func house_of(repo: DataRepository, province_code: String) -> Dictionary:
+static func _house_of(repo: DataRepository, province_code: String) -> Dictionary:
 	return Msg.make("card.house", {"house": MapProvince.house_name_of(repo, province_code)})

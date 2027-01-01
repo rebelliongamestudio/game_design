@@ -240,7 +240,7 @@ func test_its_page_is_its_leaders() -> void:
 	FactionSystem.found(data, s, "crown_rights", "petition", 60, [CHAPLAIN], SPYMASTER)
 	Faction.edit_of(s, "crown_rights").told = "petition"
 	Faction.edit_of(s, "crown_rights").heard["petition"] = s.tick
-	var page := FactionCards.card(data, s, "crown_rights")
+	var page := FactionCards._card(data, s, "crown_rights")
 	assert_eq([page.house, page.initial], ["", (s.people.characters[SPYMASTER] as Character).display_name.left(1)])
 	assert_eq(page.actions.size(), 2, "its demand granted, or the Chaplain bought: a step of the severity has no half")
 
@@ -250,7 +250,7 @@ func test_dev_mode_tells_the_resolve_of_its_leader() -> void:
 	FactionSystem.found(data, s, WEARY, "petition", 60, [CHAPLAIN], STEWARD)
 	DevMode.on = true
 	var resolves := {}
-	for said in DevTruth.of_members(data, s, WEARY):
+	for said in DevTruth._of_members(data, s, WEARY):
 		var line: Dictionary = said["params"].get("said", said)
 		resolves[line["params"]["character"]] = line["params"]["resolve"]
 	assert_eq(resolves, {STEWARD: FactionSystem.resolve_of(s, STEWARD, STEWARD), CHAPLAIN: FactionSystem.resolve_of(s, CHAPLAIN, STEWARD)})

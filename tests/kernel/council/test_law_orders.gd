@@ -139,7 +139,7 @@ func test_a_decree_is_the_realms_figure_at_once() -> void:
 
 func test_the_outcome_says_what_was_decreed() -> void:
 	var out := actions.execute(_law("tax_rate", _other_tax()), s)
-	var said := "\n".join(Words.each(NameAnswers.of(repo, s), out.reasons_under("law")))
+	var said := "\n".join(Words.each(NameAnswers._of(repo, s), out.reasons_under("law")))
 	assert_true(said.contains("Tax rate"), "a law line names the law")
 	assert_true(OrderCosts.has_cost(repo, s, out.effects, out.drift, {}), "it carries a cost")
 

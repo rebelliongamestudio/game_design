@@ -58,7 +58,7 @@ func provinces_of(realm: String) -> Array[String]:
 
 
 ## The realm in whose land `target` lies; "" for none.
-func realm_at(target: MapTarget) -> String:
+func _realm_at(target: MapTarget) -> String:
 	var province := MapManors.province_at(_repo, target, _state())
 	return realm_of(province) if province != "" else ""
 
@@ -290,7 +290,7 @@ func __manor_row(state: GameState, cell: int, holder: String, line: RealmEconomy
 	var place := MapTargets.on_map(_repo, MapTarget.manor(cell))
 	row.full = Intel.level(_repo, state, place) == "full"
 	if row.full:
-		# of a manor whose books he does not see, neither its buildings nor its work (MapCards.manor_card)
+		# of a manor whose books he does not see, neither its buildings nor its work (MapCards._manor_card)
 		row.buildings = ManorBuildings.buildings_of(state, cell).size()
 		row.focus = ManorFocus.focus_of(_repo, state, cell)
 		row.people = people
@@ -305,6 +305,6 @@ func __manor_row(state: GameState, cell: int, holder: String, line: RealmEconomy
 
 # --- A landmark -----------------------------------------------------------------------------
 
-## What a height or a fort in the land is, a fact a line (MapObjects.landmark_lines).
+## What a height or a fort in the land is, a fact a line (MapObjects._landmark_lines).
 func landmark_lines(cell: int) -> Array:
-	return MapObjects.landmark_lines(_repo, _state(), cell)
+	return MapObjects._landmark_lines(_repo, _state(), cell)

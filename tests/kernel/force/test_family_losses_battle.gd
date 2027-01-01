@@ -58,7 +58,7 @@ func test_round_death_moves_opinion_and_reports_place_and_order() -> void:
 	assert_eq((state.people.characters["h1"] as Character).opinion, 10 - 2 * heads)
 	var rows: Array[BattleRecord.Grief] = state.battle.battles[0].book.family_changes
 	assert_gt(rows.size(), 0)
-	var reason := Words.text(NameAnswers.of(repo, state), rows[0].reason)
+	var reason := Words.text(NameAnswers._of(repo, state), rows[0].reason)
 	assert_true(reason.contains(MapManors.field_label(repo, state, state.battle.battles[0].town, state.battle.battles[0].at())), reason)
 	assert_true(reason.contains("(all-out attack)") or reason.contains("(hold position)"), reason)
 

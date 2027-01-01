@@ -40,7 +40,7 @@ func test_the_marshal_tells_once_of_a_wave_seen_on_our_land() -> void:
 	var letter: Missive = _letters()[0]
 	assert_eq(letter.column, "truth", "our own men saw them")
 	assert_eq(letter.facts[0].label, Msg.person(state.people.council["marshal"]))
-	assert_string_contains(Words.text(NameAnswers.of(repo, state), letter.facts[0].told()), repo.realm_label(repo.resolve_realm("raider_realm")))
+	assert_string_contains(Words.text(NameAnswers._of(repo, state), letter.facts[0].told()), repo.realm_label(repo.resolve_realm("raider_realm")))
 	state.day += 1
 	BorderWatch.day(repo, state)
 	assert_eq(_letters().size(), 1, "once a wave")

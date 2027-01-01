@@ -100,7 +100,7 @@ static func arms(repo: DataRepository) -> Array:
 
 
 ## Whether a supposed host may be of `side`: a kingdom but the crown's, or UNKNOWN. Which of them the
-## form offers today: WarGround.sides.
+## form offers today: WarGround._sides.
 static func is_side(repo: DataRepository, side: String) -> bool:
 	return side == UNKNOWN or (repo.kingdoms.has(side) and side != repo.resolve_realm("player_realm"))
 

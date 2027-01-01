@@ -365,7 +365,7 @@ func test_withdrawal_has_no_straight_line_fallback_across_water() -> void:
 	assert_false(BattleRetreat._start_retreat(repo, state, code, b))
 	assert_ne(state.force.regiments[code].order, ArmySystem.ORDER_MARCH)
 	assert_false(state.force.regiments[code].tie.battle_retreat)
-	assert_string_contains(Words.text(NameAnswers.of(repo, state), state.force.regiments[code].tie.withdrawal_reason), "Nowhere safe")
+	assert_string_contains(Words.text(NameAnswers._of(repo, state), state.force.regiments[code].tie.withdrawal_reason), "Nowhere safe")
 
 func test_a_blocked_withdrawal_replans_without_charging_its_cost_again() -> void:
 	var state := _battle()

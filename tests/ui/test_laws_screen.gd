@@ -458,7 +458,7 @@ func test_the_sheet_says_what_the_value_would_bring() -> void:
 	var r: GameRoot = await _court()
 	var screen := await _open(r)
 	await _choose(r, screen.row("tax_rate"), "7")
-	var said := LawAhead.of(session.kernel.data, session.kernel.state, "tax_rate", "7")
+	var said := LawAhead._of(session.kernel.data, session.kernel.state, "tax_rate", "7")
 	var month := screen.sheet().month_text()
 	for figure in said.monthly:
 		assert_string_contains(month, "%s %s %s" % [LawWords.named(figure.what), LawWords.amount(session.kernel.names, figure.what, figure.now), LawWords.amount(session.kernel.names, figure.what, figure.then)])
@@ -484,7 +484,7 @@ func test_the_sheet_follows_a_house_that_turned_from_the_crown() -> void:
 		for family: String in HouseContract.houses(session.kernel.data, st):
 			HouseContract.remember(session.kernel.data, st, family, -100, Msg.make("test")))
 	await wait_process_frames(2)
-	var said := LawAhead.of(session.kernel.data, session.kernel.state, "tax_rate", "7")
+	var said := LawAhead._of(session.kernel.data, session.kernel.state, "tax_rate", "7")
 	assert_ne(screen.sheet().month_text(), before, "they hold their dues back")
 	for figure in said.monthly:
 		assert_string_contains(screen.sheet().month_text(), "%s %s %s" % [LawWords.named(figure.what),
@@ -500,7 +500,7 @@ func test_the_councillor_who_minds_most_speaks_once() -> void:
 	watch_signals(screen)
 	await _click_on(r, screen.decree_button())
 	await wait_process_frames(2)
-	var against := LawJudgement.objection(session.kernel.state, get_signal_parameters(screen, "decreed")[0])
+	var against := LawJudgement._objection(session.kernel.state, get_signal_parameters(screen, "decreed")[0])
 	assert_not_null(against)
 	assert_ne(screen.sheet().said_text(), "")
 	assert_false(screen.sheet().said_text().contains("missing template"))

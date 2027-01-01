@@ -67,7 +67,7 @@ func sighting_in(realm: String) -> Missive.Found:
 ## The news bar's lines for the `events` of a day that ended, messages in the order they are said (DayNews).
 func headlines_of(events: Array[KernelEvent]) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
-	out.assign(DayNews.lines(_repo, _state(), events))
+	out.assign(DayNews._lines(_repo, _state(), events))
 	return out
 
 

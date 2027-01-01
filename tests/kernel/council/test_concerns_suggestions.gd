@@ -55,7 +55,7 @@ func test_the_offer_of_rationing_says_what_it_saves_as_laws_does() -> void:
 	s.realm.grain = 10.0
 	var concern: Concern = ConcernScanner._scan(s, data).filter(func(c: Concern) -> bool: return c.metric == "grain")[0]
 	var offer: Suggestion = gen._candidates_for(concern, s).filter(func(sug: Suggestion) -> bool: return sug.pitch_key == "grain_ration")[0]
-	var eaten := LawAhead.of(data, s, "grain_ration", "ration").monthly.filter(func(f: LawAhead.Figure) -> bool: return f.what == LawAhead.RATION)[0] as LawAhead.Figure
+	var eaten := LawAhead._of(data, s, "grain_ration", "ration").monthly.filter(func(f: LawAhead.Figure) -> bool: return f.what == LawAhead.RATION)[0] as LawAhead.Figure
 	assert_eq(offer.tradeoff["params"], {"now_as_civil_cost": int(eaten.now), "then_as_civil_cost": int(eaten.then),
 		"saved_as_civil_cost": int(eaten.now - eaten.then)})
 	assert_gt(eaten.now, eaten.then)
@@ -71,7 +71,7 @@ func test_who_proposed_an_order_thinks_no_less_of_the_king_for_it() -> void:
 		s.month_report = TickReport.new()
 		if proposed:
 			s.month_report.suggestions = [Suggestion.new("steward", asked, "grain_ration")]
-		var foretold := LawJudgement.foretell(data, s.copy(), "grain_ration", "ration").judged()
+		var foretold := LawJudgement._foretell(data, s.copy(), "grain_ration", "ration").judged()
 		var before := s.copy()
 		var outcome := sys.execute(asked, s)
 		assert_eq(outcome.judged(), foretold)

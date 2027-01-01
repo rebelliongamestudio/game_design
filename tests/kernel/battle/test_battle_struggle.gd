@@ -64,7 +64,7 @@ func test_a_battle_that_made_no_stop_is_told_the_same_day() -> void:
 	var stopped := __stops(TickEngine.new(repo))
 	var silent := state.battle.battles.filter(func(b: Battle) -> bool: return not b.id in stopped)[0] as Battle
 	var crown := repo.resolve_realm("player_realm")
-	var sites: Array = BattlePresentation.map_snapshot(repo, state, crown).fields.map(func(s: BattleMapView.Site) -> int: return s.id)
+	var sites: Array = BattlePresentation._map_snapshot(repo, state, crown).fields.map(func(s: BattleMapView.Site) -> int: return s.id)
 	assert_has(sites, silent.id)
 	var told := state.post.missives.filter(func(m: Missive) -> bool:
 		return m.kind == "battle" and m.battle != null and m.battle.battle_id == silent.id)

@@ -172,9 +172,9 @@ func test_an_event_law_change_prints_its_ledger_line() -> void:
 	var was := int(LawSystem.decreed(repo, s, "tariff_rate"))
 	engine.events._fire("ev_07", s)
 	var res := engine.events.apply_choice("tariff", s)
-	var line := Words.text(NameAnswers.of(repo, s), OrderPipeline._describe_effects(res.effects, repo))
+	var line := Words.text(NameAnswers._of(repo, s), OrderPipeline._describe_effects(res.effects, repo))
 	assert_string_contains(line, "Tariff rate %d → %d" % [was, was + 1])
-	assert_string_contains(line, Words.text(NameAnswers.of(repo, s), res.notes))
+	assert_string_contains(line, Words.text(NameAnswers._of(repo, s), res.notes))
 
 
 func test_a_typed_decree_prints_its_reason_not_a_zero() -> void:
@@ -182,6 +182,6 @@ func test_a_typed_decree_prints_its_reason_not_a_zero() -> void:
 	answer.actions = [_law("tax_rate", "7")]
 	var out := OrderPipeline.apply_order(repo, s, engine, answer, "order")
 	assert_eq(out.executed.size(), 1)
-	var ledger := "\n".join(Words.each(NameAnswers.of(repo, s), out.ledger))
+	var ledger := "\n".join(Words.each(NameAnswers._of(repo, s), out.ledger))
 	assert_string_contains(ledger, "Tax rate decreed 7: ")
 	assert_false(ledger.contains("law +0"), ledger)

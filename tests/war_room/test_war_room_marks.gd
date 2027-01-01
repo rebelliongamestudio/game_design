@@ -5,7 +5,7 @@ const Play := preload("res://tests/invasion_play.gd")
 
 func test_a_draft_plants_a_pale_pennant_with_a_draft_slip() -> void:
 	var p: WarRoom.Piece = null
-	for q in WarRoom.pieces(repo, state):
+	for q in WarRoom._pieces(repo, state):
 		if not q.naval:
 			p = q
 			break
@@ -31,7 +31,7 @@ func test_a_draft_plants_a_pale_pennant_with_a_draft_slip() -> void:
 
 func test_a_draft_stays_a_blue_crayon_arrow_from_its_piece() -> void:
 	var p: WarRoom.Piece = null
-	for q in WarRoom.pieces(repo, state):
+	for q in WarRoom._pieces(repo, state):
 		if not q.naval:
 			p = q
 			break
@@ -55,7 +55,7 @@ func test_a_draft_stays_a_blue_crayon_arrow_from_its_piece() -> void:
 
 func test_a_resized_view_redraws_its_lines_where_the_pennants_now_stand() -> void:
 	var p: WarRoom.Piece = null
-	for q in WarRoom.pieces(repo, state):
+	for q in WarRoom._pieces(repo, state):
 		if not q.naval:
 			p = q
 			break
@@ -75,7 +75,7 @@ func test_a_resized_view_redraws_its_lines_where_the_pennants_now_stand() -> voi
 
 func test_a_refused_draft_says_why_on_its_slip() -> void:
 	var p: WarRoom.Piece = null
-	for q in WarRoom.pieces(repo, state):
+	for q in WarRoom._pieces(repo, state):
 		if not q.naval:
 			p = q
 			break
@@ -212,7 +212,7 @@ func test_closing_at_a_near_lean_unbinds_the_patch_and_reopening_redraws_it() ->
 ## a pointer resting on a piece names the piece (its combat
 ## figures), never the ground under it.
 func test_resting_on_a_piece_reads_the_piece_not_the_ground() -> void:
-	view.lay_sheet(WarRoom.pieces(repo, state)[0].sheet)
+	view.lay_sheet(WarRoom._pieces(repo, state)[0].sheet)
 	await wait_process_frames(2)
 	var p := _first_land_piece()
 	var at: Vector2 = view.screen_pos_of_px(p.at)

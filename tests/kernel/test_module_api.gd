@@ -5,7 +5,7 @@ extends GutTest
 const ModuleApi := preload("res://tests/kernel/module_api.gd")
 
 ## Public before the work that will use it is in, and the issue of that work.
-const AWAITED: Dictionary[String, String] = {"MarketCauses.of": "#2428"}
+const AWAITED: Dictionary[String, String] = {"MarketCauses.of": "#2428", "MarketAnswers.gold_a_cart": "#2428"}
 
 
 func test_each_subject_gives_what_its_list_says() -> void:

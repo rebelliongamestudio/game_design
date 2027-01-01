@@ -30,11 +30,11 @@ func _marching_code() -> String:
 
 func test_the_table_believes_the_truth_until_intel_p2() -> void:
 	for r: Unit in Units.regiments_of(repo, repo.resolve_realm("player_realm"), state):
-		assert_eq(WarRoom.believed_position(repo, state, r), Units.position_of(repo, state, r))
+		assert_eq(WarRoom._believed_position(repo, state, r), Units.position_of(repo, state, r))
 
 
 func test_every_crown_regiment_is_a_piece_on_exactly_one_side_of_each_sheet() -> void:
-	var all := WarRoom.pieces(repo, state)
+	var all := WarRoom._pieces(repo, state)
 	var seen: Dictionary = {}
 	for p in all:
 		assert_false(seen.has(p.code), "%s is one piece" % p.code)
@@ -42,14 +42,14 @@ func test_every_crown_regiment_is_a_piece_on_exactly_one_side_of_each_sheet() ->
 	assert_eq(seen.size(), Units.regiments_of(repo, repo.resolve_realm("player_realm"), state).size(),
 		"every unit is its own piece")
 	for s in WarSheets.series(repo):
-		var on := WarRoom.on_sheet(repo, state, s.index)
-		var off := WarRoom.off_sheet(repo, state, s.index)
+		var on := WarRoom._on_sheet(repo, state, s.index)
+		var off := WarRoom._off_sheet(repo, state, s.index)
 		assert_eq(on.size() + off.size(), all.size())
-		var split := WarRoom.partition(repo, state, s.index)
+		var split := WarRoom._partition(repo, state, s.index)
 		assert_eq(split.on.size(), on.size())
 		assert_eq(split.off.size(), off.size())
 	for p in all:
-		var codes := WarRoom.on_sheet(repo, state, p.sheet).map(
+		var codes := WarRoom._on_sheet(repo, state, p.sheet).map(
 			func(q: WarRoom.Piece) -> String: return q.code)
 		assert_true(p.code in codes, "%s is on its own sheet" % p.code)
 
@@ -61,7 +61,7 @@ func test_a_piece_on_no_sheet_goes_to_the_nearest() -> void:
 	Regiment.edit_of(state, code).x_m = far.x
 	Regiment.edit_of(state, code).y_m = far.y
 	var nearest := WarSheets.sheet_of(repo, Vector2(-4000.0, -4000.0))
-	var codes := WarRoom.on_sheet(repo, state, nearest).map(func(p: WarRoom.Piece) -> String: return p.code)
+	var codes := WarRoom._on_sheet(repo, state, nearest).map(func(p: WarRoom.Piece) -> String: return p.code)
 	assert_true(code in codes)
 
 
@@ -74,18 +74,18 @@ func test_the_pose_follows_the_order() -> void:
 
 func test_no_order_no_pennant_then_riding_then_received() -> void:
 	var code := _land_code()
-	assert_null(WarRoom.pennant_of(repo, state, code))
+	assert_null(WarRoom._pennant_of(repo, state, code))
 	var here := Units.position_of(repo, state, Units.row(repo, code))
 	var to := here + Vector2(20.0, 0.0)
 	var dest_m := MapCoords.pack_to_metres(repo, to)
 	CourierSystem.dispatch(repo, state, CourierKind.ORDINARY, code,
 		CourierOrder.March.new(dest_m))
-	var p := WarRoom.pennant_of(repo, state, code)
+	var p := WarRoom._pennant_of(repo, state, code)
 	assert_eq(p.status, "riding")
 	assert_almost_eq(p.at.x, to.x, 0.01)
 	state.post.couriers.clear()
 	ArmyRoute.set_march(repo, state, code, to)
-	p = WarRoom.pennant_of(repo, state, code)
+	p = WarRoom._pennant_of(repo, state, code)
 	assert_eq(p.status, "received")
 	assert_almost_eq(p.at.x, to.x, 0.01)
 
@@ -98,13 +98,13 @@ func test_a_newer_garrison_courier_countermands_a_riding_march_and_a_received_on
 	CourierSystem.dispatch(repo, state, CourierKind.ORDINARY, code,
 		CourierOrder.March.new(dest_m))
 	CourierSystem.dispatch(repo, state, CourierKind.ORDINARY, code, CourierOrder.new("ARMY_GARRISON"))
-	var p := WarRoom.pennant_of(repo, state, code)
+	var p := WarRoom._pennant_of(repo, state, code)
 	assert_eq(p.status, "countermanded", "the older march still rides under a newer garrison, countermanded")
 	assert_almost_eq(p.at.x, to.x, 0.01, "the pennant stays where the march was bound")
 	state.post.couriers.clear()
 	ArmyRoute.set_march(repo, state, code, to)
 	CourierSystem.dispatch(repo, state, CourierKind.ORDINARY, code, CourierOrder.new("ARMY_GARRISON"))
-	p = WarRoom.pennant_of(repo, state, code)
+	p = WarRoom._pennant_of(repo, state, code)
 	assert_eq(p.status, "countermanded", "a received march under a garrison courier is countermanded too")
 	assert_almost_eq(p.at.x, to.x, 0.01)
 
@@ -116,13 +116,13 @@ func test_a_march_older_than_a_delivered_order_plants_no_pennant() -> void:
 	CourierSystem.dispatch(repo, state, CourierKind.ORDINARY, code,
 		CourierOrder.March.new(dest_m))
 	Regiment.edit_of(state, code).order_id = int(state.post.next_courier_id) + 1   # a newer order already arrived
-	assert_null(WarRoom.pennant_of(repo, state, code), "set aside: it will plant nothing")
+	assert_null(WarRoom._pennant_of(repo, state, code), "set aside: it will plant nothing")
 
 
 func test_a_garrison_courier_alone_strikes_no_pennant() -> void:
 	var code := _land_code()
 	CourierSystem.dispatch(repo, state, CourierKind.ORDINARY, code, CourierOrder.new("ARMY_GARRISON"))
-	assert_null(WarRoom.pennant_of(repo, state, code))
+	assert_null(WarRoom._pennant_of(repo, state, code))
 
 
 func test_the_tag_reads_heads_and_months_of_stores() -> void:
@@ -132,7 +132,7 @@ func test_the_tag_reads_heads_and_months_of_stores() -> void:
 	var use := ArmyStores.supply_use(repo, reg, state)
 	@warning_ignore("integer_division")
 	var months := st.supplies / use
-	assert_eq(Words.text(NameAnswers.of(repo, state), WarRoom.tag_text(repo, state, code)),
+	assert_eq(Words.text(NameAnswers._of(repo, state), WarRoom._tag_text(repo, state, code)),
 		"%s · stores %d mo" % [WarRoom.group(ArmySystem.headcount(repo, reg)), months])
 
 
@@ -150,9 +150,9 @@ func test_a_riding_pennant_carries_the_day_its_courier_left() -> void:
 	var dest_m := MapCoords.pack_to_metres(repo, here + Vector2(20.0, 0.0))
 	var c := CourierSystem.dispatch(repo, state, CourierKind.ORDINARY, code,
 		CourierOrder.March.new(dest_m))
-	assert_eq(WarRoom.pennant_of(repo, state, code).issued, c.issued)
+	assert_eq(WarRoom._pennant_of(repo, state, code).issued, c.issued)
 	var h := CourierSystem.dispatch(repo, state, CourierKind.ORDINARY, code, CourierOrder.new("ARMY_GARRISON"))
-	assert_eq(WarRoom.pennant_of(repo, state, code).issued, int(h["issued"]), "a countermand is dated by its own courier")
+	assert_eq(WarRoom._pennant_of(repo, state, code).issued, int(h["issued"]), "a countermand is dated by its own courier")
 
 
 func test_a_regiment_in_a_sheets_collar_is_on_that_sheet_and_off_no_other_twice() -> void:
@@ -170,10 +170,10 @@ func test_a_regiment_in_a_sheets_collar_is_on_that_sheet_and_off_no_other_twice(
 	var m := MapCoords.pack_to_metres(repo, pt)
 	Regiment.edit_of(state, code).x_m = m.x
 	Regiment.edit_of(state, code).y_m = m.y
-	var on: Array = WarRoom.on_sheet(repo, state, sheet).map(func(p: WarRoom.Piece) -> String: return p.code)
+	var on: Array = WarRoom._on_sheet(repo, state, sheet).map(func(p: WarRoom.Piece) -> String: return p.code)
 	assert_true(code in on, "drawn on the sheet whose collar holds it")
 	var home := WarSheets.sheet_of(repo, pt)
-	var off: Array = WarRoom.off_sheet(repo, state, home).map(func(p: WarRoom.Piece) -> String: return p.code)
+	var off: Array = WarRoom._off_sheet(repo, state, home).map(func(p: WarRoom.Piece) -> String: return p.code)
 	assert_false(code in off, "never listed as off its own home sheet")
 
 
@@ -185,9 +185,9 @@ func test_a_drawn_spot_is_where_the_piece_stands() -> void:
 	var reg := Units.row(repo, code)
 	var engine := Units.position_of(repo, state, reg)
 	var drawn := {code: engine + Vector2(3.0, 2.0)}
-	assert_eq(WarRoom.believed_position(repo, state, reg, drawn), engine + Vector2(3.0, 2.0))
-	assert_eq(WarRoom.believed_position(repo, state, reg, {"someone_else": Vector2.ZERO}), engine)
-	for p in WarRoom.pieces(repo, state, drawn):
+	assert_eq(WarRoom._believed_position(repo, state, reg, drawn), engine + Vector2(3.0, 2.0))
+	assert_eq(WarRoom._believed_position(repo, state, reg, {"someone_else": Vector2.ZERO}), engine)
+	for p in WarRoom._pieces(repo, state, drawn):
 		if p.code == code:
 			assert_eq(p.at, engine + Vector2(3.0, 2.0))
 			assert_eq(p.sheet, WarSheets.sheet_of(repo, engine + Vector2(3.0, 2.0)))
@@ -204,9 +204,9 @@ func test_the_sheets_split_by_the_drawn_spot() -> void:
 			far = s.cell.get_center()
 			break
 	var drawn := {code: far}
-	var on: Array = WarRoom.on_sheet(repo, state, home, drawn).map(func(p: WarRoom.Piece) -> String: return p.code)
+	var on: Array = WarRoom._on_sheet(repo, state, home, drawn).map(func(p: WarRoom.Piece) -> String: return p.code)
 	assert_false(code in on, "drawn far away, it is off its old sheet")
-	var there: Array = WarRoom.on_sheet(repo, state, WarSheets.sheet_of(repo, far), drawn).map(
+	var there: Array = WarRoom._on_sheet(repo, state, WarSheets.sheet_of(repo, far), drawn).map(
 		func(p: WarRoom.Piece) -> String: return p.code)
 	assert_true(code in there, "and on the sheet the map draws it on")
 
@@ -226,13 +226,13 @@ func test_every_unit_round_a_town_is_its_own_piece() -> void:
 			around.append(r.regiment_code)
 	assert_gt(around.size(), 1, "more than one unit stands round the capital")
 	var pieces: Dictionary = {}
-	for p in WarRoom.pieces(repo, state):
+	for p in WarRoom._pieces(repo, state):
 		pieces[p.code] = p
 	for c: String in around:
 		assert_true(pieces.has(c), "%s has its own piece" % c)
 		var reg := Units.row(repo, c, state)
-		assert_eq(pieces[c]["at"], WarRoom.believed_position(repo, state, reg), "%s where it stands" % c)
-		assert_false(Words.text(NameAnswers.of(repo, state), WarRoom.tag_text(repo, state, c)).contains("regiments"), "%s's tag is its own" % c)
+		assert_eq(pieces[c]["at"], WarRoom._believed_position(repo, state, reg), "%s where it stands" % c)
+		assert_false(Words.text(NameAnswers._of(repo, state), WarRoom._tag_text(repo, state, c)).contains("regiments"), "%s's tag is its own" % c)
 	assert_eq(pieces[seat]["at"], b.at, "the seat on the town's point")
 
 
@@ -245,16 +245,16 @@ func _spy_report(at: Vector2, lo: int, hi: int, day: int) -> int:
 
 
 func test_a_spy_report_of_foreign_men_is_a_hint_where_it_saw_them() -> void:
-	assert_eq(WarRoom.intel_hints(repo, state).size(), 0, "no report, no hint")
+	assert_eq(WarRoom._intel_hints(repo, state).size(), 0, "no report, no hint")
 	_spy_report(Vector2(400, 300), 800, 1200, 50)
 	_spy_report(Vector2(500, 300), 0, 0, 51)   # nobody there: no hint
-	var hints := WarRoom.intel_hints(repo, state)
+	var hints := WarRoom._intel_hints(repo, state)
 	assert_eq(hints.size(), 1)
 	var h := hints[0]
 	assert_eq(h.id, "h400_300")
 	assert_eq(h.at, Vector2(400, 300))
 	_spy_report(Vector2(400, 300), 0, 100, 60)
-	hints = WarRoom.intel_hints(repo, state)
+	hints = WarRoom._intel_hints(repo, state)
 	assert_eq(hints.size(), 1, "the newest report about a place stands for it")
 	assert_eq(hints[0].id, "h400_300", "the same place keeps its id")
 
@@ -262,4 +262,4 @@ func test_a_spy_report_of_foreign_men_is_a_hint_where_it_saw_them() -> void:
 func test_a_report_below_the_threshold_hints_nothing() -> void:
 	repo.balance["war_intel_hint_min_heads"] = 500
 	_spy_report(Vector2(400, 300), 100, 400, 50)
-	assert_eq(WarRoom.intel_hints(repo, state).size(), 0)
+	assert_eq(WarRoom._intel_hints(repo, state).size(), 0)

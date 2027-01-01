@@ -20,14 +20,21 @@ static func is_over(state: GameState, faction: String) -> bool:
 		and state.realm.factions[faction].stage == FactionStage.OPEN_REVOLT
 
 
+## Who is in arms, on what land, with how many men as last seen, and until when the realm waits: a message for each of
+## these fields of the faction's page (FactionCards), in its order.
+static func standing(repo: DataRepository, state: GameState) -> Dictionary[String, Dictionary]:
+	return {"revolt_houses": __houses(state), "revolt_land": __land(repo, state), "revolt_men": __men(state),
+		"revolt_until": __until(repo, state)}
+
+
 ## The houses in arms.
-static func houses(state: GameState) -> Dictionary:
+static func __houses(state: GameState) -> Dictionary:
 	return Msg.make("words.items", {"items": state.realm.revolt.houses.map(func(house: String) -> Dictionary:
 		return Msg.make("card.revolt.house", {"house": house}))})
 
 
 ## Their provinces, and how many towns they took from the crown.
-static func land(repo: DataRepository, state: GameState) -> Dictionary:
+static func __land(repo: DataRepository, state: GameState) -> Dictionary:
 	var lands := Msg.make("words.items", {"items": Revolts._rebel_lands(repo, state).map(func(province: String) -> Dictionary:
 		return Msg.make("words.province", {"province": province}))})
 	var taken := Revolts._towns_taken(repo, state, 0).size()
@@ -35,7 +42,7 @@ static func land(repo: DataRepository, state: GameState) -> Dictionary:
 
 
 ## Their men, by what was last seen of each of their regiments.
-static func men(state: GameState) -> Dictionary:
+static func __men(state: GameState) -> Dictionary:
 	var seen := 0
 	for ghost in __ghosts(state):
 		seen += ghost.men
@@ -43,7 +50,7 @@ static func men(state: GameState) -> Dictionary:
 
 
 ## How long the realm's patience lasts: its last day, and the days to it.
-static func until(repo: DataRepository, state: GameState) -> Dictionary:
+static func __until(repo: DataRepository, state: GameState) -> Dictionary:
 	return Msg.make("card.revolt.until", {"date": last_day(repo, state), "days": RevoltClock._days_left(repo, state)})
 
 
@@ -85,9 +92,9 @@ static func worth_of(repo: DataRepository, state: GameState, town: String) -> Di
 ## What the letter of the rising says of the war (FactionCourse): who is in arms and on what land, until when
 ## the realm waits, what wins the war and what loses it.
 static func _facts(repo: DataRepository, state: GameState) -> Array[Missive.Fact]:
-	return [Missive.Said.new("houses", Msg.make("card.field.revolt_houses"), houses(state)),
-		Missive.Said.new("land", Msg.make("card.field.revolt_land"), land(repo, state)),
-		Missive.Said.new("until", Msg.make("card.field.revolt_until"), until(repo, state)),
+	return [Missive.Said.new("houses", Msg.make("card.field.revolt_houses"), __houses(state)),
+		Missive.Said.new("land", Msg.make("card.field.revolt_land"), __land(repo, state)),
+		Missive.Said.new("until", Msg.make("card.field.revolt_until"), __until(repo, state)),
 		Missive.Said.new("win", Msg.make("letter.label.revolt_win"), Msg.make("letter.text.revolt_ways", {"lines": ways(repo, state, Revolt.WON)})),
 		Missive.Said.new("lose", Msg.make("letter.label.revolt_lose"), Msg.make("letter.text.revolt_ways", {"lines": ways(repo, state, Revolt.LOST)}))]
 

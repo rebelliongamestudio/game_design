@@ -1,6 +1,6 @@
 class_name WarFolioPage
 extends RefCounted
-## The right page of the WAR ROOM's folio as it is laid: what the kernel says of a regiment (WarFolio.sections)
+## The right page of the WAR ROOM's folio as it is laid: what the kernel says of a regiment (WarFolio._sections)
 ## in the order and under the headings of data/screens/war_room/war_folio_sections.csv, each arm's kit
 ## (war_equipment.csv) before what the arm is good against.
 

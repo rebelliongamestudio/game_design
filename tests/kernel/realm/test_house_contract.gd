@@ -220,7 +220,7 @@ func test_forgive_is_refused_only_for_no_house_or_no_debt() -> void:
 ## A province Harrow controls where no crown regiment stands.
 func _harrow_province() -> String:
 	var held: Dictionary = {}
-	for entry: LedgerLinks.Based in LedgerLinks.regiment_provinces(data, s).values():
+	for entry: LedgerLinks._Based in LedgerLinks._regiment_provinces(data, s).values():
 		held[entry.province] = true
 	for code: String in data.provinces.keys():
 		if not held.has(code) and MapOwnership.province_is_players(data, s, code) and MapManors.controller_of(data, s, code) == "Harrow":
@@ -286,7 +286,7 @@ func test_a_regiment_without_living_men_defends_nothing() -> void:
 		cohort.fit = 0
 		cohort.wounded = 0
 	HouseMen.step_day(data, s)
-	assert_eq(LedgerLinks.regiment_provinces(data, s)[code].province, province, "the roster keeps it there")
+	assert_eq(LedgerLinks._regiment_provinces(data, s)[code].province, province, "the roster keeps it there")
 	assert_eq(s.realm.houses["Harrow"].enemy_days, 1)
 
 func test_a_captured_regiment_defends_nothing() -> void:
@@ -372,12 +372,12 @@ func test_the_first_withholding_sends_one_letter() -> void:
 	assert_eq(_dues_letters().size(), 1, "already withholding: no second letter")
 
 func test_a_purse_is_a_word_until_reported() -> void:
-	assert_null(MapCards.purse_known(s, "Harrow"))
+	assert_null(MapCards._purse_known(s, "Harrow"))
 	assert_eq(HouseContract.purse_band(data, s, "Harrow"), "poor")
 	HouseContract.remember(data, s, "Harrow", -60, Msg.make("house.reason.undefended"))
 	TickEngine.new(data)._settle_month(s)
 	var letter: Missive = _dues_letters()[0]
-	var known := MapCards.purse_known(s, "Harrow")
+	var known := MapCards._purse_known(s, "Harrow")
 	assert_eq(known.fact.key, "purse@Harrow")
 	assert_eq((known.fact as Missive.Exact).exact, s.realm.houses["Harrow"].purse)
 	assert_same(known.letter, letter)
@@ -488,7 +488,7 @@ func test_a_foe_without_men_does_not_count() -> void:
 func test_a_foe_outside_the_realm_does_not_count() -> void:
 	_foe_in(_harrow_province())
 	var held: Dictionary = {}
-	for entry: LedgerLinks.Based in LedgerLinks.regiment_provinces(data, s).values():
+	for entry: LedgerLinks._Based in LedgerLinks._regiment_provinces(data, s).values():
 		held[entry.province] = true
 	var outside := ""
 	for code: String in data.provinces.keys():
@@ -517,6 +517,6 @@ func test_the_newest_letter_states_the_purse_even_when_it_stands_first() -> void
 	old.id = 3
 	fresh.id = 9
 	s.post.missives = [fresh, old]
-	assert_eq((MapCards.purse_known(s, "Harrow").fact as Missive.Exact).exact, 222)
+	assert_eq((MapCards._purse_known(s, "Harrow").fact as Missive.Exact).exact, 222)
 	s.post.missives = [old, fresh]
-	assert_eq((MapCards.purse_known(s, "Harrow").fact as Missive.Exact).exact, 222)
+	assert_eq((MapCards._purse_known(s, "Harrow").fact as Missive.Exact).exact, 222)

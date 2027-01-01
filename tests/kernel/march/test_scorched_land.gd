@@ -94,7 +94,7 @@ func test_a_hungry_host_finds_nothing_and_the_land_recovers_in_ten_months() -> v
 
 
 func test_the_province_s_card_says_it_and_when_it_is_whole_again() -> void:
-	var said := func() -> Array: return MapCards.province_card(repo, s, province).facts.filter(
+	var said := func() -> Array: return MapCards._province_card(repo, s, province).facts.filter(
 		func(f: FactCard.Fact) -> bool: return f.code == "wasted").map(func(f: FactCard.Fact) -> Variant: return f.text)
 	assert_eq(said.call(), [])
 	actions.execute(__order(), s)
@@ -111,7 +111,7 @@ func test_a_card_in_full_says_it_once() -> void:
 	var crowns: String = MapManors.controlled_provinces(repo, s)[0]
 	actions.execute(__order(crowns), s)
 	__ride()
-	var card := MapCards.province_card(repo, s, crowns)
+	var card := MapCards._province_card(repo, s, crowns)
 	assert_true(card.is_full())
 	var codes := card.facts.map(func(f: FactCard.Fact) -> String: return f.code)
 	assert_eq(codes.count("wasted"), 1)
@@ -245,7 +245,7 @@ func test_another_order_to_the_same_province_rides_by_itself() -> void:
 
 func test_it_is_offered_and_taken_only_while_an_enemy_is_known() -> void:
 	var offered := func() -> Array:
-		return MapCards.province_card(repo, s, province).actions.filter(func(o: OrderOffer) -> bool: return o.request.action_code == "PROVINCE_WASTE")
+		return MapCards._province_card(repo, s, province).actions.filter(func(o: OrderOffer) -> bool: return o.request.action_code == "PROVINCE_WASTE")
 	assert_eq(offered.call().size(), 1)
 	assert_eq(offered.call()[0].sheet, ScorchedLand.SHEET)
 	s.sight.enemy_food_news.clear()

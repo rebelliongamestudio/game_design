@@ -2,7 +2,7 @@
 class_name WarRoom
 extends RefCounted
 ## What the WAR ROOM's plotting table shows. A piece stands where the
-## regiment stands: believed_position is the one place the table reads. The
+## regiment stands: _believed_position is the one place the table reads. The
 ## crown's OWN hosts are always drawn at their true state (the crown's own
 ## moves are ground truth); intel's blur — the last ARRIVED report's
 ## place — is for foreign hosts only: believed_hosts, which names none.
@@ -47,7 +47,7 @@ class Hint:
 	var at := Vector2.ZERO   ## pack px
 
 
-static func believed_position(repo: DataRepository, state: GameState, reg: Unit,
+static func _believed_position(repo: DataRepository, state: GameState, reg: Unit,
 		drawn: Dictionary = {}) -> Vector2:
 	var code := reg.regiment_code
 	if drawn.has(code):
@@ -59,7 +59,7 @@ static func believed_position(repo: DataRepository, state: GameState, reg: Unit,
 ## `spy` missive) whose
 ## `troops_foreign` span reaches war_intel_hint_min_heads, the newest about a
 ## place standing for it. Only what a report said, never a force the crown was not told of.
-static func intel_hints(repo: DataRepository, state: GameState) -> Array[Hint]:
+static func _intel_hints(repo: DataRepository, state: GameState) -> Array[Hint]:
 	var out: Array[Hint] = []
 	var least := int(repo.bal("war_intel_hint_min_heads"))
 	var seen: Dictionary = {}
@@ -78,12 +78,12 @@ static func intel_hints(repo: DataRepository, state: GameState) -> Array[Hint]:
 
 
 ## The crown's units as pieces, one a unit, by code.
-static func pieces(repo: DataRepository, state: GameState, drawn: Dictionary = {}) -> Array[Piece]:
+static func _pieces(repo: DataRepository, state: GameState, drawn: Dictionary = {}) -> Array[Piece]:
 	var out: Array[Piece] = []
 	for reg: Unit in Units.regiments_of(repo, repo.resolve_realm("player_realm"), state):
 		var piece := Piece.new()
 		piece.code = reg.regiment_code
-		piece.at = believed_position(repo, state, reg, drawn)
+		piece.at = _believed_position(repo, state, reg, drawn)
 		piece.naval = reg.is_naval
 		piece.sheet = WarSheets.sheet_of(repo, piece.at)
 		out.append(piece)
@@ -93,12 +93,12 @@ static func pieces(repo: DataRepository, state: GameState, drawn: Dictionary = {
 
 ## The pieces split by a sheet, computed once. `sheet` is a
 ## sheet's index or a laid union (WarSheets.union: its rect, its indices).
-static func partition(repo: DataRepository, state: GameState, sheet: Variant,
+static func _partition(repo: DataRepository, state: GameState, sheet: Variant,
 		drawn: Dictionary = {}) -> Split:
 	var out := Split.new()
 	var all := WarSheets.series(repo)
 	var laid: WarSheets.Sheet = WarSheets.union(repo, [int(sheet)]) if sheet is int else sheet
-	for p in pieces(repo, state, drawn):
+	for p in _pieces(repo, state, drawn):
 		# the sheet of a point that lies on any holds it (WarSheets.sheet_of)
 		if laid != null and (laid.rect.has_point(p.at) or (laid.indices.has(p.sheet) and not all[p.sheet].rect.has_point(p.at))):
 			out.on.append(p)
@@ -107,14 +107,14 @@ static func partition(repo: DataRepository, state: GameState, sheet: Variant,
 	return out
 
 
-static func on_sheet(repo: DataRepository, state: GameState, sheet: Variant,
+static func _on_sheet(repo: DataRepository, state: GameState, sheet: Variant,
 		drawn: Dictionary = {}) -> Array[Piece]:
-	return partition(repo, state, sheet, drawn).on
+	return _partition(repo, state, sheet, drawn).on
 
 
-static func off_sheet(repo: DataRepository, state: GameState, sheet: Variant,
+static func _off_sheet(repo: DataRepository, state: GameState, sheet: Variant,
 		drawn: Dictionary = {}) -> Array[Piece]:
-	return partition(repo, state, sheet, drawn).off
+	return _partition(repo, state, sheet, drawn).off
 
 
 ## The clip a frozen piece is posed in.
@@ -135,7 +135,7 @@ static func pose_action(order: String) -> String:
 ## stands with status "countermanded" (its `issued` the garrison courier's day)
 ## until he arrives, so Cancel march visibly lands on it. `issued` is the
 ## absolute day the courier left (riding / countermanded).
-static func pennant_of(repo: DataRepository, state: GameState, code: String) -> Pennant:
+static func _pennant_of(repo: DataRepository, state: GameState, code: String) -> Pennant:
 	var record := Units.record_or_start(repo, state, code)
 	var delivered := record.order_given() if record != null else 0
 	# each order ranked by its courier's id, then its place among his orders
@@ -179,7 +179,7 @@ static func pennant_of(repo: DataRepository, state: GameState, code: String) -> 
 
 ## The slip pinned beside a piece: heads under arms and whole months of stores
 ## (the bare figure, or a message the pieces word).
-static func tag_text(repo: DataRepository, state: GameState, code: String) -> Variant:
+static func _tag_text(repo: DataRepository, state: GameState, code: String) -> Variant:
 	var reg := Units.row(repo, code, state)
 	var st := Units.record_or_start(repo, state, code)
 	var heads := group(ArmySystem.under_arms(ArmySystem.headcount(repo, reg), st.to_dict() if st != null else {}))

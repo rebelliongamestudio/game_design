@@ -375,7 +375,7 @@ func test_the_price_shown_is_the_price_charged() -> void:
 		+ BattleParley._chosen_regard(f.repo, f.state, f.battle, weak, f.foe)
 	var keys := ["battle.reason.duel_passed_over", "battle.reason.duel_sent_to_lose", "battle.reason.duel_chosen"]
 	assert_eq(charges.map(func(e: BattleParley.Charge) -> String: return Msg.key_of(e.reason)), keys)
-	var view := BattlePresentation.decision(f.repo, f.state, pending) as DecisionView.Parley
+	var view := BattlePresentation._decision(f.repo, f.state, pending) as DecisionView.Parley
 	assert_eq(view.options[0].choice, "champion:" + weak)
 	assert_eq(view.options[0].price, charges.map(func(e: BattleParley.Charge) -> Dictionary: return e.price)
 		+ BattleParley._fall_price(f.repo, f.state, f.battle, weak), "every charge is shown, then the house's grief")

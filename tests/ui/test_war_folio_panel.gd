@@ -24,7 +24,7 @@ func before_each() -> void:
 func test_the_right_page_lays_out_every_section_and_row() -> void:
 	panel.open_for(code)
 	assert_true(panel.visible)
-	var secs := WarFolioPage.of(WarFolio.sections(session.kernel.data, session.kernel.state, code))
+	var secs := WarFolioPage.of(WarFolio._sections(session.kernel.data, session.kernel.state, code))
 	var nodes := panel.section_nodes()
 	assert_eq(nodes.size(), secs.size())
 	var first: Node = nodes[0]
@@ -94,7 +94,7 @@ func test_a_long_docked_page_stands_higher() -> void:
 
 func test_the_docked_page_reads_the_brief_and_follows_the_state() -> void:
 	panel.open_for(code)
-	var b := WarFolio.brief(session.kernel.data, session.kernel.state, code)
+	var b := WarFolio._brief(session.kernel.data, session.kernel.state, code)
 	assert_eq((panel.get_node("%DockTitle") as Label).text, b.title)
 	var want := {}
 	for row in b.rows:
@@ -178,7 +178,7 @@ func _court() -> GameRoot:
 
 
 func _own_code() -> String:
-	return WarRoom.pieces(session.kernel.data, session.kernel.state)[0].code
+	return WarRoom._pieces(session.kernel.data, session.kernel.state)[0].code
 
 
 func test_all_six_sections_are_laid_in_the_panels_columns() -> void:
@@ -323,8 +323,8 @@ func test_a_drill_tab_plays_its_clip() -> void:
 
 func test_one_arms_button_per_arm_and_the_formation_draws_its_figures() -> void:
 	panel.open_for(code)
-	assert_eq(panel.get_node("%Arms").get_child_count(), WarFolio.arms_of(session.kernel.data, session.kernel.state, code).size())
-	assert_eq(int(panel.get_node("%Formation").get_meta("figures")), WarFolio.figures(session.kernel.data, session.kernel.state, code))
+	assert_eq(panel.get_node("%Arms").get_child_count(), WarFolio._arms_of(session.kernel.data, session.kernel.state, code).size())
+	assert_eq(int(panel.get_node("%Formation").get_meta("figures")), WarFolio._figures(session.kernel.data, session.kernel.state, code))
 
 
 func test_a_refresh_does_not_rebuild_the_figure_while_nothing_changed() -> void:

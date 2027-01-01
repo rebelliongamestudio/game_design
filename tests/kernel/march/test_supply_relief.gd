@@ -86,7 +86,7 @@ func __letter() -> Missive:
 
 
 func __said(letter: Missive) -> Array:
-	return MissiveBoard.facts_of(repo, s, letter).map(func(f: Missive.Fact) -> String: return Words.fact_line(NameAnswers.of(repo, s), f))
+	return MissiveBoard._facts_of(repo, s, letter).map(func(f: Missive.Fact) -> String: return Words.fact_line(NameAnswers._of(repo, s), f))
 
 
 func __town(town: String) -> String:
@@ -204,7 +204,7 @@ func test_the_letter_says_which_it_is_when_no_town_will_do() -> void:
 	assert_eq(SupplyRelief._plan(repo, s, low).why["key"], "letter.supply.no_town_small")
 	var letter := __letter()
 	assert_has(__said(letter), "Next town: No town behind them has stores enough to take over.")
-	assert_eq(MissiveBoard.orders_of(repo, s, letter), [])
+	assert_eq(MissiveBoard._orders_of(repo, s, letter), [])
 	var near := __near(s, codes[0])
 	__stock(near[1], codes, 60)
 	assert_eq(SupplyRelief._plan(repo, s, low).shares[0].town, near[1])
@@ -236,17 +236,17 @@ func test_one_letter_and_one_order_for_all_of_them() -> void:
 	assert_eq(s.post.missives.size(), 1)
 	assert_eq(__said(letter), ["Town stores low: %s feeds 4 regiments, and its stores do not last them another whole day." % __town(low),
 		"Next town: %s can feed them for 40 days." % __town(near[1])])
-	var offers := MissiveBoard.orders_of(repo, s, letter)
+	var offers := MissiveBoard._orders_of(repo, s, letter)
 	assert_eq(offers.size(), 1)
-	assert_eq(Words.text(NameAnswers.of(repo, s), offers[0].label), "Supply all 4 from %s" % __town(near[1]))
-	assert_true(offers[0].allowed(), Words.text(NameAnswers.of(repo, s), offers[0].error))
+	assert_eq(Words.text(NameAnswers._of(repo, s), offers[0].label), "Supply all 4 from %s" % __town(near[1]))
+	assert_true(offers[0].allowed(), Words.text(NameAnswers._of(repo, s), offers[0].error))
 	for code in codes:
 		s.march.line_to_write(code).rate = 1200
 	__stock(near[1], codes, 80)
 	var single := s.copy()
 	var actions := ActionSystem.new(repo)
 	var before := s.realm.treasury
-	actions.execute(MissiveBoard.orders_of(repo, s, letter)[0].request, s)
+	actions.execute(MissiveBoard._orders_of(repo, s, letter)[0].request, s)
 	for code in codes:
 		actions.execute(ActionRequest.make("SUPPLY_POINT_SET", {"regiment": code, "town": near[1], "rate": 1200}), single)
 	assert_lt(s.realm.treasury, before)
@@ -256,7 +256,7 @@ func test_one_letter_and_one_order_for_all_of_them() -> void:
 		var line := SupplyLines.line(s, code)
 		assert_eq([line.town, line.state], [low, SupplyLines.FLOWING], "the old wagons roll on")
 		assert_eq([line.pending.town, line.pending.rate], [near[1], 1200], "at the load it had")
-	assert_eq(MissiveBoard.orders_of(repo, s, letter), [], "the order is on its way")
+	assert_eq(MissiveBoard._orders_of(repo, s, letter), [], "the order is on its way")
 
 
 func test_the_page_says_and_offers_what_asking_for_each_does() -> void:
@@ -267,9 +267,9 @@ func test_the_page_says_and_offers_what_asking_for_each_does() -> void:
 	assert_eq([page.whole, page.facts.size(), page.orders], [false, 1, []], "what was written stands at once")
 	while not letters.read_on(page):
 		assert_eq(page.orders, [], "and the rest comes together")
-	assert_eq(page.facts.map(func(f: Missive.Fact) -> String: return Words.fact_line(NameAnswers.of(repo, s), f)), __said(letter))
+	assert_eq(page.facts.map(func(f: Missive.Fact) -> String: return Words.fact_line(NameAnswers._of(repo, s), f)), __said(letter))
 	assert_eq(page.orders.map(func(o: OrderOffer) -> Dictionary: return o.to_dict()),
-		MissiveBoard.orders_of(repo, s, letter).map(func(o: OrderOffer) -> Dictionary: return o.to_dict()))
+		MissiveBoard._orders_of(repo, s, letter).map(func(o: OrderOffer) -> Dictionary: return o.to_dict()))
 	assert_eq([page.facts.size(), page.orders.size()], [2, 1], "the low stores and the next town; the order to it")
 
 
@@ -283,7 +283,7 @@ func test_a_few_regiments_are_named() -> void:
 
 func test_the_price_is_told_and_is_what_is_paid() -> void:
 	__stock(__near(s, codes[0])[1], codes, 40)
-	var offer := MissiveBoard.orders_of(repo, s, __letter())[0]
+	var offer := MissiveBoard._orders_of(repo, s, __letter())[0]
 	var before := s.realm.treasury
 	var outcome := ActionSystem.new(repo).execute(offer.request, s)
 	assert_eq(int(before - s.realm.treasury), int(offer.hint["params"]["gold"]))
@@ -296,17 +296,17 @@ func test_a_hungry_regiment_of_a_low_town_is_offered_the_next_one() -> void:
 	var near := __near(s, codes[0])
 	__stock(near[1], codes, 40)
 	ArmyLetters._file(repo, s, [RegimentNews.of_supply(RegimentNews.LOW, codes[0], low)])
-	var offers := MissiveBoard.orders_of(repo, s, s.post.missives[0])
+	var offers := MissiveBoard._orders_of(repo, s, s.post.missives[0])
 	assert_eq(offers.map(func(o: OrderOffer) -> String: return o.request.action_code), [SupplyRelief.ORDER], "not more from the empty one")
 	__stock(low, codes, 90)
-	offers = MissiveBoard.orders_of(repo, s, s.post.missives[0])
+	offers = MissiveBoard._orders_of(repo, s, s.post.missives[0])
 	assert_eq(offers[0].request.action_code, "SUPPLY_POINT_SET", "a town with stores sends more")
 
 
 func test_an_order_that_has_grown_old_is_refused() -> void:
 	var near := __near(s, codes[0])
 	__stock(near[1], codes, 40)
-	var request := MissiveBoard.orders_of(repo, s, __letter())[0].request
+	var request := MissiveBoard._orders_of(repo, s, __letter())[0].request
 	var actions := ActionSystem.new(repo)
 	s.realm.treasury = 1.0
 	s.realm.lord_gold = 0.0

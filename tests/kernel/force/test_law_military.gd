@@ -99,7 +99,7 @@ func _arrive(code: String, town: String) -> void:
 
 
 func _folio_morale(code: String) -> Dictionary:
-	for sec in WarFolio.sections(repo, s, code):
+	for sec in WarFolio._sections(repo, s, code):
 		if sec.key == "morale":
 			var out := {}
 			for row in sec.rows:
@@ -110,7 +110,7 @@ func _folio_morale(code: String) -> Dictionary:
 
 ## A reason or a row in the words the player reads (they are messages).
 func _said(x: Variant) -> String:
-	return Words.text(NameAnswers.of(repo, s), x)
+	return Words.text(NameAnswers._of(repo, s), x)
 
 
 func _lines_named(lines: Array, head: String) -> Array:

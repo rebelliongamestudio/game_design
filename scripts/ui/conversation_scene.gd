@@ -1275,7 +1275,7 @@ func _play_event(matter: ConversationBeats.OfEvent) -> void:
 			return
 		var prepared := ConversationBeats.prepared(matter.event, session.kernel)
 		__scene_lines = 1 + int(not matter.event.note.is_empty()) + int(prepared != null)
-		if not matter.event.note.is_empty():   # what decided it, over the scene: the bond's lines (Bond.read)
+		if not matter.event.note.is_empty():   # what decided it, over the scene: the bond's lines (Bond._read)
 			_say("herald", matter.event.note)
 		_say(matter.speaker, res["said"])
 		if prepared != null:

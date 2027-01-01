@@ -119,12 +119,12 @@ func test_the_ledger_offers_all_three() -> void:
 	s.realm.lord_civil = 20000.0
 	var town := "town:" + TownStores.depot(data, s)
 	for node: String in ["type:civil_goods", town]:
-		var rows := Ledger.actions_for(data, node, s).filter(func(row: LedgerOrder) -> bool:
+		var rows := Ledger._actions_for(data, node, s).filter(func(row: LedgerOrder) -> bool:
 			return row.action_code == "GOODS_GIVE" or row.params.contains("from=lord"))
 		assert_gt(rows.size(), 0, node)
 		for row: LedgerOrder in rows:
 			assert_eq(sys.validate(ActionRequest.make(row.action_code, row.params_on(node)), s), Msg.ok())
-			assert_string_contains(Words.text(NameAnswers.of(data, s), Ledger.hint_of(data, s, row, node)), "15 gold a cart")
+			assert_string_contains(Words.text(NameAnswers._of(data, s), Ledger._hint_of(data, s, row, node)), "15 gold a cart")
 			assert_true(sys.execute(ActionRequest.make(row.action_code, row.params_on(node)), s.copy()).ok)
 
 
@@ -133,10 +133,10 @@ func test_a_line_names_whose_goods_they_are() -> void:
 	var house := "House %s's" % MapManors.crown(s)
 	var depot := TownStores.depot(data, s)
 	for node: String in ["type:civil_goods", "type:strategic_goods", "town:" + depot]:
-		for row: LedgerOrder in Ledger.actions_for(data, node, s):
+		for row: LedgerOrder in Ledger._actions_for(data, node, s):
 			if not row.action_code.begins_with("GOODS_"):
 				continue
-			var text := Words.text(NameAnswers.of(data, s), Ledger.line_of(data, s, row, node))
+			var text := Words.text(NameAnswers._of(data, s), Ledger._line_of(data, s, row, node))
 			var his := row.action_code == "GOODS_GIVE" or row.params.contains("from=lord")
 			assert_string_contains(text, house if his else "the crown")
 			assert_false(text.contains("{"), text)
@@ -172,7 +172,7 @@ func test_the_realms_page_offers_his_gold() -> void:
 	var step := int(data.bal("own_gold_gift_step"))
 	var offered := func(gold: float) -> Array:
 		s.realm.lord_gold = gold
-		return RealmCards.card(data, s, data.resolve_realm("player_realm")).actions.filter(
+		return RealmCards._card(data, s, data.resolve_realm("player_realm")).actions.filter(
 			func(offer: OrderOffer) -> bool: return offer.request.action_code == "TREASURY_GIFT")
 	var sums := func(offers: Array) -> Array:
 		return offers.map(func(offer: OrderOffer) -> int: return offer.request.params["gold"])

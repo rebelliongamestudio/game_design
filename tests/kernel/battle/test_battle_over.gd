@@ -4,7 +4,7 @@ extends GutTest
 const SuiteData := preload("res://tests/suite_data.gd")
 const BattleScenario := preload("res://tests/fixtures/battle_scenario.gd")
 
-const SUBJECTS: Array[String] = [CouncilListener.NAME, LettersListener._NAME, OutsideListener._NAME]
+const SUBJECTS: Array[String] = [CouncilListener._NAME, LettersListener._NAME, OutsideListener._NAME]
 
 var repo: DataRepository
 var state: GameState

@@ -117,7 +117,7 @@ func test_a_loss_cuts_the_standing_plan_with_a_reason() -> void:
 	assert_eq([lines[1].tactic, lines[1].from, lines[1].to], ["mine", 120, 70])
 	assert_eq(lines[0].kind, "alloc_cut")
 	assert_eq(lines[0].day, s.absolute_day())
-	assert_string_contains(Words.text(NameAnswers.of(repo, s), lines[0].reason), "150 men")
+	assert_string_contains(Words.text(NameAnswers._of(repo, s), lines[0].reason), "150 men")
 	SiegeTactics._day(repo, s, f["id"])
 	assert_eq((s.siege.sieges[f["id"]] as Siege).history.size(), 2, "nothing more to cut")
 

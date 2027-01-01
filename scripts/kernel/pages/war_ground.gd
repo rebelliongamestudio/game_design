@@ -103,7 +103,7 @@ class Against:
 	var never: Variant = ""
 
 
-static func reading(repo: DataRepository, state: GameState, at: Vector2, code: String) -> Reading:
+static func _reading(repo: DataRepository, state: GameState, at: Vector2, code: String) -> Reading:
 	var cell := MapEconomy.cell_at(repo, at)
 	var sea := cell < 0 or MapTerrain.is_water(repo.cells[cell])
 	var prov := LandMap.land(repo, state).province_of(cell) if cell >= 0 else ""
@@ -154,7 +154,7 @@ static func reading(repo: DataRepository, state: GameState, at: Vector2, code: S
 				out.fodder.day = Forage.day_capacity(repo, state, prov, state.day)
 	# the war economy at the point: public,
 	# save a home works' live month
-	out.trade = 0 if sea or out.road == "" else WarEconomy.trade_at(repo, at)
+	out.trade = 0 if sea or out.road == "" else WarEconomy._trade_at(repo, at)
 	out.making = TownOutput.works(repo).get(town) if town != "" else null
 	if out.making != null and state != null and TownStores.is_realm_town(repo, state, town):
 		var town_cell := int(MapEconomy.burg_cells(repo).get(town, -1))
@@ -165,7 +165,7 @@ static func reading(repo: DataRepository, state: GameState, at: Vector2, code: S
 		out.market = MarketHere.new()
 		out.market.label = repo.burgs[town].label
 		out.market.holder = MarketSystem.kingdom_of_party(repo, state, "market", market) if state != null else ""
-		out.market.food_permille = WarEconomy.food_price_permille(repo, state, market)
+		out.market.food_permille = WarEconomy._food_price_permille(repo, state, market)
 	if code != "":
 		out.unit = __unit_here(repo, state, at, code, out)
 	return out
@@ -214,7 +214,7 @@ static func _factor(repo: DataRepository, state: GameState, code: String, stance
 
 ## The slip's lines, in order. `raking`: the arrow's reading already carries
 ## the days, so they are left out.
-static func lines(repo: DataRepository, r: Reading, raking := false) -> Array[SlipLine]:
+static func _lines(repo: DataRepository, r: Reading, raking := false) -> Array[SlipLine]:
 	var out: Array[SlipLine] = []
 	out.append(SlipLine.new(r.place, "title"))
 	if r.sea:
@@ -234,7 +234,7 @@ static func lines(repo: DataRepository, r: Reading, raking := false) -> Array[Sl
 		_:
 			_add(out, Msg.make("war.ground.open", {"km": String.num(repo.bal("army_road_reach_m") / 1000.0, 1)}))
 	if r.town != "":
-		var text := works_words(r.works, r.town)
+		var text := __works_words(r.works, r.town)
 		if r.town_holder != "" and r.town_holder != repo.resolve_realm("player_realm"):
 			text = Msg.make("war.ground.held_by", {"place": text, "kingdom_label": repo.realm_named(r.town_holder)})
 		_add(out, text)
@@ -268,7 +268,7 @@ static func _forage_lines(repo: DataRepository, r: Reading, out: Array[SlipLine]
 
 
 ## A town's works in words: "In the citadel of …", "Behind the walls of …", "In …".
-static func works_words(works: String, town: String) -> Dictionary:
+static func __works_words(works: String, town: String) -> Dictionary:
 	match works:
 		"citadel":
 			return Msg.make("war.ground.in_citadel", {"town": town})
@@ -283,9 +283,9 @@ static func _hazard_lines(repo: DataRepository, r: Reading, out: Array[SlipLine]
 	for h in r.hazards:
 		var left := h.months_left
 		if left < 0:
-			_add(out, Msg.make("war.ground.hazard", {"hazard": h.hazard.label, "what": hazard_words(repo, h.hazard.kind)}))
+			_add(out, Msg.make("war.ground.hazard", {"hazard": h.hazard.label, "what": _hazard_words(repo, h.hazard.kind)}))
 		else:
-			_add(out, Msg.make("war.ground.hazard_left", {"hazard": h.hazard.label, "n": left, "what": hazard_words(repo, h.hazard.kind)}))
+			_add(out, Msg.make("war.ground.hazard_left", {"hazard": h.hazard.label, "n": left, "what": _hazard_words(repo, h.hazard.kind)}))
 
 
 ## The war economy at the point: the trade
@@ -310,7 +310,7 @@ static func _economy_lines(repo: DataRepository, r: Reading, out: Array[SlipLine
 			"times": String.num(float(m.food_permille) / 1000.0, 2)}))
 
 ## A kind's effects in words (data/army/hazard_kinds.csv): a message.
-static func hazard_words(repo: DataRepository, kind: String) -> Dictionary:
+static func _hazard_words(repo: DataRepository, kind: String) -> Dictionary:
 	var k := HazardKind.find(repo, kind)
 	var parts: Array = []
 	if k.wounds_permille > 0:
@@ -395,9 +395,9 @@ static func _regiment_lines(_repo: DataRepository, r: Reading, raking: bool, out
 ## each scaled by the height between them — figures, never an odds (the
 ## battle formula is open). `at` in pack px: a piece not placed yet is read
 ## where it would stand. Read-only.
-static func plan_reading(repo: DataRepository, state: GameState, arm: String, heads: int, side: String, at: Vector2,
+static func _plan_reading(repo: DataRepository, state: GameState, arm: String, heads: int, side: String, at: Vector2,
 		code: String) -> Reading:
-	var out := reading(repo, state, at, "")
+	var out := _reading(repo, state, at, "")
 	var works := out.works if out.town != "" and side != WarPlans.UNKNOWN \
 		and out.town_holder == side else ""
 	var terrain := out.terrain
@@ -452,7 +452,7 @@ static func _plan_factor(repo: DataRepository, arm: String, heads: int, stance: 
 
 
 ## The sides a supposed host may take: every realm in play but the crown's, by code, then Unknown.
-static func sides(repo: DataRepository, state: GameState) -> Array:
+static func _sides(repo: DataRepository, state: GameState) -> Array:
 	var mine := repo.resolve_realm("player_realm")
 	var out: Array = ArmySystem.realms_in_play(repo, state).filter(func(k: String) -> bool: return k != mine)
 	out.sort()
@@ -468,7 +468,7 @@ static func side_label(repo: DataRepository, side: String) -> Variant:
 
 
 ## The slip's lines for a supposed piece.
-static func plan_lines(repo: DataRepository, r: Reading) -> Array[SlipLine]:
+static func _plan_lines(repo: DataRepository, r: Reading) -> Array[SlipLine]:
 	var p := r.supposed
 	var out: Array[SlipLine] = []
 	out.append(SlipLine.new(Msg.make("war.plan.supposed", {"arm": p.arm}), "title"))
@@ -485,7 +485,7 @@ static func plan_lines(repo: DataRepository, r: Reading) -> Array[SlipLine]:
 		_:
 			_add(out, Msg.make("war.ground.terrain", words))
 	if p.works != "":
-		_add(out, Msg.make("war.plan.theirs", {"place": works_words(p.works, r.town)}))
+		_add(out, Msg.make("war.plan.theirs", {"place": __works_words(p.works, r.town)}))
 	_add(out, Msg.make("war.plan.defends", {"men": Msg.num(p.defend), "times": "%.2f" % (float(p.defend_f) / 1000.0), "terrain_lower": ArmyTerrain.word(r.terrain)}))
 	_add(out, Msg.make("war.plan.attacks", {"men": Msg.num(p.attack), "times": "%.2f" % (float(p.attack_f) / 1000.0)}))
 	_add(out, Msg.make("war.ground.weather", {"weather": Weather.describe_kind(repo, r.weather)}))
@@ -515,13 +515,13 @@ static func _add(out: Array[SlipLine], text: Variant) -> void:
 
 ## The side the Place form offers first: the ground's holder when foreign,
 ## else the side chosen last, else Unknown.
-static func side_at(repo: DataRepository, state: GameState, pos: Vector2, last: String) -> String:
+static func _side_at(repo: DataRepository, state: GameState, pos: Vector2, last: String) -> String:
 	var cell := MapEconomy.cell_at(repo, pos)
 	var prov := state.land.province_of(cell) if cell >= 0 else ""
 	var holder := state.land.realm_of(prov) if prov != "" else ""
 	if holder != "" and holder != repo.resolve_realm("player_realm") and repo.kingdoms.has(holder):
 		return holder
-	return last if last in sides(repo, state) else WarPlans.UNKNOWN
+	return last if last in _sides(repo, state) else WarPlans.UNKNOWN
 
 
 ## Whether a supposed piece can stand at `pos`: the ground there is no water.

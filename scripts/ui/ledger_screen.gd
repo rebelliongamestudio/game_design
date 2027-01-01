@@ -5,7 +5,7 @@ extends Control
 ## column under it; its FACTS stand in a column of its own, laid over the chart
 ## as the screen's lies over the map, and the right column keeps the council
 ## (invariant 10). The only
-## LEDGER piece that touches the session: it reads the galaxy (Ledger.galaxy) again
+## LEDGER piece that touches the session: it reads the galaxy (Ledger._galaxy) again
 ## after a state change while open (an order, DEV MODE — at most once a
 ## frame), fills its column with a star's or a thread's card, and runs
 ## an order through the kernel's try_execute. Its search box finds a star — or an instance folded into a

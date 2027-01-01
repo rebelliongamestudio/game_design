@@ -15,7 +15,7 @@ func before_each() -> void:
 func __lines(told: Array[RaidTold]) -> Array:
 	var outside := OutsideListener.Heard.new()
 	outside.raids = told
-	return DayNews.lines(repo, null, DayEvents.of(40, outside))
+	return DayNews._lines(repo, null, DayEvents.of(40, outside))
 
 
 func test_a_raid_begun_and_spoils_make_one_line_each() -> void:

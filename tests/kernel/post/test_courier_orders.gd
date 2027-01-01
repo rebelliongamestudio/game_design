@@ -47,7 +47,7 @@ func test_the_order_rides_and_the_regiment_waits() -> void:
 	assert_eq(Units.position_of(repo, s, r), home, "and has not moved")
 	var fee := false
 	for paid in out.under("treasury"):
-		if Words.text(NameAnswers.of(repo, s), paid.reason).begins_with("a courier rides for"):
+		if Words.text(NameAnswers._of(repo, s), paid.reason).begins_with("a courier rides for"):
 			fee = is_equal_approx(paid.delta, -float(CourierKind.fee_of(repo, CourierKind.ORDINARY)))
 	assert_true(fee, "the fee is a ledger line with its reason")
 	assert_lt(s.realm.treasury, before)

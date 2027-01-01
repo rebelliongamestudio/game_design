@@ -6,14 +6,14 @@ extends RefCounted
 
 ## The waiting step for the parley's window: the commander who performs the rite, the one he faces, and
 ## each rite with its gains and its price. A strike that honour or the laws bar is there too, with the reason.
-static func asked(repo: DataRepository, state: GameState, battle: Battle, pending: KingQuestion) -> DecisionView.Rite:
+static func _asked(repo: DataRepository, state: GameState, battle: Battle, pending: KingQuestion) -> DecisionView.Rite:
 	var crown := BattleParley.crown_side(state, battle)
 	var out := DecisionView.Rite.new()
 	out.step = BattleKingsRite.STEP
 	out.place = BattleStruggle.name_of(repo, state, battle)
 	out.place_pack = MapCoords.metres_to_pack(repo, battle.at())
-	out.leader = BattlePresentation.man_view(repo, state, BattleEnvoys.speaker(repo, state, battle, crown))
-	out.enemy = BattlePresentation.man_view(repo, state, BattleEnvoys.speaker(repo, state, battle, BattleParley.other_side(crown)))
+	out.leader = BattlePresentation._man_view(repo, state, BattleEnvoys.speaker(repo, state, battle, crown))
+	out.enemy = BattlePresentation._man_view(repo, state, BattleEnvoys.speaker(repo, state, battle, BattleParley.other_side(crown)))
 	for choice: String in pending.choices:
 		var option := DecisionView.RiteAnswer.new()
 		option.choice = choice
@@ -37,19 +37,19 @@ static func asked(repo: DataRepository, state: GameState, battle: Battle, pendin
 
 
 ## What was done, for the window (BattleKingsRite._perform's news).
-static func result(repo: DataRepository, state: GameState, done: BattleNews.Rite) -> BattleView.RiteDone:
+static func _result(repo: DataRepository, state: GameState, done: BattleNews.Rite) -> BattleView.RiteDone:
 	var out := BattleView.RiteDone.new()
 	var battle := Battle.by_id(state, done.battle_id)
 	if battle != null:
-		out.leader = BattlePresentation.man_view(repo, state, BattleEnvoys.speaker(repo, state, battle, done.crown_side))
-	out.man = BattlePresentation.man_view(repo, state, done.man)
+		out.leader = BattlePresentation._man_view(repo, state, BattleEnvoys.speaker(repo, state, battle, done.crown_side))
+	out.man = BattlePresentation._man_view(repo, state, done.man)
 	out.said = BattleLetters.rite_line(done, MapManors.field_label(repo, state, done.field.town, done.field.at()))
 	out.effects = BattleRite.Moved.copies_of(done.effects)
 	return out
 
 
 ## The rite done before `battle` today, before any round, for the map; null for none.
-static func show(repo: DataRepository, state: GameState, battle: Battle) -> BattleMapView.RiteShow:
+static func _show(repo: DataRepository, state: GameState, battle: Battle) -> BattleMapView.RiteShow:
 	var rites := battle.talk.rites
 	if battle.rounds != 0 or rites == null or rites.king == null or rites.day != state.absolute_day():
 		return null
@@ -69,7 +69,7 @@ static func show(repo: DataRepository, state: GameState, battle: Battle) -> Batt
 
 static func __tell_raise(repo: DataRepository, state: GameState, battle: Battle, man: String, option: DecisionView.RiteAnswer) -> void:
 	var house := (state.people.characters[man] as Character).family_name
-	option.man = BattlePresentation.man_view(repo, state, man)
+	option.man = BattlePresentation._man_view(repo, state, man)
 	option.gains = [Msg.make("battle.rite.gain.raise", {"character": man, "opinion": int(repo.bal("rite_raise_opinion")),
 		"prestige": int(repo.bal("rite_raise_prestige")), "morale": int(repo.bal("rite_raise_morale"))})]
 	if FamilyLosses.kin(repo, state, house).any(func(id: String) -> bool: return id != man and id != "you"):

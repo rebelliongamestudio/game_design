@@ -103,7 +103,7 @@ class Account:
 		return out
 
 
-## A line as its reader found it (LedgerResolvers.run): the truth, never shown.
+## A line as its reader found it (LedgerResolvers._run): the truth, never shown.
 ## Ledger makes the LedgerLink of it, which holds what the crown was told.
 class Reading:
 	extends Edge

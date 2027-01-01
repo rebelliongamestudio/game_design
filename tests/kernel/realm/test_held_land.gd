@@ -145,16 +145,16 @@ func test_the_steward_the_card_and_the_ledger_say_what_the_purses_got() -> void:
 	params = letter.fact("held@" + won).text["params"]
 	assert_eq([params["tax"], params["strategic_as_strategic_carts"], params["civil_as_civil_carts"], params["share"]],
 		[Msg.num(share.tax), share.strategic, share.civil, 30])
-	params = MapCards.burg_card(repo, s, won).fact("taken_brings").text["params"]
+	params = MapCards._burg_card(repo, s, won).fact("taken_brings").text["params"]
 	assert_eq([params["tax"], params["strategic_as_strategic_carts"], params["civil_as_civil_carts"], params["share"]],
 		[Msg.num(share.tax), share.strategic, share.civil, 30])
 	for pool: String in ["tax", "strategic", "civil"]:
 		var told := 0
 		for cell: int in HeldLand.cells_of(repo, s, won):
-			told += int(LedgerLinks.yields(repo, s, "manor:%d" % cell, pool, "gold")[0].flow)
+			told += int(LedgerLinks._yields(repo, s, "manor:%d" % cell, pool, "gold")[0].flow)
 		assert_eq(told, share.of(pool), pool)
 	for cell: int in HeldLand.cells_of(repo, s, lost):
-		assert_eq(LedgerLinks.yields(repo, s, "manor:%d" % cell, "civil", "gold"), [] as Array[LedgerLink.Reading])
+		assert_eq(LedgerLinks._yields(repo, s, "manor:%d" % cell, "civil", "gold"), [] as Array[LedgerLink.Reading])
 
 
 func test_a_town_whose_land_is_the_realms_again_pays_in_full() -> void:
@@ -178,7 +178,7 @@ func test_the_letter_of_the_fall_says_what_the_land_pays() -> void:
 	__taken(s, won, ours)
 	assert_eq(Msg.key_of(MonthLetters._held_land(repo, s, won)), "letter.held.ours")
 	for town in [lost, won]:
-		assert_ne(Words.text(NameAnswers.of(repo, s), MonthLetters._held_land(repo, s, town)), "")
+		assert_ne(Words.text(NameAnswers._of(repo, s), MonthLetters._held_land(repo, s, town)), "")
 	var day := s.absolute_day()
 	var letter := MissiveWriter._battle_report(repo, s, [], SiegeNews.of_rows([
 		{"kind": "siege_fallen", "town": lost, "host": "main", "days": 4, "day": day, "garrison_out": 1},

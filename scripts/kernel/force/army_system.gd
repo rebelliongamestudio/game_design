@@ -99,7 +99,7 @@ static func personnel_by_arm(repo: DataRepository, state: GameState, realm: Stri
 
 ## A regiment's STRENGTH: its fit men (headcount less the wounded, the dead and the deserted)
 ## per mille of its headcount — what its WAR ROOM piece shows (full, depleted,
-## remnant: WarFolio.figures). A regiment that is not the player's has no state and
+## remnant: WarFolio._figures). A regiment that is not the player's has no state and
 ## reads as it would start (full); one with no one under arms is 0.
 static func fit_permille(repo: DataRepository, state: GameState, code: String) -> int:
 	var reg := Units.row(repo, code, state)

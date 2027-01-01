@@ -40,7 +40,7 @@ static func report(state: GameState, id: int, won: bool, own_dead: int, foes_dea
 
 
 func __kinds() -> Array:
-	return Deeds._standing(data, s).map(func(d: Deeds.Deed) -> String: return d.kind)
+	return Deeds._standing(data, s).map(func(d: Deeds._Deed) -> String: return d.kind)
 
 
 func __town(realm: String) -> String:
@@ -163,7 +163,7 @@ func test_the_largest_first_and_of_two_the_newest() -> void:
 	s.tick += 1
 	report(s, 2, false, 300)
 	report(s, 3, false, 410)
-	assert_eq(Deeds._standing(data, s).map(func(d: Deeds.Deed) -> String: return d.id), ["battle:3", "battle:2", "battle:1"])
+	assert_eq(Deeds._standing(data, s).map(func(d: Deeds._Deed) -> String: return d.id), ["battle:3", "battle:2", "battle:1"])
 
 
 ## Both logs come back as they were, and a save with nothing in them has no key for them.

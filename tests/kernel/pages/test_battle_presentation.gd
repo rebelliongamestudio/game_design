@@ -61,31 +61,31 @@ func test_reports_only_become_visible_on_receipt_and_never_expose_payload_state(
 		"facts":[Missive.Said.new("round", "Result", "Our line held.").to_dict()]})]
 	var view := _view()
 	assert_eq(view.reports.size(), 1)
-	assert_string_contains("\n".join(Words.each(NameAnswers.of(repo, state), view.reports[0].lines)), "Our line held")
+	assert_string_contains("\n".join(Words.each(NameAnswers._of(repo, state), view.reports[0].lines)), "Our line held")
 
 func test_map_projection_obeys_our_delivered_law_and_omits_hidden_armies() -> void:
 	var battle: Battle = state.battle.battles[0]
 	var code := String(battle.def.units[0])
 	var enemy := String(battle.att.units[0])
-	var map_view: BattleMapView = BattlePresentation.map_snapshot(repo, state, repo.resolve_realm("player_realm"))
+	var map_view: BattleMapView = BattlePresentation._map_snapshot(repo, state, repo.resolve_realm("player_realm"))
 	assert_true(map_view.map_units.has(code))
 	assert_false(map_view.map_units.has(enemy))
 	var refusals := func(flag: BattleMapView.Flag) -> bool: return flag.kind == "refusal"
 	assert_eq(map_view.battle_signals.filter(refusals).size(), 0)
 	battle.talk.parley.agreed.erase("surrender")
 	LawDecrees.impose(repo, state, "quarter", "refuse")
-	map_view = BattlePresentation.map_snapshot(repo, state, repo.resolve_realm("player_realm"))
+	map_view = BattlePresentation._map_snapshot(repo, state, repo.resolve_realm("player_realm"))
 	assert_eq(map_view.battle_signals.filter(refusals).size(), 1)
 	var before: Variant = Rows.of(map_view)
 	Regiment.edit_of(state, enemy).order = "secret"
 	Regiment.edit_of(state, enemy).morale = 1
-	assert_eq(Rows.of(BattlePresentation.map_snapshot(repo, state, repo.resolve_realm("player_realm"))), before)
+	assert_eq(Rows.of(BattlePresentation._map_snapshot(repo, state, repo.resolve_realm("player_realm"))), before)
 
 ## One row a battle of the crown's: where it is, and the units in it the crown sees.
 func test_the_map_is_told_each_battle_of_the_crowns_once() -> void:
 	var battle: Battle = state.battle.battles[0]
 	var realm := repo.resolve_realm("player_realm")
-	var fields: Array = BattlePresentation.map_snapshot(repo, state, realm).fields
+	var fields: Array = BattlePresentation._map_snapshot(repo, state, realm).fields
 	assert_eq(fields.size(), 1)
 	assert_eq(fields[0].id, battle.id)
 	assert_true(String(battle.def.units[0]) in fields[0].units)
@@ -93,18 +93,18 @@ func test_the_map_is_told_each_battle_of_the_crowns_once() -> void:
 	for code: String in fields[0].units:
 		assert_true(not Units.is_foe(state, code) or code in seen, "a foe out of sight is not told")
 	battle.def.units.assign([])
-	assert_eq(BattlePresentation.map_snapshot(repo, state, realm).fields.size(), 0, "a battle with no unit of the crown's is not its battle")
+	assert_eq(BattlePresentation._map_snapshot(repo, state, realm).fields.size(), 0, "a battle with no unit of the crown's is not its battle")
 
 ## The crown fights from the first round on, and only where men of its own stand.
 func test_the_crown_fights_once_a_round_is_fought() -> void:
 	var battle: Battle = state.battle.battles[0]
 	var realm := repo.resolve_realm("player_realm")
 	battle.rounds = 0
-	assert_false(BattlePresentation.is_fighting(repo, state, realm), "lines that only face each other")
+	assert_false(BattlePresentation._is_fighting(repo, state, realm), "lines that only face each other")
 	battle.rounds = 1
-	assert_true(BattlePresentation.is_fighting(repo, state, realm))
+	assert_true(BattlePresentation._is_fighting(repo, state, realm))
 	battle.def.units.assign([])
-	assert_false(BattlePresentation.is_fighting(repo, state, realm), "a fight between others")
+	assert_false(BattlePresentation._is_fighting(repo, state, realm), "a fight between others")
 
 func test_a_seen_foe_in_a_fought_battle_fights_without_telling_its_order() -> void:
 	var battle: Battle = state.battle.battles[0]
@@ -112,14 +112,14 @@ func test_a_seen_foe_in_a_fought_battle_fights_without_telling_its_order() -> vo
 	battle.rounds = 1
 	var realm := repo.resolve_realm("player_realm")
 	assert_true(enemy in Sight.seen_foes(repo, state), "the fixture's foe stands in sight")
-	var map_view: BattleMapView = BattlePresentation.map_snapshot(repo, state, realm)
+	var map_view: BattleMapView = BattlePresentation._map_snapshot(repo, state, realm)
 	assert_eq(map_view.map_units.get(enemy, ""), "ATTACK")
 	var before: Variant = Rows.of(map_view)
 	Regiment.edit_of(state, enemy).order = "secret"
 	battle.att.order = Battle.Order.new("attack")
-	assert_eq(Rows.of(BattlePresentation.map_snapshot(repo, state, realm)), before, "its clip never tells its order")
+	assert_eq(Rows.of(BattlePresentation._map_snapshot(repo, state, realm)), before, "its clip never tells its order")
 	Regiment.edit_of(state, enemy).x_m = 90000000
-	assert_false(BattlePresentation.map_snapshot(repo, state, realm).map_units.has(enemy), "an unseen foe gets nothing")
+	assert_false(BattlePresentation._map_snapshot(repo, state, realm).map_units.has(enemy), "an unseen foe gets nothing")
 
 ## The king far away: each unit of the crown's in the battle is told as it stands today.
 func test_a_unit_in_a_battle_is_told_as_it_stands() -> void:
@@ -168,7 +168,7 @@ func _parley_battle() -> Battle:
 
 ## The parley's question as its window is told it.
 func __asked(pending: KingQuestion) -> DecisionView.Parley:
-	return BattlePresentation.decision(repo, state, pending) as DecisionView.Parley
+	return BattlePresentation._decision(repo, state, pending) as DecisionView.Parley
 
 
 func test_parley_decision_view_names_men_odds_and_worst() -> void:
@@ -216,19 +216,19 @@ func test_story_cast_worst_is_wounded() -> void:
 func test_map_snapshot_carries_the_duel_only_on_its_day() -> void:
 	var b := _parley_battle()
 	var realm := repo.resolve_realm("player_realm")
-	assert_eq(BattlePresentation.map_snapshot(repo, state, realm).duel_shows.size(), 0)
+	assert_eq(BattlePresentation._map_snapshot(repo, state, realm).duel_shows.size(), 0)
 	b.talk.rites = BattleRite.from_dict({"day": state.absolute_day(), "token": "t", "duel": {"called_by": "def", "crown": "a", "enemy": "b",
 		"crown_code": String(b.def.units[0]), "enemy_code": String(b.att.units[0]), "refused_by": "", "winner": "def", "fate": "wounded",
 		"passes": 2, "lapsed": false, "effects": []}})
-	var shows := BattlePresentation.map_snapshot(repo, state, realm).duel_shows
+	var shows := BattlePresentation._map_snapshot(repo, state, realm).duel_shows
 	assert_eq(shows.size(), 1)
 	assert_eq(Rows.of(shows[0]), {"key": "duel:%d" % b.id, "crown_code": String(b.def.units[0]), "enemy_code": String(b.att.units[0]),
 		"crown_side": "def", "winner": "def", "fate": "wounded", "passes": 2})
 	b.talk.rites.day = state.absolute_day() - 1
-	assert_eq(BattlePresentation.map_snapshot(repo, state, realm).duel_shows.size(), 0)
+	assert_eq(BattlePresentation._map_snapshot(repo, state, realm).duel_shows.size(), 0)
 	b.talk.rites.day = state.absolute_day()
 	b["rounds"] = 1
-	assert_eq(BattlePresentation.map_snapshot(repo, state, realm).duel_shows.size(), 0)
+	assert_eq(BattlePresentation._map_snapshot(repo, state, realm).duel_shows.size(), 0)
 
 
 func test_snapshot_battle_carries_the_duel_with_names() -> void:
@@ -258,14 +258,14 @@ func test_a_duel_reaches_the_kings_report() -> void:
 	assert_has(keys, "letter.battle.duel_fought")
 	var missive := ""
 	for fact in MissiveWriter._king_report_payload(repo, state, BattleNews._of_rows([line])).facts:
-		missive += Words.text(NameAnswers.of(repo, state), fact.told())
+		missive += Words.text(NameAnswers._of(repo, state), fact.told())
 	assert_string_contains(missive, "killed", "the missive has no ledger beside it, so it states the fate")
 	line["refused_by"] = "def"
 	keys.clear()
 	for fact in MissiveWriter._king_report_payload(repo, state, BattleNews._of_rows([line])).facts:
 		keys.append(Msg.key_of(fact.told()))
 	assert_has(keys, "letter.battle.duel_refused_crown")
-	var words := Words.text(NameAnswers.of(repo, state), Msg.make("battle.reason.duel_fate", {"character": mine, "fate": "killed"}))
+	var words := Words.text(NameAnswers._of(repo, state), Msg.make("battle.reason.duel_fate", {"character": mine, "fate": "killed"}))
 	assert_string_contains(words, "killed")
 	assert_string_contains(words, state.people.characters[mine].display_name)
 

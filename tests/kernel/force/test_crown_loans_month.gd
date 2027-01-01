@@ -313,7 +313,7 @@ func test_a_house_purse_logs_what_it_lends() -> void:
 	var line := _last_log("Harrow", HouseBook.LOAN)
 	assert_eq(line.delta, -400.0)
 	assert_eq(Msg.key_of(line.reason), "loan.reason.lent")
-	assert_eq(MapCards.LOG_WORDS[HouseBook.LOAN], "card.log.loan")
+	assert_eq(MapCards._LOG_WORDS[HouseBook.LOAN], "card.log.loan")
 
 func test_a_float_past_an_int_is_no_whole_count() -> void:
 	assert_false(SavedValues.is_whole_count(1.0e19))

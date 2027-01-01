@@ -109,12 +109,12 @@ func test_the_march_batch_is_one_courier_one_fee() -> void:
 	assert_eq(receipts.size(), 1, "one receipt")
 	var r: Missive = receipts[0]
 	assert_eq(r.column, "truth")
-	var said: Array = r.facts.filter(func(f: Missive.Fact) -> bool: return Words.text(NameAnswers.of(repo, s), f.label) == "Orders") \
-		.map(func(f: Missive.Fact) -> String: return Words.text(NameAnswers.of(repo, s), f.told()))
+	var said: Array = r.facts.filter(func(f: Missive.Fact) -> bool: return Words.text(NameAnswers._of(repo, s), f.label) == "Orders") \
+		.map(func(f: Missive.Fact) -> String: return Words.text(NameAnswers._of(repo, s), f.told()))
 	assert_eq(said, ["Supply from %s at 1.0×" % repo.burgs[town].label, "Carry 10 days", "March"])
 	var letter := MissiveWriter._supply_dispatch(repo, s, told)
 	assert_eq(letter.column, "truth")
-	assert_string_contains(Words.text(NameAnswers.of(repo, s), letter.facts[0].told()), "set out from %s" % repo.burgs[town].label)
+	assert_string_contains(Words.text(NameAnswers._of(repo, s), letter.facts[0].told()), "set out from %s" % repo.burgs[town].label)
 
 
 func test_a_courier_on_the_road_takes_no_more_orders() -> void:

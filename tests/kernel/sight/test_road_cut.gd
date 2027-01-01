@@ -87,11 +87,11 @@ func _seeing(units: Array = []) -> RoadCut.Today:
 
 
 func _who(cut: RoadCut) -> String:
-	return Words.text(NameAnswers.of(repo, s), cut.who(s))
+	return Words.text(NameAnswers._of(repo, s), cut.who(s))
 
 
 func _help(cut: RoadCut) -> String:
-	return Words.text(NameAnswers.of(repo, s), cut.help())
+	return Words.text(NameAnswers._of(repo, s), cut.help())
 
 
 func _cut_day() -> Array:
@@ -130,7 +130,7 @@ func test_a_host_is_driven_off() -> void:
 	_stand_as_host(unit, 0.5)
 	_cut_day()
 	var cut := RoadCut.of(repo, s, code, _seeing([unit]))
-	assert_eq(_who(cut), Words.text(NameAnswers.of(repo, s), Msg.make("sighting.host")))
+	assert_eq(_who(cut), Words.text(NameAnswers._of(repo, s), Msg.make("sighting.host")))
 	assert_string_starts_with(_help(cut), "Drive them off")
 
 
@@ -158,8 +158,8 @@ func test_an_enemy_nobody_has_seen_is_not_named() -> void:
 		var cut := RoadCut.of(repo, s, code, _seeing())
 		assert_true(cut.known.is_empty())
 		assert_eq(_who(cut), "an enemy we have not seen")
-		var said := Words.text(NameAnswers.of(repo, s), cut.words(repo, s, town))
-		assert_string_contains(said, Words.text(NameAnswers.of(repo, s), MapManors.place_label(repo, s, cut.at)))
+		var said := Words.text(NameAnswers._of(repo, s), cut.words(repo, s, town))
+		assert_string_contains(said, Words.text(NameAnswers._of(repo, s), MapManors.place_label(repo, s, cut.at)))
 		assert_false(said.contains(repo.realm_label(_raider())), said)
 		var line := SupplyLines.line(s, code)
 		assert_eq(cut.at, MapCoords.metres_to_pack(repo, Vector2i(line.cut_x_m, line.cut_y_m)), "where the line says it was cut")
@@ -193,12 +193,12 @@ func test_the_letter_and_the_card_say_it() -> void:
 	s.post.missives.clear()
 	ArmyLetters._file(repo, s, _cut_day())
 	var cut := RoadCut.of(repo, s, code)
-	var said := Words.text(NameAnswers.of(repo, s), s.post.missives[0].facts[0].told())
+	var said := Words.text(NameAnswers._of(repo, s), s.post.missives[0].facts[0].told())
 	assert_string_contains(said, _who(cut))
 	assert_string_contains(said, _help(cut))
 	assert_eq(RoadCut.broken_words(repo, s, code), cut.words(repo, s, town))
-	var stats := MapRegiments.army_card(repo, code, s).stats.filter(func(one: FactCard.Stat) -> bool: return one.code == "army_supply_line")
-	assert_string_contains(Words.text(NameAnswers.of(repo, s), stats[0].text), _who(cut))
+	var stats := MapRegiments._army_card(repo, code, s).stats.filter(func(one: FactCard.Stat) -> bool: return one.code == "army_supply_line")
+	assert_string_contains(Words.text(NameAnswers._of(repo, s), stats[0].text), _who(cut))
 	assert_true(stats[0].warns)
 
 
@@ -214,7 +214,7 @@ func test_roads_cut_alike_share_a_line() -> void:
 	var letter := MissiveWriter._supply_dispatch(repo, s, _cut_day())
 	assert_eq(letter.facts.size(), 1)
 	for unit: String in [code, beside]:
-		assert_string_contains(Words.text(NameAnswers.of(repo, s), letter.facts[0].told()), Units.label_of(repo, unit, s))
+		assert_string_contains(Words.text(NameAnswers._of(repo, s), letter.facts[0].told()), Units.label_of(repo, unit, s))
 	Regiment.edit_of(s, beside).x_m += 60000
 	assert_eq(MissiveWriter._supply_dispatch(repo, s, RegimentNews._of_rows([{"type": "cut", "regiment": code, "town": town, "by": _raider()},
 		{"type": "low", "regiment": beside, "town": town, "days": 3}])).facts.size(), 2)

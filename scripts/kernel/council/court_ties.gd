@@ -14,7 +14,7 @@ const _REASONS: Array[String] = ["opinion.reason.fell_out", "opinion.reason.of_o
 
 
 ## Two people who may become rivals or friends this month.
-class Pair:
+class _Pair:
 	extends RefCounted
 	var kind := ""             ## Tie.RIVAL or Tie.FRIEND
 	var one := ""
@@ -35,7 +35,7 @@ class Pair:
 
 	## A rivalry before a friendship; the widest gap first, or the narrowest between friends;
 	## at last by name.
-	func __is_before(than: Pair) -> bool:
+	func __is_before(than: _Pair) -> bool:
 		if kind != than.kind:
 			return kind == Tie.RIVAL
 		if apart != than.apart:
@@ -46,7 +46,7 @@ class Pair:
 ## How two ministers stood on the king's decisions that mattered to both (each moved both by
 ## tie_sides_least at the least): `since` the first of all, and in the year behind them how often
 ## on one side and on opposite ones, with the last each time.
-class Sides:
+class __Sides:
 	extends RefCounted
 	var since := -1
 	var alike := 0
@@ -115,8 +115,8 @@ static func look_in(data: DataRepository, state: GameState) -> void:
 
 
 ## The pairs a tie may form between now, the first to form first.
-static func __may_form(data: DataRepository, state: GameState) -> Array[Pair]:
-	var out: Array[Pair] = []
+static func __may_form(data: DataRepository, state: GameState) -> Array[_Pair]:
+	var out: Array[_Pair] = []
 	var seats: Array = state.people.council.keys()
 	seats.sort()
 	seats = seats.filter(func(seat: String) -> bool: return FactionSystem.at_court(state, state.people.council[seat]))
@@ -128,35 +128,35 @@ static func __may_form(data: DataRepository, state: GameState) -> Array[Pair]:
 				out.append(pair)
 		for who: String in __without_a_seat(data, state):
 			if __after_the_seat(data, state, who, sits, seats[i]):
-				out.append(Pair.new(Tie.RIVAL, who, sits, __apart(state, who, sits),
+				out.append(_Pair.new(Tie.RIVAL, who, sits, __apart(state, who, sits),
 					Msg.make("opinion.reason.wants_seat", {"seat": seats[i]}),
 					Msg.make("opinion.reason.seat_wanted", {"seat": seats[i]})))
-	out.sort_custom(func(a: Pair, b: Pair) -> bool: return a.__is_before(b))
+	out.sort_custom(func(a: _Pair, b: _Pair) -> bool: return a.__is_before(b))
 	return out
 
 
 ## Two ministers: rivals where both are ambitious, their views lie far apart and the king's
 ## decisions set them against each other; friends where their views and their tempers are close
 ## and they have long been of one mind on them. Null for neither.
-static func __ministers(data: DataRepository, state: GameState, one: String, other: String) -> Pair:
+static func __ministers(data: DataRepository, state: GameState, one: String, other: String) -> _Pair:
 	if not __free(state, one, other):
 		return null
 	var a: Character = state.people.characters[one]
 	var b: Character = state.people.characters[other]
 	var apart := __apart(state, one, other)
-	var sides := Sides.new(data, state, one, other)
+	var sides := __Sides.new(data, state, one, other)
 	if __far(data, apart) and __ambitious(data, a) and __ambitious(data, b) \
 			and not __has(state, one, Tie.RIVAL) and not __has(state, other, Tie.RIVAL) \
 			and sides.opposed - sides.alike >= int(data.bal("tie_rival_sides")):
 		var why := Msg.make("opinion.reason.fell_out", {"count": sides.opposed, "label": sides.last_opposed})
-		return Pair.new(Tie.RIVAL, one, other, apart, why, why)
+		return _Pair.new(Tie.RIVAL, one, other, apart, why, why)
 	if apart < data.bal("tie_friend_distance") \
 			and not __has(state, one, Tie.FRIEND) and not __has(state, other, Tie.FRIEND) \
 			and absi(int(a.attributes["temper"]) - int(b.attributes["temper"])) <= int(data.bal("tie_friend_temper")) \
 			and state.tick - sides.since > int(data.bal("tie_months")) \
 			and sides.alike - sides.opposed >= int(data.bal("tie_friend_sides")):
 		var why := Msg.make("opinion.reason.of_one_mind", {"count": sides.alike, "label": sides.last_alike})
-		return Pair.new(Tie.FRIEND, one, other, apart, why, why)
+		return _Pair.new(Tie.FRIEND, one, other, apart, why, why)
 	return null
 
 

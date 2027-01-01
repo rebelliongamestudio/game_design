@@ -8,17 +8,17 @@ extends RefCounted
 
 ## The page of a kingdom, for the value that names it (a card's stance): the
 ## player's own, or a foreign realm with a record; null for one without a page.
-static func page_of(repo: DataRepository, state: GameState, kingdom: String) -> MapTarget:
-	return MapTarget.realm(kingdom) if has_page(repo, state, kingdom) else null
+static func _page_of(repo: DataRepository, state: GameState, kingdom: String) -> MapTarget:
+	return MapTarget.realm(kingdom) if _has_page(repo, state, kingdom) else null
 
-static func has_page(repo: DataRepository, state: GameState, kingdom: String) -> bool:
+static func _has_page(repo: DataRepository, state: GameState, kingdom: String) -> bool:
 	return state != null and (kingdom == repo.resolve_realm("player_realm") or state.realm.realms.has(kingdom))
 
 ## The realm's page; null for a kingdom without one.
-static func card(repo: DataRepository, state: GameState, kingdom: String) -> FactCard:
-	if not has_page(repo, state, kingdom):
+static func _card(repo: DataRepository, state: GameState, kingdom: String) -> FactCard:
+	if not _has_page(repo, state, kingdom):
 		return null
-	var page := FactCard.new("realm", kingdom, MapObjects.realm_title(repo, kingdom), kingdom, repo.realm_label(kingdom))
+	var page := FactCard.new("realm", kingdom, MapObjects._realm_title(repo, kingdom), kingdom, repo.realm_label(kingdom))
 	page.ask = Msg.make("card.ask.what_known", {"name": page.title})
 	if kingdom == repo.resolve_realm("player_realm"):
 		__fill_own(page, repo, state)
@@ -62,20 +62,20 @@ static func __fill_foreign(page: FactCard, repo: DataRepository, state: GameStat
 	page.actions = [
 		OrderOffer.make("REALM_GIFT", {"kingdom": kingdom, "gold": income},
 			Msg.make("card.order.realm_gift", {"gold": Msg.grouped(income)})),
-		tribute, borrow_action(repo, state, kingdom)]
+		tribute, _borrow_action(repo, state, kingdom)]
 
 ## The crown's own realm: what it owes in all, each open loan a row (its
 ## lender, what is owed, its term, its security), what the guilds can still
-## lend; its orders the gifts of the king's own gold (gift_actions), the relief for the people, a loan from the guilds, the aids of the knighting and of
+## lend; its orders the gifts of the king's own gold (__gift_actions), the relief for the people, a loan from the guilds, the aids of the knighting and of
 ## no custom, and the repayment of each open loan. Then everybody in the king's cells, each leading
 ## to their own page: the one place to find a prisoner who has no house.
 static func __fill_own(page: FactCard, repo: DataRepository, state: GameState) -> void:
 	page.say("owed", __gold(CrownLoans.owed_total(state)))
-	page.actions = gift_actions(repo, state)
+	page.actions = __gift_actions(repo, state)
 	page.actions.append(OrderOffer.make("ROYAL_RELIEF", {}, Msg.make("card.order.relief", {
 		"gold": Msg.grouped(int(repo.bal("relief_gold"))), "points_signed": int(repo.bal("relief_contentment")),
 		"months": repo.actions["ROYAL_RELIEF"].cooldown_ticks})))
-	page.actions.append(borrow_action(repo, state, CrownLoans.GUILDS))
+	page.actions.append(_borrow_action(repo, state, CrownLoans.GUILDS))
 	for occasion: String in ["knight", "other"]:
 		var asks := {"occasion": HouseContract.aid_occasion_word(occasion)}
 		var words := Msg.make("card.order.aid_ask", asks) if occasion != "other" \
@@ -86,14 +86,14 @@ static func __fill_own(page: FactCard, repo: DataRepository, state: GameState) -
 			"lender": CrownLoans.lender_word(repo, state, loan.to),
 			"gold": Msg.grouped(loan.owed()), "date": Calendar.date(loan.due_tick),
 			"security": RealmLetters.security_said(loan.security)}))
-		page.actions.append(repay_action(loan))
+		page.actions.append(_repay_action(loan))
 	page.say("guild_stock", __gold(CrownLoans.can_lend(repo, state, CrownLoans.GUILDS)))
 	for who in Punishments.in_cells(state):
 		page.say("in_cells", Msg.person(who), MapTarget.person(who))
 
 ## The gifts of the king's own gold to the treasury: a step of own_gold_gift_step, and all he has. An
 ## empty purse still shows the step, and its validation says why.
-static func gift_actions(repo: DataRepository, state: GameState) -> Array[OrderOffer]:
+static func __gift_actions(repo: DataRepository, state: GameState) -> Array[OrderOffer]:
 	var have := int(state.realm.lord_gold)
 	var step := int(repo.bal("own_gold_gift_step"))
 	var gifts: Array[int] = [step]
@@ -111,7 +111,7 @@ static func gift_actions(repo: DataRepository, state: GameState) -> Array[OrderO
 ## of the security offered: CrownLoans.default_security for that sum, else the
 ## most valuable one it would take. With no security at all the order names
 ## none, and its validation says why.
-static func borrow_action(repo: DataRepository, state: GameState, lender: String) -> OrderOffer:
+static func _borrow_action(repo: DataRepository, state: GameState, lender: String) -> OrderOffer:
 	var gold := CrownLoans.can_lend(repo, state, lender)
 	var security := CrownLoans.default_security(repo, state, lender, gold)
 	if security.is_empty():
@@ -126,12 +126,12 @@ static func borrow_action(repo: DataRepository, state: GameState, lender: String
 		Msg.make("card.order.loan_borrow", {"gold": Msg.grouped(gold)}) if gold > 0 else Msg.make("card.order.loan_borrow_none"))
 
 ## The order to repay the loan, all the crown owes on it.
-static func repay_action(loan: CrownLoan) -> OrderOffer:
+static func _repay_action(loan: CrownLoan) -> OrderOffer:
 	return OrderOffer.make("LOAN_REPAY", {"loan": loan.id},
 		Msg.make("card.order.loan_repay", {"gold": Msg.grouped(loan.owed())}))
 
 ## The lender's open loan of least id, null for none.
-static func oldest_loan(state: GameState, lender: String) -> CrownLoan:
+static func _oldest_loan(state: GameState, lender: String) -> CrownLoan:
 	var oldest: CrownLoan = null
 	for loan in state.realm.loans:
 		if loan.to == lender and (oldest == null or loan.id < oldest.id):

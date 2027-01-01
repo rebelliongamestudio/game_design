@@ -18,14 +18,14 @@ func before_each() -> void:
 	view = (load("res://scenes/ledger/ledger_view.tscn") as PackedScene).instantiate()
 	add_child_autofree(view)
 	view.bind(repo)
-	picture = Ledger.galaxy(repo, state, {})
-	view.show_picture(LedgerScreen.worded(NameAnswers.of(repo, state), picture), true)
+	picture = Ledger._galaxy(repo, state, {})
+	view.show_picture(LedgerScreen.worded(NameAnswers._of(repo, state), picture), true)
 	view.settle_now()
 
 
 func _ties() -> Array:
 	return view.segments().filter(func(seg: Dictionary) -> bool:
-		return Ledger.link_row(repo, String(seg["link"]).get_slice("|", 0)).look in ["tie", "kin"])
+		return Ledger._link_row(repo, String(seg["link"]).get_slice("|", 0)).look in ["tie", "kin"])
 
 
 func test_a_court_tie_is_a_thin_cord_by_its_feeling() -> void:

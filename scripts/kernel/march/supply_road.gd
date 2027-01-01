@@ -53,7 +53,7 @@ static func _along(repo: DataRepository, p_state: GameState, code: String, p_tow
 	return out
 
 
-## One a line, in code order. Memoised by `LedgerResolvers.supply_plan`.
+## One a line, in code order. Memoised by `LedgerResolvers._supply_plan`.
 static func months(repo: DataRepository, p_state: GameState) -> Array[Month]:
 	var out: Array[Month] = []
 	var g := Governance.factors(repo, p_state, "supply_line")

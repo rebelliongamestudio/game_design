@@ -345,7 +345,7 @@ static func move_columns(data: DataRepository, state: GameState, host: String, b
 
 func __remarks() -> Array:
 	return __state().court.remarks.map(func(said: Change.Entry) -> Array:
-		return [said.tick, said.source, said.about, Words.text(NameAnswers.of(repo, __state()), said.reason)])
+		return [said.tick, said.source, said.about, Words.text(NameAnswers._of(repo, __state()), said.reason)])
 
 
 func __state() -> GameState:
@@ -501,7 +501,7 @@ func __heed_the_pay() -> void:
 	var letters := s.post.missives.filter(func(m: Missive) -> bool: return m.kind == "pay_missed" and s.absolute_day() - m.day < Calendar.DAYS_PER_TICK)
 	if letters.is_empty():
 		return
-	for offer in MissiveBoard.orders_of(repo, s, letters[-1]):
+	for offer in MissiveBoard._orders_of(repo, s, letters[-1]):
 		if Msg.is_ok(offer.error):
 			__order(offer.request)
 

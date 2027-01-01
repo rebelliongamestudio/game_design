@@ -1,7 +1,7 @@
 class_name PrisonerView
 extends RefCounted
 ## The captives and the agreements about them as `player_realm`'s crown knows them
-## (BattlePresentation.prisoner_view).
+## (BattlePresentation._prisoner_view).
 
 var player_realm := ""
 ## The batches that still hold somebody.

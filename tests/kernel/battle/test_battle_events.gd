@@ -374,11 +374,11 @@ func test_a_day_whose_events_carry_no_place_is_reported_from_the_battle() -> voi
 		assert_eq(state.post.missives.size(), 1)
 		if state.post.missives.is_empty():
 			continue
-		var place := Words.text(NameAnswers.of(f.repo, state), MapManors.field_label(f.repo, state, f.battle.town, f.battle.at()))
+		var place := Words.text(NameAnswers._of(f.repo, state), MapManors.field_label(f.repo, state, f.battle.town, f.battle.at()))
 		assert_ne(place, "")
 		var letter: Missive = state.post.missives[0]
-		assert_eq(Words.text(NameAnswers.of(f.repo, state), letter.title), "Field report: " + place)
-		assert_string_ends_with(Words.text(NameAnswers.of(f.repo, state), letter.facts[0].told()), " joined the attackers at %s." % place)
+		assert_eq(Words.text(NameAnswers._of(f.repo, state), letter.title), "Field report: " + place)
+		assert_string_ends_with(Words.text(NameAnswers._of(f.repo, state), letter.facts[0].told()), " joined the attackers at %s." % place)
 
 
 func test_failed_round_retry_keeps_one_event_and_one_paid_receipt() -> void:

@@ -109,7 +109,7 @@ func test_a_camp_law_sends_one_per_camp_and_one_per_field_unit() -> void:
 	assert_false(towns.is_empty(), "the realm has camps")
 	var recips := LawDecrees._recipients(repo, s, "plunder")
 	assert_eq(recips.size(), towns.size() + field.size())
-	var keys: Array = recips.map(func(r: LawDecrees.Recipient) -> String: return r.scope_key)
+	var keys: Array = recips.map(func(r: LawDecrees._Recipient) -> String: return r.scope_key)
 	var sorted_keys := keys.duplicate()
 	sorted_keys.sort()
 	assert_eq(keys, sorted_keys, "recipients come sorted by scope key")
@@ -234,22 +234,22 @@ func test_no_recipients_is_refused() -> void:
 func test_the_headline_words_a_law_courier() -> void:
 	var c: Courier = LawDecrees._decree(repo, s, "tax_rate", "7")[0]
 	for type: String in ["set_out", "delivered", "stale", "fuse", "lost"]:
-		var line := Words.text(NameAnswers.of(repo, s), CourierNews._headline(repo, CourierSystem.event_of(type, c)))
+		var line := Words.text(NameAnswers._of(repo, s), CourierNews._headline(repo, CourierSystem.event_of(type, c)))
 		assert_ne(line, "", type)
 		assert_string_contains(line, "Tax rate", type)
 		assert_false(line.contains("province:"), type + " names the place, not its key")
 	var leaving := CourierSystem.event_of("set_out", c)
 	leaving.from_capital = true
-	assert_string_contains(Words.text(NameAnswers.of(repo, s), CourierNews._headline(repo, leaving)), "Tax rate")
+	assert_string_contains(Words.text(NameAnswers._of(repo, s), CourierNews._headline(repo, leaving)), "Tax rate")
 
 
 func test_the_card_says_decree_not_stand_and_no_receipt_is_filed() -> void:
 	var c: Courier = LawDecrees._decree(repo, s, "tax_rate", "7")[0]
-	var card := CourierCard.card(repo, s, c.id)
-	var title := Words.text(NameAnswers.of(repo, s), card.title)
+	var card := CourierCard._card(repo, s, c.id)
+	var title := Words.text(NameAnswers._of(repo, s), card.title)
 	assert_true(title.begins_with("Decree to "), title)
 	assert_false(title.contains("province:"))
-	var carrying := Words.text(NameAnswers.of(repo, s), card.fact("carrying").text)
+	var carrying := Words.text(NameAnswers._of(repo, s), card.fact("carrying").text)
 	assert_string_contains(carrying, "Decree: Tax rate")
 	assert_string_contains(carrying, "7")
 	# a decree's courier files no receipt: the reach letter speaks for the
@@ -262,7 +262,7 @@ func test_the_card_says_decree_not_stand_and_no_receipt_is_filed() -> void:
 	var u_sent := LawDecrees._decree(repo, s, "plunder", "allow")
 	var unit: Array = u_sent.filter(func(x: Courier) -> bool: return not x.target.begins_with("town:"))
 	if not unit.is_empty():
-		assert_true(Words.text(NameAnswers.of(repo, s), CourierCard.card(repo, s, unit[0].id).title).begins_with("Decree to "))
+		assert_true(Words.text(NameAnswers._of(repo, s), CourierCard._card(repo, s, unit[0].id).title).begins_with("Decree to "))
 
 
 func test_law_couriers_round_trip_the_save() -> void:
@@ -287,7 +287,7 @@ func test_law_couriers_round_trip_the_save() -> void:
 func test_a_law_courier_is_no_regiment_edge_in_the_ledger() -> void:
 	LawDecrees._decree(repo, s, "tax_rate", "7")
 	for c in s.post.couriers:
-		var links := LedgerLinks.couriers(repo, s, "courier:%d" % c.id, false)
+		var links := LedgerLinks._couriers(repo, s, "courier:%d" % c.id, false)
 		assert_eq(links.size(), 0, "a courier to a province carries no orders to a regiment")
 
 

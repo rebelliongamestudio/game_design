@@ -67,7 +67,7 @@ func test_the_stance_of_a_foreign_province_opens_its_realm_page() -> void:
 	await wait_process_frames(1)
 	var link := p.find_child("RealmLink_stance", true, false) as Button
 	assert_not_null(link, "the stance is a button")
-	assert_eq(link.text, Words.text(NameAnswers.of(_data(), _state()), Intel.stance_word(ForeignCourts.stance_of(_data(), _state(), _foreign()))))
+	assert_eq(link.text, Words.text(NameAnswers._of(_data(), _state()), Intel.stance_word(ForeignCourts.stance_of(_data(), _state(), _foreign()))))
 	assert_eq(int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)), strays, "and no label is left behind for it")
 	assert_eq(link.mouse_default_cursor_shape, Control.CURSOR_POINTING_HAND)
 	assert_eq(link.focus_mode, Control.FOCUS_NONE, "the cards' convention")
@@ -87,8 +87,8 @@ func test_the_realm_page_offers_gift_tribute_and_borrow() -> void:
 	assert_eq(_rows(p), ["standing", "band", "toll", "treasury", "you_owe", "tribute"])
 	assert_eq(_value(p, "standing"), Words.say(NameAnswers.of_the_tables(_data()), "card.signed",
 		{"figure_signed": ForeignCourts.standing(_state(), k)}) if ForeignCourts.standing(_state(), k) != 0 else "0")
-	assert_eq(_value(p, "band"), Words.text(NameAnswers.of(_data(), _state()), Intel.stance_word(ForeignCourts.stance_of(_data(), _state(), k))))
-	assert_eq(_value(p, "treasury"), Words.text(NameAnswers.of(_data(), _state()),
+	assert_eq(_value(p, "band"), Words.text(NameAnswers._of(_data(), _state()), Intel.stance_word(ForeignCourts.stance_of(_data(), _state(), k))))
+	assert_eq(_value(p, "treasury"), Words.text(NameAnswers._of(_data(), _state()),
 		Intel.wealth_word(_data(), Intel.kingdom_wealth_tier(_data(), _state(), k))), "a word: the treasury is the engine's")
 	assert_eq(_value(p, "you_owe"), "0 gold")
 	var income := ForeignCourts.month_income(_data(), _state(), k)

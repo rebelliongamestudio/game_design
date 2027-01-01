@@ -209,7 +209,7 @@ func test_he_is_seen_to_leave_the_capital_once() -> void:
 	assert_eq(ev[0].courier, c.id)
 	assert_true(ev[0].from_capital, "dispatch put him on the capital's spot")
 	var label := Units.label_of(repo, code)
-	assert_eq(Words.text(NameAnswers.of(repo, s), CourierNews._headline(repo, ev[0])), "A courier leaves the capital for %s." % label)
+	assert_eq(Words.text(NameAnswers._of(repo, s), CourierNews._headline(repo, ev[0])), "A courier leaves the capital for %s." % label)
 	assert_eq(CourierSystem.setting_out(repo, s, c.id), [], "said once")
 	assert_eq(c, s.post.couriers[0], "nothing written")
 	assert_false(_types(CourierArrivals.ride_day(repo, s)).has("set_out"), "never at a day's end")
@@ -223,7 +223,7 @@ func test_a_courier_not_from_the_capital_just_rides() -> void:
 	var ev := CourierSystem.setting_out(repo, s, 0)
 	assert_false(ev[0].from_capital)
 	var label := Units.label_of(repo, code)
-	assert_eq(Words.text(NameAnswers.of(repo, s), CourierNews._headline(repo, ev[0])), "A courier rides for %s." % label)
+	assert_eq(Words.text(NameAnswers._of(repo, s), CourierNews._headline(repo, ev[0])), "A courier rides for %s." % label)
 
 
 ## A turn of one who takes orders to the regiment `target`, or a letter elsewhere.

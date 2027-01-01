@@ -13,19 +13,19 @@ func card_of(target: MapTarget) -> Variant:
 		return null
 	var state := _state()
 	match target.kind:
-		MapTarget.Kind.BURG: return MapCards.burg_card(_repo, state, target.code)
-		MapTarget.Kind.MANOR: return MapCards.manor_card(_repo, state, target.cell)
-		MapTarget.Kind.PROVINCE: return MapCards.province_card(_repo, state, target.code)
-		MapTarget.Kind.HOUSE: return MapCards.house_card(_repo, state, target.code)
-		MapTarget.Kind.REALM: return RealmCards.card(_repo, state, target.code)
-		MapTarget.Kind.FACTION: return FactionCards.card(_repo, state, target.code)
-		MapTarget.Kind.REGIMENT: return MapRegiments.army_card(_repo, target.code, state)
-		MapTarget.Kind.CAMP: return CampCards.card(_repo, state, target.code)
-		MapTarget.Kind.COURIER: return CourierCard.card(_repo, state, target.id)
-		MapTarget.Kind.LANDMARK: return LineCard.new(MapTargets.label(_repo, target, state), MapObjects.landmark_lines(_repo, state, target.cell))
+		MapTarget.Kind.BURG: return MapCards._burg_card(_repo, state, target.code)
+		MapTarget.Kind.MANOR: return MapCards._manor_card(_repo, state, target.cell)
+		MapTarget.Kind.PROVINCE: return MapCards._province_card(_repo, state, target.code)
+		MapTarget.Kind.HOUSE: return MapCards._house_card(_repo, state, target.code)
+		MapTarget.Kind.REALM: return RealmCards._card(_repo, state, target.code)
+		MapTarget.Kind.FACTION: return FactionCards._card(_repo, state, target.code)
+		MapTarget.Kind.REGIMENT: return MapRegiments._army_card(_repo, target.code, state)
+		MapTarget.Kind.CAMP: return CampCards._card(_repo, state, target.code)
+		MapTarget.Kind.COURIER: return CourierCard._card(_repo, state, target.id)
+		MapTarget.Kind.LANDMARK: return LineCard.new(MapTargets.label(_repo, target, state), MapObjects._landmark_lines(_repo, state, target.cell))
 	return null
 
 
 ## The few lines on the country under the pointer; null for a code the pack lacks.
 func country(realm: String) -> LineCard:
-	return MapObjects.kingdom_card(_repo, realm, _state())
+	return MapObjects._kingdom_card(_repo, realm, _state())

@@ -7,7 +7,7 @@ extends RefCounted
 
 ## The waiting step for the parley's window. It gives the two who speak, what they say, the king's
 ## answers and the agreements the law settles.
-static func asked(repo: DataRepository, state: GameState, battle: Battle, pending: KingQuestion) -> DecisionView.Envoys:
+static func _asked(repo: DataRepository, state: GameState, battle: Battle, pending: KingQuestion) -> DecisionView.Envoys:
 	var crown := BattleParley.crown_side(state, battle)
 	var foe := BattleParley.other_side(crown)
 	var enemy := BattleEnvoys.speaker(repo, state, battle, foe)
@@ -16,8 +16,8 @@ static func asked(repo: DataRepository, state: GameState, battle: Battle, pendin
 	out.step = BattleEnvoys.STEP
 	out.place = BattleStruggle.name_of(repo, state, battle)
 	out.place_pack = MapCoords.metres_to_pack(repo, battle.at())
-	out.crown = BattlePresentation.man_view(repo, state, BattleEnvoys.speaker(repo, state, battle, crown))
-	out.enemy = BattlePresentation.man_view(repo, state, enemy)
+	out.crown = BattlePresentation._man_view(repo, state, BattleEnvoys.speaker(repo, state, battle, crown))
+	out.enemy = BattlePresentation._man_view(repo, state, enemy)
 	out.said = [BattleLetters.opening_words("battle.envoys.opening.", opened, enemy), Msg.make("battle.envoys.strength",
 		{"ours": __men(repo, state, battle, crown), "theirs": __men(repo, state, battle, foe)})]
 	if not BattleEnvoys.affordable(state, opened):
@@ -30,13 +30,13 @@ static func asked(repo: DataRepository, state: GameState, battle: Battle, pendin
 
 
 ## The talk's result for the window (BattleEnvoys._answer's `talk`).
-static func result(repo: DataRepository, state: GameState, talk: BattleNews.Talk) -> BattleView.Talk:
+static func _result(repo: DataRepository, state: GameState, talk: BattleNews.Talk) -> BattleView.Talk:
 	var out := BattleView.Talk.new()
 	out.over = talk.agreed != ""
 	out.said = [Msg.make("battle.envoys.agreed." + talk.agreed, {"character": talk.enemy, "gold": talk.gold,
 		"days": int(repo.bal("parley_truce_days"))}) if out.over else BattleLetters.parted("battle.envoys.parted.", talk, {"character": talk.enemy})]
-	out.crown = BattlePresentation.man_view(repo, state, talk.crown)
-	out.enemy = BattlePresentation.man_view(repo, state, talk.enemy)
+	out.crown = BattlePresentation._man_view(repo, state, talk.crown)
+	out.enemy = BattlePresentation._man_view(repo, state, talk.enemy)
 	out.effects = BattleRite.Moved.copies_of(talk.effects)
 	return out
 
@@ -44,22 +44,22 @@ static func result(repo: DataRepository, state: GameState, talk: BattleNews.Talk
 ## The two riders between the lines while the king has the envoys' choice, for the map: {key,
 ## crown_code, enemy_code: the units they ride from, crown_realm, enemy_realm: whose colours they
 ## wear}; {} at any other time.
-static func meeting(repo: DataRepository, state: GameState, battle: Battle) -> BattleMapView.EnvoyShow:
+static func _meeting(repo: DataRepository, state: GameState, battle: Battle) -> BattleMapView.EnvoyShow:
 	var pending := battle.talk.rites.pending if battle.talk.rites != null else null
 	if pending == null or pending.step != BattleEnvoys.STEP:
 		return null
 	var crown := BattleParley.crown_side(state, battle)
 	var show := BattleMapView.EnvoyShow.new()
 	show.key = pending.token
-	show.crown_code = rides_from(state, battle, crown)
-	show.enemy_code = rides_from(state, battle, BattleParley.other_side(crown))
+	show.crown_code = __rides_from(state, battle, crown)
+	show.enemy_code = __rides_from(state, battle, BattleParley.other_side(crown))
 	show.crown_realm = Units.realm_of(repo, show.crown_code, state)
 	show.enemy_realm = Units.realm_of(repo, show.enemy_code, state)
 	return show
 
 
 ## The unit `side`'s envoy rides from: its commander's, else its first.
-static func rides_from(state: GameState, battle: Battle, side: String) -> String:
+static func __rides_from(state: GameState, battle: Battle, side: String) -> String:
 	var code := BattleParley.unit_of(state, battle, side, battle.side(side).commander)
 	return code if code != "" else String((battle.side(side).units as Array)[0])
 

@@ -76,7 +76,7 @@ func test_the_persona_is_made_of_the_answers() -> void:
 	state = __situations()["elsewhere"]
 	for id: String in state.people.characters:
 		var sheet := PromptBuilder.persona_context(id, SuiteData.kernel(data, state))
-		var ties := Words.each(NameAnswers.of(data, state), people.ties_of(id))
+		var ties := Words.each(NameAnswers._of(data, state), people.ties_of(id))
 		var tail := "\nRelationships:\n" + "\n".join(ties) if not ties.is_empty() else ""
 		if people.memory_of(id) != "":
 			tail += "\nWhat you remember being said:\n" + people.memory_of(id)

@@ -195,7 +195,7 @@ var battle: Fought = null      ## a report of one battle
 @export_group(SAVED_BY_HAND)
 var subject: MapTarget  ## what it is about, and where the map shows it; never changed
 ## The orders it offers, as they were written, saved as `actions`; never changed. A reader who checks
-## them takes copies (MissiveBoard.orders_of).
+## them takes copies (MissiveBoard._orders_of).
 var orders: Array[OrderOffer] = []
 
 

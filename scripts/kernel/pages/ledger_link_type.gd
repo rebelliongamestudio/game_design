@@ -8,7 +8,7 @@ var to_type := ""
 var verb := ""                   ## what the one does, said without the other: "feeds"
 var verb_other := ""             ## the same with the other in its place: "feeds {other}"
 var lenses: Array[String] = []   ## the lenses that show it
-var status := ""                 ## one of Ledger.STATUSES
+var status := ""                 ## one of Ledger.__STATUSES
 var resolver := ""               ## the reader of LedgerResolvers that finds its threads
 var governor_seat := ""          ## the seat of the council that runs it, or ""
 var governor_kind := ""          ## "", "seat" or "faction"
@@ -45,6 +45,6 @@ func does() -> Variant:
 
 ## What it does to `other`, a name: "feeds Walborough's peasants". Where the name
 ## stands is each language's own.
-func does_to(other: Variant) -> Variant:
+func _does_to(other: Variant) -> Variant:
 	return said("verb_other", verb_other, {"other": other})
 

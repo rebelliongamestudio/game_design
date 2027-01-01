@@ -1,0 +1,597 @@
+What the rest of the game may use of scripts/kernel/council (KERNEL_INTERNALS.md §1). Written by tools/module_api.gd.
+
+ArcAnswers (RefCounted)
+	var arc_id := ""
+	var events: Array[String] = []
+	var choices: Array[String] = []
+	var orders: Array[String] = []
+	static func of(line: CsvLine) -> ArcAnswers
+	func has(event_id: String, choice_id: String) -> bool
+
+ArcBeat (RefCounted)
+	var arc_id := ""
+	var branch := ""
+	var from_tick := 0
+	static func of(line: CsvLine) -> ArcBeat
+
+ArcEnding (WordedRow)
+	var arc_id := ""
+	var order := 0
+	var outcome := ""
+	var requires := ""
+	var from_tick := 0
+	var run_months := 0
+	var reason := ""
+	static func of(line: CsvLine) -> ArcEnding
+	func explained() -> Variant
+
+ArcMove (StateRecord)
+	var tick := 0
+	var event_id := ""
+	var choice_id := ""
+	var stage := ""
+	var reason: Dictionary = {}
+
+ArcStage (WordedRow)
+	var arc_id := ""
+	var order := 0
+	var stage := ""
+	var requires := ""
+	var reason := ""
+	static func of(line: CsvLine) -> ArcStage
+	func explained() -> Variant
+
+ArcText (WordedRow)
+	const STANDS := "stands"
+	const HELP := "help"
+	var arc_id := ""
+	var stage := ""
+	var part := ""
+	var order := 0
+	var requires := ""
+	var figures_of := ""
+	var text := ""
+	static func of(line: CsvLine) -> ArcText
+
+Bond (RefCounted)
+	static func open_month(repo: DataRepository, state: GameState) -> void
+	static func is_noted(state: GameState) -> bool
+	static func facts(repo: DataRepository, state: GameState, terms: Missive.Terms) -> Array[Missive.Fact]
+
+BranchRule (RefCounted)
+	var branch_id := ""
+	var order := 0
+	var requires := ""
+	var event_id := ""
+	var ticks := 0
+	static func of(line: CsvLine) -> BranchRule
+
+CapitalGuard (RefCounted)
+	static func settle_month(repo: DataRepository, state: GameState) -> void
+	static func capital(repo: DataRepository) -> String
+
+CaughtSkim (StateRecord)
+	var who := ""
+	var flow := ""
+	var day := 0
+	var amount := 0
+	static func all(state: GameState) -> Array[CaughtSkim]
+	static func note(state: GameState, p_who: String, p_flow: String, p_amount: int) -> void
+
+ChapterArc (StateRecord)
+	var months_held: Dictionary[String, int] = {}
+	var outcome := ""
+	var tick := 0
+	var reason: Dictionary = {}
+	var told := 0
+	var stage := ""
+	var moves: Array[ArcMove] = []
+	static func of(state: GameState, arc: String) -> ChapterArc
+	func stage_tick() -> int
+
+ChapterArcs (RefCounted)
+	static func settle_month(repo: DataRepository, state: GameState) -> void
+	static func look_in(repo: DataRepository, state: GameState) -> void
+	static func ordered(repo: DataRepository, state: GameState, order: String, said: Dictionary) -> void
+	static func outcome_of(state: GameState, arc: String) -> String
+	static func stage_of(state: GameState, arc: String) -> String
+	static func ids(repo: DataRepository) -> Array[String]
+	static func rules_of(repo: DataRepository, arc: String) -> Array[ArcEnding]
+
+ChapterCards (RefCounted)
+	static func due(repo: DataRepository, state: GameState) -> TitleCard
+	static func mark_seen(repo: DataRepository, state: GameState, card: String) -> bool
+
+Concern (StateRecord)
+	var seat := ""
+	var metric := ""
+	var value := 0.0
+	var told := ""
+	var severity := 0.0
+	var line := 0.0
+	var day: Variant = ""
+	var faction := ""
+	var said: Dictionary = {}
+	var in_time := false
+
+ConcernRule (RefCounted)
+	var metric := ""
+	var seat := ""
+	var below := false
+	var line := 0.0
+	var in_months_pay := false
+	var warn := 0.0
+	var from_tick := 0
+	var to_tick := 0
+	var by_tick := 0
+	var requires := ""
+	var told := ""
+	static func of(row: CsvLine) -> ConcernRule
+
+ConcernScanner (RefCounted)
+	const EMPTY_SEATS := "empty_seats"
+	const OPEN_TOWNS := "open_towns"
+	const TAKEN_TOWN := "taken_town"
+	const TAKEN_TOWN_CALL := "taken_town_call"
+	static func today(state: GameState, data: DataRepository, report: TickReport) -> Array[Concern]
+	static func bond_purse(state: GameState, data: DataRepository, income: int) -> BondPurse
+	class BondPurse
+		var gold := 0
+		var line := 0
+	static func worries(state: GameState, data: DataRepository, metric: String, value: float) -> bool
+	static func line_of(state: GameState, data: DataRepository, metric: String) -> float
+
+CouncilDebate (StateRecord)
+	var favours := ""
+	var opposes := ""
+	var order := ""
+	var label: Variant = ""
+	var axis := ""
+	var since_day := 0
+	var law := ""
+	var was: Variant = null
+	func has(who: String) -> bool
+	func other(who: String) -> String
+
+CouncilDebates (RefCounted)
+	const RULE := "COUNCIL_DEBATE_RULE"
+	const NEITHER := "neither"
+	static func standing(state: GameState) -> CouncilDebate
+	static func open(data: DataRepository, state: GameState, at_rest: bool, order: String, label: Variant, sig: Dictionary, drift: Array[Change.OfOpinion], law := "", law_before := "") -> void
+	static func withdrawable(state: GameState, debate: CouncilDebate) -> bool
+	static func withdraws(params: Dictionary) -> bool
+	static func can_withdraw(answers: Array[OrderOffer]) -> bool
+	static func offers(state: GameState, day: int) -> Array[OrderOffer]
+	static func rule(data: DataRepository, state: GameState, side: String) -> Array[Effect]
+	static func is_unheard(state: GameState) -> bool
+	static func settle_month(data: DataRepository, state: GameState) -> Array[Change.OfRelationship]
+
+CouncilListener (NewsListener)
+	func subject() -> String
+	func wake(repo: DataRepository, state: GameState, news: News) -> void
+
+CouncilPhase (RefCounted)
+	const GUIDED := "guided"
+	static func of(data: DataRepository, state: GameState) -> PhaseRule
+	static func kept(state: GameState) -> String
+	static func begins_to_remind(data: DataRepository, state: GameState) -> bool
+	static func keep(data: DataRepository, state: GameState, phase: String) -> bool
+
+CouncilSeat (WordedRow)
+	var seat_code := ""
+	var label := ""
+	var primary_skill := ""
+	var advises_on: Array[String] = []
+	var topics: Array[String] = []
+	var salary_gold := 0
+	var capacity_per_skill := 0.0
+	var presents_events := false
+	var founding := false
+	var vacancy_of := ""
+	var vacancy_amount := 0.0
+	var vacancy_is_percent := false
+	static func of(line: CsvLine) -> CouncilSeat
+	func vacancy_told() -> Dictionary
+	func named() -> Variant
+
+CouncilSeats (RefCounted)
+	const RECRUIT := "RECRUIT_COURTIER"
+	static func on_view(repo: DataRepository, state: GameState) -> Array[String]
+	static func spoken_of(state: GameState) -> Dictionary
+	static func to_fill(repo: DataRepository, state: GameState) -> Array[String]
+	static func open_rows(repo: DataRepository, state: GameState, seat: String) -> Array[SeatCandidate]
+	static func offers(repo: DataRepository, state: GameState, seat: String) -> Array[OrderOffer]
+	static func put(state: GameState, seat: String, who: String) -> void
+	static func vacate(state: GameState, who: String) -> String
+	static func come_back(state: GameState, who: String) -> void
+
+CourtTies (RefCounted)
+	static func settle_month(data: DataRepository, state: GameState) -> Array[Change.OfRelationship]
+	static func look_in(data: DataRepository, state: GameState) -> void
+
+CrownProof (RefCounted)
+	var person := ""
+	var requires := ""
+	static func of(line: CsvLine) -> CrownProof
+
+Deeds (RefCounted)
+	const IMPRISONED := "imprisoned"
+	const EXILED := "exiled"
+	static func note(state: GameState, kind: String, about: String, seat := "") -> void
+
+EventChoice (WordedRow)
+	var event_id := ""
+	var choice_id := ""
+	var label := ""
+	var leaning: Dictionary[String, float] = {}
+	var effects := ""
+	var requires := ""
+	var pose := ""
+	static func of(line: CsvLine) -> EventChoice
+	func named() -> Variant
+
+EventEffects (RefCounted)
+	static func apply(ops: String, state: GameState, data: DataRepository, reason_label: Variant = "", line: String = "", adviser := "") -> Array[Effect]
+	static func send_decree(repo: DataRepository, state: GameState, effects: Array[Effect], law: String, value: String, adviser := "") -> Effect.LawSet
+
+EventState (StateRecord)
+	class Beat
+		var event_id := ""
+		var due_tick := 0
+		var note := {}
+		var due_day := 0
+	class Reckoning
+		var tick := 0
+		var figures: Dictionary[String, float] = {}
+	class WarTold
+		var beat_day := -1
+		var after_day := -1
+	var cooldowns: Dictionary[String, int] = {}
+	var once: Array[String] = []
+	var pity := 0
+	var scheduled: Array[Beat] = []
+	var flags: Array[String] = []
+	var last_action_tick: Dictionary[String, int] = {}
+	var reckoning: Reckoning = null
+	var last_day_beat := 0
+	var war_told: Dictionary[String, WarTold] = {}
+	static func has_heard(state: GameState, event_id: String) -> bool
+	static func has_flag(state: GameState, flag: String) -> bool
+	static func set_down(state: GameState, flag: String) -> void
+	static func note_order(state: GameState, code: String) -> void
+	static func orders_given(state: GameState) -> Dictionary[String, int]
+	static func beats_waiting(state: GameState) -> int
+	func told_of(host: String) -> int
+
+EventSystem (RefCounted)
+	var data: DataRepository
+	func roll(state: GameState) -> PendingEvent
+	func draw_in(state: GameState) -> void
+	func open_beat(state: GameState, event_id: String) -> void
+	func open_laid_since(state: GameState, waiting: int) -> void
+	static func lay_prologue(repo: DataRepository, state: GameState) -> void
+	func open_day(state: GameState) -> void
+	func withdraw_settled(state: GameState) -> void
+	func open(event_id: String, state: GameState) -> PendingEvent
+	func eligible(state: GameState) -> Array[StoryEvent]
+	const POOLS := ["treasury", "grain", "strategic", "lord_gold", "lord_strategic", "lord_civil"]
+	class Cost
+		var paid: Dictionary[String, int] = {}
+		var treasury := 0
+		var minders: Array[String] = []
+		func short() -> int
+		static func between(before: GameState, after: GameState, effects: Array[Effect]) -> Cost
+	func costs(state: GameState, orders := Callable()) -> Dictionary[String, Cost]
+	func apply_choice(choice_id: String, state: GameState, council_rests := false) -> OrderOutcome.OfEvent
+
+FactionCourse (RefCounted)
+	static func settle_month(repo: DataRepository, state: GameState) -> void
+	static func look_in(repo: DataRepository, state: GameState) -> void
+	static func power_of(repo: DataRepository, state: GameState, faction: String) -> int
+	static func known_power(repo: DataRepository, state: GameState, faction: String) -> int
+	static func leverage_of(repo: DataRepository, state: GameState, faction: String) -> Array[FactionLeverage]
+	static func cohesion_of(repo: DataRepository, state: GameState, f: Faction) -> int
+	static func weight_of(repo: DataRepository, state: GameState, who: String) -> int
+	static func men_of(repo: DataRepository, state: GameState, family: String) -> int
+	static func crown_is_lost(state: GameState) -> bool
+	static func bring_defeat(repo: DataRepository, state: GameState) -> String
+	static func known_log(repo: DataRepository, state: GameState, faction: String) -> Array[Faction.Line]
+
+FactionFounding (RefCounted)
+	static func end_spent(repo: DataRepository, state: GameState) -> void
+	static func settle_month(repo: DataRepository, state: GameState) -> void
+
+FactionOrders (RefCounted)
+	const NEGOTIATE := "FACTION_NEGOTIATE"
+	const SPLIT := "FACTION_SPLIT"
+	const ALL := "all"
+	const PART := "part"
+	class Demand
+		var law := ""
+		var value := ""
+		var half := ""
+		func granted(terms: String) -> String
+	static func find(repo: DataRepository, state: GameState, named: String) -> String
+	static func is_open(repo: DataRepository, state: GameState, faction: String) -> bool
+	static func demand(repo: DataRepository, state: GameState, faction: String) -> Demand
+	static func decree_params(repo: DataRepository, state: GameState, params: Dictionary) -> Dictionary
+	static func split_refusal(repo: DataRepository, state: GameState, params: Dictionary) -> Dictionary
+	static func price_of(repo: DataRepository, state: GameState, faction: String, who: String) -> int
+	static func offers(repo: DataRepository, state: GameState, faction: String) -> Array[OrderOffer]
+	static func split_offer(repo: DataRepository, state: GameState, faction: String, who: String) -> OrderOffer
+	static func of_house(repo: DataRepository, state: GameState, family: String) -> Array
+	static func deal_refusal(repo: DataRepository, state: GameState, faction: String, named: String) -> Dictionary
+	static func is_moderate(repo: DataRepository, member: Faction.Member) -> bool
+
+Inquiries (RefCounted)
+	const ORDER := "CHARACTER_INVESTIGATE"
+	const SEAT := "spymaster"
+	static func offer(who: String) -> OrderOffer
+	static func begin(repo: DataRepository, state: GameState, who: String) -> void
+	static func begun(state: GameState) -> Dictionary
+	static func step_day(repo: DataRepository, state: GameState) -> void
+	static func offers(repo: DataRepository, state: GameState, letter: Missive) -> Array[OrderOffer]
+	static func spymaster_of(state: GameState) -> String
+
+Inquiry (StateRecord)
+	var who := ""
+	var due_day := 0
+	static func under_way(state: GameState) -> Inquiry
+
+LawDecrees (RefCounted)
+	class Refusal
+		var key := ""
+		var days := 0
+		var price := 0
+		static func make(why: Variant, p_key: String, p_days := 0) -> Refusal
+	class Quote
+		var couriers := 0
+		var fee := 0
+		var gold := 0
+		var max_days := 0
+	class Imposed
+		var value := ""
+		var was := ""
+		static func refused(why: Variant) -> Imposed
+	class Reach
+		var total := 0
+		var reached := 0
+		var riding: Array[String] = []
+		var last_days := 0
+		var missing: Array[String] = []
+		var lost := 0
+		var laid_aside := 0
+		var not_sent := 0
+		var kinds := {}
+		func count(kind: String, told: bool) -> void
+	class Untold
+		var scope_key := ""
+		var label := ""
+		var days := -1
+		var lost := false
+		var sent := false
+		var laid_aside := false
+	static func is_resend(repo: DataRepository, state: GameState, law: String, val: Variant) -> bool
+	static func refusal_of(repo: DataRepository, state: GameState, law: String, val: String) -> Refusal
+	static func preview(repo: DataRepository, state: GameState, law: String, val: String) -> Quote
+	static func judged_params(repo: DataRepository, law: String, was: String, value: String) -> Dictionary
+	static func close_rides(repo: DataRepository, state: GameState, events: Array[CourierRide]) -> void
+	static func impose(repo: DataRepository, state: GameState, law: String, raw: String) -> Imposed
+	static func deliver(repo: DataRepository, state: GameState, c: Courier, paid: Array[Change.OfMetric]) -> CourierRide
+	static func arrive_everywhere(repo: DataRepository, state: GameState, law: String, value: String) -> Array[Change.OfMetric]
+	static func delivery(repo: DataRepository, state: GameState, law: String) -> Reach
+	static func untold(repo: DataRepository, state: GameState, law: String) -> Array[Untold]
+	static func place_label(repo: DataRepository, state: GameState, target: String) -> String
+
+MattersHeard (RefCounted)
+	static func all_heard(state: GameState) -> bool
+	static func was_heard(state: GameState, who: String) -> bool
+	static func hear(state: GameState, ids: Array, all: bool) -> bool
+	static func hear_anew(state: GameState) -> void
+
+OrderCost (WordedRow)
+	var action_code := ""
+	var cost := ""
+	var always := false
+	var gold := 0.0
+	var metrics: Dictionary[String, float] = {}
+	var opinion_moves: Dictionary[String, int] = {}
+	var opinion_seats: Array[String] = []
+	static func of(line: CsvLine) -> OrderCost
+	static func gold_of(data: DataRepository, action_code: String) -> float
+	static func metric_cost_of(data: DataRepository, action_code: String, metric: String) -> float
+	func gold_reason() -> String
+	static func opinion_seats_of(data: DataRepository, action_code: String) -> Array[String]
+
+OrderCosts (RefCounted)
+	static func snapshot_opinions(state: GameState) -> Dictionary
+	static func has_cost(data: DataRepository, state: GameState, effects: Array[Effect], drift: Array[Change.OfOpinion], opinions_before: Dictionary) -> bool
+	static func charge(data: DataRepository, state: GameState, action_code: String, target: String, adviser := "") -> Array[Effect]
+	static func ensure(data: DataRepository, state: GameState, effects: Array[Effect], drift: Array[Change.OfOpinion], opinions_before: Dictionary, action_code: String, target: String, adviser := "") -> Array[Effect]
+
+PendingEvent (StateRecord)
+	var event_id := ""
+	var title_key := ""
+	var voice := ""
+	var choices: Array[Choice] = []
+	var note := {}
+	class Choice
+		var choice_id := ""
+		var label: Variant = ""
+	static func waiting(state: GameState) -> PendingEvent
+	static func id_of(event: PendingEvent) -> String
+	func offer(choice_id: String, label: Variant = "") -> void
+	func offers(choice_id: String) -> bool
+
+PhaseRule (RefCounted)
+	var phase := ""
+	var from_tick := 0
+	var proposes := false
+	var explains := false
+	static func of(line: CsvLine) -> PhaseRule
+
+Punishments (RefCounted)
+	const ORDER := "CHARACTER_PUNISH"
+	const FREE := "CHARACTER_FREE"
+	const REPRIMAND := "reprimand"
+	const IMPRISON := "imprison"
+	const EXILE := "exile"
+	const MODES: Array[String] = [REPRIMAND, IMPRISON, EXILE]
+	static func legitimacy_of(repo: DataRepository, state: GameState, who: String, mode: String) -> int
+	static func is_proven(repo: DataRepository, state: GameState, who: String) -> bool
+	static func kin_of(repo: DataRepository, state: GameState, who: String) -> Array[String]
+	static func offers(who: String, held: bool) -> Array[OrderOffer]
+	static func in_cells(state: GameState) -> Array[String]
+
+RealmOrders (RefCounted)
+	const DRILL := "LEVY_RAISE"
+	const WORKS := "BUILD_ECONOMIC"
+	const WHISPERS := "SPY_MISSION"
+	static func drill(repo: DataRepository, state: GameState) -> OrderOffer
+	static func drill_hint(repo: DataRepository) -> Dictionary
+	static func works(repo: DataRepository, state: GameState, province: String) -> Array[OrderOffer]
+	static func granary(repo: DataRepository, state: GameState, province := "") -> OrderOffer
+	static func whispers() -> OrderOffer
+	static func whispers_hint(repo: DataRepository) -> Dictionary
+
+Remarks (RefCounted)
+	static func settle_month(repo: DataRepository, state: GameState, report: TickReport) -> void
+	static func of(repo: DataRepository, state: GameState, tick: int, who: String) -> Variant
+
+RevoltCommand (RefCounted)
+	var faction_id := ""
+	var person := ""
+	var requires := ""
+	var command := ""
+	static func of(line: CsvLine) -> RevoltCommand
+
+RevoltEnd (RefCounted)
+	var end_code := ""
+	var verdict := ""
+	var requires := ""
+	func days() -> int
+	func count() -> int
+	static func of(line: CsvLine) -> RevoltEnd
+
+RevoltKin (RefCounted)
+	var faction_id := ""
+	var person := ""
+	var goes_with := ""
+	var requires := ""
+	static func of(line: CsvLine) -> RevoltKin
+
+RevoltReport (RefCounted)
+	static func is_open(state: GameState, faction: String) -> bool
+	static func is_over(state: GameState, faction: String) -> bool
+	static func standing(repo: DataRepository, state: GameState) -> Dictionary[String, Dictionary]
+	static func last_day(repo: DataRepository, state: GameState) -> Variant
+	static func ways(repo: DataRepository, state: GameState, verdict: String) -> Array[Dictionary]
+	static func worth_of(repo: DataRepository, state: GameState, town: String) -> Dictionary
+
+Revolts (RefCounted)
+	static func step_day(repo: DataRepository, state: GameState) -> void
+
+RoyalPromise (Obligation)
+	var order := ""
+	static func give(state: GameState, p_to: String, p_order: String, due: int) -> void
+	static func keep_by_order(state: GameState, code: String, target: String) -> Array[RoyalPromise]
+	static func break_overdue(state: GameState) -> Array[RoyalPromise]
+
+SeatCandidate (RefCounted)
+	var candidate := ""
+	var seat := ""
+	var from_tick := 0
+	var requires := ""
+	var gold := 0
+	var put_forward_by := ""
+	static func of(line: CsvLine) -> SeatCandidate
+
+StoryEvent (RefCounted)
+	var event_id := ""
+	var category := ""
+	var trigger := ""
+	var weight := 0.0
+	var cooldown_ticks := 0
+	var once := false
+	var voice := ""
+	var title_key := ""
+	var start_tick := -1
+	var awaits := ""
+	static func of(line: CsvLine) -> StoryEvent
+	static func is_beat(repo: DataRepository, event_id: String) -> bool
+
+StorySource (RefCounted)
+	static func load_all_scenes(root: String = "res://") -> Dictionary
+	static func load_all_titles(root: String = "res://") -> Dictionary
+	static func locale_root(lang: String) -> String
+	static func path_for(path: String, lang: String) -> String
+	static func title_of(repo: DataRepository, event_id: String, fallback: Variant) -> Variant
+	static func scene_of(repo: DataRepository, event_id: String) -> Variant
+
+StoryWatch (RefCounted)
+	static func settle(repo: DataRepository, state: GameState) -> void
+
+StoryWorks (RefCounted)
+	class Site
+		var cell := -1
+		var building := ""
+		var stands := false
+	static func site(repo: DataRepository, state: GameState) -> Site
+	static func nearest(repo: DataRepository, state: GameState, arm: String) -> String
+	static func words(repo: DataRepository, state: GameState) -> Dictionary
+
+TemplateLine (WordedRow)
+	var key := ""
+	var trait_code := ""
+	var authored_text := ""
+	var text := ""
+	static func of(line: CsvLine) -> TemplateLine
+	func spoken() -> Variant
+	func settle_in(repo: DataRepository) -> void
+
+TitleCard (WordedRow)
+	var card_id := ""
+	var variant := ""
+	var requires := ""
+	var to_tick := 0
+	var title := ""
+	var line := ""
+	var picture := ""
+	var ends := false
+	static func of(row: CsvLine) -> TitleCard
+	func titled() -> Variant
+	func told() -> Variant
+
+TriggerDsl (RefCounted)
+	class MetricLine
+		var metric := ""
+		var above := true
+		var bound := 0.0
+		func now(state: GameState, data: DataRepository, figures: Dictionary[String, float] = {}) -> float
+		func holds(state: GameState, data: DataRepository, figures: Dictionary[String, float] = {}) -> bool
+	static func metric_line(clause: String) -> MetricLine
+	static func evaluate(expr: String, state: GameState, data: DataRepository, figures: Dictionary[String, float] = {}) -> bool
+
+WarBeats (RefCounted)
+	const AFTER_BRANCH := "war_br_after"
+	static func settle_day(repo: DataRepository, state: GameState) -> void
+
+WarPreparation (RefCounted)
+	class Named
+		var kind := ""
+		var params := {}
+	static func of(repo: DataRepository, state: GameState) -> Named
+
+WinBack (RefCounted)
+	const SEAT := "marshal"
+	class Plan
+		var step := ""
+		var town := ""
+		var units: Array[String] = []
+		var men := 0
+		var foes := 0
+		var wanted := 0
+		var house := ""
+		func words() -> Dictionary
+		func request(repo: DataRepository, state: GameState) -> ActionRequest
+	static func of(repo: DataRepository, state: GameState) -> Plan

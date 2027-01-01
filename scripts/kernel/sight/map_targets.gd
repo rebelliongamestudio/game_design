@@ -41,7 +41,7 @@ static func label(repo: DataRepository, target: MapTarget, state: GameState = nu
 		MapTarget.Kind.CAMP:
 			return Msg.make("card.camp.title")
 		MapTarget.Kind.LANDMARK:
-			# its name; the hover adds its lines (MapObjects.landmark_lines)
+			# its name; the hover adds its lines (MapObjects._landmark_lines)
 			var mark := Elevation.landmark_at(repo, target.cell)
 			return mark.name if mark != null else ""
 	return ""

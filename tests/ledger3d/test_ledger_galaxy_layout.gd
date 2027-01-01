@@ -80,7 +80,7 @@ func test_a_pinned_star_stays_where_it_is_held() -> void:
 
 func test_the_clusters_settle_apart() -> void:
 	var s := SuiteData.campaign(repo, 42)
-	var g := Ledger.galaxy(repo, s, {})
+	var g := Ledger._galaxy(repo, s, {})
 	var lay := LedgerGalaxyLayout.new()
 	lay.setup(repo, g)
 	lay.step(lay.passes_left)
@@ -111,7 +111,7 @@ func test_the_clusters_settle_apart() -> void:
 func test_other_clusters_push_less_and_no_court_discs_touch() -> void:
 	assert_lt(LookTables.number("ledger_galaxy_cross_repel"), 1.0, "another cluster's stars push less")
 	var s := SuiteData.campaign(repo, 42)
-	var g := Ledger.galaxy(repo, s, {})
+	var g := Ledger._galaxy(repo, s, {})
 	var lay := LedgerGalaxyLayout.new()
 	lay.setup(repo, g)
 	lay.step(lay.passes_left)
@@ -200,7 +200,7 @@ func test_a_pin_on_a_settled_chart_runs_a_share_of_the_settle() -> void:
 ## the realm's clusters still settle apart.
 func test_the_grid_pass_is_the_all_pairs_pass_within_its_reach() -> void:
 	var s := SuiteData.campaign(repo, 42)
-	var g := Ledger.galaxy(repo, s, {})
+	var g := Ledger._galaxy(repo, s, {})
 	LookTables.numbers["ledger_galaxy_grid_min_stars"] = float(g.stars.size() + 1)
 	var a := LedgerGalaxyLayout.new()
 	a.setup(repo, g)
@@ -217,7 +217,7 @@ func test_the_grid_pass_is_the_all_pairs_pass_within_its_reach() -> void:
 func test_the_grid_layout_is_deterministic() -> void:
 	LookTables.numbers["ledger_galaxy_grid_min_stars"] = 0.0
 	var s := SuiteData.campaign(repo, 42)
-	var g := Ledger.galaxy(repo, s, {})
+	var g := Ledger._galaxy(repo, s, {})
 	var a := LedgerGalaxyLayout.new()
 	var b := LedgerGalaxyLayout.new()
 	a.setup(repo, g)
@@ -234,7 +234,7 @@ func test_the_grid_layout_still_separates_the_clusters() -> void:
 	var all := {}
 	for code: String in s.land.provinces_of(repo.resolve_realm("player_realm")):
 		all[code] = true
-	var g := Ledger.galaxy(repo, s, all)
+	var g := Ledger._galaxy(repo, s, all)
 	var lay := LedgerGalaxyLayout.new()
 	lay.setup(repo, g)
 	lay.step(lay.passes_left)

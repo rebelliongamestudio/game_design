@@ -179,7 +179,7 @@ func test_justice_effect_is_the_old_total_times_the_provinces_people_share() -> 
 	var label := LawDecrees.place_label(repo, s, LawsHeld.PROVINCE_PREFIX + code)
 	var unrest_lines := _lines().filter(func(l: Change.OfMetric) -> bool: return l.metric == "unrest")
 	assert_eq(unrest_lines.size(), 1)
-	var reason := Words.text(NameAnswers.of(repo, s), unrest_lines[0].reason)
+	var reason := Words.text(NameAnswers._of(repo, s), unrest_lines[0].reason)
 	assert_string_contains(reason, "severity of justice 3 → 4 reaches " + label)
 	assert_string_contains(reason, "unrest −")
 	assert_almost_eq(unrest_lines[0].delta, want_unrest, EPS)
@@ -361,7 +361,7 @@ func test_a_higher_tax_costs_contentment_and_a_cut_gives_back_less() -> void:
 	assert_lt(lost, 0.0)
 	assert_between(given, 0.0, -lost, "a cut gives back less than a rise takes")
 	assert_eq(LawSystem.decreed(repo, s, "tax_rate"), "5", "the default")
-	var shown := LawAhead.of(repo, s, "tax_rate", "7").once.filter(
+	var shown := LawAhead._of(repo, s, "tax_rate", "7").once.filter(
 		func(f: LawAhead.Figure) -> bool: return f.what == "peasant_contentment")
 	assert_eq(shown.size(), 1)
 	assert_almost_eq((shown[0] as LawAhead.Figure).then, 2.0 * lost, EPS, "LAWS names it")

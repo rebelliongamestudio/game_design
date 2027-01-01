@@ -1,7 +1,7 @@
 class_name WarHoverSlip
 extends PanelContainer
 ## The WAR ROOM's hover slip: the
-## ground under the pointer as WarGround.lines sets it, beside the pointer and
+## ground under the pointer as WarGround._lines sets it, beside the pointer and
 ## flipped to stay in the view. Its look is the scene's; it only fills lines
 ## and places itself. Never takes the mouse.
 

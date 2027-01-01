@@ -50,7 +50,7 @@ func test_the_words_name_the_place_and_the_dead() -> void:
 	var said := __month(10)
 	assert_eq(said.source, String(s.people.council["marshal"]))
 	assert_eq(said.reason, Remarks.of(data, s, 10, said.source))
-	var words := Words.text(NameAnswers.of(data, s), said.reason)
+	var words := Words.text(NameAnswers._of(data, s), said.reason)
 	assert_string_contains(words, TestDeeds.FIELD)
 	assert_string_contains(words, "410")
 
@@ -165,7 +165,7 @@ func test_every_line_fills_in_both_languages() -> void:
 		var said := {}
 		for locale: String in ["en", "zh"]:
 			TranslationServer.set_locale(locale)
-			said[locale] = Words.text(NameAnswers.of(data, s), Msg.make(key, params[kind]))
+			said[locale] = Words.text(NameAnswers._of(data, s), Msg.make(key, params[kind]))
 			assert_false(String(said[locale]).contains("{"), said[locale])
 		assert_ne(said["en"], said["zh"], "worded in Chinese")
 	assert_eq(spoken.size(), params.size(), "every kind of deed has a line")

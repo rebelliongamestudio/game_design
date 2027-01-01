@@ -100,7 +100,7 @@ func test_the_headlines_of_a_day() -> void:
 	outside.buildings_done = [BuildingStands.of(repo.manors.keys()[0], "granary")]
 	var day := DayEvents.of(state.absolute_day(), outside)
 	var said := letters.headlines_of(day)
-	assert_eq(said, DayNews.lines(repo, state, day))
+	assert_eq(said, DayNews._lines(repo, state, day))
 	assert_eq(said[0]["key"], "news.manor.built")
 	assert_eq(said[1], ArmyMarch.arrival_headline(repo, state, code))
 	assert_eq(said.size(), 3, "and the spy who leaves")

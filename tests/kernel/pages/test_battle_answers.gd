@@ -36,7 +36,7 @@ func test_the_stands_are_the_rules_own() -> void:
 		assert_eq(stand.battle, battle.id)
 		assert_eq(stand.facing_deg, BattleDeployment.facing(repo, state, battle, code))
 		assert_eq(stand.fires, BattleRanged._fires(repo, state, battle, code))
-		assert_eq(stand.engaged, BattlePresentation.unit_phase(repo, state, battle, code) == "fight")
+		assert_eq(stand.engaged, BattlePresentation._unit_phase(repo, state, battle, code) == "fight")
 		assert_eq(stand.shooter, BattleLines.is_shooter(repo, state, code))
 		assert_eq(stand.men, KnownStrength.of(repo, state, battle, code).men)
 		assert_true((foe if code == own else own) in stand.foes)
@@ -74,7 +74,7 @@ func test_through_a_battles_course_the_stands_are_the_rules_own() -> void:
 				BattleTacticUse.of(battle, code) if joined or DevMode.on or code == own else "",
 				BattleLines.cell_of(battle, code) == null and BattleEngagement.leaving(state, battle, code) and not struck,
 				BattleRanged._fires(repo, state, battle, code),
-				BattlePresentation.unit_phase(repo, state, battle, code) == "fight",
+				BattlePresentation._unit_phase(repo, state, battle, code) == "fight",
 				KnownStrength.of(repo, state, battle, code).men]
 			assert_eq([stand.facing_deg, stand.lay_deg, stand.closed, stand.tactic, stand.gone, stand.fires,
 				stand.engaged, stand.men], wants, "%s: %s" % [course[0], code])
@@ -168,7 +168,7 @@ func test_the_contact_names_both_forces_and_who_attacks() -> void:
 ## To leave is asked for those of the units that stand in the first one's battle.
 func test_the_price_of_leaving_counts_the_units_of_one_battle() -> void:
 	assert_eq(battles.retreat_text([own, "elsewhere"], "free", "struck"),
-		BattlePresentation.retreat_text(repo, state, battle, [own], "free", "struck"))
+		BattlePresentation._retreat_text(repo, state, battle, [own], "free", "struck"))
 
 
 func test_without_a_reign_there_is_no_battle() -> void:

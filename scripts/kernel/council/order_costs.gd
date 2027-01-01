@@ -28,8 +28,8 @@ static func has_cost(data: DataRepository, state: GameState, effects: Array[Effe
 			return true
 	return false
 
-## Rows marked always=1 are charged every time, beside the action's own costs.
-static func always(data: DataRepository, action_code: String) -> bool:
+## Whether the action's row is charged every time, beside the action's own costs.
+static func __always(data: DataRepository, action_code: String) -> bool:
 	var row: OrderCost = data.order_costs.get(action_code)
 	return row != null and row.always
 
@@ -42,12 +42,11 @@ static func charge(data: DataRepository, state: GameState, action_code: String,
 		return []
 	return EventEffects.apply(row._ops_for(target), state, data, "", row.line_of("cost"), adviser)
 
-## The guarantee: charge the row when the order carried no cost of its own
-## (always rows are charged by ActionSystem regardless). Charged results are
-## appended to `effects` so narration prints them like any other effect.
+## Every order carries a cost: a row marked always=1 is charged every time, another only when nothing in the order cost
+## anything. What is charged is appended to `effects`, so narration prints it like any other effect.
 static func ensure(data: DataRepository, state: GameState, effects: Array[Effect], drift: Array[Change.OfOpinion],
 		opinions_before: Dictionary, action_code: String, target: String, adviser := "") -> Array[Effect]:
-	if has_cost(data, state, effects, drift, opinions_before):
+	if not __always(data, action_code) and has_cost(data, state, effects, drift, opinions_before):
 		return []
 	var charged := charge(data, state, action_code, target, adviser)
 	effects.append_array(charged)

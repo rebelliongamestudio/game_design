@@ -227,11 +227,11 @@ func test_who_does_not_take_it_up() -> void:
 
 
 func test_the_ledger_says_it_in_both_languages() -> void:
-	var said := sys.execute(__exile(ANSEL), __settled(s)).effects.map(func(e: Effect) -> String: return Words.text(NameAnswers.of(data, s), e.line(data)))
+	var said := sys.execute(__exile(ANSEL), __settled(s)).effects.map(func(e: Effect) -> String: return Words.text(NameAnswers._of(data, s), e.line(data)))
 	assert_has(said, "Ser Ansel Harrow is taken to the border, and may not come back")
 	TranslationServer.set_locale("zh")
 	for key: String in ["punish_king", "punish_bad_mode"]:
-		assert_ne(Words.text(NameAnswers.of(data, s), Msg.make("order.refused." + key)), "order.refused." + key)
+		assert_ne(Words.text(NameAnswers._of(data, s), Msg.make("order.refused." + key)), "order.refused." + key)
 
 
 ## A cell takes the same things from him as exile, and his kin the same; but the king holds him, and

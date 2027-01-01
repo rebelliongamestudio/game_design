@@ -127,7 +127,7 @@ func test_only_the_side_that_holds_the_town_gets_its_works() -> void:
 	assert_eq(ArmyTerrain.terrain_label(repo, foe, s), ArmyTerrain.word(ArmyTerrain.terrain_of(repo, foe, s)))
 	var own := _seat_at(s, town, mine)
 	assert_eq(ArmyTerrain.works_of(repo, own, s), "walls")
-	assert_eq(Words.text(NameAnswers.of(repo, s), ArmyTerrain.terrain_label(repo, own, s)), "%s — behind the walls of %s" % [
+	assert_eq(Words.text(NameAnswers._of(repo, s), ArmyTerrain.terrain_label(repo, own, s)), "%s — behind the walls of %s" % [
 		ArmyTerrain.terrain_of(repo, own, s).capitalize(), repo.burgs[town].label])
 
 func test_a_town_follows_its_province_when_it_changes_hands() -> void:
@@ -187,7 +187,7 @@ func test_the_works_follow_the_regiment() -> void:
 	assert_eq(ArmyTerrain.works_of(repo, reg, s), "walls")
 	put.call(_xy(open))
 	assert_eq(ArmyTerrain.works_of(repo, reg, s), "town")
-	assert_string_contains(Words.text(NameAnswers.of(repo, s), ArmyTerrain.terrain_label(repo, reg, s)), " — in " + repo.burgs[open].label)
+	assert_string_contains(Words.text(NameAnswers._of(repo, s), ArmyTerrain.terrain_label(repo, reg, s)), " — in " + repo.burgs[open].label)
 
 # --- the garrison -------------------------------------------------------------
 
@@ -246,13 +246,13 @@ func test_a_halt_in_the_open_is_a_field_camp() -> void:
 	assert_eq(ArmySeats.seated_in(repo, s, code), "", "no garrison in the open")
 	assert_eq(ArmySeats.camped_by(repo, s, code), "", "nor a camp by a town")
 	var rows: Array[WarFolio.Row] = []
-	for sec in WarFolio.sections(repo, s, code):
+	for sec in WarFolio._sections(repo, s, code):
 		rows.append_array(sec.rows)
 	var order: Variant = ""
 	for row in rows:
-		if Words.text(NameAnswers.of(repo, s), row.label) == "Order":
+		if Words.text(NameAnswers._of(repo, s), row.label) == "Order":
 			order = row.text
-	assert_eq(order, WarFolio.order_word("afield"), "the folio says it stands in the field")
+	assert_eq(order, WarFolio._order_word("afield"), "the folio says it stands in the field")
 	# the morale mark: no garrison bonus in a field camp
 	var reg := Units.row(repo, code)
 	var use := ArmyStores.supply_use(repo, reg, s)

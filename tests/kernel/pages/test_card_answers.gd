@@ -61,18 +61,18 @@ func test_every_card_is_its_rules_own() -> void:
 		DevMode.on = dev
 		var said := "DEV MODE" if dev else "as the king"
 		for town: String in __one_of_each(data.burgs.keys(), k.land.realm_of_town):
-			__same(MapTarget.burg(town), MapCards.burg_card(data, k.state, town), "%s, %s" % [town, said])
+			__same(MapTarget.burg(town), MapCards._burg_card(data, k.state, town), "%s, %s" % [town, said])
 		for province: String in __one_of_each(data.provinces.keys(), k.land.realm_of):
-			__same(MapTarget.province(province), MapCards.province_card(data, k.state, province), "%s, %s" % [province, said])
+			__same(MapTarget.province(province), MapCards._province_card(data, k.state, province), "%s, %s" % [province, said])
 		for cell: int in __one_of_each(data.manors.keys(), func(c: int) -> String: return k.land.realm_of(k.land.province_of_manor(c))):
-			__same(MapTarget.manor(cell), MapCards.manor_card(data, k.state, cell), "manor %d, %s" % [cell, said])
+			__same(MapTarget.manor(cell), MapCards._manor_card(data, k.state, cell), "manor %d, %s" % [cell, said])
 		for unit: String in __one_of_each(ArmySystem.roster(data, k.state).keys(), func(c: String) -> String: return Units.realm_of(data, c, k.state)):
-			__same(MapTarget.regiment(unit), MapRegiments.army_card(data, unit, k.state), "%s, %s" % [unit, said])
+			__same(MapTarget.regiment(unit), MapRegiments._army_card(data, unit, k.state), "%s, %s" % [unit, said])
 		for realm: String in data.kingdoms:
-			__same(MapTarget.realm(realm), RealmCards.card(data, k.state, realm), "%s, %s" % [realm, said])
-			assert_eq(__held(k.cards.country(realm)), __held(MapObjects.kingdom_card(data, realm, k.state)), "%s, %s" % [realm, said])
+			__same(MapTarget.realm(realm), RealmCards._card(data, k.state, realm), "%s, %s" % [realm, said])
+			assert_eq(__held(k.cards.country(realm)), __held(MapObjects._kingdom_card(data, realm, k.state)), "%s, %s" % [realm, said])
 		for house: String in k.state.realm.houses.keys().slice(0, 4):
-			__same(MapTarget.house(house), MapCards.house_card(data, k.state, house), "%s, %s" % [house, said])
+			__same(MapTarget.house(house), MapCards._house_card(data, k.state, house), "%s, %s" % [house, said])
 	assert_null(k.cards.card_of(null))
 	assert_null(k.cards.card_of(MapTarget.burg("nowhere")))
 
@@ -84,32 +84,32 @@ func test_what_the_king_does_not_know_has_no_card() -> void:
 	assert_eq(k.people.factions_of("char_player_ansel_harrow"), [] as Array[String])
 	assert_eq(k.people.truth_of("char_steward").size(), 0)
 	__run(&"fixture", [func(s: GameState) -> void: Faction.edit_of(s, "half_brother").told = "conspiracy"])
-	__same(MapTarget.faction("half_brother"), FactionCards.card(k.data, k.state, "half_brother"), "told of")
+	__same(MapTarget.faction("half_brother"), FactionCards._card(k.data, k.state, "half_brother"), "told of")
 	assert_not_null(k.cards.card_of(MapTarget.faction("half_brother")))
-	assert_eq(k.people.factions_of("char_player_ansel_harrow"), FactionCards.shown_of(k.data, k.state, "char_player_ansel_harrow"))
+	assert_eq(k.people.factions_of("char_player_ansel_harrow"), FactionCards._shown_of(k.data, k.state, "char_player_ansel_harrow"))
 	for host: String in k.state.force.hosts:
-		__same(MapTarget.camp(host), CampCards.card(k.data, k.state, host), host)
+		__same(MapTarget.camp(host), CampCards._card(k.data, k.state, host), host)
 	DevMode.on = true
-	assert_eq(k.people.truth_of("char_steward"), DevTruth.of_person(k.state, "char_steward"))
+	assert_eq(k.people.truth_of("char_steward"), DevTruth._of_person(k.state, "char_steward"))
 
 
 func test_a_rider_and_a_landmark() -> void:
 	var town: Burg = k.data.burgs.values()[0]
 	__run(&"fixture", [func(s: GameState) -> void: CourierSystem.dispatch_spy(k.data, s, town.at)])
 	var id: int = k.state.post.couriers[0].id
-	__same(MapTarget.courier(id), CourierCard.card(k.data, k.state, id), "the spy")
+	__same(MapTarget.courier(id), CourierCard._card(k.data, k.state, id), "the spy")
 	assert_null(k.cards.card_of(MapTarget.courier(9999)))
 	var cell: int = k.data.manors.keys()[0]
 	var card := k.cards.card_of(MapTarget.landmark(cell)) as LineCard
-	assert_eq(card.lines, MapObjects.landmark_lines(k.data, k.state, cell))
+	assert_eq(card.lines, MapObjects._landmark_lines(k.data, k.state, cell))
 	assert_eq(k.land.landmark_lines(cell), card.lines)
 
 
 ## The small questions that stand with their subjects.
 func test_the_stories_the_companies_and_the_law() -> void:
-	assert_eq(k.court.stories().size(), Chronicle.stories(k.data, k.state).size())
+	assert_eq(k.court.stories().size(), Chronicle._stories(k.data, k.state).size())
 	var value := str(int(k.laws.decreed("tax_rate")) + 1)
-	assert_eq(__held(k.laws.ahead("tax_rate", value)), __held(LawAhead.of(k.data, k.state, "tax_rate", value)))
+	assert_eq(__held(k.laws.ahead("tax_rate", value)), __held(LawAhead._of(k.data, k.state, "tax_rate", value)))
 
 
 ## The page of a letter is whole at once; one about supplies is read in parts (test_supply_relief.gd).
@@ -120,5 +120,5 @@ func test_a_letters_page() -> void:
 	var letter: Missive = k.state.post.missives.back()
 	var page := k.letters.page_of(letter)
 	assert_true(page.whole)
-	assert_eq(__held(page.facts), __held(MissiveBoard.facts_of(k.data, k.state, letter)))
-	assert_eq(__held(page.orders), __held(MissiveBoard.orders_of(k.data, k.state, letter)))
+	assert_eq(__held(page.facts), __held(MissiveBoard._facts_of(k.data, k.state, letter)))
+	assert_eq(__held(page.orders), __held(MissiveBoard._orders_of(k.data, k.state, letter)))

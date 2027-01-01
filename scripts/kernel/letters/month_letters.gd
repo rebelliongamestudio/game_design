@@ -62,7 +62,7 @@ static func __home(repo: DataRepository, state: GameState) -> MapTarget:
 
 ## The houses whose unpaid dues became worth a letter this month (DuesWithheld), one letter:
 ## for each, what it kept back and why, what it owes in all where that is more, whose house it is when it is the king's family's, what the king can do, and its
-## purse, exact (MapCards.purse_known reads it). The orders are the king's two answers.
+## purse, exact (MapCards._purse_known reads it). The orders are the king's two answers.
 static func _dues_withheld(repo: DataRepository, state: GameState, families: Array) -> Missive:
 	var facts: Array[Missive.Fact] = []
 	var orders: Array[OrderOffer] = []

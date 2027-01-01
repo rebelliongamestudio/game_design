@@ -904,7 +904,7 @@ func test_the_story_on_the_sheet_follows_a_change_of_language() -> void:
 	assert_string_contains(page, "Who speaks?", "what was said over the page stays")
 
 
-## A chapter's ending says before its scene what decided it (the bond's lines, Bond.read), and the sheet
+## A chapter's ending says before its scene what decided it (the bond's lines, Bond._read), and the sheet
 ## stands at the first of these words, not at the last.
 func test_an_event_says_its_note_before_its_scene() -> void:
 	session.run(&"start_campaign", [42])

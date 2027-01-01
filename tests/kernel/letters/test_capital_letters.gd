@@ -111,7 +111,7 @@ func test_a_regiment_that_only_stands_near_is_help_and_can_still_be_called_in() 
 	Regiment.edit_of(s, code).tie.disengaging = 0
 	__write(events)
 	assert_has(__lines(__letters()[0]), "letter.capital.help_coming")
-	assert_eq(MissiveBoard.orders_of(repo, s, __letters()[0])[0].request.params["regiment"], code)
+	assert_eq(MissiveBoard._orders_of(repo, s, __letters()[0])[0].request.params["regiment"], code)
 
 
 func test_a_law_on_yielding_changes_nothing_where_the_player_answers() -> void:
@@ -126,7 +126,7 @@ func test_a_law_on_yielding_changes_nothing_where_the_player_answers() -> void:
 func test_it_offers_to_call_back_the_regiments_that_are_nearest() -> void:
 	var m := __rebels_besiege()
 	var most := int(repo.bal("capital_call_back_most"))
-	var offers := MissiveBoard.orders_of(repo, s, m)
+	var offers := MissiveBoard._orders_of(repo, s, m)
 	assert_between(offers.size(), 1, most)
 	var days: Array = []
 	for offer in offers:
@@ -143,13 +143,13 @@ func test_it_offers_to_call_back_the_regiments_that_are_nearest() -> void:
 
 func test_a_regiment_on_its_way_is_offered_no_more_and_a_lifted_siege_offers_nothing() -> void:
 	var m := __rebels_besiege()
-	var code: String = MissiveBoard.orders_of(repo, s, m)[0].request.params["regiment"]
+	var code: String = MissiveBoard._orders_of(repo, s, m)[0].request.params["regiment"]
 	Regiment.edit_of(s, code).order = ArmySystem.ORDER_MARCH
 	Regiment.edit_of(s, code).dest_x_m = Play.town_m(repo, capital).x
 	Regiment.edit_of(s, code).dest_y_m = Play.town_m(repo, capital).y
-	assert_false(MissiveBoard.orders_of(repo, s, m).any(func(o: OrderOffer) -> bool: return o.request.params["regiment"] == code))
+	assert_false(MissiveBoard._orders_of(repo, s, m).any(func(o: OrderOffer) -> bool: return o.request.params["regiment"] == code))
 	s.siege.sieges.clear()
-	assert_eq(MissiveBoard.orders_of(repo, s, m), [])
+	assert_eq(MissiveBoard._orders_of(repo, s, m), [])
 
 
 ## The day as the kernel plays it: the capital's siege is told in this letter alone.

@@ -234,15 +234,15 @@ func test_what_an_idle_building_lacks() -> void:
 	_smithy()
 	assert_eq(IndustrySystem.missing_of(data, s, cell, "smithy"), ["iron"], "no iron of its own")
 	assert_eq(IndustrySystem.missing_of(data, s, cell, "mill"), [], "a mill eats nothing")
-	assert_eq(Words.text(NameAnswers.of(data, s), IndustrySystem.idle_text(data, s, cell, "smithy")), "idle: no iron")
+	assert_eq(Words.text(NameAnswers._of(data, s), IndustrySystem.idle_text(data, s, cell, "smithy")), "idle: no iron")
 
 func test_the_card_says_a_building_is_idle() -> void:
 	_smithy()
-	assert_true(Msg.is_blank(MapCards.manor_card(data, s, cell).slot("smithy").idle), "a working forge is not idle")
+	assert_true(Msg.is_blank(MapCards._manor_card(data, s, cell).slot("smithy").idle), "a working forge is not idle")
 	SuiteData.stand_idle(s, cell, ["smithy"])
-	var card := MapCards.manor_card(data, s, cell)
-	assert_eq(Words.text(NameAnswers.of(data, s), card.slot("smithy").idle), "idle: no iron")
-	assert_string_contains(Words.text(NameAnswers.of(data, s), card.fact("buildings").text), "Smithy (idle: no iron)")
+	var card := MapCards._manor_card(data, s, cell)
+	assert_eq(Words.text(NameAnswers._of(data, s), card.slot("smithy").idle), "idle: no iron")
+	assert_string_contains(Words.text(NameAnswers._of(data, s), card.fact("buildings").text), "Smithy (idle: no iron)")
 
 ## The forge's iron need in this test's own repository: a need past any
 ## purse idles it whatever the lord's pools hold (a negative pool would not

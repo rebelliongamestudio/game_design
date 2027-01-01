@@ -42,7 +42,7 @@ func _fixture(protected_source: int, reverse := false) -> Dictionary:
 	return {"repo": repo, "state": state, "protected": protected}
 
 func _heralds(f: Dictionary) -> Array:
-	var view := BattlePresentation.map_snapshot(f.repo, f.state, f.repo.resolve_realm("player_realm"))
+	var view := BattlePresentation._map_snapshot(f.repo, f.state, f.repo.resolve_realm("player_realm"))
 	return view.battle_signals.filter(func(flag: BattleMapView.Flag) -> bool: return flag.kind == "herald")
 
 func test_merged_herald_uses_original_party_from_either_source_and_orientation() -> void:
@@ -74,7 +74,7 @@ func test_departed_party_does_not_protect_an_unrelated_ally_or_disclose_to_forei
 	for side: String in Battle.SIDES:
 		battle.side(side).units.erase(f.protected)
 	assert_eq(_heralds(f).size(), 0)
-	assert_eq(Rows.of(BattlePresentation.map_snapshot(f.repo, f.state, f.repo.resolve_realm("raider_realm"))),
+	assert_eq(Rows.of(BattlePresentation._map_snapshot(f.repo, f.state, f.repo.resolve_realm("raider_realm"))),
 		Rows.of(BattleMapView.new()))
 
 func test_departed_counterparty_cannot_be_replaced_by_an_unrelated_opponent() -> void:

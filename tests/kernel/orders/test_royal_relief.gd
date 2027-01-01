@@ -47,16 +47,16 @@ func test_a_treasury_that_does_not_hold_it_refuses() -> void:
 ## The realm's page says the price, the effect and how often, and when it can be granted again.
 func test_the_realms_page_says_its_terms() -> void:
 	var offer := func() -> OrderOffer:
-		return RealmCards.card(data, s, data.resolve_realm("player_realm")).actions.filter(
+		return RealmCards._card(data, s, data.resolve_realm("player_realm")).actions.filter(
 			func(o: OrderOffer) -> bool: return o.request.action_code == "ROYAL_RELIEF")[0]
 	var first: OrderOffer = offer.call()
 	assert_true(first.allowed())
-	var text := Words.text(NameAnswers.of(data, s), first.label)
+	var text := Words.text(NameAnswers._of(data, s), first.label)
 	for part: String in [Msg.grouped(gold), "+%d" % int(points), "12 months"]:
 		assert_string_contains(text, part)
 	sys.execute(first.request, s)
 	var again: OrderOffer = offer.call()
-	assert_string_contains(Words.text(NameAnswers.of(data, s), again.error), Words.text(NameAnswers.of(data, s), Calendar.date(s.tick + 12, 1)))
+	assert_string_contains(Words.text(NameAnswers._of(data, s), again.error), Words.text(NameAnswers._of(data, s), Calendar.date(s.tick + 12, 1)))
 
 
 ## The Chaplain proposes it while the treasury stays over the Steward's line, and not beyond.

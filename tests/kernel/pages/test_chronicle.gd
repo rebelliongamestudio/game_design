@@ -31,32 +31,32 @@ func __answer(event_id: String, choice_id: String) -> void:
 
 
 func __story(state: GameState, arc: String) -> Chronicle.Story:
-	for story in Chronicle.stories(data, state):
+	for story in Chronicle._stories(data, state):
 		if story.arc == arc:
 			return story
 	return null
 
 
 func __words(m: Variant) -> String:
-	return Words.text(NameAnswers.of(data, s), m)
+	return Words.text(NameAnswers._of(data, s), m)
 
 
 ## Every word of the page, as the player reads it.
 func __read(state: GameState) -> Array:
 	var out: Array = []
-	for story in Chronicle.stories(data, state):
+	for story in Chronicle._stories(data, state):
 		for m: Variant in [story.title, story.stands_at, story.since, story.stands, story.help]:
-			out.append(Words.text(NameAnswers.of(data, state), m))
+			out.append(Words.text(NameAnswers._of(data, state), m))
 		for move in story.moves:
-			out.append([move.tick, Words.text(NameAnswers.of(data, state), move.came_to), Words.text(NameAnswers.of(data, state), move.said)])
+			out.append([move.tick, Words.text(NameAnswers._of(data, state), move.came_to), Words.text(NameAnswers._of(data, state), move.said)])
 	return out
 
 
 func test_a_story_is_on_the_page_from_the_scene_that_opens_it() -> void:
-	assert_eq(Chronicle.stories(data, s), [] as Array[Chronicle.Story])
+	assert_eq(Chronicle._stories(data, s), [] as Array[Chronicle.Story])
 	s.tick = 7
 	__answer("c0_07", "lend")
-	assert_eq(Chronicle.stories(data, s).map(func(story: Chronicle.Story) -> String: return story.arc), [CROWD])
+	assert_eq(Chronicle._stories(data, s).map(func(story: Chronicle.Story) -> String: return story.arc), [CROWD])
 	var crowd := __story(s, CROWD)
 	assert_eq(__words(crowd.title), "The Hungry Crowd")
 	assert_eq(__words(crowd.stands_at), "The Hungry Gap")
@@ -87,7 +87,7 @@ func test_what_nobody_has_found_out_is_not_on_the_page() -> void:
 		ChapterArcs.settle_month(data, one)
 		pages.append(__read(one))
 	assert_eq(pages[1], pages[0])
-	assert_false(str(pages[1]).contains(Words.person_name(NameAnswers.of(data, s), QUEEN)))
+	assert_false(str(pages[1]).contains(Words.person_name(NameAnswers._of(data, s), QUEEN)))
 
 
 ## Who came to his brother and who left, once the king knows of them.
@@ -102,7 +102,7 @@ func test_the_brothers_people_are_what_moved_his_story() -> void:
 	assert_false(str(story.moves.map(func(m: Chronicle.Move) -> String: return __words(m.said))).contains("Tomas"), "he leads it")
 	var newest := story.moves[0]
 	assert_eq(newest.tick, 15)
-	assert_string_contains(__words(newest.said), Words.person_name(NameAnswers.of(data, s), CORINA))
+	assert_string_contains(__words(newest.said), Words.person_name(NameAnswers._of(data, s), CORINA))
 
 
 ## A town the invasion takes moves the war's story while that story is open.

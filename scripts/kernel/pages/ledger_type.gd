@@ -3,13 +3,13 @@ extends WordedRow
 ## A kind of thing the LEDGER draws a star for: a row of data/ledger/ledger_object_types.csv.
 
 var type_id := ""
-var layer := ""                  ## one of Ledger.LAYERS
+var layer := ""                  ## one of Ledger.__LAYERS
 var lenses: Array[String] = []   ## the lenses that show it
 var label := ""                  ## the kind, "Manors"
 var label_one := ""              ## one of it, "Manor"
 var short_name := ""             ## a rule for a star's short name, or ""
 var instances := ""              ## the list LedgerResolvers reads its stars from; "" for a pool, one star
-var status := ""                 ## one of Ledger.STATUSES
+var status := ""                 ## one of Ledger.__STATUSES
 var milestone := ""              ## the developers' code of the step that builds a planned one; no screen shows it
 var cluster := ""
 var fold_to := ""                ## the type its stars fold into from afar, or ""
@@ -35,8 +35,8 @@ static func of(line: CsvLine) -> LedgerType:
 	return out
 
 
-## Whether the LEDGER has none of it yet: it stays out of the picture (Ledger.galaxy).
-func planned() -> bool:
+## Whether the LEDGER has none of it yet: it stays out of the picture (Ledger._galaxy).
+func _planned() -> bool:
 	return status == "planned"
 
 

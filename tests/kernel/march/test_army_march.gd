@@ -172,7 +172,7 @@ func test_an_arrival_has_its_headline() -> void:
 	var r := _marcher()
 	var code := r.regiment_code
 	var here: Vector2 = Units.position_of(repo, s, r)
-	assert_eq(Words.text(NameAnswers.of(repo, s), ArmyMarch.arrival_headline(repo, s, code)),
+	assert_eq(Words.text(NameAnswers._of(repo, s), ArmyMarch.arrival_headline(repo, s, code)),
 		"%s reaches %s." % [r.label, MapManors.place_label(repo, s, here)])
 	var foreign := ""
 	for other: Unit in ArmySystem.roster(repo, s).values():
@@ -339,17 +339,17 @@ func test_in_rain_the_card_the_days_out_and_the_ruler_agree() -> void:
 	var left := 37.0 * float(MapCoords.metres_per_pack_px(repo))
 	assert_eq(MarchForecast.days_out(repo, s, code), ceili(left / float(ArmyRoute.day_march_m(repo, s, code))),
 		"the card's days out is the ruler's figure")
-	var card := MapRegiments.army_card(repo, code, s)
+	var card := MapRegiments._army_card(repo, code, s)
 	var march := card.stat("army_march")
 	var days := MarchForecast.days_out(repo, s, code)
-	assert_eq(Words.text(NameAnswers.of(repo, s), march.text), "%d day%s out" % [days, "" if days == 1 else "s"])
-	var tip := Words.text(NameAnswers.of(repo, s), march.tooltip)
+	assert_eq(Words.text(NameAnswers._of(repo, s), march.text), "%d day%s out" % [days, "" if days == 1 else "s"])
+	var tip := Words.text(NameAnswers._of(repo, s), march.tooltip)
 	assert_string_contains(tip, "clear weather")
 	assert_string_contains(tip, "over the ground and the weather on the way")
 	assert_true(tip.ends_with("clear weather"), "a whole sentence: " + tip)
 	var weather := card.stat("army_weather")
-	assert_eq(Words.text(NameAnswers.of(repo, s), weather.text), Words.text(NameAnswers.of(repo, s), WeatherKind.label_of(repo, "rain")), "the weather is its own line, in a word")
-	assert_string_contains(Words.text(NameAnswers.of(repo, s), weather.tooltip), Words.text(NameAnswers.of(repo, s), Weather.describe_kind(repo, "rain")), "what it does, in its tooltip")
+	assert_eq(Words.text(NameAnswers._of(repo, s), weather.text), Words.text(NameAnswers._of(repo, s), WeatherKind.label_of(repo, "rain")), "the weather is its own line, in a word")
+	assert_string_contains(Words.text(NameAnswers._of(repo, s), weather.tooltip), Words.text(NameAnswers._of(repo, s), Weather.describe_kind(repo, "rain")), "what it does, in its tooltip")
 	assert_true(LookTables.all().resource_icons.has("army_weather"), "with its icon row")
 	repo.weather_odds = saved
 

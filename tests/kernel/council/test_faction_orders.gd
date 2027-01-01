@@ -55,7 +55,7 @@ func __why(req: ActionRequest) -> String:
 
 ## The order's effects in the ledger's words.
 func __ledger(outcome: OrderOutcome) -> String:
-	return Words.text(NameAnswers.of(data, s), OrderPipeline._describe_effects(outcome.effects, data))
+	return Words.text(NameAnswers._of(data, s), OrderPipeline._describe_effects(outcome.effects, data))
 
 
 func test_nothing_is_open_before_the_demand_is_heard() -> void:
@@ -214,11 +214,11 @@ func test_the_letter_offers_what_can_be_done_now() -> void:
 	FactionSystem.leave(data, s, PARTY, CORINA, "not yet")
 	var letter := RealmLetters.faction_stage(data, s, PARTY)
 	FactionSystem.join(s, PARTY, CORINA, 50, "she signed")
-	var orders := MissiveBoard.orders_of(data, s, letter)
+	var orders := MissiveBoard._orders_of(data, s, letter)
 	assert_eq(orders.size(), 4)
 	assert_true(orders.all(func(o: OrderOffer) -> bool: return o.allowed()))
 	FactionSystem.end(data, s, PARTY, "over")
-	assert_eq(MissiveBoard.orders_of(data, s, letter), [])
+	assert_eq(MissiveBoard._orders_of(data, s, letter), [])
 
 
 ## By orders alone, month by month: the king gives half, then all, and buys both.

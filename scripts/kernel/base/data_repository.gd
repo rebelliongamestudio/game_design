@@ -101,7 +101,7 @@ var siege_terms: Dictionary[String, SiegeTermsRule] = {}
 var siege_entries: Dictionary = {}
 ## The pack's, in the file's order. Cleared by MapPackLoader.load_map.
 var raid_hosts: Array[RaidHost] = []
-## The weakest regiment's first (WarFolio.figures).
+## The weakest regiment's first (WarFolio._figures).
 var army_formations: Array[PieceFormation] = []
 ## How the game treats each arm, in the arms' own order (data/army/army_speed.csv's).
 var arm_rules: Dictionary[String, ArmRule] = {}
@@ -167,7 +167,7 @@ var goods_economy: Dictionary[String, GoodWorth] = {}
 var goods_economy_defaults: Dictionary[String, GoodWorth] = {}
 ## data/economy/manor_focus.csv by focus_code, in file order: a tie between two goods goes by it.
 var manor_focus: Dictionary[String, FocusRule] = {}
-## data/economy/manor_estates.csv in file order; MapObjects.estate_rows picks an industry's.
+## data/economy/manor_estates.csv in file order; MapObjects._estate_rows picks an industry's.
 var manor_estates: Array[ManorEstate] = []
 var estate_rows_cache: Dictionary = {}   ## focus code -> its estates, by people
 ## The pool a month draws from, and the answers to its events, each in its file's order.
@@ -303,7 +303,7 @@ var map_id: String = ""
 var realm_bindings: Dictionary = {}
 ## province_code -> the authored house holding it (maps/<id>/house_bindings.csv,
 ## hand-maintained like realm_bindings). Unbound provinces are held by a house
-## named after their capital town — see MapObjects.house_of.
+## named after their capital town — see MapObjects._house_of.
 var house_bindings: Dictionary = {}
 ## A command the story speaks of -> the province codes whose regiments are in it
 ## (maps/<id>/command_bindings.csv, hand-maintained): `western`, the raiders' border.

@@ -9,7 +9,7 @@ extends Node3D
 ##   banner  a rider under the realm's flag comes up beside him; COMMAND, and the lines cheer.
 ##   strike  he halts facing the enemy, a horn sounds and he gives the order (COMMAND).
 ##
-## It plays the battle snapshot's `rite_shows` (BattleRiteView.show) over the Units layer's live pieces
+## It plays the battle snapshot's `rite_shows` (BattleRiteView._show) over the Units layer's live pieces
 ## and reads no battle state: the kernel did all of it before the show begins, so skipping it changes
 ## nothing. He is drawn by the show, in the place of the figure that stands with his block, which is not
 ## drawn meanwhile (Map3DCommanderRider.away). Real seconds, a stopped clock too; a left

@@ -122,7 +122,7 @@ func test_the_steward_proposes_the_best_road_the_king_can_pay() -> void:
 	var roads := func() -> Array:
 		return generator._standing_menu(state).filter(func(sug: Suggestion) -> bool: return sug.pitch_key == "build_road")
 	assert_eq(roads.call()[0].request.params["province"], home)
-	var said := Words.text(NameAnswers.of(data, state), roads.call()[0].tradeoff)
+	var said := Words.text(NameAnswers._of(data, state), roads.call()[0].tradeoff)
 	assert_string_contains(said, data.provinces[home].label)
 	assert_string_contains(said, Msg.grouped(ProvinceRoads.price_of(data, state, home)))
 	state.realm.lord_gold = 0.0

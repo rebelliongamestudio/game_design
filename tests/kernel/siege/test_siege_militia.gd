@@ -217,7 +217,7 @@ func test_people_conserved_raise_dead_stand_down() -> void:
 	assert_eq(MilitaryCohort.held_from(s, f.prov, TownMilitia._FIELD), int(f.held), "nobody still reserved")
 	assert_eq(s.force.military_events[code + ":stood_down"].reason,
 		Msg.make("army.personnel.militia_stood_down", {"town": f.town}))
-	assert_eq(Words.text(NameAnswers.of(repo, s), s.force.military_events[code + ":stood_down"].reason),
+	assert_eq(Words.text(NameAnswers._of(repo, s), s.force.military_events[code + ":stood_down"].reason),
 		"militia of %s stood down" % repo.burgs[f.town].label)
 	assert_eq(MilitaryBootstrap._integrity_error(repo, s), "", "the personnel model holds")
 	assert_eq(__stand_down(s), [] as Array[SiegeNews], "once")
@@ -303,7 +303,7 @@ func test_a_beaten_militia_breaks_up_instead_of_marching() -> void:
 	assert_ne(String(s.force.regiments[code].order), ArmySystem.ORDER_MARCH, "and never marches")
 	assert_eq(ArmySystem.fit_count(repo, s, code), 0, "its men go home")
 	assert_gt(fit, 0)
-	assert_eq(Words.text(NameAnswers.of(repo, s), s.force.military_events[code + ":broke"].reason),
+	assert_eq(Words.text(NameAnswers._of(repo, s), s.force.military_events[code + ":broke"].reason),
 		"militia of %s broke" % repo.burgs[f.town].label)
 	assert_eq(BattleRetreat._exit_why(repo, s, code, 0), "broken", "the battle reads it broken")
 	assert_eq(TownMilitia.disperse(repo, s, code), 0, "once")
@@ -403,7 +403,7 @@ func _crown_town_with_prisoners() -> Dictionary:
 func _told(s: GameState, events: Array) -> Dictionary:
 	var facts: Array = MissiveWriter._battle_report(repo, s, [], LettersOfTheDay._told_in(repo, events, LettersOfTheDay._Teller.BATTLE)).facts
 	return {"keys": facts.map(func(fact: Missive.Fact) -> String: return Msg.key_of(fact.told()).trim_prefix("letter.battle.")),
-		"text": "\n".join(facts.map(func(fact: Missive.Fact) -> String: return Words.text(NameAnswers.of(repo, s), fact.told())))}
+		"text": "\n".join(facts.map(func(fact: Missive.Fact) -> String: return Words.text(NameAnswers._of(repo, s), fact.told())))}
 
 
 ## A town falls, and the king reads what became of the prisoners its militia held: kept by a regiment
@@ -470,17 +470,17 @@ func test_prisoners_of_a_militia_pass_to_the_regiment_at_the_town() -> void:
 		var sent := KingReport.new()
 		sent.custody = BattleReports.custody_observations(repo, s, crown)
 		s.letters.battle_reports = [sent]
-		assert_eq(BattlePresentation.prisoner_view(repo, s, crown).current_count, 40)
+		assert_eq(BattlePresentation._prisoner_view(repo, s, crown).current_count, 40)
 		s.siege.sieges.clear()
 		var letter := MissiveWriter._battle_report(repo, s, [], __stand_down(s))
 		assert_false(s.force.regiments.has(code), "the militia is gone")
-		var told := Words.text(NameAnswers.of(repo, s), letter.facts[0].told())
+		var told := Words.text(NameAnswers._of(repo, s), letter.facts[0].told())
 		assert_string_contains(told, "40", "the crown is told of its prisoners")
 		assert_string_contains(told, Units.label_of(repo, keeper, s) if beside else "let go")
 		PrisonerSystem.settle_unguarded(repo, s, Battle.fighters(s))
 		assert_eq(PrisonerBatch.held_counts(s, keeper).total(), 40 if beside else 0)
 		assert_eq(int(s.force.military_cohorts[cohort].captured_current), 40 if beside else 0, "nobody is held by a unit that is gone")
-		assert_eq(BattlePresentation.prisoner_view(repo, s, crown).current_count, 40 if beside else 0, "and the crown's list says so")
+		assert_eq(BattlePresentation._prisoner_view(repo, s, crown).current_count, 40 if beside else 0, "and the crown's list says so")
 
 
 func test_the_militia_of_every_town_stands_where_a_column_can_march_to_it() -> void:

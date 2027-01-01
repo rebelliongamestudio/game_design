@@ -7,7 +7,7 @@ extends Control
 ## face beneath; the left page is the ink figure
 ## (WarInkFigure). It opens DOCKED: %Docket, a small book of ONE page in the
 ## room's upper-left where the scene puts it — the figure beside the regiment's
-## name and WarFolio.brief's rows — no dim, the room around it still taking the
+## name and WarFolio._brief's rows — no dim, the room around it still taking the
 ## camera, the pieces and the rake. Its + (or a click on it) holds the whole
 ## two-page book (%Folder) up full size and centred over a dim; the book's − or a
 ## click on the dim lays it back. The ink figure is ONE: it moves between the two
@@ -232,7 +232,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 
 
-## Lay the docked page: the regiment's name and WarFolio.brief's rows, a label
+## Lay the docked page: the regiment's name and WarFolio._brief's rows, a label
 ## and its value to a line; false when it would be the page already shown.
 func _fill_brief() -> bool:
 	var b := session.kernel.war_room.brief_of(_code)

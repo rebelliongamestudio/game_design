@@ -37,32 +37,32 @@ func __party() -> Faction:
 ## The page's rows of one code, in words.
 func __rows(code: String) -> Array:
 	var out: Array = []
-	for f in FactionCards.card(data, s, PARTY).facts:
+	for f in FactionCards._card(data, s, PARTY).facts:
 		if f.code == code:
-			out.append(Words.text(NameAnswers.of(data, s), f.text))
+			out.append(Words.text(NameAnswers._of(data, s), f.text))
 	return out
 
 
 ## Its log, newest first, in words.
 func __log() -> Array:
-	return FactionCards.card(data, s, PARTY).facts.filter(func(f: FactCard.Fact) -> bool: return f.code == "").map(
-		func(f: FactCard.Fact) -> String: return Words.text(NameAnswers.of(data, s), f.label))
+	return FactionCards._card(data, s, PARTY).facts.filter(func(f: FactCard.Fact) -> bool: return f.code == "").map(
+		func(f: FactCard.Fact) -> String: return Words.text(NameAnswers._of(data, s), f.label))
 
 
 func __all_words() -> String:
-	var card := FactionCards.card(data, s, PARTY)
+	var card := FactionCards._card(data, s, PARTY)
 	var said: Array = __log()
 	for f in card.facts:
-		said.append(Words.text(NameAnswers.of(data, s), f.text))
+		said.append(Words.text(NameAnswers._of(data, s), f.text))
 	for offer in card.actions:
-		said.append(Words.text(NameAnswers.of(data, s), offer.label))
+		said.append(Words.text(NameAnswers._of(data, s), offer.label))
 	return "\n".join(said)
 
 
 func test_a_faction_the_king_was_not_told_of_has_no_page() -> void:
 	__party().told = ""
-	assert_null(FactionCards.card(data, s, PARTY))
-	assert_null(FactionCards.card(data, s, "nobody"))
+	assert_null(FactionCards._card(data, s, PARTY))
+	assert_null(FactionCards._card(data, s, "nobody"))
 
 
 func test_it_says_where_it_stands_and_what_it_asks() -> void:
@@ -77,7 +77,7 @@ func test_it_says_where_it_stands_and_what_it_asks() -> void:
 func test_what_it_asks_is_not_said_before_it_is_heard() -> void:
 	__party().heard.clear()
 	assert_eq(__rows("faction_asks"), ["You have yet to hear it"])
-	assert_eq(FactionCards.card(data, s, PARTY).actions.size(), 0)
+	assert_eq(FactionCards._card(data, s, PARTY).actions.size(), 0)
 
 
 ## The leader first, then who brings most; how far each goes, where he is heading and why.
@@ -89,7 +89,7 @@ func test_each_member_the_king_sees_with_what_moves_him() -> void:
 	assert_string_contains(rows[2], "Lord Edgar")
 	assert_string_contains(rows[1], "determined")
 	assert_string_contains(rows[2], "could be won back")
-	assert_string_contains(rows[2], Words.say(NameAnswers.of(data, s), "card.signed", {"figure_signed": int(s.people.characters[EDGAR].opinion)}))
+	assert_string_contains(rows[2], Words.say(NameAnswers._of(data, s), "card.signed", {"figure_signed": int(s.people.characters[EDGAR].opinion)}))
 	Character.edit_of(s, EDGAR).opinion = -60
 	assert_string_contains(__rows("faction_member")[2], "going further each month")
 	Character.edit_of(s, EDGAR).opinion = 60
@@ -159,7 +159,7 @@ func test_its_log_is_the_newest_lines_with_their_reasons() -> void:
 
 
 func test_its_orders_are_the_kings_two_each_validated() -> void:
-	var actions := FactionCards.card(data, s, PARTY).actions
+	var actions := FactionCards._card(data, s, PARTY).actions
 	assert_eq(actions.map(func(offer: OrderOffer) -> String: return offer.request.action_code),
 		["FACTION_NEGOTIATE", "FACTION_NEGOTIATE", "FACTION_SPLIT", "FACTION_SPLIT"])
 	assert_eq(actions.map(func(offer: OrderOffer) -> bool: return offer.allowed()), [true, true, false, true])
@@ -169,7 +169,7 @@ func test_a_faction_that_is_over_keeps_its_log_and_nothing_else() -> void:
 	FactionSystem.end(data, s, PARTY, "it came to nothing")
 	assert_eq(__rows("faction_stage"), ["An end"])
 	assert_eq(__rows("faction_member"), [])
-	assert_eq(FactionCards.card(data, s, PARTY).actions.size(), 0)
+	assert_eq(FactionCards._card(data, s, PARTY).actions.size(), 0)
 	assert_string_contains(__log()[0], "it came to nothing")
 
 
@@ -225,7 +225,7 @@ func test_what_the_minister_says_names_the_faction_and_the_price() -> void:
 	var said := ""
 	for beat in ConversationBeats.build(report, SuiteData.kernel(data, s)):
 		if beat.portrait_id == s.people.council["chancellor"]:
-			said = " ".join(Words.each(NameAnswers.of(data, s), (beat as ConversationBeats.OfMinister).text))
+			said = " ".join(Words.each(NameAnswers._of(data, s), (beat as ConversationBeats.OfMinister).text))
 	assert_string_contains(said, "the Duke's party")
 	assert_string_contains(said, "Lord Edgar")
 	var whole := FactionOrders.price_of(data, s, PARTY, EDGAR) + int(OrderCost.gold_of(data, FactionOrders.SPLIT))

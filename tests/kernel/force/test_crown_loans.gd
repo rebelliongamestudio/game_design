@@ -141,7 +141,7 @@ func test_the_guilds_lend_from_their_stock() -> void:
 	assert_eq(int(why["params"]["gold"]), stock - first)
 	s.realm.loans[0].sum = stock
 	assert_eq(String(__borrow_refused("guilds", 0, {})["key"]), "order.refused.lender_empty", "nothing left to lend")
-	assert_eq(Msg.key_of(RealmCards.borrow_action(data, s, "guilds").label), "card.order.loan_borrow_none")
+	assert_eq(Msg.key_of(RealmCards._borrow_action(data, s, "guilds").label), "card.order.loan_borrow_none")
 
 func test_a_realm_lends_from_its_treasury() -> void:
 	var path := "economy.kingdoms.corwyn.treasury"
@@ -257,11 +257,11 @@ func test_an_occupied_foreign_town_backs_no_loan() -> void:
 	assert_eq(CrownLoans.security_worth(data, s, CrownLoan.Security.of_tariff(foreign)), 0)
 
 func test_a_pages_borrow_order_stays_inside_its_budget() -> void:
-	RealmCards.borrow_action(data, s, CrownLoans.GUILDS)   # warm the realm's month
+	RealmCards._borrow_action(data, s, CrownLoans.GUILDS)   # warm the realm's month
 	var ms := INF
 	for i in 3:
 		var t0 := Time.get_ticks_usec()
-		RealmCards.borrow_action(data, s, CrownLoans.GUILDS)
+		RealmCards._borrow_action(data, s, CrownLoans.GUILDS)
 		ms = minf(ms, float(Time.get_ticks_usec() - t0) / 1000.0)
 	var ref := TimeBudget.reference_ms()
 	gut.p("borrow order: %.2f ms = %.2f references of %.2f ms" % [ms, ms / ref, ref])

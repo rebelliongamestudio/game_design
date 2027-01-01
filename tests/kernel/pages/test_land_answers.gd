@@ -71,7 +71,7 @@ func test_a_province_that_changes_hands_changes_the_answers() -> void:
 	__edit(func(s: GameState) -> void: MapOwnership.set_owner(k.data, s, taken, mine, Msg.make("test")))
 	assert_eq(k.land.realm_of(taken), mine)
 	assert_eq(k.land.realm_of_town(seat), mine)
-	assert_eq(k.land.realm_at(MapTarget.province(taken)), mine)
+	assert_eq(k.land._realm_at(MapTarget.province(taken)), mine)
 	assert_true(taken in k.land.provinces_of(mine))
 	assert_ne(k.land.border_key(), key)
 

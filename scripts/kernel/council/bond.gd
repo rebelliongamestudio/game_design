@@ -86,7 +86,7 @@ static func facts(repo: DataRepository, state: GameState, terms: Missive.Terms) 
 
 ## `branch` is taken: the bond that stands and names it is read. The page keeps the figures it
 ## was decided on, and the reply says which lines decided it (a message). `Msg.ok()` when no bond is read.
-static func read(repo: DataRepository, state: GameState, branch: String) -> Dictionary:
+static func _read(repo: DataRepository, state: GameState, branch: String) -> Dictionary:
 	var page := _standing(state)
 	if page == null or not branch in page.bond.branches:
 		return Msg.ok()

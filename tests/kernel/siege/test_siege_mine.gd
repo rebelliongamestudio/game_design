@@ -60,7 +60,7 @@ func test_the_map_is_told_of_the_mine_while_there_is_one() -> void:
 
 
 func _told() -> BattleMapView.Ring:
-	return BattlePresentation.map_snapshot(repo, state, repo.resolve_realm("player_realm")).sieges[0]
+	return BattlePresentation._map_snapshot(repo, state, repo.resolve_realm("player_realm")).sieges[0]
 
 
 func test_the_whole_mine_costs_its_price_and_breaches_the_walls() -> void:
@@ -94,7 +94,7 @@ func test_the_player_is_asked_and_the_day_waits() -> void:
 	var day := siege.engine.resolve_day(state)
 	assert_eq(day.status, Progress.BLOCKED)
 	assert_eq(day.decision.kind, SiegeMine.KIND)
-	var view := BattlePresentation.decision(repo, state, day.decision) as DecisionView.Event
+	var view := BattlePresentation._decision(repo, state, day.decision) as DecisionView.Event
 	assert_eq(view.event_id, "ev_36")
 	assert_eq(view.options.size(), 4)
 	var saved := SuiteData.reloaded(state)

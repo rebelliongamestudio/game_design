@@ -38,7 +38,7 @@ func __answer(f: Dictionary, decision: KingQuestion, choice: String) -> Decision
 
 
 func _view(f: Dictionary, decision: KingQuestion) -> DecisionView.Tactics:
-	return BattlePresentation.decision(f.repo, f.state, decision) as DecisionView.Tactics
+	return BattlePresentation._decision(f.repo, f.state, decision) as DecisionView.Tactics
 
 
 func _open(options: Array[DecisionView.TacticOption]) -> Array:

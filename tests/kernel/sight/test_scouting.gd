@@ -154,7 +154,7 @@ func test_a_letter_names_a_unit_as_the_campaign_does() -> void:
 	s.force.put_unit("raised_in_play", s.force.army_roster[foe].clone())
 	s.force.unit_to_write("raised_in_play").label = "The New Levy"
 	var fact := SightLetters._scout_report(repo, s, [Sight._Met.new("raised_in_play", horse)]).facts[0]
-	var text := Words.text(NameAnswers.of(repo, s), fact.told())
+	var text := Words.text(NameAnswers._of(repo, s), fact.told())
 	assert_string_contains(text, "The Queen's Riders")
 	assert_string_contains(text, "The New Levy")
 	assert_string_contains(text, repo.kingdoms[s.force.army_roster[foe].kingdom_code].label, "and whose it is")
@@ -168,7 +168,7 @@ func test_a_scout_letter_once_an_episode() -> void:
 	assert_eq(ls.size(), 1)
 	assert_eq(ls[0].column, "credible")
 	assert_eq(ls[0].subject.kind, MapTarget.Kind.POINT)
-	var text := Words.text(NameAnswers.of(repo, s), ls[0].facts[0].told())
+	var text := Words.text(NameAnswers._of(repo, s), ls[0].facts[0].told())
 	var reg := Units.row(repo, foe, s)
 	assert_true(text.contains(reg.label), "the foe's unit: " + text)
 	assert_true(text.contains(Units.label_of(repo, horse, s)), "which of ours saw it")

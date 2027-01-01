@@ -2,7 +2,7 @@ extends "res://tests/war_room/war_room_view_test.gd"
 ## Input on the room's view: picking and boxing pieces, panning, the arrows, the pennants, the easel's board.
 
 func test_a_click_on_a_piece_selects_its_regiments_and_arms_nothing() -> void:
-	view.lay_sheet(WarRoom.pieces(repo, state)[0].sheet)
+	view.lay_sheet(WarRoom._pieces(repo, state)[0].sheet)
 	await wait_process_frames(2)
 	var p := _first_land_piece()
 	var at: Vector2 = p.press
@@ -17,7 +17,7 @@ func test_a_click_on_a_piece_selects_its_regiments_and_arms_nothing() -> void:
 
 
 func test_a_drag_from_a_piece_pans_and_orders_nothing() -> void:
-	view.lay_sheet(WarRoom.pieces(repo, state)[0].sheet)
+	view.lay_sheet(WarRoom._pieces(repo, state)[0].sheet)
 	await wait_process_frames(2)
 	var p := _first_land_piece()
 	var at: Vector2 = p.press
@@ -158,7 +158,7 @@ func test_a_plain_drag_with_the_red_row_lit_boxes_only_supposed_pieces() -> void
 ## No row lit (the hand, as the room opens): a plain drag on open table pans
 ## and selects nothing; the HAND slot puts the row out again.
 func test_with_no_row_lit_a_plain_drag_pans() -> void:
-	view.lay_sheet(WarRoom.pieces(repo, state)[0].sheet)
+	view.lay_sheet(WarRoom._pieces(repo, state)[0].sheet)
 	await wait_process_frames(2)
 	var at := _open_spot([])
 	assert_true(at.x >= 0.0)
@@ -174,7 +174,7 @@ func test_with_no_row_lit_a_plain_drag_pans() -> void:
 ## Space held: a plain drag pans whatever is in hand — a row lit, or a stick
 ## that would draw — and boxes or draws nothing.
 func test_space_and_a_drag_pans_whatever_is_in_hand() -> void:
-	view.lay_sheet(WarRoom.pieces(repo, state)[0].sheet)
+	view.lay_sheet(WarRoom._pieces(repo, state)[0].sheet)
 	await wait_process_frames(2)
 	var at := _open_spot([])
 	assert_true(at.x >= 0.0)
@@ -198,7 +198,7 @@ func test_space_and_a_drag_pans_whatever_is_in_hand() -> void:
 ## A drag that starts on one of our pieces keeps its meaning with a row lit:
 ## it pans, and the selection stays as it was.
 func test_a_drag_from_our_piece_with_a_row_lit_still_pans() -> void:
-	view.lay_sheet(WarRoom.pieces(repo, state)[0].sheet)
+	view.lay_sheet(WarRoom._pieces(repo, state)[0].sheet)
 	await wait_process_frames(2)
 	var p := _first_land_piece()
 	view.plan_input().pick_stick("blue")
@@ -246,7 +246,7 @@ func test_shift_click_toggles_and_a_shift_box_adds() -> void:
 
 
 func test_the_blue_arrow_waits_for_a_selection_then_draws_its_march() -> void:
-	view.lay_sheet(WarRoom.pieces(repo, state)[0].sheet)
+	view.lay_sheet(WarRoom._pieces(repo, state)[0].sheet)
 	await wait_process_frames(2)
 	var input := view.plan_input()
 	watch_signals(input)
@@ -274,7 +274,7 @@ func test_the_blue_arrow_waits_for_a_selection_then_draws_its_march() -> void:
 
 
 func test_a_right_click_on_our_piece_opens_no_menu() -> void:
-	view.lay_sheet(WarRoom.pieces(repo, state)[0].sheet)
+	view.lay_sheet(WarRoom._pieces(repo, state)[0].sheet)
 	await wait_process_frames(2)
 	var at: Vector2 = _first_land_piece().press
 	watch_signals(view)
@@ -290,7 +290,7 @@ func test_a_right_click_on_our_piece_opens_no_menu() -> void:
 
 
 func test_a_pennant_stands_where_the_order_goes_and_its_click_asks_the_route() -> void:
-	view.lay_sheet(WarRoom.pieces(repo, state)[0].sheet)
+	view.lay_sheet(WarRoom._pieces(repo, state)[0].sheet)
 	await wait_process_frames(2)
 	var p := _first_land_piece()
 	var code := p.code
@@ -352,7 +352,7 @@ func test_the_hud_draws_rings_hints_a_marquee_and_the_live_layer_the_supply_road
 
 
 func test_a_sheet_roll_hides_the_pennants() -> void:
-	view.lay_sheet(WarRoom.pieces(repo, state)[0].sheet)
+	view.lay_sheet(WarRoom._pieces(repo, state)[0].sheet)
 	await wait_process_frames(2)
 	view.swap_to((view.sheet_index() + 1) % WarSheets.series(repo).size())
 	view._process(0.01)
@@ -406,7 +406,7 @@ func test_entering_the_board_flies_the_camera_square_in_front_of_it_and_back() -
 ## a march's arrow pinned on the table still hung over the
 ## board after the camera turned to it. The HUD's marks are the table's.
 func test_the_huds_marks_are_put_away_while_the_board_holds_the_camera() -> void:
-	var p := WarRoom.pieces(repo, state)[0]
+	var p := WarRoom._pieces(repo, state)[0]
 	view.lay_sheet(p.sheet)
 	await wait_process_frames(2)
 	var code := p.code

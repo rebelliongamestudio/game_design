@@ -52,7 +52,7 @@ func test_a_town_with_no_listed_good_is_not_a_work() -> void:
 
 
 func test_the_markets_in_numeric_order_at_their_centre_towns() -> void:
-	var ms := WarEconomy.markets(repo)
+	var ms := WarEconomy._markets(repo)
 	assert_eq(ms.size(), repo.market_towns.size())
 	for i in ms.size():
 		var m := ms[i]
@@ -68,9 +68,9 @@ func test_a_markets_food_price_by_hand() -> void:
 	# market 1 on the default pack: stock x price of its food goods 533.64,
 	# stock x catalogue 1131.93 (python over market_goods.csv, goods.csv tags,
 	# goods_economy + defaults) -> 471 per mille
-	var first := WarEconomy.markets(repo)[0].id
-	assert_eq(WarEconomy.food_price_permille(repo, null, first), 471)
-	assert_eq(WarEconomy.food_price_permille(repo, null, "no_such_market"), 1000, "no food held: the catalogue")
+	var first := WarEconomy._markets(repo)[0].id
+	assert_eq(WarEconomy._food_price_permille(repo, null, first), 471)
+	assert_eq(WarEconomy._food_price_permille(repo, null, "no_such_market"), 1000, "no food held: the catalogue")
 
 
 ## A market town of a province of ours reads what civil goods are posted at there; one abroad keeps the pack's.
@@ -78,7 +78,7 @@ func test_a_market_town_of_the_realm_reads_its_provinces_price() -> void:
 	var state := SuiteData.campaign(repo, 44)
 	var ours := ""
 	var abroad := ""
-	for m in WarEconomy.markets(repo):
+	for m in WarEconomy._markets(repo):
 		var province := state.land.province_of_town(m.burg)
 		if state.market.provinces.has(province):
 			ours = m.id
@@ -88,12 +88,12 @@ func test_a_market_town_of_the_realm_reads_its_provinces_price() -> void:
 	assert_ne(abroad, "", "premise: a market town abroad")
 	var there := state.land.province_of_town(repo.market_towns[ours])
 	state.market.market_to_write(there).civil.price = 1370
-	assert_eq(WarEconomy.food_price_permille(repo, state, ours), 1370)
-	assert_eq(WarEconomy.food_price_permille(repo, state, abroad), WarEconomy.food_price_permille(repo, null, abroad))
+	assert_eq(WarEconomy._food_price_permille(repo, state, ours), 1370)
+	assert_eq(WarEconomy._food_price_permille(repo, state, abroad), WarEconomy._food_price_permille(repo, null, abroad))
 
 
 ## A town reachable on the roads from the first market's centre, by another node.
-func _reachable_town(m: WarEconomy.Market) -> String:
+func _reachable_town(m: WarEconomy._Market) -> String:
 	var g := RoadGraph.of_pack(repo)
 	var start := g.nearest(MapCoords.pack_to_metres(repo, m.at))
 	var tree := g.shortest(start)
@@ -110,7 +110,7 @@ func _reachable_town(m: WarEconomy.Market) -> String:
 
 
 func test_a_pairs_gold_lies_on_every_segment_of_its_path_and_nowhere_else() -> void:
-	var m := WarEconomy.markets(repo)[0]
+	var m := WarEconomy._markets(repo)[0]
 	var town := _reachable_town(m)
 	assert_ne(town, "")
 	repo.deals = [SuiteData.filled(TradeDeal.new(), {"seller_type": "market", "seller": m.id, "buyer_type": "burg", "buyer": town,
@@ -127,7 +127,7 @@ func test_a_pairs_gold_lies_on_every_segment_of_its_path_and_nowhere_else() -> v
 
 
 func test_a_towns_sale_to_its_market_runs_the_same_road() -> void:
-	var m := WarEconomy.markets(repo)[0]
+	var m := WarEconomy._markets(repo)[0]
 	var town := _reachable_town(m)
 	repo.deals = [SuiteData.filled(TradeDeal.new(), {"seller_type": "burg", "seller": town, "buyer_type": "market", "buyer": m.id,
 		"good": "grain", "units": 2.0, "price": 2.6})]
@@ -138,7 +138,7 @@ func test_a_towns_sale_to_its_market_runs_the_same_road() -> void:
 
 
 func test_a_market_to_market_deal_runs_between_their_centres() -> void:
-	var ms := WarEconomy.markets(repo)
+	var ms := WarEconomy._markets(repo)
 	repo.deals = [SuiteData.filled(TradeDeal.new(), {"seller_type": "market", "seller": ms[0].id, "buyer_type": "market", "buyer": ms[1].id,
 		"good": "grain", "units": 10.0, "price": 1.0}),
 		SuiteData.filled(TradeDeal.new(), {"seller_type": "market", "seller": ms[0].id, "buyer_type": "burg", "buyer": ms[0].burg,
@@ -168,10 +168,10 @@ func test_tiers_by_the_thresholds() -> void:
 	repo.balance["war_trade_tier1_gold"] = 40.0
 	repo.balance["war_trade_tier2_gold"] = 120.0
 	repo.balance["war_trade_tier3_gold"] = 300.0
-	assert_eq(WarEconomy.trade_tier(repo, 39), 0)
-	assert_eq(WarEconomy.trade_tier(repo, 40), 1)
-	assert_eq(WarEconomy.trade_tier(repo, 299), 2)
-	assert_eq(WarEconomy.trade_tier(repo, 300), 3)
+	assert_eq(WarEconomy._trade_tier(repo, 39), 0)
+	assert_eq(WarEconomy._trade_tier(repo, 40), 1)
+	assert_eq(WarEconomy._trade_tier(repo, 299), 2)
+	assert_eq(WarEconomy._trade_tier(repo, 300), 3)
 
 
 func test_the_trade_at_a_point_on_and_off_the_road() -> void:
@@ -182,12 +182,12 @@ func test_the_trade_at_a_point_on_and_off_the_road() -> void:
 		if busiest.x < 0 or int(flows[seg]) > int(flows[busiest]):
 			busiest = seg
 	var mid_m := Vector2i((Vector2(g.nodes[busiest.x]) + Vector2(g.nodes[busiest.y])) * 0.5)
-	assert_eq(WarEconomy.trade_at(repo, MapCoords.metres_to_pack(repo, mid_m)), int(flows[busiest]))
-	assert_eq(WarEconomy.trade_at(repo, Vector2(-100000, -100000)), 0)
+	assert_eq(WarEconomy._trade_at(repo, MapCoords.metres_to_pack(repo, mid_m)), int(flows[busiest]))
+	assert_eq(WarEconomy._trade_at(repo, Vector2(-100000, -100000)), 0)
 
 
 func test_segments_are_the_drawn_tiers_touching_the_rect() -> void:
-	var m := WarEconomy.markets(repo)[0]
+	var m := WarEconomy._markets(repo)[0]
 	var rect := Rect2(m.at - Vector2(40, 40), Vector2(80, 80))
 	var segs := WarEconomy.trade_segments(repo, rect)
 	assert_gt(segs.size(), 0)

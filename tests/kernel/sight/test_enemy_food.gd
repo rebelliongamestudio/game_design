@@ -192,23 +192,23 @@ func test_a_host_known_to_starve_is_told_to_go_home_for_hunger() -> void:
 func test_the_card_of_a_host_says_what_is_known_of_its_food() -> void:
 	__watch()
 	var column := HostRoad.lead_of(repo, s, main)
-	assert_null(MapRegiments.army_card(repo, column, s).fact("foe_food"), "nothing is known yet")
+	assert_null(MapRegiments._army_card(repo, column, s).fact("foe_food"), "nothing is known yet")
 	EnemyFood.note_day(repo, s)
-	var card := MapRegiments.army_card(repo, column, s)
+	var card := MapRegiments._army_card(repo, column, s)
 	for code: String in ["foe_food", "foe_road", "foe_food_news", "foe_judgement"]:
 		assert_not_null(card.fact(code), code)
 	assert_eq(card.fact("foe_road").text, Msg.make("card.foe_food.road_open"))
 	__cut_the_road()
 	s.force.host_to_write(main).go_hungry("half")
 	EnemyFood.note_day(repo, s)
-	card = MapRegiments.army_card(repo, column, s)
+	card = MapRegiments._army_card(repo, column, s)
 	assert_eq(card.fact("foe_road").text, Msg.make("card.foe_food.road_cut", {"regiment": ours}))
 	assert_eq(card.fact("foe_judgement").text, Msg.make("card.foe_food.judge_starving_cut"))
 	assert_not_null(card.fact("foe_doing"))
 	var garrison := EnemyGarrison._key_of(main, town)
 	EnemyRoll.raise(s, garrison, EnemyHost.make(EnemyHost.MODE_HOLD, EnemyHost.KIND_TOWN, town, s.absolute_day(), main))
 	Regiment.edit_of(s, column).host = garrison
-	assert_null(MapRegiments.army_card(repo, column, s).fact("foe_food"), "of a garrison it left nothing is told")
+	assert_null(MapRegiments._army_card(repo, column, s).fact("foe_food"), "of a garrison it left nothing is told")
 
 
 func test_only_a_spy_at_the_camp_counts_the_depot() -> void:

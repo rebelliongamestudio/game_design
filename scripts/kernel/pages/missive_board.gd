@@ -22,8 +22,8 @@ class Page:
 			facts = m.facts.duplicate()
 			__reading = SupplyReading.new(repo, then, m.supply)
 		else:
-			facts = MissiveBoard.facts_of(repo, then, m)
-			orders = MissiveBoard.orders_of(repo, then, m)
+			facts = MissiveBoard._facts_of(repo, then, m)
+			orders = MissiveBoard._orders_of(repo, then, m)
 
 	## Does a little more; true when the page is whole. Its orders are checked against `state` as it is then.
 	func work(repo: DataRepository, state: GameState) -> bool:
@@ -53,7 +53,7 @@ static func opens_itself(m: Missive) -> bool:
 ## state now. A letter about a faction keeps no orders: who stands in
 ## it and at what price changes, so they are the faction's now; so are the supply letter's, the
 ## siege's, the battle's marches, the missed pay's and the prices of the Spymaster's.
-static func orders_of(repo: DataRepository, state: GameState, m: Missive) -> Array[OrderOffer]:
+static func _orders_of(repo: DataRepository, state: GameState, m: Missive) -> Array[OrderOffer]:
 	if m.supply != null:
 		return Page.of(repo, state, m).orders
 	var out: Array[OrderOffer] = []
@@ -84,7 +84,7 @@ static func orders_of(repo: DataRepository, state: GameState, m: Missive) -> Arr
 ## bond that stands, whose figures are the realm's now (Bond.facts), with a supply letter's how its
 ## regiments stand and the towns that can feed them (SupplyReading), and with a receipt's the regiments that its
 ## order still rides to (OrderLetters.riding).
-static func facts_of(repo: DataRepository, state: GameState, m: Missive) -> Array[Missive.Fact]:
+static func _facts_of(repo: DataRepository, state: GameState, m: Missive) -> Array[Missive.Fact]:
 	if m.bond != null:
 		return Bond.facts(repo, state, m.bond)
 	if m.kind in MissiveLog.RECEIPT_KINDS:

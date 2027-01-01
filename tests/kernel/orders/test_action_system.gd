@@ -70,7 +70,7 @@ func test_execute_applies_ideology_drift() -> void:
 			odo_drift = int(d.delta)
 	assert_eq(odo_drift, -6)
 	assert_string_contains(
-		Words.text(NameAnswers.of(data, s), s.people.characters["char_chaplain"].opinion_log[-1].reason), "opposes, orthodoxy")
+		Words.text(NameAnswers._of(data, s), s.people.characters["char_chaplain"].opinion_log[-1].reason), "opposes, orthodoxy")
 
 ## --- Manors (MANOR_SYSTEM.md §5) ------------------------------------------
 
@@ -147,7 +147,7 @@ func test_buying_moves_the_manor_pays_the_house_and_warms_it() -> void:
 	assert_almost_eq(s.realm.treasury, treasury_before - 2.0, 0.001,
 		"the notary's fee (order_costs.csv) is the crown's")
 	assert_eq(s.country.manor_log.size(), 1)
-	assert_string_contains(Words.text(NameAnswers.of(data, s), s.country.manor_log[0].reason), "bought from House " + seller)
+	assert_string_contains(Words.text(NameAnswers._of(data, s), s.country.manor_log[0].reason), "bought from House " + seller)
 	for id in opinions:
 		assert_eq((s.people.characters[id] as Character).opinion,
 			clampi(int(opinions[id]) + int(data.bal("manor_trade_goodwill")), -100, 100),
@@ -224,7 +224,7 @@ func test_seizing_is_gated_and_costs_legitimacy_unrest_and_the_houses_regard() -
 	for id in opinions:
 		assert_eq((s.people.characters[id] as Character).opinion,
 			clampi(int(opinions[id]) - int(data.bal("manor_seize_outrage")), -100, 100))
-	assert_string_contains(Words.text(NameAnswers.of(data, s), s.country.manor_log[0].reason), "seized by force")
+	assert_string_contains(Words.text(NameAnswers._of(data, s), s.country.manor_log[0].reason), "seized by force")
 	assert_eq(Msg.key_of(sys.validate(req, s)), "order.refused.cooldown")
 	data.balance["manor_seize_enabled"] = 0.0
 
@@ -279,7 +279,7 @@ func test_turning_a_manor_to_a_chief_good() -> void:
 		"the switch cost from the lord's purse")
 	assert_almost_eq(s.realm.treasury, chest - 1.0, 0.001, "the reeve's fee (order_costs.csv)")
 	assert_eq(s.land.manor(cell).focus_since, s.tick)
-	assert_string_contains(Words.text(NameAnswers.of(data, s), s.country.manor_log[0].reason), "turned from")
+	assert_string_contains(Words.text(NameAnswers._of(data, s), s.country.manor_log[0].reason), "turned from")
 	assert_eq(Msg.key_of(sys.validate(req, s)), "order.refused.focus_already")
 	# Elsewhere in the realm the crown holds nothing it controls.
 	var foreign := _foreign_manor()
@@ -331,7 +331,7 @@ func test_building_needs_a_free_slot_and_can_be_pulled_down() -> void:
 	assert_almost_eq(s.realm.treasury, before - 1.0, 0.001, "the chest pays the wreckers' ale")
 	var said := ""
 	for reason: Variant in out.reasons_under("lord_civil"):
-		said = Words.text(NameAnswers.of(data, s), reason)
+		said = Words.text(NameAnswers._of(data, s), reason)
 	assert_string_contains(said, "the timber and stone of the")
 	assert_false(ManorBuildings.is_building(s, cell, codes[0]))
 	assert_eq(ManorBuildings.free_slots(data, s, cell), 1)
@@ -341,7 +341,7 @@ func test_building_needs_a_free_slot_and_can_be_pulled_down() -> void:
 	assert_eq(ManorBuildings.free_slots(data, s, cell), 0)
 	assert_true(sys.execute(ActionRequest.make("MANOR_DEMOLISH", {"manor": cell, "building": codes[0]}), s).ok)
 	assert_false(ManorBuildings.has_building(s, cell, codes[0]))
-	assert_string_contains(Words.text(NameAnswers.of(data, s), s.country.manor_log[-1].reason), "pulled down")
+	assert_string_contains(Words.text(NameAnswers._of(data, s), s.country.manor_log[-1].reason), "pulled down")
 
 ## GOODS_BUY / GOODS_SELL: the treasury buys a pool's goods at the market's price and the
 ## spread over it, and sells them the spread under it, whole gold both ways.
@@ -411,7 +411,7 @@ func test_raising_levies_spends_strategic_goods() -> void:
 	var out := sys.execute(ActionRequest.make("LEVY_RAISE"), s)
 	assert_true(out.ok)
 	assert_eq(int(s.realm.strategic), 80, "the baggage train took its twenty")
-	var reasons := Words.each(NameAnswers.of(data, s), out.reasons_under("strategic"))
+	var reasons := Words.each(NameAnswers._of(data, s), out.reasons_under("strategic"))
 	assert_true("supplies for training the standing ranks" in reasons,
 		"the charge names itself: %s" % str(reasons))
 

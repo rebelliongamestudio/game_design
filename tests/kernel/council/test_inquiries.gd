@@ -69,7 +69,7 @@ func __says(letter: Missive) -> Array:
 
 
 func __text(letter: Missive) -> String:
-	return "\n".join(PackedStringArray(letter.facts.map(func(f: Missive.Fact) -> String: return Words.text(NameAnswers.of(data, s), f.told()))))
+	return "\n".join(PackedStringArray(letter.facts.map(func(f: Missive.Fact) -> String: return Words.text(NameAnswers._of(data, s), f.told()))))
 
 
 func test_it_needs_a_spymaster_and_takes_one_person_at_a_time() -> void:
@@ -132,11 +132,11 @@ func test_a_hidden_member_is_found_and_seen_from_then_on() -> void:
 	assert_eq(__split_why(QUEEN), "")
 	var line: Faction.Line = FactionCourse.known_log(data, s, PARTY).back()
 	assert_eq([line.kind, line.who, line.reason["params"]["character"]], ["found", QUEEN, QUILL], "the log says who found her")
-	var offers := MissiveBoard.orders_of(data, s, letter)
+	var offers := MissiveBoard._orders_of(data, s, letter)
 	assert_eq(offers.map(func(o: OrderOffer) -> String: return o.request.action_code), ["FACTION_SPLIT"])
 	assert_true(offers[0].allowed())
 	assert_true(sys.execute(offers[0].request, s).ok)
-	assert_eq(MissiveBoard.orders_of(data, s, letter), [], "she stands in it no longer")
+	assert_eq(MissiveBoard._orders_of(data, s, letter), [], "she stands in it no longer")
 
 
 func __split_why(who: String) -> String:

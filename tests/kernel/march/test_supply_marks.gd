@@ -223,7 +223,7 @@ func test_an_unknown_hazard_is_never_named() -> void:
 	var got := RoadLoss.new()
 	got._add_hazards(repo, state, route)
 	assert_eq(got.permille, HazardKind.find(repo, "Rebels").supply_loss_permille)
-	assert_eq(Words.text(NameAnswers.of(repo, state), got.takers[0].label), "trouble on the road")
+	assert_eq(Words.text(NameAnswers._of(repo, state), got.takers[0].label), "trouble on the road")
 
 
 ## The road's hazards are looked for only within their reach: the same ones

@@ -83,7 +83,7 @@ func _shift(e: InputEventWithModifiers) -> InputEventWithModifiers:
 
 
 func _land_pieces() -> Array[WarRoom.Piece]:
-	return WarRoom.on_sheet(repo, state, view.sheet_index()).filter(func(q: WarRoom.Piece) -> bool: return not q.naval)
+	return WarRoom._on_sheet(repo, state, view.sheet_index()).filter(func(q: WarRoom.Piece) -> bool: return not q.naval)
 
 
 ## `n` land regiments stood out in the field side by side (no town's
@@ -207,7 +207,7 @@ func _open_ground() -> Vector2:
 
 
 func _first_land_piece_anywhere() -> WarRoom.Piece:
-	for p in WarRoom.pieces(repo, state):
+	for p in WarRoom._pieces(repo, state):
 		if not p.naval:
 			return p
 	return null

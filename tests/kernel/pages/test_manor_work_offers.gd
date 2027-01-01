@@ -21,7 +21,7 @@ func __goods() -> int:
 
 
 func __offer(focus: String) -> OrderOffer:
-	for offer in ManorWorkOffers.of(repo, state, field):
+	for offer in ManorWorkOffers._of(repo, state, field):
 		if offer.request.params["focus"] == focus:
 			return offer
 	return null
@@ -34,7 +34,7 @@ func __figure(message: Dictionary, param: String) -> int:
 func test_each_order_says_what_the_goods_are_worth_now_and_settled_in() -> void:
 	var now := __goods()
 	assert_gt(now, 0)
-	var offers := ManorWorkOffers.of(repo, state, field)
+	var offers := ManorWorkOffers._of(repo, state, field)
 	assert_eq(offers.size(), ManorFocus.focuses_for(repo, field).size() - 1)
 	for offer in offers:
 		var focus := String(offer.request.params["focus"])
@@ -61,8 +61,8 @@ func test_the_words_stand_in_both_languages() -> void:
 	var was := TranslationServer.get_locale()
 	for lang: String in ["en", "zh"]:
 		TranslationServer.set_locale(lang)
-		for offer in ManorWorkOffers.of(repo, state, field):
+		for offer in ManorWorkOffers._of(repo, state, field):
 			for said: Dictionary in [offer.changes, offer.hint, offer.loses]:
-				var text := Words.text(NameAnswers.of(repo, state), said)
+				var text := Words.text(NameAnswers._of(repo, state), said)
 				assert_false(text.contains("{") or text == Msg.key_of(said), "%s: %s" % [lang, text])
 	TranslationServer.set_locale(was)

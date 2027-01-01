@@ -28,11 +28,11 @@ func test_the_pieces_are_the_rules_own_in_their_order() -> void:
 	var moved := {ours[0]: k.units.position_of(ours[0]) + Vector2(6.0, 2.0)}
 	for drawn: Dictionary in [{}, moved]:
 		var all := k.war_room.pieces(drawn)
-		assert_eq(Rows.of(all), Rows.of(WarRoom.pieces(k.data, k.state, drawn)))
+		assert_eq(Rows.of(all), Rows.of(WarRoom._pieces(k.data, k.state, drawn)))
 		assert_eq(all.size(), ours.size(), "every unit of the crown's, and no other")
 		for sheet in WarSheets.series(k.data):
 			var index := sheet.index
-			var parts := WarRoom.partition(k.data, k.state, index, drawn)
+			var parts := WarRoom._partition(k.data, k.state, index, drawn)
 			var split := k.war_room.split_by(index, drawn)
 			assert_eq(Rows.of(split), Rows.of(parts), "sheet %d" % index)
 			assert_eq(Rows.of(k.war_room.pieces_on(index, drawn)), Rows.of(parts.on), "sheet %d" % index)
@@ -42,8 +42,8 @@ func test_the_pieces_are_the_rules_own_in_their_order() -> void:
 
 func test_what_stands_by_a_piece() -> void:
 	for code in ours:
-		assert_eq(k.war_room.tag_of(code), WarRoom.tag_text(k.data, k.state, code), code)
-		assert_eq(k.war_room.figures_of(code), WarFolio.figures(k.data, k.state, code), code)
+		assert_eq(k.war_room.tag_of(code), WarRoom._tag_text(k.data, k.state, code), code)
+		assert_eq(k.war_room.figures_of(code), WarFolio._figures(k.data, k.state, code), code)
 		assert_null(k.war_room.pennant_of(code), code)
 
 
@@ -70,7 +70,7 @@ func test_the_pennant_of_a_march() -> void:
 func __same_pennant(code: String, status: String) -> void:
 	var pennant := k.war_room.pennant_of(code)
 	assert_not_null(pennant, status)
-	assert_eq(Rows.of(pennant), Rows.of(WarRoom.pennant_of(k.data, k.state, code)))
+	assert_eq(Rows.of(pennant), Rows.of(WarRoom._pennant_of(k.data, k.state, code)))
 	assert_eq(pennant.status, status)
 
 
@@ -84,7 +84,7 @@ func test_a_foreign_unit_is_no_piece() -> void:
 	__run(&"fixture", [func(s: GameState) -> void:
 		ArmyRoute.set_march(k.data, s, foe, Units.place_of(k.data, s, foe) + Vector2(20.0, 0.0))])
 	for code: String in [foe, "nobody"]:
-		assert_eq(k.war_room.place_of(code), WarRoomAnswers.NOWHERE, code)
+		assert_eq(k.war_room.place_of(code), WarRoomAnswers._NOWHERE, code)
 		assert_null(k.war_room.pennant_of(code), code)
 		assert_eq(k.war_room.tag_of(code), "", code)
 		assert_eq(k.war_room.figures_of(code), 0, code)
@@ -97,7 +97,7 @@ func test_the_hints_are_what_the_reports_told() -> void:
 	assert_null(k.war_room.hint_of("h400_300"))
 	__run(&"fixture", [func(s: GameState) -> void: __report(s, Vector2(400, 300))])
 	var hints := k.war_room.hints()
-	assert_eq(Rows.of(hints), Rows.of(WarRoom.intel_hints(k.data, k.state)))
+	assert_eq(Rows.of(hints), Rows.of(WarRoom._intel_hints(k.data, k.state)))
 	assert_eq(hints.size(), 1)
 	assert_eq(k.war_room.hint_of(hints[0].id).at, Vector2(400, 300))
 
@@ -137,22 +137,22 @@ func test_the_slips_and_the_folio() -> void:
 			foe = unit.regiment_code
 			break
 	for town: Burg in k.data.burgs.values().slice(0, 5):
-		var plain: Variant = Rows.of(WarGround.lines(k.data, WarGround.reading(k.data, k.state, town.at, "")))
+		var plain: Variant = Rows.of(WarGround._lines(k.data, WarGround._reading(k.data, k.state, town.at, "")))
 		assert_eq(Rows.of(k.war_room.ground_lines(town.at)), plain)
 		assert_eq(Rows.of(k.war_room.ground_lines(town.at, foe)), plain, "nothing of the foreign unit")
 		assert_eq(Rows.of(k.war_room.ground_lines(town.at, ours[0])),
-			Rows.of(WarGround.lines(k.data, WarGround.reading(k.data, k.state, town.at, ours[0]))))
+			Rows.of(WarGround._lines(k.data, WarGround._reading(k.data, k.state, town.at, ours[0]))))
 		assert_eq(Rows.of(k.war_room.supposed_lines("infantry", 800, WarPlans.UNKNOWN, town.at, ours[0])),
-			Rows.of(WarGround.plan_lines(k.data, WarGround.plan_reading(k.data, k.state, "infantry", 800, WarPlans.UNKNOWN, town.at, ours[0]))))
-		assert_eq(k.war_room.side_at(town.at, WarPlans.UNKNOWN), WarGround.side_at(k.data, k.state, town.at, WarPlans.UNKNOWN))
-	assert_eq(k.war_room.sides(), WarGround.sides(k.data, k.state))
+			Rows.of(WarGround._plan_lines(k.data, WarGround._plan_reading(k.data, k.state, "infantry", 800, WarPlans.UNKNOWN, town.at, ours[0]))))
+		assert_eq(k.war_room.side_at(town.at, WarPlans.UNKNOWN), WarGround._side_at(k.data, k.state, town.at, WarPlans.UNKNOWN))
+	assert_eq(k.war_room.sides(), WarGround._sides(k.data, k.state))
 	for code in ours.slice(0, 6):
-		assert_eq(Rows.of(k.war_room.slip_of(code)), Rows.of(WarPieceSlip.lines(k.data, WarPieceSlip.reading(k.data, k.state, [code]))), code)
+		assert_eq(Rows.of(k.war_room.slip_of(code)), Rows.of(WarPieceSlip._lines(k.data, WarPieceSlip._reading(k.data, k.state, [code]))), code)
 		assert_gt(k.war_room.slip_of(code).size(), 0, code)
-		assert_eq(Rows.of(k.war_room.brief_of(code)), Rows.of(WarFolio.brief(k.data, k.state, code)), code)
-		assert_eq(Rows.of(WarFolioPage.of(k.war_room.sections_of(code))), Rows.of(WarFolioPage.of(WarFolio.sections(k.data, k.state, code))), code)
-		assert_eq(k.war_room.arms_of(code), WarFolio.arms_of(k.data, k.state, code), code)
-	assert_eq(Rows.of(k.war_room.slip_of(foe)), Rows.of(WarPieceSlip.lines(k.data, [])))
+		assert_eq(Rows.of(k.war_room.brief_of(code)), Rows.of(WarFolio._brief(k.data, k.state, code)), code)
+		assert_eq(Rows.of(WarFolioPage.of(k.war_room.sections_of(code))), Rows.of(WarFolioPage.of(WarFolio._sections(k.data, k.state, code))), code)
+		assert_eq(k.war_room.arms_of(code), WarFolio._arms_of(k.data, k.state, code), code)
+	assert_eq(Rows.of(k.war_room.slip_of(foe)), Rows.of(WarPieceSlip._lines(k.data, [])))
 	assert_eq(k.war_room.arms_of(foe).size(), 0)
 	assert_eq(k.war_room.brief_of(foe).rows.size(), 1, "his strength in a word")
 

@@ -304,7 +304,7 @@ func __feed() -> void:
 	for letter: Missive in state.post.missives:
 		if letter.supply == null or letter.day < state.absolute_day() - 1:
 			continue
-		for offer in MissiveBoard.orders_of(__repo, state, letter):
+		for offer in MissiveBoard._orders_of(__repo, state, letter):
 			var of: Array = offer.request.params.get("regiments", [offer.request.params.get("regiment", "")])
 			if Msg.is_ok(offer.error) and offer.request.action_code.begins_with("SUPPLY_") \
 					and of.any(func(code: String) -> bool: return code in __codes):

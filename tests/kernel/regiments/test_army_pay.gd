@@ -439,7 +439,7 @@ func _a_month_owed() -> Missive:
 
 
 func _offer(letter: Missive, action: String) -> OrderOffer:
-	for offer in MissiveBoard.orders_of(data, s, letter):
+	for offer in MissiveBoard._orders_of(data, s, letter):
 		if offer.request.action_code == action:
 			return offer
 	return null

@@ -109,7 +109,7 @@ func test_the_outcome_says_what_was_paid_begun_and_lost() -> void:
 	__reach("renaissance")
 	sys.execute(__ask("masons_school"), s)
 	var effects: Array[Effect] = s.orders.recent_outcomes[-1].effects
-	var said := effects.map(func(e: Effect) -> String: return Words.text(NameAnswers.of(repo, s), e.reason))
+	var said := effects.map(func(e: Effect) -> String: return Words.text(NameAnswers._of(repo, s), e.reason))
 	assert_eq(said, ["The Masons' School: its price", "The Masons' School: mastered in 120 days", "the realm chose to learn: The Masons' School"])
 
 
@@ -142,7 +142,7 @@ func test_the_day_brings_the_letter() -> void:
 	var letters := s.post.missives.filter(func(m: Missive) -> bool: return m.kind == "learned")
 	assert_eq(letters.size(), 1)
 	assert_true("learned_knights_oath" in s.court.event_state.flags, "and the story knows of it")
-	assert_eq(Words.text(NameAnswers.of(repo, s), letters[0].title), "Mastered: The Knights' Oath")
+	assert_eq(Words.text(NameAnswers._of(repo, s), letters[0].title), "Mastered: The Knights' Oath")
 
 
 ## The day a choice opens has its letter, once, even if the score falls and comes back.
@@ -156,8 +156,8 @@ func test_the_day_a_choice_opens_brings_the_letter() -> void:
 	assert_eq(told.call().size(), 1)
 	var letter: Missive = told.call()[0]
 	assert_eq(letter.day, s.absolute_day(), "on the day the king has before him")
-	assert_eq(Words.text(NameAnswers.of(repo, s), letter.title), "A choice for the realm to learn: the Renaissance")
-	assert_string_contains(Words.fact_line(NameAnswers.of(repo, s), letter.facts[0]), "The Bombard, The Masons' School and The Printing House")
+	assert_eq(Words.text(NameAnswers._of(repo, s), letter.title), "A choice for the realm to learn: the Renaissance")
+	assert_string_contains(Words.fact_line(NameAnswers._of(repo, s), letter.facts[0]), "The Bombard, The Masons' School and The Printing House")
 	DevelopmentSystem.move(repo, s, player, "renaissance", -100, Msg.make("test"))
 	assert_true(engine._advance_day(s))
 	__reach("renaissance")
@@ -228,7 +228,7 @@ func test_the_college_of_arms_raises_every_houses_regard() -> void:
 
 
 func __says_learned(family: String) -> bool:
-	return MapCards.house_card(repo, s, family).facts.any(func(f: Variant) -> bool: return f.code == "learned")
+	return MapCards._house_card(repo, s, family).facts.any(func(f: Variant) -> bool: return f.code == "learned")
 
 
 ## The crown's men break later, and are called shaken later; a foe's do not.

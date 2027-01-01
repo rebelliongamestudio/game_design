@@ -34,7 +34,7 @@ static func find(view: WarRoomView, repo: DataRepository, state: GameState) -> F
 	if p != null:
 		return p
 	var first := ""
-	for q in WarRoom.on_sheet(repo, state, view.sheet_index()):
+	for q in WarRoom._on_sheet(repo, state, view.sheet_index()):
 		if not q.naval:
 			first = q.code
 			break
@@ -45,7 +45,7 @@ static func find(view: WarRoomView, repo: DataRepository, state: GameState) -> F
 	if p != null:
 		return p
 	# nothing pickable yet (a sheet laid this very frame): the piece, at its point
-	for q in WarRoom.on_sheet(repo, state, view.sheet_index()):
+	for q in WarRoom._on_sheet(repo, state, view.sheet_index()):
 		if q.code == first:
 			return Found.new(q, view.screen_pos_of_px(q.at), q.at)
 	return null
@@ -53,7 +53,7 @@ static func find(view: WarRoomView, repo: DataRepository, state: GameState) -> F
 
 static func _first_clear(view: WarRoomView, repo: DataRepository, state: GameState) -> Found:
 	var drawn := view.piece_pack_positions()
-	for q in WarRoom.on_sheet(repo, state, view.sheet_index()):
+	for q in WarRoom._on_sheet(repo, state, view.sheet_index()):
 		var code := q.code
 		if q.naval or not drawn.has(code):
 			continue
@@ -75,7 +75,7 @@ static func _first_clear(view: WarRoomView, repo: DataRepository, state: GameSta
 static func stand_alone(view: WarRoomView, repo: DataRepository, state: GameState, code: String) -> void:
 	var rect: Rect2 = WarSheets.series(repo)[view.sheet_index()].rect
 	var others: Array = []
-	for p in WarRoom.on_sheet(repo, state, view.sheet_index()):
+	for p in WarRoom._on_sheet(repo, state, view.sheet_index()):
 		if p.code != code:
 			others.append(p.at)
 	var best := rect.get_center()
