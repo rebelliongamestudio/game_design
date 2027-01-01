@@ -539,6 +539,7 @@ An order that rides with a courier has two more. What a save keeps of it is a cl
 (`scripts/kernel/post/courier_order.gd`). What his card and the receipt say of it and what happens when he arrives is an
 `Errand` (`scripts/kernel/post/errands/`), which `Errands` names in one line. An order that says where a regiment goes
 or stands extends `ColumnErrand`, where the newest wins; one that no regiment takes, a decree or a summons, answers `close`.
+The receipt tells of those alone that have a line for it (`said`).
 
 What an order may be given stands in its row of the action tables, in the column `params`: each param and its kind (`ActionRule.KINDS`).
 `ActionSystem` asks that before it reads anything of the order, for a model writes orders too, and a param of the wrong kind is

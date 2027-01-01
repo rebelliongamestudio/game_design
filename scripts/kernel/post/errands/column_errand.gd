@@ -1,7 +1,12 @@
 class_name ColumnErrand
 extends Errand
 ## An order that says where a regiment goes or stands. Of these a regiment does the newest, told by the courier's number
-## (Regiment.order_id); an area task counts among them (AreaTaskErrand).
+## (Regiment.order_id); an area task counts among them (AreaTaskErrand). This class is the order that says no more than to
+## stand.
+
+
+func said() -> Dictionary:
+	return Msg.make("letter.order.stand")
 
 
 func arrive(local: bool) -> Delivery:
