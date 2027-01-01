@@ -24,7 +24,7 @@ GREY = np.array([0.299, 0.587, 0.114])
 LAMES = np.array([0.250, 0.256, 0.262])
 CORD = np.array([0.60, 0.53, 0.41])
 THREAD = np.array([0.47, 0.38, 0.26])
-CLOTH = {"lamellar": np.array([0.395, 0.172, 0.184]), "leather": np.array([0.440, 0.248, 0.246])}         # the three views' cloth
+CLOTH = {"lamellar": np.array([0.395, 0.172, 0.184]), "leather": np.array([0.420, 0.212, 0.208])}         # the three views' cloth
 TONE = {"lamellar": {"hose": (0.200, 0.128, 0.082), "leather": (0.315, 0.185, 0.115)},
         "leather": {"hose": (0.345, 0.300, 0.225), "leather": (0.300, 0.175, 0.110)}}
 #        metal, roughness
@@ -116,11 +116,13 @@ def main(man, folder):
             if name == "head":                                  # specks of strap and collar on the bare throat
                 y = at[..., 1]
                 throat = at[..., 2] < np.interp(y, *JAW) + (0.025 if man == "leather" else 0)
-                bad |= throat & (y > -0.07) & (l < 0.34)
+                good = l > 0.34
+                hue = r_ / np.maximum(g_, 0.02)
+                if (throat & ok & good).any():                  # cloth painted on the skin's edge
+                    good &= hue < 1.12 * np.median(hue[throat & ok & good])
+                bad |= throat & (y > -0.07) & ~good
         bad = cv2.dilate((bad & ok).astype(np.uint8), np.ones((9, 9) if kind == "cloth" else (3, 3), np.uint8)) > 0
         ok = ok & ~bad
-        cuff = name.startswith("hand") & (man == "lamellar") & (np.abs(at[..., 0]) < 0.711) & ((l < 0.42) | red) & ok
-        ok = ok & ~cuff
         baked = ok.sum() > 50
         detail, slow, mean = np.ones((*m.shape, 1), np.float32), b, tone["leather"]
         if baked:
@@ -151,7 +153,7 @@ def main(man, folder):
             put((rim & ~cord) | (skin_ & (h > 1.37) & (kind == "lames")), tone["leather"] * 1.15 * wear * detail ** 0.6, "leather")
             put(cord, CORD * np.clip(l / 0.66, 0.55, 1.2)[..., None], "cord")
         elif kind in ("plate", "buckle", "steel"):
-            c = (mm.STEEL * (0.85 if kind == "buckle" else 1)) * (1 + 0.08 * bn + 0.04 * fn)[..., None]
+            c = (mm.STEEL * (0.6 if kind == "buckle" else 1)) * (1 + 0.08 * bn + 0.04 * fn)[..., None]
             metal[:], rough[:] = STUFF["iron" if kind == "buckle" else "steel"]
             rough += 0.05 * bn
             if name == "helmet" and baked:
@@ -181,10 +183,8 @@ def main(man, folder):
                 hair = (l < 0.36) & (b[..., 0] > 1.3 * b[..., 2])
                 metal[:], rough[:] = STUFF["skin"]
                 rough[hair] = STUFF["hair"][1]
-            if name.startswith("hand") and man == "lamellar":   # the narrow cuff that closes the sleeve is made with the hand
-                put(cv2.morphologyEx(cuff.astype(np.uint8), cv2.MORPH_CLOSE, np.ones((9, 9), np.uint8)) > 0, CLOTH[man] * 0.8 * wear, "cloth")
             if name == "neck":
-                c = np.array([0.52, 0.36, 0.29]) * (1 + 0.05 * bn)[..., None]
+                c = np.array([0.60, 0.42, 0.34]) * (1 + 0.03 * bn)[..., None]
         elif kind == "jerkin":
             thread = (l > 1.28 * soft(l, m, n / 130)) & (at[..., 1] > 0.02) & (h > 1.30)
             thread = cv2.dilate(thread.astype(np.uint8), np.ones((11, 11), np.uint8)) > 0
@@ -225,8 +225,10 @@ def main(man, folder):
             rel[box][m] = (r / np.maximum(np.linalg.norm(r, axis=-1, keepdims=True), 1e-6))[m]
     full = part >= 0
     shade = np.clip(0.42 + 0.58 * np.clip(ao / 0.9, 0, 1) ** 0.8, 0, 1)
+    shade = np.where(np.isin(part, [i for i, q in enumerate(names) if q.startswith(("sleeve", "cuirass", "collar", "vambrace", "guard"))]),
+                     np.maximum(shade, 0.70), shade)            # he lifts his arms: the armpit is not always dark
     skin = np.isin(part, [i for i, k in enumerate(kinds) if k in ("skin", "head")])
-    out *= np.where(skin, np.maximum(shade, 0.72), shade)[..., None]
+    out *= np.where(part == names.index("neck"), 1, np.where(skin, np.maximum(shade, 0.72), shade))[..., None]
     out, mr, rel = (spread(x, full) for x in (out, mr, rel))
     dye = spread(dye[..., None], full)[..., 0]
     save = lambda suffix, img: cv2.imwrite(str(folder / (man + "_soldier" + suffix)), np.clip(np.rint(img[..., ::-1] * 255), 0, 255).astype(np.uint8))

@@ -85,13 +85,15 @@ def shrink(ring, x, k):
     return q
 
 
-def sleeve(man, xs, end, parts, cover, first, cuff):
+def sleeve(man, xs, end, parts, cover, first, cuff, floor=1.283):
     """From inside the armhole to the cuff. `first`: the nearest place to the body where the ring is clean."""
     ang = np.arange(18) / 18 * 2 * np.pi
     rows = []
     for x in xs:
         ring = arm_ring(man, min(max(x, first), end - 0.004), ang, parts, cover)
-        rows.append(shrink(ring, x, 1.0 if x >= first else 0.90))
+        row = shrink(ring, x, 1.0 if x >= first else 0.90)
+        row[:, 2] = np.maximum(row[:, 2], floor if x < 0.24 else 0)         # in the armhole: not down over his side
+        rows.append(row)
     for x, k in cuff:
         rows.append(shrink(arm_ring(man, end - 0.004, ang, parts, cover), x, k))
     return lay("sleeve_l", rows, "cloth")
@@ -441,6 +443,9 @@ def cuirass(man):
         for j, a in enumerate(deg * DEG):
             c, d = ray(a, h[j])
             verts[i, j] = np.array(c + d * r[j])
+        if upper and not lifted[i - 1]:                                     # beside the armhole the two rows are one
+            both = (verts[i] + verts[i - 1]) / 2
+            verts[i, ~inside] = verts[i - 1, ~inside] = both[~inside]
     m = len(deg)
     faces = []
     for i in range(len(rows) - 1):
@@ -467,7 +472,7 @@ def cuirass(man):
     for q in bm.faces:
         q.smooth = True
     for e in bm.edges:
-        crease = 32 if max(v.co.z for v in e.verts) < 1.302 else 60             # cords and bands, then the shoulders
+        crease = 32 if max(v.co.z for v in e.verts) < 1.302 else 78             # cords and bands, then the shoulders
         e.smooth = not (len(e.link_faces) == 2 and e.calc_face_angle(0.0) > crease * DEG)
     bm.to_mesh(me)
     bm.free()
@@ -529,7 +534,7 @@ def collar(man):
         r = np.minimum(r, straight + (0.001 if t < 0.5 else 0.004))
         rows.append(np.stack([np.sin(deg * DEG) * r, ms.AXIS.y - np.cos(deg * DEG) * r, row[:, 0]], 1))
     inner = rows[-1] - np.array([0, ms.AXIS.y, 0])
-    for k, down in ((0.95, 0.0), (0.90, 0.014)):
+    for k, down in ((0.95, 0.0), (0.90, 0.014), (0.80, 0.040)):
         q = inner * (k, k, 1) + (0, ms.AXIS.y, -down)
         rows.append(q)
     return lay("collar", rows, "collar")
@@ -562,6 +567,23 @@ def under(name):
             v.co = o + d * ((hit - o).length - 0.009)
 
 
+def settle():
+    """The shoulders' edges stand off the sleeve in the import, and a dark gap shows there as soon as he moves: they are
+    laid down to a few millimetres from it."""
+    me = bpy.data.objects[ms.PREFIX + "sleeve_l"].data
+    tree = BVHTree.FromPolygons([tuple(p.co) for p in me.vertices], [tuple(p.vertices) for p in me.polygons])
+    for v in bpy.data.objects[ms.PREFIX + "cuirass"].data.vertices:
+        s = 1 if v.co.x > 0 else -1
+        k = np.clip((abs(v.co.x) - 0.125) / 0.045, 0, 1) * np.clip((v.co.z - 1.385) / 0.05, 0, 1)
+        if not k:
+            continue
+        p = Vector((abs(v.co.x), v.co.y, v.co.z))
+        q, _, _, d = tree.find_nearest(p)
+        if d > 0.004 and p.z > q.z - 0.02:
+            p = p.lerp(q, k * (1 - (0.004 + (d - 0.004) * 0.35) / d))
+            v.co = (s * p.x, p.y, p.z)
+
+
 def frame(name, at, along, up, out, half, thick=0.005, bar=0.005):
     """A buckle's square frame, standing on its strap."""
     at, along, up, out = (np.asarray(q, float) for q in (at, along, up, out))
@@ -586,7 +608,7 @@ def belt_buckle(man, deg, z):
 
 
 def arm_strap(man):
-    """The strap over the elbow: once round the sleeve, and a second turn that parts from it on the upper side."""
+    """The strap above the elbow's bend, once round the sleeve."""
     me = bpy.data.objects[ms.PREFIX + "sleeve_l"].data
     tree = BVHTree.FromPolygons([p.co for p in me.vertices], [tuple(p.vertices) for p in me.polygons])
 
@@ -602,20 +624,17 @@ def arm_strap(man):
             rows.append(row)
         return rows
 
-    full = strand("a", np.arange(0, 360, 22.5), lambda a: 0.457 - 0.016 * max(0.0, np.cos(a)) ** 0.7, 0.0045)
-    half = strand("b", np.arange(-90, 91, 18.0), lambda a: 0.457 + 0.019 * max(0.0, np.cos(a)) ** 0.7, 0.0040)
-    full = full + full[:1]
-    for name, rows in (("armstrap_l_1", full), ("armstrap_l_2", half)):
-        v, f, uv = ms._grid(rows, False)
-        a, b, c = (np.array(v[i]) for i in f[1][:3])
-        if np.cross(b - a, c - a) @ ((a + c) / 2 - np.array([(a + c)[0] / 2, 0.022, 1.373])) < 0:
-            f, uv = [t[::-1] for t in f], [t[::-1] for t in uv]
-        ms._object(name, v, f, "leather", uv, turn=False)
+    rows = strand("a", np.arange(0, 360, 22.5), lambda a: 0.457, 0.0045, 0.0105)
+    v, f, uv = ms._grid(rows + rows[:1], False)
+    a, b, c = (np.array(v[i]) for i in f[1][:3])
+    if np.cross(b - a, c - a) @ ((a + c) / 2 - np.array([(a + c)[0] / 2, 0.022, 1.373])) < 0:
+        f, uv = [t[::-1] for t in f], [t[::-1] for t in uv]
+    ms._object("armstrap_l", v, f, "leather", uv, turn=False)
     a = 215 * DEG
     d = np.array([0, np.sin(a), np.cos(a)])
     c = Vector((0.457, 0.022, 1.373))
     hit = tree.ray_cast(c + Vector(d) * 0.2, -Vector(d), 0.2)[0]
-    frame("buckle_l_arm", np.array(c) + d * ((hit - c).length + 0.003), (0, np.cos(a), -np.sin(a)), (1, 0, 0), d, (0.0125, 0.0135), 0.004, 0.0038)
+    frame("buckle_l_arm", np.array(c) + d * ((hit - c).length + 0.0015), (0, np.cos(a), -np.sin(a)), (1, 0, 0), d, (0.0125, 0.0135), 0.004, 0.0038)
 
 
 # --- the leg ---------------------------------------------------------------------------------------------------------
@@ -744,13 +763,13 @@ def lamellar(dk, man):
     report = {"nose": fit_nose_bar(man, 4, 12, 1.690)}
     over = (0, 11, 14)
     sleeve(man, (0.118, 0.145, 0.17, 0.20, 0.235, 0.272, 0.31, 0.35, 0.385, 0.415, 0.44, 0.465, 0.495, 0.53, 0.58, 0.64, 0.688),
-           0.694, (1,), over, 0.145, ((0.694, 0.96), (0.690, 0.90), (0.66, 0.86)))
+           0.694, (1,), over, 0.145, ((0.694, 0.96), (0.690, 0.90), (0.66, 0.86)), 1.245)
     patch(man, "guard_l", 0, (0.114, 0.135, 0.16, 0.19, 0.22, 0.25, 0.28, 0.31, 0.332), (0.145, 0.326), (0.02, 1.36), 1.398, "steel", 17)
     patch(man, "splint_l", 14, (0.511, 0.53, 0.58, 0.64, 0.69, 0.703), (0.518, 0.696), (0.0, 1.40), 1.36, "steel", 13, thick=0.004, nearest=0.518)
     hose(man, (3,), (), (0.95, 0.88, 0.8, 0.72, 0.65, 0.6, 0.56, 0.525, 0.485, 0.455, 0.42, 0.385, 0.35, 0.28), (8,), 0.36)
     skirt(man), belt(man)
     strap_end(man, "belt_end", 0, (-12, 77), (1.027, 1.019, 1.006, 0.988, 0.967), 0.0145, 0.006)
-    belt_buckle(man, -8, 1.026), arm_strap(man), cuirass(man), collar(man), under("sleeve_l")
+    belt_buckle(man, -8, 1.026), arm_strap(man), cuirass(man), collar(man), under("sleeve_l"), settle()
     neck(man, (5, 6, 12))
     ms._tree = lambda ids, trimmed=False: man.tree(tuple(ids))
     ms.greave("l", 8)
@@ -759,7 +778,7 @@ def lamellar(dk, man):
     tables = {
         "head": ((5, 6, 12), None, 2000, "head", 53, 0, None, 100, ()),
         "helmet": ((4,), None, 1100, "plate", 32, 0, None, 100, ()),
-        "hand_l": ((1,), lambda m: (m[:, 0] > 0.69) & ((m[:, 0] > 0.725) | (m[:, 2] > 1.364)), 680, "skin", 52, 0, None, 400, (((0.698, 0, 0), (-1, 0, 0)),)),
+        "hand_l": ((1,), lambda m: (m[:, 0] > 0.69) & ((m[:, 0] > 0.712) | (m[:, 1] < 0.0015)) & ((m[:, 0] > 0.725) | (m[:, 2] > 1.364)), 680, "skin", 52, 0, None, 400, (((0.698, 0, 0), (-1, 0, 0)),)),
         "shoe_l": ((9,), None, 560, "leather", 45, 0, None, 200, ()),
     }
     reduce_all(dk, man, tables, report)
@@ -770,20 +789,20 @@ def lamellar(dk, man):
 def leather(dk, man):
     report = {}
     sleeve(man, (0.118, 0.145, 0.17, 0.20, 0.235, 0.272, 0.31, 0.35, 0.385, 0.415, 0.44, 0.465, 0.49), 0.50, (11,), (3,), 0.172,
-           ((0.505, 0.93), (0.53, 0.84)))
+           ((0.505, 0.95), (0.54, 0.78), (0.575, 0.66)))
     bracer(man, 3)
     hose(man, (4, 17), (15,), (0.95, 0.88, 0.8, 0.72, 0.65, 0.6, 0.56, 0.525, 0.485, 0.455, 0.42, 0.39, 0.33), (2,), 0.385)
     skirt(man), belt(man)
     strap_end(man, "belt_end", 1, (-13, 38), (1.073, 1.074, 1.075, 1.060, 1.037), 0.0140, 0.006)
-    belt_buckle(man, -7, 1.073), bands_all_round(man), cuirass(man), collar(man), under("sleeve_l")
+    belt_buckle(man, -7, 1.073), bands_all_round(man), cuirass(man), collar(man), under("sleeve_l"), settle()
     neck(man, (7, 21))
-    hanging_end(man, 1, ((0.030, 0.062), (0.905, 1.062)))
+    hanging_end(man, 1, ((0.030, 0.062), (0.945, 1.062)))
     ms._tree = lambda ids, trimmed=False: man.tree(tuple(ids))
     ms.knee_straps("l", ((0.518, 0.017),))
 
     tables = {
         "head": ((7, 21), None, 1700, "head", 53, 0, None, 100, ()),
-        "chinstrap": ((16,), None, 520, "leather", 45, 2, 0.002, 200, ()),
+        "chinstrap": ((16,), lambda m: m[:, 2] > 1.512, 560, "leather", 45, 2, 0.002, 200, ()),
         "helmet": ((6,), lambda m: np.abs(m - (-0.092, 0.0025, 1.674)).max(1) > 0.006, 1060, "plate", 34, 0, None, 100, ()),
         "hand_l": ((5,), None, 680, "skin", 52, 0, None, 400, (((0.690, 0, 0), (-1, 0, 0)),)),
         "knee_l": ((15,), None, 320, "leather", 42, 2, 0.002, 200, (((0, 0.030, 0), (0, 1, 0)),)),
@@ -797,8 +816,8 @@ def bracer(man, part):
     """The laced bracer: a tapered tube with a turned-in edge at both ends; its laces are baked."""
     ang = np.arange(20) / 20 * 2 * np.pi
     rows = []
-    for x, at, k in ((0.515, 0.505, 0.94), (0.494, 0.505, 0.99), (0.492, 0.505, 1.03), (0.497, 0.505, 1.04), (0.53, 0.53, 1.01),
-                     (0.57, 0.57, 1.01), (0.62, 0.62, 1.01), (0.67, 0.67, 1.01), (0.706, 0.702, 1.02), (0.710, 0.702, 0.99), (0.695, 0.70, 0.93)):
+    for x, at, k in ((0.560, 0.55, 0.86), (0.515, 0.505, 0.94), (0.494, 0.505, 0.99), (0.492, 0.505, 1.03), (0.497, 0.505, 1.04), (0.53, 0.53, 1.01),
+                     (0.57, 0.57, 1.01), (0.62, 0.62, 1.01), (0.67, 0.67, 1.01), (0.706, 0.702, 0.98), (0.710, 0.702, 0.95), (0.695, 0.70, 0.90), (0.660, 0.68, 0.84)):
         rows.append(shrink(arm_ring(man, at, ang, (part,), centre=(0.0, 1.38)), x, k))
     return lay("vambrace_l", rows, "leather")
 

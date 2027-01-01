@@ -98,6 +98,16 @@ def trunk(man):
         body = allow.copy()                                      # the infantry's hood hangs there, and goes with the head
         body[[b.at["head.x"], b.at["neck.x"]]] = 0
         b.w[ids] = m.taken(b.v[ids], *b.samples, near=0.02, allow=body)
+        # his side and armpit stay with the trunk: a raised arm tears no lame from its row
+        x, z = np.abs(b.v[ids, 0]), b.v[ids, 2]
+        lift = smooth(z, 1.26, 1.42)
+        for bone in ("c_arm_twist_offset", "arm_stretch", "shoulder"):
+            for side in (".l", ".r"):
+                part = b.w[ids, b.at[bone + side]] * (1 - lift * (1.0 if bone == "shoulder" else 0.6))
+                b.w[ids, b.at[bone + side]] -= part
+                b.w[ids, b.at["spine_03.x"]] += part * smooth(z, 1.20, 1.34)
+                b.w[ids, b.at["spine_02.x"]] += part * (1 - smooth(z, 1.20, 1.34))
+        m.even(b, ids, 3)
         # about the neck's opening he is stiff: a shoulder that rises does not pull it out of round
         x, z = np.abs(b.v[ids, 0]), b.v[ids, 2]
         stays = (1 - smooth(x, 0.08, 0.13)) * smooth(z, 1.36, 1.44)
@@ -107,6 +117,14 @@ def trunk(man):
             b.w[ids, b.at["spine_03.x"]] += part
         m.even(b, ids, 8)
         m.waist_down(b, allow, "cuirass")
+        for side in "lr":                                        # the sleeve's beginning lies under the cuirass and stays there
+            ids = b.ids("sleeve_" + side)
+            near = cKDTree(b.v[b.ids("cuirass")]).query(b.v[ids])[0]
+            k = (smooth(np.abs(b.v[ids, 0]), 0.225, 0.165) * smooth(near, 0.060, 0.030))[:, None]
+            own = b.w[ids].copy()
+            follow(b, ids, "cuirass", near=4)
+            b.w[ids] = own * (1 - k) + b.w[ids] * k
+            m.even(b, ids, 1)
         ids = b.ids("collar")
         z = b.v[ids, 2]
         follow(b, ids, "cuirass", near=4)
@@ -144,9 +162,17 @@ def thigh_share(z):
     return smooth(z, 1.05, 0.74)
 
 
+def to_thighs(b, ids, left):
+    """As the mail soldier's, but behind the cloth keeps more to the pelvis, and hangs when he squats."""
+    k = m.thigh_share(b.v[ids, 2]) * np.interp(b.v[ids, 1], (-0.02, 0.10), (0.92, 0.62))
+    b.w[ids] *= (1 - k)[:, None]
+    for side, share in ((".l", left), (".r", 1 - left)):
+        b.w[ids, b.at["thigh_twist" + side]] += k * share
+
+
 def main(man, src, glb, out):
     m.JOINTS, m.FINGERS, m.THUMB = JOINTS[man], FINGERS[man], THUMB[man]
-    m.thigh_share = thigh_share
+    m.thigh_share, m.to_thighs = thigh_share, to_thighs
     m.main(src, glb, out, heel, (limbs, trunk(man)))
 
 
