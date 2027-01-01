@@ -894,7 +894,7 @@
   "label": "Scale soldier",
   "source": "The scale soldier (tools/units3d/scale_soldier/: a Tripo model of 53 parts rebuilt as a game mesh) with the heavy infantry's short sword and round shield, on its skeleton and his own mended copies of its clips; installed by tools/units3d/scale_soldier/install.py",
   "stride_m": 1.473,
-  "tris": 19833,
+  "tris": 19864,
   "weights": "his own (tools/units3d/scale_soldier/rig.py), four influences; 24 bones of the 94 carry the skirt, cloth baked into every clip (drape.py); sword and shield rigid on cc_weapon.r / cc_weapon.l"
  }
 }

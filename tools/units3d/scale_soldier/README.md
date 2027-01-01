@@ -28,7 +28,7 @@ each is run stands in its head. They use the mail soldier's modules (`../mail_so
 ## In the game
 
 `install.py` puts the heavy infantry's sword and shield (`gear/heavy_infantry.glb`) on `game/scale_soldier.glb` and writes
-`assets/3D/units/scale_infantry/`: one mesh, 19,833 triangles, his clips to the last bit, and an atlas of 2560 x 2048, he in
+`assets/3D/units/scale_infantry/`: one mesh, 19,864 triangles, his clips to the last bit, and an atlas of 2560 x 2048, he in
 the left 2048, shield and sword in the strip beside him. It prints the `tunic_luminance` of
 `scenes/map3d/materials/unit_realm_tint_scale_infantry.tres`. Scene: `scenes/models/units/scale_infantry.tscn`.
 

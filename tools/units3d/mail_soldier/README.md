@@ -54,8 +54,9 @@ Work files (git-ignored): `assets/3D/model_wip/blender_output/units/mail_soldier
 
 `install.py` takes skeleton, clips, weapon and shield of each arm from the file `tools/units3d/infantry_arp/` or
 `tools/units3d/axemen/` exports, pivot pair included, and puts his body in place of the one in it. Those two files are
-kept in the work folder, `gear/infantry.glb` (with the straight guard of `../short_sword/`) and `gear/axemen.glb`: a clip that changes there is installed by exporting
-to a scratch folder, replacing the file in `gear/` and running `install.py` again.
+kept in the work folder, `gear/infantry.glb` (with the straight guard of `../short_sword/`) and `gear/axemen.glb`: a clip
+that changes there is installed by exporting to a scratch folder, replacing the file in `gear/` and running `install.py`
+again.
 
 - `assets/3D/units/infantry/infantry.glb`: 16,927 triangles, 37 clips; `assets/3D/units/axemen/axemen.glb`: 17,397, 41
   clips. Both 70 joints. The clips are checked to be the source's, to the last bit, but for the next line.
