@@ -22,7 +22,7 @@ func fields() -> Array[String]:
 	return ["request_id", "regiment", "battle_id"]
 
 
-func answered_before() -> OrderOutcome:
+func _answered_before() -> OrderOutcome:
 	if not params.get("request_id", "") is String:
 		return OrderOutcome.refused(request.action_code, Msg.make("order.refused.task_request_id_not_text"))
 	var task := BattleTaskSystem.task_by_id(state, String(params.get("request_id", "")))
@@ -34,7 +34,7 @@ func answered_before() -> OrderOutcome:
 
 
 ## Msg.ok(), or what is wrong with the order as it is written: before anything is asked of the battle.
-func form_refusal() -> Dictionary:
+func _form_refusal() -> Dictionary:
 	if request.target != "":
 		return Msg.make("order.refused.task_has_no_target")
 	return Msg.ok() if params.keys().all(func(field: Variant) -> bool: return field in fields()) \
@@ -42,20 +42,20 @@ func form_refusal() -> Dictionary:
 
 
 func refusal(_fee: float) -> Dictionary:
-	var why := form_refusal()
+	var why := _form_refusal()
 	if Msg.is_ok(why):
 		why = BattleTaskSystem.refusal_of(data, state, warrant(), is_target_seen)
-	return why if not Msg.is_ok(why) else unit_refusal(String(params["regiment"]))
+	return why if not Msg.is_ok(why) else _unit_refusal(String(params["regiment"]))
 
 
 ## Msg.ok(), or that `code` is no column of the crown's.
-func unit_refusal(code: String) -> Dictionary:
+func _unit_refusal(code: String) -> Dictionary:
 	return Msg.ok() if Units.realm_of(data, code, state) == data.resolve_realm("player_realm") \
 			and CourierSystem.carries_orders(Units.row(data, code, state)) \
 		else Msg.make("order.refused.field_unit_not_yours")
 
 
-func may_fail() -> bool:
+func _may_fail() -> bool:
 	return true
 
 
@@ -65,7 +65,7 @@ func carry_out() -> void:
 	if not issued.is_ok():
 		failed = issued.error
 		return
-	send(data, state, effects, String(params["regiment"]), CourierOrder.UnitWarrant.new(String(asked["id"])), carried())
+	_send(data, state, effects, String(params["regiment"]), CourierOrder.UnitWarrant.new(String(asked["id"])), carried())
 
 
 func file(outcome: OrderOutcome) -> OrderOutcome:
@@ -78,7 +78,7 @@ func file(outcome: OrderOutcome) -> OrderOutcome:
 
 ## The warrant for `task`, with what both kinds of it name. A model may give a value of the wrong kind:
 ## BattleTaskSystem.refusal_of says so.
-func warrant_params(task: Variant) -> Dictionary:
+func _warrant_params(task: Variant) -> Dictionary:
 	return {"id": params.get("request_id", ""), "unit": params.get("regiment", ""), "battle_id": params.get("battle_id", -1),
 		"task": task, "formation": "", "target_unit": params.get("target_unit", ""), "source": "player", "issuer": "",
 		"max_route_m": 0, "region": ""}

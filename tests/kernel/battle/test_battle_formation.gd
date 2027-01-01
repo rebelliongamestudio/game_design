@@ -31,7 +31,7 @@ func _unit_fixture() -> Dictionary:
 		"place_x_m": 0, "place_y_m": 0, "town": ""})
 	Battle.take_off(state, Battle.ids(state))
 	state.battle.add_battle(battle)
-	BattleFormation.ensure(battle)
+	BattleFormation._ensure(battle)
 	return {"repo": repo, "state": state, "battle": battle, "a": String(codes[0]), "b": String(codes[1])}
 
 func test_every_formation_is_refused_without_mutation() -> void:
@@ -48,7 +48,7 @@ func test_saved_deployments_add_no_combat_factor_and_round_trip() -> void:
 	f.battle.att.formation = null
 	f.battle.def.formation = null
 	var plain := BattleRounds._unit_strength(f.repo, f.state, f.a, Callable(), false).power
-	BattleFormation.ensure(f.battle)
+	BattleFormation._ensure(f.battle)
 	f.battle.att.formation.current = "wedge"
 	f.battle.att.formation.target = "line"
 	f.battle.att.formation.disorder_until = f.state.absolute_day() + 10

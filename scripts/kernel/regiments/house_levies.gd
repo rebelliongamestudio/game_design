@@ -294,7 +294,7 @@ static func __serve_if_in_field(repo: DataRepository, state: GameState, code: St
 ## battle. When the realm sees foes in the house's provinces
 ## (Sight.seen_foes) that are not turning for home (EnemyHost.homeward:
 ## a house lets an enemy leaving its land go), its free regiments standing inside those provinces
-## weigh them all as EnemyAnswer.engages does, and when their odds reach
+## weigh them all as EnemyAnswer._engages does, and when their odds reach
 ## house_engage_odds_permille they all march on the nearest. Every other free
 ## regiment not standing camped by its home town or in its reach marches back
 ## to it. One outside its house's provinces, its march home cut short, is the
@@ -346,7 +346,7 @@ static func defend_day(repo: DataRepository, state: GameState) -> void:
 				if ground == null:
 					ground = MarchGround.of(repo, state)
 				goal = HouseWayHome._goal_m(repo, state, code, ground)
-			if goal != HouseWayHome.STAY:
+			if goal != HouseWayHome._STAY:
 				__march(repo, state, code, goal)
 
 ## Where the foe of `foes` nearest any of `codes` stands, whole metres; ties

@@ -244,11 +244,11 @@ func test_a_strike_finds_the_enemy_unready_and_costs_the_kings_honour() -> void:
 	assert_eq(DevelopmentSystem.score(f.state, realm, "chivalry"), chivalry - 20)
 	assert_eq(_permille(f, String(f.battle.att.units[0])), [800])
 	assert_eq(BattleOrders.kind(f.battle, "def"), "attack")
-	assert_true(BattleKingsRite._struck(f.state, f.battle))
+	assert_true(BattleKingsRite.struck(f.state, f.battle))
 	f.state.force.hosts[HOST].hold_talks_until(f.state.absolute_day() + 10)
 	f.state.day += 20
 	assert_true(BattleParley._in_cooldown(f.state, f.battle, "att"), "that host never talks again")
-	assert_false(BattleKingsRite._struck(f.state, f.battle))
+	assert_false(BattleKingsRite.struck(f.state, f.battle))
 	for e in line.effects:
 		assert_true(Msg.is_message(e.reason), "every effect carries its reason")
 
@@ -315,12 +315,12 @@ func test_a_rite_tells_on_the_first_round_however_long_the_lines_wait() -> void:
 			assert_false(BattleSystem._fight(f.repo, f.state, f.battle, []).get("ended", true), "nobody attacks, nobody leaves")
 			f.state.day += 1
 			assert_eq(_permille(f, foe), [800 if struck_at_once else 1100], "%s, %d days on" % [choice, waited + 1])
-			assert_eq(BattleKingsRite._struck(f.state, f.battle), struck_at_once)
+			assert_eq(BattleKingsRite.struck(f.state, f.battle), struck_at_once)
 		assert_eq(f.battle.rounds, 0)
 		f.battle.rounds = 1   # the first round is fought on this day
 		f.state.day += 1
 		assert_eq(_permille(f, foe), [], "%s: the first round only" % choice)
-		assert_false(BattleKingsRite._struck(f.state, f.battle))
+		assert_false(BattleKingsRite.struck(f.state, f.battle))
 
 
 ## The crown's commander rides himself and is killed: another of its officers performs the rite.

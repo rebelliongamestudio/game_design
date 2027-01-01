@@ -175,6 +175,36 @@ static func pledged(state: GameState, security: CrownLoan.Security) -> bool:
 ## gift_permille) / 1000 floored, due loan_term_months from now. The crown's
 ## treasury line is the order's own. Returns the record.
 @warning_ignore("integer_division")  # whole gold, floored once
+## Why `lender` does not lend `gold` against what is `asked` as security; Msg.ok() when he does.
+## A house lends only while it holds land in the realm. Only a house takes a manor: the guilds and a foreign lender
+## take a tariff only, so a loan never moves a border.
+static func refusal(repo: DataRepository, state: GameState, lender: String, gold: Variant,
+		asked: Variant) -> Dictionary:
+	var kind := lender_kind(repo, state, lender)
+	if kind == "" or (kind == "house" and not lender in HouseContract.houses(repo, state)):
+		return Msg.make("order.refused.no_such_lender", {"lender": lender})
+	var word := lender_word(repo, state, lender)
+	if gift_permille(repo, lender_regard(repo, state, lender)) < 0:
+		return Msg.make("order.refused.will_not_lend", {"lender": word})
+	var have := can_lend(repo, state, lender)
+	if have <= 0:
+		return Msg.make("order.refused.lender_empty", {"lender": word})
+	if not SavedValues.is_whole_count(gold) or int(gold) <= 0:
+		return Msg.make("order.refused.bad_gold_amount")
+	if int(gold) > have:
+		return Msg.make("order.refused.lender_short", {"lender": word, "gold": have})
+	var security := CrownLoan.Security.named(asked)
+	if security == null or not is_crowns(repo, state, security) \
+			or (kind != "house" and security.kind != CrownLoan.Security.TARIFF):
+		return Msg.make("order.refused.bad_security")
+	if pledged(state, security):
+		return Msg.make("order.refused.security_pledged")
+	var worth := security_worth(repo, state, security)
+	if worth < int(gold):
+		return Msg.make("order.refused.security_short", {"gold": worth})
+	return Msg.ok()
+
+
 static func borrow(repo: DataRepository, state: GameState, lender: String, gold: int,
 		named: Variant) -> CrownLoan:
 	var gift := gift_permille(repo, lender_regard(repo, state, lender))

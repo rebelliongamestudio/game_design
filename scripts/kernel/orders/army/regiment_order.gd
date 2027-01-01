@@ -13,10 +13,10 @@ func refusal(_fee: float) -> Dictionary:
 	return __refusal(true)
 
 
-func place_refusal() -> Dictionary:
+func _place_refusal() -> Dictionary:
 	return __refusal(false)
 
 
 func __refusal(check_purse: bool) -> Dictionary:
-	var why := ActionValidators.regiment_refusal(data, state, request, check_purse)
+	var why := ActionValidators._regiment_refusal(data, state, request, check_purse)
 	return why if not Msg.is_ok(why) else unfit(Units.row(data, String(params["regiment"]), state))

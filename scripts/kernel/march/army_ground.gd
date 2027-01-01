@@ -50,7 +50,7 @@ static func take_unit(repo: DataRepository, state: GameState, taken: CampSlots.T
 
 ## Those of `codes` whom a battle left inside another unit's clearance (its blocks pass through one
 ## another) each go to the free slot nearest to where they stand; one on the march goes on from
-## there by the way it was ordered (ArmyRoute.resume_road). A unit on a town's seat keeps it, and one with no free slot its place.
+## there by the way it was ordered (ArmyRoute._resume_road). A unit on a town's seat keeps it, and one with no free slot its place.
 static func open_out(repo: DataRepository, state: GameState, codes: Array) -> void:
 	if not CampSlots.clearance_on(repo):
 		return
@@ -78,7 +78,7 @@ static func __step_aside(repo: DataRepository, state: GameState, code: String, s
 		return
 	entry.x_m = slot.x
 	entry.y_m = slot.y
-	ArmyRoute.resume_road(repo, state, code)
+	ArmyRoute._resume_road(repo, state, code)
 
 
 ## The unit of `entry` stands at `p_m`; where it is bound stays.

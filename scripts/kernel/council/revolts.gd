@@ -501,6 +501,6 @@ static func __bring_home(repo: DataRepository, state: GameState) -> void:
 		ArmyGround.settle(repo, state, code)
 	if state.realm.revolt.is_open() or not EnemyHost.columns_of(state, state.realm.revolt.host).is_empty():
 		return
-	for host in __hosts(state):   # it goes once it holds and besieges nothing (HostSieges)
+	for host in __hosts(state):   # it goes once it holds and besieges nothing (SiegesDay)
 		if Siege.of_host(state, host) == null and SiegeSystem.occupation_of_host(state, host) == null:
 			EnemyRoll.dismiss(state, host)

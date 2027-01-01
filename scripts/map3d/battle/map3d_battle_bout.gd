@@ -1,6 +1,6 @@
 class_name Map3DBattleBout
 extends RefCounted
-## Two units of horse that ride at each other (BattleTacticUse.clash): the way of every rider of one of them through the
+## Two units of horse that ride at each other (BattleTacticUse._clash): the way of every rider of one of them through the
 ## days it takes, by its own tactic and the foe's. All begin alike: they draw up, the horn sounds and the horses go up,
 ## they come on at a walk, and over the last stretch they charge. From then on nobody slackens until he is home: lances
 ## stay down, and they wheel at the gallop. Only the press of the foe's ranks holds them up.

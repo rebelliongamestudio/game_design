@@ -48,10 +48,10 @@ func test_a_day_is_told_in_the_order_it_went() -> void:
 	outside.battles_over = [over]
 	outside.raids = [RaidBegun._of("H1", 1, "P", Vector2i.ZERO)]
 	outside.attacks_over = [Msg.make("news.army.attack_lost")]
-	outside.camp_errands_over = [Msg.make(CampBurning.EMPTY)]
+	outside.camp_errands_over = [Msg.make(CampBurning._EMPTY)]
 	outside.rides = [CourierRide.Orders.new()]
 	outside.arrivals = ["a"]
-	outside.of_supply = [FedOnTheWay.of("a", "t", 5), LineBarred.of("a", "t"), LineOpenAgain.of("a", "t")]
+	outside.of_supply = [FedOnTheWay._of("a", "t", 5), LineBarred._of("a", "t"), LineOpenAgain._of("a", "t")]
 	var told := DayEvents.of(5, outside)
 	assert_eq(told.map(func(event: KernelEvent) -> StringName: return event.kind), [&"work_finished", &"attack_ended",
 		&"courier_news", &"column_arrived", &"battle_ended", &"town_lost", &"town_taken", &"raid_began", &"attack_ended",

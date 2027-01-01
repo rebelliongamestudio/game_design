@@ -57,7 +57,7 @@ func test_a_mark_that_is_no_hazard_takes_nothing() -> void:
 func test_the_total_never_passes_the_cap() -> void:
 	var cap := int(repo.bal("army_supply_loss_cap_permille"))
 	var robbed := RoadLoss.new()
-	assert_eq(robbed.whole(repo, 100), RoadLoss.of_length(repo, 100))
+	assert_eq(robbed.whole(repo, 100), RoadLoss._of_length(repo, 100))
 	robbed.permille = 40
 	assert_eq(robbed.whole(repo, 0), mini(40, cap))
 	robbed.permille = 500
@@ -163,7 +163,7 @@ func test_a_brigand_on_a_regiments_road_shows_in_its_line_and_robs_its_day() -> 
 	assert_eq(int(state.force.regiments[target].supplies), send * (1000 - road.loss_permille) / 1000)
 	# in thousandths, exact: the carried remainder holds the rest of send × keep
 	assert_eq(int(state.march.supply_lines[target].arrive_milli), send * (1000 - road.loss_permille) % 1000)
-	assert_true(road.loss_permille > RoadLoss.of_length(repo, road.length_km),
+	assert_true(road.loss_permille > RoadLoss._of_length(repo, road.length_km),
 		"the brigands' share is on top of the road's")
 
 

@@ -31,8 +31,8 @@ static func field(repo: DataRepository, seed_value: int, att: Array, def: Array,
 	for side: String in Battle.SIDES:
 		for code: String in battle.side(side).units:
 			BattleBreak._bring(battle, side, code)
-	BattleFormation.ensure(battle)
-	BattleRules.freeze(repo, state, battle)
+	BattleFormation._ensure(battle)
+	BattleRules._freeze(repo, state, battle)
 	BattleDeployment._choose_ground(repo, state, battle)
 	return {"repo": repo, "state": state, "battle": battle, "att": battle.att.units.duplicate(), "def": battle.def.units.duplicate()}
 
@@ -80,12 +80,12 @@ static func stand(state: GameState, code: String, at: Vector2i) -> void:
 ## The next day's deployment.
 static func next_day(f: Dictionary) -> void:
 	f.state.day += 1
-	BattleDeployment.deploy_day(f.repo, f.state, f.battle)
+	BattleDeployment._deploy_day(f.repo, f.state, f.battle)
 
 
 ## Deployment days, the day of contact the first, until every holder of a cell stands in it.
 static func draw_up(f: Dictionary) -> Dictionary:
-	BattleDeployment.deploy_day(f.repo, f.state, f.battle)
+	BattleDeployment._deploy_day(f.repo, f.state, f.battle)
 	for i: int in 4:
 		if f.battle.ground.cells.keys().all(func(code: String) -> bool: return BattleDeployment._formed(f.battle, code)):
 			return f

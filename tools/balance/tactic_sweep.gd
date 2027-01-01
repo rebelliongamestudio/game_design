@@ -91,7 +91,7 @@ func __fight(repo: DataRepository, att: String, def: String, number: int, arms: 
 
 
 func __arms(repo: DataRepository, own: String, foe: String, attacking: bool) -> int:
-	return BattleMatchup.permille(repo, {ARM[repo.battle_tactics[own].arm]: MEN}, [{ARM[repo.battle_tactics[foe].arm]: MEN}], attacking)
+	return BattleMatchup._permille(repo, {ARM[repo.battle_tactics[own].arm]: MEN}, [{ARM[repo.battle_tactics[foe].arm]: MEN}], attacking)
 
 
 func __routed(repo: DataRepository, tier: String) -> String:

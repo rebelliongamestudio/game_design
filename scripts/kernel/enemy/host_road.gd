@@ -38,7 +38,7 @@ static func has_one(repo: DataRepository, state: GameState, host: String) -> boo
 
 ## The road of `host` today; null at its camp, for one that has none, and with nothing at the other end of it.
 ## `foes`: what can cut it (`blockers`), for a caller that asks for more than one.
-static func of(repo: DataRepository, state: GameState, host: String, foes: SupplyLines.Foes = null) -> HostRoad:
+static func _of(repo: DataRepository, state: GameState, host: String, foes: SupplyLines.Foes = null) -> HostRoad:
 	var record := EnemyHost.of(state, host)
 	if record == null or record.mode == EnemyHost.MODE_ASSEMBLE or not has_one(repo, state, host):
 		return null
@@ -112,7 +112,7 @@ func route() -> PackedVector2Array:
 
 ## Today's wagons for `host` by its `road` (of), null for none: the town's stores first, then the depot, each as far as the
 ## road is open. The columns that were brought their day's whole ration, code -> true.
-static func deliver_day(repo: DataRepository, state: GameState, host: String, road: HostRoad) -> Dictionary[String, bool]:
+static func _deliver_day(repo: DataRepository, state: GameState, host: String, road: HostRoad) -> Dictionary[String, bool]:
 	var fed: Dictionary[String, bool] = {}
 	if road == null:
 		return fed
@@ -152,7 +152,7 @@ static func __leg(repo: DataRepository, state: GameState, from: Vector2, to: Vec
 	if not kept.has(key):
 		if kept.size() > 32:
 			kept.clear()
-		kept[key] = SupplyLines._road_from_px(repo, from, to)
+		kept[key] = SupplyLines.road_from_px(repo, from, to)
 	return kept[key]
 
 

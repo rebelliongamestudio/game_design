@@ -410,7 +410,7 @@ func __besiege(of: GameState, code: String) -> void:
 		Play.place(repo, of, regiment, at, ArmySystem.ORDER_GARRISON)
 	HostIntent.turn(repo, of, host, EnemyHost.MODE_SIEGE, "test")
 	of.force.host_to_write(host).aim(EnemyHost.KIND_TOWN, town)
-	EnemyHostMarch._ensure_deployments(repo, of)
+	EnemyHostMarch.ensure_deployments(repo, of)
 	assert_true(SiegeGround.besieged(repo, of, town), "premise: besieged")
 
 

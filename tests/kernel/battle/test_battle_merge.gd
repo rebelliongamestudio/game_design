@@ -35,7 +35,7 @@ func _fixture(f2_at := Vector2i(3000, 0), p2_at := Vector2i.MAX) -> Dictionary:
 	state.tick = 1
 	state.day = 7
 	for b: Battle in state.battle.battles:
-		BattleFormation.ensure(b)
+		BattleFormation._ensure(b)
 		for side: String in Battle.SIDES:
 			BattleReport._enroll(state, b, String(b.side(side).units[0]), side)
 			BattleBreak._bring(b, side, String(b.side(side).units[0]))
@@ -62,7 +62,7 @@ func _people(state: GameState) -> String:
 
 func test_contact_inside_reach_merges_by_allegiance() -> void:
 	var f := _fixture()
-	var events := BattleMerge.day(f.repo, f.state)
+	var events := BattleMerge._day(f.repo, f.state)
 	assert_eq(f.state.battle.battles.size(), 1)
 	var s: Battle = f.state.battle.battles[0]
 	assert_eq(s.id, 1)
@@ -82,24 +82,24 @@ func test_contact_inside_reach_merges_by_allegiance() -> void:
 
 func test_reach_is_inclusive_and_only_whole_metres() -> void:
 	var f := _fixture(Vector2i(3100, 0))
-	BattleMerge.day(f.repo, f.state)
+	BattleMerge._day(f.repo, f.state)
 	assert_eq(f.state.battle.battles.size(), 1, "a cell and 100 m is inclusive contact")
 	var g := _fixture(Vector2i(3101, 0))
 	var before := SaveLoad.state_hash(g.state)
-	assert_eq(BattleMerge.day(g.repo, g.state), [], "3101 m is outside contact")
+	assert_eq(BattleMerge._day(g.repo, g.state), [], "3101 m is outside contact")
 	assert_eq(g.state.battle.battles.size(), 2)
 	assert_eq(SaveLoad.state_hash(g.state), before, "a merge that is not made writes nothing")
 
 
 func test_same_allegiance_close_together_never_merges() -> void:
 	var f := _fixture(Vector2i(50000, 50000), Vector2i(10, 0))
-	BattleMerge.day(f.repo, f.state)
+	BattleMerge._day(f.repo, f.state)
 	assert_eq(f.state.battle.battles.size(), 2)
 
 
 func test_alias_resolves_and_chains() -> void:
 	var f := _fixture()
-	BattleMerge.day(f.repo, f.state)
+	BattleMerge._day(f.repo, f.state)
 	assert_eq(Battle.by_id(f.state, 2), f.state.battle.battles[0])
 	assert_eq(Battle.canonical(f.state, 2), 1)
 	assert_eq(Battle.canonical(f.state, 1), 1)
@@ -120,7 +120,7 @@ func test_records_migrate_without_loss_or_doubling() -> void:
 	StateRecord.load_list([{"code": f.f2, "morale": -1}], f.b2.flight.withdrawal_costs)
 	StateRecord.load_table({f.f2: {"since_day": 3, "reason": "r"}}, f.b2.ground.reserves)
 	f.b2.flight.broken = {f.f2: 36}
-	BattleMerge.day(f.repo, f.state)
+	BattleMerge._day(f.repo, f.state)
 	var s: Battle = f.state.battle.battles[0]
 	assert_eq(s.book.personnel_entries.size(), n1 + n2)
 	assert_eq(s.book.unit_entries.size(), 4)
@@ -142,10 +142,10 @@ func test_a_merge_never_fights_a_unit_twice_a_day() -> void:
 	var f := _fixture()
 	f.b2.att.order = Battle.Order.new("attack")
 	f.b2.def.order = Battle.Order.new("hold")
-	BattleDeployment.deploy_day(f.repo, f.state, f.b2)
+	BattleDeployment._deploy_day(f.repo, f.state, f.b2)
 	assert_eq(BattleSystem.step_battle(f.repo, f.state, 2).status, "complete")
 	assert_eq(f.b2.rounds, 4, "battle 2 has fought today")
-	assert_eq(BattleMerge.day(f.repo, f.state).size(), 1)
+	assert_eq(BattleMerge._day(f.repo, f.state).size(), 1)
 	var s: Battle = f.state.battle.battles[0]
 	s.att.order = Battle.Order.new("attack")
 	s.def.order = Battle.Order.new("attack")
@@ -165,19 +165,19 @@ func test_merged_side_of_eight_waits_and_comes_in() -> void:
 		var battle: Battle = f.b1 if i < 3 else f.b2
 		_ready_unit(f.repo, f.state, code, Vector2i(0, -3100 * (i + 1)) if i < 3 else Vector2i(6100, 3100 * (i - 2)))
 		assert_true(BattleContacts._join(f.repo, f.state, battle.id, code, "def" if i < 3 else "att"))
-	assert_eq(BattleMerge.day(f.repo, f.state).size(), 1)
+	assert_eq(BattleMerge._day(f.repo, f.state).size(), 1)
 	var s: Battle = f.state.battle.battles[0]
 	assert_eq(s.def.units.size(), 8)
 	var waiting: Array = s.def.units.filter(func(code: String) -> bool: return BattleLines.cell_of(s, code) == null)
 	assert_eq(waiting.size(), 2)
 	f.state.day += 1
 	var stood := Units.at_m(f.repo, f.state, waiting[0])
-	BattleDeployment.deploy_day(f.repo, f.state, s)
+	BattleDeployment._deploy_day(f.repo, f.state, s)
 	assert_eq(Units.at_m(f.repo, f.state, waiting[0]), stood, "a unit that waits does not walk")
 	Regiment.edit_of(f.state, f.p1).morale = 0
 	assert_eq(BattleBreak._settle(f.repo, f.state, s), [f.p1] as Array[String])
 	f.state.day += 1
-	BattleDeployment.deploy_day(f.repo, f.state, s)
+	BattleDeployment._deploy_day(f.repo, f.state, s)
 	var still: Array = waiting.filter(func(code: String) -> bool: return BattleLines.cell_of(s, code) == null)
 	assert_eq(still.size(), 1, "one has come in")
 	assert_null(BattleLines.cell_of(s, f.p1))
@@ -189,7 +189,7 @@ func test_merge_keeps_the_survivors_cells() -> void:
 	var held := StateRecord.save_table(f.b1.ground.cells)
 	assert_eq(held.size(), 2)
 	var ground := [f.b1.spot.place_x_m, f.b1.spot.place_y_m, f.b1.ground.deployment_axis_deg]
-	BattleMerge.day(f.repo, f.state)
+	BattleMerge._day(f.repo, f.state)
 	var s: Battle = f.state.battle.battles[0]
 	for code: String in held:
 		assert_eq(s.ground.cells[code].to_dict(), held[code])
@@ -201,7 +201,7 @@ func test_merge_keeps_the_survivors_cells() -> void:
 func test_the_lines_of_a_merged_battle_are_closed_if_either_were() -> void:
 	var f := _fixture()
 	f.b2.ground.joined_day = 36
-	BattleMerge.day(f.repo, f.state)
+	BattleMerge._day(f.repo, f.state)
 	assert_eq(int(f.state.battle.battles[0].ground.joined_day), 36)
 
 
@@ -212,7 +212,7 @@ func test_a_merged_battle_is_quiet_or_left_only_if_both_were() -> void:
 		for conduct: Battle.Conduct in [f.b1.conduct, f.b2.conduct]:
 			conduct.quiet = other or conduct == f.b2.conduct
 			conduct.left_to_commander = conduct.quiet
-		BattleMerge.day(f.repo, f.state)
+		BattleMerge._day(f.repo, f.state)
 		assert_eq(f.state.battle.battles.size(), 1)
 		assert_eq(f.state.battle.battles[0].conduct.quiet, other)
 		assert_eq(f.state.battle.battles[0].conduct.left_to_commander, other)
@@ -223,22 +223,22 @@ func test_a_decided_battle_does_not_merge() -> void:
 		var f := _fixture()
 		f[which].flight.routed_side = "att"
 		var before := SaveLoad.state_hash(f.state)
-		assert_eq(BattleMerge.day(f.repo, f.state), [])
+		assert_eq(BattleMerge._day(f.repo, f.state), [])
 		assert_eq(f.state.battle.battles.size(), 2)
 		assert_eq(SaveLoad.state_hash(f.state), before)
 
 
 func test_a_second_pass_changes_nothing() -> void:
 	var f := _fixture()
-	BattleMerge.day(f.repo, f.state)
+	BattleMerge._day(f.repo, f.state)
 	var before := JSON.stringify(f.state.to_dict())
-	assert_eq(BattleMerge.day(f.repo, f.state), [])
+	assert_eq(BattleMerge._day(f.repo, f.state), [])
 	assert_eq(JSON.stringify(f.state.to_dict()), before)
 
 
 func test_json_roundtrip_keeps_aliases_and_sources() -> void:
 	var f := _fixture()
-	BattleMerge.day(f.repo, f.state)
+	BattleMerge._day(f.repo, f.state)
 	var loaded := BattleScenario.roundtrip(f.state)
 	assert_eq(loaded.battle.battle_aliases, {"2": 1})
 	assert_eq(loaded.battle.battles[0].sources["2"].talk.parley.agreed.keys(), ["marker"])
@@ -249,7 +249,7 @@ func test_json_roundtrip_keeps_aliases_and_sources() -> void:
 func test_town_battle_survives_a_field_battle() -> void:
 	var f := _fixture()
 	f.b2["town"] = String(f.repo.burgs.keys()[0])
-	BattleMerge.day(f.repo, f.state)
+	BattleMerge._day(f.repo, f.state)
 	assert_eq(f.state.battle.battles.size(), 1)
 	assert_eq(f.state.battle.battles[0].id, 2)
 	assert_eq(f.state.battle.battles[0].town, f.b2.town)
@@ -261,14 +261,14 @@ func test_two_town_battles_never_merge() -> void:
 	var f := _fixture()
 	f.b1["town"] = "a"
 	f.b2["town"] = "b"
-	BattleMerge.day(f.repo, f.state)
+	BattleMerge._day(f.repo, f.state)
 	assert_eq(f.state.battle.battles.size(), 2)
 
 
 func test_a_pending_round_blocks_the_merge() -> void:
 	var f := _fixture()
 	f.b2.pending_round = PendingRound.from_dict({"round": 4})
-	BattleMerge.day(f.repo, f.state)
+	BattleMerge._day(f.repo, f.state)
 	assert_eq(f.state.battle.battles.size(), 2)
 
 
@@ -287,7 +287,7 @@ func test_merge_keeps_an_absorbed_units_place_pursuit_and_charge() -> void:
 	assert_eq(BattleTaskSystem.deliver_task(f.repo, f.state, "merged-pursuit").status, "received")
 	BattleTaskSystem.credit_pursuit(f.repo, f.state, f.p2, 77)
 	var at := Units.at_m(f.repo, f.state, f.p2)
-	BattleMerge.day(f.repo, f.state)
+	BattleMerge._day(f.repo, f.state)
 	assert_eq(f.state.battle.battles.size(), 1)
 	assert_eq(Units.at_m(f.repo, f.state, f.p2), at, "the merge moves nobody")
 	assert_eq(BattleTaskSystem._current(f.state, f.p2).pursuit.route_m, 77)
@@ -297,6 +297,6 @@ func test_merge_keeps_an_absorbed_units_place_pursuit_and_charge() -> void:
 func test_a_unit_that_broke_in_one_battle_and_stands_in_the_other_fights_on() -> void:
 	var f := _fixture()
 	f.b1.flight.broken = {f.p2: 6, f.f1: 6}
-	BattleMerge.day(f.repo, f.state)
+	BattleMerge._day(f.repo, f.state)
 	assert_eq(f.state.battle.battles.size(), 1)
 	assert_eq(f.state.battle.battles[0].flight.broken, {f.f1: 6})

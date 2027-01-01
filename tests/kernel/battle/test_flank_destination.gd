@@ -37,7 +37,7 @@ func _fixture() -> Dictionary:
 		"place_x_m": BASE.x + 3000, "place_y_m": BASE.y})
 	Battle.take_off(state, Battle.ids(state))
 	state.battle.add_battle(battle)
-	BattleFormation.ensure(battle)
+	BattleFormation._ensure(battle)
 	var raw := {"id": "flank", "unit": a, "battle_id": 9477, "task": "flank", "target_unit": enemy}
 	assert_true(BattleTaskSystem.issue_task(repo, state, raw).is_ok())
 	return {"repo": repo, "state": state, "a": a, "enemy": enemy, "battle": battle}
@@ -90,7 +90,7 @@ func test_flank_task_waits_while_a_foe_stands_opposite() -> void:
 	Regiment.edit_of(f.state, f.def[1]).morale = 0
 	f.state.day += 1
 	assert_eq(BattleBreak._settle(f.repo, f.state, f.battle), [f.def[1]] as Array[String])
-	BattleDeployment.deploy_day(f.repo, f.state, f.battle)
+	BattleDeployment._deploy_day(f.repo, f.state, f.battle)
 	assert_eq(BattleRounds.unit_action(f.repo, f.state, f.battle, flanker).kind, "attack")
 	assert_true(_flanked(f, f.def[0]), "nobody stands opposite any more")
 
@@ -120,7 +120,7 @@ func test_an_order_not_yet_received_strikes_no_flank() -> void:
 func test_the_flank_of_foes_out_of_the_line_is_nobodys() -> void:
 	var f := Drawn.field(SuiteData.with_standoff(SuiteData.repo()), 9478, ["infantry", "infantry"], ["infantry"])
 	Regiment.edit_of(f.state, f.def[0]).facing_deg = 0
-	BattleDeployment.deploy_day(f.repo, f.state, f.battle)
+	BattleDeployment._deploy_day(f.repo, f.state, f.battle)
 	assert_false(_flanked(f, f.def[0]), "lines that stand apart, whichever way he faces")
 	for i: int in 5:
 		if f.battle.ground.joined_day >= 0:
@@ -227,10 +227,10 @@ func test_actual_day_delivery_json_and_retry_strike_the_same_flank() -> void:
 		assert_eq(BattleTaskSystem._current(state, flanker).flank.phase, "contact")
 	assert_eq(SaveLoad.state_hash(f.state), SaveLoad.state_hash(restored))
 	var battle := Battle.by_id(f.state, Drawn.ID)
-	BattleDeployment.deploy_day(f.repo, f.state, battle)
+	BattleDeployment._deploy_day(f.repo, f.state, battle)
 	# DayResolution publishes a candidate; always use its current battle object.
 	var after: Dictionary = f.state.to_dict()
-	BattleDeployment.deploy_day(f.repo, f.state, battle)
+	BattleDeployment._deploy_day(f.repo, f.state, battle)
 	assert_eq(f.state.to_dict(), after)
 
 

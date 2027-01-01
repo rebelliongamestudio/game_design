@@ -108,7 +108,7 @@ static func _unit_strength(repo: DataRepository, state: GameState, code: String,
 		enemy_m /= enemy_codes.size()
 		var delta := ArmyTerrain.elevation_of(repo, Units.row(repo, code, state), state) - enemy_m
 		factors.append(BattleStrength.Factor.new("formation_terrain", "ground:height", ArmyTerrain.height_factor(repo, delta), Msg.make("battle.reason.height")))
-		factors.append(BattleStrength.Factor.new("formation_terrain", "matchup:arms", BattleMatchup.of_unit(repo, state, code, enemy_codes, attacking),
+		factors.append(BattleStrength.Factor.new("formation_terrain", "matchup:arms", BattleMatchup._of_unit(repo, state, code, enemy_codes, attacking),
 			Msg.make("battle.reason.matchup")))
 	if not attacking:
 		var stance := String(stance_fn.call(code)) if stance_fn.is_valid() else BattleSystem.stance_of(state, code)
@@ -126,7 +126,7 @@ static func _unit_strength(repo: DataRepository, state: GameState, code: String,
 
 
 ## Heads lost, and how many of them are wounded; the rest are dead.
-class Losses:
+class __Losses:
 	var lost := 0
 	var wounded := 0
 	var dead := 0
@@ -138,23 +138,23 @@ class Losses:
 
 
 ## The regiments who share one loss: `rate` per mille of their fit heads together.
-class Share:
+class __Share:
 	var rate := 0
 	var codes: Array[String] = []
 
 
 ## What a round took from each unit, or why it was not fought.
-class Fought:
+class _Fought:
 	extends Answer
 	var tolls: Dictionary[String, UnitToll] = {}
 
 
 ## A side's `fit` heads lost at `loss_permille`: lost = fit x permille / 1000, wounded = lost x share / 1000.
-static func _split_losses(fit: int, loss_permille: int, wounded_share_permille: int) -> Losses:
+static func _split_losses(fit: int, loss_permille: int, wounded_share_permille: int) -> __Losses:
 	@warning_ignore("integer_division")  # whole heads
 	var lost := maxi(0, fit) * loss_permille / 1000
 	@warning_ignore("integer_division")  # whole heads
-	return Losses.new(lost, lost * wounded_share_permille / 1000)
+	return __Losses.new(lost, lost * wounded_share_permille / 1000)
 
 
 ## The state entry a round writes: a foe's own, else the player's regiment's
@@ -171,12 +171,12 @@ static func __entry_of(repo: DataRepository, state: GameState, code: String) -> 
 static func __plan_side(repo: DataRepository, state: GameState, codes: Array, side: String, tier: PendingRound.Toll,
 		reason: Variant, out: Dictionary[String, UnitToll], orders: Array[MenMove.OfUnit], stance_fn: Callable) -> Answer:
 	var side_rate := tier.attacker_loss_permille if side == "att" else tier.defender_loss_permille
-	var groups: Dictionary[Variant, Share] = {}   # who shares one loss: a unit with its own morale stands alone, others by their rate
+	var groups: Dictionary[Variant, __Share] = {}   # who shares one loss: a unit with its own morale stands alone, others by their rate
 	for code: String in codes:
 		var rate := int(tier.unit_loss_permille.get(code, side_rate))
 		var key: Variant = code if tier.unit_morale.has(code) else rate
 		if not groups.has(key):
-			groups[key] = Share.new()
+			groups[key] = __Share.new()
 			groups[key].rate = rate
 		groups[key].codes.append(code)
 	for key: Variant in groups:
@@ -209,7 +209,7 @@ static func __plan_group(repo: DataRepository, state: GameState, codes: Array[St
 	var split := _split_losses(total_fit, loss_permille, tier.wounded_share_permille)
 	if split.lost == 0 and total_fit > 0 and loss_permille > 0 \
 			and codes.all(func(code: String) -> bool: return SmallForce._sworn(Battle.of(state, code), code)):
-		split = Losses.new(1, 0)   # the last men of a last stand fall one by one
+		split = __Losses.new(1, 0)   # the last men of a last stand fall one by one
 	var lost_each := MilitaryRoster.apportion(fits, split.lost)
 	var wounded_each := MilitaryRoster.apportion(lost_each, split.wounded)
 	for i: int in codes.size():
@@ -269,8 +269,8 @@ static func _take_men(repo: DataRepository, state: GameState, battle: Battle, id
 ## What each unit lost and how its morale moved, by code. An exact retry returns the same and
 ## changes nothing (PersonnelReceipt); conflicting reuse of its id is refused.
 static func _apply_round(repo: DataRepository, state: GameState, codes_att: Array, codes_def: Array,
-		tier: PendingRound.Toll, reason: Variant, stance_fn: Callable = Callable(), event_id: String = "") -> Fought:
-	var out := Fought.new()
+		tier: PendingRound.Toll, reason: Variant, stance_fn: Callable = Callable(), event_id: String = "") -> _Fought:
+	var out := _Fought.new()
 	if event_id.strip_edges().is_empty() or Msg.is_blank(reason):
 		out.error = Msg.diag("battle_system.battle_round_needs_stable_event")
 		return out

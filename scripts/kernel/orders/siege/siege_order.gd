@@ -35,4 +35,4 @@ func refusal(_fee: float) -> Dictionary:
 
 func carry_out() -> void:
 	var town := String(params["town"])
-	send(data, state, effects, SiegeGround.commander(data, state, town), carried(town), said(town))
+	_send(data, state, effects, SiegeGround.commander(data, state, town), carried(town), said(town))

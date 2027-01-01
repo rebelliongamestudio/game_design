@@ -9,7 +9,7 @@ func price() -> float:
 
 
 ## Each regiment's drill rests for itself.
-func rest_key() -> String:
+func _rest_key() -> String:
 	return "%s:%s" % [request.action_code, params.get("regiment", "")]
 
 

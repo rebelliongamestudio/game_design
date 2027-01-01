@@ -5,7 +5,7 @@ extends CrownOrder
 
 
 func refusal(fee: float) -> Dictionary:
-	return short_of(fee + data.bal("relief_gold"))
+	return _short_of(fee + data.bal("relief_gold"))
 
 
 func carry_out() -> void:

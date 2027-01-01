@@ -13,12 +13,12 @@ extends RefCounted
 
 const REALM := "realm"
 const PROVINCE := "province"
-const HOUSE := "house"
+const _HOUSE := "house"
 const REGIMENT := "regiment"
 const PERSON := "person"
 const LAW := "law"
 ## In the order the panel offers them.
-const KINDS: Array[String] = [REALM, PROVINCE, HOUSE, REGIMENT, PERSON, LAW]
+const KINDS: Array[String] = [REALM, PROVINCE, _HOUSE, REGIMENT, PERSON, LAW]
 
 const __DEVELOPMENT := "development"
 const __MARKET := "market"
@@ -64,7 +64,7 @@ static func subjects(repo: DataRepository, state: GameState, kind: String) -> Ar
 			out.assign(ArmySystem.realms_in_play(repo, state))
 		PROVINCE:
 			out.assign(repo.provinces.keys())
-		HOUSE:
+		_HOUSE:
 			out.assign(state.realm.houses.keys())
 		REGIMENT:
 			out.assign(state.force.regiments.keys() + state.force.foes.keys())
@@ -92,7 +92,7 @@ static func figures(repo: DataRepository, state: GameState, kind: String, code: 
 			var out := __in_schema(repo, state, [WorldField.people_path(code, "urban_population"), WorldField.people_path(code, "rural_population")])
 			out.append_array(__of_market(repo, state, code))
 			return out
-		HOUSE:
+		_HOUSE:
 			return __of_house(state, code)
 		REGIMENT:
 			return __of_regiment(repo, state, code)
@@ -104,7 +104,7 @@ static func figures(repo: DataRepository, state: GameState, kind: String, code: 
 
 
 ## The number at `path`; null for one that DEV MODE does not set.
-static func figure_at(repo: DataRepository, state: GameState, path: String) -> Figure:
+static func _figure_at(repo: DataRepository, state: GameState, path: String) -> Figure:
 	var parts := path.split(WorldField.SEP)
 	if parts.size() < 2:
 		return null
@@ -121,7 +121,7 @@ static func figure_at(repo: DataRepository, state: GameState, path: String) -> F
 			asked = __of_realm(repo, state, parts[1])
 		__MARKET:
 			asked = __of_market(repo, state, parts[1])
-		HOUSE, REGIMENT, LAW:
+		_HOUSE, REGIMENT, LAW:
 			asked = figures(repo, state, parts[0], path.get_slice(WorldField.SEP, 1))
 	for figure in asked:
 		if figure.path == path:
@@ -130,8 +130,8 @@ static func figure_at(repo: DataRepository, state: GameState, path: String) -> F
 
 
 ## Sets the number at `path` to `value`, a law to one of its values. Msg.ok(), or why not: nothing is changed then.
-static func set_to(repo: DataRepository, state: GameState, path: String, value: Variant) -> Dictionary:
-	var figure := figure_at(repo, state, path)
+static func _set_to(repo: DataRepository, state: GameState, path: String, value: Variant) -> Dictionary:
+	var figure := _figure_at(repo, state, path)
 	if figure == null:
 		return Msg.make("dev.refused.no_number", {"code": path})
 	if figure.law != "":
@@ -147,7 +147,7 @@ static func set_to(repo: DataRepository, state: GameState, path: String, value: 
 	match parts[0]:
 		__DEVELOPMENT:
 			DevelopmentSystem.move(repo, state, parts[1], parts[2], int(to - figure.now), why)
-		HOUSE:
+		_HOUSE:
 			__set_house(repo, state, parts[1], parts[2], int(to - figure.now), why)
 		REGIMENT:
 			return __set_regiment(repo, state, parts[1], parts[2], int(to), why)

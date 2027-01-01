@@ -40,7 +40,7 @@ read `KERNEL_INTERFACE.md`; for the tables and where their data comes from,
   | Layer | Subjects | Who may use what |
   |---|---|---|
   | The top: the day, the orders, the pages | orders: orders and their checks; pages: what a page shows; month: the day, the month, the campaign; and `kernel.gd` | calls the public functions of all below |
-  | The peers | march: the ground, the way, the camps, supply, a land laid waste; post: the couriers' ride, and the letters the king has; sight: what the crown sees and knows; battle; siege; regiments: what a regiment does in its day; enemy: what the enemy wants; council: the story, the council's affairs, the decrees of a law; letters: what gathers the letters for the king | call one another's public functions, for an answer needed on the spot; what needs none is news on the bus (§5.1) |
+  | The peers | march: the ground, the way, the camps, supply, a land laid waste; post: the couriers' ride, and the letters the king has; sight: what the crown sees and knows; battle; siege; regiments: what a regiment does in its day; enemy: what the enemy wants, and the road its hosts are fed by; council: the story, the council's affairs, the decrees of a law; letters: what gathers the letters for the king | call one another's public functions, for an answer needed on the spot; what needs none is news on the bus (§5.1) |
   | The ground | base: the state and what holds and saves it, the tables' reader, dates, messages; land: the map and its manors; people: who there is; realm: money, laws, houses, factions, the realms abroad; market: what each province has for sale, and at what price; force: units, their men, stores and pay | everybody reads its data, but the markets'; its owner alone writes it. land, people, realm, market and force call one another's public functions, and `base` calls none of them. The ground calls no peer: what it must know of one its caller hands in, or it is news |
 
   Only the top's subjects stand in an order, as listed: a rule there names its own and those before it. In the ground
@@ -554,7 +554,7 @@ An order that rides with a courier has two more. What a save keeps of it is a cl
 or stands extends `ColumnErrand`, where the newest wins; one that no regiment takes, a decree or a summons, answers `close`.
 The receipt tells of those alone that have a line for it (`said`).
 
-What an order may be given stands in its row of the action tables, in the column `params`: each param and its kind (`ActionRule.KINDS`).
+What an order may be given stands in its row of the action tables, in the column `params`: each param and its kind (`ActionRule.__KINDS`).
 `ActionSystem` asks that before it reads anything of the order, for a model writes orders too, and a param of the wrong kind is
 refused in words. So a class reads its params as what they are. One that says in its own words what is wrong with a param has
 it down as `own`. `test_order_params.gd` gives every param of every order a value of every kind.

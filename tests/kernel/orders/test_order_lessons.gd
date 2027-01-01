@@ -128,9 +128,9 @@ func test_whatever_the_council_can_propose_has_a_row_and_a_line() -> void:
 	assert_gt(asked.size(), 12)
 	for sug: Suggestion in asked:
 		var req: ActionRequest = sug.request
-		assert_not_null(OrderLessons.row_of(data, req.action_code, req.params), "%s %s" % [req.action_code, req.params])
+		assert_not_null(OrderLessons._row_of(data, req.action_code, req.params), "%s %s" % [req.action_code, req.params])
 	for order in [FactionOrders.SPLIT, FactionOrders.NEGOTIATE]:
-		assert_not_null(OrderLessons.row_of(data, order, {}), order)
+		assert_not_null(OrderLessons._row_of(data, order, {}), order)
 
 
 ## A debt too small to win the house is told as that, and the outcome claims no more than was won.
@@ -159,6 +159,6 @@ func test_every_row_names_an_order_a_seat_and_a_line() -> void:
 		assert_true(data.actions.has(row.order), row.order)
 		assert_true(data.seats.has(row.seat), row.seat)
 		assert_true(data.templates.any(func(line: TemplateLine) -> bool: return line.key == "lesson_" + row.lesson), row.lesson)
-		assert_eq(OrderLessons.row_of(data, row.order, {row.param: row.value}), row, "%s is reached" % row.lesson)
-		if row.param == OrderLesson.LAW:
+		assert_eq(OrderLessons._row_of(data, row.order, {row.param: row.value}), row, "%s is reached" % row.lesson)
+		if row.param == OrderLesson._LAW:
 			assert_true(data.laws.has(row.value), row.value)

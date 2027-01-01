@@ -25,8 +25,29 @@ static func hired(state: GameState) -> Array[String]:
 
 
 ## Whether `company` left the crown because it was not paid.
-static func left_unpaid(state: GameState, company: String) -> bool:
+static func __left_unpaid(state: GameState, company: String) -> bool:
 	return state.army.companies.has(company) and state.army.companies[company].left_why == CompanyService.UNPAID
+
+
+## Why `company` cannot be hired now, its price in gold with it; Msg.ok() when it can.
+static func hire_refusal(repo: DataRepository, state: GameState, company: String) -> Dictionary:
+	if not repo.companies.has(company):
+		return Msg.make("order.refused.no_such_company")
+	var rule := repo.companies[company]
+	var now := serving(state)
+	if now == company:
+		return Msg.make("order.refused.company_yours")
+	if now != "":
+		return Msg.make("order.refused.company_serving", {"company": repo.companies[now].named()})
+	if __left_unpaid(state, company):
+		return Msg.make("order.refused.company_was_unpaid", {"company": rule.named()})
+	if not _is_open(repo, state):
+		return Msg.make("order.refused.company_no_way_in", {"town": _capital(repo)})
+	if __home_of(repo, state, rule) == "":
+		return Msg.make("order.refused.company_no_men", {"company": rule.named()})
+	if Purses.available_gold(state) < rule.gold:
+		return Purses.too_dear(state, rule.gold, Msg.make("order.refused.company_gold", {"company": rule.named(), "gold": Msg.grouped(rule.gold)}))
+	return Msg.ok()
 
 
 ## The crown has paid for the company of `rule`, whose service begins today.
@@ -43,7 +64,7 @@ static func unit_of(state: GameState, company: String) -> String:
 @warning_ignore("integer_division")  # whole gold
 static func _month_gold(repo: DataRepository, rule: CompanyRule) -> int:
 	var wage_milli := MilitaryQuality.from_counts(repo, rule.men, 0).wage_milli
-	return ArmyPay._exact(repo, wage_milli * rule.pay_permille / 1000, 0, Calendar.DAYS_PER_TICK) / ArmyPay.DIVISOR
+	return ArmyPay._exact(repo, wage_milli * rule.pay_permille / 1000, 0, Calendar.DAYS_PER_TICK) / ArmyPay._DIVISOR
 
 
 ## The order that hires each company, in the table's order, unchecked (ActionSystem.check_offers).
@@ -87,7 +108,7 @@ static func step_day(repo: DataRepository, state: GameState) -> void:
 		return
 	var code := unit_of(state, company)
 	if not state.force.army_roster.has(code):
-		if state.absolute_day() >= state.army.companies[company].comes_day and is_open(repo, state):
+		if state.absolute_day() >= state.army.companies[company].comes_day and _is_open(repo, state):
 			__arrive(repo, state, company)
 		return
 	var regiment := state.force.regiments[code]
@@ -110,19 +131,19 @@ static func settle_month(repo: DataRepository, state: GameState) -> void:
 
 
 ## The town a company comes to.
-static func capital(repo: DataRepository) -> String:
+static func _capital(repo: DataRepository) -> String:
 	return repo.kingdoms[repo.resolve_realm("player_realm")].capital_burg
 
 
 ## Whether soldiers can reach the capital: the crown holds it and nobody besieges it.
-static func is_open(repo: DataRepository, state: GameState) -> bool:
-	return ArmySeats.holds(repo, state, repo.resolve_realm("player_realm"), capital(repo)) \
-		and not SiegeGround.besieged(repo, state, capital(repo))
+static func _is_open(repo: DataRepository, state: GameState) -> bool:
+	return ArmySeats.holds(repo, state, repo.resolve_realm("player_realm"), _capital(repo)) \
+		and not SiegeGround.besieged(repo, state, _capital(repo))
 
 
 ## The province the company's men come from: the one of its home realm with the most who can serve;
 ## "" where none has enough.
-static func home_of(repo: DataRepository, state: GameState, rule: CompanyRule) -> String:
+static func __home_of(repo: DataRepository, state: GameState, rule: CompanyRule) -> String:
 	var best := ""
 	var most := rule.men - 1
 	var provinces := repo.provinces.keys()
@@ -143,8 +164,8 @@ static func home_of(repo: DataRepository, state: GameState, rule: CompanyRule) -
 static func __arrive(repo: DataRepository, state: GameState, company: String) -> void:
 	var rule := repo.companies[company]
 	var code := unit_of(state, company)
-	var town := capital(repo)
-	var home := home_of(repo, state, rule)
+	var town := _capital(repo)
+	var home := __home_of(repo, state, rule)
 	var point := CampSlots.free_slot(repo, MapManors.town_point_m(repo, town), rule.arm, ArmyGround.held_taken(repo, state, code), town)
 	if home == "" or point == CampSlots.NONE:
 		return

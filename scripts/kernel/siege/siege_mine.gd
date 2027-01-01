@@ -16,9 +16,9 @@ const EVENT := "ev_36"
 ## The kind of the day's question to the player when a mine of the crown's is about to give way.
 const KIND := DayResolution.SIEGE_EVENT
 ## The kinds of the lines a mine's danger leaves in the siege's history (Siege.Line), by the choice's effect.
-const LINES: Dictionary[String, String] = {"shore": "tunnel_shored", "reroute": "tunnel_rerouted",
+const __LINES: Dictionary[String, String] = {"shore": "tunnel_shored", "reroute": "tunnel_rerouted",
 	"continue": "tunnel_held", "stop": "tunnel_stopped"}
-const COLLAPSED := "tunnel_collapsed"
+const _COLLAPSED := "tunnel_collapsed"
 
 
 # --- Digging -------------------------------------------------------------------------
@@ -83,7 +83,7 @@ static func _spare(repo: DataRepository, state: GameState, rec: Siege, alloc: Di
 	return out
 
 
-## A day's digging for record `id` (SiegeSystem.siege_day, before the bombardment); none on the days the
+## A day's digging for record `id` (SiegeSystem._siege_day, before the bombardment); none on the days the
 ## timbers are shored, and none that the crown cannot pay for.
 static func _dig(repo: DataRepository, state: GameState, id: String) -> void:
 	var rec := Siege.by_id(state, id)
@@ -231,7 +231,7 @@ static func __answer(repo: DataRepository, state: GameState, id: String, choice:
 	var row := __row(repo, choice)
 	var rec := state.siege.siege_to_write(id)
 	rec._write_tunnel()._answer(choice)
-	var kind := LINES[row.effect]
+	var kind := __LINES[row.effect]
 	var about := {"town": rec.town}
 	match row.effect:
 		"shore":
@@ -243,7 +243,7 @@ static func __answer(repo: DataRepository, state: GameState, id: String, choice:
 			__give_up(rec)
 		"continue":
 			if state.rng.randi_range(0, 999) < row.risk_permille:
-				kind = COLLAPSED
+				kind = _COLLAPSED
 				about["dead"] = __bury(repo, state, id)
 				rec = state.siege.siege_to_write(id)
 				rec._set_mine(0)
@@ -253,7 +253,7 @@ static func __answer(repo: DataRepository, state: GameState, id: String, choice:
 ## What a line of a mine's danger says.
 const __TOLD := {"tunnel_shored": "siege.history.tunnel_shored", "tunnel_rerouted": "siege.history.tunnel_rerouted",
 		"tunnel_held": "siege.history.tunnel_held", "tunnel_stopped": "siege.history.tunnel_stopped",
-		COLLAPSED: "siege.history.tunnel_collapsed"}
+		_COLLAPSED: "siege.history.tunnel_collapsed"}
 
 
 static func __pay_shoring(repo: DataRepository, state: GameState, rec: Siege, row: BattleChoice) -> void:

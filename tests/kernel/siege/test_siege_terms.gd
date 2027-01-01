@@ -258,7 +258,7 @@ func _king_besieged() -> void:
 	HostIntent.turn(repo, state, main, "SIEGE", "test")
 	record.target_kind = "town"
 	record.target_id = town
-	EnemyHostMarch._ensure_deployments(repo, state)
+	EnemyHostMarch.ensure_deployments(repo, state)
 	state.siege.sieges.clear()
 	SiegeOpening.ensure_for(repo, state, main)
 	_break_the_wall()
@@ -293,7 +293,7 @@ func test_a_law_that_forbids_yielding_leaves_the_answer_to_the_player() -> void:
 func test_a_hosts_terms_are_put_to_the_player_before_its_storm() -> void:
 	for choice: String in [SiegeTerms.ACCEPT, SiegeTerms.REFUSE]:
 		_king_besieged()
-		HostSieges.settle_day(repo, state)
+		SiegesDay.settle_day(repo, state)
 		assert_true(state.siege.sieges[_id()].terms.waits(), "nobody answers for him")
 		assert_false(state.siege.sieges[_id()].assault_due, "and no storm goes in meanwhile")
 		var pending := SiegeTerms.question(repo, state)
@@ -346,7 +346,7 @@ func test_who_stood_by_the_town_when_it_agreed_is_no_help_that_came() -> void:
 		_king_besieged()
 		var by := _camped_by()
 		Regiment.edit_of(state, by).tie.disengaging = disengaging
-		HostSieges.settle_day(repo, state)
+		SiegesDay.settle_day(repo, state)
 		assert_true(SiegeTerms.choose(repo, state, SiegeTerms.question(repo, state), SiegeTerms.ACCEPT).is_ok())
 		Regiment.edit_of(state, by).tie.disengaging = 0   # it has rallied since
 		assert_eq(SiegeTerms._help_at(repo, state, state.siege.sieges[_id()]), [])

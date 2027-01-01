@@ -52,7 +52,7 @@
   "tests/kernel/battle/test_battle_formation.gd": 4.6,
   "tests/kernel/battle/test_battle_lifecycle.gd": 20.8,
   "tests/kernel/battle/test_battle_lines.gd": 0.0,
-  "tests/kernel/force/test_battle_matchup.gd": 2.8,
+  "tests/kernel/battle/test_battle_matchup.gd": 2.8,
   "tests/kernel/battle/test_battle_merge.gd": 10.0,
   "tests/kernel/battle/test_battle_merge_warrants.gd": 2.6,
   "tests/kernel/battle/test_battle_orders.gd": 10.7,

@@ -2,7 +2,7 @@ class_name HostErrands
 extends RefCounted
 ## The columns of a host that go about its food instead of its war: a party that opens the road again where the crown
 ## has cut it (HostRoad.cut), and foragers once it is hungry (HostHunger). A fight comes before either
-## (EnemyAnswer.called), either before the host's target (EnemyAi._march_host).
+## (EnemyAnswer._called), either before the host's target (EnemyAi.march_host).
 ##
 ## The column its wagons go to never leaves, nor do those that keep the town the host lies before or holds. Nothing of it
 ## is saved: who goes is worked out from where everybody stands, by code and distance alone, so the same
@@ -39,9 +39,9 @@ static func _is_there(repo: DataRepository, state: GameState, code: String, to: 
 
 
 ## The columns that go for the regiments that cut the road of `host`: the nearest to them first, as few as its commander
-## would take the fight with (EnemyAnswer.engages). None where all it can spare would not do, on half rations, and none
+## would take the fight with (EnemyAnswer._engages). None where all it can spare would not do, on half rations, and none
 ## against men behind a town's walls: that is a siege, not an errand. Once its men are at them the party has gone, and
-## whom they still need the fight calls (EnemyAnswer.called). Its carters have told him who stands there.
+## whom they still need the fight calls (EnemyAnswer._called). Its carters have told him who stands there.
 static func _road_party(repo: DataRepository, state: GameState, host: String) -> Array[String]:
 	var out: Array[String] = []
 	var cut := state.enemy.mind_of(host).cut
@@ -58,7 +58,7 @@ static func _road_party(repo: DataRepository, state: GameState, host: String) ->
 	free.sort_custom(func(a: String, b: String) -> bool: return a < b if far[a] == far[b] else far[a] < far[b])
 	for code: String in free:
 		out.append(code)
-		if EnemyAnswer.engages(repo, state, host, out, foes):
+		if EnemyAnswer._engages(repo, state, host, out, foes):
 			return out
 	return []
 
@@ -141,7 +141,7 @@ static func __province_at(repo: DataRepository, state: GameState, at: Vector2i) 
 
 static func __free(repo: DataRepository, state: GameState, host: String) -> Array:
 	var lead := HostRoad.lead_of(repo, state, host)
-	return EnemyAnswer.spared(repo, state, host).filter(func(code: String) -> bool: return code != lead)
+	return EnemyAnswer._spared(repo, state, host).filter(func(code: String) -> bool: return code != lead)
 
 
 ## The point of the manor of `province` nearest to `here` that lies outside every town's reach.

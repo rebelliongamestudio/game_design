@@ -37,9 +37,16 @@ EnemyAi (RefCounted)
 	static func tell_of_gathering(repo: DataRepository, state: GameState) -> void
 	static func beaten(repo: DataRepository, state: GameState, roles: String) -> bool
 	static func plunder_of(repo: DataRepository, state: GameState, roles: String) -> int
+	static func march_host(repo: DataRepository, state: GameState, host_code: String) -> void
+
+EnemyAnswer (RefCounted)
+	static func takes_fight(repo: DataRepository, state: GameState, battle: Battle, side: String) -> bool
 
 EnemyHostMarch (RefCounted)
 	static func eat_day(repo: DataRepository, state: GameState) -> void
+	static func empty_town(repo: DataRepository, state: GameState, host: String) -> void
+	static func ensure_deployments(repo: DataRepository, state: GameState) -> void
+	static func follow_main(repo: DataRepository, state: GameState) -> void
 
 EnemyListener (NewsListener)
 	func subject() -> String
@@ -67,6 +74,9 @@ HostGathers (News)
 
 HostHunger (RefCounted)
 	static func days_of(repo: DataRepository, state: GameState, host: String) -> int
+
+HostIntent (RefCounted)
+	static func turn(repo: DataRepository, state: GameState, host: String, mode: String, why: String, left := "", cause := "") -> void
 
 HostMemory (RefCounted)
 	static func has_set_out(state: GameState, host: String) -> bool
@@ -99,8 +109,20 @@ HostNews (StateRecord)
 		var news := ""
 		var by := ""
 
-HostSieges (RefCounted)
-	static func settle_day(repo: DataRepository, state: GameState) -> void
+HostRoad (RefCounted)
+	const CAMP := "camp"
+	const TOWN := "town"
+	var lead := ""
+	var town := ""
+	var camp_leg := PackedVector2Array()
+	var town_leg := PackedVector2Array()
+	var cut: SupplyLines.OnRoad = null
+	var cut_leg := ""
+	static func has_one(repo: DataRepository, state: GameState, host: String) -> bool
+	static func along(repo: DataRepository, state: GameState, host: String, taken: String, to: Vector2, foes: SupplyLines.Foes = null) -> HostRoad
+	static func lead_of(repo: DataRepository, state: GameState, host: String) -> String
+	static func blockers(repo: DataRepository, state: GameState) -> SupplyLines.Foes
+	func route() -> PackedVector2Array
 
 HostTold (News)
 	var what: HostNews = null

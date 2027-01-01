@@ -14,7 +14,7 @@ extends RefCounted
 ##
 ## A host that sets out from a camp with a depot leaves a guard there in the same way (`_leave_guard`): the least of its
 ## columns, a host of its own that stays in ASSEMBLE (EnemyHost.guards_camp), stands within `camp_burn_reach_m` of the
-## depot (EnemyAi._march_host) and is fed by its realm. It is the
+## depot (EnemyAi.march_host) and is fed by its realm. It is the
 ## host's own column again once that is home and gathers.
 
 ## What stands for the town in the key of a camp's guard.
@@ -109,5 +109,5 @@ static func __who_stays(repo: DataRepository, state: GameState, host: String, to
 	var live := ArmySystem.live_regiments(repo, state, host)
 	if live.any(func(c: String) -> bool: return Battle.of(state, c) != null):
 		return []
-	var out := EnemyAnswer.keepers(repo, state, host, town, live)
+	var out := EnemyAnswer._keepers(repo, state, host, town, live)
 	return out if out.size() < live.size() else []

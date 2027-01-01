@@ -86,7 +86,7 @@ static func pious_morale(repo: DataRepository, state: GameState) -> int:
 
 ## Whether the crown struck at once and the enemy has not yet fought the round he is unready for: he
 ## has no morning left in which to draw off (EnemyAnswer).
-static func _struck(state: GameState, battle: Battle) -> bool:
+static func struck(state: GameState, battle: Battle) -> bool:
 	return battle.happenings.event_modifiers.any(func(m: Battle.Modifier) -> bool:
 		return m.token.ends_with(__STRUCK) and m.until_day >= state.absolute_day())
 

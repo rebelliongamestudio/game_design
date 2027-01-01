@@ -18,7 +18,7 @@ class Known:
 
 
 ## A court's place, or why no letter can reach it.
-class Court:
+class __Court:
 	extends Answer
 	var at := Vector2i.ZERO
 
@@ -120,8 +120,8 @@ static func __would_settle(repo: DataRepository, state: GameState, id: String) -
 	return PrisonerDisposition._settle(repo, StateTx.trial(state), id)
 
 
-static func __court(repo: DataRepository, state: GameState, realm: String) -> Court:
-	var court := Court.new()
+static func __court(repo: DataRepository, state: GameState, realm: String) -> __Court:
+	var court := __Court.new()
 	var capital := repo.capital_of(realm)
 	if capital == null or state.land.realm_of(capital.province_code) != realm:
 		court.error = Msg.make("order.refused.prisoner_no_capital")

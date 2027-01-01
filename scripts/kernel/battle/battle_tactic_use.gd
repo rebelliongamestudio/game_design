@@ -12,7 +12,7 @@ const _TASKS_LEFT: Array[String] = ["retreat", "pursue"]  ## the unit tasks a ta
 class RideOut:
 	var foe := ""  ## the unit they ride at
 	var into_spears := false  ## they charge, and it sets its spears against them (BattleCharge.into_spears)
-	var clash := false  ## it is horse too, and _rides as well (BattleTacticUse.clash)
+	var clash := false  ## it is horse too, and _rides as well (BattleTacticUse._clash)
 	var day := 0  ## of a clash: which of its `days` today is, from 0
 	var days := 1  ## how many days the ride takes
 	var wide := false  ## of a clash: their wings go wide of the foe's (BattleTacticUse._goes_wide)
@@ -64,14 +64,14 @@ static func _closes_in(repo: DataRepository, battle: Battle, code: String, actio
 
 
 ## The foe the king set `code` to face, while that one holds a cell of his front; "" for none.
-static func aim(battle: Battle, code: String) -> String:
+static func _aim(battle: Battle, code: String) -> String:
 	var foe := String(battle.conduct.targets.get(code, ""))
 	return foe if BattleLines._in_front(battle, foe) else ""
 
 
 ## Whether `code` and `foe` are two units of horse that meet each by its tactic: both ride, every day
 ## while they face each other, and neither stands to be charged.
-static func clash(repo: DataRepository, state: GameState, battle: Battle, code: String, foe: String) -> bool:
+static func _clash(repo: DataRepository, state: GameState, battle: Battle, code: String, foe: String) -> bool:
 	if not battle.ground.joined_day >= 0 or battle.town != "":
 		return false
 	return [code, foe].all(func(unit: String) -> bool:
@@ -95,7 +95,7 @@ static func __martial(state: GameState, code: String) -> int:
 
 
 ## Units whose middle is gone go on as a charge (TacticRule.middle_permille); after a day's losses.
-static func settle(repo: DataRepository, state: GameState, battle: Battle) -> void:
+static func _settle(repo: DataRepository, state: GameState, battle: Battle) -> void:
 	for code: String in battle.conduct.chosen():
 		if not code in battle.att.units + battle.def.units:
 			continue
@@ -103,7 +103,7 @@ static func settle(repo: DataRepository, state: GameState, battle: Battle) -> vo
 		if gone == 0:
 			continue
 		var fit := ArmySystem.fit_count(repo, state, code)
-		if fit * 1000 <= BattleReport.brought(battle, code) * (1000 - gone):
+		if fit * 1000 <= BattleReport._brought(battle, code) * (1000 - gone):
 			battle.conduct.tactics[code] = "charge"
 
 
@@ -126,7 +126,7 @@ static func __can_strike(repo: DataRepository, state: GameState, battle: Battle,
 ## Whether `code` acts on its tactic today against `foe`, the block it fights.
 static func __acts(repo: DataRepository, state: GameState, battle: Battle, code: String, foe: String) -> bool:
 	var tactic := of(battle, code)
-	if clash(repo, state, battle, code, foe):
+	if _clash(repo, state, battle, code, foe):
 		return true
 	if tactic != "" and tactic in BattleCharge.CHARGES:
 		return BattleCharge._charging(repo, state, battle, code, foe)
@@ -181,7 +181,7 @@ static func riding_out(repo: DataRepository, state: GameState, battle: Battle, f
 			var foe := pair._faced(side)
 			for code in pair.fighters(side):
 				var tactic := of(met, code)
-				if clash(repo, state, met, code, foe):
+				if _clash(repo, state, met, code, foe):
 					out[code] = __met(repo, state, met, code, foe)
 				elif BattleCharge._charging(repo, state, met, code, foe) if tactic in BattleCharge.CHARGES \
 						else repo.battle_tactics[tactic].arm == BattleTactics._HORSE and __acts(repo, state, met, code, foe):
@@ -209,7 +209,7 @@ static func __open_foe(repo: DataRepository, state: GameState, battle: Battle, c
 				or not BattleEngagement.stands(repo, state, battle, foe):
 			continue
 		var at := BattleLines.cell_of(battle, foe).file
-		var key := [0 if foe == aim(battle, code) else 1, absi(at - file), at]
+		var key := [0 if foe == _aim(battle, code) else 1, absi(at - file), at]
 		if best == "" or key < best_key:
 			best = foe
 			best_key = key

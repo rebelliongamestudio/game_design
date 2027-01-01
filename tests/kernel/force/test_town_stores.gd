@@ -171,7 +171,7 @@ func test_the_supply_day_leaves_a_besieged_towns_goods() -> void:
 		Play.place(repo, s, regiment, at, ArmySystem.ORDER_GARRISON)
 	HostIntent.turn(repo, s, host, EnemyHost.MODE_SIEGE, "test")
 	s.force.host_to_write(host).aim(EnemyHost.KIND_TOWN, town)
-	EnemyHostMarch._ensure_deployments(repo, s)
+	EnemyHostMarch.ensure_deployments(repo, s)
 	assert_true(TownPasses.is_besieged(repo, s, town), "premise: besieged")
 	s.realm.strategic -= 50.0
 	TownStores.reconcile(repo, s, TownPasses.besieged_towns(repo, s))

@@ -35,7 +35,7 @@ func _fixture(flip: bool) -> Dictionary:
 	state.day = 7
 	state.realm.treasury = 100
 	for b: Battle in state.battle.battles:
-		BattleFormation.ensure(b)
+		BattleFormation._ensure(b)
 		BattleReport._enroll(state, b, String(b.att.units[0]), "att")
 		BattleReport._enroll(state, b, String(b.def.units[0]), "def")
 		BattleDeployment._choose_ground(repo, state, b)
@@ -54,7 +54,7 @@ func test_alias_reissue_keeps_pending_metres_and_stops_the_real_walk_after_json(
 		var f := _fixture(flip)
 		assert_eq(_receive(f, "original").status, "received")
 		assert_false(BattleTaskSystem.credit_pursuit(f.repo, f.state, f.p2, 400))
-		assert_eq(BattleMerge.day(f.repo, f.state).size(), 1)
+		assert_eq(BattleMerge._day(f.repo, f.state).size(), 1)
 		assert_eq(Battle.canonical(f.state, 2), 1)
 		var req := ActionRequest.make("BATTLE_TASK", {"request_id": "reissue", "regiment": f.p2,
 			"battle_id": 1, "task": "pursue", "target_unit": f.f2, "max_route_m": 1000})
@@ -117,7 +117,7 @@ func test_alias_reissue_canonical_region_keeps_progress_but_new_limits_or_target
 	var region := here + "|" + other if here < other else other + "|" + here
 	_receive(f, "original", {"region": region})
 	assert_false(BattleTaskSystem.credit_pursuit(f.repo, f.state, f.p2, 800))
-	BattleMerge.day(f.repo, f.state)
+	BattleMerge._day(f.repo, f.state)
 	var same := _receive(f, "same", {"battle_id": 1,
 		"region": other + "|" + here + "|" + other})
 	assert_eq(same.pursuit.route_m, 800)

@@ -140,7 +140,7 @@ func test_digging_on_may_bury_men_and_the_work() -> void:
 	assert_true(SiegeMine.choose(repo, state, asked, "continue").is_ok())
 	assert_eq(siege.record().mine, 0)
 	assert_eq(ArmySystem.fit_count(repo, state, lead), men - int(repo.bal("siege_mine_collapse_dead")))
-	assert_eq(_kinds().back(), SiegeMine.COLLAPSED)
+	assert_eq(_kinds().back(), SiegeMine._COLLAPSED)
 
 
 func test_digging_on_may_hold() -> void:
@@ -244,7 +244,7 @@ func test_a_host_digs_without_gold_and_the_king_is_told() -> void:
 	HostIntent.turn(repo, state, host, "SIEGE", "test")
 	record.target_kind = "town"
 	record.target_id = town
-	EnemyHostMarch._ensure_deployments(repo, state)
+	EnemyHostMarch.ensure_deployments(repo, state)
 	state.siege.sieges.clear()
 	SiegeOpening.ensure_for(repo, state, host)
 	var events := Play.sieges_day(repo, state)

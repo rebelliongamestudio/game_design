@@ -6,7 +6,7 @@ var said: Dictionary = {}   ## how, a message
 
 
 ## The news that brings `p_said` to the king.
-static func of(p_said: Dictionary) -> AttackOver:
+static func _of(p_said: Dictionary) -> AttackOver:
 	var out := AttackOver.new()
 	out.said = p_said.duplicate(true)
 	return out

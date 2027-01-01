@@ -18,6 +18,6 @@ func task_refusal(told: Array[String]) -> Dictionary:
 func carry_out() -> void:
 	var issued := ArmyTasks.cancel(state, str(params["task_id"]), String(params["request_id"]))
 	if issued.is_ok():
-		ride_out(issued, Msg.make("outcome.carry.area_recall"))
+		_ride_out(issued, Msg.make("outcome.carry.area_recall"))
 	else:
 		failed = issued.error

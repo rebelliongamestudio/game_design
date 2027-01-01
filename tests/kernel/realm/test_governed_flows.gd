@@ -62,7 +62,7 @@ func _supply_town(code: String) -> String:
 	var towns := eligible.keys()
 	towns.sort()
 	for town: String in towns:
-		if Msg.is_ok(eligible[town]) and SupplyLines.cut_point(data, s, SupplyLines.road_px(data, s, code, town)) == null:
+		if Msg.is_ok(eligible[town]) and SupplyLines._cut_point(data, s, SupplyLines.road_px(data, s, code, town)) == null:
 			return town
 	return ""
 

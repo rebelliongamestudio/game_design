@@ -253,4 +253,4 @@ func test_every_reader_takes_the_need_under_the_laws() -> void:
 	assert_eq(state.market.provinces[code].shelf("civil").stock, stock, "the opening of a market")
 	var answers := MarketAnswers.new(repo, func() -> GameState: return state)
 	assert_eq(answers.cover(code, "civil"), MarketPrice._cover(repo, stock, need), "the cover asked for")
-	assert_eq(DevNumbers.figure_at(repo, state, "market.%s.civil_stock" % code).most, 100.0 * need, "DEV MODE's limit")
+	assert_eq(DevNumbers._figure_at(repo, state, "market.%s.civil_stock" % code).most, 100.0 * need, "DEV MODE's limit")

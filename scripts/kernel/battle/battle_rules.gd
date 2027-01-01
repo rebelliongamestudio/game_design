@@ -26,7 +26,7 @@ static func _negotiate(ours: Dictionary[String, ParleyTerms.Term], theirs: Dicti
 
 ## Freeze once at contact. Later laws, commanders and reinforcements inherit it. It binds only the units that
 ## were its parties: the sides' members at contact, and the reinforcements that join that battle.
-static func freeze(repo: DataRepository, state: GameState, battle: Battle) -> void:
+static func _freeze(repo: DataRepository, state: GameState, battle: Battle) -> void:
 	if battle.talk.parley != null:
 		return
 	var proposals := ParleyTerms.Proposals.new()

@@ -76,10 +76,10 @@ func test_regard_minus_10_sends_half_and_shield_money_for_the_rest() -> void:
 	var four := _four()
 	var r := HouseSummons._answer(data, s, "Harrow", four)
 	assert_eq([r.answer, r.sent], ["half", four.slice(0, 2)])
-	var shield := _keep(four.slice(2)) * 1500 / 1000 / ArmyPay.DIVISOR
+	var shield := _keep(four.slice(2)) * 1500 / 1000 / ArmyPay._DIVISOR
 	assert_gt(shield, 0)
 	assert_eq(r.shield_gold, shield)
-	HouseBook.edit_of(s, "Harrow").purse = _keep(four.slice(0, 2)) / ArmyPay.DIVISOR + 3
+	HouseBook.edit_of(s, "Harrow").purse = _keep(four.slice(0, 2)) / ArmyPay._DIVISOR + 3
 	assert_eq(HouseSummons._answer(data, s, "Harrow", four).shield_gold, 3, "capped by the purse")
 
 @warning_ignore("integer_division")
@@ -87,7 +87,7 @@ func test_regard_minus_40_sends_money_for_all() -> void:
 	_regard(-40)
 	var four := _four()
 	var r := HouseSummons._answer(data, s, "Harrow", four)
-	assert_eq([r.answer, r.sent, r.shield_gold], ["money", [], _keep(four) * 1500 / 1000 / ArmyPay.DIVISOR])
+	assert_eq([r.answer, r.sent, r.shield_gold], ["money", [], _keep(four) * 1500 / 1000 / ArmyPay._DIVISOR])
 
 func test_regard_minus_70_refuses_and_pays_nothing() -> void:
 	_regard(-70)
@@ -98,7 +98,7 @@ func test_regard_minus_70_refuses_and_pays_nothing() -> void:
 func test_a_purse_that_keeps_one_regiment_sends_one() -> void:
 	_regard(25)
 	var four := _four()
-	HouseBook.edit_of(s, "Harrow").purse = _keep(four.slice(0, 1)) / ArmyPay.DIVISOR
+	HouseBook.edit_of(s, "Harrow").purse = _keep(four.slice(0, 1)) / ArmyPay._DIVISOR
 	assert_eq(HouseSummons._answer(data, s, "Harrow", four).sent, four.slice(0, 1))
 
 func test_an_empty_purse_still_sends_one() -> void:

@@ -107,7 +107,7 @@ func test_the_preview_counts_a_military_laws_couriers() -> void:
 func test_an_unchanged_laws_preview_rides_nothing() -> void:
 	var p := LawDecrees.preview(repo, s, "tax_rate", LawSystem.decreed(repo, s, "tax_rate"))
 	assert_eq(p.key, "unchanged")
-	assert_eq(p.error, LawDecrees.refusal(repo, s, "tax_rate", LawSystem.decreed(repo, s, "tax_rate")))
+	assert_eq(p.error, LawDecrees.refusal_of(repo, s, "tax_rate", LawSystem.decreed(repo, s, "tax_rate")).error)
 	assert_eq(p.couriers, 0, "no recipients counted")
 	assert_eq(p.fee, 0)
 	assert_eq(p.gold, 0)
@@ -183,7 +183,7 @@ func test_a_raised_tax_drifts_as_the_old_order_did() -> void:
 		assert_eq(float(plain[ax]), 0.0, "a law with no old signature drifts no one")
 
 
-## LAW_SET is its decree (DecreeingOrder.is_judged_beside): nobody's opinion moves twice for the same reason.
+## LAW_SET is its decree (DecreeingOrder._is_judged_beside): nobody's opinion moves twice for the same reason.
 func test_the_council_judges_a_law_once() -> void:
 	var now := int(LawSystem.decreed(repo, s, "tax_rate"))
 	var out := actions.execute(_law("tax_rate", str(now + 1)), s)
@@ -283,5 +283,5 @@ func test_each_refusal_has_its_key_and_a_cooldown_its_days() -> void:
 	assert_eq(LawDecrees.refusal_of(repo, s, "tax_rate", back).days, 1, "the last day of the month before")
 	s.tick = until
 	assert_eq(LawDecrees.refusal_of(repo, s, "tax_rate", back).key, "", "the named month: free again")
-	assert_eq(LawDecrees.refusal(repo, s, "tax_rate", v), Msg.make("order.refused.law_unchanged", {"law_label": "tax_rate", "value_word_lower": v}),
+	assert_eq(LawDecrees.refusal_of(repo, s, "tax_rate", v).error, Msg.make("order.refused.law_unchanged", {"law_label": "tax_rate", "value_word_lower": v}),
 		"the order's own message names the law and the value (the model and the news read its words)")

@@ -8,8 +8,8 @@ extends RefCounted
 ## His courier rides alone to the province's scope key (Courier.wastes) and is no more than his order's name.
 
 const ORDER := CourierOrder.WASTE
-const HAZARD_KIND := "Wasted"
-const HAZARD_PREFIX := "wasted:"
+const _HAZARD_KIND := "Wasted"
+const __HAZARD_PREFIX := "wasted:"
 ## The kind of the card that says what the order costs and brings (`terms`).
 const SHEET := "waste_land"
 
@@ -75,7 +75,7 @@ static func arrive(repo: DataRepository, state: GameState, c: Courier) -> Courie
 
 ## The hazard id of `province`'s laying waste.
 static func hazard_of(province: String) -> String:
-	return HAZARD_PREFIX + province
+	return __HAZARD_PREFIX + province
 
 
 ## The months until `province`, laid waste, is whole again; 0 for land that is not.
@@ -90,10 +90,10 @@ static func burnt_permille(state: GameState) -> Dictionary[String, int]:
 	var out: Dictionary[String, int] = {}
 	for id: String in Hazards.active_ids(state):
 		var h := state.country.hazards[id]
-		if h.kind == HAZARD_KIND and h.end > h.start:
+		if h.kind == _HAZARD_KIND and h.end > h.start:
 			var days := (h.end - state.tick) * Calendar.DAYS_PER_TICK - (state.day - 1)
 			@warning_ignore("integer_division")  # whole per mille
-			out[id.trim_prefix(HAZARD_PREFIX)] = clampi(days * 1000 / ((h.end - h.start) * Calendar.DAYS_PER_TICK), 0, 1000)
+			out[id.trim_prefix(__HAZARD_PREFIX)] = clampi(days * 1000 / ((h.end - h.start) * Calendar.DAYS_PER_TICK), 0, 1000)
 	return out
 
 
@@ -129,8 +129,8 @@ static func __months_back(repo: DataRepository, permille: int) -> int:
 static func __lay_hazard(repo: DataRepository, state: GameState, province: String) -> void:
 	var cells := Array(state.land.manors_of(province)).filter(func(cell: int) -> bool:
 		return MapManors.foe_town_of(repo, state, cell) == "")
-	Hazards.add(state, hazard_of(province), HAZARD_KIND, Msg.make("hazard.label.wasted", {"province": province}), cells,
-		state.tick, HazardKind.find(repo, HAZARD_KIND).end_from(state.tick), "waste")
+	Hazards.add(state, hazard_of(province), _HAZARD_KIND, Msg.make("hazard.label.wasted", {"province": province}), cells,
+		state.tick, HazardKind.find(repo, _HAZARD_KIND).end_from(state.tick), "waste")
 
 
 static func __toll_words(repo: DataRepository) -> Dictionary:
@@ -139,7 +139,7 @@ static func __toll_words(repo: DataRepository) -> Dictionary:
 
 ## What the fire takes from the enemy and from the realm.
 static func __say_the_fire(card: FactCard, repo: DataRepository, state: GameState, province: String) -> void:
-	var kind := HazardKind.find(repo, HAZARD_KIND)
+	var kind := HazardKind.find(repo, _HAZARD_KIND)
 	card.say("waste_forage", Msg.make("card.waste_land.forage"))
 	card.say("waste_back", Msg.make("card.waste_land.back", {"n": __months_back(repo, 1000)}))
 	@warning_ignore("integer_division")  # whole per cent

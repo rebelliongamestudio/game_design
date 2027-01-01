@@ -10,7 +10,7 @@ func cell() -> int:
 	return cell_of(data, params)
 
 
-func no_manor() -> Dictionary:
+func _no_manor() -> Dictionary:
 	return Msg.make("order.refused.no_manor", {"name": __named(params)})
 
 
@@ -22,12 +22,12 @@ func unfit(_at: int) -> Dictionary:
 func refusal(_fee: float) -> Dictionary:
 	var at := cell()
 	if at < 0:
-		return no_manor()
+		return _no_manor()
 	return unfit(at) if MapManors.in_players_realm(data, state, at) else Msg.make("order.refused.manor_outside_realm", {"manor": at})
 
 
 ## Msg.ok(), or that the manor is not the crown's.
-func not_crowns(at: int) -> Dictionary:
+func _not_crowns(at: int) -> Dictionary:
 	return Msg.ok() if MapManors.is_crowns(data, state, at) else Msg.make("order.refused.manor_not_crowns", {"manor": at})
 
 

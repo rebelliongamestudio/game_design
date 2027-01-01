@@ -87,14 +87,14 @@ static func hosts_told(s: GameState) -> Array[HostNews]:
 ## The sieges' day on the battle events `fight`, and what it tells.
 static func sieges_day(repo: DataRepository, s: GameState, fight: Array[BattleNews] = []) -> Array[SiegeNews]:
 	tell_fights(repo, s, fight)
-	return sieges_tell(s, func() -> void: HostSieges.settle_day(repo, s))
+	return sieges_tell(s, func() -> void: SiegesDay.settle_day(repo, s))
 
 
 ## Tells on the bus what `events` say was fought at the towns.
 static func tell_fights(repo: DataRepository, s: GameState, events: Array[BattleNews]) -> void:
 	for event in events:
 		if (event is BattleNews.Round or event is BattleNews.Over) and event.field.town != "":
-			NewsBus.post(repo, s, FoughtAtTown.of(event))
+			NewsBus.post(repo, s, FoughtAtTown._of(event))
 
 
 ## What is told of the towns while `run` runs (SiegeTold). It stays in the letters' inbox with the rest.

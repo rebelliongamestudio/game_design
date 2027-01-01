@@ -6,17 +6,17 @@ extends GoodsTrade
 ## whose goods they are.
 
 ## The crown's, where `from` does not say, or the king's own as lord of his land. The treasury is paid for both.
-const CROWN := "crown"
-const LORD := "lord"
+const __CROWN := "crown"
+const _LORD := "lord"
 
 
 func refusal(_fee: float) -> Dictionary:
-	var bad := trade_refusal()
+	var bad := _trade_refusal()
 	if not Msg.is_ok(bad):
 		return bad
-	if not String(params.get("from", CROWN)) in [CROWN, LORD]:
+	if not String(params.get("from", __CROWN)) in [__CROWN, _LORD]:
 		return Msg.make("order.refused.bad_pool")
-	return LordGoods.refused_amount(data, state, __sold_metric(), String(params["pool"]), int(params["gold"]))
+	return LordGoods._refused_amount(data, state, __sold_metric(), String(params["pool"]), int(params["gold"]))
 
 
 func carry_out() -> void:
@@ -35,7 +35,7 @@ func carry_out() -> void:
 
 func __sold_metric() -> String:
 	var pool := String(params["pool"])
-	return "lord_" + pool if String(params.get("from", CROWN)) == LORD else crowns_metric(pool)
+	return "lord_" + pool if String(params.get("from", __CROWN)) == _LORD else _crowns_metric(pool)
 
 
 ## What the goods an order's `named` params say bring the treasury today, whole gold, before the order's fee.

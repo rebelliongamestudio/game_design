@@ -1,0 +1,581 @@
+What the rest of the game may use of scripts/kernel/regiments (KERNEL_INTERNALS.md §1). Written by tools/module_api.gd.
+
+ArmyConduct (RefCounted)
+	static func grievance_of(state: GameState, kingdom: String) -> int
+	static func lay_hazard(repo: DataRepository, state: GameState, province: String) -> void
+	static func settle_units(repo: DataRepository, state: GameState) -> void
+	static func day_step(repo: DataRepository, state: GameState, today := SupplyToday.new()) -> Array[RegimentNews]
+
+ArmyGear (RefCounted)
+	static func settle_month(repo: DataRepository, state: GameState, besieged: Array[String]) -> Array[Change.OfMetric]
+	static func short_in(lines: Array[Change.OfMetric]) -> int
+
+ArmyGroup (StateRecord)
+	var id := ""
+	var name := ""
+	var members: Array[String] = []
+	var formed_tick := 0
+	var formed_day := 0
+	static func find(state: GameState, of_id: String) -> ArmyGroup
+	func lose(code: String) -> void
+
+ArmyGroups (RefCounted)
+	class Formed
+		var id := ""
+		static func none(why: Dictionary) -> Formed
+	static func eligible(repo: DataRepository, state: GameState, code: String) -> bool
+	static func group_of(state: GameState, code: String) -> String
+	static func form(repo: DataRepository, state: GameState, codes: Array, reason: Variant) -> Formed
+	static func disband(repo: DataRepository, state: GameState, id: String, reason: Variant) -> bool
+	static func leave(repo: DataRepository, state: GameState, code: String, reason: Variant) -> void
+	static func let_go(repo: DataRepository, state: GameState) -> void
+	static func summary(repo: DataRepository, state: GameState, id: String) -> FactCard.Group
+
+ArmyPay (RefCounted)
+	static func step_day(repo: DataRepository, state: GameState, days := 1) -> void
+	class Paid
+		var crown := 0
+		var houses: Dictionary[String, int] = {}
+		var owed := 0
+	static func settle_month(repo: DataRepository, state: GameState) -> Paid
+	static func settle_arrears(repo: DataRepository, state: GameState) -> void
+	static func unpaid_leave(repo: DataRepository, state: GameState) -> void
+	static func month_bill(repo: DataRepository, state: GameState) -> int
+	class Upkeep
+		var code := ""
+		var here := 0
+		var at_home := 0
+	static func month_of_each(repo: DataRepository, state: GameState) -> Dictionary[String, Upkeep]
+
+ArmySieges (RefCounted)
+	static func can_besiege(repo: DataRepository, state: GameState, realm: String, town: String) -> bool
+	static func unknown_refusal(repo: DataRepository, state: GameState, town: String) -> Dictionary
+	static func order_for(repo: DataRepository, state: GameState, codes: Array, town: String) -> ActionRequest
+	static func tasks_at(state: GameState, town: String) -> Array[ArmyTask]
+
+ArmyTask (StateRecord)
+	class Revision
+		var kind := ""
+		var center_x_m := 0
+		var center_y_m := 0
+		var radius_m := 0
+		var known_target_id := ""
+		var encounter_policy := ""
+		var cancel := false
+		var issued_day := 0
+		var sequence := 0
+		func center() -> Vector2i
+	class Member
+		const PENDING := "pending"
+		const RECEIVED := "received"
+		const CANCELLED := "cancelled"
+		const TRAVELLING := "travelling"
+		const PAUSED_BATTLE := "paused_battle"
+		const AWAITING_SEARCH := "awaiting_search"
+		const BESIEGING := "besieging"
+		const DONE := "done"
+		const FAILED := "failed"
+		var status := PENDING
+		var received_revision := 0
+		var received_day := 0
+		var released := false
+		var phase := ""
+		var reason: Variant = ""
+		var travel_day := -1
+		var travel_revision := 0
+	class Entry
+		var day := 0
+		var about := 0
+		var status := ""
+		var unit := ""
+		var reason: Variant = ""
+	class Request
+		var params := {}
+		var outcome := {}
+	var id := ""
+	var revisions: Array[Revision] = []
+	var units: Dictionary[String, Member] = {}
+	var history: Array[Entry] = []
+	var requests: Dictionary[String, Request] = {}
+	static func find(state: GameState, p_id: String) -> ArmyTask
+	func newest() -> int
+	func numbered(n: int) -> Revision
+	func label(repo: DataRepository) -> Variant
+	func held_units() -> Array[String]
+	func live_units() -> Array[String]
+	func note(day: int, about: int, status: String, unit: String, reason: Variant) -> void
+
+ArmyTasks (RefCounted)
+	static func known_town(repo: DataRepository, state: GameState, burg: String) -> bool
+	class Preview
+		var units: Array[UnitLine] = []
+		var towns: Array = []
+		var target := ""
+		var cells := 0
+		var gold := 0
+		var courier := false
+		var encounter_policy := ""
+		var law_limits: Array = []
+		static func refused(why: Variant) -> Preview
+	class UnitLine
+		var code := ""
+		var commander_id := ""
+		var eta_days := 0
+	class Issued
+		var id := ""
+		var revision := 0
+		var units: Array[String] = []
+		static func refused(why: Variant) -> Issued
+	class Receipt
+		const RECEIVED := "received"
+		const CANCELLED := "cancelled"
+		const SUPERSEDED := "superseded"
+		const INVALID := "invalid"
+		var status := RECEIVED
+		var said: Variant
+	static func preview(repo: DataRepository, state: GameState, realm: String, task: Dictionary) -> Preview
+	static func courier_fees(repo: DataRepository, state: GameState, codes: Array) -> int
+	static func task_by_request(state: GameState, rid: String) -> ArmyTask
+	static func keep_request(state: GameState, id: String, rid: String, params: Dictionary) -> void
+	static func file_receipt(state: GameState, rid: String, outcome: OrderOutcome) -> void
+	static func issue(repo: DataRepository, state: GameState, task: Dictionary, request_id := "") -> Issued
+	static func cancel(state: GameState, id: String, request_id := "") -> Issued
+	static func receive(repo: DataRepository, state: GameState, id: String, revision: int, unit: String) -> Receipt
+	static func reached_words(repo: DataRepository, given: ArmyTask.Revision, revision: int) -> Dictionary
+	static func release(state: GameState, unit: String, reason: Variant) -> void
+	static func lapse(state: GameState, id: String, revision: int, unit: String, reason: Variant) -> void
+	static func besiegers(state: GameState) -> Dictionary[String, String]
+	static func pause_battles(state: GameState) -> Array
+	static func step_day(repo: DataRepository, state: GameState) -> void
+
+ArmyTraining (RefCounted)
+	const FIGURE := "army_quality"
+	static func under_orders(repo: DataRepository, state: GameState) -> Array[String]
+	static func quality(repo: DataRepository, state: GameState) -> float
+	static func pupils(repo: DataRepository, state: GameState) -> Array[String]
+	static func price(repo: DataRepository, state: GameState) -> int
+	static func price_of(repo: DataRepository, state: GameState, code: String) -> int
+	static func drill(repo: DataRepository, state: GameState, why: Variant) -> Change.OfMetric
+	static func drill_one(repo: DataRepository, state: GameState, code: String, why: Variant) -> Change.OfMetric
+	static func camp_day(repo: DataRepository, state: GameState) -> void
+	static func shift(repo: DataRepository, state: GameState, points: int, why: Variant) -> Change.OfMetric
+	static func set_to(state: GameState, code: String, to: int) -> void
+	static func wear_month(repo: DataRepository, state: GameState, why: Variant) -> Change.OfMetric
+	static func untended_month(repo: DataRepository, state: GameState, share: float, why: Variant) -> Change.OfMetric
+
+CampBurning (RefCounted)
+	static func unfit(repo: DataRepository, state: GameState, host: String) -> Dictionary
+	static func refusal(repo: DataRepository, state: GameState, code: String, host: String) -> Dictionary
+	static func day_step(repo: DataRepository, state: GameState) -> void
+	static func send(entry: Regiment, host: String) -> void
+
+CampBurningOver (News)
+	var said: Dictionary = {}
+
+CampOrders (RefCounted)
+	const PITCH := "ARMY_CAMP"
+	const STRIKE := "ARMY_CAMP_STRIKE"
+	const DRILL := "ARMY_DRILL"
+	static func pitch_refusal(repo: DataRepository, state: GameState, code: String) -> Dictionary
+	static func strike_refusal(state: GameState, code: String) -> Dictionary
+	static func pitch(repo: DataRepository, state: GameState, code: String, today_is_over: bool) -> Dictionary
+	static func strike(state: GameState, code: String, today_is_over: bool) -> Dictionary
+
+CarryLoad (WordedRow)
+	var days := 0
+	var pace_permille := 1000
+	var label := ""
+	static func of(line: CsvLine) -> CarryLoad
+	func named() -> Variant
+
+Companies (RefCounted)
+	const HIRE := "MERCENARY_HIRE"
+	const DISMISS := "MERCENARY_DISMISS"
+	static func serving(state: GameState) -> String
+	static func hired(state: GameState) -> Array[String]
+	static func hire_refusal(repo: DataRepository, state: GameState, company: String) -> Dictionary
+	static func hire(state: GameState, rule: CompanyRule) -> void
+	static func unit_of(state: GameState, company: String) -> String
+	static func offers(repo: DataRepository) -> Array[OrderOffer]
+	static func farewell_gold(repo: DataRepository, state: GameState) -> int
+	static func farewell(repo: DataRepository, state: GameState, code: String) -> OrderOffer
+	static func dismiss(repo: DataRepository, state: GameState) -> Answer
+	static func step_day(repo: DataRepository, state: GameState) -> void
+	static func settle_month(repo: DataRepository, state: GameState) -> void
+
+CompanyRule (WordedRow)
+	var company := ""
+	var label := ""
+	var arm := ""
+	var men := 0
+	var home_realm := ""
+	var gold := 0
+	var days := 0
+	var pay_permille := 1000
+	var training := 0
+	var morale := 0
+	static func of(line: CsvLine) -> CompanyRule
+	func named() -> Variant
+
+HouseLevies (RefCounted)
+	static func order_refusal(repo: DataRepository, state: GameState, req: ActionRequest) -> Dictionary
+	static func engaged(repo: DataRepository, state: GameState, code: String) -> bool
+	static func step_day(repo: DataRepository, state: GameState) -> void
+	static func send_home(repo: DataRepository, state: GameState, family: String, codes: Array, early_ok: bool) -> Array
+	static func keep_for_crown(state: GameState, code: String) -> void
+	static func walk_home(repo: DataRepository, state: GameState, code: String, town: String, why: Dictionary) -> void
+	static func settle_month(repo: DataRepository, state: GameState) -> void
+	static func serving(repo: DataRepository, state: GameState, family: String) -> Array
+	static func ensure(repo: DataRepository, state: GameState) -> void
+	static func settle_owners(repo: DataRepository, state: GameState) -> void
+	static func defend_day(repo: DataRepository, state: GameState) -> void
+
+HouseSummons (RefCounted)
+	class Reply
+		var answer := ""
+		var delay_days := 0
+		var sent: Array[String] = []
+		var asked := 0
+		var shield_gold := 0
+		var score: Dictionary[String, int] = {}
+		var next_gap := 0
+		var worth := 0
+	class Ground
+		var foes: Array = []
+		var held := {}
+		var regards := {}
+		static func of(repo: DataRepository, state: GameState, families: Array, memory_delta := 0) -> Ground
+	static func answers(repo: DataRepository, state: GameState, families: Array) -> Dictionary[String, Reply]
+	static func send(repo: DataRepository, state: GameState, family: String, wanted: Array) -> Courier
+	static func arrive(repo: DataRepository, state: GameState, family: String) -> void
+	static func counter_refusal(repo: DataRepository, state: GameState, family: String) -> Dictionary
+	static func counter(repo: DataRepository, state: GameState, family: String, offer: Dictionary) -> Reply
+	static func refusal(repo: DataRepository, state: GameState, family: String, wanted: Array = []) -> Dictionary
+
+IdleRegiments (RefCounted)
+	const CROWN_HOME := "CROWN_SEND_HOME"
+	static func offers(repo: DataRepository, state: GameState) -> Array[OrderOffer]
+	static func of_crown(repo: DataRepository, state: GameState) -> Array[String]
+	static func home_of(repo: DataRepository, state: GameState, code: String) -> String
+
+MarchForecast (RefCounted)
+	const NEVER := -1
+	static func march_days_between(repo: DataRepository, state: GameState, code: String, from: Vector2, to: Vector2, start_day: int = -1, waypoints: Array = [], carry := -1, max_days: int = -1, way: Array[Vector2i] = []) -> int
+	static func days_out(repo: DataRepository, state: GameState, code: String) -> int
+	static func never_word(state: GameState, codes: Array) -> Dictionary
+	static func never_why(state: GameState, codes: Array) -> Dictionary
+	static func held(state: GameState, codes: Array) -> Array
+	static func arrival_days(repo: DataRepository, state: GameState, code: String, dest_px: Vector2, from_px := Vector2(-1, -1), ride := -1, waypoints: Array = [], carry := -1, way: Array[Vector2i] = []) -> int
+	static func days_to_arrival(repo: DataRepository, state: GameState, code: String) -> int
+
+MarchLoad (RefCounted)
+	var days := 0
+	var label: Variant = ""
+	var pace_permille := 1000
+	var arrive := 0
+	var never := {}
+	var march := 0
+	var units := 0
+	var lasts := 0
+	var set_out := 0
+	var short := 0
+	var fed_by: Array[String] = []
+	static func of(repo: DataRepository, state: GameState, code: String, dest_px: Vector2, waypoints: Array, beside: Array = []) -> Array[MarchLoad]
+	static func together(per: Dictionary) -> Array[MarchLoad]
+	func with(other: MarchLoad) -> MarchLoad
+
+OpeningDivision (RefCounted)
+	class Host
+		var people: Dictionary[String, MilitaryCohort] = {}
+		var officers: Dictionary[String, String] = {}
+		func put(id: String, code: String, like: MilitaryCohort, count: int) -> void
+	static func divide(repo: DataRepository, state: GameState, host: Host) -> Answer
+
+OrderLetters (RefCounted)
+	static func file(repo: DataRepository, state: GameState, code: String, given: int, asked: Array, said: Array, obeyed: bool) -> void
+	static func undelivered(state: GameState, code: String, given: int, asked: Array, why: Variant) -> bool
+	static func asked_of(repo: DataRepository, state: GameState, c: Courier) -> Array
+	static func riding(repo: DataRepository, state: GameState, m: Missive) -> Array[Missive.Fact]
+	static func attack_ended(repo: DataRepository, state: GameState, said: Dictionary) -> Missive
+	static func camp_burning(repo: DataRepository, state: GameState, said: Dictionary) -> Missive
+	static func no_camp(repo: DataRepository, state: GameState, code: String, why: Dictionary) -> Missive
+
+PrisonerCommunications (RefCounted)
+	class Known
+		var status := ""
+		var consents: Dictionary[String, bool] = {}
+		var result: PrisonerProposal.Settlement
+		var reason: Variant = ""
+	static func file_receipt(state: GameState, id: String, receipt: String, paid: PrisonerProposal.Paid) -> void
+	static func projection(state: GameState, id: String) -> Known
+	static func propose(repo: DataRepository, state: GameState, raw: Dictionary) -> PrisonerDisposition.Done
+	static func respond(state: GameState, id: String, realm: String, accepted: bool) -> Answer
+	static func fulfill(repo: DataRepository, state: GameState, id: String) -> PrisonerDisposition.Done
+	static func prepare(repo: DataRepository, state: GameState, c: Courier) -> Variant
+	static func ride(repo: DataRepository, state: GameState, c: Courier, today: int, events: Array[CourierRide]) -> bool
+
+PrisonerDisposition (RefCounted)
+	class Done
+		var effects: Array[Effect] = []
+
+PrisonerProposal (StateRecord)
+	var request := Terms.new()
+	var frozen := Custody.new()
+	var consents: Dictionary[String, bool] = {}
+	var status := ""
+	var valuation: Valuation = null
+	var result: Settlement = null
+	var communications: Letters = null
+	var answered: Dictionary[String, Paid] = {}
+	static func all(state: GameState) -> Array[PrisonerProposal]
+	static func find(state: GameState, id: String) -> PrisonerProposal
+	static func has_party(state: GameState, id: String, realm: String) -> bool
+	func answer(realm: String, accepted: bool) -> void
+	func letters() -> Letters
+	class Terms
+		const NO_PROMISE := -1
+		var id := ""
+		var kind := ""
+		var reason := ""
+		var batches: Array[PrisonerBatch.Selection] = []
+		var money := 0
+		var proposer := ""
+		var payer := ""
+		var no_fighting_until_day := NO_PROMISE
+		func binds_them() -> bool
+	class Custody
+		var batches: Dictionary[String, PrisonerBatch] = {}
+		var holders: Dictionary[String, Holder] = {}
+		var required_parties: Array[String] = []
+		func same_as(other: Custody) -> bool
+	class Holder
+		var realm := ""
+		var share := 0
+		var count := 0
+	class Valuation
+		var asking_gold := 0
+		var affordable_gold := 0
+	class Settlement
+		var id := ""
+		var day := 0
+		var released := 0
+		var payments: Array[Payment] = []
+		var civilians: Array[Freed] = []
+		var reason := ""
+	class Payment
+		var holder_code := ""
+		var realm := ""
+		var gross := 0
+		var captor_gold := 0
+		var crown_gold := 0
+		var share_permille := 0
+		var reason := ""
+	class Freed
+		var released_total := 0
+		var remaining_count := 0
+		var remaining_wounded := 0
+	class Letters
+		var offers: Dictionary[String, Offer] = {}
+		var visible_status := ""
+		var received_reason: Variant = ""
+		var fulfillment: Fulfillment = null
+		func tell(status: String, reason: Variant) -> void
+	class Offer
+		var phase := "riding"
+		var answer := ""
+		var reason: Variant = ""
+	class Fulfillment
+		var phase := "riding"
+		var delivered: Array[String] = []
+		var reason: Variant = ""
+		func reach(holder: String) -> void
+	class Paid
+		var request_digest := ""
+		var outcome := OrderOutcome.new()
+		static func of(order: ActionRequest, done: OrderOutcome) -> Paid
+		func is_for(order: ActionRequest) -> bool
+
+RealmFigures (RefCounted)
+	static func now(repo: DataRepository, state: GameState, name: String) -> float
+	static func has(name: String) -> bool
+
+RecruitmentProject (StateRecord)
+	const ASSEMBLING := "assembling"
+	const PAUSED := "paused"
+	const COMPLETE := "complete"
+	const ENDED := "ended"
+	const REPEATED: Array[String] = ["unit_code", "commander_id", "equipment", "build_days", "result"]
+	class People
+		var commoners := 0
+		var noble_troops := 0
+		var commander := 0
+		var error := Msg.ok()
+		static func of(p_commoners: int, p_noble_troops: int, p_commander: int) -> People
+		static func refused(why: Dictionary) -> People
+		func nobles() -> int
+		func total() -> int
+	class Request
+		const NEW := "new"
+		const REINFORCE := "reinforce"
+		const TEXTS: Array[String] = ["request_id", "mode", "arm", "unit_code", "source_province", "source_population_field", "assembly_town", "commander_id"]
+		const COUNTS: Array[String] = ["total", "noble_permille"]
+		var request_id := ""
+		var mode := NEW
+		var arm := ""
+		var unit_code := ""
+		var source_province := ""
+		var source_population_field := ""
+		var assembly_town := ""
+		var commander_id := ""
+		var total := 0
+		var noble_permille := 0
+		var error := Msg.ok()
+		static func of(params: Dictionary) -> Request
+		func is_new() -> bool
+	class Quote
+		var gold := 0
+		var unit_code := ""
+		var arm := ""
+		var equipment := 0
+		var needs_commander := false
+		var composition := People.new()
+		var final_composition := People.new()
+		var build_days := 0
+		var earliest_completion_day := 0
+		var monthly_wages := 0
+		var power_permille := 0
+		var discipline_permille := 0
+		var food_per_month := 0
+		var available_population := 0
+		var error := Msg.ok()
+		static func refused(why: Dictionary) -> Quote
+		func is_priced() -> bool
+		func to_dict() -> Dictionary
+		func read(row: Dictionary) -> void
+	var request := Request.new()
+	var quote := Quote.new()
+	var cohort_ids: Array[String] = []
+	var worked_days := 0
+	var last_processed_day := 0
+	var status := ASSEMBLING
+	var pause_reason: Variant = ""
+	var issued_day := 0
+	var payment := Change.OfMetric.new()
+	var unit_codes: Array[String] = []
+	var equipment_by_unit: Dictionary[String, int] = {}
+	var completed_day := 0
+	var completion_composition: Dictionary[String, People] = {}
+	var completion_reason: Variant = ""
+	var ended_day := 0
+	var action_outcome := {}
+	static func of(p_request: Request, p_quote: Quote, cohorts: Array, day: int, p_payment: Change.OfMetric) -> RecruitmentProject
+	func is_open() -> bool
+	func units() -> Array[String]
+	func to_dict() -> Dictionary
+	func read(row: Dictionary) -> void
+	func clone() -> RecruitmentProject
+	static func find(state: GameState, id: String) -> RecruitmentProject
+	func complete(day: int, there: Dictionary[String, People]) -> void
+	func end(day: int, why: Dictionary) -> void
+	func file_receipt(outcome: OrderOutcome) -> void
+
+RecruitmentSystem (RefCounted)
+	class Pending
+		var units: Dictionary[String, String] = {}
+		static func broken(why: Dictionary) -> Pending
+	static func projects(state: GameState) -> Array[RecruitmentProject]
+	static func raised(state: GameState) -> Array[String]
+	static func file_receipt(state: GameState, id: String, outcome: OrderOutcome) -> void
+	static func paid_for(state: GameState, request: _Request) -> RecruitmentProject
+	static func form_refusal(state: GameState, request: _Request) -> Dictionary
+	static func pending_new_units(repo: DataRepository, state: GameState) -> Pending
+	static func quote(repo: DataRepository, state: GameState, request: _Request) -> _Quote
+	static func available_commanders(repo: DataRepository, state: GameState, arm: String, code := "") -> Array[String]
+	static func recruit(repo: DataRepository, state: GameState, request: _Request) -> Answer
+	static func step_day(repo: DataRepository, state: GameState) -> void
+
+RegimentArrived (News)
+	var regiment := ""
+	static func of(p_regiment: String) -> RegimentArrived
+
+RegimentNews (StateRecord)
+	const LOW := "low"
+	const EMPTY := "empty"
+	const OPENED := "opened"
+	const RESTORED := "restored"
+	const CANCELLED := "cancelled"
+	const ORDER_LOST := "order_lost"
+	const ORDER_VOID := "order_void"
+	const FRONT := "front"
+	const FRONT_CLEARED := "front_cleared"
+	const SET_OUT := "set_out"
+	const TOWN_LOW := "town_low"
+	const TOWN_DRY := "town_dry"
+	const CUT := "cut"
+	const UNLAWFUL := "forage_unlawful"
+	const INCIDENT := "forage_incident"
+	const HAVOC := "forage_havoc"
+	const BARE := "stripped_bare"
+	const DESERTING := "deserting"
+	const DESERTING_BIG := "deserting_big"
+	var kind := ""
+	var regiment := ""
+	func to_dict() -> Dictionary
+	func read(d: Dictionary) -> void
+	static func of_kind(p_kind: String) -> RegimentNews
+	static func of_supply(p_kind: String, p_regiment: String, p_town: String) -> Supply
+	class Supply
+		var town := ""
+	class Lasts
+		var days := 0
+	class Cut
+		var by := ""
+		var place_x_m := 0
+		var place_y_m := 0
+		var host := ""
+		func at() -> Vector2i
+	class Void
+		var from := ""
+	class Dry
+		var depot := ""
+		var realm := false
+	class Conduct
+		var province := ""
+	class Plunder
+		var kingdom := ""
+		var legitimacy := 0
+	class Deserted
+		var lost := 0
+
+RegimentTold (News)
+	var what: RegimentNews = null
+	static func of(p_what: RegimentNews) -> RegimentTold
+	func read(d: Dictionary) -> void
+
+RegimentsListener (NewsListener)
+	func subject() -> String
+	func wake(repo: DataRepository, state: GameState, news: News) -> void
+
+SummonsAnswer (RefCounted)
+	var min_score := 0
+	var answer := ""
+	var delay_days := 0
+	var men_permille := 0
+	static func of(line: CsvLine) -> SummonsAnswer
+
+TaskKind (WordedRow)
+	const UNBUILT := ["destroy", "raid"]
+	var kind := ""
+	var label := ""
+	var needs_target := false
+	var default_encounter := ""
+	var allowed_encounters: Array[String] = []
+	var law_limits: Array[LawLimit] = []
+	class LawLimit
+		var law := ""
+		var value := ""
+		var limit := ""
+	static func of(line: CsvLine) -> TaskKind
+	func named() -> Variant
+	static func name_of(repo: DataRepository, code: String) -> Variant
+	static func carried_out(repo: DataRepository) -> Array

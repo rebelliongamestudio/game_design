@@ -24,9 +24,9 @@ static func _mounted_share(repo: DataRepository, state: GameState, code: String)
 
 
 ## Whether `code` charges `foe` today, the block it faces in the line. Where units have tactics, only
-## those whose tactic is a charge do. Horse that meet horse are not among them (BattleTacticUse.clash).
+## those whose tactic is a charge do. Horse that meet horse are not among them (BattleTacticUse._clash).
 static func _charging(repo: DataRepository, state: GameState, battle: Battle, code: String, foe: String) -> bool:
-	if not battle.ground.joined_day >= 0 or battle.town != "" or BattleTacticUse.clash(repo, state, battle, code, foe) \
+	if not battle.ground.joined_day >= 0 or battle.town != "" or BattleTacticUse._clash(repo, state, battle, code, foe) \
 			or _mounted_share(repo, state, code) < int(repo.bal("battle_context_arm_threshold_permille")) \
 			or not BattleLines._in_front(battle, code) \
 			or state.absolute_day() < _ready_day(state, battle, code) or not BattleTacticUse.of(battle, code) in CHARGES:

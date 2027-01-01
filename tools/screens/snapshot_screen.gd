@@ -1721,7 +1721,7 @@ func _lay_supply_front() -> void:
 		var at := Units.position_of(repo, session.kernel.state, r)
 		for t: String in towns:
 			var b := repo.burgs[t]
-			if SupplyLines.is_ahead(repo, rear, at, b.at):
+			if SupplyLines._is_ahead(repo, rear, at, b.at):
 				var rec := SupplyLines._new_record(t, 1000, 1)
 				rec.state = SupplyLines.FLOWING
 				session.fixture(func(s: GameState) -> void: s.march.set_line(code, rec))
@@ -2300,7 +2300,7 @@ func _war_room_step() -> void:
 			var tab := _root.bottom_bar().button(_war_leave)
 			_real_click(tab, tab.size * 0.5)
 			print("war: leave by %s — asked=%s drafts=%s" % [_war_leave, screen.asking_leave(),
-				WarDrafts.codes(session.kernel.state)])
+				WarDrafts._codes(session.kernel.state)])
 			_war_to(5)
 		else:
 			_real_click(scroll.button(), scroll.button().size * 0.5)
@@ -2318,7 +2318,7 @@ func _war_room_step() -> void:
 			_moment("war")
 			_war_to(6)
 		elif _war_deploy == "sent" and not scroll.sealing() and _frames - _war_at >= 30:
-			print("war: sent — drafts=%s couriers=%d" % [WarDrafts.codes(session.kernel.state), session.kernel.state.post.couriers.size()])
+			print("war: sent — drafts=%s couriers=%d" % [WarDrafts._codes(session.kernel.state), session.kernel.state.post.couriers.size()])
 			_war_to(5)
 
 

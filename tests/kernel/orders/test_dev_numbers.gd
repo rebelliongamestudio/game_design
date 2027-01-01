@@ -34,13 +34,13 @@ func __set(path: String, value: Variant) -> Dictionary:
 
 
 func __now(path: String) -> float:
-	return DevNumbers.figure_at(k.data, k.state, path).now
+	return DevNumbers._figure_at(k.data, k.state, path).now
 
 
 ## One of the regiments with men to spare and room for more.
 func __regiment() -> String:
 	for code in k.dev.subjects(DevNumbers.REGIMENT):
-		var men := DevNumbers.figure_at(k.data, k.state, "regiment.%s.men" % code)
+		var men := DevNumbers._figure_at(k.data, k.state, "regiment.%s.men" % code)
 		if men != null and men.now - men.least > 20 and not HouseLevies.engaged(k.data, k.state, code):
 			return code
 	return ""
@@ -66,7 +66,7 @@ func test_every_kind_has_numbers_and_each_is_found_by_its_path() -> void:
 			if figures.is_empty():
 				wrong.append(code)
 			for figure in figures:
-				var again := DevNumbers.figure_at(k.data, k.state, figure.path)
+				var again := DevNumbers._figure_at(k.data, k.state, figure.path)
 				if again == null or again.now != figure.now or figure.now < figure.least or figure.now > figure.most \
 						or (figure.law != "" and not figure.chosen in figure.choices):
 					wrong.append(figure.path)
@@ -78,7 +78,7 @@ func test_every_kind_has_numbers_and_each_is_found_by_its_path() -> void:
 func test_a_number_is_what_it_was_set_to_and_the_save_keeps_it() -> void:
 	var raider := k.data.resolve_realm("raider_realm")
 	var province := k.dev.subjects(DevNumbers.PROVINCE)[0]
-	var house := k.dev.subjects(DevNumbers.HOUSE)[0]
+	var house := k.dev.subjects(DevNumbers._HOUSE)[0]
 	var person := k.dev.subjects(DevNumbers.PERSON)[0]
 	var regiment := __regiment()
 	assert_ne(regiment, "")
@@ -124,20 +124,20 @@ func test_a_market_s_numbers_are_set_and_read_back() -> void:
 	assert_eq(SaveLoad.state_hash(read), SaveLoad.state_hash(k.state))
 
 	for pool: String in GoodWorth.POOLS:
-		var stock := DevNumbers.figure_at(k.data, k.state, path + pool + "_stock")
+		var stock := DevNumbers._figure_at(k.data, k.state, path + pool + "_stock")
 		var need := MarketPrice._need(k.data, RealmEconomy.people_of(k.data, k.state, code), pool)
 		assert_eq([stock.least, stock.most], [0.0, 100.0 * need], pool)
-		var price := DevNumbers.figure_at(k.data, k.state, path + pool + "_price")
+		var price := DevNumbers._figure_at(k.data, k.state, path + pool + "_price")
 		assert_eq([price.least, price.most], [k.data.bal("market_price_floor"), k.data.bal("market_price_ceiling")], pool)
 		for wrong: Array in [[stock.path, -1.0], [stock.path, stock.most + 1], [price.path, price.least - 1], [price.path, price.most + 1]]:
 			assert_eq(__set(wrong[0], wrong[1])["key"], "dev.refused.out_of_range", str(wrong))
-	var hands := DevNumbers.figure_at(k.data, k.state, path + "hands")
+	var hands := DevNumbers._figure_at(k.data, k.state, path + "hands")
 	assert_eq([hands.least, hands.most], [k.data.bal("market_hands_least"), k.data.bal("market_hands_most")])
 	for wrong: float in [hands.least - 1, hands.most + 1]:
 		assert_eq(__set(hands.path, wrong)["key"], "dev.refused.out_of_range", str(wrong))
 	var much := 200 * MarketPrice._need(k.data, RealmEconomy.people_of(k.data, k.state, code), "civil")
 	__ask(&"fixture", [func(s: GameState) -> void: s.market.market_to_write(code).civil.stock = much])
-	assert_eq(DevNumbers.figure_at(k.data, k.state, path + "civil_stock").most, float(much), "never less than what lies there")
+	assert_eq(DevNumbers._figure_at(k.data, k.state, path + "civil_stock").most, float(much), "never less than what lies there")
 
 	var abroad: String = k.state.land.provinces_of(k.data.resolve_realm("neighbor_realm"))[0]
 	for figure in k.dev.figures(DevNumbers.PROVINCE, abroad):
@@ -160,7 +160,7 @@ func test_men_go_home_and_come_again() -> void:
 	assert_eq(__set(path, had), Msg.ok())
 	assert_eq(MilitaryRoster.fit(k.state, code), had)
 	assert_eq(WorldFigures.whole(k.data, k.state, origin), people)
-	var most := DevNumbers.figure_at(k.data, k.state, path).most
+	var most := DevNumbers._figure_at(k.data, k.state, path).most
 	assert_eq(__set(path, most + 1)["key"], "dev.refused.out_of_range")
 
 

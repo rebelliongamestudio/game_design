@@ -42,7 +42,7 @@ func _dry_ground() -> Vector2i:
 	for burg: Burg in repo.burgs.values():
 		var at := MapCoords.pack_to_metres(repo, burg.at)
 		var dry := func(by: Vector2i) -> bool: 
-			return Msg.is_ok(ActionValidators.place_refusal(repo, Units.row(repo, code, s),
+			return Msg.is_ok(ActionValidators._place_refusal(repo, Units.row(repo, code, s),
 				MapCoords.metres_to_pack(repo, at + by), "off_map", "sea"))
 		if [Vector2i.ZERO, Vector2i(11000, 0), Vector2i(8000, 8000), Vector2i(0, 20000), Vector2i(0, 40000)].all(dry):
 			return at

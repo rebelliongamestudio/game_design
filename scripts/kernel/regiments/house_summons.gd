@@ -114,13 +114,13 @@ static func __answer(repo: DataRepository, state: GameState, family: String, wan
 	var purse := HouseContract.purse_of(state, family) + purse_delta
 	var permille := row.men_permille
 	var count := (asked.size() * permille + 999) / 1000
-	while count > 1 and __keep_exact(repo, state, asked.slice(0, count)) / ArmyPay.DIVISOR > purse:
+	while count > 1 and __keep_exact(repo, state, asked.slice(0, count)) / ArmyPay._DIVISOR > purse:
 		count -= 1
 	out.sent = asked.slice(0, count)
 	if permille < 1000 and row.answer != "refuse":
 		var rest := __keep_exact(repo, state, asked.slice(count))
-		var room := maxi(purse - __keep_exact(repo, state, out.sent) / ArmyPay.DIVISOR, 0)
-		out.shield_gold = mini(rest * int(repo.bal("summons_shield_permille")) / (1000 * ArmyPay.DIVISOR), room)
+		var room := maxi(purse - __keep_exact(repo, state, out.sent) / ArmyPay._DIVISOR, 0)
+		out.shield_gold = mini(rest * int(repo.bal("summons_shield_permille")) / (1000 * ArmyPay._DIVISOR), room)
 	out.answer = row.answer
 	out.delay_days = row.delay_days
 	out.asked = asked.size()
@@ -192,7 +192,7 @@ static func __year_tax(repo: DataRepository, state: GameState, family: String) -
 	return month.tax * Calendar.TICKS_PER_YEAR if month != null else 0
 
 ## The words of each counter-offer's order.
-const COUNTER_WORDS := {"gold": "letter.order.counter_gold", "manor": "letter.order.counter_manor",
+const __COUNTER_WORDS := {"gold": "letter.order.counter_gold", "manor": "letter.order.counter_manor",
 	"forgive": "letter.order.counter_forgive"}
 
 ## The counter-offers the king may make to a short answer `gap` points short
@@ -219,7 +219,7 @@ static func _counter_offers(repo: DataRepository, state: GameState, family: Stri
 		var said := offer.duplicate()
 		said["answer"] = RegimentLetters._summons_said(state, family, _counter_preview(repo, state, family, offer))
 		out.append(OrderOffer.make("HOUSE_COUNTER", params,
-			Msg.make(String(COUNTER_WORDS[String(offer["offer"])]), said)))
+			Msg.make(String(__COUNTER_WORDS[String(offer["offer"])]), said)))
 	return out
 
 ## The order's parameters for a manor offered.

@@ -456,7 +456,7 @@ func __count_food() -> void:
 	var state := __state()
 	for code: String in __codes:
 		if state.force.regiments.has(code) and SupplyLines.state_of(state, code) == SupplyLines.CUT:
-			var who := __who_cuts(SupplyLines.cut_point(__repo, state, SupplyLines.road_px(__repo, state, code, SupplyLines.town_of(state, code))))
+			var who := __who_cuts(SupplyLines._cut_point(__repo, state, SupplyLines.road_px(__repo, state, code, SupplyLines.town_of(state, code))))
 			__out["cut_by"][who] = int(__out["cut_by"].get(who, 0)) + 1
 	var unfed := 0
 	var besiegers := SiegeGround.stationed(__repo, state, Siege.of_town(state, __town))
@@ -495,12 +495,12 @@ func __why_hungry(code: String) -> String:
 ## may draw on has an open road ("another town open", "open but empty") or none has ("no open road").
 func __cut_story(code: String) -> String:
 	var state := __state()
-	var cut := SupplyLines.cut_point(__repo, state, SupplyLines.road_px(__repo, state, code, SupplyLines.town_of(state, code)))
+	var cut := SupplyLines._cut_point(__repo, state, SupplyLines.road_px(__repo, state, code, SupplyLines.town_of(state, code)))
 	var who := __who_cuts(cut)
 	var towns := SupplyLines.mark_ahead(__repo, state, code, SupplyLines.eligibility(__repo, state, code))
 	var way := "no open road"
 	for town: String in towns:
-		if Msg.is_ok(towns[town]) and SupplyLines.cut_point(__repo, state, SupplyLines.road_px(__repo, state, code, town)) == null:
+		if Msg.is_ok(towns[town]) and SupplyLines._cut_point(__repo, state, SupplyLines.road_px(__repo, state, code, town)) == null:
 			if TownStores.stock_of(state, town).total() >= EMPTY:
 				way = "another town open"
 				break

@@ -62,7 +62,7 @@ func __ends() -> Array:
 func test_it_burns_the_depot_on_the_day_it_stands_there_alone() -> void:
 	__no_guard()
 	__at_the_camp(3000)
-	assert_eq(__ends(), [CampBurning.BURNT])
+	assert_eq(__ends(), [CampBurning._BURNT])
 	assert_eq([s.force.hosts[main].units, s.force.hosts[main].burnt_day], [0, s.absolute_day()])
 	assert_eq(s.force.regiments[ours].burn_camp, "")
 	assert_eq(__ends(), [])
@@ -75,7 +75,7 @@ func test_not_while_the_guard_stands_there() -> void:
 	assert_eq(s.force.regiments[ours].burn_camp, main, "it waits")
 	assert_gt(s.force.hosts[main].units, 0)
 	Regiment.edit_of(s, EnemyHost.regiments_of(s, guard)[0]).tie.disengaging = 1
-	assert_eq(__ends(), [CampBurning.BURNT], "a guard who falls back keeps nobody off")
+	assert_eq(__ends(), [CampBurning._BURNT], "a guard who falls back keeps nobody off")
 
 
 func test_nothing_comes_from_a_burnt_camp_to_the_host_in_the_field() -> void:
@@ -102,7 +102,7 @@ func test_a_battle_on_the_way_does_not_end_the_errand() -> void:
 	Regiment.edit_of(s, ours).burn_camp = main
 	BattleMarch.halt(s, ours)
 	assert_not_null(s.force.regiments[ours].march.departure)
-	BattleMarch.take_up(repo, s, ours)
+	BattleMarch._take_up(repo, s, ours)
 	assert_eq([s.force.regiments[ours].order, s.force.regiments[ours].burn_camp], [ArmySystem.ORDER_MARCH, main])
 
 
@@ -141,10 +141,10 @@ func test_a_camp_another_burned_first_is_found_empty_and_one_that_falls_back_giv
 	__no_guard()
 	__at_the_camp()
 	__at_the_camp(2000, other)
-	assert_eq(__ends(), [CampBurning.BURNT, CampBurning.EMPTY])
+	assert_eq(__ends(), [CampBurning._BURNT, CampBurning._EMPTY])
 	__at_the_camp(30000)
 	Regiment.edit_of(s, ours).tie.battle_retreat = true
-	assert_eq(__ends(), [CampBurning.BROKEN_OFF])
+	assert_eq(__ends(), [CampBurning._BROKEN_OFF])
 	assert_eq(s.force.regiments[ours].burn_camp, "")
 
 
@@ -181,7 +181,7 @@ func test_the_order_rides_the_regiment_marches_and_the_letter_comes() -> void:
 		if ended.is_empty():
 			Play.day(engine, s, true)
 			ended = engine.outside.camp_errands_over
-	assert_eq(ended.map(func(m: Dictionary) -> String: return m["key"]), [CampBurning.BURNT])
+	assert_eq(ended.map(func(m: Dictionary) -> String: return m["key"]), [CampBurning._BURNT])
 	assert_true(HostDepots.is_burnt(repo, s, main))
 	assert_eq(s.post.missives.filter(func(m: Missive) -> bool: return Msg.key_of(m.title) == "letter.title.camp_burnt").size(), 1)
 

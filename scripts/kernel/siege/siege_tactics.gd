@@ -6,14 +6,14 @@ extends RefCounted
 ## record's `alloc` (tactic -> whole men; {} = no plan received) never sums
 ## above it. An AI commander plans afresh each day from its doctrine
 ## (ai_doctrines.csv siege_<tactic>_permille); a standing plan (the crown's) is
-## cut when the pool shrinks, in CUT_ORDER, each cut a reasoned line in the
+## cut when the pool shrinks, in __CUT_ORDER, each cut a reasoned line in the
 ## record's `history`. Whole men, fixed orders, no random number.
 
 ## The men who dig (SiegeMine).
 const MINE := "mine"
-const CUT_ORDER := ["engines", "ladders", MINE, "bombard", "blockade"]
+const __CUT_ORDER := ["engines", "ladders", MINE, "bombard", "blockade"]
 ## What a realm has unlocked once its guns break a town's works (DevelopmentSystem.unlocked).
-const BREAKING_GUN := "bombard"
+const __BREAKING_GUN := "bombard"
 
 
 ## The men unit `code` gives a siege of `town` today: its fit men less its
@@ -79,7 +79,7 @@ static func _allocate(repo: DataRepository, state: GameState, id: String, alloc:
 
 
 ## Men taken off one tactic of a plan.
-class Cut:
+class _Cut:
 	var tactic := ""
 	var from := 0
 	var to := 0
@@ -90,14 +90,14 @@ class Cut:
 		to = p_to
 
 
-## Cuts `alloc` (in place) to `men`, the excess taken in CUT_ORDER. One
+## Cuts `alloc` (in place) to `men`, the excess taken in __CUT_ORDER. One
 ## {tactic, from, to} a tactic cut; [] when it fits.
-static func _cut(alloc: Dictionary, men: int) -> Array[Cut]:
+static func _cut(alloc: Dictionary, men: int) -> Array[_Cut]:
 	var over := -maxi(0, men)
 	for t: String in AiDoctrine.SIEGE_TACTICS:
 		over += int(alloc.get(t, 0))
-	var out: Array[Cut] = []
-	for t: String in CUT_ORDER:
+	var out: Array[_Cut] = []
+	for t: String in __CUT_ORDER:
 		var has := int(alloc.get(t, 0))
 		if over <= 0:
 			break
@@ -106,7 +106,7 @@ static func _cut(alloc: Dictionary, men: int) -> Array[Cut]:
 		var take := mini(has, over)
 		alloc[t] = has - take
 		over -= take
-		out.append(Cut.new(t, has, has - take))
+		out.append(_Cut.new(t, has, has - take))
 	return out
 
 
@@ -119,7 +119,7 @@ static func _plan(doctrine: AiDoctrine, men: int) -> Dictionary:
 	return whole(TownStores.apportion(maxi(0, men), weights))
 
 
-## Record `id`'s plan for today (SiegeSystem.siege_day, before the blockade):
+## Record `id`'s plan for today (SiegeSystem._siege_day, before the blockade):
 ## an AI record plans its pool by its leading host's doctrine, those with nothing to dig at the
 ## blockade (SiegeMine._spare); a standing plan
 ## (the crown's) is cut to the pool, each cut a line in `history`
@@ -184,7 +184,7 @@ static func walls_word(repo: DataRepository, state: GameState, rec: Siege) -> Di
 	return Msg.make("siege.walls.worn" if 2 * rec.integrity >= 1000 + falls_at else "siege.walls.crumbling")
 
 
-## Record `id`'s ladders today (SiegeSystem.siege_day, after the bombardment): each man the plan puts
+## Record `id`'s ladders today (SiegeSystem._siege_day, after the bombardment): each man the plan puts
 ## to them does a day's work, until there is ladder_man_days (siege_tactics.csv) of it for the town's
 ## works. The day they are ready is a reasoned `history` line.
 static func _make_ladders(repo: DataRepository, state: GameState, id: String) -> void:
@@ -267,7 +267,7 @@ static func battery(repo: DataRepository, state: GameState, rec: Siege, built: i
 ## bombard (DevelopmentSystem.unlocked). Whether a realm's guns can break a town's works is asked here
 ## and nowhere else.
 static func _gun_damage(repo: DataRepository, state: GameState, realm: String, town: String) -> int:
-	if not BREAKING_GUN in DevelopmentSystem.unlocked(repo, state, realm):
+	if not __BREAKING_GUN in DevelopmentSystem.unlocked(repo, state, realm):
 		return 0
 	return TownMilitia.works_rule(repo, state, town).gun_damage
 
@@ -315,7 +315,7 @@ static func __days_to_breach(repo: DataRepository, integrity: int, harm: int, re
 	return days
 
 
-## Record `id`'s engines and bombardment today (SiegeSystem.siege_day, after
+## Record `id`'s engines and bombardment today (SiegeSystem._siege_day, after
 ## the plan, before the blockade). A town whose works neither guns nor engines harm
 ## (an open one; a citadel before a realm whose guns break nothing, gun_damage) spends nothing. Else: the
 ## engines men's work builds engines, where engines do harm (siege_engine_man_days each, siege_engine_gold paid on

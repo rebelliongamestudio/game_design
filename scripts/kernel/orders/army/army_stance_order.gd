@@ -31,4 +31,4 @@ func carry_out() -> void:
 	if params.has("facing"):   # a front's post
 		what = Msg.make("outcome.carry.hold_on_arrival" if order.on_arrival else "outcome.carry.hold",
 			{"facing": MapCoords.compass_words(order.facing)})
-	send(data, state, effects, String(params["regiment"]), order, what)
+	_send(data, state, effects, String(params["regiment"]), order, what)

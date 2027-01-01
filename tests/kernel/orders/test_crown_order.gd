@@ -19,7 +19,7 @@ func test_an_order_that_may_fail_has_no_price_taken_before_it() -> void:
 	var may_fail: Array[String] = []
 	for code: String in data.actions:
 		var order := CrownOrders.of(data, s, ActionRequest.make(code))
-		if order != null and order.may_fail():
+		if order != null and order._may_fail():
 			may_fail.append(code)
 			assert_eq(order.price(), 0.0, code)
 	assert_has(may_fail, "ARMY_RECRUIT")

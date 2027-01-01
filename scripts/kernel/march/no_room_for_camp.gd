@@ -6,7 +6,7 @@ var regiment := ""
 var why: Dictionary = {}   ## a message
 
 
-static func of(p_regiment: String, p_why: Dictionary) -> NoRoomForCamp:
+static func _of(p_regiment: String, p_why: Dictionary) -> NoRoomForCamp:
 	var out := NoRoomForCamp.new()
 	out.regiment = p_regiment
 	out.why = p_why.duplicate(true)

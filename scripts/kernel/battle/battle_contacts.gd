@@ -32,7 +32,7 @@ static func town_contact(repo: DataRepository, state: GameState, town: String, f
 ## that hold for a whole scan in `scan` (_contact_scan): detect asks this of
 ## every garrisoned town for every foe, each tactical substep.
 static func _town_contact_at(repo: DataRepository, state: GameState, town: String, f: String, at: Vector2,
-		scan: Scan = null) -> String:
+		scan: __Scan = null) -> String:
 	if town == "":
 		return ""
 	if scan == null:
@@ -60,15 +60,15 @@ static func _town_contact_at(repo: DataRepository, state: GameState, town: Strin
 
 
 ## What _town_contact_at reads that holds for a whole scan.
-class Scan:
+class __Scan:
 	var clearance := false
 	var metres_per_px := 0.0
 	var touch_bound_m := 0
 	var reach_px: Dictionary[String, float] = {}   ## each town's reach, once asked for
 
 
-static func _contact_scan(repo: DataRepository) -> Scan:
-	var scan := Scan.new()
+static func _contact_scan(repo: DataRepository) -> __Scan:
+	var scan := __Scan.new()
 	scan.clearance = CampSlots.clearance_on(repo)
 	scan.metres_per_px = MapCoords.metres_per_pack_px(repo)
 	if scan.clearance:
@@ -140,12 +140,12 @@ static func has_room(repo: DataRepository, state: GameState, b: Battle, side: St
 
 ## Find the day's contacts and start or join battles; fights no round.
 static func _detect_contacts(repo: DataRepository, state: GameState) -> void:
-	detect(repo, state, [])
+	_detect(repo, state, [])
 
 
 ## `bound`: the crown's units told to besiege, and their town (ArmyTasks.besiegers): on the road to it
 ## too they pass its garrison by.
-static func detect(repo: DataRepository, state: GameState, events: Array[BattleNews], bound: Dictionary[String, String] = {}) -> void:
+static func _detect(repo: DataRepository, state: GameState, events: Array[BattleNews], bound: Dictionary[String, String] = {}) -> void:
 	ArmySystem.ensure(repo, state)
 	# a column that fell back is fair game again once its march has ended; one
 	# a quiet battle let go (`let_go`, BattleSystem) meets no one until then or
@@ -219,7 +219,7 @@ static func detect(repo: DataRepository, state: GameState, events: Array[BattleN
 				invest[pc] = bound.get(pc, "")
 	# Most pairs stand far apart: one glance passes them over. A crown siege reads its
 	# record, not the distance, so then every pair is read in full.
-	var near: Near = null   # __near_bounds, laid again after a contact acted on
+	var near: __Near = null   # __near_bounds, laid again after a contact acted on
 	for fc: Variant in theirs:
 		var f := String(fc)
 		var f_stirred := quiet._has_stirred(f)
@@ -347,15 +347,15 @@ static func __ground_of_all(repo: DataRepository, state: GameState, events: Arra
 
 
 ## What passes a far pair over (detect), by place in `mine`.
-class Near:
+class __Near:
 	var at_m: Array[Vector2i] = []              ## where each unit stands
 	var town_px := PackedVector2Array()         ## the town it garrisons
 	var town_reach := PackedFloat64Array()      ## how far from it a foe can touch it, pack px; -1 with no town
 
 
 ## Fills `now` with the towns.
-static func __near_bounds(repo: DataRepository, state: GameState, mine: Array, now: Dictionary, scan: Scan) -> Near:
-	var out := Near.new()
+static func __near_bounds(repo: DataRepository, state: GameState, mine: Array, now: Dictionary, scan: __Scan) -> __Near:
+	var out := __Near.new()
 	var touch_px := scan.touch_bound_m / scan.metres_per_px
 	for pc: Variant in mine:
 		var p := String(pc)
@@ -494,7 +494,7 @@ static func __contact_doctrine(repo: DataRepository, state: GameState, b: Battle
 		if Units.is_foe(state, actor):
 			var host := Units.record(state, actor).host
 			if host != "" and not EnemyHost.homeward(state, actor):
-				var take_fight := EnemyAnswer._takes_fight(repo, state, b, side)
+				var take_fight := EnemyAnswer.takes_fight(repo, state, b, side)
 				b.side(side).order = Battle.Order.new("attack" if take_fight else "hold", Msg.make("battle.reason.doctrine"))
 
 
@@ -535,8 +535,8 @@ static func _contact_skeleton_candidate(repo: DataRepository, state: GameState, 
 		if EnemyHost.homeward(state, actor) or entry.tie.battle_retreat:
 			kind = "retreat"
 		b.side(side).order = Battle.Order.new(kind, Msg.make("battle.reason.advance_plan") if kind == "attack" else Msg.make("battle.reason.keep_distance"))
-	BattleRules.freeze(repo, state, b)
-	BattleFormation.ensure(b)
+	BattleRules._freeze(repo, state, b)
+	BattleFormation._ensure(b)
 	return b
 
 
@@ -569,7 +569,7 @@ static func start_battle(repo: DataRepository, state: GameState, p: String, f: S
 	if BattleDeployment.standoff_on(repo, b):
 		b.ground.deployed_day = state.absolute_day()   # the day of contact draws nobody up; the next prepare_day does
 	else:
-		BattleDeployment.deploy_day(repo, state, b)
+		BattleDeployment._deploy_day(repo, state, b)
 	events.append(BattleNews.new(BattleNews.START, b.id, BattleNews.Field.of(b)))
 	return true
 
@@ -602,5 +602,5 @@ static func __decline(state: GameState, p: String, f: String, b: Battle, reason:
 ## Contact discovery after another substep never repeats daily withdrawals.
 static func discover_contacts(repo: DataRepository, state: GameState, bound: Dictionary[String, String] = {}) -> Array[BattleNews]:
 	var events: Array[BattleNews] = []
-	detect(repo, state, events, bound)
+	_detect(repo, state, events, bound)
 	return events

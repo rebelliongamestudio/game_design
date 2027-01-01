@@ -221,7 +221,7 @@ func test_lay_hazard_is_idempotent() -> void:
 
 func test_lay_hazard_again_after_it_ends() -> void:
 	# Hazards records are never erased: an ended "Raided" must be laid anew.
-	var id := ArmyConduct.HAZARD_PREFIX + foreign
+	var id := ArmyConduct._HAZARD_PREFIX + foreign
 	var months := HazardKind.find(repo, "Raided").months
 	assert_gt(months, 0)
 	ArmyConduct.lay_hazard(repo, state, foreign)

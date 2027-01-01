@@ -305,7 +305,7 @@ func test_a_battle_called_off_as_its_town_fell_was_fought() -> void:
 		before_each()
 		_crossed()
 		var end := _field_lost_to(_not_noras())
-		end["why"] = BattleSystem.TOWN_FALLEN
+		end["why"] = BattleSystem._TOWN_FALLEN
 		end["rounds"] = rounds
 		end["left"] = []
 		_all_home()

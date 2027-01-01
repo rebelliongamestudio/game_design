@@ -461,7 +461,7 @@ func test_a_frame_of_his_ride_turns_into_his_way_and_rides_as_far_as_he_faces_it
 func _draw_up(repo: DataRepository, state: GameState) -> void:
 	state.day += 1
 	var battle: Battle = state.battle.battles[0]
-	BattleDeployment.deploy_day(repo, state, battle)
+	BattleDeployment._deploy_day(repo, state, battle)
 	assert_eq((battle.ground.formed_day as Dictionary).size(), 2, "both are drawn up")
 	assert_eq(battle.rounds, 0, "and stand off")
 
@@ -634,7 +634,7 @@ func test_in_the_fight_he_stands_behind_his_men_where_they_have_stepped_up() -> 
 	var battle: Battle = state.battle.battles[0]
 	var own := String(f["own"])
 	state.day += 1
-	BattleDeployment.deploy_day(repo, state, battle)
+	BattleDeployment._deploy_day(repo, state, battle)
 	assert_true(battle.ground.joined_day >= 0, "the lines closed")
 	__count_rounds(battle, 1)
 	var layer := _layer(f["ctx"])

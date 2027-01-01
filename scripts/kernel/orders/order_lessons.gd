@@ -5,7 +5,7 @@ extends RefCounted
 ## it pleased and displeased, and what follows from it (the row's line, which the talk words:
 ## ConversationBeats.lesson_lines). Nothing is written to the state.
 
-const LEAST := 0.05  ## a figure that moved by less is not worth a word
+const __LEAST := 0.05  ## a figure that moved by less is not worth a word
 
 
 class Said:
@@ -26,10 +26,10 @@ class Said:
 static func of(data: DataRepository, state: GameState, report: TickReport, known: Dictionary, outcome: OrderOutcome) -> Said:
 	if not outcome.ok or not CouncilPhase.of(data, state).explains:
 		return null
-	var row := row_of(data, outcome.action_code, outcome.params)
+	var row := _row_of(data, outcome.action_code, outcome.params)
 	if row == null or known.has(row.kind()):
 		return null
-	var proposed := SuggestionGenerator.adviser_seat(report, ActionRequest.make(outcome.action_code, outcome.params))
+	var proposed := SuggestionGenerator._adviser_seat(report, ActionRequest.make(outcome.action_code, outcome.params))
 	var seat := EmptySeats.speaker(data, state, proposed if proposed != "" else row.seat)
 	if not state.people.council.has(seat):
 		return null
@@ -45,7 +45,7 @@ static func of(data: DataRepository, state: GameState, report: TickReport, known
 
 
 ## The row that explains such an order, null when none does.
-static func row_of(data: DataRepository, action_code: String, params: Dictionary) -> OrderLesson:
+static func _row_of(data: DataRepository, action_code: String, params: Dictionary) -> OrderLesson:
 	for row in data.order_lessons:
 		if row.fits(action_code, params):
 			return row
@@ -68,7 +68,7 @@ static func __moved(data: DataRepository, state: GameState, outcome: OrderOutcom
 	var items: Array = []
 	for metric in sums:
 		var by := absf(sums[metric])
-		if by < LEAST:
+		if by < __LEAST:
 			continue
 		var told: Variant = Msg.grouped(roundi(by)) if is_equal_approx(by, roundf(by)) else "%.1f" % by
 		if GoodsFigure.pool_of(metric) != "":   # goods are told in carts, a loss rounded up

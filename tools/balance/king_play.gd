@@ -519,7 +519,7 @@ func __take_advice() -> void:
 	if report == null:
 		return
 	for said in report.suggestions:
-		if said.source == Suggestion.OF_A_CONCERN and __order(said.request):
+		if said.source == Suggestion._OF_A_CONCERN and __order(said.request):
 			return
 
 
@@ -533,8 +533,8 @@ func __build(most: int) -> void:
 	var left := mini(most, GoodsFactor._room(repo, __state(), "civil"))
 	var own := mini(int(__state().realm.lord_civil), left)
 	if own > 0:
-		var gift := ActionRequest.make("GOODS_GIVE", {"gold": own, "to": LordGoods.PEOPLE})
-		var sale := ActionRequest.make("GOODS_SELL", {"pool": "civil", "gold": own, "from": GoodsSellOrder.LORD})
+		var gift := ActionRequest.make("GOODS_GIVE", {"gold": own, "to": LordGoods._PEOPLE})
+		var sale := ActionRequest.make("GOODS_SELL", {"pool": "civil", "gold": own, "from": GoodsSellOrder._LORD})
 		if __are_hungry() and __order(gift) or __order(sale):
 			left -= own
 	if __are_hungry():
@@ -756,7 +756,7 @@ func __larder(code: String) -> String:
 			return ""
 		if TownStores.stock_of(s, town).total() < use:
 			continue
-		if SupplyLines.cut_point(repo, s, SupplyLines.road_px(repo, s, code, town)) == null:
+		if SupplyLines._cut_point(repo, s, SupplyLines.road_px(repo, s, code, town)) == null:
 			return town
 	return ""
 

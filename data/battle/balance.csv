@@ -17,7 +17,7 @@ ai_target_overlap_permille,1000,"enemy AI: the share of its score, per mille, a 
 ai_retreat_supply_days,3,"enemy AI: a foray with fewer days of supply than this goes home; a host that lives off a road goes by host_empty_days"
 ai_supply_margin_days,1,"enemy AI: a host chooses no target more march days away than its days in hand less ai_retreat_supply_days less this margin (EnemyTargets._supply_reach_days): days_in_hand rounds down and the whole-unit daily meals can eat a unit more than the even share, so a target at the bare horizon would turn the host home at the gate"
 host_call_days,2,"enemy AI: a host with a column in a field battle counts on, and calls, its columns within this many days' march of it, breaking camp not counted (EnemyAnswer)"
-host_beaten_permille,333,"enemy AI: a host that loses a battle is beaten and goes home when its columns in it were at least this share, per mille, of its fit men; a smaller loss costs it those columns and nothing more (EnemyAnswer.beaten_by)"
+host_beaten_permille,333,"enemy AI: a host that loses a battle is beaten and goes home when its columns in it were at least this share, per mille, of its fit men; a smaller loss costs it those columns and nothing more (EnemyAnswer._beaten_by)"
 siege_capture_radius_km,15,siege (manor-level capture): a fallen town's own manor and its province's manors whose centre lies within this many km of the town go to the raider's house while its host holds the town; on the first pack about the town's manor and one neighbour
 town_passes_days,180,"a town taken by arms (TownPasses): the days its holder must have it, not counting those under siege, for it and its country to change realm; the day its holder first gets all that its land makes (held_shares)"
 town_passes_warning_days,90,"a town taken by arms (TownPasses): the king is written to when a town of his has this many days left; with 30 left it was measured to be too late to win it back"
@@ -64,7 +64,7 @@ battle_unit_full_men,1200,"battles on the map: the men the whole length of a str
 battle_foe_strength_steps,4,"battles on the map: in how many steps a full unit of the enemy's is reckoned: his strength bar and the men of his block go by the nearest step of the crown's estimate, never less than one while he stands (KnownStrength)"
 battle_context_ranged_permille,800,Ranged exchanges cause this share of tier casualties
 battle_context_shock_permille,1250,Mounted shock causes this share of tier casualties
-battle_context_clash_permille,400,"two units of horse that ride at each other (BattleTacticUse.clash) take this share of tier casualties: riders in armour who pass at the gallop are hard to kill *(tune)*"
+battle_context_clash_permille,400,"two units of horse that ride at each other (BattleTacticUse._clash) take this share of tier casualties: riders in armour who pass at the gallop are hard to kill *(tune)*"
 battle_clash_morale_permille,1200,"the same: what they lose of morale by the tier, per mille: horse break each other's spirit, but two even units still stand for four days, so that one whole ride of battle_clash_long_days is seen *(tune)*"
 battle_clash_days,2,"the same: whole days from one setting out to the next, the ride out, both meetings and the drawing up again"
 battle_clash_long_days,3,"the same where their tactics differ, or both envelop: the second and the third wave, and the wings, come one after the other"

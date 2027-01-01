@@ -26,10 +26,10 @@ func choices() -> Array[OrderChoice]:
 	return out
 
 
-func is_judged_beside() -> bool:
+func _is_judged_beside() -> bool:
 	return false
 
 
 func carry_out() -> void:
-	send_decree(str(params["law"]), params["value"], adviser)
+	_send_decree(str(params["law"]), params["value"], adviser)
 	judged = decreed

@@ -95,7 +95,7 @@ static func leave(repo: DataRepository, state: GameState, code: String, reason: 
 ## As a day begins and as it is over: whoever was emptied or left the king's service since (RegimentsListener) and may
 ## stand in a group no longer leaves his, in id and member order; the groups left too small dissolve.
 static func let_go(repo: DataRepository, state: GameState) -> void:
-	var gone := RegimentsListener.gone(state)
+	var gone := RegimentsListener._gone(state)
 	if not gone.is_empty():
 		__drop(repo, state, gone)
 

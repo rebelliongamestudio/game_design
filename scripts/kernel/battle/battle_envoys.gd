@@ -93,7 +93,7 @@ static func __price(repo: DataRepository, state: GameState, hosts: Array[String]
 
 
 ## How much the enemy would rather not fight, in points: his odds as he weighs any fight
-## (EnemyAnswer.engages), his men's morale, his days of supply, and his commander's boldness and temper.
+## (EnemyAnswer._engages), his men's morale, his days of supply, and his commander's boldness and temper.
 ## Above 0 he would be glad of terms, below it he wants the battle.
 static func __reluctance(repo: DataRepository, state: GameState, battle: Battle, hosts: Array[String]) -> int:
 	var crown := BattleParley.crown_side(state, battle)
@@ -234,7 +234,7 @@ static func _decision(repo: DataRepository, state: GameState, battle: Battle) ->
 
 
 ## The king's answer to the envoys, carried out.
-class Answered:
+class __Answered:
 	extends RefCounted
 
 	var talk: BattleNews.Talk             ## what was said and what it cost
@@ -249,7 +249,7 @@ class Answered:
 
 
 ## The king's `choice` in `asked` (one of its choices), carried out.
-static func _answer(repo: DataRepository, state: GameState, battle: Battle, asked: KingQuestion, choice: String) -> Answered:
+static func _answer(repo: DataRepository, state: GameState, battle: Battle, asked: KingQuestion, choice: String) -> __Answered:
 	var hosts := bound_hosts(repo, state, battle)
 	var line := __line(repo, state, battle, asked, choice)
 	var by_crown := choice.begins_with(OFFER)
@@ -262,10 +262,10 @@ static func _answer(repo: DataRepository, state: GameState, battle: Battle, aske
 		events.append(line)
 	if line.agreed == "":
 		BattleReport._note(battle, events)
-		return Answered.new(line, false, events)
+		return __Answered.new(line, false, events)
 	__charge(repo, state, line)
 	__carry_out(repo, state, battle, hosts, line, events)
-	return Answered.new(line, true, events)
+	return __Answered.new(line, true, events)
 
 
 ## Whether the talk is told in the day's letter: something was asked, by either side.

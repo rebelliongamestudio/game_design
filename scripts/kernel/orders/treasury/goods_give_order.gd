@@ -1,7 +1,7 @@
 class_name GoodsGiveOrder
 extends CrownOrder
 ## GOODS_GIVE: the king gives civil goods of his own, to the people or to the stores of a town of the realm
-## (docs/design/ECONOMY_SYSTEM.md §10); what a gift is worth: LordGoods. params: gold, to (LordGoods.PEOPLE or TOWN), town.
+## (docs/design/ECONOMY_SYSTEM.md §10); what a gift is worth: LordGoods. params: gold, to (LordGoods._PEOPLE or TOWN), town.
 
 
 func refusal(_fee: float) -> Dictionary:
@@ -9,9 +9,9 @@ func refusal(_fee: float) -> Dictionary:
 	if gold <= 0:
 		return Msg.make("order.refused.bad_gold_amount")
 	match str(params.get("to", "")):
-		LordGoods.PEOPLE:
+		LordGoods._PEOPLE:
 			pass
-		LordGoods.TOWN:
+		LordGoods._TOWN:
 			var town := str(params.get("town", ""))
 			if not TownStores.is_realm_town(data, state, town):
 				return Msg.make("order.refused.not_realm_town")
@@ -19,17 +19,17 @@ func refusal(_fee: float) -> Dictionary:
 				return Msg.make("order.refused.give_town_besieged", {"town": town})
 		_:
 			return Msg.make("order.refused.give_to_whom")
-	return LordGoods.refused_amount(data, state, "lord_civil", "civil", gold)
+	return LordGoods._refused_amount(data, state, "lord_civil", "civil", gold)
 
 
 ## What the gift is worth is asked before any of it moves.
 func carry_out() -> void:
 	var gold := int(params["gold"])
 	var town := str(params.get("town", ""))
-	var arms := LordGoods.arms_for(data, state, gold, town)
-	var thanks := LordGoods.thanks(data, state, gold)
+	var arms := LordGoods._arms_for(data, state, gold, town)
+	var thanks := LordGoods._thanks(data, state, gold)
 	pay("lord_civil", -float(gold), Msg.make("outcome.goods.given", {"goods": GoodsFigure.stored("civil", gold)}))
-	if String(params["to"]) == LordGoods.PEOPLE:
+	if String(params["to"]) == LordGoods._PEOPLE:
 		pay("peasant_contentment", thanks, Msg.make("outcome.goods.people_fed"))
 		CrownTrade.put(data, state, "civil", CrownTrade.REALM, gold)   # as a sale without a name
 	else:

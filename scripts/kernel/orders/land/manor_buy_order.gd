@@ -9,7 +9,7 @@ extends ManorOrder
 func refusal(fee: float) -> Dictionary:
 	var at := cell()
 	if at < 0:
-		return no_manor()
+		return _no_manor()
 	if MapManors.is_crowns(data, state, at):
 		return Msg.make("order.refused.manor_already_crowns", {"manor": at})
 	var how := ManorPrice.purchase_of(data, state, at)
@@ -42,7 +42,7 @@ func carry_out() -> void:
 			Msg.make("manor.reason.bought", {"family": seller, "gold": int(price)}))
 		effects.append(Change.OfMetric.new("manor", 1.0, Msg.make("outcome.manor.crowns", {"manor": at, "family": seller})))
 	# A house paid well thinks better of the crown, and its councillor is the richer for it.
-	for member in family_members(state, seller):
+	for member in _family_members(state, seller):
 		var c := Character.edit_of(state, member.id)
 		c.change_opinion(int(data.bal("manor_trade_goodwill")),
 			Msg.make("opinion.reason.manor_bought", {"manor": at}), state.tick)

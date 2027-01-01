@@ -102,7 +102,7 @@ func test_a_quote_is_what_the_rules_reckon() -> void:
 		assert_eq(k.supply.stock_days(codes[0], 1000, way), TownStores.days_of_stock(k.state, towns[0],
 			SupplyLines.month_sent(k.data, k.state, codes[0], 1000, loss)))
 	var nobody := k.supply.quote_to("", towns[0], dest)
-	assert_eq(nobody.loss_permille, RoadLoss.of_length(k.data, nobody.km), "the road's length alone")
+	assert_eq(nobody.loss_permille, RoadLoss._of_length(k.data, nobody.km), "the road's length alone")
 
 
 func test_without_a_reign_there_is_no_line() -> void:

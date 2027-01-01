@@ -134,7 +134,7 @@ class Taking:
 	var purse := ""
 
 
-## The raids' day, run once a day right after HostSieges.settle_day. Host code order:
+## The raids' day, run once a day right after SiegesDay.settle_day. Host code order:
 ##  1. a host beaten by the crown today pays its spoils, which is told (SpoilsPaid);
 ##  2. a host in __RAID takes its day; its first at a manor is told (RaidBegun);
 ##  3. a host in __RAID whose manor is stripped bare or no longer the crown's
@@ -333,7 +333,7 @@ static func __mark(repo: DataRepository, state: GameState, cell: int, h: String)
 
 
 ## The hosts the crown beat in today's battles: a column of theirs left a
-## battle beaten (rout, retreat, broken), with enough of its men in it (EnemyAnswer.beaten_by)
+## battle beaten (rout, retreat, broken), with enough of its men in it (EnemyAnswer._beaten_by)
 ## — host -> news of that battle (its number, its place).
 static func __beaten(repo: DataRepository, state: GameState, left: Array[UnitLeft]) -> Dictionary[String, UnitLeft]:
 	var out: Dictionary[String, UnitLeft] = {}
@@ -345,6 +345,6 @@ static func __beaten(repo: DataRepository, state: GameState, left: Array[UnitLef
 			if gone.why in __BEATEN and foe != null and foe.host != "":
 				lost.get_or_add(foe.host, []).append(gone.code)
 		for h: String in lost:
-			if not out.has(h) and EnemyAnswer.beaten_by(repo, state, h, id, lost[h]):
+			if not out.has(h) and EnemyAnswer._beaten_by(repo, state, h, id, lost[h]):
 				out[h] = battles[id][0]
 	return out

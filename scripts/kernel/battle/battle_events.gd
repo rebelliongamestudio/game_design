@@ -17,7 +17,7 @@ class Reply:
 
 
 ## What an event would come from: a unit, its side and, for food, the supplies.
-class Trigger:
+class __Trigger:
 	var rule: BattleEventRule = null
 	var unit := ""
 	var side := ""
@@ -69,7 +69,7 @@ static func __offer_record(repo: DataRepository, state: GameState, battle_id: in
 	battle.happenings.event_checks[str(state.absolute_day())] = check
 	if not __due(repo, state, battle):
 		return null
-	var candidates: Array[Trigger] = []
+	var candidates: Array[__Trigger] = []
 	var ids := repo.battle_events.keys()
 	ids.sort()
 	for id: String in ids:
@@ -318,7 +318,7 @@ static func _factors(state: GameState, battle: Battle, unit: String) -> Array[Ba
 	return out
 
 
-static func __trigger(repo: DataRepository, state: GameState, battle: Battle, rule: BattleEventRule) -> Trigger:
+static func __trigger(repo: DataRepository, state: GameState, battle: Battle, rule: BattleEventRule) -> __Trigger:
 	for side: String in Battle.SIDES:
 		var codes: Array = battle.side(side).codes()
 		codes.sort()
@@ -342,7 +342,7 @@ static func __trigger(repo: DataRepository, state: GameState, battle: Battle, ru
 				"supplies":
 					matches = not _food_source(repo, state, battle, side, code).is_empty()
 			if matches:
-				var out := Trigger.new()
+				var out := __Trigger.new()
 				out.rule = rule
 				out.unit = code
 				out.side = side

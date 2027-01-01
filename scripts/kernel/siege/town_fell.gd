@@ -10,7 +10,7 @@ var host := ""   ## the enemy host that led the taking, "" for the crown's own m
 var won_back := false   ## taken back from who had occupied it; no new occupation
 
 
-static func of(p_town: String, p_by: String, p_from: String, p_host: String, p_won_back: bool) -> TownFell:
+static func _of(p_town: String, p_by: String, p_from: String, p_host: String, p_won_back: bool) -> TownFell:
 	var out := TownFell.new()
 	out.town = p_town
 	out.by = p_by

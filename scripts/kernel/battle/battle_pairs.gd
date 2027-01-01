@@ -19,7 +19,7 @@ static func _plan(battle: Battle, ready: Array[String], attacking: Array[String]
 	var def := __front(battle, "def", ready)
 	var aims := __aims(battle, att, def, held)
 	var pairs := __facing(att, def, aims, aims.keys().filter(func(code: String) -> bool:
-		return not code in held and BattleTacticUse.aim(battle, code) == aims[code]))
+		return not code in held and BattleTacticUse._aim(battle, code) == aims[code]))
 	if pairs.is_empty():
 		var met := __nearest_two(__but(att, held), __but(def, held))
 		if met == null:
@@ -44,7 +44,7 @@ static func _plan(battle: Battle, ready: Array[String], attacking: Array[String]
 			elif cell.line == BattleCells.FRONT:
 				joined = __nearest(pairs, file)
 			elif code in shooting:
-				joined = __fight_of(pairs, BattleTacticUse.aim(battle, code))
+				joined = __fight_of(pairs, BattleTacticUse._aim(battle, code))
 				if joined == null:
 					joined = __nearest(pairs, file)
 				on_flank = false
@@ -63,7 +63,7 @@ static func __aims(battle: Battle, att: Dictionary, def: Dictionary, held: Array
 		var foes := def if is_same(own, att) else att
 		for file: int in own:
 			var code: String = own[file]
-			var foe := "" if code in held else BattleTacticUse.aim(battle, code)
+			var foe := "" if code in held else BattleTacticUse._aim(battle, code)
 			if foe == "" or not foe in foes.values():
 				foe = foes.get(file, "")
 			if foe != "":
@@ -169,17 +169,17 @@ static func __power(repo: DataRepository, pair: LinePair, side: String, powers: 
 
 ## The day's one outcome for the reports and the siege: the fights' `eff` and `odds`, each weighed
 ## by the fit men hand to hand in it, and the tier of that `eff`.
-class Verdict:
+class __Verdict:
 	var eff := 0
 	var odds := 0
 	var tier := ""
 
 
 ## `fit`: code -> men. Null with no fight, or with nobody fit in one.
-static func _verdict(repo: DataRepository, resolved: Array[LinePair], fit: Dictionary) -> Verdict:
+static func _verdict(repo: DataRepository, resolved: Array[LinePair], fit: Dictionary) -> __Verdict:
 	if resolved.is_empty():
 		return null
-	var out := Verdict.new()
+	var out := __Verdict.new()
 	var men := 0
 	for pair in resolved:
 		var here := 0

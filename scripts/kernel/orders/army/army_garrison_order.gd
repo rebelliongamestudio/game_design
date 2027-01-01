@@ -5,7 +5,7 @@ extends CrownOrder
 
 
 func refusal(_fee: float) -> Dictionary:
-	return ActionValidators.regiment_refusal(data, state, request)
+	return ActionValidators._regiment_refusal(data, state, request)
 
 
 func carry_out() -> void:
@@ -13,7 +13,7 @@ func carry_out() -> void:
 	if state.orders.strike_draft(code):
 		note("war_draft", Msg.make("outcome.army.draft_set_aside", {"regiment": code}))
 	if CourierSystem.carries_orders(Units.row(data, code, state)):
-		send(data, state, effects, code, CourierOrder.new("ARMY_GARRISON"), Msg.make("outcome.carry.stand"))
+		_send(data, state, effects, code, CourierOrder.new("ARMY_GARRISON"), Msg.make("outcome.carry.stand"))
 		return
 	var was := ArmyRoute.order_of(data, state, code)
 	ArmyRoute.set_garrison(data, state, code)

@@ -383,7 +383,7 @@ class Conduct:
 	@export_group(UNLESS_AT_REST)
 	## {unit: tactic} once the choice was offered, {} included; null before.
 	var tactics: Variant = null
-	## {unit: the one foe the king set it to face} (BattleTacticUse.aim); a unit he set to none faces the one opposite.
+	## {unit: the one foe the king set it to face} (BattleTacticUse._aim); a unit he set to none faces the one opposite.
 	var targets: Dictionary = {}
 	## One a battle, not one a side: the word of the crown's commander on one unit.
 	var hint: Hint = null

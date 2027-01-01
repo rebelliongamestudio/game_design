@@ -96,7 +96,7 @@ class Entry:
 ## plan (`alloc_cut`: `tactic`, `from` and `to` men), an engine built or worn (`engine_built`,
 ## `engine_worn`: `engines`, how many stand after it), the breach (`breach`: `integrity`), the
 ## ladders ready or lost in a storm thrown back (`ladders_ready`, `ladders_lost`), the crown's guns come or
-## gone (GUNS_HERE, GUNS_LEFT), the answer to a mine's danger and what came of it (`tunnel_…`, SiegeMine.LINES).
+## gone (GUNS_HERE, GUNS_LEFT), the answer to a mine's danger and what came of it (`tunnel_…`, SiegeMine.__LINES).
 ## A line saves only the fields its kind has.
 class Line:
 	extends StateRecord

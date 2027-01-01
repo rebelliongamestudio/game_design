@@ -61,7 +61,7 @@ static func _march_day(repo: DataRepository, state: GameState, pace_divisor := 1
 				ArmyGround.settle(repo, state, code, entry.at() if halted_by != "" else CampSlots.NONE)
 			var before := ground.unit(halted_by)
 			if before != null:
-				entry.facing_deg = ArmyRoute.facing_to(entry.at(), before.at)
+				entry.facing_deg = ArmyRoute._facing_to(entry.at(), before.at)
 			arrived.append(code)
 			# a front's hold parked for the arrival takes effect now: the
 			# facing always, the stance only when no newer stance order has
@@ -102,7 +102,7 @@ static func resume_departure(repo: DataRepository, state: GameState, code: Strin
 		return
 	if state.force.regiments.has(code) and not CampSystem.is_packing(record):
 		if not record.tie.battle_retreat and not record.tie.captured:
-			BattleMarch.take_up(repo, state, code)
+			BattleMarch._take_up(repo, state, code)
 		return
 	var entry := Regiment.edit_of(state, code)
 	var departure := entry.march.departure
@@ -159,7 +159,7 @@ static func _spread_foe(repo: DataRepository, state: GameState, code: String, en
 	entry.y_m = slot.y
 	entry.dest_x_m = slot.x
 	entry.dest_y_m = slot.y
-	entry.facing_deg = ArmyRoute.facing_to(slot, aim)
+	entry.facing_deg = ArmyRoute._facing_to(slot, aim)
 
 
 ## Those of `arrivals` the player has not been told of, each told (RegimentArrived) and marked so on its regiment
@@ -228,7 +228,7 @@ static func day_walk_of(repo: DataRepository, state: GameState, code: String, gr
 	if share >= 1.0:
 		return walked
 	var road: Array = walked.passed + [walked.at]
-	var stopped := MarchRoute.walk(record.at(), road, mini(floori(today.walked_m(share)), ceili(MarchRoute.length_from(record.at(), road))))
+	var stopped := MarchRoute.walk(record.at(), road, mini(floori(today._walked_m(share)), ceili(MarchRoute.length_from(record.at(), road))))
 	stopped.share = share
 	stopped.starts = walked.starts
 	return stopped
@@ -283,7 +283,7 @@ static func day_walk_budget(repo: DataRepository, state: GameState, code: String
 	var left := MarchRoute.length_from(here, ArmyRoute.path_of(entry))
 	if CampSystem.is_packing(entry):   # the part of the day that its camp leaves it, at the day's pace
 		@warning_ignore("integer_division")  # whole metres
-		return mini(pace * CampSystem.marching_permille(repo, entry, state.absolute_day()) / CampSystem.WHOLE, ceili(left))
+		return mini(pace * CampSystem._marching_permille(repo, entry, state.absolute_day()) / CampSystem.WHOLE, ceili(left))
 	var days := int(ceil(float(left) / float(pace)))
 	if days <= 1:
 		return mini(pace, int(ceil(left)))
@@ -336,7 +336,7 @@ static func lay_roads(repo: DataRepository, state: GameState, due: Dictionary[St
 		due.erase(code)
 		var entry := _entry_of(state, code)
 		if entry != null and entry.order == ArmySystem.ORDER_MARCH:
-			ArmyRoute.resume_road(repo, state, code)
+			ArmyRoute._resume_road(repo, state, code)
 
 
 static func __march_column(repo: DataRepository, state: GameState, step: MarchStep, code: String) -> void:
@@ -374,7 +374,7 @@ static func __march_column(repo: DataRepository, state: GameState, step: MarchSt
 		or current.dest_y_m != saved.dest_y_m
 	UnitGait._refresh(repo, state, code, current)
 	var budget := saved.day_budget_m
-	if budget <= 0 or substep_index < saved.sets_out_at or not CampSystem.can_march_entry(current, state.absolute_day()):
+	if budget <= 0 or substep_index < saved.sets_out_at or not CampSystem._can_march_entry(current, state.absolute_day()):
 		ground.moved(code, current)
 		return
 	var walked_today := saved.day_walked_m
@@ -415,7 +415,7 @@ static func __march_column(repo: DataRepository, state: GameState, step: MarchSt
 					ArmyGround.settle(repo, state, code, saved.at() if halted_by != "" else CampSlots.NONE)
 				var before := ground.unit(halted_by)
 				if before != null:
-					current.facing_deg = ArmyRoute.facing_to(saved.at(), before.at)
+					current.facing_deg = ArmyRoute._facing_to(saved.at(), before.at)
 				if current.hold_after != null:
 					var hold := current.hold_after
 					current.hold_after = null
@@ -513,11 +513,11 @@ static func __walk_one(repo: DataRepository, state: GameState, code: String, ent
 			or Units.row(repo, code, state) == null:
 		return false
 	var divisor := maxi(pace_divisor, 1)
-	var awake := CampSystem.marching_permille(repo, entry, abs_day)
+	var awake := CampSystem._marching_permille(repo, entry, abs_day)
 	if divisor == 1 and awake > 0 and CampSystem.is_packing(entry):   # a whole day at once: its camp comes down first
 		today.starts = 1.0 - float(awake) / CampSystem.WHOLE
-		CampSystem.is_down(entry)
-	if not CampSystem.can_march_entry(entry, abs_day):
+		CampSystem._is_down(entry)
+	if not CampSystem._can_march_entry(entry, abs_day):
 		return false
 	var here := entry.at()
 	var full := 0
@@ -561,11 +561,11 @@ static func __walk_one(repo: DataRepository, state: GameState, code: String, ent
 			var days_p := int(ceil(left_p / float(full)))
 			var walk_p: int = mini(full, int(ceil(left_p / float(maxi(days_p, 1))))) \
 				if daily_budget < 0 else mini(int(left_p), full)
-			var verdict := MarchClearance.clearance(repo, state, code, entry, here, path, walk_p, ground, seed_names, through,
+			var verdict := MarchClearance._clearance(repo, state, code, entry, here, path, walk_p, ground, seed_names, through,
 				BattleWayRound.foes_about.bind(repo, state, code))
-			if verdict.kind == MarchClearance.Verdict.Kind.FREE:
+			if verdict.kind == MarchClearance._Verdict.Kind.FREE:
 				break
-			if verdict.kind == MarchClearance.Verdict.Kind.HALT:
+			if verdict.kind == MarchClearance._Verdict.Kind.HALT:
 				var before_contact: Array = path.slice(0, verdict.leg)
 				before_contact.append(verdict.at)
 				var approach := BattleTaskSystem.pursuit_walk(repo, state, code, entry, here, before_contact,
@@ -580,11 +580,11 @@ static func __walk_one(repo: DataRepository, state: GameState, code: String, ent
 				today.passed = before_contact.slice(0, -1)
 				__halt_before(entry, verdict.at, ground.unit(verdict.blocker), abs_day)
 				return true
-			if verdict.kind == MarchClearance.Verdict.Kind.THROUGH:
+			if verdict.kind == MarchClearance._Verdict.Kind.THROUGH:
 				through.append_array(verdict.members)
 				continue
 			waiting_on = verdict.blocker
-			if verdict.kind == MarchClearance.Verdict.Kind.WAIT:
+			if verdict.kind == MarchClearance._Verdict.Kind.WAIT:
 				wait_m = verdict.dist
 				break
 			path = verdict.path
@@ -715,4 +715,4 @@ static func __halt_before(entry: Regiment, at: Vector2i, blocker: MarchGround.Ho
 	ArmyRoute.drop_hold(entry)
 	entry.march.halted_by = blocker.code
 	entry.march.halt_day = abs_day
-	entry.facing_deg = ArmyRoute.facing_to(at, blocker.at)
+	entry.facing_deg = ArmyRoute._facing_to(at, blocker.at)

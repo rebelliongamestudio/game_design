@@ -87,7 +87,7 @@ func test_failed_personnel_round_pauses_clock_and_preserves_transaction() -> voi
 	for arm: String in session.kernel.data.arms:
 		session.fixture(func(s: GameState) -> void: s.force.unit_to_write(attacker).set_men(arm, 0))
 	session.fixture(func(s: GameState) -> void: s.force.unit_to_write(attacker).infantry = fit)
-	session.fixture(func(st: GameState) -> void: BattleDeployment.deploy_day(session.kernel.data, st, battle))
+	session.fixture(func(st: GameState) -> void: BattleDeployment._deploy_day(session.kernel.data, st, battle))
 	assert_false(BattleEngagement.pairs(session.kernel.data, session.kernel.state, battle).is_empty(), "the two fight today")
 	var food := Units.record(session.kernel.state, attacker).supplies
 	session.fixture(func(s: GameState) -> void: s.day_resolution = DayResolution.begin(session.kernel.state.absolute_day(), false))

@@ -5,7 +5,7 @@ extends SupplyOrder
 
 
 func refusal(_fee: float) -> Dictionary:
-	var why := rider_refusal(__with_column())
+	var why := _rider_refusal(__with_column())
 	if not Msg.is_ok(why):
 		return why
 	if not int(params.get("rate", 0)) in SupplyLines.RATES:
@@ -18,7 +18,7 @@ func refusal(_fee: float) -> Dictionary:
 
 
 func carry_out() -> void:
-	feed(data, state, effects, String(params["regiment"]), String(params["town"]), int(params["rate"]), __with_column())
+	_feed(data, state, effects, String(params["regiment"]), String(params["town"]), int(params["rate"]), __with_column())
 
 
 func __with_column() -> bool:

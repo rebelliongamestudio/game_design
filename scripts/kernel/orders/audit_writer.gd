@@ -7,7 +7,7 @@ extends RefCounted
 ## stands where the audit found it (Ledger._audit_figure).
 
 
-static func facts(repo: DataRepository, state: GameState, flow: String) -> Array[Missive.Fact]:
+static func _facts(repo: DataRepository, state: GameState, flow: String) -> Array[Missive.Fact]:
 	var out: Array[Missive.Fact] = []
 	var total := 0
 	var said := 0

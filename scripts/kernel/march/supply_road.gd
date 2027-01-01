@@ -36,7 +36,7 @@ static func of(repo: DataRepository, p_state: GameState, code: String) -> Supply
 	var ln := SupplyLines.line(p_state, code)
 	if ln == null:
 		return null
-	var out := along(repo, p_state, code, ln.town, SupplyLines.road_px(repo, p_state, code, ln.town))
+	var out := _along(repo, p_state, code, ln.town, SupplyLines.road_px(repo, p_state, code, ln.town))
 	out.state = ln.state
 	out.rate = ln.rate
 	return out
@@ -44,7 +44,7 @@ static func of(repo: DataRepository, p_state: GameState, code: String) -> Supply
 
 ## The road `route` from `town` to the regiment (SupplyLines.road_px) and what is lost on it, whether or
 ## not its line runs there.
-static func along(repo: DataRepository, p_state: GameState, code: String, p_town: String, route: PackedVector2Array) -> SupplyRoad:
+static func _along(repo: DataRepository, p_state: GameState, code: String, p_town: String, route: PackedVector2Array) -> SupplyRoad:
 	var out := SupplyRoad.new()
 	out.town = p_town
 	out.length_km = SupplyLines.road_km(repo, route)

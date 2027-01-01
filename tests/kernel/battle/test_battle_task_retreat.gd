@@ -228,7 +228,7 @@ func test_a_withdrawing_unit_walks_from_its_cell_once_a_substep() -> void:
 		else:
 			ArmyMarch._march_day(f.repo, f.state, 1, 0, true, [code], {code: 50})
 		assert_eq(Units.at_m(f.repo, f.state, code), at + step, "a completed substep is not walked twice")
-		BattleDeployment.deploy_day(f.repo, f.state, f.battle)
+		BattleDeployment._deploy_day(f.repo, f.state, f.battle)
 		assert_eq(Units.at_m(f.repo, f.state, code), at + step, "nor does the line call it back")
 
 
@@ -251,12 +251,12 @@ func test_a_withdrawing_unit_is_not_held_by_its_own_battle() -> void:
 		entry.order = ArmySystem.ORDER_MARCH
 		entry.dest_x_m = out.x
 		entry.dest_y_m = out.y
-		var verdict := func() -> MarchClearance.Verdict.Kind:
-			return MarchClearance.clearance(repo, state, code, entry, here, [out], 20000.0,
+		var verdict := func() -> MarchClearance._Verdict.Kind:
+			return MarchClearance._clearance(repo, state, code, entry, here, [out], 20000.0,
 				MarchGround.of(repo, state), [], [], BattleWayRound.foes_about.bind(repo, state, code)).kind
-		assert_ne(verdict.call(), MarchClearance.Verdict.Kind.FREE, "%s: the second line stands on its road" % side)
+		assert_ne(verdict.call(), MarchClearance._Verdict.Kind.FREE, "%s: the second line stands on its road" % side)
 		entry.tie.battle_retreat = true
-		assert_eq(verdict.call(), MarchClearance.Verdict.Kind.FREE, "%s: nobody of its own battle holds it" % side)
+		assert_eq(verdict.call(), MarchClearance._Verdict.Kind.FREE, "%s: nobody of its own battle holds it" % side)
 		ArmyMarch._march_day(repo, state, 1, 0, true, [code], {code: 8000})
 		var went := Units.at_m(repo, state, code) - here
 		assert_eq(Vector2i(absi(went.x), went.y), Vector2i(8000, 0), "%s: straight through, the whole day's march" % side)

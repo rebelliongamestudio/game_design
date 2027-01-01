@@ -50,7 +50,7 @@ func test_a_town_within_reach_is_eligible_and_a_far_one_says_why() -> void:
 func test_no_hostile_regiment_no_cut() -> void:
 	var code := _land()
 	var town: String = TownStores.realm_towns(repo, s)[0]
-	assert_null(SupplyLines.cut_point(repo, s, SupplyLines.road_px(repo, s, code, town)))
+	assert_null(SupplyLines._cut_point(repo, s, SupplyLines.road_px(repo, s, code, town)))
 
 func test_a_hostile_regiment_on_the_road_cuts_it() -> void:
 	var code := _land()
@@ -73,7 +73,7 @@ func test_a_hostile_regiment_on_the_road_cuts_it() -> void:
 	foe_reg.y = mid.y
 	repo.pack_stances["%s>%s" % [realm, foe_reg.kingdom_code]] = "Enemy"
 	ForeignRealm.edit_of(s, foe_reg.kingdom_code).band = "Enemy"
-	var cut := SupplyLines.cut_point(repo, s, route)
+	var cut := SupplyLines._cut_point(repo, s, route)
 	assert_not_null(cut)
 	assert_eq(cut.by, foe_reg.kingdom_code)
 
@@ -111,7 +111,7 @@ func test_the_three_rates_read_three_fees_on_a_long_road() -> void:
 				continue
 			var words: Array = []
 			for rate: int in SupplyLines.RATES:
-				words.append(Msg.milligold(SupplyLines.day_fee_milli(repo, s, String(c), rate, km, RoadLoss.of_length(repo, km))))
+				words.append(Msg.milligold(SupplyLines.day_fee_milli(repo, s, String(c), rate, km, RoadLoss._of_length(repo, km))))
 			assert_ne(words[0], words[1], str(words))
 			assert_ne(words[1], words[2], str(words))
 			assert_ne(String(words[1]), "0.0", "not nothing")
@@ -169,27 +169,27 @@ func test_a_town_nearer_the_rear_or_within_the_tolerance_is_not_ahead() -> void:
 	_tol5()
 	var rear := Vector2(0, 0)
 	var at := Vector2(100, 0)   # the column, 100 px from the capital
-	assert_false(SupplyLines.is_ahead(repo, rear, at, Vector2(40, 0)), "60 px nearer the capital")
-	assert_false(SupplyLines.is_ahead(repo, rear, at, Vector2(0, 100)), "equidistant from the capital")
-	assert_false(SupplyLines.is_ahead(repo, rear, at, Vector2(104, 0)), "4 px farther, inside the 5 px tolerance")
-	assert_false(SupplyLines.is_ahead(repo, rear, at, Vector2(105, 0)), "exactly the tolerance farther")
+	assert_false(SupplyLines._is_ahead(repo, rear, at, Vector2(40, 0)), "60 px nearer the capital")
+	assert_false(SupplyLines._is_ahead(repo, rear, at, Vector2(0, 100)), "equidistant from the capital")
+	assert_false(SupplyLines._is_ahead(repo, rear, at, Vector2(104, 0)), "4 px farther, inside the 5 px tolerance")
+	assert_false(SupplyLines._is_ahead(repo, rear, at, Vector2(105, 0)), "exactly the tolerance farther")
 
 
 func test_a_town_farther_from_the_rear_than_the_tolerance_is_ahead() -> void:
 	_tol5()
 	var rear := Vector2(0, 0)
 	var at := Vector2(100, 0)
-	assert_true(SupplyLines.is_ahead(repo, rear, at, Vector2(106, 0)), "6 px farther")
-	assert_true(SupplyLines.is_ahead(repo, rear, at, Vector2(0, 150)), "50 px farther, to the side")
-	assert_true(SupplyLines.is_ahead(repo, rear, at, Vector2(-120, 0)), "the far side of the capital is still farther")
+	assert_true(SupplyLines._is_ahead(repo, rear, at, Vector2(106, 0)), "6 px farther")
+	assert_true(SupplyLines._is_ahead(repo, rear, at, Vector2(0, 150)), "50 px farther, to the side")
+	assert_true(SupplyLines._is_ahead(repo, rear, at, Vector2(-120, 0)), "the far side of the capital is still farther")
 
 
 func test_a_retreat_is_supplied_from_the_home_side() -> void:
 	_tol5()
 	var rear := Vector2(0, 0)
 	var at := Vector2(300, 0)   # far from home, marching HOME toward (50, 0)
-	assert_false(SupplyLines.is_ahead(repo, rear, at, Vector2(120, 0)), "a town toward home, in the direction of travel: allowed")
-	assert_true(SupplyLines.is_ahead(repo, rear, at, Vector2(380, 0)), "a town outward, behind the retreating column: the frontier")
+	assert_false(SupplyLines._is_ahead(repo, rear, at, Vector2(120, 0)), "a town toward home, in the direction of travel: allowed")
+	assert_true(SupplyLines._is_ahead(repo, rear, at, Vector2(380, 0)), "a town outward, behind the retreating column: the frontier")
 
 
 func test_the_rear_order_puts_the_nearest_allowed_town_first_ties_toward_the_capital() -> void:

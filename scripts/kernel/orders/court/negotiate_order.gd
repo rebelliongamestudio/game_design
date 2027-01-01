@@ -19,7 +19,7 @@ func refusal(_fee: float) -> Dictionary:
 		return Msg.make("order.refused.faction_asks_nothing", {"faction": data.factions[faction].named()})
 	if terms == FactionOrders.PART and asked.half == "":
 		return Msg.make("order.refused.faction_no_half", {"faction": data.factions[faction].named()})
-	return LawDecrees.refusal(data, state, asked.law, asked.granted(terms))
+	return LawDecrees.refusal_of(data, state, asked.law, asked.granted(terms)).error
 
 
 func carry_out() -> void:
@@ -27,7 +27,7 @@ func carry_out() -> void:
 	var in_full := String(params["terms"]) == FactionOrders.ALL
 	effects.append_array(OrderCosts.charge(data, state, CourierOrder.Decree.ACTION, ""))
 	__concede(in_full)
-	send_decree(asked["law"], asked["value"])
+	_send_decree(asked["law"], asked["value"])
 	pay("legitimacy", data.bal("faction_concede_all_legitimacy" if in_full else "faction_concede_part_legitimacy"),
 		Msg.make("outcome.faction.gave_way" if in_full else "outcome.faction.gave_half"))
 

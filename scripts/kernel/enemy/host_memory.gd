@@ -69,7 +69,7 @@ static func __note_what_they_did(state: GameState, over: Array[BattleNews.Over])
 
 ## Marks every host that lost a battle ended today: a column of it left the
 ## battle, routed or withdrawing, and the other side kept the field (__field_kept_by). Who kept it is
-## noted for any such field, `field_lost_day` only for one the host was beaten on (EnemyAnswer.beaten_by).
+## noted for any such field, `field_lost_day` only for one the host was beaten on (EnemyAnswer._beaten_by).
 static func __note_lost_fields(repo: DataRepository, state: GameState, over: Array[BattleNews.Over], left: Array[UnitLeft]) -> Array[String]:
 	var out: Array[String] = []
 	var ends: Dictionary[int, BattleNews.Over] = {}
@@ -88,7 +88,7 @@ static func __note_lost_fields(repo: DataRepository, state: GameState, over: Arr
 		for h: String in lost[id]:
 			var mind := state.enemy.mind_to_write(h)
 			mind._field_was_held_by(leaders)
-			if EnemyAnswer.beaten_by(repo, state, h, id, lost[id][h]):
+			if EnemyAnswer._beaten_by(repo, state, h, id, lost[id][h]):
 				mind._lost_field(state.absolute_day())
 				if not town_held:
 					out.append(h)

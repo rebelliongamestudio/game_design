@@ -52,7 +52,7 @@ static func any(state: GameState) -> bool:
 	return not state.orders.war_drafts.is_empty()
 
 
-static func codes(state: GameState) -> Array:
+static func _codes(state: GameState) -> Array:
 	var out: Array = state.orders.war_drafts.keys()
 	out.sort()
 	return out
@@ -66,11 +66,11 @@ static func codes(state: GameState) -> Array:
 static func review(repo: DataRepository, state: GameState, actions: ActionSystem) -> Review:
 	var out := Review.new()
 	var sim := StateTx.trial(state)   # a what-if: never committed
-	for code: String in codes(state):
+	for code: String in _codes(state):
 		var d := WarDraft.of(state, code)
 		# a march draft may carry a new load: its order runs first, the line its
 		# gold and the march's
-		var reqs := orders_of(repo, state, code, d)
+		var reqs := _orders_of(repo, state, code, d)
 		# each order weighed after the one before it has spent; a draft of two
 		# runs on its own copy, kept only when both pass (nothing half-spent)
 		var trial := sim if reqs.size() == 1 else StateTx.trial(sim)
@@ -108,7 +108,7 @@ static func deploy(repo: DataRepository, state: GameState, actions: ActionSystem
 		var why := line.refusal
 		if Msg.is_ok(why):
 			state.orders.strike_draft(code)
-			for r: ActionRequest in orders_of(repo, state, code, d):
+			for r: ActionRequest in _orders_of(repo, state, code, d):
 				why = actions.validate(r, state)
 				if not Msg.is_ok(why):
 					break
@@ -136,7 +136,7 @@ static func strike_idle_halts(state: GameState, standing: Array[String]) -> void
 ## already), the load (SUPPLY_CARRY_SET, only when it changes the
 ## regiment's), the march, the siege or the halt, then the stance — one courier carrying
 ## all of them to the regiment (CourierSystem.joinable).
-static func orders_of(repo: DataRepository, state: GameState, code: String, draft: WarDraft) -> Array[ActionRequest]:
+static func _orders_of(repo: DataRepository, state: GameState, code: String, draft: WarDraft) -> Array[ActionRequest]:
 	var out: Array[ActionRequest] = []
 	if draft.is_march() and draft.supply_town != "" and SupplyLines.town_of(state, code) != draft.supply_town:
 		# the warrant rides with the march's courier to the column

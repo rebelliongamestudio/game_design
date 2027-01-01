@@ -11,9 +11,9 @@ extends RefCounted
 ## march after a foe ends with (ArmyAttack).
 
 ## The ends of an errand (day_step), messages' keys: the depot burned, it was burned already, the regiment gave up.
-const BURNT := "news.army.camp_burnt"
-const EMPTY := "news.army.camp_empty"
-const BROKEN_OFF := "news.army.camp_broken_off"
+const _BURNT := "news.army.camp_burnt"
+const _EMPTY := "news.army.camp_empty"
+const _BROKEN_OFF := "news.army.camp_broken_off"
 
 
 ## Why nobody can be sent to burn the camp of `host` now; Msg.ok() when somebody can. The crown must know of the camp.
@@ -51,7 +51,7 @@ static func day_step(repo: DataRepository, state: GameState) -> void:
 		var end := __end_of(repo, state, code, host)
 		if not end.is_empty():
 			__stop(repo, state, code)
-			NewsBus.post(repo, state, CampBurningOver.of(end))
+			NewsBus.post(repo, state, CampBurningOver._of(end))
 
 
 ## `entry`, a regiment taken with Regiment.edit_of, is sent to burn the camp of `host`; "" for no such errand.
@@ -65,7 +65,7 @@ static func send(entry: Regiment, host: String) -> void:
 static func __end_of(repo: DataRepository, state: GameState, code: String, host: String) -> Dictionary:
 	var entry := state.force.regiments[code]
 	if not state.force.hosts.has(host) or entry.tie.battle_retreat or entry.tie.captured or not Units.can_fight(repo, state, code):
-		return Msg.make(BROKEN_OFF, {"regiment": code,
+		return Msg.make(_BROKEN_OFF, {"regiment": code,
 			"place": MapManors.place_label(repo, state, MapCoords.metres_to_pack(repo, entry.at()))})
 	var camp := EnemyHost.home_m(repo, state, host)
 	var reach := int(repo.bal("camp_burn_reach_m"))
@@ -75,10 +75,10 @@ static func __end_of(repo: DataRepository, state: GameState, code: String, host:
 			send(Regiment.edit_of(state, code), host)
 		return {}
 	if HostDepots.is_burnt(repo, state, host):
-		return Msg.make(EMPTY, {"regiment": code})
+		return Msg.make(_EMPTY, {"regiment": code})
 	if entry.tie.disengaging != 0 or __is_kept(repo, state, camp, reach):
 		return {}
-	return Msg.make(BURNT, {"regiment": code, "food": Msg.num(HostDepots.burn(state, host)),
+	return Msg.make(_BURNT, {"regiment": code, "food": Msg.num(HostDepots.burn(state, host)),
 		"idle_days": Msg.make("words.days", {"n": int(repo.bal("host_depot_burnt_days"))})})
 
 

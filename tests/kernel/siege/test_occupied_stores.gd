@@ -46,7 +46,7 @@ func _before_the_fall() -> GameState:
 	var record: EnemyHost = s.force.hosts[main]
 	HostIntent.turn(repo, s, main, EnemyHost.MODE_SIEGE, "test")
 	record.aim(EnemyHost.KIND_TOWN, town)
-	EnemyHostMarch._ensure_deployments(repo, s)
+	EnemyHostMarch.ensure_deployments(repo, s)
 	before = {}
 	for cell: int in SiegeSystem._taken_cells(repo, s, town):
 		before[cell] = MapManors.owner_of(repo, s, cell)
@@ -305,7 +305,7 @@ func test_a_host_that_leaves_gives_back_what_is_left() -> void:
 	var s := _before_the_fall()
 	_stock(s, 500, 300, 200)
 	_fall(s)
-	SiegeSystem.liberate(repo, s, main, "gone home")
+	SiegeSystem._liberate(repo, s, main, "gone home")
 	assert_false(s.land.occupation_of(town) != null)
 	assert_eq(TownStores.stock_of(s, town).crown, 1000)
 	_assert_metrics_are_the_towns(s)

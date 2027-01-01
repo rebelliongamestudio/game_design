@@ -41,7 +41,7 @@ static func _day_step(repo: DataRepository, state: GameState, today: SupplyToday
 				var got := __draw(repo, state, town, code, shares[code], today)
 				if got > 0:
 					wants[code] -= got
-					NewsBus.post(repo, state, FedOnTheWay.of(code, town, got))
+					NewsBus.post(repo, state, FedOnTheWay._of(code, town, got))
 
 
 ## What `code` would take up today: what its load lacks, once that is `way_feed_room_days` of its food. 0 for
@@ -86,7 +86,7 @@ static func _in_reach(repo: DataRepository, towns: Array, at: Vector2) -> Array[
 ## Whether the realm's town `town` can send its carts to `at`: nobody besieges it, and no enemy stands by the way.
 static func _gives(repo: DataRepository, state: GameState, foes: SupplyLines.Foes, town: String, at: Vector2) -> bool:
 	return not SiegeGround.besieged(repo, state, town) \
-		and SupplyLines.cut_point(repo, state, PackedVector2Array([repo.burgs[town].at, at]), foes) == null
+		and SupplyLines._cut_point(repo, state, PackedVector2Array([repo.burgs[town].at, at]), foes) == null
 
 
 ## town -> the units it keeps back: `way_feed_kept_days` of what the regiments that camp by it and the supply

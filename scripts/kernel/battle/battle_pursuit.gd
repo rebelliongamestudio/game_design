@@ -97,7 +97,7 @@ static func forecast(repo: DataRepository, state: GameState, battle: Battle, cod
 
 ## How the arms of `code` do against those of `foes`, per mille (BattleMatchup): his are plain to see.
 static func __matchup(repo: DataRepository, state: GameState, code: String, foes: Array, attacking: bool) -> int:
-	return BattleMatchup.permille(repo, Units.row(repo, code, state).arms(),
+	return BattleMatchup._permille(repo, Units.row(repo, code, state).arms(),
 		foes.map(func(foe: String) -> Dictionary: return Units.row(repo, foe, state).arms()), attacking)
 
 
@@ -115,7 +115,7 @@ static func __worth(repo: DataRepository, state: GameState, code: String) -> int
 
 ## What `side` would lose if all of it left today, per mille of its fit men: the blow at an even draw,
 ## at the strength the units have now. Nothing is written and nothing drawn.
-static func _price_permille(repo: DataRepository, state: GameState, battle: Battle, side: String) -> int:
+static func price_permille(repo: DataRepository, state: GameState, battle: Battle, side: String) -> int:
 	var codes := battle.side(side).codes()
 	var men: int = codes.reduce(func(sum: int, code: String) -> int: return sum + MilitaryRoster.fit(state, code), 0)
 	if men == 0:

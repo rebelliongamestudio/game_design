@@ -2,7 +2,7 @@ class_name MarchGround
 extends RefCounted
 ## Who holds ground today: every land unit with men under arms, the crown's,
 ## the foes' and the roster's others at their pack places. A march keeps clear
-## of them (`MarchClearance.clearance`). A fleet holds none, and with the rule
+## of them (`MarchClearance._clearance`). A fleet holds none, and with the rule
 ## off (army_clearance_on 0) nobody does. Made once for all the columns of a
 ## day; whoever moves a column writes its new place with `moved`.
 

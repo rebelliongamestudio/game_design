@@ -1,6 +1,6 @@
 class_name QuietPairs
 extends RefCounted
-## The pairs of foes the last contact scan (BattleContacts.detect) passed over, so that the next one,
+## The pairs of foes the last contact scan (BattleContacts._detect) passed over, so that the next one,
 ## a tactical substep later, looks only at those with a unit that has stirred since. A pair is passed
 ## over when neither meets the other: too far apart, or a besieged garrison and its besieger. What
 ## that reads is kept as it was read and compared whole:

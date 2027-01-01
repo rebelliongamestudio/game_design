@@ -1,0 +1,365 @@
+What the rest of the game may use of scripts/kernel/orders (KERNEL_INTERNALS.md §1). Written by tools/module_api.gd.
+
+ActionRequest (RefCounted)
+	var action_code: String = ""
+	var params: Dictionary = {}
+	var target: String = ""
+	static func make(code: String, p: Dictionary = {}, t: String = "") -> ActionRequest
+	func to_dict() -> Dictionary
+	func fingerprint() -> int
+
+ActionRule (WordedRow)
+	var action_code := ""
+	var label := ""
+	var on_character := false
+	var price_key := ""
+	var cooldown_ticks := 0
+	var personal := false
+	var notes := ""
+	var params: Dictionary[String, String] = {}
+	static func of(line: CsvLine) -> ActionRule
+	func named() -> Variant
+	func gold_cost(data: DataRepository) -> float
+	static func executes(repo: DataRepository, code: String) -> bool
+
+ActionSystem (RefCounted)
+	var data: DataRepository
+	const TONE_REASON := "opinion.reason.tone"
+	static func check_offers(offers: Array[OrderOffer], repo: DataRepository, state: GameState) -> void
+	func validate(req: ActionRequest, state: GameState, made: CrownOrder = null) -> Dictionary
+	func validate_place(req: ActionRequest, state: GameState) -> Dictionary
+	func cost_of(req: ActionRequest, state: GameState) -> EventSystem.Cost
+	func execute(req: ActionRequest, state: GameState) -> OrderOutcome
+	func apply_court_reaction(answer: CourtAnswer, state: GameState) -> void
+
+AnswerOrders (RefCounted)
+	static func answer(events: EventSystem, actions: ActionSystem, state: GameState, choice_id: String) -> OrderOutcome.OfEvent
+	static func carry_out(actions: ActionSystem, state: GameState, out: OrderOutcome.OfEvent) -> void
+
+ArmyAbreast (RefCounted)
+	static func places(repo: DataRepository, state: GameState, from: Dictionary, waypoints: Array, dest: Vector2) -> Dictionary[String, Vector2]
+
+BattleWarrantOrder (CrownOrder)
+	func is_free() -> bool
+	func refusal(_fee: float) -> Dictionary
+	func carry_out() -> void
+	func file(outcome: OrderOutcome) -> OrderOutcome
+	static func warrant_of(live: GameState, named: Dictionary) -> BattleOrder.Request
+
+CampDrillOrder (CrownOrder)
+	func price() -> float
+	func refusal(_fee: float) -> Dictionary
+	func carry_out() -> void
+	static func price_of(repo: DataRepository, live: GameState, code: String) -> int
+
+CharacterTools (RefCounted)
+	class Tool
+		var code := ""
+		var label: Variant = ""
+	static func kingdom_tools(data: DataRepository, seat: String) -> Array[Tool]
+	static func personal_tools(data: DataRepository, seat: String) -> Array[Tool]
+
+CrownOrder (RefCounted)
+	var data: DataRepository
+	var state: GameState
+	var request: ActionRequest
+	var params: Dictionary
+	var effects: Array[Effect] = []
+	var judged := {}
+	var failed := Msg.ok()
+	func setup(repo: DataRepository, live: GameState, req: ActionRequest) -> CrownOrder
+	func whole(_commit: bool) -> OrderOutcome
+	func price() -> float
+	func is_free() -> bool
+	func refusal(_fee: float) -> Dictionary
+	func choices() -> Array[OrderChoice]
+	func carry_out() -> void
+	func file(outcome: OrderOutcome) -> OrderOutcome
+	func pay(metric: String, delta: float, reason: Variant) -> void
+	func note(area: String, what: Variant) -> void
+
+CrownOrders (RefCounted)
+	static func of(repo: DataRepository, state: GameState, req: ActionRequest) -> CrownOrder
+
+DevNumbers (RefCounted)
+	const REALM := "realm"
+	const PROVINCE := "province"
+	const REGIMENT := "regiment"
+	const PERSON := "person"
+	const LAW := "law"
+	const KINDS: Array[String] = [REALM, PROVINCE, _HOUSE, REGIMENT, PERSON, LAW]
+	class Figure
+		var path := ""
+		var label: Variant = ""
+		var now := 0.0
+		var least := 0.0
+		var most := 0.0
+		var is_whole := true
+		var law := ""
+		var choices: Array[String] = []
+		var chosen := ""
+		static func of(p_path: String, p_label: Variant, p_now: float, p_least: float, p_most: float, whole := true) -> Figure
+	static func subjects(repo: DataRepository, state: GameState, kind: String) -> Array[String]
+	static func figures(repo: DataRepository, state: GameState, kind: String, code: String) -> Array[Figure]
+
+DevOrders (RefCounted)
+	const MONTHS_AHEAD := 60
+	static func refusal(state: GameState) -> Dictionary
+	static func run_refusal(state: GameState, tick: int) -> Dictionary
+	static func give_gold(state: GameState, gold: int) -> Dictionary
+	static func set_number(repo: DataRepository, state: GameState, path: String, value: Variant) -> Dictionary
+	static func open_event(events: EventSystem, state: GameState, id: String) -> Dictionary
+	static func answer_events(events: EventSystem, actions: ActionSystem, state: GameState) -> void
+	static func unattended_choice(repo: DataRepository, state: GameState, decision: KingQuestion) -> String
+
+GoodsSellOrder (GoodsTrade)
+	func refusal(_fee: float) -> Dictionary
+	func carry_out() -> void
+	static func brings(repo: DataRepository, live: GameState, named: Dictionary) -> int
+
+GoodsTrade (CrownOrder)
+	static func market_of(named: Dictionary) -> String
+
+LordGoods (RefCounted)
+	static func said(repo: DataRepository, state: GameState, req: ActionRequest) -> Dictionary
+
+ManorOrder (CrownOrder)
+	func cell() -> int
+	func unfit(_at: int) -> Dictionary
+	func refusal(_fee: float) -> Dictionary
+	static func cell_of(repo: DataRepository, given: Dictionary) -> int
+
+MenuOrder (WordedRow)
+	var action_code := ""
+	var label := ""
+	var hint := ""
+	static func of(line: CsvLine) -> MenuOrder
+	func named() -> Variant
+	func explained() -> Variant
+
+OrderChoice (RefCounted)
+	var text := ""
+	var worded := Msg.ok()
+
+OrderLesson (RefCounted)
+	var lesson := ""
+	var unfelt := ""
+	var order := ""
+	var param := ""
+	var value := ""
+	var seat := ""
+	static func of(line: CsvLine) -> OrderLesson
+	func fits(action_code: String, params: Dictionary) -> bool
+	func kind() -> String
+
+OrderLessons (RefCounted)
+	class Said
+		var kind := ""
+		var speaker := ""
+		var day := 0
+		var order: Variant = ""
+		var changes: Array = []
+		var lesson := ""
+		var months := 0
+	static func of(data: DataRepository, state: GameState, report: TickReport, known: Dictionary, outcome: OrderOutcome) -> Said
+
+OrderOffer (RefCounted)
+	var request: ActionRequest
+	var label: Dictionary
+	var short: Dictionary
+	var hint := {}
+	var changes := {}
+	var loses := {}
+	var sheet := ""
+	var error := Msg.ok()
+	static func make(code: String, params: Dictionary, p_label: Dictionary) -> OrderOffer
+	func copy() -> OrderOffer
+	func allowed() -> bool
+	func to_dict() -> Dictionary
+	func fingerprint() -> int
+	static func from_dict(d: Dictionary) -> OrderOffer
+
+OrderOutcome (StateRecord)
+	var action_code := ""
+	var ok := true
+	var effects: Array[Effect] = []
+	var notes: Variant = ""
+	var target := ""
+	var params := {}
+	var drift: Array[Change.OfOpinion] = []
+	var error := Msg.ok()
+	static func refused(p_action_code: String, why: Dictionary) -> OrderOutcome
+	static func of_row(row: Dictionary) -> OrderOutcome
+	static func effects_of(rows: Array) -> Array[Effect]
+	func read(row: Dictionary) -> void
+	func in_whole_numbers() -> OrderOutcome
+	func add(lines: Array[Change.OfMetric]) -> void
+	func judged() -> Dictionary[String, float]
+	func opinions() -> Array[Change.OfOpinion]
+	func under(metric: String) -> Array[Change.OfMetric]
+	func reasons_under(word: String) -> Array
+	class OfEvent
+		var event_id := ""
+		var choice_id := ""
+		var pose := ""
+
+StrokeKind (RefCounted)
+	var kind := ""
+	var tool_key := ""
+	var gesture := "path"
+	var head := false
+	var teeth := false
+	var pen := false
+	var name_default := ""
+	var cut := 0
+	static func of(line: CsvLine) -> StrokeKind
+	func is_ring() -> bool
+
+Suggestion (RefCounted)
+	const STANDING := "standing"
+	var seat := ""
+	var request: ActionRequest
+	var pitch_key := ""
+	var tradeoff: Variant = ""
+	var source := ""
+	func to_dict() -> Dictionary
+	func fingerprint() -> int
+	static func from_dict(d: Dictionary) -> Suggestion
+
+SuggestionGenerator (RefCounted)
+	var data: DataRepository
+	var actions: ActionSystem
+	func generate(state: GameState, concerns: Array[Concern], treasury_income: Variant = null) -> Array[Suggestion]
+	static func today(data: DataRepository, state: GameState, report: TickReport, concerns: Array[Concern]) -> Dictionary[String, Suggestion]
+	static func holds(data: DataRepository, state: GameState, sug: Suggestion) -> bool
+	static func remember(state: GameState, suggestions: Array[Suggestion]) -> void
+	static func order_key(req: ActionRequest) -> String
+	static func adviser(state: GameState, req: ActionRequest) -> String
+
+UnitTaskOrder (CrownOrder)
+	var is_target_seen := true
+	func fields() -> Array[String]
+	func refusal(_fee: float) -> Dictionary
+	func carry_out() -> void
+	func file(outcome: OrderOutcome) -> OrderOutcome
+
+WarDraft (StateRecord)
+	const MARCH := "march"
+	const GARRISON := "garrison"
+	class Hold
+		var stance := StanceRule.HOLD
+		var facing := 0
+	var order := GARRISON
+	var dest_x_m := 0
+	var dest_y_m := 0
+	var tick := 0
+	var day := 0
+	var refused: Variant = Msg.ok()
+	var hold: Hold = null
+	var front := ""
+	var waypoints_m: Array[Vector2i] = []
+	var carry_days := -1
+	var supply_town := ""
+	var supply_rate := 1000
+	var besieged := ""
+	static func siege(repo: DataRepository, town: String) -> WarDraft
+	static func march(repo: DataRepository, to_px: Vector2, way_px: Array = []) -> WarDraft
+	static func halt() -> WarDraft
+	func clone() -> WarDraft
+	func to_dict() -> Dictionary
+	func read(d: Dictionary) -> void
+	static func edit_of(state: GameState, code: String) -> WarDraft
+	func carry(days: int) -> void
+	func supply_from(town: String, rate: int) -> void
+	func take_post(facing: int, stroke_id: String) -> void
+	func keep_post_of(other: WarDraft) -> void
+	func date(state: GameState) -> void
+	func refuse(why: Dictionary) -> void
+	func is_march() -> bool
+	func only_halts() -> bool
+	func dest_px(repo: DataRepository) -> Vector2
+	func waypoints_px(repo: DataRepository) -> PackedVector2Array
+	static func same(a: WarDraft, b: WarDraft) -> bool
+	static func of(state: GameState, code: String) -> WarDraft
+	static func strike(state: GameState, code: String) -> bool
+
+WarDrafts (RefCounted)
+	class Line
+		var code := ""
+		var draft: WarDraft
+		var days := 0
+		var gold := 0
+		var refusal: Dictionary = Msg.ok()
+	class Review
+		var lines: Array[Line] = []
+		var total := 0
+	class Outcome
+		var done: Array[String] = []
+		var refused: Dictionary[String, Dictionary] = {}
+	static func plant(state: GameState, code: String, draft: WarDraft) -> void
+	static func restore(state: GameState, drafts: Dictionary[String, WarDraft]) -> void
+	static func any(state: GameState) -> bool
+	static func review(repo: DataRepository, state: GameState, actions: ActionSystem) -> Review
+	static func deploy(repo: DataRepository, state: GameState, actions: ActionSystem) -> Outcome
+	static func strike_idle_halts(state: GameState, standing: Array[String]) -> void
+
+WarFront (RefCounted)
+	static func plant(repo: DataRepository, state: GameState, actions: ActionSystem, stroke_id: String, codes: Array) -> WarDrafts.Outcome
+
+WarPlans (StateRecord)
+	class Piece
+		var arm := ""
+		var heads := 0
+		var side := UNKNOWN
+		var x_m := 0
+		var y_m := 0
+		var facing_deg := 0
+		func at_px(repo: DataRepository) -> Vector2
+	class Stroke
+		var kind := ""
+		var colour := "ink"
+		var dashed := false
+		var flip := 0
+		var name := ""
+		var pts: Array[Vector2i] = []
+		var r_m := 0
+		var of := ""
+		func clone() -> Stroke
+		func to_dict() -> Dictionary
+		func read(d: Dictionary) -> void
+		func points_px(repo: DataRepository) -> PackedVector2Array
+		func radius_px(repo: DataRepository) -> float
+		func bounds_px(repo: DataRepository) -> Rect2
+	const UNKNOWN := "unknown"
+	const PIECES := "pieces"
+	const STROKES := "strokes"
+	const COLOURS := ["blue", "red", "ink"]
+	var pieces: Dictionary[String, Piece] = {}
+	var strokes: Dictionary[String, Stroke] = {}
+	var next_id := 0
+	var rev := 0
+	func clone() -> WarPlans
+	static func edit_of(state: GameState) -> WarPlans
+	static func arms(repo: DataRepository) -> Array
+	static func is_side(repo: DataRepository, side: String) -> bool
+	static func heads_of(repo: DataRepository, heads: int) -> int
+	func refusal(repo: DataRepository, arm: String, side: String, on_land: bool) -> Variant
+	func place(repo: DataRepository, arm: String, heads: int, side: String, pos: Vector2, on_land: bool, facing_deg := 0) -> String
+	func move_piece(repo: DataRepository, id: String, to_px: Vector2, on_land: bool, facing_deg: int) -> bool
+	func edit_piece(repo: DataRepository, id: String, arm: String, heads: int, side: String) -> bool
+	func pieces_in(repo: DataRepository, rect: Rect2) -> Dictionary[String, Piece]
+	func piece_near(repo: DataRepository, at: Vector2, km: float) -> Piece
+	func remove(id: String) -> bool
+	func clear(repo: DataRepository, kind: String, rect: Rect2) -> int
+	func restore(snapshot: WarPlans) -> void
+	func stroke_refusal(repo: DataRepository, kind: String, colour: String, pts_px: PackedVector2Array, r_px: float, name: String) -> Variant
+	func draw(repo: DataRepository, kind: String, colour: String, pts_px: PackedVector2Array, r_px: float, name: String, dashed := false, flip := -1, of := "") -> String
+	static func facing_flip(pts: PackedVector2Array, targets: Array) -> int
+	func opposing_points(repo: DataRepository, colour: String, ours: Array, except_id := "") -> Array
+	func strokes_in(repo: DataRepository, rect: Rect2) -> Dictionary[String, Stroke]
+	func reshape(repo: DataRepository, id: String, pts_px: PackedVector2Array, r_px := -1.0) -> bool
+	func shift(repo: DataRepository, id: String, offset_px: Vector2) -> bool
+	func restyle(repo: DataRepository, id: String, changes: Dictionary) -> bool
+	func next_name(repo: DataRepository, kind: String) -> String
+	static func roman(n: int) -> String
+	static func letters(n: int) -> String

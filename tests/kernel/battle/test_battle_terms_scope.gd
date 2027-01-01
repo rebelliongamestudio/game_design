@@ -39,12 +39,12 @@ func _fixture(merge := true) -> Dictionary:
 	state.tick = 1
 	state.day = 7
 	for b: Battle in state.battle.battles:
-		BattleFormation.ensure(b)
+		BattleFormation._ensure(b)
 		BattleReport._enroll(state, b, String(b.att.units[0]), "att")
 		BattleReport._enroll(state, b, String(b.def.units[0]), "def")
 		BattleDeployment._lay_out(repo, state, b)
 	if merge:
-		BattleMerge.day(repo, state)
+		BattleMerge._day(repo, state)
 	return {"repo": repo, "state": state, "p1": p1, "p2": p2, "p3": p3, "f1": f1, "f2": f2}
 
 func _legal(f: Dictionary, unit: String, target := "") -> Array[String]:
@@ -68,7 +68,7 @@ func test_no_target_cannot_confirm_the_object_so_the_agreement_applies() -> void
 func test_protection_survives_the_other_battle_being_the_survivor() -> void:
 	var f := _fixture(false)
 	f.state.battle.battles[1].town = "T"   # survivor = 2, battle 1 is absorbed
-	BattleMerge.day(f.repo, f.state)
+	BattleMerge._day(f.repo, f.state)
 	assert_eq(f.state.battle.battles.size(), 1)
 	assert_eq(f.state.battle.battles[0].id, 2)
 	assert_false("attack" in _legal(f, f.p1, f.f1), "still binds p1 toward f1 under the new record")
@@ -79,7 +79,7 @@ func test_freeze_records_parties_and_join_appends() -> void:
 	var b := Battle.from_dict({"id": 3, "att": {"units": [f.f1]}, "def": {"units": [f.p1]}, "place_x_m": 0, "place_y_m": 0, "town": ""})
 	Battle.take_off(f.state, Battle.ids(f.state))
 	f.state.battle.add_battle(b)
-	BattleRules.freeze(f.repo, f.state, b)
+	BattleRules._freeze(f.repo, f.state, b)
 	assert_eq(b.talk.parley.parties.to_dict(), {"att": [f.f1], "def": [f.p1]})
 	var e := Regiment.edit_of(f.state, f.p3)
 	e.x_m = 0
@@ -95,7 +95,7 @@ func _withdrawal_fixture(survivor: int) -> Dictionary:
 	b.talk.parley.agreed["safe_withdrawal"] = ParleyTerms.Term.from_dict({"policy": "protect", "until_day": f.state.absolute_day()})
 	if survivor == 2:
 		f.state.battle.battles[1].town = "T"
-	BattleMerge.day(f.repo, f.state)
+	BattleMerge._day(f.repo, f.state)
 	b = f.state.battle.battles[0]
 	b.town = ""
 	b.att.order = Battle.Order.new("hold")
@@ -193,7 +193,7 @@ func _surrender_fixture(survivor: int) -> Dictionary:
 	f.state.battle.battles[0].talk.parley.agreed["surrender"] = ParleyTerms.Term.from_dict({"policy": "accept", "until_day": f.state.absolute_day()})
 	if survivor == 2:
 		f.state.battle.battles[1].town = "T"
-	BattleMerge.day(f.repo, f.state)
+	BattleMerge._day(f.repo, f.state)
 	var b: Battle = f.state.battle.battles[0]
 	b.town = ""
 	for code: String in b.att.units + b.def.units:
