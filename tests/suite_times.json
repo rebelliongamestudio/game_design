@@ -60,7 +60,7 @@
   "tests/kernel/battle/test_battle_parley_day.gd": 38.3,
   "tests/kernel/battle/test_battle_parley_duel.gd": 14.3,
   "tests/kernel/battle/test_battle_parley_rules.gd": 4.2,
-  "tests/kernel/letters/test_battle_presentation.gd": 12.1,
+  "tests/kernel/pages/test_battle_presentation.gd": 12.1,
   "tests/kernel/battle/test_battle_ranged.gd": 18.7,
   "tests/kernel/battle/test_battle_reach.gd": 6.3,
   "tests/kernel/battle/test_battle_reinforce_join.gd": 10.3,

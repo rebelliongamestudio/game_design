@@ -27,7 +27,7 @@ func refusal(_fee: float) -> Dictionary:
 	if not Msg.is_ok(why):
 		return why
 	var lead := SiegeGround.commander(data, state, town)
-	var ride := OrderCost.gold_of(data, request.action_code) + float(ActionValidators.fee_for(data, state, lead))
+	var ride := OrderCost.gold_of(data, request.action_code) + float(CourierSystem.fee_for(data, state, lead))
 	if Purses.available_gold(state) < ride:
 		return Purses.too_dear(state, ride, Msg.make("order.refused.courier_fee", {"regiment": lead}))
 	return Msg.ok()

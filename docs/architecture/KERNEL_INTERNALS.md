@@ -45,9 +45,8 @@ read `KERNEL_INTERFACE.md`; for the tables and where their data comes from,
 
   Only the top's subjects stand in an order, as listed: a rule there names its own and those before it. In the ground
   `base` alone lies under the others. `tests/kernel/` has the same folders; a guard over the
-  whole kernel stands at its top. What still names a later subject is the test's list `LEFT`, which only shrinks (issue #1536): what only
-  looks into the state moves to the record it reads, a call moves up to its caller, or the caller
-  hands the value in.
+  whole kernel stands at its top. No rule names a later subject (issue #1536): what only looks into the state moves to the record
+  it reads, a call moves up to its caller, or the caller hands the value in.
 - **The kernel stops at the regiment.** It keeps regiment-level state (position in
   whole metres, order, counts) and tells what happens between regiments; it has no model of a
   single figure. Where each figure stands, walks and turns is the 3D map's, derived and

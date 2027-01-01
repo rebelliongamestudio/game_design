@@ -167,7 +167,6 @@ func test_nothing_reads_what_a_later_subject_keeps() -> void:
 	var found: Array[String] = []
 	for name in there:
 		found.append_array(reads_of_a_later(code, name, __told_apart_by(there[name]), __place_of(there[name])))
-	found = found.filter(func(read: String) -> bool: return not read.get_slice(".", 0) in Subjects.LEFT)
 	assert_eq(found, [] as Array[String], "a later subject's data is read: let the caller hand the value in")
 
 

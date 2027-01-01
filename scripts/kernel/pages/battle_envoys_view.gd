@@ -1,6 +1,6 @@
 class_name BattleEnvoysView
 extends RefCounted
-## What the screens, the map and the letters are told of the envoys (BattleEnvoys), as messages and
+## What the screens and the map are told of the envoys (BattleEnvoys), as messages and
 ## plain values. Pure reads. It gives the king what he knows and what each answer costs; what the
 ## enemy will take is never told, but in DEV MODE.
 
@@ -18,7 +18,7 @@ static func asked(repo: DataRepository, state: GameState, battle: Battle, pendin
 	out.place_pack = MapCoords.metres_to_pack(repo, battle.at())
 	out.crown = BattlePresentation.man_view(repo, state, BattleEnvoys.speaker(repo, state, battle, crown))
 	out.enemy = BattlePresentation.man_view(repo, state, enemy)
-	out.said = [opening_words("battle.envoys.opening.", opened, enemy), Msg.make("battle.envoys.strength",
+	out.said = [BattleLetters.opening_words("battle.envoys.opening.", opened, enemy), Msg.make("battle.envoys.strength",
 		{"ours": __men(repo, state, battle, crown), "theirs": __men(repo, state, battle, foe)})]
 	if not BattleEnvoys.affordable(state, opened):
 		out.said.append(Msg.make("battle.envoys.cannot_pay", {"gold": BattleEnvoys.gold_of(opened)}))
@@ -34,19 +34,11 @@ static func result(repo: DataRepository, state: GameState, talk: BattleNews.Talk
 	var out := BattleView.Talk.new()
 	out.over = talk.agreed != ""
 	out.said = [Msg.make("battle.envoys.agreed." + talk.agreed, {"character": talk.enemy, "gold": talk.gold,
-		"days": int(repo.bal("parley_truce_days"))}) if out.over else __parted("battle.envoys.parted.", talk, {"character": talk.enemy})]
+		"days": int(repo.bal("parley_truce_days"))}) if out.over else BattleLetters.parted("battle.envoys.parted.", talk, {"character": talk.enemy})]
 	out.crown = BattlePresentation.man_view(repo, state, talk.crown)
 	out.enemy = BattlePresentation.man_view(repo, state, talk.enemy)
 	out.effects = BattleRite.Moved.copies_of(talk.effects)
 	return out
-
-
-## The talk as one line of the day's letter: what was asked, then how it ended.
-static func letter(talk: BattleNews.Talk, place: Variant) -> Dictionary:
-	var text := opening_words("letter.battle.envoys_opening_", talk.opening, talk.enemy, place)
-	if talk.agreed != "":
-		return Msg.make("letter.battle.envoys_agreed_" + talk.agreed, {"text": text, "gold": talk.gold})
-	return __parted("letter.battle.envoys_parted_", talk, {"text": text})
 
 
 ## The two riders between the lines while the king has the envoys' choice, for the map: {key,
@@ -70,22 +62,6 @@ static func meeting(repo: DataRepository, state: GameState, battle: Battle) -> B
 static func rides_from(state: GameState, battle: Battle, side: String) -> String:
 	var code := BattleParley.unit_of(state, battle, side, battle.side(side).commander)
 	return code if code != "" else String((battle.side(side).units as Array)[0])
-
-
-## What the enemy opened with, under `prefix` ("…pay", "…truce", "…leave", "…defiance").
-static func opening_words(prefix: String, opened: String, enemy: String, place: Variant = "") -> Dictionary:
-	var gold := BattleEnvoys.gold_of(opened)
-	return Msg.make(prefix + ("pay" if gold > 0 else opened), {"character": enemy, "gold": gold, "place": place})
-
-
-## The talk ended in nothing: the king gave no terms, or the enemy would not have his.
-static func __parted(prefix: String, talk: BattleNews.Talk, params: Dictionary) -> Dictionary:
-	var choice := talk.choice
-	if not choice.begins_with(BattleEnvoys.OFFER):
-		return Msg.make(prefix + "refused", params)
-	var term := choice.trim_prefix(BattleEnvoys.OFFER)
-	var gold := BattleEnvoys.gold_of(term)
-	return Msg.make(prefix + ("pay" if gold > 0 else term), params.merged({"gold": gold}))
 
 
 ## One answer: its button, which names the gold, what follows if it is agreed, and what else to weigh:

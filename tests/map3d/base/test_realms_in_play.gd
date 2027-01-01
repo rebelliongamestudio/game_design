@@ -12,7 +12,7 @@ const OVER_ALL: Dictionary[String, String] = {
 	"res://scripts/kernel/force/army_system.gd": "says which are in play",
 	"res://scripts/kernel/land/land_map.gd": "numbers them all, with land or without",
 	"res://scripts/kernel/force/foreign_courts.gd": "leaves the rebels out by their slot: they are no court even with land",
-	"res://scripts/kernel/letters/battle_presentation.gd": "a name for any party of a prisoners' agreement, looked up by its code",
+	"res://scripts/kernel/pages/battle_presentation.gd": "a name for any party of a prisoners' agreement, looked up by its code",
 	"res://scripts/common/art/house_arms.gd": "deals out the arms once, for whoever comes",
 	"res://scripts/common/art/map_palette.gd": "deals out the colours once, for whoever comes",
 	"res://scripts/map3d/hud/map3d_name_cuts.gd": "cuts the letters ahead, shown to nobody",

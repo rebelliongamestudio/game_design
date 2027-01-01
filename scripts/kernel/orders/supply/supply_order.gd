@@ -16,7 +16,7 @@ func rider_refusal(by_the_king: bool) -> Dictionary:
 		return Msg.make("order.refused.not_yours", {"regiment": code})
 	if reg.is_naval:
 		return Msg.make("order.refused.fleet_no_supply", {"regiment": code})
-	var ride := OrderCost.gold_of(data, request.action_code) + float(ActionValidators.fee_for(data, state, code, by_the_king))
+	var ride := OrderCost.gold_of(data, request.action_code) + float(CourierSystem.fee_for(data, state, code, by_the_king))
 	if Purses.available_gold(state) < ride:
 		return Purses.too_dear(state, ride, Msg.make("order.refused.courier_fee", {"regiment": code}))
 	return Msg.ok()

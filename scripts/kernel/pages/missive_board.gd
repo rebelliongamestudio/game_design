@@ -76,7 +76,7 @@ static func orders_of(repo: DataRepository, state: GameState, m: Missive) -> Arr
 			out.append(kept.copy())
 	ActionSystem.check_offers(out, repo, state)
 	if m.battle != null:
-		out.append_array(BattleLetters.offers(repo, state, m))
+		out.append_array(__marches_again(repo, state, m))
 	return out
 
 
@@ -90,3 +90,40 @@ static func facts_of(repo: DataRepository, state: GameState, m: Missive) -> Arra
 	if m.kind in MissiveLog.RECEIPT_KINDS:
 		return m.facts + OrderLetters.riding(repo, state, m)
 	return m.facts if m.supply == null else Page.of(repo, state, m).facts
+
+
+## The orders a battle's letter offers: to march again, for each regiment that gave its march up and is
+## neither there nor on the way, each checked against the state now. While a march order rides to it the
+## letter says so in the order's place, so that nobody pays for it twice.
+static func __marches_again(repo: DataRepository, state: GameState, letter: Missive) -> Array[OrderOffer]:
+	var out: Array[OrderOffer] = []
+	for fact in letter.facts:
+		if Msg.key_of(fact.told()) != "letter.battle.march_given_up":
+			continue
+		var told: Dictionary = fact.told()["params"]
+		var code: String = told["regiment"]
+		var bound := Vector2i(int(told["x_m"]), int(told["y_m"]))
+		var entry: Regiment = state.force.regiments.get(code)
+		if entry == null or __is_bound_for(repo, entry, bound):
+			continue
+		var to := MapCoords.metres_to_pack(repo, bound)
+		var offer := OrderOffer.make("ARMY_MARCH", {"regiment": code, "x": to.x, "y": to.y},
+			Msg.make("letter.order.march_again", {"regiment": code, "place": told["place"]}))
+		if not Msg.is_ok(HouseLevies.order_refusal(repo, state, offer.request)):
+			continue
+		ActionSystem.check_offers([offer], repo, state)
+		if CourierSystem.riding_march(state, code) != null:
+			offer.error = Msg.make("order.refused.march_rides", {"regiment": code,
+				"days": maxi(CourierSystem.days_left(repo, state, CourierSystem.pending_for(state, code)), 1)})
+			offer.label = offer.error
+		out.append(offer)
+	return out
+
+
+## Whether the regiment stands at `at` (whole metres) or marches there: at most as far from it as a battle
+## reaches, or in the camp round its town.
+static func __is_bound_for(repo: DataRepository, entry: Regiment, at: Vector2i) -> bool:
+	var reach := roundi(repo.bal("battle_contact_km") * 1000.0)
+	var town := ArmyTerrain.town_at(repo, MapCoords.metres_to_pack(repo, at))
+	return MapCoords.within_m(entry.at(), at, reach) or MapCoords.within_m(Vector2i(entry.dest_x_m, entry.dest_y_m), at, reach) \
+		or (town != "" and entry.camp_town == town)

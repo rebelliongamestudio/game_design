@@ -197,7 +197,7 @@ static func __quote(repo: DataRepository, state: GameState, town: String, action
 	quote.filing_gold = int(OrderCost.gold_of(repo, action))
 	var lead := SiegeGround.commander(repo, state, town)
 	if lead != "":
-		quote.courier_gold = ActionValidators.fee_for(repo, state, lead)
+		quote.courier_gold = CourierSystem.fee_for(repo, state, lead)
 		quote.local = CourierSystem.needs_none(state, lead)
 	return quote
 

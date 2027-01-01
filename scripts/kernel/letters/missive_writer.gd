@@ -322,10 +322,10 @@ static func __battle_facts(repo: DataRepository, state: GameState, news: BattleN
 			facts.append(Missive.Said.new("join@%d.%s" % [id, joined.code], Msg.make("letter.label.joined"),
 				MissiveLog.letter_words("battle_join_" + joined.side, {"unit": _fighter_label(repo, state, news, joined.code), "place": place})))
 		BattleNews.ENVOYS:
-			facts.append(Missive.Said.new("envoys@%d.%d" % [id, today], Msg.make("letter.label.envoys"), BattleEnvoysView.letter(news, place)))
+			facts.append(Missive.Said.new("envoys@%d.%d" % [id, today], Msg.make("letter.label.envoys"), BattleLetters.envoys_line(news, place)))
 		BattleNews.RITE:
 			facts.append(Missive.Said.new("rite@%d.%d" % [id, today], Msg.make("letter.label.rite"),
-				BattleStakes.letter(news, BattleRiteView.letter(news, place))))
+				BattleStakes.letter(news, BattleLetters.rite_line(news, place))))
 		BattleNews.SMALL_FORCE:
 			facts.append(Missive.Said.new("force@%d.%d.%s" % [id, today, BattleStakes.of_force(news)], Msg.make("letter.label.small_force"),
 				BattleStakes.force_letter(news, place)))
@@ -444,7 +444,7 @@ static func __read_units(repo: DataRepository, state: GameState, id: int, payloa
 		reading.supplies = unit.supplies if unit != null else 0
 		reading.day = state.absolute_day()
 		payload.unit_readings[code] = reading
-	payload.custody = BattlePresentation.custody_observations(repo, state, realm, id)
+	payload.custody = BattleReports.custody_observations(repo, state, realm, id)
 
 
 ## One line of a fall's cost (DefeatSystem._on_town_lost):
@@ -683,7 +683,7 @@ static func __left_facts(repo: DataRepository, state: GameState, e: BattleNews, 
 
 ## A line for each regiment of the crown's among `codes` whose march the battle stopped, and which is not in
 ## `told` yet: it goes on, or it has given the march up (BattleMarch). The line keeps where it was bound, for
-## the order that sends it there again (BattleLetters.offers).
+## the order that sends it there again (MissiveBoard).
 static func __march_facts(repo: DataRepository, state: GameState, id: int, codes: Array, told: Dictionary, facts: Array[Missive.Fact]) -> void:
 	for code: String in codes:
 		var on := BattleMarch.goes_on_to(repo, state, code)

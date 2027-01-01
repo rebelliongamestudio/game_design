@@ -539,7 +539,7 @@ func test_a_march_to_an_enemy_town_may_besiege_it() -> void:
 	assert_false(button.disabled, button.tooltip_text)
 	var before := session.kernel.state.realm.treasury
 	var fee := ArmyOrderChecks.siege_reqs(session, [code], town, -1, "").reduce(func(sum: int, req: ActionRequest) -> int:
-		return sum + int(OrderCost.gold_of(data, req.action_code)), ActionValidators.fee_for(data, session.kernel.state, code)) as int
+		return sum + int(OrderCost.gold_of(data, req.action_code)), CourierSystem.fee_for(data, session.kernel.state, code)) as int
 	assert_string_contains(button.tooltip_text, str(fee))
 	button.pressed.emit()
 	await wait_process_frames(3)

@@ -43,7 +43,7 @@ static func result(repo: DataRepository, state: GameState, done: BattleNews.Rite
 	if battle != null:
 		out.leader = BattlePresentation.man_view(repo, state, BattleEnvoys.speaker(repo, state, battle, done.crown_side))
 	out.man = BattlePresentation.man_view(repo, state, done.man)
-	out.said = letter(done, MapManors.field_label(repo, state, done.field.town, done.field.at()))
+	out.said = BattleLetters.rite_line(done, MapManors.field_label(repo, state, done.field.town, done.field.at()))
 	out.effects = BattleRite.Moved.copies_of(done.effects)
 	return out
 
@@ -65,11 +65,6 @@ static func show(repo: DataRepository, state: GameState, battle: Battle) -> Batt
 	out.man_code = BattleParley.unit_of(state, battle, crown, rites.king.man) if rites.king.man != "" else ""
 	out.realm = repo.resolve_realm("player_realm")
 	return out
-
-
-## The rite as one line of the day's letter.
-static func letter(done: BattleNews.Rite, place: Variant) -> Dictionary:
-	return MissiveLog.letter_words("rite_" + done.rite, {"character": done.man, "place": place})
 
 
 static func __tell_raise(repo: DataRepository, state: GameState, battle: Battle, man: String, option: DecisionView.RiteAnswer) -> void:

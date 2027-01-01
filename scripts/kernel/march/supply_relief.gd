@@ -335,7 +335,7 @@ static func order_of(from: String, share: Share) -> ActionRequest:
 static func gold_of(repo: DataRepository, state: GameState, regiments: Array) -> int:
 	var gold := 0
 	for code: String in regiments:
-		gold += int(OrderCost.gold_of(repo, "SUPPLY_POINT_SET")) + ActionValidators.fee_for(repo, state, code, false)
+		gold += int(OrderCost.gold_of(repo, "SUPPLY_POINT_SET")) + CourierSystem.fee_for(repo, state, code, false)
 	return gold
 
 
