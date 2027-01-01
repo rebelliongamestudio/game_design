@@ -4,7 +4,8 @@
 HIS_FOLDER is what `export.py` wrote, TEXTURES what `maps.py` wrote. GEAR_FOLDER holds `infantry.glb` and `axemen.glb`, the
 two arms' files as they stood with the old man in them: each arm's skeleton, clips, weapon and shield come from there.
 Writes under ROOT/assets/3D/units/:
-  infantry/infantry.glb, axemen/axemen.glb   his body and that arm's gear, one mesh, on that arm's own clips byte for byte
+  infantry/infantry.glb, axemen/axemen.glb   his body and that arm's gear, one mesh, on that arm's own clips byte for byte;
+                                              the infantry's sword arm is first mended by arm.py
   mail_soldier/mail_soldier_atlas{,_mr,_n}.jpg and the two masks   one atlas for both arms: CELLS
   infantry/infantry_parts.glb                 the WAR ROOM's take-apart kit: KIT, in the pose KIT_POSE
 Both files keep the infantry's bind matrices, which his body is bent by; the axemen's gear is carried over to them.
@@ -17,6 +18,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 
+from arm import mended
 from export import MAPS
 from glb import UP, Glb, clip_worlds
 
@@ -147,7 +149,7 @@ def soldier(g, bind, at, triangles, path):
 
 
 def same_motion(new, old):
-    a, b = Glb(new), Glb(old)
+    a, b = Glb(new), old
     assert a.j["nodes"] == b.j["nodes"] and a.j["skins"][0]["joints"] == b.j["skins"][0]["joints"]
     assert [x["name"] for x in a.j["animations"]] == [x["name"] for x in b.j["animations"]]
     for x, y in zip(a.j["animations"], b.j["animations"]):
@@ -221,6 +223,7 @@ def kit(pieces, path):
 def main(his, textures, rig_in, gear_folder, root):
     his, units = Path(his), Path(root) / "assets/3D/units"
     arms = {arm: Glb(Path(gear_folder) / (arm + ".glb")) for arm in ARMS}
+    mended(arms["infantry"])                        # the axemen's own folder mends their axe arm
     man = Glb(his / "mail_soldier.glb")
     names, bind = binds(man)
     assert names == binds(arms["infantry"])[0] == binds(arms["axemen"])[0]
@@ -235,9 +238,9 @@ def main(his, textures, rig_in, gear_folder, root):
         mine, triangles = joined([(at, f), *held.values()])
         path = units / arm / (arm + ".glb")
         soldier(arms[arm], stored, mine, triangles, path)
-        clips = same_motion(path, Path(gear_folder) / (arm + ".glb"))
+        clips = same_motion(path, arms[arm])
         p = mine["POSITION"]
-        print("%s: %d triangles, %d corners, %d clips as they were, rest height %.4f" % (arm, len(triangles), len(p), clips, np.ptp(p[:, 1])))
+        print("%s: %d triangles, %d corners, %d clips as its source has them, rest height %.4f" % (arm, len(triangles), len(p), clips, np.ptp(p[:, 1])))
         if arm == "infantry":
             d = np.load(rig_in)
             assert len(d["part"]) == len(f)

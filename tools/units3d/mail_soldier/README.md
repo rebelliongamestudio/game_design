@@ -21,6 +21,7 @@ Work files (git-ignored): `assets/3D/model_wip/blender_output/units/mail_soldier
 | `join.py` | one mesh `Mail_body`, one material; the face attribute `part` says which part a face is |
 | `scene.py`, `rig.py` | he is set on the infantry's rig: his joints moved to where that skeleton has them, and what each vertex follows |
 | `export.py` | the game's `.glb`: the infantry's own file, skeleton and 37 clips byte for byte, with his body in it |
+| `arm.py` | the infantry's clips with the sword arm mended, for `install.py` and for the lamellar and the leather soldier |
 | `install.py` | both arms' game files, the atlas they share and the WAR ROOM's take-apart kit |
 | `measure.py`, `pose.py`, `side_by_side.gd` | the check of the body: layers, ground, soles and the belt's end in every clip beside the old infantryman's (or axeman's), and the pictures of both for a film |
 | `gear.py`, `review.gd` | the check of the installed files: where weapon and shield cut the body in any clip, and pictures of both arms as the map draws them |
@@ -57,7 +58,12 @@ kept in the work folder, `gear/infantry.glb` and `gear/axemen.glb`: a clip that 
 to a scratch folder, replacing the file in `gear/` and running `install.py` again.
 
 - `assets/3D/units/infantry/infantry.glb`: 16,896 triangles, 37 clips; `assets/3D/units/axemen/axemen.glb`: 17,397, 41
-  clips. Both 70 joints. The clips are checked to be the source's, to the last bit.
+  clips. Both 70 joints. The clips are checked to be the source's, to the last bit, but for the next line.
+- The infantry's sword arm is mended on the way in, by the militia's script (`arm.py`, `../militia_cloth/clips.py`), in
+  the six strikes and in `DEFEND` with its falls and rises; in `SLASH_3` it is then lifted 8 degrees off the right knee. The source bends the wrist by up to 77 degrees at the end of a
+  cut and turns the forearm by 167 in the guard; he has 33 and 61 at the most, and in `DEFEND` holds the sword upright
+  beside the shield. The file in `gear/` stays the source's, for the militia is built from it too. The axe arm is mended
+  in the axemen's own work file (`../axemen/README.md`).
 - Both files keep the infantry's bind matrices, since his body is made for them; the axemen's gear is carried over.
 - One atlas for both, `assets/3D/units/mail_soldier/`, 3072 x 2048: he has the left 2048 at the size he was made for,
   shield, sword and axe stand at the right with the pixels they had. The files name the maps beside them and hold none.
@@ -69,7 +75,8 @@ to a scratch folder, replacing the file in `gear/` and running `install.py` agai
   face and hands are left out. The axemen have no such file, so no Take apart button.
 
 What the checks read: no weapon or shield cuts the body deeper than 11 mm but in `ATTACK_VAR1` (the shield, 31 mm with
-the sword and 37 with the axe, where the old man had 46), `SLASH_2` (19, before 34) and `HIT_2` (17, before 7). In
+the sword and 37 with the axe, where the old man had 46; and for one frame, as the cut begins, the sword's point goes under
+the left armpit), `SLASH_2` (19, before 34) and `HIT_2` (17, before 7). In
 the axemen's clips his layers, his soles and the ground read as in the infantry's.
 
 ## Size
