@@ -5,13 +5,13 @@ extends RefCounted
 ## subject (KERNEL_INTERNALS.md §1); MissiveLog files them all.
 
 ## The event of a town of the crown's fallen (SiegeSystem._capture).
-const FALLEN := "siege_fallen"
+const __FALLEN := "siege_fallen"
 
 
 ## A letter of supply news (ArmyLetters says which events go into one): a fact per event, or one for
 ## all the regiments that ran low, or out, on the same day at the same town, for a town that runs low or
 ## empty, and for the roads from one town that the same enemy cuts at one place.
-static func supply_dispatch(repo: DataRepository, state: GameState, events: Array[RegimentNews]) -> Missive:
+static func _supply_dispatch(repo: DataRepository, state: GameState, events: Array[RegimentNews]) -> Missive:
 	var facts: Array[Missive.Fact] = []
 	var shared := __regiments_by(events.filter(func(e: RegimentNews) -> bool:
 		return e.kind in [RegimentNews.LOW, RegimentNews.EMPTY, RegimentNews.TOWN_DRY, RegimentNews.TOWN_LOW]))
@@ -91,9 +91,9 @@ static func __town_low(e: RegimentNews.Lasts, with: Array) -> Dictionary:
 ## The Marshal's letter of `facts` about `events`, as ArmyLetters titles it, places it and lets it grow.
 static func __army_letter(repo: DataRepository, state: GameState, column: String, events: Array[RegimentNews],
 		facts: Array[Missive.Fact]) -> Missive:
-	var about := ArmyLetters.about(events)
+	var about := ArmyLetters._about(events)
 	var letter := Missive.new("supply", column, state.absolute_day(),
-		ArmyLetters.subject(repo, state, about), ArmyLetters.title(about), facts)
+		ArmyLetters._subject(repo, state, about), ArmyLetters._title(about), facts)
 	letter.supply = Missive.SupplyNews.new()
 	letter.supply.about = about
 	return letter
@@ -144,7 +144,7 @@ static func names_of(codes: Array) -> Dictionary:
 
 
 ## A conduct event's message key, by its type.
-const CONDUCT_KEYS := {"forage_unlawful": "conduct.forage_unlawful", "forage_incident": "conduct.forage_incident",
+const _CONDUCT_KEYS := {"forage_unlawful": "conduct.forage_unlawful", "forage_incident": "conduct.forage_incident",
 	"forage_havoc": "conduct.forage_havoc", "stripped_bare": "conduct.stripped_bare",
 	"deserting": "conduct.deserting", "deserting_big": "conduct.deserting_big"}
 
@@ -153,7 +153,7 @@ const CONDUCT_KEYS := {"forage_unlawful": "conduct.forage_unlawful", "forage_inc
 ## one; each carries its regiment); each fact a message
 ## (conduct.<type>), the regiments men slipped away from all in one, and after the plunder that
 ## cost the crown's name, by how much and why (conduct.crown_answers).
-static func conduct_dispatch(repo: DataRepository, state: GameState, events: Array[RegimentNews]) -> Missive:
+static func _conduct_dispatch(repo: DataRepository, state: GameState, events: Array[RegimentNews]) -> Missive:
 	var facts: Array[Missive.Fact] = []
 	var deserted: Array = __regiments_by(events).get("deserting@", [])
 	for i in events.size():
@@ -174,7 +174,7 @@ static func conduct_dispatch(repo: DataRepository, state: GameState, events: Arr
 		else:
 			words = {"regiment": e.regiment}
 		facts.append(Missive.Said.new("conduct_%d" % i, Msg.make("letter.label.conduct_" + e.kind),
-			Msg.make(CONDUCT_KEYS.get(e.kind, "conduct.deserting"), words)))
+			Msg.make(_CONDUCT_KEYS.get(e.kind, "conduct.deserting"), words)))
 		if plunder != null and plunder.legitimacy > 0:
 			facts.append(Missive.Said.new("conduct_%d_crown" % i, Msg.make("letter.label.conduct_crown_answers"),
 				Msg.make("conduct.crown_answers", {"regiment": plunder.regiment, "legitimacy": plunder.legitimacy})))
@@ -193,7 +193,7 @@ static func _fed_from(town: String) -> Dictionary:
 ## --- The battle report -------------
 
 
-## What battles, sieges and raids did in ONE letter, like supply_dispatch (a fact
+## What battles, sieges and raids did in ONE letter, like _supply_dispatch (a fact
 ## per event, in the order they came): where they met, who joined, how the days
 ## of fighting went and what they cost (`_round_facts`), who broke, who left the
 ## field and how each battle ended. Which days a battle's letter covers is
@@ -208,9 +208,9 @@ static func _fed_from(town: String) -> Dictionary:
 ## same way (`letter.battle.raid_*`, the place and the event's figures); a
 ## letter of raid news alone is about the first raid's place. A fall's cost
 ## (DefeatSystem: defeat_*) follows its siege_fallen line (`_defeat_fact`), and then what its land no longer
-## pays (MonthLetters.held_land). A
+## pays (MonthLetters._held_land). A
 ## crown town's militia gone home is siege news too (`_militia_fact`).
-static func battle_report(repo: DataRepository, state: GameState, battles: Array[BattleNews], sieges: Array[SiegeNews] = [],
+static func _battle_report(repo: DataRepository, state: GameState, battles: Array[BattleNews], sieges: Array[SiegeNews] = [],
 		raids: Array[RaidTold] = []) -> Missive:
 	var facts: Array[Missive.Fact] = []
 	var gone: Dictionary = {}     # the units whose leaving is told: a round and the end of one day both name them
@@ -222,7 +222,7 @@ static func battle_report(repo: DataRepository, state: GameState, battles: Array
 		if news is BattleNews.Declined:
 			facts.append(__declined_fact(repo, state, news))
 		else:
-			__battle_facts(repo, state, news, battles, battle_place(repo, state, fields[news.battle_id]), gone, marches, facts)
+			__battle_facts(repo, state, news, battles, __battle_place(repo, state, fields[news.battle_id]), gone, marches, facts)
 		if first_mine == "":
 			first_mine = _first_mine(repo, state, news)
 	for siege in sieges:
@@ -235,8 +235,8 @@ static func battle_report(repo: DataRepository, state: GameState, battles: Array
 	var head := __head(repo, fields.get(first_battle), battles, sieges, raids)
 	var pack := MapCoords.metres_to_pack(repo, head.at() if head != null else Vector2i.ZERO)
 	var subject := MapTarget.regiment(first_mine).placed(pack) if first_mine != "" else MapTarget.point(pack)
-	var title := MissiveLog.letter_words("battle_title", {"place": BattleStruggle.name_of_id(repo, state, first_battle, battle_place(repo, state, head))})
-	var fallen := sieges.filter(func(news: SiegeNews) -> bool: return news.kind == FALLEN)
+	var title := MissiveLog.letter_words("battle_title", {"place": BattleStruggle.name_of_id(repo, state, first_battle, __battle_place(repo, state, head))})
+	var fallen := sieges.filter(func(news: SiegeNews) -> bool: return news.kind == __FALLEN)
 	if not fallen.is_empty():
 		title = Msg.make("letter.title.town_lost", {"town": fallen[0].town})
 	return Missive.new("battle", "credible", state.absolute_day(), subject, title, facts)
@@ -276,16 +276,16 @@ static func __head(repo: DataRepository, first: BattleNews.Field, battles: Array
 static func __siege_facts(repo: DataRepository, state: GameState, news: SiegeNews, facts: Array[Missive.Fact]) -> void:
 	if news is SiegeNews.Cost:
 		facts.append(_defeat_fact(repo, news))
-		var land := MonthLetters.held_land(repo, state, news.town)
+		var land := MonthLetters._held_land(repo, state, news.town)
 		if not Msg.is_ok(land):
 			facts.append(Missive.Said.new("held@" + news.town, Msg.make("letter.label.its_land"), land))
-		var term := TownLetters.term(repo, state, news.town)
+		var term := TownLetters._term(repo, state, news.town)
 		if not Msg.is_ok(term):
 			facts.append(Missive.Said.new("term@" + news.town, "", term))
 	elif news is SiegeNews.MilitiaHome:
 		facts.append(_militia_fact(repo, state, news))
 	else:
-		facts.append(siege_fact(repo, state, news))
+		facts.append(_siege_fact(repo, state, news))
 
 
 static func __raid_fact(e: RaidTold) -> Missive.Fact:
@@ -301,7 +301,7 @@ static func __declined_fact(repo: DataRepository, state: GameState, news: Battle
 	var def := news.units_of("def")
 	return Missive.Said.new("declined@%d.%s.%s" % [state.absolute_day(), ",".join(att), ",".join(def)], Msg.make("letter.label.no_battle"),
 		MissiveLog.letter_words("battle_declined", {"att": _battle_names(repo, state, news, att), "def": _battle_names(repo, state, news, def),
-			"place": battle_place(repo, state, news.field)}))
+			"place": __battle_place(repo, state, news.field)}))
 
 
 ## The lines of `news`, one of `battles`, fought at `place`. `gone` and `marches` gather whose leaving and whose
@@ -322,7 +322,7 @@ static func __battle_facts(repo: DataRepository, state: GameState, news: BattleN
 			facts.append(Missive.Said.new("join@%d.%s" % [id, joined.code], Msg.make("letter.label.joined"),
 				MissiveLog.letter_words("battle_join_" + joined.side, {"unit": _fighter_label(repo, state, news, joined.code), "place": place})))
 		BattleNews.ENVOYS:
-			facts.append(Missive.Said.new("envoys@%d.%d" % [id, today], Msg.make("letter.label.envoys"), BattleLetters.envoys_line(news, place)))
+			facts.append(Missive.Said.new("envoys@%d.%d" % [id, today], Msg.make("letter.label.envoys"), BattleLetters._envoys_line(news, place)))
 		BattleNews.RITE:
 			facts.append(Missive.Said.new("rite@%d.%d" % [id, today], Msg.make("letter.label.rite"),
 				BattleStakes.letter(news, BattleLetters.rite_line(news, place))))
@@ -392,9 +392,9 @@ static func __stakes_first(battles: Array[BattleNews]) -> Array[BattleNews]:
 
 
 ## The courier carries the authored battle facts, not a second empty report.
-static func king_report_payload(repo: DataRepository, state: GameState, battles: Array[BattleNews], sieges: Array[SiegeNews] = [],
+static func _king_report_payload(repo: DataRepository, state: GameState, battles: Array[BattleNews], sieges: Array[SiegeNews] = [],
 		raids: Array[RaidTold] = []) -> KingReport:
-	var letter := battle_report(repo, state, battles, sieges, raids)
+	var letter := _battle_report(repo, state, battles, sieges, raids)
 	var payload := KingReport.new()
 	payload.title = letter.title
 	for fact in letter.facts:
@@ -479,18 +479,18 @@ static func _militia_fact(repo: DataRepository, state: GameState, e: SiegeNews.M
 ## (siege_fallen_slain when no one of the garrison marched out, siege_fallen_terms when the town opened
 ## its gates on terms; siege_lost_again and the same two endings when its own realm has won it back), siege_lifted, siege_liberated), the enemy's as told of his host
 ## (EnemyHost.told_of), with the town's name and the event's own figures.
-static func siege_fact(repo: DataRepository, state: GameState, e: SiegeNews.Before) -> Missive.Fact:
+static func _siege_fact(repo: DataRepository, state: GameState, e: SiegeNews.Before) -> Missive.Fact:
 	var kind := e.kind
 	var words := {"town": repo.burg_label(e.town), "defend": 0, "days": 0, "ways": 0, "closed": 0, "reason": ""}
 	if e is SiegeNews.Fall:
 		var fell: SiegeNews.Fall = e
 		words.merge({"days": fell.days, "reason": fell.reason}, true)
-		if kind == FALLEN and fell.terms != "":
+		if kind == __FALLEN and fell.terms != "":
 			kind = "siege_fallen_terms"
-		elif kind == FALLEN and fell.garrison_out == 0:
+		elif kind == __FALLEN and fell.garrison_out == 0:
 			kind = "siege_fallen_slain"     # no one of the garrison left to march out
-		if fell.kind == FALLEN and fell.won_back_by != "":
-			kind = kind.replace(FALLEN, "siege_lost_again")
+		if fell.kind == __FALLEN and fell.won_back_by != "":
+			kind = kind.replace(__FALLEN, "siege_lost_again")
 			words["kingdom"] = fell.won_back_by
 	elif e is SiegeNews.Breached and kind == "siege_breached" and (e as SiegeNews.Breached).mined:
 		kind = "siege_mined"
@@ -526,7 +526,7 @@ static func siege_fact(repo: DataRepository, state: GameState, e: SiegeNews.Befo
 ## host's first column. No figure and no kernel reason (the enemy's morale and
 ## stores are not the crown's to read). Column `credible` when a siege or a raid
 ## is in it (the crown's own people see it), else `rumour`.
-static func host_news(repo: DataRepository, state: GameState, events: Array[HostNews]) -> Missive:
+static func _host_news(repo: DataRepository, state: GameState, events: Array[HostNews]) -> Missive:
 	var facts: Array[Missive.Fact] = []
 	var seen_close := false
 	var first_at := Vector2.ZERO
@@ -602,11 +602,11 @@ static func _host_at_m(repo: DataRepository, state: GameState, host: String) -> 
 
 
 ## Where a battle was fought, in words ("" with no field to ask).
-static func battle_place(repo: DataRepository, state: GameState, field: BattleNews.Field) -> Variant:
+static func __battle_place(repo: DataRepository, state: GameState, field: BattleNews.Field) -> Variant:
 	return "" if field == null else BattleSystem.place_label(repo, state, field)
 
 
-## The days a battle was fought, one or several made one (BattleLetters.fold), told through the fog:
+## The days a battle was fought, one or several made one (BattleLetters._fold), told through the fog:
 ## how the last of them went, OUR side's dead and wounded exactly, the enemy's together as our men
 ## count them (KnownStrength.fallen); no side's strength and no odds (they would give the enemy's
 ## strength away). Then a line for each regiment of OURS that lost men or changed its morale, never a

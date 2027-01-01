@@ -264,7 +264,7 @@ func test_the_rooms_and_panels_write_no_english_of_their_own() -> void:
 func _dues_letter() -> Missive:
 	session.fixture(func(s: GameState) -> void:
 		HouseBook.edit_of(s, "Harrow").unpaid = 40
-		MissiveLog.add(session.kernel.data, s, MonthLetters.dues_withheld(session.kernel.data, s, ["Harrow"])))
+		MissiveLog.add(session.kernel.data, s, MonthLetters._dues_withheld(session.kernel.data, s, ["Harrow"])))
 	return session.kernel.state.post.missives.filter(func(m: Missive) -> bool: return m.kind == "dues")[-1]
 
 

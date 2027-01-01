@@ -8,12 +8,12 @@ extends RefCounted
 ## units): only the letter waits.
 
 ## The news that makes no letter by itself. Any other does: a battle's start and end, a unit that breaks.
-const QUIET: Array[String] = [BattleNews.JOIN, BattleNews.MERGE, BattleNews.DUEL, BattleNews.ENVOYS, BattleNews.RITE,
+const __QUIET: Array[String] = [BattleNews.JOIN, BattleNews.MERGE, BattleNews.DUEL, BattleNews.ENVOYS, BattleNews.RITE,
 	BattleNews.SMALL_FORCE, BattleNews.DECISION, BattleNews.ROUND, BattleNews.WITHDRAWAL, BattleNews.PURSUIT]
 
 
 ## What a letter tells besides its battles.
-class Besides:
+class __Besides:
 	extends RefCounted
 	var sieges: Array[SiegeNews] = []
 	var raids: Array[RaidTold] = []
@@ -25,12 +25,12 @@ class Besides:
 ## Files the letters of the day: `battles`, `sieges` and `raids`, wherever they are fought. Each
 ## battle has its own, with the raid that came of it. News of no battle goes in
 ## one letter of its own, but a militia that goes home as the battle at its town ends is told of in that battle's.
-static func route(repo: DataRepository, state: GameState, battles: Array[BattleNews], sieges: Array[SiegeNews],
+static func _route(repo: DataRepository, state: GameState, battles: Array[BattleNews], sieges: Array[SiegeNews],
 		raids: Array[RaidTold]) -> void:
 	var fought: Dictionary[int, Array] = {}
-	var besides: Dictionary[int, Besides] = {}
+	var besides: Dictionary[int, __Besides] = {}
 	var elsewhere: Array[BattleNews] = []
-	var other := Besides.new()
+	var other := __Besides.new()
 	for news in battles:
 		if news.battle_id < 0:
 			elsewhere.append(news)
@@ -39,20 +39,20 @@ static func route(repo: DataRepository, state: GameState, battles: Array[BattleN
 			(fought.get_or_add(Battle.canonical(state, news.battle_id), []) as Array).append(news)
 	for news in sieges:
 		var of := __ended_at(battles, news.town) if news is SiegeNews.MilitiaHome else -1
-		(other if of < 0 else besides.get_or_add(Battle.canonical(state, of), Besides.new()) as Besides).sieges.append(news)
+		(other if of < 0 else besides.get_or_add(Battle.canonical(state, of), __Besides.new()) as __Besides).sieges.append(news)
 	for raid in raids:
 		var of := (raid as SpoilsPaid).battle_id if raid is SpoilsPaid else -1
-		(other if of < 0 else besides.get_or_add(Battle.canonical(state, of), Besides.new()) as Besides).raids.append(raid)
+		(other if of < 0 else besides.get_or_add(Battle.canonical(state, of), __Besides.new()) as __Besides).raids.append(raid)
 	var ids := fought.keys()
 	ids.append_array(besides.keys().filter(func(id: int) -> bool: return not fought.has(id)))
 	ids.sort()
 	for id: int in ids:
 		var today: Array[BattleNews] = []
 		today.assign(fought.get(id, []))
-		__file_battle(repo, state, id, today, besides.get(id, Besides.new()))
+		__file_battle(repo, state, id, today, besides.get(id, __Besides.new()))
 	__forget_ended(state)
 	if not elsewhere.is_empty() or not other.is_empty():
-		MissiveLog.add(repo, state, MissiveWriter.battle_report(repo, state, elsewhere, other.sieges, other.raids))
+		MissiveLog.add(repo, state, MissiveWriter._battle_report(repo, state, elsewhere, other.sieges, other.raids))
 
 
 ## The battle at `town` that ended today, -1 for none.
@@ -63,22 +63,22 @@ static func __ended_at(battles: Array[BattleNews], town: String) -> int:
 	return -1
 
 
-static func __file_battle(repo: DataRepository, state: GameState, id: int, today: Array[BattleNews], others: Besides) -> void:
+static func __file_battle(repo: DataRepository, state: GameState, id: int, today: Array[BattleNews], others: __Besides) -> void:
 	var held := __take_held(state, id)
 	var report := __report(repo, state, id, today, others)
-	if not others.is_empty() or today.any(tells) or today.any(__march_lost.bind(repo, state)):
-		var told := fold(held + today)
+	if not others.is_empty() or today.any(_tells) or today.any(__march_lost.bind(repo, state)):
+		var told := _fold(held + today)
 		report.event_tokens.assign(__tokens(told))
-		var letter := MissiveWriter.battle_report(repo, state, told, others.sieges, others.raids)
+		var letter := MissiveWriter._battle_report(repo, state, told, others.sieges, others.raids)
 		letter.battle = Missive.Fought.of_report(report)
 		MissiveLog.add(repo, state, letter)
 	else:
-		state.letters.hold_news(id, held + fold(today))
-	BattleReports.receive(state, report)
+		state.letters.hold_news(id, held + _fold(today))
+	BattleReports._receive(state, report)
 
 
-static func __report(repo: DataRepository, state: GameState, id: int, battles: Array[BattleNews], others: Besides) -> KingReport:
-	var report := MissiveWriter.king_report_payload(repo, state, battles, others.sieges, others.raids)
+static func __report(repo: DataRepository, state: GameState, id: int, battles: Array[BattleNews], others: __Besides) -> KingReport:
+	var report := MissiveWriter._king_report_payload(repo, state, battles, others.sieges, others.raids)
 	report.battle_id = id
 	report.day = state.absolute_day()
 	report.event_tokens.assign(__tokens(battles))
@@ -96,8 +96,8 @@ static func __tokens(battles: Array[BattleNews]) -> Array[String]:
 ## Whether `news` makes a letter the day it happens. A unit with no fit man left leaves without
 ## breaking, and is told as one that broke. Of a small force's choices only the night raid is news the day it
 ## is made; a break-out ends the battle, which tells it.
-static func tells(news: BattleNews) -> bool:
-	return not news.kind in QUIET \
+static func _tells(news: BattleNews) -> bool:
+	return not news.kind in __QUIET \
 		or (news is BattleNews.SmallForceNews and (news as BattleNews.SmallForceNews).choice == SmallForce.NIGHT_RAID) \
 		or news.leavers().any(func(gone: BattleNews.Leaver) -> bool: return gone.why == "broken")
 
@@ -109,7 +109,7 @@ static func __march_lost(news: BattleNews, repo: DataRepository, state: GameStat
 
 
 ## The talk as one line of the day's letter: what was asked, then how it ended.
-static func envoys_line(talk: BattleNews.Talk, place: Variant) -> Dictionary:
+static func _envoys_line(talk: BattleNews.Talk, place: Variant) -> Dictionary:
 	var text := opening_words("letter.battle.envoys_opening_", talk.opening, talk.enemy, place)
 	if talk.agreed != "":
 		return Msg.make("letter.battle.envoys_agreed_" + talk.agreed, {"text": text, "gold": talk.gold})
@@ -160,7 +160,7 @@ static func __forget_ended(state: GameState) -> void:
 ## Copies of `battles` with their rounds made one: the days from `from_round` to `round`, each unit's dead,
 ## wounded and morale summed, who fought in any of them, and how the last one went. It stands where
 ## the last round stood. The other news stays as it is, in order.
-static func fold(battles: Array[BattleNews]) -> Array[BattleNews]:
+static func _fold(battles: Array[BattleNews]) -> Array[BattleNews]:
 	var out: Array[BattleNews] = []
 	var sum: BattleNews.Round = null
 	for news in battles:

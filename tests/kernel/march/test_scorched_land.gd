@@ -38,7 +38,7 @@ func __know_an_enemy() -> void:
 		if row.host_code == main:
 			EnemyAi.spawn(repo, s, row)
 	EnemyMuster._ensure_depots(repo, s)
-	s.sight.enemy_food_news.append(EnemyFoodNews._make(main, s.absolute_day(), Sighting.SEEN, EnemyFood.AMPLE, EnemyHost.home_m(repo, s, main), ""))
+	s.sight.enemy_food_news.append(EnemyFoodNews._make(main, s.absolute_day(), Sighting.SEEN, EnemyFood._AMPLE, EnemyHost.home_m(repo, s, main), ""))
 
 
 func __order(of := province) -> ActionRequest:

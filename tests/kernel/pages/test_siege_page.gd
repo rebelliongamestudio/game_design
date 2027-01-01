@@ -199,8 +199,8 @@ func test_the_guns_that_march_off_are_told() -> void:
 	assert_eq(gone.map(func(e: SiegeNews.Reasoned) -> Dictionary: return e.reason),
 		[Msg.make("letter.siege.guns_hungry", {"regiment": siege.near, "town": siege.town})])
 	siege.state.post.couriers.clear()
-	SiegeLetters.route(siege.repo, siege.state,
-		LettersOfTheDay.told_in(siege.repo, gone, LettersOfTheDay.Teller.SIEGE))
+	SiegeLetters._route(siege.repo, siege.state,
+		LettersOfTheDay._told_in(siege.repo, gone, LettersOfTheDay._Teller.SIEGE))
 	CourierArrivals._deliver(siege.repo, siege.state, siege.state.post.couriers.pop_back())
 	var told: Array = siege.state.post.missives[-1].facts.map(func(f: Missive.Fact) -> Variant: return f.told())
 	assert_eq(told[0], (gone[0] as SiegeNews.Reasoned).reason)

@@ -128,9 +128,9 @@ func test_the_clock_marches_it_a_day_at_a_time() -> void:
 	var step := float(ArmyRoute.day_step_m(repo, s, code))
 	var k := float(MapCoords.metres_per_pack_px(repo))
 	ArmyRoute.set_march(repo, s, code, home + Vector2(step * 2.0 / k, 0.0))
-	engine.advance_day(s)
+	engine._advance_day(s)
 	assert_eq(engine.outside.arrivals, [] as Array[String], "day one, still on the road")
-	engine.advance_day(s)
+	engine._advance_day(s)
 	assert_eq(engine.outside.arrivals, [code] as Array[String], "day two, it is there")
 	assert_eq(ArmyRoute.order_of(repo, s, code), ArmySystem.ORDER_GARRISON)
 
@@ -153,7 +153,7 @@ func test_a_march_is_even_and_ends_as_its_last_day_ends() -> void:
 	var even := step * 2.3 / 3.0
 	var was := home
 	for day in n:
-		engine.advance_day(s)
+		engine._advance_day(s)
 		var now: Vector2 = Units.position_of(repo, s, r)
 		assert_almost_eq(now.distance_to(was) * k, even, 2.0, "day %d covers a third of the road" % (day + 1))
 		was = now
@@ -200,7 +200,7 @@ func test_the_months_last_day_is_a_day_on_the_road_too() -> void:
 	var k := float(MapCoords.metres_per_pack_px(repo))
 	ArmyRoute.set_march(repo, s, code, home + Vector2(step * 1000.0 / k, 0.0))
 	s.day = Calendar.DAYS_PER_TICK - 1
-	engine.advance_day(s)   # day 29 ends
+	engine._advance_day(s)   # day 29 ends
 	assert_eq(s.day, Calendar.DAYS_PER_TICK, "day 30 runs")
 	var day1 := (Units.position_of(repo, s, r).x - home.x) * k
 	assert_almost_eq(day1, step, 1.0, "day 29 is one day's march")

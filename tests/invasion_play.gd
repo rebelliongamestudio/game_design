@@ -78,7 +78,7 @@ static func hosts_tell(s: GameState, run: Callable) -> Array[HostNews]:
 ## What the letters have heard of the enemy's hosts and not told yet; their inbox is empty then.
 static func hosts_told(s: GameState) -> Array[HostNews]:
 	var out: Array[HostNews] = []
-	for news in NewsBus.collect(s, LettersListener.NAME):
+	for news in NewsBus.collect(s, LettersListener._NAME):
 		if news is HostTold:
 			out.append((news as HostTold).what)
 	return out
@@ -99,10 +99,10 @@ static func tell_fights(repo: DataRepository, s: GameState, events: Array[Battle
 
 ## What is told of the towns while `run` runs (SiegeTold). It stays in the letters' inbox with the rest.
 static func sieges_tell(s: GameState, run: Callable) -> Array[SiegeNews]:
-	var before := NewsBus.waiting(s, LettersListener.NAME).size()
+	var before := NewsBus.waiting(s, LettersListener._NAME).size()
 	run.call()
 	var out: Array[SiegeNews] = []
-	for news in NewsBus.waiting(s, LettersListener.NAME).slice(before):
+	for news in NewsBus.waiting(s, LettersListener._NAME).slice(before):
 		if news is SiegeTold:
 			out.append((news as SiegeTold).what)
 	return out
@@ -119,7 +119,7 @@ static func spoils_paid(repo: DataRepository, s: GameState) -> Array[SpoilsPaid]
 ## What the letters have heard of the raids and not told yet; their inbox is empty then.
 static func raids_told(s: GameState) -> Array[RaidTold]:
 	var out: Array[RaidTold] = []
-	for news in NewsBus.collect(s, LettersListener.NAME):
+	for news in NewsBus.collect(s, LettersListener._NAME):
 		if news is RaidTold:
 			out.append(news)
 	return out

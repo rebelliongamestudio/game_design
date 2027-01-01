@@ -4,7 +4,7 @@ extends GutTest
 const SuiteData := preload("res://tests/suite_data.gd")
 const BattleScenario := preload("res://tests/fixtures/battle_scenario.gd")
 
-const SUBJECTS: Array[String] = [CouncilListener.NAME, LettersListener.NAME, OutsideListener.NAME]
+const SUBJECTS: Array[String] = [CouncilListener.NAME, LettersListener._NAME, OutsideListener._NAME]
 
 var repo: DataRepository
 var state: GameState
@@ -43,7 +43,7 @@ func test_each_takes_the_ends_that_concern_him() -> void:
 	for phase: String in want:
 		before_each()
 		_end_it(phase)
-		var letters := LettersListener.of_the_day(state).called_off
+		var letters := LettersListener._of_the_day(state).called_off
 		assert_eq([CouncilListener._of_battles(state).over.size(), letters.size(),
-			OutsideListener.of_the_day(state).battles_over.size()], want[phase], phase)
+			OutsideListener._of_the_day(state).battles_over.size()], want[phase], phase)
 		assert_does_not_have(state.to_dict(), "news_box", "read, and gone")

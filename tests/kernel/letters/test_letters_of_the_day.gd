@@ -3,7 +3,7 @@ extends GutTest
 ## are written.
 
 const SuiteData := preload("res://tests/suite_data.gd")
-const Teller := LettersOfTheDay.Teller
+const Teller := LettersOfTheDay._Teller
 
 var repo: DataRepository
 var s: GameState
@@ -34,7 +34,7 @@ func test_each_thing_has_one_teller() -> void:
 			[__news(SiegeNews.MILITIA_HOME, town, {"ours": true}), Teller.BATTLE],
 			[__news(SiegeNews.MILITIA_HOME, town, {"ours": false}), Teller.NOBODY],
 			[__news(SiegeNews.NEAR), Teller.TOWN], [__news(SiegeNews.PASSED), Teller.TOWN]]:
-		assert_eq(LettersOfTheDay.teller_of(repo, case[0]), case[1], "%s at %s" % [case[0].kind, case[0].town])
+		assert_eq(LettersOfTheDay._teller_of(repo, case[0]), case[1], "%s at %s" % [case[0].kind, case[0].town])
 
 
 ## The board, the windows and "the newest" go by the letters' numbers.
@@ -56,11 +56,11 @@ func test_a_days_letters_are_written_in_their_order() -> void:
 	LettersOfTheDay.write(repo, s, [])
 	var written := s.post.missives.filter(func(m: Missive) -> bool: return m.id > before)
 	assert_eq(written.map(func(m: Missive) -> String: return m.kind),
-		["host_news", CapitalLetters.KIND, "battle", TownLetters.KIND, "supply"])
+		["host_news", CapitalLetters.KIND, "battle", TownLetters._KIND, "supply"])
 
 
 func test_the_inbox_is_read_once_a_day() -> void:
 	s.day_resolution = DayResolution.begin(s.day, false, s.absolute_day(), 10)
 	NewsBus.post(repo, s, BattleOver._of(BattleNews.of_kind(BattleNews.END) as BattleNews.Over))
 	LettersOfTheDay.write(repo, s, [])
-	assert_eq(NewsBus.collect(s, LettersListener.NAME), [] as Array[News])
+	assert_eq(NewsBus.collect(s, LettersListener._NAME), [] as Array[News])

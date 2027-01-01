@@ -328,7 +328,7 @@ func test_the_day_leaves_a_garrison_where_it_stands() -> void:
 	assert_eq(_day_ends_at(s, code), at)
 
 
-## through the kernel's own day (TickEngine.advance_day): an
+## through the kernel's own day (TickEngine._advance_day): an
 ## order given on day d whose courier is shown "N days" is delivered as the
 ## Nth day ends — not before — and the column marches from the next day.
 func test_the_shown_days_are_day_ends_through_the_tick_engine() -> void:
@@ -345,14 +345,14 @@ func test_the_shown_days_are_day_ends_through_the_tick_engine() -> void:
 	CourierSystem.dispatch(repo, s, CourierKind.ORDINARY, code,
 		CourierOrder.March.new(Vector2i(int(MapCoords.pack_to_metres(repo, home).x) + 100000, int(MapCoords.pack_to_metres(repo, home).y))))
 	for day in eta - 1:
-		engine.advance_day(s)
+		engine._advance_day(s)
 		assert_eq(s.post.couriers.size(), 1, "still riding at the end of day %d of %d" % [day + 1, eta])
 		assert_eq(CourierSystem.days_left(repo, s, s.post.couriers[0]), eta - day - 1, "one day fewer each day")
-	engine.advance_day(s)
+	engine._advance_day(s)
 	assert_true(s.post.couriers.is_empty(), "delivered as day %d ends" % eta)
 	assert_eq(ArmyRoute.order_of(repo, s, code), ArmySystem.ORDER_MARCH)
 	assert_eq(Units.position_of(repo, s, reg), home, "the column has not marched on its delivery day")
-	engine.advance_day(s)
+	engine._advance_day(s)
 	assert_ne(Units.position_of(repo, s, reg), home, "it marches from the next day")
 
 

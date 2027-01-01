@@ -428,7 +428,7 @@ func test_an_ordered_line_whose_courier_is_lost_says_the_orders_never_came() -> 
 	assert_true(SupplyLines.line(s, code) == null)
 	assert_true(_has(ev, "order_lost", code))
 	assert_false(_has(ev, "cancelled", code), "the town is still ours")
-	var m := MissiveWriter.supply_dispatch(repo, s, ev.filter(func(e: RegimentNews) -> bool:
+	var m := MissiveWriter._supply_dispatch(repo, s, ev.filter(func(e: RegimentNews) -> bool:
 		return e.kind == "order_lost"))
 	assert_eq(Words.text(NameAnswers.of(repo, s), m.facts[0].told()), "The supply orders for %s never reached %s." % [
 		Units.label_of(repo, code, s), repo.burgs[town].label])
@@ -519,7 +519,7 @@ func test_the_tick_warns_after_the_host_eats() -> void:
 	# the ground it stands on may feed it (foraging): that is not this test
 	repo.balance["forage_supply_per_food_unit"] = 0
 	var engine := TickEngine.new(repo)
-	engine.advance_day(s)
+	engine._advance_day(s)
 	assert_eq(int(s.force.regiments[code].supplies), 0)
 	assert_true(_written("empty", code))
 
@@ -609,7 +609,7 @@ func test_the_tick_engine_runs_the_day_and_keeps_its_events() -> void:
 	var engine := TickEngine.new(repo)
 	s.march.line_to_write(code).state = SupplyLines.RIDING
 	s.march.line_to_write(code).ready_day = s.absolute_day()
-	engine.advance_day(s)
+	engine._advance_day(s)
 	assert_true(_written("opened", code))
 	assert_eq(String(SupplyLines.line(s, code).state), SupplyLines.FLOWING)
 

@@ -11,7 +11,7 @@ const Subjects := preload("res://tests/kernel/test_rule_subjects.gd")
 const Layers := preload("res://tests/kernel/test_kernel_layers.gd")
 
 ## The subjects that have a list.
-const LISTED: Array[String] = ["market", "post"]
+const LISTED: Array[String] = ["enemy", "letters", "market", "month", "people", "post", "sight"]
 const DIR := "res://tests/kernel/api"
 const __HEAD := "What the rest of the game may use of scripts/kernel/%s (KERNEL_INTERNALS.md §1). Written by tools/module_api.gd.\n"
 
@@ -120,10 +120,10 @@ static func unused(subject: String) -> Array[String]:
 ## What the scripts outside `subject` take with a dot: "<name>.<member>", and ".<member>" whatever it is taken from.
 static func __used(subject: String) -> Dictionary:
 	var out := {}
-	var off := RegEx.create_from_string("(\\w+|\\))\\.([A-Za-z]\\w*)")
+	var off := RegEx.create_from_string("(\\w*)\\.([A-Za-z]\\w*)")
 	for path in outside(subject):
 		for m in off.search_all(SourceCode.of(path)):
-			out[m.get_string(1) + "." + m.get_string(2)] = true
+			out[m.get_string()] = true
 			out["." + m.get_string(2)] = true
 	return out
 

@@ -378,7 +378,7 @@ func test_the_days_out_are_the_days_it_takes() -> void:
 	assert_gt(n, 3, "a march of days")
 	assert_eq(n, MarchForecast.march_days_between(repo, s, code, home, dest), "one figure")
 	for day in n:
-		engine.advance_day(s)
+		engine._advance_day(s)
 		if day < n - 1:
 			assert_eq(engine.outside.arrivals, [] as Array[String], "still on the road at the end of day %d" % (day + 1))
 			assert_eq(MarchForecast.days_out(repo, s, code), n - day - 1, "one day fewer each day")

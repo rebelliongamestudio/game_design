@@ -103,7 +103,7 @@ func test_days_made_one_are_saved_without_a_draw() -> void:
 	var next := day.clone() as BattleNews.Round
 	next.round = 3
 	next.field.att.append("a3")
-	var told := BattleLetters.fold([day, BattleNews._of_row(rows()["join"]), next] as Array[BattleNews])
+	var told := BattleLetters._fold([day, BattleNews._of_row(rows()["join"]), next] as Array[BattleNews])
 	assert_eq(told.map(func(news: BattleNews) -> String: return news.kind), ["join", "round"])
 	var sum := told[1] as BattleNews.Round
 	assert_eq([sum.from_round, sum.round, sum.results["a1"].dead, sum.results["a1"].morale, sum.left.size()], [2, 3, 6, -10, 4])

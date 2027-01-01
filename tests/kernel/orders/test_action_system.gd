@@ -186,7 +186,7 @@ func test_selling_and_building_need_a_crown_manor() -> void:
 	assert_eq(Msg.key_of(sys.validate(build, s)), "order.refused.building_underway")
 	s.tick += int(ceili(float(data.manor_buildings["mill"].build_days) / float(Calendar.DAYS_PER_TICK))) + 1
 	Artisans.advance_works(data, s)
-	assert_eq(OutsideListener.of_the_day(s).buildings_done.map(func(done: BuildingStands) -> Array: return [done.cell, done.building]), [[cell, "mill"]])
+	assert_eq(OutsideListener._of_the_day(s).buildings_done.map(func(done: BuildingStands) -> Array: return [done.cell, done.building]), [[cell, "mill"]])
 	assert_eq(ManorBuildings.buildings_of(s, cell), ["mill"])
 	assert_eq(Msg.key_of(sys.validate(build, s)), "order.refused.building_exists")
 	# Sell it back: the house takes it, the crown gets the sell-back price

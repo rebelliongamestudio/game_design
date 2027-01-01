@@ -17,7 +17,7 @@ static func of(line: CsvLine) -> CharacterTrait:
 	out.label = line.text("label")
 	out.notes = line.text("notes")
 	out.special_flag = line.text("special_flag")
-	for name: String in AuthoredPerson.ATTRS:
+	for name: String in AuthoredPerson._ATTRS:
 		out.attributes[name] = line.whole(name)
 	for name: String in AuthoredPerson.SKILLS:
 		out.skills[name] = line.whole(name)

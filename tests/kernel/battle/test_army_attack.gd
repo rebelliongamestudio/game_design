@@ -188,4 +188,4 @@ func test_a_halt_behind_a_comrade_is_no_news_while_it_follows_the_foe() -> void:
 ## How the attacks end that a day's step brings to their end, as they are told.
 func __ends() -> Array:
 	ArmyAttack.follow_day(repo, s)
-	return OutsideListener.of_the_day(s).attacks_over.map(func(m: Dictionary) -> String: return m["key"])
+	return OutsideListener._of_the_day(s).attacks_over.map(func(m: Dictionary) -> String: return m["key"])

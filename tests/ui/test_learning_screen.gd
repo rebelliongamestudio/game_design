@@ -198,8 +198,8 @@ func test_its_letters_are_news_and_open_it() -> void:
 	var r: GameRoot = await __court(__bound("renaissance"))
 	var repo := session.kernel.data
 	var ids: Array = session.fixture(func(s: GameState) -> Variant: return [
-		MissiveLog.add(repo, s, MonthLetters.learning_open(repo, s, repo.learnings["bombard"])),
-		MissiveLog.add(repo, s, MonthLetters.mastered(repo, s, repo.learnings["bombard"]))])
+		MissiveLog.add(repo, s, MonthLetters._learning_open(repo, s, repo.learnings["bombard"])),
+		MissiveLog.add(repo, s, MonthLetters._mastered(repo, s, repo.learnings["bombard"]))])
 	watch_signals(session)
 	r.reports.on_new_missives(ids)
 	assert_eq([0, 1].map(func(i: int) -> String:

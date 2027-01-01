@@ -191,7 +191,7 @@ class Sector:
 
 
 ## A foe that `unit` of the crown's has met or seen.
-class Met:
+class _Met:
 	var foe := ""
 	var unit := ""
 
@@ -314,20 +314,20 @@ static func scout_day(repo: DataRepository, state: GameState) -> void:
 			state.sight.forget_scouted(unit)
 	var touching := __contacts(repo, state)
 	var sighted := _scouted(repo, state, touching)
-	var contacts: Array[Met] = []
-	var scouted: Array[Met] = []
+	var contacts: Array[_Met] = []
+	var scouted: Array[_Met] = []
 	for unit: String in foes:
 		if touching.has(unit):
 			var seen_on := state.sight.scouted(unit)
 			if Battle.of(state, unit) != null:
 				pass   # the battle's own letters tell of it
 			elif ScoutedOn._is_long_ago(seen_on.contact, today, gap):
-				contacts.append(Met.new(unit, String(touching[unit])))
+				contacts.append(_Met.new(unit, String(touching[unit])))
 			seen_on._touched(today)      # kept fresh while it lasts: one letter an episode
 		elif sighted.has(unit):
 			var seen_on := state.sight.scouted(unit)
 			if ScoutedOn._is_long_ago(seen_on.scout, today, gap):
-				scouted.append(Met.new(unit, String(sighted[unit])))
+				scouted.append(_Met.new(unit, String(sighted[unit])))
 			seen_on._sighted(today)
 	if not contacts.is_empty():
 		MissiveLog.add(repo, state, SightLetters._contact_report(repo, state, contacts))

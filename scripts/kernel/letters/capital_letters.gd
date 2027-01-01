@@ -10,14 +10,14 @@ const KIND := "capital_siege"
 
 
 ## Files the letter for the beginning of a siege of the capital among `events`, which are its own (LettersOfTheDay).
-static func route(repo: DataRepository, state: GameState, events: Array[SiegeNews]) -> void:
+static func _route(repo: DataRepository, state: GameState, events: Array[SiegeNews]) -> void:
 	for e in events:
 		MissiveLog.add(repo, state, Missive.new(KIND, "credible", state.absolute_day(), MapTargets.on_map(repo, MapTarget.burg(e.town)),
 			Msg.make("letter.title.capital_besieged", {"town": e.town}), __facts(repo, state, e)))
 
 
 ## Whether `news` of a siege is told in this letter.
-static func tells(repo: DataRepository, news: SiegeNews) -> bool:
+static func _tells(repo: DataRepository, news: SiegeNews) -> bool:
 	return news.kind == "siege_begin" and news.town == CapitalGuard.capital(repo)
 
 
@@ -66,7 +66,7 @@ static func __on_its_way(repo: DataRepository, state: GameState, town: String, c
 
 static func __facts(repo: DataRepository, state: GameState, e: SiegeNews.Day) -> Array[Missive.Fact]:
 	var rec := Siege.at_town(state, e.town)
-	var out: Array[Missive.Fact] = [MissiveWriter.siege_fact(repo, state, e)]
+	var out: Array[Missive.Fact] = [MissiveWriter._siege_fact(repo, state, e)]
 	out.append(__sentence("fall", "letter.capital.may_fall"))
 	out.append(__sentence("help", "letter.capital.help_coming" if SiegeTerms.relief_comes(repo, state, rec) else "letter.capital.help_none"))
 	if EnemyHost.is_rebels(state, e.host):

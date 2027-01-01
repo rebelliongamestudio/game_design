@@ -1,7 +1,7 @@
 class_name KingReport
 extends StateRecord
 ## A battle report as the king is given it and as he keeps it (LettersData.battle_reports):
-## what MissiveWriter.king_report_payload saw that day, never changed after. A StateRecord.
+## what MissiveWriter._king_report_payload saw that day, never changed after. A StateRecord.
 
 
 var facts: Array[Missive.Fact] = []

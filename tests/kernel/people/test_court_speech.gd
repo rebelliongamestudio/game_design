@@ -14,10 +14,10 @@ func before_each() -> void:
 
 
 func test_whole_words_only() -> void:
-	assert_true(CourtSpeech.mentions("how is the port?", "port"))
-	assert_false(CourtSpeech.mentions("this is important", "port"))
-	assert_true(CourtSpeech.mentions("port", "port"))
-	assert_false(CourtSpeech.mentions("ports_", "port"))
+	assert_true(CourtSpeech._mentions("how is the port?", "port"))
+	assert_false(CourtSpeech._mentions("this is important", "port"))
+	assert_true(CourtSpeech._mentions("port", "port"))
+	assert_false(CourtSpeech._mentions("ports_", "port"))
 
 
 func test_the_one_faced_answers_first() -> void:

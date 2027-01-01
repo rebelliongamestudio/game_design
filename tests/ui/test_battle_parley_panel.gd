@@ -633,7 +633,7 @@ func test_every_answer_and_every_end_has_its_words() -> void:
 		for ended: Array in [["", ""], ["refuse", ""], ["offer:pay:50", ""], ["offer:truce", ""], ["offer:leave", ""],
 				["accept", "paid_home"], ["accept", "paid_truce"], ["accept", "truce"], ["offer:leave", "foe_leaves"], ["accept", "crown_leaves"]]:
 			var talk: BattleNews.Talk = BattleNews._of_row({"kind": BattleNews.ENVOYS, "crown": enemy, "enemy": enemy, "opening": opened, "choice": ended[0], "agreed": ended[1], "gold": 100, "effects": []})
-			said.append(BattleLetters.envoys_line(talk, "the ford"))
+			said.append(BattleLetters._envoys_line(talk, "the ford"))
 			if ended[0] != "":
 				said.append_array(BattleEnvoysView.result(repo, s, talk)["said"])
 	for end: String in BattleEnvoys.ENDS.values():

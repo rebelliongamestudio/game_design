@@ -8,9 +8,9 @@ extends RefCounted
 
 ## The keys a
 ## manor's report may answer for its whole province.
-const PROVINCE_KEYS := ["stance", "wealth"]
+const __PROVINCE_KEYS := ["stance", "wealth"]
 ## The word for the letter a report's fact came by, by its kind; any other is "a letter".
-const REPORT_WORDS := {"spy": "intel.source.spy", "audit": "intel.source.audit", "scout": "intel.source.scout",
+const __REPORT_WORDS := {"spy": "intel.source.spy", "audit": "intel.source.audit", "scout": "intel.source.scout",
 	"contact": "intel.source.scout", "battle": "intel.source.battle",
 	"rumour": "intel.source.rumour"}
 
@@ -39,8 +39,8 @@ static func known_level(repo: DataRepository, state: GameState, about: MapTarget
 
 ## Each stance code's words: the code is what logic matches (Forage,
 ## SupplyLines' hostile stances), the word is what a screen shows.
-const ENEMY := "Enemy"
-const STANCE_WORDS := {ForeignCourts.OUR_REALM: "diplomacy.stance.ours", ENEMY: "diplomacy.stance.enemy",
+const __ENEMY := "Enemy"
+const _STANCE_WORDS := {ForeignCourts.OUR_REALM: "diplomacy.stance.ours", __ENEMY: "diplomacy.stance.enemy",
 	"Neutral": "diplomacy.stance.neutral", "Suspicion": "diplomacy.stance.suspicion",
 	"Rival": "diplomacy.stance.rival", "Friendly": "diplomacy.stance.friendly", "Ally": "diplomacy.stance.ally",
 	"Suzerain": "diplomacy.stance.suzerain", "Vassal": "diplomacy.stance.vassal",
@@ -49,7 +49,7 @@ const STANCE_WORDS := {ForeignCourts.OUR_REALM: "diplomacy.stance.ours", ENEMY: 
 
 ## A stance code's words, a message.
 static func stance_word(code: String) -> Dictionary:
-	return Msg.make(String(STANCE_WORDS.get(code, "diplomacy.stance.unknown")))
+	return Msg.make(String(_STANCE_WORDS.get(code, "diplomacy.stance.unknown")))
 
 
 ## What a fact the crown cannot make out says, a message.
@@ -180,7 +180,7 @@ static func fact(repo: DataRepository, state: GameState, about: MapTarget, key: 
 	if lvl == "full":
 		return Reading.new(__show(repo, key, exact), Msg.make("intel.source.own_records"), today, "truth")
 	# an enemy is an enemy to the whole country, whatever a spy wrote of his realm before
-	var m := estimate(repo, state, about, key) if key != "stance" or str(exact) != ENEMY else null
+	var m := estimate(repo, state, about, key) if key != "stance" or str(exact) != __ENEMY else null
 	if m != null:
 		return m
 	if key in ["holder", "stance", "wealth"]:
@@ -208,7 +208,7 @@ static func estimate(repo: DataRepository, state: GameState, about: MapTarget, k
 	if found == null:
 		return null
 	var letter := found.letter
-	return Reading.new(found.fact.told(), Msg.make(String(REPORT_WORDS.get(letter.kind, "intel.source.letter"))), letter.day, letter.column)
+	return Reading.new(found.fact.told(), Msg.make(String(__REPORT_WORDS.get(letter.kind, "intel.source.letter"))), letter.day, letter.column)
 
 
 ## The newest letter carrying `key` about this subject:
@@ -219,7 +219,7 @@ static func estimate(repo: DataRepository, state: GameState, about: MapTarget, k
 ##   own `people`);
 ## - tier 2: a province query matches a report whose subject lies in that
 ##   same province — but a manor's report answers its province only in the
-##   province's own words (PROVINCE_KEYS: stance, wealth); its people, tax,
+##   province's own words (__PROVINCE_KEYS: stance, wealth); its people, tax,
 ##   output and holder are that one manor's and answer only a query about
 ##   the same manor;
 ## - tier 3 (distance): only a report whose subject kind is "point", within
@@ -248,6 +248,6 @@ static func __latest(repo: DataRepository, state: GameState, about: MapTarget, k
 			return true
 		if prov == "" or MapManors.province_at(repo, told, state) != prov:
 			return false
-		if about.kind == MapTarget.Kind.PROVINCE and (told.kind != MapTarget.Kind.MANOR or key in PROVINCE_KEYS):
+		if about.kind == MapTarget.Kind.PROVINCE and (told.kind != MapTarget.Kind.MANOR or key in __PROVINCE_KEYS):
 			return true
 		return told.kind == MapTarget.Kind.POINT and Vector2(about.at).distance_to(Vector2(told.at)) <= reach)

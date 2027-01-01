@@ -83,7 +83,7 @@ func test_it_takes_nobody_from_the_realm() -> void:
 	for province: String in data.provinces:
 		if s.land.realm_of(province) == realm:
 			assert_eq(MilitaryPopulation.available(data, s, province), before[province], province)
-	assert_eq(MilitaryBootstrap.integrity_error(data, s), "", "a save with it is sound")
+	assert_eq(MilitaryBootstrap._integrity_error(data, s), "", "a save with it is sound")
 
 
 func test_its_pay_is_three_times_a_soldiers_wherever_it_stands() -> void:

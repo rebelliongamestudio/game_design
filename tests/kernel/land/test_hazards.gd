@@ -246,4 +246,4 @@ func test_the_opening_news_of_many_hazards_ends_in_one_line_for_the_rest() -> vo
 ## What `step` of the month's end tells of the hazards, in words.
 func __told(state: GameState, step: Callable) -> Array:
 	step.call(repo, state)
-	return Array(Words.each(NameAnswers.of(repo, state), OutsideListener.of_the_day(state).hazards))
+	return Array(Words.each(NameAnswers.of(repo, state), OutsideListener._of_the_day(state).hazards))

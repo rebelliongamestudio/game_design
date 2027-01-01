@@ -277,7 +277,7 @@ class Withdrawal:
 		return left
 
 
-## A day's fighting, or several days' made one for a letter (BattleLetters.fold).
+## A day's fighting, or several days' made one for a letter (BattleLetters._fold).
 class Round:
 	extends BattleNews
 	var round := 0

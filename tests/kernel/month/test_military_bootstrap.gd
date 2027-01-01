@@ -36,7 +36,7 @@ func _unit(code: String, arm: String, count: int, parts: Array) -> Unit:
 		"is_naval": false, "source_parts": parts})
 
 func _initialize() -> Answer:
-	return MilitaryBootstrap.initialize(repo, state)
+	return MilitaryBootstrap._initialize(repo, state)
 
 func _counts(field: String, value: String) -> int:
 	var total := 0

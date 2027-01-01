@@ -57,7 +57,7 @@ func test_partial_withdrawal_without_an_attack_has_one_public_receipt() -> void:
 	assert_eq(StateRecord.save_list(resumed.events), StateRecord.save_list(events), "saving before separation settlement retains the same receipt")
 	assert_eq(SaveLoad.state_hash(saved), SaveLoad.state_hash(f.state))
 	assert_eq(StateRecord.save_list(f.battle.book.report_events), StateRecord.save_list(events), "the saved journal carries the receipt")
-	var letter := MissiveWriter.battle_report(f.repo, f.state, events)
+	var letter := MissiveWriter._battle_report(f.repo, f.state, events)
 	assert_eq(letter.facts.size(), 1, "the public letter reports departure, not combat")
 	var twin := Scenario.roundtrip(f.state)
 	assert_eq(SaveLoad.state_hash(twin), SaveLoad.state_hash(f.state))

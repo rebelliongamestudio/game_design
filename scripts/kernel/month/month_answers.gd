@@ -7,12 +7,12 @@ extends KernelAnswers
 
 ## Whether a month of the reign has been lived and closed.
 func has_lived_one() -> bool:
-	return MonthAhead.has_lived_a_month(_state())
+	return MonthAhead._has_lived_a_month(_state())
 
 
 ## Whether the treasury cannot pay what it is asked.
 func is_short() -> bool:
-	return MonthAhead.is_short(_state())
+	return MonthAhead._is_short(_state())
 
 
 ## What the month will do to each purse, still to be worked out: it reads a copy of the state as it is now, a

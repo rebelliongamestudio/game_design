@@ -337,7 +337,7 @@ func test_the_minds_and_their_letters_draw_no_random_number() -> void:
 		var ev := Play.hosts_tell(s, EnemyAi.step_day.bind(repo, s))
 		ev.append_array(Play.hosts_tell(s, EnemyAi._think_day.bind(repo, s)))
 		var letters := __rumours(s)
-		letters.append(MissiveWriter.host_news(repo, s, ev))
+		letters.append(MissiveWriter._host_news(repo, s, ev))
 		events += ev.size()
 		if s.rng.to_dict() != before:
 			drawn.append(d)

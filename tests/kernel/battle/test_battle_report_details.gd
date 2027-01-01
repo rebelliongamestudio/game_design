@@ -58,13 +58,13 @@ func test_result_is_visible_on_delivery() -> void:
 	_capture()
 	BattleReport._close_book(repo, state, 53)
 	Battle.take_off(state, Battle.ids(state))
-	var payload := MissiveWriter.king_report_payload(repo, state, BattleNews._of_rows([{"kind": "end", "rounds": 2, "battle_id": 53, "why": "emptied", "winner": "att", "att": ["home"], "def": [], "town": "", "place_x_m": 1000000, "place_y_m": 1000000}]))
+	var payload := MissiveWriter._king_report_payload(repo, state, BattleNews._of_rows([{"kind": "end", "rounds": 2, "battle_id": 53, "why": "emptied", "winner": "att", "att": ["home"], "def": [], "town": "", "place_x_m": 1000000, "place_y_m": 1000000}]))
 	payload.battle_id = 53
 	payload.day = state.absolute_day()
 	var before := BattlePresentation.snapshot(repo, state, player)
 	assert_eq(before.detailed_reports.size(), 0)
 	assert_eq(before.prisoners.current_count, 0, "Remote custody must not reveal the result")
-	BattleReports.receive(state, payload)
+	BattleReports._receive(state, payload)
 	var after := BattlePresentation.snapshot(repo, state, player)
 	assert_eq(after.detailed_reports.size(), 1)
 	if after.detailed_reports.is_empty(): return
@@ -86,7 +86,7 @@ func test_received_custody_tracks_actual_fulfilled_release_once() -> void:
 	sent.battle_id = 53
 	sent.day = state.absolute_day()
 	sent.custody = BattleReports.custody_observations(repo, state, player, 53)
-	BattleReports.receive(state, sent)
+	BattleReports._receive(state, sent)
 	var batch: PrisonerBatch = state.force.prisoner_batches[0]
 	var proposal := {"id": "p53-release", "kind": "release", "money": 0, "batches": [{"batch_id": batch.id, "count": 10, "wounded_count": 0}],
 		"parties": {"proposer": player, "payer": ""}, "terms": {}, "reason": "Ten return to civilian life"}
@@ -159,9 +159,9 @@ func test_called_off_battle_freezes_and_can_be_delivered() -> void:
 	BattleRetreat.call_off(state, 53, repo)
 	assert_eq(state.battle.battles.size(), 0)
 	assert_eq(BattleRecord.find(state, 53).outcome.why, "called_off")
-	var told := LettersListener.of_the_day(state).called_off
+	var told := LettersListener._of_the_day(state).called_off
 	assert_eq(told.size(), 1, "the letters hear of it")
-	var payload := MissiveWriter.king_report_payload(repo, state, told)
+	var payload := MissiveWriter._king_report_payload(repo, state, told)
 	assert_eq(payload.details.battle_id, 53)
 	assert_eq(payload.details.outcome.why, "called_off")
 
@@ -186,7 +186,7 @@ func _later_holder_defeat(controller_realm: String) -> KingReport:
 	_capture()
 	BattleReport._close_book(repo, state, 53)
 	var first := _terminal_payload(53)
-	BattleReports.receive(state, first)
+	BattleReports._receive(state, first)
 	var original: String = JSON.stringify(BattleRecord.find(state, 53).to_dict())
 	assert_eq(BattlePresentation.prisoner_view(repo, state, player).current_count, 60)
 	state.day += 1
@@ -208,12 +208,12 @@ func _later_holder_defeat(controller_realm: String) -> KingReport:
 	if payload.custody.is_empty(): return null
 	assert_eq(payload.custody[0].battle_id, 53, "Capture attribution stays with A")
 	assert_eq(payload.custody[0].origin_label, repo.realm_label(enemy))
-	BattleReports.receive(state, payload)
+	BattleReports._receive(state, payload)
 	assert_eq(JSON.stringify(BattleRecord.find(state, 53).to_dict()), original)
 	return payload
 
 func _terminal_payload(id: int) -> KingReport:
-	var payload := MissiveWriter.king_report_payload(repo, state, BattleNews._of_rows([{"kind": "end", "rounds": 0, "battle_id": id,
+	var payload := MissiveWriter._king_report_payload(repo, state, BattleNews._of_rows([{"kind": "end", "rounds": 0, "battle_id": id,
 		"why": "emptied", "winner": "def", "att": [], "def": ["away"], "town": "", "place_x_m": 1000000, "place_y_m": 1000000}]))
 	payload.battle_id = id
 	payload.day = state.absolute_day()
@@ -254,7 +254,7 @@ func test_remote_fulfillment_is_hidden_until_its_receipt_arrives() -> void:
 	payload.custody = BattleReports.custody_observations(repo, state, player, 53)
 	payload.battle_id = 53
 	payload.day = state.absolute_day()
-	BattleReports.receive(state, payload)
+	BattleReports._receive(state, payload)
 	var batch: PrisonerBatch = state.force.prisoner_batches[0]
 	var request := {"id":"receipt-gate","kind":"release","money":0,
 		"batches":[{"batch_id":batch.id,"count":10,"wounded_count":0}],

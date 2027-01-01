@@ -7,7 +7,7 @@ extends RefCounted
 ## A subject has one, whatever its rules hear of: `march/march_listener.gd` is MarchListener, called "march". Only a
 ## function of its own reads its inbox, and only one: reading empties it, so a second would find nothing, or take what
 ## was the first's. Where rules read at different times of the day, that function hands out what came by kind
-## (LettersListener.of_the_day). test_news_listeners.gd holds to it.
+## (LettersListener._of_the_day). test_news_listeners.gd holds to it.
 
 ## The subject's name, that of its folder: whose inbox it is, in the save too.
 @abstract func subject() -> String

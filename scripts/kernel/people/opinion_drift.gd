@@ -19,7 +19,7 @@ static func row_for(data: DataRepository, code: String, params: Dictionary) -> A
 	return null
 
 
-static func alignment(sig: Dictionary, ideology: Dictionary) -> float:
+static func __alignment(sig: Dictionary, ideology: Dictionary) -> float:
 	var dot := 0.0
 	var norm := 0.0
 	for ax in AuthoredPerson.AXES:
@@ -59,7 +59,7 @@ static func move(state: GameState, who: String, delta: int, reason: Dictionary) 
 ## his ideology, x his policy_sensitivity, x (1 - his pragmatism). apply scales
 ## it by opinion_drift_scale; DefeatSystem scales a lost town's blow by it.
 static func weight(sig: Dictionary, c: Character) -> float:
-	return alignment(sig, c.ideology) * float(c.ideology.get("policy_sensitivity", 50)) / 100.0 \
+	return __alignment(sig, c.ideology) * float(c.ideology.get("policy_sensitivity", 50)) / 100.0 \
 		* (1.0 - float(c.attributes.get("pragmatism", 50)) / 100.0)
 
 ## Moves every seated councillor by what a decision stands for. A `monthly` one leaves alone whom a

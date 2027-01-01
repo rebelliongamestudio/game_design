@@ -160,7 +160,7 @@ func test_the_new_one_speaks_from_the_chair() -> void:
 	assert_true(ConversationBeats.build(report, SuiteData.kernel(data, state)).any(
 		func(beat: ConversationBeats.Beat) -> bool:
 			return beat is ConversationBeats.OfMinister and beat.portrait_id == TESSA), "and is seen speaking")
-	assert_has(LocationSystem.occupants(data, state, Location.DEFAULT), TESSA)
+	assert_has(LocationSystem.occupants(data, state, Location._DEFAULT), TESSA)
 	var back := SuiteData.reloaded(state)
 	assert_eq(back.people.council, state.people.council, "a save keeps who sits there")
 

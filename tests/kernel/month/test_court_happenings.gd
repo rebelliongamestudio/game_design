@@ -43,32 +43,32 @@ func __may_come(happening: String, when: String) -> void:
 
 ## The day ends with nothing on the table but what `happening` brings.
 func __ask(happening: String, day := 12) -> void:
-	for other in CourtHappenings.ORDER:
-		__may_come(other, HappeningRule.MONTH_END)
-	__may_come(happening, HappeningRule.ANY_DAY)
-	CourtHappenings.of_the_day(data, s, events, day)
+	for other in CourtHappenings._ORDER:
+		__may_come(other, HappeningRule._MONTH_END)
+	__may_come(happening, HappeningRule._ANY_DAY)
+	CourtHappenings._of_the_day(data, s, events, day)
 
 
 func test_the_table_has_each_happening_once_and_the_order_names_those_that_can_be_moved() -> void:
-	assert_eq(data.happenings.keys(), CourtHappenings.ORDER + HappeningRule.BOUND.keys())
+	assert_eq(data.happenings.keys(), CourtHappenings._ORDER + HappeningRule._BOUND.keys())
 
 
 func test_a_cell_says_on_which_days() -> void:
-	var asked := {HappeningRule.MONTH_END: [30], HappeningRule.TWICE: [15, 30], HappeningRule.ANY_DAY: range(1, 31)}
-	for when: String in HappeningRule.EVERY:
+	var asked := {HappeningRule._MONTH_END: [30], HappeningRule._TWICE: [15, 30], HappeningRule._ANY_DAY: range(1, 31)}
+	for when: String in HappeningRule._EVERY:
 		var rule := HappeningRule.new()
 		rule.when = when
-		var days := range(1, Calendar.DAYS_PER_TICK + 1).filter(rule.comes_on)
+		var days := range(1, Calendar.DAYS_PER_TICK + 1).filter(rule._comes_on)
 		assert_eq(days, asked[when], when)
 		assert_eq(rule.askings(), days.size(), when)
 
 
 func test_what_needs_the_months_end_cannot_be_moved() -> void:
-	for happening: String in HappeningRule.BOUND:
-		assert_eq(__rule(happening, HappeningRule.MONTH_END).error, "")
-		assert_string_contains(__rule(happening, HappeningRule.ANY_DAY).error, "at the turn of the month alone")
-	for happening in CourtHappenings.ORDER:
-		for when: String in HappeningRule.EVERY:
+	for happening: String in HappeningRule._BOUND:
+		assert_eq(__rule(happening, HappeningRule._MONTH_END).error, "")
+		assert_string_contains(__rule(happening, HappeningRule._ANY_DAY).error, "at the turn of the month alone")
+	for happening in CourtHappenings._ORDER:
+		for when: String in HappeningRule._EVERY:
 			assert_eq(__rule(happening, when).error, "", "%s %s" % [happening, when])
 	assert_string_contains(__rule("court_tie", "on_sundays").error, "is none of")
 
@@ -76,21 +76,21 @@ func test_what_needs_the_months_end_cannot_be_moved() -> void:
 ## The engine's own day: nothing comes by the month's end, and the cell alone brings it on the day before.
 func test_a_changed_cell_brings_it_on_a_day_of_the_engine() -> void:
 	data.balance["event_base_chance"] = 1.0
-	for when: String in [HappeningRule.MONTH_END, HappeningRule.TWICE, HappeningRule.ANY_DAY]:
+	for when: String in [HappeningRule._MONTH_END, HappeningRule._TWICE, HappeningRule._ANY_DAY]:
 		var one := s.copy()
 		one.day = 15
 		__may_come("chance_event", when)
 		assert_not_null(TickEngine.new(data).resolve_day(one))
-		assert_eq(one.court.pending_event != null, when != HappeningRule.MONTH_END, when)
+		assert_eq(one.court.pending_event != null, when != HappeningRule._MONTH_END, when)
 
 
 ## All its draws together bring a month an event with `event_base_chance`: a draw brings one just when the dice lie below
 ## the share that adds up to it. How many come over whole reigns: tests/simulation/test_pool_months.gd.
 func test_the_draws_of_a_month_add_up_to_its_chance() -> void:
 	data.balance["event_base_chance"] = 0.2
-	for when: String in HappeningRule.EVERY:
+	for when: String in HappeningRule._EVERY:
 		__may_come("chance_event", when)
-		var draws := range(1, Calendar.DAYS_PER_TICK + 1).filter(data.happenings["chance_event"].comes_on).size()
+		var draws := range(1, Calendar.DAYS_PER_TICK + 1).filter(data.happenings["chance_event"]._comes_on).size()
 		var one := s.copy()
 		var came := 0
 		for i in 25 * draws:
@@ -110,7 +110,7 @@ func test_the_draws_of_a_month_add_up_to_its_chance() -> void:
 func test_a_month_has_one_event_and_none_beside_a_scene() -> void:
 	var plain := SuiteData.repo()   # as before_each has it: its campaign is built already
 	var came := 0
-	for when: String in [HappeningRule.TWICE, HappeningRule.ANY_DAY]:
+	for when: String in [HappeningRule._TWICE, HappeningRule._ANY_DAY]:
 		var reign := SuiteData.campaign(plain, 42)
 		__may_come("chance_event", when)
 		for month in PoolMonths.of_a_reign(data, reign):
@@ -223,8 +223,8 @@ func test_a_debate_settles_itself_thirty_days_after_it_broke_out() -> void:
 
 ## With everything on any day a reign goes on from a save in the middle of a month as it would have without.
 func test_a_save_inside_a_month_goes_on_the_same() -> void:
-	for happening in CourtHappenings.ORDER:
-		__may_come(happening, HappeningRule.ANY_DAY)
+	for happening in CourtHappenings._ORDER:
+		__may_come(happening, HappeningRule._ANY_DAY)
 	var twin := SuiteData.reloaded(s)
 	for i in 8:
 		for one: GameState in [s, twin]:

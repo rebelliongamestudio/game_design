@@ -2,11 +2,11 @@ class_name MilitaryBootstrap
 extends RefCounted
 ## Build the complete opening personnel ledger before deploying any army.
 ## Opening station is an explicit origin policy, not invented ancestry.
-const Roster := preload("res://scripts/kernel/force/military_roster.gd")
-const Commanders := preload("res://scripts/kernel/force/military_commanders.gd")
-const Population := preload("res://scripts/kernel/force/military_population.gd")
-const RATE_SCALE := 1_000_000
-const INITIAL_EVENT := "military:initial"
+const __Roster := preload("res://scripts/kernel/force/military_roster.gd")
+const __Commanders := preload("res://scripts/kernel/force/military_commanders.gd")
+const __Population := preload("res://scripts/kernel/force/military_population.gd")
+const __RATE_SCALE := 1_000_000
+const _INITIAL_EVENT := "military:initial"
 
 
 ## The opening's people and officers.
@@ -51,10 +51,10 @@ class Origin:
 		field = p_field
 
 
-## Enlists the army a campaign opens with; one that has its people is looked over instead (integrity_error).
-static func initialize(repo: DataRepository, state: GameState) -> Answer:
+## Enlists the army a campaign opens with; one that has its people is looked over instead (_integrity_error).
+static func _initialize(repo: DataRepository, state: GameState) -> Answer:
 	if not state.force.military_rosters.is_empty() or not state.force.military_cohorts.is_empty() or not state.force.military_events.is_empty():
-		var integrity: Variant = integrity_error(repo, state)
+		var integrity: Variant = _integrity_error(repo, state)
 		return Answer.new() if Msg.is_blank(integrity) else Answer.refused(integrity)
 	if state.force.army_roster.is_empty():
 		return Answer.refused(Msg.diag("military_bootstrap.military_initialization_needs_actual_army"))
@@ -75,17 +75,17 @@ static func initialize(repo: DataRepository, state: GameState) -> Answer:
 		return divided
 	var recruits: Array[MilitaryCohort] = []
 	recruits.assign(host.people.values().filter(func(cohort: MilitaryCohort) -> bool: return cohort.initial > 0))
-	var result := Roster.mobilize(repo, candidate, INITIAL_EVENT, recruits, Msg.make("army.personnel.opening_service"))
+	var result := __Roster.mobilize(repo, candidate, _INITIAL_EVENT, recruits, Msg.make("army.personnel.opening_service"))
 	if not result.is_ok():
 		return result
 	for code in plan.appointments:
-		result = Roster.assign_commander(repo, candidate, code, plan.appointments[code], Msg.make("army.personnel.opening_command"))
+		result = __Roster.assign_commander(repo, candidate, code, plan.appointments[code], Msg.make("army.personnel.opening_command"))
 		if not result.is_ok():
 			return result
 	tx.commit([])
 	return Answer.new()
 
-static func integrity_error(repo: DataRepository, state: GameState) -> Variant:
+static func _integrity_error(repo: DataRepository, state: GameState) -> Variant:
 	var pending := RecruitmentSystem.pending_new_units(repo, state)
 	if not pending.is_ok():
 		return pending.error
@@ -124,12 +124,12 @@ static func _plan(repo: DataRepository, state: GameState) -> Plan:
 		for origin in origins.places:
 			weights.append(origin.count)
 			total += origin.count
-		if total != Roster.unit_capacity(repo, unit):
+		if total != __Roster.unit_capacity(repo, unit):
 			return Plan.none(Msg.diag("military_bootstrap.equipment_source_personnel_disagree", {"detail": code}))
-		var composition := Roster.composition(total, int(repo.bal("army_noble_start_permille")), int(repo.bal("army_noble_cap_permille")))
+		var composition := __Roster.composition(total, int(repo.bal("army_noble_start_permille")), int(repo.bal("army_noble_cap_permille")))
 		if not Msg.is_ok(composition.error):
 			return Plan.none(code + ": " + Msg.key_of(composition.error))
-		var person := Commanders.pick(repo, state, unit.kingdom_code, Units.arm_of(repo, unit), assigned)
+		var person := __Commanders.pick(repo, state, unit.kingdom_code, Units.arm_of(repo, unit), assigned)
 		if person.is_empty():
 			return Plan.none(Msg.diag("military_bootstrap.no_eligible_unassigned_commander", {"detail": code}))
 		assigned[person] = true
@@ -169,7 +169,7 @@ static func _origins(repo: DataRepository, state: GameState, unit: Unit) -> Orig
 			var people: Variant = WorldFigures.value_of(repo, state, WorldField.people_path(province, field))
 			if people == null or int(people) < 0:
 				return Origins.unknown(Msg.diag("military_bootstrap.invalid_opening_population"))
-			weights.append(int(people) * roundi(repo.arms[arm].rate_of(field) * RATE_SCALE))
+			weights.append(int(people) * roundi(repo.arms[arm].rate_of(field) * __RATE_SCALE))
 		if int(weights[0]) + int(weights[1]) == 0:
 			return Origins.unknown(Msg.diag("military_bootstrap.no_supported_population_origin", {"detail": arm + " in " + province}))
 		var shares := MilitaryRoster.apportion(weights, count * crew)
@@ -202,7 +202,7 @@ static func check_loaded(repo: DataRepository, state: GameState) -> Answer:
 	return Answer.new() if Msg.is_blank(error) else Answer.refused(error)
 
 static func __ledger_error(repo: DataRepository, state: GameState) -> Variant:
-	var integrity: Variant = integrity_error(repo, state)
+	var integrity: Variant = _integrity_error(repo, state)
 	if not Msg.is_blank(integrity):
 		return integrity
 	if state.force.military_cohorts.is_empty():
@@ -216,7 +216,7 @@ static func __ledger_error(repo: DataRepository, state: GameState) -> Variant:
 				or not cohort.stage in ["active", "assembling"]:
 			return Msg.diag("military_bootstrap.invalid_personnel_identity_origin", {"detail": id})
 		var total := 0
-		for status: String in Roster.PERSONNEL_STATES:
+		for status: String in __Roster.PERSONNEL_STATES:
 			if cohort.count_of(status) < 0:
 				return Msg.diag("military_bootstrap.invalid_personnel_status_count", {"detail": id})
 			total += cohort.count_of(status)
@@ -242,7 +242,7 @@ static func __ledger_error(repo: DataRepository, state: GameState) -> Variant:
 		if commanders.has(person) or cohort == null or cohort.person_id != person \
 				or cohort.unit_code != code or cohort.fit != 1 \
 				or cohort.stage != "active" \
-				or not Msg.is_ok(Commanders.command_error(repo, state, person, unit.kingdom_code)) \
+				or not Msg.is_ok(__Commanders.command_error(repo, state, person, unit.kingdom_code)) \
 				or not Units.arm_of(repo, unit) in repo.commissions[person].arms:
 			return Msg.diag("military_bootstrap.invalid_saved_commander_appointment", {"detail": code})
 		commanders[person] = true

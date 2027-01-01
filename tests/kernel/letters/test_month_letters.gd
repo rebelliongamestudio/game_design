@@ -99,7 +99,7 @@ func test_an_old_letters_order_takes_what_is_owed_that_day() -> void:
 func test_a_house_with_an_empty_purse_offers_nothing_to_press_for() -> void:
 	_withholds(HOUSE)
 	HouseBook.edit_of(s, HOUSE).purse = 0
-	var letter := MonthLetters.dues_withheld(data, s, [HOUSE])
+	var letter := MonthLetters._dues_withheld(data, s, [HOUSE])
 	assert_string_contains(_said(letter, "choice@" + HOUSE), "Its purse is empty")
 	assert_false(MissiveBoard.orders_of(data, s, letter)[0].allowed())
 	_whole(letter)
@@ -109,7 +109,7 @@ func test_a_sum_too_small_to_win_the_house_says_so() -> void:
 	_withholds(HOUSE)
 	HouseBook.edit_of(s, HOUSE).unpaid = 1
 	assert_eq(HouseContract.forgive_worth(data, s, HOUSE), 0)
-	var letter := MonthLetters.dues_withheld(data, s, [HOUSE])
+	var letter := MonthLetters._dues_withheld(data, s, [HOUSE])
 	assert_string_contains(_said(letter, "choice@" + HOUSE), "wins you nothing")
 	_whole(letter)
 
@@ -121,7 +121,7 @@ func test_a_house_with_a_councillor_can_be_heard_first_and_one_not_of_the_family
 		if HouseVoices.house_voice(data, s, family) in s.people.council.values():
 			seated = family
 	assert_ne(seated, "")
-	var letter := MonthLetters.dues_withheld(data, s, [seated, "Harrow"])
+	var letter := MonthLetters._dues_withheld(data, s, [seated, "Harrow"])
 	assert_string_contains(_said(letter, "talk@" + seated), "sits at your council")
 	assert_false(_said(letter, "withheld@Harrow").contains("It is the house"))
 	_whole(letter)
@@ -130,7 +130,7 @@ func test_a_house_with_a_councillor_can_be_heard_first_and_one_not_of_the_family
 func test_dues_kept_for_a_faction_say_so() -> void:
 	_withholds(HOUSE)
 	HouseContract.log_line(data, s, HOUSE, HouseBook.DUES, 7, Msg.make("house.reason.withheld_for_party", {"gold": 7}))
-	var letter := MonthLetters.dues_withheld(data, s, [HOUSE])
+	var letter := MonthLetters._dues_withheld(data, s, [HOUSE])
 	assert_string_contains(_said(letter, "withheld@" + HOUSE), "with the lords who stand against the crown")
 	_whole(letter)
 
@@ -138,8 +138,8 @@ func test_dues_kept_for_a_faction_say_so() -> void:
 ## The words of KIN are for the king's own family in the roles, and all of them have some.
 func test_every_house_of_the_kings_family_has_its_words() -> void:
 	for role in data.roles:
-		if role.category == MonthLetters.KINSFOLK:
-			assert_true(MonthLetters.KIN.has(role.id), role.id)
+		if role.category == MonthLetters._KINSFOLK:
+			assert_true(MonthLetters._KIN.has(role.id), role.id)
 
 
 # --- the Steward's report
@@ -187,7 +187,7 @@ func test_every_concern_of_the_stewards_has_its_sentence() -> void:
 		if row.seat == "steward" and not row.told in told:
 			told.append(row.told)
 	told.sort()
-	var worded: Array = MonthLetters.STEWARD_MATTERS.keys()
+	var worded: Array = MonthLetters._STEWARD_MATTERS.keys()
 	worded.sort()
 	assert_eq(worded, told)
 	for matter: String in told:
@@ -205,7 +205,7 @@ func test_the_filed_report_names_the_councils_own_matters() -> void:
 	s.realm.treasury = 10.0
 	var report := engine.advance(s)
 	var letter: Missive = s.post.missives.filter(func(m: Missive) -> bool: return m.kind == "monthly")[0]
-	var his := report.concerns.filter(func(c: Concern) -> bool: return MonthLetters.STEWARD_MATTERS.has(c.told))
+	var his := report.concerns.filter(func(c: Concern) -> bool: return MonthLetters._STEWARD_MATTERS.has(c.told))
 	assert_gt(his.size(), 0)
 	assert_eq(_keys(letter).filter(func(k: String) -> bool: return k.begins_with("needs_")).size(), his.size())
 	assert_null(letter.fact("well"))

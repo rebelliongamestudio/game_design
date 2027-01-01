@@ -13,7 +13,7 @@ func test_a_month_brings_as_many_events_with_any_cell() -> void:
 	data.happenings = data.happenings.duplicate()
 	var plain := SuiteData.repo()   # as the game has it: a campaign is built once for it, not for every cell
 	var came: Dictionary[String, int] = {}
-	for when: String in HappeningRule.EVERY:
+	for when: String in HappeningRule._EVERY:
 		var rule := HappeningRule.new()
 		rule.happening = "chance_event"
 		rule.when = when
@@ -24,4 +24,4 @@ func test_a_month_brings_as_many_events_with_any_cell() -> void:
 				came[when] += month.at_the_turn + month.on_the_days
 	for when: String in came:
 		gut.p("%s: %.3f a month" % [when, came[when] / float(REIGNS * PoolMonths.MONTHS)])
-		assert_almost_eq(float(came[when]), float(came[HappeningRule.MONTH_END]), 0.3 * came[HappeningRule.MONTH_END], when)
+		assert_almost_eq(float(came[when]), float(came[HappeningRule._MONTH_END]), 0.3 * came[HappeningRule._MONTH_END], when)

@@ -89,9 +89,9 @@ func _ln() -> SupplyLine:
 
 ## The news bar's lines of a day whose supply is `events`.
 func __news(events: Array) -> Array:
-	OutsideListener.of_the_day(s)   # what waited before
+	OutsideListener._of_the_day(s)   # what waited before
 	MarshalNews.tell(repo, s, events)
-	return DayNews.lines(repo, s, DayEvents.of(s.absolute_day(), OutsideListener.of_the_day(s)))
+	return DayNews.lines(repo, s, DayEvents.of(s.absolute_day(), OutsideListener._of_the_day(s)))
 
 
 func test_a_town_ahead_breaks_the_line_once_and_it_delivers_nothing() -> void:
@@ -128,7 +128,7 @@ func test_it_flows_again_past_the_hysteresis_with_one_event() -> void:
 	assert_gt(int(_ln().m_drawn), 0, "the wagons roll again")
 	assert_eq(TownStores.stock_of(s, town).crown, 100000 - int(_ln().m_drawn))
 	assert_eq(_of(SupplyLines.day_step(repo, s, s.post.couriers), "front_cleared").size(), 0, "said once")
-	assert_eq(LettersListener.of_the_day(s).of_regiments.filter(func(e: RegimentNews) -> bool: return e.regiment == code).map(
+	assert_eq(LettersListener._of_the_day(s).of_regiments.filter(func(e: RegimentNews) -> bool: return e.regiment == code).map(
 		func(e: RegimentNews) -> String: return e.kind), ["front", "front_cleared"], "and the Marshal writes of both")
 
 
@@ -250,7 +250,7 @@ func test_the_cards_the_slip_and_the_news_say_it_plainly() -> void:
 	assert_eq(String(slip.back()["kind"]), "line")
 	var said := "The supply line of %s from %s is broken: the town now lies on the frontier side of the column — choose a supply town behind it" % [reg, label]
 	assert_eq(Array(Words.each(NameAnswers.of(repo, s), __news(ev))), [said])
-	var letter := MissiveWriter.supply_dispatch(repo, s, _of(ev, "front"))
+	var letter := MissiveWriter._supply_dispatch(repo, s, _of(ev, "front"))
 	assert_eq(Words.text(NameAnswers.of(repo, s), letter.facts[0].label), "Line broken")
 	assert_eq(Words.text(NameAnswers.of(repo, s), letter.facts[0].told()), said + ".")
 	_place(3.5)

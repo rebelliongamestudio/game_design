@@ -77,7 +77,7 @@ func test_leave_court_vacates_the_seat_and_the_chamber() -> void:
 
 ## A person is taught a fact at a credibility, and never loses a surer hold on it.
 func test_learn_teaches_a_fact() -> void:
-	assert_false(KnowledgeBase.knows(s, "you", "fact_raider_muster"))
+	assert_false(KnowledgeBase._knows(s, "you", "fact_raider_muster"))
 	var res := EventEffects.apply("learn:you:fact_raider_muster:60", s, data)
 	assert_eq(StateRecord.save_list(res), [{"kind": "learn", "character_id": "you", "about": "fact_raider_muster"}])
 	assert_eq(KnowledgeBase.credibility_of(s, "you", "fact_raider_muster"), 60.0)
@@ -85,7 +85,7 @@ func test_learn_teaches_a_fact() -> void:
 	EventEffects.apply("learn:you:fact_raider_muster:60", s, data)
 	assert_eq(KnowledgeBase.credibility_of(s, "you", "fact_raider_muster"), 90.0)
 	EventEffects.apply("learn:steward:fact_raider_muster:50", s, data)
-	assert_true(KnowledgeBase.knows(s, "char_steward", "fact_raider_muster"), "a seat stands for who holds it")
+	assert_true(KnowledgeBase._knows(s, "char_steward", "fact_raider_muster"), "a seat stands for who holds it")
 	assert_eq(SaveLoad.state_hash(SuiteData.reloaded(s)), SaveLoad.state_hash(s))
 
 func test_clear_flag_ends_a_standing_fact() -> void:

@@ -75,7 +75,7 @@ func test_nobody_knows_of_a_host_that_nobody_saw() -> void:
 
 func test_a_host_in_sight_shows_its_road_from_the_camp_and_it_is_told_once() -> void:
 	__watch()
-	assert_eq(__news(Play.hosts_tell(s, EnemyFood.note_day.bind(repo, s))), [EnemyFood.FOUND])
+	assert_eq(__news(Play.hosts_tell(s, EnemyFood.note_day.bind(repo, s))), [EnemyFood._FOUND])
 	assert_eq(__news(Play.hosts_tell(s, EnemyFood.note_day.bind(repo, s))), [])
 	var road := EnemyFood.roads(repo, s)[0]
 	assert_eq([road.host, road.age, road.cut_by], [main, 0, ""])
@@ -110,10 +110,10 @@ func test_what_nobody_saw_changes_no_word() -> void:
 	EnemyFood.note_day(repo, s)
 	s.force.host_to_write(main).go_hungry("none")
 	s.enemy.mind_to_write(main)._count_empty(true)
-	assert_eq(EnemyFood.news_of(s, main).word, EnemyFood.AMPLE)
+	assert_eq(EnemyFood.news_of(s, main).word, EnemyFood._AMPLE)
 	assert_eq(__news(Play.hosts_tell(s, EnemyFood.note_day.bind(repo, s))), [EnemyFood.STARVING])
 	s.force.host_to_write(main).go_hungry("forage")
-	assert_eq(__news(Play.hosts_tell(s, EnemyFood.note_day.bind(repo, s))), [EnemyFood.TIGHT])
+	assert_eq(__news(Play.hosts_tell(s, EnemyFood.note_day.bind(repo, s))), [EnemyFood._TIGHT])
 
 
 func test_our_regiment_on_the_road_cuts_it_in_two_and_the_letter_says_which() -> void:
@@ -126,7 +126,7 @@ func test_our_regiment_on_the_road_cuts_it_in_two_and_the_letter_says_which() ->
 	var road := EnemyFood.roads(repo, s)[0]
 	assert_eq([road.cut_by, road.open.size(), road.beyond.size()], [ours, 1, 1])
 	assert_true(road.open[0][-1].is_equal_approx(road.beyond[0][0]), "the two parts meet at the cut")
-	var letter := MissiveWriter.host_news(repo, s, events)
+	var letter := MissiveWriter._host_news(repo, s, events)
 	assert_eq(letter.facts.size(), 1)
 	assert_string_contains(JSON.stringify(letter.facts[0].to_dict()), "host_food_road_cut")
 	Play.place(repo, s, ours, Play.town_m(repo, TownStores.depot(repo, s)), ArmySystem.ORDER_STANDBY)
@@ -141,11 +141,11 @@ func test_no_letter_says_of_a_road_what_the_map_does_not_show() -> void:
 	var event: HostNews.Food = HostNews.of(HostNews.FOOD, main, s.absolute_day())
 	event.news = EnemyFood.CUT
 	event.by = ours
-	assert_null(MissiveWriter.host_news(repo, s, [event]), "the road it knows of is open")
+	assert_null(MissiveWriter._host_news(repo, s, [event]), "the road it knows of is open")
 	__cut_the_road()
-	assert_not_null(MissiveWriter.host_news(repo, s, [event]))
+	assert_not_null(MissiveWriter._host_news(repo, s, [event]))
 	event.news = EnemyFood.OPEN
-	assert_null(MissiveWriter.host_news(repo, s, [event]), "and now it is cut")
+	assert_null(MissiveWriter._host_news(repo, s, [event]), "and now it is cut")
 
 
 func test_a_host_on_its_way_home_or_beaten_to_the_last_man_opens_no_road() -> void:
@@ -171,11 +171,11 @@ func test_a_spy_who_finds_a_host_is_news_for_the_days_letter() -> void:
 	__stand_at(EnemyHost.home_m(repo, s, main))
 	var at := s.force.foes[HostRoad.lead_of(repo, s, main)].at()
 	var told := Play.hosts_tell(s, func() -> void: SpySystem.observe(repo, s, Courier.new(0, CourierKind.SPY, "", at)))
-	assert_eq(__news(told), [EnemyFood.FOUND])
+	assert_eq(__news(told), [EnemyFood._FOUND])
 
 
 func test_a_cut_road_of_a_host_the_crown_has_no_word_of_makes_no_letter() -> void:
-	assert_null(MissiveWriter.host_news(repo, s, HostNews.of_rows([{"type": HostNews.FOOD, "host": main, "day": s.absolute_day(), "news": EnemyFood.CUT, "by": ours}])))
+	assert_null(MissiveWriter._host_news(repo, s, HostNews.of_rows([{"type": HostNews.FOOD, "host": main, "day": s.absolute_day(), "news": EnemyFood.CUT, "by": ours}])))
 
 
 func test_a_host_known_to_starve_is_told_to_go_home_for_hunger() -> void:
@@ -184,9 +184,9 @@ func test_a_host_known_to_starve_is_told_to_go_home_for_hunger() -> void:
 	s.enemy.mind_to_write(main)._count_empty(true)
 	EnemyFood.note_day(repo, s)
 	var left := HostNews.of_rows([{"type": "host_mode", "host": main, "mode": EnemyHost.MODE_RETREAT, "why": EnemyAi.STARVED, "day": s.absolute_day()}])
-	assert_string_contains(JSON.stringify(MissiveWriter.host_news(repo, s, left).facts[0].to_dict()), "host_news_starved")
+	assert_string_contains(JSON.stringify(MissiveWriter._host_news(repo, s, left).facts[0].to_dict()), "host_news_starved")
 	s.sight.enemy_food_news.clear()
-	assert_string_contains(JSON.stringify(MissiveWriter.host_news(repo, s, left).facts[0].to_dict()), "host_news_retreat")
+	assert_string_contains(JSON.stringify(MissiveWriter._host_news(repo, s, left).facts[0].to_dict()), "host_news_retreat")
 
 
 func test_the_card_of_a_host_says_what_is_known_of_its_food() -> void:
@@ -216,7 +216,7 @@ func test_only_a_spy_at_the_camp_counts_the_depot() -> void:
 	EnemyFood.note_day(repo, s)
 	assert_eq(EnemyFood.camp_card(repo, s, main).fact("camp_days").text, Intel._unclear())
 	var letter := SpySystem._report(repo, s, EnemyFood.camp_px(repo, s, main), 900, 0)
-	var count := letter.fact("%s@%s" % [EnemyFood.DAYS_FACT, main]) as Missive.Span
+	var count := letter.fact("%s@%s" % [EnemyFood._DAYS_FACT, main]) as Missive.Span
 	assert_not_null(count)
 	assert_between(HostDepots.days_left(repo, s, main), count.lo, count.hi)
 	MissiveLog.add(repo, s, letter)
@@ -225,7 +225,7 @@ func test_only_a_spy_at_the_camp_counts_the_depot() -> void:
 	s.force.host_to_write(main).put_depot(0)
 	assert_eq(EnemyFood.camp_card(repo, s, main).fact("camp_days").text, told, "the card says what was told, not what is")
 	assert_null(SpySystem._report(repo, s, MapCoords.metres_to_pack(repo, Play.town_m(repo, TownStores.depot(repo, s))), 900, 0).fact(
-		"%s@%s" % [EnemyFood.DAYS_FACT, main]), "from afar he counts nothing")
+		"%s@%s" % [EnemyFood._DAYS_FACT, main]), "from afar he counts nothing")
 
 
 func test_the_save_keeps_the_news() -> void:

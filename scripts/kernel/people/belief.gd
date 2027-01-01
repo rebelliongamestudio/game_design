@@ -9,7 +9,7 @@ extends RefCounted
 ## Pure and deterministic: no RNG, no Nodes, no state mutation.
 
 ## How far a listener believes what they were told.
-class Score:
+class __Score:
 	extends RefCounted
 
 	var belief := 0.0  ## 0..100
@@ -19,9 +19,9 @@ class Score:
 
 
 ## `plausibility`: 0..100 from the judge (or a test).
-static func score(data: DataRepository, state: GameState, listener: String,
-		speaker: String, said: Statement, plausibility: float) -> Score:
-	var out := Score.new()
+static func _score(data: DataRepository, state: GameState, listener: String,
+		speaker: String, said: Statement, plausibility: float) -> __Score:
+	var out := __Score.new()
 	out.rule_code = WorldRules.broken_by(data, said)
 	if out.rule_code != "":
 		out.reason = "impossible on its face: " + data.world_rules[out.rule_code].notes
@@ -40,7 +40,7 @@ static func score(data: DataRepository, state: GameState, listener: String,
 ## source, or a speaker could corroborate himself by repetition.
 static func _corroboration(state: GameState, listener: String, speaker: String, said: Statement) -> int:
 	var net := 0
-	for fact: KnownFact in KnowledgeBase.facts_about(state, listener, said).values():
+	for fact: KnownFact in KnowledgeBase._facts_about(state, listener, said).values():
 		if fact.source != speaker:
 			net += 1 if fact.said.truth == said.truth else -1
 	return net

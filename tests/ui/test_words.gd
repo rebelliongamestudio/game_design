@@ -576,13 +576,13 @@ func test_every_code_word_is_in_the_table() -> void:
 	for kind: String in repo.task_kinds:
 		for narrowed in repo.task_kinds[kind].law_limits:
 			want.append("order.limit." + narrowed.limit)
-	for word: String in [EnemyFood.AMPLE, EnemyFood.TIGHT, EnemyFood.STARVING]:
+	for word: String in [EnemyFood._AMPLE, EnemyFood._TIGHT, EnemyFood.STARVING]:
 		want.append_array(["card.foe_food." + word, "card.foe_food.judge_%s_open" % word, "card.foe_food.judge_%s_cut" % word])
 	for source: String in [Sighting.SEEN, Sighting.SPY, Sighting.RUMOUR]:
 		want.append("card.foe_food.told_" + source)
-	for news: String in [EnemyFood.AMPLE, EnemyFood.TIGHT, EnemyFood.STARVING, EnemyFood.FOUND, EnemyFood.CUT, EnemyFood.OPEN]:
+	for news: String in [EnemyFood._AMPLE, EnemyFood._TIGHT, EnemyFood.STARVING, EnemyFood._FOUND, EnemyFood.CUT, EnemyFood.OPEN]:
 		want.append("letter.battle.host_food_" + news)
-		if news != EnemyFood.FOUND:   # the rebels have no camp a road could be found from
+		if news != EnemyFood._FOUND:   # the rebels have no camp a road could be found from
 			want.append("letter.battle.host_food_%s_rebels" % news)
 	for row: AuthoredTie in repo.relationships:
 		want.append("opinion.tie.type." + row.rel_type)
@@ -705,13 +705,13 @@ func test_a_province_and_a_realm_are_titled_in_the_players_language() -> void:
 	assert_eq(Words.text(NameAnswers.of_the_tables(repo), Msg.make("card.army.regiment_of", {"kingdom": rebels})).contains("叛军"), true)
 
 
-## Every diplomatic stance the data uses has its words (Intel.STANCE_WORDS):
+## Every diplomatic stance the data uses has its words (Intel._STANCE_WORDS):
 ## a stance code is logic's, its word the screen's.
 func test_every_stance_code_has_its_word() -> void:
 	var table := _table()
 	var missing: Array = []
 	for code: String in repo.pack_stances.values():
-		if not Intel.STANCE_WORDS.has(code) or not table.has(String(Intel.STANCE_WORDS[code])):
+		if not Intel._STANCE_WORDS.has(code) or not table.has(String(Intel._STANCE_WORDS[code])):
 			missing.append(code)
 	assert_eq(missing, [], "stances with no words")
 

@@ -210,7 +210,7 @@ func test_pace_follows_truce_days() -> void:
 	assert_eq(n, promised, "one figure before and after the order")
 	var engine := TickEngine.new(repo)
 	for day in n:
-		engine.advance_day(s)
+		engine._advance_day(s)
 		if day < n - 1:
 			assert_false(code in engine.outside.arrivals, "on the road at the end of day %d" % (day + 1))
 	assert_true(code in engine.outside.arrivals, "it arrives as day %d ends" % n)
@@ -505,5 +505,5 @@ func test_a_day_reconciles_the_laws() -> void:
 	var held := s.land.provinces_of(realm)
 	var p := String(held[held.size() - 1])
 	MapOwnership.set_owner(repo, s, p, _another_kingdom(), "test: lost")
-	TickEngine.new(repo).advance_day(s)
+	TickEngine.new(repo)._advance_day(s)
 	assert_false(s.country.law_in_force.has(LawsHeld.PROVINCE_PREFIX + p), "the day's end forgot it")

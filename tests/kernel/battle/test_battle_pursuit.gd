@@ -155,7 +155,7 @@ func test_the_letter_tells_no_victory_of_a_field_left_before_the_first_round() -
 		var end := BattleNews._of_row({"kind": "end", "battle_id": f.battle.id, "why": "emptied", "winner": "def" if side == "att" else "att",
 			"att": f.att if side == "def" else [], "def": f.def if side == "att" else [], "rounds": 0, "town": "",
 			"place_x_m": f.battle.at().x, "place_y_m": f.battle.at().y, "left": [{"code": f[side][0], "side": side, "why": "retreat"}]})
-		var told := MissiveWriter.battle_report(f.repo, f.state, [end]).facts.map(func(fact: Missive.Fact) -> String: return Msg.key_of(fact.told()))
+		var told := MissiveWriter._battle_report(f.repo, f.state, [end]).facts.map(func(fact: Missive.Fact) -> String: return Msg.key_of(fact.told()))
 		assert_has(told, "letter.battle.battle_end_unfought_ours" if side == "att" else "letter.battle.battle_end_unfought")
 
 
@@ -163,7 +163,7 @@ func test_the_letter_names_the_loss() -> void:
 	var f := _field(["infantry"], ["infantry"])
 	_leave(f)
 	var blow := _day(f)
-	var letter := MissiveWriter.battle_report(f.repo, f.state, [blow])
+	var letter := MissiveWriter._battle_report(f.repo, f.state, [blow])
 	assert_true(letter.facts.any(func(fact: Missive.Fact) -> bool:
 		return Msg.key_of(fact.told()) == "letter.battle.battle_pursuit_ours" and int(fact.told()["params"]["dead"]) == 90))
-	assert_false(BattleLetters.tells(blow), "it waits for the battle's next letter")
+	assert_false(BattleLetters._tells(blow), "it waits for the battle's next letter")
