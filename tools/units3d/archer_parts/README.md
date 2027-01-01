@@ -67,7 +67,20 @@ Then the `.import` files (MARCH, GARRISON, STANDBY, ATTACK, SPRINT loop; the sha
 
 `pivot_native.gd … archers`, `pivot_mapping.py --arm archers` (`ARMS`: on a 420-phase scan of this MARCH, the thighs most nearly parallel at 400/420, right sole planted, are both the entry/exit and the held frame, and the held feet stand where that frame's soles do (`PLACE_NATIVE`); left foot shape from its flattest planted sole, 160/420. A pivot's step lifts in proportion to the turn but travels whatever the turn, so a mid-stride entry (359/420) slid the right sole 197 mm at a 1 µ° turn and feet held under the hips 118 mm; bounds 23325 / 1944 µm at k 25.7242), `pivot_solve.gd`, `audit` (skin introduced 0, penetration 12 µm, hover 7.7 mm (the left foot up at the entry), slide and seam 1 µm), `pivot.bake`,
 `plan` (`archers_pivot_plan.json`), `fixture` (`tests/fixtures/archers_pivot_mapping.json`). Provider `Map3DFootPivot`, policy row
-`data/army/unit_locomotion.csv`. A re-export writes the bare thirteen-clip GLB again: re-run all of it.
+`data/army/unit_locomotion.csv`. A re-export writes the bare thirteen-clip GLB again: re-run all of it, and the collar's rings last.
+
+## The rings of the mail collar
+
+On the atlas the collar is 130 texels wide, too few for a ring, so its rings are not in the atlas: the scene's material lays
+the foot soldiers' tile on it (`../infantry_arp/mail_maps.py`), at the militiaman's size and on his steel, for he is the same
+man in the same collar. `rings.py` runs last on the installed files, with the militia's work files
+(`../militia_cloth/README.md`; `M` is its work folder, `A` is `assets/3D/units`):
+
+    python3 tools/units3d/archer_parts/rings.py M/kettle/fit.npz M/hood.npz A/mail_soldier A/archers
+
+It gives the collar its map in metres as the second UV map (118 corners more, on that map's cuts), paints it plain in the
+three atlases and writes `archers_mail_mask.png`; triangles, skeleton and clips stay, which it checks. It stops on a file
+that has its rings already. The mask of the realm's colour has no texel of the collar.
 
 ## Known
 

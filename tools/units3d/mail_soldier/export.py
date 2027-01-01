@@ -56,6 +56,13 @@ def write(g, attributes, triangles, images, path):
     j = json.loads(json.dumps(g.j))
     new = {}                                                    # buffer view -> its new bytes
     prim = j["meshes"][0]["primitives"][0]
+    for name in attributes.keys() - prim["attributes"].keys():   # a second map the file did not have
+        assert name == "TEXCOORD_1"
+        like = dict(j["accessors"][prim["attributes"]["TEXCOORD_0"]])
+        view = {k: v for k, v in j["bufferViews"][like["bufferView"]].items() if k not in ("byteOffset", "byteLength")}
+        j["bufferViews"].append(view | {"byteOffset": 0, "byteLength": 0})
+        j["accessors"].append(like | {"bufferView": len(j["bufferViews"]) - 1})
+        prim["attributes"][name] = len(j["accessors"]) - 1
     for name, x in [*attributes.items(), ("indices", triangles)]:
         a = j["accessors"][prim["indices"] if name == "indices" else prim["attributes"][name]]
         a["count"] = len(x)
