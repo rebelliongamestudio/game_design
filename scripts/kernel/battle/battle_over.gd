@@ -3,7 +3,7 @@ extends News
 ## A battle has ended, whatever ended it: a rout, a retreat, an agreement, the fall of the town it was fought for.
 ## Every battle ends in BattleSystem.close, which posts this. The battle's own book has the same end.
 
-@export_group(UNLESS_AT_REST)
+@export_group(_UNLESS_AT_REST)
 var end: BattleNews.Over = null
 
 

@@ -206,7 +206,7 @@ func test_every_mirrored_data_cell_is_a_line_of_the_table() -> void:
 	var offences: Array = []
 	var keys := {}
 	for m in repo.mirrored_tables:
-		var rows: Array = m.rows_in(LookTables.all() if m.of_the_screens() else repo)
+		var rows: Array = m._rows_in(LookTables.all() if m.of_the_screens() else repo)
 		assert_false(rows.is_empty(), "%s has rows" % m.table)
 		for row: WordedRow in rows:
 			var as_written: Dictionary = {}

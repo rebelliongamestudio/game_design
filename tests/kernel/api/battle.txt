@@ -1112,7 +1112,6 @@ UnitTask (StateRecord)
 	const SUPERSEDED := "superseded"
 	const INVALID := "invalid"
 	class Request
-		const NUMBERS: Array[String] = ["battle_id", "max_route_m"]
 		var id := ""
 		var unit := ""
 		var battle_id := -1

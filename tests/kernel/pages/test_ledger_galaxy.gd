@@ -108,7 +108,7 @@ func test_an_annexed_manor_folds_into_its_new_province() -> void:
 	var cell := -1
 	var to := ""
 	for c: int in data.manors.keys():
-		var t := ManorPrice.annex_target(data, s, c)
+		var t := ManorPrice._annex_target(data, s, c)
 		if t != "" and s.land.province_of(c) != t:
 			cell = c
 			to = t

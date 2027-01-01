@@ -130,7 +130,7 @@ class OfManor extends OfLand:
 		return null
 
 	func stat(p_code: String) -> Stat:
-		return FactCard.stat_of(stats, p_code)
+		return FactCard.__stat_of(stats, p_code)
 
 
 ## A manor's slot with a building in it.
@@ -152,7 +152,7 @@ class Army extends FactCard:
 	var group: Group = null   ## the army it marches with, null for none
 
 	func stat(p_code: String) -> Stat:
-		return FactCard.stat_of(stats, p_code)
+		return FactCard.__stat_of(stats, p_code)
 
 
 ## A courier's card.
@@ -161,7 +161,7 @@ class Rider extends FactCard:
 	var foul_weather := false     ## which painting he has (CardArt)
 
 
-static func stat_of(stats: Array[Stat], p_code: String) -> Stat:
+static func __stat_of(stats: Array[Stat], p_code: String) -> Stat:
 	for s in stats:
 		if s.code == p_code:
 			return s

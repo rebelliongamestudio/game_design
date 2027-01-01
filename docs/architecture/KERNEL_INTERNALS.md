@@ -132,7 +132,7 @@ from the tables, filled on first use (§4.1). Tests skip it when they hash or co
 ## 3. The state: `GameState`
 
 One object; its fields, with what each holds, are at the top of `game_state.gd`. A new reign
-comes from `CampaignFactory.new_campaign(repo, seed)`, a save from `GameState.from_dict`.
+comes from `CampaignFactory.new_campaign(repo, seed)`, a save from `GameState._from_dict`.
 
 ### 3.1 Overlay
 
@@ -143,7 +143,7 @@ The state holds only what differs from the map pack, plus a log for each kind of
 
 `to_dict()` is the save (invariant 7): one JSON file, every table in the order its
 keys were added, floats as `"f"` + 16 hex digits, whole numbers as `"i5"`. A text that would be read back as one of
-these has `=` before it (`SavedValues.WORDS_MARK`), so the words a player types are safe in any field that is encoded.
+these has `=` before it (`SavedValues.__WORDS_MARK`), so the words a player types are safe in any field that is encoded.
 
 **A save is read only by the version that wrote it.** `SaveLoad.load_game` refuses one of any other `SAVE_VERSION`
 (`game_state.gd`); of an older one the title says that it is too old. Whoever changes what a save holds (a field more, fewer,
@@ -153,7 +153,7 @@ that this version itself leaves out while it is empty keeps its default in `from
 `MilitaryBootstrap.check_loaded` refuses a save whose army does not hold together. What only the data tables can fill, `load_campaign` adds
 once the state has loaded: each system's `ensure(data, state)` seeds what the save lacks
 (a new row of `data/intel/facts.csv`: `KnowledgeBase.ensure`) and leaves what it holds.
-`PrisonerSystem.close_dead` closes the batch of a captive who died and is still held.
+`PrisonerSystem._close_dead` closes the batch of a captive who died and is still held.
 
 In memory the structure is free, as long as `to_dict` / `from_dict` round-trip
 bit-exact. Some tables are typed (section 4); the rest are dictionaries and arrays.
@@ -162,7 +162,7 @@ bit-exact. Some tables are typed (section 4); the rest are dictionaries and arra
 
 `GameState.copy()` duplicates every container of plain data, clones every `Character`, every
 `Faction` and `rng`, and gives the copy its own tables of the same records
-(`GameState.RECORDS`). A record two states hold is never written again: whoever writes takes
+(`GameState._RECORDS`). A record two states hold is never written again: whoever writes takes
 a clone (`StateRecord`, section 4). Unsaved caches start empty, the `StateCache` included.
 
 ### 3.4 What a subject keeps
@@ -178,7 +178,7 @@ itself, and what follows is not for them.
   the save its fields stay keys of the file's top level; `GameState.to_dict` keeps their places.
 - **A field has one of four shapes**: a value (a number, a text, a flag); a list or a table typed to hold values; a list or a table typed to
   hold records; one record. Any other, such as a list inside a table, could hide a record that two states then
-  write, and is an error when the class is first used. It becomes a record, or stands under `SAVED_BY_HAND`
+  write, and is an error when the class is first used. It becomes a record, or stands under `_SAVED_BY_HAND`
   (section 4), where the class saves, reads, copies and fingerprints it, around `super`.
 - **Only its own methods write its fields. Who reads them goes by the layer** (§1): the data of the ground everybody; a
   peer's its own subject alone, and the others ask its public functions, which may hand out a record to be read. The
@@ -249,7 +249,7 @@ variable called `words`, `params` or `request`, or in a function whose name ends
 number only falls.
 
 What the state keeps of one thing (a person, a regiment, a battle, a siege) is a record: an
-object of a class that extends `StateRecord`. `GameState.RECORDS` names every field that holds
+object of a class that extends `StateRecord`. `GameState._RECORDS` names every field that holds
 some.
 
 A class writes each field once. Every `var` is saved, copied and fingerprinted, in the order the
@@ -261,11 +261,11 @@ under a heading, which holds to the next one:
 class_name Siege extends StateRecord
 var town := ""
 var days := 0
-@export_group(UNLESS_AT_REST)   # saved only when not at the value an untouched record has, or held (`_hold`)
+@export_group(_UNLESS_AT_REST)   # saved only when not at the value an untouched record has, or held (`_hold`)
 var breach := 0
 ```
 
-`FLAT_PARTS` and `SAVED_BY_HAND` are the other two. A misspelled heading does not compile, and a
+`_FLAT_PARTS` and `_SAVED_BY_HAND` are the other two. A misspelled heading does not compile, and a
 field that no save would carry is an error when the class is first used (`misnamed()`). So is a
 private `__` variable, which would be saved like any other: a cache goes into `state.cache`. Sixteen
 classes name their fields in lists instead (`_always`, `_sometimes`): the kinds of `Effect`, `Change`
@@ -285,22 +285,22 @@ into the state:
    A dictionary is for what code everywhere looks up by its id: people, regiments, foes, factions,
    sieges, manors, and receipts asked for by nothing else.
    The field in `GameState` is typed (`Dictionary[String, Siege]`, `Array[Battle]`, or one
-   record) and named in `GameState.RECORDS`. That makes `copy`, `fingerprints` and `StateTx`
+   record) and named in `GameState._RECORDS`. That makes `copy`, `fingerprints` and `StateTx`
    handle it. `GameState.to_dict` writes it with `StateRecord.save_table` / `save_list`
    (inside `encode_values` where the table was encoded before), `from_dict` reads it with
    `load_table` / `load_list` into the empty typed container; a field that is one record
    uses its own `to_dict` and `read`.
-3. A field may be assigned by whoever took the record with `edit` (or the class's `edit_of`,
+3. A field may be assigned by whoever took the record with `_edit` (or the class's `edit_of`,
    which touches it), and by nobody else; a method of the record's own that writes calls
-   `touch()` first. The caller takes the record with `StateRecord.edit(table, key)` (`edit_in(list, record)` or `edit_at(list, i)` for a list, `to_write()` for
-   a field that is one record), which its subject wraps once with its type (`ForceData.roster_to_write`), or its class (`Regiment.edit_of`). It clones a shared record the first
+   `touch()` first. A subject takes its record with `SubjectData._edit(table, key)` (`_edit_at(list, i)` or `_edit_where` for a list, `_to_edit` for
+   a field that is one record) and hands it out once, with its type (`ForceData.roster_to_write`); its class may too (`Regiment.edit_of`). It clones a shared record the first
    time, puts the clone in the table and hands out that one afterwards. A variable read
    before the edit still holds the old record.
 4. A field may hold a record, a typed array or a typed dictionary of records (a part). It is
    saved and cloned with its owner, and written by the owner's methods, after the owner's
    `touch()`. A part that is null at rest needs `_new_part`.
    A *flat part* is a part whose keys lie in its owner's row instead of under a key of its
-   own, for a group of fields the save keeps flat (under `FLAT_PARTS`; the part's own fields are
+   own, for a group of fields the save keeps flat (under `_FLAT_PARTS`; the part's own fields are
    its row keys). The class makes it with the record (Regiment's
    groups), or leaves it null until the row holds any of its keys. A key claimed twice, by the owner and a flat part or by two flat
    parts, is an error when the class's plan is made (`clashes()`; `test_state_record.gd`
@@ -571,7 +571,7 @@ A new order is written so: every order that is carried out has its class (`test_
   manor (invariant 11); personnel are whole people. `SavedValues.whole()` normalises
   loaded numbers.
 - **No outside input.** No wall-clock, no frame time, no camera, no `day_progress`.
-- **The check.** `SaveLoad.state_hash(state)`: two runs from the same save and inputs
+- **The check.** `SaveLoad._state_hash(state)`: two runs from the same save and inputs
   must hash the same. `tests/kernel/test_determinism.gd` and `tests/simulation/` run it
   (the opt-in simulation category). The hash sorts every table's keys, so it does not see a
   lost order; `tools/random_reign.gd` does. It plays reigns by random orders, saves them on

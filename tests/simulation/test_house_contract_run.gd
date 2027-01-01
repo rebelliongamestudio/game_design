@@ -85,7 +85,7 @@ func test_thirty_six_months_of_a_king_who_does_nothing() -> void:
 		if again.state.day == 1:
 			_leave_unheard(again)
 	assert_eq(again.state.tick, s.tick)
-	assert_eq(SaveLoad.state_hash(again.state), SaveLoad.state_hash(s), "the save plays on as the run it was taken from")
+	assert_eq(SaveLoad._state_hash(again.state), SaveLoad._state_hash(s), "the save plays on as the run it was taken from")
 
 
 ## After every day: no loan, and no plot before the first host has crossed.

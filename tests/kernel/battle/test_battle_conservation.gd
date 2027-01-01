@@ -137,7 +137,7 @@ func test_the_wounded_of_a_battle_are_its_own() -> void:
 	assert_true(MilitaryRoster.transfer_units(f.repo, f.state, "round", [MenMove.OfUnit.new(f.code, "fit", "wounded", 20),
 		MenMove.OfUnit.new(f.code, "fit", "dead", 5)], "This battle").is_ok())
 	assert_eq(told.call(), [600, 20, 5, 0])
-	BattleReport.recovered(f.state, ArmySystem.recover_month(f.repo, f.state, Battle.striking(f.state)))
+	BattleReport.recovered(f.state, ArmySystem._recover_month(f.repo, f.state, Battle.striking(f.state)))
 	assert_eq(ArmySystem.wounded_count(f.repo, f.state, f.code), 56, "a fifth are back in the ranks")
 	assert_eq(told.call(), [600, 20, 5, 0], "and they are of those who came wounded")
 	f.state = SuiteData.reloaded(f.state)

@@ -7,7 +7,7 @@ var metric := ""  ## what it is about: a figure of the realm's, or what else Con
 var value := 0.0  ## how the metric stands
 var told := ""  ## its line in templates.csv, without `concern_`
 var severity := 0.0  ## 0.05 to 1: the gravest is spoken of first
-@export_group(UNLESS_AT_REST)
+@export_group(_UNLESS_AT_REST)
 var line := 0.0  ## what the metric is held against
 var day: Variant = ""  ## the day it falls due, a message
 var faction := ""  ## the one it is about

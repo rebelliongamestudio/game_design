@@ -6,7 +6,7 @@ extends WordedRow
 var building_code := ""
 var label := ""
 var tier := 1
-var land := ""                    ## the ground it takes, ManorBuildings.land_allows' words
+var land := ""                    ## the ground it takes, ManorBuildings._land_allows' words
 var prereqs: Array[String] = []   ## the buildings that must stand first
 var civil_cost := 0               ## its one price, in civil goods
 var build_days := 0

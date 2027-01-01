@@ -50,7 +50,7 @@ func test_every_csv_on_disk_is_indexed() -> void:
 	assert_true(problems.is_empty(), "\n".join(problems))
 
 func test_balance_files_sit_in_indexed_folders() -> void:
-	var folders := DataCsv.table_folders(DATA)
+	var folders := DataCsv._table_folders(DATA)
 	var stray: Array[String] = []
 	for p in _data_csvs():
 		if p.get_file() == "balance.csv" and not folders.has(p.get_base_dir()):
@@ -72,7 +72,7 @@ func _engine_source() -> String:
 func test_engine_reads_no_screen_key() -> void:
 	var src := _engine_source()
 	var leaks: Array[String] = []
-	for folder in DataCsv.table_folders(DATA):
+	for folder in DataCsv._table_folders(DATA):
 		if not folder.begins_with("screens/"):
 			continue
 		var path := "%s/%s/balance.csv" % [DATA, folder]

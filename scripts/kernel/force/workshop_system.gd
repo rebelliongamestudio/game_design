@@ -100,7 +100,7 @@ static func settle_month(repo: DataRepository, state: GameState) -> Array[Change
 	# Its goods are stored in the workshop's own town; the line below raises
 	# the lord's metric by the same.
 	for row in rows:
-		TownStores.add(state, TownStores.town_of_cell(repo, state, row.cell), "lord",
+		TownStores.add(state, TownStores._town_of_cell(repo, state, row.cell), "lord",
 			row.make * TownStores.units_per_gold(repo))
 	if took == 0:
 		return []

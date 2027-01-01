@@ -101,10 +101,10 @@ func test_answer_after_a_load_matches_answer_before() -> void:
 	var choice := decision.choices[0]
 	assert_eq(f.engine.resolve_decision(s, decision.token, choice).status, "accepted")
 	assert_eq(again.resolve_decision(loaded, decision.token, choice).status, "accepted")
-	assert_eq(SaveLoad.state_hash(loaded), SaveLoad.state_hash(s), "the answer")
+	assert_eq(SaveLoad._state_hash(loaded), SaveLoad._state_hash(s), "the answer")
 	Play.day(f.engine, s, true)
 	Play.day(again, loaded, true)
-	assert_eq(SaveLoad.state_hash(loaded), SaveLoad.state_hash(s), "the rest of the day")
+	assert_eq(SaveLoad._state_hash(loaded), SaveLoad._state_hash(s), "the rest of the day")
 
 
 func test_merged_battle_keeps_its_duel_and_offers_no_second() -> void:

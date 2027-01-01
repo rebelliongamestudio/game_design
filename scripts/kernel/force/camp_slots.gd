@@ -4,7 +4,7 @@ extends RefCounted
 ## fleet never — and no two stand within the sum of their arms' clearance radii (army_clearance.csv) of each other
 ## (MarchClearance, the march's side of the rule). Around a centre the camps lie on a hex lattice of
 ## army_slot_spacing_m, ring by ring (ring k has 6k slots, taken from the east counter-clockwise); a unit takes
-## the first free slot at its arm's ring (data/army/army_split.csv start_ring) or further out. Ring 0 is a town's
+## the first free slot at its arm's ring (data/army/army_split.csv _start_ring) or further out. Ring 0 is a town's
 ## SEAT, never a camp; in the field it goes to whoever comes first. Round a TOWN the camps stand outside the
 ## walls: the arm's ring counts from the first past the town's reach.
 
@@ -16,7 +16,7 @@ const _WALK := [Vector2i(0, -1), Vector2i(-1, 0), Vector2i(-1, 1), Vector2i(0, 1
 
 
 ## Ring k's axial cells, east first, counter-clockwise on the map (y down).
-static func ring(k: int) -> Array:
+static func _ring(k: int) -> Array:
 	if k <= 0:
 		return [Vector2i.ZERO]
 	var out: Array = []
@@ -29,13 +29,13 @@ static func ring(k: int) -> Array:
 
 
 ## An axial cell's camp in whole metres around `centre_m`.
-static func slot_m(centre_m: Vector2i, axial: Vector2i, spacing: int) -> Vector2i:
+static func _slot_m(centre_m: Vector2i, axial: Vector2i, spacing: int) -> Vector2i:
 	return centre_m + Vector2i(int(round(spacing * (axial.x + axial.y * 0.5))),
 		int(round(spacing * axial.y * sqrt(3.0) / 2.0)))
 
 
 ## The first ring an arm camps on; 1 for an arm that has none of its own.
-static func start_ring(repo: DataRepository, arm: String) -> int:
+static func _start_ring(repo: DataRepository, arm: String) -> int:
 	var rule: ArmRule = repo.arm_rules.get(arm)
 	return rule.split.start_ring if rule != null and rule.split != null else 1
 
@@ -99,7 +99,7 @@ static func _bucket(taken: Taken, p_m: Vector2i) -> Vector2i:
 
 
 ## Ground a unit of clearance `radius` may camp on: its whole piece on DRY
-## land (`is_dry_disc`: the drawn shore, never cell_at's nearest land), not a
+## land (`_is_dry_disc`: the drawn shore, never cell_at's nearest land), not a
 ## blocked terrain, and no unit held within the sum of the two radii
 ## (`is_clear`). `any_terrain` waives the blocked terrains, for a
 ## town that stands among them (a mountain hold): its camps lie on the
@@ -107,7 +107,7 @@ static func _bucket(taken: Taken, p_m: Vector2i) -> Vector2i:
 static func is_free(repo: DataRepository, taken: Taken, p_m: Vector2i,
 		any_terrain := false, radius := 0) -> bool:
 	# the units first: most ground refused is held, and that costs less to find than the shore
-	if not is_clear(repo, taken, p_m, radius) or not is_dry_disc(repo, p_m, radius):
+	if not is_clear(repo, taken, p_m, radius) or not _is_dry_disc(repo, p_m, radius):
 		return false
 	return any_terrain or not repo.army_camp_blocked.has(ArmyTerrain.terrain_at(repo, MapCoords.metres_to_pack(repo, p_m)))
 
@@ -115,7 +115,7 @@ static func is_free(repo: DataRepository, taken: Taken, p_m: Vector2i,
 ## The piece a unit of clearance `radius` draws round `p_m` (the radius is
 ## its drawn half extent, army_clearance.csv) stands on dry land: the centre
 ## and eight points round it at the radius (MapEconomy.is_dry).
-static func is_dry_disc(repo: DataRepository, p_m: Vector2i, radius := 0) -> bool:
+static func _is_dry_disc(repo: DataRepository, p_m: Vector2i, radius := 0) -> bool:
 	if not MapEconomy.is_dry(repo, MapCoords.metres_to_pack(repo, p_m)):
 		return false
 	for i in 8 if radius > 0 else 0:
@@ -145,7 +145,7 @@ static func is_clear(repo: DataRepository, taken: Taken, p_m: Vector2i, radius :
 
 ## The whole rings a town's reach covers at `pitch`: ceil(reach / pitch), at
 ## least 1. A town's camps count their arm's ring from the last of them.
-static func clear_rings(reach_m: float, pitch: int) -> int:
+static func _clear_rings(reach_m: float, pitch: int) -> int:
 	return maxi(ceili(reach_m / float(maxi(pitch, 1))), 1)
 
 
@@ -155,11 +155,11 @@ static func town_reach_m(repo: DataRepository, town: String) -> float:
 
 
 ## The first ring a unit of `arm` camps on round `town` ("" in the field).
-static func first_ring(repo: DataRepository, arm: String, town: String) -> int:
+static func _first_ring(repo: DataRepository, arm: String, town: String) -> int:
 	if town == "":
-		return maxi(start_ring(repo, arm), 1)
-	var clear := clear_rings(town_reach_m(repo, town), int(repo.bal("army_slot_spacing_m")))
-	return maxi(clear + start_ring(repo, arm) - 1, 1)
+		return maxi(_start_ring(repo, arm), 1)
+	var clear := _clear_rings(town_reach_m(repo, town), int(repo.bal("army_slot_spacing_m")))
+	return maxi(clear + _start_ring(repo, arm) - 1, 1)
 
 
 ## Whether `p_m` lies within `town`'s reach, as ArmyTerrain.town_at measures it.
@@ -171,7 +171,7 @@ static func in_reach(repo: DataRepository, town: String, p_m: Vector2i) -> bool:
 
 ## The slot a unit of `arm` takes around `centre_m`: in the FIELD (`town` "")
 ## the centre itself while it is free; else the first free slot at the arm's
-## ring (first_ring) or further out, ring by ring — round a town never one
+## ring (_first_ring) or further out, ring by ring — round a town never one
 ## within its reach, as a ring's mid-sides stand nearer than its corners —
 ## NONE past army_slot_max_rings. With `near_m` (not NONE) the slot taken is the
 ## nearest to that point among the FREE slots of the first ring that has any (a
@@ -201,8 +201,8 @@ static func nearest_free(repo: DataRepository, taken: Taken, place_m: Vector2i, 
 		any_terrain := false, suits := Callable()) -> Vector2i:
 	for k: int in rings + 1:
 		var best := NONE
-		for hex: Vector2i in ring(k):
-			var at := slot_m(place_m, hex, step)
+		for hex: Vector2i in _ring(k):
+			var at := _slot_m(place_m, hex, step)
 			if (not suits.is_valid() or suits.call(at)) and is_free(repo, taken, at, any_terrain, radius) \
 					and (best == NONE or MapCoords.dist2(at, place_m) < MapCoords.dist2(best, place_m)):
 				best = at
@@ -215,11 +215,11 @@ static func _ring_slot(repo: DataRepository, centre_m: Vector2i, arm: String, ta
 		town: String, any_terrain: bool, near_m: Vector2i, from_ring: int, max_radius_m: int,
 		radius: int, province: String) -> Vector2i:
 	var spacing := int(repo.bal("army_slot_spacing_m"))
-	for k in range(from_ring if from_ring > 0 else first_ring(repo, arm, town), int(repo.bal("army_slot_max_rings")) + 1):
+	for k in range(from_ring if from_ring > 0 else _first_ring(repo, arm, town), int(repo.bal("army_slot_max_rings")) + 1):
 		var best := NONE
 		var best_d := -1
-		for ax: Vector2i in ring(k):
-			var p := slot_m(centre_m, ax, spacing)
+		for ax: Vector2i in _ring(k):
+			var p := _slot_m(centre_m, ax, spacing)
 			if max_radius_m >= 0 and MapCoords.dist2(p, centre_m) > max_radius_m * max_radius_m:
 				continue
 			if town != "" and in_reach(repo, town, p):

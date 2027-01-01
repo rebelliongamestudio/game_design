@@ -95,4 +95,4 @@ static func rest(repo: DataRepository, state: GameState, law: String) -> void:
 ## its bounds, a toggle's or a choice's name.
 static func allowed(repo: DataRepository, law: String, text: String) -> bool:
 	var d := LawRule.def(repo, law)
-	return d != null and d.allows(text)
+	return d != null and d._allows(text)

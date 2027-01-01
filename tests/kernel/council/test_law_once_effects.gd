@@ -133,7 +133,7 @@ func test_the_shares_sum_to_the_old_total_exactly() -> void:
 			["peasant_contentment", repo.bal("grain_ration_contentment")]]:
 		var metric: String = pair[0]
 		var total: float = pair[1]
-		var parts := LawEffects.apportion(repo, s, metric, total)
+		var parts := LawEffects._apportion(repo, s, metric, total)
 		assert_eq(parts.keys().size(), _codes().size(), "a part for every province of the realm")
 		var sum := 0.0
 		for code: String in _codes():
@@ -148,17 +148,17 @@ func test_the_shares_sum_to_the_old_total_exactly() -> void:
 ## as 34 / 33 / 33 (the one left over to the code that sorts first), the
 ## sign re-applied; a realm where no one lives splits evenly.
 func test_the_apportionment_by_literal_weights() -> void:
-	assert_eq(LawEffects.apportion_by("treasury", 100.0, {"a": 1, "b": 1, "c": 1}),
+	assert_eq(LawEffects._apportion_by("treasury", 100.0, {"a": 1, "b": 1, "c": 1}),
 		{"a": 34.0, "b": 33.0, "c": 33.0})
-	assert_eq(LawEffects.apportion_by("treasury", -100.0, {"c": 1, "b": 1, "a": 1}),
+	assert_eq(LawEffects._apportion_by("treasury", -100.0, {"c": 1, "b": 1, "a": 1}),
 		{"a": -34.0, "b": -33.0, "c": -33.0})
-	var tenths := LawEffects.apportion_by("unrest", 10.0, {"a": 1, "b": 1, "c": 1})
+	var tenths := LawEffects._apportion_by("unrest", 10.0, {"a": 1, "b": 1, "c": 1})
 	assert_almost_eq(float(tenths["a"]), 3.4, EPS)
 	assert_almost_eq(float(tenths["b"]), 3.3, EPS)
 	assert_almost_eq(float(tenths["c"]), 3.3, EPS)
-	assert_eq(LawEffects.apportion_by("grain", 10.0, {"a": 0, "b": 0}), {"a": 5.0, "b": 5.0},
+	assert_eq(LawEffects._apportion_by("grain", 10.0, {"a": 0, "b": 0}), {"a": 5.0, "b": 5.0},
 		"no people anywhere: an even split")
-	assert_eq(LawEffects.apportion_by("grain", 3.0, {"a": 0, "b": 0}), {"a": 2.0, "b": 1.0},
+	assert_eq(LawEffects._apportion_by("grain", 3.0, {"a": 0, "b": 0}), {"a": 2.0, "b": 1.0},
 		"an odd unit to the code that sorts first")
 
 
@@ -341,7 +341,7 @@ func test_a_month_of_law_effects_survives_a_save() -> void:
 	assert_not_null(loaded)
 	assert_eq(StateRecord.save_list(loaded.orders.recent_outcomes), StateRecord.save_list(s.orders.recent_outcomes), "the outcome and its lines come back as they were")
 	assert_eq(loaded.realm.treasury, s.realm.treasury)
-	assert_eq(SaveLoad.state_hash(loaded), SaveLoad.state_hash(s))
+	assert_eq(SaveLoad._state_hash(loaded), SaveLoad._state_hash(s))
 
 
 func test_a_law_with_no_once_row_pays_nothing() -> void:

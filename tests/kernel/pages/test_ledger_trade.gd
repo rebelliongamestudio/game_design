@@ -152,7 +152,7 @@ func test_closing_a_route_angers_the_guildmaster_with_a_reason() -> void:
 	var was := g.opinion
 	sys.execute(ActionRequest.make("TRADE_ROUTE_SET", {"kingdom": k, "open": 0}), s)
 	assert_eq(g.opinion, was + int(data.bal("trade_close_opinion")))
-	var label := MarketSystem.label_of(data, k)
+	var label := MarketSystem._label_of(data, k)
 	assert_true(g.opinion_log.any(func(e: Change.Entry) -> bool:
 		return Words.text(NameAnswers._of(data, s), e.reason) == "the crown closed the trade with " + label), str(StateRecord.save_list(g.opinion_log)))
 
@@ -198,7 +198,7 @@ func test_closing_a_route_says_what_it_costs() -> void:
 
 func test_a_route_and_a_market_are_named_by_the_live_labels() -> void:
 	var k := String(_first_route()["kingdom"])
-	assert_eq(Words.text(NameAnswers._of(data, s), LedgerResolvers._label_of(data, s, "trade_route:" + k)), "Trade with " + MarketSystem.label_of(data, k))
+	assert_eq(Words.text(NameAnswers._of(data, s), LedgerResolvers._label_of(data, s, "trade_route:" + k)), "Trade with " + MarketSystem._label_of(data, k))
 	assert_eq(Words.text(NameAnswers._of(data, s), LedgerResolvers._label_of(data, s, "trade_route:atlantis")), "", "no such route")
 	var m := String(MarketSystem.realm_markets(data, s)[0])
 	var town := data.market_towns[m]

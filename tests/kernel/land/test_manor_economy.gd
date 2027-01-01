@@ -75,11 +75,11 @@ func _state(r: DataRepository) -> GameState:
 ## 1.002^12 is 1.0243); a good with no growth stays 1000.
 func test_growth_is_an_integer_table() -> void:
 	var r := _repo()
-	assert_eq(ManorEconomy.growth_index(r, "grain", 0), 1000)
-	assert_eq(ManorEconomy.growth_index(r, "grain", 1), 1002)
-	assert_eq(ManorEconomy.growth_index(r, "grain", 12), 1024)
-	assert_eq(ManorEconomy.growth_index(r, "nothing", 40), 1000)
-	assert_eq(ManorEconomy.growth_index(r, "grain", 12), 1024, "the same the second time")
+	assert_eq(ManorEconomy._growth_index(r, "grain", 0), 1000)
+	assert_eq(ManorEconomy._growth_index(r, "grain", 1), 1002)
+	assert_eq(ManorEconomy._growth_index(r, "grain", 12), 1024)
+	assert_eq(ManorEconomy._growth_index(r, "nothing", 40), 1000)
+	assert_eq(ManorEconomy._growth_index(r, "grain", 12), 1024, "the same the second time")
 
 ## Cell 1: 1 500 people -> tax round(1.5 x 20 x 5/5) = 30; grain units
 ## round(1.5 x 12 x 0.8 x ramp 1 x growth 1) = round(14.4) = 14 -> 14 gold

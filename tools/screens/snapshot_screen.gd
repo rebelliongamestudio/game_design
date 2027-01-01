@@ -862,13 +862,13 @@ func _ready() -> void:
 		if raw == null:
 			_frozen_fail("missing/corrupt save")
 			return
-		_frozen_raw_hash = SaveLoad.state_hash(raw)
+		_frozen_raw_hash = SaveLoad._state_hash(raw)
 		var loaded: Kernel.Result = session.run(&"load_campaign", [_battle_save])
 		if loaded != Kernel.Result.OK:
 			_frozen_fail("%s (%s)" % [CampaignMessages.text(session.kernel.names, loaded, session.kernel.last_error_detail),
 				Words.text(session.kernel.names, session.kernel.last_error_detail)])
 			return
-		_frozen_loaded_hash = SaveLoad.state_hash(session.kernel.state)
+		_frozen_loaded_hash = SaveLoad._state_hash(session.kernel.state)
 		var source_ctx := Map3DContext.new(session.kernel.data, {})
 		source_ctx.game.reign = session.kernel
 		var source_check := battle_capture_source(source_ctx)
@@ -2952,7 +2952,7 @@ func _frozen_capture() -> void:
 		_shot_frame += 1
 		return
 	var measured := view._units.group_geometry()
-	var final_hash := SaveLoad.state_hash(session.kernel.state)
+	var final_hash := SaveLoad._state_hash(session.kernel.state)
 	var pieces := {}
 	for code: String in measured: pieces[code] = view._units.built_piece(code)
 	var checked := battle_capture_check(view._ctx, measured, _frozen_loaded_hash, final_hash, pieces)

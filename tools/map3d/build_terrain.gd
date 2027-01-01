@@ -84,7 +84,7 @@ const SHADER_PARAMS := {
 
 
 static func map() -> String:
-	return map_id if map_id != "" else DataRepository.default_pack_id()
+	return map_id if map_id != "" else DataRepository._default_pack_id()
 
 
 ## Where the build's DATA goes — its assets, region data, rivers, bake and

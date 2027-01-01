@@ -212,7 +212,7 @@ func test_the_offers_are_the_orders_the_king_can_see() -> void:
 ## The letter was written before Lady Corina signed; its orders are today's.
 func test_the_letter_offers_what_can_be_done_now() -> void:
 	FactionSystem.leave(data, s, PARTY, CORINA, "not yet")
-	var letter := RealmLetters.faction_stage(data, s, PARTY)
+	var letter := RealmLetters._faction_stage(data, s, PARTY)
 	FactionSystem.join(s, PARTY, CORINA, 50, "she signed")
 	var orders := MissiveBoard._orders_of(data, s, letter)
 	assert_eq(orders.size(), 4)

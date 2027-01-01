@@ -69,14 +69,14 @@ func _strip() -> Dictionary:
 	return cells
 
 func test_extremes_on_a_strip() -> void:
-	var e := Elevation.extremes(_strip())
+	var e := Elevation._extremes(_strip())
 	assert_eq(Array(e[0]), [1, 4], "4 is above its one land neighbour")
 	assert_eq(Array(e[1]), [0, 3], "4 touches the sea, so it is no basin")
 
 func test_a_plateau_keeps_one_high_point() -> void:
 	var cells := _strip()
 	cells[2]["height"] = 50.0  # 1 and 2 tie
-	var e := Elevation.extremes(cells)
+	var e := Elevation._extremes(cells)
 	assert_true(1 in e[0], "the lower id wins a tie")
 	assert_false(2 in e[0])
 

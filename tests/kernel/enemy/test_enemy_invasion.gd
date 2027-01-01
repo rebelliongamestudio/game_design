@@ -319,7 +319,7 @@ func test_save_and_load_mid_invasion_changes_nothing() -> void:
 	SaveLoad.save_game(b, path)
 	var c := SuiteData.load_file(repo, path)
 	_invade(TickEngine.new(repo), c, Straight.DAYS - 20)
-	assert_eq(SaveLoad.state_hash(c), SaveLoad.state_hash(a.state), "a save mid-invasion plays on the same")
+	assert_eq(SaveLoad._state_hash(c), SaveLoad._state_hash(a.state), "a save mid-invasion plays on the same")
 
 
 ## The minds and their letters draw no random number: the stream's STATE

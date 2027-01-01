@@ -92,7 +92,7 @@ func _flowing_line(state: GameState) -> Array:
 			Regiment.edit_of(state, c).x_m = mm.x
 			Regiment.edit_of(state, c).y_m = mm.y
 			Regiment.edit_of(state, c).camp_town = ""
-			var town := _eligible_town(state, String(c)) if ArmyTerrain.held_town_of(repo, reg, state) == "" else ""
+			var town := _eligible_town(state, String(c)) if ArmyTerrain._held_town_of(repo, reg, state) == "" else ""
 			if town != "":
 				state.march.set_line(String(c), SupplyLines._new_record(town, 1000, 1))
 				state.march.line_to_write(String(c)).state = SupplyLines.FLOWING

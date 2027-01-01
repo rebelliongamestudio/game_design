@@ -5,7 +5,7 @@ const SuiteData := preload("res://tests/suite_data.gd")
 ## JSON.parse_string(JSON.stringify(x, "", true, true)) mis-decodes a
 ## meaningful fraction of float64 values by exactly 1 ULP. GameState.to_dict()
 ## must route every numeric value through a hex-encoded byte-exact round trip
-## (SavedValues.float_to_hex / hex_to_float) instead of relying on JSON's
+## (SavedValues._float_to_hex / hex_to_float) instead of relying on JSON's
 ## own float formatting/parsing.
 
 const RunDir := preload("res://tests/run_dir.gd")
@@ -16,7 +16,7 @@ func test_hex_round_trip_is_bit_exact_for_10k_random_doubles() -> void:
 	rng.seed = 99
 	for i in 10000:
 		var v := (rng.randf() - 0.5) * pow(10.0, rng.randi_range(-3, 6))
-		var back := SavedValues.hex_to_float(SavedValues.float_to_hex(v))
+		var back := SavedValues._hex_to_float(SavedValues._float_to_hex(v))
 		assert_eq(var_to_bytes(back), var_to_bytes(v), "bit mismatch at %d: %.17f" % [i, v])
 
 func test_save_load_bit_exact_for_adversarial_metric_values() -> void:
@@ -32,7 +32,7 @@ func test_save_load_bit_exact_for_adversarial_metric_values() -> void:
 	var path := RunDir.dir("float_precision").path_join("float_test.json")
 	SaveLoad.save_game(s, path)
 	var loaded := SaveLoad.load_game(path)
-	assert_eq(SaveLoad.state_hash(loaded), SaveLoad.state_hash(s), "the hash diverged")
+	assert_eq(SaveLoad._state_hash(loaded), SaveLoad._state_hash(s), "the hash diverged")
 	for name in RealmData.FIGURES:
 		assert_eq(var_to_bytes(loaded.realm.figure(name)), var_to_bytes(s.realm.figure(name)), "the bits of " + name)
 	for name: String in s.world:

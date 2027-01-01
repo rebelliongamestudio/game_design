@@ -35,10 +35,10 @@ func test_projection_has_estimates_only() -> void:
 	assert_eq(state.sight.sightings["enemy"].men, 500, "the view's sighting is a copy")
 
 func test_projection_is_detached_and_does_not_mutate_state_or_rng() -> void:
-	var hash := SaveLoad.state_hash(state)
+	var hash := SaveLoad._state_hash(state)
 	var view := _view()
 	view.battles.clear()
-	assert_eq(SaveLoad.state_hash(state), hash)
+	assert_eq(SaveLoad._state_hash(state), hash)
 	assert_eq(_view().battles.size(), 1)
 
 func test_other_realm_receives_no_crown_commands() -> void:
@@ -141,7 +141,7 @@ func test_later_received_settlements_and_fulfilled_receipts_join_by_battle_witho
 			"result": {"id": "paid", "released": 10, "reason": "Ransom paid", "civilians": [{"batch_id": "batch", "count": 10}]}},
 		{"status": "accepted", "request": {"id": "waiting", "kind": "ransom", "reason": "Pending ransom"}, "frozen": {"required_parties": [realm]}}],
 		state.army.prisoner_proposals)
-	var before := SaveLoad.state_hash(state)
+	var before := SaveLoad._state_hash(state)
 	var reports: Array[BattleView.Result] = _view().detailed_reports
 	assert_eq(reports.size(), 1)
 	assert_eq(reports[0].settlements.size(), 2)
@@ -149,7 +149,7 @@ func test_later_received_settlements_and_fulfilled_receipts_join_by_battle_witho
 	assert_eq(reports[0].settlements[0].to_dict(), spoils)
 	assert_eq(reports[0].settlements[1].released, 10)
 	reports[0].settlements[0].strategic = 0
-	assert_eq(SaveLoad.state_hash(state), before)
+	assert_eq(SaveLoad._state_hash(state), before)
 
 
 ## A formed contact battle with named commanders and the king on the field, for the parley's views.

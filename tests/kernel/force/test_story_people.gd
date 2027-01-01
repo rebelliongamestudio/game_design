@@ -205,11 +205,11 @@ func test_they_get_away_when_their_unit_is_taken() -> void:
 		assert_eq([s.force.military_cohorts[place].released, s.force.military_cohorts[place].captured_current], [1, 0], who)
 		assert_eq((s.force.military_rosters[code] as UnitRoster).commander_id, "", who)
 		assert_eq((s.force.military_rosters[code] as UnitRoster).appointments[-1]["reason"], Msg.make("army.personnel.got_away", {"character": who}), who)
-		var before := SaveLoad.state_hash(s)
+		var before := SaveLoad._state_hash(s)
 		assert_eq(PrisonerSystem.capture(data, s, taking).batch_ids, out.batch_ids, who)
-		assert_eq(SaveLoad.state_hash(s), before, who + ": the same capture again changes nothing")
+		assert_eq(SaveLoad._state_hash(s), before, who + ": the same capture again changes nothing")
 		assert_eq(StateRules.broken(data, s, false), [] as Array[String], who)
-		assert_eq(SaveLoad.state_hash(SuiteData.reloaded(s)), SaveLoad.state_hash(s), who)
+		assert_eq(SaveLoad._state_hash(SuiteData.reloaded(s)), SaveLoad._state_hash(s), who)
 		assert_eq(TickEngine.new(data).resolve_day(s).status, "complete", who)
 
 

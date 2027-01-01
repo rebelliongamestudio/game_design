@@ -56,7 +56,7 @@ static func _left_unpaid(repo: DataRepository, state: GameState, family: String,
 	for code: String in sent:
 		owed += state.force.regiments[code].house_service.owed
 	return Missive.new("left_unpaid", "truth", state.absolute_day(),
-		RealmLetters.house_subject(repo, state, family), Msg.make("letter.title.left_unpaid", house),
+		HouseContract.seat_of(repo, state, family), Msg.make("letter.title.left_unpaid", house),
 		[Missive.Exact.new("regiments@" + family, Msg.make("letter.label.left_regiments", house), sent.size()),
 		Missive.Exact.new("owed@" + family, Msg.make("letter.label.left_owed", house), owed)])
 
@@ -68,7 +68,7 @@ static func _free_days_ending(repo: DataRepository, state: GameState, family: St
 		regiments: int) -> Missive:
 	var house := {"house": family}
 	return Missive.new("free_days", "truth", state.absolute_day(),
-		RealmLetters.house_subject(repo, state, family), Msg.make("letter.title.free_days_ending", house),
+		HouseContract.seat_of(repo, state, family), Msg.make("letter.title.free_days_ending", house),
 		[Missive.Exact.new("free_days@" + family, Msg.make("letter.label.free_days_left", house), fewest),
 		Missive.Exact.new("regiments@" + family, Msg.make("letter.label.free_days_regiments", house), regiments)])
 
@@ -112,7 +112,7 @@ static func _summons_answer(repo: DataRepository, state: GameState, family: Stri
 	if Msg.is_ok(HouseSummons.counter_refusal(repo, state, family)):
 		actions = HouseSummons._counter_offers(repo, state, family, result.next_gap)
 	return Missive.new("summons", "truth", state.absolute_day(),
-		RealmLetters.house_subject(repo, state, family), Msg.make("letter.title.summons", house), facts, actions)
+		HouseContract.seat_of(repo, state, family), Msg.make("letter.title.summons", house), facts, actions)
 
 
 ## A house's answer to a summons (HouseSummons._answer's `result`) in words: the

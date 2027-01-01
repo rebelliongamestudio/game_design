@@ -456,7 +456,7 @@ func test_raid_is_deterministic_and_draws_no_random_number() -> void:
 		b.day += 1
 	assert_eq(a.rng.to_dict(), rng, "GameState.rng untouched")
 	assert_eq(ea, eb, "the same events")
-	assert_eq(SaveLoad.state_hash(a), SaveLoad.state_hash(b), "the same state")
+	assert_eq(SaveLoad._state_hash(a), SaveLoad._state_hash(b), "the same state")
 	assert_gt(int(a.force.hosts[h].plunder), 0, "it raided")
 	var c := SuiteData.reloaded(a)
 	assert_eq(c.force.hosts[h].to_dict(), a.force.hosts[h].to_dict(), "the raid's record survives the save")

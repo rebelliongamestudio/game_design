@@ -16,8 +16,8 @@ func test_the_chain_records_what_follows_each_pair() -> void:
 	var model := NameForge.chain(PackedStringArray(["abc", "abd", "xy"]))
 	assert_eq(model.starts, ["ab", "ab", "xy"])
 	assert_eq(model.next["ab"], ["c", "d"])
-	assert_eq(model.next["bc"], [NameForge.END])
-	assert_eq(model.next["xy"], [NameForge.END], "a two-letter name ends at once")
+	assert_eq(model.next["bc"], [NameForge._END])
+	assert_eq(model.next["xy"], [NameForge._END], "a two-letter name ends at once")
 
 func test_forged_names_use_only_the_banks_letters_and_lengths() -> void:
 	var model := NameForge.chain(PackedStringArray(BANK))
@@ -27,7 +27,7 @@ func test_forged_names_use_only_the_banks_letters_and_lengths() -> void:
 			letters[ch] = true
 	var rng := _rng(7)
 	for i in 40:
-		var s := NameForge.forge(model, rng, 5, 12)
+		var s := NameForge._forge(model, rng, 5, 12)
 		assert_between(s.length(), 5, 12, s)
 		assert_eq(s[0], s[0].to_upper(), "capitalised: " + s)
 		for ch in s.to_lower():
@@ -35,10 +35,10 @@ func test_forged_names_use_only_the_banks_letters_and_lengths() -> void:
 
 func test_the_same_seed_forges_the_same_name() -> void:
 	var model := NameForge.chain(PackedStringArray(BANK))
-	var a := NameForge.forge(model, _rng(99), 5, 12)
-	var b := NameForge.forge(model, _rng(99), 5, 12)
+	var a := NameForge._forge(model, _rng(99), 5, 12)
+	var b := NameForge._forge(model, _rng(99), 5, 12)
 	assert_eq(a, b)
-	assert_ne(a, NameForge.forge(model, _rng(100), 5, 12), "another seed, another name (almost surely)")
+	assert_ne(a, NameForge._forge(model, _rng(100), 5, 12), "another seed, another name (almost surely)")
 
 func test_forge_unique_never_repeats_and_lengthens_when_the_bank_runs_dry() -> void:
 	# A bank of two names can only make a handful of short names: past them
@@ -57,8 +57,8 @@ func test_forge_unique_never_repeats_and_lengthens_when_the_bank_runs_dry() -> v
 	assert_gt(joined, 0, "some names had to become two words")
 
 func test_pretty_and_slug() -> void:
-	assert_eq(NameForge.pretty("aldern wick"), "Aldern Wick")
-	assert_eq(NameForge.pretty("saint-ives"), "Saint-Ives")
+	assert_eq(NameForge._pretty("aldern wick"), "Aldern Wick")
+	assert_eq(NameForge._pretty("saint-ives"), "Saint-Ives")
 	assert_eq(NameForge.slug("Aldern Wick"), "aldern_wick")
 	assert_eq(NameForge.slug("Saint-Ives' Cross"), "saint_ives_cross")
 
@@ -74,7 +74,7 @@ func test_forge_table_names_every_cell_once() -> void:
 	specs[4]["burg_label"] = "Shole"
 	specs[4]["burg_code"] = "shole"
 	specs[9]["burg_label"] = "Shole"  # a second town of the same name
-	var rows := ManorNames.forge_table(42, specs, banks)
+	var rows := ManorNames._forge_table(42, specs, banks)
 	assert_eq(rows.size(), 40)
 	var labels: Dictionary = {}
 	var codes: Dictionary = {}
@@ -90,10 +90,10 @@ func test_forge_table_names_every_cell_once() -> void:
 	assert_eq(rows[4].manor_code, "shole_manor")
 	assert_eq(rows[4].burg_code, "shole")
 	assert_eq(rows[9].label, "Shole Manor 2", "the second Shole is told apart")
-	var again := ManorNames.forge_table(42, specs, banks)
+	var again := ManorNames._forge_table(42, specs, banks)
 	for i in rows.size():
 		assert_eq(again[i].label, rows[i].label, "the same seed, the same table")
-	var other := ManorNames.forge_table(43, specs, banks)
+	var other := ManorNames._forge_table(43, specs, banks)
 	var differ := 0
 	for i in rows.size():
 		if other[i].label != rows[i].label:

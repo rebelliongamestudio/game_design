@@ -207,13 +207,13 @@ func test_the_days_run_the_same_with_dev_mode_on() -> void:
 	for on: bool in [false, true]:
 		DevMode.on = on
 		__invaded(35)
-		hashes.append(SaveLoad.state_hash(s))
+		hashes.append(SaveLoad._state_hash(s))
 		if on:
 			for code: String in ArmySystem.roster(data, s):
 				MapRegiments._army_card(data, code, s)
 			Chronicle._stories(data, s)
 			DevTruth._armies_of_others(data, s)
-			assert_eq(SaveLoad.state_hash(s), hashes[1], "reading writes nothing")
+			assert_eq(SaveLoad._state_hash(s), hashes[1], "reading writes nothing")
 	assert_eq(hashes[1], hashes[0])
 
 
@@ -224,4 +224,4 @@ func __after(name: String, on: bool) -> String:
 	var engine := TickEngine.new(repo)
 	for i in 32:   # over a month's close
 		assert_eq(Play.day(engine, state, true).status, Progress.COMPLETE, "%s: day %d was played" % [name, i])
-	return SaveLoad.state_hash(state)
+	return SaveLoad._state_hash(state)

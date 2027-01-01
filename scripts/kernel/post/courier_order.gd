@@ -70,7 +70,7 @@ class March:
 	extends CourierOrder
 	var dest_x_m := 0
 	var dest_y_m := 0
-	@export_group(UNLESS_AT_REST)
+	@export_group(_UNLESS_AT_REST)
 	var waypoints_m: Array = []   ## [x_m, y_m] each
 	var foe := ""
 	var burn := ""
@@ -101,7 +101,7 @@ class March:
 class Stance:
 	extends CourierOrder
 	var stance := ""
-	@export_group(UNLESS_AT_REST)
+	@export_group(_UNLESS_AT_REST)
 	var facing := -1   ## degrees; -1: its own
 	var on_arrival := false
 	## The march it waits for the end of; -1: the one this courier carries.
@@ -119,7 +119,7 @@ class Stance:
 class Supply:
 	extends CourierOrder
 	var town := ""
-	@export_group(UNLESS_AT_REST)
+	@export_group(_UNLESS_AT_REST)
 	var rate := 0   ## per mille of what it eats; 0 for an order to stop
 	var to_town := ""
 
@@ -252,7 +252,7 @@ class Summons:
 ## nobody (BattleLetters).
 class Report:
 	extends CourierOrder
-	@export_group(UNLESS_AT_REST)
+	@export_group(_UNLESS_AT_REST)
 	var letter: Missive = null
 	var place: Variant = ""   ## where it was written, in words
 
@@ -274,7 +274,7 @@ class Letter:
 	const HOMEWARD: Array[String] = ["response", "offer_failure", "receipt"]
 	var proposal_id := ""
 	var phase := ""
-	@export_group(UNLESS_AT_REST)
+	@export_group(_UNLESS_AT_REST)
 	var realm := ""
 
 	func _init(p_proposal_id := "", p_phase := "", p_realm := "") -> void:

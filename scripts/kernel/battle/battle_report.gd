@@ -40,7 +40,7 @@ static func _enroll(state: GameState, battle: Battle, code: String, side: String
 	else:
 		battle.book.unit_entries[code].unset("exit_supplies")
 
-## The wounded of `moves` are fit again (ArmySystem.recover_month): so says the book of the battle each stands in.
+## The wounded of `moves` are fit again (ArmySystem._recover_month): so says the book of the battle each stands in.
 static func recovered(state: GameState, moves: Array[MenMove.OfCohort]) -> void:
 	for move in moves:
 		var battle := Battle.of(state, state.force.military_cohorts[move.cohort_id].unit_code)

@@ -61,4 +61,4 @@ func test_flags_survive_round_trip() -> void:
 	Character.edit_of(s, "char_marshal").flags.append("grudge")
 	var s2 := SuiteData.reloaded(s)
 	assert_true("grudge" in s2.people.characters["char_marshal"].flags)
-	assert_eq(SaveLoad.state_hash(s2), SaveLoad.state_hash(s))
+	assert_eq(SaveLoad._state_hash(s2), SaveLoad._state_hash(s))

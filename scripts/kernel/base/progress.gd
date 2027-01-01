@@ -23,7 +23,7 @@ func _init(p_status := COMPLETE, p_decision: KingQuestion = null) -> void:
 	decision = p_decision
 
 
-static func stopped(why: Variant) -> Progress:
+static func __stopped(why: Variant) -> Progress:
 	var progress := Progress.new(FAILED)
 	progress.error = why
 	return progress

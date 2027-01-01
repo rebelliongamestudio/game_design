@@ -56,20 +56,20 @@ func test_both_hold_for_three_days_without_rounds_or_rng_but_eat() -> void:
 
 func test_one_saved_rng_draw_per_round_and_same_day_retry_is_inert() -> void:
 	var state := _battle()
-	var expected := Rng.from_dict(state.rng.to_dict())
+	var expected := Rng._from_dict(state.rng.to_dict())
 	var draw := expected.randi_range(0, 999)
 	var events := BattleDay._settle_day(repo, state)
 	var fought: BattleNews.Round = events.filter(func(e: BattleNews) -> bool: return e.kind == "round")[0]
 	assert_eq(fought.drawn.roll, draw)
 	assert_eq(state.rng.to_dict(), expected.to_dict())
-	var held := SaveLoad.state_hash(state)
+	var held := SaveLoad._state_hash(state)
 	BattleDay._settle_day(repo, state)
-	assert_eq(SaveLoad.state_hash(state), held)
+	assert_eq(SaveLoad._state_hash(state), held)
 	var twin := Scenario.roundtrip(state)
 	state.day += 1
 	twin.day += 1
 	assert_eq(StateRecord.save_list(BattleDay._settle_day(repo, twin)), StateRecord.save_list(BattleDay._settle_day(repo, state)))
-	assert_eq(SaveLoad.state_hash(twin), SaveLoad.state_hash(state))
+	assert_eq(SaveLoad._state_hash(twin), SaveLoad._state_hash(state))
 
 func test_supply_supported_engagement_continues_beyond_five_days_same_id() -> void:
 	var state := _battle()
@@ -138,7 +138,7 @@ func test_failed_round_reuses_saved_draw_without_charging_attack_twice() -> void
 	var step := BattleSystem.step_battle(repo, state, battle.id)
 	assert_eq([twins.status, twins.error, StateRecord.save_list(twins.events)], [step.status, step.error, StateRecord.save_list(step.events)])
 	assert_eq(state.rng.to_dict(), held)
-	assert_eq(SaveLoad.state_hash(state), SaveLoad.state_hash(twin))
+	assert_eq(SaveLoad._state_hash(state), SaveLoad._state_hash(twin))
 
 const People := preload("res://tests/fixtures/military_people.gd")
 

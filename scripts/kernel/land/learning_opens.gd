@@ -5,7 +5,7 @@ extends News
 var thing := ""   ## one of those he may choose from, a row of learning.csv: it says the axis and the tier
 
 
-static func of(p_thing: String) -> LearningOpens:
+static func _of(p_thing: String) -> LearningOpens:
 	var out := LearningOpens.new()
 	out.thing = p_thing
 	return out

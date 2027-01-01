@@ -36,7 +36,7 @@ func test_cell_at_finds_the_cell_it_stands_in() -> void:
 ## polygon holds the point, else the nearest centre in the neighbouring
 ## buckets — checked over a grid of points across the pack.
 func test_cell_at_agrees_with_an_uncached_search_everywhere() -> void:
-	var lg := MapEconomy.land_grid(repo)
+	var lg := MapEconomy._land_grid(repo)
 	var bucket := lg.bucket
 	var grid := lg.grid
 	var w := float(repo.map_info.get("width", 2560))

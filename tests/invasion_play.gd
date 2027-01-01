@@ -99,10 +99,10 @@ static func tell_fights(repo: DataRepository, s: GameState, events: Array[Battle
 
 ## What is told of the towns while `run` runs (SiegeTold). It stays in the letters' inbox with the rest.
 static func sieges_tell(s: GameState, run: Callable) -> Array[SiegeNews]:
-	var before := NewsBus.waiting(s, LettersListener._NAME).size()
+	var before := NewsBus._waiting(s, LettersListener._NAME).size()
 	run.call()
 	var out: Array[SiegeNews] = []
-	for news in NewsBus.waiting(s, LettersListener._NAME).slice(before):
+	for news in NewsBus._waiting(s, LettersListener._NAME).slice(before):
 		if news is SiegeTold:
 			out.append((news as SiegeTold).what)
 	return out

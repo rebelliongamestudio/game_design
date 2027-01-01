@@ -579,7 +579,7 @@ func test_the_forecast_and_the_month_agree_when_the_food_is_broken_into() -> voi
 func test_the_forecast_and_the_month_agree_with_a_town_besieged() -> void:
 	var reign := __abroad_reign(100000.0)
 	var town := ""   # the seat with the most goods a month but the depot: its besiegers let them in
-	var inflow := TownStores.month_inflow(repo, reign)
+	var inflow := TownStores._month_inflow(repo, reign)
 	for code: String in inflow:
 		if code != TownStores.depot(repo, reign) and reign.land.seat_of(reign.land.province_of_town(code)) == code \
 				and (town == "" or inflow[code].crown + inflow[code].lord > inflow[town].crown + inflow[town].lord):

@@ -159,7 +159,7 @@ func province_loops(code: String) -> Array:
 		var row: Dictionary = __repo.cells.get(cell, {})
 		if row.is_empty():
 			continue
-		extra.append(MapEconomy.cell_polygon(__repo, row))
+		extra.append(MapEconomy._cell_polygon(__repo, row))
 	if extra.is_empty():
 		return pack
 	return __merge_loops(pack + extra)
@@ -216,7 +216,7 @@ static func __merge_loops(loops: Array) -> Array:
 
 
 ## The edges some loops walk.
-class Edges:
+class __Edges:
 	extends RefCounted
 	var order: Array[Array] = []                 ## as first seen (__edge)
 	var count: Dictionary[Array, int] = {}       ## how many loops walk each
@@ -225,8 +225,8 @@ class Edges:
 
 ## The undirected edges of `loops`. Once = the union's boundary, twice
 ## = a seam between two provinces of the same owner.
-static func __count_edges(loops: Array) -> Edges:
-	var out := Edges.new()
+static func __count_edges(loops: Array) -> __Edges:
+	var out := __Edges.new()
 	for loop: PackedVector2Array in loops:
 		for i in loop.size():
 			var a := __key(loop[i])

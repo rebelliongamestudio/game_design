@@ -258,7 +258,7 @@ func test_the_lean_year_is_the_first_reason() -> void:
 
 
 func test_without_the_lean_year_the_fields_are_no_reason() -> void:
-	Hazards.end_now(state, "dearth")
+	Hazards._end_now(state, "dearth")
 	__play(8)
 	for line in MarketCauses.of(repo, state, "", "civil"):
 		assert_ne(line.cause, "fields")

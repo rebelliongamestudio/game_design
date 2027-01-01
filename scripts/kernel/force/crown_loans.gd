@@ -51,7 +51,7 @@ static func lender_word(repo: DataRepository, state: GameState, lender: String) 
 
 ## How the lender feels about the crown, -100..100: a house's regard, the
 ## guildmaster's opinion (0 without one), a realm's standing.
-static func lender_regard(repo: DataRepository, state: GameState, lender: String) -> int:
+static func _lender_regard(repo: DataRepository, state: GameState, lender: String) -> int:
 	match lender_kind(repo, state, lender):
 		"house":
 			return HouseContract.regard(repo, state, lender)
@@ -67,7 +67,7 @@ static func lender_regard(repo: DataRepository, state: GameState, lender: String
 ## loan_gift_permille_at_100 at regard 100 to loan_gift_permille_at_min at
 ## loan_min_regard, floored once.
 @warning_ignore("integer_division")  # whole per mille, floored once
-static func gift_permille(repo: DataRepository, regard: int) -> int:
+static func _gift_permille(repo: DataRepository, regard: int) -> int:
 	var lowest := int(repo.bal("loan_min_regard"))
 	if regard < lowest:
 		return -1
@@ -98,17 +98,17 @@ static func can_lend(repo: DataRepository, state: GameState, lender: String) -> 
 
 ## What a security is worth now, whole gold: a manor its base value while the
 ## crown holds it; a town's revenue loan_tariff_worth_months of its month of
-## revenue (revenue_of) while the crown controls its province; else 0.
-static func security_worth(repo: DataRepository, state: GameState, security: CrownLoan.Security) -> int:
-	if not is_crowns(repo, state, security):
+## revenue (_revenue_of) while the crown controls its province; else 0.
+static func _security_worth(repo: DataRepository, state: GameState, security: CrownLoan.Security) -> int:
+	if not _is_crowns(repo, state, security):
 		return 0
 	if security.kind == CrownLoan.Security.MANOR:
 		return int(floorf(ManorPrice.base_value_of(repo, state, security.cell)))
-	return int(repo.bal("loan_tariff_worth_months")) * revenue_of(repo, state, security.burg)
+	return int(repo.bal("loan_tariff_worth_months")) * _revenue_of(repo, state, security.burg)
 
 ## A town's month of revenue, whole gold: ManorEconomy's tax of the manor it
 ## stands in, its tariff included; 0 for a burg that stands in no manor.
-static func revenue_of(repo: DataRepository, state: GameState, burg: String) -> int:
+static func _revenue_of(repo: DataRepository, state: GameState, burg: String) -> int:
 	var cell := int(MapEconomy.burg_cells(repo).get(burg, -1))
 	if cell < 0:
 		return 0
@@ -148,7 +148,7 @@ static func securities(repo: DataRepository, state: GameState, lender: String) -
 	var tariffs: Array[Pledge] = []
 	for b: String in burgs:
 		var tariff := CrownLoan.Security.of_tariff(b)
-		tariffs.append(Pledge.new(tariff, security_worth(repo, state, tariff)))
+		tariffs.append(Pledge.new(tariff, _security_worth(repo, state, tariff)))
 	var out: Array[Pledge] = []
 	for group: Array[Pledge] in [manors, tariffs]:
 		var free := group.filter(func(e: Pledge) -> bool: return e.worth > 0 and not pledged(state, e.security))
@@ -172,7 +172,7 @@ static func pledged(state: GameState, security: CrownLoan.Security) -> bool:
 
 ## The crown borrows: the gold leaves the lender (a house's purse, the guilds'
 ## stock, a realm's treasury) and the loan is made, repay = gold x (1000 +
-## gift_permille) / 1000 floored, due loan_term_months from now. The crown's
+## _gift_permille) / 1000 floored, due loan_term_months from now. The crown's
 ## treasury line is the order's own. Returns the record.
 @warning_ignore("integer_division")  # whole gold, floored once
 ## Why `lender` does not lend `gold` against what is `asked` as security; Msg.ok() when he does.
@@ -184,7 +184,7 @@ static func refusal(repo: DataRepository, state: GameState, lender: String, gold
 	if kind == "" or (kind == "house" and not lender in HouseContract.houses(repo, state)):
 		return Msg.make("order.refused.no_such_lender", {"lender": lender})
 	var word := lender_word(repo, state, lender)
-	if gift_permille(repo, lender_regard(repo, state, lender)) < 0:
+	if _gift_permille(repo, _lender_regard(repo, state, lender)) < 0:
 		return Msg.make("order.refused.will_not_lend", {"lender": word})
 	var have := can_lend(repo, state, lender)
 	if have <= 0:
@@ -194,12 +194,12 @@ static func refusal(repo: DataRepository, state: GameState, lender: String, gold
 	if int(gold) > have:
 		return Msg.make("order.refused.lender_short", {"lender": word, "gold": have})
 	var security := CrownLoan.Security.named(asked)
-	if security == null or not is_crowns(repo, state, security) \
+	if security == null or not _is_crowns(repo, state, security) \
 			or (kind != "house" and security.kind != CrownLoan.Security.TARIFF):
 		return Msg.make("order.refused.bad_security")
 	if pledged(state, security):
 		return Msg.make("order.refused.security_pledged")
-	var worth := security_worth(repo, state, security)
+	var worth := _security_worth(repo, state, security)
 	if worth < int(gold):
 		return Msg.make("order.refused.security_short", {"gold": worth})
 	return Msg.ok()
@@ -207,7 +207,7 @@ static func refusal(repo: DataRepository, state: GameState, lender: String, gold
 
 static func borrow(repo: DataRepository, state: GameState, lender: String, gold: int,
 		named: Variant) -> CrownLoan:
-	var gift := gift_permille(repo, lender_regard(repo, state, lender))
+	var gift := _gift_permille(repo, _lender_regard(repo, state, lender))
 	var why := Msg.make("loan.reason.lent", {"lender": lender_word(repo, state, lender), "gold": gold})
 	match lender_kind(repo, state, lender):
 		"house":
@@ -229,7 +229,7 @@ static func borrow(repo: DataRepository, state: GameState, lender: String, gold:
 ## (a loan in default is open while its tariff pays it down) and the treasury
 ## must hold all the crown owes on it.
 static func repay_refusal(_repo: DataRepository, state: GameState, id: Variant) -> Dictionary:
-	var loan := CrownLoan.of(state, int(id)) if SavedValues.is_whole_count(id) else null
+	var loan := CrownLoan._of(state, int(id)) if SavedValues.is_whole_count(id) else null
 	if loan == null:
 		return Msg.make("order.refused.no_such_loan", {"loan": str(id)})
 	if Purses.available_gold(state) < loan.owed():
@@ -238,21 +238,21 @@ static func repay_refusal(_repo: DataRepository, state: GameState, id: Variant) 
 
 ## The crown repays the loan in full: all it owes on it goes to the lender
 ## (__pay_lender), and the record goes. A loan repaid on its terms is
-## remembered (settle_good); a loan in default was remembered at its default.
+## remembered (__settle_good); a loan in default was remembered at its default.
 ## The crown's treasury line is the order's own. Returns the record.
 static func repay(repo: DataRepository, state: GameState, id: int) -> CrownLoan:
-	var loan := CrownLoan.of(state, id)
+	var loan := CrownLoan._of(state, id)
 	__pay_lender(repo, state, loan.to, loan.owed(),
 		Msg.make("loan.reason.repaid", {"lender": lender_word(repo, state, loan.to)}))
-	CrownLoan.strike(state, id)
+	CrownLoan._strike(state, id)
 	if loan.is_open():
-		settle_good(repo, state, loan.to)
+		__settle_good(repo, state, loan.to)
 	return loan
 
 ## The lender remembers a loan repaid on its terms: a house's memory by
 ## loan_memory_repaid, a realm's standing by loan_standing_repaid, the
 ## guildmaster's opinion by loan_memory_repaid.
-static func settle_good(repo: DataRepository, state: GameState, lender: String) -> void:
+static func __settle_good(repo: DataRepository, state: GameState, lender: String) -> void:
 	__remember(repo, state, lender, int(repo.bal("loan_memory_repaid")), int(repo.bal("loan_standing_repaid")),
 		Msg.make("loan.reason.repaid", {"lender": lender_word(repo, state, lender)}))
 
@@ -260,7 +260,7 @@ static func settle_good(repo: DataRepository, state: GameState, lender: String) 
 ## realm's standing by loan_standing_default, the guildmaster's opinion by
 ## loan_memory_default; and the crown's legitimacy moves by
 ## loan_default_legitimacy.
-static func settle_bad(repo: DataRepository, state: GameState, lender: String) -> void:
+static func __settle_bad(repo: DataRepository, state: GameState, lender: String) -> void:
 	var why := Msg.make("loan.reason.defaulted", {"lender": lender_word(repo, state, lender)})
 	__remember(repo, state, lender, int(repo.bal("loan_memory_default")), int(repo.bal("loan_standing_default")), why)
 	WorldLedger.apply(repo, state, "metrics.legitimacy", repo.bal("loan_default_legitimacy"), why, "loan:" + lender)
@@ -292,17 +292,17 @@ static func call_in(repo: DataRepository, state: GameState, id: int, pays: bool,
 	return __fall_due(repo, state, id, lines, pays)
 
 ## Whether the lender would give the loan new terms: whoever would lend today
-## (gift_permille).
+## (_gift_permille).
 static func renewable(repo: DataRepository, state: GameState, loan: CrownLoan) -> bool:
-	return loan != null and gift_permille(repo, lender_regard(repo, state, loan.to)) >= 0
+	return loan != null and _gift_permille(repo, _lender_regard(repo, state, loan.to)) >= 0
 
 ## New terms for a loan, on the same security: a whole term from now, and the
 ## lender's gift at his regard today once more, on all the crown owes. No gold
 ## passes. Returns the loan as it stands now.
 @warning_ignore("integer_division")  # whole gold, floored once
 static func renew(repo: DataRepository, state: GameState, id: int) -> CrownLoan:
-	var loan := CrownLoan.edit_of(state, id)
-	loan.repay = loan.owed() * (1000 + gift_permille(repo, lender_regard(repo, state, loan.to))) / 1000
+	var loan := CrownLoan._edit_of(state, id)
+	loan.repay = loan.owed() * (1000 + _gift_permille(repo, _lender_regard(repo, state, loan.to))) / 1000
 	loan.due_tick = state.tick + int(repo.bal("loan_term_months"))
 	loan.warned = 0
 	return loan
@@ -317,10 +317,10 @@ static func owed_total(state: GameState) -> int:
 ## The month's loans (§6.1, §8 step 5), settled after the crown's dues are in
 ## and before the ministers are paid, in id order:
 ## - two months and one month before its term, the lender writes
-##   (RealmLetters.loan_due), once each;
+##   (GroundLetters._loan_due), once each;
 ## - at its term the treasury pays what it holds of the repay, never below
-##   zero, to the lender. Paid whole, the loan closes (settle_good). Short, it
-##   defaults (settle_bad, RealmLetters.loan_defaulted): a manor the crown
+##   zero, to the lender. Paid whole, the loan closes (__settle_good). Short, it
+##   defaults (__settle_bad, GroundLetters._loan_defaulted): a manor the crown
 ##   still holds passes to the house that lent on it (only a house takes a
 ##   manor) and the rest is struck out; a town's revenue stays pledged for
 ##   what is left;
@@ -339,8 +339,8 @@ static func settle_month(repo: DataRepository, state: GameState, income: int) ->
 		elif months <= 0:
 			__fall_due(repo, state, loan.id, lines)
 		elif months <= 2 and loan.warned != months:
-			CrownLoan.edit_of(state, loan.id).warned = months
-			NewsBus.post(repo, state, LoanComesDue.of(loan, months))
+			CrownLoan._edit_of(state, loan.id).warned = months
+			NewsBus.post(repo, state, LoanComesDue._of(loan, months))
 	var debt := owed_total(state)
 	var chaplain := String(state.people.council.get("chaplain", ""))
 	if debt > 0 and debt > int(repo.bal("loan_church_months")) * income and state.people.characters.has(chaplain):
@@ -352,7 +352,7 @@ static func settle_month(repo: DataRepository, state: GameState, income: int) ->
 ## pays nothing. Returns the loan as it ended.
 static func __fall_due(repo: DataRepository, state: GameState, id: int, lines: Array[Change.OfMetric],
 		pays := true) -> CrownLoan:
-	var loan := CrownLoan.edit_of(state, id)
+	var loan := CrownLoan._edit_of(state, id)
 	var word := lender_word(repo, state, loan.to)
 	var due := loan.repay
 	var paid := mini(due, __treasury(state)) if pays else 0
@@ -360,35 +360,35 @@ static func __fall_due(repo: DataRepository, state: GameState, id: int, lines: A
 		else Msg.make("loan.reason.paid_short", {"lender": word, "gold": paid})
 	__take(repo, state, loan.to, paid, why, lines)
 	if paid == due:
-		CrownLoan.strike(state, id)
-		settle_good(repo, state, loan.to)
+		CrownLoan._strike(state, id)
+		__settle_good(repo, state, loan.to)
 		return loan
 	loan.status = Obligation.BROKEN
 	loan.left = due - paid
-	settle_bad(repo, state, loan.to)
+	__settle_bad(repo, state, loan.to)
 	var taken: CrownLoan.Security = null
 	if loan.security.kind == CrownLoan.Security.MANOR:
-		if lender_kind(repo, state, loan.to) == "house" and is_crowns(repo, state, loan.security) \
+		if lender_kind(repo, state, loan.to) == "house" and _is_crowns(repo, state, loan.security) \
 				and MapManors.set_owner(repo, state, loan.security.cell, loan.to, Msg.make("manor.reason.loan_default", {"house": loan.to})):
 			taken = loan.security
-		CrownLoan.strike(state, id)
+		CrownLoan._strike(state, id)
 	else:
 		taken = loan.security
-	NewsBus.post(repo, state, LoanDefaulted.of(loan, paid, taken))
+	NewsBus.post(repo, state, LoanDefaulted._of(loan, paid, taken))
 	return loan
 
 ## A month of a town's revenue in default: its month of revenue, as far as the treasury
 ## holds, to the lender; the loan closes when nothing is left.
 static func __collect(repo: DataRepository, state: GameState, id: int, lines: Array[Change.OfMetric]) -> void:
-	var loan := CrownLoan.edit_of(state, id)
+	var loan := CrownLoan._edit_of(state, id)
 	var town := loan.security.burg
-	var revenue := revenue_of(repo, state, town) if is_crowns(repo, state, loan.security) else 0
+	var revenue := _revenue_of(repo, state, town) if _is_crowns(repo, state, loan.security) else 0
 	var gold := mini(mini(loan.left, revenue), __treasury(state))
 	__take(repo, state, loan.to, gold, Msg.make("loan.reason.tariff_paid",
 		{"lender": lender_word(repo, state, loan.to), "town": town, "gold": gold}), lines)
 	loan.left -= gold
 	if loan.left <= 0:
-		CrownLoan.strike(state, id)
+		CrownLoan._strike(state, id)
 
 ## Takes `gold` from the treasury for the lender, its line kept for the
 ## month's report.
@@ -431,7 +431,7 @@ static func __remember(repo: DataRepository, state: GameState, lender: String, m
 
 ## Whether the crown holds the security: a manor of the crown's; a town that
 ## stands in a manor, in a province the crown controls.
-static func is_crowns(repo: DataRepository, state: GameState, security: CrownLoan.Security) -> bool:
+static func _is_crowns(repo: DataRepository, state: GameState, security: CrownLoan.Security) -> bool:
 	if security.kind == CrownLoan.Security.MANOR:
 		return MapManors.is_manor(repo, security.cell) and MapManors.is_crowns(repo, state, security.cell)
 	var cell := int(MapEconomy.burg_cells(repo).get(security.burg, -1))

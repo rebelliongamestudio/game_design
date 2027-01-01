@@ -146,12 +146,12 @@ func test_a_start_takes_the_campaign_already_shown() -> void:
 	_start()
 	assert_same(k.state, shown._state())
 	assert_eq(made[0], 1)
-	assert_eq(SaveLoad.state_hash(k.state), SaveLoad.state_hash(SuiteData.campaign(k.data, 44)))
+	assert_eq(SaveLoad._state_hash(k.state), SaveLoad._state_hash(SuiteData.campaign(k.data, 44)))
 	_start()
 	assert_not_same(k.state, shown._state(), "a second start does not begin on a reign already played")
 	k.preview_campaign(7)
 	_start()
-	assert_eq(SaveLoad.state_hash(k.state), SaveLoad.state_hash(SuiteData.campaign(k.data, 44)), "one of another seed is not taken")
+	assert_eq(SaveLoad._state_hash(k.state), SaveLoad._state_hash(SuiteData.campaign(k.data, 44)), "one of another seed is not taken")
 
 
 func test_a_preview_outlasts_a_restart_and_no_other_reign() -> void:

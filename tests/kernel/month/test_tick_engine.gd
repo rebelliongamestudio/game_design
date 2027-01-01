@@ -338,7 +338,7 @@ func _reason(x: Variant) -> String:
 func test_the_first_day_tells_nothing_of_the_month_before() -> void:
 	var s := SuiteData.campaign(data, 42)
 	engine.advance(s)
-	assert_eq(NewsBus.waiting(s, OutsideListener._NAME), [] as Array[News])
+	assert_eq(NewsBus._waiting(s, OutsideListener._NAME), [] as Array[News])
 
 
 ## The buildings finished in the next day, [cell, building] each.

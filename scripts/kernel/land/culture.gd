@@ -6,7 +6,7 @@ var culture_code := ""
 var label := ""
 
 
-static func of(line: CsvLine) -> Culture:
+static func _of(line: CsvLine) -> Culture:
 	var out := Culture.new()
 	out.culture_code = line.text("culture_code")
 	out.label = line.text("label")

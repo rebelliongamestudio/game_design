@@ -32,8 +32,8 @@ func _manor_worth(gold: int, away_from := "") -> int:
 			continue
 		if away_from != "" and MapManors.province_house(data, s, s.land.province_of(cell)) == away_from:
 			continue
-		var worth := CrownLoans.security_worth(data, s, CrownLoan.Security.of_manor(cell))
-		if worth >= gold and (best < 0 or worth < CrownLoans.security_worth(data, s, CrownLoan.Security.of_manor(best))):
+		var worth := CrownLoans._security_worth(data, s, CrownLoan.Security.of_manor(cell))
+		if worth >= gold and (best < 0 or worth < CrownLoans._security_worth(data, s, CrownLoan.Security.of_manor(best))):
 			best = cell
 	assert_gt(best, -1, "the crown holds a manor worth %d" % gold)
 	return best
@@ -43,7 +43,7 @@ func _town() -> String:
 	var codes: Array = MapEconomy.burg_cells(data).keys()
 	codes.sort()
 	for burg: String in codes:
-		if CrownLoans.security_worth(data, s, CrownLoan.Security.of_tariff(burg)) > 0:
+		if CrownLoans._security_worth(data, s, CrownLoan.Security.of_tariff(burg)) > 0:
 			return burg
 	assert_true(false, "a crown town pays a tariff")
 	return ""
@@ -178,15 +178,15 @@ func _richest_town() -> String:
 	codes.sort()
 	var best := ""
 	for burg: String in codes:
-		if best == "" or CrownLoans.security_worth(data, s, CrownLoan.Security.of_tariff(burg)) \
-				> CrownLoans.security_worth(data, s, CrownLoan.Security.of_tariff(best)):
+		if best == "" or CrownLoans._security_worth(data, s, CrownLoan.Security.of_tariff(burg)) \
+				> CrownLoans._security_worth(data, s, CrownLoan.Security.of_tariff(best)):
 			best = burg
 	return best
 
 ## A guilds' loan against a town's tariff, short by half at its term.
 func _tariff_default() -> CrownLoan:
 	var town := _richest_town()
-	var gold := mini(CrownLoans.security_worth(data, s, CrownLoan.Security.of_tariff(town)), int(data.bal("guild_loan_stock")))
+	var gold := mini(CrownLoans._security_worth(data, s, CrownLoan.Security.of_tariff(town)), int(data.bal("guild_loan_stock")))
 	var loan := CrownLoans.borrow(data, s, "guilds", gold, {"tariff": town})
 	var short := _half(loan.repay)
 	assert_gt(short, 0)
@@ -213,7 +213,7 @@ func test_a_tariff_in_default_is_paid_until_cleared() -> void:
 		s.tick += 1
 		s.realm.treasury = 100000.0
 		var left := loan.left
-		var revenue := CrownLoans.revenue_of(data, s, town)
+		var revenue := CrownLoans._revenue_of(data, s, town)
 		assert_gt(revenue, 0)
 		CrownLoans.settle_month(data, s, 100000)
 		assert_eq(int(s.realm.treasury), 100000 - mini(left, revenue))
@@ -271,14 +271,14 @@ func test_a_security_lost_before_the_term_defaults_to_nothing() -> void:
 func test_a_loan_from_a_realm_at_war_is_still_repaid() -> void:
 	var town := _town()
 	var path := "economy.kingdoms.corwyn.treasury"
-	var gold := mini(CrownLoans.security_worth(data, s, CrownLoan.Security.of_tariff(town)),
+	var gold := mini(CrownLoans._security_worth(data, s, CrownLoan.Security.of_tariff(town)),
 		int(WorldFigures.value_of(data, s, path)))
 	assert_gt(gold, 0)
 	var loan := CrownLoans.borrow(data, s, "corwyn", gold, {"tariff": town})
 	loan.due_tick = s.tick
 	ForeignRealm.edit_of(s, "corwyn").standing = -100
 	ForeignRealm.edit_of(s, "corwyn").host_day = s.absolute_day()
-	assert_true(ForeignCourts.locked(data, s, "corwyn"))
+	assert_true(ForeignCourts._locked(data, s, "corwyn"))
 	s.realm.treasury = float(loan.repay + 10)
 	var theirs := float(WorldFigures.value_of(data, s, path))
 	CrownLoans.settle_month(data, s, 1000)

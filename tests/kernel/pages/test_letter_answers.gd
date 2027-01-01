@@ -97,7 +97,7 @@ func test_the_headlines_of_a_day() -> void:
 	var outside := OutsideListener.Heard.new()
 	outside.arrivals = [code]
 	outside.rides = CourierSystem.setting_out(repo, state, 0)
-	outside.buildings_done = [BuildingStands.of(repo.manors.keys()[0], "granary")]
+	outside.buildings_done = [BuildingStands._of(repo.manors.keys()[0], "granary")]
 	var day := DayEvents.of(state.absolute_day(), outside)
 	var said := letters.headlines_of(day)
 	assert_eq(said, DayNews._lines(repo, state, day))

@@ -268,10 +268,10 @@ func test_the_card_says_decree_not_stand_and_no_receipt_is_filed() -> void:
 func test_law_couriers_round_trip_the_save() -> void:
 	LawDecrees._decree(repo, s, "tax_rate", "7")
 	LawDecrees._decree(repo, s, "plunder", "allow")
-	var before := SaveLoad.state_hash(s)
+	var before := SaveLoad._state_hash(s)
 	var d: Dictionary = JSON.parse_string(JSON.stringify(s.to_dict()))
 	var back := SuiteData.load_save(repo, d)
-	assert_eq(SaveLoad.state_hash(back), before)
+	assert_eq(SaveLoad._state_hash(back), before)
 	assert_eq(back.post.couriers.size(), s.post.couriers.size())
 	var o: CourierOrder.Decree = back.post.couriers[0].first()
 	assert_eq(typeof(o.decree_id), TYPE_INT)
@@ -281,7 +281,7 @@ func test_law_couriers_round_trip_the_save() -> void:
 	var a := CourierArrivals.ride_day(repo, s)
 	var b := CourierArrivals.ride_day(repo, back)
 	assert_eq(a.size(), b.size())
-	assert_eq(SaveLoad.state_hash(back), SaveLoad.state_hash(s))
+	assert_eq(SaveLoad._state_hash(back), SaveLoad._state_hash(s))
 
 
 func test_a_law_courier_is_no_regiment_edge_in_the_ledger() -> void:

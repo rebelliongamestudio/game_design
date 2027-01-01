@@ -41,7 +41,7 @@ func test_the_month_is_reckoned_a_part_at_a_time() -> void:
 	assert_true(k.realm.is_reckoned())
 	assert_eq(k.state.fingerprints(), before)
 	assert_eq(k.realm.month_key(), key)
-	var fresh := RealmEconomy.recompute_all(k.data, k.state)
+	var fresh := RealmEconomy._recompute_all(k.data, k.state)
 	for province in k.land.provinces_of(mine):
 		assert_eq(RealmEconomy.province(k.data, k.state, province).tax, fresh[province].tax, province)
 

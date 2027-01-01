@@ -54,7 +54,7 @@ func test_a_courier_to_no_regiment_is_named_on_his_card() -> void:
 			Missive.new("siege", "credible", 1, MapTargets.on_map(repo, MapTarget.burg(town)), "A letter", []))),
 		["Courier to the king", "A letter from the camp before %s" % repo.burg_label(town)])
 	assert_eq(of.call("ordinary", Courier.TO_REALM + foe, CourierOrder.Letter.new("", "offer")),
-		["Courier to %s's court" % MarketSystem.label_of(repo, foe), "A letter about prisoners"])
+		["Courier to %s's court" % MarketSystem._label_of(repo, foe), "A letter about prisoners"])
 	assert_eq(of.call("ordinary", "", CourierOrder.Summons.new("Harrow")),
 		["Courier to House Harrow", "The summons"])
 

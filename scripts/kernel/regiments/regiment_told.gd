@@ -3,7 +3,7 @@ extends News
 ## Something the Marshal hears of a regiment (RegimentNews): its food, its deserters, its plunder.
 ## MarshalNews posts it, for the letters alone (NewsRegister).
 
-@export_group(UNLESS_AT_REST)
+@export_group(_UNLESS_AT_REST)
 var what: RegimentNews = null
 
 

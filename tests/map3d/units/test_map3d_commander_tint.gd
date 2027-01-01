@@ -150,7 +150,7 @@ func test_each_realms_commander_wears_his_soldiers_dye_on_his_body_only() -> voi
 func test_on_the_map_the_crowns_commanders_share_their_soldiers_colour() -> void:
 	var repo := SuiteData.repo()
 	var state := SuiteData.campaign(repo, 7)
-	var frozen := SaveLoad.state_hash(state)
+	var frozen := SaveLoad._state_hash(state)
 	var layer := _layer(repo, state)
 	var crown := repo.resolve_realm("player_realm")
 	var bodies: Array = []
@@ -166,13 +166,13 @@ func test_on_the_map_the_crowns_commanders_share_their_soldiers_colour() -> void
 	for body: Material in bodies:
 		assert_same(body, bodies[0], "one realm's commanders share one material")
 		assert_same(body.next_pass, _dyed(repo, crown))
-	assert_eq(SaveLoad.state_hash(state), frozen, "drawing only: nothing is saved")
+	assert_eq(SaveLoad._state_hash(state), frozen, "drawing only: nothing is saved")
 
 
 func test_on_the_map_a_seen_foes_commander_wears_the_foes_colour() -> void:
 	var repo := SuiteData.open_country(SuiteData.repo())
 	var state := Scenario.contact(repo, 10)
-	var frozen := SaveLoad.state_hash(state)
+	var frozen := SaveLoad._state_hash(state)
 	var layer := _layer(repo, state)
 	var foe := String(state.force.foes.keys()[0])
 	var realm := Units.realm_of(repo, foe, state)
@@ -187,7 +187,7 @@ func test_on_the_map_a_seen_foes_commander_wears_the_foes_colour() -> void:
 	var mesh := _mesh(theirs)
 	var cloth := Map3DFigureFront.source_of(mesh.get_surface_override_material(Map3DCommanderFigure.cloth_surface(mesh))) as BaseMaterial3D
 	assert_eq(cloth.albedo_texture, Map3DNationalFlag.texture_for(repo, layer.realm_flags, realm), "his banner is untouched")
-	assert_eq(SaveLoad.state_hash(state), frozen)
+	assert_eq(SaveLoad._state_hash(state), frozen)
 
 
 ## By night he carries a torch (Map3DUnitFires), a mesh of its own on his hand: his realm's dye is

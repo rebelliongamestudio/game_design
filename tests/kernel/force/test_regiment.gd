@@ -36,4 +36,4 @@ func test_a_bare_row_has_its_groups_at_rest() -> void:
 
 
 func test_no_key_is_claimed_twice() -> void:
-	assert_eq(Regiment.new().clashes(), [] as Array[String])
+	assert_eq(Regiment.new()._clashes(), [] as Array[String])

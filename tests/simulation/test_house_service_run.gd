@@ -57,7 +57,7 @@ func test_summoned_and_kept_the_houses_go_home_unpaid() -> void:
 	for i in (LAST - SAVED_AT):
 		_month(again)
 	assert_eq(again.state.tick, k.state.tick)
-	assert_eq(SaveLoad.state_hash(again.state), SaveLoad.state_hash(k.state),
+	assert_eq(SaveLoad._state_hash(again.state), SaveLoad._state_hash(k.state),
 		"the save plays on as the run it was taken from")
 
 

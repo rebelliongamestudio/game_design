@@ -51,7 +51,7 @@ var target_kind := ""
 var target_id := ""
 var think_day := 0
 var plunder := 0
-@export_group(UNLESS_AT_REST)
+@export_group(_UNLESS_AT_REST)
 var parent := ""
 var kept_home := ""
 var deployment: Deployment = null
@@ -67,7 +67,7 @@ class Deployment:
 	var town := ""
 	var started_day := 0
 	var complete := false
-	@export_group(UNLESS_AT_REST)
+	@export_group(_UNLESS_AT_REST)
 	var completed_day := -1
 
 

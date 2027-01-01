@@ -339,14 +339,14 @@ func test_fit_guns() -> void:
 
 func test_works_permille_hand_fixture() -> void:
 	# walls infantry defend 1300: scaled = 1000 + 300 × I / 1000
-	assert_eq(ArmyTerrain.works_permille(1300, 1000, false), 1300, "whole walls: the full works")
-	assert_eq(ArmyTerrain.works_permille(1300, 500, false), 1150, "half the walls: half the bonus")
-	assert_eq(ArmyTerrain.works_permille(1300, 0, false), 1000, "a breach: none")
+	assert_eq(BattleStrength._works_permille(1300, 1000, false), 1300, "whole walls: the full works")
+	assert_eq(BattleStrength._works_permille(1300, 500, false), 1150, "half the walls: half the bonus")
+	assert_eq(BattleStrength._works_permille(1300, 0, false), 1000, "a breach: none")
 	# a seat holder already has the full works: scaled / full
-	assert_eq(ArmyTerrain.works_permille(1300, 1000, true), 1000, "nothing taken from whole walls")
-	assert_eq(ArmyTerrain.works_permille(1300, 500, true), 884, "1150000 / 1300 = 884")
-	assert_eq(ArmyTerrain.works_permille(1300, 0, true), 769, "1000000 / 1300 = 769")
-	assert_eq(ArmyTerrain.works_permille(1000, 0, true), 1000, "an arm the walls do not help")
+	assert_eq(BattleStrength._works_permille(1300, 1000, true), 1000, "nothing taken from whole walls")
+	assert_eq(BattleStrength._works_permille(1300, 500, true), 884, "1150000 / 1300 = 884")
+	assert_eq(BattleStrength._works_permille(1300, 0, true), 769, "1000000 / 1300 = 769")
+	assert_eq(BattleStrength._works_permille(1000, 0, true), 1000, "an arm the walls do not help")
 
 
 func _works_factor(s: GameState, code: String) -> BattleStrength.Factor:
@@ -374,9 +374,9 @@ func test_the_works_factor_follows_the_walls() -> void:
 	var bows := repo.army_town_defence["walls|archers"].defend
 	s.siege.siege_to_write(f["id"])._bombarded(rec.engines_built, rec.engine_work, rec.engine_wear, 500, false)
 	var half := _works_factor(s, def).permille
-	assert_between(half, ArmyTerrain.works_permille(foot, 500, true), ArmyTerrain.works_permille(bows, 500, true), "half the bonus")
+	assert_between(half, BattleStrength._works_permille(foot, 500, true), BattleStrength._works_permille(bows, 500, true), "half the bonus")
 	s.siege.siege_to_write(f["id"])._bombarded(rec.engines_built, rec.engine_work, rec.engine_wear, 500, true)
 	var broken := _works_factor(s, def).permille
-	assert_between(broken, ArmyTerrain.works_permille(foot, 0, true), ArmyTerrain.works_permille(bows, 0, true), "a breach: none of it")
+	assert_between(broken, BattleStrength._works_permille(foot, 0, true), BattleStrength._works_permille(bows, 0, true), "a breach: none of it")
 	assert_lt(broken, half)
 	assert_null(_works_factor(s, f["code"]), "the attacker gets no works")

@@ -162,7 +162,7 @@ func test_a_faction_waits_until_the_king_has_heard_it() -> void:
 
 func test_a_faction_without_the_power_goes_back() -> void:
 	FactionSystem.found(data, s, PARTY, "petition", 90, [CORINA])
-	FactionSystem.commit(s, PARTY, FactionSystem.ALL, -80, Msg.make("faction.reason.cooled"))
+	FactionSystem.commit(s, PARTY, FactionSystem._ALL, -80, Msg.make("faction.reason.cooled"))
 	__month()
 	assert_eq(__party().stage, "grumbling")
 
@@ -175,7 +175,7 @@ func test_a_faction_without_its_leader_is_over() -> void:
 	__month()
 	assert_false(FactionSystem.stands(s, PARTY))
 	assert_eq(FactionSystem.admin_capacity(data, s), 0.0)
-	assert_eq(FactionSystem.commit(s, PARTY, FactionSystem.ALL, 5, "late"), {} as Dictionary[String, int])
+	assert_eq(FactionSystem.commit(s, PARTY, FactionSystem._ALL, 5, "late"), {} as Dictionary[String, int])
 
 
 ## Dead of an illness, gone from the court, or fallen at the head of his men: out of it the same day, and its power is
@@ -285,7 +285,7 @@ func test_a_faction_is_saved_as_it_stands() -> void:
 	assert_eq(kept.to_dict(), __party().to_dict())
 	assert_eq(kept.members[QUEEN].hidden, true)
 	assert_eq(StateRecord.save_list(kept.log), StateRecord.save_list(__party().log))
-	assert_eq(SaveLoad.state_hash(back), SaveLoad.state_hash(s))
+	assert_eq(SaveLoad._state_hash(back), SaveLoad._state_hash(s))
 
 
 ## The faction at obstruction, with Corina in it openly and the Queen not.
@@ -564,7 +564,7 @@ func test_who_leaves_the_court_leaves_his_command() -> void:
 		if s.force.military_rosters[unit].commander_id == DUKE:
 			code = unit
 	if code == "":
-		code = MilitaryCommanders.serving(s).values()[0]
+		code = MilitaryCommanders._serving(s).values()[0]
 		s.force.roster_to_write(code).appoint(s.absolute_day(), DUKE, s.force.military_rosters[code].commander_cohort_id, "test")
 	EventEffects.apply("leave_court:%s:taken" % DUKE, s, data)
 	assert_eq(s.force.military_rosters[code].commander_id, "")
@@ -706,7 +706,7 @@ func test_a_party_that_was_bought_off_is_spent() -> void:
 	__late([CORINA, EDGAR])
 	assert_false(FactionSystem.spent(data, s, PARTY))
 	s.court.event_state_to_write().flags.append_array(["petition_granted", "obstruction_bought"])
-	FactionSystem.commit(s, PARTY, FactionSystem.ALL, -30, "bought")
+	FactionSystem.commit(s, PARTY, FactionSystem._ALL, -30, "bought")
 	__month()
 	assert_eq(__party().stage, "grumbling")
 	assert_gt(__party().members.size(), 1, "his friends are still in it, by name")

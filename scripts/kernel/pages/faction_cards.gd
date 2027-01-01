@@ -52,9 +52,7 @@ static func __say_war(page: FactCard, repo: DataRepository, state: GameState) ->
 		page.say("revolt_over", Msg.make("letter.text.revolt_" + state.realm.revolt.verdict))
 		page.say("revolt_why", state.realm.revolt.reason)
 		return
-	var told := RevoltReport.standing(repo, state)
-	for field in told:
-		page.say(field, told[field])
+	RevoltReport.say_standing(page, repo, state)
 	for way in RevoltReport.ways(repo, state, Revolt.WON):
 		page.say("revolt_win", way)
 	for way in RevoltReport.ways(repo, state, Revolt.LOST):

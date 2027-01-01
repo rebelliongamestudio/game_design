@@ -104,7 +104,7 @@ class Lasts:
 class Cut:
 	extends Supply
 	var by := ""   ## his realm, or his host
-	@export_group(UNLESS_AT_REST)
+	@export_group(_UNLESS_AT_REST)
 	## Where, in whole metres.
 	var place_x_m := 0
 	var place_y_m := 0

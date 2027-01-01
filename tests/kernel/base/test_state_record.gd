@@ -57,9 +57,9 @@ class Post:
 	extends StateRecord
 	var name := ""
 	var men := 0
-	@export_group(UNLESS_AT_REST)
+	@export_group(_UNLESS_AT_REST)
 	var breach := 0
-	@export_group(FLAT_PARTS)
+	@export_group(_FLAT_PARTS)
 	var tent := Tent2.new()
 
 	func _new_part(_field: String) -> StateRecord:
@@ -69,14 +69,14 @@ class Post:
 class Tent2:
 	extends StateRecord
 	var beds := 0
-	@export_group(UNLESS_AT_REST)
+	@export_group(_UNLESS_AT_REST)
 	var torn := false
 
 
 class Fort:
 	extends Post
 	var walls := 1
-	@export_group(UNLESS_AT_REST)
+	@export_group(_UNLESS_AT_REST)
 	var note: Variant = ""
 
 
@@ -211,7 +211,7 @@ func test_a_clone_shares_nothing() -> void:
 func test_every_write_moves_the_change_key() -> void:
 	var table := {"c": _camp()}
 	var key := StateRecord.revision_of(table)
-	(StateRecord.edit(table, "c") as Camp).pitch("b_2", 4)
+	(StateRecord._edit_held(table, "c") as Camp).pitch("b_2", 4)
 	assert_ne(StateRecord.revision_of(table), key)
 
 
@@ -254,21 +254,21 @@ func test_fields_taken_from_another_record_are_saved_as_it_saves_them() -> void:
 func test_a_shared_record_is_cloned_once_for_the_writer() -> void:
 	var c := _camp()
 	var mine := {"c": c}
-	assert_true(is_same(StateRecord.edit(mine, "c"), c), "nobody else holds it")
+	assert_true(is_same(StateRecord._edit_held(mine, "c"), c), "nobody else holds it")
 	var handed_out: Dictionary = StateRecord.hand_out(mine)
-	var twin := StateRecord.edit(mine, "c") as Camp
+	var twin := StateRecord._edit_held(mine, "c") as Camp
 	assert_false(is_same(twin, c))
 	twin.pitch("b_2", 4)
-	assert_true(is_same(StateRecord.edit(mine, "c"), twin), "his own from then on")
+	assert_true(is_same(StateRecord._edit_held(mine, "c"), twin), "his own from then on")
 	assert_eq((handed_out["c"] as Camp).to_dict(), _saved(), "what was handed out never changes")
-	assert_true(c.is_shared())
-	assert_false(twin.is_shared())
+	assert_true(c._is_shared())
+	assert_false(twin._is_shared())
 
 
 func test_a_list_s_record_is_cloned_the_same_way() -> void:
 	var mine: Array[Camp] = [_camp()]
 	var handed_out: Array = StateRecord.hand_out(mine)
-	(StateRecord.edit_at(mine, 0) as Camp).set_breach(3)
+	(StateRecord._edit_held_at(mine, 0) as Camp).set_breach(3)
 	assert_eq((handed_out[0] as Camp).to_dict(), _saved())
 	assert_eq(mine[0].breach, 3)
 
@@ -276,9 +276,9 @@ func test_a_list_s_record_is_cloned_the_same_way() -> void:
 func test_a_written_record_that_is_shared_is_found() -> void:
 	var roster := UnitRoster.new()
 	var began := {roster: roster.fingerprint()}
-	assert_eq(StateTx.changed(began), [] as Array[String])
+	assert_eq(StateTx._changed(began), [] as Array[String])
 	roster.commander_id = "nobody"
-	assert_eq(StateTx.changed(began), ["UnitRoster"] as Array[String])
+	assert_eq(StateTx._changed(began), ["UnitRoster"] as Array[String])
 
 
 ## The suite listens for a write to a shared record and fails the test (tests/pre_run.gd); here the
@@ -426,13 +426,13 @@ func _other(record: StateRecord, field: String) -> Variant:
 		TYPE_STRING: return now + "x"
 		TYPE_ARRAY:
 			var list: Array = now.duplicate()
-			list.append(_one_of(list.get_typed_script()) if StateRecord.holds_records(list) \
+			list.append(_one_of(list.get_typed_script()) if StateRecord._holds_records(list) \
 				else type_convert(1, list.get_typed_builtin()) if list.is_typed() else 1)
 			return list
 		TYPE_DICTIONARY:
 			var table: Dictionary = now.duplicate()
 			table[type_convert("x", table.get_typed_key_builtin()) if table.is_typed_key() else "x"] = \
-				_one_of(table.get_typed_value_script()) if StateRecord.holds_records(table) \
+				_one_of(table.get_typed_value_script()) if StateRecord._holds_records(table) \
 				else type_convert(1, table.get_typed_value_builtin()) if table.is_typed_value() else 1
 			return table
 	var is_part: bool = record.get_property_list().any(func(p: Dictionary) -> bool:
@@ -443,8 +443,8 @@ func _other(record: StateRecord, field: String) -> Variant:
 func test_every_record_of_the_corpus_reads_back_as_saved() -> void:
 	for name: String in Corpus.NAMES:
 		var s := Corpus.build(name)
-		for field in GameState.RECORDS:
-			for record: StateRecord in StateRecord.records_in(s.get(field)):
+		for field in GameState._RECORDS:
+			for record: StateRecord in StateRecord._records_in(s.get(field)):
 				var again: StateRecord = (record.get_script() as Script).new()
 				again.read(record.to_dict())
 				if again.to_dict() != record.to_dict():
@@ -464,7 +464,7 @@ func test_an_outcome_is_saved_again_as_it_was_loaded() -> void:
 	assert_eq(JSON.stringify(OrderOutcome.of_row(outcome.to_dict()).to_dict(), "", false), saved)
 
 
-## GameState.RECORDS names every field that holds records, and only those.
+## GameState._RECORDS names every field that holds records, and only those.
 func test_the_state_names_the_fields_that_hold_records() -> void:
 	var s := Corpus.build("opening")
 	s.court.open_event(PendingEvent._of("c0_01"))   # null while nothing waits
@@ -475,12 +475,12 @@ func test_the_state_names_the_fields_that_hold_records() -> void:
 		if p["usage"] & PROPERTY_USAGE_SCRIPT_VARIABLE:
 			var value: Variant = s.get(p["name"])
 			var of_records := false
-			for held: Variant in StateRecord.records_in(value) if value is Dictionary or value is Array else [value]:
+			for held: Variant in StateRecord._records_in(value) if value is Dictionary or value is Array else [value]:
 				of_records = of_records or held is StateRecord
 			if of_records:
-				assert_true(p["name"] in GameState.RECORDS or value is SubjectData, p["name"])
-	for field in GameState.RECORDS:
-		assert_true(StateRecord.holds_records(s.get(field)), field)
+				assert_true(p["name"] in GameState._RECORDS or value is SubjectData, p["name"])
+	for field in GameState._RECORDS:
+		assert_true(StateRecord._holds_records(s.get(field)), field)
 
 
 ## A group of fields the save keeps flat in its owner's row (a flat part).
@@ -584,13 +584,13 @@ func test_a_flat_part_is_cloned_and_fingerprinted_with_its_owner() -> void:
 
 
 func test_two_claims_on_one_key_are_an_error() -> void:
-	assert_eq(Clash.new().clashes(), ["the key halt_day is claimed by the flat part route and by its own field"] as Array[String])
-	assert_eq(Column.new().clashes(), [] as Array[String])
+	assert_eq(Clash.new()._clashes(), ["the key halt_day is claimed by the flat part route and by its own field"] as Array[String])
+	assert_eq(Column.new()._clashes(), [] as Array[String])
 
 
 func test_no_record_of_the_kernel_claims_a_key_twice() -> void:
 	for script in _classes():
-		assert_eq((script.new() as StateRecord).clashes(), [] as Array[String], script.get_global_name())
+		assert_eq((script.new() as StateRecord)._clashes(), [] as Array[String], script.get_global_name())
 
 
 func test_a_flat_part_inside_a_flat_part_lies_in_the_same_row() -> void:

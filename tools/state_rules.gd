@@ -66,7 +66,7 @@ static func __cohorts(repo: DataRepository, state: GameState, out: Array[String]
 	var serves := {}
 	for id: String in state.force.military_cohorts:
 		var c := state.force.military_cohorts[id]
-		var why: Variant = MilitaryRoster.cohort_error(repo, c)
+		var why: Variant = MilitaryRoster._cohort_error(repo, c)
 		if c.id != id or not Msg.is_blank(why):
 			out.append("cohort %s: %s %s" % [id, why, c.to_dict()])
 		if rostered.get(id, "") != c.unit_code:
@@ -370,7 +370,7 @@ static func __manors(repo: DataRepository, state: GameState, out: Array[String])
 	for id in state.land.roads:
 		var here := state.land.at(id) as Province
 		__want(out, here.road >= 0 and here.road <= state.tick, "a road in %s since %d" % [here.code, here.road])
-	for cell in state.land.cells_where(func(here: Manor) -> bool: return here.rate != Manor.IN_FULL):
+	for cell in state.land.cells_where(func(here: Manor) -> bool: return here.rate != Manor._IN_FULL):
 		__want(out, ManorBuildings.WORKSHOP in state.land.manor(cell).buildings, "manor %d has a workshop's rate and no workshop" % cell)
 	var last := {}
 	for line in state.country.manor_log:

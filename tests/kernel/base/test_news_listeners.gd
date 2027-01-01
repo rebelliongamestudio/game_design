@@ -45,7 +45,7 @@ func test_all_news_is_read_back_from_a_file_as_it_was() -> void:
 	for news in __every_news():
 		var row := {"kind": news.kind()}.merged(news.to_dict())
 		var read: Dictionary = SavedValues.decode_values(JSON.parse_string(JSON.stringify(SavedValues.encode_values(row))))
-		var back := table.of_saved(read)
+		var back := table._of_saved(read)
 		assert_eq(var_to_str(back.to_dict()), var_to_str(news.to_dict()), var_to_str(news.to_dict()))
 
 
@@ -84,10 +84,10 @@ func __every_news() -> Array[News]:
 		elif script in [LoanComesDue, LoanDefaulted]:
 			var loan := __filled(CrownLoan.new(), ["_plan"]) as CrownLoan
 			loan.security = CrownLoan.Security.of_tariff("i5")
-			out.append(LoanComesDue.of(loan, 2) if script == LoanComesDue else LoanDefaulted.of(loan, 7, loan.security))
+			out.append(LoanComesDue._of(loan, 2) if script == LoanComesDue else LoanDefaulted._of(loan, 7, loan.security))
 		else:
 			out.append(__filled(script.new(), []) as News)
-		assert_true(NewsRegister._table().knows(out[-1].kind()))
+		assert_true(NewsRegister._table()._knows(out[-1].kind()))
 	assert_gt(out.size(), 20)
 	return out
 

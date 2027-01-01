@@ -93,8 +93,8 @@ func test_opinion_and_attribute_paths_go_through_the_character_logs() -> void:
 
 func test_set_enum_accepts_only_listed_values() -> void:
 	var path := "political.diplomacy.player_realm>%s.stance" % _other_kingdom()
-	assert_false(WorldLedger.set_enum(data, state, path, "Dragon", "why", "test").moved())
-	var out := WorldLedger.set_enum(data, state, path, "Enemy", "a border raid", "test")
+	assert_false(WorldLedger._set_enum(data, state, path, "Dragon", "why", "test").moved())
+	var out := WorldLedger._set_enum(data, state, path, "Enemy", "a border raid", "test")
 	assert_true(out.moved(), str(out.refused))
 	assert_eq(String(WorldFigures.value_of(data, state, path)), "Enemy")
 

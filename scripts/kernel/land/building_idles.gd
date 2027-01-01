@@ -5,10 +5,10 @@ extends News
 
 var cell := -1
 var building := ""
-var missing: Array = []   ## the goods it lacks (IndustrySystem.missing_of)
+var missing: Array = []   ## the goods it lacks (IndustrySystem._missing_of)
 
 
-static func of(p_cell: int, p_building: String, p_missing: Array) -> BuildingIdles:
+static func _of(p_cell: int, p_building: String, p_missing: Array) -> BuildingIdles:
 	var out := BuildingIdles.new()
 	out.cell = p_cell
 	out.building = p_building

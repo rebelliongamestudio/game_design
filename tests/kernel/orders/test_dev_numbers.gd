@@ -48,9 +48,9 @@ func __regiment() -> String:
 
 func test_nothing_is_shown_or_set_while_dev_mode_is_off() -> void:
 	DevMode.on = false
-	var before := SaveLoad.state_hash(k.state)
+	var before := SaveLoad._state_hash(k.state)
 	assert_eq(__set("metrics.treasury", 5.0)["key"], "dev.refused.off")
-	assert_eq(SaveLoad.state_hash(k.state), before)
+	assert_eq(SaveLoad._state_hash(k.state), before)
 	for kind in DevNumbers.KINDS:
 		assert_eq(k.dev.subjects(kind).size(), 0, kind)
 
@@ -95,10 +95,10 @@ func test_a_number_is_what_it_was_set_to_and_the_save_keeps_it() -> void:
 	}
 	for path: String in asked:
 		assert_eq(__set(path, asked[path]), Msg.ok(), path)
-	var read := GameState.from_dict(JSON.parse_string(JSON.stringify(k.state.to_dict(), "", true, true)))
+	var read := GameState._from_dict(JSON.parse_string(JSON.stringify(k.state.to_dict(), "", true, true)))
 	for path: String in asked:
 		assert_almost_eq(__now(path), float(asked[path]), 0.001, path)
-	assert_eq(SaveLoad.state_hash(read), SaveLoad.state_hash(k.state))
+	assert_eq(SaveLoad._state_hash(read), SaveLoad._state_hash(k.state))
 	assert_eq(DevelopmentSystem.tier(k.state, raider, "chivalry"), 2, "the tier goes with the score")
 	assert_string_contains(str(k.state.to_dict()["purse_month"]), "dev.reason.gold")
 
@@ -120,8 +120,8 @@ func test_a_market_s_numbers_are_set_and_read_back() -> void:
 	var market := k.state.market.provinces[code]
 	assert_eq([market.civil.stock, market.strategic.stock, market.civil.price, market.strategic.price], [123, 45, 1450, 700])
 	assert_eq(market.hands, 1200)
-	var read := GameState.from_dict(JSON.parse_string(JSON.stringify(k.state.to_dict(), "", true, true)))
-	assert_eq(SaveLoad.state_hash(read), SaveLoad.state_hash(k.state))
+	var read := GameState._from_dict(JSON.parse_string(JSON.stringify(k.state.to_dict(), "", true, true)))
+	assert_eq(SaveLoad._state_hash(read), SaveLoad._state_hash(k.state))
 
 	for pool: String in GoodWorth.POOLS:
 		var stock := DevNumbers._figure_at(k.data, k.state, path + pool + "_stock")
@@ -174,14 +174,14 @@ func test_a_law_stands_everywhere_at_once() -> void:
 
 func test_what_is_out_of_range_or_no_number_changes_nothing() -> void:
 	var person := k.dev.subjects(DevNumbers.PERSON)[0]
-	var before := SaveLoad.state_hash(k.state)
+	var before := SaveLoad._state_hash(k.state)
 	var revision := k.revision
 	for asked: Array in [["metrics.unrest", 101.0], ["metrics.unrest", -1], ["metrics.unrest", NAN], ["metrics.unrest", "many"],
 			["attribute.%s.health" % person, 0]]:
 		assert_eq(__set(asked[0], asked[1])["key"], "dev.refused.out_of_range", str(asked))
 	for path: String in ["metrics.tax_income", "metrics.army_quality", "metrics.tax_rate", "house.nobody.purse", "law.none", "nothing", ""]:
 		assert_eq(__set(path, 1)["key"], "dev.refused.no_number", path)
-	assert_eq(SaveLoad.state_hash(k.state), before)
+	assert_eq(SaveLoad._state_hash(k.state), before)
 	assert_eq(k.revision, revision)
 
 

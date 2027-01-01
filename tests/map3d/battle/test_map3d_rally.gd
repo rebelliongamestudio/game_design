@@ -58,7 +58,7 @@ func test_a_battle_over_walks_the_unit_out() -> void:
 	var fought: Vector2 = layer.shown_positions()[foe]
 	Battle.take_off(state, Battle.ids(state))
 	Regiment.edit_of(state, foe).x_m = state.force.foes[foe].x_m + 2000
-	var kept := SaveLoad.state_hash(state)
+	var kept := SaveLoad._state_hash(state)
 	layer.refresh()
 	var piece: Map3DPiece = layer.built_piece(foe)
 	assert_false(piece.in_battle())
@@ -74,7 +74,7 @@ func test_a_battle_over_walks_the_unit_out() -> void:
 	for i in (piece.build.figs as Array).size():
 		assert_almost_eq((piece.build.figs[i] as Node3D).rotation.y, 0.0, 0.001)
 		assert_false((piece.build.anims[i] as AnimationPlayer).has_meta("duel"), "and plays with his piece again")
-	assert_eq(SaveLoad.state_hash(state), kept, "view only")
+	assert_eq(SaveLoad._state_hash(state), kept, "view only")
 
 
 ## A unit out of sight as its battle ends walks off and fades; it never blinks out.

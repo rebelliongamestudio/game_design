@@ -8,7 +8,7 @@ var event_id := ""
 var title_key := ""
 var voice := ""
 var choices: Array[Choice] = []
-@export_group(UNLESS_AT_REST)
+@export_group(_UNLESS_AT_REST)
 var note := {}   ## a message said before its scene (what decided an ending); {} for none
 
 

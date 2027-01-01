@@ -20,11 +20,12 @@ static func is_over(state: GameState, faction: String) -> bool:
 		and state.realm.factions[faction].stage == FactionStage.OPEN_REVOLT
 
 
-## Who is in arms, on what land, with how many men as last seen, and until when the realm waits: a message for each of
-## these fields of the faction's page (FactionCards), in its order.
-static func standing(repo: DataRepository, state: GameState) -> Dictionary[String, Dictionary]:
-	return {"revolt_houses": __houses(state), "revolt_land": __land(repo, state), "revolt_men": __men(state),
-		"revolt_until": __until(repo, state)}
+## Writes on the faction's `page` who is in arms, on what land, with how many men as last seen, and until when the realm waits.
+static func say_standing(page: FactCard, repo: DataRepository, state: GameState) -> void:
+	page.say("revolt_houses", __houses(state))
+	page.say("revolt_land", __land(repo, state))
+	page.say("revolt_men", __men(state))
+	page.say("revolt_until", __until(repo, state))
 
 
 ## The houses in arms.

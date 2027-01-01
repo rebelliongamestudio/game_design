@@ -66,7 +66,7 @@ class Rivers:
 
 
 func _init() -> void:
-	var map := DataRepository.default_pack_id()
+	var map := DataRepository._default_pack_id()
 	var args := OS.get_cmdline_user_args()
 	var at := args.find("--map")
 	if at >= 0 and at + 1 < args.size():
@@ -105,10 +105,10 @@ static func mend_pack(data_dir: String, sea: Image, drawn: Rivers) -> Mended:
 	var steps := int(DataCsv.parse_csv("res://data/screens/map3d/balance.csv", ["key", "value"]).filter(
 		func(r: Dictionary) -> bool: return r["key"] == "map_route_smoothing_steps")[0]["value"])
 	var rivers: Array = DataCsv.parse_csv(data_dir + "/geography/rivers.csv", ["points"]).map(
-		func(r: Dictionary) -> PackedVector2Array: return MapGeometry.parse_points(String(r["points"])))
+		func(r: Dictionary) -> PackedVector2Array: return MapGeometry._parse_points(String(r["points"])))
 	var rows: Array = DataCsv.parse_csv(path, ["route_code", "group", "points"])
 	var land := rows.filter(func(r: Dictionary) -> bool: return String(r["group"]) in GROUPS)
-	var before: Array = land.map(func(r: Dictionary) -> PackedVector2Array: return MapGeometry.parse_points(String(r["points"])))
+	var before: Array = land.map(func(r: Dictionary) -> PackedVector2Array: return MapGeometry._parse_points(String(r["points"])))
 	var towns: Dictionary = {}
 	for burg: Dictionary in DataCsv.parse_csv(data_dir + "/political/burgs.csv", ["x", "y"]):
 		towns[Vector2(float(burg["x"]), float(burg["y"]))] = true

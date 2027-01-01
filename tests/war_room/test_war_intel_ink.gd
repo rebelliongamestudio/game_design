@@ -102,7 +102,7 @@ func test_a_known_hazard_is_hatched_and_named_and_an_unknown_is_not() -> void:
 	assert_gt((mine[0]["edges"] as Array).size(), 0, "outlined")
 	assert_eq(String(mine[0]["ink"]), "water")
 	var before := WarIntelInk.cache_key(SuiteData.war_room(repo, state), s.index)
-	Hazards.end_now(state, "hz")
+	Hazards._end_now(state, "hz")
 	assert_ne(WarIntelInk.cache_key(SuiteData.war_room(repo, state), s.index), before, "an ending redraws the layer")
 
 

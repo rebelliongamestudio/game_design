@@ -168,7 +168,7 @@ func __day() -> String:
 func __adopt(save: Dictionary) -> void:
 	__king = Policies.new(__repo)
 	__king.kernel = Kernel.new(__repo)
-	var state := GameState.from_dict(save)
+	var state := GameState._from_dict(save)
 	if __arg("--learned", "") != "":
 		SuiteData.master(__repo, state, __arg("--learned", ""))
 	__king.run(&"adopt_state", [state])
@@ -200,7 +200,7 @@ func __play(save: Dictionary, plan: String, nth: int, cut: int) -> Dictionary:
 	if __learn_of_a_town(nth):
 		__march_and_sit(plan, cut)
 	__out["lost"] = int(__out["men"]) - __living()
-	__out["state"] = SaveLoad.state_hash(__state())
+	__out["state"] = SaveLoad._state_hash(__state())
 	return __out
 
 

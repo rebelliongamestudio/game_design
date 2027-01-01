@@ -54,9 +54,9 @@ func test_merged_herald_uses_original_party_from_either_source_and_orientation()
 			assert_eq(rows.size(), 1, "An active carried agreement retains its herald")
 			if not rows.is_empty():
 				assert_eq(rows[0].unit_code, f.protected, "An unrelated ally cannot carry the herald")
-			var before := SaveLoad.state_hash(f.state)
+			var before := SaveLoad._state_hash(f.state)
 			assert_eq(Rows.of(_heralds(f)), Rows.of(rows))
-			assert_eq(SaveLoad.state_hash(f.state), before)
+			assert_eq(SaveLoad._state_hash(f.state), before)
 			f.state = Scenario.roundtrip(f.state)
 			assert_eq(Rows.of(_heralds(f)), Rows.of(rows), "JSON preserves original source parties and signal")
 

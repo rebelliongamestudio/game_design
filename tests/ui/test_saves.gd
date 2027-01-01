@@ -149,10 +149,10 @@ func test_what_cannot_be_read_is_listed_and_says_so() -> void:
 	await __reign(5)
 	await SavesList.save(root)
 	var whole := FileAccess.get_file_as_string(save_path())
-	var mine := '"version": %d' % GameState.SAVE_VERSION
+	var mine := '"version": %d' % GameState._SAVE_VERSION
 	assert_string_contains(whole, mine)
-	for other: Array in [["reign_2", whole.replace(mine, '"version": %d' % (GameState.MIN_SAVE_VERSION - 1))],
-			["reign_3", whole.replace(mine, '"version": %d' % (GameState.SAVE_VERSION + 1))],
+	for other: Array in [["reign_2", whole.replace(mine, '"version": %d' % (GameState._MIN_SAVE_VERSION - 1))],
+			["reign_3", whole.replace(mine, '"version": %d' % (GameState._SAVE_VERSION + 1))],
 			["reign_4", whole.left(whole.length() / 2)], ["reign_5", "not a save"], ["reign_6", ""]]:
 		var file := FileAccess.open(session.saves.folder.path_join(other[0] + ".json"), FileAccess.WRITE)
 		file.store_string(other[1])

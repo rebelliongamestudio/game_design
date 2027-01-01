@@ -158,9 +158,9 @@ func test_the_month_as_it_is_is_worked_out_once_and_follows_the_land() -> void:
 	}
 	for what: String in moves:
 		var was := __figures(said)
-		var before := RealmEconomy.province_key(repo, s, province)
+		var before := RealmEconomy._province_key(repo, s, province)
 		moves[what].call()
-		assert_ne(RealmEconomy.province_key(repo, s, province), before, what)
+		assert_ne(RealmEconomy._province_key(repo, s, province), before, what)
 		said = LawAhead._of(repo, s, "tax_rate", "8")
 		assert_eq(__figures(said), __figures(LawAhead._of(repo, s.copy(), "tax_rate", "8")), what + ": as one works it out who has kept nothing")
 		if what in ["more people", "another lord", "the tax there"]:

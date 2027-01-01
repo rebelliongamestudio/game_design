@@ -12,10 +12,10 @@ extends RefCounted
 ## precision"), which IS bit-exact (0/10000 mismatches on the same corpus).
 const _ENCODED_FLOAT_LEN := 17 # "f" + 16 hex nibbles of a float64
 
-static func float_to_hex(v: float) -> String:
+static func _float_to_hex(v: float) -> String:
 	return PackedFloat64Array([v]).to_byte_array().hex_encode()
 
-static func hex_to_float(s: String) -> float:
+static func _hex_to_float(s: String) -> float:
 	return s.hex_decode().decode_double(0)
 
 ## True iff s is "i" followed by the canonical rendering of a 64-bit int —
@@ -32,7 +32,7 @@ static func _is_encoded_int(s: String) -> bool:
 ## produced by encode_values below. Strict on purpose: game content strings
 ## (event ids, reasons, trait names) never accidentally match this 17-char
 ## shape, but the decoder checks anyway rather than assuming.
-static func is_encoded_float(s: String) -> bool:
+static func _is_encoded_float(s: String) -> bool:
 	if s.length() != _ENCODED_FLOAT_LEN or s.unicode_at(0) != 102: # 'f'
 		return false
 	for i in range(1, _ENCODED_FLOAT_LEN):
@@ -46,7 +46,7 @@ static func is_encoded_float(s: String) -> bool:
 ## Recursively encodes every int/float leaf in an arbitrarily-nested
 ## Dictionary/Array/scalar, so no float is left to JSON's own number
 ## text, which can be off in the last bit. A text passes through unchanged, but for one that looks
-## like such a number (WORDS_MARK).
+## like such a number (__WORDS_MARK).
 ##
 ## Ints and floats encode differently on purpose: JSON.parse
 ## hands back EVERY number as a float — verified 4.7.2, and ints above 2^53
@@ -58,8 +58,8 @@ static func encode_values(value):
 	if type == TYPE_STRING:   # most of a save: looked at no further than it needs
 		var words: String = value
 		var first := words.unicode_at(0) if words != "" else 0
-		if (first == 105 and _is_encoded_int(words)) or (first == 102 and is_encoded_float(words)) or first == 61:   # i, f, =
-			return WORDS_MARK + words
+		if (first == 105 and _is_encoded_int(words)) or (first == 102 and _is_encoded_float(words)) or first == 61:   # i, f, =
+			return __WORDS_MARK + words
 		return words
 	if type == TYPE_INT:
 		return "i" + str(value)
@@ -74,13 +74,13 @@ static func encode_values(value):
 			out.append(encode_values(v))
 		return out
 	if type == TYPE_FLOAT:
-		return "f" + float_to_hex(value)
+		return "f" + _float_to_hex(value)
 	return value
 
 
 ## Before a text that would be read back as a number, or that begins with the mark itself: the player's own words may
 ## (what the king says is remembered).
-const WORDS_MARK := "="
+const __WORDS_MARK := "="
 
 
 ## A plain JSON value with every number made whole again (JSON reads them as
@@ -147,10 +147,10 @@ static func __decoded(value, known: Dictionary):
 				out.append(__decoded(v, known))
 			return out
 		TYPE_STRING:
-			if is_encoded_float(value):
-				return hex_to_float(value.substr(1))
+			if _is_encoded_float(value):
+				return _hex_to_float(value.substr(1))
 			if _is_encoded_int(value):
 				return value.substr(1).to_int()
-			if value.begins_with(WORDS_MARK):
+			if value.begins_with(__WORDS_MARK):
 				return value.substr(1)
 	return value

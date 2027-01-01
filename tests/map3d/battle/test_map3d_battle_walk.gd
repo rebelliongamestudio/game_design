@@ -169,7 +169,7 @@ func test_entering_a_battle_walks_the_figures_in() -> void:
 	assert_false(block.in_battle())
 	var stood: Array = (block.build.figs as Array).map(func(fig: Node3D) -> Vector2: return Vector2(fig.global_position.x, fig.global_position.z))
 	assert_false(BattleContacts.discover_contacts(repo, state).is_empty(), "real contact starts the encounter")
-	var frozen := SaveLoad.state_hash(state)
+	var frozen := SaveLoad._state_hash(state)
 	layer.refresh()
 	var piece: Map3DPiece = layer.built_piece(foe)
 	assert_true(piece.in_battle())
@@ -202,7 +202,7 @@ func test_entering_a_battle_walks_the_figures_in() -> void:
 	assert_false(bool(piece.battle.easing))
 	layer.step(0.1)
 	assert_ne(String(piece.clip.action), "MARCH", "arrived, it stands")
-	assert_eq(SaveLoad.state_hash(state), frozen, "drawing never changes the saved battle")
+	assert_eq(SaveLoad._state_hash(state), frozen, "drawing never changes the saved battle")
 
 
 func test_a_loaded_save_places_its_battle_without_a_walk() -> void:

@@ -64,11 +64,11 @@ func test_the_table_offers_three_a_side() -> void:
 
 
 func test_nothing_is_open_below_the_tier() -> void:
-	assert_eq(Learnings.choices(repo, s), [] as Array[LearningRule])
+	assert_eq(Learnings._choices(repo, s), [] as Array[LearningRule])
 	assert_eq(__refusal("bombard"), "order.refused.learning_tier")
 	assert_eq(__refusal("no_such_thing"), "order.refused.learning_unknown")
 	__reach("renaissance")
-	assert_eq(Learnings.choices(repo, s).map(func(r: LearningRule) -> String: return r.code), ["bombard", "masons_school", "printing_house"])
+	assert_eq(Learnings._choices(repo, s).map(func(r: LearningRule) -> String: return r.code), ["bombard", "masons_school", "printing_house"])
 	assert_eq(__refusal("couched_lance"), "order.refused.learning_tier", "each side by its own score")
 	s.realm.treasury = repo.learnings["bombard"].gold - 1.0
 	s.realm.lord_gold = 0.0
@@ -194,9 +194,9 @@ func test_the_bombard_is_the_kings_choice_and_the_others_tier() -> void:
 func test_effect_rows_hold_the_tiers_and_the_mastered() -> void:
 	s.country.development_to_write(player).tier_renaissance = 1
 	SuiteData.master(repo, s, "printing_house")
-	var rows := DevelopmentSystem.effect_rows(repo, s, player, "church_opinion")
+	var rows := DevelopmentSystem._effect_rows(repo, s, player, "church_opinion")
 	assert_eq(rows.map(func(r: DevelopmentEffect) -> bool: return r is LearningEffect), [false, true])
-	assert_eq(DevelopmentSystem.effect_rows(repo, s, repo.resolve_realm("raider_realm"), "church_opinion").filter(
+	assert_eq(DevelopmentSystem._effect_rows(repo, s, repo.resolve_realm("raider_realm"), "church_opinion").filter(
 		func(r: DevelopmentEffect) -> bool: return r is LearningEffect).size(), 0)
 	var lines := DevelopmentSystem.month_lines(repo, s, 0).filter(func(l: Change.OfMetric) -> bool: return l.metric == "legitimacy")
 	assert_eq(lines.size(), 1)

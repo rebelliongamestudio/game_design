@@ -93,7 +93,7 @@ func test_one_mode_swaps_models_legend_and_unit_rectangles_without_state_changes
 		return
 	var view := _view()
 	var st := view._ctx.game.reign._state()
-	var before := SaveLoad.state_hash(st)
+	var before := SaveLoad._state_hash(st)
 	var geometry := StateRecord.save_list(st.battle.battles)
 	assert_false(view._mode.symbols)
 	assert_eq(view._units.drawn_count(), 2)
@@ -127,7 +127,7 @@ func test_one_mode_swaps_models_legend_and_unit_rectangles_without_state_changes
 	assert_false(view._mode.symbols)
 	assert_false(legend.visible)
 	assert_eq(view._units.drawn_count(), 2)
-	assert_eq(SaveLoad.state_hash(st), before)
+	assert_eq(SaveLoad._state_hash(st), before)
 	assert_eq(StateRecord.save_list(st.battle.battles), geometry)
 
 
@@ -392,9 +392,9 @@ func test_hidden_mutation_keeps_one_stale_unknown_symbol_and_no_unseen_symbol() 
 	assert_has(codes, Sighting.GHOST_CODE + String(foes[0]))
 	assert_does_not_have(codes, foes[0])
 	assert_does_not_have(codes, foes[1])
-	var before := SaveLoad.state_hash(st)
+	var before := SaveLoad._state_hash(st)
 	view._hud.armies().markers()
-	assert_eq(SaveLoad.state_hash(st), before, "drawing never publishes sightings")
+	assert_eq(SaveLoad._state_hash(st), before, "drawing never publishes sightings")
 	st.force.unit_to_write(foes[0]).organization_arm = "cavalry"
 	st.force.unit_to_write(foes[0]).is_royal = true
 	assert_eq(looks.call(view._hud.armies().markers()), looks.call(markers), "stale symbols never sample hidden live arm or royal metadata")
@@ -420,22 +420,22 @@ func test_fleet_counter_and_symbol_are_mutually_exclusive() -> void:
 func test_camera_jitter_and_json_reload_preserve_the_campaign_and_its_battles() -> void:
 	var view := _view()
 	var st := view._ctx.game.reign._state()
-	var before := SaveLoad.state_hash(st)
+	var before := SaveLoad._state_hash(st)
 	var battles := StateRecord.save_list(st.battle.battles)
 	var target := view._ctx.to_pack(view.context().cam.target)
 	for sample: Array in [[2000.0, true], [1790.0, true], [1810.0, true], [1600.0, false], [1790.0, false], [1810.0, false]]:
 		view.look_at_pack(target, sample[0])
 		assert_eq(view._mode.symbols, sample[1])
-		assert_eq(SaveLoad.state_hash(st), before)
+		assert_eq(SaveLoad._state_hash(st), before)
 		assert_eq(StateRecord.save_list(st.battle.battles), battles)
 	var reloaded := SuiteData.reloaded(st)
 	view._ctx.game.reign = ReignAnswers.of(view._ctx.game.repo, reloaded)
 	view.look_at_pack(target, 2000)
-	assert_eq(SaveLoad.state_hash(reloaded), before)
+	assert_eq(SaveLoad._state_hash(reloaded), before)
 	assert_eq(view._units.drawn_count(), 0)
 	view.look_at_pack(target, 1600)
 	assert_eq(view._units.drawn_count(), 2)
-	assert_eq(SaveLoad.state_hash(reloaded), before)
+	assert_eq(SaveLoad._state_hash(reloaded), before)
 
 
 ## The camera moves no figure: a pan neither places a battle's men again nor leaves their boxes behind.
@@ -573,7 +573,7 @@ func test_offscreen_near_piece_stops_animation_and_returns_with_same_identity() 
 	var piece: Map3DPiece = units._build.pieces[code]
 	var node: Node3D = piece.build.node
 	var target := view._ctx.to_pack(view.context().cam.target)
-	var before := SaveLoad.state_hash(view._ctx.game.reign._state())
+	var before := SaveLoad._state_hash(view._ctx.game.reign._state())
 	view.look_at_pack(target + Vector2(100, 0), 100)
 	assert_true(node.visible, "clip culling preserves scouting fans, sound and render culling")
 	for anim: AnimationPlayer in piece.build.anims: assert_false(Map3DAnimator.runs(anim))
@@ -581,7 +581,7 @@ func test_offscreen_near_piece_stops_animation_and_returns_with_same_identity() 
 	assert_same(units._build.pieces[code].build.node, node)
 	assert_true(node.visible)
 	for anim: AnimationPlayer in piece.build.anims: assert_true(Map3DAnimator.runs(anim))
-	assert_eq(SaveLoad.state_hash(view._ctx.game.reign._state()), before)
+	assert_eq(SaveLoad._state_hash(view._ctx.game.reign._state()), before)
 
 
 func test_symbol_ink_is_retained_while_projection_moves() -> void:

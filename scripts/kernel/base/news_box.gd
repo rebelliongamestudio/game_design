@@ -4,7 +4,7 @@ extends StateRecord
 ## the day comes (NewsBus). Each news lies here as a save has it, a row with the name of its class, so that the state
 ## need not know who listens or what can happen. Saved with the reign; a copy of the state has its own.
 
-@export_group(UNLESS_AT_REST)
+@export_group(_UNLESS_AT_REST)
 ## Subject -> its rows, the oldest first; a subject with nothing to read has no entry.
 var rows: Dictionary = {}
 

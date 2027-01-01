@@ -289,7 +289,7 @@ func test_a_draw_makes_no_contact_for_its_days() -> void:
 func _dry_place(f: Dictionary) -> Vector2i:
 	for town: String in f.repo.burgs:
 		var at := MapManors.town_point_m(f.repo, town)
-		if [5000, 10000, 15000].all(func(radius: int) -> bool: return CampSlots.is_dry_disc(f.repo, at, radius)):
+		if [5000, 10000, 15000].all(func(radius: int) -> bool: return CampSlots._is_dry_disc(f.repo, at, radius)):
 			return at
 	fail_test("the pack has such a place")
 	return Vector2i.ZERO
@@ -438,7 +438,7 @@ func test_a_march_out_of_a_battle_keeps_its_road() -> void:
 	var place := CampSlots.NONE   # dry ground with nobody on it
 	for town: String in f.repo.burgs:
 		var at := MapManors.town_point_m(f.repo, town) + Vector2i(0, 25000)
-		if [5000, 10000, 15000].all(func(r: int) -> bool: return CampSlots.is_dry_disc(f.repo, at, r)) \
+		if [5000, 10000, 15000].all(func(r: int) -> bool: return CampSlots._is_dry_disc(f.repo, at, r)) \
 				and not roster.keys().any(func(c: String) -> bool: return MapCoords.within_m(at, Units.at_m(f.repo, f.state, c), 20000)):
 			place = at
 			break

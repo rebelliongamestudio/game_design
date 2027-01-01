@@ -56,4 +56,4 @@ func test_the_deserters_of_a_day_are_no_longer_fed_after_it() -> void:
 func test_the_supply_weight_alone_is_the_profiles() -> void:
 	for table: Dictionary in [state.force.regiments, state.force.foes]:
 		for c: String in table:
-			assert_eq(MilitaryQuality.supply_milli(repo, state, c), MilitaryQuality.profile(repo, state, c).supply_milli, c)
+			assert_eq(MilitaryQuality._supply_milli(repo, state, c), MilitaryQuality.profile(repo, state, c).supply_milli, c)

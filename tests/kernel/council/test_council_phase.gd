@@ -74,9 +74,9 @@ func test_the_kings_choice_is_written_through_the_kernel_and_kept_by_a_save() ->
 	assert_false(session.run(&"keep_council_phase", [""]), "it follows the months already")
 	assert_true(session.run(&"keep_council_phase", [CouncilPhase.GUIDED]))
 	var kept := session.kernel.state.to_dict()
-	assert_eq(GameState.from_dict(kept).court.council_phase_kept, CouncilPhase.GUIDED)
+	assert_eq(GameState._from_dict(kept).court.council_phase_kept, CouncilPhase.GUIDED)
 	kept.erase("council_phase_kept")
-	assert_eq(GameState.from_dict(kept).court.council_phase_kept, "", "a save from before it")
+	assert_eq(GameState._from_dict(kept).court.council_phase_kept, "", "a save from before it")
 
 
 func test_a_phase_the_table_no_longer_has_follows_the_months() -> void:

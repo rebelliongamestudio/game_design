@@ -123,7 +123,7 @@ func test_his_size_draws_his_horse_at_the_cavalrys_scale() -> void:
 func test_he_stands_alone_ahead_of_the_first_rank_and_takes_no_place() -> void:
 	var repo := SuiteData.repo()
 	var state := SuiteData.campaign(repo, 7)
-	var frozen := SaveLoad.state_hash(state)
+	var frozen := SaveLoad._state_hash(state)
 	var ctx := _ctx(repo, state)
 	var layer := _layer(ctx)
 	var reference := Map3DGeometry.distance_for_bar(repo, ctx.meta, LookTables.number("map3d_zoom_start_scale"), ctx.cam.view_size.y)
@@ -204,7 +204,7 @@ func test_he_stands_alone_ahead_of_the_first_rank_and_takes_no_place() -> void:
 		assert_eq(Map3DPicker.ray_depth(piece, side + Vector3.UP * (head + 0.5 * (rider._height * k - head)), across), INF,
 			code + ": the air round his banner takes none")
 	assert_true(seen.has("royal") and seen.has("cavalry") and seen.has("infantry"), str(seen.keys()))
-	assert_eq(SaveLoad.state_hash(state), frozen, "drawing him changes nothing saved")
+	assert_eq(SaveLoad._state_hash(state), frozen, "drawing him changes nothing saved")
 
 
 func test_a_unit_whose_commander_fell_is_seen_leaderless() -> void:
@@ -569,7 +569,7 @@ func test_when_the_fight_begins_he_keeps_his_place_and_commands() -> void:
 		assert_true((riders[code] as Node3D).visible, code + " stands behind his block in the stand-off")
 		starts[code] = _from_root(riders[code])
 	_fought(state)
-	var frozen := SaveLoad.state_hash(state)
+	var frozen := SaveLoad._state_hash(state)
 	for code: String in [f["own"], f["foe"]]:
 		var rider: Map3DCommanderRider = riders[code]
 		var piece := layer.built_piece(code)
@@ -603,7 +603,7 @@ func test_when_the_fight_begins_he_keeps_his_place_and_commands() -> void:
 		assert_false(rider.riding())
 		assert_almost_eq(_from_root(rider).distance_to(at), 0.0, 1e-3)
 		piece.battle.easing = false
-	assert_eq(SaveLoad.state_hash(state), frozen, "the ride and the command change nothing saved")
+	assert_eq(SaveLoad._state_hash(state), frozen, "the ride and the command change nothing saved")
 
 
 func test_his_phase_is_his_units_own_not_the_battles() -> void:
@@ -777,7 +777,7 @@ func _walk_in(drawn_up: bool, right_m := 0.0, bal := {}) -> Dictionary:
 	assert_false(BattleContacts.discover_contacts(repo, state).is_empty())
 	if drawn_up:
 		_draw_up(repo, state)
-	var frozen := SaveLoad.state_hash(state)
+	var frozen := SaveLoad._state_hash(state)
 	layer.refresh()
 	var riders := {}
 	var last := {}
@@ -842,7 +842,7 @@ func _walk_in(drawn_up: bool, right_m := 0.0, bal := {}) -> Dictionary:
 	for code: String in [own, foe]:
 		assert_gt(float(rode[code]), 0.0, code + " came in with his men")
 		assert_eq(int(layer.built_piece(code).build.figures), (layer.built_piece(code).battle.groups as Array).size(), "no group is his")
-	assert_eq(SaveLoad.state_hash(state), frozen, "his walk-in changes nothing saved")
+	assert_eq(SaveLoad._state_hash(state), frozen, "his walk-in changes nothing saved")
 	return {"repo": repo, "state": state, "ctx": ctx, "layer": layer, "own": own, "foe": foe, "ran": ran, "late": late, "took": took, "rode": rode}
 
 
@@ -1055,7 +1055,7 @@ func test_out_of_the_battle_he_rides_back_to_the_front_of_the_new_block() -> voi
 	# the battle over: the unit stands as an ordinary block again, facing the way it fought
 	Battle.take_off(state, Battle.ids(state))
 	Regiment.edit_of(state, own).facing_deg = facing
-	var frozen := SaveLoad.state_hash(state)
+	var frozen := SaveLoad._state_hash(state)
 	layer.refresh()
 	var piece := layer.built_piece(own)
 	assert_false(piece.in_battle())
@@ -1090,7 +1090,7 @@ func test_out_of_the_battle_he_rides_back_to_the_front_of_the_new_block() -> voi
 	assert_almost_eq(rider.position.z, front_z - extent.y - rider._half.y * lengths * k / root.scale.x, 1e-3, "ahead of the first rank")
 	assert_almost_eq(rider.rotation.y, 0.0, 1e-4, "facing his unit's way")
 	assert_eq(_clip(rider), "STANDBY")
-	assert_eq(SaveLoad.state_hash(state), frozen)
+	assert_eq(SaveLoad._state_hash(state), frozen)
 	# the same exit under a loaded save: nobody rides
 	f = _field()
 	state = f["state"]

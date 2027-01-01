@@ -170,8 +170,8 @@ func _region_fixture(inside_m: int) -> Dictionary:
 		2: {"vertex_ids": PackedInt32Array([4, 0, 3, 5]), "height": 30.0, "biome_id": 1}}
 	repo.manors = {1: SuiteData.filled(ManorPlace.new(), {"province_code": f.inside}),
 		2: SuiteData.filled(ManorPlace.new(), {"province_code": f.outside})}
-	repo.province_borders = {f.inside: [MapEconomy.cell_polygon(repo, repo.cells[1])],
-		f.outside: [MapEconomy.cell_polygon(repo, repo.cells[2])]}
+	repo.province_borders = {f.inside: [MapEconomy._cell_polygon(repo, repo.cells[1])],
+		f.outside: [MapEconomy._cell_polygon(repo, repo.cells[2])]}
 	repo.derived_cache.drop(&"map_economy")
 	SuiteData.lay_anew(repo, f.state)
 	assert_eq(_receive(f, "in-region", {"region": f.inside}).status, "received")

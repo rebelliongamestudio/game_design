@@ -32,16 +32,16 @@ func _tiny() -> DataRepository:
 	}
 	var road := {"route_code": "rd", "label": "Old Road", "group": "roads", "from_burg": "cap",
 		"to_burg": "vil", "length": "2.2", "points": "0.5 0.5|1.5 2.5"}
-	road["polyline"] = MapGeometry.parse_points(String(road["points"]))
+	road["polyline"] = MapGeometry._parse_points(String(road["points"]))
 	road["bbox"] = MapGeometry.bounds(road["polyline"])
 	var trail := {"route_code": "tr", "label": "Trail to Village", "group": "trails", "from_burg": "",
 		"to_burg": "", "length": "2", "points": "1 1.5|3 1.5"}
-	trail["polyline"] = MapGeometry.parse_points(String(trail["points"]))
+	trail["polyline"] = MapGeometry._parse_points(String(trail["points"]))
 	trail["bbox"] = MapGeometry.bounds(trail["polyline"])
 	repo.routes = {"rd": road, "tr": trail}
 	var river := {"river_code": "rv", "label": "Silver", "type": "River", "length": "3",
 		"kingdom_codes": "k", "points": "0 3.5|3 3.5"}
-	river["polyline"] = MapGeometry.parse_points(String(river["points"]))
+	river["polyline"] = MapGeometry._parse_points(String(river["points"]))
 	river["bbox"] = MapGeometry.bounds(river["polyline"])
 	repo.rivers = {"rv": river}
 	repo.markers = {"inn": SuiteData.filled(MapMarker.new(), {"marker_code": "inn", "label": "The Inn",
@@ -295,7 +295,7 @@ func test_the_manor_card_offers_the_orders_the_crown_can_give() -> void:
 		codes.append(a.request.action_code)
 		# The demesne has no house to sell back to; every other order stands —
 		# except a building whose prerequisites are not up yet, which says so.
-		if a.request.action_code == "MANOR_BUILD" and not ManorBuildings.building_prereqs(real,
+		if a.request.action_code == "MANOR_BUILD" and not ManorBuildings._building_prereqs(real,
 				String(a.request.params["building"])).is_empty():
 			assert_eq(Msg.key_of(a.error), "order.refused.building_needs_first", Words.text(NameAnswers._of(real, state), a.label))
 		elif a.request.action_code == "SPY_SEND":

@@ -16,10 +16,10 @@ func test_the_mark_rises_with_the_stores() -> void:
 	assert_eq(ArmyStores.morale_mark(data, 1000, true), 80, "a garrison stands a little taller")
 
 func test_morale_drifts_toward_its_mark_and_stops_there() -> void:
-	assert_eq(ArmyStores.drift_morale(70, 47, 6), 64)
-	assert_eq(ArmyStores.drift_morale(40, 47, 6), 46)
-	assert_eq(ArmyStores.drift_morale(45, 47, 6), 47)
-	assert_eq(ArmyStores.drift_morale(47, 47, 6), 47)
+	assert_eq(ArmyStores._drift_morale(70, 47, 6), 64)
+	assert_eq(ArmyStores._drift_morale(40, 47, 6), 46)
+	assert_eq(ArmyStores._drift_morale(45, 47, 6), 47)
+	assert_eq(ArmyStores._drift_morale(47, 47, 6), 47)
 
 func test_a_fed_regiment_climbs_a_starving_one_sinks() -> void:
 	var codes: Array = []

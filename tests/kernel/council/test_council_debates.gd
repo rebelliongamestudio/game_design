@@ -191,7 +191,7 @@ func test_the_same_save_with_the_same_orders_has_the_same_debate() -> void:
 	assert_eq(twin.court.debate.to_dict(), state.court.debate.to_dict())
 	var loaded := SuiteData.reloaded(state)
 	assert_eq(loaded.court.debate.to_dict(), state.court.debate.to_dict(), "it is in the save")
-	assert_eq(SaveLoad.state_hash(loaded), SaveLoad.state_hash(state))
+	assert_eq(SaveLoad._state_hash(loaded), SaveLoad._state_hash(state))
 
 
 ## Decree the church's tithe, which sets the Spymaster against the Chaplain.

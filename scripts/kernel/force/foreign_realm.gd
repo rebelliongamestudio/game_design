@@ -18,7 +18,7 @@ var gifts: Array[int] = []
 var tribute_row := PaidRow.new()
 ## Its newest moves of standing, each with its reason.
 var log: Array[Change.Entry] = []
-@export_group(UNLESS_AT_REST)
+@export_group(_UNLESS_AT_REST)
 ## What the crown pays it now; null for nothing.
 var tribute: Tribute = null
 

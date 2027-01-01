@@ -19,7 +19,7 @@ var news_posts := 0
 ## The last month closed (TickReport), null before one has.
 var month_report: TickReport = null
 
-const SEASONS := ["spring", "summer", "autumn", "winter"]
+const _SEASONS := ["spring", "summer", "autumn", "winter"]
 
 
 ## The day counted from the reign's first: what works in progress are
@@ -92,13 +92,13 @@ var resume_speed := 0
 
 ## A save is read only by the version that wrote it (#2289). Whoever changes what a save holds, a field more,
 ## fewer, renamed or meaning something else, raises this in the same pull request and writes no conversion.
-const SAVE_VERSION := 58
+const _SAVE_VERSION := 58
 ## The oldest save this build loads.
-const MIN_SAVE_VERSION := SAVE_VERSION
+const _MIN_SAVE_VERSION := _SAVE_VERSION
 
 func to_dict() -> Dictionary:
 	var saved := {
-		"version": SAVE_VERSION, "map_id": map_id,
+		"version": _SAVE_VERSION, "map_id": map_id,
 		"tick": SavedValues.encode_values(tick), "day": SavedValues.encode_values(day), "rng": rng.to_dict(),
 		"metrics": null,
 		"purse_month": null, "gold_set_aside": null,
@@ -193,15 +193,15 @@ func to_dict() -> Dictionary:
 	return saved
 
 ## The fields the save leaves out: caches and change keys.
-const UNSAVED: Array[String] = ["cache", "commits", "news_posts"]
+const _UNSAVED: Array[String] = ["cache", "commits", "news_posts"]
 
 ## The fields that hold records (StateRecord): a typed table or list of them, or one. A copy
 ## holds the same records, never written again (StateRecord, "SHARING").
-const RECORDS: Array[String] = ["month_report", "story_hold",
+const _RECORDS: Array[String] = ["month_report", "story_hold",
 	"news_box", "day_resolution"]
 
 ## The fields that hold objects of other classes; `fingerprints` and `copy` take each by its name.
-const OBJECTS: Array[String] = ["rng"]
+const _OBJECTS: Array[String] = ["rng"]
 
 ## What each subject keeps, the lowest first. A copy, a commit, the save and the fingerprints go through this list.
 func subjects() -> Array[SubjectData]:
@@ -209,12 +209,12 @@ func subjects() -> Array[SubjectData]:
 
 
 ## Every record this state holds.
-func held_records() -> Array:
+func _held_records() -> Array:
 	var out: Array = []
-	for field in RECORDS:
-		out.append_array(StateRecord.records_in(get(field)))
+	for field in _RECORDS:
+		out.append_array(StateRecord._records_in(get(field)))
 	for subject in subjects():
-		out.append_array(subject.held_records())
+		out.append_array(subject._held_records())
 	return out
 
 
@@ -222,16 +222,16 @@ func held_records() -> Array:
 ## seal). Read from the live values, with nothing copied. An object hashes by
 ## identity, so the fields that hold objects hash each one's own fingerprint().
 ## With `known`, a record nobody has taken to write since it was last read keeps the hash it had
-## then (StateRecord.fingerprint_table). A look in the middle of a step does not `remember`: else a record written
+## then (StateRecord._fingerprint_table). A look in the middle of a step does not `remember`: else a record written
 ## without a mark (StateRecord.touch) before it would pass the seal.
 func fingerprints(known := false, remember := true) -> Dictionary[String, int]:
 	var out: Dictionary[String, int] = {}
 	for p: Dictionary in get_property_list():
 		var name: String = p["name"]
-		if p["usage"] & PROPERTY_USAGE_SCRIPT_VARIABLE and not name in UNSAVED and not get(name) is SubjectData:
-			out[name] = 0 if name in OBJECTS \
-				else hash(get(name)) if not name in RECORDS \
-				else StateRecord.fingerprint_table(get(name), known) if remember else StateRecord.fingerprint_of(get(name))
+		if p["usage"] & PROPERTY_USAGE_SCRIPT_VARIABLE and not name in _UNSAVED and not get(name) is SubjectData:
+			out[name] = 0 if name in _OBJECTS \
+				else hash(get(name)) if not name in _RECORDS \
+				else StateRecord._fingerprint_table(get(name), known) if remember else StateRecord._fingerprint_of(get(name))
 	out["rng"] = rng.fingerprint() if rng != null else 0
 	for subject in subjects():
 		out.merge(subject.fingerprints(known, remember))
@@ -252,15 +252,15 @@ func changed_since(before: Dictionary[String, int], remember := true) -> Array[S
 ## copied as they are held (no save round trip: invariant 7 fixes the save
 ## format, not how state is copied); the caches that are not saved start empty
 ## and every template metric is present, as in a loaded state. The tables of records
-## (RECORDS) are its own, the records in them shared: from now on neither state writes
-## them, a writer takes a clone (StateRecord.edit).
+## (_RECORDS) are its own, the records in them shared: from now on neither state writes
+## them, a writer takes a clone (SubjectData._edit).
 func copy() -> GameState:
 	var s := GameState.new()
 	for p: Dictionary in get_property_list():
 		if not (p["usage"] & PROPERTY_USAGE_SCRIPT_VARIABLE):
 			continue
 		var name: String = p["name"]
-		if name in RECORDS:
+		if name in _RECORDS:
 			s.set(name, StateRecord.hand_out(get(name)))
 			continue
 		var v: Variant = get(name)
@@ -274,14 +274,14 @@ func copy() -> GameState:
 	s.news_posts = 0
 	return s
 
-static func from_dict(d: Dictionary) -> GameState:
+static func _from_dict(d: Dictionary) -> GameState:
 	# Pre-versioning saves carry no field and count as version 1. A newer
 	# save fails closed (null) rather than half-loading; push_warning (not
 	# push_error) so the refusal path stays testable under run_tests.sh's
 	# exact kernel-error count.
-	if int(d.get("version", 1)) > SAVE_VERSION:
+	if int(d.get("version", 1)) > _SAVE_VERSION:
 		push_warning("GameState: save version %d is newer than this build's %d"
-			% [int(d.get("version", 1)), SAVE_VERSION])
+			% [int(d.get("version", 1)), _SAVE_VERSION])
 		return null
 	var s := GameState.new()
 	var under_way: Dictionary = SavedValues.decode_values(d.get("day_resolution", {}))
@@ -290,7 +290,7 @@ static func from_dict(d: Dictionary) -> GameState:
 	s.map_id = String(d.get("map_id", ""))
 	s.tick = int(SavedValues.decode_values(d["tick"]))
 	s.day = clampi(int(SavedValues.decode_values(d.get("day", 1))), 1, Calendar.DAYS_PER_TICK)
-	s.rng = Rng.from_dict(d["rng"])
+	s.rng = Rng._from_dict(d["rng"])
 	s.family_name = String(d.get("family_name", ""))
 	s.house_was = String(d.get("house_was", ""))
 	s.story_hold.read(SavedValues.decode_values(d.get("story_hold", {})))

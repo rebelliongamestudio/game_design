@@ -170,7 +170,7 @@ func test_the_months_figures_wait_for_a_share_of_a_frame_after_the_settlement() 
 	# would have, or the settlement's own reads (Intel's wealth tiers, every
 	# province) count against the bar.
 	var st := session.kernel.state
-	for code: String in RealmEconomy.layout(session.kernel.data, st).province_codes:
+	for code: String in RealmEconomy._layout(session.kernel.data, st).province_codes:
 		RealmEconomy.province(session.kernel.data, st, code)
 	var before := RealmEconomy.compute_count
 	session.run(&"next_tick")

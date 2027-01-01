@@ -85,10 +85,10 @@ func test_reach_is_inclusive_and_only_whole_metres() -> void:
 	BattleMerge._day(f.repo, f.state)
 	assert_eq(f.state.battle.battles.size(), 1, "a cell and 100 m is inclusive contact")
 	var g := _fixture(Vector2i(3101, 0))
-	var before := SaveLoad.state_hash(g.state)
+	var before := SaveLoad._state_hash(g.state)
 	assert_eq(BattleMerge._day(g.repo, g.state), [], "3101 m is outside contact")
 	assert_eq(g.state.battle.battles.size(), 2)
-	assert_eq(SaveLoad.state_hash(g.state), before, "a merge that is not made writes nothing")
+	assert_eq(SaveLoad._state_hash(g.state), before, "a merge that is not made writes nothing")
 
 
 func test_same_allegiance_close_together_never_merges() -> void:
@@ -222,10 +222,10 @@ func test_a_decided_battle_does_not_merge() -> void:
 	for which: String in ["b1", "b2"]:
 		var f := _fixture()
 		f[which].flight.routed_side = "att"
-		var before := SaveLoad.state_hash(f.state)
+		var before := SaveLoad._state_hash(f.state)
 		assert_eq(BattleMerge._day(f.repo, f.state), [])
 		assert_eq(f.state.battle.battles.size(), 2)
-		assert_eq(SaveLoad.state_hash(f.state), before)
+		assert_eq(SaveLoad._state_hash(f.state), before)
 
 
 func test_a_second_pass_changes_nothing() -> void:

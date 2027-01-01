@@ -157,4 +157,4 @@ func test_a_reign_loaded_inside_a_month_goes_on_to_the_same_markets() -> void:
 	assert_ne(__markets(k), saved_at, "the markets moved")
 	assert_eq(__markets(loaded), __markets(k))
 	assert_eq(loaded.state.market.fingerprints(), k.state.market.fingerprints())
-	assert_eq(SaveLoad.state_hash(loaded.state), SaveLoad.state_hash(k.state), "the whole of the reign, as a save has it")
+	assert_eq(SaveLoad._state_hash(loaded.state), SaveLoad._state_hash(k.state), "the whole of the reign, as a save has it")

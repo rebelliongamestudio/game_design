@@ -299,13 +299,13 @@ static func _tell_sent(repo: DataRepository, state: GameState, law: String, sent
 	var last := 0
 	for c in sent:
 		last = maxi(last, CourierSystem.days_left(repo, state, c))
-	MissiveLog.add(repo, state, RealmLetters.law_decree(repo, state, law, sent.size(), last))
+	MissiveLog.add(repo, state, RealmLetters._law_decree(repo, state, law, sent.size(), last))
 	return last
 
 
 ## After a day's ride (CourierArrivals.ride_day): a standing decree whose last
 ## courier is now home — delivered, set aside, lost or out of time — and none
-## rides for it any more files its reach letter (`RealmLetters.law_reach`:
+## rides for it any more files its reach letter (`RealmLetters._law_reach`:
 ## reached of its recipients now, days since it was decreed, the decree's
 ## day counted) and marks that day's LAST event of it with `reach`
 ## (CourierRide.Reach), which the news bar says once
@@ -332,7 +332,7 @@ static func close_rides(repo: DataRepository, state: GameState, events: Array[Co
 		var not_reached: Array[String] = []
 		for place in untold(repo, state, law):
 			not_reached.append(place.label)
-		MissiveLog.add(repo, state, RealmLetters.law_reach(repo, state, law, t.reached, t.total, days, not_reached))
+		MissiveLog.add(repo, state, RealmLetters._law_reach(repo, state, law, t.reached, t.total, days, not_reached))
 
 
 ## An event's change of law (EventEffects' `law:` op): no courier carries it,
@@ -548,13 +548,6 @@ static func place_label(repo: DataRepository, state: GameState, target: String) 
 		return repo.burg_label(town)
 	var code := target.trim_prefix(LawsHeld.UNIT_PREFIX)
 	return Units.label_of(repo, code, state, code)
-
-
-## A place courier's end point in pack px (where his road was set to end).
-static func __place_px(repo: DataRepository, state: GameState, target: String) -> Vector2:
-	if target.begins_with(LawsHeld.PROVINCE_PREFIX):
-		return MapManors.province_px(repo, state, target.trim_prefix(LawsHeld.PROVINCE_PREFIX))
-	return __town_px(repo, target.trim_prefix(LawsHeld.TOWN_PREFIX))
 
 
 static func __town_px(repo: DataRepository, town: String) -> Vector2:

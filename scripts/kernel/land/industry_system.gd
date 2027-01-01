@@ -10,14 +10,14 @@ extends RefCounted
 ## read.
 
 ## The reason of a workshop's bought inputs (world.reason.workshop_inputs).
-const REASON := "world.reason.workshop_inputs"
+const _REASON := "world.reason.workshop_inputs"
 
 ## Every standing building of the LORD's as [cell, code]: only manors the
 ## crown's own house holds, like WorkshopSystem.cells (a building on another house's manor neither buys nor idles through the
 ## lord — it works as the pack's economy counts it, eating its own manor's
 ## units, the holder's affair). Cells ascending, codes sorted — the one
 ## order the plan and the settlement walk.
-static func buildings(repo: DataRepository, state: GameState) -> Array:
+static func _buildings(repo: DataRepository, state: GameState) -> Array:
 	var out: Array = []
 	for cell in state.land.built():
 		if not MapManors.is_crowns(repo, state, cell):
@@ -29,7 +29,7 @@ static func buildings(repo: DataRepository, state: GameState) -> Array:
 	return out
 
 ## The lord's metric a good's pool is bought from.
-static func pool_metric(pool: String) -> String:
+static func __pool_metric(pool: String) -> String:
 	return "lord_strategic" if pool == "strategic" else "lord_civil"
 
 ## What an input building of the lord's needs of a good this month.
@@ -45,8 +45,8 @@ class Need:
 	var pool := ""   ## the good's: civil or strategic
 
 
-## What a building's goods of the month cost, by the lord's metric that pays (pool_metric).
-class Bill:
+## What a building's goods of the month cost, by the lord's metric that pays (__pool_metric).
+class __Bill:
 	extends RefCounted
 	var cell := -1
 	var code := ""
@@ -62,13 +62,13 @@ class Bill:
 static func plan(repo: DataRepository, state: GameState) -> Array[Need]:
 	var rows: Array[Need] = []
 	var own_of: Dictionary = {}  # cell -> own_supply, one line per cell
-	for pair: Array in buildings(repo, state):
+	for pair: Array in _buildings(repo, state):
 		var cell := int(pair[0])
 		var code := String(pair[1])
-		if not eats(repo, code):
+		if not _eats(repo, code):
 			continue
 		if not own_of.has(cell):
-			own_of[cell] = own_supply(repo, state, cell)
+			own_of[cell] = __own_supply(repo, state, cell)
 		var fed: Dictionary = (own_of[cell] as Dictionary).get(code, {})
 		for inp in repo.manor_buildings[code].inputs:
 			var row := Need.new()
@@ -84,15 +84,15 @@ static func plan(repo: DataRepository, state: GameState) -> Array[Need]:
 	return rows
 
 ## Whether a building needs goods to work.
-static func eats(repo: DataRepository, code: String) -> bool:
+static func _eats(repo: DataRepository, code: String) -> bool:
 	return repo.manor_buildings.has(code) and not repo.manor_buildings[code].inputs.is_empty()
 
 ## What each input building of a manor is fed from the manor's own units:
 ## code -> {good: units}. A working building's is its line's `fed`; an idle
 ## one ate nothing, so its estimate is what the idle line's units could
 ## give it, min(units, need), taken in the same sorted code order line_of
-## eats in — the figure the plan bills against and missing_of reads.
-static func own_supply(repo: DataRepository, state: GameState, cell: int) -> Dictionary:
+## eats in — the figure the plan bills against and _missing_of reads.
+static func __own_supply(repo: DataRepository, state: GameState, cell: int) -> Dictionary:
 	var line := ManorEconomy.line_of(repo, state, cell, state.tick)
 	var fed := line.fed
 	var left := line.units.duplicate()
@@ -100,7 +100,7 @@ static func own_supply(repo: DataRepository, state: GameState, cell: int) -> Dic
 	var standing: Array = ManorBuildings.buildings_of(state, cell)
 	standing.sort()
 	for code: String in standing:
-		if not eats(repo, code):
+		if not _eats(repo, code):
 			continue
 		if fed.has(code):
 			out[code] = (fed[code] as Dictionary).duplicate()
@@ -123,12 +123,12 @@ static func settle_month(repo: DataRepository, state: GameState, strategic: int,
 	var left: Dictionary[String, int] = {"lord_strategic": maxi(strategic, 0), "lord_civil": maxi(civil, 0)}
 	var spent: Dictionary[String, int] = {"lord_strategic": 0, "lord_civil": 0}
 	# Building bills in plan order (a Dictionary keeps insertion order).
-	var bills: Dictionary[String, Bill] = {}
+	var bills: Dictionary[String, __Bill] = {}
 	for row in plan(repo, state):
 		var key := "%d|%s" % [row.cell, row.code]
 		if not bills.has(key):
-			bills[key] = Bill.new(row.cell, row.code)
-		var metric := pool_metric(row.pool)
+			bills[key] = __Bill.new(row.cell, row.code)
+		var metric := __pool_metric(row.pool)
 		bills[key].gold[metric] = bills[key].gold.get(metric, 0) + row.gold
 	var idle: Dictionary[int, Array] = {}
 	for key: String in bills:
@@ -145,7 +145,7 @@ static func settle_month(repo: DataRepository, state: GameState, strategic: int,
 	var lines: Array[Change.OfMetric] = []
 	for metric: String in ["lord_strategic", "lord_civil"]:
 		if spent[metric] > 0:
-			lines.append(Change.OfMetric.new(metric, -spent[metric], Msg.make(REASON), true))
+			lines.append(Change.OfMetric.new(metric, -spent[metric], Msg.make(_REASON), true))
 	return lines
 
 ## Tells of the buildings that stand idle and did not `before`, in cell then code order.
@@ -156,7 +156,7 @@ static func __tell_newly_idle(repo: DataRepository, state: GameState, before: Di
 		codes.sort()
 		for code: String in codes:
 			if not code in (before.get(cell, []) as Array):
-				NewsBus.post(repo, state, BuildingIdles.of(cell, code, missing_of(repo, state, cell, code)))
+				NewsBus.post(repo, state, BuildingIdles._of(cell, code, _missing_of(repo, state, cell, code)))
 
 
 ## The buildings that stand idle, by cell.
@@ -169,12 +169,12 @@ static func __idle(state: GameState) -> Dictionary[int, Array]:
 
 ## The goods a building's own manor cannot feed it, in input order — what
 ## it must buy, and so what an idle one lacks ("idle: no iron"); the same
-## own_supply figures the plan bills against.
-static func missing_of(repo: DataRepository, state: GameState, cell: int, code: String) -> Array:
+## __own_supply figures the plan bills against.
+static func _missing_of(repo: DataRepository, state: GameState, cell: int, code: String) -> Array:
 	var out: Array = []
-	if not eats(repo, code):
+	if not _eats(repo, code):
 		return out
-	var fed: Dictionary = own_supply(repo, state, cell).get(code, {})
+	var fed: Dictionary = __own_supply(repo, state, cell).get(code, {})
 	for inp in repo.manor_buildings[code].inputs:
 		if int(fed.get(inp.good, 0)) < inp.units:
 			out.append(inp.good)
@@ -188,4 +188,4 @@ static func idle_words(missing: Array) -> Dictionary:
 
 ## The words an idle building wears on its card.
 static func idle_text(repo: DataRepository, state: GameState, cell: int, code: String) -> Dictionary:
-	return idle_words(missing_of(repo, state, cell, code))
+	return idle_words(_missing_of(repo, state, cell, code))

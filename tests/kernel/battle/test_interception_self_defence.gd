@@ -56,7 +56,7 @@ func test_interceptor_holds_the_flank_then_clearing_resumes_the_original_order()
 		var resumed := BattleTaskSystem._current(state, f.a)
 		assert_eq(resumed.request.target_unit, f.target)
 		assert_false(resumed.obstruction.active)
-	assert_eq(SaveLoad.state_hash(f.state), SaveLoad.state_hash(restored))
+	assert_eq(SaveLoad._state_hash(f.state), SaveLoad._state_hash(restored))
 
 
 func test_another_battle_does_not_replace_the_flank_with_the_sides_attack() -> void:
@@ -151,7 +151,7 @@ func test_failed_personnel_round_freezes_self_defence_through_clearance_and_json
 	for state: GameState in [f.state, restored]:
 		Drawn.mend(state, spoilt)
 		assert_false(BattleSystem._fight(f.repo, state, Battle.by_id(state, Drawn.ID), []).has("error"))
-	assert_eq(SaveLoad.state_hash(f.state), SaveLoad.state_hash(restored))
+	assert_eq(SaveLoad._state_hash(f.state), SaveLoad._state_hash(restored))
 	assert_eq(f.state.rng.to_dict(), draw)
 
 
@@ -188,7 +188,7 @@ func test_real_field_encounter_pauses_task_and_keeps_known_target_geometry() -> 
 		assert_eq(Play.day(TickEngine.new(f.repo), state, true).status, "complete")
 		assert_false(BattleTaskSystem._current(state, f.a).obstruction.active)
 		assert_eq(BattleTaskSystem._current(state, f.a).request.target_unit, f.target)
-	assert_eq(SaveLoad.state_hash(f.state), SaveLoad.state_hash(replay))
+	assert_eq(SaveLoad._state_hash(f.state), SaveLoad._state_hash(replay))
 
 
 func test_delivered_replacement_owns_the_unit_after_interception_clears() -> void:

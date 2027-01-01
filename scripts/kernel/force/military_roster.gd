@@ -1,22 +1,22 @@
 class_name MilitaryRoster
 extends RefCounted
 
-const People := RecruitmentProject.People
+const _People := RecruitmentProject.People
 
 ## A commander occupies one noble place, never an additional person.
 ## The caller supplies the recruitment cap from data; survivors are not capped.
-static func composition(total: int, noble_permille: int, cap_permille: int) -> People:
+static func composition(total: int, noble_permille: int, cap_permille: int) -> _People:
 	if total <= 0:
-		return People.refused(Msg.make("order.refused.army_total_not_positive"))
+		return _People.refused(Msg.make("order.refused.army_total_not_positive"))
 	if cap_permille <= 0 or cap_permille > 1000:
-		return People.refused(Msg.make("order.refused.army_noble_cap_bad"))
+		return _People.refused(Msg.make("order.refused.army_noble_cap_bad"))
 	if noble_permille < 0 or noble_permille > cap_permille:
-		return People.refused(Msg.make("order.refused.army_noble_share_too_high"))
+		return _People.refused(Msg.make("order.refused.army_noble_share_too_high"))
 	@warning_ignore("integer_division")
 	var nobles := maxi(1, total * noble_permille / 1000)
 	if nobles * 1000 > total * cap_permille:
-		return People.refused(Msg.make("order.refused.army_too_small_for_commander"))
-	return People.of(total - nobles, nobles - 1, 1)
+		return _People.refused(Msg.make("order.refused.army_too_small_for_commander"))
+	return _People.of(total - nobles, nobles - 1, 1)
 
 ## Equipment quantities remain equipment: a ship's crew is not another ship.
 ## The people a unit's equipment needs: its men by arm times each arm's crew; -1 when a count
@@ -30,7 +30,7 @@ static func unit_capacity(repo: DataRepository, unit: Unit) -> int:
 	return total
 
 
-static func personnel_capacity(repo: DataRepository, equipment: Dictionary) -> int:
+static func _personnel_capacity(repo: DataRepository, equipment: Dictionary) -> int:
 	var total := 0
 	for arm in repo.arms:
 		if not SavedValues.is_whole_count(equipment.get(arm, 0)):
@@ -38,10 +38,8 @@ static func personnel_capacity(repo: DataRepository, equipment: Dictionary) -> i
 		total += int(equipment.get(arm, 0)) * repo.arms[arm].crew
 	return total
 
-const Population := preload("res://scripts/kernel/force/military_population.gd")
-const Commanders := preload("res://scripts/kernel/force/military_commanders.gd")
 const PERSONNEL_STATES: Array[String] = ["fit", "wounded", "captured_current", "dead", "released"]
-const TRANSITIONS := {
+const __TRANSITIONS := {
 	"fit": ["wounded", "captured_current", "dead", "released"],
 	"wounded": ["fit", "captured_current", "dead", "released"],
 	"captured_current": ["dead", "released"],
@@ -79,7 +77,7 @@ static func mobilize(repo: DataRepository, state: GameState, event_id: String, r
 			var character: Character = state.people.characters.get(person) as Character
 			if count != 1 or cohort.identity != "noble" or character == null or people.has(person):
 				return Answer.refused(Msg.diag("military_roster.named_officer_needs_one_unique"))
-			var refusal := Commanders.candidate_error(repo, state, person)
+			var refusal := MilitaryCommanders.candidate_error(repo, state, person)
 			if not Msg.is_ok(refusal):
 				return Answer.refused(refusal)
 			if character.family_name != cohort.family_name or int(character.attributes.get("health", 0)) <= 0:
@@ -87,7 +85,7 @@ static func mobilize(repo: DataRepository, state: GameState, event_id: String, r
 			people[person] = true
 		var source := WorldField.people_path(cohort.source_province, cohort.source_population_field)
 		reserved[source] = reserved.get(source, 0) + count
-		if reserved[source] > Population.available(repo, state, cohort.source_province, cohort.source_population_field):
+		if reserved[source] > MilitaryPopulation.available(repo, state, cohort.source_province, cohort.source_population_field):
 			return Answer.refused(Msg.diag("military_roster.not_enough_eligible_civilians_at", {"detail": source}))
 		unit_additions[cohort.unit_code] = unit_additions.get(cohort.unit_code, 0) + count
 	for code in unit_additions:
@@ -125,7 +123,7 @@ static func transfer_units(repo: DataRepository, state: GameState, event_id: Str
 		var code := order.unit_code
 		var from := order.from
 		var to := order.to
-		if not state.force.military_rosters.has(code) or order.count <= 0 or not to in TRANSITIONS.get(from, []):
+		if not state.force.military_rosters.has(code) or order.count <= 0 or not to in __TRANSITIONS.get(from, []):
 			return Answer.refused(Msg.diag("military_roster.invalid_unit_personnel_transfer"))
 		if not groups.has(code):
 			groups[code] = {}
@@ -170,7 +168,7 @@ static func transfer_units(repo: DataRepository, state: GameState, event_id: Str
 					if count > 0:
 						moves.append(MenMove.OfCohort.new(ids[i], from, to, count))
 						remaining[i] = int(remaining[i]) - count
-	StoryPeople.spare_the_dead(state, moves)
+	StoryPeople._spare_the_dead(state, moves)
 	return _apply_transition(repo, state, event_id, moves, reason, request)
 
 static func _apply_transition(repo: DataRepository, state: GameState, event_id: String, moves: Array[MenMove.OfCohort], reason: Variant, request: Dictionary) -> Answer:
@@ -184,13 +182,13 @@ static func _apply_transition(repo: DataRepository, state: GameState, event_id: 
 		var from := move.from
 		var to := move.to
 		var count := move.count
-		if not state.force.military_cohorts.has(id) or count <= 0 or not to in TRANSITIONS.get(from, []):
+		if not state.force.military_cohorts.has(id) or count <= 0 or not to in __TRANSITIONS.get(from, []):
 			return Answer.refused(Msg.diag("military_roster.invalid_personnel_transition"))
 		var original: MilitaryCohort = state.force.military_cohorts[id]
 		var code := original.unit_code
 		if original.id != id or not id in UnitRoster.cohort_ids_of(state, code):
 			return Answer.refused(Msg.diag("military_roster.original_cohort_inconsistent_roster_reference"))
-		var integrity: Variant = cohort_error(repo, original)
+		var integrity: Variant = _cohort_error(repo, original)
 		if not integrity.is_empty():
 			return Answer.refused(integrity)
 		var source_key := id + ":" + from
@@ -235,14 +233,14 @@ static func _apply_transition(repo: DataRepository, state: GameState, event_id: 
 			manned.append(code)
 	for id: String in updated:
 		state.force.put_cohort(id, updated[id])
-	Commanders.clear_unfit(state, reason)
+	MilitaryCommanders._clear_unfit(state, reason)
 	for source: String in sources:
 		WorldLedger.apply(repo, state, source, -int(deaths[source]), reason, event_id, false, MilitaryCohort.held_at(repo, state, source))
 	PersonnelReceipt.file(state, event_id, request, moves)
 	for code in manned:
 		if not has_living(state, code):
 			NewsBus.post(repo, state, OrdersLapsed.of(code, Msg.make("army.task.nobody_left")))
-			NewsBus.post(repo, state, UnitEmptied.of(code))
+			NewsBus.post(repo, state, UnitEmptied._of(code))
 	for who in fallen:
 		NewsBus.post(repo, state, PersonGone.of(who))
 	return Answer.new()
@@ -250,7 +248,7 @@ static func _apply_transition(repo: DataRepository, state: GameState, event_id: 
 ## The death, off the field, of `person`, wherever a roster holds him as a named
 ## place (fit, wounded or captured): that place is dead, the province he came
 ## from counts one fewer, a command he held falls vacant, and whoever held him
-## captive holds nobody (PrisonerSystem.close_dead). Done, too, for a person no
+## captive holds nobody (PrisonerSystem._close_dead). Done, too, for a person no
 ## roster holds.
 static func person_died(repo: DataRepository, state: GameState, person: String, reason: Variant) -> Answer:
 	var ids := state.force.military_cohorts.keys()
@@ -263,7 +261,7 @@ static func person_died(repo: DataRepository, state: GameState, person: String, 
 			if cohort.count_of(from) > 0:
 				var result := transition(repo, state, "died:" + person, [MenMove.OfCohort.new(id, from, "dead", 1)], reason)
 				if result.is_ok():
-					PrisonerSystem.close_dead(state, reason)
+					PrisonerSystem._close_dead(state, reason)
 				return result
 	return Answer.new()
 
@@ -284,7 +282,7 @@ static func person_goes_home(repo: DataRepository, state: GameState, event_id: S
 
 
 static func assign_commander(repo: DataRepository, state: GameState, code: String, character_id: String, reason: Variant) -> Answer:
-	return Commanders.assign(repo, state, code, character_id, reason)
+	return MilitaryCommanders._assign(repo, state, code, character_id, reason)
 
 ## Complete a paid assembly without creating people or reversing casualties.
 static func activate(state: GameState, event_id: String, ids: Array, reason: Variant, repo: DataRepository = null) -> Answer:
@@ -360,7 +358,7 @@ static func fit(state: GameState, code: String) -> int:
 	return _count(state, code, false)
 
 ## Whether anyone in the unit is fit: `fit` above 0, without counting them all.
-static func has_fit(state: GameState, code: String) -> bool:
+static func _has_fit(state: GameState, code: String) -> bool:
 	for id: String in UnitRoster.cohort_ids_of(state, code):
 		var cohort: MilitaryCohort = state.force.military_cohorts[id]
 		if cohort.stage == "active" and cohort.fit > 0:
@@ -416,7 +414,7 @@ static func forget_spent(state: GameState, battles: Array[int]) -> void:
 			state.force.drop_receipt(id)
 
 ## Validate original balances before any source is consumed by an atomic batch.
-static func cohort_error(repo: DataRepository, cohort: MilitaryCohort) -> Variant:
+static func _cohort_error(repo: DataRepository, cohort: MilitaryCohort) -> Variant:
 	if not repo.provinces.has(cohort.source_province) \
 			or not cohort.source_population_field in WorldField.PEOPLE \
 			or not cohort.identity in ["commoner", "noble"] \

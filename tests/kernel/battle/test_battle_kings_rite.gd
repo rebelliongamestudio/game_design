@@ -68,7 +68,7 @@ func test_the_step_follows_the_champions_and_waits_across_a_save() -> void:
 		assert_eq(BattleParley.choose(f.repo, s, asked.token, "nonsense").status, "invalid")
 		assert_eq(BattleParley.choose(f.repo, s, asked.token, "pray").status, "accepted")
 		assert_eq(BattleParley.offer(f.repo, s, f.battle.id).status, "complete", "one rite a battle")
-	assert_eq(SaveLoad.state_hash(loaded), SaveLoad.state_hash(f.state), "the answer after a load")
+	assert_eq(SaveLoad._state_hash(loaded), SaveLoad._state_hash(f.state), "the answer after a load")
 
 
 func test_it_stands_alone_where_neither_side_has_a_man_to_send() -> void:
@@ -89,7 +89,7 @@ func test_passing_it_over_changes_nothing() -> void:
 	(before.battle.battles[0] as Battle).talk.rites.pending = null
 	var reply := _do(f, "pass")
 	assert_eq([reply.status, reply.rite, reply.events], ["accepted", null, [] as Array[BattleNews]])
-	assert_eq(SaveLoad.state_hash(f.state), SaveLoad.state_hash(before), "as though it had never been asked")
+	assert_eq(SaveLoad._state_hash(f.state), SaveLoad._state_hash(before), "as though it had never been asked")
 
 
 func test_a_banneret_is_raised_once_in_his_life() -> void:

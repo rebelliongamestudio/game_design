@@ -104,7 +104,7 @@ func test_the_player_is_asked_and_the_day_waits() -> void:
 		assert_true(siege.engine.resolve_decision(s, token, "reroute").is_ok())
 		assert_eq(siege.engine.resolve_day(s).status, Progress.COMPLETE)
 		assert_eq(s.siege.sieges[_id()].mine, 1400, "a fifth lost, and the day's digging")
-	assert_eq(SaveLoad.state_hash(saved), SaveLoad.state_hash(state))
+	assert_eq(SaveLoad._state_hash(saved), SaveLoad._state_hash(state))
 
 
 ## What an unattended run answers, and a host's commander for his own mine.

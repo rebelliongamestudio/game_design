@@ -183,7 +183,7 @@ func test_no_letter_tells_the_king_of_the_terms_he_made() -> void:
 	var f := _field(RaidHost.ROLE_RAIDER)
 	_mind(f, "truce", true)
 	assert_eq(_answer(f, "offer:leave")["reply"]["talk"]["agreed"], "foe_leaves")
-	var told := NewsBus.waiting(f.state, LettersListener._NAME).filter(func(news: News) -> bool:
+	var told := NewsBus._waiting(f.state, LettersListener._NAME).filter(func(news: News) -> bool:
 		return news is HostTold and (news as HostTold).what.host == f.host)
 	assert_eq(told.map(func(news: HostTold) -> Array: return [(news.what as HostNews.Turn).mode, (news.what as HostNews.Turn).cause]),
 		[[EnemyHost.MODE_WITHDRAW, HostNews.Turn.TERMS]])

@@ -84,7 +84,7 @@ func _prepare(scenario: String) -> String:
 static var _played := {}   # "<scenario> <SuiteData.content_hash>" -> hash
 
 func _keep_played(scenario: String, s: GameState) -> String:
-	var ended := SaveLoad.state_hash(s)
+	var ended := SaveLoad._state_hash(s)
 	_played["%s %d" % [scenario, SuiteData.content_hash(repo)]] = ended
 	return ended
 
@@ -533,7 +533,7 @@ func _deterministic(scenario: String) -> void:
 	assert_true(SaveLoad.save_game(b, path), "saved")
 	var loaded := SuiteData.load_file(repo, path)
 	var seen := _run(TickEngine.new(repo), loaded, DAYS, garrison, mid)
-	assert_eq(SaveLoad.state_hash(loaded), straight, scenario + ": a save on day %d plays on the same" % SAVE_DAY)
+	assert_eq(SaveLoad._state_hash(loaded), straight, scenario + ": a save on day %d plays on the same" % SAVE_DAY)
 	assert_eq(_war_floats(loaded), [], scenario + ": no float after the load")
 	gut.p("%s: fell %d, home %d, hash %s" % [scenario, int(seen["fell"]), int(seen["home"]), straight.left(12)])
 
@@ -569,7 +569,7 @@ func test_round_only_war_randomness_with_event_opportunities_disabled() -> void:
 		assert_eq(copy.rng.to_dict(), before_setup,
 			"day setup and AI do not draw randomness on day %d" % today)
 		var before: Dictionary = copy.rng.to_dict()
-		var expected_rng := Rng.from_dict(before)
+		var expected_rng := Rng._from_dict(before)
 		var tx := DayResolution.edit_of(copy)
 		tx.phase = "FIXED_TACTICAL_SUBSTEPS"
 		tx.phase_cursor = DayResolution.PHASES.find(tx.phase)

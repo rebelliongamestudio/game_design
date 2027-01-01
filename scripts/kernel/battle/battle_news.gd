@@ -24,12 +24,12 @@ const DECISION := "battle_event"
 
 var kind := ""
 var battle_id := -1
-@export_group(UNLESS_AT_REST)
+@export_group(_UNLESS_AT_REST)
 ## The tactical substep of the day it came in; -1 until the day has filed it.
 var substep_index := -1
 ## Why, a message, where the kind has one.
 var reason: Variant = null
-@export_group(FLAT_PARTS)
+@export_group(_FLAT_PARTS)
 ## Who faced whom and where; null for a kind that does not say (a join, a merge).
 var field: Field = null
 
@@ -186,7 +186,7 @@ class Leaver:
 	var code := ""
 	var side := ""
 	var why := ""
-	@export_group(UNLESS_AT_REST)
+	@export_group(_UNLESS_AT_REST)
 	var broke := false
 
 	func _init(p_code := "", p_side := "", p_why := "", p_broke := false) -> void:
@@ -284,10 +284,10 @@ class Round:
 	var tier := ""   ## a tier of battle_outcomes.csv
 	var results: Dictionary[String, UnitToll] = {}   ## by unit
 	var left: Array[Leaver] = []
-	@export_group(UNLESS_AT_REST)
+	@export_group(_UNLESS_AT_REST)
 	## The first of the days made one; 0 for a day by itself.
 	var from_round := 0
-	@export_group(FLAT_PARTS)
+	@export_group(_FLAT_PARTS)
 	## How it was drawn; null for days made one.
 	var drawn: Drawn = null
 
@@ -359,7 +359,7 @@ class Staked:
 	extends BattleNews
 	var crown_side := ""   ## "att" or "def"
 	var effects: Array[BattleRite.Moved] = []
-	@export_group(UNLESS_AT_REST)
+	@export_group(_UNLESS_AT_REST)
 	var token := ""   ## of the choice it answers
 
 	func moved() -> Array[BattleRite.Moved]:
@@ -399,9 +399,9 @@ class SmallForceNews:
 class Duel:
 	extends BattleNews
 	var crown_side := ""
-	@export_group(UNLESS_AT_REST)
+	@export_group(_UNLESS_AT_REST)
 	var token := ""
-	@export_group(FLAT_PARTS)
+	@export_group(_FLAT_PARTS)
 	var ride := BattleRite.Duel.new()
 
 	func _new_part(part: String) -> StateRecord:

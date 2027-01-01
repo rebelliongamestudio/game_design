@@ -85,7 +85,7 @@ static func __fill_own(page: FactCard, repo: DataRepository, state: GameState) -
 		page.say("loan", Msg.make("card.realm.loan", {
 			"lender": CrownLoans.lender_word(repo, state, loan.to),
 			"gold": Msg.grouped(loan.owed()), "date": Calendar.date(loan.due_tick),
-			"security": RealmLetters.security_said(loan.security)}))
+			"security": loan.security.said()}))
 		page.actions.append(_repay_action(loan))
 	page.say("guild_stock", __gold(CrownLoans.can_lend(repo, state, CrownLoans.GUILDS)))
 	for who in Punishments.in_cells(state):

@@ -5,7 +5,7 @@ extends StateRecord
 
 ## What the month itself brought and took: dues, wages, the men's food, a raid.
 var lines: Array[Change.OfMetric] = []
-@export_group(UNLESS_AT_REST)
+@export_group(_UNLESS_AT_REST)
 ## What the king's own orders and answers moved: a gift, a loan he asked for.
 var ordered: Array[Change.OfMetric] = []
 

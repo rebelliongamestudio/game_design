@@ -75,7 +75,7 @@ func test_the_day_buckets_spread_the_months_work() -> void:
 	for d in range(1, Calendar.DAYS_PER_TICK + 1):
 		s.day = d
 		total += RealmEconomy.step_day(data, s)
-	var lay := RealmEconomy.layout(data, s)
+	var lay := RealmEconomy._layout(data, s)
 	assert_eq(total, lay.province_codes.size(), "thirty buckets covered every province once")
 	var n := RealmEconomy.compute_count
 	RealmEconomy.realm(data, s)
@@ -145,14 +145,14 @@ func test_the_tax_table_groups_its_cells_by_province() -> void:
 	for code: String in MapManors.controlled_provinces(data, s):
 		cells.append_array(LandMap.begins(data).manors_of(code))
 	cells.append(-1)  # a cell that is no manor
-	var table := RealmEconomy.tax_table(data, s, cells)
+	var table := RealmEconomy._tax_table(data, s, cells)
 	assert_eq(table.size(), cells.size() - 1, "the non-manor is left out")
 	RealmEconomy.realm(data, s)
 	var n := RealmEconomy.compute_count
 	for cell: int in table:
 		assert_eq(int(table[cell]), RealmEconomy.line_of(data, s, cell).tax)
 	assert_eq(RealmEconomy.compute_count, n, "the table left the cache warm")
-	assert_eq(RealmEconomy.tax_table(data, s, []), {})
+	assert_eq(RealmEconomy._tax_table(data, s, []), {})
 
 func test_every_manor_works_what_its_own_land_allows() -> void:
 	for cell: int in data.manors:
@@ -161,7 +161,7 @@ func test_every_manor_works_what_its_own_land_allows() -> void:
 		if ManorFocus.focuses_for(data, cell) != allowed:
 			fail_test("manor %d: %s, its land allows %s" % [cell, ManorFocus.focuses_for(data, cell), allowed])
 			return
-		var works := ManorFocus.default_focus(data, cell)
+		var works := ManorFocus._default_focus(data, cell)
 		if not (works in allowed or works == "" and allowed.is_empty()):
 			fail_test("manor %d works %s, which its land does not allow" % [cell, works])
 			return

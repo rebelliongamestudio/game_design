@@ -28,11 +28,11 @@ func _naval_codes() -> Array:
 
 func test_the_float_is_deterministic_bounded_and_monthly() -> void:
 	var spread := int(repo.bal("army_float_permille"))
-	var a := ArmyPower.float_factor(repo, "x", "cavalry", 3)
-	assert_eq(a, ArmyPower.float_factor(repo, "x", "cavalry", 3))
+	var a := ArmyPower._float_factor(repo, "x", "cavalry", 3)
+	assert_eq(a, ArmyPower._float_factor(repo, "x", "cavalry", 3))
 	var changed := false
 	for t in range(4, 12):
-		var f := ArmyPower.float_factor(repo, "x", "cavalry", t)
+		var f := ArmyPower._float_factor(repo, "x", "cavalry", t)
 		assert_between(f, 1000 - spread, 1000 + spread)
 		changed = changed or f != a
 	assert_true(changed, "the value moves month to month")
@@ -117,10 +117,10 @@ func test_a_lone_kind_is_average() -> void:
 func test_battle_odds_placeholder() -> void:
 	var s := SuiteData.campaign(repo, 7)
 	var codes := _land_codes()
-	var odds := ArmyPower.battle_odds(repo, s, codes[0], codes[1])
+	var odds := ArmyPower._battle_odds(repo, s, codes[0], codes[1])
 	assert_between(odds, 0.0, 1.0)
 	Regiment.edit_of(s, codes[0]).training = 100
-	assert_gt(ArmyPower.battle_odds(repo, s, codes[0], codes[1]), odds, "a better drilled attacker has better odds")
+	assert_gt(ArmyPower._battle_odds(repo, s, codes[0], codes[1]), odds, "a better drilled attacker has better odds")
 
 ## Power is read where the regiment stands NOW: a column
 ## marched behind walls fights with them, exactly as a
@@ -153,7 +153,7 @@ func test_power_reads_the_ground_the_regiment_stands_on_now() -> void:
 	entry.y_m = m.y
 	entry.dest_x_m = m.x
 	entry.dest_y_m = m.y
-	assert_eq(ArmyTerrain.held_town_of(repo, reg, s), target)
+	assert_eq(ArmyTerrain._held_town_of(repo, reg, s), target)
 	_seat(s, code, target)   # the works are the seat's
 	var moved := ArmyPower.power(repo, s, code, "defend")
 	# The same unit quartered there by the roster, with the same state.

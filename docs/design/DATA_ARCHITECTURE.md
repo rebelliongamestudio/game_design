@@ -138,7 +138,7 @@ flowchart TD
 ```
 
 - 新地图按 `tools/map_import/NEW_MAP.md` 的顺序做。`build_pack.sh` 跑哪几步，写在它的开头。
-- **地面上的田地图案是构建期按庄园的开局默认产业烘焙的**（`export_manor_land.gd`，`ManorFocus.default_focus`）。玩家后来改产业，经济会变，地面不会变。
+- **地面上的田地图案是构建期按庄园的开局默认产业烘焙的**（`export_manor_land.gd`，`ManorFocus._default_focus`）。玩家后来改产业，经济会变，地面不会变。
 
 ### 3.2 运行期：一天和一个月
 
@@ -177,7 +177,7 @@ flowchart LR
 tax = round(people / 1000 × manor_tax_per_1000 × tax_rate / tax_rate_base × (1 + Σ tax_bonus))
 ```
 
-省份缓存的键（`RealmEconomy.province_key`）把一省的账所依赖的一切拼成一个字符串：月份、该省在行的税率和关税、城乡人口、有没有路，以及省内每个庄园的主人、建筑、产业、停工和灾害。**任何一项变了，只有这个省重算。**
+省份缓存的键（`RealmEconomy._province_key`）把一省的账所依赖的一切拼成一个字符串：月份、该省在行的税率和关税、城乡人口、有没有路，以及省内每个庄园的主人、建筑、产业、停工和灾害。**任何一项变了，只有这个省重算。**
 
 ### 3.4 命令血缘：玩家的一句话怎么变成状态
 
@@ -242,7 +242,7 @@ DEV MODE 把国王不知道的也显示出来，只改变显示什么，不改�
 ### 例 4：撤换补给线的主管（运行时状态，治理链）
 
 - **改了什么**：`GOVERNOR_SET` 把补给线交给一个技能低、品行贪婪的大臣，写入 `governors`。
-- **怎么传导**：`Governance.factors` 按他的技能（对比 `ledger_governance.csv` 的 `skill_mid`）和他对国王的好感算出效率；`Governance.skim_of` 按特质和操守给出**固定**的克扣比例，没有随机，每月记进 `skims`。送到部队的补给变少，存粮天数和士气随之下降。
+- **怎么传导**：`Governance.factors` 按他的技能（对比 `ledger_governance.csv` 的 `skill_mid`）和他对国王的好感算出效率；`Governance._skim_of` 按特质和操守给出**固定**的克扣比例，没有随机，每月记进 `skims`。送到部队的补给变少，存粮天数和士气随之下降。
 - **最后看到**：账簿上主管报的数字看起来正常，部队却在掉存粮。`LEDGER_AUDIT` 把真相写成一封审计信，抓到的记进 `caught` 和 `records`，账簿上的线分成两股。
 
 ### 例 5：改 `balance.csv` 的一个数（定义层，纯数值）
@@ -287,7 +287,7 @@ DEV MODE 把国王不知道的也显示出来，只改变显示什么，不改�
 | 一张新表 | 在 `data/tables.csv` 里加一行；行的类和读法见 `KERNEL_INTERNALS.md` §2 |
 | `GameState` 或一条记录加字段 | 按 `KERNEL_INTERNALS.md` §3.2、§4：进存档，并提高 `SAVE_VERSION`；不为旧存档写转换 |
 | 一种新的状态变化 | 写一本带理由的日志（`Array[Change.Entry]`，见 `ChangeLog`），或复用现有的 |
-| 庄园账的一个新输入 | 必须进 `RealmEconomy.province_key`，否则缓存不会失效。`economy_check_full` 设为 1，每月全量核对缓存 |
+| 庄园账的一个新输入 | 必须进 `RealmEconomy._province_key`，否则缓存不会失效。`economy_check_full` 设为 1，每月全量核对缓存 |
 | 动到钱袋的月末新步骤 | 也要进 `MonthAhead`（`KERNEL_INTERNALS.md` §6） |
 | 3D 世界烘焙所读的表和位图 | `tools/map3d/build_pack.sh`。哪一步读什么，由 `tools/map3d/bake_inputs.py` 记着 |
 | 烘焙几何的脚本（列在 `Map3DLayerBake.FORMAT` 的注释里） | 会改变烘焙顶点时提高 `FORMAT`，重跑 `tools/map3d/bake_layers.gd` |

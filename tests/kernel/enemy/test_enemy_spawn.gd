@@ -190,7 +190,7 @@ func test_a_foe_is_seated_once_at_its_foe_position() -> void:
 	# a hostile regiment cutting a road is counted once per regiment, at its foe place
 	var key := "%s>%s" % [repo.resolve_realm("player_realm"), raider]
 	var was := repo.pack_stances[key]
-	var band := ForeignCourts.band(s, raider)
+	var band := ForeignCourts._band(s, raider)
 	repo.pack_stances[key] = "Enemy"
 	ForeignRealm.edit_of(s, raider).band = "Enemy"
 	var hostiles := SupplyLines._hostiles(repo, s)

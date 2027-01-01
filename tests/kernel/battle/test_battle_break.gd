@@ -84,7 +84,7 @@ func _rounds(events: Array) -> Array:
 func test_one_draw_a_pair() -> void:
 	_one_tier(10, 10)
 	var f := _field(3, 3)
-	var expected := Rng.from_dict(f["state"].rng.to_dict())
+	var expected := Rng._from_dict(f["state"].rng.to_dict())
 	var pairs: Array[LinePair] = _rounds(_day(f))[0].drawn.pairs
 	assert_eq(pairs.size(), 3)
 	for pair in pairs:
@@ -239,7 +239,7 @@ func test_the_same_save_gives_the_same_round() -> void:
 	var f := _field(3, 3)
 	var twin := SuiteData.reloaded(f["state"])
 	assert_eq(StateRecord.save_list(BattleDay._settle_day(repo, twin)), StateRecord.save_list(BattleDay._settle_day(repo, f["state"])))
-	assert_eq(SaveLoad.state_hash(twin), SaveLoad.state_hash(f["state"]))
+	assert_eq(SaveLoad._state_hash(twin), SaveLoad._state_hash(f["state"]))
 
 
 ## The way to the next town of its own ends before a comrade who camps there: the pursuit stops.

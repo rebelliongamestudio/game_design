@@ -78,7 +78,7 @@ func test_size_bounded_by_what_the_province_can_mobilise() -> void:
 	repo.burgs[town].population = 40000
 	repo.burgs[town].features = ["walls"]
 	var held := MilitaryCohort.held_from(s, prov, "urban_population") \
-		+ MilitaryPopulation.restricted(s, prov, "urban_population")
+		+ MilitaryPopulation._restricted(s, prov, "urban_population")
 	# available = people x 250/1000 - held = 100
 	_set_urban(s, prov, (100 + held) * 4)
 	assert_eq(MilitaryPopulation.available(repo, s, prov, "urban_population"), 100)

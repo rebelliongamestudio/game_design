@@ -4,7 +4,7 @@ extends StateRecord
 ## the champions' step settled that day, or the king's rite.
 
 
-@export_group(UNLESS_AT_REST)
+@export_group(_UNLESS_AT_REST)
 ## The choice of the parley the player has not answered: the envoys' (`step` of BattleEnvoys, and
 ## `called` the enemy's opening), the champions' (`called` the enemy's caller, "" for none) or the
 ## king's rite (BattleKingsRite).

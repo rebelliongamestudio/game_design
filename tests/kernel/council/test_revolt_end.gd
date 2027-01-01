@@ -229,7 +229,7 @@ func test_the_hosts_of_a_revolt_that_is_over_go_home_without_another_letter() ->
 	LettersListener._of_the_day(s)
 	Revolts._end(repo, s, Revolt.WON, Msg.make("revolt.reason.no_army"))
 	assert_eq(s.force.hosts[s.realm.revolt.host].mode, EnemyHost.MODE_WITHDRAW)
-	assert_gt(NewsBus.waiting(s, LettersListener._NAME).size(), 0, "it is told")
+	assert_gt(NewsBus._waiting(s, LettersListener._NAME).size(), 0, "it is told")
 	assert_eq(LettersListener._of_the_day(s).of_hosts, [] as Array[HostNews])
 
 

@@ -5,10 +5,10 @@ extends WordedRow
 var biome_id := 0
 var label := ""
 var color := ""          ## "#rrggbb", where terrain_palette.csv gives none
-var habitability := 0    ## 0 to 100: how good its land is (MapEconomy.land_value)
+var habitability := 0    ## 0 to 100: how good its land is (MapEconomy._land_value)
 
 
-static func of(line: CsvLine) -> Biome:
+static func _of(line: CsvLine) -> Biome:
 	var out := Biome.new()
 	out.biome_id = line.whole("biome_id")
 	out.label = line.text("label")

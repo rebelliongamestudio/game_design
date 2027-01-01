@@ -143,7 +143,7 @@ func test_the_harvest_of_its_grain_and_herds_falls_and_nothing_else_s() -> void:
 	var seen := {}
 	for cell: int in s.land.manors_of(province):
 		for good: String in ["grain", "iron"]:
-			seen[good] = Hazards.yield_permille(repo, s, cell, good)
+			seen[good] = Hazards._yield_permille(repo, s, cell, good)
 	assert_lt(seen["grain"], 1000)
 	assert_eq(seen["iron"], 1000)
 

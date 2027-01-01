@@ -2,7 +2,7 @@ class_name HostTold
 extends News
 ## Something a host of the enemy's did, or that is learnt of its food (HostNews).
 
-@export_group(UNLESS_AT_REST)
+@export_group(_UNLESS_AT_REST)
 var what: HostNews = null
 
 

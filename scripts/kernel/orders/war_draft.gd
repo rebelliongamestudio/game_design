@@ -18,7 +18,7 @@ var dest_y_m := 0
 var tick := 0                            ## when it was pencilled
 var day := 0
 var refused: Variant = Msg.ok()          ## why the last seal left it here, a message; Msg.ok() while it may run
-@export_group(UNLESS_AT_REST)
+@export_group(_UNLESS_AT_REST)
 var hold: Hold = null                    ## null: it takes no stance
 var front := ""                          ## the front's stroke it was pencilled for, "" none
 var waypoints_m: Array[Vector2i] = []    ## in order; saved as pairs
@@ -76,7 +76,7 @@ func read(d: Dictionary) -> void:
 # --- Writing ---------------------------------------------------------------------
 
 
-## The draft of `code` in `state`, to be written (StateRecord.edit).
+## The draft of `code` in `state`, to be written.
 static func edit_of(state: GameState, code: String) -> WarDraft:
 	return state.orders.draft_to_write(code)
 

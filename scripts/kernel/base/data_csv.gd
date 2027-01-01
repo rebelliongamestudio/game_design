@@ -8,7 +8,7 @@ extends RefCounted
 static var last_error := ""
 
 ## The folders of what the screens draw by begin so.
-const SCREENS := "screens/"
+const __SCREENS := "screens/"
 
 
 ## The rows of the file at `path`; with `only`, those whose first cell is that and no others, which
@@ -105,7 +105,7 @@ static func table_path(dir: String, table: String) -> String:
 ## Every tables.csv row's file is on disk — a table moved by hand without its
 ## row fails the load by name instead of loading empty (an optional table's
 ## loader skips a missing file). False with last_error otherwise.
-static func check_index(dir: String) -> bool:
+static func _check_index(dir: String) -> bool:
 	var index := _index(dir)
 	if index.is_empty():
 		last_error = "%s/tables.csv names no table (missing or empty)" % dir
@@ -119,7 +119,7 @@ static func check_index(dir: String) -> bool:
 	return true
 
 ## The index's folders, distinct and sorted — the balance files' load order.
-static func table_folders(dir: String) -> Array[String]:
+static func _table_folders(dir: String) -> Array[String]:
 	var out: Array[String] = []
 	for folder: String in _index(dir).values():
 		if not out.has(folder):
@@ -129,17 +129,17 @@ static func table_folders(dir: String) -> Array[String]:
 
 ## The folders of what the screens draw by (LookTables.number), and the others, the rules' (DataRepository.bal).
 static func balance_folders(dir: String, of_the_screens: bool) -> Array[String]:
-	return table_folders(dir).filter(func(folder: String) -> bool: return folder.begins_with(SCREENS) == of_the_screens)
+	return _table_folders(dir).filter(func(folder: String) -> bool: return folder.begins_with(__SCREENS) == of_the_screens)
 
 
 ## Whether `table` is one the screens draw by, which no rule reads.
-static func is_of_the_screens(dir: String, table: String) -> bool:
-	return String(_index(dir).get(table, "")).begins_with(SCREENS)
+static func _is_of_the_screens(dir: String, table: String) -> bool:
+	return String(_index(dir).get(table, "")).begins_with(__SCREENS)
 
 
 ## The balance.csv of each of the indexed `folders` (all of them where none is named) merged into one
 ## key -> value dict. A key in two files is an error naming both; {} on any failure.
-static func load_balance(dir: String, folders: Array[String] = table_folders(dir)) -> Dictionary:
+static func load_balance(dir: String, folders: Array[String] = _table_folders(dir)) -> Dictionary:
 	var out := {}
 	var where := {}
 	if folders.is_empty():

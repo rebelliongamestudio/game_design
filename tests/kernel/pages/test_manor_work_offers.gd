@@ -51,7 +51,7 @@ func test_only_work_that_yields_something_is_thrown_away() -> void:
 	var stone := __offer("stone")
 	assert_false(stone.loses.is_empty(), "the fields are settled")
 	assert_true(ActionSystem.new(repo).execute(stone.request, state).ok)
-	var back := __offer(ManorFocus.default_focus(repo, field))
+	var back := __offer(ManorFocus._default_focus(repo, field))
 	assert_true(back.loses.is_empty(), "the quarry has yielded nothing yet")
 	assert_eq(__figure(back.changes, "worth_from"), 0, "nor do the fields come back at once")
 	assert_gt(__figure(back.changes, "worth_to"), 0)

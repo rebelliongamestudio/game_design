@@ -34,7 +34,7 @@ func _usage(why: String) -> void:
 
 
 func _init() -> void:
-	var map := DataRepository.default_pack_id()
+	var map := DataRepository._default_pack_id()
 	var seed_value := 11
 	var defence := "weak"
 	var days := 45
@@ -105,7 +105,7 @@ func _init() -> void:
 		var today := s.absolute_day()
 		# the minds' cost, timed alone: a copy of the day played to the minds
 		# (march, couriers, step_day), then think_day under the clock
-		var probe := GameState.from_dict(s.to_dict())
+		var probe := GameState._from_dict(s.to_dict())
 		probe.land.lay(LandMap.of(repo))
 		ArmyMarch._march_day(repo, probe)
 		CourierArrivals.ride_day(repo, probe)
@@ -360,4 +360,4 @@ func _summary(repo: DataRepository, s: GameState, start: Dictionary, sums: Dicti
 		int(sums["taken"]), int(_metric(s, "treasury") - float(start["treasury"])),
 		int(_metric(s, "strategic") - float(start["strategic"])),
 		_metric(s, "peasant_contentment") - float(start["content"]), int(sums["letters"])])
-	print("  state hash %s" % SaveLoad.state_hash(s))
+	print("  state hash %s" % SaveLoad._state_hash(s))

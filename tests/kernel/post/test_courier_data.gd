@@ -61,7 +61,7 @@ func test_the_seed_is_readable_and_survives_a_save() -> void:
 	var r := Rng.new(1234)
 	assert_eq(r.seed_value(), 1234)
 	r.randi_range(0, 10)
-	assert_eq(Rng.from_dict(r.to_dict()).seed_value(), 1234)
+	assert_eq(Rng._from_dict(r.to_dict()).seed_value(), 1234)
 
 
 func test_the_season_of_an_absolute_day() -> void:

@@ -9,7 +9,7 @@ var type := ""
 var at := Vector2.ZERO   ## in the pack's pixels
 
 
-static func of(line: CsvLine) -> MapMarker:
+static func _of(line: CsvLine) -> MapMarker:
 	var out := MapMarker.new()
 	out.marker_code = line.text("marker_code")
 	out.label = line.text("label")

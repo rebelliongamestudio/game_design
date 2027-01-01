@@ -31,9 +31,9 @@ static func profile(repo: DataRepository, state: GameState, code: String) -> Rea
 			wounded[cohort.identity] += cohort.wounded
 	return from_counts(repo, fit[_COMMONER], fit[_NOBLE], wounded[_COMMONER], wounded[_NOBLE])
 
-## The supply weight of a unit's living, thousandths of a head: `profile`'s `supply_milli` alone, asked for every
+## The supply weight of a unit's living, thousandths of a head: `profile`'s `_supply_milli` alone, asked for every
 ## regiment many times a day.
-static func supply_milli(repo: DataRepository, state: GameState, code: String) -> int:
+static func _supply_milli(repo: DataRepository, state: GameState, code: String) -> int:
 	var out := 0
 	for id: String in UnitRoster.cohort_ids_of(state, code):
 		var cohort: MilitaryCohort = state.force.military_cohorts.get(id)

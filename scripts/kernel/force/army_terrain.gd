@@ -33,7 +33,7 @@ static func terrain_at(repo: DataRepository, at: Vector2) -> String:
 ## --- Towns -------
 
 ## Things of the pack bucketed by square: a point finds what is near it in its own, or in the eight round it.
-class Grid:
+class __Grid:
 	extends RefCounted
 	var size := 1.0                               ## of a square, pack px
 	var reach := 0.0                              ## how far off a road still serves, pack px
@@ -52,7 +52,7 @@ static func town_reach_px(repo: DataRepository, burg: Burg) -> float:
 
 ## The burgs bucketed by a grid as wide as the widest reach, so a point's
 ## towns are in its own bucket and the eight around it.
-static func _town_grid(repo: DataRepository) -> Grid:
+static func _town_grid(repo: DataRepository) -> __Grid:
 	var kept := repo.derived_cache.bucket(&"army_terrain")
 	if kept.has("towns"):
 		return kept["towns"]
@@ -67,7 +67,7 @@ static func _town_grid(repo: DataRepository) -> Grid:
 		if not grid.has(cell):
 			grid[cell] = []
 		(grid[cell] as Array).append(code)
-	var out := Grid.new()
+	var out := __Grid.new()
 	out.size = size
 	out.cells = grid
 	kept["towns"] = out
@@ -103,7 +103,7 @@ static func town_of(repo: DataRepository, reg: Unit, state: GameState = null) ->
 
 ## town_of, but only a town the regiment's own kingdom holds (its province's
 ## owner, Land.realm_of_town): a column in a foreign town is in the field.
-static func held_town_of(repo: DataRepository, reg: Unit, state: GameState = null) -> String:
+static func _held_town_of(repo: DataRepository, reg: Unit, state: GameState = null) -> String:
 	var town := town_of(repo, reg, state)
 	if town == "":
 		return ""
@@ -191,7 +191,7 @@ static func height_factor(repo: DataRepository, delta_m: int) -> int:
 
 ## The roads' and trails' segments bucketed by a grid of the road reach, each
 ## segment in every bucket its box (grown by the reach) touches.
-static func _road_grid(repo: DataRepository) -> Grid:
+static func _road_grid(repo: DataRepository) -> __Grid:
 	var kept := repo.derived_cache.bucket(&"army_terrain")
 	if kept.has("roads"):
 		return kept["roads"]
@@ -218,7 +218,7 @@ static func _road_grid(repo: DataRepository) -> Grid:
 					if not grid.has(cell):
 						grid[cell] = []
 					(grid[cell] as Array).append([a, b, kind])
-	var out := Grid.new()
+	var out := __Grid.new()
 	out.size = size
 	out.reach = reach
 	out.cells = grid
@@ -279,14 +279,3 @@ static func ground_word(repo: DataRepository, state: GameState, reg: Unit) -> Di
 	@warning_ignore("integer_division")  # a whole share of the base pace
 	var pct := ground_permille(repo, reg, at, state) / 10
 	return Msg.make("army.ground.pace", {"what": what, "pct": pct})
-
-
-## The "siege works" figure for one arm: the walls' bonus
-## `defend` (army_town_defence.csv) scaled by `integrity`,
-## 1000 + (defend − 1000) × integrity / 1000; for a unit that already `holds`
-## the works (works_of), that over the full figure, never above 1000.
-static func works_permille(defend: int, integrity: int, holds: bool) -> int:
-	@warning_ignore("integer_division")
-	var scaled := 1000 + (defend - 1000) * clampi(integrity, 0, 1000) / 1000
-	@warning_ignore("integer_division")
-	return mini(1000, scaled * 1000 / defend) if holds and defend > 0 else scaled

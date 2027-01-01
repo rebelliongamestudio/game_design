@@ -85,7 +85,7 @@ static func _dues_withheld(repo: DataRepository, state: GameState, families: Arr
 		orders.append(OrderOffer.make("DUES_PRESS", {"house": family}, Msg.make("letter.order.dues_press_for", {"house": family, "gold": int(OrderCost.gold_of(repo, "DUES_PRESS"))})))
 		orders.append(OrderOffer.make("DUES_FORGIVE", {"house": family}, Msg.make("letter.order.dues_forgive_for", {"house": family, "gold": int(OrderCost.gold_of(repo, "DUES_FORGIVE"))})))
 		if province == "":
-			province = RealmLetters.house_province(repo, state, family)
+			province = HouseContract.home_province(repo, state, family)
 	return Missive.new("dues", "truth", state.absolute_day(),
 		MapTargets.on_map(repo, MapTarget.province(province)),
 		Msg.make("letter.title.dues"), facts, orders)

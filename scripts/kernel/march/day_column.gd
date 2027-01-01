@@ -7,7 +7,7 @@ extends Regiment
 
 var finish_today := false  ## its budget reaches the end of its road
 var day_budget_m := 0  ## what it may walk today
-@export_group(UNLESS_AT_REST)
+@export_group(_UNLESS_AT_REST)
 var day_walked_m := 0
 var day_detoured := false  ## it went round somebody
 var march_step: Array[int] = []  ## the last it walked, [absolute day, substep]; [] before the first

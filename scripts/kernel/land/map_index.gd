@@ -4,24 +4,24 @@ extends RefCounted
 ## each land pixel carries its Azgaar state id as R | (G << 8), B = 0;
 ## pure white is water / no state. -1 means "nothing here".
 
-static func decode(c: Color) -> int:
+static func _decode(c: Color) -> int:
 	if c.r8 == 255 and c.g8 == 255 and c.b8 == 255:
 		return -1
 	return c.r8 | (c.g8 << 8)
 
-static func state_at(img: Image, px: Vector2i) -> int:
+static func _state_at(img: Image, px: Vector2i) -> int:
 	if img == null or px.x < 0 or px.y < 0 \
 			or px.x >= img.get_width() or px.y >= img.get_height():
 		return -1
-	return decode(img.get_pixelv(px))
+	return _decode(img.get_pixelv(px))
 
 ## Generic decode for any two-byte index bitmap (states, provinces): the same
-## encoding as state_at, which stays as the named alias.
+## encoding as _state_at, which stays as the named alias.
 static func id_at(img: Image, px: Vector2i) -> int:
-	return state_at(img, px)
+	return _state_at(img, px)
 
 ## The biome bitmap carries its id in R alone (13 biomes); white = none.
-static func biome_at(img: Image, px: Vector2i) -> int:
+static func _biome_at(img: Image, px: Vector2i) -> int:
 	if img == null or px.x < 0 or px.y < 0 \
 			or px.x >= img.get_width() or px.y >= img.get_height():
 		return -1
@@ -34,14 +34,14 @@ static func biome_at(img: Image, px: Vector2i) -> int:
 ## Every pixel's distance to the nearest LAND pixel, in px: a two-pass
 ## chamfer (1 across, sqrt 2 diagonal — within 8% of Euclidean), 0 on land.
 ## `land` is one byte per pixel, row-major, non-zero for land. Pure.
-const DIAG := 1.4142135
-const FAR := 1.0e9
+const __DIAG := 1.4142135
+const __FAR := 1.0e9
 
-static func distance_to_land(land: PackedByteArray, w: int, h: int) -> PackedFloat32Array:
+static func _distance_to_land(land: PackedByteArray, w: int, h: int) -> PackedFloat32Array:
 	var d := PackedFloat32Array()
 	d.resize(w * h)
 	for i in w * h:
-		d[i] = 0.0 if land[i] != 0 else FAR
+		d[i] = 0.0 if land[i] != 0 else __FAR
 	# Forward: from the neighbours above and to the left.
 	for y in h:
 		for x in w:
@@ -54,9 +54,9 @@ static func distance_to_land(land: PackedByteArray, w: int, h: int) -> PackedFlo
 			if y > 0:
 				best = minf(best, d[i - w] + 1.0)
 				if x > 0:
-					best = minf(best, d[i - w - 1] + DIAG)
+					best = minf(best, d[i - w - 1] + __DIAG)
 				if x < w - 1:
-					best = minf(best, d[i - w + 1] + DIAG)
+					best = minf(best, d[i - w + 1] + __DIAG)
 			d[i] = best
 	# Backward: from the neighbours below and to the right.
 	for y in range(h - 1, -1, -1):
@@ -70,9 +70,9 @@ static func distance_to_land(land: PackedByteArray, w: int, h: int) -> PackedFlo
 			if y < h - 1:
 				best = minf(best, d[i + w] + 1.0)
 				if x < w - 1:
-					best = minf(best, d[i + w + 1] + DIAG)
+					best = minf(best, d[i + w + 1] + __DIAG)
 				if x > 0:
-					best = minf(best, d[i + w - 1] + DIAG)
+					best = minf(best, d[i + w - 1] + __DIAG)
 			d[i] = best
 	return d
 
@@ -83,7 +83,7 @@ static func distance_to_land(land: PackedByteArray, w: int, h: int) -> PackedFlo
 ## half-pixel steps so no pixel is skipped on a diagonal. The pack's 180
 ## river courses touch only a few thousand pixels, so this costs nothing
 ## next to the per-pixel passes around it. Pure; a bake step, never runtime.
-static func stamp_polylines(w: int, h: int, lines: Array, radii: PackedFloat32Array) -> PackedByteArray:
+static func _stamp_polylines(w: int, h: int, lines: Array, radii: PackedFloat32Array) -> PackedByteArray:
 	var mask := PackedByteArray()
 	mask.resize(w * h)
 	for i in lines.size():
@@ -121,7 +121,7 @@ static func _stamp_disc(mask: PackedByteArray, w: int, h: int, p: Vector2, r: fl
 ## satellite view reads terrain by; domain-warped so the ridges run in
 ## coherent directions instead of as isotropic blobs. The seed is DATA
 ## (screens/map3d/balance.csv map_relief_detail_seed) — a look, never simulation. Pure.
-static func detail_field(w: int, h: int, seed_value: int, freq_px: float,
+static func _detail_field(w: int, h: int, seed_value: int, freq_px: float,
 		octaves: int, warp_px: float) -> PackedFloat32Array:
 	var noise := FastNoiseLite.new()
 	noise.noise_type = FastNoiseLite.TYPE_SIMPLEX
@@ -146,15 +146,15 @@ static func detail_field(w: int, h: int, seed_value: int, freq_px: float,
 ## tools/bake_sea_distance.gd from an existing index); Map3DLayerSea's shader
 ## reads it. Slow in GDScript over a whole canvas — seconds — which is why
 ## it is baked, never built at runtime.
-static func bake_sea_distance(biome: Image) -> Image:
+static func _bake_sea_distance(biome: Image) -> Image:
 	var w := biome.get_width()
 	var h := biome.get_height()
 	var land := PackedByteArray()
 	land.resize(w * h)
 	for y in h:
 		for x in w:
-			land[y * w + x] = 1 if biome_at(biome, Vector2i(x, y)) >= 0 else 0
-	var d := distance_to_land(land, w, h)
+			land[y * w + x] = 1 if _biome_at(biome, Vector2i(x, y)) >= 0 else 0
+	var d := _distance_to_land(land, w, h)
 	var bytes := PackedByteArray()
 	bytes.resize(w * h)
 	for i in w * h:
@@ -170,7 +170,7 @@ static func bake_sea_distance(biome: Image) -> Image:
 ## whole tile — the mesh clips it, so nothing bleeds into the sea. Four
 ## biomes per RGBA8 image, biome 4N+1 in R of image N ... 4N+4 in A; a
 ## biome beyond `count` is 0. Pure; a bake, never a runtime step.
-static func bake_biome_weights(biome: Image, scale: int, radius: int, count: int) -> Array[Image]:
+static func _bake_biome_weights(biome: Image, scale: int, radius: int, count: int) -> Array[Image]:
 	var w := biome.get_width()
 	var h := biome.get_height()
 	var s := maxi(scale, 1)
@@ -184,17 +184,17 @@ static func bake_biome_weights(biome: Image, scale: int, radius: int, count: int
 	per.resize(n * count)
 	for y in h:
 		for x in w:
-			var b := biome_at(biome, Vector2i(x, y))
+			var b := _biome_at(biome, Vector2i(x, y))
 			if b < 1 or b > count:
 				continue
 			@warning_ignore("integer_division")  # the low-res cell a full-res pixel falls in
 			var i := (y / s) * lw + (x / s)
 			land[i] += 1.0
 			per[(b - 1) * n + i] += 1.0
-	land = box_sum(box_sum(land, lw, lh, radius), lw, lh, radius)
+	land = _box_sum(_box_sum(land, lw, lh, radius), lw, lh, radius)
 	var blurred := PackedFloat32Array()
 	for k in count:
-		blurred.append_array(box_sum(box_sum(per.slice(k * n, (k + 1) * n), lw, lh, radius), lw, lh, radius))
+		blurred.append_array(_box_sum(_box_sum(per.slice(k * n, (k + 1) * n), lw, lh, radius), lw, lh, radius))
 	var images: Array[Image] = []
 	for img_i in ceili(float(count) / 4.0):
 		var bytes := PackedByteArray()
@@ -213,7 +213,7 @@ static func bake_biome_weights(biome: Image, scale: int, radius: int, count: int
 ## The sum of `src` over the (2r+1)-square around each point, clipped at
 ## the edges (no padding, no division — the bake takes ratios of two sums,
 ## so the window's size cancels). Separable, running sums: O(n). Pure.
-static func box_sum(src: PackedFloat32Array, w: int, h: int, r: int) -> PackedFloat32Array:
+static func _box_sum(src: PackedFloat32Array, w: int, h: int, r: int) -> PackedFloat32Array:
 	if r <= 0:
 		return src.duplicate()
 	var tmp := PackedFloat32Array()
@@ -249,13 +249,13 @@ static func box_sum(src: PackedFloat32Array, w: int, h: int, r: int) -> PackedFl
 
 ## --- High ground and relief --------------------
 ## The pack has no mountains: Azgaar's biomes are CLIMATE, and how high the
-## ground stands lives on the cell. raise_high_ground rewrites a LAND
+## ground stands lives on the cell. _raise_high_ground rewrites a LAND
 ## pixel's biome id to 13 (hill), 14 (mountain) or 15 (peak) by the height
 ## of the cell it falls in, so the weight bake blends high ground in exactly
 ## like a biome and the shader needs no second path. `cells` is the pack's
 ## world_cell_index.png (id_at; white = water) and `heights` is indexed by
 ## cell id. Water is left as the biome index had it. Pure.
-static func raise_high_ground(biome: Image, cells: Image, heights: PackedInt32Array,
+static func _raise_high_ground(biome: Image, cells: Image, heights: PackedInt32Array,
 		hill: int, mountain: int, peak: int, detailed: Image = null) -> Image:
 	var w := biome.get_width()
 	var h := biome.get_height()
@@ -264,7 +264,7 @@ static func raise_high_ground(biome: Image, cells: Image, heights: PackedInt32Ar
 	for y in h:
 		for x in w:
 			var px := Vector2i(x, y)
-			if biome_at(biome, px) < 1:
+			if _biome_at(biome, px) < 1:
 				continue  # the sea keeps the index's own white
 			var cell := id_at(cells, px)
 			if cell < 0 or cell >= heights.size():
@@ -303,7 +303,7 @@ static func raise_high_ground(biome: Image, cells: Image, heights: PackedInt32Ar
 ## `floor_height`, and multiplied by `suppression` (0 holds it down, 1 lets it
 ## through) so rivers and the coast keep their valleys. All four default to
 ## off, so a four-argument call bakes the measured heights alone.
-static func bake_relief(cells: Image, heights: PackedInt32Array, scale: int, radius: int,
+static func _bake_relief(cells: Image, heights: PackedInt32Array, scale: int, radius: int,
 		detail: PackedFloat32Array = PackedFloat32Array(),
 		suppression: PackedFloat32Array = PackedFloat32Array(),
 		gain: float = 0.0, floor_height: float = 0.0) -> Image:
@@ -325,8 +325,8 @@ static func bake_relief(cells: Image, heights: PackedInt32Array, scale: int, rad
 			var cell := id_at(cells, Vector2i(x, y))
 			if cell >= 0 and cell < heights.size():
 				total[i] += float(heights[cell])
-	total = box_sum(box_sum(total, lw, lh, radius), lw, lh, radius)
-	count = box_sum(box_sum(count, lw, lh, radius), lw, lh, radius)
+	total = _box_sum(_box_sum(total, lw, lh, radius), lw, lh, radius)
+	count = _box_sum(_box_sum(count, lw, lh, radius), lw, lh, radius)
 	var bytes := PackedByteArray()
 	bytes.resize(n)
 	var span := maxf(100.0 - floor_height, 1.0)
@@ -352,7 +352,7 @@ static func bake_relief(cells: Image, heights: PackedInt32Array, scale: int, rad
 ## biome indexes, so a bitmap baked from a pack matches one the importer
 ## wrote. Ids must be below 65536. Pure; slow in GDScript over a whole
 ## canvas (a second or two), so it is a bake, never a runtime step.
-static func rasterize(polys: Array, ids: PackedInt32Array, w: int, h: int) -> Image:
+static func _rasterize(polys: Array, ids: PackedInt32Array, w: int, h: int) -> Image:
 	var buf := PackedByteArray()
 	buf.resize(w * h * 3)
 	buf.fill(255)

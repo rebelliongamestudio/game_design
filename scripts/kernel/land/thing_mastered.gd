@@ -5,7 +5,7 @@ extends News
 var thing := ""   ## a row of learning.csv
 
 
-static func of(p_thing: String) -> ThingMastered:
+static func _of(p_thing: String) -> ThingMastered:
 	var out := ThingMastered.new()
 	out.thing = p_thing
 	return out

@@ -5,5 +5,5 @@ extends StateRecord
 var dead := 0
 var wounded := 0
 var morale := 0
-@export_group(UNLESS_AT_REST)
+@export_group(_UNLESS_AT_REST)
 var reason: Variant = null

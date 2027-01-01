@@ -86,7 +86,7 @@ func test_what_a_foe_holds_pays_his_realm_and_not_ours() -> void:
 	assert_eq([before.tax - now.tax, before.strategic - now.strategic, before.civil - now.civil], [all.tax, all.strategic, all.civil])
 	var share := __part_of(s, town, 300)
 	assert_true(HeldLand.month_of(repo, s, town).same_as(share))
-	assert_eq(TownStores.month_of_occupied(repo, s, town), share.strategic * TownStores.units_per_gold(repo))
+	assert_eq(TownStores._month_of_occupied(repo, s, town), share.strategic * TownStores.units_per_gold(repo))
 	var path := "economy.kingdoms.%s.treasury" % raider
 	var had := float(WorldFigures.value_of(repo, s, path))
 	HeldLand.pay_foes(repo, s)
@@ -113,7 +113,7 @@ func test_what_the_king_holds_abroad_lands_in_a_town_of_his() -> void:
 	var town := __town_of(s, raider)
 	__taken(s, town, ours)
 	var lord := 0
-	var inflow := TownStores.month_inflow(repo, s)
+	var inflow := TownStores._month_inflow(repo, s)
 	for t: String in inflow:
 		assert_true(TownStores.is_realm_town(repo, s, t))
 		lord += inflow[t].lord

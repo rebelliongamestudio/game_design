@@ -85,7 +85,7 @@ func _march_one_out(codes: Array) -> void:
 			Regiment.edit_of(s, c).y_m = mm.y
 			Regiment.edit_of(s, c).camp_town = ""
 			code = String(c)
-			if ArmyTerrain.held_town_of(repo, reg, s) == "":
+			if ArmyTerrain._held_town_of(repo, reg, s) == "":
 				town = _eligible_town()
 				if town != "":
 					return
@@ -633,7 +633,7 @@ func test_a_marching_regiment_is_fed_in_parts_as_in_a_day_run_whole() -> void:
 			assert_eq(out.status, Progress.COMPLETE)
 		assert_ne((state.force.regiments[code] as Regiment).at(), (s.force.regiments[code] as Regiment).at(), "it marched")
 		assert_gt(SupplyLines.line(state, code).m_arrived, 0, "its line fed it")
-		ends.append([SaveLoad.state_hash(state), state])
+		ends.append([SaveLoad._state_hash(state), state])
 	assert_true(_written("town_low", town, ends[0][1]), "the town runs low")
 	assert_eq(ends[1][0], ends[0][0])
 
@@ -745,7 +745,7 @@ func test_a_dry_town_and_depot_draw_the_crowns_stores_nearest_first() -> void:
 	assert_eq(TownStores.stock_of(s, far).to_dict(), {"crown": 100000 - (want - 1), "lord": 100000, "house": 100000},
 		"then the farther one's crown; no lord's, no house's")
 	assert_eq(s.realm.treasury, gold, "no cartage, no purchase")
-	assert_eq(int(s.realm.strategic), TownStores.gold_of_units(repo, TownStores.total(s, "crown")))
+	assert_eq(int(s.realm.strategic), TownStores.gold_of_units(repo, TownStores._total(s, "crown")))
 	var dry: Array = ev.filter(func(e: RegimentNews) -> bool: return e.kind == "town_dry")
 	assert_eq(dry.size(), 1)
 	assert_true(dry[0].realm, "the realm's other towns fed it")

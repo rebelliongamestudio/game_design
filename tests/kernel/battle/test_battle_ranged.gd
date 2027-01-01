@@ -265,20 +265,20 @@ func test_a_failed_round_keeps_its_shots_and_casualties_through_json() -> void:
 	assert_eq(int(f.battle.pending_round.tier.unit_loss_permille[f.def[0]]), 80)
 	assert_eq(int(f.battle.pending_round.tier.unit_loss_permille[f.att[1]]), 0)
 	assert_eq(f.battle.pending_round.pairs[0].att_shots, [f.att[1]])
-	var frozen := SaveLoad.state_hash(f.state)
+	var frozen := SaveLoad._state_hash(f.state)
 	BattleDay.prepare_day(f.repo, f.state)
-	assert_eq(SaveLoad.state_hash(f.state), frozen, "the day waits for the round")
+	assert_eq(SaveLoad._state_hash(f.state), frozen, "the day waits for the round")
 	assert_eq(BattleSystem.step_battle(f.repo, f.state, Drawn.ID).status, "error")
-	assert_eq(SaveLoad.state_hash(f.state), frozen)
+	assert_eq(SaveLoad._state_hash(f.state), frozen)
 	var restored := Drawn.roundtrip(f.state)
 	for state: GameState in [f.state, restored]:
 		Drawn.mend(state, spoilt)
 		assert_eq(BattleSystem.step_battle(f.repo, state, Drawn.ID).status, "complete")
 		assert_eq(Personnel.count(state, f.def[0], "dead"), 4, "50 * 80 / 1000")
-		var settled := SaveLoad.state_hash(state)
+		var settled := SaveLoad._state_hash(state)
 		assert_eq(BattleSystem.step_battle(f.repo, state, Drawn.ID).status, "complete")
-		assert_eq(SaveLoad.state_hash(state), settled, "the same day costs nothing twice")
-	assert_eq(SaveLoad.state_hash(f.state), SaveLoad.state_hash(restored))
+		assert_eq(SaveLoad._state_hash(state), settled, "the same day costs nothing twice")
+	assert_eq(SaveLoad._state_hash(f.state), SaveLoad._state_hash(restored))
 
 
 ## One unit's order to advance sets only its own fight going: two holders face to face keep the peace.
@@ -297,6 +297,6 @@ func test_an_advance_elsewhere_does_not_set_two_holders_on_each_other() -> void:
 	for code: String in [f.att[1], f.def[1]]:
 		assert_eq(_dead(f, code), 10)
 	var twin := Drawn.roundtrip(f.state)
-	var held := SaveLoad.state_hash(twin)
+	var held := SaveLoad._state_hash(twin)
 	assert_eq(BattleSystem.step_battle(f.repo, twin, Drawn.ID).status, "complete")
-	assert_eq(SaveLoad.state_hash(twin), held, "a retry of the same day is inert")
+	assert_eq(SaveLoad._state_hash(twin), held, "a retry of the same day is inert")

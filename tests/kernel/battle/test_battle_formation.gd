@@ -36,10 +36,10 @@ func _unit_fixture() -> Dictionary:
 
 func test_every_formation_is_refused_without_mutation() -> void:
 	var f := _unit_fixture()
-	var before := SaveLoad.state_hash(f.state)
+	var before := SaveLoad._state_hash(f.state)
 	for formation: String in f.repo.battle_formations:
 		assert_eq(BattleFormation._refusal(f.repo, f.state, 981, "att", formation, f.a), Msg.make(BattleFormation._RETIRED))
-	assert_eq(SaveLoad.state_hash(f.state), before)
+	assert_eq(SaveLoad._state_hash(f.state), before)
 	assert_eq(BattleFormation._refusal(f.repo, f.state, 12345, "att", "line"), Msg.make("order.refused.formation_army_left"),
 		"a missing battlefield keeps its own reason")
 

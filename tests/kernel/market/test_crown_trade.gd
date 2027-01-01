@@ -74,7 +74,7 @@ func __quiet() -> GameState:
 	var out := SuiteData.campaign(repo, 44)
 	for id: String in out.country.hazards.keys():
 		if out.country.hazards[id].kind == "Dearth":
-			Hazards.end_now(out, id)
+			Hazards._end_now(out, id)
 	return out
 
 

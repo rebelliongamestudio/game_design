@@ -6,7 +6,7 @@ extends "res://tests/map3d/battle/ride_field.gd"
 func test_each_tactic_rides_its_own_way_and_is_home_before_the_day_ends() -> void:
 	for tactic: String in ["wave_charge", "strike_flank", "charge"]:
 		var f := _field(tactic)
-		var frozen := SaveLoad.state_hash(f.state)
+		var frozen := SaveLoad._state_hash(f.state)
 		var home := _men(f, f.horse)
 		var foes := _men(f, f.def[0])
 		var seen := {"far": -INF, "left": INF, "right": -INF, "near": INF, "jump": 0.0, "was": home, "stood": 0}
@@ -34,7 +34,7 @@ func test_each_tactic_rides_its_own_way_and_is_home_before_the_day_ends() -> voi
 		assert_gt(seen.near, 12.0, tactic + ": nobody is ridden through")
 		assert_lt(seen.jump, 30.0, tactic + ": they ride all the way, never set down elsewhere")
 		assert_eq(_men(f, f.horse), home, tactic + ": each is back in his place")
-		assert_eq(SaveLoad.state_hash(f.state), frozen, tactic + ": the ride is the map's alone")
+		assert_eq(SaveLoad._state_hash(f.state), frozen, tactic + ": the ride is the map's alone")
 
 
 ## A foe down to a few files: no way is missing, and each strikes only where a man is left before him.

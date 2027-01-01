@@ -49,7 +49,7 @@ func test_desertion_penalty_is_in_the_military_law_catalog() -> void:
 	var d := LawRule.def(repo, "desertion_penalty")
 	assert_eq(d.options, ["fine", "lenient", "hanging"])
 	assert_eq(d.default_value, "fine")
-	assert_eq(d.kind, LawRule.CHOICE)
+	assert_eq(d.kind, LawRule._CHOICE)
 	assert_eq(d.group, "discipline")
 	assert_true(d.for_camps)
 

@@ -67,7 +67,7 @@ func test_dispatches_runs_town_to_line() -> void:
 	assert_eq(_run("dispatches", "town:" + town).size(), 1)
 
 func test_stocks_runs_manor_to_town() -> void:
-	var inflow := TownStores.month_inflow(repo, s)
+	var inflow := TownStores._month_inflow(repo, s)
 	var sum := 0
 	for t: String in inflow:
 		sum += inflow[t].total()

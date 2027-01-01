@@ -1,7 +1,6 @@
 extends GutTest
 const People := preload("res://tests/fixtures/military_people.gd")
 const SuiteData := preload("res://tests/suite_data.gd")
-const Personnel := preload("res://scripts/kernel/force/military_roster.gd")
 const Play := preload("res://tests/invasion_play.gd")
 ## The scouting fan and the contact and scout letters: a MARCHING crown land unit
 ## sees a sector ahead of it (data/army/army_scouting.csv: infantry 15 km,

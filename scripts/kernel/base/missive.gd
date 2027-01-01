@@ -59,7 +59,7 @@ class Audited:
 	extends Exact
 
 	var claimed := 0
-	@export_group(UNLESS_AT_REST)
+	@export_group(_UNLESS_AT_REST)
 	## The figures are goods, told at their worth in gold.
 	var in_worth := false
 
@@ -80,7 +80,7 @@ class Audited:
 		return Msg.make("intel.reported", {"exact": __figure(exact), "claimed": __figure(claimed)})
 
 	func __figure(value: int) -> Variant:
-		return GoodsFigure.worth(value) if in_worth else Msg.num(value)
+		return GoodsFigure._worth(value) if in_worth else Msg.num(value)
 
 
 ## A number known only to lie between two.
@@ -89,7 +89,7 @@ class Span:
 
 	var lo := 0
 	var hi := 0
-	@export_group(UNLESS_AT_REST)
+	@export_group(_UNLESS_AT_REST)
 	## Where `lo` and `hi` count units of one good: the pool it goes into and what a unit is worth to it.
 	var pool := ""
 	var price_gold := 0
@@ -110,7 +110,7 @@ class Span:
 	func told() -> Variant:
 		if lo != hi:
 			return Msg.make("intel.span", {"lo": Msg.num(lo), "hi": Msg.num(hi)}) if pool == "" \
-				else GoodsFigure.span(pool, lo * price_gold, hi * price_gold)
+				else GoodsFigure._span(pool, lo * price_gold, hi * price_gold)
 		return Msg.make("intel.none") if lo == 0 else Msg.make("intel.about", {"figure": __figure(lo)})
 
 	func __figure(count: int) -> Variant:
@@ -154,7 +154,7 @@ class Fought:
 
 	var battle_id := -1
 	var settlements: Array[KingReport.Settlement] = []
-	@export_group(UNLESS_AT_REST)
+	@export_group(_UNLESS_AT_REST)
 	var details: KingReport.Told = null
 
 	func _new_part(field: String) -> StateRecord:
@@ -186,13 +186,13 @@ var day := 0
 var title: Variant = ""
 var facts: Array[Fact] = []
 var opened := false  ## the king has read it, on his desk or in its dialog
-@export_group(UNLESS_AT_REST)
+@export_group(_UNLESS_AT_REST)
 var seen := false    ## he knows of it from its dialog, not from the board (PostData.missives_seen_id)
 var bond: Terms = null         ## a bond's page while the bond stands
-@export_group(FLAT_PARTS)
+@export_group(_FLAT_PARTS)
 var supply: SupplyNews = null  ## a letter on supplies, deserters or plunder
 var battle: Fought = null      ## a report of one battle
-@export_group(SAVED_BY_HAND)
+@export_group(_SAVED_BY_HAND)
 var subject: MapTarget  ## what it is about, and where the map shows it; never changed
 ## The orders it offers, as they were written, saved as `actions`; never changed. A reader who checks
 ## them takes copies (MissiveBoard._orders_of).

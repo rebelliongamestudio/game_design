@@ -16,7 +16,7 @@ var treasury := 0.0
 var product := 0.0           ## what it makes in the pack's own measure
 
 
-static func of(line: CsvLine) -> Burg:
+static func _of(line: CsvLine) -> Burg:
 	var out := Burg.new()
 	out.code = line.text("burg_code")
 	out.label = line.text("label")
@@ -34,7 +34,7 @@ static func of(line: CsvLine) -> Burg:
 	return out
 
 
-func read_economy(line: CsvLine) -> void:
+func _read_economy(line: CsvLine) -> void:
 	treasury = line.number("treasury")
 	product = line.number("product")
 

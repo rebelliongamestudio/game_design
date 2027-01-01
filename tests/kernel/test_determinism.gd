@@ -47,10 +47,10 @@ func _base() -> GameState:
 	return _base_run
 
 func test_twin_runs_identical() -> void:
-	assert_eq(SaveLoad.state_hash(_run_campaign(1234)), SaveLoad.state_hash(_base()))
+	assert_eq(SaveLoad._state_hash(_run_campaign(1234)), SaveLoad._state_hash(_base()))
 
 func test_save_load_mid_run_changes_nothing() -> void:
-	assert_eq(SaveLoad.state_hash(_run_campaign(1234, 24)), SaveLoad.state_hash(_base()))
+	assert_eq(SaveLoad._state_hash(_run_campaign(1234, 24)), SaveLoad._state_hash(_base()))
 
 ## A loop may follow the order a table's keys were added in (KERNEL_INTERNALS.md §8). The hash sorts
 ## them, so it does not see a save that loses it: "u_100" sorts before "u_98".

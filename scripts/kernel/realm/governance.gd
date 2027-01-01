@@ -6,7 +6,7 @@ extends RefCounted
 ## traits and integrity whether he skims. Pure; no RNG.
 
 
-static func flows(repo: DataRepository) -> Array:
+static func __flows(repo: DataRepository) -> Array:
 	var out: Array = repo.ledger_governance.keys()
 	out.sort()
 	return out
@@ -21,7 +21,7 @@ static func type_of_flow(repo: DataRepository, flow: String) -> String:
 
 ## The governed flow drawn as a LEDGER type, or "" when none is.
 static func flow_of_type(repo: DataRepository, type_id: String) -> String:
-	for flow: String in flows(repo):
+	for flow: String in __flows(repo):
 		if type_of_flow(repo, flow) == type_id:
 			return flow
 	return ""
@@ -47,7 +47,7 @@ static func governor_of(repo: DataRepository, state: GameState, flow: String) ->
 	return holder if state.people.characters.has(holder) else ""
 
 
-static func skim_of(repo: DataRepository, c: Character) -> int:
+static func _skim_of(repo: DataRepository, c: Character) -> int:
 	var flags: Array = []
 	for code: String in c.traits:
 		flags.append(repo.traits[code].special_flag if repo.traits.has(code) else "")
@@ -98,7 +98,7 @@ static func factors(repo: DataRepository, state: GameState, flow: String) -> Run
 	out.opinion = c.opinion
 	out.efficiency = clampi(eff, lo, hi)
 	out.held_back = out.efficiency < willing
-	out.skim = skim_of(repo, c)
+	out.skim = _skim_of(repo, c)
 	return out
 
 

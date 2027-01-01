@@ -234,7 +234,7 @@ func __fork(king: String, taken: String) -> void:
 ## `king` reigns on from `save` until month `last` has closed: {hosts, error}, as `play` gives them.
 func go_on(king: String, save: Dictionary, last: int) -> Dictionary:
 	player.kernel = Kernel.new(repo)
-	player.run(&"adopt_state", [GameState.from_dict(save)])
+	player.run(&"adopt_state", [GameState._from_dict(save)])
 	__begin()
 	var why := __reign(king, last, {"month": [], "year": {}, "gold": {}})
 	return {"hosts": __hosts, "error": why}
@@ -243,7 +243,7 @@ func go_on(king: String, save: Dictionary, last: int) -> Dictionary:
 ## The figures at the end of month `last`, when the event that waits in `save` gets the answer `choice`.
 func follow(king: String, save: Dictionary, choice: String, last: int) -> Dictionary:
 	player.kernel = Kernel.new(repo)
-	player.run(&"adopt_state", [GameState.from_dict(save)])
+	player.run(&"adopt_state", [GameState._from_dict(save)])
 	__begin()
 	player.run(&"apply_event_choice", [choice])
 	var why := __reign(king, last, {"month": [], "year": {}, "gold": {}})
@@ -556,7 +556,7 @@ func __site_for(work: String) -> ActionRequest:
 		var request := ActionRequest.make("MANOR_BUILD", {"cell": cell, "building": work})
 		if __may(request):
 			return request
-	for needed in ManorBuildings.building_prereqs(repo, work):
+	for needed in ManorBuildings._building_prereqs(repo, work):
 		for cell: int in crowns:
 			# only where it leads to the work itself
 			if not ManorBuildings.building_land_ok(repo, __state(), cell, work) or ManorBuildings.has_building(__state(), cell, needed):
@@ -603,7 +603,7 @@ func __learn() -> void:
 		return
 	for law: String in LEARN_LAWS:
 		__decree(law, LEARN_LAWS[law])
-	for rule in Learnings.choices(repo, __state()):
+	for rule in Learnings._choices(repo, __state()):
 		var request := ActionRequest.make(Learnings.ORDER, {"learning": rule.code})
 		if rule.code in learn and __may(request) and __order(request):
 			__learned.append([__state().tick, rule.code])

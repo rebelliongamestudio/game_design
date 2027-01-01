@@ -44,7 +44,7 @@ var substep_order: Array[String] = []
 var day_battle_order: Array[String] = []
 var substep_protocol_version := 0
 var protocol_version := 0
-@export_group(UNLESS_AT_REST)
+@export_group(_UNLESS_AT_REST)
 var acknowledged_encounters: Array[int] = []  ## the battles whose beginning the king has seen
 var march_entries: Dictionary[String, DayColumn] = {}  ## the regiments on the march, by code
 ## What the day waits on the king for; null for nothing.

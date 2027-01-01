@@ -6,7 +6,7 @@ var cell := -1
 var building := ""
 
 
-static func of(p_cell: int, p_building: String) -> BuildingStands:
+static func _of(p_cell: int, p_building: String) -> BuildingStands:
 	var out := BuildingStands.new()
 	out.cell = p_cell
 	out.building = p_building

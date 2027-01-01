@@ -12,7 +12,7 @@ extends SceneTree
 ## A tool, not simulation: it reads the clock to report its run time.
 
 func _init() -> void:
-	var map := DataRepository.default_pack_id()
+	var map := DataRepository._default_pack_id()
 	var out_dir := ""
 	var args := OS.get_cmdline_user_args()
 	for i in range(args.size() - 1):
@@ -36,7 +36,7 @@ func _init() -> void:
 		push_error("bake_manors: no *Full*.json in assets/maps/model_wip/%s or %s" % [map, art_dir])
 		quit(1)
 		return
-	var world := AzgaarJson.load_export(json_path)
+	var world := AzgaarJson._load_export(json_path)
 	if world.is_empty():
 		quit(1)
 		return
@@ -85,9 +85,9 @@ func _init() -> void:
 		specs.append({"cell_id": id, "bank": int(culture_bank.get(culture, 0)),
 			"burg_label": town_names.get(burg, ""),
 			"province_code": prov.code if prov != null else "", "burg_code": burg})
-		polys.append(MapEconomy.cell_polygon(repo, cell))
+		polys.append(MapEconomy._cell_polygon(repo, cell))
 		ids.append(id)
-	var rows := ManorNames.forge_table(map_seed, specs, banks)
+	var rows := ManorNames._forge_table(map_seed, specs, banks)
 	var out := "cell_id,manor_code,label,province_code,burg_code\n"
 	for row in rows:
 		out += "%d,%s,%s,%s,%s\n" % [row.cell_id, row.manor_code, _csv(row.label), row.province_code, row.burg_code]
@@ -106,7 +106,7 @@ func _init() -> void:
 	f.close()
 	var w := int(repo.map_info.get("width", "0"))
 	var h := int(repo.map_info.get("height", "0"))
-	var img := MapIndex.rasterize(polys, ids, w, h)
+	var img := MapIndex._rasterize(polys, ids, w, h)
 	var err := img.save_png(png)
 	print("bake_manors: %s — %d manors named (%d after burgs), cell index %dx%d in %d ms (%s)" % [
 		map, rows.size(), burg_in.size(), w, h, Time.get_ticks_msec() - t0,

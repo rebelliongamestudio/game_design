@@ -6,7 +6,7 @@ extends RefCounted
 ## index bitmap and burgs.csv, so the view converts with one scale factor.
 ## No Nodes, no RNG: safe for headless tests.
 
-static func parse_points(text: String) -> PackedVector2Array:
+static func _parse_points(text: String) -> PackedVector2Array:
 	var out := PackedVector2Array()
 	for pair in text.split("|", false):
 		var xy := pair.strip_edges().split(" ", false)

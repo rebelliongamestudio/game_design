@@ -259,7 +259,7 @@ func test_turning_a_manor_to_a_chief_good() -> void:
 	var allowed := ManorFocus.focuses_for(data, cell)
 	assert_gt(allowed.size(), 1, "the capital's land allows a choice")
 	var working := ManorFocus.focus_of(data, s, cell)
-	assert_eq(working, ManorFocus.default_focus(data, cell), "the default follows the terrain")
+	assert_eq(working, ManorFocus._default_focus(data, cell), "the default follows the terrain")
 	assert_eq(Msg.key_of(sys.validate(ActionRequest.make("MANOR_FOCUS", {"manor": cell, "focus": working}), s)),
 		"order.refused.focus_already")
 	assert_eq(Msg.key_of(sys.validate(ActionRequest.make("MANOR_FOCUS", {"manor": cell, "focus": "moon_dust"}), s)),
@@ -440,7 +440,7 @@ func test_buildings_need_their_land_and_their_prerequisites() -> void:
 	# A quay needs the coast: find the crown's inland manor, or skip the check.
 	var inland := -1
 	for c: int in MapManors.manors_of_house(data, s, MapManors.crown(s), data.resolve_realm("player_realm")):
-		if not ManorFocus.is_coastal(data, c):
+		if not ManorFocus._is_coastal(data, c):
 			inland = c
 			break
 	if inland >= 0:
@@ -457,9 +457,9 @@ func test_buildings_need_their_land_and_their_prerequisites() -> void:
 	assert_eq(ManorBuildings.building_blocked(data, s, cell, "market"), Msg.ok(), "with the hall up, the market may rise")
 	assert_eq(sys.validate(ActionRequest.make("MANOR_BUILD", {"manor": cell, "building": "market"}), s), Msg.ok())
 	# The land's words read right, and every token kind is understood.
-	assert_true(ManorBuildings.land_allows(data, s, cell, "any"))
-	assert_true(ManorBuildings.land_allows(data, s, cell, "focus:" + ManorFocus.focus_of(data, s, cell)))
-	assert_false(ManorBuildings.land_allows(data, s, cell, "focus:moon_dust"))
+	assert_true(ManorBuildings._land_allows(data, s, cell, "any"))
+	assert_true(ManorBuildings._land_allows(data, s, cell, "focus:" + ManorFocus.focus_of(data, s, cell)))
+	assert_false(ManorBuildings._land_allows(data, s, cell, "focus:moon_dust"))
 	# Every building yields something: goods, or a bonus or a monthly effect.
 	for code: String in data.manor_buildings:
 		var rule := data.manor_buildings[code]
@@ -473,5 +473,5 @@ func test_buildings_need_their_land_and_their_prerequisites() -> void:
 		# instead.
 		yields = yields or code == ManorBuildings.WORKSHOP
 		assert_true(yields, "%s yields something" % code)
-		for p in ManorBuildings.building_prereqs(data, code):
+		for p in ManorBuildings._building_prereqs(data, code):
 			assert_true(data.manor_buildings.has(p), "%s needs %s, a real building" % [code, p])

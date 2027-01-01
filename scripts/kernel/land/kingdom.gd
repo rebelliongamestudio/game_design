@@ -22,7 +22,7 @@ class Purse:
 	var poll_tax := 0.0
 
 
-static func of(line: CsvLine) -> Kingdom:
+static func _of(line: CsvLine) -> Kingdom:
 	var out := Kingdom.new()
 	out.code = line.text("kingdom_code")
 	out.label = line.text("label")
@@ -37,7 +37,7 @@ static func of(line: CsvLine) -> Kingdom:
 
 
 ## A realm that opens with no land, no gold and no men, and so with no capital and no neighbours.
-static func landless(line: CsvLine, id_: int, arms: Array) -> Kingdom:
+static func _landless(line: CsvLine, id_: int, arms: Array) -> Kingdom:
 	var out := Kingdom.new()
 	out.code = line.text("code")
 	out.label = line.text("label")
@@ -55,7 +55,7 @@ func named() -> Variant:
 	return said("label", label)
 
 
-func read_economy(line: CsvLine) -> void:
+func _read_economy(line: CsvLine) -> void:
 	purse = Purse.new()
 	purse.treasury = line.number("treasury")
 	purse.sales_tax = line.number("sales_tax")
@@ -63,7 +63,7 @@ func read_economy(line: CsvLine) -> void:
 
 
 ## `arms`: the unit types' codes, each of which the table has a column for.
-func read_military(line: CsvLine, arms: Array) -> void:
+func _read_military(line: CsvLine, arms: Array) -> void:
 	for arm: String in arms:
 		men[arm] = line.whole(arm)
 	alert = line.number("alert")

@@ -10,7 +10,7 @@ extends RefCounted
 static func _step_day(repo: DataRepository, state: GameState) -> void:
 	var left := _days_left(repo, state)
 	if left in [int(repo.bal("revolt_first_warning_days")), int(repo.bal("revolt_last_warning_days"))]:
-		MissiveLog.add(repo, state, RealmLetters.revolt_drags_on(repo, state, left))
+		MissiveLog.add(repo, state, RealmLetters._revolt_drags_on(repo, state, left))
 
 
 ## The days the realm still waits for the king; 0 or less, it waits no longer. Counted from his last

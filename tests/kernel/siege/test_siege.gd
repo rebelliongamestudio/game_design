@@ -507,7 +507,7 @@ func test_save_and_load_mid_occupation_continues_identically() -> void:
 	var path := RunDir.dir("siege").path_join("mid_occupation.json")
 	assert_true(SaveLoad.save_game(s, path), "saved")
 	var c := SuiteData.load_file(repo, path)
-	assert_eq(SaveLoad.state_hash(c), SaveLoad.state_hash(s), "the same state loaded")
+	assert_eq(SaveLoad._state_hash(c), SaveLoad._state_hash(s), "the same state loaded")
 	assert_eq(c.land.occupation_of(town).cells, s.land.occupation_of(town).cells, "the holders before, kept")
 	for st: GameState in [s, c]:
 		SiegesDay.settle_day(repo, st)  # a day held
@@ -518,7 +518,7 @@ func test_save_and_load_mid_occupation_continues_identically() -> void:
 	assert_eq(String(c.force.hosts[main].mode), "RETREAT")
 	for cell: int in before:
 		assert_eq(MapManors.owner_of(repo, c, cell), before[cell], "manor %d freed after the load" % cell)
-	assert_eq(SaveLoad.state_hash(c), SaveLoad.state_hash(s), "and the same state after")
+	assert_eq(SaveLoad._state_hash(c), SaveLoad._state_hash(s), "and the same state after")
 
 
 ## The shipped data/battle/battle_outcomes.csv (the file, not the loaded table) maps
@@ -1458,8 +1458,8 @@ func test_siege_is_deterministic() -> void:
 	var d_engine := TickEngine.new(repo)
 	for n in 14 - played:
 		_day(d_engine, d)
-	assert_eq(SaveLoad.state_hash(d), SaveLoad.state_hash(a), "same save, same days, same state")
-	assert_eq(SaveLoad.state_hash(c), SaveLoad.state_hash(a), "a save mid-siege plays on the same")
+	assert_eq(SaveLoad._state_hash(d), SaveLoad._state_hash(a), "same save, same days, same state")
+	assert_eq(SaveLoad._state_hash(c), SaveLoad._state_hash(a), "a save mid-siege plays on the same")
 	var floats: Array = []
 	_floats_in(StateRecord.save_table(a.force.hosts), "hosts", floats)
 	_floats_in(StateRecord.save_table(a.enemy.minds), "minds", floats)

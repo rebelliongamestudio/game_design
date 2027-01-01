@@ -120,13 +120,13 @@ func test_scheduled_event_fires_regardless_of_roll() -> void:
 func test_reload_with_pending_event_is_bit_identical() -> void:
 	# Force an event, save/load, then resolve on both independently: both should diverge identically
 	es._fire("ev_a", s)
-	var s_hash_before_save := SaveLoad.state_hash(s)
+	var s_hash_before_save := SaveLoad._state_hash(s)
 	var path := RunDir.dir("event_system").path_join("ev_test.json")
 	SaveLoad.save_game(s, path)
 	var loaded := SuiteData.load_file(data, path)
 
 	# (i) Hash is preserved through save/load
-	assert_eq(SaveLoad.state_hash(loaded), s_hash_before_save)
+	assert_eq(SaveLoad._state_hash(loaded), s_hash_before_save)
 
 	# (ii) pending_event matches exactly
 	assert_eq(loaded.court.pending_event.to_dict(), s.court.pending_event.to_dict())
@@ -136,7 +136,7 @@ func test_reload_with_pending_event_is_bit_identical() -> void:
 	var loaded_es := EventSystem.new(data)
 	s_es.apply_choice("accept", s)
 	loaded_es.apply_choice("accept", loaded)
-	assert_eq(SaveLoad.state_hash(s), SaveLoad.state_hash(loaded))
+	assert_eq(SaveLoad._state_hash(s), SaveLoad._state_hash(loaded))
 
 	# (iv) One subsequent roll on each (same tick) yields same result
 	s.tick += 1
@@ -326,7 +326,7 @@ func test_a_waiting_beat_and_the_last_ones_day_are_saved() -> void:
 	__on_day(2)
 	var path := RunDir.dir("event_system").path_join("days.json")
 	SaveLoad.save_game(s, path)
-	assert_eq(SaveLoad.state_hash(SaveLoad.load_game(path)), SaveLoad.state_hash(s))
+	assert_eq(SaveLoad._state_hash(SaveLoad.load_game(path)), SaveLoad._state_hash(s))
 	assert_eq(s.court.event_state.last_day_beat, s.absolute_day())
 	var by_month := s.court.event_state.scheduled.filter(func(b: EventState.Beat) -> bool: return b.event_id == "ev_once")
 	assert_false(by_month[0].to_dict().has("due_day"), "a beat of a month is saved as before")

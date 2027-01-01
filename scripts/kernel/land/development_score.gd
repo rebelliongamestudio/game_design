@@ -7,5 +7,5 @@ extends StateRecord
 
 var renaissance := 0
 var chivalry := 0
-var tier_renaissance := 0   ## the confirmed tier (DevelopmentSystem.tier_for)
+var tier_renaissance := 0   ## the confirmed tier (DevelopmentSystem._tier_for)
 var tier_chivalry := 0

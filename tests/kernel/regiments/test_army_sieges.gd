@@ -97,11 +97,11 @@ func test_a_save_in_the_middle_plays_on_alike() -> void:
 		var kept := siege.state
 		for _i: int in 2:
 			siege.day()
-		var straight := SaveLoad.state_hash(siege.state)
+		var straight := SaveLoad._state_hash(siege.state)
 		siege.state = saved
 		for _i: int in 2:
 			siege.day()
-		assert_eq(SaveLoad.state_hash(siege.state), straight, "saved on day %d" % (cut + 1))
+		assert_eq(SaveLoad._state_hash(siege.state), straight, "saved on day %d" % (cut + 1))
 		siege.state = kept
 
 
@@ -351,17 +351,17 @@ func test_the_council_judges_a_siege_once_a_month() -> void:
 ## as that realm's own host over the border does, and it stays one for a while after.
 func test_the_besieged_realm_is_an_enemy() -> void:
 	var raider := repo.resolve_realm("raider_realm")
-	assert_eq(ForeignCourts.band(siege.state, raider), "Neutral")
+	assert_eq(ForeignCourts._band(siege.state, raider), "Neutral")
 	siege.besiege([near])
 	siege.until_open()
 	siege.day()
-	assert_eq(ForeignCourts.band(siege.state, raider), "Enemy")
+	assert_eq(ForeignCourts._band(siege.state, raider), "Enemy")
 	assert_eq(ForeignCourts.standing(siege.state, raider), int(repo.bal("standing_host_cross")))
 	var told := siege.state.realm.realms[raider].log.filter(func(e: Change.Entry) -> bool:
 		return e.reason == Msg.make("realm.reason.town_besieged", {"town": town}))
 	assert_eq(told.size(), 1, "told once, however long it lasts")
 	siege.state.siege.sieges.clear()
-	assert_true(ForeignCourts.locked(repo, siege.state, raider), "not forgotten the day after")
+	assert_true(ForeignCourts._locked(repo, siege.state, raider), "not forgotten the day after")
 
 
 ## A regiment told to win back a town of the realm stands on the realm's own ground, and is not idle.

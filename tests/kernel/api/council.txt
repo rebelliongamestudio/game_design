@@ -443,6 +443,9 @@ Punishments (RefCounted)
 	static func offers(who: String, held: bool) -> Array[OrderOffer]
 	static func in_cells(state: GameState) -> Array[String]
 
+RealmLetters (RefCounted)
+	static func tells_the_wars_end(letter: Missive) -> bool
+
 RealmOrders (RefCounted)
 	const DRILL := "LEVY_RAISE"
 	const WORKS := "BUILD_ECONOMIC"
@@ -483,7 +486,7 @@ RevoltKin (RefCounted)
 RevoltReport (RefCounted)
 	static func is_open(state: GameState, faction: String) -> bool
 	static func is_over(state: GameState, faction: String) -> bool
-	static func standing(repo: DataRepository, state: GameState) -> Dictionary[String, Dictionary]
+	static func say_standing(page: FactCard, repo: DataRepository, state: GameState) -> void
 	static func last_day(repo: DataRepository, state: GameState) -> Variant
 	static func ways(repo: DataRepository, state: GameState, verdict: String) -> Array[Dictionary]
 	static func worth_of(repo: DataRepository, state: GameState, town: String) -> Dictionary

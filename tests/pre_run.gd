@@ -80,7 +80,7 @@ func hold_scene(node: Node) -> void:
 func check_shared_rows() -> void:
 	var records := preload("res://tests/suite_data.gd").shared_records_written()
 	if not records.is_empty():
-		gut.logger.error("records of %s were written: StateRecord.edit(state.table, key) first" % ", ".join(records))
+		gut.logger.error("records of %s were written: StateRecord._edit_held(state.table, key) first" % ", ".join(records))
 	var written := preload("res://tests/suite_data.gd").shared_rows_written()
 	if not written.is_empty():
 		gut.logger.error("rows of %s were written: SuiteData.own(table, key) first" % ", ".join(written))

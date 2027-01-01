@@ -17,7 +17,7 @@ var rounds := 0
 ## The town it is fought at, "" in the open field.
 var town := ""
 
-@export_group(UNLESS_AT_REST)
+@export_group(_UNLESS_AT_REST)
 var last_resolved_day := -1
 ## The day since which nobody has struck, -1 while they fight.
 var quiet_since := -1
@@ -26,7 +26,7 @@ var sources: Dictionary[String, Absorbed] = {}
 ## The round drawn and priced but not yet written (BattleSystem), null between rounds.
 var pending_round: PendingRound = null
 
-@export_group(FLAT_PARTS)
+@export_group(_FLAT_PARTS)
 ## Where it is fought, null for a battle with no place.
 var spot: Spot = null
 var ground := Ground.new()
@@ -234,7 +234,7 @@ static func canonical(state: GameState, id: int) -> int:
 class Side:
 	extends StateRecord
 	var units: Array[String] = []
-	@export_group(UNLESS_AT_REST)
+	@export_group(_UNLESS_AT_REST)
 	## What it was last told, null before any order.
 	var order: Order = null
 	## The character who leads it, "" for none.
@@ -272,7 +272,7 @@ class Order:
 	var kind := ""
 	## A message (Msg).
 	var reason: Variant = ""
-	@export_group(UNLESS_AT_REST)
+	@export_group(_UNLESS_AT_REST)
 	var order_id := ""
 	var day := -1
 
@@ -287,7 +287,7 @@ class Order:
 ## stays as it is.
 class Formation:
 	extends StateRecord
-	@export_group(UNLESS_AT_REST)
+	@export_group(_UNLESS_AT_REST)
 	var current := ""
 	var previous := ""
 	var target := ""
@@ -336,7 +336,7 @@ class Spot:
 ## How the two sides are drawn up (BattleDeployment).
 class Ground:
 	extends StateRecord
-	@export_group(UNLESS_AT_REST)
+	@export_group(_UNLESS_AT_REST)
 	## {unit: its cell}.
 	var cells: Dictionary[String, Cell] = {}
 	var cells_version := 0
@@ -380,7 +380,7 @@ class Reserve:
 ## What units are told one by one, and what the crown's commander advises.
 class Conduct:
 	extends StateRecord
-	@export_group(UNLESS_AT_REST)
+	@export_group(_UNLESS_AT_REST)
 	## {unit: tactic} once the choice was offered, {} included; null before.
 	var tactics: Variant = null
 	## {unit: the one foe the king set it to face} (BattleTacticUse._aim); a unit he set to none faces the one opposite.
@@ -404,7 +404,7 @@ class Conduct:
 ## What was said before blows: the frozen terms (BattleRules) and the rites (BattleParley).
 class Talk:
 	extends StateRecord
-	@export_group(UNLESS_AT_REST)
+	@export_group(_UNLESS_AT_REST)
 	var parley: ParleyTerms = null
 	var rites: BattleRite = null
 
@@ -415,7 +415,7 @@ class Talk:
 ## Who broke, who fled and what was left behind.
 class Flight:
 	extends StateRecord
-	@export_group(UNLESS_AT_REST)
+	@export_group(_UNLESS_AT_REST)
 	## {unit: true}.
 	var broken: Dictionary = {}
 	var routed_side := ""
@@ -446,7 +446,7 @@ class Leftover:
 ## The battle's events: the checks drawn, the changes they made, those who came.
 class Happenings:
 	extends StateRecord
-	@export_group(UNLESS_AT_REST)
+	@export_group(_UNLESS_AT_REST)
 	## {the day, as a string: what was checked that day}.
 	var event_checks: Dictionary[String, Battle.Check] = {}
 	var event_modifiers: Array[Battle.Modifier] = []
@@ -460,7 +460,7 @@ class Check:
 	extends StateRecord
 	var token := ""
 	var event_id := ""
-	@export_group(UNLESS_AT_REST)
+	@export_group(_UNLESS_AT_REST)
 	var draw := -1
 
 
@@ -487,7 +487,7 @@ class Arrival:
 ## What the report is written from.
 class Book:
 	extends StateRecord
-	@export_group(UNLESS_AT_REST)
+	@export_group(_UNLESS_AT_REST)
 	var personnel_entries: Dictionary[String, BattleRecord.PersonnelEntry] = {}   ## by cohort
 	var unit_entries: Dictionary[String, BattleRecord.UnitEntry] = {}             ## by unit
 	var report_events: Array[BattleNews] = []
@@ -515,9 +515,9 @@ class Absorbed:
 	extends StateRecord
 	var att := Battle.Side.new()
 	var def := Battle.Side.new()
-	@export_group(UNLESS_AT_REST)
+	@export_group(_UNLESS_AT_REST)
 	var start_day := 0
-	@export_group(FLAT_PARTS)
+	@export_group(_FLAT_PARTS)
 	var spot: Spot = null
 	var talk := Talk.new()
 	var flight := Flight.new()

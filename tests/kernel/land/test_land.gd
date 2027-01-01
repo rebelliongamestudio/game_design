@@ -184,7 +184,7 @@ func test_what_the_map_says_cannot_be_written() -> void:
 		return manor.buildings.is_read_only() and manor.works.is_read_only() and manor.idle.is_read_only()))
 	for i in 5:
 		__move_something()
-	assert_true(land.held_records().all(func(place: Place) -> bool: return not place.children.is_read_only()))
+	assert_true(land._held_records().all(func(place: Place) -> bool: return not place.children.is_read_only()))
 
 
 ## A save has the names of what moved, and gives the same land back, laid at once or after it was saved again.
