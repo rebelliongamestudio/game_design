@@ -148,7 +148,7 @@ func test_a_report_shows_up_on_the_card_with_its_tag() -> void:
 func test_our_own_land_is_still_exact() -> void:
 	var s := SuiteData.campaign(repo, 7)
 	var home := MapManors.home_province(repo, s)
-	var cell := int(LandMap.of(repo).begins.manors_of(home)[0])
+	var cell := int(LandMap.begins(repo).manors_of(home)[0])
 	assert_eq(MapCards.manor_card(repo, s, cell).known, "full")
 	assert_eq(MapCards.province_card(repo, s, home).known, "full")
 

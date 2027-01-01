@@ -179,7 +179,7 @@ func test_a_move_in_the_land_shows() -> void:
 	var from := codes.filter(func(code: String) -> bool: return not land.manors_of(code).is_empty())
 	_assert_shows("manor_province", {
 		"a manor": func() -> void: land.join([land.manors_of(from[0])[0]], from[1]),
-		"another back": func() -> void: land.join([land.joined().keys()[0]], land.map.begins.province_of(land.joined().keys()[0]))})
+		"another back": func() -> void: land.join([land.joined().keys()[0]], land.map.provinces[land.map.lay_in[land.joined().keys()[0]] - Place.PROVINCE].code)})
 	var other := land.realms_with_land().filter(func(realm: String) -> bool: return realm != land.realm_of(from[0]))
 	_assert_shows("province_owner", {"a province": func() -> void: land.move_province(from[0], other[0])})
 	_assert_shows("province_rural", {"its people": func() -> void: land.set_people(from[0], "rural_population", 1)})

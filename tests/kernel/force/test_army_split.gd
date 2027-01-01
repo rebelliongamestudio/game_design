@@ -187,7 +187,7 @@ func test_at_most_one_seat_a_town_held_by_its_holder() -> void:
 		seen[code] = true
 		var b := repo.burgs[town]
 		assert_eq(roster[code].kingdom_code,
-			LandMap.of(repo).begins.realm_of(b.province_code))
+			LandMap.begins(repo).realm_of(b.province_code))
 		assert_eq(MapCoords.pack_to_metres(repo, roster[code].at_px()),
 			MapManors.town_point_m(repo, town), "the seat stands on the town's point")
 
@@ -296,7 +296,7 @@ func test_a_kingdom_with_no_capital_keeps_its_guns() -> void:
 	if train != null:
 		var at := first.at_px()
 		var town := ArmyTerrain.town_at(r2, at)
-		if town != "" and LandMap.of(r2).begins.realm_of(r2.burgs[town].province_code) != gunned:
+		if town != "" and LandMap.begins(r2).realm_of(r2.burgs[town].province_code) != gunned:
 			town = ""
 		assert_eq(train.camp_town, town, "it camps by the first land regiment's town")
 

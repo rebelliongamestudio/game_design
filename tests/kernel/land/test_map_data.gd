@@ -26,7 +26,7 @@ func test_every_burg_reference_resolves() -> void:
 
 ## The kingdoms that open with land: all but the rebels' (ArmySystem.realms_in_play).
 func _landed() -> Array[String]:
-	return LandMap.of(repo).begins.realms_with_land()
+	return LandMap.begins(repo).realms_with_land()
 
 
 func test_every_kingdom_but_the_rebels_opens_with_land() -> void:

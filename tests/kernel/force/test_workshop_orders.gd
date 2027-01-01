@@ -34,7 +34,7 @@ func test_refused_on_a_manor_the_crown_does_not_hold() -> void:
 	var realm := data.resolve_realm("player_realm")
 	var family := ""
 	for province: String in s.land.provinces_of(realm):
-		for c: int in LandMap.of(data).begins.manors_of(province):
+		for c: int in LandMap.begins(data).manors_of(province):
 			if not MapManors.is_crowns(data, s, c):
 				family = MapManors.owner_of(data, s, c)
 	assert_ne(family, "", "the realm has another house to sell to")

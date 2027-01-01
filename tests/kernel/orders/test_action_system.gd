@@ -79,7 +79,7 @@ func test_execute_applies_ideology_drift() -> void:
 func _foreign_manor() -> int:
 	var realm := data.resolve_realm("player_realm")
 	for province: String in s.land.provinces_of(realm):
-		for cell: int in LandMap.of(data).begins.manors_of(province):
+		for cell: int in LandMap.begins(data).manors_of(province):
 			if not MapManors.is_crowns(data, s, cell) \
 					and ManorPrice.purchase_of(data, s, cell).kind == "domestic":
 				return cell
@@ -88,7 +88,7 @@ func _foreign_manor() -> int:
 func _crown_manor() -> int:
 	var realm := data.resolve_realm("player_realm")
 	for province: String in s.land.provinces_of(realm):
-		for cell: int in LandMap.of(data).begins.manors_of(province):
+		for cell: int in LandMap.begins(data).manors_of(province):
 			if MapManors.is_crowns(data, s, cell):
 				return cell
 	return -1
@@ -117,7 +117,7 @@ func test_buying_a_manor_needs_a_real_one_in_the_realm_and_the_gold() -> void:
 	for province: String in data.provinces:
 		if s.land.realm_of(province) == realm:
 			continue
-		for abroad: int in LandMap.of(data).begins.manors_of(province):
+		for abroad: int in LandMap.begins(data).manors_of(province):
 			if ManorPrice.purchase_of(data, s, abroad).kind == "":
 				assert_eq(sys.validate(ActionRequest.make("MANOR_BUY", {"manor": abroad}), s),
 					Msg.make("order.refused.manor_abroad_not_touching", {"manor": abroad}))
@@ -165,7 +165,7 @@ func test_selling_and_building_need_a_crown_manor() -> void:
 	sys.execute(ActionRequest.make("MANOR_BUY", {"manor": cell}), s)
 	var house := MapManors.default_owner(data, s, cell)
 	# Building needs the province: take the rest of it first.
-	for other: int in LandMap.of(data).begins.manors_of(data.manor(cell).province_code):
+	for other: int in LandMap.begins(data).manors_of(data.manor(cell).province_code):
 		if not MapManors.is_crowns(data, s, other):
 			MapManors.set_owner(data, s, other, MapManors.crown(s), "test: taken")
 	# Build a mill: its cost and the surveyor's fee leave the chest.
@@ -243,7 +243,7 @@ func test_building_needs_a_province_the_crown_controls() -> void:
 	assert_eq(Msg.key_of(sys.validate(ActionRequest.make("MANOR_BUILD", {"manor": cell, "building": "mill"}), s)),
 		"order.refused.manor_province_uncontrolled")
 	# Take the province manor by manor; then the mill may rise.
-	for other: int in LandMap.of(data).begins.manors_of(province):
+	for other: int in LandMap.begins(data).manors_of(province):
 		if not MapManors.is_crowns(data, s, other):
 			MapManors.set_owner(data, s, other, MapManors.crown(s), "test: taken")
 	assert_true(MapManors.crown_controls(data, s, province))

@@ -219,7 +219,7 @@ func test_the_manor_focus_table_fits_the_pack() -> void:
 		assert_gt(focus.yield_per_1000, 0.0)
 	var state := SuiteData.campaign(repo, 42)
 	for province: String in MapManors.controlled_provinces(repo, state):
-		for cell: int in LandMap.of(repo).begins.manors_of(province):
+		for cell: int in LandMap.begins(repo).manors_of(province):
 			assert_ne(ManorFocus.default_focus(repo, cell), "", "%s works something" % ManorPlace.label_of(repo, cell))
 
 ## On the real pack the defaults spread the industries

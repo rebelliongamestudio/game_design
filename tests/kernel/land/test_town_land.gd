@@ -46,7 +46,7 @@ func test_a_town_goes_where_its_manor_goes() -> void:
 	assert_eq(s.land.realm_of_town(town), theirs)
 	assert_true(town in s.land.towns_of(abroad))
 	assert_false(town in s.land.towns_of(home))
-	assert_eq(LandMap.of(repo).begins.province_of_town(town), home, "with no state, the pack's")
+	assert_eq(LandMap.begins(repo).province_of_town(town), home, "with no state, the pack's")
 
 
 func test_the_largest_town_left_is_the_seat() -> void:

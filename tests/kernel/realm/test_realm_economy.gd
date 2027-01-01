@@ -18,7 +18,7 @@ func test_a_province_is_the_sum_of_its_manors_lines() -> void:
 	codes.sort()
 	for code: String in codes.slice(0, 3):
 		var sum := MonthYield.new()
-		for cell: int in LandMap.of(data).begins.manors_of(code):
+		for cell: int in LandMap.begins(data).manors_of(code):
 			var line := ManorEconomy.line_of(data, s, cell, s.tick)
 			sum.add(line)
 			var cached := RealmEconomy.line_of(data, s, cell)
@@ -115,7 +115,7 @@ func test_a_conquest_moves_a_province_into_the_realms_sum() -> void:
 	var target := ""
 	for code: String in codes:
 		if s.land.realm_of(code) != realm_code \
-				and not LandMap.of(data).begins.manors_of(code).is_empty():
+				and not LandMap.begins(data).manors_of(code).is_empty():
 			target = code
 			break
 	assert_ne(target, "", "a foreign province with manors exists")
@@ -133,7 +133,7 @@ func test_a_conquest_moves_a_province_into_the_realms_sum() -> void:
 func test_a_provinces_lines_come_out_together() -> void:
 	var code: String = MapManors.controlled_provinces(data, s)[0]
 	var lines := RealmEconomy.lines_of_province(data, s, code)
-	var cells: Array = LandMap.of(data).begins.manors_of(code)
+	var cells: Array = LandMap.begins(data).manors_of(code)
 	assert_eq(lines.size(), cells.size(), "one line per manor of %s" % code)
 	for cell: int in cells:
 		assert_eq(Rows.of(lines[cell]), Rows.of(RealmEconomy.line_of(data, s, cell)),
@@ -143,7 +143,7 @@ func test_a_provinces_lines_come_out_together() -> void:
 func test_the_tax_table_groups_its_cells_by_province() -> void:
 	var cells: Array = []
 	for code: String in MapManors.controlled_provinces(data, s):
-		cells.append_array(LandMap.of(data).begins.manors_of(code))
+		cells.append_array(LandMap.begins(data).manors_of(code))
 	cells.append(-1)  # a cell that is no manor
 	var table := RealmEconomy.tax_table(data, s, cells)
 	assert_eq(table.size(), cells.size() - 1, "the non-manor is left out")

@@ -256,7 +256,7 @@ func _manor_where(state: GameState, crowns: bool, in_realm: bool = true) -> int:
 	for province: String in real.provinces:
 		if (state.land.realm_of(province) == realm) != in_realm:
 			continue
-		for cell: int in LandMap.of(real).begins.manors_of(province):
+		for cell: int in LandMap.begins(real).manors_of(province):
 			if MapManors.is_crowns(real, state, cell) == crowns:
 				return cell
 	return -1
@@ -408,7 +408,7 @@ func test_the_province_card_counts_its_manors_by_house() -> void:
 	var state := _campaign()
 	var realm := real.resolve_realm("player_realm")
 	var province: String = state.land.provinces_of(realm)[0]
-	assert_true(Words.text(NameAnswers.of(real, state), MapCards.province_card(real, state, province).fact("manors").text).begins_with(str(LandMap.of(real).begins.manors_of(province).size())))
+	assert_true(Words.text(NameAnswers.of(real, state), MapCards.province_card(real, state, province).fact("manors").text).begins_with(str(LandMap.begins(real).manors_of(province).size())))
 
 
 func test_the_province_card_lists_only_active_known_hazards() -> void:
@@ -416,7 +416,7 @@ func test_the_province_card_lists_only_active_known_hazards() -> void:
 	var repo := real
 	# a province of the crown's whose card is the full one (the manors test's own pick)
 	var prov: String = state.land.provinces_of(repo.resolve_realm("player_realm"))[0]
-	var cell := int(LandMap.of(repo).begins.manors_of(prov)[0])
+	var cell := int(LandMap.begins(repo).manors_of(prov)[0])
 	state.tick = 5   # an ended hazard's end must not read as -1, "never ends"
 	Hazards.add(state, "on", "Flood", "Live Flood", [cell], state.tick, state.tick + 2, "test")
 	Hazards.add(state, "off", "Flood", "Old Flood", [cell], state.tick - 3, state.tick - 1, "test")
