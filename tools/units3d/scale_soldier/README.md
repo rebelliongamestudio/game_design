@@ -19,6 +19,7 @@ each is run stands in its head. They use the mail soldier's modules (`../mail_so
 | `scene.py`, `rig.py` | he is set on the heavy infantry's skeleton (`gear/heavy_infantry.glb`, the game's file), and what each vertex follows |
 | `export.py` | the `.glb`: the heavy infantry's own file with his body in it, without weapon and shield |
 | `clips.py` | the clips that do not suit him, mended: once on each file `export.py` writes |
+| `skirt.py`, `drape.py` | the bones of his skirt, and their motion: coat and tunic fall as cloth in every clip |
 | `measure.py`, `angles.py` | the checks: layers, ground and soles clip by clip; wrist, forearm and elbow of both arms |
 
 `../mail_soldier/gear.py` checks sword and shield against him (the third argument lends him the heavy infantry's), and
@@ -47,13 +48,28 @@ each is run stands in its head. They use the mail soldier's modules (`../mail_so
   hose came through the greave in `BLOCK`); the right thumb lies over the grip; the shield is 24 mm nearer the hand, its
   handle in the fist, and leans by 7 degrees.
 
-What the checks read: sword and shield do not touch him in `MARCH`, the pivots, `STANDBY`, `DEFEND` and `BRACE`. For single
-frames they still do in quick blows (`SLASH`: the sword grazes the helmet once; the shield's rim the visor in
-`ATTACK_VAR1` and `ATTACK_2`), and in `DEATH_2` the shield lies against his arm, as it does on the heavy infantryman. His
-soles slide 0 to 3 mm. In the deepest squats (`SLASH_3`, `BLOCK_3`) the thigh comes up to 18 mm through the tunic's hem. In
-the rises something of him goes 33 to 51 mm under the ground for a moment.
+## The skirt
+
+Coat and tunic below the belt hang on 24 bones of their own under the pelvis, twelve round the hips in two rows, beside the
+heavy infantry's seventy, whose names, parents and sockets stay. `drape.py` lets a net of points fall as cloth over his hips,
+his legs and the ground, clip by clip, and fits the bones to it. Nothing is reckoned while the game runs.
+
+- Behind, the skirt hangs free from the hips. In front its two flaps keep within 8 cm of where the thighs would take them
+  (`LEASH`), or a quick lunge turns them inside out.
+- It widens over spread thighs and does not fold up like a shirt (`SOFT`).
+- A clip that starts or ends in `STANDBY`, `DEFEND` or `BRACE` has that stance's skirt there, and what goes round closes.
+- After a change to the body, the clips or the weights, run `drape.py` again, last.
+
+## What the checks read
+
+Sword and shield do not touch him in `MARCH`, the pivots, `STANDBY`, `DEFEND` and `BRACE`. For single frames they still do in
+quick blows (`SLASH`: the sword grazes the helmet once; the shield's rim the visor in `ATTACK_VAR1` and `ATTACK_2`), and in
+`DEATH_2` the shield lies against his arm, as it does on the heavy infantryman. His soles slide 0 to 3 mm. In the deepest
+squats and the rises (`SLASH_3`, `BLOCK_3`, `BLOCK_4`) the layers of the front come through each other by up to 57 mm where the
+skirt is slit: a flap shows its lining or the thigh a patch through the tunic, mostly behind the shield. In the rises
+something of him goes 33 to 51 mm under the ground for a moment.
 
 ## Size
 
-16,534 triangles; 19.8 thousand with the heavy infantry's sword and shield. One mesh, one material, 70 joints, an atlas of
+16,534 triangles; 19.8 thousand with the heavy infantry's sword and shield. One mesh, one material, 94 joints, an atlas of
 4096 to work with and 2048 in the file.

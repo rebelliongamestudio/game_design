@@ -6,7 +6,8 @@ RIG_IN.npz is what `scene.py` dumped from Blender. OUT.npz holds the weights, th
 
 The skeleton does not move, since the clips are the heavy infantry's: he moves onto it. His hands are made HAND of
 their size about the wrist, or the clips' fists would close beside the grip. Plates follow one bone as a whole, what
-bends goes by its place along the limb, and the coat takes the heavy infantry's own weights at the same spot.
+bends goes by its place along the limb, the coat takes the heavy infantry's own weights at the same
+spot, and below the belt it hangs on bones of its own (`skirt.py`).
 """
 import sys
 from pathlib import Path
@@ -16,6 +17,7 @@ from scipy.spatial import cKDTree
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "mail_soldier"))
 import rig as mail  # noqa: E402
+import skirt  # noqa: E402
 from glb import Glb, clip_worlds  # noqa: E402
 
 smooth = mail.smooth
@@ -32,7 +34,7 @@ mail.FINGERS = {"index": ((0.762, -0.007), (0.838, -0.009)), "middle": ((0.762, 
                 "ring": ((0.760, 0.037), (0.842, 0.038)), "pinky": ((0.756, 0.059), (0.822, 0.059))}
 mail.THUMB = ((0.694, -0.020, 1.338), (0.758, -0.072, 1.346))
 mail.STEP = 9
-HANG = (1.02, 0.72)         # from the hip down to where what hangs there goes with the thigh: higher up the coat bulged
+HANG = (1.02, 0.72)         # from the hip down to where the hose goes with the thigh
 
 
 def thigh_share(z):
@@ -117,21 +119,6 @@ def limbs(b):
         b.give(ids, {"foot" + e: 1 - toe - top, "toes_01" + e: toe, "leg_twist" + e: top})
 
 
-def to_thighs(b, ids):
-    """Coat and tunic hang from the pelvis above and go with the thighs below. In front each half goes with its own leg
-    from the slit on; behind, where one piece spans both legs, the change from one to the other takes its whole width."""
-    x, y, z = b.v[ids].T
-    behind = smooth(y, -0.02, 0.12)
-    wide = (0.016 + 0.05 * smooth(z, 0.90, 0.98)) * (1 - behind) + 0.20 * behind
-    left = np.clip(0.5 + 0.5 * x / wide, 0, 1)
-    left = np.where(behind > 0, left * behind + smooth(x, -wide, wide) * (1 - behind), smooth(x, -wide, wide))
-    between = behind * (1 - np.abs(2 * left - 1))
-    k = thigh_share(z) * (1 - 0.30 * between)
-    b.w[ids] *= (1 - k)[:, None]
-    for side, share in ((".l", left), (".r", 1 - left)):
-        b.w[ids, b.at["thigh_twist" + side]] += k * share
-
-
 def trunk(b):
     b.give(b.ids(*HEAD), {"head.x": 1.0})
     waist = np.array([float(n in ("root.x", "spine_01.x", "spine_02.x")) for n in b.bones])
@@ -148,8 +135,9 @@ def trunk(b):
     b.give(ids, {"neck.x": 0.55, "spine_03.x": 0.45})
     b.w[ids] = b.w[ids] * up + near * (1 - up)
     mail.even(b, ids, 3)
-    # the waist asks outside the heavy infantry's tassets; from there down skirt, hem and hose go over to the thighs by
-    # one and the same rule of height, so that none cuts through another
+    # the waist asks outside the heavy infantry's tassets; the skirt and the tunic under it hang from there on bones of their
+    # own by one rule (`skirt.py`), so that neither cuts through the other
+    b.hung = np.zeros((len(b.v), len(skirt.NAMES)))
     for n in ("skirt", "hem", "belt", "torso"):
         ids = b.ids(n)
         above = b.w[ids].copy()
@@ -163,7 +151,10 @@ def trunk(b):
             continue
         mail.even(b, ids, 6)
         if n in ("skirt", "hem"):
-            to_thighs(b, ids)
+            part = skirt.share(b.v[ids])
+            b.hung[ids] = part
+            b.w[ids] = b.w[ids] * (1 - part.sum(1))[:, None]
+            b.w[ids, b.at[skirt.ABOVE]] += part.sum(1)          # the bones of the skirt stand under this one
     for side in "lr":
         ids = b.ids("hose_" + side)
         up = 1 - thigh_share(b.v[ids, 2])
@@ -207,13 +198,21 @@ def main(src, glb, out):
         cuff = smooth(s * b.v[ids, 0], 0.712, 0.684)[:, None]
         b.w[ids] *= 1 - cuff
         b.w[ids, b.at["forearm_twist." + side]] += cuff[:, 0]
-    b.w = four(b.w)
+    ids = b.hung.any(1)
+    b.w[ids, b.at[skirt.ABOVE]] -= b.hung[ids].sum(1)
+    both = four(np.c_[b.w, b.hung])
+    b.hung = both[:, len(b.bones):]
+    b.w = both[:, :len(b.bones)]
+    b.w[:, b.at[skirt.ABOVE]] += b.hung.sum(1)
     poses = []
     for anim in g.j["animations"]:
         poses += list(clip_worlds(g, anim)[0][::mail.STEP, order])
     guard = mail.guard_pose(b, carry, poses)
     laid = mail.blend(b.w, carry, b.v)
-    np.savez(out, weights=b.w, laid=laid, guard=guard, carry=carry, bones=np.array(b.bones))
+    b.w[:, b.at[skirt.ABOVE]] -= b.hung.sum(1)
+    b.w = np.c_[b.w, b.hung]
+    carry = np.concatenate([carry, np.repeat(carry[[b.at[skirt.ABOVE]]], len(skirt.NAMES), 0)])
+    np.savez(out, weights=b.w, laid=laid, guard=guard, carry=carry, bones=np.array([str(n) for n in b.bones] + skirt.NAMES))
     print("moved, largest m:", np.linalg.norm(laid - b.v, axis=1).max().round(3), "bones a vertex:", int((b.w > 0).sum(1).max()),
           "no bone:", int((b.w.sum(1) < 0.99).sum()), "poses:", len(poses))
 

@@ -256,10 +256,12 @@ func __arm(mail: Node3D, infantry: Node3D) -> void:
 	var wide := bones.size() / (arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()
 	var sockets: Array[int] = []
 	var skeleton: Skeleton3D = from.get_node(from.skeleton)
+	var held := Skin.new()                                     # by name: the new man may have bones of his own besides
 	for i in from.skin.get_bind_count():
 		var bone := String(from.skin.get_bind_name(i))         # a file read at run time names the bone by its number
 		if bone == "":
 			bone = skeleton.get_bone_name(from.skin.get_bind_bone(i))
+		held.add_named_bind(bone, from.skin.get_bind_pose(i))
 		if bone.begins_with("cc_weapon"):
 			sockets.append(i)
 	assert(sockets.size() == 2)
@@ -274,7 +276,7 @@ func __arm(mail: Node3D, infantry: Node3D) -> void:
 	mesh.surface_set_material(0, from.mesh.surface_get_material(0))
 	var gear := MeshInstance3D.new()
 	gear.mesh = mesh
-	gear.skin = from.skin
+	gear.skin = held
 	var body := __body(mail)
 	body.get_parent().add_child(gear)
 	gear.skeleton = body.skeleton
