@@ -52,8 +52,8 @@ static func undelivered(state: GameState, code: String, given: int, asked: Array
 
 ## What courier `c` asks of the regiment he rides to, a line an order, as its receipt says it (Errand.said).
 static func asked_of(repo: DataRepository, state: GameState, c: Courier) -> Array:
-	return Errands.all_of(repo, state, c).filter(func(errand: Errand) -> bool: return errand.has_receipt()) \
-		.map(func(errand: Errand) -> Dictionary: return errand.said())
+	return Errands.all_of(repo, state, c).map(func(errand: Errand) -> Dictionary: return errand.said()) \
+		.filter(func(line: Dictionary) -> bool: return not Msg.is_ok(line))
 
 
 ## The lines of receipt `m` for the regiments that its order still rides to.

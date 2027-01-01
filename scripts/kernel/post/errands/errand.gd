@@ -2,7 +2,7 @@ class_name Errand
 extends RefCounted
 ## One kind of order that rides with a courier, whole in one class: what his card and the receipt say of it, and what
 ## happens when he arrives. A new one extends this and takes one line in Errands; what it saves is a class of
-## CourierOrder. This class is the order that says no more than to stand.
+## CourierOrder.
 
 var data: DataRepository
 var state: GameState
@@ -30,14 +30,9 @@ func carried() -> Dictionary:
 	return Msg.make("courier.order.stand")
 
 
-## The line of the regiment's receipt for it: what the regiment now does.
+## The line of the regiment's receipt for it: what the regiment now does. Msg.ok(): no receipt tells of it.
 func said() -> Dictionary:
-	return Msg.make("letter.order.stand")
-
-
-## Whether a receipt tells of it.
-func has_receipt() -> bool:
-	return true
+	return Msg.ok()
 
 
 ## He is there with an errand of his own, no order of a regiment's: it is done, and this is what the day brought. Null for

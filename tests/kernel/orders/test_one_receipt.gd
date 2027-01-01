@@ -137,6 +137,22 @@ func test_a_courier_lost_is_told_in_the_receipt() -> void:
 	assert_eq(__told(__receipts()[0]).back(), "%s: not delivered: the courier never found it" % __name(army[1]))
 
 
+## What no regiment answers by receipt, a decree, a summons, the wasting of a province, stands in none: neither while
+## its courier rides nor when he is lost.
+func test_a_receipt_tells_of_no_decree_summons_or_wasting() -> void:
+	__order(army[0])
+	__arrives(army[0])
+	var before := __told(__receipts()[0])
+	assert_eq(before[0], "Orders: Stand")
+	for other: CourierOrder in [CourierOrder.Decree.new("none", "none", 1, "none"), CourierOrder.Summons.new("Harrow"),
+			CourierOrder.new(CourierOrder.WASTE)]:
+		var rider := CourierSystem.dispatch(repo, s, CourierKind.ORDINARY, army[1], other)
+		assert_eq(__told(__receipts()[0]), before, other.action_code + " on its way")
+		s.post.courier_to_write(rider.id).days = int(repo.bal("courier_max_days"))
+		assert_eq(CourierArrivals.ride_day(repo, s).map(func(ride: CourierRide) -> String: return ride.what), [CourierRide.FUSE])
+		assert_eq(__told(__receipts()[0]), before, other.action_code + " lost")
+
+
 ## A saved receipt still grows: it is found again by what it says.
 func test_a_receipt_grows_after_a_save() -> void:
 	__order(army[0])
