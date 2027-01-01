@@ -10,7 +10,7 @@ func fields() -> Array[String]:
 
 
 ## A kind that nothing carries out is refused before anything else is asked, as an order that is not built is.
-func answered_before() -> OrderOutcome:
+func _answered_before() -> OrderOutcome:
 	var answered := super()
 	var kind := str(params.get("kind", ""))
 	if answered == null and kind in TaskKind.UNBUILT:
@@ -25,7 +25,7 @@ func choices() -> Array[OrderChoice]:
 func task_refusal(told: Array[String]) -> Dictionary:
 	if not params.get("unit_codes", null) is Array or not params.get("kind", null) is String \
 			or not params.get("center_x_m", null) is int or not params.get("center_y_m", null) is int or not params.get("radius_m", null) is int:
-		return malformed()
+		return _malformed()
 	var shown := ArmyTasks.preview(data, state, data.resolve_realm("player_realm"), __asked())
 	if not shown.is_ok():
 		return shown.error
@@ -50,10 +50,10 @@ func carry_out() -> void:
 		return
 	var center := Vector2i(int(params["center_x_m"]), int(params["center_y_m"]))
 	judged = {"kind": params["kind"], "abroad": int(MarchAbroad.leads(data, state, [MapCoords.metres_to_pack(data, center)]))}
-	ride_out(issued, Msg.make("outcome.carry.area_task", {"kind": ArmyTask.find(state, issued.id).label(data)}))
+	_ride_out(issued, Msg.make("outcome.carry.area_task", {"kind": ArmyTask.find(state, issued.id).label(data)}))
 
 
-func before_ride(code: String) -> void:
+func _before_ride(code: String) -> void:
 	if state.orders.strike_draft(code):
 		note("war_draft", Msg.make("outcome.army.draft_set_aside", {"regiment": code}))
 

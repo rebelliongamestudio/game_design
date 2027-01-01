@@ -3,18 +3,18 @@ extends RefCounted
 ## The way home of a house's regiment that an enemy shuts (docs/design/ECONOMY_SYSTEM.md §5.2).
 ## Stopped by an enemy on its march home, outside its house's land, it is cut off (`cut_off` on its
 ## record in ForceData.regiments, until it is home or no longer on its own, HouseLevies._on_its_own) and the king gets a
-## letter that day. From then on it goes round the enemies it meets (MarchClearance.clearance). Only
+## letter that day. From then on it goes round the enemies it meets (MarchClearance._clearance). Only
 ## one that stands at its home town keeps it out: it goes to the nearest town the realm holds and waits
 ## there, or where it stands if there is none, and sets out again when he is gone.
 ##
 ## An enemy standing there counts whether the crown sees him or not: the men ask the country people.
 
 ## No place to go: it waits where it stands.
-const STAY := Vector2i(-1, -1)
+const _STAY := Vector2i(-1, -1)
 
 
 ## A regiment whose way home an enemy shuts.
-class Shut:
+class _Shut:
 	extends RefCounted
 	var regiment := ""
 	var foe := ""         ## who stands in the way
@@ -26,7 +26,7 @@ class Shut:
 ## After HouseLevies ended the service of those stopped on their march home.
 static func _step_day(repo: DataRepository, state: GameState) -> void:
 	var ground: MarchGround = null   # made for the first regiment that asks
-	var told: Dictionary[String, Array] = {}   # by family, its Shut
+	var told: Dictionary[String, Array] = {}   # by family, its _Shut
 	var codes: Array = state.force.regiments.keys()
 	codes.sort()
 	for code: String in codes:
@@ -50,19 +50,19 @@ static func _step_day(repo: DataRepository, state: GameState) -> void:
 				code) in HouseContract.provinces_of(repo, state, family):
 			continue
 		Regiment.edit_of(state, code).house_service.cut_off = state.absolute_day()
-		var line := Shut.new()
+		var line := _Shut.new()
 		line.regiment = code
 		line.foe = foe
 		if __shut(repo, state, code, _home_m(repo, state, code), ground):
 			line.at_home = true
 			line.town = __refuge(repo, state, code, ground)
-		(told.get_or_add(family, [] as Array[Shut]) as Array[Shut]).append(line)
+		(told.get_or_add(family, [] as Array[_Shut]) as Array[_Shut]).append(line)
 	for family: String in told:
 		MissiveLog.add(repo, state, RegimentLetters._cut_off(repo, state, family, told[family]))
 
 
 ## Where a cut-off regiment goes today, whole metres: home unless an enemy stands there, else the
-## nearest town the realm holds; STAY to wait where it is.
+## nearest town the realm holds; _STAY to wait where it is.
 static func _goal_m(repo: DataRepository, state: GameState, code: String, ground: MarchGround) -> Vector2i:
 	var home := _home_m(repo, state, code)
 	if not __shut(repo, state, code, home, ground):
@@ -70,14 +70,14 @@ static func _goal_m(repo: DataRepository, state: GameState, code: String, ground
 	var town := __refuge(repo, state, code, ground)
 	var standing := (state.force.regiments[code] as Regiment).order != ArmySystem.ORDER_MARCH
 	if town == "" or (standing and __stands_at(repo, state, code, town)):
-		return STAY
+		return _STAY
 	return MapManors.town_point_m(repo, town)
 
 
-## Its home town's point, whole metres; STAY for a regiment with no known home town.
+## Its home town's point, whole metres; _STAY for a regiment with no known home town.
 static func _home_m(repo: DataRepository, state: GameState, code: String) -> Vector2i:
 	var town := HouseLevies._home_town(repo, state, code)
-	return MapManors.town_point_m(repo, town) if repo.burgs.has(town) else STAY
+	return MapManors.town_point_m(repo, town) if repo.burgs.has(town) else _STAY
 
 
 ## The nearest town the realm holds, one it took abroad too, that is not besieged and where no enemy
@@ -103,7 +103,7 @@ static func __stands_at(repo: DataRepository, state: GameState, code: String, to
 
 
 ## Whether an enemy standing still, alone or in a clump of units, holds the ground at `to`: the march
-## there would end before him, as MarchClearance.clearance rules.
+## there would end before him, as MarchClearance._clearance rules.
 static func __shut(repo: DataRepository, state: GameState, code: String, to: Vector2i, ground: MarchGround) -> bool:
 	var me := ground.unit(code)
 	if me == null:
@@ -120,8 +120,6 @@ static func __shut(repo: DataRepository, state: GameState, code: String, to: Vec
 		centres.append(other.at)
 		reaches.append(me.radius + other.radius)
 	for i: int in enemies:
-		var round_him := MarchClearance.clump(i, centres, reaches, limit)
-		if MarchClearance.in_hull(MarchClearance.hull_of(round_him.map(func(k: int) -> Vector2i: return centres[k]),
-				round_him.map(func(k: int) -> int: return reaches[k])), to):
+		if MarchClearance.is_shut_by(i, centres, reaches, limit, to):
 			return true
 	return false

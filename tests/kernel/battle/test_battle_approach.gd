@@ -73,7 +73,7 @@ func test_a_foe_who_comes_on_is_faced_as_soon_as_he_is_seen() -> void:
 	for code: String in [own, foe]:
 		assert_ne(Units.record(state, code).order, ArmySystem.ORDER_MARCH, "both halt")
 	state.day += 1
-	BattleDeployment.deploy_day(repo, state, battle)
+	BattleDeployment._deploy_day(repo, state, battle)
 	assert_eq(Units.at_m(repo, state, own), AT + Vector2i(3000, 0), "and each goes to his line")
 	assert_eq(Units.at_m(repo, state, foe), AT + Vector2i(9000, 0))
 	assert_true(BattleDeployment._drawn_up(repo, state, battle), "the next day they stand off")

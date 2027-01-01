@@ -6,7 +6,7 @@ extends CrownOrder
 
 
 ## Its rest is the council's: no debate stands in it, so that is what the king is told.
-func rests_itself() -> bool:
+func _rests_itself() -> bool:
 	return true
 
 
@@ -25,16 +25,8 @@ func refusal(_fee: float) -> Dictionary:
 func carry_out() -> void:
 	var debate := CouncilDebates.standing(state)
 	var side := str(params["side"])
-	CouncilDebates.close(state)
-	if side == CouncilDebates.NEITHER:
-		effects.append_array(CouncilDebates.undecided(data, state, debate, "opinion.reason.debate_neither"))
-		return
-	var beaten := debate.other(side)
-	effects.append(CouncilDebates.move_opinion(data, state, debate, side, "debate_side_opinion", "opinion.reason.debate_upheld"))
-	effects.append(CouncilDebates.move_opinion(data, state, debate, beaten, "debate_against_opinion", "opinion.reason.debate_overruled"))
-	effects.append(CouncilDebates.move_tie(data, state, debate, beaten, "debate_against_tie", "opinion.reason.debate_beaten_by"))
-	effects.append(CouncilDebates.move_tie(data, state, debate, side, "debate_side_tie", "opinion.reason.debate_argued"))
-	if CouncilDebates.withdraws(params):
+	effects.append_array(CouncilDebates.rule(data, state, side))
+	if side != CouncilDebates.NEITHER and CouncilDebates.withdraws(params):
 		__withdraw(debate)
 
 

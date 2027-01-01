@@ -6,7 +6,7 @@ var regiment := ""
 var town := ""
 
 
-static func of(p_regiment: String, p_town: String) -> LineBarred:
+static func _of(p_regiment: String, p_town: String) -> LineBarred:
 	var out := LineBarred.new()
 	out.regiment = p_regiment
 	out.town = p_town

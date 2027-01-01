@@ -31,10 +31,10 @@ func carry_out() -> void:
 ## as it runs once every opinion the order moves has moved. An audit is a snapshot of ITS month: the LEDGER
 ## counts it only in the month it was filed (Ledger._audit_figure). The crown's own audit of its own flow is
 ## ground truth.
-func conclude() -> void:
+func _conclude() -> void:
 	var flow := String(params["flow"])
 	MissiveLog.add(data, state, Missive.new("audit", "truth", state.absolute_day(), MapTarget.ledger(flow),
-		Msg.make("letter.title.audit", {"flow": flow}), AuditWriter.facts(data, state, flow)))
+		Msg.make("letter.title.audit", {"flow": flow}), AuditWriter._facts(data, state, flow)))
 
 
 ## One man caught skimming `flow`: the note of it (CaughtSkim), his record line and the opinion it costs him; his count on

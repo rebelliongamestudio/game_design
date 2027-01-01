@@ -8,7 +8,7 @@ extends GoodsTrade
 func choices() -> Array[OrderChoice]:
 	var out: Array[OrderChoice] = []
 	for code in ProvinceMarkets.codes(state):
-		if not Msg.is_ok(market_refusal(code)):
+		if not Msg.is_ok(_market_refusal(code)):
 			continue
 		if out.is_empty():
 			out.append(OrderChoice.new(
@@ -20,7 +20,7 @@ func choices() -> Array[OrderChoice]:
 
 
 func refusal(fee: float) -> Dictionary:
-	var bad := trade_refusal()
+	var bad := _trade_refusal()
 	if not Msg.is_ok(bad):
 		return bad
 	var pool := String(params["pool"])
@@ -45,5 +45,5 @@ func carry_out() -> void:
 	pay("treasury", float(-CrownTrade.cost(data, state, pool, market, units)), Msg.make("outcome.goods.bought", {
 		"goods": GoodsFigure.stored(pool, units), "pool": pool, "where": CrownTrade.place(market),
 		"price": CrownTrade.cart_cost(data, state, pool, market)}))
-	pay(crowns_metric(pool), float(units), Msg.make("outcome.goods.in", {"pool": pool}))
+	pay(_crowns_metric(pool), float(units), Msg.make("outcome.goods.in", {"pool": pool}))
 	CrownTrade.take(data, state, pool, market, units)

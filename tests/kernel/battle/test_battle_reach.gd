@@ -32,7 +32,7 @@ func _fixture(apart_m := 4000, standoff := false) -> Dictionary:
 		entry.y_m = 0
 	Battle.take_off(state, Battle.ids(state))
 	state.battle.add_battle(battle)
-	BattleFormation.ensure(battle)
+	BattleFormation._ensure(battle)
 	BattleDeployment._choose_ground(repo, state, battle)
 	return {"repo": repo, "state": state, "a": a, "enemy": enemy, "battle": battle, "events": [] as Array[BattleNews]}
 
@@ -61,7 +61,7 @@ func _pursue(f: Dictionary) -> void:
 ## One battle day without the marches: the deployment step, then the fight.
 func _day(f: Dictionary) -> bool:
 	f.state.day += 1
-	BattleDeployment.deploy_day(f.repo, f.state, f.battle)
+	BattleDeployment._deploy_day(f.repo, f.state, f.battle)
 	return bool(BattleSystem._fight(f.repo, f.state, f.battle, f.events).get("ended", false))
 
 
@@ -111,7 +111,7 @@ func test_a_pursuer_steps_no_farther_than_a_days_deployment() -> void:
 	_held_withdrawal(f)
 	_pursue(f)
 	f.state.day += 1
-	BattleDeployment.deploy_day(f.repo, f.state, f.battle)
+	BattleDeployment._deploy_day(f.repo, f.state, f.battle)
 	assert_eq(_at(f, f.a), Vector2i(9000 - int(f.repo.bal("battle_deploy_step_m")), 0))
 	assert_eq(_at(f, f.enemy), Vector2i.ZERO, "the withdrawing unit moves by its march alone")
 
@@ -140,7 +140,7 @@ func test_nobody_follows_a_withdrawal_under_way_unbidden() -> void:
 	var f := _fixture()
 	_held_withdrawal(f)
 	f.state.day += 1
-	BattleDeployment.deploy_day(f.repo, f.state, f.battle)
+	BattleDeployment._deploy_day(f.repo, f.state, f.battle)
 	assert_eq(_at(f, f.a), Vector2i(4000, 0))
 
 

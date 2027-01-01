@@ -183,17 +183,17 @@ func test_only_a_withdrawing_column_goes_round_an_enemy_on_its_road() -> void:
 	entry.order = ArmySystem.ORDER_MARCH
 	entry.dest_x_m = aim.x
 	entry.dest_y_m = aim.y
-	var verdict := func() -> MarchClearance.Verdict.Kind:
-		return MarchClearance.clearance(repo, state, column, entry, here, [aim], 40000.0, MarchGround.of(repo, state),
+	var verdict := func() -> MarchClearance._Verdict.Kind:
+		return MarchClearance._clearance(repo, state, column, entry, here, [aim], 40000.0, MarchGround.of(repo, state),
 			[], [], BattleWayRound.foes_about.bind(repo, state, column)).kind
 	assert_eq(state.force.hosts[host].mode, "ASSEMBLE", "a host not going home")
-	assert_eq(verdict.call(), MarchClearance.Verdict.Kind.HALT, "an ordinary march stands before the enemy")
+	assert_eq(verdict.call(), MarchClearance._Verdict.Kind.HALT, "an ordinary march stands before the enemy")
 	entry = Regiment.edit_of(state, column)
 	entry.tie.battle_retreat = true
-	assert_eq(verdict.call(), MarchClearance.Verdict.Kind.ROUND, "a column retreating from a battle")
+	assert_eq(verdict.call(), MarchClearance._Verdict.Kind.ROUND, "a column retreating from a battle")
 	entry.tie.unset("battle_retreat")
 	entry.tie.disengaging = 1
-	assert_eq(verdict.call(), MarchClearance.Verdict.Kind.ROUND, "a column falling back after its battle")
+	assert_eq(verdict.call(), MarchClearance._Verdict.Kind.ROUND, "a column falling back after its battle")
 	entry.tie.unset("disengaging")
 	HostIntent.turn(repo, state, host, "RETREAT", "test")
-	assert_eq(verdict.call(), MarchClearance.Verdict.Kind.ROUND, "a column of a host going home")
+	assert_eq(verdict.call(), MarchClearance._Verdict.Kind.ROUND, "a column of a host going home")

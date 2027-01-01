@@ -198,7 +198,7 @@ func test_the_report_tells_the_road_loss_and_who_was_bought_from() -> void:
 	var code := _land()
 	var town: String = TownStores.realm_towns(repo, s)[0]
 	var rows: Array[SupplyLines.Month] = [Rows.fill(SupplyLines.Month.new(), {"code": code, "town": town, "rate": 1000, "days": 9, "carry": 20, "km": 100,
-		"loss_permille": RoadLoss.of_length(repo, 100), "claimed": 5, "fee": 3,
+		"loss_permille": RoadLoss._of_length(repo, 100), "claimed": 5, "fee": 3,
 			"buy": 8, "bought": {"House B": 4, "House A": 2}}),
 		Rows.fill(SupplyLines.Month.new(), {"code": code, "town": "", "rate": 0, "days": 9, "carry": 20, "km": 0, "claimed": 0, "fee": 0,
 			"buy": 1, "bought": {"House B": 1}})]
@@ -213,7 +213,7 @@ func test_the_report_tells_the_road_loss_and_who_was_bought_from() -> void:
 	var keys: Array = facts.map(func(f: Missive.Fact) -> String: return f.key)
 	assert_lt(keys.find("bought@House A"), keys.find("bought@House B"), "houses in order")
 	@warning_ignore("integer_division")
-	var pct := RoadLoss.of_length(repo, 100) / 10
+	var pct := RoadLoss._of_length(repo, 100) / 10
 	assert_gt(pct, 0)
 	var first := ""
 	var second := ""

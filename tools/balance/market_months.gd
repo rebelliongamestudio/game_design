@@ -173,13 +173,13 @@ func __wear_out_gear(state: GameState) -> String:
 		return error
 	trial.realm.treasury = 1.0e9
 	var gear := Gear.new()
-	gear.food = TownStores.gold_of_units(repo, ArmyGear.food_a_month(repo, trial))
-	var worn := ArmyGear.wanted(repo, trial)
+	gear.food = TownStores.gold_of_units(repo, ArmyGear._food_a_month(repo, trial))
+	var worn := ArmyGear._wanted(repo, trial)
 	for line in ArmyGear.settle_month(repo, trial, TownPasses.besieged_towns(repo, trial)):
 		if Msg.key_of(line.reason) == "world.month.gear_bought":
 			gear.bought = int(line.reason["params"]["goods_as_strategic_carts"])
 			gear.gold = -int(line.delta)
-	for metric: String in ArmyGear.STORES:
+	for metric: String in ArmyGear._STORES:
 		var taken := int(state.realm.figure(metric)) - int(trial.realm.figure(metric))
 		gear.held += int(state.realm.figure(metric))
 		gear.stored += taken
@@ -189,10 +189,10 @@ func __wear_out_gear(state: GameState) -> String:
 	gear.short = worn - gear.stored - gear.bought
 	gears[state.tick + 1] = gear
 	for province: String in trial.market.provinces:
-		var gone: int = state.market.provinces[province].shelf(ArmyGear.POOL).stock \
-			- trial.market.provinces[province].shelf(ArmyGear.POOL).stock
+		var gone: int = state.market.provinces[province].shelf(ArmyGear._POOL).stock \
+			- trial.market.provinces[province].shelf(ArmyGear._POOL).stock
 		if gone > 0:
-			CrownTrade.take(repo, state, ArmyGear.POOL, province, gone, ArmyGear.CAUSE)
+			CrownTrade.take(repo, state, ArmyGear._POOL, province, gone, ArmyGear._CAUSE)
 	return ""
 
 

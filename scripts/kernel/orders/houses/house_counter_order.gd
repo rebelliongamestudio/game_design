@@ -16,7 +16,7 @@ func refusal(fee: float) -> Dictionary:
 	match str(params.get("offer", "")):
 		"gold":
 			var gold := __whole("gold", 0)
-			return short_of(fee + gold) if gold > 0 else __bad_offer(family)
+			return _short_of(fee + gold) if gold > 0 else __bad_offer(family)
 		"manor":
 			var cell := __whole("manor", -1)
 			if not MapManors.is_manor(data, cell) or not MapManors.is_crowns(data, state, cell):

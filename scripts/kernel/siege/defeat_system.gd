@@ -26,8 +26,8 @@ extends RefCounted
 ## again does nothing. Taking the town back (liberation) calls nothing here, so
 ## nothing is refunded. Whole numbers but the drift weight, no random number.
 
-const SIGNATURE := "BATTLE_LOST"
-const SOURCE := "defeat"
+const __SIGNATURE := "BATTLE_LOST"
+const __SOURCE := "defeat"
 
 
 ## The loss of `town_code` to `host_code` today: the three costs above. Returns
@@ -72,7 +72,7 @@ static func _treasury(repo: DataRepository, state: GameState, town: String, host
 	if gold <= 0:
 		return 0
 	var out := WorldLedger.apply(repo, state, "metrics.treasury", -float(gold),
-		Msg.make("world.reason.town_lost_treasury", {"town": town, "host": SiegeSystem.host_label(repo, state, host_code)}), SOURCE)
+		Msg.make("world.reason.town_lost_treasury", {"town": town, "host": SiegeSystem.host_label(repo, state, host_code)}), __SOURCE)
 	return -int(out.delta)
 
 
@@ -89,7 +89,7 @@ static func _morale(repo: DataRepository, state: GameState, town: String, host_c
 	if lose <= 0.0:
 		return 0
 	var out := WorldLedger.apply(repo, state, path, -lose,
-		Msg.make(EnemyHost.told_of(state, host_code, "world.reason.town_lost_morale"), {"points": _points(lose), "town": town}), SOURCE)
+		Msg.make(EnemyHost.told_of(state, host_code, "world.reason.town_lost_morale"), {"points": _points(lose), "town": town}), __SOURCE)
 	return roundi(-out.delta)
 
 
@@ -101,7 +101,7 @@ static func _points(v: float) -> String:
 ## `why`: the key of the reason.
 static func _council(repo: DataRepository, state: GameState, town: String, why: String) -> Array[Change.OfOpinion]:
 	var out: Array[Change.OfOpinion] = []
-	var sig := OpinionDrift.signature_for(repo, SIGNATURE, {})
+	var sig := OpinionDrift.signature_for(repo, __SIGNATURE, {})
 	var base := int(repo.bal("battle_defeat_opinion"))
 	var seats: Array = state.people.council.keys()
 	seats.sort()

@@ -43,7 +43,7 @@ class Charge:
 
 
 ## Whom the crown's man meets (`opponent`).
-class Opponent:
+class __Opponent:
 	extends RefCounted
 
 	var enemy := ""     ## "" for nobody
@@ -454,17 +454,17 @@ static func champion_price(repo: DataRepository, state: GameState, battle: Battl
 ## Whom the crown's `mine` meets: `called` while he is on the field, else the foe's best man
 ## against him, who `declined` the call ("cooldown": his host's runs, free; "odds": he will not
 ## take them up, and his side pays morale; "" he rides).
-static func __opponent(repo: DataRepository, state: GameState, battle: Battle, called: String, mine: String) -> Opponent:
+static func __opponent(repo: DataRepository, state: GameState, battle: Battle, called: String, mine: String) -> __Opponent:
 	var foe := other_side(crown_side(state, battle))
 	if called != "" and champions(repo, state, battle, foe).has(called):
-		return Opponent.new(called)
+		return __Opponent.new(called)
 	var theirs := __best_against(repo, state, battle, foe, mine)
 	var declined := ""
 	if theirs != "" and _in_cooldown(state, battle, foe):
 		declined = "cooldown"
 	elif theirs != "" and not __accepts(repo, state, theirs, odds_permille(repo, state.people.characters[theirs], state.people.characters[mine])):
 		declined = "odds"
-	return Opponent.new(theirs, declined)
+	return __Opponent.new(theirs, declined)
 
 
 ## The crown's wrathful champions the king passes over when he answers `called` with `mine`

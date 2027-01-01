@@ -217,7 +217,7 @@ static func _close_book(repo: DataRepository, state: GameState, battle_id: int) 
 	return record.clone() as BattleRecord
 
 ## The fit men unit `code` brought to `battle`.
-static func brought(battle: Battle, code: String) -> int:
+static func _brought(battle: Battle, code: String) -> int:
 	var out := 0
 	for id: String in battle.book.personnel_entries:
 		if battle.book.personnel_entries[id].unit_code == code:

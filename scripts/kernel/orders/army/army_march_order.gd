@@ -10,12 +10,12 @@ func refusal(_fee: float) -> Dictionary:
 
 
 ## Whose regiment, whether it can march, and where to: never the purse.
-func place_refusal() -> Dictionary:
+func _place_refusal() -> Dictionary:
 	return __refusal(false)
 
 
 func __refusal(check_purse: bool) -> Dictionary:
-	var why := ActionValidators.regiment_refusal(data, state, request, check_purse)
+	var why := ActionValidators._regiment_refusal(data, state, request, check_purse)
 	if not Msg.is_ok(why):
 		return why
 	var code := String(params.get("regiment", ""))
@@ -33,7 +33,7 @@ func __refusal(check_purse: bool) -> Dictionary:
 	if not Msg.is_ok(why):
 		return why
 	var goal := __goal(reg)
-	why = ActionValidators.place_refusal(data, reg, goal, "order.refused.off_map", "order.refused.march_into_sea")
+	why = ActionValidators._place_refusal(data, reg, goal, "order.refused.off_map", "order.refused.march_into_sea")
 	if not Msg.is_ok(why):
 		return why
 	# its waypoints, each checked as the end is
@@ -41,7 +41,7 @@ func __refusal(check_purse: bool) -> Dictionary:
 	if through.size() > int(data.bal("army_march_waypoints_max")):
 		return Msg.make("order.refused.too_many_waypoints", {"max": int(data.bal("army_march_waypoints_max"))})
 	for at: Vector2 in through:
-		why = ActionValidators.place_refusal(data, reg, at, "order.refused.waypoint_off_map", "order.refused.march_through_sea")
+		why = ActionValidators._place_refusal(data, reg, at, "order.refused.waypoint_off_map", "order.refused.march_through_sea")
 		if not Msg.is_ok(why):
 			return why
 	if through.is_empty() and Units.position_of(data, state, reg).distance_to(goal) < 1.0:
@@ -61,7 +61,7 @@ func carry_out() -> void:
 		var burn := String(params.get("burn", ""))
 		var march := CourierOrder.March.new(MapCoords.pack_to_metres(data, goal), String(params.get("foe", "")),
 			through.map(func(w: Vector2) -> Vector2i: return MapCoords.pack_to_metres(data, w)), burn)
-		send(data, state, effects, code, march, Msg.make("outcome.carry.march" if burn == "" else "outcome.carry.burn"))
+		_send(data, state, effects, code, march, Msg.make("outcome.carry.march" if burn == "" else "outcome.carry.burn"))
 	else:
 		ArmyRoute.set_march(data, state, code, goal, through)
 		var days := MarchForecast.days_out(data, state, code)

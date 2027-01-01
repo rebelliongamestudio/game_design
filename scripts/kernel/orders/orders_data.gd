@@ -4,7 +4,7 @@ extends SubjectData
 ## has proposed of late, and what lies pencilled in the WAR ROOM. What an order does: ActionSystem and the
 ## classes of the orders (CrownOrder).
 
-## An order's code, or the key it rests under (CrownOrder.rest_key) -> the first month in which it may be given again.
+## An order's code, or the key it rests under (CrownOrder._rest_key) -> the first month in which it may be given again.
 var cooldowns: Dictionary[String, int] = {}
 ## What came of the orders given since the month began, the oldest first. The month's effects of the laws and what
 ## moved the realm's development stand among them.

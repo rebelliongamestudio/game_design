@@ -36,7 +36,7 @@ func before_each() -> void:
 func _path(i: int) -> String:
 	return "economy.provinces.%s.rural_population" % origins[i]
 
-func _round(id: String = "battle:1:round:1") -> BattleRounds.Fought:
+func _round(id: String = "battle:1:round:1") -> BattleRounds._Fought:
 	return BattleRounds._apply_round(repo, state, ["a"], ["b"], PendingRound.Toll.from_dict(tier), "battle at the ford", Callable(), id)
 
 func test_both_sides_commit_personnel_and_origin_deaths_together() -> void:
@@ -96,7 +96,7 @@ func test_failed_round_keeps_day_transaction_at_same_battle() -> void:
 	defender.x_m = 140
 	defender.y_m = 0
 	BattleDeployment._lay_out(repo, state, state.battle.battles[0])
-	BattleDeployment.deploy_day(repo, state, state.battle.battles[0])
+	BattleDeployment._deploy_day(repo, state, state.battle.battles[0])
 	state.day_resolution = DayResolution.begin(state.day, false, state.absolute_day())
 	state.day_resolution.phase = "FIXED_TACTICAL_SUBSTEPS"
 	state.day_resolution.phase_cursor = DayResolution.PHASES.find("FIXED_TACTICAL_SUBSTEPS")

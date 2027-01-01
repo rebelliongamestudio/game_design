@@ -8,7 +8,7 @@ func refusal(_fee: float) -> Dictionary:
 	var building := str(params.get("building", ""))
 	var at := __site()
 	if at < 0:
-		return no_manor() if __names_manor() else __no_site()
+		return _no_manor() if __names_manor() else __no_site()
 	if not MapManors.in_players_realm(data, state, at):
 		return Msg.make("order.refused.manor_outside_realm", {"manor": at})
 	if not MapManors.is_crowns(data, state, at):

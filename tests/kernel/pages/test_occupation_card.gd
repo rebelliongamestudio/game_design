@@ -15,7 +15,7 @@ func __take() -> void:
 	siege.repo.town_militia.clear()
 	Play.place(siege.repo, siege.state, siege.near, Play.town_m(siege.repo, siege.town), ArmySystem.ORDER_GARRISON)
 	SiegeOpening.open_units(siege.repo, siege.state, siege.town, siege.repo.resolve_realm("player_realm"), [siege.near], "task_test")
-	HostSieges.settle_day(siege.repo, siege.state)
+	SiegesDay.settle_day(siege.repo, siege.state)
 	assert_true(siege.state.land.occupation_of(siege.town) != null, "taken")
 
 

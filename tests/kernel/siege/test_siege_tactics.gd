@@ -187,7 +187,7 @@ func test_an_ai_siege_plans_by_its_doctrine_each_day() -> void:
 	HostIntent.turn(repo, s, host, "SIEGE", "test")
 	record.target_kind = "town"
 	record.target_id = town
-	EnemyHostMarch._ensure_deployments(repo, s)
+	EnemyHostMarch.ensure_deployments(repo, s)
 	SiegeOpening.ensure_for(repo, s, host)
 	var id := Siege.of_town(s, town)
 	repo.ai_doctrines["main"].siege_shares = {"blockade": 500, "mine": 250, "bombard": 0, "ladders": 125, "engines": 125}

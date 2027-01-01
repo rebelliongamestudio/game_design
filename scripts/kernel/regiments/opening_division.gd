@@ -5,7 +5,7 @@ extends RefCounted
 ## other camps beside it and takes an officer of its own from its own people. Nobody is added.
 ## Done once, by MilitaryBootstrap, before anybody is enlisted: nobody comes over the cap after that
 ## (MilitaryRoster.capacity_error).
-const Commanders := preload("res://scripts/kernel/force/military_commanders.gd")
+const __Commanders := preload("res://scripts/kernel/force/military_commanders.gd")
 
 
 ## The people a campaign opens with and the units they make up, to be divided.
@@ -149,7 +149,7 @@ static func __officers(repo: DataRepository, state: GameState, host: Host, parts
 		var nobles := ids.filter(func(id: String) -> bool: return host.people[id].identity == "noble")
 		var place: String = (nobles if not nobles.is_empty() else ids)[0]
 		var unit := state.force.army_roster[part]
-		var person := Commanders.pick(repo, state, unit.kingdom_code, Units.arm_of(repo, unit), spoken_for)
+		var person := __Commanders.pick(repo, state, unit.kingdom_code, Units.arm_of(repo, unit), spoken_for)
 		if person == "":
 			continue
 		var from := host.people[place]

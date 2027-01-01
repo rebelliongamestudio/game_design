@@ -45,10 +45,10 @@ func _field(ours: int, theirs: int, town := "") -> Dictionary:
 			BattleBreak._bring(battle, side, code)
 	Battle.take_off(s, Battle.ids(s))
 	s.battle.add_battle(battle)
-	BattleRules.freeze(repo, s, battle)
-	BattleFormation.ensure(battle)
+	BattleRules._freeze(repo, s, battle)
+	BattleFormation._ensure(battle)
 	BattleDeployment._choose_ground(repo, s, battle)
-	BattleDeployment.deploy_day(repo, s, battle)
+	BattleDeployment._deploy_day(repo, s, battle)
 	return {"state": s, "battle": battle, "ours": mine, "theirs": foes}
 
 

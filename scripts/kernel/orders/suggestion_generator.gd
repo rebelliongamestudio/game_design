@@ -8,11 +8,11 @@ func _init(d: DataRepository, a: ActionSystem) -> void:
 	data = d
 	actions = a
 
-const MOST := 3
+const __MOST := 3
 ## Fewer than this from the month's concerns, and the standing menu fills up to it.
-const FEWEST := 2
+const __FEWEST := 2
 
-## The month's orders to propose, MOST at the most. Each concern in turn, the gravest
+## The month's orders to propose, __MOST at the most. Each concern in turn, the gravest
 ## first, brings its first two answers from different ministers: where two of them would
 ## meet one trouble in opposite ways, the king hears both. An order that rests (resting)
 ## is passed over. Each carries its `source`: "concern" when a concern of the month
@@ -26,7 +26,7 @@ func generate(state: GameState, concerns: Array[Concern], treasury_income: Varia
 	for concern: Concern in concerns:
 		var heard: Array[String] = []
 		for cand: Suggestion in _candidates_for(concern, state, treasury_income):
-			if out.size() >= MOST or heard.size() >= 2:
+			if out.size() >= __MOST or heard.size() >= 2:
 				break
 			# whose answer it is; `seat` is who speaks it when that chair is empty
 			var from := cand.seat
@@ -48,7 +48,7 @@ func generate(state: GameState, concerns: Array[Concern], treasury_income: Varia
 		var after := int(state.orders.advice.get(two, -1))
 		return before < after if before != after else int(place[one]) < int(place[two]))
 	for cand: Suggestion in menu:
-		if out.size() >= FEWEST:
+		if out.size() >= __FEWEST:
 			break
 		if __may_propose(state, out, cand):
 			cand.seat = EmptySeats.speaker(data, state, cand.seat)
@@ -59,7 +59,7 @@ func generate(state: GameState, concerns: Array[Concern], treasury_income: Varia
 
 func __may_propose(state: GameState, out: Array[Suggestion], cand: Suggestion) -> bool:
 	var key := order_key(cand.request)
-	return not resting(state, key) and Msg.is_ok(actions.validate(cand.request, state)) \
+	return not __resting(state, key) and Msg.is_ok(actions.validate(cand.request, state)) \
 		and not out.any(func(s: Suggestion) -> bool: return order_key(s.request) == key)
 
 
@@ -82,10 +82,10 @@ static func today(data: DataRepository, state: GameState, report: TickReport, co
 	for sug: Suggestion in report.suggestions:
 		var key := order_key(sug.request)
 		var now := sug
-		if settled and sug.source == Suggestion.OF_A_CONCERN:
+		if settled and sug.source == Suggestion._OF_A_CONCERN:
 			if not answers.has(key):
 				continue
-			now = answers[key].from_seat(sug.seat)
+			now = answers[key]._from_seat(sug.seat)
 		if holds(data, state, now):
 			out[key] = now
 	return out
@@ -98,7 +98,7 @@ static func holds(data: DataRepository, state: GameState, sug: Suggestion) -> bo
 
 
 ## Whether an order was proposed so lately (advice_rest_months) that it is not proposed again.
-func resting(state: GameState, key: String) -> bool:
+func __resting(state: GameState, key: String) -> bool:
 	return state.orders.advice.has(key) and state.tick - int(state.orders.advice[key]) <= int(data.bal("advice_rest_months"))
 
 
@@ -120,11 +120,11 @@ static func order_key(req: ActionRequest) -> String:
 
 ## The id of the councillor who proposed such an order this month, "" for nobody.
 static func adviser(state: GameState, req: ActionRequest) -> String:
-	return String(state.people.council.get(adviser_seat(state.month_report, req), ""))
+	return String(state.people.council.get(_adviser_seat(state.month_report, req), ""))
 
 
 ## The seat he holds in the month's `report`.
-static func adviser_seat(report: TickReport, req: ActionRequest) -> String:
+static func _adviser_seat(report: TickReport, req: ActionRequest) -> String:
 	if report != null:
 		var key := order_key(req)
 		for sug: Suggestion in report.suggestions:
@@ -313,7 +313,7 @@ func __sell_grain(state: GameState) -> Array[Suggestion]:
 	var params := {"pool": "civil", "gold": gold}
 	if gold == 0:
 		params["gold"] = __for_the_factor(state, "lord_civil", 0.0)
-		params["from"] = GoodsSellOrder.LORD
+		params["from"] = GoodsSellOrder._LORD
 		pitch = "sell_own_goods"
 	if params["gold"] == 0:
 		return []
@@ -331,7 +331,7 @@ func __feed_people(state: GameState) -> Array[Suggestion]:
 	var gold := __for_the_factor(state, "lord_civil", 0.0)
 	if gold == 0:
 		return []
-	var req := ActionRequest.make("GOODS_GIVE", {"gold": gold, "to": LordGoods.PEOPLE})
+	var req := ActionRequest.make("GOODS_GIVE", {"gold": gold, "to": LordGoods._PEOPLE})
 	return [_sug("chaplain", req, "give_to_people",
 		{"goods_as_civil_carts": gold, "what": LordGoods.said(data, state, req)})]
 

@@ -130,7 +130,7 @@ func test_a_town_under_siege_gives_nothing() -> void:
 	var record: EnemyHost = s.force.hosts[host]
 	HostIntent.turn(repo, s, host, EnemyHost.MODE_SIEGE, "test")
 	record.aim(EnemyHost.KIND_TOWN, town)
-	EnemyHostMarch._ensure_deployments(repo, s)
+	EnemyHostMarch.ensure_deployments(repo, s)
 	assert_true(SiegeGround.besieged(repo, s, town), "the host besieges the town")
 	assert_false(TownsOnTheWay._gives(repo, s, nobody_near, town, at))
 

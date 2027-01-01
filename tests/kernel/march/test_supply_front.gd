@@ -80,7 +80,7 @@ func _of(ev: Array, type: String) -> Array:
 	return ev.filter(func(e: RegimentNews) -> bool: return e.kind == type and e.regiment == code)
 
 func _no_cut() -> void:
-	assert_null(SupplyLines.cut_point(repo, s, SupplyLines.road_px(repo, s, code, town)), "no foe on the road")
+	assert_null(SupplyLines._cut_point(repo, s, SupplyLines.road_px(repo, s, code, town)), "no foe on the road")
 	assert_null(SupplyLines.siege_cut(repo, s, code), "no siege")
 
 func _ln() -> SupplyLine:

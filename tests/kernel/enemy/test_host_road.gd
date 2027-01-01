@@ -50,7 +50,7 @@ func __stand_at(at: Vector2i) -> void:
 
 
 func __road() -> HostRoad:
-	return HostRoad.of(repo, s, main)
+	return HostRoad._of(repo, s, main)
 
 
 ## A day's bread and its eating.
@@ -219,7 +219,7 @@ func test_a_column_far_from_the_host_eats_what_it_carries() -> void:
 func test_a_foray_has_no_road_and_a_host_at_its_camp_none_either() -> void:
 	var raiders := Play.host(repo, RaidHost.ROLE_RAIDER)
 	HostIntent.turn(repo, s, raiders, EnemyHost.MODE_ADVANCE, "test")
-	assert_null(HostRoad.of(repo, s, raiders))
+	assert_null(HostRoad._of(repo, s, raiders))
 	HostIntent.turn(repo, s, main, EnemyHost.MODE_ASSEMBLE, "test")
 	assert_null(__road())
 

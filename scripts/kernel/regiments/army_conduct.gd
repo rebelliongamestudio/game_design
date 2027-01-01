@@ -6,10 +6,10 @@ extends RefCounted
 ## grey land's hazard and grievance, and Havoc. Integers only, no RNG, code
 ## order; every number a balance key, every legitimacy move carries a reason.
 
-const LAW := "law"
-const DESPERATE := "desperate"
-const HAZARD_KIND := "Raided"
-const HAZARD_PREFIX := "forage_"
+const __LAW := "law"
+const __DESPERATE := "desperate"
+const __HAZARD_KIND := "Raided"
+const _HAZARD_PREFIX := "forage_"
 
 
 ## The grievance points that the crown's foraging has stored in `kingdom`.
@@ -18,16 +18,16 @@ static func grievance_of(state: GameState, kingdom: String) -> int:
 
 
 ## Below either of these a regiment forages: days of food in hand, morale.
-class Lines:
+class __Lines:
 	extends RefCounted
 	var days := 0
 	var morale := 0
 
 
 ## The lines `code` is held to: the `_obey` set under obey_command.
-static func _lines(repo: DataRepository, state: GameState, code: String) -> Lines:
+static func _lines(repo: DataRepository, state: GameState, code: String) -> __Lines:
 	var sfx := "_obey" if CampLaws.value(repo, state, "obey_command", code) == "on" else ""
-	var out := Lines.new()
+	var out := __Lines.new()
 	out.days = int(repo.bal("forage_start_days" + sfx))
 	out.morale = int(repo.bal("forage_start_morale" + sfx))
 	return out
@@ -49,20 +49,20 @@ static func _wants(repo: DataRepository, state: GameState, code: String, kind: S
 	var cur := entry.provisions.forage
 	var plunder := CampLaws.value(repo, state, "plunder", code)
 	if kind == Forage.ENEMY and plunder == "allow":
-		return LAW
-	if cur == LAW:
+		return __LAW
+	if cur == __LAW:
 		cur = ""   # the licence is gone (or the land is not an enemy's): judged as off
 	var days := _days_of(repo, state, code)
 	var morale := entry.morale
-	if cur == DESPERATE:
+	if cur == __DESPERATE:
 		if days >= int(repo.bal("forage_stop_days")) and morale >= int(repo.bal("forage_stop_morale")):
 			return ""
-		return DESPERATE
+		return __DESPERATE
 	if kind == Forage.GREY:
-		return DESPERATE if days <= 0 else ""
+		return __DESPERATE if days <= 0 else ""
 	var l := _lines(repo, state, code)
 	if days < l.days or morale < l.morale:
-		return DESPERATE
+		return __DESPERATE
 	return ""
 
 
@@ -77,13 +77,13 @@ static func _mark_once(_repo: DataRepository, state: GameState, key: String) -> 
 ## The "Raided" hazard on a province's manors, once while it stands; an ended
 ## record (Hazards keeps them) is laid anew.
 static func lay_hazard(repo: DataRepository, state: GameState, province: String) -> void:
-	var id := HAZARD_PREFIX + province
+	var id := _HAZARD_PREFIX + province
 	if Hazards.is_active(state, id):
 		return
 	# a kernel-made hazard's label is a message (hazard.label.*); a map pack's is data
-	Hazards.add(state, id, HAZARD_KIND, Msg.make("hazard.label.foraging", {"province": province}),
+	Hazards.add(state, id, __HAZARD_KIND, Msg.make("hazard.label.foraging", {"province": province}),
 		state.land.manors_of(province), state.tick,
-		HazardKind.find(repo, HAZARD_KIND).end_from(state.tick), "forage")
+		HazardKind.find(repo, __HAZARD_KIND).end_from(state.tick), "forage")
 
 
 static func _label(repo: DataRepository, state: GameState, code: String) -> String:
@@ -102,7 +102,7 @@ static func _switch(repo: DataRepository, state: GameState, code: String, provin
 	var before := entry.provisions.forage
 	var after := _wants(repo, state, code, kind)
 	Regiment.edit_of(state, code).provisions.forage = after
-	if after != DESPERATE or before == DESPERATE:
+	if after != __DESPERATE or before == __DESPERATE:
 		return out
 	var kingdom := state.land.realm_of(province)
 	if _mark_once(repo, state, "incident:" + code):
@@ -147,7 +147,7 @@ static func _havoc(repo: DataRepository, state: GameState, starter: String, prov
 			continue
 		if ArmyTerrain.province_of(repo, state, reg) != province:
 			continue
-		Regiment.edit_of(state, c).provisions.forage = DESPERATE
+		Regiment.edit_of(state, c).provisions.forage = __DESPERATE
 		converted.append(c)
 		n += 1
 	return n

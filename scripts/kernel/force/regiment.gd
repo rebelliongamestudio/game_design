@@ -317,7 +317,7 @@ class March:
 	var travel_task_id := ""
 	var run_supply_rem := 0
 	## The units that stood when its road was bent round them on this march, by code: one it meets
-	## again it goes through (MarchClearance.clearance). Dropped with the road (ArmyRoute.clear_route).
+	## again it goes through (MarchClearance._clearance). Dropped with the road (ArmyRoute.clear_route).
 	var gone_round: Array = []
 
 	func _new_part(field: String) -> StateRecord:

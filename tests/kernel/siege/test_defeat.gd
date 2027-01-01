@@ -74,7 +74,7 @@ func _besiege(s: GameState, host: String) -> String:
 	HostIntent.turn(repo, s, host, "SIEGE", "test")
 	record.target_kind = "town"
 	record.target_id = town
-	EnemyHostMarch._ensure_deployments(repo, s)
+	EnemyHostMarch.ensure_deployments(repo, s)
 	return town
 
 
@@ -285,7 +285,7 @@ func test_a_town_after_a_town_is_not_told_in_the_same_words() -> void:
 
 ## The town falls to `host` as in SiegeSystem: the news of it, then what it costs.
 func __lose(s: GameState, town: String, host: String) -> SiegeNews.Cost:
-	NewsBus.post(repo, s, TownFell.of(town, repo.resolve_realm("raider_realm"), repo.resolve_realm("player_realm"), host, false))
+	NewsBus.post(repo, s, TownFell._of(town, repo.resolve_realm("raider_realm"), repo.resolve_realm("player_realm"), host, false))
 	return DefeatSystem._on_town_lost(repo, s, town, host)
 
 
@@ -379,7 +379,7 @@ func test_capture_pays_the_cost_of_the_loss() -> void:
 	assert_true(text.contains("1500"), "the gold lost is told: " + text)
 	assert_true(text.contains(_label(town)), text)
 	# the HOLD days after take nothing more
-	HostSieges.settle_day(repo, s)
+	SiegesDay.settle_day(repo, s)
 	assert_eq(int(s.realm.treasury), 8500, "a held town costs once")
 
 

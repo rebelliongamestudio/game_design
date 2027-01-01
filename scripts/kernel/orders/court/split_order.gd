@@ -7,7 +7,7 @@ extends CrownOrder
 
 func refusal(fee: float) -> Dictionary:
 	var shut := FactionOrders.split_refusal(data, state, params)
-	return shut if not Msg.is_ok(shut) else short_of(fee + __price())
+	return shut if not Msg.is_ok(shut) else _short_of(fee + __price())
 
 
 ## His house has the gold; his leader takes it ill, of the king and of him.

@@ -31,7 +31,7 @@ func _fixture(a_skill := 5, b_skill := 7) -> Dictionary:
 	state.tick = 1
 	state.day = 7
 	for b: Battle in state.battle.battles:
-		BattleFormation.ensure(b)
+		BattleFormation._ensure(b)
 		BattleReport._enroll(state, b, String(b.att.units[0]), "att")
 		BattleReport._enroll(state, b, String(b.def.units[0]), "def")
 		BattleDeployment._lay_out(repo, state, b)

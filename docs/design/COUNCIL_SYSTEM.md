@@ -222,7 +222,7 @@ A delta of zero writes nothing. Every other carries its reason: the decision, wh
 - **Some orders are one decision a month** (`monthly` in `action_signatures.csv`): marches abroad, and sending the houses' men home. Each councillor is moved by the first, and by no other until the month turns.
 - **A decree also moves the ministers whose traits lean** toward learning or chivalry, where the law pushes that axis ([GAME_RULES.md](GAME_RULES.md), "Development axes").
 
-**What the king types** moves opinions a little by itself. The model says in which tone he spoke, one of six, and whom he addressed; the kernel gives each of these a fixed small delta, never above `tone_delta_cap` (`ActionSystem.TONE_DELTAS`). Being polite does not take the place of giving people what they want.
+**What the king types** moves opinions a little by itself. The model says in which tone he spoke, one of six, and whom he addressed; the kernel gives each of these a fixed small delta, never above `tone_delta_cap` (`ActionSystem.__TONE_DELTAS`). Being polite does not take the place of giving people what they want.
 
 **A promise** he makes in those words is noted: to whom, which order, and by when (without a date, `promise_default_ticks` later). Only an order the game can carry out is noted. The order, given in time to that person or to nobody by name, earns `promise_kept_opinion`; a promise broken costs `promise_broken_opinion`, more than what any decision stands for can. A broken promise also leaves the flag `grudge` on the person, which no rule reads yet.
 

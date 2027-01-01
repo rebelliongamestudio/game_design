@@ -86,7 +86,7 @@ func test_a_same_month_audit_stands_beside_the_venal_stewards_word() -> void:
 	assert_string_contains(Words.text(NameAnswers.of(data, s), l.accounts[1].source), "the audit of")
 
 func test_the_audit_letter_has_one_fact_per_route_and_the_total() -> void:
-	var facts := AuditWriter.facts(data, s, "trade_route")
+	var facts := AuditWriter._facts(data, s, "trade_route")
 	var routes := MarketSystem.routes(data, s)
 	assert_eq(facts.size(), routes.size() + 1)
 	for i in routes.size():

@@ -3,11 +3,11 @@ extends NewsListener
 ## What the march hears of (NewsRegister): a regiment whose orders have lapsed is sent nothing more
 ## (SupplyLines) and goes nowhere for a task any more (ArmyRoute).
 
-const NAME := "march"
+const __NAME := "march"
 
 
 func subject() -> String:
-	return NAME
+	return __NAME
 
 
 func wake(repo: DataRepository, state: GameState, news: News) -> void:

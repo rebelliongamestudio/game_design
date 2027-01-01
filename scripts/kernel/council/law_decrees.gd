@@ -193,14 +193,8 @@ static func is_resend(repo: DataRepository, state: GameState, law: String, val: 
 	return __resend(repo, state, law, LawRule.canonical(repo, law, val))
 
 
-## Why a decree of `law` to `value` (a law's String) is refused, as a message
-## (Msg.ok() when it may be sent). ActionSystem's LAW_SET validation (the
-## model and the news bar read its words).
-static func refusal(repo: DataRepository, state: GameState, law: String, val: String) -> Dictionary:
-	return refusal_of(repo, state, law, val).error
-
-
-## The same refusal with its key and its days.
+## Why a decree of `law` to `val` (a law's String) is refused, with the refusal's key and its days; its error is Msg.ok()
+## when it may be sent.
 static func refusal_of(repo: DataRepository, state: GameState, law: String, val: String) -> Refusal:
 	val = LawRule.canonical(repo, law, val)
 	var d := LawRule.def(repo, law)

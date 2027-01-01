@@ -15,13 +15,13 @@ var law_before := ""
 
 ## Whether the council judges the decree beside the order. An order that is its decree says no: its `judged` is the
 ## decree, and is judged once.
-func is_judged_beside() -> bool:
+func _is_judged_beside() -> bool:
 	return true
 
 
 ## Sends the law's couriers (EventEffects.send_decree) and tells how many ride and how long the last takes. A law that
 ## costs opinion spares `proposer`.
-func send_decree(law: String, wanted: Variant, proposer := "") -> void:
+func _send_decree(law: String, wanted: Variant, proposer := "") -> void:
 	var value := LawRule.canonical(data, law, wanted)
 	law_before = LawSystem.decreed(data, state, law)
 	var again := LawDecrees.is_resend(data, state, law, value)

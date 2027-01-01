@@ -151,16 +151,11 @@ Sight (RefCounted)
 		var r_m := 0
 		var arc_deg := 0
 	static func scout_shape(repo: DataRepository, state: GameState, unit: String) -> ScoutShape
-	class Post
-		var code := ""
-		var at := Vector2i.ZERO
 	class Sector
 		var heading := Vector2.ZERO
 		var r_m := 0
 		var arc_deg := 0
-	static func sectors(repo: DataRepository, state: GameState) -> Array[Sector]
-	static func in_sector(p: Vector2i, fan: Sector) -> bool
-	static func crown_units(repo: DataRepository, state: GameState) -> Array[Post]
+	static func has_in_view(repo: DataRepository, state: GameState, code: String, foe: String) -> bool
 	static func scout_day(repo: DataRepository, state: GameState) -> void
 	static func about(repo: DataRepository, v: int, q: int, bias: int) -> int
 	static func update(repo: DataRepository, state: GameState) -> void

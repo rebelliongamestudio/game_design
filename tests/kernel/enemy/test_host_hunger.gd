@@ -174,7 +174,7 @@ func test_it_leaves_a_town_with_full_trains_and_burns_the_rest() -> void:
 	__give(1)
 	__hold_the_town(100000)
 	HostIntent.turn(repo, s, main, EnemyHost.MODE_RETREAT, "test")
-	HostSieges.settle_day(repo, s)
+	SiegesDay.settle_day(repo, s)
 	assert_true(ArmyStores.least_days(repo, s, main) >= int(repo.bal("army_supply_max_days")) - 1)
 	assert_false(s.land.occupation_of(town) != null)
 	assert_eq(TownStores.stock_of(s, town).crown, ours, "nothing of theirs is left there")
@@ -185,7 +185,7 @@ func test_beaten_there_it_leaves_the_crown_the_stores() -> void:
 	__hold_the_town(700)
 	s.enemy.mind_to_write(main)._lost_field(s.absolute_day())
 	HostIntent.turn(repo, s, main, EnemyHost.MODE_RETREAT, "test")
-	HostSieges.settle_day(repo, s)
+	SiegesDay.settle_day(repo, s)
 	assert_eq(TownStores.stock_of(s, town).crown, ours + 700)
 
 

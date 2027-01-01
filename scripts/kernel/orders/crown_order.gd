@@ -35,7 +35,7 @@ func whole(_commit: bool) -> OrderOutcome:
 
 ## What it did when it was given before under the same request id, or a refusal when it cannot be read or the id stands
 ## for another order; null for a new one, and for every order that has no such id. A repeated order changes nothing.
-func answered_before() -> OrderOutcome:
+func _answered_before() -> OrderOutcome:
 	return null
 
 
@@ -55,7 +55,7 @@ func is_free() -> bool:
 
 
 ## What its rest is kept under in `state.orders.cooldowns`.
-func rest_key() -> String:
+func _rest_key() -> String:
 	return request.action_code
 
 
@@ -66,19 +66,19 @@ func refusal(_fee: float) -> Dictionary:
 
 ## Why the place it names cannot be chosen, whatever the purse holds: a pencil on the war map costs nothing. That is
 ## only whose regiment it is, for an order that names no place; one that names one says more (ArmyMarchOrder).
-func place_refusal() -> Dictionary:
-	return ActionValidators.regiment_refusal(data, state, request, false)
+func _place_refusal() -> Dictionary:
+	return ActionValidators._regiment_refusal(data, state, request, false)
 
 
 ## Whether it answers for its own rest and its own gold: `refusal` is asked before those that every order shares.
-func rests_itself() -> bool:
+func _rests_itself() -> bool:
 	return false
 
 
 ## Whether `carry_out` may find that it cannot be done, and say why in `failed`. It fails before it has changed anything,
 ## or with all it did in a StateTx it does not commit: a debug build stops at one that fails and has changed the state.
 ## `price()` is taken before it, so an order with one does not fail.
-func may_fail() -> bool:
+func _may_fail() -> bool:
 	return false
 
 
@@ -94,7 +94,7 @@ func carry_out() -> void:
 
 
 ## What is left to do once the council has judged the order and its costs are paid.
-func conclude() -> void:
+func _conclude() -> void:
 	pass
 
 
@@ -105,7 +105,7 @@ func file(outcome: OrderOutcome) -> OrderOutcome:
 
 
 ## Msg.ok(), or that the treasury has no `gold`, which is all that the order takes.
-func short_of(gold: float) -> Dictionary:
+func _short_of(gold: float) -> Dictionary:
 	if Purses.available_gold(state) >= gold:
 		return Msg.ok()
 	return Purses.too_dear(state, gold, Msg.make("order.refused.no_gold",
@@ -113,7 +113,7 @@ func short_of(gold: float) -> Dictionary:
 
 
 func pay(metric: String, delta: float, reason: Variant) -> void:
-	move(state, effects, metric, delta, reason)
+	_move(state, effects, metric, delta, reason)
 
 
 func note(area: String, what: Variant) -> void:
@@ -121,7 +121,7 @@ func note(area: String, what: Variant) -> void:
 
 
 ## Moves a purse or a metric, and tells it in `told`.
-static func move(live: GameState, told: Array[Effect], metric: String, delta: float, reason: Variant) -> void:
+static func _move(live: GameState, told: Array[Effect], metric: String, delta: float, reason: Variant) -> void:
 	Purses.move(live, metric, delta, reason, true)
 	told.append(Change.OfMetric.new(metric, delta, reason))
 
@@ -129,7 +129,7 @@ static func move(live: GameState, told: Array[Effect], metric: String, delta: fl
 ## Gives `order` to `code`: by the king himself, with a courier who waits to set out for it
 ## (CourierSystem.joinable: no second fee), or with one of its own, his fee a line of `told`. The regiment is
 ## untouched until it has the order.
-static func send(repo: DataRepository, live: GameState, told: Array[Effect], code: String, order: CourierOrder,
+static func _send(repo: DataRepository, live: GameState, told: Array[Effect], code: String, order: CourierOrder,
 		what: Variant) -> CourierArrivals.Sent:
 	if CourierSystem.needs_none(live, code):
 		var delivered := CourierArrivals.deliver_local(repo, live, code, order)
@@ -143,14 +143,14 @@ static func send(repo: DataRepository, live: GameState, told: Array[Effect], cod
 	if CourierSystem.last_number(live) == before:
 		told.append(Effect.Note.new("army", Msg.make("outcome.courier.carries_too", {"regiment": code, "what": what, "n": days})))
 		return sent
-	move(live, told, "treasury", -float(CourierKind.fee_of(repo, CourierKind.ORDINARY)),
+	_move(live, told, "treasury", -float(CourierKind.fee_of(repo, CourierKind.ORDINARY)),
 		Msg.make("outcome.courier.fee", {"regiment": code}))
 	told.append(Effect.Note.new("army", Msg.make("outcome.courier.rides", {"regiment": code, "what": what, "n": days})))
 	return sent
 
 
 ## Every character of the house `family`; none for "".
-static func family_members(live: GameState, family: String) -> Array[Character]:
+static func _family_members(live: GameState, family: String) -> Array[Character]:
 	var out: Array[Character] = []
 	for id in live.people.characters:
 		if family != "" and (live.people.characters[id] as Character).family_name == family:

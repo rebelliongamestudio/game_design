@@ -82,7 +82,7 @@ func _put_foe(at: Vector2i) -> void:
 
 
 func _fan(code: String) -> Sight.Sector:
-	for f in Sight.sectors(repo, s):
+	for f in Sight._sectors(repo, s):
 		if f.code == code:
 			return f
 	return null
@@ -137,12 +137,12 @@ func test_the_sector_is_60_degrees_either_side() -> void:
 	_march_east(horse, far)
 	var fan := _fan(horse)
 	# 10 km out at +60 (south, y down) and -60 degrees: 5000 m along, 8660 across
-	assert_true(Sight.in_sector(far + Vector2i(5000, 8660), fan))
-	assert_true(Sight.in_sector(far + Vector2i(5000, -8660), fan))
-	assert_false(Sight.in_sector(far + Vector2i(5000, 8700), fan), "past 60 degrees")
-	assert_false(Sight.in_sector(far + Vector2i(5000, -8700), fan))
-	assert_false(Sight.in_sector(far + Vector2i(-100, 0), fan), "behind it")
-	assert_true(Sight.in_sector(far, fan), "the apex")
+	assert_true(Sight._in_sector(far + Vector2i(5000, 8660), fan))
+	assert_true(Sight._in_sector(far + Vector2i(5000, -8660), fan))
+	assert_false(Sight._in_sector(far + Vector2i(5000, 8700), fan), "past 60 degrees")
+	assert_false(Sight._in_sector(far + Vector2i(5000, -8700), fan))
+	assert_false(Sight._in_sector(far + Vector2i(-100, 0), fan), "behind it")
+	assert_true(Sight._in_sector(far, fan), "the apex")
 
 
 ## --- the letters -------------------------------------------------------------------

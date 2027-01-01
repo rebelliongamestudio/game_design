@@ -31,7 +31,7 @@ func _prov(town: String) -> String:
 
 ## A town held by `realm`, not the capital, with no unit on its seat and no
 ## unit of the realm's standing at it.
-func _empty_town(s: GameState, realm: String) -> String:
+func empty_town(s: GameState, realm: String) -> String:
 	var towns: Array = repo.burgs.keys()
 	towns.sort()
 	for t: String in towns:
@@ -71,7 +71,7 @@ func test_size_by_works_and_population() -> void:
 
 func test_size_bounded_by_what_the_province_can_mobilise() -> void:
 	var s := SuiteData.campaign(repo, 7)
-	var town := _empty_town(s, repo.resolve_realm("raider_realm"))
+	var town := empty_town(s, repo.resolve_realm("raider_realm"))
 	assert_ne(town, "", "an empty raider town")
 	var prov := _prov(town)
 	SuiteData.own(repo.burgs, town)
@@ -93,7 +93,7 @@ func test_size_bounded_by_what_the_province_can_mobilise() -> void:
 func _foreign() -> Dictionary:
 	var s := SuiteData.campaign(repo, 7)
 	repo = SuiteData.no_clearance(repo)
-	var town := _empty_town(s, repo.resolve_realm("raider_realm"))
+	var town := empty_town(s, repo.resolve_realm("raider_realm"))
 	assert_ne(town, "", "an empty raider town")
 	var unit := String(Play.land_regiments(repo)[0])
 	Play.place(repo, s, unit, Play.town_m(repo, town), ArmySystem.ORDER_GARRISON)
@@ -111,7 +111,7 @@ func _foreign() -> Dictionary:
 func _crown_town() -> Dictionary:
 	var s := SuiteData.campaign(repo, 7)
 	repo = SuiteData.no_clearance(repo)
-	var town := _empty_town(s, repo.resolve_realm("player_realm"))
+	var town := empty_town(s, repo.resolve_realm("player_realm"))
 	assert_ne(town, "", "an empty crown town")
 	var main := Play.host(repo, "main")
 	for c: String in EnemyHost.regiments_of(s, main):
@@ -120,7 +120,7 @@ func _crown_town() -> Dictionary:
 	HostIntent.turn(repo, s, main, "SIEGE", "test")
 	record.target_kind = "town"
 	record.target_id = town
-	EnemyHostMarch._ensure_deployments(repo, s)
+	EnemyHostMarch.ensure_deployments(repo, s)
 	# the hand-set mind reads as an old save's (its `assault` key): forget that
 	# conversion, so the siege opens as a fresh one does
 	s.siege.sieges.clear()

@@ -50,12 +50,12 @@ static func _cell_place(repo: DataRepository, state: GameState, battle: Battle, 
 static func keeps_open_ground(repo: DataRepository, state: GameState, battle: Battle, code: String) -> bool:
 	if not battle.ground.joined_day >= 0 or not BattleLines._in_front(battle, code):
 		return false
-	var foes := [BattleTacticUse.aim(battle, code)]
+	var foes := [BattleTacticUse._aim(battle, code)]
 	if foes[0] == "":
 		foes = [BattleLines.opposite(battle, code)]
 	foes.append_array(battle.side("def" if code in battle.att.units else "att").units.filter(func(foe: String) -> bool:
-		return BattleTacticUse.aim(battle, foe) == code))
-	return foes.any(func(foe: String) -> bool: return foe != "" and BattleTacticUse.clash(repo, state, battle, code, foe))
+		return BattleTacticUse._aim(battle, foe) == code))
+	return foes.any(func(foe: String) -> bool: return foe != "" and BattleTacticUse._clash(repo, state, battle, code, foe))
 
 
 static func __cell_at(repo: DataRepository, state: GameState, battle: Battle, code: String, gap: int) -> Vector2i:
@@ -93,7 +93,7 @@ static func facing(repo: DataRepository, state: GameState, battle: Battle, code:
 
 ## Chooses the ground of a new field battle, its place and the way its lines face, from where its units
 ## stand, and gives both sides their cells. A battle with a stand-off has it chosen again when all who
-## meet there that day are in it (BattleContacts.detect); from then on it is chosen for good.
+## meet there that day are in it (BattleContacts._detect); from then on it is chosen for good.
 static func _choose_ground(repo: DataRepository, state: GameState, battle: Battle) -> void:
 	battle.ground.cells.clear()
 	battle.ground.cells_version = 1
@@ -161,7 +161,7 @@ static func __fill(repo: DataRepository, state: GameState, battle: Battle) -> vo
 ## lines close if somebody may attack, every holder steps toward its cell by at most
 ## `battle_deploy_step_m`, and the units in chase step after the foes who leave. While a whole side
 ## leaves there is no line to step to, and the day counts only when a pursuer stepped.
-static func deploy_day(repo: DataRepository, state: GameState, battle: Battle) -> void:
+static func _deploy_day(repo: DataRepository, state: GameState, battle: Battle) -> void:
 	var today := state.absolute_day()
 	if int(battle.ground.deployed_day) == today or not battle.ground.cells_version > 0 \
 			or battle.pending_round != null \
@@ -203,7 +203,7 @@ static func _closes_today(repo: DataRepository, state: GameState, battle: Battle
 ## The day the two lines stand drawn up: when the last unit of both fronts reached its cell, or
 ## `battle_form_wait_days` after both fronts had one that did, whichever comes first. -1 while a front
 ## has none; a day still to come while the lines wait for somebody.
-static func _drawn_up_day(repo: DataRepository, battle: Battle) -> int:
+static func drawn_up_day(repo: DataRepository, battle: Battle) -> int:
 	var both := -1
 	var last := -1
 	var whole := true
@@ -227,7 +227,7 @@ static func _drawn_up_day(repo: DataRepository, battle: Battle) -> int:
 
 ## Whether the two lines of a stand-off stand drawn up today: the day of the parley and of the tactics.
 static func _drawn_up(repo: DataRepository, state: GameState, battle: Battle) -> bool:
-	var day := _drawn_up_day(repo, battle)
+	var day := drawn_up_day(repo, battle)
 	return day >= 0 and state.absolute_day() >= day
 
 
@@ -236,7 +236,7 @@ static func _drawn_up(repo: DataRepository, state: GameState, battle: Battle) ->
 ## nobody waits for the rest of a front.
 static func __may_join(repo: DataRepository, state: GameState, battle: Battle) -> bool:
 	if standoff_on(repo, battle):
-		var drawn := _drawn_up_day(repo, battle)
+		var drawn := drawn_up_day(repo, battle)
 		if drawn < 0 or state.absolute_day() < drawn + int(repo.bal("battle_standoff_days")):
 			return false
 	var attacks := false

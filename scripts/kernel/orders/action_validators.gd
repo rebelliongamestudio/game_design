@@ -5,7 +5,7 @@ extends RefCounted
 
 ## What refuses any order to a regiment, whatever it asks of it: no such regiment, not the crown's, a militia
 ## that stays, and with `check_purse` a courier the chest cannot pay.
-static func regiment_refusal(data: DataRepository, state: GameState, req: ActionRequest, check_purse := true) -> Dictionary:
+static func _regiment_refusal(data: DataRepository, state: GameState, req: ActionRequest, check_purse := true) -> Dictionary:
 	var code := String(req.params.get("regiment", ""))
 	var reg := Units.row(data, code, state)
 	if reg == null:
@@ -30,7 +30,7 @@ static func regiment_refusal(data: DataRepository, state: GameState, req: Action
 ## cannot stand on — land for a column, the sea for a fleet. Msg.ok() when
 ## it can; `off_map` and `into_sea` are the refusal keys to use,
 ## `into_sea` naming the regiment.
-static func place_refusal(data: DataRepository, reg: Unit, at: Vector2, off_map: String, into_sea: String) -> Dictionary:
+static func _place_refusal(data: DataRepository, reg: Unit, at: Vector2, off_map: String, into_sea: String) -> Dictionary:
 	var w := float(data.map_info.get("width", "0"))
 	var h := float(data.map_info.get("height", "0"))
 	if at.x < 0.0 or at.y < 0.0 or (w > 0.0 and at.x > w) or (h > 0.0 and at.y > h):

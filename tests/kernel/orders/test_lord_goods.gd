@@ -32,7 +32,7 @@ func __refused(code: String, params: Dictionary) -> String:
 
 func test_his_own_goods_sell_into_the_treasury() -> void:
 	var grain: float = s.realm.grain
-	var paid := LordGoods.worth(data, s, GIFT)
+	var paid := LordGoods._worth(data, s, GIFT)
 	assert_true(sys.execute(ActionRequest.make("GOODS_SELL", {"pool": "civil", "gold": GIFT, "from": "lord"}), s).ok)
 	assert_eq(int(s.realm.lord_civil), 20000 - GIFT)
 	assert_eq(s.realm.grain, grain, "the crown's grain is not touched")
@@ -41,12 +41,12 @@ func test_his_own_goods_sell_into_the_treasury() -> void:
 
 func test_the_people_thank_him_for_what_it_would_fetch() -> void:
 	var before: float = s.realm.peasant_contentment
-	var first := LordGoods.thanks(data, s, GIFT)
+	var first := LordGoods._thanks(data, s, GIFT)
 	assert_gt(first, 0.0)
 	assert_true(__give({"to": "people"}).ok)
 	assert_almost_eq(s.realm.peasant_contentment, before + first, 0.001)
 	assert_eq(int(s.realm.lord_civil), 20000 - GIFT)
-	assert_lt(LordGoods.thanks(data, s, GIFT), first, "the next gift is worth less")
+	assert_lt(LordGoods._thanks(data, s, GIFT), first, "the next gift is worth less")
 
 
 func test_a_towns_stores_take_what_it_would_fetch() -> void:
@@ -54,7 +54,7 @@ func test_a_towns_stores_take_what_it_would_fetch() -> void:
 	var town := TownStores.depot(data, s)
 	var units := TownStores.stock_of(s, town).crown
 	var stores := int(s.realm.strategic)
-	var worth := LordGoods.worth(data, s, GIFT)
+	var worth := LordGoods._worth(data, s, GIFT)
 	assert_true(__give({"to": "town", "town": town}).ok)
 	assert_eq(TownStores.stock_of(s, town).crown, units + worth * TownStores.units_per_gold(data))
 	assert_eq(int(s.realm.strategic), stores + worth)
@@ -68,7 +68,7 @@ func test_a_gift_to_a_town_buys_arms_at_the_days_price() -> void:
 	var town := TownStores.depot(data, s)
 	var province := s.land.province_of_town(town)
 	s.market.market_to_write(province).strategic.price = 1600
-	__assert_arms(town, LordGoods.worth(data, s, GIFT) * 1000 / 1600)
+	__assert_arms(town, LordGoods._worth(data, s, GIFT) * 1000 / 1600)
 
 
 func test_a_town_with_no_market_takes_arms_at_the_realms_price() -> void:
@@ -77,7 +77,7 @@ func test_a_town_with_no_market_takes_arms_at_the_realms_price() -> void:
 	s.market.close(s.land.province_of_town(town))
 	for code: String in s.market.provinces.keys():
 		s.market.market_to_write(code).strategic.price = 800
-	__assert_arms(town, LordGoods.worth(data, s, GIFT) * 1000 / 800)
+	__assert_arms(town, LordGoods._worth(data, s, GIFT) * 1000 / 800)
 
 
 ## Gives GIFT to `town`: the quote and the order both name `arms`, and they are in its stores.

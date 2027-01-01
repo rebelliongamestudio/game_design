@@ -10,7 +10,7 @@ extends RefCounted
 ## when it is read (`riding`).
 
 ## The lines of a receipt that tell of the regiment, and go when it is no longer one regiment's alone.
-const OF_ONE: Array[String] = ["morale", "supplies", "wounded", "ground", "weather"]
+const __OF_ONE: Array[String] = ["morale", "supplies", "wounded", "ground", "weather"]
 
 
 ## Files the answer of regiment `code` to a courier who was sent on the day `given` with `asked` (`asked_of`):
@@ -116,7 +116,7 @@ static func __grow(state: GameState, open: Missive, code: String, lines: Array) 
 
 ## Makes `letter` the receipt of several regiments, of which `had` have the order.
 static func __share(letter: Missive, had: Array[String]) -> void:
-	letter.facts.assign(letter.facts.filter(func(fact: Missive.Fact) -> bool: return not fact.key in OF_ONE and fact.key != "had"))
+	letter.facts.assign(letter.facts.filter(func(fact: Missive.Fact) -> bool: return not fact.key in __OF_ONE and fact.key != "had"))
 	if had.is_empty():
 		return
 	var names := had.map(func(code: String) -> Dictionary: return Msg.make("words.regiment", {"regiment": code}))
@@ -161,7 +161,7 @@ static func attack_ended(repo: DataRepository, state: GameState, said: Dictionar
 static func camp_burning(repo: DataRepository, state: GameState, said: Dictionary) -> Missive:
 	var code := String(said["params"]["regiment"])
 	var letter := __receipt(repo, state, code, [said])
-	letter.title = Msg.make("letter.title.camp_burnt" if said["key"] == CampBurning.BURNT else "letter.title.camp_not_burnt", {"regiment": code})
+	letter.title = Msg.make("letter.title.camp_burnt" if said["key"] == CampBurning._BURNT else "letter.title.camp_not_burnt", {"regiment": code})
 	letter.facts[0].label = Msg.make("letter.label.report")
 	return letter
 

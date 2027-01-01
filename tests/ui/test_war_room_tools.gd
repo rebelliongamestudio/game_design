@@ -508,7 +508,7 @@ func test_undo_of_a_march_since_sealed_revives_nothing() -> void:
 	assert_true(code in out.done, "M2 went by courier")
 	var said := _news_since(func() -> void: _cmd_z(screen))
 	assert_null(WarDraft.of(session.kernel.state, code), "M1 is not pencilled again")
-	assert_true(WarDrafts.codes(session.kernel.state).is_empty(), "nothing is pencilled")
+	assert_true(WarDrafts._codes(session.kernel.state).is_empty(), "nothing is pencilled")
 	assert_true("That march has since been sealed or changed — nothing to undo." in said, "the news says why")
 
 

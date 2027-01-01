@@ -114,9 +114,9 @@ func params_of(code: String, state: GameState) -> Dictionary:
 			var feeding := state.march.supply_lines.keys().filter(func(c: String) -> bool: return SupplyLines.state_of(state, c) == SupplyLines.FLOWING)
 			if not feeding.is_empty():
 				from = SupplyLines.town_of(state, of(feeding))
-			var plan := SupplyRelief.plan(repo, state, from)
+			var plan := SupplyRelief._plan(repo, state, from)
 			if from == SupplyRelief.UNFED and SupplyRelief.is_unfed(repo, state, unit):
-				plan = SupplyRelief.plan_unfed(repo, state, [unit])
+				plan = SupplyRelief._plan_unfed(repo, state, [unit])
 			return SupplyRelief.order_of(from, of(plan.shares)).params if not plan.shares.is_empty() \
 				else {"from": from, "town": of(TownStores.realm_towns(repo, state)), "regiments": [unit]}
 		"SUPPLY_CARRY_SET": return {"regiment": unit, "days": (of(repo.army_carry_loads) as CarryLoad).days}

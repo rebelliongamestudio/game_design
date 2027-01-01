@@ -1,5 +1,5 @@
 extends GutTest
-## The walk of a battle's units to their cells (BattleDeployment.deploy_day). Hand-computed with
+## The walk of a battle's units to their cells (BattleDeployment._deploy_day). Hand-computed with
 ## battle_cell_m 3000, battle_line_gap_m 100, battle_standoff_gap_m 3000 and battle_deploy_step_m 3500
 ## (data/battle/balance.csv): the two fronts of a file stand 6000 m from centre to centre in the
 ## stand-off and 3100 m once the lines have closed.
@@ -79,7 +79,7 @@ func _at(f: Dictionary, code: String) -> Vector2i:
 
 func _day(f: Dictionary) -> void:
 	f.state.day += 1
-	BattleDeployment.deploy_day(f.repo, f.state, f.battle)
+	BattleDeployment._deploy_day(f.repo, f.state, f.battle)
 
 
 func test_two_with_no_standoff_draw_up_on_the_day_of_contact() -> void:
@@ -204,14 +204,14 @@ func test_retreat_order_stops_both_sides() -> void:
 
 func test_once_per_day_and_save_roundtrip() -> void:
 	var f := _fixture()
-	BattleDeployment.deploy_day(f.repo, f.state, f.battle)
+	BattleDeployment._deploy_day(f.repo, f.state, f.battle)
 	assert_eq(_at(f, f.a), Vector2i(8500, 0), "the day of contact was its deployment day")
 	var back := BattleScenario.roundtrip(f.state)
 	assert_eq(back.battle.battles[0].to_dict(), f.battle.to_dict(), "cells, ground and formed days survive the save")
-	BattleDeployment.deploy_day(f.repo, back, back.battle.battles[0])
+	BattleDeployment._deploy_day(f.repo, back, back.battle.battles[0])
 	assert_eq(Units.at_m(f.repo, back, f.a), Vector2i(8500, 0), "nor does a loaded game walk twice")
 	back.day += 1
-	BattleDeployment.deploy_day(f.repo, back, back.battle.battles[0])
+	BattleDeployment._deploy_day(f.repo, back, back.battle.battles[0])
 	assert_eq(Units.at_m(f.repo, back, f.a), Vector2i(7550, 0))
 
 

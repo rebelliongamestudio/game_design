@@ -24,7 +24,7 @@ var takers: Array[Taker] = []
 
 
 ## What the length of a road alone costs, held to army_supply_loss_cap_permille.
-static func of_length(repo: DataRepository, km: int) -> int:
+static func _of_length(repo: DataRepository, km: int) -> int:
 	@warning_ignore("integer_division")
 	var loss := km * int(repo.bal("army_supply_loss_permille_per_100km")) / 100
 	return mini(loss, int(repo.bal("army_supply_loss_cap_permille")))
@@ -41,10 +41,10 @@ static func of(repo: DataRepository, state: GameState, code: String, route: Pack
 	return out
 
 
-## The whole loss of a road `km` long: its length's (`of_length`) and its takers', held to
+## The whole loss of a road `km` long: its length's (`_of_length`) and its takers', held to
 ## army_supply_loss_cap_permille.
 func whole(repo: DataRepository, km: int) -> int:
-	return mini(of_length(repo, km) + maxi(permille, 0), int(repo.bal("army_supply_loss_cap_permille")))
+	return mini(_of_length(repo, km) + maxi(permille, 0), int(repo.bal("army_supply_loss_cap_permille")))
 
 
 ## The brigands and pirates along a route: each hazard mark (data/army/war_mark_hazards.csv) whose

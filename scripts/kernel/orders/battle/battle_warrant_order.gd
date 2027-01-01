@@ -7,7 +7,7 @@ extends CrownOrder
 const __SURRENDER := "surrender"
 
 
-func answered_before() -> OrderOutcome:
+func _answered_before() -> OrderOutcome:
 	var order := BattleOrder.find(state, str(params.get("request_id", "")))
 	if order == null:
 		return null
@@ -43,7 +43,7 @@ func refusal(_fee: float) -> Dictionary:
 	return Msg.ok()
 
 
-func may_fail() -> bool:
+func _may_fail() -> bool:
 	return true
 
 
@@ -53,7 +53,7 @@ func carry_out() -> void:
 	if not issued.is_ok():
 		failed = issued.error
 		return
-	var sent := send(data, state, effects, String(params["regiment"]), CourierOrder.BattleWarrant.new(warrant.id),
+	var sent := _send(data, state, effects, String(params["regiment"]), CourierOrder.BattleWarrant.new(warrant.id),
 		Msg.make("outcome.carry.warrant", {"kind": BattleOrderRule.word(data, String(params["kind"]))}))
 	if sent.obeyed != null:
 		effects.append_array(BattleOrder.find(state, warrant.id).result.effects)

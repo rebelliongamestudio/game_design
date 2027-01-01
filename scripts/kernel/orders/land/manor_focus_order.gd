@@ -5,7 +5,7 @@ extends ManorOrder
 
 
 func unfit(at: int) -> Dictionary:
-	var why := not_crowns(at)
+	var why := _not_crowns(at)
 	if not Msg.is_ok(why):
 		return why
 	if not MapManors.crown_controls(data, state, state.land.province_of(at)):

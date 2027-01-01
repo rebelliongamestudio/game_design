@@ -3,7 +3,7 @@ extends RefCounted
 ## An order a minister explains when it is given for the first time: a row of
 ## data/council/order_lessons.csv (OrderLessons). Of an order's rows the first that fits it counts.
 
-const LAW := "law"  ## the `param` that names a law: each law with a row of its own is a kind of its own
+const _LAW := "law"  ## the `param` that names a law: each law with a row of its own is a kind of its own
 
 var lesson := ""  ## its line is the template lesson_<this>
 var unfelt := ""  ## its line instead where the order moved no house's regard, "" for the same line
@@ -30,4 +30,4 @@ func fits(action_code: String, params: Dictionary) -> bool:
 
 ## The code under which the story notes when such an order was last given (EventState.last_action_tick).
 func kind() -> String:
-	return "LAW_" + value if param == LAW else order
+	return "LAW_" + value if param == _LAW else order

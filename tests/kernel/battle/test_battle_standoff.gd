@@ -25,7 +25,7 @@ func _fixture(apart_m := 4000) -> Dictionary:
 		"town": "", "place_x_m": 0, "place_y_m": 0})
 	Battle.take_off(state, Battle.ids(state))
 	state.battle.add_battle(f.battle)
-	BattleFormation.ensure(f.battle)
+	BattleFormation._ensure(f.battle)
 	BattleDeployment._choose_ground(repo, state, f.battle)
 	return f
 
@@ -55,7 +55,7 @@ func _at(f: Dictionary, code: String) -> Vector2i:
 
 func _day(f: Dictionary) -> void:
 	f.state.day += 1
-	BattleDeployment.deploy_day(f.repo, f.state, f.battle)
+	BattleDeployment._deploy_day(f.repo, f.state, f.battle)
 
 
 func _formed(f: Dictionary, code: String) -> int:

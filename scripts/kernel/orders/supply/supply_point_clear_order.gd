@@ -4,7 +4,7 @@ extends SupplyOrder
 
 
 func refusal(_fee: float) -> Dictionary:
-	var why := rider_refusal(false)
+	var why := _rider_refusal(false)
 	if not Msg.is_ok(why):
 		return why
 	var code := String(params["regiment"])
@@ -14,6 +14,6 @@ func refusal(_fee: float) -> Dictionary:
 func carry_out() -> void:
 	var code := String(params["regiment"])
 	var town := SupplyLines.town_of(state, code)
-	var sent := ride(data, state, effects, code, CourierOrder.Supply.new("SUPPLY_POINT_CLEAR", town), town, false,
+	var sent := _ride(data, state, effects, code, CourierOrder.Supply.new("SUPPLY_POINT_CLEAR", town), town, false,
 		Msg.make("outcome.carry.stop_wagons", {"town": town}), Msg.make("outcome.carry.to_town_stop", {"town": town}))
 	SupplyLines.rides_with(state, code, sent.order_id)

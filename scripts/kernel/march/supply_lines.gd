@@ -78,11 +78,11 @@ static func road_px(repo: DataRepository, state: GameState, code: String, town: 
 ## confirm. The courier's road already goes round ground a horse cannot climb
 ## and crosses water.
 static func road_between_px(repo: DataRepository, town: String, to: Vector2) -> PackedVector2Array:
-	return _road_from_px(repo, Burg.px_of(repo, town), to) if repo.burgs.has(town) else PackedVector2Array()
+	return road_from_px(repo, Burg.px_of(repo, town), to) if repo.burgs.has(town) else PackedVector2Array()
 
 
 ## The same road from any pack point, a camp's depot (HostRoad).
-static func _road_from_px(repo: DataRepository, from: Vector2, to: Vector2) -> PackedVector2Array:
+static func road_from_px(repo: DataRepository, from: Vector2, to: Vector2) -> PackedVector2Array:
 	var out := PackedVector2Array([from])
 	for p: Array in RoadGraph.ride_between(repo, from, to):
 		out.append(MapCoords.metres_to_pack(repo, Vector2i(int(p[0]), int(p[1]))))
@@ -185,7 +185,7 @@ static func mark_ahead(repo: DataRepository, state: GameState, code: String, why
 	var at := Units.position_of(repo, state, reg)
 	var rear := RealmRear.of(repo, state)
 	for town: String in why:
-		if Msg.is_ok(why[town]) and is_ahead(repo, rear, at, Burg.px_of(repo, town)):
+		if Msg.is_ok(why[town]) and _is_ahead(repo, rear, at, Burg.px_of(repo, town)):
 			why[town] = Msg.make("order.refused.supply_ahead", {"town": town})
 	return why
 
@@ -195,7 +195,7 @@ static func mark_ahead(repo: DataRepository, state: GameState, code: String, why
 ## supply_ahead_km: the frontier side, whichever way the column marches.
 ## Nearer the rear, or within the tolerance, is not ahead.
 ## `less_km` narrows the tolerance (a broken line's way back, `__front_of`).
-static func is_ahead(repo: DataRepository, rear: Vector2, at: Vector2, town: Vector2, less_km := 0.0) -> bool:
+static func _is_ahead(repo: DataRepository, rear: Vector2, at: Vector2, town: Vector2, less_km := 0.0) -> bool:
 	var tol := (repo.bal("supply_ahead_km") - less_km) * 1000.0 / float(MapCoords.metres_per_pack_px(repo))
 	return town.distance_to(rear) > at.distance_to(rear) + tol
 
@@ -209,7 +209,7 @@ static func __front_of(repo: DataRepository, state: GameState, code: String, tow
 	var reg := Units.row(repo, code, state)
 	if reg == null or not repo.burgs.has(town):
 		return false
-	return is_ahead(repo, RealmRear.of(repo, state), Units.position_of(repo, state, reg),
+	return _is_ahead(repo, RealmRear.of(repo, state), Units.position_of(repo, state, reg),
 		Burg.px_of(repo, town), repo.bal("supply_front_resume_km") if broken else 0.0)
 
 
@@ -374,7 +374,7 @@ class Foes:
 ## Where a hostile regiment stands within supply_cut_reach_m of the road, or a besieged garrison has a way out
 ## within siege_entry_reach_m of it: at the nearest road point; null when clear.
 ## `foes` is where they stand (`Foes.of`), for a caller that asks for many roads on one day.
-static func cut_point(repo: DataRepository, state: GameState, route: PackedVector2Array, foes: Foes = null) -> Cut:
+static func _cut_point(repo: DataRepository, state: GameState, route: PackedVector2Array, foes: Foes = null) -> Cut:
 	if route.size() < 2:
 		return null
 	if foes == null:
@@ -394,7 +394,7 @@ class OnRoad:
 	var run := 0.0
 
 
-## Every foe that cuts `route` (`cut_point` names the first it finds), from the town outward.
+## Every foe that cuts `route` (`_cut_point` names the first it finds), from the town outward.
 static func on_road(repo: DataRepository, route: PackedVector2Array, foes: Foes) -> Array[OnRoad]:
 	var out: Array[OnRoad] = []
 	var px_m := float(MapCoords.metres_per_pack_px(repo))
@@ -557,7 +557,7 @@ static func take_clear(state: GameState, c: Courier) -> Delivery:
 
 
 ## What a town gave: units in all, those bought of its house, and the gold paid for them.
-class Drawn:
+class __Drawn:
 	var got := 0
 	var house := 0
 	var house_gold := 0
@@ -570,7 +570,7 @@ class Drawn:
 ## accrued in milligold on `acc["buy_milli"]` (owed, not yet charged) and whole
 ## gold taken as it crosses — never past what the treasury holds. `acc` is a line, or a regiment's
 ## provisions.
-static func _draw_from_town(repo: DataRepository, state: GameState, town: String, units: int, acc: StateRecord) -> Drawn:
+static func _draw_from_town(repo: DataRepository, state: GameState, town: String, units: int, acc: StateRecord) -> __Drawn:
 	var got := TownStores.take(state, town, "crown", units)
 	got += TownStores.take(state, town, "lord", units - got)
 	var want := units - got
@@ -594,7 +594,7 @@ static func _draw_from_town(repo: DataRepository, state: GameState, town: String
 		if paid > 0:
 			Purses.move(state, "treasury", -float(paid), Msg.make("world.month.stock_bought"))
 			HouseContract.pay_in(repo, state, MapManors.controller_of(repo, state, province), paid)
-	var out := Drawn.new()
+	var out := __Drawn.new()
 	out.got = got + bought
 	out.house = bought
 	out.house_gold = paid
@@ -616,7 +616,7 @@ static func home_town(repo: DataRepository, state: GameState, code: String) -> S
 
 
 ## Where a regiment's daily top-up comes from, for the cards.
-class Refill:
+class __Refill:
 	var town := ""   ## its home town, "" in the field
 	## That town; while its stores are dry (the regiment's `supply_dry` mark) the depot, or "" when the
 	## realm's other towns fed it too (`supply_fed`).
@@ -627,13 +627,13 @@ class Refill:
 		from = p_from
 
 
-static func _refill_of(repo: DataRepository, state: GameState, code: String) -> Refill:
+static func _refill_of(repo: DataRepository, state: GameState, code: String) -> __Refill:
 	var town := home_town(repo, state, code)
 	var entry: Regiment = state.force.regiments.get(code) if state != null else null
 	var eats: Regiment.Provisions = entry.provisions if entry != null else Regiment.Provisions.new()
 	if town == "" or eats.supply_dry != town:
-		return Refill.new(town, town)
-	return Refill.new(town, eats.supply_fed if eats.supply_fed != Regiment.Provisions.UNFED else TownStores.depot(repo, state))
+		return __Refill.new(town, town)
+	return __Refill.new(town, eats.supply_fed if eats.supply_fed != Regiment.Provisions.UNFED else TownStores.depot(repo, state))
 
 
 ## The cards' words for _refill_of: "" in the field, "<town> tops it up", or
@@ -737,7 +737,7 @@ static func __wet(state: GameState, code: String) -> void:
 
 ## The month's purchases from the houses on `rec` (a line, or the regiment's month for a
 ## refill in town) for the marshal's report: m_buy (gold paid), m_bought (house -> units).
-static func _count_buy(repo: DataRepository, state: GameState, rec: StateRecord, town: String, d: Drawn) -> void:
+static func _count_buy(repo: DataRepository, state: GameState, rec: StateRecord, town: String, d: __Drawn) -> void:
 	rec.set("m_buy", int(rec.get("m_buy")) + d.house_gold)
 	if d.house <= 0:
 		return
@@ -928,7 +928,7 @@ static func day_step(repo: DataRepository, state: GameState, couriers: Array[Cou
 		if cut == null:
 			if foes == null:
 				foes = Foes.of(repo, state)   # nobody moves while the wagons roll
-			cut = cut_point(repo, state, route, foes)
+			cut = _cut_point(repo, state, route, foes)
 		if cut != null:
 			if ln.state != CUT:
 				var at := MapCoords.pack_to_metres(repo, cut.at)

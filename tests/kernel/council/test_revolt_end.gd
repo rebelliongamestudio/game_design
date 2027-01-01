@@ -249,7 +249,7 @@ func test_the_crowns_occupation_ends_with_the_war() -> void:
 	var code: String = s.force.regiments.keys().filter(func(c: String) -> bool: return Units.can_fight(repo, s, c) and not Units.is_naval(repo, c, s))[0]
 	Play.place(repo, s, code, Play.town_m(repo, town), ArmySystem.ORDER_GARRISON)
 	__hold(town, ours)
-	HostSieges.settle_day(repo, s)
+	SiegesDay.settle_day(repo, s)
 	assert_true(s.land.occupation_of(town) != null)
 	Revolts._end(repo, s, Revolt.WON, "a test")
 	var ended := Play.sieges_day(repo, s, []).filter(func(e: SiegeNews) -> bool: return e.get("kind") == "siege_ours_liberated")

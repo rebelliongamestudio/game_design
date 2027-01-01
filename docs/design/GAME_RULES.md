@@ -375,7 +375,7 @@ In a field battle each unit of foot, horse or archers fights by one tactic (`tac
 
 ### Horse against horse
 
-Two units of horse, each with a tactic, that face each other in a field battle ride at each other (`BattleTacticUse.clash`).
+Two units of horse, each with a tactic, that face each other in a field battle ride at each other (`BattleTacticUse._clash`).
 
 - **They break hearts, not bodies.** Riders in armour who pass at the gallop are hard to kill: both lose only `battle_context_clash_permille` of a round's men, and `battle_clash_morale_permille` of its morale. Such a fight ends when one of the two loses heart.
 - **They keep the open ground between them.** When the lines close, two units of horse that ride at each other stay where they are drawn up, for they need the way to run up. They fight a round every day, with no day of rest.

@@ -10,7 +10,7 @@ extends RefCounted
 
 
 ## The end of a siege day: every held town that is full changes realm, the first to be full first; the others count the day.
-static func settle_day(repo: DataRepository, state: GameState) -> void:
+static func _settle_day(repo: DataRepository, state: GameState) -> void:
 	var towns: Array = state.land.occupied_towns()
 	towns.sort_custom(func(a: String, b: String) -> bool:
 		var more := state.land.occupation_of(a).days_held - state.land.occupation_of(b).days_held
@@ -94,7 +94,7 @@ static func goes_to(repo: DataRepository, state: GameState, town: String) -> Str
 
 ## The manors `held` took, which stands yet, are its house's for good: what took them before it gives none back any more,
 ## and what took one since gives it to that house.
-static func keep_for_good(state: GameState, held: Occupation) -> void:
+static func _keep_for_good(state: GameState, held: Occupation) -> void:
 	for key: String in held.cells:
 		if held.cells[key] == null:   # given to somebody else since: whoever took it from him gives it back to him
 			continue
@@ -115,7 +115,7 @@ static func __pass(repo: DataRepository, state: GameState, town: String, into: S
 	else:
 		Annexation.join(repo, state, land, into, reason, MilitaryCohort.held_by_field(state, province))
 	HostDepots.take_in(repo, state, held.host, held.stores)
-	keep_for_good(state, held)
+	_keep_for_good(state, held)
 	state.land.end_occupation(town)
 	var news := SiegeNews.Passed.new()
 	news.kind = SiegeNews.PASSED

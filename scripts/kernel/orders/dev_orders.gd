@@ -39,7 +39,7 @@ static func give_gold(state: GameState, gold: int) -> Dictionary:
 ## Sets the number at `path` (DevNumbers) to `value`.
 static func set_number(repo: DataRepository, state: GameState, path: String, value: Variant) -> Dictionary:
 	var refused := refusal(state)
-	return DevNumbers.set_to(repo, state, path, value) if Msg.is_ok(refused) else refused
+	return DevNumbers._set_to(repo, state, path, value) if Msg.is_ok(refused) else refused
 
 
 ## Opens the event `id` whatever its month and its trigger.

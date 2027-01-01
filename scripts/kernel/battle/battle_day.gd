@@ -10,13 +10,13 @@ extends RefCounted
 static func prepare_day(repo: DataRepository, state: GameState) -> Array[BattleNews]:
 	var events: Array[BattleNews] = []
 	for battle: Battle in Battle.edit_all(state):
-		BattleRules.freeze(repo, state, battle)
-		BattleFormation.ensure(battle)
-		BattleDeployment.deploy_day(repo, state, battle)
-	events.append_array(BattleMerge.day(repo, state))
-	BattleRetreat.withdraw_homeward(repo, state, events)
+		BattleRules._freeze(repo, state, battle)
+		BattleFormation._ensure(battle)
+		BattleDeployment._deploy_day(repo, state, battle)
+	events.append_array(BattleMerge._day(repo, state))
+	BattleRetreat._withdraw_homeward(repo, state, events)
 	SiegeStorm.day(repo, state, events)
-	BattleContacts.detect(repo, state, events, ArmyTasks.besiegers(state))
+	BattleContacts._detect(repo, state, events, ArmyTasks.besiegers(state))
 	for battle: Battle in Battle.edit_all(state):
 		SiegeStorm.close_in(repo, state, battle)
 	return events

@@ -108,7 +108,7 @@ func _far_from_mine(s: GameState, at: Vector2i, metres: int) -> bool:
 
 ## The first town of the player's realm (code order) with no regiment of the
 ## player's within 20 km: a town the pack leaves ungarrisoned.
-func _empty_town(s: GameState) -> String:
+func empty_town(s: GameState) -> String:
 	var player := repo.resolve_realm("player_realm")
 	var codes: Array = repo.burgs.keys()
 	codes.sort()
@@ -294,7 +294,7 @@ func test_a_target_beyond_the_hosts_supplies_is_no_candidate() -> void:
 func test_ai_sees_only_what_is_in_sight() -> void:
 	var s := _field(_appear(_host("main")))
 	var host := _host("main")
-	var town := _empty_town(s)
+	var town := empty_town(s)
 	assert_ne(town, "", "the realm has a town no regiment stands in")
 	var at := _town_m(town)
 	# the host 60 km west of the town: within reach, beyond sight
@@ -493,10 +493,10 @@ func test_engage_threshold() -> void:
 	var doctrine := repo.ai_doctrines["main"]
 	var set_odds := doctrine.engage_odds_permille
 	doctrine.engage_odds_permille = odds
-	assert_true(EnemyAnswer.engages(repo, s, host, live, mine), "at the threshold it fights")
+	assert_true(EnemyAnswer._engages(repo, s, host, live, mine), "at the threshold it fights")
 	doctrine.engage_odds_permille = odds + 1
-	assert_false(EnemyAnswer.engages(repo, s, host, live, mine), "below it, it does not")
-	assert_true(EnemyAnswer.engages(repo, s, host, live, []), "nothing seen, nothing to fear")
+	assert_false(EnemyAnswer._engages(repo, s, host, live, mine), "below it, it does not")
+	assert_true(EnemyAnswer._engages(repo, s, host, live, []), "nothing seen, nothing to fear")
 	doctrine.engage_odds_permille = set_odds
 
 
@@ -596,7 +596,7 @@ func _aim(s: GameState, host: String, kind: String, id: String) -> void:
 func test_arrival_at_a_garrisoned_town_sits_down_to_a_siege() -> void:
 	var host := _host("main")
 	var s := _field(_appear(host))
-	var town := _empty_town(s)
+	var town := empty_town(s)
 	var at := _town_m(town)
 	_aim(s, host, "town", town)
 	_place_host(s, host, at)
@@ -624,7 +624,7 @@ func test_arrival_at_an_undefended_manor_raids_it() -> void:
 func test_arrival_at_an_ungarrisoned_town_besieges_it() -> void:
 	var host := _host("main")
 	var s := _field(_appear(host))
-	var town := _empty_town(s)
+	var town := empty_town(s)
 	_aim(s, host, "town", town)
 	_place_host(s, host, _town_m(town))
 	EnemyAi.step_day(repo, s)
@@ -639,7 +639,7 @@ func test_arrival_at_an_ungarrisoned_town_besieges_it() -> void:
 func test_arrival_at_a_lost_target_chooses_again() -> void:
 	var host := _host("main")
 	var s := _field(_appear(host))
-	var town := _empty_town(s)
+	var town := empty_town(s)
 	_aim(s, host, "town", town)
 	_place_host(s, host, _town_m(town))
 	s.land.move_province(repo.burgs[town].province_code, repo.resolve_realm("raider_realm"))
@@ -700,7 +700,7 @@ func test_raid_begins_when_the_first_column_reaches_the_manor() -> void:
 func test_siege_begins_with_the_first_deployed_column_and_no_lone_battle() -> void:
 	var host := _host("main")
 	var s := _field(_appear(host))
-	var town := _empty_town(s)
+	var town := empty_town(s)
 	var at := _town_m(town)
 	var mine: Array = _mine()
 	_place_mine(s, mine[0], at, ArmySystem.ORDER_GARRISON)
@@ -763,7 +763,7 @@ func test_a_host_reaching_a_town_another_besieges_rethinks() -> void:
 	var host := _host("main")
 	var other := _host("raider")
 	var s := _field(_appear(host))
-	var town := _empty_town(s)
+	var town := empty_town(s)
 	var at := _town_m(town)
 	_place_mine(s, _mine()[0], at, ArmySystem.ORDER_GARRISON)
 	HostIntent.turn(repo, s, other, "SIEGE", "test")
@@ -784,7 +784,7 @@ func test_a_rethinking_host_halts_but_remains_contactable_until_separated() -> v
 	var host := _host("main")
 	var other := _host("raider")
 	var s := _field(_appear(host))
-	var town := _empty_town(s)
+	var town := empty_town(s)
 	var at := _town_m(town)
 	_place_mine(s, _mine()[0], at, ArmySystem.ORDER_GARRISON)
 	HostIntent.turn(repo, s, other, "SIEGE", "test")
@@ -820,7 +820,7 @@ func test_reserve_joins_its_main_hosts_siege() -> void:
 	var reserve := _host("reserve")
 	var main := _host("main")
 	var s := _field(_appear(reserve))
-	var town := _empty_town(s)
+	var town := empty_town(s)
 	var at := _town_m(town)
 	_place_mine(s, _mine()[0], at, ArmySystem.ORDER_GARRISON)
 	HostIntent.turn(repo, s, main, "SIEGE", "test")
@@ -862,7 +862,7 @@ func test_think_never_takes_a_target_another_host_holds() -> void:
 func test_town_cells_follow_the_map() -> void:
 	var r := Play.open_on_invasion(SuiteData.repo())
 	var s := SuiteData.campaign(repo, 11)
-	var town := _empty_town(s)
+	var town := empty_town(s)
 	var cell := MapManors.target_cell(r, "town", town)
 	assert_eq(MapManors.burg_of(r, cell), town)
 	# another map loaded into the same repository (MapPackLoader.load_map forgets what the last one gave):
@@ -886,7 +886,7 @@ func test_reserve_follows_main_every_day() -> void:
 	var s := _field(_appear(reserve))
 	EnemyAi._think_day(repo, s)
 	var main: EnemyHost = s.force.hosts[_host("main")]
-	var town := _empty_town(s)
+	var town := empty_town(s)
 	assert_ne(String(main.target_id), town)
 	_at_day(s, s.absolute_day() + 1)
 	main.target_kind = "town"

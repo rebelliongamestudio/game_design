@@ -234,7 +234,7 @@ func test_side_power_scales_by_height_against_the_mean_of_the_enemy() -> void:
 	var factor := ArmyTerrain.height_factor(repo, int(pair[2]))
 	assert_ne(factor, 1000)
 	# The arms matchup shares the formation_terrain category, so the two add (BattleStrength._combine).
-	factor += BattleMatchup.of_unit(repo, s, a, [b], true) - 1000
+	factor += BattleMatchup._of_unit(repo, s, a, [b], true) - 1000
 	@warning_ignore("integer_division")
 	var want := BattleStrength.unit(repo, s, a, true).power * factor / 1000
 	assert_eq(BattleRounds.side_power(repo, s, [a], steady, true, [b]), want)

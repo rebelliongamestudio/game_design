@@ -99,7 +99,7 @@ func test_horse_that_relieves_has_no_first_charge() -> void:
 	Regiment.edit_of(f.state, f.att[0]).morale = 0
 	f.state.day += 1
 	assert_eq(BattleBreak._settle(f.repo, f.state, f.battle), [f.att[0]] as Array[String])
-	BattleDeployment.deploy_day(f.repo, f.state, f.battle)
+	BattleDeployment._deploy_day(f.repo, f.state, f.battle)
 	assert_eq(BattleLines.cell_of(f.battle, horse).to_dict(), {"line": BattleCells.FRONT, "file": 0}, "it takes the broken unit's cell")
 	assert_true(BattleDeployment._formed(f.battle, horse), "one pitch is a day's step")
 	assert_eq(Drawn.pair_of(f, horse).def, f.def[0])

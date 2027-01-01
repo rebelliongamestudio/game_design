@@ -83,7 +83,7 @@ func test_what_the_chest_cannot_pay_stays_a_draft_with_its_reason() -> void:
 	var out: WarDrafts.Outcome = session.run(&"deploy_drafts")
 	assert_eq(out.done, [codes[0]] as Array[String])
 	assert_true(out.refused.has(codes[1]))
-	assert_eq(WarDrafts.codes(session.kernel.state), [codes[1]])
+	assert_eq(WarDrafts._codes(session.kernel.state), [codes[1]])
 	assert_ne(WarDraft.of(session.kernel.state, codes[1]).refused, Msg.ok())
 
 
@@ -91,7 +91,7 @@ func test_discard_and_strike() -> void:
 	session.run(&"plant_draft", [codes[0], WarDraft.march(session.kernel.data, _near(codes[0]))])
 	session.run(&"plant_draft", [codes[1], WarDraft.halt()])
 	session.run(&"strike_draft", [codes[0]])
-	assert_eq(WarDrafts.codes(session.kernel.state), [codes[1]])
+	assert_eq(WarDrafts._codes(session.kernel.state), [codes[1]])
 	session.run(&"discard_drafts")
 	assert_false(WarDrafts.any(session.kernel.state))
 

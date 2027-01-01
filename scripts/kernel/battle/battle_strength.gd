@@ -170,7 +170,7 @@ static func __held_town(state: GameState, code: String) -> String:
 
 
 ## The works of a besieged town: their code, how whole they stand (0 with a breach), the town's name.
-class Works:
+class __Works:
 	var works := ""
 	var integrity := 0
 	var label := ""
@@ -184,14 +184,14 @@ class Works:
 ## The besieged works defender `code` fights from at `town` ("siege works"), when it is a walled town with a
 ## siege record and lists it among its defenders (ArmyGround.defenders_of); null else (an open town
 ## keeps its `town` row).
-static func __besieged_works(repo: DataRepository, state: GameState, code: String, town: String) -> Works:
+static func __besieged_works(repo: DataRepository, state: GameState, code: String, town: String) -> __Works:
 	if town == "":
 		return null
 	var rec := Siege.at_town(state, town)
 	var works := TownWalls.works_of(repo, state, town)
 	if rec == null or works == "town" or not code in ArmyGround.defenders_of(repo, state, town):
 		return null
-	return Works.new(works, rec.standing_integrity(), repo.burgs[town].label)
+	return __Works.new(works, rec.standing_integrity(), repo.burgs[town].label)
 
 
 ## One arm's rounding chain for counted personnel (`unit` with `melee`), [m0, m1, p]: m0 = trunc(N*E*H*1000/(C*F)),

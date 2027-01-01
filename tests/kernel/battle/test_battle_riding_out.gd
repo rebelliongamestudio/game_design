@@ -124,9 +124,9 @@ func test_enveloping_horse_go_wide_of_the_waves_under_the_abler_commander_only()
 func test_enveloping_horse_whose_middle_is_gone_go_on_as_a_charge() -> void:
 	var f := _horse("strike_flank", "charge")
 	BattleReport._enroll(f.state, f.battle, f.att[0], "att")
-	BattleTacticUse.settle(f.repo, f.state, f.battle)
+	BattleTacticUse._settle(f.repo, f.state, f.battle)
 	assert_eq(BattleTacticUse.of(f.battle, f.att[0]), "strike_flank")
 	for id: String in f.battle.book.personnel_entries:
 		f.battle.book.personnel_entries[id].counts["fit"] *= 2   # as many again came with it, and are lost
-	BattleTacticUse.settle(f.repo, f.state, f.battle)
+	BattleTacticUse._settle(f.repo, f.state, f.battle)
 	assert_eq(BattleTacticUse.of(f.battle, f.att[0]), "charge")

@@ -286,7 +286,7 @@ func test_the_decree_to_hang_costs_and_is_refused_as_any_other() -> void:
 	s.realm.treasury = price - 1
 	var poor := _decree()
 	assert_false(poor.allowed(), "no gold for it")
-	assert_eq(poor.error, LawDecrees.refusal(repo, s, ArmyPlight._LAW, ArmyPlight._HARSHEST))
+	assert_eq(poor.error, LawDecrees.refusal_of(repo, s, ArmyPlight._LAW, ArmyPlight._HARSHEST).error)
 	s.realm.treasury = price + 100
 	var decree := _decree()
 	assert_true(decree.allowed(), Words.text(NameAnswers.of(repo, s), decree.error))

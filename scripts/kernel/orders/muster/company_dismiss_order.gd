@@ -17,7 +17,7 @@ func refusal(_fee: float) -> Dictionary:
 	return Msg.ok()
 
 
-func may_fail() -> bool:
+func _may_fail() -> bool:
 	return true
 
 

@@ -35,7 +35,7 @@ func _fixture(flip: bool) -> Dictionary:
 	state.day = 7
 	state.realm.treasury = 100
 	for b: Battle in state.battle.battles:
-		BattleFormation.ensure(b)
+		BattleFormation._ensure(b)
 		BattleReport._enroll(state, b, String(b.att.units[0]), "att")
 		BattleReport._enroll(state, b, String(b.def.units[0]), "def")
 		BattleDeployment._choose_ground(repo, state, b)
@@ -48,7 +48,7 @@ func _warrant(f: Dictionary, side: String) -> void:
 func test_opposite_orientation_remaps_the_side_and_delivers() -> void:
 	var f := _fixture(true)
 	_warrant(f, "def")
-	BattleMerge.day(f.repo, f.state)
+	BattleMerge._day(f.repo, f.state)
 	var rec: BattleOrder = BattleOrder.find(f.state, "w2")
 	assert_eq(rec.request.side, "att")
 	assert_eq(rec.merge_remap.from_side, "def")
@@ -63,7 +63,7 @@ func test_opposite_orientation_remaps_the_side_and_delivers() -> void:
 func test_same_orientation_changes_nothing() -> void:
 	var f := _fixture(false)
 	_warrant(f, "att")
-	BattleMerge.day(f.repo, f.state)
+	BattleMerge._day(f.repo, f.state)
 	var rec: BattleOrder = BattleOrder.find(f.state, "w2")
 	assert_eq(rec.request.side, "att")
 	assert_null(rec.merge_remap)
@@ -72,7 +72,7 @@ func test_same_orientation_changes_nothing() -> void:
 func test_retry_of_a_remapped_warrant_is_still_the_same_warrant() -> void:
 	var f := _fixture(true)
 	_warrant(f, "def")
-	BattleMerge.day(f.repo, f.state)
+	BattleMerge._day(f.repo, f.state)
 	var again := BattleOrder.Request.new("w2", 2, "def", "hold", f.state.absolute_day(), {"regiment": f.p2})
 	assert_true(BattleOrders.issue(f.repo, f.state, again).is_ok())
 
@@ -83,7 +83,7 @@ func test_presentation_reads_stored_ids_canonically() -> void:
 	assert_eq(quote.reason, Msg.ok())
 	assert_true(ActionSystem.new(f.repo).execute(quote.request, f.state).ok)
 	assert_eq(Words.text(NameAnswers.of(f.repo, f.state), BattlePresentation.task_view(f.repo, f.state, f.p2).current.task), "Steady defence")
-	BattleMerge.day(f.repo, f.state)
+	BattleMerge._day(f.repo, f.state)
 	assert_eq(f.state.battle.battles.size(), 1)
 	var rows := BattlePresentation.warrants(f.state, 1)
 	assert_eq(rows.size(), 1)

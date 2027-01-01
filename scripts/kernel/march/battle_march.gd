@@ -73,7 +73,7 @@ static func forget(state: GameState, code: String) -> void:
 
 ## The morning after: `code` marches on, by the waypoints it has left, to the front it was to take or the camp it was
 ## to burn.
-static func take_up(repo: DataRepository, state: GameState, code: String) -> void:
+static func _take_up(repo: DataRepository, state: GameState, code: String) -> void:
 	var entry := Regiment.edit_of(state, code)
 	var march := entry.march.departure
 	var hold := entry.hold_after

@@ -5,7 +5,7 @@ extends RefCounted
 const __DEFAULT := "double_rank"
 
 ## Gives each side of `battle` that has none its first formation.
-static func ensure(battle: Battle) -> void:
+static func _ensure(battle: Battle) -> void:
 	for side: String in Battle.SIDES:
 		if battle.side(side).formation == null:
 			battle.side(side).formation = Battle.Formation.first(__DEFAULT, Msg.make("battle.reason.first_deployment"))

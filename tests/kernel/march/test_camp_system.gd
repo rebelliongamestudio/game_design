@@ -322,7 +322,7 @@ func test_a_march_waits_for_a_camp_that_was_told_to_come_down() -> void:
 	assert_true(CampSystem.is_packing(entry))
 	assert_true(entry.march.departure != null)
 	assert_eq(CampSystem.steps_to_come_down(repo, entry, STEPS), 5)
-	assert_eq(CampSystem.marching_permille(repo, entry, s.absolute_day()), 500)
+	assert_eq(CampSystem._marching_permille(repo, entry, s.absolute_day()), 500)
 	__steps(4)
 	assert_false(CampSystem.can_march(s, code, s.absolute_day()))
 	__steps(1)

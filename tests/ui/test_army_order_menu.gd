@@ -769,7 +769,7 @@ func test_a_town_ahead_is_not_offered_and_the_nearest_rear_town_is_pressed() -> 
 		var t := String(r["town"])
 		if not bool(r["disabled"]):
 			var tb := session.kernel.data.burgs[t]
-			assert_false(SupplyLines.is_ahead(session.kernel.data, rear, here, tb.at), t + " is not ahead")
+			assert_false(SupplyLines._is_ahead(session.kernel.data, rear, here, tb.at), t + " is not ahead")
 	panel.select_supply("")
 	_map.route_bent.emit(PackedVector2Array())   # a re-open keeps the player's own choice
 	assert_eq(_menu.supply_choice(), "", "the player's none is kept")

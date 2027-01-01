@@ -10,7 +10,7 @@ const __FLED: Array[String] = ["rout", "retreat", "evade"]
 
 
 ## Turning home requests withdrawal while leaving the army exposed in contact.
-static func withdraw_homeward(_repo: DataRepository, state: GameState, _events: Array[BattleNews]) -> void:
+static func _withdraw_homeward(_repo: DataRepository, state: GameState, _events: Array[BattleNews]) -> void:
 	for battle: Battle in Battle.edit_all(state):
 		for side: String in Battle.SIDES:
 			if (battle.side(side).units as Array).any(func(code: String) -> bool: return EnemyHost.homeward(state, code)):
@@ -262,7 +262,7 @@ static func call_off(state: GameState, id: int, repo: DataRepository = null, vic
 	if battle == null:
 		return
 	var events: Array[BattleNews] = []
-	BattleSystem.close(repo, state, battle, BattleSystem.TOWN_FALLEN if victorious_side != "" else BattleSystem.CALLED_OFF, events, [], victorious_side)
+	BattleSystem.close(repo, state, battle, BattleSystem._TOWN_FALLEN if victorious_side != "" else BattleSystem._CALLED_OFF, events, [], victorious_side)
 	state.battle.take_off([id])
 
 

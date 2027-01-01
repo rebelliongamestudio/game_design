@@ -59,7 +59,7 @@ func _eligible_town() -> String:
 	var towns: Array = e.keys()
 	towns.sort()
 	for t: String in towns:
-		if Msg.is_ok(e[t]) and SupplyLines.cut_point(repo, s, SupplyLines.road_px(repo, s, code, t)) == null:
+		if Msg.is_ok(e[t]) and SupplyLines._cut_point(repo, s, SupplyLines.road_px(repo, s, code, t)) == null:
 			return t
 	return ""
 
@@ -117,7 +117,7 @@ func test_a_flowing_line_sends_as_much_more_as_the_road_loses() -> void:
 	Regiment.edit_of(s, code).supplies = 0
 	_stock(town, 100000, 0, 0)
 	var km := SupplyLines.road_km(repo, SupplyLines.road_px(repo, s, code, town))
-	var keep := 1000 - RoadLoss.of_length(repo, km)
+	var keep := 1000 - RoadLoss._of_length(repo, km)
 	@warning_ignore("integer_division")
 	var send := ArmyStores.day_bite((_use() * 1000 + keep - 1) / keep, 5)
 	assert_lt(keep, 1000, "the road loses something")
@@ -228,7 +228,7 @@ func test_camp_reduces_real_delivery_loss_without_creating_food() -> void:
 	assert_eq(ArmyStores.day_bite(ArmyStores.supply_use(repo, reg, s), s.day), 10)
 	var km := SupplyLines.road_km(repo, SupplyLines.road_px(repo, s, code, town))
 	assert_gt(km, 0)
-	assert_eq(RoadLoss.of_length(repo, km), 200)
+	assert_eq(RoadLoss._of_length(repo, km), 200)
 	SupplyLines.day_step(repo, s, s.post.couriers)
 	ArmyStores.eat_one(repo, s, reg, Regiment.edit_of(s, code))
 	assert_eq(TownStores.stock_of(s, town).crown, 79, "eleven leave the town, so that ten arrive with a tenth lost")
@@ -349,7 +349,7 @@ func _cut_the_road() -> Array:
 			var band := record.band
 			repo.pack_stances[key] = "Enemy"
 			record.band = "Enemy"
-			if SupplyLines.cut_point(repo, s, route) != null:
+			if SupplyLines._cut_point(repo, s, route) != null:
 				repo.pack_stances[key] = had
 				record.band = band
 				continue

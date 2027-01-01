@@ -51,7 +51,7 @@ func __watch(on := true) -> void:
 
 
 func __cut_the_road() -> void:
-	var leg := HostRoad.of(repo, s, main).camp_leg
+	var leg := HostRoad._of(repo, s, main).camp_leg
 	@warning_ignore("integer_division")
 	Play.place(repo, s, ours, MapCoords.pack_to_metres(repo, leg[leg.size() / 3]), ArmySystem.ORDER_STANDBY)
 

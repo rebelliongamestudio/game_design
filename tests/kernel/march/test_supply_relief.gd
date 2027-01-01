@@ -63,13 +63,13 @@ func __draw_lines() -> void:
 func __near(state: GameState, code: String) -> Array:
 	var ok := SupplyLines.mark_ahead(repo, state, code, SupplyLines.eligibility(repo, state, code))
 	return SupplyLines.rear_order(repo, state, code, ok).filter(func(town: String) -> bool:
-		return Msg.is_ok(ok[town]) and SupplyLines.cut_point(repo, state, SupplyLines.road_px(repo, state, code, town)) == null)
+		return Msg.is_ok(ok[town]) and SupplyLines._cut_point(repo, state, SupplyLines.road_px(repo, state, code, town)) == null)
 
 
 ## What `town` sends the regiments `of` in a month so that each has its ration.
 func __sent(town: String, of: Array) -> int:
 	return of.reduce(func(sum: int, code: String) -> int:
-		var road := SupplyRoad.along(repo, s, code, town, SupplyLines.road_px(repo, s, code, town))
+		var road := SupplyRoad._along(repo, s, code, town, SupplyLines.road_px(repo, s, code, town))
 		return sum + SupplyLines.month_sent(repo, s, code, 1000, road.loss_permille), 0)
 
 
@@ -97,14 +97,14 @@ func test_the_nearest_town_that_feeds_them_all_takes_over() -> void:
 	var near := __near(s, codes[0])
 	__stock(near[1], codes, 20)
 	__stock(near[2], codes, 45)
-	var plan := SupplyRelief.plan(repo, s, low)
+	var plan := SupplyRelief._plan(repo, s, low)
 	assert_eq(plan.shares.size(), 1, "one town for all")
 	assert_eq(plan.shares[0].town, near[2], "the nearer one lasts twenty days only")
 	assert_eq(plan.shares[0].regiments, codes)
 	assert_between(plan.shares[0].days, 45, 46)
 	assert_true(plan.left.is_empty())
 	__stock(near[1], codes, 40)
-	assert_eq(SupplyRelief.plan(repo, s, low).shares[0].town, near[1], "of two that will do the nearer")
+	assert_eq(SupplyRelief._plan(repo, s, low).shares[0].town, near[1], "of two that will do the nearer")
 
 
 func test_a_town_s_days_count_what_the_road_and_the_marshal_take() -> void:
@@ -114,7 +114,7 @@ func test_a_town_s_days_count_what_the_road_and_the_marshal_take() -> void:
 	assert_gt(__sent(near[1], codes), eaten, "more leaves the town than arrives")
 	SuiteData.store_in(s, near[1], eaten * 2, 0, 0)
 	TownStores.sync_metrics(repo, s)
-	var share := SupplyRelief.plan(repo, s, low).shares[0]
+	var share := SupplyRelief._plan(repo, s, low).shares[0]
 	@warning_ignore("integer_division")
 	assert_eq(share.days, eaten * 2 * Calendar.DAYS_PER_TICK / __sent(near[1], codes))
 	assert_lt(share.days, 2 * Calendar.DAYS_PER_TICK)
@@ -129,7 +129,7 @@ func test_what_a_town_has_promised_others_counts() -> void:
 	point.rate = 1000
 	point.order_id = 1
 	s.march.line_to_write(codes[3]).pending = point
-	var plan := SupplyRelief.plan(repo, s, low)
+	var plan := SupplyRelief._plan(repo, s, low)
 	assert_eq(plan.shares[0].regiments, codes.slice(0, 3), "one is on its way to another town already")
 	assert_eq(plan.shares[0].town, near[1])
 	assert_between(plan.shares[0].days, 40, 41, "with the one that is on its way")
@@ -137,7 +137,7 @@ func test_what_a_town_has_promised_others_counts() -> void:
 
 func test_the_letter_counts_those_no_town_can_take() -> void:
 	__stock(__near(s, codes[0])[1], codes.slice(0, 2), 32)
-	var plan := SupplyRelief.plan(repo, s, low)
+	var plan := SupplyRelief._plan(repo, s, low)
 	assert_gt(plan.left.size(), 0)
 	var said := __said(__letter())
 	assert_string_starts_with(said[1], "Next town: %s can feed %d of them for " % [__town(plan.shares[0].town), plan.shares[0].regiments.size()])
@@ -148,7 +148,7 @@ func test_two_towns_share_them_where_none_feeds_all() -> void:
 	var near := __near(s, codes[0])
 	__stock(near[1], codes.slice(0, 2), 32)
 	__stock(near[2], codes.slice(0, 2), 32)
-	var plan := SupplyRelief.plan(repo, s, low)
+	var plan := SupplyRelief._plan(repo, s, low)
 	assert_eq(plan.shares.size(), 2)
 	var sent: Array = []
 	for share in plan.shares:
@@ -178,7 +178,7 @@ func test_the_search_finds_what_asking_every_town_finds() -> void:
 				continue
 			var able := codes.filter(func(code: String) -> bool:
 				return Msg.is_ok(SupplyLines.may_supply(repo, s, code, town)) \
-					and SupplyLines.cut_point(repo, s, SupplyLines.road_px(repo, s, code, town)) == null)
+					and SupplyLines._cut_point(repo, s, SupplyLines.road_px(repo, s, code, town)) == null)
 			able.sort_custom(func(a: String, b: String) -> bool:
 				return __road_km(a, town) < __road_km(b, town) if __road_km(a, town) != __road_km(b, town) else a < b)
 			var units := 0
@@ -192,7 +192,7 @@ func test_the_search_finds_what_asking_every_town_finds() -> void:
 			if n > most or (n == most and n > 0 and sum < km):
 				most = n
 				km = sum
-		var plan := SupplyRelief.plan(repo, s, low)
+		var plan := SupplyRelief._plan(repo, s, low)
 		assert_eq([plan.shares[0].regiments.size(), plan.shares[0].km] if not plan.shares.is_empty() else [0, 0], [most, km], "turn %d" % turn)
 
 
@@ -201,15 +201,15 @@ func __road_km(code: String, town: String) -> int:
 
 
 func test_the_letter_says_which_it_is_when_no_town_will_do() -> void:
-	assert_eq(SupplyRelief.plan(repo, s, low).why["key"], "letter.supply.no_town_small")
+	assert_eq(SupplyRelief._plan(repo, s, low).why["key"], "letter.supply.no_town_small")
 	var letter := __letter()
 	assert_has(__said(letter), "Next town: No town behind them has stores enough to take over.")
 	assert_eq(MissiveBoard.orders_of(repo, s, letter), [])
 	var near := __near(s, codes[0])
 	__stock(near[1], codes, 60)
-	assert_eq(SupplyRelief.plan(repo, s, low).shares[0].town, near[1])
+	assert_eq(SupplyRelief._plan(repo, s, low).shares[0].town, near[1])
 	__cut(near[1])
-	var plan := SupplyRelief.plan(repo, s, low)
+	var plan := SupplyRelief._plan(repo, s, low)
 	assert_true(plan.shares.is_empty())
 	assert_eq(plan.why, Msg.make("letter.supply.no_town_cut", {"town": near[1]}))
 	assert_has(__said(letter), "Next town: %s has the stores to take over, but its road is cut." % __town(near[1]))
@@ -226,7 +226,7 @@ func __cut(town: String) -> void:
 			moved.x = Burg.px_of(repo, town).x
 			moved.y = Burg.px_of(repo, town).y
 			break
-	assert_not_null(SupplyLines.cut_point(repo, s, SupplyLines.road_px(repo, s, codes[0], town)), "the road is cut")
+	assert_not_null(SupplyLines._cut_point(repo, s, SupplyLines.road_px(repo, s, codes[0], town)), "the road is cut")
 
 
 func test_one_letter_and_one_order_for_all_of_them() -> void:

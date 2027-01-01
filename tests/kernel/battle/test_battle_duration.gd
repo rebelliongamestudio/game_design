@@ -31,7 +31,7 @@ func _battle(attack := true) -> GameState:
 		entry.morale = 80
 		entry.supplies = 10000
 	BattleDeployment._lay_out(repo, state, state.battle.battles[0])
-	BattleDeployment.deploy_day(repo, state, state.battle.battles[0])
+	BattleDeployment._deploy_day(repo, state, state.battle.battles[0])
 	return state
 
 func test_both_hold_for_three_days_without_rounds_or_rng_but_eat() -> void:

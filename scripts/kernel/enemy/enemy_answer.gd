@@ -18,15 +18,15 @@ const __TOWN_MODES := [EnemyHost.MODE_DEPLOYING, EnemyHost.MODE_SIEGE, EnemyHost
 ## would not take the fight is ordered off; one that would attacks again if its commander had only
 ## held till now. Nobody is ordered off before the envoys have had their day (BattleParley), nor one
 ## the king struck at once before the first round.
-static func look(repo: DataRepository, state: GameState) -> void:
-	for battle: Battle in state.battle.battles:
+static func _look(repo: DataRepository, state: GameState) -> void:
+	for battle: Battle in Battle.all(state):
 		var side := __side_asking(repo, state, battle)
 		if side == "":
 			continue
-		var takes := _takes_fight(repo, state, battle, side)
+		var takes := takes_fight(repo, state, battle, side)
 		if takes and __holds_by_doctrine(battle, side):
 			__order(state, battle, side, "attack", "battle.reason.doctrine")
-		elif not takes and __talked(repo, state, battle) and not BattleKingsRite._struck(state, battle):
+		elif not takes and __talked(repo, state, battle) and not BattleKingsRite.struck(state, battle):
 			__order(state, battle, side, "retreat", "battle.reason.host_draws_off")
 
 
@@ -35,23 +35,23 @@ static func look(repo: DataRepository, state: GameState) -> void:
 ## round, those who met him). To go costs him men (BattlePursuit), so he asks for that much less than
 ## his doctrine's odds. No unit seen is no fight.
 ## At a town his whole host is before the walls, and he weighs all of it.
-static func _takes_fight(repo: DataRepository, state: GameState, battle: Battle, side: String) -> bool:
+static func takes_fight(repo: DataRepository, state: GameState, battle: Battle, side: String) -> bool:
 	var host := __hosts(state, battle, side)[0]
 	var foes := __seen_foes(repo, state, battle, side, host)
 	var columns := ArmySystem.live_regiments(repo, state, host) if battle.town != "" \
 		else __standing(repo, state, battle, side) + __callable(repo, state, battle, side, {})
 	@warning_ignore("integer_division")
-	var price := BattlePursuit._price_permille(repo, state, battle, side) * int(repo.bal("ai_leave_price_permille")) / 1000
-	return not foes.is_empty() and engages(repo, state, host, columns, foes, price)
+	var price := BattlePursuit.price_permille(repo, state, battle, side) * int(repo.bal("ai_leave_price_permille")) / 1000
+	return not foes.is_empty() and _engages(repo, state, host, columns, foes, price)
 
 
 ## Whether the host takes a fight of `columns` with the player regiments it sees: their
 ## odds (BattleRounds.odds_permille of their side_power attacking against the others'
 ## defending, each against the other's height) at least the doctrine's
 ## engage_odds_permille. Nothing seen is a fight it takes; without a column it
-## takes none. _takes_fight says which columns and which regiments count. `price`: what not to fight would cost
+## takes none. takes_fight says which columns and which regiments count. `price`: what not to fight would cost
 ## it, per mille of its men; it asks for so much less.
-static func engages(repo: DataRepository, state: GameState, host_code: String, columns: Array, seen_player_codes: Array,
+static func _engages(repo: DataRepository, state: GameState, host_code: String, columns: Array, seen_player_codes: Array,
 		price := 0) -> bool:
 	if columns.is_empty():
 		return false
@@ -62,11 +62,11 @@ static func engages(repo: DataRepository, state: GameState, host_code: String, c
 
 
 ## The columns of `host` called to a fight today, each with the place it marches for.
-static func called(repo: DataRepository, state: GameState, host: String) -> Dictionary[String, Vector2i]:
+static func _called(repo: DataRepository, state: GameState, host: String) -> Dictionary[String, Vector2i]:
 	var all: Dictionary[String, Vector2i] = {}
-	for battle: Battle in state.battle.battles:
+	for battle: Battle in Battle.all(state):
 		var side := __side_asking(repo, state, battle)
-		if side == "" or not _takes_fight(repo, state, battle, side):
+		if side == "" or not takes_fight(repo, state, battle, side):
 			continue
 		for code: String in __callable(repo, state, battle, side, all):
 			all[code] = battle.at()
@@ -78,15 +78,15 @@ static func called(repo: DataRepository, state: GameState, host: String) -> Dict
 
 
 ## Whether `code` is on its way to a field battle: it marches for the place of one.
-static func on_its_way(state: GameState, code: String) -> bool:
+static func _on_its_way(state: GameState, code: String) -> bool:
 	var column: Regiment = state.force.foes[code]
-	return column.order == ArmySystem.ORDER_MARCH and state.battle.battles.any(func(battle: Battle) -> bool:
+	return column.order == ArmySystem.ORDER_MARCH and Battle.all(state).any(func(battle: Battle) -> bool:
 		return battle.town == "" and battle.at() == Vector2i(column.dest_x_m, column.dest_y_m))
 
 
 ## Those of `columns` that keep `town` while the others are away: the nearest to it (ties in code
 ## order), at least one and until they are `garrison_permille` of all the host's fit men.
-static func keepers(repo: DataRepository, state: GameState, host: String, town: String, columns: Array) -> Array:
+static func _keepers(repo: DataRepository, state: GameState, host: String, town: String, columns: Array) -> Array:
 	var at := MapManors.target_point_m(repo, EnemyHost.KIND_TOWN, town)
 	var far := {}
 	for c: String in columns:
@@ -110,7 +110,7 @@ static func keepers(repo: DataRepository, state: GameState, host: String, town: 
 ## Whether `host` is beaten by the battle `battle_id` its side lost: its columns that fought there,
 ## counted as they came, were at least `host_beaten_permille` of its fit men. A smaller loss costs
 ## it those columns and nothing more. `lost`: the columns to count where the battle kept no entries.
-static func beaten_by(repo: DataRepository, state: GameState, host: String, battle_id: int, lost: Array = []) -> bool:
+static func _beaten_by(repo: DataRepository, state: GameState, host: String, battle_id: int, lost: Array = []) -> bool:
 	var came := __men_who_came(state, host, battle_id)
 	if came.is_empty():
 		for code: String in lost:
@@ -204,7 +204,7 @@ static func __callable(repo: DataRepository, state: GameState, battle: Battle, s
 		var record := EnemyHost.of(state, host)
 		if record != null and record.is_weak():
 			continue
-		for code: String in spared(repo, state, host):
+		for code: String in _spared(repo, state, host):
 			var away := MapCoords.dist2(Units.at_m(repo, state, code), battle.at())
 			if not taken.has(code) and __in_time(repo, state, code, battle.at()):
 				ranked.append([away, code])
@@ -213,7 +213,7 @@ static func __callable(repo: DataRepository, state: GameState, battle: Battle, s
 
 
 ## The free columns of `host` that its town does not need.
-static func spared(repo: DataRepository, state: GameState, host: String) -> Array:
+static func _spared(repo: DataRepository, state: GameState, host: String) -> Array:
 	var free := ArmySystem.live_regiments(repo, state, host).filter(func(code: String) -> bool:
 		var tie := (state.force.foes[code] as Regiment).tie
 		return Battle.of(state, code) == null and tie.disengaging == 0 and tie.let_go.is_empty() \
@@ -221,7 +221,7 @@ static func spared(repo: DataRepository, state: GameState, host: String) -> Arra
 	var record := EnemyHost.of(state, host)
 	if record == null or not record.mode in __TOWN_MODES or record.target_id == "":
 		return free
-	var stay := keepers(repo, state, host, record.target_id, free)
+	var stay := _keepers(repo, state, host, record.target_id, free)
 	return free.filter(func(code: String) -> bool: return not code in stay)
 
 
@@ -238,7 +238,7 @@ static func __in_time(repo: DataRepository, state: GameState, code: String, plac
 static func __talked(repo: DataRepository, state: GameState, battle: Battle) -> bool:
 	if not BattleDeployment.standoff_on(repo, battle) or battle.ground.joined_day >= 0:
 		return true
-	var day := BattleDeployment._drawn_up_day(repo, battle)
+	var day := BattleDeployment.drawn_up_day(repo, battle)
 	return day >= 0 and state.absolute_day() > day
 
 

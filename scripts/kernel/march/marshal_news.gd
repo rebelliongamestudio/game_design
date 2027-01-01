@@ -13,6 +13,6 @@ static func tell(repo: DataRepository, state: GameState, news: Array[RegimentNew
 
 static func __as_told(one: RegimentNews) -> News:
 	match one.kind:
-		RegimentNews.FRONT: return LineBarred.of(one.regiment, (one as RegimentNews.Supply).town)
-		RegimentNews.FRONT_CLEARED: return LineOpenAgain.of(one.regiment, (one as RegimentNews.Supply).town)
+		RegimentNews.FRONT: return LineBarred._of(one.regiment, (one as RegimentNews.Supply).town)
+		RegimentNews.FRONT_CLEARED: return LineOpenAgain._of(one.regiment, (one as RegimentNews.Supply).town)
 	return RegimentTold.of(one)

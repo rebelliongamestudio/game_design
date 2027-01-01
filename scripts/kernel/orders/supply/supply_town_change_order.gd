@@ -23,7 +23,7 @@ func refusal(fee: float) -> Dictionary:
 		var why := SupplyLines.may_supply(data, state, str(code), town)
 		if not Msg.is_ok(why):
 			return why
-	return short_of(fee + SupplyRelief.gold_of(data, state, regiments))
+	return _short_of(fee + SupplyRelief.gold_of(data, state, regiments))
 
 
 func carry_out() -> void:
@@ -32,8 +32,8 @@ func carry_out() -> void:
 	var gold := SupplyRelief.gold_of(data, state, regiments)
 	var paid := Msg.make("outcome.supply.town_change_paid", {"n": regiments.size(), "town": town})
 	var each: Array[Effect] = []   # what each would tell by itself
-	move(state, each, "treasury", -OrderCost.gold_of(data, "SUPPLY_POINT_SET") * regiments.size(), paid)
+	_move(state, each, "treasury", -OrderCost.gold_of(data, "SUPPLY_POINT_SET") * regiments.size(), paid)
 	for code: String in regiments:
-		SupplyOrder.feed(data, state, each, code, town, SupplyRelief.rate_of(state, code), false)
+		SupplyOrder._feed(data, state, each, code, town, SupplyRelief.rate_of(state, code), false)
 	effects.append(Change.OfMetric.new("treasury", -float(gold), paid))
 	note("army", Msg.make("outcome.supply.town_change", {"n": regiments.size(), "town": town}))

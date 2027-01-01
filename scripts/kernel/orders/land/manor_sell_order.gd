@@ -5,7 +5,7 @@ extends ManorOrder
 
 
 func unfit(at: int) -> Dictionary:
-	var why := not_crowns(at)
+	var why := _not_crowns(at)
 	if not Msg.is_ok(why):
 		return why
 	if CrownLoans.pledged(state, CrownLoan.Security.of_manor(at)):

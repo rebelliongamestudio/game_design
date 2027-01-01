@@ -6,7 +6,7 @@ var said: Dictionary = {}   ## how, a message: one of CampBurning's ends
 
 
 ## The news that brings `p_said` to the king.
-static func of(p_said: Dictionary) -> CampBurningOver:
+static func _of(p_said: Dictionary) -> CampBurningOver:
 	var out := CampBurningOver.new()
 	out.said = p_said.duplicate(true)
 	return out

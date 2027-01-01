@@ -246,7 +246,7 @@ func test_a_sieging_host_fights_only_on_its_assault_day() -> void:
 	EnemyRoll.raise(s, "raid_main", EnemyHost.from_dict({"mode": "SIEGE", "assault": 0, "target_kind": "town", "target_id": town}))
 	BattleDay._settle_day(repo, s)
 	assert_eq(s.battle.battles.size(), 0, "a host sitting down to a siege does not fight its garrison every day")
-	EnemyHostMarch._ensure_deployments(repo, s)
+	EnemyHostMarch.ensure_deployments(repo, s)
 	assert_true(SiegeGround._active(repo, s, "raid_main"), "the assault requires a deployed host")
 	SiegeOpening.ensure_for(repo, s, "raid_main")._arm_assault(true)
 	BattleDay._settle_day(repo, s)

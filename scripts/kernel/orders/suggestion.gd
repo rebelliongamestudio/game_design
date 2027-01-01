@@ -2,7 +2,7 @@ class_name Suggestion
 extends RefCounted
 ## An order that a minister proposes this month (SuggestionGenerator).
 
-const OF_A_CONCERN := "concern"  ## a concern of the month raised it
+const _OF_A_CONCERN := "concern"  ## a concern of the month raised it
 const STANDING := "standing"  ## it is of the menu for a month in which nothing presses
 
 var seat := ""  ## who proposes it
@@ -12,7 +12,7 @@ var tradeoff: Variant = ""  ## what it gives and takes, a message
 var source := ""
 
 
-func _init(p_seat := "", p_request: ActionRequest = null, p_pitch_key := "", p_tradeoff: Variant = "", p_source := OF_A_CONCERN) -> void:
+func _init(p_seat := "", p_request: ActionRequest = null, p_pitch_key := "", p_tradeoff: Variant = "", p_source := _OF_A_CONCERN) -> void:
 	seat = p_seat
 	request = p_request
 	pitch_key = p_pitch_key
@@ -21,7 +21,7 @@ func _init(p_seat := "", p_request: ActionRequest = null, p_pitch_key := "", p_t
 
 
 ## The same proposal as `p_seat` makes it for a concern.
-func from_seat(p_seat: String) -> Suggestion:
+func _from_seat(p_seat: String) -> Suggestion:
 	return Suggestion.new(p_seat, request, pitch_key, tradeoff)
 
 
@@ -35,4 +35,4 @@ func fingerprint() -> int:
 
 
 static func from_dict(d: Dictionary) -> Suggestion:
-	return Suggestion.new(d["seat"], ActionRequest.from_dict(d["request"]), d["pitch_key"], d["tradeoff"], d.get("source", OF_A_CONCERN))
+	return Suggestion.new(d["seat"], ActionRequest._from_dict(d["request"]), d["pitch_key"], d["tradeoff"], d.get("source", _OF_A_CONCERN))

@@ -10,18 +10,18 @@ extends RefCounted
 ## months of that food. A province that is besieged or taken by arms sells nothing. What is still not made good
 ## costs the regiments training. Whole numbers; no RNG.
 
-const POOL := "strategic"
+const _POOL := "strategic"
 ## The cause under which a market keeps what the army took off it (MarketCauses._CODES).
-const CAUSE := "army"
+const _CAUSE := "army"
 ## The metrics of the crown's stores of strategic goods and of the king's own, in the order they give.
-const STORES: Array[String] = ["strategic", "lord_strategic"]
+const _STORES: Array[String] = ["strategic", "lord_strategic"]
 ## The reason of the line that says gear was not made good.
-const SHORT := "world.month.gear_short"
+const __SHORT := "world.month.gear_short"
 
 
 ## The units of strategic goods that the days in the field since the month's pay have worn out, rounded down once
 ## over the whole army.
-static func wanted(repo: DataRepository, state: GameState) -> int:
+static func _wanted(repo: DataRepository, state: GameState) -> int:
 	return __worn(repo, __men_days(repo, state))
 
 
@@ -49,7 +49,7 @@ static func settle_month(repo: DataRepository, state: GameState, besieged: Array
 ## The units of gear that `lines` (settle_month's) say went short and cost the men training; 0 where none.
 static func short_in(lines: Array[Change.OfMetric]) -> int:
 	for line in lines:
-		if Msg.key_of(line.reason) == SHORT:
+		if Msg.key_of(line.reason) == __SHORT:
 			return int(line.reason["params"]["goods_as_strategic_carts"])
 	return 0
 
@@ -74,21 +74,21 @@ static func __worn(repo: DataRepository, men_days: Dictionary[String, int]) -> i
 
 
 ## The supply units that the regiments under the king's orders eat in a month (ArmyStores.supply_use).
-static func food_a_month(repo: DataRepository, state: GameState) -> int:
+static func _food_a_month(repo: DataRepository, state: GameState) -> int:
 	var units := 0
 	for code: String in ArmyTraining.under_orders(repo, state):
 		units += ArmyStores.supply_use(repo, Units.row(repo, code, state), state)
 	return units
 
 
-## Takes up to `wanted` units of gear out of the STORES, in their order, leaving in them as many months of the army's
+## Takes up to `wanted` units of gear out of the _STORES, in their order, leaving in them as many months of the army's
 ## food as the balance value `kept` says: the units still wanted.
 static func __from_stores(repo: DataRepository, state: GameState, besieged: Array[String], kept: String, wanted: int,
 		out: Array[Change.OfMetric]) -> int:
 	if wanted <= 0:
 		return 0
 	var spare := __spare_stores(repo, state, besieged, int(repo.bal(kept)))
-	for metric: String in STORES:
+	for metric: String in _STORES:
 		var given := mini(wanted, spare[metric])
 		if given > 0:
 			__move(state, out, metric, -given, Msg.make("world.month.gear_stores"))
@@ -96,8 +96,8 @@ static func __from_stores(repo: DataRepository, state: GameState, besieged: Arra
 	return wanted
 
 
-## What each of the STORES can give, in their order: what its metric holds less what lies in the `besieged` towns,
-## and of the two together only what is over `months` months of the army's food (food_a_month). The food stays in
+## What each of the _STORES can give, in their order: what its metric holds less what lies in the `besieged` towns,
+## and of the two together only what is over `months` months of the army's food (_food_a_month). The food stays in
 ## the king's own before the crown's.
 static func __spare_stores(repo: DataRepository, state: GameState, besieged: Array[String],
 		months: int) -> Dictionary[String, int]:
@@ -110,24 +110,24 @@ static func __spare_stores(repo: DataRepository, state: GameState, besieged: Arr
 		var metric: String = TownStores.METRIC[pool]
 		out[metric] = maxi(int(state.realm.figure(metric)) - TownStores.gold_of_units(repo, shut), 0)
 		sum += out[metric]
-	var over := maxi(sum - TownStores.gold_of_units(repo, food_a_month(repo, state) * months), 0)
-	for metric: String in STORES:
+	var over := maxi(sum - TownStores.gold_of_units(repo, _food_a_month(repo, state) * months), 0)
+	for metric: String in _STORES:
 		out[metric] = mini(out[metric], over)
 		over -= out[metric]
 	return out
 
 
 ## Buys what the regiments still lack (`lacking`, regiment -> units) as far as the treasury holds over the pay the
-## month's end will ask (ArmyPay.due_at_close) and what is set aside: the units bought, and the gold they cost.
+## month's end will ask (ArmyPay._due_at_close) and what is set aside: the units bought, and the gold they cost.
 static func __buy(repo: DataRepository, state: GameState, besieged: Array[String], lacking: Dictionary) -> Vector2i:
-	var spare := Purses.available_gold(state) - ArmyPay.due_at_close(repo, state)
+	var spare := Purses.available_gold(state) - ArmyPay._due_at_close(repo, state)
 	var bought := Vector2i.ZERO
 	for lots: Dictionary[String, int] in __lots(repo, state, besieged, lacking):
 		for province: String in lots:
-			var units := mini(lots[province], CrownTrade.affords(repo, state, POOL, province, spare - bought.y))
+			var units := mini(lots[province], CrownTrade.affords(repo, state, _POOL, province, spare - bought.y))
 			if units > 0:
-				bought += Vector2i(units, CrownTrade.cost(repo, state, POOL, province, units))
-				CrownTrade.take(repo, state, POOL, province, units, CAUSE)
+				bought += Vector2i(units, CrownTrade.cost(repo, state, _POOL, province, units))
+				CrownTrade.take(repo, state, _POOL, province, units, _CAUSE)
 	return bought
 
 
@@ -139,7 +139,7 @@ static func __lots(repo: DataRepository, state: GameState, besieged: Array[Strin
 	var for_sale: Dictionary[String, int] = {}
 	for province in ProvinceMarkets.codes(state):
 		if CrownTrade.has_market(repo, state, province) and MarketTrade.is_free(repo, state, besieged, province):
-			for_sale[province] = CrownTrade.for_sale(repo, state, POOL, province)
+			for_sale[province] = CrownTrade.for_sale(repo, state, _POOL, province)
 	var at_home: Dictionary[String, int] = {}
 	var elsewhere: Dictionary[String, int] = {}
 	var still := 0
@@ -154,7 +154,7 @@ static func __lots(repo: DataRepository, state: GameState, besieged: Array[Strin
 		still += lacking[code] - there
 	var cheapest: Array = for_sale.keys()
 	cheapest.sort_custom(func(a: String, b: String) -> bool:
-		var dearer := ProvinceMarkets.posted_price(state, b, POOL) - ProvinceMarkets.posted_price(state, a, POOL)
+		var dearer := ProvinceMarkets.posted_price(state, b, _POOL) - ProvinceMarkets.posted_price(state, a, _POOL)
 		return dearer > 0 or (dearer == 0 and a < b))
 	for province: String in cheapest:
 		var more := mini(still, for_sale[province] - at_home.get(province, 0))
@@ -171,8 +171,8 @@ static func __go_short(repo: DataRepository, state: GameState, short: Dictionary
 	for code: String in short:
 		if short[code] > 0:
 			codes.append(code)
-	return ArmyTraining.slacken(repo, state, codes, int(repo.bal("army_gear_short_training")),
-		Msg.make(SHORT, {"goods_as_strategic_carts": missing}))
+	return ArmyTraining._slacken(repo, state, codes, int(repo.bal("army_gear_short_training")),
+		Msg.make(__SHORT, {"goods_as_strategic_carts": missing}))
 
 
 ## Moves `metric` and tells it in `out`, one line a metric and reason.

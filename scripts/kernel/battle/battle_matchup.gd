@@ -12,7 +12,7 @@ extends RefCounted
 
 
 ## The unit `code`'s factor against `enemies` (unit codes), per mille.
-static func of_unit(repo: DataRepository, state: GameState, code: String, enemies: Array, attacking: bool) -> int:
+static func _of_unit(repo: DataRepository, state: GameState, code: String, enemies: Array, attacking: bool) -> int:
 	var foes: Array = []
 	var fit: Array = []
 	for enemy: Variant in enemies:
@@ -20,12 +20,12 @@ static func of_unit(repo: DataRepository, state: GameState, code: String, enemie
 		foes.append(foe.arms() if foe != null else {})
 		fit.append(ArmySystem.fit_permille(repo, state, String(enemy)))
 	var own := Units.row(repo, code, state)
-	return permille(repo, own.arms() if own != null else {}, foes, attacking, fit)
+	return _permille(repo, own.arms() if own != null else {}, foes, attacking, fit)
 
 
 ## `own` and each of `foes` are rows of arm -> count (a regiment row will do); `foe_fit[i]` is
 ## foe i's fit share in per-mille (missing = 1000).
-static func permille(repo: DataRepository, own: Dictionary, foes: Array, attacking: bool,
+static func _permille(repo: DataRepository, own: Dictionary, foes: Array, attacking: bool,
 		foe_fit: Array = []) -> int:
 	var against: Dictionary = {}
 	var foe_people := 0

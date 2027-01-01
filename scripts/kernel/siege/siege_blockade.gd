@@ -200,17 +200,17 @@ static func _camp(repo: DataRepository, state: GameState, code: String, entry: S
 
 
 ## The blockade as the day leaves it.
-class Held:
+class __Held:
 	var open_share := 0   ## of the town's entries still open, permille
 	var stores := 0       ## the town's
 
 
-## Record `id`'s blockade day (SiegeSystem.siege_day, after the assault):
+## Record `id`'s blockade day (SiegeSystem._siege_day, after the assault):
 ## the entries close; a town with no TownStores moves its stores and, at 0,
 ## each of its defenders' morale falls army_morale_starving_day (a crown
 ## garrison's hunger is ArmyStores.hunger_day's, off its own supplies).
 ## Returns {open_share, stores}.
-static func _day(repo: DataRepository, state: GameState, id: String) -> Held:
+static func _day(repo: DataRepository, state: GameState, id: String) -> __Held:
 	_ensure(repo, state, id)
 	_close(repo, state, id)
 	var rec := Siege.by_id(state, id)
@@ -224,7 +224,7 @@ static func _day(repo: DataRepository, state: GameState, id: String) -> Held:
 			for c: String in ArmyGround.defenders_of(repo, state, town):
 				if state.force.foes.has(c):
 					ArmyStores.move_morale(Regiment.edit_of(state, c), -loss)
-	var out := Held.new()
+	var out := __Held.new()
 	out.open_share = share
 	out.stores = rec.stores
 	return out

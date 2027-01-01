@@ -33,10 +33,10 @@ func _fixture(protected_source: int, reverse := false) -> Dictionary:
 			"att": {"units": att}, "def": {"units": def}, "rounds": 0, "start_day": 5, "town": "",
 			"place_x_m": 0, "place_y_m": 0,
 			"parley": {"agreed": agreed, "parties": {"att": att.duplicate(), "def": def.duplicate()}}})
-		BattleFormation.ensure(battle)
+		BattleFormation._ensure(battle)
 		BattleDeployment._lay_out(repo, state, battle)
 		state.battle.add_battle(battle)
-	BattleMerge.day(repo, state)
+	BattleMerge._day(repo, state)
 	for side: String in Battle.SIDES:
 		state.battle.battles[0].side(side).units.sort()
 	return {"repo": repo, "state": state, "protected": protected}

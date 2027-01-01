@@ -70,7 +70,7 @@ func _stand(f: Dictionary, code: String, at: Vector2i) -> void:
 
 func _day(f: Dictionary) -> void:
 	f.state.day += 1
-	BattleDeployment.deploy_day(f.repo, f.state, f.battle)
+	BattleDeployment._deploy_day(f.repo, f.state, f.battle)
 
 
 func _at(f: Dictionary, code: String) -> Vector2i:
@@ -409,7 +409,7 @@ func test_two_pairs_that_meet_at_once_fight_one_battle() -> void:
 	var f := _meeting()
 	_stand(f, f.b, Vector2i(4000, 3000))
 	_stand(f, f.foes[1], Vector2i(0, 3000))
-	BattleContacts.detect(f.repo, f.state, [])
+	BattleContacts._detect(f.repo, f.state, [])
 	assert_eq(f.state.battle.battles.size(), 1)
 	var sides: Array = [f.state.battle.battles[0].att.units.duplicate(), f.state.battle.battles[0].def.units.duplicate()]
 	for side: Array in sides:
@@ -462,10 +462,10 @@ func test_a_worn_unit_touching_the_foe_stays_out_of_a_battle_under_way() -> void
 	var f := _fixture()
 	_stand(f, f.b, _at(f, f.enemy) + Vector2i(0, 1000))
 	Regiment.edit_of(f.state, f.b).morale = int(f.repo.bal("battle_break_morale"))
-	BattleContacts.detect(f.repo, f.state, [])
+	BattleContacts._detect(f.repo, f.state, [])
 	assert_true(Battle.of(f.state, f.b) == null)
 	Regiment.edit_of(f.state, f.b).morale = int(f.repo.bal("battle_break_morale")) + 1
-	BattleContacts.detect(f.repo, f.state, [])
+	BattleContacts._detect(f.repo, f.state, [])
 	assert_eq(Battle.of(f.state, f.b).id, f.battle.id)
 
 
@@ -478,7 +478,7 @@ func test_a_worn_unit_that_meets_the_foe_does_not_lose_it_for_the_friend_beside_
 		enemy.dest_x_m = 60000
 		if friend:
 			_stand(f, f.b, Vector2i(4000, 3000))
-		BattleContacts.detect(f.repo, f.state, [])
+		BattleContacts._detect(f.repo, f.state, [])
 		var battle: Battle = f.state.battle.battles[0]
 		var side := Battle.side_of(battle, f.a)
 		assert_eq(f.b in battle.side(side).units, friend)

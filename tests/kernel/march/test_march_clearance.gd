@@ -29,11 +29,11 @@ func test_right_detour_round_one_blocker() -> void:
 
 func test_a_clump_is_gone_round_as_one() -> void:
 	var centres := [Vector2i(10000, 0), Vector2i(12000, 0)]
-	assert_eq(MarchClearance.clump(0, centres, [C, C]), [0, 1])
-	assert_eq(MarchClearance.clump(0, [Vector2i(10000, 0), Vector2i(14000, 0)], [C, C]), [0], "4000 apart is two blockers")
+	assert_eq(MarchClearance._clump(0, centres, [C, C]), [0, 1])
+	assert_eq(MarchClearance._clump(0, [Vector2i(10000, 0), Vector2i(14000, 0)], [C, C]), [0], "4000 apart is two blockers")
 	# octagons overlap up to r8 + r8 = 3034 apart: 2850 beside is one clump, 3100 not
-	assert_eq(MarchClearance.clump(0, [Vector2i(10000, 0), Vector2i(12850, 0)], [C, C]), [0, 1])
-	assert_eq(MarchClearance.clump(0, [Vector2i(10000, 0), Vector2i(13100, 0)], [C, C]), [0])
+	assert_eq(MarchClearance._clump(0, [Vector2i(10000, 0), Vector2i(12850, 0)], [C, C]), [0, 1])
+	assert_eq(MarchClearance._clump(0, [Vector2i(10000, 0), Vector2i(13100, 0)], [C, C]), [0])
 	var d := MarchClearance._detour(Vector2i(0, 0), [Vector2i(20000, 0)], centres, [C, C])
 	assert_eq(d.path, [Vector2i(8483, 0), Vector2i(8927, 1073), Vector2i(10000, 1517),
 		Vector2i(12000, 1517), Vector2i(13073, 1073), Vector2i(13517, 0), Vector2i(20000, 0)])

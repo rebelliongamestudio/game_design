@@ -4,14 +4,14 @@ extends RefCounted
 ## the end of their free days, a house's answer to a summons, a levy that ended unfinished.
 
 ## The label of each part of a summons score (HouseSummons._score).
-const SUMMONS_PART_LABELS := {"regard": "letter.label.summons_regard",
+const __SUMMONS_PART_LABELS := {"regard": "letter.label.summons_regard",
 	"enemy_realm": "letter.label.summons_enemy_realm", "enemy_house": "letter.label.summons_enemy_house",
 	"owed": "letter.label.summons_owed", "faction": "letter.label.summons_faction"}
 ## The words of each answer of data/realm/summons_answers.csv.
-const SUMMONS_ANSWER_WORDS := {"all": "letter.summons.all", "all_late": "letter.summons.all_late",
+const __SUMMONS_ANSWER_WORDS := {"all": "letter.summons.all", "all_late": "letter.summons.all_late",
 	"half": "letter.summons.half", "money": "letter.summons.money", "refuse": "letter.summons.refuse"}
 ## The words of an answer short of all that pays no shield money.
-const SUMMONS_UNPAID_WORDS := {"half": "letter.summons.half_unpaid", "money": "letter.summons.money_unpaid"}
+const __SUMMONS_UNPAID_WORDS := {"half": "letter.summons.half_unpaid", "money": "letter.summons.money_unpaid"}
 
 
 ## The marshal's letter while the crown owes its men pay (ArmyPay.settle_arrears):
@@ -76,7 +76,7 @@ static func _free_days_ending(repo: DataRepository, state: GameState, family: St
 ## A house's letter the day an enemy shuts its men's way home (HouseWayHome._step_day): a line for each of
 ## `cut`.
 ## About the first of them, where it stands.
-static func _cut_off(repo: DataRepository, state: GameState, family: String, cut: Array[HouseWayHome.Shut]) -> Missive:
+static func _cut_off(repo: DataRepository, state: GameState, family: String, cut: Array[HouseWayHome._Shut]) -> Missive:
 	var facts: Array[Missive.Fact] = []
 	for one in cut:
 		var code := one.regiment
@@ -103,7 +103,7 @@ static func _summons_answer(repo: DataRepository, state: GameState, family: Stri
 	var facts: Array[Missive.Fact] = []
 	for part: String in result.score:
 		facts.append(Missive.Exact.new("summons_%s@%s" % [part, family],
-			Msg.make(String(SUMMONS_PART_LABELS[part]), house), result.score[part]))
+			Msg.make(String(__SUMMONS_PART_LABELS[part]), house), result.score[part]))
 	facts.append(Missive.Said.new("answer@" + family, Msg.make("letter.label.summons_answer", house),
 		_summons_said(state, family, result)))
 	facts.append(Missive.Exact.new("shield@" + family, Msg.make("letter.label.summons_shield", house), result.shield_gold))
@@ -127,10 +127,10 @@ static func _summons_said(state: GameState, family: String, result: HouseSummons
 	var words := {"house": family, "day": Calendar.date_of_day(state.absolute_day() + result.delay_days)}
 	if sent > 0:
 		words["n"] = sent
-	if gold == 0 and SUMMONS_UNPAID_WORDS.has(answer):
-		return Msg.make(String(SUMMONS_UNPAID_WORDS[answer]), words)
+	if gold == 0 and __SUMMONS_UNPAID_WORDS.has(answer):
+		return Msg.make(String(__SUMMONS_UNPAID_WORDS[answer]), words)
 	words["gold"] = gold
-	return Msg.make(String(SUMMONS_ANSWER_WORDS[answer]), words)
+	return Msg.make(String(__SUMMONS_ANSWER_WORDS[answer]), words)
 
 
 ## The marshal's letter as a levy ends unfinished (RecruitmentSystem): the

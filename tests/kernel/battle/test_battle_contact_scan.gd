@@ -84,7 +84,7 @@ func test_a_refused_contact_is_not_drawn_up_again_until_something_changes() -> v
 	var repo: DataRepository = f.repo
 	var state: GameState = f.state
 	var first: Array[BattleNews] = []
-	BattleContacts.detect(repo, state, first)
+	BattleContacts._detect(repo, state, first)
 	assert_eq(state.battle.battles, [], "no line can be drawn up: nobody fights")
 	assert_eq(first.filter(func(e: BattleNews) -> bool: return e.kind == "declined").size(), state.force.foes.size(),
 		"every foe's contact is declined, and told once")
@@ -95,7 +95,7 @@ func test_a_refused_contact_is_not_drawn_up_again_until_something_changes() -> v
 		BattleContacts._detect_contacts(repo, plain)
 	var again: Array[BattleNews] = []
 	for i: int in 5:
-		BattleContacts.detect(repo, state, again)
+		BattleContacts._detect(repo, state, again)
 	assert_eq(again, [] as Array[BattleNews], "a remembered refusal tells nothing new")
 	assert_eq(state.to_dict(), plain.to_dict(), "and leaves the very state the retries leave")
 	assert_eq(_drawn_up(repo, plain, String(f.own), true), 5 * state.force.foes.size(), "with the memory wiped, every scan draws every contact up")

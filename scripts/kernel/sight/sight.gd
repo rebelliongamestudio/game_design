@@ -54,13 +54,13 @@ class View:
 		var out := View.new()
 		out.reach_m = Sight.sight_m(repo)
 		out.points = Sight._viewers_m(repo, state)
-		out.fans = Sight.sectors(repo, state)
+		out.fans = Sight._sectors(repo, state)
 		return out
 
 	## Whether the crown sees the place `at`, whole metres.
 	func sees(at: Vector2i) -> bool:
 		return points.any(func(from: Vector2i) -> bool: return MapCoords.within_m(at, from, reach_m)) \
-			or fans.any(func(fan: Sector) -> bool: return Sight.in_sector(at, fan))
+			or fans.any(func(fan: Sector) -> bool: return Sight._in_sector(at, fan))
 
 
 ## What the crown last knew of the enemy's men, by SightData.sightings' keys: a table of its own, the records to be read.
@@ -173,7 +173,7 @@ static func scout_shape(repo: DataRepository, state: GameState, unit: String) ->
 
 
 ## A unit of the crown's and where it stands, whole metres.
-class Post:
+class _Post:
 	var code := ""
 	var at := Vector2i.ZERO
 
@@ -184,7 +184,7 @@ class Post:
 
 ## What a marching unit sweeps: `r_m` far, half of `arc_deg` either side of its `heading`.
 class Sector:
-	extends Post
+	extends _Post
 	var heading := Vector2.ZERO  ## a unit vector (ArmyRoute.heading_of)
 	var r_m := 0
 	var arc_deg := 0
@@ -200,9 +200,23 @@ class _Met:
 		unit = p_unit
 
 
+## Whether the crown has `foe` in sight for its unit `code`: a unit of the crown's stands within sight of both, or `code`
+## has him in the sector its own scouts sweep.
+static func has_in_view(repo: DataRepository, state: GameState, code: String, foe: String) -> bool:
+	var sight := sight_m(repo)
+	var here := Units.at_m(repo, state, code)
+	var there := Units.at_m(repo, state, foe)
+	for unit in _crown_units(repo, state):
+		var at := unit.at
+		if (at - here).length_squared() <= sight * sight and (at - there).length_squared() <= sight * sight:
+			return true
+	return _sectors(repo, state).any(func(fan: Sector) -> bool:
+		return fan.code == code and _in_sector(there, fan))
+
+
 ## The sectors the crown's marching units sweep now, in code order.
 ## A column with no heading (it stands on its end) sweeps none.
-static func sectors(repo: DataRepository, state: GameState) -> Array[Sector]:
+static func _sectors(repo: DataRepository, state: GameState) -> Array[Sector]:
 	var out: Array[Sector] = []
 	if state == null:
 		return out
@@ -228,7 +242,7 @@ static func sectors(repo: DataRepository, state: GameState) -> Array[Sector]:
 ## Whether `p` (whole metres) lies in the sector `fan` (one of `sectors`): within
 ## its radius and within half its arc either side of its heading, both
 ## inclusive; the apex itself is in it.
-static func in_sector(p: Vector2i, fan: Sector) -> bool:
+static func _in_sector(p: Vector2i, fan: Sector) -> bool:
 	var d: Vector2i = p - fan.at
 	var r := fan.r_m
 	var d2 := d.x * d.x + d.y * d.y
@@ -242,8 +256,8 @@ static func in_sector(p: Vector2i, fan: Sector) -> bool:
 
 
 ## The crown's land units with men under arms, in code order.
-static func crown_units(repo: DataRepository, state: GameState) -> Array[Post]:
-	var out: Array[Post] = []
+static func _crown_units(repo: DataRepository, state: GameState) -> Array[_Post]:
+	var out: Array[_Post] = []
 	var realm := repo.resolve_realm("player_realm")
 	var codes: Array = state.force.regiments.keys()
 	codes.sort()
@@ -255,7 +269,7 @@ static func crown_units(repo: DataRepository, state: GameState) -> Array[Post]:
 		if men_of(repo, state, unit) <= 0:
 			continue
 		var e: Regiment = state.force.regiments[unit]
-		out.append(Post.new(unit, e.at()))
+		out.append(_Post.new(unit, e.at()))
 	return out
 
 
@@ -265,7 +279,7 @@ static func crown_units(repo: DataRepository, state: GameState) -> Array[Post]:
 static func __contacts(repo: DataRepository, state: GameState) -> Dictionary:
 	var out: Dictionary = {}
 	var reach := int(round(repo.bal("battle_contact_km") * 1000.0))
-	var mine := crown_units(repo, state)
+	var mine := _crown_units(repo, state)
 	for unit: String in _living_foes(repo, state):
 		var at := state.force.foes[unit].at()
 		for u in mine:
@@ -280,13 +294,13 @@ static func __contacts(repo: DataRepository, state: GameState) -> Dictionary:
 ## first (code order) unit whose sector holds it}.
 static func _scouted(repo: DataRepository, state: GameState, in_contact: Dictionary) -> Dictionary:
 	var out: Dictionary = {}
-	var fans := sectors(repo, state)
+	var fans := _sectors(repo, state)
 	for unit: String in _living_foes(repo, state):
 		if in_contact.has(unit):
 			continue
 		var at := state.force.foes[unit].at()
 		for fan in fans:
-			if in_sector(at, fan):
+			if _in_sector(at, fan):
 				out[unit] = fan.code
 				break
 	return out

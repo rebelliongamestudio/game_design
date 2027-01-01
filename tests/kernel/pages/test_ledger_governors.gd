@@ -360,7 +360,7 @@ func test_an_empty_seat_ties_its_flow_to_nobody() -> void:
 ## An unknown flow has no instances and no books, and says so.
 func test_an_unknown_flow_has_no_instances_and_no_books() -> void:
 	assert_eq(LedgerFlows.instances_of_flow(data, s, "moat"), [])
-	assert_eq(AuditWriter.facts(data, s, "moat"), [])
+	assert_eq(AuditWriter._facts(data, s, "moat"), [])
 
 ## A fresh picture never reads a plan memoised before it began.
 func test_begin_memo_clears_a_stale_memo() -> void:

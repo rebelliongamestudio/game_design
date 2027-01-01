@@ -30,7 +30,7 @@ class Plan:
 
 
 ## The most a town can do: how many regiments its stores feed were every road open and straight, and those roads.
-class Bound:
+class __Bound:
 	extends RefCounted
 	var town := ""
 	var n := 0
@@ -38,7 +38,7 @@ class Bound:
 
 
 ## A town the search is trying: its roads first, then what each regiment takes of its stores.
-class Trial:
+class __Trial:
 	extends RefCounted
 	var share := Share.new()
 	var away: Dictionary[String, int] = {}  ## regiment -> km: by road once it is looked for, till then as the crow flies
@@ -59,9 +59,9 @@ class Search:
 	## Whole once `step` has said so.
 	var plan := Plan.new()
 	var __waiting: Array[String] = []
-	var __asked: Array[Bound] = []  ## the towns of this round still to try, the most promising first
+	var __asked: Array[__Bound] = []  ## the towns of this round still to try, the most promising first
 	var __found: Share  ## the best of this round so far
-	var __trial: Trial  ## the town being tried
+	var __trial: __Trial  ## the town being tried
 	var __round := false
 	var __repo: DataRepository
 	var __state: GameState
@@ -84,7 +84,7 @@ class Search:
 			return
 		__repo = repo
 		__state = state
-		__pledged = SupplyRelief.pledged(repo, state, from)
+		__pledged = SupplyRelief.__pledged_by_town(repo, state, from)
 		__days = int(repo.bal("supply_warn_town_days" if from == UNFED else "supply_next_town_days"))
 		var rear := RealmRear.of(repo, state)
 		var km_px := float(MapCoords.metres_per_pack_px(repo)) / 1000.0
@@ -103,7 +103,7 @@ class Search:
 			for town in __towns:
 				var px := Burg.px_of(repo, town)
 				var km := int(px.distance_to(at) * km_px)
-				if km <= most and not SupplyLines.is_ahead(repo, rear, at, px):
+				if km <= most and not SupplyLines._is_ahead(repo, rear, at, px):
 					__away[town][code] = km
 
 	## Does a little more; true when `plan` is whole. In each round the town that can feed the most of those still
@@ -117,9 +117,9 @@ class Search:
 			__begin_round()
 		else:
 			while __trial == null and not __asked.is_empty():
-				var most: Bound = __asked.pop_front()
+				var most: __Bound = __asked.pop_front()
 				if __beats(most.n, most.km, __found):
-					__trial = Trial.new()
+					__trial = __Trial.new()
 					__trial.share.town = most.town
 					__trial.away = __near(most.town, __waiting)
 					__trial.most = most.n
@@ -135,7 +135,7 @@ class Search:
 			var most := __at_most(town, __waiting)
 			if most.n > 0:
 				__asked.append(most)
-		__asked.sort_custom(func(a: Bound, b: Bound) -> bool:
+		__asked.sort_custom(func(a: __Bound, b: __Bound) -> bool:
 			if a.n != b.n:
 				return a.n > b.n
 			return a.km < b.km if a.km != b.km else a.town < b.town)
@@ -212,9 +212,9 @@ class Search:
 	func __holds(town: String, more: int) -> bool:
 		return TownStores.days_of_stock(__state, town, int(__pledged.get(town, 0)) + more) >= __days
 
-	func __at_most(town: String, waiting: Array[String]) -> Bound:
+	func __at_most(town: String, waiting: Array[String]) -> __Bound:
 		var away := __near(town, waiting)
-		var out := Bound.new()
+		var out := __Bound.new()
 		out.town = town
 		out.n = __most_of(town, away.keys())
 		out.km = __least_km(away, out.n)
@@ -257,7 +257,7 @@ class Search:
 				if __foes == null:
 					__foes = SupplyLines.Foes.of(__repo, __state)
 				if SupplyLines.siege_cut(__repo, __state, code, road) != null \
-						or SupplyLines.cut_point(__repo, __state, road, __foes) != null:
+						or SupplyLines._cut_point(__repo, __state, road, __foes) != null:
 					km = CUT
 				else:
 					__open[town][code] = road
@@ -268,7 +268,7 @@ class Search:
 	func __month(town: String, code: String) -> int:
 		if not __sent[town].has(code):
 			__sent[town][code] = SupplyLines.month_sent(__repo, __state, code, __rate[code],
-				SupplyRoad.along(__repo, __state, code, town, __open[town][code]).loss_permille)
+				SupplyRoad._along(__repo, __state, code, town, __open[town][code]).loss_permille)
 		return __sent[town][code]
 
 
@@ -311,12 +311,12 @@ static func rate_of(state: GameState, code: String) -> int:
 
 ## Who takes over the regiments that draw on `from`: the nearest town that can feed them all for
 ## supply_next_town_days, else the one that can feed the most, and so on for the rest.
-static func plan(repo: DataRepository, state: GameState, from: String) -> Plan:
+static func _plan(repo: DataRepository, state: GameState, from: String) -> Plan:
 	return __whole(Search.new(repo, state, from))
 
 
 ## Who feeds `codes`, which no town feeds (`is_unfed`): as `plan`, but supply_warn_town_days will do.
-static func plan_unfed(repo: DataRepository, state: GameState, codes: Array[String]) -> Plan:
+static func _plan_unfed(repo: DataRepository, state: GameState, codes: Array[String]) -> Plan:
 	return __whole(Search.new(repo, state, UNFED, codes))
 
 
@@ -340,7 +340,7 @@ static func gold_of(repo: DataRepository, state: GameState, regiments: Array) ->
 
 
 ## What the lines take from each town but `from` in a month, one that is to change counted at its new town.
-static func pledged(repo: DataRepository, state: GameState, from: String) -> Dictionary[String, int]:
+static func __pledged_by_town(repo: DataRepository, state: GameState, from: String) -> Dictionary[String, int]:
 	var out: Dictionary[String, int] = {}
 	for code in SupplyLines.codes(state):
 		if Units.row(repo, code, state) == null:
@@ -349,7 +349,7 @@ static func pledged(repo: DataRepository, state: GameState, from: String) -> Dic
 		var town := line.pending.town if line.pending != null else line.town
 		if town == from:
 			continue
-		var road := SupplyRoad.along(repo, state, code, town, SupplyLines.road_px(repo, state, code, town))
+		var road := SupplyRoad._along(repo, state, code, town, SupplyLines.road_px(repo, state, code, town))
 		out[town] = int(out.get(town, 0)) + SupplyLines.month_sent(repo, state, code,
 			line.pending.rate if line.pending != null else line.rate, road.loss_permille)
 	return out

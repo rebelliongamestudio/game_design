@@ -263,7 +263,7 @@ static func disperse(repo: DataRepository, state: GameState, code: String) -> in
 
 
 ## A militia's people sent home, or why not.
-class Release:
+class __Release:
 	extends Answer
 
 	var men := 0
@@ -273,9 +273,9 @@ class Release:
 
 ## Releases every fit and wounded man of unit `code` (MilitaryRoster.
 ## transition, event `event`, `reason`), or none, when it is refused.
-static func __release(repo: DataRepository, state: GameState, code: String, event: String, reason: Variant) -> Release:
+static func __release(repo: DataRepository, state: GameState, code: String, event: String, reason: Variant) -> __Release:
 	var changes: Array[MenMove.OfCohort] = []
-	var release := Release.new()
+	var release := __Release.new()
 	for cid: String in UnitRoster.cohort_ids_of(state, code):
 		var co: MilitaryCohort = state.force.military_cohorts[cid]
 		release.captives += co.captured_current
@@ -312,7 +312,7 @@ static func __hand_over(repo: DataRepository, state: GameState, code: String, to
 ## <town> stood down"; release adds no one to the population, a death alone
 ## took one off); with no captive of it left (PrisonerSystem holds those), its
 ## entry, roster row, personnel roster, cohorts and seat go. Run at the end of
-## HostSieges.settle_day; `besieged`: the militia listed as that day began, so that one kept for
+## SiegesDay.settle_day; `besieged`: the militia listed as that day began, so that one kept for
 ## its captives with no man left to release is told of on the day its siege ends, once.
 ## Each is told of (SiegeNews.MilitiaHome): `ours`, a militia of the crown with news for the king, in a
 ## town the crown still holds or with prisoners it had; `prisoners` and `to`, how many it held and

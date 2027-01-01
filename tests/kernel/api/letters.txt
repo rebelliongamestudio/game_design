@@ -18,9 +18,6 @@ CapitalLetters (RefCounted)
 	const KIND := "capital_siege"
 	static func offers(repo: DataRepository, state: GameState) -> Array[OrderOffer]
 
-DayNews (RefCounted)
-	static func lines(data: DataRepository, state: GameState, events: Array[KernelEvent]) -> Array
-
 FirstMonthLetters (RefCounted)
 	static func settle_works(repo: DataRepository, state: GameState) -> void
 	static func settle_month(repo: DataRepository, state: GameState, closed: int) -> void
@@ -161,11 +158,6 @@ SiegeLetters (RefCounted)
 	static func engines_a_day(repo: DataRepository, men: int) -> int
 	static func percent_of(works: int) -> int
 	static func camp_lines(repo: DataRepository, state: GameState, rec: Siege) -> Array
-
-SupplyReading (RefCounted)
-	var facts: Array[Missive.Fact] = []
-	var orders: Array[OrderOffer] = []
-	func step() -> bool
 
 TownLetters (RefCounted)
 	static func opens_itself(letter: Missive) -> bool

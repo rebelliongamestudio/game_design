@@ -68,7 +68,7 @@ func _occupied() -> Dictionary:
 	HostIntent.turn(repo, s, main, "SIEGE", "test")
 	record.target_kind = "town"
 	record.target_id = town
-	EnemyHostMarch._ensure_deployments(repo, s)
+	EnemyHostMarch.ensure_deployments(repo, s)
 	var before := {}
 	for cell: int in SiegeSystem._taken_cells(repo, s, town):
 		before[cell] = MapManors.owner_of(repo, s, cell)
@@ -167,7 +167,7 @@ func test_crown_record_storms_only_by_order() -> void:
 	rec.quiet_days = 100
 	rec.breach = true
 	assert_true(SiegeStorm.possible(repo, s, rec), "the town can be stormed")
-	HostSieges.settle_day(repo, s)
+	SiegesDay.settle_day(repo, s)
 	assert_false(rec.assault_due, "no assault without an order")
 	assert_false(rec.assault)
 

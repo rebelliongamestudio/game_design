@@ -294,7 +294,7 @@ func test_no_yield_under_refused_quarter() -> void:
 	s.siege.siege_to_write(f["id"])._set_stores(0)
 	s.country.law_in_force["unit:" + String(f["unit"])] = LawsHeld.new({"quarter": LawVersion.new("refuse", 1)})
 	assert_eq(CampLaws.value(repo, s, "quarter", f["unit"]), "refuse")
-	HostSieges.settle_day(repo, s)
+	SiegesDay.settle_day(repo, s)
 	assert_false(s.land.occupation_of(town) != null, "no yield is accepted")
 	assert_true(s.siege.sieges.has(f["id"]), "the siege goes on")
 	assert_true(SiegeSystem.starving(repo, s, town), "the town holds on, starving")
@@ -426,20 +426,20 @@ func test_a_garrison_shut_in_reaches_a_road_only_by_a_way_out() -> void:
 	var guards := ArmyGround.defenders_of(repo, s, town)
 	assert_gt(guards.size(), 0, "the town has raised its men")
 	assert_eq(ArmyGround._shut_in(repo, s).keys(), guards)
-	assert_eq(SupplyLines.cut_point(repo, s, _road_in(town)).by, raider, "the way beside the road is open")
+	assert_eq(SupplyLines._cut_point(repo, s, _road_in(town)).by, raider, "the way beside the road is open")
 	s.siege.siege_to_write(f["id"])._close_entries({"zz_road": f["unit"]})
-	assert_null(SupplyLines.cut_point(repo, s, _road_in(town)), "the way is shut: they reach no road")
+	assert_null(SupplyLines._cut_point(repo, s, _road_in(town)), "the way is shut: they reach no road")
 	var relief := EnemyHost.new()
 	relief.aim(EnemyHost.KIND_RELIEF, town)
 	EnemyRoll.raise(s, "relief", relief)
 	var come := Regiment.edit_of(s, guards[0])
 	come.garrison_of = ""
 	come.host = "relief"
-	assert_eq(SupplyLines.cut_point(repo, s, _road_in(town)).by, raider, "a host come to its relief stands in the open")
+	assert_eq(SupplyLines._cut_point(repo, s, _road_in(town)).by, raider, "a host come to its relief stands in the open")
 	come.host = ""
 	come.garrison_of = town
 	Regiment.edit_of(s, f["unit"]).order = ArmySystem.ORDER_MARCH
-	assert_eq(SupplyLines.cut_point(repo, s, _road_in(town)).by, raider, "with nobody before the town they come out")
+	assert_eq(SupplyLines._cut_point(repo, s, _road_in(town)).by, raider, "with nobody before the town they come out")
 
 
 ## A month of the besieger's meals and wagons, past a garrison whose ways out are shut; then one is opened.

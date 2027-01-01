@@ -10,7 +10,7 @@ extends RefCounted
 
 ## The day's merges, in id order, repeated until none is left (a survivor is
 ## checked again against later battles). Returns one `merge` event per merge.
-static func day(repo: DataRepository, state: GameState) -> Array[BattleNews]:
+static func _day(repo: DataRepository, state: GameState) -> Array[BattleNews]:
 	var events: Array[BattleNews] = []
 	var again := true
 	while again:

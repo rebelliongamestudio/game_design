@@ -280,12 +280,12 @@ static func go_round(repo: DataRepository, state: GameState, code: String, way: 
 	march.waypoints_m = StateRecord.to_pairs(way)
 	if march.departure != null:
 		march.departure.waypoints_m = StateRecord.to_pairs(way)
-	resume_road(repo, state, code)
+	_resume_road(repo, state, code)
 
 
 ## Lay the road of a column on the march again from where it stands now, through the waypoints still
 ## ahead to the destination it has: its order, and the front parked for its arrival, stay.
-static func resume_road(repo: DataRepository, state: GameState, code: String) -> void:
+static func _resume_road(repo: DataRepository, state: GameState, code: String) -> void:
 	var entry := Regiment.edit_of(state, code)
 	var waypoints := StateRecord.from_pairs(entry.march.waypoints_m)
 	var route := route_m_of(repo, entry.at(), waypoints,
@@ -409,7 +409,7 @@ static func set_garrison(repo: DataRepository, state: GameState, code: String) -
 
 
 ## The facing from `at` toward `target` (whole metres): WarFront's whole degree.
-static func facing_to(at: Vector2i, target: Vector2i) -> int:
+static func _facing_to(at: Vector2i, target: Vector2i) -> int:
 	return MapCoords.facing_deg(Vector2(target - at))
 
 

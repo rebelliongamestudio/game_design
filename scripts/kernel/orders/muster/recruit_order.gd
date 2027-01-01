@@ -7,7 +7,7 @@ extends CrownOrder
 
 ## The levy that stands under the request's id keeps its receipt. A form that cannot be read, or one that comes under
 ## the id of another levy, is refused before anything else is asked.
-func answered_before() -> OrderOutcome:
+func _answered_before() -> OrderOutcome:
 	if request.target != "":
 		return OrderOutcome.refused(request.action_code, Msg.make("order.refused.recruit_has_no_target"))
 	var form := RecruitmentProject.Request.of(params)
@@ -25,7 +25,7 @@ func refusal(_fee: float) -> Dictionary:
 	return offer.error
 
 
-func may_fail() -> bool:
+func _may_fail() -> bool:
 	return true
 
 
