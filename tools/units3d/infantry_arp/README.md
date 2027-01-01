@@ -248,6 +248,8 @@ capture MARCH with `pivot_native.gd` (keys, quarter points and a 512 grid, `"bas
 
 Steps after the export:
 
+0. `../short_sword/swap.py` on the written file, for the infantry and the heavy infantry: the source's sword has a
+   star-shaped guard, the game's a straight bar (`../short_sword/README.md`).
 1. `.import` files: copies of the infantry's (loops, `force_disable_compression`, the pivot
    post-import script) with the paths renamed and `uid` / `path` / `dest_files` removed; one
    `--import` pass fills them.
