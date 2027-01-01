@@ -14,6 +14,8 @@ import cv2
 import numpy as np
 from scipy.spatial import cKDTree
 
+from shapes import JAW, LIFT, NECK, STEEP, THROAT
+
 HERE = Path(__file__).resolve().parent
 spec = importlib.util.spec_from_file_location("mail_maps", HERE.parent / "mail_soldier" / "maps.py")
 mm = importlib.util.module_from_spec(spec)
@@ -30,11 +32,7 @@ TONE = {"lamellar": {"hose": (0.200, 0.128, 0.082), "leather": (0.315, 0.185, 0.
 #        metal, roughness
 STUFF = {"steel": (0.45, 0.40), "iron": (0.45, 0.42), "lames": (0.45, 0.42), "cord": (0.0, 0.82), "cloth": (0.0, 0.88), "hose": (0.0, 0.86),
          "leather": (0.0, 0.60), "skin": (0.0, 0.58), "hair": (0.0, 0.78), "linen": (0.0, 0.85)}
-RELIEF = {"helmet": 0.35, "greave": 0.0, "hose": 0.5, "buckle": 0.0, "strap": 0.0, "armstrap": 0.0, "kneestrap": 0.0, "belt": 0.6, "splint": 0.25, "neck": 0.5}
-LIFT, STEEP = 1.27, np.radians(420)             # as in `body.py`
-JAW = ((-0.13, -0.08, -0.03, 0.05), (1.485, 1.495, 1.555, 1.570))       # the line from chin to nape, as in `rig.py`; the leather man's lies 25 mm higher
-NECK = {"lamellar": ((0, 20, 35, 45, 60, 75, 90, 105, 120, 140, 180), (1.398, 1.399, 1.405, 1.412, 1.428, 1.444, 1.444, 1.438, 1.431, 1.426, 1.424)),
-        "leather": ((0, 20, 35, 50, 60, 75, 90, 105, 120, 135, 150, 180), (1.394, 1.395, 1.401, 1.411, 1.419, 1.429, 1.434, 1.434, 1.428, 1.417, 1.410, 1.409))}
+RELIEF = {"helmet": 0.35, "greave": 0.0, "hose": 0.5, "buckle": 0.0, "strap": 0.0, "armstrap": 0.0, "kneestrap": 0.0, "belt": 0.6, "splint": 0.25}
 HOLE = ((57, 57, 60, 70, 80, 90, 100, 110, 118, 123, 126, 126, 123, 118, 110, 100, 90, 80, 70, 60, 57),
         (1.348, 1.345, 1.325, 1.299, 1.283, 1.277, 1.284, 1.299, 1.320, 1.338, 1.354, 1.358, 1.364, 1.376, 1.393, 1.396, 1.386, 1.380, 1.373, 1.362, 1.348))
 
@@ -105,6 +103,8 @@ def main(man, folder):
         a, h = unrolled(at)
         if kind == "cloth":
             bad = ~red
+        elif kind == "jerkin":
+            bad = red | (l > 0.48)
         elif kind in ("lames",) or name.startswith("guard"):
             bad = red
         elif name.startswith(("belt", "strap")):
@@ -115,12 +115,12 @@ def main(man, folder):
             bad = red & (l < 0.28) | (l < 0.03)
             if name == "head":                                  # specks of strap and collar on the bare throat
                 y = at[..., 1]
-                throat = at[..., 2] < np.interp(y, *JAW) + (0.025 if man == "leather" else 0)
+                throat = at[..., 2] < np.interp(y, *JAW[man])
                 good = l > 0.34
                 hue = r_ / np.maximum(g_, 0.02)
                 if (throat & ok & good).any():                  # cloth painted on the skin's edge
                     good &= hue < 1.12 * np.median(hue[throat & ok & good])
-                bad |= throat & (y > -0.07) & ~good
+                bad |= throat & (y > -0.07) & ~good | (at[..., 2] < np.interp(y, *THROAT[man]) + 0.003)
         bad = cv2.dilate((bad & ok).astype(np.uint8), np.ones((9, 9) if kind == "cloth" else (3, 3), np.uint8)) > 0
         ok = ok & ~bad
         baked = ok.sum() > 50
@@ -183,8 +183,13 @@ def main(man, folder):
                 hair = (l < 0.36) & (b[..., 0] > 1.3 * b[..., 2])
                 metal[:], rough[:] = STUFF["skin"]
                 rough[hair] = STUFF["hair"][1]
-            if name == "neck":
-                c = np.array([0.60, 0.42, 0.34]) * (1 + 0.03 * bn)[..., None]
+            if name == "neck":                                  # behind the strap, nothing to read
+                c = np.array([0.52, 0.36, 0.29]) * (1 + 0.03 * bn)[..., None]
+            # the skin that is made, in the collar and the sleeve, and a little beyond: one calm tone of his own
+            past = (at[..., 2] - np.interp(at[..., 1], *THROAT[man])) / 0.016 if name == "head" else (np.abs(at[..., 0]) - 0.716) / 0.020
+            edge = m & ok & (name != "neck") & (past > 0.2) & (past < 2.0) & (l > 0.34)
+            w = (1 - np.clip(past, 0, 1))[..., None] * ((at[..., 1] > -0.085) | (name != "head"))[..., None]
+            c = c if name == "neck" else c * (1 - w) + np.median(c[edge], 0) * (1 + 0.03 * bn)[..., None] * w
         elif kind == "jerkin":
             thread = (l > 1.28 * soft(l, m, n / 130)) & (at[..., 1] > 0.02) & (h > 1.30)
             thread = cv2.dilate(thread.astype(np.uint8), np.ones((11, 11), np.uint8)) > 0
@@ -228,7 +233,7 @@ def main(man, folder):
     shade = np.where(np.isin(part, [i for i, q in enumerate(names) if q.startswith(("sleeve", "cuirass", "collar", "vambrace", "guard"))]),
                      np.maximum(shade, 0.70), shade)            # he lifts his arms: the armpit is not always dark
     skin = np.isin(part, [i for i, k in enumerate(kinds) if k in ("skin", "head")])
-    out *= np.where(part == names.index("neck"), 1, np.where(skin, np.maximum(shade, 0.72), shade))[..., None]
+    out *= np.where(skin, np.maximum(shade, 0.72), shade)[..., None]
     out, mr, rel = (spread(x, full) for x in (out, mr, rel))
     dye = spread(dye[..., None], full)[..., 0]
     save = lambda suffix, img: cv2.imwrite(str(folder / (man + "_soldier" + suffix)), np.clip(np.rint(img[..., ::-1] * 255), 0, 255).astype(np.uint8))

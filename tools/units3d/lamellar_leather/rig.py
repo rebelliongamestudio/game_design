@@ -11,6 +11,8 @@ from pathlib import Path
 import numpy as np
 from scipy.spatial import cKDTree
 
+from shapes import JAW
+
 MAIL = Path(__file__).resolve().parent.parent / "mail_soldier"
 sys.path.insert(1, str(MAIL))
 spec = importlib.util.spec_from_file_location("mail_rig", MAIL / "rig.py")
@@ -31,9 +33,6 @@ FINGERS = {
     "leather": {"index": ((0.795, -0.075), (0.868, -0.107)), "middle": ((0.796, -0.046), (0.891, -0.056)),
                 "ring": ((0.793, -0.024), (0.875, -0.021)), "pinky": ((0.777, 0.000), (0.812, 0.034))}}
 THUMB = {"lamellar": ((0.722, -0.072, 1.398), (0.793, -0.128, 1.394)), "leather": ((0.715, -0.078, 1.390), (0.776, -0.145, 1.389))}
-#         the line under the jaw, from the chin to the nape: what is above it is the skull's
-JAW = {"lamellar": ((-0.13, -0.08, -0.03, 0.05), (1.485, 1.495, 1.555, 1.570)),
-       "leather": ((-0.13, -0.07, -0.02, 0.06), (1.510, 1.520, 1.580, 1.595))}
 
 
 def follow(b, ids, *parts, near=8):
@@ -116,11 +115,16 @@ def trunk(man):
             b.w[ids, b.at["shoulder" + side]] -= part
             b.w[ids, b.at["spine_03.x"]] += part
         m.even(b, ids, 8)
+        if man == "leather":                                     # his shoulders' edges lie on the sleeves, and rise with them
+            sleeve = cKDTree(b.v[b.ids("sleeve")]).query(b.v[ids])[1]
+            k = (0.9 * smooth(x, 0.130, 0.175) * smooth(z, 1.40, 1.46))[:, None]
+            b.w[ids] = b.w[ids] * (1 - k) + b.w[b.ids("sleeve")[sleeve]] * k
+            m.even(b, ids, 2)
         m.waist_down(b, allow, "cuirass")
         for side in "lr":                                        # the sleeve's beginning lies under the cuirass and stays there
             ids = b.ids("sleeve_" + side)
             near = cKDTree(b.v[b.ids("cuirass")]).query(b.v[ids])[0]
-            k = (smooth(np.abs(b.v[ids, 0]), 0.225, 0.165) * smooth(near, 0.060, 0.030))[:, None]
+            k = (smooth(np.abs(b.v[ids, 0]), 0.240, 0.175) * smooth(near, 0.075, 0.040))[:, None]
             own = b.w[ids].copy()
             follow(b, ids, "cuirass", near=4)
             b.w[ids] = own * (1 - k) + b.w[ids] * k
@@ -135,17 +139,14 @@ def trunk(man):
         b.w[ids, b.at["neck.x"]] += 0.75 * k[:, 0]
         b.w[ids, b.at["spine_03.x"]] += 0.25 * k[:, 0]
         m.even(b, ids, 2)
-        ids = b.ids("neck")                                      # seen only in the collar's opening
-        up = smooth(b.v[ids, 2], 1.50, 1.56)[:, None]
-        follow(b, ids, "collar", near=4)
-        b.w[ids] *= 1 - up
-        b.w[ids, b.at["neck.x"]] += up[:, 0]
         ids = b.ids("head")                                      # so does the throat where the collar lies on it
         near = cKDTree(b.v[b.ids("collar")]).query(b.v[ids])[0]
         k = ((1 - skull(b.v[ids], man)) * smooth(near, 0.060, 0.030))[:, None]
         own = b.w[ids].copy()
         follow(b, ids, "collar", near=4)
         b.w[ids] = own * (1 - k) + b.w[ids] * k
+        if len(b.ids("neck")):                                   # the skin behind the strap's slit
+            follow(b, b.ids("neck"), "head", near=4)
         for side in "lr":
             ids = b.ids("guard_" + side)
             if len(ids):                                        # a shoulder's row of lames: cuirass within, sleeve without
@@ -164,7 +165,7 @@ def thigh_share(z):
 
 def to_thighs(b, ids, left):
     """As the mail soldier's, but behind the cloth keeps more to the pelvis, and hangs when he squats."""
-    k = m.thigh_share(b.v[ids, 2]) * np.interp(b.v[ids, 1], (-0.02, 0.10), (0.92, 0.62))
+    k = m.thigh_share(b.v[ids, 2]) * np.interp(b.v[ids, 1], (-0.02, 0.09), (0.92, 0.62))
     b.w[ids] *= (1 - k)[:, None]
     for side, share in ((".l", left), (".r", 1 - left)):
         b.w[ids, b.at["thigh_twist" + side]] += k * share

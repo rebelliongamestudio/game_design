@@ -8,13 +8,13 @@ from source import Man
 
 HIGH = {
     "lamellar": {"cuirass": (0, 17), "collar": (1, 18), "sleeve_l": (1,), "guard_l": (0,), "splint_l": (14,), "hose_l": (3,), "skirt": (7,),
-                 "belt": (0,), "belt_end": (0,), "greave_l": (8,), "head": (5, 6, 12), "neck": (5,), "helmet": (4,), "hand_l": (1,), "shoe_l": (9,)},
+                 "belt": (0,), "belt_end": (0,), "greave_l": (8,), "head": (5, 6, 12), "helmet": (4,), "hand_l": (1,), "shoe_l": (9, 15)},
     "leather": {"cuirass": (1,), "collar": (13,), "sleeve_l": (11,), "vambrace_l": (3, 22, 23), "hose_l": (4, 17), "skirt": (0,), "belt": (1,),
                 "belt_end": (1,), "belt_tail": (1,), "head": (7, 21), "neck": (7, 21), "chinstrap": (16,), "helmet": (6,), "hand_l": (5,),
                 "knee_l": (15,), "boot_l": (2,)}}
 REACH = {"skirt": 0.016, "belt": 0.008, "belt_end": 0.008, "belt_tail": 0.008, "head": 0.006, "hand_l": 0.006, "collar": 0.010, "cuirass": 0.010,
          "sleeve_l": 0.014, "guard_l": 0.010, "splint_l": 0.008, "boot_l": 0.006, "shoe_l": 0.006, "knee_l": 0.008, "helmet": 0.006, "chinstrap": 0.005}
-DENSITY = {"head": 1.55, "neck": 0.5, "helmet": 0.9, "hand": 1.1, "cuirass": 1.25, "collar": 1.1, "guard": 1.25, "sleeve": 0.95, "skirt": 0.9,
+DENSITY = {"head": 1.55, "neck": 0.4, "helmet": 0.9, "hand": 1.1, "cuirass": 1.25, "collar": 1.1, "guard": 1.25, "sleeve": 0.95, "skirt": 0.9,
            "hose": 0.7, "buckle": 1.1, "belt": 1.1, "boot": 0.95}
 SHARP = {"plate": 38, "steel": 38, "buckle": 38, "leather": 45, "cloth": 60, "collar": 60, "skin": 60, "hose": 80, "lames": 32, "jerkin": 32}
 
