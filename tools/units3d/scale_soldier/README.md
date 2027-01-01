@@ -30,22 +30,27 @@ each is run stands in its head. They use the mail soldier's modules (`../mail_so
   is one strap.
 - The tunic under the coat is drawn in by 16 mm, or a raised thigh brings it through the scales.
 - The hands are 0.88 of their size, or the clips' fists close beside the grip.
-- The import's metal and roughness are not used: it calls cloth half metal.
+- The import's metal and roughness are not used: it calls cloth half metal. Under each armhole it has a stray bar and blurred
+  scales; the two rows below are laid over them (`PIT` in `maps.py`).
 
 ## What differs from the heavy infantry's clips
 
-Legs, hips, spine and head are the heavy infantry's to the last bit. In the arms:
+But for the two deaths, legs, hips, spine and head are the heavy infantry's to the last bit.
 
 - The wrist stays within 37 degrees in every clip (it was up to 81 on the sword's side, 111 on the shield's).
 - `DEFEND`, its falls and its rises have the militia's guard: the elbow down and the sword upright beside the shield.
 - In the clips of `CLEAR` an arm is turned by 8 to 11 degrees at the shoulder, so that the shield's rim clears the raised
   visor and the sword the thigh. So `MARCH` and both pivots have the shield a little further out.
+- In `DEATH` and `DEATH_2` the heavy infantryman comes to rest with his trunk 11 to 13 cm above the ground. Here the whole man
+  is tipped by 5 to 9 degrees and lowered by 8 to 9 cm while he falls, and lies on it (`settled`).
 - In all clips the upper arm's turn about itself is shared between two bones, and the right thumb lies over the grip.
 
 What the checks read: sword and shield do not touch him in `MARCH`, the pivots, `STANDBY`, `GARRISON`, `DEFEND` and `BRACE`.
 For single frames they still do in quick blows (`SLASH`: the sword grazes the helmet once; the shield's rim the visor in
 `ATTACK_VAR1` and `ATTACK_2`), and in `DEATH_2` the shield lies against his arm, as it does on the heavy infantryman. His
-soles slide 0 to 3 mm, as the heavy infantryman's. In the rises his heel or toe goes 30 to 49 mm under the ground.
+soles slide 0 to 3 mm, as the heavy infantryman's. In the deepest squats (`SLASH_3`, `BLOCK_3`) the thigh comes up to 18 mm
+through the tunic's hem. In the rises something of him goes 33 to
+51 mm under the ground for a moment.
 
 ## Size
 

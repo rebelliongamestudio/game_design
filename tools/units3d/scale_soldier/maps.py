@@ -15,11 +15,13 @@ from pathlib import Path
 
 import cv2
 import numpy as np
+from scipy.spatial import cKDTree
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "mail_soldier"))
 from maps import noise, raster, soft, spread  # noqa: E402
 
 GAME = 2048
+PIT = (0.012, 0.086), (1.177, 1.2015), 0.0255  # from and to (towards his back, up) and how far below the good rows lie
 #            colour (sRGB), metal, roughness, how much of the import's fine detail, of its slow changes, relief
 STUFF = {"scale": ((0.290, 0.290, 0.282), 0.55, 0.42, 1.0, 0.25, 1.0), "plate": ((0.360, 0.360, 0.355), 0.45, 0.40, 0.45, 0.0, 0.35),
          "cloth": ((0.420, 0.180, 0.180), 0.0, 0.88, 0.7, 0.25, 0.9), "leather": ((0.330, 0.185, 0.115), 0.0, 0.60, 0.8, 0.3, 0.9),
@@ -44,6 +46,20 @@ def sorts(rgb, among, own, px):
     return np.argmax(np.stack([score[n] for n in among]), 0)
 
 
+def armpits_mended(maps, at, where):
+    """The import has a stray bar and blurred scales under each armhole: that spot takes the two rows below it."""
+    (y0, y1), (z0, z1), down = PIT
+    for s in (1, -1):
+        side = at & (where[..., 0] * s > 0.10) & (where[..., 1] > y0 - 0.02) & (where[..., 1] < y1 + 0.02)
+        z = where[..., 2]
+        bad = side & (where[..., 1] > y0) & (where[..., 1] < y1) & (z > z0) & (z < z1)
+        good = np.argwhere(side & (z > z0 - down - 0.01) & (z < z0))
+        far, near = cKDTree(where[tuple(good.T)]).query(where[bad] - np.array([0, 0, down], np.float32))
+        took = tuple(good[near].T)
+        for m in maps:
+            m[bad] = m[took]
+
+
 def main(folder):
     folder = Path(folder)
     faces = np.load(folder / "faces.npz")
@@ -53,6 +69,7 @@ def main(folder):
     n = raw.shape[0]
     part, where = raster(faces, n)
     px = n / 4096
+    armpits_mended((raw, nor), part == names.index("torso"), where)
     base, got = raw[..., 2::-1].astype(np.float32) / 255, raw[..., 3] > 127
     relief, r_got = nor[..., 2::-1].astype(np.float32) / 127.5 - 1, nor[..., 3] > 127
     core = cv2.erode((ao[..., 3] > 250).astype(np.uint8), np.ones((3, 3), np.uint8)) > 0

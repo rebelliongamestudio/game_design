@@ -32,6 +32,13 @@ mail.FINGERS = {"index": ((0.762, -0.007), (0.838, -0.009)), "middle": ((0.762, 
                 "ring": ((0.760, 0.037), (0.842, 0.038)), "pinky": ((0.756, 0.059), (0.822, 0.059))}
 mail.THUMB = ((0.694, -0.020, 1.338), (0.758, -0.072, 1.346))
 mail.STEP = 9
+HANG = (1.02, 0.72)         # from the hip down to where what hangs there goes with the thigh: higher up the coat bulged
+
+
+def thigh_share(z):
+    return smooth(z, *HANG)
+
+
 HEAD = ("helmet", "visor", "face", "beard")
 
 
@@ -61,7 +68,7 @@ def tuck(b):
     w = 1 / (far + 0.004) ** 2
     cover = (out(q[outer])[near] * w).sum(1) / w.sum(1)
     lower = q[:, 2].min()
-    room = TUCK * smooth(p[:, 2], lower - 0.02, lower + 0.05) + 0.030 * smooth(p[:, 2], 0.84, 0.90)   # its top nobody sees
+    room = TUCK * smooth(p[:, 2], lower - 0.02, lower + 0.05) + 0.045 * smooth(p[:, 2], 0.80, 0.88)   # its top nobody sees
     k = np.minimum(1, (cover - room) / out(p))
     k = np.where(p[:, 2] > lower - 0.02, k, 1)
     b.v[hem, 0] *= k
@@ -119,7 +126,7 @@ def to_thighs(b, ids):
     left = np.clip(0.5 + 0.5 * x / wide, 0, 1)
     left = np.where(behind > 0, left * behind + smooth(x, -wide, wide) * (1 - behind), smooth(x, -wide, wide))
     between = behind * (1 - np.abs(2 * left - 1))
-    k = mail.thigh_share(z) * (1 - 0.30 * between)
+    k = thigh_share(z) * (1 - 0.30 * between)
     b.w[ids] *= (1 - k)[:, None]
     for side, share in ((".l", left), (".r", 1 - left)):
         b.w[ids, b.at["thigh_twist" + side]] += k * share
@@ -159,7 +166,7 @@ def trunk(b):
             to_thighs(b, ids)
     for side in "lr":
         ids = b.ids("hose_" + side)
-        up = 1 - mail.thigh_share(b.v[ids, 2])
+        up = 1 - thigh_share(b.v[ids, 2])
         b.w[ids] *= (1 - up)[:, None]
         b.w[ids, b.at["root.x"]] += up
     belt = b.ids("belt")
