@@ -105,8 +105,8 @@ func test_a_manor_is_named_and_placed_by_the_pack() -> void:
 	assert_eq(MapManors.code_of(r, 2), "shole_manor")
 	assert_eq(r.manor(2).province_code, "p")
 	assert_eq(MapManors.burg_of(r, 2), "shole")
-	assert_eq(LandMap.of(r).begins.manors_of("p"), [1, 2])
-	assert_eq(LandMap.of(r).begins.manors_of("none"), [])
+	assert_eq(LandMap.begins(r).manors_of("p"), [1, 2])
+	assert_eq(LandMap.begins(r).manors_of("none"), [])
 
 func test_find_takes_a_code_a_label_or_a_number() -> void:
 	var r := _repo()

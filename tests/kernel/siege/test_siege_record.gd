@@ -18,7 +18,7 @@ func _crown_town(walled: bool) -> String:
 	codes.sort()
 	for t: String in codes:
 		var prov := repo.burgs[t].province_code
-		if LandMap.of(repo).begins.realm_of(prov) == mine and TownWalls.is_fortified(repo, null, t) == walled:
+		if LandMap.begins(repo).realm_of(prov) == mine and TownWalls.is_fortified(repo, null, t) == walled:
 			return t
 	return ""
 

@@ -3,7 +3,7 @@ extends SubjectData
 ## The land of one reign: its realms, provinces, towns and manors, a tree (Place). `state.land`.
 ##
 ## It answers what follows from the tree and the places' own data, and writes them; what a rule works out from the map's tables (areas, harvests,
-## distances) stays with the rules. A place no reign has written is the map's own, shared by all (LandMap.begins): a copy
+## distances) stays with the rules. A place no reign has written is the map's own, shared by all (LandMap): a copy
 ## of the state copies four lists, and a write takes a clone.
 ##
 ## `lay` puts the map under it, as a campaign begins or is loaded. Asked before that it is an error, never "nobody's".
@@ -71,10 +71,10 @@ func lay(under: LandMap) -> void:
 	var said := tables()
 	var was := REVISIONS.map(func(key: StringName) -> int: return get(key))
 	map = under
-	realms = under.begins.realms.duplicate()
-	provinces = under.begins.provinces.duplicate()
-	towns = under.begins.towns.duplicate()
-	manors = under.begins.manors.duplicate()
+	realms = under.realms.duplicate()
+	provinces = under.provinces.duplicate()
+	towns = under.towns.duplicate()
+	manors = under.manors.duplicate()
 	strayed = {}
 	moved = {}
 	changed = {}
@@ -389,7 +389,7 @@ func __bring(ids: Array, into: int) -> void:
 		if home != Place.NONE and map.own_manors.get(home, Place.NONE) == id:
 			going.append(home)
 	for home in going:   # its country is hung anew: what stays behind, and what came here before it
-		for id in map.begins.towns[home - Place.TOWN].children:
+		for id in map.towns[home - Place.TOWN].children:
 			if not lies.has(id):
 				lies[id] = __province_id(manors[id - Place.MANOR])
 	var lay_in: Dictionary[int, int] = {}
@@ -737,7 +737,7 @@ func __of_the_manors() -> Dictionary[String, Dictionary]:
 	written_provinces.sort()
 	for id in written_provinces:
 		var here := provinces[id - Place.PROVINCE]
-		var begun := map.begins.provinces[id - Place.PROVINCE]
+		var begun := map.provinces[id - Place.PROVINCE]
 		if here.rural != begun.rural:
 			out["province_rural"][here.code] = here.rural
 		if here.urban != begun.urban:

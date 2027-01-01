@@ -43,7 +43,7 @@ static func of(repo: DataRepository, state: GameState) -> RealmBorders:
 ## The borders as they are now, the caller's own to keep or to hand to a thread. No state: the pack's.
 static func now(repo: DataRepository, state: GameState) -> RealmBorders:
 	if state == null:
-		return RealmBorders.new(repo, LandMap.of(repo).begins)
+		return RealmBorders.new(repo, LandMap.begins(repo))
 	return RealmBorders.new(repo, state.land)
 
 

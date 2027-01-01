@@ -60,7 +60,7 @@ static func series(repo: DataRepository) -> Array[Sheet]:
 		# unclaimed land is land too (a sheet for every cell with land); it
 		# names no kingdom, so it only counts toward having a sheet
 		var t: Dictionary = tallies.get_or_add(MapCoords.cell_of(repo, MapCoords.cell_center(repo, land), deg), {})
-		var kingdom := LandMap.of(repo).begins.realm_of(repo.manor(id).province_code)
+		var kingdom := LandMap.begins(repo).realm_of(repo.manor(id).province_code)
 		if kingdom != "":
 			t[kingdom] = int(t.get(kingdom, 0)) + 1
 	var keys: Array = tallies.keys()

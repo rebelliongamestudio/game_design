@@ -160,11 +160,11 @@ func test_the_crowns_provinces_pay_their_taxes_each_month() -> void:
 	var taken := ""
 	for province: String in s.land.provinces_of(realm):
 		if not MapManors.crown_controls(data, s, province) \
-				and not LandMap.of(data).begins.manors_of(province).is_empty():
+				and not LandMap.begins(data).manors_of(province).is_empty():
 			taken = province
 			break
 	assert_ne(taken, "", "the realm holds a province the crown does not")
-	for cell: int in LandMap.of(data).begins.manors_of(taken):
+	for cell: int in LandMap.begins(data).manors_of(taken):
 		MapManors.set_owner(data, s, cell, MapManors.crown(s), "bought")
 	assert_true(MapManors.crown_controls(data, s, taken))
 	var grown := RealmEconomy.realm(data, s).crown.tax

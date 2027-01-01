@@ -44,7 +44,7 @@ func test_every_place_names_the_one_above_it_and_is_named_by_it() -> void:
 func test_a_towns_country_and_what_is_near_it() -> void:
 	var strangers := 0
 	var reign := SuiteData.blank(repo)
-	for town in LandMap.of(repo).begins.towns:
+	for town in LandMap.begins(repo).towns:
 		var country := Array(town.children).map(func(id: int) -> int: return LandMap.of(repo).cells[id - Place.MANOR])
 		assert_eq(country, Array(TownStores.country_of(repo, town.code)), town.code)
 		strangers += town.near.filter(func(id: int) -> bool:
@@ -60,13 +60,13 @@ func test_a_town_goes_with_its_manor_and_its_country_is_hung_anew() -> void:
 	var own: int = land.map.cells[land.map.own_manors[town.id] - Place.MANOR]
 	land.join([own], to)
 	assert_eq(land.province_of_town(town.code), to)
-	for id in land.map.begins.towns[town.id - Place.TOWN].children:
+	for id in land.map.towns[town.id - Place.TOWN].children:
 		var cell: int = land.map.cells[id - Place.MANOR]
 		if cell != own:
 			assert_eq(land.province_of(cell), from, "what stays behind lies where it lay")
 			assert_eq(land.manor(cell).parent, land.province(from).id, "under its province, for its town is gone")
 	land.join([own], from)
-	for id in land.map.begins.towns[town.id - Place.TOWN].children:
+	for id in land.map.towns[town.id - Place.TOWN].children:
 		assert_eq(land.at(id).parent, town.id, "the town is back, and has its country again")
 	__check_both_ways()
 
@@ -79,7 +79,7 @@ func test_a_copy_goes_its_own_way() -> void:
 	other.move_province(province, realm)
 	assert_eq(other.realm_of(province), realm)
 	assert_eq(land.realm_of(province), was)
-	assert_eq(LandMap.of(repo).begins.realm_of(province), was, "nor is the map written")
+	assert_eq(LandMap.begins(repo).realm_of(province), was, "nor is the map written")
 	assert_lt(other.changed.size(), 5, "three places were written, and no more are its own")
 
 
@@ -160,14 +160,27 @@ static func __written(code: String) -> Array[String]:
 	return out
 
 
+## A map and the land it begins with are gone once the repository has let them go: two that held each other would stay for good.
+func test_a_map_nobody_has_is_freed() -> void:
+	var other := SuiteData.repo()
+	other.balance["test_variant"] = 1   # a map of its own, not the one the suite shares
+	var map: WeakRef = weakref(LandMap.of(other))
+	var begins: WeakRef = weakref(LandMap.begins(other))
+	assert_eq(LandMap.begins(other).map, map.get_ref())
+	other.derived_cache.drop(&"land_map")
+	assert_null(begins.get_ref())
+	assert_null(map.get_ref())
+
+
 ## The map's own lists refuse a write, and a reign that has written a place has lists of its own.
 func test_what_the_map_says_cannot_be_written() -> void:
 	var map := LandMap.of(repo)
-	for list: Array in [map.begins.realms, map.begins.provinces, map.begins.towns, map.begins.manors]:
+	for list: Array in [map.realms, map.provinces, map.towns, map.manors]:
+		assert_true(list.is_read_only())
 		assert_true(list.all(func(place: Place) -> bool: return place.children.is_read_only()))
-	assert_true(map.begins.provinces.all(func(province: Province) -> bool: return province.manors.is_read_only()))
-	assert_true(map.begins.towns.all(func(town: Town) -> bool: return town.near.is_read_only()))
-	assert_true(map.begins.manors.all(func(manor: Manor) -> bool:
+	assert_true(map.provinces.all(func(province: Province) -> bool: return province.manors.is_read_only()))
+	assert_true(map.towns.all(func(town: Town) -> bool: return town.near.is_read_only()))
+	assert_true(map.manors.all(func(manor: Manor) -> bool:
 		return manor.buildings.is_read_only() and manor.works.is_read_only() and manor.idle.is_read_only()))
 	for i in 5:
 		__move_something()
@@ -234,7 +247,7 @@ func test_a_save_names_the_people_that_are_not_as_the_map_has_them() -> void:
 	land.set_people(code, "rural_population", begun + 5)
 	assert_eq(land.tables()["province_rural"], {code: begun + 5})
 	assert_eq(land.tables()["province_urban"], {})
-	assert_eq(LandMap.of(repo).begins.province(code).rural, begun, "the map stays")
+	assert_eq(LandMap.begins(repo).province(code).rural, begun, "the map stays")
 	land.set_people(code, "rural_population", begun)
 	assert_eq(land.tables()["province_rural"], {}, "back as it began, nothing to save")
 

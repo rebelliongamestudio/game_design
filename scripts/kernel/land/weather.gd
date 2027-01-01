@@ -27,7 +27,7 @@ static func tier_of_province(repo: DataRepository, province: String) -> String:
 	if seat != null:
 		cell = MapEconomy.cell_at(repo, seat.at)
 	if not repo.cells.has(cell):
-		var ids := LandMap.of(repo).begins.manors_of(province)
+		var ids := LandMap.begins(repo).manors_of(province)
 		cell = int(ids[0]) if not ids.is_empty() else -1
 	var tier := "plains"
 	if repo.cells.has(cell):

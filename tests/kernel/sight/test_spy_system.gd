@@ -44,7 +44,7 @@ func _foreign_manor(s: GameState) -> int:
 ## A manor of the crown's home province with no town in it.
 func _home_plain(s: GameState) -> int:
 	var towns := _town_cells()
-	for id in LandMap.of(repo).begins.manors_of(MapManors.home_province(repo, s)):
+	for id in LandMap.begins(repo).manors_of(MapManors.home_province(repo, s)):
 		if not towns.has(int(id)):
 			return int(id)
 	return -1
@@ -380,7 +380,7 @@ func _uncontrolled_realm_cell(s: GameState) -> int:
 	assert_ne(rival, "", "a rival house exists")
 	var towns := _town_cells()
 	var pick := -1
-	for id in LandMap.of(repo).begins.manors_of(home):
+	for id in LandMap.begins(repo).manors_of(home):
 		MapManors.set_owner(repo, s, int(id), rival, "test: the province slips from the crown")
 		if pick < 0 and not towns.has(int(id)):
 			pick = int(id)

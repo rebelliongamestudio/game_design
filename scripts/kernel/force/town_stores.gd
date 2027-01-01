@@ -93,11 +93,11 @@ static func country_of(repo: DataRepository, town: String) -> Array[int]:
 	var kept := repo.derived_cache.bucket(&"town_country")   # town -> its manors
 	if not kept.has(town):
 		var province := repo.province_of_burg(town)
-		var towns := LandMap.of(repo).begins.towns_of(province)
+		var towns := LandMap.begins(repo).towns_of(province)
 		for other in towns:
 			var none: Array[int] = []
 			kept[other] = none
-		for cell: int in LandMap.of(repo).begins.manors_of(province):
+		for cell: int in LandMap.begins(repo).manors_of(province):
 			var own := MapManors.burg_of(repo, cell)
 			kept[own if own in towns else nearest(repo, MapCoords.cell_center(repo, repo.cells[cell]), towns)].append(cell)
 	return kept[town]

@@ -239,7 +239,7 @@ func test_a_manor_card_buys_the_manor_from_its_button() -> void:
 	var realm := session.kernel.data.resolve_realm("player_realm")
 	var cell := -1
 	for province: String in session.kernel.state.land.provinces_of(realm):
-		for c: int in LandMap.of(session.kernel.data).begins.manors_of(province):
+		for c: int in LandMap.begins(session.kernel.data).manors_of(province):
 			if not MapManors.is_crowns(session.kernel.data, session.kernel.state, c) \
 					and ManorPrice.purchase_of(session.kernel.data, session.kernel.state, c).kind == "domestic":
 				cell = c
@@ -540,7 +540,7 @@ func test_a_foreign_manor_card_offers_its_spy_first_and_wastes_no_room() -> void
 	for box: Control in [p.card_stats.rates_box(), p.features_row(), p.production_box(), p.rows()]:
 		assert_false(box.visible, "an empty section takes no room: " + String(box.name))
 	# ...and a full card keeps its own sections and order.
-	var home := LandMap.of(session.kernel.data).begins.manors_of(MapManors.home_province(session.kernel.data, session.kernel.state))
+	var home := LandMap.begins(session.kernel.data).manors_of(MapManors.home_province(session.kernel.data, session.kernel.state))
 	p.show_target(MapTarget.manor(int(home[0])))
 	await wait_process_frames(1)
 	assert_true(p.card_stats.rates_box().visible, "a manor the crown controls shows its output")
