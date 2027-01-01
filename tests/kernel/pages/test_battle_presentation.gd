@@ -166,10 +166,15 @@ func _parley_battle() -> Battle:
 	return b
 
 
+## The parley's question as its window is told it.
+func __asked(pending: KingQuestion) -> DecisionView.Parley:
+	return BattlePresentation.decision(repo, state, pending) as DecisionView.Parley
+
+
 func test_parley_decision_view_names_men_odds_and_worst() -> void:
 	var b := _parley_battle()
 	var pending: KingQuestion = BattleParley.offer(repo, state, b.id).decision
-	var view := BattlePresentation.decision(repo, state, pending)
+	var view := __asked(pending)
 	assert_eq(view.kind, "parley")
 	assert_eq(view.step, "duel")
 	assert_null(view.enemy, "no call: no enemy man")
@@ -188,7 +193,7 @@ func test_parley_decision_view_names_men_odds_and_worst() -> void:
 	var called := BattleParley.champions(repo, state, b, "att")[0]
 	pending.called = called
 	pending.choices = ["champion:" + id, "refuse"]
-	view = BattlePresentation.decision(repo, state, pending)
+	view = __asked(pending)
 	assert_eq(view.enemy.id, called)
 	assert_eq(view.options.back().choice, "refuse")
 	assert_eq(view.options.back().price, BattleParley.refusal_price(repo, state, b, called))
@@ -202,10 +207,10 @@ func test_story_cast_worst_is_wounded() -> void:
 	var id := pending.choices[0].trim_prefix("champion:")
 	SuiteData.own(repo.commissions, id)
 	repo.commissions[id].story_cast = true
-	assert_eq(Msg.key_of(BattlePresentation.decision(repo, state, pending).options[0].worst), "battle.duel.worst.wounded")
+	assert_eq(Msg.key_of(__asked(pending).options[0].worst), "battle.duel.worst.wounded")
 	SuiteData.own(repo.commissions, id)
 	repo.commissions[id].story_cast = false
-	assert_eq(Msg.key_of(BattlePresentation.decision(repo, state, pending).options[0].worst), "battle.duel.worst.killed")
+	assert_eq(Msg.key_of(__asked(pending).options[0].worst), "battle.duel.worst.killed")
 
 
 func test_map_snapshot_carries_the_duel_only_on_its_day() -> void:
@@ -277,10 +282,10 @@ func test_the_odds_word_follows_the_odds_against_the_enemys_best_fighter() -> vo
 		c.attributes["health"] = 50
 	them.skills["sk_martial"] = 40
 	me.skills["sk_martial"] = 80
-	assert_eq(Msg.key_of(BattlePresentation.decision(repo, state, pending).options[0].odds_word), "battle.duel.odds.better")
+	assert_eq(Msg.key_of(__asked(pending).options[0].odds_word), "battle.duel.odds.better")
 	me.skills["sk_martial"] = 10
 	them.skills["sk_martial"] = 70
-	assert_eq(Msg.key_of(BattlePresentation.decision(repo, state, pending).options[0].odds_word), "battle.duel.odds.worse")
+	assert_eq(Msg.key_of(__asked(pending).options[0].odds_word), "battle.duel.odds.worse")
 	me.skills["sk_martial"] = 40
 	them.skills["sk_martial"] = 40
-	assert_eq(Msg.key_of(BattlePresentation.decision(repo, state, pending).options[0].odds_word), "battle.duel.odds.even")
+	assert_eq(Msg.key_of(__asked(pending).options[0].odds_word), "battle.duel.odds.even")
