@@ -47,15 +47,20 @@ def dump(out):
         for g in v.groups:
             if names[g.group] in keep:
                 w[v.index, keep.index(names[g.group])] = g.weight
-    mv, mf, loops = _triangles(mail)
-    me = mail.data
-    part = np.array([me.attributes["part"].data[t.polygon_index].value for t in me.loop_triangles])
-    normal = np.array([n.vector for n in me.corner_normals])
-    uv = {n: np.array([x.uv for x in me.uv_layers[n].data]) for n in ("atlas", "mail")}
     np.savez(out, keep=np.array(keep), M0=np.array([rig.data.bones[n].matrix_local for n in keep]),
              tail=np.array([rig.data.bones[n].tail_local for n in keep]), G=np.array([rig.pose.bones[n].matrix for n in keep]),
-             iv=iv, if_=i_f, W=w, mv=mv, mf=mf, part=part, parts=np.array(json.loads(mail["parts"])),
-             kinds=np.array(json.loads(mail["kinds"])), normal=normal[loops], atlas=uv["atlas"][loops], mail=uv["mail"][loops])
+             iv=iv, if_=i_f, W=w, **corners(mail))
+
+
+def corners(body):
+    """A joined body, triangle by triangle: places, parts, normals and the two maps (the second only where he has mail)."""
+    mv, mf, loops = _triangles(body)
+    me = body.data
+    part = np.array([me.attributes["part"].data[t.polygon_index].value for t in me.loop_triangles])
+    normal = np.array([n.vector for n in me.corner_normals])
+    uv = [np.array([x.uv for x in me.uv_layers[n if n in me.uv_layers else "atlas"].data]) for n in ("atlas", "mail")]
+    return dict(mv=mv, mf=mf, part=part, parts=np.array(json.loads(body["parts"])), kinds=np.array(json.loads(body["kinds"])),
+                normal=normal[loops], atlas=uv[0][loops], mail=uv[1][loops])
 
 
 def stand(rigged):

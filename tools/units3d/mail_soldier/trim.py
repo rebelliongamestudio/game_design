@@ -68,19 +68,20 @@ def _despeckle(bm, drop):
                 drop[patch] = not state
 
 
-def run():
-    col = bpy.data.collections.get("mail_trimmed") or bpy.data.collections.new("mail_trimmed")
-    if col.name not in [c.name for c in bpy.data.collections["mail_soldier"].children]:
-        bpy.data.collections["mail_soldier"].children.link(col)
+def run(work="mail_soldier", into="mail_trimmed", source="tripo_part_%d", trimmed="t_%02d", count=PARTS, scale=SCALE):
+    """`count` parts named `source` become `trimmed`, in the collection `into` of `work`."""
+    col = bpy.data.collections.get(into) or bpy.data.collections.new(into)
+    if col.name not in [c.name for c in bpy.data.collections[work].children]:
+        bpy.data.collections[work].children.link(col)
     for o in list(col.objects):
         bpy.data.meshes.remove(o.data)
     parts = []
-    for i in range(PARTS):
-        src = bpy.data.objects["tripo_part_%d" % i]
+    for i in range(count):
+        src = bpy.data.objects[source % i]
         me = src.data.copy()
         me.transform(src.matrix_world)
-        me.transform(Matrix.Scale(SCALE, 4))
-        ob = bpy.data.objects.new("t_%02d" % i, me)
+        me.transform(Matrix.Scale(scale, 4))
+        ob = bpy.data.objects.new(trimmed % i, me)
         col.objects.link(ob)
         parts.append(ob)
     bpy.context.view_layer.update()
