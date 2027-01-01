@@ -44,8 +44,8 @@ def follow(b, ids, *parts, near=8):
 
 
 def lie_on(b, ids, *parts, n=12):
-    """Each of these points moves as the spot of cloth right under it, between the cloth's own points."""
-    f = b.f[np.isin(b.part[b.f[:, 0]], np.setdiff1d(b.part[b.ids(*parts)], b.part[ids]))]        # "belt" finds "belt_end" too
+    """Each of these points moves as the spot of `parts` (whole names) right under it, between their own points."""
+    f = b.f[np.isin(b.part[b.f[:, 0]], [b.names.index(p) for p in parts])]
     share = np.array([(i, j, n - i - j) for i in range(n + 1) for j in range(n + 1 - i)]) / n
     spots = np.einsum("kc,fcd->fkd", share, b.v[f]).reshape(-1, 3)
     at = cKDTree(spots).query(b.v[ids])[1]
@@ -126,7 +126,7 @@ def trunk(man):
         m.even(b, ids, 8)
         if man == "leather":                                     # his shoulders' edges lie on the sleeves, and rise with them
             sleeve = cKDTree(b.v[b.ids("sleeve")]).query(b.v[ids])[1]
-            k = (0.9 * smooth(x, 0.130, 0.175) * smooth(z, 1.40, 1.46))[:, None]
+            k = (0.95 * smooth(x, 0.120, 0.165) * smooth(z, 1.40, 1.46))[:, None]
             b.w[ids] = b.w[ids] * (1 - k) + b.w[b.ids("sleeve")[sleeve]] * k
             m.even(b, ids, 2)
         m.waist_down(b, allow, "cuirass")
@@ -135,12 +135,11 @@ def trunk(man):
             near = cKDTree(b.v[b.ids("cuirass")]).query(b.v[ids])[0]
             k = (smooth(np.abs(b.v[ids, 0]), 0.240, 0.175) * smooth(near, 0.075, 0.040))[:, None]
             own = b.w[ids].copy()
-            follow(b, ids, "cuirass", near=4)
+            lie_on(b, ids, "cuirass")
             b.w[ids] = own * (1 - k) + b.w[ids] * k
-            m.even(b, ids, 1)
         ids = b.ids("collar")
         z = b.v[ids, 2]
-        follow(b, ids, "cuirass", near=4)
+        lie_on(b, ids, "cuirass")
         # what lies under the cuirass's edge stays there, what stands free goes with the neck
         free = cKDTree(b.v[b.ids("cuirass")]).query(b.v[ids])[0]
         k = (smooth(z, 1.44, 1.53) * smooth(free, 0.008, 0.032))[:, None]

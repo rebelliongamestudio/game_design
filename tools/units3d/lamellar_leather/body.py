@@ -616,7 +616,7 @@ def into_collar(man, ob):
     bm.free()
 
 
-def under(name):
+def under(name, deep=0.016):
     """What of a part (the sleeve's first rings) would lie over the cuirass is drawn in under it."""
     me = bpy.data.objects[ms.PREFIX + "cuirass"].data
     tree = BVHTree.FromPolygons([tuple(p.co) for p in me.vertices], [tuple(p.vertices) for p in me.polygons])
@@ -627,8 +627,8 @@ def under(name):
         climb = np.arctan2(z - LIFT, np.hypot(x, y))
         o, d = ray(np.arctan2(x, -y), LIFT + climb / STEEP if z > LIFT else z)
         r, hit = (v.co - o).length, tree.ray_cast(o + d * 0.45, -d, 0.44)[0]
-        if hit is not None and r > (hit - o).length - 0.008:
-            v.co = o + d * ((hit - o).length - 0.009)
+        if hit is not None and r > (hit - o).length - deep:
+            v.co = o + d * ((hit - o).length - deep)
 
 
 def settle():
@@ -848,7 +848,7 @@ def lamellar(dk, man):
     hose(man, (3,), (), (0.95, 0.88, 0.8, 0.72, 0.65, 0.6, 0.56, 0.525, 0.485, 0.455, 0.42, 0.385, 0.35, 0.28), (8,), 0.36)
     skirt(man), belt(man)
     strap_end(man, "belt_end", 0, (-12, 77), (1.027, 1.019, 1.006, 0.988, 0.967), 0.0145, 0.006)
-    belt_buckle(man, -8, 1.026), arm_strap(man), cuirass(man), collar(man), under("sleeve_l"), settle()
+    belt_buckle(man, -8, 1.026), arm_strap(man), cuirass(man), collar(man), under("sleeve_l"), under("collar", 0.010), settle()
     ms._tree = lambda ids, trimmed=False: man.tree(tuple(ids))
     ms.greave("l", 8)
     ms.straps("l", (0.327, 0.118))
@@ -872,7 +872,7 @@ def leather(dk, man):
     hose(man, (4, 17), (15,), (0.95, 0.88, 0.8, 0.72, 0.65, 0.6, 0.56, 0.525, 0.485, 0.455, 0.42, 0.39, 0.33), (2,), 0.385)
     skirt(man), belt(man)
     strap_end(man, "belt_end", 1, (-13, 38), (1.073, 1.074, 1.075, 1.060, 1.037), 0.0140, 0.006)
-    belt_buckle(man, -7, 1.073), bands_all_round(man), cuirass(man), collar(man), under("sleeve_l"), settle()
+    belt_buckle(man, -7, 1.073), bands_all_round(man), cuirass(man), collar(man), under("sleeve_l"), under("collar", 0.010), settle()
     behind_the_strap(man, (7, 21))
     hanging_end(man, 1, ((0.030, 0.062), (0.945, 1.062)))
     ms._tree = lambda ids, trimmed=False: man.tree(tuple(ids))
@@ -880,7 +880,7 @@ def leather(dk, man):
 
     tables = {
         "head": ((7, 21), None, 1700, "head", 53, 0, None, 100, ()),
-        "chinstrap": ((16,), lambda m: m[:, 2] > 1.512, 560, "leather", 45, 2, 0.002, 200, ()),
+        "chinstrap": ((16,), None, 560, "leather", 45, 2, 0.002, 200, (((0, 0, 1.514), (0, 0, -1)),)),
         "helmet": ((6,), lambda m: np.abs(m - (-0.092, 0.0025, 1.674)).max(1) > 0.006, 1060, "plate", 34, 0, None, 100, ()),
         "hand_l": ((5,), None, 680, "skin", 52, 0, None, 400, (((0.690, 0, 0), (-1, 0, 0)),)),
         "knee_l": ((15,), None, 320, "leather", 42, 2, 0.002, 200, (((0, 0.030, 0), (0, 1, 0)),)),
