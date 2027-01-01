@@ -194,6 +194,8 @@ map3d_pose_full_px,200,"MILITARY's 3D piece: a figure this many pixels of the 3D
 map3d_pose_mid_px,80,"MILITARY's 3D piece: from this height to map3d_pose_full_px a figure is posed map3d_pose_mid_hz times a second while it stands, and in every frame while it does more; under it, less often"
 map3d_pose_mid_hz,30,"MILITARY's 3D piece: poses a second of a middle-sized figure that stands, and of a small one that walks or fights"
 map3d_pose_small_hz,15,"MILITARY's 3D piece: poses a second of a figure under map3d_pose_mid_px that stands"
+map3d_pose_cloth_px,110,"MILITARY's 3D piece: under this many pixels of the 3D view high, a figure whose cloth hangs on bones of its own (the scale infantry's skirt) leaves them still, hung as they are in the mean of the clip he plays (FarCloth)"
+map3d_pose_cloth_margin,0.1,"MILITARY's 3D piece: its cloth moves again only when a figure is this share higher than map3d_pose_cloth_px, so a zoom resting at the line never flickers"
 map3d_still_after_s,1.5,"3D MAP, the clock stopped: real seconds a new map moves before everything on it stands still (Map3DMotion), so that what stands is a map alive"
 map3d_weather_look,1,"3D MAP weather look: 1 draws the weather on the ground, the clouds and the falling rain and snow; 0 leaves only the HUD marks"
 map3d_unit_sound_near_m,1500,"MILITARY's 3D piece: a MARCHING piece's loop (Map3DUnitSound, GameArt.UNIT_SOUNDS) plays at full map3d_unit_sound_db when the camera stands this many world metres from it or nearer — the camera's distance, not the engine's attenuation (the zoom spans map3d_zoom_min_m..map3d_zoom_max_m)"

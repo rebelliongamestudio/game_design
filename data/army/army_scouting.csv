@@ -9,3 +9,4 @@ heavy_infantry,12,120,a slow column sees less far ahead
 militia,15,120,the infantry's value
 spearman,15,120,the infantry's value
 halberdier,15,120,the infantry's value
+scale_infantry,15,120,the infantry's value

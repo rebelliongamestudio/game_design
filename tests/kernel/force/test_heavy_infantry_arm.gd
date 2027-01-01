@@ -13,24 +13,24 @@ func before_each() -> void:
 func test_heavy_base_is_its_matchup_mean() -> void:
 	# vs infantry (1100+1200)/2, archers (1000+1200)/2, cavalry (1100+1300)/2, artillery (1100+800)/2,
 	# axemen (1100+1000)/2, heavy (1000+1000)/2, militia (1300+1300)/2, spearman (1100+1200)/2,
-	# halberdier (900+800)/2:
-	# (1150 + 1100 + 1200 + 950 + 1050 + 1000 + 1300 + 1150 + 850) / 9 = 9750 / 9 = 1083 (whole)
-	assert_eq(ArmyPower.arm_base(repo, "", "heavy_infantry", 0), 1083)
+	# halberdier (900+800)/2, scale infantry (1100+1000)/2:
+	# (1150 + 1100 + 1200 + 950 + 1050 + 1000 + 1300 + 1150 + 850 + 1050) / 10 = 10800 / 10 = 1080
+	assert_eq(ArmyPower.arm_base(repo, "", "heavy_infantry", 0), 1080)
 
 
 func test_every_other_arm_counts_its_heavy_row() -> void:
-	# Each arm's row against heavy infantry joins its mean (ArmyPower.arm_base); the last three terms of
-	# each sum are its militia, spearman and halberdier rows.
-	# infantry: (1000 + 950 + 1050 + 1000 + 900 + (900+900)/2 + 1150 + 1000 + 1000) / 9 = 8950 / 9 = 994 (whole)
-	assert_eq(ArmyPower.arm_base(repo, "", "infantry", 0), 994)
-	# archers: (1000 + 1000 + 750 + 950 + 1000 + (900+800)/2 + 1100 + 850 + 850) / 9 = 8350 / 9 = 927 (whole)
-	assert_eq(ArmyPower.arm_base(repo, "", "archers", 0), 927)
-	# cavalry: (950 + 1250 + 1000 + 1200 + 1150 + (800+800)/2 + 1200 + 700 + 850) / 9 = 9100 / 9 = 1011 (whole)
-	assert_eq(ArmyPower.arm_base(repo, "", "cavalry", 0), 1011)
-	# artillery: (900 + 850 + 700 + 1000 + 900 + (1200+700)/2 + 900 + 1000 + 1000) / 9 = 8200 / 9 = 911 (whole)
-	assert_eq(ArmyPower.arm_base(repo, "", "artillery", 0), 911)
-	# axemen: (1150 + 1000 + 800 + 1050 + 1000 + (1100+900)/2 + 1200 + 1200 + 1200) / 9 = 9600 / 9 = 1066 (whole)
-	assert_eq(ArmyPower.arm_base(repo, "", "axemen", 0), 1066)
+	# Each arm's row against heavy infantry joins its mean (ArmyPower.arm_base); the last four terms of
+	# each sum are its militia, spearman, halberdier and scale infantry rows.
+	# infantry: (1000 + 950 + 1050 + 1000 + 900 + (900+900)/2 + 1150 + 1000 + 1000 + 950) / 10 = 9900 / 10 = 990
+	assert_eq(ArmyPower.arm_base(repo, "", "infantry", 0), 990)
+	# archers: (1000 + 1000 + 750 + 950 + 1000 + (900+800)/2 + 1100 + 850 + 850 + 900) / 10 = 9250 / 10 = 925
+	assert_eq(ArmyPower.arm_base(repo, "", "archers", 0), 925)
+	# cavalry: (950 + 1250 + 1000 + 1200 + 1150 + (800+800)/2 + 1200 + 700 + 850 + 950) / 10 = 10050 / 10 = 1005
+	assert_eq(ArmyPower.arm_base(repo, "", "cavalry", 0), 1005)
+	# artillery: (900 + 850 + 700 + 1000 + 900 + (1200+700)/2 + 900 + 1000 + 1000 + 950) / 10 = 9150 / 10 = 915
+	assert_eq(ArmyPower.arm_base(repo, "", "artillery", 0), 915)
+	# axemen: (1150 + 1000 + 800 + 1050 + 1000 + (1100+900)/2 + 1200 + 1200 + 1200 + 950) / 10 = 10550 / 10 = 1055
+	assert_eq(ArmyPower.arm_base(repo, "", "axemen", 0), 1055)
 
 func test_heavy_is_poor_in_rough_ground() -> void:
 	assert_eq(ArmyTerrain.terrain_factor(repo, "jungle", "heavy_infantry", "defend", ""), 700)

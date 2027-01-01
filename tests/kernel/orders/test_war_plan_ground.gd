@@ -36,19 +36,19 @@ func _land_code() -> String:
 
 
 ## Hand figures (test_army_power.gd): 2,000 archers at the assumed training 10
-## and morale 75 — plains 974 both ways; hills defend 1120 (x1150), attack
-## 1023 (x1050). The slip's factor is the ratio of those whole powers:
-## 1120*1000/974 = 1149, 1023*1000/974 = 1050; men 2000*1149/1000 = 2298,
-## 2000*1050/1000 = 2100.
+## and morale 75 — plains 972 both ways; hills defend 1117 (x1150), attack
+## 1020 (x1050). The slip's factor is the ratio of those whole powers:
+## 1117*1000/972 = 1149, 1020*1000/972 = 1049; men 2000*1149/1000 = 2298,
+## 2000*1049/1000 = 2098.
 func test_men_on_this_ground_by_hand() -> void:
 	var at := _open("hills")
 	assert_ne(at, Vector2(-1, -1), "the pack has open hills")
 	var r := WarGround.plan_reading(repo, state, "archers", 2000, WarPlans.UNKNOWN, at, "")
 	var p := r.supposed
 	assert_eq(p.defend_f, 1149)
-	assert_eq(p.attack_f, 1050)
+	assert_eq(p.attack_f, 1049)
 	assert_eq(p.defend, 2298)
-	assert_eq(p.attack, 2100)
+	assert_eq(p.attack, 2098)
 	assert_eq(r.terrain, "hills")
 
 
@@ -60,7 +60,7 @@ func test_the_slip_writes_men_and_factors() -> void:
 	assert_eq(texts[1], "Unknown")
 	assert_true(texts.has("2,000 archers · assumed %s" % Words.text(NameAnswers.of_the_tables(repo), ArmySystem.training_grade(repo, int(repo.bal("war_plan_training")))).to_lower()))
 	assert_true(texts.has("Defends as 2,298 (×1.15 hills)"), str(texts))
-	assert_true(texts.has("Attacks as 2,100 (×1.05)"), str(texts))
+	assert_true(texts.has("Attacks as 2,098 (×1.05)"), str(texts))
 
 
 ## A town a foreign kingdom holds: its works count for that side only.

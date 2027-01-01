@@ -23,7 +23,7 @@ func test_admitted_phase_hand_cases() -> void:
 
 
 func test_every_installed_arm_has_a_policy() -> void:
-	for arm: String in ["infantry", "archers", "cavalry", "artillery", "royal", "axemen", "heavy_infantry", "militia", "spearman", "halberdier"]:
+	for arm: String in ["infantry", "archers", "cavalry", "artillery", "royal", "axemen", "heavy_infantry", "militia", "spearman", "halberdier", "scale_infantry"]:
 		var gait := Map3DLocomotionPolicy.policy(arm)
 		assert_eq(gait.error, "", arm)
 

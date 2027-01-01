@@ -12,16 +12,16 @@ func before_each() -> void:
 
 func test_axe_base_is_its_matchup_mean() -> void:
 	# ((1300+1000)/2 + (1100+900)/2 + (900+700)/2 + (1200+900)/2 + (1000+1000)/2 + (1100+900)/2
-	# + (1300+1100)/2 + (1300+1100)/2 + (1300+1100)/2) / 9
-	# = (1150 + 1000 + 800 + 1050 + 1000 + 1000 + 1200 + 1200 + 1200) / 9 = 9600 / 9 = 1066 (whole; the last three terms
-	# are its militia, spearman and halberdier rows)
-	assert_eq(ArmyPower.arm_base(repo, "", "axemen", 0), 1066)
+	# + (1300+1100)/2 + (1300+1100)/2 + (1300+1100)/2 + (1000+900)/2) / 10
+	# = (1150 + 1000 + 800 + 1050 + 1000 + 1000 + 1200 + 1200 + 1200 + 950) / 10 = 10550 / 10 = 1055 (the last four terms
+	# are its militia, spearman, halberdier and scale infantry rows)
+	assert_eq(ArmyPower.arm_base(repo, "", "axemen", 0), 1055)
 
 
 func test_infantry_base_counts_its_axe_row() -> void:
-	# (1000 + 950 + 1050 + 1000 + (1000+800)/2 + (900+900)/2 + (1200+1100)/2 + (900+1100)/2 + (1000+1000)/2) / 9
-	# = 8950 / 9 = 994 (whole; the last terms are its heavy-infantry, militia, spearman and halberdier rows)
-	assert_eq(ArmyPower.arm_base(repo, "", "infantry", 0), 994)
+	# (1000 + 950 + 1050 + 1000 + (1000+800)/2 + (900+900)/2 + (1200+1100)/2 + (900+1100)/2 + (1000+1000)/2 + (1000+900)/2) / 10
+	# = 9900 / 10 = 990 (the last terms are its heavy-infantry, militia, spearman, halberdier and scale infantry rows)
+	assert_eq(ArmyPower.arm_base(repo, "", "infantry", 0), 990)
 
 
 func test_axe_forest_and_jungle() -> void:

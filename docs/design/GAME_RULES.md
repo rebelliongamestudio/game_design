@@ -90,7 +90,7 @@ Each province has weather in spells, by season and terrain. It slows couriers an
 
 ### The arms
 
-Each land arm has its own march, scouting and row of recruitment (`data/army/`), and matchups against every other (`army_matchups.csv`), whose mean is its base power. Spearmen are the answer to horse, halberdiers to heavy infantry, and the infantry is the plain sword-and-shield line. No realm opens with axemen, spearmen or halberdiers: they are raised by order.
+Each land arm has its own march, scouting and row of recruitment (`data/army/`), and matchups against every other (`army_matchups.csv`), whose mean is its base power. Spearmen are the answer to horse, halberdiers to heavy infantry, scale infantry to axemen (edges slide off the scales, points go in under them), and the infantry is the plain sword-and-shield line. No realm opens with axemen, spearmen, halberdiers or scale infantry: they are raised by order.
 
 ### The march
 

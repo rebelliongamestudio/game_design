@@ -169,7 +169,7 @@ func test_archers_have_no_kneeling_guard_and_stand() -> void:
 
 
 func test_only_foot_with_a_guard_of_its_own_stands_in_ranks() -> void:
-	for arm: String in ["infantry", "heavy_infantry", "militia", "axemen", "spearman", "halberdier", "archers"]:
+	for arm: String in ["infantry", "heavy_infantry", "militia", "axemen", "spearman", "halberdier", "scale_infantry", "archers"]:
 		assert_true(Map3DUnitGuard.can(arm), arm)
 	for arm: String in ["cavalry", "royal", "artillery"]:
 		assert_false(Map3DUnitGuard.can(arm), arm)

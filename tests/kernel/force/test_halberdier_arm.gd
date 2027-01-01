@@ -12,9 +12,9 @@ func before_each() -> void:
 func test_halberdier_base_is_its_matchup_mean() -> void:
 	# vs infantry (1000+1000)/2, archers (900+1200)/2, cavalry (1100+1200)/2, artillery (1000+800)/2,
 	# axemen (900+800)/2, heavy infantry (1300+1100)/2, militia (1200+1200)/2, spearman (900+1000)/2,
-	# halberdier (1000+1000)/2:
-	# (1000 + 1050 + 1150 + 900 + 850 + 1200 + 1200 + 950 + 1000) / 9 = 9300 / 9 = 1033 (whole)
-	assert_eq(ArmyPower.arm_base(repo, "", "halberdier", 0), 1033)
+	# halberdier (1000+1000)/2, scale infantry (1100+1000)/2:
+	# (1000 + 1050 + 1150 + 900 + 850 + 1200 + 1200 + 950 + 1000 + 1050) / 10 = 10350 / 10 = 1035
+	assert_eq(ArmyPower.arm_base(repo, "", "halberdier", 0), 1035)
 
 
 func test_halberdiers_beat_plate_as_no_other_arm_does() -> void:

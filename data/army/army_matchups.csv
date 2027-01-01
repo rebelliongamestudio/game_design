@@ -8,6 +8,7 @@ infantry,heavy_infantry,900,900,0,"plate is hard to hurt and hard to shift; ever
 infantry,militia,1200,1100,0,townsmen with short swords and no armour; every arm does better against them
 infantry,spearman,900,1100,0,
 infantry,halberdier,1000,1000,0,
+infantry,scale_infantry,1000,900,0,"swords slide off the scales"
 archers,infantry,1200,800,0,"arrows thin a slow line"
 archers,archers,1000,1000,0,
 archers,cavalry,800,700,0,
@@ -17,6 +18,7 @@ archers,heavy_infantry,900,800,0,"plate turns arrows"
 archers,militia,1300,900,0,
 archers,spearman,800,900,0,"the tall pavise turns arrows"
 archers,halberdier,800,900,0,"the tall pavise turns arrows"
+archers,scale_infantry,1000,800,0,"scales turn some arrows, not as plate does"
 cavalry,infantry,1000,900,0,
 cavalry,archers,1300,1200,0,"horse rides down bowmen"
 cavalry,cavalry,1000,1000,0,
@@ -26,6 +28,7 @@ cavalry,heavy_infantry,800,800,0,
 cavalry,militia,1300,1100,0,
 cavalry,spearman,700,700,1,"horse break on the spears"
 cavalry,halberdier,900,800,1,
+cavalry,scale_infantry,1000,900,0,
 artillery,infantry,1100,700,0,
 artillery,archers,900,800,0,
 artillery,cavalry,800,600,0,
@@ -35,6 +38,7 @@ artillery,heavy_infantry,1200,700,0,"a slow close target"
 artillery,militia,1100,700,0,
 artillery,spearman,1200,800,0,"a packed, slow target"
 artillery,halberdier,1200,800,0,"a packed, slow target"
+artillery,scale_infantry,1200,700,0,"a slow close target"
 fleet,fleet,1000,1000,0,
 axemen,infantry,1300,1000,0,axes break a shield wall but cannot keep a line
 axemen,archers,1100,900,0,
@@ -45,6 +49,7 @@ axemen,heavy_infantry,1100,900,0,"plate does not split like a shield wall"
 axemen,militia,1300,1100,0,
 axemen,spearman,1300,1100,0,"axes break a shield wall"
 axemen,halberdier,1300,1100,0,"axes break a shield wall"
+axemen,scale_infantry,1000,900,0,"the edge glances off the scales"
 heavy_infantry,infantry,1100,1200,0,the armoured core holds a line
 heavy_infantry,archers,1000,1200,0,"plate turns arrows"
 heavy_infantry,cavalry,1100,1300,0,"the line holds a charge"
@@ -54,6 +59,7 @@ heavy_infantry,heavy_infantry,1000,1000,0,
 heavy_infantry,militia,1300,1300,0,
 heavy_infantry,spearman,1100,1200,0,
 heavy_infantry,halberdier,900,800,0,"a halberd opens plate"
+heavy_infantry,scale_infantry,1100,1000,0,
 militia,infantry,800,800,0,weak in the open against every arm
 militia,archers,800,900,0,
 militia,cavalry,900,1000,0,
@@ -63,6 +69,7 @@ militia,heavy_infantry,700,800,0,
 militia,militia,1000,1000,0,
 militia,spearman,800,800,0,
 militia,halberdier,800,800,0,
+militia,scale_infantry,700,800,0,
 spearman,infantry,900,1100,0,slow to hurt other foot
 spearman,archers,900,1200,0,"the tall pavise turns arrows"
 spearman,cavalry,1300,1400,0,"spears hold a charge"
@@ -72,6 +79,7 @@ spearman,heavy_infantry,800,900,0,
 spearman,militia,1200,1200,0,
 spearman,spearman,1000,1000,0,
 spearman,halberdier,1000,1100,0,"the spear is the longer"
+spearman,scale_infantry,1100,1000,0,"a point goes in under the scales"
 halberdier,infantry,1000,1000,0,
 halberdier,archers,900,1200,0,"the tall pavise turns arrows"
 halberdier,cavalry,1100,1200,0,"holds horse, though not as the spear does"
@@ -81,3 +89,14 @@ halberdier,heavy_infantry,1300,1100,0,"spike and axe open plate as no other arm'
 halberdier,militia,1200,1200,0,
 halberdier,spearman,900,1000,0,
 halberdier,halberdier,1000,1000,0,
+halberdier,scale_infantry,1100,1000,0,"the spike goes in under the scales"
+scale_infantry,infantry,1100,1100,0,"swords slide off the scales"
+scale_infantry,archers,1000,1100,0,
+scale_infantry,cavalry,1000,1100,0,"no reach: he meets horse as the infantry does"
+scale_infantry,artillery,1100,800,0,
+scale_infantry,axemen,1100,1100,0,"an axe's edge glances off the scales"
+scale_infantry,heavy_infantry,900,1000,0,
+scale_infantry,militia,1300,1200,0,
+scale_infantry,spearman,900,900,0,"a point goes in under the scales"
+scale_infantry,halberdier,900,900,0,"the spike goes in under the scales"
+scale_infantry,scale_infantry,1000,1000,0,
