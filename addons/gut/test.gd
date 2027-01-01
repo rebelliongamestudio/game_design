@@ -148,7 +148,7 @@ func _fail(text):
 func _pass(text):
 	_summary.asserts += 1
 	_summary.passed += 1
-	_fail_pass_text.append('passed:  ' + text)
+	# bkw local patch: _fail_pass_text does not keep it, nothing reads it there.
 	if(gut):
 		_lgr.passed(text)
 		gut._pass(text)
@@ -809,10 +809,10 @@ func assert_eq(got, expected, text=""):
 	# bkw local patch, to keep when GUT is upgraded:
 	# GUT decides container equality with `==` (comparator.simple), but before
 	# that it stringifies both sides and runs a GDScript DiffTool DEEP walk for
-	# the summary, ~2.4 s for a GameState.to_dict(). Equal containers of one
-	# type pass here with the same verdict; everything else takes GUT's path,
-	# so a failure still prints its diff.
-	if(__equal_containers(got, expected)):
+	# the summary, ~2.4 s for a GameState.to_dict(). Equal containers, strings and
+	# packed arrays of one type pass here with the same verdict; everything else
+	# takes GUT's path, so a failure still prints its diff.
+	if(__same_bulky_type(got, expected) and got == expected):
 		_pass(str("Equal by value.  ", text))
 		return
 
@@ -852,8 +852,8 @@ func assert_eq(got, expected, text=""):
 ##    assert_ne('2', 2)
 ## [/codeblock]
 func assert_ne(got, not_expected, text=""):
-	# bkw local patch: see assert_eq. Unequal containers of one type pass here.
-	if(__same_container_type(got, not_expected) and got != not_expected):
+	# bkw local patch: see assert_eq. Unequal values of one such type pass here.
+	if(__same_bulky_type(got, not_expected) and got != not_expected):
 		_pass(str("Not equal by value.  ", text))
 		return
 
@@ -2591,9 +2591,6 @@ func assert_setget(
 
 
 # bkw local patch: the fast path of assert_eq / assert_ne.
-func __same_container_type(a, b) -> bool:
-	return typeof(a) in [TYPE_ARRAY, TYPE_DICTIONARY] and typeof(a) == typeof(b)
-
-
-func __equal_containers(a, b) -> bool:
-	return __same_container_type(a, b) and a == b
+# Both of one type whose values can be too long to write out: a mesh's bytes, a saved game.
+func __same_bulky_type(a, b) -> bool:
+	return typeof(a) == typeof(b) and (typeof(a) in [TYPE_STRING, TYPE_DICTIONARY] or typeof(a) >= TYPE_ARRAY)
