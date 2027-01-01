@@ -16875,10 +16875,10 @@ msgid "data.kit.infantry.sword.note"
 msgstr "a plain short blade"
 
 msgid "data.kit.militia.helmet.label"
-msgstr "Helmet"
+msgstr "Kettle hat"
 
 msgid "data.kit.militia.helmet.note"
-msgstr "iron, with a nose bar and a neck guard, over a mail hood"
+msgstr "a broad-brimmed iron hat over a mail hood"
 
 msgid "data.kit.militia.shield.label"
 msgstr "Round shield"

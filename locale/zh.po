@@ -16565,10 +16565,10 @@ msgid "data.kit.infantry.sword.note"
 msgstr "朴素的短刃"
 
 msgid "data.kit.militia.helmet.label"
-msgstr "铁盔"
+msgstr "铁帽盔"
 
 msgid "data.kit.militia.helmet.note"
-msgstr "带护鼻与护颈，下衬锁甲头巾"
+msgstr "锁甲头巾上的宽檐铁帽"
 
 msgid "data.kit.militia.shield.label"
 msgstr "圆盾"

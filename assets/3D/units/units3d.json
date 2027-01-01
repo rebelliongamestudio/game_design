@@ -525,7 +525,7 @@
   "label": "Militia",
   "source": "The archers' parts Tripo man (assets/3D/model_wip/blender_output/archer/arc_longbow.blend, git-ignored) without bow, arrow and quiver, with the infantry's short sword and round shield, on the infantry's skeleton and its 37 clips, the sword arm mended in eleven of them: tools/units3d/militia_cloth/. The militia arm's piece (army_models.tres militia), also worn by a raised town militia (its roster row's figure).",
   "stride_m": 1.4838,
-  "tris": 17740,
+  "tris": 18358,
   "weights": "the archer's skin limited to 4, the coat's skirt following the legs; sword and shield rigid on cc_weapon.r / cc_weapon.l"
  },
  "commander": {

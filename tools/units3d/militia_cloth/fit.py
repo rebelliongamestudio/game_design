@@ -19,6 +19,7 @@ from glb import Glb, clip_worlds  # noqa: E402
 from rig import STEP, arc, blend, even, four, guard_pose, smooth, taken  # noqa: E402
 
 COAT, FACE, TROUSERS, BELT, HOOD, SLEEVES, BOOTS = 0, 2, 4, 5, 8, (10, 12), (1, 7)        # the import's parts (the archers' README)
+HELMET = (3, 21, 22)                            # with its two rivets: the kettle hat takes its place (`hat.py`)
 TOGGLES = (13, 14, 16, 17, 23, 25, 27, 28, 36, 37, 38, 39, 40, 41, 45, 46, 47)
 CAP = (0.19, 0.28)                              # from the coat's armhole out to where the sleeve is the arm's alone
 ARMHOLE = (0.045, 1.335, 0.076, 0.092)          # middle (y, z) and half sizes of the coat's armhole
@@ -224,14 +225,14 @@ def main(archer, infantry, glb, out):
     carry = carries(a, b)
     boots(man, f, part, carry, b)
     man.w = four(man.w)
-    seen = ~under_the_hood(man, f, part)
+    seen = ~under_the_hood(man, f, part) & ~np.isin(part, HELMET)
     poses = [m for clip in g.j["animations"] for m in clip_worlds(g, clip)[0][::STEP, order]]
     laid = blend(man.w, carry, man.v)
     np.savez(out, bones=a["bones"], weights=man.w, carry=carry, rest=b["rest"], guard_bones=man.guard, laid=laid,
              guard=guard_pose(man, carry, poses), f=f[seen], v=a["v"], part=part[seen],
              normal=a["normal"][whole][seen], uv=a["uv"][whole][seen])
     print("moved, largest m: %.3f; lowest point %.4f m" % (np.linalg.norm(laid - man.v, axis=1).max(), laid[:, 2].min()),
-          "faces under the hood left out:", (~seen).sum())
+          "faces of the helmet and under the hood left out:", (~seen).sum())
 
 
 if __name__ == "__main__":

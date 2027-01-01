@@ -107,6 +107,33 @@ func test_the_hoods_mail_is_the_tile_of_rings() -> void:
 	assert_between(laid / true_size, 0.8, 1.25, "in metres, so a ring is as large as the mail soldier's")
 
 
+## The kettle hat reaches well out over the face and the ears, which the archers' helmet does not: it tells the two apart.
+func test_he_wears_a_broad_brimmed_hat_that_goes_with_the_head() -> void:
+	var node: Node = (load(GLB) as PackedScene).instantiate()
+	autofree(node)
+	var mesh: MeshInstance3D = Map3DUnits.meshes(node)[0]
+	var skin := mesh.skin
+	var head := -1
+	for i in skin.get_bind_count():
+		if skin.get_bind_name(i) == &"head":
+			head = i
+	assert_gte(head, 0)
+	var arrays := mesh.mesh.surface_get_arrays(0)
+	var at: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var bones: PackedInt32Array = arrays[Mesh.ARRAY_BONES]
+	var shares: PackedFloat32Array = arrays[Mesh.ARRAY_WEIGHTS]
+	var per := bones.size() / at.size()
+	var box := AABB()
+	var found := false
+	for i in at.size():
+		if bones[i * per] == head and shares[i * per] > 0.99:
+			var place := skin.get_bind_pose(head) * at[i]
+			box = box.expand(place) if found else AABB(place, Vector3.ZERO)
+			found = true
+	assert_true(found)
+	assert_between(box.size.x, 0.28, 0.33, "the brim from side to side")
+
+
 ## A militia's roster row as TownMilitia.raise writes it, and an ordinary unit of the same arm.
 func _rows() -> Dictionary:
 	var plain := Unit.from_row({"regiment_code": "x", "organization_arm": "infantry", "is_royal": false, "is_naval": false})
