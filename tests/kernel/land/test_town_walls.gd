@@ -165,7 +165,7 @@ func test_the_day_works_on_it_and_the_letter_tells() -> void:
 	__order()
 	s.land.wall_to_write(town).done = days - 1
 	var engine := TickEngine.new(repo)
-	assert_true(engine.advance_day(s))
+	assert_true(engine._advance_day(s))
 	assert_true(s.land.town(town).wall.stands())
 	assert_eq(s.post.missives.filter(func(m: Missive) -> bool: return m.kind == "wall").size(), 1)
 

@@ -6,7 +6,7 @@ extends RefCounted
 
 ## The king hears of a battle's day (BattleLetters): one report a day of a battle, the first that comes. It stays as it
 ## was written.
-static func receive(state: GameState, payload: KingReport) -> void:
+static func _receive(state: GameState, payload: KingReport) -> void:
 	var key := "%d:%d" % [payload.battle_id, payload.day]
 	if state.letters.battle_reports.any(func(prior: KingReport) -> bool: return prior.key == key):
 		return
@@ -24,7 +24,7 @@ static func received(state: GameState) -> Array[KingReport]:
 
 
 ## Whether one that tells how battle `id` went has come.
-static func has_come(state: GameState, id: int) -> bool:
+static func __has_come(state: GameState, id: int) -> bool:
 	return state.letters.battle_reports.any(func(report: KingReport) -> bool:
 		return report.details != null and report.details.battle_id == id)
 
@@ -45,7 +45,7 @@ static func word_is_on_its_way(repo: DataRepository, state: GameState, code: Str
 		for row in record.participants:
 			if row.code == code: involved = true
 		if not involved: continue
-		if not has_come(state, record.battle_id): return true
+		if not __has_come(state, record.battle_id): return true
 	return false
 
 

@@ -122,7 +122,7 @@ func test_completed_work_is_never_replayed_across_encounter_save() -> void:
 	assert_eq(s.land.works_under_way()[0].done, 1000)
 	s = Scenario.roundtrip(s)
 	engine = TickEngine.new(repo)
-	Play.ask_again(engine.advance_day.bind(s))
+	Play.ask_again(engine._advance_day.bind(s))
 	assert_null(Play.ask_again(engine.advance.bind(s)), "a different adapter cannot bypass the same decision")
 	assert_eq(s.land.works_under_way()[0].done, 1000)
 	engine.resolve_decision(s, blocked.decision.token, "continue")

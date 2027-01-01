@@ -142,7 +142,7 @@ func test_a_month_in_a_stocked_town_leaves_the_ranks_well_fed() -> void:
 	TownStores.sync_metrics(data, s)
 	var engine := TickEngine.new(data)
 	for d in Calendar.DAYS_PER_TICK - 1:
-		engine.advance_day(s)
+		engine._advance_day(s)
 	engine.advance(s)
 	var use := ArmyStores.supply_use(data, Units.row(data, code), s)
 	var score := ArmyStores.supply_score(data, int(s.force.regiments[code].supplies), use)

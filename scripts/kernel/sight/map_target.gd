@@ -11,7 +11,7 @@ enum Kind { MANOR, PROVINCE, BURG, REGIMENT, STACK, COURIER, BATTLE, ROUTE, LAND
 ## No place on the map: a target that was only named, or a flow of the LEDGER.
 const NOWHERE := Vector2i(-1, -1)
 ## The kinds a letter may be about, by the word the save keeps.
-const SAVED_KINDS := {"manor": Kind.MANOR, "province": Kind.PROVINCE, "burg": Kind.BURG,
+const __SAVED_KINDS := {"manor": Kind.MANOR, "province": Kind.PROVINCE, "burg": Kind.BURG,
 	"regiment": Kind.REGIMENT, "point": Kind.POINT, "ledger": Kind.LEDGER,
 	"faction": Kind.FACTION}
 
@@ -156,12 +156,12 @@ func ledger_node() -> String:
 ## A letter's subject as the save keeps it.
 func to_dict() -> Dictionary:
 	var px := at if at != NOWHERE else Vector2i.ZERO
-	return {"kind": SAVED_KINDS.find_key(kind), "code": code, "cell": cell, "x": px.x, "y": px.y}
+	return {"kind": __SAVED_KINDS.find_key(kind), "code": code, "cell": cell, "x": px.x, "y": px.y}
 
 
 ## A saved subject, read; a word no kind has is a point of the map.
 static func from_dict(d: Dictionary) -> MapTarget:
-	var t := __of(SAVED_KINDS.get(String(d.get("kind", "")), Kind.POINT), String(d.get("code", "")), int(d.get("cell", -1)))
+	var t := __of(__SAVED_KINDS.get(String(d.get("kind", "")), Kind.POINT), String(d.get("code", "")), int(d.get("cell", -1)))
 	if t.kind == Kind.REGIMENT:
 		t.codes.append(t.code)
 	return t if t.kind in [Kind.LEDGER, Kind.FACTION] else t.placed(Vector2(float(d.get("x", 0)), float(d.get("y", 0))))

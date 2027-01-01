@@ -270,8 +270,8 @@ func test_the_games_subjects_report_a_kind_they_were_never_taught() -> void:
 	_post(LineCut.new())
 	EnemyListener._units_left(state)
 	CouncilListener._of_battles(state)
-	LettersListener.of_the_day(state)
-	OutsideListener.of_the_day(state)
+	LettersListener._of_the_day(state)
+	OutsideListener._of_the_day(state)
 	assert_eq(faults, ["enemy", "council", "letters", "outside"].map(func(who: String) -> String:
 		return "%s is given LineCut and does nothing with it" % who))
 
@@ -283,7 +283,7 @@ func test_the_games_table_is_sound() -> void:
 		var script: Script = load(c["path"]) if String(c["path"]).begins_with("res://scripts/kernel/") else null
 		if script != null and not script.is_abstract() and _is_news(script):
 			all.append(script)
-	assert_eq(NewsRegister.table().faults(all), [] as Array[String])
+	assert_eq(NewsRegister._table().faults(all), [] as Array[String])
 
 
 func _is_news(script: Script) -> bool:

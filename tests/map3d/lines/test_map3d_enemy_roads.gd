@@ -52,7 +52,7 @@ func __drawn(line: String) -> int:
 func __tell() -> void:
 	var town: String = TownStores.realm_towns(repo, s)[0]
 	var at := Play.town_m(repo, town)
-	s.sight.enemy_food_news.append(EnemyFoodNews._make(main, s.absolute_day(), Sighting.SEEN, EnemyFood.AMPLE, at, ""))
+	s.sight.enemy_food_news.append(EnemyFoodNews._make(main, s.absolute_day(), Sighting.SEEN, EnemyFood._AMPLE, at, ""))
 
 
 func test_a_road_nobody_told_of_is_not_drawn_and_a_cut_one_has_two_parts() -> void:

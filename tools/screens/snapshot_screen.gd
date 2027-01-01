@@ -1448,7 +1448,7 @@ func _process(delta: float) -> void:
 					var kept := HouseContract.Month.new()
 					kept.withheld = _house_dues
 					HouseContract.settle_month(session.kernel.data, s, {_house: kept})
-					MissiveLog.add(session.kernel.data, s, MonthLetters.dues_withheld(session.kernel.data, s, [_house])))
+					MissiveLog.add(session.kernel.data, s, MonthLetters._dues_withheld(session.kernel.data, s, [_house])))
 			_root.current_screen.detail_panel().show_target(MapTarget.house(_house))
 		if _person != "":
 			_root.battles.open_character_record(_person)
@@ -1816,11 +1816,11 @@ func _cut_line(repo: DataRepository, st: GameState, unit: String, town: String) 
 	st.march.set_line(unit, SupplyLines._new_record(town, 1000, 1))
 	st.march.line_to_write(unit).state = SupplyLines.FLOWING
 	SupplyLines.day_step(repo, st, st.post.couriers)
-	var news := LettersListener.of_the_day(st).of_regiments.filter(func(e: RegimentNews) -> bool: return e.kind == "cut")
+	var news := LettersListener._of_the_day(st).of_regiments.filter(func(e: RegimentNews) -> bool: return e.kind == "cut")
 	if news.is_empty():
 		return false
 	st.post.missives.clear()
-	ArmyLetters.file(repo, st, news)
+	ArmyLetters._file(repo, st, news)
 	__tell_supply_cut(unit)
 	return true
 

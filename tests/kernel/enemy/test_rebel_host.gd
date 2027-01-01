@@ -213,7 +213,7 @@ func test_the_letters_name_the_rebels() -> void:
 	var events: Array = []
 	for mode: String in ["ADVANCE", "DEPLOYING", "SIEGE", "RETREAT", "WITHDRAW"]:
 		events.append({"type": "host_advance" if mode == "ADVANCE" else "host_mode", "host": host, "mode": mode})
-	var letter := MissiveWriter.host_news(repo, s, HostNews.of_rows(events))
+	var letter := MissiveWriter._host_news(repo, s, HostNews.of_rows(events))
 	assert_eq(letter.facts.size(), events.size())
 	for locale: String in ["en", "zh"]:
 		var table: Translation = load("res://locale/%s.po" % locale)

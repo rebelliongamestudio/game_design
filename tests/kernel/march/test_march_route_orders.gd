@@ -83,7 +83,7 @@ func test_the_courier_carries_the_waypoints_and_delivers_the_route() -> void:
 	for i in int(repo.bal("courier_max_days")) + 1:
 		if s.post.couriers.is_empty():
 			break
-		engine.advance_day(s)
+		engine._advance_day(s)
 	assert_eq(ArmyRoute.order_of(repo, s, code), ArmySystem.ORDER_MARCH)
 	assert_true(s.force.regiments[code].march.holds("route_m"), "delivered, it marches its route")
 

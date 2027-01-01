@@ -158,14 +158,14 @@ static func settle_day(repo: DataRepository, state: GameState) -> Array[Taking]:
 			var got := 0 if SmallForce.harried(repo, state, b.battle_id) \
 				else _spoils(repo, state, h, repo.resolve_realm("player_realm"), place)
 			if got > 0:
-				NewsBus.post(repo, state, SpoilsPaid.of(h, b.battle_id, got, plunder, place, Vector2i(b.place_x_m, b.place_y_m)))
+				NewsBus.post(repo, state, SpoilsPaid._of(h, b.battle_id, got, plunder, place, Vector2i(b.place_x_m, b.place_y_m)))
 		if record.mode != __RAID:
 			continue
 		var r := __take(repo, state, h)
 		if r != null:
 			var at := MapManors.target_point_m(repo, record.target_kind, record.target_id)
 			if r.begun:
-				NewsBus.post(repo, state, RaidBegun.of(h, r.cell, MapManors.place_label(repo, state, MapCoords.metres_to_pack(repo, at)), at))
+				NewsBus.post(repo, state, RaidBegun._of(h, r.cell, MapManors.place_label(repo, state, MapCoords.metres_to_pack(repo, at)), at))
 			var taken := Taking.new()
 			taken.host = h
 			taken.cell = r.cell
@@ -230,7 +230,7 @@ static func __at_target(repo: DataRepository, state: GameState, h: String, recor
 
 
 ## What a host took in a day at its target.
-class Haul:
+class __Haul:
 	extends RefCounted
 	var cell := -1
 	var take := 0         ## gold, of all it took
@@ -243,7 +243,7 @@ class Haul:
 
 ## A host's day at its target: null when it takes nothing today (not raiding,
 ## not there, the target lost).
-static func __take(repo: DataRepository, state: GameState, h: String) -> Haul:
+static func __take(repo: DataRepository, state: GameState, h: String) -> __Haul:
 	if not state.force.hosts.has(h):
 		return null
 	var record := EnemyHost.of(state, h)
@@ -264,7 +264,7 @@ static func __take(repo: DataRepository, state: GameState, h: String) -> Haul:
 	var begun := days == 0
 	state.enemy.mind_to_write(h)._note_raid(key, take)
 	__mark(repo, state, cell, h)
-	var haul := Haul.new()
+	var haul := __Haul.new()
 	haul.cell = cell
 	haul.take = take
 	haul.begun = begun
@@ -277,7 +277,7 @@ static func __take(repo: DataRepository, state: GameState, h: String) -> Haul:
 ## Loads the take's food into the host's live columns by their free room (never
 ## past army_supply_max_days, MilitaryRoster.apportion). Land that foragers stripped
 ## (Province.stripped) has so much the less food to take.
-static func __feed(repo: DataRepository, state: GameState, h: String, haul: Haul) -> void:
+static func __feed(repo: DataRepository, state: GameState, h: String, haul: __Haul) -> void:
 	var gp := int(repo.bal("army_supply_gold_permille"))
 	var stripped := Forage.stripped(state, state.land.province_of(haul.cell))
 	@warning_ignore("integer_division")  # whole units
@@ -303,7 +303,7 @@ static func __feed(repo: DataRepository, state: GameState, h: String, haul: Haul
 ## the crown's house holds the manor, else the treasury its
 ## crown_share_permille of it, on the host's running sum there; the rest comes
 ## out of the purse of the house that holds the manor.
-static func __debit(repo: DataRepository, state: GameState, h: String, before: int, haul: Haul) -> void:
+static func __debit(repo: DataRepository, state: GameState, h: String, before: int, haul: __Haul) -> void:
 	var cell := haul.cell
 	var take := haul.take
 	var path := "metrics.lord_gold"

@@ -123,13 +123,13 @@ static func __told_apart_by(subject: SubjectData) -> Array[String]:
 	return out
 
 
-## What a peer keeps is its own, and what any subject with a list of its public names does (ModuleApi.LISTED): any other
-## subject, the top too, asks its functions. The state itself and what holds and saves it may name it.
+## What a peer keeps is its own, and what the markets do: any other subject, the top too, asks its functions. What the
+## rest of the ground keeps anyone may read. The state itself and what holds and saves it may name it.
 func test_only_its_own_subject_names_what_a_peer_keeps() -> void:
 	var there := __subjects()
 	for name in there:
 		var home := Subjects.subject_of((there[name].get_script() as Script).resource_path)
-		if not home in Subjects.PEERS + ModuleApi.LISTED:
+		if not home in Subjects.PEERS + (["market"] as Array[String]):
 			continue
 		var readers: Array[String] = []
 		for path: String in SourceCode.scripts():
@@ -306,7 +306,7 @@ func test_a_copy_has_its_own_tables_of_the_same_records() -> void:
 func test_a_copy_marks_every_record_it_shares() -> void:
 	for i in 3:
 		state.sight.scouted("foe %d" % i)._sighted(i)
-		state.sight.hear_of_food(EnemyFoodNews._make("host", i, Sighting.SPY, EnemyFood.AMPLE, Vector2i.ZERO, ""))
+		state.sight.hear_of_food(EnemyFoodNews._make("host", i, Sighting.SPY, EnemyFood._AMPLE, Vector2i.ZERO, ""))
 		var c := state.copy()
 		assert_eq(c.sight.held_records(), state.sight.held_records())
 		assert_true(c.sight.held_records().all(func(r: StateRecord) -> bool: return r.is_shared()), "copy %d" % i)

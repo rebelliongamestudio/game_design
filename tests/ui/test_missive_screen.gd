@@ -689,7 +689,7 @@ func test_a_letter_on_supplies_opens_before_the_next_town_is_found() -> void:
 		st.march.set_line(code, SupplyLines._new_record(town, 1000, 0))
 		st.march.line_to_write(code).state = SupplyLines.FLOWING
 		st.post.missives.clear()
-		ArmyLetters.file(data, st, SupplyLines.warn_day(data, st).filter(func(e: RegimentNews) -> bool: return e.kind == "town_low"))
+		ArmyLetters._file(data, st, SupplyLines.warn_day(data, st).filter(func(e: RegimentNews) -> bool: return e.kind == "town_low"))
 		return st.post.missives[0].id)
 	var r := _root()
 	await _enter(r)

@@ -297,7 +297,7 @@ func __feed() -> void:
 				continue
 			var news := Missive.SupplyNews.new()
 			news.about.assign(["low@" + code])
-			for offer in SupplyReading.of(__repo, state, news).orders:
+			for offer in SupplyReading._of(__repo, state, news).orders:
 				if Msg.is_ok(__king.kernel.engine.actions.validate(offer.request, state)):
 					__order(offer.request)
 		return

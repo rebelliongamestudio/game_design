@@ -68,7 +68,7 @@ func test_a_decree_files_a_letter_with_its_courier_count() -> void:
 func test_the_last_delivery_files_the_reach_letter_once() -> void:
 	var sent := LawDecrees._decree(repo, s, "tax_rate", "7")
 	# ride day by day, the calendar turning after each day's end as
-	# TickEngine.advance_day turns it
+	# TickEngine._advance_day turns it
 	var events: Array = []
 	var rides := 0
 	while not s.post.couriers.is_empty() and rides <= int(repo.bal("courier_max_days")):

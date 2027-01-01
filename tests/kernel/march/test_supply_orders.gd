@@ -36,7 +36,7 @@ func _run_until_no_couriers() -> void:
 	for i in int(repo.bal("courier_max_days")) + 1:
 		if s.post.couriers.is_empty():
 			return
-		engine.advance_day(s)
+		engine._advance_day(s)
 
 func test_set_rides_to_the_town_and_opens_the_line_on_delivery() -> void:
 	var code := _land()
@@ -341,7 +341,7 @@ func test_an_order_with_the_columns_courier_says_it_in_the_receipt() -> void:
 	_falls(of[2])
 	var ev := CourierArrivals._deliver(repo, s, s.post.couriers[0]) as CourierRide.Orders
 	assert_eq(ev.what, Delivery.LAPSED)
-	assert_eq(LettersListener.of_the_day(s).of_regiments.size(), 0, "no dispatch beside the receipt")
+	assert_eq(LettersListener._of_the_day(s).of_regiments.size(), 0, "no dispatch beside the receipt")
 	assert_eq(SupplyLines.town_of(s, of[0]), of[1])
 	var letter: Missive = s.post.missives.back()
 	assert_eq(letter.kind, "receipt")
@@ -356,7 +356,7 @@ func test_an_order_survives_the_fall_of_the_town_it_replaces() -> void:
 	assert_gt(CourierSystem.days_left(repo, s, s.post.couriers[0]), 1, "he does not arrive on the first day")
 	var order := s.post.couriers[0].id
 	_falls(of[1])
-	engine.advance_day(s)
+	engine._advance_day(s)
 	var ln := SupplyLines.line(s, of[0])
 	assert_not_null(ln, "the order still rides")
 	if ln == null:

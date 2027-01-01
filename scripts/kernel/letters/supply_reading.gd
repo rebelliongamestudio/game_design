@@ -6,7 +6,7 @@ extends RefCounted
 ## reads one state from the first step to the last, so whoever spreads it over days gives it a copy
 ## (`StateTx.trial`).
 
-const MOST_TOWNS := 3  ## named as able to take over from one that runs low
+const __MOST_TOWNS := 3  ## named as able to take over from one that runs low
 
 var facts: Array[Missive.Fact] = []
 ## Unchecked (MissiveBoard checks them): one for each town that takes over from a low one or feeds those that no
@@ -33,21 +33,21 @@ func _init(repo: DataRepository, state: GameState, news: Missive.SupplyNews) -> 
 	__repo = repo
 	__state = state
 	__news = news
-	__asked = ArmyPlight.named(news)
+	__asked = ArmyPlight._named(news)
 	for one in news.about:
 		var kind := one.get_slice("@", 0)
 		var code := one.get_slice("@", 1)
 		var town := code if kind == "town_low" else ""
-		if kind in ArmyPlight.HUNGER and state.force.regiments.has(code) and not code in __hungry:
+		if kind in ArmyPlight._HUNGER and state.force.regiments.has(code) and not code in __hungry:
 			__hungry.append(code)
-		if kind in ArmyPlight.HUNGER or kind in ArmyPlight.DESERTERS:
+		if kind in ArmyPlight._HUNGER or kind in ArmyPlight._DESERTERS:
 			if SupplyLines.state_of(state, code) == SupplyLines.FLOWING:
 				town = SupplyLines.town_of(state, code)
 		if town != "" and not town in __named:
 			__named.append(town)
 
 
-static func of(repo: DataRepository, state: GameState, news: Missive.SupplyNews) -> SupplyReading:
+static func _of(repo: DataRepository, state: GameState, news: Missive.SupplyNews) -> SupplyReading:
 	var out := SupplyReading.new(repo, state, news)
 	while not out.step():
 		pass
@@ -62,7 +62,7 @@ func step() -> bool:
 			__low.append(town)
 	elif not __asked.is_empty():
 		var code: String = __asked.pop_front()
-		if ArmyPlight.is_to_feed(__repo, __state, __news, code):
+		if ArmyPlight._is_to_feed(__repo, __state, __news, code):
 			__unfed.append(code)
 	elif __search != null:
 		if __search.step():
@@ -100,9 +100,9 @@ func __tell(plan: SupplyRelief.Plan) -> void:
 		orders.append(__change_of(plan, share))
 	if plan.from == SupplyRelief.UNFED:
 		return
-	for share: SupplyRelief.Share in plan.shares.slice(0, MOST_TOWNS):
+	for share: SupplyRelief.Share in plan.shares.slice(0, __MOST_TOWNS):
 		var n := share.regiments.size()
-		var words := {"town": share.town, "days": mini(share.days, ArmyPlight.MOST_DAYS)}
+		var words := {"town": share.town, "days": mini(share.days, ArmyPlight._MOST_DAYS)}
 		var said := Msg.make("letter.supply.next_town_some", words.merged({"n": n}))
 		if plan.left.is_empty() and plan.shares.size() == 1:
 			said = Msg.make("letter.supply.next_town_one" if n == 1 else "letter.supply.next_town_all", words)

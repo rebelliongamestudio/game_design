@@ -604,4 +604,4 @@ func test_work_days_left_follows_the_artisans_pace() -> void:
 ## The buildings a day of work finishes, [cell, building] each, as they are told.
 func __finished(repo: DataRepository, state: GameState) -> Array:
 	Artisans.advance_works(repo, state)
-	return OutsideListener.of_the_day(state).buildings_done.map(func(done: BuildingStands) -> Array: return [done.cell, done.building])
+	return OutsideListener._of_the_day(state).buildings_done.map(func(done: BuildingStands) -> Array: return [done.cell, done.building])

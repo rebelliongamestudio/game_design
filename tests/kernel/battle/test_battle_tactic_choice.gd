@@ -234,7 +234,7 @@ func test_the_report_tells_every_foes_tactic() -> void:
 	var end := BattleNews._of_row({"kind": "end", "battle_id": Drawn.ID, "rounds": 1, "why": "", "winner": "", "town": "",
 		"place_x_m": Drawn.PLACE.x, "place_y_m": Drawn.PLACE.y})
 	BattleReport._close_book(f.repo, f.state, Drawn.ID)
-	var seen := MissiveWriter.king_report_payload(f.repo, f.state, [end]).details
+	var seen := MissiveWriter._king_report_payload(f.repo, f.state, [end]).details
 	assert_eq(seen.foe_tactics, ["turtle", "charge"] as Array[String])
 	assert_eq(seen.hint.did, "charge")
 

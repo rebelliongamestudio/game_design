@@ -140,7 +140,7 @@ class Terms:
 	var due_tick := 0
 
 
-## What a letter of the Marshal's on supplies, deserters or plunder is about (ArmyLetters.about).
+## What a letter of the Marshal's on supplies, deserters or plunder is about (ArmyLetters._about).
 class SupplyNews:
 	extends StateRecord
 
@@ -160,7 +160,7 @@ class Fought:
 	func _new_part(field: String) -> StateRecord:
 		return KingReport.Told.new() if field == "details" else super._new_part(field)
 
-	## What a report (MissiveWriter.king_report_payload) says of it.
+	## What a report (MissiveWriter._king_report_payload) says of it.
 	static func of_report(report: KingReport) -> Fought:
 		var fought := Fought.new()
 		fought.battle_id = report.battle_id

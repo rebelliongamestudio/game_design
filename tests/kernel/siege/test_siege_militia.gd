@@ -156,7 +156,7 @@ func test_empty_foreign_town_raises_militia() -> void:
 	assert_eq(_urban(s, f.prov), int(f.urban), "no population debit for the levy")
 	assert_eq(MilitaryCohort.held_from(s, f.prov, TownMilitia._FIELD), int(f.held) + _total(f.want),
 		"the men reserved at the town's province")
-	assert_eq(MilitaryBootstrap.integrity_error(repo, s), "", "the personnel model holds")
+	assert_eq(MilitaryBootstrap._integrity_error(repo, s), "", "the personnel model holds")
 
 
 func test_crown_town_militia_is_its_garrison() -> void:
@@ -219,7 +219,7 @@ func test_people_conserved_raise_dead_stand_down() -> void:
 		Msg.make("army.personnel.militia_stood_down", {"town": f.town}))
 	assert_eq(Words.text(NameAnswers.of(repo, s), s.force.military_events[code + ":stood_down"].reason),
 		"militia of %s stood down" % repo.burgs[f.town].label)
-	assert_eq(MilitaryBootstrap.integrity_error(repo, s), "", "the personnel model holds")
+	assert_eq(MilitaryBootstrap._integrity_error(repo, s), "", "the personnel model holds")
 	assert_eq(__stand_down(s), [] as Array[SiegeNews], "once")
 
 
@@ -307,7 +307,7 @@ func test_a_beaten_militia_breaks_up_instead_of_marching() -> void:
 		"militia of %s broke" % repo.burgs[f.town].label)
 	assert_eq(BattleRetreat._exit_why(repo, s, code, 0), "broken", "the battle reads it broken")
 	assert_eq(TownMilitia.disperse(repo, s, code), 0, "once")
-	assert_eq(MilitaryBootstrap.integrity_error(repo, s), "", "the personnel model holds")
+	assert_eq(MilitaryBootstrap._integrity_error(repo, s), "", "the personnel model holds")
 
 
 ## --- the letter of the day it stands down --------------------------------------
@@ -343,7 +343,7 @@ func test_the_letter_knows_a_militia_that_has_stood_down() -> void:
 		assert_eq(__stand_down(s).size(), 1)
 		assert_false(s.force.foes.has(code) or s.force.army_roster.has(code), "gone before the letter")
 		var by_key := {}
-		for fact in MissiveWriter.battle_report(repo, s, BattleNews._of_rows(events)).facts:
+		for fact in MissiveWriter._battle_report(repo, s, BattleNews._of_rows(events)).facts:
 			by_key[fact.key] = fact.told()
 		var told: Dictionary = by_key["round@999.1"]["params"]
 		assert_eq(int(told["own_dead"]), 3, "its dead are not ours")
@@ -376,7 +376,7 @@ func test_the_letter_of_a_declined_contact_knows_the_militia() -> void:
 	s.siege.end(f.id)
 	TownMilitia.stand_down(repo, s)
 	assert_false(s.force.army_roster.has(code), "gone before the letter")
-	var letter := MissiveWriter.battle_report(repo, s, events)
+	var letter := MissiveWriter._battle_report(repo, s, events)
 	var told: Dictionary = letter.facts[0].told()["params"]
 	assert_true(name in [told["att"], told["def"]], str(told))
 	assert_eq(letter.subject.code, String(f.unit), "about our regiment, not theirs")
@@ -401,7 +401,7 @@ func _crown_town_with_prisoners() -> Dictionary:
 
 ## The lines a day of the sieges tells the king, as their message keys, and the words of them all.
 func _told(s: GameState, events: Array) -> Dictionary:
-	var facts: Array = MissiveWriter.battle_report(repo, s, [], LettersOfTheDay.told_in(repo, events, LettersOfTheDay.Teller.BATTLE)).facts
+	var facts: Array = MissiveWriter._battle_report(repo, s, [], LettersOfTheDay._told_in(repo, events, LettersOfTheDay._Teller.BATTLE)).facts
 	return {"keys": facts.map(func(fact: Missive.Fact) -> String: return Msg.key_of(fact.told()).trim_prefix("letter.battle.")),
 		"text": "\n".join(facts.map(func(fact: Missive.Fact) -> String: return Words.text(NameAnswers.of(repo, s), fact.told())))}
 
@@ -472,7 +472,7 @@ func test_prisoners_of_a_militia_pass_to_the_regiment_at_the_town() -> void:
 		s.letters.battle_reports = [sent]
 		assert_eq(BattlePresentation.prisoner_view(repo, s, crown).current_count, 40)
 		s.siege.sieges.clear()
-		var letter := MissiveWriter.battle_report(repo, s, [], __stand_down(s))
+		var letter := MissiveWriter._battle_report(repo, s, [], __stand_down(s))
 		assert_false(s.force.regiments.has(code), "the militia is gone")
 		var told := Words.text(NameAnswers.of(repo, s), letter.facts[0].told())
 		assert_string_contains(told, "40", "the crown is told of its prisoners")

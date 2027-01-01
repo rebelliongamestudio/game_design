@@ -25,22 +25,22 @@ func test_every_seed_knower_exists_in_the_roster() -> void:
 				"%s knower %s is a real character" % [row.fact_code, id])
 
 func test_secret_is_known_only_to_its_knowers() -> void:
-	assert_true(KnowledgeBase.knows(state, "char_steward", "fact_chancellor_graft"))
-	assert_true(KnowledgeBase.knows(state, "char_spymaster", "fact_chancellor_graft"))
-	assert_false(KnowledgeBase.knows(state, "char_marshal", "fact_chancellor_graft"),
+	assert_true(KnowledgeBase._knows(state, "char_steward", "fact_chancellor_graft"))
+	assert_true(KnowledgeBase._knows(state, "char_spymaster", "fact_chancellor_graft"))
+	assert_false(KnowledgeBase._knows(state, "char_marshal", "fact_chancellor_graft"),
 		"the Marshal has not heard about the graft")
-	assert_false(KnowledgeBase.knows(state, "you", "fact_chancellor_graft"),
+	assert_false(KnowledgeBase._knows(state, "you", "fact_chancellor_graft"),
 		"nor has the king — this is the plot")
 
 func test_common_sense_is_known_by_everyone_at_full_credibility() -> void:
 	for id in state.people.characters:
-		assert_true(KnowledgeBase.knows(state, String(id), "common_dragons"),
+		assert_true(KnowledgeBase._knows(state, String(id), "common_dragons"),
 			String(id) + " has common sense")
 		assert_eq(KnowledgeBase.credibility_of(state, String(id), "common_dragons"), 100.0)
 
 func test_learn_adds_a_knower_at_the_given_credibility() -> void:
 	KnowledgeBase.learn(state, "char_marshal", "fact_chancellor_graft", 42.0)
-	assert_true(KnowledgeBase.knows(state, "char_marshal", "fact_chancellor_graft"))
+	assert_true(KnowledgeBase._knows(state, "char_marshal", "fact_chancellor_graft"))
 	assert_eq(KnowledgeBase.credibility_of(state, "char_marshal", "fact_chancellor_graft"), 42.0)
 	# Learning again moves how firmly they hold it.
 	KnowledgeBase.learn(state, "char_marshal", "fact_chancellor_graft", 50.0)
@@ -50,10 +50,10 @@ func test_credibility_of_unknown_fact_is_zero() -> void:
 	assert_eq(KnowledgeBase.credibility_of(state, "char_marshal", "fact_chancellor_graft"), 0.0)
 
 func test_add_fact_creates_a_runtime_fact() -> void:
-	KnowledgeBase.add_fact(state, "fact_test_lie", KnownFact.new(KnownFact.SECRET,
+	KnowledgeBase._add_fact(state, "fact_test_lie", KnownFact.new(KnownFact.SECRET,
 		Statement.new("loyalty", "you", "The king lied about the granaries.")))
 	KnowledgeBase.learn(state, "char_chaplain", "fact_test_lie", 90.0)
-	assert_true(KnowledgeBase.knows(state, "char_chaplain", "fact_test_lie"))
+	assert_true(KnowledgeBase._knows(state, "char_chaplain", "fact_test_lie"))
 	assert_eq(state.people.knowledge["fact_test_lie"].said.text,
 		"The king lied about the granaries.")
 
@@ -62,8 +62,8 @@ func test_facts_about_filters_by_type_and_subject_for_one_knower() -> void:
 	# this follows whatever kingdom the loaded map binds it to.
 	var raider := data.resolve_realm("raider_realm")
 	var asked := Statement.new("army_size", raider)
-	assert_eq(KnowledgeBase.facts_about(state, "char_spymaster", asked).keys(), ["fact_raider_muster"])
-	assert_eq(KnowledgeBase.facts_about(state, "char_chaplain", asked).size(), 0,
+	assert_eq(KnowledgeBase._facts_about(state, "char_spymaster", asked).keys(), ["fact_raider_muster"])
+	assert_eq(KnowledgeBase._facts_about(state, "char_chaplain", asked).size(), 0,
 		"the chaplain knows nothing of the raiders' muster")
 
 ## What a character knows must reach their voice.
@@ -91,10 +91,10 @@ func test_describe_for_confidence_bands_follow_balance_thresholds() -> void:
 		"You have heard, though you doubt it: The Chancellor has skimmed")
 
 func test_describe_for_marks_a_believed_claim_as_hearsay() -> void:
-	# The shape ClaimLedger.record mints for a believed claim: a rumor-kind
+	# The shape ClaimLedger._record mints for a believed claim: a rumor-kind
 	# fact taught to the listener. A swallowed lie must read as hearsay, at
 	# the listener's credibility — never as firsthand knowledge.
-	KnowledgeBase.add_fact(state, "claim_test", KnownFact.new(KnownFact.RUMOUR,
+	KnowledgeBase._add_fact(state, "claim_test", KnownFact.new(KnownFact.RUMOUR,
 		Statement.new("grain", "eastmarch", "The granaries of Eastmarch are full.", false), "char_chancellor"))
 	KnowledgeBase.learn(state, "char_marshal", "claim_test", 60.0)
 	var text := KnowledgeBase.describe_for(data, state, "char_marshal")
@@ -105,7 +105,7 @@ func test_describe_for_marks_a_believed_claim_as_hearsay() -> void:
 func test_knowledge_survives_save_round_trip() -> void:
 	KnowledgeBase.learn(state, "char_marshal", "fact_chancellor_graft", 42.0)
 	var restored := SuiteData.reloaded(state)
-	assert_true(KnowledgeBase.knows(restored, "char_marshal", "fact_chancellor_graft"))
+	assert_true(KnowledgeBase._knows(restored, "char_marshal", "fact_chancellor_graft"))
 	assert_eq(KnowledgeBase.credibility_of(restored, "char_marshal", "fact_chancellor_graft"), 42.0)
 	assert_eq(restored.people.knowledge["fact_chancellor_graft"].said.truth, true)
 
@@ -122,8 +122,8 @@ func test_a_save_without_a_fact_is_given_it() -> void:
 ## What the reign has learned, been caught out in or made up since stays as it is.
 func test_the_facts_a_save_holds_are_left_alone() -> void:
 	KnowledgeBase.learn(state, "you", "fact_raider_muster", 85.0)
-	KnowledgeBase.unlearn(state, "char_marshal", "fact_raider_muster")
-	KnowledgeBase.add_fact(state, "claim_test", KnownFact.new(KnownFact.SECRET,
+	KnowledgeBase._unlearn(state, "char_marshal", "fact_raider_muster")
+	KnowledgeBase._add_fact(state, "claim_test", KnownFact.new(KnownFact.SECRET,
 		Statement.new("", "", "The granaries are full.", false)))
 	var before := StateRecord.save_table(state.people.knowledge)
 	KnowledgeBase.ensure(data, state)

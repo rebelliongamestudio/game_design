@@ -666,7 +666,7 @@ func __forecast_and_month(reign: GameState) -> TickReport:
 	while report == null:
 		reign.court.close_event()
 		if reign.day in [1, 30]:
-			said[reign.day] = MonthAhead.of(repo, reign)
+			said[reign.day] = MonthAhead._of(repo, reign)
 		var out := engine.resolve_day(reign)
 		assert_eq(out.status, Progress.COMPLETE)
 		if out.status != Progress.COMPLETE:

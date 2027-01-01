@@ -138,7 +138,7 @@ func test_the_day_brings_the_letter() -> void:
 	Learnings.chosen(s, "chivalry", 1).begun += 1
 	var engine := TickEngine.new(repo)
 	for i in 3:
-		assert_true(engine.advance_day(s))
+		assert_true(engine._advance_day(s))
 	var letters := s.post.missives.filter(func(m: Missive) -> bool: return m.kind == "learned")
 	assert_eq(letters.size(), 1)
 	assert_true("learned_knights_oath" in s.court.event_state.flags, "and the story knows of it")
@@ -149,22 +149,22 @@ func test_the_day_brings_the_letter() -> void:
 func test_the_day_a_choice_opens_brings_the_letter() -> void:
 	var engine := TickEngine.new(repo)
 	var told := func() -> Array[Missive]: return s.post.missives.filter(func(m: Missive) -> bool: return m.kind == MissiveLog.LEARNING_OPEN)
-	assert_true(engine.advance_day(s))
+	assert_true(engine._advance_day(s))
 	assert_eq(told.call().size(), 0)
 	__reach("renaissance")
-	assert_true(engine.advance_day(s))
+	assert_true(engine._advance_day(s))
 	assert_eq(told.call().size(), 1)
 	var letter: Missive = told.call()[0]
 	assert_eq(letter.day, s.absolute_day(), "on the day the king has before him")
 	assert_eq(Words.text(NameAnswers.of(repo, s), letter.title), "A choice for the realm to learn: the Renaissance")
 	assert_string_contains(Words.fact_line(NameAnswers.of(repo, s), letter.facts[0]), "The Bombard, The Masons' School and The Printing House")
 	DevelopmentSystem.move(repo, s, player, "renaissance", -100, Msg.make("test"))
-	assert_true(engine.advance_day(s))
+	assert_true(engine._advance_day(s))
 	__reach("renaissance")
-	assert_true(engine.advance_day(s))
+	assert_true(engine._advance_day(s))
 	assert_eq(told.call().size(), 1, "told once")
 	__reach("chivalry")
-	assert_true(engine.advance_day(s))
+	assert_true(engine._advance_day(s))
 	assert_eq(told.call().size(), 2, "the other side has its own")
 
 

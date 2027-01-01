@@ -66,8 +66,8 @@ func test_what_the_sieges_tell_waits_in_its_order() -> void:
 	var s := SuiteData.campaign(SuiteData.repo(), 7)
 	for news in SiegeNews.of_rows([rows()["siege_fallen"], rows()[SiegeNews.COST]]):
 		NewsBus.post(SuiteData.repo(), s, SiegeTold.of(news))
-	var heard := LettersListener.of_the_day(SuiteData.reloaded(s)).sieges
+	var heard := LettersListener._of_the_day(SuiteData.reloaded(s)).sieges
 	assert_eq(StateRecord.save_list(heard), [rows()["siege_fallen"], rows()[SiegeNews.COST]])
 	assert_true(heard[0] is SiegeNews.Fall)
 	assert_true(heard[1] is SiegeNews.Cost)
-	assert_eq(LettersOfTheDay.told_in(SuiteData.repo(), heard, LettersOfTheDay.Teller.BATTLE).size(), 2, "the fall and its cost make the letter")
+	assert_eq(LettersOfTheDay._told_in(SuiteData.repo(), heard, LettersOfTheDay._Teller.BATTLE).size(), 2, "the fall and its cost make the letter")

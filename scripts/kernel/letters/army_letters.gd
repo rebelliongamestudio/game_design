@@ -1,49 +1,49 @@
 class_name ArmyLetters
 extends RefCounted
 ## How the Marshal's news reaches the king: what his regiments have to eat, who deserts and who
-## plunders. What is urgent (`AT_ONCE`) writes a letter of its own on its day. Everything else is
+## plunders. What is urgent (`__AT_ONCE`) writes a letter of its own on its day. Everything else is
 ## gathered, one letter for each title: it stays open for `army_letter_days` and grows a line for each
 ## piece of news. A title names whom the letter is about, and stands once in those days: urgent news
 ## that would repeat one grows that letter. What a letter about supplies says and offers when the king
 ## reads it: SupplyReading.
 
-const SUPPLIES := "letter.title.supply"  ## the title of the supply events that have none of their own
+const __SUPPLIES := "letter.title.supply"  ## the title of the supply events that have none of their own
 ## The events that have a title of their own, in the order in which a day's letters are written.
-const TITLES: Dictionary[String, String] = {
+const __TITLES: Dictionary[String, String] = {
 	"empty": "letter.title.supply_empty", "cut": "letter.title.supply_cut",
 	"deserting_big": "letter.title.deserting_big", "forage_havoc": "letter.title.forage_havoc",
 	"deserting": "letter.title.deserting",
 	"forage_unlawful": "letter.title.plunder", "forage_incident": "letter.title.plunder",
 	"stripped_bare": "letter.title.plunder"}
 ## The events that wait for no gathered letter.
-const AT_ONCE: Array[String] = ["empty", "cut", "deserting_big", "forage_havoc"]
+const __AT_ONCE: Array[String] = ["empty", "cut", "deserting_big", "forage_havoc"]
 ## The events about a place, whichever regiment met them, and the field that names it.
-const OF_PLACES: Dictionary[String, String] = {"town_dry": "town", "town_low": "town",
+const __OF_PLACES: Dictionary[String, String] = {"town_dry": "town", "town_low": "town",
 	"forage_havoc": "province", "stripped_bare": "province"}
 ## The message that names a town, a province or a regiment in a title.
-const NAMES: Dictionary[String, String] = {"town": "words.town", "province": "words.province",
+const __NAMES: Dictionary[String, String] = {"town": "words.town", "province": "words.province",
 	"regiment": "words.regiment"}
 
 
 ## Writes a day's `events` of supply (SupplyLines) and of conduct (ArmyConduct) to the king.
-static func file(repo: DataRepository, state: GameState, events: Array[RegimentNews]) -> void:
+static func _file(repo: DataRepository, state: GameState, events: Array[RegimentNews]) -> void:
 	var by_title: Dictionary[String, Array] = {}
-	for title_key: String in TITLES.values() + [SUPPLIES]:
+	for title_key: String in __TITLES.values() + [__SUPPLIES]:
 		by_title[title_key] = [] as Array[RegimentNews]
 	var havoc := events.filter(func(e: RegimentNews) -> bool: return e.kind == RegimentNews.HAVOC)
-	by_title[TITLES[RegimentNews.HAVOC]].append_array(havoc)
+	by_title[__TITLES[RegimentNews.HAVOC]].append_array(havoc)
 	for e in events:
 		if e is RegimentNews.Plunder and havoc.any(func(h: RegimentNews) -> bool: return h.regiment == e.regiment):
-			by_title[TITLES[RegimentNews.HAVOC]].append(e)   # one day's plunder is one letter
+			by_title[__TITLES[RegimentNews.HAVOC]].append(e)   # one day's plunder is one letter
 		elif e.kind != RegimentNews.HAVOC and not __told(repo, state, e):
 			by_title[__title_key(e.kind)].append(e)
 	for title_key: String in by_title:
 		var news: Array[RegimentNews] = by_title[title_key]
 		if news.is_empty():
 			continue
-		var letter := MissiveWriter.conduct_dispatch(repo, state, news) if MissiveWriter.CONDUCT_KEYS.has(news[0].kind) \
-			else MissiveWriter.supply_dispatch(repo, state, news)
-		var open := __open_letter(repo, state, letter, news[0].kind in AT_ONCE)
+		var letter := MissiveWriter._conduct_dispatch(repo, state, news) if MissiveWriter._CONDUCT_KEYS.has(news[0].kind) \
+			else MissiveWriter._supply_dispatch(repo, state, news)
+		var open := __open_letter(repo, state, letter, news[0].kind in __AT_ONCE)
 		if open == null:
 			MissiveLog.add(repo, state, letter)
 		else:
@@ -51,31 +51,31 @@ static func file(repo: DataRepository, state: GameState, events: Array[RegimentN
 
 
 ## What the events are about, each once: "<type>@<town, province or regiment>". The letter keeps it as `about`.
-static func about(events: Array[RegimentNews]) -> Array[String]:
+static func _about(events: Array[RegimentNews]) -> Array[String]:
 	var out: Array[String] = []
 	for e in events:
-		var of := "%s@%s" % [e.kind, e.get(OF_PLACES.get(e.kind, "regiment"))]
+		var of := "%s@%s" % [e.kind, e.get(__OF_PLACES.get(e.kind, "regiment"))]
 		if not of in out:
 			out.append(of)
 	return out
 
 
 ## The title of a letter about `of`: whose trouble it is, of the news that has this title.
-static func title(of: Array) -> Dictionary:
+static func _title(of: Array) -> Dictionary:
 	var names: Array = []
 	var title_key := __title_key(String(of[0]).get_slice("@", 0))
 	for one: String in of:
 		if __title_key(one.get_slice("@", 0)) != title_key:
 			continue
 		var kind := __named(one)
-		var name := Msg.make(NAMES[kind], {kind: one.get_slice("@", 1)})
+		var name := Msg.make(__NAMES[kind], {kind: one.get_slice("@", 1)})
 		if not name in names:
 			names.append(name)
 	return Msg.make(title_key, {"who": Msg.short_list(names)})
 
 
 ## Where the letter leads on the map: the first place it is about, else its first regiment.
-static func subject(repo: DataRepository, state: GameState, of: Array) -> MapTarget:
+static func _subject(repo: DataRepository, state: GameState, of: Array) -> MapTarget:
 	for one: String in of:
 		var code := one.get_slice("@", 1)
 		match __named(one):
@@ -116,14 +116,14 @@ static func __grow(state: GameState, open: Missive, news: Missive) -> void:
 	for one in news.supply.about:
 		if not one in letter.supply.about:
 			letter.supply.about.append(one)
-	letter.title = title(letter.supply.about)
+	letter.title = _title(letter.supply.about)
 	letter.opened = false
 
 
 static func __title_key(type: String) -> String:
-	return TITLES.get(type, SUPPLIES)
+	return __TITLES.get(type, __SUPPLIES)
 
 
 ## What `one` of a letter's `about` names: "town", "province" or "regiment".
 static func __named(one: String) -> String:
-	return OF_PLACES.get(one.get_slice("@", 0), "regiment")
+	return __OF_PLACES.get(one.get_slice("@", 0), "regiment")

@@ -191,7 +191,7 @@ func test_the_letter_and_the_card_say_it() -> void:
 	var unit: String = _garrisons()[0]
 	_stand(unit, 0.5)
 	s.post.missives.clear()
-	ArmyLetters.file(repo, s, _cut_day())
+	ArmyLetters._file(repo, s, _cut_day())
 	var cut := RoadCut.of(repo, s, code)
 	var said := Words.text(NameAnswers.of(repo, s), s.post.missives[0].facts[0].told())
 	assert_string_contains(said, _who(cut))
@@ -211,12 +211,12 @@ func test_roads_cut_alike_share_a_line() -> void:
 	there.y_m = Units.at_m(repo, s, code).y
 	s.march.set_line(beside, SupplyLines._new_record(town, 1000, 1))
 	s.march.line_to_write(beside).state = SupplyLines.FLOWING
-	var letter := MissiveWriter.supply_dispatch(repo, s, _cut_day())
+	var letter := MissiveWriter._supply_dispatch(repo, s, _cut_day())
 	assert_eq(letter.facts.size(), 1)
 	for unit: String in [code, beside]:
 		assert_string_contains(Words.text(NameAnswers.of(repo, s), letter.facts[0].told()), Units.label_of(repo, unit, s))
 	Regiment.edit_of(s, beside).x_m += 60000
-	assert_eq(MissiveWriter.supply_dispatch(repo, s, RegimentNews._of_rows([{"type": "cut", "regiment": code, "town": town, "by": _raider()},
+	assert_eq(MissiveWriter._supply_dispatch(repo, s, RegimentNews._of_rows([{"type": "cut", "regiment": code, "town": town, "by": _raider()},
 		{"type": "low", "regiment": beside, "town": town, "days": 3}])).facts.size(), 2)
 
 

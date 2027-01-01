@@ -5,45 +5,45 @@ extends RefCounted
 ## "the newest" all go by it. What of one day goes into one letter is each writer's own business.
 
 ## The letters a siege's news can be told in; NOBODY for what none tells, or another thing tells already.
-enum Teller { NOBODY, BATTLE, CAPITAL, SIEGE, TOWN }
+enum _Teller { NOBODY, BATTLE, CAPITAL, SIEGE, TOWN }
 
 
 ## Writes the letters of the day. `battles` is the day's list in the order things came. The rest is
 ## in the letters' inbox, which is read here and nowhere else. Returns what was in it.
 static func write(repo: DataRepository, state: GameState, battles: Array[BattleNews]) -> LettersListener.Heard:
-	var heard := LettersListener.of_the_day(state)
-	var word := MissiveWriter.host_news(repo, state, heard.of_hosts)
+	var heard := LettersListener._of_the_day(state)
+	var word := MissiveWriter._host_news(repo, state, heard.of_hosts)
 	if word != null:
 		MissiveLog.add(repo, state, word)
-	CapitalLetters.route(repo, state, told_in(repo, heard.sieges, Teller.CAPITAL))
-	BattleLetters.route(repo, state, battles + heard.called_off, told_in(repo, heard.sieges, Teller.BATTLE), heard.raids)
-	SiegeLetters.route(repo, state, told_in(repo, heard.sieges, Teller.SIEGE))
-	TownLetters.route(repo, state, told_in(repo, heard.sieges, Teller.TOWN))
-	ArmyLetters.file(repo, state, heard.of_regiments)
+	CapitalLetters._route(repo, state, _told_in(repo, heard.sieges, _Teller.CAPITAL))
+	BattleLetters._route(repo, state, battles + heard.called_off, _told_in(repo, heard.sieges, _Teller.BATTLE), heard.raids)
+	SiegeLetters._route(repo, state, _told_in(repo, heard.sieges, _Teller.SIEGE))
+	TownLetters._route(repo, state, _told_in(repo, heard.sieges, _Teller.TOWN))
+	ArmyLetters._file(repo, state, heard.of_regiments)
 	return heard
 
 
 ## Those of the sieges' `news` that `teller` tells, in their order.
-static func told_in(repo: DataRepository, news: Array[SiegeNews], teller: Teller) -> Array[SiegeNews]:
+static func _told_in(repo: DataRepository, news: Array[SiegeNews], teller: _Teller) -> Array[SiegeNews]:
 	var out: Array[SiegeNews] = []
 	for one in news:
-		if teller_of(repo, one) == teller:
+		if _teller_of(repo, one) == teller:
 			out.append(one)
 	return out
 
 
 ## Which letter tells of `news`.
-static func teller_of(repo: DataRepository, news: SiegeNews) -> Teller:
+static func _teller_of(repo: DataRepository, news: SiegeNews) -> _Teller:
 	if news.kind.begins_with(SiegeSystem.OURS):
-		return Teller.SIEGE   # the king's own siege: its commander writes
-	if CapitalLetters.tells(repo, news):
-		return Teller.CAPITAL
+		return _Teller.SIEGE   # the king's own siege: its commander writes
+	if CapitalLetters._tells(repo, news):
+		return _Teller.CAPITAL
 	if news is SiegeNews.Nears or news is SiegeNews.Passed:
-		return Teller.TOWN
+		return _Teller.TOWN
 	if news is SiegeNews.MilitiaHome:
-		return Teller.BATTLE if (news as SiegeNews.MilitiaHome).ours else Teller.NOBODY
+		return _Teller.BATTLE if (news as SiegeNews.MilitiaHome).ours else _Teller.NOBODY
 	if news.kind == "siege_day":
-		return Teller.NOBODY
+		return _Teller.NOBODY
 	if news.kind == "siege_terms_agreed" and (news as SiegeNews.Terms).days == 0:
-		return Teller.NOBODY   # its fall is told the same day
-	return Teller.BATTLE
+		return _Teller.NOBODY   # its fall is told the same day
+	return _Teller.BATTLE

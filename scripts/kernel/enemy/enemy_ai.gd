@@ -314,7 +314,7 @@ static func decide(repo: DataRepository, state: GameState, host_code: String) ->
 static func tell_of_gathering(repo: DataRepository, state: GameState) -> void:
 	var first := Sight.rumoured_host(repo, state)
 	if first != "":
-		NewsBus.post(repo, state, HostGathers.of(first))
+		NewsBus.post(repo, state, HostGathers._of(first))
 
 
 ## --- engage and retreat ---------------------------------------------------

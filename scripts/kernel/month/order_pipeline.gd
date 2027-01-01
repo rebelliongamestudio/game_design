@@ -57,13 +57,13 @@ static func apply_order(data: DataRepository, state: GameState, engine: TickEngi
 			and not OrderCosts.has_cost(data, state, done.world_effects, [], {}):
 		done.cost_effects = OrderCosts.charge(data, state, "generic_order", "")
 	for o in done.executed:
-		var line: Variant = describe_effects(o.effects, data)
+		var line: Variant = _describe_effects(o.effects, data)
 		if not Msg.is_ok(line):
 			done.ledger.append(Msg.make("court.ledger_line", {"notes": o.notes, "line": line}))
 	if not done.world_effects.is_empty():
-		done.ledger.append(describe_effects(done.world_effects, data))
+		done.ledger.append(_describe_effects(done.world_effects, data))
 	if not done.cost_effects.is_empty():
-		done.ledger.append(describe_effects(done.cost_effects, data))
+		done.ledger.append(_describe_effects(done.cost_effects, data))
 	# Rejected ACTIONS are already spoken by the screens ("The council cannot:
 	# ..."); struck impacts have no other voice, so they are named here.
 	for struck in done.world_rejected:
@@ -73,7 +73,7 @@ static func apply_order(data: DataRepository, state: GameState, engine: TickEngi
 ## "treasury -40: surveyors hired, grain +5: a gift" — every effect with its
 ## reason, whatever its kind, so the numbers and their causes read together.
 ## Each kind writes its own line (Effect.line). A message joining them.
-static func describe_effects(effects: Array[Effect], data: DataRepository) -> Dictionary:
+static func _describe_effects(effects: Array[Effect], data: DataRepository) -> Dictionary:
 	var parts: Array = []
 	for effect in effects:
 		var line: Variant = effect.line(data)

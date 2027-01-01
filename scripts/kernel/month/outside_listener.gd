@@ -3,11 +3,11 @@ extends NewsListener
 ## What the screens are told of (NewsRegister): it goes out of the kernel as the day is over (DayEvents). The one listener
 ## that is no subject's, and so has a name of its own.
 
-const NAME := "outside"
+const _NAME := "outside"
 
 
 func subject() -> String:
-	return NAME
+	return _NAME
 
 
 ## What came in a day, by kind, each in the order it did.
@@ -27,9 +27,9 @@ class Heard:
 
 
 ## Reads the inbox of the day that is over, which is empty then.
-static func of_the_day(state: GameState) -> Heard:
+static func _of_the_day(state: GameState) -> Heard:
 	var out := Heard.new()
-	for news in NewsBus.collect(state, NAME):
+	for news in NewsBus.collect(state, _NAME):
 		if news is BattleOver:
 			out.battles_over.append((news as BattleOver).end)
 		elif news is SiegeTold:
@@ -53,5 +53,5 @@ static func of_the_day(state: GameState) -> Heard:
 		elif news is HazardTold:
 			out.hazards.append((news as HazardTold).said)
 		else:
-			NewsBus.not_expected(NAME, news)
+			NewsBus.not_expected(_NAME, news)
 	return out

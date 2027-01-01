@@ -198,7 +198,7 @@ func test_a_planned_type_stands_once_its_row_is_live() -> void:
 func test_the_galaxy_is_read_within_its_budget() -> void:
 	var engine := TickEngine.new(data)
 	for d in 29:  # one played month: reports, couriers and settled stores to read
-		engine.advance_day(s)
+		engine._advance_day(s)
 	engine.advance(s)
 	Ledger.galaxy(data, s, {})  # warm the economy's caches
 	var times: Array[float] = []

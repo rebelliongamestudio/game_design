@@ -1,21 +1,21 @@
 class_name LettersListener
 extends NewsListener
 ## What those who write to the king hear of (NewsRegister):
-## the news of the war and the sieges in the evening (of_the_day), the rest as it happens (wake).
+## the news of the war and the sieges in the evening (_of_the_day), the rest as it happens (wake).
 
-const NAME := "letters"
+const _NAME := "letters"
 
 
 func subject() -> String:
-	return NAME
+	return _NAME
 
 
 ## What is written as it happens.
 func wake(repo: DataRepository, state: GameState, news: News) -> void:
 	if news is ThingMastered:
-		MissiveLog.add(repo, state, MonthLetters.mastered(repo, state, repo.learnings[(news as ThingMastered).thing]))
+		MissiveLog.add(repo, state, MonthLetters._mastered(repo, state, repo.learnings[(news as ThingMastered).thing]))
 	elif news is LearningOpens:
-		MissiveLog.add(repo, state, MonthLetters.learning_open(repo, state, repo.learnings[(news as LearningOpens).thing]))
+		MissiveLog.add(repo, state, MonthLetters._learning_open(repo, state, repo.learnings[(news as LearningOpens).thing]))
 	elif news is AttackOver:
 		MissiveLog.add(repo, state, OrderLetters.attack_ended(repo, state, (news as AttackOver).said))
 	elif news is CampBurningOver:
@@ -25,7 +25,7 @@ func wake(repo: DataRepository, state: GameState, news: News) -> void:
 	elif news is HostGathers:
 		MissiveLog.add(repo, state, SightLetters.raid_rumour(repo, state, EnemyHost.home_m(repo, state, (news as HostGathers).host)))
 	elif news is DuesWithheld:
-		MissiveLog.add(repo, state, MonthLetters.dues_withheld(repo, state, (news as DuesWithheld).families))
+		MissiveLog.add(repo, state, MonthLetters._dues_withheld(repo, state, (news as DuesWithheld).families))
 	else:
 		super(repo, state, news)
 
@@ -41,10 +41,10 @@ class Heard:
 
 
 ## Reads the letters' inbox, which is empty then (LettersOfTheDay).
-static func of_the_day(state: GameState) -> Heard:
+static func _of_the_day(state: GameState) -> Heard:
 	var out := Heard.new()
 	var hosts: Array[HostTold] = []
-	for news in NewsBus.collect(state, NAME):
+	for news in NewsBus.collect(state, _NAME):
 		if news is HostTold:
 			hosts.append(news)
 		elif news is SiegeTold:
@@ -58,7 +58,7 @@ static func of_the_day(state: GameState) -> Heard:
 		elif news is LineOpenAgain:
 			out.of_regiments.append(RegimentNews.of_supply(RegimentNews.FRONT_CLEARED, (news as LineOpenAgain).regiment, (news as LineOpenAgain).town))
 		elif not news is BattleOver:
-			NewsBus.not_expected(NAME, news)
+			NewsBus.not_expected(_NAME, news)
 		# one that ended in the fighting comes with the rest of its day's news (DayJournal.battles)
 		elif not (news as BattleOver).in_the_fighting():
 			out.called_off.append((news as BattleOver).end)

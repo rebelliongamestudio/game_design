@@ -37,7 +37,7 @@ func before_each() -> void:
 	HostIntent.turn(repo, s, main, EnemyHost.MODE_ADVANCE, "test")
 	for code: String in EnemyHost.regiments_of(s, main):
 		Play.place(repo, s, code, Play.town_m(repo, TownStores.depot(repo, s)) + Vector2i(60000, 0), ArmySystem.ORDER_STANDBY)
-	s.sight.enemy_food_news.append(EnemyFoodNews._make(main, s.absolute_day(), Sighting.SEEN, EnemyFood.AMPLE, camp, ""))
+	s.sight.enemy_food_news.append(EnemyFoodNews._make(main, s.absolute_day(), Sighting.SEEN, EnemyFood._AMPLE, camp, ""))
 	s.realm.treasury = 1000
 
 
@@ -56,7 +56,7 @@ func __no_guard() -> void:
 ## How the errands end that a day's step brings to their end, as they are told.
 func __ends() -> Array:
 	CampBurning.day_step(repo, s)
-	return OutsideListener.of_the_day(s).camp_errands_over.map(func(m: Dictionary) -> String: return m["key"])
+	return OutsideListener._of_the_day(s).camp_errands_over.map(func(m: Dictionary) -> String: return m["key"])
 
 
 func test_it_burns_the_depot_on_the_day_it_stands_there_alone() -> void:
@@ -207,13 +207,13 @@ func test_the_cards_say_that_the_camp_is_burned() -> void:
 
 func test_no_wagon_is_shown_on_the_road_from_a_burned_camp() -> void:
 	var town := Play.town_m(repo, TownStores.depot(repo, s))
-	s.sight.enemy_food_news.assign([EnemyFoodNews._make(main, s.absolute_day(), Sighting.SEEN, EnemyFood.AMPLE, town, "")])
+	s.sight.enemy_food_news.assign([EnemyFoodNews._make(main, s.absolute_day(), Sighting.SEEN, EnemyFood._AMPLE, town, "")])
 	assert_false(EnemyFood.roads(repo, s)[0].open.is_empty())
 	HostDepots.burn(s, main)
 	var road := EnemyFood.roads(repo, s)[0]
 	assert_eq([road.open.size(), road.beyond.size(), road.cut_by], [0, 1, ""])
 	var held: String = repo.burgs.keys().filter(func(b: String) -> bool: return b != TownStores.depot(repo, s))[0]
-	s.sight.enemy_food_news.assign([EnemyFoodNews._make(main, s.absolute_day(), Sighting.SEEN, EnemyFood.AMPLE, town, held)])
+	s.sight.enemy_food_news.assign([EnemyFoodNews._make(main, s.absolute_day(), Sighting.SEEN, EnemyFood._AMPLE, town, held)])
 	var card := FactCard.new("army", "x", "", "", "")
 	EnemyFood.say_on(card, repo, s, main)
 	assert_ne(card.fact("foe_road").text, Msg.make("card.foe_food.camp_burnt"), "a town it holds feeds it still")

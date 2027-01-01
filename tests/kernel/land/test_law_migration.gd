@@ -166,13 +166,13 @@ func test_the_trigger_reads_the_law_stamp() -> void:
 
 
 ## An event's law change and a typed decree each print their ledger line
-## (OrderPipeline.describe_effects), naming the law and its values, never
+## (OrderPipeline._describe_effects), naming the law and its values, never
 ## a bare "law +0".
 func test_an_event_law_change_prints_its_ledger_line() -> void:
 	var was := int(LawSystem.decreed(repo, s, "tariff_rate"))
 	engine.events._fire("ev_07", s)
 	var res := engine.events.apply_choice("tariff", s)
-	var line := Words.text(NameAnswers.of(repo, s), OrderPipeline.describe_effects(res.effects, repo))
+	var line := Words.text(NameAnswers.of(repo, s), OrderPipeline._describe_effects(res.effects, repo))
 	assert_string_contains(line, "Tariff rate %d → %d" % [was, was + 1])
 	assert_string_contains(line, Words.text(NameAnswers.of(repo, s), res.notes))
 

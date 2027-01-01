@@ -27,13 +27,13 @@ static func ensure(data: DataRepository, state: GameState) -> void:
 			state.people.add_fact(code, all[code])
 
 
-static func knows(state: GameState, char_id: String, fact_code: String) -> bool:
+static func _knows(state: GameState, char_id: String, fact_code: String) -> bool:
 	return state.people.knowledge.has(fact_code) and state.people.knowledge[fact_code].is_known_to(char_id)
 
 
 ## This character's credibility for a fact; 0.0 when they do not know it.
 static func credibility_of(state: GameState, char_id: String, fact_code: String) -> float:
-	return state.people.knowledge[fact_code].credibility[char_id] if knows(state, char_id, fact_code) else 0.0
+	return state.people.knowledge[fact_code].credibility[char_id] if _knows(state, char_id, fact_code) else 0.0
 
 
 ## Teaches a character a fact at a credibility; one who knows it holds it at the new one.
@@ -46,24 +46,24 @@ static func learn(state: GameState, char_id: String, fact_code: String, credibil
 ## they never knew it or the fact does not exist (a caught lie stops being
 ## knowledge — the listener cannot simultaneously hold the lie and the truth
 ## that exposed it).
-static func unlearn(state: GameState, char_id: String, fact_code: String) -> void:
-	if knows(state, char_id, fact_code):
+static func _unlearn(state: GameState, char_id: String, fact_code: String) -> void:
+	if _knows(state, char_id, fact_code):
 		state.people.fact_to_write(fact_code).unlearn(char_id)
 
 
 ## Adds a fact of the reign's own (the reckoning's betrayals, what a believed claim becomes).
 ## Nobody knows it until learn() is called.
-static func add_fact(state: GameState, fact_code: String, fact: KnownFact) -> void:
+static func _add_fact(state: GameState, fact_code: String, fact: KnownFact) -> void:
 	state.people.add_fact(fact_code, fact)
 
 
 ## Every fact this character knows, by its code, in code order. Read only.
-static func known_facts(state: GameState, char_id: String) -> Dictionary[String, KnownFact]:
+static func _known_facts(state: GameState, char_id: String) -> Dictionary[String, KnownFact]:
 	var codes := state.people.knowledge.keys()
 	codes.sort()
 	var out: Dictionary[String, KnownFact] = {}
 	for code: String in codes:
-		if knows(state, char_id, code):
+		if _knows(state, char_id, code):
 			out[code] = state.people.knowledge[code]
 	return out
 
@@ -76,7 +76,7 @@ static func known_facts(state: GameState, char_id: String) -> Dictionary[String,
 ## knowledge here; that is the point).
 static func describe_for(data: DataRepository, state: GameState, char_id: String) -> String:
 	var lines: Array = []
-	for fact: KnownFact in known_facts(state, char_id).values():
+	for fact: KnownFact in _known_facts(state, char_id).values():
 		var cred := fact.credibility[char_id]
 		var opener := "You know"
 		if cred < data.bal("knowledge_doubt_threshold"):
@@ -94,8 +94,8 @@ static func describe_for(data: DataRepository, state: GameState, char_id: String
 
 
 ## The known facts that speak of the same thing as `said` — the corroboration lookup used by Belief.
-static func facts_about(state: GameState, char_id: String, said: Statement) -> Dictionary[String, KnownFact]:
-	var out := known_facts(state, char_id)
+static func _facts_about(state: GameState, char_id: String, said: Statement) -> Dictionary[String, KnownFact]:
+	var out := _known_facts(state, char_id)
 	for code: String in out.keys():
 		if not out[code].said.is_about_same(said):
 			out.erase(code)

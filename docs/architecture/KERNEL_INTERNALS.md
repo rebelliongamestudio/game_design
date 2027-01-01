@@ -41,7 +41,7 @@ read `KERNEL_INTERFACE.md`; for the tables and where their data comes from,
   |---|---|---|
   | The top: the day, the orders, the pages | orders: orders and their checks; pages: what a page shows; month: the day, the month, the campaign; and `kernel.gd` | calls the public functions of all below |
   | The peers | march: the ground, the way, the camps, supply, a land laid waste; post: the couriers' ride, and the letters the king has; sight: what the crown sees and knows; battle; siege; regiments: what a regiment does in its day; enemy: what the enemy wants; council: the story, the council's affairs, the decrees of a law; letters: what gathers the letters for the king | call one another's public functions, for an answer needed on the spot; what needs none is news on the bus (§5.1) |
-  | The ground | base: the state and what holds and saves it, the tables' reader, dates, messages; land: the map and its manors; people: who there is; realm: money, laws, houses, factions, the realms abroad; market: what each province has for sale, and at what price; force: units, their men, stores and pay | everybody reads its data, but that of a subject with a list (below); its owner alone writes it. land, people, realm, market and force call one another's public functions, and `base` calls none of them. The ground calls no peer: what it must know of one its caller hands in, or it is news |
+  | The ground | base: the state and what holds and saves it, the tables' reader, dates, messages; land: the map and its manors; people: who there is; realm: money, laws, houses, factions, the realms abroad; market: what each province has for sale, and at what price; force: units, their men, stores and pay | everybody reads its data, but the markets'; its owner alone writes it. land, people, realm, market and force call one another's public functions, and `base` calls none of them. The ground calls no peer: what it must know of one its caller hands in, or it is news |
 
   Only the top's subjects stand in an order, as listed: a rule there names its own and those before it. In the ground
   `base` alone lies under the others. `tests/kernel/` has the same folders; a guard over the
@@ -54,7 +54,8 @@ read `KERNEL_INTERFACE.md`; for the tables and where their data comes from,
   - After a change that is meant, write the list anew: `godot --headless --path . -s tools/module_api.gd`.
   - To rename or take away a listed name, or to change what it takes or gives, say so in the issue first and change its
     callers in the same pull request. A new one is added where no listed one will do.
-  - Its data is its own, in the ground too: the others ask its functions.
+  - Its data is its own, the peers' and the markets': the others ask its functions. What the rest of the ground keeps
+    anyone may read, and only its own subject writes.
   - It does one thing, whole: what only makes use of it stands with whom it concerns (a decree rides with a courier and is the
     council's), and the steps of its own work are not taken one by one from outside (`CourierArrivals.ride_day`).
   - Two functions that answer the same question are one; several always called in turn are one, their steps private; one that
@@ -487,7 +488,7 @@ is asked of the kernel, and nothing saved, between two parts.
 `MonthAhead` tells what the month under way will do to each purse by settling a copy with the same
 functions (`TickEngine.purse_pieces`). A new piece of the month's end that moves a purse, or changes what such a piece
 reads (the month's goods into the towns, which the gear asks about), belongs in both lists, and
-a cost a purse pays day by day in `MonthAhead.DAILY`; `tests/kernel/month/test_month_ahead.gd` compares them.
+a cost a purse pays day by day in `MonthAhead.__DAILY`; `tests/kernel/month/test_month_ahead.gd` compares them.
 
 `LawAhead` tells what a law is worth now and at another value: it asks each rule that pays by a law, first on a copy
 where every courier has arrived (`LawDecrees.arrive_everywhere`), then on the state. A new rule that reads a law and
@@ -501,13 +502,13 @@ worries the council. Each change of a figure carries its reason in the `TickRepo
 
 **When a thing may happen at court is a cell of a table.** `data/realm/happenings.csv` has a row for each: a tie at court, a
 faction that forms, moves or ends, a step of a story, a quarrel left alone, an event of the random pool. Its `when` says on
-which days of a month it is asked about (`HappeningRule.EVERY`): at the turn alone, twice a month or on any day.
+which days of a month it is asked about (`HappeningRule._EVERY`): at the turn alone, twice a month or on any day.
 - The turn of the month asks about all of them, whatever the table says, for what is counted by months is counted there.
-  On the other days `CourtHappenings.of_the_day` asks, in one fixed order, as the day ends.
+  On the other days `CourtHappenings._of_the_day` asks, in one fixed order, as the day ends.
 - A chance is what a month brings the thing with, all its draws together, and it comes once at the most: none in a month whose turn
   has opened a scene (`EventSystem.draw_in`). What comes once a month at the most finds in the state
   whether it has: nothing is kept of having asked, and a save inside a month goes on the same.
-- What needs the turn, such as the accounts that have just closed, is named with its reason in `HappeningRule.BOUND`, and its row can say nothing else.
+- What needs the turn, such as the accounts that have just closed, is named with its reason in `HappeningRule._BOUND`, and its row can say nothing else.
 - A new happening is a row, a branch in `CourtHappenings` and its place in the month's turn.
 
 **What the story decides for the war stands in the state.** Whom the story still needs, whom of them the king may

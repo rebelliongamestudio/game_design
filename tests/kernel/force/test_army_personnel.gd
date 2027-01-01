@@ -124,7 +124,7 @@ func test_hazards_transfer_fit_people_once_and_preserve_legacy_counters() -> voi
 	Regiment.edit_of(state, code).morale = 60
 	Regiment.edit_of(state, code).wounded = 777
 	ArmySystem.settle_hazards(repo, state)
-	assert_eq(OutsideListener.of_the_day(state).hazards.size(), 1)
+	assert_eq(OutsideListener._of_the_day(state).hazards.size(), 1)
 	assert_eq(ArmySystem.fit_count(repo, state, code), 90)
 	assert_eq(ArmySystem.wounded_count(repo, state, code), 10)
 	assert_eq(state.force.regiments[code].morale, 55)

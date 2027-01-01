@@ -14,7 +14,7 @@ extends RefCounted
 const IN_TIME := 10    ## days: the letter says that the town may fall within days
 const NEAREST := 4
 const IDLE_DAYS := 10
-const WAY := "way@"    ## how the fact of the rebels' way begins (MissiveWriter.host_news)
+const WAY := "way@"    ## how the fact of the rebels' way begins (MissiveWriter._host_news)
 const POINT := 45       ## degrees between their way and the way to the capital, at the most
 
 ## What he did: [day, "guard", "way" or "siege", the regiment].

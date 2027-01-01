@@ -8,7 +8,7 @@ extends RefCounted
 ## A sentence is a fact with no label: the screens print it alone. MissiveLog files the letters.
 
 ## The concerns the Steward writes of, by what each is told as (data/council/concerns.csv).
-const STEWARD_MATTERS := {
+const _STEWARD_MATTERS := {
 	"treasury_months": "letter.steward.treasury_months",
 	"treasury": "letter.steward.treasury",
 	"treasury_bond": "letter.steward.treasury_bond",
@@ -16,22 +16,22 @@ const STEWARD_MATTERS := {
 	"grain_bond": "letter.steward.grain_bond",
 	"grain_bond_counted": "letter.steward.grain_bond_counted",
 }
-## Whose house it is, of the king's own family (the roles of KINSFOLK).
-const KIN := {"char_princess": "letter.kin.char_princess", "char_queen": "letter.kin.char_queen"}
-const KINSFOLK := "family"
+## Whose house it is, of the king's own family (the roles of _KINSFOLK).
+const _KIN := {"char_princess": "letter.kin.char_princess", "char_queen": "letter.kin.char_queen"}
+const _KINSFOLK := "family"
 
 ## What the Marshal's report says of a regiment in trouble, the gravest first.
-const EMPTY := "empty"
-const HUNGRY := "hungry"
-const CUT := "cut"
-const FRONT := "front"
-const UNFED := "unfed"
-const MARSHAL_MATTERS := {
-	EMPTY: "letter.marshal.empty",
-	HUNGRY: "letter.marshal.hungry",
-	CUT: "letter.marshal.cut",
-	FRONT: "letter.marshal.front",
-	UNFED: "letter.marshal.unfed",
+const __EMPTY := "empty"
+const __HUNGRY := "hungry"
+const _CUT := "cut"
+const _FRONT := "front"
+const __UNFED := "unfed"
+const __MARSHAL_MATTERS := {
+	__EMPTY: "letter.marshal.empty",
+	__HUNGRY: "letter.marshal.hungry",
+	_CUT: "letter.marshal.cut",
+	_FRONT: "letter.marshal.front",
+	__UNFED: "letter.marshal.unfed",
 }
 
 
@@ -63,7 +63,7 @@ static func __home(repo: DataRepository, state: GameState) -> MapTarget:
 ## The houses whose unpaid dues became worth a letter this month (DuesWithheld), one letter:
 ## for each, what it kept back and why, what it owes in all where that is more, whose house it is when it is the king's family's, what the king can do, and its
 ## purse, exact (MapCards.purse_known reads it). The orders are the king's two answers.
-static func dues_withheld(repo: DataRepository, state: GameState, families: Array) -> Missive:
+static func _dues_withheld(repo: DataRepository, state: GameState, families: Array) -> Missive:
 	var facts: Array[Missive.Fact] = []
 	var orders: Array[OrderOffer] = []
 	var province := ""
@@ -71,7 +71,7 @@ static func dues_withheld(repo: DataRepository, state: GameState, families: Arra
 		var kept := __withheld_said(repo, state, family)
 		var kin := __kin_of(state, family)
 		if kin != "":
-			kept = Msg.make("letter.dues.of_kin", {"kept": kept, "kin": Msg.make(String(KIN[kin]), {"character": kin})})
+			kept = Msg.make("letter.dues.of_kin", {"kept": kept, "kin": Msg.make(String(_KIN[kin]), {"character": kin})})
 		facts.append(__sentence("withheld@" + family, kept))
 		var owed := HouseBook.of(state, family).unpaid
 		if owed > __kept_back(state, family):
@@ -130,9 +130,9 @@ static func __choice_said(repo: DataRepository, state: GameState, family: String
 
 ## The living member of the king's own family born to the house, "" for none.
 static func __kin_of(state: GameState, family: String) -> String:
-	for who: String in KIN:
+	for who: String in _KIN:
 		var one: Character = state.people.characters.get(who)
-		if one != null and one.category == KINSFOLK and one.family_name == family and not MilitaryIndex.is_dead(state, who):
+		if one != null and one.category == _KINSFOLK and one.family_name == family and not MilitaryIndex.is_dead(state, who):
 			return who
 	return ""
 
@@ -178,7 +178,7 @@ static func steward(repo: DataRepository, state: GameState, tick: int) -> Missiv
 
 ## What the holder of a town that fell by arms gets of its land, a line for the letter of that day: the land
 ## that no longer pays the crown, or the land that now does; Msg.ok() when no land went with it.
-static func held_land(repo: DataRepository, state: GameState, town: String) -> Dictionary:
+static func _held_land(repo: DataRepository, state: GameState, town: String) -> Dictionary:
 	if HeldLand.cells_of(repo, state, town).is_empty():
 		return Msg.ok()
 	var ours := state.land.occupation_of(town).occupier == repo.resolve_realm("player_realm")
@@ -217,8 +217,8 @@ static func __against(concern: Concern) -> Dictionary:
 static func steward_judges(state: GameState, letter: Missive, concerns: Array[Concern]) -> void:
 	var matters: Array[Dictionary] = []
 	for concern: Concern in concerns:
-		if STEWARD_MATTERS.has(concern.told):
-			matters.append(Msg.make(String(STEWARD_MATTERS[concern.told]), {"day": concern.day} if not Msg.is_blank(concern.day) \
+		if _STEWARD_MATTERS.has(concern.told):
+			matters.append(Msg.make(String(_STEWARD_MATTERS[concern.told]), {"day": concern.day} if not Msg.is_blank(concern.day) \
 				else __against(concern)))
 	var facts := __opening(matters, "letter.report.mind", Msg.make("letter.steward.well",
 		{"gold": Msg.num(int(state.realm.treasury)), "grain_as_civil_carts": int(state.realm.grain)}))
@@ -233,21 +233,21 @@ static func steward_judges(state: GameState, letter: Missive, concerns: Array[Co
 ## not made good this month (ArmyGear), 0 for none.
 static func marshal(repo: DataRepository, state: GameState, tick: int, rows: Array[SupplyLines.Month], gear_short := 0) -> Missive:
 	var in_trouble: Dictionary[String, Array] = {}
-	for matter: String in MARSHAL_MATTERS:
+	for matter: String in __MARSHAL_MATTERS:
 		in_trouble[matter] = [] as Array[SupplyLines.Month]
 	var others: Array[SupplyLines.Month] = []
 	for row in rows:
 		(in_trouble.get(__trouble_of(repo, state, row), others) as Array).append(row)
 	var matters: Array[Dictionary] = []
 	var sorted: Array[SupplyLines.Month] = []
-	for matter: String in MARSHAL_MATTERS:
+	for matter: String in __MARSHAL_MATTERS:
 		var of_it: Array[SupplyLines.Month] = in_trouble[matter]
 		if of_it.is_empty():
 			continue
 		sorted.append_array(of_it)
-		matters.append(Msg.make(String(MARSHAL_MATTERS[matter]), {
+		matters.append(Msg.make(String(__MARSHAL_MATTERS[matter]), {
 			"regiments": MissiveWriter.names_of(of_it.map(func(row: SupplyLines.Month) -> String: return row.code)),
-			"days": int(repo.bal("army_supply_low_days")) if matter == HUNGRY else __fewest_days(of_it)}))
+			"days": int(repo.bal("army_supply_low_days")) if matter == __HUNGRY else __fewest_days(of_it)}))
 	matters.append_array(__towns_run_low(state, rows))
 	if gear_short > 0:
 		matters.append(Msg.make("letter.marshal.gear_short", {"goods_as_strategic_carts": gear_short}))
@@ -306,7 +306,7 @@ static func __fewest_days(rows: Array[SupplyLines.Month]) -> int:
 	return rows.reduce(func(least: int, row: SupplyLines.Month) -> int: return mini(least, row.days), ArmyStores.NO_ONE_EATS)
 
 
-## What is wrong with a regiment's food, one of MARSHAL_MATTERS, or "": nothing left, or under
+## What is wrong with a regiment's food, one of __MARSHAL_MATTERS, or "": nothing left, or under
 ## army_supply_low_days in hand (ArmyStores.hunger_day takes morale for both, unless its ration is brought); its line stopped; or it stands where no town feeds it, on no line, with less than
 ## lasts to the next report.
 static func __trouble_of(repo: DataRepository, state: GameState, row: SupplyLines.Month) -> String:
@@ -316,17 +316,17 @@ static func __trouble_of(repo: DataRepository, state: GameState, row: SupplyLine
 		return ""
 	var entry := Regiment.of(state, code)
 	if entry.supplies <= 0:
-		return EMPTY
+		return __EMPTY
 	if days < int(repo.bal("army_supply_low_days")):
-		return HUNGRY
+		return __HUNGRY
 	match SupplyLines.state_of(state, code):
 		SupplyLines.CUT:
-			return CUT
+			return _CUT
 		SupplyLines.FRONT:
-			return FRONT
+			return _FRONT
 	if row.town == "" and days < Calendar.DAYS_PER_TICK and SupplyLines.home_town(repo, state, code) == "" \
 			and entry.order != ArmySystem.ORDER_MARCH and not entry.tie.captured:
-		return UNFED
+		return __UNFED
 	return ""
 
 
@@ -376,7 +376,7 @@ static func __regiment_said(repo: DataRepository, state: GameState, row: SupplyL
 
 
 ## The letter on the day the king may choose what his realm learns at the tier of `rule` (Learnings).
-static func learning_open(repo: DataRepository, state: GameState, rule: LearningRule) -> Missive:
+static func _learning_open(repo: DataRepository, state: GameState, rule: LearningRule) -> Missive:
 	var things := LearningRule.at_tier(repo, rule.axis, rule.tier)
 	var said := Msg.make("letter.text.learning_open", {"dev_axis": rule.axis, "score": DevelopmentTier.score_for(repo, rule.axis, rule.tier),
 		"things": Msg.list(things.map(func(thing: LearningRule) -> Dictionary: return thing.named()))})
@@ -386,7 +386,7 @@ static func learning_open(repo: DataRepository, state: GameState, rule: Learning
 
 
 ## The letter on the day the realm has mastered `thing` (Learnings).
-static func mastered(repo: DataRepository, state: GameState, thing: LearningRule) -> Missive:
+static func _mastered(repo: DataRepository, state: GameState, thing: LearningRule) -> Missive:
 	var facts: Array[Missive.Fact] = [
 		Missive.Said.new("learned", Msg.make("letter.label.learned"), Msg.make("letter.text.learned", {"thing": thing.named()}))]
 	return Missive.new(MissiveLog.LEARNED, "truth", state.absolute_day(), MapManors.home_target(repo, state),

@@ -170,20 +170,20 @@ func test_the_letter_of_the_fall_says_what_the_land_pays() -> void:
 	var s := __campaign()
 	var lost := __town_of(s, ours)
 	__taken(s, lost, raider)
-	var said := MonthLetters.held_land(repo, s, lost)
+	var said := MonthLetters._held_land(repo, s, lost)
 	assert_eq(Msg.key_of(said), "letter.held.theirs")
 	assert_eq([said["params"]["tax"], said["params"]["share"], said["params"]["last"], said["params"]["months"]],
 		[Msg.num(__all_of(s, lost).tax), 30, 100, 6])
 	var won := __town_of(s, raider)
 	__taken(s, won, ours)
-	assert_eq(Msg.key_of(MonthLetters.held_land(repo, s, won)), "letter.held.ours")
+	assert_eq(Msg.key_of(MonthLetters._held_land(repo, s, won)), "letter.held.ours")
 	for town in [lost, won]:
-		assert_ne(Words.text(NameAnswers.of(repo, s), MonthLetters.held_land(repo, s, town)), "")
+		assert_ne(Words.text(NameAnswers.of(repo, s), MonthLetters._held_land(repo, s, town)), "")
 	var day := s.absolute_day()
-	var letter := MissiveWriter.battle_report(repo, s, [], SiegeNews.of_rows([
+	var letter := MissiveWriter._battle_report(repo, s, [], SiegeNews.of_rows([
 		{"kind": "siege_fallen", "town": lost, "host": "main", "days": 4, "day": day, "garrison_out": 1},
 		{"kind": "defeat_town_lost", "town": lost, "host": "main", "day": day, "gold": 8, "morale": 8}]))
 	assert_eq(Msg.key_of(letter.fact("held@" + lost).text), "letter.held.theirs")
-	SiegeLetters.route(repo, s, SiegeNews.of_rows([{"kind": "siege_ours_taken", "town": won, "days": 4, "sack": 0, "day": day}]))
+	SiegeLetters._route(repo, s, SiegeNews.of_rows([{"kind": "siege_ours_taken", "town": won, "days": 4, "sack": 0, "day": day}]))
 	var sent := (s.post.couriers.back().orders[0] as CourierOrder.Report).letter
 	assert_true(sent.facts.any(func(f: Missive.Fact) -> bool: return Msg.key_of(f.told()) == "letter.held.ours"))

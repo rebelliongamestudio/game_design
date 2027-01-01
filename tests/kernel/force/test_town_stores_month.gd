@@ -28,7 +28,7 @@ func test_a_new_campaign_seeds_the_towns_from_the_pools() -> void:
 func test_the_months_settlement_keeps_the_pools_equal_to_the_towns() -> void:
 	var engine := TickEngine.new(repo)
 	for i in Calendar.DAYS_PER_TICK - 1:
-		engine.advance_day(s)
+		engine._advance_day(s)
 	engine.advance(s)
 	assert_eq(TownStores.gold_of_units(repo, TownStores.total(s, "crown")), int(s.realm.strategic))
 	assert_eq(TownStores.gold_of_units(repo, TownStores.total(s, "lord")), int(s.realm.lord_strategic))

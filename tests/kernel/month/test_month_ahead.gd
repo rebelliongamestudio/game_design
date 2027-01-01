@@ -28,7 +28,7 @@ func __assert_foretold(s: GameState, asked: Array[int]) -> void:
 	while report == null:
 		s.court.close_event()
 		if s.day in asked:
-			said[s.day] = MonthAhead.of(repo, s)
+			said[s.day] = MonthAhead._of(repo, s)
 		var out := engine.resolve_day(s)
 		assert_eq(out.status, Progress.COMPLETE)
 		if out.status != Progress.COMPLETE:
@@ -45,17 +45,17 @@ func __assert_foretold(s: GameState, asked: Array[int]) -> void:
 
 func test_a_treasury_under_nothing_with_its_men_unpaid() -> void:
 	var s := __reign(-51.0, 200)
-	assert_true(MonthAhead.is_short(s))
+	assert_true(MonthAhead._is_short(s))
 	__assert_foretold(s, [1, 2, 15, 30])
 	assert_eq(int(s.realm.treasury), 0, "all that came in went to the men")
-	assert_true(MonthAhead.is_short(s), "and they are still owed")
+	assert_true(MonthAhead._is_short(s), "and they are still owed")
 
 
 func test_a_treasury_under_nothing_that_the_month_fills() -> void:
 	var s := __reign(-51.0, 0)
 	__assert_foretold(s, [1, 30])
 	assert_gt(s.realm.treasury, 0.0)
-	assert_false(MonthAhead.is_short(s))
+	assert_false(MonthAhead._is_short(s))
 
 
 ## The tribute, the last payment of the month, finds only what is left.
@@ -69,21 +69,21 @@ func test_with_a_tribute_to_pay() -> void:
 func test_asking_changes_nothing() -> void:
 	var s := __reign(-51.0, 200)
 	var before := JSON.stringify(s.to_dict())
-	MonthAhead.of(repo, s)
+	MonthAhead._of(repo, s)
 	assert_eq(JSON.stringify(s.to_dict()), before)
 
 
 func test_the_forecast_leaves_the_markets_alone() -> void:
 	var s := __reign(800.0, 0)
 	var work := s.copy()
-	for piece: Callable in TickEngine.new(repo).purse_pieces(work):
+	for piece: Callable in TickEngine.new(repo)._purse_pieces(work):
 		piece.call()
 	assert_eq(work.market.fingerprints(), s.market.fingerprints())
 
 
 func test_a_treasury_with_gold_and_no_debts_is_not_short() -> void:
-	assert_false(MonthAhead.is_short(__reign(800.0, 0)))
-	assert_true(MonthAhead.is_short(__reign(800.0, 1)), "gold that is owed is not his to count on")
+	assert_false(MonthAhead._is_short(__reign(800.0, 0)))
+	assert_true(MonthAhead._is_short(__reign(800.0, 1)), "gold that is owed is not his to count on")
 
 
 ## The purses whose month is settled at its end: what is foretold on any day is what comes.
@@ -105,7 +105,7 @@ func test_on_the_fifteenth_the_forecast_has_the_sign_of_the_month() -> void:
 			while k.state.court.pending_event != null:
 				__run(k, &"apply_event_choice", [k.state.court.pending_event.choices[0].choice_id])
 			if k.state.day == 15 and said == null:
-				said = MonthAhead.of(repo, k.state)
+				said = MonthAhead._of(repo, k.state)
 			var out: DayReply = __run(k, &"advance_day")
 			if out.status == Progress.BLOCKED:
 				__run(k, &"resolve_battle_decision",
@@ -150,5 +150,5 @@ func test_the_kernel_answers_for_its_month() -> void:
 	var ahead := k.month.ahead()
 	while not ahead.step():
 		pass
-	assert_eq(ahead.brings, MonthAhead.of(repo, k.state).brings)
+	assert_eq(ahead.brings, MonthAhead._of(repo, k.state).brings)
 	assert_eq(SaveLoad.state_hash(k.state), before)

@@ -47,7 +47,7 @@ func __besiege(of: String) -> Array:
 
 ## The capital's letter of a day whose sieges brought `events`.
 func __write(events: Array[SiegeNews]) -> void:
-	CapitalLetters.route(repo, s, LettersOfTheDay.told_in(repo, events, LettersOfTheDay.Teller.CAPITAL))
+	CapitalLetters._route(repo, s, LettersOfTheDay._told_in(repo, events, LettersOfTheDay._Teller.CAPITAL))
 
 
 func __letters() -> Array:
@@ -154,6 +154,6 @@ func test_a_regiment_on_its_way_is_offered_no_more_and_a_lifted_siege_offers_not
 
 ## The day as the kernel plays it: the capital's siege is told in this letter alone.
 func test_the_days_battle_letter_does_not_tell_it_a_second_time() -> void:
-	assert_true(CapitalLetters.tells(repo, SiegeNews.of("siege_begin", "", capital, 1)))
-	assert_false(CapitalLetters.tells(repo, SiegeNews.of("siege_begin", "", away, 1)))
-	assert_false(CapitalLetters.tells(repo, SiegeNews.of("siege_fallen", "", capital, 1)))
+	assert_true(CapitalLetters._tells(repo, SiegeNews.of("siege_begin", "", capital, 1)))
+	assert_false(CapitalLetters._tells(repo, SiegeNews.of("siege_begin", "", away, 1)))
+	assert_false(CapitalLetters._tells(repo, SiegeNews.of("siege_fallen", "", capital, 1)))

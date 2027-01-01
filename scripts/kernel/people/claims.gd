@@ -4,30 +4,30 @@ extends RefCounted
 ## truth attached. A believed claim becomes a fact the listener knows, so a swallowed lie behaves
 ## exactly like knowledge until reality contradicts it, at which point resolve_due collects the debt.
 
-const FACT_PREFIX := "claim_"
-const BETRAYAL_PREFIX := "betrayal_"
+const __FACT_PREFIX := "claim_"
+const __BETRAYAL_PREFIX := "betrayal_"
 
 
 ## Records what `claimant` said to `listener` and, when it is believed, teaches it to them.
-static func record(data: DataRepository, state: GameState, claimant: String, listener: String,
+static func _record(data: DataRepository, state: GameState, claimant: String, listener: String,
 		said: Statement, plausibility: float, tick: int) -> Claim:
 	var claim := Claim.new()
 	claim.claimant = claimant
 	claim.listener = listener
 	claim.said = said
 	claim.tick = tick
-	claim.belief = Belief.score(data, state, listener, claimant, said, plausibility).belief
+	claim.belief = Belief._score(data, state, listener, claimant, said, plausibility).belief
 	claim.status = Claim.OPEN if claim.belief >= data.bal("belief_threshold") else Claim.DISBELIEVED
 	if claim.is_open():
-		claim.fact_code = "%s%d" % [FACT_PREFIX, state.people.claims.size()]
-		KnowledgeBase.add_fact(state, claim.fact_code, KnownFact.new(KnownFact.RUMOUR, said.clone() as Statement, claimant))
+		claim.fact_code = "%s%d" % [__FACT_PREFIX, state.people.claims.size()]
+		KnowledgeBase._add_fact(state, claim.fact_code, KnownFact.new(KnownFact.RUMOUR, said.clone() as Statement, claimant))
 		KnowledgeBase.learn(state, listener, claim.fact_code, claim.belief)
 	state.people.add_claim(claim)
 	return claim
 
 
 ## Believed claims still awaiting their reckoning, in record order.
-static func open_claims(state: GameState) -> Array[Claim]:
+static func _open_claims(state: GameState) -> Array[Claim]:
 	return state.people.claims.filter(func(claim: Claim) -> bool: return claim.is_open())
 
 
@@ -51,7 +51,7 @@ static func resolve_due(data: DataRepository, state: GameState, tick: int) -> Ar
 ## because it fires for honest claims too, which is how truth-telling earns
 ## trust.
 static func _reality_known(state: GameState, claim: Claim) -> bool:
-	var about := KnowledgeBase.facts_about(state, claim.listener, claim.said)
+	var about := KnowledgeBase._facts_about(state, claim.listener, claim.said)
 	for code in about:
 		if code != claim.fact_code and about[code].source != claim.claimant and about[code].said.truth:
 			return true
@@ -70,9 +70,9 @@ static func _reckon(data: DataRepository, state: GameState, claim: Claim, tick: 
 	var reason := Msg.make("opinion.reason.lied", {"subject": claim.said.subject})
 	SourceTrust.adjust(data, state, claim.claimant, claim.listener, out.trust_delta, reason, tick)
 	RelationshipGraph.adjust(state, claim.listener, claim.claimant, -data.bal("lie_relationship_penalty"), reason, tick)
-	KnowledgeBase.unlearn(state, claim.listener, claim.fact_code)
-	out.betrayal = "%s%d" % [BETRAYAL_PREFIX, state.people.claims.size() + state.people.knowledge.size()]
-	KnowledgeBase.add_fact(state, out.betrayal, KnownFact.new(KnownFact.SECRET, Statement.new("loyalty", claim.claimant,
+	KnowledgeBase._unlearn(state, claim.listener, claim.fact_code)
+	out.betrayal = "%s%d" % [__BETRAYAL_PREFIX, state.people.claims.size() + state.people.knowledge.size()]
+	KnowledgeBase._add_fact(state, out.betrayal, KnownFact.new(KnownFact.SECRET, Statement.new("loyalty", claim.claimant,
 		"%s lied about %s." % [_display_name(state, claim.claimant), claim.said.subject])))
 	# The wronged character knows it firsthand; propagation spreads it.
 	KnowledgeBase.learn(state, claim.listener, out.betrayal, 100.0)

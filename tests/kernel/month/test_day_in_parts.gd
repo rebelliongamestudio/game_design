@@ -155,7 +155,7 @@ func test_a_part_walks_a_few_columns_whatever_the_number_on_the_march() -> void:
 		walked += now
 	assert_eq(status, "complete")
 	assert_gt(walked, COLUMNS, "they marched")
-	assert_lte(most, TickEngine.COLUMNS_A_PART, "the frame that runs a part never walks them all")
+	assert_lte(most, TickEngine._COLUMNS_A_PART, "the frame that runs a part never walks them all")
 
 
 func test_a_new_order_has_its_road_laid_once_as_the_day_s_march_ends() -> void:
@@ -181,7 +181,7 @@ func test_a_new_order_has_its_road_laid_once_as_the_day_s_march_ends() -> void:
 	assert_gt(_moved(at_first, _at(s, codes)), 0, "they walked today's road all the same")
 	assert_gt(laid, 0, "tomorrow's road was laid")
 	assert_lte(laid, COLUMNS, "once each")
-	assert_lte(most, TickEngine.ROADS_A_PART, "a few in a part")
+	assert_lte(most, TickEngine._ROADS_A_PART, "a few in a part")
 	for code: String in codes:
 		var entry: Regiment = s.force.regiments[code]
 		if entry.order != ArmySystem.ORDER_MARCH:

@@ -93,7 +93,7 @@ func test_standing_units_wake_as_the_towns_defenders() -> void:
 	assert_eq(rec.militia, [], "a garrison raises no militia")
 	assert_eq(ArmySeats.seat_of(repo, s, f.town), f.seat, "the seat holder keeps its seat")
 	assert_ne(ArmyTerrain.works_of(repo, Units.row(repo, f.seat, s), s), "", "and fights from the works")
-	assert_eq(MilitaryBootstrap.integrity_error(repo, s), "", "the personnel model holds")
+	assert_eq(MilitaryBootstrap._integrity_error(repo, s), "", "the personnel model holds")
 
 
 ## Broken, a garrison stays by the next town, which can lie inside the wide ring of a host's camps.
