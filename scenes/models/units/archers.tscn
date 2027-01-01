@@ -4,6 +4,9 @@
 [ext_resource type="Texture2D" uid="uid://puj0ravt2lwj" path="res://assets/3D/units/archers/archers_archers_atlas.jpg" id="2_exjm6"]
 [ext_resource type="Texture2D" uid="uid://ixbyaolxsdts" path="res://assets/3D/units/archers/archers_archers_atlas_mr.jpg" id="3_va7rf"]
 [ext_resource type="Texture2D" uid="uid://bt4cml38jncdg" path="res://assets/3D/units/archers/archers_archers_atlas_n.jpg" id="4_bwi4b"]
+[ext_resource type="Texture2D" path="res://assets/3D/units/archers/archers_mail_mask.png" id="5_mailm"]
+[ext_resource type="Texture2D" uid="uid://d30xwcu8vmdx0" path="res://assets/3D/units/infantry/infantry_mail_rings.png" id="6_mailr"]
+[ext_resource type="Texture2D" uid="uid://cydpisrguph2n" path="res://assets/3D/units/infantry/infantry_mail_rings_n.png" id="7_mailn"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_okvo1"]
 resource_name = "archers_atlas_mat"
@@ -16,10 +19,17 @@ roughness_texture = ExtResource("3_va7rf")
 roughness_texture_channel = 1
 normal_enabled = true
 normal_texture = ExtResource("4_bwi4b")
+detail_enabled = true
+detail_mask = ExtResource("5_mailm")
+detail_blend_mode = 3
+detail_uv_layer = 1
+detail_albedo = ExtResource("6_mailr")
+detail_normal = ExtResource("7_mailn")
+uv2_scale = Vector3(6.4516, 6.4516, 1)
 metadata/_gltf_primary_texture_coord = 0
 
 [node name="Archers" unique_id=3250889 instance=ExtResource("1_glb")]
-editor_description = "One FIGURE of an archers regiment's piece: the longbowman (tools/units3d/archer_parts/README.md), the infantry's rig contract with his own clips (MARCH, GARRISON aim, STANDBY, ATTACK shoot, DRAW, SPRINT, HIT, DODGE, DEATH) and the bow, quiver and arrow in the one skinned mesh. The 3D map (Map3DLayerUnits) stands instances of this scene in formation and plays its clips by order. Its material, shadow and look are edited HERE; the clips' loops are the .glb's import settings; its sizes are data/screens/map3d/army_art.csv."
+editor_description = "One FIGURE of an archers regiment's piece: the longbowman (tools/units3d/archer_parts/README.md), the infantry's rig contract with his own clips (MARCH, GARRISON aim, STANDBY, ATTACK shoot, DRAW, SPRINT, HIT, DODGE, DEATH) and the bow, quiver and arrow in the one skinned mesh. His mail collar is drawn by the material's detail layer, the foot soldiers' tile of rings on the second UV map (tools/units3d/archer_parts/rings.py), as the militiaman's is. The 3D map (Map3DLayerUnits) stands instances of this scene in formation and plays its clips by order. Its material, shadow and look are edited HERE; the clips' loops are the .glb's import settings; its sizes are data/screens/map3d/army_art.csv."
 
 [node name="Skeleton3D" parent="inf_rig" index="0"]
 modifier_callback_mode_process = 2

@@ -40,8 +40,8 @@ replace the file in `gear/`, run `fit.py` and `game_files.py` again and copy the
 - He wears the kettle hat of the figure before him, which tells him from the archers on the map. It goes with the head
   bone alone. The archer's helmet hid the sides of his head, so `hair` in `game_files.py` paints hair, beard and skin there.
 - The hood's mail is drawn ring by ring: the scene's material lays the foot soldiers' tile of rings on it
-  (`../infantry_arp/mail_maps.py`), as on the mail soldier, at the same size and with his steel under it. On the archers'
-  atlas the hood is 130 texels wide and its painted rings are a blur.
+  (`../infantry_arp/mail_maps.py`), as on the mail soldier, at the same size and with his steel under it. The archer's hood
+  has them from here (`../archer_parts/rings.py`).
 - What the hood covers of coat and sleeves is left out, for a turned shoulder brought it through the mail. The hood's
   collar goes with the head, and the throat is skin.
 - The coat's armholes are closed with a round shoulder of cloth, or a lifted arm grows out of a hole. It has the
