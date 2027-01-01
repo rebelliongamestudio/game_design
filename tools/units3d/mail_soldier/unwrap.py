@@ -15,12 +15,15 @@ DENSITY = {"face": 2.1, "hand": 1.25, "helmet": 1.15, "nasal": 1.3, "brow": 1.15
 SHARP = {"plate": 38, "buckle": 38, "leather": 45, "cloth": 60, "mail": 60, "hose": 80}
 
 
+LOW, PREFIX = "mail_low", "lp_"      # the collection of his parts and how their names begin: another man sets his own
+
+
 def density(name):
-    return next((v for k, v in DENSITY.items() if name[3:].startswith(k)), 1.0)
+    return next((v for k, v in DENSITY.items() if name[len(PREFIX):].startswith(k)), 1.0)
 
 
 def parts():
-    return [o for o in bpy.data.collections["mail_low"].objects if o.name.startswith("lp_")]
+    return [o for o in bpy.data.collections[LOW].objects if o.name.startswith(PREFIX)]
 
 
 def _edit(objects):
@@ -124,9 +127,9 @@ def run():
             uv = np.empty(len(me.loops) * 2)
             me.uv_layers["grid"].data.foreach_get("uv", uv)
             me.uv_layers["atlas"].data.foreach_set("uv", uv)
-        elif ob.name in ("lp_coif", "lp_mantle"):
+        elif ob.name in (PREFIX + "coif", PREFIX + "mantle"):
             _open_at_the_back(ob)
-        elif ob.name == "lp_face":
+        elif ob.name == PREFIX + "face":
             _edit([ob])
             bpy.ops.uv.unwrap(method="CONFORMAL", margin=0.0)
             bpy.ops.object.mode_set(mode="OBJECT")
@@ -138,7 +141,7 @@ def run():
             uv = np.empty(len(me.loops) * 2)
             me.uv_layers["atlas"].data.foreach_get("uv", uv)
             me.uv_layers["mail"].data.foreach_set("uv", uv)
-            if ob.name == "lp_coif":
+            if ob.name == PREFIX + "coif":
                 _round_the_head(ob)
             elif "grid" not in me.uv_layers:
                 _level(ob, "mail")

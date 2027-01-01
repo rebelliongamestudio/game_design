@@ -1,8 +1,9 @@
 """The mail soldier, step 8: the game's .glb.
 
-  python3 tools/units3d/mail_soldier/export.py RIG_IN.npz RIG_OUT.npz INFANTRY.glb TEXTURES OUT_FOLDER
+  python3 tools/units3d/mail_soldier/export.py RIG_IN.npz RIG_OUT.npz INFANTRY.glb TEXTURES OUT_FOLDER [UNIT MASK...]
 It is the infantry's own file with another body in it: skeleton, rest pose, bind matrices and the clips are taken over
 byte for byte, and checked to be so. The body has no sword and no shield. Beside it go the maps at the game's size.
+UNIT and the masks he has (of `mail`, `tunic`) name another man made the same way.
 """
 import json
 import struct
@@ -18,6 +19,7 @@ from rig import four
 UNIT = "mail_soldier"
 SIZE = 2048
 MAPS = {"_n": "mail_soldier_n.png", "": "mail_soldier_base.png", "_mr": "mail_soldier_mr.png"}      # the infantry's order
+MASKS = ("mail", "tunic")
 
 
 def corners(d, r, joints):
@@ -101,7 +103,8 @@ def same_motion(ours, theirs):
     return len(a.j["animations"]), tracks
 
 
-def main(src, rigged, infantry, textures, out):
+def main(src, rigged, infantry, textures, out, unit=UNIT, masks=MASKS):
+    globals()["UNIT"] = unit                                    # `write` names mesh, maps and material by it
     out, textures = Path(out), Path(textures)
     out.mkdir(parents=True, exist_ok=True)
     d, r, g = np.load(src), np.load(rigged), Glb(infantry)
@@ -109,9 +112,9 @@ def main(src, rigged, infantry, textures, out):
     attributes, triangles = corners(d, r, joints)
     images = {}
     for suffix, name in MAPS.items():
-        img, images[suffix] = jpeg(textures / name)
+        img, images[suffix] = jpeg(textures / name.replace("mail_soldier", unit))
     write(g, attributes, triangles, images, out / (UNIT + ".glb"))
-    for mask in ("mail", "tunic"):
+    for mask in masks:
         name = "%s_%s_mask.png" % (UNIT, mask)
         (out / name).write_bytes((textures / name).read_bytes())
     clips, tracks = same_motion(out / (UNIT + ".glb"), infantry)
@@ -120,4 +123,4 @@ def main(src, rigged, infantry, textures, out):
 
 
 if __name__ == "__main__":
-    main(*sys.argv[1:6])
+    main(*sys.argv[1:6], *([sys.argv[6], sys.argv[7:]] if len(sys.argv) > 6 else []))

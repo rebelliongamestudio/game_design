@@ -10,6 +10,8 @@ import numpy as np
 from pathlib import Path
 
 SIZE = 4096
+# Whose parts: another man sets his own. The low parts' collection and prefix, the trimmed import's names, count, material.
+LOW, PREFIX, TRIMMED, COUNT, MATERIAL = "mail_low", "lp_", "t_%02d", 44, "Material.001"
 HIGH = {"sleeve_l": (3,), "sleeve_r": (2,), "hose_l": (8, 26), "hose_r": (7, 25), "skirt": (0,), "belt": (20,),
         "belt_tail": (23,), "vambrace_l": (15,), "vambrace_r": (16,), "greave_l": (9,), "greave_r": (14,),
         "hem": (5, 24), "jacket": (1,), "mantle": (6,), "coif": (4,), "face": (27,), "helmet": (17,),
@@ -42,11 +44,11 @@ def _target(ob, image):
 
 def _colour_only():
     """The import's colour given off as light, so that the bake reads it as it is."""
-    mat = bpy.data.materials.get("mail_colour")
+    mat = bpy.data.materials.get(MATERIAL + "_colour")
     if mat is None:
-        src = bpy.data.materials["Material.001"]
+        src = bpy.data.materials[MATERIAL]
         mat = src.copy()
-        mat.name = "mail_colour"
+        mat.name = MATERIAL + "_colour"
         nt = mat.node_tree
         bsdf = next(n for n in nt.nodes if n.type == "BSDF_PRINCIPLED")
         out = next(n for n in nt.nodes if n.type == "OUTPUT_MATERIAL")
@@ -65,13 +67,13 @@ def _shape_only():
 
 def _bake(kind, image, folder, name):
     sc = bpy.context.scene
-    lows = [o for o in bpy.data.collections["mail_low"].objects if o.name.startswith("lp_")]
+    lows = [o for o in bpy.data.collections[LOW].objects if o.name.startswith(PREFIX)]
     col = _colour_only()
     for lo in lows:
-        ids = HIGH.get(lo.name[3:])
+        ids = HIGH.get(lo.name[len(PREFIX):])
         if not ids:
             continue
-        highs = [bpy.data.objects["t_%02d" % i] for i in ids]
+        highs = [bpy.data.objects[TRIMMED % i] for i in ids]
         for h in highs:
             h.data.materials[0] = col if kind == "EMIT" else _shape_only()
         _target(lo, image)
@@ -81,11 +83,11 @@ def _bake(kind, image, folder, name):
             h.select_set(True)
         lo.select_set(True)
         bpy.context.view_layer.objects.active = lo
-        r = REACH.get(lo.name[3:], 0.012)
+        r = REACH.get(lo.name[len(PREFIX):], 0.012)
         bpy.ops.object.bake(type=kind, use_selected_to_active=True, cage_extrusion=r, max_ray_distance=2.2 * r,
                             margin=0, use_clear=False, normal_space="TANGENT", normal_g="POS_Y")
-    for i in range(44):
-        bpy.data.objects["t_%02d" % i].data.materials[0] = bpy.data.materials["Material.001"]
+    for i in range(COUNT):
+        bpy.data.objects[TRIMMED % i].data.materials[0] = bpy.data.materials[MATERIAL]
     _save(image, folder / name)
 
 
@@ -97,7 +99,7 @@ def _save(image, path):
 
 def _ao(folder):
     image = _image("mail_ao", data=True, size=SIZE // 2)      # soft by nature: half the size is enough
-    lows = [o for o in bpy.data.collections["mail_low"].objects if o.name.startswith("lp_")]
+    lows = [o for o in bpy.data.collections[LOW].objects if o.name.startswith(PREFIX)]
     for lo in lows:
         _target(lo, image)
         lo.data.uv_layers.active = lo.data.uv_layers["atlas"]
@@ -111,11 +113,11 @@ def _ao(folder):
 
 def _faces(folder):
     uv, part, co, no, names, kinds = [], [], [], [], [], []
-    for k, lo in enumerate(o for o in bpy.data.collections["mail_low"].objects if o.name.startswith("lp_")):
+    for k, lo in enumerate(o for o in bpy.data.collections[LOW].objects if o.name.startswith(PREFIX)):
         me = lo.data
         me.calc_loop_triangles()
         layer = me.uv_layers["atlas"].data
-        names.append(lo.name[3:])
+        names.append(lo.name[len(PREFIX):])
         kinds.append(lo["kind"])
         for t in me.loop_triangles:
             uv.append([list(layer[i].uv) for i in t.loops])
@@ -137,7 +139,7 @@ def run(folder, what=("base", "normal", "ao")):
     hidden = [o for o in sc.objects if o.type == "MESH" and not o.hide_render]
     try:
         for o in hidden:
-            if not (o.name.startswith("lp_") or o.name.startswith("t_")):
+            if not (o.name.startswith(PREFIX) or o.name.startswith(TRIMMED.split("%")[0])):
                 o.hide_render = True
         sc.cycles.samples = 4
         if "base" in what:
@@ -145,8 +147,8 @@ def run(folder, what=("base", "normal", "ao")):
         if "normal" in what:
             _bake("NORMAL", _image("mail_normal", data=True), folder, "raw_normal.png")
         if "ao" in what:
-            for i in range(44):
-                bpy.data.objects["t_%02d" % i].hide_render = True
+            for i in range(COUNT):
+                bpy.data.objects[TRIMMED % i].hide_render = True
             sc.cycles.samples = 16
             _ao(folder)
         _faces(folder)

@@ -17,7 +17,11 @@ from pose import Men
 LAYERS = [("hose", "skirt"), ("hose", "hem"), ("hem", "skirt"), ("sleeve_l", "vambrace_l"), ("sleeve_r", "vambrace_r"),
           ("hand_l", "vambrace_l"), ("hand_r", "vambrace_r"), ("hose_l", "greave_l"), ("hose_r", "greave_r"),
           ("hose_l", "knee_l"), ("hose_r", "knee_r"), ("shoe_l", "greave_l"), ("shoe_r", "greave_r"), ("mantle", "jacket"),
-          ("sleeve", "jacket")]
+          ("sleeve", "jacket"),
+          # the lamellar and the leather soldier's
+          ("sleeve_l", "splint_l"), ("sleeve_r", "splint_r"), ("sleeve_l", "guard_l"), ("sleeve_r", "guard_r"), ("cuirass", "guard"),
+          ("sleeve_l", "armstrap_l"), ("sleeve_r", "armstrap_r"), ("sleeve", "cuirass"), ("collar", "cuirass"), ("neck", "collar"),
+          ("head", "collar"), ("hose_l", "boot_l"), ("hose_r", "boot_r"), ("skirt", "belt"), ("skirt", "belt_end"), ("cuirass", "belt")]
 
 
 def normals(v, f):
@@ -58,6 +62,8 @@ def through(v, pair):
 def sunk(m, v):
     """How far the belt's hanging end lies under the cloth it should hang on: from each of the strap's outer corners and
     the middles between them straight out from the strap, the first skirt or hem met within 45 mm; millimetres, the worst."""
+    if "belt_tail" not in m.names:
+        return 0.0
     cuts = m.of("belt_tail").reshape(-1, 4)                     # as `build.py` laid them, corners 1 and 2 to the front
     outer = cuts[:, 1:3]
     f = np.vstack([m.faces("skirt"), m.faces("hem")])
@@ -80,13 +86,15 @@ def sunk(m, v):
 
 def main(src, rig, glb, step=3, other=None):
     m = Men(src, rig, other or glb, glb if other else None)
-    pairs = [covers(m.laid, m.of(a), m.faces(a), m.faces(b)) for a, b in LAYERS]
-    total = np.zeros(len(LAYERS))
-    head = ["%s>%s" % (a.replace("sleeve", "slv").replace("vambrace", "vmb").replace("greave", "grv"), b.replace("vambrace", "vmb").replace("greave", "grv")) for a, b in LAYERS]
+    parts = lambda n: any(x == n or x.startswith(n + "_") for x in m.names)
+    layers = [q for q in LAYERS if parts(q[0]) and parts(q[1])]
+    pairs = [covers(m.laid, m.of(a), m.faces(a), m.faces(b)) for a, b in layers]
+    total = np.zeros(len(layers))
+    head = ["%s>%s" % (a.replace("sleeve", "slv").replace("vambrace", "vmb").replace("greave", "grv"), b.replace("vambrace", "vmb").replace("greave", "grv")) for a, b in layers]
     print("clip".ljust(20), "frames", " ".join(h[:9].rjust(9) for h in head), "| ground his/inf | slide his/inf | belt end sunk")
     for clip in m.clips:
         world = m.worlds(clip)
-        deep = np.zeros(len(LAYERS))
+        deep = np.zeros(len(layers))
         low, buried = [], 0.0
         for k in range(len(world)):
             if k % step:

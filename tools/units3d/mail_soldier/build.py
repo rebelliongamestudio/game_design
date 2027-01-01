@@ -40,6 +40,7 @@ DEV, DEV_MAX = 0.0016, 0.0085    # metres; 0.0016 is 0.06 % of his diagonal
 DEV_MAIL = 0.003           # the import carves the rings a few millimetres deep; they are baked, not modelled
 SLIVER = 0.08               # the rolled rims are long and thin by nature; they lie flat and shade clean
 SMOOTH = {"mail": 40, "cloth": 6}
+PREFIX = "lp_"              # of the objects made here; another man's builder sets its own
 SOLE = 16                   # points round a sleeve and a leg
 
 
@@ -65,7 +66,7 @@ def _collection():
 
 
 def _object(name, verts, faces, kind, uvs=None, turn=True):
-    me = bpy.data.meshes.new("lp_" + name)
+    me = bpy.data.meshes.new(PREFIX + name)
     if uvs is not None and turn:                        # a grid's faces look away from the limb it goes round
         x = np.mean([v[0] for v in verts])
         ref = Vector((np.sign(x) * 0.121, 0.045, 0)) if abs(x) > 0.08 else Vector((x, AXIS.y, 0))
@@ -87,7 +88,7 @@ def _object(name, verts, faces, kind, uvs=None, turn=True):
             for li, uv in zip(p.loop_indices, uvs[p.index]):
                 layer.data[li].uv = uv
     me.update()
-    ob = bpy.data.objects.new("lp_" + name, me)
+    ob = bpy.data.objects.new(PREFIX + name, me)
     ob["kind"] = kind
     _collection().objects.link(ob)
     for p in me.polygons:
@@ -354,15 +355,15 @@ def greave(side, part):
     return ob
 
 
-def knee_straps(side):
-    """Two straps behind the knee, from one side of the knee cup to the other, on the hose."""
+def knee_straps(side, bands=((0.5, 0.0105), (0.47, 0.0105))):
+    """Straps behind the knee, from one side of the knee cup to the other, on the hose."""
     s = 1 if side == "l" else -1
-    me = bpy.data.objects["lp_hose_" + side].data
+    me = bpy.data.objects[PREFIX + "hose_" + side].data
     tree = BVHTree.FromPolygons([v.co for v in me.vertices], [tuple(p.vertices) for p in me.polygons])
     turn = np.radians(np.arange(45, 316, 22.5))
     out = []
-    for z, half in ((0.5, 0.0105), (0.47, 0.0105)):
-        out.append(_strap("kneestrap_%s_%d" % (side, round(z * 1000)), tree, s, Vector((*bpy.data.objects["lp_hose_" + side]["middle_485"], z)), turn, half, 0.005))
+    for z, half in bands:
+        out.append(_strap("kneestrap_%s_%d" % (side, round(z * 1000)), tree, s, Vector((*bpy.data.objects[PREFIX + "hose_" + side]["middle_485"], z)), turn, half, 0.005))
     return out
 
 
@@ -382,13 +383,13 @@ def _strap(name, tree, s, c, turn, half, lift=0.0038):
     return _object(name, v, f, "leather", uv)
 
 
-def straps(side):
-    """Three straps round the back of a greave, each with its buckle on the outer side and its tongue past it."""
+def straps(side, heights=(0.297, 0.218, 0.140)):
+    """Straps round the back of a greave, each with its buckle on the outer side and its tongue past it."""
     s = 1 if side == "l" else -1
-    me = bpy.data.objects["lp_greave_" + side].data
+    me = bpy.data.objects[PREFIX + "greave_" + side].data
     tree = BVHTree.FromPolygons([v.co for v in me.vertices], [tuple(p.vertices) for p in me.polygons])
     out = []
-    for z in (0.297, 0.218, 0.140):
+    for z in heights:
         c = Vector((s * 0.121, 0.045, z))
         turn = np.radians(np.arange(75, 241, 15))  # 90 out, 180 back
         out.append(_strap("strap_%s_%d" % (side, round(z * 1000)), tree, s, c, turn, 0.0105))
@@ -529,7 +530,7 @@ def brow_band():
 def nose_bar():
     """The bar of the nose, one plate with a ridge: from a point on the bowl, over the band, to the tip of the nose."""
     bar, behind, face = _tree((28,), True), _tree((17,)), _tree((27,), True)
-    me = bpy.data.objects["lp_brow_band"].data
+    me = bpy.data.objects[PREFIX + "brow_band"].data
     band = BVHTree.FromPolygons([v.co for v in me.vertices], [tuple(p.vertices) for p in me.polygons])
     zs = np.array([1.752, 1.744, 1.733, 1.720, 1.710, 1.7045, 1.695, 1.6855, 1.679, 1.668, 1.652, 1.6365, NOSE_END])
     wide = np.interp(zs, [NOSE_END, 1.6365, 1.708, 1.752], [0.0012, 0.0185, 0.0185, 0.0012])
@@ -628,13 +629,43 @@ def _shade(dk, ob, crease, high):
         dk._apply_modifier(ob, m)
 
 
+def reduce_object(dk, ob, budget, crease, smooth=None, dev=None):
+    """One part brought to its budget: smoothed (`smooth` rounds, or what its `kind` takes), decimated, tidied, shaded
+    and audited; `dev` is how far nineteen of twenty points may lie off the import, in metres."""
+    kind = ob["kind"]
+    smooth = SMOOTH.get(kind, 0) if smooth is None else smooth
+    dev = dev or (DEV_MAIL if kind == "mail" else DEV)
+    high = dk.snapshot(ob)
+    pre = dk.preflight(ob, recalc_normals=False)    # the import's faces are the right way out
+    if smooth:                                      # the rings and the weave are baked, not modelled
+        m = ob.modifiers.new("smooth", "SMOOTH")
+        m.factor, m.iterations = 0.5, smooth
+        bm = bmesh.new()                            # an open edge would shrink: it is held
+        bm.from_mesh(ob.data)
+        inner = [v.index for v in bm.verts if not v.is_boundary]
+        bm.free()
+        ob.vertex_groups.new(name="inner").add(inner, 1.0, "REPLACE")
+        m.vertex_group = "inner"
+        dk._apply_modifier(ob, m)
+    dec = dk.decimate(ob, budget, max_step=0.5)
+    ob.vertex_groups.clear()
+    _tidy(ob.data)
+    _shade(dk, ob, crease, high if kind in ("skin", "mail") else None)
+    size = (Vector([max(v.co[i] for v in ob.data.vertices) for i in range(3)])
+            - Vector([min(v.co[i] for v in ob.data.vertices) for i in range(3)])).length
+    audit = dk.audit_decimate(ob, high=high, budget=int(budget * 1.03), dev_p95=max(0.003, dev / size),
+                              dev_max=max(0.02, DEV_MAX / size), max_sliver=SLIVER)
+    bpy.data.objects.remove(high)
+    return pre, dec, audit
+
+
 def reduce(dk, only=None):
     report = {}
     for name, (parts, budget, kind, crease) in REDUCED.items():
         if only and name not in only:
             continue
         bpy.ops.object.select_all(action="DESELECT")
-        me = bpy.data.meshes.new("lp_" + name)
+        me = bpy.data.meshes.new(PREFIX + name)
         bm = bmesh.new()
         for i in parts:
             bm.from_mesh(bpy.data.objects["t_%02d" % i].data)
@@ -645,34 +676,13 @@ def reduce(dk, only=None):
             bmesh.ops.delete(bm, geom=_crumbs(bm, 400), context="FACES")
         bm.to_mesh(me)
         bm.free()
-        ob = bpy.data.objects.new("lp_" + name, me)
+        ob = bpy.data.objects.new(PREFIX + name, me)
         ob["kind"] = kind
         _collection().objects.link(ob)
         bpy.context.view_layer.update()
         for layer in list(me.uv_layers):
             me.uv_layers.remove(layer)
-        high = dk.snapshot(ob)
-        pre = dk.preflight(ob, recalc_normals=False)    # the import's faces are the right way out
-        if kind in SMOOTH:                              # the rings and the weave are baked, not modelled
-            m = ob.modifiers.new("smooth", "SMOOTH")
-            m.factor, m.iterations = 0.5, SMOOTH[kind]
-            bm = bmesh.new()                            # an open edge would shrink: it is held
-            bm.from_mesh(ob.data)
-            inner = [v.index for v in bm.verts if not v.is_boundary]
-            bm.free()
-            ob.vertex_groups.new(name="inner").add(inner, 1.0, "REPLACE")
-            m.vertex_group = "inner"
-            dk._apply_modifier(ob, m)
-        dec = dk.decimate(ob, budget, max_step=0.5)
-        ob.vertex_groups.clear()
-        _tidy(ob.data)
-        _shade(dk, ob, crease, high if kind in ("skin", "mail") else None)
-        size = (Vector([max(v.co[i] for v in ob.data.vertices) for i in range(3)])
-                - Vector([min(v.co[i] for v in ob.data.vertices) for i in range(3)])).length
-        audit = dk.audit_decimate(ob, high=high, budget=int(budget * 1.03), dev_p95=max(0.003, (DEV_MAIL if kind == "mail" else DEV) / size),
-                                  dev_max=max(0.02, DEV_MAX / size), max_sliver=SLIVER)
-        bpy.data.objects.remove(high)
-        report[name] = (pre, dec, audit)
+        report[name] = reduce_object(dk, ob, budget, crease)
     return report
 
 

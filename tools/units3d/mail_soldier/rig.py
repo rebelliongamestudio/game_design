@@ -60,6 +60,7 @@ class Body:
         self.iv, self.if_, self.iw = d["iv"], d["if_"], d["W"]
         self.w = np.zeros((len(self.v), len(self.bones)))
         self.tail = d["tail"]
+        self.hanging = None
 
     def ids(self, *starts):
         own = [i for i, n in enumerate(self.names) if n.startswith(starts)]
@@ -280,13 +281,18 @@ def to_thighs(b, ids, left):
         b.w[ids, b.at["thigh_twist" + side]] += k * share
 
 
-def trunk(b):
-    b.give(b.ids(*HEAD), {"head.x": 1.0})
+def upper(b):
+    """Which bones may move what he wears on the body: none of the arms' below the shoulder, none of the legs' below the knee."""
     limb = [i for i, n in enumerate(b.bones) if n.startswith(("hand", "c_", "forearm", "cc_", "index", "thumb", "ring",
                                                                "middle", "pinky", "leg", "foot", "toes"))]
     allow = np.ones(len(b.bones))
     allow[[i for i in limb if "arm_twist" not in b.bones[i]]] = 0
-    waist = np.array([float(n in ("root.x", "spine_01.x", "spine_02.x")) for n in b.bones])
+    return allow
+
+
+def trunk(b):
+    b.give(b.ids(*HEAD), {"head.x": 1.0})
+    allow = upper(b)
     for n in ("jacket", "mantle"):
         ids = b.ids(n)
         b.w[ids] = taken(b.v[ids], *b.samples, near=0.02, allow=allow)
@@ -301,17 +307,27 @@ def trunk(b):
     z = b.v[ids, 2]
     head, neck = smooth(z, 1.535, 1.590), smooth(z, 1.44, 1.50)
     b.give(ids, {"head.x": head, "neck.x": (1 - head) * neck, "spine_03.x": (1 - head) * (1 - neck)})
-    # the waist asks outside the infantry's skirt; from there down skirt, hem and hose go over to the thighs by one and
-    # the same rule of height, so that none cuts through another
-    for n in ("skirt", "hem", "belt", "belt_tail", "jacket"):
-        ids = np.array([i for i in b.ids(n) if b.names[b.part[i]] == n])
-        if n == "jacket":                                        # its lower edge is the belt's
+    waist_down(b, allow, "jacket")
+    jacket = b.ids("jacket")
+    ids = b.ids("toggles")
+    b.w[ids] = b.w[jacket][cKDTree(b.v[jacket]).query(b.v[ids])[1]]
+
+
+def waist_down(b, allow, coat):
+    """The waist asks outside the infantry's skirt; from there down skirt, hem and hose go over to the thighs by one and
+    the same rule of height, so that none cuts through another. `coat` is what he wears above the belt."""
+    waist = np.array([float(n in ("root.x", "spine_01.x", "spine_02.x")) for n in b.bones])
+    for n in ("skirt", "hem", "belt", "belt_tail", coat):
+        ids = np.array([i for i in b.ids(n) if b.names[b.part[i]] == n], int)
+        if not len(ids):
+            continue
+        if n == coat:                                          # its lower edge is the belt's
             above = b.w[ids].copy()
         q = b.v[ids] - (0, 0.01, 0)
         a = np.arctan2(q[:, 0], -q[:, 1])
         q = np.stack([np.sin(a) * 0.27, 0.01 - np.cos(a) * 0.25, np.maximum(b.v[ids, 2], 1.02)], 1)
         b.w[ids] = taken(q, *b.samples, near=0.03, allow=allow * waist)
-        if n == "jacket":
+        if n == coat:
             k = smooth(b.v[ids, 2], 1.24, 1.10)[:, None]
             b.w[ids] = b.w[ids] * k + above * (1 - k)
             continue
@@ -327,14 +343,12 @@ def trunk(b):
         up = 1 - thigh_share(z)
         b.w[ids] *= (1 - up)[:, None]
         b.w[ids, b.at["root.x"]] += up
-    jacket = b.ids("jacket")
-    ids = b.ids("toggles")
-    b.w[ids] = b.w[jacket][cKDTree(b.v[jacket]).query(b.v[ids])[1]]
     ids = np.array([i for i in b.ids("buckle") if b.names[b.part[i]] == "buckle"])
     belt = np.array([i for i in b.ids("belt") if b.names[b.part[i]] == "belt" and b.v[i, 1] < -0.1 and abs(b.v[i, 0]) < 0.06])
     b.w[ids] = b.w[belt].mean(0)
-    b.w[b.ids("belt_tail")] = b.w[belt].mean(0)                  # its first cut keeps this, the rest is `Tail`'s
-    b.hanging = Tail(b)
+    if "belt_tail" in b.names:
+        b.w[b.ids("belt_tail")] = b.w[belt].mean(0)              # its first cut keeps this, the rest is `Tail`'s
+        b.hanging = Tail(b)
 
 
 class Tail:
@@ -454,13 +468,13 @@ def guard_pose(b, carry, clips):
     return np.linalg.solve(a, (c / n + 0.02 * first)[..., None])[..., 0]
 
 
-def main(src, glb, out):
+def main(src, glb, out, heel=round_heel, parts=(limbs, trunk)):
     b = Body(src)
     b.samples = samples(b)
-    round_heel(b)
+    heel(b)
     carry, lines = frames(b)
-    limbs(b)
-    trunk(b)
+    for part in parts:
+        part(b)
     hands(b, lines)
     b.w = four(b.w)
     g = Glb(glb)
@@ -470,7 +484,8 @@ def main(src, glb, out):
         order = [names.index({"head.x": "head"}.get(n, n)) for n in b.bones]
         poses += list(w[::STEP, order])
     guard = guard_pose(b, carry, poses)
-    b.hanging.fit(b, guard, poses)
+    if b.hanging:
+        b.hanging.fit(b, guard, poses)
     laid = blend(b.w, carry, b.v)
     np.savez(out, weights=b.w, laid=laid, guard=guard, carry=carry, bones=np.array(b.bones))
     print("moved, largest m:", np.linalg.norm(laid - b.v, axis=1).max().round(3), "bones a vertex:", int((b.w > 0).sum(1).max()),
