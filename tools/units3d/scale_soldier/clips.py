@@ -59,14 +59,14 @@ def keys(g, clip, bone, turns, path="rotation"):
             g.b[at:at + was.nbytes] = new.astype(np.float32).tobytes()
 
 
-def cleared(g):
-    """The arms of CLEAR turned at the shoulder."""
+def cleared(g, clear=CLEAR):
+    """The arms of `clear` turned at the shoulder. Another man on this skeleton hands in his own."""
     names = clip_worlds(g, None)[1]
     for clip in g.j["animations"]:
         for side in ("left", "right"):
-            if (clip["name"], side) not in CLEAR:
+            if (clip["name"], side) not in clear:
                 continue
-            turn, *when = CLEAR[clip["name"], side]
+            turn, *when = clear[clip["name"], side]
             arm = clips.Arm(clip_worlds(g, clip)[0], names, side == "left")
             x = np.zeros((len(arm.at[clips.HAND]), 7))
             x[:, :3] = np.radians(turn)
