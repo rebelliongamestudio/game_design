@@ -10,6 +10,7 @@ Work files (git-ignored): `assets/3D/model_wip/blender_output/units/lamellar_sol
 
 | Step | Runs in | What it does |
 | --- | --- | --- |
+| `shapes.py` | both | the lines on the two men that several steps read: jaw, throat, the cuirass's neck |
 | `source.py` | Blender | copies of the import's parts at the game's height (x 1.87), and the rays and colours the later steps read |
 | `../mail_soldier/trim.py` | Blender | drops the faces nobody can see: `run(work, into, source, trimmed, count, scale)` with his names |
 | `body.py` | Blender | the game mesh. Cuirass, collar, sleeves, hose, skirt, belt, plates and straps are laid anew as grids; head, helmet, hand, shoe or boot are reduced, each held to the decimation kit's audit |
@@ -25,20 +26,25 @@ the shadow bake has the mirrored limbs standing there too.
 ## What differs from the import
 
 - Lamellar: the leather edge at the neck is as wide behind as in front; the greaves' buckles are on the outer side only;
-  the bar of the helmet follows the bridge of the nose.
+  the bar of the helmet follows the bridge of the nose; the strap above the elbow is one band, 4 cm up from the bend, where
+  a raised forearm does not fold it in.
 - Leather: the bands of the cuirass behind are made from the front's, and the heavy pale threads behind are replaced by
   whip stitches as fine as the front's.
+- Both: the throat below `shapes.THROAT` is not the import's, which ends in rags there, but the head's own edge drawn down
+  into the collar, in one calm tone of his skin. Behind the leather man's chin strap lies a strip of skin.
 - The import's metal and roughness are not used. The cloth has the colour of the three views.
 
 ## The rig
 
 - The cuirass takes the infantry's weights without those of head and neck (his hood hangs there), and stays stiff about the
   neck's opening. What lies under its edge, collar and throat, stays there; what stands free goes with the neck.
+  Its sides stay with the trunk when an arm rises, and the edges of the leather man's shoulders go with the sleeves.
+- Belt end and elbow strap move as the spot of cloth right under them (`lie_on`), not as its nearest points.
 - The lamellar man's sleeve is open below the forearm's plate, so the cloth itself takes the forearm's roll, from the elbow on.
 - Skirt and hose go over to the thighs as the mail soldier's do, over a longer stretch: on quilted cloth one sees the seams
-  break where it bends.
+  break where it bends. Behind, the cloth keeps more to the pelvis, so it hangs when he squats.
 
 ## Size
 
-Lamellar 15,159 triangles, leather 14,708; one mesh, one material, an atlas of 4096 to work with and 2048 in the game.
+Lamellar 15,539 triangles, leather 15,485; one mesh, one material, an atlas of 4096 to work with and 2048 in the game.
 Left out on purpose: weapons and shields, and an entry in the game's tables.
