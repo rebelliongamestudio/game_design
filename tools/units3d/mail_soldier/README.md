@@ -23,9 +23,10 @@ Work files (git-ignored): `assets/3D/model_wip/blender_output/units/mail_soldier
 | `export.py` | the game's `.glb`: the infantry's own file, skeleton and 37 clips byte for byte, with his body in it |
 | `arm.py` | the infantry's clips with the sword arm mended, for `install.py` and for the lamellar and the leather soldier |
 | `install.py` | both arms' game files, the atlas they share and the WAR ROOM's take-apart kit |
-| `measure.py`, `pose.py`, `side_by_side.gd` | the check of the body: layers, ground, soles and the belt's end in every clip beside the old infantryman's (or axeman's), and the pictures of both for a film |
+| `measure.py`, `pose.py`, `side_by_side.gd` | the check of the body: layers, ground, soles and the belt's end in every clip beside the old infantryman's (or axeman's), and the pictures of any men on this skeleton for a film or a review |
 | `gear.py`, `review.gd` | the check of the installed files: where weapon and shield cut the body in any clip, and pictures of both arms as the map draws them |
 
+The lamellar and the leather soldier (`../lamellar_leather/`) are made with these same scripts.
 `glb.py` reads a `.glb` for the last six. How each is run stands in its head.
 
 ## The rig
