@@ -4,6 +4,9 @@
 [ext_resource type="Texture2D" uid="uid://bdfhpogy17cy5" path="res://assets/3D/units/militia/militia_militia_atlas.jpg" id="2_chpo0"]
 [ext_resource type="Texture2D" uid="uid://c1hojda18plmf" path="res://assets/3D/units/militia/militia_militia_atlas_mr.jpg" id="3_tsau1"]
 [ext_resource type="Texture2D" uid="uid://b343hwmm5ft8" path="res://assets/3D/units/militia/militia_militia_atlas_n.jpg" id="4_ll03n"]
+[ext_resource type="Texture2D" path="res://assets/3D/units/militia/militia_mail_mask.png" id="5_mailm"]
+[ext_resource type="Texture2D" uid="uid://d30xwcu8vmdx0" path="res://assets/3D/units/infantry/infantry_mail_rings.png" id="6_mailr"]
+[ext_resource type="Texture2D" uid="uid://cydpisrguph2n" path="res://assets/3D/units/infantry/infantry_mail_rings_n.png" id="7_mailn"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_pdpqs"]
 resource_name = "militia_atlas_mat"
@@ -16,6 +19,13 @@ roughness_texture = ExtResource("3_tsau1")
 roughness_texture_channel = 1
 normal_enabled = true
 normal_texture = ExtResource("4_ll03n")
+detail_enabled = true
+detail_mask = ExtResource("5_mailm")
+detail_blend_mode = 3
+detail_uv_layer = 1
+detail_albedo = ExtResource("6_mailr")
+detail_normal = ExtResource("7_mailn")
+uv2_scale = Vector3(6.4516, 6.4516, 1)
 metadata/_gltf_primary_texture_coord = 0
 
 [node name="militia2" unique_id=1033703745 instance=ExtResource("1_3djdr")]

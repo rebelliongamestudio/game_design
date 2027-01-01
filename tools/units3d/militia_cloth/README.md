@@ -14,8 +14,9 @@ Work files (git-ignored): `assets/3D/model_wip/blender_output/units/militia/`.
 | --- | --- |
 | `dump.py` | in Blender, on a source .blend: the body, its weights and the skeleton at rest. Once on `archer/arc_longbow.blend`, once on `infantry/infantry_shortsword_shield_passing_06.blend`, both with the body `Infantry_body` |
 | `fit.py` | the body moved onto the infantry's skeleton, and what each vertex follows |
+| `hood.py` | in Blender: the mail hood's own map in metres, for the scene's tile of rings |
 | `clips.py` | the sword arm mended in the six strikes and in `DEFEND` with its falls and rises; `game_files.py` calls it |
-| `game_files.py` | the `.glb`, the atlas and the mask of the realm's colour |
+| `game_files.py` | the `.glb`, the atlas and the masks of the realm's colour and of the mail |
 | `measure.py` | the check, clip by clip: what comes through what lies over it, the ground, the soles |
 
 How each is run stands in its head. They use the mail soldier's modules (`../mail_soldier/README.md`), the first man set
@@ -34,6 +35,9 @@ replace the file in `gear/`, run `fit.py` and `game_files.py` again and copy the
   pinched thin there when the sword goes up.
 - Seventeen fastenings each go as one piece with the coat, and both sides of a cuff or a hem follow the same bones.
 - The belt's loose end goes with the skirt under it and stands 12 mm off it, or the front of the skirt cuts it in two.
+- The hood's mail is drawn ring by ring: the scene's material lays the foot soldiers' tile of rings on it
+  (`../infantry_arp/mail_maps.py`), as on the mail soldier, at the same size and with his steel under it. On the archers'
+  atlas the hood is 130 texels wide and its painted rings are a blur.
 - What the hood covers of coat and sleeves is left out, for a turned shoulder brought it through the mail. The hood's
   collar goes with the head, and the throat is skin.
 - The coat's armholes are closed with a round shoulder of cloth, or a lifted arm grows out of a hole. It has the

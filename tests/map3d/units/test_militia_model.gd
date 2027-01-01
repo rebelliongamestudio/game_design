@@ -79,6 +79,34 @@ func test_the_realm_tints_mask_covers_the_dyed_cloth_only() -> void:
 	assert_eq(stray, 0, "nothing of the mask on the gear")
 
 
+## The hood is 130 texels wide on the atlas, too few for a ring: the scene lays the foot's tile of rings on it, in metres.
+func test_the_hoods_mail_is_the_tile_of_rings() -> void:
+	var node: Node = (load("res://scenes/models/units/militia.tscn") as PackedScene).instantiate()
+	autofree(node)
+	var mesh: MeshInstance3D = Map3DUnits.meshes(node)[0]
+	var mat := mesh.get_active_material(0) as StandardMaterial3D
+	var his := load("res://scenes/models/units/mail_soldier.tres") as StandardMaterial3D
+	assert_true(mat.detail_enabled)
+	assert_eq(mat.detail_albedo, his.detail_albedo, "the mail soldier's rings")
+	assert_eq(mat.detail_normal, his.detail_normal)
+	assert_eq(mat.uv2_scale, his.uv2_scale, "as large as his")
+	assert_eq(mat.detail_uv_layer, BaseMaterial3D.DETAIL_UV_2)
+	assert_eq(mat.detail_mask.get_size(), mat.albedo_texture.get_size(), "in the atlas's frame")
+	var arrays := mesh.mesh.surface_get_arrays(0)
+	var at: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var on_map: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV2]
+	var corners: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+	var laid := 0.0
+	var true_size := 0.0
+	for i in range(0, corners.size(), 3):
+		var flat := absf((on_map[corners[i + 1]] - on_map[corners[i]]).cross(on_map[corners[i + 2]] - on_map[corners[i]]))
+		if flat > 1e-9:
+			laid += flat
+			true_size += (at[corners[i + 1]] - at[corners[i]]).cross(at[corners[i + 2]] - at[corners[i]]).length()
+	assert_gt(true_size, 0.3, "the hood is laid out, twice its m2")
+	assert_between(laid / true_size, 0.8, 1.25, "in metres, so a ring is as large as the mail soldier's")
+
+
 ## A militia's roster row as TownMilitia.raise writes it, and an ordinary unit of the same arm.
 func _rows() -> Dictionary:
 	var plain := Unit.from_row({"regiment_code": "x", "organization_arm": "infantry", "is_royal": false, "is_naval": false})

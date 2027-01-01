@@ -1,11 +1,11 @@
 """The militiaman's game files: the archer's man with the infantry's sword and shield, in the infantry's own .glb.
 
-  python3 tools/units3d/militia_cloth/game_files.py FIT.npz ARCHERS GEAR OUT_FOLDER
-FIT.npz is `fit.py`'s, ARCHERS the repository's assets/3D/units/archers, GEAR the folder with the infantry's file from
+  python3 tools/units3d/militia_cloth/game_files.py FIT.npz HOOD.npz MAIL ARCHERS GEAR OUT_FOLDER
+FIT.npz is `fit.py`'s, HOOD.npz `hood.py`'s, MAIL the repository's assets/3D/units/mail_soldier, whose steel the hood has, ARCHERS the repository's assets/3D/units/archers, GEAR the folder with the infantry's file from
 `infantry_arp/` (body, sword and shield) and its atlases. Skeleton, rest pose, bind matrices and clips are the infantry's
 byte for byte, and checked to be so, before `clips.py` mends the sword arm. The atlas is the archers' with the infantry's strip of sword and shield
 in place of bow and quiver: both have the body in the same corner and the gear in the same strip. The mask of the
-realm's colour is the archers'.
+realm's colour is the archers'; the mask of the mail says where the scene's tile of rings lies (`infantry_arp/mail_maps.py`).
 """
 import json
 import shutil
@@ -29,7 +29,7 @@ QUILT = 0.35                                    # how much deeper the quilting's
 EMPTY = {"": (0, 0, 0), "_mr": (0, 0, 0), "_n": (255, 128, 128)}
 
 
-def body(d, joints):
+def body(d, hood, joints):
     """His corners, those alike made one, and his triangles."""
     w, f = d["weights"], d["f"]
     turn = np.einsum("ij,jkl->ikl", w, (d["guard_bones"] @ np.linalg.inv(d["rest"]) @ d["carry"])[:, :3, :3])
@@ -41,12 +41,16 @@ def body(d, joints):
     share = np.take_along_axis(w, order, 1)
     to = np.array([joints.index(fit.node(b)) for b in d["bones"]])
     uv = d["uv"].reshape(-1, 2) * STRIP
-    rows = np.c_[face(d["guard"])[v], face(n.reshape(-1, 3)), uv[:, 0], 1 - uv[:, 1], share[v]].astype(np.float32)
+    rings = np.zeros_like(d["uv"])                               # what is no mail holds one point of the rings' map
+    rings[d["part"] == fit.HOOD] = hood
+    rings = rings.reshape(-1, 2)
+    rows = np.c_[face(d["guard"])[v], face(n.reshape(-1, 3)), uv[:, 0], 1 - uv[:, 1], rings[:, 0], 1 - rings[:, 1],
+                 share[v]].astype(np.float32)
     bone = np.where(share > 0, to[order], 0)[v].astype(np.uint8)
-    _, first, back = np.unique(np.c_[v, np.round(rows[:, 3:8], 4)], axis=0, return_index=True, return_inverse=True)
+    _, first, back = np.unique(np.c_[v, np.round(rows[:, 3:10], 4)], axis=0, return_index=True, return_inverse=True)
     rows, bone = rows[first], bone[first]
-    return {"POSITION": rows[:, :3], "NORMAL": rows[:, 3:6], "TEXCOORD_0": rows[:, 6:8], "JOINTS_0": bone,
-            "WEIGHTS_0": rows[:, 8:12]}, back.ravel()
+    return {"POSITION": rows[:, :3], "NORMAL": rows[:, 3:6], "TEXCOORD_0": rows[:, 6:8],
+            "TEXCOORD_1": rows[:, 8:10], "JOINTS_0": bone, "WEIGHTS_0": rows[:, 10:14]}, back.ravel()
 
 
 def gear(g, joints, names):
@@ -62,12 +66,13 @@ def gear(g, joints, names):
     return {n: x[ids] for n, x in of.items()}, back.ravel()
 
 
-def atlas(archers, held, suffix, d):
+def atlas(archers, held, mail, suffix, d):
     img = cv2.imread(str(archers / ("archers_archers_atlas%s.jpg" % suffix)))
     strip = cv2.imread(str(held / ("infantry_infantry_atlas%s.jpg" % suffix)))
     size = img.shape[0]
     if suffix == "":
         img = throat(d, steel(d, quilting(cloth_over_black(d, img), archers)))
+    img = under_the_rings(d, img, mail, suffix)
     img[:int(size * TOP)] = EMPTY[suffix]
     img[:, int(size * STRIP):] = strip[:, int(size * STRIP):]
     return cv2.imencode(".jpg", img, [cv2.IMWRITE_JPEG_QUALITY, 95])[1].tobytes()
@@ -120,6 +125,23 @@ def pieced(d, img):
     return np.tile(tile, (n, n, 1))[:img.shape[0], :img.shape[0]]
 
 
+def mail_mask(d, size):
+    """Where the hood lies on the atlas, a little over its edges."""
+    own = cv2.dilate(drawn(d, d["part"] == fit.HOOD, size), np.ones((5, 5), np.uint8))
+    return np.where(drawn(d, d["part"] != fit.HOOD, size) > 0, 0, own)
+
+
+def under_the_rings(d, img, mail, suffix):
+    """The hood plain and even under the tile, which brings colour and relief of every ring: the mail soldier's steel."""
+    own = mail_mask(d, img.shape[0]) > 0
+    if suffix == "_n":
+        img[own] = EMPTY[suffix]
+        return img
+    his = cv2.imread(str(mail / ("mail_soldier_atlas%s.jpg" % suffix)))
+    img[own] = np.median(his[cv2.imread(str(mail / "mail_soldier_mail_mask.png"), 0) > 250], axis=0)
+    return img
+
+
 def quilting(img, archers):
     """The quilting's lines deeper, so that they are still seen from the map's height."""
     mask = cv2.imread(str(archers / "archers_tunic_mask.png"), 0)[..., None] / 255.0
@@ -161,24 +183,19 @@ def new_keys(g, before, sampler):
     return g.b[at] != before[at]
 
 
-def main(fitted, archers, held, out):
-    archers, held, out = Path(archers), Path(held), Path(out)
+def main(fitted, hood, mail, archers, held, out):
+    mail, archers, held, out = Path(mail), Path(archers), Path(held), Path(out)
     out.mkdir(parents=True, exist_ok=True)
     d, infantry = np.load(fitted), held / "infantry.glb"
     g = Glb(infantry)
     joints = [g.j["nodes"][i]["name"] for i in g.j["skins"][0]["joints"]]
-    man, his = body(d, joints)
+    man, his = body(d, np.load(hood)["uv"], joints)
     arms, theirs = gear(g, joints, man)
     corners = {n: np.concatenate([x, arms[n].astype(x.dtype)]) for n, x in man.items()}
     triangles = np.concatenate([his, theirs + len(man["POSITION"])])
     assert len(corners["POSITION"]) < 65536
-    # the infantry's second map (his mail) has no use here: what is left of it is one empty corner
-    second = g.j["meshes"][0]["primitives"][0]["attributes"].pop("TEXCOORD_1", None)
-    if second is not None:
-        g.j["accessors"][second]["count"] = 1
-        g.j["bufferViews"][g.j["accessors"][second]["bufferView"]]["byteLength"] = 8
     export.UNIT = UNIT
-    images = {s: atlas(archers, held, s, d) for s in ("_n", "", "_mr")}     # the order of the infantry's file
+    images = {s: atlas(archers, held, mail, s, d) for s in ("_n", "", "_mr")}     # the order of the infantry's file
     assert [i["name"].removeprefix("infantry_atlas") for i in g.j["images"]] == list(images)
     for s, data in images.items():
         (out / ("%s_%s_atlas%s.jpg" % (UNIT, UNIT, s))).write_bytes(data)
@@ -190,9 +207,11 @@ def main(fitted, archers, held, out):
     changed = [c["name"] for c in g.j["animations"] if any(new_keys(g, before, s) for s in c["samplers"])]
     export.write(g, corners, triangles.astype(np.uint16), images, file)
     shutil.copyfile(archers / "archers_tunic_mask.png", out / (UNIT + "_tunic_mask.png"))
+    size = cv2.imdecode(np.frombuffer(images[""], np.uint8), 0).shape[0]
+    cv2.imwrite(str(out / (UNIT + "_mail_mask.png")), mail_mask(d, size))
     print(json.dumps({"triangles": len(triangles) // 3, "of them sword and shield": len(theirs) // 3,
                       "corners": len(corners["POSITION"]), "clips": clips, "tracks": tracks, "sword arm mended in": changed}))
 
 
 if __name__ == "__main__":
-    main(*sys.argv[1:5])
+    main(*sys.argv[1:7])
