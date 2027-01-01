@@ -34,6 +34,8 @@ the left 2048, shield and sword in the strip beside him. It prints the `tunic_lu
 
 - His pivots step as the heavy infantry's do, so `scale_infantry_pivot_plan.json` is a copy of that plan: if it changes,
   copy it again.
+- `clip_import.gd` is his import script: small on the screen his skirt stands still, hung as it is in the mean of the
+  clip he plays (`FarCloth`), for its 24 bones cost nearly as much as the rest of his pose. `map3d_pose_cloth_px` says how small.
 - `reach` in `data/screens/map3d/army_art.csv` is his own, for his sword arm is mended; `tests/map3d/duel/test_duel_reach.gd`
   measures it.
 - `review.gd` photographs him in the game's renderer, beside the infantryman and the heavy infantryman.

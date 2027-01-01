@@ -67,6 +67,22 @@ func test_one_mesh_in_his_own_material_and_dye() -> void:
 	assert_eq((tint.get_shader_parameter("tunic_mask") as Texture2D).get_size(), mat.albedo_texture.get_size())
 
 
+## FarCloth, made at the import: small on the screen he wears the same clips, and his skirt stands still in them.
+func test_his_far_clips_are_his_own_without_the_skirt() -> void:
+	var man := _man("scale_infantry")
+	var cloth := FarCloth.of(man.find_children("*", "AnimationPlayer", true, false)[0])
+	assert_not_null(cloth)
+	assert_eq(cloth.bones.size(), 24)
+	assert_eq(cloth.clips.get_animation_list(), cloth.own.get_animation_list())
+	for clip in cloth.own.get_animation_list():
+		var whole := cloth.own.get_animation(clip)
+		var bare := cloth.clips.get_animation(clip)
+		assert_eq([bare.length, bare.loop_mode], [whole.length, whole.loop_mode], clip)
+		var body := range(whole.get_track_count()).map(func(t: int) -> String: return str(whole.track_get_path(t))).filter(
+			func(path: String) -> bool: return not ":skirt_" in path)
+		assert_eq(range(bare.get_track_count()).map(func(t: int) -> String: return str(bare.track_get_path(t))), body, clip)
+
+
 func test_recorded_within_budget() -> void:
 	var info: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/3D/units/units3d.json"))
 	var row: Dictionary = info["scale_infantry"]
