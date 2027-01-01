@@ -116,19 +116,3 @@ func test_a_small_turn_holds_the_body_above_the_legs() -> void:
 	var half := _solved_globals("PIVOT_RIGHT", 45000000, 0.5)[head].origin
 	assert_almost_eq(half.distance_to(entry), 0.5 * clip.distance_to(entry), 0.25 * clip.distance_to(entry),
 		"45 degrees carries about half the swing")
-
-
-func test_the_skirt_keeps_the_clip_at_every_turn() -> void:
-	_stand_up("militia")
-	# The skirt's keys were made for the held legs: a small turn eases the arms toward the entry
-	# pose, never the skirt (a leg would cut it).
-	var skirt := _skeleton.find_bone("skirt_00_a")
-	var arm := _skeleton.find_bone("arm_stretch.r")
-	assert_gt(skirt, -1)
-	Provider.seek(_player, _skeleton, "PIVOT_RIGHT", 0.5 * _player.get_animation("PIVOT_RIGHT").length)
-	var clip_skirt := _skeleton.get_bone_pose(skirt)
-	var clip_arm := _skeleton.get_bone_pose(arm)
-	var result := Loco.solve(_player, _skeleton, "PIVOT_RIGHT", 2000000, 0.5, _plan)
-	assert_true(result.ok, str(result.reason))
-	assert_true((result.pose["skirt_00_a"] as Transform3D).is_equal_approx(clip_skirt), "the skirt follows the clip")
-	assert_false((result.pose["arm_stretch.r"] as Transform3D).is_equal_approx(clip_arm), "the arm is eased to the entry")

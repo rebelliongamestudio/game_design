@@ -16565,10 +16565,10 @@ msgid "data.kit.infantry.sword.note"
 msgstr "朴素的短刃"
 
 msgid "data.kit.militia.helmet.label"
-msgstr "铁帽盔"
+msgstr "铁盔"
 
 msgid "data.kit.militia.helmet.note"
-msgstr "亚麻头巾上的宽檐铁帽"
+msgstr "带护鼻与护颈，下衬锁甲头巾"
 
 msgid "data.kit.militia.shield.label"
 msgstr "圆盾"
@@ -16583,10 +16583,10 @@ msgid "data.kit.militia.sword.note"
 msgstr "朴素的短刃"
 
 msgid "data.kit.militia.tunic.label"
-msgstr "束腰长衣"
+msgstr "绗缝棉衣"
 
 msgid "data.kit.militia.tunic.note"
-msgstr "束带毛呢长衣，长及膝部，染成本国颜色；内着长裤与绑腿"
+msgstr "填棉绗缝，腰间束带，长及大腿，染成本国颜色；内着长裤与皮靴"
 
 msgid "data.kit.spearman.cuirass.label"
 msgstr "胸甲"

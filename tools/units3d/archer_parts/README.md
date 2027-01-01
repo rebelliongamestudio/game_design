@@ -8,7 +8,7 @@ here, which runs the infantry's exporter (`tools/units3d/infantry_arp/game_expor
 
 ## Source
 
-`arc_longbow.blend`: rig `rig` (Auto-Rig Pro, Smart markers, the militia's landmarks), body `Infantry_body`
+`arc_longbow.blend`: rig `rig` (Auto-Rig Pro, Smart markers at measured landmarks), body `Infantry_body`
 whose faces carry the Tripo part id in the attribute `part`; gear `Bow` on `cc_weapon.l` (its string on the hook
 bone `cc_bow_string`), `Arrow` on `cc_arrow` (scaled to 0 while not drawn), `Quiver` on `spine_02.x`.
 `arc_longbow_hi71k.blend` keeps the 71k-triangle version the maps were baked from.
@@ -59,7 +59,7 @@ MARCH's foot lock: the retargeted walk's sole lifts 40 mm mid-stance (right) and
 before it lifts (left), so the stances are authored from the soles' back-travel (`ARM_LOCK`: left 12-31, right
 26-12 of 36 frames). Stride 1.2586 m (0.03496 m a frame over 36), footfalls 0.3333 and 0.7222.
 
-Then, as the militia: `.import` files (MARCH, GARRISON, STANDBY, ATTACK, SPRINT loop; the shared post-import
+Then the `.import` files (MARCH, GARRISON, STANDBY, ATTACK, SPRINT loop; the shared post-import
 `archer_arp/pivot_import.gd`), an import pass, the scene by `tools/units3d/infantry_arp/make_scene.gd -- archers`
 (its UIDs put back), and the pivot pair.
 

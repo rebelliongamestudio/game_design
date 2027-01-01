@@ -208,7 +208,6 @@ The infantry and artillery policy rows are in `data/army/unit_locomotion.csv`.
 | --- | --- | --- | --- |
 | Heavy infantry | the fifteen | `heavy_infantry_parts/hip_shortsword_shield_falls_01.blend` | places by the length of his legs |
 | Axemen | the fifteen | `units/axemen/axemen_clips_24_falls.blend` | nothing |
-| Militia | the fifteen | `militia/militia_parts_14_horse_falls.blend` | the skirt (`tools/units3d/militia_arp/falls_cloth.py`) |
 | Spearman, halberdier | the twelve falls and rises | `units/spearman/spearman_rig_07_falls.blend`, `units/halberdier/halberdier_rig_03_falls.blend` | `tools/units3d/spearman/falls.py`: the pavise and the shaft; they fall from their own `BRACE` |
 | Archers | `STANDBY_` and `DEFEND_`, eight | `archer/arc_longbow_falls_01.blend` | `tools/units3d/archer_parts/falls.py`: the bow; `DEFEND_` starts and ends in the aim, his `GARRISON`, which the map plays for `DEFEND`; he does not kneel |
 
@@ -293,7 +292,7 @@ file; the infantry's source and game file do not have it.
 ## What another arm's export sets
 
 An arm on this contract with its own source runs this export from a script of its own that sets the
-module's values first (`militia_arp/game_export.py`, `archer_parts/game_export.py`,
+module's values first (`archer_parts/game_export.py`,
 `spearman/game_export.py`). Beside the clip table, the gear and the lock, five of them are about
 sources that are not laid out like the infantry's:
 

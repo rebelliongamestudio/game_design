@@ -161,7 +161,7 @@ def _grow(a):
 
 def tunic_mask():
     """The realm tint's mask (rows bottom-up, 0..1): the gambeson's faces where the body sits in the atlas, grown by
-    the bake's margin without entering another part's island, softened outward only (the militia's rule)."""
+    the bake's margin without entering another part's island, softened outward only."""
     me = bpy.data.objects[inf.BODY].data
     fp = np.zeros(len(me.polygons), np.int32)
     me.attributes["part"].data.foreach_get("value", fp)
