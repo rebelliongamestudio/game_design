@@ -5,7 +5,7 @@ extends SceneTree
 ## Each folder holds one `.glb` (and, for mail, its `_mail_mask.png` and the old man's tile of rings). Each clip runs once
 ## seen from the front and once from behind; a long one (over 3 s) once, from the front. The new man wears the old one's
 ## sword and shield on the same two sockets. With `--close` every argument is CLIP:FRAME, and the pictures are the new man
-## alone: whole from six sides (`CLIP_FRAME_body.jpg`) and each hand with its forearm from two (`CLIP_FRAME_hands.jpg`,
+## alone: whole from six sides (`CLIP_FRAME_body.jpg`) and each hand with its forearm from three (`CLIP_FRAME_hands.jpg`,
 ## left hand above, right hand below). PROJECT may be an empty one: nothing is
 ## read from it. Then: ffmpeg -framerate 30 -i OUT_FOLDER/%05d.jpg FILM.mp4
 
@@ -61,6 +61,7 @@ func __film() -> void:
 		var length := players[0].get_animation(clip).length
 		assert(is_equal_approx(length, players[1].get_animation(clip).length))
 		label.text = "%s  %s  %.2f 秒" % [__title(clip), clip, length]
+		__at_rest()
 		for behind: bool in ([false] if length > LONG else [false, true]):
 			__look(behind)
 			for i in int(round(length * FPS)) + 1:
@@ -87,6 +88,7 @@ func __close(man: Node3D, stills: PackedStringArray) -> void:
 		var clip := still.get_slice(":", 0)
 		var at := still.get_slice(":", 1).to_float() / FPS
 		var player := players[1]
+		__at_rest()
 		player.play(clip)
 		player.seek(minf(at, player.get_animation(clip).length), true)
 		await process_frame
@@ -109,6 +111,13 @@ func __close(man: Node3D, stills: PackedStringArray) -> void:
 				shots.append(await __shot(middle, way * 0.24, Vector2i(620, 620), along))
 		__sheet(shots, 3).save_jpg("%s/%s_hands.jpg" % [out, still.replace(":", "_")], 0.92)
 		print("CLOSE ", still)
+
+
+## A bone that does not move in a clip has no track of its own after the import and keeps the last clip's place.
+func __at_rest() -> void:
+	for player in players:
+		for skeleton: Skeleton3D in player.get_parent().find_children("*", "Skeleton3D", true, false):
+			skeleton.reset_bone_poses()
 
 
 func __shot(at: Vector3, away: Vector3, size: Vector2i, up := Vector3.UP) -> Image:

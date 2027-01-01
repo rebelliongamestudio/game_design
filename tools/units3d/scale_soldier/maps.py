@@ -25,12 +25,13 @@ PIT = (0.012, 0.086), (1.177, 1.2015), 0.0255  # from and to (towards his back, 
 #            colour (sRGB), metal, roughness, how much of the import's fine detail, of its slow changes, relief
 STUFF = {"scale": ((0.290, 0.290, 0.282), 0.55, 0.42, 1.0, 0.25, 1.0), "plate": ((0.360, 0.360, 0.355), 0.45, 0.40, 0.45, 0.0, 0.35),
          "cloth": ((0.420, 0.180, 0.180), 0.0, 0.88, 0.7, 0.25, 0.9), "leather": ((0.330, 0.185, 0.115), 0.0, 0.60, 0.8, 0.3, 0.9),
-         "hose": ((0.165, 0.165, 0.155), 0.0, 0.86, 0.0, 0.0, 0.0), "linen": ((0.52, 0.47, 0.38), 0.0, 0.85, 0.8, 0.3, 0.9),
+         "sole": ((0.120, 0.085, 0.062), 0.0, 0.92, 0.0, 0.0, 0.3), "hose": ((0.165, 0.165, 0.155), 0.0, 0.86, 0.0, 0.0, 0.0), "linen": ((0.52, 0.47, 0.38), 0.0, 0.85, 0.8, 0.3, 0.9),
          "skin": (None, 0.0, 0.58, 1.0, 1.0, 1.0), "hair": (None, 0.0, 0.72, 1.0, 1.0, 1.0)}
 MADE_OF = {"scale": ("scale", "leather", "cloth"), "plate": ("plate",), "cloth": ("cloth",), "leather": ("leather",),
            "hose": ("hose",), "bracer": ("plate", "leather", "cloth"), "skin": ("skin",), "hair": ("hair",)}
 ALSO = {"helmet": ("plate", "leather"), "collar": ("cloth", "linen"), "buckle": ("leather", "plate"), "sleeve_l": ("scale", "leather"),
-        "sleeve_r": ("scale", "leather"), "skirt": ("scale", "leather")}
+        "sleeve_r": ("scale", "leather"), "skirt": ("scale", "leather"),
+        "shoe_l": ("plate", "sole"), "shoe_r": ("plate", "sole")}
 
 
 def sorts(rgb, among, own, px):
@@ -106,7 +107,8 @@ def main(folder):
         if not bare:
             b = spread(b, ok)
         among = ALSO.get(name, MADE_OF[kind])
-        which = sorts(b, among, m, 5 * px) if len(among) > 1 and not bare else np.zeros(m.shape, int)
+        shoe = name.startswith("shoe_")                          # its sole is the lowest 9 mm, or it flashes when he lies
+        which = (height < 0.009) * 1 if shoe else sorts(b, among, m, 5 * px) if len(among) > 1 and not bare else np.zeros(m.shape, int)
         which = cv2.medianBlur(which.astype(np.uint8), 9)
         if name == "collar":                                     # linen only at the neck's edge
             which[(which == 1) & (height < 1.38)] = 0
