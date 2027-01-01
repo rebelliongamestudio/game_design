@@ -316,7 +316,7 @@ func __note(before: GameState) -> String:
 			course.follow(price)
 		if stock != on_the_copy:
 			return "month %d: the copy's %s goods are %d, the reign's %d" % [month.number, pool, on_the_copy, stock]
-		here.cover = MarketPrice.cover(repo, stock, here.need)
+		here.cover = MarketPrice._cover(repo, stock, here.need)
 		here.cover_low = covers.min()
 		here.cover_high = covers.max()
 		here.price_low = prices.min()

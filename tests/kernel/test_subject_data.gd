@@ -6,6 +6,7 @@ const SourceCode := preload("res://tests/source_code.gd")
 const Subjects := preload("res://tests/kernel/test_rule_subjects.gd")
 const Layers := preload("res://tests/kernel/test_kernel_layers.gd")
 const SuiteData := preload("res://tests/suite_data.gd")
+const ModuleApi := preload("res://tests/kernel/module_api.gd")
 
 ## How many files still read the data of a peer (test_rule_subjects.gd) from outside its folder, by the state's field that
 ## holds it. It only falls: a reader goes as he asks the subject's public functions, and the last takes the line with him.
@@ -122,13 +123,13 @@ static func __told_apart_by(subject: SubjectData) -> Array[String]:
 	return out
 
 
-## What a peer keeps is its own: any other subject, the top too, asks its functions. The state itself and what holds
-## and saves it may name it.
+## What a peer keeps is its own, and what any subject with a list of its public names does (ModuleApi.LISTED): any other
+## subject, the top too, asks its functions. The state itself and what holds and saves it may name it.
 func test_only_its_own_subject_names_what_a_peer_keeps() -> void:
 	var there := __subjects()
 	for name in there:
 		var home := Subjects.subject_of((there[name].get_script() as Script).resource_path)
-		if not home in Subjects.PEERS:
+		if not home in Subjects.PEERS + ModuleApi.LISTED:
 			continue
 		var readers: Array[String] = []
 		for path: String in SourceCode.scripts():

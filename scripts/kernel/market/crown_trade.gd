@@ -8,8 +8,8 @@ extends RefCounted
 ## it gets down, once in an order.
 
 const REALM := ""
-## The code under which a market keeps what the crown moved (MarketCauses.CODES).
-const CAUSE := "king"
+## The code under which a market keeps what the crown moved (MarketCauses._CODES).
+const __CAUSE := "king"
 
 
 ## Whether the crown can trade at `market`: REALM, or a province of its realm that has a market.
@@ -23,12 +23,6 @@ static func place(market: String) -> Dictionary:
 	if market == REALM:
 		return Msg.make("goods.market.realm")
 	return Msg.make("goods.market.province", {"province": market})
-
-
-## What goods of `pool` cost the crown at `market`, per mille of their worth.
-static func buy_permille(repo: DataRepository, state: GameState, pool: String, market: String) -> int:
-	var priced := __priced(repo, state, pool, market)
-	return __up(priced[0] * (1000 + __spread(repo)), priced[1] * 1000)
 
 
 ## What `units` of `pool` cost the treasury at `market`, whole gold.
@@ -45,9 +39,9 @@ static func affords(repo: DataRepository, state: GameState, pool: String, market
 
 
 ## What `units` of `pool` sold at `market` bring the treasury today, whole gold: the market's price, down the
-## factor's line (GoodsFactor.pays).
+## factor's line (GoodsFactor._pays).
 static func brings(repo: DataRepository, state: GameState, pool: String, market: String, units: int) -> int:
-	return GoodsFactor.pays(repo, state, pool, units, _sell_millionths(repo, state, pool, market))
+	return GoodsFactor._pays(repo, state, pool, units, _sell_millionths(repo, state, pool, market))
 
 
 ## What a cart of `pool` costs the crown at `market`, whole gold.
@@ -56,8 +50,8 @@ static func cart_cost(repo: DataRepository, state: GameState, pool: String, mark
 
 
 ## What the factor gives for the next cart of `pool` sold at `market`, whole gold.
-static func cart_brings(repo: DataRepository, state: GameState, pool: String, market: String) -> int:
-	return GoodsFactor.price_of_cart(repo, state, pool, _sell_millionths(repo, state, pool, market))
+static func _cart_brings(repo: DataRepository, state: GameState, pool: String, market: String) -> int:
+	return GoodsFactor._price_of_cart(repo, state, pool, _sell_millionths(repo, state, pool, market))
 
 
 ## The units of `pool` that are for sale at `market`: what lies there over market_keeps per mille of a month's need,
@@ -69,7 +63,7 @@ static func for_sale(repo: DataRepository, state: GameState, pool: String, marke
 ## Puts `units` of `pool` on `market` at once, over the realm's markets by their needs for REALM, and tells them to
 ## `cause`. The posted prices move at the month's end.
 static func put(repo: DataRepository, state: GameState, pool: String, market: String, units: int,
-		cause := CAUSE) -> void:
+		cause := __CAUSE) -> void:
 	var shares := TownStores.apportion(units, ProvinceMarkets._weights(repo, state, market, pool))
 	for code: String in shares:
 		__move(state, code, pool, int(shares[code]), cause)
@@ -78,7 +72,7 @@ static func put(repo: DataRepository, state: GameState, pool: String, market: St
 ## Takes `units` of `pool` off `market` at once, for REALM off each market by what it has for sale, and tells them
 ## to `cause`. No more goes than is for sale.
 static func take(repo: DataRepository, state: GameState, pool: String, market: String, units: int,
-		cause := CAUSE) -> void:
+		cause := __CAUSE) -> void:
 	var spare := __spare(repo, state, pool, market)
 	var shares := TownStores.apportion(mini(units, __sum(spare)), spare)
 	for code: String in shares:
@@ -139,4 +133,4 @@ static func __move(state: GameState, code: String, pool: String, units: int, cau
 		return
 	var shelf := state.market.market_to_write(code).shelf(pool)
 	shelf.stock += units
-	MarketCauses.note(shelf, cause, units)
+	MarketCauses._note(shelf, cause, units)

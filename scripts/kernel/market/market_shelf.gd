@@ -8,4 +8,4 @@ extends StateRecord
 var stock := 0
 var price := ProvinceMarket.BASE_PRICE
 var before := ProvinceMarket.BASE_PRICE   ## the price as it stood before the last month's step
-var causes: Array[MarketCause] = []        ## in the order of MarketCauses.CODES (MarketCauses.note)
+var causes: Array[MarketCause] = []        ## in the order of MarketCauses._CODES (MarketCauses._note)

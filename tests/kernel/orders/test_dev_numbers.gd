@@ -125,7 +125,7 @@ func test_a_market_s_numbers_are_set_and_read_back() -> void:
 
 	for pool: String in GoodWorth.POOLS:
 		var stock := DevNumbers.figure_at(k.data, k.state, path + pool + "_stock")
-		var need := MarketPrice.need(k.data, RealmEconomy.people_of(k.data, k.state, code), pool)
+		var need := MarketPrice._need(k.data, RealmEconomy.people_of(k.data, k.state, code), pool)
 		assert_eq([stock.least, stock.most], [0.0, 100.0 * need], pool)
 		var price := DevNumbers.figure_at(k.data, k.state, path + pool + "_price")
 		assert_eq([price.least, price.most], [k.data.bal("market_price_floor"), k.data.bal("market_price_ceiling")], pool)
@@ -135,7 +135,7 @@ func test_a_market_s_numbers_are_set_and_read_back() -> void:
 	assert_eq([hands.least, hands.most], [k.data.bal("market_hands_least"), k.data.bal("market_hands_most")])
 	for wrong: float in [hands.least - 1, hands.most + 1]:
 		assert_eq(__set(hands.path, wrong)["key"], "dev.refused.out_of_range", str(wrong))
-	var much := 200 * MarketPrice.need(k.data, RealmEconomy.people_of(k.data, k.state, code), "civil")
+	var much := 200 * MarketPrice._need(k.data, RealmEconomy.people_of(k.data, k.state, code), "civil")
 	__ask(&"fixture", [func(s: GameState) -> void: s.market.market_to_write(code).civil.stock = much])
 	assert_eq(DevNumbers.figure_at(k.data, k.state, path + "civil_stock").most, float(much), "never less than what lies there")
 

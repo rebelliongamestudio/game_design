@@ -1,0 +1,72 @@
+What the rest of the game may use of scripts/kernel/market (KERNEL_INTERNALS.md §1). Written by tools/module_api.gd.
+
+CrownTrade (RefCounted)
+	const REALM := ""
+	static func has_market(repo: DataRepository, state: GameState, market: String) -> bool
+	static func place(market: String) -> Dictionary
+	static func cost(repo: DataRepository, state: GameState, pool: String, market: String, units: int) -> int
+	static func affords(repo: DataRepository, state: GameState, pool: String, market: String, gold: int) -> int
+	static func brings(repo: DataRepository, state: GameState, pool: String, market: String, units: int) -> int
+	static func cart_cost(repo: DataRepository, state: GameState, pool: String, market: String) -> int
+	static func for_sale(repo: DataRepository, state: GameState, pool: String, market: String) -> int
+	static func put(repo: DataRepository, state: GameState, pool: String, market: String, units: int, cause := __CAUSE) -> void
+	static func take(repo: DataRepository, state: GameState, pool: String, market: String, units: int, cause := __CAUSE) -> void
+
+GoodsFactor (RefCounted)
+	static func takes_for_a_month(repo: DataRepository, state: GameState, pool: String) -> int
+	static func refusal(repo: DataRepository, state: GameState, pool: String, units: int) -> Dictionary
+	static func said(repo: DataRepository, state: GameState, pool: String, market: String) -> Dictionary
+	static func said_of_buildings(repo: DataRepository, state: GameState, pool: String) -> Dictionary
+	static func take_in(state: GameState, pool: String, units: int) -> void
+	static func settle_month(repo: DataRepository, state: GameState) -> void
+
+MarketCause (StateRecord)
+	var code := ""
+	var thousandths := 0
+
+MarketCauses (RefCounted)
+	class Line
+		var cause := ""
+		var gold := 0
+	static func gold_a_cart(repo: DataRepository, state: GameState, code: String, pool: String) -> int
+	static func of(repo: DataRepository, state: GameState, code: String, pool: String) -> Array[Line]
+
+MarketShelf (StateRecord)
+	var stock := 0
+	var price := ProvinceMarket.BASE_PRICE
+	var before := ProvinceMarket.BASE_PRICE
+	var causes: Array[MarketCause] = []
+
+MarketTrade (RefCounted)
+	static func is_free(repo: DataRepository, state: GameState, besieged: Array[String], code: String) -> bool
+
+ProvinceMarket (StateRecord)
+	const BASE_PRICE := 1000
+	var civil := MarketShelf.new()
+	var strategic := MarketShelf.new()
+	var hands := 1000
+	func shelf(pool: String) -> MarketShelf
+
+ProvinceMarkets (RefCounted)
+	class Month
+		var need: Dictionary[String, int] = {}
+		var plain: Dictionary[String, int] = {}
+		var lost: Dictionary[String, int] = {}
+		var rest: Dictionary[String, int] = {}
+		var brought: Dictionary[String, int] = {}
+		var made: Dictionary[String, int] = {}
+		var eaten: Dictionary[String, int] = {}
+		var unruled: Dictionary[String, int] = {}
+		var short: Dictionary[String, int] = {}
+		var came: Dictionary[String, int] = {}
+		var went: Dictionary[String, int] = {}
+		static func of(repo: DataRepository, state: GameState, code: String) -> Month
+	static func need_of(repo: DataRepository, state: GameState, code: String, pool: String) -> int
+	static func codes(state: GameState) -> Array[String]
+	static func market_of(state: GameState, code: String) -> ProvinceMarket
+	static func cover_of(repo: DataRepository, state: GameState, code: String, pool: String) -> int
+	static func set_figure(state: GameState, code: String, figure: String, to: int) -> void
+	static func posted_price(state: GameState, code: String, pool: String) -> int
+	static func price_at(repo: DataRepository, state: GameState, code: String, pool: String) -> int
+	static func open_reign(repo: DataRepository, state: GameState) -> void
+	static func settle_month(repo: DataRepository, state: GameState, besieged: Array[String]) -> Dictionary[String, Month]

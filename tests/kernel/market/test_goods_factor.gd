@@ -36,15 +36,15 @@ func __full(gold: int) -> float:
 
 ## What he gives for the next cart of civil goods at the base price.
 func __cart() -> int:
-	return CrownTrade.cart_brings(data, s, "civil", CrownTrade.REALM)
+	return CrownTrade._cart_brings(data, s, "civil", CrownTrade.REALM)
 
 
 func test_each_sale_lowers_the_price() -> void:
 	var first := __sell(a_month)
-	assert_eq(GoodsFactor.held(s, "civil"), a_month)
+	assert_eq(GoodsFactor._held(s, "civil"), a_month)
 	var second := __sell(a_month)
 	assert_lt(second, first)
-	assert_eq(GoodsFactor.held(s, "strategic"), 0, "the other pool's price stands")
+	assert_eq(GoodsFactor._held(s, "strategic"), 0, "the other pool's price stands")
 
 
 func test_a_little_sells_near_the_full_price_and_full_barns_far_under_it() -> void:
@@ -55,7 +55,7 @@ func test_a_little_sells_near_the_full_price_and_full_barns_far_under_it() -> vo
 
 
 func test_a_sale_brings_the_same_in_one_order_as_in_many() -> void:
-	var at_once := GoodsFactor.pays(data, s, "civil", room, 750_000)
+	var at_once := GoodsFactor._pays(data, s, "civil", room, 750_000)
 	var in_parts := 0
 	for i in 10:
 		@warning_ignore("integer_division")
@@ -69,7 +69,7 @@ func test_full_barns_take_no_more() -> void:
 		"order.refused.goods_factor_full")
 	assert_eq(Msg.key_of(GoodsFactor.said(data, s, "civil", CrownTrade.REALM)), "goods.factor.barns_full")
 	GoodsFactor.settle_month(data, s)
-	assert_eq(GoodsFactor.room(data, s, "civil"), a_month)
+	assert_eq(GoodsFactor._room(data, s, "civil"), a_month)
 
 
 func test_the_price_comes_back_month_by_month() -> void:
@@ -104,24 +104,24 @@ func test_a_building_widens_the_market() -> void:
 	var low := CrownTrade.brings(data, s, "civil", CrownTrade.REALM, 1000)
 	assert_eq(GoodsFactor.said_of_buildings(data, s, "civil"), Msg.make("goods.factor.no_buildings"))
 	assert_true(ManorBuildings.build(data, s, cell, "market", "test"))
-	assert_eq(GoodsFactor.a_month(data, s), a_month + trade)
+	assert_eq(GoodsFactor._a_month(data, s), a_month + trade)
 	@warning_ignore("integer_division")
-	assert_eq(GoodsFactor.barns(data, s), room + trade * room / a_month)
+	assert_eq(GoodsFactor._barns(data, s), room + trade * room / a_month)
 	assert_gt(CrownTrade.brings(data, s, "civil", CrownTrade.REALM, 1000), low)
 	assert_string_contains(Words.text(NameAnswers.of(data, s), GoodsFactor.said_of_buildings(data, s, "civil")),
 		Carts.stored(trade, "civil", data))
 	GoodsFactor.settle_month(data, s)
-	assert_eq(GoodsFactor.held(s, "civil"), a_month - trade)
+	assert_eq(GoodsFactor._held(s, "civil"), a_month - trade)
 
 
 func test_a_building_that_idles_or_is_not_the_crowns_brings_nothing() -> void:
 	var cell := int(MapManors.manors_of_house(data, s, MapManors.crown(s))[0])
 	ManorBuildings.build(data, s, cell, "market", "test")
 	SuiteData.stand_idle(s, cell, ["market"])
-	assert_eq(GoodsFactor.brought(data, s), 0, "it idles")
+	assert_eq(GoodsFactor._brought(data, s), 0, "it idles")
 	s.land.set_idle({})
 	s.land.give(cell, HouseContract.houses(data, s)[0])
-	assert_eq(GoodsFactor.brought(data, s), 0, "it is a house's")
+	assert_eq(GoodsFactor._brought(data, s), 0, "it is a house's")
 
 
 ## The build menu says what such a building brings.

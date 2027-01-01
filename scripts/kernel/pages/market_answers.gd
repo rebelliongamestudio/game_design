@@ -7,19 +7,13 @@ extends KernelAnswers
 
 ## The provinces that have a market, by code.
 func provinces() -> Array[String]:
-	var out: Array[String] = []
-	out.assign(_state().market.provinces.keys())
-	out.sort()
-	return out
+	return ProvinceMarkets.codes(_state())
 
 
-## How long what lies there lasts against the month's need of the province under its laws
-## (ProvinceMarkets.need_of), per mille of a month (MarketPrice.cover).
+## How long what lies there lasts against the month's need of the province under its laws,
+## per mille of a month (ProvinceMarkets.cover_of).
 func cover(code: String, pool: String) -> int:
-	var market: ProvinceMarket = _state().market.provinces.get(code)
-	if market == null:
-		return 0
-	return MarketPrice.cover(_repo, market.shelf(pool).stock, ProvinceMarkets.need_of(_repo, _state(), code, pool))
+	return ProvinceMarkets.cover_of(_repo, _state(), code, pool)
 
 
 ## The gold a cart of the pool fetches there, "" for the realm at the mean of its provinces' prices by their needs
