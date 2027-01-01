@@ -203,7 +203,7 @@ func test_gunners_land_on_their_feet_as_before() -> void:
 
 ## What the throw takes off the way for the clip's own is what the clips carry the body: else he slides or comes down elsewhere.
 func test_the_lying_places_are_the_clips_own() -> void:
-	for arm: String in ["infantry", "heavy_infantry", "militia", "axemen", "spearman", "halberdier", "archers"]:
+	for arm: String in ["infantry", "heavy_infantry", "militia", "axemen", "spearman", "halberdier", "scale_infantry", "archers"]:
 		var root := (load("res://scenes/models/units/%s.tscn" % arm) as PackedScene).instantiate() as Node3D
 		add_child_autofree(root)
 		var anim := Map3DUnits.find_anim(root)

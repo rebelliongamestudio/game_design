@@ -38,7 +38,7 @@ FLOAT, ARRAY, ELEMENT = 5126, 34962, 34963
 
 def mesh(g):
     p = g.j["meshes"][0]["primitives"][0]
-    return {k: g.array(p["attributes"][k]) for k in ATTRIBUTES}, g.array(p["indices"]).reshape(-1, 3)
+    return {k: g.array(p["attributes"][k]) for k in ATTRIBUTES if k in p["attributes"]}, g.array(p["indices"]).reshape(-1, 3)
 
 
 def binds(g):
@@ -54,8 +54,8 @@ def image(g, ending):
     return cv2.imdecode(np.frombuffer(g.b[at:at + v["byteLength"]], np.uint8), 1)
 
 
-def gear(g, onto, weapon):
-    """The arm's weapon and shield: {name: (attributes, triangles)}, bound by the matrices `onto`, mapped to CELLS."""
+def gear(g, onto, weapon, cells=CELLS, size=SIZE):
+    """The arm's weapon and shield: {name: (attributes, triangles)}, bound by the matrices `onto`, mapped to `cells` of an atlas of `size`."""
     at, f = mesh(g)
     names, own = binds(g)
     out = {}
@@ -70,16 +70,16 @@ def gear(g, onto, weapon):
         part["POSITION"] = (part["POSITION"] @ carry[:3, :3].T + carry[:3, 3]).astype(np.float32)
         part["NORMAL"] = (part["NORMAL"] @ carry[:3, :3].T).astype(np.float32)
         name = weapon if what == "arm" else what
-        px = part["TEXCOORD_0"] * 2048 - OLD[what] + CELLS[name]
-        part["TEXCOORD_0"] = (px / SIZE).astype(np.float32)
+        px = part["TEXCOORD_0"] * 2048 - OLD[what] + cells[name]
+        part["TEXCOORD_0"] = (px / size).astype(np.float32)
         out[name] = part, back.reshape(-1, 3)
     return out
 
 
 def joined(pieces):
-    out, triangles, n = {k: [] for k in ATTRIBUTES}, [], 0
+    out, triangles, n = {k: [] for k in pieces[0][0]}, [], 0
     for at, f in pieces:
-        for k in ATTRIBUTES:
+        for k in out:
             out[k].append(at[k])
         triangles.append(f + n)
         n += len(at["POSITION"])
@@ -115,8 +115,8 @@ class Buffer:
                          + text + struct.pack("<II", len(self.blob), 0x004E4942) + bytes(self.blob))
 
 
-def soldier(g, bind, at, triangles, path):
-    """The arm's own file with this mesh, the bind matrices `bind` (as stored) and the shared atlas beside it."""
+def soldier(g, bind, at, triangles, path, man="mail_soldier"):
+    """The arm's own file with this mesh, the bind matrices `bind` (as stored) and the atlas in the folder of `man`."""
     j, out, moved = json.loads(json.dumps(g.j)), Buffer(), {}
 
     def keep(i):
@@ -132,17 +132,17 @@ def soldier(g, bind, at, triangles, path):
 
     prim = j["meshes"][0]["primitives"][0]
     kinds = {"JOINTS_0": ("VEC4", 5121), "WEIGHTS_0": ("VEC4", FLOAT), "TEXCOORD_0": ("VEC2", FLOAT), "TEXCOORD_1": ("VEC2", FLOAT)}
-    prim["attributes"] = {k: out.add(at[k], *kinds.get(k, ("VEC3", FLOAT)), ARRAY, k == "POSITION") for k in ATTRIBUTES}
+    prim["attributes"] = {k: out.add(at[k], *kinds.get(k, ("VEC3", FLOAT)), ARRAY, k == "POSITION") for k in at}
     prim["indices"] = out.add(triangles.ravel(), "SCALAR", 5123, ELEMENT)
     j["skins"][0]["inverseBindMatrices"] = out.add(bind, "MAT4", FLOAT)
     for clip in j["animations"]:
         for s in clip["samplers"]:
             s["input"], s["output"] = keep(s["input"]), keep(s["output"])
-    j["materials"][0]["name"] = "mail_soldier_atlas_mat"
+    j["materials"][0]["name"] = man + "_atlas_mat"
     for i in j["images"]:
-        name = "mail_soldier_atlas" + next(k for k in ("_n", "_mr", "") if i["name"].endswith("atlas" + k))
+        name = man + "_atlas" + next(k for k in ("_n", "_mr", "") if i["name"].endswith("atlas" + k))
         i.clear()
-        i |= {"name": name, "uri": "../mail_soldier/%s.jpg" % name}
+        i |= {"name": name, "uri": ("" if path.parent.name == man else "../%s/" % man) + name + ".jpg"}
     out.save(j, path)
 
 
@@ -177,9 +177,14 @@ def atlases(textures, arms, his, out):
         wide = np.zeros((h, w), np.uint8)
         wide[:, :h] = cv2.imread(str(his / name), 0)
         cv2.imwrite(str(out / name), wide)
-    base = cv2.imread(str(out / "mail_soldier_atlas.jpg"))[..., ::-1] / 255.0
+    return cloth_luminance(out / "mail_soldier_atlas.jpg", wide)        # `wide` is the tunic's
+
+
+def cloth_luminance(atlas, mask):
+    """The `tunic_luminance` of a realm tint: how bright the cloth under the mask is, linear."""
+    base = cv2.imread(str(atlas))[..., ::-1] / 255.0
     linear = np.where(base <= 0.04045, base / 12.92, ((base + 0.055) / 1.055) ** 2.4) @ (0.2126, 0.7152, 0.0722)
-    return float(linear[wide > 127].mean())         # `wide` is the tunic's
+    return float(linear[mask > 127].mean())
 
 
 def stood(g, bind, at, clip, frame, yaw):

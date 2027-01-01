@@ -9,3 +9,4 @@ heavy_infantry,16,"plate from helmet to tasset; slower than the infantry, so it 
 militia,20,unarmoured foot; the infantry's value
 spearman,18,"a long spear and a tall pavise; slower than the infantry, quicker than plate"
 halberdier,18,"a tall pavise and a heavy iron head; the spearmen's value"
+scale_infantry,17,"a coat of steel scales to the knee and a round shield; between the halberdiers' pace and plate's"

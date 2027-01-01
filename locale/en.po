@@ -48,6 +48,9 @@ msgstr "foot"
 msgid "army.arm.militia"
 msgstr "militia"
 
+msgid "army.arm.scale_infantry"
+msgstr "scale foot"
+
 msgid "army.arm.spearman"
 msgstr "spears"
 
@@ -7431,6 +7434,15 @@ msgstr "How far your realm has gone toward scholars, crafts and guns. Your laws 
 
 msgid "data.book.renaissance.title"
 msgstr "Renaissance"
+
+msgid "data.book.scale_infantry.lines"
+msgstr "Against axemen: attack {axe_attack_signed}%, defence {axe_defence_signed}%|Against infantry: attack {foot_attack_signed}%, defence {foot_defence_signed}%|Against spearmen: defence {spear_defence_signed}%|Arms and armour for one man: scale infantry {scale_gold} gold, heavy infantry {plate_gold}|On the march: {scale_km} km a day, heavy infantry {plate_km}"
+
+msgid "data.book.scale_infantry.rule"
+msgstr "Foot in a coat of steel scales, laid over each other like a fish's. A sword or an axe slides off it, so send them where axemen are breaking your line. A point is another matter: it goes in under the scales, and spearmen and halberdiers know it. They cost less than plate and walk a little faster, and behind walls they stand nearly as well."
+
+msgid "data.book.scale_infantry.title"
+msgstr "Scale infantry"
 
 msgid "data.book.seals.history"
 msgstr "At St Albans, when an abbot was buried, his great seal was brought before the altar and broken with a hammer in front of the people. In 1479 the same was done to a seal of King Joan II of Aragon at his burial."
@@ -16457,6 +16469,12 @@ msgstr "Port"
 msgid "data.icon.port.tooltip"
 msgstr "A harbour: ships and sea trade come and go."
 
+msgid "data.icon.scale_infantry.label"
+msgstr "Scale infantry"
+
+msgid "data.icon.scale_infantry.tooltip"
+msgstr "Scale infantry: foot in steel scales. Swords and axes slide off, spear points do not."
+
 msgid "data.icon.shanty.label"
 msgstr "Shanty town"
 
@@ -16897,6 +16915,36 @@ msgstr "Quilted coat"
 
 msgid "data.kit.militia.tunic.note"
 msgstr "padded and belted, to mid-thigh, dyed in the realm's colour; trousers and boots under it"
+
+msgid "data.kit.scale_infantry.clothes.label"
+msgstr "Tunic and sleeves"
+
+msgid "data.kit.scale_infantry.clothes.note"
+msgstr "wool in the realm's colour under the scales"
+
+msgid "data.kit.scale_infantry.helmet.label"
+msgstr "Visored helmet"
+
+msgid "data.kit.scale_infantry.helmet.note"
+msgstr "a close steel helmet, its visor raised"
+
+msgid "data.kit.scale_infantry.scales.label"
+msgstr "Coat of scales"
+
+msgid "data.kit.scale_infantry.scales.note"
+msgstr "steel scales laid like a fish's over a leather coat, split in front for the legs"
+
+msgid "data.kit.scale_infantry.shield.label"
+msgstr "Round shield"
+
+msgid "data.kit.scale_infantry.shield.note"
+msgstr "a steel-faced round shield"
+
+msgid "data.kit.scale_infantry.sword.label"
+msgstr "Short sword"
+
+msgid "data.kit.scale_infantry.sword.note"
+msgstr "a broad short blade for the press"
 
 msgid "data.kit.spearman.cuirass.label"
 msgstr "Breastplate"
@@ -20523,6 +20571,9 @@ msgstr "Infantry"
 
 msgid "data.world_field.military_kingdoms___militia.label"
 msgstr "Militia"
+
+msgid "data.world_field.military_kingdoms___scale_infantry.label"
+msgstr "Scale infantry"
 
 msgid "data.world_field.military_kingdoms___spearman.label"
 msgstr "Spearmen"
@@ -24254,6 +24305,9 @@ msgstr "Infantry"
 
 msgid "map.unit_type.militia.label"
 msgstr "Militia"
+
+msgid "map.unit_type.scale_infantry.label"
+msgstr "Scale infantry"
 
 msgid "map.unit_type.spearman.label"
 msgstr "Spearmen"

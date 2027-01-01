@@ -12,7 +12,7 @@ extends StateRecord
 
 ## The arms a unit counts its men in: the keys of military/unit_types.csv.
 const ARMS: Array[String] = ["infantry", "archers", "cavalry", "artillery", "fleet", "axemen",
-	"heavy_infantry", "militia", "spearman", "halberdier"]
+	"heavy_infantry", "militia", "spearman", "halberdier", "scale_infantry"]
 
 var regiment_code := ""
 var kingdom_code := ""
@@ -31,6 +31,7 @@ var heavy_infantry := 0
 var militia := 0
 var spearman := 0
 var halberdier := 0
+var scale_infantry := 0
 var is_naval := false
 var is_royal := false
 ## The regiment of the pack it was split from; "" for a fleet or a whole regiment.

@@ -1,7 +1,7 @@
 # The scale soldier (鳞甲步兵): from the import to his clips
 
-Issue #2468. A new man on the heavy infantry's skeleton, with the heavy infantry's short sword, round shield and 37 clips,
-some of them mended for him. He is not in the game: no folder under `assets/3D/units/`, no scene, no row in `army_art.csv`.
+Made in issue #2468, installed in #2474: he is the scale infantry. A man on the heavy infantry's skeleton, with the heavy
+infantry's short sword, round shield and 37 clips, some of them mended for him.
 
 Work files (git-ignored): `assets/3D/model_wip/blender_output/units/scale_soldier/`, of which
 `scale_soldier_00_import.blend` is the import as it came, 53 parts in a T-pose, and `game/scale_soldier.glb` is the result.
@@ -24,6 +24,20 @@ each is run stands in its head. They use the mail soldier's modules (`../mail_so
 
 `../mail_soldier/gear.py` checks sword and shield against him (the third argument lends him the heavy infantry's), and
 `../mail_soldier/side_by_side.gd` films him beside the heavy infantryman and takes close pictures of body and hands.
+
+## In the game
+
+`install.py` puts the heavy infantry's sword and shield (`gear/heavy_infantry.glb`) on `game/scale_soldier.glb` and writes
+`assets/3D/units/scale_infantry/`: one mesh, 19,833 triangles, his clips to the last bit, and an atlas of 2560 x 2048, he in
+the left 2048, shield and sword in the strip beside him. It prints the `tunic_luminance` of
+`scenes/map3d/materials/unit_realm_tint_scale_infantry.tres`. Scene: `scenes/models/units/scale_infantry.tscn`.
+
+- His pivots step as the heavy infantry's do, so `scale_infantry_pivot_plan.json` is a copy of that plan: if it changes,
+  copy it again.
+- `reach` in `data/screens/map3d/army_art.csv` is his own, for his sword arm is mended; `tests/map3d/duel/test_duel_reach.gd`
+  measures it.
+- `review.gd` photographs him in the game's renderer, beside the infantryman and the heavy infantryman.
+- The card's painting, the war room's piece and the icon are borrowed from the heavy infantry. The map's mark is his own.
 
 ## What differs from the import
 
@@ -57,7 +71,8 @@ his legs and the ground, clip by clip, and fits the bones to it. Nothing is reck
 - Behind, the skirt hangs free from the hips. In front its two flaps keep within 8 cm of where the thighs would take them
   (`LEASH`), or a quick lunge turns them inside out.
 - It widens over spread thighs and does not fold up like a shirt (`SOFT`).
-- A clip that starts or ends in `STANDBY`, `DEFEND` or `BRACE` has that stance's skirt there, and what goes round closes.
+- A clip that starts or ends in `STANDBY`, `DEFEND` or `BRACE` has that stance's skirt there, and what goes round closes; a rise begins
+  with the skirt as its fall has left it.
 - After a change to the body, the clips or the weights, run `drape.py` again, last.
 
 ## What the checks read
