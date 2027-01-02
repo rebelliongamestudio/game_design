@@ -20938,12 +20938,6 @@ msgstr "{gold_signed}: {why}"
 msgid "economy.costs"
 msgstr "costs your own purse {gold} gold"
 
-msgid "economy.grain.market"
-msgstr "left to the market"
-
-msgid "economy.grain.ration"
-msgstr "on the ration"
-
 msgid "economy.head.civil.base"
 msgstr "What makes the price of bread"
 
@@ -21080,16 +21074,16 @@ msgid "economy.why.step.strategic.dearer"
 msgstr "There is more in store again, and the price has still to come down"
 
 msgid "economy.why.thrift.civil.cheaper"
-msgstr "Bread is dear, and people eat less of it"
+msgstr "Bread was dear, and people ate less of it"
 
 msgid "economy.why.thrift.civil.dearer"
-msgstr "Bread is cheap, and people eat more of it"
+msgstr "Bread was cheap, and people ate more of it"
 
 msgid "economy.why.thrift.strategic.cheaper"
-msgstr "Arms are dear, and fewer are used"
+msgstr "Arms were dear, and fewer were used"
 
 msgid "economy.why.thrift.strategic.dearer"
-msgstr "Arms are cheap, and more are used"
+msgstr "Arms were cheap, and more were used"
 
 msgid "economy.why.trade.civil.cheaper"
 msgstr "Merchants have brought grain in"
@@ -21140,16 +21134,16 @@ msgid "economy.why_realm.land.strategic.dearer"
 msgstr "The realm makes fewer arms than it uses"
 
 msgid "economy.why_realm.trade.civil.cheaper"
-msgstr "Merchants move it between the provinces"
+msgstr "Merchants have moved grain between the provinces"
 
 msgid "economy.why_realm.trade.civil.dearer"
-msgstr "Merchants move it between the provinces"
+msgstr "Merchants have moved grain between the provinces"
 
 msgid "economy.why_realm.trade.strategic.cheaper"
-msgstr "Merchants move it between the provinces"
+msgstr "Merchants have moved arms between the provinces"
 
 msgid "economy.why_realm.trade.strategic.dearer"
-msgstr "Merchants move it between the provinces"
+msgstr "Merchants have moved arms between the provinces"
 
 msgid "faction.reason.alone"
 msgstr "nobody stands with its leader any more"
@@ -29779,6 +29773,9 @@ msgstr "Economy"
 
 msgid "ui.scene.screens.economy_screen.frame.col.sheet.columns.middle.words.ahead.text"
 msgstr "As things stand, about 31 gold in two months."
+
+msgid "ui.scene.screens.economy_screen.frame.col.sheet.columns.middle.words.nomarket.text"
+msgstr "No province of yours has a market."
 
 msgid "ui.scene.screens.economy_screen.frame.col.sheet.columns.middle.words.nothing.text"
 msgstr "Nothing pulls at it."

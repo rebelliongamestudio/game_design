@@ -9,7 +9,9 @@ extends MapPage
 ## scenes/screens/economy_screen.tscn; the screen reads the kernel and computes nothing.
 ##
 ## What a lever would bring the price to takes longer than a frame has (MarketAhead): it is read a little at a
-## time, a reading under way is finished before the next begins, and what stood stands till then.
+## time, a reading under way is finished before the next begins, and what stood stands till then. An order given
+## here is the exception: it drops the reading and what stood, "…" stands till the new one is told, and no lever can
+## be pressed from the press till then, so that a second press of a double click gives no second order.
 
 ## An order was given here: the result of the kernel's try_execute.
 signal ordered(outcome: OrderOutcome)
@@ -41,6 +43,10 @@ var __looked: Array[MarketLever] = []
 var __told_for: Array = []
 var __told_as_is := 0
 var __told: Dictionary[String, int] = {}
+## An order given here is not answered yet.
+var __order_out := false
+## An order given here was carried out, and the look ahead from what it left is not yet told.
+var __look_owed := false
 var __lever_rows: Dictionary[String, EconomyLever] = {}
 var __province_rows: Dictionary[String, EconomyProvince] = {}
 ## The ledger lines of the last order given here, or why it was refused.
@@ -70,15 +76,17 @@ func _notification(what: int) -> void:
 			_refresh()
 
 
-## The province in hand, "" for the realm; a province the realm has no market in is the realm.
+## The province in hand, "" for the realm; a province the realm has no market in is the realm. Its row is brought
+## into sight in the table.
 func show_place(code: String) -> void:
-	var to := code if __provinces().has(code) else ""
+	var to := code if session.kernel.market.provinces().has(code) else ""
 	if to != __place:
 		__place = to
 		__leave_behind()
 	if visible:
 		__drawn_for = []
 		_refresh()
+		__bring_into_sight()
 
 
 func show_pool(pool: String) -> void:
@@ -157,21 +165,30 @@ func realm_row() -> EconomyProvince:
 	return %RealmRow
 
 
-## Closing goes back to the realm and its bread.
+## Closing goes back to the realm and its bread, the table dearest bread first.
 func _put_away() -> void:
 	__place = ""
 	__pool = "civil"
+	__sort = "civil"
+	__falling = true
 	__leave_behind()
 	__drawn_for = []
 
 
-## What belongs to the place and the goods left behind: the figures of the look ahead and what an order here did.
+## What belongs to the place and the goods left behind: the figures of the look ahead, what an order here did and
+## how far down the middle was read.
 func __leave_behind() -> void:
-	__ahead = null   # what was still being told is dropped with it
+	__drop_look()
+	__said = ""
+	(%Middle as ScrollContainer).scroll_vertical = 0
+
+
+## The reading under way or last finished is dropped, and its figures with it.
+func __drop_look() -> void:
+	__ahead = null
 	__ahead_for = []
 	__told_for = []
 	__told.clear()
-	__said = ""
 
 
 func _refresh() -> void:
@@ -193,7 +210,8 @@ func _refresh() -> void:
 	__draw_realm()
 	__draw_price()
 	__draw_table()
-	__look()
+	if not session.kernel.market.provinces().is_empty():
+		__look()
 	__show_levers()
 	__show_ahead()
 	%Told.text = Words.text(session.kernel.names, __said)
@@ -202,20 +220,10 @@ func _refresh() -> void:
 
 ## A province the realm no longer has a market in gives way to the realm.
 func __keep_place() -> void:
-	if __place != "" and not __provinces().has(__place):
+	if __place != "" and not session.kernel.market.provinces().has(__place):
 		__place = ""
 		__leave_behind()
 		__drawn_for = []
-
-
-## The realm's provinces that have a market.
-func __provinces() -> Array[String]:
-	var mine := session.kernel.land.provinces_of(session.kernel.data.resolve_realm("player_realm"))
-	var out: Array[String] = []
-	for code: String in session.kernel.market.provinces():
-		if mine.has(code):
-			out.append(code)
-	return out
 
 
 func __draw_realm() -> void:
@@ -230,13 +238,12 @@ func __draw_realm() -> void:
 			{"gold": Msg.grouped(session.kernel.market.gold_a_cart("", of_pool))})
 		__show_trend(get_node("%" + at + "Trend") as Control, session.kernel.market.trend("", of_pool))
 		(get_node("%" + at + "Stock") as Label).text = Words.say(names, "economy.stock",
-			{"months": "%.1f" % (session.kernel.market.cover("", of_pool) / 1000.0)})
+			{"months": GoodsFigure.months_of_cover(session.kernel.market.cover("", of_pool))})
 		(get_node("%" + at + "StoreName") as Label).text = goods
 		(get_node("%" + at + "Store") as Label).text = Words.text(names,
 			GoodsFigure.stored(metric, int(session.kernel.realm.figure(metric))))
-	var rationed := session.kernel.laws.decreed("grain_ration") == "ration"
 	%LawsLine.text = Words.say(names, "economy.laws", {"value": session.kernel.laws.decreed("tariff_rate"),
-		"policy": Msg.make("economy.grain.ration" if rationed else "economy.grain.market")})
+		"policy": Words.value_word(session.kernel.laws.decreed("grain_ration"))})
 
 
 ## The arrow of a price that is dearer or cheaper than it was a month ago; neither where it has not moved.
@@ -245,11 +252,16 @@ func __show_trend(cell: Control, trend: int) -> void:
 	(cell.get_node("Down") as Label).visible = trend < 0
 
 
-## The middle's heading, the price and what makes it.
+## The middle's heading, the price and what makes it; for a realm with no market, one line that says so in the place
+## of them, of the look ahead and of the levers.
 func __draw_price() -> void:
 	var names := session.kernel.names
+	var none := session.kernel.market.provinces().is_empty()
+	%NoMarket.visible = none
+	for part: Control in [%Why, %Place, %Price, %Reasons, %AheadRule, %Ahead, %Levers]:
+		part.visible = not none
 	var gold := session.kernel.market.gold_a_cart(__place, __pool)
-	var base := GoodsFigure.units_a_cart(__pool, session.kernel.data)   # a unit of goods is worth a gold
+	var base := session.kernel.market.base_gold(__pool)
 	var stands := "base" if gold == base else ("dear" if gold > base else "cheap")
 	%Why.text = Words.say(names, "economy.head.%s.%s" % [__pool, stands])
 	%Place.text = Words.say(names, "economy.the_realm") if __place == "" \
@@ -262,13 +274,13 @@ func __draw_price() -> void:
 		var row: EconomyReason = REASON.instantiate()
 		%Reasons.add_child(row)
 		row.show_line(line.gold, Words.text(names, line.told(__place, __pool)))
-	%Nothing.visible = %Reasons.get_child_count() == 0
+	%Nothing.visible = not none and %Reasons.get_child_count() == 0
 
 
 ## The table: the realm's row, then the provinces sorted by the head chosen.
 func __draw_table() -> void:
 	var names := session.kernel.names
-	var codes := __provinces()
+	var codes := session.kernel.market.provinces()
 	for code: String in __province_rows.keys():
 		if not codes.has(code):
 			var gone := __province_rows[code]
@@ -322,6 +334,13 @@ func __sort_by(column: String) -> void:
 	__draw_table()
 
 
+## Scrolls the table to the row of the province in hand, once the layout has placed it.
+func __bring_into_sight() -> void:
+	await get_tree().process_frame
+	if visible and __province_rows.has(__place):
+		(%List as ScrollContainer).ensure_control_visible(__province_rows[__place])
+
+
 ## Begins a look ahead at what the page shows, if none stands for it and none is under way.
 func __look() -> void:
 	if __ahead != null and (not __ahead.is_done() or __ahead_for == __drawn_for):
@@ -352,6 +371,7 @@ func __look_step() -> bool:
 
 
 func __take_told() -> void:
+	__look_owed = false
 	__told_for = [__ahead_for[0], __ahead_for[1]]
 	__told_as_is = __ahead.gold()
 	__told.clear()
@@ -403,7 +423,7 @@ func __show_levers() -> void:
 			__lever_rows[id] = made
 		var row := __lever_rows[id]
 		row.show_lever(lever, __does(lever), __brought(lever),
-			lever.kind == MarketLever.GOODS and not Msg.is_ok(lever.refused))
+			__order_out or __look_owed or (lever.kind == MarketLever.GOODS and not Msg.is_ok(lever.refused)))
 		%Levers.move_child(row, at)
 		row.visible = true
 		shown[id] = true
@@ -472,8 +492,14 @@ func __pull(row: EconomyLever) -> void:
 
 func __order(request: ActionRequest) -> void:
 	var at := [__place, __pool]
+	__order_out = true
+	__show_levers()
 	var outcome: OrderOutcome = await session.ask(&"try_execute", [request])
-	if at == [__place, __pool]:
+	__order_out = false
+	if outcome.ok:
+		__look_owed = true
+		__drop_look()
+	if visible and at == [__place, __pool]:
 		__said = OrderPipeline.describe_effects(outcome.effects, session.kernel.data) if outcome.ok else outcome.error
 	__drawn_for = []
 	ordered.emit(outcome)

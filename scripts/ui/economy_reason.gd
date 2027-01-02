@@ -12,8 +12,13 @@ func show_line(gold: int, words: String) -> void:
 	%Words.text = words
 
 
+## The figure that shows: the red one where it makes the price dearer, the green one where cheaper.
+func figure_label() -> Label:
+	return %Dear if %Dear.visible else %Cheap
+
+
 func figure_text() -> String:
-	return %Dear.text
+	return figure_label().text
 
 
 func words_text() -> String:

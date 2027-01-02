@@ -375,6 +375,16 @@ size_flags_horizontal = 3
 mouse_filter = 2
 theme_override_constants/separation = 5
 
+[node name="NoMarket" type="Label" parent="Frame/Col/Sheet/Columns/Middle/Words"]
+unique_name_in_owner = true
+layout_mode = 2
+visible = false
+autowrap_mode = 3
+theme_override_colors/font_color = Color(0.16862746, 0.12156863, 0.08235294, 1)
+theme_override_constants/line_spacing = -2
+theme_override_font_sizes/font_size = 17
+text = "No province of yours has a market."
+
 [node name="Why" type="Label" parent="Frame/Col/Sheet/Columns/Middle/Words"]
 unique_name_in_owner = true
 layout_mode = 2
@@ -418,6 +428,7 @@ theme_override_font_sizes/font_size = 17
 text = "Nothing pulls at it."
 
 [node name="AheadRule" type="ColorRect" parent="Frame/Col/Sheet/Columns/Middle/Words"]
+unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 1)
 layout_mode = 2
 mouse_filter = 2

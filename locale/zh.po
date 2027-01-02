@@ -20586,12 +20586,6 @@ msgstr "{gold_signed}：{why}"
 msgid "economy.costs"
 msgstr "花你私库 {gold} 金"
 
-msgid "economy.grain.market"
-msgstr "任由市场"
-
-msgid "economy.grain.ration"
-msgstr "配给"
-
 msgid "economy.head.civil.base"
 msgstr "面包的价是怎么来的"
 
@@ -20617,10 +20611,10 @@ msgid "economy.lever.mill"
 msgstr "建磨坊"
 
 msgid "economy.lever.ration"
-msgstr "改行配给"
+msgstr "全国实行配给"
 
 msgid "economy.lever.road"
-msgstr "修国王的路"
+msgstr "修路"
 
 msgid "economy.lever.sale"
 msgstr "往市场放 {goods}"
@@ -20728,16 +20722,16 @@ msgid "economy.why.step.strategic.dearer"
 msgstr "存货多起来了，价还没跌下来"
 
 msgid "economy.why.thrift.civil.cheaper"
-msgstr "面包贵，大家少吃了些"
+msgstr "前阵子面包贵，大家吃得少"
 
 msgid "economy.why.thrift.civil.dearer"
-msgstr "面包便宜，大家吃得多"
+msgstr "前阵子面包便宜，大家吃得多"
 
 msgid "economy.why.thrift.strategic.cheaper"
-msgstr "军械贵，大家少用了些"
+msgstr "前阵子军械贵，大家用得少"
 
 msgid "economy.why.thrift.strategic.dearer"
-msgstr "军械便宜，大家用得多"
+msgstr "前阵子军械便宜，大家用得多"
 
 msgid "economy.why.trade.civil.cheaper"
 msgstr "商人运来了粮"
@@ -20788,16 +20782,16 @@ msgid "economy.why_realm.land.strategic.dearer"
 msgstr "全国出的军械不够用"
 
 msgid "economy.why_realm.trade.civil.cheaper"
-msgstr "商人在各省之间运货"
+msgstr "商人在各省之间运粮"
 
 msgid "economy.why_realm.trade.civil.dearer"
-msgstr "商人在各省之间运货"
+msgstr "商人在各省之间运粮"
 
 msgid "economy.why_realm.trade.strategic.cheaper"
-msgstr "商人在各省之间运货"
+msgstr "商人在各省之间运军械"
 
 msgid "economy.why_realm.trade.strategic.dearer"
-msgstr "商人在各省之间运货"
+msgstr "商人在各省之间运军械"
 
 msgid "faction.reason.alone"
 msgstr "再没有人站在领头的人身边"
@@ -28881,6 +28875,9 @@ msgstr "经济"
 msgid "ui.scene.screens.economy_screen.frame.col.sheet.columns.middle.words.ahead.text"
 msgstr "照现在这样，两个月后约 31 金。"
 
+msgid "ui.scene.screens.economy_screen.frame.col.sheet.columns.middle.words.nomarket.text"
+msgstr "你没有哪个省还有市场。"
+
 msgid "ui.scene.screens.economy_screen.frame.col.sheet.columns.middle.words.nothing.text"
 msgstr "眼下没有什么在推动它。"
 
@@ -28948,7 +28945,7 @@ msgid "ui.scene.screens.economy_screen.frame.col.sheet.columns.realm.realmhead.t
 msgstr "全国"
 
 msgid "ui.scene.screens.economy_screen.frame.col.sheet.columns.realm.storeshead.text"
-msgstr "王室存货"
+msgstr "王室储备"
 
 msgid "ui.scene.screens.economy_screen.frame.col.sheet.columns.realm.twogoods.text"
 msgstr "账上只有两种物资。面包、小麦、兵器、皮革是它们的样子，不是另外的物资。"
