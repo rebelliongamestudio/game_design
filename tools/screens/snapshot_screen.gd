@@ -130,9 +130,11 @@ var _laws_give := false
 ## screen shows a decree part-way home.
 var _laws_decree := ""
 ## --economy-at PROVINCE (with --layer economy): the prices page with that province in hand ("first": the crown's
-## own); --economy-arms turns it to arms.
+## own; "last": the table's last row); --economy-arms turns it to arms; --economy-sell presses the sale's button,
+## so the ledger lines of the order stand under the levers.
 var _economy_at := ""
 var _economy_arms := false
+var _economy_sell := false
 ## --months N: N months go by before the screen is made, each event answered by its first choice.
 var _months := 0
 ## --speaker <portrait_id> stands that courtier up at the talk sheet on the
@@ -849,6 +851,7 @@ func _ready() -> void:
 	_war_box_hold = args.has("--war-box-hold")
 	_war_supply = args.has("--war-supply")
 	_economy_arms = args.has("--economy-arms")
+	_economy_sell = args.has("--economy-sell")
 	_hover_bread = args.has("--hover-bread")
 	_war_supply_list = args.has("--war-supply-list")
 	_war_edit = args.has("--war-edit")
@@ -1448,11 +1451,16 @@ func _process(delta: float) -> void:
 					session.run(&"advance_day")
 			_root._on_bottom_tab(_layer.to_upper())
 			if _layer.to_upper() == "ECONOMY":
-				if _economy_at != "":
-					_root.economy_screen().show_place(_economy_at if _economy_at != "first"
-						else MapManors.home_province(session.kernel.data, session.kernel.state))
 				if _economy_arms:
 					_root.economy_screen().show_pool("strategic")
+				if _economy_at == "first":
+					_root.tools.open_economy(MapManors.home_province(session.kernel.data, session.kernel.state))
+				elif _economy_at == "last":
+					_root.tools.open_economy(_root.economy_screen().province_rows()[-1].code())
+				elif _economy_at != "":
+					_root.tools.open_economy(_economy_at)
+				if _economy_sell:
+					_root.economy_screen().lever_rows()[0].button().pressed.emit()
 			if _layer.to_upper() == "LAWS" and _laws_page != "":
 				_root._laws_screen.show_page(_laws_page)
 			if _laws_choose != "":
