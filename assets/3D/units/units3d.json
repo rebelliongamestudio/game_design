@@ -335,37 +335,105 @@
   "tris": 16927,
   "weights": "the mail soldier's own (tools/units3d/mail_soldier/rig.py), four influences; sword and shield rigid on cc_weapon.r / cc_weapon.l"
  },
- "royal": {
+ "armoured_cavalry": {
   "actions": {
-   "ATTACK": [
-    0,
-    90
-   ],
-   "DEFEND": [
-    0,
-    80
-   ],
-   "GARRISON": [
-    0,
-    120
-   ],
    "MARCH": [
     0,
-    16
+    18
    ],
    "STANDBY": [
     0,
-    120
+    100
+   ],
+   "GARRISON": [
+    0,
+    100
+   ],
+   "DEFEND": [
+    0,
+    79
+   ],
+   "ATTACK": [
+    0,
+    74
+   ],
+   "ATTACK_LOW": [
+    0,
+    43
+   ],
+   "PIVOT_LEFT": [
+    0,
+    139
+   ],
+   "PIVOT_RIGHT": [
+    0,
+    139
+   ],
+   "DEATH": [
+    0,
+    41
+   ],
+   "ATTACK_THRUST": [
+    0,
+    39
+   ],
+   "BLOCK": [
+    0,
+    25
+   ],
+   "BLOCK_2": [
+    0,
+    23
+   ],
+   "HIT": [
+    0,
+    41
+   ],
+   "HIT_2": [
+    0,
+    41
+   ],
+   "HIT_3": [
+    0,
+    41
+   ],
+   "SALUTE": [
+    0,
+    53
+   ],
+   "MARCH_WALK": [
+    0,
+    33
+   ],
+   "CHEER": [
+    0,
+    67
+   ],
+   "CHARGE_LOWER": [
+    0,
+    42
+   ],
+   "CHARGE": [
+    0,
+    14
+   ],
+   "CHARGE_IMPACT": [
+    0,
+    51
+   ],
+   "REAR": [
+    0,
+    51
    ]
   },
-  "bones": 59,
+  "bones": 128,
   "fps": 30,
-  "height_m": 2.4,
+  "height_m": 3.7,
   "kind": "mounted",
-  "label": "King",
-  "source": "Tripo 3D (paid plan) from royal/model_wip/tripo/REF_royal_qwenfast_s1.png; rigged and animated (knight_rig_anim.blend); tools/units3d/royal_install/ decimate.py (90,506 -> 19,998 tris)",
-  "stride_m": 2.25,
-  "tris": 19998
+  "label": "Armoured cavalryman",
+  "source": "the Gothic infantryman's body on the cavalry's horse: assets/3D/model_wip/blender_output/units/armoured_cavalry/armoured_cavalry_03_gothic_body.blend, installed by tools/units3d/armoured_cavalry/game_export.py",
+  "stride_m": 4.1602,
+  "tris": 25297
  },
  "militia": {
   "actions": {

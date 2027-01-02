@@ -1,8 +1,8 @@
 extends GutTest
-## The mounted arms' falls: the cavalry and the king each ship a DEATH clip their
+## The mounted arms' falls: the cavalry and the royal household each ship a DEATH clip their
 ## `duel` row names, played once, at whose end rider and horse lie on the ground (Map3DDuelDriver.fall plays it).
 
-const ARMS := {"cavalry": "res://assets/3D/units/cavalry/cavalry.glb", "royal": "res://assets/3D/units/royal/royal.glb"}
+const ARMS := {"cavalry": "res://assets/3D/units/cavalry/cavalry.glb", "royal": "res://assets/3D/units/armoured_cavalry/armoured_cavalry.glb"}
 
 
 func _height(root: Node3D, skeleton: Skeleton3D, bone: String) -> float:

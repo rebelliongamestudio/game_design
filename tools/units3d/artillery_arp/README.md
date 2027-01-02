@@ -107,7 +107,7 @@ source's own clip engine (`-- RIGHT LEFT [--preview DIR] [--no-save]`; it saves 
 - **In the game** (`Map3DOwnPivot`): the clip is scaled to the turn; a turn past
   a quarter plays the body as authored and his feet slip. A figure off the piece's centre is carried round an
   arc by the piece, as every arm's is.
-- Real-window frames: `tools/units3d/royal_install/pivot_frames.gd -- --arm artillery --turn UDEG --out DIR`.
+- Real-window frames: `tools/units3d/helpers/pivot_frames.gd -- --arm artillery --turn UDEG --out DIR`.
 
 ## Install
 

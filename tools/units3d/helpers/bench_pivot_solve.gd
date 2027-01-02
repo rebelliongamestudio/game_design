@@ -8,7 +8,7 @@ extends SceneTree
 ## frame's cost per pivoting arm.
 
 const ARMS: Dictionary = {
-	"cavalry": "res://scripts/map3d/figures/map3d_horse_pivot.gd", "royal": "res://scripts/map3d/figures/map3d_horse_pivot.gd",
+	"cavalry": "res://scripts/map3d/figures/map3d_horse_pivot.gd", "armoured_cavalry": "res://scripts/map3d/figures/map3d_horse_pivot.gd",
 	"infantry": "res://scripts/map3d/figures/map3d_foot_pivot.gd", "archers": "res://scripts/map3d/figures/map3d_foot_pivot.gd",
 	"axemen": "res://scripts/map3d/figures/map3d_foot_pivot.gd", "heavy_infantry": "res://scripts/map3d/figures/map3d_foot_pivot.gd",
 	"militia": "res://scripts/map3d/figures/map3d_foot_pivot.gd"}

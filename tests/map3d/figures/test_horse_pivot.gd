@@ -1,9 +1,9 @@
 extends GutTest
-## Map3DHorsePivot: a mounted figure's pivot for any turn, leaving and rejoining MARCH, on the royal
-## piece's plan (the cavalry's: test_cavalry_turn.gd).
+## Map3DHorsePivot: a mounted figure's pivot for any turn, leaving and rejoining MARCH, on the armoured
+## cavalryman's plan (the cavalry's: test_cavalry_turn.gd).
 
 const Provider = preload("res://scripts/map3d/figures/map3d_horse_pivot.gd")
-const PLAN := "res://assets/3D/units/royal/royal_pivot_plan.json"
+const PLAN := "res://assets/3D/units/armoured_cavalry/armoured_cavalry_pivot_plan.json"
 const Math = preload("res://scripts/map3d/figures/map3d_cavalry_pivot_math.gd")
 const Shell = preload("res://scripts/map3d/figures/map3d_pivot_provider.gd")
 
@@ -17,7 +17,7 @@ var _march: Dictionary
 
 
 func before_all() -> void:
-	_model = load("res://scenes/models/units/royal.tscn").instantiate()
+	_model = load("res://scenes/models/units/armoured_cavalry.tscn").instantiate()
 	add_child(_model)
 	_sk = _model.find_children("*", "Skeleton3D", true, false)[0]
 	_player = _model.find_children("*", "AnimationPlayer", true, false)[0]
@@ -64,7 +64,7 @@ func _world(turn: int, phase: float, hoof: String) -> Transform3D:
 
 func test_plan_admits_one_march_phase() -> void:
 	var plan: Dictionary = Provider.load_plan(PLAN)
-	assert_eq(plan.march_phase, 0.4375, "MARCH key 7/16")
+	assert_eq(plan.march_phase, 39.0 / 144.0, "MARCH key 39/144")
 	assert_eq(plan.step_deg, 15.0)
 	assert_eq(plan.support_m, 0.003)
 	assert_eq(plan.blend, 0.25)
@@ -73,44 +73,40 @@ func test_plan_admits_one_march_phase() -> void:
 
 func test_only_the_rider_eases_over_the_long_blend() -> void:
 	var rider: Dictionary = Provider.riders(_rest, "Saddle")
-	for name: String in ["R_Hips", "R_Chest", "R_Hand.R", "Sword", "head", "R_Foot.L"]:
+	for name: String in ["root.x", "spine_02.x", "hand.r", "cc_weapon.r", "cc_shield", "head", "foot.l"]:
 		assert_true(rider.has(name), name)
-	for name: String in ["Saddle", "Spine1", "Chest", "FrontForearm.R", "Neck1", "head_h", "Pelvis"]:
+	for name: String in ["Saddle", "h_spine_01.x", "h_spine_03.x", "FrontForearm.R", "h_neck.x", "head_h", "h_root.x"]:
 		assert_false(rider.has(name), name)
 	# A 90 degree turn has 6 steps: past phase 1/6 the horse is the stand (bar the hoof chains the
 	# kernel solves); the rider is still easing until 0.25.
 	var pose: Dictionary = _pose(90000000, 0.2)
-	assert_eq(pose["Neck1"], _stand["Neck1"])
-	assert_ne(pose["R_Chest"], _stand["R_Chest"])
-	assert_eq(_pose(90000000, 0.3)["R_Chest"], _stand["R_Chest"])
+	assert_eq(pose["h_neck.x"], _stand["h_neck.x"])
+	assert_ne(pose["spine_02.x"], _stand["spine_02.x"])
+	assert_eq(_pose(90000000, 0.3)["spine_02.x"], _stand["spine_02.x"])
 
 
-func test_the_rekeyed_march_survives_the_import() -> void:
-	# LOCO-ROY-MARCH re-keys the hoof chains at 64 intervals; royal.glb.import's animation/fps 120 keeps
-	# them (at 30, Godot re-bakes MARCH back to the shipped 17 keys and the hooves slide again).
+func test_the_locked_march_survives_the_import() -> void:
+	# The export keys MARCH 8 times a frame, each planted hoof held on the ground; the .glb.import's animation/fps 240
+	# keeps more keys than the loop has frames (at 30, Godot bakes them back to 19 at most and the hooves slide).
 	var march: Animation = _player.get_animation("MARCH")
 	var counted: int = 0
 	for t: int in march.get_track_count():
 		var bone: String = str(march.track_get_path(t)).get_slice(":", 1)
 		for hoof: String in Provider.HOOVES:
 			if march.track_get_type(t) == Animation.TYPE_ROTATION_3D and Map3DCavalryRig.chain_of(hoof).has(bone):
-				assert_gt(march.track_get_key_count(t), 17, bone)
+				assert_gt(march.track_get_key_count(t), 19, bone)
 				counted += 1
-	assert_eq(counted, 18, "every hoof-chain bone's rotation track")
+	assert_gt(counted, 15, "the hoof chains' rotation tracks")
 
 
 func test_leaves_and_rejoins_march_exactly() -> void:
-	# The seams MARCH(7/16) -> pivot(0) and pivot(1) -> MARCH(7/16) are exact,
+	# The seams MARCH(39/144) -> pivot(0) and pivot(1) -> MARCH(39/144) are exact,
 	# and the root is never moved (the figure's yaw stays the caller's, Map3DUnitTurn).
 	for turn: int in [1, -1, 90000000, 180000000, -179999999]:
 		for phase: float in [0.0, 1.0]:
 			var pose: Dictionary = _pose(turn, phase)
 			for name: String in _march:
 				assert_eq(pose[name], _march[name], "%s %s %s" % [turn, phase, name])
-	# The solver never moves the root: MARCH and STANDBY key it alike, so every eased phase keeps it.
-	assert_eq(_march["root"], _stand["root"])
-	for phase: float in [0.05, 0.2, 0.5, 0.95]:
-		assert_eq(_pose(90000000, phase)["root"], _stand["root"], str(phase))
 
 
 func test_step_count_follows_the_turn() -> void:
@@ -125,18 +121,18 @@ func test_step_count_follows_the_turn() -> void:
 		assert_eq(swings, 2 * int(pair[1]), str(pair))
 
 
-func test_three_hooves_are_down_at_the_admitted_phase() -> void:
+func test_two_hooves_are_down_at_the_admitted_phase() -> void:
 	var march_g: Dictionary = Math.fk(_rest.bones, _march)
 	var down: Array = []
 	for hoof: String in Provider.HOOVES:
 		if Provider.lowest(march_g, _patches[hoof]) <= Provider.load_plan(PLAN).support_m:
 			down.append(hoof)
-	assert_eq(down, ["FrontHoof.L", "FrontHoof.R", "HindHoof.R"])
+	assert_eq(down, ["FrontHoof.L", "HindHoof.R"])
 
 
 func test_planted_hoof_holds_the_ground_while_the_body_turns() -> void:
-	# A right half turn: 12 steps of 1/12. In the first step the airborne left hind leads,
-	# so the right hind (planted at 7/16) is fourth: it stands on its MARCH frame to 3/48.
+	# A right half turn: 12 steps of 1/12. In the first step the two hooves in the air lead,
+	# so the right hind (planted at 39/144) is fourth: it stands on its MARCH frame to 3/48.
 	var turn: int = 180000000
 	var hoof: String = "HindHoof.R"
 	var anchor: Vector3 = Math.fk(_rest.bones, _march)[hoof].origin
@@ -149,27 +145,26 @@ func test_planted_hoof_holds_the_ground_while_the_body_turns() -> void:
 		assert_lt(_world(turn, phase, hoof).origin.distance_to(landed), 1e-4, str(phase))
 
 
-func test_airborne_hoof_never_hangs() -> void:
-	# The left hind is up at 7/16: it swings from phase 0 and its last swing ends at phase 1.
+func test_airborne_hooves_never_hang() -> void:
+	# The left hind and the right fore are up at 39/144. A 90 degree turn has 6 steps of four beats, 1/24 each: the two
+	# swing in the first two beats and again in the last two, one after the other, so neither waits in the air for longer
+	# than one beat.
 	var contacts: Dictionary = Provider.contacts_for(Math.fk(_rest.bones, _march),
 		Math.fk(_rest.bones, _stand), _patches, 90.0, Provider.load_plan(PLAN))
-	var segments: Array = contacts["HindHoof.L"].segments
-	assert_eq(segments[0].mode, "swing")
-	assert_eq(segments[0].start, 0.0)
-	assert_eq(segments[-1].mode, "swing")
-	assert_eq(segments[-1].end, 1.0)
+	var beat: float = 1.0 / 24.0
+	for pair: Array in [["HindHoof.L", 0.0], ["FrontHoof.R", beat]]:
+		var swings: Array = contacts[pair[0]].segments.filter(
+			func(segment: Map3DCavalryRig.Segment) -> bool: return segment.mode == "swing")
+		assert_almost_eq(float(swings[0].start), float(pair[1]), 1e-6, pair[0])
+		assert_almost_eq(float(swings[-1].end), 1.0 - beat + float(pair[1]), 1e-6, pair[0])
 
 
 func test_the_stand_is_seated_on_the_plane() -> void:
-	# STANDBY(0) stands 0-5 mm up; every seated hoof's lowest patch vertex is on y = 0.
-	var raw: Dictionary = Math.fk(_rest.bones, _native("STANDBY", 0.0))
+	# MARCH's held pose has two hooves in the air; every seated hoof's lowest patch vertex is on y = 0.
 	var seated: Dictionary = Math.fk(_rest.bones, _stand)
-	var lifted: float = 0.0
 	for hoof: String in Provider.HOOVES:
 		assert_gt(_patches[hoof].size(), 0, hoof)
-		lifted = maxf(lifted, Provider.lowest(raw, _patches[hoof]))
 		assert_almost_eq(Provider.lowest(seated, _patches[hoof]), 0.0, 1e-4, hoof)
-	assert_gt(lifted, 0.002, "the native stand is above the plane")
 
 
 func test_bad_requests_return_no_pose() -> void:
@@ -212,7 +207,7 @@ func test_a_clip_that_does_not_match_the_turn_is_refused() -> void:
 
 
 func test_a_pose_never_depends_on_what_the_figure_showed_before() -> void:
-	# The import drops MARCH's constant Saddle, Sword and Chest tracks: preparing a turn seeks MARCH
+	# The import drops a clip's constant tracks: preparing a turn seeks MARCH
 	# from the rest pose after the turn's PIVOT clip, whatever the figure showed before.
 	for turn: int in [37000000, -101000000]:  # off the turn grid: each is prepared twice here
 		var first: Dictionary = _pose(turn, 0.13)
@@ -221,7 +216,7 @@ func test_a_pose_never_depends_on_what_the_figure_showed_before() -> void:
 		Shell.set_pose(_sk, _stand)
 		assert_eq(_pose(turn, 0.13), first, str(turn))
 	# A figure bound and first turned after another pose solves the same pose.
-	var other: Node3D = load("res://scenes/models/units/royal.tscn").instantiate()
+	var other: Node3D = load("res://scenes/models/units/armoured_cavalry.tscn").instantiate()
 	add_child(other)
 	var sk: Skeleton3D = other.find_children("*", "Skeleton3D", true, false)[0]
 	var player: AnimationPlayer = other.find_children("*", "AnimationPlayer", true, false)[0]

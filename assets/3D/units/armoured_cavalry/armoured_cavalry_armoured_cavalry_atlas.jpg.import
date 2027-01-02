@@ -2,19 +2,19 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://ye5nramj3cxq"
-path="res://.godot/imported/royal_royal_atlas_mr.jpg-62fa989ed75f5b0572608c5d86d9fc7a.ctex"
+uid="uid://c1yoa6qknxce"
+path="res://.godot/imported/armoured_cavalry_armoured_cavalry_atlas.jpg-e03a3410cc0c4661a28ac19ab0e3e600.ctex"
 metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "b163c0aa92321d083776e9229f1d19f8"
+"md5": "7f8a48b79b96769ee49673481e7f81ae"
 }
 
 [deps]
 
-source_file="res://assets/3D/units/royal/royal_royal_atlas_mr.jpg"
-dest_files=["res://.godot/imported/royal_royal_atlas_mr.jpg-62fa989ed75f5b0572608c5d86d9fc7a.ctex"]
+source_file="res://assets/3D/units/armoured_cavalry/armoured_cavalry_armoured_cavalry_atlas.jpg"
+dest_files=["res://.godot/imported/armoured_cavalry_armoured_cavalry_atlas.jpg-e03a3410cc0c4661a28ac19ab0e3e600.ctex"]
 
 [params]
 

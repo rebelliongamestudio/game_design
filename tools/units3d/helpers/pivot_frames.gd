@@ -1,14 +1,14 @@
 extends SceneTree
 ## Real-window frames of a pivot (visual review of Map3DHorsePivot, with --arm militia / archers of
 ## Map3DFootPivot, with --arm artillery of Map3DOwnPivot; NEVER --headless).
-##   Godot --path . -s res://tools/units3d/royal_install/pivot_frames.gd -- --out DIR
-##       [--arm royal|cavalry|militia|archers|artillery] [--dist M] [--turn UDEG] [--frames N] [--mode provider|native] [--plan key=value ...] [--yaw DEG]
+##   Godot --path . -s res://tools/units3d/helpers/pivot_frames.gd -- --out DIR
+##       [--arm armoured_cavalry|cavalry|militia|archers|artillery] [--dist M] [--turn UDEG] [--frames N] [--mode provider|native] [--plan key=value ...] [--yaw DEG]
 ## provider: the pivot posed by the arm's provider `solve`. native: the installed PIVOT clip seeked
 ## (the bake-only playback the provider replaces). Either way the node yaws as the map turns a piece
 ## (positive turn = RIGHT, decreasing yaw), on a plane at the seat (the seated plane), lit by
 ## one sun. Frames 0 and N - 1 are the operation's ends; frame -1 is MARCH at the plan's phase.
 
-const PROVIDERS: Dictionary = {"royal": "res://scripts/map3d/figures/map3d_horse_pivot.gd",
+const PROVIDERS: Dictionary = {"armoured_cavalry": "res://scripts/map3d/figures/map3d_horse_pivot.gd",
 	"cavalry": "res://scripts/map3d/figures/map3d_horse_pivot.gd",
 	"militia": "res://scripts/map3d/figures/map3d_foot_pivot.gd",
 	"archers": "res://scripts/map3d/figures/map3d_foot_pivot.gd",
@@ -21,7 +21,7 @@ func _initialize() -> void:
 
 
 func run() -> void:
-	var args: Dictionary = {"out": "", "arm": "royal", "turn": "90000000", "frames": "9", "mode": "provider", "yaw": "35", "dist": "5.2"}
+	var args: Dictionary = {"out": "", "arm": "cavalry", "turn": "90000000", "frames": "9", "mode": "provider", "yaw": "35", "dist": "5.2"}
 	var plan_args: Array[String] = []
 	var user: PackedStringArray = OS.get_cmdline_user_args()
 	var i: int = 0

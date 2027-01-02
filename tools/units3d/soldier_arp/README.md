@@ -12,7 +12,7 @@ The clips and tools that several foot arms are made with: the turn on the spot, 
 | Files | Used by |
 |---|---|
 | `pivot.py`, `pivot_mapping.py`, `pivot_native.gd`, `pivot_solve.gd` | the exports and pivots of every foot arm |
-| `hit_clips.py` | the foot arms' own sources, `cheer_clip.py`, the clips of `../spearman/` and `../axemen/`, and the king's `../royal_install/hit_clip.py` |
+| `hit_clips.py` | the foot arms' own sources, `cheer_clip.py` and the clips of `../spearman/` and `../axemen/` |
 | `cheer_clip.py` | the arms in its `ARMS` |
 | `check_gear.py` | the clipping check of a source's sword and shield; `../spearman/clips.py` |
 | `retarget.py` (with `ctx.py`) | `../spearman/clips.py`, to bring Mixamo captures onto an Auto-Rig Pro rig |
@@ -54,7 +54,7 @@ source as `<clip>_mocap`. Clips run 37 frames with the blow on the second, so th
 
 `game_export.py` writes them with the rest. It leaves out the PIVOT pair, so export to a scratch ROOT and bake the
 committed pair back on with `pivot.bake` (`tools/units3d/infantry_arp/README.md`).
-`tests/map3d/duel/test_map3d_duel_data.gd` checks every arm that can be struck. The king's is `../royal_install/hit_clip.py`.
+`tests/map3d/duel/test_map3d_duel_data.gd` checks every arm that can be struck.
 
 ## Blocks
 

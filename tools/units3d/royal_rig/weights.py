@@ -2,7 +2,7 @@
 `royal`'s vertex groups. Blender's Python has no scipy, so the sparse system is solved by a
 Jacobi-preconditioned conjugate gradient in numpy (the same system the skill factors with splu).
 
-    exec common.py, labels.py, weights.py into one namespace;  G["regions"]();  G["solve"]()
+    exec common.py, labels.py, weights.py into one namespace, write the regions (the caller's own), then G["solve"]()
 """
 from mathutils import kdtree
 
@@ -50,90 +50,6 @@ def seg_dist(P, bones):
         t = np.clip((P - a) @ ab / max(ab @ ab, 1e-12), 0, 1)
         D[:, j] = np.linalg.norm(P - (a + t[:, None] * ab), axis=1)
     return D
-
-
-def regions():
-    """Per vertex: region (mount / rider / strap), the rider sub-group, the rigid anchor (or ''),
-    from the part labels + the normalised distance competition for the mixed saddle-and-thigh
-    part and for contacts; written as attributes `region`, `sub` (index into SUB_BONES keys) and
-    `anchor` (index into the bone list, -1 = none)."""
-    o = mesh()
-    rt = roles()
-    lab = read_int(o, "part")
-    P = co(o)
-    bones = deform_bones()
-    names = [b.name for b in bones]
-    D = seg_dist(P, bones)
-    r = np.array([RADII[base(n)] for n in names])
-    Dn = D / r
-    rider_cols = np.array([is_rider_bone(n) for n in names])
-    comp_rider = Dn[:, rider_cols].min(1) < Dn[:, ~rider_cols].min(1)
-    N = len(P)
-    region = np.full(N, MOUNT)
-    sub = np.full(N, -1)
-    anchor = np.full(N, -1)
-    subs = list(SUB_BONES)
-    for i, n in enumerate(lab):
-        if n >= 1000:
-            region[i] = STRAP
-            continue
-        row = rt[int(n)]
-        role = row["role"]
-        if role == "strap":           # a rein vertex the thin flood missed is still a rein
-            region[i] = STRAP
-        elif role == "mount":
-            region[i] = MOUNT
-        elif role == "prop":
-            region[i] = MOUNT; anchor[i] = names.index(row["anchor"])
-        elif role == "rprop":
-            region[i] = RIDER; anchor[i] = names.index(row["anchor"])
-            sub[i] = subs.index("arm" if row["anchor"] == "Sword" else "torso")
-        elif role == "rider":
-            region[i] = RIDER; sub[i] = subs.index(row["sub"])
-        elif role == "mixed":       # saddle + cloth (mount prop) or the rider's thigh
-            if comp_rider[i]:
-                region[i] = RIDER; sub[i] = subs.index("lower")
-            else:
-                region[i] = MOUNT; anchor[i] = names.index(row["anchor"])
-    # contact arbitration: within 5 cm of the other body's labelled vertices, the competition wins
-    kd_r, kd_m = _kd(P[region == RIDER]), _kd(P[region == MOUNT])
-    flips = 0
-    for i in range(N):
-        if region[i] == MOUNT and anchor[i] >= 0 and comp_rider[i] and kd_r.find(P[i])[2] < 0.05:
-            region[i], anchor[i], sub[i] = RIDER, -1, subs.index("lower"); flips += 1
-        elif region[i] == RIDER and anchor[i] < 0 and not comp_rider[i] and subs[sub[i]] == "lower" \
-                and kd_m.find(P[i])[2] < 0.05 and lab[i] == 1:
-            region[i], anchor[i], sub[i] = MOUNT, names.index("Spine1"), -1; flips += 1
-    # saddle-labelled vertices within 6 cm of a hand or forearm bone belong to that arm
-    hands = [j for j, n in enumerate(names) if base(n) in ("R_Hand", "R_Forearm")]
-    to_hand = 0
-    for i in range(N):
-        if region[i] == MOUNT and anchor[i] >= 0 and D[i, hands].min() < 0.06:
-            region[i], anchor[i], sub[i] = RIDER, -1, subs.index("arm"); to_hand += 1
-    # neighbour majority, 4 passes, flip only past 60 %
-    nb = neighbours(o.data)
-    for _ in range(4):
-        new = region.copy()
-        for i, ns in enumerate(nb):
-            if not ns or region[i] == STRAP:
-                continue
-            vals, cnt = np.unique(region[ns], return_counts=True)
-            k = np.argmax(cnt)
-            if vals[k] != region[i] and vals[k] != STRAP and cnt[k] > 0.6 * len(ns):
-                new[i] = vals[k]
-                if vals[k] == RIDER and sub[i] < 0:
-                    sub[i] = subs.index("lower"); anchor[i] = -1
-                if vals[k] == MOUNT:
-                    sub[i] = -1
-                    if anchor[i] >= 0 and is_rider_bone(names[anchor[i]]):
-                        anchor[i] = -1
-        region = new
-    write_int(o, "region", region)
-    write_int(o, "sub", sub)
-    write_int(o, "anchor", anchor)
-    return {"mount": int((region == MOUNT).sum()), "rider": int((region == RIDER).sum()),
-            "strap": int((region == STRAP).sum()), "contact_flips": flips, "to_hand": to_hand,
-            "mixed_to_rider": int(((lab == 1) & (region == RIDER)).sum())}
 
 
 def _kd(P):

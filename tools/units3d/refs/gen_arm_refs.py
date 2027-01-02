@@ -1,10 +1,10 @@
-"""The Tripo 3D input pictures for four pieces: the archers, the artillery, the royal regiment and the spy. Each is drawn in the
+"""The Tripo 3D input pictures for three pieces: the archers, the artillery and the spy. Each is drawn in the
 look of the pieces already built -- plain matte steel, dark green cloth, a plain grey ground --
 in one three-quarter view, on Z-Image and Qwen-Image-2512 side by side, to pick
 the one to feed Tripo.
 
   python3 tools/units3d/refs/gen_arm_refs.py                      # every arm, 2 seeds, the desktop tiers
-  python3 tools/units3d/refs/gen_arm_refs.py --only royal --tiers zimage --seeds 1
+  python3 tools/units3d/refs/gen_arm_refs.py --only spy --tiers zimage --seeds 1
 
 Output: assets/3D/model_wip/comfy-out/units/<arm>/references/tripo_kit/<tier>_<arm>_s<n>.png and one
 contact_sheet.png per run in assets/3D/model_wip/comfy-out/units/_shared/references/arm_refs/ (git-ignored). Existing files
@@ -45,18 +45,6 @@ ARTILLERY = (
     "boots: one stands at the rear of the gun holding a long wooden linstock upright, the other stands "
     "at its side holding a large round stone ball in both arms; both stand still and upright, each "
     "man fully visible from hat to boots"
-)
-ROYAL = (
-    "a fifteenth-century king riding to war: a complete harness of plain matte steel plate armour, no "
-    "etching, an open bascinet helmet with the visor raised so his bearded face shows, a slim gold "
-    "crown circling the helmet; over the armour a short sleeveless dark green surcoat edged with a "
-    "gold border and a small gold crown embroidered on the chest; he sits upright in the saddle, his "
-    "right hand holding a long straight sword point up, its hilt resting on his right thigh, his left "
-    "hand holding the reins; he carries no shield. He rides a heavy white warhorse with a white mane "
-    "and tail, without any horse armour: a brown leather war saddle with a high cantle, a dark green "
-    "cloth saddle cloth over the hindquarters edged with a gold border, a leather breast strap with "
-    "one round gold boss on the chest, a leather bridle and reins. The horse stands still and square, "
-    "all four hooves flat on the ground and clearly apart, head up, tail hanging"
 )
 # a felt hat and a buttoned coat read as a cowboy --
 # so a hood with a shoulder cape and a belted knee-length tunic, as a manuscript draws a traveller
@@ -119,9 +107,6 @@ ARMS = {
                   "pyramid of cannonballs, horse, limber, smoke, fire, explosion, wall, fortress, plate armour"),
     "artillery_tow": (TOW_MAN, TOW_VIEW, True, TOW_NEG),
     "artillery_tow_alone": (TOW, TOW_VIEW, True, TOW_NEG + ", person, man, driver, gunner, soldier"),
-    "royal": (ROYAL, HORSE_VIEW, True,
-              ", closed visor, great helm, shield, lance, banner, flag, cape, cloak, horse armour, barding, "
-              "caparison covering the legs, rearing horse, galloping"),
     "spy": (SPY, HORSE_VIEW, True,
             ", armour, helmet, sword, shield, lance, banner, rich clothes, rearing horse, galloping, trotting, "
             "second horse, pack animal led behind, hat, wide-brimmed hat, cowboy hat, felt hat, coat, "
