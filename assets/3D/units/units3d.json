@@ -190,6 +190,22 @@
    "ATTACK_LOW": [
     0,
     43
+   ],
+   "CHARGE_LOWER": [
+    0,
+    42
+   ],
+   "CHARGE": [
+    0,
+    14
+   ],
+   "CHARGE_IMPACT": [
+    0,
+    51
+   ],
+   "REAR": [
+    0,
+    51
    ]
   },
   "bones": 127,
@@ -197,9 +213,9 @@
   "height_m": 3.65,
   "kind": "mounted",
   "label": "Knight",
-  "source": "Tripo 3D (paid plan) heavy cavalryman reduced and baked in Blender, rigged with Auto-Rig Pro on the ARP armoured horse, a 2.7 m lance and a heater shield; rig and clips made in assets/3D/model_wip/blender_output/units/heavy_cavalryman/heavy_cavalryman_05_steel.blend, installed by tools/units3d/cavalry_arp/game_export.py",
+  "source": "Tripo 3D (paid plan) heavy cavalryman reduced and baked in Blender, rigged with Auto-Rig Pro on the ARP armoured horse, a 2.7 m lance and a heater shield; rig and clips made in assets/3D/model_wip/blender_output/units/heavy_cavalryman/heavy_cavalryman_08_shield.blend, installed by tools/units3d/cavalry_arp/game_export.py",
   "stride_m": 4.1602,
-  "tris": 23344,
+  "tris": 25870,
   "weights": {
    "horse": "ARP horse bind (the horse pipeline's weights.sh)",
    "rider": "ARP bind, plates rigid per piece, the skirt's panels, knee and shoulder plates, visor on bones of their own"
@@ -604,7 +620,7 @@
    ],
    "MARCH_WALK": [
     0,
-    29
+    32
    ],
    "STANDBY": [
     0,
