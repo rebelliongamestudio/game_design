@@ -137,19 +137,24 @@ static func _priced(repo: DataRepository, state: GameState, code: String, pool: 
 	return out
 
 
-## The provinces that the market `code` is made of: itself alone, or for "" every province of the realm that has a
-## market, by code.
-static func _codes(repo: DataRepository, state: GameState, code: String) -> Array[String]:
-	var out: Array[String] = []
-	if code != "":
-		if state.market.provinces.has(code):
-			out.append(code)
-		return out
+## The provinces of the realm that have a market, by code. One lost since the last month's turn, whose market still
+## stands, is not among them.
+static func of_the_realm(repo: DataRepository, state: GameState) -> Array[String]:
 	var realm := repo.resolve_realm("player_realm")
-	for province: String in state.market.provinces.keys():
+	var out: Array[String] = []
+	for province in codes(state):
 		if state.land.realm_of(province) == realm:
 			out.append(province)
-	out.sort()
+	return out
+
+
+## The provinces that the market `code` is made of: itself alone, or for "" every one of the realm's (of_the_realm).
+static func _codes(repo: DataRepository, state: GameState, code: String) -> Array[String]:
+	if code == "":
+		return of_the_realm(repo, state)
+	var out: Array[String] = []
+	if state.market.provinces.has(code):
+		out.append(code)
 	return out
 
 

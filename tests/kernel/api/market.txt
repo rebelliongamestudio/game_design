@@ -31,7 +31,7 @@ MarketCauses (RefCounted)
 		var gold := 0
 		func told(code: String, pool: String) -> Dictionary
 	static func gold_a_cart(repo: DataRepository, state: GameState, code: String, pool: String) -> int
-	static func gold_a_month_ago(repo: DataRepository, state: GameState, code: String, pool: String) -> int
+	static func trend(repo: DataRepository, state: GameState, code: String, pool: String) -> int
 	static func base_gold(repo: DataRepository, pool: String) -> int
 	static func of(repo: DataRepository, state: GameState, code: String, pool: String) -> Array[Line]
 
@@ -73,5 +73,6 @@ ProvinceMarkets (RefCounted)
 	static func set_figure(state: GameState, code: String, figure: String, to: int) -> void
 	static func posted_price(state: GameState, code: String, pool: String) -> int
 	static func price_at(repo: DataRepository, state: GameState, code: String, pool: String) -> int
+	static func of_the_realm(repo: DataRepository, state: GameState) -> Array[String]
 	static func open_reign(repo: DataRepository, state: GameState) -> void
 	static func settle_month(repo: DataRepository, state: GameState, besieged: Array[String], rents: Dictionary[String, MonthYield] = {}) -> Dictionary[String, Month]

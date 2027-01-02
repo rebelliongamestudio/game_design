@@ -82,9 +82,10 @@ static func gold_a_cart(repo: DataRepository, state: GameState, code: String, po
 	return __whole_gold(repo, pool, ProvinceMarkets._priced(repo, state, code, pool))
 
 
-## What a cart fetched there a month ago, asked and told as gold_a_cart is.
-static func gold_a_month_ago(repo: DataRepository, state: GameState, code: String, pool: String) -> int:
-	return __whole_gold(repo, pool, ProvinceMarkets._priced(repo, state, code, pool, true))
+## The gold a cart more than it fetched there a month ago, negative for less.
+static func trend(repo: DataRepository, state: GameState, code: String, pool: String) -> int:
+	return gold_a_cart(repo, state, code, pool) \
+		- __whole_gold(repo, pool, ProvinceMarkets._priced(repo, state, code, pool, true))
 
 
 ## The gold a cart of `pool` fetches at the base price: a unit of goods is worth one gold there.

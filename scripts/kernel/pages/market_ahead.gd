@@ -4,8 +4,9 @@ extends RefCounted
 ## stand, and with each of the levers handed in (MarketLever). Everything is settled on copies, by the markets' own
 ## month (ProvinceMarkets.settle_month) and the rents of the two months to come, asked once for all. A lever that is
 ## an order is carried out on its copy as the order does it (CrownOrder.carry_out), without its fee and what the
-## council thinks of it; a law is as if every courier had arrived (LawDecrees.arrive_everywhere). A lever that is
-## refused, or that two months cannot show (a building takes longer), is not settled and has no figure (`is_told`).
+## council thinks of it; a law is as if every courier had arrived (LawDecrees.arrive_everywhere), also one that cannot
+## be decreed now: what it would do is the same. An order that is refused, and what two months cannot show (a building
+## takes longer), is not settled and has no figure (`is_told`).
 ## `_add` hands it one more lever later: the copies and the rents serve that one too.
 ##
 ## Left out: what the enemy does next (a seat besieged today stays so and no other is), the orders to come and the
@@ -75,7 +76,7 @@ func _add(lever: MarketLever) -> int:
 			return at
 	var at := __handed
 	__handed += 1
-	if __repo != null and Msg.is_ok(lever.refused) and (lever.request != null or lever.law != ""):
+	if __repo != null and (lever.law != "" or (lever.request != null and Msg.is_ok(lever.refused))):
 		__levers[at] = lever
 		__queue(at)
 	return at

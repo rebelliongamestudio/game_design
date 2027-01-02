@@ -169,6 +169,8 @@ func test_why_a_price_is_what_it_is() -> void:
 		assert_eq(sum, k.market.gold_a_cart(code, "civil") - 20, "%s: the lines make up the price" % code)
 
 
+## A seat the crown's own siege record stands before: nothing comes on any market here, so that an empty one
+## stays empty while its roads are closed and fills while they are open.
 func test_a_besieged_seat_s_roads_are_closed_through_the_month() -> void:
 	var repo := SuiteData.repo()
 	for pool: String in GoodWorth.POOLS:

@@ -711,6 +711,26 @@ func test_a_road_and_a_law_that_would_bring_the_price_down_stand_and_the_road_is
 		OrderPipeline.describe_effects(outcome.effects, session.kernel.data)))
 
 
+func test_a_law_that_cannot_be_decreed_yet_is_greyed_with_its_price_and_the_reason() -> void:
+	var r: GameRoot = await __court()
+	session.fixture(func(s: GameState) -> void: s.country.rest_law("grain_ration", s.tick + 3))
+	var page := await __open(r)
+	var ration: EconomyLever = null
+	for row in page.lever_rows():
+		if row.lever().law == "grain_ration":
+			ration = row
+	assert_not_null(ration, "it stands, as it would bring the price down")
+	if ration == null:
+		return
+	assert_true(ration.button().disabled)
+	var levers := session.kernel.market.levers("", "civil")
+	var at := levers.find_custom(func(lever: MarketLever) -> bool: return lever.law == "grain_ration")
+	var said := MarketAhead._of(session.kernel.data, session.kernel.state, "", "civil", levers)
+	assert_lt(said.gold(at), said.gold())
+	assert_string_contains(ration.note_text(), Words.say(session.kernel.names, "economy.about", {"gold": Msg.grouped(said.gold(at))}))
+	assert_string_contains(ration.note_text(), Words.text(session.kernel.names, levers[at].refused))
+
+
 func test_the_table_opens_dearest_bread_first_again() -> void:
 	var r: GameRoot = await __court(6)
 	var page := await __open(r)

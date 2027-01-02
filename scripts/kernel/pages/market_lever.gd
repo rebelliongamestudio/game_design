@@ -41,7 +41,7 @@ static func _decree(of_law: String, to: String) -> MarketLever:
 ## `kernel.market.provinces`, nor for a realm with none.
 static func _of(repo: DataRepository, state: GameState, code: String, pool: String) -> Array[MarketLever]:
 	var out: Array[MarketLever] = []
-	var mine := MarketAnswers._provinces(repo, state)
+	var mine := ProvinceMarkets.of_the_realm(repo, state)
 	if mine.is_empty() or (code != "" and not code in mine):
 		return out
 	var sale := __order(repo, state, GOODS, __sale(repo, state, code, pool))

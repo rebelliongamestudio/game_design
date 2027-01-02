@@ -389,8 +389,8 @@ static func __id(lever: MarketLever) -> String:
 
 
 ## The levers that stand, each in its place: the sale and the mill, which are known at once, then the road and the
-## laws once the look ahead has told that they would bring the price down; of the two tariffs the one that brings
-## it lower, and neither where they bring it alike.
+## laws once the look ahead has told that they would bring the price down, a law that cannot be decreed now greyed with
+## the reason; of the two tariffs the one that brings it lower, and neither where they bring it alike.
 func __show_levers() -> void:
 	var stand: Array[MarketLever] = []
 	for kind: String in [MarketLever.GOODS, MarketLever.HANDS]:
@@ -423,7 +423,7 @@ func __show_levers() -> void:
 			__lever_rows[id] = made
 		var row := __lever_rows[id]
 		row.show_lever(lever, __does(lever), __brought(lever),
-			__order_out or __look_owed or (lever.kind == MarketLever.GOODS and not Msg.is_ok(lever.refused)))
+			__order_out or __look_owed or (lever.kind != MarketLever.HANDS and not Msg.is_ok(lever.refused)))
 		%Levers.move_child(row, at)
 		row.visible = true
 		shown[id] = true
@@ -432,13 +432,12 @@ func __show_levers() -> void:
 			__lever_rows[id].visible = false
 
 
-## Whether a road or a law is shown: it can be had, and the look ahead has told a lower price with it.
+## Whether a road or a law is shown: the look ahead has told a lower price with it. A road that is refused has no figure.
 func __brings_down(lever: MarketLever) -> bool:
 	if lever.kind == MarketLever.GOODS or lever.kind == MarketLever.HANDS:
 		return false
 	var id := __id(lever)
-	return __told_for == [__place, __pool] and Msg.is_ok(lever.refused) and __told.has(id) \
-		and __told[id] < __told_as_is
+	return __told_for == [__place, __pool] and __told.has(id) and __told[id] < __told_as_is
 
 
 ## What the lever's button says it does.
@@ -462,11 +461,11 @@ func __brought(lever: MarketLever) -> String:
 	var id := __id(lever)
 	if lever.kind == MarketLever.HANDS:
 		parts.append(Words.say(names, "economy.mill_slow"))
+	if __told_for == [__place, __pool] and __told.has(id):
+		parts.append(Words.say(names, "economy.about", {"gold": Msg.grouped(__told[id])}))
 	if not Msg.is_ok(lever.refused):
 		parts.append(Words.text(names, lever.refused))
 		return " · ".join(parts)
-	if __told_for == [__place, __pool] and __told.has(id):
-		parts.append(Words.say(names, "economy.about", {"gold": Msg.grouped(__told[id])}))
 	if lever.kind == MarketLever.GOODS:
 		parts.append(Words.say(names, "economy.brings", {"gold": Msg.grouped(lever.brings)}))
 	if lever.kind == MarketLever.ROAD:

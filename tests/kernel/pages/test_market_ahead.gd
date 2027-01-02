@@ -355,6 +355,19 @@ func test_a_province_cut_off_refuses_trade_by_name() -> void:
 	assert_eq(ahead.gold(0), 0)
 
 
+func test_a_decree_that_cannot_be_given_yet_has_its_figure() -> void:
+	__ask(k, &"next_tick")
+	var free := __ahead(k, "", "civil", k.market.levers("", "civil"))
+	__ask(k, &"fixture", [func(s: GameState) -> void: s.country.rest_law("grain_ration", s.tick + 3)])
+	var levers := k.market.levers("", "civil")
+	var at := levers.find_custom(func(lever: MarketLever) -> bool: return lever.law == "grain_ration")
+	assert_eq(Msg.key_of(levers[at].refused), "order.refused.law_cooldown")
+	var ahead := __ahead(k, "", "civil", levers)
+	assert_true(ahead.is_told(at))
+	assert_eq(ahead.gold(at), free.gold(at), "what it would do is the same")
+	assert_lt(ahead.gold(at), ahead.gold())
+
+
 func test_a_mill_has_no_figure() -> void:
 	__ask(k, &"fixture", [func(s: GameState) -> void: s.realm.set_figure("lord_gold", 100000)])
 	var code := __crown_province()

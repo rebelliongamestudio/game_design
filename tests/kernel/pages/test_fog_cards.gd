@@ -330,7 +330,7 @@ func test_a_province_of_the_realm_says_what_its_market_holds() -> void:
 	for pool: String in GoodWorth.POOLS:
 		var row := "market_bread" if pool == "civil" else "market_arms"
 		var gold := MarketCauses.gold_a_cart(repo, s, home, pool)
-		var by := gold - MarketCauses.gold_a_month_ago(repo, s, home, pool)
+		var by := MarketCauses.trend(repo, s, home, pool)
 		assert_gt(by, 0, "premise: dearer than a month ago")
 		assert_eq(_said(s, card, row), "%s gold a cart, up %d" % [Msg.grouped(gold), by])
 		assert_eq(_said(s, card, row + "_stock"), "%s, for %.1f months" % [

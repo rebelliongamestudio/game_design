@@ -289,7 +289,7 @@ static func __say_market(card: FactCard.OfLand, repo: DataRepository, state: Gam
 	for pool: String in GoodWorth.POOLS:
 		var row := "market_bread" if pool == "civil" else "market_arms"
 		var gold := MarketCauses.gold_a_cart(repo, state, card.code, pool)
-		var by := gold - MarketCauses.gold_a_month_ago(repo, state, card.code, pool)
+		var by := MarketCauses.trend(repo, state, card.code, pool)
 		var price := {"gold": Msg.grouped(gold)}
 		var key := "economy.cart_price"
 		if by != 0:

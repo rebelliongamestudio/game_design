@@ -20581,13 +20581,13 @@ msgid "economy.cart_price"
 msgstr "每车 {gold} 金"
 
 msgid "economy.cause"
-msgstr "{gold_signed}：{why}"
+msgstr "{gold_signed} {why}"
 
 msgid "economy.costs"
-msgstr "花你私库 {gold} 金"
+msgstr "从你的私库支付 {gold} 金"
 
 msgid "economy.head.civil.base"
-msgstr "面包的价是怎么来的"
+msgstr "面包的价钱是怎么来的"
 
 msgid "economy.head.civil.cheap"
 msgstr "面包为什么便宜"
@@ -20596,7 +20596,7 @@ msgid "economy.head.civil.dear"
 msgstr "面包为什么贵"
 
 msgid "economy.head.strategic.base"
-msgstr "军械的价是怎么来的"
+msgstr "军械的价钱是怎么来的"
 
 msgid "economy.head.strategic.cheap"
 msgstr "军械为什么便宜"
@@ -20623,7 +20623,7 @@ msgid "economy.lever.tariff"
 msgstr "关税改为 {value}"
 
 msgid "economy.mill_slow"
-msgstr "慢，但长久管用"
+msgstr "见效慢，但长久管用"
 
 msgid "economy.price"
 msgstr "每车 {gold} 金。平常年景是 {base} 金。"
@@ -28876,10 +28876,10 @@ msgid "ui.scene.screens.economy_screen.frame.col.sheet.columns.middle.words.ahea
 msgstr "照现在这样，两个月后约 31 金。"
 
 msgid "ui.scene.screens.economy_screen.frame.col.sheet.columns.middle.words.nomarket.text"
-msgstr "你没有哪个省还有市场。"
+msgstr "你的省份都没有市场了。"
 
 msgid "ui.scene.screens.economy_screen.frame.col.sheet.columns.middle.words.nothing.text"
-msgstr "眼下没有什么在推动它。"
+msgstr "眼下没什么影响价钱。"
 
 msgid "ui.scene.screens.economy_screen.frame.col.sheet.columns.middle.words.place.text"
 msgstr "全国"
@@ -29634,7 +29634,7 @@ msgid "ui.top.bread_same"
 msgstr "和上个月一样"
 
 msgid "ui.top.bread_tip"
-msgstr "全国面包：每车 {gold} 金，{trend}。平常年景是 {base} 金。"
+msgstr "全国的面包价：每车 {gold} 金，{trend}。平常年景是 {base} 金。"
 
 msgid "ui.top.date_tip"
 msgstr "{date}\n本月到{closes}结束时结账。"

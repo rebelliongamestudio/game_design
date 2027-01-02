@@ -9,14 +9,7 @@ extends KernelAnswers
 ## The provinces of the realm that have a market, by code. A province lost since the last month's turn, whose market
 ## still stands, is not one.
 func provinces() -> Array[String]:
-	return _provinces(_repo, _state())
-
-
-static func _provinces(repo: DataRepository, state: GameState) -> Array[String]:
-	var out: Array[String] = []
-	out.assign(ProvinceMarkets.codes(state).filter(func(code: String) -> bool:
-		return CrownTrade.has_market(repo, state, code)))
-	return out
+	return ProvinceMarkets.of_the_realm(_repo, _state())
 
 
 ## What a cart of the pool fetches at the base price, whole gold (MarketCauses.base_gold).
@@ -38,7 +31,7 @@ func gold_a_cart(code: String, pool: String) -> int:
 
 ## The gold a cart more than it fetched a month ago, negative for less.
 func trend(code: String, pool: String) -> int:
-	return gold_a_cart(code, pool) - MarketCauses.gold_a_month_ago(_repo, _state(), code, pool)
+	return MarketCauses.trend(_repo, _state(), code, pool)
 
 
 ## What the price is made of, line by line (MarketCauses.of).
