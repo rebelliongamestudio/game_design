@@ -169,6 +169,17 @@ func test_a_unit_with_no_tactic_to_take_does_not_stop_the_rounds_end() -> void:
 		"the wings listed after it, their middle gone, go over to the charge")
 
 
+## The window sends a unit that has none to take with no name, and the foe set for it.
+func test_the_king_answers_for_a_unit_with_no_tactic_to_take() -> void:
+	var f := _field(["cavalry", "infantry"], ["infantry", "infantry"])
+	_restrain(f, f.att[0])
+	assert_eq(_choose(f, "%s=@%s,%s=turtle" % [f.att[0], f.def[1], f.att[1]]).status, "accepted")
+	assert_eq(BattleTacticUse.of(f.battle, f.att[0]), "")
+	assert_eq(f.battle.conduct.targets, {f.att[0]: f.def[1]})
+	var g := _field(["cavalry"], ["infantry"])
+	assert_eq(_choose(g, "%s=" % g.att[0]).status, "invalid", "one that has a tactic to take is not left without")
+
+
 func test_tactics_decide_a_fight_of_even_units() -> void:
 	var good := Drawn.fight(_joined(["cavalry"], ["archers"], ["charge", "volley"]))
 	var bad := Drawn.fight(_joined(["cavalry"], ["archers"], ["charge", "shoot_at_will"]))

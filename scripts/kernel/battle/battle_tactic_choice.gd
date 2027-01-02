@@ -10,8 +10,8 @@ extends RefCounted
 const KIND := "tactics"
 ## The answer that takes every unit's own commander's pick. Any other answer names the tactic of each
 ## unit of the crown that has a choice, and the one foe it is to face where the player set one:
-## "<unit>=<tactic>" or "<unit>=<tactic>@<foe>", joined by commas; of a small force it is one of
-## SmallForce._CHOICES.
+## "<unit>=<tactic>" or "<unit>=<tactic>@<foe>", joined by commas, <tactic> empty for a unit that can take
+## none of its arm's; of a small force it is one of SmallForce._CHOICES.
 const AS_PICKED := "commanders"
 ## Before either answer: the tactics stand so, and the rest of the battle is the commander's
 ## (Battle.Conduct.left_to_commander).
@@ -79,11 +79,12 @@ static func choose(repo: DataRepository, state: GameState, token: String, choice
 			var foe := part.get_slice("@", 1) if "@" in part else ""
 			if not code in mine:
 				return Reply.new(DecisionReply.INVALID, Msg.make("battle.tactic.refused.not_yours"))
-			var offered := options(repo, state, battle, code).filter(func(row: DecisionView.TacticOption) -> bool: return row.tactic == tactic)
-			if offered.is_empty():
-				return Reply.new(DecisionReply.INVALID, Msg.make("battle.tactic.refused.other_arm"))
-			if not Msg.is_ok(offered[0].reason):
-				return Reply.new(DecisionReply.INVALID, offered[0].reason)
+			if tactic != "" or named[code] != "":   # "" stands for a unit whose commander had none to pick either
+				var offered := options(repo, state, battle, code).filter(func(row: DecisionView.TacticOption) -> bool: return row.tactic == tactic)
+				if offered.is_empty():
+					return Reply.new(DecisionReply.INVALID, Msg.make("battle.tactic.refused.other_arm"))
+				if not Msg.is_ok(offered[0].reason):
+					return Reply.new(DecisionReply.INVALID, offered[0].reason)
 			if foe != "" and not foe in foes_to_face(battle, code):
 				return Reply.new(DecisionReply.INVALID, Msg.make("battle.tactic.refused.no_such_foe"))
 			named[code] = tactic

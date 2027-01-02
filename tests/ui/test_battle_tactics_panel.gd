@@ -3,6 +3,7 @@ extends "res://tests/ui/battle_window_test.gd"
 ## what is clicked is what each regiment fights by, one click on "To battle" is enough, and a
 ## tactic that cannot be taken says why.
 
+const Drawn := preload("res://tests/fixtures/battle_drawn_up.gd")
 
 ## The parley passed over, up to the choice of tactics.
 func _to_tactics() -> BattleTacticsPanel:
@@ -57,6 +58,25 @@ func test_to_battle_alone_takes_every_commanders_pick() -> void:
 	assert_false(panel.visible, "one click begins the battle")
 	for unit in units:
 		assert_eq(_tactics()[unit.code], unit.pick)
+
+
+## Horse held to restrained tactics has none to take, and the battle begins all the same.
+func test_to_battle_opens_with_a_regiment_that_has_no_tactic_to_take() -> void:
+	var repo := session.kernel.data
+	var state := Scenario.contact(repo, 10)
+	var code := String(Play.land_regiments(repo, 400)[0])
+	Drawn.set_arm(repo, state, code, "cavalry", 400)
+	state.country.hold("unit:" + code, LawsHeld.new({"battle_tactics": LawVersion.new("restrained", 100)}))
+	session.run(&"adopt_state", [state])
+	session.run(&"adopt_state", [session.kernel.state])
+	var panel: BattleTacticsPanel = await _to_tactics()
+	var unit := _asked().units[0]
+	assert_eq(unit.code, code)
+	assert_eq(unit.pick, "", "every tactic of its arm is closed to it")
+	_click(panel.find_child("ToBattle", true, false))
+	await wait_until(func() -> bool: return not panel.visible, 3.0)
+	assert_false(panel.visible, "one click begins the battle")
+	assert_eq(BattleTacticUse.of(session.kernel.state.battle.battles[0], code), "")
 
 
 func test_the_tactic_clicked_is_the_one_fought_by() -> void:
