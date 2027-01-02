@@ -18,9 +18,9 @@ func before_each() -> void:
 func __run(kind: StringName, args: Array = []) -> Variant:
 	var id := k.post(kind, args)
 	k.step()
-	for m: Dictionary in k.drain_outbox():
-		if int(m["id"]) == id:
-			return m["reply"]
+	for m in k.drain_outbox():
+		if m.id == id:
+			return m.reply
 	return null
 
 

@@ -25,7 +25,7 @@ var memory := 0
 var enemy_days := 0
 ## Its newest lines, each with its kind (HouseContract.log_line).
 var log: Array[Change.Entry] = []
-@export_group(UNLESS_AT_REST)
+@export_group(_UNLESS_AT_REST)
 ## The king's last call for its men; null before the first.
 var summons: Summons = null
 

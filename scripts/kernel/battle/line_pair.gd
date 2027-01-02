@@ -14,7 +14,7 @@ var att_flank: Array[String] = []
 var def_flank: Array[String] = []
 var att_shots: Array[String] = []
 var def_shots: Array[String] = []
-@export_group(FLAT_PARTS)
+@export_group(_FLAT_PARTS)
 var outcome: Outcome = null   ## null until it is resolved
 
 

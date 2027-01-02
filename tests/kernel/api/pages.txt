@@ -1,0 +1,752 @@
+What the rest of the game may use of scripts/kernel/pages (KERNEL_INTERNALS.md §1). Written by tools/module_api.gd.
+
+BattleAnswers (KernelAnswers)
+	class Stand
+		var battle := -1
+		var facing_deg := 0
+		var lay_deg := 0
+		var closed := true
+		var tactic := ""
+		var gone := false
+		var fires := false
+		var engaged := false
+		var shooter := false
+		var ahead := ""
+		var men := 0
+		var foes: Array[String] = []
+	class Contact
+		var place: Variant = ""
+		var agreements: Variant = ""
+		var att: Array[String] = []
+		var def: Array[String] = []
+		var ours_attack := false
+	func stand_of(code: String) -> Stand
+	func fights(id: int) -> Array[LinePair]
+	func riding_out(id: int) -> Dictionary[String, BattleTacticUse.RideOut]
+	func fought() -> Array[Battle]
+	func has_any() -> bool
+	func is_on(id: int) -> bool
+	func crown_is_fighting() -> bool
+	func stance_of(code: String) -> String
+	func battle_of(code: String) -> int
+	func name_of(id: int) -> Variant
+	func contact(id: int) -> Contact
+	func map_view() -> BattleMapView
+	func decision(pending: KingQuestion) -> DecisionView
+	func talk_result(talk: BattleNews.Talk) -> BattleView.Talk
+	func rite_result(rite: BattleNews.Rite) -> BattleView.RiteDone
+	func task_view(code: String) -> TaskView
+	func task_quote(code: String, task: String, target := "") -> TaskView.Quote
+	func retreat_text(codes: Array, free: String, struck: String) -> Dictionary
+	func march_warning(codes: Array, way: Array[Vector2i]) -> Dictionary
+
+BattlePresentation (RefCounted)
+	static func snapshot(repo: DataRepository, state: GameState, realm: String) -> BattleView
+
+CampCards (RefCounted)
+	const SHEET := "burn_camp"
+
+CardAnswers (KernelAnswers)
+	func card_of(target: MapTarget) -> Variant
+	func country(realm: String) -> LineCard
+
+Chronicle (RefCounted)
+	class Story
+		var arc := ""
+		var title: Dictionary = {}
+		var opened := true
+		var ended := false
+		var stands_at: Dictionary = {}
+		var since := 0
+		var stands: Variant = {}
+		var help: Variant = {}
+		var truth: Array[Dictionary] = []
+		var moves: Array[Move] = []
+	class Move
+		var tick := 0
+		var came_to: Dictionary = {}
+		var said: Variant = {}
+
+CourierAnswers (KernelAnswers)
+	func days_to_unit(code: String) -> int
+	func days_to(to_px: Vector2) -> int
+	func spy_days_to(to_px: Vector2) -> int
+	func fee_of(code: String) -> int
+	func riding_march(code: String) -> CourierOrder.March
+	func riding() -> Array[Courier]
+	func sent() -> int
+	func ride_ahead(courier: Courier) -> CourierArrivals.Ahead
+	func decree_key() -> int
+	func decree_reach(law: String) -> LawDecrees.Reach
+	func decree_quote(law: String, value: String) -> LawDecrees.Quote
+	func decree_untold(law: String) -> Array[LawDecrees.Untold]
+
+CourtAnswers (KernelAnswers)
+	class Matters
+		var concerns: Array[Concern] = []
+		var proposals: Dictionary[String, Suggestion] = {}
+	func title_card_due() -> TitleCard
+	func is_crown_lost() -> bool
+	func event_waiting() -> String
+	func event() -> PendingEvent
+	func has_heard(event_id: String) -> bool
+	func seats() -> Dictionary[String, String]
+	func holder_of(seat: String) -> String
+	func proposes_orders() -> bool
+	func keeps_to_a_phase() -> bool
+	func begins_to_remind() -> bool
+	func matters(report: TickReport) -> Matters
+	func is_heard_out() -> bool
+	func was_heard(who: String) -> bool
+	func still_holds(proposal: Suggestion) -> bool
+	func remark_of(tick: int, who: String) -> Variant
+	func worries(metric: String) -> bool
+	func spokesman_for(seat: String) -> String
+	func war_preparation() -> WarPreparation.Named
+	func scene_words() -> Dictionary
+	func debate() -> CouncilDebate
+	func debate_answers(day: int) -> Array[OrderOffer]
+	func empty_chairs() -> Array[String]
+	func candidates_for(seat: String) -> Array[String]
+	func seat_offers(seat: String) -> Array[OrderOffer]
+	func stories() -> Array[Chronicle.Story]
+
+DevAnswers (KernelAnswers)
+	func subjects(kind: String) -> Array[String]
+	func figures(kind: String, code: String) -> Array[DevNumbers.Figure]
+
+DevTruth (RefCounted)
+	class Army
+		var whose := ""
+		var at := Vector2i.ZERO
+		var men := 0
+		var said: Dictionary = {}
+
+KernelAnswers (RefCounted)
+
+LandAnswers (KernelAnswers)
+	class Ground
+		var centre := Vector2.ZERO
+		var px2 := 0.0
+	class People
+		var rural := 0
+		var urban := 0
+		func all() -> int
+	class ManorRow
+		var cell := -1
+		var house := ""
+		var province := ""
+		var full := false
+		var people: Variant = 0
+		var tax: Variant = 0
+		var value := 0.0
+		var buildings := 0
+		var focus := ""
+	class ManorList
+		var rows: Array[ManorRow] = []
+		var houses: Dictionary[String, int] = {}
+		var count := 0
+		var crown_tax := 0
+	func realm_of(province: String) -> String
+	func provinces_of(realm: String) -> Array[String]
+	func crown() -> String
+	func home_province() -> String
+	func holdings() -> Array[MapManors.Holding]
+	func pack_name_of(house: String) -> String
+	func province_of_town(town: String) -> String
+	func realm_of_town(town: String) -> String
+	func holder_of_town(town: String) -> String
+	func name_grounds() -> Dictionary[String, Ground]
+	func border_key() -> int
+	func holdings_key() -> int
+	func borders() -> RealmBorders
+	func borders_drawn() -> RealmBorders
+	func outline_of(province: String) -> Array[PackedVector2Array]
+	func weather_key() -> int
+	func weather_of(province: String, day: int) -> String
+	func weather_now(province: String) -> String
+	func province_of_manor(cell: int) -> String
+	func stripped_bare() -> Array[String]
+	func has_walls(town: String) -> bool
+	func works_of(town: String) -> String
+	func paid_walls() -> Array[TownWall]
+	func works_under_way() -> Array[ManorWork]
+	func new_walls() -> Array[String]
+	func burnt_cells() -> Dictionary[int, int]
+	func place_label(at: Vector2) -> Variant
+	func crown_people() -> Dictionary[String, People]
+	func days_to_build(cell: int, building: String) -> int
+	func manors(whole_map := false, house := "") -> ManorList
+	func manors_told_key() -> Array[int]
+	func landmark_lines(cell: int) -> Array
+
+LawAhead (RefCounted)
+	const DUES := "dues"
+	const OWN_TAX := "own_tax"
+	const HOUSES := "houses"
+	const RATION := "ration"
+	const DESERTERS := "deserters"
+	const BREAD := "bread"
+	class Figure
+		var what := ""
+		var now := 0.0
+		var then := 0.0
+		var good := 0
+		var now_known := true
+		var then_known := true
+		func moves() -> bool
+	var law := ""
+	var value := ""
+	var monthly: Array[Figure] = []
+	var standing: Array[Figure] = []
+	var once: Array[Figure] = []
+	var judged: OrderOutcome
+	func is_known() -> bool
+	func step() -> bool
+	func touches(metric: String) -> bool
+
+LawAnswers (KernelAnswers)
+	func decreed(law: String) -> String
+	func decree_id(law: String) -> int
+	func ahead(law: String, value: String, before: LawAhead = null) -> LawAhead
+	func objection(outcome: OrderOutcome) -> LawJudgement.Objection
+	func ahead_key(law: String) -> Array
+
+LawJudgement (RefCounted)
+	class Objection
+		var speaker := ""
+		var points := 0
+		var why := ""
+	static func in_order(outcome: OrderOutcome) -> Array[String]
+
+LearningAnswers (KernelAnswers)
+	enum Stand { SHUT, OPEN, AT_WORK, MASTERED, CLOSED, }
+	class Choice
+		var code := ""
+		var begun := 0
+		var ready_day := 0
+	func score(axis: String) -> int
+	func months_to(axis: String, aim: int) -> int
+	func points_by_law(axis: String) -> Dictionary[String, int]
+	func waiting() -> int
+	func chosen(axis: String, tier: int) -> Choice
+	func stand_of(code: String) -> Stand
+
+Ledger (RefCounted)
+	static func validate(repo: DataRepository) -> Array[String]
+
+LedgerAnswers (KernelAnswers)
+	func galaxy(opened: Dictionary) -> LedgerPicture
+	func label_of(node: String) -> Variant
+	func carded(node: String) -> MapTarget
+	func entry(node: String, picture: LedgerPicture) -> LineCard
+	func thread(link: LedgerLink) -> LineCard
+	func place_of(node: String) -> MapTarget
+	func orders_on(node: String) -> Array[LedgerOrder]
+	func line_of(order: LedgerOrder, node: String) -> Variant
+	func hint_of(order: LedgerOrder, node: String) -> Variant
+
+LedgerCluster (WordedRow)
+	var cluster := ""
+	var label := ""
+	var colour := ""
+	var lens := ""
+	var at := Vector3.ZERO
+	static func of(line: CsvLine) -> LedgerCluster
+	func named() -> Variant
+
+LedgerLinkType (WordedRow)
+	var link_id := ""
+	var from_type := ""
+	var to_type := ""
+	var verb := ""
+	var verb_other := ""
+	var lenses: Array[String] = []
+	var status := ""
+	var resolver := ""
+	var governor_seat := ""
+	var governor_kind := ""
+	var milestone := ""
+	var look := ""
+	static func of(line: CsvLine) -> LedgerLinkType
+	func live() -> bool
+	func does() -> Variant
+
+LedgerLoop (WordedRow)
+	var loop_id := ""
+	var links: Array[String] = []
+	var kind := ""
+	var running := ""
+	var label := ""
+	static func of(line: CsvLine) -> LedgerLoop
+	func named() -> Variant
+
+LedgerOrder (WordedRow)
+	var target := ""
+	var action_code := ""
+	var label := ""
+	var params := ""
+	var needs_map := false
+	var hint := ""
+	var character := ""
+	static func of(line: CsvLine) -> LedgerOrder
+	func named() -> Variant
+	func explained() -> Variant
+	func params_on(node_id: String) -> Dictionary
+
+LedgerStaticLink (RefCounted)
+	var link_id := ""
+	var from := ""
+	var to := ""
+	var flow := -1
+	var note := ""
+	static func of(line: CsvLine) -> LedgerStaticLink
+
+LedgerStaticNode (RefCounted)
+	var node_id := ""
+	var type_id := ""
+	var label := ""
+	var note := ""
+	static func of(line: CsvLine) -> LedgerStaticNode
+
+LedgerType (WordedRow)
+	var type_id := ""
+	var layer := ""
+	var lenses: Array[String] = []
+	var label := ""
+	var label_one := ""
+	var short_name := ""
+	var instances := ""
+	var status := ""
+	var milestone := ""
+	var cluster := ""
+	var fold_to := ""
+	var star := ""
+	var hub := false
+	static func of(line: CsvLine) -> LedgerType
+	func named() -> Variant
+	func one() -> Variant
+	func shortened() -> Variant
+	static func id_of(node_id: String) -> String
+	static func find(repo: DataRepository, type_id: String) -> LedgerType
+
+LetterAnswers (KernelAnswers)
+	func letter(id: int) -> Missive
+	func on_board(column: String) -> Array[Missive]
+	func first_unread() -> Missive
+	func unseen() -> int
+	func spy_reports() -> Array[Missive]
+	func sighting_in(realm: String) -> Missive.Found
+	func headlines_of(events: Array[KernelEvent]) -> Array[Dictionary]
+	func page_of(letter: Missive, in_parts := false) -> MissiveBoard.Page
+	func read_on(page: MissiveBoard.Page) -> bool
+
+MapCards (RefCounted)
+	const LIST_SEP := ", "
+
+MarketAhead (RefCounted)
+	func add(lever: MarketLever) -> int
+	func step() -> bool
+	func is_done() -> bool
+	func is_told(lever_index := __AS_IT_STANDS) -> bool
+	func gold(lever_index := __AS_IT_STANDS) -> int
+
+MarketAnswers (KernelAnswers)
+	func provinces() -> Array[String]
+	func cover(code: String, pool: String) -> int
+	func gold_a_cart(code: String, pool: String) -> int
+	func trend(code: String, pool: String) -> int
+	func why(code: String, pool: String) -> Array[MarketCauses.Line]
+	func levers(code: String, pool: String) -> Array[MarketLever]
+	func ahead(code: String, pool: String, of_levers: Array[MarketLever]) -> MarketAhead
+	func key() -> int
+
+MarketLever (RefCounted)
+	const GOODS := "goods"
+	const ROAD := "road"
+	const HANDS := "hands"
+	const LAWS := "laws"
+	const MANORS := "manors"
+	var kind := ""
+	var request: ActionRequest = null
+	var opens := ""
+	var law := ""
+	var value := ""
+	var refused: Dictionary = Msg.ok()
+	var brings := 0
+	var costs := 0
+
+MissiveBoard (RefCounted)
+	class Page
+		var facts: Array[Missive.Fact] = []
+		var orders: Array[OrderOffer] = []
+		var whole: bool:
+		func work(repo: DataRepository, state: GameState) -> bool
+		static func of(repo: DataRepository, state: GameState, m: Missive) -> Page
+	static func opens_itself(m: Missive) -> bool
+
+MusterAnswers (KernelAnswers)
+	func towns() -> Array[String]
+	func units_to_fill() -> Array[Unit]
+	func is_free(id: String) -> bool
+	func projects() -> Array[RecruitmentProject]
+	func unit_filled_by(project: RecruitmentProject) -> String
+	func commanders(arm: String, code := "") -> Array[String]
+	func quote(form: RecruitmentProject.Request) -> RecruitmentProject.Quote
+
+NameAnswers (KernelAnswers)
+	static func of_the_tables(repo: DataRepository) -> NameAnswers
+	func tables() -> DataRepository
+	func person(id: String) -> String
+	func unit(code: String) -> Variant
+
+OrderAnswers (KernelAnswers)
+	func fill_refusals(offers: Array[OrderOffer]) -> void
+	func refusal_of(request: ActionRequest) -> Dictionary
+	func place_refusal_of(request: ActionRequest) -> Dictionary
+	func choices() -> Array[OrderChoice]
+	func outcomes_this_month() -> Array[OrderOutcome]
+	func drill() -> OrderOffer
+	func waste_terms(province: String) -> FactCard
+	func places_abreast(from: Dictionary, waypoints: Array, dest: Vector2) -> Dictionary[String, Vector2]
+	func draft_of(code: String) -> WarDraft
+	func has_drafts() -> bool
+
+PeopleAnswers (KernelAnswers)
+	class Removal
+		var proven := false
+		var kin := 0
+		var cell := 0
+		var exile := 0
+	func person(id: String) -> Character
+	func seat_of(id: String) -> String
+	func has(id: String) -> bool
+	func everybody() -> Array[String]
+	func king_is_at() -> String
+	func present(place := "") -> Array[String]
+	func reachable() -> Array[String]
+	func listeners(audience: Array) -> Array[String]
+	func speaker_for(text: String, facing: String, listening: Array) -> String
+	func addressed_absent(addressed: Array[String], heard_by: Array) -> bool
+	func ties_of(id: String) -> Array[Dictionary]
+	func memory_of(id: String) -> String
+	func knowledge_of(id: String) -> String
+	func fates_key() -> int
+	func is_dead(id: String) -> bool
+	func removal_of(id: String) -> Removal
+	func is_inquired_into(id: String) -> bool
+	func inquiry_told() -> Dictionary
+	func factions_of(id: String) -> Array[String]
+	func truth_of(id: String) -> Array[Dictionary]
+
+PlanAnswers (KernelAnswers)
+	func paper() -> WarPlans
+	func key() -> int
+
+RealmAnswers (KernelAnswers)
+	func month_key() -> String
+	func is_reckoned() -> bool
+	func reckon_a_part() -> bool
+	func strength() -> float
+	func told_strength_of(realm: String) -> Variant
+	func figure(metric: String) -> float
+	func has_figure(metric: String) -> bool
+	func is_at_court(who: String) -> bool
+	func has_faction(faction: String) -> bool
+	func faction_leader(faction: String) -> String
+	func is_hazard_active(id: String) -> bool
+	func opening_news() -> Array[Dictionary]
+	func world_fields() -> WorldOffers
+	func is_own_field(path: String) -> bool
+
+SiegeAnswers (KernelAnswers)
+	func is_ours(town: String) -> bool
+	func commander_of(town: String) -> String
+	func town_on_card(kind: String, code: String) -> String
+	func can_besiege(town: String) -> bool
+	func refusal(codes: Array, town: String) -> Dictionary
+	func order_for(codes: Array, town: String) -> ActionRequest
+	func page_of(code: String) -> SiegePage
+	func buys(town: String, tactic: String, men: int) -> Dictionary
+	func plan_quote(town: String, alloc: Dictionary) -> SiegePage.Quote
+	func storm_quote(town: String) -> SiegePage.Quote
+	func terms_quote(town: String, offer: Dictionary) -> SiegePage.Quote
+	func lift_quote(town: String) -> SiegePage.Quote
+
+SiegePage (RefCounted)
+	class Work
+		var tactic := ""
+		var label: Dictionary
+		var men := 0
+	class Quote
+		var requests: Array[ActionRequest] = []
+	var town := ""
+	var men := 0
+	var works: Array[Work] = []
+	var stands: Array[Dictionary] = []
+	var terms: Array[Dictionary] = []
+	var most_gold := 0
+	var respite_days := 0
+	var may_sack := false
+	var riding: Array[Dictionary] = []
+
+SightAnswers (KernelAnswers)
+	func units() -> Array[String]
+	func foes() -> Array[String]
+	func sees(code: String) -> bool
+	func ghosts() -> Array[Sight.Ghost]
+	func taken_key() -> int
+	func scouting() -> Dictionary[String, Sight.ScoutShape]
+	func strengths() -> Dictionary[String, KnownStrength.Reading]
+	func reckoned_men(code: String) -> int
+	func men_drawn(code: String) -> int
+	func reading_of(code: String) -> KingReport.UnitReading
+	func awaits_report(code: String) -> bool
+	func abandoned_camps() -> Array[Vector2i]
+	func enemy_roads() -> Array[EnemyFood.KnownRoad]
+	func enemy_roads_key() -> int
+	func enemy_camps() -> Dictionary[String, Vector2]
+	func manors_in_full() -> Array[int]
+	func manors_key() -> Array
+	func manor_bars() -> Array[ManorBar]
+	func manor_bar(cell: int) -> ManorBar
+	func placed(target: MapTarget) -> MapTarget
+	func name_of(target: MapTarget) -> Variant
+	func realm_of(target: MapTarget) -> String
+
+SlipLine (RefCounted)
+	var text: Variant = ""
+	var kind := "line"
+	static func rule() -> SlipLine
+
+SupplyAnswers (KernelAnswers)
+	class Quote
+		var town := ""
+		var route := PackedVector2Array()
+		var km := 0
+		var loss_permille := 0
+		var wagon_days := 0
+	func town_of(code: String) -> String
+	func rate_of(code: String) -> int
+	func lines_in(line_state: String) -> Dictionary[String, int]
+	func route_of(code: String) -> PackedVector2Array
+	func cut_roads() -> Dictionary[String, PackedVector2Array]
+	func towns_for(code: String) -> Dictionary[String, Dictionary]
+	func towns_for_march(codes: Array, dest: Vector2) -> Dictionary[String, Dictionary]
+	func may_keep(codes: Array, town: String) -> Dictionary
+	func nearest_first(code: String, why: Dictionary[String, Dictionary]) -> Array[String]
+	func quote(code: String, town: String) -> Quote
+	func quote_to(code: String, town: String, to: Vector2) -> Quote
+	func day_fee_milli(code: String, rate: int, way: Quote) -> int
+	func stock_days(code: String, rate: int, way: Quote) -> int
+
+TimeAnswers (KernelAnswers)
+	func reign() -> int
+	func tick() -> int
+	func today() -> int
+	func day_of_month() -> int
+	func date() -> Dictionary
+	func month_ends() -> Dictionary
+	func month() -> Dictionary
+	func day_of_season() -> int
+	func season() -> String
+	func year() -> int
+	func is_first_day() -> bool
+	func is_day_under_way() -> bool
+	func saved_speed() -> int
+
+UnitAnswers (KernelAnswers)
+	func drawn_key() -> int
+	func march_key(code: String) -> Array
+	func has(code: String) -> bool
+	func sign_of(code: String) -> UnitSign
+	func signs() -> Array[UnitSign]
+	func largest_first(codes: Array[String]) -> Array[String]
+	func row(code: String) -> Unit
+	func of_realm(realm: String) -> Array[Unit]
+	func ordered(codes: Array) -> Array
+	func label_of(code: String, missing := "") -> String
+	func realm_of(code: String) -> String
+	func is_naval(code: String) -> bool
+	func is_ours(code: String) -> bool
+	func ours() -> Array[String]
+	func is_foe(code: String) -> bool
+	func commander_of(code: String) -> String
+	func group_of(code: String) -> String
+	func members_of(group: String) -> Array[String]
+	func may_join_a_group(code: String) -> bool
+	func position_of(code: String) -> Vector2
+	func at_m(code: String) -> Vector2i
+	func order_of(code: String) -> String
+	func marching(foes := false) -> Dictionary[String, bool]
+	func facing_of(code: String) -> Vector2
+	func heading_of(code: String) -> Vector2
+	func destination_of(code: String) -> Vector2
+	func waypoints_of(code: String) -> PackedVector2Array
+	func road_of(code: String) -> PackedVector2Array
+	func day_march_m(code: String) -> int
+	func day_walk_of(code: String) -> MarchWalk
+	func have_marched_today() -> bool
+	func is_quartered(code: String) -> bool
+	func lives_in_camp(code: String) -> bool
+	func is_pitching(code: String) -> bool
+	func camp_of(code: String) -> Regiment.Camp
+	func march_days(code: String, from: Vector2, to: Vector2, start_day: int, waypoints: Array) -> int
+	func arrival_days(code: String, to: Vector2, waypoints: Array) -> int
+	func never_word(codes: Array) -> Dictionary
+	func never_why(codes: Array) -> Dictionary
+	func held_in_battle(codes: Array) -> Array
+	func loads(code: String, to: Vector2, waypoints: Array, beside: Array = []) -> Array[MarchLoad]
+	func fit(code: String) -> int
+	func has_fit(code: String) -> bool
+	func has_fallen(code: String) -> bool
+	func carry_days(code: String) -> int
+	func people_by_arm() -> Dictionary
+	func drill_price(code: String) -> int
+	func training() -> float
+	func burn_terms(code: String, host: String) -> FactCard
+	func km_to_camp(code: String, host: String) -> int
+
+WarEconomy (RefCounted)
+	class Segment
+		var poly := PackedVector2Array()
+		var tier := 0
+		var kind := ""
+	static func market_of_town(repo: DataRepository, burg: String) -> String
+	static func trade_flows(repo: DataRepository) -> Dictionary
+	static func trade_segments(repo: DataRepository, rect: Rect2) -> Array[Segment]
+
+WarFolio (RefCounted)
+	class Row
+		var label: Variant = ""
+		var text: Variant = ""
+		var code := ""
+		var arm := ""
+		func said() -> Array
+	class Brief
+		var title := ""
+		var rows: Array[Row] = []
+	class Section
+		var key := ""
+		var rows: Array[Row] = []
+		var arms: Array[String] = []
+
+WarGround (RefCounted)
+	class Reading
+		var place: Variant = ""
+		var holder := ""
+		var sea := false
+		var terrain := ""
+		var metres := 0
+		var road := ""
+		var town := ""
+		var town_holder := ""
+		var works := ""
+		var garrison: Array[String] = []
+		var camped := 0
+		var weather := ""
+		var places: Array[WarMarks.Near] = []
+		var hazards: Array[HazardHere] = []
+		var fodder: Fodder = null
+		var trade := 0
+		var making: TownOutput.Works = null
+		var making_live := -1
+		var market: MarketHere = null
+		var unit: UnitHere = null
+		var supposed: Supposed = null
+		var against: Against = null
+	class HazardHere
+		var hazard: Hazard
+		var months_left := 0
+	class MarketHere
+		var label := ""
+		var holder := ""
+		var food_permille := 0
+	class Fodder
+		var kind := ""
+		var province := ""
+		var word := ""
+		var day := 0
+	class UnitHere
+		var code := ""
+		var ashore := false
+		var afloat := false
+		var defend := 0
+		var attack := 0
+		var delta_m := 0
+		var height := 0
+		var ground := 0
+		var km_day := 0.0
+		var days := 0
+		var never: Variant = ""
+		var fed := -1
+		var eats := 0
+	class Supposed
+		var arm := ""
+		var heads := 0
+		var side := ""
+		var works := ""
+		var defend_f := 0
+		var attack_f := 0
+		var defend := 0
+		var attack := 0
+	class Against
+		var code := ""
+		var delta_m := 0
+		var height := 0
+		var ours := 0
+		var theirs := 0
+		var days := 0
+		var never: Variant = ""
+	static func side_label(repo: DataRepository, side: String) -> Variant
+	static func on_land(repo: DataRepository, pos: Vector2) -> bool
+
+WarRoom (RefCounted)
+	class Piece
+		var code := ""
+		var at := Vector2.ZERO
+		var naval := false
+		var sheet := -1
+	class Split
+		var on: Array[Piece] = []
+		var off: Array[Piece] = []
+	class Pennant
+		var at := Vector2.ZERO
+		var status := ""
+		var issued := 0
+	class Hint
+		var id := ""
+		var at := Vector2.ZERO
+	static func pose_action(order: String) -> String
+	static func group(n: int) -> String
+
+WarRoomAnswers (KernelAnswers)
+	class Ride
+		var road := PackedVector2Array()
+		var is_spy := false
+	class KnownHazard
+		var kind := ""
+		var label: Variant = ""
+		var cells: Array[int] = []
+		var months_left := -1
+	func pieces(drawn := {}) -> Array[WarRoom.Piece]
+	func split_by(sheet: Variant, drawn := {}) -> WarRoom.Split
+	func pieces_on(sheet: Variant, drawn := {}) -> Array[WarRoom.Piece]
+	func place_of(code: String, drawn := {}) -> Vector2
+	func pennant_of(code: String) -> WarRoom.Pennant
+	func tag_of(code: String) -> Variant
+	func figures_of(code: String) -> int
+	func hints() -> Array[WarRoom.Hint]
+	func hint_of(id: String) -> WarRoom.Hint
+	func ground_lines(at: Vector2, code := "") -> Array[SlipLine]
+	func supposed_lines(arm: String, heads: int, side: String, at: Vector2, code := "") -> Array[SlipLine]
+	func sides() -> Array[String]
+	func side_at(at: Vector2, last: String) -> String
+	func slip_of(code: String) -> Array[SlipLine]
+	func brief_of(code: String) -> WarFolio.Brief
+	func sections_of(code: String) -> Array[WarFolio.Section]
+	func arms_of(code: String) -> Dictionary[String, int]
+	func told_key() -> int
+	func rides() -> Array[Ride]
+	func hazards() -> Array[KnownHazard]
+	func armies_of_others() -> Array[DevTruth.Army]

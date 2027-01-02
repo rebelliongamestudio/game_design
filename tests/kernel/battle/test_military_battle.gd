@@ -1,6 +1,7 @@
 extends GutTest
+
+const Rows := preload("res://tests/view_rows.gd")
 const SuiteData := preload("res://tests/suite_data.gd")
-const Roster := preload("res://scripts/kernel/force/military_roster.gd")
 var repo: DataRepository
 var state: GameState
 var origins: Array[String] = []
@@ -27,20 +28,20 @@ func before_each() -> void:
 		else:
 			state.force.put_foe(code, entry)
 		state.land.set_people(origins[i], "rural_population", 2000)
-		assert_true(Roster.mobilize(repo, state, "raise:" + code, [MilitaryCohort.of(code, code, origins[i], "rural_population", "commoner", count)], "test enlistment").is_ok())
+		assert_true(MilitaryRoster.mobilize(repo, state, "raise:" + code, [MilitaryCohort.of(code, code, origins[i], "rural_population", "commoner", count)], "test enlistment").is_ok())
 	tier = {"attacker_loss_permille": 100, "defender_loss_permille": 250,
 		"wounded_share_permille": 600, "attacker_morale": -8, "defender_morale": -12}
 
 func _path(i: int) -> String:
 	return "economy.provinces.%s.rural_population" % origins[i]
 
-func _round(id: String = "battle:1:round:1") -> Dictionary:
+func _round(id: String = "battle:1:round:1") -> BattleRounds._Fought:
 	return BattleRounds._apply_round(repo, state, ["a"], ["b"], PendingRound.Toll.from_dict(tier), "battle at the ford", Callable(), id)
 
 func test_both_sides_commit_personnel_and_origin_deaths_together() -> void:
-	assert_false(_round().has("error"))
-	assert_eq(Roster.fit(state, "a"), 540)
-	assert_eq(Roster.fit(state, "b"), 300)
+	assert_true(_round().is_ok())
+	assert_eq(MilitaryRoster.fit(state, "a"), 540)
+	assert_eq(MilitaryRoster.fit(state, "b"), 300)
 	assert_eq(int(state.force.military_cohorts["a"]["wounded"]), 36)
 	assert_eq(int(state.force.military_cohorts["a"]["dead"]), 24)
 	assert_eq(int(state.force.military_cohorts["b"]["wounded"]), 60)
@@ -53,30 +54,30 @@ func test_both_sides_commit_personnel_and_origin_deaths_together() -> void:
 
 func test_defender_population_failure_changes_neither_side() -> void:
 	state.land.set_people(origins[1], "rural_population", 399)
-	var before := SaveLoad.state_hash(state)
-	assert_true(_round().has("error"))
-	assert_eq(SaveLoad.state_hash(state), before)
+	var before := SaveLoad._state_hash(state)
+	assert_false(_round().is_ok())
+	assert_eq(SaveLoad._state_hash(state), before)
 
 func test_same_round_after_json_does_not_replan_losses_or_repeat_morale() -> void:
 	var first := _round()
-	assert_false(first.has("error"))
-	var before := SaveLoad.state_hash(state)
+	assert_true(first.is_ok())
+	var before := SaveLoad._state_hash(state)
 	state = SuiteData.reloaded(state)
-	assert_eq(_round(), first)
-	assert_eq(SaveLoad.state_hash(state), before)
+	assert_eq(StateRecord.save_table(_round().tolls), StateRecord.save_table(first.tolls))
+	assert_eq(SaveLoad._state_hash(state), before)
 	tier["attacker_loss_permille"] = 200
-	assert_true(_round().has("error"), "a consumed round cannot be reused for a different outcome")
-	assert_eq(SaveLoad.state_hash(state), before)
+	assert_false(_round().is_ok(), "a consumed round cannot be reused for a different outcome")
+	assert_eq(SaveLoad._state_hash(state), before)
 
 func test_zero_loss_round_records_morale_once() -> void:
 	tier["attacker_loss_permille"] = 0
 	tier["defender_loss_permille"] = 0
-	assert_false(_round().has("error"))
+	assert_true(_round().is_ok())
 	assert_eq(int(state.force.regiments["a"].morale), 62)
-	assert_eq(Roster.fit(state, "a"), 600)
-	var before := SaveLoad.state_hash(state)
-	assert_false(_round().has("error"))
-	assert_eq(SaveLoad.state_hash(state), before)
+	assert_eq(MilitaryRoster.fit(state, "a"), 600)
+	var before := SaveLoad._state_hash(state)
+	assert_true(_round().is_ok())
+	assert_eq(SaveLoad._state_hash(state), before)
 
 func test_failed_round_keeps_day_transaction_at_same_battle() -> void:
 	state.land.set_people(origins[1], "rural_population", 399)
@@ -94,7 +95,7 @@ func test_failed_round_keeps_day_transaction_at_same_battle() -> void:
 	defender.x_m = 140
 	defender.y_m = 0
 	BattleDeployment._lay_out(repo, state, state.battle.battles[0])
-	BattleDeployment.deploy_day(repo, state, state.battle.battles[0])
+	BattleDeployment._deploy_day(repo, state, state.battle.battles[0])
 	state.day_resolution = DayResolution.begin(state.day, false, state.absolute_day())
 	state.day_resolution.phase = "FIXED_TACTICAL_SUBSTEPS"
 	state.day_resolution.phase_cursor = DayResolution.PHASES.find("FIXED_TACTICAL_SUBSTEPS")
@@ -114,25 +115,25 @@ func test_failed_round_keeps_day_transaction_at_same_battle() -> void:
 	for origin: String in origins:
 		assert_eq(state.land.people_of(origin, "rural_population"), before.land.people_of(origin, "rural_population"))
 	assert_not_null(state.battle.battles[0].pending_round, "the failed round retains its one saved RNG draw")
-	var held := SaveLoad.state_hash(state)
+	var held := SaveLoad._state_hash(state)
 	assert_eq(TickEngine.new(repo).resolve_day(state).status, "error")
-	assert_eq(SaveLoad.state_hash(state), held, "retry draws and charges nothing")
+	assert_eq(SaveLoad._state_hash(state), held, "retry draws and charges nothing")
 
 func test_visible_unit_readers_use_survivors_and_wounds_from_cohorts() -> void:
-	assert_false(_round().has("error"))
-	assert_eq(MapRegiments.army_card(repo, "a", state).fact("under_arms").text, "576")
-	var brief: Dictionary = Words.worded(NameAnswers.of(repo, state), WarFolio.brief(repo, state, "a"))
+	assert_true(_round().is_ok())
+	assert_eq(MapRegiments._army_card(repo, "a", state).fact("under_arms").text, "576")
+	var brief: Dictionary = Words.worded(NameAnswers._of(repo, state), Rows.of(WarFolio._brief(repo, state, "a")))
 	var brief_count := ""
 	for row: Dictionary in brief["rows"]:
 		if row["label"] == "Under arms":
 			brief_count = row["text"]
 	assert_eq(brief_count, "576 · 540 fit")
-	var slip := WarPieceSlip.reading(repo, state, ["a"])
-	assert_eq(int(slip[0]["heads"]), 576)
-	assert_eq(int(slip[0]["fit"]), 540)
+	var slip := WarPieceSlip._reading(repo, state, ["a"])
+	assert_eq(slip[0].heads, 576)
+	assert_eq(slip[0].fit, 540)
 
 func test_defeated_foreign_column_cannot_fight_from_legacy_full_strength() -> void:
 	Regiment.edit_of(state, "b").host = "test_host"
-	assert_true(Roster.transfer_units(repo, state, "all-wounded", [MenMove.OfUnit.new("b", "fit", "wounded", 400)], "incapacitated").is_ok())
+	assert_true(MilitaryRoster.transfer_units(repo, state, "all-wounded", [MenMove.OfUnit.new("b", "fit", "wounded", 400)], "incapacitated").is_ok())
 	assert_false(Units.can_fight(repo, state, "b"))
 	assert_eq(ArmySystem.live_regiments(repo, state, "test_host"), [])

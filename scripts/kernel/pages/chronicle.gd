@@ -42,7 +42,7 @@ class Move extends RefCounted:
 
 
 ## The stories that have opened, in the table's order.
-static func stories(repo: DataRepository, state: GameState) -> Array[Story]:
+static func _stories(repo: DataRepository, state: GameState) -> Array[Story]:
 	var out: Array[Story] = []
 	for arc in ChapterArcs.ids(repo):
 		if ChapterArcs.stage_of(state, arc) != "" or ChapterArcs.outcome_of(state, arc) != "":
@@ -58,7 +58,7 @@ static func __unopened(repo: DataRepository, state: GameState, arc: String) -> S
 	out.title = Msg.make("chronicle.story." + arc)
 	out.opened = false
 	out.stands_at = Msg.make("dev.story.unopened")
-	out.truth = DevTruth.of_story(repo, state, arc)
+	out.truth = DevTruth._of_story(repo, state, arc)
 	if repo.factions.has(arc) and state.realm.factions.has(arc):
 		out.moves = __newest_first(__of_faction(repo, state, arc))
 	return out
@@ -71,7 +71,7 @@ static func __story(repo: DataRepository, state: GameState, arc: String) -> Stor
 	out.title = Msg.make("chronicle.story." + arc)
 	out.ended = record.outcome != ""
 	out.moves = __moves(repo, state, arc)
-	out.truth = DevTruth.of_story(repo, state, arc)
+	out.truth = DevTruth._of_story(repo, state, arc)
 	if out.ended:
 		out.stands_at = Msg.make("chronicle.end." + record.outcome)
 		out.since = record.tick
@@ -160,7 +160,7 @@ static func __answer(repo: DataRepository, by: ArcMove) -> Dictionary:
 static func __of_faction(repo: DataRepository, state: GameState, faction: String) -> Array[Move]:
 	var out: Array[Move] = []
 	var ordered := {}
-	for told in DevTruth.log_of(repo, state, faction):
+	for told in DevTruth._log_of(repo, state, faction):
 		var line := told.row
 		match line.kind:
 			Faction.Line.STAGE:

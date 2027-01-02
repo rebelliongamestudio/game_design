@@ -1,9 +1,9 @@
 arm,part,label,note
-infantry,helmet,Close helm,"steel, with an eye slit and a pointed visor"
-infantry,cuirass,Breastplate,riveted plate over a padded coat
-infantry,arms,Arm harness,"vambraces, couters and gauntlets"
-infantry,legs,Leg harness,cuisses and knee plates over leather
-infantry,shield,Heater shield,"painted wood, green with a white pale"
+infantry,helmet,Nasal helm,"pointed steel, a bar over the nose"
+infantry,mail,Mail and coat,"iron rings under a belted coat"
+infantry,arms,Bracers,"a steel plate round each forearm"
+infantry,legs,Greaves,"steel shins and knees over hose"
+infantry,shield,Round shield,planked wood with an iron boss
 infantry,sword,Short sword,"a plain short blade"
 archers,helmet,Sallet,"an open sallet, the face left bare to sight along a shaft"
 archers,cuirass,Jack,"a quilted jack with a steel plate at the breast"
@@ -13,8 +13,10 @@ cavalry,cuirass,Plate harness,"a breastplate over plates and mail"
 cavalry,shield,Heater shield,"in the realm's colour"
 cavalry,lance,Lance,"ash with a steel head; 2.7 m"
 cavalry,horse,Destrier,"barded in the same steel"
-axemen,helmet,Kettle helm,round steel cap with a narrow brim
-axemen,mail,Mail hauberk,mail to the knee under a green tabard
+axemen,helmet,Nasal helm,"pointed steel, a bar over the nose"
+axemen,mail,Mail and coat,"iron rings under a belted coat"
+axemen,arms,Bracers,"a steel plate round each forearm"
+axemen,legs,Greaves,"steel shins and knees over hose"
 axemen,shield,Round shield,planked wood with an iron boss
 axemen,axe,Hand axe,a bearded head on a short ash haft
 heavy_infantry,helmet,Morion,"a crested steel morion with a swept brim"
@@ -22,8 +24,8 @@ heavy_infantry,cuirass,Breastplate,"plate with pauldrons at the shoulders and ta
 heavy_infantry,clothes,Sleeves and breeches,"puffed and slashed cloth under the plate"
 heavy_infantry,shield,Round shield,"a steel-faced round shield"
 heavy_infantry,sword,Short sword,"a broad short blade for the press"
-militia,helmet,Kettle hat,"a broad-brimmed iron hat over a linen coif"
-militia,tunic,Tunic,"belted wool to the knee, dyed in the realm's colour; trousers and leg wraps under it"
+militia,helmet,Kettle hat,a broad-brimmed iron hat over a mail hood
+militia,tunic,Quilted coat,"padded and belted, to mid-thigh, dyed in the realm's colour; trousers and boots under it"
 militia,shield,Round shield,"planked wood with an iron boss"
 militia,sword,Short sword,"a plain short blade"
 spearman,helmet,Kettle hat,a broad-brimmed iron hat
@@ -36,3 +38,8 @@ halberdier,cuirass,Breastplate,"steel front and back plates over a wool coat"
 halberdier,mail,Mail,"iron rings on the sleeves and under the skirt"
 halberdier,halberd,Halberd,"axe blade, spike and fluke of dark iron on an ash shaft; 2.2 m"
 halberdier,shield,Pavise,"a tall shield of planks, painted in the realm's colour; 1.2 m"
+scale_infantry,helmet,Visored helmet,"a close steel helmet, its visor raised"
+scale_infantry,scales,Coat of scales,"steel scales laid like a fish's over a leather coat, split in front for the legs"
+scale_infantry,clothes,Tunic and sleeves,"wool in the realm's colour under the scales"
+scale_infantry,shield,Round shield,"a steel-faced round shield"
+scale_infantry,sword,Short sword,"a broad short blade for the press"

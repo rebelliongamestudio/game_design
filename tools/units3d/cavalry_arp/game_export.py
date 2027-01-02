@@ -61,6 +61,8 @@ SEAM_FRAMES = 6
 DENSE = 8
 LOCK = {"stance_m": 0.025, "ease": 16, "max_offset_m": 0.02, "min_keys": 8, "clear_m": 0.025, "ramp_m": 0.004}
 SCENE = "cavalry"
+NAME = "cavalry"                        # the figure: its folder, files, rig, mesh and atlas (../armoured_cavalry/game_export.py sets its own)
+RIDER = "rig"                           # the rider's armature in the source
 KNIGHT, HORSE, SPEAR, SHIELD, CREST = "Knight_body", "Horse_armored", "Spear", "Shield", "Crest"
 KIT, GAUNTLETS = "Kit", "Gauntlets"     # the plate and mail made by hand over the man, on one map of their own
 MAIL_SWATCH = (0.52, 0.30, 0.72, 0.48)  # where on that map the mail lies: the scene's material draws its rings there
@@ -114,7 +116,7 @@ def use(name):
 
 def _bones():
     """[(rig, source bone, game name, game parent)] in parent-before-child order, + the Saddle."""
-    K, H = bpy.data.objects["rig"], bpy.data.objects["horse_rig"]
+    K, H = bpy.data.objects[RIDER], bpy.data.objects["horse_rig"]
     kk = [b.name for b in K.data.bones if b.use_deform] + ["cc_weapon.r", "cc_shield"]
     hk = [b.name for b in H.data.bones if b.use_deform]
     kname = {n: KNIGHT_RENAME.get(n, n) for n in kk}
@@ -153,6 +155,7 @@ def _bones():
             "cc_skirt_s" + s: "root.x", "cc_skirt_b" + s: "root.x",
             "forearm_stretch" + s: "arm_stretch" + s, "forearm_twist" + s: "forearm_stretch" + s,
             "hand" + s: "forearm_stretch" + s})
+        par["cc_couter" + s] = "forearm_stretch" + s     # an elbow's fan, riveted to the vambrace
     par.update({"h_root.x": None, "h_spine_01.x": "h_root.x", "h_spine_02.x": "h_spine_01.x",
                 "h_spine_03.x": "h_spine_02.x", "h_c_subneck_1.x": "h_spine_03.x",
                 "h_c_subneck_2.x": "h_c_subneck_1.x", "h_neck.x": "h_c_subneck_2.x", "head_h": "h_neck.x",
@@ -163,6 +166,7 @@ def _bones():
     src.update({kname[n]: (K, n) for n in kk})
     src["Saddle"] = (H, SADDLE_ON)
     names = list(src)
+    par = {n: p for n, p in par.items() if n in src}     # a rider without a visor, or without fans at his elbows
     assert set(par) == set(names), set(par) ^ set(names)
     order, seen = [], set()
 
@@ -197,8 +201,8 @@ def _frame(f):
 
 
 def _skeleton(order, par, rest, src):
-    data = bpy.data.armatures.new("cavalry_rig")
-    rig = bpy.data.objects.new("cavalry_rig", data)
+    data = bpy.data.armatures.new(NAME + "_rig")
+    rig = bpy.data.objects.new(NAME + "_rig", data)
     bpy.context.scene.collection.objects.link(rig)
     for o in bpy.context.selected_objects:
         o.select_set(False)
@@ -948,12 +952,13 @@ def _transplant(shipped, dense):
 
 def install(root):
     root = Path(root)
-    out = root / "assets/3D/units/cavalry"
+    out = root / "assets/3D/units" / NAME
+    out.mkdir(parents=True, exist_ok=True)
     report = {}
     dk = _dk()
     bpy.context.window.scene = bpy.data.scenes[SCENE]
     order, par, src = _bones()
-    K, H = bpy.data.objects["rig"], bpy.data.objects["horse_rig"]
+    K, H = bpy.data.objects[RIDER], bpy.data.objects["horse_rig"]
     report["bbone_segments"] = {n: r.data.bones[b].bbone_segments for n, (r, b) in src.items()
                                 if r.data.bones[b].bbone_segments > 1}
     # the spear first, before anything is posed
@@ -993,14 +998,16 @@ def install(root):
     bpy.context.view_layer.update()
     for o in bpy.context.selected_objects:
         o.select_set(False)
-    rig.select_set(True); body.select_set(True); crest.select_set(True)
+    rig.select_set(True); body.select_set(True)
+    if crest:
+        crest.select_set(True)
     bpy.context.view_layer.objects.active = rig
     kw = dict(export_format="GLB", use_selection=True, use_active_scene=True,   # the source holds other scenes
               export_yup=True, export_skins=True,
               export_animations=True, export_animation_mode="NLA_TRACKS", export_force_sampling=True,
               export_def_bones=False, export_optimize_animation_size=False, export_image_format="JPEG",
               export_jpeg_quality=92)
-    bpy.ops.export_scene.gltf(filepath=str(out / "cavalry.glb"), **kw)
+    bpy.ops.export_scene.gltf(filepath=str(out / (NAME + ".glb")), **kw)
     # MARCH's DENSE keys: the same rig with MARCH alone, keyed a frame a key at DENSE x the fps, its
     # channels moved into the shipped GLB (the exporter samples at the scene's fps)
     for t in list(rig.animation_data.nla_tracks):
@@ -1009,23 +1016,26 @@ def install(root):
     scn = bpy.context.scene
     fps = scn.render.fps
     scn.render.fps = fps * DENSE
-    tmp = root / "assets/3D/model_wip/blender_output/units/heavy_cavalryman/export/cavalry_march_dense.glb"  # the work folder
+    tmp = root / "assets/3D/model_wip/blender_output/units/heavy_cavalryman/export" / (NAME + "_march_dense.glb")  # the work folder
     tmp.parent.mkdir(parents=True, exist_ok=True)
     try:
         bpy.ops.export_scene.gltf(filepath=str(tmp), **{**kw, "export_image_format": "NONE"})
     finally:
         scn.render.fps = fps
-    report["march"]["transplant"] = _transplant(out / "cavalry.glb", tmp)
+    report["march"]["transplant"] = _transplant(out / (NAME + ".glb"), tmp)
     tmp.unlink()
-    head = (out / "cavalry.glb").read_bytes()
+    head = (out / (NAME + ".glb")).read_bytes()
     gl = json.loads(head[20:20 + int.from_bytes(head[12:16], "little")])
-    assert [m["name"] for m in gl["meshes"]] == ["cavalry", "cavalry_crest"] and len(gl["skins"]) == 1, gl["meshes"]
+    assert [m["name"] for m in gl["meshes"]] == [NAME] + ([NAME + "_crest"] if crest else []) and len(gl["skins"]) == 1, gl["meshes"]
+    joints = [gl["nodes"][i]["name"] for i in gl["skins"][0]["joints"]]
+    assert "neutral_bone" not in joints, "a vertex on no bone: the exporter hung it on one that never moves"
     assert sorted(a["name"] for a in gl["animations"]) == sorted(GAME), [a["name"] for a in gl["animations"]]
     me.calc_loop_triangles()
     lo = min(v.co.z for v in me.vertices); hi = max(v.co.z for v in me.vertices)
-    crest.data.calc_loop_triangles()
+    if crest:
+        crest.data.calc_loop_triangles()
     report.update(tris=len(me.loop_triangles), verts=len(me.vertices), bones=len(rig.data.bones),
-                  crest_tris=len(crest.data.loop_triangles),
+                  crest_tris=len(crest.data.loop_triangles) if crest else 0,
                   height_m=round(hi - lo, 3), bone_parents={n: par[n] for n in order})
     return report
 

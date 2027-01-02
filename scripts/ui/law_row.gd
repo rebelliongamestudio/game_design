@@ -109,10 +109,9 @@ func _draw() -> void:
 		draw_rect(Rect2(line.position, Vector2(held_edge_px, line.size.y)), held_edge)
 
 
-## Read the state again: the decreed value and the delivery.
+## Ask the kernel again: the decreed value and the delivery.
 func refresh() -> void:
-	var state := session.kernel.state
-	if state == null or _law == "":
+	if not session.kernel.has_reign() or _law == "":
 		return
 	var decreed := session.kernel.laws.decreed(_law)
 	if _chosen == "":

@@ -93,8 +93,8 @@ func test_opinion_and_attribute_paths_go_through_the_character_logs() -> void:
 
 func test_set_enum_accepts_only_listed_values() -> void:
 	var path := "political.diplomacy.player_realm>%s.stance" % _other_kingdom()
-	assert_false(WorldLedger.set_enum(data, state, path, "Dragon", "why", "test").moved())
-	var out := WorldLedger.set_enum(data, state, path, "Enemy", "a border raid", "test")
+	assert_false(WorldLedger._set_enum(data, state, path, "Dragon", "why", "test").moved())
+	var out := WorldLedger._set_enum(data, state, path, "Enemy", "a border raid", "test")
 	assert_true(out.moved(), str(out.refused))
 	assert_eq(String(WorldFigures.value_of(data, state, path)), "Enemy")
 
@@ -149,6 +149,15 @@ func test_the_offered_fields_are_the_writable_ones_with_their_caps() -> void:
 	assert_false(caps.has("economy.kingdoms.player_realm.rural_population"), "derived population cannot be written by the model")
 	assert_false(caps.has("metrics.tax_rate"), "engine-only fields are not offered")
 	assert_false(offers.own_provinces.is_empty())
+
+
+## A field the kernel would drop unsaid is not offered: the minister would tell of a change that never came.
+func test_every_offered_field_is_the_players_to_move() -> void:
+	var offers := WorldLedger.offered_fields(data, state)
+	for field in offers.fields:
+		var code := offers.towns[0] if field.path.contains(".burgs.") else offers.own_provinces[0]
+		var path := field.path.replace("<code>", code)
+		assert_true(WorldLedger.belongs_to_player(data, state, path), path)
 
 
 func test_the_months_end_holds_every_metric_in_points_within_its_bounds() -> void:

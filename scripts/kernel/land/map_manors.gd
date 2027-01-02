@@ -30,7 +30,7 @@ static func _state_cache(state: GameState, name: String) -> Dictionary:
 ## The geometry that never changes (each cell's weight and area), kept on the
 ## repository. What depends on a state (a house's manors, a province's people) is
 ## kept on the state, under the same name and keyed by what it reads.
-static func repo_cache(repo: DataRepository) -> Dictionary:
+static func _repo_cache(repo: DataRepository) -> Dictionary:
 	var kept := repo.derived_cache.bucket(&"map_manors")
 	if kept.is_empty():
 		kept.merge({"weight": {}, "area": {}})
@@ -77,15 +77,15 @@ static func find(repo: DataRepository, text: String) -> int:
 ## cells' neighbour lists (two land cells of different provinces sharing an
 ## edge). Geometry, cached per repo.
 static func province_neighbours(repo: DataRepository) -> Dictionary:
-	var c := repo_cache(repo)
+	var c := _repo_cache(repo)
 	if not c.has("neighbours"):
 		var out: Dictionary = {}
 		for id: int in repo.manors:
-			var mine := LandMap.of(repo).begins.province_of(id)
+			var mine := LandMap.begins(repo).province_of(id)
 			if mine == "":
 				continue
 			for n: int in ((repo.cells.get(id, {}) as Dictionary).get("neighbor_ids", PackedInt32Array()) as PackedInt32Array):
-				var other := LandMap.of(repo).begins.province_of(n)
+				var other := LandMap.begins(repo).province_of(n)
 				if other == "" or other == mine:
 					continue
 				if not out.has(mine):
@@ -101,7 +101,7 @@ static func province_neighbours(repo: DataRepository) -> Dictionary:
 ## provinces in code order — deterministic, and a planar map rarely needs
 ## more than a handful of levels. Cached per repo.
 static func province_shades(repo: DataRepository, levels: int) -> Dictionary:
-	var c := repo_cache(repo)
+	var c := _repo_cache(repo)
 	var key := "shades_%d" % levels
 	if not c.has(key):
 		var adjacent := province_neighbours(repo)
@@ -256,7 +256,7 @@ static func set_owner(repo: DataRepository, state: GameState, cell_id: int, fami
 	state.country.log_manor(Change.Entry.of(state.tick, str(cell_id), ChangeLog.OWNER, reason).between(from, family))
 	# a war workshop's rate is the crown's order: it does not pass with the land
 	if family != crown(state):
-		ManorBuildings.forget_rate(state, cell_id)
+		ManorBuildings._forget_rate(state, cell_id)
 	return true
 
 ## Who CONTROLS a province: the house holding the most
@@ -318,15 +318,16 @@ static func controlled_provinces(repo: DataRepository, state: GameState) -> Arra
 	var c := StateCache.of(state, &"map_manors")
 	var sig := hash([repo.get_instance_id(), state.land.houses_revision, state.land.tree_revision,
 		crown(state), state.house_was])
-	if c.has("control") and int(c["control"]["sig"]) == sig:
-		return c["control"]["provinces"]
+	if c.get("control_key") == sig:
+		return c["controlled"]
 	var out: Array = []
 	var codes: Array = repo.provinces.keys()
 	codes.sort()
 	for code: String in codes:
 		if crown_controls(repo, state, code):
 			out.append(code)
-	c["control"] = {"sig": sig, "provinces": out}
+	c["control_key"] = sig
+	c["controlled"] = out
 	return out
 
 ## The province the player's view opens on: the controlled province holding the realm's capital, else the first
@@ -380,9 +381,9 @@ static func manors_of_house(repo: DataRepository, state: GameState, family: Stri
 
 ## Polygon area in native px².
 static func area_of(repo: DataRepository, cell_id: int) -> float:
-	var c := repo_cache(repo)
+	var c := _repo_cache(repo)
 	if not c["area"].has(cell_id):
-		var poly := MapEconomy.cell_polygon(repo, repo.cells.get(cell_id, {"vertex_ids": PackedInt32Array()}))
+		var poly := MapEconomy._cell_polygon(repo, repo.cells.get(cell_id, {"vertex_ids": PackedInt32Array()}))
 		var sum := 0.0
 		for i in poly.size():
 			var a := poly[i]
@@ -392,11 +393,11 @@ static func area_of(repo: DataRepository, cell_id: int) -> float:
 	return c["area"][cell_id]
 
 static func land_value_of(repo: DataRepository, cell_id: int) -> float:
-	return MapEconomy.land_value(repo, repo.cells.get(cell_id, {}))
+	return MapEconomy._land_value(repo, repo.cells.get(cell_id, {}))
 
 ## area x land value: the manor's share of its province's country folk.
-static func weight_of(repo: DataRepository, cell_id: int) -> float:
-	var c := repo_cache(repo)
+static func _weight_of(repo: DataRepository, cell_id: int) -> float:
+	var c := _repo_cache(repo)
 	if not c["weight"].has(cell_id):
 		c["weight"][cell_id] = area_of(repo, cell_id) * maxf(land_value_of(repo, cell_id), 0.01)
 	return c["weight"][cell_id]
@@ -465,13 +466,15 @@ static func people_by_field(repo: DataRepository, state: GameState, province_cod
 	var burg_cells: Array = []
 	var burg_weights := PackedFloat64Array()
 	for id: int in cells:
-		weights.append(weight_of(repo, id))
+		weights.append(_weight_of(repo, id))
 		var burg := burg_of(repo, id)
 		if burg != "":
 			burg_cells.append(id)
 			burg_weights.append(float(repo.burgs[burg].population))
-	return {"rural_population": apportion(cells, weights, __folk_of(repo, state, province_code, "rural_population")),
-		"urban_population": apportion(burg_cells, burg_weights, __folk_of(repo, state, province_code, "urban_population"))}
+	var out: Dictionary[String, Dictionary] = {}
+	out["rural_population"] = apportion(cells, weights, __folk_of(repo, state, province_code, "rural_population"))
+	out["urban_population"] = apportion(burg_cells, burg_weights, __folk_of(repo, state, province_code, "urban_population"))
+	return out
 
 ## The province's people of one kind (WorldField.PEOPLE), 0 where nothing says.
 static func __folk_of(repo: DataRepository, state: GameState, province_code: String, field: String) -> int:
@@ -500,7 +503,7 @@ static func target_point_m(repo: DataRepository, kind: String, id: String) -> Ve
 static func target_cell(repo: DataRepository, kind: String, id: String) -> int:
 	if not kind in EnemyHost.AT_TOWNS:
 		return int(id) if repo.manors.has(int(id)) else -1
-	var kept := repo_cache(repo)   # burg code -> its manor cell
+	var kept := _repo_cache(repo)   # burg code -> its manor cell
 	if not kept.has("town_cells"):
 		var map: Dictionary = {}
 		var ids: Array = repo.manors.keys()

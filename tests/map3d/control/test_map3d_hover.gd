@@ -84,15 +84,15 @@ func test_a_settlement_shows_its_name_beside_the_cursor() -> void:
 	assert_eq(v._picker.hover_tooltip(), "", "open land names nothing, as on the 2D map")
 
 
-## A landmark's hover: its name, then its lines in words (MapObjects.landmark_lines
+## A landmark's hover: its name, then its lines in words (MapObjects._landmark_lines
 ## are messages, worded by the view), never a message's raw fields.
 func test_a_landmark_shows_its_name_and_its_lines_in_words() -> void:
 	var v := _view()
 	var data := session.kernel.data
-	var m: Dictionary = Elevation.landmarks(data)[0]
-	v._picker.hover_pick(MapTarget.landmark(int(m["cell"])), Vector2(200, 150))
-	var want := PackedStringArray([String(m["name"])])
-	want.append_array(Words.each(session.kernel.names, MapObjects.landmark_lines(data, session.kernel.state, int(m["cell"]))))
+	var m := Elevation.landmarks(data)[0]
+	v._picker.hover_pick(MapTarget.landmark(m.cell), Vector2(200, 150))
+	var want := PackedStringArray([m.name])
+	want.append_array(Words.each(session.kernel.names, MapObjects._landmark_lines(data, session.kernel.state, m.cell)))
 	assert_eq(v._picker.hover_tooltip(), "\n".join(want))
 	assert_false(v._picker.hover_tooltip().contains("\"key\""), "no raw message")
 

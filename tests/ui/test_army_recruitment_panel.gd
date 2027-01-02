@@ -190,7 +190,7 @@ func test_quote_shows_engine_monthly_wages_in_affordable_and_refused_states() ->
 		session.fixture(func(s: GameState) -> void: s.realm.treasury = gold)
 		panel.refresh_quote()
 		var quote: RecruitmentProject.Quote = panel.offer()
-		var monthly := int(quote.quality["monthly_wages"])
+		var monthly := quote.monthly_wages
 		assert_string_contains(panel.quote_text(), "Military wages: %s gold / month" % UiPalette.format_int(monthly))
 
 func test_completed_assembly_displays_actual_survivors_instead_of_quoted_share() -> void:

@@ -33,7 +33,7 @@ func __decree(law: String, value: String) -> OrderOutcome:
 
 func __all_arrive() -> void:
 	for courier: Courier in s.post.couriers.duplicate():
-		CourierArrivals.deliver(repo, s, courier)
+		CourierArrivals._deliver(repo, s, courier)
 	s.post.couriers.clear()
 
 
@@ -52,7 +52,7 @@ func __told(ahead: LawAhead) -> int:
 func test_a_law_of_the_markets_tells_the_price_of_bread() -> void:
 	for law: String in repo.laws:
 		var value := __others(law)[0]
-		var sheet := LawAhead.of(repo, s, law, value)
+		var sheet := LawAhead._of(repo, s, law, value)
 		var bread := __figure(sheet.monthly, LawAhead.BREAD)
 		if not law in ProvinceMarkets.LAWS:
 			assert_null(bread, law)
@@ -63,10 +63,10 @@ func test_a_law_of_the_markets_tells_the_price_of_bread() -> void:
 		assert_eq([bread.now_known, bread.then_known, bread.moves()], [false, false, false], law)
 		assert_gt(__told(sheet), s.land.provinces_of(repo.resolve_realm("player_realm")).size(), "a piece at a time")
 		assert_eq([bread.now_known, bread.then_known], [true, true], law)
-		var ahead := MarketAhead.of(repo, s, "", "civil", [MarketLever.decree(law, value)])
+		var ahead := MarketAhead._of(repo, s, "", "civil", [MarketLever._decree(law, value)])
 		assert_eq([bread.now, bread.then], [float(ahead.gold()), float(ahead.gold(0))], law)
 		assert_eq(bread.good, -1, "cheaper is better for the crown")
-	var rationed := LawAhead.of(repo, s, "grain_ration", "ration")
+	var rationed := LawAhead._of(repo, s, "grain_ration", "ration")
 	__told(rationed)
 	var bread := __figure(rationed.monthly, LawAhead.BREAD)
 	assert_lt(bread.then, bread.now)
@@ -75,18 +75,18 @@ func test_a_law_of_the_markets_tells_the_price_of_bread() -> void:
 ## As things stand is the same for every value of a law: a sheet of the law read before hands its look on.
 func test_another_value_of_the_same_law_takes_the_look_over() -> void:
 	var values := __others("tariff_rate")
-	var first := LawAhead.of(repo, s, "tariff_rate", values[0])
+	var first := LawAhead._of(repo, s, "tariff_rate", values[0])
 	__told(first)
 	var was := __figure(first.monthly, LawAhead.BREAD)
-	var second := LawAhead.of(repo, s, "tariff_rate", values[1], first)
+	var second := LawAhead._of(repo, s, "tariff_rate", values[1], first)
 	var bread := __figure(second.monthly, LawAhead.BREAD)
 	assert_eq([bread.now_known, bread.then_known], [true, false], "as it stands is told at once")
 	assert_eq(bread.now, was.now)
-	assert_eq(__told(second), MarketAhead.MONTHS + 2, "the value's trial alone")
-	assert_eq(bread.then, float(MarketAhead.of(repo, s, "", "civil",
-		[MarketLever.decree("tariff_rate", values[1])]).gold(0)))
-	assert_true(LawAhead.of(repo, s, "tariff_rate", values[0], second).is_known(), "a value looked at before")
-	var other := LawAhead.of(repo, s, "grain_ration", "ration", second)
+	assert_eq(__told(second), MarketAhead._MONTHS + 2, "the value's trial alone")
+	assert_eq(bread.then, float(MarketAhead._of(repo, s, "", "civil",
+		[MarketLever._decree("tariff_rate", values[1])]).gold(0)))
+	assert_true(LawAhead._of(repo, s, "tariff_rate", values[0], second).is_known(), "a value looked at before")
+	var other := LawAhead._of(repo, s, "grain_ration", "ration", second)
 	assert_false(__figure(other.monthly, LawAhead.BREAD).now_known, "another law looks for itself")
 
 
@@ -126,7 +126,7 @@ func __figure(of: Array[LawAhead.Figure], what: String) -> LawAhead.Figure:
 func test_asking_changes_nothing() -> void:
 	var before := JSON.stringify(s.to_dict())
 	for law: String in ["tax_rate", "grain_ration", "church_policy", "plunder"]:
-		LawAhead.of(repo, s, law, __others(law)[0])
+		LawAhead._of(repo, s, law, __others(law)[0])
 	assert_eq(JSON.stringify(s.to_dict()), before)
 
 
@@ -134,12 +134,12 @@ func test_the_figures_are_those_of_the_law_once_it_has_arrived() -> void:
 	for law: String in repo.laws:
 		for value in __others(law):
 			before_each()
-			var said := LawAhead.of(repo, s, law, value)
+			var said := LawAhead._of(repo, s, law, value)
 			var was: Dictionary = s.realm.figures()
 			assert_true(__decree(law, value).ok, "%s %s" % [law, value])
 			var fees := s.realm.treasury - float(was["treasury"])
 			__all_arrive()
-			var stands := LawAhead.of(repo, s, law, value)
+			var stands := LawAhead._of(repo, s, law, value)
 			assert_eq(__rows(stands.monthly, "now"), __rows(said.monthly, "then"), "%s %s: a month" % [law, value])
 			assert_true(stands.once.is_empty(), "%s %s: it is paid once" % [law, value])
 			for figure in said.once:
@@ -160,7 +160,7 @@ func test_whom_it_would_move_is_whom_it_moves() -> void:
 	for law: String in repo.laws:
 		for value in __others(law):
 			before_each()
-			var said := LawAhead.of(repo, s, law, value).judged.judged()
+			var said := LawAhead._of(repo, s, law, value).judged.judged()
 			var did := __decree(law, value).judged()
 			assert_eq(said, did, "%s %s" % [law, value])
 			minded += said.size()
@@ -168,7 +168,7 @@ func test_whom_it_would_move_is_whom_it_moves() -> void:
 
 
 func test_the_tax_brings_what_the_month_pays() -> void:
-	var said := LawAhead.of(repo, s, "tax_rate", "7")
+	var said := LawAhead._of(repo, s, "tax_rate", "7")
 	assert_gt(__figure(said.monthly, LawAhead.DUES).then, __figure(said.monthly, LawAhead.DUES).now)
 	__decree("tax_rate", "7")
 	__all_arrive()
@@ -186,16 +186,16 @@ func test_the_tax_brings_what_the_month_pays() -> void:
 
 
 func test_a_law_says_which_of_the_realms_figures_it_moves() -> void:
-	var tax := LawAhead.of(repo, s, "tax_rate", "7")
+	var tax := LawAhead._of(repo, s, "tax_rate", "7")
 	assert_true(tax.touches("unrest"))
 	assert_true(tax.touches("peasant_contentment"), "a higher tax costs the people's contentment too")
 	assert_false(tax.touches("legitimacy"))
-	assert_true(LawAhead.of(repo, s, "justice_severity", "5").touches("peasant_contentment"))
+	assert_true(LawAhead._of(repo, s, "justice_severity", "5").touches("peasant_contentment"))
 
 
 func test_the_councillor_who_minds_most_is_the_one_it_cost_most() -> void:
 	var outcome := __decree("tax_rate", "10")
-	var against := LawJudgement.objection(s, outcome)
+	var against := LawJudgement._objection(s, outcome)
 	assert_not_null(against)
 	var sums := outcome.judged()
 	assert_true(against.speaker in s.people.council.values())
@@ -207,17 +207,17 @@ func test_the_councillor_who_minds_most_is_the_one_it_cost_most() -> void:
 
 
 func test_nobody_objects_to_what_moved_nobody() -> void:
-	assert_null(LawJudgement.objection(s, __decree("no_feuds", "on")))
+	assert_null(LawJudgement._objection(s, __decree("no_feuds", "on")))
 	var refused := OrderOutcome.refused("LAW_SET", Msg.make("order.refused.law_no_gold"))
-	assert_null(LawJudgement.objection(s, refused))
+	assert_null(LawJudgement._objection(s, refused))
 
 
 ## The month as it is stays kept while the king looks at one value after another, and what a land yields is read anew as soon
 ## as anything it depends on moves.
 func test_the_month_as_it_is_is_worked_out_once_and_follows_the_land() -> void:
-	LawAhead.of(repo, s, "tax_rate", "7")
+	LawAhead._of(repo, s, "tax_rate", "7")
 	var worked_out := RealmEconomy.compute_count
-	var said := LawAhead.of(repo, s, "tax_rate", "8")
+	var said := LawAhead._of(repo, s, "tax_rate", "8")
 	assert_lte(RealmEconomy.compute_count - worked_out, s.land.provinces_of(repo.resolve_realm("player_realm")).size(), "each province for the value looked at, and no more")
 	worked_out = RealmEconomy.compute_count
 	RealmEconomy.realm(repo, s)
@@ -238,11 +238,11 @@ func test_the_month_as_it_is_is_worked_out_once_and_follows_the_land() -> void:
 	}
 	for what: String in moves:
 		var was := __figures(said)
-		var before := RealmEconomy.province_key(repo, s, province)
+		var before := RealmEconomy._province_key(repo, s, province)
 		moves[what].call()
-		assert_ne(RealmEconomy.province_key(repo, s, province), before, what)
-		said = LawAhead.of(repo, s, "tax_rate", "8")
-		assert_eq(__figures(said), __figures(LawAhead.of(repo, s.copy(), "tax_rate", "8")), what + ": as one works it out who has kept nothing")
+		assert_ne(RealmEconomy._province_key(repo, s, province), before, what)
+		said = LawAhead._of(repo, s, "tax_rate", "8")
+		assert_eq(__figures(said), __figures(LawAhead._of(repo, s.copy(), "tax_rate", "8")), what + ": as one works it out who has kept nothing")
 		if what in ["more people", "another lord", "the tax there"]:
 			assert_ne(__figures(said), was, what)
 

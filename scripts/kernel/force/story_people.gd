@@ -26,7 +26,7 @@ static func moves_needed(state: GameState, move: MenMove.OfCohort) -> bool:
 ## Edits the moves of a unit-wide transfer so that none
 ## of its deaths is somebody needed: another man of the same unit falls in their
 ## place, so the unit loses as many. The last man standing is wounded instead.
-static func spare_the_dead(state: GameState, moves: Array[MenMove.OfCohort]) -> void:
+static func _spare_the_dead(state: GameState, moves: Array[MenMove.OfCohort]) -> void:
 	for move: MenMove.OfCohort in moves.duplicate():
 		if move.to != "dead" or not moves_needed(state, move):
 			continue

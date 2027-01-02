@@ -18,5 +18,5 @@ func to_dict() -> Dictionary:
 func fingerprint() -> int:
 	return hash([action_code, params, target])
 
-static func from_dict(d: Dictionary) -> ActionRequest:
+static func _from_dict(d: Dictionary) -> ActionRequest:
 	return make(d.get("action_code", ""), d.get("params", {}), d.get("target", ""))

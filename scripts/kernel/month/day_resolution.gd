@@ -36,8 +36,6 @@ var battle_step := ""  ## in a substep: "contacted", then "fighting"; "" before 
 var substep_battle_ids: Array[int] = []  ## the battles begun in this substep that stop the clock (BattleStruggle)
 var processed_battle_ids: Array[int] = []  ## the battles that have fought today
 var decision_sequence := 0
-## What the day waits on the king for, as the battle asks it (Progress.decision); {} for nothing.
-var pending_decision := {}
 var consumed_tokens: Array[String] = []  ## the questions that were answered
 var journal := DayJournal.new()
 var substep_count := DEFAULT_SUBSTEP_COUNT
@@ -46,9 +44,15 @@ var substep_order: Array[String] = []
 var day_battle_order: Array[String] = []
 var substep_protocol_version := 0
 var protocol_version := 0
-@export_group(UNLESS_AT_REST)
+@export_group(_UNLESS_AT_REST)
 var acknowledged_encounters: Array[int] = []  ## the battles whose beginning the king has seen
 var march_entries: Dictionary[String, DayColumn] = {}  ## the regiments on the march, by code
+## What the day waits on the king for; null for nothing.
+var pending_decision: KingQuestion = null
+
+
+func _new_part(field: String) -> StateRecord:
+	return KingQuestion.new() if field == "pending_decision" else super._new_part(field)
 
 
 func to_dict() -> Dictionary:
@@ -145,7 +149,8 @@ static func __battle_cursor_error(tx: Dictionary) -> Variant:
 			if not __whole_cursor(id) or seen.has(id):
 				return Msg.diag("day_resolution.saved_battle_ids_not_unique_whole", {"detail": field})
 			seen[id] = true
-	if not tx.get("pending_decision", null) is Dictionary or not tx.get("battle_step", null) is String:
+	var asked: Variant = tx.get("pending_decision")
+	if not (asked == null or asked is Dictionary) or not tx.get("battle_step", null) is String:
 		return Msg.diag("day_resolution.saved_battle_decision_step_invalid")
 	var step: String = tx["battle_step"]
 	var ids: Array = tx["battle_ids"]
@@ -161,8 +166,8 @@ static func __battle_cursor_error(tx: Dictionary) -> Variant:
 		for i: int in ids.size():
 			if (ids[i] in processed) != (i < index):
 				return Msg.diag("day_resolution.saved_battle_cursor_disagrees_processed")
-	var pending: Dictionary = tx["pending_decision"]
-	if not pending.is_empty():
+	if asked != null and not (asked as Dictionary).is_empty():
+		var pending: Dictionary = asked
 		if String(pending.get("kind", "")) in [SIEGE_QUESTION, SIEGE_EVENT]:
 			return "" if tx["phase"] == "SIEGES" else Msg.diag("day_resolution.saved_siege_question_outside_sieges")
 		if step == "" or not __whole_cursor(pending.get("battle_id", -1)):
@@ -181,33 +186,32 @@ static func __battle_cursor_error(tx: Dictionary) -> Variant:
 func acknowledge(token: String, choice: String) -> DecisionReply:
 	if token in consumed_tokens:
 		return DecisionReply.new(DecisionReply.DUPLICATE)
-	if pending_decision.is_empty() or String(pending_decision.get("token", "")) != token:
+	if pending_decision == null or pending_decision.token != token:
 		return DecisionReply.new(DecisionReply.STALE)
-	if not choice in (pending_decision.get("choices", []) as Array):
+	if not choice in pending_decision.choices:
 		return DecisionReply.new(DecisionReply.INVALID)
 	touch()
 	consumed_tokens.append(token)
 	var reply := DecisionReply.new()
-	reply.kind = String(pending_decision.get("kind", ""))
+	reply.kind = pending_decision.kind
 	if reply.kind == "encounter":
-		var battle_id := int(pending_decision.get("battle_id", 0))
+		var battle_id := pending_decision.battle_id
 		if not battle_id in acknowledged_encounters:
 			acknowledged_encounters.append(battle_id)
-	pending_decision = {}
+	pending_decision = null
 	return reply
 
 
 ## An answer the battle took although the question did not name it.
 func allow(choice: String) -> void:
 	touch()
-	if not choice in pending_decision["choices"]:
-		pending_decision["choices"].append(choice)
+	if not choice in pending_decision.choices:
+		pending_decision.choices.append(choice)
 
 
-func block_on_encounter(battle_id: int) -> Dictionary:
+func block_on_encounter(battle_id: int) -> KingQuestion:
 	touch()
 	decision_sequence += 1
-	pending_decision = {"token": "%d:%d:%d:%d" % [absolute_day, substep_index, battle_id, decision_sequence],
-		"kind": "encounter", "battle_id": battle_id, "substep_index": substep_index,
-		"choices": ["continue"], "selected": ""}
+	pending_decision = KingQuestion.of_battle("encounter",
+		"%d:%d:%d:%d" % [absolute_day, substep_index, battle_id, decision_sequence], ["continue"], battle_id)
 	return pending_decision

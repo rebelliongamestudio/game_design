@@ -4,7 +4,7 @@ extends RefCounted
 ## the stormers reach them; when a town can be stormed at all, and when a host wants to.
 ## SiegeSystem owes the storm and says what it wins.
 
-const BEARINGS: Array[int] = [0, 30, -30, 60, -60, 90, -90, 120, -120, 150, -150, 180]
+const __BEARINGS: Array[int] = [0, 30, -30, 60, -60, 90, -90, 120, -120, 150, -150, 180]
 
 
 ## Whether the town of `rec` can be stormed: an open town at any time, walls and a citadel by a
@@ -35,7 +35,7 @@ static func __under_way(repo: DataRepository, state: GameState, id: String) -> B
 	var rec := Siege.by_id(state, id)
 	var battle := BattleContacts.battle_at(state, rec.town)
 	return battle if battle != null and battle.att.units.any(func(code: String) -> bool:
-		return ArmySystem.realm_of(repo, code, state) == rec.attacker) else null
+		return Units.realm_of(repo, code, state) == rec.attacker) else null
 
 
 ## Whether the storm of record `id`, ordered or fought today, is off for want of food: somebody still
@@ -123,7 +123,7 @@ static func __storm_power(repo: DataRepository, state: GameState, id: String) ->
 
 
 static func __power(repo: DataRepository, state: GameState, id: String, code: String, storms: bool) -> int:
-	return int(BattleStrength.unit(repo, state, code, storms, [], -1, 0, Siege.by_id(state, id).town).get("power", 0))
+	return BattleStrength.unit(repo, state, code, storms, [], -1, 0, Siege.by_id(state, id).town).power
 
 
 ## The day's storms: every record whose assault flag is up, a host's or the crown's, sends its
@@ -209,12 +209,12 @@ static func __go_in(repo: DataRepository, state: GameState, battle: Battle, town
 	var from := Units.at_m(repo, state, column)
 	var before := entry.facing_deg if entry.facing_deg >= 0 else -1
 	var spot := __beside(repo, state, column, guard)
-	if spot.is_empty():
+	if spot == null:
 		return false
 	if battle != null and Battle.of(state, guard) == null \
 			and not BattleContacts.join_event(repo, state, battle, guard, events):
 		return false
-	__place(state, column, spot["at"], int(spot["facing_deg"]))
+	__place(state, column, spot.at, spot.facing_deg)
 	if __open_battle(repo, state, town, column, guard, events) if battle == null \
 			else BattleContacts.join_event(repo, state, battle, column, events):
 		return true
@@ -228,7 +228,7 @@ static func __open_battle(repo: DataRepository, state: GameState, town: String, 
 	return BattleContacts.start_battle(repo, state, column, guard, town, events, true)
 
 
-## Stand unit `code` at `at`, facing `face` degrees (below 0: nowhere yet).
+## __Stand unit `code` at `at`, facing `face` degrees (below 0: nowhere yet).
 static func __place(state: GameState, code: String, at: Vector2i, face: int) -> void:
 	var entry := Regiment.edit_of(state, code)
 	ArmyGround.stand_at(entry, at)
@@ -255,8 +255,8 @@ static func __come_up(repo: DataRepository, state: GameState, battle: Battle, co
 		return
 	for foe: String in foes:
 		var spot := __beside(repo, state, code, foe)
-		if not spot.is_empty():
-			__place(state, code, spot["at"], int(spot["facing_deg"]))
+		if spot != null:
+			__place(state, code, spot.at, spot.facing_deg)
 			return
 
 
@@ -273,10 +273,16 @@ static func _at_walls(repo: DataRepository, state: GameState, town: String, code
 	return MapCoords.within_m(at, point, reach) or BattleCells.touch(repo, at, point)
 
 
+## A place to strike a foe from, metres, and the way it faces.
+class __Stand:
+	var at := Vector2i.ZERO
+	var facing_deg := 0
+
+
 ## Where `code` strikes `foe` from, front to him: `{at, facing_deg}`. Of the open places round him,
 ## half its reach from his block so that rounding never takes the pair out of it, the one that
 ## fewest other blocks of a battle stand on, and of those the nearest to `code`. {} when none is open.
-static func __beside(repo: DataRepository, state: GameState, code: String, foe: String) -> Dictionary:
+static func __beside(repo: DataRepository, state: GameState, code: String, foe: String) -> __Stand:
 	var from := Units.at_m(repo, state, code)
 	var at := Units.at_m(repo, state, foe)
 	var cell := BattleCells.cell_m(repo)
@@ -290,14 +296,19 @@ static func __beside(repo: DataRepository, state: GameState, code: String, foe: 
 			if other != code and other != foe:
 				others.append(Units.at_m(repo, state, other))
 	var ranked: Array = []
-	for turn: int in BEARINGS:
+	for turn: int in __BEARINGS:
 		var away := bearing.rotated(deg_to_rad(turn))
 		var spot := at + Vector2i((away * gap).round())
 		if grid == null or (grid.clear(spot, spot) and grid.joins(from, spot)):
 			var crowd := others.filter(func(other: Vector2i) -> bool: return MapCoords.dist2(spot, other) < cell * cell).size()
 			ranked.append([crowd, MapCoords.dist2(spot, from), spot.x, spot.y, MapCoords.facing_deg(-away)])
 	ranked.sort()
-	return {} if ranked.is_empty() else {"at": Vector2i(int(ranked[0][2]), int(ranked[0][3])), "facing_deg": int(ranked[0][4])}
+	if ranked.is_empty():
+		return null
+	var out := __Stand.new()
+	out.at = Vector2i(ranked[0][2], ranked[0][3])
+	out.facing_deg = ranked[0][4]
+	return out
 
 
 ## `codes` by distance from `point`, ties in code order.

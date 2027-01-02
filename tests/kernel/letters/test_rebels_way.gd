@@ -27,7 +27,7 @@ func __letter(km: float) -> Missive:
 	s.day += repo.ai_doctrines[RaidHost.ROLE_REBEL].muster_days
 	var events := Play.hosts_tell(s, EnemyAi.step_day.bind(repo, s))
 	events.append_array(Play.hosts_tell(s, EnemyAi._think_day.bind(repo, s)))
-	return MissiveWriter.host_news(repo, s, events)
+	return MissiveWriter._host_news(repo, s, events)
 
 
 func __lines(m: Missive) -> Array:
@@ -43,14 +43,14 @@ func test_our_men_who_see_them_say_which_way_they_march() -> void:
 			way = ArmyRoute.heading_of(repo, s, code)
 	assert_ne(way, Vector2.ZERO)
 	assert_eq(m.facts[1].told()["params"]["compass"], MapCoords.compass_words(MapCoords.facing_deg(way)))
-	assert_false(Words.text(NameAnswers.of(repo, s), m.facts[1].told()).contains(repo.burg_label(s.force.hosts[host].target_id)),
+	assert_false(Words.text(NameAnswers._of(repo, s), m.facts[1].told()).contains(repo.burg_label(s.force.hosts[host].target_id)),
 		"it does not read the rebels' mind")
 
 
 func test_unseen_nobody_can_say() -> void:
 	var m := __letter(0.0)
 	assert_eq(__lines(m), ["letter.battle.host_news_advance_rebels", "letter.battle.host_way_unseen"])
-	assert_eq(Words.text(NameAnswers.of(repo, s), m.facts[1].told()), "None of our men has them in sight, so nobody can say where they are bound.")
+	assert_eq(Words.text(NameAnswers._of(repo, s), m.facts[1].told()), "None of our men has them in sight, so nobody can say where they are bound.")
 
 
 func test_men_seen_standing_are_not_told_as_marching() -> void:

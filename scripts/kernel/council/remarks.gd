@@ -18,11 +18,11 @@ static func settle_month(repo: DataRepository, state: GameState, report: TickRep
 	var seats := __with_a_matter(repo, state, report)
 	if seats.is_empty():
 		return
-	var deeds := Deeds._standing(repo, state).filter(func(deed: Deeds.Deed) -> bool:
+	var deeds := Deeds._standing(repo, state).filter(func(deed: Deeds._Deed) -> bool:
 		var age := state.tick - deed.tick
 		return age >= int(repo.bal("deed_from_months")) and age <= int(repo.bal("deed_until_months")))
 	for often in int(repo.bal("deed_most_remarks")):   # those nobody has spoken of yet come first
-		for deed: Deeds.Deed in deeds:
+		for deed: Deeds._Deed in deeds:
 			var said := state.court.remarks.filter(func(e: Change.Entry) -> bool: return e.about == deed.id)
 			if said.size() == often and __is_told(repo, state, deed, seats, said):
 				return
@@ -30,7 +30,7 @@ static func settle_month(repo: DataRepository, state: GameState, report: TickRep
 
 ## Whether one of `seats` has something new to say of `deed`, of which `said` was said before: it is
 ## written down.
-static func __is_told(repo: DataRepository, state: GameState, deed: Deeds.Deed, seats: Array[String],
+static func __is_told(repo: DataRepository, state: GameState, deed: Deeds._Deed, seats: Array[String],
 		said: Array[Change.Entry]) -> bool:
 	for seat in seats:
 		var who := state.people.council[seat] as String
@@ -49,7 +49,7 @@ static func __is_told(repo: DataRepository, state: GameState, deed: Deeds.Deed, 
 static func of(repo: DataRepository, state: GameState, tick: int, who: String) -> Variant:
 	for entry in state.court.remarks:
 		if entry.tick == tick and entry.source == who \
-				and Deeds._standing(repo, state).any(func(deed: Deeds.Deed) -> bool: return deed.id == entry.about):
+				and Deeds._standing(repo, state).any(func(deed: Deeds._Deed) -> bool: return deed.id == entry.about):
 			return entry.reason
 	return ""
 
@@ -68,11 +68,11 @@ static func __forget_unheard(state: GameState) -> void:
 ## propose that answers one.
 static func __with_a_matter(repo: DataRepository, state: GameState, report: TickReport) -> Array[String]:
 	var speak := {}
-	for concern: Dictionary in report.concerns:
-		speak[concern["seat"]] = true
-	for sug: Dictionary in report.suggestions:
-		if String(sug.get("source", "concern")) != "standing":
-			speak[sug["seat"]] = true
+	for concern: Concern in report.concerns:
+		speak[concern.seat] = true
+	for sug: Suggestion in report.suggestions:
+		if sug.source != Suggestion.STANDING:
+			speak[sug.seat] = true
 	var out: Array[String] = []
 	for seat: String in repo.seats:
 		if speak.has(seat) and state.people.characters.has(String(state.people.council.get(seat, ""))):
@@ -81,7 +81,7 @@ static func __with_a_matter(repo: DataRepository, state: GameState, report: Tick
 
 
 ## The key of the first line `seat` has about `deed` that nobody has said yet; "" for none.
-static func __line(repo: DataRepository, state: GameState, deed: Deeds.Deed, seat: String) -> String:
+static func __line(repo: DataRepository, state: GameState, deed: Deeds._Deed, seat: String) -> String:
 	var keys: Array[String] = [Deeds._LINE % deed.kind + seat]
 	if deed.seat == seat:
 		keys.push_front(Deeds._LINE % deed.kind + __SUCCESSOR)

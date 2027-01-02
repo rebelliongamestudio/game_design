@@ -17,7 +17,7 @@ func refusal(fee: float) -> Dictionary:
 		if not str(code) in own or HouseMen.is_kings(data, state, str(code)):
 			return Msg.make("order.refused.not_house_regiment", {"regiment": str(code), "house": family})
 	var soon := HouseSummons.refusal(data, state, family, wanted)
-	return soon if not Msg.is_ok(soon) else short_of(fee + __riders_fee())
+	return soon if not Msg.is_ok(soon) else _short_of(fee + __riders_fee())
 
 
 func carry_out() -> void:

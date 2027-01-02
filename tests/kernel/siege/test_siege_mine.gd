@@ -26,7 +26,7 @@ func _id() -> String:
 
 
 ## The mine half dug, and the timbers begin to give today; the king is far away.
-func _alarm() -> Dictionary:
+func _alarm() -> KingQuestion:
 	_dig()
 	state.siege.siege_to_write(_id())._set_mine(1500)
 	repo.battle_events[SiegeMine.EVENT].chance_permille = 1000
@@ -60,7 +60,7 @@ func test_the_map_is_told_of_the_mine_while_there_is_one() -> void:
 
 
 func _told() -> BattleMapView.Ring:
-	return BattlePresentation.map_snapshot(repo, state, repo.resolve_realm("player_realm")).sieges[0]
+	return BattlePresentation._map_snapshot(repo, state, repo.resolve_realm("player_realm")).sieges[0]
 
 
 func test_the_whole_mine_costs_its_price_and_breaches_the_walls() -> void:
@@ -93,23 +93,23 @@ func test_the_player_is_asked_and_the_day_waits() -> void:
 	state.siege.sieges[_id()].tunnel = null
 	var day := siege.engine.resolve_day(state)
 	assert_eq(day.status, Progress.BLOCKED)
-	assert_eq(day.decision["kind"], SiegeMine.KIND)
-	var view := BattlePresentation.decision(repo, state, day.decision) as DecisionView.Event
+	assert_eq(day.decision.kind, SiegeMine.KIND)
+	var view := BattlePresentation._decision(repo, state, day.decision) as DecisionView.Event
 	assert_eq(view.event_id, "ev_36")
 	assert_eq(view.options.size(), 4)
 	var saved := SuiteData.reloaded(state)
 	assert_true(saved.day_resolution.refusal().is_empty(), "a save made while it waits is read")
-	var token := String(day.decision["token"])
+	var token := day.decision.token
 	for s: GameState in [state, saved]:
 		assert_true(siege.engine.resolve_decision(s, token, "reroute").is_ok())
 		assert_eq(siege.engine.resolve_day(s).status, Progress.COMPLETE)
 		assert_eq(s.siege.sieges[_id()].mine, 1400, "a fifth lost, and the day's digging")
-	assert_eq(SaveLoad.state_hash(saved), SaveLoad.state_hash(state))
+	assert_eq(SaveLoad._state_hash(saved), SaveLoad._state_hash(state))
 
 
 ## What an unattended run answers, and a host's commander for his own mine.
 func test_a_commander_takes_the_steadiest_answer_he_can_pay_for() -> void:
-	assert_false(_alarm().is_empty())
+	assert_not_null(_alarm())
 	assert_eq(SiegeMine.commander_choice(repo, state, _id()), "shore")
 
 
@@ -129,18 +129,18 @@ func test_without_timber_it_cannot_be_shored() -> void:
 	var asked := _alarm()
 	state.realm.grain = 10
 	assert_eq(SiegeMine.choose(repo, state, asked, "shore").error, Msg.make("siege.mine.no_timber"))
-	assert_false("shore" in SiegeMine.question(repo, state)["choices"])
+	assert_false("shore" in SiegeMine.question(repo, state).choices)
 
 
 func test_digging_on_may_bury_men_and_the_work() -> void:
 	var asked := _alarm()
-	var lead := SiegeOrders.commander(repo, state, siege.town)
+	var lead := SiegeGround.commander(repo, state, siege.town)
 	var men := ArmySystem.fit_count(repo, state, lead)
 	__risk(1000)
 	assert_true(SiegeMine.choose(repo, state, asked, "continue").is_ok())
 	assert_eq(siege.record().mine, 0)
 	assert_eq(ArmySystem.fit_count(repo, state, lead), men - int(repo.bal("siege_mine_collapse_dead")))
-	assert_eq(_kinds().back(), SiegeMine.COLLAPSED)
+	assert_eq(_kinds().back(), SiegeMine._COLLAPSED)
 
 
 func test_digging_on_may_hold() -> void:
@@ -161,7 +161,7 @@ func test_a_mine_given_up_sends_its_men_to_the_blockade() -> void:
 	SiegeMine.choose(repo, state, _alarm(), "stop")
 	assert_eq(siege.record().mine, 0)
 	assert_eq([siege.record().alloc["mine"], siege.record().alloc["blockade"]], [0, 200])
-	assert_true(SiegeMine.question(repo, state).is_empty())
+	assert_null(SiegeMine.question(repo, state))
 
 
 func test_the_alarm_waits_its_days_and_a_part_of_the_work() -> void:
@@ -169,15 +169,15 @@ func test_the_alarm_waits_its_days_and_a_part_of_the_work() -> void:
 	__risk(0)
 	var first := state.siege.sieges[_id()].tunnel.token
 	state.siege.siege_to_write(_id())._set_mine(1500)
-	assert_true(SiegeMine.question(repo, state).is_empty(), "not twice a day")
+	assert_null(SiegeMine.question(repo, state), "not twice a day")
 	assert_eq(state.siege.sieges[_id()].tunnel.token, first)
 	_dig()
 	state.siege.siege_to_write(_id())._set_mine(500)
 	repo.battle_events[SiegeMine.EVENT].chance_permille = 1000
-	assert_true(SiegeMine.question(repo, state).is_empty(), "too short to fall in")
+	assert_null(SiegeMine.question(repo, state), "too short to fall in")
 	repo.battle_events.clear()
 	state.siege.siege_to_write(_id())._set_mine(1500)
-	assert_true(SiegeMine.question(repo, state).is_empty(), "no such event, no danger")
+	assert_null(SiegeMine.question(repo, state), "no such event, no danger")
 	assert_null(siege.record().tunnel, "and not looked at")
 
 
@@ -197,11 +197,11 @@ func test_of_two_sieges_the_first_is_drawn_once_when_the_second_asks() -> void:
 			state.rng = Rng.new(tried)
 			break
 	var asked := SiegeMine.question(repo, state)
-	assert_eq(asked["siege"], second)
+	assert_eq(asked.siege, second)
 	assert_eq(state.siege.sieges[first].tunnel.checked, state.absolute_day())
 	assert_true(SiegeMine.choose(repo, state, asked, "reroute").is_ok())
 	var stream: Dictionary = state.rng.to_dict()
-	assert_true(SiegeMine.question(repo, state).is_empty())
+	assert_null(SiegeMine.question(repo, state))
 	assert_eq(state.rng.to_dict(), stream, "nothing is drawn again")
 	assert_eq(state.siege.sieges[first].tunnel.token, "")
 
@@ -244,7 +244,7 @@ func test_a_host_digs_without_gold_and_the_king_is_told() -> void:
 	HostIntent.turn(repo, state, host, "SIEGE", "test")
 	record.target_kind = "town"
 	record.target_id = town
-	EnemyHostMarch._ensure_deployments(repo, state)
+	EnemyHostMarch.ensure_deployments(repo, state)
 	state.siege.sieges.clear()
 	SiegeOpening.ensure_for(repo, state, host)
 	var events := Play.sieges_day(repo, state)

@@ -46,15 +46,15 @@ func test_food_weights_count_captive_wounds_once_and_follow_current_holder() -> 
 
 func test_guards_reduce_both_combat_reads_without_changing_personnel_or_wages() -> void:
 	var before := StateRecord.save_table(state.force.military_cohorts)
-	var wages := int(MilitaryQuality.profile(repo, state, code)["monthly_wages"])
-	var strength := int(BattleStrength.unit(repo, state, code, true)["power"])
+	var wages := MilitaryQuality.profile(repo, state, code).monthly_wages
+	var strength := BattleStrength.unit(repo, state, code, true).power
 	var old_power := ArmyPower.power(repo, state, code, "attack")
 	_hold()
-	assert_lt(int(BattleStrength.unit(repo, state, code, true)["power"]), strength)
+	assert_lt(BattleStrength.unit(repo, state, code, true).power, strength)
 	assert_lt(ArmyPower.power(repo, state, code, "attack"), old_power)
 	assert_eq(StateRecord.save_table(state.force.military_cohorts), before)
 	assert_eq(ArmySystem.fit_count(repo, state, code), 100)
-	assert_eq(int(MilitaryQuality.profile(repo, state, code)["monthly_wages"]), wages)
+	assert_eq(MilitaryQuality.profile(repo, state, code).monthly_wages, wages)
 
 func test_prisoner_load_slows_actual_step_speed_and_forecast() -> void:
 	var step := ArmyRoute.day_step_m(repo, state, code)
@@ -78,9 +78,9 @@ func test_hand_computed_guard_ceiling_cap_and_pace() -> void:
 	state.force.military_cohorts["burden_commoner"]["fit"] = 3
 	state.force.military_cohorts["burden_noble"]["fit"] = 0
 	assert_eq(PrisonerBurden.guard_count(repo, state, code), 3)
-	var bonus: Array[Dictionary] = [{"category": "action", "source": "guard_test:bonus",
-		"permille": 3000, "reason": "An action bonus cannot create combatants from guards"}]
-	assert_eq(int(BattleStrength.unit(repo, state, code, true, bonus)["power"]), 0)
+	var bonus: Array[BattleStrength.Factor] = [BattleStrength.Factor.new("action", "guard_test:bonus", 3000,
+		"An action bonus cannot create combatants from guards")]
+	assert_eq(BattleStrength.unit(repo, state, code, true, bonus).power, 0)
 	assert_eq(ArmyPower.power(repo, state, code, "attack"), 0)
 	assert_eq(ArmySystem.fit_count(repo, state, code), 3)
 

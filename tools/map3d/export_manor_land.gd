@@ -1,7 +1,7 @@
 extends SceneTree
 ## Export each manor's chief good for the 3D bake (the fields
 ## round the villages are sown by what the manor works). The game decides a
-## manor's default focus in GDScript (ManorFocus.default_focus — coast, peak,
+## manor's default focus in GDScript (ManorFocus._default_focus — coast, peak,
 ## high ground, biome, in manor_focus.csv's own order); bake_world.py reads
 ## this file instead of re-deriving it, so the two can never disagree. The
 ## campaign's STARTING focus: a focus the player changes later does not
@@ -17,10 +17,10 @@ extends SceneTree
 func _init() -> void:
 	var repo := DataRepository.load_all("res://data")
 	if repo == null:
-		push_error("export_manor_land: data failed to load: " + DataRepository.last_error)
+		push_error("export_manor_land: data failed to load: " + DataCsv.last_error)
 		quit(1)
 		return
-	var map := DataRepository.default_pack_id()
+	var map := DataRepository._default_pack_id()
 	var args := OS.get_cmdline_user_args()
 	for i in range(args.size() - 1):
 		if args[i] == "--map":
@@ -36,7 +36,7 @@ func _init() -> void:
 	var ids: Array = repo.manors.keys()
 	ids.sort()
 	for id: int in ids:
-		f.store_line("%d,%s" % [id, ManorFocus.default_focus(repo, id)])
+		f.store_line("%d,%s" % [id, ManorFocus._default_focus(repo, id)])
 	f.close()
 	print("export_manor_land: %d manors -> %s/manor_land.csv" % [ids.size(), dir])
 	quit(0)

@@ -10,7 +10,7 @@ extends RefCounted
 ## when it is read (`riding`).
 
 ## The lines of a receipt that tell of the regiment, and go when it is no longer one regiment's alone.
-const OF_ONE: Array[String] = ["morale", "supplies", "wounded", "ground", "weather"]
+const __OF_ONE: Array[String] = ["morale", "supplies", "wounded", "ground", "weather"]
 
 
 ## Files the answer of regiment `code` to a courier who was sent on the day `given` with `asked` (`asked_of`):
@@ -52,14 +52,14 @@ static func undelivered(state: GameState, code: String, given: int, asked: Array
 
 ## What courier `c` asks of the regiment he rides to, a line an order, as its receipt says it (Errand.said).
 static func asked_of(repo: DataRepository, state: GameState, c: Courier) -> Array:
-	return Errands.all_of(repo, state, c).filter(func(errand: Errand) -> bool: return errand.has_receipt()) \
-		.map(func(errand: Errand) -> Dictionary: return errand.said())
+	return Errands.all_of(repo, state, c).map(func(errand: Errand) -> Dictionary: return errand.said()) \
+		.filter(func(line: Dictionary) -> bool: return not Msg.is_ok(line))
 
 
 ## The lines of receipt `m` for the regiments that its order still rides to.
 static func riding(repo: DataRepository, state: GameState, m: Missive) -> Array[Missive.Fact]:
 	var out: Array[Missive.Fact] = []
-	for c in CourierSystem.in_order(state):
+	for c in CourierSystem.riders(state):
 		if c.chases() and c.to_town() == "" and __answers(m, c.issued, asked_of(repo, state, c)):
 			out.append(Missive.Said.new("riding_" + c.target, Msg.make("words.regiment", {"regiment": c.target}),
 				Msg.make("letter.receipt.riding", {"n": CourierSystem.days_left(repo, state, c)})))
@@ -116,7 +116,7 @@ static func __grow(state: GameState, open: Missive, code: String, lines: Array) 
 
 ## Makes `letter` the receipt of several regiments, of which `had` have the order.
 static func __share(letter: Missive, had: Array[String]) -> void:
-	letter.facts.assign(letter.facts.filter(func(fact: Missive.Fact) -> bool: return not fact.key in OF_ONE and fact.key != "had"))
+	letter.facts.assign(letter.facts.filter(func(fact: Missive.Fact) -> bool: return not fact.key in __OF_ONE and fact.key != "had"))
 	if had.is_empty():
 		return
 	var names := had.map(func(code: String) -> Dictionary: return Msg.make("words.regiment", {"regiment": code}))
@@ -161,7 +161,7 @@ static func attack_ended(repo: DataRepository, state: GameState, said: Dictionar
 static func camp_burning(repo: DataRepository, state: GameState, said: Dictionary) -> Missive:
 	var code := String(said["params"]["regiment"])
 	var letter := __receipt(repo, state, code, [said])
-	letter.title = Msg.make("letter.title.camp_burnt" if said["key"] == CampBurning.BURNT else "letter.title.camp_not_burnt", {"regiment": code})
+	letter.title = Msg.make("letter.title.camp_burnt" if said["key"] == CampBurning._BURNT else "letter.title.camp_not_burnt", {"regiment": code})
 	letter.facts[0].label = Msg.make("letter.label.report")
 	return letter
 

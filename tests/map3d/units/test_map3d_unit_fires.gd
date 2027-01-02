@@ -49,7 +49,7 @@ func __ground(_p: Vector2) -> float: return 40.0
 func __layer() -> Map3DLayerUnits:
 	var ctx := Map3DContext.new(session.kernel.data, WORLD)
 	ctx.height_fn = __ground
-	ctx.game.state_fn = func() -> GameState: return session.kernel.state
+	ctx.game.reign = session.kernel
 	ctx.game.clock_fn = func() -> int: return 1
 	ctx.cam.view_size = Vector2(1280, 720)
 	ctx.cam.camera = Camera3D.new()

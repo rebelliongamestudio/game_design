@@ -152,7 +152,7 @@ func request() -> RecruitmentProject.Request:
 	return form
 
 func refresh_quote() -> void:
-	if _filling or session.kernel.state == null:
+	if _filling or not session.kernel.has_reign():
 		return
 	var form := request()
 	_quote = session.kernel.muster.quote(form)
@@ -165,14 +165,13 @@ func refresh_quote() -> void:
 		%Quote.text = ""
 	else:
 		var c := _quote.composition
-		var quality := _quote.quality
 		var food := _quote.food_per_month
 		var food_low := floori(food / float(Calendar.DAYS_PER_TICK))
 		var food_high := ceili(food / float(Calendar.DAYS_PER_TICK))
 		var daily_food := str(food_low) if food_low == food_high else "%d–%d" % [food_low, food_high]
 		var final := _quote.final_composition
 		%Share.text = Words.say(session.kernel.names, "ui.recruit.share_final", {"share": str(%Nobles.value / 10.0), "final": "%.2f" % (100.0 * final.nobles() / final.total())})
-		%Quote.text = Words.say(session.kernel.names, "ui.recruit.quote", {"gold": UiPalette.format_int(_quote.gold), "people": int(%People.value), "commoners": c.commoners, "nobles": c.noble_troops, "commander": c.commander, "food": food, "daily": daily_food, "wages": UiPalette.format_int(int(quality["monthly_wages"])), "power_tenths": int(quality["power_permille"]) - 1000, "discipline_tenths": int(quality["discipline_permille"]) - 1000, "days": _quote.build_days, "date": Calendar.date_of_day(_quote.earliest_completion_day)})
+		%Quote.text = Words.say(session.kernel.names, "ui.recruit.quote", {"gold": UiPalette.format_int(_quote.gold), "people": int(%People.value), "commoners": c.commoners, "nobles": c.noble_troops, "commander": c.commander, "food": food, "daily": daily_food, "wages": UiPalette.format_int(_quote.monthly_wages), "power_tenths": _quote.power_permille - 1000, "discipline_tenths": _quote.discipline_permille - 1000, "days": _quote.build_days, "date": Calendar.date_of_day(_quote.earliest_completion_day)})
 		if not form.is_new():
 			%Quote.text += "\n" + Words.say(session.kernel.names, "ui.recruit.final_unit", {"commoners": final.commoners, "nobles": final.noble_troops, "commander": final.commander})
 	__show_companies()

@@ -19,19 +19,19 @@ static func set_action(piece: Map3DPiece, action: String) -> void:
 ## one it turned in, at once. The next `sync` may be long in coming (the piece waits for its day).
 static func resume(repo: DataRepository, code: String, piece: Map3DPiece, action: String) -> void:
 	if piece.clip.action == "" and action != "":
-		play(repo, code, piece, action)
+		play(code, piece, action)
 
 
 ## Put a piece's figures into an action by name (Map3DUnitRig.play_piece), at its row's blend.
-static func play(repo: DataRepository, code: String, piece: Map3DPiece, action: String) -> void:
+static func play(code: String, piece: Map3DPiece, action: String) -> void:
 	set_action(piece, action)
-	Map3DUnitRig.play_piece(repo, piece, code, action, piece.clip.blend_s)
+	Map3DUnitRig.play_piece(piece, code, action, piece.clip.blend_s)
 
 
 ## Put a piece's figures into `action` at `blend_s`, its row's blend from now on.
 static func play_row(repo: DataRepository, code: String, piece: Map3DPiece, action: String, blend_s: float) -> void:
 	piece.clip.blend_s = blend_s
-	play(repo, code, piece, action)
+	play(code, piece, action)
 
 
 ## Pick and play `code`'s clip from its situations; `walking` whether it walks
@@ -53,7 +53,7 @@ func sync(ctx: Map3DContext, game: Map3DGameView, code: String, piece: Map3DPiec
 	if piece.clip.action == action:
 		settle.cancel(code, piece)  # marching on: a held halt is dropped
 	elif piece.in_battle() or not settle.holds(code, piece, action):  # a halt into GARRISON waits for the footfall
-		play(ctx.repo, code, piece, action)  # each figure's clip looked up only on a change
+		play(code, piece, action)  # each figure's clip looked up only on a change
 
 
 ## Whether the kernel has `code` shooting today.

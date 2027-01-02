@@ -73,9 +73,9 @@ func _enter_tree() -> void:
 ## The tables did not load (a build without its files, a damaged install): nothing of the game
 ## can be right without them. Says why in a window of the system's and ends the game.
 func __stop_without_data() -> void:
-	push_error("the game's data did not load: " + DataRepository.last_error)
+	push_error("the game's data did not load: " + DataCsv.last_error)
 	process_mode = Node.PROCESS_MODE_DISABLED
-	OS.alert(Words.say(null, "ui.launch.no_data", {"why": DataRepository.last_error}),
+	OS.alert(Words.say(null, "ui.launch.no_data", {"why": DataCsv.last_error}),
 		String(ProjectSettings.get_setting("application/config/name")))
 	get_tree().quit(1)
 
@@ -250,7 +250,7 @@ func continue_saved_reign() -> void:
 	if on != saves[0]:
 		session.publish_news(Msg.make("ui.saves.went_on_with_earlier", {"when": on.written()}))
 	var menu := current_screen as MainMenu
-	if menu != null and session.kernel.data.map_id == pack and menu.leave(__lay_reign, session.kernel.state):
+	if menu != null and session.kernel.data.map_id == pack and menu.leave(__lay_reign, session.kernel):
 		return
 	__lay_reign()
 
@@ -440,7 +440,7 @@ func __on_setting_changed(kind: String) -> void:
 			Map3DFireShadows.on = game_settings.fire_shadows()
 		"dev":
 			_apply_dev_mode()
-			if session.kernel.state != null:
+			if session.kernel.has_reign():
 				session.redraw()
 			if _pause_menu != null and _pause_menu.visible:
 				__refresh_dev_panels()
@@ -582,7 +582,7 @@ func __turn_council_help() -> void:
 
 
 func __word_council_help() -> void:
-	if session.kernel.state != null:
+	if session.kernel.has_reign():
 		__council_help.text = Words.say(null, "ui.settings.council_help_first_year" if not session.kernel.court.keeps_to_a_phase() \
 			else "ui.settings.council_help_always")
 
@@ -600,7 +600,7 @@ func __offer_save() -> void:
 var __stands_in := ""
 
 func open_saves_to_save() -> void:
-	if session.kernel.state == null:
+	if not session.kernel.has_reign():
 		__say_in_pause(Msg.make("ui.menu.nothing_to_save"))
 		return
 	__lay_saves_page()

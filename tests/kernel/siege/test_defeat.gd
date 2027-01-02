@@ -74,7 +74,7 @@ func _besiege(s: GameState, host: String) -> String:
 	HostIntent.turn(repo, s, host, "SIEGE", "test")
 	record.target_kind = "town"
 	record.target_id = town
-	EnemyHostMarch._ensure_deployments(repo, s)
+	EnemyHostMarch.ensure_deployments(repo, s)
 	return town
 
 
@@ -117,7 +117,7 @@ func test_treasury_hit() -> void:
 	var lines := _log_of(s, "metrics.treasury", "defeat")
 	assert_eq(lines.size(), 1, "one ledger line")
 	assert_eq(int(lines[0].delta), -1500)
-	assert_eq(Words.text(NameAnswers.of(repo, s), lines[0].reason), "lost %s to %s" % [_label(town), Words.text(NameAnswers.of(repo, s), SiegeSystem.host_label(repo, s, host))])
+	assert_eq(Words.text(NameAnswers._of(repo, s), lines[0].reason), "lost %s to %s" % [_label(town), Words.text(NameAnswers._of(repo, s), SiegeSystem.host_label(repo, s, host))])
 	assert_eq(ev.kind, SiegeNews.COST, "one event for the loss")
 	assert_eq(ev.gold, 1500, "the event carries the gold lost")
 
@@ -161,7 +161,7 @@ func test_morale_hit_has_a_reason() -> void:
 	var lines := _log_of(s, "metrics.peasant_contentment", "defeat")
 	assert_eq(lines.size(), 1)
 	assert_eq(int(lines[0].delta), -8)
-	assert_eq(Words.text(NameAnswers.of(repo, s), lines[0].reason), "−8: lost %s to the raiders" % _label(town))
+	assert_eq(Words.text(NameAnswers._of(repo, s), lines[0].reason), "−8: lost %s to the raiders" % _label(town))
 	# clamped at the schema's floor: the reason names what fell
 	var s2 := SuiteData.campaign(repo, 7)
 	s2.realm.peasant_contentment = 5.0
@@ -169,7 +169,7 @@ func test_morale_hit_has_a_reason() -> void:
 	assert_eq(int(s2.realm.peasant_contentment), 0, "5 - 8 clamps to the schema's 0")
 	var lines2 := _log_of(s2, "metrics.peasant_contentment", "defeat")
 	assert_eq(lines2.size(), 1)
-	assert_eq(Words.text(NameAnswers.of(repo, s2), lines2[0].reason), "−5: lost %s to the raiders" % _label(town), "the 5 that fell")
+	assert_eq(Words.text(NameAnswers._of(repo, s2), lines2[0].reason), "−5: lost %s to the raiders" % _label(town), "the 5 that fell")
 	assert_eq(ev2.morale, 5)
 	# nothing left to fall: no line at all
 	var s3 := SuiteData.campaign(repo, 7)
@@ -212,7 +212,7 @@ func test_every_councillor_opinion_change_has_a_reason() -> void:
 		assert_eq(fresh.size(), 1, seat + " has one opinion change for the loss")
 		for e: Change.Entry in fresh:
 			assert_lt(e.delta, 0.0, seat + " is not pleased by a lost town")
-			var said := Words.text(NameAnswers.of(repo, s), e.reason)
+			var said := Words.text(NameAnswers._of(repo, s), e.reason)
 			assert_true(said.begins_with("lost %s to the raiders (opposes, " % _label(town)),
 				seat + "'s change carries its reason: " + said)
 	var told := ev.opinion
@@ -285,7 +285,7 @@ func test_a_town_after_a_town_is_not_told_in_the_same_words() -> void:
 
 ## The town falls to `host` as in SiegeSystem: the news of it, then what it costs.
 func __lose(s: GameState, town: String, host: String) -> SiegeNews.Cost:
-	NewsBus.post(repo, s, TownFell.of(town, repo.resolve_realm("raider_realm"), repo.resolve_realm("player_realm"), host, false))
+	NewsBus.post(repo, s, TownFell._of(town, repo.resolve_realm("raider_realm"), repo.resolve_realm("player_realm"), host, false))
 	return DefeatSystem._on_town_lost(repo, s, town, host)
 
 
@@ -373,14 +373,39 @@ func test_capture_pays_the_cost_of_the_loss() -> void:
 	assert_eq(s.siege.town_losses[0].town, town)
 	assert_eq(_scheduled(s, WarBeats._LOST_TOWN).size(), 1, "the beat waits for the next roll")
 	# the battle letter gives the cost a line, with the event's own figure
-	var letter := MissiveWriter.battle_report(repo, s, [], LettersOfTheDay.told_in(repo, ev, LettersOfTheDay.Teller.BATTLE))
+	var letter := MissiveWriter._battle_report(repo, s, [], LettersOfTheDay._told_in(repo, ev, LettersOfTheDay._Teller.BATTLE))
 	var text := "\n".join(letter.facts.map(func(f: Missive.Fact) -> String: return Words.text(NameAnswers.of_the_tables(repo), f.told())))
 	assert_false(text.contains("[missing template"), text)
 	assert_true(text.contains("1500"), "the gold lost is told: " + text)
 	assert_true(text.contains(_label(town)), text)
 	# the HOLD days after take nothing more
-	HostSieges.settle_day(repo, s)
+	SiegesDay.settle_day(repo, s)
 	assert_eq(int(s.realm.treasury), 8500, "a held town costs once")
+
+
+## A town abroad that the crown had taken, won back by its own realm: the council alone thinks the worse of the king.
+func test_a_conquest_lost_again_costs_opinion_alone() -> void:
+	var s := SuiteData.campaign(repo, 7)
+	s.realm.treasury = 10000.0
+	s.court.event_state_to_write().scheduled.clear()
+	var ours := repo.resolve_realm("player_realm")
+	var theirs := repo.resolve_realm("raider_realm")
+	var town: String = s.land.towns_of(s.land.provinces_of(theirs)[0])[0]
+	SiegeSystem._occupy(repo, s, town, ours, theirs, "a test", "")
+	var before := [int(s.realm.treasury), int(s.realm.peasant_contentment)]
+	var liked := _opinions(s)
+	var ev := Play.sieges_tell(s, func() -> void:
+		SiegeSystem._take(repo, s, town, theirs, ours, "a test", _host("main"), [], []))
+	assert_null(s.land.occupation_of(town), "it is theirs again")
+	assert_eq([int(s.realm.treasury), int(s.realm.peasant_contentment)], before)
+	assert_ne(_opinions(s), liked)
+	assert_eq(_scheduled(s, WarBeats._LOST_TOWN).size(), 0, "no scene of a lost town")
+	assert_eq(s.siege.town_losses.size(), 0, "no town of the crown's is lost")
+	var letter := MissiveWriter._battle_report(repo, s, [], LettersOfTheDay._told_in(repo, ev, LettersOfTheDay._Teller.BATTLE))
+	var text := "\n".join(letter.facts.map(func(f: Missive.Fact) -> String: return Words.text(NameAnswers.of_the_tables(repo), f.told())))
+	assert_string_contains(text, "%s has won %s back" % [repo.realm_label(theirs), _label(town)])
+	assert_string_contains(text, "no gold")
+	assert_false("{" in text or "[missing" in text, text)
 
 
 ## The letter's line names only what was lost: no "0 gold", no "falls by 0".
@@ -390,7 +415,7 @@ func test_letter_line_drops_a_zero_figure() -> void:
 	for case: Array in [[1500, 8, true, true], [0, 8, false, true], [1500, 0, true, false], [0, 0, false, false]]:
 		var e := {"kind": "defeat_town_lost", "town": town, "host": _host("main"), "day": s.absolute_day(),
 			"gold": case[0], "morale": case[1], "opinion": []}
-		var letter := MissiveWriter.battle_report(repo, s, [], SiegeNews.of_rows([e]))
+		var letter := MissiveWriter._battle_report(repo, s, [], SiegeNews.of_rows([e]))
 		var text := "\n".join(letter.facts.map(func(f: Missive.Fact) -> String: return Words.text(NameAnswers.of_the_tables(repo), f.told())))
 		assert_false(text.contains("[missing template"), text)
 		assert_true(text.contains(_label(town)), text)

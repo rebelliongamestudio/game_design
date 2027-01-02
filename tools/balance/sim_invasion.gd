@@ -34,7 +34,7 @@ func _usage(why: String) -> void:
 
 
 func _init() -> void:
-	var map := DataRepository.default_pack_id()
+	var map := DataRepository._default_pack_id()
 	var seed_value := 11
 	var defence := "weak"
 	var days := 45
@@ -73,7 +73,7 @@ func _init() -> void:
 		return
 	var repo := DataRepository.load_all("res://data")
 	if repo == null or (repo.map_id != map and not MapPackLoader.load_map(repo, map)):
-		push_error("sim_invasion: cannot load pack %s: %s" % [map, DataRepository.last_error])
+		push_error("sim_invasion: cannot load pack %s: %s" % [map, DataCsv.last_error])
 		quit(1)
 		return
 	for k: String in bal:
@@ -105,7 +105,7 @@ func _init() -> void:
 		var today := s.absolute_day()
 		# the minds' cost, timed alone: a copy of the day played to the minds
 		# (march, couriers, step_day), then think_day under the clock
-		var probe := GameState.from_dict(s.to_dict())
+		var probe := GameState._from_dict(s.to_dict())
 		probe.land.lay(LandMap.of(repo))
 		ArmyMarch._march_day(repo, probe)
 		CourierArrivals.ride_day(repo, probe)
@@ -122,7 +122,7 @@ func _init() -> void:
 			var choice := Play.unattended_choice(repo, s, decision)
 			if choice == "":
 				break
-			var acknowledged := engine.resolve_decision(s, String(decision["token"]), choice)
+			var acknowledged := engine.resolve_decision(s, decision.token, choice)
 			if acknowledged.status != DecisionReply.ACCEPTED:
 				break
 			result = engine.resolve_day(s, s.day >= Calendar.DAYS_PER_TICK)
@@ -360,4 +360,4 @@ func _summary(repo: DataRepository, s: GameState, start: Dictionary, sums: Dicti
 		int(sums["taken"]), int(_metric(s, "treasury") - float(start["treasury"])),
 		int(_metric(s, "strategic") - float(start["strategic"])),
 		_metric(s, "peasant_contentment") - float(start["content"]), int(sums["letters"])])
-	print("  state hash %s" % SaveLoad.state_hash(s))
+	print("  state hash %s" % SaveLoad._state_hash(s))

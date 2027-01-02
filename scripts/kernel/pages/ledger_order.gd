@@ -2,7 +2,7 @@ class_name LedgerOrder
 extends WordedRow
 ## An order a star or a thread of the LEDGER offers: a row of data/ledger/ledger_actions.csv.
 
-const NO_SALE := -1
+const __NO_SALE := -1
 
 var target := ""        ## a type or a link type
 var action_code := ""
@@ -33,12 +33,12 @@ func explained() -> Variant:
 
 
 ## Whether the row stands for one order to each councillor.
-func for_each_councillor() -> bool:
+func _for_each_councillor() -> bool:
 	return params.contains("=@council")
 
 
 ## The row's order that names `who`.
-func to_councillor(who: String) -> LedgerOrder:
+func _to_councillor(who: String) -> LedgerOrder:
 	var out := __with(params.replace("=@council", "=" + who))
 	out.character = who
 	return out
@@ -46,7 +46,7 @@ func to_councillor(who: String) -> LedgerOrder:
 
 ## The row's order at the market of the province `code`, where the row names the pack's market it stands on
 ## ("market=@id"): the crown trades at provinces' markets (CrownTrade).
-func at_province(code: String) -> LedgerOrder:
+func _at_province(code: String) -> LedgerOrder:
 	return __with(params.replace("market=@id", "market=" + code))
 
 
@@ -80,24 +80,24 @@ func params_on(node_id: String) -> Dictionary:
 
 ## Its line in the menu, as a message: its label with the params filled
 ## in ("Give {gold} gold" -> "Give 50 gold", and for goods "{goods_as_civil_carts}" -> "2.5 carts") and with
-## the `names` only the state knows (the king's house: Ledger.line_of), the
+## the `names` only the state knows (the king's house: Ledger._line_of), the
 ## councillor it names when it is one of a per-councillor set, then what
 ## order_costs.csv charges. An order that spends a sum of its own names that
 ## sum in its label, so the charge is written as the fee beside it; any other
 ## order writes its charge as its cost. A sale says what it brings instead, the fee taken off: `brings`,
-## which the caller works out (Ledger.line_of).
-func line_on(repo: DataRepository, node_id: String, names: Dictionary = {}, brings := NO_SALE) -> Variant:
-	var filled := params_on(node_id).merged(names)
+## which the caller works out (Ledger._line_of).
+func _line_on(repo: DataRepository, node_id: String, names: Dictionary = {}, brings := __NO_SALE) -> Variant:
+	var words := params_on(node_id).merged(names)
 	if action_code.begins_with("GOODS_"):   # a label counts the goods in carts of its pool
-		var units := int(filled.get("gold", 0))
-		filled.merge({"goods_as_civil_carts": units, "goods_as_strategic_carts": units})
+		var units := int(words.get("gold", 0))
+		words.merge({"goods_as_civil_carts": units, "goods_as_strategic_carts": units})
 	var called: Variant = named()
-	var text: Variant = Msg.make(String(called["key"]), filled) if Msg.is_message(called) else String(called).format(filled)
+	var text: Variant = Msg.make(String(called["key"]), words) if Msg.is_message(called) else String(called).format(words)
 	if character != "":
 		text = Msg.make("ledger.order.for_character", {"order": text, "character": character})
-	if brings != NO_SALE:
+	if brings != __NO_SALE:
 		return Msg.make("ledger.order.brings", {"order": text, "gold": brings})
 	var fee := absi(int(OrderCost.gold_of(repo, action_code)))
 	if fee == 0:
 		return text
-	return Msg.make("ledger.order.fee" if filled.has("gold") else "ledger.order.cost", {"order": text, "gold": fee})
+	return Msg.make("ledger.order.fee" if words.has("gold") else "ledger.order.cost", {"order": text, "gold": fee})

@@ -19,7 +19,7 @@ func test_an_order_that_may_fail_has_no_price_taken_before_it() -> void:
 	var may_fail: Array[String] = []
 	for code: String in data.actions:
 		var order := CrownOrders.of(data, s, ActionRequest.make(code))
-		if order != null and order.may_fail():
+		if order != null and order._may_fail():
 			may_fail.append(code)
 			assert_eq(order.price(), 0.0, code)
 	assert_has(may_fail, "ARMY_RECRUIT")
@@ -119,13 +119,13 @@ func test_a_repeated_levy_is_answered_by_its_receipt() -> void:
 	var levy := __levy()
 	var first := system.execute(levy, s)
 	assert_true(first.ok, str(first.error))
-	var before := SaveLoad.state_hash(s)
+	var before := SaveLoad._state_hash(s)
 	assert_eq(system.validate(levy, s), Msg.ok())
 	assert_eq(system.execute(levy, s).to_dict(), first.to_dict())
 	var other := ActionRequest.make(levy.action_code, levy.params.merged({"total": 60}, true))
 	assert_eq(Msg.key_of(system.validate(other, s)), "order.refused.recruit_request_reused")
 	assert_eq(Msg.key_of(system.execute(other, s).error), "order.refused.recruit_request_reused")
-	assert_eq(SaveLoad.state_hash(s), before)
+	assert_eq(SaveLoad._state_hash(s), before)
 
 
 ## The first levy of fifty foot the crown can call up.

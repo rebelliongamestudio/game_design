@@ -33,7 +33,7 @@ static func _release(repo: DataRepository, state: GameState, faction: String) ->
 	for kin in repo.revolt_kin:
 		if kin.faction_id == faction and state.people.characters.has(kin.person) and (state.people.characters[kin.person] as Character).is_held():
 			Character.edit_of(state, kin.person).hold(false)
-			MissiveLog.add(repo, state, RealmLetters.kin_let_go(repo, state, faction, kin.person))
+			MissiveLog.add(repo, state, RealmLetters._kin_let_go(repo, state, faction, kin.person))
 
 
 static func __waits(repo: DataRepository, state: GameState) -> bool:

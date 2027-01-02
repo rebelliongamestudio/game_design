@@ -27,11 +27,11 @@ static func _fields(o: Object) -> Array:
 static func _other(v: Variant) -> Variant:
 	if v is StateRecord:   # a part that may be missing
 		return null
-	if StateRecord.holds_records(v) and v.is_empty():
+	if StateRecord._holds_records(v) and v.is_empty():
 		var more: Array = v.duplicate()
 		more.append(v.get_typed_script().new())
 		return more
-	if StateRecord.holds_records(v):   # it takes nothing but records: one goes
+	if StateRecord._holds_records(v):   # it takes nothing but records: one goes
 		var fewer: Variant = v.duplicate()
 		fewer.erase(fewer.keys()[0] if fewer is Dictionary else fewer[0])
 		return fewer
@@ -68,8 +68,8 @@ func test_reading_twice_gives_the_same_hashes() -> void:
 ## An object in any other field would hash by its identity, and a write inside it would not show.
 func test_a_field_that_holds_objects_is_a_known_one() -> void:
 	for field: String in _fields(state):
-		if not field in GameState.UNSAVED and _holds_object(state.get(field)):
-			assert_true(field in GameState.RECORDS or field in GameState.OBJECTS or state.get(field) in state.subjects(), field)
+		if not field in GameState._UNSAVED and _holds_object(state.get(field)):
+			assert_true(field in GameState._RECORDS or field in GameState._OBJECTS or state.get(field) in state.subjects(), field)
 
 
 func test_a_write_to_any_field_of_a_held_object_shows() -> void:
@@ -77,7 +77,7 @@ func test_a_write_to_any_field_of_a_held_object_shows() -> void:
 	for table: String in ["military_cohorts", "military_rosters"]:
 		var held: Dictionary = state.force.get(table)
 		if table in SuiteData.SHARED_RECORDS:
-			StateRecord.edit(held, held.keys()[-1])
+			StateRecord._edit_held(held, held.keys()[-1])
 		_assert_every_write_shows(table, held.values()[-1])
 
 
@@ -143,7 +143,7 @@ func test_a_write_inside_a_letter_s_order_or_subject_shows() -> void:
 func test_a_write_inside_the_month_report_shows() -> void:
 	var report := TickReport.new()
 	var asked := ActionRequest.make("GOODS_BUY", {"pool": "civil", "gold": 500})
-	var suggestion := {"seat": "steward", "request": asked, "pitch_key": "a", "tradeoff": "b", "source": "concern"}
+	var suggestion := Suggestion.new("steward", asked, "a", "b")
 	var reckoning := Claim.Reckoning.new()
 	reckoning.claim = Claim.new()
 	report.suggestions = [suggestion]
@@ -151,10 +151,10 @@ func test_a_write_inside_the_month_report_shows() -> void:
 	state.month_report = report
 	_assert_shows("month_report", {
 		"a suggestion's order": func() -> void: asked.params["gold"] = 501,
-		"its seat": func() -> void: suggestion["seat"] = "marshal",
-		"its pitch": func() -> void: suggestion["pitch_key"] = "c",
-		"its price": func() -> void: suggestion["tradeoff"] = "d",
-		"where it came from": func() -> void: suggestion["source"] = "standing",
+		"its seat": func() -> void: suggestion.seat = "marshal",
+		"its pitch": func() -> void: suggestion.pitch_key = "c",
+		"its price": func() -> void: suggestion.tradeoff = "d",
+		"where it came from": func() -> void: suggestion.source = "standing",
 		"a claim": func() -> void: reckoning.claim.belief = 7.0,
 		"what the trust moved by": func() -> void: reckoning.trust_delta = -3.0,
 		"the fact a lie became": func() -> void: reckoning.betrayal = "x"})
@@ -179,7 +179,7 @@ func test_a_move_in_the_land_shows() -> void:
 	var from := codes.filter(func(code: String) -> bool: return not land.manors_of(code).is_empty())
 	_assert_shows("manor_province", {
 		"a manor": func() -> void: land.join([land.manors_of(from[0])[0]], from[1]),
-		"another back": func() -> void: land.join([land.joined().keys()[0]], land.map.begins.province_of(land.joined().keys()[0]))})
+		"another back": func() -> void: land.join([land.joined().keys()[0]], land.map.provinces[land.map.lay_in[land.joined().keys()[0]] - Place.PROVINCE].code)})
 	var other := land.realms_with_land().filter(func(realm: String) -> bool: return realm != land.realm_of(from[0]))
 	_assert_shows("province_owner", {"a province": func() -> void: land.move_province(from[0], other[0])})
 	_assert_shows("province_rural", {"its people": func() -> void: land.set_people(from[0], "rural_population", 1)})

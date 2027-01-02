@@ -12,7 +12,7 @@ const OVER_ALL: Dictionary[String, String] = {
 	"res://scripts/kernel/force/army_system.gd": "says which are in play",
 	"res://scripts/kernel/land/land_map.gd": "numbers them all, with land or without",
 	"res://scripts/kernel/force/foreign_courts.gd": "leaves the rebels out by their slot: they are no court even with land",
-	"res://scripts/kernel/letters/battle_presentation.gd": "a name for any party of a prisoners' agreement, looked up by its code",
+	"res://scripts/kernel/pages/battle_presentation.gd": "a name for any party of a prisoners' agreement, looked up by its code",
 	"res://scripts/common/art/house_arms.gd": "deals out the arms once, for whoever comes",
 	"res://scripts/common/art/map_palette.gd": "deals out the colours once, for whoever comes",
 	"res://scripts/map3d/hud/map3d_name_cuts.gd": "cuts the letters ahead, shown to nobody",
@@ -36,12 +36,12 @@ func _met_in() -> Array[String]:
 		"in play": ArmySystem.realms_in_play(repo, state),
 		"borders": RealmBorders.of(repo, state).realms(),
 		"war sheet": __sheet_realms(),
-		"supposed hosts": WarGround.sides(repo, state),
+		"supposed hosts": WarGround._sides(repo, state),
 		"map names": __map_names(),
 		"foreign courts": state.realm.realms.keys(),
 		"trade": MarketSystem.routes(repo, state).map(func(r: Dictionary) -> String: return String(r["kingdom"])),
 		"lenders": [CrownLoans.find_lender(repo, state, _rebels)],
-		"pages": [_rebels] if RealmCards.has_page(repo, state, _rebels) else [],
+		"pages": [_rebels] if RealmCards._has_page(repo, state, _rebels) else [],
 	}
 	for list: String in lists:
 		if _rebels in lists[list]:

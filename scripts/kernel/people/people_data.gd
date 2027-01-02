@@ -18,7 +18,7 @@ var claims: Array[Claim] = []
 ## Character id -> what they remember being told.
 var agent_memory: Dictionary[String, AgentMemory] = {}
 ## Where the player stands (data/story/locations.csv). Moving within a region is free (LocationSystem).
-var current_location := Location.DEFAULT
+var current_location := Location._DEFAULT
 ## Character id -> what they were caught at.
 var records: Dictionary[String, PersonRecord] = {}
 

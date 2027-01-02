@@ -68,7 +68,7 @@ func _opinion(who: String) -> int:
 
 
 func test_an_order_given_in_the_talk_brings_the_two_to_the_sheet_and_the_king_rules() -> void:
-	var levy := {"seat": "marshal", "request": ActionRequest.make("LEVY_RAISE"), "pitch_key": "raise_levies", "tradeoff": ""}
+	var levy := Suggestion.new("marshal", ActionRequest.make("LEVY_RAISE"), "raise_levies")
 	var stage := _talk([ConversationBeats.OfMinister.of(MARSHAL, "Levies?", [levy]), ConversationBeats.OfSummary.new()])
 	_options(stage)[0].pressed.emit()
 	await wait_until(func() -> bool: return session.kernel.state.court.debate != null, 1.0)

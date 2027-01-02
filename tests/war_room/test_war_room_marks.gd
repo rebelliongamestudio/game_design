@@ -4,16 +4,16 @@ extends "res://tests/war_room/war_room_view_test.gd"
 const Play := preload("res://tests/invasion_play.gd")
 
 func test_a_draft_plants_a_pale_pennant_with_a_draft_slip() -> void:
-	var p: Dictionary = {}
-	for q: Dictionary in WarRoom.pieces(repo, state):
-		if not bool(q["naval"]):
+	var p: WarRoom.Piece = null
+	for q in WarRoom._pieces(repo, state):
+		if not q.naval:
 			p = q
 			break
-	var code := String(p["code"])
-	view.lay_sheet(int(p["sheet"]))
+	var code := p.code
+	view.lay_sheet(p.sheet)
 	await wait_process_frames(2)
-	var rect: Rect2 = WarSheets.series(repo)[int(p["sheet"])]["rect"]
-	var to: Vector2 = (p["at"] as Vector2).move_toward(rect.get_center(), 10.0)
+	var rect: Rect2 = WarSheets.series(repo)[p.sheet].rect
+	var to: Vector2 = p.at.move_toward(rect.get_center(), 10.0)
 	WarDrafts.plant(state, code, WarDraft.march(repo, to))
 	view.refresh()
 	await wait_process_frames(1)
@@ -30,22 +30,22 @@ func test_a_draft_plants_a_pale_pennant_with_a_draft_slip() -> void:
 
 
 func test_a_draft_stays_a_blue_crayon_arrow_from_its_piece() -> void:
-	var p: Dictionary = {}
-	for q: Dictionary in WarRoom.pieces(repo, state):
-		if not bool(q["naval"]):
+	var p: WarRoom.Piece = null
+	for q in WarRoom._pieces(repo, state):
+		if not q.naval:
 			p = q
 			break
-	view.lay_sheet(int(p["sheet"]))
+	view.lay_sheet(p.sheet)
 	await wait_process_frames(2)
-	var rect: Rect2 = WarSheets.series(repo)[int(p["sheet"])]["rect"]
-	WarDrafts.plant(state, String(p["code"]), WarDraft.march(repo, (p["at"] as Vector2).move_toward(rect.get_center(), 10.0)))
+	var rect: Rect2 = WarSheets.series(repo)[p.sheet].rect
+	WarDrafts.plant(state, p.code, WarDraft.march(repo, p.at.move_toward(rect.get_center(), 10.0)))
 	view.refresh()
 	await wait_process_frames(2)
 	var hud := view.get_node("%PlanHud") as WarPlanHud   # under the pending crayon
 	var arrows := view._pointer.orders()
 	assert_eq(arrows.size(), 1, "one arrow")
 	assert_eq(arrows[0].kind(), WarOrderArrows.DRAFT, "pencilled: the paler draft arrow")
-	assert_eq(arrows[0].codes(), [String(p["code"])])
+	assert_eq(arrows[0].codes(), [p.code])
 	var crayon := hud.orders_ink().crayon
 	assert_false(crayon.is_empty(), "the arrow's crayon")
 	for fill in crayon:
@@ -54,16 +54,16 @@ func test_a_draft_stays_a_blue_crayon_arrow_from_its_piece() -> void:
 
 
 func test_a_resized_view_redraws_its_lines_where_the_pennants_now_stand() -> void:
-	var p: Dictionary = {}
-	for q: Dictionary in WarRoom.pieces(repo, state):
-		if not bool(q["naval"]):
+	var p: WarRoom.Piece = null
+	for q in WarRoom._pieces(repo, state):
+		if not q.naval:
 			p = q
 			break
-	view.lay_sheet(int(p["sheet"]))
+	view.lay_sheet(p.sheet)
 	await wait_process_frames(2)
-	var rect: Rect2 = WarSheets.series(repo)[int(p["sheet"])]["rect"]
-	var to: Vector2 = (p["at"] as Vector2).move_toward(rect.get_center(), 10.0)
-	WarDrafts.plant(state, String(p["code"]), WarDraft.march(repo, to))
+	var rect: Rect2 = WarSheets.series(repo)[p.sheet].rect
+	var to: Vector2 = p.at.move_toward(rect.get_center(), 10.0)
+	WarDrafts.plant(state, p.code, WarDraft.march(repo, to))
 	view.refresh()
 	await wait_process_frames(2)
 	view.size = Vector2(1300, 600)   # the room widens over the column
@@ -74,16 +74,16 @@ func test_a_resized_view_redraws_its_lines_where_the_pennants_now_stand() -> voi
 
 
 func test_a_refused_draft_says_why_on_its_slip() -> void:
-	var p: Dictionary = {}
-	for q: Dictionary in WarRoom.pieces(repo, state):
-		if not bool(q["naval"]):
+	var p: WarRoom.Piece = null
+	for q in WarRoom._pieces(repo, state):
+		if not q.naval:
 			p = q
 			break
-	var code := String(p["code"])
-	view.lay_sheet(int(p["sheet"]))
+	var code := p.code
+	view.lay_sheet(p.sheet)
 	await wait_process_frames(2)
-	var rect: Rect2 = WarSheets.series(repo)[int(p["sheet"])]["rect"]
-	WarDrafts.plant(state, code, WarDraft.march(repo, (p["at"] as Vector2).move_toward(rect.get_center(), 10.0)))
+	var rect: Rect2 = WarSheets.series(repo)[p.sheet].rect
+	WarDrafts.plant(state, code, WarDraft.march(repo, p.at.move_toward(rect.get_center(), 10.0)))
 	WarDraft.edit_of(state, code).refuse(Msg.make("order.refused.not_yours", {"regiment": code}))
 	view.refresh()
 	await wait_process_frames(1)
@@ -107,7 +107,7 @@ func test_resting_on_open_table_reads_the_ground_once() -> void:
 	view.lay_sheet(0)
 	await wait_process_frames(2)
 	watch_signals(view)
-	var r: Rect2 = WarSheets.series(repo)[0]["cell"]
+	var r: Rect2 = WarSheets.series(repo)[0].cell
 	var at: Vector2 = view.screen_pos_of_px(r.get_center())
 	if view.piece_under(at) != "":
 		at += Vector2(40, 40)
@@ -212,10 +212,10 @@ func test_closing_at_a_near_lean_unbinds_the_patch_and_reopening_redraws_it() ->
 ## a pointer resting on a piece names the piece (its combat
 ## figures), never the ground under it.
 func test_resting_on_a_piece_reads_the_piece_not_the_ground() -> void:
-	view.lay_sheet(int(WarRoom.pieces(repo, state)[0]["sheet"]))
+	view.lay_sheet(WarRoom._pieces(repo, state)[0].sheet)
 	await wait_process_frames(2)
 	var p := _first_land_piece()
-	var at: Vector2 = view.screen_pos_of_px(p["at"])
+	var at: Vector2 = view.screen_pos_of_px(p.at)
 	watch_signals(view)
 	_hover(at)
 	view._process(LookTables.number("war_hover_delay_s") + 0.01)
@@ -229,10 +229,10 @@ func test_resting_on_a_piece_reads_the_piece_not_the_ground() -> void:
 ## where the piece stands NOW, following it as it is pushed.
 func test_a_flowing_supply_line_is_laid_and_follows_its_piece() -> void:
 	var p := _first_land_piece_anywhere()
-	var code := String(p["code"])
+	var code := p.code
 	state.march.set_line(code, SupplyLines._new_record(TownStores.realm_towns(repo, state)[0], 1000, 1))
 	state.march.line_to_write(code).state = SupplyLines.FLOWING
-	view.lay_sheet(int(p["sheet"]))
+	view.lay_sheet(p.sheet)
 	await wait_process_frames(2)
 	if WarSupplyFlow.routes(view.st.supply, view.sheet_rect()).is_empty():
 		pass_test("this fixture's line does not reach the sheet")
@@ -251,10 +251,10 @@ func test_a_flowing_supply_line_is_laid_and_follows_its_piece() -> void:
 ## the gold ribbon; flowing again, the dashes go.
 func test_a_broken_supply_line_is_laid_dark_dashed() -> void:
 	var p := _first_land_piece_anywhere()
-	var code := String(p["code"])
+	var code := p.code
 	state.march.set_line(code, SupplyLines._new_record(TownStores.realm_towns(repo, state)[0], 1000, 1))
 	state.march.line_to_write(code).state = SupplyLines.FRONT
-	view.lay_sheet(int(p["sheet"]))
+	view.lay_sheet(p.sheet)
 	await wait_process_frames(2)
 	if WarSupplyFlow.routes(view.st.supply, view.sheet_rect(), SupplyLines.FRONT).is_empty():
 		pass_test("this fixture's line does not reach the sheet")
@@ -263,7 +263,7 @@ func test_a_broken_supply_line_is_laid_dark_dashed() -> void:
 	assert_not_null(view.supply_marks.broken_mesh(), "its dark dashes")
 	assert_not_null(view.supply_marks.broken_look(), "worn from war_supply_broken.tres")
 	state.march.line_to_write(code).state = SupplyLines.FLOWING
-	view.lay_sheet(int(p["sheet"]))
+	view.lay_sheet(p.sheet)
 	await wait_process_frames(2)
 	assert_null(view.supply_marks.broken_mesh(), "flowing again: no dashes")
 
@@ -303,10 +303,10 @@ func test_drafts_on_one_path_are_one_arrow_and_an_edited_one_is_the_pending_arro
 
 func test_a_marching_column_keeps_its_arrow_from_where_its_piece_is_drawn() -> void:
 	var p := _first_land_piece_anywhere()
-	view.lay_sheet(int(p["sheet"]))
+	view.lay_sheet(p.sheet)
 	await wait_process_frames(2)
-	var code := String(p["code"])
-	var to: Vector2 = (p["at"] as Vector2).move_toward(view.sheet_rect().get_center(), 10.0)
+	var code := p.code
+	var to: Vector2 = p.at.move_toward(view.sheet_rect().get_center(), 10.0)
 	ArmyRoute.set_march(repo, state, code, to)
 	view.refresh()
 	await wait_process_frames(1)
@@ -340,7 +340,7 @@ func test_the_enemys_road_and_camp_are_laid_by_the_news_of_them() -> void:
 	assert_eq([hud.marks()["enemy_camps"].size(), hud.marks()["enemy_roads"].size()], [0, 0])
 
 	var town := Play.town_m(repo, TownStores.realm_towns(repo, state)[0])
-	state.sight.enemy_food_news.append(EnemyFoodNews._make(main, state.absolute_day() - 3, Sighting.SPY, EnemyFood.AMPLE, town, ""))
+	state.sight.enemy_food_news.append(EnemyFoodNews._make(main, state.absolute_day() - 3, Sighting.SPY, EnemyFood._AMPLE, town, ""))
 	view.refresh()
 	assert_true(__whole(view.supply_marks.enemy_mesh_now()), "his wagons roll on all of it")
 	assert_eq(hud.marks()["enemy_camps"].keys(), [main])

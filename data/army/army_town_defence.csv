@@ -26,3 +26,6 @@ citadel,spearman,2800,1000,
 town,halberdier,1100,1000,the infantry's rows
 walls,halberdier,2200,1000,
 citadel,halberdier,2800,1000,
+town,scale_infantry,1125,1000,"between the infantry's rows and the heavy infantry's"
+walls,scale_infantry,2275,1000,
+citadel,scale_infantry,2875,1000,

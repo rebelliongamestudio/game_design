@@ -8,12 +8,12 @@ extends RefCounted
 ## A letter's kind (Missive.kind); its subject is the town.
 const KIND := "siege"
 ## The events that make a letter, in the order it tells them.
-const TOLD: Array[String] = ["siege_ours_begin", "siege_ours_tunnel", "siege_ours_breached", "siege_ours_ladders", "siege_ours_guns_left",
+const __TOLD: Array[String] = ["siege_ours_begin", "siege_ours_tunnel", "siege_ours_breached", "siege_ours_ladders", "siege_ours_guns_left",
 	"siege_ours_repulsed", "siege_ours_storm_off", "siege_ours_terms_refused", "siege_ours_terms_agreed", "siege_ours_terms_off",
 	"siege_ours_taken", "siege_ours_lifted", "siege_ours_liberated"]
 
 ## A town taken on terms, by how its garrison left it.
-const OPENED: Dictionary[String, String] = {SiegeOffer.ARMED: "letter.siege.taken_terms_armed",
+const __OPENED: Dictionary[String, String] = {SiegeOffer.ARMED: "letter.siege.taken_terms_armed",
 	SiegeOffer.UNARMED: "letter.siege.taken_terms_unarmed", SiegeOffer.CAPTIVE: "letter.siege.taken_terms_captive"}
 
 
@@ -21,13 +21,13 @@ const __TAKEN := "letter.title.siege_taken"
 
 
 ## Writes the letters of the day's siege `events`, a letter a town, towns in code order.
-static func route(repo: DataRepository, state: GameState, events: Array[SiegeNews]) -> void:
+static func _route(repo: DataRepository, state: GameState, events: Array[SiegeNews]) -> void:
 	var news: Dictionary[String, Array] = {}
 	for e in events:
 		var kind := e.kind
 		if e is SiegeNews.Ended and (e as SiegeNews.Ended).why == SiegeSystem.LAND_IS_OURS:
 			continue   # nothing is lost: the letter of the war's end says whose the land is
-		if kind in TOLD or (kind == "siege_ours_day" and __due(repo, state, e.town)):
+		if kind in __TOLD or (kind == "siege_ours_day" and __due(repo, state, e.town)):
 			news.get_or_add(e.town, []).append(e)
 	var towns := news.keys()
 	towns.sort()
@@ -80,15 +80,15 @@ static func __title(events: Array, town: String) -> Dictionary:
 
 static func __facts(repo: DataRepository, state: GameState, town: String, events: Array) -> Array[Missive.Fact]:
 	var lines: Array = []
-	for kind in TOLD:
+	for kind in __TOLD:
 		for e: SiegeNews.Before in events:
 			if e.kind == kind:
 				lines.append_array(__event_lines(e))
 				if kind == "siege_ours_taken":
-					var land := MonthLetters.held_land(repo, state, town)
+					var land := MonthLetters._held_land(repo, state, town)
 					if not Msg.is_ok(land):
 						lines.append(land)
-					var term := TownLetters.term(repo, state, town)
+					var term := TownLetters._term(repo, state, town)
 					if not Msg.is_ok(term):
 						lines.append(term)
 				if kind == "siege_ours_repulsed" or (e is SiegeNews.StormOff and (e as SiegeNews.StormOff).fought):
@@ -128,7 +128,7 @@ static func __event_lines(e: SiegeNews.Before) -> Array:
 			return [Msg.make("letter.siege.terms_agreed", {"town": town, "days": days})] if days > 0 else []
 		"siege_ours_taken":
 			var fell: SiegeNews.Fall = e
-			var how: String = OPENED[fell.terms] if fell.terms != "" else "letter.siege.yielded" if fell.yielded > 0 else "letter.siege.taken"
+			var how: String = __OPENED[fell.terms] if fell.terms != "" else "letter.siege.yielded" if fell.yielded > 0 else "letter.siege.taken"
 			var lines: Array = [Msg.make(how, {"town": town, "days": fell.days})]
 			if fell.sack > 0:
 				lines.append(Msg.make("letter.siege.sacked", {"town": town, "goods_as_strategic_carts": fell.sack}))

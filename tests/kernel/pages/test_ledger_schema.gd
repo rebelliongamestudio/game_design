@@ -7,7 +7,7 @@ var data: DataRepository
 
 func before_each() -> void:
 	data = SuiteData.repo()
-	assert_not_null(data, DataRepository.last_error)
+	assert_not_null(data, DataCsv.last_error)
 
 func _has(errors: Array[String], fragment: String) -> bool:
 	for e in errors:
@@ -81,9 +81,9 @@ func test_every_type_says_how_its_star_is_sized_and_every_link_how_it_is_drawn()
 		assert_true(r.star in ["pool", "instance"], "%s: star %s" % [r.type_id, r.star])
 	for r in data.ledger_links:
 		assert_true(r.look in ["flow", "tie", "kin", "structure"], "%s: look %s" % [r.link_id, r.look])
-	assert_eq(Ledger.link_row(data, "kin").look, "kin")
-	assert_eq(Ledger.link_row(data, "rival").look, "tie")
-	assert_eq(Ledger.link_row(data, "yields_civil").look, "flow")
+	assert_eq(Ledger._link_row(data, "kin").look, "kin")
+	assert_eq(Ledger._link_row(data, "rival").look, "tie")
+	assert_eq(Ledger._link_row(data, "yields_civil").look, "flow")
 
 
 func test_a_clusters_colour_is_in_the_palette() -> void:

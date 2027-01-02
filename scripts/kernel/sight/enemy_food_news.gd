@@ -11,7 +11,7 @@ var host := ""
 ## The absolute day of the news, and who brought it (Sighting.SEEN or Sighting.SPY).
 var day := 0
 var source := ""
-## How well it is fed: EnemyFood.AMPLE, TIGHT or STARVING.
+## How well it is fed: EnemyFood._AMPLE, TIGHT or STARVING.
 var word := ""
 ## Where the host's wagons went to that day, whole metres.
 var x_m := 0

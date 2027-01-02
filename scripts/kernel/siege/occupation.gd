@@ -23,7 +23,7 @@ var day := 0
 ## the house of the one before it, the first of them the house of old (SiegeSystem.__let_go). Null once the manor was given
 ## to somebody else, or is another's for good: it goes nowhere as the occupation ends.
 var cells: Dictionary = {}
-@export_group(UNLESS_AT_REST)
+@export_group(_UNLESS_AT_REST)
 var stores := 0
 var days_held := 0
 

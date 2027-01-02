@@ -8,7 +8,7 @@ func before_each() -> void:
 
 ## What a beat says (messages, or a list of them) as the stage words it.
 func _said(what: Variant, state: GameState) -> String:
-	return " ".join(Words.each(NameAnswers.of(data, state), what if what is Array else [what]))
+	return " ".join(Words.each(NameAnswers._of(data, state), what if what is Array else [what]))
 
 ## The first beat of minister `id`, null when they have none.
 func _beat_of(id: String, beats: Array[ConversationBeats.Beat]) -> ConversationBeats.OfMinister:
@@ -47,16 +47,14 @@ func test_standing_suggestions_stay_off_the_conversation_stage() -> void:
 	var s := SuiteData.campaign(data, 42)
 	var r := TickReport.new()
 	r.tick = 1
-	r.suggestions = [{"seat": "marshal", "request": ActionRequest.make("LEVY_RAISE"),
-		"pitch_key": "raise_levies", "tradeoff": "Gold and grumbling.",
-		"source": "standing"}]
+	r.suggestions = [Suggestion.new("marshal", ActionRequest.make("LEVY_RAISE"), "raise_levies", "Gold and grumbling.", Suggestion.STANDING)]
 	var beats := ConversationBeats.build(r, SuiteData.kernel(data, s))
 	for b in beats:
 		if b is ConversationBeats.OfMinister:
 			assert_eq((b as ConversationBeats.OfMinister).suggestions.size(), 0,
 				"no beat may carry a standing suggestion as a reply option")
 	# The same suggestion tagged as concern-driven does reach the stage.
-	r.suggestions[0]["source"] = "concern"
+	r.suggestions[0].source = "concern"
 	assert_eq(_beat_of("char_marshal", ConversationBeats.build(r, SuiteData.kernel(data, s))).suggestions.size(), 1, "a concern-driven suggestion renders on its minister's beat")
 
 func test_event_beat_first_when_pending() -> void:
@@ -115,10 +113,10 @@ func test_broken_promise_becomes_minister_beat_before_concerns() -> void:
 func test_the_treasury_months_concern_names_the_day_it_runs_dry() -> void:
 	var s := SuiteData.campaign(data, 42)
 	var r := TickReport.new()
-	r.concerns = [{"seat": "steward", "metric": "treasury_months", "told": "treasury_months", "value": 3,
-		"day": Calendar.date(5), "severity": 0.5}]
+	r.concerns = [Concern.new("steward", "treasury_months", 3.0, 0.0, 0.5)]
+	r.concerns[0].day = Calendar.date(5)
 	var text := _said(_beat_of("char_steward", ConversationBeats.build(r, SuiteData.kernel(data, s))).text, s)
-	assert_string_contains(text, Words.text(NameAnswers.of(data, s), Calendar.date(5)))
+	assert_string_contains(text, Words.text(NameAnswers._of(data, s), Calendar.date(5)))
 	assert_false(text.contains("missing template"), text)
 
 
@@ -129,8 +127,8 @@ func test_a_remark_ends_its_ministers_matter() -> void:
 	s.tick = 10
 	var r := TickReport.new()
 	r.tick = 10
-	r.concerns = [{"seat": "steward", "metric": "grain", "told": "grain", "value": 10.0, "line": 20.0},
-		{"seat": "marshal", "metric": "army_quality", "told": "army_quality", "value": 10.0, "line": 20.0}]
+	r.concerns = [Concern.new("steward", "grain", 10.0, 20.0),
+		Concern.new("marshal", "army_quality", 10.0, 20.0)]
 	var remark := Msg.make("council.template.deed_wax_stopped_steward.any.0.text")
 	s.tick = 2
 	EventEffects.apply("flag:wax_stopped", s, data)

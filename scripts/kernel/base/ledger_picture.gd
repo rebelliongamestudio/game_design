@@ -1,6 +1,6 @@
 class_name LedgerPicture
 extends RefCounted
-## What the LEDGER shows at one moment (Ledger.galaxy): its stars, the
+## What the LEDGER shows at one moment (Ledger._galaxy): its stars, the
 ## links between them, and the loops. Made afresh for each reading; who gets one only reads it.
 
 var day := 0                 ## GameState.absolute_day of the reading

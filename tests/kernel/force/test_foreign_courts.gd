@@ -18,9 +18,9 @@ func _to(kingdom: String, standing: int) -> void:
 
 func test_each_realm_seeds_the_middle_of_its_stance() -> void:
 	assert_eq(ForeignCourts.standing(s, "corwyn"), 10)
-	assert_eq(ForeignCourts.band(s, "corwyn"), "Neutral")
+	assert_eq(ForeignCourts._band(s, "corwyn"), "Neutral")
 	assert_eq(ForeignCourts.standing(s, "irongate"), -25)
-	assert_eq(ForeignCourts.band(s, "irongate"), "Suspicion")
+	assert_eq(ForeignCourts._band(s, "irongate"), "Suspicion")
 	assert_false(s.realm.realms.has("kelvarn"), "the player's own realm keeps no record")
 
 ## What the prologue needs of the pack's opening stances (PROLOGUE_ACTS.md §7.4).
@@ -29,26 +29,26 @@ func test_the_north_is_no_ones_vassal_and_the_raider_opens_in_a_band_it_can_fall
 	for pair in data.pack_stances:
 		if north in pair.split(">"):
 			assert_false(data.pack_stances[pair] in ["Vassal", "Suzerain"], "%s is %s" % [pair, data.pack_stances[pair]])
-	var opens := ForeignCourts.band(s, data.resolve_realm("raider_realm"))
+	var opens := ForeignCourts._band(s, data.resolve_realm("raider_realm"))
 	assert_ne(opens, "Enemy", "the foray is what makes it one")
 	assert_true(data.standing_bands.any(func(b: StandingBand) -> bool: return b.band == opens),
 		"%s is a band, not a treaty: a treaty never moves" % opens)
 
 func test_the_band_holds_within_the_margin() -> void:
 	_to("irongate", -9)
-	assert_eq(ForeignCourts.band(s, "irongate"), "Suspicion")
+	assert_eq(ForeignCourts._band(s, "irongate"), "Suspicion")
 	_to("irongate", -5)
-	assert_eq(ForeignCourts.band(s, "irongate"), "Neutral")
+	assert_eq(ForeignCourts._band(s, "irongate"), "Neutral")
 	_to("irongate", -12)
-	assert_eq(ForeignCourts.band(s, "irongate"), "Neutral")
+	assert_eq(ForeignCourts._band(s, "irongate"), "Neutral")
 	_to("irongate", -16)
-	assert_eq(ForeignCourts.band(s, "irongate"), "Suspicion")
+	assert_eq(ForeignCourts._band(s, "irongate"), "Suspicion")
 
 func test_a_fall_to_minus_100_lands_in_enemy() -> void:
 	var applied := ForeignCourts.move(data, s, "corwyn", -110, why)
 	assert_eq(applied, -110, "from 10 the whole fall applies, to -100")
 	assert_eq(ForeignCourts.standing(s, "corwyn"), -100)
-	assert_eq(ForeignCourts.band(s, "corwyn"), "Enemy")
+	assert_eq(ForeignCourts._band(s, "corwyn"), "Enemy")
 
 func test_stance_of_reads_the_band() -> void:
 	_to("corwyn", -100)
@@ -64,11 +64,11 @@ func test_every_move_is_logged_with_its_reason() -> void:
 
 func test_a_rise_is_held_while_locked() -> void:
 	ForeignRealm.edit_of(s, "corwyn").host_day = s.absolute_day()
-	assert_true(ForeignCourts.locked(data, s, "corwyn"))
+	assert_true(ForeignCourts._locked(data, s, "corwyn"))
 	assert_eq(ForeignCourts.move(data, s, "corwyn", 5, why), 0)
 	assert_eq(ForeignCourts.move(data, s, "corwyn", -5, why), -5)
 	ForeignRealm.edit_of(s, "corwyn").host_day = s.absolute_day() - int(data.bal("standing_lock_days"))
-	assert_false(ForeignCourts.locked(data, s, "corwyn"), "no host in the realm and the months have passed")
+	assert_false(ForeignCourts._locked(data, s, "corwyn"), "no host in the realm and the months have passed")
 
 func test_a_reign_without_a_realm_gets_it() -> void:
 	var d := s.to_dict()
@@ -81,13 +81,13 @@ func test_a_reign_without_a_realm_gets_it() -> void:
 func test_the_realms_read_back_bit_exact() -> void:
 	ForeignCourts.move(data, s, "corwyn", -7, why)
 	var d := s.to_dict()
-	assert_eq(GameState.from_dict(d).to_dict(), d)
+	assert_eq(GameState._from_dict(d).to_dict(), d)
 
 func test_a_treaty_band_does_not_move() -> void:
 	ForeignRealm.edit_of(s, "corwyn").band = "Vassal"
 	ForeignCourts.move(data, s, "corwyn", -110, why)
 	assert_eq(ForeignCourts.standing(s, "corwyn"), -100)
-	assert_eq(ForeignCourts.band(s, "corwyn"), "Vassal")
+	assert_eq(ForeignCourts._band(s, "corwyn"), "Vassal")
 
 func test_an_open_route_raises_standing_one_a_month_up_to_25() -> void:
 	_to("irongate", 30)
@@ -123,10 +123,10 @@ func _foe_in(province: String) -> void:
 
 func test_a_host_across_the_border_drops_standing_to_minus_100_and_locks_it() -> void:
 	_foe_in(String(MapManors.controlled_provinces(data, s)[0]))
-	var kingdom := ArmySystem.realm_of(data, String(s.force.foes.keys()[0]), s)
+	var kingdom := Units.realm_of(data, String(s.force.foes.keys()[0]), s)
 	ForeignCourts.step_day(data, s, SiegeGround.besieged_by_the_crown(data, s))
 	assert_eq(ForeignCourts.standing(s, kingdom), -100)
-	assert_eq(ForeignCourts.band(s, kingdom), "Enemy")
+	assert_eq(ForeignCourts._band(s, kingdom), "Enemy")
 	var logged := s.realm.realms[kingdom].log.size()
 	assert_eq(ForeignCourts.move(data, s, kingdom, 20, why), 0)
 	assert_eq(s.realm.realms[kingdom].log.size(), logged, "a move that applies nothing logs nothing")
@@ -162,9 +162,9 @@ func test_tolls_follow_the_band() -> void:
 	_to("corwyn", -100)
 	assert_eq(int(_route("corwyn")["toll"]), 0, "an Enemy pays no toll")
 	_to("corwyn", 70)
-	assert_eq(ForeignCourts.band(s, "corwyn"), "Friendly")
+	assert_eq(ForeignCourts._band(s, "corwyn"), "Friendly")
 	var r := _route("corwyn")
-	var eff := int(Governance.factors(data, s, "trade_route")["efficiency"])
+	var eff := Governance.factors(data, s, "trade_route").efficiency
 	@warning_ignore("integer_division")
 	var want := int(r["value"]) * int(data.bal("trade_toll_permille")) * eff * 1200 / 1000000000
 	assert_eq(int(r["claimed"]), want)

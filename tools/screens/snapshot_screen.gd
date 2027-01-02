@@ -873,15 +873,15 @@ func _ready() -> void:
 		if raw == null:
 			_frozen_fail("missing/corrupt save")
 			return
-		_frozen_raw_hash = SaveLoad.state_hash(raw)
+		_frozen_raw_hash = SaveLoad._state_hash(raw)
 		var loaded: Kernel.Result = session.run(&"load_campaign", [_battle_save])
 		if loaded != Kernel.Result.OK:
 			_frozen_fail("%s (%s)" % [CampaignMessages.text(session.kernel.names, loaded, session.kernel.last_error_detail),
 				Words.text(session.kernel.names, session.kernel.last_error_detail)])
 			return
-		_frozen_loaded_hash = SaveLoad.state_hash(session.kernel.state)
+		_frozen_loaded_hash = SaveLoad._state_hash(session.kernel.state)
 		var source_ctx := Map3DContext.new(session.kernel.data, {})
-		source_ctx.game.state_fn = func() -> GameState: return session.kernel.state
+		source_ctx.game.reign = session.kernel
 		var source_check := battle_capture_source(source_ctx)
 		if source_check.has("error"):
 			_frozen_fail(String(source_check["error"]))
@@ -1333,8 +1333,8 @@ func _minister_beat(id: String) -> ConversationBeats.OfMinister:
 				return b
 			speakers.append(b.portrait_id)
 		var seats: Array[String] = []
-		for sug: Dictionary in session.kernel.current_report.suggestions:
-			seats.append(String(sug.get("seat", "")))
+		for sug: Suggestion in session.kernel.current_report.suggestions:
+			seats.append(sug.seat)
 		print("snapshot: %s has no beat this month; these do: %s; options by seat: %s"
 			% [id, ", ".join(speakers), ", ".join(seats)])
 	var st := session.kernel.state
@@ -1345,12 +1345,12 @@ func _minister_beat(id: String) -> ConversationBeats.OfMinister:
 		# the stand-in raises the courtier's standing options, so the sheet
 		# shows its options and their costs even in a quiet month
 		var report: TickReport = session.kernel.current_report
-		for sug: Dictionary in (report.suggestions if report != null else []):
-			if String(st.people.council.get(String(sug["seat"]), "")) != id or sugs.size() >= 3:
+		for sug: Suggestion in (report.suggestions if report != null else []):
+			if String(st.people.council.get(sug.seat, "")) != id or sugs.size() >= 3:
 				continue
 			sugs.append(sug)
-			texts.append(TemplateVoicer.line(session.kernel.data, "pitch_" + String(sug["pitch_key"]),
-				pc.traits, report.tick, {"tradeoff": sug["tradeoff"]}))
+			texts.append(TemplateVoicer.line(session.kernel.data, "pitch_" + sug.pitch_key,
+				pc.traits, report.tick, {"tradeoff": sug.tradeoff}))
 	return ConversationBeats.OfMinister.of(id,
 		texts if not texts.is_empty() else "Your Grace, the accounts are before you.", sugs)
 
@@ -1369,16 +1369,16 @@ func _process(delta: float) -> void:
 		_battle_frame = false  # the world is loaded: frame the staged battle
 		frame_camera(_root.current_screen.map3d_view())
 		print("battle framed at frame %d: %s" % [_frames, _at3d])
-	if _battle_case == "field" and _frames >= 24 and String(session.kernel.query(&"pending_decision").get("kind", "")) == "encounter":
-		session.run(&"resolve_battle_decision", [String(session.kernel.query(&"pending_decision")["token"]), "continue"])
+	if _battle_case == "field" and _frames >= 24 and __asked_kind() == "encounter":
+		session.run(&"resolve_battle_decision", [(session.kernel.query(&"pending_decision") as KingQuestion).token, "continue"])
 		if _battle_arm != "" and _speed >= 0:
 			_start_clock()  # the encounter stopped the clock: play the battle on
 	if _envoys_read >= 0 and _frames >= _envoys_read:
 		_envoys_read = -1
 		_click_parley("GoOn")
 	if (_duel_fate != "" or _envoys != "" or _rite != "") and _frames >= _duel_at and _root != null \
-			and String(session.kernel.query(&"pending_decision").get("kind", "")) == BattleParley.KIND:
-		var step := String(session.kernel.query(&"pending_decision")["step"])
+			and __asked_kind() == BattleParley.KIND:
+		var step := (session.kernel.query(&"pending_decision") as KingQuestion).step
 		if step == BattleEnvoys.STEP:
 			_answer_envoys()
 		elif _rite != "":
@@ -1481,7 +1481,7 @@ func _process(delta: float) -> void:
 					var kept := HouseContract.Month.new()
 					kept.withheld = _house_dues
 					HouseContract.settle_month(session.kernel.data, s, {_house: kept})
-					MissiveLog.add(session.kernel.data, s, MonthLetters.dues_withheld(session.kernel.data, s, [_house])))
+					MissiveLog.add(session.kernel.data, s, MonthLetters._dues_withheld(session.kernel.data, s, [_house])))
 			_root.current_screen.detail_panel().show_target(MapTarget.house(_house))
 		if _person != "":
 			_root.battles.open_character_record(_person)
@@ -1754,7 +1754,7 @@ func _lay_supply_front() -> void:
 		var at := Units.position_of(repo, session.kernel.state, r)
 		for t: String in towns:
 			var b := repo.burgs[t]
-			if SupplyLines.is_ahead(repo, rear, at, b.at):
+			if SupplyLines._is_ahead(repo, rear, at, b.at):
 				var rec := SupplyLines._new_record(t, 1000, 1)
 				rec.state = SupplyLines.FLOWING
 				session.fixture(func(s: GameState) -> void: s.march.set_line(code, rec))
@@ -1849,11 +1849,11 @@ func _cut_line(repo: DataRepository, st: GameState, unit: String, town: String) 
 	st.march.set_line(unit, SupplyLines._new_record(town, 1000, 1))
 	st.march.line_to_write(unit).state = SupplyLines.FLOWING
 	SupplyLines.day_step(repo, st, st.post.couriers)
-	var news := LettersListener.of_the_day(st).of_regiments.filter(func(e: RegimentNews) -> bool: return e.kind == "cut")
+	var news := LettersListener._of_the_day(st).of_regiments.filter(func(e: RegimentNews) -> bool: return e.kind == "cut")
 	if news.is_empty():
 		return false
 	st.post.missives.clear()
-	ArmyLetters.file(repo, st, news)
+	ArmyLetters._file(repo, st, news)
 	__tell_supply_cut(unit)
 	return true
 
@@ -1922,11 +1922,11 @@ func _moment(what: String) -> void:
 		print("moment %s at frame %d (day %d)" % [what, _frames, session.kernel.state.absolute_day()])
 
 
-## Each battle unit's phase (BattlePresentation.unit_phase), printed with a shot.
+## Each battle unit's phase (BattlePresentation._unit_phase), printed with a shot.
 func _print_phases() -> void:
 	for battle: Battle in session.kernel.state.battle.battles if session.kernel.state != null else []:
 		print("day %d battle %d rounds=%d phases=%s" % [session.kernel.state.absolute_day(), battle.id, battle.rounds,
-			(battle.att.units + battle.def.units).map(func(c: String) -> String: return c + ":" + BattlePresentation.unit_phase(session.kernel.data, session.kernel.state, battle, c))])
+			(battle.att.units + battle.def.units).map(func(c: String) -> String: return c + ":" + BattlePresentation._unit_phase(session.kernel.data, session.kernel.state, battle, c))])
 		var units: Map3DLayerUnits = _root.current_screen.map3d_view()._units \
 			if _root != null and _root.current_screen != null and _root.current_screen.has_method("map3d_view") else null
 		if units == null:
@@ -2086,13 +2086,13 @@ func _ledger_step() -> void:
 ## scene for the plan layer's look.
 func _seed_war_plans() -> void:
 	var at := Vector2(-1, -1)
-	for q: Dictionary in WarRoom.pieces(session.kernel.data, session.kernel.state):
-		if not bool(q["naval"]) and (_war_focus == "" or String(q["code"]) == _war_focus):
-			at = q["at"]
+	for q in WarRoom._pieces(session.kernel.data, session.kernel.state):
+		if not q.naval and (_war_focus == "" or q.code == _war_focus):
+			at = q.at
 			break
 	var k := 1000.0 / float(MapCoords.metres_per_pack_px(session.kernel.data))
 	var km := func(x: float, y: float) -> Vector2: return at + Vector2(x, y) * k
-	var side := String(WarGround.sides(session.kernel.data, session.kernel.state)[0])
+	var side := String(WarGround._sides(session.kernel.data, session.kernel.state)[0])
 	print("war plans: ", [
 		session.run(&"draw_plan", ["front", "blue", PackedVector2Array([km.call(14, -14), km.call(15, -4), km.call(16, 4), km.call(17, 10)]), 0.0, "", false, 1]),
 		session.run(&"draw_plan", ["front", "red", PackedVector2Array([km.call(24, -14), km.call(25, -6), km.call(27, 2), km.call(30, 8)]), 0.0, "", false, 0]),
@@ -2124,8 +2124,8 @@ func _war_room_step() -> void:
 			var tab := _root.bottom_bar().button("WAR ROOM")
 			_real_click(tab, tab.size * 0.5)
 			print("war: open=%s sheet=%d" % [screen.visible, view.sheet_index()])
-			print("war: pieces=%s" % [WarRoom.pieces(session.kernel.data, session.kernel.state).map(func(q: Dictionary) -> String:
-				return "%s@%d" % [q["code"], int(q["sheet"])])])
+			print("war: pieces=%s" % [WarRoom._pieces(session.kernel.data, session.kernel.state).map(func(q: WarRoom.Piece) -> String:
+				return "%s@%d" % [q.code, q.sheet])])
 			_war_to(1)
 	elif _war_phase == 1:
 		# the room is open and a sheet is laid and not rolling: ask for the other
@@ -2333,7 +2333,7 @@ func _war_room_step() -> void:
 			var tab := _root.bottom_bar().button(_war_leave)
 			_real_click(tab, tab.size * 0.5)
 			print("war: leave by %s — asked=%s drafts=%s" % [_war_leave, screen.asking_leave(),
-				WarDrafts.codes(session.kernel.state)])
+				WarDrafts._codes(session.kernel.state)])
 			_war_to(5)
 		else:
 			_real_click(scroll.button(), scroll.button().size * 0.5)
@@ -2351,7 +2351,7 @@ func _war_room_step() -> void:
 			_moment("war")
 			_war_to(6)
 		elif _war_deploy == "sent" and not scroll.sealing() and _frames - _war_at >= 30:
-			print("war: sent — drafts=%s couriers=%d" % [WarDrafts.codes(session.kernel.state), session.kernel.state.post.couriers.size()])
+			print("war: sent — drafts=%s couriers=%d" % [WarDrafts._codes(session.kernel.state), session.kernel.state.post.couriers.size()])
 			_war_to(5)
 
 
@@ -2454,9 +2454,9 @@ func _seed_hold_line() -> void:
 ## --war-hint: a spy report of foreign men a few km off the focus, come in.
 func _seed_war_hint() -> void:
 	var at := Vector2(-1, -1)
-	for q: Dictionary in WarRoom.pieces(session.kernel.data, session.kernel.state):
-		if not bool(q["naval"]) and (_war_focus == "" or String(q["code"]) == _war_focus):
-			at = q["at"]
+	for q in WarRoom._pieces(session.kernel.data, session.kernel.state):
+		if not q.naval and (_war_focus == "" or q.code == _war_focus):
+			at = q.at
 			break
 	var k := MapCoords.px_per_unit(session.kernel.data)
 	var spot := at + Vector2(24.0, -5.0) * k if _war_focus_px.x < 0.0 else _war_focus_px
@@ -2727,15 +2727,15 @@ func _tooltipped(n: Node, out: Array[Control]) -> void:
 
 ## A real click on sheet `id`'s cell of the index chart (--war-cell); its index, -1 when none.
 func _war_chart_click(view: WarRoomView, id: String) -> int:
-	for s: Dictionary in WarSheets.series(session.kernel.data):
-		if String(s["id"]) == id:
+	for s in WarSheets.series(session.kernel.data):
+		if s.id == id:
 			var cam := view.get_node("%Camera") as Camera3D
 			var chart := view.get_node("%IndexChart") as MeshInstance3D
 			var p := WarRoomWall.chart_point(chart, WarIndexChart.uv_of_cell(session.kernel.data, s).get_center())
 			var at := cam.unproject_position(p) / view.window_scale()
 			_real_click(view, at)
 			print("war: chart click on %s at %s tossing=%s held=%s" % [id, at, view.tossing(), view.tray_sheets()])
-			return int(s["index"])
+			return s.index
 	print("war: no sheet %s" % id)
 	return -1
 
@@ -2820,12 +2820,12 @@ func _tactics_step() -> void:
 			if _root.report_popup() != null and _root.report_popup().visible:
 				var seal := _root.report_popup().seal_button()
 				_real_click(seal, seal.size * 0.5)
-			elif session.clock.speed == 0 and session.kernel.query(&"pending_decision").is_empty():
+			elif session.clock.speed == 0 and session.kernel.query(&"pending_decision") == null:
 				_start_clock()
 			if _frames % 200 < 20:
 				print("tactics: frame %d day %d clock %d asked %s" % [_frames, session.kernel.state.absolute_day(), session.clock.speed,
-					session.kernel.query(&"pending_decision").get("kind", "-")])
-			var asked := String(session.kernel.query(&"pending_decision").get("kind", ""))
+					__asked_kind()])
+			var asked := __asked_kind()
 			if not asked in ["", BattleTacticChoice.KIND]:
 				BattleStage.answer_pending(session)
 		return
@@ -2985,7 +2985,7 @@ func _frozen_capture() -> void:
 		_shot_frame += 1
 		return
 	var measured := view._units.group_geometry()
-	var final_hash := SaveLoad.state_hash(session.kernel.state)
+	var final_hash := SaveLoad._state_hash(session.kernel.state)
 	var pieces := {}
 	for code: String in measured: pieces[code] = view._units.built_piece(code)
 	var checked := battle_capture_check(view._ctx, measured, _frozen_loaded_hash, final_hash, pieces)
@@ -3100,3 +3100,9 @@ func battle_capture_warm(paths: Array) -> String:
 			return "cannot load capture dependency: " + path
 		_held.append(resource)
 	return ""
+
+
+## The kind of the question the day waits on, "" for none.
+func __asked_kind() -> String:
+	var pending: KingQuestion = session.kernel.query(&"pending_decision")
+	return pending.kind if pending != null else ""

@@ -63,7 +63,7 @@ func _ready() -> void:
 			refresh())
 
 func refresh() -> void:
-	if session.kernel.state == null:
+	if not session.kernel.has_reign():
 		return
 	var data := session.kernel.data
 	var mine := data.resolve_realm("player_realm")

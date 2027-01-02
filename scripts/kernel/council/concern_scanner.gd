@@ -23,11 +23,9 @@ const __WIN_BACK: Dictionary[String, String] = {TAKEN_TOWN: WinBack._BESIEGE, TA
 ## The concerns of the month, the gravest first: each metric past its line, the men's
 ## pay that empties the treasury (__treasury_months) and the factions (__factions). The
 ## incomes are the month's own, treasury and grain; null leaves out what is counted from
-## them. A concern: {seat: who speaks (speaker), metric, value, line, severity, told: its
-## line in templates.csv without `concern_`, said: what else that line names, where it does,
-## in_time: of the stores, whether they reach the line by themselves before the winter}.
-static func _scan(state: GameState, data: DataRepository, treasury_income: Variant = null, grain_income: Variant = null) -> Array:
-	var out: Array = []
+## them.
+static func _scan(state: GameState, data: DataRepository, treasury_income: Variant = null, grain_income: Variant = null) -> Array[Concern]:
+	var out: Array[Concern] = []
 	var a_month := {}
 	var bill := ArmyPay.month_bill(data, state)
 	if treasury_income != null:
@@ -54,18 +52,19 @@ static func _scan(state: GameState, data: DataRepository, treasury_income: Varia
 			value = __ahead(row, state, int(a_month[metric]))
 		var speaks_at := __speaks_at(row, state, data, bill)
 		if __past(row, value, speaks_at):
-			out.append({"seat": EmptySeats.speaker(data, state, row.seat), "metric": metric, "value": value,
-				"line": __line(row, state, data, bill), "told": row.told,
-				"severity": clampf(absf(value - speaks_at) / maxf(speaks_at, 1.0), 0.05, 1.0)})
+			var concern := Concern.new(EmptySeats.speaker(data, state, row.seat), metric, value, __line(row, state, data, bill),
+				clampf(absf(value - speaks_at) / maxf(speaks_at, 1.0), 0.05, 1.0), row.told)
 			if metric == __EMPTY_CAPITAL:
-				out.back().merge({"faction": CapitalGuard._warned_of(data, state), "said": CapitalGuard._said(data)})
+				concern.faction = CapitalGuard._warned_of(data, state)
+				concern.said = CapitalGuard._said(data)
 			elif __WIN_BACK.has(metric):
-				out.back()["said"] = win_back.said()
+				concern.said = win_back.words()
 			elif metric == "grain" and row.by_tick == 0:
-				out.back().merge(__stores_ahead(state, float(out.back()["line"]) - value, int(out.back()["line"]), a_month.get("grain")))
+				__look_ahead(concern, state, a_month.get("grain"))
+			out.append(concern)
 	out.append_array(__factions(state, data))
-	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
-		return a["severity"] > b["severity"] if a["severity"] != b["severity"] else String(a["metric"]) < String(b["metric"]))
+	out.sort_custom(func(a: Concern, b: Concern) -> bool:
+		return a.severity > b.severity if a.severity != b.severity else a.metric < b.metric)
 	return out
 
 
@@ -80,22 +79,25 @@ static func __value_of(metric: String, state: GameState, data: DataRepository) -
 ## The concerns as they stand now, from the realm as it is and the incomes of the month that
 ## closed: what the council says is worked out when it is said. `report` is that month's; one
 ## that settled no month (no line in it) is told as it was written.
-static func today(state: GameState, data: DataRepository, report: TickReport) -> Array:
+static func today(state: GameState, data: DataRepository, report: TickReport) -> Array[Concern]:
 	if report.metric_deltas.is_empty():
 		return report.concerns
 	return _scan(state, data, report.income("treasury"), report.income("grain"))
 
 
-## What the Steward says of stores that are `short` of their `line` today, by what they gain in a month (null where
+## What the Steward says of `stores` that are short of their line today, by what they gain in a month (null where
 ## no month was counted): in how many months they reach it at this pace, and whether that is before the winter.
-static func __stores_ahead(state: GameState, short: float, line: int, gain: Variant) -> Dictionary:
+static func __look_ahead(stores: Concern, state: GameState, gain: Variant) -> void:
+	var line := int(stores.line)
 	if gain == null:
-		return {"said": {"pace": Msg.make("court.stores.line", {"line_as_civil_carts": line})}, "in_time": false}
+		stores.said["pace"] = Msg.make("court.stores.line", {"line_as_civil_carts": line})
+		return
 	if int(gain) <= 0:
-		return {"said": {"pace": Msg.make("court.stores.never", {"line_as_civil_carts": line})}, "in_time": false}
-	var months := ceili(short / float(int(gain)))
-	return {"said": {"pace": Msg.make("court.stores.reached", {"gain_as_civil_carts": int(gain), "line_as_civil_carts": line, "n": months})},
-		"in_time": months <= Calendar.months_to_winter(state.tick)}
+		stores.said["pace"] = Msg.make("court.stores.never", {"line_as_civil_carts": line})
+		return
+	var months := ceili((stores.line - stores.value) / float(int(gain)))
+	stores.said["pace"] = Msg.make("court.stores.reached", {"gain_as_civil_carts": int(gain), "line_as_civil_carts": line, "n": months})
+	stores.in_time = months <= Calendar.months_to_winter(state.tick)
 
 
 ## The gold the bond asks for: where a month's `income` leaves the purse on the day it falls
@@ -171,7 +173,7 @@ static func __past(row: ConcernRule, value: float, speaks_at: float) -> bool:
 ## (at least 1), `day` the end of the month it runs dry (a date); the sooner,
 ## the more severe. [] when the income covers the pay or it lasts longer.
 @warning_ignore("integer_division")  # whole months, rounded up
-static func __treasury_months(state: GameState, data: DataRepository, a_month: int) -> Array:
+static func __treasury_months(state: GameState, data: DataRepository, a_month: int) -> Array[Concern]:
 	var drain := -a_month
 	if drain <= 0:
 		return []
@@ -179,17 +181,18 @@ static func __treasury_months(state: GameState, data: DataRepository, a_month: i
 	var months := maxi(1, (maxi(int(state.realm.treasury), 0) + drain - 1) / drain)
 	if months > warn:
 		return []
-	return [{"seat": EmptySeats.speaker(data, state, "steward"), "metric": "treasury_months", "told": "treasury_months", "value": months,
-		"day": Calendar.date(state.tick + months - 1),
-		"severity": clampf(float(warn + 1 - months) / float(warn), 0.05, 1.0)}]
+	var concern := Concern.new(EmptySeats.speaker(data, state, "steward"), "treasury_months", months, 0.0,
+		clampf(float(warn + 1 - months) / float(warn), 0.05, 1.0))
+	concern.day = Calendar.date(state.tick + months - 1)
+	return [concern]
 
 
 ## A faction at concern_faction_stage or above, by the stage the king was told of: the
 ## Chancellor speaks of it, or the Spymaster where there is no Chancellor or the Chancellor
 ## stands in it. Who stands in it says nothing, seen in it or not. Of one in arms the Marshal and the
 ## Spymaster speak (RevoltReport._concerns).
-static func __factions(state: GameState, data: DataRepository) -> Array:
-	var out: Array = []
+static func __factions(state: GameState, data: DataRepository) -> Array[Concern]:
+	var out: Array[Concern] = []
 	var ids: Array = state.realm.factions.keys()
 	ids.sort()
 	for faction: String in ids:
@@ -204,7 +207,8 @@ static func __factions(state: GameState, data: DataRepository) -> Array:
 			continue
 		for seat: String in ["chancellor", "spymaster"]:
 			if state.people.council.has(seat) and not f.members.has(String(state.people.council[seat])):
-				out.append({"seat": seat, "metric": "faction", "told": "faction", "faction": faction, "value": stage,
-					"severity": clampf(float(stage) / float(data.faction_stages.size()), 0.05, 1.0)})
+				var concern := Concern.new(seat, "faction", stage, 0.0, clampf(float(stage) / float(data.faction_stages.size()), 0.05, 1.0))
+				concern.faction = faction
+				out.append(concern)
 				break
 	return out

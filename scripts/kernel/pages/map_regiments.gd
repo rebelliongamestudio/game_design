@@ -8,7 +8,7 @@ extends RefCounted
 ## musters, the whole host under arms, and where it is quartered, and, for
 ## the player's own regiment with a state, its terrain, morale, wounded,
 ## supplies, training and strength (ArmySystem).
-static func army_card(repo: DataRepository, code: String, state: GameState = null) -> FactCard.Army:
+static func _army_card(repo: DataRepository, code: String, state: GameState = null) -> FactCard.Army:
 	# a ghost's piece: what the crown knows
 	if code.begins_with(Sighting.GHOST_CODE):
 		return Sight.ghost_card(repo, state, code.trim_prefix(Sighting.GHOST_CODE))
@@ -145,20 +145,20 @@ static func army_card(repo: DataRepository, code: String, state: GameState = nul
 		var carry := ArmyStores.carry_of(repo, st)
 		var held := Msg.grouped(st.supplies)
 		var living: Variant = ""
-		for row: Dictionary in WarFolio.conduct_rows(repo, state, code):
-			card.tell(row["label"], row["text"])
-			if Msg.is_message(row["text"]) and Msg.is_ok(living):
-				living = row["text"]
+		for row in WarFolio._conduct_rows(repo, state, code):
+			card.tell(row.label, row.text)
+			if Msg.is_message(row.text) and Msg.is_ok(living):
+				living = row.text
 		# how long they last, in days; the store itself is the tooltip's (no "(≈ 20 days)")
-		var supplies_tip := {"held": held, "in_hand": in_hand, "carry": carry, "low": int(repo.bal("army_supply_low_days"))}
+		var words := {"held": held, "in_hand": in_hand, "carry": carry, "low": int(repo.bal("army_supply_low_days"))}
 		if st.provisions.forage != "" and not Msg.is_ok(living):
-			supplies_tip["living"] = living
+			words["living"] = living
 		if use <= 0:
 			card.stats.append(FactCard.Stat.new("army_supply", Msg.make("card.army.unmanned"),
 				Msg.make("army.card.supplies_tip_unmanned", {"held": held})))
 		else:
 			card.stats.append(FactCard.Stat.new("army_supply", Msg.make("card.army.in_hand", {"n": in_hand}),
-				Msg.make("army.card.supplies_tip_living" if supplies_tip.has("living") else "army.card.supplies_tip", supplies_tip)))
+				Msg.make("army.card.supplies_tip_living" if words.has("living") else "army.card.supplies_tip", words)))
 		var drill: Variant = ArmySystem.training_grade(repo, st.training)
 		card.stats.append(FactCard.Stat.new("army_training", drill, Msg.make("card.tip.training", {"what": drill})))
 		var might: Dictionary = ArmySystem.strength_grade(repo, state, code)
@@ -181,7 +181,7 @@ static func army_card(repo: DataRepository, code: String, state: GameState = nul
 		card.stats.append(FactCard.Stat.new("army_weather", WeatherKind.label_of(repo, wx),
 			Msg.make("card.tip.weather_here", {"what": Weather.describe_kind(repo, wx)})))
 	__say_house(card, repo, state)
-	DevTruth.say_on(card, DevTruth.of_regiment(repo, state, code) + DevTruth.of_host(repo, state, code))
+	DevTruth._say_on(card, DevTruth._of_regiment(repo, state, code) + DevTruth._of_host(repo, state, code))
 	if state != null:
 		card.group = ArmyGroups.summary(repo, state, ArmyGroups.group_of(state, code))
 	return card
@@ -194,7 +194,7 @@ static func __say_house(card: FactCard.Army, repo: DataRepository, state: GameSt
 	var code := card.code
 	if state == null or not state.force.regiments.has(code) or Units.is_foe(state, code) \
 			or Units.is_naval(repo, code, state) \
-			or ArmySystem.realm_of(repo, code, state) != repo.resolve_realm("player_realm"):
+			or Units.realm_of(repo, code, state) != repo.resolve_realm("player_realm"):
 		return
 	if ServiceTerms.of(repo, state, code).is_for_hire():
 		__say_for_hire(card, repo, state)
@@ -205,7 +205,7 @@ static func __say_house(card: FactCard.Army, repo: DataRepository, state: GameSt
 		return
 	var held := FactCard.Stat.new("army_house", Msg.make("card.house", {"house": family}),
 		Msg.make("card.tip.army_house", {"house": family}), "army_house")
-	held.leads_to = MapCards.house_page(repo, state, family)
+	held.leads_to = MapCards._house_page(repo, state, family)
 	card.stats.push_front(held)
 	var summon := OrderOffer.make(CourierOrder.Summons.ACTION, {"house": family, "regiments": [code]}, Msg.make("card.order.summon"))
 	ActionSystem.check_offers([summon], repo, state)

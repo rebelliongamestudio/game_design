@@ -19,10 +19,10 @@ const CrownSiege := preload("res://tests/crown_siege.gd")
 ## Answers the decision the day waits on, if any, as a run with nobody giving orders
 ## would (Play.unattended_choice: a face-off goes on, a parley is the commander's).
 static func answer_pending(session: Session) -> void:
-	var pending: Dictionary = session.kernel.query(&"pending_decision")
-	var choice := Play.unattended_choice(session.kernel.data, session.kernel.state, pending) if not pending.is_empty() else ""
+	var pending: KingQuestion = session.kernel.query(&"pending_decision")
+	var choice := Play.unattended_choice(session.kernel.data, session.kernel.state, pending) if pending != null else ""
 	if choice != "":
-		session.run(&"resolve_battle_decision", [String(pending["token"]), choice])
+		session.run(&"resolve_battle_decision", [pending.token, choice])
 
 
 ## Raises a unit of `arm` through the recruitment panel's own order (ARMY_RECRUIT)
@@ -277,7 +277,7 @@ static func stage_crown_siege(session: Session, laid: bool, works := "walls") ->
 	else:
 		# on the town's own sheet of the WAR ROOM, so that one arrow reaches from the one to the other
 		var town_px: Vector2 = data.burgs[siege.town].at
-		var sheet: Rect2 = WarSheets.series(data)[WarSheets.sheet_of(data, town_px)]["rect"]
+		var sheet: Rect2 = WarSheets.series(data)[WarSheets.sheet_of(data, town_px)].rect
 		Play.place(data, siege.state, siege.near, Play.town_m(data, siege.town) \
 			+ Vector2i((sheet.get_center() - town_px).normalized() * 26000.0), ArmySystem.ORDER_GARRISON)
 	session.run(&"adopt_state", [siege.state])

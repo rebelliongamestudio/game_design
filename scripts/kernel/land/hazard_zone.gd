@@ -9,7 +9,7 @@ var type := ""
 var cells: Array[int] = []
 
 
-static func of(line: CsvLine) -> HazardZone:
+static func _of(line: CsvLine) -> HazardZone:
 	var out := HazardZone.new()
 	out.zone_code = line.text("zone_code")
 	out.label = line.text("label")

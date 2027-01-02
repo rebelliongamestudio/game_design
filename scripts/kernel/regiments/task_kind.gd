@@ -2,7 +2,7 @@ class_name TaskKind
 extends WordedRow
 ## A task a regiment can be sent on: a row of data/army/task_kinds.csv.
 
-## The kinds that nothing carries out yet: the rule of ActionRule.UNBUILT, one level down.
+## The kinds that nothing carries out yet: the rule of ActionRule._UNBUILT, one level down.
 const UNBUILT := ["destroy", "raid"]
 
 var kind := ""

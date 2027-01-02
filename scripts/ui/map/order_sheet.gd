@@ -27,7 +27,7 @@ static func create() -> OrderSheet:
 ## The order an offer's sheet gives.
 static func order_of(in_session: Session, offer: OrderOffer) -> SheetOrder:
 	match offer.sheet:
-		CampBurning.SHEET:
+		CampCards.SHEET:
 			return BurnCampOrder.new(in_session, String(offer.request.params["burn"]))
 		ScorchedLand.SHEET:
 			return WasteLandOrder.new(String(offer.request.params["province"]))
@@ -80,7 +80,7 @@ func _notification(what: int) -> void:
 
 
 func __draw_if_open() -> void:
-	if __order != null and visible and session.kernel.state != null:
+	if __order != null and visible and session.kernel.has_reign():
 		__draw()
 
 

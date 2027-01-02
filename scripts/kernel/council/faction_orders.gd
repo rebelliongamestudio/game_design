@@ -56,7 +56,7 @@ static func demand(repo: DataRepository, state: GameState, faction: String) -> D
 
 
 ## The decree that `params` of a valid FACTION_NEGOTIATE sends: {law, value}, LAW_SET's params.
-static func decree_of(repo: DataRepository, state: GameState, params: Dictionary) -> Dictionary:
+static func decree_params(repo: DataRepository, state: GameState, params: Dictionary) -> Dictionary:
 	var asked := demand(repo, state, find(repo, state, str(params["faction"])))
 	return {"law": asked.law, "value": asked.granted(String(params["terms"]))}
 

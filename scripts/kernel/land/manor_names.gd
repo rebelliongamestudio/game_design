@@ -8,14 +8,14 @@ extends RefCounted
 
 ## `specs`: [{cell_id, bank, burg_label, province_code, burg_code}]
 ## in any order; `banks`: {bank key: {names: PackedStringArray, min, max}}.
-## Returns rows sorted by cell id: [{cell_id, manor_code, label, ...}].
-static func forge_table(map_seed: int, specs: Array, banks: Dictionary) -> Array:
+## Returns rows sorted by cell id.
+static func _forge_table(map_seed: int, specs: Array, banks: Dictionary) -> Array[__Row]:
 	var ordered := specs.duplicate()
 	ordered.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 		return int(a["cell_id"]) < int(b["cell_id"]))
 	var models: Dictionary = {}
 	var taken: Dictionary = {}
-	var rows: Array = []
+	var rows: Array[__Row] = []
 	# Burg manors first: the town's name is spoken for before any forging.
 	for spec: Dictionary in ordered:
 		var burg := String(spec.get("burg_label", ""))
@@ -45,25 +45,38 @@ static func forge_table(map_seed: int, specs: Array, banks: Dictionary) -> Array
 			label = "Manor %d" % int(spec["cell_id"])
 		taken[label.to_lower()] = true
 		rows.append(_row(spec, label))
-	rows.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
-		return int(a["cell_id"]) < int(b["cell_id"]))
+	rows.sort_custom(func(a: __Row, b: __Row) -> bool:
+		return a.cell_id < b.cell_id)
 	_unique_codes(rows)
 	return rows
 
-static func _row(spec: Dictionary, label: String) -> Dictionary:
-	return {"cell_id": int(spec["cell_id"]), "manor_code": NameForge.slug(label), "label": label,
-		"province_code": String(spec.get("province_code", "")),
-		"burg_code": String(spec.get("burg_code", ""))}
+## A manor of the pack: a row of its political/manors.csv.
+class __Row:
+	extends RefCounted
+	var cell_id := -1
+	var manor_code := ""
+	var label := ""
+	var province_code := ""
+	var burg_code := ""
+
+static func _row(spec: Dictionary, label: String) -> __Row:
+	var out := __Row.new()
+	out.cell_id = int(spec["cell_id"])
+	out.manor_code = NameForge.slug(label)
+	out.label = label
+	out.province_code = String(spec.get("province_code", ""))
+	out.burg_code = String(spec.get("burg_code", ""))
+	return out
 
 ## Two labels can slug alike ("Aldern-Wick" / "Aldern Wick"); the later one
 ## takes a numbered code, so a code always names one manor.
-static func _unique_codes(rows: Array) -> void:
+static func _unique_codes(rows: Array[__Row]) -> void:
 	var seen: Dictionary = {}
-	for row: Dictionary in rows:
-		var code := String(row["manor_code"])
+	for row in rows:
+		var code := row.manor_code
 		var n := 2
 		while seen.has(code):
-			code = "%s_%d" % [String(row["manor_code"]), n]
+			code = "%s_%d" % [row.manor_code, n]
 			n += 1
-		row["manor_code"] = code
+		row.manor_code = code
 		seen[code] = true

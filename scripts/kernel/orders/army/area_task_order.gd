@@ -14,9 +14,9 @@ extends CrownOrder
 @abstract func task_refusal(told: Array[String]) -> Dictionary
 
 
-func answered_before() -> OrderOutcome:
+func _answered_before() -> OrderOutcome:
 	if not params.get("request_id", "") is String:
-		return OrderOutcome.refused(request.action_code, malformed())
+		return OrderOutcome.refused(request.action_code, _malformed())
 	var rid := String(params.get("request_id", ""))
 	var task := ArmyTasks.task_by_request(state, rid)
 	if task == null:
@@ -32,7 +32,7 @@ func answered_before() -> OrderOutcome:
 func refusal(_fee: float) -> Dictionary:
 	if request.target != "" or not params.get("request_id", null) is String or String(params["request_id"]) == "" \
 			or not params.keys().all(func(field: Variant) -> bool: return field in fields()):
-		return malformed()
+		return _malformed()
 	var told: Array[String] = []
 	var why := task_refusal(told)
 	if not Msg.is_ok(why):
@@ -43,24 +43,24 @@ func refusal(_fee: float) -> Dictionary:
 	return Msg.ok()
 
 
-func malformed() -> Dictionary:
+func _malformed() -> Dictionary:
 	return Msg.make("order.refused.task_bad_params")
 
 
-func may_fail() -> bool:
+func _may_fail() -> bool:
 	return true
 
 
 ## Files the task that was `issued` under the request, and sends its couriers. `what` they carry, in words.
-func ride_out(issued: ArmyTasks.Issued, what: Dictionary) -> void:
+func _ride_out(issued: ArmyTasks.Issued, what: Dictionary) -> void:
 	ArmyTasks.keep_request(state, issued.id, String(params["request_id"]), params)
 	for code in issued.units:
-		before_ride(code)
-		send(data, state, effects, code, CourierOrder.AreaWarrant.new(issued.id, issued.revision), what)
+		_before_ride(code)
+		_send(data, state, effects, code, CourierOrder.AreaWarrant.new(issued.id, issued.revision), what)
 
 
 ## What a regiment is told first of, before its courier sets out.
-func before_ride(_code: String) -> void:
+func _before_ride(_code: String) -> void:
 	pass
 
 

@@ -24,7 +24,7 @@ func __orders() -> Array:
 
 
 func __concerns() -> Array:
-	return ConcernScanner._scan(state, data).map(func(c: Dictionary) -> String: return "%s:%s" % [c["seat"], c["metric"]])
+	return ConcernScanner._scan(state, data).map(func(c: Concern) -> String: return "%s:%s" % [c.seat, c.metric])
 
 
 func test_the_phases_follow_the_months() -> void:
@@ -74,9 +74,9 @@ func test_the_kings_choice_is_written_through_the_kernel_and_kept_by_a_save() ->
 	assert_false(session.run(&"keep_council_phase", [""]), "it follows the months already")
 	assert_true(session.run(&"keep_council_phase", [CouncilPhase.GUIDED]))
 	var kept := session.kernel.state.to_dict()
-	assert_eq(GameState.from_dict(kept).court.council_phase_kept, CouncilPhase.GUIDED)
+	assert_eq(GameState._from_dict(kept).court.council_phase_kept, CouncilPhase.GUIDED)
 	kept.erase("council_phase_kept")
-	assert_eq(GameState.from_dict(kept).court.council_phase_kept, "", "a save from before it")
+	assert_eq(GameState._from_dict(kept).court.council_phase_kept, "", "a save from before it")
 
 
 func test_a_phase_the_table_no_longer_has_follows_the_months() -> void:
@@ -99,7 +99,7 @@ func test_the_month_that_ends_the_first_year() -> void:
 func test_the_council_says_so_in_its_summary() -> void:
 	var report := TickReport.new()
 	report.tick = state.tick
-	var said := func() -> String: return " ".join(Words.each(NameAnswers.of(data, state), ConversationBeats.summary_lines(report, SuiteData.kernel(data, state))))
+	var said := func() -> String: return " ".join(Words.each(NameAnswers._of(data, state), ConversationBeats.summary_lines(report, SuiteData.kernel(data, state))))
 	var line := "The year of learning is over"
 	assert_string_contains(said.call(), line)
 	CouncilPhase.keep(data, state, CouncilPhase.GUIDED)

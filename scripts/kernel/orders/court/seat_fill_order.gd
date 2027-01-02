@@ -16,7 +16,7 @@ func refusal(fee: float) -> Dictionary:
 		return Msg.make("order.refused.no_candidate", {"seat": seat})
 	if (state.people.characters[who] as Character).opinion < int(data.bal("recruit_min_opinion")):
 		return Msg.make("order.refused.will_not_serve", {"character": who})
-	return short_of(fee + __asked())
+	return _short_of(fee + __asked())
 
 
 ## Who can be asked to each empty seat.

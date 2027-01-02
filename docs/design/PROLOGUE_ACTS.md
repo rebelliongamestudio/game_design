@@ -77,7 +77,7 @@ A tick is a month. The chapter is 36 months; a war with the Duke still being fou
 - **The chapter closes** when all three arcs have ended (C0-40), and the reign plays on. A king who has lost the crown has no close: the chapter ends with his deposition (C0-35).
 - **The crown can be lost only in Act III**: the faction reaches conspiracy no earlier than month 25.
 - **One beat of the chain a month.** A due beat of the war (`war_*`), of a faction or of an ended arc opens in the same council, after the chain's is answered. A war beat never waits for an empty month: news of a fallen town that comes after the ending is worse than two scenes in one month.
-- **Empty months** belong to the random pool and to the player's own work on the map: a month with a beat of the chapter rolls no ambient event. Act I leaves few of them, Acts II and III about half.
+- **Empty months** belong to the random pool and to the player's own work on the map: a month with a beat of the chapter rolls no ambient event, but counts toward the next one (`event_pity_ticks`), so an act is not silent for long. Act I leaves few of them, Acts II and III about half.
 
 ## 3. Act I
 
@@ -231,7 +231,7 @@ They fight by the ordinary rules, and the main host comes again after a defeat (
 | **The border lost** (`border_lost`) | the enemy still holds a town of the crown's (W-04L), or a host is still on the crown's land when the time is up (W-04S) | The war is not over; the council has to sit anyway. Tomas makes use of it |
 | **The border burned** (`border_burned`) | a town fell and is the crown's again (W-04B), or the hosts carried off much plunder (W-04P) | Won, and it does not look like it |
 | **The spears turned** (`spears_turned`) | no town fell, and they fought, besieged or raided | Glory, and whose it is. Where they left the crown a field it is the king's if he rode to his army (W-04TK), else Nora's if a unit of hers held it or he gave her the west (W-04TN), else the Marshal's (W-04TM). Where they left none it is nobody's (W-04T) |
-| **They never came on** (`spears_never_came`) | they went home with no battle, siege or raid (W-04Q) | The quietest outcome, and the hardest to tell. The Steward has the cost of it |
+| **They never came on** (`spears_never_came`) | they went home with no battle, siege or raid (W-04Q). A battle counts once a round of it was fought, also one called off because its town fell | The quietest outcome, and the hardest to tell. The Steward has the cost of it |
 
 - **The time is up** `war_aftermath_days` after the last host crossed, so C0-29 opens in month 23 at the latest, before Malvern dies.
 - **What the king had prepared is named** (`WarPreparation`, the `prepared_*` lines of `data/council/templates.csv`). Behind the scene and before the answers, the Marshal, or whoever speaks for his chair, says one thing more: the first of these that is true of that war. Where none is, nobody says anything.

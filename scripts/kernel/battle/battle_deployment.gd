@@ -48,22 +48,22 @@ static func _cell_place(repo: DataRepository, state: GameState, battle: Battle, 
 ## Whether `code` keeps the stand-off's open ground before it though the lines have closed: horse in the
 ## front that ride at horse there, or are ridden at by horse, need the way to gather speed.
 static func keeps_open_ground(repo: DataRepository, state: GameState, battle: Battle, code: String) -> bool:
-	if not battle.ground.joined_day >= 0 or BattleLines.cell_of(battle, code).get("line", BattleCells.SECOND) != BattleCells.FRONT:
+	if not battle.ground.joined_day >= 0 or not BattleLines._in_front(battle, code):
 		return false
-	var foes := [BattleTacticUse.aim(battle, code)]
+	var foes := [BattleTacticUse._aim(battle, code)]
 	if foes[0] == "":
 		foes = [BattleLines.opposite(battle, code)]
 	foes.append_array(battle.side("def" if code in battle.att.units else "att").units.filter(func(foe: String) -> bool:
-		return BattleTacticUse.aim(battle, foe) == code))
-	return foes.any(func(foe: String) -> bool: return foe != "" and BattleTacticUse.clash(repo, state, battle, code, foe))
+		return BattleTacticUse._aim(battle, foe) == code))
+	return foes.any(func(foe: String) -> bool: return foe != "" and BattleTacticUse._clash(repo, state, battle, code, foe))
 
 
 static func __cell_at(repo: DataRepository, state: GameState, battle: Battle, code: String, gap: int) -> Vector2i:
 	var cell := BattleLines.cell_of(battle, code)
-	if cell.is_empty():
+	if cell == null:
 		return Units.at_m(repo, state, code)
 	return BattleCells.centre(repo, battle.at(), axis_of(battle),
-		Battle.side_of(battle, code), int(cell["line"]), int(cell["file"]), gap)
+		Battle.side_of(battle, code), cell.line, cell.file, gap)
 
 
 ## From where `code` stands to its cell on the stand-off's lines, whole metres; ZERO with no cell.
@@ -76,7 +76,7 @@ static func _line_offset_m(repo: DataRepository, state: GameState, battle: Battl
 ## record says, else toward the middle of its foes.
 static func facing(repo: DataRepository, state: GameState, battle: Battle, code: String) -> int:
 	var side := Battle.side_of(battle, code)
-	if not BattleLines.cell_of(battle, code).is_empty() and not BattleEngagement.leaving(state, battle, code):
+	if BattleLines.cell_of(battle, code) != null and not BattleEngagement.leaving(state, battle, code):
 		return MapCoords.facing_deg(-axis_of(battle) if side == "att" else axis_of(battle))
 	var entry := Units.record(state, code)
 	if entry != null and entry.facing_deg >= 0:
@@ -93,16 +93,16 @@ static func facing(repo: DataRepository, state: GameState, battle: Battle, code:
 
 ## Chooses the ground of a new field battle, its place and the way its lines face, from where its units
 ## stand, and gives both sides their cells. A battle with a stand-off has it chosen again when all who
-## meet there that day are in it (BattleContacts.detect); from then on it is chosen for good.
+## meet there that day are in it (BattleContacts._detect); from then on it is chosen for good.
 static func _choose_ground(repo: DataRepository, state: GameState, battle: Battle) -> void:
-	battle.ground.cells = {}
+	battle.ground.cells.clear()
 	battle.ground.cells_version = 1
 	if battle.town != "":
 		return
 	var ground := BattleCells._ground(repo, __middle(repo, state, battle.att.units), __middle(repo, state, battle.def.units),
 		int(repo.bal("battle_standoff_gap_m")))
-	battle.spot = Battle.Spot.new(ground["place"])
-	battle.ground.deployment_axis_deg = int(ground["axis_deg"])
+	battle.spot = Battle.Spot.new(ground.place)
+	battle.ground.deployment_axis_deg = ground.axis_deg
 	_lay_out(repo, state, battle)
 
 
@@ -120,7 +120,7 @@ static func __middle(repo: DataRepository, state: GameState, codes: Array) -> Ve
 static func _lay_out(repo: DataRepository, state: GameState, battle: Battle) -> void:
 	if battle.town != "":
 		return
-	var before: Dictionary = (battle.ground.cells as Dictionary).duplicate(true)
+	var before := battle.ground.cells.duplicate()   # a cell given anew is another one
 	__fill(repo, state, battle)
 	if not battle.ground.joined_day >= 0:
 		var along := BattleCells._across(axis_of(battle))
@@ -130,7 +130,7 @@ static func _lay_out(repo: DataRepository, state: GameState, battle: Battle) -> 
 				across[code] = Vector2(Units.at_m(repo, state, code) - battle.at()).dot(along)
 			BattleLines._in_order(battle, side, across)
 	for code: String in battle.ground.cells:
-		if before.get(code, {}) != battle.ground.cells[code]:
+		if not battle.ground.cells[code].same_as(before.get(code)):
 			battle.ground.formed_day.erase(code)
 
 
@@ -140,7 +140,7 @@ static func __fill(repo: DataRepository, state: GameState, battle: Battle) -> vo
 	var axis := axis_of(battle)
 	var gap := int(repo.bal("battle_standoff_gap_m"))
 	var files := BattleCells._open_files(repo, place, axis, gap)
-	var held: Dictionary = battle.ground.reserves
+	var held := battle.ground.reserves
 	for side: String in Battle.SIDES:
 		var front := BattleCells.centre(repo, place, axis, side, BattleCells.FRONT, BattleCells._FILES[0], gap)
 		var ranked: Array = []
@@ -161,7 +161,7 @@ static func __fill(repo: DataRepository, state: GameState, battle: Battle) -> vo
 ## lines close if somebody may attack, every holder steps toward its cell by at most
 ## `battle_deploy_step_m`, and the units in chase step after the foes who leave. While a whole side
 ## leaves there is no line to step to, and the day counts only when a pursuer stepped.
-static func deploy_day(repo: DataRepository, state: GameState, battle: Battle) -> void:
+static func _deploy_day(repo: DataRepository, state: GameState, battle: Battle) -> void:
 	var today := state.absolute_day()
 	if int(battle.ground.deployed_day) == today or not battle.ground.cells_version > 0 \
 			or battle.pending_round != null \
@@ -183,7 +183,7 @@ static func deploy_day(repo: DataRepository, state: GameState, battle: Battle) -
 	__close_lines(repo, state, battle)
 	for side: String in Battle.SIDES:
 		for code: String in __sorted(battle.side(side).units):
-			if not BattleLines.cell_of(battle, code).is_empty():
+			if BattleLines.cell_of(battle, code) != null:
 				__step(repo, state, battle, code)
 	__close_lines(repo, state, battle)   # those who formed on this step, where no stand-off holds them
 	_pursue(repo, state, battle)
@@ -203,7 +203,7 @@ static func _closes_today(repo: DataRepository, state: GameState, battle: Battle
 ## The day the two lines stand drawn up: when the last unit of both fronts reached its cell, or
 ## `battle_form_wait_days` after both fronts had one that did, whichever comes first. -1 while a front
 ## has none; a day still to come while the lines wait for somebody.
-static func _drawn_up_day(repo: DataRepository, battle: Battle) -> int:
+static func drawn_up_day(repo: DataRepository, battle: Battle) -> int:
 	var both := -1
 	var last := -1
 	var whole := true
@@ -227,7 +227,7 @@ static func _drawn_up_day(repo: DataRepository, battle: Battle) -> int:
 
 ## Whether the two lines of a stand-off stand drawn up today: the day of the parley and of the tactics.
 static func _drawn_up(repo: DataRepository, state: GameState, battle: Battle) -> bool:
-	var day := _drawn_up_day(repo, battle)
+	var day := drawn_up_day(repo, battle)
 	return day >= 0 and state.absolute_day() >= day
 
 
@@ -236,7 +236,7 @@ static func _drawn_up(repo: DataRepository, state: GameState, battle: Battle) ->
 ## nobody waits for the rest of a front.
 static func __may_join(repo: DataRepository, state: GameState, battle: Battle) -> bool:
 	if standoff_on(repo, battle):
-		var drawn := _drawn_up_day(repo, battle)
+		var drawn := drawn_up_day(repo, battle)
 		if drawn < 0 or state.absolute_day() < drawn + int(repo.bal("battle_standoff_days")):
 			return false
 	var attacks := false
@@ -246,7 +246,7 @@ static func __may_join(repo: DataRepository, state: GameState, battle: Battle) -
 			if not code in battle.side(side).units or not _formed(battle, code) \
 					or not Msg.is_blank(standing_off(repo, state, battle, code)):
 				continue
-			front = front or int(battle.ground.cells[code]["line"]) == BattleCells.FRONT
+			front = front or battle.ground.cells[code].line == BattleCells.FRONT
 			attacks = attacks or BattleRounds.unit_action(repo, state, battle, code).kind == "attack"
 		if not front:
 			return false

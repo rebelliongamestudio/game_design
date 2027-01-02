@@ -21,7 +21,7 @@ flowchart TB
   L1["L1 定义层（静态，git 管理）<br/>data/ 的表 · 地图包 data/maps/{id}/ · 数据位图 · 故事文本 · 美术资源 · 3D 世界（构建产物）"]
   ENG(["内核<br/>TickEngine · ActionSystem · WorldLedger"])
   L2["L2 状态层<br/>GameState：只存和定义不一样的部分"]
-  L3["L3 派生层（可随时重算）<br/>RealmEconomy 缓存 · Intel 认知 · Ledger.galaxy 星图 · 3D 地图图层"]
+  L3["L3 派生层（可随时重算）<br/>RealmEconomy 缓存 · Intel 认知 · Ledger._galaxy 星图 · 3D 地图图层"]
   L4["L4 输出<br/>卡片 · 地图 · 新闻条 · 信件 · TickReport 月报 · 存档 JSON"]
   L0 -->|"导入、烘焙、出图安装、build_pack.sh"| L1
   L1 -->|"只读"| ENG
@@ -43,7 +43,7 @@ flowchart TB
 | L0 上游原料 | Azgaar 地图 JSON、提示词库、生成的原图、Tripo 原始模型 | `assets/maps/model_wip/<id>/*Full*.json`、`docs/references/`、各 `model_wip/`（git 忽略，`.gitignore` 列着例外） | 人和外部工具 | 重新导入或重新安装 |
 | L1 定义层 | 规则和内容：所有数值、表、地图包、故事文本、美术 | `data/`、`data/maps/<id>/`、`assets/`、`game_story/` | 人、导入器、安装脚本、构建脚本 | 多数只要重启游戏；3D 外观的一部分要重建世界（§5） |
 | L2 状态层 | 一局游戏此刻的样子 | `GameState`（`scripts/kernel/base/game_state.gd`）和它的记录 | 只有内核 | 新字段要进存档（§5） |
-| L3 派生层 | 由 L1 + L2 算出来、可丢弃的结果 | `state.cache`、`Intel`、`Ledger.galaxy`、`RealmBorders` 的边界线、3D 图层 | 内核和视图 | 不用管，输入变了自动重算 |
+| L3 派生层 | 由 L1 + L2 算出来、可丢弃的结果 | `state.cache`、`Intel`、`Ledger._galaxy`、`RealmBorders` 的边界线、3D 图层 | 内核和视图 | 不用管，输入变了自动重算 |
 | L4 输出 | 玩家看到的和存下来的 | 界面、3D 地图、新闻条、信件、存档 JSON、`TickReport` | 界面和信件；存档由 `SaveLoad` | — |
 
 ## 2. Schema
@@ -110,7 +110,7 @@ erDiagram
 
 每个字段是什么，写在 `game_state.gd` 里字段的上方；一条记录有哪些字段，写在记录的类里。只存和地图包不一样的部分、记录怎么写、哪些表是记录，见 `KERNEL_INTERNALS.md` §3、§4。
 
-各省的市场在 `state.market`（`MarketData`）：按省代码一条 `ProvinceMarket`，民用物资和战略物资各一个货架（`MarketShelf`），记着存量（单位）、价格和上个月的价格（基价的千分数），以及近来改变了存量的原因（`causes`，一条 `MarketCause` 记一个代码和多少千分之一单位，代码和衰减见 `scripts/kernel/market/market_causes.gd`）；另记着这个省放在战略物资上的人手（平常的千分数）。经纪仓里还没转手的货（两类各一个整数，单位）在 `state.market.factor_civil`、`factor_strategic`，只经 `GoodsFactor`（`scripts/kernel/market/goods_factor.gd`）读写。上个月走过货的路在 `state.market.roads`（`MarketRoad`：两端省代码和每类货的单位数，正数是从前者运往后者）。一个价格为什么高或低（每车多少金，分几项）由 `MarketCauses.of` 现算，不存；庄园的月账（`ManorEconomy.line_of`）另记灾害拿走的货值 `lost_civil`、`lost_strategic`。需求、价格和走价的算法在 `scripts/kernel/market/market_price.gd`（一个省在当地法律下的需求是 `ProvinceMarkets.need_of`，不只是 `MarketPrice.need`），开市、撤市和一个月里的产出、消费与走价在 `scripts/kernel/market/province_markets.gd`，国王在市场上买卖的价钱和对货架的增减在 `scripts/kernel/market/crown_trade.gd`（`CrownTrade`），人手跟着两种价格走、又反过来改变两种货的产出在 `scripts/kernel/market/market_hands.gd`，相邻省份之间货物从贱处运往贵处在 `scripts/kernel/market/market_trade.gd`，数值在 `data/economy/balance.csv` 的 `market_*`。
+各省的市场在 `state.market`（`MarketData`）：按省代码一条 `ProvinceMarket`，民用物资和战略物资各一个货架（`MarketShelf`），记着存量（单位）、价格和上个月的价格（基价的千分数），以及近来改变了存量的原因（`causes`，一条 `MarketCause` 记一个代码和多少千分之一单位，代码和衰减见 `scripts/kernel/market/market_causes.gd`）；另记着这个省放在战略物资上的人手（平常的千分数）。经纪仓里还没转手的货（两类各一个整数，单位）在 `state.market.factor_civil`、`factor_strategic`，只经 `GoodsFactor`（`scripts/kernel/market/goods_factor.gd`）读写。上个月走过货的路在 `state.market.roads`（`MarketRoad`：两端省代码和每类货的单位数，正数是从前者运往后者）。一个价格为什么高或低（每车多少金，分几项）由 `MarketCauses.of` 现算，不存；庄园的月账（`ManorEconomy.line_of`）另记灾害拿走的货值 `lost_civil`、`lost_strategic`。需求、价格和走价的算法在 `scripts/kernel/market/market_price.gd`（一个省在当地法律下的需求是 `ProvinceMarkets.need_of`，不只是 `MarketPrice._need`），开市、撤市和一个月里的产出、消费与走价在 `scripts/kernel/market/province_markets.gd`，国王在市场上买卖的价钱和对货架的增减在 `scripts/kernel/market/crown_trade.gd`（`CrownTrade`），人手跟着两种价格走、又反过来改变两种货的产出在 `scripts/kernel/market/market_hands.gd`，相邻省份之间货物从贱处运往贵处在 `scripts/kernel/market/market_trade.gd`，数值在 `data/economy/balance.csv` 的 `market_*`。
 
 模型的回答只有三种东西能动状态：校验过的命令、截过幅度的语气、`data/realm/world_schema.csv` 列出的世界字段（不变量 1、2）。其余的它都改不了。货物（粮和物资）在给模型的提示里和模型的回答里按车计，`ResponseValidator` 在截幅度之前换回单位（[role_player.md](role_player.md)）。
 
@@ -138,7 +138,7 @@ flowchart TD
 ```
 
 - 新地图按 `tools/map_import/NEW_MAP.md` 的顺序做。`build_pack.sh` 跑哪几步，写在它的开头。
-- **地面上的田地图案是构建期按庄园的开局默认产业烘焙的**（`export_manor_land.gd`，`ManorFocus.default_focus`）。玩家后来改产业，经济会变，地面不会变。
+- **地面上的田地图案是构建期按庄园的开局默认产业烘焙的**（`export_manor_land.gd`，`ManorFocus._default_focus`）。玩家后来改产业，经济会变，地面不会变。
 
 ### 3.2 运行期：一天和一个月
 
@@ -177,7 +177,7 @@ flowchart LR
 tax = round(people / 1000 × manor_tax_per_1000 × tax_rate / tax_rate_base × (1 + Σ tax_bonus))
 ```
 
-省份缓存的键（`RealmEconomy.province_key`）把一省的账所依赖的一切拼成一个字符串：月份、该省在行的税率和关税、城乡人口、有没有路，以及省内每个庄园的主人、建筑、产业、停工和灾害。**任何一项变了，只有这个省重算。**
+省份缓存的键（`RealmEconomy._province_key`）把一省的账所依赖的一切拼成一个字符串：月份、该省在行的税率和关税、城乡人口、有没有路，以及省内每个庄园的主人、建筑、产业、停工和灾害。**任何一项变了，只有这个省重算。**
 
 ### 3.4 命令血缘：玩家的一句话怎么变成状态
 
@@ -209,7 +209,7 @@ flowchart LR
 
 DEV MODE 把国王不知道的也显示出来，只改变显示什么，不改变发生什么（`DevMode`、`DevTruth`）。规则、信件和存档里的东西一律按国王所知来算。
 
-账簿的星图（`Ledger.galaxy`）同样只画国王所知：官员报的数字和审计查出来的不一致时，画成两股线。
+账簿的星图（`Ledger._galaxy`）同样只画国王所知：官员报的数字和审计查出来的不一致时，画成两股线。
 
 ## 4. 变更影响示例
 
@@ -242,7 +242,7 @@ DEV MODE 把国王不知道的也显示出来，只改变显示什么，不改�
 ### 例 4：撤换补给线的主管（运行时状态，治理链）
 
 - **改了什么**：`GOVERNOR_SET` 把补给线交给一个技能低、品行贪婪的大臣，写入 `governors`。
-- **怎么传导**：`Governance.factors` 按他的技能（对比 `ledger_governance.csv` 的 `skill_mid`）和他对国王的好感算出效率；`Governance.skim_of` 按特质和操守给出**固定**的克扣比例，没有随机，每月记进 `skims`。送到部队的补给变少，存粮天数和士气随之下降。
+- **怎么传导**：`Governance.factors` 按他的技能（对比 `ledger_governance.csv` 的 `skill_mid`）和他对国王的好感算出效率；`Governance._skim_of` 按特质和操守给出**固定**的克扣比例，没有随机，每月记进 `skims`。送到部队的补给变少，存粮天数和士气随之下降。
 - **最后看到**：账簿上主管报的数字看起来正常，部队却在掉存粮。`LEDGER_AUDIT` 把真相写成一封审计信，抓到的记进 `caught` 和 `records`，账簿上的线分成两股。
 
 ### 例 5：改 `balance.csv` 的一个数（定义层，纯数值）
@@ -287,7 +287,7 @@ DEV MODE 把国王不知道的也显示出来，只改变显示什么，不改�
 | 一张新表 | 在 `data/tables.csv` 里加一行；行的类和读法见 `KERNEL_INTERNALS.md` §2 |
 | `GameState` 或一条记录加字段 | 按 `KERNEL_INTERNALS.md` §3.2、§4：进存档，并提高 `SAVE_VERSION`；不为旧存档写转换 |
 | 一种新的状态变化 | 写一本带理由的日志（`Array[Change.Entry]`，见 `ChangeLog`），或复用现有的 |
-| 庄园账的一个新输入 | 必须进 `RealmEconomy.province_key`，否则缓存不会失效。`economy_check_full` 设为 1，每月全量核对缓存 |
+| 庄园账的一个新输入 | 必须进 `RealmEconomy._province_key`，否则缓存不会失效。`economy_check_full` 设为 1，每月全量核对缓存 |
 | 动到钱袋的月末新步骤 | 也要进 `MonthAhead`（`KERNEL_INTERNALS.md` §6） |
 | 3D 世界烘焙所读的表和位图 | `tools/map3d/build_pack.sh`。哪一步读什么，由 `tools/map3d/bake_inputs.py` 记着 |
 | 烘焙几何的脚本（列在 `Map3DLayerBake.FORMAT` 的注释里） | 会改变烘焙顶点时提高 `FORMAT`，重跑 `tools/map3d/bake_layers.gd` |

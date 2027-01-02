@@ -13,7 +13,7 @@ func test_the_inflow_sums_to_the_purses() -> void:
 	var p := RealmEconomy.purses(repo, s)
 	var lord := 0
 	var crown := 0
-	var inflow := TownStores.month_inflow(repo, s)
+	var inflow := TownStores._month_inflow(repo, s)
 	for b: String in inflow:
 		lord += inflow[b].lord
 		crown += inflow[b].crown
@@ -22,19 +22,19 @@ func test_the_inflow_sums_to_the_purses() -> void:
 
 func test_a_new_campaign_seeds_the_towns_from_the_pools() -> void:
 	assert_false(s.land.stocked_towns().is_empty())
-	assert_eq(TownStores.gold_of_units(repo, TownStores.total(s, "crown")), int(s.realm.strategic))
-	assert_eq(TownStores.gold_of_units(repo, TownStores.total(s, "lord")), int(s.realm.lord_strategic))
+	assert_eq(TownStores.gold_of_units(repo, TownStores._total(s, "crown")), int(s.realm.strategic))
+	assert_eq(TownStores.gold_of_units(repo, TownStores._total(s, "lord")), int(s.realm.lord_strategic))
 
 func test_the_months_settlement_keeps_the_pools_equal_to_the_towns() -> void:
 	var engine := TickEngine.new(repo)
 	for i in Calendar.DAYS_PER_TICK - 1:
-		engine.advance_day(s)
+		engine._advance_day(s)
 	engine.advance(s)
-	assert_eq(TownStores.gold_of_units(repo, TownStores.total(s, "crown")), int(s.realm.strategic))
-	assert_eq(TownStores.gold_of_units(repo, TownStores.total(s, "lord")), int(s.realm.lord_strategic))
+	assert_eq(TownStores.gold_of_units(repo, TownStores._total(s, "crown")), int(s.realm.strategic))
+	assert_eq(TownStores.gold_of_units(repo, TownStores._total(s, "lord")), int(s.realm.lord_strategic))
 
 func test_the_house_stock_is_capped_at_its_months() -> void:
-	var inflow := TownStores.month_inflow(repo, s)
+	var inflow := TownStores._month_inflow(repo, s)
 	var months := int(repo.bal("town_house_stock_months"))
 	for i in months + 3:
 		TownStores.deposit_month(repo, s, SiegeBlockade.open_shares(repo, s))
@@ -43,7 +43,7 @@ func test_the_house_stock_is_capped_at_its_months() -> void:
 		assert_true(TownStores.stock_of(s, b).house <= cap, b)
 
 func test_a_months_deposit_lands_in_the_towns_that_earned_it() -> void:
-	var inflow := TownStores.month_inflow(repo, s)
+	var inflow := TownStores._month_inflow(repo, s)
 	var upg := TownStores.units_per_gold(repo)
 	var towns: Array = inflow.keys()
 	towns.sort()
@@ -68,16 +68,16 @@ func test_a_workshops_make_is_stored_in_its_own_town() -> void:
 	var cells: Array = s.land.manors_of(MapManors.home_province(repo, s))
 	var cell: int = cells[0]
 	for c: int in cells:
-		if TownStores.town_of_cell(repo, s, c) != TownStores.depot(repo, s):
+		if TownStores._town_of_cell(repo, s, c) != TownStores.depot(repo, s):
 			cell = c
 			break
 	assert_true(ManorBuildings.build(repo, s, cell, ManorBuildings.WORKSHOP, "a test workshop"))
 	s.realm.lord_civil = float(int(repo.bal("workshop_capacity_gold")) * 3)
-	var town := TownStores.town_of_cell(repo, s, cell)
+	var town := TownStores._town_of_cell(repo, s, cell)
 	var made := 0
-	for row: Dictionary in WorkshopSystem.plan(repo, s):
-		if int(row["cell"]) == cell:
-			made = int(row["make"])
+	for row in WorkshopSystem.plan(repo, s):
+		if row.cell == cell:
+			made = row.make
 	assert_gt(made, 0, "the workshop makes something")
 	var before := TownStores.stock_of(s, town).lord
 	var depot_before := TownStores.stock_of(s, TownStores.depot(repo, s)).lord

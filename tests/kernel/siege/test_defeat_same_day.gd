@@ -31,7 +31,7 @@ func __out_of_patience() -> void:
 func __day() -> void:
 	var day := engine.resolve_day(s)
 	while day.status == Progress.BLOCKED:   # two bands met: the king lets it go on
-		s.day_resolution.acknowledge(String(day.decision["token"]), "continue")
+		s.day_resolution.acknowledge(day.decision.token, "continue")
 		day = engine.resolve_day(s)
 	assert_eq(day.status, Progress.COMPLETE)
 
@@ -92,7 +92,7 @@ func test_only_a_lost_war_opens_a_scene_within_the_month() -> void:
 func __last_night() -> void:
 	for host: String in s.force.hosts.keys():
 		if host != s.realm.revolt.host:
-			EnemyAi.dismiss(s, host)
+			EnemyRoll.dismiss(s, host)
 	s.tick = 39
 	s.day = Calendar.DAYS_PER_TICK
 	s.realm.revolt_to_write().day = Calendar.absolute_day(40, 1) - int(data.bal("revolt_patience_days"))

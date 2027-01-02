@@ -45,7 +45,7 @@ func _process(_delta: float) -> bool:
 func _initialize() -> void:
 	var repo := DataRepository.load_all("res://data")
 	if repo == null:
-		push_error("kings: %s" % DataRepository.last_error)
+		push_error("kings: %s" % DataCsv.last_error)
 		return
 	for pair: String in __arg("--bal", "").split(",", false):
 		if not repo.balance.has(pair.get_slice("=", 0)):

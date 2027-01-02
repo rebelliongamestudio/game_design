@@ -35,7 +35,7 @@ func test_a_delivery_files_one_credible_receipt_with_the_regiments_state() -> vo
 	var st := Units.record_or_start(repo, s, code)
 	assert_eq((m.fact("morale") as Missive.Exact).exact, int(st.morale))
 	assert_eq((m.fact("supplies") as Missive.Exact).exact, int(st.supplies))
-	assert_eq(Words.text(NameAnswers.of(repo, s), m.fact("orders").told()), "Stand")
+	assert_eq(Words.text(NameAnswers._of(repo, s), m.fact("orders").told()), "Stand")
 
 
 func test_a_stale_order_writes_a_receipt_that_says_so() -> void:
@@ -45,11 +45,11 @@ func test_a_stale_order_writes_a_receipt_that_says_so() -> void:
 	var c := Courier.new(3, "ordinary", code)
 	c.orders = [CourierOrder.new("ARMY_GARRISON")]
 	s.post.couriers.append(c)
-	var ev := CourierArrivals.deliver(repo, s, c)
+	var ev := CourierArrivals._deliver(repo, s, c)
 	assert_eq(ev.what, "stale")
 	var m: Missive = s.post.missives.back()
-	assert_eq(Words.text(NameAnswers.of(repo, s), m.fact("orders").told()), "Stand", "the order that it is about")
-	assert_string_contains(Words.text(NameAnswers.of(repo, s), m.fact("without_" + code).told()), "set aside")
+	assert_eq(Words.text(NameAnswers._of(repo, s), m.fact("orders").told()), "Stand", "the order that it is about")
+	assert_string_contains(Words.text(NameAnswers._of(repo, s), m.fact("without_" + code).told()), "set aside")
 
 
 ## The reign's OPENING tick (tick 0, GameRoot's one call to session.run(&"next_tick")
@@ -70,7 +70,7 @@ func test_every_settled_month_files_one_steward_report_exact_to_the_economy() ->
 	var m: Missive = reports[0]
 	assert_eq(m.column, "truth")
 	assert_eq((m.fact("tax_total") as Missive.Exact).exact, expect, "exact against RealmEconomy for the settled month")
-	assert_string_ends_with(Words.text(NameAnswers.of(repo, s), m.title), Words.text(NameAnswers.of(repo, s), Calendar.month(tick)))
+	assert_string_ends_with(Words.text(NameAnswers._of(repo, s), m.title), Words.text(NameAnswers._of(repo, s), Calendar.month(tick)))
 
 
 ## Three months of the same season do not share one title ("Steward's report
@@ -84,5 +84,5 @@ func test_three_months_of_one_season_get_distinct_report_titles() -> void:
 		assert_eq(Calendar.season_name(s.tick), "Spring", "all three months share Spring")
 		engine.advance(s)
 		var reports: Array = s.post.missives.filter(func(m: Missive) -> bool: return m.kind == "monthly")
-		titles[Words.text(NameAnswers.of(repo, s), reports[reports.size() - 1].title)] = true
+		titles[Words.text(NameAnswers._of(repo, s), reports[reports.size() - 1].title)] = true
 	assert_eq(titles.size(), 3, "three distinct titles: %s" % [titles.keys()])

@@ -5,12 +5,12 @@ extends RefCounted
 ## stop him and open by themselves (MissiveBoard.opens_itself). The rebels' towns write none.
 
 ## A letter's kind (Missive.kind); its subject is the town.
-const KIND := "town_passes"
+const _KIND := "town_passes"
 const __GAINED := "letter.title.town_ours_for_good"
 
 
 ## Files the letters of the day's siege `events`, in their order.
-static func route(repo: DataRepository, state: GameState, events: Array[SiegeNews]) -> void:
+static func _route(repo: DataRepository, state: GameState, events: Array[SiegeNews]) -> void:
 	var ours := repo.resolve_realm("player_realm")
 	for e in events:
 		if e is SiegeNews.Nears:
@@ -25,11 +25,11 @@ static func route(repo: DataRepository, state: GameState, events: Array[SiegeNew
 
 ## Whether `letter` is of a town lost, or about to be.
 static func opens_itself(letter: Missive) -> bool:
-	return letter.kind == KIND and Msg.key_of(letter.title) != __GAINED
+	return letter.kind == _KIND and Msg.key_of(letter.title) != __GAINED
 
 
 ## The line of the letter of the day `town` falls that names the term; Msg.ok() where its days do not count.
-static func term(repo: DataRepository, state: GameState, town: String) -> Dictionary:
+static func _term(repo: DataRepository, state: GameState, town: String) -> Dictionary:
 	if not TownPasses.counts(repo, state, town):
 		return Msg.ok()
 	var ours := state.land.occupation_of(town).occupier == repo.resolve_realm("player_realm")
@@ -37,8 +37,8 @@ static func term(repo: DataRepository, state: GameState, town: String) -> Dictio
 
 
 static func __warning(repo: DataRepository, state: GameState, town: String) -> Array[Missive.Fact]:
-	var said := {"town": town, "days": TownPasses.days_left(repo, state, town), "n": TownPasses.land_of(repo, state, town).size()}
-	return [__say("left", "letter.town.days_left" if TownPasses.goes_to(repo, state, town) != "" else "letter.town.days_left_inland", said),
+	var words := {"town": town, "days": TownPasses.days_left(repo, state, town), "n": TownPasses.land_of(repo, state, town).size()}
+	return [__say("left", "letter.town.days_left" if TownPasses.goes_to(repo, state, town) != "" else "letter.town.days_left_inland", words),
 		__say("way", "letter.town.how_to_stop_it", {})]
 
 
@@ -52,7 +52,7 @@ static func __passed(repo: DataRepository, e: SiegeNews.Passed) -> Array[Missive
 
 
 static func __file(repo: DataRepository, state: GameState, town: String, title: String, facts: Array[Missive.Fact]) -> void:
-	MissiveLog.add(repo, state, Missive.new(KIND, "truth", state.absolute_day(), MapTargets.on_map(repo, MapTarget.burg(town)),
+	MissiveLog.add(repo, state, Missive.new(_KIND, "truth", state.absolute_day(), MapTargets.on_map(repo, MapTarget.burg(town)),
 		Msg.make(title, {"town": town}), facts))
 
 

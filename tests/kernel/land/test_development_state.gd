@@ -29,11 +29,11 @@ func test_seed_gives_every_realm_start_scores_and_tier_zero() -> void:
 			assert_eq(DevelopmentSystem.tier(s, r, axis), 0)
 
 func test_tier_for_hysteresis() -> void:
-	assert_eq(DevelopmentSystem.tier_for(repo, "renaissance", 190, 1), 1)
-	assert_eq(DevelopmentSystem.tier_for(repo, "renaissance", 179, 1), 0)
-	assert_eq(DevelopmentSystem.tier_for(repo, "renaissance", 199, 0), 0)
-	assert_eq(DevelopmentSystem.tier_for(repo, "renaissance", 200, 0), 1)
-	assert_eq(DevelopmentSystem.tier_for(repo, "renaissance", 760, 1), 3)
+	assert_eq(DevelopmentSystem._tier_for(repo, "renaissance", 190, 1), 1)
+	assert_eq(DevelopmentSystem._tier_for(repo, "renaissance", 179, 1), 0)
+	assert_eq(DevelopmentSystem._tier_for(repo, "renaissance", 199, 0), 0)
+	assert_eq(DevelopmentSystem._tier_for(repo, "renaissance", 200, 0), 1)
+	assert_eq(DevelopmentSystem._tier_for(repo, "renaissance", 760, 1), 3)
 
 func test_move_clamps_and_returns_applied_delta() -> void:
 	s.country.development_to_write(player).renaissance = 995

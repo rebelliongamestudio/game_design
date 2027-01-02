@@ -76,7 +76,7 @@ static func can_fight(repo: DataRepository, state: GameState, code: String) -> b
 		return false
 	if record(state, code) == null:
 		return false
-	return MilitaryRoster.has_fit(state, code)
+	return MilitaryRoster._has_fit(state, code)
 
 
 ## Where a regiment IS, in pack pixels: its marched position when it has one,

@@ -268,7 +268,7 @@ func piece_of(ctx: Map3DContext, game: Map3DGameView, code: String) -> Map3DPiec
 func part(ctx: Map3DContext, game: Map3DGameView, code: String) -> void:
 	var piece: Map3DPiece = pieces[code]
 	if same_state and piece.in_battle() and piece.build.node.visible:
-		Map3DRally.leave(parent, leaving, piece, code, game.units.has_fallen(code), ctx.repo, duels)
+		Map3DRally.leave(parent, leaving, piece, code, game.units.has_fallen(code), duels)
 	drop(code)
 
 

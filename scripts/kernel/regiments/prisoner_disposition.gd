@@ -3,22 +3,22 @@ extends RefCounted
 ## A proposal freezes the exact custody and terms (PrisonerProposal). Consent is separate from
 ## fulfillment; only the latter moves money or releases civilian personnel.
 
-const KINDS: Array[String] = ["ransom", "exchange", "release"]
+const __KINDS: Array[String] = ["ransom", "exchange", "release"]
 
 
 ## The terms an order asked for, read and checked for their shape.
-class Asked:
+class __Asked:
 	extends Answer
 	var terms: PrisonerProposal.Terms
 
 
 ## Who and what the terms are about, now.
-class Inspected:
+class __Inspected:
 	extends Answer
 	var custody: PrisonerProposal.Custody
 
 
-class Valued:
+class __Valued:
 	extends Answer
 	var valuation: PrisonerProposal.Valuation
 
@@ -192,8 +192,12 @@ static func __take_promise(work: GameState, proposal: PrisonerProposal) -> void:
 		var source := proposal.frozen.batches[some.batch_id].source_cohort
 		var cohort: MilitaryCohort = work.force.military_cohorts[source].clone()   # replaced, never edited in place
 		work.force.put_cohort(source, cohort)
-		cohort.add_promise({"count": some.count, "until_day": terms.no_fighting_until_day,
-			"reason": Msg.make("prisoner.agreed_not_to_fight", {"reason": terms.reason}), "proposal_id": terms.id})
+		var promise := MilitaryCohort.Promise.new()
+		promise.count = some.count
+		promise.until_day = terms.no_fighting_until_day
+		promise.reason = Msg.make("prisoner.agreed_not_to_fight", {"reason": terms.reason})
+		promise.proposal_id = terms.id
+		cohort.add_promise(promise)
 
 
 ## The kin of those who go home think better or worse of whoever held them.
@@ -225,8 +229,8 @@ static func __tell_houses(repo: DataRepository, work: GameState, proposal: Priso
 
 ## The reference informs negotiation; a consensual price remains independent.
 static func __valuation_of(repo: DataRepository, state: GameState, terms: PrisonerProposal.Terms,
-		custody: PrisonerProposal.Custody) -> Valued:
-	var valued := Valued.new()
+		custody: PrisonerProposal.Custody) -> __Valued:
+	var valued := __Valued.new()
 	var ransom := repo.prisoner_terms["ransom"]
 	var asking := 0
 	for some in terms.batches:
@@ -275,8 +279,8 @@ static func __move(repo: DataRepository, work: GameState, realm: String, amount:
 
 ## Reads the terms an order asked for, {id, kind, reason, batches, money, parties, terms}: the
 ## player's or a model's words, so nothing in them is taken for granted.
-static func __normalize(raw: Dictionary) -> Asked:
-	var asked := Asked.new()
+static func __normalize(raw: Dictionary) -> __Asked:
+	var asked := __Asked.new()
 	asked.error = __misshapen(raw)
 	if not asked.is_ok():
 		return asked
@@ -301,7 +305,7 @@ static func __misshapen(raw: Dictionary) -> Variant:
 	for key: String in ["id", "kind", "reason"]:
 		if not raw.get(key) is String or String(raw[key]).strip_edges().is_empty():
 			return Msg.make("order.refused.prisoner_needs_id_kind_reason")
-	if not raw["kind"] in KINDS or not raw.get("batches") is Array or raw["batches"].is_empty() \
+	if not raw["kind"] in __KINDS or not raw.get("batches") is Array or raw["batches"].is_empty() \
 			or not raw.get("parties") is Dictionary or not raw.get("terms", {}) is Dictionary:
 		return Msg.make("order.refused.prisoner_needs_terms")
 	for key: String in ["proposer", "payer"]:
@@ -330,8 +334,8 @@ static func __whole(value: Variant) -> bool:
 
 
 ## Whether the terms can be carried out today, and the custody they are about.
-static func _inspect(repo: DataRepository, state: GameState, terms: PrisonerProposal.Terms) -> Inspected:
-	var found := Inspected.new()
+static func _inspect(repo: DataRepository, state: GameState, terms: PrisonerProposal.Terms) -> __Inspected:
+	var found := __Inspected.new()
 	found.custody = PrisonerProposal.Custody.new()
 	found.error = __look(repo, state, terms, found.custody)
 	return found
@@ -359,7 +363,7 @@ static func __look(repo: DataRepository, state: GameState, terms: PrisonerPropos
 		var code := batch.holder_code
 		if not PrisonerSystem.live_holder(repo, state, code):
 			return Msg.make("order.refused.prisoner_holder_cannot")
-		var realm := ArmySystem.realm_of(repo, code, state)
+		var realm := Units.realm_of(repo, code, state)
 		if not repo.kingdoms.has(realm) or not repo.kingdoms.has(batch.origin_realm) or realm == batch.origin_realm:
 			return Msg.make("order.refused.prisoner_same_realm")
 		var refusal := _prisoner_refusal(repo, state, batch, terms.kind)

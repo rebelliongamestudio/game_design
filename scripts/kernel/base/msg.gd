@@ -54,6 +54,11 @@ static func short_list(names: Array) -> Variant:
 	return list(names)
 
 
+## A change as "+10", "−6", or a plain "0".
+static func signed(n: int) -> Variant:
+	return make("card.signed", {"figure_signed": n}) if n != 0 else "0"
+
+
 ## Whether `v` is a message ({key, params}).
 static func is_message(v: Variant) -> bool:
 	return v is Dictionary and (v as Dictionary).has("key") and (v as Dictionary).has("params")
@@ -78,13 +83,13 @@ static func diag(code: String, params: Dictionary = {}) -> Dictionary:
 
 ## The key of words a language model wrote (I18N.md §6): a typed order's world
 ## delta reason. Shown as written, in the language it was written in.
-const MODEL := "model.text"
+const __MODEL := "model.text"
 
 
 ## Words the model wrote, kept as written; "" (or blank) is ok(), so a
 ## reasonless model delta is still refused (WorldLedger, Msg.is_blank).
 static func model(text: String) -> Dictionary:
-	return ok() if text.strip_edges() == "" else {"key": MODEL, "params": {"text": text}}
+	return ok() if text.strip_edges() == "" else {"key": __MODEL, "params": {"text": text}}
 
 
 ## Whether `v` gives no reason: Msg.ok(), or a blank sentence. A change the kernel records never goes without one.

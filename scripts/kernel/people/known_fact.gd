@@ -17,7 +17,7 @@ var kind := SECRET  ## public, secret, rumor or common_sense
 var source := ""
 ## Who knows it, and how firmly each holds it, 0..100.
 var credibility: Dictionary[String, float] = {}
-@export_group(FLAT_PARTS)
+@export_group(_FLAT_PARTS)
 var said := Statement.new()
 
 

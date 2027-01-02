@@ -17,7 +17,7 @@ func _field(role: String) -> Dictionary:
 	var own := String(Play.land_regiments(repo, 400)[0])
 	var host := Play.host(repo, role)
 	Regiment.edit_of(s, foe).host = host
-	EnemyAi.raise(s, host, EnemyHost.from_dict({"mode": EnemyHost.MODE_ADVANCE, "target_kind": "", "target_id": "", "think_day": 0, "plunder": 0}))
+	EnemyRoll.raise(s, host, EnemyHost.from_dict({"mode": EnemyHost.MODE_ADVANCE, "target_kind": "", "target_id": "", "think_day": 0, "plunder": 0}))
 	repo.balance["envoys_price_permille"] = 0   # whatever its target yields, it asks the least
 	repo.balance["envoys_price_min"] = PRICE
 	s.realm.treasury = 1000.0
@@ -41,8 +41,8 @@ func _to_parley(f: Dictionary) -> TickEngine.Day:
 	var out: TickEngine.Day = null
 	for i: int in 8:
 		out = engine.resolve_day(f.state)
-		while out.status == "blocked" and out.decision["kind"] == "encounter":
-			engine.resolve_decision(f.state, String(out.decision["token"]), "continue")
+		while out.status == "blocked" and out.decision.kind == "encounter":
+			engine.resolve_decision(f.state, out.decision.token, "continue")
 			out = engine.resolve_day(f.state)
 		if out.status == "blocked":
 			return out
@@ -55,10 +55,10 @@ func _answer(f: Dictionary, choice: String) -> Dictionary:
 	assert_eq(out.status, "blocked", "the day stops on the envoys")
 	if out.status != "blocked":
 		return {}
-	var decision: Dictionary = out.decision
-	assert_eq(decision["step"], "envoys", "the envoys come first")
-	assert_has(decision["choices"], choice)
-	return {"decision": decision, "reply": (f.engine as TickEngine).resolve_decision(f.state, String(decision["token"]), choice)}
+	var decision: KingQuestion = out.decision
+	assert_eq(decision.step, "envoys", "the envoys come first")
+	assert_has(decision.choices, choice)
+	return {"decision": decision, "reply": (f.engine as TickEngine).resolve_decision(f.state, decision.token, choice)}
 
 
 func _seat(f: Dictionary, seat: String, boldness: int) -> Character:
@@ -71,17 +71,17 @@ func test_no_terms_bring_the_champions_the_same_day_across_a_save() -> void:
 	var f := _field(RaidHost.ROLE_RAIDER)
 	_mind(f, "pay", false)
 	var out := _to_parley(f)
-	assert_eq(String(out.decision["called"]), "pay:%d" % PRICE)
+	assert_eq(out.decision.called, "pay:%d" % PRICE)
 	f.state = Scenario.roundtrip(f.state)
 	var day: int = f.state.absolute_day()
-	var reply := (f.engine as TickEngine).resolve_decision(f.state, String(out.decision["token"]), "offer:truce")
+	var reply := (f.engine as TickEngine).resolve_decision(f.state, out.decision.token, "offer:truce")
 	assert_eq(reply.status, "accepted")
 	assert_eq(reply.talk.agreed, "", "he will not have it")
 	assert_eq(f.state.realm.treasury, 1000.0, "an offer refused costs nothing")
 	f.state = Scenario.roundtrip(f.state)
 	var next := (f.engine as TickEngine).resolve_day(f.state)
 	assert_eq(next.status, "blocked", "the day stops again")
-	assert_eq(next.decision["step"], "duel", "on the champions")
+	assert_eq(next.decision.step, "duel", "on the champions")
 	assert_eq(f.state.absolute_day(), day, "the same day")
 	assert_eq(f.state.battle.battles.size(), 1, "and the battle stands")
 
@@ -91,7 +91,7 @@ func test_the_riders_are_shown_to_the_crown_and_to_no_other_realm() -> void:
 	_mind(f, "pay", false)
 	_to_parley(f)
 	var shown := func(realm: String) -> int:
-		return BattlePresentation.map_snapshot(f.repo, f.state, f.repo.resolve_realm(realm)).envoy_shows.size()
+		return BattlePresentation._map_snapshot(f.repo, f.state, f.repo.resolve_realm(realm)).envoy_shows.size()
 	assert_eq(shown.call("player_realm"), 1, "the king sees them ride out")
 	assert_eq(shown.call("raider_realm"), 0, "and the snapshot of another realm has nothing of it")
 
@@ -159,7 +159,7 @@ func test_a_main_host_paid_keeps_a_truce_and_does_not_go_home() -> void:
 	assert_eq(done["reply"]["talk"]["agreed"], "paid_truce")
 	assert_eq(String(f.state.force.hosts[f.host].mode), EnemyHost.MODE_TRUCE)
 	assert_eq(int(f.state.force.hosts[f.host].plunder), PRICE)
-	assert_does_not_have(done["decision"]["choices"], "offer:leave", "no king can bid it go home")
+	assert_does_not_have((done["decision"] as KingQuestion).choices, "offer:leave", "no king can bid it go home")
 
 
 func test_the_guard_of_a_camp_keeps_a_truce_where_it_stands() -> void:
@@ -167,7 +167,7 @@ func test_the_guard_of_a_camp_keeps_a_truce_where_it_stands() -> void:
 	_mind(f, "truce", true)
 	var guard := EnemyGarrison._key_of(f.host, EnemyGarrison._CAMP)
 	EnemyHost.row_of(f.repo, f.state, f.host).start_px = MapCoords.metres_to_pack(f.repo, f.state.force.foes[f.foe].at())
-	EnemyAi.raise(f.state, guard, EnemyHost.make(EnemyHost.MODE_ASSEMBLE, "", "", f.state.absolute_day(), f.host))
+	EnemyRoll.raise(f.state, guard, EnemyHost.make(EnemyHost.MODE_ASSEMBLE, "", "", f.state.absolute_day(), f.host))
 	Regiment.edit_of(f.state, f.foe).host = guard
 	assert_eq(_answer(f, "accept").reply.talk.agreed, "truce")
 	assert_true(f.state.battle.battles.is_empty())
@@ -183,7 +183,7 @@ func test_no_letter_tells_the_king_of_the_terms_he_made() -> void:
 	var f := _field(RaidHost.ROLE_RAIDER)
 	_mind(f, "truce", true)
 	assert_eq(_answer(f, "offer:leave")["reply"]["talk"]["agreed"], "foe_leaves")
-	var told := NewsBus.waiting(f.state, LettersListener.NAME).filter(func(news: News) -> bool:
+	var told := NewsBus._waiting(f.state, LettersListener._NAME).filter(func(news: News) -> bool:
 		return news is HostTold and (news as HostTold).what.host == f.host)
 	assert_eq(told.map(func(news: HostTold) -> Array: return [(news.what as HostNews.Turn).mode, (news.what as HostNews.Turn).cause]),
 		[[EnemyHost.MODE_WITHDRAW, HostNews.Turn.TERMS]])
@@ -212,7 +212,7 @@ func test_the_crown_leaves_with_honour_whole_and_unpursued() -> void:
 	var out := _to_parley(f)
 	var unit: Regiment = f.state.force.regiments[f.own]
 	var kept := [unit.morale, unit.supplies]
-	(f.engine as TickEngine).resolve_decision(f.state, String(out.decision["token"]), "accept")
+	(f.engine as TickEngine).resolve_decision(f.state, out.decision.token, "accept")
 	unit = f.state.force.regiments[f.own]
 	assert_eq([unit.morale, unit.supplies], kept, "with nothing lost")
 	assert_eq(unit.order, ArmySystem.ORDER_MARCH, "they march off")
@@ -228,8 +228,8 @@ func test_a_poor_king_is_not_offered_what_he_cannot_pay() -> void:
 	_mind(f, "pay", true)
 	f.state.realm.treasury = PRICE / 2.0
 	var out := _to_parley(f)
-	assert_does_not_have(out.decision["choices"], "accept")
-	assert_has(out.decision["choices"], "offer:pay:%d" % int(PRICE / 2.0), "the half he has, he may offer")
+	assert_does_not_have(out.decision.choices, "accept")
+	assert_has(out.decision.choices, "offer:pay:%d" % int(PRICE / 2.0), "the half he has, he may offer")
 
 
 ## The king half the realm away: his men on the field put the terms to him all the same.
@@ -309,7 +309,7 @@ func test_a_truce_leaves_no_tactic_and_the_next_battle_asks_again() -> void:
 	_mind(f, "truce", true)
 	var done := _answer(f, "accept")
 	assert_eq(done["reply"]["talk"]["agreed"], "truce")
-	var first := int(done["decision"]["battle_id"])
+	var first := (done["decision"] as KingQuestion).battle_id
 	var record: Dictionary = BattleRecord.find(f.state, first).to_dict()
 	assert_false((record["participants"] as Array).any(func(unit: Dictionary) -> bool: return unit.has("tactic")), "nobody chose one")
 	var engine: TickEngine = f.engine
@@ -320,8 +320,8 @@ func test_a_truce_leaves_no_tactic_and_the_next_battle_asks_again() -> void:
 	Play.place(f.repo, f.state, f.foe, met[1], ArmySystem.ORDER_STANDBY)
 	Regiment.edit_of(f.state, f.foe).extra["battle_plan"] = "attack"
 	var asked := _through_the_parley(f)
-	assert_eq(asked.get("kind", ""), "tactics")
-	assert_ne(int(asked.get("battle_id", first)), first, "another battle")
+	assert_eq(asked.kind, "tactics")
+	assert_ne(asked.battle_id, first, "another battle")
 
 
 func test_with_no_terms_the_tactics_follow_the_champions_the_same_day() -> void:
@@ -329,15 +329,15 @@ func test_with_no_terms_the_tactics_follow_the_champions_the_same_day() -> void:
 	_mind(f, "pay", false)
 	_answer(f, "refuse")
 	var day: int = f.state.absolute_day()
-	assert_eq(_through_the_parley(f).get("kind", ""), "tactics")
+	assert_eq(_through_the_parley(f).kind, "tactics")
 	assert_eq(f.state.absolute_day(), day)
 
 
 ## Plays on, sending no champion and granting no terms, until the day stops on another question.
-func _through_the_parley(f: Dictionary) -> Dictionary:
+func _through_the_parley(f: Dictionary) -> KingQuestion:
 	var out := _to_parley(f)
-	while out.status == "blocked" and out.decision["kind"] == "parley":
-		var choices: Array = out.decision["choices"]
-		(f.engine as TickEngine).resolve_decision(f.state, String(out.decision["token"]), String(choices[-1]))
+	while out.status == "blocked" and out.decision.kind == "parley":
+		var choices: Array = out.decision.choices
+		(f.engine as TickEngine).resolve_decision(f.state, out.decision.token, String(choices[-1]))
 		out = _to_parley(f)
 	return out.decision

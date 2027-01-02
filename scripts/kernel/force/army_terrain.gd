@@ -32,6 +32,14 @@ static func terrain_at(repo: DataRepository, at: Vector2) -> String:
 
 ## --- Towns -------
 
+## Things of the pack bucketed by square: a point finds what is near it in its own, or in the eight round it.
+class __Grid:
+	extends RefCounted
+	var size := 1.0                               ## of a square, pack px
+	var reach := 0.0                              ## how far off a road still serves, pack px
+	var cells: Dictionary[Vector2i, Array] = {}   ## square -> the codes of its towns, or [from, to, kind] of its roads
+
+
 ## How far a town reaches, by its group (data/army/army_town_reach.csv): 0 for a group with no
 ## row and for no town.
 static func town_reach_km(repo: DataRepository, burg: Burg) -> float:
@@ -44,14 +52,14 @@ static func town_reach_px(repo: DataRepository, burg: Burg) -> float:
 
 ## The burgs bucketed by a grid as wide as the widest reach, so a point's
 ## towns are in its own bucket and the eight around it.
-static func _town_grid(repo: DataRepository) -> Dictionary:
+static func _town_grid(repo: DataRepository) -> __Grid:
 	var kept := repo.derived_cache.bucket(&"army_terrain")
 	if kept.has("towns"):
 		return kept["towns"]
 	var size := 1.0
 	for g: String in repo.army_town_reach:
 		size = maxf(size, float(repo.army_town_reach[g]) * 1000.0 / float(MapCoords.metres_per_pack_px(repo)))
-	var grid: Dictionary = {}
+	var grid: Dictionary[Vector2i, Array] = {}
 	var codes := repo.burgs.keys()
 	codes.sort()
 	for code: String in codes:
@@ -59,7 +67,9 @@ static func _town_grid(repo: DataRepository) -> Dictionary:
 		if not grid.has(cell):
 			grid[cell] = []
 		(grid[cell] as Array).append(code)
-	var out := {"size": size, "grid": grid}
+	var out := __Grid.new()
+	out.size = size
+	out.cells = grid
 	kept["towns"] = out
 	return out
 
@@ -67,8 +77,8 @@ static func _town_grid(repo: DataRepository) -> Dictionary:
 ## code); "" in the open.
 static func town_at(repo: DataRepository, at: Vector2) -> String:
 	var tg := _town_grid(repo)
-	var size: float = tg["size"]
-	var grid: Dictionary = tg["grid"]
+	var size := tg.size
+	var grid := tg.cells
 	var home := Vector2i((at / size).floor())
 	var best := ""
 	var best_d := INF
@@ -93,7 +103,7 @@ static func town_of(repo: DataRepository, reg: Unit, state: GameState = null) ->
 
 ## town_of, but only a town the regiment's own kingdom holds (its province's
 ## owner, Land.realm_of_town): a column in a foreign town is in the field.
-static func held_town_of(repo: DataRepository, reg: Unit, state: GameState = null) -> String:
+static func _held_town_of(repo: DataRepository, reg: Unit, state: GameState = null) -> String:
 	var town := town_of(repo, reg, state)
 	if town == "":
 		return ""
@@ -181,13 +191,13 @@ static func height_factor(repo: DataRepository, delta_m: int) -> int:
 
 ## The roads' and trails' segments bucketed by a grid of the road reach, each
 ## segment in every bucket its box (grown by the reach) touches.
-static func _road_grid(repo: DataRepository) -> Dictionary:
+static func _road_grid(repo: DataRepository) -> __Grid:
 	var kept := repo.derived_cache.bucket(&"army_terrain")
 	if kept.has("roads"):
 		return kept["roads"]
 	var reach := repo.bal("army_road_reach_m") / float(MapCoords.metres_per_pack_px(repo))
 	var size := maxf(reach * 4.0, 1.0)
-	var grid: Dictionary = {}
+	var grid: Dictionary[Vector2i, Array] = {}
 	var codes := repo.routes.keys()
 	codes.sort()
 	for code in codes:
@@ -208,7 +218,10 @@ static func _road_grid(repo: DataRepository) -> Dictionary:
 					if not grid.has(cell):
 						grid[cell] = []
 					(grid[cell] as Array).append([a, b, kind])
-	var out := {"size": size, "reach": reach, "grid": grid}
+	var out := __Grid.new()
+	out.size = size
+	out.reach = reach
+	out.cells = grid
 	kept["roads"] = out
 	return out
 
@@ -216,9 +229,9 @@ static func _road_grid(repo: DataRepository) -> Dictionary:
 ## road over a trail), "" off the network.
 static func road_at(repo: DataRepository, at: Vector2) -> String:
 	var rg := _road_grid(repo)
-	var reach: float = rg["reach"]
+	var reach := rg.reach
 	var found := ""
-	for seg: Array in (rg["grid"] as Dictionary).get(Vector2i((at / float(rg["size"])).floor()), []):
+	for seg: Array in rg.cells.get(Vector2i((at / rg.size).floor()), []):
 		var a: Vector2 = seg[0]
 		var b: Vector2 = seg[1]
 		var near := Geometry2D.get_closest_point_to_segment(at, a, b)
@@ -266,14 +279,3 @@ static func ground_word(repo: DataRepository, state: GameState, reg: Unit) -> Di
 	@warning_ignore("integer_division")  # a whole share of the base pace
 	var pct := ground_permille(repo, reg, at, state) / 10
 	return Msg.make("army.ground.pace", {"what": what, "pct": pct})
-
-
-## The "siege works" figure for one arm: the walls' bonus
-## `defend` (army_town_defence.csv) scaled by `integrity`,
-## 1000 + (defend − 1000) × integrity / 1000; for a unit that already `holds`
-## the works (works_of), that over the full figure, never above 1000.
-static func works_permille(defend: int, integrity: int, holds: bool) -> int:
-	@warning_ignore("integer_division")
-	var scaled := 1000 + (defend - 1000) * clampi(integrity, 0, 1000) / 1000
-	@warning_ignore("integer_division")
-	return mini(1000, scaled * 1000 / defend) if holds and defend > 0 else scaled

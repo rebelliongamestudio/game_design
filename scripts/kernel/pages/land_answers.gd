@@ -58,7 +58,7 @@ func provinces_of(realm: String) -> Array[String]:
 
 
 ## The realm in whose land `target` lies; "" for none.
-func realm_at(target: MapTarget) -> String:
+func _realm_at(target: MapTarget) -> String:
 	var province := MapManors.province_at(_repo, target, _state())
 	return realm_of(province) if province != "" else ""
 
@@ -261,11 +261,11 @@ func manors(whole_map := false, house := "") -> ManorList:
 	var out := ManorList.new()
 	out.count = cells.size()
 	for cell: int in cells:
-		var line: Dictionary = lines.get(cell, {})
+		var line := lines[cell] if lines.has(cell) else RealmEconomy.Line.new()
 		var holder := MapManors.owner_of(_repo, state, cell)
 		out.houses[holder] = out.houses.get(holder, 0) + 1
 		if holder == family:
-			out.crown_tax += int(line.get("tax", 0))
+			out.crown_tax += line.tax
 		if house == "" or holder == house:
 			out.rows.append(__manor_row(state, cell, holder, line))
 	return out
@@ -281,29 +281,30 @@ func manors_told_key() -> Array[int]:
 	return out
 
 
-func __manor_row(state: GameState, cell: int, holder: String, line: Dictionary) -> ManorRow:
+func __manor_row(state: GameState, cell: int, holder: String, line: RealmEconomy.Line) -> ManorRow:
 	var row := ManorRow.new()
 	row.cell = cell
 	row.house = holder
 	row.province = state.land.province_of(cell)
-	var people := int(line.get("people", 0))
+	var people := line.people
 	var place := MapTargets.on_map(_repo, MapTarget.manor(cell))
 	row.full = Intel.level(_repo, state, place) == "full"
 	if row.full:
-		# of a manor whose books he does not see, neither its buildings nor its work (MapCards.manor_card)
+		# of a manor whose books he does not see, neither its buildings nor its work (MapCards._manor_card)
 		row.buildings = ManorBuildings.buildings_of(state, cell).size()
 		row.focus = ManorFocus.focus_of(_repo, state, cell)
 		row.people = people
-		row.tax = int(line.get("tax", 0))
+		row.tax = line.tax
 		row.value = ManorPrice.value_of_line(_repo, state, cell, line)
 	else:
-		row.people = Intel.fact(_repo, state, place, "people", people)["text"]
-		row.tax = Intel.estimate(_repo, state, place, "tax").get("text", "")
+		row.people = Intel.fact(_repo, state, place, "people", people).text
+		var told := Intel.estimate(_repo, state, place, "tax")
+		row.tax = told.text if told != null else ""
 	return row
 
 
 # --- A landmark -----------------------------------------------------------------------------
 
-## What a height or a fort in the land is, a fact a line (MapObjects.landmark_lines).
+## What a height or a fort in the land is, a fact a line (MapObjects._landmark_lines).
 func landmark_lines(cell: int) -> Array:
-	return MapObjects.landmark_lines(_repo, _state(), cell)
+	return MapObjects._landmark_lines(_repo, _state(), cell)

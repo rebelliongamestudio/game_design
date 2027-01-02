@@ -1,4 +1,6 @@
 extends GutTest
+
+const Rows := preload("res://tests/view_rows.gd")
 const SuiteData := preload("res://tests/suite_data.gd")
 ## RealmEconomy: province sums from the columnar cache, the realm
 ## and the crown over the real pack, exact tie-out, and a cache that
@@ -16,16 +18,15 @@ func test_a_province_is_the_sum_of_its_manors_lines() -> void:
 	codes.sort()
 	for code: String in codes.slice(0, 3):
 		var sum := MonthYield.new()
-		for cell: int in LandMap.of(data).begins.manors_of(code):
+		for cell: int in LandMap.begins(data).manors_of(code):
 			var line := ManorEconomy.line_of(data, s, cell, s.tick)
-			sum.add(MonthYield.new(int(line["tax"]), int(line["strategic"]), int(line["civil"]),
-				int(line["lost_strategic"]), int(line["lost_civil"])))
+			sum.add(line)
 			var cached := RealmEconomy.line_of(data, s, cell)
 			var units := 0
-			for good: String in (line["units"] as Dictionary):
-				units += int((line["units"] as Dictionary)[good])
-			assert_eq(cached, {"people": line["people"], "tax": line["tax"],
-				"strategic": line["strategic"], "civil": line["civil"], "units": units},
+			for good: String in line.units:
+				units += int(line.units[good])
+			assert_eq([cached.people, cached.tax, cached.strategic, cached.civil, cached.units],
+				[line.people, line.tax, line.strategic, line.civil, units],
 				"the cache keeps the line of %d" % cell)
 		_assert_same(RealmEconomy.province(data, s, code), sum, "province %s ties out" % code)
 
@@ -74,7 +75,7 @@ func test_the_day_buckets_spread_the_months_work() -> void:
 	for d in range(1, Calendar.DAYS_PER_TICK + 1):
 		s.day = d
 		total += RealmEconomy.step_day(data, s)
-	var lay := RealmEconomy.layout(data, s)
+	var lay := RealmEconomy._layout(data, s)
 	assert_eq(total, lay.province_codes.size(), "thirty buckets covered every province once")
 	var n := RealmEconomy.compute_count
 	RealmEconomy.realm(data, s)
@@ -114,7 +115,7 @@ func test_a_conquest_moves_a_province_into_the_realms_sum() -> void:
 	var target := ""
 	for code: String in codes:
 		if s.land.realm_of(code) != realm_code \
-				and not LandMap.of(data).begins.manors_of(code).is_empty():
+				and not LandMap.begins(data).manors_of(code).is_empty():
 			target = code
 			break
 	assert_ne(target, "", "a foreign province with manors exists")
@@ -132,26 +133,26 @@ func test_a_conquest_moves_a_province_into_the_realms_sum() -> void:
 func test_a_provinces_lines_come_out_together() -> void:
 	var code: String = MapManors.controlled_provinces(data, s)[0]
 	var lines := RealmEconomy.lines_of_province(data, s, code)
-	var cells: Array = LandMap.of(data).begins.manors_of(code)
+	var cells: Array = LandMap.begins(data).manors_of(code)
 	assert_eq(lines.size(), cells.size(), "one line per manor of %s" % code)
 	for cell: int in cells:
-		assert_eq(lines[cell], RealmEconomy.line_of(data, s, cell),
+		assert_eq(Rows.of(lines[cell]), Rows.of(RealmEconomy.line_of(data, s, cell)),
 			"the bulk read agrees with the single read on %d" % cell)
 	assert_eq(RealmEconomy.lines_of_province(data, s, "no_such_province"), {})
 
 func test_the_tax_table_groups_its_cells_by_province() -> void:
 	var cells: Array = []
 	for code: String in MapManors.controlled_provinces(data, s):
-		cells.append_array(LandMap.of(data).begins.manors_of(code))
+		cells.append_array(LandMap.begins(data).manors_of(code))
 	cells.append(-1)  # a cell that is no manor
-	var table := RealmEconomy.tax_table(data, s, cells)
+	var table := RealmEconomy._tax_table(data, s, cells)
 	assert_eq(table.size(), cells.size() - 1, "the non-manor is left out")
 	RealmEconomy.realm(data, s)
 	var n := RealmEconomy.compute_count
 	for cell: int in table:
-		assert_eq(int(table[cell]), int(RealmEconomy.line_of(data, s, cell)["tax"]))
+		assert_eq(int(table[cell]), RealmEconomy.line_of(data, s, cell).tax)
 	assert_eq(RealmEconomy.compute_count, n, "the table left the cache warm")
-	assert_eq(RealmEconomy.tax_table(data, s, []), {})
+	assert_eq(RealmEconomy._tax_table(data, s, []), {})
 
 func test_every_manor_works_what_its_own_land_allows() -> void:
 	for cell: int in data.manors:
@@ -160,7 +161,7 @@ func test_every_manor_works_what_its_own_land_allows() -> void:
 		if ManorFocus.focuses_for(data, cell) != allowed:
 			fail_test("manor %d: %s, its land allows %s" % [cell, ManorFocus.focuses_for(data, cell), allowed])
 			return
-		var works := ManorFocus.default_focus(data, cell)
+		var works := ManorFocus._default_focus(data, cell)
 		if not (works in allowed or works == "" and allowed.is_empty()):
 			fail_test("manor %d works %s, which its land does not allow" % [cell, works])
 			return

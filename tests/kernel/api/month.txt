@@ -1,0 +1,195 @@
+What the rest of the game may use of scripts/kernel/month (KERNEL_INTERNALS.md §1). Written by tools/module_api.gd.
+
+CampaignFactory (RefCounted)
+	static var last_error: Variant = ""
+	static func new_campaign(data: DataRepository, seed_value: int) -> GameState
+
+DayEvents (RefCounted)
+	static func of(day: int, outside: OutsideListener.Heard, works: Array[KernelEvent] = []) -> Array[KernelEvent]
+	static func advanced(repo: DataRepository, state: GameState, start: DayStart) -> Array[KernelEvent]
+
+DayJournal (StateRecord)
+	var battles: Array[BattleNews] = []
+	var start: DayStart = null
+	func has_battle_token(token: String) -> bool
+
+DayResolution (StateRecord)
+	const PHASES: Array[String] = [ "WORKS", "MARCH_ORDERS_AND_ROUTE_SETUP", "COURIERS", "AI_AND_SCOUT", "SIGHTING_AND_INTEL_REFRESH", "FIXED_TACTICAL_SUBSTEPS", "SIEGES", "RAIDS", "CAMPS_AND_SIGHTING", "SUPPLY_AND_CONDUCT", "DAILY_ECONOMY", "REPORTS", "MONTH_END_IF_NEEDED", "CALENDAR", "COMPLETE", ]
+	const DEFAULT_SUBSTEP_COUNT := 10
+	const SUBSTEP_ORDER: Array[String] = ["MARCH", "RECONCILE", "HOST_ARRIVAL", "CONTACT", "ENCOUNTER_DECISION", "BATTLE_STEP"]
+	const DAY_BATTLE_ORDER: Array[String] = ["CONTACT", "ENCOUNTER_DECISION", "BATTLE_STEP"]
+	const PROTOCOL := 5
+	const SIEGE_QUESTION := "siege_terms"
+	const SIEGE_EVENT := "siege_event"
+	var day := 1
+	var absolute_day := 0
+	var month_end := false
+	var phase := ""
+	var substep_index := 0
+	var phase_cursor := 0
+	var battle_ids: Array[int] = []
+	var battle_index := 0
+	var battle_step := ""
+	var substep_battle_ids: Array[int] = []
+	var processed_battle_ids: Array[int] = []
+	var decision_sequence := 0
+	var consumed_tokens: Array[String] = []
+	var journal := DayJournal.new()
+	var substep_count := DEFAULT_SUBSTEP_COUNT
+	var substep_order: Array[String] = []
+	var day_battle_order: Array[String] = []
+	var substep_protocol_version := 0
+	var protocol_version := 0
+	var acknowledged_encounters: Array[int] = []
+	var march_entries: Dictionary[String, DayColumn] = {}
+	var pending_decision: KingQuestion = null
+	func to_dict() -> Dictionary
+	static func begin(p_day: int, p_month_end: bool, p_absolute_day := -1, p_substep_count := DEFAULT_SUBSTEP_COUNT) -> DayResolution
+	static func of_saved(d: Dictionary) -> DayResolution
+	static func edit_of(state: GameState) -> DayResolution
+	func end_substep() -> void
+	func has_marched() -> bool
+	func refusal() -> Variant
+	func acknowledge(token: String, choice: String) -> DecisionReply
+	func allow(choice: String) -> void
+	func block_on_encounter(battle_id: int) -> KingQuestion
+
+DayStart (StateRecord)
+	var tick := 0
+	var day := 1
+	var missive_id := 0
+	var works: Array[ManorWork] = []
+	static func of(state: GameState, last_missive: int) -> DayStart
+
+HappeningRule (RefCounted)
+	var happening := ""
+	var when := _MONTH_END
+	static func of(line: CsvLine) -> HappeningRule
+	func askings() -> int
+
+MilitaryBootstrap (RefCounted)
+	class Plan
+		var recruits: Array[MilitaryCohort] = []
+		var appointments: Dictionary[String, String] = {}
+		static func none(why: Variant) -> Plan
+	class Origins
+		var places: Array[Origin] = []
+		static func unknown(why: Dictionary) -> Origins
+	class Origin
+		var province := ""
+		var field := ""
+		var count := 0
+	static func check_loaded(repo: DataRepository, state: GameState) -> Answer
+
+MonthAhead (RefCounted)
+	var brings: Dictionary[String, int] = {}
+	var unpaid := 0
+	func step() -> bool
+
+MonthAnswers (KernelAnswers)
+	func has_lived_one() -> bool
+	func is_short() -> bool
+	func ahead() -> MonthAhead
+
+NewsRegister (RefCounted)
+	static func open() -> void
+
+OrderPipeline (RefCounted)
+	class Done
+		var executed: Array[OrderOutcome] = []
+		var rejected: Array[OrderOutcome] = []
+		var world_effects: Array[Effect] = []
+		var world_rejected: Array[Change.OfWorld] = []
+		var cost_effects: Array[Effect] = []
+		var ledger: Array = []
+	static func apply_order(data: DataRepository, state: GameState, engine: TickEngine, answer: CourtAnswer, source: String) -> Done
+	static func describe_effects(effects: Array[Effect], data: DataRepository) -> Dictionary
+
+OutsideListener (NewsListener)
+	func subject() -> String
+	class Heard
+		var buildings_done: Array[BuildingStands] = []
+		var battles_over: Array[BattleNews] = []
+		var sieges: Array[SiegeNews] = []
+		var raids: Array[RaidTold] = []
+		var attacks_over: Array[Dictionary] = []
+		var camp_errands_over: Array[Dictionary] = []
+		var rides: Array[CourierRide] = []
+		var arrivals: Array[String] = []
+		var of_supply: Array[News] = []
+		var buildings_idle: Array[BuildingIdles] = []
+		var hazards: Array[Dictionary] = []
+
+ReignAnswers (RefCounted)
+	var units: UnitAnswers
+	var names: NameAnswers
+	var land: LandAnswers
+	var realm: RealmAnswers
+	var laws: LawAnswers
+	var learning: LearningAnswers
+	var sieges: SiegeAnswers
+	var market: MarketAnswers
+	var people: PeopleAnswers
+	var couriers: CourierAnswers
+	var sight: SightAnswers
+	var supply: SupplyAnswers
+	var battles: BattleAnswers
+	var letters: LetterAnswers
+	var court: CourtAnswers
+	var orders: OrderAnswers
+	var plans: PlanAnswers
+	var muster: MusterAnswers
+	var war_room: WarRoomAnswers
+	var cards: CardAnswers
+	var time: TimeAnswers
+	var month: MonthAnswers
+	var ledger: LedgerAnswers
+	var dev: DevAnswers
+	static func of(repo: DataRepository, state: GameState) -> ReignAnswers
+	static func of_blank_land(repo: DataRepository) -> ReignAnswers
+	func has_reign() -> bool
+
+TickEngine (RefCounted)
+	class Day
+		var journal := DayJournal.new()
+		var ended := 0
+		var ticked := false
+		var report: TickReport = null
+		static func blocked(at: DayResolution) -> Day
+		static func stopped(why: Variant) -> Day
+	static var on_waiting_day: Callable
+	var data: DataRepository
+	var actions: ActionSystem
+	var suggestions: SuggestionGenerator
+	var events: EventSystem
+	var last_month_report: TickReport
+	func resolve_decision(state: GameState, token: String, choice: String) -> DecisionReply
+	func resolve_day(state: GameState, close_month := false, parts := 0) -> Day
+	var day_battles: Array[BattleNews] = []
+	var outside := OutsideListener.Heard.new()
+	var takings: Array[RaidSystem.Taking] = []
+	var host_news: Array[HostNews] = []
+	var steward_letter: Missive = null
+	func advance(state: GameState) -> TickReport
+
+TickReport (StateRecord)
+	const INCOME: Dictionary[String, Array] = { "treasury": ["world.month.crown_tax", "world.month.empty_seat", "world.month.salaries", "world.reason.trade_tolls"], "grain": ["world.month.crown_civil", "world.month.ration"]}
+	const BY_HAND: Array[String] = ["suggestions", "claim_resolutions"]
+	var tick: int = 0
+	var season: String = ""
+	var year: int = 1
+	var metric_deltas: Array[Change.OfMetric] = []
+	var purses: Dictionary[String, PurseMonth] = {}
+	var relationship_deltas: Array[Change.OfRelationship] = []
+	var concerns: Array[Concern] = []
+	var outcomes: Array[OrderOutcome] = []
+	var promise_events: Array[RoyalPromise] = []
+	var status: String = "complete"
+	var event: PendingEvent = null
+	var suggestions: Array[Suggestion] = []
+	var claim_resolutions: Array[Claim.Reckoning] = []
+	func income(metric: String) -> int
+	func to_dict() -> Dictionary
+	func read(row: Dictionary) -> void
+	func clone() -> TickReport
+	func fingerprint() -> int

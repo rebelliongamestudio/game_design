@@ -11,7 +11,7 @@ func _phase(row: Dictionary, code := "u1") -> String:
 	state.day = 10
 	row.merge({"id": 1, "att": {"units": ["u1", "u3"]}, "def": {"units": ["f1"]}, "town": "", "rounds": 0}, false)
 	var battle := Battle.from_dict(row)
-	return BattlePresentation.unit_phase(repo, state, battle, code)
+	return BattlePresentation._unit_phase(repo, state, battle, code)
 
 
 func _today() -> int:
@@ -52,4 +52,4 @@ func test_a_town_battle_fights_once_a_round_is_fought() -> void:
 
 
 func test_no_battle_is_no_fight() -> void:
-	assert_ne(BattlePresentation.unit_phase(SuiteData.repo(), GameState.new(), null, "u1"), "fight")
+	assert_ne(BattlePresentation._unit_phase(SuiteData.repo(), GameState.new(), null, "u1"), "fight")

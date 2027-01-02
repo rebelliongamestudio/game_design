@@ -12,7 +12,7 @@ var needs_coast := false
 var yield_per_1000 := 0.0             ## units a month from 1,000 people on land of value 1
 var switch_cost_gold := 0
 var transition_ticks := 0             ## the months until a manor turned to it yields in full
-var default_on: Array[String] = []    ## the land it is worked on unasked (ManorFocus.default_focus)
+var default_on: Array[String] = []    ## the land it is worked on unasked (ManorFocus._default_focus)
 
 
 static func of(line: CsvLine) -> FocusRule:

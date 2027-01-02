@@ -51,32 +51,33 @@ static func _refresh(repo: DataRepository, state: GameState, code: String, entry
 	# The reason to run first, the commander second: whether he runs walks the whole personnel
 	# ledger (MilitaryCommanders.eligible_for_unit), and this is asked of every marching unit
 	# twice a tactical substep, nearly always with no reason to run at all.
-	var run := {}
+	var run: Regiment.Gait = null
 	if entry.tie.disengaging == 1:
-		run = {"mode": "run", "reason": "withdrawal", "until": "march_end"}
+		run = Regiment.Gait.to_run("withdrawal", "march_end")
 	elif BattleTaskSystem.pursuing(repo, state, code):
-		run = {"mode": "run", "reason": "pursuit", "until": "task_end"}
+		run = Regiment.Gait.to_run("pursuit", "task_end")
 	else:
 		for battle: Battle in Battle.all(state):
 			if _joins(repo, state, code, entry, battle):
-				run = {"mode": "run", "reason": "join_battle", "until": "battle_over",
-					"battle_id": battle.id}
+				run = Regiment.Gait.to_run("join_battle", "battle_over")
+				run.battle_id = battle.id
+				run.keep("battle_id")
 				break
-		if run.is_empty():
+		if run == null:
 			var town := _key_point(repo, state, code, entry)
 			if town != "":
-				run = {"mode": "run", "reason": "key_point", "until": "town_clear", "town": town}
-	if not run.is_empty() and _commander_runs(repo, state, code):
-		var chosen := Regiment.Gait.new()
-		chosen.read(run)
+				run = Regiment.Gait.to_run("key_point", "town_clear")
+				run.town = town
+				run.keep("town")
+	if run != null and _commander_runs(repo, state, code):
 		entry.touch()
-		entry.gait = chosen
+		entry.gait = run
 
 
 ## A received march into a known town contested by a current filed observation.
 ## Read the observation only: hidden enemy movement or losses cannot decide gait.
 static func _key_point(repo: DataRepository, state: GameState, code: String, entry: Regiment) -> String:
-	if state.force.foes.has(code) or ArmySystem.realm_of(repo, code, state) != repo.resolve_realm("player_realm"):
+	if state.force.foes.has(code) or Units.realm_of(repo, code, state) != repo.resolve_realm("player_realm"):
 		return ""
 	var dest := Vector2i(entry.dest_x_m, entry.dest_y_m)
 	var town := ArmyTerrain.town_at(repo, MapCoords.metres_to_pack(repo, dest))
@@ -142,9 +143,8 @@ static func _commander_runs(repo: DataRepository, state: GameState, code: String
 ## wounded or the prisoners, who keep only their base.
 static func __run_bite(repo: DataRepository, state: GameState, code: String, base_bite: int) -> int:
 	var quality := MilitaryQuality.profile(repo, state, code)
-	var fit: Dictionary = quality["fit_by_identity"]
-	var runners := int(MilitaryQuality.from_counts(repo, int(fit["commoner"]), int(fit["noble"]))["supply_milli"])
-	var all := int(quality["supply_milli"]) + PrisonerBurden.supply_milli(repo, state, code)
+	var runners := MilitaryQuality.from_counts(repo, quality.commoners_fit, quality.nobles_fit).supply_milli
+	var all := quality.supply_milli + PrisonerBurden.supply_milli(repo, state, code)
 	@warning_ignore("integer_division")  # whole supplies; run_substep carries its own fraction
 	return base_bite * runners / all if all > 0 else 0
 

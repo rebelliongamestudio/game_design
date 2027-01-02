@@ -8,7 +8,7 @@ extends StateRecord
 var town := ""  ## its code
 var begun := 0  ## the absolute day it was ordered
 var days := 0  ## the days of work it takes, as they were when it was ordered
-@export_group(UNLESS_AT_REST)
+@export_group(_UNLESS_AT_REST)
 var done := 0  ## the days of work done
 var built := 0  ## the absolute day it stood; 0 while it is in building
 

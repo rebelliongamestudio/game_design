@@ -115,14 +115,14 @@ func test_what_is_refused() -> void:
 ## The town's card says the price and the days before the order is given, then how far the work is.
 func test_the_card_says_its_terms_and_how_far_it_is() -> void:
 	var offers := func() -> Array:
-		return MapCards.burg_card(repo, s, town).actions.filter(func(o: OrderOffer) -> bool: return o.request.action_code == "TOWN_WALL")
-	var said := func() -> String: return Words.text(NameAnswers.of(repo, s), MapCards.burg_card(repo, s, town).fact("wall").text)
-	var text := Words.text(NameAnswers.of(repo, s), (offers.call()[0] as OrderOffer).short)
+		return MapCards._burg_card(repo, s, town).actions.filter(func(o: OrderOffer) -> bool: return o.request.action_code == "TOWN_WALL")
+	var said := func() -> String: return Words.text(NameAnswers._of(repo, s), MapCards._burg_card(repo, s, town).fact("wall").text)
+	var text := Words.text(NameAnswers._of(repo, s), (offers.call()[0] as OrderOffer).short)
 	for part: String in [Msg.grouped(gold), str(days)]:
 		assert_string_contains(text, part)
 	assert_true((offers.call()[0] as OrderOffer).allowed())
-	assert_eq(String(MapCards.burg_card(repo, s, town).fact("wall").text["key"]), "card.wall.none", "and that a wall wants men")
-	assert_eq(MapCards.burg_card(repo, s, town).actions[0].request.action_code, "TOWN_WALL", "in sight, before the spy")
+	assert_eq(String(MapCards._burg_card(repo, s, town).fact("wall").text["key"]), "card.wall.none", "and that a wall wants men")
+	assert_eq(MapCards._burg_card(repo, s, town).actions[0].request.action_code, "TOWN_WALL", "in sight, before the spy")
 	s.realm.treasury = gold - 1.0
 	s.realm.lord_gold = 0.0
 	assert_eq(String((offers.call()[0] as OrderOffer).error["key"]), "order.refused.no_gold", "before the click")
@@ -131,19 +131,19 @@ func test_the_card_says_its_terms_and_how_far_it_is() -> void:
 	assert_eq(offers.call(), [])
 	assert_string_contains(said.call(), str(days))
 	__work(days)
-	assert_string_contains(said.call(), Words.text(NameAnswers.of(repo, s), Calendar.date_of_day(s.absolute_day())))
-	assert_true("walls" in MapCards.burg_card(repo, s, town).features)
+	assert_string_contains(said.call(), Words.text(NameAnswers._of(repo, s), Calendar.date_of_day(s.absolute_day())))
+	assert_true("walls" in MapCards._burg_card(repo, s, town).features)
 
 
 ## The Marshal speaks of the open towns while a wall can still be finished in time, until one is ordered.
 func test_the_marshal_reminds_the_king_in_time() -> void:
 	var told := func() -> Array:
-		return ConcernScanner._scan(s, repo).filter(func(c: Dictionary) -> bool: return c["metric"] == ConcernScanner.OPEN_TOWNS)
+		return ConcernScanner._scan(s, repo).filter(func(c: Concern) -> bool: return c.metric == ConcernScanner.OPEN_TOWNS)
 	for month: int in [13, 17]:
 		s.tick = month
 		assert_eq(told.call(), [], "not in month %d" % month)
 	s.tick = 14
-	assert_eq(told.call().map(func(c: Dictionary) -> String: return c["seat"]), ["marshal"])
+	assert_eq(told.call().map(func(c: Concern) -> String: return c.seat), ["marshal"])
 	__order()
 	assert_eq(told.call(), [])
 
@@ -152,9 +152,9 @@ func test_the_marshal_reminds_the_king_in_time() -> void:
 ## Steward's line.
 func test_the_marshal_proposes_the_most_exposed_town() -> void:
 	var proposed := func() -> Array:
-		return SuggestionGenerator.new(repo, sys)._candidates_for({"metric": ConcernScanner.OPEN_TOWNS}, s)
+		return SuggestionGenerator.new(repo, sys)._candidates_for(Concern.new("", ConcernScanner.OPEN_TOWNS), s)
 	s.realm.treasury = ConcernScanner.line_of(s, repo, "treasury") + gold
-	assert_eq((proposed.call()[0]["request"] as ActionRequest).params["town"], TownWalls.most_exposed(repo, s, Siege.towns(s)))
+	assert_eq((proposed.call()[0].request as ActionRequest).params["town"], TownWalls.most_exposed(repo, s, Siege.towns(s)))
 	assert_eq(TownWalls.works_of(repo, s, TownWalls.most_exposed(repo, s, Siege.towns(s))), "town")
 	s.realm.treasury -= 1.0
 	assert_eq(proposed.call(), [])
@@ -165,7 +165,7 @@ func test_the_day_works_on_it_and_the_letter_tells() -> void:
 	__order()
 	s.land.wall_to_write(town).done = days - 1
 	var engine := TickEngine.new(repo)
-	assert_true(engine.advance_day(s))
+	assert_true(engine._advance_day(s))
 	assert_true(s.land.town(town).wall.stands())
 	assert_eq(s.post.missives.filter(func(m: Missive) -> bool: return m.kind == "wall").size(), 1)
 

@@ -28,7 +28,7 @@ func test_a_gift_of_one_months_income_is_worth_ten() -> void:
 	s.realm.treasury = float(gold * 3)
 	var was := ForeignCourts.standing(s, "corwyn")
 	var theirs := _realm_treasury("corwyn")
-	assert_eq(RealmGiftOrder.worth(data, s, "corwyn", gold), 10)
+	assert_eq(RealmGiftOrder._worth(data, s, "corwyn", gold), 10)
 	_gift("corwyn", gold)
 	assert_eq(ForeignCourts.standing(s, "corwyn"), was + 10)
 	assert_eq(int(s.realm.treasury), gold * 2)
@@ -36,7 +36,7 @@ func test_a_gift_of_one_months_income_is_worth_ten() -> void:
 
 func test_a_gift_is_worth_no_more_than_twenty() -> void:
 	var gold := ForeignCourts.month_income(data, s, "corwyn")
-	assert_eq(RealmGiftOrder.worth(data, s, "corwyn", gold * 5), 20)
+	assert_eq(RealmGiftOrder._worth(data, s, "corwyn", gold * 5), 20)
 
 func test_a_second_gift_in_the_year_is_worth_less() -> void:
 	var gold := ForeignCourts.month_income(data, s, "corwyn")
@@ -46,7 +46,7 @@ func test_a_second_gift_in_the_year_is_worth_less() -> void:
 	_gift("corwyn", gold)
 	assert_eq(ForeignCourts.standing(s, "corwyn"), was + 7, "floor(10 x 750 / 1000)")
 	s.tick += Calendar.TICKS_PER_YEAR
-	assert_eq(RealmGiftOrder.worth(data, s, "corwyn", gold), 10, "a year on, the gifts are forgotten")
+	assert_eq(RealmGiftOrder._worth(data, s, "corwyn", gold), 10, "a year on, the gifts are forgotten")
 
 func _tribute(kingdom: String, gold: int, months: int) -> void:
 	var req := ActionRequest.make("TRIBUTE_SET", {"kingdom": kingdom, "gold": gold, "months": months})
@@ -151,9 +151,9 @@ func test_tribute_is_paid_after_the_mens_pay() -> void:
 func _run(k: Kernel, kind: StringName, args: Array = []) -> Variant:
 	var id := k.post(kind, args)
 	k.step()
-	for out: Dictionary in k.drain_outbox():
-		if int(out["id"]) == id:
-			return out["reply"]
+	for out in k.drain_outbox():
+		if out.id == id:
+			return out.reply
 	return null
 
 ## --- the reserve stays home (ECONOMY_SYSTEM.md §7.2; PROLOGUE_ACTS.md §4.1) ---

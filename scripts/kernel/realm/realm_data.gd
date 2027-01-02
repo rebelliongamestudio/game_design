@@ -52,7 +52,7 @@ var aids_asked: Array[String] = []
 var aids_outside: Array[int] = []
 ## The factions founded in this reign, by their id (FactionSystem). One that is over stays.
 var factions: Dictionary[String, Faction] = {}
-@export_group(UNLESS_AT_REST)
+@export_group(_UNLESS_AT_REST)
 ## The faction in arms against the crown, or how its war ended (Revolts); null while there has been none.
 var revolt: Revolt = null
 

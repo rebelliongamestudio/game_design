@@ -50,5 +50,5 @@ func test_the_letters_order_and_what_they_leave_out() -> void:
 	for came: Array in [["COURIERS", 4], ["AI_AND_SCOUT", 0], ["AI_AND_SCOUT", 1], ["SIEGES", 2], ["REPORTS", 3]]:
 		DayResolution.edit_of(state).phase_cursor = DayResolution.PHASES.find(came[0])
 		NewsBus.post(null, state, HostTold.of(news[came[1]]))
-	assert_eq(LettersListener.of_the_day(state).of_hosts.map(func(one: HostNews) -> Dictionary: return one.to_dict()),
+	assert_eq(LettersListener._of_the_day(state).of_hosts.map(func(one: HostNews) -> Dictionary: return one.to_dict()),
 		[ROWS[0], ROWS[2], ROWS[4], ROWS[3]])

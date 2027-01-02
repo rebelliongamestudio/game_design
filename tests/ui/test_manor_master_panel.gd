@@ -31,7 +31,7 @@ func test_the_manors_tab_lists_the_realms_manors_biggest_first() -> void:
 	var realm := session.kernel.data.resolve_realm("player_realm")
 	var expected := 0
 	for province: String in session.kernel.state.land.provinces_of(realm):
-		expected += LandMap.of(session.kernel.data).begins.manors_of(province).size()
+		expected += LandMap.begins(session.kernel.data).manors_of(province).size()
 	var cap := int(LookTables.number("manor_master_max_rows"))
 	assert_eq(panel.rows().size(), mini(expected, cap), "the realm's manors, capped")
 	assert_eq(panel.left_out(), maxi(expected - cap, 0))

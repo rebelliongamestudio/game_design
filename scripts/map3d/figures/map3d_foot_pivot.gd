@@ -15,8 +15,7 @@ class Plan:
 	var march_phase := 0.0  ## where in MARCH a turn is left from and rejoined
 	var rest := Pivot.Rest.new()
 	var legs: Array[Leg] = []
-	var held: Array[String] = []  ## bones a small turn never eases (_eased)
-	var eased: Array[String] = []  ## bones it does
+	var eased: Array[String] = []  ## bones a small turn eases (_eased)
 	var turns: Dictionary[Array, Turn] = {}  ## [clip, turn_udeg] -> the turn (prepared)
 
 
@@ -139,17 +138,14 @@ static func _op(plan: Plan, turn_udeg: int, phase: float) -> Pivot.Operation:
 	return out.at(phase)
 
 
-## The bones a turn under 90 degrees eases toward the entry pose: all but the root, the legs, the
-## plan's `held` (cloth keyed over the held legs, the militia's skirt) and the bones carrying the
-## hips. Those keep the clip's own bob: the held feet were placed for it, and eased toward the entry
+## The bones a turn under 90 degrees eases toward the entry pose: all but the root, the legs and the
+## bones carrying the hips. Those keep the clip's own bob: the held feet were placed for it, and eased toward the entry
 ## pose the hips can rise out of reach.
 static func _eased(plan: Plan) -> Array[String]:
 	var legs := {}
 	for leg in plan.rest.legs:
 		for name: String in [leg.hip, leg.knee, leg.ankle, leg.toe] + leg.followers.keys():
 			legs[name] = true
-	for name in plan.held:
-		legs[name] = true
 	var parents := {}
 	for bone in plan.rest.bones:
 		parents[bone.name] = bone.parent
@@ -235,7 +231,6 @@ static func read_plan(raw: Dictionary) -> Plan:
 		out.rest.legs.append(_rest_leg(leg))
 	for leg: Dictionary in raw.legs:
 		out.legs.append(_leg(leg))
-	out.held.assign(raw.get("held", []))
 	out.eased = _eased(out)
 	return out
 

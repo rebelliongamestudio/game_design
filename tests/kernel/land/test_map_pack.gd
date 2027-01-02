@@ -6,12 +6,12 @@ const SuiteData := preload("res://tests/suite_data.gd")
 
 func _fresh() -> DataRepository:
 	var repo := SuiteData.repo()
-	assert_not_null(repo, "data load failed: " + DataRepository.last_error)
+	assert_not_null(repo, "data load failed: " + DataCsv.last_error)
 	return repo
 
 func test_default_pack_loads_with_its_world_and_art() -> void:
 	var repo := _fresh()
-	assert_eq(repo.map_id, repo.default_map_id(), "opens on the default pack")
+	assert_eq(repo.map_id, repo._default_map_id(), "opens on the default pack")
 	assert_false(repo.kingdoms.is_empty(), "pack supplies kingdoms")
 	assert_false(repo.provinces.is_empty(), "pack supplies provinces")
 	assert_false(repo.burgs.is_empty(), "pack supplies burgs")
@@ -56,7 +56,7 @@ func test_no_authored_csv_names_a_map_kingdom_directly() -> void:
 ## What a rule works out from the tables is the repository's own, and goes when a map is loaded.
 func test_loading_a_map_forgets_what_the_rules_worked_out() -> void:
 	var repo := _fresh()
-	Weather.tier_of_province(repo, repo.provinces.keys()[0])
+	Weather._tier_of_province(repo, repo.provinces.keys()[0])
 	assert_eq(repo.derived_cache.bucket(&"weather").size(), 1)
 	assert_true(_fresh().derived_cache.bucket(&"weather").is_empty(), "another repository has its own")
 	assert_true(MapPackLoader.load_map(repo, repo.map_id))
@@ -131,7 +131,7 @@ func test_unknown_map_fails_loudly() -> void:
 	var repo := _fresh()
 	var before := repo.map_id
 	assert_false(MapPackLoader.load_map(repo, "no_such_map"), "refuses an uninstalled pack")
-	assert_ne(DataRepository.last_error, "", "and says why")
+	assert_ne(DataCsv.last_error, "", "and says why")
 	assert_eq(repo.map_id, before, "leaving the loaded pack untouched")
 
 ## The save names its world: reloading must restore the same
@@ -199,10 +199,10 @@ func test_the_crown_starts_with_the_capitals_province_only() -> void:
 	# province's towns hold; the crown's treasury its share of the rest.
 	assert_gt(state.realm.lord_gold, 0.0, "seeded from the capital province's towns")
 	assert_almost_eq(state.realm.lord_gold,
-		roundf(WorldLedger.crown_town_treasury(repo, state) * repo.bal("pack_treasury_scale")
+		roundf(WorldLedger._crown_town_treasury(repo, state) * repo.bal("pack_treasury_scale")
 			* repo.bal("start_lord_gold_scale")), 0.001)
 	assert_almost_eq(state.realm.treasury,
-		roundf(WorldLedger.realm_share_town_treasury(repo, state) * repo.bal("pack_treasury_scale")), 0.001)
+		roundf(WorldLedger._realm_share_town_treasury(repo, state) * repo.bal("pack_treasury_scale")), 0.001)
 
 ## data/economy/manor_focus.csv: every focus names a good the
 ## pack trades and biomes the pack has, and every manor of the capital's
@@ -219,8 +219,8 @@ func test_the_manor_focus_table_fits_the_pack() -> void:
 		assert_gt(focus.yield_per_1000, 0.0)
 	var state := SuiteData.campaign(repo, 42)
 	for province: String in MapManors.controlled_provinces(repo, state):
-		for cell: int in LandMap.of(repo).begins.manors_of(province):
-			assert_ne(ManorFocus.default_focus(repo, cell), "", "%s works something" % ManorPlace.label_of(repo, cell))
+		for cell: int in LandMap.begins(repo).manors_of(province):
+			assert_ne(ManorFocus._default_focus(repo, cell), "", "%s works something" % ManorPlace.label_of(repo, cell))
 
 ## On the real pack the defaults spread the industries
 ## and no manor is left without a focus.
@@ -228,7 +228,7 @@ func test_default_focuses_follow_the_packs_terrain() -> void:
 	var repo := _fresh()
 	var counts: Dictionary = {}
 	for id: int in repo.manors:
-		var f := ManorFocus.default_focus(repo, id)
+		var f := ManorFocus._default_focus(repo, id)
 		assert_ne(f, "", "%s works something" % ManorPlace.label_of(repo, id))
 		counts[f] = int(counts.get(f, 0)) + 1
 	assert_gte(counts.size(), 6, "six or more industries at the start: %s" % str(counts))

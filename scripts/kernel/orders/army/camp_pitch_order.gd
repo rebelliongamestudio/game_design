@@ -10,4 +10,4 @@ func unfit(reg: Unit) -> Dictionary:
 
 
 func carry_out() -> void:
-	send(data, state, effects, String(params["regiment"]), CourierOrder.new(CampOrders.PITCH), Msg.make("outcome.carry.camp"))
+	_send(data, state, effects, String(params["regiment"]), CourierOrder.new(CampOrders.PITCH), Msg.make("outcome.carry.camp"))

@@ -64,7 +64,7 @@ func test_a_seasons_frequencies_follow_its_odds() -> void:
 	var codes := repo.provinces.keys()
 	codes.sort()
 	for c: String in codes:
-		if Weather.tier_of_province(repo, c) == "plains":
+		if Weather._tier_of_province(repo, c) == "plains":
 			plains = c
 			break
 	assert_ne(plains, "", "the pack has a lowland province")

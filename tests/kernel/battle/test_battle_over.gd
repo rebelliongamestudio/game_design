@@ -4,7 +4,7 @@ extends GutTest
 const SuiteData := preload("res://tests/suite_data.gd")
 const BattleScenario := preload("res://tests/fixtures/battle_scenario.gd")
 
-const SUBJECTS: Array[String] = [CouncilListener.NAME, LettersListener.NAME, OutsideListener.NAME]
+const SUBJECTS: Array[String] = [CouncilListener._NAME, LettersListener._NAME, OutsideListener._NAME]
 
 var repo: DataRepository
 var state: GameState
@@ -37,14 +37,13 @@ func test_every_subject_hears_of_it_once_with_the_end_as_it_was_written() -> voi
 		assert_eq((came[0] as BattleOver).end.to_dict(), end.to_dict(), subject)
 
 
-## The story counts a battle that ended in the fighting, the letters take the one that was called off, and outside
-## both are told.
+## The story counts every battle, the letters take the one that was called off, and outside both are told.
 func test_each_takes_the_ends_that_concern_him() -> void:
-	var want := {"FIXED_TACTICAL_SUBSTEPS": [1, 0, 1], "SIEGES": [0, 1, 1]}
+	var want := {"FIXED_TACTICAL_SUBSTEPS": [1, 0, 1], "SIEGES": [1, 1, 1]}
 	for phase: String in want:
 		before_each()
 		_end_it(phase)
-		var letters := LettersListener.of_the_day(state).called_off
+		var letters := LettersListener._of_the_day(state).called_off
 		assert_eq([CouncilListener._of_battles(state).over.size(), letters.size(),
-			OutsideListener.of_the_day(state).battles_over.size()], want[phase], phase)
+			OutsideListener._of_the_day(state).battles_over.size()], want[phase], phase)
 		assert_does_not_have(state.to_dict(), "news_box", "read, and gone")

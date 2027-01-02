@@ -22,8 +22,8 @@ func _manor_of(s: GameState, good: String) -> int:
 	provinces.sort()
 	for p: String in provinces:
 		for cell: int in s.land.manors_of(p):
-			if _good_of(s, cell) == good and int(ManorEconomy.focus_units(repo, s, cell,
-					MapManors.people_of(repo, s, cell), s.tick)["units"]) > 0:
+			if _good_of(s, cell) == good and ManorEconomy.focus_units(repo, s, cell,
+					MapManors.people_of(repo, s, cell), s.tick).units > 0:
 				return cell
 	return -1
 
@@ -35,16 +35,16 @@ func test_the_month_says_what_the_lean_year_took() -> void:
 	var field := _manor_of(s, "grain")
 	var province := s.land.province_of(field)
 	var full := ManorEconomy.line_of(repo, s, field, s.tick)
-	assert_eq([full["lost_civil"], full["lost_strategic"]], [0, 0])
+	assert_eq([full.lost_civil, full.lost_strategic], [0, 0])
 	assert_eq(RealmEconomy.realm_province(repo, s, province).lost_civil, 0)
 	var harvest := __harvest(s, field)
 	EventEffects.apply("hazard:Dearth", s, repo)
 	var lean := ManorEconomy.line_of(repo, s, field, s.tick)
-	assert_eq(lean["lost_civil"], repo.goods_economy_of("grain").worth_of(harvest - __harvest(s, field)))
-	assert_eq(lean["lost_strategic"], 0)
+	assert_eq(lean.lost_civil, repo.goods_economy_of("grain").worth_of(harvest - __harvest(s, field)))
+	assert_eq(lean.lost_strategic, 0)
 	var told := 0
 	for cell: int in s.land.manors_of(province):
-		told += int(ManorEconomy.line_of(repo, s, cell, s.tick)["lost_civil"])
+		told += ManorEconomy.line_of(repo, s, cell, s.tick).lost_civil
 	assert_eq(RealmEconomy.realm_province(repo, s, province).lost_of("civil"), told)
 	assert_eq(RealmEconomy.realm_province(repo, s, province).lost_of("strategic"), 0)
 
@@ -80,21 +80,21 @@ func test_the_lean_year_takes_the_yield_of_food_land_and_gives_it_back() -> void
 	var field := _manor_of(s, "grain")
 	var wood := _manor_of(s, "wood")
 	assert_ne(field, -1, "the realm grows grain")
-	var full := int(ManorEconomy.focus_units(repo, s, field, MapManors.people_of(repo, s, field), s.tick)["units"])
-	var timber := int(ManorEconomy.focus_units(repo, s, wood, MapManors.people_of(repo, s, wood), s.tick)["units"])
+	var full := ManorEconomy.focus_units(repo, s, field, MapManors.people_of(repo, s, field), s.tick).units
+	var timber := ManorEconomy.focus_units(repo, s, wood, MapManors.people_of(repo, s, wood), s.tick).units
 	var before := RealmEconomy.realm(repo, s).whole.civil
 	EventEffects.apply("hazard:Dearth", s, repo)
-	var lean := int(ManorEconomy.focus_units(repo, s, field, MapManors.people_of(repo, s, field), s.tick)["units"])
+	var lean := ManorEconomy.focus_units(repo, s, field, MapManors.people_of(repo, s, field), s.tick).units
 	var permille := HazardKind.find(repo, "Dearth").yield_permille
 	assert_eq(lean, int(roundf(float(full) * float(permille) / 1000.0)), "the field gives its share")
 	if wood != -1:
-		assert_eq(int(ManorEconomy.focus_units(repo, s, wood, MapManors.people_of(repo, s, wood), s.tick)["units"]),
+		assert_eq(ManorEconomy.focus_units(repo, s, wood, MapManors.people_of(repo, s, wood), s.tick).units,
 			timber, "timber is not food")
 	assert_lt(RealmEconomy.realm(repo, s).whole.civil, before,
 		"the realm's month sees it at once, in the same tick")
-	assert_eq(Hazards.yield_permille(repo, s, field, "grain"), permille)
+	assert_eq(Hazards._yield_permille(repo, s, field, "grain"), permille)
 	s.tick = s.country.hazards["dearth"].end
-	assert_eq(Hazards.yield_permille(repo, s, field, "grain"), 1000, "the harvest ends it")
+	assert_eq(Hazards._yield_permille(repo, s, field, "grain"), 1000, "the harvest ends it")
 
 
 ## A granary keeps half of a common harvest, on whosever land it stands, and changes no common year.
@@ -117,8 +117,8 @@ func test_a_granary_saves_half_the_harvest_of_its_manor() -> void:
 	for cell: int in [crowns, others]:
 		assert_almost_eq(float(__harvest(s, cell)), full[cell] * kept / 1000.0, 1.0, "manor %d" % cell)
 		SuiteData.stand(s, cell, [])
-		assert_eq(Hazards.yield_permille(repo, s, cell, "grain"), HazardKind.find(repo, "Dearth").yield_permille, "without it, as before")
-	assert_eq(Hazards.yield_permille(repo, s, crowns, "wood"), 1000, "what no hazard cuts is not raised")
+		assert_eq(Hazards._yield_permille(repo, s, cell, "grain"), HazardKind.find(repo, "Dearth").yield_permille, "without it, as before")
+	assert_eq(Hazards._yield_permille(repo, s, crowns, "wood"), 1000, "what no hazard cuts is not raised")
 
 
 ## The realm's month sees a granary finished in the lean year in the same tick.
@@ -130,7 +130,7 @@ func test_a_granary_finished_in_the_lean_year_counts_at_once() -> void:
 
 
 func __harvest(s: GameState, cell: int) -> int:
-	return ManorEconomy.focus_units(repo, s, cell, MapManors.people_of(repo, s, cell), s.tick)["units"]
+	return ManorEconomy.focus_units(repo, s, cell, MapManors.people_of(repo, s, cell), s.tick).units
 
 
 func test_while_it_lasts_the_realm_pays_its_toll_each_month_with_its_reason() -> void:

@@ -25,7 +25,7 @@ func _own_card() -> FactCard.Army:
 		e.provisions.forage = "law"
 		e.desertion.deserters = 37
 		e.stance_next = stances[0])
-	return MapRegiments.army_card(data, code, session.kernel.state)
+	return MapRegiments._army_card(data, code, session.kernel.state)
 
 
 ## A column of another realm last seen two days ago, its card (the ghost's).
@@ -43,7 +43,7 @@ func _ghost_card() -> FactCard.Army:
 	session.fixture(func(st: GameState) -> void:
 		st.sight.sightings[foe] = Sighting.from_dict({"kind": "unit", "code": foe, "x_m": 1000, "y_m": 1000,
 			"day": st.absolute_day() - 2, "source": "seen", "men": 500}))
-	return MapRegiments.army_card(data, Sighting.GHOST_CODE + foe, session.kernel.state)
+	return MapRegiments._army_card(data, Sighting.GHOST_CODE + foe, session.kernel.state)
 
 
 ## Every fact of `card` is a row on the panel, placed by the sections table, or left out by name.

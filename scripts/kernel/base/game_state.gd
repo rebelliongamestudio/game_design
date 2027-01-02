@@ -19,7 +19,7 @@ var news_posts := 0
 ## The last month closed (TickReport), null before one has.
 var month_report: TickReport = null
 
-const SEASONS := ["spring", "summer", "autumn", "winter"]
+const _SEASONS := ["spring", "summer", "autumn", "winter"]
 
 
 ## The day counted from the reign's first: what works in progress are
@@ -33,159 +33,6 @@ func season() -> String:
 
 func year() -> int:
 	return Calendar.year_of(tick)
-
-## Godot 4.7.1 has a verified engine bug: JSON.parse_string(JSON.stringify(x,
-## "", true, true)) mis-decodes a meaningful fraction of float64 values by
-## exactly 1 ULP (independently confirmed: ~30% of a 10k-sample random-double
-## corpus round-tripped to a different bit pattern). JSON's own float
-## formatting/parsing cannot be trusted for save determinism, so every
-## numeric leaf is instead round-tripped as a hex-encoded byte string
-## (mirrors how Rng.to_dict already string-encodes its state "to preserve
-## precision"), which IS bit-exact (0/10000 mismatches on the same corpus).
-const _ENCODED_FLOAT_LEN := 17 # "f" + 16 hex nibbles of a float64
-
-static func float_to_hex(v: float) -> String:
-	return PackedFloat64Array([v]).to_byte_array().hex_encode()
-
-static func hex_to_float(s: String) -> float:
-	return s.hex_decode().decode_double(0)
-
-## True iff s is "i" followed by the canonical rendering of a 64-bit int —
-## the shape encode_values gives ints. The check is a str() round trip, so
-## it rejects "i007", "i+5", "i1e3" and any game content string that merely
-## starts with an i: only what the encoder wrote ever decodes back.
-static func _is_encoded_int(s: String) -> bool:
-	if s.length() < 2 or s.unicode_at(0) != 105: # 'i'
-		return false
-	var body := s.substr(1)
-	return body.is_valid_int() and str(body.to_int()) == body
-
-## True iff s is exactly "f" followed by 16 lowercase hex digits — the shape
-## produced by encode_values below. Strict on purpose: game content strings
-## (event ids, reasons, trait names) never accidentally match this 17-char
-## shape, but the decoder checks anyway rather than assuming.
-static func is_encoded_float(s: String) -> bool:
-	if s.length() != _ENCODED_FLOAT_LEN or s.unicode_at(0) != 102: # 'f'
-		return false
-	for i in range(1, _ENCODED_FLOAT_LEN):
-		var c := s.unicode_at(i)
-		var is_digit := c >= 48 and c <= 57 # '0'-'9'
-		var is_lower_hex := c >= 97 and c <= 102 # 'a'-'f'
-		if not (is_digit or is_lower_hex):
-			return false
-	return true
-
-## Recursively encodes every int/float leaf in an arbitrarily-nested
-## Dictionary/Array/scalar, so no float is left to JSON's own number
-## text, which can be off in the last bit. A text passes through unchanged, but for one that looks
-## like such a number (WORDS_MARK).
-##
-## Ints and floats encode differently on purpose: JSON.parse
-## hands back EVERY number as a float — verified 4.7.2, and ints above 2^53
-## come back rounded — so an int written as a bare number would load as a
-## float. Attributes, skills and
-## ideology are ints, and a loaded campaign must agree in type with a fresh one.
-static func encode_values(value):
-	var type := typeof(value)
-	if type == TYPE_STRING:   # most of a save: looked at no further than it needs
-		var words: String = value
-		var first := words.unicode_at(0) if words != "" else 0
-		if (first == 105 and _is_encoded_int(words)) or (first == 102 and is_encoded_float(words)) or first == 61:   # i, f, =
-			return WORDS_MARK + words
-		return words
-	if type == TYPE_INT:
-		return "i" + str(value)
-	if type == TYPE_DICTIONARY:
-		var out := {}
-		for k in value:
-			out[k] = encode_values(value[k])
-		return out
-	if type == TYPE_ARRAY:
-		var out := []
-		for v in value:
-			out.append(encode_values(v))
-		return out
-	if type == TYPE_FLOAT:
-		return "f" + float_to_hex(value)
-	return value
-
-
-## Before a text that would be read back as a number, or that begins with the mark itself: the player's own words may
-## (what the king says is remembered).
-const WORDS_MARK := "="
-
-
-## A plain JSON value with every number made whole again (JSON reads them as
-## floats); strings untouched.
-static func whole(value):
-	if value is Dictionary:
-		var out := {}
-		for k in value:
-			out[k] = whole(value[k])
-		return out
-	elif value is Array:
-		var out := []
-		for v in value:
-			out.append(whole(v))
-		return out
-	elif typeof(value) == TYPE_FLOAT:
-		return int(round(value))
-	return value
-
-
-## The largest number is_whole_count takes: a float above it does not fit an int.
-const __MAX_WHOLE_FLOAT := 9.0e18
-
-
-## Whether a value is a whole number of 0 or more, at most __MAX_WHOLE_FLOAT: an
-## int, a finite float with no fraction, or the String of an int. The kernel's
-## one check of a whole count, an order's gold and months included (a typed
-## 10.5 is refused, never cut to 10).
-static func is_whole_count(value: Variant) -> bool:
-	if value is String:
-		if not value.is_valid_int():
-			return false
-		return int(value) >= 0
-	if not (value is int or value is float):
-		return false
-	return is_finite(float(value)) and float(value) >= 0 and float(value) <= __MAX_WHOLE_FLOAT \
-		and float(value) == floor(float(value))
-
-
-## Inverse of encode_values: recursively decodes hex-encoded floats back to
-## float and encoded ints back to int, leaving everything else (plain
-## strings, bools, already-nested structures) untouched.
-static func decode_values(value):
-	return __decoded(value, {})
-
-## `known`: what the texts met so far stand for. A save has fifty thousand texts and a tenth of them differ,
-## and to look one up takes less than to read it anew.
-static func __decoded(value, known: Dictionary):
-	match typeof(value):
-		TYPE_DICTIONARY:
-			var out := {}
-			for k in value:
-				var v = value[k]
-				if typeof(v) == TYPE_STRING:
-					if not known.has(v):
-						known[v] = __decoded(v, known)
-					out[k] = known[v]
-				else:
-					out[k] = __decoded(v, known)
-			return out
-		TYPE_ARRAY:
-			var out := []
-			for v in value:
-				out.append(__decoded(v, known))
-			return out
-		TYPE_STRING:
-			if is_encoded_float(value):
-				return hex_to_float(value.substr(1))
-			if _is_encoded_int(value):
-				return value.substr(1).to_int()
-			if value.begins_with(WORDS_MARK):
-				return value.substr(1)
-	return value
 
 ## The map pack this campaign is played on (data/world/maps.csv). Part of the
 ## world definition, so it is saved: reloading must restore the same world,
@@ -245,14 +92,14 @@ var resume_speed := 0
 
 ## A save is read only by the version that wrote it (#2289). Whoever changes what a save holds, a field more,
 ## fewer, renamed or meaning something else, raises this in the same pull request and writes no conversion.
-const SAVE_VERSION := 58
+const _SAVE_VERSION := 58
 ## The oldest save this build loads.
-const MIN_SAVE_VERSION := SAVE_VERSION
+const _MIN_SAVE_VERSION := _SAVE_VERSION
 
 func to_dict() -> Dictionary:
 	var saved := {
-		"version": SAVE_VERSION, "map_id": map_id,
-		"tick": encode_values(tick), "day": encode_values(day), "rng": rng.to_dict(),
+		"version": _SAVE_VERSION, "map_id": map_id,
+		"tick": SavedValues.encode_values(tick), "day": SavedValues.encode_values(day), "rng": rng.to_dict(),
 		"metrics": null,
 		"purse_month": null, "gold_set_aside": null,
 		"characters": null, "council": null,
@@ -266,12 +113,12 @@ func to_dict() -> Dictionary:
 		"cooldowns": null, "recent_outcomes": null,   # a null keeps a key's place in the file; the subjects fill them below
 		"promises": null,
 		"event_state": null,
-		"story_hold": encode_values(story_hold.to_dict()),
+		"story_hold": SavedValues.encode_values(story_hold.to_dict()),
 		"pending_event": null, "debate": null, "inquiry": null,
-		"month_report": encode_values(month_report.to_dict()) if month_report != null else {},
+		"month_report": SavedValues.encode_values(month_report.to_dict()) if month_report != null else {},
 		"heard_ids": null, "heard_all": null,
 		"territory_log": null,
-		"world": encode_values(world.duplicate()),
+		"world": SavedValues.encode_values(world.duplicate()),
 		"world_log": null,
 		"closed_routes": null,
 		"factor_civil": null, "factor_strategic": null,
@@ -300,7 +147,7 @@ func to_dict() -> Dictionary:
 		"army_tasks": null,
 		"army_task_next_id": null,
 		"battle_events": null,
-		"day_resolution": encode_values(day_resolution.to_dict() if day_resolution != null else {}),
+		"day_resolution": SavedValues.encode_values(day_resolution.to_dict() if day_resolution != null else {}),
 		"resume_speed": resume_speed,
 		"military_rosters": null,
 		"military_cohorts": null,
@@ -342,19 +189,19 @@ func to_dict() -> Dictionary:
 	for subject in subjects():
 		subject.save_into(saved)
 	if not news_box.rows.is_empty():
-		saved["news_box"] = encode_values(news_box.to_dict())
+		saved["news_box"] = SavedValues.encode_values(news_box.to_dict())
 	return saved
 
 ## The fields the save leaves out: caches and change keys.
-const UNSAVED: Array[String] = ["cache", "commits", "news_posts"]
+const _UNSAVED: Array[String] = ["cache", "commits", "news_posts"]
 
 ## The fields that hold records (StateRecord): a typed table or list of them, or one. A copy
 ## holds the same records, never written again (StateRecord, "SHARING").
-const RECORDS: Array[String] = ["month_report", "story_hold",
+const _RECORDS: Array[String] = ["month_report", "story_hold",
 	"news_box", "day_resolution"]
 
 ## The fields that hold objects of other classes; `fingerprints` and `copy` take each by its name.
-const OBJECTS: Array[String] = ["rng"]
+const _OBJECTS: Array[String] = ["rng"]
 
 ## What each subject keeps, the lowest first. A copy, a commit, the save and the fingerprints go through this list.
 func subjects() -> Array[SubjectData]:
@@ -362,12 +209,12 @@ func subjects() -> Array[SubjectData]:
 
 
 ## Every record this state holds.
-func held_records() -> Array:
+func _held_records() -> Array:
 	var out: Array = []
-	for field in RECORDS:
-		out.append_array(StateRecord.records_in(get(field)))
+	for field in _RECORDS:
+		out.append_array(StateRecord._records_in(get(field)))
 	for subject in subjects():
-		out.append_array(subject.held_records())
+		out.append_array(subject._held_records())
 	return out
 
 
@@ -375,16 +222,16 @@ func held_records() -> Array:
 ## seal). Read from the live values, with nothing copied. An object hashes by
 ## identity, so the fields that hold objects hash each one's own fingerprint().
 ## With `known`, a record nobody has taken to write since it was last read keeps the hash it had
-## then (StateRecord.fingerprint_table). A look in the middle of a step does not `remember`: else a record written
+## then (StateRecord._fingerprint_table). A look in the middle of a step does not `remember`: else a record written
 ## without a mark (StateRecord.touch) before it would pass the seal.
 func fingerprints(known := false, remember := true) -> Dictionary[String, int]:
 	var out: Dictionary[String, int] = {}
 	for p: Dictionary in get_property_list():
 		var name: String = p["name"]
-		if p["usage"] & PROPERTY_USAGE_SCRIPT_VARIABLE and not name in UNSAVED and not get(name) is SubjectData:
-			out[name] = 0 if name in OBJECTS \
-				else hash(get(name)) if not name in RECORDS \
-				else StateRecord.fingerprint_table(get(name), known) if remember else StateRecord.fingerprint_of(get(name))
+		if p["usage"] & PROPERTY_USAGE_SCRIPT_VARIABLE and not name in _UNSAVED and not get(name) is SubjectData:
+			out[name] = 0 if name in _OBJECTS \
+				else hash(get(name)) if not name in _RECORDS \
+				else StateRecord._fingerprint_table(get(name), known) if remember else StateRecord._fingerprint_of(get(name))
 	out["rng"] = rng.fingerprint() if rng != null else 0
 	for subject in subjects():
 		out.merge(subject.fingerprints(known, remember))
@@ -405,15 +252,15 @@ func changed_since(before: Dictionary[String, int], remember := true) -> Array[S
 ## copied as they are held (no save round trip: invariant 7 fixes the save
 ## format, not how state is copied); the caches that are not saved start empty
 ## and every template metric is present, as in a loaded state. The tables of records
-## (RECORDS) are its own, the records in them shared: from now on neither state writes
-## them, a writer takes a clone (StateRecord.edit).
+## (_RECORDS) are its own, the records in them shared: from now on neither state writes
+## them, a writer takes a clone (SubjectData._edit).
 func copy() -> GameState:
 	var s := GameState.new()
 	for p: Dictionary in get_property_list():
 		if not (p["usage"] & PROPERTY_USAGE_SCRIPT_VARIABLE):
 			continue
 		var name: String = p["name"]
-		if name in RECORDS:
+		if name in _RECORDS:
 			s.set(name, StateRecord.hand_out(get(name)))
 			continue
 		var v: Variant = get(name)
@@ -427,32 +274,32 @@ func copy() -> GameState:
 	s.news_posts = 0
 	return s
 
-static func from_dict(d: Dictionary) -> GameState:
+static func _from_dict(d: Dictionary) -> GameState:
 	# Pre-versioning saves carry no field and count as version 1. A newer
 	# save fails closed (null) rather than half-loading; push_warning (not
 	# push_error) so the refusal path stays testable under run_tests.sh's
 	# exact kernel-error count.
-	if int(d.get("version", 1)) > SAVE_VERSION:
+	if int(d.get("version", 1)) > _SAVE_VERSION:
 		push_warning("GameState: save version %d is newer than this build's %d"
-			% [int(d.get("version", 1)), SAVE_VERSION])
+			% [int(d.get("version", 1)), _SAVE_VERSION])
 		return null
 	var s := GameState.new()
-	var under_way: Dictionary = decode_values(d.get("day_resolution", {}))
-	s.resume_speed = int(decode_values(d.get("resume_speed", 0)))
+	var under_way: Dictionary = SavedValues.decode_values(d.get("day_resolution", {}))
+	s.resume_speed = int(SavedValues.decode_values(d.get("resume_speed", 0)))
 	s.day_resolution = DayResolution.of_saved(under_way)
 	s.map_id = String(d.get("map_id", ""))
-	s.tick = int(decode_values(d["tick"]))
-	s.day = clampi(int(decode_values(d.get("day", 1))), 1, Calendar.DAYS_PER_TICK)
-	s.rng = Rng.from_dict(d["rng"])
+	s.tick = int(SavedValues.decode_values(d["tick"]))
+	s.day = clampi(int(SavedValues.decode_values(d.get("day", 1))), 1, Calendar.DAYS_PER_TICK)
+	s.rng = Rng._from_dict(d["rng"])
 	s.family_name = String(d.get("family_name", ""))
 	s.house_was = String(d.get("house_was", ""))
-	s.story_hold.read(decode_values(d.get("story_hold", {})))
-	s.news_box.read(decode_values(d.get("news_box", {})))   # absent where nothing waits
-	var closed: Dictionary = decode_values(d.get("month_report", {}))
+	s.story_hold.read(SavedValues.decode_values(d.get("story_hold", {})))
+	s.news_box.read(SavedValues.decode_values(d.get("news_box", {})))   # absent where nothing waits
+	var closed: Dictionary = SavedValues.decode_values(d.get("month_report", {}))
 	if not closed.is_empty():
 		s.month_report = TickReport.new()
 		s.month_report.read(closed)
-	s.world = decode_values(d.get("world", {}))
+	s.world = SavedValues.decode_values(d.get("world", {}))
 	for subject in s.subjects():
 		subject.load_from(d)
 	return s

@@ -97,11 +97,11 @@ func test_a_save_in_the_middle_plays_on_alike() -> void:
 		var kept := siege.state
 		for _i: int in 2:
 			siege.day()
-		var straight := SaveLoad.state_hash(siege.state)
+		var straight := SaveLoad._state_hash(siege.state)
 		siege.state = saved
 		for _i: int in 2:
 			siege.day()
-		assert_eq(SaveLoad.state_hash(siege.state), straight, "saved on day %d" % (cut + 1))
+		assert_eq(SaveLoad._state_hash(siege.state), straight, "saved on day %d" % (cut + 1))
 		siege.state = kept
 
 
@@ -188,12 +188,12 @@ func test_an_older_order_that_comes_late_is_set_aside() -> void:
 	var task := siege.besiege([near])
 	var late := Courier.new(siege.state.force.regiments[near].order_id - 1, "", near)
 	var away := Play.town_m(repo, town) + Vector2i(90000, 0)
-	assert_eq(CourierArrivals.deliver_one(repo, siege.state, late, CourierOrder.March.new(away)).type, Delivery.STALE)
+	assert_eq(CourierArrivals._deliver_one(repo, siege.state, late, CourierOrder.March.new(away)).type, Delivery.STALE)
 	assert_eq(ArmyTasks._besieging(siege.state, near), town)
 	Regiment.edit_of(siege.state, near).order_id += 10
 	ArmyTasks.issue(repo, siege.state, siege.order(town, [near]).params.merged({"id": task.id}))
 	late = Courier.new(siege.state.force.regiments[near].order_id - 1, "", near)
-	assert_eq(CourierArrivals.deliver_one(repo, siege.state, late, CourierOrder.AreaWarrant.new(task.id, 2)).type, Delivery.STALE)
+	assert_eq(CourierArrivals._deliver_one(repo, siege.state, late, CourierOrder.AreaWarrant.new(task.id, 2)).type, Delivery.STALE)
 	assert_eq(ArmyTasks._besieging(siege.state, near), "", "the march it obeys was given after the siege")
 
 
@@ -322,7 +322,7 @@ func test_a_garrison_defends_no_town_but_its_own() -> void:
 	for code: String in met:
 		assert_false(code in ArmyGround.defenders_of(repo, siege.state, town))
 		assert_has(ArmyGround.defenders_of(repo, siege.state, siege.state.force.foes[code].garrison_of), code)
-		assert_eq(ArmySystem.realm_of(repo, code, siege.state), raider)
+		assert_eq(Units.realm_of(repo, code, siege.state), raider)
 
 
 ## The council judges the king's sieges as his marches: one choice about war a month, however many
@@ -351,17 +351,17 @@ func test_the_council_judges_a_siege_once_a_month() -> void:
 ## as that realm's own host over the border does, and it stays one for a while after.
 func test_the_besieged_realm_is_an_enemy() -> void:
 	var raider := repo.resolve_realm("raider_realm")
-	assert_eq(ForeignCourts.band(siege.state, raider), "Neutral")
+	assert_eq(ForeignCourts._band(siege.state, raider), "Neutral")
 	siege.besiege([near])
 	siege.until_open()
 	siege.day()
-	assert_eq(ForeignCourts.band(siege.state, raider), "Enemy")
+	assert_eq(ForeignCourts._band(siege.state, raider), "Enemy")
 	assert_eq(ForeignCourts.standing(siege.state, raider), int(repo.bal("standing_host_cross")))
 	var told := siege.state.realm.realms[raider].log.filter(func(e: Change.Entry) -> bool:
 		return e.reason == Msg.make("realm.reason.town_besieged", {"town": town}))
 	assert_eq(told.size(), 1, "told once, however long it lasts")
 	siege.state.siege.sieges.clear()
-	assert_true(ForeignCourts.locked(repo, siege.state, raider), "not forgotten the day after")
+	assert_true(ForeignCourts._locked(repo, siege.state, raider), "not forgotten the day after")
 
 
 ## A regiment told to win back a town of the realm stands on the realm's own ground, and is not idle.

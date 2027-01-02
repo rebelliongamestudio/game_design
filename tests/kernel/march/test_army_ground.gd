@@ -10,24 +10,24 @@ func before_all() -> void:
 
 
 func test_rings_have_six_k_slots_starting_east_counter_clockwise() -> void:
-	assert_eq(CampSlots.ring(0), [Vector2i.ZERO])
-	assert_eq(CampSlots.ring(1), [Vector2i(1, 0), Vector2i(1, -1), Vector2i(0, -1),
+	assert_eq(CampSlots._ring(0), [Vector2i.ZERO])
+	assert_eq(CampSlots._ring(1), [Vector2i(1, 0), Vector2i(1, -1), Vector2i(0, -1),
 		Vector2i(-1, 0), Vector2i(-1, 1), Vector2i(0, 1)])
 	for k in range(1, 6):
-		assert_eq(CampSlots.ring(k).size(), 6 * k)
+		assert_eq(CampSlots._ring(k).size(), 6 * k)
 
 
 func test_slot_metres_on_the_lattice() -> void:
 	# pitch 400: east (400, 0); north-east (200, -346) — y grows down the map
-	assert_eq(CampSlots.slot_m(Vector2i(1000, 1000), Vector2i(1, 0), 400), Vector2i(1400, 1000))
-	assert_eq(CampSlots.slot_m(Vector2i(1000, 1000), Vector2i(1, -1), 400), Vector2i(1200, 654))
-	assert_eq(CampSlots.slot_m(Vector2i(1000, 1000), Vector2i(0, 1), 400), Vector2i(1200, 1346))
+	assert_eq(CampSlots._slot_m(Vector2i(1000, 1000), Vector2i(1, 0), 400), Vector2i(1400, 1000))
+	assert_eq(CampSlots._slot_m(Vector2i(1000, 1000), Vector2i(1, -1), 400), Vector2i(1200, 654))
+	assert_eq(CampSlots._slot_m(Vector2i(1000, 1000), Vector2i(0, 1), 400), Vector2i(1200, 1346))
 
 
 func test_start_rings_are_the_tables() -> void:
 	for arm: String in ["infantry", "archers", "cavalry"]:
-		assert_eq(CampSlots.start_ring(repo, arm), repo.arm_rules[arm].split.start_ring)
-	assert_eq(CampSlots.start_ring(repo, "fleet"), 1, "an arm that camps by no ring of its own")
+		assert_eq(CampSlots._start_ring(repo, arm), repo.arm_rules[arm].split.start_ring)
+	assert_eq(CampSlots._start_ring(repo, "fleet"), 1, "an arm that camps by no ring of its own")
 
 
 ## The player's capital, and its point in metres (well inside its province).
@@ -97,7 +97,7 @@ func test_free_slot_starts_at_the_arms_ring() -> void:
 	var c := _land_m()
 	var taken := CampSlots.new_taken(repo)
 	var spacing := int(repo.bal("army_slot_spacing_m"))
-	var clear := CampSlots.clear_rings(CampSlots.town_reach_m(repo, _cap()), spacing)
+	var clear := CampSlots._clear_rings(CampSlots.town_reach_m(repo, _cap()), spacing)
 	for arm in repo.arm_rules:
 		if repo.arm_rules[arm].split == null:
 			continue
@@ -106,16 +106,16 @@ func test_free_slot_starts_at_the_arms_ring() -> void:
 		assert_ne(got, CampSlots.NONE)
 		# its ring: never inside the arm's ring counted from the town's clear rings
 		assert_gte(_ring_of(c, got, spacing), clear + ring - 1, arm)
-		assert_eq(CampSlots.first_ring(repo, arm, _cap()), maxi(clear + ring - 1, 1), arm)
-		assert_eq(CampSlots.first_ring(repo, arm, ""), maxi(ring, 1), arm + " in the field")
+		assert_eq(CampSlots._first_ring(repo, arm, _cap()), maxi(clear + ring - 1, 1), arm)
+		assert_eq(CampSlots._first_ring(repo, arm, ""), maxi(ring, 1), arm + " in the field")
 
 
 ## The rings a town's reach covers, ceil(reach / pitch), at least one.
 func test_the_rings_a_reach_clears() -> void:
-	assert_eq(CampSlots.clear_rings(3000.0, 1500), 2, "3 km at 1500 m")
-	assert_eq(CampSlots.clear_rings(1000.0, 1500), 1, "1 km at 1500 m")
-	assert_eq(CampSlots.clear_rings(3000.0, 900), 4, "3 km at 900 m: 3.33 rounds up")
-	assert_eq(CampSlots.clear_rings(0.0, 1500), 1, "no reach: still one")
+	assert_eq(CampSlots._clear_rings(3000.0, 1500), 2, "3 km at 1500 m")
+	assert_eq(CampSlots._clear_rings(1000.0, 1500), 1, "1 km at 1500 m")
+	assert_eq(CampSlots._clear_rings(3000.0, 900), 4, "3 km at 900 m: 3.33 rounds up")
+	assert_eq(CampSlots._clear_rings(0.0, 1500), 1, "no reach: still one")
 
 
 ## Round the capital the first infantry camp lies past its reach.
@@ -126,7 +126,7 @@ func test_the_first_camp_round_the_capital_is_outside_its_reach() -> void:
 	assert_eq(reach_m, float(repo.army_town_reach[repo.burgs[_cap()].group]) * 1000.0)
 	var got := CampSlots.free_slot(repo, c, "infantry", CampSlots.new_taken(repo), _cap())
 	assert_ne(got, CampSlots.NONE)
-	assert_gte(_ring_of(c, got, spacing), CampSlots.clear_rings(reach_m, spacing))
+	assert_gte(_ring_of(c, got, spacing), CampSlots._clear_rings(reach_m, spacing))
 	assert_false(CampSlots.in_reach(repo, _cap(), got))
 	assert_ne(ArmyTerrain.town_at(repo, MapCoords.metres_to_pack(repo, got)), _cap(), "outside the walls")
 
@@ -151,8 +151,8 @@ func test_no_free_slot_returns_none() -> void:
 	var taken := CampSlots.new_taken(repo)
 	var spacing := int(repo.bal("army_slot_spacing_m"))
 	for k in range(0, int(repo.bal("army_slot_max_rings")) + 1):
-		for ax: Vector2i in CampSlots.ring(k):
-			CampSlots.take(taken, CampSlots.slot_m(c, ax, spacing))
+		for ax: Vector2i in CampSlots._ring(k):
+			CampSlots.take(taken, CampSlots._slot_m(c, ax, spacing))
 	assert_eq(CampSlots.free_slot(repo, c, "infantry", taken, _cap()), CampSlots.NONE)
 
 
@@ -486,7 +486,7 @@ func test_a_lost_town_loses_its_seat() -> void:
 func test_a_state_with_no_roster_reads_the_packs_seats() -> void:
 	var s := SuiteData.blank(repo)
 	assert_true(s.force.army_roster.is_empty(), "premise: no roster")
-	var seats := ArmySplit.seats_of(repo)
+	var seats := ArmySplit._seats_of(repo)
 	var towns := seats.keys()
 	towns.sort()
 	assert_false(towns.is_empty(), "premise: the pack fills a seat")
@@ -502,8 +502,8 @@ func test_bounded_slot_search_finds_inner_side_slots_and_refuses_overflow() -> v
 	var taken := CampSlots.new_taken(r)
 	var pitch := int(r.bal("army_slot_spacing_m"))
 	CampSlots.take(taken, centre)
-	for ax: Vector2i in CampSlots.ring(1):
-		CampSlots.take(taken, CampSlots.slot_m(centre, ax, pitch))
+	for ax: Vector2i in CampSlots._ring(1):
+		CampSlots.take(taken, CampSlots._slot_m(centre, ax, pitch))
 	var near := centre + Vector2i(pitch * 3, 0)
 	var bound := pitch * 2 - 1
 	var unbounded := CampSlots.free_slot(r, centre, "infantry", taken, "", true, near, 1)

@@ -4,14 +4,14 @@ extends RefCounted
 ## the end of their free days, a house's answer to a summons, a levy that ended unfinished.
 
 ## The label of each part of a summons score (HouseSummons._score).
-const SUMMONS_PART_LABELS := {"regard": "letter.label.summons_regard",
+const __SUMMONS_PART_LABELS := {"regard": "letter.label.summons_regard",
 	"enemy_realm": "letter.label.summons_enemy_realm", "enemy_house": "letter.label.summons_enemy_house",
 	"owed": "letter.label.summons_owed", "faction": "letter.label.summons_faction"}
 ## The words of each answer of data/realm/summons_answers.csv.
-const SUMMONS_ANSWER_WORDS := {"all": "letter.summons.all", "all_late": "letter.summons.all_late",
+const __SUMMONS_ANSWER_WORDS := {"all": "letter.summons.all", "all_late": "letter.summons.all_late",
 	"half": "letter.summons.half", "money": "letter.summons.money", "refuse": "letter.summons.refuse"}
 ## The words of an answer short of all that pays no shield money.
-const SUMMONS_UNPAID_WORDS := {"half": "letter.summons.half_unpaid", "money": "letter.summons.money_unpaid"}
+const __SUMMONS_UNPAID_WORDS := {"half": "letter.summons.half_unpaid", "money": "letter.summons.money_unpaid"}
 
 
 ## The marshal's letter while the crown owes its men pay (ArmyPay.settle_arrears):
@@ -56,7 +56,7 @@ static func _left_unpaid(repo: DataRepository, state: GameState, family: String,
 	for code: String in sent:
 		owed += state.force.regiments[code].house_service.owed
 	return Missive.new("left_unpaid", "truth", state.absolute_day(),
-		RealmLetters.house_subject(repo, state, family), Msg.make("letter.title.left_unpaid", house),
+		HouseContract.seat_of(repo, state, family), Msg.make("letter.title.left_unpaid", house),
 		[Missive.Exact.new("regiments@" + family, Msg.make("letter.label.left_regiments", house), sent.size()),
 		Missive.Exact.new("owed@" + family, Msg.make("letter.label.left_owed", house), owed)])
 
@@ -68,27 +68,26 @@ static func _free_days_ending(repo: DataRepository, state: GameState, family: St
 		regiments: int) -> Missive:
 	var house := {"house": family}
 	return Missive.new("free_days", "truth", state.absolute_day(),
-		RealmLetters.house_subject(repo, state, family), Msg.make("letter.title.free_days_ending", house),
+		HouseContract.seat_of(repo, state, family), Msg.make("letter.title.free_days_ending", house),
 		[Missive.Exact.new("free_days@" + family, Msg.make("letter.label.free_days_left", house), fewest),
 		Missive.Exact.new("regiments@" + family, Msg.make("letter.label.free_days_regiments", house), regiments)])
 
 
 ## A house's letter the day an enemy shuts its men's way home (HouseWayHome._step_day): a line for each of
-## `cut`, {regiment, foe (who stands in the way), and with an enemy at its home, town (where it goes to
-## wait, "" for where it stands)}; without `town` it goes round him.
+## `cut`.
 ## About the first of them, where it stands.
-static func _cut_off(repo: DataRepository, state: GameState, family: String, cut: Array) -> Missive:
+static func _cut_off(repo: DataRepository, state: GameState, family: String, cut: Array[HouseWayHome._Shut]) -> Missive:
 	var facts: Array[Missive.Fact] = []
-	for one: Dictionary in cut:
-		var code := String(one["regiment"])
-		var words := {"regiment": code, "foe": ArmyAttack.name_of(repo, state, String(one["foe"])),
+	for one in cut:
+		var code := one.regiment
+		var words := {"regiment": code, "foe": ArmyAttack.name_of(repo, state, one.foe),
 			"place": MapManors.place_label(repo, state, Units.position_of(repo, state, Units.row(repo, code, state)))}
-		var text := Msg.make("letter.cut_off.waits_here" if one.has("town") else "letter.cut_off.goes_round", words)
-		if String(one.get("town", "")) != "":
-			words["town"] = String(one["town"])
+		var text := Msg.make("letter.cut_off.waits_here" if one.at_home else "letter.cut_off.goes_round", words)
+		if one.town != "":
+			words["town"] = one.town
 			text = Msg.make("letter.cut_off.waits_at", words)
 		facts.append(Missive.Said.new("cut_off@" + code, Msg.make("letter.label.report"), text))
-	var first := String((cut[0] as Dictionary)["regiment"])
+	var first := cut[0].regiment
 	return Missive.new("cut_off", "truth", state.absolute_day(),
 		MapTargets.on_map(repo, MapTarget.regiment(first), state),
 		Msg.make("letter.title.cut_off", {"house": family}), facts)
@@ -104,7 +103,7 @@ static func _summons_answer(repo: DataRepository, state: GameState, family: Stri
 	var facts: Array[Missive.Fact] = []
 	for part: String in result.score:
 		facts.append(Missive.Exact.new("summons_%s@%s" % [part, family],
-			Msg.make(String(SUMMONS_PART_LABELS[part]), house), result.score[part]))
+			Msg.make(String(__SUMMONS_PART_LABELS[part]), house), result.score[part]))
 	facts.append(Missive.Said.new("answer@" + family, Msg.make("letter.label.summons_answer", house),
 		_summons_said(state, family, result)))
 	facts.append(Missive.Exact.new("shield@" + family, Msg.make("letter.label.summons_shield", house), result.shield_gold))
@@ -113,7 +112,7 @@ static func _summons_answer(repo: DataRepository, state: GameState, family: Stri
 	if Msg.is_ok(HouseSummons.counter_refusal(repo, state, family)):
 		actions = HouseSummons._counter_offers(repo, state, family, result.next_gap)
 	return Missive.new("summons", "truth", state.absolute_day(),
-		RealmLetters.house_subject(repo, state, family), Msg.make("letter.title.summons", house), facts, actions)
+		HouseContract.seat_of(repo, state, family), Msg.make("letter.title.summons", house), facts, actions)
 
 
 ## A house's answer to a summons (HouseSummons._answer's `result`) in words: the
@@ -125,13 +124,13 @@ static func _summons_said(state: GameState, family: String, result: HouseSummons
 	var gold := result.shield_gold
 	if answer != "refuse" and result.asked == 0:
 		return Msg.make("letter.summons.none_left", {"house": family})
-	var said := {"house": family, "day": Calendar.date_of_day(state.absolute_day() + result.delay_days)}
+	var words := {"house": family, "day": Calendar.date_of_day(state.absolute_day() + result.delay_days)}
 	if sent > 0:
-		said["n"] = sent
-	if gold == 0 and SUMMONS_UNPAID_WORDS.has(answer):
-		return Msg.make(String(SUMMONS_UNPAID_WORDS[answer]), said)
-	said["gold"] = gold
-	return Msg.make(String(SUMMONS_ANSWER_WORDS[answer]), said)
+		words["n"] = sent
+	if gold == 0 and __SUMMONS_UNPAID_WORDS.has(answer):
+		return Msg.make(String(__SUMMONS_UNPAID_WORDS[answer]), words)
+	words["gold"] = gold
+	return Msg.make(String(__SUMMONS_ANSWER_WORDS[answer]), words)
 
 
 ## The marshal's letter as a levy ends unfinished (RecruitmentSystem): the

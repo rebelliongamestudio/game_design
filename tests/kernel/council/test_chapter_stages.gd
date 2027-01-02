@@ -172,7 +172,7 @@ func test_the_record_is_saved_as_it_stands() -> void:
 	ChapterArcs.settle_month(data, s)
 	var back := SuiteData.reloaded(s)
 	assert_eq(StateRecord.save_table(back.court.arcs), StateRecord.save_table(s.court.arcs))
-	assert_eq(SaveLoad.state_hash(back), SaveLoad.state_hash(s))
+	assert_eq(SaveLoad._state_hash(back), SaveLoad._state_hash(s))
 	assert_eq(back.court.arcs[CROWD].moves[0].choice_id, "lend")
 
 

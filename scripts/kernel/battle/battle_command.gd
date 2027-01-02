@@ -86,8 +86,12 @@ static func _unify(repo: DataRepository, state: GameState, survivor: Battle, sou
 		if not nominees.is_empty():
 			survivor.side(side).nominee = chosen
 			survivor.side(side).nominee_seq = seq
-		survivor.book.command_unions.append({"side": side, "chosen": chosen, "from": [mine, theirs],
-			"reason": Msg.make("battle.reason.command_union", {"character": chosen, "side": side, "by": by})})
+		var union := Battle.CommandUnion.new()
+		union.side = side
+		union.chosen = chosen
+		union.from = [mine, theirs]
+		union.reason = Msg.make("battle.reason.command_union", {"character": chosen, "side": side, "by": by})
+		survivor.book.command_unions.append(union)
 
 
 static func __serves(repo: DataRepository, state: GameState, battle: Battle, side: String, person: String) -> bool:

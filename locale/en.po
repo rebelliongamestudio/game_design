@@ -48,6 +48,9 @@ msgstr "foot"
 msgid "army.arm.militia"
 msgstr "militia"
 
+msgid "army.arm.scale_infantry"
+msgstr "scale foot"
+
 msgid "army.arm.spearman"
 msgstr "spears"
 
@@ -336,6 +339,9 @@ msgstr "A newer order had already arrived."
 
 msgid "army.task.newer_order"
 msgstr "a newer order of the king's took its place"
+
+msgid "army.task.nobody_left"
+msgstr "nobody is left in it"
 
 msgid "army.task.primary_received"
 msgstr "The unit has its orders."
@@ -7428,6 +7434,15 @@ msgstr "How far your realm has gone toward scholars, crafts and guns. Your laws 
 
 msgid "data.book.renaissance.title"
 msgstr "Renaissance"
+
+msgid "data.book.scale_infantry.lines"
+msgstr "Against axemen: attack {axe_attack_signed}%, defence {axe_defence_signed}%|Against infantry: attack {foot_attack_signed}%, defence {foot_defence_signed}%|Against spearmen: defence {spear_defence_signed}%|Arms and armour for one man: scale infantry {scale_gold} gold, heavy infantry {plate_gold}|On the march: {scale_km} km a day, heavy infantry {plate_km}"
+
+msgid "data.book.scale_infantry.rule"
+msgstr "Foot in a coat of steel scales, laid over each other like a fish's. A sword or an axe slides off it, so send them where axemen are breaking your line. A point is another matter: it goes in under the scales, and spearmen and halberdiers know it. They cost less than plate and walk a little faster, and behind walls they stand nearly as well."
+
+msgid "data.book.scale_infantry.title"
+msgstr "Scale infantry"
 
 msgid "data.book.seals.history"
 msgstr "At St Albans, when an abbot was buried, his great seal was brought before the altar and broken with a hammer in front of the people. In 1479 the same was done to a seal of King Joan II of Aragon at his burial."
@@ -16454,6 +16469,12 @@ msgstr "Port"
 msgid "data.icon.port.tooltip"
 msgstr "A harbour: ships and sea trade come and go."
 
+msgid "data.icon.scale_infantry.label"
+msgstr "Scale infantry"
+
+msgid "data.icon.scale_infantry.tooltip"
+msgstr "Scale infantry: foot in steel scales. Swords and axes slide off, spear points do not."
+
 msgid "data.icon.shanty.label"
 msgstr "Shanty town"
 
@@ -16708,6 +16729,12 @@ msgstr "Buckler"
 msgid "data.kit.archers.shield.note"
 msgstr "a small painted target slung at the back"
 
+msgid "data.kit.axemen.arms.label"
+msgstr "Bracers"
+
+msgid "data.kit.axemen.arms.note"
+msgstr "a steel plate round each forearm"
+
 msgid "data.kit.axemen.axe.label"
 msgstr "Hand axe"
 
@@ -16715,16 +16742,22 @@ msgid "data.kit.axemen.axe.note"
 msgstr "a bearded head on a short ash haft"
 
 msgid "data.kit.axemen.helmet.label"
-msgstr "Kettle helm"
+msgstr "Nasal helm"
 
 msgid "data.kit.axemen.helmet.note"
-msgstr "round steel cap with a narrow brim"
+msgstr "pointed steel, a bar over the nose"
+
+msgid "data.kit.axemen.legs.label"
+msgstr "Greaves"
+
+msgid "data.kit.axemen.legs.note"
+msgstr "steel shins and knees over hose"
 
 msgid "data.kit.axemen.mail.label"
-msgstr "Mail hauberk"
+msgstr "Mail and coat"
 
 msgid "data.kit.axemen.mail.note"
-msgstr "mail to the knee under a green tabard"
+msgstr "iron rings under a belted coat"
 
 msgid "data.kit.axemen.shield.label"
 msgstr "Round shield"
@@ -16823,35 +16856,35 @@ msgid "data.kit.heavy_infantry.sword.note"
 msgstr "a broad short blade for the press"
 
 msgid "data.kit.infantry.arms.label"
-msgstr "Arm harness"
+msgstr "Bracers"
 
 msgid "data.kit.infantry.arms.note"
-msgstr "vambraces, couters and gauntlets"
-
-msgid "data.kit.infantry.cuirass.label"
-msgstr "Breastplate"
-
-msgid "data.kit.infantry.cuirass.note"
-msgstr "riveted plate over a padded coat"
+msgstr "a steel plate round each forearm"
 
 #. an authored data cell, by table, row and column (data/words/words.csv; tools/words/data_words.py)
 msgid "data.kit.infantry.helmet.label"
-msgstr "Close helm"
+msgstr "Nasal helm"
 
 msgid "data.kit.infantry.helmet.note"
-msgstr "steel, with an eye slit and a pointed visor"
+msgstr "pointed steel, a bar over the nose"
 
 msgid "data.kit.infantry.legs.label"
-msgstr "Leg harness"
+msgstr "Greaves"
 
 msgid "data.kit.infantry.legs.note"
-msgstr "cuisses and knee plates over leather"
+msgstr "steel shins and knees over hose"
+
+msgid "data.kit.infantry.mail.label"
+msgstr "Mail and coat"
+
+msgid "data.kit.infantry.mail.note"
+msgstr "iron rings under a belted coat"
 
 msgid "data.kit.infantry.shield.label"
-msgstr "Heater shield"
+msgstr "Round shield"
 
 msgid "data.kit.infantry.shield.note"
-msgstr "painted wood, green with a white pale"
+msgstr "planked wood with an iron boss"
 
 msgid "data.kit.infantry.sword.label"
 msgstr "Short sword"
@@ -16863,7 +16896,7 @@ msgid "data.kit.militia.helmet.label"
 msgstr "Kettle hat"
 
 msgid "data.kit.militia.helmet.note"
-msgstr "a broad-brimmed iron hat over a linen coif"
+msgstr "a broad-brimmed iron hat over a mail hood"
 
 msgid "data.kit.militia.shield.label"
 msgstr "Round shield"
@@ -16878,10 +16911,40 @@ msgid "data.kit.militia.sword.note"
 msgstr "a plain short blade"
 
 msgid "data.kit.militia.tunic.label"
-msgstr "Tunic"
+msgstr "Quilted coat"
 
 msgid "data.kit.militia.tunic.note"
-msgstr "belted wool to the knee, dyed in the realm's colour; trousers and leg wraps under it"
+msgstr "padded and belted, to mid-thigh, dyed in the realm's colour; trousers and boots under it"
+
+msgid "data.kit.scale_infantry.clothes.label"
+msgstr "Tunic and sleeves"
+
+msgid "data.kit.scale_infantry.clothes.note"
+msgstr "wool in the realm's colour under the scales"
+
+msgid "data.kit.scale_infantry.helmet.label"
+msgstr "Visored helmet"
+
+msgid "data.kit.scale_infantry.helmet.note"
+msgstr "a close steel helmet, its visor raised"
+
+msgid "data.kit.scale_infantry.scales.label"
+msgstr "Coat of scales"
+
+msgid "data.kit.scale_infantry.scales.note"
+msgstr "steel scales laid like a fish's over a leather coat, split in front for the legs"
+
+msgid "data.kit.scale_infantry.shield.label"
+msgstr "Round shield"
+
+msgid "data.kit.scale_infantry.shield.note"
+msgstr "a steel-faced round shield"
+
+msgid "data.kit.scale_infantry.sword.label"
+msgstr "Short sword"
+
+msgid "data.kit.scale_infantry.sword.note"
+msgstr "a broad short blade for the press"
 
 msgid "data.kit.spearman.cuirass.label"
 msgstr "Breastplate"
@@ -20509,6 +20572,9 @@ msgstr "Infantry"
 msgid "data.world_field.military_kingdoms___militia.label"
 msgstr "Militia"
 
+msgid "data.world_field.military_kingdoms___scale_infantry.label"
+msgstr "Scale infantry"
+
 msgid "data.world_field.military_kingdoms___spearman.label"
 msgstr "Spearmen"
 
@@ -22097,6 +22163,9 @@ msgstr "The fall of {town} costs the crown {gold} gold from its treasury, and th
 msgid "letter.battle.defeat_town_lost_bare"
 msgstr "The fall of {town} finds the treasury empty and the people past caring: there is nothing more for it to take."
 
+msgid "letter.battle.defeat_town_lost_conquest"
+msgstr "{town} was a conquest, not a town of the realm: its loss costs the crown no gold and troubles nobody at home but the council."
+
 msgid "letter.battle.defeat_town_lost_gold"
 msgstr "The fall of {town} costs the crown {gold} gold from its treasury."
 
@@ -22361,6 +22430,15 @@ msgstr "The siege of {town} is lifted: {raider_realm}'s host has drawn off."
 
 msgid "letter.battle.siege_lifted_rebels"
 msgstr "The siege of {town} is lifted: the rebels have drawn off."
+
+msgid "letter.battle.siege_lost_again"
+msgstr "{kingdom} has won {town} back, after {days_as_days} of siege. What is left of the garrison marches out."
+
+msgid "letter.battle.siege_lost_again_slain"
+msgstr "{kingdom} has won {town} back, after {days_as_days} of siege. Not one of the garrison is left standing."
+
+msgid "letter.battle.siege_lost_again_terms"
+msgstr "{town} has opened its gates on terms, after {days_as_days} of siege, and is {kingdom}'s again. The garrison marches out as agreed."
 
 msgid "letter.battle.siege_mine_fell"
 msgstr "{raider_realm}'s mine under the walls of {town} has fallen in on the men who dug it."
@@ -24467,6 +24545,9 @@ msgstr "Infantry"
 msgid "map.unit_type.militia.label"
 msgstr "Militia"
 
+msgid "map.unit_type.scale_infantry.label"
+msgstr "Scale infantry"
+
 msgid "map.unit_type.spearman.label"
 msgstr "Spearmen"
 
@@ -24734,11 +24815,26 @@ msgstr "The siege of {town} is lifted."
 msgid "news.siege.lifted_rebels"
 msgstr "The siege of {town} is lifted."
 
+msgid "news.siege.lost_again"
+msgstr "{kingdom} has won {town} back."
+
+msgid "news.siege.passed_ours"
+msgstr "{town} is part of your realm for good."
+
+msgid "news.siege.passed_theirs"
+msgstr "{town} is part of {kingdom} for good."
+
 msgid "news.siege.repulsed"
 msgstr "The storm on {town} is thrown back."
 
 msgid "news.siege.repulsed_rebels"
 msgstr "The storm on {town} is thrown back."
+
+msgid "news.siege.taken"
+msgstr "Your men have taken {town}."
+
+msgid "news.siege.won_back"
+msgstr "Your men have won {town} back."
 
 msgid "opinion.reason.audited"
 msgstr "the crown's clerks went through his books on {flow_lower}"
@@ -24751,6 +24847,9 @@ msgstr "caught skimming {flow_lower}"
 
 msgid "opinion.reason.confided"
 msgstr "you confided in them"
+
+msgid "opinion.reason.conquest_lost"
+msgstr "lost {town} again, a conquest ({stance}, {axis})"
 
 msgid "opinion.reason.crown_in_debt"
 msgstr "the crown owes {gold} gold"
@@ -28795,6 +28894,63 @@ msgstr "Victorious: {who}"
 msgid "ui.report.when"
 msgstr "{days_as_days}, from {from} to {to}"
 
+msgid "ui.saves.ask_delete"
+msgstr "Delete this save? It cannot be had back."
+
+msgid "ui.saves.ask_over"
+msgstr "Write over this save? What is in it is lost."
+
+msgid "ui.saves.back"
+msgstr "Back"
+
+msgid "ui.saves.cancel"
+msgstr "Cancel"
+
+msgid "ui.saves.damaged"
+msgstr "The file is damaged and cannot be read."
+
+msgid "ui.saves.delete"
+msgstr "Delete"
+
+msgid "ui.saves.load"
+msgstr "Load"
+
+msgid "ui.saves.name"
+msgstr "Name (optional)"
+
+msgid "ui.saves.new"
+msgstr "Save as a new one"
+
+msgid "ui.saves.newer"
+msgstr "From a newer version: update the game to read it."
+
+msgid "ui.saves.none"
+msgstr "No reign has been saved yet."
+
+msgid "ui.saves.older"
+msgstr "From an earlier version: this one cannot read it."
+
+msgid "ui.saves.over"
+msgstr "Save over it"
+
+msgid "ui.saves.rename"
+msgstr "Rename"
+
+msgid "ui.saves.title_load"
+msgstr "Saved Reigns"
+
+msgid "ui.saves.title_save"
+msgstr "Save the Reign"
+
+msgid "ui.saves.unknown"
+msgstr "A saved reign"
+
+msgid "ui.saves.went_on_with_earlier"
+msgstr "The latest save cannot be read. The reign goes on from the one saved {when}."
+
+msgid "ui.saves.written"
+msgstr "Saved {when}"
+
 #. a scene's own text, by scene, node and property (SceneWords; tools/words/scene_words.py; I18N step 24e)
 msgid "ui.scene.hud.battle_strip.row.back.text"
 msgstr "Back to the notice"
@@ -31250,9 +31406,6 @@ msgstr "an empty seat at the council"
 msgid "world.month.floor"
 msgstr "the stores cannot fall below empty"
 
-msgid "world.month.harvest"
-msgstr "the harvest comes in"
-
 msgid "world.month.gear_bought"
 msgstr "{goods_as_strategic_carts} bought for the army's worn gear"
 
@@ -31261,6 +31414,9 @@ msgstr "worn gear not made good, {goods_as_strategic_carts} short: the men lose 
 
 msgid "world.month.gear_stores"
 msgstr "the army's worn gear made good from the stores"
+
+msgid "world.month.harvest"
+msgstr "the harvest comes in"
 
 msgid "world.month.hazard"
 msgstr "{hazard}"
@@ -31414,60 +31570,3 @@ msgstr "{path} is not numeric"
 
 msgid "world.refused.reserved_personnel"
 msgstr "Population change would remove reserved military personnel."
-
-msgid "ui.saves.ask_delete"
-msgstr "Delete this save? It cannot be had back."
-
-msgid "ui.saves.ask_over"
-msgstr "Write over this save? What is in it is lost."
-
-msgid "ui.saves.back"
-msgstr "Back"
-
-msgid "ui.saves.cancel"
-msgstr "Cancel"
-
-msgid "ui.saves.delete"
-msgstr "Delete"
-
-msgid "ui.saves.name"
-msgstr "Name (optional)"
-
-msgid "ui.saves.load"
-msgstr "Load"
-
-msgid "ui.saves.new"
-msgstr "Save as a new one"
-
-msgid "ui.saves.none"
-msgstr "No reign has been saved yet."
-
-msgid "ui.saves.over"
-msgstr "Save over it"
-
-msgid "ui.saves.rename"
-msgstr "Rename"
-
-msgid "ui.saves.title_load"
-msgstr "Saved Reigns"
-
-msgid "ui.saves.title_save"
-msgstr "Save the Reign"
-
-msgid "ui.saves.unknown"
-msgstr "A saved reign"
-
-msgid "ui.saves.written"
-msgstr "Saved {when}"
-
-msgid "ui.saves.damaged"
-msgstr "The file is damaged and cannot be read."
-
-msgid "ui.saves.newer"
-msgstr "From a newer version: update the game to read it."
-
-msgid "ui.saves.older"
-msgstr "From an earlier version: this one cannot read it."
-
-msgid "ui.saves.went_on_with_earlier"
-msgstr "The latest save cannot be read. The reign goes on from the one saved {when}."

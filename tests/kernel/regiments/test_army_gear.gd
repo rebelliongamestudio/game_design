@@ -125,26 +125,26 @@ func __no_besieged() -> Array[String]:
 
 func test_a_thousand_men_a_month_in_the_field() -> void:
 	__field(here, 1000, 30)
-	assert_eq(ArmyGear.wanted(repo, s), 30)
+	assert_eq(ArmyGear._wanted(repo, s), 30)
 	Regiment.edit_of(s, here).house_service.pay_days.crown_field = 15
-	assert_eq(ArmyGear.wanted(repo, s), 15, "half a month")
+	assert_eq(ArmyGear._wanted(repo, s), 15, "half a month")
 	Regiment.edit_of(s, here).house_service.pay_days.crown_field = 0
 	Regiment.edit_of(s, here).house_service.pay_days.crown_home = 30
-	assert_eq(ArmyGear.wanted(repo, s), 0, "at home nothing is worn")
+	assert_eq(ArmyGear._wanted(repo, s), 0, "at home nothing is worn")
 
 
 func test_the_army_is_rounded_down_once() -> void:
 	__field(here, 333, 30)
 	__field(other, 333, 30)
-	assert_eq(ArmyGear.wanted(repo, s), 19, "666 men: 19.98, not 9 and 9")
+	assert_eq(ArmyGear._wanted(repo, s), 19, "666 men: 19.98, not 9 and 9")
 
 
 func test_a_houses_men_count_while_they_serve_the_king() -> void:
 	__field(serves, 1000, 0)
 	Regiment.edit_of(s, serves).house_service.pay_days.house_field = 30
-	assert_eq(ArmyGear.wanted(repo, s), 0, "not his to equip")
+	assert_eq(ArmyGear._wanted(repo, s), 0, "not his to equip")
 	Regiment.edit_of(s, serves).house_service.service = Regiment.Service.new(s.absolute_day())
-	assert_eq(ArmyGear.wanted(repo, s), 30)
+	assert_eq(ArmyGear._wanted(repo, s), 30)
 
 
 func test_a_foreign_host_wears_nothing_of_ours() -> void:
@@ -153,7 +153,7 @@ func test_a_foreign_host_wears_nothing_of_ours() -> void:
 		var entry := Regiment.edit_of(s, code)
 		entry.house_service.pay_days = Regiment.PayDays.new()
 		entry.house_service.pay_days.crown_field = 30
-	assert_eq(ArmyGear.wanted(repo, s), 0)
+	assert_eq(ArmyGear._wanted(repo, s), 0)
 	assert_eq(ArmyGear.settle_month(repo, s, __no_besieged()), [] as Array[Change.OfMetric])
 
 
@@ -171,8 +171,8 @@ func test_the_crowns_stores_go_first_then_his_own_then_the_market() -> void:
 	assert_eq([int(s.realm.strategic), int(s.realm.lord_strategic)], [0, 0])
 	assert_eq([stocks[0] - __stock(home), stocks[1] - __stock(__elsewhere())], [300, 200],
 		"his own province first, though it is the dearer")
-	assert_eq([MarketCauses.units(s.market.provinces[home].strategic, "army"),
-		MarketCauses.units(s.market.provinces[__elsewhere()].strategic, "army")], [-300, -200])
+	assert_eq([MarketCauses._units(s.market.provinces[home].strategic, "army"),
+		MarketCauses._units(s.market.provinces[__elsewhere()].strategic, "army")], [-300, -200])
 	assert_eq(int(s.realm.treasury), 100000 - cost)
 	var stores := __lines(out, "world.month.gear_stores")
 	assert_eq(stores.map(func(line: Change.OfMetric) -> Array: return [line.metric, int(line.delta)]),
@@ -183,7 +183,7 @@ func test_the_crowns_stores_go_first_then_his_own_then_the_market() -> void:
 		["treasury", -cost, 500])
 	assert_eq(out.size(), 3)
 	assert_eq(s.force.regiments[here].training, 20)
-	assert_string_contains(Words.text(NameAnswers.of(repo, s), bought[0].reason), "6.2 carts")
+	assert_string_contains(Words.text(NameAnswers._of(repo, s), bought[0].reason), "6.2 carts")
 
 
 func test_what_his_stores_cover_is_not_bought() -> void:
@@ -235,7 +235,7 @@ func test_short_gold_buys_at_home_and_then_the_cheapest() -> void:
 	__shelf(__elsewhere()).price = 700
 	var gold := CrownTrade.cost(repo, s, "strategic", home, 500) \
 		+ CrownTrade.cost(repo, s, "strategic", __elsewhere(), 200)
-	s.realm.treasury = float(ArmyPay.due_at_close(repo, s) + gold)
+	s.realm.treasury = float(ArmyPay._due_at_close(repo, s) + gold)
 	var stocks := [__stock(home), __stock(__elsewhere())]
 	ArmyGear.settle_month(repo, s, __no_besieged())
 	assert_eq([stocks[0] - __stock(home), stocks[1] - __stock(__elsewhere())], [500, 200])
@@ -265,7 +265,7 @@ func test_the_mens_pay_is_not_spent_on_gear() -> void:
 	__a_unit_a_man()
 	__field(here, 1000, 30)
 	__sells(home, 2000)
-	s.realm.treasury = float(ArmyPay.due_at_close(repo, s))
+	s.realm.treasury = float(ArmyPay._due_at_close(repo, s))
 	assert_gt(s.realm.treasury, 0.0, "premise: he has men to pay")
 	var bill := int(s.realm.treasury)
 	var stock := __stock(home)
@@ -284,9 +284,9 @@ func test_what_the_treasury_holds_over_the_pay_is_spent_and_no_more() -> void:
 	__field(here, 1000, 30)
 	__sells(home, 2000)
 	var over := CrownTrade.cost(repo, s, "strategic", home, 400)
-	s.realm.treasury = float(ArmyPay.due_at_close(repo, s) + over)
+	s.realm.treasury = float(ArmyPay._due_at_close(repo, s) + over)
 	var out := ArmyGear.settle_month(repo, s, __no_besieged())
-	assert_eq(int(s.realm.treasury), ArmyPay.due_at_close(repo, s))
+	assert_eq(int(s.realm.treasury), ArmyPay._due_at_close(repo, s))
 	assert_eq(int(__lines(out, "world.month.gear_bought")[0].reason["params"]["goods_as_strategic_carts"]), 400)
 	assert_eq(int(__lines(out, "world.month.gear_short")[0].reason["params"]["goods_as_strategic_carts"]), 600)
 
@@ -326,7 +326,7 @@ func test_gold_set_aside_is_not_spent_on_gear() -> void:
 	__a_unit_a_man()
 	__field(here, 1000, 30)
 	__sells(home, 2000)
-	Purses.set_aside(s, "a test", 100000 - ArmyPay.due_at_close(repo, s))
+	Purses.set_aside(s, "a test", 100000 - ArmyPay._due_at_close(repo, s))
 	ArmyGear.settle_month(repo, s, __no_besieged())
 	assert_eq(int(s.realm.treasury), 100000)
 
@@ -432,20 +432,20 @@ func __a_month_in_the_field_with_food_kept() -> int:
 	for code: String in __markets():
 		__sells(code, 0)   # anew: the men's province has other people to keep its goods for
 	var month := TownStores.gold_of_units(repo, ArmyStores.supply_use(repo, Units.row(repo, here, s), s))
-	assert_between(ArmyGear.wanted(repo, s), 10, month * 3, "premise: a month's wear is some months of food at most")
+	assert_between(ArmyGear._wanted(repo, s), 10, month * 3, "premise: a month's wear is some months of food at most")
 	return month
 
 
 ## With nothing for sale, or no gold over the men's pay, the food is broken into before the men go without.
 func test_with_none_to_be_bought_the_food_is_broken_into() -> void:
 	var month := __a_month_in_the_field_with_food_kept()
-	var wear := ArmyGear.wanted(repo, s)
+	var wear := ArmyGear._wanted(repo, s)
 	var start := s.copy()
 	for gold: bool in [true, false]:
 		s = start.copy()
 		if not gold:
 			__sells(home, 2000)
-			s.realm.treasury = float(ArmyPay.due_at_close(repo, s))
+			s.realm.treasury = float(ArmyPay._due_at_close(repo, s))
 		s.realm.strategic = float(month * 10)
 		var stock := __stock(home)
 		var out := ArmyGear.settle_month(repo, s, __no_besieged())
@@ -471,13 +471,13 @@ func test_the_last_months_of_food_are_never_taken_for_gear() -> void:
 		s = start.copy()
 		if not gold:
 			__sells(home, 2000)
-			s.realm.treasury = float(ArmyPay.due_at_close(repo, s))
+			s.realm.treasury = float(ArmyPay._due_at_close(repo, s))
 		s.realm.lord_strategic = float(month * 6)
 		var out := ArmyGear.settle_month(repo, s, besieged)
 		var told := "nothing for sale" if gold else "no gold for it"
 		assert_eq([int(s.realm.strategic), int(s.realm.lord_strategic)], [shut, month * 6], told + ": the food untouched")
 		assert_eq(s.force.regiments[here].training, 19, told)
-		assert_eq(__goods_of(out, "world.month.gear_short"), ArmyGear.wanted(repo, s), told)
+		assert_eq(__goods_of(out, "world.month.gear_short"), ArmyGear._wanted(repo, s), told)
 
 
 func test_what_the_markets_sell_is_bought_before_the_food_is_touched() -> void:
@@ -486,14 +486,14 @@ func test_what_the_markets_sell_is_bought_before_the_food_is_touched() -> void:
 	s.realm.strategic = float(month * 10)
 	var out := ArmyGear.settle_month(repo, s, __no_besieged())
 	assert_eq(int(s.realm.strategic), month * 10)
-	assert_eq(__goods_of(out, "world.month.gear_bought"), ArmyGear.wanted(repo, s))
+	assert_eq(__goods_of(out, "world.month.gear_bought"), ArmyGear._wanted(repo, s))
 	assert_eq(__lines(out, "world.month.gear_stores"), [])
 
 
 ## What a store gives over the year's food and what it gives of it afterwards are one line.
 func test_a_store_has_one_line_for_both_its_takings() -> void:
 	var month := __a_month_in_the_field_with_food_kept()
-	var wear := ArmyGear.wanted(repo, s)
+	var wear := ArmyGear._wanted(repo, s)
 	s.realm.strategic = float(month * int(KEPT) + 10)
 	var out := ArmyGear.settle_month(repo, s, __no_besieged())
 	assert_eq(__lines(out, "world.month.gear_stores").map(func(line: Change.OfMetric) -> Array:
@@ -527,7 +527,7 @@ func test_the_forecast_and_the_month_agree_when_gear_goes_short() -> void:
 	assert_eq(owed, 0, "the men's pay was kept back")
 	var letters := reign.post.missives.filter(func(m: Missive) -> bool: return m.kind == "supply_month")
 	var said: Array = (letters.back() as Missive).facts.filter(func(f: Missive.Fact) -> bool: return f.key.begins_with("needs_")) \
-		.map(func(f: Missive.Fact) -> String: return Words.fact_line(NameAnswers.of(repo, reign), f))
+		.map(func(f: Missive.Fact) -> String: return Words.fact_line(NameAnswers._of(repo, reign), f))
 	assert_string_contains(" ".join(said), "gear")
 
 
@@ -579,7 +579,7 @@ func test_the_forecast_and_the_month_agree_when_the_food_is_broken_into() -> voi
 func test_the_forecast_and_the_month_agree_with_a_town_besieged() -> void:
 	var reign := __abroad_reign(100000.0)
 	var town := ""   # the seat with the most goods a month but the depot: its besiegers let them in
-	var inflow := TownStores.month_inflow(repo, reign)
+	var inflow := TownStores._month_inflow(repo, reign)
 	for code: String in inflow:
 		if code != TownStores.depot(repo, reign) and reign.land.seat_of(reign.land.province_of_town(code)) == code \
 				and (town == "" or inflow[code].crown + inflow[code].lord > inflow[town].crown + inflow[town].lord):
@@ -623,7 +623,7 @@ func __besiege(of: GameState, town: String) -> void:
 		Play.place(repo, of, regiment, at, ArmySystem.ORDER_GARRISON)
 	HostIntent.turn(repo, of, host, EnemyHost.MODE_SIEGE, "test")
 	of.force.host_to_write(host).aim(EnemyHost.KIND_TOWN, town)
-	EnemyHostMarch._ensure_deployments(repo, of)
+	EnemyHostMarch.ensure_deployments(repo, of)
 	SiegeOpening.ensure_for(repo, of, host)
 	assert_true(TownPasses.is_besieged(repo, of, town), "premise: besieged")
 
@@ -666,7 +666,7 @@ func __forecast_and_month(reign: GameState) -> TickReport:
 	while report == null:
 		reign.court.close_event()
 		if reign.day in [1, 30]:
-			said[reign.day] = MonthAhead.of(repo, reign)
+			said[reign.day] = MonthAhead._of(repo, reign)
 		var out := engine.resolve_day(reign)
 		assert_eq(out.status, Progress.COMPLETE)
 		if out.status != Progress.COMPLETE:

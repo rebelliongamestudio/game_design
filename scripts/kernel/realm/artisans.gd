@@ -26,7 +26,7 @@ static func work_speed_permille(repo: DataRepository, state: GameState, province
 	@warning_ignore("integer_division")
 	var bonus := mini(int(repo.bal("artisan_speed_cap_permille")),
 		urban / maxi(int(repo.bal("artisan_per_step")), 1) * int(repo.bal("artisan_step_permille")))
-	var eff := int(Governance.factors(repo, state, "works")["efficiency"])
+	var eff := Governance.factors(repo, state, "works").efficiency
 	@warning_ignore("integer_division")
 	return 1000 + bonus * eff / 1000
 
@@ -87,4 +87,4 @@ static func advance_works(repo: DataRepository, state: GameState) -> void:
 		for building in over:
 			state.land.end_work(cell, building)
 		for building in stand:
-			NewsBus.post(repo, state, BuildingStands.of(cell, building))
+			NewsBus.post(repo, state, BuildingStands._of(cell, building))

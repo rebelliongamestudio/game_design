@@ -33,16 +33,16 @@ func _fixture(protected_source: int, reverse := false) -> Dictionary:
 			"att": {"units": att}, "def": {"units": def}, "rounds": 0, "start_day": 5, "town": "",
 			"place_x_m": 0, "place_y_m": 0,
 			"parley": {"agreed": agreed, "parties": {"att": att.duplicate(), "def": def.duplicate()}}})
-		BattleFormation.ensure(battle)
+		BattleFormation._ensure(battle)
 		BattleDeployment._lay_out(repo, state, battle)
 		state.battle.add_battle(battle)
-	BattleMerge.day(repo, state)
+	BattleMerge._day(repo, state)
 	for side: String in Battle.SIDES:
 		state.battle.battles[0].side(side).units.sort()
 	return {"repo": repo, "state": state, "protected": protected}
 
 func _heralds(f: Dictionary) -> Array:
-	var view := BattlePresentation.map_snapshot(f.repo, f.state, f.repo.resolve_realm("player_realm"))
+	var view := BattlePresentation._map_snapshot(f.repo, f.state, f.repo.resolve_realm("player_realm"))
 	return view.battle_signals.filter(func(flag: BattleMapView.Flag) -> bool: return flag.kind == "herald")
 
 func test_merged_herald_uses_original_party_from_either_source_and_orientation() -> void:
@@ -54,9 +54,9 @@ func test_merged_herald_uses_original_party_from_either_source_and_orientation()
 			assert_eq(rows.size(), 1, "An active carried agreement retains its herald")
 			if not rows.is_empty():
 				assert_eq(rows[0].unit_code, f.protected, "An unrelated ally cannot carry the herald")
-			var before := SaveLoad.state_hash(f.state)
+			var before := SaveLoad._state_hash(f.state)
 			assert_eq(Rows.of(_heralds(f)), Rows.of(rows))
-			assert_eq(SaveLoad.state_hash(f.state), before)
+			assert_eq(SaveLoad._state_hash(f.state), before)
 			f.state = Scenario.roundtrip(f.state)
 			assert_eq(Rows.of(_heralds(f)), Rows.of(rows), "JSON preserves original source parties and signal")
 
@@ -74,7 +74,7 @@ func test_departed_party_does_not_protect_an_unrelated_ally_or_disclose_to_forei
 	for side: String in Battle.SIDES:
 		battle.side(side).units.erase(f.protected)
 	assert_eq(_heralds(f).size(), 0)
-	assert_eq(Rows.of(BattlePresentation.map_snapshot(f.repo, f.state, f.repo.resolve_realm("raider_realm"))),
+	assert_eq(Rows.of(BattlePresentation._map_snapshot(f.repo, f.state, f.repo.resolve_realm("raider_realm"))),
 		Rows.of(BattleMapView.new()))
 
 func test_departed_counterparty_cannot_be_replaced_by_an_unrelated_opponent() -> void:

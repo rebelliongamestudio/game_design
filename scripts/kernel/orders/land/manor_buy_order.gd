@@ -9,22 +9,22 @@ extends ManorOrder
 func refusal(fee: float) -> Dictionary:
 	var at := cell()
 	if at < 0:
-		return no_manor()
+		return _no_manor()
 	if MapManors.is_crowns(data, state, at):
 		return Msg.make("order.refused.manor_already_crowns", {"manor": at})
 	var how := ManorPrice.purchase_of(data, state, at)
 	if not how.is_ok():
 		return how.error
 	var price := ManorPrice.price_of(data, state, at)
-	var asks := {"manor": at, "house": MapManors.owner_of(data, state, at), "price": int(price)}
+	var words := {"manor": at, "house": MapManors.owner_of(data, state, at), "price": int(price)}
 	var kept := __house_keeps_province(at)
 	if kept != "":
-		return Msg.make("order.refused.house_keeps_province", {"manor": at, "house": asks["house"], "province": kept})
+		return Msg.make("order.refused.house_keeps_province", {"manor": at, "house": words["house"], "province": kept})
 	if how.kind == "foreign":
 		if Purses.available_gold(state) < price + fee:
-			return Purses.too_dear(state, price + fee, Msg.make("order.refused.manor_treasury_short", asks))
+			return Purses.too_dear(state, price + fee, Msg.make("order.refused.manor_treasury_short", words))
 	elif state.realm.lord_gold < price:
-		return Msg.make("order.refused.manor_purse_short", asks)
+		return Msg.make("order.refused.manor_purse_short", words)
 	return Msg.ok()
 
 
@@ -42,7 +42,7 @@ func carry_out() -> void:
 			Msg.make("manor.reason.bought", {"family": seller, "gold": int(price)}))
 		effects.append(Change.OfMetric.new("manor", 1.0, Msg.make("outcome.manor.crowns", {"manor": at, "family": seller})))
 	# A house paid well thinks better of the crown, and its councillor is the richer for it.
-	for member in family_members(state, seller):
+	for member in _family_members(state, seller):
 		var c := Character.edit_of(state, member.id)
 		c.change_opinion(int(data.bal("manor_trade_goodwill")),
 			Msg.make("opinion.reason.manor_bought", {"manor": at}), state.tick)

@@ -43,25 +43,25 @@ func test_every_code_is_executed_or_listed_as_not() -> void:
 			"%s is carried out by a class or a branch in execute, or is listed as not executed" % code)
 
 func test_every_listed_code_has_a_row() -> void:
-	for code: String in ActionRule.UNBUILT:
+	for code: String in ActionRule._UNBUILT:
 		assert_true(data.actions.has(code), "%s is a code of the action tables" % code)
 
 func test_an_order_nothing_executes_is_refused_before_any_cost() -> void:
 	var engine := TickEngine.new(data)
-	for code: String in ActionRule.UNBUILT:
+	for code: String in ActionRule._UNBUILT:
 		var state := SuiteData.campaign(data, 42)
-		var before := SaveLoad.state_hash(state)
+		var before := SaveLoad._state_hash(state)
 		var answer := CourtAnswer.new()
 		answer.actions = [ActionRequest.make(code, {}, "char_marshal")]
 		var out := OrderPipeline.apply_order(data, state, engine, answer, "order")
 		assert_eq(out.executed.size(), 0, code)
 		assert_eq(out.rejected.size(), 1, code)
-		assert_eq(SaveLoad.state_hash(state), before, "%s charged nothing" % code)
+		assert_eq(SaveLoad._state_hash(state), before, "%s charged nothing" % code)
 
 func test_an_unbuilt_order_says_it_cannot_be_done_yet() -> void:
 	var state := SuiteData.campaign(data, 42)
 	var actions := ActionSystem.new(data)
-	for code: String in ActionRule.UNBUILT:
+	for code: String in ActionRule._UNBUILT:
 		assert_eq(Msg.key_of(actions.validate(ActionRequest.make(code, {}, "char_marshal"), state)),
 			"order.refused.not_built", code)
 
@@ -83,14 +83,14 @@ func test_an_area_task_nothing_carries_out_is_refused_before_any_cost() -> void:
 		assert_true(data.task_kinds.has(kind), "%s is a kind of the table" % kind)
 		var state := SuiteData.campaign(data, 42)
 		var order := _area_task(state, kind)
-		var before := SaveLoad.state_hash(state)
+		var before := SaveLoad._state_hash(state)
 		assert_eq(ActionSystem.new(data).validate(order, state), Msg.make("order.refused.not_built",
 			{"action": TaskKind.name_of(data, kind)}), kind)
 		var answer := CourtAnswer.new()
 		answer.actions = [order]
 		var out := OrderPipeline.apply_order(data, state, engine, answer, "order")
 		assert_eq([out.executed.size(), out.rejected.size()], [0, 1], kind)
-		assert_eq(SaveLoad.state_hash(state), before, "%s charged nothing" % kind)
+		assert_eq(SaveLoad._state_hash(state), before, "%s charged nothing" % kind)
 
 func test_an_area_task_that_is_carried_out_is_accepted() -> void:
 	var kinds := TaskKind.carried_out(data)
@@ -110,21 +110,21 @@ func test_the_model_is_told_the_kinds_of_area_task_that_are_built() -> void:
 func test_the_model_is_not_offered_them() -> void:
 	var catalog := __catalog()
 	assert_string_contains(catalog, "- LEVY_RAISE:")
-	for code: String in ActionRule.UNBUILT:
+	for code: String in ActionRule._UNBUILT:
 		assert_false(catalog.contains("- %s:" % code), code)
 
 func test_the_dossier_lists_none_of_them() -> void:
 	var state := SuiteData.campaign(data, 42)
 	for id: String in state.people.characters:
 		var c := state.people.seat_of(id)
-		for tool: Dictionary in CharacterTools.kingdom_tools(data, c) + CharacterTools.personal_tools(data, c):
-			assert_true(ActionRule.executes(data, tool["code"]), "%s: %s" % [id, tool["code"]])
+		for tool in CharacterTools.kingdom_tools(data, c) + CharacterTools.personal_tools(data, c):
+			assert_true(ActionRule.executes(data, tool.code), "%s: %s" % [id, tool.code])
 
 func test_no_promise_is_recorded_for_one() -> void:
 	var state := SuiteData.campaign(data, 42)
 	var actions := ActionSystem.new(data)
 	var answer := CourtAnswer.new()
-	for code: String in ActionRule.UNBUILT + ["LEVY_RAISE"]:
+	for code: String in ActionRule._UNBUILT + ["LEVY_RAISE"]:
 		answer.promises.append(CourtAnswer.Promise.new("char_marshal", code))
 	actions.apply_court_reaction(answer, state)
 	assert_eq(state.court.promises.map(func(p: RoyalPromise) -> String: return p.order), ["LEVY_RAISE"])

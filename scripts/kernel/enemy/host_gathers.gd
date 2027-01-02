@@ -5,7 +5,7 @@ extends News
 var host := ""
 
 
-static func of(p_host: String) -> HostGathers:
+static func _of(p_host: String) -> HostGathers:
 	var out := HostGathers.new()
 	out.host = p_host
 	return out

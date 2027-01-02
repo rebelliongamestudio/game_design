@@ -40,7 +40,7 @@ static func _enroll(state: GameState, battle: Battle, code: String, side: String
 	else:
 		battle.book.unit_entries[code].unset("exit_supplies")
 
-## The wounded of `moves` are fit again (ArmySystem.recover_month): so says the book of the battle each stands in.
+## The wounded of `moves` are fit again (ArmySystem._recover_month): so says the book of the battle each stands in.
 static func recovered(state: GameState, moves: Array[MenMove.OfCohort]) -> void:
 	for move in moves:
 		var battle := Battle.of(state, state.force.military_cohorts[move.cohort_id].unit_code)
@@ -100,20 +100,20 @@ static func _tally(state: GameState, battle: Battle, identity := "") -> BattleRe
 		counts.released += maxi(0, int(cohort.released) - int(baseline.released) - released_captives)
 	return out
 
-## Who a unit on the roster is, {label, realm}, for what outlives it there.
-static func _identity(state: GameState, code: String) -> Dictionary:
+## Who a unit on the roster is, for what outlives it there.
+static func _identity(state: GameState, code: String) -> BattleNews.Fighter:
 	var row: Unit = state.force.army_roster.get(code)
 	if row == null:
-		return {"label": code, "realm": ""}
-	return {"label": row.label, "realm": row.kingdom_code}
+		return BattleNews.Fighter.of(code, "")
+	return BattleNews.Fighter.of(row.label, row.kingdom_code)
 
-## Who a unit of a battle is, {label, realm}: its roster row, else as it stood when
+## Who a unit of a battle is: its roster row, else as it stood when
 ## it entered the battle. A militia is off the roster the day its siege ends, before
 ## that day's letters are written.
-static func fighter(repo: DataRepository, state: GameState, battle_id: int, code: String) -> Dictionary:
+static func fighter(repo: DataRepository, state: GameState, battle_id: int, code: String) -> BattleNews.Fighter:
 	var row := Units.row(repo, code, state) if repo != null else null
 	if row != null:
-		return {"label": row.label, "realm": row.kingdom_code}
+		return BattleNews.Fighter.of(row.label, row.kingdom_code)
 	var id := Battle.canonical(state, battle_id)
 	var fighting := Battle.by_id(state, id)
 	var entry: BattleRecord.UnitEntry = fighting.book.unit_entries.get(code) if fighting != null else null
@@ -123,8 +123,8 @@ static func fighter(repo: DataRepository, state: GameState, battle_id: int, code
 			if unit.code == code:
 				entry = unit
 	if entry == null:
-		return {"label": code, "realm": ""}
-	return {"label": entry.label if entry.holds("label") else code, "realm": entry.realm}
+		return BattleNews.Fighter.of(code, "")
+	return BattleNews.Fighter.of(entry.label if entry.holds("label") else code, entry.realm)
 
 ## Private kernel truth. Delivery/presentation never reads this storage directly. Null for no such
 ## battle.
@@ -144,7 +144,8 @@ static func _close_book(repo: DataRepository, state: GameState, battle_id: int) 
 	record.place_y_m = battle.at().y
 	record.town = battle.town
 	record.personnel = _tally(state, battle)
-	record.identities = {"commoner": _tally(state, battle, "commoner"), "noble": _tally(state, battle, "noble")}
+	for identity: String in ["commoner", "noble"]:
+		record.identities[identity] = _tally(state, battle, identity)
 	for id: String in battle.book.personnel_entries:
 		record.entries[id] = battle.book.personnel_entries[id].clone() as BattleRecord.PersonnelEntry
 	for arrival in battle.happenings.reinforcement_evidence:
@@ -216,7 +217,7 @@ static func _close_book(repo: DataRepository, state: GameState, battle_id: int) 
 	return record.clone() as BattleRecord
 
 ## The fit men unit `code` brought to `battle`.
-static func brought(battle: Battle, code: String) -> int:
+static func _brought(battle: Battle, code: String) -> int:
 	var out := 0
 	for id: String in battle.book.personnel_entries:
 		if battle.book.personnel_entries[id].unit_code == code:
@@ -241,7 +242,7 @@ static func custody_batches(repo: DataRepository, state: GameState, battle_id: i
 	for event_id: String in state.force.prisoner_events:
 		if not event_id.begins_with("battle_holder:%d:" % battle_id): continue
 		var event := state.force.prisoner_events[event_id]
-		var realm := ArmySystem.realm_of(repo, event.handover.holder, state) if repo != null else ""
+		var realm := Units.realm_of(repo, event.handover.holder, state) if repo != null else ""
 		for id in event.batch_ids:
 			if not changed.has(id): changed[id] = []
 			if not realm in changed[id]: changed[id].append(realm)
@@ -283,7 +284,7 @@ static func for_realm(repo: DataRepository, record: BattleRecord, realm: String)
 	out.place = record.place.duplicate(true) if record.place is Dictionary else record.place
 	__tell_outcome(repo, record, side, other, out.outcome)
 	out.personnel.own.read(record.personnel.side(side).to_dict())
-	out.personnel.enemy.read(KnownStrength.of_record(repo, record, other))
+	out.personnel.enemy = KnownStrength.of_record(repo, record, other)
 	if out.participants[0].fled != null:
 		out.personnel.own.fled = out.participants.reduce(func(men: int, unit: BattleRecord.Participant) -> int: return men + int(unit.fled), 0)
 	for identity: String in record.identities:

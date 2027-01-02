@@ -9,7 +9,7 @@ var subject := ""  ## whom or what it speaks of: a realm, a province, a person
 var text := ""
 ## The kernel's own knowledge of it. Never shown to a model or a player.
 var truth := true
-@export_group(UNLESS_AT_REST)
+@export_group(_UNLESS_AT_REST)
 var magnitude := 0.0  ## its size where it names a number, 0 for none (WorldRules)
 
 

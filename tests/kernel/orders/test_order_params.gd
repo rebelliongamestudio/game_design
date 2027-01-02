@@ -1,5 +1,5 @@
 extends GutTest
-## What an order is given (the column `params` of the action tables, ActionRule.understands). A model writes orders, and its
+## What an order is given (the column `params` of the action tables, ActionRule._understands). A model writes orders, and its
 ## reply is checked for a code and an object of params, no more: whatever stands in them, an order is carried out, or
 ## refused in words, and never stops on a script error (tests/post_run.gd fails the run at one).
 
@@ -36,7 +36,7 @@ func test_every_order_answers_in_words_whatever_it_is_given() -> void:
 					var why: Variant = system.validate(request, s)
 					var place: Variant = system.validate_place(request, s)
 					asked += 1
-					if not Msg.is_message(why) or not Msg.is_message(place) or not rule.understands(request.params) and Msg.is_ok(why):
+					if not Msg.is_message(why) or not Msg.is_message(place) or not rule._understands(request.params) and Msg.is_ok(why):
 						fail_test("%s %s=%s: %s, %s" % [code, param, odd, why, place])
 	assert_gt(asked, 2000)
 
@@ -66,31 +66,31 @@ func test_a_sound_order_with_one_odd_thing_in_it_answers_in_words() -> void:
 
 ## An order that is refused so is refused by execute too, and changes nothing.
 func test_an_order_nobody_understands_changes_nothing() -> void:
-	var before := SaveLoad.state_hash(s)
+	var before := SaveLoad._state_hash(s)
 	for code: String in data.actions:
 		var rule := data.actions[code]
 		for param in rule.params:
-			if rule.params[param] != ActionRule.OWN and ActionRule.executes(data, code):
+			if rule.params[param] != ActionRule._OWN and ActionRule.executes(data, code):
 				var told := system.execute(ActionRequest.make(code, {param: null}), s)
 				assert_eq([told.ok, Msg.key_of(told.error)], [false, "order.refused.unreadable"], "%s %s" % [code, param])
-	assert_eq(SaveLoad.state_hash(s), before)
+	assert_eq(SaveLoad._state_hash(s), before)
 
 
 func test_a_kind_takes_what_can_be_read_as_it() -> void:
 	var takes: Dictionary[String, Array] = {
-		ActionRule.TEXT: ["", "x"], ActionRule.NAME: [3, "", "x"], ActionRule.WHOLE: [3, "12", 4.0, -1],
-		ActionRule.NUMBER: [3, 2.5, "2.5"], ActionRule.FLAG: [true, false, 1], ActionRule.LIST: [[], [3], [null], [[null, null]]],
-		ActionRule.POINTS: [[], [[3, 2.5]], [Vector2.ONE, ["1", 2]]],
-		ActionRule.RECORD: [{}, {"a": 1}, {"a": null}], ActionRule.OWN: ODD}
+		ActionRule._TEXT: ["", "x"], ActionRule._NAME: [3, "", "x"], ActionRule._WHOLE: [3, "12", 4.0, -1],
+		ActionRule._NUMBER: [3, 2.5, "2.5"], ActionRule._FLAG: [true, false, 1], ActionRule._LIST: [[], [3], [null], [[null, null]]],
+		ActionRule._POINTS: [[], [[3, 2.5]], [Vector2.ONE, ["1", 2]]],
+		ActionRule._RECORD: [{}, {"a": 1}, {"a": null}], ActionRule._OWN: ODD}
 	var rule := ActionRule.new()
 	for kind in takes:
 		rule.params = {"it": kind}
 		for value: Variant in takes[kind]:
-			assert_true(rule.understands({"it": value}), "%s takes %s" % [kind, value])
+			assert_true(rule._understands({"it": value}), "%s takes %s" % [kind, value])
 		for value: Variant in ODD:
-			if kind != ActionRule.OWN and not value in takes[kind] and not (kind in [ActionRule.FLAG, ActionRule.NUMBER] and (value is int or value is float)):
-				assert_false(rule.understands({"it": value}), "%s takes no %s" % [kind, value])
-	assert_true(rule.understands({}), "one left out is the order's own affair")
+			if kind != ActionRule._OWN and not value in takes[kind] and not (kind in [ActionRule._FLAG, ActionRule._NUMBER] and (value is int or value is float)):
+				assert_false(rule._understands({"it": value}), "%s takes no %s" % [kind, value])
+	assert_true(rule._understands({}), "one left out is the order's own affair")
 
 
 ## The orders the game itself makes name no param that their row does not. A model's may: it goes unread.
@@ -114,13 +114,13 @@ func test_the_rows_name_every_param_the_game_gives() -> void:
 ## Params of the right kinds, so that one odd value at a time is what the order meets.
 func __sound(rule: ActionRule) -> Dictionary:
 	var mine: String = ArmyTraining.under_orders(data, s)[0]
-	var of_kind := {ActionRule.TEXT: "x", ActionRule.NAME: 1, ActionRule.WHOLE: 5, ActionRule.NUMBER: 100.0, ActionRule.FLAG: true,
-		ActionRule.LIST: [], ActionRule.POINTS: [], ActionRule.RECORD: {}}
+	var of_kind := {ActionRule._TEXT: "x", ActionRule._NAME: 1, ActionRule._WHOLE: 5, ActionRule._NUMBER: 100.0, ActionRule._FLAG: true,
+		ActionRule._LIST: [], ActionRule._POINTS: [], ActionRule._RECORD: {}}
 	var known := {"regiment": mine, "town": TownStores.realm_towns(data, s)[0], "house": HouseContract.houses(data, s)[0],
 		"kingdom": s.realm.realms.keys()[0], "pool": "civil", "manor": data.manors.keys()[0], "province": data.provinces.keys()[0], "lender": "guilds"}
 	var out := {}
 	for param in rule.params:
-		if rule.params[param] != ActionRule.OWN:
+		if rule.params[param] != ActionRule._OWN:
 			out[param] = known.get(param, of_kind[rule.params[param]])
 	return out
 

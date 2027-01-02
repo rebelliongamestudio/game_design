@@ -11,8 +11,12 @@ func _init(d: DataRepository) -> void:
 ## The event that waits, opened now when none did; null for none. A beat of the main story that is
 ## due never waits behind an ambient event nobody has heard: it takes that one's place, and the
 ## ambient one opens again in the first month that no beat is due.
+## The months since the pool last brought one count on through those of the story, so the first empty month after a
+## long silence brings one for certain (`event_pity_ticks`).
 func roll(state: GameState) -> PendingEvent:
 	withdraw_settled(state)
+	var story := state.court.event_state_to_write()
+	story.pity += 1
 	var unheard := state.court.pending_event
 	if unheard != null and StoryEvent.is_beat(data, unheard.event_id):
 		return unheard
@@ -24,8 +28,6 @@ func roll(state: GameState) -> PendingEvent:
 		return state.court.pending_event
 	if unheard != null:
 		return unheard
-	var story := state.court.event_state_to_write()
-	story.pity += 1
 	return __draw(state, story.pity > int(data.bal("event_pity_ticks")))
 
 
@@ -255,7 +257,8 @@ func _fire(event_id: String, state: GameState, note := {}) -> PendingEvent:
 		return null
 	# Now mutate state
 	var story := state.court.event_state_to_write()
-	story.pity = 0
+	if not StoryEvent.is_beat(data, event_id):
+		story.pity = 0
 	story.cooldowns[event_id] = state.tick + opened.cooldown_ticks
 	if opened.once and not event_id in story.once:   # one put off for the main story opens twice
 		story.once.append(event_id)

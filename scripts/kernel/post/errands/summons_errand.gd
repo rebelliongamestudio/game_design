@@ -11,6 +11,6 @@ func carried() -> Dictionary:
 	return Msg.make("courier.order.summons")
 
 
-func close() -> CourierRide:
+func _close() -> CourierRide:
 	HouseSummons.arrive(data, state, (order as CourierOrder.Summons).house)
 	return CourierSystem.event_of(CourierRide.DELIVERED, courier)

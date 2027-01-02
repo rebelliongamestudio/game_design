@@ -207,7 +207,7 @@ func test_a_courier_flies_his_kingdoms_arms() -> void:
 	p.show_target(MapTarget.courier(c.id))
 	await wait_process_frames(1)
 	assert_true(p.visible)
-	assert_eq(p.title_label().text, Words.text(session.kernel.names, CourierCard.title(session.kernel.data, session.kernel.state, c.id)))
+	assert_eq(p.title_label().text, Words.text(session.kernel.names, CourierCard._title(session.kernel.data, session.kernel.state, c.id)))
 	assert_not_null(HouseArms.texture_of_kingdom(session.kernel.data, mine), "the realm has arms to fly")
 	assert_same(p.shield().texture, HouseArms.texture_of_kingdom(session.kernel.data, mine))
 
@@ -239,7 +239,7 @@ func test_a_manor_card_buys_the_manor_from_its_button() -> void:
 	var realm := session.kernel.data.resolve_realm("player_realm")
 	var cell := -1
 	for province: String in session.kernel.state.land.provinces_of(realm):
-		for c: int in LandMap.of(session.kernel.data).begins.manors_of(province):
+		for c: int in LandMap.begins(session.kernel.data).manors_of(province):
 			if not MapManors.is_crowns(session.kernel.data, session.kernel.state, c) \
 					and ManorPrice.purchase_of(session.kernel.data, session.kernel.state, c).kind == "domestic":
 				cell = c
@@ -429,7 +429,7 @@ func test_a_manor_card_shows_its_painting_its_facts_as_icons_and_its_output_rate
 	assert_gt(cell, -1)
 	p.show_target(MapTarget.manor(cell))
 	await wait_process_frames(2)
-	var card := MapCards.manor_card(session.kernel.data, session.kernel.state, cell)
+	var card := MapCards._manor_card(session.kernel.data, session.kernel.state, cell)
 	var path := CardArt.painting(card)
 	assert_string_contains(path, "res://assets/2D/paintings/estates/", "every manor names its painting")
 	assert_eq(p.card_painting.box.visible, UiPalette.load_art(path) != null, "shown when the art is installed")
@@ -451,7 +451,7 @@ func test_a_manor_card_shows_its_painting_its_facts_as_icons_and_its_output_rate
 		assert_ne(p.card_stats.tooltip_of(key), "", "%s explains itself" % key)
 	assert_string_contains(p.card_stats.tooltip_of("manor_tax"), "gold a month")
 	var line := ManorEconomy.line_of(session.kernel.data, session.kernel.state, cell, session.kernel.state.tick)
-	var units: Dictionary = line["units"]
+	var units: Dictionary = line.units
 	assert_false(units.is_empty(), "the crown's manor makes something")
 	for good: String in units:
 		var row := p.card_stats.rates_box().find_child("Rate_" + good, true, false)
@@ -540,7 +540,7 @@ func test_a_foreign_manor_card_offers_its_spy_first_and_wastes_no_room() -> void
 	for box: Control in [p.card_stats.rates_box(), p.features_row(), p.production_box(), p.rows()]:
 		assert_false(box.visible, "an empty section takes no room: " + String(box.name))
 	# ...and a full card keeps its own sections and order.
-	var home := LandMap.of(session.kernel.data).begins.manors_of(MapManors.home_province(session.kernel.data, session.kernel.state))
+	var home := LandMap.begins(session.kernel.data).manors_of(MapManors.home_province(session.kernel.data, session.kernel.state))
 	p.show_target(MapTarget.manor(int(home[0])))
 	await wait_process_frames(1)
 	assert_true(p.card_stats.rates_box().visible, "a manor the crown controls shows its output")
@@ -718,7 +718,7 @@ func test_the_longest_chief_good_row_fits_the_left_column() -> void:
 		if prov != "" and session.kernel.state.land.realm_of(prov) != realm:
 			cell = c
 			break
-	var card := MapCards.manor_card(session.kernel.data, session.kernel.state, cell)
+	var card := MapCards._manor_card(session.kernel.data, session.kernel.state, cell)
 	var found := false
 	for row in card.estimates:
 		if row.code == "output":
@@ -745,7 +745,7 @@ func test_an_idle_building_says_so_in_its_slot() -> void:
 	var cell := -1
 	for c: int in MapManors.manors_of_house(session.kernel.data, session.kernel.state, MapManors.crown(session.kernel.state),
 			session.kernel.data.resolve_realm("player_realm")):
-		if not (ManorEconomy.line_of(session.kernel.data, session.kernel.state, c, session.kernel.state.tick)["units"] as Dictionary).has("iron"):
+		if not ManorEconomy.line_of(session.kernel.data, session.kernel.state, c, session.kernel.state.tick).units.has("iron"):
 			cell = c
 			break
 	assert_true(session.fixture(func(st: GameState) -> Variant: return ManorBuildings.build(session.kernel.data, st, cell, "smithy", "test: a forge")))

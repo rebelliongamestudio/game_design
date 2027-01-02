@@ -29,7 +29,7 @@ func test_a_draft_is_planted_in_whole_metres_and_replaces_the_last() -> void:
 	assert_almost_eq(d.dest_px(repo).distance_to(_somewhere()), 0.0, 0.01)
 	WarDrafts.plant(state, code, WarDraft.halt())
 	assert_false(WarDraft.of(state, code).is_march())
-	assert_eq(WarDrafts.codes(state), [code], "one draft a regiment")
+	assert_eq(WarDrafts._codes(state), [code], "one draft a regiment")
 
 
 func test_strike_and_any() -> void:
@@ -43,18 +43,18 @@ func test_strike_and_any() -> void:
 
 func test_a_draft_stands_for_its_real_order() -> void:
 	WarDrafts.plant(state, code, WarDraft.march(repo, _somewhere()))
-	var req := WarDrafts.orders_of(repo, state, code, WarDraft.of(state, code))[0]
+	var req := WarDrafts._orders_of(repo, state, code, WarDraft.of(state, code))[0]
 	assert_eq(req.action_code, "ARMY_MARCH")
 	assert_eq(String(req.params["regiment"]), code)
 	assert_almost_eq(Vector2(float(req.params["x"]), float(req.params["y"])).distance_to(_somewhere()), 0.0, 0.01)
 	WarDrafts.plant(state, code, WarDraft.halt())
-	assert_eq(WarDrafts.orders_of(repo, state, code, WarDraft.of(state, code))[0].action_code, "ARMY_GARRISON")
+	assert_eq(WarDrafts._orders_of(repo, state, code, WarDraft.of(state, code))[0].action_code, "ARMY_GARRISON")
 
 
 func test_drafts_survive_a_save_and_a_load() -> void:
 	WarDrafts.plant(state, code, WarDraft.march(repo, _somewhere()))
 	var back := SuiteData.reloaded(state)
-	assert_eq(WarDrafts.codes(back), [code])
+	assert_eq(WarDrafts._codes(back), [code])
 	assert_true(WarDraft.same(WarDraft.of(back, code), WarDraft.of(state, code)))
 	assert_eq(var_to_str(back.to_dict()["war_drafts"]), var_to_str(state.to_dict()["war_drafts"]), "saved again, the same")
 
@@ -132,7 +132,7 @@ func test_a_march_draft_carries_its_supply_town_and_runs_it_first() -> void:
 	WarDrafts.plant(state, code, given)
 	var d := WarDraft.of(state, code)
 	assert_eq([d.supply_town, d.supply_rate], [town, 1200])
-	var reqs := WarDrafts.orders_of(repo, state, code, d)
+	var reqs := WarDrafts._orders_of(repo, state, code, d)
 	assert_eq(reqs.map(func(r: ActionRequest) -> String: return r.action_code),
 		["SUPPLY_POINT_SET", "SUPPLY_CARRY_SET", "ARMY_MARCH"], "supply point, then load, then march")
 	assert_eq([String(reqs[0].params["town"]), int(reqs[0].params["rate"]), String(reqs[0].params["regiment"])],
@@ -145,7 +145,7 @@ func test_the_line_it_has_already_is_no_new_order() -> void:
 	var given := WarDraft.march(repo, _somewhere())
 	given.supply_from(town, 1000)
 	WarDrafts.plant(state, code, given)
-	assert_eq(WarDrafts.orders_of(repo, state, code, WarDraft.of(state, code)).map(
+	assert_eq(WarDrafts._orders_of(repo, state, code, WarDraft.of(state, code)).map(
 		func(r: ActionRequest) -> String: return r.action_code), ["ARMY_MARCH"])
 	WarDrafts.plant(state, code, WarDraft.march(repo, _somewhere()))
 	assert_eq(WarDraft.of(state, code).supply_town, "", "no town named, none kept")

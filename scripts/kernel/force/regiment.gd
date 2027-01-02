@@ -27,7 +27,7 @@ var order := ""
 var stance := ""
 var camp_town := ""
 
-@export_group(UNLESS_AT_REST)
+@export_group(_UNLESS_AT_REST)
 ## The raid host a foe marches with; "" for a garrison or a militia.
 var host := ""
 ## The town a garrison was left to hold, or the militia's town.
@@ -54,7 +54,7 @@ var gait: Gait = null
 ## A battle event keeps it from marching before this day.
 var event_march_after := -1
 
-@export_group(FLAT_PARTS)
+@export_group(_FLAT_PARTS)
 var march := March.new()
 var tie := BattleTie.new()
 var provisions := Provisions.new()
@@ -139,6 +139,19 @@ func at() -> Vector2i:
 	return Vector2i(x_m, y_m)
 
 
+## It follows no foe and goes to burn no camp any longer: a new order takes the place of the errand it was on.
+func end_errand() -> void:
+	unset("follow_foe")
+	unset("burn_camp")
+
+
+## Its men learn `points` by what they came through; what they gained, for nobody knows more than 100.
+func learn(points: int) -> int:
+	var before := training
+	training = clampi(before + points, 0, 100)
+	return training - before
+
+
 ## The id of the march order it is under as a courier names it: 0 when there is none.
 func order_given() -> int:
 	return maxi(order_id, 0)
@@ -212,7 +225,7 @@ class Charge:
 class Service:
 	extends StateRecord
 	var from_day := 0
-	@export_group(UNLESS_AT_REST)
+	@export_group(_UNLESS_AT_REST)
 	var warned := false
 
 	func _init(day := 0) -> void:
@@ -252,7 +265,7 @@ class Camp:
 	var build_progress := 0
 	## The last day that is done with it: its work, and the count of its days, go on the day after.
 	var last_updated_day := -1
-	@export_group(UNLESS_AT_REST)
+	@export_group(_UNLESS_AT_REST)
 	## Where it stands, or null before it has stood anywhere.
 	var site: Site = null
 
@@ -270,15 +283,22 @@ class Gait:
 	var mode := ""
 	var reason := ""
 	var until := ""
-	@export_group(UNLESS_AT_REST)
+	@export_group(_UNLESS_AT_REST)
 	var battle_id := 0
 	var town := ""
+
+	static func to_run(p_reason: String, p_until: String) -> Gait:
+		var out := Gait.new()
+		out.mode = "run"
+		out.reason = p_reason
+		out.until = p_until
+		return out
 
 
 ## The march: its route, what halted or blocked it, the waiting, the day's walk.
 class March:
 	extends StateRecord
-	@export_group(UNLESS_AT_REST)
+	@export_group(_UNLESS_AT_REST)
 	var route_m: Array = []
 	var waypoints_m: Array = []
 	## The march that waits while its camp packs or a battle holds it (BattleMarch), or null.
@@ -297,7 +317,7 @@ class March:
 	var travel_task_id := ""
 	var run_supply_rem := 0
 	## The units that stood when its road was bent round them on this march, by code: one it meets
-	## again it goes through (MarchClearance.clearance). Dropped with the road (ArmyRoute.clear_route).
+	## again it goes through (MarchClearance._clearance). Dropped with the road (ArmyRoute.clear_route).
 	var gone_round: Array = []
 
 	func _new_part(field: String) -> StateRecord:
@@ -308,7 +328,7 @@ class March:
 ## capture, the contacts it declined.
 class BattleTie:
 	extends StateRecord
-	@export_group(UNLESS_AT_REST)
+	@export_group(_UNLESS_AT_REST)
 	## 1 while it breaks off.
 	var disengaging := 0
 	var battle_retreat := false
@@ -330,7 +350,7 @@ class BattleTie:
 class Provisions:
 	extends StateRecord
 	const UNFED := "-"
-	@export_group(UNLESS_AT_REST)
+	@export_group(_UNLESS_AT_REST)
 	var forage := ""
 	var forage_days := 0
 	## Where it was fed from last: the depot, or "" for the realm's other towns; UNFED for nowhere.
@@ -338,7 +358,7 @@ class Provisions:
 	var supply_dry := ""
 	var supply_warn := ""
 	var buy_milli := 0
-	@export_group(FLAT_PARTS)
+	@export_group(_FLAT_PARTS)
 	var month := Month.new()
 
 	func _new_part(_field: String) -> StateRecord:
@@ -348,7 +368,7 @@ class Provisions:
 ## The month's supply figures (SupplyLines.__MONTH_KEYS) and what it bought from each house.
 class Month:
 	extends StateRecord
-	@export_group(UNLESS_AT_REST)
+	@export_group(_UNLESS_AT_REST)
 	var m_drawn := 0
 	var m_arrived := 0
 	var m_claimed := 0
@@ -361,7 +381,7 @@ class Month:
 ## The men who left it: how many, the remainder carried, the day.
 class Deserters:
 	extends StateRecord
-	@export_group(UNLESS_AT_REST)
+	@export_group(_UNLESS_AT_REST)
 	var deserters := 0
 	var desert_rem := 0
 	var desert_day := -1
@@ -370,7 +390,7 @@ class Deserters:
 ## A crown regiment's house: the house that pays it, its free days, the service and the pay.
 class HouseService:
 	extends StateRecord
-	@export_group(UNLESS_AT_REST)
+	@export_group(_UNLESS_AT_REST)
 	var house := ""
 	## Its free days left this year; -1 before it was given any.
 	var free_days := -1

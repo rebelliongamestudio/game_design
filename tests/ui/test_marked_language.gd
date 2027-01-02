@@ -200,7 +200,7 @@ func test_the_cards_write_no_english_of_their_own() -> void:
 			await wait_process_frames(1)
 			found.append_array(_offences(p))
 	for realm: String in [mine, repo.provinces[foreign].kingdom_code]:
-		p.show_card(MapCards.burg_card(repo, state, repo.kingdoms[realm].capital_burg))
+		p.show_card(MapCards._burg_card(repo, state, repo.kingdoms[realm].capital_burg))
 		await wait_process_frames(1)
 		found.append_array(_offences(p))
 	var code := _land_regiment()
@@ -264,7 +264,7 @@ func test_the_rooms_and_panels_write_no_english_of_their_own() -> void:
 func _dues_letter() -> Missive:
 	session.fixture(func(s: GameState) -> void:
 		HouseBook.edit_of(s, "Harrow").unpaid = 40
-		MissiveLog.add(session.kernel.data, s, MonthLetters.dues_withheld(session.kernel.data, s, ["Harrow"])))
+		MissiveLog.add(session.kernel.data, s, MonthLetters._dues_withheld(session.kernel.data, s, ["Harrow"])))
 	return session.kernel.state.post.missives.filter(func(m: Missive) -> bool: return m.kind == "dues")[-1]
 
 
@@ -455,10 +455,10 @@ func test_a_battle_writes_no_english_of_its_own() -> void:
 	r._process(8.0)  # the day runs into the contact: the encounter's choice comes up
 	await wait_process_frames(3)
 	var pending := session.kernel.state.day_resolution.pending_decision
-	assert_false(pending.is_empty(), "the fixture meets the enemy")
+	assert_not_null(pending, "the fixture meets the enemy")
 	found.append_array(_offences(r).map(func(o: String) -> String: return "ENCOUNTER / " + o))
-	if not pending.is_empty():
-		session.run(&"resolve_battle_decision", [String(pending["token"]), "continue"])
+	if pending != null:
+		session.run(&"resolve_battle_decision", [pending.token, "continue"])
 	r._process(8.0)
 	await wait_process_frames(2)
 	_offences(r)

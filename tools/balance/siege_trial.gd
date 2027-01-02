@@ -70,7 +70,7 @@ func _process(_delta: float) -> bool:
 func _initialize() -> void:
 	__repo = DataRepository.load_all("res://data")
 	if __repo == null:
-		push_error("siege_trial: %s" % DataRepository.last_error)
+		push_error("siege_trial: %s" % DataCsv.last_error)
 		return
 	var plans := __arg("--plans", ",".join(PLANS.keys())).split(",", false)
 	var learned := __arg("--learned", "")
@@ -168,7 +168,7 @@ func __day() -> String:
 func __adopt(save: Dictionary) -> void:
 	__king = Policies.new(__repo)
 	__king.kernel = Kernel.new(__repo)
-	var state := GameState.from_dict(save)
+	var state := GameState._from_dict(save)
 	if __arg("--learned", "") != "":
 		SuiteData.master(__repo, state, __arg("--learned", ""))
 	__king.run(&"adopt_state", [state])
@@ -200,7 +200,7 @@ func __play(save: Dictionary, plan: String, nth: int, cut: int) -> Dictionary:
 	if __learn_of_a_town(nth):
 		__march_and_sit(plan, cut)
 	__out["lost"] = int(__out["men"]) - __living()
-	__out["state"] = SaveLoad.state_hash(__state())
+	__out["state"] = SaveLoad._state_hash(__state())
 	return __out
 
 
@@ -297,14 +297,14 @@ func __feed() -> void:
 				continue
 			var news := Missive.SupplyNews.new()
 			news.about.assign(["low@" + code])
-			for offer in SupplyReading.of(__repo, state, news).orders:
+			for offer in SupplyReading._of(__repo, state, news).orders:
 				if Msg.is_ok(__king.kernel.engine.actions.validate(offer.request, state)):
 					__order(offer.request)
 		return
 	for letter: Missive in state.post.missives:
 		if letter.supply == null or letter.day < state.absolute_day() - 1:
 			continue
-		for offer in MissiveBoard.orders_of(__repo, state, letter):
+		for offer in MissiveBoard._orders_of(__repo, state, letter):
 			var of: Array = offer.request.params.get("regiments", [offer.request.params.get("regiment", "")])
 			if Msg.is_ok(offer.error) and offer.request.action_code.begins_with("SUPPLY_") \
 					and of.any(func(code: String) -> bool: return code in __codes):
@@ -456,7 +456,7 @@ func __count_food() -> void:
 	var state := __state()
 	for code: String in __codes:
 		if state.force.regiments.has(code) and SupplyLines.state_of(state, code) == SupplyLines.CUT:
-			var who := __who_cuts(SupplyLines.cut_point(__repo, state, SupplyLines.road_px(__repo, state, code, SupplyLines.town_of(state, code))))
+			var who := __who_cuts(SupplyLines._cut_point(__repo, state, SupplyLines.road_px(__repo, state, code, SupplyLines.town_of(state, code))))
 			__out["cut_by"][who] = int(__out["cut_by"].get(who, 0)) + 1
 	var unfed := 0
 	var besiegers := SiegeGround.stationed(__repo, state, Siege.of_town(state, __town))
@@ -495,12 +495,12 @@ func __why_hungry(code: String) -> String:
 ## may draw on has an open road ("another town open", "open but empty") or none has ("no open road").
 func __cut_story(code: String) -> String:
 	var state := __state()
-	var cut := SupplyLines.cut_point(__repo, state, SupplyLines.road_px(__repo, state, code, SupplyLines.town_of(state, code)))
+	var cut := SupplyLines._cut_point(__repo, state, SupplyLines.road_px(__repo, state, code, SupplyLines.town_of(state, code)))
 	var who := __who_cuts(cut)
 	var towns := SupplyLines.mark_ahead(__repo, state, code, SupplyLines.eligibility(__repo, state, code))
 	var way := "no open road"
 	for town: String in towns:
-		if Msg.is_ok(towns[town]) and SupplyLines.cut_point(__repo, state, SupplyLines.road_px(__repo, state, code, town)).is_empty():
+		if Msg.is_ok(towns[town]) and SupplyLines._cut_point(__repo, state, SupplyLines.road_px(__repo, state, code, town)) == null:
 			if TownStores.stock_of(state, town).total() >= EMPTY:
 				way = "another town open"
 				break
@@ -510,16 +510,16 @@ func __cut_story(code: String) -> String:
 
 ## The enemy that stands nearest to where the road is `cut`: a host's column, a garrison by its own town, or
 ## another; "nobody now" once the road is free again.
-func __who_cuts(cut: Dictionary) -> String:
-	if cut.is_empty():
+func __who_cuts(cut: SupplyLines.Cut) -> String:
+	if cut == null:
 		return "nobody now"
 	var state := __state()
 	var player := __repo.resolve_realm("player_realm")
 	var best := ""
 	var least := INF
 	for code: String in ArmySystem.roster(__repo, state):
-		var far := Units.position_of(__repo, state, Units.row(__repo, code, state)).distance_to(cut["at"])
-		if far < least and ArmySystem.realm_of(__repo, code, state) != player:
+		var far := Units.position_of(__repo, state, Units.row(__repo, code, state)).distance_to(cut.at)
+		if far < least and Units.realm_of(__repo, code, state) != player:
 			least = far
 			best = code
 	__cutter = best

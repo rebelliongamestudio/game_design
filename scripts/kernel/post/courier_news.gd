@@ -13,7 +13,7 @@ extends RefCounted
 ## are ONE counted line ("N couriers of the decree on <law> were set aside"),
 ## a lone one its `headline`, and one that a house lays aside is said by its place — so an event that overrides a riding decree is
 ## no flood. The regiments that couriers of one batch leave for, reach or are held up on the way to
-## alike are ONE line too (TOGETHER). Every other courier is said by `headline`. The lines are messages.
+## alike are ONE line too (_TOGETHER). Every other courier is said by `headline`. The lines are messages.
 static func news(repo: DataRepository, events: Array[CourierRide]) -> Array:
 	var alike := __alike(repo, events)
 	var counts := {}
@@ -25,7 +25,7 @@ static func news(repo: DataRepository, events: Array[CourierRide]) -> Array:
 		var k := "%s#%d" % [e.law, e.decree_id]
 		if e.what == CourierRide.SET_OUT:
 			counts[k] = int(counts.get(k, 0)) + 1
-		elif e.what in MISSED:
+		elif e.what in _MISSED:
 			var m: Array = missed.get(k, [0, 0])
 			m[0 if e.what == CourierRide.STALE else 1] += 1
 			missed[k] = m
@@ -52,30 +52,30 @@ static func news(repo: DataRepository, events: Array[CourierRide]) -> Array:
 				out.append(Msg.make("news.decree.sent", {"law_label": law, "n": n}))
 		elif e.what == CourierRide.LAID_ASIDE:
 			out.append(_headline(repo, e))
-		elif e.what in MISSED:
+		elif e.what in _MISSED:
 			var m: Array = missed[k]
 			if int(m[0]) + int(m[1]) == 1:
 				out.append(_headline(repo, e))
 			elif not said.has("missed " + k):
 				said["missed " + k] = true
-				var p := {"count": int(m[0]) + int(m[1]), "law_label": law}
-				out.append(Msg.make("news.decree.set_aside", p) if int(m[1]) == 0
-					else (Msg.make("news.decree.lost", p) if int(m[0]) == 0
-					else Msg.make("news.decree.set_aside_or_lost", p)))
+				var words := {"count": int(m[0]) + int(m[1]), "law_label": law}
+				out.append(Msg.make("news.decree.set_aside", words) if int(m[1]) == 0
+					else (Msg.make("news.decree.lost", words) if int(m[0]) == 0
+					else Msg.make("news.decree.set_aside_or_lost", words)))
 		if e.reach != null and e.reach.total > 0:
-			var p := {"law_label": law, "reached": e.reach.reached, "total": e.reach.total, "n": e.reach.days}
+			var words := {"law_label": law, "reached": e.reach.reached, "total": e.reach.total, "n": e.reach.days}
 			if e.reach.reached >= e.reach.total:
-				out.append(Msg.make("news.decree.in_force_everywhere", p))
+				out.append(Msg.make("news.decree.in_force_everywhere", words))
 			else:
-				out.append(Msg.make("news.decree.reached", p))
+				out.append(Msg.make("news.decree.reached", words))
 	return out.filter(func(l: Variant) -> bool: return not Msg.is_blank(l))
 
 
 ## The ends of a decree's errand that did not bring it to its place.
-const MISSED: Array[String] = [CourierRide.STALE, CourierRide.LOST, CourierRide.FUSE]
+const _MISSED: Array[String] = [CourierRide.STALE, CourierRide.LOST, CourierRide.FUSE]
 
 ## The lines that several regiments share, by the key of one regiment's: the same with {who} for {regiment}.
-const TOGETHER: Dictionary[String, String] = {
+const _TOGETHER: Dictionary[String, String] = {
 	"news.courier.leaves_capital": "news.courier.many_leave_capital", "news.courier.rides": "news.courier.many_ride",
 	"news.courier.delivered": "news.courier.many_delivered", "news.courier.stale": "news.courier.many_stale",
 	"news.courier.slow": "news.courier.many_slow",
@@ -89,7 +89,7 @@ static func __alike(repo: DataRepository, events: Array[CourierRide]) -> Diction
 	var out: Dictionary[Dictionary, Array] = {}
 	for e in events:
 		var line: Variant = _headline(repo, e) if not e is CourierRide.Decree else ""
-		if TOGETHER.has(Msg.key_of(line)):
+		if _TOGETHER.has(Msg.key_of(line)):
 			var of: Array = out.get_or_add(__but_for_whom(line), [])
 			if not line["params"]["regiment"] in of:
 				of.append(line["params"]["regiment"])
@@ -107,7 +107,7 @@ static func __but_for_whom(line: Variant) -> Dictionary:
 static func __together(line: Dictionary, codes: Array) -> Dictionary:
 	var said: Dictionary = __but_for_whom(line)["params"]
 	said["who"] = Msg.short_list(codes.map(func(code: String) -> Dictionary: return Msg.make("words.regiment", {"regiment": code})))
-	return Msg.make(TOGETHER[line["key"]], said)
+	return Msg.make(_TOGETHER[line["key"]], said)
 
 
 ## The news bar's line for one ride, a message ("" for none).
@@ -115,28 +115,28 @@ static func _headline(repo: DataRepository, ride: CourierRide) -> Variant:
 	if ride is CourierRide.Decree:
 		return __law_headline(repo, ride)
 	if ride is CourierRide.Summons:
-		return __line(SUMMONS, ride.what, {"house": (ride as CourierRide.Summons).house})
+		return __line(_SUMMONS, ride.what, {"house": (ride as CourierRide.Summons).house})
 	if ride is CourierRide.Waste:
-		return __line(WASTE, ride.what, {"province": (ride as CourierRide.Waste).province})
+		return __line(_WASTE, ride.what, {"province": (ride as CourierRide.Waste).province})
 	if ride is CourierRide.Report:
-		return __line(REPORT, ride.what, __with_weather(repo, ride, {"place": (ride as CourierRide.Report).battle_place}))
+		return __line(_REPORT, ride.what, __with_weather(repo, ride, {"place": (ride as CourierRide.Report).battle_place}))
 	if ride is CourierRide.Spy:
 		if ride.what == CourierRide.SET_OUT and ride.from_capital:
 			return Msg.make("news.courier.spy_leaves_capital", {"place": (ride as CourierRide.Spy).place})
-		return __line(SPY, ride.what, __with_weather(repo, ride, {"place": (ride as CourierRide.Spy).place}))
+		return __line(_SPY, ride.what, __with_weather(repo, ride, {"place": (ride as CourierRide.Spy).place}))
 	return __order_headline(repo, ride)
 
 
 ## The lines of an errand, by its turn; a turn that is not there is not news.
-const SUMMONS: Dictionary[String, String] = {CourierRide.SET_OUT: "news.courier.summons_rides",
+const _SUMMONS: Dictionary[String, String] = {CourierRide.SET_OUT: "news.courier.summons_rides",
 	CourierRide.DELIVERED: "news.courier.summons_delivered", CourierRide.FUSE: "news.courier.summons_fuse"}
-const WASTE: Dictionary[String, String] = {CourierRide.SET_OUT: "news.courier.waste_rides",
+const _WASTE: Dictionary[String, String] = {CourierRide.SET_OUT: "news.courier.waste_rides",
 	CourierRide.DELIVERED: "news.courier.waste_delivered", CourierRide.LOST: "news.courier.waste_lost",
 	CourierRide.LAID_ASIDE: "news.courier.waste_laid_aside", CourierRide.FUSE: "news.courier.waste_fuse"}
-const REPORT: Dictionary[String, String] = {CourierRide.SET_OUT: "news.courier.report_rides",
+const _REPORT: Dictionary[String, String] = {CourierRide.SET_OUT: "news.courier.report_rides",
 	CourierRide.DELIVERED: "news.courier.report_delivered", CourierRide.FUSE: "news.courier.report_fuse",
 	CourierRide.SLOW: "news.courier.report_slow"}
-const SPY: Dictionary[String, String] = {CourierRide.SET_OUT: "news.courier.spy_rides",
+const _SPY: Dictionary[String, String] = {CourierRide.SET_OUT: "news.courier.spy_rides",
 	CourierRide.SPY_REPORT: "news.courier.spy_reports", CourierRide.FUSE: "news.courier.spy_fuse",
 	CourierRide.SLOW: "news.courier.spy_slow"}
 
@@ -153,7 +153,7 @@ static func __with_weather(repo: DataRepository, ride: CourierRide, words: Dicti
 
 ## The line of one who takes orders to a regiment, or a letter.
 static func __order_headline(repo: DataRepository, ride: CourierRide) -> Variant:
-	var regiment: Variant = recipient(ride.regiment)
+	var regiment: Variant = _recipient(ride.regiment)
 	var orders := ride as CourierRide.Orders
 	var town := orders.town if orders != null else ""
 	match ride.what:
@@ -216,7 +216,7 @@ static func __law_headline(repo: DataRepository, e: CourierRide.Decree) -> Varia
 ## Whom a courier's `target` names, for a line's {regiment}: the king ("" for a
 ## battle report, "king" for a prisoner letter's answer) and a foreign court
 ## ("realm:<kingdom>") as messages, else the regiment's code.
-static func recipient(target: String) -> Variant:
+static func _recipient(target: String) -> Variant:
 	if target in ["", Courier.TO_KING]:
 		return Msg.make("courier.to_king")
 	if target.begins_with(Courier.TO_REALM):

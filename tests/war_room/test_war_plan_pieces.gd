@@ -17,20 +17,20 @@ func before_each() -> void:
 	view.set_anchors_preset(Control.PRESET_TOP_LEFT)
 	view.size = Vector2(1000, 600)
 	add_child_autofree(view)
-	view.bind(repo, func() -> GameState: return state, func() -> bool: return true)
+	view.bind(repo, ReignAnswers.of(repo, state), func() -> bool: return true)
 	view.set_active(true)
 	plans = view.get_node_or_null("%PlanPieces")
-	view.lay_sheet(int(WarRoom.pieces(repo, state)[0]["sheet"]))
+	view.lay_sheet(WarRoom._pieces(repo, state)[0].sheet)
 	await wait_process_frames(2)
 
 
 ## A land point on the laid sheet, near our first piece.
 func _land() -> Vector2:
-	return WarRoom.pieces(repo, state)[0]["at"] + Vector2(6, 4)
+	return WarRoom._pieces(repo, state)[0].at + Vector2(6, 4)
 
 
 func _foreign() -> String:
-	return String(WarGround.sides(repo, state)[0])
+	return String(WarGround._sides(repo, state)[0])
 
 
 func test_the_view_holds_a_plan_pieces_node() -> void:
@@ -39,7 +39,7 @@ func test_the_view_holds_a_plan_pieces_node() -> void:
 
 func test_a_supposed_piece_is_boxwood_on_its_sides_lacquer_with_a_pencilled_tag() -> void:
 	var id := WarPlans.edit_of(state).place(repo, "cavalry", 2000, _foreign(), _land(), WarGround.on_land(repo, _land()), 0)
-	plans.update(state)
+	plans.update()
 	var node := plans.piece(id)
 	assert_not_null(node)
 	var figure := node.get_node("Piece") as Node3D
@@ -57,32 +57,32 @@ func test_a_supposed_piece_is_boxwood_on_its_sides_lacquer_with_a_pencilled_tag(
 
 func test_unknown_wears_sable() -> void:
 	var id := WarPlans.edit_of(state).place(repo, "infantry", 1000, WarPlans.UNKNOWN, _land(), WarGround.on_land(repo, _land()), 0)
-	plans.update(state)
+	plans.update()
 	var mesh: MeshInstance3D = Map3DUnits.meshes(plans.piece(id).get_node("Piece"))[0]
 	assert_eq(mesh.get_instance_shader_parameter("lacquer"), LookTables.all().war_palette["plan_unknown"])
 
 
 func test_built_and_freed_with_the_plans_and_rebuilt_for_a_new_side() -> void:
 	var id := WarPlans.edit_of(state).place(repo, "infantry", 1000, _foreign(), _land(), WarGround.on_land(repo, _land()), 0)
-	plans.update(state)
+	plans.update()
 	var first := plans.piece(id)
 	WarPlans.edit_of(state).edit_piece(repo, id, "infantry", 1500, _foreign())
-	plans.update(state)
+	plans.update()
 	assert_eq(plans.piece(id), first, "heads only: the same piece, retagged")
 	assert_eq((first.get_node("Tag") as Label3D).text, "supposed · 1,500 foot")
 	WarPlans.edit_of(state).edit_piece(repo, id, "infantry", 1500, WarPlans.UNKNOWN)
-	plans.update(state)
+	plans.update()
 	await wait_process_frames(1)
 	assert_ne(plans.piece(id), first, "a new side: rebuilt")
 	WarPlans.edit_of(state).remove(id)
-	plans.update(state)
+	plans.update()
 	await wait_process_frames(1)
 	assert_null(plans.piece(id))
 
 
 func test_follow_carries_it_and_a_pick_finds_it() -> void:
 	var id := WarPlans.edit_of(state).place(repo, "archers", 1000, _foreign(), _land(), WarGround.on_land(repo, _land()), 0)
-	plans.update(state)
+	plans.update()
 	var to := _land() + Vector2(3, 0)
 	plans.follow(id, to, 90)
 	var node := plans.piece(id)

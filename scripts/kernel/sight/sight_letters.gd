@@ -4,29 +4,29 @@ extends RefCounted
 ## from the border and the Marshal's word that a wave is in the realm.
 
 
-## A scouts' letter: each of `rows` ({foe, unit}: a foe unit in one of our marching
+## A scouts' letter: each of `met` (a foe unit in one of our marching
 ## units' sectors, and that unit) as a fact (`letter.battle.scout_line`) — which
 ## of ours saw it, the foe's unit and arm, where, what it is doing, and ABOUT
 ## how many men (Sight.about). Kind `scout`, column `credible`: our own men's
 ## word from a distance. About the first foe's place.
-static func _scout_report(repo: DataRepository, state: GameState, rows: Array) -> Missive:
-	return __sighting_letter(repo, state, rows, "scout", "credible", Msg.make("letter.label.scouts"))
+static func _scout_report(repo: DataRepository, state: GameState, met: Array[Sight._Met]) -> Missive:
+	return __sighting_letter(repo, state, met, "scout", "credible", Msg.make("letter.label.scouts"))
 
 
 ## A contact letter: the same facts for a foe within contact of one of ours, seen
 ## at close range with our own eyes — kind `contact`, column `truth`; the men still ABOUT.
-static func _contact_report(repo: DataRepository, state: GameState, rows: Array) -> Missive:
-	return __sighting_letter(repo, state, rows, "contact", "truth", Msg.make("letter.label.contact"))
+static func _contact_report(repo: DataRepository, state: GameState, met: Array[Sight._Met]) -> Missive:
+	return __sighting_letter(repo, state, met, "contact", "truth", Msg.make("letter.label.contact"))
 
 
-static func __sighting_letter(repo: DataRepository, state: GameState, rows: Array, kind: String, column: String,
+static func __sighting_letter(repo: DataRepository, state: GameState, met: Array[Sight._Met], kind: String, column: String,
 		label: Variant) -> Missive:
 	var q := int(repo.bal("player_sight_estimate_quality"))
 	var facts: Array[Missive.Fact] = []
 	var first_at := Vector2.ZERO
-	for row: Dictionary in rows:
-		var foe := String(row["foe"])
-		var unit := String(row["unit"])
+	for one in met:
+		var foe := one.foe
+		var unit := one.unit
 		if Units.row(repo, foe, state) == null:
 			continue
 		var at := MapCoords.metres_to_pack(repo, Units.at_m(repo, state, foe))

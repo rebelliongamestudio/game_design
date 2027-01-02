@@ -24,12 +24,12 @@ const DECISION := "battle_event"
 
 var kind := ""
 var battle_id := -1
-@export_group(UNLESS_AT_REST)
+@export_group(_UNLESS_AT_REST)
 ## The tactical substep of the day it came in; -1 until the day has filed it.
 var substep_index := -1
 ## Why, a message, where the kind has one.
 var reason: Variant = null
-@export_group(FLAT_PARTS)
+@export_group(_FLAT_PARTS)
 ## Who faced whom and where; null for a kind that does not say (a join, a merge).
 var field: Field = null
 
@@ -186,7 +186,7 @@ class Leaver:
 	var code := ""
 	var side := ""
 	var why := ""
-	@export_group(UNLESS_AT_REST)
+	@export_group(_UNLESS_AT_REST)
 	var broke := false
 
 	func _init(p_code := "", p_side := "", p_why := "", p_broke := false) -> void:
@@ -204,20 +204,36 @@ static func copies(gone: Array[Leaver]) -> Array[Leaver]:
 	return out
 
 
-## What a day's fighting did to a unit: men, and points of morale.
-class Toll:
+## Who a unit is: its name and its realm, "" when nobody knows it.
+class Fighter:
 	extends StateRecord
-	var dead := 0
-	var wounded := 0
-	var morale := 0
-	@export_group(UNLESS_AT_REST)
-	var reason: Variant = null
+	var label := ""
+	var realm := ""
+
+	static func of(p_label: String, p_realm: String) -> Fighter:
+		var out := Fighter.new()
+		out.label = p_label
+		out.realm = p_realm
+		return out
+
+
+## One unit that strikes another.
+class Strike:
+	extends StateRecord
+	var by := ""
+	var on := ""
+
+	static func of(p_by: String, p_on: String) -> Strike:
+		var out := Strike.new()
+		out.by = p_by
+		out.on = p_on
+		return out
 
 
 ## Two met and no battle came of it. It has no battle, so it says itself who they were.
 class Declined:
 	extends BattleNews
-	var fighters: Dictionary = {}   ## unit -> BattleReport._identity
+	var fighters: Dictionary[String, Fighter] = {}   ## by unit
 
 
 ## A unit came into the battle.
@@ -261,17 +277,17 @@ class Withdrawal:
 		return left
 
 
-## A day's fighting, or several days' made one for a letter (BattleLetters.fold).
+## A day's fighting, or several days' made one for a letter (BattleLetters._fold).
 class Round:
 	extends BattleNews
 	var round := 0
 	var tier := ""   ## a tier of battle_outcomes.csv
-	var results: Dictionary[String, Toll] = {}   ## by unit
+	var results: Dictionary[String, UnitToll] = {}   ## by unit
 	var left: Array[Leaver] = []
-	@export_group(UNLESS_AT_REST)
+	@export_group(_UNLESS_AT_REST)
 	## The first of the days made one; 0 for a day by itself.
 	var from_round := 0
-	@export_group(FLAT_PARTS)
+	@export_group(_FLAT_PARTS)
 	## How it was drawn; null for days made one.
 	var drawn: Drawn = null
 
@@ -281,16 +297,15 @@ class Round:
 	func leavers() -> Array[Leaver]:
 		return left
 
-	## The round `pending` of `battle` as it was fought: `tolls` as BattleRounds._apply_round has them.
-	static func of(battle: Battle, pending: PendingRound, number: int, tolls: Dictionary, gone: Array[Leaver]) -> Round:
+	## The round `pending` of `battle` as it was fought: `tolls` as BattleRounds._apply_round has them, copied.
+	static func of(battle: Battle, pending: PendingRound, number: int, tolls: Dictionary[String, UnitToll], gone: Array[Leaver]) -> Round:
 		var news := Round.new(ROUND, battle.id, Field.of(battle))
 		news.field.att.assign(pending.att)
 		news.field.def.assign(pending.def)
 		news.round = number
 		news.tier = pending.tier.tier
 		for code: String in tolls:
-			news.results[code] = Toll.new()
-			news.results[code].read(tolls[code])
+			news.results[code] = tolls[code].clone()
 		news.left = copies(gone)
 		news.drawn = Drawn.of(pending)
 		return news
@@ -335,8 +350,8 @@ class Over:
 class Pursuit:
 	extends BattleNews
 	var day := 0
-	var results: Dictionary[String, Toll] = {}   ## by unit
-	var strikes: Array = []   ## {by, on}: who struck whom
+	var results: Dictionary[String, UnitToll] = {}   ## by unit
+	var strikes: Array[Strike] = []   ## who struck whom
 
 
 ## What a talk before the lines, a rite or a small force moved: the base of those three. `effects` are its.
@@ -344,7 +359,7 @@ class Staked:
 	extends BattleNews
 	var crown_side := ""   ## "att" or "def"
 	var effects: Array[BattleRite.Moved] = []
-	@export_group(UNLESS_AT_REST)
+	@export_group(_UNLESS_AT_REST)
 	var token := ""   ## of the choice it answers
 
 	func moved() -> Array[BattleRite.Moved]:
@@ -384,9 +399,9 @@ class SmallForceNews:
 class Duel:
 	extends BattleNews
 	var crown_side := ""
-	@export_group(UNLESS_AT_REST)
+	@export_group(_UNLESS_AT_REST)
 	var token := ""
-	@export_group(FLAT_PARTS)
+	@export_group(_FLAT_PARTS)
 	var ride := BattleRite.Duel.new()
 
 	func _new_part(part: String) -> StateRecord:

@@ -29,8 +29,7 @@ class Sample:
 ## battle's lines: those are drawn as any other piece, on its road or in the town it has reached. It is
 ## drawn in the tactic the player is weighing for it (`Map3DGameView.weighed`), else in its own.
 static func sample(ctx: Map3DContext, game: Map3DGameView, code: String) -> Sample:
-	var state := game.state()
-	if state == null or code.begins_with(Sighting.GHOST_CODE):
+	if not game.has_reign() or code.begins_with(Sighting.GHOST_CODE):
 		return null
 	var stand := game.battles.stand_of(code)
 	if stand == null or stand.gone or not game.regiments().any(
@@ -267,7 +266,7 @@ static func sync(repo: DataRepository, seen: UnitSign, piece: Map3DPiece, sample
 		var bodies := Map3DFall.out_of_ride(previous, sampled.groups.size(), battle.ride.t) if battle.ride != null and battle.ride.clash \
 			else Map3DFall.step_up(previous, sampled.groups.size(), files)
 		duels.lose(bodies,
-			LookTables.all().figure_art(piece.build.model), Map3DDuelTune.of(repo), battle.id)
+			LookTables.all().figure_art(piece.build.model), Map3DDuelTune.of(), battle.id)
 	var groups: Array[Map3DPiece.Group] = []
 	var anims: Array = []
 	for group in sampled.groups:

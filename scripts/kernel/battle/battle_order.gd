@@ -38,7 +38,7 @@ class Request:
 class Result:
 	extends StateRecord
 
-	@export_group(UNLESS_AT_REST)
+	@export_group(_UNLESS_AT_REST)
 	var day := -1
 	var reason: Variant = ""   ## why it lapsed
 	var effects: Array[Effect] = []
@@ -63,7 +63,7 @@ class Handoff:
 	extends StateRecord
 
 	var accepted := false
-	@export_group(UNLESS_AT_REST)
+	@export_group(_UNLESS_AT_REST)
 	var battle_id := -1
 	var captor_side := ""
 	var captor_unit := ""
@@ -102,7 +102,7 @@ var reason: Variant = ""   ## how it stands, a message
 var result := Result.new()
 var targets: Array = []    ## the units of its side when it was given
 var target_counts := {}    ## unit -> its living men then
-@export_group(UNLESS_AT_REST)
+@export_group(_UNLESS_AT_REST)
 var merge_remap: Remap = null
 ## The order's receipt (OrderOutcome.to_dict), {} until the order is through.
 var action_outcome := {}

@@ -40,14 +40,27 @@ read `KERNEL_INTERFACE.md`; for the tables and where their data comes from,
   | Layer | Subjects | Who may use what |
   |---|---|---|
   | The top: the day, the orders, the pages | orders: orders and their checks; pages: what a page shows; month: the day, the month, the campaign; and `kernel.gd` | calls the public functions of all below |
-  | The peers | march: the ground, the way, the camps, supply; post: the couriers' ride, and the letters the king has; sight: what the crown sees and knows; battle; siege; regiments: what a regiment does in its day; enemy: what the enemy wants; council: the story and the council's affairs; letters: what gathers the letters for the king | call one another's public functions, for an answer needed on the spot; what needs none is news on the bus (§5.1) |
-  | The ground | base: the state and what holds and saves it, the tables' reader, dates, messages; land: the map and its manors; people: who there is; realm: money, laws, houses, factions, the realms abroad; market: what each province has for sale, and at what price; force: units, their men, stores and pay | everybody reads its data; its owner alone writes it. land, people, realm, market and force call one another's public functions, and `base` calls none of them. The ground calls no peer: what it must know of one its caller hands in, or it is news |
+  | The peers | march: the ground, the way, the camps, supply, a land laid waste; post: the couriers' ride, and the letters the king has; sight: what the crown sees and knows; battle; siege; regiments: what a regiment does in its day; enemy: what the enemy wants, and the road its hosts are fed by; council: the story, the council's affairs, the decrees of a law; letters: what gathers the letters for the king | call one another's public functions, for an answer needed on the spot; what needs none is news on the bus (§5.1) |
+  | The ground | base: the state and what holds and saves it, the tables' reader, dates, messages; land: the map and its manors; people: who there is; realm: money, laws, houses, factions, the realms abroad; market: what each province has for sale, and at what price; force: units, their men, stores and pay | everybody reads its data, but the markets'; its owner alone writes it. land, people, realm, market and force call one another's public functions, and `base` calls none of them. The ground calls no peer: what it must know of one its caller hands in, or it is news |
 
   Only the top's subjects stand in an order, as listed: a rule there names its own and those before it. In the ground
   `base` alone lies under the others. `tests/kernel/` has the same folders; a guard over the
-  whole kernel stands at its top. What still names a later subject is the test's list `LEFT`, which only shrinks (issue #1536): what only
-  looks into the state moves to the record it reads, a call moves up to its caller, or the caller
-  hands the value in.
+  whole kernel stands at its top. No rule names a later subject (issue #1536): what only looks into the state moves to the record
+  it reads, a call moves up to its caller, or the caller hands the value in.
+- **What a subject gives the others is listed**, for those in `ModuleApi.LISTED` (`tests/kernel/module_api.gd`), one after
+  another: `tests/kernel/api/<subject>.txt` holds every public name that others may use, with its parameters and types.
+  `tests/kernel/test_module_api.gd` holds the code to it, so a change of it is seen in the pull request.
+  - What nobody outside uses is private, one underscore or two.
+  - After a change that is meant, write the list anew: `godot --headless --path . -s tools/module_api.gd`.
+  - To rename or take away a listed name, or to change what it takes or gives, say so in the issue first and change its
+    callers in the same pull request. A new one is added where no listed one will do.
+  - Its data is its own, the peers' and the markets': the others ask its functions. What the rest of the ground keeps
+    anyone may read, and only its own subject writes.
+  - It does one thing, whole: what only makes use of it stands with whom it concerns (a decree rides with a courier and is the
+    council's), and the steps of its own work are not taken one by one from outside (`CourierArrivals.ride_day`).
+  - Two functions that answer the same question are one; several always called in turn are one, their steps private; one that
+    only passes the call on for a single caller is not there. A short one that many use stays, and two are not made one by
+    a parameter that switches between them.
 - **The kernel stops at the regiment.** It keeps regiment-level state (position in
   whole metres, order, counts) and tells what happens between regiments; it has no model of a
   single figure. Where each figure stands, walks and turns is the 3D map's, derived and
@@ -95,7 +108,7 @@ each column is in, and answers what its readers would work out from it (`Burg.wo
 
 - Each getter of `CsvLine` converts and checks one cell. A missing column or a wrong cell
   ends the loading: the line keeps the file, the row and the column in its own `error`, and
-  `DataCsv.read_lines` hands it on to `DataRepository.last_error`.
+  `DataCsv.read_lines` hands it on to `DataCsv.last_error`.
 - The object is made once and never written again. It is not a `StateRecord`: it has no
   `edit_of` and no saved form, and a thread may read it. What changes in play is the state's
   (`Land`, `WorldLedger`).
@@ -119,7 +132,7 @@ from the tables, filled on first use (§4.1). Tests skip it when they hash or co
 ## 3. The state: `GameState`
 
 One object; its fields, with what each holds, are at the top of `game_state.gd`. A new reign
-comes from `CampaignFactory.new_campaign(repo, seed)`, a save from `GameState.from_dict`.
+comes from `CampaignFactory.new_campaign(repo, seed)`, a save from `GameState._from_dict`.
 
 ### 3.1 Overlay
 
@@ -130,7 +143,7 @@ The state holds only what differs from the map pack, plus a log for each kind of
 
 `to_dict()` is the save (invariant 7): one JSON file, every table in the order its
 keys were added, floats as `"f"` + 16 hex digits, whole numbers as `"i5"`. A text that would be read back as one of
-these has `=` before it (`GameState.WORDS_MARK`), so the words a player types are safe in any field that is encoded.
+these has `=` before it (`SavedValues.__WORDS_MARK`), so the words a player types are safe in any field that is encoded.
 
 **A save is read only by the version that wrote it.** `SaveLoad.load_game` refuses one of any other `SAVE_VERSION`
 (`game_state.gd`); of an older one the title says that it is too old. Whoever changes what a save holds (a field more, fewer,
@@ -140,7 +153,7 @@ that this version itself leaves out while it is empty keeps its default in `from
 `MilitaryBootstrap.check_loaded` refuses a save whose army does not hold together. What only the data tables can fill, `load_campaign` adds
 once the state has loaded: each system's `ensure(data, state)` seeds what the save lacks
 (a new row of `data/intel/facts.csv`: `KnowledgeBase.ensure`) and leaves what it holds.
-`PrisonerSystem.close_dead` closes the batch of a captive who died and is still held.
+`PrisonerSystem._close_dead` closes the batch of a captive who died and is still held.
 
 In memory the structure is free, as long as `to_dict` / `from_dict` round-trip
 bit-exact. Some tables are typed (section 4); the rest are dictionaries and arrays.
@@ -149,7 +162,7 @@ bit-exact. Some tables are typed (section 4); the rest are dictionaries and arra
 
 `GameState.copy()` duplicates every container of plain data, clones every `Character`, every
 `Faction` and `rng`, and gives the copy its own tables of the same records
-(`GameState.RECORDS`). A record two states hold is never written again: whoever writes takes
+(`GameState._RECORDS`). A record two states hold is never written again: whoever writes takes
 a clone (`StateRecord`, section 4). Unsaved caches start empty, the `StateCache` included.
 
 ### 3.4 What a subject keeps
@@ -157,7 +170,7 @@ a clone (`StateRecord`, section 4). Unsaved caches start empty, the `StateCache`
 A subject keeps its data in one object on the state, of a class that extends `SubjectData`
 (`state.sight` is a `SightData`); its class stands in the subject's folder, and `GameState.subjects()` lists them. The field
 has the folder's name, but for `regiments`: what the regiments' days leave is `state.army`, and the regiments themselves are `state.force.regiments` and `foes`; and for `council`:
-what the council keeps is `state.court`, and who holds which seat is `state.people.council`. The land keeps two: `state.land` (`Land`) is who has which place, `state.country` (`CountryData`) what holds there, the laws, the hazards, what is learned. What the kernel keeps of a host at war with the crown is in two: `state.force.hosts` (`EnemyHost`) is what battles, sieges and the king's scouts may find of it, `state.enemy.minds` (`HostMind`) what it thinks and remembers. `EnemyAi.raise` and `EnemyAi.dismiss` make and drop both. The armed men of every realm are `state.force` too: the units (`army_roster`), who serves in them (`military_rosters`, `military_cohorts`), the receipts of what was done to them, and the prisoners. The fields that are not yet with a subject stand in `GameState`
+what the council keeps is `state.court`, and who holds which seat is `state.people.council`. The land keeps two: `state.land` (`Land`) is who has which place, `state.country` (`CountryData`) what holds there, the laws, the hazards, what is learned. What the kernel keeps of a host at war with the crown is in two: `state.force.hosts` (`EnemyHost`) is what battles, sieges and the king's scouts may find of it, `state.enemy.minds` (`HostMind`) what it thinks and remembers. `EnemyRoll.raise` and `EnemyRoll.dismiss` make and drop both. The armed men of every realm are `state.force` too: the units (`army_roster`), who serves in them (`military_rosters`, `military_cohorts`), the receipts of what was done to them, and the prisoners. The fields that are not yet with a subject stand in `GameState`
 itself, and what follows is not for them.
 
 - **The class declares its fields and no more**, as a record does (section 4). The save, the copy, the
@@ -165,7 +178,7 @@ itself, and what follows is not for them.
   the save its fields stay keys of the file's top level; `GameState.to_dict` keeps their places.
 - **A field has one of four shapes**: a value (a number, a text, a flag); a list or a table typed to hold values; a list or a table typed to
   hold records; one record. Any other, such as a list inside a table, could hide a record that two states then
-  write, and is an error when the class is first used. It becomes a record, or stands under `SAVED_BY_HAND`
+  write, and is an error when the class is first used. It becomes a record, or stands under `_SAVED_BY_HAND`
   (section 4), where the class saves, reads, copies and fingerprints it, around `super`.
 - **Only its own methods write its fields. Who reads them goes by the layer** (§1): the data of the ground everybody; a
   peer's its own subject alone, and the others ask its public functions, which may hand out a record to be read. The
@@ -229,12 +242,14 @@ itself, and what follows is not for them.
 
 **A struct is a class.** A value whose fields are known when the code is written is a class with typed
 fields, also when it only passes from one function to the next and is never saved. A Dictionary is for keys
-that are data (a town's code to its value), a set, a cache, JSON from outside, the words of a `Msg` and the
-parameters of an order. `tests/kernel/test_struct_dictionaries.gd` counts what is left of the others, and
-the number only falls.
+that are data (a town's code to its value), a set, a cache, JSON from outside, the words of a `Msg`, the
+parameters of an order and the request whose digest a `PersonnelReceipt` keeps. Those last ones stand in a
+variable called `words`, `params` or `request`, or in a function whose name ends so.
+`tests/kernel/test_struct_dictionaries.gd` tells them by that, counts what is left of the others, and the
+number only falls.
 
 What the state keeps of one thing (a person, a regiment, a battle, a siege) is a record: an
-object of a class that extends `StateRecord`. `GameState.RECORDS` names every field that holds
+object of a class that extends `StateRecord`. `GameState._RECORDS` names every field that holds
 some.
 
 A class writes each field once. Every `var` is saved, copied and fingerprinted, in the order the
@@ -246,11 +261,11 @@ under a heading, which holds to the next one:
 class_name Siege extends StateRecord
 var town := ""
 var days := 0
-@export_group(UNLESS_AT_REST)   # saved only when not at the value an untouched record has, or held (`_hold`)
+@export_group(_UNLESS_AT_REST)   # saved only when not at the value an untouched record has, or held (`_hold`)
 var breach := 0
 ```
 
-`FLAT_PARTS` and `SAVED_BY_HAND` are the other two. A misspelled heading does not compile, and a
+`_FLAT_PARTS` and `_SAVED_BY_HAND` are the other two. A misspelled heading does not compile, and a
 field that no save would carry is an error when the class is first used (`misnamed()`). So is a
 private `__` variable, which would be saved like any other: a cache goes into `state.cache`. Sixteen
 classes name their fields in lists instead (`_always`, `_sometimes`): the kinds of `Effect`, `Change`
@@ -270,22 +285,22 @@ into the state:
    A dictionary is for what code everywhere looks up by its id: people, regiments, foes, factions,
    sieges, manors, and receipts asked for by nothing else.
    The field in `GameState` is typed (`Dictionary[String, Siege]`, `Array[Battle]`, or one
-   record) and named in `GameState.RECORDS`. That makes `copy`, `fingerprints` and `StateTx`
+   record) and named in `GameState._RECORDS`. That makes `copy`, `fingerprints` and `StateTx`
    handle it. `GameState.to_dict` writes it with `StateRecord.save_table` / `save_list`
    (inside `encode_values` where the table was encoded before), `from_dict` reads it with
    `load_table` / `load_list` into the empty typed container; a field that is one record
    uses its own `to_dict` and `read`.
-3. A field may be assigned by whoever took the record with `edit` (or the class's `edit_of`,
+3. A field may be assigned by whoever took the record with `_edit` (or the class's `edit_of`,
    which touches it), and by nobody else; a method of the record's own that writes calls
-   `touch()` first. The caller takes the record with `StateRecord.edit(table, key)` (`edit_in(list, record)` or `edit_at(list, i)` for a list, `to_write()` for
-   a field that is one record), which its subject wraps once with its type (`ForceData.roster_to_write`), or its class (`Regiment.edit_of`). It clones a shared record the first
+   `touch()` first. A subject takes its record with `SubjectData._edit(table, key)` (`_edit_at(list, i)` or `_edit_where` for a list, `_to_edit` for
+   a field that is one record) and hands it out once, with its type (`ForceData.roster_to_write`); its class may too (`Regiment.edit_of`). It clones a shared record the first
    time, puts the clone in the table and hands out that one afterwards. A variable read
    before the edit still holds the old record.
 4. A field may hold a record, a typed array or a typed dictionary of records (a part). It is
    saved and cloned with its owner, and written by the owner's methods, after the owner's
    `touch()`. A part that is null at rest needs `_new_part`.
    A *flat part* is a part whose keys lie in its owner's row instead of under a key of its
-   own, for a group of fields the save keeps flat (under `FLAT_PARTS`; the part's own fields are
+   own, for a group of fields the save keeps flat (under `_FLAT_PARTS`; the part's own fields are
    its row keys). The class makes it with the record (Regiment's
    groups), or leaves it null until the row holds any of its keys. A key claimed twice, by the owner and a flat part or by two flat
    parts, is an error when the class's plan is made (`clashes()`; `test_state_record.gd`
@@ -473,7 +488,7 @@ is asked of the kernel, and nothing saved, between two parts.
 `MonthAhead` tells what the month under way will do to each purse by settling a copy with the same
 functions (`TickEngine.purse_pieces`). A new piece of the month's end that moves a purse, or changes what such a piece
 reads (the month's goods into the towns, which the gear asks about), belongs in both lists, and
-a cost a purse pays day by day in `MonthAhead.DAILY`; `tests/kernel/month/test_month_ahead.gd` compares them.
+a cost a purse pays day by day in `MonthAhead.__DAILY`; `tests/kernel/month/test_month_ahead.gd` compares them.
 
 `LawAhead` tells what a law is worth now and at another value: it asks each rule that pays by a law, first on a copy
 where every courier has arrived (`LawDecrees.arrive_everywhere`), then on the state. A new rule that reads a law and
@@ -493,13 +508,13 @@ worries the council. Each change of a figure carries its reason in the `TickRepo
 
 **When a thing may happen at court is a cell of a table.** `data/realm/happenings.csv` has a row for each: a tie at court, a
 faction that forms, moves or ends, a step of a story, a quarrel left alone, an event of the random pool. Its `when` says on
-which days of a month it is asked about (`HappeningRule.EVERY`): at the turn alone, twice a month or on any day.
+which days of a month it is asked about (`HappeningRule._EVERY`): at the turn alone, twice a month or on any day.
 - The turn of the month asks about all of them, whatever the table says, for what is counted by months is counted there.
-  On the other days `CourtHappenings.of_the_day` asks, in one fixed order, as the day ends.
+  On the other days `CourtHappenings._of_the_day` asks, in one fixed order, as the day ends.
 - A chance is what a month brings the thing with, all its draws together, and it comes once at the most: none in a month whose turn
   has opened a scene (`EventSystem.draw_in`). What comes once a month at the most finds in the state
   whether it has: nothing is kept of having asked, and a save inside a month goes on the same.
-- What needs the turn, such as the accounts that have just closed, is named with its reason in `HappeningRule.BOUND`, and its row can say nothing else.
+- What needs the turn, such as the accounts that have just closed, is named with its reason in `HappeningRule._BOUND`, and its row can say nothing else.
 - A new happening is a row, a branch in `CourtHappenings` and its place in the month's turn.
 
 **What the story decides for the war stands in the state.** Whom the story still needs, whom of them the king may
@@ -543,8 +558,9 @@ An order that rides with a courier has two more. What a save keeps of it is a cl
 (`scripts/kernel/post/courier_order.gd`). What his card and the receipt say of it and what happens when he arrives is an
 `Errand` (`scripts/kernel/post/errands/`), which `Errands` names in one line. An order that says where a regiment goes
 or stands extends `ColumnErrand`, where the newest wins; one that no regiment takes, a decree or a summons, answers `close`.
+The receipt tells of those alone that have a line for it (`said`).
 
-What an order may be given stands in its row of the action tables, in the column `params`: each param and its kind (`ActionRule.KINDS`).
+What an order may be given stands in its row of the action tables, in the column `params`: each param and its kind (`ActionRule.__KINDS`).
 `ActionSystem` asks that before it reads anything of the order, for a model writes orders too, and a param of the wrong kind is
 refused in words. So a class reads its params as what they are. One that says in its own words what is wrong with a param has
 it down as `own`. `test_order_params.gd` gives every param of every order a value of every kind.
@@ -558,10 +574,10 @@ A new order is written so: every order that is carried out has its class (`test_
 - **Order.** A loop whose order decides an outcome sorts its keys (`codes.sort()`) or
   relies on dictionary insertion order, which the save keeps.
 - **Whole numbers.** Positions are whole metres; gold is whole and rounded once, at the
-  manor (invariant 11); personnel are whole people. `GameState.whole()` normalises
+  manor (invariant 11); personnel are whole people. `SavedValues.whole()` normalises
   loaded numbers.
 - **No outside input.** No wall-clock, no frame time, no camera, no `day_progress`.
-- **The check.** `SaveLoad.state_hash(state)`: two runs from the same save and inputs
+- **The check.** `SaveLoad._state_hash(state)`: two runs from the same save and inputs
   must hash the same. `tests/kernel/test_determinism.gd` and `tests/simulation/` run it
   (the opt-in simulation category). The hash sorts every table's keys, so it does not see a
   lost order; `tools/random_reign.gd` does. It plays reigns by random orders, saves them on

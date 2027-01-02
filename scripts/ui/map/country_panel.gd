@@ -10,7 +10,7 @@ extends VBoxContainer
 ## it covers (a card the player CLICKED outranks the
 ## country the cursor happens to be over, so the screen orders the column).
 ##
-## Content is MapObjects.kingdom_card, so this renders exactly
+## Content is MapObjects._kingdom_card, so this renders exactly
 ## what the click-through card would, and follows live ownership.
 
 ## This view's session: the nearest provider above it, found once as the view
@@ -104,8 +104,7 @@ func __write() -> void:
 	if _shown_code == "" or not is_visible_in_tree():
 		return
 	var data := session.kernel.data
-	var state := session.kernel.state
-	var from := [_shown_code, state, DevMode.on]
+	var from := [_shown_code, session.kernel.time.reign(), DevMode.on]
 	if from == __written:
 		return
 	__written = from
@@ -133,13 +132,12 @@ func __shortened(line: Variant) -> Variant:
 	if not Msg.is_message(line) or String((line as Dictionary)["key"]) != "card.kingdom.court":
 		return line
 	var data := session.kernel.data
-	var state := session.kernel.state
 	var court: Array = (line as Dictionary)["params"]["items"]
 	var roles := data.roles.filter(func(role: AuthoredPerson) -> bool: return role.kingdom == _shown_code)
 	var principals: Array = roles.filter(func(role: AuthoredPerson) -> bool: return role.category in RULER_CATEGORIES) \
 		.map(func(role: AuthoredPerson) -> String: return role.id)
 	# the council sits at the player's court, on the roster or not
-	if state != null and _shown_code == data.resolve_realm("player_realm"):
+	if session.kernel.has_reign() and _shown_code == data.resolve_realm("player_realm"):
 		for id: String in session.kernel.court.seats().values():
 			if not id in principals:
 				principals.append(id)
@@ -156,7 +154,7 @@ func __shortened(line: Variant) -> Variant:
 ## The temper grid: shown, and filled from the live metrics, only while the
 ## card is the player's own realm — a foreign court's mood is not known.
 func _refresh_realm() -> void:
-	var mine := session.kernel.state != null and _shown_code == session.kernel.data.resolve_realm("player_realm")
+	var mine := session.kernel.has_reign() and _shown_code == session.kernel.data.resolve_realm("player_realm")
 	_realm_grid.visible = mine
 	if not mine:
 		return

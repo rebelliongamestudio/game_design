@@ -170,7 +170,7 @@ func test_the_months_figures_wait_for_a_share_of_a_frame_after_the_settlement() 
 	# would have, or the settlement's own reads (Intel's wealth tiers, every
 	# province) count against the bar.
 	var st := session.kernel.state
-	for code: String in RealmEconomy.layout(session.kernel.data, st).province_codes:
+	for code: String in RealmEconomy._layout(session.kernel.data, st).province_codes:
 		RealmEconomy.province(session.kernel.data, st, code)
 	var before := RealmEconomy.compute_count
 	session.run(&"next_tick")
@@ -186,7 +186,7 @@ func test_the_months_figures_wait_for_a_share_of_a_frame_after_the_settlement() 
 	session.frame_share.share_out()
 	LookTables.numbers["frame_share_ms"] = 0.0
 	session.frame_share = null
-	var ahead := MonthAhead.of(session.kernel.data, session.kernel.state)
+	var ahead := MonthAhead._of(session.kernel.data, session.kernel.state)
 	assert_eq(bar.monthly_text("treasury"), "%+d" % ahead.brings["treasury"], "and the month's figures follow")
 	assert_eq(bar.monthly_text("lord_gold"), "%+d" % ahead.brings["lord_gold"])
 
@@ -198,7 +198,7 @@ func test_before_a_month_has_been_lived_the_bar_speaks_of_this_one_alone() -> vo
 	session.run(&"next_tick")
 	var bar := _bar()
 	await wait_process_frames(2)
-	var ahead := MonthAhead.of(session.kernel.data, session.kernel.state)
+	var ahead := MonthAhead._of(session.kernel.data, session.kernel.state)
 	for m in Purses.ALL:
 		assert_eq(bar.delta_text(m), Words.say(NameAnswers.of_the_tables(session.kernel.data), "card.per_month",
 			{"count": _change(m, ahead.brings[m], UiPalette.format_delta(ahead.brings[m]))}), m)
@@ -226,7 +226,7 @@ func test_the_bar_shows_the_crowns_pools_and_the_lords_purse() -> void:
 	session.run(&"start_campaign", [42])
 	var bar := _bar()
 	await wait_process_frames(2)
-	var ahead := MonthAhead.of(session.kernel.data, session.kernel.state)
+	var ahead := MonthAhead._of(session.kernel.data, session.kernel.state)
 	for m in Purses.ALL:
 		assert_eq(bar.metric_text(m), _stored(m, int(session.kernel.state.realm.figure(m))), m)
 		assert_eq(bar.monthly_text(m), _change(m, ahead.brings[m], "%+d" % ahead.brings[m]), m)

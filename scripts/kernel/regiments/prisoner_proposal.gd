@@ -12,7 +12,7 @@ var frozen := Custody.new()
 var consents: Dictionary[String, bool] = {}
 ## "proposed", "accepted", "rejected" or "fulfilled".
 var status := ""
-@export_group(UNLESS_AT_REST)
+@export_group(_UNLESS_AT_REST)
 ## Of a ransom; null for the rest.
 var valuation: Valuation = null
 ## What was done; null until it is.
@@ -89,7 +89,7 @@ class Terms:
 	var proposer := ""
 	## The realm that pays a ransom, else "".
 	var payer := ""
-	@export_group(UNLESS_AT_REST)
+	@export_group(_UNLESS_AT_REST)
 	## The last day on which those who go home may not fight; 0 for ever.
 	var no_fighting_until_day := NO_PROMISE
 
@@ -190,7 +190,7 @@ class Letters:
 	var visible_status := ""
 	## A message, or the reason the crown wrote.
 	var received_reason: Variant = ""
-	@export_group(UNLESS_AT_REST)
+	@export_group(_UNLESS_AT_REST)
 	## Null while no regiment has been told to let its captives go.
 	var fulfillment: Fulfillment = null
 
@@ -255,4 +255,4 @@ class Paid:
 
 	## Over whole numbers: 100 before a save and 100.0 after it are the same order.
 	static func __digest(order: Dictionary) -> String:
-		return PersonnelReceipt.digest_of(GameState.whole(order))
+		return PersonnelReceipt.digest_of(SavedValues.whole(order))

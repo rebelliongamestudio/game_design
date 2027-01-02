@@ -38,7 +38,7 @@ static func new_campaign(data: DataRepository, seed_value: int) -> GameState:
 		s.force.put_unit(code, split.roster[code])
 	for town: String in split.seats:
 		s.land.seat_unit(town, split.seats[town])
-	var personnel := MilitaryBootstrap.initialize(data, s)
+	var personnel := MilitaryBootstrap._initialize(data, s)
 	if not personnel.is_ok():
 		last_error = personnel.error
 		return null

@@ -28,7 +28,7 @@ func before_each() -> void:
 	repo = SuiteData.repo()
 	state = SuiteData.campaign(repo, 7)
 	ctx = Map3DContext.new(repo, {"pack_origin": [0.0, 0.0], "m_per_px": 50.0})
-	ctx.game.state_fn = func() -> GameState: return state
+	ctx.game.reign = ReignAnswers.of(ctx.game.repo, state)
 	ctx.game.day_fn = func() -> float: return share
 	mat = FakeMaterial.new()
 	share = 0.0
@@ -213,7 +213,7 @@ func test_a_blend_never_turns_toward_a_field_still_being_built() -> void:
 
 ## `province` lies waste since `ago` months.
 func _burn(province: String, ago := 0) -> void:
-	Hazards.add(state, ScorchedLand.hazard_of(province), ScorchedLand.HAZARD_KIND, "", Array(state.land.manors_of(province)),
+	Hazards.add(state, ScorchedLand.hazard_of(province), ScorchedLand._HAZARD_KIND, "", Array(state.land.manors_of(province)),
 		state.tick - ago, state.tick - ago + 10, "waste")
 
 

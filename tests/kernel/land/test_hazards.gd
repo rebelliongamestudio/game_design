@@ -198,7 +198,7 @@ func test_a_morale_toll_is_held_not_announced_every_month() -> void:
 	Hazards.add(state, "r", "Rebels", "Test Rebels", [_cell_of(state, code)], state.tick, -1, "test")
 	var news := __told(state, ArmySystem.settle_hazards)
 	assert_eq(news.filter(func(n: String) -> bool: return n.contains("morale")), [])
-	assert_string_contains(Words.text(NameAnswers.of_the_tables(repo), WarGround.hazard_words(repo, "Rebels")), "morale held 3 lower")
+	assert_string_contains(Words.text(NameAnswers.of_the_tables(repo), WarGround._hazard_words(repo, "Rebels")), "morale held 3 lower")
 
 
 func test_a_toll_from_a_hazard_we_do_not_know_does_not_name_it() -> void:
@@ -238,7 +238,7 @@ func test_the_opening_news_of_many_hazards_ends_in_one_line_for_the_rest() -> vo
 	var news := Hazards.opening_news(repo, state)
 	assert_eq(news.size(), most)
 	assert_eq(String(news[0]["params"]["hazard"]), "Raiders", "the worst first")
-	assert_eq(Words.text(NameAnswers.of(repo, state), news[0]), "Trouble on your land: the Raiders.", "it was there before the reign")
+	assert_eq(Words.text(NameAnswers._of(repo, state), news[0]), "Trouble on your land: the Raiders.", "it was there before the reign")
 	assert_eq(news[-1]["key"], "hazard.news.more")
 	assert_eq(int(news[-1]["params"]["places"]), there.size() - (most - 1))
 
@@ -246,4 +246,4 @@ func test_the_opening_news_of_many_hazards_ends_in_one_line_for_the_rest() -> vo
 ## What `step` of the month's end tells of the hazards, in words.
 func __told(state: GameState, step: Callable) -> Array:
 	step.call(repo, state)
-	return Array(Words.each(NameAnswers.of(repo, state), OutsideListener.of_the_day(state).hazards))
+	return Array(Words.each(NameAnswers._of(repo, state), OutsideListener._of_the_day(state).hazards))

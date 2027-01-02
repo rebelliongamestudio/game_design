@@ -14,7 +14,7 @@ extends RefCounted
 const IN_TIME := 10    ## days: the letter says that the town may fall within days
 const NEAREST := 4
 const IDLE_DAYS := 10
-const WAY := "way@"    ## how the fact of the rebels' way begins (MissiveWriter.host_news)
+const WAY := "way@"    ## how the fact of the rebels' way begins (MissiveWriter._host_news)
 const POINT := 45       ## degrees between their way and the way to the capital, at the most
 
 ## What he did: [day, "guard", "way" or "siege", the regiment].
@@ -50,7 +50,7 @@ func orders(state: GameState, able: Array) -> Array:
 			out.append(["guard", __march(code)])
 	for letter: Missive in state.post.missives.filter(func(m: Missive) -> bool: return m.day > __read_to):
 		if letter.kind == CapitalLetters.KIND:
-			for offer in MissiveBoard.orders_of(__repo, state, letter):
+			for offer in MissiveBoard._orders_of(__repo, state, letter):
 				if Msg.is_ok(offer.error) and int(offer.label["params"]["days"]) <= IN_TIME:
 					out.append(["siege", offer.request])
 		elif __leads_to_the_capital(state, letter):

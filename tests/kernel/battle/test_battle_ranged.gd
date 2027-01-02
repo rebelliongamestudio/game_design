@@ -29,7 +29,7 @@ func test_second_line_archers_shoot_the_front_opposite() -> void:
 	var f := _field(["infantry", "archers"], ["infantry"])
 	var front: String = f.att[0]
 	var bows: String = f.att[1]
-	assert_eq(BattleLines.cell_of(f.battle, bows), {"line": BattleCells.SECOND, "file": 0}, "over the heads of their own front")
+	assert_eq(BattleLines.cell_of(f.battle, bows).to_dict(), {"line": BattleCells.SECOND, "file": 0}, "over the heads of their own front")
 	var pair := Drawn.pair_of(f, bows)
 	assert_eq([pair.att, pair.def, pair.att_shots], [front, f.def[0], [bows]])
 	assert_true(_fires(f, bows))
@@ -72,7 +72,7 @@ func test_the_day_of_contact_draws_archers_up_behind_their_front() -> void:
 func test_a_gun_fires_through_the_lane() -> void:
 	var f := _field(["infantry", "artillery"], ["infantry"])
 	assert_true(BattleRanged._flat(f.repo, f.state, f.att[1]))
-	assert_eq(BattleLines.cell_of(f.battle, f.att[1]), {"line": BattleCells.SECOND, "file": 0})
+	assert_eq(BattleLines.cell_of(f.battle, f.att[1]).to_dict(), {"line": BattleCells.SECOND, "file": 0})
 	assert_eq(Drawn.pair_of(f, f.att[1]).att_shots, [f.att[1]], "past the block that stands before it")
 	assert_true(_fires(f, f.att[1]))
 
@@ -82,7 +82,7 @@ func test_a_friend_walking_through_the_lane_blocks_the_gun() -> void:
 		var f := _field(["infantry", arm], ["infantry"])
 		var shooter: String = f.att[1]
 		var comer := _comes_up(f, 8000)
-		assert_eq(int(BattleLines.cell_of(f.battle, comer).file), -1, "the file beside the shooter's")
+		assert_eq(BattleLines.cell_of(f.battle, comer).file, -1, "the file beside the shooter's")
 		assert_false(BattleDeployment._formed(f.battle, comer))
 		assert_eq(_fires(f, shooter), arm == "archers", "arrows arc over a walking friend, a cannon ball does not: " + arm)
 		if arm == "archers":
@@ -102,9 +102,9 @@ func test_a_friend_walking_through_the_lane_blocks_the_gun() -> void:
 func test_a_friend_walking_two_files_away_leaves_the_lane_open() -> void:
 	var f := _field(["infantry", "infantry", "infantry", "archers", "archers", "artillery"], ["infantry"])
 	var gun: String = f.att[5]
-	assert_eq(BattleLines.cell_of(f.battle, gun), {"line": BattleCells.SECOND, "file": 1})
+	assert_eq(BattleLines.cell_of(f.battle, gun).to_dict(), {"line": BattleCells.SECOND, "file": 1})
 	f.battle.ground.formed_day.erase(f.att[1])
-	assert_eq(BattleLines.cell_of(f.battle, f.att[1]), {"line": BattleCells.FRONT, "file": -1})
+	assert_eq(BattleLines.cell_of(f.battle, f.att[1]).to_dict(), {"line": BattleCells.FRONT, "file": -1})
 	assert_true(_fires(f, gun))
 	f.battle.ground.formed_day.erase(f.att[0])
 	assert_false(_fires(f, gun), "the middle file is beside it")
@@ -150,8 +150,8 @@ func test_archers_attacked_hand_to_hand_defend() -> void:
 	assert_eq([action.kind, action.close_defence], ["hold", true], "whatever their side's order")
 	assert_false(_fires(f, f.att[0]))
 	var strength := BattleRounds._unit_strength(f.repo, f.state, f.att[0], Callable(), true, [f.def[0]])
-	assert_true(strength.factors.any(func(row: Dictionary) -> bool: return row.source == "stance:defence"))
-	assert_gt(int(strength.power), 0, "they still fight for their lives")
+	assert_true(strength.factors.any(func(row: BattleStrength.Factor) -> bool: return row.source == "stance:defence"))
+	assert_gt(strength.power, 0, "they still fight for their lives")
 	assert_eq(Drawn.context(f, f.att[0]).kind, "melee")
 	Drawn.fight(f)
 	assert_eq(_dead(f, f.att[0]), 5, "50 fit * 100 / 1000, at the full rate of hand to hand")
@@ -195,7 +195,7 @@ func test_a_captured_foe_is_shot_by_nobody() -> void:
 
 func test_an_uncommitted_reserve_cannot_fire() -> void:
 	var f := _field(["infantry", "archers"], ["infantry"])
-	f.battle.ground.reserves = {f.att[1]: {"reason": "Held until ordered forward"}}
+	StateRecord.load_table({f.att[1]: {"reason": "Held until ordered forward"}}, f.battle.ground.reserves)
 	assert_false(_fires(f, f.att[1]))
 	assert_eq(Drawn.pair_of(f, f.att[0]).att_shots, [])
 
@@ -204,7 +204,7 @@ func test_a_second_line_of_foot_neither_strikes_nor_is_struck() -> void:
 	var f := _field(["infantry", "infantry", "infantry", "infantry"], ["infantry"])
 	Drawn.fixed_losses(f.repo, 100)
 	var waiting: String = f.att[3]
-	assert_eq(int(BattleLines.cell_of(f.battle, waiting).line), BattleCells.SECOND)
+	assert_eq(BattleLines.cell_of(f.battle, waiting).line, BattleCells.SECOND)
 	assert_null(Drawn.pair_of(f, waiting))
 	var round := Drawn.fight(f)
 	assert_false(waiting in round.units_of("att"))
@@ -265,20 +265,20 @@ func test_a_failed_round_keeps_its_shots_and_casualties_through_json() -> void:
 	assert_eq(int(f.battle.pending_round.tier.unit_loss_permille[f.def[0]]), 80)
 	assert_eq(int(f.battle.pending_round.tier.unit_loss_permille[f.att[1]]), 0)
 	assert_eq(f.battle.pending_round.pairs[0].att_shots, [f.att[1]])
-	var frozen := SaveLoad.state_hash(f.state)
+	var frozen := SaveLoad._state_hash(f.state)
 	BattleDay.prepare_day(f.repo, f.state)
-	assert_eq(SaveLoad.state_hash(f.state), frozen, "the day waits for the round")
+	assert_eq(SaveLoad._state_hash(f.state), frozen, "the day waits for the round")
 	assert_eq(BattleSystem.step_battle(f.repo, f.state, Drawn.ID).status, "error")
-	assert_eq(SaveLoad.state_hash(f.state), frozen)
+	assert_eq(SaveLoad._state_hash(f.state), frozen)
 	var restored := Drawn.roundtrip(f.state)
 	for state: GameState in [f.state, restored]:
 		Drawn.mend(state, spoilt)
 		assert_eq(BattleSystem.step_battle(f.repo, state, Drawn.ID).status, "complete")
 		assert_eq(Personnel.count(state, f.def[0], "dead"), 4, "50 * 80 / 1000")
-		var settled := SaveLoad.state_hash(state)
+		var settled := SaveLoad._state_hash(state)
 		assert_eq(BattleSystem.step_battle(f.repo, state, Drawn.ID).status, "complete")
-		assert_eq(SaveLoad.state_hash(state), settled, "the same day costs nothing twice")
-	assert_eq(SaveLoad.state_hash(f.state), SaveLoad.state_hash(restored))
+		assert_eq(SaveLoad._state_hash(state), settled, "the same day costs nothing twice")
+	assert_eq(SaveLoad._state_hash(f.state), SaveLoad._state_hash(restored))
 
 
 ## One unit's order to advance sets only its own fight going: two holders face to face keep the peace.
@@ -297,6 +297,6 @@ func test_an_advance_elsewhere_does_not_set_two_holders_on_each_other() -> void:
 	for code: String in [f.att[1], f.def[1]]:
 		assert_eq(_dead(f, code), 10)
 	var twin := Drawn.roundtrip(f.state)
-	var held := SaveLoad.state_hash(twin)
+	var held := SaveLoad._state_hash(twin)
 	assert_eq(BattleSystem.step_battle(f.repo, twin, Drawn.ID).status, "complete")
-	assert_eq(SaveLoad.state_hash(twin), held, "a retry of the same day is inert")
+	assert_eq(SaveLoad._state_hash(twin), held, "a retry of the same day is inert")

@@ -18,14 +18,10 @@ func test_training_does_not_remove_a_second_population() -> void:
 	assert_false(repo.order_costs["LEVY_RAISE"].cost.contains("population"))
 
 func test_split_caps_are_people_and_keep_equipment() -> void:
-	var split_script: GDScript = load("res://scripts/kernel/force/army_split.gd")
-	assert_true(split_script.has_method("element_shares"))
-	if not split_script.has_method("element_shares"):
-		return
-	assert_eq(split_script.element_shares(1268, 2, 600), [254, 254, 254, 253, 253])
-	assert_eq(split_script.element_shares(301, 2, 600), [151, 150])
-	assert_eq(split_script.element_shares(7, 8, 25), [3, 2, 2])
-	assert_eq(split_script.element_shares(1, 26, 25), [])
+	assert_eq(ArmySplit._element_shares(1268, 2, 600), [254, 254, 254, 253, 253])
+	assert_eq(ArmySplit._element_shares(301, 2, 600), [151, 150])
+	assert_eq(ArmySplit._element_shares(7, 8, 25), [3, 2, 2])
+	assert_eq(ArmySplit._element_shares(1, 26, 25), [])
 
 func test_population_write_cannot_erase_people_still_in_service() -> void:
 	var repo := SuiteData.repo()
@@ -73,7 +69,7 @@ func test_battle_round_failure_leaves_both_sides_and_morale_unchanged() -> void:
 	var tier := {"attacker_loss_permille": 100, "defender_loss_permille": 100,
 		"wounded_share_permille": 0, "attacker_morale": -10, "defender_morale": -10}
 	var result := BattleRounds._apply_round(repo, state, [p], [f], PendingRound.Toll.from_dict(tier), "invalid defender population", Callable(), "invalid-round")
-	assert_true(result.has("error"))
+	assert_false(result.is_ok())
 	assert_eq(state.to_dict(), before)
 
 func test_delivered_march_waits_for_a_valid_commander() -> void:
@@ -92,7 +88,7 @@ func test_delivered_march_waits_for_a_valid_commander() -> void:
 	var before: Dictionary = state.force.regiments[code].to_dict()
 	var courier := Courier.new(999, "", code)
 	var order := CourierOrder.March.new(Vector2i(12345, 67890))
-	var result := CourierArrivals.deliver_one(repo, state, courier, order)
+	var result := CourierArrivals._deliver_one(repo, state, courier, order)
 	assert_eq(result.type, "lapsed")
 	assert_eq(state.force.regiments[code].to_dict(), before)
 

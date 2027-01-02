@@ -85,7 +85,7 @@ func test_thirty_six_months_of_a_king_who_does_nothing() -> void:
 		if again.state.day == 1:
 			_leave_unheard(again)
 	assert_eq(again.state.tick, s.tick)
-	assert_eq(SaveLoad.state_hash(again.state), SaveLoad.state_hash(s), "the save plays on as the run it was taken from")
+	assert_eq(SaveLoad._state_hash(again.state), SaveLoad._state_hash(s), "the save plays on as the run it was taken from")
 
 
 ## After every day: no loan, and no plot before the first host has crossed.
@@ -194,9 +194,9 @@ func _kernel(s: GameState) -> Kernel:
 func _run(k: Kernel, kind: StringName, args: Array = []) -> Variant:
 	var id := k.post(kind, args)
 	k.step()
-	for out: Dictionary in k.drain_outbox():
-		if int(out["id"]) == id:
-			return out["reply"]
+	for out in k.drain_outbox():
+		if out.id == id:
+			return out.reply
 	return null
 
 
@@ -209,7 +209,7 @@ func _leave_unheard(k: Kernel) -> void:
 func _day(k: Kernel) -> void:
 	var out: DayReply = _run(k, &"advance_day")
 	while out.status == Progress.BLOCKED:
-		_run(k, &"resolve_battle_decision", [String(out.decision["token"]), Play.unattended_choice(repo, k.state, out.decision)])
+		_run(k, &"resolve_battle_decision", [out.decision.token, Play.unattended_choice(repo, k.state, out.decision)])
 		out = _run(k, &"advance_day")
 	if out.status != Progress.COMPLETE:
 		fail_test("day %d stopped: %s" % [k.state.absolute_day(), out])

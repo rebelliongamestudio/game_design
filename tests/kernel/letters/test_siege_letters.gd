@@ -16,8 +16,8 @@ func before_each() -> void:
 
 
 func _route(events: Array) -> void:
-	SiegeLetters.route(siege.repo, siege.state,
-		LettersOfTheDay.told_in(siege.repo, SiegeNews.of_rows(events), LettersOfTheDay.Teller.SIEGE))
+	SiegeLetters._route(siege.repo, siege.state,
+		LettersOfTheDay._told_in(siege.repo, SiegeNews.of_rows(events), LettersOfTheDay._Teller.SIEGE))
 	siege.brought()
 
 
@@ -57,9 +57,9 @@ func test_quiet_days_make_a_letter_a_week() -> void:
 
 func test_the_letter_offers_the_storm_while_there_is_a_way_in() -> void:
 	var letter: Missive = _letters()[0]
-	assert_eq(MissiveBoard.orders_of(siege.repo, siege.state, letter).size(), 0, "no ladders and no breach")
+	assert_eq(MissiveBoard._orders_of(siege.repo, siege.state, letter).size(), 0, "no ladders and no breach")
 	siege.state.siege.siege_to_write(Siege.of_town(siege.state, siege.town)).breach = true
-	var offers := MissiveBoard.orders_of(siege.repo, siege.state, letter)
+	var offers := MissiveBoard._orders_of(siege.repo, siege.state, letter)
 	assert_eq(offers.size(), 1)
 	assert_eq(offers[0].request.action_code, "SIEGE_ASSAULT")
 	assert_eq(offers[0].error, Msg.ok())
@@ -146,10 +146,10 @@ func test_each_end_has_its_own_words() -> void:
 func test_it_rides_to_the_capital() -> void:
 	siege.repo.balance["courier_base_km_per_day"] = 80.0
 	var before := _letters().size()
-	SiegeLetters.route(siege.repo, siege.state, SiegeNews.of_rows([_event("repulsed", {"ladders": true})]))
+	SiegeLetters._route(siege.repo, siege.state, SiegeNews.of_rows([_event("repulsed", {"ladders": true})]))
 	assert_eq(_letters().size(), before, "not yet with him")
 	var rider: Courier = siege.state.post.couriers.back()
-	assert_eq(CourierCard.carrying_words(siege.repo, siege.state, rider),
+	assert_eq(CourierCard._carrying_words(siege.repo, siege.state, rider),
 		Msg.make("courier.carrying", {"orders": [Msg.make("courier.order.siege_letter", {"town": siege.town})]}))
 	var saved := SuiteData.reloaded(siege.state)
 	assert_eq(saved.to_dict(), siege.state.to_dict(), "a save keeps the letter on the road")

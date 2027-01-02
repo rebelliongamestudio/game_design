@@ -34,8 +34,8 @@ func _open_land() -> Dictionary:
 	var near: Array = []
 	for b: Burg in session.kernel.data.burgs.values():
 		near.append(b.at)
-	for m: Dictionary in Elevation.landmarks(session.kernel.data):
-		near.append(m["pos"])
+	for m in Elevation.landmarks(session.kernel.data):
+		near.append(m.pos)
 	for y in range(40, img.get_height() - 40, 25):
 		for x in range(40, img.get_width() - 40, 25):
 			var id := MapIndex.id_at(img, Vector2i(x, y))
@@ -137,8 +137,8 @@ func test_leaving_manors_forgets_the_selected_manor() -> void:
 	assert_null(v._lines.line_mesh("Selection"), "no manor outline off MANORS")
 	assert_null(v._selection.target)
 
-func _frame_on(v: Map3DView, m: Dictionary, distance: float) -> void:
-	v.look_at_pack(m["pos"], distance)
+func _frame_on(v: Map3DView, m: Elevation.Landmark, distance: float) -> void:
+	v.look_at_pack(m.pos, distance)
 
 func test_no_marks_off_heights() -> void:
 	var v := _view()
@@ -147,27 +147,27 @@ func test_no_marks_off_heights() -> void:
 func test_far_out_only_the_big_ones_show() -> void:
 	var v := _view()
 	v.set_manor_theme("heights")
-	var top: Dictionary = Elevation.landmarks(session.kernel.data)[0]
+	var top := Elevation.landmarks(session.kernel.data)[0]
 	_frame_on(v, top, (v.get_node("Hud/Landmarks") as Map3DHudLandmarks).lod_far_view_m * 1.5)
 	var marks := v._hud.landmarks().marks()
 	assert_gt(marks.size(), 0)
 	for mk: Map3DLandmarkMark in marks:
-		assert_eq(int(Elevation.landmark_at(session.kernel.data, mk.cell)["lod"]), 0)
+		assert_eq(Elevation.landmark_at(session.kernel.data, mk.cell).lod, 0)
 	await wait_process_frames(3)  # and the HUD draws the marks and the legend without error
 	assert_gt(v._hud.landmarks().marks().size(), 0)
 
 func test_close_in_smaller_ones_join() -> void:
 	var v := _view()
 	v.set_manor_theme("heights")
-	var small: Dictionary = {}
-	for m: Dictionary in Elevation.landmarks(session.kernel.data):
-		if int(m["lod"]) == 2:
+	var small: Elevation.Landmark = null
+	for m in Elevation.landmarks(session.kernel.data):
+		if m.lod == 2:
 			small = m
 			break
-	assert_false(small.is_empty(), "the pack has near-only landmarks")
+	assert_not_null(small, "the pack has near-only landmarks")
 	_frame_on(v, small, LookTables.number("map3d_zoom_min_m") * 2.0)
 	var cells: Array = v._hud.landmarks().marks().map(func(mk: Map3DLandmarkMark) -> int: return mk.cell)
-	assert_true(int(small["cell"]) in cells)
+	assert_true(small.cell in cells)
 
 func test_marks_never_overlap() -> void:
 	var v := _view()
@@ -186,7 +186,7 @@ func test_marks_lie_wholly_in_the_view() -> void:
 	v.set_manor_theme("heights")
 	var frame := Rect2(Vector2.ZERO, v.size)
 	var seen := 0
-	for m: Dictionary in Elevation.landmarks(session.kernel.data).slice(0, 12):
+	for m in Elevation.landmarks(session.kernel.data).slice(0, 12):
 		for dist: float in [6000.0, 20000.0, 40000.0]:
 			_frame_on(v, m, dist)
 			for mk: Map3DLandmarkMark in v._hud.landmarks().marks():
@@ -197,17 +197,17 @@ func test_marks_lie_wholly_in_the_view() -> void:
 func test_hovering_a_mark_shows_its_tooltip_and_a_click_opens_its_card() -> void:
 	var v := _view()
 	v.set_manor_theme("heights")
-	var top: Dictionary = Elevation.landmarks(session.kernel.data)[0]
+	var top := Elevation.landmarks(session.kernel.data)[0]
 	_frame_on(v, top, 20000.0)
 	var mk: Map3DLandmarkMark = null
 	for m: Map3DLandmarkMark in v._hud.landmarks().marks():
-		if m.cell == int(top["cell"]):
+		if m.cell == top.cell:
 			mk = m
 	assert_not_null(mk)
 	var picked := v.pick_at(mk.pos)
-	assert_eq(str(picked), str(MapTarget.landmark(int(top["cell"]))))
+	assert_eq(str(picked), str(MapTarget.landmark(top.cell)))
 	v._picker.hover_pick(picked, mk.pos)
-	assert_true(v._picker.hover_tooltip().begins_with(String(top["name"])))
+	assert_true(v._picker.hover_tooltip().begins_with(top.name))
 	assert_ne(v._picker.hovered_kingdom(), "", "a landmark on land names its kingdom")
 	watch_signals(v)
 	v._selection.select_at(mk.pos)
@@ -246,10 +246,10 @@ func test_marks_keep_off_the_legend() -> void:
 	var v := _view()
 	v.set_manor_theme("heights")
 	var box := v._hud.heat_legend().rect()
-	var top: Dictionary = Elevation.landmarks(session.kernel.data)[0]
+	var top := Elevation.landmarks(session.kernel.data)[0]
 	_frame_on(v, top, 20000.0)
 	# Pan until the top landmark's ground point sits in the legend's box.
-	var xz := Map3DGeometry.pack_to_world(v._meta, top["pos"])
+	var xz := Map3DGeometry.pack_to_world(v._meta, top.pos)
 	var ground := Vector3(xz.x, v.context().height_at(xz), xz.y)
 	for i in 16:
 		var at := v._rig.camera().unproject_position(ground) / v._render_scale()

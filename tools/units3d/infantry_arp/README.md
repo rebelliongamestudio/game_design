@@ -1,7 +1,11 @@
 # Infantry: ARP short-sword + round-shield soldier (installed 2026-11-16)
 
-The game's infantry: `assets/3D/units/infantry/infantry.glb`, drawn by
-`scenes/models/units/infantry.tscn`. It replaced the ARP knight (`tools/units3d/soldier_arp/`, spec
+The skeleton, the clips, the sword and the shield of the game's infantry. His body is another's: the mail soldier's,
+which `tools/units3d/mail_soldier/install.py` puts in place of the one exported here (its README, "In the game"). So
+nothing exported here is copied into `assets/3D/units/infantry/` as it is; what is said below of the old body (its
+atlas, tunic mask, plate and mail) holds for the export, the first half of the way.
+
+The export's game file: `infantry.glb`, drawn by `scenes/models/units/infantry.tscn` once installed. It replaced the ARP knight (`tools/units3d/soldier_arp/`, spec
 2026-10-19-infantry-arp-knight-design (in git history)). Spec of this one:
 2026-11-16-infantry-arp-shortsword-design (in git history).
 
@@ -145,9 +149,9 @@ pair is regenerated (below) and appended to the GLB.
 
 ## The rings of the mail
 
-The body's map gives a mail ring some ten texels, and the source has no rings there but a black and white speckle. The rings are a small repeating tile instead, laid by the scene's material (`scenes/models/units/infantry.tscn` and `axemen.tscn`, the `detail_` fields) over the atlas:
+The body's map gives a mail ring some ten texels, and the source has no rings there but a black and white speckle. The rings are a small repeating tile instead, laid by the scene's material (`scenes/models/units/mail_soldier.tres`, the `detail_` fields; the rider of `cavalry.tscn` wears it too) over the atlas:
 
-- `tools/units3d/infantry_arp/mail_maps.py` draws the tile, linked rings woven four in one, 15.5 mm from ring to ring (half as large again as real mail, so that it is seen): `infantry_mail_rings.png`, what it does to the colour, and `infantry_mail_rings_n.png`, its relief, 512 texels a side; and `infantry_mail_mask.png`, where the body's classes say mail and the dark blots in it that they call cloth.
+- `tools/units3d/infantry_arp/mail_maps.py` draws the tile, linked rings woven four in one, 15.5 mm from ring to ring (half as large again as real mail, so that it is seen): `infantry_mail_rings.png`, what it does to the colour, and `infantry_mail_rings_n.png`, its relief, 512 texels a side; and `infantry_mail_mask.png`, where the body's classes say mail and the dark blots in it that they call cloth. The tile is in `assets/3D/units/infantry/`; this mask lies beside the source, in `textures/`, for the export alone, and the installed body has its own.
 - `tools/units3d/infantry_arp/mail_uv.py` gives the body's mail a second UV map in metres: a tube an arm, a leg and the trunk, each opened where it is seen least and laid flat, its rows round the limb. The rings are 0.90 to 1.12 of their size over nine tenths of the mail; the rows are 8 degrees off round the limb in the middle case and 34 in the worst tenth. The mesh gains no triangle; some 435 vertices are split by the seams.
 - `game_export.py` leaves only light and dark in the atlas under the mail, no speckle and no relief, with one roughness and one share of metal, and takes the class map's specks of tunic inside the mail out of the tunic mask: dyed, they would show between the rings.
 - `figure_front.gdshader` lays the tile as the scene's material does, with the relief turned by the second map's own directions. A figure whose material has no detail pays nothing for it.
@@ -204,13 +208,12 @@ The infantry and artillery policy rows are in `data/army/unit_locomotion.csv`.
 | --- | --- | --- | --- |
 | Heavy infantry | the fifteen | `heavy_infantry_parts/hip_shortsword_shield_falls_01.blend` | places by the length of his legs |
 | Axemen | the fifteen | `units/axemen/axemen_clips_24_falls.blend` | nothing |
-| Militia | the fifteen | `militia/militia_parts_14_horse_falls.blend` | the skirt (`tools/units3d/militia_arp/falls_cloth.py`) |
 | Spearman, halberdier | the twelve falls and rises | `units/spearman/spearman_rig_07_falls.blend`, `units/halberdier/halberdier_rig_03_falls.blend` | `tools/units3d/spearman/falls.py`: the pavise and the shaft; they fall from their own `BRACE` |
 | Archers | `STANDBY_` and `DEFEND_`, eight | `archer/arc_longbow_falls_01.blend` | `tools/units3d/archer_parts/falls.py`: the bow; `DEFEND_` starts and ends in the aim, his `GARRISON`, which the map plays for `DEFEND`; he does not kneel |
 
 The names, the lengths and the lying places are the infantry's for all of them, but for the pavise arms: from `DEFEND` they lie 0.20 m further forward, since that guard stands so much further forward, and from `BRACE` the pelvis is 0.28 m behind.
 
-How they are made is at the head of `falls.py`. The blow of a fall on the face, and where it ends, are from the captured death `DEATH_2`; the rest of both falls is posed by hand, on the heights a body falls through in that time. The rises and the kneel are posed by hand, since no capture gets up: a foot, a knee or the sword's fist that bears him stays where it is until the next one is down. A pass over the frames keeps the body, the sword and the shield out of the ground. `report()` measures each clip: ground, wrists, forearms, elbows, the largest turn in a frame, gear standing in the body. In the clips' own poses a wrist bends at most 20 degrees and a forearm is turned at most 65 from the thumb up; the first and last frames of the `DEFEND` clips are the installed shield wall, whose sword wrist is bent 50.
+How they are made is at the head of `falls.py`. The blow of a fall on the face, and where it ends, are from the captured death `DEATH_2`; the rest of both falls is posed by hand, on the heights a body falls through in that time. The rises and the kneel are posed by hand, since no capture gets up: a foot, a knee or the sword's fist that bears him stays where it is until the next one is down. A pass over the frames keeps the body, the sword and the shield out of the ground. `report()` measures each clip: ground, wrists, forearms, elbows, the largest turn in a frame, gear standing in the body. In the clips' own poses a wrist bends at most 20 degrees and a forearm is turned at most 65 from the thumb up; the first and last frames of the `DEFEND` clips are the installed shield wall, whose sword wrist is bent 50; the game's infantry and militia have that arm mended as they are built (`../militia_cloth/clips.py`).
 
 The work file is `assets/3D/model_wip/blender_output/infantry/infantry_shortsword_shield_falls_02.blend`, a copy of the source with these clips; the export runs on it. `game_export.py` ships the clips for any source that holds them all, loops `BRACE` and sets the kneel on the ground as the game skins it (`SETTLE`). With them the export's other clips, mesh and atlases come out as they were. `BRACE`'s loop is set in `infantry.glb.import`. `falls_review.gd` draws the installed man in them as the map dresses him; `tests/map3d/units/test_infantry_falls.gd` holds that each clip meets the next.
 
@@ -245,6 +248,8 @@ capture MARCH with `pivot_native.gd` (keys, quarter points and a 512 grid, `"bas
 
 Steps after the export:
 
+0. `../short_sword/swap.py` on the written file, for the infantry and the heavy infantry: the source's sword has a
+   star-shaped guard, the game's a straight bar (`../short_sword/README.md`).
 1. `.import` files: copies of the infantry's (loops, `force_disable_compression`, the pivot
    post-import script) with the paths renamed and `uid` / `path` / `dest_files` removed; one
    `--import` pass fills them.
@@ -268,8 +273,7 @@ ATTACK, the batch-2 clips with the axe grip). It keeps the contract and the auth
 so the export is the infantry's with ARM `axemen`: 9,105 tris, 70 bones, rest height 1.636 m,
 MARCH `stride_m` 1.4838 and `steps` 0.2121;0.9091 (the same walk: its legs match the infantry's to
 2e-7 m over a 420-phase capture), foot-lock offsets 36 / 41 mm, axe–leg gap 0.51 m. Its tunic mask
-is the infantry's byte for byte (not shipped twice); its realm tint is
-`scenes/map3d/materials/unit_realm_tint_axemen.tres` (the overlay must read the figure's own atlas).
+is the infantry's byte for byte. In the game he too wears the mail soldier's body, atlas and tint.
 Pivots: `pivot_mapping.py --arm axemen` with every infantry value; plan `axemen_pivot_plan.json`,
 fixture `tests/fixtures/axemen_pivot_mapping.json`. Scene `scenes/models/units/axemen.tscn` and the
 `army_models.tres` / `realm_tint.tres` rows were made in the editor; provider
@@ -290,7 +294,7 @@ file; the infantry's source and game file do not have it.
 ## What another arm's export sets
 
 An arm on this contract with its own source runs this export from a script of its own that sets the
-module's values first (`militia_arp/game_export.py`, `archer_parts/game_export.py`,
+module's values first (`archer_parts/game_export.py`,
 `spearman/game_export.py`). Beside the clip table, the gear and the lock, five of them are about
 sources that are not laid out like the infantry's:
 

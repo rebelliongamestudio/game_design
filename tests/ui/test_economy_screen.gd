@@ -226,7 +226,7 @@ func test_the_sale_button_gives_the_order_at_that_province() -> void:
 	assert_lt(session.kernel.state.realm.grain, grain)
 	assert_ne(page.told_text(), "", "what was applied is written under the levers")
 	assert_string_contains(page.price_text(), str(session.kernel.market.gold_a_cart(code, "civil")))
-	assert_eq(page.ahead_text(), page.ahead_line(MarketAhead.of(session.kernel.data, session.kernel.state, code,
+	assert_eq(page.ahead_text(), page.ahead_line(MarketAhead._of(session.kernel.data, session.kernel.state, code,
 		"civil").gold()), "the look ahead is begun anew")
 	page.show_place("")
 	await wait_process_frames(2)
@@ -255,14 +255,14 @@ func test_a_road_or_law_stands_only_where_it_would_bring_the_price_down() -> voi
 			page.show_pool(pool)
 			await wait_process_frames(2)
 			var levers := session.kernel.market.levers(code, pool)
-			var said := MarketAhead.of(repo, session.kernel.state, code, pool, levers)
+			var said := MarketAhead._of(repo, session.kernel.state, code, pool, levers)
 			var want: Array[String] = []
 			var tariff := -1
 			for i in levers.size():
 				var lever := levers[i]
 				if lever.kind == MarketLever.GOODS or lever.kind == MarketLever.HANDS:
 					want.append(lever.kind)
-				elif said.tells(i) and said.gold(i) < said.gold():
+				elif said._tells(i) and said.gold(i) < said.gold():
 					if lever.law == "tariff_rate":
 						if tariff < 0 or said.gold(i) < said.gold(tariff):
 							tariff = i

@@ -209,7 +209,7 @@ func __is_held() -> bool:
 func __read_step() -> bool:
 	if __is_held():
 		set_process(true)
-	elif __shown != null and is_inside_tree() and session.kernel.state != null:
+	elif __shown != null and is_inside_tree() and session.kernel.has_reign():
 		__read_again()
 	return true
 
@@ -1052,7 +1052,6 @@ func __gold_taken(request: ActionRequest) -> Dictionary[String, int]:
 ## What the first press is answered with: what the order throws away, and much gold with what is left of it.
 func __price_note(offer: OrderOffer) -> Label:
 	var taken := __gold_taken(offer.request)
-	var state := session.kernel.state
 	var said: Array = [] if not __is_much(taken) else taken.keys().map(func(purse: String) -> String:
 		return Words.say(session.kernel.names, TAKEN_FROM[purse], {"gold": Msg.grouped(taken[purse]),
 			"left": Msg.grouped(int(session.kernel.realm.figure(purse)) - taken[purse])}))

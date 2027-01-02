@@ -31,7 +31,7 @@ func __province() -> String:
 
 
 func __need(code: String, pool: String) -> int:
-	return MarketPrice.need(repo, RealmEconomy.people_of(repo, state, code), pool)
+	return MarketPrice._need(repo, RealmEconomy.people_of(repo, state, code), pool)
 
 
 ## The units that last `cover` per mille of a month against a month's need of `need`.
@@ -91,7 +91,7 @@ func test_what_is_eaten_goes_by_the_price_of_the_month_past() -> void:
 	var code := __province()
 	state.market.market_to_write(code).shelf("civil").price = 2000
 	var month := __settle_cut_off(code)
-	assert_eq(month.eaten["civil"], MarketPrice.eaten(repo, __need(code, "civil"), 2000))
+	assert_eq(month.eaten["civil"], MarketPrice._eaten(repo, __need(code, "civil"), 2000))
 	assert_lt(month.eaten["civil"], __need(code, "civil"))
 	assert_eq(month.eaten["strategic"], __need(code, "strategic"))
 
@@ -104,9 +104,9 @@ func test_each_price_takes_its_step_from_the_stock_as_it_stands() -> void:
 	__settle_cut_off(code)
 	var market := state.market.provinces[code]
 	for pool: String in GoodWorth.POOLS:
-		var asked := MarketPrice.asked(repo, MarketPrice.cover(repo, market.shelf(pool).stock, __need(code, pool)))
+		var asked := MarketPrice._asked(repo, MarketPrice._cover(repo, market.shelf(pool).stock, __need(code, pool)))
 		assert_ne(asked, 1000, "%s: the stock left asks another price" % pool)
-		assert_eq(market.shelf(pool).price, MarketPrice.next(repo, 1000, asked), pool)
+		assert_eq(market.shelf(pool).price, MarketPrice._next(repo, 1000, asked), pool)
 
 
 func test_a_shelf_keeps_the_price_of_a_month_ago() -> void:
@@ -135,12 +135,12 @@ func test_an_empty_market_is_short_and_never_below_nothing() -> void:
 		assert_eq(month.eaten[pool], 0, pool)
 		assert_eq(month.short[pool], __need(code, pool), pool)
 		assert_eq(state.market.provinces[code].shelf(pool).stock, 0, pool)
-		var stepped := MarketPrice.next(repo, ProvinceMarket.BASE_PRICE, MarketPrice.asked(repo, 0))
+		var stepped := MarketPrice._next(repo, ProvinceMarket.BASE_PRICE, MarketPrice._asked(repo, 0))
 		assert_gt(stepped, ProvinceMarket.BASE_PRICE, pool)
 		assert_eq(state.market.provinces[code].shelf(pool).price, stepped, pool)
 	var price := state.market.provinces[code].shelf("civil").price
 	month = __settle_cut_off(code)
-	assert_eq(month.short["civil"], MarketPrice.eaten(repo, __need(code, "civil"), price))
+	assert_eq(month.short["civil"], MarketPrice._eaten(repo, __need(code, "civil"), price))
 
 
 func test_a_market_with_less_than_is_wanted_is_eaten_bare() -> void:
@@ -183,8 +183,8 @@ func test_a_lost_province_has_no_market_and_opens_anew() -> void:
 		assert_eq(month.eaten[pool], need, "%s: it opens at the base price" % pool)
 		var opened := __stock_for(need, int(repo.bal("market_cover_normal")))
 		assert_eq(market.shelf(pool).stock, opened + month.made[pool] - need, pool)
-		var asked := MarketPrice.asked(repo, MarketPrice.cover(repo, market.shelf(pool).stock, need))
-		assert_eq(market.shelf(pool).price, MarketPrice.next(repo, 1000, asked), pool)
+		var asked := MarketPrice._asked(repo, MarketPrice._cover(repo, market.shelf(pool).stock, need))
+		assert_eq(market.shelf(pool).price, MarketPrice._next(repo, 1000, asked), pool)
 
 
 func test_the_market_moves_nothing_but_itself() -> void:
@@ -252,5 +252,5 @@ func test_every_reader_takes_the_need_under_the_laws() -> void:
 	var stock := __stock_for(need, int(repo.bal("market_open_cover")))
 	assert_eq(state.market.provinces[code].shelf("civil").stock, stock, "the opening of a market")
 	var answers := MarketAnswers.new(repo, func() -> GameState: return state)
-	assert_eq(answers.cover(code, "civil"), MarketPrice.cover(repo, stock, need), "the cover asked for")
-	assert_eq(DevNumbers.figure_at(repo, state, "market.%s.civil_stock" % code).most, 100.0 * need, "DEV MODE's limit")
+	assert_eq(answers.cover(code, "civil"), MarketPrice._cover(repo, stock, need), "the cover asked for")
+	assert_eq(DevNumbers._figure_at(repo, state, "market.%s.civil_stock" % code).most, 100.0 * need, "DEV MODE's limit")

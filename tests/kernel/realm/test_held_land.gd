@@ -49,7 +49,7 @@ func __part_of(s: GameState, town: String, permille: int) -> MonthYield:
 	for cell: int in SiegeSystem._taken_cells(repo, s, town):
 		var line := RealmEconomy.line_of(repo, s, cell)
 		@warning_ignore("integer_division")
-		out.add(MonthYield.new(int(line["tax"]) * permille / 1000, int(line["strategic"]) * permille / 1000, int(line["civil"]) * permille / 1000))
+		out.add(MonthYield.new(line.tax * permille / 1000, line.strategic * permille / 1000, line.civil * permille / 1000))
 	return out
 
 
@@ -86,7 +86,7 @@ func test_what_a_foe_holds_pays_his_realm_and_not_ours() -> void:
 	assert_eq([before.tax - now.tax, before.strategic - now.strategic, before.civil - now.civil], [all.tax, all.strategic, all.civil])
 	var share := __part_of(s, town, 300)
 	assert_true(HeldLand.month_of(repo, s, town).same_as(share))
-	assert_eq(TownStores.month_of_occupied(repo, s, town), share.strategic * TownStores.units_per_gold(repo))
+	assert_eq(TownStores._month_of_occupied(repo, s, town), share.strategic * TownStores.units_per_gold(repo))
 	var path := "economy.kingdoms.%s.treasury" % raider
 	var had := float(WorldFigures.value_of(repo, s, path))
 	HeldLand.pay_foes(repo, s)
@@ -113,7 +113,7 @@ func test_what_the_king_holds_abroad_lands_in_a_town_of_his() -> void:
 	var town := __town_of(s, raider)
 	__taken(s, town, ours)
 	var lord := 0
-	var inflow := TownStores.month_inflow(repo, s)
+	var inflow := TownStores._month_inflow(repo, s)
 	for t: String in inflow:
 		assert_true(TownStores.is_realm_town(repo, s, t))
 		lord += inflow[t].lord
@@ -145,16 +145,16 @@ func test_the_steward_the_card_and_the_ledger_say_what_the_purses_got() -> void:
 	params = letter.fact("held@" + won).text["params"]
 	assert_eq([params["tax"], params["strategic_as_strategic_carts"], params["civil_as_civil_carts"], params["share"]],
 		[Msg.num(share.tax), share.strategic, share.civil, 30])
-	params = MapCards.burg_card(repo, s, won).fact("taken_brings").text["params"]
+	params = MapCards._burg_card(repo, s, won).fact("taken_brings").text["params"]
 	assert_eq([params["tax"], params["strategic_as_strategic_carts"], params["civil_as_civil_carts"], params["share"]],
 		[Msg.num(share.tax), share.strategic, share.civil, 30])
 	for pool: String in ["tax", "strategic", "civil"]:
 		var told := 0
 		for cell: int in HeldLand.cells_of(repo, s, won):
-			told += int(LedgerLinks.yields(repo, s, "manor:%d" % cell, pool, "gold")[0].flow)
+			told += int(LedgerLinks._yields(repo, s, "manor:%d" % cell, pool, "gold")[0].flow)
 		assert_eq(told, share.of(pool), pool)
 	for cell: int in HeldLand.cells_of(repo, s, lost):
-		assert_eq(LedgerLinks.yields(repo, s, "manor:%d" % cell, "civil", "gold"), [] as Array[LedgerLink.Reading])
+		assert_eq(LedgerLinks._yields(repo, s, "manor:%d" % cell, "civil", "gold"), [] as Array[LedgerLink.Reading])
 
 
 func test_a_town_whose_land_is_the_realms_again_pays_in_full() -> void:
@@ -170,20 +170,20 @@ func test_the_letter_of_the_fall_says_what_the_land_pays() -> void:
 	var s := __campaign()
 	var lost := __town_of(s, ours)
 	__taken(s, lost, raider)
-	var said := MonthLetters.held_land(repo, s, lost)
+	var said := MonthLetters._held_land(repo, s, lost)
 	assert_eq(Msg.key_of(said), "letter.held.theirs")
 	assert_eq([said["params"]["tax"], said["params"]["share"], said["params"]["last"], said["params"]["months"]],
 		[Msg.num(__all_of(s, lost).tax), 30, 100, 6])
 	var won := __town_of(s, raider)
 	__taken(s, won, ours)
-	assert_eq(Msg.key_of(MonthLetters.held_land(repo, s, won)), "letter.held.ours")
+	assert_eq(Msg.key_of(MonthLetters._held_land(repo, s, won)), "letter.held.ours")
 	for town in [lost, won]:
-		assert_ne(Words.text(NameAnswers.of(repo, s), MonthLetters.held_land(repo, s, town)), "")
+		assert_ne(Words.text(NameAnswers._of(repo, s), MonthLetters._held_land(repo, s, town)), "")
 	var day := s.absolute_day()
-	var letter := MissiveWriter.battle_report(repo, s, [], SiegeNews.of_rows([
+	var letter := MissiveWriter._battle_report(repo, s, [], SiegeNews.of_rows([
 		{"kind": "siege_fallen", "town": lost, "host": "main", "days": 4, "day": day, "garrison_out": 1},
 		{"kind": "defeat_town_lost", "town": lost, "host": "main", "day": day, "gold": 8, "morale": 8}]))
 	assert_eq(Msg.key_of(letter.fact("held@" + lost).text), "letter.held.theirs")
-	SiegeLetters.route(repo, s, SiegeNews.of_rows([{"kind": "siege_ours_taken", "town": won, "days": 4, "sack": 0, "day": day}]))
+	SiegeLetters._route(repo, s, SiegeNews.of_rows([{"kind": "siege_ours_taken", "town": won, "days": 4, "sack": 0, "day": day}]))
 	var sent := (s.post.couriers.back().orders[0] as CourierOrder.Report).letter
 	assert_true(sent.facts.any(func(f: Missive.Fact) -> bool: return Msg.key_of(f.told()) == "letter.held.ours"))

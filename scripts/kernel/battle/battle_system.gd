@@ -286,22 +286,22 @@ static func __plan_round(repo: DataRepository, state: GameState, b: Battle, pair
 			tier.unit_loss_permille[code] = SmallForce._standing_loss_permille(repo, b, pair, code, came.eff,
 				int(came.loss_permille[code]) * context.loss_permille / 1000)
 			tier.unit_morale[code] = int(came.morale[code])
-			if int(came.morale[code]) < 0 and BattleTacticUse.clash(repo, state, b, code, pair._faced(side)):
+			if int(came.morale[code]) < 0 and BattleTacticUse._clash(repo, state, b, code, pair._faced(side)):
 				@warning_ignore("integer_division")
 				tier.unit_morale[code] = int(came.morale[code]) * int(repo.bal("battle_clash_morale_permille")) / 1000
 			if BattleCharge._charging(repo, state, b, code, pair._faced(side)):
 				out.charged.append(code)
 	var verdict := BattlePairs._verdict(repo, out.pairs, fit)
-	tier.tier = verdict["tier"]
+	tier.tier = verdict.tier
 	out.day = state.absolute_day()
 	out.number = n
 	out.tier = tier
 	for row in out.pairs:
 		out.att_power += row.outcome.att_power
 		out.def_power += row.outcome.def_power
-	out.odds = verdict["odds"]
+	out.odds = verdict.odds
 	out.roll = out.pairs[0].outcome.roll
-	out.eff = verdict["eff"]
+	out.eff = verdict.eff
 	out.reason = Msg.make("army.personnel.battle_round", {"outcome": outcome_word(repo, tier.tier),
 		"place": MapManors.field_label(repo, state, b.town, b.at()), "day": n, "attacker_lower": __order_word(repo, out.contexts["att"].kind),
 		"defender_lower": __order_word(repo, out.contexts["def"].kind)})
@@ -317,8 +317,8 @@ static func __finish_round(repo: DataRepository, state: GameState, b: Battle, le
 	var stance := func(c: String) -> String: return stance_of(state, c)
 	var results := BattleRounds._apply_round(repo, state, pending.att, pending.def, pending.tier, pending.reason, stance,
 		"battle:%d:round:%d" % [b.id, n])
-	if results.has("error"):
-		return results
+	if not results.is_ok():
+		return {"error": results.error}
 	_settle_family_losses(repo, state, b, pending, n)
 	var custody := _settle_defeated_holders(repo, state, b)
 	if custody.has("error"):
@@ -337,16 +337,16 @@ static func __finish_round(repo: DataRepository, state: GameState, b: Battle, le
 	b.last_resolved_day = state.absolute_day()
 	b.pending_round = null
 	b.quiet_since = -1
-	BattleTacticUse.settle(repo, state, b)
+	BattleTacticUse._settle(repo, state, b)
 	var broke: Array[BattleNews] = []
 	__settle_breaks(repo, state, b, broke, __routed(repo, pending))
 	left.append_array(BattleRetreat._exits(repo, state, b, __own_odds(pending)))
-	var fought := BattleNews.Round.of(b, pending, n, results, left)
+	var fought := BattleNews.Round.of(b, pending, n, results.tolls, left)
 	events.append(fought)
 	events.append_array(broke)
 	__strike_leavers(repo, state, b, on_their_way, events)
 	if fought.field.town != "":
-		NewsBus.post(repo, state, FoughtAtTown.of(fought))
+		NewsBus.post(repo, state, FoughtAtTown._of(fought))
 	if __emptied(repo, state, b, events, left):
 		return {"ended": true}
 	if BattleBreak._draw_due(repo, state, b):
@@ -416,7 +416,7 @@ static func _settle_defeated_holders(repo: DataRepository, state: GameState, bat
 		var codes: Array = battle.side(side).codes()
 		codes.sort()
 		for code: String in codes:
-			if MilitaryRoster.fit(state, code) > 0 or PrisonerSystem.held_counts(state, code).total() == 0:
+			if MilitaryRoster.fit(state, code) > 0 or PrisonerBatch.held_counts(state, code).total() == 0:
 				continue
 			var other := "def" if side == "att" else "att"
 			var receivers: Array = battle.side(other).units.filter(func(member: String) -> bool: return MilitaryRoster.fit(state, member) > 0)
@@ -432,10 +432,10 @@ static func _settle_defeated_holders(repo: DataRepository, state: GameState, bat
 ## The end of a storm whose men have no food left to attack (SiegeStorm).
 const NO_FOOD := "no_food"
 ## The end of a battle that is not fought out: its town fell to a side, or there is no more to fight for.
-const TOWN_FALLEN := "town_fallen"
-const CALLED_OFF := "called_off"
+const _TOWN_FALLEN := "town_fallen"
+const _CALLED_OFF := "called_off"
 ## A battle's end, by its code: the key of its words.
-const _ENDS := {TOWN_FALLEN: "army.warrant.end.town_fallen", CALLED_OFF: "army.warrant.end.called_off",
+const _ENDS := {_TOWN_FALLEN: "army.warrant.end.town_fallen", _CALLED_OFF: "army.warrant.end.called_off",
 	"rout_attacker": "army.warrant.end.rout_attacker", "rout_defender": "army.warrant.end.rout_defender",
 	"emptied": "army.warrant.end.emptied", "withdrawn": "army.warrant.end.withdrawn",
 	NO_FOOD: "army.warrant.end.no_food", SmallForceFate.BROKE_OUT: "army.warrant.end.broke_out",
@@ -444,11 +444,11 @@ const _ENDS := {TOWN_FALLEN: "army.warrant.end.town_fallen", CALLED_OFF: "army.w
 
 
 ## A day with no round and no attack that is `closing` (out of reach, but somebody stepped
-## up today: BattleDeployment.deploy_day), both sides clear of the
+## up today: BattleDeployment._deploy_day), both sides clear of the
 ## stand-off and a unit withdrawing: the first such day is kept on the battle
 ## (`quiet_since`); once battle_quiet_end_days have passed so, the battle ends
 ## ("withdrawn") and every withdrawing unit is let go, keeping its march order
-## and `disengaging`, marked `let_go` (the other side's units): BattleContacts.detect
+## and `disengaging`, marked `let_go` (the other side's units): BattleContacts._detect
 ## draws it into no new battle until it is apart from them
 ## (BattleRetreat._separated) or its march ends. Any other day forgets it. The exception to "withdrawing
 ## units stay contactable until actually apart" (GAME_RULES.md): two sides
@@ -520,8 +520,8 @@ static func close(repo: DataRepository, state: GameState, b: Battle, why: String
 	BattleReport._note(b, events)
 	BattleReport._close_book(repo, state, b.id)
 	NewsBus.post(repo, state, BattleOver._of(end))
-	if b.town != "" and not why in [TOWN_FALLEN, CALLED_OFF]:
-		NewsBus.post(repo, state, FoughtAtTown.of(end))
+	if b.town != "" and not why in [_TOWN_FALLEN, _CALLED_OFF]:
+		NewsBus.post(repo, state, FoughtAtTown._of(end))
 
 
 ## A round's outcome in words (battle_outcomes.csv's tier), the code for one the table does not hold.

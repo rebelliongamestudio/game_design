@@ -3,11 +3,11 @@ extends News
 ## A loan of the crown's falls due in a few months (CrownLoans).
 
 var months := 0   ## until its term
-@export_group(UNLESS_AT_REST)
+@export_group(_UNLESS_AT_REST)
 var loan: CrownLoan = null
 
 
-static func of(p_loan: CrownLoan, p_months: int) -> LoanComesDue:
+static func _of(p_loan: CrownLoan, p_months: int) -> LoanComesDue:
 	var out := LoanComesDue.new()
 	out.loan = p_loan.clone() as CrownLoan
 	out.months = p_months

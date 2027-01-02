@@ -42,7 +42,7 @@ func day_of_season() -> int:
 	return Calendar.day_of_season(tick(), day_of_month())
 
 
-## The season's code, one of Calendar.SEASONS.
+## The season's code, one of Calendar.__SEASONS.
 func season() -> String:
 	return Calendar.season_name(tick())
 

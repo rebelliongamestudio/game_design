@@ -42,7 +42,7 @@ func __lean_year(on: bool) -> void:
 		if on:
 			Hazards.add(s, "dearth", "Dearth", "", [], s.tick, -1, "event")
 		else:
-			Hazards.end_now(s, "dearth"))
+			Hazards._end_now(s, "dearth"))
 
 
 func __month(month: int) -> void:
@@ -74,9 +74,9 @@ func test_the_tables_name_what_is_there() -> void:
 	var kinds: Array[String] = ["encounter", BattleParley.KIND, BattleTacticChoice.KIND]
 	var hazards: Array = session.kernel.data.hazard_kinds.keys().map(func(kind: String) -> String: return kind.to_lower())
 	var events: Array = session.kernel.data.chapter_events.map(func(e: StoryEvent) -> String: return e.event_id)
-	var seasons: Array = GameState.SEASONS.duplicate()
+	var seasons: Array = GameState._SEASONS.duplicate()
 	for year: int in [1, 2, 3]:
-		seasons.append_array(GameState.SEASONS.map(func(season: String) -> String: return "%s_%d" % [season, year]))
+		seasons.append_array(GameState._SEASONS.map(func(season: String) -> String: return "%s_%d" % [season, year]))
 	for cue in cues:
 		assert_eq(cue.pieces.is_empty(), cue.code in SILENCES, cue.code + " has a piece")
 		for piece in cue.pieces:

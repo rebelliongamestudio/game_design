@@ -78,12 +78,12 @@ const RoutesAshore = preload("res://tools/map_import/routes_ashore.gd")
 ## export's unit shape: {"defs": [...]}, or {"error": ...} when the table is missing or malformed,
 ## so a re-import fails rather than silently dropping an arm.
 static func game_arm_defs(data: String) -> Dictionary:
-	DataRepository.last_error = ""
+	DataCsv.last_error = ""
 	var path := DataCsv.table_path(data, "game_arms")
 	var rows := DataCsv.parse_csv(path,
 			["unit_code", "label", "type", "rural_rate", "urban_rate", "crew", "power", "separate"])
-	if DataRepository.last_error != "" or rows.is_empty():
-		return {"error": "cannot read the game's own arms at %s: %s" % [path, DataRepository.last_error]}
+	if DataCsv.last_error != "" or rows.is_empty():
+		return {"error": "cannot read the game's own arms at %s: %s" % [path, DataCsv.last_error]}
 	var defs: Array = []
 	for row: Dictionary in rows:
 		defs.append({"name": String(row["unit_code"]), "label": String(row["label"]), "type": String(row["type"]),
@@ -249,7 +249,7 @@ func _active(entries: Array) -> Array[Dictionary]:
 ## with tools/bake_manors.gd); kept here as the name the rest of this
 ## script calls.
 func _drop_lone_surrogates(text: String) -> String:
-	return AzgaarJson.drop_lone_surrogates(text)
+	return AzgaarJson._drop_lone_surrogates(text)
 
 
 ## Even-odd scanline fill sampling pixel centers (x+0.5, y+0.5), writing
@@ -620,7 +620,7 @@ func _run() -> int:
 	# (a re-import). Authored content names realm slots, never Azgaar
 	# kingdoms, and the pack's realm_bindings.csv binds each slot to one of
 	# that map's kingdoms — so the check below is per map, not a global list.
-	var map_id := DataRepository.default_pack_id()
+	var map_id := DataRepository._default_pack_id()
 	var out_dir := ""
 	var user_args := OS.get_cmdline_user_args()
 	var i := 0
@@ -1283,7 +1283,7 @@ func _run() -> int:
 		return 1
 	# The sea's distance field: every pixel its distance to land
 	# in native px, for Map3DLayerSea's bands. Seconds of GDScript, once.
-	var sea_img := MapIndex.bake_sea_distance(biome_img)
+	var sea_img := MapIndex._bake_sea_distance(biome_img)
 	if not _save_png(sea_img, out_art + "/world_sea_distance.png"):
 		return 1
 	# the export draws some roads across a bay or down a river: they go round it, or beside it

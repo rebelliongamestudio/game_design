@@ -32,6 +32,9 @@ msgstr "步兵"
 msgid "army.arm.militia"
 msgstr "民兵"
 
+msgid "army.arm.scale_infantry"
+msgstr "鳞甲步兵"
+
 msgid "army.arm.spearman"
 msgstr "枪兵"
 
@@ -309,6 +312,9 @@ msgstr "更新的命令已先行送达。"
 
 msgid "army.task.newer_order"
 msgstr "已奉国王更新的命令行事"
+
+msgid "army.task.nobody_left"
+msgstr "已无一人"
 
 msgid "army.task.primary_received"
 msgstr "部队已接到任务。"
@@ -7152,6 +7158,15 @@ msgstr "你的王国在学问、手艺和火炮这条路上走了多远。你的
 
 msgid "data.book.renaissance.title"
 msgstr "文艺复兴"
+
+msgid "data.book.scale_infantry.lines"
+msgstr "对斧兵：攻 {axe_attack_signed}%，守 {axe_defence_signed}%|对步兵：攻 {foot_attack_signed}%，守 {foot_defence_signed}%|对枪兵：守 {spear_defence_signed}%|一个人的兵器和甲：鳞甲步兵 {scale_gold} 金，重步兵 {plate_gold} 金|行军：每天 {scale_km} 公里，重步兵 {plate_km} 公里"
+
+msgid "data.book.scale_infantry.rule"
+msgstr "身披钢鳞甲的步兵，甲片像鱼鳞一样一层压一层。刀剑斧头砍上去都会滑开，哪里的阵线快被斧兵劈开，就把他们派到哪里。尖的就不一样了：枪尖能从鳞片底下挑进去，枪兵和长戟兵都懂这个。他们比板甲便宜，走得也快一点，守在城墙后面差不多一样牢靠。"
+
+msgid "data.book.scale_infantry.title"
+msgstr "鳞甲步兵"
 
 msgid "data.book.seals.history"
 msgstr "圣奥尔本斯修道院的院长下葬那天，他的大印要拿到祭坛前，当着众人用锤子敲碎。1479 年阿拉贡国王胡安二世下葬时，他的一枚印也是这样敲碎的。"
@@ -16150,6 +16165,12 @@ msgstr "港口"
 msgid "data.icon.port.tooltip"
 msgstr "港口：船只与海上贸易往来于此。"
 
+msgid "data.icon.scale_infantry.label"
+msgstr "鳞甲步兵"
+
+msgid "data.icon.scale_infantry.tooltip"
+msgstr "身披钢鳞甲的步兵。刀剑斧头砍不透，枪尖却挡不住。"
+
 msgid "data.icon.shanty.label"
 msgstr "棚户区"
 
@@ -16399,6 +16420,12 @@ msgstr "小圆盾"
 msgid "data.kit.archers.shield.note"
 msgstr "背在身后的彩绘小盾"
 
+msgid "data.kit.axemen.arms.label"
+msgstr "前臂甲"
+
+msgid "data.kit.axemen.arms.note"
+msgstr "两臂各裹一片钢甲"
+
 msgid "data.kit.axemen.axe.label"
 msgstr "手斧"
 
@@ -16406,16 +16433,22 @@ msgid "data.kit.axemen.axe.note"
 msgstr "短白蜡木柄，带须斧头"
 
 msgid "data.kit.axemen.helmet.label"
-msgstr "锅形盔"
+msgstr "护鼻盔"
 
 msgid "data.kit.axemen.helmet.note"
-msgstr "窄檐圆顶钢盔"
+msgstr "尖顶钢盔，护条垂到鼻前"
+
+msgid "data.kit.axemen.legs.label"
+msgstr "小腿甲"
+
+msgid "data.kit.axemen.legs.note"
+msgstr "钢制小腿甲和膝甲"
 
 msgid "data.kit.axemen.mail.label"
-msgstr "锁子长甲"
+msgstr "锁子甲与罩衣"
 
 msgid "data.kit.axemen.mail.note"
-msgstr "长及膝部的锁子甲，外罩绿色战袍"
+msgstr "铁环甲，外罩束腰布衣"
 
 msgid "data.kit.axemen.shield.label"
 msgstr "圆盾"
@@ -16514,34 +16547,34 @@ msgid "data.kit.heavy_infantry.sword.note"
 msgstr "宽刃短剑，适于近身混战"
 
 msgid "data.kit.infantry.arms.label"
-msgstr "臂甲"
+msgstr "前臂甲"
 
 msgid "data.kit.infantry.arms.note"
-msgstr "前臂甲、肘甲和护手"
-
-msgid "data.kit.infantry.cuirass.label"
-msgstr "胸甲"
-
-msgid "data.kit.infantry.cuirass.note"
-msgstr "铆接板甲，内衬软甲"
+msgstr "两臂各裹一片钢甲"
 
 msgid "data.kit.infantry.helmet.label"
-msgstr "全覆盔"
+msgstr "护鼻盔"
 
 msgid "data.kit.infantry.helmet.note"
-msgstr "钢制，有眼缝和尖面甲"
+msgstr "尖顶钢盔，护条垂到鼻前"
 
 msgid "data.kit.infantry.legs.label"
-msgstr "腿甲"
+msgstr "小腿甲"
 
 msgid "data.kit.infantry.legs.note"
-msgstr "皮革外的大腿甲和膝甲"
+msgstr "钢制小腿甲和膝甲"
+
+msgid "data.kit.infantry.mail.label"
+msgstr "锁子甲与罩衣"
+
+msgid "data.kit.infantry.mail.note"
+msgstr "铁环甲，外罩束腰布衣"
 
 msgid "data.kit.infantry.shield.label"
-msgstr "熨斗形盾"
+msgstr "圆盾"
 
 msgid "data.kit.infantry.shield.note"
-msgstr "彩绘木盾，绿底白竖条"
+msgstr "木板拼成，带铁盾心"
 
 msgid "data.kit.infantry.sword.label"
 msgstr "短剑"
@@ -16553,7 +16586,7 @@ msgid "data.kit.militia.helmet.label"
 msgstr "铁帽盔"
 
 msgid "data.kit.militia.helmet.note"
-msgstr "亚麻头巾上的宽檐铁帽"
+msgstr "锁甲头巾上的宽檐铁帽"
 
 msgid "data.kit.militia.shield.label"
 msgstr "圆盾"
@@ -16568,10 +16601,40 @@ msgid "data.kit.militia.sword.note"
 msgstr "朴素的短刃"
 
 msgid "data.kit.militia.tunic.label"
-msgstr "束腰长衣"
+msgstr "绗缝棉衣"
 
 msgid "data.kit.militia.tunic.note"
-msgstr "束带毛呢长衣，长及膝部，染成本国颜色；内着长裤与绑腿"
+msgstr "填棉绗缝，腰间束带，长及大腿，染成本国颜色；内着长裤与皮靴"
+
+msgid "data.kit.scale_infantry.clothes.label"
+msgstr "内袍与衣袖"
+
+msgid "data.kit.scale_infantry.clothes.note"
+msgstr "鳞甲下的羊毛衣，染成本国的颜色"
+
+msgid "data.kit.scale_infantry.helmet.label"
+msgstr "面甲盔"
+
+msgid "data.kit.scale_infantry.helmet.note"
+msgstr "护住整个头的钢盔，面甲掀起"
+
+msgid "data.kit.scale_infantry.scales.label"
+msgstr "鳞甲"
+
+msgid "data.kit.scale_infantry.scales.note"
+msgstr "钢片如鱼鳞，层层缀在皮衣上，前面开衩好迈腿"
+
+msgid "data.kit.scale_infantry.shield.label"
+msgstr "圆盾"
+
+msgid "data.kit.scale_infantry.shield.note"
+msgstr "包钢的圆盾"
+
+msgid "data.kit.scale_infantry.sword.label"
+msgstr "短剑"
+
+msgid "data.kit.scale_infantry.sword.note"
+msgstr "剑身宽短，适合贴身混战"
 
 msgid "data.kit.spearman.cuirass.label"
 msgstr "胸甲"
@@ -20166,6 +20229,9 @@ msgstr "步兵"
 msgid "data.world_field.military_kingdoms___militia.label"
 msgstr "民兵"
 
+msgid "data.world_field.military_kingdoms___scale_infantry.label"
+msgstr "鳞甲步兵"
+
 msgid "data.world_field.military_kingdoms___spearman.label"
 msgstr "枪兵"
 
@@ -21688,6 +21754,9 @@ msgstr "{town}陷落，王室国库损失 {gold} 金，民心下降 {morale}。"
 msgid "letter.battle.defeat_town_lost_bare"
 msgstr "{town}陷落时，国库空空，百姓也已麻木：再没有什么可供夺走。"
 
+msgid "letter.battle.defeat_town_lost_conquest"
+msgstr "{town}是攻占来的，本不属于王国：丢了它，国库和民心都不受损，只有御前会议对您不满。"
+
 msgid "letter.battle.defeat_town_lost_gold"
 msgstr "{town}陷落，王室国库损失 {gold} 金。"
 
@@ -21952,6 +22021,15 @@ msgstr "{town}之围已解：{raider_realm}的大军已经撤走。"
 
 msgid "letter.battle.siege_lifted_rebels"
 msgstr "{town}之围已解：叛军已经撤走。"
+
+msgid "letter.battle.siege_lost_again"
+msgstr "{town}被围 {days_as_days}后，被{kingdom}夺回。残余的守军撤出城外。"
+
+msgid "letter.battle.siege_lost_again_slain"
+msgstr "{town}被围 {days_as_days}后，被{kingdom}夺回。守军无一幸存。"
+
+msgid "letter.battle.siege_lost_again_terms"
+msgstr "{town}被围 {days_as_days}后，依约打开城门，重归{kingdom}。守军按约定出城离去。"
 
 msgid "letter.battle.siege_mine_fell"
 msgstr "{raider_realm}在{town}城墙下的地道塌了，挖地道的人被埋在里面。"
@@ -23886,6 +23964,9 @@ msgstr "步兵"
 msgid "map.unit_type.militia.label"
 msgstr "民兵"
 
+msgid "map.unit_type.scale_infantry.label"
+msgstr "鳞甲步兵"
+
 msgid "map.unit_type.spearman.label"
 msgstr "枪兵"
 
@@ -24132,11 +24213,26 @@ msgstr "{town}之围已解。"
 msgid "news.siege.lifted_rebels"
 msgstr "{town}之围已解。"
 
+msgid "news.siege.lost_again"
+msgstr "{kingdom}夺回了{town}。"
+
+msgid "news.siege.passed_ours"
+msgstr "{town}从此永久归入您的王国。"
+
+msgid "news.siege.passed_theirs"
+msgstr "{town}从此永久归入{kingdom}。"
+
 msgid "news.siege.repulsed"
 msgstr "{town}守军击退了攻城。"
 
 msgid "news.siege.repulsed_rebels"
 msgstr "{town}守军击退了攻城。"
+
+msgid "news.siege.taken"
+msgstr "我军攻下了{town}。"
+
+msgid "news.siege.won_back"
+msgstr "我军夺回了{town}。"
 
 msgid "opinion.reason.audited"
 msgstr "王室的书记官查了他的{flow_lower}账目"
@@ -24149,6 +24245,9 @@ msgstr "私吞{flow_lower}被抓"
 
 msgid "opinion.reason.confided"
 msgstr "你向此人吐露了心事"
+
+msgid "opinion.reason.conquest_lost"
+msgstr "攻占的{town}得而复失（{stance}{axis}）"
 
 msgid "opinion.reason.crown_in_debt"
 msgstr "王室负债 {gold} 金"

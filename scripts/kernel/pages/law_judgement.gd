@@ -3,7 +3,7 @@ extends RefCounted
 ## What the council thinks of a decree: foretold before the king gives it, and the one who minds most once he
 ## has. The opinions themselves are the order's own (OpinionDrift, DevelopmentSystem, the law's cost_ops).
 
-const TROUBLE := "outcome.decree.cost"
+const __TROUBLE := "outcome.decree.cost"
 
 
 ## Who speaks against a decree, and why.
@@ -16,15 +16,15 @@ class Objection:
 
 ## What a decree of `law` to `value` would move in the council, as an outcome of the order: `work` is a copy
 ## of the state, and is written. Who proposed it this month is not moved against the king by it, as when the order is given.
-static func foretell(repo: DataRepository, work: GameState, law: String, value: String) -> OrderOutcome:
+static func _foretell(repo: DataRepository, work: GameState, law: String, value: String) -> OrderOutcome:
 	var out := OrderOutcome.new(CourierOrder.Decree.ACTION)
 	var was := LawSystem.decreed(repo, work, law)
 	if was == value:
 		return out
 	var rule := LawRule.def(repo, law)
 	var adviser := SuggestionGenerator.adviser(work, ActionRequest.make(out.action_code, {"law": law, "value": value}))
-	out.effects = EventEffects.apply(rule.cost_ops, work, repo, Msg.make(TROUBLE, {"law": law}), rule.line_of("cost_ops"), adviser)
-	var row := OpinionDrift.row_for(repo, out.action_code, LawDecrees.judged_by(repo, law, was, value))
+	out.effects = EventEffects.apply(rule.cost_ops, work, repo, Msg.make(__TROUBLE, {"law": law}), rule.line_of("cost_ops"), adviser)
+	var row := OpinionDrift.row_for(repo, out.action_code, LawDecrees.judged_params(repo, law, was, value))
 	if row != null:
 		out.drift = OpinionDrift.apply(repo, work, row.leaning, repo.action_named(out.action_code), row.monthly, adviser)
 	out.drift.append_array(OpinionDrift.decree_opinions(repo, work, law, value, adviser))
@@ -43,7 +43,7 @@ static func in_order(outcome: OrderOutcome) -> Array[String]:
 
 
 ## Who at the table minds the decree that was given most, null where nobody does.
-static func objection(state: GameState, outcome: OrderOutcome) -> Objection:
+static func _objection(state: GameState, outcome: OrderOutcome) -> Objection:
 	if not outcome.ok:
 		return null
 	var sums := outcome.judged()

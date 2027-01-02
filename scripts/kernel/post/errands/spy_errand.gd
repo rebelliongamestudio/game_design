@@ -11,5 +11,5 @@ func carried() -> Dictionary:
 	return Msg.make("courier.card.spy_errand")
 
 
-func close() -> CourierRide:
+func _close() -> CourierRide:
 	return SpySystem.observe(data, state, courier)

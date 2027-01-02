@@ -246,13 +246,13 @@ func turn_piece(ctx: Map3DContext, game: Map3DGameView, code: String, piece: Map
 		if piece.build.on_guard and game.clock_speed() > 0:
 			Map3DMarchMen.set_off(piece, code)  # in ranks each man takes his place anew
 		if piece.lag.men.is_empty():
-			_yaw[code] = Map3DUnitTurn.turn(repo, piece, from, to, delta, deg_to_rad(turn_deg_per_s), walks or piece.rally != null)
+			_yaw[code] = Map3DUnitTurn.turn(piece, from, to, delta, deg_to_rad(turn_deg_per_s), walks or piece.rally != null)
 		else:  # its men are on their feet: they turn themselves
 			Map3DUnitTurn.stop(piece)
 			_yaw[code] = Map3DMarchMen.turn_places(piece, from, to,
 				_days[code].speed(LookTables.number("time_day_seconds"), game.clock_speed()) if walks else 0.0, delta, game.clock_speed())
 		place.call(code, piece)  # re-seated: a long piece turned across a slope meets other ground
-	Map3DRally.step(repo, piece, code, delta, ctx.height_at)  # its men walking out of a battle
+	Map3DRally.step(piece, code, delta, ctx.height_at)  # its men walking out of a battle
 	Map3DMarchMen.step(piece, code, delta, game.clock_speed(), walks, ctx.height_at)
 
 

@@ -48,8 +48,8 @@ func _strands(g: LedgerPicture) -> Array:
 
 
 func test_two_accounts_are_two_strands_a_gap_apart() -> void:
-	var g := Ledger.galaxy(repo, state, {})
-	view.show_picture(LedgerScreen.worded(NameAnswers.of(repo, state), g), false)
+	var g := Ledger._galaxy(repo, state, {})
+	view.show_picture(LedgerScreen.worded(NameAnswers._of(repo, state), g), false)
 	view.settle_now()
 	var st := _strands(g)
 	assert_eq(st.size(), 2, "a venal marshal's word and the regiment's count")
@@ -62,8 +62,8 @@ func test_two_accounts_are_two_strands_a_gap_apart() -> void:
 
 
 func test_a_strand_is_picked_by_its_own_id() -> void:
-	var g := Ledger.galaxy(repo, state, {})
-	view.show_picture(LedgerScreen.worded(NameAnswers.of(repo, state), g), false)
+	var g := Ledger._galaxy(repo, state, {})
+	view.show_picture(LedgerScreen.worded(NameAnswers._of(repo, state), g), false)
 	view.settle_now()
 	var seg: Dictionary = _strands(g)[1]
 	var ends := view.seg_ends(seg)
@@ -91,8 +91,8 @@ func test_a_fractional_window_scale_draws_in_window_px() -> void:
 	root.size = Vector2i(1280, 720)
 	root.content_scale_factor = 1.5
 	view._fit_viewport()
-	var g := Ledger.galaxy(repo, state, {})
-	view.show_picture(LedgerScreen.worded(NameAnswers.of(repo, state), g), false)
+	var g := Ledger._galaxy(repo, state, {})
+	view.show_picture(LedgerScreen.worded(NameAnswers._of(repo, state), g), false)
 	view.settle_now()
 	var ws := view.window_scale()
 	assert_almost_eq(ws, 1.5, 1e-4, "the window scale follows the content scale")

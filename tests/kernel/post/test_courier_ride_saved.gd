@@ -22,7 +22,7 @@ func test_each_ride_is_read_back_in_its_class() -> void:
 	rides.append_array([CourierRide.Orders.new(), orders, decree, summons, waste, report, spy])
 	for ride in rides:
 		var back := CourierTold.new()
-		back.read(JSON.parse_string(JSON.stringify(CourierTold.of(ride).to_dict())))
+		back.read(JSON.parse_string(JSON.stringify(CourierTold._of(ride).to_dict())))
 		assert_eq(back.ride.get_script(), ride.get_script())
 		assert_eq(back.ride.to_dict(), ride.to_dict())
 		assert_true(back.ride.extra.is_empty())

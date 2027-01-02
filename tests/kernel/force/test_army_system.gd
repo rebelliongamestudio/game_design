@@ -69,9 +69,9 @@ func test_the_month_returns_wounded_and_the_days_eat_the_supplies() -> void:
 	# is eaten a day at a time.
 	var naval := r.is_naval
 	var mark1 := ArmyStores.morale_mark(repo, ArmyStores.supply_score(repo, use + 5, use), false)
-	var morale1 := 70 if naval else ArmyStores.drift_morale(70, mark1, int(repo.bal("army_morale_drift_per_month")))
+	var morale1 := 70 if naval else ArmyStores._drift_morale(70, mark1, int(repo.bal("army_morale_drift_per_month")))
 	var mark2 := ArmyStores.morale_mark(repo, ArmyStores.supply_score(repo, 5, use), false)
-	var expected := morale1 if naval else ArmyStores.drift_morale(morale1, mark2, int(repo.bal("army_morale_drift_per_month")))
+	var expected := morale1 if naval else ArmyStores._drift_morale(morale1, mark2, int(repo.bal("army_morale_drift_per_month")))
 	ArmySystem.settle_month(repo, s)
 	assert_eq(ArmySystem.wounded_count(repo, s, code), 200)
 	assert_eq(s.force.regiments[code].supplies, use + 5, "the month's end spends nothing itself")

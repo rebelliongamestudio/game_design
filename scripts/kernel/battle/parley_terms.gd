@@ -1,10 +1,10 @@
 class_name ParleyTerms
 extends StateRecord
-## What the two sides of a battle froze at contact (BattleRules.freeze): each side's law and
+## What the two sides of a battle froze at contact (BattleRules._freeze): each side's law and
 ## proposal on every clause, what they agreed and did not, and who is bound.
 
 
-@export_group(UNLESS_AT_REST)
+@export_group(_UNLESS_AT_REST)
 ## By clause.
 var agreed: Dictionary[String, Term] = {}
 var rejected: Dictionary[String, Split] = {}

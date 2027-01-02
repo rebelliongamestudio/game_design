@@ -1,7 +1,7 @@
 class_name KingReport
 extends StateRecord
 ## A battle report as the king is given it and as he keeps it (LettersData.battle_reports):
-## what MissiveWriter.king_report_payload saw that day, never changed after. A StateRecord.
+## what MissiveWriter._king_report_payload saw that day, never changed after. A StateRecord.
 
 
 var facts: Array[Missive.Fact] = []
@@ -12,7 +12,7 @@ var unit_readings: Dictionary[String, UnitReading] = {}   ## the realm's own uni
 var battle_id := -1
 var day := 0
 var event_tokens: Array[String] = []
-@export_group(UNLESS_AT_REST)
+@export_group(_UNLESS_AT_REST)
 var details: Told = null
 var key := ""   ## its battle and day: one is filed once
 var received_day := 0
@@ -40,7 +40,7 @@ class Told:
 	var equipment: Array[BattleRecord.Gear] = []
 	var supplies: Array[BattleRecord.Stores] = []
 	var family_changes: Array[BattleRecord.Grief] = []
-	@export_group(UNLESS_AT_REST)
+	@export_group(_UNLESS_AT_REST)
 	var foe_tactics: Array[String] = []   ## the tactics the foe was seen to use, each once
 	var hint: Hint = null   ## the commander's word, beside the truth
 	var quiet := false   ## its result does not open by itself (BattleRecord.quiet)
@@ -62,7 +62,7 @@ class Outcome:
 	extends StateRecord
 	var winner_label: Variant = ""    ## "our side", "their side" or neither, a message
 	var town_label := ""
-	@export_group(UNLESS_AT_REST)
+	@export_group(_UNLESS_AT_REST)
 	var why := ""
 	var winner := ""
 	var town := ""
@@ -78,7 +78,7 @@ class Personnel:
 
 class Own:
 	extends BattleRecord.Count
-	@export_group(UNLESS_AT_REST)
+	@export_group(_UNLESS_AT_REST)
 	var fled: Variant = null   ## the fit men who fled; null where the record did not say
 
 
@@ -89,7 +89,7 @@ class Foe:
 	var wounded := Bounds.new()
 	var captured := 0
 	var brought := 0
-	@export_group(UNLESS_AT_REST)
+	@export_group(_UNLESS_AT_REST)
 	var fled: Variant = null
 
 
@@ -98,6 +98,10 @@ class Bounds:
 	extends StateRecord
 	var lo := 0
 	var hi := 0
+
+	func _init(p_lo := 0, p_hi := 0) -> void:
+		lo = p_lo
+		hi = p_hi
 
 
 ## A decision of the battle and what was answered.
@@ -108,7 +112,7 @@ class Choice:
 	var day := 0
 	var selected := ""        ## "" while unanswered
 	var choice: Variant = ""  ## the label of what was chosen, a message
-	@export_group(UNLESS_AT_REST)
+	@export_group(_UNLESS_AT_REST)
 	var receipt: BattleEvent.Receipt = null
 
 	func _new_part(field: String) -> StateRecord:
@@ -133,7 +137,7 @@ class UnitReading:
 	var day := -1
 
 
-## Captives as the crown last saw or heard of them (BattlePresentation.custody_observations).
+## Captives as the crown last saw or heard of them (BattleReports.custody_observations).
 class CustodyReading:
 	extends StateRecord
 	var id := ""
@@ -163,7 +167,7 @@ class Settlement:
 	var battle_id := -1
 	var kind := ""   ## "spoils", or a prisoner_terms kind
 	var reason: Variant = ""
-	@export_group(UNLESS_AT_REST)
+	@export_group(_UNLESS_AT_REST)
 	var strategic := 0
 	var released := 0
 	var payments: Array[PrisonerProposal.Payment] = []

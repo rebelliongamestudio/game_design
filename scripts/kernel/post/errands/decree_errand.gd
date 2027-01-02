@@ -13,5 +13,5 @@ func carried() -> Dictionary:
 	return Msg.make("courier.decree", {"law_label": decree.law, "value_word": decree.value})
 
 
-func close() -> CourierRide:
+func _close() -> CourierRide:
 	return LawDecrees.deliver(data, state, courier, paid)

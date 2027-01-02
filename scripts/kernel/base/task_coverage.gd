@@ -15,7 +15,7 @@ static func _floor_div(a: int, b: int) -> int:
 	return a / b - (1 if a % b < 0 else 0)
 
 
-static func cell_of(repo: DataRepository, at_m: Vector2i) -> Vector2i:
+static func _cell_of(repo: DataRepository, at_m: Vector2i) -> Vector2i:
 	var c: int = _cell_m(repo)
 	return Vector2i(_floor_div(at_m.x, c), _floor_div(at_m.y, c))
 
@@ -26,8 +26,8 @@ static func cells_in_circle(repo: DataRepository, center_m: Vector2i, radius_m: 
 	var out: Array[Vector2i] = []
 	if radius_m < 0:
 		return out
-	var lo: Vector2i = cell_of(repo, center_m - Vector2i(radius_m, radius_m))
-	var hi: Vector2i = cell_of(repo, center_m + Vector2i(radius_m, radius_m))
+	var lo: Vector2i = _cell_of(repo, center_m - Vector2i(radius_m, radius_m))
+	var hi: Vector2i = _cell_of(repo, center_m + Vector2i(radius_m, radius_m))
 	var r2: int = radius_m * radius_m
 	for cy in range(lo.y, hi.y + 1):
 		for cx in range(lo.x, hi.x + 1):
@@ -44,15 +44,15 @@ static func _key(cell: Vector2i) -> String:
 	return "%d:%d" % [cell.x, cell.y]
 
 
-static func mark(coverage: Dictionary, cells: Array[Vector2i], day: int) -> void:
+static func _mark(coverage: Dictionary, cells: Array[Vector2i], day: int) -> void:
 	for cell in cells:
 		var k: String = _key(cell)
 		coverage[k] = maxi(int(coverage.get(k, -1)), day)
 
 
-static func searched_cells(coverage: Dictionary) -> int:
+static func _searched_cells(coverage: Dictionary) -> int:
 	return coverage.size()
 
 
-static func last_searched(coverage: Dictionary, cell: Vector2i) -> int:
+static func _last_searched(coverage: Dictionary, cell: Vector2i) -> int:
 	return int(coverage.get(_key(cell), -1))

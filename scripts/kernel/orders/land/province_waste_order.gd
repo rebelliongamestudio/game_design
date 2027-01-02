@@ -6,7 +6,7 @@ extends CrownOrder
 
 func refusal(fee: float) -> Dictionary:
 	var kept := ScorchedLand.refusal(data, state, String(params.get("province", "")))
-	return kept if not Msg.is_ok(kept) else short_of(fee + __riders_fee())
+	return kept if not Msg.is_ok(kept) else _short_of(fee + __riders_fee())
 
 
 func carry_out() -> void:

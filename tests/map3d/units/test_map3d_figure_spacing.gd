@@ -28,7 +28,7 @@ func test_entering_a_battle_keeps_the_figures_spacing() -> void:
 	LookTables.numbers["map3d_piece_size"] = 1.0
 	var state := preload("res://tests/fixtures/battle_scenario.gd").contact(repo, 10)
 	var ctx := Map3DContext.new(repo, {"pack_origin": [0, 0], "m_per_px": 50.0})
-	ctx.game.state_fn = func() -> GameState: return state
+	ctx.game.reign = ReignAnswers.of(ctx.game.repo, state)
 	ctx.cam.view_size = Vector2(2560, 1600)
 	ctx.cam.camera = Camera3D.new()
 	add_child_autofree(ctx.cam.camera)

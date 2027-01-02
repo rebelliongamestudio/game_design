@@ -15,7 +15,7 @@ class Day:
 
 
 	static func blocked(at: DayResolution) -> Day:
-		var day := Day.new(Progress.BLOCKED, at.pending_decision.duplicate(true))
+		var day := Day.new(Progress.BLOCKED, at.pending_decision.clone() as KingQuestion)
 		day.journal = at.journal.clone() as DayJournal
 		return day
 
@@ -40,11 +40,11 @@ var __in_parts: DayResolution = null
 ## The next piece of the phase under way (__run_pieces); 0 between phases.
 var __piece := 0
 ## Every province's wealth rate is worked out in that many pieces of the month's end.
-const WEALTH_SHARES := 4
+const __WEALTH_SHARES := 4
 ## As many columns walk their substep in one part of the day, and as many roads are laid in one: a
 ## few milliseconds, whatever the number on the march.
-const COLUMNS_A_PART := 12
-const ROADS_A_PART := 2
+const _COLUMNS_A_PART := 12
+const _ROADS_A_PART := 2
 ## What one piece of the month's end leaves for the next: the month split by purse, and the wealth
 ## rates so far. Empty between days: a day in parts always ends before anything else is asked.
 var __month_split: RealmEconomy.PurseSplit = null
@@ -73,7 +73,7 @@ func _init(d: DataRepository) -> void:
 ## end is a tick. This compatibility adapter leaves an unstarted thirtieth
 ## day for advance(); the game itself uses resolve_day for every boundary.
 ## Returns whether a day ended: false when a decision blocks it.
-func advance_day(state: GameState) -> bool:
+func _advance_day(state: GameState) -> bool:
 	if state.day >= Calendar.DAYS_PER_TICK and state.day_resolution == null:
 		return false
 	return resolve_day(state).status == Progress.COMPLETE
@@ -86,7 +86,7 @@ func resolve_decision(state: GameState, token: String, choice: String) -> Decisi
 	if not refusal.is_empty():
 		return DecisionReply.new(DecisionReply.FAILED, refusal)
 	var pending := state.day_resolution.pending_decision
-	var asked := String(pending.get("kind", "")) if pending.get("token", "") == token else ""
+	var asked := pending.kind if pending != null and pending.token == token else ""
 	if asked == BattleParley.KIND:
 		var talked := BattleParley.choose(data, state, token, choice)
 		if not talked.is_ok():
@@ -119,8 +119,8 @@ func resolve_decision(state: GameState, token: String, choice: String) -> Decisi
 ## replies RUNNING while the day has more; 0 runs it to its end.
 ## A day run in parts ends as the same day run whole.
 func resolve_day(state: GameState, close_month := false, parts := 0) -> Day:
-	if on_waiting_day.is_valid() and state.day_resolution != null and not state.day_resolution.pending_decision.is_empty():
-		on_waiting_day.call("day %d waits for an answer: %s" % [state.absolute_day(), state.day_resolution.pending_decision.get("kind", "")])
+	if on_waiting_day.is_valid() and state.day_resolution != null and state.day_resolution.pending_decision != null:
+		on_waiting_day.call("day %d waits for an answer: %s" % [state.absolute_day(), state.day_resolution.pending_decision.kind])
 	if __in_parts != null and is_same(__in_parts, state.day_resolution):
 		return __run_phases(state, parts)   # what opens a day is not run again between its parts
 	__in_parts = null
@@ -155,7 +155,7 @@ func __run_phases(state: GameState, parts: int) -> Day:
 	__in_parts = null
 	var left := parts
 	while state.day_resolution.phase_cursor < DayResolution.PHASES.size():
-		if not state.day_resolution.pending_decision.is_empty():
+		if state.day_resolution.pending_decision != null:
 			return Day.blocked(state.day_resolution)
 		var cursor := state.day_resolution.phase_cursor
 		var outcome := _resolve_phase(state, DayResolution.PHASES[cursor], parts > 0)
@@ -180,7 +180,7 @@ func __run_phases(state: GameState, parts: int) -> Day:
 
 ## The day is over: what it leaves to tell.
 func __end_day(state: GameState, ended: int, report: TickReport) -> Day:
-	outside = OutsideListener.of_the_day(state)
+	outside = OutsideListener._of_the_day(state)
 	var over := state.day_resolution
 	state.day_resolution = null
 	ArmyGroups.let_go(data, state)
@@ -211,7 +211,7 @@ func _offer_battle_event(state: GameState, id: int) -> Progress:
 			if event.receipt != null:
 				decided.receipt = event.receipt.clone() as BattleEvent.Receipt
 			today.journal.battles.append(decided)
-		today.pending_decision = {}
+		today.pending_decision = null
 	return offer
 
 
@@ -231,7 +231,7 @@ func _offer_parley(state: GameState, id: int) -> Progress:
 		if BattleParley.is_news(offer.duel) and not today.journal.has_battle_token(token):
 			today.journal.battles.append(BattleNews.Duel.of(battle, token, BattleParley.crown_side(state, battle), offer.duel,
 				BattleNews.Field.of(battle)))
-		today.pending_decision = {}
+		today.pending_decision = null
 	return offer
 
 
@@ -276,7 +276,10 @@ func _resolve_phase(state: GameState, phase: String, in_parts := false) -> Progr
 						columns[code] = column
 			DayResolution.edit_of(state).march_entries = columns
 		"COURIERS":
-			CourierArrivals.ride_day(data, state)
+			var paid: Array[Change.OfMetric] = []
+			CourierArrivals.ride_day(data, state, paid)
+			if not paid.is_empty():
+				state.orders.file_lines(LawEffects.OUTCOME, Msg.make("law.effects_paid"), paid)
 		"AI_AND_SCOUT":
 			return __run_pieces([
 				func() -> void:
@@ -295,12 +298,12 @@ func _resolve_phase(state: GameState, phase: String, in_parts := false) -> Progr
 			# a town of the crown's that is offered terms, or a mine of the crown's that gives way, is put to
 			# the player first; once he has answered, the phase begins again
 			var asked := SiegeTerms.question(data, state)
-			if asked.is_empty():
+			if asked == null:
 				asked = SiegeMine.question(data, state)
-			if not asked.is_empty():
+			if asked != null:
 				DayResolution.edit_of(state).pending_decision = asked
 				return Progress.new(Progress.BLOCKED, asked)
-			HostSieges.settle_day(data, state)
+			SiegesDay.settle_day(data, state)
 		"RAIDS":
 			takings = RaidSystem.settle_day(data, state)
 			# a raiding host that has left the crown's land leaves its beat
@@ -315,6 +318,7 @@ func _resolve_phase(state: GameState, phase: String, in_parts := false) -> Progr
 			return __run_pieces([
 				func() -> void:
 					__supply = SupplyToday.new()
+					TownStores.reconcile(data, state, TownPasses.besieged_towns(data, state))
 					SupplyLines.day_step(data, state, CourierSystem.riders(state), __supply),
 				func() -> void:
 					ArmyStores.eat_day(data, state, __supply)
@@ -351,7 +355,7 @@ func _resolve_phase(state: GameState, phase: String, in_parts := false) -> Progr
 			return __run_pieces([
 				func() -> void:
 					if not state.day_resolution.month_end:
-						CourtHappenings.of_the_day(data, state, events, state.day_resolution.day),
+						CourtHappenings._of_the_day(data, state, events, state.day_resolution.day),
 				func() -> void: events.open_day(state),
 				func() -> void: FirstMonthLetters.settle_works(data, state),
 				func() -> void: __fair_horse = FirstMonthLetters.horse_fair_days(data, state, "cavalry"),
@@ -415,7 +419,7 @@ func _resolve_battles(state: GameState, in_parts := false) -> Progress:
 	return Progress.new()
 
 
-## The columns' share of the substep; whether they have all walked it. With `in_parts` COLUMNS_A_PART
+## The columns' share of the substep; whether they have all walked it. With `in_parts` _COLUMNS_A_PART
 ## of them a call: with more on the march, what follows (__open_substep) has a part of its own. After
 ## the day's last the roads of those that were sent another way are laid.
 func __march_on(state: GameState, in_parts: bool) -> bool:
@@ -423,14 +427,14 @@ func __march_on(state: GameState, in_parts: bool) -> bool:
 	if __march == null:
 		__march = ArmyMarch.begin_step(data, state, today.substep_count, today.substep_index, today.march_entries, __roads_due)
 	__march.columns = today.march_entries   # taken to write anew in each part
-	var some := COLUMNS_A_PART if in_parts else __march.codes.size()
+	var some := _COLUMNS_A_PART if in_parts else __march.codes.size()
 	var last := today.substep_index == today.substep_count - 1
 	if not __march.is_over():
 		ArmyMarch.march_columns(data, state, __march, some)
 		if in_parts and (__march.codes.size() > some or (last and not __roads_due.is_empty())):
 			return false
 	if last and not __roads_due.is_empty():
-		ArmyMarch.lay_roads(data, state, __roads_due, ROADS_A_PART if in_parts else __roads_due.size())
+		ArmyMarch.lay_roads(data, state, __roads_due, _ROADS_A_PART if in_parts else __roads_due.size())
 		return not in_parts
 	return true
 
@@ -529,7 +533,7 @@ func advance(state: GameState) -> TickReport:
 	if state.tick == 0 and state.day_resolution == null:
 		__restore_day(DayJournal.new())
 		var report := _settle_month(state)
-		outside = OutsideListener.of_the_day(state)   # the month before the reign: the first day does not tell of it
+		outside = OutsideListener._of_the_day(state)   # the month before the reign: the first day does not tell of it
 		return report
 	var out := resolve_day(state, true)
 	return out.report if out.status == Progress.COMPLETE else null
@@ -537,7 +541,7 @@ func advance(state: GameState) -> TickReport:
 
 ## What moves a purse at the month's end, as the month settles it (__month_pieces), a piece at a time: for
 ## a copy of the state and an engine of its own (MonthAhead), since it writes this one's report.
-func purse_pieces(work: GameState) -> Array[Callable]:
+func _purse_pieces(work: GameState) -> Array[Callable]:
 	last_month_report = TickReport.new()
 	var pieces: Array[Callable] = [
 		func() -> void: __month_income(work, last_month_report),
@@ -585,7 +589,7 @@ func __month_pieces(state: GameState) -> Array[Callable]:
 		func() -> void: ProvinceMarkets.settle_month(data, state, TownPasses.besieged_seats(data, state)),
 		func() -> void: __month_goods(state, last_month_report),
 	]
-	for share in WEALTH_SHARES:
+	for share in __WEALTH_SHARES:
 		pieces.append(__month_wealth.bind(state, share))
 	pieces.append_array([
 		func() -> void: __month_towns(state),
@@ -604,12 +608,12 @@ func __month_pieces(state: GameState) -> Array[Callable]:
 	return pieces
 
 
-## Share `share` of the provinces' wealth rates (WEALTH_SHARES); the last settles the tiers.
+## Share `share` of the provinces' wealth rates (__WEALTH_SHARES); the last settles the tiers.
 func __month_wealth(state: GameState, share: int) -> void:
 	if share == 0:
 		__wealth_rates = {}
-	__wealth_rates.merge(Intel.wealth_rates(data, state, share, WEALTH_SHARES))
-	if share == WEALTH_SHARES - 1:
+	__wealth_rates.merge(Intel.wealth_rates(data, state, share, __WEALTH_SHARES))
+	if share == __WEALTH_SHARES - 1:
 		# The provinces' wealth tiers are settled with the month: state, so
 		# no reader's timing can decide what a spy's report says.
 		state.land.set_wealth(Intel.tiers_of(__wealth_rates))
@@ -744,7 +748,7 @@ func __month_turn(state: GameState, r: TickReport) -> void:
 			if not "grudge" in c.flags:
 				c.flags.append("grudge")
 		r.promise_events.append(promise)
-	r.relationship_deltas.append_array(CourtHappenings.settle_debate(data, state))
+	r.relationship_deltas.append_array(CourtHappenings._settle_debate(data, state))
 	# After the month's opinions have moved, before the council's matter is chosen; the new
 	# tie first, since a faction holds together by its members' ties.
 	r.relationship_deltas.append_array(CourtTies.settle_month(data, state))
@@ -826,8 +830,8 @@ func __month_costs(state: GameState, r: TickReport) -> void:
 		_apply(r, state, "lord_civil", float(int(roundf(float(people) / 1000.0 * data.bal("harvest_civil_per_1000")))),
 			Msg.make("world.month.harvest"))
 	var built := ManorBuildings.crown_building_effects(data, state)
-	_apply(r, state, "lord_gold", float(int(built["treasury"])), Msg.make("world.month.rents"))
-	_apply(r, state, "lord_civil", float(int(built["grain"])), Msg.make("world.month.mills"))
+	_apply(r, state, "lord_gold", float(int(built.gold)), Msg.make("world.month.rents"))
+	_apply(r, state, "lord_civil", float(int(built.grain)), Msg.make("world.month.mills"))
 	# The floor is a line like any other (invariant 4): what could not be
 	# eaten is written off with its reason, never cut silently.
 	for pool: String in ["grain", "lord_civil"]:
@@ -837,7 +841,7 @@ func __month_costs(state: GameState, r: TickReport) -> void:
 	if data.bal("economy_check_full") > 0.0:
 		var bad := RealmEconomy.check_full(data, state)
 		if not bad.is_empty():
-			push_error("economy_check_full: %d province(s) differ from the cache: %s" % [bad.size(), str(bad[0])])
+			push_error("economy_check_full: %d province(s) differ from the cache, %s first" % [bad.size(), bad[0]])
 
 
 func _drift(state: GameState, r: TickReport) -> void:
@@ -854,9 +858,9 @@ func _drift(state: GameState, r: TickReport) -> void:
 	# chapel's sermons, a hall's order, its walls (the gold and the goods
 	# are settled with the month, in _settle_economy).
 	var built := ManorBuildings.crown_building_effects(data, state)
-	_apply(r, state, "church_opinion", float(built["church_opinion"]), Msg.make("world.month.chapels"))
-	_apply(r, state, "peasant_contentment", float(built["peasant_contentment"]), Msg.make("world.month.lords_in_residence"))
-	_apply(r, state, "unrest", float(built["unrest"]), Msg.make("world.month.walls"))
+	_apply(r, state, "church_opinion", built.church, Msg.make("world.month.chapels"))
+	_apply(r, state, "peasant_contentment", built.contentment, Msg.make("world.month.lords_in_residence"))
+	_apply(r, state, "unrest", built.unrest, Msg.make("world.month.walls"))
 	# The hazards' toll on the realm (a lean year's hunger, PROLOGUE_ACTS.md §3.4).
 	for toll in Hazards.realm_toll(data, state):
 		_apply(r, state, toll.metric, toll.delta, toll.reason)

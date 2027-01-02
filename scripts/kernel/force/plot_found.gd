@@ -7,7 +7,7 @@ var family := ""
 var gold := 0
 
 
-static func of(p_kingdom: String, p_family: String, p_gold: int) -> PlotFound:
+static func _of(p_kingdom: String, p_family: String, p_gold: int) -> PlotFound:
 	var out := PlotFound.new()
 	out.kingdom = p_kingdom
 	out.family = p_family

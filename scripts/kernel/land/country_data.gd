@@ -23,7 +23,7 @@ var development_log: Array[Change.Entry] = []
 var territory_log: Array[Change.Entry] = []
 ## One line per transfer, building, work or focus, about the cell; its `kind` is one of ChangeLog's (OWNER, BUILT, …).
 var manor_log: Array[Change.Entry] = []
-@export_group(SAVED_BY_HAND)
+@export_group(_SAVED_BY_HAND)
 ## The `revision` at which a hazard was last laid or ended: a change key, not saved.
 var hazards_revision := 0
 

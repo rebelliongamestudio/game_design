@@ -86,7 +86,7 @@ func test_rumour_arrives_before_the_invasion() -> void:
 	for h: RaidHost in repo.raid_hosts:
 		if first == "" and h.appear_day == _first_appear():
 			first = h.host_code
-	var place := Words.text(NameAnswers.of(repo, s), MapManors.place_label(repo, s, MapCoords.metres_to_pack(repo, EnemyHost.home_m(repo, s, first))))
+	var place := Words.text(NameAnswers._of(repo, s), MapManors.place_label(repo, s, MapCoords.metres_to_pack(repo, EnemyHost.home_m(repo, s, first))))
 	assert_true(" ".join(_texts(m)).contains(place), "it says where they gather: " + place)
 	for t: String in _texts(m):
 		assert_false(_has_digit(t.replace(place, "")), "a rumour gives no figure: " + t)
@@ -176,7 +176,7 @@ func test_scout_report_names_a_credible_estimate() -> void:
 		assert_true((facts["foe_troops"] as Missive.Span).lo <= men and men <= (facts["foe_troops"] as Missive.Span).hi,
 			"men %d within the estimate" % men)
 		assert_lt((facts["foe_troops"] as Missive.Span).lo, (facts["foe_troops"] as Missive.Span).hi, "an estimate, never the exact roll")
-		assert_eq(Words.text(NameAnswers.of(repo, s), facts["foe_troops"].label),
+		assert_eq(Words.text(NameAnswers._of(repo, s), facts["foe_troops"].label),
 			repo.intel_facts["foe_troops"].label, "labelled by intel_facts.csv")
 	# a spy far from every foe reports none
 	var home := MapManors.home_province(repo, s)
@@ -319,7 +319,7 @@ func test_save_and_load_mid_invasion_changes_nothing() -> void:
 	SaveLoad.save_game(b, path)
 	var c := SuiteData.load_file(repo, path)
 	_invade(TickEngine.new(repo), c, Straight.DAYS - 20)
-	assert_eq(SaveLoad.state_hash(c), SaveLoad.state_hash(a.state), "a save mid-invasion plays on the same")
+	assert_eq(SaveLoad._state_hash(c), SaveLoad._state_hash(a.state), "a save mid-invasion plays on the same")
 
 
 ## The minds and their letters draw no random number: the stream's STATE
@@ -337,7 +337,7 @@ func test_the_minds_and_their_letters_draw_no_random_number() -> void:
 		var ev := Play.hosts_tell(s, EnemyAi.step_day.bind(repo, s))
 		ev.append_array(Play.hosts_tell(s, EnemyAi._think_day.bind(repo, s)))
 		var letters := __rumours(s)
-		letters.append(MissiveWriter.host_news(repo, s, ev))
+		letters.append(MissiveWriter._host_news(repo, s, ev))
 		events += ev.size()
 		if s.rng.to_dict() != before:
 			drawn.append(d)

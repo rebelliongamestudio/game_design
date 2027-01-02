@@ -27,11 +27,11 @@ func test_inked_marks_by_layer_in_code_order() -> void:
 	var sheet := MarkLook.inked(repo, "sheet")
 	var fine := MarkLook.inked(repo, "fine")
 	assert_gt(sheet.size(), 0)
-	for m: Dictionary in sheet:
-		assert_eq(looks[m["type"]].layer, "sheet")
-	for m: Dictionary in fine:
-		assert_eq(looks[m["type"]].layer, "fine")
-	var codes: Array = sheet.map(func(m: Dictionary) -> String: return String(m["code"]))
+	for m in sheet:
+		assert_eq(looks[m.mark.type].layer, "sheet")
+	for m in fine:
+		assert_eq(looks[m.mark.type].layer, "fine")
+	var codes: Array = sheet.map(func(m: MarkLook.Inked) -> String: return m.mark.code)
 	var sorted := codes.duplicate()
 	sorted.sort()
 	assert_eq(codes, sorted)
@@ -41,19 +41,19 @@ func test_inked_marks_by_layer_in_code_order() -> void:
 func test_a_type_not_in_the_table_is_never_inked() -> void:
 	var code: String = repo.markers.keys()[0]
 	repo.markers[code].type = "not_a_type"
-	for m: Dictionary in MarkLook.inked(repo, ""):
-		assert_ne(String(m["code"]), code)
+	for m in MarkLook.inked(repo, ""):
+		assert_ne(m.mark.code, code)
 
 
 func test_near_is_nearest_first_and_capped() -> void:
 	var all := MarkLook.inked(repo, "")
-	var m: Dictionary = all[0]
-	var at: Vector2 = m["at"]
+	var m := all[0].mark
+	var at := m.at
 	var near := WarMarks.near(repo, at + Vector2(0.5, 0.0), 5000.0, 3)
 	assert_eq(near.size(), 3)
-	assert_eq(String(near[0]["code"]), String(m["code"]))
-	assert_lte(float(near[0]["distance_km"]), float(near[1]["distance_km"]))
-	assert_lte(float(near[1]["distance_km"]), float(near[2]["distance_km"]))
+	assert_eq(near[0].mark.code, m.code)
+	assert_lte(near[0].km, near[1].km)
+	assert_lte(near[1].km, near[2].km)
 	assert_eq(WarMarks.near(repo, at, 0.0001, 3).size(), 1, "only the one standing there")
 
 

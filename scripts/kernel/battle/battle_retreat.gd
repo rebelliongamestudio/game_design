@@ -10,7 +10,7 @@ const __FLED: Array[String] = ["rout", "retreat", "evade"]
 
 
 ## Turning home requests withdrawal while leaving the army exposed in contact.
-static func withdraw_homeward(_repo: DataRepository, state: GameState, _events: Array[BattleNews]) -> void:
+static func _withdraw_homeward(_repo: DataRepository, state: GameState, _events: Array[BattleNews]) -> void:
 	for battle: Battle in Battle.edit_all(state):
 		for side: String in Battle.SIDES:
 			if (battle.side(side).units as Array).any(func(code: String) -> bool: return EnemyHost.homeward(state, code)):
@@ -76,11 +76,20 @@ static func _start_retreat(repo: DataRepository, state: GameState, code: String,
 	if abandoned > 0:
 		var at := Units.at_m(repo, state, code)
 		var source := "withdrawal:%d:%s:%d" % [battle.id, code, state.absolute_day()]
-		battle.flight.abandoned_supplies[source] = {"unit": code, "side": Battle.side_of(battle, code),
-			"x_m": at.x, "y_m": at.y, "amount": abandoned,
-			"reason": Msg.make("battle.reason.food_abandoned")}
-	battle.flight.withdrawal_costs.append({"code": code, "morale": -loss, "supplies": -abandoned,
-		"reason": Msg.make("battle.reason.rear_guard")})
+		var left := Battle.Leftover.new()
+		left.unit = code
+		left.side = Battle.side_of(battle, code)
+		left.x_m = at.x
+		left.y_m = at.y
+		left.amount = abandoned
+		left.reason = Msg.make("battle.reason.food_abandoned")
+		battle.flight.abandoned_supplies[source] = left
+	var cost := Battle.WithdrawalCost.new()
+	cost.code = code
+	cost.morale = -loss
+	cost.supplies = -abandoned
+	cost.reason = Msg.make("battle.reason.rear_guard")
+	battle.flight.withdrawal_costs.append(cost)
 	return true
 
 
@@ -114,7 +123,7 @@ static func _at_refuge(repo: DataRepository, state: GameState, code: String) -> 
 	if before != "":
 		var ahead := Units.record(state, before)
 		return (Units.is_foe(state, before) == Units.is_foe(state, code) \
-				or ArmySystem.realm_of(repo, before, state) == ArmySystem.realm_of(repo, code, state)) \
+				or Units.realm_of(repo, before, state) == Units.realm_of(repo, code, state)) \
 			and (ahead == null or (ahead.order != ArmySystem.ORDER_MARCH and not ahead.tie.battle_retreat))
 	return entry.x_m == entry.dest_x_m and entry.y_m == entry.dest_y_m
 
@@ -253,7 +262,7 @@ static func call_off(state: GameState, id: int, repo: DataRepository = null, vic
 	if battle == null:
 		return
 	var events: Array[BattleNews] = []
-	BattleSystem.close(repo, state, battle, BattleSystem.TOWN_FALLEN if victorious_side != "" else BattleSystem.CALLED_OFF, events, [], victorious_side)
+	BattleSystem.close(repo, state, battle, BattleSystem._TOWN_FALLEN if victorious_side != "" else BattleSystem._CALLED_OFF, events, [], victorious_side)
 	state.battle.take_off([id])
 
 

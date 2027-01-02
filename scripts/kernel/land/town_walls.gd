@@ -36,7 +36,7 @@ static func has_walls(repo: DataRepository, state: GameState, town: String) -> b
 
 
 ## The wall the crown is building round it, null for none. Read only.
-static func in_building(state: GameState, town: String) -> TownWall:
+static func __in_building(state: GameState, town: String) -> TownWall:
 	var here := state.land.town(town) if state != null else null
 	var wall := here.wall if here != null else null
 	return wall if wall != null and not wall.stands() else null
@@ -64,8 +64,8 @@ static func standing(state: GameState) -> Array[String]:
 static func refusal(repo: DataRepository, state: GameState, town: String, besieged: Array[String]) -> Dictionary:
 	if not __is_ours(repo, state, town):
 		return Msg.make("order.refused.not_realm_town")
-	if in_building(state, town) != null:
-		return Msg.make("order.refused.wall_in_building", {"town": town, "days": in_building(state, town).days_left()})
+	if __in_building(state, town) != null:
+		return Msg.make("order.refused.wall_in_building", {"town": town, "days": __in_building(state, town).days_left()})
 	if is_fortified(repo, state, town):
 		return Msg.make("order.refused.town_walled", {"town": town})
 	if town in besieged:
@@ -132,7 +132,7 @@ static func work_day(repo: DataRepository, state: GameState, besieged: Array[Str
 	towns.sort()
 	for town in towns:
 		if state.land.wall_to_write(town).work(state.absolute_day()):
-			NewsBus.post(repo, state, WallStands.of(town))
+			NewsBus.post(repo, state, WallStands._of(town))
 
 
 static func __stands(state: GameState, town: String) -> bool:

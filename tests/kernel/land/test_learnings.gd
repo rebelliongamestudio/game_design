@@ -64,11 +64,11 @@ func test_the_table_offers_three_a_side() -> void:
 
 
 func test_nothing_is_open_below_the_tier() -> void:
-	assert_eq(Learnings.choices(repo, s), [] as Array[LearningRule])
+	assert_eq(Learnings._choices(repo, s), [] as Array[LearningRule])
 	assert_eq(__refusal("bombard"), "order.refused.learning_tier")
 	assert_eq(__refusal("no_such_thing"), "order.refused.learning_unknown")
 	__reach("renaissance")
-	assert_eq(Learnings.choices(repo, s).map(func(r: LearningRule) -> String: return r.code), ["bombard", "masons_school", "printing_house"])
+	assert_eq(Learnings._choices(repo, s).map(func(r: LearningRule) -> String: return r.code), ["bombard", "masons_school", "printing_house"])
 	assert_eq(__refusal("couched_lance"), "order.refused.learning_tier", "each side by its own score")
 	s.realm.treasury = repo.learnings["bombard"].gold - 1.0
 	s.realm.lord_gold = 0.0
@@ -109,7 +109,7 @@ func test_the_outcome_says_what_was_paid_begun_and_lost() -> void:
 	__reach("renaissance")
 	sys.execute(__ask("masons_school"), s)
 	var effects: Array[Effect] = s.orders.recent_outcomes[-1].effects
-	var said := effects.map(func(e: Effect) -> String: return Words.text(NameAnswers.of(repo, s), e.reason))
+	var said := effects.map(func(e: Effect) -> String: return Words.text(NameAnswers._of(repo, s), e.reason))
 	assert_eq(said, ["The Masons' School: its price", "The Masons' School: mastered in 120 days", "the realm chose to learn: The Masons' School"])
 
 
@@ -138,33 +138,33 @@ func test_the_day_brings_the_letter() -> void:
 	Learnings.chosen(s, "chivalry", 1).begun += 1
 	var engine := TickEngine.new(repo)
 	for i in 3:
-		assert_true(engine.advance_day(s))
+		assert_true(engine._advance_day(s))
 	var letters := s.post.missives.filter(func(m: Missive) -> bool: return m.kind == "learned")
 	assert_eq(letters.size(), 1)
 	assert_true("learned_knights_oath" in s.court.event_state.flags, "and the story knows of it")
-	assert_eq(Words.text(NameAnswers.of(repo, s), letters[0].title), "Mastered: The Knights' Oath")
+	assert_eq(Words.text(NameAnswers._of(repo, s), letters[0].title), "Mastered: The Knights' Oath")
 
 
 ## The day a choice opens has its letter, once, even if the score falls and comes back.
 func test_the_day_a_choice_opens_brings_the_letter() -> void:
 	var engine := TickEngine.new(repo)
 	var told := func() -> Array[Missive]: return s.post.missives.filter(func(m: Missive) -> bool: return m.kind == MissiveLog.LEARNING_OPEN)
-	assert_true(engine.advance_day(s))
+	assert_true(engine._advance_day(s))
 	assert_eq(told.call().size(), 0)
 	__reach("renaissance")
-	assert_true(engine.advance_day(s))
+	assert_true(engine._advance_day(s))
 	assert_eq(told.call().size(), 1)
 	var letter: Missive = told.call()[0]
 	assert_eq(letter.day, s.absolute_day(), "on the day the king has before him")
-	assert_eq(Words.text(NameAnswers.of(repo, s), letter.title), "A choice for the realm to learn: the Renaissance")
-	assert_string_contains(Words.fact_line(NameAnswers.of(repo, s), letter.facts[0]), "The Bombard, The Masons' School and The Printing House")
+	assert_eq(Words.text(NameAnswers._of(repo, s), letter.title), "A choice for the realm to learn: the Renaissance")
+	assert_string_contains(Words.fact_line(NameAnswers._of(repo, s), letter.facts[0]), "The Bombard, The Masons' School and The Printing House")
 	DevelopmentSystem.move(repo, s, player, "renaissance", -100, Msg.make("test"))
-	assert_true(engine.advance_day(s))
+	assert_true(engine._advance_day(s))
 	__reach("renaissance")
-	assert_true(engine.advance_day(s))
+	assert_true(engine._advance_day(s))
 	assert_eq(told.call().size(), 1, "told once")
 	__reach("chivalry")
-	assert_true(engine.advance_day(s))
+	assert_true(engine._advance_day(s))
 	assert_eq(told.call().size(), 2, "the other side has its own")
 
 
@@ -194,9 +194,9 @@ func test_the_bombard_is_the_kings_choice_and_the_others_tier() -> void:
 func test_effect_rows_hold_the_tiers_and_the_mastered() -> void:
 	s.country.development_to_write(player).tier_renaissance = 1
 	SuiteData.master(repo, s, "printing_house")
-	var rows := DevelopmentSystem.effect_rows(repo, s, player, "church_opinion")
+	var rows := DevelopmentSystem._effect_rows(repo, s, player, "church_opinion")
 	assert_eq(rows.map(func(r: DevelopmentEffect) -> bool: return r is LearningEffect), [false, true])
-	assert_eq(DevelopmentSystem.effect_rows(repo, s, repo.resolve_realm("raider_realm"), "church_opinion").filter(
+	assert_eq(DevelopmentSystem._effect_rows(repo, s, repo.resolve_realm("raider_realm"), "church_opinion").filter(
 		func(r: DevelopmentEffect) -> bool: return r is LearningEffect).size(), 0)
 	var lines := DevelopmentSystem.month_lines(repo, s, 0).filter(func(l: Change.OfMetric) -> bool: return l.metric == "legitimacy")
 	assert_eq(lines.size(), 1)
@@ -228,13 +228,13 @@ func test_the_college_of_arms_raises_every_houses_regard() -> void:
 
 
 func __says_learned(family: String) -> bool:
-	return MapCards.house_card(repo, s, family).facts.any(func(f: Variant) -> bool: return f.code == "learned")
+	return MapCards._house_card(repo, s, family).facts.any(func(f: Variant) -> bool: return f.code == "learned")
 
 
 ## The crown's men break later, and are called shaken later; a foe's do not.
 func test_the_knights_oath_lets_the_crowns_men_stand_longer() -> void:
 	var f := Drawn.draw_up(Drawn.field(repo, 9461, ["infantry"], ["infantry"], 50))
-	var ours: String = f.att[0] if ArmySystem.realm_of(f.repo, f.att[0], f.state) == player else f.def[0]
+	var ours: String = f.att[0] if Units.realm_of(f.repo, f.att[0], f.state) == player else f.def[0]
 	var theirs: String = f.def[0] if ours == f.att[0] else f.att[0]
 	var at := int(f.repo.bal("battle_break_morale"))
 	Regiment.edit_of(f.state, ours).morale = at
@@ -252,7 +252,7 @@ func test_the_couched_lance_makes_the_charge_strike_harder() -> void:
 	assert_true(BattleCharge._charging(f.repo, f.state, f.battle, f.att[0], f.def[0]))
 	var plain := Drawn.context(f, f.def[0]).loss_permille
 	SuiteData.master(repo, f.state, "couched_lance")
-	var crowns := ArmySystem.realm_of(f.repo, f.att[0], f.state) == player
+	var crowns := Units.realm_of(f.repo, f.att[0], f.state) == player
 	@warning_ignore("integer_division")
 	assert_eq(Drawn.context(f, f.def[0]).loss_permille, plain * 1150 / 1000 if crowns else plain)
 	assert_true(crowns, "the fixture's horse are the crown's")

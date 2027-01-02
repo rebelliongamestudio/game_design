@@ -26,7 +26,7 @@ var arcs: Dictionary[String, ChapterArc] = {}
 var council_phase_kept := ""
 ## Every time an audit caught a man skimming; their order says something for one man alone.
 var caught: Array[CaughtSkim] = []
-@export_group(UNLESS_AT_REST)
+@export_group(_UNLESS_AT_REST)
 ## What the king did that no record dates, an arrest, an exile or a fact of the story (Deeds).
 var deeds: Array[Change.Entry] = []
 ## What his councillors have said since of any deed of his (Remarks): a line is about the deed, its `source` who
@@ -166,7 +166,7 @@ func save_into(saved: Dictionary) -> void:
 		if get(field) == null:
 			saved[field] = {}
 	saved["arcs"] = save_table(arcs)
-	saved["caught"] = GameState.encode_values(CaughtSkim._save(caught))
+	saved["caught"] = SavedValues.encode_values(CaughtSkim._save(caught))
 
 
 func load_from(saved: Dictionary) -> void:
@@ -174,5 +174,5 @@ func load_from(saved: Dictionary) -> void:
 	own.erase("arcs")
 	own.erase("caught")
 	super(own)
-	load_table(GameState.whole(saved.get("arcs", {})), arcs)
-	CaughtSkim._load_saved(GameState.decode_values(saved.get("caught", {})), caught)
+	load_table(SavedValues.whole(saved.get("arcs", {})), arcs)
+	CaughtSkim._load_saved(SavedValues.decode_values(saved.get("caught", {})), caught)

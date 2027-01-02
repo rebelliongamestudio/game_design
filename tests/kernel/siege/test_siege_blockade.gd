@@ -294,7 +294,7 @@ func test_no_yield_under_refused_quarter() -> void:
 	s.siege.siege_to_write(f["id"])._set_stores(0)
 	s.country.law_in_force["unit:" + String(f["unit"])] = LawsHeld.new({"quarter": LawVersion.new("refuse", 1)})
 	assert_eq(CampLaws.value(repo, s, "quarter", f["unit"]), "refuse")
-	HostSieges.settle_day(repo, s)
+	SiegesDay.settle_day(repo, s)
 	assert_false(s.land.occupation_of(town) != null, "no yield is accepted")
 	assert_true(s.siege.sieges.has(f["id"]), "the siege goes on")
 	assert_true(SiegeSystem.starving(repo, s, town), "the town holds on, starving")
@@ -323,7 +323,7 @@ func _crown_besieged() -> Dictionary:
 			s.force.foes.erase(c)
 	for h: String in s.force.hosts.keys():
 		if h != host:
-			EnemyAi.dismiss(s, h)
+			EnemyRoll.dismiss(s, h)
 	Play.place(repo, s, guard, at, ArmySystem.ORDER_GARRISON)
 	Play.place(repo, s, first, at + Vector2i(3000, 0), ArmySystem.ORDER_STANDBY)
 	Regiment.edit_of(s, first).supplies = 100000
@@ -349,9 +349,9 @@ func test_a_crown_towns_month_comes_in_by_its_open_share() -> void:
 	rec = s.siege.sieges[c["id"]]
 	var share := 1000 - rec.entries[Siege.COUNTRYSIDE].inflow_share
 	assert_eq(rec.open_share(), share)
-	var outside := TownStores.nearest_unbesieged(repo, s, town, SiegeBlockade.open_shares(repo, s))
+	var outside := TownStores._nearest_unbesieged(repo, s, town, SiegeBlockade.open_shares(repo, s))
 	assert_ne(outside, town, "another realm town takes what is kept out")
-	var inflow := TownStores.month_inflow(repo, s)
+	var inflow := TownStores._month_inflow(repo, s)
 	var row: TownStock = inflow.get(town, TownStock.new())
 	var other: TownStock = inflow.get(outside, TownStock.new())
 	assert_gt(row.lord + row.crown, 0, "the town has a month")
@@ -382,14 +382,14 @@ func test_a_line_is_cut_only_through_a_closed_entry() -> void:
 	var p := MapCoords.metres_to_pack(repo, point)
 	var through := PackedVector2Array([p + Vector2(0, -1), p + Vector2(0, 1), MapCoords.metres_to_pack(repo, home)])
 	assert_eq(ArmyGround.garrison_town(repo, s, c["guard"]), town, "the guard garrisons it")
-	assert_true(SupplyLines.siege_cut(repo, s, c["guard"], through).is_empty(),
+	assert_null(SupplyLines.siege_cut(repo, s, c["guard"], through),
 		"a closed countryside cuts no road, an open road lets the line through")
 	s.siege.siege_to_write(c["id"])._close_entries({"zz_road": c["first"], Siege.COUNTRYSIDE: c["first"]})
 	var cut := SupplyLines.siege_cut(repo, s, c["guard"], through)
-	assert_false(cut.is_empty(), "the road's closed entry cuts it")
-	assert_eq(cut["at"], p, "at the entry")
+	assert_not_null(cut, "the road's closed entry cuts it")
+	assert_eq(cut.at, p, "at the entry")
 	var away := PackedVector2Array([p + Vector2(0, -400), p + Vector2(0, -300)])
-	assert_true(SupplyLines.siege_cut(repo, s, c["guard"], away).is_empty(), "a road that passes no closed entry flows")
+	assert_null(SupplyLines.siege_cut(repo, s, c["guard"], away), "a road that passes no closed entry flows")
 
 
 func test_a_record_round_trips_its_blockade() -> void:
@@ -402,7 +402,7 @@ func test_a_record_round_trips_its_blockade() -> void:
 	assert_eq(rec.open_share(), 667)
 	assert_eq(rec.stores, s.siege.sieges[f["id"]].stores)
 	var floats: Array = []
-	Play.floats_in(GameState.decode_values(s.to_dict()["sieges"]), "sieges", floats)
+	Play.floats_in(SavedValues.decode_values(s.to_dict()["sieges"]), "sieges", floats)
 	assert_eq(floats, [], "whole numbers")
 
 
@@ -426,20 +426,20 @@ func test_a_garrison_shut_in_reaches_a_road_only_by_a_way_out() -> void:
 	var guards := ArmyGround.defenders_of(repo, s, town)
 	assert_gt(guards.size(), 0, "the town has raised its men")
 	assert_eq(ArmyGround._shut_in(repo, s).keys(), guards)
-	assert_eq(SupplyLines.cut_point(repo, s, _road_in(town)).get("by"), raider, "the way beside the road is open")
+	assert_eq(SupplyLines._cut_point(repo, s, _road_in(town)).by, raider, "the way beside the road is open")
 	s.siege.siege_to_write(f["id"])._close_entries({"zz_road": f["unit"]})
-	assert_eq(SupplyLines.cut_point(repo, s, _road_in(town)), {}, "the way is shut: they reach no road")
+	assert_null(SupplyLines._cut_point(repo, s, _road_in(town)), "the way is shut: they reach no road")
 	var relief := EnemyHost.new()
 	relief.aim(EnemyHost.KIND_RELIEF, town)
-	EnemyAi.raise(s, "relief", relief)
+	EnemyRoll.raise(s, "relief", relief)
 	var come := Regiment.edit_of(s, guards[0])
 	come.garrison_of = ""
 	come.host = "relief"
-	assert_eq(SupplyLines.cut_point(repo, s, _road_in(town)).get("by"), raider, "a host come to its relief stands in the open")
+	assert_eq(SupplyLines._cut_point(repo, s, _road_in(town)).by, raider, "a host come to its relief stands in the open")
 	come.host = ""
 	come.garrison_of = town
 	Regiment.edit_of(s, f["unit"]).order = ArmySystem.ORDER_MARCH
-	assert_eq(SupplyLines.cut_point(repo, s, _road_in(town)).get("by"), raider, "with nobody before the town they come out")
+	assert_eq(SupplyLines._cut_point(repo, s, _road_in(town)).by, raider, "with nobody before the town they come out")
 
 
 ## A month of the besieger's meals and wagons, past a garrison whose ways out are shut; then one is opened.

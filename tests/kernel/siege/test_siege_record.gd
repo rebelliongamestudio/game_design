@@ -18,7 +18,7 @@ func _crown_town(walled: bool) -> String:
 	codes.sort()
 	for t: String in codes:
 		var prov := repo.burgs[t].province_code
-		if LandMap.of(repo).begins.realm_of(prov) == mine and TownWalls.is_fortified(repo, null, t) == walled:
+		if LandMap.begins(repo).realm_of(prov) == mine and TownWalls.is_fortified(repo, null, t) == walled:
 			return t
 	return ""
 
@@ -125,5 +125,5 @@ func test_round_trip() -> void:
 	var back := SuiteData.reloaded(s)
 	assert_eq(back.to_dict()["sieges"], s.to_dict()["sieges"])
 	assert_eq(back.siege.siege_next_id, s.siege.siege_next_id)
-	assert_eq(typeof(GameState.decode_values(back.to_dict()["sieges"])["s1"]["days"]), TYPE_INT)
-	assert_eq(SaveLoad.state_hash(back), SaveLoad.state_hash(s))
+	assert_eq(typeof(SavedValues.decode_values(back.to_dict()["sieges"])["s1"]["days"]), TYPE_INT)
+	assert_eq(SaveLoad._state_hash(back), SaveLoad._state_hash(s))

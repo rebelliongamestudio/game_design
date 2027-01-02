@@ -36,7 +36,7 @@ func test_the_stands_are_the_rules_own() -> void:
 		assert_eq(stand.battle, battle.id)
 		assert_eq(stand.facing_deg, BattleDeployment.facing(repo, state, battle, code))
 		assert_eq(stand.fires, BattleRanged._fires(repo, state, battle, code))
-		assert_eq(stand.engaged, BattlePresentation.unit_phase(repo, state, battle, code) == "fight")
+		assert_eq(stand.engaged, BattlePresentation._unit_phase(repo, state, battle, code) == "fight")
 		assert_eq(stand.shooter, BattleLines.is_shooter(repo, state, code))
 		assert_eq(stand.men, KnownStrength.of(repo, state, battle, code).men)
 		assert_true((foe if code == own else own) in stand.foes)
@@ -72,9 +72,9 @@ func test_through_a_battles_course_the_stands_are_the_rules_own() -> void:
 				MapCoords.facing_deg(-axis if code in battle.att.units else axis),
 				joined or not BattleDeployment.standoff_on(repo, battle),
 				BattleTacticUse.of(battle, code) if joined or DevMode.on or code == own else "",
-				BattleLines.cell_of(battle, code).is_empty() and BattleEngagement.leaving(state, battle, code) and not struck,
+				BattleLines.cell_of(battle, code) == null and BattleEngagement.leaving(state, battle, code) and not struck,
 				BattleRanged._fires(repo, state, battle, code),
-				BattlePresentation.unit_phase(repo, state, battle, code) == "fight",
+				BattlePresentation._unit_phase(repo, state, battle, code) == "fight",
 				KnownStrength.of(repo, state, battle, code).men]
 			assert_eq([stand.facing_deg, stand.lay_deg, stand.closed, stand.tactic, stand.gone, stand.fires,
 				stand.engaged, stand.men], wants, "%s: %s" % [course[0], code])
@@ -87,7 +87,7 @@ func test_what_the_crown_cannot_know_changes_nothing() -> void:
 		var stand := battles.stand_of(foe)
 		var contact := battles.contact(battle.id)
 		return [stand.tactic, stand.men, stand.foes, contact.place, contact.agreements, contact.att, contact.def,
-			contact.ours_attack, Rows.of(battles.decision({"kind": "encounter", "battle_id": battle.id, "token": "t"}))]
+			contact.ours_attack, Rows.of(battles.decision(KingQuestion.of_battle("encounter", "t", ["continue"], battle.id)))]
 	state.sight.sightings[foe] = Sighting.from_dict({"kind": "unit", "code": foe, "x_m": 100, "y_m": 200, "day": 8, "source": "spy", "men": 500})
 	battle.ground.joined_day = -1
 	var before: Array = told.call()
@@ -108,8 +108,8 @@ func test_one_who_asks_cannot_change_the_answer_of_the_next() -> void:
 func test_the_friend_ahead_holds_the_cell_before_it() -> void:
 	var side := Battle.side_of(battle, own)
 	battle.side(side).units.append("behind")
-	battle.ground.cells[own] = {"line": BattleCells.FRONT, "file": 1}
-	battle.ground.cells["behind"] = {"line": BattleCells.FRONT + 1, "file": 1}
+	battle.ground.cells[own] = Battle.Cell.new(BattleCells.FRONT, 1)
+	battle.ground.cells["behind"] = Battle.Cell.new(BattleCells.FRONT + 1, 1)
 	assert_eq(battles.stand_of("behind").ahead, own)
 	assert_eq(battles.stand_of(own).ahead, "")
 
@@ -168,7 +168,7 @@ func test_the_contact_names_both_forces_and_who_attacks() -> void:
 ## To leave is asked for those of the units that stand in the first one's battle.
 func test_the_price_of_leaving_counts_the_units_of_one_battle() -> void:
 	assert_eq(battles.retreat_text([own, "elsewhere"], "free", "struck"),
-		BattlePresentation.retreat_text(repo, state, battle, [own], "free", "struck"))
+		BattlePresentation._retreat_text(repo, state, battle, [own], "free", "struck"))
 
 
 func test_without_a_reign_there_is_no_battle() -> void:

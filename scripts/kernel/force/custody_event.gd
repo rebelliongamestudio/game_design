@@ -8,7 +8,7 @@ extends StateRecord
 var request_digest := ""
 ## The batches it made, or those a beaten holder lost.
 var batch_ids: Array[String] = []
-@export_group(UNLESS_AT_REST)
+@export_group(_UNLESS_AT_REST)
 ## Of a holder that lost its captives; null for a capture and for captives sent home.
 var handover: Handover = null
 

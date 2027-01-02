@@ -62,7 +62,7 @@ var _hurry := false  ## on a long way round while his men walk in, galloped and 
 var _pace := 0.0  ## that gait's own pace, model metres a second
 var _drawn := false  ## he stands somewhere: a new place is RIDDEN to, never appeared at
 var _sized: Array = []  ## the scales `_at` was measured in
-var _state: GameState  ## the state he last stood under: a swapped one (a loaded save) rides nobody
+var _reign := 0  ## the reign he last stood under: a swapped one (a loaded save) rides nobody
 var _from: Stand  ## where the rider of the piece this one replaced stood; null once he rides on from there
 var _joining := false  ## he is riding to his block for the first time, and it is still walking to its own place
 var _anchor := Vector2.ZERO  ## where his battle block's root stood, world xz
@@ -178,7 +178,7 @@ static func sync(repo: DataRepository, piece: Map3DPiece, seen: UnitSign, flags:
 			var was := old.get_node_or_null(NAME) as Map3DCommanderRider if old.is_queued_for_deletion() else null
 			if was != null and was._drawn and was._code == seen.code and was.is_visible_in_tree():
 				rider._from = Stand.new(Vector2(was.global_position.x, was.global_position.z), was.global_rotation.y)
-				rider._state = was._state
+				rider._reign = was._reign
 	rider._repo = repo
 	rider._ctx = layer.ctx
 	rider._game = layer.game
@@ -222,11 +222,11 @@ func stand(delta := 0.0) -> void:
 		_from = null
 		return
 	var battle := _piece.in_battle()
-	var st := _game.state()
+	var reign := _game.time.reign()
 	if not battle and _drawn and not _moving:  # he stands before a unit outside a battle, and rides nowhere
 		if not _piece.lag.running and not _seen:
 			return  # off the view: he goes with his piece, and is stood when it comes back
-		var rest := [root.transform, _piece.clip.action, _piece.lag.pace_key, _piece.turn == null, _cam.view_size, st, _piece.lag.running]
+		var rest := [root.transform, _piece.clip.action, _piece.lag.pace_key, _piece.turn == null, _cam.view_size, reign, _piece.lag.running]
 		if rest == _rest:
 			return
 		_rest = rest
@@ -237,14 +237,14 @@ func stand(delta := 0.0) -> void:
 	_seen = _piece.lag.running
 	var stand := _game.battles.stand_of(_code) if battle else null
 	var fight := stand != null and stand.engaged
-	if not battle and st == _state and _from == null and _drawn and not _moving and _piece.lag.running \
+	if not battle and reign == _reign and _from == null and _drawn and not _moving and _piece.lag.running \
 			and not _piece.seat.key.is_empty() and (_afoot != null or not _piece.lag.men.is_empty()):
 		_march(root, delta)
 		Map3DAnimator.run(_anim, true)
 		return
 	_afoot = null
-	if st != _state:  # a swapped state (a loaded save): he stands where he belongs at once
-		_state = st
+	if reign != _reign:  # another reign (a loaded save): he stands where he belongs at once
+		_reign = reign
 		_drawn = false
 		_from = null
 	# a battle block whose figures walk to their points: he comes in

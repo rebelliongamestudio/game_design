@@ -44,7 +44,7 @@ static func ensure(repo: DataRepository, state: GameState) -> void:
 			if MapManors.province_house(repo, state, province) == family:
 				held.append(province)
 		var book := HouseBook.new()
-		book.purse = int(roundf(WorldLedger.town_treasury(repo, state, held) * scale))
+		book.purse = int(roundf(WorldLedger._town_treasury(repo, state, held) * scale))
 		state.realm.open_book(family, book)
 
 ## How the house feels about the crown, -100..100: its voice's opinion, plus
@@ -161,7 +161,7 @@ static func tell_of_debts(repo: DataRepository, state: GameState) -> void:
 		if book.unpaid >= least and book.unpaid - withheld < least:
 			told.append(family)
 	if not told.is_empty():
-		NewsBus.post(repo, state, DuesWithheld.of(told))
+		NewsBus.post(repo, state, DuesWithheld._of(told))
 
 ## Whether the family has a purse: a house of the realm, or one with a record
 ## that held land and lost it. Its purse is its own still: it is paid into and
@@ -284,3 +284,22 @@ static func count_undefended(repo: DataRepository, state: GameState, stood: Dict
 		if book.enemy_days >= int(repo.bal("house_undefended_days")):
 			book.enemy_days = 0
 			remember(repo, state, family, int(repo.bal("house_memory_undefended")), Msg.make("house.reason.undefended"))
+
+
+## Where a house is at home on the map, what its letters are about: the centre of its home_province.
+static func seat_of(repo: DataRepository, state: GameState, family: String) -> MapTarget:
+	return MapManors.province_target(repo, home_province(repo, state, family))
+
+
+## The first (sorted) province of the realm the house controls, else the first
+## (sorted) that carries its name.
+static func home_province(repo: DataRepository, state: GameState, family: String) -> String:
+	var held := provinces_of(repo, state, family)
+	if not held.is_empty():
+		return String(held[0])
+	var codes: Array = repo.provinces.keys()
+	codes.sort()
+	for code: String in codes:
+		if MapProvince.house_name_of(repo, code) == family:
+			return String(code)
+	return ""

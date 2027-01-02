@@ -59,7 +59,7 @@ func test_letter_for_each_event_type() -> void:
 		{"type": "stripped_bare", "regiment": c, "province": prov},
 		{"type": "deserting", "regiment": c, "lost": 3},
 		{"type": "deserting_big", "regiment": c}]
-	var m := MissiveWriter.conduct_dispatch(repo, state, RegimentNews._of_rows(events))
+	var m := MissiveWriter._conduct_dispatch(repo, state, RegimentNews._of_rows(events))
 	assert_eq(m.kind, "supply")
 	assert_eq(m.supply.about, ["forage_unlawful@" + c, "forage_incident@" + c, "forage_havoc@" + prov, "stripped_bare@" + prov,
 		"deserting@" + c, "deserting_big@" + c])
@@ -83,7 +83,7 @@ func test_the_letter_says_why_the_crowns_name_fell() -> void:
 		events.append_array(ArmyConduct._switch(repo, state, c, prov, Forage.GREY)
 			.filter(func(e: RegimentNews) -> bool: return e.kind == "forage_incident"))
 	assert_eq(events.size(), 2, "both plunder")
-	var said: Array = MissiveWriter.conduct_dispatch(repo, state, events).facts.filter(
+	var said: Array = MissiveWriter._conduct_dispatch(repo, state, events).facts.filter(
 		func(f: Missive.Fact) -> bool: return f.told()["key"] == "conduct.crown_answers")
 	assert_eq(said.map(func(f: Missive.Fact) -> Dictionary: return f.told()["params"]),
 		[{"regiment": units[0], "legitimacy": int(was - state.realm.legitimacy)}])
@@ -122,7 +122,7 @@ func test_engine_files_the_days_plunder() -> void:
 		_fed(c)
 		_place(c, H.home_province(repo, state))
 	var engine := TickEngine.new(repo)
-	engine.advance_day(state)
+	engine._advance_day(state)
 	assert_eq(_reports().size(), 0, "a quiet day files none")
 	_place_in_field(a, prov)
 	LawsHeld.follow(state, LawsHeld.UNIT_PREFIX + a, "plunder", LawVersion.new("forbid", 1))
@@ -130,7 +130,7 @@ func test_engine_files_the_days_plunder() -> void:
 	Regiment.edit_of(state, a).morale = 50
 	Regiment.edit_of(state, a).training = 50
 	H.set_food(repo, prov, 9)
-	engine.advance_day(state)
+	engine._advance_day(state)
 	assert_eq(_reports().size(), 1, "one letter for the day")
 	assert_eq(_reports()[0].kind, "supply")
 	assert_eq(_reports()[0].subject.code, a)

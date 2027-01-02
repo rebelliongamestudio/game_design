@@ -9,11 +9,11 @@ var s: GameState
 
 func before_each() -> void:
 	data = SuiteData.repo()
-	assert_not_null(data, DataRepository.last_error)
+	assert_not_null(data, DataCsv.last_error)
 	s = SuiteData.campaign(data, 42)
 
 func _row(link_id: String) -> LedgerLinkType:
-	return Ledger.link_row(data, link_id)
+	return Ledger._link_row(data, link_id)
 
 func _home_manor() -> int:
 	var home := MapManors.home_province(data, s)
@@ -23,7 +23,7 @@ func test_every_live_link_has_a_reader() -> void:
 	for r in data.ledger_links:
 		if r.status != "live":
 			continue
-		assert_true(LedgerResolvers.has(r.resolver), r.link_id)
+		assert_true(LedgerResolvers._has(r.resolver), r.link_id)
 
 func test_the_ration_reader_is_the_ticks_ration() -> void:
 	var people := RealmEconomy.court_people(data, s)
@@ -36,7 +36,7 @@ func test_the_ration_reader_is_the_ticks_ration() -> void:
 ## The bread of the famine loop: a line to every province's peasants, together the month's ration.
 func test_the_crown_feeds_the_peasants_of_every_province() -> void:
 	var fed := {}
-	for l in Ledger.galaxy(data, s, {}).links:
+	for l in Ledger._galaxy(data, s, {}).links:
 		if l.type == "rations":
 			assert_eq(l.from, "type:civil_goods")
 			fed[l.to] = l.flow()
@@ -53,20 +53,20 @@ func _sorted(ids: Array) -> Array:
 func test_a_manor_yields_its_own_line() -> void:
 	var cell := _home_manor()
 	var line := RealmEconomy.line_of(data, s, cell)
-	var got := LedgerResolvers.run(_row("yields_civil"), data, s, "manor:%d" % cell)
+	var got := LedgerResolvers._run(_row("yields_civil"), data, s, "manor:%d" % cell)
 	assert_eq(got.size(), 1)
 	assert_eq(got[0].to, "type:civil_goods")
-	assert_eq(got[0].flow, int(line["civil"]))
+	assert_eq(got[0].flow, line.civil)
 	assert_eq(got[0].subject.kind, MapTarget.Kind.MANOR)
 
 func test_a_province_lists_its_manors() -> void:
 	var home := MapManors.home_province(data, s)
-	var got := LedgerResolvers.run(_row("part_of"), data, s, "province:" + home)
+	var got := LedgerResolvers._run(_row("part_of"), data, s, "province:" + home)
 	assert_eq(got.size(), s.land.manors_of(home).size())
 	assert_eq(got[0].to, "province:" + home)
 
 func test_a_characters_ties_touch_him() -> void:
-	var ties := LedgerResolvers.run(_row("kin"), data, s, "character:you")
+	var ties := LedgerResolvers._run(_row("kin"), data, s, "character:you")
 	assert_gt(ties.size(), 0)
 	for l in ties:
 		assert_true(l.touches("character:you"))
@@ -75,30 +75,30 @@ func test_a_characters_ties_touch_him() -> void:
 func test_a_regiment_stands_in_the_province_it_has_reached() -> void:
 	var reg: Unit = Units.regiments_of(data, data.resolve_realm("player_realm"), s)[0]
 	var code := reg.regiment_code
-	var got := LedgerResolvers.run(_row("based_in"), data, s, "regiment:" + code)
+	var got := LedgerResolvers._run(_row("based_in"), data, s, "regiment:" + code)
 	assert_eq(got.size(), 1)
 	assert_eq(got[0].flow, ArmySystem.headcount(data, reg))
 	assert_true(got[0].to.begins_with("province:"))
 
 ## Gold buys goods: the thread its orders hang on (GOODS_BUY), from pool to pool.
 func test_the_trade_of_gold_for_goods_is_a_thread_without_a_figure() -> void:
-	var links := Ledger.galaxy(data, s, {}).links.filter(func(l: LedgerLink) -> bool: return l.type == "trade_gold")
+	var links := Ledger._galaxy(data, s, {}).links.filter(func(l: LedgerLink) -> bool: return l.type == "trade_gold")
 	assert_eq(links.size(), 1)
 	assert_eq(links[0].id, "trade_gold|type:gold|type:civil_goods")
 	assert_eq(links[0].flow(), LedgerLink.Account.TIE)
 
 func test_instances_come_most_strained_first() -> void:
-	var rows := LedgerResolvers.instances("regiments", data, s)
+	var rows := LedgerResolvers._instances("regiments", data, s)
 	assert_gt(rows.size(), 0)
 	for i in range(1, rows.size()):
-		assert_true(int(rows[i - 1]["strain"]) >= int(rows[i]["strain"]))
-	assert_ne(Words.text(NameAnswers.of(data, s), rows[0]["label"]), "")
+		assert_true(rows[i - 1].strain >= rows[i].strain)
+	assert_ne(Words.text(NameAnswers._of(data, s), rows[0].label), "")
 
 func test_what_is_gone_has_no_label() -> void:
-	assert_eq(LedgerResolvers.label_of(data, s, "manor:999999999"), "")
-	assert_eq(LedgerResolvers.label_of(data, s, "character:nobody"), "")
-	assert_eq(LedgerResolvers.label_of(data, s, "courier:424242"), "")
-	assert_eq(Words.text(NameAnswers.of(data, s), LedgerResolvers.label_of(data, s, "type:regiment")), "Regiments")
+	assert_eq(LedgerResolvers._label_of(data, s, "manor:999999999"), "")
+	assert_eq(LedgerResolvers._label_of(data, s, "character:nobody"), "")
+	assert_eq(LedgerResolvers._label_of(data, s, "courier:424242"), "")
+	assert_eq(Words.text(NameAnswers._of(data, s), LedgerResolvers._label_of(data, s, "type:regiment")), "Regiments")
 
 ## A demolished building's node names nothing.
 func test_a_building_that_no_longer_stands_has_no_name() -> void:
@@ -110,9 +110,9 @@ func test_a_building_that_no_longer_stands_has_no_name() -> void:
 			break
 	assert_ne(code, "", "some building stands on the home manor")
 	var id := "building:%d:%s" % [cell, code]
-	assert_false(Msg.is_blank(LedgerResolvers.label_of(data, s, id)))
+	assert_false(Msg.is_blank(LedgerResolvers._label_of(data, s, id)))
 	s.land.pull_down(cell, code)
-	assert_eq(LedgerResolvers.label_of(data, s, id), "", "demolished: it names nothing")
+	assert_eq(LedgerResolvers._label_of(data, s, id), "", "demolished: it names nothing")
 
 ## An artisans node for a province the crown does not
 ## control names nothing (work_speed_permille gives that province the
@@ -127,9 +127,9 @@ func test_artisans_and_a_foreign_market_have_no_name() -> void:
 			foreign_province = p
 			break
 	assert_ne(foreign_province, "", "the pack has more than one province")
-	assert_false(Msg.is_blank(LedgerResolvers.label_of(data, s, "artisans:" + home)),
+	assert_false(Msg.is_blank(LedgerResolvers._label_of(data, s, "artisans:" + home)),
 		"the crown's own province names its artisans")
-	assert_eq(LedgerResolvers.label_of(data, s, "artisans:" + foreign_province), "",
+	assert_eq(LedgerResolvers._label_of(data, s, "artisans:" + foreign_province), "",
 		"not controlled: no name")
 	var realm_market := String(MarketSystem.realm_markets(data, s)[0])
 	var foreign_market := ""
@@ -138,8 +138,8 @@ func test_artisans_and_a_foreign_market_have_no_name() -> void:
 			foreign_market = id
 			break
 	assert_ne(foreign_market, "", "the pack has a market that is not the realm's")
-	assert_false(Msg.is_blank(LedgerResolvers.label_of(data, s, "market:" + realm_market)))
-	assert_eq(LedgerResolvers.label_of(data, s, "market:" + foreign_market), "", "not the realm's: no name")
+	assert_false(Msg.is_blank(LedgerResolvers._label_of(data, s, "market:" + realm_market)))
+	assert_eq(LedgerResolvers._label_of(data, s, "market:" + foreign_market), "", "not the realm's: no name")
 
 
 ## Each coin is counted once: the tax of the king's own manors and the houses'
@@ -151,11 +151,11 @@ func test_the_tax_and_the_dues_add_up_to_the_months_income() -> void:
 	assert_true(MapManors.set_owner(data, s, cell, mine, Msg.make("manor.reason.taken_in_siege", {"by": "x", "town": "y"})))
 	var manors := 0
 	for held: int in MapManors.manors_of_house(data, s, mine):
-		manors += LedgerResolvers.run(_row("taxed"), data, s, "manor:%d" % held)[0].flow
+		manors += LedgerResolvers._run(_row("taxed"), data, s, "manor:%d" % held)[0].flow
 	assert_eq(manors, RealmEconomy.tax_of_house(data, s, mine), "the king's own manors")
 	var flows := manors
 	for family: String in RealmEconomy.purses(data, s).houses:
-		for due in LedgerResolvers.run(_row("pays_dues"), data, s, "house:" + family):
+		for due in LedgerResolvers._run(_row("pays_dues"), data, s, "house:" + family):
 			flows += due.flow
 	TickEngine.new(data)._settle_economy(s, TickReport.new())
 	assert_eq(flows, int(s.realm.tax_income))
@@ -165,7 +165,7 @@ func test_a_house_pays_one_link_of_its_own_dues() -> void:
 	var row := _row("pays_dues")
 	assert_not_null(row, "the link type is written")
 	for family in p.houses:
-		var got := LedgerResolvers.run(row, data, s, "house:" + family)
+		var got := LedgerResolvers._run(row, data, s, "house:" + family)
 		var paid := p.houses[family].paid
 		if paid == 0:
 			assert_eq(got, [], "a house that paid nothing has no link")
@@ -174,4 +174,4 @@ func test_a_house_pays_one_link_of_its_own_dues() -> void:
 		assert_eq(got[0].from, "house:" + family)
 		assert_eq(got[0].to, "type:gold")
 		assert_eq(got[0].flow, paid)
-	assert_eq(LedgerResolvers.run(row, data, s, "house:Nobody"), [], "a foreign house has none")
+	assert_eq(LedgerResolvers._run(row, data, s, "house:Nobody"), [], "a foreign house has none")

@@ -3,19 +3,19 @@ extends "res://tests/war_room/war_room_view_test.gd"
 ## maths gives, and a roll asks for it before its midpoint lays it.
 
 
-func _sheet(index: int) -> Dictionary:
+func _sheet(index: int) -> WarSheets.Sheet:
 	return WarSheets.union(repo, [index])
 
 
 ## The relief asked for on the main thread, step by step.
-func _assert_is_the_relief_of(draft: WarRelief.Draft, sheet: Dictionary) -> void:
-	var rect: Rect2 = sheet["rect"]
+func _assert_is_the_relief_of(draft: WarRelief.Draft, sheet: WarSheets.Sheet) -> void:
+	var rect: Rect2 = sheet.rect
 	var bake := WarBake.of(repo)
 	var raw := bake.heights(rect, draft.nx, draft.nz) if bake != null else WarRoomTable.flat(draft.nx, draft.nz)
-	assert_eq(draft.key, String(sheet["key"]))
+	assert_eq(draft.key, sheet.key)
 	assert_eq(draft.nz, WarRoomTable.rows_for(rect, draft.nx))
 	# compared whole: a failure must not print a hundred thousand vertices
-	assert_true(draft.heights == WarRoomTable.clamp_sea(WarRoomTable.taper_collar(raw, draft.nx, draft.nz, rect, sheet.get("cell", rect))), "the heights")
+	assert_true(draft.heights == WarRoomTable.clamp_sea(WarRoomTable.taper_collar(raw, draft.nx, draft.nz, rect, sheet.cell)), "the heights")
 	var w := WarRoomTable.width_for(sheet)
 	var depth := WarRoomTable.depth_m(rect, w)
 	var want := WarRoomTable.build_mesh(WarRoomTable.clamp_sea(raw), draft.nx, draft.nz, w, depth, draft.y_scale, raw,

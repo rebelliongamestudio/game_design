@@ -48,10 +48,10 @@ func _refused(bytes: String, result: int, key: String) -> void:
 	assert_eq(FileAccess.get_file_as_bytes(save_path()), before, "the save is as it was")
 
 func test_a_save_from_a_newer_game() -> void:
-	await _refused(_save_with("version", GameState.SAVE_VERSION + 1), Kernel.Result.NEWER_SAVE, "campaign.newer_save")
+	await _refused(_save_with("version", GameState._SAVE_VERSION + 1), Kernel.Result.NEWER_SAVE, "campaign.newer_save")
 
 func test_a_damaged_save() -> void:
-	await _refused(_save_with("version", GameState.SAVE_VERSION).left(200), Kernel.Result.DAMAGED_SAVE, "campaign.damaged_save")
+	await _refused(_save_with("version", GameState._SAVE_VERSION).left(200), Kernel.Result.DAMAGED_SAVE, "campaign.damaged_save")
 
 func test_a_save_on_a_map_this_copy_lacks() -> void:
 	await _refused(_save_with("map_id", "no_such_map"), Kernel.Result.MAP_MISSING, "campaign.map_missing")

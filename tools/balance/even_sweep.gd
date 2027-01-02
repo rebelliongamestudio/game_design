@@ -190,7 +190,7 @@ func __count_charges(state: GameState, news: BattleNews.Round, out: Dictionary, 
 			if r == null or r.tie.charge == null or r.tie.charge.ready_day != BattleTactics._ready_after(__repo, "charge", today):
 				continue
 			for row: Array in [["riders", code], ["struck", foe]]:
-				var lost: BattleNews.Toll = news.results.get(row[1])
+				var lost: UnitToll = news.results.get(row[1])
 				if lost != null:
 					out[row[0] + "_lost"] = int(out.get(row[0] + "_lost", 0)) + lost.dead + lost.wounded
 			out["charges"] = int(out.get("charges", 0)) + 1
@@ -212,20 +212,20 @@ func __day(engine: TickEngine, state: GameState) -> TickEngine.Day:
 	while out.status == "blocked":
 		var asked := out.decision
 		var answer := Play.unattended_choice(__repo, state, asked)
-		if String(asked["kind"]) == BattleParley.KIND:
+		if asked.kind == BattleParley.KIND:
 			answer = __parley_answer(asked)
 		elif answer == "":
-			answer = String(asked["choices"][0])
-		if engine.resolve_decision(state, String(asked["token"]), answer).status != "accepted":
+			answer = asked.choices[0]
+		if engine.resolve_decision(state, asked.token, answer).status != "accepted":
 			break
 		out = engine.resolve_day(state)
 	return out
 
 
 ## The rite asked for where one is offered; the envoys and the champions are sent back.
-func __parley_answer(asked: Dictionary) -> String:
-	var choices: Array = asked["choices"]
-	if String(asked["step"]) == BattleKingsRite.STEP and "--rite" in __args:
+func __parley_answer(asked: KingQuestion) -> String:
+	var choices := asked.choices
+	if asked.step == BattleKingsRite.STEP and "--rite" in __args:
 		for choice: String in choices:
 			if choice.begins_with(__option("--rite", "")):
 				return choice
@@ -310,10 +310,10 @@ func __row(state: GameState, battle: Battle, side: String, code: String) -> Dict
 	var foe := BattleLines.opposite(battle, code)
 	var strength := BattleRounds._unit_strength(__repo, state, code, func(c: String) -> String: return BattleSystem.stance_of(state, c),
 		BattleRounds.unit_action(__repo, state, battle, code).kind == "attack", [foe] if foe != "" else [])
-	row["base"] = strength.get("base", 0)
-	row["power"] = strength.get("power", 0)
+	row["base"] = strength.base
+	row["power"] = strength.power
 	row["foe"] = foe
-	for factor: Dictionary in strength.get("factors", []):
-		var source := String(factor["source"])
-		row["tactic:own" if source.begins_with("tactic") else source] = factor["permille"]
+	for factor in strength.factors:
+		var source := factor.source
+		row["tactic:own" if source.begins_with("tactic") else source] = factor.permille
 	return row

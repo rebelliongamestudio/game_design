@@ -11,9 +11,9 @@ func said() -> Dictionary:
 	return Msg.make("letter.order.siege_plan", {"town": _town()})
 
 
-func arrive(local: bool) -> Delivery:
+func _arrive(local: bool) -> Delivery:
 	var siege := Siege.at_town(state, _town())
-	return stale() if siege != null and siege.plan_order > courier.id else super(local)
+	return _stale() if siege != null and siege.plan_order > courier.id else super(local)
 
 
 func _take() -> Dictionary:

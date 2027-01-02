@@ -42,7 +42,7 @@ func _dry_ground() -> Vector2i:
 	for burg: Burg in repo.burgs.values():
 		var at := MapCoords.pack_to_metres(repo, burg.at)
 		var dry := func(by: Vector2i) -> bool: 
-			return Msg.is_ok(ActionValidators.place_refusal(repo, Units.row(repo, code, s),
+			return Msg.is_ok(ActionValidators._place_refusal(repo, Units.row(repo, code, s),
 				MapCoords.metres_to_pack(repo, at + by), "off_map", "sea"))
 		if [Vector2i.ZERO, Vector2i(11000, 0), Vector2i(8000, 8000), Vector2i(0, 20000), Vector2i(0, 40000)].all(dry):
 			return at
@@ -64,7 +64,7 @@ func _put(e: Regiment, at: Vector2i) -> void:
 func _attack() -> void:
 	var out := engine.actions.execute(ActionRequest.make("ARMY_MARCH", {"regiment": code, "foe": foe}), s)
 	assert_true(out.ok, str(out.to_dict()))
-	CourierArrivals.deliver(repo, s, s.post.couriers.pop_back())
+	CourierArrivals._deliver(repo, s, s.post.couriers.pop_back())
 	assert_eq(ArmyAttack.foe_of(s, code), foe, "the regiment is after him")
 
 
@@ -130,8 +130,8 @@ func test_it_ends_with_the_foe() -> void:
 func test_it_ends_when_he_is_home() -> void:
 	var host := repo.raid_hosts[0].host_code
 	var garrison := EnemyGarrison._key_of(host, "castleton")
-	EnemyAi.raise(s, host, EnemyHost.from_dict({"mode": EnemyHost.MODE_RETREAT}))
-	EnemyAi.raise(s, garrison, EnemyHost.from_dict({"parent": host, "mode": EnemyHost.MODE_RETREAT}))
+	EnemyRoll.raise(s, host, EnemyHost.from_dict({"mode": EnemyHost.MODE_RETREAT}))
+	EnemyRoll.raise(s, garrison, EnemyHost.from_dict({"parent": host, "mode": EnemyHost.MODE_RETREAT}))
 	var there := Units.at_m(repo, s, foe)
 	for of: String in [host, garrison]:
 		_put(Regiment.edit_of(s, foe), there)
@@ -151,7 +151,7 @@ func test_any_other_order_ends_it() -> void:
 		_attack()
 		var params: Dictionary = (order["params"] as Dictionary).merged({"regiment": code})
 		assert_true(bool(engine.actions.execute(ActionRequest.make(String(order["action"]), params), s).ok))
-		CourierArrivals.deliver(repo, s, s.post.couriers.pop_back())
+		CourierArrivals._deliver(repo, s, s.post.couriers.pop_back())
 		assert_eq(ArmyAttack.foe_of(s, code), "", String(order["action"]))
 
 
@@ -188,4 +188,4 @@ func test_a_halt_behind_a_comrade_is_no_news_while_it_follows_the_foe() -> void:
 ## How the attacks end that a day's step brings to their end, as they are told.
 func __ends() -> Array:
 	ArmyAttack.follow_day(repo, s)
-	return OutsideListener.of_the_day(s).attacks_over.map(func(m: Dictionary) -> String: return m["key"])
+	return OutsideListener._of_the_day(s).attacks_over.map(func(m: Dictionary) -> String: return m["key"])

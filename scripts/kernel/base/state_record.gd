@@ -2,7 +2,7 @@
 class_name StateRecord
 extends RefCounted
 ## The base of a record in GameState: a class with typed fields, held in one of the tables or
-## lists GameState.RECORDS names (docs/architecture/KERNEL_INTERNALS.md §4). A class declares its
+## lists GameState._RECORDS names (docs/architecture/KERNEL_INTERNALS.md §4). A class declares its
 ## fields and no more: every `var` is saved, copied and fingerprinted, in the order they are
 ## written, those of the class it extends first. A field that is no plain part of every save
 ## stands under a heading that says so, and the heading holds to the next one or the class's end:
@@ -10,7 +10,7 @@ extends RefCounted
 ##     class_name Siege extends StateRecord
 ##     var town := ""
 ##     var days := 0
-##     @export_group(UNLESS_AT_REST)
+##     @export_group(_UNLESS_AT_REST)
 ##     var breach := 0            # its value at rest is its "not there"
 ##     func pass_day() -> void:
 ##         touch()                # first, in every method that writes
@@ -18,14 +18,14 @@ extends RefCounted
 ##
 ## SHARING. A copy of the state (GameState.copy: a transaction, a what-if, a state handed to a
 ## reader) holds the same records as the original, and a record that two states hold is never
-## changed again. A writer takes the one to change with edit(table, key), which puts a clone in
-## the table the first time and hands out that one afterwards:
+## changed again. Its subject takes the one to change with SubjectData._edit(table, key), which puts a clone
+## in the table the first time and hands out that one afterwards:
 ##
-##     (StateRecord.edit(state.siege.sieges, id) as Siege).pass_day()
+##     (_edit(sieges, id) as Siege).pass_day()
 ##
 ## A class writes that cast once (Regiment.edit_of). Whoever held the record before the edit
 ## still holds the old one: read it again. A field may be assigned by whoever took the record
-## with edit (or its class's edit_of, which touches it), and by nobody else; a method of the
+## with _edit (or its class's edit_of, which touches it), and by nobody else; a method of the
 ## record's own that writes calls touch() first, and touch() refuses a shared record. A new
 ## record, or an edited clone(), is put in its table as in any dictionary.
 ##
@@ -35,12 +35,12 @@ extends RefCounted
 ##
 ## FLAT PARTS. A part may also write its keys into its owner's row instead of under a key of its
 ## own, where the save keeps a group of fields flat beside the owner's: such a part stands under
-## the heading FLAT_PARTS. Its own fields are its keys in the row. A class may make it with
+## the heading _FLAT_PARTS. Its own fields are its keys in the row. A class may make it with
 ## the record (Regiment's groups are always there) or leave it null until the row holds any of
 ## its keys. A key claimed twice, by the owner and a flat part or
 ## by two flat parts, is an error when the class's plan is made.
 ##
-##     @export_group(FLAT_PARTS)
+##     @export_group(_FLAT_PARTS)
 ##     var march := March.new()   # March extends StateRecord; its fields are row keys
 ##
 ## A table or a list of records hashes by identity: what keys a cache on it adds revision_of(table)
@@ -48,12 +48,12 @@ extends RefCounted
 
 ## The headings of the fields that are not simply saved. `@export_group` is borrowed for them: nothing here
 ## is exported, but it is the one mark GDScript lets a class put on its variables, and the script's list of
-## variables gives it back, in an exported game too. Under UNLESS_AT_REST a field is saved only when it is
-## not at rest, or held; under FLAT_PARTS stands a record whose keys lie in this record's row; under
-## SAVED_BY_HAND what the class saves, copies and hashes itself (`_by_hand`).
-const UNLESS_AT_REST := "unless at rest"
-const FLAT_PARTS := "flat parts"
-const SAVED_BY_HAND := "saved by hand"
+## variables gives it back, in an exported game too. Under _UNLESS_AT_REST a field is saved only when it is
+## not at rest, or held; under _FLAT_PARTS stands a record whose keys lie in this record's row; under
+## _SAVED_BY_HAND what the class saves, copies and hashes itself (`_by_hand`).
+const _UNLESS_AT_REST := "unless at rest"
+const _FLAT_PARTS := "flat parts"
+const _SAVED_BY_HAND := "saved by hand"
 
 ## Set in the test suite, which fails the test that is running: told of every write to a record
 ## that more than one state holds. With it, a transaction that ends also finds a write that
@@ -69,15 +69,15 @@ var extra: Dictionary = {}
 var __shared := false
 ## The `_sometimes` fields saved although they are at rest (a save that has the key, `_hold`).
 var __held: Dictionary[String, bool] = {}
-## The fingerprint at the last full reading (`fingerprint_table`), good while __is_read: until
+## The fingerprint at the last full reading (`_fingerprint_table`), good while __is_read: until
 ## somebody takes the record to write.
 var __read := 0
 var __is_read := false
 ## The class's plan, once asked for: what copies and hashes every record looks it up here.
-var __plan_kept: Plan
+var __plan_kept: __Plan
 
 ## What is known of a class once for all its records, read off an untouched one.
-class Plan:
+class __Plan:
 	extends RefCounted
 	var blank: StateRecord            ## every field at rest
 	var always: Array[String] = []
@@ -96,7 +96,7 @@ class Plan:
 	var flat_keys: Dictionary[String, Array] = {}   ## a flat part's row keys
 
 
-static var __plans: Dictionary[Script, Plan] = {}
+static var __plans: Dictionary[Script, __Plan] = {}
 static var __declarations: Dictionary[Script, Dictionary] = {}
 
 
@@ -108,19 +108,19 @@ func _always() -> Array[String]:
 
 ## The fields saved only when they are not at rest, or held.
 func _sometimes() -> Array[String]:
-	return __under(UNLESS_AT_REST)
+	return __under(_UNLESS_AT_REST)
 
 
 ## The fields that hold a flat part: a record whose keys lie in this record's row.
 func _flat() -> Array[String]:
-	return __under(FLAT_PARTS)
+	return __under(_FLAT_PARTS)
 
 
 ## The fields the class saves, copies and hashes itself, in its own to_dict, read, clone and
 ## fingerprint: a value no list can carry, such as a MapTarget, which is not a record. The
 ## fingerprint reads what such a value holds, not only that it is there (test_fingerprints.gd).
 func _by_hand() -> Array[String]:
-	return __under(SAVED_BY_HAND)
+	return __under(_SAVED_BY_HAND)
 
 
 ## The untouched record that the saved row `d` is read into: this one, or, where a list holds several classes
@@ -138,7 +138,7 @@ func _new_part(field: String) -> StateRecord:
 # --- Writing ---------------------------------------------------------------------
 
 ## The record to write in place of this one: itself, or a clone when it is shared. Its holder
-## stores the answer; edit does that for a table, edit_in and edit_at for a list.
+## stores the answer: SubjectData._edit does that for a table, _edit_at for a list.
 func to_write() -> StateRecord:
 	if __shared:
 		return clone()
@@ -146,18 +146,14 @@ func to_write() -> StateRecord:
 	return self
 
 
-static func edit(table: Dictionary, key: Variant) -> StateRecord:
+## The record under `key`, taken to be written by one who holds the table and no subject (the tests).
+static func _edit_held(table: Dictionary, key: Variant) -> StateRecord:
 	var record: StateRecord = (table[key] as StateRecord).to_write()
 	table[key] = record
 	return record
 
 
-## The same for `record`, one that `list` holds.
-static func edit_in(list: Array, record: StateRecord) -> StateRecord:
-	return edit_at(list, list.find(record)) if record != null else null
-
-
-static func edit_at(list: Array, i: int) -> StateRecord:
+static func _edit_held_at(list: Array, i: int) -> StateRecord:
 	var record: StateRecord = (list[i] as StateRecord).to_write()
 	list[i] = record
 	return record
@@ -165,19 +161,19 @@ static func edit_at(list: Array, i: int) -> StateRecord:
 
 ## A second holder for what a state field holds: its own table or list, the same records.
 static func hand_out(value: Variant) -> Variant:
-	for record: StateRecord in records_in(value):
+	for record: StateRecord in _records_in(value):
 		record.__shared = true
 	return value.duplicate() if value is Dictionary or value is Array else value
 
 
-func is_shared() -> bool:
+func _is_shared() -> bool:
 	return __shared
 
 
 ## Called first by every method that writes: the change key moves. A shared record is refused.
 func touch() -> void:
 	if __shared:
-		report_shared_write("%s: written while another state holds it; take it with StateRecord.edit" \
+		report_shared_write("%s: written while another state holds it; take it with its subject's _edit" \
 			% (get_script() as Script).get_global_name())
 	revision += 1
 	__is_read = false
@@ -297,7 +293,7 @@ func take(from: StateRecord, fields: Array[String]) -> void:
 	touch()
 	for field in fields:
 		var value: Variant = from.get(field)
-		set(field, __clone_of(value) if holds_records(value) else _apart(value))
+		set(field, __clone_of(value) if _holds_records(value) else _apart(value))
 		if from.__held.has(field) and field in _plan().sometimes and __at_rest(field):
 			_hold(field)
 		else:
@@ -387,12 +383,12 @@ func fingerprint() -> int:
 		values[i] = get(field)
 		i += 1
 	for field in plan.nested:
-		values[i] = fingerprint_of(get(field))
+		values[i] = _fingerprint_of(get(field))
 		i += 1
 	return hash(values)
 
 
-static func fingerprint_of(value: Variant) -> int:
+static func _fingerprint_of(value: Variant) -> int:
 	if value is StateRecord:
 		return (value as StateRecord).fingerprint()
 	var out: Array = []
@@ -406,10 +402,10 @@ static func fingerprint_of(value: Variant) -> int:
 	return hash(out)
 
 
-## The fingerprint of what a field of the state holds, as `fingerprint_of` gives it, each record's
+## The fingerprint of what a field of the state holds, as `_fingerprint_of` gives it, each record's
 ## remembered. With `known`, a record that nobody has taken to write since (`to_write`, `touch`)
 ## answers with the one remembered; a field set without either does not show then.
-static func fingerprint_table(value: Variant, known := false) -> int:
+static func _fingerprint_table(value: Variant, known := false) -> int:
 	if value is StateRecord:
 		return (value as StateRecord).__fingerprint_kept(known)
 	var out: Array = []
@@ -431,14 +427,14 @@ func __fingerprint_kept(known: bool) -> int:
 
 
 ## The records in what a state field holds.
-static func records_in(value: Variant) -> Array:
+static func _records_in(value: Variant) -> Array:
 	if value is Dictionary:
 		return (value as Dictionary).values()
 	return value if value is Array else [value] if value != null else []
 
 
 ## Whether `value` is a record, or a container typed to hold them.
-static func holds_records(value: Variant) -> bool:
+static func _holds_records(value: Variant) -> bool:
 	match typeof(value):
 		TYPE_OBJECT:
 			return value is StateRecord
@@ -451,7 +447,7 @@ static func holds_records(value: Variant) -> bool:
 
 # --- Fields, one at a time -------------------------------------------------------
 
-func _plan() -> Plan:
+func _plan() -> __Plan:
 	if __plan_kept == null:
 		__plan_kept = __plan_of_class()
 	return __plan_kept
@@ -490,11 +486,11 @@ static func __lines(script: Script) -> Array[Dictionary]:
 		return p["usage"] & (PROPERTY_USAGE_GROUP | PROPERTY_USAGE_SCRIPT_VARIABLE))
 
 
-func __plan_of_class() -> Plan:
+func __plan_of_class() -> __Plan:
 	var script: Script = get_script()
-	var plan: Plan = __plans.get(script)
+	var plan: __Plan = __plans.get(script)
 	if plan == null:
-		plan = Plan.new()
+		plan = __Plan.new()
 		__plans[script] = plan
 		plan.blank = script.new()
 		plan.always = _always()
@@ -506,7 +502,7 @@ func __plan_of_class() -> Plan:
 		for wrong in misnamed():
 			push_error("%s %s: %s" % [script.resource_path, script.get_global_name(), wrong])
 		for field: String in plan.always + plan.sometimes:
-			if types[field] == TYPE_OBJECT or holds_records(plan.blank.get(field)):
+			if types[field] == TYPE_OBJECT or _holds_records(plan.blank.get(field)):
 				plan.parts.append(field)
 			elif types[field] in [TYPE_NIL, TYPE_ARRAY, TYPE_DICTIONARY]:
 				plan.plain.append(field)
@@ -534,7 +530,7 @@ func misnamed() -> Array[String]:
 	var named := _always() + _sometimes() + _flat() + _by_hand()
 	var declared := __declared(get_script())
 	for heading in declared:
-		if not heading in ["", UNLESS_AT_REST, FLAT_PARTS, SAVED_BY_HAND]:
+		if not heading in ["", _UNLESS_AT_REST, _FLAT_PARTS, _SAVED_BY_HAND]:
 			out.append("no such heading: %s" % heading)
 		for field: String in declared[heading]:
 			if not field in named:
@@ -556,11 +552,11 @@ func row_keys() -> Array[String]:
 
 ## The row keys this class claims twice, by its own fields and its flat parts: none, for a
 ## class whose save can be read back.
-func clashes() -> Array[String]:
+func _clashes() -> Array[String]:
 	return __clashes(_plan())
 
 
-static func __clashes(plan: Plan) -> Array[String]:
+static func __clashes(plan: __Plan) -> Array[String]:
 	var out: Array[String] = []
 	var claimed: Dictionary[String, String] = {}
 	for field in plan.always + plan.sometimes:
@@ -573,7 +569,7 @@ static func __clashes(plan: Plan) -> Array[String]:
 	return out
 
 
-static func __flat_has(plan: Plan, key: Variant) -> bool:
+static func __flat_has(plan: __Plan, key: Variant) -> bool:
 	for field in plan.flat:
 		if key in plan.flat_keys[field]:
 			return true
@@ -646,7 +642,7 @@ static func __loaded(record: StateRecord, d: Dictionary) -> StateRecord:
 
 
 static func __saved(value: Variant) -> Variant:
-	if not holds_records(value):
+	if not _holds_records(value):
 		return _apart(value)
 	if value is Dictionary:
 		return save_table(value)

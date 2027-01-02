@@ -32,7 +32,7 @@ func _ready() -> void:
 
 ## Shown or not, and its lists as the reign stands: asked as the menu opens and as DEV MODE turns.
 func refresh() -> void:
-	visible = DevMode.on and session.kernel.state != null
+	visible = DevMode.on and session.kernel.has_reign()
 	if not visible:
 		__running = false
 		return

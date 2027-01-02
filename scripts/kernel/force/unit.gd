@@ -12,7 +12,7 @@ extends StateRecord
 
 ## The arms a unit counts its men in: the keys of military/unit_types.csv.
 const ARMS: Array[String] = ["infantry", "archers", "cavalry", "artillery", "fleet", "axemen",
-	"heavy_infantry", "militia", "spearman", "halberdier"]
+	"heavy_infantry", "militia", "spearman", "halberdier", "scale_infantry"]
 
 var regiment_code := ""
 var kingdom_code := ""
@@ -31,12 +31,13 @@ var heavy_infantry := 0
 var militia := 0
 var spearman := 0
 var halberdier := 0
+var scale_infantry := 0
 var is_naval := false
 var is_royal := false
 ## The regiment of the pack it was split from; "" for a fleet or a whole regiment.
 var parent_code := ""
 var camp_town := ""
-@export_group(UNLESS_AT_REST)
+@export_group(_UNLESS_AT_REST)
 ## The arm it was raised in, the unit it was split from and why (a message).
 var organization_arm := ""
 var organization_parent := ""
@@ -89,11 +90,11 @@ func set_men(arm: String, count: int) -> void:
 	set(arm, count)
 
 
-## Its source parts set from dictionaries shaped as a Part's save.
-func set_parts(parts: Array) -> void:
+## Its source parts set.
+func set_parts(parts: Array[Part]) -> void:
 	touch()
 	_hold("source_parts")
-	source_parts.assign(parts.map(func(d: Dictionary) -> Part: return Part.of(d)))
+	source_parts = parts
 
 
 ## Where the pack places it, pack px.
@@ -121,9 +122,18 @@ class Part:
 	var arm := ""
 	var equipment_count := 0
 	var crew_per_element := 0
-	@export_group(UNLESS_AT_REST)
+	@export_group(_UNLESS_AT_REST)
 	var origin_basis := ""
 	var origin_reason: Variant = null
+
+	static func make(regiment: String, province: String, p_arm: String, count: int, crew: int) -> Part:
+		var p := Part.new()
+		p.regiment_code = regiment
+		p.province_code = province
+		p.arm = p_arm
+		p.equipment_count = count
+		p.crew_per_element = crew
+		return p
 
 	static func of(d: Dictionary) -> Part:
 		var p := Part.new()

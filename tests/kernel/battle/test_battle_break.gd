@@ -45,10 +45,10 @@ func _field(ours: int, theirs: int, town := "") -> Dictionary:
 			BattleBreak._bring(battle, side, code)
 	Battle.take_off(s, Battle.ids(s))
 	s.battle.add_battle(battle)
-	BattleRules.freeze(repo, s, battle)
-	BattleFormation.ensure(battle)
+	BattleRules._freeze(repo, s, battle)
+	BattleFormation._ensure(battle)
 	BattleDeployment._choose_ground(repo, s, battle)
-	BattleDeployment.deploy_day(repo, s, battle)
+	BattleDeployment._deploy_day(repo, s, battle)
 	return {"state": s, "battle": battle, "ours": mine, "theirs": foes}
 
 
@@ -84,7 +84,7 @@ func _rounds(events: Array) -> Array:
 func test_one_draw_a_pair() -> void:
 	_one_tier(10, 10)
 	var f := _field(3, 3)
-	var expected := Rng.from_dict(f["state"].rng.to_dict())
+	var expected := Rng._from_dict(f["state"].rng.to_dict())
 	var pairs: Array[LinePair] = _rounds(_day(f))[0].drawn.pairs
 	assert_eq(pairs.size(), 3)
 	for pair in pairs:
@@ -123,7 +123,7 @@ func test_a_unit_breaks_alone_at_20() -> void:
 	Regiment.edit_of(f["state"], weak).morale = 20
 	_day(f)
 	assert_eq(f["battle"].flight.broken.keys(), [weak], "21 stands")
-	assert_true(BattleLines.cell_of(f["battle"], weak).is_empty())
+	assert_true(BattleLines.cell_of(f["battle"], weak) == null)
 	assert_eq(Units.record(f["state"], weak).tie.withdrawal_cause, "rout")
 	assert_false(f["battle"].flight.routed_side != "", "one of three is not half")
 
@@ -132,15 +132,15 @@ func test_a_reserve_stands_in_its_cell_the_next_day() -> void:
 	_one_tier(0, 0)
 	var f := _field(4, 3)
 	var battle: Battle = f["battle"]
-	var second: Array = f["ours"].filter(func(code: String) -> bool: return int(BattleLines.cell_of(battle, code)["line"]) == BattleCells.SECOND)
+	var second: Array = f["ours"].filter(func(code: String) -> bool: return BattleLines.cell_of(battle, code).line == BattleCells.SECOND)
 	assert_eq(second.size(), 1)
-	var file := int(BattleLines.cell_of(battle, second[0])["file"])
+	var file := BattleLines.cell_of(battle, second[0]).file
 	var before := BattleLines.holder(battle, "def", BattleCells.FRONT, file)
 	Regiment.edit_of(f["state"], before).morale = 0
 	_day(f)
 	assert_eq(battle.flight.broken.keys(), [before])
 	_day(f)
-	assert_eq(BattleLines.cell_of(battle, second[0]), {"line": BattleCells.FRONT, "file": file})
+	assert_eq(BattleLines.cell_of(battle, second[0]).to_dict(), {"line": BattleCells.FRONT, "file": file})
 	assert_eq(int(battle.ground.formed_day[second[0]]), f["state"].absolute_day() - 1, "it crosses one pitch in a day")
 
 
@@ -239,7 +239,7 @@ func test_the_same_save_gives_the_same_round() -> void:
 	var f := _field(3, 3)
 	var twin := SuiteData.reloaded(f["state"])
 	assert_eq(StateRecord.save_list(BattleDay._settle_day(repo, twin)), StateRecord.save_list(BattleDay._settle_day(repo, f["state"])))
-	assert_eq(SaveLoad.state_hash(twin), SaveLoad.state_hash(f["state"]))
+	assert_eq(SaveLoad._state_hash(twin), SaveLoad._state_hash(f["state"]))
 
 
 ## The way to the next town of its own ends before a comrade who camps there: the pursuit stops.

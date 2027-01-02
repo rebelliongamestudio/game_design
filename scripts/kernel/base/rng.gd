@@ -49,7 +49,7 @@ func clone() -> Rng:
 	r._rng.state = _rng.state
 	return r
 
-static func from_dict(d: Dictionary) -> Rng:
+static func _from_dict(d: Dictionary) -> Rng:
 	var r := Rng.new(String(d["seed"]).to_int())
 	r._rng.state = int(d["state"])  # String is auto-converted to int
 	return r

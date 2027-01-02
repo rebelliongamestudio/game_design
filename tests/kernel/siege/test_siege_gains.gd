@@ -111,7 +111,7 @@ func test_council_gain_is_hand_computed() -> void:
 		var c: Character = s.people.characters[s.people.council[seat]]
 		var fresh: Array = c.opinion_log.slice(int(before[seat][1]))
 		assert_eq(fresh.size(), 1, seat + " has one change for the capture")
-		var said := Words.text(NameAnswers.of(repo, s), fresh[0].reason)
+		var said := Words.text(NameAnswers._of(repo, s), fresh[0].reason)
 		assert_true(said.begins_with(what), seat + ": " + said)
 	assert_eq((_of(ev, "siege_ours_taken")[0]["opinion"] as Array).size(), s.people.council.size(), "the event lists them")
 
@@ -160,14 +160,14 @@ func test_town_takes_once_per_occupation() -> void:
 	assert_eq(StateRecord.save_list(s.siege.town_takes), [{"town": town, "day": s.absolute_day()}], "the key")
 	var marshal: Character = s.people.characters[s.people.council["marshal"]]
 	var mo := marshal.opinion
-	assert_eq(SiegeSystem._occupation_gains(repo, s, town, repo.resolve_realm("raider_realm"), [String(f.unit)], 100),
-		{"opinion": [], "sack": 0}, "the same occupation pays once")
+	var again := SiegeSystem._occupation_gains(repo, s, town, repo.resolve_realm("raider_realm"), [String(f.unit)], 100)
+	assert_eq([again.opinion, again.sack], [[], 0], "the same occupation pays once")
 	assert_eq(marshal.opinion, mo)
 	var back := SuiteData.reloaded(s)
 	assert_eq(StateRecord.save_list(back.siege.town_takes), StateRecord.save_list(s.siege.town_takes), "saved")
 	# freed, then taken again on a later day: a new occupation, paid again
 	Play.place(repo, s, String(f.unit), f.away, ArmySystem.ORDER_STANDBY)
-	HostSieges.settle_day(repo, s)
+	SiegesDay.settle_day(repo, s)
 	assert_false(s.land.occupation_of(town) != null, "freed")
 	s.day += 1
 	_take(f)

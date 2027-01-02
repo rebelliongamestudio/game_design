@@ -24,8 +24,8 @@ func test_the_infantry_row_names_the_new_infantrys_clips() -> void:
 	assert_eq(duel.get("BLOCK"), ["BLOCK", "BLOCK_2", "BLOCK_3", "BLOCK_4"])
 	assert_eq(duel.get("HIT"), ["HIT", "HIT_2", "HIT_3"])
 	assert_eq(duel.get("DEATH"), ["DEATH", "DEATH_2"])
-	assert_eq(LookTables.all().army_art["royal"].duel, {"HIT": ["HIT"], "DEATH": ["DEATH"]},
-		"the king never duels, but an arrow strikes him and he falls with his horse")
+	assert_eq(LookTables.all().army_art["royal"].duel, LookTables.all().army_art["cavalry"].duel,
+		"the household's armoured cavalryman fights as the cavalryman does")
 	assert_eq(LookTables.all().army_art["cavalry"].duel.get("DEATH"), ["DEATH"],
 		"a lost rider falls with his horse (2026-12-02)")
 	assert_eq(LookTables.all().army_art["artillery"].duel, {"HIT": ["HIT"], "DEATH": ["DEATH"]},
@@ -37,10 +37,10 @@ func test_the_infantry_row_names_the_new_infantrys_clips() -> void:
 ## BLOCK and HIT has its `contact` share, and each arm that strikes takes a blow
 ## with a HIT clip of its own.
 func test_every_duelling_arm_has_its_rows_clips_installed() -> void:
-	for arm: String in ["infantry", "heavy_infantry", "axemen", "militia", "spearman", "halberdier", "archers", "cavalry"]:
+	for arm: String in ["infantry", "heavy_infantry", "axemen", "militia", "spearman", "halberdier", "scale_infantry", "archers", "cavalry", "royal"]:
 		var art: FigureArt = LookTables.all().army_art[arm]
 		var kinds := art.duel
-		var root := (load("res://scenes/models/units/%s.tscn" % arm) as PackedScene).instantiate() as Node3D
+		var root := (load(GameArt.path(GameArt.ARMY_MODELS, arm)) as PackedScene).instantiate() as Node3D
 		var anim := Map3DUnits.find_anim(root)
 		assert_true(Map3DDuel.duels(art, anim), "%s duels" % arm)
 		assert_false((kinds.get("HIT", []) as Array).is_empty(), "%s takes a blow with a HIT clip" % arm)
@@ -60,12 +60,12 @@ func test_every_duelling_arm_has_its_rows_clips_installed() -> void:
 ## figure's height off where the clip began and brings it back, and each plays once. The arms that
 ## never duel name theirs with no `contact` share, so `Map3DDuel.duels` keeps them out of the fight.
 func test_every_arm_that_can_be_struck_shows_it() -> void:
-	for arm: String in ["infantry", "heavy_infantry", "axemen", "militia", "spearman", "halberdier", "archers", "cavalry", "artillery", "royal"]:
+	for arm: String in ["infantry", "heavy_infantry", "axemen", "militia", "spearman", "halberdier", "scale_infantry", "archers", "cavalry", "artillery", "royal"]:
 		var art: FigureArt = LookTables.all().army_art[arm]
-		var root := (load("res://scenes/models/units/%s.tscn" % arm) as PackedScene).instantiate() as Node3D
+		var root := (load(GameArt.path(GameArt.ARMY_MODELS, arm)) as PackedScene).instantiate() as Node3D
 		add_child_autofree(root)
 		var anim := Map3DUnits.find_anim(root)
-		assert_eq(Map3DDuel.duels(art, anim), not arm in ["artillery", "royal"], "%s in the mixed fight" % arm)
+		assert_eq(Map3DDuel.duels(art, anim), arm != "artillery", "%s in the mixed fight" % arm)
 		var bones := root.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
 		var head := bones.find_bone("head")
 		assert_gt(head, -1, "%s has a head bone" % arm)
@@ -101,8 +101,8 @@ const STEP_ENDS_WITHIN := 0.05
 
 
 func test_a_blocking_man_stands_on_the_guards_footprints() -> void:
-	for arm: String in ["infantry", "heavy_infantry", "axemen", "militia", "spearman", "halberdier"]:
-		var root := (load("res://scenes/models/units/%s.tscn" % arm) as PackedScene).instantiate() as Node3D
+	for arm: String in ["infantry", "heavy_infantry", "axemen", "militia", "spearman", "halberdier", "scale_infantry"]:
+		var root := (load(GameArt.path(GameArt.ARMY_MODELS, arm)) as PackedScene).instantiate() as Node3D
 		add_child_autofree(root)
 		var anim := Map3DUnits.find_anim(root)
 		var bones := root.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
@@ -134,8 +134,8 @@ func test_a_blocking_man_stands_on_the_guards_footprints() -> void:
 
 ## A foot soldier's fall ends on the ground, on its very last frame too: the body lies there until it fades.
 func test_a_fallen_foot_soldier_is_down_on_his_last_frame() -> void:
-	for arm: String in ["infantry", "heavy_infantry", "axemen", "militia", "spearman", "halberdier", "archers"]:
-		var root := (load("res://scenes/models/units/%s.tscn" % arm) as PackedScene).instantiate() as Node3D
+	for arm: String in ["infantry", "heavy_infantry", "axemen", "militia", "spearman", "halberdier", "scale_infantry", "archers"]:
+		var root := (load(GameArt.path(GameArt.ARMY_MODELS, arm)) as PackedScene).instantiate() as Node3D
 		add_child_autofree(root)
 		var anim := Map3DUnits.find_anim(root)
 		var bones := root.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D

@@ -39,39 +39,39 @@ func test_a_governor_who_leaves_the_council_loses_the_flow() -> void:
 
 func test_skill_sets_the_ceiling() -> void:
 	_plain(_steward(), "sk_steward", 8)
-	assert_eq(int(Governance.factors(data, s, "workshop")["efficiency"]), 850)
+	assert_eq(Governance.factors(data, s, "workshop").efficiency, 850)
 	_steward().skills["sk_steward"] = 12
-	assert_eq(int(Governance.factors(data, s, "workshop")["efficiency"]), 930)
+	assert_eq(Governance.factors(data, s, "workshop").efficiency, 930)
 	_steward().skills["sk_steward"] = 20
-	assert_eq(int(Governance.factors(data, s, "workshop")["efficiency"]), 1000, "capped")
+	assert_eq(Governance.factors(data, s, "workshop").efficiency, 1000, "capped")
 	_steward().skills["sk_steward"] = 0
-	assert_eq(int(Governance.factors(data, s, "workshop")["efficiency"]), 690)
+	assert_eq(Governance.factors(data, s, "workshop").efficiency, 690)
 
 func test_a_sour_governor_gives_less() -> void:
 	_plain(_steward(), "sk_steward", 12)
 	_steward().opinion = -20
 	var f := Governance.factors(data, s, "workshop")
-	assert_eq(int(f["efficiency"]), 830, "930 less 20 × 5")
-	assert_eq(f["reasons"].size(), 2, "the skill and the opinion each give their reason")
+	assert_eq(f.efficiency, 830, "930 less 20 × 5")
+	assert_eq(f.reasons.size(), 2, "the skill and the opinion each give their reason")
 
 func test_the_venal_skim_the_low_skim_less_the_honest_never() -> void:
 	var c := _steward()
 	_plain(c, "sk_steward", 8)
-	assert_eq(Governance.skim_of(data, c), 0)
+	assert_eq(Governance._skim_of(data, c), 0)
 	c.traits = ["venal"]
-	assert_eq(Governance.skim_of(data, c), 200)
+	assert_eq(Governance._skim_of(data, c), 200)
 	c.traits = []
 	c.attributes["integrity"] = 20
-	assert_eq(Governance.skim_of(data, c), 100)
+	assert_eq(Governance._skim_of(data, c), 100)
 	c.traits = ["honest"]
-	assert_eq(Governance.skim_of(data, c), 0, "honest never skims, whatever his integrity")
+	assert_eq(Governance._skim_of(data, c), 0, "honest never skims, whatever his integrity")
 
 func test_an_empty_seat_runs_at_the_floor() -> void:
 	s.people.empty_seat("steward")
 	var f := Governance.factors(data, s, "workshop")
-	assert_eq(String(f["governor"]), "")
-	assert_eq(int(f["efficiency"]), 600)
-	assert_eq(int(f["skim"]), 0)
+	assert_eq(f.governor, "")
+	assert_eq(f.efficiency, 600)
+	assert_eq(f.skim, 0)
 
 func test_the_new_state_survives_a_save() -> void:
 	s.realm.governors["workshop"] = "char_x"
@@ -94,9 +94,9 @@ func test_held_back_only_when_his_opinion_costs_something() -> void:
 	c.skills["sk_steward"] = 20  # 850 + 12 × 20 = 1090, over the 1000 ceiling
 	c.opinion = -1               # −5‰: 1085, still clamped to 1000
 	var f := Governance.factors(data, s, "workshop")
-	assert_eq(int(f["efficiency"]), 1000)
-	assert_false(bool(f["held_back"]))
+	assert_eq(f.efficiency, 1000)
+	assert_false(f.held_back)
 	c.opinion = -30              # −150‰: 940
 	f = Governance.factors(data, s, "workshop")
-	assert_eq(int(f["efficiency"]), 940)
-	assert_true(bool(f["held_back"]))
+	assert_eq(f.efficiency, 940)
+	assert_true(f.held_back)

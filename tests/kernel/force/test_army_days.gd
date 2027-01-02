@@ -33,8 +33,8 @@ func test_the_supply_score_is_full_from_the_low_mark_up() -> void:
 
 func test_the_stores_bar_reads_days_against_the_carried_load() -> void:
 	# 20 days carried; 150 units of 300 a month = 15 days -> 750
-	assert_eq(ArmyStores.stores_permille(repo, 150, 300, 20), 750)
-	assert_eq(ArmyStores.stores_permille(repo, 300, 300, 20), 1000, "capped")
+	assert_eq(ArmyStores._stores_permille(repo, 150, 300, 20), 750)
+	assert_eq(ArmyStores._stores_permille(repo, 300, 300, 20), 1000, "capped")
 
 func test_a_heavier_load_marches_slower() -> void:
 	assert_eq(ArmyStores.load_permille(repo, 10), 1000)
@@ -82,7 +82,7 @@ func test_one_that_was_brought_its_ration_today_loses_no_heart() -> void:
 	today.fed[code] = true
 	ArmyStores.hunger_day(repo, s, today)
 	assert_eq(s.force.regiments[code].morale, 60, "it has eaten its fill, with nothing in reserve")
-	assert_gt(ArmySystem.month_mark(repo, s, code, true), ArmySystem.month_mark(repo, s, code), "the month's morale reads the same")
+	assert_gt(ArmySystem._month_mark(repo, s, code, true), ArmySystem._month_mark(repo, s, code), "the month's morale reads the same")
 	today.day -= 1
 	ArmyStores.hunger_day(repo, s, today)
 	assert_eq(s.force.regiments[code].morale, 57, "the ration of another day does not count")

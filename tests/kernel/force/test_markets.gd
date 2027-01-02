@@ -8,7 +8,7 @@ var realm := ""
 
 func before_each() -> void:
 	data = SuiteData.repo()
-	assert_not_null(data, DataRepository.last_error)
+	assert_not_null(data, DataCsv.last_error)
 	s = SuiteData.campaign(data, 42)
 	realm = data.resolve_realm("player_realm")
 	_able_honest_steward()
@@ -182,24 +182,24 @@ func test_a_toll_line_names_the_buyer_by_its_label() -> void:
 	var r: Dictionary = MarketSystem.routes(data, s)[0]
 	var label := data.kingdoms[String(r["kingdom"])].label
 	var lines := MarketSystem.settle_month(data, s)
-	assert_string_contains(Words.text(NameAnswers.of(data, s), lines[0].reason), label)
+	assert_string_contains(Words.text(NameAnswers._of(data, s), lines[0].reason), label)
 
 func test_a_venal_steward_skims_the_tolls_into_his_own_books() -> void:
 	var gid := String(s.people.council["steward"])
 	var st := Character.edit_of(s, gid)
 	st.attributes["integrity"] = 0
 	var g := Governance.factors(data, s, "trade_route")
-	assert_gt(int(g["skim"]), 0, "a low-integrity steward skims")
+	assert_gt(g.skim, 0, "a low-integrity steward skims")
 	var routes := MarketSystem.routes(data, s)
 	var skimmed := 0
 	var tolls := 0
 	for r: Dictionary in routes:
 		# the toll floors ONCE
 		@warning_ignore("integer_division")
-		var claimed := int(r["value"]) * int(data.bal("trade_toll_permille")) * int(g["efficiency"]) / 1000000
+		var claimed := int(r["value"]) * int(data.bal("trade_toll_permille")) * g.efficiency / 1000000
 		assert_eq(int(r["claimed"]), claimed)
 		@warning_ignore("integer_division")
-		assert_eq(int(r["skimmed"]), claimed * int(g["skim"]) / 1000)
+		assert_eq(int(r["skimmed"]), claimed * g.skim / 1000)
 		assert_eq(int(r["toll"]), claimed - int(r["skimmed"]))
 		assert_eq(String(r["governor"]), gid)
 		skimmed += int(r["skimmed"])
@@ -220,7 +220,7 @@ func test_the_tick_takes_the_tolls() -> void:
 	var report := engine.advance(s)
 	var found := 0
 	for e in report.metric_deltas:
-		if Words.text(NameAnswers.of(data, s), e.reason).begins_with("tolls on the trade with "):
+		if Words.text(NameAnswers._of(data, s), e.reason).begins_with("tolls on the trade with "):
 			assert_eq(e.metric, "treasury")
 			found += int(e.delta)
 	assert_eq(found, tolls)

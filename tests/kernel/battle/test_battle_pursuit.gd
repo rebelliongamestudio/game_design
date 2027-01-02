@@ -139,10 +139,11 @@ func test_no_blow_where_the_terms_the_law_or_the_choice_forbid_it() -> void:
 
 func test_the_forecast_names_what_the_blow_then_takes() -> void:
 	var f := _field(["infantry", "infantry"], ["infantry", "infantry"], true)
-	assert_eq(BattlePursuit.forecast(f.repo, f.state, f.battle, f.att), {"lo": 120, "hi": 120}, "one tier for every draw")
-	assert_eq(BattlePursuit._price_permille(f.repo, f.state, f.battle, "att"), 100)
-	var told := BattlePresentation.retreat_text(f.repo, f.state, f.battle, f.att, "battle.effect.retreat", "battle.effect.retreat_struck")
-	assert_string_contains(Words.text(NameAnswers.of(f.repo, f.state), told), "120")
+	var price := BattlePursuit.forecast(f.repo, f.state, f.battle, f.att)
+	assert_eq([price.least, price.most], [120, 120], "one tier for every draw")
+	assert_eq(BattlePursuit.price_permille(f.repo, f.state, f.battle, "att"), 100)
+	var told := BattlePresentation._retreat_text(f.repo, f.state, f.battle, f.att, "battle.effect.retreat", "battle.effect.retreat_struck")
+	assert_string_contains(Words.text(NameAnswers._of(f.repo, f.state), told), "120")
 	_leave(f)
 	_day(f)
 	assert_eq(_lost(f, f.att[0]) + _lost(f, f.att[1]), 120)
@@ -154,7 +155,7 @@ func test_the_letter_tells_no_victory_of_a_field_left_before_the_first_round() -
 		var end := BattleNews._of_row({"kind": "end", "battle_id": f.battle.id, "why": "emptied", "winner": "def" if side == "att" else "att",
 			"att": f.att if side == "def" else [], "def": f.def if side == "att" else [], "rounds": 0, "town": "",
 			"place_x_m": f.battle.at().x, "place_y_m": f.battle.at().y, "left": [{"code": f[side][0], "side": side, "why": "retreat"}]})
-		var told := MissiveWriter.battle_report(f.repo, f.state, [end]).facts.map(func(fact: Missive.Fact) -> String: return Msg.key_of(fact.told()))
+		var told := MissiveWriter._battle_report(f.repo, f.state, [end]).facts.map(func(fact: Missive.Fact) -> String: return Msg.key_of(fact.told()))
 		assert_has(told, "letter.battle.battle_end_unfought_ours" if side == "att" else "letter.battle.battle_end_unfought")
 
 
@@ -162,7 +163,7 @@ func test_the_letter_names_the_loss() -> void:
 	var f := _field(["infantry"], ["infantry"])
 	_leave(f)
 	var blow := _day(f)
-	var letter := MissiveWriter.battle_report(f.repo, f.state, [blow])
+	var letter := MissiveWriter._battle_report(f.repo, f.state, [blow])
 	assert_true(letter.facts.any(func(fact: Missive.Fact) -> bool:
 		return Msg.key_of(fact.told()) == "letter.battle.battle_pursuit_ours" and int(fact.told()["params"]["dead"]) == 90))
-	assert_false(BattleLetters.tells(blow), "it waits for the battle's next letter")
+	assert_false(BattleLetters._tells(blow), "it waits for the battle's next letter")

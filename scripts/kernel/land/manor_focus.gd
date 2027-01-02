@@ -7,7 +7,7 @@ extends RefCounted
 # ---- focus: the chief good a manor works at ---------------
 
 ## Whether a manor touches the sea — what a fishery needs.
-static func is_coastal(repo: DataRepository, cell_id: int) -> bool:
+static func _is_coastal(repo: DataRepository, cell_id: int) -> bool:
 	var row: Dictionary = repo.cells.get(cell_id, {})
 	for n: int in (row.get("neighbor_ids", PackedInt32Array()) as PackedInt32Array):
 		if MapTerrain.is_sea(repo.cells.get(n, {})):
@@ -20,7 +20,7 @@ static func focus_allowed(repo: DataRepository, cell_id: int, focus_code: String
 	var focus: FocusRule = repo.manor_focus.get(focus_code)
 	if focus == null or not MapManors.is_manor(repo, cell_id):
 		return false
-	if focus.needs_coast and not is_coastal(repo, cell_id):
+	if focus.needs_coast and not _is_coastal(repo, cell_id):
 		return false
 	return focus.any_biome or int((repo.cells.get(cell_id, {}) as Dictionary).get("biome_id", -1)) in focus.biomes
 
@@ -28,7 +28,7 @@ static func focus_allowed(repo: DataRepository, cell_id: int, focus_code: String
 ## its card offers. Geometry, cached per repo: worked out once for each kind of
 ## land (its biome, and whether the sea is next door), which is all focus_allowed asks of a manor.
 static func focuses_for(repo: DataRepository, cell_id: int) -> Array:
-	var c := MapManors.repo_cache(repo)
+	var c := MapManors._repo_cache(repo)
 	if not c.has("focuses"):
 		c["focuses"] = {}
 		c["land_focuses"] = {}
@@ -48,7 +48,7 @@ static func focuses_for(repo: DataRepository, cell_id: int) -> Array:
 ## The kind of land a cell is, for its focuses: (biome id, 1 with the sea next door).
 static func _land(repo: DataRepository, cell_id: int) -> Vector2i:
 	return Vector2i(int((repo.cells.get(cell_id, {}) as Dictionary).get("biome_id", -1)),
-		1 if is_coastal(repo, cell_id) else 0)
+		1 if _is_coastal(repo, cell_id) else 0)
 
 ## What a manor works at when nobody has chosen (it
 ## follows the terrain): the first focus in file order whose default_on
@@ -57,8 +57,8 @@ static func _land(repo: DataRepository, cell_id: int) -> Vector2i:
 ## manor_focus_peak_height — and that the land allows; else the first
 ## focus the land allows; "" for land that allows none. Cached per repo, and
 ## worked out once for each kind of land and class of height.
-static func default_focus(repo: DataRepository, cell_id: int) -> String:
-	var c := MapManors.repo_cache(repo)
+static func _default_focus(repo: DataRepository, cell_id: int) -> String:
+	var c := MapManors._repo_cache(repo)
 	if not c.has("default_focus"):
 		c["default_focus"] = {}
 		c["land_default"] = {}
@@ -114,7 +114,7 @@ static func focus_of(repo: DataRepository, state: GameState, cell_id: int) -> St
 	var here := state.land.manor(cell_id) if state != null else null
 	if here != null and here.focus != "":
 		return here.focus
-	return default_focus(repo, cell_id)
+	return _default_focus(repo, cell_id)
 
 ## How far a set focus has settled in, 0..1: a switch yields nothing on
 ## the tick it is made and everything transition_ticks later, linearly
@@ -142,16 +142,5 @@ static func set_focus(repo: DataRepository, state: GameState, cell_id: int, focu
 	state.country.log_manor(Change.Entry.of(state.tick, str(cell_id), ChangeLog.FOCUS, reason).between("", focus_code))
 	return true
 
-## The manor's month of tax, for the card: whole
-## gold, the tariff of its town included, as ManorEconomy figures it. ONE
-## manor — a table of them goes through RealmEconomy.tax_table, which reads
-## a whole province's cached lines at a time.
-static func rent_of(repo: DataRepository, state: GameState, cell_id: int) -> float:
-	return float(ManorEconomy.line_of(repo, state, cell_id, state.tick)["tax"])
-
 static func defence_of(repo: DataRepository, state: GameState, cell_id: int) -> float:
 	return repo.bal("manor_defence_base") + ManorBuildings.yields_of(repo, state, cell_id).defence
-
-## Units of goods a working manor makes (MapEconomy.manors), 0 otherwise.
-static func output_of(repo: DataRepository, cell_id: int) -> float:
-	return float((MapEconomy.manors(repo).get(cell_id, {}) as Dictionary).get("total", 0.0))

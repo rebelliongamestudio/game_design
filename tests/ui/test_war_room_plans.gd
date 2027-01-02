@@ -107,8 +107,8 @@ func test_a_rows_slot_draws_a_front_in_that_sides_colour_facing_the_other_side()
 	for y: float in [0.6, 0.5, 0.7, 0.4, 0.3, 0.75, 0.25]:
 		var a := Vector2(view.size) * Vector2(0.3, y)
 		var b := Vector2(view.size) * Vector2(0.6, y)
-		var clear := WarRoom.pieces(session.kernel.data, session.kernel.state, view.drawn()).all(func(q: Dictionary) -> bool:
-			var at: Variant = view.screen_pos_of_px(q["at"])
+		var clear := WarRoom._pieces(session.kernel.data, session.kernel.state, view.drawn()).all(func(q: WarRoom.Piece) -> bool:
+			var at: Variant = view.screen_pos_of_px(q.at)
 			return at == null or Geometry2D.get_closest_point_to_segment(at, a, b).distance_to(at) > 80.0)
 		if clear and view.pack_at(a).x >= 0.0 and view.pack_at(b).x >= 0.0:
 			fy = y

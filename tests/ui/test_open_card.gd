@@ -136,7 +136,7 @@ func __realms_page() -> Array:
 	session.fixture(func(s: GameState) -> void: s.realm.treasury = 20000.0)
 	panel.show_realm(session.kernel.data.resolve_realm("player_realm"))
 	var news: Array = []
-	session.news_published.connect(func(said: Dictionary) -> void: news.append(Words.text(NameAnswers.of(session.kernel.data, __state()), said)))
+	session.news_published.connect(func(said: Dictionary) -> void: news.append(Words.text(NameAnswers._of(session.kernel.data, __state()), said)))
 	return news
 
 
@@ -225,7 +225,7 @@ func test_another_card_opens_at_its_head() -> void:
 	var scroll := panel.find_child("CardScroll", true, false) as ScrollContainer
 	panel.size = Vector2(280, 300)
 	for next: Callable in [func() -> void: panel.show_target(MapTarget.burg(town)),
-			func() -> void: panel.show_card(MapCards.burg_card(data, __state(), town)),
+			func() -> void: panel.show_card(MapCards._burg_card(data, __state(), town)),
 			func() -> void: panel.show_realm(data.resolve_realm("player_realm"))]:
 		panel.show_province(MapManors.home_province(data, __state()))
 		await wait_process_frames(2)

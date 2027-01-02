@@ -1,0 +1,171 @@
+What the rest of the game may use of scripts/kernel/enemy (KERNEL_INTERNALS.md §1). Written by tools/module_api.gd.
+
+AiDoctrine (RefCounted)
+	const SIEGE_TACTICS := ["blockade", "mine", "bombard", "ladders", "engines"]
+	var role := ""
+	var greed_permille := 0
+	var caution_permille := 0
+	var dist_cost := 0
+	var engage_odds_permille := 0
+	var retreat_morale := 0
+	var town_bonus := 0
+	var target_kinds: Array[String] = []
+	var relief_bonus := 0
+	var leave_after_days := 0
+	var muster_days := 0
+	var muster_morale := 0
+	var comes_again := 0
+	var hold_days := 0
+	var garrison_permille := 0
+	var siege_shares: Dictionary[String, int] = {}
+	var storm_odds_permille := 0
+	var storm_rest_days := 0
+	var terms_garrison := ""
+	var depot_days := 0
+	static func of(line: CsvLine) -> AiDoctrine
+
+BorderWatch (RefCounted)
+	static func day(repo: DataRepository, state: GameState) -> void
+
+EnemyAi (RefCounted)
+	const STARVED := "starved: days on end without food"
+	static func spawn(repo: DataRepository, state: GameState, host: RaidHost) -> void
+	static func step_day(repo: DataRepository, state: GameState) -> void
+	static func arrival_substep(repo: DataRepository, state: GameState, march_entries: Dictionary[String, DayColumn] = {}) -> void
+	static func thinkers(repo: DataRepository, state: GameState) -> Array[String]
+	static func decide(repo: DataRepository, state: GameState, host_code: String) -> void
+	static func tell_of_gathering(repo: DataRepository, state: GameState) -> void
+	static func beaten(repo: DataRepository, state: GameState, roles: String) -> bool
+	static func plunder_of(repo: DataRepository, state: GameState, roles: String) -> int
+	static func march_host(repo: DataRepository, state: GameState, host_code: String) -> void
+
+EnemyAnswer (RefCounted)
+	static func takes_fight(repo: DataRepository, state: GameState, battle: Battle, side: String) -> bool
+
+EnemyHostMarch (RefCounted)
+	static func eat_day(repo: DataRepository, state: GameState) -> void
+	static func empty_town(repo: DataRepository, state: GameState, host: String) -> void
+	static func ensure_deployments(repo: DataRepository, state: GameState) -> void
+	static func follow_main(repo: DataRepository, state: GameState) -> void
+
+EnemyListener (NewsListener)
+	func subject() -> String
+
+EnemyMuster (RefCounted)
+	static func fill_depots(repo: DataRepository, state: GameState) -> void
+
+EnemyRoll (RefCounted)
+	static func raise(state: GameState, code: String, host: EnemyHost) -> void
+	static func dismiss(state: GameState, code: String) -> void
+
+EnemyTargets (RefCounted)
+	class Target
+		var kind := ""
+		var id := ""
+		var cell := -1
+		var value := 0
+		var defence := 0
+		var distance_days := -1
+		var score := 0
+	static func weigh_target(repo: DataRepository, state: GameState, host: String) -> Target
+
+HostGathers (News)
+	var host := ""
+
+HostHunger (RefCounted)
+	static func days_of(repo: DataRepository, state: GameState, host: String) -> int
+
+HostIntent (RefCounted)
+	static func turn(repo: DataRepository, state: GameState, host: String, mode: String, why: String, left := "", cause := "") -> void
+
+HostMemory (RefCounted)
+	static func has_set_out(state: GameState, host: String) -> bool
+	static func came_on(state: GameState, host: String) -> bool
+	static func beaten_on(state: GameState, host: String) -> int
+	static func left_a_field_to(state: GameState, host: String, person: String) -> bool
+	static func road_cut_by(state: GameState, host: String) -> String
+	static func days_without_food(state: GameState, host: String) -> int
+	static func note_battles(repo: DataRepository, state: GameState, over: Array[BattleNews.Over], left: Array[UnitLeft]) -> Array[String]
+
+HostNews (StateRecord)
+	const TURN := "host_mode"
+	const FOOD := "host_food"
+	var kind := ""
+	var host := ""
+	var day := 0
+	func to_dict() -> Dictionary
+	func read(d: Dictionary) -> void
+	static func of_kind(p_kind: String) -> HostNews
+	static func of(p_kind: String, p_host: String, p_day: int) -> HostNews
+	static func of_rows(rows: Array) -> Array[HostNews]
+	class Turn
+		const TERMS := "terms"
+		const WAR_OVER := "war_over"
+		var mode := ""
+		var why := ""
+		var left := ""
+		var cause := ""
+	class Food
+		var news := ""
+		var by := ""
+
+HostRoad (RefCounted)
+	const CAMP := "camp"
+	const TOWN := "town"
+	var lead := ""
+	var town := ""
+	var camp_leg := PackedVector2Array()
+	var town_leg := PackedVector2Array()
+	var cut: SupplyLines.OnRoad = null
+	var cut_leg := ""
+	static func has_one(repo: DataRepository, state: GameState, host: String) -> bool
+	static func along(repo: DataRepository, state: GameState, host: String, taken: String, to: Vector2, foes: SupplyLines.Foes = null) -> HostRoad
+	static func lead_of(repo: DataRepository, state: GameState, host: String) -> String
+	static func blockers(repo: DataRepository, state: GameState) -> SupplyLines.Foes
+	func route() -> PackedVector2Array
+
+HostTold (News)
+	var what: HostNews = null
+	static func of(p_what: HostNews) -> HostTold
+	func read(d: Dictionary) -> void
+
+RaidBegun (RaidTold)
+	var cell := -1
+
+RaidHost (RefCounted)
+	const ROLE_MAIN := "main"
+	const ROLE_RAIDER := "raider"
+	const ROLE_RESERVE := "reserve"
+	const ROLE_REBEL := "rebel"
+	const INVASION := ROLE_MAIN + "|" + ROLE_RESERVE
+	var host_code := ""
+	var regiments: Array[String] = []
+	var camp_day := 0
+	var appear_day := 0
+	var role := ""
+	var start_px := Vector2.ZERO
+	var stays_if_flag := ""
+	static func of(line: CsvLine) -> RaidHost
+
+RaidSystem (RefCounted)
+	class Taking
+		var host := ""
+		var cell := -1
+		var worth := 0
+		var food := 0
+		var plunder := 0
+		var debit := 0
+		var purse := ""
+	static func settle_day(repo: DataRepository, state: GameState) -> Array[Taking]
+
+RaidTold (News)
+	var host := ""
+	var place: Variant = ""
+	var place_x_m := 0
+	var place_y_m := 0
+	func at() -> Vector2i
+
+SpoilsPaid (RaidTold)
+	var battle_id := -1
+	var spoils := 0
+	var plunder := 0

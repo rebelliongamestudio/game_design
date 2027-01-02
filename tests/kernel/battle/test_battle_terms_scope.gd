@@ -39,12 +39,12 @@ func _fixture(merge := true) -> Dictionary:
 	state.tick = 1
 	state.day = 7
 	for b: Battle in state.battle.battles:
-		BattleFormation.ensure(b)
+		BattleFormation._ensure(b)
 		BattleReport._enroll(state, b, String(b.att.units[0]), "att")
 		BattleReport._enroll(state, b, String(b.def.units[0]), "def")
 		BattleDeployment._lay_out(repo, state, b)
 	if merge:
-		BattleMerge.day(repo, state)
+		BattleMerge._day(repo, state)
 	return {"repo": repo, "state": state, "p1": p1, "p2": p2, "p3": p3, "f1": f1, "f2": f2}
 
 func _legal(f: Dictionary, unit: String, target := "") -> Array[String]:
@@ -68,7 +68,7 @@ func test_no_target_cannot_confirm_the_object_so_the_agreement_applies() -> void
 func test_protection_survives_the_other_battle_being_the_survivor() -> void:
 	var f := _fixture(false)
 	f.state.battle.battles[1].town = "T"   # survivor = 2, battle 1 is absorbed
-	BattleMerge.day(f.repo, f.state)
+	BattleMerge._day(f.repo, f.state)
 	assert_eq(f.state.battle.battles.size(), 1)
 	assert_eq(f.state.battle.battles[0].id, 2)
 	assert_false("attack" in _legal(f, f.p1, f.f1), "still binds p1 toward f1 under the new record")
@@ -79,7 +79,7 @@ func test_freeze_records_parties_and_join_appends() -> void:
 	var b := Battle.from_dict({"id": 3, "att": {"units": [f.f1]}, "def": {"units": [f.p1]}, "place_x_m": 0, "place_y_m": 0, "town": ""})
 	Battle.take_off(f.state, Battle.ids(f.state))
 	f.state.battle.add_battle(b)
-	BattleRules.freeze(f.repo, f.state, b)
+	BattleRules._freeze(f.repo, f.state, b)
 	assert_eq(b.talk.parley.parties.to_dict(), {"att": [f.f1], "def": [f.p1]})
 	var e := Regiment.edit_of(f.state, f.p3)
 	e.x_m = 0
@@ -95,7 +95,7 @@ func _withdrawal_fixture(survivor: int) -> Dictionary:
 	b.talk.parley.agreed["safe_withdrawal"] = ParleyTerms.Term.from_dict({"policy": "protect", "until_day": f.state.absolute_day()})
 	if survivor == 2:
 		f.state.battle.battles[1].town = "T"
-	BattleMerge.day(f.repo, f.state)
+	BattleMerge._day(f.repo, f.state)
 	b = f.state.battle.battles[0]
 	b.town = ""
 	b.att.order = Battle.Order.new("hold")
@@ -178,13 +178,14 @@ func test_whom_an_agreement_binds_does_not_strike_the_other_and_the_blow_replays
 	BattleSystem._fight(f.repo, twin, twin.battle.battles[0], [])
 	var blows := events.filter(func(e: BattleNews) -> bool: return e.kind == BattleNews.PURSUIT)
 	assert_eq(blows.size(), 1)
-	assert_has(blows[0].strikes, {"by": f.f2, "on": f.p1}, "f2 is no party of the agreement")
-	assert_has(blows[0].strikes, {"by": f.f1, "on": f.p2}, "nor is p2: f1 may follow him, and not p1")
+	var strikes := StateRecord.save_list(blows[0].strikes)
+	assert_has(strikes, {"by": f.f2, "on": f.p1}, "f2 is no party of the agreement")
+	assert_has(strikes, {"by": f.f1, "on": f.p2}, "nor is p2: f1 may follow him, and not p1")
 	assert_eq(blows[0].strikes.size(), 2)
-	assert_eq(SaveLoad.state_hash(twin), SaveLoad.state_hash(f.state))
-	var after := SaveLoad.state_hash(f.state)
+	assert_eq(SaveLoad._state_hash(twin), SaveLoad._state_hash(f.state))
+	var after := SaveLoad._state_hash(f.state)
 	BattleSystem._fight(f.repo, f.state, b, events)
-	assert_eq(SaveLoad.state_hash(f.state), after, "same-day replay is inert")
+	assert_eq(SaveLoad._state_hash(f.state), after, "same-day replay is inert")
 
 func _surrender_fixture(survivor: int) -> Dictionary:
 	var f := _fixture(false)
@@ -192,7 +193,7 @@ func _surrender_fixture(survivor: int) -> Dictionary:
 	f.state.battle.battles[0].talk.parley.agreed["surrender"] = ParleyTerms.Term.from_dict({"policy": "accept", "until_day": f.state.absolute_day()})
 	if survivor == 2:
 		f.state.battle.battles[1].town = "T"
-	BattleMerge.day(f.repo, f.state)
+	BattleMerge._day(f.repo, f.state)
 	var b: Battle = f.state.battle.battles[0]
 	b.town = ""
 	for code: String in b.att.units + b.def.units:
@@ -237,12 +238,12 @@ func test_surrender_obligation_does_not_spread_to_allies_or_new_opponents() -> v
 			else:
 				_quarter(f, f.f1, "refuse")
 			assert_true(_offer(f, f.p1, "unbound").is_ok())
-			var before := SaveLoad.state_hash(f.state)
+			var before := SaveLoad._state_hash(f.state)
 			assert_eq(BattleOrders.deliver(f.repo, f.state, "unbound").status, "refused")
 			assert_eq(MilitaryRoster.living(f.state, f.p1), 40, "whole-side surrender cannot partially capture")
 			assert_eq(f.state.force.prisoner_batches.size(), 0)
 			assert_eq(BattleOrders.kind(b, Battle.side_of(b, f.p1)), "hold")
-			assert_ne(SaveLoad.state_hash(f.state), before, "only the refusal receipt is recorded")
+			assert_ne(SaveLoad._state_hash(f.state), before, "only the refusal receipt is recorded")
 
 func test_surrender_expiry_and_live_quarter_are_checked_on_delivery() -> void:
 	for survivor: int in [1, 2]:
@@ -285,6 +286,6 @@ func test_absorbed_surrender_saves_atomic_failure_and_replays_once() -> void:
 	assert_eq(int(f.state.force.military_cohorts[cohort].captured_current), 40)
 	assert_eq(BattleOrders.deliver(f.repo, twin, "saved").status, "delivered", "saved source agreement still accepts")
 	var saved := preload("res://tests/fixtures/battle_scenario.gd").roundtrip(f.state)
-	var after := SaveLoad.state_hash(saved)
+	var after := SaveLoad._state_hash(saved)
 	assert_eq(BattleOrders.deliver(f.repo, saved, "retry").to_dict(), result.to_dict())
-	assert_eq(SaveLoad.state_hash(saved), after, "terminal receipt replays without capturing twice")
+	assert_eq(SaveLoad._state_hash(saved), after, "terminal receipt replays without capturing twice")

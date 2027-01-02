@@ -24,7 +24,7 @@ func test_the_speed_grows_with_the_townsfolk_and_is_capped() -> void:
 	# — the same floor a seated governor's efficiency clamps to, so the
 	# expectation goes through the real formula rather than assuming 1000
 	# (full, unscaled).
-	var eff := int(Governance.factors(data, s, "works")["efficiency"])
+	var eff := Governance.factors(data, s, "works").efficiency
 	@warning_ignore("integer_division")
 	assert_eq(Artisans.work_speed_permille(data, s, home), 1000 + bonus * eff / 1000)
 

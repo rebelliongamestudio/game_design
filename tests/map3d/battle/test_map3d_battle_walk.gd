@@ -134,7 +134,7 @@ func test_the_men_of_a_unit_keep_clear_of_one_another_on_the_way_into_their_bloc
 ## A units' layer that shows `state` about where `code` stands.
 func _layer(repo: DataRepository, state: GameState, code: String) -> Map3DLayerUnits:
 	var ctx := Map3DContext.new(repo, {"pack_origin": [0, 0], "m_per_px": 50.0})
-	ctx.game.state_fn = func() -> GameState: return state
+	ctx.game.reign = ReignAnswers.of(ctx.game.repo, state)
 	ctx.cam.view_size = Vector2(2560, 1600)
 	ctx.cam.camera = Camera3D.new()
 	add_child_autofree(ctx.cam.camera)
@@ -153,7 +153,7 @@ func test_entering_a_battle_walks_the_figures_in() -> void:
 	var state := preload("res://tests/fixtures/battle_scenario.gd").contact(repo, 10)
 	var foe := String(state.force.foes.keys()[0])
 	var ctx := Map3DContext.new(repo, {"pack_origin": [0, 0], "m_per_px": 50.0})
-	ctx.game.state_fn = func() -> GameState: return state
+	ctx.game.reign = ReignAnswers.of(ctx.game.repo, state)
 	ctx.cam.view_size = Vector2(2560, 1600)
 	ctx.cam.camera = Camera3D.new()
 	add_child_autofree(ctx.cam.camera)
@@ -169,7 +169,7 @@ func test_entering_a_battle_walks_the_figures_in() -> void:
 	assert_false(block.in_battle())
 	var stood: Array = (block.build.figs as Array).map(func(fig: Node3D) -> Vector2: return Vector2(fig.global_position.x, fig.global_position.z))
 	assert_false(BattleContacts.discover_contacts(repo, state).is_empty(), "real contact starts the encounter")
-	var frozen := SaveLoad.state_hash(state)
+	var frozen := SaveLoad._state_hash(state)
 	layer.refresh()
 	var piece: Map3DPiece = layer.built_piece(foe)
 	assert_true(piece.in_battle())
@@ -202,7 +202,7 @@ func test_entering_a_battle_walks_the_figures_in() -> void:
 	assert_false(bool(piece.battle.easing))
 	layer.step(0.1)
 	assert_ne(String(piece.clip.action), "MARCH", "arrived, it stands")
-	assert_eq(SaveLoad.state_hash(state), frozen, "drawing never changes the saved battle")
+	assert_eq(SaveLoad._state_hash(state), frozen, "drawing never changes the saved battle")
 
 
 func test_a_loaded_save_places_its_battle_without_a_walk() -> void:
@@ -210,7 +210,7 @@ func test_a_loaded_save_places_its_battle_without_a_walk() -> void:
 	var state := preload("res://tests/fixtures/battle_scenario.gd").contact(repo, 10)
 	var foe := String(state.force.foes.keys()[0])
 	var ctx := Map3DContext.new(repo, {"pack_origin": [0, 0], "m_per_px": 50.0})
-	ctx.game.state_fn = func() -> GameState: return state
+	ctx.game.reign = ReignAnswers.of(ctx.game.repo, state)
 	ctx.cam.view_size = Vector2(2560, 1600)
 	ctx.cam.camera = Camera3D.new()
 	add_child_autofree(ctx.cam.camera)
@@ -227,7 +227,7 @@ func test_a_loaded_save_places_its_battle_without_a_walk() -> void:
 	assert_false(layer.built_piece(foe).seat.key.is_empty(), "the block stood seated before the load")
 	var loaded := SuiteData.reloaded(state)   # another state object: a save loaded
 	assert_false(BattleContacts.discover_contacts(repo, loaded).is_empty())
-	ctx.game.state_fn = func() -> GameState: return loaded
+	ctx.game.reign = ReignAnswers.of(ctx.game.repo, loaded)
 	layer.refresh()
 	var piece: Map3DPiece = layer.built_piece(foe)
 	assert_true(piece.in_battle())
@@ -347,7 +347,7 @@ func test_battle_figures_stand_on_a_hillside() -> void:
 	var state := preload("res://tests/fixtures/battle_scenario.gd").contact(repo, 10)
 	var foe := String(state.force.foes.keys()[0])
 	var ctx := Map3DContext.new(repo, {"pack_origin": [0, 0], "m_per_px": 50.0})
-	ctx.game.state_fn = func() -> GameState: return state
+	ctx.game.reign = ReignAnswers.of(ctx.game.repo, state)
 	ctx.height_fn = func(xz: Vector2) -> float: return 0.12 * xz.x - 0.05 * xz.y  # a plane, grade 0.13
 	ctx.cam.view_size = Vector2(2560, 1600)
 	ctx.cam.camera = Camera3D.new()

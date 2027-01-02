@@ -2,7 +2,7 @@ class_name EnemyHost
 extends StateRecord
 ## A host at war with the crown, as anybody may find it: what it is about, where it is bound and what it has.
 ## `state.force.hosts[host code]`, a garrison's too (EnemyGarrison). What it thinks and remembers is its HostMind; the two
-## come and go together (EnemyAi.raise, EnemyAi.dismiss).
+## come and go together (EnemyRoll.raise, EnemyRoll.dismiss).
 ## A StateRecord (docs/architecture/KERNEL_INTERNALS.md §4): read its fields, write it only
 ## through its methods, on the record ForceData.host_to_write hands out.
 ##
@@ -51,7 +51,7 @@ var target_kind := ""
 var target_id := ""
 var think_day := 0
 var plunder := 0
-@export_group(UNLESS_AT_REST)
+@export_group(_UNLESS_AT_REST)
 var parent := ""
 var kept_home := ""
 var deployment: Deployment = null
@@ -67,7 +67,7 @@ class Deployment:
 	var town := ""
 	var started_day := 0
 	var complete := false
-	@export_group(UNLESS_AT_REST)
+	@export_group(_UNLESS_AT_REST)
 	var completed_day := -1
 
 
@@ -124,6 +124,12 @@ static func columns_of(state: GameState, host_code: String) -> Array[String]:
 			out.append(c)
 	out.sort()
 	return out
+
+
+## Whether another host left `host` behind. An entry without `parent` is a host of the pack's raid_hosts.csv, or the rebels'.
+static func is_garrison(state: GameState, host: String) -> bool:
+	var record := of(state, host)
+	return record != null and record.parent != ""
 
 
 ## Whether `host` is the guard another left at its camp (EnemyGarrison._leave_guard): it stands there and goes nowhere.

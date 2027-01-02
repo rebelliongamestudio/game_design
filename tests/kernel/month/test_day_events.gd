@@ -14,15 +14,15 @@ func before_each() -> void:
 	__out(&"start_campaign", [44])
 
 
-func __out(kind: StringName, args: Array = []) -> Array[Dictionary]:
+func __out(kind: StringName, args: Array = []) -> Array[Kernel.Sent]:
 	k.post(kind, args)
 	k.step()
 	return k.drain_outbox()
 
 
-func __told(out: Array[Dictionary]) -> Array:
-	return out.filter(func(m: Dictionary) -> bool: return m["kind"] in KernelEvent.OF_A_DAY).map(
-		func(m: Dictionary) -> KernelEvent: return m["payload"])
+func __told(out: Array[Kernel.Sent]) -> Array:
+	return out.filter(func(m: Kernel.Sent) -> bool: return m.kind in KernelEvent.OF_A_DAY).map(
+		func(m: Kernel.Sent) -> KernelEvent: return m.payload)
 
 
 ## A day that finishes a building.
@@ -39,19 +39,19 @@ func test_a_day_is_told_in_the_order_it_went() -> void:
 	over.battle_id = 7
 	over.winner = "att"
 	var outside := OutsideListener.Heard.new()
-	outside.buildings_done = [BuildingStands.of(3, "granary")]
-	outside.buildings_idle = [BuildingIdles.of(3, "smithy", ["iron"])]
+	outside.buildings_done = [BuildingStands._of(3, "granary")]
+	outside.buildings_idle = [BuildingIdles._of(3, "smithy", ["iron"])]
 	outside.hazards = [Msg.make("hazard.news.over")]
 	outside.sieges = SiegeNews.of_rows([{"kind": "siege_day", "host": "H1", "town": "t", "day": 5},
 		{"kind": "siege_fallen", "host": "H1", "town": "t", "day": 5},
 		{"kind": "siege_ours_taken", "host": "", "town": "u", "day": 5}])
 	outside.battles_over = [over]
-	outside.raids = [RaidBegun.of("H1", 1, "P", Vector2i.ZERO)]
+	outside.raids = [RaidBegun._of("H1", 1, "P", Vector2i.ZERO)]
 	outside.attacks_over = [Msg.make("news.army.attack_lost")]
-	outside.camp_errands_over = [Msg.make(CampBurning.EMPTY)]
+	outside.camp_errands_over = [Msg.make(CampBurning._EMPTY)]
 	outside.rides = [CourierRide.Orders.new()]
 	outside.arrivals = ["a"]
-	outside.of_supply = [FedOnTheWay.of("a", "t", 5), LineBarred.of("a", "t"), LineOpenAgain.of("a", "t")]
+	outside.of_supply = [FedOnTheWay._of("a", "t", 5), LineBarred._of("a", "t"), LineOpenAgain._of("a", "t")]
 	var told := DayEvents.of(5, outside)
 	assert_eq(told.map(func(event: KernelEvent) -> StringName: return event.kind), [&"work_finished", &"attack_ended",
 		&"courier_news", &"column_arrived", &"battle_ended", &"town_lost", &"town_taken", &"raid_began", &"attack_ended",
@@ -67,7 +67,7 @@ func test_every_kind_is_listed() -> void:
 			KernelEvent.RaidSpoils.new("", 1), KernelEvent.ColumnFed.new("a", "t", 1), KernelEvent.SupplyBarred.new("a", "t"),
 			KernelEvent.SupplyOpenAgain.new("a", "t"), KernelEvent.TownBesieged.new("t", ""), KernelEvent.StormRepulsed.new("t", ""),
 			KernelEvent.SiegeLifted.new("t", ""), KernelEvent.TownLost.new("t", ""), KernelEvent.TownFreed.new("t", ""),
-			KernelEvent.TownTaken.new("t", ""), KernelEvent.TownGivenUp.new("t", ""), KernelEvent.BuildingIdle.new(1, "x", []),
+			KernelEvent.TownTaken.new("t", ""), KernelEvent.TownGivenUp.new("t", ""), KernelEvent.TownPassed.new("t", "r"), KernelEvent.BuildingIdle.new(1, "x", []),
 			KernelEvent.HazardNews.new({})]:
 		assert_has(KernelEvent.OF_A_DAY, event.kind)
 
@@ -76,13 +76,13 @@ func test_a_finished_work_is_told_with_the_days_own_reply() -> void:
 	__build_until_tomorrow()
 	var today := k.state.absolute_day()
 	var first := __out(&"advance_day", [1])
-	assert_eq((first.back()["reply"] as DayReply).status, Progress.RUNNING)
+	assert_eq((first.back().reply as DayReply).status, Progress.RUNNING)
 	assert_eq(__told(first), [])
 	assert_eq(__told(__out(&"mark_missives_seen")), [], "another command ended the day: not told yet")
 	var out := __out(&"advance_day", [1])
 	var works := __told(out).filter(func(event: KernelEvent) -> bool: return event is KernelEvent.WorkFinished)
 	assert_eq(works.map(func(event: KernelEvent.WorkFinished) -> Array: return [event.building, event.day]), [["granary", today]])
-	assert_eq(int(out.back()["id"]) != 0, true, "before the reply")
+	assert_eq(int(out.back().id) != 0, true, "before the reply")
 	assert_eq(__told(__out(&"mark_missives_seen")), [], "and once")
 
 
@@ -98,7 +98,7 @@ func test_a_reign_that_is_over_tells_nothing_of_its_day() -> void:
 ## when he is on the road.
 func test_a_courier_sets_out_once() -> void:
 	var out := __out(&"try_execute", [__march()])
-	assert_true((out.back()["reply"] as OrderOutcome).ok)
+	assert_true((out.back().reply as OrderOutcome).ok)
 	var left := __set_out(out)
 	assert_eq(left.map(func(event: KernelEvent.OfCourier) -> int: return event.ride.courier), [k.state.post.couriers.back().id])
 	assert_eq(__set_out(__out(&"mark_missives_seen")), [])
@@ -110,9 +110,9 @@ func test_a_courier_sets_out_once() -> void:
 	assert_eq(__set_out(__out(&"load_campaign", [path])), [], "on the road he leaves no more")
 
 
-func __set_out(out: Array[Dictionary]) -> Array:
-	return out.filter(func(m: Dictionary) -> bool: return m["kind"] == &"courier_set_out").map(
-		func(m: Dictionary) -> KernelEvent: return m["payload"])
+func __set_out(out: Array[Kernel.Sent]) -> Array:
+	return out.filter(func(m: Kernel.Sent) -> bool: return m.kind == &"courier_set_out").map(
+		func(m: Kernel.Sent) -> KernelEvent: return m.payload)
 
 
 func __march() -> ActionRequest:
@@ -142,7 +142,7 @@ func test_a_work_is_told_as_it_passes_its_marks() -> void:
 ## Whoever hears what a day brought knows already that the state is another.
 func test_that_the_state_has_changed_is_told_first() -> void:
 	__build_until_tomorrow()
-	var kinds := __out(&"advance_day").map(func(m: Dictionary) -> StringName: return m["kind"])
+	var kinds := __out(&"advance_day").map(func(m: Kernel.Sent) -> StringName: return m.kind)
 	assert_eq(kinds.count(&"state_changed"), 1)
 	assert_lt(kinds.find(&"state_changed"), kinds.find(&"work_finished"))
 	assert_eq(__out(&"mark_matters_heard", [[]]).size(), 1, "a command that changes nothing has its reply alone")

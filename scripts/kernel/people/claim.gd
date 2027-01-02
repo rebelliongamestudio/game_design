@@ -15,7 +15,7 @@ var belief := 0.0  ## 0..100
 var tick := 0
 var status := OPEN
 var fact_code := ""  ## the fact it became for the listener; "" for one not believed
-@export_group(FLAT_PARTS)
+@export_group(_FLAT_PARTS)
 var said := Statement.new()
 
 

@@ -12,7 +12,7 @@ var prefix := ""                 ## what every key of it begins with
 var ops := ""                    ## the column of effect ops whose reasons are mirrored; "" for none
 
 
-static func of(line: CsvLine) -> MirroredTable:
+static func _of(line: CsvLine) -> MirroredTable:
 	var out := MirroredTable.new()
 	out.table = line.text("table")
 	out.field = line.text("field")
@@ -24,25 +24,25 @@ static func of(line: CsvLine) -> MirroredTable:
 
 
 ## Whether a map pack holds it, not the game's own tables under data/.
-func of_a_pack() -> bool:
+func _of_a_pack() -> bool:
 	return table.contains("/")
 
 
 ## Whether it is a table the screens alone read, which LookTables holds.
 func of_the_screens() -> bool:
-	return not of_a_pack() and DataCsv.is_of_the_screens("res://data", table)
+	return not _of_a_pack() and DataCsv._is_of_the_screens("res://data", table)
 
 
-## The manifest's rows; none, with DataRepository.last_error, when it cannot be read.
+## The manifest's rows; none, with DataCsv.last_error, when it cannot be read.
 static func all(dir: String) -> Array[MirroredTable]:
 	var out: Array[MirroredTable] = []
-	if not DataCsv.read_lines(DataCsv.table_path(dir, "words"), func(line: CsvLine) -> void: out.append(MirroredTable.of(line))):
+	if not DataCsv.read_lines(DataCsv.table_path(dir, "words"), func(line: CsvLine) -> void: out.append(MirroredTable._of(line))):
 		out.clear()
 	return out
 
 
 ## Its rows in `holder`; null when that has no such member.
-func rows_in(holder: Object) -> Variant:
+func _rows_in(holder: Object) -> Variant:
 	var held: Variant = holder.get(field)
 	return (held as Dictionary).values() if held is Dictionary else held
 
@@ -50,12 +50,12 @@ func rows_in(holder: Object) -> Variant:
 ## Gives each of its rows in `holder`, a WordedRow, its line's key: the prefix, then each key column's
 ## value in lower case ("any" when empty); `#` is the row's count among the rows before it with the same
 ## values. A cell is that key + "." + column (WordedRow.said). tools/words/data_words.py writes the same
-## keys into locale/en.po. False with DataRepository.last_error when `holder` has no such rows or a row
+## keys into locale/en.po. False with DataCsv.last_error when `holder` has no such rows or a row
 ## no such column.
 func key_rows(holder: Object) -> bool:
-	var rows: Variant = rows_in(holder)
+	var rows: Variant = _rows_in(holder)
 	if not (rows is Array):
-		DataRepository.last_error = "words.csv: %s is not a member holding rows" % field
+		DataCsv.last_error = "words.csv: %s is not a member holding rows" % field
 		return false
 	var seen := {}
 	for row: WordedRow in rows:
@@ -66,7 +66,7 @@ func key_rows(holder: Object) -> bool:
 				parts.append(str(int(seen.get(so_far, 0))))
 				seen[so_far] = int(seen.get(so_far, 0)) + 1
 			elif not col in row:
-				DataRepository.last_error = "words.csv: %s has no column %s" % [table, col]
+				DataCsv.last_error = "words.csv: %s has no column %s" % [table, col]
 				return false
 			else:
 				parts.append(__part(str(row.get(col))))

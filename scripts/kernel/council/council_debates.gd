@@ -103,9 +103,17 @@ static func offers(state: GameState, day: int) -> Array[OrderOffer]:
 	return out
 
 
-## The debate that stands is over: the king has ruled.
-static func close(state: GameState) -> void:
+## The king rules for `side`, one of the two or NEITHER, and the debate that stands is over. What it moved.
+static func rule(data: DataRepository, state: GameState, side: String) -> Array[Effect]:
+	var debate := standing(state)
 	state.court.close_debate()
+	if side == NEITHER:
+		return __undecided(data, state, debate, "opinion.reason.debate_neither")
+	var beaten := debate.other(side)
+	return [__move_opinion(data, state, debate, side, "debate_side_opinion", "opinion.reason.debate_upheld"),
+		__move_opinion(data, state, debate, beaten, "debate_against_opinion", "opinion.reason.debate_overruled"),
+		__move_tie(data, state, debate, beaten, "debate_against_tie", "opinion.reason.debate_beaten_by"),
+		__move_tie(data, state, debate, side, "debate_side_tie", "opinion.reason.debate_argued")]
 
 
 ## Whether the debate that stands has gone a month without the king's ruling.
@@ -127,24 +135,24 @@ static func settle_month(data: DataRepository, state: GameState) -> Array[Change
 	state.court.close_debate()
 	if debate == null:
 		return out
-	for effect in undecided(data, state, debate, "opinion.reason.debate_unheard"):
+	for effect in __undecided(data, state, debate, "opinion.reason.debate_unheard"):
 		if effect is Change.OfRelationship:
 			out.append(effect)
 	return out
 
 
 ## Neither has his way: a little lost with both, and between them.
-static func undecided(data: DataRepository, state: GameState, debate: CouncilDebate, why: String) -> Array[Effect]:
+static func __undecided(data: DataRepository, state: GameState, debate: CouncilDebate, why: String) -> Array[Effect]:
 	var out: Array[Effect] = []
 	for who: String in [debate.favours, debate.opposes]:
-		out.append(move_opinion(data, state, debate, who, "debate_neither_opinion", why))
+		out.append(__move_opinion(data, state, debate, who, "debate_neither_opinion", why))
 	for who: String in [debate.favours, debate.opposes]:
-		out.append(move_tie(data, state, debate, who, "debate_neither_tie", "opinion.reason.debate_argued"))
+		out.append(__move_tie(data, state, debate, who, "debate_neither_tie", "opinion.reason.debate_argued"))
 	return out
 
 
 ## What `who`, one of the two, thinks of the king after it: `figure` of the balance, for `why`.
-static func move_opinion(data: DataRepository, state: GameState, debate: CouncilDebate, who: String,
+static func __move_opinion(data: DataRepository, state: GameState, debate: CouncilDebate, who: String,
 		figure: String, why: String) -> Change.OfOpinion:
 	var delta := int(data.bal(figure))
 	var reason := Msg.make(why, {"character": debate.other(who), "label": debate.label})
@@ -155,7 +163,7 @@ static func move_opinion(data: DataRepository, state: GameState, debate: Council
 
 
 ## What `who` feels for the one he argued with.
-static func move_tie(data: DataRepository, state: GameState, debate: CouncilDebate, who: String,
+static func __move_tie(data: DataRepository, state: GameState, debate: CouncilDebate, who: String,
 		figure: String, why: String) -> Change.OfRelationship:
 	var delta := data.bal(figure)
 	var reason := Msg.make(why, {"label": debate.label})

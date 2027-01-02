@@ -7,7 +7,7 @@ extends CrownOrder
 const __SURRENDER := "surrender"
 
 
-func answered_before() -> OrderOutcome:
+func _answered_before() -> OrderOutcome:
 	var order := BattleOrder.find(state, str(params.get("request_id", "")))
 	if order == null:
 		return null
@@ -27,7 +27,7 @@ func refusal(_fee: float) -> Dictionary:
 	var code := str(params.get("regiment", ""))
 	var reg := Units.row(data, code, state)
 	if reg == null or not state.force.regiments.has(code) or Units.is_foe(state, code) \
-			or ArmySystem.realm_of(data, code, state) != data.resolve_realm("player_realm"):
+			or Units.realm_of(data, code, state) != data.resolve_realm("player_realm"):
 		return Msg.make("order.refused.army_not_yours")
 	if not CourierSystem.carries_orders(reg):
 		return Msg.make("order.refused.fleet_no_warrant")
@@ -35,7 +35,7 @@ func refusal(_fee: float) -> Dictionary:
 	if not quote.is_ok():
 		return quote.error
 	# The clerks are paid only where neither a bounty nor a rider is.
-	var gold := float(quote.reserved_gold + ActionValidators.fee_for(data, state, code))
+	var gold := float(quote.reserved_gold + CourierSystem.fee_for(data, state, code))
 	if gold == 0.0 and not is_free():
 		gold = OrderCost.gold_of(data, request.action_code)
 	if gold > 0.0 and Purses.available_gold(state) < gold:
@@ -43,7 +43,7 @@ func refusal(_fee: float) -> Dictionary:
 	return Msg.ok()
 
 
-func may_fail() -> bool:
+func _may_fail() -> bool:
 	return true
 
 
@@ -53,7 +53,7 @@ func carry_out() -> void:
 	if not issued.is_ok():
 		failed = issued.error
 		return
-	var sent := send(data, state, effects, String(params["regiment"]), CourierOrder.BattleWarrant.new(warrant.id),
+	var sent := _send(data, state, effects, String(params["regiment"]), CourierOrder.BattleWarrant.new(warrant.id),
 		Msg.make("outcome.carry.warrant", {"kind": BattleOrderRule.word(data, String(params["kind"]))}))
 	if sent.obeyed != null:
 		effects.append_array(BattleOrder.find(state, warrant.id).result.effects)

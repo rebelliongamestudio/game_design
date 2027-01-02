@@ -2,8 +2,7 @@ class_name BattleAnswers
 extends KernelAnswers
 ## What the kernel answers about the battles (docs/architecture/KERNEL_INTERFACE.md §6): `kernel.battles`. A
 ## view asks by a unit's code or a battle's id and gets a value or a view of its own to keep, never the Battle.
-## Rules inside the kernel go on asking BattlePresentation, BattleEngagement and the others, which these answers
-## come from.
+## BattlePresentation, BattleEngagement and the others, which these answers come from, are asked by the kernel alone.
 ##
 ## How a unit stands in its battle, the day's fights and whether the crown's men are at blows are asked for
 ## every frame: each is kept from its first question after a step until the next. The rest is worked out when
@@ -59,14 +58,14 @@ func __make(state: GameState, battle: Battle, code: String) -> Stand:
 	out.closed = (joined or not BattleDeployment.standoff_on(_repo, battle)) and not BattleDeployment.keeps_open_ground(_repo, state, battle, code)
 	if joined or DevMode.on or not Units.is_foe(state, code):
 		out.tactic = BattleTacticUse.of(battle, code)
-	out.gone = cell.is_empty() and BattleEngagement.leaving(state, battle, code) \
+	out.gone = cell == null and BattleEngagement.leaving(state, battle, code) \
 		and not __fights_of(state, battle).any(func(fight: LinePair) -> bool:
 			return Battle.SIDES.any(func(each: String) -> bool: return code in fight.fighters(each)))
-	out.engaged = BattlePresentation.unit_phase(_repo, state, battle, code) == "fight"
+	out.engaged = BattlePresentation._unit_phase(_repo, state, battle, code) == "fight"
 	out.shooter = BattleLines.is_shooter(_repo, state, code)
 	out.fires = out.shooter and BattleRanged.fires_in(_repo, state, battle, code, __fights_of(state, battle))
-	if not cell.is_empty() and int(cell["line"]) != BattleCells.FRONT:
-		out.ahead = BattleLines.holder(battle, side, int(cell["line"]) - 1, int(cell["file"]))
+	if cell != null and cell.line != BattleCells.FRONT:
+		out.ahead = BattleLines.holder(battle, side, cell.line - 1, cell.file)
 	out.men = KnownStrength.of(_repo, state, battle, code).men
 	out.foes.assign(battle.opposite(side).units)
 	out.foes.make_read_only()
@@ -114,7 +113,7 @@ func is_on(id: int) -> bool:
 ## Whether men of the crown's stand in a battle where a round has been fought.
 func crown_is_fighting() -> bool:
 	return _once(&"crown_is_fighting", func() -> bool:
-		return _state() != null and BattlePresentation.is_fighting(_repo, _state(), __crown()))
+		return _state() != null and BattlePresentation._is_fighting(_repo, _state(), __crown()))
 
 
 ## The stance a unit fights in today; the common one for a unit with no record.
@@ -164,34 +163,34 @@ func contact(id: int) -> Contact:
 
 ## What the 3D map draws of the battles and the sieges the crown knows.
 func map_view() -> BattleMapView:
-	return BattlePresentation.map_snapshot(_repo, _state(), __crown())
+	return BattlePresentation._map_snapshot(_repo, _state(), __crown())
 
 
 ## The question `pending` (Kernel.query's pending_decision) as its window is told it.
-func decision(pending: Dictionary) -> DecisionView:
-	return BattlePresentation.decision(_repo, _state(), pending)
+func decision(pending: KingQuestion) -> DecisionView:
+	return BattlePresentation._decision(_repo, _state(), pending)
 
 
 ## How the envoys' talk ended (`talk` of resolve_battle_decision's reply).
 func talk_result(talk: BattleNews.Talk) -> BattleView.Talk:
-	return BattleEnvoysView.result(_repo, _state(), talk)
+	return BattleEnvoysView._result(_repo, _state(), talk)
 
 
 ## What the king's rite did (`rite` of resolve_battle_decision's reply).
 func rite_result(rite: BattleNews.Rite) -> BattleView.RiteDone:
-	return BattleRiteView.result(_repo, _state(), rite)
+	return BattleRiteView._result(_repo, _state(), rite)
 
 
 # --- Orders --------------------------------------------------------------------------
 
 ## The tasks one of the crown's units may be given in its battle, and those it has; null when it is in none.
 func task_view(code: String) -> TaskView:
-	return BattlePresentation.task_view(_repo, _state(), code)
+	return BattlePresentation._task_view(_repo, _state(), code)
 
 
 ## The order of `task` for `code` as it would be sent, its price and why it is refused; "cancel" cancels.
 func task_quote(code: String, task: String, target := "") -> TaskView.Quote:
-	return BattlePresentation.task_quote(_repo, _state(), code, task, target)
+	return BattlePresentation._task_quote(_repo, _state(), code, task, target)
 
 
 ## What it means to leave the battle of the first of `codes`, for those of them in it, a message: `free`, or
@@ -199,7 +198,7 @@ func task_quote(code: String, task: String, target := "") -> TaskView.Quote:
 func retreat_text(codes: Array, free: String, struck: String) -> Dictionary:
 	var state := _state()
 	var battle := Battle.of(state, codes[0])
-	return BattlePresentation.retreat_text(_repo, state, battle,
+	return BattlePresentation._retreat_text(_repo, state, battle,
 		codes.filter(func(code: String) -> bool: return Battle.of(state, code) == battle), free, struck)
 
 

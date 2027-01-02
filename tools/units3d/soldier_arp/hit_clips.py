@@ -194,7 +194,7 @@ def plant(clip, guard="IDLE"):
     """Stand `clip` on the footprints of `guard`'s first pose from its first frame to its last, so neither the clip nor
     the blend into and out of the guard moves a foot over the ground. Frames, trunk, arms and shield stay as captured,
     so its `contact` share stays; the ground the capture gave (the pelvis's way from first to last frame) is taken out
-    evenly. A body with a baked skirt has it baked again after (the militia's README)."""
+    evenly."""
     rig, sc = bpy.data.objects["rig"], bpy.context.scene
     src = captured(clip)
     act = src.copy()

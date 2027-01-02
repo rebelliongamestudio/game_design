@@ -7,7 +7,7 @@ var data: DataRepository
 ## (apply_court_reaction), so a reader can tell the model's tone from the
 ## kernel's own changes.
 const TONE_REASON := "opinion.reason.tone"
-const TONE_DELTAS := {
+const __TONE_DELTAS := {
 	"respectful": 2, "neutral": 0, "curt": -2, "flattering": 2,
 	"threatening": -3, "dismissive": -3,
 }
@@ -29,17 +29,17 @@ static func check_offers(offers: Array[OrderOffer], repo: DataRepository, state:
 func validate(req: ActionRequest, state: GameState, made: CrownOrder = null) -> Dictionary:
 	if not data.actions.has(req.action_code):
 		return Msg.make("order.refused.unknown_action", {"action": req.action_code})
-	if req.action_code in ActionRule.UNBUILT:
+	if req.action_code in ActionRule._UNBUILT:
 		return Msg.make("order.refused.not_built", {"action": data.action_named(req.action_code)})
 	if FactionCourse.crown_is_lost(state):
 		return Msg.make("order.refused.crown_lost")
-	if not data.actions[req.action_code].understands(req.params):
+	if not data.actions[req.action_code]._understands(req.params):
 		return __unreadable(req)
 	var given := made if made != null else CrownOrders.of(data, state, req)
 	var tried := given.whole(false)
 	if tried != null:
 		return tried.error
-	var answered := given.answered_before()
+	var answered := given._answered_before()
 	if answered != null:
 		return answered.error
 	var rule := data.actions[req.action_code]
@@ -50,10 +50,10 @@ func validate(req: ActionRequest, state: GameState, made: CrownOrder = null) -> 
 	var not_his := HouseLevies.order_refusal(data, state, req)
 	if not Msg.is_ok(not_his):
 		return not_his
-	if given.rests_itself():
+	if given._rests_itself():
 		return given.refusal(0.0)
-	if state.orders.is_resting(given.rest_key(), state.tick):
-		return Msg.make("order.refused.cooldown", {"action": rule.named(), "date": Calendar.date(int(state.orders.cooldowns[given.rest_key()]), 1)})
+	if state.orders.is_resting(given._rest_key(), state.tick):
+		return Msg.make("order.refused.cooldown", {"action": rule.named(), "date": Calendar.date(int(state.orders.cooldowns[given._rest_key()]), 1)})
 	# The cost row's gold counts too (the clerks' fees, the factor's fee...),
 	# so an order never leaves the chest below zero.
 	var needs := given.price() + OrderCost.gold_of(data, req.action_code)
@@ -76,7 +76,7 @@ func validate(req: ActionRequest, state: GameState, made: CrownOrder = null) -> 
 	return given.refusal(needs)
 
 
-## What is said of an order with a param of the wrong kind (ActionRule.understands), before anything of it is read.
+## What is said of an order with a param of the wrong kind (ActionRule._understands), before anything of it is read.
 func __unreadable(req: ActionRequest) -> Dictionary:
 	return Msg.make("order.refused.unreadable", {"action": data.action_named(req.action_code)})
 
@@ -86,13 +86,13 @@ func __unreadable(req: ActionRequest) -> Dictionary:
 ## so a pencil is refused only for a
 ## place no seal could ever send it to.
 func validate_place(req: ActionRequest, state: GameState) -> Dictionary:
-	if data.actions.has(req.action_code) and not data.actions[req.action_code].understands(req.params):
+	if data.actions.has(req.action_code) and not data.actions[req.action_code]._understands(req.params):
 		return __unreadable(req)
 	var not_his := HouseLevies.order_refusal(data, state, req)
 	if not Msg.is_ok(not_his):
 		return not_his
 	var given := CrownOrders.of(data, state, req)
-	return given.place_refusal() if given != null else ActionValidators.regiment_refusal(data, state, req, false)
+	return given._place_refusal() if given != null else ActionValidators._regiment_refusal(data, state, req, false)
 
 
 ## What an order would take now, run on a copy of the state, so what is told is what
@@ -105,18 +105,18 @@ func cost_of(req: ActionRequest, state: GameState) -> EventSystem.Cost:
 
 
 func execute(req: ActionRequest, state: GameState) -> OrderOutcome:
-	if data.actions.has(req.action_code) and not data.actions[req.action_code].understands(req.params):
+	if data.actions.has(req.action_code) and not data.actions[req.action_code]._understands(req.params):
 		return OrderOutcome.refused(req.action_code, __unreadable(req))
 	var given := CrownOrders.of(data, state, req)
 	var whole := given.whole(true) if given != null else null
 	if whole != null:
 		return whole
 	# A repeated order moves no opinion and keeps no promise a second time, and is paid for once.
-	var answered := given.answered_before() if given != null else null
+	var answered := given._answered_before() if given != null else null
 	if answered != null:
 		return answered
 	var err := validate(req, state)
-	if given.may_fail() and not Msg.is_ok(err):
+	if given._may_fail() and not Msg.is_ok(err):
 		return OrderOutcome.refused(req.action_code, err)
 	assert(Msg.is_ok(err), "execute called with invalid request: " + str(err))
 	var rule := data.actions[req.action_code]
@@ -127,12 +127,12 @@ func execute(req: ActionRequest, state: GameState) -> OrderOutcome:
 	var effects: Array[Effect] = []
 	var named: Variant = rule.named()   # the order's name, a message
 	var untouched: Dictionary[String, int] = {}
-	if OS.is_debug_build() and given.may_fail():
+	if OS.is_debug_build() and given._may_fail():
 		untouched = state.fingerprints(false, false)
 	var is_free := given.is_free()
 	var cost := 0.0 if is_free else given.price()
 	if cost > 0.0:
-		CrownOrder.move(state, effects, "treasury", -cost, Msg.make("outcome.paid_for", {"action_label": named}))
+		CrownOrder._move(state, effects, "treasury", -cost, Msg.make("outcome.paid_for", {"action_label": named}))
 	# what the opinion drift reads: the request's params, a law's with its
 	# direction, a march's with whether it leaves the realm (the signature variants,
 	# data/realm/action_signatures.csv)
@@ -143,17 +143,17 @@ func execute(req: ActionRequest, state: GameState) -> OrderOutcome:
 	given.effects = effects
 	given.carry_out()
 	if not Msg.is_ok(given.failed):
-		assert(given.may_fail() and state.changed_since(untouched, false).is_empty(), "%s failed and has changed %s (CrownOrder.may_fail)"
+		assert(given._may_fail() and state.changed_since(untouched, false).is_empty(), "%s failed and has changed %s (CrownOrder._may_fail)"
 			% [req.action_code, state.changed_since(untouched, false)])
 		return OrderOutcome.refused(req.action_code, given.failed)
 	sig_params = given.judged
 	var cd := rule.cooldown_ticks
 	if cd > 0:
-		state.orders.rest(given.rest_key(), state.tick + cd)
+		state.orders.rest(given._rest_key(), state.tick + cd)
 	var decreed := decreeing.decreed if decreeing != null else {}
 	var law_before := decreeing.law_before if decreeing != null else ""
 	var drift := __judge(state, req.action_code, sig_params, decreed, adviser, law_before)
-	if decreeing != null and decreeing.is_judged_beside():
+	if decreeing != null and decreeing._is_judged_beside():
 		drift.append_array(__judge(state, CourierOrder.Decree.ACTION, decreed, decreed, adviser, law_before))
 	if not decreed.is_empty() and not decreed.has("resend"):
 		drift.append_array(OpinionDrift.decree_opinions(data, state,
@@ -169,15 +169,9 @@ func execute(req: ActionRequest, state: GameState) -> OrderOutcome:
 			# narration (ConversationScene's _promises_kept, CourtScreen's
 			# _promise_kept_suffix) voices the kept promise.
 			effects.append(Change.OfMetric.new("promise", data.bal("promise_kept_opinion"), Msg.make("outcome.promise_kept", {"action_label": named})))
-	# Every order carries a cost: always-rows ride along
-	# every time, the fallback row only when nothing above cost anything.
-	if is_free:
-		pass
-	elif OrderCosts.always(data, req.action_code):
-		effects.append_array(OrderCosts.charge(data, state, req.action_code, req.target, adviser))
-	else:
+	if not is_free:
 		OrderCosts.ensure(data, state, effects, drift, before, req.action_code, req.target, adviser)
-	given.conclude()
+	given._conclude()
 	EventState.note_order(state, req.action_code)
 	var outcome := OrderOutcome.new(req.action_code, named, req.target, req.params.duplicate())
 	outcome.effects = effects
@@ -206,7 +200,7 @@ func __judge(state: GameState, code: String, params: Dictionary, decreed: Dictio
 ## How the ruler spoke moves the opinion of everyone he spoke to; his promises are kept in the state.
 func apply_court_reaction(answer: CourtAnswer, state: GameState) -> void:
 	var cap := int(data.bal("tone_delta_cap"))
-	var delta: int = clampi(TONE_DELTAS.get(answer.tone, 0), -cap, cap)
+	var delta: int = clampi(__TONE_DELTAS.get(answer.tone, 0), -cap, cap)
 	for id in answer.addressed:
 		if state.people.characters.has(id) and delta != 0:
 			Character.edit_of(state, id).change_opinion(delta, Msg.make(TONE_REASON, {"tone": answer.tone}), state.tick)

@@ -1,6 +1,5 @@
 extends GutTest
 const SuiteData := preload("res://tests/suite_data.gd")
-const Roster := preload("res://scripts/kernel/force/military_roster.gd")
 var repo: DataRepository
 var state: GameState
 var province: String
@@ -26,18 +25,18 @@ func test_kingdom_people_are_live_province_sums_not_a_second_pool() -> void:
 	assert_eq(int(WorldFigures.value_of(repo, state, path)), provinces.size() * 1000 - 8)
 	MapOwnership.set_owner(repo, state, province, repo.resolve_realm("raider_realm"), "province occupied")
 	assert_eq(int(WorldFigures.value_of(repo, state, path)), (provinces.size() - 1) * 1000)
-	var before := SaveLoad.state_hash(state)
+	var before := SaveLoad._state_hash(state)
 	assert_false(WorldLedger.apply(repo, state, path, -10, "duplicate kingdom loss", "test", false, MilitaryCohort.held_at(repo, state, path)).moved())
-	assert_eq(SaveLoad.state_hash(state), before)
+	assert_eq(SaveLoad._state_hash(state), before)
 
 func test_civil_population_change_cannot_delete_reserved_people() -> void:
 	var path := "economy.provinces.%s.rural_population" % province
 	state.land.set_people(province, "rural_population", 1000)
-	Roster.mobilize(repo, state, "raise", [MilitaryCohort.of("c", "unit", province, "rural_population", "commoner", 600)], "levy raised")
-	var before := SaveLoad.state_hash(state)
+	MilitaryRoster.mobilize(repo, state, "raise", [MilitaryCohort.of("c", "unit", province, "rural_population", "commoner", 600)], "levy raised")
+	var before := SaveLoad._state_hash(state)
 	assert_false(WorldLedger.apply(repo, state, path, -401, "civil losses", "test", false, MilitaryCohort.held_at(repo, state, path)).moved())
-	assert_eq(SaveLoad.state_hash(state), before)
+	assert_eq(SaveLoad._state_hash(state), before)
 	assert_true(WorldLedger.apply(repo, state, path, -400, "civil losses", "test", false, MilitaryCohort.held_at(repo, state, path)).moved())
 	assert_eq(int(WorldFigures.value_of(repo, state, path)), 600)
-	assert_true(Roster.transition(repo, state, "death", [MenMove.OfCohort.new("c", "fit", "dead", 40)], "battle loss").is_ok())
+	assert_true(MilitaryRoster.transition(repo, state, "death", [MenMove.OfCohort.new("c", "fit", "dead", 40)], "battle loss").is_ok())
 	assert_eq(int(WorldFigures.value_of(repo, state, path)), 560, "death checks the post-transition reservation")

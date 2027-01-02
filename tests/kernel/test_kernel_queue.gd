@@ -29,10 +29,10 @@ func test_nothing_runs_until_the_step_and_ids_count_up() -> void:
 	assert_true(k.has_pending())
 	k.step()
 	assert_false(k.has_pending())
-	var replies := k.drain_outbox().filter(func(m: Dictionary) -> bool: return int(m["id"]) != 0)
-	assert_eq(replies.map(func(m: Dictionary) -> int: return int(m["id"])), [1, 2], "in the order posted")
-	assert_eq(replies[0]["reply"], Kernel.Result.OK)
-	assert_false(replies[1]["reply"], "an unknown place is refused")
+	var replies := k.drain_outbox().filter(func(m: Kernel.Sent) -> bool: return m.id != 0)
+	assert_eq(replies.map(func(m: Kernel.Sent) -> int: return m.id), [1, 2], "in the order posted")
+	assert_eq(replies[0].reply, Kernel.Result.OK)
+	assert_false(replies[1].reply, "an unknown place is refused")
 	assert_eq(k.drain_outbox(), [], "drained means empty")
 
 
@@ -40,9 +40,9 @@ func test_events_go_out_before_their_commands_reply() -> void:
 	k.post(&"start_campaign", [44])
 	k.step()
 	var out := k.drain_outbox()
-	assert_eq(String(out[0]["kind"]), "reign_began")
-	assert_eq(int(out[0]["id"]), 0)
-	assert_eq(String(out[0]["payload"]), "new")
+	assert_eq(String(out[0].kind), "reign_began")
+	assert_eq(int(out[0].id), 0)
+	assert_eq(String(out[0].payload), "new")
 	assert_eq(String(out[-1]["kind"]), "start_campaign")
 
 
@@ -144,14 +144,14 @@ func test_a_start_takes_the_campaign_already_shown() -> void:
 	var shown := k.preview_campaign(44)
 	assert_same(k.preview_campaign(44), shown, "made once, however often it is looked at")
 	_start()
-	assert_same(k.state, shown)
+	assert_same(k.state, shown._state())
 	assert_eq(made[0], 1)
-	assert_eq(SaveLoad.state_hash(k.state), SaveLoad.state_hash(SuiteData.campaign(k.data, 44)))
+	assert_eq(SaveLoad._state_hash(k.state), SaveLoad._state_hash(SuiteData.campaign(k.data, 44)))
 	_start()
-	assert_not_same(k.state, shown, "a second start does not begin on a reign already played")
+	assert_not_same(k.state, shown._state(), "a second start does not begin on a reign already played")
 	k.preview_campaign(7)
 	_start()
-	assert_eq(SaveLoad.state_hash(k.state), SaveLoad.state_hash(SuiteData.campaign(k.data, 44)), "one of another seed is not taken")
+	assert_eq(SaveLoad._state_hash(k.state), SaveLoad._state_hash(SuiteData.campaign(k.data, 44)), "one of another seed is not taken")
 
 
 func test_a_preview_outlasts_a_restart_and_no_other_reign() -> void:

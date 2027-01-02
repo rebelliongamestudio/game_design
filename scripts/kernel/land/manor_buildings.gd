@@ -35,7 +35,7 @@ static func build(repo: DataRepository, state: GameState, cell_id: int, building
 ## manor_focus_peak_height), `town` (a town stands in the manor),
 ## `focus:<code>` (the manor works that chief good), or a biome id. The same
 ## language as manor_focus.csv's default_on, so the land reads one way.
-static func land_allows(repo: DataRepository, state: GameState, cell_id: int, tokens: String) -> bool:
+static func _land_allows(repo: DataRepository, state: GameState, cell_id: int, tokens: String) -> bool:
 	var t := tokens.strip_edges()
 	if t == "" or t == "any":
 		return true
@@ -44,7 +44,7 @@ static func land_allows(repo: DataRepository, state: GameState, cell_id: int, to
 	var height := float(cell.get("height", 0.0))
 	for raw: String in t.split("|"):
 		var tok := raw.strip_edges()
-		if tok == "coast" and ManorFocus.is_coastal(repo, cell_id):
+		if tok == "coast" and ManorFocus._is_coastal(repo, cell_id):
 			return true
 		if tok == "high" and height >= repo.bal("manor_focus_high_height"):
 			return true
@@ -59,14 +59,14 @@ static func land_allows(repo: DataRepository, state: GameState, cell_id: int, to
 	return false
 
 ## The buildings that must stand before this one is begun.
-static func building_prereqs(repo: DataRepository, building_code: String) -> Array[String]:
+static func _building_prereqs(repo: DataRepository, building_code: String) -> Array[String]:
 	if repo.manor_buildings.has(building_code):
 		return repo.manor_buildings[building_code].prereqs
 	return []
 
 ## Whether a manor's ground takes a building at all (its `land`).
 static func building_land_ok(repo: DataRepository, state: GameState, cell_id: int, building_code: String) -> bool:
-	return land_allows(repo, state, cell_id,
+	return _land_allows(repo, state, cell_id,
 		repo.manor_buildings[building_code].land if repo.manor_buildings.has(building_code) else "any")
 
 ## Why a building cannot be begun on a manor for want of land or of the
@@ -193,7 +193,7 @@ static func demolish(repo: DataRepository, state: GameState, cell_id: int, build
 	if has_building(state, cell_id, building_code):
 		state.land.pull_down(cell_id, building_code)   # and its idle mark with it
 		if building_code == WORKSHOP:
-			forget_rate(state, cell_id)  # its rate goes with it
+			_forget_rate(state, cell_id)  # its rate goes with it
 		found = true
 	elif is_building(state, cell_id, building_code):
 		state.land.end_work(cell_id, building_code)
@@ -207,22 +207,15 @@ static func demolish(repo: DataRepository, state: GameState, cell_id: int, build
 	return refund
 
 ## What finished buildings on these manors add to the crown's metrics
-## each tick: {treasury, grain, church_opinion, peasant_contentment, unrest}
-## (BuildingRule.Yield's gold, grain, church, contentment and unrest).
-static func building_effects(repo: DataRepository, state: GameState, cells: Array) -> Dictionary:
-	var out := {"treasury": 0.0, "grain": 0.0, "church_opinion": 0.0,
-		"peasant_contentment": 0.0, "unrest": 0.0}
+## each tick.
+static func _building_effects(repo: DataRepository, state: GameState, cells: Array) -> BuildingRule.Yield:
+	var out := BuildingRule.Yield.new()
 	for cell: int in cells:
-		var yields := yields_of(repo, state, cell)
-		out["treasury"] += yields.gold
-		out["grain"] += yields.grain
-		out["church_opinion"] += yields.church
-		out["peasant_contentment"] += yields.contentment
-		out["unrest"] += yields.unrest
+		out.add(yields_of(repo, state, cell))
 	return out
 
-static func crown_building_effects(repo: DataRepository, state: GameState) -> Dictionary:
-	return building_effects(repo, state,
+static func crown_building_effects(repo: DataRepository, state: GameState) -> BuildingRule.Yield:
+	return _building_effects(repo, state,
 		MapManors.manors_of_house(repo, state, MapManors.crown(state), repo.resolve_realm("player_realm")))
 
 ## Whether a standing building stands IDLE this month for want of inputs
@@ -233,7 +226,7 @@ static func is_idle(state: GameState, cell_id: int, code: String) -> bool:
 
 ## Goods a manor's finished buildings make: {good: units}. An idle building
 ## (its inputs went unpaid) makes nothing.
-static func building_output_of(repo: DataRepository, state: GameState, cell_id: int) -> Dictionary:
+static func _building_output_of(repo: DataRepository, state: GameState, cell_id: int) -> Dictionary:
 	var out: Dictionary = {}
 	for code: String in buildings_of(state, cell_id):
 		if is_idle(state, cell_id, code):
@@ -267,5 +260,5 @@ static func building_cost(repo: DataRepository, state: GameState, cell_id: int) 
 
 ## Forget a cell's rate: its workshop is pulled down, or its manor has left
 ## the crown (demolish / MapManors.set_owner).
-static func forget_rate(state: GameState, cell: int) -> void:
-	state.land.set_rate(cell, Manor.IN_FULL)
+static func _forget_rate(state: GameState, cell: int) -> void:
+	state.land.set_rate(cell, Manor._IN_FULL)

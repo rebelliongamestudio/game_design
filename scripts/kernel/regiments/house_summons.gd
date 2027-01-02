@@ -114,20 +114,20 @@ static func __answer(repo: DataRepository, state: GameState, family: String, wan
 	var purse := HouseContract.purse_of(state, family) + purse_delta
 	var permille := row.men_permille
 	var count := (asked.size() * permille + 999) / 1000
-	while count > 1 and __keep_exact(repo, state, asked.slice(0, count)) / ArmyPay.DIVISOR > purse:
+	while count > 1 and __keep_exact(repo, state, asked.slice(0, count)) / ArmyPay._DIVISOR > purse:
 		count -= 1
 	out.sent = asked.slice(0, count)
 	if permille < 1000 and row.answer != "refuse":
 		var rest := __keep_exact(repo, state, asked.slice(count))
-		var room := maxi(purse - __keep_exact(repo, state, out.sent) / ArmyPay.DIVISOR, 0)
-		out.shield_gold = mini(rest * int(repo.bal("summons_shield_permille")) / (1000 * ArmyPay.DIVISOR), room)
+		var room := maxi(purse - __keep_exact(repo, state, out.sent) / ArmyPay._DIVISOR, 0)
+		out.shield_gold = mini(rest * int(repo.bal("summons_shield_permille")) / (1000 * ArmyPay._DIVISOR), room)
 	out.answer = row.answer
 	out.delay_days = row.delay_days
 	out.asked = asked.size()
 	return out
 
 ## Sends the summons: the house's record and an ordinary courier to the town
-## of its first province (RealmLetters.house_province), the province's centre
+## of its first province (HouseContract.home_province), the province's centre
 ## when it has no town. Returns the courier. The fee is the order's.
 static func send(repo: DataRepository, state: GameState, family: String, wanted: Array) -> Courier:
 	HouseContract.ensure(repo, state)
@@ -135,7 +135,7 @@ static func send(repo: DataRepository, state: GameState, family: String, wanted:
 	summons.sent_day = state.absolute_day()
 	summons.regiments.assign(wanted)
 	HouseBook.edit_of(state, family).summons = summons
-	var to := MapManors.province_px(repo, state, RealmLetters.house_province(repo, state, family))
+	var to := MapManors.province_px(repo, state, HouseContract.home_province(repo, state, family))
 	return CourierSystem.dispatch_to(repo, state, CourierKind.ORDINARY, "",
 		CourierOrder.Summons.new(family), to)
 
@@ -192,7 +192,7 @@ static func __year_tax(repo: DataRepository, state: GameState, family: String) -
 	return month.tax * Calendar.TICKS_PER_YEAR if month != null else 0
 
 ## The words of each counter-offer's order.
-const COUNTER_WORDS := {"gold": "letter.order.counter_gold", "manor": "letter.order.counter_manor",
+const __COUNTER_WORDS := {"gold": "letter.order.counter_gold", "manor": "letter.order.counter_manor",
 	"forgive": "letter.order.counter_forgive"}
 
 ## The counter-offers the king may make to a short answer `gap` points short
@@ -206,20 +206,25 @@ const COUNTER_WORDS := {"gold": "letter.order.counter_gold", "manor": "letter.or
 static func _counter_offers(repo: DataRepository, state: GameState, family: String, gap: int) -> Array[OrderOffer]:
 	var year := __year_tax(repo, state, family)
 	var points := mini(gap, int(repo.bal("summons_counter_gold_max")))
-	var offers: Array = [{"offer": "gold", "gold": maxi((points * year + 99) / 100, 1)}]
+	var gold_params := {"offer": "gold", "gold": maxi((points * year + 99) / 100, 1)}
+	var offers: Array[Dictionary] = [gold_params]
 	var manor := __manor_worth(repo, state, family, mini(gap, int(repo.bal("summons_counter_manor_max"))))
 	if manor >= 0:
-		offers.append({"offer": "manor", "manor": manor})
+		offers.append(__manor_params(manor))
 	offers.append({"offer": "forgive"})
 	var out: Array[OrderOffer] = []
-	for offer: Dictionary in offers:
+	for offer in offers:
 		var params := offer.duplicate()
 		params["house"] = family
 		var said := offer.duplicate()
 		said["answer"] = RegimentLetters._summons_said(state, family, _counter_preview(repo, state, family, offer))
 		out.append(OrderOffer.make("HOUSE_COUNTER", params,
-			Msg.make(String(COUNTER_WORDS[String(offer["offer"])]), said)))
+			Msg.make(String(__COUNTER_WORDS[String(offer["offer"])]), said)))
 	return out
+
+## The order's parameters for a manor offered.
+static func __manor_params(manor: int) -> Dictionary:
+	return {"offer": "manor", "manor": manor}
 
 ## Why the king may not counter the house's answer, Msg.ok() for nothing: it
 ## gave no short answer (none yet, or all now), he countered already, or it
@@ -347,7 +352,7 @@ static func __keep_exact(repo: DataRepository, state: GameState, codes: Array) -
 	for code: String in codes:
 		var service := (state.force.regiments[code] as Regiment).house_service
 		var days := service.free_days if service.free_days >= 0 else int(repo.bal("house_free_days"))
-		sum += ArmyPay._exact(repo, int(MilitaryQuality.profile(repo, state, code)["wage_milli"]), 0, days)
+		sum += ArmyPay._exact(repo, MilitaryQuality.profile(repo, state, code).wage_milli, 0, days)
 	return sum
 
 ## The crown's manor outside a town and pledged to no loan of least base value
@@ -364,6 +369,6 @@ static func __manor_worth(repo: DataRepository, state: GameState, family: String
 		value[c] = ManorPrice.base_value_of(repo, state, c)
 	cells.sort_custom(func(a: int, b: int) -> bool: return a < b if value[a] == value[b] else value[a] < value[b])
 	for c: int in cells:
-		if _counter_worth(repo, state, family, {"offer": "manor", "manor": c}) >= points:
+		if _counter_worth(repo, state, family, __manor_params(c)) >= points:
 			return c
 	return int(cells.back())

@@ -19,7 +19,7 @@ signal withdrawn
 var _phase := ""   # "", "wax", "press", "roll", "fly"
 var _t := 0.0
 var _seal_tex: Texture2D   # the crown's own arms, pressed into the wax (read at seal: the room is built before any reign)
-var _sealing_state: GameState = null   # the reign whose drafts this seal will send
+var _sealing_reign := 0   # the reign whose drafts this seal will send
 var _flight: EnvelopeFlight = null
 ## Its look is scenes/war_room/war_deploy_scroll.tscn (the
 ## look lives in the editor): the rolled scroll's corner, the resolutions'
@@ -167,7 +167,7 @@ func seal() -> void:
 		return
 	_phase = "wax"
 	_t = 0.0
-	_sealing_state = session.kernel.state
+	_sealing_reign = session.kernel.time.reign()
 	_seal_tex = HouseArms.texture_of_house(session.kernel.data, session.kernel.land, session.kernel.land.crown())
 	(%Seal as Button).disabled = true
 	(%NotYet as Button).disabled = true
@@ -185,7 +185,7 @@ func cancel() -> void:
 		_flight.queue_free()
 	_flight = null
 	_phase = ""
-	_sealing_state = null
+	_sealing_reign = 0
 	(%Seal as Button).disabled = false
 	(%NotYet as Button).disabled = false
 	_put_away()
@@ -228,12 +228,12 @@ func _fly() -> void:
 
 func _send() -> void:
 	_flight = null
-	if _phase != "fly" or session.kernel.state == null or session.kernel.state != _sealing_state:
+	if _phase != "fly" or not session.kernel.has_reign() or session.kernel.time.reign() != _sealing_reign:
 		cancel()   # another reign took the table while the envelope flew: it sends nothing of its own
 		return
 	var result: WarDrafts.Outcome = await session.ask(&"deploy_drafts")
 	_phase = ""
-	_sealing_state = null
+	_sealing_reign = 0
 	(%Seal as Button).disabled = false
 	(%NotYet as Button).disabled = false
 	refresh()

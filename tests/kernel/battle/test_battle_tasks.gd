@@ -51,7 +51,7 @@ func test_json_retry_preserves_original_request_receipt_and_sequence() -> void:
 	assert_false(BattleTaskSystem.issue_task(f.repo, restored, other).is_ok())
 	var legacy: Dictionary = f.state.to_dict()
 	legacy.erase("unit_tasks")
-	assert_eq(GameState.from_dict(legacy).battle.unit_tasks, {})
+	assert_eq(GameState._from_dict(legacy).battle.unit_tasks, {})
 
 func test_general_can_assign_b_but_cannot_replace_player_task_a() -> void:
 	var f := _fixture()
@@ -243,5 +243,5 @@ func test_task_formation_uses_the_existing_local_and_courier_delivery_adapter() 
 		BattleTaskSystem.issue_task(f.repo, f.state, _order(f, "transport"))
 		var courier := Courier.new(1, "", f.a)
 		var order := CourierOrder.UnitWarrant.new("transport")
-		assert_eq(CourierArrivals.deliver_one(f.repo, f.state, courier, order, local).type, "delivered")
+		assert_eq(CourierArrivals._deliver_one(f.repo, f.state, courier, order, local).type, "delivered")
 		assert_false(not f.battle.conduct.unit_formations.is_empty(), "a delivered task reforms no unit")

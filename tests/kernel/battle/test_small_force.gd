@@ -202,7 +202,7 @@ func test_a_night_raid_that_comes_off() -> void:
 	var permilles: Array = []
 	for day: int in 3:
 		Drawn.next_day(f)
-		permilles.append(BattleEvents._factors(f.state, f.battle, f.def[0]).map(func(row: Dictionary) -> int: return row["permille"]))
+		permilles.append(BattleEvents._factors(f.state, f.battle, f.def[0]).map(func(row: BattleStrength.Factor) -> int: return row.permille))
 	assert_eq(permilles, [[700], [700], []], "his first two rounds")
 
 
@@ -214,7 +214,7 @@ func test_a_night_raid_that_fails() -> void:
 	var permilles: Array = []
 	for day: int in 2:
 		Drawn.next_day(f)
-		permilles.append(BattleEvents._factors(f.state, f.battle, f.att[0]).map(func(row: Dictionary) -> int: return row["permille"]))
+		permilles.append(BattleEvents._factors(f.state, f.battle, f.att[0]).map(func(row: BattleStrength.Factor) -> int: return row.permille))
 	assert_eq(permilles, [[750], []], "our first round")
 
 
@@ -301,7 +301,7 @@ func test_a_break_out_that_fails_leaves_nobody() -> void:
 		var events := _take(f, SmallForce._BREAK_OUT)
 		assert_eq(_living(f), 0, quarter)
 		assert_null(Battle.by_id(f.state, Drawn.ID))
-		var held := PrisonerSystem.held_counts(f.state, f.def[0]).total()
+		var held := PrisonerBatch.held_counts(f.state, f.def[0]).total()
 		assert_eq(held, 76 if quarter == "give" else 0, "%s: half of each unit's 75 fall, the rest are taken" % quarter)
 		assert_eq(_of_kind(events, "end")[0]["why"], SmallForceFate.WIPED_OUT)
 		var record := BattleRecord.find(f.state, Drawn.ID)
@@ -327,7 +327,7 @@ func test_a_last_stand_never_breaks_and_leaves_no_prisoner() -> void:
 	assert_gt(days, int(f.repo.bal("battle_max_rounds")), "no draw ends it")
 	assert_lt(days, 90, "but it ends")
 	assert_eq(_living(f), 0, "the wounded die with the rest")
-	assert_eq(PrisonerSystem.held_counts(f.state, f.def[0]).total(), 0)
+	assert_eq(PrisonerBatch.held_counts(f.state, f.def[0]).total(), 0)
 	assert_eq(BattleRecord.find(f.state, Drawn.ID).outcome.winner, "def")
 
 

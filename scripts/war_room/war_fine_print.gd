@@ -16,14 +16,14 @@ static func town_note(b: Burg, works: String) -> String:
 
 ## "works: artillery, coal, bronze" — a works town's three largest strategic
 ## goods, the slip's own list.
-static func works_note(repo: DataRepository, w: Dictionary) -> String:
+static func works_note(repo: DataRepository, w: TownOutput.Works) -> String:
 	var names: Array = []
-	for g: Dictionary in (w["goods"] as Array).slice(0, 3):
-		names.append(GoodKind.label_of(repo, String(g["good"])))
+	for g: TownOutput.Made in w.goods.slice(0, 3):
+		names.append(GoodKind.label_of(repo, g.good))
 	return Words.say(NameAnswers.of_the_tables(repo), "ui.war.works_note", {"items_lower": names})
 
-static func strokes(repo: DataRepository, land: LandAnswers, sheet: Dictionary, tex_px: int, bake: WarBake) -> Dictionary:
-	var r: Rect2 = sheet["rect"]
+static func strokes(repo: DataRepository, land: LandAnswers, sheet: WarSheets.Sheet, tex_px: int, bake: WarBake) -> Dictionary:
+	var r: Rect2 = sheet.rect
 	var k := float(tex_px) / r.size.x
 	var ink := WarSheetInk.strokes(repo, land, sheet, tex_px)
 	var taken: Array = []   # Rect2 boxes, ink px: the names already on the sheet
@@ -35,7 +35,7 @@ static func strokes(repo: DataRepository, land: LandAnswers, sheet: Dictionary, 
 	var note_px := LookTables.number("war_fine_note_px")
 	var char_w := LookTables.number("war_ink_char_w")
 	var name_tier := int(LookTables.number("war_union_label_min_tier")) \
-		if int(sheet.get("cols", 1)) * int(sheet.get("rows", 1)) > 1 else 0
+		if sheet.cols * sheet.rows > 1 else 0
 	var codes: Array = repo.burgs.keys()
 	codes.sort()
 	for code: String in codes:
@@ -97,29 +97,29 @@ static func strokes(repo: DataRepository, land: LandAnswers, sheet: Dictionary, 
 			taken.append(rb)
 			(out["routes"] as Array).append({"at": mid, "angle": ang, "text": label})
 	var mark_px := LookTables.number("war_fine_mark_px")
-	for m: Dictionary in Elevation.landmarks(repo):
-		if int(m["lod"]) == 0 or not r.has_point(m["pos"]):
+	for m in Elevation.landmarks(repo):
+		if m.lod == 0 or not r.has_point(m.pos):
 			continue
-		var at := ((m["pos"] as Vector2) - r.position) * k
+		var at := (m.pos - r.position) * k
 		var mb := Rect2(at - Vector2(mark_px, mark_px), Vector2(mark_px * 2.0 + note_px * 4.0, mark_px * 2.0))
 		if _clear(mb, taken):
 			taken.append(mb)
-			(out["marks"] as Array).append({"at": at, "kind": String(m["kind"]), "metres": int(m["metres"])})
+			(out["marks"] as Array).append({"at": at, "kind": m.kind, "metres": m.metres})
 	# the map's marks as fine print: the fine layer's glyph and name, and a
 	# sheet-layer mark's name beside its glyph
 	out["places"] = []
 	var place_px := LookTables.number("war_fine_note_px")
-	for m: Dictionary in MarkLook.inked(repo, ""):
-		var at: Vector2 = m["at"]
+	for m in MarkLook.inked(repo, ""):
+		var at: Vector2 = m.mark.at
 		if not r.has_point(at):
 			continue
-		var fine_layer := String(m["layer"]) == "fine"
+		var fine_layer := m.look.layer == "fine"
 		var pos := (at - r.position) * k + Vector2(LookTables.number("war_mark_px") * 0.8, place_px * 0.35)
-		var label := String(m["label"])
+		var label := m.mark.label
 		var pb := Rect2(pos - Vector2(0, place_px), Vector2(float(label.length()) * place_px * char_w, place_px * 1.2))
 		if _clear(pb, taken):
 			taken.append(pb)
-			(out["places"] as Array).append({"at": (at - r.position) * k, "glyph": String(m["glyph"]) if fine_layer else "",
+			(out["places"] as Array).append({"at": (at - r.position) * k, "glyph": m.look.glyph if fine_layer else "",
 				"label": label, "label_at": pos})
 	if bake != null:
 		var nx := int(LookTables.number("war_fine_contour_grid"))

@@ -168,7 +168,7 @@ func test_a_garrison_that_comes_home_joins_the_host_only_at_the_camp() -> void:
 	_step(_appear(main))
 	var garrison := EnemyGarrison._key_of(main, "a town")
 	var column: String = EnemyHost.regiments_of(s, main)[0]
-	EnemyAi.raise(s, garrison, EnemyHost.make(EnemyHost.MODE_RETREAT, "", "", s.absolute_day(), main))
+	EnemyRoll.raise(s, garrison, EnemyHost.make(EnemyHost.MODE_RETREAT, "", "", s.absolute_day(), main))
 	Regiment.edit_of(s, column).host = garrison
 	_put_home(garrison)
 	_step(_appear(main) + 1)

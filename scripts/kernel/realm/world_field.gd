@@ -5,7 +5,7 @@ extends WordedRow
 ## The two fields of a province's people.
 const PEOPLE: Array[String] = ["rural_population", "urban_population"]
 const SEP := "."
-const WILDCARD := "*"
+const _WILDCARD := "*"
 
 var path := ""                        ## "*" for any code (schema_for)
 var type := "float"                   ## "int", "float" or "enum"
@@ -83,7 +83,7 @@ static func __match_schema(data: DataRepository, at: String) -> WorldField:
 		var wild := 0
 		var ok := true
 		for i in parts.size():
-			if pat[i] == WILDCARD:
+			if pat[i] == _WILDCARD:
 				wild += 1
 			elif pat[i] != parts[i]:
 				ok = false

@@ -7,7 +7,7 @@ extends CrownOrder
 func refusal(fee: float) -> Dictionary:
 	var code := str(params.get("learning", ""))
 	var shut := Learnings.refusal(data, state, code)
-	return shut if not Msg.is_ok(shut) else short_of(fee + data.learnings[code].gold)
+	return shut if not Msg.is_ok(shut) else _short_of(fee + data.learnings[code].gold)
 
 
 func carry_out() -> void:

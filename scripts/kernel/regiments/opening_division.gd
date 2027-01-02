@@ -5,7 +5,6 @@ extends RefCounted
 ## other camps beside it and takes an officer of its own from its own people. Nobody is added.
 ## Done once, by MilitaryBootstrap, before anybody is enlisted: nobody comes over the cap after that
 ## (MilitaryRoster.capacity_error).
-const Commanders := preload("res://scripts/kernel/force/military_commanders.gd")
 
 
 ## The people a campaign opens with and the units they make up, to be divided.
@@ -45,14 +44,14 @@ static func divide(repo: DataRepository, state: GameState, host: Host) -> Answer
 	var spoken_for := {}
 	for person: String in host.officers.values():
 		spoken_for[person] = true
-	var taken := {}   # the ground held, found at the first division and kept up by each
+	var taken: CampSlots.Taken = null   # the ground held, found at the first division and kept up by each
 	var codes := state.force.army_roster.keys()
 	codes.sort()
 	for code: String in codes:
 		var living: int = men.get(code, 0)
 		if living <= cap:
 			continue
-		if taken.is_empty():
+		if taken == null:
 			taken = ArmyGround.held_taken(repo, state, "")
 		var sizes := ArmySplit.halves(living, cap)
 		var suffixes := ArmySplit.suffixes(living, cap)
@@ -72,7 +71,7 @@ static func divide(repo: DataRepository, state: GameState, host: Host) -> Answer
 ## The units the regiment `code` becomes: its equipment and where that came from shared out by `sizes`, each with its
 ## ground.
 static func __units(repo: DataRepository, state: GameState, code: String, parts: Array[String], sizes: Array[int],
-		taken: Dictionary) -> Answer:
+		taken: CampSlots.Taken) -> Answer:
 	var parent: Unit = state.force.army_roster[code]
 	var arm := "fleet" if parent.is_naval else Units.arm_of(repo, parent)
 	var at := MapCoords.pack_to_metres(repo, Units.position_of(repo, state, parent))
@@ -86,7 +85,7 @@ static func __units(repo: DataRepository, state: GameState, code: String, parts:
 		unit.organization_parent = code
 		unit.organization_reason = Msg.diag("military_reorganization.partitioned_by_living_personnel")
 		unit.organization_arm = arm
-		unit.set_parts([])
+		unit.set_parts([] as Array[Unit.Part])
 		if i > 0:
 			unit.is_royal = false
 			var point := at
@@ -149,7 +148,7 @@ static func __officers(repo: DataRepository, state: GameState, host: Host, parts
 		var nobles := ids.filter(func(id: String) -> bool: return host.people[id].identity == "noble")
 		var place: String = (nobles if not nobles.is_empty() else ids)[0]
 		var unit := state.force.army_roster[part]
-		var person := Commanders.pick(repo, state, unit.kingdom_code, Units.arm_of(repo, unit), spoken_for)
+		var person := MilitaryCommanders.pick(repo, state, unit.kingdom_code, Units.arm_of(repo, unit), spoken_for)
 		if person == "":
 			continue
 		var from := host.people[place]

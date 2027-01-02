@@ -128,9 +128,9 @@ func test_the_clock_marches_it_a_day_at_a_time() -> void:
 	var step := float(ArmyRoute.day_step_m(repo, s, code))
 	var k := float(MapCoords.metres_per_pack_px(repo))
 	ArmyRoute.set_march(repo, s, code, home + Vector2(step * 2.0 / k, 0.0))
-	engine.advance_day(s)
+	engine._advance_day(s)
 	assert_eq(engine.outside.arrivals, [] as Array[String], "day one, still on the road")
-	engine.advance_day(s)
+	engine._advance_day(s)
 	assert_eq(engine.outside.arrivals, [code] as Array[String], "day two, it is there")
 	assert_eq(ArmyRoute.order_of(repo, s, code), ArmySystem.ORDER_GARRISON)
 
@@ -153,7 +153,7 @@ func test_a_march_is_even_and_ends_as_its_last_day_ends() -> void:
 	var even := step * 2.3 / 3.0
 	var was := home
 	for day in n:
-		engine.advance_day(s)
+		engine._advance_day(s)
 		var now: Vector2 = Units.position_of(repo, s, r)
 		assert_almost_eq(now.distance_to(was) * k, even, 2.0, "day %d covers a third of the road" % (day + 1))
 		was = now
@@ -172,7 +172,7 @@ func test_an_arrival_has_its_headline() -> void:
 	var r := _marcher()
 	var code := r.regiment_code
 	var here: Vector2 = Units.position_of(repo, s, r)
-	assert_eq(Words.text(NameAnswers.of(repo, s), ArmyMarch.arrival_headline(repo, s, code)),
+	assert_eq(Words.text(NameAnswers._of(repo, s), ArmyMarch.arrival_headline(repo, s, code)),
 		"%s reaches %s." % [r.label, MapManors.place_label(repo, s, here)])
 	var foreign := ""
 	for other: Unit in ArmySystem.roster(repo, s).values():
@@ -200,7 +200,7 @@ func test_the_months_last_day_is_a_day_on_the_road_too() -> void:
 	var k := float(MapCoords.metres_per_pack_px(repo))
 	ArmyRoute.set_march(repo, s, code, home + Vector2(step * 1000.0 / k, 0.0))
 	s.day = Calendar.DAYS_PER_TICK - 1
-	engine.advance_day(s)   # day 29 ends
+	engine._advance_day(s)   # day 29 ends
 	assert_eq(s.day, Calendar.DAYS_PER_TICK, "day 30 runs")
 	var day1 := (Units.position_of(repo, s, r).x - home.x) * k
 	assert_almost_eq(day1, step, 1.0, "day 29 is one day's march")
@@ -339,17 +339,17 @@ func test_in_rain_the_card_the_days_out_and_the_ruler_agree() -> void:
 	var left := 37.0 * float(MapCoords.metres_per_pack_px(repo))
 	assert_eq(MarchForecast.days_out(repo, s, code), ceili(left / float(ArmyRoute.day_march_m(repo, s, code))),
 		"the card's days out is the ruler's figure")
-	var card := MapRegiments.army_card(repo, code, s)
+	var card := MapRegiments._army_card(repo, code, s)
 	var march := card.stat("army_march")
 	var days := MarchForecast.days_out(repo, s, code)
-	assert_eq(Words.text(NameAnswers.of(repo, s), march.text), "%d day%s out" % [days, "" if days == 1 else "s"])
-	var tip := Words.text(NameAnswers.of(repo, s), march.tooltip)
+	assert_eq(Words.text(NameAnswers._of(repo, s), march.text), "%d day%s out" % [days, "" if days == 1 else "s"])
+	var tip := Words.text(NameAnswers._of(repo, s), march.tooltip)
 	assert_string_contains(tip, "clear weather")
 	assert_string_contains(tip, "over the ground and the weather on the way")
 	assert_true(tip.ends_with("clear weather"), "a whole sentence: " + tip)
 	var weather := card.stat("army_weather")
-	assert_eq(Words.text(NameAnswers.of(repo, s), weather.text), Words.text(NameAnswers.of(repo, s), WeatherKind.label_of(repo, "rain")), "the weather is its own line, in a word")
-	assert_string_contains(Words.text(NameAnswers.of(repo, s), weather.tooltip), Words.text(NameAnswers.of(repo, s), Weather.describe_kind(repo, "rain")), "what it does, in its tooltip")
+	assert_eq(Words.text(NameAnswers._of(repo, s), weather.text), Words.text(NameAnswers._of(repo, s), WeatherKind.label_of(repo, "rain")), "the weather is its own line, in a word")
+	assert_string_contains(Words.text(NameAnswers._of(repo, s), weather.tooltip), Words.text(NameAnswers._of(repo, s), Weather.describe_kind(repo, "rain")), "what it does, in its tooltip")
 	assert_true(LookTables.all().resource_icons.has("army_weather"), "with its icon row")
 	repo.weather_odds = saved
 

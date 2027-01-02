@@ -84,9 +84,9 @@ func test_a_retry_after_a_save_does_not_begin_the_packing_anew() -> void:
 	var stands: int = s.force.regiments[code].camp_state.build_progress
 	assert_lt(stands, CampSystem.WHOLE)
 	var restored := SuiteData.reloaded(s)
-	var before := SaveLoad.state_hash(restored)
+	var before := SaveLoad._state_hash(restored)
 	ArmyTasks.step_day(repo, restored)
-	assert_eq(SaveLoad.state_hash(restored), before)
+	assert_eq(SaveLoad._state_hash(restored), before)
 	s = restored
 	s.day += 1
 	ArmyTasks.step_day(repo, s)
@@ -265,12 +265,12 @@ func test_new_contact_pauses_search_before_encounter_acknowledgement() -> void:
 	assert_eq(_unit().phase, "paused_battle",
 		"contact must be recorded even if the battle ends before tomorrow")
 	var restored := scenario.roundtrip(s)
-	var before := SaveLoad.state_hash(restored)
+	var before := SaveLoad._state_hash(restored)
 	assert_eq(Play.ask_again(engine.resolve_day.bind(restored)).status, "blocked")
-	assert_eq(SaveLoad.state_hash(restored), before, "encounter retry must not duplicate pause history")
+	assert_eq(SaveLoad._state_hash(restored), before, "encounter retry must not duplicate pause history")
 	var stopped := Vector2i(restored.force.regiments[code].x_m, restored.force.regiments[code].y_m)
-	var decision: Dictionary = restored.day_resolution.pending_decision
-	assert_eq(engine.resolve_decision(restored, String(decision["token"]), "continue").status, "accepted")
+	var decision: KingQuestion = restored.day_resolution.pending_decision
+	assert_eq(engine.resolve_decision(restored, decision.token, "continue").status, "accepted")
 	# Exercise the day cursor after combat has ended within this same day.
 	Battle.take_off(restored, Battle.ids(restored))
 	restored.force.foes.clear()

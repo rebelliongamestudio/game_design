@@ -5,7 +5,7 @@ extends ManorOrder
 
 
 func unfit(at: int) -> Dictionary:
-	var why := not_crowns(at)
+	var why := _not_crowns(at)
 	if not Msg.is_ok(why):
 		return why
 	var building := String(params.get("building", ""))

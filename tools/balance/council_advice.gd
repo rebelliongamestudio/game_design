@@ -27,7 +27,7 @@ func _init() -> void:
 				seed_value = int(args[i + 1])
 	var repo := DataRepository.load_all("res://data")
 	if repo == null:
-		push_error("council_advice: %s" % DataRepository.last_error)
+		push_error("council_advice: %s" % DataCsv.last_error)
 		quit(1)
 		return
 	print("policy,month,treasury,grain,unrest,content,church,army,legitimacy,concerns,orders")
@@ -53,10 +53,10 @@ func __reign(player: Policies, policy: String, months: int, seed_value: int) -> 
 		if day.ticked:
 			month += 1
 			var report := player.kernel.current_report
-			var concerns: Array = report.concerns.map(func(c: Dictionary) -> String:
-				return "%s:%s" % [c["seat"], c["metric"]])
-			var orders: Array = report.suggestions.map(func(s: Dictionary) -> String:
-				return "%s:%s" % [s["seat"], s["pitch_key"]])
+			var concerns: Array = report.concerns.map(func(c: Concern) -> String:
+				return "%s:%s" % [c.seat, c.metric])
+			var orders: Array = report.suggestions.map(func(s: Suggestion) -> String:
+				return "%s:%s" % [s.seat, s.pitch_key])
 			var m := player.state().realm.figures()
 			print("%s,%d,%d,%d,%.1f,%.1f,%.1f,%.1f,%.1f,%s,%s" % [policy, player.state().tick, int(m["treasury"]),
 				int(m["grain"]), m["unrest"], m["peasant_contentment"], m["church_opinion"], ArmyTraining.quality(player.kernel.data, player.state()),
@@ -67,8 +67,8 @@ func __reign(player: Policies, policy: String, months: int, seed_value: int) -> 
 			last = now
 			longest = maxi(longest, run)
 			seen[now] = true
-			if m["peasant_contentment"] < MISERY and not report.concerns.any(func(c: Dictionary) -> bool:
-					return c["metric"] == "peasant_contentment"):
+			if m["peasant_contentment"] < MISERY and not report.concerns.any(func(c: Concern) -> bool:
+					return c.metric == "peasant_contentment"):
 				silent += 1
 		player.answer_council(policy)
 	print("%s,sets of orders %d,longest run %d,silent months of misery %d" % [policy, seen.size(), longest, silent])

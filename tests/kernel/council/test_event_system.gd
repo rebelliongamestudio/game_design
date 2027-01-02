@@ -120,13 +120,13 @@ func test_scheduled_event_fires_regardless_of_roll() -> void:
 func test_reload_with_pending_event_is_bit_identical() -> void:
 	# Force an event, save/load, then resolve on both independently: both should diverge identically
 	es._fire("ev_a", s)
-	var s_hash_before_save := SaveLoad.state_hash(s)
+	var s_hash_before_save := SaveLoad._state_hash(s)
 	var path := RunDir.dir("event_system").path_join("ev_test.json")
 	SaveLoad.save_game(s, path)
 	var loaded := SuiteData.load_file(data, path)
 
 	# (i) Hash is preserved through save/load
-	assert_eq(SaveLoad.state_hash(loaded), s_hash_before_save)
+	assert_eq(SaveLoad._state_hash(loaded), s_hash_before_save)
 
 	# (ii) pending_event matches exactly
 	assert_eq(loaded.court.pending_event.to_dict(), s.court.pending_event.to_dict())
@@ -136,7 +136,7 @@ func test_reload_with_pending_event_is_bit_identical() -> void:
 	var loaded_es := EventSystem.new(data)
 	s_es.apply_choice("accept", s)
 	loaded_es.apply_choice("accept", loaded)
-	assert_eq(SaveLoad.state_hash(s), SaveLoad.state_hash(loaded))
+	assert_eq(SaveLoad._state_hash(s), SaveLoad._state_hash(loaded))
 
 	# (iv) One subsequent roll on each (same tick) yields same result
 	s.tick += 1
@@ -144,6 +144,30 @@ func test_reload_with_pending_event_is_bit_identical() -> void:
 	var roll_s := s_es.roll(s)
 	var roll_loaded := loaded_es.roll(loaded)
 	assert_eq(PendingEvent.id_of(roll_s), PendingEvent.id_of(roll_loaded), "the same event, or none in both")
+
+## Months with a scene of the story roll nothing and count all the same: the first empty one after them brings an
+## event of the pool for certain.
+func test_a_scene_of_the_story_does_not_set_the_pools_count_back() -> void:
+	data.balance["event_base_chance"] = 0.0
+	data.events_by_id["c0_x"] = SuiteData.filled(StoryEvent.new(), {"event_id": "c0_x", "category": "chapter", "trigger": "never", "weight": 0.0,
+		"cooldown_ticks": 0, "once": false, "voice": "template", "title_key": "event_ev_a"})
+	data.chapter_event_choices = [SuiteData.filled(EventChoice.new(), {"event_id": "c0_x", "choice_id": "ok", "label": "So be it", "effects": "", "requires": ""})]
+	s.court.event_state_to_write().scheduled.clear()
+	s.court.close_event()
+	var story := s.court.event_state_to_write()
+	story.pity = 0
+	var months := int(data.bal("event_pity_ticks"))
+	for i in months:
+		s.tick += 1
+		assert_not_null(es.open("c0_x", s), "a scene in month %d" % s.tick)
+		assert_true(StoryEvent.is_beat(data, es.roll(s).event_id))
+		s.court.close_event()
+	assert_eq(s.court.event_state.pity, months)
+	s.tick += 1
+	var came := es.roll(s)
+	assert_not_null(came, "the first empty month")
+	assert_false(StoryEvent.is_beat(data, came.event_id), came.event_id)
+	assert_eq(s.court.event_state.pity, 0)
 
 func test_no_eligible_choices_returns_empty() -> void:
 	# Add an event with no eligible choices (requires unfilled seat)
@@ -302,7 +326,7 @@ func test_a_waiting_beat_and_the_last_ones_day_are_saved() -> void:
 	__on_day(2)
 	var path := RunDir.dir("event_system").path_join("days.json")
 	SaveLoad.save_game(s, path)
-	assert_eq(SaveLoad.state_hash(SaveLoad.load_game(path)), SaveLoad.state_hash(s))
+	assert_eq(SaveLoad._state_hash(SaveLoad.load_game(path)), SaveLoad._state_hash(s))
 	assert_eq(s.court.event_state.last_day_beat, s.absolute_day())
 	var by_month := s.court.event_state.scheduled.filter(func(b: EventState.Beat) -> bool: return b.event_id == "ev_once")
 	assert_false(by_month[0].to_dict().has("due_day"), "a beat of a month is saved as before")

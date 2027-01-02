@@ -14,7 +14,7 @@ How a clip is put together:
 - **A blow and a landing are not eased** (`HARD`): the way into them keeps its speed and stops there.
 - **The hands keep their gear**: fingers and sockets are the guard's from the first frame to the last.
 
-Any source on the infantry's contract takes it (the heavy infantry, the axemen, the militia): the places are the
+Any source on the infantry's contract takes it (the heavy infantry, the axemen): the places are the
 infantryman's metres, made longer or shorter by the legs of the man (`_size()`).
 
 The figure faces -Y; his left is +X. Metres, degrees. `c_spine_03.x` is never keyed.
@@ -312,7 +312,7 @@ CLOTH = 9                                              # a cloth on bones of its
 def _parts():
     """Which of PARTS each vertex of the body goes with: the one of its heaviest bone."""
     body = _body()
-    bones = _rig().data.bones                           # a body may carry groups that are no bones (the militia's parts)
+    bones = _rig().data.bones                           # a body may carry groups that are no bones
     names = {g.index: g.name for g in body.vertex_groups if g.name in bones}
     out = np.zeros(len(body.data.vertices), np.int8)
     for v in body.data.vertices:

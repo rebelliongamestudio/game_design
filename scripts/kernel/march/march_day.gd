@@ -23,11 +23,11 @@ func _init(p_code: String, from: Vector2i, walked: MarchWalk, budget_m: int) -> 
 
 ## Where it is once `share` of the day has gone by.
 func at(share: float) -> Vector2:
-	return MarchRoute.along(road, minf(walked_m(share) / __length, 1.0)) if __length > 0.0 else road[0]
+	return MarchRoute.along(road, minf(_walked_m(share) / __length, 1.0)) if __length > 0.0 else road[0]
 
 
 ## The metres it has walked by then, on a road without end.
-func walked_m(share: float) -> float:
+func _walked_m(share: float) -> float:
 	return metres * maxf(share - starts, 0.0) / maxf(1.0 - starts, 0.001)
 
 

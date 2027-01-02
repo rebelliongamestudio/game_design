@@ -92,11 +92,11 @@ const INSTRUMENTS := [
 ## The last error of a static loader, read right after the call that set it.
 const ERRORS := [
 	"kernel/month/campaign_factory.gd:last_error",
-	"kernel/base/data_repository.gd:last_error",
+	"kernel/base/data_csv.gd:last_error",
 	"kernel/base/save_load.gd:last_error",
 ]
 
-## Scoped to one call that empties it at both ends: one Ledger.galaxy's memo.
+## Scoped to one call that empties it at both ends: one Ledger._galaxy's memo.
 const SCOPED := [
 	"kernel/pages/ledger_resolvers.gd:_memo", "kernel/pages/ledger_resolvers.gd:_memo_on",
 ]

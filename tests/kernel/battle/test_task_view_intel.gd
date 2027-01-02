@@ -22,21 +22,21 @@ func _remove_fit(f: Dictionary) -> void:
 func test_hidden_position_and_personnel_do_not_change_task_view() -> void:
 	var f := _fixture()
 	var original := JSON.stringify(f.state.to_dict())
-	var before := JSON.stringify(Rows.of(BattlePresentation.task_view(f.repo, f.state, f.a)))
+	var before := JSON.stringify(Rows.of(BattlePresentation._task_view(f.repo, f.state, f.a)))
 	assert_eq(JSON.stringify(f.state.to_dict()), original, "Reading the view cannot mutate simulation state")
-	assert_eq(BattlePresentation.task_view(f.repo, f.state, f.a).targets.size(), 1)
+	assert_eq(BattlePresentation._task_view(f.repo, f.state, f.a).targets.size(), 1)
 	Regiment.edit_of(f.state, f.enemy).x_m -= 100000
-	assert_eq(JSON.stringify(Rows.of(BattlePresentation.task_view(f.repo, f.state, f.a))), before)
+	assert_eq(JSON.stringify(Rows.of(BattlePresentation._task_view(f.repo, f.state, f.a))), before)
 	_remove_fit(f)
 	assert_eq(MilitaryRoster.fit(f.state, f.enemy), 0)
-	assert_eq(JSON.stringify(Rows.of(BattlePresentation.task_view(f.repo, f.state, f.a))), before,
+	assert_eq(JSON.stringify(Rows.of(BattlePresentation._task_view(f.repo, f.state, f.a))), before,
 		"Unobserved wounded transfers cannot remove the target from the menu")
 	var restored := SuiteData.reloaded(f.state)
-	assert_eq(JSON.stringify(Rows.of(BattlePresentation.task_view(f.repo, restored, f.a))), before,
+	assert_eq(JSON.stringify(Rows.of(BattlePresentation._task_view(f.repo, restored, f.a))), before,
 		"JSON reload must preserve the same known task view")
 
 func test_hidden_capture_does_not_change_the_target_menu() -> void:
 	var f := _fixture()
-	var before := JSON.stringify(Rows.of(BattlePresentation.task_view(f.repo, f.state, f.a)))
+	var before := JSON.stringify(Rows.of(BattlePresentation._task_view(f.repo, f.state, f.a)))
 	Regiment.edit_of(f.state, f.enemy).tie.captured = true
-	assert_eq(JSON.stringify(Rows.of(BattlePresentation.task_view(f.repo, f.state, f.a))), before)
+	assert_eq(JSON.stringify(Rows.of(BattlePresentation._task_view(f.repo, f.state, f.a))), before)

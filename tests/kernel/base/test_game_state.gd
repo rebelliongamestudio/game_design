@@ -16,14 +16,14 @@ func test_new_campaign_seeds_from_the_pack_and_balance() -> void:
 	assert_eq(s.tick, 0)
 	var purse := data.kingdoms[data.resolve_realm("player_realm")].purse
 	assert_not_null(purse, "the pack has the player's economy row")
-	assert_gt(WorldLedger.crown_town_treasury(data, s), 0.0, "the crown's towns hold something")
+	assert_gt(WorldLedger._crown_town_treasury(data, s), 0.0, "the crown's towns hold something")
 	# Two purses: the lord's gold is what the towns of the
 	# crown's own provinces hold; the crown's treasury its share of the rest.
 	assert_eq(s.realm.lord_gold,
-		roundf(WorldLedger.crown_town_treasury(data, s) * data.bal("pack_treasury_scale")
+		roundf(WorldLedger._crown_town_treasury(data, s) * data.bal("pack_treasury_scale")
 			* data.bal("start_lord_gold_scale")))
 	assert_eq(s.realm.treasury,
-		roundf(WorldLedger.realm_share_town_treasury(data, s) * data.bal("pack_treasury_scale")))
+		roundf(WorldLedger._realm_share_town_treasury(data, s) * data.bal("pack_treasury_scale")))
 	assert_eq(LawSystem.figure(data, s, "tax_rate"),
 		clampf(roundf(purse.poll_tax * data.bal("tax_rate_per_poll_tax")), 1.0, 10.0))
 	assert_eq(LawSystem.figure(data, s, "tariff_rate"),

@@ -26,30 +26,11 @@ static func follow(entry: Regiment, foe: String) -> void:
 	entry.follow_foe = foe
 
 
-## `entry` marches after nobody any longer.
-static func let_be(entry: Regiment) -> void:
-	entry.unset("follow_foe")
-
-
 ## The foe's name, kept in what is written about him: a town's militia leaves the roster when it is
 ## gone, and is then only "the enemy" (a message).
 static func name_of(repo: DataRepository, state: GameState, foe: String) -> Variant:
 	var row := Units.row(repo, foe, state)
 	return row.label if row != null else Msg.make("army.attack.foe_unnamed")
-
-
-## Whether the regiment knows where `foe` stands today: it sees him itself or scouts him on its
-## march, or a unit of the crown's near enough to report to it the same day (player_sight_km) does.
-static func __sees(repo: DataRepository, state: GameState, code: String, foe: String) -> bool:
-	var sight := Sight.sight_m(repo)
-	var here := Units.at_m(repo, state, code)
-	var there := Units.at_m(repo, state, foe)
-	for unit: Dictionary in Sight.crown_units(repo, state):
-		var at: Vector2i = unit["at"]
-		if (at - here).length_squared() <= sight * sight and (at - there).length_squared() <= sight * sight:
-			return true
-	return Sight.sectors(repo, state).any(func(fan: Dictionary) -> bool:
-		return String(fan["code"]) == code and Sight.in_sector(there, fan))
 
 
 ## Once a day, before the march: every regiment after a foe is aimed at him anew, or its attack
@@ -65,23 +46,23 @@ static func follow_day(repo: DataRepository, state: GameState) -> void:
 		var battle := Battle.of(state, code)
 		if battle != null:
 			if Battle.side_of(battle, foe) != "":
-				let_be(Regiment.edit_of(state, code))   # it has reached him
+				Regiment.edit_of(state, code).unset("follow_foe")   # it has reached him
 			continue
 		var end := __end_of(repo, state, code, foe)
 		if end != "":
 			var entry := Regiment.edit_of(state, code)
-			let_be(entry)
+			entry.unset("follow_foe")
 			if entry.order == ArmySystem.ORDER_MARCH and not entry.tie.battle_retreat:
 				ArmyRoute.set_garrison(repo, state, code)
 			said.append(Msg.make(end, {"regiment": code, "foe": name_of(repo, state, foe),
 				"place": MapManors.place_label(repo, state, MapCoords.metres_to_pack(repo, Units.at_m(repo, state, code)))}))
 			continue
 		var there := Units.at_m(repo, state, foe)
-		if __sees(repo, state, code, foe) and not __in_contact(repo, Units.at_m(repo, state, code), there):
+		if Sight.has_in_view(repo, state, code, foe) and not __in_contact(repo, Units.at_m(repo, state, code), there):
 			BattleTaskSystem.aim(repo, state, code, Regiment.edit_of(state, code), there)
 			follow(Regiment.edit_of(state, code), foe)
 	for end in said:
-		NewsBus.post(repo, state, AttackOver.of(end))
+		NewsBus.post(repo, state, AttackOver._of(end))
 
 
 ## The news that ends the attack today (a message's key), "" while it goes on.
@@ -95,12 +76,12 @@ static func __end_of(repo: DataRepository, state: GameState, code: String, foe: 
 	if state.force.foes[foe].order != ArmySystem.ORDER_MARCH and EnemyHost.homeward(state, foe) and MapCoords.within_m(Units.at_m(repo, state, foe),
 			EnemyHost.home_m(repo, state, state.force.foes[foe].host), int(repo.bal("army_spread_reach_m"))):
 		return "news.army.attack_foe_home"
-	if entry.order != ArmySystem.ORDER_MARCH and not __sees(repo, state, code, foe):
+	if entry.order != ArmySystem.ORDER_MARCH and not Sight.has_in_view(repo, state, code, foe):
 		return "news.army.attack_lost"
 	return ""
 
 
-## Near enough for a battle to begin by itself (BattleContacts.detect).
+## Near enough for a battle to begin by itself (BattleContacts._detect).
 static func __in_contact(repo: DataRepository, a: Vector2i, b: Vector2i) -> bool:
 	var reach := roundi(repo.bal("battle_contact_km") * 1000.0)
 	return (a - b).length_squared() <= reach * reach

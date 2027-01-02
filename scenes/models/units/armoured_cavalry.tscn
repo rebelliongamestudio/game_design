@@ -1,0 +1,37 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/3D/units/armoured_cavalry/armoured_cavalry.glb" id="1_daio0"]
+[ext_resource type="Texture2D" path="res://assets/3D/units/armoured_cavalry/armoured_cavalry_armoured_cavalry_atlas.jpg" id="2_by0yy"]
+[ext_resource type="Texture2D" path="res://assets/3D/units/armoured_cavalry/armoured_cavalry_armoured_cavalry_atlas_mr.jpg" id="3_n2v6j"]
+[ext_resource type="Texture2D" path="res://assets/3D/units/armoured_cavalry/armoured_cavalry_armoured_cavalry_atlas_n.jpg" id="4_wemma"]
+[ext_resource type="Texture2D" path="res://assets/3D/units/armoured_cavalry/armoured_cavalry_mail_mask.png" id="5_mailm"]
+[ext_resource type="Texture2D" uid="uid://d30xwcu8vmdx0" path="res://assets/3D/units/infantry/infantry_mail_rings.png" id="6_mailr"]
+[ext_resource type="Texture2D" uid="uid://cydpisrguph2n" path="res://assets/3D/units/infantry/infantry_mail_rings_n.png" id="7_mailn"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_j82kq"]
+resource_name = "armoured_cavalry_atlas"
+albedo_texture = ExtResource("2_by0yy")
+metallic = 1.0
+metallic_texture = ExtResource("3_n2v6j")
+metallic_texture_channel = 2
+roughness_texture = ExtResource("3_n2v6j")
+roughness_texture_channel = 1
+normal_enabled = true
+normal_texture = ExtResource("4_wemma")
+detail_enabled = true
+detail_mask = ExtResource("5_mailm")
+detail_blend_mode = 3
+detail_uv_layer = 1
+detail_albedo = ExtResource("6_mailr")
+detail_normal = ExtResource("7_mailn")
+uv2_scale = Vector3(6.4516, 6.4516, 1)
+metadata/_gltf_primary_texture_coord = 0
+
+[node name="ArmouredCavalry" instance=ExtResource("1_daio0")]
+editor_description = "The armoured cavalryman, one FIGURE of the royal household's piece (army_models.tres: royal). The 3D map (Map3DLayerUnits) stands 9 / 6 / 3 instances of this scene in formation and plays its clips by order; the WAR ROOM paints tin over this material's albedo (WarPieces) and the folio inks the whole figure (WarInkFigure). Its material, shadow and look are edited HERE; the clips' loops are the .glb's import settings; its sizes are data/army_art.csv."
+
+[node name="Skeleton3D" parent="armoured_cavalry_rig" index="0"]
+modifier_callback_mode_process = 2
+
+[node name="armoured_cavalry" parent="armoured_cavalry_rig/Skeleton3D" index="0"]
+surface_material_override/0 = SubResource("StandardMaterial3D_j82kq")

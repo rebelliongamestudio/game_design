@@ -87,7 +87,7 @@ func __each_reads_back(base: Script, read: Callable, at_least: int) -> void:
 
 ## A row as a file gives it back.
 static func __saved(row: Dictionary) -> Dictionary:
-	return GameState.decode_values(JSON.parse_string(JSON.stringify(GameState.encode_values(row), "", false)))
+	return SavedValues.decode_values(JSON.parse_string(JSON.stringify(SavedValues.encode_values(row), "", false)))
 
 
 ## Every field that says nothing yet says something. What a class writes by itself, its kind or the code of its

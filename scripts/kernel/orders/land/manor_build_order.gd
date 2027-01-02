@@ -8,7 +8,7 @@ func refusal(_fee: float) -> Dictionary:
 	var building := str(params.get("building", ""))
 	var at := __site()
 	if at < 0:
-		return no_manor() if __names_manor() else __no_site()
+		return _no_manor() if __names_manor() else __no_site()
 	if not MapManors.in_players_realm(data, state, at):
 		return Msg.make("order.refused.manor_outside_realm", {"manor": at})
 	var bad := unfit(at)
@@ -24,8 +24,9 @@ func refusal(_fee: float) -> Dictionary:
 ## Msg.ok() when only its price is left to ask.
 func unfit(at: int) -> Dictionary:
 	var building := str(params.get("building", ""))
-	if not MapManors.is_crowns(data, state, at):
-		return Msg.make("order.refused.manor_not_crowns", {"manor": at})
+	var not_his := _not_crowns(at)
+	if not Msg.is_ok(not_his):
+		return not_his
 	# Building needs the province, not just the manor: the crown improves the land it controls.
 	if not MapManors.crown_controls(data, state, state.land.province_of(at)):
 		return Msg.make("order.refused.manor_province_uncontrolled", {"manor": at})

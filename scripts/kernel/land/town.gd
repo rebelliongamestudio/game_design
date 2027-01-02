@@ -5,7 +5,7 @@ extends Place
 ## fall with it on the day it is taken, and is no part of its country: 100 manors at 90 towns of today's map lie near one
 ## town and belong to another. The map's own row of it is Burg.
 
-@export_group(SAVED_BY_HAND)   # Land saves of each town what is not as the map has it
+@export_group(_SAVED_BY_HAND)   # Land saves of each town what is not as the map has it
 var near: Array[int] = []            ## the manors within siege_capture_radius_km, its own first; the map's, never written
 var seat := ""                       ## the regiment that sits in it (ArmySeats); "" for none
 var stock: TownStock = null          ## its strategic stores (TownStores); null for a town with none

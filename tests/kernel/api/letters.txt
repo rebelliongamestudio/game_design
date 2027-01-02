@@ -1,0 +1,163 @@
+What the rest of the game may use of scripts/kernel/letters (KERNEL_INTERNALS.md §1). Written by tools/module_api.gd.
+
+BattleLetters (RefCounted)
+	static func opening_words(prefix: String, opened: String, enemy: String, place: Variant = "") -> Dictionary
+	static func parted(prefix: String, talk: BattleNews.Talk, params: Dictionary) -> Dictionary
+	static func rite_line(done: BattleNews.Rite, place: Variant) -> Dictionary
+
+BattleReports (RefCounted)
+	static func received(state: GameState) -> Array[KingReport]
+	static func awaits_report(repo: DataRepository, state: GameState, code: String) -> bool
+	static func word_is_on_its_way(repo: DataRepository, state: GameState, code: String) -> bool
+	static func known_unit(repo: DataRepository, state: GameState, code: String) -> KingReport.UnitReading
+	static func local_unit(state: GameState, code: String) -> bool
+	static func men_drawn(repo: DataRepository, state: GameState, code: String) -> int
+	static func custody_observations(repo: DataRepository, state: GameState, realm: String, battle_id := -1) -> Array[KingReport.CustodyReading]
+
+CapitalLetters (RefCounted)
+	const KIND := "capital_siege"
+	static func offers(repo: DataRepository, state: GameState) -> Array[OrderOffer]
+
+FirstMonthLetters (RefCounted)
+	static func settle_works(repo: DataRepository, state: GameState) -> void
+	static func settle_month(repo: DataRepository, state: GameState, closed: int) -> void
+	static func settle_horse_fair(repo: DataRepository, state: GameState, horse: int, foot: int) -> void
+	static func horse_fair_days(repo: DataRepository, state: GameState, arm: String) -> int
+
+KingReport (StateRecord)
+	var facts: Array[Missive.Fact] = []
+	var title: Variant = ""
+	var settlements: Array[Settlement] = []
+	var custody: Array[CustodyReading] = []
+	var unit_readings: Dictionary[String, UnitReading] = {}
+	var battle_id := -1
+	var day := 0
+	var event_tokens: Array[String] = []
+	var details: Told = null
+	var key := ""
+	var received_day := 0
+	class Told
+		var battle_id := -1
+		var start_day := 0
+		var end_day := 0
+		var duration_days := 0
+		var rounds := 0
+		var place: Variant = ""
+		var outcome := Outcome.new()
+		var participants: Array[BattleRecord.Participant] = []
+		var personnel := Personnel.new()
+		var identities: Dictionary[String, BattleRecord.Count] = {}
+		var formations: Dictionary[String, Battle.Formation] = {}
+		var reinforcements: Array[Battle.Arrival] = []
+		var orders: Array[BattleOrder] = []
+		var events: Array[Choice] = []
+		var prisoners: Array[BattleRecord.Captive] = []
+		var equipment: Array[BattleRecord.Gear] = []
+		var supplies: Array[BattleRecord.Stores] = []
+		var family_changes: Array[BattleRecord.Grief] = []
+		var foe_tactics: Array[String] = []
+		var hint: Hint = null
+		var quiet := false
+		func read(d: Dictionary) -> void
+	class Outcome
+		var winner_label: Variant = ""
+		var town_label := ""
+		var why := ""
+		var winner := ""
+		var town := ""
+		var reason: Variant = ""
+	class Personnel
+		var own := Own.new()
+		var enemy := Foe.new()
+	class Own
+		var fled: Variant = null
+	class Foe
+		var dead := Bounds.new()
+		var wounded := Bounds.new()
+		var captured := 0
+		var brought := 0
+		var fled: Variant = null
+	class Bounds
+		var lo := 0
+		var hi := 0
+	class Choice
+		var event_id := ""
+		var title: Variant = ""
+		var day := 0
+		var selected := ""
+		var choice: Variant = ""
+		var receipt: BattleEvent.Receipt = null
+	class Hint
+		var name: Variant = ""
+		var tactic := ""
+		var did := ""
+	class UnitReading
+		var fit := 0
+		var wounded := 0
+		var morale := 0
+		var supplies := 0
+		var day := -1
+	class CustodyReading
+		var id := ""
+		var holder_code := ""
+		var holder_label: Variant = ""
+		var holder_realm := ""
+		var holder_realm_label: Variant = ""
+		var captor_code := ""
+		var origin_realm := ""
+		var origin_label: Variant = ""
+		var count := 0
+		var commoners := 0
+		var nobles := 0
+		var wounded_count := 0
+		var named: Array[BattleRecord.Named] = []
+		var battle_id := -1
+		var historical_count := 0
+		var released_count := 0
+		var observed_day := 0
+		var current_verified := false
+		var reason: Variant = ""
+	class Settlement
+		var battle_id := -1
+		var kind := ""
+		var reason: Variant = ""
+		var strategic := 0
+		var released := 0
+		var payments: Array[PrisonerProposal.Payment] = []
+		func same_as(other: Settlement) -> bool
+	func read(d: Dictionary) -> void
+	static func from_dict(d: Dictionary) -> KingReport
+
+LettersListener (NewsListener)
+	func subject() -> String
+	func wake(repo: DataRepository, state: GameState, news: News) -> void
+	class Heard
+		var called_off: Array[BattleNews] = []
+		var of_regiments: Array[RegimentNews] = []
+		var sieges: Array[SiegeNews] = []
+		var raids: Array[RaidTold] = []
+		var of_hosts: Array[HostNews] = []
+
+LettersOfTheDay (RefCounted)
+	static func write(repo: DataRepository, state: GameState, battles: Array[BattleNews]) -> LettersListener.Heard
+
+MissiveWriter (RefCounted)
+	static func names_of(codes: Array) -> Dictionary
+	static func tells_a_town_lost(letter: Missive) -> bool
+
+MonthLetters (RefCounted)
+	static func steward(repo: DataRepository, state: GameState, tick: int) -> Missive
+	static func steward_judges(state: GameState, letter: Missive, concerns: Array[Concern]) -> void
+	static func marshal(repo: DataRepository, state: GameState, tick: int, rows: Array[SupplyLines.Month], gear_short := 0) -> Missive
+
+SiegeLetters (RefCounted)
+	const KIND := "siege"
+	static func opens_itself(letter: Missive) -> bool
+	static func offers(repo: DataRepository, state: GameState, letter: Missive) -> Array[OrderOffer]
+	static func odds_words(key: String, odds: int) -> Dictionary
+	static func engines_a_day(repo: DataRepository, men: int) -> int
+	static func percent_of(works: int) -> int
+	static func camp_lines(repo: DataRepository, state: GameState, rec: Siege) -> Array
+
+TownLetters (RefCounted)
+	static func opens_itself(letter: Missive) -> bool

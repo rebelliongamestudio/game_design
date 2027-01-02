@@ -36,9 +36,9 @@ static func eat_day(repo: DataRepository, state: GameState) -> void:
 ## Today's wagons come to `host` (HostRoad), past what of the crown's stands on its road (`foes`, HostRoad.blockers); a cut
 ## begun or ended is noted on its mind. The columns that were brought their day's whole ration, code -> true.
 static func _bring_food(repo: DataRepository, state: GameState, host: String, foes: SupplyLines.Foes) -> Dictionary[String, bool]:
-	var road := HostRoad.of(repo, state, host, foes)
+	var road := HostRoad._of(repo, state, host, foes)
 	__note_cut(repo, state, host, road)
-	return HostRoad.deliver_day(repo, state, host, road)
+	return HostRoad._deliver_day(repo, state, host, road)
 
 
 static func __note_cut(repo: DataRepository, state: GameState, host: String, road: HostRoad) -> void:
@@ -61,7 +61,7 @@ static func __eat(repo: DataRepository, state: GameState, host_code: String, per
 
 ## `host` leaves the town it holds of its own will: its columns there fill their trains from the town's stores, and burn
 ## what they cannot carry. A host beaten there has no time for it, and the crown finds the stores as they are.
-static func _empty_town(repo: DataRepository, state: GameState, host: String) -> void:
+static func empty_town(repo: DataRepository, state: GameState, host: String) -> void:
 	var held := SiegeSystem.occupation_of_host(state, host)
 	if held == null or held.stores <= 0 or state.enemy.mind_of(host).field_lost_day >= 0:
 		return
@@ -130,7 +130,7 @@ static func _occupation_column(repo: DataRepository, state: GameState, host: Str
 ## A host that is at a siege and has no deployment yet gets one, from where its columns really stand, and the town's
 ## record is opened when it has none (SiegeOpening), as for a siege already running. No time passes and no day's cursor
 ## is touched. Called before the day's battles; in a reign that is played every such host has its deployment already.
-static func _ensure_deployments(repo: DataRepository, state: GameState) -> void:
+static func ensure_deployments(repo: DataRepository, state: GameState) -> void:
 	var begun: Array[String] = []
 	for h: String in EnemyHost.host_codes(state):
 		var found := EnemyHost.of(state, h)
@@ -159,3 +159,24 @@ static func _update_deployment(repo: DataRepository, state: GameState, host: Str
 		state.force.host_to_write(host).complete_deployment(state.absolute_day())
 		HostIntent.turn(repo, state, host, EnemyHost.MODE_SIEGE, "leading columns deployed at the town")
 		return
+
+
+## A reserve follows its main host: out of a SIEGE when the main host goes
+## home (WITHDRAW, RETREAT) or holds the town it took (HOLD); out of a HOLD
+## when the main host goes home. Run by settle_day and again at the end of
+## EnemyAi.step_day, so a reserve follows its main host home the SAME day,
+## before the day's battles (a host going home strikes no more blows).
+static func follow_main(repo: DataRepository, state: GameState) -> void:
+	var lead := EnemyHost.main_host(repo, state)
+	if lead == "":
+		return
+	var main_mode: String = state.force.hosts[lead].mode
+	for h: String in EnemyHost.host_codes(state):
+		if EnemyHost.role_of(repo, state, h) != RaidHost.ROLE_RESERVE:
+			continue
+		var mode: String = state.force.hosts[h].mode
+		if mode == EnemyHost.MODE_SIEGE and main_mode == EnemyHost.MODE_HOLD:
+			HostIntent.turn(repo, state, h, EnemyHost.MODE_HOLD, "holds the town with the main host")
+			Siege.drop(state, h)
+		elif mode in [EnemyHost.MODE_DEPLOYING, EnemyHost.MODE_SIEGE, EnemyHost.MODE_HOLD] and main_mode in [EnemyHost.MODE_WITHDRAW, EnemyHost.MODE_RETREAT]:
+			BattleRetreat.send_host_home(repo, state, h, main_mode, "the main host is going home")

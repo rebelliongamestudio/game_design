@@ -45,7 +45,7 @@ var assault_due := false
 var starved := false
 var militia: Array[String] = []
 var woken: Array[String] = []
-@export_group(UNLESS_AT_REST)
+@export_group(_UNLESS_AT_REST)
 ## Tactic code -> the men put to it (SiegeTactics); empty for no plan received.
 var alloc: Dictionary = {}
 var untold: Array[String] = []  ## the hosts that have left and whose siege's end is still to be told
@@ -96,13 +96,13 @@ class Entry:
 ## plan (`alloc_cut`: `tactic`, `from` and `to` men), an engine built or worn (`engine_built`,
 ## `engine_worn`: `engines`, how many stand after it), the breach (`breach`: `integrity`), the
 ## ladders ready or lost in a storm thrown back (`ladders_ready`, `ladders_lost`), the crown's guns come or
-## gone (GUNS_HERE, GUNS_LEFT), the answer to a mine's danger and what came of it (`tunnel_…`, SiegeMine.LINES).
+## gone (GUNS_HERE, GUNS_LEFT), the answer to a mine's danger and what came of it (`tunnel_…`, SiegeMine.__LINES).
 ## A line saves only the fields its kind has.
 class Line:
 	extends StateRecord
 	var day := 0
 	var kind := ""
-	@export_group(UNLESS_AT_REST)
+	@export_group(_UNLESS_AT_REST)
 	var tactic := ""
 	var from := 0
 	var to := 0

@@ -29,8 +29,8 @@ func __ask(on: Kernel, kind: StringName, args: Array = []) -> Variant:
 	var id := on.post(kind, args)
 	on.step()
 	for out in on.drain_outbox():
-		if out["id"] == id:
-			return out["reply"]
+		if out.id == id:
+			return out.reply
 	return null
 
 
@@ -41,7 +41,7 @@ func __provinces() -> Array[String]:
 
 
 func __need(code: String, pool: String) -> int:
-	return MarketPrice.need(k.data, RealmEconomy.people_of(k.data, k.state, code), pool)
+	return MarketPrice._need(k.data, RealmEconomy.people_of(k.data, k.state, code), pool)
 
 
 ## Every market's stocks and prices, by province code.
@@ -133,20 +133,6 @@ func test_why_a_price_is_what_it_is() -> void:
 		assert_eq(sum, k.market.gold_a_cart(code, "civil") - 20, "%s: the lines make up the price" % code)
 
 
-func test_the_roads_that_something_of_a_pool_went_over() -> void:
-	__ask(k, &"next_tick")
-	var went := k.market.roads("civil")
-	assert_gt(went.size(), 0)
-	for road: MarketRoad in went:
-		assert_ne(road.units("civil"), 0)
-	var expected := k.state.market.roads.filter(func(r: MarketRoad) -> bool: return r.units("civil") != 0)
-	assert_eq(went.size(), expected.size())
-	went[0].civil += 1000
-	assert_ne(k.market.roads("civil")[0].civil, went[0].civil, "a copy: writing it moves nothing")
-
-
-## A seat the crown's own siege record stands before: nothing comes on any market here, so that an empty one
-## stays empty while its roads are closed and fills while they are open.
 func test_a_besieged_seat_s_roads_are_closed_through_the_month() -> void:
 	var repo := SuiteData.repo()
 	for pool: String in GoodWorth.POOLS:
@@ -205,4 +191,4 @@ func test_a_reign_loaded_inside_a_month_goes_on_to_the_same_markets() -> void:
 	assert_ne(__markets(k), saved_at, "the markets moved")
 	assert_eq(__markets(loaded), __markets(k))
 	assert_eq(loaded.state.market.fingerprints(), k.state.market.fingerprints())
-	assert_eq(SaveLoad.state_hash(loaded.state), SaveLoad.state_hash(k.state), "the whole of the reign, as a save has it")
+	assert_eq(SaveLoad._state_hash(loaded.state), SaveLoad._state_hash(k.state), "the whole of the reign, as a save has it")

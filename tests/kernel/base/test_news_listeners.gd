@@ -36,22 +36,22 @@ func test_one_function_of_its_own_reads_an_inbox() -> void:
 			continue
 		assert_true(path in __listeners(), "%s reads an inbox: only its listener does" % path)
 		assert_eq(SourceCode.of(path).count("NewsBus.collect("), 1, "%s reads its inbox in one place" % path)
-		assert_string_contains(SourceCode.of(path), "NewsBus.collect(state, NAME)")
+		assert_true(RegEx.create_from_string("NewsBus\\.collect\\(state, _*NAME\\)").search(SourceCode.of(path)) != null, "%s reads its own inbox" % path)
 
 
 ## A value that JSON does not give back as it was, a Vector2 for one, may stand in no news.
 func test_all_news_is_read_back_from_a_file_as_it_was() -> void:
-	var table := NewsRegister.table()
+	var table := NewsRegister._table()
 	for news in __every_news():
 		var row := {"kind": news.kind()}.merged(news.to_dict())
-		var read: Dictionary = GameState.decode_values(JSON.parse_string(JSON.stringify(GameState.encode_values(row))))
-		var back := table.of_saved(read)
+		var read: Dictionary = SavedValues.decode_values(JSON.parse_string(JSON.stringify(SavedValues.encode_values(row))))
+		var back := table._of_saved(read)
 		assert_eq(var_to_str(back.to_dict()), var_to_str(news.to_dict()), var_to_str(news.to_dict()))
 
 
 func test_the_check_sees_a_place_on_the_map() -> void:
 	var row := {"at": Vector2(3.5, 4.0)}
-	var read: Dictionary = GameState.decode_values(JSON.parse_string(JSON.stringify(GameState.encode_values(row))))
+	var read: Dictionary = SavedValues.decode_values(JSON.parse_string(JSON.stringify(SavedValues.encode_values(row))))
 	assert_ne(var_to_str(read), var_to_str(row))
 
 
@@ -78,16 +78,16 @@ func __every_news() -> Array[News]:
 		elif script == CourierTold:
 			for ride: Script in [CourierRide, CourierRide.Orders, CourierRide.Decree, CourierRide.Summons, CourierRide.Waste, CourierRide.Report,
 					CourierRide.Spy]:
-				out.append(CourierTold.of(__filled(ride.new(), []) as CourierRide))
+				out.append(CourierTold._of(__filled(ride.new(), []) as CourierRide))
 		elif script == BattleOver:
 			out.append(BattleOver._of(__filled(BattleNews.of_kind(BattleNews.END), ["kind"]) as BattleNews.Over))
 		elif script in [LoanComesDue, LoanDefaulted]:
 			var loan := __filled(CrownLoan.new(), ["_plan"]) as CrownLoan
 			loan.security = CrownLoan.Security.of_tariff("i5")
-			out.append(LoanComesDue.of(loan, 2) if script == LoanComesDue else LoanDefaulted.of(loan, 7, loan.security))
+			out.append(LoanComesDue._of(loan, 2) if script == LoanComesDue else LoanDefaulted._of(loan, 7, loan.security))
 		else:
 			out.append(__filled(script.new(), []) as News)
-		assert_true(NewsRegister.table().knows(out[-1].kind()))
+		assert_true(NewsRegister._table()._knows(out[-1].kind()))
 	assert_gt(out.size(), 20)
 	return out
 

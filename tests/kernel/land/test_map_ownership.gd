@@ -99,10 +99,10 @@ func test_the_label_anchor_moves_with_the_territory() -> void:
 	assert_ne(after, before, "losing five provinces moved the name")
 
 func test_describe_counts_follow_ownership() -> void:
-	var before := MapObjects.kingdom_card(data, _player(), state)
+	var before := MapObjects._kingdom_card(data, _player(), state)
 	var mine := state.land.provinces_of(_player())
 	MapOwnership.set_owner(data, state, mine[0], _raider(), "raid")
-	var after := MapObjects.kingdom_card(data, _player(), state)
+	var after := MapObjects._kingdom_card(data, _player(), state)
 	assert_ne(after.lines, before.lines,
 		"the kingdom card reports what it holds now, not the pack's map")
 

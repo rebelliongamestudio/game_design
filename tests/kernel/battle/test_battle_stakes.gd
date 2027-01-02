@@ -58,17 +58,17 @@ func test_a_field_lost_under_the_banner_is_told_with_what_it_cost() -> void:
 	var realm := String(f.repo.resolve_realm("player_realm"))
 	for kind: String in ["duel", "rite"]:
 		var asked := BattleParley.offer(f.repo, s, battle.id)
-		assert_eq(asked.decision.get("step", ""), kind)
-		var choice := "banner" if kind == "rite" else String(asked.decision["choices"].filter(
+		assert_eq(asked.decision.step, kind)
+		var choice := "banner" if kind == "rite" else String(asked.decision.choices.filter(
 			func(c: String) -> bool: return c.begins_with("champion:"))[0])
-		assert_eq(BattleParley.choose(f.repo, s, String(asked.decision["token"]), choice).status, "accepted")
+		assert_eq(BattleParley.choose(f.repo, s, asked.decision.token, choice).status, "accepted")
 	var legitimacy := s.realm.legitimacy
 	var fought := BattleNews.copy_of(battle.book.report_events)
 	battle.def.units.clear()
 	BattleSystem.close(f.repo, s, battle, "rout_defender", fought)
-	BattleLetters.route(f.repo, s, fought, [], [])
+	BattleLetters._route(f.repo, s, fought, [], [])
 	s = Scenario.roundtrip(s)
-	var results := BattlePresentation.detailed_reports(s, realm)
+	var results := BattlePresentation._detailed_reports(s, realm)
 	assert_eq(results.size(), 1)
 	var stakes := results[0].stakes
 	assert_eq(stakes.map(func(k: BattleView.Stake) -> String: return k.kind).slice(1), ["banner", "banner_lost"])
@@ -86,7 +86,7 @@ func test_a_field_lost_under_the_banner_is_told_with_what_it_cost() -> void:
 	assert_true(String(keys[0]).begins_with("letter.battle.duel_"))
 	for language: String in ["en", "zh"]:
 		TranslationServer.set_locale(language)
-		var words := Words.text(NameAnswers.of(f.repo, s), letter.facts[2].told())
+		var words := Words.text(NameAnswers._of(f.repo, s), letter.facts[2].told())
 		TranslationServer.set_locale("en")
 		assert_string_contains(words, "−6")
 		assert_false("{" in words or "battle." in words, words)
@@ -98,5 +98,5 @@ func test_the_battles_beginning_stands_before_the_stakes() -> void:
 	var events: Array = [codes.merged({"kind": "start"}), codes.merged({"kind": "join", "code": f.battle.def.codes()[0], "side": "def"}),
 		codes.merged({"kind": "rite", "rite": "pray", "man": "", "effects": []}),   # the day has the rite as it is answered, the duel after
 		_duel({"refused_by": "att"}, []).merged(codes, true)]
-	var keys := MissiveWriter.battle_report(f.repo, f.state, BattleNews._of_rows(events)).facts.map(func(fact: Missive.Fact) -> String: return Msg.key_of(fact.told()))
+	var keys := MissiveWriter._battle_report(f.repo, f.state, BattleNews._of_rows(events)).facts.map(func(fact: Missive.Fact) -> String: return Msg.key_of(fact.told()))
 	assert_eq(keys, ["letter.battle.battle_start", "letter.battle.duel_refused_crown", "letter.battle.rite_pray", "letter.battle.battle_join_def"])

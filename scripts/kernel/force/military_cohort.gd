@@ -11,7 +11,7 @@ extends StateRecord
 ## change, which the map views key their caches on.
 ##
 ## The five counts partition `initial`: fit + wounded + captured_current + dead
-## + released == initial (MilitaryRoster.cohort_error).
+## + released == initial (MilitaryRoster._cohort_error).
 
 const COUNTS: Array[String] = ["fit", "wounded", "captured_current", "dead", "released"]
 
@@ -28,11 +28,24 @@ var wounded: int = 0
 var captured_current: int = 0
 var dead: int = 0
 var released: int = 0
-@export_group(UNLESS_AT_REST)
+@export_group(_UNLESS_AT_REST)
 ## The named person (an officer), "" for an anonymous cohort.
 var person_id: String = ""
-## Released civilians' promises: {count, until_day, reason, …}.
-var civilian_promises: Array = []
+## Released civilians' promises.
+var civilian_promises: Array[Promise] = []
+
+
+## Some of its people went home on their word not to fight.
+class Promise:
+	extends StateRecord
+	var count := 0
+	var until_day := 0          ## the last day of it; 0 for good
+	var reason: Variant = ""    ## a message
+	@export_group(_UNLESS_AT_REST)
+	var proposal_id := ""       ## the terms they went on (PrisonerProposal)
+
+	func is_live(state: GameState) -> bool:
+		return count > 0 and (until_day == 0 or until_day >= state.absolute_day())
 
 
 ## `count` fit people of one origin for unit `code`. A named officer has a cohort of his own.
@@ -58,13 +71,13 @@ func has_person() -> bool:
 
 
 ## The cohort as the request that enlists it says it (MilitaryRoster.mobilize).
-func enlistment() -> Dictionary:
+func enlistment_request() -> Dictionary:
 	return {"id": id, "unit_code": unit_code, "source_province": source_province,
 		"source_population_field": source_population_field, "identity": identity, "family_name": family_name,
 		"stage": stage, "person_id": person_id, "count": initial}
 
 
-func add_promise(promise: Dictionary) -> void:
+func add_promise(promise: Promise) -> void:
 	civilian_promises.append(promise)
 
 

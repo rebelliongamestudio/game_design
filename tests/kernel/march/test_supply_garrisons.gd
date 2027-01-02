@@ -25,7 +25,7 @@ func _check(repo: DataRepository, s: GameState, low: int) -> String:
 		if days < low:
 			return "%s has %d days on tick %d day %d" % [c, days, s.tick, s.day]
 	for pool: String in TownStores.METRIC:
-		var towns := TownStores.gold_of_units(repo, TownStores.total(s, pool))
+		var towns := TownStores.gold_of_units(repo, TownStores._total(s, pool))
 		if towns != int(s.realm.figure(TownStores.METRIC[pool])):
 			return "%s: the towns hold %d, the metric reads %d" % [pool, towns, int(s.realm.figure(TownStores.METRIC[pool]))]
 	return ""
@@ -35,8 +35,8 @@ func _check(repo: DataRepository, s: GameState, low: int) -> String:
 func _advance_day_auto(engine: TickEngine, state: GameState) -> void:
 	var result := engine.resolve_day(state)
 	while String(result.status) == "blocked":
-		var decision: Dictionary = result.decision
-		state.day_resolution.acknowledge(String(decision["token"]), "continue")
+		var decision: KingQuestion = result.decision
+		state.day_resolution.acknowledge(decision.token, "continue")
 		result = engine.resolve_day(state)
 
 func test_a_year_with_no_orders_starves_no_home_garrison() -> void:

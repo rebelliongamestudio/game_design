@@ -16,12 +16,12 @@ func letter(id: int) -> Missive:
 	return MissiveLog.find(state, id) if state != null else null
 
 
-## The letters of one of MissiveLog.COLUMNS as they hang on the board: the page of a bond that stands first, so
+## The letters of one of MissiveLog._COLUMNS as they hang on the board: the page of a bond that stands first, so
 ## that newer letters never sink it; the rest as they came, newest first.
 func on_board(column: String) -> Array[Missive]:
 	if __letters().is_empty():
 		return []
-	var came := MissiveLog.column(_state(), column)
+	var came := MissiveLog.newest_first(_state(), func(m: Missive) -> bool: return m.column == column)
 	var hung := came.filter(func(m: Missive) -> bool: return m.bond != null)
 	hung.append_array(came.filter(func(m: Missive) -> bool: return m.bond == null))
 	return hung
@@ -67,7 +67,7 @@ func sighting_in(realm: String) -> Missive.Found:
 ## The news bar's lines for the `events` of a day that ended, messages in the order they are said (DayNews).
 func headlines_of(events: Array[KernelEvent]) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
-	out.assign(DayNews.lines(_repo, _state(), events))
+	out.assign(DayNews._lines(_repo, _state(), events))
 	return out
 
 

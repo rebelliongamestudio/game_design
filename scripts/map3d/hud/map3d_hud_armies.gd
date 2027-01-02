@@ -120,7 +120,7 @@ func _symbol_markers(observations: Dictionary = {}) -> Array:
 		for code in stack.codes(): _stacked[code] = stack.lead.code
 	var frame := Rect2(Vector2.ZERO, cam.view_size).grow(cell.length())
 	stacks = stacks.filter(func(stack: Map3DSymbolStack) -> bool: return frame.has_point(stack.lead.pos))
-	var out := symbols.layout(ctx.repo, stacks, _on_land, hud().badges().badges().map(func(b: ManorBadge) -> Rect2: return b.rect))
+	var out := symbols.layout(stacks, _on_land, hud().badges().badges().map(func(b: ManorBadge) -> Rect2: return b.rect))
 	return out if _open == "" else _opened(out, stacks)
 
 
@@ -327,8 +327,7 @@ func _draw_routes(regiments: Array[UnitSign]) -> void:
 	if not src.mode.military:
 		return
 	var repo := ctx.repo
-	var st := src.game.state()
-	if st == null:
+	if not src.game.has_reign():
 		return
 	var s := cam.viewport_px_scale()
 	var w := route_px
@@ -378,8 +377,7 @@ func _road_on_screen(code: String, route: PackedVector2Array) -> Array:
 ## on it hits (Map3DPicker: the route menu).
 func route_ends() -> Array:
 	var out: Array = []
-	var st := src.game.state() if bound() else null
-	if st == null or not src.mode.military:
+	if not bound() or not src.game.has_reign() or not src.mode.military:
 		return out
 	var s := cam.viewport_px_scale()
 	var marching := src.game.marching()

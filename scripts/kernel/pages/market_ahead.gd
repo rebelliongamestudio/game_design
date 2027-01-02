@@ -5,7 +5,7 @@ extends RefCounted
 ## month (ProvinceMarkets.settle_month) and the rents of the two months to come, asked once for all. A lever that is
 ## an order is carried out on its copy as the order does it (CrownOrder.carry_out), without its fee and what the
 ## council thinks of it; a law is as if every courier had arrived (LawDecrees.arrive_everywhere). A lever that is
-## refused, or that two months cannot show (a building takes longer), is not settled and has no figure (`tells`).
+## refused, or that two months cannot show (a building takes longer), is not settled and has no figure (`_tells`).
 ## `add` hands it one more lever later: the copies and the rents serve that one too.
 ##
 ## Left out: what the enemy does next (a seat besieged today stays so and no other is), the orders to come and the
@@ -13,11 +13,11 @@ extends RefCounted
 ## what it does after them (a building that stands idle or works again, a rumour, an event). A hazard that is over by
 ## then is over (Hazard.is_active goes by the month).
 ##
-## It takes longer than a frame has: `step` does a little of it, `of` all at once. Its pieces are its methods, bound,
+## It takes longer than a frame has: `step` does a little of it, `_of` all at once. Its pieces are its methods, bound,
 ## and no lambdas, which would hold it: one that is dropped half way goes with its copies.
 
 ## The month's ends it looks over.
-const MONTHS := 2
+const _MONTHS := 2
 
 ## Of the figures: what stands for no lever.
 const __AS_IT_STANDS := -1
@@ -47,7 +47,7 @@ func _init(repo: DataRepository, state: GameState, code: String, pool: String, l
 	__pool = pool
 	__now = StateTx.begin(state)
 	__pieces.append(__find_besieged)
-	for month in MONTHS:
+	for month in _MONTHS:
 		var rents: Dictionary[String, MonthYield] = {}
 		__rents.append(rents)
 		__pieces.append(__turn_to.bind(month))
@@ -58,7 +58,7 @@ func _init(repo: DataRepository, state: GameState, code: String, pool: String, l
 		add(lever)
 
 
-static func of(repo: DataRepository, state: GameState, code: String, pool: String,
+static func _of(repo: DataRepository, state: GameState, code: String, pool: String,
 		levers: Array[MarketLever] = []) -> MarketAhead:
 	var out := MarketAhead.new(repo, state, code, pool, levers)
 	while not out.step():
@@ -103,7 +103,7 @@ func is_told(lever_index := __AS_IT_STANDS) -> bool:
 
 ## Whether a figure is told for the lever at `lever_index` of those handed in, or for -1 as things stand: known from
 ## the first.
-func tells(lever_index := __AS_IT_STANDS) -> bool:
+func _tells(lever_index := __AS_IT_STANDS) -> bool:
 	return __repo != null and (lever_index == __AS_IT_STANDS or __levers.has(lever_index))
 
 
@@ -116,7 +116,7 @@ func gold(lever_index := __AS_IT_STANDS) -> int:
 ## The pieces of one trial: as things stand, or with the lever at `lever_index`.
 func __queue(lever_index: int) -> void:
 	__pieces.append(__begin_trial.bind(lever_index))
-	for month in MONTHS:
+	for month in _MONTHS:
 		__pieces.append(__settle_month.bind(month))
 	__pieces.append(__tell.bind(lever_index))
 

@@ -18,7 +18,7 @@ func _remove_fit(f: Dictionary) -> void:
 		cohort.fit = 0
 
 func _quote(f: Dictionary, target: String = "") -> TaskView.Quote:
-	return BattlePresentation.task_quote(f.repo, f.state, f.a, "flank", f.enemy if target == "" else target)
+	return BattlePresentation._task_quote(f.repo, f.state, f.a, "flank", f.enemy if target == "" else target)
 
 func _request(quote: TaskView.Quote) -> ActionRequest:
 	return ActionRequest.make(quote.request.action_code, quote.request.params)
@@ -67,7 +67,7 @@ func test_unknown_target_own_condition_law_and_affordability_still_refuse() -> v
 func test_received_law_and_delivery_revalidate_actual_condition() -> void:
 	var f := _fixture()
 	f.state.country.hold("unit:" + f.a, LawsHeld.new({"battle_tactics": LawVersion.new("restrained", 1)}))
-	assert_ne(BattlePresentation.task_quote(f.repo, f.state, f.a, "charge", f.enemy).reason, Msg.ok())
+	assert_ne(BattlePresentation._task_quote(f.repo, f.state, f.a, "charge", f.enemy).reason, Msg.ok())
 	f.state.country.law_in_force.clear()
 	var quote := _quote(f)
 	assert_eq(quote.reason, Msg.ok())

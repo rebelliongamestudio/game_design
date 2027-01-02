@@ -99,18 +99,18 @@ func _arrive(code: String, town: String) -> void:
 
 
 func _folio_morale(code: String) -> Dictionary:
-	for sec in WarFolio.sections(repo, s, code):
+	for sec in WarFolio._sections(repo, s, code):
 		if sec.key == "morale":
 			var out := {}
-			for row: Dictionary in sec.rows:
-				out[_said(row["label"])] = _said(row["text"])
+			for row in sec.rows:
+				out[_said(row.label)] = _said(row.text)
 			return out
 	return {}
 
 
 ## A reason or a row in the words the player reads (they are messages).
 func _said(x: Variant) -> String:
-	return Words.text(NameAnswers.of(repo, s), x)
+	return Words.text(NameAnswers._of(repo, s), x)
 
 
 func _lines_named(lines: Array, head: String) -> Array:
@@ -210,7 +210,7 @@ func test_pace_follows_truce_days() -> void:
 	assert_eq(n, promised, "one figure before and after the order")
 	var engine := TickEngine.new(repo)
 	for day in n:
-		engine.advance_day(s)
+		engine._advance_day(s)
 		if day < n - 1:
 			assert_false(code in engine.outside.arrivals, "on the road at the end of day %d" % (day + 1))
 	assert_true(code in engine.outside.arrivals, "it arrives as day %d ends" % n)
@@ -230,8 +230,8 @@ func test_a_realm_channel_is_scaled_by_the_share_of_men() -> void:
 	for i: int in 7:
 		sizes[units[8 + i]] = 1000 if i < 6 else 400
 	_set_men(sizes)
-	assert_eq(LawEffects.army_share_permille(repo, s, "plunder", "allow"), 360)
-	assert_eq(LawEffects.army_share_permille(repo, s, "plunder", "forbid"), 640)
+	assert_eq(LawEffects._army_share_permille(repo, s, "plunder", "allow"), 360)
+	assert_eq(LawEffects._army_share_permille(repo, s, "plunder", "forbid"), 640)
 	var lines := LawEffects.month_lines(repo, s)
 	# contentment -0.4 x 360/1000 = -0.144 -> -0.1; church -0.2 x 0.36 = -0.072
 	# -> -0.1; legitimacy -0.1 x 0.36 = -0.036 -> 0.0, no line
@@ -267,7 +267,7 @@ func test_the_treasury_rows_are_whole_gold() -> void:
 	_set_men(sizes)
 	LawDecrees.impose(repo, s, "register_prisoners", "on")
 	LawDecrees.impose(repo, s, "wear_badges", "on")
-	assert_eq(LawEffects.army_share_permille(repo, s, "register_prisoners", "on"), 1000)
+	assert_eq(LawEffects._army_share_permille(repo, s, "register_prisoners", "on"), 1000)
 	var lines := LawEffects.month_lines(repo, s)
 	# 10,250 men: register -2 per 1,000 = -20.5 -> -21; badges -1 per 1,000 =
 	# -10.25 -> -10 (one rounding each, half away from zero)
@@ -279,7 +279,7 @@ func test_the_treasury_rows_are_whole_gold() -> void:
 
 func test_no_land_men_no_share() -> void:
 	_set_men({})
-	assert_eq(LawEffects.army_share_permille(repo, s, "quarter", "give"), 0)
+	assert_eq(LawEffects._army_share_permille(repo, s, "quarter", "give"), 0)
 	assert_eq(LawEffects.month_lines(repo, s), [], "no host, no lines")
 
 
@@ -291,8 +291,8 @@ func test_a_year_of_a_law_is_visible_against_the_drift() -> void:
 		SuiteData.clear_hosts(x)
 		x.force.foes.clear()
 	LawDecrees.impose(repo, s, "protect_church", "on")
-	assert_eq(LawEffects.army_share_permille(repo, s, "protect_church", "on"), 1000, "imposed: everyone")
-	assert_eq(LawEffects.army_share_permille(repo, off, "protect_church", "on"), 0, "the default is off")
+	assert_eq(LawEffects._army_share_permille(repo, s, "protect_church", "on"), 1000, "imposed: everyone")
+	assert_eq(LawEffects._army_share_permille(repo, off, "protect_church", "on"), 0, "the default is off")
 	var protect := _rows_sum("protect_church", "on", "church_opinion")
 	var quarter := _rows_sum("quarter", "give", "church_opinion")
 	var pull := float(repo.bal("church_drift"))
@@ -505,5 +505,5 @@ func test_a_day_reconciles_the_laws() -> void:
 	var held := s.land.provinces_of(realm)
 	var p := String(held[held.size() - 1])
 	MapOwnership.set_owner(repo, s, p, _another_kingdom(), "test: lost")
-	TickEngine.new(repo).advance_day(s)
+	TickEngine.new(repo)._advance_day(s)
 	assert_false(s.country.law_in_force.has(LawsHeld.PROVINCE_PREFIX + p), "the day's end forgot it")

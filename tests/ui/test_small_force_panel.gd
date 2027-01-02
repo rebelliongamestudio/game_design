@@ -18,9 +18,9 @@ func _to_choice(ours: int, theirs: int) -> BattleTacticsPanel:
 	for i: int in 12:
 		if panel.visible:
 			break
-		var waiting: Dictionary = session.kernel.query(&"pending_decision")
-		if not waiting.is_empty() and String(waiting["kind"]) == "parley":
-			session.run(&"resolve_battle_decision", [String(waiting["token"]), String(waiting["choices"][-1])])
+		var waiting: KingQuestion = session.kernel.query(&"pending_decision")
+		if waiting != null and waiting.kind == "parley":
+			session.run(&"resolve_battle_decision", [waiting.token, waiting.choices[-1]])
 			_parley(root).hide()
 			session.clock.set_speed(1)
 		root._process(8.0)

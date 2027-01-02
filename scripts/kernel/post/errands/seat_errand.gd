@@ -14,8 +14,7 @@ func said() -> Dictionary:
 func _obey(_local: bool) -> Delivery:
 	_leave_tasks()
 	if _entry() != null:
-		ArmyAttack.let_be(Regiment.edit_of(state, courier.target))
-		CampBurning.call_off(Regiment.edit_of(state, courier.target))
+		Regiment.edit_of(state, courier.target).end_errand()
 	if not ArmyGround.take_seat(data, state, courier.target):
 		_count()
 		return Delivery.new(Delivery.LAPSED)

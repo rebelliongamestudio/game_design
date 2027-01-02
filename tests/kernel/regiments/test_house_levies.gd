@@ -147,7 +147,7 @@ func test_a_regiment_the_crown_gives_back_at_home_is_at_home() -> void:
 	assert_eq(HouseMen.house_of(data, s, code), "Harrow")
 	assert_false(s.force.regiments[code].house_service.service != null)
 	assert_false(HouseMen.is_kings(data, s, code))
-	assert_eq(RegimentsListener.gone(s).count(code), 1, "it left the king's service as it went back, and that is told once")
+	assert_eq(RegimentsListener._gone(s).count(code), 1, "it left the king's service as it went back, and that is told once")
 
 func test_an_enemy_controlling_the_province_leaves_the_regiment_harrows() -> void:
 	var code := _harrow_regiment()
@@ -247,7 +247,7 @@ func test_ensure_counts_a_captured_or_placeless_house_regiment_at_home() -> void
 	Regiment.edit_of(s, code).tie.unset("captured")
 	Regiment.edit_of(s, code).x_m = -100000000
 	Regiment.edit_of(s, code).y_m = -100000000
-	assert_eq(String(LedgerLinks.regiment_provinces(data, s)[code]["province"]), "")
+	assert_eq(LedgerLinks._regiment_provinces(data, s)[code].province, "")
 	HouseLevies.ensure(data, s)
 	assert_false(s.force.regiments[code].house_service.service != null, "one in no province is at home")
 	Regiment.edit_of(s, code).house_service.unset("house")
@@ -539,7 +539,7 @@ func test_a_regiment_defending_a_besieged_town_is_refused_and_not_sent() -> void
 	HostIntent.turn(repo, st, host, "SIEGE", "test")
 	record.target_kind = "town"
 	record.target_id = town
-	EnemyHostMarch._ensure_deployments(repo, st)
+	EnemyHostMarch.ensure_deployments(repo, st)
 	assert_true(SiegeGround.besieged(repo, st, town), "besieged")
 	assert_eq(ArmyGround.garrison_town(repo, st, code), town)
 	var req := ActionRequest.make("HOUSE_SEND_HOME", {"house": "Harrow", "regiments": [code]})

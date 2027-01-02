@@ -45,7 +45,7 @@ func _besiege(features: Array[String]) -> String:
 	HostIntent.turn(repo, s, host, EnemyHost.MODE_SIEGE, "test")
 	record.target_kind = EnemyHost.KIND_TOWN
 	record.target_id = town
-	EnemyHostMarch._ensure_deployments(repo, s)
+	EnemyHostMarch.ensure_deployments(repo, s)
 	TownStores.add(s, town, "crown", 100000)
 	TownStores.sync_metrics(repo, s)
 	SiegeOpening.ensure_for(repo, s, host)
@@ -101,7 +101,7 @@ func test_a_host_without_ladders_never_storms_walls() -> void:
 	_doctrine({"blockade": 1000}, 0, 1)
 	var id := _besiege(WALLS)
 	for _day: int in 4:
-		HostSieges.settle_day(repo, s)
+		SiegesDay.settle_day(repo, s)
 		assert_false(s.siege.sieges[id].assault, "it waits before the walls")
 
 
@@ -162,7 +162,7 @@ func test_a_storm_thrown_back_loses_the_ladders() -> void:
 
 
 func _ring() -> BattleMapView.Ring:
-	return BattlePresentation.map_snapshot(repo, s, repo.resolve_realm("player_realm")).sieges[0]
+	return BattlePresentation._map_snapshot(repo, s, repo.resolve_realm("player_realm")).sieges[0]
 
 
 func test_the_map_is_told_of_the_ladders_the_breach_and_the_storm() -> void:

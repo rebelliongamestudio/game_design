@@ -8,7 +8,7 @@ extends RefCounted
 ## gold) with `owed_months`, the months in a row it went short.
 
 ## One whole gold in the units of `exact`: milli-gold x permille x days a month.
-const DIVISOR := Calendar.DAYS_PER_TICK * 1000 * 1000
+const _DIVISOR := Calendar.DAYS_PER_TICK * 1000 * 1000
 
 ## A day (or `days` alike) for each living, uncaptured regiment and fleet: the crown pays its
 ## own (home in its own provinces, field elsewhere; a fleet is the crown's) and a house's serving regiment
@@ -35,6 +35,17 @@ class Paid:
 	var owed := 0
 
 
+## What the crown owes a regiment at the month's end, and what of it it pays.
+class __Due:
+	extends RefCounted
+	var due := 0
+	var paid := 0
+
+	func _init(p_due: int, p_paid: int) -> void:
+		due = p_due
+		paid = p_paid
+
+
 ## The month's end. Each payer's charge is floored once, from the exact sum of
 ## its regiments' men at the month's end x the rate x their days over 30. The
 ## crown pays its own men first, then the houses' men past their free days,
@@ -59,19 +70,19 @@ static func settle_month(repo: DataRepository, state: GameState) -> Paid:
 	var others: Array = codes.filter(func(c: String) -> bool: return not c in own)
 	var left := maxi(int(state.realm.treasury), 0)
 	var run := 0
-	var dues: Dictionary = {}
+	var dues: Dictionary[String, __Due] = {}
 	var house_exact: Dictionary = {}
 	for code: String in own + others:
 		var service := (state.force.regiments[code] as Regiment).house_service
 		var days := __days(service)
 		var crown_exact := __crown_exact(repo, state, code)
 		var house_part := _exact(repo, __wage_milli(repo, state, code), days.house_home, days.house_field)
-		var share := (run + crown_exact) / DIVISOR - run / DIVISOR
+		var share := (run + crown_exact) / _DIVISOR - run / _DIVISOR
 		run += crown_exact
 		var due := share + service.owed
 		var gets := mini(due, left)
 		left -= gets
-		dues[code] = {"due": due, "paid": gets}
+		dues[code] = __Due.new(due, gets)
 		if house_part > 0:
 			var family := HouseMen.house_of(repo, state, code)
 			house_exact[family] = int(house_exact.get(family, 0)) + house_part
@@ -84,16 +95,16 @@ static func settle_month(repo: DataRepository, state: GameState) -> Paid:
 	for code: String in codes:
 		var service := Regiment.edit_of(state, code).house_service
 		service.pay_days = null
-		var d: Dictionary = dues[code]
-		if int(d["due"]) == 0:
+		var d := dues[code]
+		if d.due == 0:
 			continue
-		service.owed = int(d["due"]) - int(d["paid"])
+		service.owed = d.due - d.paid
 		service.owed_months = 0 if service.owed == 0 else service.owed_months + 1
 		paid.owed += service.owed
 	var families: Array = house_exact.keys()
 	families.sort()
 	for family: String in families:
-		var gold := HouseContract.pay_out(repo, state, family, int(house_exact[family]) / DIVISOR)
+		var gold := HouseContract.pay_out(repo, state, family, int(house_exact[family]) / _DIVISOR)
 		paid.houses[family] = gold
 		if gold > 0:
 			HouseContract.log_line(repo, state, family, HouseBook.PAY, -gold, Msg.make("house.reason.paid_men", {"gold": gold}))
@@ -102,14 +113,14 @@ static func settle_month(repo: DataRepository, state: GameState) -> Paid:
 
 ## What the month's end will ask of the treasury for the men (settle_month), by the days counted so far: the
 ## crown's exact pay for them, floored once over all its regiments, and what it still owes.
-static func due_at_close(repo: DataRepository, state: GameState) -> int:
+static func _due_at_close(repo: DataRepository, state: GameState) -> int:
 	var exact := 0
 	var owed := 0
 	for code: String in __to_pay(state):
 		exact += __crown_exact(repo, state, code)
 		owed += (state.force.regiments[code] as Regiment).house_service.owed
 	@warning_ignore("integer_division")  # whole gold, floored once
-	return owed + exact / DIVISOR
+	return owed + exact / _DIVISOR
 
 
 ## The regiments that have pay to come: days counted this month, or arrears.
@@ -195,7 +206,7 @@ static func month_bill(repo: DataRepository, state: GameState) -> int:
 			total += _exact(repo, wage_milli, Calendar.DAYS_PER_TICK, 0)
 		elif key == "crown_field":
 			total += _exact(repo, wage_milli, 0, Calendar.DAYS_PER_TICK)
-	return total / DIVISOR
+	return total / _DIVISOR
 
 ## What a month of one regiment costs the crown, in whole gold.
 class Upkeep:
@@ -215,10 +226,10 @@ static func month_of_each(repo: DataRepository, state: GameState) -> Dictionary[
 		if not key in ["crown_home", "crown_field"]:
 			continue
 		var wage_milli := __wage_milli(repo, state, code)
-		var home := _exact(repo, wage_milli, Calendar.DAYS_PER_TICK, 0) / DIVISOR
+		var home := _exact(repo, wage_milli, Calendar.DAYS_PER_TICK, 0) / _DIVISOR
 		var one := Upkeep.new()
 		one.code = code
-		one.here = home if key == "crown_home" else _exact(repo, wage_milli, 0, Calendar.DAYS_PER_TICK) / DIVISOR
+		one.here = home if key == "crown_home" else _exact(repo, wage_milli, 0, Calendar.DAYS_PER_TICK) / _DIVISOR
 		var terms := ServiceTerms.of(repo, state, code)
 		one.at_home = one.here if not terms.has_home() else home if terms.is_paid_at_home() else 0
 		out[code] = one
@@ -227,7 +238,7 @@ static func month_of_each(repo: DataRepository, state: GameState) -> Dictionary[
 ## The exact pay for days at home and in the field, in DIVISORths of a gold,
 ## from a month's field wage in milli-gold (MilitaryQuality.profile's
 ## wage_milli): home days at army_pay_home_permille of the field rate, thirty
-## days a month. A payer's sum of these, divided by DIVISOR, is its whole gold.
+## days a month. A payer's sum of these, divided by _DIVISOR, is its whole gold.
 static func _exact(repo: DataRepository, wage_milli: int, home_days: int, field_days: int) -> int:
 	return wage_milli * (home_days * int(repo.bal("army_pay_home_permille")) + field_days * 1000)
 
@@ -235,13 +246,13 @@ static func _exact(repo: DataRepository, wage_milli: int, home_days: int, field_
 ## month so far.
 @warning_ignore("integer_division")  # whole gold, floored once
 static func _due_now(repo: DataRepository, state: GameState, code: String) -> int:
-	return (state.force.regiments[code] as Regiment).house_service.owed + __crown_exact(repo, state, code) / DIVISOR
+	return (state.force.regiments[code] as Regiment).house_service.owed + __crown_exact(repo, state, code) / _DIVISOR
 
 
 ## A month's field pay of the regiment's living men at the rate it serves for, in milli-gold.
 @warning_ignore("integer_division")  # whole milli-gold
 static func __wage_milli(repo: DataRepository, state: GameState, code: String) -> int:
-	return int(MilitaryQuality.profile(repo, state, code)["wage_milli"]) * ServiceTerms.of(repo, state, code).pay_permille() / 1000
+	return MilitaryQuality.profile(repo, state, code).wage_milli * ServiceTerms.of(repo, state, code).pay_permille() / 1000
 
 
 ## Who pays the regiment's day where it stands (`province`, "" for none). A

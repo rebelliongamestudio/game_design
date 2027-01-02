@@ -26,7 +26,7 @@ func _offer(f: Dictionary) -> Progress:
 
 
 func _choose(f: Dictionary, choice: String) -> DecisionReply:
-	return BattleTacticChoice.choose(f.repo, f.state, String(_offer(f).decision["token"]), choice)
+	return BattleTacticChoice.choose(f.repo, f.state, _offer(f).decision.token, choice)
 
 
 ## The lines closed, with these tactics: code -> tactic.
@@ -46,7 +46,7 @@ func test_the_king_chooses_once_and_his_choice_stands() -> void:
 	var f := _field(["infantry", "cavalry"], ["infantry"])
 	var offer := _offer(f)
 	assert_eq(offer.status, "blocked", "the day stops for him")
-	assert_eq(_offer(f).decision, offer.decision, "asked again, the same question")
+	assert_eq(Rows.of(_offer(f).decision), Rows.of(offer.decision), "asked again, the same question")
 	assert_eq(_choose(f, "%s=turtle,%s=charge" % [f.att[0], f.att[1]]).status, "accepted")
 	assert_eq(BattleTacticUse.of(f.battle, f.att[0]), "turtle")
 	assert_eq(BattleTacticUse.of(f.battle, f.att[1]), "charge")
@@ -99,10 +99,10 @@ func test_the_rest_of_the_battle_may_be_left_to_the_commander() -> void:
 
 func test_the_king_is_never_told_the_foes_tactic() -> void:
 	var f := _field(["infantry"], ["cavalry"])
-	var decision: Dictionary = _offer(f).decision
+	var decision: KingQuestion = _offer(f).decision
 	var truth := BattleTacticUse.of(f.battle, f.def[0])
 	f.battle.conduct.hint = null
-	var told := JSON.stringify([decision, (BattlePresentation.decision(f.repo, f.state, decision) as DecisionView.Tactics).units.map(
+	var told := JSON.stringify([decision.to_dict(), (BattlePresentation._decision(f.repo, f.state, decision) as DecisionView.Tactics).units.map(
 		func(unit: DecisionView.TacticUnit) -> Array: return [unit.code, unit.pick])])
 	assert_false(truth in told, told)
 	assert_false(f.def[0] in told, told)
@@ -112,7 +112,7 @@ func test_the_king_is_never_told_the_foes_tactic() -> void:
 func test_the_charge_warns_of_the_spears_before_it() -> void:
 	for row: Array in [["spearman", true], ["halberdier", true], ["infantry", false]]:
 		var f := _field(["cavalry"], [row[0]])
-		var units := (BattlePresentation.decision(f.repo, f.state, _offer(f).decision) as DecisionView.Tactics).units
+		var units := (BattlePresentation._decision(f.repo, f.state, _offer(f).decision) as DecisionView.Tactics).units
 		for option in units[0].options:
 			var warned: bool = row[1] and option.tactic in BattleCharge.CHARGES
 			assert_eq(Msg.key_of(option.warning), "battle.tactic.into_spears" if warned else "", "%s %s" % [row[0], option.tactic])
@@ -125,7 +125,7 @@ func test_the_choice_survives_a_save() -> void:
 	var back := Drawn.roundtrip(f.state)
 	assert_eq(back.to_dict(), f.state.to_dict())
 	var asked := BattleTacticChoice.offer(f.repo, back, Drawn.ID)
-	assert_eq(asked.decision, _offer(f).decision, "the same question, with no new draw for the hint")
+	assert_eq(Rows.of(asked.decision), Rows.of(_offer(f).decision), "the same question, with no new draw for the hint")
 	assert_eq(Rows.of(back.battle.battles[0].conduct.hint), Rows.of(f.battle.conduct.hint))
 
 
@@ -174,14 +174,14 @@ func test_two_units_that_would_both_hold_fight_while_others_attack() -> void:
 
 func test_a_unit_kept_in_reserve_brings_on_no_fight() -> void:
 	var f := _joined(["infantry", "cavalry"], ["infantry", "infantry"], ["guard_flanks", "charge", "guard_flanks", "turtle"])
-	f.battle.ground.reserves[f.att[0]] = {"since_day": f.state.absolute_day(), "reason": Msg.make("battle.reason.keep_distance")}
+	f.battle.ground.reserves[f.att[0]] = Battle.Reserve.new(f.state.absolute_day(), Msg.make("battle.reason.keep_distance"))
 	assert_null(Drawn.pair_of(f, f.att[0]))
 
 
 func test_horse_of_the_second_line_ride_at_an_open_flank() -> void:
 	var foot := ["infantry", "infantry", "infantry", "cavalry"]
 	var f := _joined(foot, ["infantry"], ["advance", "advance", "advance", "strike_flank", "turtle"])
-	assert_eq(BattleLines.cell_of(f.battle, f.att[3])["line"], BattleCells.SECOND)
+	assert_eq(BattleLines.cell_of(f.battle, f.att[3]).line, BattleCells.SECOND)
 	assert_has(Drawn.pair_of(f, f.def[0])["att_flank"], f.att[3], "it leaves its cell and strikes")
 	var closed := _joined(foot, ["infantry", "infantry", "infantry"], ["advance", "advance", "advance", "charge", "turtle", "turtle", "turtle"])
 	assert_null(Drawn.pair_of(closed, closed.att[3]), "a charge goes at the front, from the front")
@@ -225,14 +225,16 @@ func test_the_report_tells_every_foes_tactic() -> void:
 			BattleReport._enroll(f.state, f.battle, code, side)
 	var met: String = f.def[0]
 	var unmet: String = f.def[1]
-	f.battle.conduct.hint = Battle.Hint.from_dict({"by": "", "unit": unmet, "tactic": "wave_charge", "sure": 0})
+	f.battle.conduct.hint = Battle.Hint.new()
+	f.battle.conduct.hint.unit = unmet
+	f.battle.conduct.hint.tactic = "wave_charge"
 	f.battle["rounds"] = 1
 	var fights := BattlePairs._plan(f.battle, [f.att[0], met] as Array[String], [f.att[0]] as Array[String], [] as Array[String])
 	BattleReport._note(f.battle, BattleNews._of_rows([{"kind": "round", "battle_id": Drawn.ID, "pairs": StateRecord.save_list(fights)}]))
 	var end := BattleNews._of_row({"kind": "end", "battle_id": Drawn.ID, "rounds": 1, "why": "", "winner": "", "town": "",
 		"place_x_m": Drawn.PLACE.x, "place_y_m": Drawn.PLACE.y})
 	BattleReport._close_book(f.repo, f.state, Drawn.ID)
-	var seen := MissiveWriter.king_report_payload(f.repo, f.state, [end]).details
+	var seen := MissiveWriter._king_report_payload(f.repo, f.state, [end]).details
 	assert_eq(seen.foe_tactics, ["turtle", "charge"] as Array[String])
 	assert_eq(seen.hint.did, "charge")
 
@@ -240,7 +242,7 @@ func test_the_report_tells_every_foes_tactic() -> void:
 ## The options of a unit of horse of the crown's of `men`, its realm at `tier` of chivalry: tactic -> why not, "" where it can.
 func _horse_options(men: int, tier: int) -> Dictionary:
 	var f := Drawn.draw_up(Drawn.field(SuiteData.with_standoff(SuiteData.repo()), 9471, ["cavalry"], ["cavalry"], men))
-	f.state.country.development.get_or_add(ArmySystem.realm_of(f.repo, f.att[0], f.state), DevelopmentScore.new()).tier_chivalry = tier
+	f.state.country.development.get_or_add(Units.realm_of(f.repo, f.att[0], f.state), DevelopmentScore.new()).tier_chivalry = tier
 	f.battle.conduct.tactics = null
 	var out := {}
 	for option in BattleTacticChoice.options(f.repo, f.state, f.battle, f.att[0]):

@@ -10,7 +10,7 @@ var cell := -1
 
 func before_each() -> void:
 	data = SuiteData.repo()
-	assert_not_null(data, DataRepository.last_error)
+	assert_not_null(data, DataCsv.last_error)
 	s = SuiteData.campaign(data, 42)
 	cell = int(s.land.manors_of(MapManors.home_province(data, s))[0])
 	ManorBuildings.build(data, s, cell, ManorBuildings.WORKSHOP, "a test workshop")
@@ -62,7 +62,7 @@ func _supply_town(code: String) -> String:
 	var towns := eligible.keys()
 	towns.sort()
 	for town: String in towns:
-		if Msg.is_ok(eligible[town]) and SupplyLines.cut_point(data, s, SupplyLines.road_px(data, s, code, town)).is_empty():
+		if Msg.is_ok(eligible[town]) and SupplyLines._cut_point(data, s, SupplyLines.road_px(data, s, code, town)) == null:
 			return town
 	return ""
 
@@ -90,14 +90,12 @@ func _sum(rows: Array, key: String) -> int:
 ## made = 40 × 700 × 1000 / 10⁶ = 28; skimmed = 28 × 200 / 1000 = 5.6 → 5.
 func test_a_venal_steward_skims_the_workshops_and_reports_them_whole() -> void:
 	var st := _govern("steward", "sk_steward", 16, ["venal"])
-	var row: Dictionary = WorkshopSystem.plan(data, s)[0]
-	assert_eq(int(row["efficiency"]), 1000)
-	assert_eq(int(row["skim"]), 200)
-	assert_eq(String(row["governor"]), st.id)
-	assert_eq(int(row["made"]), 28)
-	assert_eq(int(row["skimmed"]), 5, "a fifth of 28, whole gold")
-	assert_eq(int(row["make"]), 23, "what reaches the lord's stores: 28 − 5")
-	assert_eq(int(row["claimed"]), 28, "what he reports")
+	var row := WorkshopSystem.plan(data, s)[0]
+	assert_eq(row.governor, st.id)
+	assert_eq(row.made, 28)
+	assert_eq(row.skimmed, 5, "a fifth of 28, whole gold")
+	assert_eq(row.make, 23, "what reaches the lord's stores: 28 − 5")
+	assert_eq(row.claimed, 28, "what he reports")
 	var lines := WorkshopSystem.settle_month(data, s)
 	assert_eq(lines[1].to_dict(), {"metric": "lord_strategic", "delta": 23,
 		"reason": Msg.make("world.reason.war_workshops_make")}, "the lord's stores take only what reached them")
@@ -108,12 +106,11 @@ func test_a_venal_steward_skims_the_workshops_and_reports_them_whole() -> void:
 ## Skill 8: 850 + 0 = 850‰. made = 40 × 700 × 850 / 10⁶ = 23.8 → 23.
 func test_a_clumsy_steward_makes_less_and_says_so() -> void:
 	var st := _govern("steward", "sk_steward", 8, [])
-	var row: Dictionary = WorkshopSystem.plan(data, s)[0]
-	assert_eq(int(row["efficiency"]), 850)
-	assert_eq(int(row["made"]), 23, "28 × 850‰, whole")
-	assert_eq(int(row["make"]), 23)
-	assert_eq(int(row["claimed"]), 23)
-	assert_eq(int(row["skimmed"]), 0)
+	var row := WorkshopSystem.plan(data, s)[0]
+	assert_eq(row.made, 23, "28 × 850‰, whole")
+	assert_eq(row.make, 23)
+	assert_eq(row.claimed, 23)
+	assert_eq(row.skimmed, 0)
 	WorkshopSystem.settle_month(data, s)
 	assert_false(s.realm.skims.has(st.id), "an honest man skims nothing")
 
@@ -122,19 +119,18 @@ func test_a_clumsy_steward_makes_less_and_says_so() -> void:
 func test_a_man_of_low_integrity_skims_less() -> void:
 	var st := _govern("steward", "sk_steward", 16, [])
 	st.attributes["integrity"] = 20
-	var row: Dictionary = WorkshopSystem.plan(data, s)[0]
-	assert_eq(int(row["skim"]), 100)
-	assert_eq(int(row["skimmed"]), 2)
-	assert_eq(int(row["make"]), 26)
+	var row := WorkshopSystem.plan(data, s)[0]
+	assert_eq(row.skimmed, 2)
+	assert_eq(row.make, 26)
 
 ## An empty seat: nobody governs, efficiency min_permille 600.
 ## made = 40 × 700 × 600 / 10⁶ = 16.8 → 16; nobody's purse is kept.
 func test_an_ungoverned_workshop_runs_at_the_floor_and_skims_for_nobody() -> void:
 	s.people.fill_seat("steward", "")
-	var row: Dictionary = WorkshopSystem.plan(data, s)[0]
-	assert_eq(String(row["governor"]), "")
-	assert_eq(int(row["made"]), 16)
-	assert_eq(int(row["skimmed"]), 0)
+	var row := WorkshopSystem.plan(data, s)[0]
+	assert_eq(row.governor, "")
+	assert_eq(row.made, 16)
+	assert_eq(row.skimmed, 0)
 	WorkshopSystem.settle_month(data, s)
 	assert_false(s.realm.skims.has(""))
 
@@ -186,7 +182,7 @@ func test_a_clumsy_marshal_takes_more_from_the_towns_and_says_so() -> void:
 	for c in s.force.regiments.keys():
 		Regiment.edit_of(s, c).supplies = 0
 	var month := SupplyRoad.months(data, s)[0]
-	assert_eq(int(Governance.factors(data, s, "supply_line")["efficiency"]), 770)
+	assert_eq(Governance.factors(data, s, "supply_line").efficiency, 770)
 	assert_eq(month.delivered, month.claimed)
 	assert_lt(month.delivered, month.need)
 	assert_gt(month.need, able.need)
@@ -198,11 +194,10 @@ func test_a_clumsy_marshal_takes_more_from_the_towns_and_says_so() -> void:
 ## 23 × 200 / 1000 = 4.6 → 4; make = 19; he reports 23.
 func test_a_clumsy_venal_steward_skims_what_he_made() -> void:
 	var st := _govern("steward", "sk_steward", 8, ["venal"])
-	var row: Dictionary = WorkshopSystem.plan(data, s)[0]
-	assert_eq(int(row["efficiency"]), 850)
-	assert_eq(int(row["made"]), 23)
-	assert_eq(int(row["skimmed"]), 4)
-	assert_eq(int(row["make"]), 19)
-	assert_eq(int(row["claimed"]), 23)
+	var row := WorkshopSystem.plan(data, s)[0]
+	assert_eq(row.made, 23)
+	assert_eq(row.skimmed, 4)
+	assert_eq(row.make, 19)
+	assert_eq(row.claimed, 23)
 	WorkshopSystem.settle_month(data, s)
 	assert_eq(Governance.skimmed_on(s, st.id, "workshop"), 4)

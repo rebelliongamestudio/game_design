@@ -38,7 +38,7 @@ class Note:
 
 	## The word it stands under. A save holds it where a change has its metric.
 	var metric := ""
-	@export_group(SAVED_BY_HAND)
+	@export_group(_SAVED_BY_HAND)
 	## The save writes a delta of 0 with a note, a whole number in an army's order.
 	var whole := false
 
@@ -172,8 +172,8 @@ class LawSet:
 	func line(_data: DataRepository) -> Variant:
 		if decreed:
 			return ""
-		var p := {"law_label": law, "was": was, "value": value, "reason": reason}
-		return Msg.make("court.effect_law", p) if Msg.is_blank(reason) else Msg.make("court.effect_law_reason", p)
+		var words := {"law_label": law, "was": was, "value": value, "reason": reason}
+		return Msg.make("court.effect_law", words) if Msg.is_blank(reason) else Msg.make("court.effect_law_reason", words)
 
 
 	## A game before #2191 read it back as a Deed and saved it so, with an empty kind. One before #1291 said
@@ -191,7 +191,7 @@ class Ordered:
 	const ALWAYS: Array[String] = ["action_code", "reason"]
 
 	var action_code := ""
-	@export_group(SAVED_BY_HAND)
+	@export_group(_SAVED_BY_HAND)
 	## What is ordered. No save holds it: it is carried out before the answer's outcome is told, and
 	## null in one read back.
 	var request: ActionRequest

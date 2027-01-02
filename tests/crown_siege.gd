@@ -89,14 +89,14 @@ func give(request: ActionRequest) -> Dictionary:
 		var road := state.post.couriers.size()
 		actions.execute(request, state)
 		while not rides and state.post.couriers.size() > road:
-			CourierArrivals.deliver(repo, state, state.post.couriers.pop_back())
+			CourierArrivals._deliver(repo, state, state.post.couriers.pop_back())
 	return why
 
 
 ## Everybody on the road, with an order or a letter, has come.
 func brought() -> void:
 	while not state.post.couriers.is_empty():
-		CourierArrivals.deliver(repo, state, state.post.couriers.pop_front())
+		CourierArrivals._deliver(repo, state, state.post.couriers.pop_front())
 
 
 ## The task by which `codes` besiege the town.

@@ -18,7 +18,7 @@ static func spell_of(repo: DataRepository, abs_day: int) -> int:
 
 ## A province's height tier: its seat's cell, else its first manor's; plains
 ## when it has neither. Cached per pack.
-static func tier_of_province(repo: DataRepository, province: String) -> String:
+static func _tier_of_province(repo: DataRepository, province: String) -> String:
 	var kept := repo.derived_cache.bucket(&"weather")   # province -> its tier
 	if kept.has(province):
 		return kept[province]
@@ -27,7 +27,7 @@ static func tier_of_province(repo: DataRepository, province: String) -> String:
 	if seat != null:
 		cell = MapEconomy.cell_at(repo, seat.at)
 	if not repo.cells.has(cell):
-		var ids := LandMap.of(repo).begins.manors_of(province)
+		var ids := LandMap.begins(repo).manors_of(province)
 		cell = int(ids[0]) if not ids.is_empty() else -1
 	var tier := "plains"
 	if repo.cells.has(cell):
@@ -50,7 +50,7 @@ static func _mix(text: String) -> int:
 static func of(repo: DataRepository, state: GameState, province: String, abs_day: int) -> String:
 	if province == "" or state == null:
 		return CLEAR
-	var key := "%s|%s" % [Calendar.season_of_day(abs_day), tier_of_province(repo, province)]
+	var key := "%s|%s" % [Calendar.season_of_day(abs_day), _tier_of_province(repo, province)]
 	var weights: Dictionary = repo.weather_odds.get(key, {})
 	var total := 0
 	for k: String in weights:
@@ -80,7 +80,7 @@ static func speed_permille(repo: DataRepository, kind: String) -> int:
 ## "Clear", or "Rain — the roads run slow" (weather.csv `road_words`; the
 ## card speaks in words, the pace stays in the march's own tooltips).
 static func describe_kind(repo: DataRepository, kind: String) -> Variant:
-	var roads: Variant = WeatherKind.find(repo, kind).on_the_roads()
+	var roads: Variant = WeatherKind.find(repo, kind)._on_the_roads()
 	if speed_permille(repo, kind) >= 1000 or Msg.is_blank(roads):
 		return WeatherKind.label_of(repo, kind)
 	return Msg.make("card.weather_roads", {"weather": WeatherKind.label_of(repo, kind), "roads": roads})

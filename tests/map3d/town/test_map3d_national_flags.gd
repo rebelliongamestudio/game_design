@@ -38,7 +38,7 @@ func test_a_town_the_rebels_take_changes_its_flag_for_theirs() -> void:
 	var repo := SuiteData.repo()
 	var state := SuiteData.blank(repo)
 	var context := Map3DContext.new(repo, {})
-	context.game.state_fn = func() -> GameState: return state
+	context.game.reign = ReignAnswers.of(context.game.repo, state)
 	var houses := Map3DLayerHouses.new()
 	add_child_autofree(houses)
 	houses.bind(context, context.cam, context.game)
@@ -68,7 +68,7 @@ func test_a_town_the_rebels_take_changes_its_flag_for_theirs() -> void:
 ## A state, and `flags` standing over `town`'s one house: [flags, a call that returns the cloth it flies now].
 func _flags_over(repo: DataRepository, town: String, state_fn: Callable) -> Array:
 	var context := Map3DContext.new(repo, {})
-	context.game.state_fn = state_fn
+	context.game.reign = ReignAnswers.new(repo, state_fn)
 	var houses := Map3DLayerHouses.new()
 	add_child_autofree(houses)
 	houses.bind(context, context.cam, context.game)

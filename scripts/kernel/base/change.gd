@@ -4,7 +4,7 @@ extends Effect
 ## Something moved by so much, and why. Its kinds say what moved. They keep lists of their fields, as Effect's do.
 
 var delta := 0.0
-@export_group(SAVED_BY_HAND)
+@export_group(_SAVED_BY_HAND)
 ## The number is counted in whole ones and saved so: gold paid, men lost, an opinion.
 var whole := false
 

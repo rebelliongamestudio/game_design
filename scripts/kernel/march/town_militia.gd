@@ -68,7 +68,7 @@ static func wake(repo: DataRepository, state: GameState, town: String, defender:
 	for c: String in _standing_at(repo, state, town, defender):
 		rouse(repo, state, c, town)
 	var codes := state.force.foes.keys().filter(func(c: String) -> bool:
-		return at_post(repo, state, c, town) and ArmySystem.realm_of(repo, c, state) == defender)
+		return at_post(repo, state, c, town) and Units.realm_of(repo, c, state) == defender)
 	codes.sort()
 	return codes
 
@@ -77,11 +77,10 @@ static func wake(repo: DataRepository, state: GameState, town: String, defender:
 ## battle, in code order. Alive, at its post (at_post) and its kingdom still
 ## holding the town, it goes back to a standing roster unit (its `foes` entry erased; its losses
 ## stay in its personnel roster, its seat is kept) once the crown neither sees it nor
-## remembers where it was and it holds no prisoners, event {kind
-## "garrison_returned", unit, town, day}; until then it stands where it is. Otherwise it is an
+## remembers where it was and it holds no prisoners; until then it stands where it is. Otherwise it is an
 ## ordinary foe and loses the mark. Run right after the day's sight (Sight.update), which
-## leaves in `known` (SightData.sightings) everybody seen or remembered.
-static func send_back(repo: DataRepository, state: GameState, known: Dictionary[String, Sighting]) -> Array:
+## leaves in `known` (SightData.sightings) everybody seen or remembered. Returns those gone back.
+static func send_back(repo: DataRepository, state: GameState, known: Dictionary[String, Sighting]) -> Array[String]:
 	var listed := Siege.woken_units(state)
 	var codes: Array = []
 	for c: String in state.force.foes:
@@ -89,18 +88,18 @@ static func send_back(repo: DataRepository, state: GameState, known: Dictionary[
 				and Battle.of(state, c) == null:
 			codes.append(c)
 	codes.sort()
-	var events: Array = []
+	var back: Array[String] = []
 	for code: String in codes:
 		var town: String = state.force.foes[code].garrison_of
 		if MilitaryRoster.living(state, code) <= 0 or not at_post(repo, state, code, town) \
-				or MapOwnership.town_holder(repo, state, town) != ArmySystem.realm_of(repo, code, state):
+				or MapOwnership.town_holder(repo, state, town) != Units.realm_of(repo, code, state):
 			state.force.end_garrison(code)
 			continue
-		if known.has(code) or PrisonerSystem.held_counts(state, code).total() > 0:
+		if known.has(code) or PrisonerBatch.held_counts(state, code).total() > 0:
 			continue
 		state.force.drop_regiment(code)
-		events.append({"kind": "garrison_returned", "unit": code, "town": town, "day": state.absolute_day()})
-	return events
+		back.append(code)
+	return back
 
 
 ## True when woken unit `code` stands at its post for `town`: woken for it
@@ -185,17 +184,21 @@ static func raise(repo: DataRepository, state: GameState, id: String, town: Stri
 		MilitaryCohort.of(code + ":commoner", code, prov, _FIELD, "commoner", total)], Msg.make("army.personnel.militia_raised", {"town": town}))
 	if not enlisted.is_ok():
 		return ""
-	var row := Unit.from_row({"regiment_code": code, "label": "%s militia" % burg.label, "kingdom_code": defender,
-		"province_code": prov, "organization_arm": String(arms.keys()[0]), "camp_town": town,
-		"figure": _FIGURE, "source_parts": []})
+	var row := Unit.new()
+	row.regiment_code = code
+	row.label = "%s militia" % burg.label
+	row.kingdom_code = defender
+	row.province_code = prov
+	row.organization_arm = arms.keys()[0]
+	row.camp_town = town
+	row.figure = _FIGURE
 	row.put_px(burg.at)
 	for arm: String in arms:
 		var crew := repo.arms[arm].crew
 		@warning_ignore("integer_division")  # size gave whole crews
 		var elements := int(arms[arm]) / crew
 		row.set(arm, elements)
-		row.source_parts.append(Unit.Part.of({"regiment_code": code, "province_code": prov, "arm": arm,
-			"equipment_count": elements, "crew_per_element": crew}))
+		row.source_parts.append(Unit.Part.make(code, prov, arm, elements, crew))
 	state.force.put_unit(code, row)
 	var entry := ArmySystem.starting_state(repo, row, state)
 	ArmyGround.put(entry, _camp_point(repo, state, code, town, row.organization_arm))
@@ -260,7 +263,7 @@ static func disperse(repo: DataRepository, state: GameState, code: String) -> in
 
 
 ## A militia's people sent home, or why not.
-class Release:
+class __Release:
 	extends Answer
 
 	var men := 0
@@ -270,9 +273,9 @@ class Release:
 
 ## Releases every fit and wounded man of unit `code` (MilitaryRoster.
 ## transition, event `event`, `reason`), or none, when it is refused.
-static func __release(repo: DataRepository, state: GameState, code: String, event: String, reason: Variant) -> Release:
+static func __release(repo: DataRepository, state: GameState, code: String, event: String, reason: Variant) -> __Release:
 	var changes: Array[MenMove.OfCohort] = []
-	var release := Release.new()
+	var release := __Release.new()
 	for cid: String in UnitRoster.cohort_ids_of(state, code):
 		var co: MilitaryCohort = state.force.military_cohorts[cid]
 		release.captives += co.captured_current
@@ -295,9 +298,9 @@ static func __label(repo: DataRepository, town: String) -> String:
 ## The prisoners the militia `code` holds go to the nearest unit of its own realm with fit men at the
 ## town (SiegeGround.at_town); with none there nobody can guard them, and they are released.
 static func __hand_over(repo: DataRepository, state: GameState, code: String, town: String) -> Answer:
-	var realm := ArmySystem.realm_of(repo, code, state)
+	var realm := Units.realm_of(repo, code, state)
 	var beside := (state.force.regiments.keys() + state.force.foes.keys()).filter(func(c: String) -> bool:
-		return c != code and Regiment.militia_town_of(state, c) == "" and ArmySystem.realm_of(repo, c, state) == realm \
+		return c != code and Regiment.militia_town_of(state, c) == "" and Units.realm_of(repo, c, state) == realm \
 			and PrisonerSystem.live_holder(repo, state, c) and SiegeGround.at_town(repo, state, c, town))
 	return PrisonerSystem.holder_defeated(repo, state, code, PrisonerSystem.nearest(repo, state, code, beside))
 
@@ -309,7 +312,7 @@ static func __hand_over(repo: DataRepository, state: GameState, code: String, to
 ## <town> stood down"; release adds no one to the population, a death alone
 ## took one off); with no captive of it left (PrisonerSystem holds those), its
 ## entry, roster row, personnel roster, cohorts and seat go. Run at the end of
-## HostSieges.settle_day; `besieged`: the militia listed as that day began, so that one kept for
+## SiegesDay.settle_day; `besieged`: the militia listed as that day began, so that one kept for
 ## its captives with no man left to release is told of on the day its siege ends, once.
 ## Each is told of (SiegeNews.MilitiaHome): `ours`, a militia of the crown with news for the king, in a
 ## town the crown still holds or with prisoners it had; `prisoners` and `to`, how many it held and
@@ -329,7 +332,7 @@ static func stand_down(repo: DataRepository, state: GameState, besieged := {}) -
 			continue
 		var prisoners := PrisonerSystem.given_up(state, code)
 		var crown := repo.resolve_realm("player_realm")
-		var ours := ArmySystem.realm_of(repo, code, state) == crown \
+		var ours := Units.realm_of(repo, code, state) == crown \
 			and (MapOwnership.town_holder(repo, state, town) == crown or prisoners.count > 0)
 		var gone := __release(repo, state, code, code + ":stood_down", Msg.make("army.personnel.militia_stood_down", {"town": town}))
 		if not gone.is_ok():

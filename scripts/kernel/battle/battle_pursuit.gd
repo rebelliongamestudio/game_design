@@ -32,7 +32,7 @@ static func _would_be_struck(repo: DataRepository, state: GameState, battle: Bat
 ## The blow at those of `leavers` who set out today, one draw a unit struck: the day's news of it, null when
 ## nobody is struck.
 static func _strike(repo: DataRepository, state: GameState, battle: Battle, leavers: Array[String]) -> BattleNews.Pursuit:
-	var results: Dictionary[String, BattleNews.Toll] = {}
+	var results: Dictionary[String, UnitToll] = {}
 	var strikes := __strikes(repo, state, battle, leavers)
 	var orders: Array[MenMove.OfUnit] = []
 	for side: String in Battle.SIDES:
@@ -42,12 +42,13 @@ static func _strike(repo: DataRepository, state: GameState, battle: Battle, leav
 			var share := __share(repo, state, battle, pair, struck, int(came.loss_permille[struck]),
 				BattleEngagement._context(repo, state, battle, pair, struck).loss_permille)
 			var lost := BattleRounds._split_losses(MilitaryRoster.fit(state, struck), share, came.wounded_share_permille)
-			for fate: String in ["wounded", "dead"]:
-				if int(lost[fate]) > 0:
-					orders.append(MenMove.OfUnit.new(struck, "fit", fate, int(lost[fate])))
-			results[struck] = BattleNews.Toll.new()
-			results[struck].dead = int(lost["dead"])
-			results[struck].wounded = int(lost["wounded"])
+			if lost.wounded > 0:
+				orders.append(MenMove.OfUnit.new(struck, "fit", "wounded", lost.wounded))
+			if lost.dead > 0:
+				orders.append(MenMove.OfUnit.new(struck, "fit", "dead", lost.dead))
+			results[struck] = UnitToll.new()
+			results[struck].dead = lost.dead
+			results[struck].wounded = lost.wounded
 	if results.is_empty() or not BattleRounds._take_men(repo, state, battle, "battle:%d:pursuit:%d" % [battle.id, state.absolute_day()],
 			orders, Msg.make("battle.reason.struck_leaving"), BattleOrderRule.word(repo, "retreat")):
 		return null
@@ -58,17 +59,23 @@ static func _strike(repo: DataRepository, state: GameState, battle: Battle, leav
 	return news
 
 
+## What a leaving may cost: men dead and wounded, at the best draw and at the worst.
+class Price:
+	var least := 0
+	var most := 0
+
+
 ## The men `codes`, units of the crown's in `battle`, may expect to lose dead and wounded if they leave today:
-## {lo, hi}, at the worst draw and the best, as the crown can reckon it. A foe counts for the men he was seen
+## at the worst draw and the best, as the crown can reckon it. A foe counts for the men he was seen
 ## to bring (KnownStrength), as good as ours but for their arms; where he stands today, his heart and his
 ## losses are not told.
-static func forecast(repo: DataRepository, state: GameState, battle: Battle, codes: Array) -> Dictionary:
+static func forecast(repo: DataRepository, state: GameState, battle: Battle, codes: Array) -> Price:
 	var side := Battle.side_of(battle, codes[0])
-	var out := {"lo": 0, "hi": 0}
+	var out := Price.new()
 	for pair in __fights(repo, state, battle, side, __expected(repo, state, battle, codes)):
 		var struck := pair.main(side)
 		var foes := pair.members().filter(func(code: String) -> bool: return code != struck)
-		var base := int(BattleStrength.unit(repo, state, struck, false).get("power", 0))
+		var base := BattleStrength.unit(repo, state, struck, false).power
 		var powers := {}
 		@warning_ignore_start("integer_division")
 		powers[struck] = base * BattleOrders._rule_of(repo, "retreat").defence_permille / 1000 \
@@ -83,14 +90,14 @@ static func forecast(repo: DataRepository, state: GameState, battle: Battle, cod
 			@warning_ignore("integer_division")
 			lost.append(MilitaryRoster.fit(state, struck) * __share(repo, state, battle, pair, struck, tier,
 				int(repo.bal("battle_context_pursuit_permille"))) / 1000)
-		out["lo"] += lost.min()
-		out["hi"] += lost.max()
+		out.least += lost.min()
+		out.most += lost.max()
 	return out
 
 
 ## How the arms of `code` do against those of `foes`, per mille (BattleMatchup): his are plain to see.
 static func __matchup(repo: DataRepository, state: GameState, code: String, foes: Array, attacking: bool) -> int:
-	return BattleMatchup.permille(repo, Units.row(repo, code, state).arms(),
+	return BattleMatchup._permille(repo, Units.row(repo, code, state).arms(),
 		foes.map(func(foe: String) -> Dictionary: return Units.row(repo, foe, state).arms()), attacking)
 
 
@@ -108,7 +115,7 @@ static func __worth(repo: DataRepository, state: GameState, code: String) -> int
 
 ## What `side` would lose if all of it left today, per mille of its fit men: the blow at an even draw,
 ## at the strength the units have now. Nothing is written and nothing drawn.
-static func _price_permille(repo: DataRepository, state: GameState, battle: Battle, side: String) -> int:
+static func price_permille(repo: DataRepository, state: GameState, battle: Battle, side: String) -> int:
 	var codes := battle.side(side).codes()
 	var men: int = codes.reduce(func(sum: int, code: String) -> int: return sum + MilitaryRoster.fit(state, code), 0)
 	if men == 0:
@@ -151,12 +158,12 @@ static func __share(repo: DataRepository, state: GameState, battle: Battle, pair
 	return mini(tier * scale * int(repo.bal("battle_pursuit_blow_permille")) / 1000000 * pace / 1000 * open / 1000, int(repo.bal("battle_pursuit_loss_max_permille")))
 
 
-## Who strikes whom, `{by, on}`, the nearest first. Each foe strikes once. Where a whole side leaves, all
+## Who strikes whom, the nearest first. Each foe strikes once. Where a whole side leaves, all
 ## who stand on the other go after it, each at the nearest nobody goes at yet, and those left over at the
 ## nearest; where some of it stays, one goes at each who leaves.
 ## Nobody goes farther than the sight at which two sides draw up.
-static func __strikes(repo: DataRepository, state: GameState, battle: Battle, leavers: Array) -> Array[Dictionary]:
-	var out: Array[Dictionary] = []
+static func __strikes(repo: DataRepository, state: GameState, battle: Battle, leavers: Array) -> Array[BattleNews.Strike]:
+	var out: Array[BattleNews.Strike] = []
 	if battle.town != "":
 		return out
 	var reach := roundi(repo.bal("battle_sight_km") * 1000.0)
@@ -183,7 +190,7 @@ static func __strikes(repo: DataRepository, state: GameState, battle: Battle, le
 
 ## Who the crown must expect to strike whom when `codes`, units of its own, leave: any foe of the battle not
 ## seen to flee, for it does not reckon where each stands.
-static func __expected(repo: DataRepository, state: GameState, battle: Battle, codes: Array) -> Array[Dictionary]:
+static func __expected(repo: DataRepository, state: GameState, battle: Battle, codes: Array) -> Array[BattleNews.Strike]:
 	var side := Battle.side_of(battle, codes[0])
 	var other := "def" if side == "att" else "att"
 	var ranked: Array = []
@@ -200,8 +207,8 @@ static func __expected(repo: DataRepository, state: GameState, battle: Battle, c
 
 ## Of `ranked` ([distance, foe, leaver], the nearest first), who strikes whom: each foe once, one at each who
 ## leaves, and those left over too where a `whole` side goes.
-static func __dealt(ranked: Array, whole: bool) -> Array[Dictionary]:
-	var out: Array[Dictionary] = []
+static func __dealt(ranked: Array, whole: bool) -> Array[BattleNews.Strike]:
+	var out: Array[BattleNews.Strike] = []
 	var struck := {}
 	var spent := {}
 	for double: bool in ([false, true] if whole else [false]):
@@ -210,15 +217,15 @@ static func __dealt(ranked: Array, whole: bool) -> Array[Dictionary]:
 				continue
 			spent[row[1]] = true
 			struck[row[2]] = true
-			out.append({"by": row[1], "on": row[2]})
+			out.append(BattleNews.Strike.of(row[1], row[2]))
 	return out
 
 
 ## The fights of those of `strikes` at units of `side`, one for each unit struck.
-static func __fights(repo: DataRepository, state: GameState, battle: Battle, side: String, strikes: Array[Dictionary]) -> Array[LinePair]:
+static func __fights(repo: DataRepository, state: GameState, battle: Battle, side: String, strikes: Array[BattleNews.Strike]) -> Array[LinePair]:
 	var shooters: Array[String] = []
-	for strike_: Dictionary in strikes:
-		if BattleLines.is_shooter(repo, state, strike_["by"]):
-			shooters.append(strike_["by"])
-	return BattlePairs._struck(__KIND, side, strikes.filter(func(row: Dictionary) -> bool:
-		return row["on"] in battle.side(side).units), shooters)
+	for strike_ in strikes:
+		if BattleLines.is_shooter(repo, state, strike_.by):
+			shooters.append(strike_.by)
+	return BattlePairs._struck(__KIND, side, strikes.filter(func(row: BattleNews.Strike) -> bool:
+		return row.on in battle.side(side).units), shooters)

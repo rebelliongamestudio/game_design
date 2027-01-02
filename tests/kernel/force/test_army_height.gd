@@ -94,7 +94,7 @@ func test_battle_odds_swap_symmetrically_with_the_ground() -> void:
 	var fd := ArmyTerrain.height_factor(repo, eb - ea)
 	@warning_ignore("integer_division")  # the formula's own whole per-mille
 	var expected := float(pa * fa / 1000) / float(pa * fa / 1000 + pd * fd / 1000)
-	var odds := ArmyPower.battle_odds(repo, s, a, b)
+	var odds := ArmyPower._battle_odds(repo, s, a, b)
 	assert_almost_eq(odds, expected, 0.0001, "hand-checked against the formula")
 	# The rule: the higher side's odds beat the equal-ground
 	# expectation (height_factor 1000 both ways, power only).

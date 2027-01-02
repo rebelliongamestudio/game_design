@@ -159,7 +159,7 @@ func test_new_terms_are_a_new_year_and_the_lenders_gift_once_more() -> void:
 	s.tick += 5
 	s.realm.treasury = 100.0
 	var owed := loan.repay
-	var gift := CrownLoans.gift_permille(data, CrownLoans.lender_regard(data, s, CrownLoans.GUILDS))
+	var gift := CrownLoans._gift_permille(data, CrownLoans._lender_regard(data, s, CrownLoans.GUILDS))
 	loan.warned = 2
 	_answer("ev_18", "renegotiate")
 	assert_eq(int(s.realm.treasury), 100, "no gold passes")

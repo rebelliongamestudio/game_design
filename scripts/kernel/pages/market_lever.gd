@@ -6,7 +6,7 @@ extends RefCounted
 ## What it moves: the goods on the market, what goes over the roads, what is needed, or what is made.
 const GOODS := "goods"
 const ROAD := "road"
-const APPETITE := "appetite"
+const _APPETITE := "appetite"
 const HANDS := "hands"
 ## The pages an order is given on (`opens`).
 const LAWS := "laws"
@@ -26,9 +26,9 @@ var costs := 0                      ## of a road, the gold it takes from the kin
 
 
 ## A decree of `law` to `value`, given on the LAWS page.
-static func decree(of_law: String, to: String) -> MarketLever:
+static func _decree(of_law: String, to: String) -> MarketLever:
 	var out := MarketLever.new()
-	out.kind = APPETITE
+	out.kind = _APPETITE
 	out.opens = LAWS
 	out.law = of_law
 	out.value = to
@@ -36,9 +36,9 @@ static func decree(of_law: String, to: String) -> MarketLever:
 
 
 ## The levers on the price of `pool` in the province `code`, "" for the realm: the sale of the crown's goods, the
-## province's road where one would bring the king something (ProvinceRoads.worth), the laws that reach the markets,
+## province's road where one would bring the king something (ProvinceRoads.gain_of), the laws that reach the markets,
 ## and a mill where a manor of his there can take one. None for a province without a market.
-static func of(repo: DataRepository, state: GameState, code: String, pool: String) -> Array[MarketLever]:
+static func _of(repo: DataRepository, state: GameState, code: String, pool: String) -> Array[MarketLever]:
 	var out: Array[MarketLever] = []
 	if code != "" and not state.market.provinces.has(code):
 		return out
@@ -46,7 +46,7 @@ static func of(repo: DataRepository, state: GameState, code: String, pool: Strin
 	if Msg.is_ok(sale.refused):
 		sale.brings = GoodsSellOrder.nets(repo, state, sale.request.params)
 	out.append(sale)
-	if code != "" and ProvinceRoads.worth(repo, state, code) > 0:
+	if code != "" and not ProvinceRoads.stands(state, code) and ProvinceRoads.gain_of(repo, state, code) > 0:
 		var road := __order(repo, state, ROAD, ActionRequest.make(RealmOrders.WORKS,
 			{"project": ProvinceRoads.PROJECT, "province": code}))
 		road.costs = ProvinceRoads.price_of(repo, state, code)
@@ -102,10 +102,10 @@ static func __sale(repo: DataRepository, state: GameState, code: String, pool: S
 static func __decrees(repo: DataRepository, state: GameState, pool: String) -> Array[MarketLever]:
 	var out: Array[MarketLever] = []
 	if pool == "civil" and LawSystem.decreed(repo, state, "grain_ration") != "ration":
-		out.append(decree("grain_ration", "ration"))
+		out.append(_decree("grain_ration", "ration"))
 	var tariff := LawSystem.decreed(repo, state, "tariff_rate")
 	for step: int in [1, -1]:
 		var to := LawRule.def(repo, "tariff_rate").nearest(int(tariff) + step)
 		if to != tariff:
-			out.append(decree("tariff_rate", to))
+			out.append(_decree("tariff_rate", to))
 	return out

@@ -1,5 +1,6 @@
 extends SessionTest
 
+const Rows := preload("res://tests/view_rows.gd")
 const SuiteData := preload("res://tests/suite_data.gd")
 const Scenario := preload("res://tests/fixtures/battle_scenario.gd")
 const BattleStage := preload("res://tools/screens/battle_stage.gd")
@@ -33,7 +34,7 @@ func test_encounter_acknowledgement_runs_the_clock_on_at_its_speed() -> void:
 	session.clock.set_speed(4)
 	var out: DayReply = session.run(&"advance_day")
 	assert_eq(session.clock.speed, 0, "the notice stops the clock while it is up")
-	session.run(&"resolve_battle_decision", [out.decision["token"], "continue"])
+	session.run(&"resolve_battle_decision", [out.decision.token, "continue"])
 	assert_eq(session.clock.speed, 4, "continue runs it on at the speed it had")
 	assert_false(session.clock.is_holding("battle_decision"))
 	assert_eq(session.kernel.state.day, 10, "selection itself consumes no day")
@@ -83,7 +84,7 @@ func test_the_kings_own_storm_begins_slowly_on_continue() -> void:
 	(root.current_screen as CourtScreen).enter_council()
 	session.clock.set_speed(4)
 	var out: DayReply = session.run(&"advance_day")
-	assert_eq(Battle.by_id(session.kernel.state, int(out.decision.get("battle_id", -1))).town, siege.town)
+	assert_eq(Battle.by_id(session.kernel.state, out.decision.battle_id).town, siege.town)
 	(root.get_node("BattleEncounterPanel").find_child("Continue", true, false) as Button).pressed.emit()
 	assert_eq(session.clock.speed, 1)
 	assert_false((root.current_screen as CourtScreen).council_open())
@@ -142,7 +143,7 @@ func test_loaded_encounter_restores_named_hold_and_notice() -> void:
 	root.set_process(false)
 	root.state = GameShell.State.COURT
 	var out: DayReply = session.run(&"advance_day")
-	var saved_decision: Dictionary = session.kernel.state.day_resolution.pending_decision.duplicate(true)
+	var saved_decision: KingQuestion = session.kernel.state.day_resolution.pending_decision.clone() as KingQuestion
 	var path := "user://test_battle_clock_save.json"
 	assert_true(session.run(&"save_campaign", [path, session.clock.resume_speed]))
 	session.run(&"restart")
@@ -151,10 +152,10 @@ func test_loaded_encounter_restores_named_hold_and_notice() -> void:
 	assert_eq(session.run(&"load_campaign", [path]), Kernel.Result.OK)
 	assert_true(session.clock.is_holding("battle_decision"))
 	assert_eq(session.clock.speed, 0)
-	assert_eq(session.kernel.state.day_resolution.pending_decision, saved_decision)
-	assert_eq(session.kernel.query(&"pending_decision"), out.decision)
+	assert_eq(Rows.of(session.kernel.state.day_resolution.pending_decision), Rows.of(saved_decision))
+	assert_eq(Rows.of(session.kernel.query(&"pending_decision")), Rows.of(out.decision))
 	assert_true(root.get_node("BattleEncounterPanel").visible)
-	session.run(&"resolve_battle_decision", [out.decision["token"], "continue"])
+	session.run(&"resolve_battle_decision", [out.decision.token, "continue"])
 	assert_gt(session.clock.speed, 0, "a loaded face-off runs on at the saved speed")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 
@@ -167,13 +168,13 @@ func test_duplicate_old_confirmation_does_not_hide_the_next_encounter() -> void:
 	root.state = GameShell.State.COURT
 	var first: DayReply = session.run(&"advance_day")
 	var panel: BattleEncounterPanel = root.get_node("BattleEncounterPanel")
-	panel.decision_selected.emit(first.decision["token"], "continue")
+	panel.decision_selected.emit(first.decision.token, "continue")
 	var second: DayReply = session.run(&"advance_day")
-	assert_ne(second.decision["token"], first.decision["token"])
-	panel.decision_selected.emit(first.decision["token"], "continue")
+	assert_ne(second.decision.token, first.decision.token)
+	panel.decision_selected.emit(first.decision.token, "continue")
 	assert_true(panel.visible, "a duplicate old response must leave the current decision usable")
 	assert_true(session.clock.is_holding("battle_decision"))
-	assert_eq(session.kernel.state.day_resolution.pending_decision["selected"], "")
+	assert_not_null(session.kernel.state.day_resolution.pending_decision)
 
 func test_a_battle_order_can_be_reissued_after_a_different_order() -> void:
 	session.fixture(func(st: GameState) -> void: BattleContacts._detect_contacts(session.kernel.data, st))

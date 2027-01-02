@@ -5,7 +5,7 @@ extends StateRecord
 
 
 var checked := -1   ## the day it was last looked at
-@export_group(UNLESS_AT_REST)
+@export_group(_UNLESS_AT_REST)
 var token := ""     ## the last question's, "" while there was none
 var day := -1       ## the day of the last question
 var choice := ""    ## its answer, a BattleChoice.choice_id; "" while it waits

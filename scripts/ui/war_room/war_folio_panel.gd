@@ -7,7 +7,7 @@ extends Control
 ## face beneath; the left page is the ink figure
 ## (WarInkFigure). It opens DOCKED: %Docket, a small book of ONE page in the
 ## room's upper-left where the scene puts it — the figure beside the regiment's
-## name and WarFolio.brief's rows — no dim, the room around it still taking the
+## name and WarFolio._brief's rows — no dim, the room around it still taking the
 ## camera, the pieces and the rake. Its + (or a click on it) holds the whole
 ## two-page book (%Folder) up full size and centred over a dim; the book's − or a
 ## click on the dim lays it back. The ink figure is ONE: it moves between the two
@@ -54,7 +54,7 @@ var _fly: Tween
 var _full := false
 var __docked_y := 0.0   # where the scene stands the docked page
 var __docked_scale := 1.0   # and how large it draws it
-var _brief: Dictionary = {}   # the docked page last laid
+var _brief: Array = []   # what the docked page last laid says
 var _task_shown: Array = []   # what was last laid in %TaskOrders, worded
 
 
@@ -153,7 +153,7 @@ func code() -> String:
 func open_for(code_id: String) -> void:
 	_code = code_id
 	_shown = []
-	_brief = {}
+	_brief = []
 	_task_shown = []
 	_fill_brief()
 	_fill_task()
@@ -209,7 +209,7 @@ func reword() -> void:
 	if not visible or _code == "":
 		return
 	_shown = []
-	_brief = {}
+	_brief = []
 	_task_shown = []
 	refresh()
 	_show_arm(_arm)
@@ -232,26 +232,27 @@ func _unhandled_input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 
 
-## Lay the docked page: the regiment's name and WarFolio.brief's rows, a label
+## Lay the docked page: the regiment's name and WarFolio._brief's rows, a label
 ## and its value to a line; false when it would be the page already shown.
 func _fill_brief() -> bool:
 	var b := session.kernel.war_room.brief_of(_code)
-	if b == _brief:
+	var said: Array = [b.title, b.rows.map(func(row: WarFolio.Row) -> Array: return row.said())]
+	if said == _brief:
 		return false
-	_brief = b
-	(%DockTitle as Label).text = String(b["title"])
+	_brief = said
+	(%DockTitle as Label).text = b.title
 	var rows: GridContainer = %DockRows
 	for c in rows.get_children():
 		rows.remove_child(c)
 		c.queue_free()
-	for row: Dictionary in b["rows"]:
+	for row in b.rows:
 		var l := Label.new()
-		l.text = Words.text(session.kernel.names, row["label"])
+		l.text = Words.text(session.kernel.names, row.label)
 		l.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 		l.theme_type_variation = &"FolioLabel"
 		BookTerm.mark(l, session, __term_of(row))
 		var v := Label.new()
-		v.text = Words.text(session.kernel.names, row["text"])
+		v.text = Words.text(session.kernel.names, row.text)
 		v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		v.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		v.theme_type_variation = &"FolioValue"
@@ -377,17 +378,17 @@ func brief_rows() -> Dictionary:
 
 
 ## What a row is about, as THE BOOKS know it (BookTerm): the arm it names, else its label's message key.
-static func __term_of(row: Dictionary) -> String:
-	var code := String(row["code"])
-	return "fact:" + (code if code != "" else Msg.key_of(row["label"]))
+static func __term_of(row: WarFolio.Row) -> String:
+	return "fact:" + (row.code if row.code != "" else Msg.key_of(row.label))
 
 
 ## Rebuild the right page; false when it would be the page already shown.
 func _fill_right() -> bool:
 	var secs := WarFolioPage.of(session.kernel.war_room.sections_of(_code))
-	if secs == _shown:
+	var said := secs.map(func(s: Dictionary) -> Array: return [s["key"], s["rows"].map(func(row: WarFolio.Row) -> Array: return row.said())])
+	if said == _shown:
 		return false
-	_shown = secs
+	_shown = said
 	var right: HBoxContainer = %Right
 	for c in right.get_children():
 		right.remove_child(c)
@@ -413,8 +414,8 @@ static func _split(names: NameAnswers, secs: Array, cols: int) -> Array:
 	var total := 0.0
 	for s: Dictionary in secs:
 		var w := 1.5
-		for row: Dictionary in s["rows"]:
-			w += 1.0 + float(Words.text(names, row["text"]).length()) / 30.0
+		for row: WarFolio.Row in s["rows"]:
+			w += 1.0 + float(Words.text(names, row.text).length()) / 30.0
 		weights.append(w)
 		total += w
 	var out: Array = []
@@ -448,12 +449,12 @@ func _section_box(s: Dictionary) -> VBoxContainer:
 	rows.name = "Rows"
 	rows.columns = 1
 	rows.add_theme_constant_override("v_separation", row_sep)
-	for row: Dictionary in s["rows"]:
+	for row: WarFolio.Row in s["rows"]:
 		var line := HBoxContainer.new()
 		line.size_flags_horizontal = Control.SIZE_EXPAND_FILL   # a grid column takes only what its expanders ask for
 		line.add_theme_constant_override("separation", label_gap)
 		var l := Label.new()
-		l.text = Words.text(session.kernel.names, row["label"])
+		l.text = Words.text(session.kernel.names, row.label)
 		l.custom_minimum_size.x = label_w_px
 		l.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 		l.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
@@ -462,7 +463,7 @@ func _section_box(s: Dictionary) -> VBoxContainer:
 		l.theme_type_variation = &"FolioLabel"
 		BookTerm.mark(l, session, __term_of(row))
 		var v := Label.new()
-		v.text = Words.text(session.kernel.names, row["text"])
+		v.text = Words.text(session.kernel.names, row.text)
 		v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		v.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 		v.vertical_alignment = VERTICAL_ALIGNMENT_TOP
@@ -514,13 +515,13 @@ func _fill_arms() -> void:
 	for c in arms.get_children():
 		arms.remove_child(c)
 		c.queue_free()
-	for a: Dictionary in session.kernel.war_room.arms_of(_code):
-		var arm := String(a["arm"])
+	var men := session.kernel.war_room.arms_of(_code)
+	for arm in men:
 		var b := Button.new()
 		b.toggle_mode = true
 		b.set_pressed_no_signal(arm == _arm)
 		b.set_meta("arm", arm)
-		b.text = "%s %s" % [Words.icon_label(session.kernel.names, arm, arm.capitalize()), UiPalette.format_int(int(a["heads"]))]
+		b.text = "%s %s" % [Words.icon_label(session.kernel.names, arm, arm.capitalize()), UiPalette.format_int(men[arm])]
 		b.theme_type_variation = &"FolioTab"
 		b.icon = _ink_icon(arm)
 		b.pressed.connect(func() -> void:

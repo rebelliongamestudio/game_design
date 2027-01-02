@@ -52,11 +52,11 @@ func test_unknown_day_protocol_refuses_before_ui_journal_write() -> void:
 		row["protocol_version"] = 999
 		s.day_resolution = DayResolution.of_saved(row))
 	session.clock.set_speed(4)
-	var before := SaveLoad.state_hash(session.kernel.state)
+	var before := SaveLoad._state_hash(session.kernel.state)
 	var result: DayReply = session.run(&"advance_day")
 	assert_eq(result.status, "error")
 	assert_eq(session.clock.speed, 0)
-	assert_eq(SaveLoad.state_hash(session.kernel.state), before, "the UI cannot annotate an unsupported transaction")
+	assert_eq(SaveLoad._state_hash(session.kernel.state), before, "the UI cannot annotate an unsupported transaction")
 
 func test_failed_personnel_round_pauses_clock_and_preserves_transaction() -> void:
 	session.run(&"restart")
@@ -87,7 +87,7 @@ func test_failed_personnel_round_pauses_clock_and_preserves_transaction() -> voi
 	for arm: String in session.kernel.data.arms:
 		session.fixture(func(s: GameState) -> void: s.force.unit_to_write(attacker).set_men(arm, 0))
 	session.fixture(func(s: GameState) -> void: s.force.unit_to_write(attacker).infantry = fit)
-	session.fixture(func(st: GameState) -> void: BattleDeployment.deploy_day(session.kernel.data, st, battle))
+	session.fixture(func(st: GameState) -> void: BattleDeployment._deploy_day(session.kernel.data, st, battle))
 	assert_false(BattleEngagement.pairs(session.kernel.data, session.kernel.state, battle).is_empty(), "the two fight today")
 	var food := Units.record(session.kernel.state, attacker).supplies
 	session.fixture(func(s: GameState) -> void: s.day_resolution = DayResolution.begin(session.kernel.state.absolute_day(), false))

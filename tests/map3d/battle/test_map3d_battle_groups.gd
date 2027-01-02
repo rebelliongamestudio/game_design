@@ -43,9 +43,9 @@ func test_a_unit_stands_in_four_files_by_three_ranks_and_thins_from_the_back() -
 	assert_true((battle.ground.cells as Dictionary).has(foe), "the unit holds a cell")
 	assert_false(battle.to_dict().has("groups"), "the kernel keeps no figure")
 	var ctx := Map3DContext.new(repo, {"pack_origin": [0, 0], "m_per_px": 50.0})
-	ctx.game.state_fn = func() -> GameState: return state
+	ctx.game.reign = ReignAnswers.of(ctx.game.repo, state)
 	var reg := Units.row(repo, foe, state)
-	var frozen := SaveLoad.state_hash(state)
+	var frozen := SaveLoad._state_hash(state)
 	var sampled := Map3DBattleGroups.sample(ctx, ctx.game, foe)
 	var rows := sampled.groups
 	var at := Units.at_m(repo, state, foe)
@@ -72,17 +72,17 @@ func test_a_unit_stands_in_four_files_by_three_ranks_and_thins_from_the_back() -
 	files.sort()
 	for i in 3:
 		assert_almost_eq(files[i + 1] - files[i], pitch.x, 0.01, "the files stand a pitch apart")
-	assert_eq(SaveLoad.state_hash(state), frozen, "drawing leaves the kernel's state as it was")
+	assert_eq(SaveLoad._state_hash(state), frozen, "drawing leaves the kernel's state as it was")
 	# the dead leave the block from its back; those left keep their places
 	assert_true(Personnel.move(repo, state, foe, "fit", "dead", 210).is_ok())
-	frozen = SaveLoad.state_hash(state)
+	frozen = SaveLoad._state_hash(state)
 	var after := Map3DBattleGroups.sample(ctx, ctx.game, foe)
 	assert_eq(after.groups.size(), 9, "940 men left: he is reckoned at three quarters")
 	Map3DBattleGroups.sync(repo, UnitSign.of(repo, reg), piece, after)
 	assert_eq(piece.build.figures, 9)
 	Map3DBattleGroups.place(ctx, ctx.cam, piece, Vector2.ZERO, false)
 	assert_eq(_spots(piece), spots.slice(0, 9), "a figure lost moves no place")
-	assert_eq(SaveLoad.state_hash(state), frozen, "nor does a loss drawn change it")
+	assert_eq(SaveLoad._state_hash(state), frozen, "nor does a loss drawn change it")
 
 
 ## The falls of the men lost are shown only for a sample the view knows as a loss.
@@ -94,7 +94,7 @@ func test_men_lost_in_a_battle_are_a_loss_to_the_view() -> void:
 	Battle.take_off(state, Battle.ids(state))
 	state.battle.add_battle(_battle_of(state, code, Vector2i(200, 300)))
 	var ctx := Map3DContext.new(repo, {"pack_origin": [0, 0], "m_per_px": 2.0})
-	ctx.game.state_fn = func() -> GameState: return state
+	ctx.game.reign = ReignAnswers.of(ctx.game.repo, state)
 	var piece := Map3DBattleGroups.build(repo, UnitSign.of(repo, Units.row(repo, code, state)), Map3DBattleGroups.sample(ctx, ctx.game, code))
 	autofree(piece.build.node)
 	assert_false(Map3DFall.is_loss(piece, Map3DBattleGroups.sample(ctx, ctx.game, code)), "nobody lost")
@@ -120,7 +120,7 @@ func test_real_encounter_retains_ordinary_figure_size_and_returns_to_it() -> voi
 	if own == "": return
 	Regiment.edit_of(state, own).order = ArmySystem.ORDER_MARCH
 	var ctx := Map3DContext.new(repo, {"pack_origin": [0, 0], "m_per_px": 50.0})
-	ctx.game.state_fn = func() -> GameState: return state
+	ctx.game.reign = ReignAnswers.of(ctx.game.repo, state)
 	ctx.cam.view_size = Vector2(2560, 1600)
 	ctx.cam.camera = Camera3D.new()
 	add_child_autofree(ctx.cam.camera)
@@ -139,7 +139,7 @@ func test_real_encounter_retains_ordinary_figure_size_and_returns_to_it() -> voi
 	assert_false(contacts.is_empty(), "real contact starts the encounter")
 	assert_false(state.battle.battles.is_empty())
 	assert_eq(state.battle.battles[0].att.units, [own], "marching into the enemy garrison makes the player attack")
-	var frozen := SaveLoad.state_hash(state)
+	var frozen := SaveLoad._state_hash(state)
 	for code: String in [own, foe]:
 		var piece := layer._build.piece_of(layer.ctx, layer.ctx.game, code)
 		assert_true(piece.in_battle())
@@ -147,7 +147,7 @@ func test_real_encounter_retains_ordinary_figure_size_and_returns_to_it() -> voi
 		for group: Map3DPiece.Group in piece.battle.groups:
 			assert_almost_eq(group.figure.build.node.scale.x, float(scales[code]) / LookTables.number("map3d_piece_size"), 0.0001,
 				code + " keeps its ordinary miniature size on contact")
-	assert_eq(SaveLoad.state_hash(state), frozen, "drawing never changes the saved battle")
+	assert_eq(SaveLoad._state_hash(state), frozen, "drawing never changes the saved battle")
 	Battle.take_off(state, Battle.ids(state))
 	for code: String in [own, foe]:
 		var piece := layer._build.piece_of(layer.ctx, layer.ctx.game, code)
@@ -186,7 +186,7 @@ func test_only_a_unit_in_a_battle_has_rows() -> void:
 	var state := SuiteData.campaign(repo, 7)
 	var code := String(state.force.regiments.keys()[0])
 	var ctx := Map3DContext.new(repo, {"pack_origin": [0, 0], "m_per_px": 2.0})
-	ctx.game.state_fn = func() -> GameState: return state
+	ctx.game.reign = ReignAnswers.of(ctx.game.repo, state)
 	Battle.take_off(state, Battle.ids(state))
 	assert_null(Map3DBattleGroups.sample(ctx, ctx.game, code), "in no battle it is an ordinary piece")
 	Personnel.replace(repo, state, code, 0)
@@ -198,7 +198,7 @@ func test_only_a_unit_in_a_battle_has_rows() -> void:
 	assert_eq(sampled.groups.size(), 1, "one man is one figure, not a full block")
 	assert_eq([sampled.groups[0].x_m, sampled.groups[0].y_m], [1, 2], "round the unit's point")
 	var reloaded := Scenario.roundtrip(state)
-	ctx.game.state_fn = func() -> GameState: return reloaded
+	ctx.game.reign = ReignAnswers.of(ctx.game.repo, reloaded)
 	assert_eq(Map3DBattleGroups.sample(ctx, ctx.game, code).key(), sampled.key(), "a save read back draws alike")
 
 
@@ -250,7 +250,7 @@ func test_a_unit_stands_as_a_figure_for_each_hundred_of_its_men() -> void:
 	var state := SuiteData.campaign(repo, 7)
 	var code := String(state.force.regiments.keys()[0])
 	var ctx := Map3DContext.new(repo, {"pack_origin": [0, 0], "m_per_px": 2.0})
-	ctx.game.state_fn = func() -> GameState: return state
+	ctx.game.reign = ReignAnswers.of(ctx.game.repo, state)
 	var men := [0, 1, 100, 101, 900, 1000]
 	var wants := [0, 1, 1, 2, 9, 10]
 	for i: int in men.size():
@@ -268,11 +268,11 @@ func test_a_unit_stands_as_a_figure_for_each_hundred_of_its_men() -> void:
 	var path := WorldField.people_path(origin.source_province, origin.source_population_field)
 	state.land.set_people(origin.source_province, origin.source_population_field,
 		maxi(int(WorldFigures.value_of(repo, state, path)), MilitaryCohort.held_from(state, origin.source_province, origin.source_population_field) + 20000))
-	var before := SaveLoad.state_hash(state)
+	var before := SaveLoad._state_hash(state)
 	var refused := MilitaryRoster.mobilize(repo, state, "oversized-model-input", [MilitaryCohort.of("oversized-model-input", code, origin.source_province, origin.source_population_field,
 			"commoner", 10000)], "Rejected oversized model fixture")
 	assert_false(refused.is_ok())
-	assert_eq(SaveLoad.state_hash(state), before)
+	assert_eq(SaveLoad._state_hash(state), before)
 
 
 func test_a_unit_moved_or_turned_on_the_same_day_is_drawn_anew() -> void:
@@ -283,7 +283,7 @@ func test_a_unit_moved_or_turned_on_the_same_day_is_drawn_anew() -> void:
 	Battle.take_off(state, Battle.ids(state))
 	state.battle.add_battle(battle)
 	var ctx := Map3DContext.new(repo, {"pack_origin": [0, 0], "m_per_px": 2.0})
-	ctx.game.state_fn = func() -> GameState: return state
+	ctx.game.reign = ReignAnswers.of(ctx.game.repo, state)
 	var layer := Map3DLayerUnits.new()
 	add_child_autofree(layer)
 	layer.bind(ctx, ctx.cam, ctx.game)
@@ -309,11 +309,11 @@ func test_only_units_in_sight_expose_rows() -> void:
 	Regiment.edit_of(state, foe).x_m = -1000000
 	Regiment.edit_of(state, foe).y_m = -1000000
 	battle.att.units.assign([foe])
-	battle.ground.cells[foe] = {"line": BattleCells.FRONT, "file": 0}
+	battle.ground.cells[foe] = Battle.Cell.new(BattleCells.FRONT, 0)
 	Battle.take_off(state, Battle.ids(state))
 	state.battle.add_battle(battle)
 	var ctx := Map3DContext.new(repo, {"pack_origin": [0, 0], "m_per_px": 2.0})
-	ctx.game.state_fn = func() -> GameState: return state
+	ctx.game.reign = ReignAnswers.of(ctx.game.repo, state)
 	assert_gt(ArmySystem.fit_count(repo, state, foe), 0, "the hidden foe has men to draw")
 	assert_null(Map3DBattleGroups.sample(ctx, ctx.game, foe))
 	assert_null(Map3DBattleGroups.sample(ctx, ctx.game, Sighting.GHOST_CODE + foe))
@@ -334,7 +334,7 @@ func test_reload_and_casualty_remove_stale_nodes() -> void:
 	Battle.take_off(state, Battle.ids(state))
 	state.battle.add_battle(_battle_of(state, code, Vector2i(200, 300)))
 	var ctx := Map3DContext.new(repo, {"pack_origin": [0, 0], "m_per_px": 2.0})
-	ctx.game.state_fn = func() -> GameState: return state
+	ctx.game.reign = ReignAnswers.of(ctx.game.repo, state)
 	var layer := Map3DLayerUnits.new()
 	add_child_autofree(layer)
 	layer.bind(ctx, ctx.cam, ctx.game)
@@ -368,7 +368,7 @@ func test_group_mode_preserves_unit_seams() -> void:
 	Battle.take_off(state, Battle.ids(state))
 	state.battle.add_battle(_battle_of(state, code, Vector2i.ZERO, 90))
 	var ctx := Map3DContext.new(repo, {"pack_origin": [0, 0], "m_per_px": 2.0})
-	ctx.game.state_fn = func() -> GameState: return state
+	ctx.game.reign = ReignAnswers.of(ctx.game.repo, state)
 	ctx.cam.camera = Camera3D.new()
 	add_child_autofree(ctx.cam.camera)
 	ctx.cam.camera.position = Vector3(0, 500, 500)
@@ -404,13 +404,13 @@ func test_group_mode_preserves_unit_seams() -> void:
 	assert_almost_eq(child.scale.x, source_scale, 0.0001, "legacy footprint setting cannot resize battle figures")
 	assert_eq(Vector2(child.global_position.x, child.global_position.z), source_xz)
 	assert_eq(piece.seat.camp_scale, camp_before)
-	var state_hash := SaveLoad.state_hash(state)
+	var state_hash := SaveLoad._state_hash(state)
 	layer._build.live = [code]
 	layer._build.roster_was = Map3DUnitBuild.roster_key(layer.ctx.game)
 	layer.shown = true
 	layer.step(0.0)
 	ctx.cam.camera_moved.emit()
-	assert_eq(SaveLoad.state_hash(state), state_hash, "refresh/paused step/camera operations remain read-only")
+	assert_eq(SaveLoad._state_hash(state), state_hash, "refresh/paused step/camera operations remain read-only")
 	for group: Map3DPiece.Group in piece.battle.groups:
 		var node: Node3D = group.figure.build.node
 		var screen := ctx.cam.camera.unproject_position(node.global_position) / ctx.cam.viewport_px_scale()
@@ -499,7 +499,7 @@ func test_stale_nodes_cannot_export_hidden_live_groups() -> void:
 	Battle.take_off(state, Battle.ids(state))
 	state.battle.add_battle(_battle_of(state, foe, Vector2i(-1000000, -1000000), 90))
 	var ctx := Map3DContext.new(repo, {"pack_origin": [0, 0], "m_per_px": 2.0})
-	ctx.game.state_fn = func() -> GameState: return state
+	ctx.game.reign = ReignAnswers.of(ctx.game.repo, state)
 	DevMode.on = true
 	var layer := Map3DLayerUnits.new()
 	add_child_autofree(layer)
@@ -549,7 +549,7 @@ func test_ghost_nodes_keep_last_known_geometry_after_hidden_mutation() -> void:
 	Sighting._record(state, foe, Sighting.from_dict({"kind": Sighting.KIND_UNIT, "code": foe, "x_m": 200, "y_m": 300,
 		"day": state.absolute_day(), "source": Sighting.SEEN, "men": 1000}))
 	var ctx := Map3DContext.new(repo, {"pack_origin": [0, 0], "m_per_px": 2.0})
-	ctx.game.state_fn = func() -> GameState: return state
+	ctx.game.reign = ReignAnswers.of(ctx.game.repo, state)
 	ctx.cam.view_size = Vector2(1920, 1080)
 	ctx.cam.camera = Camera3D.new()
 	add_child_autofree(ctx.cam.camera)
@@ -623,7 +623,7 @@ func test_nonbattle_fit_count_and_same_day_recovery_rebuild() -> void:
 	var reg: Unit = Units.regiments_of(repo, repo.resolve_realm("player_realm"), state)[0]
 	var code := String(reg.regiment_code)
 	var ctx := Map3DContext.new(repo, {"pack_origin": [0, 0], "m_per_px": 2.0})
-	ctx.game.state_fn = func() -> GameState: return state
+	ctx.game.reign = ReignAnswers.of(ctx.game.repo, state)
 	var layer := Map3DLayerUnits.new()
 	add_child_autofree(layer)
 	layer.ctx = ctx
@@ -648,7 +648,7 @@ func test_zero_fit_has_no_model_hit_box_and_fleet_keeps_counter_path() -> void:
 	var state := SuiteData.campaign(repo, 7)
 	var code := String(state.force.regiments.keys()[0])
 	var ctx := Map3DContext.new(repo, {"pack_origin": [0, 0], "m_per_px": 2.0})
-	ctx.game.state_fn = func() -> GameState: return state
+	ctx.game.reign = ReignAnswers.of(ctx.game.repo, state)
 	var layer := Map3DLayerUnits.new()
 	add_child_autofree(layer)
 	layer.bind(ctx, ctx.cam, ctx.game)
@@ -673,7 +673,7 @@ func test_every_ordinary_arm_retains_original_readable_scale() -> void:
 	var repo := SuiteData.repo()
 	var state := SuiteData.campaign(repo, 7)
 	var ctx := Map3DContext.new(repo, {"pack_origin": [0, 0], "m_per_px": 50.0})
-	ctx.game.state_fn = func() -> GameState: return state
+	ctx.game.reign = ReignAnswers.of(ctx.game.repo, state)
 	ctx.cam.view_size = Vector2(1280, 720)
 	ctx.cam.camera = Camera3D.new()
 	add_child_autofree(ctx.cam.camera)
@@ -724,7 +724,7 @@ func test_a_selected_block_has_one_ring() -> void:
 	Battle.take_off(state, Battle.ids(state))
 	state.battle.add_battle(_battle_of(state, code, Vector2i(200, 300)))
 	var ctx := Map3DContext.new(repo, {"pack_origin": [0, 0], "m_per_px": 2.0})
-	ctx.game.state_fn = func() -> GameState: return state
+	ctx.game.reign = ReignAnswers.of(ctx.game.repo, state)
 	var camera := Camera3D.new()
 	add_child_autofree(camera)
 	camera.look_at_from_position(Vector3(0, 400, 400), Vector3.ZERO)

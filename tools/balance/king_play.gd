@@ -234,7 +234,7 @@ func __fork(king: String, taken: String) -> void:
 ## `king` reigns on from `save` until month `last` has closed: {hosts, error}, as `play` gives them.
 func go_on(king: String, save: Dictionary, last: int) -> Dictionary:
 	player.kernel = Kernel.new(repo)
-	player.run(&"adopt_state", [GameState.from_dict(save)])
+	player.run(&"adopt_state", [GameState._from_dict(save)])
 	__begin()
 	var why := __reign(king, last, {"month": [], "year": {}, "gold": {}})
 	return {"hosts": __hosts, "error": why}
@@ -243,7 +243,7 @@ func go_on(king: String, save: Dictionary, last: int) -> Dictionary:
 ## The figures at the end of month `last`, when the event that waits in `save` gets the answer `choice`.
 func follow(king: String, save: Dictionary, choice: String, last: int) -> Dictionary:
 	player.kernel = Kernel.new(repo)
-	player.run(&"adopt_state", [GameState.from_dict(save)])
+	player.run(&"adopt_state", [GameState._from_dict(save)])
 	__begin()
 	player.run(&"apply_event_choice", [choice])
 	var why := __reign(king, last, {"month": [], "year": {}, "gold": {}})
@@ -345,7 +345,7 @@ static func move_columns(data: DataRepository, state: GameState, host: String, b
 
 func __remarks() -> Array:
 	return __state().court.remarks.map(func(said: Change.Entry) -> Array:
-		return [said.tick, said.source, said.about, Words.text(NameAnswers.of(repo, __state()), said.reason)])
+		return [said.tick, said.source, said.about, Words.text(NameAnswers._of(repo, __state()), said.reason)])
 
 
 func __state() -> GameState:
@@ -382,8 +382,8 @@ func __rule(king: String) -> void:
 			__heed_the_pay()
 		match king:
 			"steward", "hirer", "raiser": __take_advice()
-			"builder": __build(GoodsFactor.a_month(repo, __state()))
-			"dumper": __build(GoodsFactor.barns(repo, __state()))
+			"builder": __build(GoodsFactor._a_month(repo, __state()))
+			"dumper": __build(GoodsFactor._barns(repo, __state()))
 			"soldier", "captain", "reclaimer": __raise()
 			"gentle": __be_gentle()
 			"hard": __be_hard()
@@ -501,7 +501,7 @@ func __heed_the_pay() -> void:
 	var letters := s.post.missives.filter(func(m: Missive) -> bool: return m.kind == "pay_missed" and s.absolute_day() - m.day < Calendar.DAYS_PER_TICK)
 	if letters.is_empty():
 		return
-	for offer in MissiveBoard.orders_of(repo, s, letters[-1]):
+	for offer in MissiveBoard._orders_of(repo, s, letters[-1]):
 		if Msg.is_ok(offer.error):
 			__order(offer.request)
 
@@ -518,8 +518,8 @@ func __take_advice() -> void:
 	var report := player.kernel.current_report
 	if report == null:
 		return
-	for said: Dictionary in report.suggestions:
-		if said["source"] == "concern" and __order(said["request"]):
+	for said in report.suggestions:
+		if said.source == Suggestion._OF_A_CONCERN and __order(said.request):
 			return
 
 
@@ -533,8 +533,8 @@ func __build(most: int) -> void:
 	var left := mini(most, GoodsFactor.room(repo, __state(), "civil"))
 	var own := mini(int(__state().realm.lord_civil), left)
 	if own > 0:
-		var gift := ActionRequest.make("GOODS_GIVE", {"gold": own, "to": LordGoods.PEOPLE})
-		var sale := ActionRequest.make("GOODS_SELL", {"pool": "civil", "gold": own, "from": GoodsSellOrder.LORD})
+		var gift := ActionRequest.make("GOODS_GIVE", {"gold": own, "to": LordGoods._PEOPLE})
+		var sale := ActionRequest.make("GOODS_SELL", {"pool": "civil", "gold": own, "from": GoodsSellOrder._LORD})
 		if __are_hungry() and __order(gift) or __order(sale):
 			left -= own
 	if __are_hungry():
@@ -556,7 +556,7 @@ func __site_for(work: String) -> ActionRequest:
 		var request := ActionRequest.make("MANOR_BUILD", {"cell": cell, "building": work})
 		if __may(request):
 			return request
-	for needed in ManorBuildings.building_prereqs(repo, work):
+	for needed in ManorBuildings._building_prereqs(repo, work):
 		for cell: int in crowns:
 			# only where it leads to the work itself
 			if not ManorBuildings.building_land_ok(repo, __state(), cell, work) or ManorBuildings.has_building(__state(), cell, needed):
@@ -603,7 +603,7 @@ func __learn() -> void:
 		return
 	for law: String in LEARN_LAWS:
 		__decree(law, LEARN_LAWS[law])
-	for rule in Learnings.choices(repo, __state()):
+	for rule in Learnings._choices(repo, __state()):
 		var request := ActionRequest.make(Learnings.ORDER, {"learning": rule.code})
 		if rule.code in learn and __may(request) and __order(request):
 			__learned.append([__state().tick, rule.code])
@@ -756,7 +756,7 @@ func __larder(code: String) -> String:
 			return ""
 		if TownStores.stock_of(s, town).total() < use:
 			continue
-		if SupplyLines.cut_point(repo, s, SupplyLines.road_px(repo, s, code, town)).is_empty():
+		if SupplyLines._cut_point(repo, s, SupplyLines.road_px(repo, s, code, town)) == null:
 			return town
 	return ""
 

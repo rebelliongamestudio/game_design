@@ -88,7 +88,7 @@ func test_the_real_pack_anchors() -> void:
 	for i in 6:
 		eng.advance(s)
 		s.court.close_event()
-	var g := Ledger.galaxy(repo, s, {})
+	var g := Ledger._galaxy(repo, s, {})
 	var reg := ""
 	for n in g.stars:
 		if n.type == "regiment" and g.stars.any(func(m: LedgerPicture.Star) -> bool:

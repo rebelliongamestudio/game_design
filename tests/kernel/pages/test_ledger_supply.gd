@@ -12,7 +12,7 @@ func before_each() -> void:
 	# its marches are short hops between the capital and its towns, which the
 	# pack's bay and scarps would bend: walked straight
 	data = SuiteData.open_country(SuiteData.repo())
-	assert_not_null(data, DataRepository.last_error)
+	assert_not_null(data, DataCsv.last_error)
 	s = SuiteData.campaign(data, 42)
 	_able_honest_governors()
 	cell = int(s.land.manors_of(MapManors.home_province(data, s))[0])
@@ -55,7 +55,7 @@ func _gauge(star: LedgerPicture.Star, key: String) -> LedgerPicture.Gauge:
 	return null
 
 func test_the_workshop_threads_carry_its_plan() -> void:
-	var g := Ledger.galaxy(data, s, {})
+	var g := Ledger._galaxy(data, s, {})
 	var workshop := "workshop:%d" % cell
 	assert_eq(_link(g, "converts_in", workshop).flow(), 40)
 	assert_eq(_link(g, "converts_in", workshop).from, "type:civil_goods")
@@ -65,7 +65,7 @@ func test_the_workshop_threads_carry_its_plan() -> void:
 func test_a_regiments_supply_line_is_its_plan() -> void:
 	var month := SupplyRoad.months(data, s)[0]
 	var code := month.code
-	var g := Ledger.galaxy(data, s, {})
+	var g := Ledger._galaxy(data, s, {})
 	var out := _link(g, "supplies_out", "regiment:" + code)
 	assert_eq(out.from, "supply_line:" + code)
 	assert_eq(out.flow(), month.delivered)
@@ -92,34 +92,34 @@ func test_a_garrison_stands_in_its_town() -> void:
 	Regiment.edit_of(s, code).x_m = m.x
 	Regiment.edit_of(s, code).y_m = m.y
 	ArmyMarch._march_day(data, s)
-	var g := _link(Ledger.galaxy(data, s, {home: true}), "garrisons", "regiment:" + code)
+	var g := _link(Ledger._galaxy(data, s, {home: true}), "garrisons", "regiment:" + code)
 	assert_eq(g.to, "town:" + p.capital_burg)
 
 func test_a_workshop_takes_its_rate_orders() -> void:
-	var codes := Ledger.actions_for(data, "workshop:%d" % cell).map(func(a: LedgerOrder) -> String: return Words.text(NameAnswers.of(data, s), a.named()))
+	var codes := Ledger._actions_for(data, "workshop:%d" % cell).map(func(a: LedgerOrder) -> String: return Words.text(NameAnswers._of(data, s), a.named()))
 	assert_eq(codes, ["Let it go cold", "Run it at half", "Run it in full"])
-	var cold := Ledger.actions_for(data, "workshop:%d" % cell)[0]
+	var cold := Ledger._actions_for(data, "workshop:%d" % cell)[0]
 	assert_eq(cold.params_on("workshop:%d" % cell), {"cell": cell, "rate": 0})
 
 func test_the_hungry_host_loop_runs_when_the_ranks_go_hungry() -> void:
 	for c in s.force.regiments.keys():
 		Regiment.edit_of(s, c).supplies = 0
 	var running := false
-	for lp in Ledger.galaxy(data, s, {}).loops:
+	for lp in Ledger._galaxy(data, s, {}).loops:
 		if lp.id == "hungry_host":
 			running = lp.running
 	assert_true(running)
 
 func test_labels() -> void:
-	assert_string_contains(Words.text(NameAnswers.of(data, s), LedgerResolvers.label_of(data, s, "workshop:%d" % cell)), "War workshop at")
-	assert_eq(Words.text(NameAnswers.of(data, s), LedgerResolvers.label_of(data, s, "workshop:999999999")), "")
+	assert_string_contains(Words.text(NameAnswers._of(data, s), LedgerResolvers._label_of(data, s, "workshop:%d" % cell)), "War workshop at")
+	assert_eq(Words.text(NameAnswers._of(data, s), LedgerResolvers._label_of(data, s, "workshop:999999999")), "")
 	var code := SupplyRoad.months(data, s)[0].code
-	assert_string_contains(Words.text(NameAnswers.of(data, s), LedgerResolvers.label_of(data, s, "supply_line:" + code)), "Supply line from")
+	assert_string_contains(Words.text(NameAnswers._of(data, s), LedgerResolvers._label_of(data, s, "supply_line:" + code)), "Supply line from")
 
 func test_the_instances_are_the_plans_rows() -> void:
-	var ws := LedgerResolvers.instances("workshops", data, s)
-	assert_eq(ws.map(func(r: Dictionary) -> String: return String(r["id"])), ["workshop:%d" % cell])
-	var lines := LedgerResolvers.instances("supply_lines", data, s)
+	var ws := LedgerResolvers._instances("workshops", data, s)
+	assert_eq(ws.map(func(r: LedgerResolvers._Instance) -> String: return r.id), ["workshop:%d" % cell])
+	var lines := LedgerResolvers._instances("supply_lines", data, s)
 	assert_eq(lines.size(), SupplyRoad.months(data, s).size())
 
 # --- gauges -----------------------------------------------------------------
@@ -127,11 +127,11 @@ func test_the_instances_are_the_plans_rows() -> void:
 func test_a_regiment_carries_its_supplies_and_morale() -> void:
 	var code := SupplyRoad.months(data, s)[0].code
 	Regiment.edit_of(s, code).morale = 42
-	var star := Ledger.galaxy(data, s, {}).star("regiment:" + code)
+	var star := Ledger._galaxy(data, s, {}).star("regiment:" + code)
 	var sup := _gauge(star, "supplies")
 	assert_eq(sup.value, ArmySystem.bars_of(data, s, code).y)
 	assert_eq(sup.most, 1000)
-	assert_eq(Words.text(NameAnswers.of(data, s), sup.label), "Supplies")
+	assert_eq(Words.text(NameAnswers._of(data, s), sup.label), "Supplies")
 	var mor := _gauge(star, "morale")
 	assert_eq(mor.value, 42)
 	assert_eq(mor.most, 100)
@@ -141,18 +141,18 @@ func test_a_pool_carries_its_stock_against_a_year_of_intake() -> void:
 	s.realm.lord_civil = 70.0
 	s.realm.strategic = 5.0
 	s.realm.lord_strategic = 6.0
-	var g := Ledger.galaxy(data, s, {})
+	var g := Ledger._galaxy(data, s, {})
 	var months := int(data.bal("ledger_gauge_stock_months"))
 	var civ := _gauge(g.star("type:civil_goods"), "stock")
 	assert_eq(civ.value, 100)
-	var intake := LedgerLinks.intake(data, s)
+	var intake := LedgerLinks._intake(data, s)
 	assert_eq(civ.most, maxi(intake.civil * months, 1))
 	var strat := _gauge(g.star("type:strategic_goods"), "stock")
 	assert_eq(strat.value, 11)
 	assert_eq(strat.most, maxi(intake.strategic * months, 1))
 
 func test_a_star_without_a_property_carries_none() -> void:
-	var g := Ledger.galaxy(data, s, {})
+	var g := Ledger._galaxy(data, s, {})
 	assert_true(g.star("type:gold").gauges.is_empty())
 	assert_true(g.star("character:you").gauges.is_empty())
 
@@ -168,9 +168,9 @@ func test_a_foreign_regiment_shows_no_gauge_unless_in_dev_mode() -> void:
 	if foreign == "":
 		pass_test("the pack has no foreign regiment")
 		return
-	assert_eq(LedgerResolvers.gauges_of(data, s, "regiment:" + foreign).size(), 0)
+	assert_eq(LedgerResolvers._gauges_of(data, s, "regiment:" + foreign).size(), 0)
 	DevMode.on = true
-	assert_eq(LedgerResolvers.gauges_of(data, s, "regiment:" + foreign).size(), 2)
+	assert_eq(LedgerResolvers._gauges_of(data, s, "regiment:" + foreign).size(), 2)
 
 # --- cards ---------------------------------------------
 
@@ -179,19 +179,19 @@ func test_a_supply_lines_card_states_its_road() -> void:
 	Regiment.edit_of(s, code).order = ArmySystem.ORDER_MARCH
 	var id := "supply_line:" + code
 	var road := SupplyRoad.of(data, s, code)
-	var card := LedgerCards.entry(data, s, id, Ledger.galaxy(data, s, {}))
+	var card := LedgerCards._entry(data, s, id, Ledger._galaxy(data, s, {}))
 	var from := data.burgs[road.town].label
 	@warning_ignore("integer_division")
-	assert_eq(Words.text(NameAnswers.of(data, s), card.lines[0]), "from %s, %d km, %d%% lost on the way — %s" % [from,
+	assert_eq(Words.text(NameAnswers._of(data, s), card.lines[0]), "from %s, %d km, %d%% lost on the way — %s" % [from,
 		road.length_km, road.loss_permille / 10, road.state])
 
 func test_a_workshops_card_names_its_rate() -> void:
 	var id := "workshop:%d" % cell
-	var card := LedgerCards.entry(data, s, id, Ledger.galaxy(data, s, {}))
-	assert_eq(Words.text(NameAnswers.of(data, s), card.lines[0]), "Runs in full")
+	var card := LedgerCards._entry(data, s, id, Ledger._galaxy(data, s, {}))
+	assert_eq(Words.text(NameAnswers._of(data, s), card.lines[0]), "Runs in full")
 	WorkshopSystem.set_rate(s, cell, 500)
-	card = LedgerCards.entry(data, s, id, Ledger.galaxy(data, s, {}))
-	assert_eq(Words.text(NameAnswers.of(data, s), card.lines[0]), "Runs at half")
+	card = LedgerCards._entry(data, s, id, Ledger._galaxy(data, s, {}))
+	assert_eq(Words.text(NameAnswers._of(data, s), card.lines[0]), "Runs at half")
 	WorkshopSystem.set_rate(s, cell, 0)
-	card = LedgerCards.entry(data, s, id, Ledger.galaxy(data, s, {}))
-	assert_eq(Words.text(NameAnswers.of(data, s), card.lines[0]), "Runs cold")
+	card = LedgerCards._entry(data, s, id, Ledger._galaxy(data, s, {}))
+	assert_eq(Words.text(NameAnswers._of(data, s), card.lines[0]), "Runs cold")

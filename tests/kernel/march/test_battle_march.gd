@@ -42,7 +42,7 @@ func _dry_ground() -> Vector2i:
 	for burg: Burg in repo.burgs.values():
 		var at := MapCoords.pack_to_metres(repo, burg.at)
 		var dry := func(by: Vector2i) -> bool:
-			return Msg.is_ok(ActionValidators.place_refusal(repo, Units.row(repo, marcher, s),
+			return Msg.is_ok(ActionValidators._place_refusal(repo, Units.row(repo, marcher, s),
 				MapCoords.metres_to_pack(repo, at + by), "off_map", "sea"))
 		if [Vector2i.ZERO, Vector2i(3000, 8000), Vector2i(6000, 8000), Vector2i(0, 20000), TOWARD].all(dry):
 			return at
@@ -143,7 +143,7 @@ func test_one_that_falls_back_gives_its_march_up_and_the_letter_offers_it_again(
 	var letter: Missive = _letters("letter.battle.march_given_up")[0]
 	s.realm.treasury = 5000.0
 	var again := func() -> Array:
-		return MissiveBoard.orders_of(repo, s, letter).filter(func(o: OrderOffer) -> bool: return o.request.params["regiment"] == marcher)
+		return MissiveBoard._orders_of(repo, s, letter).filter(func(o: OrderOffer) -> bool: return o.request.params["regiment"] == marcher)
 	assert_true(_over())
 	var offers: Array = again.call()
 	assert_eq(offers.size(), 1)

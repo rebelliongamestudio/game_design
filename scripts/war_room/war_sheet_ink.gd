@@ -46,12 +46,12 @@ static func pack_works(repo: DataRepository) -> Array[Callable]:
 ## `window` (pack px, empty for the whole sheet): only the strokes touching it,
 ## in ITS texture's px, every px size scaled with it so a near-zoom patch keeps
 ## the sheet's sizes on the table.
-static func strokes(repo: DataRepository, land: LandAnswers, sheet: Dictionary, tex_px: int, bake: WarBake = null,
+static func strokes(repo: DataRepository, land: LandAnswers, sheet: WarSheets.Sheet, tex_px: int, bake: WarBake = null,
 		window := Rect2()) -> Dictionary:
-	var r: Rect2 = sheet["rect"] if window.size.x <= 0.0 else window
+	var r: Rect2 = sheet.rect if window.size.x <= 0.0 else window
 	var k := float(tex_px) / r.size.x
 	# px sizes grow with the window's magnification over the whole sheet's ink
-	var sheet_k := float(WarRoomInk.tex_size(sheet["rect"]).x) / (sheet["rect"] as Rect2).size.x
+	var sheet_k := float(WarRoomInk.tex_size(sheet.rect).x) / sheet.rect.size.x
 	var px_k := 1.0 if window.size.x <= 0.0 else k / sheet_k
 	var out := {"roads": [], "trails": [], "rivers": [], "coasts": [], "borders": [], "seams": [],
 		"towns": [], "peaks": [], "hollows": [], "woods": [], "manor_edges": [], "manors": []}
@@ -95,8 +95,8 @@ static func strokes(repo: DataRepository, land: LandAnswers, sheet: Dictionary, 
 	# the pack's trade on the roads: a busy
 	# road is drawn heavier, by tier
 	out["trade"] = []
-	for s: Dictionary in WarEconomy.trade_segments(repo, r.grow(r.size.x * 0.02)):
-		(out["trade"] as Array).append({"poly": to_tex(r, k, s["poly"]), "tier": int(s["tier"]), "kind": String(s["kind"])})
+	for s in WarEconomy.trade_segments(repo, r.grow(r.size.x * 0.02)):
+		(out["trade"] as Array).append({"poly": to_tex(r, k, s.poly), "tier": s.tier, "kind": s.kind})
 	for row: Dictionary in repo.coasts:
 		var poly: PackedVector2Array = row["polyline"]
 		if touches(r, poly):
@@ -121,7 +121,7 @@ static func strokes(repo: DataRepository, land: LandAnswers, sheet: Dictionary, 
 		keep = r.grow(LookTables.number("war_ink_label_px") * 16.0 * LookTables.number("war_ink_char_w") / sheet_k)
 	# a sheet laid over several cells is inked smaller: the lower tiers' names drop
 	var name_tier := int(LookTables.number("war_union_label_min_tier")) \
-		if int(sheet.get("cols", 1)) * int(sheet.get("rows", 1)) > 1 else 0
+		if sheet.cols * sheet.rows > 1 else 0
 	var codes: Array = repo.burgs.keys()
 	codes.sort()
 	for code: String in codes:
@@ -145,16 +145,16 @@ static func strokes(repo: DataRepository, land: LandAnswers, sheet: Dictionary, 
 		t["works_at"] = (t["at"] as Vector2) - Vector2(0.0, ring + LookTables.number("war_ink_works_px") * px_k * 0.75)
 		t["market_at"] = (t["at"] as Vector2) + Vector2(0.0, ring + LookTables.number("war_ink_market_px") * px_k * 0.75)
 		(out["towns"] as Array).append(t)
-	for m: Dictionary in Elevation.landmarks(repo):
-		if String(m["kind"]) != "high":
+	for m in Elevation.landmarks(repo):
+		if m.kind != "high":
 			continue
-		var at: Vector2 = m["pos"]
+		var at := m.pos
 		if keep.has_point(at):
-			(out["peaks"] as Array).append({"at": (at - r.position) * k, "metres": int(m["metres"]), "lod": int(m["lod"])})
-	for m: Dictionary in Elevation.landmarks(repo):
-		if String(m["kind"]) == "low" and keep.has_point(m["pos"]):
-			(out["hollows"] as Array).append({"at": ((m["pos"] as Vector2) - r.position) * k,
-				"metres": int(m["metres"]), "lod": int(m["lod"])})
+			(out["peaks"] as Array).append({"at": (at - r.position) * k, "metres": m.metres, "lod": m.lod})
+	for m in Elevation.landmarks(repo):
+		if m.kind == "low" and keep.has_point(m.pos):
+			(out["hollows"] as Array).append({"at": (m.pos - r.position) * k,
+				"metres": m.metres, "lod": m.lod})
 	# the map's marks: sheet-layer glyphs, a
 	# brigand's or pirate's reach as a ring
 	out["places"] = []
@@ -164,11 +164,11 @@ static func strokes(repo: DataRepository, land: LandAnswers, sheet: Dictionary, 
 	for t: String in repo.war_mark_hazards:
 		reach_px = maxf(reach_px, repo.war_mark_hazards[t].reach_km / per_px)
 	var reach_keep := keep.grow(reach_px)
-	for m: Dictionary in MarkLook.inked(repo, "sheet"):
-		var at: Vector2 = m["at"]
+	for m in MarkLook.inked(repo, "sheet"):
+		var at: Vector2 = m.mark.at
 		if not reach_keep.has_point(at):
 			continue
-		var hz: MarkHazard = repo.war_mark_hazards.get(String(m["type"]))
+		var hz: MarkHazard = repo.war_mark_hazards.get(m.mark.type)
 		var spot := (at - r.position) * k
 		# a mark on a town stands aside, left of its ring (the name runs right):
 		# the reach ring keeps the true spot
@@ -178,14 +178,14 @@ static func strokes(repo: DataRepository, land: LandAnswers, sheet: Dictionary, 
 			var ring := LookTables.number("war_ink_town_px") * px_k * (1.0 + LookTables.number("war_ink_town_tier_growth") * float(int(t["tier"])))
 			if glyph_at.distance_to(t["at"]) < ring + half * 1.4:
 				glyph_at = (t["at"] as Vector2) - Vector2(ring + half * 1.5, 0.0)   # a clear gap, never touching
-		(out["places"] as Array).append({"at": glyph_at, "ring_at": spot, "glyph": String(m["glyph"]),
+		(out["places"] as Array).append({"at": glyph_at, "ring_at": spot, "glyph": m.look.glyph,
 			"hazard_r": 0.0 if hz == null else hz.reach_km / per_px * k})
 	if bake != null:
 		var step := LookTables.number("war_ink_wood_step_km") * MapCoords.px_per_unit(repo)
 		var min_cover := LookTables.number("war_ink_wood_min_cover")
 		# sampled on the SHEET's grid (a window starts on it), each point taken
 		# back to its grid index, so a patch draws exactly the sheet's trees
-		var r0: Vector2 = (sheet["rect"] as Rect2).position
+		var r0: Vector2 = sheet.rect.position
 		var start := r0 + ((keep.position - r0) / step).floor() * step
 		for w: Dictionary in bake.woods(Rect2(start, keep.end - start), step):
 			var at: Vector2 = r0 + (((w["at"] as Vector2) - r0) / step).round() * step
@@ -199,8 +199,7 @@ static func strokes(repo: DataRepository, land: LandAnswers, sheet: Dictionary, 
 	_manors(repo, land, r, k, out, px_k, keep)
 	var framed := sheet
 	if window.size.x > 0.0:
-		framed = sheet.duplicate()
-		framed["rect"] = r
+		framed = sheet.framed(r)
 	out["graticule"] = graticule(repo, framed, k, px_k)
 	return out
 
@@ -210,9 +209,9 @@ static func strokes(repo: DataRepository, land: LandAnswers, sheet: Dictionary, 
 ## parallel's latitude down both sides, every war_grid_deg, just inside the
 ## chequered degree band — `at` the line's foot on the band's inner edge in
 ## ink px, `side` which edge (n s w e), `text` the figure ("24°N", "51°E").
-static func graticule(repo: DataRepository, sheet: Dictionary, k: float, px_k := 1.0) -> Array:
-	var r: Rect2 = sheet["rect"]
-	var cell: Rect2 = sheet.get("cell", r)
+static func graticule(repo: DataRepository, sheet: WarSheets.Sheet, k: float, px_k := 1.0) -> Array:
+	var r: Rect2 = sheet.rect
+	var cell: Rect2 = sheet.cell
 	var step := MapCoords.px_per_deg(repo) * repo.bal("war_grid_deg")
 	var pad := LookTables.number("war_grid_label_pad_px") * px_k
 	var size := int(round(LookTables.number("war_grid_label_px") * px_k))
@@ -241,7 +240,8 @@ static func graticule(repo: DataRepository, sheet: Dictionary, k: float, px_k :=
 ## A town's economic marks: the glyph of
 ## its works family ("" for none) and whether a market is centred on it.
 static func town_marks(repo: DataRepository, burg: String) -> Dictionary:
-	return {"works": String((TownOutput.works(repo).get(burg, {}) as Dictionary).get("glyph", "")),
+	var works: TownOutput.Works = TownOutput.works(repo).get(burg)
+	return {"works": works.glyph if works != null else "",
 		"market": WarEconomy.market_of_town(repo, burg) != ""}
 
 
@@ -268,18 +268,18 @@ static func town_label_box(t: Dictionary, px_k := 1.0) -> Rect2:
 
 ## The foot of a seat piece's round plinth on the sheet, as a radius in ink px
 ## (war_piece_plinth_mm over the sheet's ink px per table metre: its texture's
-## width over WarRoomTable.width_for; `sheet` empty = one cell).
-static func plinth_radius_px(px_k := 1.0, sheet := {}) -> float:
+## width over WarRoomTable.width_for; no `sheet`: one cell).
+static func plinth_radius_px(px_k := 1.0, sheet: WarSheets.Sheet = null) -> float:
 	var px_per_m := LookTables.number("war_sheet_texture_px") / LookTables.number("war_table_w_m")
-	if not sheet.is_empty():
-		px_per_m = float(WarRoomInk.tex_size(sheet["rect"]).x) / WarRoomTable.width_for(sheet)
+	if sheet != null:
+		px_per_m = float(WarRoomInk.tex_size(sheet.rect).x) / WarRoomTable.width_for(sheet)
 	return LookTables.number("war_piece_plinth_mm") / 1000.0 * 0.5 * px_per_m * px_k
 
 
 ## How far WEST of its town's point a name ends: the ring and the gap, or
 ## clear of the plinth of the unit seated on the town's point (static: the
 ## seat's spot never moves, so the cached ink never redraws for a march).
-static func name_dx(tier: int, px_k := 1.0, sheet := {}) -> float:
+static func name_dx(tier: int, px_k := 1.0, sheet: WarSheets.Sheet = null) -> float:
 	var town := LookTables.number("war_ink_town_px") * px_k
 	var r := town * (1.0 + LookTables.number("war_ink_town_tier_growth") * float(tier))
 	return maxf(r + town * LookTables.number("war_ink_label_gap_ratio"), plinth_radius_px(px_k, sheet) + LookTables.number("war_ink_label_clear_px") * px_k)

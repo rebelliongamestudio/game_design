@@ -1,7 +1,6 @@
 extends GutTest
 const People := preload("res://tests/fixtures/military_people.gd")
 const SuiteData := preload("res://tests/suite_data.gd")
-const Personnel := preload("res://scripts/kernel/force/military_roster.gd")
 const Play := preload("res://tests/invasion_play.gd")
 ## The scouting fan and the contact and scout letters: a MARCHING crown land unit
 ## sees a sector ahead of it (data/army/army_scouting.csv: infantry 15 km,
@@ -81,11 +80,11 @@ func _put_foe(at: Vector2i) -> void:
 	Play.place(repo, s, foe, at, ArmySystem.ORDER_STANDBY)
 
 
-func _fan(code: String) -> Dictionary:
-	for f: Dictionary in Sight.sectors(repo, s):
-		if String(f["code"]) == code:
+func _fan(code: String) -> Sight.Sector:
+	for f in Sight._sectors(repo, s):
+		if f.code == code:
 			return f
-	return {}
+	return null
 
 
 func _letters(kind: String) -> Array:
@@ -137,12 +136,12 @@ func test_the_sector_is_60_degrees_either_side() -> void:
 	_march_east(horse, far)
 	var fan := _fan(horse)
 	# 10 km out at +60 (south, y down) and -60 degrees: 5000 m along, 8660 across
-	assert_true(Sight.in_sector(far + Vector2i(5000, 8660), fan))
-	assert_true(Sight.in_sector(far + Vector2i(5000, -8660), fan))
-	assert_false(Sight.in_sector(far + Vector2i(5000, 8700), fan), "past 60 degrees")
-	assert_false(Sight.in_sector(far + Vector2i(5000, -8700), fan))
-	assert_false(Sight.in_sector(far + Vector2i(-100, 0), fan), "behind it")
-	assert_true(Sight.in_sector(far, fan), "the apex")
+	assert_true(Sight._in_sector(far + Vector2i(5000, 8660), fan))
+	assert_true(Sight._in_sector(far + Vector2i(5000, -8660), fan))
+	assert_false(Sight._in_sector(far + Vector2i(5000, 8700), fan), "past 60 degrees")
+	assert_false(Sight._in_sector(far + Vector2i(5000, -8700), fan))
+	assert_false(Sight._in_sector(far + Vector2i(-100, 0), fan), "behind it")
+	assert_true(Sight._in_sector(far, fan), "the apex")
 
 
 ## --- the letters -------------------------------------------------------------------
@@ -153,8 +152,8 @@ func test_a_letter_names_a_unit_as_the_campaign_does() -> void:
 	s.force.unit_to_write(horse).label = "The Queen's Riders"
 	s.force.put_unit("raised_in_play", s.force.army_roster[foe].clone())
 	s.force.unit_to_write("raised_in_play").label = "The New Levy"
-	var fact := SightLetters._scout_report(repo, s, [{"foe": "raised_in_play", "unit": horse}]).facts[0]
-	var text := Words.text(NameAnswers.of(repo, s), fact.told())
+	var fact := SightLetters._scout_report(repo, s, [Sight._Met.new("raised_in_play", horse)]).facts[0]
+	var text := Words.text(NameAnswers._of(repo, s), fact.told())
 	assert_string_contains(text, "The Queen's Riders")
 	assert_string_contains(text, "The New Levy")
 	assert_string_contains(text, repo.kingdoms[s.force.army_roster[foe].kingdom_code].label, "and whose it is")
@@ -168,7 +167,7 @@ func test_a_scout_letter_once_an_episode() -> void:
 	assert_eq(ls.size(), 1)
 	assert_eq(ls[0].column, "credible")
 	assert_eq(ls[0].subject.kind, MapTarget.Kind.POINT)
-	var text := Words.text(NameAnswers.of(repo, s), ls[0].facts[0].told())
+	var text := Words.text(NameAnswers._of(repo, s), ls[0].facts[0].told())
 	var reg := Units.row(repo, foe, s)
 	assert_true(text.contains(reg.label), "the foe's unit: " + text)
 	assert_true(text.contains(Units.label_of(repo, horse, s)), "which of ours saw it")
@@ -240,7 +239,7 @@ func test_the_contact_letter_comes_before_the_battle_it_leads_to() -> void:
 	var contact := _letters("contact")
 	assert_eq(contact.size(), 1, "contact told")
 	assert_eq(_letters("battle").size(), 0, "the encounter pauses before fighting")
-	engine.resolve_decision(s, String(blocked.decision["token"]), "continue")
+	engine.resolve_decision(s, blocked.decision.token, "continue")
 	assert_eq(engine.resolve_day(s).status, "complete")
 	var battle := _letters("battle")
 	assert_gt(battle.size(), 0, "and a battle fought")
@@ -251,7 +250,7 @@ func test_the_contact_letter_comes_before_the_battle_it_leads_to() -> void:
 func test_a_scout_letter_is_kept_apart_from_the_columns_cap() -> void:
 	assert_eq(MissiveLog._keep_group("scout"), "scout")
 	assert_eq(MissiveLog._keep_group("contact"), "scout")
-	assert_eq(MissiveLog.SCOUT_KINDS, ["scout", "contact"])
+	assert_eq(MissiveLog._SCOUT_KINDS, ["scout", "contact"])
 	repo.balance["missive_keep_scout"] = 2.0
 	for i in 4:
 		MissiveLog.add(repo, s, Missive.new("scout", "credible", s.absolute_day(), MapTarget.point(Vector2.ZERO), "t", []))

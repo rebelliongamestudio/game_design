@@ -22,7 +22,7 @@ func action_of(code: String) -> String:
 ## Once a frame: `sync`, a battle block that changed its size (`height_m`, `extent`) first
 ## taken down, so its signals stand again off its new edge.
 func follow(pieces: Dictionary, scenes: Dictionary, height_ratio: float, gap: float,
-		repo: DataRepository, height_at: Callable) -> void:
+		height_at: Callable) -> void:
 	if _signals.is_empty() and _nodes.is_empty():
 		return
 	var unchanged := pieces.duplicate()

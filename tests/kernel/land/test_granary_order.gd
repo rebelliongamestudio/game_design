@@ -17,8 +17,7 @@ func before_each() -> void:
 
 
 func __advice() -> Array:
-	return SuggestionGenerator.new(data, actions)._candidates_for({"metric": "grain", "seat": "steward", "told": "grain",
-		"value": 3497.0, "line": 12000.0}, state).filter(func(sug: Dictionary) -> bool: return sug["pitch_key"] == "build_granary")
+	return SuggestionGenerator.new(data, actions)._candidates_for(Concern.new("steward", "grain", 3497.0, 12000.0), state).filter(func(sug: Suggestion) -> bool: return sug.pitch_key == "build_granary")
 
 
 func test_the_order_begins_the_building_at_its_own_price() -> void:
@@ -38,7 +37,7 @@ func test_it_stands_when_its_days_are_up() -> void:
 		state.day += 1
 		Artisans.advance_works(data, state)
 	assert_true(ManorBuildings.has_building(state, site, GRANARY))
-	assert_eq(ManorBuildings.crown_building_effects(data, state)["grain"], data.manor_buildings[GRANARY].yields.grain)
+	assert_eq(ManorBuildings.crown_building_effects(data, state).grain, data.manor_buildings[GRANARY].yields.grain)
 
 
 ## A typed order may leave the manor to the kernel, and may name the province.
@@ -67,15 +66,15 @@ func test_it_is_refused_where_no_manor_can_take_one() -> void:
 
 ## What the Steward promises of the first harvest is what the harvest then counts.
 func test_the_harvest_brings_what_the_steward_said() -> void:
-	var offer: Dictionary = __advice()[0]
-	assert_eq(Msg.key_of(offer["tradeoff"]), "order.tradeoff.granary_harvest")
-	var share := int(offer["tradeoff"]["params"]["harvest_as_civil_carts"])
+	var offer: Suggestion = __advice()[0]
+	assert_eq(Msg.key_of(offer.tradeoff), "order.tradeoff.granary_harvest")
+	var share := int(offer.tradeoff["params"]["harvest_as_civil_carts"])
 	ManorBuildings.build(data, state, ManorBuildings.first_site(data, state, GRANARY), GRANARY, "test")
 	var before := state.realm.grain
 	EventEffects.apply("harvest_works:the works", state, data)
 	assert_eq(state.realm.grain - before, float(share))
 	state.court.event_state_to_write()._raise_flag("c0_harvest_counted")
-	assert_eq(Msg.key_of(__advice()[0]["tradeoff"]), "order.tradeoff.granary_works", "once it is counted nothing is said of it")
+	assert_eq(Msg.key_of(__advice()[0].tradeoff), "order.tradeoff.granary_works", "once it is counted nothing is said of it")
 
 
 func test_no_more_is_promised_than_the_harvest_can_count() -> void:
@@ -83,11 +82,11 @@ func test_no_more_is_promised_than_the_harvest_can_count() -> void:
 	for cell: int in fields:
 		ManorBuildings.build(data, state, cell, "mill", "test")
 	assert_eq(ManorBuildings.harvest_share(data, state), 0)
-	assert_eq(Msg.key_of(__advice()[0]["tradeoff"]), "order.tradeoff.granary_works")
+	assert_eq(Msg.key_of(__advice()[0].tradeoff), "order.tradeoff.granary_works")
 
 
 ## An advice is one kind of order, whichever manor it falls on.
 func test_the_advice_rests_as_one_order() -> void:
-	var key := SuggestionGenerator.order_key(__advice()[0]["request"])
-	assert_true(actions.execute(__advice()[0]["request"], state).ok)
-	assert_eq(SuggestionGenerator.order_key(__advice()[0]["request"]), key)
+	var key := SuggestionGenerator.order_key(__advice()[0].request)
+	assert_true(actions.execute(__advice()[0].request, state).ok)
+	assert_eq(SuggestionGenerator.order_key(__advice()[0].request), key)

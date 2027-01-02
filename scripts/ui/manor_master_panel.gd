@@ -134,7 +134,7 @@ func reword() -> void:
 ## scope, filter and sort. Right after a month's settlement every line is
 ## cold; that read waits for the next frame, off the tick's own.
 func refresh() -> void:
-	if session.kernel.state == null or session.kernel.data == null:
+	if not session.kernel.has_reign() or session.kernel.data == null:
 		return
 	var sig := [session.kernel.time.reign(), session.kernel.realm.month_key(),
 		session.kernel.land.manors_told_key(), DevMode.on, _all, _house_filter, _sort_column, _sort_descending]

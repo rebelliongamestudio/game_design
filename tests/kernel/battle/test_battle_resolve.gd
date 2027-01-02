@@ -49,12 +49,14 @@ func test_tier_edges() -> void:
 
 
 func test_split_losses() -> void:
-	assert_eq(BattleRounds._split_losses(1000, 100, 700), {"lost": 100, "wounded": 70, "dead": 30})
-	var small := BattleRounds._split_losses(7, 100, 700)   # 7 x 100 / 1000 = 0
-	assert_eq(int(small["lost"]), 0)
-	assert_eq(int(small["dead"]) + int(small["wounded"]), int(small["lost"]))
-	var odd := BattleRounds._split_losses(333, 150, 600)   # lost 49, wounded 29, dead 20
-	assert_eq(odd, {"lost": 49, "wounded": 29, "dead": 20})
+	assert_eq(_split(1000, 100, 700), [100, 70, 30])
+	assert_eq(_split(7, 100, 700), [0, 0, 0], "7 x 100 / 1000 = 0")
+	assert_eq(_split(333, 150, 600), [49, 29, 20])
+
+
+func _split(fit: int, loss: int, wounded: int) -> Array:
+	var came := BattleRounds._split_losses(fit, loss, wounded)
+	return [came.lost, came.wounded, came.dead]
 
 
 func test_largest_remainder() -> void:
@@ -86,8 +88,8 @@ func test_side_power_sums_and_stance_scales_the_defender_only() -> void:
 	var sum_def := 0
 	var sum_att := 0
 	for c: String in codes:
-		sum_def += int(BattleStrength.unit(repo, s, c, false)["power"])
-		sum_att += int(BattleStrength.unit(repo, s, c, true)["power"])
+		sum_def += BattleStrength.unit(repo, s, c, false).power
+		sum_att += BattleStrength.unit(repo, s, c, true).power
 	assert_gt(sum_def, 0)
 	assert_eq(BattleRounds.side_power(repo, s, codes, steady, false), sum_def)
 	assert_eq(BattleRounds.side_power(repo, s, codes, steady, true), sum_att)
@@ -95,7 +97,7 @@ func test_side_power_sums_and_stance_scales_the_defender_only() -> void:
 	var held := 0
 	for c: String in codes:
 		@warning_ignore("integer_division")
-		held += int(BattleStrength.unit(repo, s, c, false)["power"]) * repo.battle_stances["hold"].defence_permille / 1000
+		held += BattleStrength.unit(repo, s, c, false).power * repo.battle_stances["hold"].defence_permille / 1000
 	assert_eq(BattleRounds.side_power(repo, s, codes, hold, false), held)
 	assert_eq(BattleRounds.side_power(repo, s, codes, hold, true), sum_att, "the attacker's power ignores the stance")
 
@@ -119,10 +121,10 @@ func test_apply_round_conserves_heads() -> void:
 	var fit := ArmySystem.fit_count(repo, s, code)
 	assert_gte(fit, 0)
 	assert_eq(People.count(s, code, "dead") + People.count(s, code, "wounded") + fit, heads)
-	assert_eq(int(res[code]["dead"]), lost - wounded)
-	assert_eq(int(res[code]["wounded"]), wounded)
-	assert_eq(int(res[code]["morale"]), -10)
-	assert_eq(String(res[code]["reason"]), "lost the field at the ford")
+	assert_eq(res.tolls[code].dead, lost - wounded)
+	assert_eq(res.tolls[code].wounded, wounded)
+	assert_eq(res.tolls[code].morale, -10)
+	assert_eq(res.tolls[code].reason, "lost the field at the ford")
 	# the arms scale through fit: a thinner regiment has less power
 	assert_lt(ArmySystem.fit_permille(repo, s, code), 1000)
 
@@ -165,7 +167,7 @@ func test_apply_round_zero_heads_no_divide() -> void:
 	var st: Regiment = s.force.regiments[code]
 	assert_eq(People.count(s, code, "wounded"), 0)
 	assert_eq(People.count(s, code, "dead"), 0)
-	assert_eq(int(res[code]["dead"]), 0)
+	assert_eq(res.tolls[code].dead, 0)
 	assert_gte(st.morale, 0)
 
 
@@ -194,7 +196,7 @@ func test_morale_stays_within_bounds() -> void:
 		"attacker_morale": -20, "defender_morale": 5}
 	var res := BattleRounds._apply_round(repo, s, [code], [], PendingRound.Toll.from_dict(tier), "rout", Callable(), "test:rout")
 	assert_eq(s.force.regiments[code].morale, 0)
-	assert_eq(int(res[code]["morale"]), -3, "the change that really happened")
+	assert_eq(res.tolls[code].morale, -3, "the change that really happened")
 	Regiment.edit_of(s, code).morale = 98
 	BattleRounds._apply_round(repo, s, [], [code], PendingRound.Toll.from_dict(tier), "rally", Callable(), "test:rally")
 	assert_eq(s.force.regiments[code].morale, 100)
@@ -232,11 +234,11 @@ func test_side_power_scales_by_height_against_the_mean_of_the_enemy() -> void:
 	var factor := ArmyTerrain.height_factor(repo, int(pair[2]))
 	assert_ne(factor, 1000)
 	# The arms matchup shares the formation_terrain category, so the two add (BattleStrength._combine).
-	factor += int(BattleMatchup.factor(repo, s, a, [b], true)["permille"]) - 1000
+	factor += BattleMatchup._of_unit(repo, s, a, [b], true) - 1000
 	@warning_ignore("integer_division")
-	var want := int(BattleStrength.unit(repo, s, a, true)["power"]) * factor / 1000
+	var want := BattleStrength.unit(repo, s, a, true).power * factor / 1000
 	assert_eq(BattleRounds.side_power(repo, s, [a], steady, true, [b]), want)
-	assert_eq(BattleRounds.side_power(repo, s, [a], steady, true), int(BattleStrength.unit(repo, s, a, true)["power"]),
+	assert_eq(BattleRounds.side_power(repo, s, [a], steady, true), BattleStrength.unit(repo, s, a, true).power,
 		"with no enemy named there is no height factor")
 
 

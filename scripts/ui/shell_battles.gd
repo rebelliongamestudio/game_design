@@ -145,13 +145,13 @@ func __fit_encounter() -> void:
 ## "Review deployment": the notice and the talk are put away and the camera frames both lines. The decision
 ## still waits, so the clock stays held; the strip's button brings the notice back, the council's handle the talk.
 func __on_deployment() -> void:
-	var decision: Dictionary = host.session.kernel.query(&"pending_decision")
-	if decision.is_empty():
+	var decision: KingQuestion = host.session.kernel.query(&"pending_decision")
+	if decision == null:
 		return
-	__reviewed = String(decision["token"])
+	__reviewed = decision.token
 	encounter.hide()
 	strip.review(true)
-	__show_the_field(__reviewed, int(decision["battle_id"]))
+	__show_the_field(__reviewed, decision.battle_id)
 
 
 ## The talk is put away and the camera frames the battle `battle_id`, whose decision `token` waits: its
@@ -171,8 +171,8 @@ func __end_review() -> void:
 	refresh_encounter()
 
 
-func show_decision(pending: Dictionary) -> void:
-	if host.state == GameShell.State.MENU or encounter == null or host.session.kernel.state == null:
+func show_decision(pending: KingQuestion) -> void:
+	if host.state == GameShell.State.MENU or encounter == null or not host.session.kernel.has_reign():
 		return
 	__put_off = __is_reading()
 	if __put_off:
@@ -231,15 +231,16 @@ func __is_reading() -> bool:
 func asked_kind() -> String:
 	if __put_off:
 		return ""
-	return String(host.session.kernel.query(&"pending_decision").get("kind", ""))
+	var pending: KingQuestion = host.session.kernel.query(&"pending_decision")
+	return pending.kind if pending != null else ""
 
 
 ## What an open page says of the battle's question behind it; Msg.ok() while none waits there.
 func waits_behind() -> Dictionary:
-	var pending: Dictionary = host.session.kernel.query(&"pending_decision")
-	if pending.is_empty() or __put_off or String(pending["token"]) == __reviewed:
+	var pending: KingQuestion = host.session.kernel.query(&"pending_decision")
+	if pending == null or __put_off or pending.token == __reviewed:
 		return Msg.ok()
-	var place: Variant = host.session.kernel.battles.name_of(int(pending.get("battle_id", -1)))
+	var place: Variant = host.session.kernel.battles.name_of(pending.battle_id)
 	return Msg.make("ui.shell.waits_behind_unnamed") if Msg.is_blank(place) \
 		else Msg.make("ui.shell.battle_waits_behind", {"place": place})
 
@@ -423,8 +424,8 @@ func __on_parley_read() -> void:
 ## An answer to a decision. A battle whose deployment he looked at begins before him: its first day runs
 ## slowly. The crown's own storm does so whether he looked first or not.
 func __on_decision_selected(token: String, choice: String) -> DecisionReply:
-	var asked: Dictionary = host.session.kernel.query(&"pending_decision")
-	if token != __looked_at and String(asked.get("token", "")) == token:
+	var asked: KingQuestion = host.session.kernel.query(&"pending_decision")
+	if token != __looked_at and asked != null and asked.token == token:
 		var storm := host.session.kernel.battles.decision(asked) as DecisionView.Encounter
 		if storm != null and storm.ours:
 			__show_the_field(token, storm.battle_id)
@@ -432,7 +433,7 @@ func __on_decision_selected(token: String, choice: String) -> DecisionReply:
 	if token == __looked_at and result.is_ok():
 		__looked_at = ""
 		host.session.clock.watch_a_day()
-	if not host.session.kernel.query(&"pending_decision").is_empty():
+	if host.session.kernel.query(&"pending_decision") != null:
 		show_decision(host.session.kernel.query(&"pending_decision"))
 		if result.status == DecisionReply.INVALID and panel.visible: panel.show_refusal(result.error)
 	else:
@@ -473,14 +474,14 @@ func __end_orders() -> void:
 
 func refresh_panel() -> void:
 	view_revision += 1
-	if host.session.kernel.state != null:
+	if host.session.kernel.has_reign():
 		if prisoner_panel != null and prisoner_panel.visible:
 			prisoner_panel.show_view(__battle_view().prisoners)
 		if report_panel != null and report_panel.visible:
 			report_panel.show_view(host.session.kernel.query(&"battle_view"), report_panel.battle_id())
-	if panel != null and panel.visible and host.session.kernel.state != null:
+	if panel != null and panel.visible and host.session.kernel.has_reign():
 		panel.show_view(host.session.kernel.query(&"battle_view"))
-	if __ordering >= 0 and host.session.kernel.state != null:
+	if __ordering >= 0 and host.session.kernel.has_reign():
 		__show_orders()
 
 
@@ -570,22 +571,22 @@ func on_order(code: String, id: int, kind: String) -> void:
 
 ## The kernel's `decision` event: the clock has already stopped for it (the session
 ## holds it, and a hold forgets the banked time); the encounter is redrawn.
-func on_decision_changed(_decision: Dictionary) -> void:
+func on_decision_changed(_decision: KingQuestion = null) -> void:   # an event with nothing to tell hands nothing over
 	refresh_encounter()
 
 
 func refresh_encounter() -> void:
 	if encounter == null:
 		return
-	var decision: Dictionary = host.session.kernel.query(&"pending_decision")
-	if strip != null and String(decision.get("token", "")) != __reviewed:
+	var decision: KingQuestion = host.session.kernel.query(&"pending_decision")
+	if strip != null and (decision == null or decision.token != __reviewed):
 		__reviewed = ""
 		strip.review(false)
-	if host.state == GameShell.State.MENU or decision.is_empty() \
+	if host.state == GameShell.State.MENU or decision == null \
 			or host.war_room_is_open() \
-			or String(decision["token"]) == __reviewed:
+			or decision.token == __reviewed:
 		encounter.hide()
-		if not decision.is_empty() and parley != null:
+		if decision != null and parley != null:
 			parley.hide()
 		if tactics != null:
 			tactics.hide()
@@ -606,5 +607,5 @@ func __encounter_on_switch(new_state: GameShell.State) -> void:
 	__reviewed = ""
 	if strip != null:
 		strip.review(false)
-	if new_state != GameShell.State.MENU and not host.session.kernel.query(&"pending_decision").is_empty():
+	if new_state != GameShell.State.MENU and host.session.kernel.query(&"pending_decision") != null:
 		show_decision(host.session.kernel.query(&"pending_decision"))

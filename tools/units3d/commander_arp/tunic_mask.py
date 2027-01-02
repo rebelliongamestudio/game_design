@@ -116,7 +116,7 @@ def tunic_mask(atlas, garments=TINT, soft_px=SOFT_PX):
     o = faces.copy()
     for _ in range(MARGIN_PX):               # the bake's margin, without entering another island
         m, o = m | (_grow(m) & ~o), o | (_grow(o) & ~m)
-    # the cloth's own texels fully set, softened outward only and never onto another part's faces (the militia's rule)
+    # the cloth's own texels fully set, softened outward only and never onto another part's faces
     soft = m.astype(np.float32)
     if soft_px > 0:
         soft = np.where(faces, 0.0, np.maximum(box(soft, soft_px), soft))

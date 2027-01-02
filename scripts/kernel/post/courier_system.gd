@@ -10,7 +10,7 @@ extends RefCounted
 ##
 ## A courier rides EVENLY to the end of the day he arrives: each day he rides
 ## only his share of what is left — the clear-road metres still ahead over the
-## whole days they take (day_pace) — so a trip of N days is covered at one
+## whole days they take (_day_pace) — so a trip of N days is covered at one
 ## pace over all N and ends exactly as the Nth day ends; the order takes
 ## effect then. The day's march is set up BEFORE the couriers ride (TickEngine),
 ## so the column acts on it from the next day. Every day count shown is a count of day-ends, the day
@@ -121,11 +121,11 @@ static func spy_bound_for(repo: DataRepository, state: GameState, to_px: Vector2
 
 
 ## A letter of no battle rides from `from_m` to the king in his capital, or in the realm's rear once that
-## is lost (RealmRear): its road is made anew the day the rear moves (aim_anew).
+## is lost (RealmRear): its road is made anew the day the rear moves (_aim_anew).
 static func dispatch_letter(repo: DataRepository, state: GameState, letter: Missive, from_m: Vector2i) -> Courier:
 	var order := CourierOrder.Report.new(letter, MapManors.field_label(repo, state,
 		letter.subject.code if letter.subject.kind == MapTarget.Kind.BURG else "", from_m))
-	return __set_out(repo, state, CourierKind.KING_REPORT, "", order,
+	return __set_out(repo, state, CourierKind._KING_REPORT, "", order,
 		MapCoords.metres_to_pack(repo, from_m), RealmRear.of(repo, state))
 
 
@@ -160,6 +160,16 @@ static func joinable(state: GameState, kind: String, code: String, order: Courie
 	return newest
 
 
+## The fee an order for `code` would pay its courier now: none when it would
+## ride with one already waiting to set out (`joinable`).
+static func fee_for(repo: DataRepository, state: GameState, code: String, local_ok := true) -> int:
+	if local_ok and needs_none(state, code):
+		return 0
+	if joinable(state, CourierKind.ORDINARY, code) != null:
+		return 0
+	return CourierKind.fee_of(repo, CourierKind.ORDINARY)
+
+
 ## The number of the newest order `code` has had, of any sort; 0 for none.
 static func __newest_order(state: GameState, code: String) -> int:
 	var newest := 0
@@ -176,15 +186,6 @@ static func __newest_order(state: GameState, code: String) -> int:
 ## ending as he delivers — the weather of his next day held.
 static func days_left(repo: DataRepository, state: GameState, c: Courier) -> int:
 	return _days_for(repo, c.kind, _need_along(repo, state, c.at(), c.path, state.absolute_day()))
-
-
-## Days a spy sent now would ride to reach `to_px`, the route and today's
-## weather held (SPY_SEND's refusal past the fuse).
-static func spy_eta_days(repo: DataRepository, state: GameState, to_px: Vector2) -> int:
-	var from := RealmRear.of(repo, state)
-	var path := RoadGraph.ride_between(repo, from, to_px)
-	return _days_for(repo, CourierKind.SPY, _need_along(repo, state, MapCoords.pack_to_metres(repo, from),
-		path, state.absolute_day()))
 
 
 ## The aim ruler's estimate: days for a courier sent now to reach the
@@ -219,46 +220,26 @@ static func last_number(state: GameState) -> int:
 	return state.post.next_courier_id
 
 
-## A new number, for a courier or for an order that needs none.
-static func number_an_order(state: GameState) -> int:
-	return state.post.number_an_order()
-
-
-## `rider` sets out, with the number he was made with.
+## `rider`, whom the caller made, gets his number and sets out.
 static func send_out(state: GameState, rider: Courier) -> void:
+	rider.id = state.post.number_an_order()
 	state.post.send_out(rider)
 
 
-## The courier numbered `id`, to be written; null for none.
-static func to_write(state: GameState, id: int) -> Courier:
-	return state.post.courier_to_write(id)
+## The courier numbered `id` carries `order` too.
+static func add_order(state: GameState, id: int, order: CourierOrder) -> void:
+	state.post.courier_to_write(id).orders.append(order)
 
 
-## Every courier is to be written: each rides a day.
-static func take_to_write(state: GameState) -> void:
-	state.post.take_couriers_to_write()
-
-
-## Those of `still` are on the road and nobody else, in that order.
-static func keep_riding(state: GameState, still: Array[Courier]) -> void:
-	state.post.keep_couriers(still)
-
-
-## The couriers on the road sorted by number, the order in which a day is ridden.
-static func in_order(state: GameState) -> Array[Courier]:
-	var list := state.post.couriers.duplicate()
-	list.sort_custom(func(a: Courier, b: Courier) -> bool: return a.id < b.id)
-	return list
-
-
-## Whether the unit he rides for is gone.
-static func lost_his_unit(repo: DataRepository, state: GameState, c: Courier) -> bool:
+## Whether the unit he rides for is gone, or nobody is left in it to take an order.
+static func _lost_his_unit(repo: DataRepository, state: GameState, c: Courier) -> bool:
 	return c.chases() and (Units.row(repo, c.target, state) == null or Units.is_foe(state, c.target)
-		or Units.record_or_start(repo, state, c.target) == null)
+		or Units.record_or_start(repo, state, c.target) == null
+		or (state.force.military_rosters.has(c.target) and not MilitaryRoster.has_living(state, c.target)))
 
 
 ## Turns his road after whomever he rides to: the king, whose capital may be lost, or a column that has moved.
-static func aim_anew(repo: DataRepository, state: GameState, c: Courier) -> void:
+static func _aim_anew(repo: DataRepository, state: GameState, c: Courier) -> void:
 	if c.is_king_report():
 		var king := RealmRear.at_m(repo, state)
 		if king != c.aim():
@@ -274,10 +255,10 @@ static func aim_anew(repo: DataRepository, state: GameState, c: Courier) -> void
 ## delivery are never the same moment. Nothing is written.
 static func setting_out(repo: DataRepository, state: GameState, after: int) -> Array[CourierRide]:
 	var out: Array[CourierRide] = []
-	for c in in_order(state):
+	for c in state.post.couriers:
 		if c.id <= after or c.days > 0:
 			continue
-		var ride := spy_placed(repo, state, c, event_of(CourierRide.SET_OUT, c))
+		var ride := _spy_placed(repo, state, c, event_of(CourierRide.SET_OUT, c))
 		ride.from_capital = __at_capital(repo, c)
 		out.append(ride)
 	return out
@@ -285,7 +266,7 @@ static func setting_out(repo: DataRepository, state: GameState, after: int) -> A
 
 ## The points (whole metres) a courier passed on a day: the waypoints his road
 ## dropped from its front, then where he stands.
-static func passed_points(old_path: Array, new_size: int, now: Vector2i) -> Array:
+static func _passed_points(old_path: Array, new_size: int, now: Vector2i) -> Array:
 	var out: Array = []
 	for i in range(maxi(old_path.size() - new_size, 0)):
 		out.append(Vector2i(int(old_path[i][0]), int(old_path[i][1])))
@@ -300,7 +281,7 @@ static func passed_points(old_path: Array, new_size: int, now: Vector2i) -> Arra
 ## part-way through it. A day of worse weather adds a day and slows him; each
 ## day re-reckons, so the count only ever falls by one a day while the
 ## weather and the column hold.
-static func day_pace(repo: DataRepository, state: GameState, c: Courier, today: int) -> int:
+static func _day_pace(repo: DataRepository, state: GameState, c: Courier, today: int) -> int:
 	var need := _need_along(repo, state, c.at(), c.path, today)
 	var days := _days_for(repo, c.kind, need)
 	@warning_ignore("integer_division")  # whole metres, rounded up
@@ -311,7 +292,7 @@ static func day_pace(repo: DataRepository, state: GameState, c: Courier, today: 
 ## He rides day_pace, not his whole day_budget. Returns the pace left unridden
 ## (0 but for rounding: on his last day the pace is exactly what was left).
 static func advance(repo: DataRepository, state: GameState, c: Courier, today: int, events: Array[CourierRide]) -> int:
-	var budget := day_pace(repo, state, c, today)
+	var budget := _day_pace(repo, state, c, today)
 	var here := c.at()
 	var start := here
 	var path := c.path
@@ -370,12 +351,12 @@ static func __note_slow(repo: DataRepository, state: GameState, c: Courier, weat
 	if c.slow_spell == spell:
 		return
 	c.slow_spell = spell
-	events.append(spy_placed(repo, state, c, event_of(CourierRide.SLOW, c, weather)))
+	events.append(_spy_placed(repo, state, c, event_of(CourierRide.SLOW, c, weather)))
 
 
 ## A spy rides for no regiment: his event names the place he was sent to,
 ## so the news bar can say where.
-static func spy_placed(repo: DataRepository, state: GameState, c: Courier, ride: CourierRide) -> CourierRide:
+static func _spy_placed(repo: DataRepository, state: GameState, c: Courier, ride: CourierRide) -> CourierRide:
 	if ride is CourierRide.Spy:
 		(ride as CourierRide.Spy).place = MapManors.place_label(repo, state, MapCoords.metres_to_pack(repo, c.aim()))
 	return ride

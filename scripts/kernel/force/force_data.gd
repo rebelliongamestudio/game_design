@@ -26,7 +26,7 @@ var prisoner_batches: Array[PrisonerBatch] = []
 var prisoner_events: Dictionary[String, CustodyEvent] = {}
 ## A host's code, a garrison's too -> the host.
 var hosts: Dictionary[String, EnemyHost] = {}
-@export_group(SAVED_BY_HAND)
+@export_group(_SAVED_BY_HAND)
 ## Person -> the ids of the cohorts that hold them, for `cohorts_of`: derived, in no save and no fingerprint, and empty in a
 ## copy. It is built when it is first asked for, from a table of `indexed` cohorts.
 var by_person: Dictionary[String, PackedStringArray] = {}
@@ -189,7 +189,7 @@ func file_custody(event: String, what: CustodyEvent) -> void:
 
 # --- The hosts -------------------------------------------------------------------
 
-## `host`, new under `code`. Its mind comes with it (EnemyAi.raise).
+## `host`, new under `code`. Its mind comes with it (EnemyRoll.raise).
 func add_host(code: String, host: EnemyHost) -> void:
 	_put(hosts, code, host)
 

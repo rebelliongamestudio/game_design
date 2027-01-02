@@ -39,7 +39,7 @@ func test_month_lines_follow_confirmed_tier() -> void:
 	assert_eq(lines.size(), 2)
 	assert_eq(lines[0].metric, "church_opinion")
 	assert_almost_eq(lines[0].delta, -0.5, 0.001)
-	assert_eq(Words.text(NameAnswers.of(repo, s), lines[0].reason), "renaissance tier 2 church_opinion")
+	assert_eq(Words.text(NameAnswers._of(repo, s), lines[0].reason), "renaissance tier 2 church_opinion")
 	assert_eq(lines[1].metric, "treasury")
 	assert_almost_eq(lines[1].delta, 10.0, 0.001)
 	_tier("renaissance", 0)
@@ -55,7 +55,7 @@ func test_cavalry_upkeep_whole_gold() -> void:
 	assert_eq(lines.size(), 1)
 	assert_eq(lines[0].metric, "treasury")
 	assert_almost_eq(lines[0].delta, -400.0, 0.001)
-	assert_eq(Words.text(NameAnswers.of(repo, s), lines[0].reason), "chivalry tier 1 cavalry_upkeep_permille (400 horse)")
+	assert_eq(Words.text(NameAnswers._of(repo, s), lines[0].reason), "chivalry tier 1 cavalry_upkeep_permille (400 horse)")
 
 
 func test_no_cavalry_no_upkeep_line() -> void:
@@ -82,30 +82,30 @@ func test_power_of_arms_scales_one_arm() -> void:
 	# Artillery 1000 guns, 8000 crew all fit, training 50 (500+50*10 = 1000), morale 50
 	# (500+50*5 = 750), no terrain (1000). Base: the artillery rows' mean
 	# ((1100+700)/2 + (900+800)/2 + (800+600)/2 + 1000 + (1100+700)/2 + (1200+700)/2 + (1100+700)/2 + (1200+800)/2
-	# + (1200+800)/2) / 9 = 8200/9 = 911 (whole).
-	# p = 1000*1000*1000/1000 = 1,000,000 -> *911/1000 = 911,000 -> *1000/1000
-	# -> *750/1000 = 683,250 -> *1000/1000 = 683,250.
-	# base = ceil(683250/1000) = 684; at 1100: ceil(683250*1100/1e6) = ceil(751.575) = 752.
+	# + (1200+800)/2 + (1200+700)/2) / 10 = 9150/10 = 915.
+	# p = 1000*1000*1000/1000 = 1,000,000 -> *915/1000 = 915,000 -> *1000/1000
+	# -> *750/1000 = 686,250 -> *1000/1000 = 686,250.
+	# base = ceil(686250/1000) = 687; at 1100: ceil(686250*1100/1e6) = ceil(754.875) = 755.
 	var arms := {"artillery": 1000}
 	var base := ArmyPower.power_of_arms(repo, arms, 8000, 50, 50, "defend", "", "")
-	assert_eq(base, 684)
-	assert_eq(ArmyPower.power_of_arms(repo, arms, 8000, 50, 50, "defend", "", "", "", 0, {}), 684)
-	assert_eq(ArmyPower.power_of_arms(repo, arms, 8000, 50, 50, "defend", "", "", "", 0, {"artillery": 1100}), 752)
+	assert_eq(base, 687)
+	assert_eq(ArmyPower.power_of_arms(repo, arms, 8000, 50, 50, "defend", "", "", "", 0, {}), 687)
+	assert_eq(ArmyPower.power_of_arms(repo, arms, 8000, 50, 50, "defend", "", "", "", 0, {"artillery": 1100}), 755)
 
 
 func test_ranged_penalty_hits_archers_only() -> void:
 	# Archers 1000 + cavalry 1000 elements: 1000 + 2000 crew, all 3000 fit.
-	# p is 1,000,000 per arm. Archers base (1000+1000+750+950+1000+850+1100+850+850)/9 = 927: p ->
-	# 927,000 -> *750/1000 = 695,250; at 900: ceil(695250*900/1e6) =
-	# ceil(625.725) = 626. Cavalry base (950+1250+1000+1200+1150+800+1200+700+850)/9 = 1011: p ->
-	# 1,011,000 -> 758,250; 759. Hit host = 759 + 626 = 1385.
+	# p is 1,000,000 per arm. Archers base (1000+1000+750+950+1000+850+1100+850+850+900)/10 = 925: p ->
+	# 925,000 -> *750/1000 = 693,750; at 900: ceil(693750*900/1e6) =
+	# ceil(624.375) = 625. Cavalry base (950+1250+1000+1200+1150+800+1200+700+850+950)/10 = 1005: p ->
+	# 1,005,000 -> 753,750; 754. Hit host = 754 + 625 = 1379.
 	var arms := {"archers": 1000, "cavalry": 1000}
 	var hit := ArmyPower.power_of_arms(repo, arms, 3000, 50, 50, "defend", "", "", "", 0, {"archers": 900})
 	var only_cav := ArmyPower.power_of_arms(repo, {"cavalry": 1000}, 2000, 50, 50, "defend", "", "")
 	var scaled_archers := ArmyPower.power_of_arms(repo, {"archers": 1000}, 1000, 50, 50, "defend", "", "", "", 0, {"archers": 900})
-	assert_eq(only_cav, 759)
-	assert_eq(scaled_archers, 626)
-	assert_eq(hit, 1385)
+	assert_eq(only_cav, 754)
+	assert_eq(scaled_archers, 625)
+	assert_eq(hit, 1379)
 	assert_eq(hit, only_cav + scaled_archers)
 
 

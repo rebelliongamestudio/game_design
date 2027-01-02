@@ -106,7 +106,8 @@ func test_obey_command_lowers_the_lines() -> void:
 	_put(code, 20, 24, 50)
 	assert_eq(ArmyConduct._wants(repo, state, code, Forage.ENEMY), "desperate")
 	_law(code, "obey_command", "on")
-	assert_eq(ArmyConduct._lines(repo, state, code), {"days": 2, "morale": 20})
+	var lines := ArmyConduct._lines(repo, state, code)
+	assert_eq([lines.days, lines.morale], [2, 20])
 	_put(code, 2, 50, 50)
 	assert_eq(ArmyConduct._wants(repo, state, code, Forage.ENEMY), "")
 	_put(code, 1, 50, 50)
@@ -210,7 +211,7 @@ func test_lay_hazard_is_idempotent() -> void:
 	assert_eq(h.end, state.tick + HazardKind.find(repo, "Raided").months)
 	assert_eq(h.cells, state.land.manors_of(foreign))
 	var plain := repo.provinces[foreign].label
-	assert_eq(Words.text(NameAnswers.of(repo, state), h.label), "foraging in " + plain)
+	assert_eq(Words.text(NameAnswers._of(repo, state), h.label), "foraging in " + plain)
 	var rev := state.country.hazards_revision
 	state.tick += 1
 	ArmyConduct.lay_hazard(repo, state, foreign)
@@ -220,7 +221,7 @@ func test_lay_hazard_is_idempotent() -> void:
 
 func test_lay_hazard_again_after_it_ends() -> void:
 	# Hazards records are never erased: an ended "Raided" must be laid anew.
-	var id := ArmyConduct.HAZARD_PREFIX + foreign
+	var id := ArmyConduct._HAZARD_PREFIX + foreign
 	var months := HazardKind.find(repo, "Raided").months
 	assert_gt(months, 0)
 	ArmyConduct.lay_hazard(repo, state, foreign)

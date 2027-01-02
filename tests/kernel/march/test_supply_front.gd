@@ -1,4 +1,6 @@
 extends GutTest
+
+const Rows := preload("res://tests/view_rows.gd")
 const SuiteData := preload("res://tests/suite_data.gd")
 ## A supply line whose town ends up AHEAD of its column breaks by itself and
 ## says so, checked daily. The column is laid on the straight ray from the crown's rear
@@ -78,8 +80,8 @@ func _of(ev: Array, type: String) -> Array:
 	return ev.filter(func(e: RegimentNews) -> bool: return e.kind == type and e.regiment == code)
 
 func _no_cut() -> void:
-	assert_true(SupplyLines.cut_point(repo, s, SupplyLines.road_px(repo, s, code, town)).is_empty(), "no foe on the road")
-	assert_true(SupplyLines.siege_cut(repo, s, code).is_empty(), "no siege")
+	assert_null(SupplyLines._cut_point(repo, s, SupplyLines.road_px(repo, s, code, town)), "no foe on the road")
+	assert_null(SupplyLines.siege_cut(repo, s, code), "no siege")
 
 func _ln() -> SupplyLine:
 	return s.march.supply_lines[code]
@@ -87,9 +89,9 @@ func _ln() -> SupplyLine:
 
 ## The news bar's lines of a day whose supply is `events`.
 func __news(events: Array) -> Array:
-	OutsideListener.of_the_day(s)   # what waited before
+	OutsideListener._of_the_day(s)   # what waited before
 	MarshalNews.tell(repo, s, events)
-	return DayNews.lines(repo, s, DayEvents.of(s.absolute_day(), OutsideListener.of_the_day(s)))
+	return DayNews._lines(repo, s, DayEvents.of(s.absolute_day(), OutsideListener._of_the_day(s)))
 
 
 func test_a_town_ahead_breaks_the_line_once_and_it_delivers_nothing() -> void:
@@ -126,7 +128,7 @@ func test_it_flows_again_past_the_hysteresis_with_one_event() -> void:
 	assert_gt(int(_ln().m_drawn), 0, "the wagons roll again")
 	assert_eq(TownStores.stock_of(s, town).crown, 100000 - int(_ln().m_drawn))
 	assert_eq(_of(SupplyLines.day_step(repo, s, s.post.couriers), "front_cleared").size(), 0, "said once")
-	assert_eq(LettersListener.of_the_day(s).of_regiments.filter(func(e: RegimentNews) -> bool: return e.regiment == code).map(
+	assert_eq(LettersListener._of_the_day(s).of_regiments.filter(func(e: RegimentNews) -> bool: return e.regiment == code).map(
 		func(e: RegimentNews) -> String: return e.kind), ["front", "front_cleared"], "and the Marshal writes of both")
 
 
@@ -230,34 +232,34 @@ func test_the_cards_the_slip_and_the_news_say_it_plainly() -> void:
 	var label := repo.burgs[town].label
 	var reg := Units.label_of(repo, code, s)
 	var broken := "Broken: %s lies ahead of the column, on the frontier side — choose a supply town behind it" % label
-	var stat := MapRegiments.army_card(repo, code, s).stat("army_supply_line")
-	assert_eq(Words.text(NameAnswers.of(repo, s), stat.text), "Line broken: town ahead")
-	assert_eq(Words.text(NameAnswers.of(repo, s), stat.tooltip), broken)
+	var stat := MapRegiments._army_card(repo, code, s).stat("army_supply_line")
+	assert_eq(Words.text(NameAnswers._of(repo, s), stat.text), "Line broken: town ahead")
+	assert_eq(Words.text(NameAnswers._of(repo, s), stat.tooltip), broken)
 	assert_true(stat.warns, "the card writes a broken line in its warning ink")
-	var brief: Array = ((Words.worded(NameAnswers.of(repo, s), WarFolio.brief(repo, s, code)) as Dictionary)["rows"] as Array).filter(
+	var brief: Array = ((Words.worded(NameAnswers._of(repo, s), Rows.of(WarFolio._brief(repo, s, code))) as Dictionary)["rows"] as Array).filter(
 		func(r: Dictionary) -> bool: return String(r["label"]) == "Line")
 	assert_eq(String(brief[0]["text"]), broken)
-	var supply: WarFolio.Section = WarFolio.sections(repo, s, code).filter(func(x: WarFolio.Section) -> bool: return x.key == "supply")[0]
-	var row: Array = (Words.worded(NameAnswers.of(repo, s), supply.rows) as Array).filter(func(r: Dictionary) -> bool: return String(r["label"]) == "Line")
+	var supply: WarFolio.Section = WarFolio._sections(repo, s, code).filter(func(x: WarFolio.Section) -> bool: return x.key == "supply")[0]
+	var row: Array = (Words.worded(NameAnswers._of(repo, s), Rows.of(supply.rows)) as Array).filter(func(r: Dictionary) -> bool: return String(r["label"]) == "Line")
 	assert_true(String(row[0]["text"]).begins_with(broken), String(row[0]["text"]))
-	var slip: Array = Words.worded(NameAnswers.of(repo, s), WarPieceSlip.lines(repo, WarPieceSlip.reading(repo, s, [code])))
+	var slip: Array = Words.worded(NameAnswers._of(repo, s), Rows.of(WarPieceSlip._lines(repo, WarPieceSlip._reading(repo, s, [code]))))
 	assert_eq(String(slip[slip.size() - 2]["text"]), "Line broken")
 	assert_eq(String(slip[slip.size() - 2]["kind"]), "rubric")
 	assert_eq(String(slip.back()["text"]),
 		"%s lies ahead of the column — choose a supply town behind it" % label)
 	assert_eq(String(slip.back()["kind"]), "line")
 	var said := "The supply line of %s from %s is broken: the town now lies on the frontier side of the column — choose a supply town behind it" % [reg, label]
-	assert_eq(Array(Words.each(NameAnswers.of(repo, s), __news(ev))), [said])
-	var letter := MissiveWriter.supply_dispatch(repo, s, _of(ev, "front"))
-	assert_eq(Words.text(NameAnswers.of(repo, s), letter.facts[0].label), "Line broken")
-	assert_eq(Words.text(NameAnswers.of(repo, s), letter.facts[0].told()), said + ".")
+	assert_eq(Array(Words.each(NameAnswers._of(repo, s), __news(ev))), [said])
+	var letter := MissiveWriter._supply_dispatch(repo, s, _of(ev, "front"))
+	assert_eq(Words.text(NameAnswers._of(repo, s), letter.facts[0].label), "Line broken")
+	assert_eq(Words.text(NameAnswers._of(repo, s), letter.facts[0].told()), said + ".")
 	_place(3.5)
 	ev = SupplyLines.day_step(repo, s, s.post.couriers)
-	assert_eq(Array(Words.each(NameAnswers.of(repo, s), __news(ev))),
+	assert_eq(Array(Words.each(NameAnswers._of(repo, s), __news(ev))),
 		["The supply line of %s from %s flows again: the town lies behind the column once more" % [reg, label]])
 	assert_eq(SupplyLines.front_words(repo, s, code), "", "a flowing line has no broken words")
-	assert_false(WarPieceSlip.lines(repo, WarPieceSlip.reading(repo, s, [code])).any(
-		func(l: Dictionary) -> bool: return String(l["kind"]) == "rubric"), "a flowing line says nothing")
+	assert_false(WarPieceSlip._lines(repo, WarPieceSlip._reading(repo, s, [code])).any(
+		func(l: SlipLine) -> bool: return l.kind == "rubric"), "a flowing line says nothing")
 
 
 ## Cut wins over front: the foe and the place are the news; once the road is

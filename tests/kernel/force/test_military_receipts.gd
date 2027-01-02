@@ -19,7 +19,7 @@ func _recruits(id: String) -> Array[MilitaryCohort]:
 
 
 func test_a_receipt_keeps_a_digest_the_reason_and_the_men_moved() -> void:
-	var opening := state.force.military_events[MilitaryBootstrap.INITIAL_EVENT]
+	var opening := state.force.military_events[MilitaryBootstrap._INITIAL_EVENT]
 	assert_eq(opening.request_digest.length(), 64, "a sha256")
 	assert_true(opening.moves.is_empty(), "an enlistment moves nobody from one condition to another")
 	var code: String = state.force.military_rosters.keys()[0]
@@ -50,7 +50,7 @@ func test_spent_receipts_are_dropped() -> void:
 		"battle:6:round:1", "battle:6:round:1:personnel", "family:battle:6:round:1:x"]
 	var kept := ["desertion:%d:x" % last_month, "military_wages:4", "forage:4:x", "hazard:4:x:h", "recovery:4:x",
 		"battle:7:round:1", "family:battle:7:round:1:x", "family:capture:a", "battle_surrender:6", "recruit:a", "militia:1:broke",
-		MilitaryBootstrap.INITIAL_EVENT]
+		MilitaryBootstrap._INITIAL_EVENT]
 	for id: String in spent + kept:
 		PersonnelReceipt.file(state, id, {})
 	MilitaryRoster.forget_spent(state, Battle.ids(state))
@@ -69,9 +69,9 @@ func test_a_message_reason_replays_after_a_save() -> void:
 	var moved := MilitaryRoster.transfer_units(repo, state, "test:wound", orders, why)
 	assert_true(moved.is_ok(), str(moved.error))
 	var loaded := SuiteData.reloaded(state)
-	var before := SaveLoad.state_hash(loaded)
+	var before := SaveLoad._state_hash(loaded)
 	assert_true(MilitaryRoster.mobilize(repo, loaded, "test:mobilize", _recruits("test:one"), why).is_ok())
 	assert_true(MilitaryRoster.transfer_units(repo, loaded, "test:wound", orders, why).is_ok())
-	assert_eq(SaveLoad.state_hash(loaded), before, "nothing is done again")
+	assert_eq(SaveLoad._state_hash(loaded), before, "nothing is done again")
 	assert_false(MilitaryRoster.transfer_units(repo, loaded, "test:wound", orders,
 		Msg.make("army.personnel.wound_recovery", {"regiment": "x"})).is_ok(), "another reason is another request")

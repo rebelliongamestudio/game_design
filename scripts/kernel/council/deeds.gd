@@ -17,7 +17,7 @@ const _LINE := "deed_%s_"
 
 
 ## One thing done, and what its line may name.
-class Deed extends RefCounted:
+class _Deed extends RefCounted:
 	var id := ""       ## what tells it from every other
 	var kind := ""     ## one of the above, or the story's flag
 	var tick := 0      ## the month it was done
@@ -47,12 +47,12 @@ static func _note_flag(repo: DataRepository, state: GameState, flag: String) -> 
 
 ## Every deed that still holds, the largest first, of two as large the newest: a town won back is
 ## lost no longer, and one let go sits in no cell.
-static func _standing(repo: DataRepository, state: GameState) -> Array[Deed]:
+static func _standing(repo: DataRepository, state: GameState) -> Array[_Deed]:
 	var out := __battles(repo, state)
 	out.append_array(__towns(repo, state))
 	out.append_array(__provinces(repo, state))
 	out.append_array(__noted(repo, state))
-	out.sort_custom(func(a: Deed, b: Deed) -> bool:
+	out.sort_custom(func(a: _Deed, b: _Deed) -> bool:
 		if a.size != b.size:
 			return a.size > b.size
 		return a.tick > b.tick if a.tick != b.tick else a.id < b.id)
@@ -61,8 +61,8 @@ static func _standing(repo: DataRepository, state: GameState) -> Array[Deed]:
 
 ## The battles the king has a report of, but for the small ones: a lost one weighs its own dead, a
 ## won one the foe's too, as few as he can be sure of.
-static func __battles(repo: DataRepository, state: GameState) -> Array[Deed]:
-	var out: Array[Deed] = []
+static func __battles(repo: DataRepository, state: GameState) -> Array[_Deed]:
+	var out: Array[_Deed] = []
 	var heard := {}
 	for report in BattleReports.received(state):
 		var told := report.details
@@ -73,7 +73,7 @@ static func __battles(repo: DataRepository, state: GameState) -> Array[Deed]:
 		var own := told.personnel.own.dead
 		var dead := own + told.personnel.enemy.dead.lo if won else own
 		if dead >= int(repo.bal("deed_least_dead")):
-			out.append(Deed.new("battle:%d" % told.battle_id, _BATTLE_WON if won else _BATTLE_LOST,
+			out.append(_Deed.new("battle:%d" % told.battle_id, _BATTLE_WON if won else _BATTLE_LOST,
 				Calendar.tick_of_day(told.end_day), dead, {"place": __field(repo, state, told), "dead": Msg.grouped(own)}))
 	return out
 
@@ -97,9 +97,9 @@ static func __field(repo: DataRepository, state: GameState, told: KingReport.Tol
 	return _field_of(repo, record) if record != null else told.place
 
 
-static func __towns(repo: DataRepository, state: GameState) -> Array[Deed]:
+static func __towns(repo: DataRepository, state: GameState) -> Array[_Deed]:
 	var ours := repo.resolve_realm("player_realm")
-	var out: Array[Deed] = []
+	var out: Array[_Deed] = []
 	for town in __towns_that_moved(repo, state):
 		var taken := MapOwnership.town_holder(repo, state, town) == ours
 		var log: Array = TownTake.takes(state) if taken else TownTake.losses(state)
@@ -119,7 +119,7 @@ static func __towns_that_moved(repo: DataRepository, state: GameState) -> Array[
 	var out: Array[String] = []
 	out.assign(state.land.occupied_towns())
 	for once: TownTake in TownTake.takes(state):
-		if not once.town in out and state.land.realm_of_town(once.town) == ours and LandMap.of(repo).begins.realm_of_town(once.town) != ours:
+		if not once.town in out and state.land.realm_of_town(once.town) == ours and LandMap.begins(repo).realm_of_town(once.town) != ours:
 			out.append(once.town)
 	for once: TownTake.Loss in TownTake.losses(state):
 		if not once.town in out and state.land.realm_of_town(once.town) != ours \
@@ -129,9 +129,9 @@ static func __towns_that_moved(repo: DataRepository, state: GameState) -> Array[
 
 
 ## The provinces gone over to somebody else that have not come home.
-static func __provinces(repo: DataRepository, state: GameState) -> Array[Deed]:
+static func __provinces(repo: DataRepository, state: GameState) -> Array[_Deed]:
 	var ours := repo.resolve_realm("player_realm")
-	var out: Array[Deed] = []
+	var out: Array[_Deed] = []
 	for province in state.land.provinces_moved():
 		var moved := ChangeLog.last(state.country.territory_log, province)
 		if moved != null and moved.from == ours and moved.to != ours:
@@ -140,18 +140,18 @@ static func __provinces(repo: DataRepository, state: GameState) -> Array[Deed]:
 	return out
 
 
-static func __land(repo: DataRepository, kind: String, code: String, day: int, place: Variant) -> Deed:
-	return Deed.new("%s:%s:%d" % [kind, code, day], kind, Calendar.tick_of_day(day), int(repo.bal("deed_size_land")), {"place": place})
+static func __land(repo: DataRepository, kind: String, code: String, day: int, place: Variant) -> _Deed:
+	return _Deed.new("%s:%s:%d" % [kind, code, day], kind, Calendar.tick_of_day(day), int(repo.bal("deed_size_land")), {"place": place})
 
 
 ## Those noted in CourtData.deeds, the last time each was done.
-static func __noted(repo: DataRepository, state: GameState) -> Array[Deed]:
-	var out: Array[Deed] = []
+static func __noted(repo: DataRepository, state: GameState) -> Array[_Deed]:
+	var out: Array[_Deed] = []
 	for entry in state.court.deeds:
 		if entry != ChangeLog.last(state.court.deeds, entry.about) or not __holds(state, entry):
 			continue
 		var of_person := entry.kind in [IMPRISONED, EXILED]
-		var deed := Deed.new("%s:%s:%d" % [entry.kind, entry.about, entry.tick], entry.kind, entry.tick,
+		var deed := _Deed.new("%s:%s:%d" % [entry.kind, entry.about, entry.tick], entry.kind, entry.tick,
 			int(repo.bal("deed_size_person" if of_person else "deed_size_story")), {"character": entry.about} if of_person else {})
 		deed.seat = entry.from
 		out.append(deed)

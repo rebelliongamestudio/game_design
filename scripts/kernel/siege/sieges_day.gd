@@ -1,0 +1,78 @@
+class_name SiegesDay
+extends RefCounted
+## The sieges' day: the hosts' deployments, the reserve behind its main host, each host's siege or
+## the town it holds, then the crown's own sieges. What a day before a town does to it is
+## SiegeSystem's; here stands what a host does about it (EnemyHostMarch).
+
+
+## The sieges' day, run once a day right AFTER BattleDay._settle_day (an
+## assault is told on the bus, SiegeListener._fights). In order:
+##  1. a reserve follows its main host: out of a SIEGE when it goes home
+##     (WITHDRAW, RETREAT) or takes the town (HOLD), out of a HOLD when it goes
+##     home;
+##  2. each town's siege, by its leading host (SiegeGround.lead_of; every besieger joins
+##     the town's one record, SiegeOpening.ensure_for — a reserve that sat down
+##     first opened it — and a reserve beside its main host adds its columns): the town no longer the
+##     crown's → the besiegers ADVANCE and choose again (no capture); today's
+##     storm: won, by a round that takes the walls (a tier `breach`) or by the besiegers
+##     keeping the field, the town falls, but while a defender is still on its feet
+##     the storm is owed again tomorrow; over and not won, it is thrown back and the
+##     ladders are lost; with no fit defenders left a real column must reach its
+##     gate to occupy it; else the men's work, the blockade and hunger,
+##     and when the leading host wants to storm (SiegeStorm._wanted) an assault is
+##     owed, armed for tomorrow's battles (the flag stands while the assault's battle lasts,
+##     and an owed assault that found no battle is tried again the next day; one
+##     whose stormers have all run out of food is off, SiegeStorm._off_for_food);
+##  3. a HOLD host whose town's manor another house holds again (taken back),
+##     or with no live column left, RETREATs; a host that took a town and
+##     holds it no more gives the manors back (liberated), and burns what it cannot carry of the
+##     town's stores unless it was beaten there (EnemyHostMarch.empty_town);
+##  4. a host that left its siege any other way (beaten, hungry: EnemyAi) has
+##     it told once as lifted.
+## Every change of mode is HostIntent's, which tells it itself; what the sieges have to tell is SiegeTold.
+static func settle_day(repo: DataRepository, state: GameState) -> void:
+	var fights := SiegeListener._fights(state)
+	var besieged := Siege.militia_units(state)
+	EnemyHostMarch.ensure_deployments(repo, state)
+	EnemyHostMarch.follow_main(repo, state)
+	for h: String in EnemyHost.host_codes(state):
+		var record := EnemyHost.of(state, h)
+		var mode := record.mode
+		if mode == EnemyHost.MODE_SIEGE:
+			var town := record.target_id
+			if SiegeGround.lead_of(repo, state, town) == h or record.target_kind != EnemyHost.KIND_TOWN:
+				for x: String in SiegeSystem._siege_day(repo, state, h, "", fights):
+					EnemyAi.march_host(repo, state, x)
+		elif mode == EnemyHost.MODE_DEPLOYING:
+			continue
+		elif mode == EnemyHost.MODE_HOLD:
+			__hold_day(repo, state, h)
+		else:
+			if SiegeSystem.occupation_of_host(state, h) != null:
+				EnemyHostMarch.empty_town(repo, state, h)
+				SiegeSystem._liberate(repo, state, h, mode.to_lower())
+			if Siege.of_host(state, h) != null:
+				SiegeSystem._host_lifted(repo, state, h, mode.to_lower())
+	SiegeSystem._crown_sieges(repo, state, fights)
+	TownPasses._settle_day(repo, state)
+	# a siege over, its militia stand down; its woken units go back once out of sight (TickEngine)
+	TownMilitia.stand_down(repo, state, besieged)
+
+
+## A HOLD host: when the town's manor is another house's again (taken back)
+## or it has no live column left to hold it, it RETREATs and gives back what
+## it took.
+static func __hold_day(repo: DataRepository, state: GameState, h: String) -> void:
+	var town: String = state.force.hosts[h].target_id
+	var why := ""
+	var occ := SiegeSystem.occupation_of_host(state, h)
+	var house := occ.house if occ != null else ""
+	var cell := MapManors.target_cell(repo, EnemyHost.KIND_TOWN, town)
+	if house != "" and cell >= 0 and occ.took_cell(cell) and MapManors.owner_of(repo, state, cell) != house:
+		why = "the town was taken back"
+	elif ArmySystem.live_regiments(repo, state, h).is_empty():
+		why = "no column left to hold the town"
+	if why == "":
+		return
+	BattleRetreat.send_host_home(repo, state, h, EnemyHost.MODE_RETREAT, why)
+	SiegeSystem._liberate(repo, state, h, "retreat")

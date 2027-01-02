@@ -9,7 +9,7 @@ func test_same_seed_same_sequence() -> void:
 func test_round_trip_preserves_stream() -> void:
 	var a := Rng.new(7)
 	a.randf(); a.randf()
-	var b := Rng.from_dict(a.to_dict())
+	var b := Rng._from_dict(a.to_dict())
 	for i in 10:
 		assert_eq(a.randi_range(0, 99), b.randi_range(0, 99))
 
@@ -27,7 +27,7 @@ func test_a_seed_above_2_to_the_53_survives_the_save() -> void:
 	var big := 9007199254740993  # 2^53 + 1: a double cannot hold it
 	var a := Rng.new(big)
 	var back: Dictionary = JSON.parse_string(JSON.stringify(a.to_dict()))
-	var b := Rng.from_dict(back)
+	var b := Rng._from_dict(back)
 	assert_eq(b.seed_value(), big)
 	for i in 10:
 		assert_eq(a.randi_range(0, 99), b.randi_range(0, 99))

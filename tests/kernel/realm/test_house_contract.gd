@@ -104,7 +104,7 @@ func test_a_read_never_seeds_a_house() -> void:
 
 func test_land_an_enemy_holds_pays_nobody() -> void:
 	var cell := int(MapManors.manors_of_house(data, s, "Harrow", data.resolve_realm("player_realm"))[0])
-	var tax := int(RealmEconomy.line_of(data, s, cell)["tax"])
+	var tax := RealmEconomy.line_of(data, s, cell).tax
 	var before := RealmEconomy.tax_of_house(data, s, "Harrow")
 	var enemy := MapProvince.house_name_of(data, String(data.provinces.keys().filter(func(c: String) -> bool:
 		return s.land.realm_of(c) == data.resolve_realm("raider_realm"))[0]))
@@ -220,8 +220,8 @@ func test_forgive_is_refused_only_for_no_house_or_no_debt() -> void:
 ## A province Harrow controls where no crown regiment stands.
 func _harrow_province() -> String:
 	var held: Dictionary = {}
-	for entry: Dictionary in LedgerLinks.regiment_provinces(data, s).values():
-		held[String(entry["province"])] = true
+	for entry: LedgerLinks._Based in LedgerLinks._regiment_provinces(data, s).values():
+		held[entry.province] = true
 	for code: String in data.provinces.keys():
 		if not held.has(code) and MapOwnership.province_is_players(data, s, code) and MapManors.controller_of(data, s, code) == "Harrow":
 			return code
@@ -286,7 +286,7 @@ func test_a_regiment_without_living_men_defends_nothing() -> void:
 		cohort.fit = 0
 		cohort.wounded = 0
 	HouseMen.step_day(data, s)
-	assert_eq(String(LedgerLinks.regiment_provinces(data, s)[code]["province"]), province, "the roster keeps it there")
+	assert_eq(LedgerLinks._regiment_provinces(data, s)[code].province, province, "the roster keeps it there")
 	assert_eq(s.realm.houses["Harrow"].enemy_days, 1)
 
 func test_a_captured_regiment_defends_nothing() -> void:
@@ -372,12 +372,12 @@ func test_the_first_withholding_sends_one_letter() -> void:
 	assert_eq(_dues_letters().size(), 1, "already withholding: no second letter")
 
 func test_a_purse_is_a_word_until_reported() -> void:
-	assert_null(MapCards.purse_known(s, "Harrow"))
+	assert_null(MapCards._purse_known(s, "Harrow"))
 	assert_eq(HouseContract.purse_band(data, s, "Harrow"), "poor")
 	HouseContract.remember(data, s, "Harrow", -60, Msg.make("house.reason.undefended"))
 	TickEngine.new(data)._settle_month(s)
 	var letter: Missive = _dues_letters()[0]
-	var known := MapCards.purse_known(s, "Harrow")
+	var known := MapCards._purse_known(s, "Harrow")
 	assert_eq(known.fact.key, "purse@Harrow")
 	assert_eq((known.fact as Missive.Exact).exact, s.realm.houses["Harrow"].purse)
 	assert_same(known.letter, letter)
@@ -461,7 +461,7 @@ func test_the_dues_letter_stands_on_land_the_house_controls() -> void:
 		if String(by_name[0]) == String(held[0]):
 			continue   # the name alone would find the same province
 		HouseContract.log_line(data, s, family, HouseBook.DUES, 3, Msg.make("house.reason.withheld", {"gold": 3, "regard_signed": -5}))
-		var letter := MonthLetters.dues_withheld(data, s, [family])
+		var letter := MonthLetters._dues_withheld(data, s, [family])
 		assert_eq(letter.subject.code, held[0])
 		assert_ne(letter.subject.code, home)
 		return
@@ -488,8 +488,8 @@ func test_a_foe_without_men_does_not_count() -> void:
 func test_a_foe_outside_the_realm_does_not_count() -> void:
 	_foe_in(_harrow_province())
 	var held: Dictionary = {}
-	for entry: Dictionary in LedgerLinks.regiment_provinces(data, s).values():
-		held[String(entry["province"])] = true
+	for entry: LedgerLinks._Based in LedgerLinks._regiment_provinces(data, s).values():
+		held[entry.province] = true
 	var outside := ""
 	for code: String in data.provinces.keys():
 		if not held.has(code) and not MapOwnership.province_is_players(data, s, code) \
@@ -517,6 +517,6 @@ func test_the_newest_letter_states_the_purse_even_when_it_stands_first() -> void
 	old.id = 3
 	fresh.id = 9
 	s.post.missives = [fresh, old]
-	assert_eq((MapCards.purse_known(s, "Harrow").fact as Missive.Exact).exact, 222)
+	assert_eq((MapCards._purse_known(s, "Harrow").fact as Missive.Exact).exact, 222)
 	s.post.missives = [old, fresh]
-	assert_eq((MapCards.purse_known(s, "Harrow").fact as Missive.Exact).exact, 222)
+	assert_eq((MapCards._purse_known(s, "Harrow").fact as Missive.Exact).exact, 222)

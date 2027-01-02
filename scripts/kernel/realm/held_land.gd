@@ -7,14 +7,14 @@ extends RefCounted
 
 
 ## The month of its hold the town is in, counted from 1.
-static func month_of_hold(state: GameState, town: String) -> int:
+static func __month_of_hold(state: GameState, town: String) -> int:
 	@warning_ignore("integer_division")  # whole months
 	return maxi(state.absolute_day() - state.land.occupation_of(town).day, 0) / Calendar.DAYS_PER_TICK + 1
 
 
 ## What the holder of the taken `town` gets now, per mille of what its land makes.
 static func share_of(repo: DataRepository, state: GameState, town: String) -> int:
-	var month := month_of_hold(state, town)
+	var month := __month_of_hold(state, town)
 	var out := 0
 	for row in repo.held_shares:
 		if month >= row.from_month:
@@ -24,7 +24,7 @@ static func share_of(repo: DataRepository, state: GameState, town: String) -> in
 
 ## The share that comes after today's, null when he has the last.
 static func next_share(repo: DataRepository, state: GameState, town: String) -> HeldShare:
-	var month := month_of_hold(state, town)
+	var month := __month_of_hold(state, town)
 	for row in repo.held_shares:
 		if row.from_month > month:
 			return row
@@ -39,7 +39,7 @@ static func day_of(state: GameState, town: String, row: HeldShare) -> int:
 ## The taken town abroad with which the crown holds manor `cell`: an occupation of the crown's took it, the
 ## crown's house still owns it, and its province is another realm's. "" for none; the first in code order
 ## where two list it. The crown's side of MapManors.foe_town_of.
-static func crown_town_of(repo: DataRepository, state: GameState, cell: int) -> String:
+static func __crown_town_of(repo: DataRepository, state: GameState, cell: int) -> String:
 	if state.land.occupied.is_empty():
 		return ""
 	var realm := repo.resolve_realm("player_realm")
@@ -63,7 +63,7 @@ static func cells_of(repo: DataRepository, state: GameState, town: String) -> Ar
 	var ours := occ.occupier == repo.resolve_realm("player_realm")
 	for key: String in occ.cells:
 		var cell := int(key)
-		if (crown_town_of(repo, state, cell) if ours else MapManors.foe_town_of(repo, state, cell)) == town:
+		if (__crown_town_of(repo, state, cell) if ours else MapManors.foe_town_of(repo, state, cell)) == town:
 			out.append(cell)
 	out.sort()
 	return out
@@ -84,7 +84,7 @@ static func month_of(repo: DataRepository, state: GameState, town: String) -> Mo
 static func gives_the_realm(repo: DataRepository, state: GameState, cell: int) -> MonthYield:
 	if MapManors.foe_town_of(repo, state, cell) != "":
 		return MonthYield.new()
-	var town := crown_town_of(repo, state, cell)
+	var town := __crown_town_of(repo, state, cell)
 	return __part(RealmEconomy.line_of(repo, state, cell), share_of(repo, state, town) if town != "" else 1000)
 
 
@@ -104,7 +104,7 @@ static func people_lost(repo: DataRepository, state: GameState, kingdom: String)
 	for town: String in state.land.occupied_towns():
 		if state.land.occupation_of(town).from == kingdom:
 			for cell in cells_of(repo, state, town):
-				out += int(RealmEconomy.line_of(repo, state, cell)["people"])
+				out += RealmEconomy.line_of(repo, state, cell).people
 	return out
 
 
@@ -124,8 +124,8 @@ static func pay_foes(repo: DataRepository, state: GameState) -> void:
 
 
 ## Which month of its hold every taken town is in, as part of a cache's key.
-static func key_of(state: GameState) -> int:
-	return hash(state.land.occupied_towns().map(func(town: String) -> Array: return [town, month_of_hold(state, town)]))
+static func _key_of(state: GameState) -> int:
+	return hash(state.land.occupied_towns().map(func(town: String) -> Array: return [town, __month_of_hold(state, town)]))
 
 
 static func __sum(repo: DataRepository, state: GameState, cells: Array[int], permille: int) -> MonthYield:
@@ -136,6 +136,6 @@ static func __sum(repo: DataRepository, state: GameState, cells: Array[int], per
 	return out
 
 
-static func __part(line: Dictionary, permille: int) -> MonthYield:
+static func __part(line: MonthYield, permille: int) -> MonthYield:
 	@warning_ignore("integer_division")  # whole gold, rounded down once at the manor
-	return MonthYield.new(int(line["tax"]) * permille / 1000, int(line["strategic"]) * permille / 1000, int(line["civil"]) * permille / 1000)
+	return MonthYield.new(line.tax * permille / 1000, line.strategic * permille / 1000, line.civil * permille / 1000)

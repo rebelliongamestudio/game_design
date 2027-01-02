@@ -40,7 +40,7 @@ func test_how_long_a_courier_rides() -> void:
 		assert_eq(k.couriers.days_to_unit(unit.regiment_code),
 			CourierSystem.eta_days(k.data, k.state, CourierKind.ORDINARY, unit.regiment_code), unit.regiment_code)
 	assert_eq(k.couriers.days_to(town.at), CourierSystem.eta_days_to(k.data, k.state, CourierKind.ORDINARY, town.at))
-	assert_eq(k.couriers.spy_days_to(town.at), CourierSystem.spy_eta_days(k.data, k.state, town.at))
+	assert_eq(k.couriers.spy_days_to(town.at), CourierSystem.eta_days_to(k.data, k.state, CourierKind.SPY, town.at))
 
 
 func test_the_march_that_rides_and_the_fee_of_the_next_order() -> void:

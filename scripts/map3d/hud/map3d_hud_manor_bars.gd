@@ -72,8 +72,7 @@ var _cut_key: Array = []
 
 ## The rows, read again only when something they show has moved (SightAnswers.manors_key).
 func rows() -> Array[ManorBar]:
-	var st := src.game.state()
-	if st == null:
+	if not src.game.has_reign():
 		return []
 	var key := [src.game.sight.manors_key(), ctx.repo]
 	if key != _rows_key:

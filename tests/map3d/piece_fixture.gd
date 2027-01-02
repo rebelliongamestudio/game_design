@@ -13,7 +13,7 @@ class FieldView extends Map3DGameView:
 
 	func _init(p_repo: DataRepository, state: GameState, field_m: Vector2i) -> void:
 		super(p_repo)
-		state_fn = func() -> GameState: return state
+		reign = ReignAnswers.of(p_repo, state)
 		for code: String in ArmySystem.roster(p_repo, state):   # the rules, not the answers, which tell of no unseen unit
 			if (Units.at_m(p_repo, state, code) - field_m).length() > AWAY_M:
 				__away[code] = true

@@ -8,16 +8,13 @@ extends KernelAnswers
 
 ## The provinces that have a market, by code.
 func provinces() -> Array[String]:
-	var out: Array[String] = []
-	out.assign(_state().market.provinces.keys())
-	out.sort()
-	return out
+	return ProvinceMarkets.codes(_state())
 
 
 ## How long what lies there lasts against the month's need under the laws, per mille of a month; "" for all the
-## realm's stock against all its need (ProvinceMarkets.cover).
+## realm's stock against all its need (ProvinceMarkets.cover_of).
 func cover(code: String, pool: String) -> int:
-	return ProvinceMarkets.cover(_repo, _state(), code, pool)
+	return ProvinceMarkets.cover_of(_repo, _state(), code, pool)
 
 
 ## The gold a cart of the pool fetches there, "" for the realm at the mean of its provinces' prices by their needs
@@ -28,7 +25,7 @@ func gold_a_cart(code: String, pool: String) -> int:
 
 ## The gold a cart more than it fetched a month ago, negative for less.
 func trend(code: String, pool: String) -> int:
-	return gold_a_cart(code, pool) - MarketCauses.gold_a_cart(_repo, _state(), code, pool, true)
+	return gold_a_cart(code, pool) - MarketCauses.gold_a_month_ago(_repo, _state(), code, pool)
 
 
 ## What the price is made of, line by line (MarketCauses.of).
@@ -36,18 +33,9 @@ func why(code: String, pool: String) -> Array[MarketCauses.Line]:
 	return MarketCauses.of(_repo, _state(), code, pool)
 
 
-## The roads that something of the pool went over in the last month, each a copy.
-func roads(pool: String) -> Array[MarketRoad]:
-	var out: Array[MarketRoad] = []
-	for road in _state().market.roads:
-		if road.units(pool) != 0:
-			out.append(road.clone() as MarketRoad)
-	return out
-
-
-## What the king can do about the price there (MarketLever.of).
+## What the king can do about the price there (MarketLever._of).
 func levers(code: String, pool: String) -> Array[MarketLever]:
-	return MarketLever.of(_repo, _state(), code, pool)
+	return MarketLever._of(_repo, _state(), code, pool)
 
 
 ## What a cart would fetch there two month's ends on, as things stand and with each of `of_levers`, still to be

@@ -29,9 +29,9 @@ func __stops(engine: TickEngine) -> Array[int]:
 	var out: Array[int] = []
 	var day := engine.resolve_day(state)
 	while day.status == "blocked" and out.size() < 9:
-		if day.decision["kind"] == "encounter":
-			out.append(int(day.decision["battle_id"]))
-		engine.resolve_decision(state, String(day.decision["token"]), String(day.decision["choices"][0]))
+		if day.decision.kind == "encounter":
+			out.append(day.decision.battle_id)
+		engine.resolve_decision(state, day.decision.token, day.decision.choices[0])
 		day = engine.resolve_day(state)
 	assert_eq(day.status, "complete")
 	return out
@@ -64,12 +64,12 @@ func test_a_battle_that_made_no_stop_is_told_the_same_day() -> void:
 	var stopped := __stops(TickEngine.new(repo))
 	var silent := state.battle.battles.filter(func(b: Battle) -> bool: return not b.id in stopped)[0] as Battle
 	var crown := repo.resolve_realm("player_realm")
-	var sites: Array = BattlePresentation.map_snapshot(repo, state, crown).fields.map(func(s: BattleMapView.Site) -> int: return s.id)
+	var sites: Array = BattlePresentation._map_snapshot(repo, state, crown).fields.map(func(s: BattleMapView.Site) -> int: return s.id)
 	assert_has(sites, silent.id)
 	var told := state.post.missives.filter(func(m: Missive) -> bool:
 		return m.kind == "battle" and m.battle != null and m.battle.battle_id == silent.id)
 	assert_eq(told.size(), 1)
-	assert_false(state.post.couriers.any(func(c: Courier) -> bool: return c.kind == CourierKind.KING_REPORT), "no rider brings it")
+	assert_false(state.post.couriers.any(func(c: Courier) -> bool: return c.kind == CourierKind._KING_REPORT), "no rider brings it")
 
 
 func test_a_struggle_ends_with_time_and_with_another_foe() -> void:

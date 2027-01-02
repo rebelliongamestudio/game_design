@@ -355,7 +355,7 @@ func test_of_two_columns_waiting_on_each_other_the_later_code_gives_way() -> voi
 			break
 	assert_eq(_entry(s, b).order, ArmySystem.ORDER_GARRISON, "the later code stops")
 	assert_eq(_entry(s, b).march.road_blocked_by, a)
-	var line := Words.text(NameAnswers.of(repo, s), ArmyMarch.arrival_headline(repo, s, b))
+	var line := Words.text(NameAnswers._of(repo, s), ArmyMarch.arrival_headline(repo, s, b))
 	assert_true(line.contains("blocked"), line)
 	assert_false(line.contains("{"), line)
 	assert_eq(_entry(s, a).order, ArmySystem.ORDER_MARCH, "the earlier keeps its order")
@@ -457,7 +457,7 @@ func test_a_foe_standoff_survives_the_hosts_daily_reaim() -> void:
 	var held := _at(s, f)
 	assert_eq(s.force.foes[f].order, ArmySystem.ORDER_GARRISON)
 	Regiment.edit_of(s, f).host = "h_test"
-	EnemyAi.raise(s, "h_test", EnemyHost.from_dict({"mode": "ADVANCE", "target_kind": "town", "target_id": "", "think_day": 0,
+	EnemyRoll.raise(s, "h_test", EnemyHost.from_dict({"mode": "ADVANCE", "target_kind": "town", "target_id": "", "think_day": 0,
 		"plunder": 0}))
 	assert_true(ArmyRoute.stands_halted(repo, s, f, s.force.foes[f], aim), "same aim, the blocker in front: it holds")
 	assert_false(ArmyRoute.stands_halted(repo, s, f, s.force.foes[f], aim + Vector2i(500, 0)), "a new target releases it")
@@ -780,7 +780,7 @@ func test_a_besieging_host_stands_at_the_town_within_days_of_sitting_down() -> v
 		Regiment.edit_of(state, garrison).order = ArmySystem.ORDER_GARRISON
 		state.land.seat_unit(town, garrison)
 		SuiteData.clear_hosts(state)
-		EnemyAi.raise(state, host, EnemyHost.from_dict({"mode": EnemyHost.MODE_SIEGE,
+		EnemyRoll.raise(state, host, EnemyHost.from_dict({"mode": EnemyHost.MODE_SIEGE,
 			"target_kind": EnemyHost.KIND_TOWN, "target_id": town}))
 		for i in cavalry.size():
 			var code := String(cavalry[i])
@@ -793,7 +793,7 @@ func test_a_besieging_host_stands_at_the_town_within_days_of_sitting_down() -> v
 		if disable_spread:
 			repo.balance["army_spread_reach_m"] = 0
 		for day in 3:
-			EnemyAi._march_host(repo, state, host)
+			EnemyAi.march_host(repo, state, host)
 			_day(state)
 		repo.balance["army_spread_reach_m"] = reach
 		var outside := 0
@@ -808,7 +808,7 @@ func test_a_besieging_host_stands_at_the_town_within_days_of_sitting_down() -> v
 		var settled: Dictionary = {}
 		for code: String in cavalry:
 			settled[code] = _at(state, code)
-		EnemyAi._march_host(repo, state, host)
+		EnemyAi.march_host(repo, state, host)
 		_day(state)
 		for code: String in cavalry:
 			assert_eq(_at(state, code), settled[code], "refreshed host orders preserve its camp")
@@ -825,7 +825,7 @@ func test_a_column_halted_by_its_own_side_camps_round_the_town_it_was_bound_for(
 	var centre := Play.town_m(repo, town)
 	SuiteData.no_seats(state)
 	SuiteData.clear_hosts(state)
-	EnemyAi.raise(state, host, EnemyHost.make(EnemyHost.MODE_ADVANCE, EnemyHost.KIND_TOWN, town, state.absolute_day()))
+	EnemyRoll.raise(state, host, EnemyHost.make(EnemyHost.MODE_ADVANCE, EnemyHost.KIND_TOWN, town, state.absolute_day()))
 	_foe(state, codes[0], centre)
 	_foe(state, codes[1], centre + Vector2i(30000, 0))
 	Regiment.edit_of(state, codes[1]).host = host
@@ -834,7 +834,7 @@ func test_a_column_halted_by_its_own_side_camps_round_the_town_it_was_bound_for(
 	var slot := CampSlots.free_slot(repo, centre, arm, ArmyGround.held_taken(repo, state, codes[1]), "", false,
 		halt, 1, int(repo.bal("army_spread_reach_m")))
 	assert_ne(slot, halt)
-	EnemyAi._march_host(repo, state, host)
+	EnemyAi.march_host(repo, state, host)
 	Play.day(TickEngine.new(repo), state, true)
 	assert_eq(_entry(state, codes[1]).march.halted_by, codes[0], "its own side stopped it")
 	assert_eq(_at(state, codes[1]), slot, "it camps in the free slot round the town, not where it was stopped")

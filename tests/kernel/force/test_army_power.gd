@@ -28,11 +28,11 @@ func _naval_codes() -> Array:
 
 func test_the_float_is_deterministic_bounded_and_monthly() -> void:
 	var spread := int(repo.bal("army_float_permille"))
-	var a := ArmyPower.float_factor(repo, "x", "cavalry", 3)
-	assert_eq(a, ArmyPower.float_factor(repo, "x", "cavalry", 3))
+	var a := ArmyPower._float_factor(repo, "x", "cavalry", 3)
+	assert_eq(a, ArmyPower._float_factor(repo, "x", "cavalry", 3))
 	var changed := false
 	for t in range(4, 12):
-		var f := ArmyPower.float_factor(repo, "x", "cavalry", t)
+		var f := ArmyPower._float_factor(repo, "x", "cavalry", t)
 		assert_between(f, 1000 - spread, 1000 + spread)
 		changed = changed or f != a
 	assert_true(changed, "the value moves month to month")
@@ -117,10 +117,10 @@ func test_a_lone_kind_is_average() -> void:
 func test_battle_odds_placeholder() -> void:
 	var s := SuiteData.campaign(repo, 7)
 	var codes := _land_codes()
-	var odds := ArmyPower.battle_odds(repo, s, codes[0], codes[1])
+	var odds := ArmyPower._battle_odds(repo, s, codes[0], codes[1])
 	assert_between(odds, 0.0, 1.0)
 	Regiment.edit_of(s, codes[0]).training = 100
-	assert_gt(ArmyPower.battle_odds(repo, s, codes[0], codes[1]), odds, "a better drilled attacker has better odds")
+	assert_gt(ArmyPower._battle_odds(repo, s, codes[0], codes[1]), odds, "a better drilled attacker has better odds")
 
 ## Power is read where the regiment stands NOW: a column
 ## marched behind walls fights with them, exactly as a
@@ -153,7 +153,7 @@ func test_power_reads_the_ground_the_regiment_stands_on_now() -> void:
 	entry.y_m = m.y
 	entry.dest_x_m = m.x
 	entry.dest_y_m = m.y
-	assert_eq(ArmyTerrain.held_town_of(repo, reg, s), target)
+	assert_eq(ArmyTerrain._held_town_of(repo, reg, s), target)
 	_seat(s, code, target)   # the works are the seat's
 	var moved := ArmyPower.power(repo, s, code, "defend")
 	# The same unit quartered there by the roster, with the same state.
@@ -243,18 +243,18 @@ func test_the_dead_never_recover() -> void:
 
 ## power_of_arms: a host of given arms with no state — no wounds, the float at 1000. By hand from the CSVs: archers'
 ## base is the mean of (1200+800)/2, (1000+1000)/2, (800+700)/2, (1000+900)/2, (1200+800)/2, (900+800)/2, (1300+900)/2,
-## (800+900)/2, (800+900)/2 = 8350/9 = 927; training 10 -> 600, morale 75 -> 875; hills archers defend 1150; a citadel archers 2650.
+## (800+900)/2, (800+900)/2, (1000+800)/2 = 9250/10 = 925; training 10 -> 600, morale 75 -> 875; hills archers defend 1150; a citadel archers 2650.
 func test_power_of_arms_is_worked_by_hand() -> void:
 	var arms := {"archers": 2000}
-	# 2000 * 1000 milli-heads * 927 * 600 * 875 / 1000^3 = 973,350 -> ceil to 974
-	assert_eq(ArmyPower.power_of_arms(repo, arms, 2000, 10, 75, "defend", "plains", ""), 974)
-	# 973,350 * 1150 / 1000 = 1,119,352 -> ceil to 1120
-	assert_eq(ArmyPower.power_of_arms(repo, arms, 2000, 10, 75, "defend", "hills", ""), 1120)
+	# 2000 * 1000 milli-heads * 925 * 600 * 875 / 1000^3 = 971,250 -> ceil to 972
+	assert_eq(ArmyPower.power_of_arms(repo, arms, 2000, 10, 75, "defend", "plains", ""), 972)
+	# 971,250 * 1150 / 1000 = 1,116,937 -> ceil to 1117
+	assert_eq(ArmyPower.power_of_arms(repo, arms, 2000, 10, 75, "defend", "hills", ""), 1117)
 	# and behind a citadel's works: the terrain factor is 1150 * 2650 / 1000 = 3047,
-	# 973,350 * 3047 / 1000 = 2,965,797 -> 2966
-	assert_eq(ArmyPower.power_of_arms(repo, arms, 2000, 10, 75, "defend", "hills", "citadel"), 2966)
-	# works never help the attacker: hills archers attack 1050: 1,022,017 -> 1023
-	assert_eq(ArmyPower.power_of_arms(repo, arms, 2000, 10, 75, "attack", "hills", "citadel"), 1023)
+	# 971,250 * 3047 / 1000 = 2,959,398 -> 2960
+	assert_eq(ArmyPower.power_of_arms(repo, arms, 2000, 10, 75, "defend", "hills", "citadel"), 2960)
+	# works never help the attacker: hills archers attack 1050: 1,019,812 -> 1020
+	assert_eq(ArmyPower.power_of_arms(repo, arms, 2000, 10, 75, "attack", "hills", "citadel"), 1020)
 
 func test_power_on_is_power_of_arms_with_the_regiments_own_state() -> void:
 	# This checks the caller wiring; identity advantages have their own hand cases.

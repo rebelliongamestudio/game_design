@@ -2,17 +2,19 @@ class_name DataCsv
 extends RefCounted
 ## The data folder as files: a CSV read into rows, the tables.csv index (a
 ## table's folder and path, the check that every listed file exists, the
-## folders) and the balance files merged. Static; a failure sets
-## DataRepository.last_error.
+## folders) and the balance files merged. Static; a failure sets last_error.
+
+## Why the last read failed, "" after one that did not.
+static var last_error := ""
 
 ## The folders of what the screens draw by begin so.
-const SCREENS := "screens/"
+const __SCREENS := "screens/"
 
 
 ## The rows of the file at `path`; with `only`, those whose first cell is that and no others, which
 ## spares cutting up the rest of a long table.
 static func parse_csv(path: String, required_cols: Array, only := "") -> Array[Dictionary]:
-	DataRepository.last_error = ""
+	last_error = ""
 	var out: Array[Dictionary] = []
 	var lines := __cells_of(path, only)
 	if lines.is_empty():
@@ -23,7 +25,7 @@ static func parse_csv(path: String, required_cols: Array, only := "") -> Array[D
 		if line.size() == 1 and line[0].strip_edges() == "" or only != "" and line[0] != only:
 			continue
 		if line.size() < required_cols.size():
-			DataRepository.last_error = "%s row %d: expected at least %d columns, got %d" % [
+			last_error = "%s row %d: expected at least %d columns, got %d" % [
 				path.get_file(), n + 1, required_cols.size(), line.size()]
 			return []
 		var row := {}
@@ -34,9 +36,9 @@ static func parse_csv(path: String, required_cols: Array, only := "") -> Array[D
 
 ## Reads the table at `path`, handing `build` each line in turn (one CsvLine for the whole file,
 ## read and let go). A file the pack does not have is no error: it has no lines. False when the
-## file does not open or a line is not what its class asks for, with DataRepository.last_error.
+## file does not open or a line is not what its class asks for, with last_error.
 static func read_lines(path: String, build: Callable) -> bool:
-	DataRepository.last_error = ""
+	last_error = ""
 	if not FileAccess.file_exists(path):
 		return true
 	var lines := __cells_of(path)
@@ -51,20 +53,20 @@ static func read_lines(path: String, build: Callable) -> bool:
 		if line.error == "":
 			build.call(line)
 		if line.error != "":
-			DataRepository.last_error = line.error
+			last_error = line.error
 			return false
 	return true
 
 
 ## Every line of the file cut into its cells, the header first; none, with
-## DataRepository.last_error, for a file that does not open. A file with a quote or a carriage return
+## last_error, for a file that does not open. A file with a quote or a carriage return
 ## in it goes through the engine's CSV reader; any other is cut at its commas, which takes a
 ## seventh of the time, and there only the lines `only` opens are cut.
 static func __cells_of(path: String, only := "") -> Array[PackedStringArray]:
 	var out: Array[PackedStringArray] = []
 	var f := FileAccess.open(path, FileAccess.READ)
 	if f == null:
-		DataRepository.last_error = "cannot open %s" % path
+		last_error = "cannot open %s" % path
 		return out
 	var whole := f.get_as_text()
 	if whole.contains("\"") or whole.contains("\r"):
@@ -96,28 +98,28 @@ static func _index(dir: String) -> Dictionary:
 static func table_path(dir: String, table: String) -> String:
 	var index := _index(dir)
 	if not index.has(table):
-		DataRepository.last_error = "tables.csv has no row for " + table
+		last_error = "tables.csv has no row for " + table
 		return dir + "/" + table + ".csv"
 	return dir + "/" + String(index[table]) + "/" + table + ".csv"
 
 ## Every tables.csv row's file is on disk — a table moved by hand without its
 ## row fails the load by name instead of loading empty (an optional table's
-## loader skips a missing file). False with DataRepository.last_error otherwise.
-static func check_index(dir: String) -> bool:
+## loader skips a missing file). False with last_error otherwise.
+static func _check_index(dir: String) -> bool:
 	var index := _index(dir)
 	if index.is_empty():
-		DataRepository.last_error = "%s/tables.csv names no table (missing or empty)" % dir
+		last_error = "%s/tables.csv names no table (missing or empty)" % dir
 		return false
 	for table: String in index:
 		var path := table_path(dir, table)
 		if not FileAccess.file_exists(path):
-			DataRepository.last_error = "tables.csv lists %s but %s is missing" % [table, path.trim_prefix(dir + "/")]
+			last_error = "tables.csv lists %s but %s is missing" % [table, path.trim_prefix(dir + "/")]
 			return false
-	DataRepository.last_error = ""
+	last_error = ""
 	return true
 
 ## The index's folders, distinct and sorted — the balance files' load order.
-static func table_folders(dir: String) -> Array[String]:
+static func _table_folders(dir: String) -> Array[String]:
 	var out: Array[String] = []
 	for folder: String in _index(dir).values():
 		if not out.has(folder):
@@ -127,36 +129,36 @@ static func table_folders(dir: String) -> Array[String]:
 
 ## The folders of what the screens draw by (LookTables.number), and the others, the rules' (DataRepository.bal).
 static func balance_folders(dir: String, of_the_screens: bool) -> Array[String]:
-	return table_folders(dir).filter(func(folder: String) -> bool: return folder.begins_with(SCREENS) == of_the_screens)
+	return _table_folders(dir).filter(func(folder: String) -> bool: return folder.begins_with(__SCREENS) == of_the_screens)
 
 
 ## Whether `table` is one the screens draw by, which no rule reads.
-static func is_of_the_screens(dir: String, table: String) -> bool:
-	return String(_index(dir).get(table, "")).begins_with(SCREENS)
+static func _is_of_the_screens(dir: String, table: String) -> bool:
+	return String(_index(dir).get(table, "")).begins_with(__SCREENS)
 
 
 ## The balance.csv of each of the indexed `folders` (all of them where none is named) merged into one
 ## key -> value dict. A key in two files is an error naming both; {} on any failure.
-static func load_balance(dir: String, folders: Array[String] = table_folders(dir)) -> Dictionary:
+static func load_balance(dir: String, folders: Array[String] = _table_folders(dir)) -> Dictionary:
 	var out := {}
 	var where := {}
 	if folders.is_empty():
-		DataRepository.last_error = "%s/tables.csv names no folder (missing or empty)" % dir
+		last_error = "%s/tables.csv names no folder (missing or empty)" % dir
 		return {}
 	for folder in folders:
 		var path := dir + "/" + folder + "/balance.csv"
 		if not FileAccess.file_exists(path):
 			continue
 		var rows := parse_csv(path, ["key", "value"])
-		if DataRepository.last_error != "":
+		if last_error != "":
 			return {}
 		for r in rows:
 			var key := String(r["key"])
 			if where.has(key):
-				DataRepository.last_error = "balance key %s is in both %s/balance.csv and %s/balance.csv" % [
+				last_error = "balance key %s is in both %s/balance.csv and %s/balance.csv" % [
 					key, where[key], folder]
 				return {}
 			where[key] = folder
 			out[key] = float(r["value"])
-	DataRepository.last_error = ""
+	last_error = ""
 	return out

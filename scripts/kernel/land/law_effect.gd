@@ -3,11 +3,11 @@ extends WordedRow
 ## What a law does while it has a value, or once when it gets it: a row of
 ## data/realm/law_effects.csv. LawEffects pays them; DevelopmentSystem pays the ones on an axis.
 
-const TIMINGS: Array[String] = ["once", "monthly"]
+const __TIMINGS: Array[String] = ["once", "monthly"]
 const PACE := "pace"
 const MARK := "morale_mark"
 const FLAG := "flag"
-## A channel with this prefix moves a development axis, never a metric (DevelopmentSystem.law_drift
+## A channel with this prefix moves a development axis, never a metric (DevelopmentSystem._law_drift
 ## pays it).
 const DEV_PREFIX := "dev_"
 
@@ -41,7 +41,7 @@ static func of(line: CsvLine) -> LawEffect:
 	out.once = line.text("timing") == "once"
 	out.share = line.text("share")
 	out.reason = line.text("reason")
-	if not line.text("timing") in TIMINGS:
+	if not line.text("timing") in __TIMINGS:
 		line.wrong("timing", "an effect is paid once or monthly")
 	if not out.share in [PEOPLE, ARMY, UNIT, FLAT]:
 		line.wrong("share", "\"%s\" is nobody who pays" % out.share)

@@ -2,7 +2,7 @@ class_name TownStock
 extends StateRecord
 ## Strategic goods by whose they are: the crown's, the lord's, and the houses', which the crown may
 ## buy. A town's (Town.stock) are in supply units (TownStores); a month's goods on
-## their way to a town are one too, in gold (TownStores.month_inflow). A StateRecord
+## their way to a town are one too, in gold (TownStores._month_inflow). A StateRecord
 ## (docs/architecture/KERNEL_INTERNALS.md §4).
 
 const POOLS: Array[String] = ["crown", "lord", "house"]

@@ -1,7 +1,5 @@
 extends GutTest
 const SuiteData := preload("res://tests/suite_data.gd")
-const Roster := preload("res://scripts/kernel/force/military_roster.gd")
-const Commanders := preload("res://scripts/kernel/force/military_commanders.gd")
 var repo: DataRepository
 var state: GameState
 var province: String
@@ -36,7 +34,7 @@ func _unit(code: String, arm: String, count: int, parts: Array) -> Unit:
 		"is_naval": false, "source_parts": parts})
 
 func _initialize() -> Answer:
-	return MilitaryBootstrap.initialize(repo, state)
+	return MilitaryBootstrap._initialize(repo, state)
 
 func _counts(field: String, value: String) -> int:
 	var total := 0
@@ -52,7 +50,7 @@ func test_initial_cavalry_uses_personnel_and_weighted_population_origins() -> vo
 	arms["cavalry"].urban_rate = 0.03
 	state.force.put_unit("u", _unit("u", "cavalry", 90, [_source(province, "cavalry", 90, 2)]))
 	assert_true(_initialize().is_ok())
-	assert_eq(Roster.fit(state, "u"), 180)
+	assert_eq(MilitaryRoster.fit(state, "u"), 180)
 	assert_eq(_counts("source_population_field", "rural_population"), 160)
 	assert_eq(_counts("source_population_field", "urban_population"), 20)
 	assert_eq(_counts("identity", "noble"), 9)
@@ -75,7 +73,7 @@ func test_pooled_train_retains_each_contributing_province() -> void:
 	state.force.put_unit("train", _unit("train", "artillery", 5,
 		[_source(province, "artillery", 2, 8), _source(second, "artillery", 3, 8)]))
 	assert_true(_initialize().is_ok())
-	assert_eq(Roster.fit(state, "train"), 40)
+	assert_eq(MilitaryRoster.fit(state, "train"), 40)
 	assert_eq(_counts("source_province", province), 16)
 	assert_eq(_counts("source_province", second), 24)
 	assert_eq(_counts("source_population_field", "rural_population"), 0)
@@ -83,18 +81,18 @@ func test_pooled_train_retains_each_contributing_province() -> void:
 func test_no_partial_people_when_commander_pool_is_short() -> void:
 	state.force.put_unit("a", _unit("a", "infantry", 100, [_source(province, "infantry", 100, 1)]))
 	state.force.put_unit("b", _unit("b", "infantry", 100, [_source(province, "infantry", 100, 1)]))
-	var before := SaveLoad.state_hash(state)
+	var before := SaveLoad._state_hash(state)
 	assert_false(_initialize().is_ok())
-	assert_eq(SaveLoad.state_hash(state), before)
+	assert_eq(SaveLoad._state_hash(state), before)
 
 func test_repeated_initialization_after_json_does_not_enlist_twice() -> void:
 	state.force.put_unit("u", _unit("u", "infantry", 100, [_source(province, "infantry", 100, 1)]))
 	assert_true(_initialize().is_ok())
-	var before := SaveLoad.state_hash(state)
+	var before := SaveLoad._state_hash(state)
 	state = SuiteData.reloaded(state)
 	assert_true(_initialize().is_ok())
-	assert_eq(SaveLoad.state_hash(state), before)
-	assert_eq(Roster.fit(state, "u"), 100)
+	assert_eq(SaveLoad._state_hash(state), before)
+	assert_eq(MilitaryRoster.fit(state, "u"), 100)
 
 func test_every_real_unit_has_a_unique_eligible_commander_without_extra_heads() -> void:
 	repo = SuiteData.repo()
@@ -108,11 +106,11 @@ func test_every_real_unit_has_a_unique_eligible_commander_without_extra_heads() 
 		var person := UnitRoster.commander_of(state, code)
 		if person != "":
 			assert_false(assigned.has(person), "no commander can occupy two military units")
-			assert_true(Commanders.eligible_for_unit(repo, state, code, person), code)
+			assert_true(MilitaryCommanders.eligible_for_unit(repo, state, code, person), code)
 			assigned[person] = true
-		assert_lte(Roster.living(state, code), int(repo.bal("army_living_cap_men")))
-		living += Roster.living(state, code)
-		places += Roster.unit_capacity(repo, state.force.army_roster[code])
+		assert_lte(MilitaryRoster.living(state, code), int(repo.bal("army_living_cap_men")))
+		living += MilitaryRoster.living(state, code)
+		places += MilitaryRoster.unit_capacity(repo, state.force.army_roster[code])
 	# the split-off leaves are commanded too, by officers named among their own people
 	assert_eq(assigned.size(), state.force.army_roster.size(), "every opening unit has its commander")
 	assert_gt(state.force.army_roster.size(), ArmySplit.opening_sources(repo).roster.size(), "the opening has split-off leaves")
@@ -120,22 +118,22 @@ func test_every_real_unit_has_a_unique_eligible_commander_without_extra_heads() 
 
 func test_invalid_origin_and_partial_initialization_are_atomic() -> void:
 	state.force.put_unit("u", _unit("u", "infantry", 100, [_source("unknown", "infantry", 100, 1)]))
-	var before := SaveLoad.state_hash(state)
+	var before := SaveLoad._state_hash(state)
 	assert_false(_initialize().is_ok())
-	assert_eq(SaveLoad.state_hash(state), before)
+	assert_eq(SaveLoad._state_hash(state), before)
 	state.force.put_roster("partial", UnitRoster.from_dict({"cohort_ids": []}))
-	before = SaveLoad.state_hash(state)
+	before = SaveLoad._state_hash(state)
 	assert_false(_initialize().is_ok())
-	assert_eq(SaveLoad.state_hash(state), before)
+	assert_eq(SaveLoad._state_hash(state), before)
 
 func test_completed_marker_cannot_hide_missing_cohort() -> void:
 	state.force.put_unit("u", _unit("u", "infantry", 100, [_source(province, "infantry", 100, 1)]))
 	assert_true(_initialize().is_ok())
 	var ids: Array = state.force.military_rosters["u"]["cohort_ids"]
 	state.force.drop_cohort(ids[0])
-	var before := SaveLoad.state_hash(state)
+	var before := SaveLoad._state_hash(state)
 	assert_false(_initialize().is_ok(), "a marker is not proof of a complete roster")
-	assert_eq(SaveLoad.state_hash(state), before)
+	assert_eq(SaveLoad._state_hash(state), before)
 
 func test_opening_partitions_personnel_before_capped_mobilization() -> void:
 	state.land.set_people(province, "rural_population", 10000)
@@ -155,7 +153,7 @@ func test_opening_partitions_personnel_before_capped_mobilization() -> void:
 		var living: Array = []
 		var officers := 0
 		for code: String in state.force.army_roster:
-			living.append(Roster.living(state, code))
+			living.append(MilitaryRoster.living(state, code))
 			if state.force.military_rosters[code].commander_id != "": officers += 1
 		assert_eq(living, [625, 625, 625, 625] if count == 2500 else [601, 600])
 		assert_eq(_counts("source_province", province), count)
@@ -164,7 +162,7 @@ func test_opening_partitions_personnel_before_capped_mobilization() -> void:
 func test_opening_leaf_takes_the_second_officer_from_its_own_people() -> void:
 	state.land.set_people(province, "rural_population", 10000)
 	state.land.set_people(province, "urban_population", 10000)
-	var second := Commanders.pick(SuiteData.repo(), state, repo.resolve_realm("player_realm"), "infantry", {"char_captain_hale": true})
+	var second := MilitaryCommanders.pick(SuiteData.repo(), state, repo.resolve_realm("player_realm"), "infantry", {"char_captain_hale": true})
 	repo.commissions[second] = SuiteData.repo().commissions[second]
 	state.force.army_roster = {"u": _unit("u", "infantry", 1201, [_source(province, "infantry", 1201, 1)])}
 	var row := state.force.unit_to_write("u")
@@ -177,20 +175,20 @@ func test_opening_leaf_takes_the_second_officer_from_its_own_people() -> void:
 	var officers: Array = []
 	for code: String in ["u", "u:living:v2:1"]:
 		officers.append(String(state.force.military_rosters[code].commander_id))
-		assert_true(Commanders.eligible_for_unit(repo, state, code, officers[-1]), code)
+		assert_true(MilitaryCommanders.eligible_for_unit(repo, state, code, officers[-1]), code)
 	officers.sort()
 	var expected := ["char_captain_hale", second]
 	expected.sort()
 	assert_eq(officers, expected)
-	assert_eq([Roster.living(state, "u"), Roster.living(state, "u:living:v2:1")], [601, 600])
+	assert_eq([MilitaryRoster.living(state, "u"), MilitaryRoster.living(state, "u:living:v2:1")], [601, 600])
 	assert_eq(_counts("source_province", province), 1201)
 
 func test_opening_bad_provenance_refuses_without_reservations() -> void:
 	for parts: Array in [[_source(province, "infantry", 99, 1)], [_source(province, "infantry", 100, 2)]]:
 		state.force.army_roster = {"u": _unit("u", "infantry", 100, parts)}
-		var before := SaveLoad.state_hash(state)
+		var before := SaveLoad._state_hash(state)
 		assert_false(_initialize().is_ok())
-		assert_eq(SaveLoad.state_hash(state), before)
+		assert_eq(SaveLoad._state_hash(state), before)
 
 func test_opening_never_consolidates_below_cap_sources() -> void:
 	repo.commissions = SuiteData.repo().commissions
@@ -198,8 +196,8 @@ func test_opening_never_consolidates_below_cap_sources() -> void:
 		"v": _unit("v", "infantry", 400, [_source(province, "infantry", 400, 1)])}
 	assert_true(_initialize().is_ok())
 	assert_eq(state.force.army_roster.size(), 2)
-	assert_eq(Roster.living(state, "u"), 400)
-	assert_eq(Roster.living(state, "v"), 400)
+	assert_eq(MilitaryRoster.living(state, "u"), 400)
+	assert_eq(MilitaryRoster.living(state, "v"), 400)
 
 
 ## A save whose people do not add up, or whose officer may not command, is refused as it is loaded.
@@ -215,6 +213,6 @@ func test_an_army_that_does_not_hold_together_is_refused_at_loading() -> void:
 			func(s: GameState) -> void: s.force.military_rosters["u"].commander_id = "you"]:
 		var broken := SuiteData.load_save(repo, saved)
 		harm.call(broken)
-		var before := SaveLoad.state_hash(broken)
+		var before := SaveLoad._state_hash(broken)
 		assert_false(MilitaryBootstrap.check_loaded(repo, broken).is_ok())
-		assert_eq(SaveLoad.state_hash(broken), before)
+		assert_eq(SaveLoad._state_hash(broken), before)

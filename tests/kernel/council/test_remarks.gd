@@ -30,7 +30,7 @@ func __month(tick: int, seats: Array[String] = ALL) -> Change.Entry:
 	s.tick = tick
 	var report := TickReport.new()
 	report.tick = tick
-	report.concerns = seats.map(func(seat: String) -> Dictionary: return {"seat": seat})
+	report.concerns.assign(seats.map(func(seat: String) -> Concern: return Concern.new(seat)))
 	Remarks.settle_month(data, s, report)
 	s.court.hear([], true)   # the king hears them all
 	return s.court.remarks.back() if not s.court.remarks.is_empty() and s.court.remarks.back().tick == tick else null
@@ -50,7 +50,7 @@ func test_the_words_name_the_place_and_the_dead() -> void:
 	var said := __month(10)
 	assert_eq(said.source, String(s.people.council["marshal"]))
 	assert_eq(said.reason, Remarks.of(data, s, 10, said.source))
-	var words := Words.text(NameAnswers.of(data, s), said.reason)
+	var words := Words.text(NameAnswers._of(data, s), said.reason)
 	assert_string_contains(words, TestDeeds.FIELD)
 	assert_string_contains(words, "410")
 
@@ -91,10 +91,10 @@ func test_a_standing_order_is_no_matter() -> void:
 	TestDeeds.report(s, 1, false, 410)
 	s.tick = 10
 	var report := TickReport.new()
-	report.suggestions = [{"seat": "marshal", "source": "standing"}]
+	report.suggestions = [Suggestion.new("marshal", null, "", "", Suggestion.STANDING)]
 	Remarks.settle_month(data, s, report)
 	assert_eq(s.court.remarks.size(), 0)
-	report.suggestions = [{"seat": "marshal", "source": "concern"}]
+	report.suggestions = [Suggestion.new("marshal")]
 	Remarks.settle_month(data, s, report)
 	assert_eq(s.court.remarks.size(), 1)
 
@@ -165,7 +165,7 @@ func test_every_line_fills_in_both_languages() -> void:
 		var said := {}
 		for locale: String in ["en", "zh"]:
 			TranslationServer.set_locale(locale)
-			said[locale] = Words.text(NameAnswers.of(data, s), Msg.make(key, params[kind]))
+			said[locale] = Words.text(NameAnswers._of(data, s), Msg.make(key, params[kind]))
 			assert_false(String(said[locale]).contains("{"), said[locale])
 		assert_ne(said["en"], said["zh"], "worded in Chinese")
 	assert_eq(spoken.size(), params.size(), "every kind of deed has a line")

@@ -5,7 +5,7 @@ extends GutTest
 
 func test_every_number_of_the_screens_is_there() -> void:
 	var seen := 0
-	for folder in DataCsv.table_folders("res://data"):
+	for folder in DataCsv._table_folders("res://data"):
 		if not folder.begins_with("screens/"):
 			continue
 		for row: Dictionary in DataCsv.parse_csv("res://data/%s/balance.csv" % folder, ["key", "value"]):

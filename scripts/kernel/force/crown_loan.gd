@@ -2,7 +2,7 @@ class_name CrownLoan
 extends Obligation
 ## One loan the crown has not yet repaid: an entry of RealmData.loans, in the order of their ids
 ## (CrownLoans makes, moves and strikes them). A StateRecord (docs/architecture/KERNEL_INTERNALS.md
-## §4): read its fields, write it on the record CrownLoan.edit_of hands out. It is owed `to` a
+## §4): read its fields, write it on the record CrownLoan._edit_of hands out. It is owed `to` a
 ## house of the realm by its family, to CrownLoans.GUILDS, or to a foreign kingdom by its code; one
 ## that is broken is in default, and a town's revenue pays off what is `left`.
 
@@ -23,18 +23,18 @@ func _new_part(_field: String) -> StateRecord:
 
 
 ## The loan with the id, or null.
-static func of(state: GameState, p_id: int) -> CrownLoan:
+static func _of(state: GameState, p_id: int) -> CrownLoan:
 	var at := __index(state, p_id)
 	return state.realm.loans[at] if at >= 0 else null
 
 
 ## The loan with the id to write, or null.
-static func edit_of(state: GameState, p_id: int) -> CrownLoan:
+static func _edit_of(state: GameState, p_id: int) -> CrownLoan:
 	return state.realm.loan_to_write(p_id)
 
 
 ## The loan with the id is closed: the crown owes nothing on it any more.
-static func strike(state: GameState, p_id: int) -> void:
+static func _strike(state: GameState, p_id: int) -> void:
 	state.realm.strike_loan(p_id)
 
 
@@ -54,7 +54,7 @@ class Security:
 	const MANOR := "manor"
 	const TARIFF := "tariff"
 	var kind := ""
-	@export_group(UNLESS_AT_REST)
+	@export_group(_UNLESS_AT_REST)
 	var cell := -1
 	var burg := ""
 
@@ -75,7 +75,7 @@ class Security:
 		if not words is Dictionary or (words as Dictionary).size() != 1:
 			return null
 		var d: Dictionary = words
-		if d.has(MANOR) and GameState.is_whole_count(d[MANOR]):
+		if d.has(MANOR) and SavedValues.is_whole_count(d[MANOR]):
 			return of_manor(int(d[MANOR]))
 		if d.has(TARIFF) and d[TARIFF] is String:
 			return of_tariff(String(d[TARIFF]))
@@ -91,3 +91,10 @@ class Security:
 	## Between two of a kind: the lower cell or burg code.
 	func before(other: Security) -> bool:
 		return cell < other.cell if kind == MANOR else burg < other.burg
+
+
+	## As a letter names it.
+	func said() -> Dictionary:
+		if kind == MANOR:
+			return Msg.make("letter.loan.security_manor", {"manor": cell})
+		return Msg.make("letter.loan.security_tariff", {"town": burg})

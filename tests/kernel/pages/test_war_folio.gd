@@ -20,18 +20,18 @@ func before_each() -> void:
 
 
 func _rows(key: String) -> Dictionary:
-	for s in WarFolio.sections(repo, state, code):
+	for s in WarFolio._sections(repo, state, code):
 		if s.key == key:
 			var out := {}
-			for row: Dictionary in s.rows:
-				out[_said(row["label"])] = _said(row["text"])
+			for row in s.rows:
+				out[_said(row.label)] = _said(row.text)
 			return out
 	return {}
 
 
 func test_the_page_carries_the_six_sections_in_order() -> void:
-	var keys: Array = WarFolio.sections(repo, state, code).map(func(s: WarFolio.Section) -> String: return s.key)
-	assert_eq(keys, WarFolio.SECTIONS)
+	var keys: Array = WarFolio._sections(repo, state, code).map(func(s: WarFolio.Section) -> String: return s.key)
+	assert_eq(keys, WarFolio._SECTIONS)
 
 
 func test_composition_counts_each_arm_and_the_figures() -> void:
@@ -59,18 +59,18 @@ func test_morale_names_its_mark_and_the_months_drift() -> void:
 
 
 func test_ground_gives_the_grid_reference() -> void:
-	var at := WarRoom.believed_position(repo, state, Units.row(repo, code))
-	var sheet: Dictionary = WarSheets.series(repo)[WarSheets.sheet_of(repo, at)]
+	var at := WarRoom._believed_position(repo, state, Units.row(repo, code))
+	var sheet := WarSheets.series(repo)[WarSheets.sheet_of(repo, at)]
 	assert_eq(_rows("ground")["Place"], WarSheets.grid_ref(repo, sheet, at))
 
 
 func test_a_foreign_regiment_gets_only_its_headcount_word() -> void:
 	var foreign := _foreign()
-	var secs := WarFolio.sections(repo, state, foreign)
+	var secs := WarFolio._sections(repo, state, foreign)
 	assert_eq(secs.size(), 1)
 	assert_eq(secs[0].key, "composition")
-	assert_eq(_said(secs[0].rows[0]["text"]),
-		Words.text(NameAnswers.of(repo, state), Intel.magnitude(repo, ArmySystem.headcount(repo, Units.row(repo, foreign)))))
+	assert_eq(_said(secs[0].rows[0].text),
+		Words.text(NameAnswers._of(repo, state), Intel.magnitude(repo, ArmySystem.headcount(repo, Units.row(repo, foreign)))))
 
 
 func test_drills_are_only_the_clips_the_model_has() -> void:
@@ -92,15 +92,15 @@ func test_a_defend_clip_gets_its_own_tab() -> void:
 
 
 func test_figures_follow_the_strength_tiers() -> void:
-	assert_eq(WarFolio.figures(repo, state, code), 9)
+	assert_eq(WarFolio._figures(repo, state, code), 9)
 	ArmySystem.ensure(repo, state)
 	var heads := ArmySystem.headcount(repo, Units.row(repo, code))
 	@warning_ignore("integer_division")
 	assert_true(People.move(repo, state, code, "fit", "wounded", heads / 2, "half_wounded").is_ok())   # 500 fit per mille -> depleted
-	assert_eq(WarFolio.figures(repo, state, code), 6)
+	assert_eq(WarFolio._figures(repo, state, code), 6)
 	@warning_ignore("integer_division")
 	assert_true(People.move(repo, state, code, "fit", "wounded", heads - heads / 10 - People.count(state, code, "wounded"), "remnant_wounded").is_ok())   # ~100 -> remnants
-	assert_eq(WarFolio.figures(repo, state, code), 3)
+	assert_eq(WarFolio._figures(repo, state, code), 3)
 
 
 func _foreign() -> String:
@@ -116,7 +116,7 @@ func _foreign() -> String:
 func test_dev_mode_foreign_regiment_gets_all_six_sections() -> void:
 	var was := DevMode.on
 	DevMode.on = true
-	var secs := WarFolio.sections(repo, state, _foreign())
+	var secs := WarFolio._sections(repo, state, _foreign())
 	DevMode.on = was
 	var keys: Array = secs.map(func(s: WarFolio.Section) -> String: return s.key)
 	assert_eq(keys, ["composition", "arms", "morale", "supply", "ground", "march"])
@@ -135,7 +135,7 @@ func test_march_under_orders_names_destination_and_arrival() -> void:
 	ArmyRoute.set_march(repo, state, code, from + Vector2(30, 0))
 	var rows := _rows("march")
 	var dest := ArmyRoute.destination_of(repo, state, code)
-	var sheet: Dictionary = WarSheets.series(repo)[WarSheets.sheet_of(repo, dest)]
+	var sheet := WarSheets.series(repo)[WarSheets.sheet_of(repo, dest)]
 	assert_eq(rows["Bound for"], WarSheets.grid_ref(repo, sheet, dest))
 	assert_true(rows.has("Arrives"))
 	assert_true(rows.has("Readiness weights"))
@@ -155,10 +155,10 @@ func test_garrison_adds_its_morale_row() -> void:
 	assert_ne(held, "", "the pack has a land unit on a crown town's seat")
 	var morale := {}
 	var supply := {}
-	for sec in WarFolio.sections(repo, state, held):
+	for sec in WarFolio._sections(repo, state, held):
 		var out := {}
-		for row: Dictionary in sec.rows:
-			out[_said(row["label"])] = _said(row["text"])
+		for row in sec.rows:
+			out[_said(row.label)] = _said(row.text)
 		if sec.key == "morale":
 			morale = out
 		elif sec.key == "supply":
@@ -176,12 +176,12 @@ func test_a_standing_regiment_reads_the_town_that_tops_it_up() -> void:
 		var held := SupplyLines.home_town(repo, state, c)
 		if held == "" or ArmySeats.seated_in(repo, state, c) != "":
 			continue
-		for sec in WarFolio.sections(repo, state, c):
+		for sec in WarFolio._sections(repo, state, c):
 			if sec.key != "supply":
 				continue
-			for row: Dictionary in sec.rows:
-				if _said(row["label"]) == "Line":
-					assert_string_contains(_said(row["text"]), "%s tops it up" % repo.burgs[held].label)
+			for row in sec.rows:
+				if _said(row.label) == "Line":
+					assert_string_contains(_said(row.text), "%s tops it up" % repo.burgs[held].label)
 					return
 	fail_test("no standing regiment in a realm town, or no Line row")
 
@@ -213,9 +213,9 @@ func test_the_order_row_tells_the_seat_from_the_camp_and_the_field() -> void:
 	var camp := Regiment.edit_of(state, camped).camp_part()
 	camp.site = Regiment.Site.new(state.force.regiments[camped].at())
 	camp.build_progress = 400
-	for phase: String in WarFolio.CAMP_WORDS:
+	for phase: String in WarFolio._CAMP_WORDS:
 		camp.phase = phase
-		assert_eq(_rows("march")["Order"], _said(WarFolio.order_word(WarFolio.CAMP_WORDS[phase])))
+		assert_eq(_rows("march")["Order"], _said(WarFolio._order_word(WarFolio._CAMP_WORDS[phase])))
 
 
 func test_matchups_are_named_per_arm() -> void:
@@ -225,16 +225,16 @@ func test_matchups_are_named_per_arm() -> void:
 
 func test_a_piece_of_kit_two_arms_share_is_shown_once() -> void:
 	var seen := {}
-	for s: Dictionary in WarFolioPage.of(WarFolio.sections(repo, state, code)):
-		if String(s["key"]) != "arms":
+	for s: Dictionary in WarFolioPage.of(WarFolio._sections(repo, state, code)):
+		if s.key != "arms":
 			continue
-		for row: Dictionary in s["rows"]:
-			var label := _said(row["label"])
+		for row: WarFolio.Row in s.rows:
+			var label := _said(row.label)
 			assert_false(seen.has(label), "%s listed twice" % label)
 			seen[label] = true
-	for arm: Dictionary in WarFolio.arms_of(repo, state, code):
-		for piece in KitPiece.kit_of(arm["arm"]):
-			assert_true(seen.has(piece.label), "%s of the %s" % [piece.label, arm["arm"]])
+	for arm: String in WarFolio._arms_of(repo, state, code):
+		for piece in KitPiece.kit_of(arm):
+			assert_true(seen.has(piece.label), "%s of the %s" % [piece.label, arm])
 
 
 func test_the_readiness_row_gives_its_four_parts_and_hides_training() -> void:
@@ -251,16 +251,16 @@ func test_the_readiness_row_gives_its_four_parts_and_hides_training() -> void:
 
 
 func test_every_order_has_a_word() -> void:
-	for order: String in [ArmySystem.ORDER_MARCH, ArmySystem.ORDER_GARRISON, ArmySystem.ORDER_STANDBY, "afield", "camped"] + WarFolio.CAMP_WORDS.values():
+	for order: String in [ArmySystem.ORDER_MARCH, ArmySystem.ORDER_GARRISON, ArmySystem.ORDER_STANDBY, "afield", "camped"] + WarFolio._CAMP_WORDS.values():
 		var key := "army.order." + order
 		assert_ne(String(TranslationServer.translate(key)), key, "the table words " + key)
-	assert_eq(WarFolio.order_word(ArmySystem.ORDER_GARRISON), Msg.make("army.order.garrison"))
+	assert_eq(WarFolio._order_word(ArmySystem.ORDER_GARRISON), Msg.make("army.order.garrison"))
 
 
 func test_the_line_row_names_its_supply_point() -> void:
 	state.march.drop_line(code)
 	var none := String(_rows("supply")["Line"])
-	var refill := Words.text(NameAnswers.of(repo, state), SupplyLines.refill_words(repo, state, code))
+	var refill := Words.text(NameAnswers._of(repo, state), SupplyLines.refill_words(repo, state, code))
 	assert_eq(none, "no supply point" + ("" if refill == "" else "; " + refill))
 	var town: String = TownStores.realm_towns(repo, state)[0]
 	state.march.set_line(code, SupplyLines._new_record(town, 1500, 1))
@@ -320,17 +320,17 @@ func test_the_battle_stance_is_on_the_march_page() -> void:
 	var foe: String = (state.force.foes.keys() as Array)[0]
 	DevMode.on = true
 	var rows := {}
-	for s in WarFolio.sections(repo, state, foe):
-		for row: Dictionary in s.rows:
-			rows[_said(row["label"])] = _said(row["text"])
+	for s in WarFolio._sections(repo, state, foe):
+		for row in s.rows:
+			rows[_said(row.label)] = _said(row.text)
 	DevMode.on = false
 	assert_false(rows.has("Battle stance"), "not a foe's, even in dev mode")
 
 
 func _brief_rows(c: String) -> Dictionary:
 	var out := {}
-	for row: Dictionary in WarFolio.brief(repo, state, c)["rows"]:
-		out[_said(row["label"])] = _said(row["text"])
+	for row in WarFolio._brief(repo, state, c).rows:
+		out[_said(row.label)] = _said(row.text)
 	return out
 
 
@@ -338,9 +338,9 @@ func _brief_rows(c: String) -> Dictionary:
 ## read at a glance, in order.
 func test_the_brief_names_the_regiment_and_carries_its_glance_rows_in_order() -> void:
 	var reg := Units.row(repo, code)
-	var b := WarFolio.brief(repo, state, code)
-	assert_eq(String(b["title"]), reg.label)
-	var labels: Array = (b["rows"] as Array).map(func(r: Dictionary) -> String: return _said(r["label"]))
+	var b := WarFolio._brief(repo, state, code)
+	assert_eq(b.title, reg.label)
+	var labels: Array = b.rows.map(func(r: WarFolio.Row) -> String: return _said(r.label))
 	assert_eq(labels, ["Under arms", "Arms", "Morale", "Supplies", "Line", "Ground", "Order", "Pace"])
 
 
@@ -349,9 +349,10 @@ func test_the_brief_counts_heads_by_arm_and_the_fit() -> void:
 	var heads := ArmySystem.headcount(repo, reg)
 	var rows := _brief_rows(code)
 	assert_eq(rows["Under arms"], WarRoom.group(heads), "no wounded: the bare figure")
-	for a: Dictionary in WarFolio.arms_of(repo, state, code):
-		var label := LookTables.all().resource_icons[String(a["arm"])].label
-		assert_true(rows["Arms"].contains("%s %s" % [label, WarRoom.group(int(a["heads"]))]), String(a["arm"]))
+	var men := WarFolio._arms_of(repo, state, code)
+	for a in men:
+		var label := LookTables.all().resource_icons[a].label
+		assert_true(rows["Arms"].contains("%s %s" % [label, WarRoom.group(men[a])]), a)
 	ArmySystem.ensure(repo, state)
 	assert_true(People.move(repo, state, code, "fit", "wounded", 100, "brief_wounded").is_ok())
 	assert_eq(_brief_rows(code)["Under arms"], "%s · %s fit" % [WarRoom.group(heads), WarRoom.group(heads - 100)])
@@ -377,10 +378,10 @@ func test_the_brief_gives_morale_and_the_stores_days() -> void:
 
 func test_the_briefs_order_names_a_march_with_its_end_and_days() -> void:
 	var reg := Units.row(repo, code)
-	assert_eq(_brief_rows(code)["Order"], _said(WarFolio.order_word(ArmyRoute.order_of(repo, state, code))))
+	assert_eq(_brief_rows(code)["Order"], _said(WarFolio._order_word(ArmyRoute.order_of(repo, state, code))))
 	ArmyRoute.set_march(repo, state, code, Units.position_of(repo, state, reg) + Vector2(30, 0))
 	var dest := ArmyRoute.destination_of(repo, state, code)
-	var sheet: Dictionary = WarSheets.series(repo)[WarSheets.sheet_of(repo, dest)]
+	var sheet := WarSheets.series(repo)[WarSheets.sheet_of(repo, dest)]
 	var days := MarchForecast.days_to_arrival(repo, state, code)
 	assert_eq(_brief_rows(code)["Order"], _said(Msg.make("army.folio.march_to", {"order": Msg.make("army.order.march"),
 		"n": days, "grid": WarSheets.grid_ref(repo, sheet, dest)})))
@@ -388,12 +389,12 @@ func test_the_briefs_order_names_a_march_with_its_end_and_days() -> void:
 
 func test_a_foreign_regiments_brief_is_only_its_headcount_word() -> void:
 	var foreign := _foreign()
-	var b := WarFolio.brief(repo, state, foreign)
-	assert_eq((b["rows"] as Array).size(), 1)
-	assert_eq(_said(b["rows"][0]["text"]),
-		Words.text(NameAnswers.of(repo, state), Intel.magnitude(repo, ArmySystem.headcount(repo, Units.row(repo, foreign)))))
+	var b := WarFolio._brief(repo, state, foreign)
+	assert_eq(b.rows.size(), 1)
+	assert_eq(_said(b.rows[0].text),
+		Words.text(NameAnswers._of(repo, state), Intel.magnitude(repo, ArmySystem.headcount(repo, Units.row(repo, foreign)))))
 
 
 ## A row's label or text as the folio shows it (a sentence or a message).
 func _said(x: Variant) -> String:
-	return Words.text(NameAnswers.of(repo, state), x)
+	return Words.text(NameAnswers._of(repo, state), x)

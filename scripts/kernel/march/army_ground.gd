@@ -32,7 +32,7 @@ static func garrison_town(repo: DataRepository, state: GameState, code: String) 
 ## The ground every OTHER land unit holds now, metres — a column on the march
 ## too (it stands somewhere, and clearance counts it); a fleet none. Built per
 ## settle (arrivals are rare), never per frame.
-static func held_taken(repo: DataRepository, state: GameState, except_code: String) -> Dictionary:
+static func held_taken(repo: DataRepository, state: GameState, except_code: String) -> CampSlots.Taken:
 	var taken := CampSlots.new_taken(repo)
 	var all := ArmySystem.roster(repo, state)
 	for c: String in all:
@@ -43,14 +43,14 @@ static func held_taken(repo: DataRepository, state: GameState, except_code: Stri
 
 
 ## Hold the ground the unit of roster row `reg` stands on; a fleet holds none.
-static func take_unit(repo: DataRepository, state: GameState, taken: Dictionary, reg: Unit) -> void:
+static func take_unit(repo: DataRepository, state: GameState, taken: CampSlots.Taken, reg: Unit) -> void:
 	if not reg.is_naval:
 		CampSlots.take(taken, MapCoords.pack_to_metres(repo, Units.position_of(repo, state, reg)), CampSlots.unit_radius(repo, reg))
 
 
 ## Those of `codes` whom a battle left inside another unit's clearance (its blocks pass through one
 ## another) each go to the free slot nearest to where they stand; one on the march goes on from
-## there by the way it was ordered (ArmyRoute.resume_road). A unit on a town's seat keeps it, and one with no free slot its place.
+## there by the way it was ordered (ArmyRoute._resume_road). A unit on a town's seat keeps it, and one with no free slot its place.
 static func open_out(repo: DataRepository, state: GameState, codes: Array) -> void:
 	if not CampSlots.clearance_on(repo):
 		return
@@ -78,7 +78,7 @@ static func __step_aside(repo: DataRepository, state: GameState, code: String, s
 		return
 	entry.x_m = slot.x
 	entry.y_m = slot.y
-	ArmyRoute.resume_road(repo, state, code)
+	ArmyRoute._resume_road(repo, state, code)
 
 
 ## The unit of `entry` stands at `p_m`; where it is bound stays.
@@ -286,7 +286,7 @@ static func defenders_of(repo: DataRepository, state: GameState, town: String) -
 	var codes: Array = state.force.foes.keys()
 	codes.sort()
 	for c: String in codes:
-		if ArmySystem.realm_of(repo, c, state) == holder \
+		if Units.realm_of(repo, c, state) == holder \
 				and state.force.foes[c].order != ArmySystem.ORDER_MARCH \
 				and ArmySystem.fit_count(repo, state, c) > 0 \
 				and (SiegeGround.at_town(repo, state, c, town) if state.force.foes[c].garrison_of == "" else TownMilitia.at_post(repo, state, c, town)):

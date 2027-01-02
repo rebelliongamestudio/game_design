@@ -19,7 +19,7 @@ signal swept
 signal opened
 
 var view: Map3DView
-var preview: GameState
+var preview: ReignAnswers
 ## The pack the map is of: a save of another swaps the pack under the title.
 var _map_id := ""
 var _yaw := 0.0
@@ -49,7 +49,7 @@ func _ready() -> void:
 	if preview == null:
 		preview = session.kernel.preview_campaign(int(LookTables.number("ui_title_seed")))
 	_map_id = session.kernel.data.map_id
-	view = Map3DView.create(session.kernel.data).feed(func() -> GameState: return preview,   # whose reign the map draws
+	view = Map3DView.create(session.kernel.data).feed(preview,   # whose reign the map draws
 		func() -> int: return session.clock.speed, func() -> float: return session.clock.day_progress,
 		Callable(), Callable(), session.frame_share)
 	_view_filter = view.mouse_filter
@@ -104,14 +104,14 @@ func _place() -> void:
 ## bar's distance, north up), over ui_title_sweep_s; `swept` when it lands.
 ## `to` is the reign the game opens on — a loaded save (Continue the
 ## Chronicle), whose home the camera is carried to; null is the preview's own.
-func sweep(to: GameState = null) -> void:
+func sweep(to: ReignAnswers = null) -> void:
 	var ctx := view.context() if view != null and _open else null
 	if ctx == null:
 		swept.emit.call_deferred()
 		return
 	_sweep_from = Vector2(_distance, wrapf(_yaw, -180.0, 180.0))
 	_sweep_home = _centre
-	_sweep_to = ctx.home(LandAnswers.new(ctx.repo, func() -> GameState: return to) if to != null else null)
+	_sweep_to = ctx.home(to.land if to != null else null)
 	_sweep_t = 0.0
 
 func _step_sweep(delta: float) -> void:
@@ -163,11 +163,9 @@ static func take_handed(s: Session) -> Map3DView:
 func caption() -> Dictionary:
 	return caption_of(session.kernel.data, preview)
 
-static func caption_of(data: DataRepository, reign: GameState) -> Dictionary:
-	var reign_now := func() -> GameState: return reign
-	var land := LandAnswers.new(data, reign_now)
-	var code := land.home_province()
+static func caption_of(data: DataRepository, reign: ReignAnswers) -> Dictionary:
+	var code := reign.land.home_province()
 	var seat: Burg = data.burgs.get(data.provinces[code].capital_burg) if data.provinces.has(code) else null
 	var town := seat.label if seat != null else data.province_label(code)
-	return {"place": town, "house": land.crown(),
-		"season": TimeAnswers.new(data, reign_now).season()}
+	return {"place": town, "house": reign.land.crown(),
+		"season": reign.time.season()}

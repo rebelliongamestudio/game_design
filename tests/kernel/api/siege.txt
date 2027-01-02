@@ -1,0 +1,375 @@
+What the rest of the game may use of scripts/kernel/siege (KERNEL_INTERNALS.md §1). Written by tools/module_api.gd.
+
+Occupation (StateRecord)
+	var town := ""
+	var occupier := ""
+	var from := ""
+	var house := ""
+	var host := ""
+	var by: Variant = ""
+	var day := 0
+	var cells: Dictionary = {}
+	var stores := 0
+	var days_held := 0
+	static func make(town_code: String, side: String, before: String, to_house: String, by_host: String, taker: Variant, today: int, houses_before: Dictionary) -> Occupation
+	static func occupier_of(state: GameState, cell: int) -> String
+	static func behind(state: GameState, host: String) -> Occupation
+	static func key_of(state: GameState) -> int
+	func hand_to(holder: String) -> void
+	func put_stores(units: int) -> void
+	func count_day() -> void
+	func now_before(cell: int, house: String) -> void
+	func let_go_of(cell: int) -> void
+	static func over(state: GameState, cell: int) -> Array[String]
+	func took_cell(cell: int) -> bool
+	static func from_dict(d: Dictionary) -> Occupation
+	func clone() -> Occupation
+
+Siege (StateRecord)
+	const COUNTRYSIDE := "countryside"
+	const SEA := "searoutes"
+	const GUNS_HERE := "guns_here"
+	const GUNS_LEFT := "guns_left"
+	var town := ""
+	var attacker := ""
+	var defender := ""
+	var hosts: Array[String] = []
+	var units: Array[String] = []
+	var task_id := ""
+	var opened_day := 0
+	var days := 0
+	var integrity := 0
+	var assault := false
+	var assault_due := false
+	var starved := false
+	var militia: Array[String] = []
+	var woken: Array[String] = []
+	var alloc: Dictionary = {}
+	var untold: Array[String] = []
+	var history: Array[Line] = []
+	var engines_built := 0
+	var engine_work := 0
+	var engine_wear := 0
+	var breach := false
+	var ladders := 0
+	var quiet_days := 0
+	var plan_order := 0
+	var entries: Dictionary[String, Entry] = {}
+	var stores := 0
+	var terms: SiegeOffer = null
+	var mine := 0
+	var tunnel: SiegeTunnel = null
+	class Entry
+		var group := ""
+		var x_m := 0
+		var y_m := 0
+		var inflow_share := 0
+		var closed_by := ""
+		static func make(group_code: String, at: Vector2i, share: int) -> Entry
+		func clone() -> Entry
+	class Line
+		var day := 0
+		var kind := ""
+		var tactic := ""
+		var from := 0
+		var to := 0
+		var engines := 0
+		var integrity := 0
+		var reason: Variant = ""
+		static func cut(today: int, tactic_code: String, had: int, has: int, why: Variant) -> Line
+		static func of_engines(today: int, what: String, standing: int, why: Variant) -> Line
+		static func breached(today: int, left: int, why: Variant) -> Line
+		static func of_ladders(today: int, what: String, why: Variant) -> Line
+		static func of_tunnel(today: int, what: String, why: Variant) -> Line
+		static func of_guns(today: int, what: String, why: Variant) -> Line
+		func clone() -> Line
+	static func from_dict(d: Dictionary) -> Siege
+	func clone() -> Siege
+	static func ids(state: GameState) -> Array[String]
+	static func by_id(state: GameState, id: String) -> Siege
+	static func of_town(state: GameState, town_code: String) -> String
+	static func at_town(state: GameState, town_code: String) -> Siege
+	static func of_host(state: GameState, host: String) -> Siege
+	static func towns(state: GameState) -> Array[String]
+	static func militia_units(state: GameState) -> Dictionary
+	static func woken_units(state: GameState) -> Dictionary
+	static func leave(state: GameState, host: String) -> void
+	static func drop(state: GameState, host: String) -> void
+	static func keep_units(state: GameState, id: String, codes: Array) -> void
+	func open_share() -> int
+	func closed_ways() -> int
+	func has_blockade() -> bool
+	func has_agreed() -> bool
+	func standing_integrity() -> int
+
+SiegeBlockade (RefCounted)
+	static func open_shares(repo: DataRepository, state: GameState) -> Dictionary[String, int]
+	static func need(repo: DataRepository, state: GameState, town: String) -> int
+
+SiegeGround (RefCounted)
+	static func besieged(repo: DataRepository, state: GameState, town: String) -> bool
+	static func lead_of(repo: DataRepository, state: GameState, town: String) -> String
+	static func crown_besieges(state: GameState) -> bool
+	static func besieged_by_the_crown(repo: DataRepository, state: GameState) -> Dictionary[String, String]
+	static func crown_record_of(state: GameState, code: String) -> Siege
+	static func deployed_at(repo: DataRepository, state: GameState, code: String, town: String) -> bool
+	static func reach_m(repo: DataRepository, town: String) -> int
+	static func at_town(repo: DataRepository, state: GameState, code: String, town: String) -> bool
+	static func at_any_town(repo: DataRepository, state: GameState, code: String) -> bool
+	static func investing(state: GameState, code: String) -> String
+	static func stationed(repo: DataRepository, state: GameState, id: String) -> Array
+	static func commander(repo: DataRepository, state: GameState, town: String) -> String
+
+SiegeListener (NewsListener)
+	func subject() -> String
+
+SiegeMine (RefCounted)
+	const EVENT := "ev_36"
+	const KIND := DayResolution.SIEGE_EVENT
+	static func work_of(repo: DataRepository, state: GameState, town: String) -> int
+	static func wanted(repo: DataRepository, state: GameState, rec: Siege) -> bool
+	static func diggers(repo: DataRepository, men: int) -> int
+	static func days_left(repo: DataRepository, state: GameState, rec: Siege, men: int) -> int
+	static func percent(repo: DataRepository, state: GameState, rec: Siege) -> int
+	static func gold_a_day(repo: DataRepository, state: GameState, rec: Siege, men: int) -> int
+	static func question(repo: DataRepository, state: GameState) -> KingQuestion
+	static func options(repo: DataRepository, state: GameState, id: String) -> Array[DecisionView.Option]
+	static func commander_choice(repo: DataRepository, state: GameState, id: String) -> String
+	static func choose(repo: DataRepository, state: GameState, pending: KingQuestion, choice: String) -> DecisionReply
+
+SiegeNews (StateRecord)
+	const COST := "defeat_town_lost"
+	const MILITIA_HOME := "militia_stood_down"
+	const NEAR := "town_passes_soon"
+	const PASSED := "town_passed"
+	var kind := ""
+	var town := ""
+	var day := 0
+	static func of_kind(p_kind: String) -> SiegeNews
+	static func of(p_kind: String, p_host: String, p_town: String, p_day: int) -> Before
+	static func of_rows(rows: Array) -> Array[SiegeNews]
+	class Before
+		var host := ""
+	class Day
+		var attack := 0
+		var defend := 0
+		var starving := false
+		var ways := 0
+		var closed := 0
+		var open_share := 1000
+		var stores := 0
+	class Breached
+		var mined := false
+	class Repulsed
+		var ladders := false
+	class StormOff
+		var fought := false
+	class Reasoned
+		var reason: Variant = ""
+	class Terms
+		var garrison := ""
+		var days := 0
+		var reason: Variant = ""
+	class Fall
+		var days := 0
+		var reason: Variant = ""
+		var garrison_out := 0
+		var opinion: Array = []
+		var sack := 0
+		var terms := ""
+		var yielded := 0
+		var won_back_by := ""
+	class Ended
+		var why := ""
+	class Cost
+		var gold := 0
+		var morale := 0
+		var opinion: Array = []
+		var conquest := false
+	class MilitiaHome
+		var unit := ""
+		var released := 0
+		var ours := false
+		var prisoners := 0
+		var to := ""
+	class Nears
+		var from := ""
+	class Passed
+		var from := ""
+		var to := ""
+		var province := ""
+		var into := ""
+		var whole := false
+		var manors := 0
+
+SiegeOffer (StateRecord)
+	const ARMED := "armed"
+	const UNARMED := "unarmed"
+	const CAPTIVE := "captive"
+	const GARRISON: Array[String] = [ARMED, UNARMED, CAPTIVE]
+	const AGREED := "agreed"
+	const REFUSED := "refused"
+	const VOID := "void"
+	var garrison := ARMED
+	var spared := false
+	var respite := 0
+	var gold := 0
+	var day := -1
+	var answer := ""
+	var reason: Variant = ""
+	var falls_on := -1
+	var hungry := false
+	var inside: Array[String] = []
+	static func from_dict(d: Dictionary) -> SiegeOffer
+	func clone() -> SiegeOffer
+	func same_as(other: SiegeOffer) -> bool
+	func waits() -> bool
+	func stands() -> bool
+
+SiegeOpening (RefCounted)
+	static func ensure_for(repo: DataRepository, state: GameState, host: String, levy := true) -> Siege
+	static func open_units(repo: DataRepository, state: GameState, town_code: String, side: String, codes: Array, task: String) -> String
+
+SiegeOrders (RefCounted)
+	static func of(repo: DataRepository, state: GameState, town: String) -> Siege
+	static func town_on_card(repo: DataRepository, state: GameState, kind: String, code: String) -> String
+	static func storm_refusal(repo: DataRepository, state: GameState, town: String) -> Dictionary
+	static func offer_of(repo: DataRepository, params: Dictionary) -> SiegeOffer
+	static func plunders(repo: DataRepository, state: GameState, town: String) -> bool
+	static func terms_refusal(repo: DataRepository, state: GameState, town: String, offer: SiegeOffer) -> Dictionary
+	static func take_plan(repo: DataRepository, state: GameState, town: String, code: String, alloc: Dictionary, courier: int) -> Dictionary
+	static func take_assault(repo: DataRepository, state: GameState, town: String, code: String) -> Dictionary
+	static func take_terms(repo: DataRepository, state: GameState, town: String, code: String, offer: SiegeOffer) -> Dictionary
+
+SiegeStorm (RefCounted)
+	static func possible(repo: DataRepository, state: GameState, rec: Siege) -> bool
+	static func has_food(repo: DataRepository, state: GameState, id: String) -> bool
+	static func is_under_way(repo: DataRepository, state: GameState, id: String) -> bool
+	static func odds(repo: DataRepository, state: GameState, id: String) -> int
+	static func way_in(repo: DataRepository, state: GameState, rec: Siege) -> Dictionary
+	static func known_odds(repo: DataRepository, state: GameState, id: String) -> int
+	static func fought_odds(repo: DataRepository, state: GameState, battle: Battle) -> int
+	static func crown_odds(repo: DataRepository, state: GameState, battle: Battle) -> int
+	static func day(repo: DataRepository, state: GameState, events: Array[BattleNews]) -> void
+	static func close_in(repo: DataRepository, state: GameState, battle: Battle) -> void
+
+SiegeSystem (RefCounted)
+	const OURS := "siege_ours_"
+	static func target_held(repo: DataRepository, state: GameState, kind: String, id: String) -> bool
+	static func occupation_of_host(state: GameState, host: String) -> Occupation
+	static func record_active(repo: DataRepository, state: GameState, id: String) -> bool
+	static func side_label(repo: DataRepository, state: GameState, id: String) -> Variant
+	static func attack_power(repo: DataRepository, state: GameState, town: String) -> int
+	static func garrison_fit(repo: DataRepository, state: GameState, town: String) -> int
+	static func defend_power(repo: DataRepository, state: GameState, town: String) -> int
+	static func starving(repo: DataRepository, state: GameState, town: String) -> bool
+	const LAND_IS_OURS := "its province is the crown's again"
+	static func host_label(repo: DataRepository, state: GameState, host_code: String) -> Dictionary
+	static func holders_of(repo: DataRepository, state: GameState, town: String) -> Array[String]
+	static func kingdom_of(repo: DataRepository, state: GameState, host_code: String) -> String
+
+SiegeTactics (RefCounted)
+	const MINE := "mine"
+	static func pool(repo: DataRepository, state: GameState, id: String) -> int
+	static func word(tactic: String) -> Dictionary
+	static func refusal(alloc: Dictionary, men: int) -> Variant
+	static func whole(alloc: Dictionary) -> Dictionary
+	static func men_for(repo: DataRepository, state: GameState, id: String, tactic: String) -> int
+	static func ladders_ready(repo: DataRepository, state: GameState, rec: Siege) -> bool
+	static func ladders_days(repo: DataRepository, state: GameState, rec: Siege, men: int) -> int
+	static func ladders_percent(repo: DataRepository, state: GameState, rec: Siege) -> int
+	static func walls_word(repo: DataRepository, state: GameState, rec: Siege) -> Dictionary
+	class Battery
+		var present := 0
+		var guns := 0
+		var engines := 0
+		var gun_damage := 0
+		var engine_damage := 0
+		var crew := 1
+		func manned(men: int) -> int
+		func engines_manned(men: int) -> int
+		func harm(men: int) -> int
+	static func battery(repo: DataRepository, state: GameState, rec: Siege, built: int) -> Battery
+	class WallDay
+		var harm := 0
+		var repair := 0
+		var left := 0
+		var days := -1
+	static func wall_day(repo: DataRepository, state: GameState, rec: Siege, ready: Battery, men: int) -> WallDay
+
+SiegeTerms (RefCounted)
+	const KIND := DayResolution.SIEGE_QUESTION
+	const ACCEPT := "accept"
+	const REFUSE := "refuse"
+	const ON := "continue"
+	static func objection(repo: DataRepository, state: GameState, id: String, offer: SiegeOffer) -> Dictionary
+	static func most_gold(repo: DataRepository, state: GameState, town: String) -> int
+	static func relief_comes(repo: DataRepository, state: GameState, rec: Siege) -> bool
+	static func is_bound_for(repo: DataRepository, state: GameState, town: String, code: String) -> bool
+	static func undone(repo: DataRepository, state: GameState, rec: Siege) -> Dictionary
+	static func question(repo: DataRepository, state: GameState) -> KingQuestion
+	static func choose(repo: DataRepository, state: GameState, pending: KingQuestion, choice: String) -> DecisionReply
+
+SiegeTermsRule (RefCounted)
+	var garrison := ""
+	var demand := 0
+	var food_permille := 0
+	var breach_opens := false
+	var morale := -1
+	static func of(line: CsvLine) -> SiegeTermsRule
+
+SiegeTold (News)
+	var what: SiegeNews = null
+	static func of(p_what: SiegeNews) -> SiegeTold
+	func read(d: Dictionary) -> void
+
+SiegeTunnel (StateRecord)
+	var checked := -1
+	var token := ""
+	var day := -1
+	var choice := ""
+	func clone() -> SiegeTunnel
+	func waits() -> bool
+
+SiegesDay (RefCounted)
+	static func settle_day(repo: DataRepository, state: GameState) -> void
+
+TownFell (News)
+	var town := ""
+	var by := ""
+	var from := ""
+	var host := ""
+	var won_back := false
+
+TownPasses (RefCounted)
+	static func counts(repo: DataRepository, state: GameState, town: String) -> bool
+	static func days_left(repo: DataRepository, state: GameState, town: String) -> int
+	static func is_besieged(repo: DataRepository, state: GameState, town: String) -> bool
+	static func besieged_seats(repo: DataRepository, state: GameState) -> Array[String]
+	static func besieged_towns(repo: DataRepository, state: GameState) -> Array[String]
+	static func land_of(repo: DataRepository, state: GameState, town: String) -> Array[int]
+	static func goes_to(repo: DataRepository, state: GameState, town: String) -> String
+
+TownTake (StateRecord)
+	var town := ""
+	var day := 0
+	static func losses(state: GameState) -> Array[Loss]
+	static func takes(state: GameState) -> Array[TownTake]
+	func is_of(town_code: String, on_day: int) -> bool
+	static func from_dict(d: Dictionary) -> TownTake
+	func clone() -> TownTake
+	class Loss
+		const SAVED: Array[String] = ["town", "host", "day"]
+		var host := ""
+		static func lost(town_code: String, host_code: String, on_day: int) -> Loss
+		func is_loss(town_code: String, host_code: String, on_day: int) -> bool
+		func clone() -> Loss
+
+TownWorks (RefCounted)
+	var works := ""
+	var stores_days := 0
+	var gun_damage := 0
+	var engine_damage := 0
+	var ladder_man_days := 0
+	var mine_man_days := 0
+	static func of(line: CsvLine) -> TownWorks

@@ -38,7 +38,7 @@ func named() -> Variant:
 	return said("label", label)
 
 
-func on_the_roads() -> Variant:
+func _on_the_roads() -> Variant:
 	return said("road_words", road_words)
 
 

@@ -64,8 +64,8 @@ func test_opening_all_arms_preserve_source_people_equipment_and_seed() -> void:
 		var occupied := 0
 		for cohort: MilitaryCohort in state.force.military_cohorts.values(): occupied += int(cohort.initial)
 		assert_eq(occupied, int(example[1]) * int(example[2]))
-		assert_eq(SaveLoad.state_hash(CampaignFactory.new_campaign(repo, 42)), SaveLoad.state_hash(state))
-		assert_eq(SaveLoad.state_hash(SuiteData.reloaded(state)), SaveLoad.state_hash(state))
+		assert_eq(SaveLoad._state_hash(CampaignFactory.new_campaign(repo, 42)), SaveLoad._state_hash(state))
+		assert_eq(SaveLoad._state_hash(SuiteData.reloaded(state)), SaveLoad._state_hash(state))
 
 func test_opening_refuses_when_no_legal_camp_exists() -> void:
 	var repo := _single_source("infantry", 100)

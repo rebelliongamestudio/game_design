@@ -22,7 +22,7 @@ func _filled() -> GameState:
 	s.force.put_foe(code, Regiment.from_dict({"morale": 80, "wounded": 3, "dead": 1, "supplies": 40, "x_m": 5100,
 		"y_m": -620, "order": "march", "dest_x_m": 7000, "dest_y_m": 8800, "stance": "steady",
 		"host": "raid_main", "wounded_arms": {"infantry": 2, "archer": 1}}))
-	EnemyAi.raise(s, "raid_main", EnemyHost.from_dict({"mode": "ADVANCE", "role": "main", "target": "burg_3",
+	EnemyRoll.raise(s, "raid_main", EnemyHost.from_dict({"mode": "ADVANCE", "role": "main", "target": "burg_3",
 		"regiments": [code], "plunder": 12, "assault": 0, "next_think": 17, "sieged_days": 0}))
 	s.battle.add_battle(Battle.from_dict({"id": 1, "x_m": 5100, "y_m": -620, "start_day": 16, "rounds": 2,
 		"attackers": [code], "defenders": ["player_reg"], "stance": {"player_reg": "hold"},
@@ -43,10 +43,10 @@ func _floats_in(v: Variant, path: String, out: Array) -> void:
 			_floats_in(v[i], path + "[%d]" % i, out)
 
 
-## An encoded float is the string "f" + 16 hex digits (GameState.float_to_hex);
+## An encoded float is the string "f" + 16 hex digits (SavedValues._float_to_hex);
 ## none may appear among the encoded keys, since none was put in.
 func _encoded_floats_in(v: Variant, path: String, out: Array) -> void:
-	if v is String and GameState.is_encoded_float(v):
+	if v is String and SavedValues._is_encoded_float(v):
 		out.append(path)
 	elif v is Dictionary:
 		for k in v:
@@ -125,20 +125,20 @@ func test_real_substep_encounter_save_resumes_the_same_round_once() -> void:
 	assert_eq(blocked.status, "blocked")
 	var cursor := state.day_resolution.substep_index
 	assert_lt(cursor, state.day_resolution.substep_count, "the save pauses inside the movement substeps")
-	var pending: Dictionary = state.day_resolution.pending_decision
-	var battle_id := int(pending["battle_id"])
+	var pending: KingQuestion = state.day_resolution.pending_decision
+	var battle_id := pending.battle_id
 	assert_eq(Battle.by_id(state, battle_id).rounds, 0, "no losses before confirmation")
 	var back := BattleScenario.roundtrip(state)
-	assert_eq(state.day_resolution.acknowledge(String(pending["token"]), "continue").status, "accepted")
+	assert_eq(state.day_resolution.acknowledge(pending.token, "continue").status, "accepted")
 	var live_result := TickEngine.new(repo).resolve_day(state)
 	assert_eq(live_result.status, "complete")
-	assert_eq(back.day_resolution.acknowledge(String(pending["token"]), "continue").status, "accepted")
+	assert_eq(back.day_resolution.acknowledge(pending.token, "continue").status, "accepted")
 	var resumed := TickEngine.new(repo).resolve_day(back)
 	assert_eq(resumed.status, "complete")
 	var rounds: Array = resumed.journal.battles \
 			.filter(func(e: BattleNews) -> bool: return e.kind == "round" and e.battle_id == battle_id)
 	assert_eq(rounds.size(), 1, "the acknowledged contact substep resolves one battle round")
-	assert_eq(SaveLoad.state_hash(state), SaveLoad.state_hash(back), "save/resume matches uninterrupted continuation")
+	assert_eq(SaveLoad._state_hash(state), SaveLoad._state_hash(back), "save/resume matches uninterrupted continuation")
 
 
 ## Played days of a real battle: the same save, loaded and played on, is the same state.
@@ -160,4 +160,4 @@ func test_a_saved_battle_round_trips_bit_exact() -> void:
 	for day: int in 3:
 		Play.day(engine, state, true)
 		Play.day(TickEngine.new(repo), back, true)
-		assert_eq(SaveLoad.state_hash(back), SaveLoad.state_hash(state), "day %d" % day)
+		assert_eq(SaveLoad._state_hash(back), SaveLoad._state_hash(state), "day %d" % day)

@@ -108,7 +108,7 @@ func _far_from_mine(s: GameState, at: Vector2i, metres: int) -> bool:
 
 ## The first town of the player's realm (code order) with no regiment of the
 ## player's within 20 km: a town the pack leaves ungarrisoned.
-func _empty_town(s: GameState) -> String:
+func empty_town(s: GameState) -> String:
 	var player := repo.resolve_realm("player_realm")
 	var codes: Array = repo.burgs.keys()
 	codes.sort()
@@ -131,8 +131,10 @@ func _empty_manor(s: GameState) -> int:
 	return -1
 
 
-func _cand(kind: String, id: String, value: int, days: int, defence: int) -> Dictionary:
-	return {"kind": kind, "id": id, "value": value, "distance_days": days, "defence": defence}
+func _cand(kind: String, id: String, value: int, days: int, defence: int) -> EnemyTargets.Target:
+	var out := EnemyTargets.Target.new(kind, id, -1, value, defence)
+	out.distance_days = days
+	return out
 
 
 ## --- the formula --------------------------------------------------------------
@@ -164,8 +166,8 @@ func test_rich_weak_beats_rich_strong() -> void:
 	var weak := _cand("manor", "200", 10000, 5, 0)       # 10000 - 500 - 0   = 9500
 	var strong := _cand("manor", "100", 10000, 5, 3000)  # 10000 - 500 - 900 = 8600
 	var best := EnemyTargets._rank([strong, weak], doc, {}, 500)
-	assert_eq(String(best["id"]), "200")
-	assert_eq(int(best["score"]), 9500)
+	assert_eq(best.id, "200")
+	assert_eq(best.score, 9500)
 
 
 func test_raider_prefers_undefended_manor_main_prefers_town() -> void:
@@ -173,45 +175,45 @@ func test_raider_prefers_undefended_manor_main_prefers_town() -> void:
 	# a garrison of power 2000) and an open manor (2500, none), five days off.
 	var main: AiDoctrine = SuiteData.filled(AiDoctrine.new(), {"greed_permille": 1000, "caution_permille": 300, "dist_cost": 100, "town_bonus": 2000})
 	var raider: AiDoctrine = SuiteData.filled(AiDoctrine.new(), {"greed_permille": 1200, "caution_permille": 800, "dist_cost": 60, "town_bonus": 0})
-	var pick := func(doc: AiDoctrine) -> Dictionary:
+	var pick := func(doc: AiDoctrine) -> EnemyTargets.Target:
 		return EnemyTargets._rank([
 			_cand("town", "t", EnemyTargets._target_value(3000, "town", doc), 5, 2000),
 			_cand("manor", "m", EnemyTargets._target_value(2500, "manor", doc), 5, 0)], doc, {}, 500)
 	# main: town 5000 - 500 - 600 = 3900; manor 2500 - 500 - 0 = 2000
-	var m: Dictionary = pick.call(main)
-	assert_eq(String(m["kind"]), "town")
-	assert_eq(int(m["score"]), 3900)
+	var m: EnemyTargets.Target = pick.call(main)
+	assert_eq(m.kind, "town")
+	assert_eq(m.score, 3900)
 	# raider: town 3600 - 300 - 1600 = 1700; manor 3000 - 300 - 0 = 2700
-	var r: Dictionary = pick.call(raider)
-	assert_eq(String(r["kind"]), "manor")
-	assert_eq(int(r["score"]), 2700)
+	var r: EnemyTargets.Target = pick.call(raider)
+	assert_eq(r.kind, "manor")
+	assert_eq(r.score, 2700)
 	# and the data's own rows lean the same ways
-	var pm: Dictionary = pick.call(repo.ai_doctrines["main"])
-	var pr: Dictionary = pick.call(repo.ai_doctrines["raider"])
-	assert_eq(String(pm["kind"]), "town", "ai_doctrines.csv main leans to towns")
-	assert_eq(String(pr["kind"]), "manor", "ai_doctrines.csv raider leans to open manors")
+	var pm: EnemyTargets.Target = pick.call(repo.ai_doctrines["main"])
+	var pr: EnemyTargets.Target = pick.call(repo.ai_doctrines["raider"])
+	assert_eq(pm.kind, "town", "ai_doctrines.csv main leans to towns")
+	assert_eq(pr.kind, "manor", "ai_doctrines.csv raider leans to open manors")
 
 
 func test_rank_ties_go_to_the_earlier_id_and_nothing_positive_is_no_target() -> void:
 	var doc: AiDoctrine = SuiteData.filled(AiDoctrine.new(), {"greed_permille": 1000, "caution_permille": 0, "dist_cost": 0})
 	var best := EnemyTargets._rank([_cand("manor", "20", 500, 0, 0), _cand("town", "1x", 500, 0, 0),
 		_cand("manor", "3", 500, 0, 0)], doc, {}, 500)
-	assert_eq(String(best["id"]), "1x", "ties by id string order")
-	assert_eq(EnemyTargets._rank([_cand("manor", "1", 100, 1, 0)],
-		SuiteData.filled(AiDoctrine.new(), {"greed_permille": 1000, "caution_permille": 0, "dist_cost": 100}), {}, 500), {},
+	assert_eq(best.id, "1x", "ties by id string order")
+	assert_null(EnemyTargets._rank([_cand("manor", "1", 100, 1, 0)],
+		SuiteData.filled(AiDoctrine.new(), {"greed_permille": 1000, "caution_permille": 0, "dist_cost": 100}), {}, 500),
 		"a best score of 0 is no target")
-	assert_eq(EnemyTargets._rank([], doc, {}, 500), {})
+	assert_null(EnemyTargets._rank([], doc, {}, 500))
 
 
 func test_a_target_another_host_holds_is_discounted() -> void:
 	var doc: AiDoctrine = SuiteData.filled(AiDoctrine.new(), {"greed_permille": 1000, "caution_permille": 0, "dist_cost": 0})
 	var a := _cand("town", "a", 10000, 0, 0)
 	var b := _cand("town", "b", 6000, 0, 0)
-	assert_eq(String(EnemyTargets._rank([a, b], doc, {}, 500)["id"]), "a", "alone, the richer")
+	assert_eq(String(EnemyTargets._rank([a, b], doc, {}, 500).id), "a", "alone, the richer")
 	# taken: 10000 - 10000 x 500 / 1000 = 5000 < 6000
 	var best := EnemyTargets._rank([a, b], doc, {"town|a": true}, 500)
-	assert_eq(String(best["id"]), "b", "the second host goes elsewhere")
-	assert_eq(int(best["score"]), 6000)
+	assert_eq(best.id, "b", "the second host goes elsewhere")
+	assert_eq(best.score, 6000)
 
 
 ## --- the candidates --------------------------------------------------------------
@@ -228,21 +230,19 @@ func test_candidates_are_the_players_within_reach() -> void:
 	var anchor := EnemyTargets._anchor_of(repo, s, host)
 	var from := Vector2i(int(s.force.foes[anchor].x_m), int(s.force.foes[anchor].y_m))
 	var towns := 0
-	for c: Dictionary in cands:
-		for k: String in ["kind", "id", "value", "distance_days", "defence"]:
-			assert_true(c.has(k), "a candidate has " + k)
-		var at := MapManors.target_point_m(repo, String(c["kind"]), String(c["id"]))
+	for c in cands:
+		var at := MapManors.target_point_m(repo, c.kind, c.id)
 		var dx := at.x - from.x
 		var dy := at.y - from.y
-		assert_lte(dx * dx + dy * dy, 60000 * 60000, "%s within reach" % c["id"])
-		assert_true(SiegeSystem.target_held(repo, s, String(c["kind"]), String(c["id"])), "the player's")
-		assert_gte(int(c["distance_days"]), 0)
-		if String(c["kind"]) == "town":
+		assert_lte(dx * dx + dy * dy, 60000 * 60000, "%s within reach" % c.id)
+		assert_true(SiegeSystem.target_held(repo, s, c.kind, c.id), "the player's")
+		assert_gte(c.distance_days, 0)
+		if c.kind == "town":
 			towns += 1
-			assert_true(repo.burgs.has(String(c["id"])))
-			assert_eq(s.land.realm_of(repo.burgs[String(c["id"])].province_code), player)
+			assert_true(repo.burgs.has(c.id))
+			assert_eq(s.land.realm_of(repo.burgs[c.id].province_code), player)
 		else:
-			assert_eq(MapManors.burg_of(repo, int(String(c["id"]))), "", "a town's cell is the town, not a manor")
+			assert_eq(MapManors.burg_of(repo, int(c.id)), "", "a town's cell is the town, not a manor")
 	assert_gt(towns, 0, "towns are candidates too")
 
 
@@ -268,10 +268,10 @@ func test_a_target_beyond_the_hosts_supplies_is_no_candidate() -> void:
 	repo.balance["ai_supply_margin_days"] = float(repo.bal("ai_supply_margin_days")) + 2.0
 	assert_eq(EnemyTargets._supply_reach_days(repo, s, host), horizon - 2, "a wider margin, a shorter reach")
 	repo.balance["ai_supply_margin_days"] = _balance["ai_supply_margin_days"]
-	for c: Dictionary in full:
-		assert_lte(int(c["distance_days"]), horizon, "%s within the host's supplies" % c["id"])
+	for c in full:
+		assert_lte(c.distance_days, horizon, "%s within the host's supplies" % c.id)
 	# food for the way to the nearest target alone: only what lies no farther
-	var nearest: int = full.map(func(c: Dictionary) -> int: return c["distance_days"]).min()
+	var nearest: int = full.map(func(c: EnemyTargets.Target) -> int: return c.distance_days).min()
 	var in_hand := nearest + floor_days
 	for c: String in EnemyHost.regiments_of(s, host):
 		var use := ArmyStores.supply_use(repo, Units.row(repo, c), s)
@@ -281,20 +281,20 @@ func test_a_target_beyond_the_hosts_supplies_is_no_candidate() -> void:
 	var short := EnemyTargets._candidates(repo, s, host)
 	assert_gt(short.size(), 0, "the nearest is within its food")
 	assert_lt(short.size(), full.size(), "and something beyond")
-	for c: Dictionary in short:
-		assert_lte(int(c["distance_days"]), nearest, "%s within its food" % c["id"])
+	for c in short:
+		assert_lte(c.distance_days, nearest, "%s within its food" % c.id)
 	EnemyAi._think(repo, s, host)
 	var record: EnemyHost = s.force.hosts[host]
 	var picked := false
-	for c: Dictionary in short:
-		picked = picked or (String(c["id"]) == String(record.target_id) and String(c["kind"]) == String(record.target_kind))
+	for c in short:
+		picked = picked or (c.id == String(record.target_id) and c.kind == String(record.target_kind))
 	assert_true(picked, "think chooses among the reachable")
 
 
 func test_ai_sees_only_what_is_in_sight() -> void:
 	var s := _field(_appear(_host("main")))
 	var host := _host("main")
-	var town := _empty_town(s)
+	var town := empty_town(s)
 	assert_ne(town, "", "the realm has a town no regiment stands in")
 	var at := _town_m(town)
 	# the host 60 km west of the town: within reach, beyond sight
@@ -306,23 +306,23 @@ func test_ai_sees_only_what_is_in_sight() -> void:
 	_place_mine(s, mine, at, ArmySystem.ORDER_GARRISON)
 	var defend := ArmyPower.power(repo, s, mine, "defend")
 	assert_gt(defend, 0)
-	var find := func() -> Dictionary:
-		for c: Dictionary in EnemyTargets._candidates(repo, s, host):
-			if String(c["kind"]) == "town" and String(c["id"]) == town:
+	var find := func() -> EnemyTargets.Target:
+		for c in EnemyTargets._candidates(repo, s, host):
+			if c.kind == "town" and c.id == town:
 				return c
-		return {}
-	var far: Dictionary = find.call()
-	assert_false(far.is_empty(), "the town is a candidate")
+		return null
+	var far: EnemyTargets.Target = find.call()
+	assert_not_null(far, "the town is a candidate")
 	# a garrison out of sight is no defence: the host weighs the militia an
 	# empty town would raise
-	assert_eq(int(far["defence"]), TownMilitia.defend_power(repo, s, town), "out of sight: the would-be militia")
+	assert_eq(far.defence, TownMilitia.defend_power(repo, s, town), "out of sight: the would-be militia")
 	assert_false(mine in Sight.seen_by_host(repo, s, host))
 	repo.balance["ai_sight_km"] = 61.0
-	var near: Dictionary = find.call()
+	var near: EnemyTargets.Target = find.call()
 	assert_true(mine in Sight.seen_by_host(repo, s, host))
 	# power in the defend stance on the town's ground: the town's works
 	# (army_town_defence.csv) are in it
-	assert_eq(int(near["defence"]), defend, "in sight, its power behind the town's works")
+	assert_eq(near.defence, defend, "in sight, its power behind the town's works")
 
 
 ## --- think: choosing, cadence, coordination ---------------------------------------
@@ -352,8 +352,8 @@ func test_think_picks_what_rank_picks_over_every_candidate() -> void:
 		var want := EnemyTargets._rank(EnemyTargets._candidates(repo, s, host), EnemyHost.doctrine_of(repo, s, host),
 			EnemyTargets._taken_by_others(repo, s, host), int(repo.bal("ai_target_overlap_permille")))
 		EnemyAi._think(repo, s, host)
-		assert_eq(String(s.force.hosts[host].target_kind), String(want["kind"]), role)
-		assert_eq(String(s.force.hosts[host].target_id), String(want["id"]), role)
+		assert_eq(String(s.force.hosts[host].target_kind), want.kind, role)
+		assert_eq(String(s.force.hosts[host].target_id), want.id, role)
 
 
 func test_two_hosts_do_not_pick_the_same_target() -> void:
@@ -493,10 +493,10 @@ func test_engage_threshold() -> void:
 	var doctrine := repo.ai_doctrines["main"]
 	var set_odds := doctrine.engage_odds_permille
 	doctrine.engage_odds_permille = odds
-	assert_true(EnemyAnswer.engages(repo, s, host, live, mine), "at the threshold it fights")
+	assert_true(EnemyAnswer._engages(repo, s, host, live, mine), "at the threshold it fights")
 	doctrine.engage_odds_permille = odds + 1
-	assert_false(EnemyAnswer.engages(repo, s, host, live, mine), "below it, it does not")
-	assert_true(EnemyAnswer.engages(repo, s, host, live, []), "nothing seen, nothing to fear")
+	assert_false(EnemyAnswer._engages(repo, s, host, live, mine), "below it, it does not")
+	assert_true(EnemyAnswer._engages(repo, s, host, live, []), "nothing seen, nothing to fear")
 	doctrine.engage_odds_permille = set_odds
 
 
@@ -596,7 +596,7 @@ func _aim(s: GameState, host: String, kind: String, id: String) -> void:
 func test_arrival_at_a_garrisoned_town_sits_down_to_a_siege() -> void:
 	var host := _host("main")
 	var s := _field(_appear(host))
-	var town := _empty_town(s)
+	var town := empty_town(s)
 	var at := _town_m(town)
 	_aim(s, host, "town", town)
 	_place_host(s, host, at)
@@ -624,7 +624,7 @@ func test_arrival_at_an_undefended_manor_raids_it() -> void:
 func test_arrival_at_an_ungarrisoned_town_besieges_it() -> void:
 	var host := _host("main")
 	var s := _field(_appear(host))
-	var town := _empty_town(s)
+	var town := empty_town(s)
 	_aim(s, host, "town", town)
 	_place_host(s, host, _town_m(town))
 	EnemyAi.step_day(repo, s)
@@ -639,7 +639,7 @@ func test_arrival_at_an_ungarrisoned_town_besieges_it() -> void:
 func test_arrival_at_a_lost_target_chooses_again() -> void:
 	var host := _host("main")
 	var s := _field(_appear(host))
-	var town := _empty_town(s)
+	var town := empty_town(s)
 	_aim(s, host, "town", town)
 	_place_host(s, host, _town_m(town))
 	s.land.move_province(repo.burgs[town].province_code, repo.resolve_realm("raider_realm"))
@@ -700,7 +700,7 @@ func test_raid_begins_when_the_first_column_reaches_the_manor() -> void:
 func test_siege_begins_with_the_first_deployed_column_and_no_lone_battle() -> void:
 	var host := _host("main")
 	var s := _field(_appear(host))
-	var town := _empty_town(s)
+	var town := empty_town(s)
 	var at := _town_m(town)
 	var mine: Array = _mine()
 	_place_mine(s, mine[0], at, ArmySystem.ORDER_GARRISON)
@@ -753,8 +753,8 @@ func test_a_taken_target_is_banned_however_rich() -> void:
 	var rich := _cand("town", "a", 1000000, 0, 0)
 	var poor := _cand("manor", "b", 100, 0, 0)
 	var best := EnemyTargets._rank([rich, poor], doc, {"town|a": true}, permille)
-	assert_eq(String(best["id"]), "b", "the second host never takes the first's target")
-	assert_eq(EnemyTargets._rank([rich], doc, {"town|a": true}, permille), {}, "taken and alone: nothing")
+	assert_eq(best.id, "b", "the second host never takes the first's target")
+	assert_null(EnemyTargets._rank([rich], doc, {"town|a": true}, permille), "taken and alone: nothing")
 
 
 ## A host that reaches a town another (non-reserve) host already besieges
@@ -763,7 +763,7 @@ func test_a_host_reaching_a_town_another_besieges_rethinks() -> void:
 	var host := _host("main")
 	var other := _host("raider")
 	var s := _field(_appear(host))
-	var town := _empty_town(s)
+	var town := empty_town(s)
 	var at := _town_m(town)
 	_place_mine(s, _mine()[0], at, ArmySystem.ORDER_GARRISON)
 	HostIntent.turn(repo, s, other, "SIEGE", "test")
@@ -784,7 +784,7 @@ func test_a_rethinking_host_halts_but_remains_contactable_until_separated() -> v
 	var host := _host("main")
 	var other := _host("raider")
 	var s := _field(_appear(host))
-	var town := _empty_town(s)
+	var town := empty_town(s)
 	var at := _town_m(town)
 	_place_mine(s, _mine()[0], at, ArmySystem.ORDER_GARRISON)
 	HostIntent.turn(repo, s, other, "SIEGE", "test")
@@ -820,7 +820,7 @@ func test_reserve_joins_its_main_hosts_siege() -> void:
 	var reserve := _host("reserve")
 	var main := _host("main")
 	var s := _field(_appear(reserve))
-	var town := _empty_town(s)
+	var town := empty_town(s)
 	var at := _town_m(town)
 	_place_mine(s, _mine()[0], at, ArmySystem.ORDER_GARRISON)
 	HostIntent.turn(repo, s, main, "SIEGE", "test")
@@ -862,7 +862,7 @@ func test_think_never_takes_a_target_another_host_holds() -> void:
 func test_town_cells_follow_the_map() -> void:
 	var r := Play.open_on_invasion(SuiteData.repo())
 	var s := SuiteData.campaign(repo, 11)
-	var town := _empty_town(s)
+	var town := empty_town(s)
 	var cell := MapManors.target_cell(r, "town", town)
 	assert_eq(MapManors.burg_of(r, cell), town)
 	# another map loaded into the same repository (MapPackLoader.load_map forgets what the last one gave):
@@ -886,7 +886,7 @@ func test_reserve_follows_main_every_day() -> void:
 	var s := _field(_appear(reserve))
 	EnemyAi._think_day(repo, s)
 	var main: EnemyHost = s.force.hosts[_host("main")]
-	var town := _empty_town(s)
+	var town := empty_town(s)
 	assert_ne(String(main.target_id), town)
 	_at_day(s, s.absolute_day() + 1)
 	main.target_kind = "town"
@@ -1022,5 +1022,5 @@ func test_the_march_walk_stops_at_the_cap() -> void:
 	for cap: int in [1, days - 1, days, days + 3]:
 		assert_eq(MarchForecast.march_days_between(repo, s, c, from, to, -1, [], -1, cap), mini(days, cap), "cap %d" % cap)
 	var horizon := EnemyTargets._supply_reach_days(repo, s, _host("main"))
-	for cand: Dictionary in EnemyTargets._candidates(repo, s, _host("main")):
-		assert_lte(int(cand["distance_days"]), horizon, "within supply reach, walked exactly")
+	for cand in EnemyTargets._candidates(repo, s, _host("main")):
+		assert_lte(cand.distance_days, horizon, "within supply reach, walked exactly")

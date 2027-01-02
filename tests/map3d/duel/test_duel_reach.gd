@@ -9,12 +9,13 @@ extends GutTest
 const Fixture := preload("res://tests/map3d/piece_fixture.gd")
 const SuiteData := preload("res://tests/suite_data.gd")
 const Tip := preload("res://tests/map3d/weapon_tip.gd")
-const ARMS := ["infantry", "axemen", "heavy_infantry", "militia", "archers", "cavalry"]
+const ARMS := ["infantry", "axemen", "heavy_infantry", "scale_infantry", "militia", "archers", "cavalry"]
 ## Arms whose `reach` is measured here and which stand in no pairing below. Two
 ## blocks stand half of each one's longest blow from the middle (Map3DBlock.hold_of), which lands a blow in
 ## the chest only between weapons of nearly one length: the spearman's 2.2 m thrust ends up to 0.25 m past
 ## the middle of a man with a short sword; the halberdier's is 0.3 m shorter.
-const MEASURED_ONLY := ["spearman", "halberdier"]
+## The household (royal) has the cavalry's blows, which are paired here.
+const MEASURED_ONLY := ["spearman", "halberdier", "royal"]
 var tune := _tune()
 const DT := 0.05
 const LANE := 155.0  ## one battle cell to the next, world metres (BattleCells.pitch_m)
@@ -36,7 +37,7 @@ static func _tune() -> Map3DDuelTune:
 
 func before_all() -> void:
 	for arm: String in ARMS:
-		var root := (load("res://scenes/models/units/%s.tscn" % arm) as PackedScene).instantiate() as Node3D
+		var root := (load(GameArt.path(GameArt.ARMY_MODELS, arm)) as PackedScene).instantiate() as Node3D
 		add_child(root)
 		var box := Map3DBattleGroups.model_bounds(root)
 		_body[arm] = {"height_m": box.size.y, "extent": Vector2(maxf(absf(box.position.x), absf(box.end.x)),
@@ -55,7 +56,7 @@ func test_reach_is_measured_off_the_installed_clips() -> void:
 		assert_eq(art.reach.keys(), strikes, "%s: one reach per strike" % arm)
 		if strikes.is_empty():
 			continue
-		var root := (load("res://scenes/models/units/%s.tscn" % arm) as PackedScene).instantiate() as Node3D
+		var root := (load(GameArt.path(GameArt.ARMY_MODELS, arm)) as PackedScene).instantiate() as Node3D
 		add_child_autofree(root)
 		await wait_process_frames(1)
 		var anim := Map3DUnits.find_anim(root)
@@ -178,7 +179,7 @@ static func _overlap(a: Map3DDuellist, xa: Vector2, yaw_a: float, b: Map3DDuelli
 
 ## The front rank of a block of `arm` in the cell at `at`, looking `yaw`, drawn at a miniature's
 ## scale (`K` world metres to its model metre), closed on the block a lane before it.
-const K := {"infantry": 25.84, "axemen": 25.84, "heavy_infantry": 25.84, "militia": 25.84, "archers": 25.72, "cavalry": 18.19}
+const K := {"infantry": 25.84, "axemen": 25.84, "heavy_infantry": 25.84, "scale_infantry": 25.84, "militia": 25.84, "archers": 25.72, "cavalry": 18.19}
 func _front(arm: String, code: String, at: Vector2, yaw: float) -> Array[Map3DDuellist]:
 	var repo := SuiteData.repo()
 	var k: float = K[arm]

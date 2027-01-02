@@ -6,7 +6,7 @@ extends StateRecord
 ## the rules of data/story/ read it: it is not kept here a second time.
 
 
-@export_group(UNLESS_AT_REST)
+@export_group(_UNLESS_AT_REST)
 ## outcome -> the months in a row one of its rules has held, for those that need a run.
 var months_held: Dictionary[String, int] = {}
 var outcome := ""          # an outcome of the arc's rules; "" while the story is open

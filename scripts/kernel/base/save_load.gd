@@ -2,8 +2,8 @@ class_name SaveLoad
 extends RefCounted
 
 ## Why the last load_game returned null: "missing", "corrupt" (the file is there and cannot be
-## read as a save), "outdated" (of a version before GameState.SAVE_VERSION) or "newer" (newer
-## than GameState.SAVE_VERSION); "" after a good load. A load never writes the file.
+## read as a save), "outdated" (of a version before GameState._SAVE_VERSION) or "newer" (newer
+## than GameState._SAVE_VERSION); "" after a good load. A load never writes the file.
 static var last_error := ""
 
 
@@ -14,7 +14,7 @@ class Peeked:
 	var day := 1
 
 
-const HEAD_BYTES := 512
+const __HEAD_BYTES := 512
 
 ## Every table is written in the order its keys were added, and read back in it: a loop that follows
 ## that order goes on after a load as it would have (KERNEL_INTERNALS.md §8).
@@ -45,7 +45,7 @@ static func peek(path: String) -> Peeked:
 	if f == null:
 		peeked.error = "corrupt" if FileAccess.file_exists(path) else "missing"
 		return peeked
-	var head := f.get_buffer(HEAD_BYTES).get_string_from_ascii()
+	var head := f.get_buffer(__HEAD_BYTES).get_string_from_ascii()
 	var version := __number_in(head, "version")
 	if version >= 0:
 		f.seek_end(-1)
@@ -70,19 +70,19 @@ static func load_game(path: String) -> GameState:
 		return null
 	var parsed: Dictionary = json.data
 	last_error = __version_error(int(parsed.get("version", 1)))
-	return GameState.from_dict(parsed) if last_error == "" else null
+	return GameState._from_dict(parsed) if last_error == "" else null
 
 static func __version_error(version: int) -> String:
-	if version < GameState.MIN_SAVE_VERSION:
+	if version < GameState._MIN_SAVE_VERSION:
 		return "outdated"
-	return "newer" if version > GameState.SAVE_VERSION else ""
+	return "newer" if version > GameState._SAVE_VERSION else ""
 
-## The whole number that stands under `key` in the first lines of a save, plain or as GameState.encode_values writes
+## The whole number that stands under `key` in the first lines of a save, plain or as SavedValues.encode_values writes
 ## one ("i12"); -1 where none does.
 static func __number_in(head: String, key: String) -> int:
 	var found := RegEx.create_from_string("\"%s\":\\s*(?:\"i)?(\\d+)" % key).search(head)
 	return found.get_string(1).to_int() if found != null else -1
 
-static func state_hash(state: GameState) -> String:
+static func _state_hash(state: GameState) -> String:
 	var canonical := JSON.stringify(state.to_dict(), "", true, true)
 	return canonical.sha256_text()

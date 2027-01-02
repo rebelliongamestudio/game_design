@@ -1,6 +1,5 @@
 extends GutTest
 const SuiteData := preload("res://tests/suite_data.gd")
-const Personnel := preload("res://scripts/kernel/force/military_roster.gd")
 ## The opening army as units.
 
 var repo: DataRepository
@@ -10,7 +9,7 @@ var roster: Dictionary
 
 func before_all() -> void:
 	repo = SuiteData.repo()
-	split = ArmySplit.split(repo)
+	split = ArmySplit._split(repo)
 	roster = split.roster
 
 
@@ -22,16 +21,16 @@ func _pack_rows() -> Array:
 
 
 func _arms() -> Array:
-	return ArmySplit.arms_split(repo)
+	return ArmySplit._arms_split(repo)
 
 
 func test_shares_are_even_and_larger_first() -> void:
-	assert_eq(ArmySplit.shares(1268, 600), [423, 423, 422])
-	assert_eq(ArmySplit.shares(1200, 600), [600, 600])
-	assert_eq(ArmySplit.shares(1201, 600), [401, 400, 400])
-	assert_eq(ArmySplit.shares(500, 600), [500])
-	assert_eq(ArmySplit.shares(37, 600), [37], "fewer than 300 is still a unit")
-	assert_eq(ArmySplit.shares(0, 600), [])
+	assert_eq(ArmySplit._shares(1268, 600), [423, 423, 422])
+	assert_eq(ArmySplit._shares(1200, 600), [600, 600])
+	assert_eq(ArmySplit._shares(1201, 600), [401, 400, 400])
+	assert_eq(ArmySplit._shares(500, 600), [500])
+	assert_eq(ArmySplit._shares(37, 600), [37], "fewer than 300 is still a unit")
+	assert_eq(ArmySplit._shares(0, 600), [])
 
 
 func test_every_unit_is_one_arm_and_within_the_cap() -> void:
@@ -108,7 +107,7 @@ func test_one_royal_train_a_gunned_kingdom_at_its_capital() -> void:
 	var guns: Dictionary = {}
 	for r: Unit in _pack_rows():
 		guns[r.kingdom_code] = int(guns.get(r.kingdom_code, 0)) + r.men("artillery")
-	var word := repo.arm_rules[ArmySplit.pooled_arm(repo)].split.code_word
+	var word := repo.arm_rules[ArmySplit._pooled_arm(repo)].split.code_word
 	for k: String in guns:
 		var code := "%s_%s" % [k, word]
 		if int(guns[k]) == 0:
@@ -119,7 +118,7 @@ func test_one_royal_train_a_gunned_kingdom_at_its_capital() -> void:
 		for unit: Unit in roster.values():
 			if unit.kingdom_code == k: total += unit.artillery
 		assert_eq(total, int(guns[k]))
-		assert_lte(Personnel.unit_capacity(repo, t), int(repo.bal("army_living_cap_men")))
+		assert_lte(MilitaryRoster.unit_capacity(repo, t), int(repo.bal("army_living_cap_men")))
 		assert_eq(t.parent_code, "")
 		assert_eq(t.camp_town, repo.kingdoms[k].capital_burg)
 
@@ -187,7 +186,7 @@ func test_at_most_one_seat_a_town_held_by_its_holder() -> void:
 		seen[code] = true
 		var b := repo.burgs[town]
 		assert_eq(roster[code].kingdom_code,
-			LandMap.of(repo).begins.realm_of(b.province_code))
+			LandMap.begins(repo).realm_of(b.province_code))
 		assert_eq(MapCoords.pack_to_metres(repo, roster[code].at_px()),
 			MapManors.town_point_m(repo, town), "the seat stands on the town's point")
 
@@ -204,11 +203,11 @@ func test_the_seat_goes_to_the_most_infantry() -> void:
 
 func test_deterministic_and_copied() -> void:
 	repo.derived_cache.drop(&"army_split")  # so _make runs again, not the cached split
-	var again := ArmySplit.split(repo)
+	var again := ArmySplit._split(repo)
 	assert_eq(JSON.stringify([StateRecord.save_table(again.roster), again.seats], "", true),
 		JSON.stringify([StateRecord.save_table(split.roster), split.seats], "", true))
 	again.roster.clear()
-	assert_false(ArmySplit.roster_of(repo).is_empty(), "split() hands out a copy")
+	assert_false(ArmySplit._roster_of(repo).is_empty(), "split() hands out a copy")
 
 
 func test_a_new_campaign_carries_the_roster_and_seats() -> void:
@@ -282,7 +281,7 @@ func test_a_kingdom_with_no_capital_keeps_its_guns() -> void:
 			first = r
 			break
 	r2.kingdoms[gunned].capital_burg = ""
-	var ro: Dictionary = ArmySplit.split(r2).roster
+	var ro: Dictionary = ArmySplit._split(r2).roster
 	var men := 0
 	var train: Unit = null
 	for c: String in ro:
@@ -296,7 +295,7 @@ func test_a_kingdom_with_no_capital_keeps_its_guns() -> void:
 	if train != null:
 		var at := first.at_px()
 		var town := ArmyTerrain.town_at(r2, at)
-		if town != "" and LandMap.of(r2).begins.realm_of(r2.burgs[town].province_code) != gunned:
+		if town != "" and LandMap.begins(r2).realm_of(r2.burgs[town].province_code) != gunned:
 			town = ""
 		assert_eq(train.camp_town, town, "it camps by the first land regiment's town")
 
@@ -330,7 +329,7 @@ func test_split_counts_personnel_without_splitting_equipment() -> void:
 			[301, 2, 600, [151, 150]], [7, 8, 25, [2, 2, 3]]]:
 		var fixture := _crew_fixture(example[0], example[1], example[2])
 		var original := _openings(fixture)
-		var result := ArmySplit.make(fixture)
+		var result := ArmySplit._make(fixture)
 		var units: Dictionary = result.roster
 		var codes := units.keys()
 		codes.sort()
@@ -340,7 +339,7 @@ func test_split_counts_personnel_without_splitting_equipment() -> void:
 			assert_lte(MilitaryRoster.unit_capacity(fixture, units[code]), int(example[2]))
 		assert_eq(quantities, example[3], "crew-aware even equipment shares")
 		assert_eq(_openings(fixture), original)
-		var again := ArmySplit.make(fixture)
+		var again := ArmySplit._make(fixture)
 		assert_eq([StateRecord.save_table(again.roster), again.seats],
 			[StateRecord.save_table(units), result.seats], "IDs and placement are reproducible")
 
@@ -348,7 +347,7 @@ func test_split_counts_personnel_without_splitting_equipment() -> void:
 func test_invalid_personnel_split_configuration_refuses_whole_roster() -> void:
 	for example: Array in [[10, 2, 0], [10, 2, -1], [10, 8, 7]]:
 		var fixture := _crew_fixture(example[0], example[1], example[2])
-		var result := ArmySplit.make(fixture)
+		var result := ArmySplit._make(fixture)
 		assert_false(result.is_ok(), str(example))
 		assert_eq(result.roster, {}, "no partial army on rejected construction")
 		assert_eq(result.seats, {})
@@ -383,7 +382,7 @@ func test_split_preserves_equipment_origins_before_pooling_the_royal_train() -> 
 	rows["source_a"] = first
 	rows["source_b"] = second
 	rows["source_c"] = fleet
-	var units: Dictionary = ArmySplit.make(fixture).roster
+	var units: Dictionary = ArmySplit._make(fixture).roster
 	assert_eq(units["source_a_horse"].to_dict()["source_parts"], [
 		{"regiment_code": "source_a", "province_code": provinces[0], "arm": "cavalry", "equipment_count": 151, "crew_per_element": 2}])
 	assert_eq(units["source_a_horse:living:v2:1"].to_dict()["source_parts"], [

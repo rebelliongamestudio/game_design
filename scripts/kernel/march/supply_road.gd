@@ -36,7 +36,7 @@ static func of(repo: DataRepository, p_state: GameState, code: String) -> Supply
 	var ln := SupplyLines.line(p_state, code)
 	if ln == null:
 		return null
-	var out := along(repo, p_state, code, ln.town, SupplyLines.road_px(repo, p_state, code, ln.town))
+	var out := _along(repo, p_state, code, ln.town, SupplyLines.road_px(repo, p_state, code, ln.town))
 	out.state = ln.state
 	out.rate = ln.rate
 	return out
@@ -44,7 +44,7 @@ static func of(repo: DataRepository, p_state: GameState, code: String) -> Supply
 
 ## The road `route` from `town` to the regiment (SupplyLines.road_px) and what is lost on it, whether or
 ## not its line runs there.
-static func along(repo: DataRepository, p_state: GameState, code: String, p_town: String, route: PackedVector2Array) -> SupplyRoad:
+static func _along(repo: DataRepository, p_state: GameState, code: String, p_town: String, route: PackedVector2Array) -> SupplyRoad:
 	var out := SupplyRoad.new()
 	out.town = p_town
 	out.length_km = SupplyLines.road_km(repo, route)
@@ -53,12 +53,12 @@ static func along(repo: DataRepository, p_state: GameState, code: String, p_town
 	return out
 
 
-## One a line, in code order. Memoised by `LedgerResolvers.supply_plan`.
+## One a line, in code order. Memoised by `LedgerResolvers._supply_plan`.
 static func months(repo: DataRepository, p_state: GameState) -> Array[Month]:
 	var out: Array[Month] = []
 	var g := Governance.factors(repo, p_state, "supply_line")
-	var eff := int(g["efficiency"])
-	var skim := int(g["skim"])
+	var eff := g.efficiency
+	var skim := g.skim
 	var codes: Array = p_state.march.supply_lines.keys()
 	codes.sort()
 	for unit: String in codes:

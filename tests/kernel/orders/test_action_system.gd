@@ -70,7 +70,7 @@ func test_execute_applies_ideology_drift() -> void:
 			odo_drift = int(d.delta)
 	assert_eq(odo_drift, -6)
 	assert_string_contains(
-		Words.text(NameAnswers.of(data, s), s.people.characters["char_chaplain"].opinion_log[-1].reason), "opposes, orthodoxy")
+		Words.text(NameAnswers._of(data, s), s.people.characters["char_chaplain"].opinion_log[-1].reason), "opposes, orthodoxy")
 
 ## --- Manors (MANOR_SYSTEM.md §5) ------------------------------------------
 
@@ -79,7 +79,7 @@ func test_execute_applies_ideology_drift() -> void:
 func _foreign_manor() -> int:
 	var realm := data.resolve_realm("player_realm")
 	for province: String in s.land.provinces_of(realm):
-		for cell: int in LandMap.of(data).begins.manors_of(province):
+		for cell: int in LandMap.begins(data).manors_of(province):
 			if not MapManors.is_crowns(data, s, cell) \
 					and ManorPrice.purchase_of(data, s, cell).kind == "domestic":
 				return cell
@@ -88,7 +88,7 @@ func _foreign_manor() -> int:
 func _crown_manor() -> int:
 	var realm := data.resolve_realm("player_realm")
 	for province: String in s.land.provinces_of(realm):
-		for cell: int in LandMap.of(data).begins.manors_of(province):
+		for cell: int in LandMap.begins(data).manors_of(province):
 			if MapManors.is_crowns(data, s, cell):
 				return cell
 	return -1
@@ -117,7 +117,7 @@ func test_buying_a_manor_needs_a_real_one_in_the_realm_and_the_gold() -> void:
 	for province: String in data.provinces:
 		if s.land.realm_of(province) == realm:
 			continue
-		for abroad: int in LandMap.of(data).begins.manors_of(province):
+		for abroad: int in LandMap.begins(data).manors_of(province):
 			if ManorPrice.purchase_of(data, s, abroad).kind == "":
 				assert_eq(sys.validate(ActionRequest.make("MANOR_BUY", {"manor": abroad}), s),
 					Msg.make("order.refused.manor_abroad_not_touching", {"manor": abroad}))
@@ -147,7 +147,7 @@ func test_buying_moves_the_manor_pays_the_house_and_warms_it() -> void:
 	assert_almost_eq(s.realm.treasury, treasury_before - 2.0, 0.001,
 		"the notary's fee (order_costs.csv) is the crown's")
 	assert_eq(s.country.manor_log.size(), 1)
-	assert_string_contains(Words.text(NameAnswers.of(data, s), s.country.manor_log[0].reason), "bought from House " + seller)
+	assert_string_contains(Words.text(NameAnswers._of(data, s), s.country.manor_log[0].reason), "bought from House " + seller)
 	for id in opinions:
 		assert_eq((s.people.characters[id] as Character).opinion,
 			clampi(int(opinions[id]) + int(data.bal("manor_trade_goodwill")), -100, 100),
@@ -165,7 +165,7 @@ func test_selling_and_building_need_a_crown_manor() -> void:
 	sys.execute(ActionRequest.make("MANOR_BUY", {"manor": cell}), s)
 	var house := MapManors.default_owner(data, s, cell)
 	# Building needs the province: take the rest of it first.
-	for other: int in LandMap.of(data).begins.manors_of(data.manor(cell).province_code):
+	for other: int in LandMap.begins(data).manors_of(data.manor(cell).province_code):
 		if not MapManors.is_crowns(data, s, other):
 			MapManors.set_owner(data, s, other, MapManors.crown(s), "test: taken")
 	# Build a mill: its cost and the surveyor's fee leave the chest.
@@ -186,7 +186,7 @@ func test_selling_and_building_need_a_crown_manor() -> void:
 	assert_eq(Msg.key_of(sys.validate(build, s)), "order.refused.building_underway")
 	s.tick += int(ceili(float(data.manor_buildings["mill"].build_days) / float(Calendar.DAYS_PER_TICK))) + 1
 	Artisans.advance_works(data, s)
-	assert_eq(OutsideListener.of_the_day(s).buildings_done.map(func(done: BuildingStands) -> Array: return [done.cell, done.building]), [[cell, "mill"]])
+	assert_eq(OutsideListener._of_the_day(s).buildings_done.map(func(done: BuildingStands) -> Array: return [done.cell, done.building]), [[cell, "mill"]])
 	assert_eq(ManorBuildings.buildings_of(s, cell), ["mill"])
 	assert_eq(Msg.key_of(sys.validate(build, s)), "order.refused.building_exists")
 	# Sell it back: the house takes it, the crown gets the sell-back price
@@ -224,7 +224,7 @@ func test_seizing_is_gated_and_costs_legitimacy_unrest_and_the_houses_regard() -
 	for id in opinions:
 		assert_eq((s.people.characters[id] as Character).opinion,
 			clampi(int(opinions[id]) - int(data.bal("manor_seize_outrage")), -100, 100))
-	assert_string_contains(Words.text(NameAnswers.of(data, s), s.country.manor_log[0].reason), "seized by force")
+	assert_string_contains(Words.text(NameAnswers._of(data, s), s.country.manor_log[0].reason), "seized by force")
 	assert_eq(Msg.key_of(sys.validate(req, s)), "order.refused.cooldown")
 	data.balance["manor_seize_enabled"] = 0.0
 
@@ -243,7 +243,7 @@ func test_building_needs_a_province_the_crown_controls() -> void:
 	assert_eq(Msg.key_of(sys.validate(ActionRequest.make("MANOR_BUILD", {"manor": cell, "building": "mill"}), s)),
 		"order.refused.manor_province_uncontrolled")
 	# Take the province manor by manor; then the mill may rise.
-	for other: int in LandMap.of(data).begins.manors_of(province):
+	for other: int in LandMap.begins(data).manors_of(province):
 		if not MapManors.is_crowns(data, s, other):
 			MapManors.set_owner(data, s, other, MapManors.crown(s), "test: taken")
 	assert_true(MapManors.crown_controls(data, s, province))
@@ -259,7 +259,7 @@ func test_turning_a_manor_to_a_chief_good() -> void:
 	var allowed := ManorFocus.focuses_for(data, cell)
 	assert_gt(allowed.size(), 1, "the capital's land allows a choice")
 	var working := ManorFocus.focus_of(data, s, cell)
-	assert_eq(working, ManorFocus.default_focus(data, cell), "the default follows the terrain")
+	assert_eq(working, ManorFocus._default_focus(data, cell), "the default follows the terrain")
 	assert_eq(Msg.key_of(sys.validate(ActionRequest.make("MANOR_FOCUS", {"manor": cell, "focus": working}), s)),
 		"order.refused.focus_already")
 	assert_eq(Msg.key_of(sys.validate(ActionRequest.make("MANOR_FOCUS", {"manor": cell, "focus": "moon_dust"}), s)),
@@ -279,7 +279,7 @@ func test_turning_a_manor_to_a_chief_good() -> void:
 		"the switch cost from the lord's purse")
 	assert_almost_eq(s.realm.treasury, chest - 1.0, 0.001, "the reeve's fee (order_costs.csv)")
 	assert_eq(s.land.manor(cell).focus_since, s.tick)
-	assert_string_contains(Words.text(NameAnswers.of(data, s), s.country.manor_log[0].reason), "turned from")
+	assert_string_contains(Words.text(NameAnswers._of(data, s), s.country.manor_log[0].reason), "turned from")
 	assert_eq(Msg.key_of(sys.validate(req, s)), "order.refused.focus_already")
 	# Elsewhere in the realm the crown holds nothing it controls.
 	var foreign := _foreign_manor()
@@ -331,7 +331,7 @@ func test_building_needs_a_free_slot_and_can_be_pulled_down() -> void:
 	assert_almost_eq(s.realm.treasury, before - 1.0, 0.001, "the chest pays the wreckers' ale")
 	var said := ""
 	for reason: Variant in out.reasons_under("lord_civil"):
-		said = Words.text(NameAnswers.of(data, s), reason)
+		said = Words.text(NameAnswers._of(data, s), reason)
 	assert_string_contains(said, "the timber and stone of the")
 	assert_false(ManorBuildings.is_building(s, cell, codes[0]))
 	assert_eq(ManorBuildings.free_slots(data, s, cell), 1)
@@ -341,7 +341,7 @@ func test_building_needs_a_free_slot_and_can_be_pulled_down() -> void:
 	assert_eq(ManorBuildings.free_slots(data, s, cell), 0)
 	assert_true(sys.execute(ActionRequest.make("MANOR_DEMOLISH", {"manor": cell, "building": codes[0]}), s).ok)
 	assert_false(ManorBuildings.has_building(s, cell, codes[0]))
-	assert_string_contains(Words.text(NameAnswers.of(data, s), s.country.manor_log[-1].reason), "pulled down")
+	assert_string_contains(Words.text(NameAnswers._of(data, s), s.country.manor_log[-1].reason), "pulled down")
 
 ## GOODS_BUY / GOODS_SELL: the treasury buys a pool's goods at the market's price and the
 ## spread over it, and sells them the spread under it, whole gold both ways.
@@ -411,7 +411,7 @@ func test_raising_levies_spends_strategic_goods() -> void:
 	var out := sys.execute(ActionRequest.make("LEVY_RAISE"), s)
 	assert_true(out.ok)
 	assert_eq(int(s.realm.strategic), 80, "the baggage train took its twenty")
-	var reasons := Words.each(NameAnswers.of(data, s), out.reasons_under("strategic"))
+	var reasons := Words.each(NameAnswers._of(data, s), out.reasons_under("strategic"))
 	assert_true("supplies for training the standing ranks" in reasons,
 		"the charge names itself: %s" % str(reasons))
 
@@ -440,7 +440,7 @@ func test_buildings_need_their_land_and_their_prerequisites() -> void:
 	# A quay needs the coast: find the crown's inland manor, or skip the check.
 	var inland := -1
 	for c: int in MapManors.manors_of_house(data, s, MapManors.crown(s), data.resolve_realm("player_realm")):
-		if not ManorFocus.is_coastal(data, c):
+		if not ManorFocus._is_coastal(data, c):
 			inland = c
 			break
 	if inland >= 0:
@@ -457,9 +457,9 @@ func test_buildings_need_their_land_and_their_prerequisites() -> void:
 	assert_eq(ManorBuildings.building_blocked(data, s, cell, "market"), Msg.ok(), "with the hall up, the market may rise")
 	assert_eq(sys.validate(ActionRequest.make("MANOR_BUILD", {"manor": cell, "building": "market"}), s), Msg.ok())
 	# The land's words read right, and every token kind is understood.
-	assert_true(ManorBuildings.land_allows(data, s, cell, "any"))
-	assert_true(ManorBuildings.land_allows(data, s, cell, "focus:" + ManorFocus.focus_of(data, s, cell)))
-	assert_false(ManorBuildings.land_allows(data, s, cell, "focus:moon_dust"))
+	assert_true(ManorBuildings._land_allows(data, s, cell, "any"))
+	assert_true(ManorBuildings._land_allows(data, s, cell, "focus:" + ManorFocus.focus_of(data, s, cell)))
+	assert_false(ManorBuildings._land_allows(data, s, cell, "focus:moon_dust"))
 	# Every building yields something: goods, or a bonus or a monthly effect.
 	for code: String in data.manor_buildings:
 		var rule := data.manor_buildings[code]
@@ -473,5 +473,5 @@ func test_buildings_need_their_land_and_their_prerequisites() -> void:
 		# instead.
 		yields = yields or code == ManorBuildings.WORKSHOP
 		assert_true(yields, "%s yields something" % code)
-		for p in ManorBuildings.building_prereqs(data, code):
+		for p in ManorBuildings._building_prereqs(data, code):
 			assert_true(data.manor_buildings.has(p), "%s needs %s, a real building" % [code, p])

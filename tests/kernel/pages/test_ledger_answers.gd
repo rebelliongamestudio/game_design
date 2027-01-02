@@ -36,21 +36,21 @@ static func __held(value: Variant) -> Variant:
 func test_the_picture_and_each_node_in_it() -> void:
 	for opened: Dictionary in [{}, {MapManors.home_province(data, s): true}]:
 		var picture := ledger.galaxy(opened)
-		var by_rule := Ledger.galaxy(data, s, opened)
+		var by_rule := Ledger._galaxy(data, s, opened)
 		assert_eq(__held(picture).hash(), __held(by_rule).hash())
 		assert_gt(picture.stars.size(), 10)
 		var wrong: Array[String] = []
 		var offered := 0
 		for star in picture.stars:
 			var id := star.id
-			if ledger.label_of(id) != LedgerResolvers.label_of(data, s, id) \
-					or str(ledger.carded(id)) != str(LedgerCards.carded(data, s, id)) \
-					or str(ledger.place_of(id)) != str(LedgerCards.place_of(data, s, id)) \
-					or __held(ledger.entry(id, picture)) != __held(LedgerCards.entry(data, s, id, by_rule)):
+			if ledger.label_of(id) != LedgerResolvers._label_of(data, s, id) \
+					or str(ledger.carded(id)) != str(LedgerCards._carded(data, s, id)) \
+					or str(ledger.place_of(id)) != str(LedgerCards._place_of(data, s, id)) \
+					or __held(ledger.entry(id, picture)) != __held(LedgerCards._entry(data, s, id, by_rule)):
 				wrong.append(id)
 			for order in ledger.orders_on(id):
 				offered += 1
-				if ledger.line_of(order, id) != Ledger.line_of(data, s, order, id) or ledger.hint_of(order, id) != Ledger.hint_of(data, s, order, id):
+				if ledger.line_of(order, id) != Ledger._line_of(data, s, order, id) or ledger.hint_of(order, id) != Ledger._hint_of(data, s, order, id):
 					wrong.append("%s %s" % [id, order.action_code])
 		assert_eq(wrong, [] as Array[String])
 		assert_gt(offered, 0, "some node offers an order")
@@ -62,11 +62,11 @@ func test_each_thread() -> void:
 	var wrong: Array[String] = []
 	var offered := 0
 	for link in picture.links:
-		if __held(ledger.thread(link)) != __held(LedgerCards.thread_entry(data, s, link)):
+		if __held(ledger.thread(link)) != __held(LedgerCards._thread_entry(data, s, link)):
 			wrong.append(link.id)
 		var orders := ledger.orders_on(link.id)
 		offered += orders.size()
-		if __held(orders) != __held(Ledger.actions_for(data, link.id, s)):
+		if __held(orders) != __held(Ledger._actions_for(data, link.id, s)):
 			wrong.append(link.id + " orders")
 	assert_eq(wrong, [] as Array[String])
 	assert_gt(offered, 0)

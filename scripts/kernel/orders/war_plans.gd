@@ -31,7 +31,7 @@ class Stroke extends StateRecord:
 	var name := ""
 	var pts: Array[Vector2i] = []   # its control points, a ring's centre; saved as pairs
 	var r_m := 0                    # a ring's radius, 0 for any other
-	@export_group(UNLESS_AT_REST)
+	@export_group(_UNLESS_AT_REST)
 	var of := ""                    # the supposed piece or intel hint a red arrow is drawn for, "" none
 
 	func clone() -> Stroke:
@@ -100,7 +100,7 @@ static func arms(repo: DataRepository) -> Array:
 
 
 ## Whether a supposed host may be of `side`: a kingdom but the crown's, or UNKNOWN. Which of them the
-## form offers today: WarGround.sides.
+## form offers today: WarGround._sides.
 static func is_side(repo: DataRepository, side: String) -> bool:
 	return side == UNKNOWN or (repo.kingdoms.has(side) and side != repo.resolve_realm("player_realm"))
 

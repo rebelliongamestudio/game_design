@@ -74,7 +74,7 @@ static func _come_home(repo: DataRepository, state: GameState, host: String) -> 
 	if not __may_come_again(repo, state, host) or not __all_home(repo, state, host):
 		return false
 	__fill_stores(repo, state, host)
-	if EnemyGarrison.is_garrison(state, host):
+	if EnemyHost.is_garrison(state, host):
 		EnemyGarrison._rejoin(state, host)
 		return true
 	EnemyGarrison._call_in_guard(state, host)
@@ -97,7 +97,7 @@ static func __may_come_again(repo: DataRepository, state: GameState, host: Strin
 	var most := EnemyHost.doctrine_of(repo, state, host).comes_again
 	if most < 0:
 		return true
-	if EnemyGarrison.is_garrison(state, host):
+	if EnemyHost.is_garrison(state, host):
 		var parent := EnemyHost.of(state, EnemyHost.parent_of(state, host))
 		return parent != null and parent.mode == EnemyHost.MODE_ASSEMBLE
 	return EnemyHost.of(state, host).mode == EnemyHost.MODE_RETREAT and state.enemy.mind_of(host).returns < most

@@ -59,13 +59,13 @@ func test_the_months_end_settles_the_three_pools() -> void:
 	var wages: Array = s.realm.world_log.filter(func(line: Change.Entry) -> bool: return line.source == "military_wages:0")
 	assert_eq(wages.size(), 1, "one whole-realm military wage debit")
 	assert_eq(int(wages[0].delta), -military_wages)
-	assert_ne(Words.text(NameAnswers.of(data, s), wages[0].reason), "", "the wage debit explains its cause")
+	assert_ne(Words.text(NameAnswers._of(data, s), wages[0].reason), "", "the wage debit explains its cause")
 	assert_eq(int(s.realm.strategic), before["strategic"] + p.crown.strategic)
 	assert_eq(int(s.realm.grain), before["grain"] + p.crown.civil - ration)
 	# The lord: his own provinces in full, and his buildings.
-	assert_eq(int(s.realm.lord_gold), before["lord_gold"] + p.lord.tax + int(built["treasury"]))
+	assert_eq(int(s.realm.lord_gold), before["lord_gold"] + p.lord.tax + built.gold)
 	assert_eq(int(s.realm.lord_strategic), before["lord_strategic"] + p.lord.strategic)
-	assert_eq(int(s.realm.lord_civil), before["lord_civil"] + p.lord.civil + int(built["grain"]))
+	assert_eq(int(s.realm.lord_civil), before["lord_civil"] + p.lord.civil + built.grain)
 	assert_eq(int(s.realm.tax_income), p.lord.tax + p.crown.tax)
 	var reasons: Array = []
 	for d in r.metric_deltas:
@@ -108,7 +108,7 @@ func test_the_harvest_is_civil_goods_in_autumn() -> void:
 func test_the_day_step_warms_a_bucket() -> void:
 	var s := SuiteData.campaign(data, 42)   # its own cache, cold
 	var before := RealmEconomy.compute_count
-	engine.advance_day(s)
+	engine._advance_day(s)
 	assert_gt(RealmEconomy.compute_count - before, 0, "a day computes its bucket")
 	assert_lt(RealmEconomy.compute_count - before, 20, "not the realm")
 
@@ -160,11 +160,11 @@ func test_the_crowns_provinces_pay_their_taxes_each_month() -> void:
 	var taken := ""
 	for province: String in s.land.provinces_of(realm):
 		if not MapManors.crown_controls(data, s, province) \
-				and not LandMap.of(data).begins.manors_of(province).is_empty():
+				and not LandMap.begins(data).manors_of(province).is_empty():
 			taken = province
 			break
 	assert_ne(taken, "", "the realm holds a province the crown does not")
-	for cell: int in LandMap.of(data).begins.manors_of(taken):
+	for cell: int in LandMap.begins(data).manors_of(taken):
 		MapManors.set_owner(data, s, cell, MapManors.crown(s), "bought")
 	assert_true(MapManors.crown_controls(data, s, taken))
 	var grown := RealmEconomy.realm(data, s).crown.tax
@@ -308,7 +308,7 @@ func test_the_running_day_is_the_day_shown_and_ends_at_advance_day() -> void:
 	ArmyRoute.set_march(data, s, code, home + Vector2(step * 0.5 / float(MapCoords.metres_per_pack_px(data)), 0.0))
 	assert_eq(MarchForecast.days_out(data, s, code), 1, "due as the day now running ends")
 	assert_eq(Units.position_of(data, s, reg), home, "nothing moves before the day ends")
-	engine.advance_day(s)
+	engine._advance_day(s)
 	assert_eq(engine.outside.arrivals, [code] as Array[String], "it arrives as day 1 ends")
 	assert_eq(s.day, 2, "and day 2 begins")
 
@@ -325,7 +325,7 @@ func test_the_month_reports_its_hazard_news() -> void:
 	var cell := MapEconomy.cell_at(data, Units.position_of(data, state, Units.row(data, code)))
 	Hazards.add(state, "p", "Disease", "Test Plague", [cell], state.tick, -1, "test")
 	engine.advance(state)
-	assert_true(Array(Words.each(NameAnswers.of(data, state), engine.outside.hazards)).any(func(n: String) -> bool: return n.contains("Test Plague")))
+	assert_true(Array(Words.each(NameAnswers._of(data, state), engine.outside.hazards)).any(func(n: String) -> bool: return n.contains("Test Plague")))
 
 
 ## A month line's reason as a name to look for: a sentence, or a message's key
@@ -338,10 +338,10 @@ func _reason(x: Variant) -> String:
 func test_the_first_day_tells_nothing_of_the_month_before() -> void:
 	var s := SuiteData.campaign(data, 42)
 	engine.advance(s)
-	assert_eq(NewsBus.waiting(s, OutsideListener.NAME), [] as Array[News])
+	assert_eq(NewsBus._waiting(s, OutsideListener._NAME), [] as Array[News])
 
 
 ## The buildings finished in the next day, [cell, building] each.
 func __built_in_a_day(s: GameState) -> Array:
-	assert_true(engine.advance_day(s))
+	assert_true(engine._advance_day(s))
 	return engine.outside.buildings_done.map(func(done: BuildingStands) -> Array: return [done.cell, done.building])

@@ -61,18 +61,18 @@ func __ended(player: Policies, reign: String) -> void:
 func __true(player: Policies, reign: String) -> void:
 	var state := player.state()
 	var at := "%s, month %d: " % [reign, state.tick]
-	for story in Chronicle.stories(player.repo, state):
+	for story in Chronicle._stories(player.repo, state):
 		var where := at + story.arc
 		var record := state.court.arcs[story.arc]
 		for m: Variant in [story.title, story.stands_at, story.stands] + ([] if story.ended else [story.help]):
-			var said := Words.text(NameAnswers.of(player.repo, state), m)
+			var said := Words.text(NameAnswers._of(player.repo, state), m)
 			assert_true(said != "" and not said.contains("{") and not said.contains("chronicle."), where + ": " + said)
 		assert_between(story.since, 1, state.tick, where)
 		var newest := state.tick
 		for move in story.moves:
 			assert_between(move.tick, 0, newest, where + ": the newest first")
 			newest = move.tick
-			var said := Words.text(NameAnswers.of(player.repo, state), move.said)
+			var said := Words.text(NameAnswers._of(player.repo, state), move.said)
 			assert_true(said != "" and not said.contains("{"), where + ": " + said)
 		if not story.ended:
 			__true_of(player.repo, state, record.stage, story, where)

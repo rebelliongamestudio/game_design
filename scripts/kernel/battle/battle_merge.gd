@@ -10,7 +10,7 @@ extends RefCounted
 
 ## The day's merges, in id order, repeated until none is left (a survivor is
 ## checked again against later battles). Returns one `merge` event per merge.
-static func day(repo: DataRepository, state: GameState) -> Array[BattleNews]:
+static func _day(repo: DataRepository, state: GameState) -> Array[BattleNews]:
 	var events: Array[BattleNews] = []
 	var again := true
 	while again:
@@ -74,11 +74,10 @@ static func __may_name(task: UnitTask, foe: String) -> bool:
 
 ## Whether the terms agreed in `battle`, where `foe` is, keep `code` of another field from striking him.
 static func __spared(state: GameState, battle: Battle, code: String, foe: String) -> bool:
-	var clauses := {"ceasefire": "protect"}
-	if BattleEngagement.leaving(state, battle, foe):
-		clauses.merge({"safe_withdrawal": "protect", "tactics": "restrained"})
-	return clauses.keys().any(func(clause: String) -> bool:
-		return Battle.binds(battle, clause, clauses[clause], state.absolute_day(), [code], foe))
+	var binds := func(clause: String, policy: String) -> bool:
+		return Battle.binds(battle, clause, policy, state.absolute_day(), [code], foe)
+	return binds.call("ceasefire", "protect") or BattleEngagement.leaving(state, battle, foe) \
+		and (binds.call("safe_withdrawal", "protect") or binds.call("tactics", "restrained"))
 
 
 ## The allegiance union must preserve every pair's existing realm hostility.
@@ -86,8 +85,8 @@ static func __compatible(repo: DataRepository, state: GameState, a: Battle, b: B
 	var feuds := RealmFeuds.new(repo)
 	for ua: String in __units(a):
 		for ub: String in __units(b):
-			var ra := ArmySystem.realm_of(repo, ua, state)
-			var rb := ArmySystem.realm_of(repo, ub, state)
+			var ra := Units.realm_of(repo, ua, state)
+			var rb := Units.realm_of(repo, ub, state)
 			if ra == "" or rb == "" or feuds.at_war(ra, rb) != (Units.is_foe(state, ua) != Units.is_foe(state, ub)):
 				return false
 	return true
@@ -193,10 +192,10 @@ static func __absorb(repo: DataRepository, state: GameState, survivor: Battle, g
 		if side != "":
 			arrival.side = side
 	for id: String in survivor.flight.abandoned_supplies:
-		var cache: Dictionary = survivor.flight.abandoned_supplies[id]
-		var side := Battle.side_of(survivor, String(cache.get("unit", "")))
+		var cache := survivor.flight.abandoned_supplies[id]
+		var side := Battle.side_of(survivor, cache.unit)
 		if side != "":
-			cache["side"] = side
+			cache.side = side
 	for side: String in side_map:
 		for code: String in gone.side(side).counted():
 			BattleBreak._bring(survivor, side_map[side], code)

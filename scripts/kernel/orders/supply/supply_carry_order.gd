@@ -5,7 +5,7 @@ extends SupplyOrder
 
 
 func refusal(_fee: float) -> Dictionary:
-	var why := rider_refusal(true)
+	var why := _rider_refusal(true)
 	if not Msg.is_ok(why):
 		return why
 	var days := int(params.get("days", 0))
@@ -15,4 +15,4 @@ func refusal(_fee: float) -> Dictionary:
 
 func carry_out() -> void:
 	var days := int(params["days"])
-	send(data, state, effects, String(params["regiment"]), CourierOrder.Carry.new(days), Msg.make("outcome.carry.carry_days", {"n": days}))
+	_send(data, state, effects, String(params["regiment"]), CourierOrder.Carry.new(days), Msg.make("outcome.carry.carry_days", {"n": days}))

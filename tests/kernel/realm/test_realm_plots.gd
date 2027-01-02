@@ -74,7 +74,7 @@ func test_an_unfound_plot_hides_its_reason_on_the_house_page() -> void:
 	ForeignCourts.settle_month(data, s)
 	assert_eq(_plots()[0][1].kind, HouseBook.PLOT)
 	assert_true(s.post.missives.filter(func(m: Missive) -> bool: return m.kind == "plot").is_empty())
-	var card := MapCards.house_card(data, s, low)
+	var card := MapCards._house_card(data, s, low)
 	var reasons: Array = card.facts.map(func(f: FactCard.Fact) -> Variant: return f.label)
 	assert_true(reasons.any(func(r: Variant) -> bool: return Msg.is_message(r) and r["key"] == "house.reason.unknown"))
 	assert_false(reasons.any(func(r: Variant) -> bool: return Msg.is_message(r) and r["key"] == "house.reason.plot"))

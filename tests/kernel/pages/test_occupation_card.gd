@@ -15,14 +15,14 @@ func __take() -> void:
 	siege.repo.town_militia.clear()
 	Play.place(siege.repo, siege.state, siege.near, Play.town_m(siege.repo, siege.town), ArmySystem.ORDER_GARRISON)
 	SiegeOpening.open_units(siege.repo, siege.state, siege.town, siege.repo.resolve_realm("player_realm"), [siege.near], "task_test")
-	HostSieges.settle_day(siege.repo, siege.state)
+	SiegesDay.settle_day(siege.repo, siege.state)
 	assert_true(siege.state.land.occupation_of(siege.town) != null, "taken")
 
 
 func __said(repo: DataRepository, state: GameState, card: FactCard) -> Array:
 	return card.facts.filter(func(f: FactCard.Fact) -> bool: return f.code.begins_with("taken_")).map(
 		func(f: FactCard.Fact) -> String:
-			assert_ne(Words.text(NameAnswers.of(repo, state), f.text), "")
+			assert_ne(Words.text(NameAnswers._of(repo, state), f.text), "")
 			return f.code)
 
 
@@ -31,7 +31,7 @@ func test_a_town_the_crown_has_taken_reads_as_its_own() -> void:
 	var repo := siege.repo
 	var state := siege.state
 	assert_ne(state.land.realm_of(repo.province_of_burg(siege.town)), repo.resolve_realm("player_realm"), "the land is theirs yet")
-	var card := MapCards.burg_card(repo, state, siege.town)
+	var card := MapCards._burg_card(repo, state, siege.town)
 	assert_eq(__said(repo, state, card), OURS)
 	assert_eq(Msg.key_of(card.subtitle), "map.within_ours")
 	assert_true(card.is_full())
@@ -52,14 +52,14 @@ func test_it_is_lost_when_nobody_holds_it() -> void:
 	assert_eq(SiegeSystem.holders_of(siege.repo, siege.state, siege.town), [] as Array[String])
 	siege.day()
 	assert_false(siege.state.land.occupation_of(siege.town) != null)
-	assert_eq(__said(siege.repo, siege.state, MapCards.burg_card(siege.repo, siege.state, siege.town)), [])
+	assert_eq(__said(siege.repo, siege.state, MapCards._burg_card(siege.repo, siege.state, siege.town)), [])
 
 
 ## The day a war's end gives the land to the crown, the town is no conquest any longer.
 func test_a_town_whose_land_is_ours_is_no_occupation() -> void:
 	__take()
 	MapOwnership.set_owner(siege.repo, siege.state, siege.repo.province_of_burg(siege.town), siege.repo.resolve_realm("player_realm"), "a test")
-	var card := MapCards.burg_card(siege.repo, siege.state, siege.town)
+	var card := MapCards._burg_card(siege.repo, siege.state, siege.town)
 	assert_eq(__said(siege.repo, siege.state, card), [])
 	assert_eq(Msg.key_of(card.subtitle), "map.within")
 
@@ -82,7 +82,7 @@ func test_a_town_of_ours_that_the_enemy_holds_says_so() -> void:
 	var by := Msg.make("siege.host_rebels")
 	state.land.occupy(Occupation.make(town, repo.resolve_realm("raider_realm"), repo.resolve_realm("player_realm"), "", "main",
 		by, state.absolute_day() - 5, {}))
-	var card := MapCards.burg_card(repo, state, town)
+	var card := MapCards._burg_card(repo, state, town)
 	assert_eq(__said(repo, state, card), ["taken_since", "taken_by", "taken_brings", "taken_term"])
 	assert_eq(Msg.key_of(card.subtitle), "map.within_theirs")
 	assert_null(card.fact("controlled_by"), "whose the province is would read as whose the town is")

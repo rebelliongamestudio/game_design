@@ -26,7 +26,7 @@ static func of_a_reign(data: DataRepository, one: GameState) -> Array[Month]:
 		month.at_the_turn = __answered(data, events, one)
 		for day in range(1, Calendar.DAYS_PER_TICK):
 			one.day = day
-			if data.happenings["chance_event"].comes_on(day):
+			if data.happenings["chance_event"]._comes_on(day):
 				events.draw_in(one)
 				month.on_the_days += __answered(data, events, one)
 		out.append(month)

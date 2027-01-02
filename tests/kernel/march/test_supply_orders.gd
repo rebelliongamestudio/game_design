@@ -36,7 +36,7 @@ func _run_until_no_couriers() -> void:
 	for i in int(repo.bal("courier_max_days")) + 1:
 		if s.post.couriers.is_empty():
 			return
-		engine.advance_day(s)
+		engine._advance_day(s)
 
 func test_set_rides_to_the_town_and_opens_the_line_on_delivery() -> void:
 	var code := _land()
@@ -158,12 +158,12 @@ func test_an_older_clear_arriving_first_leaves_the_new_point_waiting() -> void:
 	actions.execute(ActionRequest.make("SUPPLY_POINT_CLEAR", {"regiment": code}), s)
 	var clear: Courier = s.post.couriers[s.post.couriers.size() - 1]
 	var again := _order_set(code, town, 800)
-	Errands.of(repo, s, clear, clear.first()).arrive(false)
+	Errands.of(repo, s, clear, clear.first())._arrive(false)
 	var ln := SupplyLines.line(s, code)
 	assert_false(ln == null)
 	assert_eq(String(ln.state), SupplyLines.ORDERED, "waiting for the SET's courier")
 	assert_eq(int(ln.order_id), again.id)
-	Errands.of(repo, s, again, again.first()).arrive(false)
+	Errands.of(repo, s, again, again.first())._arrive(false)
 	assert_eq(String(SupplyLines.line(s, code).state), SupplyLines.RIDING)
 	assert_eq(int(SupplyLines.line(s, code).rate), 800)
 
@@ -219,17 +219,17 @@ func test_a_town_bound_courier_is_named_by_its_town() -> void:
 	var c := _order_set(code, town, 1000)
 	var tl := repo.burgs[town].label
 	var rl := Units.label_of(repo, code)
-	assert_eq(Words.text(NameAnswers.of(repo, s), CourierCard.title(repo, s, c.id)), "Courier to " + tl)
-	assert_eq(Words.text(NameAnswers.of(repo, s), CourierCard.card(repo, s, c.id).fact("carrying").text), "Supply orders for " + rl)
+	assert_eq(Words.text(NameAnswers._of(repo, s), CourierCard._title(repo, s, c.id)), "Courier to " + tl)
+	assert_eq(Words.text(NameAnswers._of(repo, s), CourierCard._card(repo, s, c.id).fact("carrying").text), "Supply orders for " + rl)
 	var e := CourierSystem.setting_out(repo, s, 0)[0] as CourierRide.Orders
 	assert_eq(e.town, town)
-	assert_eq(Words.text(NameAnswers.of(repo, s), CourierNews._headline(repo, e)), "A courier %s %s with supply orders for %s." % [
+	assert_eq(Words.text(NameAnswers._of(repo, s), CourierNews._headline(repo, e)), "A courier %s %s with supply orders for %s." % [
 		"leaves the capital for" if e.from_capital else "rides for", tl, rl])
-	assert_eq(Errands.of(repo, s, c, c.first()).arrive(false).type, Delivery.DELIVERED)
-	assert_eq(Words.text(NameAnswers.of(repo, s), CourierNews._headline(repo, CourierSystem.event_of("delivered", c))), "Supply orders for %s delivered at %s." % [rl, tl])
+	assert_eq(Errands.of(repo, s, c, c.first())._arrive(false).type, Delivery.DELIVERED)
+	assert_eq(Words.text(NameAnswers._of(repo, s), CourierNews._headline(repo, CourierSystem.event_of("delivered", c))), "Supply orders for %s delivered at %s." % [rl, tl])
 	actions.execute(ActionRequest.make("SUPPLY_CARRY_SET", {"regiment": code, "days": 25}), s)
 	var carry: Courier = s.post.couriers[s.post.couriers.size() - 1]
-	assert_eq(Words.text(NameAnswers.of(repo, s), CourierCard.card(repo, s, carry.id).fact("carrying").text), "Orders to carry 25 days")
+	assert_eq(Words.text(NameAnswers._of(repo, s), CourierCard._card(repo, s, carry.id).fact("carrying").text), "Orders to carry 25 days")
 
 ## A new rate from the town the line already draws on keeps
 ## the wagons rolling — only the rate (and the order) change, no fresh ride.
@@ -250,7 +250,7 @@ func test_a_new_rate_from_the_same_town_keeps_the_line_flowing() -> void:
 		ln.warned = "town_low"
 		var c := _order_set(code, town, 1200)
 		assert_not_null(SupplyLines.line(s, code).pending)
-		Errands.of(repo, s, c, c.first()).arrive(false)
+		Errands.of(repo, s, c, c.first())._arrive(false)
 		ln = SupplyLines.line(s, code)
 		assert_eq(String(ln.state), st, "still %s" % st)
 		assert_eq(int(ln.rate), 1200)
@@ -275,7 +275,7 @@ func test_a_new_town_rides_afresh() -> void:
 	_run_until_no_couriers()
 	s.march.line_to_write(code).state = SupplyLines.FLOWING
 	var c := _order_set(code, String(towns[1]), 1000)
-	Errands.of(repo, s, c, c.first()).arrive(false)
+	Errands.of(repo, s, c, c.first())._arrive(false)
 	assert_eq(String(SupplyLines.line(s, code).state), SupplyLines.RIDING)
 	assert_eq(String(SupplyLines.line(s, code).town), String(towns[1]))
 
@@ -328,7 +328,7 @@ func test_an_order_for_a_town_that_fell_on_the_way_leaves_the_line_that_works() 
 	var said: Array = []
 	for m in s.post.missives:
 		if m.supply != null and "order_void@" + of[0] in m.supply.about:
-			said.append_array(m.facts.map(func(f: Missive.Fact) -> String: return Words.text(NameAnswers.of(repo, s), f.told())))
+			said.append_array(m.facts.map(func(f: Missive.Fact) -> String: return Words.text(NameAnswers._of(repo, s), f.told())))
 	assert_eq(said.filter(func(t: String) -> bool:
 		return t.contains(repo.burgs[of[1]].label) and t.contains("%s is no longer ours" % repo.burgs[of[2]].label)).size(), 1,
 		"one letter says what became of the order: %s" % [said])
@@ -339,14 +339,14 @@ func test_an_order_with_the_columns_courier_says_it_in_the_receipt() -> void:
 	var of := _ordered_to_another_town(true)
 	assert_eq(s.post.couriers.size(), 1, "it rides")
 	_falls(of[2])
-	var ev := CourierArrivals.deliver(repo, s, s.post.couriers[0]) as CourierRide.Orders
+	var ev := CourierArrivals._deliver(repo, s, s.post.couriers[0]) as CourierRide.Orders
 	assert_eq(ev.what, Delivery.LAPSED)
-	assert_eq(LettersListener.of_the_day(s).of_regiments.size(), 0, "no dispatch beside the receipt")
+	assert_eq(LettersListener._of_the_day(s).of_regiments.size(), 0, "no dispatch beside the receipt")
 	assert_eq(SupplyLines.town_of(s, of[0]), of[1])
 	var letter: Missive = s.post.missives.back()
 	assert_eq(letter.kind, "receipt")
 	assert_true(letter.facts.any(func(f: Missive.Fact) -> bool:
-		return Words.text(NameAnswers.of(repo, s), f.told()).contains("%s is no longer ours" % repo.burgs[of[2]].label)))
+		return Words.text(NameAnswers._of(repo, s), f.told()).contains("%s is no longer ours" % repo.burgs[of[2]].label)))
 
 
 ## The town that feeds a regiment falls while the courier rides to the next one: the order he carries is kept, and
@@ -356,7 +356,7 @@ func test_an_order_survives_the_fall_of_the_town_it_replaces() -> void:
 	assert_gt(CourierSystem.days_left(repo, s, s.post.couriers[0]), 1, "he does not arrive on the first day")
 	var order := s.post.couriers[0].id
 	_falls(of[1])
-	engine.advance_day(s)
+	engine._advance_day(s)
 	var ln := SupplyLines.line(s, of[0])
 	assert_not_null(ln, "the order still rides")
 	if ln == null:
@@ -385,9 +385,9 @@ func test_an_order_lost_with_both_towns_is_told() -> void:
 
 ## How many lines of the Marshal's letters tell news of `type` about the regiment and the town.
 func _told(code: String, type: String, town: String) -> int:
-	var said := Words.text(NameAnswers.of(repo, s), Msg.make("letter.supply." + type, {"regiment": code, "town": town}))
+	var said := Words.text(NameAnswers._of(repo, s), Msg.make("letter.supply." + type, {"regiment": code, "town": town}))
 	var n := 0
 	for m in s.post.missives:
 		if m.supply != null:
-			n += m.facts.filter(func(f: Missive.Fact) -> bool: return Words.text(NameAnswers.of(repo, s), f.told()).contains(said)).size()
+			n += m.facts.filter(func(f: Missive.Fact) -> bool: return Words.text(NameAnswers._of(repo, s), f.told()).contains(said)).size()
 	return n

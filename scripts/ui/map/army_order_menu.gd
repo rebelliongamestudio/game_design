@@ -157,7 +157,7 @@ func follow(map: Map3DOrderView) -> void:
 ## would actually take it: the menu never shows an order that ActionSystem
 ## is about to refuse.
 func open_for(code: String, at: Vector2) -> void:
-	if session.kernel.state == null:
+	if not session.kernel.has_reign():
 		return
 	# an enemy unit the crown sees, or a ghost of one, takes no order: its
 	# card is the click's answer, or the selected units' attack on it
@@ -268,7 +268,7 @@ func _add_supply_rows(code: String) -> void:
 ## over a march whose courier still rides) was clicked: Edit route… or Cancel
 ## march.
 func _open_route(code: String, at: Vector2) -> void:
-	if session.kernel.state == null:
+	if not session.kernel.has_reign():
 		return
 	var draft := drafting and session.kernel.orders.draft_of(code) != null
 	if not draft and session.kernel.units.order_of(code) != ArmySystem.ORDER_MARCH \
@@ -909,7 +909,7 @@ func withdraw_aim() -> void:
 ## questions MARCH… asks before it is offered. Msg.ok() when armed, else why not
 ## (nothing is armed).
 func aim_for(code: String) -> Dictionary:
-	if session.kernel.state == null:
+	if not session.kernel.has_reign():
 		return Msg.make("ui.map.no_reign")
 	var why := ArmyOrderChecks.refusal(session, drafting, "ARMY_MARCH", code)
 	if not Msg.is_ok(why):
@@ -923,7 +923,7 @@ func aim_for(code: String) -> Dictionary:
 ## The row of a right click on the ground at `pack_px` that sends the units chosen on the map there
 ## (SpyOrderMenu shows it beside the spy); {} with none of the player's chosen.
 func march_here_row(pack_px: Vector2) -> Dictionary:
-	return {} if session.kernel.state == null else ArmyOrderChecks.march_here_row(session, __chosen(), pack_px)
+	return {} if not session.kernel.has_reign() else ArmyOrderChecks.march_here_row(session, __chosen(), pack_px)
 
 
 ## Those units aimed at `pack_px` and the confirm opened at `at`, as MARCH and a click there would.
@@ -1017,7 +1017,7 @@ func _send_supply(rate: int) -> void:
 ## px) with every one's figures, the first that may march leading. "" when it
 ## opened, else why not.
 func plan_group(codes: Array, routes: Dictionary, dest: Vector2, at: Vector2) -> Dictionary:
-	if session.kernel.state == null:
+	if not session.kernel.has_reign():
 		return Msg.make("ui.map.no_reign")
 	if not codes.is_empty():
 		dest = _march_end(String(codes[0]), dest)

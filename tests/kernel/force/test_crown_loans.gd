@@ -37,8 +37,8 @@ func _manor_worth(gold: int) -> int:
 	for cell: int in data.manors:
 		if towns.has(cell) or not MapManors.is_crowns(data, s, cell):
 			continue
-		var worth := CrownLoans.security_worth(data, s, CrownLoan.Security.of_manor(cell))
-		if worth >= gold and (best < 0 or worth < CrownLoans.security_worth(data, s, CrownLoan.Security.of_manor(best))):
+		var worth := CrownLoans._security_worth(data, s, CrownLoan.Security.of_manor(cell))
+		if worth >= gold and (best < 0 or worth < CrownLoans._security_worth(data, s, CrownLoan.Security.of_manor(best))):
 			best = cell
 	assert_gt(best, -1, "the crown holds a manor worth %d" % gold)
 	return best
@@ -48,7 +48,7 @@ func _town() -> String:
 	var codes: Array = MapEconomy.burg_cells(data).keys()
 	codes.sort()
 	for burg: String in codes:
-		if CrownLoans.security_worth(data, s, CrownLoan.Security.of_tariff(burg)) > 0:
+		if CrownLoans._security_worth(data, s, CrownLoan.Security.of_tariff(burg)) > 0:
 			return burg
 	assert_true(false, "a crown town pays a tariff")
 	return ""
@@ -62,10 +62,10 @@ func _refused(req: ActionRequest) -> String:
 	return String(sys.validate(req, s).get("key", ""))
 
 func test_the_gift_runs_from_100_at_regard_100_to_300_at_minus_25() -> void:
-	assert_eq(CrownLoans.gift_permille(data, 100), 100)
-	assert_eq(CrownLoans.gift_permille(data, -25), 300)
-	assert_eq(CrownLoans.gift_permille(data, 37), 200, "100 + 63 x 200 / 125")
-	assert_eq(CrownLoans.gift_permille(data, -26), -1)
+	assert_eq(CrownLoans._gift_permille(data, 100), 100)
+	assert_eq(CrownLoans._gift_permille(data, -25), 300)
+	assert_eq(CrownLoans._gift_permille(data, 37), 200, "100 + 63 x 200 / 125")
+	assert_eq(CrownLoans._gift_permille(data, -26), -1)
 
 func test_a_house_lends_only_above_its_lend_months_of_income() -> void:
 	var kept := int(data.bal("house_lend_months")) * _tax("Harrow")
@@ -105,7 +105,7 @@ func __borrow_refused(lender: String, gold: int, security: Dictionary) -> Dictio
 func test_a_security_worth_less_than_the_sum_is_refused() -> void:
 	_rich_harrow()
 	var cell := _manor_worth(100)
-	var worth := CrownLoans.security_worth(data, s, CrownLoan.Security.of_manor(cell))
+	var worth := CrownLoans._security_worth(data, s, CrownLoan.Security.of_manor(cell))
 	HouseBook.edit_of(s, "Harrow").purse = s.realm.houses["Harrow"].purse + worth
 	var why := __borrow_refused("Harrow", worth + 1, {"manor": cell})
 	assert_eq(String(why["key"]), "order.refused.security_short")
@@ -133,7 +133,7 @@ func test_the_guilds_lend_from_their_stock() -> void:
 	var town := _town()
 	var cell := _manor_worth(1)
 	assert_eq(CrownLoans.can_lend(data, s, "guilds"), stock)
-	var first := mini(CrownLoans.security_worth(data, s, CrownLoan.Security.of_tariff(town)), stock - 1)
+	var first := mini(CrownLoans._security_worth(data, s, CrownLoan.Security.of_tariff(town)), stock - 1)
 	_ok(ActionRequest.make("LOAN_BORROW", {"lender": "guilds", "gold": first, "security": {"tariff": town}}))
 	assert_eq(CrownLoans.can_lend(data, s, "guilds"), stock - first)
 	var why := __borrow_refused("guilds", stock - first + 1, {"manor": cell})
@@ -141,14 +141,14 @@ func test_the_guilds_lend_from_their_stock() -> void:
 	assert_eq(int(why["params"]["gold"]), stock - first)
 	s.realm.loans[0].sum = stock
 	assert_eq(String(__borrow_refused("guilds", 0, {})["key"]), "order.refused.lender_empty", "nothing left to lend")
-	assert_eq(Msg.key_of(RealmCards.borrow_action(data, s, "guilds").label), "card.order.loan_borrow_none")
+	assert_eq(Msg.key_of(RealmCards._borrow_action(data, s, "guilds").label), "card.order.loan_borrow_none")
 
 func test_a_realm_lends_from_its_treasury() -> void:
 	var path := "economy.kingdoms.corwyn.treasury"
 	var theirs := float(WorldFigures.value_of(data, s, path))
 	assert_eq(CrownLoans.can_lend(data, s, "corwyn"), maxi(int(theirs), 0))
 	var town := _town()
-	var gold := mini(CrownLoans.security_worth(data, s, CrownLoan.Security.of_tariff(town)), int(theirs))
+	var gold := mini(CrownLoans._security_worth(data, s, CrownLoan.Security.of_tariff(town)), int(theirs))
 	assert_gt(gold, 0)
 	var treasury := int(s.realm.treasury)
 	_ok(ActionRequest.make("LOAN_BORROW", {"lender": "corwyn", "gold": gold, "security": {"tariff": town}}))
@@ -254,14 +254,14 @@ func test_an_occupied_foreign_town_backs_no_loan() -> void:
 	for cell: int in s.land.manors_of(province):
 		MapManors.set_owner(data, s, cell, MapManors.crown(s), "a test occupation")
 	assert_eq(MapManors.controller_of(data, s, province), MapManors.crown(s))
-	assert_eq(CrownLoans.security_worth(data, s, CrownLoan.Security.of_tariff(foreign)), 0)
+	assert_eq(CrownLoans._security_worth(data, s, CrownLoan.Security.of_tariff(foreign)), 0)
 
 func test_a_pages_borrow_order_stays_inside_its_budget() -> void:
-	RealmCards.borrow_action(data, s, CrownLoans.GUILDS)   # warm the realm's month
+	RealmCards._borrow_action(data, s, CrownLoans.GUILDS)   # warm the realm's month
 	var ms := INF
 	for i in 3:
 		var t0 := Time.get_ticks_usec()
-		RealmCards.borrow_action(data, s, CrownLoans.GUILDS)
+		RealmCards._borrow_action(data, s, CrownLoans.GUILDS)
 		ms = minf(ms, float(Time.get_ticks_usec() - t0) / 1000.0)
 	var ref := TimeBudget.reference_ms()
 	gut.p("borrow order: %.2f ms = %.2f references of %.2f ms" % [ms, ms / ref, ref])

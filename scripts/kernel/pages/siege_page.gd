@@ -35,7 +35,7 @@ var riding: Array[Dictionary] = [] ## the orders a courier still carries, messag
 
 
 ## The page of the siege that `code` lies in; null for a unit in none.
-static func of(repo: DataRepository, state: GameState, code: String) -> SiegePage:
+static func _of(repo: DataRepository, state: GameState, code: String) -> SiegePage:
 	var besieged := SiegeGround.investing(state, code)
 	var rec := SiegeOrders.of(repo, state, besieged) if besieged != "" else null
 	if rec == null:
@@ -102,7 +102,7 @@ static func __what_breaks(repo: DataRepository, state: GameState, rec: Siege) ->
 
 
 ## What `with_men` men put to `tactic` before `town` get done, a message.
-static func buys(repo: DataRepository, state: GameState, town: String, tactic: String, with_men: int) -> Dictionary:
+static func _buys(repo: DataRepository, state: GameState, town: String, tactic: String, with_men: int) -> Dictionary:
 	var rec := Siege.at_town(state, town)
 	match tactic:
 		"blockade":
@@ -177,16 +177,16 @@ static func __mine_buys(repo: DataRepository, state: GameState, rec: Siege, with
 
 
 ## The order that divides the men as `alloc` says.
-static func plan_quote(repo: DataRepository, state: GameState, town: String, alloc: Dictionary) -> Quote:
+static func _plan_quote(repo: DataRepository, state: GameState, town: String, alloc: Dictionary) -> Quote:
 	return __quote(repo, state, town, "SIEGE_PLAN", {"town": town, "alloc": alloc})
 
 
-static func storm_quote(repo: DataRepository, state: GameState, town: String) -> Quote:
+static func _storm_quote(repo: DataRepository, state: GameState, town: String) -> Quote:
 	return __quote(repo, state, town, "SIEGE_ASSAULT", {"town": town})
 
 
 ## The order that offers the town `offer` (SiegeOrders.offer_of).
-static func terms_quote(repo: DataRepository, state: GameState, town: String, offer: Dictionary) -> Quote:
+static func _terms_quote(repo: DataRepository, state: GameState, town: String, offer: Dictionary) -> Quote:
 	return __quote(repo, state, town, "SIEGE_TERMS", offer.merged({"town": town}))
 
 
@@ -195,15 +195,15 @@ static func __quote(repo: DataRepository, state: GameState, town: String, action
 	quote.requests.append(ActionRequest.make(action, params))
 	quote.reason = ActionSystem.new(repo).validate(quote.requests[0], state)
 	quote.filing_gold = int(OrderCost.gold_of(repo, action))
-	var lead := SiegeOrders.commander(repo, state, town)
+	var lead := SiegeGround.commander(repo, state, town)
 	if lead != "":
-		quote.courier_gold = ActionValidators.fee_for(repo, state, lead)
+		quote.courier_gold = CourierSystem.fee_for(repo, state, lead)
 		quote.local = CourierSystem.needs_none(state, lead)
 	return quote
 
 
 ## Lifting the siege of `town`: every task that has units before it or on the road to it is called off.
-static func lift_quote(repo: DataRepository, state: GameState, town: String) -> Quote:
+static func _lift_quote(repo: DataRepository, state: GameState, town: String) -> Quote:
 	var quote := Quote.new()
 	quote.local = true
 	var actions := ActionSystem.new(repo)

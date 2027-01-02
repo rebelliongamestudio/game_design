@@ -26,7 +26,7 @@ static func _negotiate(ours: Dictionary[String, ParleyTerms.Term], theirs: Dicti
 
 ## Freeze once at contact. Later laws, commanders and reinforcements inherit it. It binds only the units that
 ## were its parties: the sides' members at contact, and the reinforcements that join that battle.
-static func freeze(repo: DataRepository, state: GameState, battle: Battle) -> void:
+static func _freeze(repo: DataRepository, state: GameState, battle: Battle) -> void:
 	if battle.talk.parley != null:
 		return
 	var proposals := ParleyTerms.Proposals.new()
@@ -41,8 +41,11 @@ static func freeze(repo: DataRepository, state: GameState, battle: Battle) -> vo
 			var clause := repo.parley_clauses[id]
 			var law := CampLaws.received(repo, state, clause.law, code)
 			received.of(side)[id] = law.clone() as LawVersion
-			proposals.of(side)[id] = ParleyTerms.Term.from_dict({"policy": clause.policies.get(law.value, "unspecified"),
-				"scope": clause.scope, "until_day": 0, "end_condition": "battle_end", "conditions": {}})
+			var term := ParleyTerms.Term.new()
+			term.policy = clause.policies.get(law.value, "unspecified")
+			term.scope = clause.scope
+			term.end_condition = "battle_end"
+			proposals.of(side)[id] = term
 	var terms := _negotiate(proposals.att, proposals.def)
 	terms.battle_id = battle.id
 	terms.received = received
@@ -71,7 +74,7 @@ static func legal_actions(repo: DataRepository, state: GameState, battle_id: int
 			actions.erase("charge")
 			actions.erase("pursue")
 	for code: String in members:
-		if DevelopmentSystem.flag(repo, state, ArmySystem.realm_of(repo, code, state), "honour_bound"):
+		if DevelopmentSystem.flag(repo, state, Units.realm_of(repo, code, state), "honour_bound"):
 			actions.erase("red_flag")
 	var today := state.absolute_day()
 	if Battle.binds(battle, "surrender", "accept", today, members, target):

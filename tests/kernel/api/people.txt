@@ -1,0 +1,275 @@
+What the rest of the game may use of scripts/kernel/people (KERNEL_INTERNALS.md §1). Written by tools/module_api.gd.
+
+ActionSignature (RefCounted)
+	var action_code := ""
+	var variant := ""
+	var leaning: Dictionary[String, float] = {}
+	var monthly := false
+	static func of(line: CsvLine) -> ActionSignature
+	static func leaning_in(line: CsvLine) -> Dictionary[String, float]
+	func fits(params: Dictionary) -> bool
+
+AgentMemory (StateRecord)
+	var exchanges: Array[Exchange] = []
+	class Exchange
+		var tick := 0
+		var location := ""
+		var speaker := ""
+		var text := ""
+		var audience: Array[String] = []
+		func was_private() -> bool
+	static func remember(data: DataRepository, state: GameState, char_id: String, speaker: String, text: String, audience: Array, location: String, tick: int) -> void
+	func keep_newest(heard: Exchange, cap: int) -> void
+	static func exchanges_for(state: GameState, char_id: String) -> Array[Exchange]
+	static func describe_for(state: GameState, char_id: String) -> String
+
+AuthoredFact (RefCounted)
+	var fact_code := ""
+	var kind := ""
+	var claim_type := ""
+	var subject_slot := ""
+	var subject := ""
+	var authored_text := ""
+	var text := ""
+	var truth := false
+	var base_credibility := 0
+	var everyone := false
+	var knowers: Array[String] = []
+	static func of(line: CsvLine) -> AuthoredFact
+	func settle_in(repo: DataRepository) -> void
+
+AuthoredPerson (WordedRow)
+	const SKILLS := ["sk_admin", "sk_martial", "sk_intrigue", "sk_diplomacy", "sk_steward"]
+	const AXES := ["centralism", "militarism", "orthodoxy", "tax_incidence", "expansionism"]
+	var id := ""
+	var display_name := ""
+	var authored_name := ""
+	var seat := ""
+	var category := ""
+	var family_name := ""
+	var authored_family := ""
+	var kingdom := ""
+	var kingdom_slot := ""
+	var opinion := 0
+	var traits: Array[String] = []
+	var attributes: Dictionary[String, int] = {}
+	var skills: Dictionary[String, int] = {}
+	var ideology: Dictionary[String, int] = {}
+	static func of(line: CsvLine) -> AuthoredPerson
+	func named() -> Variant
+	func settle_in(repo: DataRepository) -> void
+
+AuthoredTie (WordedRow)
+	var from_id := ""
+	var to_id := ""
+	var rel_type := ""
+	var sentiment := 0
+	var authored_reason := ""
+	var reason := ""
+	static func of(line: CsvLine) -> AuthoredTie
+	func why() -> Variant
+	func settle_in(repo: DataRepository) -> void
+
+Character (StateRecord)
+	const LEFT_COURT := "left_court"
+	const WENT_OVER := "went_over"
+	const HELD := "held"
+	const BANNERET := "banneret"
+	var id: String = ""
+	var display_name: String = ""
+	var category: String = ""
+	var family_name: String = ""
+	var kingdom: String = ""
+	var attributes: Dictionary = {}
+	var skills: Dictionary = {}
+	var ideology: Dictionary = {}
+	var traits: Array = []
+	var opinion: int = 0
+	var opinion_log: Array[Change.Entry] = []
+	var attribute_log: Array[Change.Entry] = []
+	var flags: Array = []
+	func change_opinion(delta: int, reason: Variant, tick: int) -> void
+	func change_attribute(name: String, delta: int, reason: Variant, tick: int) -> void
+	func is_dead() -> bool
+	func is_held() -> bool
+	func is_banneret() -> bool
+	func raise_to_banneret() -> void
+	func hold(held: bool) -> void
+	static func from_dict(d: Dictionary) -> Character
+	func clone() -> Character
+	static func edit_of(state: GameState, id: String) -> Character
+
+CharacterFactory (RefCounted)
+	static func build_roster(data: DataRepository) -> Dictionary[String, Character]
+
+CharacterTrait (WordedRow)
+	var trait_code := ""
+	var label := ""
+	var notes := ""
+	var special_flag := ""
+	var attributes: Dictionary[String, int] = {}
+	var skills: Dictionary[String, int] = {}
+	var leanings: Dictionary[String, int] = {}
+	static func of(line: CsvLine) -> CharacterTrait
+	func named() -> Variant
+	func explained() -> Variant
+
+Claim (StateRecord)
+	const OPEN := "open"
+	const DISBELIEVED := "disbelieved"
+	const KEPT := "kept"
+	const CAUGHT := "caught"
+	var claimant := ""
+	var listener := ""
+	var belief := 0.0
+	var tick := 0
+	var status := OPEN
+	var fact_code := ""
+	var said := Statement.new()
+	func is_open() -> bool
+	func was_believed() -> bool
+	func settle() -> void
+	class Reckoning
+		var claim: Claim
+		var trust_delta := 0.0
+		var betrayal := ""
+		func to_dict() -> Dictionary
+		func fingerprint() -> int
+		static func from_dict(d: Dictionary) -> Reckoning
+
+ClaimLedger (RefCounted)
+	static func resolve_due(data: DataRepository, state: GameState, tick: int) -> Array[Claim.Reckoning]
+
+CourtSpeech (RefCounted)
+	static func listeners(repo: DataRepository, state: GameState, audience: Array) -> Array
+	static func speaker_for(repo: DataRepository, state: GameState, text: String, hint: String, present: Array) -> String
+	static func addressed_absent(state: GameState, addressed: Array[String], heard_by: Array) -> bool
+	static func hear(repo: DataRepository, state: GameState, speaker_id: String, text: String, heard_by: Array) -> bool
+
+EmptySeats (RefCounted)
+	static func vacant(repo: DataRepository, state: GameState) -> Array[CouncilSeat]
+	static func vacancy_cost(repo: DataRepository, state: GameState, metric: String) -> float
+	static func speaker(repo: DataRepository, state: GameState, seat: String) -> String
+
+ForeignRulers (RefCounted)
+	static func ruler_of(repo: DataRepository, state: GameState, realm: String) -> Character
+	static func lines(repo: DataRepository, state: GameState) -> Array[DevelopmentSystem.Step]
+
+HouseVoices (RefCounted)
+	static func house_opinion(repo: DataRepository, state: GameState, family: String) -> int
+	static func house_voice(repo: DataRepository, state: GameState, family: String) -> String
+	static func house_voices(repo: DataRepository, state: GameState, families: Array) -> Dictionary
+
+KnowledgeBase (RefCounted)
+	static func init_from_data(data: DataRepository, state: GameState) -> Dictionary[String, KnownFact]
+	static func ensure(data: DataRepository, state: GameState) -> void
+	static func credibility_of(state: GameState, char_id: String, fact_code: String) -> float
+	static func learn(state: GameState, char_id: String, fact_code: String, credibility: float) -> void
+	static func describe_for(data: DataRepository, state: GameState, char_id: String) -> String
+
+KnownFact (StateRecord)
+	const SECRET := "secret"
+	const RUMOUR := "rumor"
+	var kind := SECRET
+	var source := ""
+	var credibility: Dictionary[String, float] = {}
+	var said := Statement.new()
+	func is_known_to(id: String) -> bool
+	func learn(id: String, firmness: float) -> void
+	func unlearn(id: String) -> void
+
+Location (WordedRow)
+	var location_code := ""
+	var region_code := ""
+	var label := ""
+	var kind := ""
+	var occupants: Array[String] = []
+	var notes := ""
+	var backdrop := ""
+	static func of(line: CsvLine) -> Location
+	func named() -> Variant
+	func explained() -> Variant
+
+LocationSystem (RefCounted)
+	static func location(data: DataRepository, code: String) -> Location
+	static func region_of(data: DataRepository, code: String) -> String
+	static func can_move(data: DataRepository, state: GameState, code: String) -> bool
+	static func reachable(data: DataRepository, state: GameState) -> Array
+	static func occupants(data: DataRepository, state: GameState, code: String) -> Array
+
+OpinionDrift (RefCounted)
+	const REASON := "opinion.reason.drift"
+	static func signature_for(data: DataRepository, code: String, params: Dictionary) -> Dictionary
+	static func row_for(data: DataRepository, code: String, params: Dictionary) -> ActionSignature
+	static func dominant_axis(sig: Dictionary, ideology: Dictionary) -> String
+	static func distance(one: Dictionary, other: Dictionary) -> float
+	static func move(state: GameState, who: String, delta: int, reason: Dictionary) -> Change.OfOpinion
+	static func weight(sig: Dictionary, c: Character) -> float
+	static func apply(data: DataRepository, state: GameState, sig: Dictionary, label: Variant, monthly := false, adviser := "") -> Array[Change.OfOpinion]
+	static func decree_opinions(repo: DataRepository, state: GameState, law: String, value: String, adviser := "") -> Array[Change.OfOpinion]
+
+RealmFeuds (RefCounted)
+	func at_war(a: String, b: String) -> bool
+
+Region (WordedRow)
+	var region_code := ""
+	var label := ""
+	static func of(line: CsvLine) -> Region
+	func named() -> Variant
+
+RelationshipGraph (RefCounted)
+	static func init_from_data(data: DataRepository) -> Array[Tie]
+	static func adjust(state: GameState, from_id: String, to_id: String, delta: float, reason: Variant, tick: int) -> void
+	static func drift(state: GameState, data: DataRepository) -> Array[Change.OfRelationship]
+	static func ties_for(state: GameState, id: String, cap: int = 6) -> Array
+
+SourceTrust (StateRecord)
+	var value := 0.0
+	var log: Array[Change.Entry] = []
+	func move(delta: float, reason: Variant, tick: int) -> void
+	static func key(speaker: String, listener: String) -> String
+	static func derive(data: DataRepository, state: GameState, speaker: String, listener: String) -> float
+	static func init_from_relationships(data: DataRepository, state: GameState) -> void
+	static func get_trust(data: DataRepository, state: GameState, speaker: String, listener: String) -> float
+	static func adjust(data: DataRepository, state: GameState, speaker: String, listener: String, delta: float, reason: Variant, tick: int) -> void
+
+Statement (StateRecord)
+	var claim_type := ""
+	var subject := ""
+	var text := ""
+	var truth := true
+	var magnitude := 0.0
+	func is_about_same(other: Statement) -> bool
+
+StoryHold (StateRecord)
+	var needed: Array[String] = []
+	var may_be_taken: Array[String] = []
+	var put_down: Array[String] = []
+	var kept_home: Array[String] = []
+	static func edit_of(state: GameState) -> StoryHold
+
+StoryNeed (RefCounted)
+	var person := ""
+	var from_tick := 0
+	var done_when := ""
+	var taken_when := ""
+	static func of(line: CsvLine) -> StoryNeed
+
+Tie (StateRecord)
+	const MET := "acquaintance"
+	const FRIEND := "friend"
+	const RIVAL := "rival"
+	const FEUD := "blood_feud"
+	var from := ""
+	var to := ""
+	var type := MET
+	var sentiment := 0.0
+	var baseline := 0.0
+	var log: Array[Change.Entry] = []
+	func move(delta: float, reason: Variant, tick: int) -> void
+	func become(kind: String, rests_at: float) -> void
+	func heal(rate: float) -> float
+	func why() -> Variant
+	func clone() -> Tie
+	static func edge(state: GameState, from_id: String, to_id: String) -> Tie
+	static func feeling(state: GameState, from_id: String, to_id: String) -> float

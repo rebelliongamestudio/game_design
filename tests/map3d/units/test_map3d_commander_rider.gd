@@ -14,7 +14,7 @@ const FOOT: Array[String] = ["infantry", "heavy_infantry", "axemen", "archers", 
 
 func _ctx(repo: DataRepository, state: GameState) -> Map3DContext:
 	var ctx := Map3DContext.new(repo, {"pack_origin": [0, 0], "m_per_px": 50.0})
-	ctx.game.state_fn = func() -> GameState: return state
+	ctx.game.reign = ReignAnswers.of(ctx.game.repo, state)
 	ctx.cam.view_size = Vector2(2560, 1600)
 	ctx.cam.camera = Camera3D.new()
 	add_child_autofree(ctx.cam.camera)
@@ -123,7 +123,7 @@ func test_his_size_draws_his_horse_at_the_cavalrys_scale() -> void:
 func test_he_stands_alone_ahead_of_the_first_rank_and_takes_no_place() -> void:
 	var repo := SuiteData.repo()
 	var state := SuiteData.campaign(repo, 7)
-	var frozen := SaveLoad.state_hash(state)
+	var frozen := SaveLoad._state_hash(state)
 	var ctx := _ctx(repo, state)
 	var layer := _layer(ctx)
 	var reference := Map3DGeometry.distance_for_bar(repo, ctx.meta, LookTables.number("map3d_zoom_start_scale"), ctx.cam.view_size.y)
@@ -204,7 +204,7 @@ func test_he_stands_alone_ahead_of_the_first_rank_and_takes_no_place() -> void:
 		assert_eq(Map3DPicker.ray_depth(piece, side + Vector3.UP * (head + 0.5 * (rider._height * k - head)), across), INF,
 			code + ": the air round his banner takes none")
 	assert_true(seen.has("royal") and seen.has("cavalry") and seen.has("infantry"), str(seen.keys()))
-	assert_eq(SaveLoad.state_hash(state), frozen, "drawing him changes nothing saved")
+	assert_eq(SaveLoad._state_hash(state), frozen, "drawing him changes nothing saved")
 
 
 func test_a_unit_whose_commander_fell_is_seen_leaderless() -> void:
@@ -461,7 +461,7 @@ func test_a_frame_of_his_ride_turns_into_his_way_and_rides_as_far_as_he_faces_it
 func _draw_up(repo: DataRepository, state: GameState) -> void:
 	state.day += 1
 	var battle: Battle = state.battle.battles[0]
-	BattleDeployment.deploy_day(repo, state, battle)
+	BattleDeployment._deploy_day(repo, state, battle)
 	assert_eq((battle.ground.formed_day as Dictionary).size(), 2, "both are drawn up")
 	assert_eq(battle.rounds, 0, "and stand off")
 
@@ -569,7 +569,7 @@ func test_when_the_fight_begins_he_keeps_his_place_and_commands() -> void:
 		assert_true((riders[code] as Node3D).visible, code + " stands behind his block in the stand-off")
 		starts[code] = _from_root(riders[code])
 	_fought(state)
-	var frozen := SaveLoad.state_hash(state)
+	var frozen := SaveLoad._state_hash(state)
 	for code: String in [f["own"], f["foe"]]:
 		var rider: Map3DCommanderRider = riders[code]
 		var piece := layer.built_piece(code)
@@ -603,12 +603,12 @@ func test_when_the_fight_begins_he_keeps_his_place_and_commands() -> void:
 		assert_false(rider.riding())
 		assert_almost_eq(_from_root(rider).distance_to(at), 0.0, 1e-3)
 		piece.battle.easing = false
-	assert_eq(SaveLoad.state_hash(state), frozen, "the ride and the command change nothing saved")
+	assert_eq(SaveLoad._state_hash(state), frozen, "the ride and the command change nothing saved")
 
 
 func test_his_phase_is_his_units_own_not_the_battles() -> void:
 	# a battle fought, but its rounds took only the foe (a reinforcement still out of them): the
-	# crown's commander stands off, the foe's commands (BattlePresentation.unit_phase)
+	# crown's commander stands off, the foe's commands (BattlePresentation._unit_phase)
 	var f := _field()
 	var battle: Battle = (f["state"] as GameState).battle.battles[0]
 	_fought(f["state"])
@@ -634,7 +634,7 @@ func test_in_the_fight_he_stands_behind_his_men_where_they_have_stepped_up() -> 
 	var battle: Battle = state.battle.battles[0]
 	var own := String(f["own"])
 	state.day += 1
-	BattleDeployment.deploy_day(repo, state, battle)
+	BattleDeployment._deploy_day(repo, state, battle)
 	assert_true(battle.ground.joined_day >= 0, "the lines closed")
 	__count_rounds(battle, 1)
 	var layer := _layer(f["ctx"])
@@ -777,7 +777,7 @@ func _walk_in(drawn_up: bool, right_m := 0.0, bal := {}) -> Dictionary:
 	assert_false(BattleContacts.discover_contacts(repo, state).is_empty())
 	if drawn_up:
 		_draw_up(repo, state)
-	var frozen := SaveLoad.state_hash(state)
+	var frozen := SaveLoad._state_hash(state)
 	layer.refresh()
 	var riders := {}
 	var last := {}
@@ -842,7 +842,7 @@ func _walk_in(drawn_up: bool, right_m := 0.0, bal := {}) -> Dictionary:
 	for code: String in [own, foe]:
 		assert_gt(float(rode[code]), 0.0, code + " came in with his men")
 		assert_eq(int(layer.built_piece(code).build.figures), (layer.built_piece(code).battle.groups as Array).size(), "no group is his")
-	assert_eq(SaveLoad.state_hash(state), frozen, "his walk-in changes nothing saved")
+	assert_eq(SaveLoad._state_hash(state), frozen, "his walk-in changes nothing saved")
 	return {"repo": repo, "state": state, "ctx": ctx, "layer": layer, "own": own, "foe": foe, "ran": ran, "late": late, "took": took, "rode": rode}
 
 
@@ -901,7 +901,7 @@ func test_he_comes_in_with_his_block_on_the_day_of_contact() -> void:
 	Map3DCommanderRider.of_piece(layer.built_piece(own)).stand()
 	var loaded := Scenario.roundtrip(state)
 	assert_false(BattleContacts.discover_contacts(repo2, loaded).is_empty())
-	ctx.game.state_fn = func() -> GameState: return loaded
+	ctx.game.reign = ReignAnswers.of(ctx.game.repo, loaded)
 	layer.refresh()
 	var piece := layer.built_piece(own)
 	assert_true(piece.in_battle())
@@ -986,7 +986,7 @@ func test_no_ride_after_a_state_swap_or_from_nowhere() -> void:
 	assert_true(rider.visible)
 	var loaded := Scenario.roundtrip(f["state"])
 	_fought(loaded, 3)
-	(f["ctx"] as Map3DContext).game.state_fn = func() -> GameState: return loaded
+	(f["ctx"] as Map3DContext).game.reign = ReignAnswers.of((f["ctx"] as Map3DContext).game.repo, loaded)
 	rider.stand(0.1)
 	assert_false(rider.riding(), "a loaded save rides nobody")
 	assert_eq(_clip(rider), "COMMAND")
@@ -1012,7 +1012,7 @@ func test_no_ride_after_a_state_swap_or_from_nowhere() -> void:
 	layer = f["layer"]
 	rider = Map3DCommanderRider.of_piece(layer.built_piece(f["own"]))
 	rider._from = Map3DCommanderRider.Stand.new(Vector2(rider.global_position.x, rider.global_position.z) + Vector2(300.0, 0.0), 0.0)
-	rider._state = f["state"]
+	rider._reign = (f["ctx"] as Map3DContext).game.time.reign()
 	(layer.built_piece(f["own"]).build.node as Node3D).visible = false
 	rider.stand(0.1)
 	(layer.built_piece(f["own"]).build.node as Node3D).visible = true
@@ -1055,7 +1055,7 @@ func test_out_of_the_battle_he_rides_back_to_the_front_of_the_new_block() -> voi
 	# the battle over: the unit stands as an ordinary block again, facing the way it fought
 	Battle.take_off(state, Battle.ids(state))
 	Regiment.edit_of(state, own).facing_deg = facing
-	var frozen := SaveLoad.state_hash(state)
+	var frozen := SaveLoad._state_hash(state)
 	layer.refresh()
 	var piece := layer.built_piece(own)
 	assert_false(piece.in_battle())
@@ -1090,7 +1090,7 @@ func test_out_of_the_battle_he_rides_back_to_the_front_of_the_new_block() -> voi
 	assert_almost_eq(rider.position.z, front_z - extent.y - rider._half.y * lengths * k / root.scale.x, 1e-3, "ahead of the first rank")
 	assert_almost_eq(rider.rotation.y, 0.0, 1e-4, "facing his unit's way")
 	assert_eq(_clip(rider), "STANDBY")
-	assert_eq(SaveLoad.state_hash(state), frozen)
+	assert_eq(SaveLoad._state_hash(state), frozen)
 	# the same exit under a loaded save: nobody rides
 	f = _field()
 	state = f["state"]
@@ -1099,7 +1099,7 @@ func test_out_of_the_battle_he_rides_back_to_the_front_of_the_new_block() -> voi
 	Map3DCommanderRider.of_piece(layer.built_piece(own)).stand(0.1)
 	var loaded := Scenario.roundtrip(state)
 	Battle.take_off(loaded, Battle.ids(loaded))
-	(f["ctx"] as Map3DContext).game.state_fn = func() -> GameState: return loaded
+	(f["ctx"] as Map3DContext).game.reign = ReignAnswers.of((f["ctx"] as Map3DContext).game.repo, loaded)
 	layer.refresh()
 	rider = Map3DCommanderRider.of_piece(layer.built_piece(own))
 	assert_false(layer.built_piece(own).in_battle())

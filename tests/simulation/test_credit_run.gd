@@ -55,8 +55,8 @@ func test_the_foray_makes_the_raider_an_enemy() -> void:
 		_day(k)
 	gut.p("the foray stands in the realm on day %d" % k.state.absolute_day())
 	assert_gte(k.state.realm.realms[raider].host_day, 0, "the foray has crossed")
-	assert_eq(ForeignCourts.band(k.state, raider), "Enemy")
-	assert_eq(ForeignCourts.toll_permille(repo, k.state, raider), 0)
+	assert_eq(ForeignCourts._band(k.state, raider), "Enemy")
+	assert_eq(ForeignCourts._toll_permille(repo, k.state, raider), 0)
 	for route: Dictionary in MarketSystem.routes(repo, k.state):
 		if String(route["kingdom"]) == raider:
 			assert_eq(int(route["toll"]), 0, "no toll on a route to the raider")
@@ -108,7 +108,7 @@ func test_a_loan_repaid_on_time_and_a_loan_defaulted() -> void:
 	var opinion: int = k.state.people.characters[CrownLoans.GUILDMASTER].opinion
 	var out: OrderOutcome = _run(k, &"try_execute", [ActionRequest.make("LOAN_REPAY", {"loan": guild_loan})])
 	assert_eq(out.error, Msg.ok())
-	assert_null(CrownLoan.of(k.state, guild_loan), "the guilds' loan is gone")
+	assert_null(CrownLoan._of(k.state, guild_loan), "the guilds' loan is gone")
 	# Read again: the order's write put a new record in the state (StateRecord, "SHARING").
 	assert_eq(k.state.people.characters[CrownLoans.GUILDMASTER].opinion,
 		mini(opinion + int(repo.bal("loan_memory_repaid")), 100), "the guildmaster +10")
@@ -131,7 +131,7 @@ func test_two_runs_of_one_save_are_the_same() -> void:
 	while k.state.tick < LAST:
 		if k.state.tick == BORROW_IN and k.state.day == 1:
 			var pledge: CrownLoans.Pledge = CrownLoans.securities(repo, k.state, CrownLoans.GUILDS).back()
-			var worth := CrownLoans.security_worth(repo, k.state, pledge.security)
+			var worth := CrownLoans._security_worth(repo, k.state, pledge.security)
 			assert_eq(_borrow(k, CrownLoans.GUILDS, worth, pledge.security.words()), Msg.ok())
 			var out: OrderOutcome = _run(k, &"try_execute", [ActionRequest.make("TRIBUTE_SET",
 				{"kingdom": raider, "gold": 100, "months": 6})])
@@ -145,7 +145,7 @@ func test_two_runs_of_one_save_are_the_same() -> void:
 		_day(again)
 	assert_eq(again.state.absolute_day(), k.state.absolute_day())
 	assert_false(again.state.realm.loans.is_empty(), "the loan stands")
-	assert_eq(SaveLoad.state_hash(again.state), SaveLoad.state_hash(k.state),
+	assert_eq(SaveLoad._state_hash(again.state), SaveLoad._state_hash(k.state),
 		"the save plays on as the run it was taken from")
 
 
@@ -155,7 +155,7 @@ func _lending_house(s: GameState) -> String:
 	var families := HouseContract.houses(repo, s)
 	families.sort()
 	for family: String in families:
-		if CrownLoans.gift_permille(repo, CrownLoans.lender_regard(repo, s, family)) >= 0 \
+		if CrownLoans._gift_permille(repo, CrownLoans._lender_regard(repo, s, family)) >= 0 \
 				and CrownLoans.default_security(repo, s, family, HOUSE_GOLD).has("manor"):
 			return family
 	fail_test("no house lends against a manor")
@@ -196,9 +196,9 @@ func _kernel(s: GameState) -> Kernel:
 func _run(k: Kernel, kind: StringName, args: Array = []) -> Variant:
 	var id := k.post(kind, args)
 	k.step()
-	for out: Dictionary in k.drain_outbox():
-		if int(out["id"]) == id:
-			return out["reply"]
+	for out in k.drain_outbox():
+		if out.id == id:
+			return out.reply
 	return null
 
 
@@ -209,8 +209,8 @@ func _day(k: Kernel) -> void:
 	var tick := k.state.tick
 	var out: DayReply = _run(k, &"advance_day")
 	while out.status == "blocked":
-		var decision: Dictionary = out.decision
-		var token := String(decision["token"])
+		var decision: KingQuestion = out.decision
+		var token := decision.token
 		var choice := Play.unattended_choice(repo, k.state, decision)
 		_run(k, &"resolve_battle_decision", [token, choice])
 		out = _run(k, &"advance_day")

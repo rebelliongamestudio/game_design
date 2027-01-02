@@ -6,10 +6,8 @@ extends GutTest
 ##   the subject's files (orders/court). A new rule goes into the folder whose rules it changes.
 ## - `base` lies under all. The other subjects of the ground stand at one place, and so do the peers: each names those
 ##   beside it. TOP is an order: a rule there names its own subject and those before it.
-## - LEFT: the pairs that still name a later one, sorted. It only shrinks: nothing joins it, and a
-##   pair that no longer occurs is taken out. A pair goes when what only looks into the state moves to
-##   the record it reads, when the call moves up to the caller, or when the caller hands the value in,
-##   not through a function that only passes the call on.
+## - No rule names a later one, and there is no exception. What only looks into the state moves to the record it reads,
+##   the call moves up to the caller, or the caller hands the value in; a function that only passes the call on is no way.
 
 const SourceCode := preload("res://tests/source_code.gd")
 const Layers := preload("res://tests/kernel/test_kernel_layers.gd")
@@ -20,21 +18,11 @@ const TOP: Array[String] = ["orders", "pages", "month"]
 ## The way in: it stands in no folder, and above them all.
 const KERNEL := "res://scripts/kernel/kernel.gd"
 
-## The letters stood above the orders once: what they ask of them moves up to the pages, or down.
-const LEFT: Array[String] = [
-	"ArmyPlight -> SupplyRelief", "BattleLetters -> ActionSystem", "BattlePresentation -> ActionSystem",
-	"BattlePresentation -> BattleWarrantOrder", "BattlePresentation -> CrownOrders", "BattlePresentation -> UnitTaskOrder",
-	"MissiveBoard -> ActionSystem", "SupplyReading -> SupplyRelief",
-]
-
 
 func test_no_rule_names_a_later_subject() -> void:
 	var found := upward()
-	var new := found.filter(func(e: String) -> bool: return not e in LEFT)
-	assert_eq(new.size(), 0, "a rule names a later subject: move what it asks for down, or the call up (#1536): "
-		+ ", ".join(new))
-	var gone := LEFT.filter(func(e: String) -> bool: return not e in found)
-	assert_eq(gone.size(), 0, "gone, take it out of LEFT: " + ", ".join(gone))
+	assert_eq(found.size(), 0, "a rule names a later subject: move what it asks for down, or the call up (#1536): "
+		+ ", ".join(found))
 
 
 func test_every_folder_of_the_kernel_is_in_one_layer() -> void:

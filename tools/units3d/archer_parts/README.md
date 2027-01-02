@@ -8,7 +8,7 @@ here, which runs the infantry's exporter (`tools/units3d/infantry_arp/game_expor
 
 ## Source
 
-`arc_longbow.blend`: rig `rig` (Auto-Rig Pro, Smart markers, the militia's landmarks), body `Infantry_body`
+`arc_longbow.blend`: rig `rig` (Auto-Rig Pro, Smart markers at measured landmarks), body `Infantry_body`
 whose faces carry the Tripo part id in the attribute `part`; gear `Bow` on `cc_weapon.l` (its string on the hook
 bone `cc_bow_string`), `Arrow` on `cc_arrow` (scaled to 0 while not drawn), `Quiver` on `spine_02.x`.
 `arc_longbow_hi71k.blend` keeps the 71k-triangle version the maps were baked from.
@@ -59,7 +59,7 @@ MARCH's foot lock: the retargeted walk's sole lifts 40 mm mid-stance (right) and
 before it lifts (left), so the stances are authored from the soles' back-travel (`ARM_LOCK`: left 12-31, right
 26-12 of 36 frames). Stride 1.2586 m (0.03496 m a frame over 36), footfalls 0.3333 and 0.7222.
 
-Then, as the militia: `.import` files (MARCH, GARRISON, STANDBY, ATTACK, SPRINT loop; the shared post-import
+Then the `.import` files (MARCH, GARRISON, STANDBY, ATTACK, SPRINT loop; the shared post-import
 `archer_arp/pivot_import.gd`), an import pass, the scene by `tools/units3d/infantry_arp/make_scene.gd -- archers`
 (its UIDs put back), and the pivot pair.
 
@@ -67,7 +67,20 @@ Then, as the militia: `.import` files (MARCH, GARRISON, STANDBY, ATTACK, SPRINT 
 
 `pivot_native.gd … archers`, `pivot_mapping.py --arm archers` (`ARMS`: on a 420-phase scan of this MARCH, the thighs most nearly parallel at 400/420, right sole planted, are both the entry/exit and the held frame, and the held feet stand where that frame's soles do (`PLACE_NATIVE`); left foot shape from its flattest planted sole, 160/420. A pivot's step lifts in proportion to the turn but travels whatever the turn, so a mid-stride entry (359/420) slid the right sole 197 mm at a 1 µ° turn and feet held under the hips 118 mm; bounds 23325 / 1944 µm at k 25.7242), `pivot_solve.gd`, `audit` (skin introduced 0, penetration 12 µm, hover 7.7 mm (the left foot up at the entry), slide and seam 1 µm), `pivot.bake`,
 `plan` (`archers_pivot_plan.json`), `fixture` (`tests/fixtures/archers_pivot_mapping.json`). Provider `Map3DFootPivot`, policy row
-`data/army/unit_locomotion.csv`. A re-export writes the bare thirteen-clip GLB again: re-run all of it.
+`data/army/unit_locomotion.csv`. A re-export writes the bare thirteen-clip GLB again: re-run all of it, and the collar's rings last.
+
+## The rings of the mail collar
+
+On the atlas the collar is 130 texels wide, too few for a ring, so its rings are not in the atlas: the scene's material lays
+the foot soldiers' tile on it (`../infantry_arp/mail_maps.py`), at the militiaman's size and on his steel, for he is the same
+man in the same collar. `rings.py` runs last on the installed files, with the militia's work files
+(`../militia_cloth/README.md`; `M` is its work folder, `A` is `assets/3D/units`):
+
+    python3 tools/units3d/archer_parts/rings.py M/kettle/fit.npz M/hood.npz A/mail_soldier A/archers
+
+It gives the collar its map in metres as the second UV map (118 corners more, on that map's cuts), paints it plain in the
+three atlases and writes `archers_mail_mask.png`; triangles, skeleton and clips stay, which it checks. It stops on a file
+that has its rings already. The mask of the realm's colour has no texel of the collar.
 
 ## Known
 

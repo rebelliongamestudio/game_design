@@ -20,7 +20,7 @@ func test_the_corners_and_the_middle() -> void:
 	assert_eq(MapCoords.px_per_deg(repo), Vector2(10.0, 10.0))
 	assert_eq(MapCoords.lon_lat(repo, Vector2.ZERO), Vector2(-100.0, 60.0), "north-west corner")
 	assert_eq(MapCoords.lon_lat(repo, Vector2(2000, 1000)), Vector2(100.0, -40.0), "south-east corner")
-	assert_eq(MapCoords.px_of(repo, 0.0, 0.0), Vector2(1000.0, 600.0))
+	assert_eq(MapCoords._px_of(repo, 0.0, 0.0), Vector2(1000.0, 600.0))
 
 
 func test_cells_count_from_the_north_west_corner() -> void:
@@ -39,8 +39,8 @@ func test_format_rounds_to_whole_degrees() -> void:
 func test_a_pack_without_coordinates_spans_the_globe() -> void:
 	for k in ["lat_n", "lat_s", "lon_w", "lon_e"]:
 		repo.map_info.erase(k)
-	var b := MapCoords.bounds(repo)
-	assert_eq([b["lat_n"], b["lat_s"], b["lon_w"], b["lon_e"]], [90.0, -90.0, -180.0, 180.0])
+	var b := MapCoords._bounds(repo)
+	assert_eq([b.lat_n, b.lat_s, b.lon_w, b.lon_e], [90.0, -90.0, -180.0, 180.0])
 
 
 func test_the_pack_carries_its_coordinates() -> void:

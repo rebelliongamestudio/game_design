@@ -19,7 +19,7 @@ extends RefCounted
 ## there alone.
 
 ## As many posts may follow from one another.
-const MAX_CHAIN := 12
+const __MAX_CHAIN := 12
 
 ## Who hears of what: the same for every reign, and classes only (`use`).
 static var __table: NewsTable = null
@@ -47,7 +47,7 @@ class Posted:
 
 
 ## What is being told in one state just now: the post whose listeners are being woken, and those that wait.
-class UnderWay:
+class __UnderWay:
 	extends RefCounted
 	var now: Posted = null
 	var waiting: Array[Posted] = []
@@ -66,7 +66,7 @@ static func table() -> NewsTable:
 ## nobody was telling anything in this state already: posted by one who has just been woken, it waits until those
 ## before it are done, and nothing has come of it yet when this returns.
 static func post(repo: DataRepository, state: GameState, news: News) -> void:
-	if __table == null or not __table.knows(news.kind()):
+	if __table == null or not __table._knows(news.kind()):
 		__fault("%s is posted and %s" % [news.kind(), "no table of news is in use" if __table == null else "is in no row of the table of news"])
 		return
 	state.news_posts += 1
@@ -74,21 +74,21 @@ static func post(repo: DataRepository, state: GameState, news: News) -> void:
 	news.step = state.day_resolution.phase_cursor if state.day_resolution != null else -1
 	# by the state itself: a transaction's work shares the cache of the state it was begun on
 	var running := StateCache.of(state, &"news_under_way")
-	var here: UnderWay = running.get(state.get_instance_id())
+	var here: __UnderWay = running.get(state.get_instance_id())
 	if here != null:
 		here.waiting.append(Posted.new(news, here.now))
 		return
-	here = UnderWay.new()
+	here = __UnderWay.new()
 	here.waiting.append(Posted.new(news, null))
 	running[state.get_instance_id()] = here
 	__work_off(repo, state, here)
 	running.erase(state.get_instance_id())
 
 
-static func __work_off(repo: DataRepository, state: GameState, here: UnderWay) -> void:
+static func __work_off(repo: DataRepository, state: GameState, here: __UnderWay) -> void:
 	while not here.waiting.is_empty():
 		here.now = here.waiting.pop_front()
-		if here.now.depth >= MAX_CHAIN:
+		if here.now.depth >= __MAX_CHAIN:
 			__fault("news goes round in a circle: %s" % here.now.chain())
 			return
 		var news := here.now.news
@@ -106,14 +106,14 @@ static func collect(state: GameState, subject: String) -> Array[News]:
 
 
 ## The same, and it stays in the inbox: for a look at what waits before the subject's turn has come.
-static func waiting(state: GameState, subject: String) -> Array[News]:
+static func _waiting(state: GameState, subject: String) -> Array[News]:
 	return __read(subject, state.news_box.rows.get(subject, []))
 
 
 static func __read(subject: String, rows: Array) -> Array[News]:
 	var out: Array[News] = []
 	for row: Dictionary in rows:
-		var news := __table.of_saved(row) if __table != null else null
+		var news := __table._of_saved(row) if __table != null else null
 		if news == null:
 			__fault("%s has news of a kind that nobody knows any more: %s" % [subject, row.get("kind", "")])
 		else:

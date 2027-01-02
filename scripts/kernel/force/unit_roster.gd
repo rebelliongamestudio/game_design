@@ -11,13 +11,21 @@ extends StateRecord
 
 var commander_id := ""
 var cohort_ids: Array = []
-@export_group(UNLESS_AT_REST)
+@export_group(_UNLESS_AT_REST)
 ## The cohort holding the commander's own place; "" with no commander.
 var commander_cohort_id := ""
 ## The cap the unit was enlisted under (MilitaryRoster.mobilize).
 var living_cap_men := 0
-## Each change of command: {day, from, to, reason}.
-var appointments: Array = []
+var appointments: Array[Appointment] = []
+
+
+## A change of command.
+class Appointment:
+	extends StateRecord
+	var day := 0
+	var from := ""              ## who commanded before, "" for nobody
+	var to := ""
+	var reason: Variant = ""    ## a message
 
 
 ## The commander of unit `code`, "" for none or no roster.
@@ -42,24 +50,17 @@ func remove_cohort(id: String) -> void:
 	cohort_ids.erase(id)
 
 
-func set_cohorts(ids: Array) -> void:
-	touch()
-	cohort_ids = ids.duplicate()
-
-
 ## Record a change of command (MilitaryCommanders): an appointment entry, then
 ## the new commander and his cohort ("" and "" for a vacancy).
 func appoint(day: int, person: String, cohort_id: String, reason: Variant) -> void:
 	touch()
-	appointments.append({"day": day, "from": commander_id, "to": person, "reason": reason})
+	var change := Appointment.new()
+	change.day = day
+	change.from = commander_id
+	change.to = person
+	change.reason = reason
+	appointments.append(change)
 	commander_id = person
-	commander_cohort_id = cohort_id
-	_hold("commander_cohort_id")
-
-
-## The commander's cohort, set without an appointment (an opening plan, an import).
-func set_commander_cohort(cohort_id: String) -> void:
-	touch()
 	commander_cohort_id = cohort_id
 	_hold("commander_cohort_id")
 

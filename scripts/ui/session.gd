@@ -121,7 +121,7 @@ func _init(repo: DataRepository = null) -> void:
 	add_child(__voice)
 	if repo == null:
 		repo = DataRepository.load_all("res://data")
-	assert(repo != null, "data load failed: " + DataRepository.last_error)
+	assert(repo != null, "data load failed: " + DataCsv.last_error)
 	kernel = Kernel.new(repo)
 
 
@@ -207,21 +207,21 @@ func pump() -> Dictionary:
 	if kernel.has_pending():
 		kernel.step()
 	var replies := {}
-	for m: Dictionary in kernel.drain_outbox():
-		var id := int(m["id"])
+	for m in kernel.drain_outbox():
+		var id := m.id
 		if id != 0:
-			replies[id] = m["reply"]
-			if m["kind"] == &"resolve_battle_decision":
-				clock.decision_answered(m["reply"])
-			if m["reply"] is OrderOutcome:
-				InterfaceSounds.play(self, heard_as(m["reply"]))
+			replies[id] = m.reply
+			if m.kind == &"resolve_battle_decision":
+				clock.decision_answered(m.reply)
+			if m.reply is OrderOutcome:
+				InterfaceSounds.play(self, heard_as(m.reply))
 			var entry: Array = __on_reply.get(id, [])
 			__on_reply.erase(id)
 			# a reply whose caller was freed meanwhile goes nowhere
 			if not entry.is_empty() and __alive(entry):
-				(entry[0] as Callable).call(m["reply"])
+				(entry[0] as Callable).call(m.reply)
 		else:
-			__event(m["kind"], m["payload"])
+			__event(m.kind, m.payload)
 	if __changed:
 		__changed = false
 		__deliver(&"revision", [])
@@ -287,7 +287,7 @@ func __deliver(kind: StringName, args: Array) -> void:
 func __event(kind: StringName, payload: Variant) -> void:
 	match kind:
 		&"decision":
-			clock.set_deciding(not (payload as Dictionary).is_empty())
+			clock.set_deciding(payload != null)
 		&"day_stopped":
 			clock.hold("simulation_error")
 		&"state_changed":

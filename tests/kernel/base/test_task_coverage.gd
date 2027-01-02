@@ -13,21 +13,21 @@ func before_each() -> void:
 
 func test_coverage_counts_unique_cells() -> void:
 	var coverage: Dictionary = {}
-	TaskCoverage.mark(coverage, [Vector2i(1, 2), Vector2i(1, 3)], 10)
-	TaskCoverage.mark(coverage, [Vector2i(1, 2)], 11)
-	assert_eq(TaskCoverage.searched_cells(coverage), 2)
+	TaskCoverage._mark(coverage, [Vector2i(1, 2), Vector2i(1, 3)], 10)
+	TaskCoverage._mark(coverage, [Vector2i(1, 2)], 11)
+	assert_eq(TaskCoverage._searched_cells(coverage), 2)
 	assert_eq(coverage["1:2"], 11)
-	TaskCoverage.mark(coverage, [Vector2i(1, 2)], 9)
+	TaskCoverage._mark(coverage, [Vector2i(1, 2)], 9)
 	assert_eq(coverage["1:2"], 11, "a later mark never lowers the newest day")
-	assert_eq(TaskCoverage.last_searched(coverage, Vector2i(1, 3)), 10)
-	assert_eq(TaskCoverage.last_searched(coverage, Vector2i(5, 5)), -1)
+	assert_eq(TaskCoverage._last_searched(coverage, Vector2i(1, 3)), 10)
+	assert_eq(TaskCoverage._last_searched(coverage, Vector2i(5, 5)), -1)
 
 
 func test_cell_of_floors_negatives() -> void:
 	assert_eq(int(repo.bal("task_cell_m")), 2000)
-	assert_eq(TaskCoverage.cell_of(repo, Vector2i(0, 0)), Vector2i(0, 0))
-	assert_eq(TaskCoverage.cell_of(repo, Vector2i(1999, 2000)), Vector2i(0, 1))
-	assert_eq(TaskCoverage.cell_of(repo, Vector2i(-1, -2000)), Vector2i(-1, -1))
+	assert_eq(TaskCoverage._cell_of(repo, Vector2i(0, 0)), Vector2i(0, 0))
+	assert_eq(TaskCoverage._cell_of(repo, Vector2i(1999, 2000)), Vector2i(0, 1))
+	assert_eq(TaskCoverage._cell_of(repo, Vector2i(-1, -2000)), Vector2i(-1, -1))
 
 
 ## Cell (cx, cy) has its centre at (2000 cx + 1000, 2000 cy + 1000).

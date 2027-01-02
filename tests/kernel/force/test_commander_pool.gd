@@ -1,5 +1,4 @@
 extends GutTest
-const Commanders := preload("res://scripts/kernel/force/military_commanders.gd")
 const SuiteData := preload("res://tests/suite_data.gd")
 
 func _needs(repo: DataRepository) -> Dictionary:
@@ -16,11 +15,11 @@ func _needs(repo: DataRepository) -> Dictionary:
 		for arm: String in ["infantry", "archers", "cavalry"]:
 			var crew := repo.arms[arm].crew
 			var count := row.men[arm]
-			result[realm]["new"] += ArmySplit.shares(count, cap / crew).size()
+			result[realm]["new"] += ArmySplit._shares(count, cap / crew).size()
 			# Older saves already split equipment at cap. Re-splitting must
 			# preserve every old unit, not repool its elements into fewer units.
-			for old_count: int in ArmySplit.shares(count, cap):
-				result[realm]["legacy"] += ArmySplit.shares(old_count, cap / crew).size()
+			for old_count: int in ArmySplit._shares(count, cap):
+				result[realm]["legacy"] += ArmySplit._shares(old_count, cap / crew).size()
 	for realm: String in result:
 		if result[realm]["guns"]:
 			result[realm]["new"] += 1
@@ -72,7 +71,7 @@ func test_every_realm_has_unique_eligible_active_and_reserve_commanders() -> voi
 				if repo.resolve_realm(commission.realm_slot) == realm and arm in commission.arms:
 					count += 1
 			var needed := 0
-			for unit: Unit in ArmySplit.roster_of(repo).values():
+			for unit: Unit in ArmySplit._roster_of(repo).values():
 				if unit.kingdom_code == realm and Units.arm_of(repo, unit) == arm: needed += 1
 			assert_gte(count, needed, realm + ": " + arm)
 		print("COMMANDER_POOL ", realm, " new=", needs[realm]["new"], " legacy=", needs[realm]["legacy"], " active=", active, " reserve=", reserve)
@@ -88,7 +87,7 @@ func test_authored_fields_are_valid_and_each_priority_is_stable() -> void:
 		var id := role.id
 		if not repo.commissions.has(id): continue
 		var commission := repo.commissions[id]
-		assert_eq(Commanders.candidate_error(repo, state, id), Msg.ok(), id)
+		assert_eq(MilitaryCommanders.candidate_error(repo, state, id), Msg.ok(), id)
 		for key: String in role.attributes: assert_between(role.attributes[key], 0, 100, id + " " + key)
 		assert_between(role.ideology["policy_sensitivity"], 0, 100, id)
 		for key: String in AuthoredPerson.SKILLS: assert_between(role.skills[key], 0, 20)
@@ -115,8 +114,8 @@ func test_individual_arm_qualifications_cover_legacy_units_without_using_reserve
 		if row.men["artillery"] > 0: needs[realm]["artillery"] = 1
 		for arm: String in ["infantry", "archers", "cavalry"]:
 			var crew := repo.arms[arm].crew
-			for old_count: int in ArmySplit.shares(row.men[arm], cap):
-				needs[realm][arm] += ArmySplit.shares(old_count, cap / crew).size()
+			for old_count: int in ArmySplit._shares(row.men[arm], cap):
+				needs[realm][arm] += ArmySplit._shares(old_count, cap / crew).size()
 	for realm: String in needs:
 		var candidates: Array = []
 		for commission: Commission in repo.commissions.values():

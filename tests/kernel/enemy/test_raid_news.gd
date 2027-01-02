@@ -3,8 +3,8 @@ extends GutTest
 
 
 func test_each_is_saved_as_its_own_class() -> void:
-	var told: Array[RaidTold] = [RaidBegun.of("h", 7, Msg.make("words.town", {"town": "t"}), Vector2i(1, 2)),
-		SpoilsPaid.of("h", 3, 340, 500, "Treton", Vector2i(4, 5))]
+	var told: Array[RaidTold] = [RaidBegun._of("h", 7, Msg.make("words.town", {"town": "t"}), Vector2i(1, 2)),
+		SpoilsPaid._of("h", 3, 340, 500, "Treton", Vector2i(4, 5))]
 	for one in told:
 		one.day = 6
 		var back := one.get_script().new() as RaidTold

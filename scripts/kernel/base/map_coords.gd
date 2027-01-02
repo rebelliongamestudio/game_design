@@ -9,33 +9,48 @@ extends RefCounted
 static var _warned := false
 
 
-static func bounds(repo: DataRepository) -> Dictionary:
+## The degrees the map's edges stand at, and its size in pack px.
+class __Bounds:
+	var lat_n := 0.0
+	var lat_s := 0.0
+	var lon_w := 0.0
+	var lon_e := 0.0
+	var w := 0.0
+	var h := 0.0
+
+
+static func _bounds(repo: DataRepository) -> __Bounds:
 	var info: Dictionary = repo.map_info
 	if not info.has("lat_n") and not _warned:
 		_warned = true
 		push_warning("map_info.csv has no lat_n / lat_s / lon_w / lon_e: the graticule spans the globe (re-import, tools/map_import/NEW_MAP.md)")
-	return {"lat_n": float(info.get("lat_n", "90")), "lat_s": float(info.get("lat_s", "-90")),
-		"lon_w": float(info.get("lon_w", "-180")), "lon_e": float(info.get("lon_e", "180")),
-		"w": float(info.get("width", "1")), "h": float(info.get("height", "1"))}
+	var out := __Bounds.new()
+	out.lat_n = float(info.get("lat_n", "90"))
+	out.lat_s = float(info.get("lat_s", "-90"))
+	out.lon_w = float(info.get("lon_w", "-180"))
+	out.lon_e = float(info.get("lon_e", "180"))
+	out.w = float(info.get("width", "1"))
+	out.h = float(info.get("height", "1"))
+	return out
 
 
 static func px_per_deg(repo: DataRepository) -> Vector2:
-	var b := bounds(repo)
-	return Vector2(float(b["w"]) / maxf(float(b["lon_e"]) - float(b["lon_w"]), 0.0001),
-		float(b["h"]) / maxf(float(b["lat_n"]) - float(b["lat_s"]), 0.0001))
+	var b := _bounds(repo)
+	return Vector2(b.w / maxf(b.lon_e - b.lon_w, 0.0001),
+		b.h / maxf(b.lat_n - b.lat_s, 0.0001))
 
 
 ## (longitude, latitude) of a pack px.
 static func lon_lat(repo: DataRepository, px: Vector2) -> Vector2:
-	var b := bounds(repo)
+	var b := _bounds(repo)
 	var k := px_per_deg(repo)
-	return Vector2(float(b["lon_w"]) + px.x / k.x, float(b["lat_n"]) - px.y / k.y)
+	return Vector2(b.lon_w + px.x / k.x, b.lat_n - px.y / k.y)
 
 
-static func px_of(repo: DataRepository, lon: float, lat: float) -> Vector2:
-	var b := bounds(repo)
+static func _px_of(repo: DataRepository, lon: float, lat: float) -> Vector2:
+	var b := _bounds(repo)
 	var k := px_per_deg(repo)
-	return Vector2((lon - float(b["lon_w"])) * k.x, (float(b["lat_n"]) - lat) * k.y)
+	return Vector2((lon - b.lon_w) * k.x, (b.lat_n - lat) * k.y)
 
 
 ## The `deg`-degree cell holding `px`, counted from the map's north-west corner.
@@ -51,9 +66,9 @@ static func cell_rect(repo: DataRepository, cell: Vector2i, deg: float) -> Rect2
 
 ## Columns and rows of `deg` cells over the map; a part cell at an edge counts.
 static func grid_size(repo: DataRepository, deg: float) -> Vector2i:
-	var b := bounds(repo)
+	var b := _bounds(repo)
 	var s := px_per_deg(repo) * deg
-	return Vector2i(ceili(float(b["w"]) / s.x - 0.0001), ceili(float(b["h"]) / s.y - 0.0001))
+	return Vector2i(ceili(b.w / s.x - 0.0001), ceili(b.h / s.y - 0.0001))
 
 
 ## "24°N 51°E": whole degrees, a hemisphere letter each (0 is N and E).

@@ -44,7 +44,7 @@ func __letters(kind: String) -> Array[Missive]:
 
 ## What a letter says, in the current language.
 func __told(m: Missive) -> String:
-	return "\n".join(m.facts.map(func(f: Missive.Fact) -> String: return Words.fact_line(NameAnswers.of(data, s), f)))
+	return "\n".join(m.facts.map(func(f: Missive.Fact) -> String: return Words.fact_line(NameAnswers._of(data, s), f)))
 
 
 func test_the_thin_ledger_opens_on_the_second_day_after_every_answer() -> void:
@@ -124,7 +124,7 @@ func test_the_reeve_writes_of_the_first_works() -> void:
 	assert_eq(letters[0].subject.cell, site.cell)
 	var days := Artisans.work_days_left(data, s, site.cell, site.building)
 	assert_string_contains(__told(letters[0]), "%d days" % days)
-	var orders := MissiveBoard.orders_of(data, s, letters[0])
+	var orders := MissiveBoard._orders_of(data, s, letters[0])
 	assert_eq(orders.size(), 1)
 	assert_true(ActionSystem.new(data).execute(orders[0].request, s).ok)
 	assert_eq(Artisans.work_days_left(data, s, site.cell, site.building), days - int(data.bal("manor_rush_days_per_click")))
@@ -138,7 +138,7 @@ func test_the_steward_accounts_for_the_month() -> void:
 	__days(1)
 	__answer("see_to_it")
 	__days(3)
-	var hurry := MissiveBoard.orders_of(data, s, __letters(MissiveLog.FIRST_WORKS)[0])[0]
+	var hurry := MissiveBoard._orders_of(data, s, __letters(MissiveLog.FIRST_WORKS)[0])[0]
 	assert_true(ActionSystem.new(data).execute(hurry.request, s).ok)
 	__days(26)
 	assert_eq(s.tick, 2)
@@ -170,9 +170,9 @@ func test_a_king_who_ordered_nothing_reads_a_shorter_account() -> void:
 
 
 func test_the_council_leaves_the_short_stores_to_the_ledger_for_a_month() -> void:
-	assert_false(ConcernScanner._scan(s, data, null, 1000).any(func(c: Dictionary) -> bool: return c["metric"] == "grain"))
+	assert_false(ConcernScanner._scan(s, data, null, 1000).any(func(c: Concern) -> bool: return c.metric == "grain"))
 	s.tick = 2
-	assert_true(ConcernScanner._scan(s, data, null, 1000).any(func(c: Dictionary) -> bool: return c["metric"] == "grain"))
+	assert_true(ConcernScanner._scan(s, data, null, 1000).any(func(c: Concern) -> bool: return c.metric == "grain"))
 
 
 # --- the men -------------------------------------------------------------------

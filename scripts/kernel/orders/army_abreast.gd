@@ -49,7 +49,7 @@ static func places(repo: DataRepository, state: GameState, from: Dictionary, way
 
 ## The free ground nearest to `place`, by steps of a quarter cell, in the line `across` or behind it: a
 ## place ahead would lie behind the units that arrive first. `place` itself when there is none in reach.
-static func __nearest_free(repo: DataRepository, taken: Dictionary, place: Vector2i, radius: int, across: Vector2) -> Vector2i:
+static func __nearest_free(repo: DataRepository, taken: CampSlots.Taken, place: Vector2i, radius: int, across: Vector2) -> Vector2i:
 	@warning_ignore("integer_division")
 	var step := BattleCells.cell_m(repo) / 4
 	var behind := Vector2(-across.y, across.x)
@@ -70,9 +70,9 @@ static func __radius(repo: DataRepository, state: GameState, code: String) -> in
 
 ## The ground held by the units of the same realm that are not sent and stand still. A foe on the
 ## ground is not looked at: a place that moved aside for him would tell where he is.
-static func __held_by_others(repo: DataRepository, state: GameState, codes: Array) -> Dictionary:
+static func __held_by_others(repo: DataRepository, state: GameState, codes: Array) -> CampSlots.Taken:
 	var taken := CampSlots.new_taken(repo)
-	var realm := ArmySystem.realm_of(repo, codes[0], state)
+	var realm := Units.realm_of(repo, codes[0], state)
 	for row: Unit in Units.regiments_of(repo, realm, state):
 		var code := row.regiment_code
 		if not code in codes and ArmyRoute.order_of(repo, state, code) != ArmySystem.ORDER_MARCH:

@@ -1,5 +1,5 @@
 extends SessionTest
-## Explicit opt-in: the foray of the prologue's first summer (beria, seed 48)
+## Explicit opt-in: the foray of the prologue's first summer (beria, seed 52)
 ## played through the session as the game plays it, against the houses' men
 ## (docs/design/ECONOMY_SYSTEM.md §5.2-5.3, PROLOGUE_ACTS.md §3.5). The king's
 ## own regiments stand far from the western march, and a house's men are his
@@ -8,7 +8,7 @@ extends SessionTest
 ## king's hand in time to beat it.
 
 const Play := preload("res://tests/invasion_play.gd")
-const SEED := 48
+const SEED := 52
 const LAST_DAY := 160
 
 
@@ -32,8 +32,8 @@ func _day(seen: Dictionary) -> void:
 	var data := session.kernel.data
 	var out: DayReply = session.run(&"advance_day")
 	while String(out.status) == "blocked":
-		var d: Dictionary = out.decision
-		var token := String(d["token"])
+		var d: KingQuestion = out.decision
+		var token := d.token
 		var choice := Play.unattended_choice(data, _state(), d)
 		session.run(&"resolve_battle_decision", [token, choice])
 		out = session.run(&"advance_day")
@@ -126,7 +126,7 @@ func test_the_rumours_summons_beats_the_foray_with_the_houses_men() -> void:
 			for m in _state().post.missives:
 				if m.kind != "rumour":
 					continue
-				for offer in MissiveBoard.orders_of(data, _state(), m):
+				for offer in MissiveBoard._orders_of(data, _state(), m):
 					var out: OrderOutcome = session.run(&"try_execute",
 						[offer.request])
 					assert_true(out.ok, str(out.error))

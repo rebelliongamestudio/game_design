@@ -93,7 +93,7 @@ static func __price(repo: DataRepository, state: GameState, hosts: Array[String]
 
 
 ## How much the enemy would rather not fight, in points: his odds as he weighs any fight
-## (EnemyAnswer.engages), his men's morale, his days of supply, and his commander's boldness and temper.
+## (EnemyAnswer._engages), his men's morale, his days of supply, and his commander's boldness and temper.
 ## Above 0 he would be glad of terms, below it he wants the battle.
 static func __reluctance(repo: DataRepository, state: GameState, battle: Battle, hosts: Array[String]) -> int:
 	var crown := BattleParley.crown_side(state, battle)
@@ -174,10 +174,10 @@ static func affordable(state: GameState, term: String) -> bool:
 ## The king's answers to `opened`: to accept it, one term of his own (half the gold asked, or the
 ## whole of the price to an enemy who asked none and may go home for it or has no terms at all; a
 ## truce; that a foray go home), or no terms. A term the treasury cannot cover is left out.
-static func __choices_for(repo: DataRepository, state: GameState, battle: Battle, opened: String) -> Array:
+static func __choices_for(repo: DataRepository, state: GameState, battle: Battle, opened: String) -> Array[String]:
 	var hosts := bound_hosts(repo, state, battle)
 	var home := __may_go_home(repo, state, hosts)
-	var out: Array = []
+	var out: Array[String] = []
 	if opened != __DEFIANCE and affordable(state, opened):
 		out.append(__ACCEPT)
 	var gold := gold_of(opened)
@@ -220,10 +220,10 @@ static func court_price(repo: DataRepository, outcome: String) -> CourtPrice:
 
 
 ## The envoys' step of a parley: the enemy's opening in `called`, and the king's answers.
-static func _decision(repo: DataRepository, state: GameState, battle: Battle) -> BattleRite.Choice:
+static func _decision(repo: DataRepository, state: GameState, battle: Battle) -> KingQuestion:
 	var id := battle.id
 	var opened := _opening(repo, state, battle)
-	var out := BattleRite.Choice.new()
+	var out := KingQuestion.new()
 	out.token = "parley:%d:%d:%s" % [id, state.absolute_day(), STEP]
 	out.kind = BattleParley.KIND
 	out.battle_id = id
@@ -234,7 +234,7 @@ static func _decision(repo: DataRepository, state: GameState, battle: Battle) ->
 
 
 ## The king's answer to the envoys, carried out.
-class Answered:
+class __Answered:
 	extends RefCounted
 
 	var talk: BattleNews.Talk             ## what was said and what it cost
@@ -249,7 +249,7 @@ class Answered:
 
 
 ## The king's `choice` in `asked` (one of its choices), carried out.
-static func _answer(repo: DataRepository, state: GameState, battle: Battle, asked: BattleRite.Choice, choice: String) -> Answered:
+static func _answer(repo: DataRepository, state: GameState, battle: Battle, asked: KingQuestion, choice: String) -> __Answered:
 	var hosts := bound_hosts(repo, state, battle)
 	var line := __line(repo, state, battle, asked, choice)
 	var by_crown := choice.begins_with(OFFER)
@@ -262,10 +262,10 @@ static func _answer(repo: DataRepository, state: GameState, battle: Battle, aske
 		events.append(line)
 	if line.agreed == "":
 		BattleReport._note(battle, events)
-		return Answered.new(line, false, events)
+		return __Answered.new(line, false, events)
 	__charge(repo, state, line)
 	__carry_out(repo, state, battle, hosts, line, events)
-	return Answered.new(line, true, events)
+	return __Answered.new(line, true, events)
 
 
 ## Whether the talk is told in the day's letter: something was asked, by either side.
@@ -274,7 +274,7 @@ static func __is_news(line: BattleNews.Talk) -> bool:
 
 
 ## The talk as the battle's report, the day and the window have it. `agreed` "" for no terms.
-static func __line(repo: DataRepository, state: GameState, battle: Battle, asked: BattleRite.Choice, choice: String) -> BattleNews.Talk:
+static func __line(repo: DataRepository, state: GameState, battle: Battle, asked: KingQuestion, choice: String) -> BattleNews.Talk:
 	var line := BattleNews.Talk.new(STEP, battle.id, BattleNews.Field.of(battle))
 	line.token = asked.token
 	line.crown_side = BattleParley.crown_side(state, battle)

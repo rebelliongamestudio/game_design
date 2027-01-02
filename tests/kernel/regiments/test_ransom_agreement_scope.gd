@@ -37,9 +37,9 @@ func _fixture(survivor: int) -> Dictionary:
 	state.battle.add_battle(b1)
 	state.battle.add_battle(b2)
 	for b: Battle in state.battle.battles:
-		BattleFormation.ensure(b)
+		BattleFormation._ensure(b)
 		BattleDeployment._lay_out(repo, state, b)
-	BattleMerge.day(repo, state)
+	BattleMerge._day(repo, state)
 	assert_eq(state.battle.battles.size(), 1)
 	assert_eq(state.battle.battles[0].id, survivor)
 	state.battle.battles[0].town = ""
@@ -111,7 +111,7 @@ func test_named_custody_uses_its_assigned_holder_instead_of_another_receiver() -
 		var person := Character.new()
 		person.id = "scope_noble"
 		person.category = "noble"
-		person.kingdom = ArmySystem.realm_of(f.repo, f.f1, f.state)
+		person.kingdom = Units.realm_of(f.repo, f.f1, f.state)
 		f.state.people.add_person(person.id, person)
 		var cohort: MilitaryCohort = f.state.force.cohort_to_write(_cohort(f, f.f1))
 		cohort.person_id = person.id

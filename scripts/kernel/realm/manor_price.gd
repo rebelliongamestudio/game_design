@@ -31,7 +31,7 @@ class Purchase:
 ## realm's provinces its cell touches, the one richest in gold — the most
 ## tax a month (RealmEconomy), ties to the code that sorts first. "" when
 ## the manor touches none.
-static func annex_target(repo: DataRepository, state: GameState, cell_id: int) -> String:
+static func _annex_target(repo: DataRepository, state: GameState, cell_id: int) -> String:
 	var beside := Annexation.provinces_beside(repo, state, [cell_id], repo.resolve_realm("player_realm"))
 	return beside[0] if not beside.is_empty() else ""
 
@@ -41,7 +41,7 @@ static func annex_target(repo: DataRepository, state: GameState, cell_id: int) -
 ## province of the realm that borders one the crown controls. Both are paid
 ## from the LORD's purse. "foreign" — a manor across the border whose cell
 ## touches the realm's land, paid from the CROWN's treasury and annexed into
-## `province` (annex_target). Refused with the reason for anything else,
+## `province` (_annex_target). Refused with the reason for anything else,
 ## the wildlands among it: no house holds a manor there, so nobody can sell it.
 static func purchase_of(repo: DataRepository, state: GameState, cell_id: int) -> Purchase:
 	var prov := state.land.province_of(cell_id)
@@ -53,7 +53,7 @@ static func purchase_of(repo: DataRepository, state: GameState, cell_id: int) ->
 			if other in mine:
 				return Purchase.of("domestic", prov)
 		return Purchase.none(Msg.make("order.refused.manor_not_bordering", {"manor": cell_id}))
-	var target := annex_target(repo, state, cell_id)
+	var target := _annex_target(repo, state, cell_id)
 	if target == "":
 		return Purchase.none(Msg.make("order.refused.manor_abroad_not_touching", {"manor": cell_id}))
 	if MapManors.owner_of(repo, state, cell_id) == "":
@@ -74,9 +74,9 @@ static func base_value_of(repo: DataRepository, state: GameState, cell_id: int) 
 ## Master, which reads a whole province's lines at once
 ## (RealmEconomy.lines_table) rather than one line per row.
 static func value_of_line(repo: DataRepository, state: GameState, cell_id: int,
-		line: Dictionary) -> float:
-	var base := float(line.get("people", 0)) / 1000.0 * repo.bal("manor_price_per_1000") \
-		+ float(line.get("units", 0)) * repo.bal("manor_price_per_unit") \
+		line: RealmEconomy.Line) -> float:
+	var base := float(line.people) / 1000.0 * repo.bal("manor_price_per_1000") \
+		+ float(line.units) * repo.bal("manor_price_per_unit") \
 		+ ManorBuildings.building_cost(repo, state, cell_id) * repo.bal("manor_price_building_ratio")
 	var land := 1.0 + (MapManors.land_value_of(repo, cell_id) - 0.5) * repo.bal("manor_price_land_swing")
 	return base * land

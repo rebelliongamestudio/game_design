@@ -6,6 +6,13 @@ extends RefCounted
 ## column — highly credible or rumour — and how wide and how biased every
 ## estimate is. Two spies to one place draw different rolls: their reports differ.
 
+## The keys of what stands near a point (_troops_near, _foes_near).
+const _OWN := "troops_own"
+const _FOREIGN := "troops_foreign"
+const _COLUMNS := "foe_columns"
+const _FOE_TROOPS := "foe_troops"
+
+
 ## Whether the point lies in a province the crown CONTROLS right now
 ## (MapManors.controlled_provinces): its facts are exact, so no spy rides there.
 ## ONE predicate for ActionSystem.validate and quality().
@@ -88,16 +95,27 @@ static func __label(repo: DataRepository, key: String) -> Variant:
 	return known.named() if known != null else key
 
 
+class Output:
+	var label: Variant = ""  ## what is counted, a message
+	var units := 0
+	var good := ""  ## "" where all that the land makes is counted
+
+	func _init(p_label: Variant, p_units: int, p_good := "") -> void:
+		label = p_label
+		units = p_units
+		good = p_good
+
+
 ## What a manor's "output" fact measures — the one measure the spy's report
 ## and the fogged manor card share: its CHIEF good, named, and that good's
 ## units a month; land that works nothing keeps the plain output label over
-## `all_units`, every unit it makes. {label, units, good}: `good` is "" for the latter.
+## `all_units`, every unit it makes.
 static func chief_output(repo: DataRepository, state: GameState, cell: int, people: int,
-		all_units: int) -> Dictionary:
+		all_units: int) -> Output:
 	var chief := ManorEconomy.focus_units(repo, state, cell, people, state.tick)
-	if not repo.goods.has(String(chief["good"])):
-		return {"label": __label(repo, "output"), "units": all_units, "good": ""}
-	return {"label": Msg.make("letter.label.good_a_month", {"good": String(chief["good"])}), "units": int(chief["units"]), "good": String(chief["good"])}
+	if not repo.goods.has(chief.good):
+		return Output.new(__label(repo, "output"), all_units)
+	return Output.new(Msg.make("letter.label.good_a_month", {"good": chief.good}), chief.units, chief.good)
 
 
 ## The report a spy at `at` files for quality q and bias (per mille). Pure. What the whole country knows
@@ -129,11 +147,11 @@ static func _report(repo: DataRepository, state: GameState, at: Vector2, q: int,
 		var wl := _estimate(repo, ManorBars._worth_of(line), q, bias, __round_to(repo, "worth"))
 		facts.append(Missive.Span.new("worth", __label(repo, "worth"), int(wl[0]), int(wl[1])))
 		# The chief good by name and ITS units a month.
-		var made := chief_output(repo, state, cell, int(line["people"]), int(line.get("units", 0)))
-		var units := _estimate(repo, int(made["units"]), q, bias, __round_to(repo, "output"))
-		var output := Missive.Span.new("output", made["label"], int(units[0]), int(units[1]))
-		if made["good"] != "":
-			var ge := repo.goods_economy_of(made["good"])
+		var made := chief_output(repo, state, cell, line.people, line.units)
+		var units := _estimate(repo, made.units, q, bias, __round_to(repo, "output"))
+		var output := Missive.Span.new("output", made.label, int(units[0]), int(units[1]))
+		if made.good != "":
+			var ge := repo.goods_economy_of(made.good)
 			output.of_good(ge.pool, ge.price_gold)
 		facts.append(output)
 		var prov := state.land.province_of(cell)
@@ -149,15 +167,15 @@ static func _report(repo: DataRepository, state: GameState, at: Vector2, q: int,
 		facts.append(Missive.Said.new("wealth", __label(repo, "wealth"),
 			Intel.wealth_word(repo, Intel.wealth_tier(repo, state, prov))))
 	var troops := _troops_near(repo, state, at)
-	for key in ["troops_own", "troops_foreign"]:
-		var tl := _estimate(repo, int(troops[key]), q, bias, __round_to(repo, key))
+	for key in troops:
+		var tl := _estimate(repo, troops[key], q, bias, __round_to(repo, key))
 		facts.append(Missive.Span.new(key, __label(repo, key), int(tl[0]), int(tl[1])))
 	# The enemy hosts' columns he can count ("how many, about how many men"),
 	# only when there is one in reach.
 	var foes := _foes_near(repo, state, at)
-	if int(foes["foe_columns"]) > 0:
-		for key in ["foe_columns", "foe_troops"]:
-			var fl := _estimate(repo, int(foes[key]), q, bias, __round_to(repo, key))
+	if foes[_COLUMNS] > 0:
+		for key in foes:
+			var fl := _estimate(repo, foes[key], q, bias, __round_to(repo, key))
 			facts.append(Missive.Span.new(key, __label(repo, key), int(fl[0]), int(fl[1])))
 	facts.append_array(EnemyFood._depot_facts(repo, state, at, q, bias))
 	return Missive.new("spy", "credible" if credible else "rumour", state.absolute_day(), about,
@@ -168,11 +186,10 @@ static func _report(repo: DataRepository, state: GameState, at: Vector2, q: int,
 ## its live place (Units.position_of: a foe where its host has marched
 ## it): ours and foreign — ArmySystem.living_count, the fit and the wounded,
 ## so beside an enemy host troops_foreign and foe_troops count the same men.
-static func _troops_near(repo: DataRepository, state: GameState, at: Vector2) -> Dictionary:
+static func _troops_near(repo: DataRepository, state: GameState, at: Vector2) -> Dictionary[String, int]:
 	var reach := repo.bal("spy_radius_km") * 1000.0 / float(MapCoords.metres_per_pack_px(repo))
 	var realm := repo.resolve_realm("player_realm")
-	var own := 0
-	var foreign := 0
+	var out: Dictionary[String, int] = {_OWN: 0, _FOREIGN: 0}
 	var all := ArmySystem.roster(repo, state)
 	var codes := all.keys()
 	codes.sort()
@@ -180,24 +197,19 @@ static func _troops_near(repo: DataRepository, state: GameState, at: Vector2) ->
 		var reg: Unit = all[code]
 		if Units.position_of(repo, state, reg).distance_to(at) > reach:
 			continue
-		var men := ArmySystem.living_count(repo, state, code)
-		if reg.kingdom_code == realm:
-			own += men
-		else:
-			foreign += men
-	return {"troops_own": own, "troops_foreign": foreign}
+		out[_OWN if reg.kingdom_code == realm else _FOREIGN] += ArmySystem.living_count(repo, state, code)
+	return out
 
 
 ## The enemy hosts' columns (ForceData.foes) within spy_radius_km of a point
 ## (PACK px), by their live place in whole metres: how many, and their men
-## under arms (ArmySystem.living_count). {foe_columns, foe_troops}.
-static func _foes_near(repo: DataRepository, state: GameState, at: Vector2) -> Dictionary:
-	var cols := 0
-	var men := 0
+## under arms (ArmySystem.living_count).
+static func _foes_near(repo: DataRepository, state: GameState, at: Vector2) -> Dictionary[String, int]:
+	var out: Dictionary[String, int] = {_COLUMNS: 0, _FOE_TROOPS: 0}
 	for c: String in _foe_codes_near(repo, state, at):
-		cols += 1
-		men += ArmySystem.living_count(repo, state, c)
-	return {"foe_columns": cols, "foe_troops": men}
+		out[_COLUMNS] += 1
+		out[_FOE_TROOPS] += ArmySystem.living_count(repo, state, c)
+	return out
 
 
 ## The foe columns foes_near counts — within spy_radius_km of a point (PACK

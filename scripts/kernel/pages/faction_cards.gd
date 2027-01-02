@@ -11,7 +11,7 @@ const __HEADLINES: Dictionary[String, String] = {Faction.Line.JOIN: "card.factio
 
 
 ## The page; null for a faction the king was never told of, but in DEV MODE. One that is over keeps its log.
-static func card(repo: DataRepository, state: GameState, faction: String) -> FactCard:
+static func _card(repo: DataRepository, state: GameState, faction: String) -> FactCard:
 	if not state.realm.factions.has(faction) or not repo.factions.has(faction) \
 			or (state.realm.factions[faction].told == "" and not DevMode.on):
 		return null
@@ -28,7 +28,7 @@ static func card(repo: DataRepository, state: GameState, faction: String) -> Fac
 		page.actions = FactionOrders.offers(repo, state, faction)
 	else:
 		page.say("faction_stage", Msg.make("card.faction.over"))
-	DevTruth.say_on(page, DevTruth.of_faction(repo, state, faction) + DevTruth.of_members(repo, state, faction))
+	DevTruth._say_on(page, DevTruth._of_faction(repo, state, faction) + DevTruth._of_members(repo, state, faction))
 	__tell_log(page, repo, state)
 	ActionSystem.check_offers(page.actions, repo, state)
 	return page
@@ -52,10 +52,7 @@ static func __say_war(page: FactCard, repo: DataRepository, state: GameState) ->
 		page.say("revolt_over", Msg.make("letter.text.revolt_" + state.realm.revolt.verdict))
 		page.say("revolt_why", state.realm.revolt.reason)
 		return
-	page.say("revolt_houses", RevoltReport.houses(state))
-	page.say("revolt_land", RevoltReport.land(repo, state))
-	page.say("revolt_men", RevoltReport.men(state))
-	page.say("revolt_until", RevoltReport.until(repo, state))
+	RevoltReport.say_standing(page, repo, state)
 	for way in RevoltReport.ways(repo, state, Revolt.WON):
 		page.say("revolt_win", way)
 	for way in RevoltReport.ways(repo, state, Revolt.LOST):
@@ -111,14 +108,14 @@ static func __member(repo: DataRepository, state: GameState, faction: String, wh
 	var leader := FactionSystem.leader_of(repo, state, faction)
 	var goes := state.realm.factions[faction].members[who].commitment
 	var resolve := FactionSystem.resolve_of(state, who, leader)
-	var said := {"character": who, "goes": Msg.make(__band(repo, goes)),
+	var words := {"character": who, "goes": Msg.make(__band(repo, goes)),
 		"heading": Msg.make("card.faction.rising" if resolve > goes else "card.faction.cooling" if resolve < goes else "card.faction.steady"),
 		"opinion_signed": int((state.people.characters[who] as Character).opinion)}
 	if who == leader:
-		return Msg.make("card.faction.leader", said)
-	said["character_to"] = leader
-	said["tie_signed"] = int(Tie.feeling(state, who, leader))
-	return Msg.make("card.faction.member", said)
+		return Msg.make("card.faction.leader", words)
+	words["character_to"] = leader
+	words["tie_signed"] = int(Tie.feeling(state, who, leader))
+	return Msg.make("card.faction.member", words)
 
 
 static func __band(repo: DataRepository, commitment: int) -> String:
@@ -132,20 +129,20 @@ static func __band(repo: DataRepository, commitment: int) -> String:
 ## The newest faction_card_max_log lines of its log that the king knows of, newest first,
 ## each a row named by what happened.
 static func __tell_log(page: FactCard, repo: DataRepository, state: GameState) -> void:
-	var lines := DevTruth.log_of(repo, state, page.code)
+	var lines := DevTruth._log_of(repo, state, page.code)
 	lines.reverse()
 	for line in lines.slice(0, int(repo.bal("faction_card_max_log"))):
 		page.tell(line.said(), Calendar.month(line.row.tick))
 
 
 ## The factions a page may say `who` stands in: those the king knows of, in DEV MODE all.
-static func shown_of(repo: DataRepository, state: GameState, who: String) -> Array:
+static func _shown_of(repo: DataRepository, state: GameState, who: String) -> Array:
 	return FactionSystem.all_of(state, who).filter(func(faction: String) -> bool: return repo.factions.has(faction)) \
 		if DevMode.on else FactionSystem.known_of(repo, state, who)
 
 
 ## A line of a faction's log, by what happened.
-static func log_line(e: Faction.Line) -> Dictionary:
+static func _log_line(e: Faction.Line) -> Dictionary:
 	var headline: String = __HEADLINES.get(e.kind, "")
 	if e.kind == Faction.Line.STAGE:
 		headline = "card.faction.log.further" if e.delta > 0 else "card.faction.log.back"

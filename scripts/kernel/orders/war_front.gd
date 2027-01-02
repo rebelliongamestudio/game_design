@@ -9,14 +9,14 @@ extends RefCounted
 
 
 ## A regiment's place on the line.
-class Post:
+class _Post:
 	var code := ""             ## whose it is, "" before it is assigned
 	var dest_m := Vector2i.ZERO
 	var facing_deg := 0
 
 
 ## The polyline's point `d` metres along it (clamped to its ends).
-static func at_length(path_m: Array, d: float) -> Vector2:
+static func __at_length(path_m: Array, d: float) -> Vector2:
 	if path_m.is_empty():
 		return Vector2.ZERO
 	var walked := 0.0
@@ -31,7 +31,7 @@ static func at_length(path_m: Array, d: float) -> Vector2:
 
 
 ## The polyline's length in metres.
-static func length_of(path_m: Array) -> float:
+static func __length_of(path_m: Array) -> float:
 	var total := 0.0
 	for i in range(1, path_m.size()):
 		total += Vector2(path_m[i - 1]).distance_to(Vector2(path_m[i]))
@@ -42,25 +42,25 @@ static func length_of(path_m: Array) -> float:
 ## drawing order), nobody's yet: post k the middle
 ## of the k-th of n equal lengths, facing the normal of that length's CHORD on
 ## the teeth's side. n < 1 or a line without length: [].
-static func split(path_m: Array, flip: int, n: int) -> Array[Post]:
-	var out: Array[Post] = []
-	var total := length_of(path_m)
+static func _split(path_m: Array, flip: int, n: int) -> Array[_Post]:
+	var out: Array[_Post] = []
+	var total := __length_of(path_m)
 	if n < 1 or total <= 0.0:
 		return out
 	for k in n:
-		var a := at_length(path_m, total * float(k) / float(n))
-		var b := at_length(path_m, total * float(k + 1) / float(n))
-		var mid := at_length(path_m, total * (float(k) + 0.5) / float(n))
-		var post := Post.new()
+		var a := __at_length(path_m, total * float(k) / float(n))
+		var b := __at_length(path_m, total * float(k + 1) / float(n))
+		var mid := __at_length(path_m, total * (float(k) + 0.5) / float(n))
+		var post := _Post.new()
 		post.dest_m = Vector2i(mid.round())
-		post.facing_deg = MapCoords.facing_deg(normal_of(a, b, flip))
+		post.facing_deg = MapCoords.facing_deg(__normal_of(a, b, flip))
 		out.append(post)
 	return out
 
 
 ## The unit normal a front from `a` to `b` faces: `flip` 0 the drawer's
 ## right ((-dir.y, dir.x), as WarPlans.facing_flip reads it), 1 the left.
-static func normal_of(a: Vector2, b: Vector2, flip: int) -> Vector2:
+static func __normal_of(a: Vector2, b: Vector2, flip: int) -> Vector2:
 	var dir := (b - a).normalized()
 	var right := Vector2(-dir.y, dir.x)
 	return right if flip == 0 else -right
@@ -68,7 +68,7 @@ static func normal_of(a: Vector2, b: Vector2, flip: int) -> Vector2:
 
 ## How far along `path_m` (metres) the point `p_m` projects, nearest first
 ## (the regiment's place on the line, for the assignment's order).
-static func along_of(path_m: Array, p_m: Vector2) -> float:
+static func __along_of(path_m: Array, p_m: Vector2) -> float:
 	var best := INF
 	var at := 0.0
 	var walked := 0.0
@@ -88,19 +88,19 @@ static func along_of(path_m: Array, p_m: Vector2) -> float:
 ## army_route_sample_m), the posts taken in the order of each regiment's place
 ## projected along it (ties by code), so columns never cross. `positions_m` is code -> Vector2 (metres)
 ## where each stands.
-static func assign(repo: DataRepository, stroke: WarPlans.Stroke, codes: Array, positions_m: Dictionary) -> Array[Post]:
+static func _assign(repo: DataRepository, stroke: WarPlans.Stroke, codes: Array, positions_m: Dictionary) -> Array[_Post]:
 	if codes.is_empty():
 		return []
 	var path := MarchRoute.curve(stroke.pts, int(repo.bal("army_route_sample_m")))
-	var posts := split(path, stroke.flip, codes.size())
+	var posts := _split(path, stroke.flip, codes.size())
 	if posts.is_empty():
 		return posts
 	var ordered: Array = []
 	for c: Variant in codes:
 		ordered.append(String(c))
 	ordered.sort_custom(func(x: String, y: String) -> bool:
-		var ax := along_of(path, positions_m.get(x, Vector2.ZERO))
-		var ay := along_of(path, positions_m.get(y, Vector2.ZERO))
+		var ax := __along_of(path, positions_m.get(x, Vector2.ZERO))
+		var ay := __along_of(path, positions_m.get(y, Vector2.ZERO))
 		return ax < ay if not is_equal_approx(ax, ay) else x < y)
 	for k in ordered.size():
 		posts[k].code = ordered[k]
@@ -123,7 +123,7 @@ static func plant(repo: DataRepository, state: GameState, actions: ActionSystem,
 	for c: Variant in codes:
 		var reg := Units.row(repo, String(c), state)
 		positions[String(c)] = Vector2(MapCoords.pack_to_metres(repo, Units.position_of(repo, state, reg)))
-	for post in assign(repo, stroke, codes, positions):
+	for post in _assign(repo, stroke, codes, positions):
 		var px := MapCoords.metres_to_pack(repo, post.dest_m)
 		var here := Units.position_of(repo, state, Units.row(repo, post.code, state))
 		if here.distance_to(px) <= 1.0:
@@ -139,7 +139,7 @@ static func plant(repo: DataRepository, state: GameState, actions: ActionSystem,
 	return out
 
 
-static func __pencil(state: GameState, post: Post, draft: WarDraft, stroke_id: String) -> void:
+static func __pencil(state: GameState, post: _Post, draft: WarDraft, stroke_id: String) -> void:
 	draft.take_post(post.facing_deg, stroke_id)
 	WarDrafts.plant(state, post.code, draft)
 

@@ -23,20 +23,20 @@ func before_each() -> void:
 
 
 func __said(text: Variant) -> String:
-	return Words.text(NameAnswers.of(data, s), text)
+	return Words.text(NameAnswers._of(data, s), text)
 
 
 func __rows(code: String) -> Array:
-	return FactionCards.card(data, s, PARTY).facts.filter(func(f: FactCard.Fact) -> bool: return f.code == code) \
+	return FactionCards._card(data, s, PARTY).facts.filter(func(f: FactCard.Fact) -> bool: return f.code == code) \
 		.map(func(f: FactCard.Fact) -> String: return __said(f.text))
 
 
 ## The ministers' lines about the war, {metric: words}, as the talk says them.
 func __lines() -> Dictionary:
 	var out := {}
-	for c: Dictionary in ConcernScanner._scan(s, data):
-		if String(c["metric"]).begins_with("revolt_"):
-			out[c["metric"]] = [c["seat"], c["told"], __said(TemplateVoicer.line(data, "concern_" + String(c["told"]), [], s.tick, c["said"]))]
+	for c: Concern in ConcernScanner._scan(s, data):
+		if c.metric.begins_with("revolt_"):
+			out[c.metric] = [c.seat, c.told, __said(TemplateVoicer.line(data, "concern_" + c.told, [], s.tick, c.said))]
 	return out
 
 
@@ -60,7 +60,7 @@ func test_the_page_tells_the_war_and_no_terms() -> void:
 	assert_true("They hold 8 of your towns for 30 days." in __rows("revolt_lose"), str(__rows("revolt_lose")))
 	for code: String in ["faction_next", "faction_asks", "faction_strength", "faction_helped", "faction_hurt"]:
 		assert_eq(__rows(code), [], code)
-	assert_eq(FactionCards.card(data, s, PARTY).actions.size(), 0)
+	assert_eq(FactionCards._card(data, s, PARTY).actions.size(), 0)
 	assert_gt(__rows("faction_member").size(), 0)
 
 
@@ -69,7 +69,7 @@ func test_no_line_leaves_a_slot_or_a_key() -> void:
 	for language: String in ["en", "zh"]:
 		TranslationServer.set_locale(language)
 		var said: Array = __lines().values().map(func(line: Array) -> String: return line[2])
-		for f in FactionCards.card(data, s, PARTY).facts:
+		for f in FactionCards._card(data, s, PARTY).facts:
 			said.append(__said(f.text))
 		for f in s.post.missives.back().facts:
 			said.append_array([__said(f.label), __said(f.told())])
@@ -118,8 +118,8 @@ func test_the_spymaster_speaks_of_the_time() -> void:
 
 func test_the_war_comes_first_and_the_chancellors_line_goes() -> void:
 	var concerns := ConcernScanner._scan(s, data)
-	assert_false(concerns.any(func(c: Dictionary) -> bool: return c["metric"] == "faction"))
-	assert_eq(concerns.filter(func(c: Dictionary) -> bool: return c["seat"] == "marshal")[0]["metric"], "revolt_field")
+	assert_false(concerns.any(func(c: Concern) -> bool: return c.metric == "faction"))
+	assert_eq(concerns.filter(func(c: Concern) -> bool: return c.seat == "marshal")[0].metric, "revolt_field")
 
 
 func test_the_end_is_on_the_page_and_the_ministers_fall_silent() -> void:
@@ -132,7 +132,7 @@ func test_the_end_is_on_the_page_and_the_ministers_fall_silent() -> void:
 
 func test_the_chronicle_names_the_day() -> void:
 	ChapterArcs.settle_month(data, s)
-	var story: Chronicle.Story = Chronicle.stories(data, s).filter(func(one: Chronicle.Story) -> bool: return one.arc == PARTY)[0]
+	var story: Chronicle.Story = Chronicle._stories(data, s).filter(func(one: Chronicle.Story) -> bool: return one.arc == PARTY)[0]
 	assert_string_contains(__said(story.stands), __said(RevoltReport.last_day(data, s)))
 
 

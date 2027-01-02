@@ -40,8 +40,8 @@ func __give() -> void:
 ## The page as the screens show it: a line's key -> its words.
 func __page() -> Dictionary:
 	var out := {}
-	for f: Missive.Fact in MissiveBoard.facts_of(data, s, MissiveLog.column(s, "truth")[0]):
-		out[f.key] = Words.text(NameAnswers.of(data, s), f.told())
+	for f: Missive.Fact in MissiveBoard._facts_of(data, s, __column(s, "truth")[0]):
+		out[f.key] = Words.text(NameAnswers._of(data, s), f.told())
 	return out
 
 
@@ -52,10 +52,10 @@ func test_every_answer_to_the_dukes_offer_writes_the_page() -> void:
 		for id: String in answers:
 			var one := SuiteData.campaign(data, 9)
 			var done := EventEffects.apply(answers[id], one, data)
-			assert_eq(MissiveLog.column(one, "truth").size(), 1, "%s/%s" % [beat, id])
+			assert_eq(__column(one, "truth").size(), 1, "%s/%s" % [beat, id])
 			assert_eq(MissiveLog.unseen(one), 1)
 			assert_true(done.any(func(e: Effect) -> bool:
-				return e is Effect.Deed and e.kind == "bond" and Words.text(NameAnswers.of(data, one), e.reason).contains("MISSIVE")),
+				return e is Effect.Deed and e.kind == "bond" and Words.text(NameAnswers._of(data, one), e.reason).contains("MISSIVE")),
 				"and the player is told where it lies")
 
 
@@ -68,7 +68,7 @@ func test_the_page_holds_every_line_and_the_day_it_is_read() -> void:
 	assert_string_contains(page["grain"], "1,980 carts")
 	assert_string_contains(page["unrest"], "25")
 	assert_string_contains(page["peasant_contentment"], "45")
-	assert_eq(page["due"], Words.text(NameAnswers.of(data, s), Calendar.date(11, 1)))
+	assert_eq(page["due"], Words.text(NameAnswers._of(data, s), Calendar.date(11, 1)))
 
 
 func test_the_page_tells_the_realm_as_it_stands() -> void:
@@ -129,7 +129,7 @@ func test_the_page_keeps_the_figures_it_was_read_at() -> void:
 	__realm({"grain": 37200.0})
 	EventEffects.apply("branch:c0_br_ending", s, data)
 	__realm({"grain": 90000.0})
-	assert_eq(MissiveLog.column(s, "truth").size(), 1, "one page")
+	assert_eq(__column(s, "truth").size(), 1, "one page")
 	assert_null(Bond._standing(s), "and no bond stands")
 	assert_string_contains(__page()["grain"], "1,860 carts")
 	assert_string_contains(__page()["verdict"], "120 carts short")
@@ -145,7 +145,7 @@ func test_the_ending_says_which_line_decided_it() -> void:
 	s.tick += 1
 	var ending := EventSystem.new(data).roll(s)
 	assert_eq(ending.event_id, "c0_16")
-	var said := Words.text(NameAnswers.of(data, s), ending.note)
+	var said := Words.text(NameAnswers._of(data, s), ending.note)
 	assert_string_contains(said, "120 carts short")
 	assert_string_contains(said, "6 too high")
 	assert_false(said.contains("13,500"), "nothing of a line that was met")
@@ -203,7 +203,7 @@ func test_only_the_bonds_branches_read_the_noted_figures() -> void:
 func test_a_reign_without_the_page_ends_as_it_did() -> void:
 	EventEffects.apply("branch:c0_br_ending", s, data)
 	assert_eq(StateRecord.save_list(s.court.event_state.scheduled).map(func(b: Dictionary) -> Array: return b.keys()), [["event_id", "due_tick"]])
-	assert_eq(MissiveLog.column(s, "truth"), [])
+	assert_eq(__column(s, "truth"), [])
 
 
 ## The council and the page never name two lines for one figure: on every road, from the month
@@ -217,3 +217,7 @@ func test_the_council_speaks_of_the_pages_lines() -> void:
 			s.tick = tick
 			for l: TriggerDsl.MetricLine in Bond._lines(data, s, "c0_br_ending"):
 				assert_eq(ConcernScanner.line_of(s, data, l.metric), l.bound, "%s, month %d, %s" % [l.metric, tick, flags])
+
+
+static func __column(s: GameState, column: String) -> Array[Missive]:
+	return MissiveLog.newest_first(s, func(m: Missive) -> bool: return m.column == column)

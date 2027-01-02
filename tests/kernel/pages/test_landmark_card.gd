@@ -7,11 +7,11 @@ func before_each() -> void:
 	session.run(&"start_campaign", [42])
 
 func test_the_lines_of_the_highest_landmark() -> void:
-	var m: Dictionary = Elevation.landmarks(session.kernel.data)[0]
-	var id := int(m["cell"])
-	var lines: Array = Words.worded(session.kernel.names, MapObjects.landmark_lines(session.kernel.data, session.kernel.state, id))
+	var m := Elevation.landmarks(session.kernel.data)[0]
+	var id := m.cell
+	var lines: Array = Words.worded(session.kernel.names, MapObjects._landmark_lines(session.kernel.data, session.kernel.state, id))
 	var tier := Elevation.tier_of(session.kernel.data, float(session.kernel.data.cells[id]["height"]))
-	assert_string_contains(lines[0], "%d m" % int(m["metres"]))
+	assert_string_contains(lines[0], "%d m" % m.metres)
 	assert_string_contains(lines[0], tier.tier.capitalize())
 	var province := session.kernel.state.land.province_of(id)
 	assert_string_contains(lines[1], session.kernel.data.provinces[province].label)
@@ -25,29 +25,29 @@ func test_the_lines_of_the_highest_landmark() -> void:
 ## A landmark's label is its name; the map's hover adds its lines in words
 ## (test_map3d_hover).
 func test_the_label_is_the_name() -> void:
-	var m: Dictionary = Elevation.landmarks(session.kernel.data)[0]
-	assert_eq(MapTargets.label(session.kernel.data, MapTarget.landmark(int(m["cell"]))), String(m["name"]))
+	var m := Elevation.landmarks(session.kernel.data)[0]
+	assert_eq(MapTargets.label(session.kernel.data, MapTarget.landmark(m.cell)), m.name)
 
 ## The where/holder line never doubles up a name it already carries, and
 ## never opens with a bare " — " when there is nothing to name before it.
 func test_the_where_line_collapses_a_shared_name() -> void:
-	assert_eq(MapObjects.landmark_where_line("Wickhampia", "Wickhampia"), "Wickhampia",
+	assert_eq(MapObjects._landmark_where_line("Wickhampia", "Wickhampia"), "Wickhampia",
 		"a house that wears the province's own name is not repeated")
-	assert_eq(MapObjects.landmark_where_line("", "House Ward"), "House Ward",
+	assert_eq(MapObjects._landmark_where_line("", "House Ward"), "House Ward",
 		"no province to name, but a holder still reads — no leading dash")
-	assert_eq(MapObjects.landmark_where_line("Harhamburgh", ""), "Harhamburgh",
+	assert_eq(MapObjects._landmark_where_line("Harhamburgh", ""), "Harhamburgh",
 		"no holder at all — just the province")
-	assert_eq(MapObjects.landmark_where_line("Harhamburgh", "House Ward"),
+	assert_eq(MapObjects._landmark_where_line("Harhamburgh", "House Ward"),
 		"Harhamburgh — House Ward", "the ordinary case is unchanged")
 
 ## Proved against the real pack too, wherever an unmoved manor's landmark
 ## reads as its own province's house.
 func test_the_where_line_never_doubles_on_the_pack() -> void:
 	var doubled: Array = []
-	for m: Dictionary in Elevation.landmarks(session.kernel.data):
-		var lines: Array = Words.worded(session.kernel.names, MapObjects.landmark_lines(session.kernel.data, session.kernel.state, int(m["cell"])))
+	for m in Elevation.landmarks(session.kernel.data):
+		var lines: Array = Words.worded(session.kernel.names, MapObjects._landmark_lines(session.kernel.data, session.kernel.state, m.cell))
 		var where_line := String(lines[1])
 		var parts := where_line.split(" — ")
 		if parts.size() == 2 and parts[0] == parts[1]:
-			doubled.append("%s: %s" % [String(m["name"]), where_line])
+			doubled.append("%s: %s" % [m.name, where_line])
 	assert_eq(doubled, [], "no landmark's where line repeats itself")

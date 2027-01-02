@@ -3,50 +3,64 @@ extends RefCounted
 
 const __CATEGORIES: Array[String] = ["training", "morale", "discipline", "supply", "formation_terrain", "contact", "action"]
 
-## Add deviations within a category before one clamp and one whole-power truncation.
-static func _combine(base: int, factors: Array[Dictionary]) -> Dictionary:
+## One thing that makes a unit stronger or weaker in a battle, per mille of its strength, and why. A `source` counts once.
+class Factor:
+	var category := ""
+	var source := ""
+	var permille := 1000
+	var reason: Variant = ""
+
+	func _init(p_category: String, p_source: String, p_permille: int, p_reason: Variant) -> void:
+		category = p_category
+		source = p_source
+		permille = p_permille
+		reason = p_reason
+
+
+## A unit's strength: `base` before its factors, `power` after them, and the factors in the order they count.
+class Strength:
+	extends Answer
+	var base := 0
+	var power := 0
+	var factors: Array[Factor] = []
+
+
+## Add deviations within a category, each category held between `lower` and `upper` per mille, before one clamp and
+## one whole-power truncation.
+static func _combine(base: int, factors: Array[Factor], lower: int, upper: int) -> Strength:
 	if base < 0:
-		return {"error": Msg.diag("battle_strength.battle_strength_base_cannot_negative")}
-	var seen: Dictionary = {}
-	var groups: Dictionary = {}
-	var ordered: Array[Dictionary] = factors.duplicate(true)
-	for factor: Dictionary in ordered:
-		var source := String(factor.get("source", ""))
-		var category := String(factor.get("category", ""))
-		if source.strip_edges().is_empty() or seen.has(source):
-			return {"error": Msg.diag("battle_strength.battle_strength_source_empty_repeated", {"detail": source})}
-		if not __CATEGORIES.has(category) or Msg.is_blank(factor.get("reason", "")):
-			return {"error": Msg.diag("battle_strength.battle_strength_needs_known_category", {"detail": source})}
-		for key: String in ["permille", "min_permille", "max_permille"]:
-			if not factor.get(key) is int:
-				return {"error": Msg.diag("battle_strength.battle_strength_needs_integer", {"detail": key + ": " + source})}
-		var lower := int(factor["min_permille"])
-		var upper := int(factor["max_permille"])
-		if lower < 0 or upper < lower:
-			return {"error": Msg.diag("battle_strength.battle_strength_bounds_invalid", {"detail": source})}
-		if not groups.has(category):
-			groups[category] = {"permille": 1000, "min_permille": lower, "max_permille": upper}
-		var group: Dictionary = groups[category]
-		if int(group["min_permille"]) != lower or int(group["max_permille"]) != upper:
-			return {"error": Msg.diag("battle_strength.battle_strength_category_bounds_disagree", {"detail": category})}
-		group["permille"] += int(factor["permille"]) - 1000
-		seen[source] = true
-	ordered.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
-		var left := __CATEGORIES.find(String(a["category"]))
-		var right := __CATEGORIES.find(String(b["category"]))
-		return String(a["source"]) < String(b["source"]) if left == right else left < right)
-	var power := base
-	var steps: Array[Dictionary] = []
-	for category: String in __CATEGORIES:
-		if not groups.has(category):
-			continue
-		var group: Dictionary = groups[category]
-		var permille := clampi(int(group["permille"]), int(group["min_permille"]), int(group["max_permille"]))
-		var before := power
-		@warning_ignore("integer_division")
-		power = power * permille / 1000
-		steps.append({"category": category, "permille": permille, "before": before, "power": power})
-	return {"base": base, "power": power, "factors": ordered, "steps": steps}
+		return __refused(Msg.diag("battle_strength.battle_strength_base_cannot_negative"))
+	if lower < 0 or upper < lower:
+		return __refused(Msg.diag("battle_strength.battle_strength_bounds_invalid"))
+	var out := Strength.new()
+	out.base = base
+	out.power = base
+	out.factors.assign(factors)
+	var seen: Dictionary[String, bool] = {}
+	var of_category: Dictionary[String, int] = {}
+	for factor in factors:
+		if factor.source.strip_edges().is_empty() or seen.has(factor.source):
+			return __refused(Msg.diag("battle_strength.battle_strength_source_empty_repeated", {"detail": factor.source}))
+		if not __CATEGORIES.has(factor.category) or Msg.is_blank(factor.reason):
+			return __refused(Msg.diag("battle_strength.battle_strength_needs_known_category", {"detail": factor.source}))
+		of_category[factor.category] = of_category.get(factor.category, 1000) + factor.permille - 1000
+		seen[factor.source] = true
+	out.factors.sort_custom(func(a: Factor, b: Factor) -> bool:
+		var left := __CATEGORIES.find(a.category)
+		var right := __CATEGORIES.find(b.category)
+		return a.source < b.source if left == right else left < right)
+	for category in __CATEGORIES:
+		if of_category.has(category):
+			@warning_ignore("integer_division")
+			out.power = out.power * clampi(of_category[category], lower, upper) / 1000
+	return out
+
+
+static func __refused(why: Variant) -> Strength:
+	var out := Strength.new()
+	out.error = why
+	return out
+
 
 ## Battle-only equipment pipeline: ArmyPower.power applies several of these factors itself.
 ## With `melee` 0 or more, power counts the source's union of eligible melee (`melee`, M) and
@@ -55,22 +69,22 @@ static func _combine(base: int, factors: Array[Dictionary]) -> Dictionary:
 ## (what the daily round uses) counts every fit head: E = F, no guards. `town` names a besieged town
 ## to count the unit as if it stormed or held it now; "" goes by the battle it is in.
 static func unit(repo: DataRepository, state: GameState, code: String,
-		attacking: bool, extra_factors: Array[Dictionary] = [], melee := -1, firing := 0, town := "") -> Dictionary:
+		attacking: bool, extra_factors: Array[Factor] = [], melee := -1, firing := 0, town := "") -> Strength:
 	var reg := Units.row(repo, code, state)
 	var entry := Units.record_or_start(repo, state, code)
 	if reg == null or entry == null:
-		return {"error": Msg.diag("battle_strength.unknown_battle_unit", {"detail": code})}
+		return __refused(Msg.diag("battle_strength.unknown_battle_unit", {"detail": code}))
 	var capacity := ArmySystem.personnel_capacity(repo, reg)
 	var all_fit := ArmySystem.fit_count(repo, state, code)
 	var guards := PrisonerBurden.guard_count(repo, state, code)
 	var candidate := melee >= 0
-	if candidate and (guards < 0 or guards > all_fit): return {"error": Msg.diag("battle_strength.guards_exceed_fit_personnel", {"detail": code})}
+	if candidate and (guards < 0 or guards > all_fit): return __refused(Msg.diag("battle_strength.guards_exceed_fit_personnel", {"detail": code}))
 	if candidate and (firing < 0 or melee + firing > all_fit):
-		return {"error": Msg.diag("battle_strength.eligible_melee_fire_exceed_fit", {"detail": code})}
+		return __refused(Msg.diag("battle_strength.eligible_melee_fire_exceed_fit", {"detail": code}))
 	var fit := all_fit - guards
-	if candidate and capacity < 0: return {"error": Msg.diag("battle_strength.invalid_equipment_crew_row", {"detail": code})}
+	if candidate and capacity < 0: return __refused(Msg.diag("battle_strength.invalid_equipment_crew_row", {"detail": code}))
 	var quality := MilitaryQuality.profile(repo, state, code)
-	var development := DevelopmentSystem.arm_permille(repo, state, ArmySystem.realm_of(repo, code, state))
+	var development := DevelopmentSystem.arm_permille(repo, state, Units.realm_of(repo, code, state))
 	var equipment := 0
 	var terrain_weight := 0
 	var terrain := ArmyTerrain.terrain_of(repo, reg, state)
@@ -112,41 +126,34 @@ static func unit(repo: DataRepository, state: GameState, code: String,
 				var attack := FightFactor.at(repo.army_town_defence, storm_works, arm).attack
 				storm_weight += power * attack
 				storm_arms.append("%s %d" % [arm, attack])
-			if not siege.is_empty():
-				var defend := FightFactor.at(repo.army_town_defence, String(siege["works"]), arm).defend
-				walls_weight += power * ArmyTerrain.works_permille(defend, int(siege["integrity"]), works != "")
+			if siege != null:
+				var defend := FightFactor.at(repo.army_town_defence, siege.works, arm).defend
+				walls_weight += power * _works_permille(defend, siege.integrity, works != "")
 	@warning_ignore("integer_division")
-	var base := equipment * int(quality["power_permille"]) / 1000
+	var base := equipment * quality.power_permille / 1000
 	@warning_ignore("integer_division")
 	var terrain_permille := terrain_weight / equipment if equipment > 0 else 1000
 	var morale := clampi(entry.morale, 0, 100)
-	var factors: Array[Dictionary] = [
-		{"category": "training", "source": "unit:training", "permille": int(repo.bal("army_training_base_permille"))
-			+ entry.training * int(repo.bal("army_training_step_permille")), "reason": Msg.make("battle.reason.training")},
-		{"category": "morale", "source": "unit:morale", "permille": int(repo.bal("army_morale_base_permille"))
-			+ morale * int(repo.bal("army_morale_step_permille")), "reason": Msg.make("battle.reason.morale")},
-		{"category": "discipline", "source": "unit:discipline", "permille": int(quality["discipline_permille"]),
-			"reason": Msg.make("battle.reason.discipline")},
-		{"category": "supply", "source": "unit:supply", "permille": ArmyStores.supply_score(repo,
-			entry.supplies, ArmyStores.supply_use(repo, reg, state)), "reason": Msg.make("battle.reason.food")},
-		{"category": "formation_terrain", "source": "unit:terrain", "permille": terrain_permille,
-			"reason": Msg.make("battle.reason.terrain")}]
+	var factors: Array[Factor] = [
+		Factor.new("training", "unit:training", int(repo.bal("army_training_base_permille"))
+			+ entry.training * int(repo.bal("army_training_step_permille")), Msg.make("battle.reason.training")),
+		Factor.new("morale", "unit:morale", int(repo.bal("army_morale_base_permille"))
+			+ morale * int(repo.bal("army_morale_step_permille")), Msg.make("battle.reason.morale")),
+		Factor.new("discipline", "unit:discipline", quality.discipline_permille, Msg.make("battle.reason.discipline")),
+		Factor.new("supply", "unit:supply", ArmyStores.supply_score(repo, entry.supplies, ArmyStores.supply_use(repo, reg, state)),
+			Msg.make("battle.reason.food")),
+		Factor.new("formation_terrain", "unit:terrain", terrain_permille, Msg.make("battle.reason.terrain"))]
 	if storm_town != "":
 		@warning_ignore("integer_division")
-		factors.append({"category": "formation_terrain", "source": "town:storming",
-			"permille": storm_weight / equipment if equipment > 0 else 1000,
-			"reason": Msg.make("battle.reason.storming", {"works": storm_works,
-				"town": storm_town, "items": Array(storm_arms)})})
-	if not siege.is_empty():
+		factors.append(Factor.new("formation_terrain", "town:storming", storm_weight / equipment if equipment > 0 else 1000,
+			Msg.make("battle.reason.storming", {"works": storm_works, "town": storm_town, "items": Array(storm_arms)})))
+	if siege != null:
 		@warning_ignore("integer_division")
-		factors.append({"category": "formation_terrain", "source": "town:works",
-			"permille": walls_weight / equipment if equipment > 0 else 1000,
-			"reason": Msg.make("battle.reason.works", {"works": siege["works"], "place": siege["label"], "integrity": int(siege["integrity"])})})
-	factors.append_array(extra_factors.duplicate(true))
-	for factor: Dictionary in factors:
-		factor["min_permille"] = int(repo.bal("battle_strength_factor_min_permille"))
-		factor["max_permille"] = int(repo.bal("battle_strength_factor_max_permille"))
-	return _combine(base, factors)
+		factors.append(Factor.new("formation_terrain", "town:works", walls_weight / equipment if equipment > 0 else 1000,
+			Msg.make("battle.reason.works", {"works": siege.works, "place": siege.label, "integrity": siege.integrity})))
+	factors.append_array(extra_factors)
+	return _combine(base, factors, int(repo.bal("battle_strength_factor_min_permille")),
+		int(repo.bal("battle_strength_factor_max_permille")))
 
 
 ## The town `code` storms: the battle's town when it stands on the attacking side, "" else
@@ -162,19 +169,29 @@ static func __held_town(state: GameState, code: String) -> String:
 	return battle.town if battle != null and code in battle.def.units else ""
 
 
-## The besieged works defender `code` fights from at `town`
-## ("siege works"): {works, integrity (0 with a breach), label} when it is a walled town with a
-## siege record and lists it among its defenders (ArmyGround.defenders_of); {} else (an open town
+## The works of a besieged town: their code, how whole they stand (0 with a breach), the town's name.
+class __Works:
+	var works := ""
+	var integrity := 0
+	var label := ""
+
+	func _init(p_works: String, p_integrity: int, p_label: String) -> void:
+		works = p_works
+		integrity = p_integrity
+		label = p_label
+
+
+## The besieged works defender `code` fights from at `town` ("siege works"), when it is a walled town with a
+## siege record and lists it among its defenders (ArmyGround.defenders_of); null else (an open town
 ## keeps its `town` row).
-static func __besieged_works(repo: DataRepository, state: GameState, code: String, town: String) -> Dictionary:
+static func __besieged_works(repo: DataRepository, state: GameState, code: String, town: String) -> __Works:
 	if town == "":
-		return {}
+		return null
 	var rec := Siege.at_town(state, town)
 	var works := TownWalls.works_of(repo, state, town)
 	if rec == null or works == "town" or not code in ArmyGround.defenders_of(repo, state, town):
-		return {}
-	return {"works": works, "integrity": rec.standing_integrity(),
-		"label": repo.burgs[town].label}
+		return null
+	return __Works.new(works, rec.standing_integrity(), repo.burgs[town].label)
 
 
 ## One arm's rounding chain for counted personnel (`unit` with `melee`), [m0, m1, p]: m0 = trunc(N*E*H*1000/(C*F)),
@@ -188,3 +205,13 @@ static func __arm_power(n: int, e: int, h: int, fit: int, capacity: int, base: i
 	@warning_ignore("integer_division")
 	return [m0, m1, (m1 * maxi(0, dev) + 999999) / 1000000]
 
+
+## The "siege works" figure for one arm: the walls' bonus
+## `defend` (army_town_defence.csv) scaled by `integrity`,
+## 1000 + (defend − 1000) × integrity / 1000; for a unit that already `holds`
+## the works (ArmyTerrain.works_of), that over the full figure, never above 1000.
+static func _works_permille(defend: int, integrity: int, holds: bool) -> int:
+	@warning_ignore("integer_division")
+	var scaled := 1000 + (defend - 1000) * clampi(integrity, 0, 1000) / 1000
+	@warning_ignore("integer_division")
+	return mini(1000, scaled * 1000 / defend) if holds and defend > 0 else scaled

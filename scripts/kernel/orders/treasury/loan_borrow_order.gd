@@ -5,34 +5,8 @@ extends CrownOrder
 ## gold, security ({manor: cell} or {tariff: burg}).
 
 
-## A house lends only while it holds land in the realm. Only a house takes a manor: the guilds and a foreign lender
-## take a tariff only, so a loan never moves a border.
 func refusal(_fee: float) -> Dictionary:
-	var lender := __lender()
-	var gold: Variant = params.get("gold")
-	var kind := CrownLoans.lender_kind(data, state, lender)
-	if kind == "" or (kind == "house" and not lender in HouseContract.houses(data, state)):
-		return Msg.make("order.refused.no_such_lender", {"lender": lender})
-	var word := CrownLoans.lender_word(data, state, lender)
-	if CrownLoans.gift_permille(data, CrownLoans.lender_regard(data, state, lender)) < 0:
-		return Msg.make("order.refused.will_not_lend", {"lender": word})
-	var have := CrownLoans.can_lend(data, state, lender)
-	if have <= 0:
-		return Msg.make("order.refused.lender_empty", {"lender": word})
-	if not GameState.is_whole_count(gold) or int(gold) <= 0:
-		return Msg.make("order.refused.bad_gold_amount")
-	if int(gold) > have:
-		return Msg.make("order.refused.lender_short", {"lender": word, "gold": have})
-	var security := CrownLoan.Security.named(params.get("security"))
-	if security == null or not CrownLoans.is_crowns(data, state, security) \
-			or (kind != "house" and security.kind != CrownLoan.Security.TARIFF):
-		return Msg.make("order.refused.bad_security")
-	if CrownLoans.pledged(state, security):
-		return Msg.make("order.refused.security_pledged")
-	var worth := CrownLoans.security_worth(data, state, security)
-	if worth < int(gold):
-		return Msg.make("order.refused.security_short", {"gold": worth})
-	return Msg.ok()
+	return CrownLoans.refusal(data, state, __lender(), params.get("gold"), params.get("security"))
 
 
 func carry_out() -> void:

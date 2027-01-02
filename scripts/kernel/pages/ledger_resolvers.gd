@@ -13,17 +13,17 @@ extends RefCounted
 ## `run` reads the links of one type that touch the instance `id`. The links
 ## are LedgerLinks', the flows LedgerFlows'; `run` dispatches a link type to them.
 
-const NAMES := ["works", "part_of", "yields_civil", "yields_strategic", "taxed", "trade_gold",
+const __NAMES := ["works", "part_of", "yields_civil", "yields_strategic", "taxed", "trade_gold",
 	"rations", "stands_on", "holds", "member", "sits", "based_in", "carries", "spies_on",
 	"describes", "court_relations", "converts_in", "converts_out", "stocks", "dispatches", "sells_to", "supplies_out", "garrisons",
 	"governs", "skims", "builds", "consumes", "trades", "routes", "dues", "static"]
-const INSTANCE_LISTS := ["peasants", "manors", "provinces", "regiments", "characters", "houses",
+const __INSTANCE_LISTS := ["peasants", "manors", "provinces", "regiments", "characters", "houses",
 	"seats", "reports", "couriers", "workshops", "supply_lines", "artisans", "markets", "trade_routes", "static"]
-const REPORT_KINDS := {"describes_province": MapTarget.Kind.PROVINCE, "describes_manor": MapTarget.Kind.MANOR,
+const _REPORT_KINDS := {"describes_province": MapTarget.Kind.PROVINCE, "describes_manor": MapTarget.Kind.MANOR,
 	"describes_regiment": MapTarget.Kind.REGIMENT, "describes_town": MapTarget.Kind.BURG}
 
 
-# One picture's plans: Ledger.galaxy turns the
+# One picture's plans: Ledger._galaxy turns the
 # memo on at its start and off at its end, so SupplyRoad.months,
 # WorkshopSystem.plan, IndustrySystem.plan and MarketSystem.routes run at
 # most once a picture and never outlive it.
@@ -31,65 +31,65 @@ static var _memo: Dictionary = {}
 static var _memo_on := false
 
 
-static func begin_memo() -> void:
+static func _begin_memo() -> void:
 	_memo.clear()
 	_memo_on = true
 
 
-static func end_memo() -> void:
+static func _end_memo() -> void:
 	_memo.clear()
 	_memo_on = false
 
 
-static func memo_active() -> bool:
+static func _memo_active() -> bool:
 	return _memo_on
 
 
 ## One named cache of the running memo (a Dictionary kept by reference, made
-## on first ask); callers check `memo_active()` first — outside a memo the
+## on first ask); callers check `_memo_active()` first — outside a memo the
 ## bucket is thrown away at the next begin_memo.
-static func memo_bucket(bucket: String) -> Dictionary:
+static func _memo_bucket(bucket: String) -> Dictionary:
 	if not _memo.has(bucket):
 		_memo[bucket] = {}
 	return _memo[bucket]
 
 
-## Whether the running memo holds `key` (a value memo_put stored).
-static func memo_has(key: String) -> bool:
+## Whether the running memo holds `key` (a value _memo_put stored).
+static func _memo_has(key: String) -> bool:
 	return _memo.has(key)
 
 
 ## The running memo's value under `key`, `default` when it holds none.
-static func memo_value(key: String, default: Variant = null) -> Variant:
+static func _memo_value(key: String, default: Variant = null) -> Variant:
 	return _memo.get(key, default)
 
 
 ## Remembers `value` under `key` until the memo ends.
-static func memo_put(key: String, value: Variant) -> void:
+static func _memo_put(key: String, value: Variant) -> void:
 	_memo[key] = value
-static func supply_plan(repo: DataRepository, state: GameState) -> Array[SupplyRoad.Month]:
-	if not memo_active():
+static func _supply_plan(repo: DataRepository, state: GameState) -> Array[SupplyRoad.Month]:
+	if not _memo_active():
 		return SupplyRoad.months(repo, state)
-	if not memo_has("supply"):
-		memo_put("supply", SupplyRoad.months(repo, state))
-	return memo_value("supply")
+	if not _memo_has("supply"):
+		_memo_put("supply", SupplyRoad.months(repo, state))
+	return _memo_value("supply")
 
 
-static func workshop_plan(repo: DataRepository, state: GameState) -> Array:
-	if not memo_active():
+static func _workshop_plan(repo: DataRepository, state: GameState) -> Array[WorkshopSystem.Works]:
+	if not _memo_active():
 		return WorkshopSystem.plan(repo, state)
-	if not memo_has("workshop"):
-		memo_put("workshop", WorkshopSystem.plan(repo, state))
-	return memo_value("workshop")
+	if not _memo_has("workshop"):
+		_memo_put("workshop", WorkshopSystem.plan(repo, state))
+	return _memo_value("workshop")
 
 
 ## A house's manors (MapManors.manors_of_house), from ONE index of every
 ## manor by its holder built per memo — the scan per house cost ~136 ms a
 ## galaxy. Outside a memo, the scan.
-static func manors_of_house(repo: DataRepository, state: GameState, family: String) -> Array:
-	if not memo_active():
+static func _manors_of_house(repo: DataRepository, state: GameState, family: String) -> Array:
+	if not _memo_active():
 		return MapManors.manors_of_house(repo, state, family)
-	if not memo_has("house_manors"):
+	if not _memo_has("house_manors"):
 		var idx := {}
 		var ids: Array = repo.manors.keys()
 		ids.sort()
@@ -97,8 +97,8 @@ static func manors_of_house(repo: DataRepository, state: GameState, family: Stri
 			var owner := String(MapManors.owner_of(repo, state, cell))
 			if owner != "":
 				(idx.get_or_add(owner, []) as Array).append(cell)
-		memo_put("house_manors", idx)
-	return (memo_value("house_manors") as Dictionary).get(family, [])
+		_memo_put("house_manors", idx)
+	return (_memo_value("house_manors") as Dictionary).get(family, [])
 
 
 ## Intel.level, cached per subject within one memo (Ledger._account calls
@@ -106,129 +106,129 @@ static func manors_of_house(repo: DataRepository, state: GameState, family: Stri
 ## subj while the memo's state stands still, so caching it is safe; `holds`'
 ## house index alone asks it once per manor a house owns anywhere, and
 ## `_account` asked it again for every believed link the galaxy read.
-static func intel_level(repo: DataRepository, state: GameState, subj: MapTarget) -> String:
-	if not memo_active():
+static func _intel_level(repo: DataRepository, state: GameState, subj: MapTarget) -> String:
+	if not _memo_active():
 		return Intel.level(repo, state, subj)
-	var cache := memo_bucket("intel_level")
+	var cache := _memo_bucket("intel_level")
 	var key := subj.key()
 	if not cache.has(key):
 		cache[key] = Intel.level(repo, state, subj)
 	return cache[key]
 
 
-static func industry_plan(repo: DataRepository, state: GameState) -> Array:
-	if not memo_active():
+static func _industry_plan(repo: DataRepository, state: GameState) -> Array[IndustrySystem.Need]:
+	if not _memo_active():
 		return IndustrySystem.plan(repo, state)
-	if not memo_has("industry"):
-		memo_put("industry", IndustrySystem.plan(repo, state))
-	return memo_value("industry")
+	if not _memo_has("industry"):
+		_memo_put("industry", IndustrySystem.plan(repo, state))
+	return _memo_value("industry")
 
 
-static func routes(repo: DataRepository, state: GameState) -> Array:
-	if not memo_active():
+static func _routes(repo: DataRepository, state: GameState) -> Array:
+	if not _memo_active():
 		return MarketSystem.routes(repo, state)
-	if not memo_has("routes"):
-		memo_put("routes", MarketSystem.routes(repo, state))
-	return memo_value("routes")
+	if not _memo_has("routes"):
+		_memo_put("routes", MarketSystem.routes(repo, state))
+	return _memo_value("routes")
 
 
 ## The month's ration (RealmEconomy.ration_of) shared among the provinces the
 ## crown controls by their people: province code -> gold.
-static func ration_parts(repo: DataRepository, state: GameState) -> Dictionary:
-	if memo_active() and memo_has("ration_parts"):
-		return memo_value("ration_parts")
+static func _ration_parts(repo: DataRepository, state: GameState) -> Dictionary:
+	if _memo_active() and _memo_has("ration_parts"):
+		return _memo_value("ration_parts")
 	var provinces := MapManors.controlled_provinces(repo, state)
 	var people := PackedFloat64Array()
 	for code: String in provinces:
 		people.append(float(RealmEconomy.people_of(repo, state, code)))
 	var parts := MapManors.apportion(provinces, people, RealmEconomy.ration_of(repo, state))
-	if memo_active():
-		memo_put("ration_parts", parts)
+	if _memo_active():
+		_memo_put("ration_parts", parts)
 	return parts
 
 
 ## RealmEconomy.purses().houses, read once per memo: a galaxy asks once per house.
-static func house_months(repo: DataRepository, state: GameState) -> Dictionary[String, HouseContract.Month]:
-	if not memo_active():
+static func _house_months(repo: DataRepository, state: GameState) -> Dictionary[String, HouseContract.Month]:
+	if not _memo_active():
 		return RealmEconomy.purses(repo, state).houses
-	if not memo_has("house_months"):
-		memo_put("house_months", RealmEconomy.purses(repo, state).houses)
-	return memo_value("house_months")
+	if not _memo_has("house_months"):
+		_memo_put("house_months", RealmEconomy.purses(repo, state).houses)
+	return _memo_value("house_months")
 
 
-static func has(name: String) -> bool:
-	return name in NAMES
+static func _has(name: String) -> bool:
+	return name in __NAMES
 
 
-static func has_instances(name: String) -> bool:
-	return name in INSTANCE_LISTS
+static func _has_instances(name: String) -> bool:
+	return name in __INSTANCE_LISTS
 
 
-static func run(row: LedgerLinkType, repo: DataRepository, state: GameState, id: String) -> Array[LedgerLink.Reading]:
+static func _run(row: LedgerLinkType, repo: DataRepository, state: GameState, id: String) -> Array[LedgerLink.Reading]:
 	var to_t := row.to_type
 	match row.resolver:
 		"works":
-			return LedgerLinks.works(repo, state, id)
+			return LedgerLinks._works(repo, state, id)
 		"part_of":
-			return LedgerLinks.part_of(repo, state, id)
+			return LedgerLinks._part_of(repo, state, id)
 		"yields_civil":
-			return LedgerLinks.yields(repo, state, id, "civil", to_t)
+			return LedgerLinks._yields(repo, state, id, "civil", to_t)
 		"yields_strategic":
-			return LedgerLinks.yields(repo, state, id, "strategic", to_t)
+			return LedgerLinks._yields(repo, state, id, "strategic", to_t)
 		"taxed":
-			return LedgerLinks.yields(repo, state, id, "tax", to_t)
+			return LedgerLinks._yields(repo, state, id, "tax", to_t)
 		"trade_gold":
-			return []   # from pool to pool: no instance has it (Ledger.galaxy)
+			return []   # from pool to pool: no instance has it (Ledger._galaxy)
 		"rations":
-			return LedgerFlows.rations(repo, state, id)
+			return LedgerFlows._rations(repo, state, id)
 		"stands_on":
-			return LedgerLinks.stands_on(repo, state, id)
+			return LedgerLinks._stands_on(repo, state, id)
 		"holds":
-			return LedgerLinks.holds(repo, state, id)
+			return LedgerLinks._holds(repo, state, id)
 		"member":
-			return LedgerLinks.member(state, id)
+			return LedgerLinks._member(state, id)
 		"sits":
-			return LedgerLinks.sits(state, id)
+			return LedgerLinks._sits(state, id)
 		"based_in":
-			return LedgerLinks.based_in(repo, state, id)
+			return LedgerLinks._based_in(repo, state, id)
 		"carries":
-			return LedgerLinks.couriers(repo, state, id, false)
+			return LedgerLinks._couriers(repo, state, id, false)
 		"spies_on":
-			return LedgerLinks.couriers(repo, state, id, true)
+			return LedgerLinks._couriers(repo, state, id, true)
 		"describes":
-			return LedgerLinks.describes(state, id, row.link_id)
+			return LedgerLinks._describes(state, id, row.link_id)
 		"court_relations":
-			return LedgerLinks.relations(state, id, row.link_id)
+			return LedgerLinks._relations(state, id, row.link_id)
 		"converts_in":
-			return LedgerFlows.workshops(repo, state, id, true)
+			return LedgerFlows._workshops(repo, state, id, true)
 		"converts_out":
-			return LedgerFlows.workshops(repo, state, id, false)
+			return LedgerFlows._workshops(repo, state, id, false)
 		"stocks":
-			return LedgerFlows.stocks(repo, state, id)
+			return LedgerFlows._stocks(repo, state, id)
 		"dispatches":
-			return LedgerFlows.dispatches(repo, state, id)
+			return LedgerFlows._dispatches(repo, state, id)
 		"sells_to":
-			return LedgerFlows.sells_to(repo, state, id)
+			return LedgerFlows._sells_to(repo, state, id)
 		"supplies_out":
-			return LedgerFlows.supply(repo, state, id)
+			return LedgerFlows._supply(repo, state, id)
 		"garrisons":
-			return LedgerFlows.garrisons(repo, state, id)
+			return LedgerFlows._garrisons(repo, state, id)
 		"governs":
-			return LedgerFlows.governs(repo, state, id, to_t)
+			return LedgerFlows._governs(repo, state, id, to_t)
 		"skims":
-			return LedgerFlows.skims(repo, state, id, to_t)
+			return LedgerFlows._skims(repo, state, id, to_t)
 		"builds":
-			return LedgerFlows.builds(repo, state, id)
+			return LedgerFlows._builds(repo, state, id)
 		"consumes":
-			return LedgerFlows.consumes(repo, state, id, to_t)
+			return LedgerFlows._consumes(repo, state, id, to_t)
 		"trades":
-			return LedgerFlows.trades(repo, state, id, to_t)
+			return LedgerFlows._trades(repo, state, id, to_t)
 		"routes":
-			return LedgerFlows.routes_to_gold(repo, state, id)
+			return LedgerFlows._routes_to_gold(repo, state, id)
 		"dues":
-			return LedgerFlows.dues(repo, state, id)
+			return LedgerFlows._dues(repo, state, id)
 		"static":
-			return LedgerLinks.static_links(row.link_id, repo, id)
+			return LedgerLinks._static_links(row.link_id, repo, id)
 	return []
 
 
@@ -240,7 +240,7 @@ static func run(row: LedgerLinkType, repo: DataRepository, state: GameState, id:
 ## civil and strategic goods TYPE spheres carry the crown's and the lord's
 ## stock against ledger_gauge_stock_months of the month's intake. Anything
 ## else carries none.
-static func gauges_of(repo: DataRepository, state: GameState, id: String) -> Array[LedgerPicture.Gauge]:
+static func _gauges_of(repo: DataRepository, state: GameState, id: String) -> Array[LedgerPicture.Gauge]:
 	match id:
 		"type:civil_goods":
 			return [_stock(repo, state, "civil", ["grain", "lord_civil"])]
@@ -248,7 +248,7 @@ static func gauges_of(repo: DataRepository, state: GameState, id: String) -> Arr
 			return [_stock(repo, state, "strategic", ["strategic", "lord_strategic"])]
 	if not id.begins_with("regiment:"):
 		return []
-	var code := LedgerLinks.rest(id)
+	var code := LedgerLinks._rest(id)
 	var reg := Units.row(repo, code, state)
 	if reg == null:
 		return []
@@ -265,7 +265,7 @@ static func _stock(repo: DataRepository, state: GameState, pool: String, metrics
 	var n := 0
 	for m: String in metrics:
 		n += maxi(int(state.realm.figure(m)), 0)
-	var cap := maxi(LedgerLinks.intake(repo, state).of(pool) * int(repo.bal("ledger_gauge_stock_months")), 1)
+	var cap := maxi(LedgerLinks._intake(repo, state).of(pool) * int(repo.bal("ledger_gauge_stock_months")), 1)
 	var out := LedgerPicture.Gauge.new("stock", Msg.make("ledger.gauge.stock"), n, cap)
 	out.figure = GoodsFigure.stored(pool, n)
 	return out
@@ -273,79 +273,90 @@ static func _stock(repo: DataRepository, state: GameState, pool: String, metrics
 
 # --- instances and names ---------------------------------------------------
 
-static func instances(name: String, repo: DataRepository, state: GameState, type_id: String = "") -> Array:
-	var out: Array = []
+## One of the things a type of the ledger stands for.
+class _Instance:
+	extends RefCounted
+	var id := ""
+	var strain := 0           ## the greatest first in the list
+	var label: Variant = ""   ## its name, a text or a message
+
+	func _init(p_id: String, p_strain: int) -> void:
+		id = p_id
+		strain = p_strain
+
+
+## What there is of the list `name` (__INSTANCE_LISTS), the most strained first.
+static func _instances(name: String, repo: DataRepository, state: GameState, type_id: String = "") -> Array[_Instance]:
+	var out: Array[_Instance] = []
 	var realm := repo.resolve_realm("player_realm")
 	match name:
 		"peasants":
 			for code: String in MapManors.controlled_provinces(repo, state):
-				out.append({"id": "peasants:" + code, "strain": 0})
+				out.append(_Instance.new("peasants:" + code, 0))
 		"manors":
-			for cell: int in LedgerLinks.controlled_manors(repo, state):
-				out.append({"id": "manor:%d" % cell,
-					"strain": int(RealmEconomy.line_of(repo, state, cell)["people"])})
+			for cell: int in LedgerLinks._controlled_manors(repo, state):
+				out.append(_Instance.new("manor:%d" % cell, RealmEconomy.line_of(repo, state, cell).people))
 		"provinces":
 			for code: String in state.land.provinces_of(realm):
-				out.append({"id": "province:" + code, "strain": 2 - Intel.wealth_tier(repo, state, code)})
+				out.append(_Instance.new("province:" + code, 2 - Intel.wealth_tier(repo, state, code)))
 		"regiments":
 			for reg: Unit in Units.regiments_of(repo, realm, state):
 				var code := reg.regiment_code
-				out.append({"id": "regiment:" + code, "strain": 1000 - ArmySystem.bars_of(repo, state, code).x})
+				out.append(_Instance.new("regiment:" + code, 1000 - ArmySystem.bars_of(repo, state, code).x))
 		"characters":
 			for cid: String in state.people.characters:
-				out.append({"id": "character:" + cid, "strain": -(state.people.characters[cid] as Character).opinion})
+				out.append(_Instance.new("character:" + cid, -(state.people.characters[cid] as Character).opinion))
 		"houses":
 			var seen := {}
 			for code: String in state.land.provinces_of(realm):
 				var fam := MapProvince.house_name_of(repo, code)
 				if fam != "" and not seen.has(fam):
 					seen[fam] = true
-					out.append({"id": "house:" + fam, "strain": 0})
+					out.append(_Instance.new("house:" + fam, 0))
 		"seats":
 			for seat: String in repo.seats:
-				out.append({"id": "seat:" + seat, "strain": 0 if state.people.council.has(seat) else 1})
+				out.append(_Instance.new("seat:" + seat, 0 if state.people.council.has(seat) else 1))
 		"reports":
 			for m in MissiveLog.letters(state):
-				out.append({"id": "report:%d" % m.id, "strain": m.day})
+				out.append(_Instance.new("report:%d" % m.id, m.day))
 		"couriers":
 			for c in CourierSystem.riders(state):
-				out.append({"id": "courier:%d" % c.id, "strain": c.days})
+				out.append(_Instance.new("courier:%d" % c.id, c.days))
 		"workshops":
 			for c: int in WorkshopSystem.cells(repo, state):
-				out.append({"id": "workshop:%d" % c, "strain": 1000 - WorkshopSystem.rate_of(state, c)})
+				out.append(_Instance.new("workshop:%d" % c, 1000 - WorkshopSystem.rate_of(state, c)))
 		"supply_lines":
-			for month: SupplyRoad.Month in supply_plan(repo, state):
-				out.append({"id": "supply_line:" + month.code, "strain": month.road.loss_permille})
+			for month: SupplyRoad.Month in _supply_plan(repo, state):
+				out.append(_Instance.new("supply_line:" + month.code, month.road.loss_permille))
 		"artisans":
 			for code: String in MapManors.controlled_provinces(repo, state):
-				out.append({"id": "artisans:" + code,
-					"strain": Artisans.work_speed_permille(repo, state, code) - 1000})
+				out.append(_Instance.new("artisans:" + code, Artisans.work_speed_permille(repo, state, code) - 1000))
 		"markets":
 			for m: String in MarketSystem.realm_markets(repo, state):
-				out.append({"id": "market:" + m, "strain": MarketSystem.market_value(repo, m, "civil")
-					+ MarketSystem.market_value(repo, m, "strategic")})
+				out.append(_Instance.new("market:" + m, MarketSystem.market_value(repo, m, "civil")
+					+ MarketSystem.market_value(repo, m, "strategic")))
 		"trade_routes":
-			for r: Dictionary in routes(repo, state):
-				out.append({"id": "trade_route:" + String(r["kingdom"]), "strain": int(r["value"])})
+			for r: Dictionary in _routes(repo, state):
+				out.append(_Instance.new("trade_route:" + String(r["kingdom"]), int(r["value"])))
 		"static":
 			for n in repo.ledger_static_nodes:
 				if n.type_id == type_id:
-					out.append({"id": n.node_id, "strain": 0})
-	for row: Dictionary in out:
-		row["label"] = label_of(repo, state, String(row["id"]))
-	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
-		if int(a["strain"]) != int(b["strain"]):
-			return int(a["strain"]) > int(b["strain"])
+					out.append(_Instance.new(n.node_id, 0))
+	for one in out:
+		one.label = _label_of(repo, state, one.id)
+	out.sort_custom(func(a: _Instance, b: _Instance) -> bool:
+		if a.strain != b.strain:
+			return a.strain > b.strain
 		# a data label and a person sort by name; a composed one (a message) by its id
 		return _sort_name(state, a) < _sort_name(state, b))
 	return out
 
 
-static func _sort_name(state: GameState, row: Dictionary) -> String:
-	if row["label"] is String:
-		return String(row["label"])
-	var who := String(row["id"]).trim_prefix("character:")
-	return (state.people.characters[who] as Character).display_name if state.people.characters.has(who) else String(row["id"])
+static func _sort_name(state: GameState, one: _Instance) -> String:
+	if one.label is String:
+		return one.label
+	var who := one.id.trim_prefix("character:")
+	return (state.people.characters[who] as Character).display_name if state.people.characters.has(who) else one.id
 
 
 ## A node's name, or "" when what it names no longer exists, cached per id
@@ -354,22 +365,22 @@ static func _sort_name(state: GameState, row: Dictionary) -> String:
 ## same label again to build it — a manor's or a building's label rebuilds
 ## ManorPlace.label_of's lookups each time, doubling the cost of every newly
 ## discovered node and pushing the galaxy over its ms budget).
-static func label_of(repo: DataRepository, state: GameState, id: String) -> Variant:
-	if not memo_active():
+static func _label_of(repo: DataRepository, state: GameState, id: String) -> Variant:
+	if not _memo_active():
 		return _label_of_raw(repo, state, id)
-	var cache: Dictionary = memo_value("label_of", {})
+	var cache: Dictionary = _memo_value("label_of", {})
 	if not cache.has(id):
 		cache[id] = _label_of_raw(repo, state, id)
-		memo_put("label_of", cache)
+		_memo_put("label_of", cache)
 	return cache[id]
 
 
 static func _label_of_raw(repo: DataRepository, state: GameState, id: String) -> Variant:
-	var written := LedgerLinks.static_node(repo, id)
+	var written := LedgerLinks._static_node(repo, id)
 	if written != null:
 		return written.label
 	var kind := id.get_slice(":", 0)
-	var rest := LedgerLinks.rest(id)
+	var rest := LedgerLinks._rest(id)
 	match kind:
 		"type":
 			var type := LedgerType.find(repo, rest)
@@ -410,7 +421,7 @@ static func _label_of_raw(repo: DataRepository, state: GameState, id: String) ->
 			var town := String(repo.market_towns.get(rest, ""))
 			return "" if town == "" else Msg.make("ledger.label.market", {"town": town})
 		"trade_route":
-			for r: Dictionary in routes(repo, state):
+			for r: Dictionary in _routes(repo, state):
 				if String(r["kingdom"]) == rest:
 					return Msg.make("ledger.label.trade_route", {"kingdom": rest})
 			return ""

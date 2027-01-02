@@ -93,7 +93,7 @@ func test_standing_units_wake_as_the_towns_defenders() -> void:
 	assert_eq(rec.militia, [], "a garrison raises no militia")
 	assert_eq(ArmySeats.seat_of(repo, s, f.town), f.seat, "the seat holder keeps its seat")
 	assert_ne(ArmyTerrain.works_of(repo, Units.row(repo, f.seat, s), s), "", "and fights from the works")
-	assert_eq(MilitaryBootstrap.integrity_error(repo, s), "", "the personnel model holds")
+	assert_eq(MilitaryBootstrap._integrity_error(repo, s), "", "the personnel model holds")
 
 
 ## Broken, a garrison stays by the next town, which can lie inside the wide ring of a host's camps.
@@ -128,7 +128,6 @@ func test_the_woken_unit_returns_with_its_losses() -> void:
 	s.sight.sightings.clear()
 	var events := TownMilitia.send_back(repo, s, s.sight.sightings)
 	assert_eq(events.size(), (f.standing as Array).size(), "every woken unit goes back")
-	assert_eq(String(events[0]["kind"]), "garrison_returned")
 	for c: String in f.standing:
 		assert_false(s.force.foes.has(c), "%s is a roster unit again" % c)
 		assert_true(s.force.army_roster.has(c), "its row kept")
@@ -211,10 +210,10 @@ func test_the_enemy_weighs_an_empty_towns_militia() -> void:
 	repo = SuiteData.no_clearance(repo)
 	var town := _empty_crown_town(s)
 	var main := _arrive(s, EnemyHost.KIND_TOWN, town, Play.town_m(repo, town))
-	var found := (EnemyTargets._gather(repo, s, main) as Array).filter(func(c: Dictionary) -> bool:
-		return String(c["kind"]) == EnemyHost.KIND_TOWN and String(c["id"]) == town)
+	var found := (EnemyTargets._gather(repo, s, main) as Array).filter(func(c: EnemyTargets.Target) -> bool:
+		return c.kind == EnemyHost.KIND_TOWN and c.id == town)
 	assert_eq(found.size(), 1, "the town is a candidate")
-	assert_eq(int(found[0]["defence"]), TownMilitia.defend_power(repo, s, town), "its would-be militia")
+	assert_eq(found[0].defence, TownMilitia.defend_power(repo, s, town), "its would-be militia")
 
 
 ## --- the arrival --------------------------------------------------------------

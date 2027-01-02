@@ -6,12 +6,12 @@ extends RefCounted
 ## the live state into the picture the LEDGER screen draws. It reads, never
 ## writes; it draws no RNG and reads no clock.
 
-const LAYERS := ["things", "people", "know"]   # bottom to top
-const STATUSES := ["live", "planned"]
+const __LAYERS := ["things", "people", "know"]   # bottom to top
+const __STATUSES := ["live", "planned"]
 
 
 ## The link type `link_id`, or null for one the table does not name.
-static func link_row(repo: DataRepository, link_id: String) -> LedgerLinkType:
+static func _link_row(repo: DataRepository, link_id: String) -> LedgerLinkType:
 	for r in repo.ledger_links:
 		if r.link_id == link_id:
 			return r
@@ -25,10 +25,10 @@ static func validate(repo: DataRepository) -> Array[String]:
 	var types: Dictionary[String, LedgerType] = {}
 	for r in repo.ledger_types:
 		types[r.type_id] = r
-		if not r.layer in LAYERS:
+		if not r.layer in __LAYERS:
 			errors.append("%s: unknown layer %s" % [r.type_id, r.layer])
 		_check_status(errors, r.type_id, r.status, r.milestone)
-		if r.instances != "" and not LedgerResolvers.has_instances(r.instances):
+		if r.instances != "" and not LedgerResolvers._has_instances(r.instances):
 			errors.append("%s: unknown instance list %s" % [r.type_id, r.instances])
 	var clusters := {}
 	for c in repo.ledger_clusters:
@@ -44,10 +44,10 @@ static func validate(repo: DataRepository) -> Array[String]:
 		var fold := r.fold_to
 		if fold != "" and not types.has(fold):
 			errors.append("%s: folds into unknown type %s" % [id, fold])
-		elif fold != "" and fold != FOLD_INTO:
-			errors.append("%s: folds into %s; only a %s can be folded into" % [id, fold, FOLD_INTO])
-		elif fold != "" and not PLACED.has(id):
-			errors.append("%s: folds into a %s, but nothing places a %s in one" % [id, FOLD_INTO, id])
+		elif fold != "" and fold != __FOLD_INTO:
+			errors.append("%s: folds into %s; only a %s can be folded into" % [id, fold, __FOLD_INTO])
+		elif fold != "" and not __PLACED.has(id):
+			errors.append("%s: folds into a %s, but nothing places a %s in one" % [id, __FOLD_INTO, id])
 		if fold != "" and governed.has(id):
 			errors.append("%s: a governed flow (ledger_governance.csv) must not fold" % id)
 		if not r.star in ["pool", "instance"]:
@@ -59,12 +59,12 @@ static func validate(repo: DataRepository) -> Array[String]:
 		if not r.look in ["flow", "tie", "kin", "structure"]:
 			errors.append("%s: unknown look %s" % [id, r.look])
 		_check_status(errors, id, r.status, r.milestone)
-		if r.live() and not LedgerResolvers.has(r.resolver):
+		if r.live() and not LedgerResolvers._has(r.resolver):
 			errors.append("%s: live without a reader" % id)
 		for end: String in [r.from_type, r.to_type]:
 			if not types.has(end):
 				errors.append("%s: unknown type %s" % [id, end])
-			elif r.live() and types[end].planned():
+			elif r.live() and types[end]._planned():
 				errors.append("%s: live on a planned type" % id)
 		if r.governor_seat != "" and not repo.seats.has(r.governor_seat):
 			errors.append("%s: unknown seat %s" % [id, r.governor_seat])
@@ -105,7 +105,7 @@ static func validate(repo: DataRepository) -> Array[String]:
 
 
 static func _check_status(errors: Array[String], id: String, status: String, milestone: String) -> void:
-	if not status in STATUSES:
+	if not status in __STATUSES:
 		errors.append("%s: unknown status %s" % [id, status])
 	if status == "planned" and milestone == "":
 		errors.append("%s: planned without a milestone" % id)
@@ -123,11 +123,11 @@ static func _check_status(errors: Array[String], id: String, status: String, mil
 ## within one Intel level). `opened` is a set of province codes. Nodes and
 ## links by id;
 ## `folded` maps each folded instance's id to its province's star id.
-static func galaxy(repo: DataRepository, state: GameState, opened: Dictionary) -> LedgerPicture:
+static func _galaxy(repo: DataRepository, state: GameState, opened: Dictionary) -> LedgerPicture:
 	var out := LedgerPicture.new()
 	out.day = state.absolute_day()
 	# the month's plans are read once per picture, never across two (LedgerResolvers' memo)
-	LedgerResolvers.begin_memo()
+	LedgerResolvers._begin_memo()
 	var controlled := {}
 	for code: String in MapManors.controlled_provinces(repo, state):
 		controlled[code] = true
@@ -149,14 +149,14 @@ static func galaxy(repo: DataRepository, state: GameState, opened: Dictionary) -
 		return prov_cache[id]
 	for r in repo.ledger_types:
 		var tid := r.type_id
-		if r.planned():
+		if r._planned():
 			continue
 		if r.instances == "":
 			if r.fold_to == "":
 				nodes["type:" + tid] = _star(repo, state, "type:" + tid)
 			continue
-		for row: Dictionary in LedgerResolvers.instances(r.instances, repo, state, tid):
-			var id := String(row["id"])
+		for one in LedgerResolvers._instances(r.instances, repo, state, tid):
+			var id := one.id
 			if not nodes.has(id):
 				nodes[id] = _star(repo, state, id)
 				queue.append(id)
@@ -176,13 +176,13 @@ static func galaxy(repo: DataRepository, state: GameState, opened: Dictionary) -
 		var id: String = queue[i]
 		i += 1
 		for r: LedgerLinkType in rows_of.get(LedgerType.id_of(id), []):
-			for reading in LedgerResolvers.run(r, repo, state, id):
+			for reading in LedgerResolvers._run(r, repo, state, id):
 				if not reading.touches(id):
 					continue
 				var gone := false
 				for e: String in [reading.from, reading.to]:
 					if not nodes.has(e) and not e.begins_with("type:") \
-							and Msg.is_blank(LedgerResolvers.label_of(repo, state, e)):
+							and Msg.is_blank(LedgerResolvers._label_of(repo, state, e)):
 						gone = true
 				if gone:
 					continue
@@ -253,7 +253,7 @@ static func galaxy(repo: DataRepository, state: GameState, opened: Dictionary) -
 	for lid: String in lids:
 		out.links.append(merged[lid])
 	_loops(repo, state, out)
-	LedgerResolvers.end_memo()
+	LedgerResolvers._end_memo()
 	return out
 
 
@@ -272,10 +272,10 @@ static func _expands(repo: DataRepository, state: GameState, id: String, control
 
 
 ## The one type a node folds into (`fold_to`): its province's star.
-const FOLD_INTO := "province"
+const __FOLD_INTO := "province"
 ## The types _province_code can place in a province — all that may fold
 ## (validate names any other foldable row).
-const PLACED := ["manor", "building", "town"]
+const __PLACED := ["manor", "building", "town"]
 
 
 ## The province a foldable node stands in (live state), or "".
@@ -311,9 +311,9 @@ static func _star(repo: DataRepository, state: GameState, id: String) -> LedgerP
 	s.id = id
 	s.type = LedgerType.id_of(id)
 	var row := LedgerType.find(repo, s.type)
-	s.label = LedgerResolvers.label_of(repo, state, id)
+	s.label = LedgerResolvers._label_of(repo, state, id)
 	s.cluster = row.cluster if row != null else "economy"
-	s.gauges = LedgerResolvers.gauges_of(repo, state, id)
+	s.gauges = LedgerResolvers._gauges_of(repo, state, id)
 	return s
 
 
@@ -323,7 +323,7 @@ static func _star(repo: DataRepository, state: GameState, id: String) -> LedgerP
 ## governor's word).
 static func _believed(repo: DataRepository, state: GameState, r: LedgerLinkType, t: LedgerLink.Reading) -> LedgerLink:
 	var l := LedgerLink.of_type(r, t.from, t.to)
-	l.governor = governor(repo, state, r)
+	l.governor = _governor(repo, state, r)
 	l.sentiment = t.sentiment
 	if not t.claims.is_empty():
 		l.accounts = _claimed(repo, state, r, t)
@@ -337,7 +337,7 @@ static func _believed(repo: DataRepository, state: GameState, r: LedgerLinkType,
 ## every source. The crown's own books: every account is `full`.
 static func _claimed(repo: DataRepository, state: GameState, r: LedgerLinkType, t: LedgerLink.Reading) -> Array[LedgerLink.Account]:
 	var told := t.claims.duplicate()
-	var flow := governed_flow(repo, r)
+	var flow := __governed_flow(repo, r)
 	var node := t.from if t.from.begins_with(Governance.type_of_flow(repo, flow) + ":") else t.to
 	var audit := _audit_figure(state, flow, node, t.claims[0].value, t.pool)
 	if audit != null:
@@ -360,7 +360,7 @@ static func _claimed(repo: DataRepository, state: GameState, r: LedgerLinkType, 
 
 ## The governed flow a link row touches ("workshop", "supply_line",
 ## "trade_route"; "works" for a link touching the artisans), or "".
-static func governed_flow(repo: DataRepository, r: LedgerLinkType) -> String:
+static func __governed_flow(repo: DataRepository, r: LedgerLinkType) -> String:
 	for end: String in [r.from_type, r.to_type]:
 		var flow := Governance.flow_of_type(repo, end)
 		if flow != "":
@@ -397,7 +397,7 @@ static func _audit_figure(state: GameState, flow: String, node: String, claim: i
 ## bogus quantity on a yes/no tie); it stays a tie, not IN_WORDS, so the
 ## view keeps drawing it at base width.
 static func _account(repo: DataRepository, state: GameState, t: LedgerLink.Reading) -> LedgerLink.Account:
-	var lvl := "full" if t.subject == null else LedgerResolvers.intel_level(repo, state, t.subject)
+	var lvl := "full" if t.subject == null else LedgerResolvers._intel_level(repo, state, t.subject)
 	if t.flow < 0:
 		return LedgerLink.Account.new(LedgerLink.Account.TIE, "",
 			Msg.make("intel.source.own_records") if lvl == "full" else Msg.make("intel.source.common_knowledge"),
@@ -407,8 +407,8 @@ static func _account(repo: DataRepository, state: GameState, t: LedgerLink.Readi
 	# goods somebody only reckons are reckoned in carts ("hundreds"), as they are read
 	@warning_ignore("integer_division")
 	var reckoned := t.flow if GoodsFigure.pool_of(t.pool) == "" else t.flow / GoodsFigure.units_a_cart(t.pool, repo)
-	var f := fact(repo, state, t.subject, t.key, reckoned)
-	var account := LedgerLink.Account.new(t.flow if lvl == "full" else LedgerLink.Account.IN_WORDS, f["text"], f["source"], int(f["day"]), lvl)
+	var f := _fact(repo, state, t.subject, t.key, reckoned)
+	var account := LedgerLink.Account.new(t.flow if lvl == "full" else LedgerLink.Account.IN_WORDS, f.text, f.source, f.day, lvl)
 	if lvl == "full" and t.pool != "":
 		account.text = LedgerLink.Account.told(t.pool, t.flow, t.cost)
 	account.pool = t.pool
@@ -420,11 +420,11 @@ static func _account(repo: DataRepository, state: GameState, t: LedgerLink.Readi
 ## data/ledger/ledger_governance.csv — the workshops, the supply lines) the man who
 ## governs it NOW, given or not (Governance.governor_of); otherwise its
 ## seat's holder.
-static func governor(repo: DataRepository, state: GameState, r: LedgerLinkType) -> String:
+static func _governor(repo: DataRepository, state: GameState, r: LedgerLinkType) -> String:
 	# once per link row within one read (otherwise asked ~1,800 times opening
 	# three provinces, ~40 rows)
-	if LedgerResolvers.memo_active():
-		var cache := LedgerResolvers.memo_bucket("governor")
+	if LedgerResolvers._memo_active():
+		var cache := LedgerResolvers._memo_bucket("governor")
 		if not cache.has(r.link_id):
 			cache[r.link_id] = _governor_now(repo, state, r)
 		return cache[r.link_id]
@@ -432,10 +432,10 @@ static func governor(repo: DataRepository, state: GameState, r: LedgerLinkType) 
 
 
 ## Intel.fact, remembered within one read per subject, key and figure.
-static func fact(repo: DataRepository, state: GameState, subj: MapTarget, key: String, flow: int) -> Dictionary:
-	if not LedgerResolvers.memo_active():
+static func _fact(repo: DataRepository, state: GameState, subj: MapTarget, key: String, flow: int) -> Intel.Reading:
+	if not LedgerResolvers._memo_active():
 		return Intel.fact(repo, state, subj, key, flow)
-	var cache := LedgerResolvers.memo_bucket("fact")
+	var cache := LedgerResolvers._memo_bucket("fact")
 	var asked := [subj.key(), key, flow]
 	if not cache.has(asked):
 		cache[asked] = Intel.fact(repo, state, subj, key, flow)
@@ -443,7 +443,7 @@ static func fact(repo: DataRepository, state: GameState, subj: MapTarget, key: S
 
 
 static func _governor_now(repo: DataRepository, state: GameState, r: LedgerLinkType) -> String:
-	var flow := governed_flow(repo, r)
+	var flow := __governed_flow(repo, r)
 	if flow != "":
 		return Governance.governor_of(repo, state, flow)
 	return "" if r.governor_seat == "" else String(state.people.council.get(r.governor_seat, ""))
@@ -457,7 +457,7 @@ static func _loops(repo: DataRepository, state: GameState, out: LedgerPicture) -
 		var built := true
 		for l in lp.links:
 			loop.link_types.append(l)
-			var type := link_row(repo, l)
+			var type := _link_row(repo, l)
 			if type == null or not type.live():
 				built = false
 		loop.running = built and TriggerDsl.evaluate(lp.running, state, repo)
@@ -473,7 +473,7 @@ static func _loops(repo: DataRepository, state: GameState, out: LedgerPicture) -
 ## council as it sits: one row
 ## per councillor by seat, "<label> <name>", the flow's own governor left
 ## out; without a state there is no council to read, and no such row.
-static func actions_for(repo: DataRepository, node_id: String, state: GameState = null) -> Array[LedgerOrder]:
+static func _actions_for(repo: DataRepository, node_id: String, state: GameState = null) -> Array[LedgerOrder]:
 	var target := node_id.get_slice("|", 0) if node_id.contains("|") else LedgerType.id_of(node_id)
 	var on_type := node_id.begins_with("type:")
 	var type := LedgerType.find(repo, target)
@@ -487,8 +487,8 @@ static func actions_for(repo: DataRepository, node_id: String, state: GameState 
 		if state != null and a.action_code == "SPY_SEND" and _spy_needless(repo, state, node_id):
 			continue  # the crown's controlled lands are known exactly
 		if a.target == "market":
-			out.append(a.at_province(__province_of_market(repo, state, node_id)))
-		elif not a.for_each_councillor():
+			out.append(a._at_province(__province_of_market(repo, state, node_id)))
+		elif not a._for_each_councillor():
 			out.append(a)
 		elif state != null:
 			out.append_array(_per_councillor(repo, state, a))
@@ -503,18 +503,18 @@ static func __province_of_market(repo: DataRepository, state: GameState, node_id
 
 ## An order's line in the menu, as a message: whose goods it moves, by the name of the king's house where
 ## they are his, and a sale's with what it brings today.
-static func line_of(repo: DataRepository, state: GameState, order: LedgerOrder, node_id: String) -> Variant:
+static func _line_of(repo: DataRepository, state: GameState, order: LedgerOrder, node_id: String) -> Variant:
 	var names := {"house": MapManors.crown(state)}
 	if order.action_code != "GOODS_SELL":
-		return order.line_on(repo, node_id, names)
+		return order._line_on(repo, node_id, names)
 	var request := ActionRequest.make(order.action_code, order.params_on(node_id))
 	var paid := GoodsSellOrder.nets(repo, state, request.params)
-	return order.line_on(repo, node_id, names, maxi(paid, 0))
+	return order._line_on(repo, node_id, names, maxi(paid, 0))
 
 
 ## What an order's line is explained by, as a message: a purchase's by the price a cart at its market and what the
 ## treasury pays in all, the factor's fee in it, a sale's by the factor's price and why it is low, a gift's by what it comes to.
-static func hint_of(repo: DataRepository, state: GameState, order: LedgerOrder, node_id: String) -> Variant:
+static func _hint_of(repo: DataRepository, state: GameState, order: LedgerOrder, node_id: String) -> Variant:
 	var request := ActionRequest.make(order.action_code, order.params_on(node_id))
 	if order.action_code == "GOODS_GIVE":
 		return LordGoods.said(repo, state, request)
@@ -556,5 +556,5 @@ static func _per_councillor(repo: DataRepository, state: GameState, order: Ledge
 		if cid == "" or cid == skip or seen.has(cid) or not state.people.characters.has(cid):
 			continue
 		seen[cid] = true
-		out.append(order.to_councillor(cid))
+		out.append(order._to_councillor(cid))
 	return out

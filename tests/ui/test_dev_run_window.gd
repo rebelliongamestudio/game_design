@@ -7,12 +7,12 @@ extends "res://tests/ui/battle_window_test.gd"
 func test_a_question_dev_mode_has_answered_does_not_stand() -> void:
 	var root := await _to_parley(1)
 	assert_true(_parley(root).visible, "the parley asks")
-	var asked: Dictionary = session.kernel.query(&"pending_decision")
+	var asked: KingQuestion = session.kernel.query(&"pending_decision")
 	# what the panel's order does, for one question and not a whole month
 	var reply: DecisionReply = session.run(&"resolve_battle_decision",
-		[asked["token"], DevOrders.unattended_choice(session.kernel.data, session.kernel.state, asked)])
+		[asked.token, DevOrders.unattended_choice(session.kernel.data, session.kernel.state, asked)])
 	assert_true(reply.is_ok())
-	assert_true(session.kernel.query(&"pending_decision").is_empty(), "nothing waits")
+	assert_true(session.kernel.query(&"pending_decision") == null, "nothing waits")
 	root.dev_tools().ran_on.emit()
 	assert_false(_parley(root).visible, "nor does its window stand")
 	assert_false(root.is_under_window(), "nor any other")

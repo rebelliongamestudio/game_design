@@ -87,7 +87,7 @@ func test_cancel_and_replacement_do_not_reverse_physical_withdrawal_or_repeat_lo
 	assert_eq(int(entry.supplies), food)
 	assert_eq(int(entry.morale), morale)
 	assert_eq(Vector2i(int(entry.dest_x_m), int(entry.dest_y_m)), destination)
-	assert_eq((f.battle.flight.withdrawal_costs as Array).size(), 1)
+	assert_eq(f.battle.flight.withdrawal_costs.size(), 1)
 
 func test_unreachable_retreat_stays_exposed_without_cost_and_retries_after_json() -> void:
 	var f := _fixture()
@@ -102,7 +102,7 @@ func test_unreachable_retreat_stays_exposed_without_cost_and_retries_after_json(
 	assert_true(f.unit in f.battle.att.units)
 	assert_eq(int(f.state.force.regiments[f.unit].supplies), int(before.supplies))
 	assert_eq(int(f.state.force.regiments[f.unit].morale), int(before.morale))
-	assert_string_contains(Words.text(NameAnswers.of(f.repo, f.state), f.state.force.regiments[f.unit].tie.withdrawal_reason), "Nowhere safe")
+	assert_string_contains(Words.text(NameAnswers._of(f.repo, f.state), f.state.force.regiments[f.unit].tie.withdrawal_reason), "Nowhere safe")
 	var twin := Drawn.roundtrip(f.state)
 	f.repo.burgs = towns
 	f.state.day += 1
@@ -111,7 +111,7 @@ func test_unreachable_retreat_stays_exposed_without_cost_and_retries_after_json(
 	_fight(f)
 	BattleSystem._fight(f.repo, twin, twin.battle.battles[0], events)
 	assert_true(bool(f.state.force.regiments[f.unit].tie.battle_retreat))
-	assert_eq(SaveLoad.state_hash(twin), SaveLoad.state_hash(f.state))
+	assert_eq(SaveLoad._state_hash(twin), SaveLoad._state_hash(f.state))
 
 func test_protected_unit_withdrawal_does_not_protect_fighting_allies() -> void:
 	var f := _fixture()
@@ -148,11 +148,11 @@ func test_failed_round_and_json_retry_preserve_single_withdrawal_cost() -> void:
 	var events: Array[BattleNews] = []
 	_fight(f)
 	BattleSystem._fight(f.repo, twin, twin.battle.battles[0], events)
-	assert_eq(SaveLoad.state_hash(twin), SaveLoad.state_hash(f.state))
-	assert_eq((f.battle.flight.withdrawal_costs as Array).size(), 1)
-	var final_hash := SaveLoad.state_hash(f.state)
+	assert_eq(SaveLoad._state_hash(twin), SaveLoad._state_hash(f.state))
+	assert_eq(f.battle.flight.withdrawal_costs.size(), 1)
+	var final_hash := SaveLoad._state_hash(f.state)
 	_fight(f)
-	assert_eq(SaveLoad.state_hash(f.state), final_hash)
+	assert_eq(SaveLoad._state_hash(f.state), final_hash)
 
 func test_frozen_round_waits_to_start_newly_received_retreat() -> void:
 	var f := _fixture()
@@ -223,12 +223,12 @@ func test_a_withdrawing_unit_walks_from_its_cell_once_a_substep() -> void:
 			ArmyMarch._march_day_saved(f.repo, f.state, 1, 0, f.state.day_resolution.march_entries)
 			var twin := Drawn.roundtrip(f.state)
 			ArmyMarch._march_day_saved(f.repo, twin, 1, 0, twin.day_resolution.march_entries)
-			assert_eq(SaveLoad.state_hash(twin), SaveLoad.state_hash(f.state), "JSON retains the consumed substep")
+			assert_eq(SaveLoad._state_hash(twin), SaveLoad._state_hash(f.state), "JSON retains the consumed substep")
 			ArmyMarch._march_day_saved(f.repo, f.state, 1, 0, f.state.day_resolution.march_entries)
 		else:
 			ArmyMarch._march_day(f.repo, f.state, 1, 0, true, [code], {code: 50})
 		assert_eq(Units.at_m(f.repo, f.state, code), at + step, "a completed substep is not walked twice")
-		BattleDeployment.deploy_day(f.repo, f.state, f.battle)
+		BattleDeployment._deploy_day(f.repo, f.state, f.battle)
 		assert_eq(Units.at_m(f.repo, f.state, code), at + step, "nor does the line call it back")
 
 
@@ -251,12 +251,12 @@ func test_a_withdrawing_unit_is_not_held_by_its_own_battle() -> void:
 		entry.order = ArmySystem.ORDER_MARCH
 		entry.dest_x_m = out.x
 		entry.dest_y_m = out.y
-		var verdict := func() -> MarchClearance.Verdict.Kind:
-			return MarchClearance.clearance(repo, state, code, entry, here, [out], 20000.0,
+		var verdict := func() -> MarchClearance._Verdict.Kind:
+			return MarchClearance._clearance(repo, state, code, entry, here, [out], 20000.0,
 				MarchGround.of(repo, state), [], [], BattleWayRound.foes_about.bind(repo, state, code)).kind
-		assert_ne(verdict.call(), MarchClearance.Verdict.Kind.FREE, "%s: the second line stands on its road" % side)
+		assert_ne(verdict.call(), MarchClearance._Verdict.Kind.FREE, "%s: the second line stands on its road" % side)
 		entry.tie.battle_retreat = true
-		assert_eq(verdict.call(), MarchClearance.Verdict.Kind.FREE, "%s: nobody of its own battle holds it" % side)
+		assert_eq(verdict.call(), MarchClearance._Verdict.Kind.FREE, "%s: nobody of its own battle holds it" % side)
 		ArmyMarch._march_day(repo, state, 1, 0, true, [code], {code: 8000})
 		var went := Units.at_m(repo, state, code) - here
 		assert_eq(Vector2i(absi(went.x), went.y), Vector2i(8000, 0), "%s: straight through, the whole day's march" % side)

@@ -10,7 +10,7 @@ const SuiteData := preload("res://tests/suite_data.gd")
 const FIGURE_FILES := ["res://scripts/kernel/realm/world_figures.gd"]
 ## Files that may read law_in_force: the law layer and the save.
 const FORCE_FILES := ["res://scripts/kernel/land/country_data.gd", "res://scripts/kernel/land/law_system.gd", "res://scripts/kernel/force/law_effects.gd",
-	"res://scripts/kernel/force/camp_laws.gd", "res://scripts/kernel/post/law_decrees.gd",
+	"res://scripts/kernel/force/camp_laws.gd", "res://scripts/kernel/council/law_decrees.gd",
 	"res://scripts/kernel/land/laws_held.gd", "res://scripts/kernel/base/game_state.gd"]
 ## Functions elsewhere that may: path -> function names. The realm
 ## economy's cache signature hashes the laws in force (a courier's arrival

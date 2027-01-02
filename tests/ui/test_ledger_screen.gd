@@ -30,7 +30,7 @@ func test_the_ledger_opens_on_the_whole_galaxy() -> void:
 	assert_eq(screen.lens(), "all")
 	assert_eq(screen.view().cluster(), "all")
 	assert_eq(screen.picture().stars.size(),
-		Ledger.galaxy(session.kernel.data, session.kernel.state, {}).stars.size())
+		Ledger._galaxy(session.kernel.data, session.kernel.state, {}).stars.size())
 
 
 func test_a_tab_chooses_its_cluster_without_redrawing() -> void:
@@ -83,7 +83,7 @@ func test_a_double_clicked_person_opens_their_card_and_is_selected() -> void:
 	screen.view().drill_requested.emit("character:you")
 	await wait_process_frames(1)
 	var detail := screen.card()
-	assert_eq(detail.title_label().text, Words.text(session.kernel.names, LedgerResolvers.label_of(session.kernel.data, session.kernel.state, "character:you")))
+	assert_eq(detail.title_label().text, Words.text(session.kernel.names, LedgerResolvers._label_of(session.kernel.data, session.kernel.state, "character:you")))
 	assert_eq(screen.view().selected(), "character:you")
 
 
@@ -248,7 +248,7 @@ func test_a_strand_opens_its_links_card() -> void:
 	await wait_process_frames(1)
 	var detail := screen.card()
 	assert_eq(detail.title_label().text, Words.text(session.kernel.names,
-		LedgerCards.thread_entry(session.kernel.data, session.kernel.state, link).title))
+		LedgerCards._thread_entry(session.kernel.data, session.kernel.state, link).title))
 
 
 ## Entering the LEDGER stops
@@ -310,7 +310,7 @@ func test_the_crumb_and_back_follow_the_opened_provinces() -> void:
 	var home := MapManors.home_province(session.kernel.data, session.kernel.state)
 	screen.drill("province:" + home)
 	assert_eq(crumb.text, "Realm › %s › %s" % [cluster_label,
-		LedgerResolvers.label_of(session.kernel.data, session.kernel.state, "province:" + home)])
+		LedgerResolvers._label_of(session.kernel.data, session.kernel.state, "province:" + home)])
 	assert_true(back.visible, "a province open: Back")
 	back.pressed.emit()
 	assert_eq(crumb.text, "Realm › " + cluster_label)
@@ -328,7 +328,7 @@ func test_a_thing_not_yet_built_is_nowhere() -> void:
 	var data := session.kernel.data
 	var r: GameRoot = await _court()
 	var screen := await _open(r)
-	var planned := data.ledger_types.filter(func(t: LedgerType) -> bool: return t.planned())
+	var planned := data.ledger_types.filter(func(t: LedgerType) -> bool: return t._planned())
 	assert_gt(planned.size(), 0, "the table plans some")
 	var before := TranslationServer.get_locale()
 	for locale: String in ["en", "zh"]:
@@ -336,10 +336,10 @@ func test_a_thing_not_yet_built_is_nowhere() -> void:
 		await wait_process_frames(3)
 		var names := planned.map(func(t: LedgerType) -> String: return Words.text(NameAnswers.of_the_tables(data), t.named()))
 		var stood: Array = screen.picture().stars.filter(func(n: LedgerPicture.Star) -> bool:
-			return LedgerType.find(data, n.type).planned())
+			return LedgerType.find(data, n.type)._planned())
 		assert_eq(stood, [], "no star (%s)" % locale)
 		assert_true(screen.picture().links.all(func(l: LedgerLink) -> bool:
-			return Ledger.link_row(data, l.type).live()), "no thread (%s)" % locale)
+			return Ledger._link_row(data, l.type).live()), "no thread (%s)" % locale)
 		for lens in LookTables.all().ledger_lenses:
 			screen.set_lens(lens.lens)
 			screen.view().names.update_hud()
@@ -354,7 +354,7 @@ func test_a_thing_not_yet_built_is_nowhere() -> void:
 				assert_lte(int(String(e["text"]).get_slice("·", 1)), int(built.values().max()), "%s: %s" % [locale, e["text"]])
 		for name: String in names:
 			assert_true(screen.search(name).all(func(e: Dictionary) -> bool:
-				return not LedgerType.find(data, LedgerType.id_of(String(e["id"]))).planned()), "the search for %s" % name)
+				return not LedgerType.find(data, LedgerType.id_of(String(e["id"])))._planned()), "the search for %s" % name)
 	TranslationServer.set_locale(before)
 
 

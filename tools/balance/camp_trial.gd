@@ -39,7 +39,7 @@ func _process(_delta: float) -> bool:
 func _initialize() -> void:
 	__repo = DataRepository.load_all("res://data")
 	if __repo == null:
-		push_error("camp_trial: %s" % DataRepository.last_error)
+		push_error("camp_trial: %s" % DataCsv.last_error)
 		return
 	__reign = KingPlay.new(__repo)
 	var ways := ["let be", "road"] + Array(__arg("--burnt", "90,150").split(",", false)).map(func(n: String) -> String: return "burnt " + n)
@@ -72,7 +72,7 @@ func __look_for_it() -> void:
 func __try(way: String) -> Dictionary:
 	if way.begins_with("burnt"):
 		__repo.balance["host_depot_burnt_days"] = float(way.trim_prefix("burnt "))
-	var from := GameState.from_dict(__found)
+	var from := GameState._from_dict(__found)
 	__way = way
 	__began = from.absolute_day()
 	__days = []

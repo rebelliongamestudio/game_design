@@ -41,7 +41,7 @@ static func speaker_for(repo: DataRepository, state: GameState, text: String, hi
 		if holder == "" or not holder in present:
 			continue
 		for word in repo.seats[seat].topics:
-			if mentions(lower, word):
+			if _mentions(lower, word):
 				return holder
 	var chancellor := String(state.people.council.get("chancellor", ""))
 	if chancellor in present:
@@ -75,7 +75,7 @@ static func hear(repo: DataRepository, state: GameState, speaker_id: String, tex
 
 
 ## Whole-word match, so "port" does not fire on "important".
-static func mentions(lower: String, word: String) -> bool:
+static func _mentions(lower: String, word: String) -> bool:
 	var at := lower.find(word)
 	while at >= 0:
 		var before_ok := at == 0 or not __is_word_char(lower.unicode_at(at - 1))

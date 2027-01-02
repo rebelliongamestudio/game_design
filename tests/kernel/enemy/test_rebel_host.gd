@@ -66,7 +66,7 @@ func __take_a_town() -> String:
 	__place_all(Play.town_m(repo, town), ArmySystem.ORDER_GARRISON)
 	HostIntent.turn(repo, s, host, EnemyHost.MODE_SIEGE, "test")
 	s.force.hosts[host].aim(EnemyHost.KIND_TOWN, town)
-	EnemyHostMarch._ensure_deployments(repo, s)
+	EnemyHostMarch.ensure_deployments(repo, s)
 	SiegeOpening.ensure_for(repo, s, host)
 	Play.sieges_day(repo, s, Play.storm_won(repo, s, town))
 	assert_eq(__mode(), EnemyHost.MODE_HOLD, "the town is taken")
@@ -162,7 +162,7 @@ func test_a_town_and_its_garrison() -> void:
 func test_the_end_takes_the_host_off_the_map() -> void:
 	var town := __take_a_town()
 	Revolts._end(repo, s, Revolt.WON, "a test")
-	HostSieges.settle_day(repo, s)
+	SiegesDay.settle_day(repo, s)
 	assert_false(s.land.occupation_of(town) != null)
 	Revolts.step_day(repo, s)
 	assert_eq(EnemyHost.columns_of(s, host), [] as Array[String])
@@ -213,7 +213,7 @@ func test_the_letters_name_the_rebels() -> void:
 	var events: Array = []
 	for mode: String in ["ADVANCE", "DEPLOYING", "SIEGE", "RETREAT", "WITHDRAW"]:
 		events.append({"type": "host_advance" if mode == "ADVANCE" else "host_mode", "host": host, "mode": mode})
-	var letter := MissiveWriter.host_news(repo, s, HostNews.of_rows(events))
+	var letter := MissiveWriter._host_news(repo, s, HostNews.of_rows(events))
 	assert_eq(letter.facts.size(), events.size())
 	for locale: String in ["en", "zh"]:
 		var table: Translation = load("res://locale/%s.po" % locale)

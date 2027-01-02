@@ -5,7 +5,7 @@ extends RefCounted
 
 ## What refuses any order to a regiment, whatever it asks of it: no such regiment, not the crown's, a militia
 ## that stays, and with `check_purse` a courier the chest cannot pay.
-static func regiment_refusal(data: DataRepository, state: GameState, req: ActionRequest, check_purse := true) -> Dictionary:
+static func _regiment_refusal(data: DataRepository, state: GameState, req: ActionRequest, check_purse := true) -> Dictionary:
 	var code := String(req.params.get("regiment", ""))
 	var reg := Units.row(data, code, state)
 	if reg == null:
@@ -20,7 +20,7 @@ static func regiment_refusal(data: DataRepository, state: GameState, req: Action
 	# apart against the same treasury, the two could still drive it negative;
 	# this is MANOR_BUY's own pattern, gold_of summed with the extra spend), so an order the chest cannot
 	# cover in full is refused, not sent into the red.
-	var ride := OrderCost.gold_of(data, req.action_code) + float(fee_for(data, state, code))
+	var ride := OrderCost.gold_of(data, req.action_code) + float(CourierSystem.fee_for(data, state, code))
 	if check_purse and CourierSystem.carries_orders(reg) and Purses.available_gold(state) < ride:
 		return Purses.too_dear(state, ride, Msg.make("order.refused.courier_fee", {"regiment": code}))
 	return Msg.ok()
@@ -30,7 +30,7 @@ static func regiment_refusal(data: DataRepository, state: GameState, req: Action
 ## cannot stand on — land for a column, the sea for a fleet. Msg.ok() when
 ## it can; `off_map` and `into_sea` are the refusal keys to use,
 ## `into_sea` naming the regiment.
-static func place_refusal(data: DataRepository, reg: Unit, at: Vector2, off_map: String, into_sea: String) -> Dictionary:
+static func _place_refusal(data: DataRepository, reg: Unit, at: Vector2, off_map: String, into_sea: String) -> Dictionary:
 	var w := float(data.map_info.get("width", "0"))
 	var h := float(data.map_info.get("height", "0"))
 	if at.x < 0.0 or at.y < 0.0 or (w > 0.0 and at.x > w) or (h > 0.0 and at.y > h):
@@ -44,13 +44,3 @@ static func place_refusal(data: DataRepository, reg: Unit, at: Vector2, off_map:
 	if not naval and not on_land:
 		return Msg.make(into_sea, {"regiment": reg.regiment_code})
 	return Msg.ok()
-
-
-## The fee an order for `code` would pay its courier now: none when it would
-## ride with one already waiting to set out (CourierSystem.joinable).
-static func fee_for(data: DataRepository, state: GameState, code: String, local_ok := true) -> int:
-	if local_ok and CourierSystem.needs_none(state, code):
-		return 0
-	if CourierSystem.joinable(state, CourierKind.ORDINARY, code) != null:
-		return 0
-	return CourierKind.fee_of(data, CourierKind.ORDINARY)

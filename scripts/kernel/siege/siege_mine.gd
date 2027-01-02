@@ -16,9 +16,9 @@ const EVENT := "ev_36"
 ## The kind of the day's question to the player when a mine of the crown's is about to give way.
 const KIND := DayResolution.SIEGE_EVENT
 ## The kinds of the lines a mine's danger leaves in the siege's history (Siege.Line), by the choice's effect.
-const LINES: Dictionary[String, String] = {"shore": "tunnel_shored", "reroute": "tunnel_rerouted",
+const __LINES: Dictionary[String, String] = {"shore": "tunnel_shored", "reroute": "tunnel_rerouted",
 	"continue": "tunnel_held", "stop": "tunnel_stopped"}
-const COLLAPSED := "tunnel_collapsed"
+const _COLLAPSED := "tunnel_collapsed"
 
 
 # --- Digging -------------------------------------------------------------------------
@@ -83,7 +83,7 @@ static func _spare(repo: DataRepository, state: GameState, rec: Siege, alloc: Di
 	return out
 
 
-## A day's digging for record `id` (SiegeSystem.siege_day, before the bombardment); none on the days the
+## A day's digging for record `id` (SiegeSystem._siege_day, before the bombardment); none on the days the
 ## timbers are shored, and none that the crown cannot pay for.
 static func _dig(repo: DataRepository, state: GameState, id: String) -> void:
 	var rec := Siege.by_id(state, id)
@@ -114,8 +114,8 @@ static func __shoring(repo: DataRepository, state: GameState, rec: Siege) -> boo
 # --- The danger ----------------------------------------------------------------------
 
 ## The question the day waits on before its sieges are settled: the first siege, in the order of their ids,
-## of the crown's whose mine begins to give way. A host's commander answers for himself. {} for none.
-static func question(repo: DataRepository, state: GameState) -> Dictionary:
+## of the crown's whose mine begins to give way. A host's commander answers for himself. null for none.
+static func question(repo: DataRepository, state: GameState) -> KingQuestion:
 	var ids := Siege.ids(state)
 	ids.sort()
 	var today := state.absolute_day()
@@ -129,10 +129,12 @@ static func question(repo: DataRepository, state: GameState) -> Dictionary:
 					__answer(repo, state, id, commander_choice(repo, state, id))
 		var tunnel := Siege.by_id(state, id).tunnel
 		if tunnel != null and tunnel.waits():
-			return {"token": tunnel.token, "kind": KIND, "siege": id, "selected": "",
-				"choices": options(repo, state, id).filter(func(o: DecisionView.Option) -> bool: return o.legal)
-					.map(func(o: DecisionView.Option) -> String: return o.id)}
-	return {}
+			var choices: Array[String] = []
+			for option in options(repo, state, id):
+				if option.legal:
+					choices.append(option.id)
+			return KingQuestion.of_siege(KIND, tunnel.token, choices, id)
+	return null
 
 
 ## Whether the mine of record `id` is looked at today: men dig it, far enough in, it has not been looked at
@@ -143,7 +145,7 @@ static func __may_give(repo: DataRepository, state: GameState, id: String) -> bo
 	var rec := Siege.by_id(state, id)
 	var rule := repo.battle_events[EVENT]
 	if rec.mine <= 0 or not wanted(repo, state, rec) or rec.has_agreed() or percent(repo, state, rec) < rule.threshold \
-			or SiegeTactics.men_for(repo, state, id, SiegeTactics.MINE) <= 0 or SiegeOrders.commander(repo, state, rec.town) == "":
+			or SiegeTactics.men_for(repo, state, id, SiegeTactics.MINE) <= 0 or SiegeGround.commander(repo, state, rec.town) == "":
 		return false
 	return rec.tunnel == null or rec.tunnel.checked < state.absolute_day() \
 		and (rec.tunnel.day < 0 or state.absolute_day() - rec.tunnel.day >= rule.cooldown_days)
@@ -197,7 +199,7 @@ static func __unpaid(repo: DataRepository, state: GameState, rec: Siege, row: Ba
 
 ## What the besiegers' commander would do about the mine of record `id`.
 static func commander_choice(repo: DataRepository, state: GameState, id: String) -> String:
-	var lead := SiegeOrders.commander(repo, state, Siege.by_id(state, id).town)
+	var lead := SiegeGround.commander(repo, state, Siege.by_id(state, id).town)
 	var character: Character = state.people.characters.get(UnitRoster.commander_of(state, lead)) as Character
 	var morale := Units.record(state, lead).morale
 	var best: BattleChoice = null
@@ -209,10 +211,10 @@ static func commander_choice(repo: DataRepository, state: GameState, id: String)
 
 
 ## The player's answer to `pending`.
-static func choose(repo: DataRepository, state: GameState, pending: Dictionary, choice: String) -> DecisionReply:
-	var id := String(pending.get("siege", ""))
+static func choose(repo: DataRepository, state: GameState, pending: KingQuestion, choice: String) -> DecisionReply:
+	var id := pending.siege
 	var rec := Siege.by_id(state, id)
-	if rec == null or rec.tunnel == null or not rec.tunnel.waits() or rec.tunnel.token != pending.get("token", ""):
+	if rec == null or rec.tunnel == null or not rec.tunnel.waits() or rec.tunnel.token != pending.token:
 		return DecisionReply.new(DecisionReply.STALE)
 	for option in options(repo, state, id):
 		if option.id == choice:
@@ -229,7 +231,7 @@ static func __answer(repo: DataRepository, state: GameState, id: String, choice:
 	var row := __row(repo, choice)
 	var rec := state.siege.siege_to_write(id)
 	rec._write_tunnel()._answer(choice)
-	var kind := LINES[row.effect]
+	var kind := __LINES[row.effect]
 	var about := {"town": rec.town}
 	match row.effect:
 		"shore":
@@ -241,18 +243,17 @@ static func __answer(repo: DataRepository, state: GameState, id: String, choice:
 			__give_up(rec)
 		"continue":
 			if state.rng.randi_range(0, 999) < row.risk_permille:
-				kind = COLLAPSED
+				kind = _COLLAPSED
 				about["dead"] = __bury(repo, state, id)
 				rec = state.siege.siege_to_write(id)
 				rec._set_mine(0)
-	rec._add_lines([Siege.Line.of_tunnel(state.absolute_day(), kind, Msg.make(__told(kind), about))])
+	rec._add_lines([Siege.Line.of_tunnel(state.absolute_day(), kind, Msg.make(__TOLD[kind], about))])
 
 
 ## What a line of a mine's danger says.
-static func __told(kind: String) -> String:
-	return {"tunnel_shored": "siege.history.tunnel_shored", "tunnel_rerouted": "siege.history.tunnel_rerouted",
+const __TOLD := {"tunnel_shored": "siege.history.tunnel_shored", "tunnel_rerouted": "siege.history.tunnel_rerouted",
 		"tunnel_held": "siege.history.tunnel_held", "tunnel_stopped": "siege.history.tunnel_stopped",
-		COLLAPSED: "siege.history.tunnel_collapsed"}[kind]
+		_COLLAPSED: "siege.history.tunnel_collapsed"}
 
 
 static func __pay_shoring(repo: DataRepository, state: GameState, rec: Siege, row: BattleChoice) -> void:
@@ -276,7 +277,7 @@ static func __give_up(rec: Siege) -> void:
 ## The mine of record `id` falls in on the men in it, of the commander's own unit; how many it killed.
 static func __bury(repo: DataRepository, state: GameState, id: String) -> int:
 	var town: String = Siege.by_id(state, id).town
-	var lead := SiegeOrders.commander(repo, state, town)
+	var lead := SiegeGround.commander(repo, state, town)
 	var dead := mini(int(repo.bal("siege_mine_collapse_dead")), mini(ArmySystem.fit_count(repo, state, lead),
 		diggers(repo, SiegeTactics.men_for(repo, state, id, SiegeTactics.MINE))))
 	var moves: Array[MenMove.OfUnit] = [MenMove.OfUnit.new(lead, "fit", "dead", dead)]

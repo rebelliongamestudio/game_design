@@ -94,12 +94,12 @@ func test_the_notice_of_a_storm_names_it() -> void:
 	SiegeStorm.day(repo, siege.state, [])   # the morning of it, before a blow is struck
 	var battle := BattleContacts.battle_at(siege.state, town)
 	assert_not_null(battle)
-	var told := BattlePresentation.decision(repo, siege.state, {"kind": "encounter", "battle_id": battle.id, "token": "t"}) as DecisionView.Encounter
+	var told := BattlePresentation._decision(repo, siege.state, KingQuestion.of_battle("encounter", "t", ["continue"], battle.id)) as DecisionView.Encounter
 	assert_eq(told.storm, Msg.make("battle.storm.ours", {"town": town, "way": way}))
 	var odds := SiegeStorm.fought_odds(repo, siege.state, battle)
 	assert_eq(told.odds, SiegeLetters.odds_words("battle.storm.odds", odds))
 	battle.town = ""
-	told = BattlePresentation.decision(repo, siege.state, {"kind": "encounter", "battle_id": battle.id, "token": "t"}) as DecisionView.Encounter
+	told = BattlePresentation._decision(repo, siege.state, KingQuestion.of_battle("encounter", "t", ["continue"], battle.id)) as DecisionView.Encounter
 	assert_eq([told.storm, told.odds], ["", ""], "a battle in the field is no storm")
 	siege.record().breach = true
 	assert_eq(SiegeStorm.way_in(repo, siege.state, siege.record()), Msg.make("siege.way_in.breach"))
@@ -122,7 +122,7 @@ func test_a_courier_carries_it_to_the_commander_there() -> void:
 	_set_out("town")
 	siege.rides = true
 	siege.state.post.couriers.clear()   # the letter that the siege is laid
-	var lead := SiegeOrders.commander(repo, siege.state, town)
+	var lead := SiegeGround.commander(repo, siege.state, town)
 	var before := siege.state.realm.treasury
 	assert_eq(siege.give(_plan({"blockade": 100})), Msg.ok())
 	assert_eq(siege.state.post.couriers.size(), 1)
@@ -153,7 +153,7 @@ func test_one_order_to_storm_rides_at_a_time() -> void:
 	assert_eq([siege.state.post.couriers.size(), siege.state.realm.treasury], [1, paid], "nobody else sent, nothing paid")
 	assert_eq(siege.give(_plan({"blockade": 100})), Msg.ok(), "another order rides all the same")
 	var letter := Missive.new(SiegeLetters.KIND, "credible", siege.state.absolute_day(), MapTargets.on_map(repo, MapTarget.burg(town)), "", [])
-	var offer := MissiveBoard.orders_of(repo, siege.state, letter)[0]
+	var offer := MissiveBoard._orders_of(repo, siege.state, letter)[0]
 	assert_eq([offer.label, offer.error], [rides, rides], "every letter that offers the storm says so in its place")
 	for _i: int in 10:   # the days he was told are a fair day's
 		if siege.record().assault_due:
@@ -165,25 +165,25 @@ func test_one_order_to_storm_rides_at_a_time() -> void:
 ## The news of an order that came too late says which and why.
 func test_a_lapsed_order_says_why() -> void:
 	_set_out("walls")
-	var rider := Courier.new(900, "", SiegeOrders.commander(repo, siege.state, town))
+	var rider := Courier.new(900, "", SiegeGround.commander(repo, siege.state, town))
 	rider.orders.append(CourierOrder.Assault.new(town))
-	var told := CourierArrivals.deliver(repo, siege.state, rider)
+	var told := CourierArrivals._deliver(repo, siege.state, rider)
 	assert_eq(CourierNews._headline(repo, told), Msg.make("news.courier.lapsed", {"regiment": rider.target,
 		"why": Msg.make("order.refused.siege_no_way_in", {"town": town})}))
 
 
 func test_an_order_is_asked_again_when_it_arrives() -> void:
 	_set_out("walls")
-	var lead := SiegeOrders.commander(repo, siege.state, town)
+	var lead := SiegeGround.commander(repo, siege.state, town)
 	var rider := Courier.new(900, "", lead)
-	assert_eq(CourierArrivals.deliver_one(repo, siege.state, rider, CourierOrder.Assault.new(town)).type, Delivery.LAPSED,
+	assert_eq(CourierArrivals._deliver_one(repo, siege.state, rider, CourierOrder.Assault.new(town)).type, Delivery.LAPSED,
 		"the ladders are lost by now")
 	var men := _pool()
-	assert_eq(CourierArrivals.deliver_one(repo, siege.state, rider, CourierOrder.SiegePlan.new(town, {"ladders": 50, "blockade": men})).type,
+	assert_eq(CourierArrivals._deliver_one(repo, siege.state, rider, CourierOrder.SiegePlan.new(town, {"ladders": 50, "blockade": men})).type,
 		Delivery.DELIVERED)
 	assert_eq([siege.record().alloc["blockade"], siege.record().alloc["ladders"]], [men, 0], "cut to the men there are, the blockade last")
 	var late := Courier.new(899, "", lead)
-	assert_eq(CourierArrivals.deliver_one(repo, siege.state, late, CourierOrder.SiegePlan.new(town, {"ladders": 1})).type, Delivery.STALE)
+	assert_eq(CourierArrivals._deliver_one(repo, siege.state, late, CourierOrder.SiegePlan.new(town, {"ladders": 1})).type, Delivery.STALE)
 
 
 func test_the_commander_reckons_the_odds_by_the_men_he_sees() -> void:
@@ -226,14 +226,14 @@ func test_an_army_without_food_is_refused_the_storm() -> void:
 	var paid := siege.state.realm.treasury
 	assert_eq(siege.give(_storm()), hungry)
 	assert_eq(siege.state.realm.treasury, paid, "and nothing is paid")
-	assert_eq(SiegePage.storm_quote(repo, siege.state, town).reason, hungry, "the page says it before the order is given")
+	assert_eq(SiegePage._storm_quote(repo, siege.state, town).reason, hungry, "the page says it before the order is given")
 	var letter := Missive.new(SiegeLetters.KIND, "credible", siege.state.absolute_day(), MapTargets.on_map(repo, MapTarget.burg(town)), "", [])
-	assert_eq(MissiveBoard.orders_of(repo, siege.state, letter)[0].error, hungry, "and so does the letter")
+	assert_eq(MissiveBoard._orders_of(repo, siege.state, letter)[0].error, hungry, "and so does the letter")
 	var said := SiegeLetters.camp_lines(repo, siege.state, siege.record()).map(func(line: Dictionary) -> String: return Msg.key_of(line))
 	assert_has(said, "letter.siege.awaits_food")
 	assert_does_not_have(said, "letter.siege.awaits_order")
-	var rider := Courier.new(900, "", SiegeOrders.commander(repo, siege.state, town))
-	assert_eq(CourierArrivals.deliver_one(repo, siege.state, rider, CourierOrder.Assault.new(town)).type, Delivery.LAPSED, "nor on arrival")
+	var rider := Courier.new(900, "", SiegeGround.commander(repo, siege.state, town))
+	assert_eq(CourierArrivals._deliver_one(repo, siege.state, rider, CourierOrder.Assault.new(town)).type, Delivery.LAPSED, "nor on arrival")
 	_feed(full, [siege.far])
 	assert_eq(siege.give(_storm()), Msg.ok(), "one regiment with food can storm")
 

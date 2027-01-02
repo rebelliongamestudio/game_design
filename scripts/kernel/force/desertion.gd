@@ -6,7 +6,7 @@ extends RefCounted
 ## and the fraction carries in `desert_rem`; `deserters` is the sum so far. The same rule for both sides: the crown's
 ## units on home land (ArmyConduct), a host's in the field once it has nothing left to eat (HostHunger).
 
-const SCALE := 100000
+const __SCALE := 100000
 ## The law that says what becomes of a man who ran.
 const LAW := "desertion_penalty"
 
@@ -39,7 +39,7 @@ static func reasons(repo: DataRepository, state: GameState, code: String, fed :=
 
 ## The law's multiplier, per mille: `desert_mult_<fine|lenient|hanging>`. The crown's laws do not bind a foe: his men
 ## leave as under a fine.
-static func multiplier_permille(repo: DataRepository, state: GameState, code: String) -> int:
+static func _multiplier_permille(repo: DataRepository, state: GameState, code: String) -> int:
 	if Units.is_foe(state, code):
 		return permille_under(repo, "fine")
 	return permille_under(repo, CampLaws.value(repo, state, LAW, code))
@@ -71,10 +71,10 @@ static func daily_loss(repo: DataRepository, state: GameState, code: String, fed
 		Regiment.edit_of(state, code).desertion.desert_day = today
 		return 0
 	@warning_ignore("integer_division")
-	var rate := int(repo.bal("desert_permille_per_day")) * 100 * n * multiplier_permille(repo, state, code) / 1000
+	var rate := int(repo.bal("desert_permille_per_day")) * 100 * n * _multiplier_permille(repo, state, code) / 1000
 	var units := fit * rate + entry.desertion.desert_rem
 	@warning_ignore("integer_division")
-	var lost := mini(units / SCALE, fit)
+	var lost := mini(units / __SCALE, fit)
 	if lost > 0:
 		var result := MilitaryRoster.transfer_units(repo, state, "desertion:%d:%s" % [today, code],
 			[MenMove.OfUnit.new(code, "fit", "released", lost)], Msg.make("army.personnel.desertion", {"regiment": code}))
@@ -82,6 +82,6 @@ static func daily_loss(repo: DataRepository, state: GameState, code: String, fed
 			return 0
 		Regiment.edit_of(state, code).desertion.deserters += lost
 	var group := Regiment.edit_of(state, code).desertion
-	group.desert_rem = 0 if lost >= fit else units % SCALE
+	group.desert_rem = 0 if lost >= fit else units % __SCALE
 	group.desert_day = today
 	return lost

@@ -32,9 +32,22 @@ func test_each_is_worded_on_the_card_and_in_the_receipt() -> void:
 	for order in __orders():
 		c.orders = [order]
 		var errand := Errands.of(repo, state, c, order)
-		for message: Dictionary in [errand.title(), errand.carried(), errand.said()]:
+		var of_the_receipt := [errand.said()].filter(func(line: Dictionary) -> bool: return not Msg.is_ok(line))
+		for message: Dictionary in [errand.title(), errand.carried()] + of_the_receipt:
 			var key := Msg.key_of(message)
-			assert_ne(Words.text(NameAnswers.of(repo, state), message), key, "%s: no line %s" % [order.action_code, key])
+			assert_ne(Words.text(NameAnswers._of(repo, state), message), key, "%s: no line %s" % [order.action_code, key])
+
+
+## A regiment answers by receipt what it is to do itself, but for a battle's orders; what is done as the courier comes
+## (`close`) is no order of its.
+func test_which_have_a_line_in_the_receipt() -> void:
+	var c := Courier.new(1, CourierKind.ORDINARY, "")
+	var without := {}
+	for order in __orders():
+		if Msg.is_ok(Errands.of(repo, state, c, order).said()):
+			without[order.action_code] = true
+	assert_eq(without.keys(), ["BATTLE_ORDER", "BATTLE_TASK", CourierOrder.Decree.ACTION, CourierOrder.WASTE, CourierOrder.Summons.ACTION,
+		"KING_REPORT", CourierOrder.Letter.ACTION, "SPY_SEND"])
 
 
 func test_only_an_order_of_no_kind_has_the_common_class() -> void:

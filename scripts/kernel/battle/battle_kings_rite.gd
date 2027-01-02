@@ -22,8 +22,8 @@ const _BANNER_LOST := "banner_lost"
 
 
 ## The rite's step of a parley, with the answers the player may give. The enemy has none.
-static func _decision(repo: DataRepository, state: GameState, battle: Battle) -> BattleRite.Choice:
-	var out := BattleRite.Choice.new()
+static func _decision(repo: DataRepository, state: GameState, battle: Battle) -> KingQuestion:
+	var out := KingQuestion.new()
 	out.token = "parley:%d:%d:%s" % [battle.id, state.absolute_day(), STEP]
 	out.kind = BattleParley.KIND
 	out.battle_id = battle.id
@@ -86,14 +86,14 @@ static func pious_morale(repo: DataRepository, state: GameState) -> int:
 
 ## Whether the crown struck at once and the enemy has not yet fought the round he is unready for: he
 ## has no morning left in which to draw off (EnemyAnswer).
-static func _struck(state: GameState, battle: Battle) -> bool:
+static func struck(state: GameState, battle: Battle) -> bool:
 	return battle.happenings.event_modifiers.any(func(m: Battle.Modifier) -> bool:
 		return m.token.ends_with(__STRUCK) and m.until_day >= state.absolute_day())
 
 
 ## The player's `choice` in `asked`, carried out: the day's line of it, with what it moved, as the
 ## battle's report and the letter have it; null when nothing is done.
-static func _perform(repo: DataRepository, state: GameState, battle: Battle, asked: BattleRite.Choice, choice: String) -> BattleNews.Rite:
+static func _perform(repo: DataRepository, state: GameState, battle: Battle, asked: KingQuestion, choice: String) -> BattleNews.Rite:
 	if choice == PASS:
 		return null
 	var effects: Array[BattleRite.Moved] = []

@@ -18,12 +18,12 @@ func decree_id(law: String) -> int:
 ## `ahead_key` moves. A figure that takes longer than a frame has is still to be told (LawAhead.step). `before`, an
 ## answer for the same law read while `ahead_key` stood as it does now, hands its look at the markets on.
 func ahead(law: String, value: String, before: LawAhead = null) -> LawAhead:
-	return LawAhead.of(_repo, _state(), law, value, before)
+	return LawAhead._of(_repo, _state(), law, value, before)
 
 
 ## Who at the table minds the decree that was given most; null where nobody does.
 func objection(outcome: OrderOutcome) -> LawJudgement.Objection:
-	return LawJudgement.objection(_state(), outcome)
+	return LawJudgement._objection(_state(), outcome)
 
 
 ## Moves with anything `ahead` reads of the reign for `law` but the decrees given since: a change key

@@ -43,7 +43,7 @@ static func of(repo: DataRepository, state: GameState) -> RealmBorders:
 ## The borders as they are now, the caller's own to keep or to hand to a thread. No state: the pack's.
 static func now(repo: DataRepository, state: GameState) -> RealmBorders:
 	if state == null:
-		return RealmBorders.new(repo, LandMap.of(repo).begins)
+		return RealmBorders.new(repo, LandMap.begins(repo))
 	return RealmBorders.new(repo, state.land)
 
 
@@ -83,9 +83,9 @@ func seams_of(kingdom_code: String) -> Array:
 		return __seams[kingdom_code]
 	var counted := __count_edges(__held_loops(kingdom_code))
 	var out: Array = []
-	for e in counted["order"]:
-		if int(counted["count"][e]) == 2:
-			out.append(PackedVector2Array([counted["point"][e[0]], counted["point"][e[1]]]))
+	for e in counted.order:
+		if counted.count[e] == 2:
+			out.append(PackedVector2Array([counted.point[e[0]], counted.point[e[1]]]))
 	__seams[kingdom_code] = out
 	return out
 
@@ -159,7 +159,7 @@ func province_loops(code: String) -> Array:
 		var row: Dictionary = __repo.cells.get(cell, {})
 		if row.is_empty():
 			continue
-		extra.append(MapEconomy.cell_polygon(__repo, row))
+		extra.append(MapEconomy._cell_polygon(__repo, row))
 	if extra.is_empty():
 		return pack
 	return __merge_loops(pack + extra)
@@ -174,9 +174,9 @@ func province_loops(code: String) -> Array:
 ## identity.
 static func __merge_loops(loops: Array) -> Array:
 	var counted := __count_edges(loops)
-	var edge_count: Dictionary = counted["count"]
-	var edge_order: Array = counted["order"]
-	var point_of: Dictionary = counted["point"]
+	var edge_count: Dictionary = counted.count
+	var edge_order: Array = counted.order
+	var point_of: Dictionary = counted.point
 	# Adjacency over the edges walked an odd number of times — the union's boundary.
 	var adjacent: Dictionary = {}
 	var boundary: Array = []
@@ -215,28 +215,31 @@ static func __merge_loops(loops: Array) -> Array:
 	return out
 
 
-## How many loops walk each undirected edge, in first-seen order, with a
-## representative point per vertex key. Once = the union's boundary, twice
+## The edges some loops walk.
+class __Edges:
+	extends RefCounted
+	var order: Array[Array] = []                 ## as first seen (__edge)
+	var count: Dictionary[Array, int] = {}       ## how many loops walk each
+	var point: Dictionary[Vector2i, Vector2] = {}   ## a vertex key (__key) -> where it is
+
+
+## The undirected edges of `loops`. Once = the union's boundary, twice
 ## = a seam between two provinces of the same owner.
-static func __count_edges(loops: Array) -> Dictionary:
-	var edge_count: Dictionary = {}
-	var edge_order: Array = []
-	var point_of: Dictionary = {}
+static func __count_edges(loops: Array) -> __Edges:
+	var out := __Edges.new()
 	for loop: PackedVector2Array in loops:
 		for i in loop.size():
 			var a := __key(loop[i])
 			var b := __key(loop[(i + 1) % loop.size()])
 			if a == b:
 				continue
-			point_of[a] = loop[i]
-			point_of[b] = loop[(i + 1) % loop.size()]
+			out.point[a] = loop[i]
+			out.point[b] = loop[(i + 1) % loop.size()]
 			var e := __edge(a, b)
-			if edge_count.has(e):
-				edge_count[e] = int(edge_count[e]) + 1
-			else:
-				edge_count[e] = 1
-				edge_order.append(e)
-	return {"count": edge_count, "order": edge_order, "point": point_of}
+			if not out.count.has(e):
+				out.order.append(e)
+			out.count[e] = out.count.get(e, 0) + 1
+	return out
 
 
 ## Vertex identity: Azgaar coordinates carry two decimals, so a hundredth of

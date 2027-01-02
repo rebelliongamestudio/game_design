@@ -6,7 +6,7 @@ extends RefCounted
 ## was and is no longer animated once he lies, so a field of bodies costs no more than the full blocks did.
 
 var _bodies: Array[Map3DFall.Body] = []  ## the fallen
-var _state: GameState  ## the game they fell in
+var _reign := 0  ## the reign they fell in
 
 
 ## A body (a group child taken out by Map3DFall.step_up) falls in `wait_s` seconds, by one of its arm's
@@ -69,9 +69,9 @@ func none() -> bool: return _bodies.is_empty()  ## no body lies on any field
 
 ## The battles as `game` has them: a body whose battle is over is let go, one of another game is gone.
 func watch(game: Map3DGameView) -> void:
-	var state := game.state()
-	if not is_same(state, _state):
-		_state = state
+	var reign := game.time.reign()
+	if reign != _reign:
+		_reign = reign
 		for body in _bodies:
 			if is_instance_valid(body.child.build.node):
 				body.child.build.node.queue_free()

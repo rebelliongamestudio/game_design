@@ -74,25 +74,24 @@ func __quiet() -> GameState:
 	var out := SuiteData.campaign(repo, 44)
 	for id: String in out.country.hazards.keys():
 		if out.country.hazards[id].kind == "Dearth":
-			Hazards.end_now(out, id)
+			Hazards._end_now(out, id)
 	return out
 
 
 func test_at_the_base_price_it_is_todays() -> void:
 	for pool: String in GoodWorth.POOLS:
-		assert_eq(CrownTrade.buy_permille(repo, state, pool, ME), 1250, pool)
 		assert_eq(CrownTrade.cost(repo, state, pool, ME, 1000), 1250, pool)
 	for pool: String in GoodWorth.POOLS:
 		assert_eq(CrownTrade.brings(repo, state, pool, ME, 1000), 690, pool + ": the factor's line, from 750 with empty barns")
-	assert_eq([CrownTrade.cart_cost(repo, state, "civil", ME), CrownTrade.cart_brings(repo, state, "civil", ME)], [25, 15])
-	assert_eq([CrownTrade.cart_cost(repo, state, "strategic", ME), CrownTrade.cart_brings(repo, state, "strategic", ME)], [100, 60])
+	assert_eq([CrownTrade.cart_cost(repo, state, "civil", ME), CrownTrade._cart_brings(repo, state, "civil", ME)], [25, 15])
+	assert_eq([CrownTrade.cart_cost(repo, state, "strategic", ME), CrownTrade._cart_brings(repo, state, "strategic", ME)], [100, 60])
 
 
 func test_what_the_crown_pays_is_rounded_up_and_what_it_gets_down() -> void:
 	var code := __provinces()[0]
 	for other: String in __provinces():
 		__shelf(other, "civil").price = 1001
-	assert_eq(CrownTrade.buy_permille(repo, state, "civil", code), 1252, "1251.25")
+	assert_eq(CrownTrade.cost(repo, state, "civil", code, 1000), 1252, "1251.25")
 	assert_eq(CrownTrade.cost(repo, state, "civil", code, 100), 126, "125.125, once")
 	assert_eq(CrownTrade.cost(repo, state, "civil", code, 4000), 5005, "not 4000 x 1252")
 	assert_eq(CrownTrade.brings(repo, state, "civil", code, 1000), 690, "from 750.75, rounded down once")
@@ -111,7 +110,7 @@ func test_the_realm_is_at_the_mean_of_its_prices_by_need() -> void:
 	assert_eq(CrownTrade.cost(repo, state, "civil", ME, 1000),
 		(1000 * priced * 1250 + weight * 1_000_000 - 1) / (weight * 1_000_000))
 	assert_eq(CrownTrade.brings(repo, state, "civil", ME, 1000),
-		GoodsFactor.pays(repo, state, "civil", 1000, mini(priced * 750 / weight, 800 * 1250)))
+		GoodsFactor._pays(repo, state, "civil", 1000, mini(priced * 750 / weight, 800 * 1250)))
 
 
 func test_a_sale_goes_on_that_market_and_its_price_follows() -> void:
@@ -127,7 +126,7 @@ func test_a_sale_goes_on_that_market_and_its_price_follows() -> void:
 	var shelf := state.market.provinces[code].civil
 	assert_eq(shelf.stock, stock + 4000, "on the market at once")
 	assert_eq(shelf.price, price, "the price moves at the month's end")
-	assert_eq(MarketCauses.units(shelf, "king"), 4000)
+	assert_eq(MarketCauses._units(shelf, "king"), 4000)
 	__month(state)
 	__month(twin)
 	assert_lte(state.market.provinces[code].civil.price, twin.market.provinces[code].civil.price - 80)
@@ -140,14 +139,14 @@ func test_a_market_keeps_a_month_for_its_people() -> void:
 	assert_eq(CrownTrade.for_sale(repo, state, "civil", code), 0)
 	var why := sys.validate(ActionRequest.make("GOODS_BUY", {"pool": "civil", "gold": 1, "market": code}), state)
 	assert_eq(Msg.key_of(why), "order.refused.market_keeps")
-	assert_string_contains(Words.text(NameAnswers.of(repo, state), why), "0 carts")
+	assert_string_contains(Words.text(NameAnswers._of(repo, state), why), "0 carts")
 	__shelf(code, "civil").stock = need * 1500 / 1000
 	var spare := CrownTrade.for_sale(repo, state, "civil", code)
 	assert_between(spare, 1, need / 2 + 1, "what is over a month")
 	assert_eq(__refusal("GOODS_BUY", {"pool": "civil", "gold": spare + 1, "market": code}), "order.refused.market_keeps")
 	assert_true(__order("GOODS_BUY", {"pool": "civil", "gold": spare, "market": code}).ok)
 	assert_eq(state.market.provinces[code].civil.stock, need, "a month is left, taken at once")
-	assert_eq(MarketCauses.units(state.market.provinces[code].civil, "king"), -spare)
+	assert_eq(MarketCauses._units(state.market.provinces[code].civil, "king"), -spare)
 
 
 func test_an_order_pays_and_tells_the_market_it_names() -> void:
@@ -157,7 +156,7 @@ func test_an_order_pays_and_tells_the_market_it_names() -> void:
 	assert_true(out.ok, str(out.error))
 	assert_eq(int(state.realm.treasury), 100000 - 144 - 1, "143.75, and the fee")
 	assert_eq(int(state.realm.grain), 100100)
-	var names := NameAnswers.of(repo, state)
+	var names := NameAnswers._of(repo, state)
 	var told := Words.text(names, out.effects[0].reason)
 	assert_string_contains(told, repo.province_label(code))
 	assert_string_contains(told, "29 gold a cart")
@@ -177,7 +176,7 @@ func test_what_is_bought_of_the_realm_is_taken_from_what_each_has_for_sale() -> 
 		var from := before[code] - __stocks("civil")[code]
 		assert_between(from, 0, spare[code], code)
 		assert_almost_eq(float(from), float(units) * spare[code] / all, 1.0, code)
-		assert_eq(MarketCauses.units(state.market.provinces[code].civil, "king"), -from, code)
+		assert_eq(MarketCauses._units(state.market.provinces[code].civil, "king"), -from, code)
 		taken += from
 	assert_eq(taken, units, "to the unit")
 
@@ -230,7 +229,7 @@ func test_no_sale_brings_more_than_the_cheapest_purchase() -> void:
 		for pool: String in GoodWorth.POOLS:
 			var cheapest := 1 << 30
 			for code: String in markets:
-				cheapest = mini(cheapest, CrownTrade.buy_permille(repo, state, pool, code))
+				cheapest = mini(cheapest, CrownTrade.cost(repo, state, pool, code, 1000))
 			for code: String in markets:
 				# the full price a sale is paid from, in millionths, before the factor's line takes its part
 				assert_lte(CrownTrade._sell_millionths(repo, state, pool, code), cheapest * 1000,
@@ -357,13 +356,13 @@ func test_the_ledger_buys_at_the_province_of_a_market_town() -> void:
 	var node := "market:" + market
 	var town := repo.market_towns[market]
 	var province := state.land.province_of_town(town)
-	var rows := Ledger.actions_for(repo, node, state)
+	var rows := Ledger._actions_for(repo, node, state)
 	assert_eq(rows.size(), 2)
 	for row: LedgerOrder in rows:
 		assert_eq(row.params_on(node)["market"], province)
-		var names := NameAnswers.of(repo, state)
-		assert_string_contains(Words.text(names, Ledger.line_of(repo, state, row, node)), "cart")
-		var hint := Words.text(names, Ledger.hint_of(repo, state, row, node))
+		var names := NameAnswers._of(repo, state)
+		assert_string_contains(Words.text(names, Ledger._line_of(repo, state, row, node)), "cart")
+		var hint := Words.text(names, Ledger._hint_of(repo, state, row, node))
 		assert_string_contains(hint, repo.province_label(province))
 		assert_string_contains(hint, "gold a cart")
 
@@ -371,9 +370,9 @@ func test_the_ledger_buys_at_the_province_of_a_market_town() -> void:
 func test_a_sale_line_names_what_a_cart_really_fetched() -> void:
 	var code := __province_needing(1927)
 	state.realm.lord_civil = 4000.0
-	var first := CrownTrade.cart_brings(repo, state, "civil", code)
+	var first := CrownTrade._cart_brings(repo, state, "civil", code)
 	var params := {"pool": "civil", "gold": 4000, "from": "lord", "market": code}
-	var paid := GoodsSellOrder.brings(repo, state, params)
+	var paid := GoodsSellOrder._brings(repo, state, params)
 	var average := roundi(float(paid) * GoodsFigure.units_a_cart("civil", repo) / 4000.0)
 	assert_lt(average, first, "premise: his price falls as his barns fill")
 	var out := __order("GOODS_SELL", params)
@@ -382,7 +381,7 @@ func test_a_sale_line_names_what_a_cart_really_fetched() -> void:
 	assert_eq(told.size(), 1)
 	assert_eq(int(told[0].delta), paid)
 	assert_eq(int(told[0].reason["params"]["price"]), average)
-	assert_string_contains(Words.text(NameAnswers.of(repo, state), told[0].reason), "at %d gold a cart" % average)
+	assert_string_contains(Words.text(NameAnswers._of(repo, state), told[0].reason), "at %d gold a cart" % average)
 
 
 func test_the_model_is_told_the_markets_it_may_name() -> void:
@@ -411,7 +410,7 @@ func __besiege(of: GameState, code: String) -> void:
 		Play.place(repo, of, regiment, at, ArmySystem.ORDER_GARRISON)
 	HostIntent.turn(repo, of, host, EnemyHost.MODE_SIEGE, "test")
 	of.force.host_to_write(host).aim(EnemyHost.KIND_TOWN, town)
-	EnemyHostMarch._ensure_deployments(repo, of)
+	EnemyHostMarch.ensure_deployments(repo, of)
 	assert_true(SiegeGround.besieged(repo, of, town), "premise: besieged")
 
 
@@ -430,7 +429,7 @@ func test_a_province_cut_off_does_not_trade_with_the_crown() -> void:
 		for order: String in ["GOODS_BUY", "GOODS_SELL"]:
 			var why := sys.validate(ActionRequest.make(order, {"pool": "civil", "gold": 20, "market": code}), state)
 			assert_eq(Msg.key_of(why), "order.refused.market_cut_off", order)
-			assert_string_contains(Words.text(NameAnswers.of(repo, state), why), repo.province_label(code))
+			assert_string_contains(Words.text(NameAnswers._of(repo, state), why), repo.province_label(code))
 			assert_eq(__refusal(order, {"pool": "civil", "gold": 20}), "", order + ": the realm's markets as a whole")
 		assert_eq(CrownTrade.for_sale(repo, state, "civil", ME), for_all)
 
@@ -441,14 +440,14 @@ func test_advice_to_buy_no_more_than_is_for_sale_is_still_given() -> void:
 		__shelf(code, "civil").stock = __need(code, "civil")
 	__shelf(__provinces()[0], "civil").stock += step * 2 + 1
 	assert_eq(CrownTrade.for_sale(repo, state, "civil", ME), step * 2 + 1)
-	var concern := {"metric": "grain", "seat": "steward", "told": "grain", "value": 0.0, "line": 100000.0}
+	var concern := Concern.new("steward", "grain", 0.0, 100000.0)
 	state.realm.grain = 0.0
 	var offers := SuggestionGenerator.new(repo, sys)._candidates_for(concern, state).filter(
-		func(offer: Dictionary) -> bool: return offer["pitch_key"] == "buy_grain")
+		func(offer: Suggestion) -> bool: return offer.pitch_key == "buy_grain")
 	assert_eq(offers.size(), 1)
 	if offers.size() == 1:
-		assert_eq(int(offers[0]["request"].params["gold"]), step * 2, "in whole steps")
-		assert_eq(Msg.key_of(sys.validate(offers[0]["request"], state)), "")
+		assert_eq(int(offers[0].request.params["gold"]), step * 2, "in whole steps")
+		assert_eq(Msg.key_of(sys.validate(offers[0].request, state)), "")
 
 
 func test_the_ledgers_quote_is_what_the_treasury_then_pays() -> void:
@@ -458,8 +457,8 @@ func test_the_ledgers_quote_is_what_the_treasury_then_pays() -> void:
 	for pool: String in GoodWorth.POOLS:
 		__shelf(province, pool).price = 1730
 		__shelf(province, pool).stock += 4000
-	for row: LedgerOrder in Ledger.actions_for(repo, node, state):
-		var total := int(Ledger.hint_of(repo, state, row, node)["params"]["total"])
+	for row: LedgerOrder in Ledger._actions_for(repo, node, state):
+		var total := int(Ledger._hint_of(repo, state, row, node)["params"]["total"])
 		var before := int(state.realm.treasury)
 		assert_true(sys.execute(ActionRequest.make(row.action_code, row.params_on(node)), state).ok)
 		assert_eq(before - int(state.realm.treasury), total, str(row.params_on(node)))
@@ -485,6 +484,6 @@ func test_the_army_pays_the_provinces_price() -> void:
 		var line := SupplyLine.new()
 		var treasury := int(at.realm.treasury)
 		var drawn := SupplyLines._draw_from_town(repo, at, town, 1000, line)
-		assert_eq(int(drawn["house"]), 1000, "price %d" % case[0])
+		assert_eq(drawn.house, 1000, "price %d" % case[0])
 		assert_eq(treasury - int(at.realm.treasury), 1000 * case[1] / 1000, "price %d" % case[0])
 		assert_eq(at.market.fingerprints(), markets, "the goods lie in the house's own store")

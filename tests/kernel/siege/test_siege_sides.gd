@@ -28,7 +28,7 @@ func _label(town: String) -> String:
 ## The last manor_log line of `cell`.
 func _last_reason(s: GameState, cell: int) -> String:
 	var lines: Array = s.country.manor_log.filter(func(m: Change.Entry) -> bool: return int(m.about) == cell)
-	return "" if lines.is_empty() else Words.text(NameAnswers.of(repo, s), lines[-1].reason)
+	return "" if lines.is_empty() else Words.text(NameAnswers._of(repo, s), lines[-1].reason)
 
 
 ## A land unit of the crown's, not `but`, with men.
@@ -68,7 +68,7 @@ func _occupied() -> Dictionary:
 	HostIntent.turn(repo, s, main, "SIEGE", "test")
 	record.target_kind = "town"
 	record.target_id = town
-	EnemyHostMarch._ensure_deployments(repo, s)
+	EnemyHostMarch.ensure_deployments(repo, s)
 	var before := {}
 	for cell: int in SiegeSystem._taken_cells(repo, s, town):
 		before[cell] = MapManors.owner_of(repo, s, cell)
@@ -102,7 +102,7 @@ func test_capture_writes_one_occupation() -> void:
 	assert_eq(cells.size(), (f.before as Dictionary).size(), "every taken manor kept")
 	for cell: int in f.before:
 		assert_eq(String(cells.get(str(cell), "")), String(f.before[cell]), "manor %d's house before" % cell)
-		assert_eq(_last_reason(s, cell), "taken by %s: siege of %s" % [Words.text(NameAnswers.of(repo, s), SiegeSystem.host_label(repo, s, f.main)),
+		assert_eq(_last_reason(s, cell), "taken by %s: siege of %s" % [Words.text(NameAnswers._of(repo, s), SiegeSystem.host_label(repo, s, f.main)),
 			_label(town)], "the occupation's reason")
 	assert_eq(MapOwnership.town_holder(repo, s, town), raider, "held by its occupier")
 	assert_true(ArmySeats.holds(repo, s, raider, town), "the occupier holds it")
@@ -154,7 +154,7 @@ func test_a_crown_record_has_the_shared_day() -> void:
 		assert_eq(int(days[0]["attack"]), a)
 		assert_eq(int(days[0]["defend"]), d)
 	assert_eq(rec.days, 1)
-	assert_eq(LettersOfTheDay.told_in(repo, ev, LettersOfTheDay.Teller.BATTLE).filter(func(e: SiegeNews) -> bool:
+	assert_eq(LettersOfTheDay._told_in(repo, ev, LettersOfTheDay._Teller.BATTLE).filter(func(e: SiegeNews) -> bool:
 		return e.kind.begins_with("siege_ours_")), [] as Array[SiegeNews], "no letter of the crown's own yet")
 
 
@@ -167,7 +167,7 @@ func test_crown_record_storms_only_by_order() -> void:
 	rec.quiet_days = 100
 	rec.breach = true
 	assert_true(SiegeStorm.possible(repo, s, rec), "the town can be stormed")
-	HostSieges.settle_day(repo, s)
+	SiegesDay.settle_day(repo, s)
 	assert_false(rec.assault_due, "no assault without an order")
 	assert_false(rec.assault)
 
@@ -183,7 +183,7 @@ func test_foe_held_town_is_retaken_through_the_shared_path() -> void:
 	var id := _crown_besieges(s, town, f.crown)
 	var ev := Play.sieges_day(repo, s, Play.storm_won(repo, s, town))
 	var back := "liberated: %s's royal army retook %s from %s" % [repo.realm_label("player_realm"), _label(town),
-		Words.text(NameAnswers.of(repo, s), SiegeSystem.host_label(repo, s, f.main))]
+		Words.text(NameAnswers._of(repo, s), SiegeSystem.host_label(repo, s, f.main))]
 	for cell: int in f.before:
 		assert_eq(MapManors.owner_of(repo, s, cell), String(f.before[cell]), "manor %d back to its house" % cell)
 		assert_eq(_last_reason(s, cell), back, "the liberation's reason")
@@ -196,7 +196,7 @@ func test_foe_held_town_is_retaken_through_the_shared_path() -> void:
 	var taken := _of(ev, "siege_ours_taken")
 	assert_eq(taken.size(), 1, "taken")
 	if taken.size() == 1:
-		assert_eq(Words.text(NameAnswers.of(repo, s), taken[0]["reason"]), back)
+		assert_eq(Words.text(NameAnswers._of(repo, s), taken[0]["reason"]), back)
 		assert_eq(int(taken[0]["garrison_out"]), ArmySystem.live_regiments(repo, s, f.main).size())
 	assert_false(ev.any(func(e: SiegeNews) -> bool: return e is SiegeNews.Cost),
 		"the crown lost nothing")

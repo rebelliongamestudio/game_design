@@ -178,7 +178,7 @@ func __besiege(one: GameState, code: String) -> void:
 		Play.place(data, one, c, at, ArmySystem.ORDER_GARRISON)
 	HostIntent.turn(data, one, host, EnemyHost.MODE_SIEGE, "test")
 	one.force.host_to_write(host).aim(EnemyHost.KIND_TOWN, town)
-	EnemyHostMarch._ensure_deployments(data, one)
+	EnemyHostMarch.ensure_deployments(data, one)
 	assert_true(SiegeGround.besieged(data, one, town), "besieged")
 	assert_eq(ArmyGround.garrison_town(data, one, code), town)
 
@@ -216,7 +216,7 @@ func test_the_kins_feud_does_not_heal() -> void:
 	Character.edit_of(s, EDGAR).opinion = 100
 	assert_eq(FactionSystem.resolve_of(s, EDGAR, DUKE),
 		clampi(50 + roundi((Tie.feeling(s, EDGAR, DUKE) - fell) / 2.0), 0, 100))
-	assert_eq(SaveLoad.state_hash(SuiteData.reloaded(s)), SaveLoad.state_hash(s))
+	assert_eq(SaveLoad._state_hash(SuiteData.reloaded(s)), SaveLoad._state_hash(s))
 
 
 ## Kin with no love for him have no feud over him, and one without kin leaves none.
@@ -227,11 +227,11 @@ func test_who_does_not_take_it_up() -> void:
 
 
 func test_the_ledger_says_it_in_both_languages() -> void:
-	var said := sys.execute(__exile(ANSEL), __settled(s)).effects.map(func(e: Effect) -> String: return Words.text(NameAnswers.of(data, s), e.line(data)))
+	var said := sys.execute(__exile(ANSEL), __settled(s)).effects.map(func(e: Effect) -> String: return Words.text(NameAnswers._of(data, s), e.line(data)))
 	assert_has(said, "Ser Ansel Harrow is taken to the border, and may not come back")
 	TranslationServer.set_locale("zh")
 	for key: String in ["punish_king", "punish_bad_mode"]:
-		assert_ne(Words.text(NameAnswers.of(data, s), Msg.make("order.refused." + key)), "order.refused." + key)
+		assert_ne(Words.text(NameAnswers._of(data, s), Msg.make("order.refused." + key)), "order.refused." + key)
 
 
 ## A cell takes the same things from him as exile, and his kin the same; but the king holds him, and

@@ -77,3 +77,44 @@ func test_the_realm_tints_mask_covers_the_gambeson_only() -> void:
 		if byte > 127:
 			stray += 1
 	assert_eq(stray, 0, "nothing of the mask on the gear")
+
+
+## He is the militiaman's man in the same mail collar, so the scene draws its rings with the same tile, in metres.
+func test_the_collars_mail_is_the_militiamans_rings() -> void:
+	var ring: Array[float] = []
+	var mats: Array[StandardMaterial3D] = []
+	for arm: String in ["archers", "militia"]:
+		var figure := (load("res://scenes/models/units/%s.tscn" % arm) as PackedScene).instantiate() as Node3D
+		autofree(figure)
+		var mesh: MeshInstance3D = Map3DUnits.meshes(figure)[0]
+		mats.append(mesh.get_active_material(0) as StandardMaterial3D)
+		ring.append(_ring_size(mesh.mesh))
+	for p: String in ["detail_enabled", "detail_albedo", "detail_normal", "detail_blend_mode", "detail_uv_layer", "uv2_scale"]:
+		assert_eq(mats[0].get(p), mats[1].get(p), p)
+	assert_almost_eq(ring[0], ring[1], ring[1] * 0.03, "a ring is as large on both")
+	var mail := mats[0].detail_mask.get_image()
+	var dye := (load("res://assets/3D/units/archers/archers_tunic_mask.png") as Texture2D).get_image()
+	for image: Image in [mail, dye]:
+		image.decompress()
+	assert_eq(mail.get_size(), dye.get_size(), "in the atlas's frame")
+	var both := 0
+	for y in range(0, mail.get_height(), 4):
+		for x in range(0, mail.get_width(), 4):
+			both += int(mail.get_pixel(x, y).r > 0.5 and dye.get_pixel(x, y).r > 0.5)
+	assert_eq(both, 0, "the realm's colour does not lie on the rings")
+
+
+## Metres of the rings' map to a metre of mail.
+func _ring_size(mesh: Mesh) -> float:
+	var of := mesh.surface_get_arrays(0)
+	var at: PackedVector3Array = of[Mesh.ARRAY_VERTEX]
+	var uv: PackedVector2Array = of[Mesh.ARRAY_TEX_UV2]
+	var ids: PackedInt32Array = of[Mesh.ARRAY_INDEX]
+	var laid := 0.0
+	var true_size := 0.0
+	for i in range(0, ids.size(), 3):
+		var flat := absf((uv[ids[i + 1]] - uv[ids[i]]).cross(uv[ids[i + 2]] - uv[ids[i]]))
+		if flat > 1e-9:
+			laid += flat
+			true_size += (at[ids[i + 1]] - at[ids[i]]).cross(at[ids[i + 2]] - at[ids[i]]).length()
+	return sqrt(laid / true_size)

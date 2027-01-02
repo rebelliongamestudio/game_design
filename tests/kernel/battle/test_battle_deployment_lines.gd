@@ -1,5 +1,5 @@
 extends GutTest
-## The walk of a battle's units to their cells (BattleDeployment.deploy_day). Hand-computed with
+## The walk of a battle's units to their cells (BattleDeployment._deploy_day). Hand-computed with
 ## battle_cell_m 3000, battle_line_gap_m 100, battle_standoff_gap_m 3000 and battle_deploy_step_m 3500
 ## (data/battle/balance.csv): the two fronts of a file stand 6000 m from centre to centre in the
 ## stand-off and 3100 m once the lines have closed.
@@ -79,7 +79,7 @@ func _at(f: Dictionary, code: String) -> Vector2i:
 
 func _day(f: Dictionary) -> void:
 	f.state.day += 1
-	BattleDeployment.deploy_day(f.repo, f.state, f.battle)
+	BattleDeployment._deploy_day(f.repo, f.state, f.battle)
 
 
 func test_two_with_no_standoff_draw_up_on_the_day_of_contact() -> void:
@@ -146,7 +146,7 @@ func test_a_seated_or_captured_unit_does_not_step() -> void:
 	Regiment.edit_of(g.state, g.enemy).tie.captured = true
 	_day(g)
 	assert_eq(_at(g, g.enemy), Vector2i.ZERO)
-	assert_eq(BattleLines.cell_of(g.battle, g.enemy), {}, "a captured unit holds no cell")
+	assert_null(BattleLines.cell_of(g.battle, g.enemy), "a captured unit holds no cell")
 
 
 func test_the_line_does_not_turn_with_a_unit_that_strays() -> void:
@@ -204,14 +204,14 @@ func test_retreat_order_stops_both_sides() -> void:
 
 func test_once_per_day_and_save_roundtrip() -> void:
 	var f := _fixture()
-	BattleDeployment.deploy_day(f.repo, f.state, f.battle)
+	BattleDeployment._deploy_day(f.repo, f.state, f.battle)
 	assert_eq(_at(f, f.a), Vector2i(8500, 0), "the day of contact was its deployment day")
 	var back := BattleScenario.roundtrip(f.state)
 	assert_eq(back.battle.battles[0].to_dict(), f.battle.to_dict(), "cells, ground and formed days survive the save")
-	BattleDeployment.deploy_day(f.repo, back, back.battle.battles[0])
+	BattleDeployment._deploy_day(f.repo, back, back.battle.battles[0])
 	assert_eq(Units.at_m(f.repo, back, f.a), Vector2i(8500, 0), "nor does a loaded game walk twice")
 	back.day += 1
-	BattleDeployment.deploy_day(f.repo, back, back.battle.battles[0])
+	BattleDeployment._deploy_day(f.repo, back, back.battle.battles[0])
 	assert_eq(Units.at_m(f.repo, back, f.a), Vector2i(7550, 0))
 
 
@@ -242,7 +242,7 @@ func test_friends_pass_through_each_other_a_foe_stops() -> void:
 			_stand(f, b, Vector2i(11500, 0))
 			assert_true(BattleContacts._join(f.repo, f.state, f.battle.id, b, "att"))
 		_day(f)
-		assert_eq(BattleLines.cell_of(f.battle, f.a), {"line": BattleCells.FRONT, "file": 0})
+		assert_eq(BattleLines.cell_of(f.battle, f.a).to_dict(), {"line": BattleCells.FRONT, "file": 0})
 		assert_eq(_at(f, f.a), Vector2i(12000, 0) if foe else Vector2i(10000, 0),
 			"one whole cell from a foe's centre" if foe else "straight through the friend before it")
 

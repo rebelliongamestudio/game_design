@@ -13,12 +13,12 @@ extends RefCounted
 static func open() -> void:
 	if NewsBus.table() != null:
 		return
-	var game := table()
+	var game := _table()
 	assert(game.faults([]).is_empty(), "the table of news: " + ", ".join(game.faults([])))
 	NewsBus.use(game)
 
 
-static func table() -> NewsTable:
+static func _table() -> NewsTable:
 	const ON_TURN := NewsTable.ON_TURN
 	const WAKE := NewsTable.WAKE
 	return NewsTable.new([MarchListener, PostListener, BattleListener, RegimentsListener, SiegeListener, EnemyListener, CouncilListener, LettersListener,
@@ -26,6 +26,7 @@ static func table() -> NewsTable:
 		OrdersLapsed: {MarchListener: WAKE, BattleListener: WAKE, RegimentsListener: WAKE},
 		DevelopmentTierMoved: {CouncilListener: WAKE},
 		TownFell: {CouncilListener: WAKE},
+		PersonGone: {CouncilListener: WAKE},
 		ThingMastered: {CouncilListener: WAKE, LettersListener: WAKE},
 		LearningOpens: {LettersListener: WAKE},
 		WallStands: {PostListener: WAKE},

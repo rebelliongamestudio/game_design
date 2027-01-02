@@ -11,7 +11,7 @@ extends RefCounted
 ## slot each time, never a code a previous map already resolved.
 static func load_map(repo: DataRepository, id: String) -> bool:
 	if not repo.maps.has(id):
-		DataRepository.last_error = "unknown map_id: " + id
+		DataCsv.last_error = "unknown map_id: " + id
 		return false
 	var pack := repo.maps[id]
 	var dir := pack.data_dir
@@ -108,7 +108,7 @@ static func load_map(repo: DataRepository, id: String) -> bool:
 				repo.arms_bindings[String(r["key"])] = String(r["arms"])):
 		return false
 	if not DataCsv.read_lines(dir + "/political/manors.csv", func(line: CsvLine) -> void:
-			var manor := ManorPlace.of(line)
+			var manor := ManorPlace._of(line)
 			repo.manors[manor.cell_id] = manor):
 		return false
 	for cell: int in repo.manors:
@@ -169,22 +169,22 @@ static func __is_in_pack(repo: DataRepository, kind: String, code: String) -> bo
 ## What the land is, and what of note stands or is amiss on it.
 static func __load_ground(repo: DataRepository, dir: String) -> bool:
 	return DataCsv.read_lines(dir + "/geography/biomes.csv", func(line: CsvLine) -> void:
-			var biome := Biome.of(line)
+			var biome := Biome._of(line)
 			repo.biomes[biome.biome_id] = biome) \
 		and DataCsv.read_lines(dir + "/geography/markers.csv", func(line: CsvLine) -> void:
-			var marker := MapMarker.of(line)
+			var marker := MapMarker._of(line)
 			repo.markers[marker.marker_code] = marker) \
 		and DataCsv.read_lines(dir + "/society/zones.csv", func(line: CsvLine) -> void:
-			var zone := HazardZone.of(line)
+			var zone := HazardZone._of(line)
 			repo.zones[zone.zone_code] = zone)
 
 
 static func __load_peoples(repo: DataRepository, dir: String) -> bool:
 	return DataCsv.read_lines(dir + "/society/cultures.csv", func(line: CsvLine) -> void:
-			var culture := Culture.of(line)
+			var culture := Culture._of(line)
 			repo.cultures[culture.culture_code] = culture) \
 		and DataCsv.read_lines(dir + "/society/religions.csv", func(line: CsvLine) -> void:
-			var religion := Religion.of(line)
+			var religion := Religion._of(line)
 			repo.religions[religion.religion_code] = religion) \
 		and DataCsv.read_lines(dir + "/political/diplomacy.csv", func(line: CsvLine) -> void:
 			repo.pack_stances["%s>%s" % [line.text("kingdom_code"), line.text("other_code")]] = line.text("stance"))
@@ -192,7 +192,7 @@ static func __load_peoples(repo: DataRepository, dir: String) -> bool:
 
 static func __load_trade(repo: DataRepository, dir: String) -> bool:
 	return DataCsv.read_lines(dir + "/economy/goods.csv", func(line: CsvLine) -> void:
-			var good := GoodKind.of(line)
+			var good := GoodKind._of(line)
 			repo.goods[good.good_code] = good) \
 		and DataCsv.read_lines(dir + "/economy/markets.csv", func(line: CsvLine) -> void:
 			repo.market_towns[line.text("market_id")] = line.text("center_burg")) \
@@ -208,7 +208,7 @@ static func __load_trade(repo: DataRepository, dir: String) -> bool:
 ## The kingdoms, the provinces and the towns: each an object of its political and its economy row.
 static func __load_places(repo: DataRepository, dir: String) -> bool:
 	if not DataCsv.read_lines(dir + "/political/kingdoms.csv", func(line: CsvLine) -> void:
-			repo.kingdoms[line.text("kingdom_code")] = Kingdom.of(line)):
+			repo.kingdoms[line.text("kingdom_code")] = Kingdom._of(line)):
 		return false
 	# The export mixes in modern offices and titles of persons (Department, Margrave).
 	var forms: Dictionary[String, String] = {}
@@ -216,28 +216,28 @@ static func __load_places(repo: DataRepository, dir: String) -> bool:
 			forms[line.text("export_form")] = line.text("form")):
 		return false
 	if not DataCsv.read_lines(dir + "/political/provinces.csv", func(line: CsvLine) -> void:
-			var province := MapProvince.of(line)
+			var province := MapProvince._of(line)
 			province.form = forms.get(province.form, province.form)
 			repo.provinces[province.code] = province
 			repo.provinces_by_id[province.id] = province):
 		return false
 	if not DataCsv.read_lines(dir + "/political/burgs.csv", func(line: CsvLine) -> void:
-			repo.burgs[line.text("burg_code")] = Burg.of(line)):
+			repo.burgs[line.text("burg_code")] = Burg._of(line)):
 		return false
 	if not DataCsv.read_lines(dir + "/economy/kingdoms.csv", func(line: CsvLine) -> void:
 			var kingdom: Kingdom = __named(repo.kingdoms, line, "kingdom_code")
 			if kingdom != null:
-				kingdom.read_economy(line)):
+				kingdom._read_economy(line)):
 		return false
 	if not DataCsv.read_lines(dir + "/economy/provinces.csv", func(line: CsvLine) -> void:
 			var province: MapProvince = __named(repo.provinces, line, "province_code")
 			if province != null:
-				province.read_economy(line)):
+				province._read_economy(line)):
 		return false
 	return DataCsv.read_lines(dir + "/economy/burgs.csv", func(line: CsvLine) -> void:
 			var burg: Burg = __named(repo.burgs, line, "burg_code")
 			if burg != null:
-				burg.read_economy(line))
+				burg._read_economy(line))
 
 
 ## The pack's arms, and what each kingdom musters of them.
@@ -250,7 +250,7 @@ static func __muster(repo: DataRepository, dir: String) -> bool:
 	return DataCsv.read_lines(dir + "/military/kingdoms.csv", func(line: CsvLine) -> void:
 		var kingdom: Kingdom = __named(repo.kingdoms, line, "kingdom_code")
 		if kingdom != null:
-			kingdom.read_military(line, arms)) \
+			kingdom._read_military(line, arms)) \
 		and DataCsv.read_lines(dir + "/military/regiments.csv", func(line: CsvLine) -> void:
 			var regiment := OpeningRegiment.of(line, arms)
 			repo.opening_regiments[regiment.regiment_code] = regiment)
@@ -262,7 +262,7 @@ static func __add_landless(repo: DataRepository, line: CsvLine) -> void:
 	var last := 0
 	for code in repo.kingdoms:
 		last = maxi(last, repo.kingdoms[code].id)
-	var realm := Kingdom.landless(line, last + 1, repo.arms.keys())
+	var realm := Kingdom._landless(line, last + 1, repo.arms.keys())
 	var enemies := line.parts("enemy_of").map(repo.resolve_realm)
 	for code in repo.kingdoms:
 		var stance := "Enemy" if code in enemies else "Neutral"
@@ -284,18 +284,18 @@ static func __add_province_border_loop(repo: DataRepository, r: Dictionary) -> v
 	var code := String(r["province_code"])
 	if not repo.province_borders.has(code):
 		repo.province_borders[code] = []
-	(repo.province_borders[code] as Array).append(MapGeometry.parse_points(String(r["points"])))
+	(repo.province_borders[code] as Array).append(MapGeometry._parse_points(String(r["points"])))
 
 
 static func __add_border_loop(repo: DataRepository, r: Dictionary) -> void:
 	var code := String(r["kingdom_code"])
 	if not repo.borders.has(code):
 		repo.borders[code] = []
-	(repo.borders[code] as Array).append(MapGeometry.parse_points(String(r["points"])))
+	(repo.borders[code] as Array).append(MapGeometry._parse_points(String(r["points"])))
 
 
 static func __with_polyline(r: Dictionary) -> Dictionary:
-	var pts := MapGeometry.parse_points(String(r["points"]))
+	var pts := MapGeometry._parse_points(String(r["points"]))
 	r["polyline"] = pts
 	r["bbox"] = MapGeometry.bounds(pts)
 	return r

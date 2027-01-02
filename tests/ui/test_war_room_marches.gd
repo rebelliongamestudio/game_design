@@ -13,9 +13,9 @@ func test_the_clock_cannot_run_in_the_room_so_a_drawn_march_always_arms() -> voi
 	assert_eq(session.clock.speed, 0, "nothing starts the clock in the room")
 	var screen := r.war_room_screen()
 	var p := _land_piece(screen)
-	var code := String(p["code"])
-	var to := _land_near(screen, p["at"])
-	screen.view().plan_input().order_drawn.emit([code], PackedVector2Array([p["at"], to]), 0.01)
+	var code := p.code
+	var to := _land_near(screen, p.at)
+	screen.view().plan_input().order_drawn.emit([code], PackedVector2Array([p.at, to]), 0.01)
 	assert_eq(screen.orders().aiming(), code, "the march is armed")
 	screen.orders().withdraw_aim()
 
@@ -26,22 +26,22 @@ func test_a_committed_march_pencils_a_draft_pennant() -> void:
 	await wait_process_frames(2)
 	session.clock.set_speed(0)
 	var screen := r.war_room_screen()
-	var p: Dictionary = {}
-	for q: Dictionary in WarRoom.on_sheet(session.kernel.data, session.kernel.state, screen.view().sheet_index()):
-		if not bool(q["naval"]):
+	var p: WarRoom.Piece = null
+	for q in WarRoom._on_sheet(session.kernel.data, session.kernel.state, screen.view().sheet_index()):
+		if not q.naval:
 			p = q
 			break
-	var code := String(p["code"])
+	var code := p.code
 	screen.orders().aim_for(code)
 	assert_eq(screen.orders().aiming(), code)
-	var to: Vector2 = (p["at"] as Vector2) + Vector2(6.0, 0.0)
+	var to: Vector2 = p.at + Vector2(6.0, 0.0)
 	if MapEconomy.cell_at(session.kernel.data, to) < 0:
-		to = (p["at"] as Vector2) + Vector2(0.0, 6.0)
+		to = p.at + Vector2(0.0, 6.0)
 	screen.view().ground_clicked.emit(to, Vector2(100, 100))
 	screen.orders().shown_confirm().confirm_button().pressed.emit()
 	await wait_process_frames(2)
 	assert_true(WarDraft.of(session.kernel.state, code).is_march(), "the war room pencils a draft")
-	assert_true(WarRoom.pennant_of(session.kernel.data, session.kernel.state, code).is_empty(), "no courier rides for a draft")
+	assert_null(WarRoom._pennant_of(session.kernel.data, session.kernel.state, code), "no courier rides for a draft")
 	var pennants: WarPennants = screen.view().get_node("%Pennants")
 	assert_not_null(pennants.pennant(code + "_draft"))
 	assert_eq((pennants.pennant(code + "_draft").get_node("Slip") as Label3D).text, "draft")
@@ -58,9 +58,9 @@ func test_a_real_blue_arrow_drawn_for_a_selected_piece_pencils_its_march() -> vo
 	var screen := r.war_room_screen()
 	var view := screen.view()
 	var p := _land_piece(screen)
-	var code := String(p["code"])
-	var from: Vector2 = p["press"]
-	var to: Vector2 = view.screen_pos_of_px(_land_near(screen, p["drawn"], LookTables.number("war_plan_min_len_px") + 16.0))
+	var code := p.code
+	var from: Vector2 = p.press
+	var to: Vector2 = view.screen_pos_of_px(_land_near(screen, p.drawn, LookTables.number("war_plan_min_len_px") + 16.0))
 	_real_press(view, from, true)
 	_real_press(view, from, false)
 	assert_true(code in view.plan_input().sel, "the click selected it")
@@ -80,7 +80,7 @@ func test_a_real_blue_arrow_drawn_for_a_selected_piece_pencils_its_march() -> vo
 	screen.orders().shown_confirm().confirm_button().pressed.emit()
 	await wait_process_frames(2)
 	assert_true(WarDraft.of(session.kernel.state, code).is_march(), "the war room pencils a draft")
-	assert_true(WarRoom.pennant_of(session.kernel.data, session.kernel.state, code).is_empty(), "no courier rides for a draft")
+	assert_null(WarRoom._pennant_of(session.kernel.data, session.kernel.state, code), "no courier rides for a draft")
 	assert_not_null((view.get_node("%Pennants") as WarPennants).pennant(code + "_draft"))
 	assert_eq(session.kernel.state.orders.war_plans.rev, 0, "an order is no mark on the paper")
 
@@ -95,10 +95,10 @@ func test_a_march_drawn_for_two_pencils_two_drafts_with_their_supply_town() -> v
 	var screen := r.war_room_screen()
 	var view := screen.view()
 	var codes: Array = []   # two land units on the laid sheet that may march
-	for q: Dictionary in WarRoom.on_sheet(session.kernel.data, session.kernel.state, view.sheet_index(), view.drawn()):
-		var reg := Units.row(session.kernel.data, String(q["code"]), session.kernel.state)
-		if not bool(q["naval"]) and ArmyRoute.base_pace_km(session.kernel.data, reg) > 0 and Msg.is_ok(ArmyOrderChecks.refusal(session, screen.orders().drafting, "ARMY_MARCH", String(q["code"]))):
-			codes.append(String(q["code"]))
+	for q in WarRoom._on_sheet(session.kernel.data, session.kernel.state, view.sheet_index(), view.drawn()):
+		var reg := Units.row(session.kernel.data, q.code, session.kernel.state)
+		if not q.naval and ArmyRoute.base_pace_km(session.kernel.data, reg) > 0 and Msg.is_ok(ArmyOrderChecks.refusal(session, screen.orders().drafting, "ARMY_MARCH", q.code)):
+			codes.append(q.code)
 	codes = codes.slice(0, 2)
 	assert_eq(codes.size(), 2)
 	var start := Units.position_of(session.kernel.data, session.kernel.state, Units.row(session.kernel.data, codes[0], session.kernel.state))
@@ -144,10 +144,10 @@ func test_a_regiment_unticked_on_the_confirm_stays() -> void:
 	var screen := r.war_room_screen()
 	var view := screen.view()
 	var codes: Array = []   # two land units on the laid sheet that may march
-	for q: Dictionary in WarRoom.on_sheet(session.kernel.data, session.kernel.state, view.sheet_index(), view.drawn()):
-		var reg := Units.row(session.kernel.data, String(q["code"]), session.kernel.state)
-		if not bool(q["naval"]) and ArmyRoute.base_pace_km(session.kernel.data, reg) > 0 and Msg.is_ok(ArmyOrderChecks.refusal(session, screen.orders().drafting, "ARMY_MARCH", String(q["code"]))):
-			codes.append(String(q["code"]))
+	for q in WarRoom._on_sheet(session.kernel.data, session.kernel.state, view.sheet_index(), view.drawn()):
+		var reg := Units.row(session.kernel.data, q.code, session.kernel.state)
+		if not q.naval and ArmyRoute.base_pace_km(session.kernel.data, reg) > 0 and Msg.is_ok(ArmyOrderChecks.refusal(session, screen.orders().drafting, "ARMY_MARCH", q.code)):
+			codes.append(q.code)
 	codes = codes.slice(0, 2)
 	var start := Units.position_of(session.kernel.data, session.kernel.state, Units.row(session.kernel.data, codes[0], session.kernel.state))
 	var to := _land_near(screen, start)
@@ -172,8 +172,8 @@ func test_a_drag_on_the_planned_line_bends_it_into_the_draft() -> void:
 	var screen := r.war_room_screen()
 	var view := screen.view()
 	var p := _land_piece(screen)
-	var code := String(p["code"])
-	var to := _land_near(screen, p["at"])
+	var code := p.code
+	var to := _land_near(screen, p.at)
 	screen.orders().aim_for(code)
 	view.ground_clicked.emit(to, Vector2(100, 100))
 	assert_not_null(screen.orders().shown_confirm())
@@ -206,8 +206,8 @@ func test_a_click_on_a_riding_pennant_offers_edit_and_a_pencilled_cancel() -> vo
 	var screen := r.war_room_screen()
 	var view := screen.view()
 	var p := _land_piece(screen)
-	var code := String(p["code"])
-	var to := _land_near(screen, p["drawn"])
+	var code := p.code
+	var to := _land_near(screen, p.drawn)
 	assert_true((session.run(&"try_execute", [ActionRequest.make("ARMY_MARCH", {"regiment": code, "x": to.x, "y": to.y})]) as OrderOutcome).ok,
 		"a march sent from the 3D map")
 	await wait_process_frames(2)
@@ -236,9 +236,9 @@ func test_a_click_on_a_draft_pennant_offers_edit_and_strike() -> void:
 	var screen := r.war_room_screen()
 	var view := screen.view()
 	var p := _land_piece(screen)
-	var code := String(p["code"])
+	var code := p.code
 	screen.orders().aim_for(code)
-	view.ground_clicked.emit(_land_near(screen, p["drawn"]), Vector2(100, 100))
+	view.ground_clicked.emit(_land_near(screen, p.drawn), Vector2(100, 100))
 	screen.orders().shown_confirm().confirm_button().pressed.emit()
 	await wait_process_frames(2)
 	var hit: Dictionary = (view.get_node("%Pennants") as WarPennants).screen_hits(
@@ -262,7 +262,7 @@ func test_an_order_on_the_map_sets_the_rooms_draft_aside_and_says_so() -> void:
 	r.bottom_bar().button("WAR ROOM").pressed.emit()
 	await wait_process_frames(2)
 	session.clock.set_speed(0)
-	var code := String(_land_piece(r.war_room_screen())["code"])
+	var code := _land_piece(r.war_room_screen()).code
 	session.run(&"plant_draft", [code, WarDraft.march(session.kernel.data, _land_near(r.war_room_screen(),
 		Units.position_of(session.kernel.data, session.kernel.state, Units.row(session.kernel.data, code, session.kernel.state))))])
 	r.war_room_screen().close(false)
@@ -286,8 +286,8 @@ func test_a_sheet_roll_gives_the_pending_march_up() -> void:
 	var screen := r.war_room_screen()
 	var view := screen.view()
 	var p := _land_piece(screen)
-	view.plan_input().order_drawn.emit([String(p["code"])], PackedVector2Array([p["drawn"], _land_near(screen, p["drawn"])]), 0.01)
-	assert_eq(screen.orders().aiming(), String(p["code"]))
+	view.plan_input().order_drawn.emit([p.code], PackedVector2Array([p.drawn, _land_near(screen, p.drawn)]), 0.01)
+	assert_eq(screen.orders().aiming(), p.code)
 	view.swap_to((view.sheet_index() + 1) % WarSheets.series(session.kernel.data).size())
 	assert_eq(screen.orders().aiming(), "")
 
@@ -299,7 +299,7 @@ func test_pencilling_into_the_sea_is_refused_at_once_but_an_empty_chest_is_not()
 	session.clock.set_speed(0)
 	var screen := r.war_room_screen()
 	var p := _land_piece(screen)
-	var code := String(p["code"])
+	var code := p.code
 	var sea := Vector2(-1, -1)
 	for x: int in range(0, 2560, 7):   # the map's top row is open sea on any pack with a coast
 		if MapEconomy.cell_at(session.kernel.data, Vector2(x, 5)) < 0:
@@ -312,7 +312,7 @@ func test_pencilling_into_the_sea_is_refused_at_once_but_an_empty_chest_is_not()
 	assert_false(WarDrafts.any(session.kernel.state), "no pennant in the sea")
 	session.fixture(func(s: GameState) -> void: s.realm.treasury = 0.0)
 	screen.orders().aim_for(code)
-	screen.view().ground_clicked.emit(_land_near(screen, p["drawn"]), Vector2(100, 100))
+	screen.view().ground_clicked.emit(_land_near(screen, p.drawn), Vector2(100, 100))
 	screen.orders().shown_confirm().confirm_button().pressed.emit()
 	assert_true(WarDrafts.any(session.kernel.state), "a draft costs nothing yet")
 
@@ -326,7 +326,7 @@ func test_an_arrow_drawn_to_an_enemy_town_pencils_its_siege() -> void:
 	session.clock.set_speed(0)
 	var screen := r.war_room_screen()
 	var data := session.kernel.data
-	var code := String(_land_piece(screen)["code"])
+	var code := _land_piece(screen).code
 	var from := Units.position_of(data, session.kernel.state, Units.row(data, code, session.kernel.state))
 	var raider := data.resolve_realm("raider_realm")
 	var towns := data.burgs.keys().filter(func(t: String) -> bool:

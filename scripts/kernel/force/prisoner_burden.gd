@@ -5,7 +5,7 @@ extends RefCounted
 static func supply_milli(repo: DataRepository, state: GameState, holder: String) -> int:
 	if state == null:
 		return 0
-	var counts := PrisonerSystem.held_counts(state, holder)
+	var counts := PrisonerBatch.held_counts(state, holder)
 	return counts.commoners * repo.noble_quality["commoner"].supply_permille \
 		+ counts.nobles * repo.noble_quality["noble"].supply_permille
 
@@ -13,7 +13,7 @@ static func supply_milli(repo: DataRepository, state: GameState, holder: String)
 static func guard_count(repo: DataRepository, state: GameState, holder: String) -> int:
 	if state == null:
 		return 0
-	var held := PrisonerSystem.held_counts(state, holder).total()
+	var held := PrisonerBatch.held_counts(state, holder).total()
 	@warning_ignore("integer_division")
 	return mini(ArmySystem.fit_count(repo, state, holder),
 		(held * maxi(0, int(repo.bal("prisoner_guard_permille"))) + 999) / 1000)
@@ -22,7 +22,7 @@ static func guard_count(repo: DataRepository, state: GameState, holder: String) 
 static func pace_permille(repo: DataRepository, state: GameState, holder: String) -> int:
 	if state == null:
 		return 1000
-	var held := PrisonerSystem.held_counts(state, holder).total()
+	var held := PrisonerBatch.held_counts(state, holder).total()
 	var living := ArmySystem.living_count(repo, state, holder)
 	if living <= 0:
 		return 0

@@ -13,20 +13,20 @@ func test_table_path_resolves_through_the_index() -> void:
 
 func test_unknown_table_sets_last_error() -> void:
 	DataCsv.table_path(OK, "nope")
-	assert_string_contains(DataRepository.last_error, "nope")
+	assert_string_contains(DataCsv.last_error, "nope")
 
 func test_table_folders_are_sorted_and_distinct() -> void:
-	assert_eq(DataCsv.table_folders(OK), ["alpha", "beta", "gamma"])
+	assert_eq(DataCsv._table_folders(OK), ["alpha", "beta", "gamma"])
 
 func test_balance_merges_every_folder() -> void:
 	assert_eq(DataCsv.load_balance(OK), {"k_one": 1.0, "k_two": 2.5})
-	assert_eq(DataRepository.last_error, "")
+	assert_eq(DataCsv.last_error, "")
 
 func test_duplicate_key_fails_naming_both_files() -> void:
 	assert_eq(DataCsv.load_balance(DUP), {})
-	assert_string_contains(DataRepository.last_error, "alpha/balance.csv")
-	assert_string_contains(DataRepository.last_error, "beta/balance.csv")
-	assert_string_contains(DataRepository.last_error, "k_one")
+	assert_string_contains(DataCsv.last_error, "alpha/balance.csv")
+	assert_string_contains(DataCsv.last_error, "beta/balance.csv")
+	assert_string_contains(DataCsv.last_error, "k_one")
 
 func test_balance_reads_crlf_and_bom() -> void:
 	# both files of this fixture are saved as a spreadsheet saves them
@@ -35,17 +35,17 @@ func test_balance_reads_crlf_and_bom() -> void:
 
 func test_missing_index_fails_naming_it() -> void:
 	assert_eq(DataCsv.load_balance("res://tests/fixtures/data_layout"), {})
-	assert_string_contains(DataRepository.last_error, "tables.csv")
+	assert_string_contains(DataCsv.last_error, "tables.csv")
 
 func test_index_passes_when_every_table_is_on_disk() -> void:
-	assert_true(DataCsv.check_index(OK), DataRepository.last_error)
+	assert_true(DataCsv._check_index(OK), DataCsv.last_error)
 
 ## A table moved by hand (Finder) without its tables.csv row must fail the
 ## load by name, never load as an empty table.
 func test_index_row_without_its_file_fails_naming_it() -> void:
-	assert_false(DataCsv.check_index("res://tests/fixtures/data_layout/missing"))
-	assert_string_contains(DataRepository.last_error, "ghost")
-	assert_string_contains(DataRepository.last_error, "alpha/ghost.csv")
+	assert_false(DataCsv._check_index("res://tests/fixtures/data_layout/missing"))
+	assert_string_contains(DataCsv.last_error, "ghost")
+	assert_string_contains(DataCsv.last_error, "alpha/ghost.csv")
 
 func test_folder_without_balance_is_skipped() -> void:
 	# gamma is indexed but holds no balance.csv

@@ -75,7 +75,7 @@ Each province has weather in spells, by season and terrain. It slows couriers an
 - **Its sheet** sets the month as it is beside the month at the value he chose, once every courier has arrived: the dues to the treasury, the tax to his own purse, what the houses keep, and whatever else the law moves each month. For the tariff and the grain law it says too what bread would fetch over the realm two months on, in gold a cart ([ECONOMY_SYSTEM.md](ECONOMY_SYSTEM.md) §13, "a look ahead"); that figure is worked out over the next moments, a mark standing in its place until it is told. It says what the men have of it while it stands, what is paid once as the word reaches the provinces, and whether contentment and legitimacy stay as they are.
 - **Under that are the people it would move**, the one who minds most first, each with the points and, on hover, the reasons.
 - A figure no rule can give is not shown. A law whose figures do not say what it settles says so in a sentence.
-- **The councillor who minds a decree most says so once**, on the sheet, as soon as it is given: the seated one whose opinion of the king fell furthest (`LawJudgement.objection`). The line, one of `law_minds_*` in `data/council/templates.csv`, names what weighed most with him: an axis and his side of it, a development axis, or the work it makes. No model is called. Where nobody seated minds, nobody speaks.
+- **The councillor who minds a decree most says so once**, on the sheet, as soon as it is given: the seated one whose opinion of the king fell furthest (`LawJudgement._objection`). The line, one of `law_minds_*` in `data/council/templates.csv`, names what weighed most with him: an axis and his side of it, a development axis, or the work it makes. No model is called. Where nobody seated minds, nobody speaks.
 
 ## Regiments and the march
 
@@ -90,7 +90,7 @@ Each province has weather in spells, by season and terrain. It slows couriers an
 
 ### The arms
 
-Each land arm has its own march, scouting and row of recruitment (`data/army/`), and matchups against every other (`army_matchups.csv`), whose mean is its base power. Spearmen are the answer to horse, halberdiers to heavy infantry, and the infantry is the plain sword-and-shield line. No realm opens with axemen, spearmen or halberdiers: they are raised by order.
+Each land arm has its own march, scouting and row of recruitment (`data/army/`), and matchups against every other (`army_matchups.csv`), whose mean is its base power. Spearmen are the answer to horse, halberdiers to heavy infantry, scale infantry to axemen (edges slide off the scales, points go in under them), and the infantry is the plain sword-and-shield line. No realm opens with axemen, spearmen, halberdiers or scale infantry: they are raised by order.
 
 ### The march
 
@@ -137,7 +137,7 @@ An attack is a march after a foe the crown sees, carried and paid for like any m
 - **A new regiment is named** for its muster town and its arm. While another bears that name, whole or in its numbered parts, it is the 2nd, the 3rd and so on (`ArmySplit.free_label`).
 - **A levy pauses** while its regiment is away or in battle, or while the muster town is in other hands, and goes on afterwards. It does not wait for the regiment's commander: recruits join a regiment whose commander is dead, wounded or taken, and the next levy may bring a new one.
 - **A levy that cannot be finished ends by itself**, on the day its regiment is lost for good: it surrendered, for a captured regiment never comes back; it has nobody left; or the militia it was for stood down. The men go home to their province, the gear goes into the muster town's strategic stores at the price paid for it, the gold is not returned, and the marshal writes. Gear in a town the crown has lost is lost with it.
-- **A regiment with nobody left** may still be raised anew, under a new commander, in the town where it stands.
+- **A regiment with nobody left** is under no order from that day: its area task and its battle tasks end, its supply line closes (what it cost this month is still in the Marshal's report), and a courier on his way to it turns back; the king reads that the order never reached it. It may still be raised anew, under a new commander, in the town where it stands, and begins with none of these.
 
 ## Drill
 
@@ -375,7 +375,7 @@ In a field battle each unit of foot, horse or archers fights by one tactic (`tac
 
 ### Horse against horse
 
-Two units of horse, each with a tactic, that face each other in a field battle ride at each other (`BattleTacticUse.clash`).
+Two units of horse, each with a tactic, that face each other in a field battle ride at each other (`BattleTacticUse._clash`).
 
 - **They break hearts, not bodies.** Riders in armour who pass at the gallop are hard to kill: both lose only `battle_context_clash_permille` of a round's men, and `battle_clash_morale_permille` of its morale. Such a fight ends when one of the two loses heart.
 - **They keep the open ground between them.** When the lines close, two units of horse that ride at each other stay where they are drawn up, for they need the way to run up. They fight a round every day, with no day of rest.
@@ -520,7 +520,7 @@ A check at the border costs it time, not the war.
 
 - A town lost; the foray's end, once it has left the crown's land (turned back, gone home loaded, or gone home with little); the news that the invasion has come, once every host of it has set out or stays home for good; and its aftermath, in a later month, once they have all left the crown's land or `war_aftermath_days` (`data/story/balance.csv`) have passed ([PROLOGUE_ACTS.md](PROLOGUE_ACTS.md) §4.1).
 - The answers to the last two never move a host. A due war beat opens in the same council, after the month's own matter is answered.
-- **A lost town** costs the crown treasury, contentment and the council's confidence, once for each loss. Losing one never ends the campaign by itself; how the rebels' war is lost, and the reign with it, is in [COUNCIL_SYSTEM.md](COUNCIL_SYSTEM.md), "How it ends".
+- **A lost town** of the realm costs the crown treasury, contentment and the council's confidence, once for each loss. A conquest lost again, a town that is not of the realm, costs the council's confidence alone, and no scene follows it. Losing one never ends the campaign by itself; how the rebels' war is lost, and the reign with it, is in [COUNCIL_SYSTEM.md](COUNCIL_SYSTEM.md), "How it ends".
 
 ## Sieges and raids
 
@@ -528,7 +528,7 @@ A check at the border costs it time, not the war.
 
 - **The garrison** is the units on the town's seat and in its camp. A besieged one never leaves by itself. The king may order it to march out, all but a militia, and it then meets the besiegers in the field.
 - **The blockade** cuts the town's supply lines and starves it. Foes the crown shuts up reach a road only by a way into the town that no besieger holds (`siege_entry_reach_m`): by a way that is shut they cut no supply line, the besiegers' own least of all. Foes in the open, and a host come to the town's relief, cut every road near them. A garrison of the crown's that a host shuts up cuts no road of his.
-- **No count of days takes a town.** It falls when its last defender breaks in a storm, when its garrison yields to hunger, when it opens its gates on terms, or when nobody fit is left to defend it and a besieger stands at its gate. Its manors pass to the occupier ([MANOR_SYSTEM.md](MANOR_SYSTEM.md) §2), and it can be liberated. On the map the town flies its occupier's flag from the day it falls until it is won back, seen or not by the crown, as its card names who holds it; the war room's ground card reads the same holder.
+- **No count of days takes a town.** It falls when its last defender breaks in a storm, when its garrison yields to hunger, when it opens its gates on terms, or when nobody fit is left to defend it and a besieger stands at its gate. Its manors pass to the occupier ([MANOR_SYSTEM.md](MANOR_SYSTEM.md) §2), and the town is occupied, also where that side's ruling house had its manors before. Only the realm whose own it is wins it back, and the occupation ends; anybody else who storms it takes it like any other town, one who held it before too. On the map the town flies its occupier's flag from the day it falls until it is won back, seen or not by the crown, as its card names who holds it; the war room's ground card reads the same holder.
 - **A town the crown has taken** is held as long as a unit of the crown's own that can fight stands in it, and seen as the crown sees its own. What its land pays the king is in [ECONOMY_SYSTEM.md](ECONOMY_SYSTEM.md) §3, "Land taken by arms"; the town stores nothing for the crown while the province is the other side's.
 - **The town's card** says all this, whichever side has it (`OccupationCard`): since when, whose it was or who took it, and, in a rebel town, what holding it is worth in the war.
 - **A besieged town's card** says who besieges it, for how long, how many of the ways in are closed, how the walls look and how far the ladders are, for a town of the king's and for one he besieges. A siege between other realms is not told.

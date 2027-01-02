@@ -28,10 +28,10 @@ func test_every_charge_is_foreseen_on_its_morning_the_closing_day_included() -> 
 		if f.state.battle.battles.is_empty():
 			break
 		var today: int = f.state.absolute_day()
-		var frozen := SaveLoad.state_hash(f.state)
+		var frozen := SaveLoad._state_hash(f.state)
 		if BattleTacticUse.riding_out(f.repo, f.state, f.battle).has(horse):
 			foreseen.append(today)
-		assert_eq(SaveLoad.state_hash(f.state), frozen, "asking changes nothing")
+		assert_eq(SaveLoad._state_hash(f.state), frozen, "asking changes nothing")
 		_day(f)
 		if (Units.record(f.state, horse).tie.charge.ready_day if Units.record(f.state, horse).tie.charge != null else 0) == today + 2:
 			ridden.append(today)
@@ -124,9 +124,9 @@ func test_enveloping_horse_go_wide_of_the_waves_under_the_abler_commander_only()
 func test_enveloping_horse_whose_middle_is_gone_go_on_as_a_charge() -> void:
 	var f := _horse("strike_flank", "charge")
 	BattleReport._enroll(f.state, f.battle, f.att[0], "att")
-	BattleTacticUse.settle(f.repo, f.state, f.battle)
+	BattleTacticUse._settle(f.repo, f.state, f.battle)
 	assert_eq(BattleTacticUse.of(f.battle, f.att[0]), "strike_flank")
 	for id: String in f.battle.book.personnel_entries:
 		f.battle.book.personnel_entries[id].counts["fit"] *= 2   # as many again came with it, and are lost
-	BattleTacticUse.settle(f.repo, f.state, f.battle)
+	BattleTacticUse._settle(f.repo, f.state, f.battle)
 	assert_eq(BattleTacticUse.of(f.battle, f.att[0]), "charge")

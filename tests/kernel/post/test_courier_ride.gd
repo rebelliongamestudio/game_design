@@ -52,7 +52,7 @@ func test_a_days_ride_by_hand() -> void:
 	# The whole road: 100 km of road costs 100,000 and 300 km across country
 	# at 500‰ costs 600,000 — 700,000, five days at 160,000 a day, so he rides
 	# 700,000 / 5 = 140,000 a day and ends on the fifth day's end.
-	assert_eq(CourierSystem.day_pace(repo, s, c, s.absolute_day() + 1), 140000)
+	assert_eq(CourierSystem._day_pace(repo, s, c, s.absolute_day() + 1), 140000)
 	assert_eq(CourierSystem.days_left(repo, s, c), 5)
 	# Day 1: the road's 100,000, then 40,000 at 500‰ carries him 20 km more.
 	# His setting out is said when the day begins (setting_out), not here.
@@ -101,6 +101,23 @@ func test_an_older_order_arriving_late_is_set_aside() -> void:
 		later.append_array(CourierArrivals.ride_day(repo, s))
 	assert_eq(later[0].what, "stale", "the older order is set aside")
 	assert_eq(ArmyRoute.order_of(repo, s, code), ArmySystem.ORDER_GARRISON, "the newer order stands")
+
+
+## Nobody is left in it to take the order: he turns back the next day he would ride, as for one that is gone.
+func test_an_emptied_regiment_never_has_the_order() -> void:
+	var s := SuiteData.campaign(repo, 7)
+	var code: String = ArmySystem.ordered(repo, s, s.force.regiments.keys()).filter(func(c: String) -> bool:
+		return s.force.military_rosters.has(c) and MilitaryRoster.has_living(s, c))[0]
+	_courier(s, 1, code, [[900000, 0, "road"]], CourierOrder.new("ARMY_GARRISON"))
+	assert_eq(_types(CourierArrivals.ride_day(repo, s)), [])
+	for id: String in UnitRoster.cohort_ids_of(s, code):
+		var gone := s.force.military_cohorts[id].clone()
+		gone.set_count("dead", gone.count_of("dead") + gone.fit + gone.wounded)
+		gone.set_count("fit", 0)
+		gone.set_count("wounded", 0)
+		s.force.put_cohort(id, gone)
+	assert_eq(_types(CourierArrivals.ride_day(repo, s)), [CourierRide.LOST])
+	assert_eq(s.post.couriers, [] as Array[Courier])
 
 
 func test_a_vanished_regiment_leaves_the_orders_undelivered() -> void:
@@ -192,7 +209,7 @@ func test_he_is_seen_to_leave_the_capital_once() -> void:
 	assert_eq(ev[0].courier, c.id)
 	assert_true(ev[0].from_capital, "dispatch put him on the capital's spot")
 	var label := Units.label_of(repo, code)
-	assert_eq(Words.text(NameAnswers.of(repo, s), CourierNews._headline(repo, ev[0])), "A courier leaves the capital for %s." % label)
+	assert_eq(Words.text(NameAnswers._of(repo, s), CourierNews._headline(repo, ev[0])), "A courier leaves the capital for %s." % label)
 	assert_eq(CourierSystem.setting_out(repo, s, c.id), [], "said once")
 	assert_eq(c, s.post.couriers[0], "nothing written")
 	assert_false(_types(CourierArrivals.ride_day(repo, s)).has("set_out"), "never at a day's end")
@@ -206,7 +223,7 @@ func test_a_courier_not_from_the_capital_just_rides() -> void:
 	var ev := CourierSystem.setting_out(repo, s, 0)
 	assert_false(ev[0].from_capital)
 	var label := Units.label_of(repo, code)
-	assert_eq(Words.text(NameAnswers.of(repo, s), CourierNews._headline(repo, ev[0])), "A courier rides for %s." % label)
+	assert_eq(Words.text(NameAnswers._of(repo, s), CourierNews._headline(repo, ev[0])), "A courier rides for %s." % label)
 
 
 ## A turn of one who takes orders to the regiment `target`, or a letter elsewhere.
@@ -311,7 +328,7 @@ func test_the_day_leaves_a_garrison_where_it_stands() -> void:
 	assert_eq(_day_ends_at(s, code), at)
 
 
-## through the kernel's own day (TickEngine.advance_day): an
+## through the kernel's own day (TickEngine._advance_day): an
 ## order given on day d whose courier is shown "N days" is delivered as the
 ## Nth day ends — not before — and the column marches from the next day.
 func test_the_shown_days_are_day_ends_through_the_tick_engine() -> void:
@@ -328,14 +345,14 @@ func test_the_shown_days_are_day_ends_through_the_tick_engine() -> void:
 	CourierSystem.dispatch(repo, s, CourierKind.ORDINARY, code,
 		CourierOrder.March.new(Vector2i(int(MapCoords.pack_to_metres(repo, home).x) + 100000, int(MapCoords.pack_to_metres(repo, home).y))))
 	for day in eta - 1:
-		engine.advance_day(s)
+		engine._advance_day(s)
 		assert_eq(s.post.couriers.size(), 1, "still riding at the end of day %d of %d" % [day + 1, eta])
 		assert_eq(CourierSystem.days_left(repo, s, s.post.couriers[0]), eta - day - 1, "one day fewer each day")
-	engine.advance_day(s)
+	engine._advance_day(s)
 	assert_true(s.post.couriers.is_empty(), "delivered as day %d ends" % eta)
 	assert_eq(ArmyRoute.order_of(repo, s, code), ArmySystem.ORDER_MARCH)
 	assert_eq(Units.position_of(repo, s, reg), home, "the column has not marched on its delivery day")
-	engine.advance_day(s)
+	engine._advance_day(s)
 	assert_ne(Units.position_of(repo, s, reg), home, "it marches from the next day")
 
 

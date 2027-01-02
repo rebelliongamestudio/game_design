@@ -149,13 +149,13 @@ func test_the_lean_years_end_is_known() -> void:
 
 func test_a_look_ahead_leaves_the_state_as_it_was() -> void:
 	var code := __provinces()[0]
-	var before := SaveLoad.state_hash(k.state)
+	var before := SaveLoad._state_hash(k.state)
 	var key := k.market.key()
 	for where: String in ["", code]:
 		var levers := k.market.levers(where, "civil")
 		var ahead := __ahead(k, where, "civil", levers)
 		assert_true(ahead.is_done())
-	assert_eq(SaveLoad.state_hash(k.state), before)
+	assert_eq(SaveLoad._state_hash(k.state), before)
 	assert_eq(k.market.key(), key)
 
 
@@ -163,7 +163,7 @@ func test_the_look_ahead_is_taken_a_piece_at_a_time() -> void:
 	var levers := k.market.levers("", "civil")
 	var ahead := k.market.ahead("", "civil", levers)
 	assert_false(ahead.is_done())
-	assert_true(ahead.tells(), "there will be a figure")
+	assert_true(ahead._tells(), "there will be a figure")
 	assert_eq(ahead.gold(), 0, "not yet")
 	var steps := 0
 	while not ahead.step():
@@ -189,7 +189,7 @@ func test_a_province_without_a_market_has_no_levers_and_nothing_ahead() -> void:
 	var abroad := k.state.land.provinces_of(k.data.resolve_realm("neighbor_realm"))[0]
 	assert_eq(k.market.levers(abroad, "civil").size(), 0)
 	var ahead := __ahead(k, abroad, "civil")
-	assert_false(ahead.tells())
+	assert_false(ahead._tells())
 	assert_eq(ahead.gold(), 0)
 
 
@@ -263,7 +263,7 @@ func test_a_lever_is_an_order_or_the_page_it_is_given_on() -> void:
 			MarketLever.GOODS, MarketLever.ROAD:
 				assert_eq(lever.opens, "")
 				assert_not_null(lever.request)
-			MarketLever.APPETITE:
+			MarketLever._APPETITE:
 				assert_eq(lever.opens, MarketLever.LAWS)
 				assert_null(lever.request)
 			MarketLever.HANDS:
@@ -350,7 +350,7 @@ func test_a_province_cut_off_refuses_trade_by_name() -> void:
 	var levers := k.market.levers(code, "civil")
 	assert_eq(Msg.key_of(levers[0].refused), "order.refused.market_cut_off")
 	var ahead := __ahead(k, code, "civil", levers)
-	assert_false(ahead.tells(0), "a refused lever has no figure")
+	assert_false(ahead._tells(0), "a refused lever has no figure")
 	assert_eq(ahead.gold(0), 0)
 
 
@@ -360,9 +360,9 @@ func test_a_mill_has_no_figure() -> void:
 	var levers := k.market.levers(code, "civil")
 	var mill := __at(levers, MarketLever.HANDS)
 	var ahead := __ahead(k, code, "civil", levers)
-	assert_false(ahead.tells(mill))
+	assert_false(ahead._tells(mill))
 	assert_eq(ahead.gold(mill), 0)
-	assert_true(ahead.tells(__at(levers, MarketLever.ROAD)))
+	assert_true(ahead._tells(__at(levers, MarketLever.ROAD)))
 	assert_gt(ahead.gold(__at(levers, MarketLever.ROAD)), 0)
 
 
@@ -376,7 +376,7 @@ func test_a_sale_looks_cheaper_than_none_and_is_as_cheap_as_said() -> void:
 	var levers := k.market.levers(code, "civil")
 	var ahead := __ahead(k, code, "civil", levers)
 	var sale := __at(levers, MarketLever.GOODS)
-	assert_true(ahead.tells(sale))
+	assert_true(ahead._tells(sale))
 	assert_lt(ahead.gold(sale), ahead.gold())
 	__ask(k, &"fixture", [func(s: GameState) -> void:
 		assert_true(ActionSystem.new(k.data).execute(levers[sale].request, s).ok)])
@@ -388,7 +388,7 @@ func test_a_sale_looks_cheaper_than_none_and_is_as_cheap_as_said() -> void:
 func test_a_law_looks_as_it_is_once_every_courier_has_arrived() -> void:
 	var levers := k.market.levers("", "civil")
 	var ahead := __ahead(k, "", "civil", levers)
-	var ration := __at(levers, MarketLever.APPETITE, "grain_ration")
+	var ration := __at(levers, MarketLever._APPETITE, "grain_ration")
 	assert_lt(ahead.gold(ration), ahead.gold(), "rationed, the realm needs less")
 	__ask(k, &"fixture", [func(s: GameState) -> void:
 		LawDecrees.arrive_everywhere(k.data, s, "grain_ration", "ration")])
@@ -398,23 +398,23 @@ func test_a_law_looks_as_it_is_once_every_courier_has_arrived() -> void:
 
 
 func test_one_more_lever_is_told_on_the_same_copies() -> void:
-	var rationed := MarketLever.decree("grain_ration", "ration")
+	var rationed := MarketLever._decree("grain_ration", "ration")
 	var expected := __ahead(k, "", "civil", [rationed])
 	var ahead := __ahead(k, "", "civil")
 	__ask(k, &"fixture", [func(s: GameState) -> void:
 		for code: String in s.market.provinces.keys():
 			s.market.market_to_write(code).shelf("civil").stock = 0])
 	var at := ahead.add(rationed)
-	assert_true(ahead.tells(at))
+	assert_true(ahead._tells(at))
 	assert_false(ahead.is_told(at), "not yet")
 	assert_true(ahead.is_told(), "as it stands needs no working out again")
 	var steps := 0
 	while not ahead.step():
 		steps += 1
-	assert_eq(steps, MarketAhead.MONTHS + 1, "one trial, and no rents")
+	assert_eq(steps, MarketAhead._MONTHS + 1, "one trial, and no rents")
 	assert_eq(ahead.gold(at), expected.gold(0), "of the state as it was first asked")
 	assert_eq(ahead.gold(), expected.gold())
-	assert_eq(ahead.add(MarketLever.decree("grain_ration", "ration")), at, "the same decree keeps its place")
+	assert_eq(ahead.add(MarketLever._decree("grain_ration", "ration")), at, "the same decree keeps its place")
 	assert_true(ahead.is_done())
 
 
@@ -442,5 +442,5 @@ func test_a_day_and_an_order_between_two_steps_move_nothing_of_the_reading() -> 
 	var undisturbed := __ahead(still, "", "civil")
 	for at in [-1] + range(levers.size()):
 		assert_eq(ahead.gold(at), quiet.gold(at), "lever %d" % at)
-	assert_eq(SaveLoad.state_hash(k.state), SaveLoad.state_hash(still.state))
+	assert_eq(SaveLoad._state_hash(k.state), SaveLoad._state_hash(still.state))
 	assert_eq(__ahead(k, "", "civil").gold(), undisturbed.gold())

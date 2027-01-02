@@ -18,7 +18,7 @@ static func of(day: int, outside: OutsideListener.Heard, works: Array[KernelEven
 		out.append(KernelEvent.ColumnArrived.new(code))
 	out.append_array(__battles_over(outside.battles_over))
 	for news in outside.sieges:
-		var turn := __of_town(news as SiegeNews.Before)
+		var turn := __of_town(news)
 		if turn != null:
 			out.append(turn)
 	for raid in outside.raids:
@@ -47,14 +47,17 @@ static func __battles_over(news: Array[BattleNews]) -> Array[KernelEvent]:
 
 
 ## A turn of a siege; null for the quiet days, the breaches and the terms, which are told by letter alone.
-static func __of_town(news: SiegeNews.Before) -> KernelEvent:
+static func __of_town(told: SiegeNews) -> KernelEvent:
+	if told is SiegeNews.Passed:
+		return KernelEvent.TownPassed.new(told.town, (told as SiegeNews.Passed).to)
+	var news := told as SiegeNews.Before
 	match news.kind if news != null else "":
 		"siege_begin": return KernelEvent.TownBesieged.new(news.town, news.host)
 		"siege_repulsed": return KernelEvent.StormRepulsed.new(news.town, news.host)
 		"siege_lifted": return KernelEvent.SiegeLifted.new(news.town, news.host)
-		"siege_fallen": return KernelEvent.TownLost.new(news.town, news.host)
+		"siege_fallen": return KernelEvent.TownLost.new(news.town, news.host, (news as SiegeNews.Fall).won_back_by)
 		"siege_liberated": return KernelEvent.TownFreed.new(news.town, news.host)
-		"siege_ours_taken": return KernelEvent.TownTaken.new(news.town, news.host)
+		"siege_ours_taken": return KernelEvent.TownTaken.new(news.town, news.host, (news as SiegeNews.Fall).won_back_by != "")
 		"siege_ours_liberated": return KernelEvent.TownGivenUp.new(news.town, news.host)
 	return null
 

@@ -27,11 +27,11 @@ func __event(kind: String, at: String, host := "H1") -> Dictionary:
 func __lines(rows: Array) -> Array:
 	var outside := OutsideListener.Heard.new()
 	outside.sieges = SiegeNews.of_rows(rows)
-	return DayNews.lines(repo, s, DayEvents.of(40, outside))
+	return DayNews._lines(repo, s, DayEvents.of(40, outside))
 
 
 func __words(events: Array) -> Array:
-	return Words.each(NameAnswers.of(repo, s), __lines(events))
+	return Words.each(NameAnswers._of(repo, s), __lines(events))
 
 
 func test_one_line_for_each_turn_of_a_siege() -> void:
@@ -51,6 +51,19 @@ func test_the_quiet_day_and_the_crowns_own_sieges_make_none() -> void:
 func test_the_capital_is_read_first() -> void:
 	var lines := __lines([__event("siege_begin", capital), __event("siege_fallen", town)])
 	assert_eq(lines.map(func(m: Dictionary) -> String: return m["key"]), ["news.siege.fallen", "news.siege.begin_capital"])
+
+
+func test_a_town_won_or_gone_for_good_has_its_line() -> void:
+	var raider := repo.resolve_realm("raider_realm")
+	var ours := repo.resolve_realm("player_realm")
+	var rows := [__event("siege_ours_taken", town, ""), __event("siege_ours_taken", town, "").merged({"won_back_by": ours}),
+		__event("siege_fallen", town).merged({"won_back_by": raider}),
+		{"kind": "town_passed", "town": town, "day": 40, "to": ours}, {"kind": "town_passed", "town": town, "day": 40, "to": raider}]
+	assert_eq(__lines(rows).map(func(m: Dictionary) -> String: return m["key"]), ["news.siege.taken", "news.siege.won_back",
+		"news.siege.lost_again", "news.siege.passed_ours", "news.siege.passed_theirs"])
+	for line: String in __words(rows):
+		assert_string_contains(line, repo.burg_label(town))
+		assert_false("{" in line or "news." in line, line)
 
 
 func test_the_rebels_are_called_so() -> void:

@@ -10,7 +10,7 @@ const Play := preload("res://tests/invasion_play.gd")
 
 
 func _init() -> void:
-	var map := DataRepository.default_pack_id()
+	var map := DataRepository._default_pack_id()
 	var province := "bineterston"
 	var ticks := 0
 	var args := OS.get_cmdline_user_args()
@@ -23,7 +23,7 @@ func _init() -> void:
 			ticks = int(args[i + 1])
 	var repo := DataRepository.load_all("res://data")
 	if repo == null or (repo.map_id != map and not MapPackLoader.load_map(repo, map)):
-		push_error("chapter0_numbers: cannot load pack %s: %s" % [map, DataRepository.last_error])
+		push_error("chapter0_numbers: cannot load pack %s: %s" % [map, DataCsv.last_error])
 		quit(1)
 		return
 	var state := CampaignFactory.new_campaign(repo, 44)
@@ -60,7 +60,7 @@ func _init() -> void:
 		var line := RealmEconomy.line_of(repo, state, cell)
 		print("  %-8d %-18s %-10s %8d %8d %8d %8d %10d" % [cell,
 			ManorPlace.label_of(repo, cell), ManorFocus.focus_of(repo, state, cell),
-			int(line["people"]), int(line["tax"]), int(line["civil"]), int(line["units"]),
+			line.people, line.tax, line.civil, line.units,
 			int(ManorPrice.price_of(repo, state, cell))])
 	if ticks > 0:
 		print("")
@@ -96,7 +96,7 @@ func _play_day(repo: DataRepository, engine: TickEngine, state: GameState, month
 	var out := engine.resolve_day(state, month_end)
 	while out.status == Progress.BLOCKED:
 		var decision := out.decision
-		var token := String(decision["token"])
+		var token := decision.token
 		var choice := Play.unattended_choice(repo, state, decision)
 		var answered := engine.resolve_decision(state, token, choice)
 		if answered.status != DecisionReply.ACCEPTED:

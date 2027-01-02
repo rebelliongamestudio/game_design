@@ -16,7 +16,7 @@ func after_each() -> void:
 func before_each() -> void:
 	data = SuiteData.repo()
 	state = SuiteData.campaign(data, 42)
-	names = NameAnswers.of(data, state)
+	names = NameAnswers._of(data, state)
 
 
 func test_a_person_is_called_as_the_reign_has_them() -> void:
@@ -62,7 +62,7 @@ func test_a_line_without_names_is_worded_with_nobody_to_ask() -> void:
 func test_the_title_is_worded_before_a_reign() -> void:
 	var kernel := Kernel.new(data)
 	assert_null(kernel.state)
-	var shown := TitleRealm.caption_of(data, state)
+	var shown := TitleRealm.caption_of(data, ReignAnswers.of(data, state))
 	var town: String = shown["place"]
 	var house: String = shown["house"]
 	for want: Array in [["en", "Sixty years · one crown · %s seats at the table", "%s, seat of House %s", "Spring, the first year of the reign", "House %s"],

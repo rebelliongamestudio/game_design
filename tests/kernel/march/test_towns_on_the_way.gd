@@ -76,7 +76,7 @@ func _draw(today := SupplyToday.new()) -> Array:
 
 
 func _fed() -> Array:
-	return OutsideListener.of_the_day(s).of_supply.filter(func(news: News) -> bool: return news is FedOnTheWay).map(
+	return OutsideListener._of_the_day(s).of_supply.filter(func(news: News) -> bool: return news is FedOnTheWay).map(
 		func(news: FedOnTheWay) -> Array: return [news.regiment, news.town, news.units])
 
 
@@ -95,7 +95,7 @@ func test_a_column_fills_its_load_from_the_town_it_passes() -> void:
 func test_the_day_of_the_supply_lines_runs_it_and_no_letter_tells_it() -> void:
 	SupplyLines.day_step(repo, s, s.post.couriers)
 	assert_eq(_fed().size(), 1)
-	assert_eq(LettersListener.of_the_day(s).of_regiments.filter(func(e: RegimentNews) -> bool: return e.regiment == code), [] as Array[RegimentNews])
+	assert_eq(LettersListener._of_the_day(s).of_regiments.filter(func(e: RegimentNews) -> bool: return e.regiment == code), [] as Array[RegimentNews])
 
 
 func test_a_load_that_lacks_little_sends_for_nothing() -> void:
@@ -130,7 +130,7 @@ func test_a_town_under_siege_gives_nothing() -> void:
 	var record: EnemyHost = s.force.hosts[host]
 	HostIntent.turn(repo, s, host, EnemyHost.MODE_SIEGE, "test")
 	record.aim(EnemyHost.KIND_TOWN, town)
-	EnemyHostMarch._ensure_deployments(repo, s)
+	EnemyHostMarch.ensure_deployments(repo, s)
 	assert_true(SiegeGround.besieged(repo, s, town), "the host besieges the town")
 	assert_false(TownsOnTheWay._gives(repo, s, nobody_near, town, at))
 

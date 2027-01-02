@@ -7,10 +7,8 @@ extends GoodsTrade
 ## The provinces' markets that GOODS_BUY and GOODS_SELL may name now, and what a price is there.
 func choices() -> Array[OrderChoice]:
 	var out: Array[OrderChoice] = []
-	var codes: Array = state.market.provinces.keys()
-	codes.sort()
-	for code: String in codes:
-		if not Msg.is_ok(market_refusal(code)):
+	for code in ProvinceMarkets.codes(state):
+		if not Msg.is_ok(_market_refusal(code)):
 			continue
 		if out.is_empty():
 			out.append(OrderChoice.new(
@@ -22,7 +20,7 @@ func choices() -> Array[OrderChoice]:
 
 
 func refusal(fee: float) -> Dictionary:
-	var bad := trade_refusal()
+	var bad := _trade_refusal()
 	if not Msg.is_ok(bad):
 		return bad
 	var pool := String(params["pool"])

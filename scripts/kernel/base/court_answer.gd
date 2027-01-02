@@ -12,7 +12,7 @@ var actions: Array[ActionRequest] = []
 ## The event that waited as the king spoke, "" for none: his choice answers that one and no other.
 var event_id := ""
 var world: Array[Impact] = []
-## How the ruler spoke (ActionSystem.TONE_DELTAS), and the characters he spoke to by id.
+## How the ruler spoke (ActionSystem.__TONE_DELTAS), and the characters he spoke to by id.
 var tone := "neutral"
 var addressed: Array[String] = []
 var promises: Array[Promise] = []

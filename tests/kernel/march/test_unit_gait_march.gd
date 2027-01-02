@@ -69,7 +69,7 @@ func _join_fixture(martial: int, boldness: int) -> Dictionary:
 	var raised := MilitaryRoster.mobilize(f.repo, f.state, "gait:officer", [MilitaryCohort.of("gait:officer", f.code, officer["source_province"], officer["source_population_field"],
 			"noble", 1, "active", officer["family_name"], person)], "Gait fixture officer")
 	assert_true(raised.is_ok(), str(raised.error))
-	var assigned := MilitaryCommanders.assign(f.repo, f.state, f.code, person, "Gait fixture appointment")
+	var assigned := MilitaryCommanders._assign(f.repo, f.state, f.code, person, "Gait fixture appointment")
 	assert_true(assigned.is_ok(), str(assigned.error))
 	f.repo.balance["army_supply_per_head_permille"] = 2995 # floor((999 + 3) × 2995 / 1000) = 3000, including the officer.
 	Character.edit_of(f.state, person).skills["sk_martial"] = martial
@@ -190,7 +190,7 @@ func test_voluntary_run_rechecks_changed_commander_and_survives_json() -> void:
 	assert_eq(_walked(f), 812, "92*3 + 77*4 + 76*3; the next substep walks")
 	assert_eq(int(f.state.force.regiments[f.code].supplies), 991)
 	assert_false(f.state.force.regiments[f.code].holds("gait"))
-	assert_eq(SaveLoad.state_hash(restored), SaveLoad.state_hash(f.state))
+	assert_eq(SaveLoad._state_hash(restored), SaveLoad._state_hash(f.state))
 
 func test_unavailable_commander_cannot_choose_a_voluntary_run() -> void:
 	var f := _join_fixture(20, 100)
@@ -286,7 +286,7 @@ func test_context_choice_rechecks_after_json_and_stops_with_context() -> void:
 			assert_eq(_walked(f, state), 812)
 			assert_eq(int(state.force.regiments[f.code].supplies), 991)
 			assert_false(state.force.regiments[f.code].holds("gait"))
-		assert_eq(SaveLoad.state_hash(restored), SaveLoad.state_hash(f.state))
+		assert_eq(SaveLoad._state_hash(restored), SaveLoad._state_hash(f.state))
 		Character.edit_of(f.state, f.person).attributes["boldness"] = 50
 		var entry := Regiment.edit_of(f.state, f.code)
 		UnitGait._refresh(f.repo, f.state, f.code, entry)
@@ -367,7 +367,7 @@ func test_known_key_point_stops_and_json_preserves_real_march() -> void:
 		assert_eq(_walked(f, state), 812)
 		assert_eq(int(state.force.regiments[f.code].supplies), 991)
 		assert_false(state.force.regiments[f.code].holds("gait"))
-	assert_eq(SaveLoad.state_hash(restored), SaveLoad.state_hash(f.state))
+	assert_eq(SaveLoad._state_hash(restored), SaveLoad._state_hash(f.state))
 
 func test_key_point_requires_known_evidence_and_live_willing_commander() -> void:
 	for mode: String in ["safe", "rumour", "expired", "empty", "unwilling", "missing", "base_only", "elsewhere"]:
@@ -409,7 +409,7 @@ func test_key_point_running_fraction_and_food_survive_json() -> void:
 		_substeps(f.repo, state, 3, 10)
 		assert_eq(_walked(f, state), 917)
 		assert_eq(int(state.force.regiments[f.code].supplies), 985, "half the men run: 15 extra, not 30")
-	assert_eq(SaveLoad.state_hash(restored), SaveLoad.state_hash(f.state))
+	assert_eq(SaveLoad._state_hash(restored), SaveLoad._state_hash(f.state))
 
 func test_key_point_cannot_shorten_packing_or_start_an_undelivered_march() -> void:
 	for packing: bool in [true, false]:

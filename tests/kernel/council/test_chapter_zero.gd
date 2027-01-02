@@ -871,7 +871,7 @@ func test_the_muster_reaches_the_king() -> void:
 		for c: EventChoice in _choices_of(beat):
 			var answer := c.choice_id
 			var s := __council_of(beat, 14)
-			assert_false(KnowledgeBase.knows(s, "you", "fact_raider_muster"))
+			assert_false(KnowledgeBase._knows(s, "you", "fact_raider_muster"))
 			EventSystem.new(data).apply_choice(answer, s)
 			var quills := KnowledgeBase.credibility_of(s, "char_spymaster", "fact_raider_muster")
 			var kings := KnowledgeBase.credibility_of(s, "you", "fact_raider_muster")
@@ -1027,14 +1027,14 @@ func test_malvern_dies_whatever_the_king_answers() -> void:
 		for north: bool in [false, true]:
 			var said := "%s, %s" % [answer, "Ysolde north" if north else "Ysolde at court"]
 			var s := __council_of(DEATH, 24, ["c0_betrothal"] if north else [])
-			assert_false(KnowledgeBase.knows(s, "you", SECRET), "the king never knew")
-			assert_true(KnowledgeBase.knows(s, "char_duke_tomas", SECRET), "Tomas always did")
+			assert_false(KnowledgeBase._knows(s, "you", SECRET), "the king never knew")
+			assert_true(KnowledgeBase._knows(s, "char_duke_tomas", SECRET), "Tomas always did")
 			EventSystem.new(data).apply_choice(answer, s)
 			assert_true((s.people.characters[OLD_MAN] as Character).is_dead(), said)
 			assert_does_not_have(LocationSystem.occupants(data, s, "malvern_study"), OLD_MAN, said)
-			assert_true(KnowledgeBase.knows(s, "you", SECRET), said)
-			assert_eq(KnowledgeBase.knows(s, "char_princess", SECRET), answer != "bury_it", said)
-			assert_eq(KnowledgeBase.knows(s, "char_queen", SECRET), answer == "read_it_out", said + ": the Queen did not know")
+			assert_true(KnowledgeBase._knows(s, "you", SECRET), said)
+			assert_eq(KnowledgeBase._knows(s, "char_princess", SECRET), answer != "bury_it", said)
+			assert_eq(KnowledgeBase._knows(s, "char_queen", SECRET), answer == "read_it_out", said + ": the Queen did not know")
 			assert_eq(s.court.event_state.flags.filter(func(f: String) -> bool: return f in left.values()), [left[answer]], said)
 			assert_eq(StateRecord.save_list(s.court.event_state.scheduled), [{"event_id": String((FUNERALS[left[answer]] as Array)[1 if north else 0]), "due_tick": 25}], said)
 
@@ -1054,16 +1054,16 @@ func test_an_old_reign_hears_the_confession_as_a_new_one_does() -> void:
 			var kernel := Kernel.new(SuiteData.repo())
 			kernel.post(&"load_campaign", [path])
 			kernel.step()
-			assert_false(KnowledgeBase.knows(kernel.state, "you", SECRET), answer)
-			assert_true(KnowledgeBase.knows(kernel.state, "char_duke_tomas", SECRET), answer)
+			assert_false(KnowledgeBase._knows(kernel.state, "you", SECRET), answer)
+			assert_true(KnowledgeBase._knows(kernel.state, "char_duke_tomas", SECRET), answer)
 			kernel.post(&"apply_event_choice", [answer])
 			kernel.step()
-			assert_true(KnowledgeBase.knows(kernel.state, "you", SECRET), answer)
+			assert_true(KnowledgeBase._knows(kernel.state, "you", SECRET), answer)
 			assert_true(SaveLoad.save_game(kernel.state, path))
-			assert_eq(SaveLoad.state_hash(SaveLoad.load_game(path)), SaveLoad.state_hash(kernel.state), answer)
+			assert_eq(SaveLoad._state_hash(SaveLoad.load_game(path)), SaveLoad._state_hash(kernel.state), answer)
 			reigns.append(kernel.state)
 			DirAccess.remove_absolute(path)
-		assert_eq(SaveLoad.state_hash(reigns[1]), SaveLoad.state_hash(reigns[0]), answer)
+		assert_eq(SaveLoad._state_hash(reigns[1]), SaveLoad._state_hash(reigns[0]), answer)
 
 ## Whatever the war did to Malvern, his last night leaves a state the reign goes on
 ## from: every answer closes the batch of a captive one, and kills a fallen one no
@@ -1090,7 +1090,7 @@ func __take(s: GameState, lost: Array[MenMove.OfCohort]) -> PrisonerSystem.Captu
 	SuiteData.let_go_of(data, s, OLD_MAN)   # as in a reign from before the story kept its people (StoryPeople)
 	var raiders := data.resolve_realm("raider_realm")
 	var foe: String = s.force.army_roster.keys().filter(func(c: String) -> bool:
-		return ArmySystem.realm_of(data, c, s) == raiders and MilitaryRoster.fit(s, c) > 100)[0]
+		return Units.realm_of(data, c, s) == raiders and MilitaryRoster.fit(s, c) > 100)[0]
 	s.force.put_foe(foe, ArmySystem.starting_state(data, s.force.army_roster[foe], s))
 	return BattleCaptives._take(data, s, PrisonerSystem.Capture.new("taken", 900001, {foe: 1}, lost, "taken"))
 

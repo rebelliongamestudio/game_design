@@ -31,7 +31,7 @@ func _battle(attack := true) -> GameState:
 		entry.morale = 80
 		entry.supplies = 10000
 	BattleDeployment._lay_out(repo, state, state.battle.battles[0])
-	BattleDeployment.deploy_day(repo, state, state.battle.battles[0])
+	BattleDeployment._deploy_day(repo, state, state.battle.battles[0])
 	return state
 
 func test_both_hold_for_three_days_without_rounds_or_rng_but_eat() -> void:
@@ -56,20 +56,20 @@ func test_both_hold_for_three_days_without_rounds_or_rng_but_eat() -> void:
 
 func test_one_saved_rng_draw_per_round_and_same_day_retry_is_inert() -> void:
 	var state := _battle()
-	var expected := Rng.from_dict(state.rng.to_dict())
+	var expected := Rng._from_dict(state.rng.to_dict())
 	var draw := expected.randi_range(0, 999)
 	var events := BattleDay._settle_day(repo, state)
 	var fought: BattleNews.Round = events.filter(func(e: BattleNews) -> bool: return e.kind == "round")[0]
 	assert_eq(fought.drawn.roll, draw)
 	assert_eq(state.rng.to_dict(), expected.to_dict())
-	var held := SaveLoad.state_hash(state)
+	var held := SaveLoad._state_hash(state)
 	BattleDay._settle_day(repo, state)
-	assert_eq(SaveLoad.state_hash(state), held)
+	assert_eq(SaveLoad._state_hash(state), held)
 	var twin := Scenario.roundtrip(state)
 	state.day += 1
 	twin.day += 1
 	assert_eq(StateRecord.save_list(BattleDay._settle_day(repo, twin)), StateRecord.save_list(BattleDay._settle_day(repo, state)))
-	assert_eq(SaveLoad.state_hash(twin), SaveLoad.state_hash(state))
+	assert_eq(SaveLoad._state_hash(twin), SaveLoad._state_hash(state))
 
 func test_supply_supported_engagement_continues_beyond_five_days_same_id() -> void:
 	var state := _battle()
@@ -108,8 +108,8 @@ func test_continue_acknowledges_contact_without_issuing_attack() -> void:
 	var engine := TickEngine.new(repo)
 	var blocked := engine.resolve_day(state)
 	assert_eq(blocked.status, "blocked")
-	var id := int(blocked.decision["battle_id"])
-	engine.resolve_decision(state, String(blocked.decision["token"]), "continue")
+	var id := blocked.decision.battle_id
+	engine.resolve_decision(state, blocked.decision.token, "continue")
 	assert_eq(engine.resolve_day(state).status, "complete")
 	assert_eq(Battle.by_id(state, id).rounds, 0)
 	assert_eq(BattleOrders.kind(state.battle.battles[0], "att"), "hold")
@@ -138,7 +138,7 @@ func test_failed_round_reuses_saved_draw_without_charging_attack_twice() -> void
 	var step := BattleSystem.step_battle(repo, state, battle.id)
 	assert_eq([twins.status, twins.error, StateRecord.save_list(twins.events)], [step.status, step.error, StateRecord.save_list(step.events)])
 	assert_eq(state.rng.to_dict(), held)
-	assert_eq(SaveLoad.state_hash(state), SaveLoad.state_hash(twin))
+	assert_eq(SaveLoad._state_hash(state), SaveLoad._state_hash(twin))
 
 const People := preload("res://tests/fixtures/military_people.gd")
 
@@ -284,7 +284,8 @@ func test_context_losses_and_protected_withdrawal_hand_values() -> void:
 	assert_eq(context["kind"], "pursuit")
 	assert_eq(context["loss_permille"], 1500)
 	# 150 *1500/1000 =225; 333 *225/1000 =74; 74 *600/1000 =44 wounded,30 dead.
-	assert_eq(BattleRounds._split_losses(333, 225, 600), {"lost": 74, "wounded": 44, "dead": 30})
+	var split := BattleRounds._split_losses(333, 225, 600)
+	assert_eq([split.lost, split.wounded, split.dead], [74, 44, 30])
 	b.talk.parley.agreed["safe_withdrawal"] = ParleyTerms.Term.from_dict({"policy": "protect", "until_day": 0})
 	assert_eq(BattleEngagement.pairs(repo, state, b), [] as Array[LinePair], "a protected withdrawal is not struck")
 	b.talk.parley.agreed.erase("safe_withdrawal")
@@ -364,7 +365,7 @@ func test_withdrawal_has_no_straight_line_fallback_across_water() -> void:
 	assert_false(BattleRetreat._start_retreat(repo, state, code, b))
 	assert_ne(state.force.regiments[code].order, ArmySystem.ORDER_MARCH)
 	assert_false(state.force.regiments[code].tie.battle_retreat)
-	assert_string_contains(Words.text(NameAnswers.of(repo, state), state.force.regiments[code].tie.withdrawal_reason), "Nowhere safe")
+	assert_string_contains(Words.text(NameAnswers._of(repo, state), state.force.regiments[code].tie.withdrawal_reason), "Nowhere safe")
 
 func test_a_blocked_withdrawal_replans_without_charging_its_cost_again() -> void:
 	var state := _battle()

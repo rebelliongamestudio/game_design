@@ -40,7 +40,7 @@ func before_each() -> void:
 func _ctx() -> Map3DContext:
 	var ctx := Map3DContext.new(_repo, WORLD)
 	var s := _s
-	ctx.game.state_fn = func() -> GameState: return s
+	ctx.game.reign = ReignAnswers.of(ctx.game.repo, s)
 	return ctx
 
 

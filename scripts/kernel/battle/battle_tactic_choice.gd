@@ -51,8 +51,8 @@ static func offer(repo: DataRepository, state: GameState, battle_id: int) -> Pro
 	if first and battle.ground.joined_day < 0:
 		if battle.conduct.hint == null:
 			__draw_hint(repo, state, battle)
-		return Progress.new(Progress.BLOCKED, {"token": "tactics:%d:%d" % [battle_id, state.absolute_day()],
-			"kind": KIND, "battle_id": battle_id, "choices": [AS_PICKED], "selected": ""})
+		return Progress.new(Progress.BLOCKED, KingQuestion.of_battle(KIND,
+			"tactics:%d:%d" % [battle_id, state.absolute_day()], [AS_PICKED], battle_id))
 	for code: String in mine:
 		__settle(repo, state, battle, code)
 	return Progress.new(Progress.NONE)
@@ -149,7 +149,7 @@ static func options(repo: DataRepository, state: GameState, battle: Battle, code
 ## `all`: whatever tier its realm stands at.
 static func __of_its_arm(repo: DataRepository, state: GameState, battle: Battle, code: String, all := false) -> Array[DecisionView.TacticOption]:
 	var out: Array[DecisionView.TacticOption] = []
-	var realm := ArmySystem.realm_of(repo, code, state)
+	var realm := Units.realm_of(repo, code, state)
 	var legal := BattleRules.legal_actions(repo, state, battle.id, Battle.side_of(battle, code), code)
 	for tactic: String in BattleTactics._of_arm(repo, BattleTacticUse.arm_of(repo, state, code)):
 		var reason := Msg.ok()
@@ -196,7 +196,7 @@ static func __faced_arms(repo: DataRepository, state: GameState, battle: Battle,
 
 static func __front(battle: Battle, side: String) -> Array:
 	var front := (battle.side(side).units as Array).filter(func(code: String) -> bool:
-		return BattleLines.cell_of(battle, code).get("line", BattleCells.SECOND) == BattleCells.FRONT)
+		return BattleLines._in_front(battle, code))
 	return battle.side(side).units if front.is_empty() else front
 
 
@@ -215,8 +215,12 @@ static func __draw_hint(repo: DataRepository, state: GameState, battle: Battle) 
 	var martial := int((state.people.characters[by] as Character).skills.get("sk_martial", 50))
 	var spied := SpySystem.reported_near(repo, state, battle.at())
 	var right := state.rng.randi_range(0, 999) < BattleTactics._hint_permille(repo, martial, spied)
-	battle.conduct.hint = Battle.Hint.from_dict({"by": by, "unit": unit, "sure": BattleTactics._hint_sureness(repo, martial),
-		"tactic": BattleTactics._hinted(repo, battle.conduct.tactics[unit], right, state.rng.randi_range(0, 999))})
+	var hint := Battle.Hint.new()
+	hint.by = by
+	hint.unit = unit
+	hint.sure = BattleTactics._hint_sureness(repo, martial)
+	hint.tactic = BattleTactics._hinted(repo, battle.conduct.tactics[unit], right, state.rng.randi_range(0, 999))
+	battle.conduct.hint = hint
 
 
 static func __stat(state: GameState, person: String, key: String) -> int:

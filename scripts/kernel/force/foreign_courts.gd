@@ -31,7 +31,7 @@ static func standing(state: GameState, kingdom: String) -> int:
 	return ForeignRealm.of(state, kingdom).standing
 
 ## The band the realm shows, as stored; "" for a kingdom without a record.
-static func band(state: GameState, kingdom: String) -> String:
+static func _band(state: GameState, kingdom: String) -> String:
 	return ForeignRealm.of(state, kingdom).band
 
 ## Moves the realm's standing by delta, within ±100, and logs it with its
@@ -42,7 +42,7 @@ static func move(repo: DataRepository, state: GameState, kingdom: String, delta:
 		reason: Dictionary) -> int:
 	if not state.realm.realms.has(kingdom):
 		return 0
-	if delta > 0 and locked(repo, state, kingdom):
+	if delta > 0 and _locked(repo, state, kingdom):
 		return 0
 	var was := standing(state, kingdom)
 	var applied := clampi(was + delta, -100, 100) - was
@@ -56,7 +56,7 @@ static func move(repo: DataRepository, state: GameState, kingdom: String, delta:
 
 ## Whether nothing raises the realm's standing: standing_lock_days have not passed since a day it was at arms with
 ## the crown (step_day), or its host stands in the realm.
-static func locked(repo: DataRepository, state: GameState, kingdom: String) -> bool:
+static func _locked(repo: DataRepository, state: GameState, kingdom: String) -> bool:
 	var host_day := ForeignRealm.of(state, kingdom).host_day
 	if host_day < 0:
 		return false
@@ -118,9 +118,9 @@ static func settle_month(repo: DataRepository, state: GameState) -> Array[Change
 	return lines
 
 ## The kingdom's toll on the crown's trade, per mille of the full toll: its
-## band's toll_permille; a treaty, or a kingdom without a record, reads Neutral.
-static func toll_permille(repo: DataRepository, state: GameState, kingdom: String) -> int:
-	var row := __band_row(repo, band(state, kingdom))
+## band's _toll_permille; a treaty, or a kingdom without a record, reads Neutral.
+static func _toll_permille(repo: DataRepository, state: GameState, kingdom: String) -> int:
+	var row := __band_row(repo, _band(state, kingdom))
 	if row == null:
 		row = __band_row(repo, "Neutral")
 	return row.toll_permille
@@ -214,7 +214,7 @@ static func tribute_buys(repo: DataRepository, state: GameState, kingdom: String
 		elif today >= row.camp_day:
 			continue
 		var units := ArmySystem.host_units(repo, state, row)
-		if units.is_empty() or ArmySystem.realm_of(repo, String(units[0]), state) != kingdom:
+		if units.is_empty() or Units.realm_of(repo, String(units[0]), state) != kingdom:
 			continue
 		any = true
 		if keeps_home(repo, state, code) == "road_closed":
@@ -247,7 +247,7 @@ static func __months_needed(repo: DataRepository, state: GameState, kingdom: Str
 ## The kingdom a host's columns serve, "" for a host with none.
 static func __realm_of_host(repo: DataRepository, state: GameState, host_code: String) -> String:
 	var codes := EnemyHost.regiments_of(state, host_code)
-	return "" if codes.is_empty() else ArmySystem.realm_of(repo, String(codes[0]), state)
+	return "" if codes.is_empty() else Units.realm_of(repo, String(codes[0]), state)
 
 ## A plot (§7): a Rival or Enemy realm whose treasury holds more than
 ## plot_spare_months of its month_income pays plot_permille of the excess,
@@ -256,7 +256,7 @@ static func __realm_of_host(repo: DataRepository, state: GameState, host_code: S
 ## `found` says whether the spymaster (plot_find_skill of intrigue) learns it,
 ## in which case a letter names payer and paid.
 static func __plot(repo: DataRepository, state: GameState, kingdom: String) -> void:
-	if not band(state, kingdom) in ["Rival", "Enemy"]:
+	if not _band(state, kingdom) in ["Rival", "Enemy"]:
 		return
 	var path := "economy.kingdoms.%s.treasury" % kingdom
 	var line := int(repo.bal("plot_spare_months")) * month_income(repo, state, kingdom)
@@ -277,7 +277,7 @@ static func __plot(repo: DataRepository, state: GameState, kingdom: String) -> v
 		and int(state.people.characters[spy].skills.get("sk_intrigue", 0)) >= int(repo.bal("plot_find_skill"))
 	HouseContract.paid_by_plot(repo, state, family, gold, int(repo.bal("plot_memory")), why, found)
 	if found:
-		NewsBus.post(repo, state, PlotFound.of(kingdom, family, gold))
+		NewsBus.post(repo, state, PlotFound._of(kingdom, family, gold))
 
 static func __refill(repo: DataRepository, state: GameState, kingdom: String) -> void:
 	var path := "economy.kingdoms.%s.treasury" % kingdom
@@ -330,7 +330,7 @@ static func __at_arms(repo: DataRepository, state: GameState, kingdom: String, t
 ## of the player's realm.
 static func __host_in_realm(repo: DataRepository, state: GameState, kingdom: String) -> bool:
 	for code: String in state.force.foes:
-		if ArmySystem.realm_of(repo, code, state) != kingdom or ArmySystem.living_count(repo, state, code) <= 0:
+		if Units.realm_of(repo, code, state) != kingdom or ArmySystem.living_count(repo, state, code) <= 0:
 			continue
 		var province := Units.province_of_code(repo, state, code)
 		if province != "" and MapOwnership.province_is_players(repo, state, province):
@@ -347,5 +347,5 @@ static func stance_of(repo: DataRepository, state: GameState, kingdom: String) -
 	if kingdom == realm:
 		return OUR_REALM
 	if state != null and state.realm.realms.has(kingdom):
-		return band(state, kingdom)
+		return _band(state, kingdom)
 	return repo.pack_stances.get("%s>%s" % [realm, kingdom], "Unknown")

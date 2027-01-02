@@ -240,7 +240,7 @@ func test_its_page_is_its_leaders() -> void:
 	FactionSystem.found(data, s, "crown_rights", "petition", 60, [CHAPLAIN], SPYMASTER)
 	Faction.edit_of(s, "crown_rights").told = "petition"
 	Faction.edit_of(s, "crown_rights").heard["petition"] = s.tick
-	var page := FactionCards.card(data, s, "crown_rights")
+	var page := FactionCards._card(data, s, "crown_rights")
 	assert_eq([page.house, page.initial], ["", (s.people.characters[SPYMASTER] as Character).display_name.left(1)])
 	assert_eq(page.actions.size(), 2, "its demand granted, or the Chaplain bought: a step of the severity has no half")
 
@@ -250,7 +250,7 @@ func test_dev_mode_tells_the_resolve_of_its_leader() -> void:
 	FactionSystem.found(data, s, WEARY, "petition", 60, [CHAPLAIN], STEWARD)
 	DevMode.on = true
 	var resolves := {}
-	for said in DevTruth.of_members(data, s, WEARY):
+	for said in DevTruth._of_members(data, s, WEARY):
 		var line: Dictionary = said["params"].get("said", said)
 		resolves[line["params"]["character"]] = line["params"]["resolve"]
 	assert_eq(resolves, {STEWARD: FactionSystem.resolve_of(s, STEWARD, STEWARD), CHAPLAIN: FactionSystem.resolve_of(s, CHAPLAIN, STEWARD)})
@@ -325,7 +325,7 @@ func test_an_order_that_meets_the_demand_takes_the_petition_back() -> void:
 	kernel.post(&"adopt_state", [s])
 	var id := kernel.post(&"try_execute", [ActionRequest.make("FACTION_NEGOTIATE", {"faction": WEARY, "terms": "all"})])
 	kernel.step()
-	var reply: OrderOutcome = kernel.drain_outbox().filter(func(m: Dictionary) -> bool: return int(m["id"]) == id)[0]["reply"]
+	var reply: OrderOutcome = kernel.drain_outbox().filter(func(m: Kernel.Sent) -> bool: return m.id == id)[0].reply
 	assert_true(Msg.is_ok(reply.error), str(reply.error))
 	assert_eq(LawSystem.decreed(data, kernel.state, "guild_charter"), "granted")
 	assert_null(kernel.state.court.pending_event)

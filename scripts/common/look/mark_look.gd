@@ -15,12 +15,23 @@ static func of(line: CsvLine) -> MarkLook:
 	return out
 
 
-## The marks drawn on `layer` ("" for both), in code order: a mark as WarMarks.all has it, with its `glyph` and `layer`.
-static func inked(repo: DataRepository, layer: String) -> Array:
-	var out: Array = []
+## A mark and how it is drawn.
+class Inked:
+	extends RefCounted
+	var mark: WarMarks.Mark
+	var look: MarkLook
+
+	func _init(p_mark: WarMarks.Mark, p_look: MarkLook) -> void:
+		mark = p_mark
+		look = p_look
+
+
+## The marks drawn on `layer` ("" for both), in code order.
+static func inked(repo: DataRepository, layer: String) -> Array[Inked]:
+	var out: Array[Inked] = []
 	var looks := LookTables.all().war_mark_looks
-	for m: Dictionary in WarMarks.all(repo):
-		var look: MarkLook = looks.get(m["type"])
+	for m in WarMarks.all(repo):
+		var look: MarkLook = looks.get(m.type)
 		if look != null and layer in ["", look.layer]:
-			out.append(m.merged({"glyph": look.glyph, "layer": look.layer}))
+			out.append(Inked.new(m, look))
 	return out

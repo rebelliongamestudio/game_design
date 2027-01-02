@@ -15,7 +15,7 @@ func _field(gap_m := 3000) -> Dictionary:
 	return Field.stand(self, gap_m)
 
 
-## A `duel_shows` row (BattlePresentation.map_snapshot) of the fixture's battle, where the crown is "def":
+## A `duel_shows` row (BattlePresentation._map_snapshot) of the fixture's battle, where the crown is "def":
 ## `winner` is a side.
 func _row(f: Dictionary, fate: String, passes := 3, winner := "def", key := "duel:1") -> BattleMapView.DuelShow:
 	return Rows.fill(BattleMapView.DuelShow.new(), {"key": key, "crown_code": f["own"], "enemy_code": f["foe"],
@@ -114,7 +114,7 @@ func test_the_champion_wears_a_crest_in_his_realms_colour() -> void:
 ## Every arm's line can raise its weapons for its champion (BATTLE_PARLEY.md §6): its row names a
 ## CHEER (army_art.csv `duel`) that its model has, played once.
 func test_every_arm_has_its_cheer() -> void:
-	for arm: String in ["infantry", "archers", "axemen", "heavy_infantry", "militia", "cavalry"]:
+	for arm: String in ["infantry", "archers", "axemen", "heavy_infantry", "scale_infantry", "militia", "cavalry"]:
 		var clips: Array = LookTables.all().army_art[arm].duel.get("CHEER", [])
 		assert_false(clips.is_empty(), arm + " names a CHEER")
 		var root := (load(GameArt.path(GameArt.ARMY_MODELS, arm)) as PackedScene).instantiate() as Node3D
@@ -286,10 +286,10 @@ func test_the_kernels_winner_wins_on_the_field() -> void:
 	var offer := BattleParley.offer(repo, state, battle.id)
 	assert_eq(offer.status, "blocked", "the king is asked")
 	var crown := BattleParley.champions(repo, state, battle, BattleParley.crown_side(state, battle))
-	var duel := BattleParley.choose(repo, state, String(offer.decision.token), "champion:" + crown[0]).duel
+	var duel := BattleParley.choose(repo, state, offer.decision.token, "champion:" + crown[0]).duel
 	assert_eq(duel.fate, "killed")
 	var layer: Map3DLayerUnits = f["layer"]
-	layer.apply_battle_snapshot(BattlePresentation.map_snapshot(repo, state, repo.resolve_realm("player_realm")))
+	layer.apply_battle_snapshot(BattlePresentation._map_snapshot(repo, state, repo.resolve_realm("player_realm")))
 	var show := _show(layer)
 	assert_true(show.playing(), "the kernel's duel plays on the field")
 	var crown_anim := Map3DUnits.find_anim(show.riders()[0])
@@ -347,9 +347,9 @@ func test_no_battle_state_is_read() -> void:
 	var layer: Map3DLayerUnits = f["layer"]
 	var ctx: Map3DContext = f["ctx"]
 	var blind := Map3DContext.new(f["repo"], ctx.meta)
-	blind.game.state_fn = func() -> GameState:
+	blind.game.reign = ReignAnswers.new(f["repo"], func() -> GameState:
 		fail_test("the duel show read the battle state")
-		return null
+		return null)
 	blind.cam.view_size = ctx.cam.view_size
 	blind.cam.camera = ctx.cam.camera
 	var show := Map3DDuelShow.new()

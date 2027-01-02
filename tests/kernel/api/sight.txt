@@ -1,0 +1,211 @@
+What the rest of the game may use of scripts/kernel/sight (KERNEL_INTERNALS.md §1). Written by tools/module_api.gd.
+
+EnemyFood (RefCounted)
+	const STARVING := "starving"
+	const CUT := "road_cut"
+	const OPEN := "road_open"
+	class KnownRoad
+		var host := ""
+		var age := 0
+		var open: Array[PackedVector2Array] = []
+		var beyond: Array[PackedVector2Array] = []
+		var cut_by := ""
+	static func news_key(state: GameState) -> int
+	static func news_of(state: GameState, host: String) -> EnemyFoodNews
+	static func note_day(repo: DataRepository, state: GameState) -> void
+	static func is_known(repo: DataRepository, state: GameState, event: HostNews.Food) -> bool
+	static func roads(repo: DataRepository, state: GameState) -> Array[KnownRoad]
+	static func known_camps(repo: DataRepository, state: GameState) -> Array[String]
+	static func say_on(card: FactCard, repo: DataRepository, state: GameState, host: String) -> void
+	static func camp_card(repo: DataRepository, state: GameState, host: String) -> FactCard
+	static func camp_px(repo: DataRepository, state: GameState, host: String) -> Vector2
+
+EnemyFoodNews (StateRecord)
+	const ALWAYS: Array[String] = ["host", "day", "source", "word", "x_m", "y_m"]
+	const SOMETIMES: Array[String] = ["town"]
+	var host := ""
+	var day := 0
+	var source := ""
+	var word := ""
+	var x_m := 0
+	var y_m := 0
+	var town := ""
+
+Intel (RefCounted)
+	static func level(repo: DataRepository, state: GameState, about: MapTarget) -> String
+	static func known_level(repo: DataRepository, state: GameState, about: MapTarget) -> String
+	static func stance_word(code: String) -> Dictionary
+	static func wealth_tier(_repo: DataRepository, state: GameState, province: String) -> int
+	static func wealth_rates(repo: DataRepository, state: GameState, share := 0, shares := 1) -> Dictionary
+	static func tiers_of(per: Dictionary) -> Dictionary
+	static func settle_wealth_tiers(repo: DataRepository, state: GameState) -> void
+	static func kingdom_wealth_tier(repo: DataRepository, state: GameState, kingdom: String) -> int
+	static func wealth_word(repo: DataRepository, tier: int) -> Variant
+	static func magnitude(repo: DataRepository, n: int) -> Dictionary
+	class Reading
+		var text: Variant = ""
+		var source: Variant = ""
+		var day := 0
+		var column := ""
+	static func fact(repo: DataRepository, state: GameState, about: MapTarget, key: String, exact: Variant) -> Reading
+	static func estimate(repo: DataRepository, state: GameState, about: MapTarget, key: String) -> Reading
+
+IntelFact (WordedRow)
+	var key := ""
+	var label := ""
+	var round_to := 1
+	var tiers: Array[String] = []
+	static func of(line: CsvLine) -> IntelFact
+	func named() -> Variant
+
+KnownStrength (RefCounted)
+	class Reading
+		var men := 0
+		var brought := 0
+		var estimate := false
+		var shaken := false
+	static func of(repo: DataRepository, state: GameState, battle: Battle, code: String) -> Reading
+	static func of_a_foe(repo: DataRepository, state: GameState, code: String) -> int
+	static func fit_as_it_came(record: BattleRecord, code: String) -> int
+	static func of_record(repo: DataRepository, record: BattleRecord, side: String) -> KingReport.Foe
+	static func fallen(repo: DataRepository, men: int) -> KingReport.Bounds
+
+ManorBars (RefCounted)
+	static func rows(repo: DataRepository, state: GameState) -> Array[ManorBar]
+	static func most_people(bars: Array[ManorBar]) -> int
+	static func most_worth(bars: Array[ManorBar]) -> int
+	static func row_of(repo: DataRepository, state: GameState, cell: int) -> ManorBar
+	static func words_of(bar: ManorBar) -> Variant
+	static func month_of(repo: DataRepository, state: GameState, cell: int) -> int
+
+MapTarget (RefCounted)
+	enum Kind { MANOR, PROVINCE, BURG, REGIMENT, STACK, COURIER, BATTLE, ROUTE, LANDMARK, HOUSE, POINT, LEDGER, FACTION, REALM, PERSON, CAMP }
+	const NOWHERE := Vector2i(-1, -1)
+	var kind: Kind = Kind.POINT
+	var code := ""
+	var cell := -1
+	var id := -1
+	var codes: Array[String] = []
+	var at := NOWHERE
+	static func manor(p_cell: int, manor_code := "") -> MapTarget
+	static func province(province_code: String) -> MapTarget
+	static func burg(burg_code: String) -> MapTarget
+	static func regiment(regiment_code: String, together: Array = []) -> MapTarget
+	static func stack(lead: String, members: Array) -> MapTarget
+	static func courier(courier_id: int) -> MapTarget
+	static func battle(battle_id: int) -> MapTarget
+	static func route(regiment_code: String) -> MapTarget
+	static func landmark(p_cell: int) -> MapTarget
+	static func house(family: String) -> MapTarget
+	static func camp(host: String) -> MapTarget
+	static func point(px: Vector2) -> MapTarget
+	static func ledger(flow: String) -> MapTarget
+	static func faction(faction_id: String) -> MapTarget
+	static func realm(kingdom: String) -> MapTarget
+	static func person(id_of: String) -> MapTarget
+	func placed(px: Vector2) -> MapTarget
+	func same_as(other: MapTarget) -> bool
+	func key() -> Array
+	func ledger_node() -> String
+	func to_dict() -> Dictionary
+	static func from_dict(d: Dictionary) -> MapTarget
+
+MapTargets (RefCounted)
+	static func on_map(repo: DataRepository, target: MapTarget, state: GameState = null) -> MapTarget
+	static func label(repo: DataRepository, target: MapTarget, state: GameState = null) -> Variant
+	static func realm_in(repo: DataRepository, target: MapTarget, state: GameState) -> String
+
+RoadCut (RefCounted)
+	class Cutter
+		var town := ""
+		var host := ""
+		var regiment := ""
+	class Today
+		var foes: SupplyLines.Foes = null
+		static func of(repo: DataRepository, state: GameState) -> Today
+		func view(repo: DataRepository, state: GameState) -> Sight.View
+	var at := Vector2.ZERO
+	var known: Array[Cutter] = []
+	static func of(repo: DataRepository, state: GameState, code: String, today: Today = null) -> RoadCut
+	func who(state: GameState) -> Dictionary
+	func help() -> Dictionary
+	func words(repo: DataRepository, state: GameState, town: String) -> Dictionary
+	static func broken_words(repo: DataRepository, state: GameState, code: String) -> Variant
+	static func roads(repo: DataRepository, state: GameState) -> Dictionary[String, PackedVector2Array]
+
+Sight (RefCounted)
+	static func sight_m(repo: DataRepository) -> int
+	static func men_of(repo: DataRepository, state: GameState, unit: String) -> int
+	class View
+		var reach_m := 0
+		var points: Array = []
+		var fans: Array[Sector] = []
+		static func of(repo: DataRepository, state: GameState) -> View
+		func sees(at: Vector2i) -> bool
+	static func sightings(state: GameState) -> Dictionary[String, Sighting]
+	static func sightings_key(state: GameState) -> int
+	static func seen_foes(repo: DataRepository, state: GameState) -> Array
+	static func meet(repo: DataRepository, state: GameState) -> Array
+	static func abandoned_camps(repo: DataRepository, state: GameState) -> Array[Vector2i]
+	class ScoutShape
+		var r_m := 0
+		var arc_deg := 0
+	static func scout_shape(repo: DataRepository, state: GameState, unit: String) -> ScoutShape
+	class Sector
+		var heading := Vector2.ZERO
+		var r_m := 0
+		var arc_deg := 0
+	static func has_in_view(repo: DataRepository, state: GameState, code: String, foe: String) -> bool
+	static func scout_day(repo: DataRepository, state: GameState) -> void
+	static func about(repo: DataRepository, v: int, q: int, bias: int) -> int
+	static func update(repo: DataRepository, state: GameState) -> void
+	class Ghost
+		var key := ""
+		var sign: UnitSign = null
+		var at := Vector2i.ZERO
+		var age := 0
+		var source := ""
+		var men := 0
+		var label: Variant = ""
+		var line := {}
+	static func ghosts_beside(repo: DataRepository, state: GameState, seen_now: Array) -> Array[Ghost]
+	static func card_line(repo: DataRepository, state: GameState, unit: String) -> Variant
+	static func ghost_card(repo: DataRepository, state: GameState, key: String) -> FactCard.Army
+	static func rumoured_host(repo: DataRepository, state: GameState) -> String
+	static func seen_by_host(repo: DataRepository, state: GameState, host_code: String) -> Array
+
+SightLetters (RefCounted)
+	static func way_of(repo: DataRepository, state: GameState, host: String) -> Dictionary
+	static func raid_rumour(repo: DataRepository, state: GameState, at_m: Vector2i) -> Missive
+	static func border_crossed(repo: DataRepository, state: GameState, wave: String, at_m: Vector2i) -> Missive
+
+Sighting (StateRecord)
+	const SEEN := "seen"
+	const SPY := "spy"
+	const RUMOUR := "rumour"
+	const KIND_UNIT := "unit"
+	const KIND_HOST := "host"
+	const HOST_KEY := "host:"
+	const GHOST_CODE := "ghost:"
+	const ALWAYS: Array[String] = ["kind", "code", "x_m", "y_m", "day", "source", "men"]
+	var kind := ""
+	var code := ""
+	var x_m := 0
+	var y_m := 0
+	var day := 0
+	var source := ""
+	var men := 0
+	static func from_dict(d: Dictionary) -> Sighting
+	func beats(old: Sighting) -> bool
+	static func unit_entry(state: GameState, of_code: String, from: String, count: int) -> Sighting
+
+SpySystem (RefCounted)
+	static func is_controlled(repo: DataRepository, state: GameState, at: Vector2) -> bool
+	static func province_controlled(repo: DataRepository, state: GameState, province: String) -> bool
+	class Output
+		var label: Variant = ""
+		var units := 0
+		var good := ""
+	static func chief_output(repo: DataRepository, state: GameState, cell: int, people: int, all_units: int) -> Output
+	static func reported_near(repo: DataRepository, state: GameState, at: Vector2i) -> bool
+	static func observe(repo: DataRepository, state: GameState, c: Courier) -> CourierRide

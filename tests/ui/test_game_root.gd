@@ -48,10 +48,10 @@ func _confirm_encounter() -> void:
 	if not session.kernel.command_kinds().has(&"resolve_battle_decision"):
 		return
 	var pending := session.kernel.state.day_resolution.pending_decision
-	assert_false(pending.is_empty())
-	if pending.is_empty():
+	assert_not_null(pending)
+	if pending == null:
 		return
-	var out: DecisionReply = session.run(&"resolve_battle_decision", [String(pending["token"]), "continue"])
+	var out: DecisionReply = session.run(&"resolve_battle_decision", [pending.token, "continue"])
 	assert_eq(out.status, "accepted")
 	assert_gt(session.clock.speed, 0, "the face-off's continue runs the clock on (2026-12-03)")
 
@@ -118,12 +118,12 @@ func test_encounter_load_restores_pending_decision() -> void:
 	var root := _battle_root()
 	session.clock.set_speed(4)
 	root._process(2.0)
-	var pending: Dictionary = session.kernel.state.day_resolution.pending_decision.duplicate(true)
+	var pending: KingQuestion = session.kernel.state.day_resolution.pending_decision.clone() as KingQuestion
 	assert_true(session.run(&"save_campaign", [save_path(), session.clock.resume_speed]))
 	session.run(&"restart")
 	session.clock.set_resume_speed(1)  # a fresh process has no in-memory speed preference
 	assert_eq(session.run(&"load_campaign", [save_path()]), Kernel.Result.OK)
-	assert_eq(session.kernel.state.day_resolution.pending_decision, pending)
+	assert_eq(Rows.of(session.kernel.state.day_resolution.pending_decision), Rows.of(pending))
 	assert_true(session.clock.is_holding("battle_decision"))
 	assert_eq(session.clock.speed, 0)
 	assert_not_null(session.kernel.engine, "load can resume without an earlier campaign engine")
@@ -134,12 +134,12 @@ func test_multiple_first_encounters_each_require_confirmation() -> void:
 	var root := _battle_root(true)
 	session.clock.set_speed(1)
 	root._process(40.0)
-	var first: String = session.kernel.state.day_resolution.pending_decision["token"]
+	var first: String = session.kernel.state.day_resolution.pending_decision.token
 	_confirm_encounter()
 	if not session.kernel.command_kinds().has(&"resolve_battle_decision"):
 		return
 	root._process(0.0)
-	var second: String = session.kernel.state.day_resolution.pending_decision["token"]
+	var second: String = session.kernel.state.day_resolution.pending_decision.token
 	assert_ne(first, second)
 	assert_eq(session.clock.speed, 0)
 	assert_eq(session.kernel.state.day, 10)
@@ -150,8 +150,8 @@ func test_multiple_first_encounters_each_require_confirmation() -> void:
 	while session.kernel.state.day < 13:
 		var day: DayReply = session.run(&"advance_day")
 		if day.status == Progress.BLOCKED:
-			kinds.append(day.decision["kind"])
-			session.run(&"resolve_battle_decision", [String(day.decision["token"]), DevOrders.unattended_choice(session.kernel.data, session.kernel.state, day.decision)])
+			kinds.append(day.decision.kind)
+			session.run(&"resolve_battle_decision", [day.decision.token, DevOrders.unattended_choice(session.kernel.data, session.kernel.state, day.decision)])
 	assert_does_not_have(kinds, "encounter", "ongoing battles do not repeat first encounter pauses")
 
 func test_encounter_month_end_only_publishes_after_completion() -> void:
@@ -175,16 +175,16 @@ func test_encounter_refuses_stale_invalid_and_repeated_choices() -> void:
 	var root := _battle_root()
 	session.clock.set_speed(1)
 	root._process(8.0)
-	var token: String = session.kernel.state.day_resolution.pending_decision["token"]
-	var before := SaveLoad.state_hash(session.kernel.state)
+	var token: String = session.kernel.state.day_resolution.pending_decision.token
+	var before := SaveLoad._state_hash(session.kernel.state)
 	assert_eq(session.run(&"resolve_battle_decision", ["wrong", "continue"]).status, "stale")
 	assert_eq(session.run(&"resolve_battle_decision", [token, "wrong"]).status, "invalid")
-	assert_eq(SaveLoad.state_hash(session.kernel.state), before)
+	assert_eq(SaveLoad._state_hash(session.kernel.state), before)
 	assert_true(session.clock.is_holding("battle_decision"))
 	_confirm_encounter()
-	before = SaveLoad.state_hash(session.kernel.state)
+	before = SaveLoad._state_hash(session.kernel.state)
 	assert_eq(session.run(&"resolve_battle_decision", [token, "continue"]).status, "duplicate")
-	assert_eq(SaveLoad.state_hash(session.kernel.state), before)
+	assert_eq(SaveLoad._state_hash(session.kernel.state), before)
 	assert_eq(session.clock.speed, 1, "a repeated choice changes nothing")
 
 func test_ordinary_reinforcement_does_not_repeat_encounter_pause() -> void:
@@ -202,7 +202,7 @@ func test_ordinary_reinforcement_does_not_repeat_encounter_pause() -> void:
 	root._process(0.0)
 	assert_eq(session.clock.speed, 1)
 	assert_eq(session.kernel.state.day, 11)
-	assert_true(session.kernel.query(&"pending_decision").is_empty())
+	assert_true(session.kernel.query(&"pending_decision") == null)
 
 func test_manual_pause_keeps_the_partial_day() -> void:
 	var root := _battle_root()
@@ -271,21 +271,21 @@ func test_encounter_controller_routes_requests_and_restores_confirmation() -> vo
 	session.clock.set_speed(4)
 	root._process(2.0)
 	var panel := root.battles.encounter as EncounterPanelDouble
-	var pending := BattlePresentation.decision(session.kernel.data, session.kernel.state, session.kernel.query(&"pending_decision"))
+	var pending := BattlePresentation._decision(session.kernel.data, session.kernel.state, session.kernel.query(&"pending_decision"))
 	assert_true(panel.visible)
 	assert_eq(Rows.of(panel.shown_decision), Rows.of(pending))
 	assert_eq(panel.centered_rect, (root.current_screen.map_panel() as Control).get_global_rect())
 	assert_lt(panel.get_index(), root._pause_menu.get_index(), "pause menu remains reachable above the encounter")
 	panel.decision_selected.emit("stale", "continue")
 	assert_true(panel.visible, "an invalid request does not dismiss the encounter")
-	assert_eq(Rows.of(BattlePresentation.decision(session.kernel.data, session.kernel.state, session.kernel.query(&"pending_decision"))), Rows.of(pending))
+	assert_eq(Rows.of(BattlePresentation._decision(session.kernel.data, session.kernel.state, session.kernel.query(&"pending_decision"))), Rows.of(pending))
 	panel.deployment_requested.emit()
 	assert_true(root.war_room_screen() == null or not root.war_room_screen().visible, "the deployment is looked at on the 3D map")
 	assert_false(panel.visible, "deployment is accessible while the decision remains pending")
 	root.battles.refresh_encounter()
 	assert_false(panel.visible, "the notice stays away while the deployment is under review")
 	assert_true(session.clock.is_holding("battle_decision"))
-	assert_eq(Rows.of(BattlePresentation.decision(session.kernel.data, session.kernel.state, session.kernel.query(&"pending_decision"))), Rows.of(pending))
+	assert_eq(Rows.of(BattlePresentation._decision(session.kernel.data, session.kernel.state, session.kernel.query(&"pending_decision"))), Rows.of(pending))
 	var back := root.battles.strip.get_node("%Back") as Button
 	assert_true(back.is_visible_in_tree(), "the way back stands over the map")
 	back.pressed.emit()
@@ -327,12 +327,12 @@ func test_encounter_panel_is_request_only_and_restores_after_load() -> void:
 	assert_eq((panel.get_node("Center") as Control).size, map_rect.size)
 	var standalone: Control = load(scene_path).instantiate()
 	add_child_autofree(standalone)
-	standalone.call("open", BattlePresentation.decision(session.kernel.data, session.kernel.state, session.kernel.query(&"pending_decision")))
+	standalone.call("open", BattlePresentation._decision(session.kernel.data, session.kernel.state, session.kernel.query(&"pending_decision")))
 	watch_signals(standalone)
-	var before := SaveLoad.state_hash(session.kernel.state)
+	var before := SaveLoad._state_hash(session.kernel.state)
 	(standalone.find_child("Continue", true, false) as Button).pressed.emit()
 	assert_signal_emit_count(standalone, "decision_selected", 1)
-	assert_eq(SaveLoad.state_hash(session.kernel.state), before, "panel only requests an acknowledgement")
+	assert_eq(SaveLoad._state_hash(session.kernel.state), before, "panel only requests an acknowledgement")
 	assert_true(session.run(&"save_campaign", [save_path(), session.clock.resume_speed]))
 	root.restart_reign()
 	root.load_saved_reign(save_path())

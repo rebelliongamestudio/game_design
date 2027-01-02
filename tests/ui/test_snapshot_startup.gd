@@ -27,7 +27,7 @@ func test_bare_screen_shot_frames_start_without_a_game_root() -> void:
 ## A talk's answers surface one by one: a shot taken on its frame would show a page that lacks some.
 func test_the_shot_of_a_talk_waits_for_every_answer() -> void:
 	session.run(&"start_campaign", [42])
-	var levy := {"seat": "marshal", "request": ActionRequest.make("LEVY_RAISE"), "pitch_key": "raise_levies", "tradeoff": ""}
+	var levy := Suggestion.new("marshal", ActionRequest.make("LEVY_RAISE"), "raise_levies")
 	var stage: ConversationScene = load("res://scenes/screens/conversation.tscn").instantiate()
 	add_child_autofree(stage)
 	stage.start([ConversationBeats.OfMinister.of("char_marshal", "Levies?", [levy, levy])], TickReport.new())
@@ -91,7 +91,7 @@ func test_frozen_capture_checks_actual_nodes_and_unchanged_state() -> void:
 	Battle.take_off(state, Battle.ids(state))
 	state.battle.add_battle(_battle_of(code))
 	var ctx := Map3DContext.new(repo, {"pack_origin": [-100, 50], "m_per_px": 2.0})
-	ctx.game.state_fn = func() -> GameState: return state
+	ctx.game.reign = ReignAnswers.of(ctx.game.repo, state)
 	var piece := Map3DBattleGroups.build(repo, UnitSign.of(repo, Units.row(repo, code, state)), Map3DBattleGroups.sample(ctx, ctx.game, code))
 	add_child_autofree(piece.build.node)
 	Map3DBattleGroups.place(ctx, ctx.cam, piece, Vector2.ZERO, false)
@@ -121,7 +121,7 @@ func test_a_save_with_no_battle_figure_is_rejected_before_world_startup() -> voi
 	var code := String(state.force.regiments.keys()[0])
 	preload("res://tests/kernel/personnel_helpers.gd").replace(repo, state, code, 1)
 	var ctx := Map3DContext.new(repo, {})
-	ctx.game.state_fn = func() -> GameState: return state
+	ctx.game.reign = ReignAnswers.of(ctx.game.repo, state)
 	assert_ne(shot.battle_capture_source(ctx).get("error", ""), "")
 	Battle.take_off(state, Battle.ids(state))
 	state.battle.add_battle(_battle_of(code))
@@ -187,8 +187,8 @@ func test_frame_camera_applies_default_and_requested_yaw_without_state_writes() 
 	var repo := preload("res://tests/suite_data.gd").repo()
 	var state := preload("res://tests/suite_data.gd").campaign(repo, 7)
 	view._ctx = Map3DContext.new(repo, {})
-	view._ctx.game.state_fn = func() -> GameState: return state
-	var before := SaveLoad.state_hash(state)
+	view._ctx.game.reign = ReignAnswers.of(view._ctx.game.repo, state)
+	var before := SaveLoad._state_hash(state)
 	shot._zoom3d = 400.0
 	shot.frame_camera(view)
 	assert_eq(view.capture_rig.placed, [Vector2(10, 20), 400.0, 0.0])
@@ -196,7 +196,7 @@ func test_frame_camera_applies_default_and_requested_yaw_without_state_writes() 
 	shot._at3d = Vector2(30, 40)
 	shot.frame_camera(view)
 	assert_eq(view.capture_rig.placed, [Vector2(30, 40), 400.0, 90.0])
-	assert_eq(SaveLoad.state_hash(state), before)
+	assert_eq(SaveLoad._state_hash(state), before)
 
 
 func test_frame_camera_preserves_missing_world_notice_path() -> void:

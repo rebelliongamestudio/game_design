@@ -37,7 +37,7 @@ func _fixture() -> Dictionary:
 		"place_x_m": BASE.x + 3000, "place_y_m": BASE.y})
 	Battle.take_off(state, Battle.ids(state))
 	state.battle.add_battle(battle)
-	BattleFormation.ensure(battle)
+	BattleFormation._ensure(battle)
 	var raw := {"id": "flank", "unit": a, "battle_id": 9477, "task": "flank", "target_unit": enemy}
 	assert_true(BattleTaskSystem.issue_task(repo, state, raw).is_ok())
 	return {"repo": repo, "state": state, "a": a, "enemy": enemy, "battle": battle}
@@ -53,7 +53,7 @@ func _line(foes: int) -> Dictionary:
 
 
 func _flanked(f: Dictionary, code: String) -> bool:
-	return BattleFormation._context(f.repo, f.state, f.battle, "def", code).flanked
+	return BattleEngagement._flanked(f.repo, f.state, f.battle, [code])
 
 
 func test_flank_task_strikes_an_open_end() -> void:
@@ -90,7 +90,7 @@ func test_flank_task_waits_while_a_foe_stands_opposite() -> void:
 	Regiment.edit_of(f.state, f.def[1]).morale = 0
 	f.state.day += 1
 	assert_eq(BattleBreak._settle(f.repo, f.state, f.battle), [f.def[1]] as Array[String])
-	BattleDeployment.deploy_day(f.repo, f.state, f.battle)
+	BattleDeployment._deploy_day(f.repo, f.state, f.battle)
 	assert_eq(BattleRounds.unit_action(f.repo, f.state, f.battle, flanker).kind, "attack")
 	assert_true(_flanked(f, f.def[0]), "nobody stands opposite any more")
 
@@ -98,7 +98,7 @@ func test_flank_task_waits_while_a_foe_stands_opposite() -> void:
 func test_flank_task_waits_while_the_targets_sides_are_covered() -> void:
 	var f := Drawn.draw_up(Drawn.field(SuiteData.repo(), 9478, ["infantry", "infantry"], ["infantry", "infantry", "infantry"]))
 	Drawn.order(f, "flank", f.att[1], "flank", f.def[0])
-	f.battle.ground.cells[f.att[1]] = {"line": BattleCells.SECOND, "file": 0}
+	f.battle.ground.cells[f.att[1]] = Battle.Cell.new(BattleCells.SECOND, 0)
 	assert_eq(BattleTaskSystem._flanking(f.repo, f.state, f.battle), {f.att[1]: f.def[0]})
 	assert_false(BattleLines._open_side(f.battle, f.def[0]), "the middle of three")
 	assert_false(_flanked(f, f.def[0]))
@@ -120,7 +120,7 @@ func test_an_order_not_yet_received_strikes_no_flank() -> void:
 func test_the_flank_of_foes_out_of_the_line_is_nobodys() -> void:
 	var f := Drawn.field(SuiteData.with_standoff(SuiteData.repo()), 9478, ["infantry", "infantry"], ["infantry"])
 	Regiment.edit_of(f.state, f.def[0]).facing_deg = 0
-	BattleDeployment.deploy_day(f.repo, f.state, f.battle)
+	BattleDeployment._deploy_day(f.repo, f.state, f.battle)
 	assert_false(_flanked(f, f.def[0]), "lines that stand apart, whichever way he faces")
 	for i: int in 5:
 		if f.battle.ground.joined_day >= 0:
@@ -215,9 +215,9 @@ func test_actual_day_delivery_json_and_retry_strike_the_same_flank() -> void:
 		"task": "flank", "target_unit": f.def[0]}).is_ok())
 	var courier := Courier.new(0, "", flanker)
 	var order := CourierOrder.UnitWarrant.new("flank")
-	assert_eq(CourierArrivals.deliver_one(f.repo, f.state, courier, order).type, "delivered")
+	assert_eq(CourierArrivals._deliver_one(f.repo, f.state, courier, order).type, "delivered")
 	var received: Dictionary = StateRecord.save_table(f.state.battle.unit_tasks)
-	CourierArrivals.deliver_one(f.repo, f.state, courier, order)
+	CourierArrivals._deliver_one(f.repo, f.state, courier, order)
 	assert_eq(StateRecord.save_table(f.state.battle.unit_tasks), received)
 	f.state.day += 1
 	var restored := Drawn.roundtrip(f.state)
@@ -225,12 +225,12 @@ func test_actual_day_delivery_json_and_retry_strike_the_same_flank() -> void:
 		assert_eq(Play.day(TickEngine.new(f.repo), state, true).status, "complete")
 		assert_eq(Battle.by_id(state, Drawn.ID).rounds, 1)
 		assert_eq(BattleTaskSystem._current(state, flanker).flank.phase, "contact")
-	assert_eq(SaveLoad.state_hash(f.state), SaveLoad.state_hash(restored))
+	assert_eq(SaveLoad._state_hash(f.state), SaveLoad._state_hash(restored))
 	var battle := Battle.by_id(f.state, Drawn.ID)
-	BattleDeployment.deploy_day(f.repo, f.state, battle)
+	BattleDeployment._deploy_day(f.repo, f.state, battle)
 	# DayResolution publishes a candidate; always use its current battle object.
 	var after: Dictionary = f.state.to_dict()
-	BattleDeployment.deploy_day(f.repo, f.state, battle)
+	BattleDeployment._deploy_day(f.repo, f.state, battle)
 	assert_eq(f.state.to_dict(), after)
 
 
@@ -244,7 +244,7 @@ func test_failed_round_keeps_its_flank_through_a_change_of_line_and_json_retry()
 	var pending: Dictionary = f.battle.pending_round.to_dict()
 	assert_eq(pending.pairs[0].att_flank, [flanker])
 	var draw: Dictionary = f.state.rng.to_dict()
-	var cell: Dictionary = f.battle.ground.cells[flanker].duplicate()
+	var cell: Battle.Cell = f.battle.ground.cells[flanker]
 	BattleLines._release(f.battle, flanker)
 	assert_true(BattleSystem._fight(f.repo, f.state, f.battle, []).has("error"))
 	assert_eq(f.battle.pending_round.to_dict(), pending, "a change of the line cannot rewrite an uncommitted round")
@@ -255,7 +255,7 @@ func test_failed_round_keeps_its_flank_through_a_change_of_line_and_json_retry()
 		Drawn.mend(state, spoilt)
 		assert_false(BattleSystem._fight(f.repo, state, Battle.by_id(state, Drawn.ID), []).has("error"))
 		assert_eq(BattleTaskSystem._current(state, flanker).flank.phase, "contact")
-	assert_eq(SaveLoad.state_hash(f.state), SaveLoad.state_hash(restored))
+	assert_eq(SaveLoad._state_hash(f.state), SaveLoad._state_hash(restored))
 	assert_eq(f.state.rng.to_dict(), draw)
 
 
@@ -299,7 +299,7 @@ func test_contact_in_an_old_battle_does_not_pass_to_a_new_one() -> void:
 func test_field_side_route_uses_saved_substep_budget_and_json_continuity() -> void:
 	var f := _fixture()
 	Regiment.edit_of(f.state, f.enemy).x_m = BASE.x + 8000
-	assert_eq(CourierArrivals.deliver_one(f.repo, f.state, Courier.new(0, "", f.a),
+	assert_eq(CourierArrivals._deliver_one(f.repo, f.state, Courier.new(0, "", f.a),
 		CourierOrder.UnitWarrant.new("flank")).type, "delivered")
 	Battle.take_off(f.state, Battle.ids(f.state))
 	Regiment.edit_of(f.state, f.a).unset("camp_state")
@@ -315,7 +315,7 @@ func test_field_side_route_uses_saved_substep_budget_and_json_continuity() -> vo
 	for state: GameState in [f.state, restored]:
 		ArmyMarch._march_day_saved(f.repo, state, 4, 1, state.day_resolution.march_entries)
 		assert_eq(Units.at_m(f.repo, state, f.a), BASE + Vector2i(0, -40))
-	assert_eq(SaveLoad.state_hash(f.state), SaveLoad.state_hash(restored))
+	assert_eq(SaveLoad._state_hash(f.state), SaveLoad._state_hash(restored))
 	var floats: Array = []
 	Play.floats_in(BattleTaskSystem._current(restored, f.a).flank.to_dict(), "flank", floats)
 	assert_eq(floats, [], "saved approach contains whole geometry and path coordinates")

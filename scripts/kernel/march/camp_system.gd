@@ -134,7 +134,7 @@ static func siege_over(repo: DataRepository, state: GameState, codes: Array[Stri
 	for code in codes:
 		var seen := Regiment.of(state, code)
 		if seen != null and seen.camp_state != null and seen.camp_state.phase != NONE and __is_of_siege(repo, state, code, seen.camp_state):
-			is_down(Regiment.edit_of(state, code))
+			_is_down(Regiment.edit_of(state, code))
 
 
 ## Whether `camp` of `code` stands before the town it besieges. One it still has elsewhere, told to join a siege,
@@ -187,7 +187,7 @@ static func work_substep(repo: DataRepository, state: GameState, substeps: int) 
 			elif camp.phase == BUILDING:
 				var why := __go_up(repo, state, code, __part(repo, substeps))
 				if not Msg.is_ok(why):
-					told.append(NoRoomForCamp.of(code, why))
+					told.append(NoRoomForCamp._of(code, why))
 	for news in told:
 		NewsBus.post(repo, state, news)
 
@@ -203,7 +203,7 @@ static func steps_to_come_down(repo: DataRepository, entry: Regiment, substeps: 
 
 
 ## The per mille of `day` left to march to a regiment that takes its camp down first.
-static func marching_permille(repo: DataRepository, entry: Regiment, day: int) -> int:
+static func _marching_permille(repo: DataRepository, entry: Regiment, day: int) -> int:
 	if not is_packing(entry):
 		return WHOLE
 	if entry.camp_state.last_updated_day >= day:
@@ -234,13 +234,13 @@ static func __come_down(repo: DataRepository, state: GameState, code: String, pa
 	entry.camp_state.build_progress = maxi(0, entry.camp_state.build_progress - part)
 	if entry.camp_state.build_progress > 0:
 		return
-	is_down(entry)
+	_is_down(entry)
 	if entry.order == ArmySystem.ORDER_MARCH and state.force.regiments.has(code):
 		ArmyGround.leave(repo, state, code)
 
 
 ## The last of the camp of `entry` is down; a march that waited for it is under way.
-static func is_down(entry: Regiment) -> void:
+static func _is_down(entry: Regiment) -> void:
 	__clear(entry.camp_state)
 	if entry.order == ArmySystem.ORDER_MARCH:
 		entry.march.departure = null
@@ -256,11 +256,11 @@ static func count_days_anew(state: GameState, code: String) -> void:
 ## Whether nothing keeps the regiment of `code` from marching on `day`: no order to stay, no camp to take down.
 static func can_march(state: GameState, code: String, day: int) -> bool:
 	var entry := Regiment.of(state, code)
-	return entry == null or can_march_entry(entry, day)
+	return entry == null or _can_march_entry(entry, day)
 
 
 ## `can_march` for a record that need not stand in the state.
-static func can_march_entry(entry: Regiment, day: int) -> bool:
+static func _can_march_entry(entry: Regiment, day: int) -> bool:
 	if day < entry.event_march_after:
 		return false
 	var camp := entry.camp_state

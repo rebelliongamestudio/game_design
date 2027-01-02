@@ -21,8 +21,8 @@ func test_the_home_sheets_relief_is_unchanged() -> void:
 		pass_test("no bake in this checkout: the relief comes from the pack's bitmap")
 		return
 	var union := WarSheets.union(repo, [_home_sheet()])
-	var rect: Rect2 = union["rect"]
-	var cell: Rect2 = union.get("cell", rect)
+	var rect := union.rect
+	var cell := union.cell
 	var table_w := WarRoomTable.width_for(union)
 	var depth := WarRoomTable.depth_m(rect, table_w)
 	var nx := maxi(2, roundi(LookTables.number("war_relief_grid") * minf(1.0, rect.size.x / rect.size.y)))

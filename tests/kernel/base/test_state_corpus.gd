@@ -16,9 +16,9 @@ func test_the_corpus_has_what_it_names() -> void:
 func test_every_corpus_state_reads_back_bit_exact() -> void:
 	for name: String in Corpus.NAMES:
 		var s := Corpus.build(name)
-		var h := SaveLoad.state_hash(s)
-		assert_eq(SaveLoad.state_hash(SuiteData.reloaded(s)), h, name + ": from_dict(to_dict())")
-		assert_eq(SaveLoad.state_hash(Corpus.through_save_text(s)), h, name + ": through the save text")
+		var h := SaveLoad._state_hash(s)
+		assert_eq(SaveLoad._state_hash(SuiteData.reloaded(s)), h, name + ": from_dict(to_dict())")
+		assert_eq(SaveLoad._state_hash(Corpus.through_save_text(s)), h, name + ": through the save text")
 
 
 func test_a_reloaded_game_goes_on_as_the_one_it_was_saved_from() -> void:
@@ -31,14 +31,14 @@ func test_a_reloaded_game_goes_on_as_the_one_it_was_saved_from() -> void:
 		for i in 3:
 			assert_eq(Play.day(a, kept, true).status, Progress.COMPLETE, "%s: day %d was played" % [name, i])
 			Play.day(b, reloaded, true)
-		assert_eq(SaveLoad.state_hash(reloaded), SaveLoad.state_hash(kept), name + ": 3 days after a reload")
+		assert_eq(SaveLoad._state_hash(reloaded), SaveLoad._state_hash(kept), name + ": 3 days after a reload")
 
 
 func test_a_day_saved_mid_way_finishes_as_if_never_saved() -> void:
 	var repo := Corpus.repo_for("paused_day")
 	var kept := Corpus.build("paused_day")
 	var reloaded := Corpus.through_save_text(kept)
-	var token := String(kept.day_resolution.pending_decision["token"])
+	var token := kept.day_resolution.pending_decision.token
 	TickEngine.new(repo).resolve_decision(kept, token, "continue")
 	TickEngine.new(repo).resolve_decision(reloaded, token, "continue")
-	assert_eq(SaveLoad.state_hash(reloaded), SaveLoad.state_hash(kept), "the rest of the day")
+	assert_eq(SaveLoad._state_hash(reloaded), SaveLoad._state_hash(kept), "the rest of the day")

@@ -29,7 +29,7 @@ const OWNERS: Dictionary[String, String] = {
 const PARTS: Dictionary[String, String] = {"March": "march", "Departure": "march", "ArrivalTold": "march", "HoldAfter": "hold_after",
 	"Camp": "camp_state", "Site": "camp_state", "Gait": "gait", "BattleTie": "tie", "Charge": "tie", "Provisions": "provisions",
 	"Month": "provisions", "Deserters": "desertion", "HouseService": "house_service", "Service": "house_service", "PayDays": "house_service"}
-const MAKES := "Regiment\\.new\\(|Regiment\\.from_dict\\(|ArmySystem\\.starting_state\\(|clone\\("
+const MAKES := "Regiment\\.new\\(|Regiment\\.from_dict\\(|ArmySystem\\.starting_state\\(|clone\\(|__marcher\\("
 const CHANGES := "append|append_array|assign|clear|erase|get_or_add|hold|insert|merge|pop_back|pop_front|push_back|remove_at|resize|set|sort|take|unset"
 
 ## What a write is entered under whose field is not written out (`entry.unset(name)`). It counts as from outside.

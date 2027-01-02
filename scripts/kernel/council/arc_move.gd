@@ -5,7 +5,7 @@ extends StateRecord
 
 
 var tick := 0
-@export_group(UNLESS_AT_REST)
+@export_group(_UNLESS_AT_REST)
 var event_id := ""            # the scene he answered, and what he said; "" where no answer moved it
 var choice_id := ""
 var stage := ""               # the stage it came to with this; "" where it stayed where it was

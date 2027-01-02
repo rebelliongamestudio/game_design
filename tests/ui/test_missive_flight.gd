@@ -97,15 +97,15 @@ func test_a_town_taken_or_lost_and_a_wars_end_open_the_dialog() -> void:
 	var letters: Array[int] = session.fixture(func(st: GameState) -> Variant:
 		var data := session.kernel.data
 		var ids: Array[int] = []
-		SiegeLetters.route(data, st, SiegeNews.of_rows([{"kind": "siege_ours_taken", "town": town, "day": st.absolute_day(), "days": 12, "sack": 0}]))
-		CourierArrivals.deliver(data, st, st.post.couriers.pop_back())
+		SiegeLetters._route(data, st, SiegeNews.of_rows([{"kind": "siege_ours_taken", "town": town, "day": st.absolute_day(), "days": 12, "sack": 0}]))
+		CourierArrivals._deliver(data, st, st.post.couriers.pop_back())
 		ids.append(st.post.missives[-1].id)
-		ids.append(MissiveLog.add(data, st, MissiveWriter.battle_report(data, st, [], SiegeNews.of_rows([{"kind": "siege_fallen", "host": "main", "town": town,
+		ids.append(MissiveLog.add(data, st, MissiveWriter._battle_report(data, st, [], SiegeNews.of_rows([{"kind": "siege_fallen", "host": "main", "town": town,
 			"day": st.absolute_day(), "days": 9, "garrison_out": 1}]))))
 		st.realm.rise(Revolt.of("half_brother", data.resolve_realm("rebel_realm"), st.absolute_day(), [], town))
 		st.realm.revolt.verdict = Revolt.WON
 		st.realm.revolt.reason = Msg.make("revolt.reason.seat_held")
-		ids.append(MissiveLog.add(data, st, RealmLetters.revolt_over(data, st)))
+		ids.append(MissiveLog.add(data, st, RealmLetters._revolt_over(data, st)))
 		return ids)
 	session.clock.set_speed(4)
 	r.reports.on_new_missives(letters)
@@ -306,7 +306,7 @@ func _battle_letter(kind: String, battle_id: int, outcome := {"why": "rout_defen
 			"participants": [{"side": "att", "code": "x", "label": "First Foot", "commander": "A", "joined_day": 0}],
 			"outcome": outcome, "quiet": quiet}
 		var told := KingReport.from_dict({"battle_id": battle_id, "day": 1, "details": details})
-		BattleReports.receive(st, told)
+		BattleReports._receive(st, told)
 		var letter := Missive.new(kind, "truth", 1, MapTarget.point(Vector2(500, 300)), "The ford", [])
 		letter.battle = Missive.Fought.of_report(told)
 		return MissiveLog.add(session.kernel.data, st, letter))

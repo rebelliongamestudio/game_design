@@ -20,7 +20,7 @@ static func init_from_data(data: DataRepository) -> Array[Tie]:
 
 
 ## Every tie touching id, outgoing and incoming, in stored (stable) order.
-static func edges_for(state: GameState, id: String) -> Array[Tie]:
+static func __edges_for(state: GameState, id: String) -> Array[Tie]:
 	return state.people.relationships.filter(func(tie: Tie) -> bool: return tie.from == id or tie.to == id)
 
 
@@ -50,7 +50,7 @@ static func drift(state: GameState, data: DataRepository) -> Array[Change.OfRela
 ## The dossier and the role's prompt (PromptBuilder) word the same lines.
 static func ties_for(state: GameState, id: String, cap: int = 6) -> Array:
 	var out: Array = []
-	for tie: Tie in strongest(state, id, cap):
+	for tie: Tie in __strongest(state, id, cap):
 		var outgoing := tie.from == id
 		out.append(Msg.make("opinion.tie.feels" if outgoing else "opinion.tie.regarded", {
 			"character": tie.to if outgoing else tie.from,
@@ -62,8 +62,8 @@ static func ties_for(state: GameState, id: String, cap: int = 6) -> Array:
 
 ## The ties touching `id` whose other end is a character of the state,
 ## strongest feeling first, at most `cap`.
-static func strongest(state: GameState, id: String, cap: int) -> Array[Tie]:
-	var ties := edges_for(state, id)
+static func __strongest(state: GameState, id: String, cap: int) -> Array[Tie]:
+	var ties := __edges_for(state, id)
 	ties.sort_custom(func(a: Tie, b: Tie) -> bool: return absf(a.sentiment) > absf(b.sentiment))
 	var out: Array[Tie] = []
 	for tie in ties:

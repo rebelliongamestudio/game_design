@@ -269,7 +269,7 @@ func __draw_price() -> void:
 ## the army's buying are told otherwise than in a province.
 func __why_key(cause: String, gold: int) -> String:
 	var table := "economy.why"
-	if __place == "" and cause in ["trade", MarketCauses.LAND, "king", "army"]:
+	if __place == "" and cause in ["trade", "land", "king", "army"]:
 		table = "economy.why_realm"
 	return "%s.%s.%s.%s" % [table, cause, __pool, "dearer" if gold > 0 else "cheaper"]
 
@@ -471,7 +471,7 @@ func __pull(row: EconomyLever) -> void:
 	if was != __place:
 		_refresh()   # the province was lost since the page was drawn: nothing is ordered of it
 		return
-	if lever.law != "":
+	if lever.opens == MarketLever.LAWS:
 		laws_wanted.emit(lever.law)
 	elif lever.opens == MarketLever.MANORS:
 		manors_wanted.emit(__place)

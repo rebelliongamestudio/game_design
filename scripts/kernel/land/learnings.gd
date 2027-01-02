@@ -11,7 +11,7 @@ const FLAG := "learned_"
 
 
 ## What may be chosen today, its gold aside, in the table's order.
-static func choices(repo: DataRepository, state: GameState) -> Array[LearningRule]:
+static func _choices(repo: DataRepository, state: GameState) -> Array[LearningRule]:
 	var out: Array[LearningRule] = []
 	for code in repo.learnings:
 		if Msg.is_ok(refusal(repo, state, code)):
@@ -22,7 +22,7 @@ static func choices(repo: DataRepository, state: GameState) -> Array[LearningRul
 ## How many choices wait for the king: the tiers he stands on and has not chosen at.
 static func waiting(repo: DataRepository, state: GameState) -> int:
 	var tiers := {}
-	for rule in choices(repo, state):
+	for rule in _choices(repo, state):
 		tiers[[rule.axis, rule.tier]] = true
 	return tiers.size()
 
@@ -62,16 +62,16 @@ static func begin(repo: DataRepository, state: GameState, code: String) -> Chang
 static func settle_day(repo: DataRepository, state: GameState) -> void:
 	for made in state.country.learning:
 		if made.ready_day() == state.absolute_day() and repo.learnings.has(made.code):
-			NewsBus.post(repo, state, ThingMastered.of(made.code))
+			NewsBus.post(repo, state, ThingMastered._of(made.code))
 
 
 ## Tells of the choices that stand open and that the king has not been told of (LearningOpens), one thing of each
 ## tier for all of them; from now on he has. Told once, even if the score falls and comes back.
 static func tell_open(repo: DataRepository, state: GameState) -> void:
-	for rule in choices(repo, state):
+	for rule in _choices(repo, state):
 		var choice := "%s_%d" % [rule.axis, rule.tier]
 		if not choice in state.country.learning_told:
 			state.country.tell_open(choice)
-			NewsBus.post(repo, state, LearningOpens.of(rule.code))
+			NewsBus.post(repo, state, LearningOpens._of(rule.code))
 
 

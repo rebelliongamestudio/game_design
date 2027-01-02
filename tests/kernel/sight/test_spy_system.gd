@@ -36,7 +36,7 @@ func _foreign_manor(s: GameState) -> int:
 	ids.sort()
 	for id: int in ids:
 		if s.land.realm_of(s.land.province_of(id)) != realm \
-				and not towns.has(id) and int(RealmEconomy.line_of(repo, s, id)["people"]) >= 500:
+				and not towns.has(id) and RealmEconomy.line_of(repo, s, id).people >= 500:
 			return id
 	return -1
 
@@ -44,7 +44,7 @@ func _foreign_manor(s: GameState) -> int:
 ## A manor of the crown's home province with no town in it.
 func _home_plain(s: GameState) -> int:
 	var towns := _town_cells()
-	for id in LandMap.of(repo).begins.manors_of(MapManors.home_province(repo, s)):
+	for id in LandMap.begins(repo).manors_of(MapManors.home_province(repo, s)):
 		if not towns.has(int(id)):
 			return int(id)
 	return -1
@@ -107,8 +107,8 @@ func test_the_column_and_the_facts() -> void:
 	assert_eq(good.column, "credible")
 	assert_eq(good.subject.kind, MapTarget.Kind.MANOR)
 	var p := good.fact("people") as Missive.Span
-	assert_true(p.lo <= int(line["people"]) and int(line["people"]) <= p.hi, "true value inside")
-	assert_eq(Words.text(NameAnswers.of(repo, s), good.fact("holder").told()), "House " + MapManors.owner_of(repo, s, f))
+	assert_true(p.lo <= line.people and line.people <= p.hi, "true value inside")
+	assert_eq(Words.text(NameAnswers._of(repo, s), good.fact("holder").told()), "House " + MapManors.owner_of(repo, s, f))
 	var bad := SpySystem._report(repo, s, _at(f), 200, 300)
 	assert_eq(bad.column, "rumour")
 	for key in ["holder", "stance", "wealth"]:
@@ -129,8 +129,8 @@ func test_a_report_on_a_town_begins_with_its_works_and_agrees_with_its_card() ->
 			continue
 		var letter := SpySystem._report(repo, s, _at(cells[code]), 50, -300)
 		assert_eq(letter.facts[0].key, "works", code)
-		told[works] = Words.fact_line(NameAnswers.of(repo, s), letter.facts[0])
-		var card := MapCards.burg_card(repo, s, code)
+		told[works] = Words.fact_line(NameAnswers._of(repo, s), letter.facts[0])
+		var card := MapCards._burg_card(repo, s, code)
 		for known in card.estimates:
 			if known.code in ["stance", "wealth"] and letter.fact(known.code) != null:
 				assert_eq(letter.fact(known.code).told(), known.text, "%s: %s" % [code, known.code])
@@ -193,7 +193,7 @@ func test_a_spy_at_sea_reports_troops_only() -> void:
 	var m := SpySystem._report(repo, s, wet, 700, 0)
 	assert_null(m.fact("people"))
 	assert_not_null(m.fact("troops_foreign"))
-	assert_string_contains(Words.text(NameAnswers.of(repo, s), m.title), "open sea")
+	assert_string_contains(Words.text(NameAnswers._of(repo, s), m.title), "open sea")
 
 
 func test_two_spies_can_disagree() -> void:
@@ -224,7 +224,7 @@ func test_send_ride_arrive_file() -> void:
 	var m := MissiveLog.find(s, reports[0].missive)
 	assert_eq(m.kind, "spy")
 	assert_true(m.column in ["credible", "rumour"])
-	assert_string_contains(Words.text(NameAnswers.of(repo, s), CourierNews._headline(repo, reports[0])), "spy")
+	assert_string_contains(Words.text(NameAnswers._of(repo, s), CourierNews._headline(repo, reports[0])), "spy")
 
 
 ## One spy to a place at a time: a second order while he rides is refused, and says how far off he is.
@@ -238,7 +238,7 @@ func test_a_second_spy_waits_till_the_first_has_come() -> void:
 	var why := actions.validate(req, s)
 	assert_eq(Msg.key_of(why), "order.refused.spy_rides")
 	assert_eq(why["params"]["days"], CourierSystem.days_left(repo, s, s.post.couriers[0]))
-	assert_eq(MapCards.manor_card(repo, s, _foreign_manor(s)).fact("spy_rides").text, Msg.make("card.spy.days", {"days": why["params"]["days"]}))
+	assert_eq(MapCards._manor_card(repo, s, _foreign_manor(s)).fact("spy_rides").text, Msg.make("card.spy.days", {"days": why["params"]["days"]}))
 	assert_eq(s.realm.treasury, paid, "no gold for a second")
 	s.post.couriers.clear()
 	assert_eq(actions.validate(req, s), Msg.ok(), "another may follow him")
@@ -275,12 +275,12 @@ func test_the_report_names_the_chief_good() -> void:
 	var s := SuiteData.campaign(repo, 7)
 	var f := _foreign_manor(s)
 	var line := RealmEconomy.line_of(repo, s, f)
-	var chief := ManorEconomy.focus_units(repo, s, f, int(line["people"]), s.tick)
-	assert_ne(String(chief["good"]), "", "the manor works a good")
-	var good_label := repo.goods[String(chief["good"])].label
+	var chief := ManorEconomy.focus_units(repo, s, f, line.people, s.tick)
+	assert_ne(chief.good, "", "the manor works a good")
+	var good_label := repo.goods[chief.good].label
 	var out := SpySystem._report(repo, s, _at(f), 1000, 0).fact("output") as Missive.Span
-	assert_eq(Words.text(NameAnswers.of(repo, s), out.label), "%s a month" % good_label)
-	assert_true(out.lo <= int(chief["units"]) and int(chief["units"]) <= out.hi,
+	assert_eq(Words.text(NameAnswers._of(repo, s), out.label), "%s a month" % good_label)
+	assert_true(out.lo <= chief.units and chief.units <= out.hi,
 		"the chief good's own units inside the span")
 
 
@@ -290,19 +290,19 @@ func test_a_spys_news_lines_name_his_place() -> void:
 	var s := SuiteData.campaign(repo, 7)
 	var f := _foreign_manor(s)
 	var c := CourierSystem.dispatch_spy(repo, s, _at(f))
-	var place := Words.text(NameAnswers.of(repo, s), MapManors.place_label(repo, s, _at(f)))
+	var place := Words.text(NameAnswers._of(repo, s), MapManors.place_label(repo, s, _at(f)))
 	c.days = int(repo.bal("courier_max_days"))
 	var fuse: Array = CourierArrivals.ride_day(repo, s).filter(
 		func(e: CourierRide) -> bool: return e.what == "fuse")
 	assert_eq(fuse.size(), 1)
-	var line := Words.text(NameAnswers.of(repo, s), CourierNews._headline(repo, fuse[0]))
+	var line := Words.text(NameAnswers._of(repo, s), CourierNews._headline(repo, fuse[0]))
 	assert_string_contains(line, place)
 	assert_false(line.contains("to  "), line)
 	var held_up := CourierRide.Spy.new()
 	held_up.what = CourierRide.SLOW
 	held_up.place = place
 	held_up.weather = "blizzard"
-	var slow := Words.text(NameAnswers.of(repo, s), CourierNews._headline(repo, held_up))
+	var slow := Words.text(NameAnswers._of(repo, s), CourierNews._headline(repo, held_up))
 	assert_string_contains(slow, place)
 	assert_false(slow.contains("to  "), slow)
 	# and the ride itself stamps the place on a slow day
@@ -380,7 +380,7 @@ func _uncontrolled_realm_cell(s: GameState) -> int:
 	assert_ne(rival, "", "a rival house exists")
 	var towns := _town_cells()
 	var pick := -1
-	for id in LandMap.of(repo).begins.manors_of(home):
+	for id in LandMap.begins(repo).manors_of(home):
 		MapManors.set_owner(repo, s, int(id), rival, "test: the province slips from the crown")
 		if pick < 0 and not towns.has(int(id)):
 			pick = int(id)

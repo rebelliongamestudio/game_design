@@ -4,7 +4,7 @@ const Fixture := preload("res://tests/map3d/piece_fixture.gd")
 ## one steps its turn through its arm's pivot provider.
 
 const SuiteData := preload("res://tests/suite_data.gd")
-const ARMS := ["infantry", "heavy_infantry", "axemen", "militia", "archers", "spearman", "halberdier", "cavalry", "royal", "artillery"]
+const ARMS := ["infantry", "heavy_infantry", "axemen", "militia", "archers", "spearman", "halberdier", "scale_infantry", "cavalry", "royal", "artillery"]
 
 
 func before_all() -> void:
@@ -12,7 +12,7 @@ func before_all() -> void:
 
 
 func _piece(arm: String) -> Map3DPiece:
-	var model := (load("res://scenes/models/units/%s.tscn" % arm) as PackedScene).instantiate() as Node3D
+	var model := (load(GameArt.path(GameArt.ARMY_MODELS, arm)) as PackedScene).instantiate() as Node3D
 	add_child_autofree(model)
 	var piece := Fixture.of_model(arm, model, [Map3DUnits.find_anim(model)])
 	piece.clip.action = "STANDBY"

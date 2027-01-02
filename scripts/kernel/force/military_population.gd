@@ -5,21 +5,21 @@ extends RefCounted
 
 
 ## Promises reserve released civilians at their original population source.
-static func restricted(state: GameState, province: String, field := "") -> int:
+static func _restricted(state: GameState, province: String, field := "") -> int:
 	var total := 0
 	for cohort: MilitaryCohort in state.force.military_cohorts.values():
 		if cohort.source_province != province:
 			continue
 		if field != "" and cohort.source_population_field != field:
 			continue
-		for promise: Dictionary in cohort.civilian_promises:
-			if promise_active(state, promise):
-				total += int(promise["count"])
+		for promise in cohort.civilian_promises:
+			if promise.is_live(state):
+				total += promise.count
 	return total
 
 ## Msg.ok(), or why `person` may not serve: a live promise not to fight
 ## (order.refused.commander_promised[_until]), its saved reason nested.
-static func service_refusal(state: GameState, person: String) -> Dictionary:
+static func _service_refusal(state: GameState, person: String) -> Dictionary:
 	if person.is_empty():
 		return Msg.ok()
 	# The person's first cohort by id that holds a live promise answers. UnitGait asks
@@ -31,20 +31,16 @@ static func service_refusal(state: GameState, person: String) -> Dictionary:
 		var cohort: MilitaryCohort = state.force.military_cohorts[id]
 		if first != "" and id > first:
 			continue
-		for promise: Dictionary in cohort.civilian_promises:
-			if not promise_active(state, promise):
+		for promise in cohort.civilian_promises:
+			if not promise.is_live(state):
 				continue
-			var until_day := int(promise["until_day"])
-			var said: Dictionary = promise["reason"]
+			var until_day := promise.until_day
+			var said: Dictionary = promise.reason
 			first = id
 			refusal = Msg.make("order.refused.commander_promised", {"reason": said}) if until_day == 0 \
 				else Msg.make("order.refused.commander_promised_until", {"reason": said, "day": Calendar.date_of_day(until_day)})
 			break
 	return refusal
-
-static func promise_active(state: GameState, promise: Dictionary) -> bool:
-	var until_day := int(promise["until_day"])
-	return int(promise["count"]) > 0 and (until_day == 0 or until_day >= state.absolute_day())
 
 static func available(repo: DataRepository, state: GameState, province: String, field := "") -> int:
 	if field == "":
@@ -59,4 +55,4 @@ static func available(repo: DataRepository, state: GameState, province: String, 
 		return 0
 	@warning_ignore("integer_division")
 	var eligible := int(people) * clampi(int(repo.bal("recruitment_eligible_permille")), 0, 1000) / 1000
-	return maxi(0, eligible - MilitaryCohort.held_from(state, province, field) - restricted(state, province, field))
+	return maxi(0, eligible - MilitaryCohort.held_from(state, province, field) - _restricted(state, province, field))

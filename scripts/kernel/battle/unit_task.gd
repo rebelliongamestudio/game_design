@@ -17,8 +17,6 @@ const INVALID := "invalid"
 ## What a task asks: `task`, one of data/battle/battle_behaviors.csv or "cancel".
 class Request:
 	extends StateRecord
-	const NUMBERS: Array[String] = ["battle_id", "max_route_m"]
-
 	var id := ""
 	var unit := ""
 	var battle_id := -1
@@ -75,7 +73,7 @@ class Pursuit:
 class Flank:
 	extends StateRecord
 
-	@export_group(UNLESS_AT_REST)
+	@export_group(_UNLESS_AT_REST)
 	var phase := ""           ## "contact" once it struck there
 	var known: Foe = null     ## the foe as the unit last saw him
 	var routed := false       ## the way round him is worked out: `path_m`, empty when there is none
@@ -171,7 +169,7 @@ var sequence := 0   ## its place among the tasks given to the unit
 var status := ""
 var reason: Variant = ""   ## how it stands, a message
 var history: Array[Step] = []
-@export_group(UNLESS_AT_REST)
+@export_group(_UNLESS_AT_REST)
 var pursuit: Pursuit = null          ## a received pursuit's
 var flank: Flank = null              ## a received flank's, once its foe was seen
 var track: Track = null              ## once it followed its foe outside a battle

@@ -32,13 +32,13 @@ func _mine() -> String:
 
 
 func test_a_legal_order_says_nothing() -> void:
-	assert_eq(Words.text(NameAnswers.of(repo, state), Msg.ok()), "")
+	assert_eq(Words.text(NameAnswers._of(repo, state), Msg.ok()), "")
 	assert_false(Words.refuses(Msg.ok()))
 	assert_true(Words.refuses(Msg.make("order.refused.off_map")))
 
 
 func test_a_key_is_looked_up_and_its_params_filled() -> void:
-	assert_eq(Words.text(NameAnswers.of(repo, state), Msg.make("order.refused.no_gold", {"gold": 12,
+	assert_eq(Words.text(NameAnswers._of(repo, state), Msg.make("order.refused.no_gold", {"gold": 12,
 		"action": repo.actions["CHARACTER_REWARD"].named()})),
 		"Cannot afford to reward a courtier (needs 12 gold)")
 
@@ -46,10 +46,10 @@ func test_a_key_is_looked_up_and_its_params_filled() -> void:
 func test_an_id_is_named_when_it_is_shown() -> void:
 	var code := _mine()
 	var label := Units.label_of(repo, code, state)
-	assert_eq(Words.text(NameAnswers.of(repo, state), Msg.make("order.refused.not_yours", {"regiment": code})),
+	assert_eq(Words.text(NameAnswers._of(repo, state), Msg.make("order.refused.not_yours", {"regiment": code})),
 		label + " is not yours to command")
 	var cell: int = repo.manors.keys()[0]
-	assert_eq(Words.text(NameAnswers.of(repo, state), Msg.make("order.refused.manor_outside_realm", {"manor": cell})),
+	assert_eq(Words.text(NameAnswers._of(repo, state), Msg.make("order.refused.manor_outside_realm", {"manor": cell})),
 		ManorPlace.label_of(repo, cell) + " lies outside the realm")
 
 
@@ -60,9 +60,9 @@ func test_every_host_is_named_in_the_players_language() -> void:
 	var latin := RegEx.create_from_string("[A-Za-z]")
 	for host: RaidHost in repo.raid_hosts:
 		var m := SiegeSystem.host_label(repo, state, host.host_code)
-		assert_eq(Words.text(NameAnswers.of(repo, state), m), "%s's %s host" % [realm, host.role])
+		assert_eq(Words.text(NameAnswers._of(repo, state), m), "%s's %s host" % [realm, host.role])
 		TranslationServer.set_locale("zh")
-		assert_null(latin.search(Words.text(NameAnswers.of(repo, state), m).replace(realm, "")), Words.text(NameAnswers.of(repo, state), m))
+		assert_null(latin.search(Words.text(NameAnswers._of(repo, state), m).replace(realm, "")), Words.text(NameAnswers._of(repo, state), m))
 		TranslationServer.set_locale("en")
 
 
@@ -78,38 +78,38 @@ func test_an_answered_event_is_named_in_the_players_language() -> void:
 		if state.court.pending_event == null or not state.court.pending_event.offers(row.choice_id):
 			continue
 		var notes: Variant = events.apply_choice(row.choice_id, state).notes
-		assert_eq(Words.text(NameAnswers.of(repo, state), notes), row.label)
+		assert_eq(Words.text(NameAnswers._of(repo, state), notes), row.label)
 		TranslationServer.set_locale("zh")
-		assert_ne(Words.text(NameAnswers.of(repo, state), notes), row.label)
+		assert_ne(Words.text(NameAnswers._of(repo, state), notes), row.label)
 		TranslationServer.set_locale("en")
 		return
 	fail_test("an event that can be answered")
 
 
 func test_a_capitalised_placeholder_opens_the_sentence() -> void:
-	assert_eq(Words.text(NameAnswers.of(repo, state), Msg.make("order.refused.audit_no_books", {"flow": "works"})),
+	assert_eq(Words.text(NameAnswers._of(repo, state), Msg.make("order.refused.audit_no_books", {"flow": "works"})),
 		"The building works keeps no books to audit")
 
 
 ## "Rebel Lords' bows", and in the same words "Kelvarn's bows".
 func test_a_name_that_ends_in_s_takes_the_apostrophe_alone() -> void:
 	var told := func(realm: String) -> String:
-		return Words.say(NameAnswers.of(repo, state), "letter.battle.scout_line", {"unit": "A", "foe": "B", "foe_arm": Msg.make("army.arm.archers"),
+		return Words.say(NameAnswers._of(repo, state), "letter.battle.scout_line", {"unit": "A", "foe": "B", "foe_arm": Msg.make("army.arm.archers"),
 			"realm": Msg.make(realm), "place": "C", "doing": "D", "men": 5})
 	assert_string_contains(told.call("map.realm.rebels.label"), "Rebel Lords' ")
-	assert_string_contains(Words.say(NameAnswers.of(repo, state), "courier.to_court", {"kingdom": repo.resolve_realm("player_realm")}), "'s court")
+	assert_string_contains(Words.say(NameAnswers._of(repo, state), "courier.to_court", {"kingdom": repo.resolve_realm("player_realm")}), "'s court")
 
 
 func test_a_pool_code_is_worded_through_the_table() -> void:
-	assert_eq(Words.text(NameAnswers.of(repo, state), Msg.make("order.refused.goods_stock_low",
+	assert_eq(Words.text(NameAnswers._of(repo, state), Msg.make("order.refused.goods_stock_low",
 		{"pool": "civil", "have": GoodsFigure.stored("civil", 100)})), "The crown's civil stock holds only 5 carts of goods")
 
 
 ## A name, or words that somebody wrote, are shown as they are, and nothing as nothing.
 func test_words_somebody_wrote_are_shown_as_they_are() -> void:
-	assert_eq(Words.text(NameAnswers.of(repo, state), Msg.model("Let them go home")), "Let them go home")
-	assert_eq(Words.text(NameAnswers.of(repo, state), "10th Archers"), "10th Archers")
-	assert_eq(Words.text(NameAnswers.of(repo, state), ""), "")
+	assert_eq(Words.text(NameAnswers._of(repo, state), Msg.model("Let them go home")), "Let them go home")
+	assert_eq(Words.text(NameAnswers._of(repo, state), "10th Archers"), "10th Archers")
+	assert_eq(Words.text(NameAnswers._of(repo, state), ""), "")
 	assert_eq([Msg.key_of(""), Msg.key_of("10th Archers")], ["", ""], "neither has a key")
 	assert_true(Words.refuses("The chancery cannot pay"))
 	assert_false(Words.refuses(""))
@@ -125,8 +125,8 @@ func test_the_same_message_reads_in_another_language() -> void:
 	TranslationServer.set_locale("xx")
 	var code := _mine()
 	var m := Msg.make("order.refused.not_yours", {"regiment": code})
-	assert_eq(Words.text(NameAnswers.of(repo, state), m), Units.label_of(repo, code, state) + "不归你指挥")
-	assert_eq(Words.text(NameAnswers.of(repo, state), Msg.make("order.refused.off_map")), "That is off the map",
+	assert_eq(Words.text(NameAnswers._of(repo, state), m), Units.label_of(repo, code, state) + "不归你指挥")
+	assert_eq(Words.text(NameAnswers._of(repo, state), Msg.make("order.refused.off_map")), "That is off the map",
 		"a key the language lacks falls back to English")
 
 
@@ -206,7 +206,7 @@ func test_every_mirrored_data_cell_is_a_line_of_the_table() -> void:
 	var offences: Array = []
 	var keys := {}
 	for m in repo.mirrored_tables:
-		var rows: Array = m.rows_in(LookTables.all() if m.of_the_screens() else repo)
+		var rows: Array = m._rows_in(LookTables.all() if m.of_the_screens() else repo)
 		assert_false(rows.is_empty(), "%s has rows" % m.table)
 		for row: WordedRow in rows:
 			var as_written: Dictionary = {}
@@ -284,7 +284,7 @@ func test_an_ops_own_reason_travels_as_its_line() -> void:
 	var out := EventEffects.apply(row.effects, fresh, repo, row.named(), row.line_of("effects"))
 	assert_eq(out[0].reason, row.named(), "an op with no reason takes the choice's label")
 	assert_eq(out[1].reason, Msg.make("data.event_choice.ev_01.accept.effects.1"))
-	assert_eq(Words.text(NameAnswers.of(repo, fresh), out[1].reason), "touched by plain gratitude")
+	assert_eq(Words.text(NameAnswers._of(repo, fresh), out[1].reason), "touched by plain gratitude")
 
 
 func test_a_template_line_reads_its_table_line() -> void:
@@ -495,7 +495,7 @@ func test_no_line_shows_goods_uncounted_in_carts() -> void:
 
 ## Whatever makes a line for any figure hands goods over in carts, never in units; goods' worth is named gold.
 func test_every_maker_of_a_line_for_any_figure_tells_goods_in_carts() -> void:
-	var names := NameAnswers.of(repo, state)
+	var names := NameAnswers._of(repo, state)
 	var spent := Change.OfMetric.new("lord_civil", -125.0, Msg.make("world.month.lord_civil"))
 	var outcome := OrderOutcome.new("MANOR_BUILD")
 	outcome.effects = [spent]
@@ -565,7 +565,7 @@ func test_the_english_table_holds_exactly_the_keys_the_code_names() -> void:
 ## Every code a computed key is built from has its words.
 func test_every_code_word_is_in_the_table() -> void:
 	var want: Array = []
-	for o: String in [ArmySystem.ORDER_MARCH, ArmySystem.ORDER_GARRISON, ArmySystem.ORDER_STANDBY, "afield", "camped"] + WarFolio.CAMP_WORDS.values():
+	for o: String in [ArmySystem.ORDER_MARCH, ArmySystem.ORDER_GARRISON, ArmySystem.ORDER_STANDBY, "afield", "camped"] + WarFolio._CAMP_WORDS.values():
 		want.append("army.order." + o)
 	for pool: String in EventSystem.POOLS:
 		if pool != "treasury":  # its line is ui.talk.costs
@@ -577,13 +577,13 @@ func test_every_code_word_is_in_the_table() -> void:
 	for kind: String in repo.task_kinds:
 		for narrowed in repo.task_kinds[kind].law_limits:
 			want.append("order.limit." + narrowed.limit)
-	for word: String in [EnemyFood.AMPLE, EnemyFood.TIGHT, EnemyFood.STARVING]:
+	for word: String in [EnemyFood._AMPLE, EnemyFood._TIGHT, EnemyFood.STARVING]:
 		want.append_array(["card.foe_food." + word, "card.foe_food.judge_%s_open" % word, "card.foe_food.judge_%s_cut" % word])
 	for source: String in [Sighting.SEEN, Sighting.SPY, Sighting.RUMOUR]:
 		want.append("card.foe_food.told_" + source)
-	for news: String in [EnemyFood.AMPLE, EnemyFood.TIGHT, EnemyFood.STARVING, EnemyFood.FOUND, EnemyFood.CUT, EnemyFood.OPEN]:
+	for news: String in [EnemyFood._AMPLE, EnemyFood._TIGHT, EnemyFood.STARVING, EnemyFood._FOUND, EnemyFood.CUT, EnemyFood.OPEN]:
 		want.append("letter.battle.host_food_" + news)
-		if news != EnemyFood.FOUND:   # the rebels have no camp a road could be found from
+		if news != EnemyFood._FOUND:   # the rebels have no camp a road could be found from
 			want.append("letter.battle.host_food_%s_rebels" % news)
 	for row: AuthoredTie in repo.relationships:
 		want.append("opinion.tie.type." + row.rel_type)
@@ -602,9 +602,9 @@ func test_every_code_word_is_in_the_table() -> void:
 		for stands: String in ["dear", "cheap", "base"]:
 			want.append("economy.head.%s.%s" % [pool, stands])
 		for way: String in ["dearer", "cheaper"]:
-			for cause: String in MarketCauses.CODES + [MarketCauses.LAND, MarketCauses.STEP]:
+			for cause: String in MarketCauses._CODES + [MarketCauses._LAND, MarketCauses._STEP]:
 				want.append("economy.why.%s.%s.%s" % [cause, pool, way])
-			for cause: String in ["trade", MarketCauses.LAND, "king", "army"]:
+			for cause: String in ["trade", MarketCauses._LAND, "king", "army"]:
 				want.append("economy.why_realm.%s.%s.%s" % [cause, pool, way])
 	for row: RoundTier in repo.battle_outcomes:
 		want.append("battle.outcome." + row.tier)
@@ -663,9 +663,9 @@ func test_every_code_word_is_in_the_table() -> void:
 			if String(word[1]) != "" and not want.has(String(word[0]) + String(word[1]).to_lower()):
 				want.append(String(word[0]) + String(word[1]).to_lower())
 	for prov: MapProvince in repo.provinces.values():
-		want.append(Msg.key_of(MapObjects.province_title(repo, prov.code)))
+		want.append(Msg.key_of(MapObjects._province_title(repo, prov.code)))
 	for realm: Kingdom in repo.kingdoms.values():
-		want.append(Msg.key_of(MapObjects.realm_title(repo, realm.code)))
+		want.append(Msg.key_of(MapObjects._realm_title(repo, realm.code)))
 	for sk: String in AuthoredPerson.SKILLS:
 		want.append_array(["ui.skill." + sk, "ui.skill_short." + sk])
 	for tab: String in SpeakerDossier.TAB_NAMES:
@@ -698,29 +698,29 @@ func test_every_code_word_is_in_the_table() -> void:
 ## Chinese keeps the name and nothing else in Latin letters.
 func test_a_province_and_a_realm_are_titled_in_the_players_language() -> void:
 	for prov: MapProvince in repo.provinces.values():
-		assert_eq(Words.text(NameAnswers.of_the_tables(repo), MapObjects.province_title(repo, prov.code)), prov.full_name)
+		assert_eq(Words.text(NameAnswers.of_the_tables(repo), MapObjects._province_title(repo, prov.code)), prov.full_name)
 	for realm: Kingdom in repo.kingdoms.values():
-		assert_eq(Words.text(NameAnswers.of_the_tables(repo), MapObjects.realm_title(repo, realm.code)), realm.full_name)
+		assert_eq(Words.text(NameAnswers.of_the_tables(repo), MapObjects._realm_title(repo, realm.code)), realm.full_name)
 	TranslationServer.set_locale("zh")
 	var latin := RegEx.create_from_string("[A-Za-z]")
 	for prov: MapProvince in repo.provinces.values():
-		var said := Words.text(NameAnswers.of_the_tables(repo), MapObjects.province_title(repo, prov.code))
+		var said := Words.text(NameAnswers.of_the_tables(repo), MapObjects._province_title(repo, prov.code))
 		assert_string_starts_with(said, prov.label)
 		assert_null(latin.search(said.trim_prefix(prov.label)), said)
 	for realm: Kingdom in repo.kingdoms.values():
-		assert_null(latin.search(Words.text(NameAnswers.of_the_tables(repo), MapObjects.realm_title(repo, realm.code)).trim_prefix(realm.label)))
+		assert_null(latin.search(Words.text(NameAnswers.of_the_tables(repo), MapObjects._realm_title(repo, realm.code)).trim_prefix(realm.label)))
 	var rebels := repo.resolve_realm("rebel_realm")
-	assert_eq(Words.text(NameAnswers.of_the_tables(repo), MapObjects.realm_title(repo, rebels)), "叛军")
+	assert_eq(Words.text(NameAnswers.of_the_tables(repo), MapObjects._realm_title(repo, rebels)), "叛军")
 	assert_eq(Words.text(NameAnswers.of_the_tables(repo), Msg.make("card.army.regiment_of", {"kingdom": rebels})).contains("叛军"), true)
 
 
-## Every diplomatic stance the data uses has its words (Intel.STANCE_WORDS):
+## Every diplomatic stance the data uses has its words (Intel._STANCE_WORDS):
 ## a stance code is logic's, its word the screen's.
 func test_every_stance_code_has_its_word() -> void:
 	var table := _table()
 	var missing: Array = []
 	for code: String in repo.pack_stances.values():
-		if not Intel.STANCE_WORDS.has(code) or not table.has(String(Intel.STANCE_WORDS[code])):
+		if not Intel._STANCE_WORDS.has(code) or not table.has(String(Intel._STANCE_WORDS[code])):
 			missing.append(code)
 	assert_eq(missing, [], "stances with no words")
 
@@ -743,14 +743,14 @@ func test_law_phrases_and_values() -> void:
 	assert_eq(Words.value_word("on"), "On")
 	assert_eq(Words.value_word("restrained"), "No charge or pursuit")
 	assert_eq(Words.value_word("sometimes"), "Sometimes", "a value with no word is capitalised")
-	assert_eq(Words.text(NameAnswers.of(repo, state), Msg.make("law.reason.decreed", {"law_label": "tax_rate", "value_word_lower": "on",
+	assert_eq(Words.text(NameAnswers._of(repo, state), Msg.make("law.reason.decreed", {"law_label": "tax_rate", "value_word_lower": "on",
 		"n": 3, "days": Msg.make("words.days", {"n": 1})})), "Tax rate decreed on: 3 couriers, the last in about 1 day")
 
 
 ## An order, a task or a battle choice is named by its label, never by its
 ## code; {…_lower} puts the label inside a sentence.
 func test_orders_tasks_and_battle_choices_are_named_by_their_labels() -> void:
-	var r := func(key: String, p: Dictionary) -> String: return Words.text(NameAnswers.of(repo, state), Msg.make(key, p))
+	var r := func(key: String, p: Dictionary) -> String: return Words.text(NameAnswers._of(repo, state), Msg.make(key, p))
 	assert_eq(r.call("outcome.carry.warrant", {"kind": BattleOrderRule.word(repo, "attack")}), "with a battlefield warrant: all-out attack")
 	assert_eq(r.call("outcome.carry.task", {"task": BattleOrderRule.word(repo, "flank")}), "with a unit task: flank attack")
 	assert_eq(r.call("outcome.carry.area_task", {"kind": TaskKind.name_of(repo, "raid")}), "with an area task: raid")
@@ -765,7 +765,7 @@ func test_orders_tasks_and_battle_choices_are_named_by_their_labels() -> void:
 ## A supply line's state, a development axis, a month and a law's value are
 ## words too, never the kernel's code.
 func test_states_axes_months_and_law_values_are_words() -> void:
-	var r := func(key: String, p: Dictionary) -> String: return Words.text(NameAnswers.of(repo, state), Msg.make(key, p))
+	var r := func(key: String, p: Dictionary) -> String: return Words.text(NameAnswers._of(repo, state), Msg.make(key, p))
 	assert_true(r.call("war.folio.line", {"line_state": SupplyLines.RIDING, "town": "", "km": 9}).begins_with("on the way from"))
 	assert_eq(r.call("opinion.reason.decreed_development", {"law": "patronage", "stance": "favours", "dev_axis": "renaissance"}),
 		"decreed patronage (favours development towards the Renaissance)")
@@ -778,7 +778,7 @@ func test_states_axes_months_and_law_values_are_words() -> void:
 
 ## Figures in tenths, plurals and lists.
 func test_figures_plurals_and_lists() -> void:
-	var r := func(key: String, p: Dictionary) -> String: return Words.text(NameAnswers.of(repo, state), Msg.make(key, p))
+	var r := func(key: String, p: Dictionary) -> String: return Words.text(NameAnswers._of(repo, state), Msg.make(key, p))
 	assert_eq(r.call("law.amount", {"amount_figure_tenths": -4}), "−0.4")
 	assert_eq(r.call("law.amount", {"amount_figure_tenths": 20}), "+2")
 	assert_eq(r.call("law.reason.flat", {"law_phrase": "ransom:ransom", "channel": "treasury", "amount_tenths": 20, "why": "fees"}),
@@ -810,7 +810,7 @@ static func _scripts(dir: String) -> PackedStringArray:
 func test_a_buildings_land_and_prerequisite_are_worded() -> void:
 	assert_eq(Words.land(NameAnswers.of_the_tables(repo), "coast|town"), "the coast or a town")
 	assert_eq(Words.land(NameAnswers.of_the_tables(repo), "any"), "nothing in particular")
-	assert_eq(Words.text(NameAnswers.of(repo, state), Msg.make("order.refused.building_needs_first",
+	assert_eq(Words.text(NameAnswers._of(repo, state), Msg.make("order.refused.building_needs_first",
 		{"building": "market", "prereq": "manor_house"})),
 		"The %s needs the %s standing first" % [repo.manor_buildings["market"].label.to_lower(),
 			repo.manor_buildings["manor_house"].label.to_lower()])

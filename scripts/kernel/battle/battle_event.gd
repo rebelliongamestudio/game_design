@@ -13,7 +13,7 @@ var day := -1
 var event_id := ""
 var selected := ""          ## the choice, "" while it waits
 var received_day := -1      ## the day the king learnt of it, -1 before
-@export_group(UNLESS_AT_REST)
+@export_group(_UNLESS_AT_REST)
 var kind := ""              ## KIND, as a waiting decision names it
 var of_round := -1          ## the rounds fought when it was drawn, saved as "round"
 var draw := -1              ## the draw that picked it
@@ -47,7 +47,7 @@ class Receipt:
 ## One thing a choice did: a number moved, a unit held in reserve or committed, a march put off.
 class Deed:
 	extends Effect
-	@export_group(UNLESS_AT_REST)
+	@export_group(_UNLESS_AT_REST)
 	var unit := ""              ## "" for the crown's own
 	var metric := ""            ## what moved: treasury, morale or supplies
 	var delta: Variant = null

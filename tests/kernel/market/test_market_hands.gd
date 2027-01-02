@@ -57,32 +57,32 @@ func __settle_cut_off(code: String) -> ProvinceMarkets.Month:
 
 
 func test_equal_prices_ask_for_todays_hands() -> void:
-	assert_eq(MarketHands.asked(repo, 1300, 1300), 1000)
+	assert_eq(MarketHands._asked(repo, 1300, 1300), 1000)
 
 
 func test_hands_go_where_more_is_earned_and_no_further_than_the_benches() -> void:
-	assert_eq(MarketHands.asked(repo, 1000, 1250), 1250)
-	assert_eq(MarketHands.asked(repo, 1000, 2000), 1500)
-	assert_eq(MarketHands.asked(repo, 1600, 900), 600)
-	assert_eq(MarketHands.next(repo, 1000, 1250), 1050)
-	assert_eq(MarketHands.next(repo, 1000, 600), 950)
-	assert_eq(MarketHands.next(repo, 1000, 1020), 1020)
+	assert_eq(MarketHands._asked(repo, 1000, 1250), 1250)
+	assert_eq(MarketHands._asked(repo, 1000, 2000), 1500)
+	assert_eq(MarketHands._asked(repo, 1600, 900), 600)
+	assert_eq(MarketHands._next(repo, 1000, 1250), 1050)
+	assert_eq(MarketHands._next(repo, 1000, 600), 950)
+	assert_eq(MarketHands._next(repo, 1000, 1020), 1020)
 
 
 func test_arms_take_bread_with_them() -> void:
-	assert_eq(MarketHands.shifted(repo, 4000, 250, 1000), Vector2i(4000, 250))
-	assert_eq(MarketHands.shifted(repo, 4000, 250, 1200), Vector2i(3500, 300))
-	assert_eq(MarketHands.shifted(repo, 4000, 250, 800), Vector2i(4500, 200))
-	assert_eq(MarketHands.shifted(repo, 1000, 500, 1500), Vector2i(700, 750))   # held at the reach
-	assert_eq(MarketHands.shifted(repo, 1000, 500, 600), Vector2i(1300, 300))
-	assert_eq(MarketHands.shifted(repo, 1000, 0, 1500), Vector2i(1000, 0))
+	assert_eq(MarketHands._shifted(repo, 4000, 250, 1000), Vector2i(4000, 250))
+	assert_eq(MarketHands._shifted(repo, 4000, 250, 1200), Vector2i(3500, 300))
+	assert_eq(MarketHands._shifted(repo, 4000, 250, 800), Vector2i(4500, 200))
+	assert_eq(MarketHands._shifted(repo, 1000, 500, 1500), Vector2i(700, 750))   # held at the reach
+	assert_eq(MarketHands._shifted(repo, 1000, 500, 600), Vector2i(1300, 300))
+	assert_eq(MarketHands._shifted(repo, 1000, 0, 1500), Vector2i(1000, 0))
 
 
 ## Hands move whole units, and the civil goods go by the units of the strategic really gained or lost.
 func test_a_few_units_of_arms_move_whole() -> void:
-	assert_eq(MarketHands.shifted(repo, 4000, 3, 950), Vector2i(4000, 3))   # 2.85 of them is 3
-	assert_eq(MarketHands.shifted(repo, 4000, 3, 1050), Vector2i(4000, 3))  # 3.15
-	assert_eq(MarketHands.shifted(repo, 4000, 3, 1200), Vector2i(3990, 4))  # 3.6 is 4, and one more costs ten
+	assert_eq(MarketHands._shifted(repo, 4000, 3, 950), Vector2i(4000, 3))   # 2.85 of them is 3
+	assert_eq(MarketHands._shifted(repo, 4000, 3, 1050), Vector2i(4000, 3))  # 3.15
+	assert_eq(MarketHands._shifted(repo, 4000, 3, 1200), Vector2i(3990, 4))  # 3.6 is 4, and one more costs ten
 
 
 func test_a_market_opens_with_its_hands_at_rest() -> void:
@@ -97,7 +97,7 @@ func test_a_month_brings_what_the_hands_turn() -> void:
 	var rest_strategic := __at_rest(code, "strategic")
 	var month := __settle_cut_off(code)
 	assert_eq([month.rest["civil"], month.rest["strategic"]], [rest_civil, rest_strategic])
-	var comes := MarketHands.shifted(repo, rest_civil, rest_strategic, 1200)
+	var comes := MarketHands._shifted(repo, rest_civil, rest_strategic, 1200)
 	assert_eq(Vector2i(month.made["civil"], month.made["strategic"]), comes)
 	assert_gt(comes.y, rest_strategic, "more arms")
 	assert_lt(comes.x, rest_civil, "and less bread")
@@ -113,9 +113,9 @@ func test_the_hands_step_at_the_month_s_end_from_the_new_prices() -> void:
 	for pool: String in GoodWorth.POOLS:
 		assert_eq(month.made[pool], month.rest[pool], "%s came by the hands as the month began" % pool)
 	var market := state.market.provinces[code]
-	var asked := MarketHands.asked(repo, market.civil.price, market.strategic.price)
+	var asked := MarketHands._asked(repo, market.civil.price, market.strategic.price)
 	assert_gt(asked, 1000 + int(repo.bal("market_hands_step")), "the arms are dear")
-	assert_eq(market.hands, MarketHands.next(repo, 1000, asked))
+	assert_eq(market.hands, MarketHands._next(repo, 1000, asked))
 
 
 ## A province of the realm with so many people that six, seven and a half and nine months of its need of either

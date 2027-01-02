@@ -136,7 +136,7 @@ func refresh() -> void:
 	_council = []
 	_waiting = []
 	__chairs = []
-	if not Engine.is_editor_hint() and session != null and session.kernel.state != null:
+	if not Engine.is_editor_hint() and session != null and session.kernel.has_reign():
 		for id: String in session.kernel.court.seats().values():
 			if session.kernel.people.has(id) and not id in _council:
 				_council.append(id)
@@ -175,7 +175,7 @@ func _notification(what: int) -> void:
 
 ## The bubble and the hints in the current language.
 func reword() -> void:
-	if session == null or session.kernel.state == null:
+	if session == null or not session.kernel.has_reign():
 		return
 	if _bubble != null:
 		__word_bubble()
@@ -276,7 +276,7 @@ func _on_pressed() -> void:
 	if chair != "":
 		(%SeatMenu as SeatMenu).open_for(chair, get_global_rect().position + __under(chair))
 		return
-	if not Engine.is_editor_hint() and session != null and session.kernel.state != null:
+	if not Engine.is_editor_hint() and session != null and session.kernel.has_reign():
 		session.send(&"mark_matters_heard", [[], true])
 	council_requested.emit()
 
@@ -337,7 +337,7 @@ func _get_tooltip(at_position: Vector2) -> String:
 		return Words.say(session.kernel.names, "ui.seal.empty_chair" if can_ask else "ui.seal.nobody_to_ask",
 			{"seat": chair, "costs": session.kernel.data.seats[chair].vacancy_told()})
 	var id := councillor_at(at_position)
-	if id == "" or session == null or session.kernel.state == null:
+	if id == "" or session == null or not session.kernel.has_reign():
 		return tooltip_text
 	var c := session.kernel.people.person(id)
 	var held := session.kernel.people.seat_of(id)

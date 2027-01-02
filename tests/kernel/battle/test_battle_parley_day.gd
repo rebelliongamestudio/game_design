@@ -23,8 +23,8 @@ func _to_parley(engine: TickEngine, s: GameState) -> TickEngine.Day:
 	var out: TickEngine.Day = null
 	for i: int in DAYS:
 		out = engine.resolve_day(s)
-		while out.status == "blocked" and out.decision["kind"] == "encounter":
-			engine.resolve_decision(s, String(out.decision["token"]), "continue")
+		while out.status == "blocked" and out.decision.kind == "encounter":
+			engine.resolve_decision(s, out.decision.token, "continue")
 			out = engine.resolve_day(s)
 		if out.status == "blocked":
 			return out
@@ -39,28 +39,28 @@ func test_the_day_stops_on_the_parley_once_lines_stand() -> void:
 	assert_eq(out.status, "blocked")
 	if out.status != "blocked":
 		return
-	var decision: Dictionary = out.decision
-	assert_eq(decision["kind"], "parley")
-	var battle := Battle.by_id(s, int(decision["battle_id"]))
+	var decision: KingQuestion = out.decision
+	assert_eq(decision.kind, "parley")
+	var battle := Battle.by_id(s, decision.battle_id)
 	for code: String in battle.att.units + battle.def.units:
 		assert_true((battle.ground.formed_day as Dictionary).has(code), "%s stands formed" % code)
 	assert_eq(battle.rounds, 0, "no round before the parley")
-	assert_eq(s.day_resolution.pending_decision, decision)
-	assert_eq(engine.resolve_decision(s, String(decision["token"]), "nonsense").status, "invalid")
-	var choice := "pass" if "pass" in decision["choices"] else "refuse"
-	assert_eq(engine.resolve_decision(s, String(decision["token"]), choice).status, "accepted")
-	assert_eq(engine.resolve_decision(s, String(decision["token"]), choice).status, "duplicate")
+	assert_eq(Rows.of(s.day_resolution.pending_decision), Rows.of(decision))
+	assert_eq(engine.resolve_decision(s, decision.token, "nonsense").status, "invalid")
+	var choice := "pass" if "pass" in decision.choices else "refuse"
+	assert_eq(engine.resolve_decision(s, decision.token, choice).status, "accepted")
+	assert_eq(engine.resolve_decision(s, decision.token, choice).status, "duplicate")
 	var done := engine.resolve_day(s)
-	assert_eq(done.decision.get("step"), "rite", "the rite comes last")
-	while done.status == "blocked" and done.decision.get("step") != decision["step"]:
-		var other: Dictionary = done.decision
-		var answer: String = "pass" if other["kind"] == "parley" else Play.unattended_choice(f.repo, s, other)
-		engine.resolve_decision(s, String(other["token"]), answer)
+	assert_eq(done.decision.step, "rite", "the rite comes last")
+	while done.status == "blocked" and done.decision.step != decision.step:
+		var other: KingQuestion = done.decision
+		var answer: String = "pass" if other.kind == "parley" else Play.unattended_choice(f.repo, s, other)
+		engine.resolve_decision(s, other.token, answer)
 		done = engine.resolve_day(s)
 	assert_eq(done.status, "complete", "the answered parley lets the day finish")
-	assert_true(BattleParley.offer(f.repo, s, int(decision["battle_id"])).status == "none", "the next day offers nothing")
+	assert_true(BattleParley.offer(f.repo, s, decision.battle_id).status == "none", "the next day offers nothing")
 	var next := Play.day(engine, s, true)
-	assert_ne(String(next.decision.get("kind", "")), "parley", "the next day does not stop on a parley")
+	assert_false(next.decision != null and next.decision.kind == "parley", "the next day does not stop on a parley")
 
 
 func test_an_unattended_run_answers_as_the_commander_and_the_day_tells_it() -> void:
@@ -94,17 +94,17 @@ func test_answer_after_a_load_matches_answer_before() -> void:
 	assert_eq(out.status, "blocked")
 	if out.status != "blocked":
 		return
-	var decision: Dictionary = out.decision
+	var decision: KingQuestion = out.decision
 	var loaded := Scenario.roundtrip(s)
 	var again := TickEngine.new(f.repo)
-	assert_eq(Play.ask_again(again.resolve_day.bind(loaded)).decision, decision, "the load waits on the same choice")
-	var choice := String(decision["choices"][0])
-	assert_eq(f.engine.resolve_decision(s, String(decision["token"]), choice).status, "accepted")
-	assert_eq(again.resolve_decision(loaded, String(decision["token"]), choice).status, "accepted")
-	assert_eq(SaveLoad.state_hash(loaded), SaveLoad.state_hash(s), "the answer")
+	assert_eq(Rows.of(Play.ask_again(again.resolve_day.bind(loaded)).decision), Rows.of(decision), "the load waits on the same choice")
+	var choice := decision.choices[0]
+	assert_eq(f.engine.resolve_decision(s, decision.token, choice).status, "accepted")
+	assert_eq(again.resolve_decision(loaded, decision.token, choice).status, "accepted")
+	assert_eq(SaveLoad._state_hash(loaded), SaveLoad._state_hash(s), "the answer")
 	Play.day(f.engine, s, true)
 	Play.day(again, loaded, true)
-	assert_eq(SaveLoad.state_hash(loaded), SaveLoad.state_hash(s), "the rest of the day")
+	assert_eq(SaveLoad._state_hash(loaded), SaveLoad._state_hash(s), "the rest of the day")
 
 
 func test_merged_battle_keeps_its_duel_and_offers_no_second() -> void:
@@ -126,8 +126,8 @@ func test_merged_battle_keeps_its_duel_and_offers_no_second() -> void:
 	assert_eq(offer.status, "blocked", "the absorbed battle's parley")
 	if offer.status != "blocked":
 		return
-	var choice := String(offer.decision["choices"][0])
-	var answer := BattleParley.choose(repo, s, String(offer.decision["token"]), choice)
+	var choice := offer.decision.choices[0]
+	var answer := BattleParley.choose(repo, s, offer.decision.token, choice)
 	assert_eq(answer.status, "accepted")
 	assert_eq(BattleParley.choose(repo, s, gone.talk.rites.pending.token, "pass").status, "accepted")
 	var rites := gone.talk.rites.clone() as BattleRite
@@ -167,6 +167,6 @@ func test_unattended_invasion_runs_through_parleys() -> void:
 	var f := _field()
 	for i: int in DAYS:
 		var out := Play.day(f.engine, f.state, true)
-		assert_ne(String(out.decision.get("kind", "")), "parley", "day %d" % f.state.absolute_day())
+		assert_false(out.decision != null and out.decision.kind == "parley", "day %d" % f.state.absolute_day())
 	assert_true(not f.state.battle.battles.is_empty() and f.state.battle.battles[0].talk.rites != null,
 		"the parley was answered as the commander would")

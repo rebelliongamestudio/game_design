@@ -36,7 +36,7 @@ static func _flat(repo: DataRepository, state: GameState, code: String) -> bool:
 static func _shooting(repo: DataRepository, state: GameState, battle: Battle, ready: Array[String]) -> Array[String]:
 	return ready.filter(func(code: String) -> bool:
 		var cell := BattleLines.cell_of(battle, code)
-		return int(cell["line"]) == BattleCells.SECOND and BattleLines.is_shooter(repo, state, code) \
+		return cell.line == BattleCells.SECOND and BattleLines.is_shooter(repo, state, code) \
 			and not battle.ground.reserves.has(code) \
 			and (not _flat(repo, state, code) or __lane_open(battle, Battle.side_of(battle, code), code)))
 
@@ -44,10 +44,10 @@ static func _shooting(repo: DataRepository, state: GameState, battle: Battle, re
 ## Whether a flat shot has a way to the foe: no friend with a cell in the gun's file or beside it is
 ## still walking to it.
 static func __lane_open(battle: Battle, side: String, gun: String) -> bool:
-	var file := int(BattleLines.cell_of(battle, gun)["file"])
+	var file := BattleLines.cell_of(battle, gun).file
 	return not (battle.side(side).units as Array).any(func(code: String) -> bool:
 		var cell := BattleLines.cell_of(battle, code)
-		return not cell.is_empty() and absi(int(cell["file"]) - file) <= 1 and not BattleDeployment._formed(battle, code))
+		return cell != null and absi(cell.file - file) <= 1 and not BattleDeployment._formed(battle, code))
 
 
 ## Whether `code`, a shooter, has a foe upon it who attacks hand to hand: it defends itself then,

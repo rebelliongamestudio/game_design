@@ -315,7 +315,7 @@ func test_the_layer_follows_the_crowns_masons() -> void:
 	assert_false(ctx.wall_line(town).is_empty(), "the bake planned its line")
 	var state := SuiteData.blank(repo)
 	var game := Map3DGameView.new(repo)
-	game.state_fn = func() -> GameState: return state
+	game.reign = ReignAnswers.of(game.repo, state)
 	var layer := Map3DLayerWalls.new()
 	layer.stone = load("res://scenes/map3d/materials/town_wall.tres")
 	layer.slate = load("res://scenes/map3d/materials/town_wall_slate.tres")
@@ -411,7 +411,7 @@ func test_only_a_wall_that_is_the_same_everywhere_is_kept() -> void:
 	work.done = 50
 	state.land.begin_wall(work)
 	var game := Map3DGameView.new(SuiteData.repo())
-	game.state_fn = func() -> GameState: return state
+	game.reign = ReignAnswers.of(game.repo, state)
 	assert_not_null(__layer_of(elsewhere, [town], elsewhere.houses(), game).node_of(town), "half a wall")
 	assert_null(Map3DAssetCache.wall(elsewhere.houses(), town, false), "which goes on growing")
 	Map3DAssetCache.clear()
@@ -435,7 +435,7 @@ func test_a_wall_that_lands_in_another_reign() -> void:
 		var state := SuiteData.blank(repo)
 		state.land.begin_wall(work)
 		var game := Map3DGameView.new(repo)
-		game.state_fn = func() -> GameState: return state
+		game.reign = ReignAnswers.of(game.repo, state)
 		var layer: Map3DLayerWalls = autofree(Map3DLayerWalls.new())
 		layer.stone = load("res://scenes/map3d/materials/town_wall.tres")
 		layer.slate = load("res://scenes/map3d/materials/town_wall_slate.tres")

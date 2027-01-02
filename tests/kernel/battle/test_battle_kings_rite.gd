@@ -1,6 +1,7 @@
 extends GutTest
 ## The king's rite before a field battle (docs/design/BATTLE_PARLEY.md §5.3): when it is offered, what
 ## each does to the men, the court and the first round, and what it costs.
+const Rows := preload("res://tests/view_rows.gd")
 const SuiteData := preload("res://tests/suite_data.gd")
 const Scenario := preload("res://tests/fixtures/battle_scenario.gd")
 const Play := preload("res://tests/invasion_play.gd")
@@ -15,7 +16,7 @@ func _field() -> Dictionary:
 	var s: GameState = f.state
 	for code: String in f.battle.att.units:
 		Regiment.edit_of(s, code).host = HOST
-	EnemyAi.raise(s, HOST, EnemyHost.from_dict({}))
+	EnemyRoll.raise(s, HOST, EnemyHost.from_dict({}))
 	f["men"] = BattleParley.champions(f.repo, s, f.battle, "def")
 	f["commander"] = BattleEnvoys.speaker(f.repo, s, f.battle, "def")
 	f["other"] = f.men[1] if f.men[0] == f.commander else f.men[0]
@@ -28,19 +29,19 @@ func _field() -> Dictionary:
 	return f
 
 
-## Passes the champions' step over and returns the rite's, {} when none waits.
-func _to_rite(f: Dictionary) -> Dictionary:
+## Passes the champions' step over and returns the rite's, null when none waits.
+func _to_rite(f: Dictionary) -> KingQuestion:
 	var asked := BattleParley.offer(f.repo, f.state, f.battle.id)
-	if asked.status == "blocked" and asked.decision["step"] == "duel":
-		assert_eq(BattleParley.choose(f.repo, f.state, String(asked.decision["token"]), "pass").status, "accepted")
+	if asked.status == "blocked" and asked.decision.step == "duel":
+		assert_eq(BattleParley.choose(f.repo, f.state, asked.decision.token, "pass").status, "accepted")
 		asked = BattleParley.offer(f.repo, f.state, f.battle.id)
-	return asked.decision if asked.status == "blocked" else {}
+	return asked.decision if asked.status == "blocked" else null
 
 
 func _do(f: Dictionary, choice: String) -> BattleParley.Reply:
 	var asked := _to_rite(f)
-	assert_has(asked.get("choices", []), choice)
-	return BattleParley.choose(f.repo, f.state, String(asked.get("token", "")), choice)
+	assert_has(asked.choices, choice)
+	return BattleParley.choose(f.repo, f.state, asked.token, choice)
 
 
 func _told(line: BattleNews.Rite) -> Array:
@@ -52,22 +53,22 @@ func _morale(f: Dictionary, code: String) -> int:
 
 
 func _permille(f: Dictionary, code: String) -> Array:
-	return BattleEvents._factors(f.state, f.battle, code).map(func(row: Dictionary) -> int: return int(row["permille"]))
+	return BattleEvents._factors(f.state, f.battle, code).map(func(row: BattleStrength.Factor) -> int: return row.permille)
 
 
 func test_the_step_follows_the_champions_and_waits_across_a_save() -> void:
 	var f := _field()
 	var asked := _to_rite(f)
-	assert_eq(asked["step"], "rite")
-	assert_eq(asked["kind"], "parley")
-	assert_eq(asked["choices"], ["raise:" + String(f.other), "pray", "banner", "strike", "pass"])
+	assert_eq(asked.step, "rite")
+	assert_eq(asked.kind, "parley")
+	assert_eq(asked.choices, ["raise:" + String(f.other), "pray", "banner", "strike", "pass"])
 	var loaded := Scenario.roundtrip(f.state)
-	assert_eq(BattleParley.offer(f.repo, loaded, f.battle.id).decision, asked, "a load waits on the same choice")
+	assert_eq(Rows.of(BattleParley.offer(f.repo, loaded, f.battle.id).decision), Rows.of(asked), "a load waits on the same choice")
 	for s: GameState in [f.state, loaded]:
-		assert_eq(BattleParley.choose(f.repo, s, String(asked["token"]), "nonsense").status, "invalid")
-		assert_eq(BattleParley.choose(f.repo, s, String(asked["token"]), "pray").status, "accepted")
+		assert_eq(BattleParley.choose(f.repo, s, asked.token, "nonsense").status, "invalid")
+		assert_eq(BattleParley.choose(f.repo, s, asked.token, "pray").status, "accepted")
 		assert_eq(BattleParley.offer(f.repo, s, f.battle.id).status, "complete", "one rite a battle")
-	assert_eq(SaveLoad.state_hash(loaded), SaveLoad.state_hash(f.state), "the answer after a load")
+	assert_eq(SaveLoad._state_hash(loaded), SaveLoad._state_hash(f.state), "the answer after a load")
 
 
 func test_it_stands_alone_where_neither_side_has_a_man_to_send() -> void:
@@ -75,8 +76,8 @@ func test_it_stands_alone_where_neither_side_has_a_man_to_send() -> void:
 	for code: String in f.battle.att.units + f.battle.def.units:
 		f.state.force.roster_to_write(code).commander_id = ""
 	var asked := BattleParley.offer(f.repo, f.state, f.battle.id)
-	assert_eq([asked.status, asked.decision.get("step"), asked.decision.get("choices")], ["blocked", "rite", ["pray", "banner", "strike", "pass"]])
-	assert_eq(BattleParley.choose(f.repo, f.state, String(asked.decision["token"]), "pass").status, "accepted")
+	assert_eq([asked.status, asked.decision.step, asked.decision.choices], ["blocked", "rite", ["pray", "banner", "strike", "pass"]])
+	assert_eq(BattleParley.choose(f.repo, f.state, asked.decision.token, "pass").status, "accepted")
 	assert_eq(BattleParley.offer(f.repo, f.state, f.battle.id).status, "none")
 	assert_eq(int(f.state.force.hosts[HOST].parley_after_day), -1, "nobody talked with the host")
 
@@ -88,7 +89,7 @@ func test_passing_it_over_changes_nothing() -> void:
 	(before.battle.battles[0] as Battle).talk.rites.pending = null
 	var reply := _do(f, "pass")
 	assert_eq([reply.status, reply.rite, reply.events], ["accepted", null, [] as Array[BattleNews]])
-	assert_eq(SaveLoad.state_hash(f.state), SaveLoad.state_hash(before), "as though it had never been asked")
+	assert_eq(SaveLoad._state_hash(f.state), SaveLoad._state_hash(before), "as though it had never been asked")
 
 
 func test_a_banneret_is_raised_once_in_his_life() -> void:
@@ -120,10 +121,10 @@ func test_the_commander_raises_others_never_himself() -> void:
 	var asked := _to_rite(f)
 	var commander := String(f.commander)
 	assert_false(commander in BattleKingsRite._may_be_raised(f.repo, f.state, f.battle))
-	var reply := BattleParley.choose(f.repo, f.state, String(asked["token"]), "raise:" + commander)
+	var reply := BattleParley.choose(f.repo, f.state, asked.token, "raise:" + commander)
 	assert_eq([reply.status, reply.error.key], ["invalid", "battle.rite.refused.raise_self"])
 	assert_false((f.state.people.characters[commander] as Character).is_banneret())
-	assert_eq(BattleParley.offer(f.repo, f.state, f.battle.id).decision, asked, "the rite still waits")
+	assert_eq(Rows.of(BattleParley.offer(f.repo, f.state, f.battle.id).decision), Rows.of(asked), "the rite still waits")
 
 
 func test_a_man_of_less_prestige_does_not_mind() -> void:
@@ -160,7 +161,7 @@ func test_a_prayer_is_worth_no_more_than_the_banner() -> void:
 	for church: float in [0.0, 59.0, 60.0, 100.0]:
 		f.state.realm.church_opinion = church
 		assert_lte(BattleKingsRite.prayer_morale(f.repo, f.state), int(f.repo.bal("rite_banner_morale")), "church %d" % church)
-		var prayer: DecisionView.RiteAnswer = BattleRiteView.asked(f.repo, f.state, f.battle, {"choices": [BattleKingsRite.PRAY]}).options.filter(
+		var prayer: DecisionView.RiteAnswer = BattleRiteView._asked(f.repo, f.state, f.battle, KingQuestion.of(BattleParley.KIND, "t", [BattleKingsRite.PRAY])).options.filter(
 			func(o: DecisionView.RiteAnswer) -> bool: return o.choice == BattleKingsRite.PRAY)[0]
 		assert_eq(prayer.gains.map(func(m: Dictionary) -> String: return Msg.key_of(m)),
 			["battle.rite.gain.pray"] + (["battle.rite.gain.pray_pious"] if church >= 60.0 else []))
@@ -206,7 +207,7 @@ func test_a_field_lost_under_the_banner_costs_the_king_and_no_other_does() -> vo
 		assert_eq(told.size(), paid, str(case))
 		if paid == 1:
 			assert_eq([told[0]["rite"], told[0]["crown_side"]], ["banner_lost", "def"])
-			assert_false(Words.text(NameAnswers.of(f.repo, f.state), BattleRiteView.letter(told[0], "the ford")).contains("letter."))
+			assert_false(Words.text(NameAnswers._of(f.repo, f.state), BattleLetters.rite_line(told[0], "the ford")).contains("letter."))
 
 
 func test_a_merged_line_keeps_the_banner() -> void:
@@ -243,11 +244,11 @@ func test_a_strike_finds_the_enemy_unready_and_costs_the_kings_honour() -> void:
 	assert_eq(DevelopmentSystem.score(f.state, realm, "chivalry"), chivalry - 20)
 	assert_eq(_permille(f, String(f.battle.att.units[0])), [800])
 	assert_eq(BattleOrders.kind(f.battle, "def"), "attack")
-	assert_true(BattleKingsRite._struck(f.state, f.battle))
+	assert_true(BattleKingsRite.struck(f.state, f.battle))
 	f.state.force.hosts[HOST].hold_talks_until(f.state.absolute_day() + 10)
 	f.state.day += 20
 	assert_true(BattleParley._in_cooldown(f.state, f.battle, "att"), "that host never talks again")
-	assert_false(BattleKingsRite._struck(f.state, f.battle))
+	assert_false(BattleKingsRite.struck(f.state, f.battle))
 	for e in line.effects:
 		assert_true(Msg.is_message(e.reason), "every effect carries its reason")
 
@@ -256,7 +257,7 @@ func test_an_honour_bound_realm_does_not_strike() -> void:
 	var f := _field()
 	DevelopmentSystem.move(f.repo, f.state, f.repo.resolve_realm("player_realm"), "chivalry", 1000, Msg.make("test"))
 	assert_eq(BattleKingsRite.strike_refusal(f.repo, f.state, f.battle).key, "battle.rite.refused.honour_bound")
-	assert_false("strike" in _to_rite(f)["choices"])
+	assert_false("strike" in _to_rite(f).choices)
 
 
 ## A host that would not take the fight draws off on the morning after the talks; one struck at once
@@ -270,7 +271,7 @@ func test_a_struck_host_fights_the_first_round() -> void:
 		var foe := String(s.force.foes.keys()[0])
 		var host := Play.host(repo, RaidHost.ROLE_RAIDER)
 		Regiment.edit_of(s, foe).host = host
-		EnemyAi.raise(s, host, EnemyHost.from_dict({"mode": EnemyHost.MODE_ADVANCE, "target_kind": "", "target_id": "", "think_day": 0, "plunder": 0}))
+		EnemyRoll.raise(s, host, EnemyHost.from_dict({"mode": EnemyHost.MODE_ADVANCE, "target_kind": "", "target_id": "", "think_day": 0, "plunder": 0}))
 		var engine := TickEngine.new(repo)
 		var told: Array = []
 		var asked := false
@@ -278,16 +279,16 @@ func test_a_struck_host_fights_the_first_round() -> void:
 		for i: int in 8:
 			var out := engine.resolve_day(s)
 			while out.status == "blocked":
-				var step := String(out.decision.get("step", ""))
+				var step := out.decision.step
 				var answer := Play.unattended_choice(repo, s, out.decision)
 				if step == "rite":
 					asked = true
 					answer = choice
 				elif step != "":
-					answer = "refuse" if "refuse" in out.decision["choices"] else "pass"
+					answer = "refuse" if "refuse" in out.decision.choices else "pass"
 				elif answer == "":
-					answer = String(out.decision["choices"][0])
-				engine.resolve_decision(s, String(out.decision["token"]), answer)
+					answer = out.decision.choices[0]
+				engine.resolve_decision(s, out.decision.token, answer)
 				out = engine.resolve_day(s)
 			told.append_array(out.journal.battles)
 			if leaving.is_empty() and not s.battle.battles.is_empty():
@@ -314,12 +315,12 @@ func test_a_rite_tells_on_the_first_round_however_long_the_lines_wait() -> void:
 			assert_false(BattleSystem._fight(f.repo, f.state, f.battle, []).get("ended", true), "nobody attacks, nobody leaves")
 			f.state.day += 1
 			assert_eq(_permille(f, foe), [800 if struck_at_once else 1100], "%s, %d days on" % [choice, waited + 1])
-			assert_eq(BattleKingsRite._struck(f.state, f.battle), struck_at_once)
+			assert_eq(BattleKingsRite.struck(f.state, f.battle), struck_at_once)
 		assert_eq(f.battle.rounds, 0)
 		f.battle.rounds = 1   # the first round is fought on this day
 		f.state.day += 1
 		assert_eq(_permille(f, foe), [], "%s: the first round only" % choice)
-		assert_false(BattleKingsRite._struck(f.state, f.battle))
+		assert_false(BattleKingsRite.struck(f.state, f.battle))
 
 
 ## The crown's commander rides himself and is killed: another of its officers performs the rite.
@@ -335,11 +336,11 @@ func test_a_commander_who_fell_in_the_duel_performs_no_rite() -> void:
 	SuiteData.own(f.repo.commissions, fallen)
 	f.repo.commissions[fallen].story_cast = false
 	var asked := BattleParley.offer(f.repo, s, f.battle.id)
-	assert_eq(BattleParley.choose(f.repo, s, String(asked.decision["token"]), "champion:" + fallen).duel.fate, "killed")
+	assert_eq(BattleParley.choose(f.repo, s, asked.decision.token, "champion:" + fallen).duel.fate, "killed")
 	var rite := BattleParley.offer(f.repo, s, f.battle.id).decision
-	assert_eq((BattlePresentation.decision(f.repo, s, rite) as DecisionView.Rite).leader.id, String(f.men[1]))
-	assert_eq(BattleParley.choose(f.repo, s, String(rite["token"]), "pray").status, "accepted")
-	var show: BattleMapView.RiteShow = BattlePresentation.map_snapshot(f.repo, s, f.repo.resolve_realm("player_realm")).rite_shows[0]
+	assert_eq((BattlePresentation._decision(f.repo, s, rite) as DecisionView.Rite).leader.id, String(f.men[1]))
+	assert_eq(BattleParley.choose(f.repo, s, rite.token, "pray").status, "accepted")
+	var show: BattleMapView.RiteShow = BattlePresentation._map_snapshot(f.repo, s, f.repo.resolve_realm("player_realm")).rite_shows[0]
 	assert_eq(show.lead_code, BattleParley.unit_of(s, f.battle, "def", f.men[1]))
 
 
@@ -348,7 +349,7 @@ func test_the_map_is_told_of_the_rite_on_its_day_only() -> void:
 	var s: GameState = f.state
 	var realm: String = f.repo.resolve_realm("player_realm")
 	var shows := func(state: GameState) -> Array[BattleMapView.RiteShow]:
-		return BattlePresentation.map_snapshot(f.repo, state, realm).rite_shows
+		return BattlePresentation._map_snapshot(f.repo, state, realm).rite_shows
 	_to_rite(f)
 	assert_eq(shows.call(s).size(), 0, "nothing while he chooses")
 	_do(f, "raise:" + String(f.other))

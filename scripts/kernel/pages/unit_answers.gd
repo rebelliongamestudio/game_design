@@ -13,13 +13,13 @@ extends KernelAnswers
 ## costs a question of the state and the revision, as much as working out where a unit stands.
 
 ## A sign and the row it was made from.
-class Kept:
+class __Kept:
 	var row: Unit
 	var revision := 0
 	var sign: UnitSign
 
 var __sight: SightAnswers
-var __signs: Dictionary[String, Kept] = {}
+var __signs: Dictionary[String, __Kept] = {}
 
 
 ## `sight`: the same holder's, so that who is seen is worked out once; its own when none is given.
@@ -91,9 +91,9 @@ func sign_of(code: String) -> UnitSign:
 	return __sign(code, unit) if unit != null and __is_shown(state, code) else null
 
 func __sign(code: String, unit: Unit) -> UnitSign:
-	var kept: Kept = __signs.get(code)
+	var kept: __Kept = __signs.get(code)
 	if kept == null or not is_same(kept.row, unit) or kept.revision != unit.revision:
-		kept = Kept.new()
+		kept = __Kept.new()
 		kept.row = unit
 		kept.revision = unit.revision
 		kept.sign = UnitSign.of(_repo, unit)
@@ -358,7 +358,7 @@ func training() -> float:
 ## What it asks of the unit to burn the camp of `host`, and what it brings, as the crown knows it; "" for no unit
 ## chosen yet.
 func burn_terms(code: String, host: String) -> FactCard:
-	return CampBurning.terms(_repo, _state(), code, host)
+	return CampCards._terms(_repo, _state(), code, host)
 
 ## Whole km from the unit to the camp of `host`, as the crow flies.
 func km_to_camp(code: String, host: String) -> int:

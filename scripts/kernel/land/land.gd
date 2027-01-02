@@ -3,12 +3,12 @@ extends SubjectData
 ## The land of one reign: its realms, provinces, towns and manors, a tree (Place). `state.land`.
 ##
 ## It answers what follows from the tree and the places' own data, and writes them; what a rule works out from the map's tables (areas, harvests,
-## distances) stays with the rules. A place no reign has written is the map's own, shared by all (LandMap.begins): a copy
+## distances) stays with the rules. A place no reign has written is the map's own, shared by all (LandMap): a copy
 ## of the state copies four lists, and a write takes a clone.
 ##
 ## `lay` puts the map under it, as a campaign begins or is loaded. Asked before that it is an error, never "nobody's".
 
-@export_group(SAVED_BY_HAND)
+@export_group(_SAVED_BY_HAND)
 var map: LandMap
 var realms: Array[Realm] = []
 var provinces: Array[Province] = []
@@ -71,10 +71,10 @@ func lay(under: LandMap) -> void:
 	var said := tables()
 	var was := REVISIONS.map(func(key: StringName) -> int: return get(key))
 	map = under
-	realms = under.begins.realms.duplicate()
-	provinces = under.begins.provinces.duplicate()
-	towns = under.begins.towns.duplicate()
-	manors = under.begins.manors.duplicate()
+	realms = under.realms.duplicate()
+	provinces = under.provinces.duplicate()
+	towns = under.towns.duplicate()
+	manors = under.manors.duplicate()
 	strayed = {}
 	moved = {}
 	changed = {}
@@ -389,7 +389,7 @@ func __bring(ids: Array, into: int) -> void:
 		if home != Place.NONE and map.own_manors.get(home, Place.NONE) == id:
 			going.append(home)
 	for home in going:   # its country is hung anew: what stays behind, and what came here before it
-		for id in map.begins.towns[home - Place.TOWN].children:
+		for id in map.towns[home - Place.TOWN].children:
 			if not lies.has(id):
 				lies[id] = __province_id(manors[id - Place.MANOR])
 	var lay_in: Dictionary[int, int] = {}
@@ -737,7 +737,7 @@ func __of_the_manors() -> Dictionary[String, Dictionary]:
 	written_provinces.sort()
 	for id in written_provinces:
 		var here := provinces[id - Place.PROVINCE]
-		var begun := map.begins.provinces[id - Place.PROVINCE]
+		var begun := map.provinces[id - Place.PROVINCE]
 		if here.rural != begun.rural:
 			out["province_rural"][here.code] = here.rural
 		if here.urban != begun.urban:
@@ -761,8 +761,8 @@ func __of_the_manors() -> Dictionary[String, Dictionary]:
 		if not here.works.is_empty():
 			out["manor_works"][here.code] = here.works.map(func(work: ManorWork) -> Dictionary: return work.saved_on_its_manor())
 		if here.focus != "":
-			out["manor_focus"][here.code] = {"focus": here.focus, "since": here.focus_since}
-		if here.rate != Manor.IN_FULL:
+			out["manor_focus"][here.code] = here._saved_focus()
+		if here.rate != Manor._IN_FULL:
 			out["workshop_rate"][here.code] = here.rate
 		if not here.idle.is_empty():
 			out["idle_buildings"][here.code] = here.idle
@@ -772,7 +772,7 @@ func __of_the_manors() -> Dictionary[String, Dictionary]:
 func save_into(saved: Dictionary) -> void:
 	var said := tables()
 	for key in KEYS:
-		saved[key] = GameState.encode_values(said[key].duplicate(true)) if key in ENCODED else said[key].duplicate(true)
+		saved[key] = SavedValues.encode_values(said[key].duplicate(true)) if key in ENCODED else said[key].duplicate(true)
 	for key in LISTS:
 		saved[key] = (saved[key] as Dictionary).values()
 
@@ -782,11 +782,11 @@ func load_from(saved: Dictionary) -> void:
 	for key in KEYS:
 		if key in LISTS:
 			waiting[key] = {}
-			for row: Dictionary in GameState.decode_values(saved.get(key, [])):
+			for row: Dictionary in SavedValues.decode_values(saved.get(key, [])):
 				waiting[key][row["town"]] = row
 			continue
 		var said: Dictionary = saved.get(key, {})
-		waiting[key] = GameState.decode_values(said) if key in ENCODED else GameState.whole(said)
+		waiting[key] = SavedValues.decode_values(said) if key in ENCODED else SavedValues.whole(said)
 	touch()
 	for key in REVISIONS:
 		set(key, revision)
@@ -814,7 +814,7 @@ func copy() -> SubjectData:
 
 
 ## The places this reign has written: the others are the map's.
-func held_records() -> Array:
+func _held_records() -> Array:
 	return changed.keys().map(at)
 
 

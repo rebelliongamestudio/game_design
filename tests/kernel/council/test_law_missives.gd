@@ -1,0 +1,230 @@
+extends GutTest
+const SuiteData := preload("res://tests/suite_data.gd")
+## A decree's letters and its news: the decree files a letter with its count
+## of couriers at once; its last delivery, or its last courier's loss, files
+## a second — "reached X of Y places in N days" — exactly once. The law
+## letters keep a count of their own (missive_keep_law). The news bar says a
+## decree ONCE as it is sent and ONCE when all have arrived, never courier
+## by courier.
+
+var repo: DataRepository
+var s: GameState
+var realm: String
+
+
+func before_each() -> void:
+	repo = SuiteData.repo()
+	s = SuiteData.campaign(repo, 42)
+	realm = repo.resolve_realm("player_realm")
+	s.realm.treasury = 5000.0
+	s.post.missives = []
+
+
+## The law letters on the board, oldest first.
+func _law_letters() -> Array:
+	var out: Array = s.post.missives.filter(func(m: Missive) -> bool: return m.kind == "law")
+	out.sort_custom(func(a: Missive, b: Missive) -> bool: return a.id < b.id)
+	return out
+
+
+## The reach letters (those with a `reached` fact).
+func _reach_letters() -> Array:
+	return _law_letters().filter(func(m: Missive) -> bool: return m.fact("reached") != null)
+
+
+## Ride every courier home; the events of every day.
+func _ride_all() -> Array[CourierRide]:
+	var events: Array[CourierRide] = []
+	for i in int(repo.bal("courier_max_days")) + 2:
+		if s.post.couriers.is_empty():
+			break
+		events.append_array(CourierArrivals.ride_day(repo, s))
+	return events
+
+
+func test_a_decree_files_a_letter_with_its_courier_count() -> void:
+	var sent := LawDecrees._decree(repo, s, "tax_rate", "7")
+	assert_gt(sent.size(), 0)
+	var letters := _law_letters()
+	assert_eq(letters.size(), 1, "one letter, at once")
+	var m: Missive = letters[0]
+	assert_eq(m.column, "truth", "the crown's own decree: ground truth (2026-10-10)")
+	assert_eq((m.fact("couriers") as Missive.Exact).exact, sent.size(), "it counts the couriers")
+	assert_string_contains(Words.text(NameAnswers._of(repo, s), m.fact("decree").told()), "Tax rate")
+	assert_string_contains(Words.text(NameAnswers._of(repo, s), m.fact("decree").told()), "7")
+	var home := MapManors.home_province(repo, s)
+	assert_eq(m.subject.kind, MapTarget.Kind.PROVINCE)
+	assert_eq(m.subject.code, home, "about the realm's home province")
+	var at := MapManors.province_px(repo, s, home)
+	assert_eq(Vector2(m.subject.at), Vector2(roundi(at.x), roundi(at.y)),
+		"at its decree point")
+	var last := 0
+	for c: Courier in sent:
+		last = maxi(last, CourierSystem.days_left(repo, s, c))
+	assert_eq((m.fact("last_days") as Missive.Exact).exact, last, "and the longest ride")
+	assert_true(_reach_letters().is_empty(), "nothing has arrived yet")
+
+
+func test_the_last_delivery_files_the_reach_letter_once() -> void:
+	var sent := LawDecrees._decree(repo, s, "tax_rate", "7")
+	# ride day by day, the calendar turning after each day's end as
+	# TickEngine._advance_day turns it
+	var events: Array = []
+	var rides := 0
+	while not s.post.couriers.is_empty() and rides <= int(repo.bal("courier_max_days")):
+		assert_lt(s.day, Calendar.DAYS_PER_TICK, "the ride ends inside the month")
+		events.append_array(CourierArrivals.ride_day(repo, s))
+		rides += 1
+		s.day += 1
+	assert_true(s.post.couriers.is_empty(), "all home")
+	var closing := events.filter(func(e: CourierRide.Decree) -> bool: return e.reach != null)
+	assert_eq(closing.size(), 1, "one event closes the decree")
+	assert_eq(closing[0], events[events.size() - 1], "the last courier's")
+	var reach := _reach_letters()
+	assert_eq(reach.size(), 1, "one reach letter")
+	var m: Missive = reach[0]
+	assert_eq((m.fact("reached") as Missive.Exact).exact, sent.size())
+	assert_eq((m.fact("total") as Missive.Exact).exact, sent.size())
+	assert_eq((m.fact("days") as Missive.Exact).exact, rides,
+		"the days from the decree's day to the last arrival's, both counted")
+	assert_true(m.fact("not_reached") == null, "nowhere left out")
+	assert_true(Words.text(NameAnswers._of(repo, s), m.title).begins_with("Decree in force"), Words.text(NameAnswers._of(repo, s), m.title))
+	# more days ride nothing and file nothing
+	for i in 3:
+		CourierArrivals.ride_day(repo, s)
+	assert_eq(_reach_letters().size(), 1, "exactly once")
+
+
+func test_a_lost_last_courier_files_the_reach_letter_with_the_short_count() -> void:
+	var sent := LawDecrees._decree(repo, s, "tax_rate", "7")
+	assert_gt(sent.size(), 1, "a realm of more than one province")
+	# every courier but the first has delivered; the first's fuse runs out
+	var last: Courier = sent[0]
+	for c: Courier in sent.slice(1):
+		assert_eq(CourierArrivals._deliver(repo, s, c).what, "delivered")
+	s.post.couriers = [last]
+	last.days = int(repo.bal("courier_max_days"))
+	var events := CourierArrivals.ride_day(repo, s)
+	assert_eq(events.size(), 1)
+	assert_eq(events[0].what, "fuse")
+	assert_eq((events[0] as CourierRide.Decree).reach.reached, sent.size() - 1)
+	assert_eq((events[0] as CourierRide.Decree).reach.total, sent.size())
+	var reach := _reach_letters()
+	assert_eq(reach.size(), 1)
+	var m: Missive = reach[0]
+	assert_eq((m.fact("reached") as Missive.Exact).exact, sent.size() - 1, "the short count")
+	assert_eq((m.fact("total") as Missive.Exact).exact, sent.size())
+	assert_string_contains(Words.text(NameAnswers._of(repo, s), m.title), "%d of %d" % [sent.size() - 1, sent.size()])
+	assert_string_contains(Words.text(NameAnswers._of(repo, s), m.fact("not_reached").told()),
+		LawDecrees.place_label(repo, s, String(last["target"])), "names the place left out")
+	var lines := Array(Words.each(NameAnswers._of(repo, s), CourierNews.news(repo, events)))
+	assert_eq(lines.size(), 2, "the lost courier once, the decree's reach once: %s" % [lines])
+	assert_string_contains(String(lines[1]), "reached %d of %d places" % [sent.size() - 1, sent.size()])
+
+
+func test_law_letters_are_kept_apart_from_the_rest() -> void:
+	var subj := MapTarget.province("x").placed(Vector2.ZERO)
+	for i in 5:
+		MissiveLog.add(repo, s, Missive.new("receipt", "credible", 1, subj, "r%d" % i, []))
+	for i in 3:
+		MissiveLog.add(repo, s, Missive.new("supply", "credible", 1, subj, "s%d" % i, []))
+	var first := -1
+	for i in 21:
+		var id := MissiveLog.add(repo, s, Missive.new("law", "credible", 1, subj, "l%d" % i, []))
+		if first < 0:
+			first = id
+	assert_eq(int(repo.bal("missive_keep_law")), 20)
+	assert_eq(_law_letters().size(), 20, "21 law letters keep 20")
+	assert_null(MissiveLog.find(s, first), "the oldest law letter left")
+	assert_eq(s.post.missives.filter(func(m: Missive) -> bool: return m.kind == "receipt").size(), 5,
+		"the receipts untouched")
+	assert_eq(s.post.missives.filter(func(m: Missive) -> bool: return m.kind == "supply").size(), 3,
+		"the supply letters untouched")
+	assert_eq(MissiveLog._keep_group("law"), "law")
+	assert_eq(MissiveLog._keep_group("supply_month"), "supply")
+	assert_eq(MissiveLog._keep_group("battle"), "battle")
+	assert_eq(MissiveLog._keep_group("receipt"), "receipt")
+	assert_eq(MissiveLog._keep_group("monthly"), "")
+
+
+func test_the_news_bar_is_told_once_when_all_have_arrived() -> void:
+	var sent := LawDecrees._decree(repo, s, "tax_rate", "7")
+	assert_gt(sent.size(), 1)
+	var leaving := CourierSystem.setting_out(repo, s, 0)
+	assert_eq(leaving.size(), sent.size(), "every courier sets out")
+	var said := Array(Words.each(NameAnswers._of(repo, s), CourierNews.news(repo, leaving)))
+	assert_eq(said, ["The decree on Tax rate is sent: %d couriers." % sent.size()], "ONE line as it is sent")
+	var events := _ride_all()
+	var lines := Array(Words.each(NameAnswers._of(repo, s), CourierNews.news(repo, events)))
+	assert_eq(lines.size(), 1, "ONE line when all have arrived: %s" % [lines])
+	var days := int(events.filter(func(e: CourierRide.Decree) -> bool: return e.reach != null)[0].reach.days)
+	assert_eq(String(lines[0]), "The decree on Tax rate is in force everywhere: %d of %d places in %d day%s." % [
+		sent.size(), sent.size(), days, "" if days == 1 else "s"])
+	# an ordinary courier is still said one by one beside a decree's
+	var other := CourierRide.Orders.new()
+	other.what = CourierRide.DELIVERED
+	other.regiment = "x"
+	assert_eq(Array(Words.each(NameAnswers._of(repo, s), CourierNews.news(repo, [other]))), [Words.text(NameAnswers._of(repo, s), CourierNews._headline(repo, other))])
+
+
+## A decree overtaken while its couriers ride (here the newer decree's
+## couriers are home first): every older courier arrives set aside, closes
+## nothing and files no reach letter, and the news says them as ONE counted
+## line, never a line a courier.
+func test_a_stale_courier_of_an_older_decree_closes_nothing() -> void:
+	var old := LawDecrees._decree(repo, s, "tax_rate", "7")
+	s.country.law_cooldown.erase("tax_rate")
+	var newer := LawDecrees._decree(repo, s, "tax_rate", "4")
+	assert_eq(newer.size(), old.size())
+	assert_gt(old.size(), 1, "a realm of more than one province")
+	# the newer decree's couriers are delivered first, where they rode
+	var newer_id: int = newer[0].first().decree_id
+	for c: Courier in newer:
+		assert_eq(CourierArrivals._deliver(repo, s, c).what, "delivered")
+	s.post.couriers = s.post.couriers.filter(func(c: Courier) -> bool: return c.first().decree_id != newer_id)
+	assert_eq(s.post.couriers.size(), old.size(), "the older decree's couriers still ride")
+	# the ride's own events (a weather delay, "slow", is said by no one here)
+	var events := _ride_all().filter(func(e: CourierRide) -> bool: return e.what != "slow")
+	assert_eq(events.size(), old.size(), "every older courier arrives")
+	for e: CourierRide in events:
+		assert_eq(e.what, "stale", "set aside: a newer decree stands there")
+		assert_null((e as CourierRide.Decree).reach, "a courier of an older decree closes nothing")
+	assert_true(_reach_letters().is_empty(), "and files no reach letter")
+	for code: String in s.land.provinces_of(realm):
+		assert_eq(LawSystem.value(repo, s, "tax_rate", code), "4", code + " keeps the newer decree")
+	var lines := Array(Words.each(NameAnswers._of(repo, s), CourierNews.news(repo, events)))
+	assert_eq(lines, ["%d couriers of the decree on Tax rate were set aside." % old.size()],
+		"ONE counted line for the batch")
+
+
+## An event's change of law over a decree still riding (ev_07's tariff step,
+## LawDecrees.impose): the riding couriers all arrive set aside, and a day's
+## news says them as one line at most, counted when more than one.
+func test_an_event_over_a_riding_decree_is_said_once_a_day() -> void:
+	var was := int(LawSystem.decreed(repo, s, "tariff_rate"))
+	var sent := LawDecrees._decree(repo, s, "tariff_rate", str(was + 1 if was < 10 else was - 1))
+	assert_gt(sent.size(), 1)
+	EventEffects.apply("law:tariff_rate:+1", s, repo, "test")
+	var label := repo.laws["tariff_rate"].label
+	var stale := 0
+	var crowded := false
+	for i in int(repo.bal("courier_max_days")) + 2:
+		if s.post.couriers.is_empty():
+			break
+		var day := CourierArrivals.ride_day(repo, s)
+		var set_aside := day.filter(func(e: CourierRide) -> bool: return e.what == "stale")
+		stale += set_aside.size()
+		var lines := Array(Words.each(NameAnswers._of(repo, s), CourierNews.news(repo, day)))
+		assert_lte(lines.size(), 1, "one line a day at most: %s" % [lines])
+		if set_aside.size() > 1:
+			crowded = true
+			assert_eq(lines, ["%d couriers of the decree on %s were set aside." % [set_aside.size(), label]])
+	assert_eq(stale, sent.size(), "every riding courier is set aside")
+	assert_true(crowded, "some day brought more than one home")
+	# one courier alone is still said by name (headline)
+	var one := CourierSystem.event_of("stale", sent[0])
+	assert_eq(Array(Words.each(NameAnswers._of(repo, s), CourierNews.news(repo, [one]))), [Words.text(NameAnswers._of(repo, s), CourierNews._headline(repo, one))])
+	# a batch of set-aside and lost couriers of one decree: one line
+	var lost := CourierSystem.event_of("fuse", sent[1])
+	assert_eq(Array(Words.each(NameAnswers._of(repo, s), CourierNews.news(repo, [one, lost]))),
+		["2 couriers of the decree on %s were set aside or lost." % label])

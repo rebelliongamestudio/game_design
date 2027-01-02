@@ -53,7 +53,7 @@ func test_a_column_lists_newest_first() -> void:
 	for d in [1, 2, 3]:
 		MissiveLog.add(repo, s, _m("credible", d))
 	MissiveLog.add(repo, s, _m("truth", 9))
-	var ids: Array = MissiveLog.column(s, "credible").map(func(m: Missive) -> int: return m.id)
+	var ids: Array = __column(s, "credible").map(func(m: Missive) -> int: return m.id)
 	assert_eq(ids, [3, 2, 1])
 
 
@@ -63,9 +63,9 @@ func test_each_column_is_capped_on_its_own() -> void:
 	MissiveLog.add(repo, s, _m("truth", 1))
 	for d in [1, 2, 3]:
 		MissiveLog.add(repo, s, _m("credible", d))
-	assert_eq(MissiveLog.column(s, "credible").size(), 2)
+	assert_eq(__column(s, "credible").size(), 2)
 	assert_null(MissiveLog.find(s, 2), "the oldest credible letter left")
-	assert_eq(MissiveLog.column(s, "truth").size(), 1, "another column is untouched")
+	assert_eq(__column(s, "truth").size(), 1, "another column is untouched")
 
 
 func _supply(day: int) -> Missive:
@@ -81,7 +81,7 @@ func test_supply_letters_never_evict_a_spy_report() -> void:
 	for d in 45:
 		MissiveLog.add(repo, s, _supply(d))
 	assert_not_null(MissiveLog.find(s, spy), "the spy's report stays")
-	var supply: Array = MissiveLog.column(s, "credible").filter(
+	var supply: Array = __column(s, "credible").filter(
 		func(m: Missive) -> bool: return m.kind == "supply")
 	assert_eq(supply.size(), int(repo.bal("missive_keep_supply")))
 	assert_eq(supply[0].day, 44, "the newest stay")
@@ -93,10 +93,10 @@ func test_other_letters_are_capped_without_counting_supply() -> void:
 		MissiveLog.add(repo, s, _supply(d))
 	for d in 41:
 		MissiveLog.add(repo, s, _m("credible", d))
-	var spy: Array = MissiveLog.column(s, "credible").filter(
+	var spy: Array = __column(s, "credible").filter(
 		func(m: Missive) -> bool: return m.kind == "spy")
 	assert_eq(spy.size(), int(repo.bal("missive_keep_per_column")))
-	var supply: Array = MissiveLog.column(s, "credible").filter(
+	var supply: Array = __column(s, "credible").filter(
 		func(m: Missive) -> bool: return m.kind == "supply")
 	assert_eq(supply.size(), 5, "the supply letters are untouched")
 
@@ -140,7 +140,7 @@ func test_the_tables() -> void:
 	assert_lt(int(repo.spy_difficulty["foreign"]), 0, "abroad is harder to read")
 	assert_gt(repo.courier_kinds["spy"].speed_permille, 0, "a spy rides")
 	assert_true(LookTables.all().courier_art.has("spy"))
-	for c: String in MissiveLog.COLUMNS:
+	for c: String in MissiveLog._COLUMNS:
 		assert_true(LookTables.all().palette.has("intel_" + c), c)
 
 
@@ -156,6 +156,10 @@ func test_receipts_never_push_the_monthly_report_off_the_truth_column() -> void:
 	for i in 6:
 		MissiveLog.add(repo, s, Missive.new("receipt", "truth", 1, subj, "r%d" % i, []))
 	assert_not_null(MissiveLog.find(s, monthly), "the monthly report stays")
-	var kinds: Array = MissiveLog.column(s, "truth").map(func(m: Missive) -> String: return m.kind)
+	var kinds: Array = __column(s, "truth").map(func(m: Missive) -> String: return m.kind)
 	assert_eq(kinds.count("receipt"), 3, "missive_keep_receipt caps the receipts")
 	assert_true(repo.balance.has("missive_keep_receipt"))
+
+
+static func __column(s: GameState, column: String) -> Array[Missive]:
+	return MissiveLog.newest_first(s, func(m: Missive) -> bool: return m.column == column)

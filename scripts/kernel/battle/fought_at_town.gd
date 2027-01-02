@@ -11,7 +11,7 @@ var winner := ""   ## the side that kept the field, "att" or "def"; "" for a rou
 
 
 ## `fought`: a BattleNews.Round or BattleNews.Over.
-static func of(fought: BattleNews) -> FoughtAtTown:
+static func _of(fought: BattleNews) -> FoughtAtTown:
 	var out := FoughtAtTown.new()
 	out.town = fought.field.town
 	out.att = fought.with_leavers("att")

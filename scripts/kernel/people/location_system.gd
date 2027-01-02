@@ -42,7 +42,7 @@ static func occupants(data: DataRepository, state: GameState, code: String) -> A
 	for id: String in place.occupants:
 		if state.people.characters.has(id) and not Character.LEFT_COURT in (state.people.characters[id] as Character).flags:
 			out.append(id)
-	if code == Location.DEFAULT:
+	if code == Location._DEFAULT:
 		for id: String in state.people.council.values():
 			if not id in out:
 				out.append(id)

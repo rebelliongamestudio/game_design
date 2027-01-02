@@ -109,7 +109,7 @@ func __every_event(prefix: String) -> void:
 func __one_answer(save: Dictionary, id: String, trigger: String, row: EventChoice) -> void:
 	var what := "%s>%s" % [id, row.choice_id]
 	var kernel := Kernel.new(__repo)
-	__ask(kernel, &"adopt_state", [GameState.from_dict(save)])
+	__ask(kernel, &"adopt_state", [GameState._from_dict(save)])
 	var opened := [false]
 	__ask(kernel, &"fixture", [func(state: GameState) -> void:
 		state.court.close_event()
@@ -119,7 +119,7 @@ func __one_answer(save: Dictionary, id: String, trigger: String, row: EventChoic
 	if not opened[0]:
 		print("  EVENT %s: %s & %s is not met by a fixture, opened all the same" % [what, trigger, row.requires])
 	var twin := Kernel.new(__repo)
-	__ask(twin, &"adopt_state", [GameState.from_dict(kernel.state.to_dict())])
+	__ask(twin, &"adopt_state", [GameState._from_dict(kernel.state.to_dict())])
 	__ask(kernel, &"fixture", [func(state: GameState) -> void:
 		state.court.event_state_to_write().scheduled.clear()
 		state.court.event_state_to_write()._schedule(id, state.tick)
@@ -241,7 +241,7 @@ func __play(reign: int, days: int, orders: int) -> String:
 func __ask(kernel: Kernel, kind: StringName, args: Array = []) -> Variant:
 	kernel.post(kind, args)
 	kernel.step()
-	return kernel.drain_outbox().filter(func(m: Dictionary) -> bool: return m.has("reply")).back()["reply"]
+	return kernel.drain_outbox().filter(func(m: Kernel.Sent) -> bool: return m.id != 0).back().reply
 
 
 ## Answers what waits in the council, and what each answer opens behind it.
@@ -283,10 +283,10 @@ func __day(kernel: Kernel, random: RandomOrders, choices: Array[String], again :
 			return "the day ended as %s: %s" % [out.status, out.error]
 		var decision := out.decision
 		if not again:
-			choices.append(random.of(decision["choices"]))
+			choices.append(random.of(decision.choices))
 		elif asked >= choices.size():
 			return "it asked for a decision more: %s" % decision
-		__ask(kernel, &"resolve_battle_decision", [String(decision["token"]), choices[asked]])
+		__ask(kernel, &"resolve_battle_decision", [decision.token, choices[asked]])
 		asked += 1
 	return "the day did not end after %d decisions" % asked
 
@@ -375,17 +375,17 @@ func __besiege(state: GameState, random: RandomOrders) -> void:
 	for i in units.size():
 		InvasionPlay.place(__repo, state, units[i], at + Vector2i(12000, 0) * (1 if i == 0 else -1), ArmySystem.ORDER_STANDBY)
 		var rider := Courier.new(state.force.regiments[units[i]].order_id, "", units[i])
-		CourierArrivals.deliver_one(__repo, state, rider, CourierOrder.AreaWarrant.new(given.id, given.revision))
+		CourierArrivals._deliver_one(__repo, state, rider, CourierOrder.AreaWarrant.new(given.id, given.revision))
 
 
 ## The crown takes some of a foe's men and a foe some of the crown's.
 func __capture(state: GameState, random: RandomOrders, day: int) -> void:
 	for ours: bool in [true, false]:
 		var takers := (state.force.regiments.keys() + state.force.foes.keys()).filter(func(c: String) -> bool:
-			return PrisonerSystem.live_holder(__repo, state, c) and (ArmySystem.realm_of(__repo, c, state) == random.realm) == ours)
+			return PrisonerSystem.live_holder(__repo, state, c) and (Units.realm_of(__repo, c, state) == random.realm) == ours)
 		var identity: String = random.of(["noble", "commoner", "commander"])
 		var from: Array = state.force.military_cohorts.values().filter(func(c: MilitaryCohort) -> bool:
-			return c.stage == "active" and __can_be_taken(state, c, identity) and (ArmySystem.realm_of(__repo, c.unit_code, state) == random.realm) != ours)
+			return c.stage == "active" and __can_be_taken(state, c, identity) and (Units.realm_of(__repo, c.unit_code, state) == random.realm) != ours)
 		if takers.is_empty() or from.is_empty():
 			continue
 		var id := "random-%d-%s" % [day, ours]

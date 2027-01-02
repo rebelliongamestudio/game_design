@@ -20,7 +20,7 @@ func before_each() -> void:
 func _view() -> Map3DView:
 	var repo := SuiteData.repo()
 	var state := SuiteData.campaign(repo, 7)
-	var view := Map3DView.create(repo, FixtureWorld.empty()).feed(func() -> GameState: return state,
+	var view := Map3DView.create(repo, FixtureWorld.empty()).feed(ReignAnswers.of(repo, state),
 		func() -> int: return _speed, Callable(), Callable(), Callable(), null, func() -> bool: return _held)
 	view.size = Vector2(1280, 720)
 	add_child_autofree(view)

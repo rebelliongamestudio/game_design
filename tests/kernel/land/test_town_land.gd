@@ -46,7 +46,7 @@ func test_a_town_goes_where_its_manor_goes() -> void:
 	assert_eq(s.land.realm_of_town(town), theirs)
 	assert_true(town in s.land.towns_of(abroad))
 	assert_false(town in s.land.towns_of(home))
-	assert_eq(LandMap.of(repo).begins.province_of_town(town), home, "with no state, the pack's")
+	assert_eq(LandMap.begins(repo).province_of_town(town), home, "with no state, the pack's")
 
 
 func test_the_largest_town_left_is_the_seat() -> void:
@@ -64,4 +64,4 @@ func test_who_holds_the_town_and_feeds_from_it_follows() -> void:
 	assert_eq(MapOwnership.town_holder(repo, s, town), theirs)
 	assert_false(town in TownStores.realm_towns(repo, s), "it is no supply town of the realm's, the kept list too")
 	assert_eq(MarketSystem.kingdom_of_party(repo, s, "burg", town), theirs)
-	assert_eq(MapCards.burg_card(repo, s, town).kingdom_code, theirs)
+	assert_eq(MapCards._burg_card(repo, s, town).kingdom_code, theirs)

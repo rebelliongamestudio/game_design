@@ -7,7 +7,7 @@ var town := ""
 var units := 0
 
 
-static func of(p_regiment: String, p_town: String, p_units: int) -> FedOnTheWay:
+static func _of(p_regiment: String, p_town: String, p_units: int) -> FedOnTheWay:
 	var out := FedOnTheWay.new()
 	out.regiment = p_regiment
 	out.town = p_town

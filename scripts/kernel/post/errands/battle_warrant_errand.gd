@@ -4,11 +4,7 @@ extends Errand
 ## nobody else's: no receipt tells of them.
 
 
-func has_receipt() -> bool:
-	return false
-
-
-func arrive(_local: bool) -> Delivery:
+func _arrive(_local: bool) -> Delivery:
 	var id := (order as CourierOrder.BattleWarrant).battle_order_id
 	if BattleOrder.find(state, id) == null:
 		return Delivery.new(Delivery.LAPSED, Msg.make("order.refused.warrant_unknown"))

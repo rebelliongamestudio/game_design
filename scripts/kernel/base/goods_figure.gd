@@ -72,12 +72,12 @@ static func cost_of_good(repo: DataRepository, good: String, units: int) -> Vari
 
 
 ## Goods' worth, which is named as gold and never counted in carts.
-static func worth(gold: int) -> Dictionary:
+static func _worth(gold: int) -> Dictionary:
 	return Msg.make("card.gold", {"gold": Msg.grouped(gold)})
 
 
 ## A range of goods of `pool`, which says "carts" once.
-static func span(pool: String, low: int, high: int) -> Dictionary:
+static func _span(pool: String, low: int, high: int) -> Dictionary:
 	if pool == "strategic":
 		return Msg.make("goods.figure.strategic_span", {"low_as_strategic_figure": low, "high_as_strategic_carts": high})
 	return Msg.make("goods.figure.civil_span", {"low_as_civil_figure": low, "high_as_civil_carts": high})

@@ -179,7 +179,7 @@ func __age() -> void:
 			if out.status != Progress.BLOCKED:
 				break
 			var decision := out.decision
-			__session.run(&"resolve_battle_decision", [String(decision["token"]), orders.of(decision["choices"])])
+			__session.run(&"resolve_battle_decision", [decision.token, orders.of(decision.choices)])
 	__answer(orders)   # an event of the main story would open the talk over the court
 
 
@@ -223,7 +223,7 @@ func __tour() -> void:
 		await __open("MANOR", card.show_manor.bind(int(state.land.manors_of(code)[0])))
 	for realm: String in [mine, repo.provinces[foreign].kingdom_code]:
 		await __open("REALM", card.show_realm.bind(realm))
-		await __open("TOWN", card.show_card.bind(MapCards.burg_card(repo, state, repo.kingdoms[realm].capital_burg)))
+		await __open("TOWN", card.show_card.bind(MapCards._burg_card(repo, state, repo.kingdoms[realm].capital_burg)))
 	for house: String in repo.house_bindings.values().slice(0, 3):
 		await __open("HOUSE", card.show_house.bind(house))
 	for r: Unit in land.slice(0, 2) + sea.slice(0, 1):
@@ -393,18 +393,18 @@ func __battle(sizes: PackedStringArray) -> void:
 		out = __session.run(&"advance_day")
 		if out.status == Progress.BLOCKED:
 			break
-	print("NOTE battle ", out.status, " ", out.decision.get("kind", ""))
+	print("NOTE battle ", out.status, " ", out.decision.kind if out.decision != null else "")
 	for asked in 6:
-		var decision: Dictionary = __session.kernel.query(&"pending_decision")
-		if decision.is_empty():
+		var decision: KingQuestion = __session.kernel.query(&"pending_decision")
+		if decision == null:
 			break
 		for s: String in sizes:
 			await __resize(s)
-			await __open("DECISION " + String(decision.get("kind", "encounter")), __root.battles.refresh_encounter)
+			await __open("DECISION " + decision.kind, __root.battles.refresh_encounter)
 			if __root.battles.encounter.visible:
 				await __open("DEPLOYMENT", func() -> void: __root.battles.encounter.deployment_requested.emit())
 				__root.battles.strip.notice_requested.emit()
-		__session.run(&"resolve_battle_decision", [String(decision["token"]), String(decision["choices"][0])])
+		__session.run(&"resolve_battle_decision", [decision.token, decision.choices[0]])
 		__session.run(&"advance_day")
 	var view: BattleView = __session.kernel.query(&"battle_view")
 	if view.battles.is_empty():
@@ -418,9 +418,9 @@ func __battle(sizes: PackedStringArray) -> void:
 	for day in 60:   # fought to its end, every question answered by its first choice
 		if BattleRecord.find(__session.kernel.state, id) != null:
 			break
-		var asked: Dictionary = __session.kernel.query(&"pending_decision")
-		if not asked.is_empty():
-			__session.run(&"resolve_battle_decision", [String(asked["token"]), String(asked["choices"][0])])
+		var asked: KingQuestion = __session.kernel.query(&"pending_decision")
+		if asked != null:
+			__session.run(&"resolve_battle_decision", [asked.token, asked.choices[0]])
 		__session.run(&"advance_day")
 	for s: String in sizes:
 		await __resize(s)

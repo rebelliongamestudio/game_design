@@ -35,6 +35,18 @@ static func rates(repo: DataRepository) -> Array:
 	return repo.workshop_rates.map(func(rate: WorkshopRate) -> int: return rate.rate_permille)
 
 
+## A manor's workshop over a month.
+class Works:
+	var cell := 0
+	var rate := 0        ## permille of its room
+	var take := 0        ## civil goods worked up
+	var made := 0        ## strategic goods made
+	var skimmed := 0     ## of those, the governor's own
+	var make := 0        ## of those, the lord's
+	var claimed := 0     ## what the governor says he made
+	var governor := ""
+
+
 ## Cell order, running out the lord's civil goods as it goes. Never reaches
 ## into anyone's civil goods but the LORD's, and never takes more than what
 ## is left once every cell before it has taken its share. The workshops run
@@ -42,17 +54,16 @@ static func rates(repo: DataRepository) -> Array:
 ## `made` = take × ratio × his efficiency / 10⁶ is the truth, `skimmed` =
 ## made × his skim / 1000 goes into his own purse, `make` = made − skimmed
 ## is what REACHES the lord's strategic goods, and `claimed` = made is what
-## he reports — the flow whole. Rows: {cell, rate, take, made, skimmed,
-## make, claimed, efficiency, skim, governor}.
-static func plan(repo: DataRepository, state: GameState) -> Array:
-	var out: Array = []
+## he reports — the flow whole.
+static func plan(repo: DataRepository, state: GameState) -> Array[Works]:
+	var out: Array[Works] = []
 	var left := maxi(int(state.realm.lord_civil), 0)
 	var cap := int(repo.bal("workshop_capacity_gold"))
 	var ratio := int(repo.bal("workshop_ratio_permille"))
 	var g := Governance.factors(repo, state, "workshop")
-	var eff := int(g["efficiency"])
-	var skim := int(g["skim"])
-	var governor := String(g["governor"])
+	var eff := g.efficiency
+	var skim := g.skim
+	var governor := g.governor
 	for cell: int in cells(repo, state):
 		var rate := rate_of(state, cell)
 		@warning_ignore("integer_division")
@@ -62,8 +73,16 @@ static func plan(repo: DataRepository, state: GameState) -> Array:
 		var made := take * ratio * eff / 1000000
 		@warning_ignore("integer_division")
 		var skimmed := made * skim / 1000
-		out.append({"cell": cell, "rate": rate, "take": take, "made": made, "skimmed": skimmed,
-			"make": made - skimmed, "claimed": made, "efficiency": eff, "skim": skim, "governor": governor})
+		var works := Works.new()
+		works.cell = cell
+		works.rate = rate
+		works.take = take
+		works.made = made
+		works.skimmed = skimmed
+		works.make = made - skimmed
+		works.claimed = made
+		works.governor = governor
+		out.append(works)
 	return out
 
 
@@ -74,15 +93,15 @@ static func settle_month(repo: DataRepository, state: GameState) -> Array[Change
 	var took := 0
 	var reached := 0
 	var rows := plan(repo, state)
-	for row: Dictionary in rows:
-		took += int(row["take"])
-		reached += int(row["make"])
+	for row in rows:
+		took += row.take
+		reached += row.make
 	Governance.add_skims(state, rows, "workshop")
 	# Its goods are stored in the workshop's own town; the line below raises
 	# the lord's metric by the same.
-	for row: Dictionary in rows:
-		TownStores.add(state, TownStores.town_of_cell(repo, state, int(row["cell"])), "lord",
-			int(row["make"]) * TownStores.units_per_gold(repo))
+	for row in rows:
+		TownStores.add(state, TownStores._town_of_cell(repo, state, row.cell), "lord",
+			row.make * TownStores.units_per_gold(repo))
 	if took == 0:
 		return []
 	return [Change.OfMetric.new("lord_civil", -took, Msg.make("world.reason.war_workshops_take"), true),

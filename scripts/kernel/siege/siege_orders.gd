@@ -20,19 +20,6 @@ static func town_on_card(repo: DataRepository, state: GameState, kind: String, c
 	return town if town != "" and of(repo, state, town) != null else ""
 
 
-## The unit whose commander leads the siege, whom its orders reach: of those stationed at the town the
-## one with the most fit men, ties in code order. "" for no siege.
-static func commander(repo: DataRepository, state: GameState, town: String) -> String:
-	var lead := ""
-	var most := 0
-	for code: String in SiegeGround.stationed(repo, state, Siege.of_town(state, town)):
-		var men := ArmySystem.fit_count(repo, state, code)
-		if men > most:
-			lead = code
-			most = men
-	return lead
-
-
 ## Why the king cannot send the order to storm `town` now: what keeps the town from being stormed, or
 ## the same order still on the road; Msg.ok() when he can.
 static func storm_refusal(repo: DataRepository, state: GameState, town: String) -> Dictionary:
@@ -66,8 +53,8 @@ static func offer_of(repo: DataRepository, params: Dictionary) -> SiegeOffer:
 	var respite: Variant = params.get("respite", 0)
 	var gold: Variant = params.get("gold", 0)
 	var spared: Variant = params.get("spared", false)
-	if not str(params.get("garrison", "")) in SiegeOffer.GARRISON or not spared is bool or not GameState.is_whole_count(gold) \
-			or not GameState.is_whole_count(respite) or not int(respite) in [0, int(repo.bal("siege_terms_respite_days"))]:
+	if not str(params.get("garrison", "")) in SiegeOffer.GARRISON or not spared is bool or not SavedValues.is_whole_count(gold) \
+			or not SavedValues.is_whole_count(respite) or not int(respite) in [0, int(repo.bal("siege_terms_respite_days"))]:
 		return null
 	return SiegeOffer._make(str(params["garrison"]), spared, int(respite), int(gold))
 
@@ -96,7 +83,7 @@ static func terms_refusal(repo: DataRepository, state: GameState, town: String, 
 		return Msg.make("order.refused.siege_agreed", {"town": town})
 	if rec.assault_due or rec.assault or BattleContacts.battle_at(state, town) != null:
 		return Msg.make("order.refused.siege_storm_ordered", {"town": town})
-	if offer.garrison == SiegeOffer.CAPTIVE and CampLaws.value(repo, state, "quarter", commander(repo, state, town)) != "give":
+	if offer.garrison == SiegeOffer.CAPTIVE and CampLaws.value(repo, state, "quarter", SiegeGround.commander(repo, state, town)) != "give":
 		return Msg.make("order.refused.siege_terms_quarter")
 	if offer.gold > SiegeTerms.most_gold(repo, state, town):
 		return Msg.make("order.refused.siege_terms_gold", {"gold": SiegeTerms.most_gold(repo, state, town)})

@@ -78,7 +78,7 @@ static func hosts_tell(s: GameState, run: Callable) -> Array[HostNews]:
 ## What the letters have heard of the enemy's hosts and not told yet; their inbox is empty then.
 static func hosts_told(s: GameState) -> Array[HostNews]:
 	var out: Array[HostNews] = []
-	for news in NewsBus.collect(s, LettersListener.NAME):
+	for news in NewsBus.collect(s, LettersListener._NAME):
 		if news is HostTold:
 			out.append((news as HostTold).what)
 	return out
@@ -87,22 +87,22 @@ static func hosts_told(s: GameState) -> Array[HostNews]:
 ## The sieges' day on the battle events `fight`, and what it tells.
 static func sieges_day(repo: DataRepository, s: GameState, fight: Array[BattleNews] = []) -> Array[SiegeNews]:
 	tell_fights(repo, s, fight)
-	return sieges_tell(s, func() -> void: HostSieges.settle_day(repo, s))
+	return sieges_tell(s, func() -> void: SiegesDay.settle_day(repo, s))
 
 
 ## Tells on the bus what `events` say was fought at the towns.
 static func tell_fights(repo: DataRepository, s: GameState, events: Array[BattleNews]) -> void:
 	for event in events:
 		if (event is BattleNews.Round or event is BattleNews.Over) and event.field.town != "":
-			NewsBus.post(repo, s, FoughtAtTown.of(event))
+			NewsBus.post(repo, s, FoughtAtTown._of(event))
 
 
 ## What is told of the towns while `run` runs (SiegeTold). It stays in the letters' inbox with the rest.
 static func sieges_tell(s: GameState, run: Callable) -> Array[SiegeNews]:
-	var before := NewsBus.waiting(s, LettersListener.NAME).size()
+	var before := NewsBus._waiting(s, LettersListener._NAME).size()
 	run.call()
 	var out: Array[SiegeNews] = []
-	for news in NewsBus.waiting(s, LettersListener.NAME).slice(before):
+	for news in NewsBus._waiting(s, LettersListener._NAME).slice(before):
 		if news is SiegeTold:
 			out.append((news as SiegeTold).what)
 	return out
@@ -119,7 +119,7 @@ static func spoils_paid(repo: DataRepository, s: GameState) -> Array[SpoilsPaid]
 ## What the letters have heard of the raids and not told yet; their inbox is empty then.
 static func raids_told(s: GameState) -> Array[RaidTold]:
 	var out: Array[RaidTold] = []
-	for news in NewsBus.collect(s, LettersListener.NAME):
+	for news in NewsBus.collect(s, LettersListener._NAME):
 		if news is RaidTold:
 			out.append(news)
 	return out
@@ -161,14 +161,14 @@ static func day(engine: TickEngine, s: GameState, acknowledge_encounters := fals
 ## Answers what the day waits for as a run with nobody giving orders does; false when nothing waits or no
 ## answer is taken.
 static func answer_waiting(engine: TickEngine, s: GameState) -> bool:
-	if s.day_resolution == null or s.day_resolution.pending_decision.is_empty():
+	if s.day_resolution == null or s.day_resolution.pending_decision == null:
 		return false
 	var decision := s.day_resolution.pending_decision
 	var choice := unattended_choice(engine.data, s, decision)
 	if choice == "":
 		return false
-	var kind := String(decision["kind"])
-	var answer := engine.resolve_decision(s, String(decision["token"]), choice)
+	var kind := decision.kind
+	var answer := engine.resolve_decision(s, decision.token, choice)
 	if answer.status != "accepted":
 		push_error("Play.day: %s answered %s: %s %s" % [kind, choice, answer.status, answer.error])
 		return false
@@ -196,7 +196,7 @@ static func month_end(engine: TickEngine, s: GameState) -> void:
 
 ## The answer a run with nobody giving orders gives `decision`, for the tools that play unattended too
 ## (DevOrders.unattended_choice).
-static func unattended_choice(repo: DataRepository, s: GameState, decision: Dictionary) -> String:
+static func unattended_choice(repo: DataRepository, s: GameState, decision: KingQuestion) -> String:
 	return DevOrders.unattended_choice(repo, s, decision)
 
 

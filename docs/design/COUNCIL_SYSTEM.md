@@ -222,7 +222,7 @@ A delta of zero writes nothing. Every other carries its reason: the decision, wh
 - **Some orders are one decision a month** (`monthly` in `action_signatures.csv`): marches abroad, and sending the houses' men home. Each councillor is moved by the first, and by no other until the month turns.
 - **A decree also moves the ministers whose traits lean** toward learning or chivalry, where the law pushes that axis ([GAME_RULES.md](GAME_RULES.md), "Development axes").
 
-**What the king types** moves opinions a little by itself. The model says in which tone he spoke, one of six, and whom he addressed; the kernel gives each of these a fixed small delta, never above `tone_delta_cap` (`ActionSystem.TONE_DELTAS`). Being polite does not take the place of giving people what they want.
+**What the king types** moves opinions a little by itself. The model says in which tone he spoke, one of six, and whom he addressed; the kernel gives each of these a fixed small delta, never above `tone_delta_cap` (`ActionSystem.__TONE_DELTAS`). Being polite does not take the place of giving people what they want.
 
 **A promise** he makes in those words is noted: to whom, which order, and by when (without a date, `promise_default_ticks` later). Only an order the game can carry out is noted. The order, given in time to that person or to nobody by name, earns `promise_kept_opinion`; a promise broken costs `promise_broken_opinion`, more than what any decision stands for can. A broken promise also leaves the flag `grudge` on the person, which no rule reads yet.
 
@@ -281,7 +281,7 @@ A faction is some of the court against the king. The Duke's party is founded by 
 
 **Commitment** is how far a member will go, 0 to 100. Each month it moves by `faction_commit_step` toward their resolve: 50, plus half of (their tie to the leader − their opinion of the king). The leader's own tie counts as 50. So whatever moves an opinion, a reward or a broken promise, works on the faction by itself, slowly; only a blood feud does not yield to it.
 
-- **Who leaves**: a member under `faction_leave_commitment`. One whom an event or the king's gold takes out is not drawn in again. The leader never leaves, and a faction whose leader dies or leaves the court is over.
+- **Who leaves**: a member under `faction_leave_commitment`. One whom an event or the king's gold takes out is not drawn in again. Whoever dies or leaves the court is out of it the same day (`FactionCourse._lose`), and its power is less by their part; its stage moves with the month. Who comes back to the court may be drawn in again. The leader never leaves otherwise, and a faction whose leader dies or leaves the court is over the same day.
 - **Who joins**: once a month the one with the highest resolve, if it reaches `faction_join_resolve`, among the king's family, the nobility and the council of the realm who sit at the council or have a tie to the leader. The Duke's party draws in only who is neither loyal nor without ambition (`faction_join_max_loyalty`, `faction_join_min_ambition`).
 
 **Power** is the sum over its members of (intrigue + martial skill + the weight of their title) × commitment, and for each house among them its living men (a point for every `faction_men_per_point`) at the commitment of its most committed member; all of it × cohesion, plus the leverage the state gives it (`data/council/faction_leverage.csv`). Cohesion falls with each member, with each pair who dislike each other and with the spread of their ideologies.

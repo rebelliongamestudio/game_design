@@ -147,7 +147,7 @@ func _show_tool() -> void:
 # --- menus -------------------------------------------------------------------
 
 func _open_ground_menu(pack: Vector2, at: Vector2) -> void:
-	var sheet := String(_view.laid_sheet().get("id", ""))
+	var sheet := _view.laid_sheet().id if _view.laid_sheet() != null else ""
 	_for = {"what": "ground", "pack": pack, "at": at}
 	_menu.clear()
 	_menu.add_item(Words.say(session.kernel.names, "ui.war.plan.place_enemy"), PLACE)
@@ -262,7 +262,7 @@ func _form_lines(arm: String, heads: int, side: String) -> Array:
 	if _form_at.x < 0.0 or arm == "":
 		return []
 	var lines := session.kernel.war_room.supposed_lines(arm, heads, side, _form_at)
-	return lines.slice(3, lines.size() - 1).map(func(l: Dictionary) -> String: return Words.text(session.kernel.names, l["text"]))
+	return lines.slice(3, lines.size() - 1).map(func(l: SlipLine) -> String: return Words.text(session.kernel.names, l.text))
 
 
 func _on_placed(arm: String, heads: int, side: String) -> void:
@@ -325,7 +325,7 @@ func _on_front_planted(codes: Array, out: WarDrafts.Outcome) -> void:
 ## (ours are where the room stands them).
 func _facing(colour: String, pts: PackedVector2Array, except_id := "") -> int:
 	var ours: Array = session.kernel.war_room.pieces(_view.drawn()).map(
-		func(q: WarRoomAnswers.Piece) -> Vector2: return q.at)
+		func(q: WarRoom.Piece) -> Vector2: return q.at)
 	return WarPlans.facing_flip(pts, session.kernel.plans.paper().opposing_points(session.kernel.data, colour, ours, except_id))
 
 
@@ -360,11 +360,11 @@ func _on_chosen(id: String) -> void:
 
 
 ## A rake's tip near a supposed piece: its lines after the ground's.
-func contact_lines(code: String, pack: Vector2) -> Array:
+func contact_lines(code: String, pack: Vector2) -> Array[SlipLine]:
 	var p := session.kernel.plans.paper().piece_near(session.kernel.data, pack, LookTables.number("war_plan_contact_km"))
 	if p == null:
 		return []
-	var out: Array = [{"text": "", "kind": "rule"}]
+	var out: Array[SlipLine] = [SlipLine.rule()]
 	out.append_array(session.kernel.war_room.supposed_lines(p.arm, p.heads, p.side, p.at_px(session.kernel.data), code))
 	return out
 

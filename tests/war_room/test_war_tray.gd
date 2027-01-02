@@ -6,6 +6,8 @@ const SuiteData := preload("res://tests/suite_data.gd")
 ## an edge arrow moves every marker one cell. Plus the barrier bars across a
 ## march where the ground is too steep.
 
+const Rows := preload("res://tests/view_rows.gd")
+
 var repo: DataRepository
 
 
@@ -160,13 +162,13 @@ func test_union_table_fits_the_oak() -> void:
 	var deg := repo.bal("war_sheet_deg")
 	var collar := repo.bal("war_sheet_collar_km") * MapCoords.px_per_unit(repo)
 	var one := MapCoords.cell_rect(repo, Vector2i(3, 2), deg).grow(collar)
-	var one_sheet := {"rect": one, "cols": 1, "rows": 1}
+	var one_sheet := Rows.fill(WarSheets.Sheet.new(), {"rect": one, "cols": 1, "rows": 1})
 	assert_almost_eq(WarRoomTable.width_for(one_sheet), LookTables.number("war_table_w_m"), 0.0001, "one cell: as wide as ever")
 	# one cell is never narrowed, however deep its rect
-	assert_almost_eq(WarRoomTable.width_for({"rect": Rect2(0, 0, 100, 900), "cols": 1, "rows": 1}), LookTables.number("war_table_w_m"), 0.0001)
+	assert_almost_eq(WarRoomTable.width_for(Rows.fill(WarSheets.Sheet.new(), {"rect": Rect2(0, 0, 100, 900), "cols": 1, "rows": 1})), LookTables.number("war_table_w_m"), 0.0001)
 	assert_lte(WarRoomTable.depth_m(one, LookTables.number("war_table_w_m")), LookTables.number("war_table_max_depth_m"))
 	var column := MapCoords.cell_rect(repo, Vector2i(3, 2), deg).merge(MapCoords.cell_rect(repo, Vector2i(3, 5), deg)).grow(collar)
-	var column_sheet := {"rect": column, "cols": 1, "rows": 4}
+	var column_sheet := Rows.fill(WarSheets.Sheet.new(), {"rect": column, "cols": 1, "rows": 4})
 	var w := WarRoomTable.width_for(column_sheet)
 	assert_lt(w, LookTables.number("war_table_w_m"))
 	assert_almost_eq(WarRoomTable.depth_m(column, w), LookTables.number("war_table_max_depth_m"), 0.0001)
@@ -174,7 +176,7 @@ func test_union_table_fits_the_oak() -> void:
 	var chart_south := LookTables.number("war_chart_z_m")   # the leaning chart's near edge
 	assert_lte(chart_south, -LookTables.number("war_table_max_depth_m") * 0.5, "the chart's south edge north of the sheet")
 	var row := MapCoords.cell_rect(repo, Vector2i(3, 2), deg).merge(MapCoords.cell_rect(repo, Vector2i(6, 2), deg)).grow(collar)
-	assert_almost_eq(WarRoomTable.width_for({"rect": row, "cols": 4, "rows": 1}), LookTables.number("war_table_w_m"), 0.0001, "a 4 x 1 row is shallow")
+	assert_almost_eq(WarRoomTable.width_for(Rows.fill(WarSheets.Sheet.new(), {"rect": row, "cols": 4, "rows": 1})), LookTables.number("war_table_w_m"), 0.0001, "a 4 x 1 row is shallow")
 	# the plinth keeps its true size on the oak: a 1 x 4 union's ink px per metre is its own
 	var per_m := float(WarRoomInk.tex_size(column).x) / w
 	assert_almost_eq(WarSheetInk.plinth_radius_px(1.0, column_sheet), LookTables.number("war_piece_plinth_mm") / 1000.0 * 0.5 * per_m, 0.001)
@@ -204,16 +206,16 @@ func test_a_deep_union_keeps_its_ink_texture_in_bounds() -> void:
 func test_a_union_leaves_out_the_lower_towns_names() -> void:
 	var state := SuiteData.campaign(repo, 42)
 	var all := WarSheets.series(repo)
-	for s: Dictionary in all:
+	for s in all:
 		var e := -1
-		for o: Dictionary in all:
-			if int(o["col"]) == int(s["col"]) + 1 and int(o["row"]) == int(s["row"]):
-				e = int(o["index"])
+		for o in all:
+			if o.col == s.col + 1 and o.row == s.row:
+				e = o.index
 		if e < 0:
 			continue
-		var u := WarSheets.union(repo, [int(s["index"]), e])
+		var u := WarSheets.union(repo, [s.index, e])
 		var min_tier := int(LookTables.number("war_union_label_min_tier"))
-		var towns: Array = WarSheetInk.strokes(repo, SuiteData.land(repo, state), u, WarRoomInk.tex_size(u["rect"]).x)["towns"]
+		var towns: Array = WarSheetInk.strokes(repo, SuiteData.land(repo, state), u, WarRoomInk.tex_size(u.rect).x)["towns"]
 		if towns.is_empty():
 			continue
 		for t: Dictionary in towns:
@@ -239,16 +241,16 @@ func test_the_view_lays_the_held_cells_and_its_arrows_move_every_marker() -> voi
 		markers.append(m)
 	view.tray_markers = markers
 	add_child_autofree(view)
-	view.bind(repo, func() -> GameState: return state, func() -> bool: return true)
+	view.bind(repo, ReignAnswers.of(repo, state), func() -> bool: return true)
 	view.set_active(true)
 	view.sheet_requested.connect(view.swap_to)   # as the screen wires it
 	var all := WarSheets.series(repo)
 	var a := -1
 	var b := -1
-	for s: Dictionary in all:
-		var near := WarSheets.neighbours(repo, int(s["index"]))
+	for s in all:
+		var near := WarSheets.neighbours(repo, s.index)
 		if near.has("e") and WarSheets.neighbours(repo, int(near["e"])).has("s") and near.size() >= 2:
-			a = int(s["index"])
+			a = s.index
 			b = int(near["e"])
 			break
 	assert_gte(a, 0, "a sheet with an east neighbour")
@@ -259,8 +261,8 @@ func test_the_view_lays_the_held_cells_and_its_arrows_move_every_marker() -> voi
 	var flight := float(WarToss.plan(Vector3.ZERO, Vector3.ONE, 1, WarToss.rules())["duration"])
 	watch_signals(view)
 	var far := 0
-	for other: Dictionary in WarSheets.series(repo):
-		if WarSheets.union(repo, [a, int(other["index"])])["cols"] * WarSheets.union(repo, [a, int(other["index"])])["rows"] > int(LookTables.number("war_tray_max")):
+	for other in WarSheets.series(repo):
+		if WarSheets.union(repo, [a, int(other["index"])]).cols * WarSheets.union(repo, [a, int(other["index"])]).rows > int(LookTables.number("war_tray_max")):
 			far = int(other["index"])
 	view.toss_to(far)
 	assert_false(view.tossing())
@@ -270,7 +272,7 @@ func test_the_view_lays_the_held_cells_and_its_arrows_move_every_marker() -> voi
 	await wait_until(func() -> bool: return view.sheet_key() == "%d+%d" % [mini(a, b), maxi(a, b)] and not view.tossing() and not view.rolling(), flight + LookTables.number("war_sheet_swap_s") + 2.0)
 	assert_eq(view.tray_sheets(), [a, b])
 	assert_eq(view.sheet_key(), "%d+%d" % [mini(a, b), maxi(a, b)], "both cells laid as one")
-	assert_eq(view.sheet_rect(), WarSheets.union(repo, [a, b])["rect"])
+	assert_eq(view.sheet_rect(), WarSheets.union(repo, [a, b]).rect)
 	assert_ne(view.marker_for(a), view.marker_for(b), "a marker each")
 	var arrows: Array = view.get_node("%EdgeArrows").get_children()
 	assert_gt(arrows.size(), 0, "a side both can move toward")
@@ -279,7 +281,7 @@ func test_the_view_lays_the_held_cells_and_its_arrows_move_every_marker() -> voi
 	await wait_until(func() -> bool: return view.sheet_index() == to, LookTables.number("war_sheet_swap_s") + 2.0)
 	assert_eq(view.tray_sheets().size(), 2, "every marker moved, none added")
 	assert_eq(view.sheet_index(), to)
-	assert_eq(view.sheet_key(), String(WarSheets.union(repo, view.tray_sheets())["key"]))
+	assert_eq(view.sheet_key(), WarSheets.union(repo, view.tray_sheets()).key)
 	var resting := 0
 	for m: Node3D in markers:
 		var on := false
@@ -430,7 +432,7 @@ func test_the_town_names_by_the_march_are_found() -> void:
 	codes.sort()
 	var b := repo.burgs[codes[0]]
 	var at := b.at
-	var sheet := {"rect": Rect2(at - Vector2(200, 150), Vector2(400, 300))}
+	var sheet := Rows.fill(WarSheets.Sheet.new(), {"rect": Rect2(at - Vector2(200, 150), Vector2(400, 300))})
 	var boxes := WarSlopeBars.town_boxes(repo, SuiteData.land(repo, state), sheet, Rect2(at, Vector2.ZERO))
 	var held := boxes.filter(func(r: Rect2) -> bool: return r.grow(0.01).has_point(at))
 	assert_eq(held.size() >= 1, true, "the town's own box holds its ring")

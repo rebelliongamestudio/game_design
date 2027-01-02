@@ -21,7 +21,7 @@ class People:
 	var commoners := 0
 	var noble_troops := 0
 	var commander := 0
-	@export_group(UNLESS_AT_REST)
+	@export_group(_UNLESS_AT_REST)
 	## Why no such company can be raised (MilitaryRoster.composition); Msg.ok() when it can.
 	var error := Msg.ok()
 
@@ -63,7 +63,7 @@ class Request:
 	var commander_id := ""
 	var total := 0                      ## people, the commander among them
 	var noble_permille := 0
-	@export_group(UNLESS_AT_REST)
+	@export_group(_UNLESS_AT_REST)
 	## Why the form is refused as it is written; Msg.ok() when it can be read, as every paid one can.
 	var error := Msg.ok()
 
@@ -113,10 +113,13 @@ class Quote:
 	var final_composition := People.new() ## the regiment once they have joined
 	var build_days := 0
 	var earliest_completion_day := 0
-	var quality := {}                     ## MilitaryQuality's row of the regiment once they have joined
+	## The regiment once they have joined (MilitaryQuality.Reading).
+	var monthly_wages := 0
+	var power_permille := 0
+	var discipline_permille := 0
 	var food_per_month := 0
 	var available_population := 0         ## who could be called up where they come from
-	@export_group(UNLESS_AT_REST)
+	@export_group(_UNLESS_AT_REST)
 	## Why the crown cannot have it, priced or not; Msg.ok() when it can, so at every payment.
 	var error := Msg.ok()
 
@@ -154,7 +157,7 @@ var pause_reason: Variant = ""
 var issued_day := 0
 ## The gold that left the treasury for it, and why; the save has it in `result`.
 var payment := Change.OfMetric.new()
-@export_group(UNLESS_AT_REST)
+@export_group(_UNLESS_AT_REST)
 ## The regiments they join and the equipment each gets, once a full one was split
 ## while it mustered, which nothing does any more; empty for the one regiment of the quote (units, equipment_of).
 var unit_codes: Array[String] = []

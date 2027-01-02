@@ -116,10 +116,10 @@ func test_the_law_state_round_trips_the_save() -> void:
 	LawsHeld.follow(s, LawsHeld.PROVINCE_PREFIX + code, "tax_rate", LawVersion.new("8", 3))
 	s.country.hold(LawsHeld.UNIT_PREFIX + "u1", LawsHeld.new({"plunder": LawVersion.new("allow", 2)}))
 	s.country.law_cooldown["tax_rate"] = 9
-	var before := SaveLoad.state_hash(s)
+	var before := SaveLoad._state_hash(s)
 	var d: Dictionary = JSON.parse_string(JSON.stringify(s.to_dict()))
 	var back := SuiteData.load_save(repo, d)
-	assert_eq(SaveLoad.state_hash(back), before)
+	assert_eq(SaveLoad._state_hash(back), before)
 	assert_eq(back.country.law_decree["tax_rate"].decree_id, 3)
 	assert_eq(typeof(back.country.law_decree["tax_rate"].decree_id), TYPE_INT)
 	assert_eq(back.country.law_cooldown["tax_rate"], 9)
@@ -138,10 +138,10 @@ func test_weighted_number_is_the_people_weighted_mean() -> void:
 		weighted += here * v
 		people += here
 	assert_gt(people, 0)
-	assert_almost_eq(RealmEconomy.weighted_number(repo, s, "tax_rate"), float(weighted) / float(people), 0.00001)
+	assert_almost_eq(RealmEconomy._weighted_number(repo, s, "tax_rate"), float(weighted) / float(people), 0.00001)
 	if held.size() > 1:
-		var mean := RealmEconomy.weighted_number(repo, s, "tax_rate")
+		var mean := RealmEconomy._weighted_number(repo, s, "tax_rate")
 		assert_true(mean > 2.0 and mean < 8.0, "between the two values: %s" % mean)
 	# one place alone: its own value
 	if held.size() == 1:
-		assert_eq(RealmEconomy.weighted_number(repo, s, "tax_rate"), 2.0)
+		assert_eq(RealmEconomy._weighted_number(repo, s, "tax_rate"), 2.0)

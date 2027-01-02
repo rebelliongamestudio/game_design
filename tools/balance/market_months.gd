@@ -173,13 +173,13 @@ func __wear_out_gear(state: GameState) -> String:
 		return error
 	trial.realm.treasury = 1.0e9
 	var gear := Gear.new()
-	gear.food = TownStores.gold_of_units(repo, ArmyGear.food_a_month(repo, trial))
-	var worn := ArmyGear.wanted(repo, trial)
+	gear.food = TownStores.gold_of_units(repo, ArmyGear._food_a_month(repo, trial))
+	var worn := ArmyGear._wanted(repo, trial)
 	for line in ArmyGear.settle_month(repo, trial, TownPasses.besieged_towns(repo, trial)):
 		if Msg.key_of(line.reason) == "world.month.gear_bought":
 			gear.bought = int(line.reason["params"]["goods_as_strategic_carts"])
 			gear.gold = -int(line.delta)
-	for metric: String in ArmyGear.STORES:
+	for metric: String in ArmyGear._STORES:
 		var taken := int(state.realm.figure(metric)) - int(trial.realm.figure(metric))
 		gear.held += int(state.realm.figure(metric))
 		gear.stored += taken
@@ -189,10 +189,10 @@ func __wear_out_gear(state: GameState) -> String:
 	gear.short = worn - gear.stored - gear.bought
 	gears[state.tick + 1] = gear
 	for province: String in trial.market.provinces:
-		var gone: int = state.market.provinces[province].shelf(ArmyGear.POOL).stock \
-			- trial.market.provinces[province].shelf(ArmyGear.POOL).stock
+		var gone: int = state.market.provinces[province].shelf(ArmyGear._POOL).stock \
+			- trial.market.provinces[province].shelf(ArmyGear._POOL).stock
 		if gone > 0:
-			CrownTrade.take(repo, state, ArmyGear.POOL, province, gone, ArmyGear.CAUSE)
+			CrownTrade.take(repo, state, ArmyGear._POOL, province, gone, ArmyGear._CAUSE)
 	return ""
 
 
@@ -253,7 +253,7 @@ func turns(pool: String) -> Dictionary:
 static func __end_the_lean_year(state: GameState) -> void:
 	for id: String in state.country.hazards.keys():
 		if state.country.hazards[id].kind == "Dearth":
-			Hazards.end_now(state, id)
+			Hazards._end_now(state, id)
 
 
 ## The days to the next month's end, and that month noted.
@@ -270,7 +270,7 @@ func __play_month() -> String:
 			if before == null and __player.state().day_resolution.phase == "MONTH_END_IF_NEEDED":
 				before = __player.state().copy()
 		elif reply.status == Progress.BLOCKED:
-			var answered: DecisionReply = __player.run(&"resolve_battle_decision", [String(reply.decision["token"]),
+			var answered: DecisionReply = __player.run(&"resolve_battle_decision", [reply.decision.token,
 				DevOrders.unattended_choice(repo, __player.state(), reply.decision)])
 			if answered.status != DecisionReply.ACCEPTED:
 				return "month %d: a decision of a battle was not taken" % (month + 1)
@@ -316,7 +316,7 @@ func __note(before: GameState) -> String:
 			course.follow(price)
 		if stock != on_the_copy:
 			return "month %d: the copy's %s goods are %d, the reign's %d" % [month.number, pool, on_the_copy, stock]
-		here.cover = MarketPrice.cover(repo, stock, here.need)
+		here.cover = MarketPrice._cover(repo, stock, here.need)
 		here.cover_low = covers.min()
 		here.cover_high = covers.max()
 		here.price_low = prices.min()

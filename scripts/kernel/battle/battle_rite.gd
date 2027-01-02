@@ -4,8 +4,11 @@ extends StateRecord
 ## the champions' step settled that day, or the king's rite.
 
 
-@export_group(UNLESS_AT_REST)
-var pending: Choice = null
+@export_group(_UNLESS_AT_REST)
+## The choice of the parley the player has not answered: the envoys' (`step` of BattleEnvoys, and
+## `called` the enemy's opening), the champions' (`called` the enemy's caller, "" for none) or the
+## king's rite (BattleKingsRite).
+var pending: KingQuestion = null
 var day := -1
 ## The settled choice's token; `pending` has its own.
 var token := ""
@@ -20,7 +23,7 @@ static func from_dict(d: Dictionary) -> BattleRite:
 	return rite
 
 
-static func _waiting(choice: Choice) -> BattleRite:
+static func _waiting(choice: KingQuestion) -> BattleRite:
 	var rite := BattleRite.new()
 	rite.pending = choice
 	return rite
@@ -37,26 +40,12 @@ static func _settled(p_day: int, p_token: String, p_duel: Duel) -> BattleRite:
 func _new_part(field: String) -> StateRecord:
 	match field:
 		"pending":
-			return Choice.new()
+			return KingQuestion.new()
 		"duel":
 			return Duel.new()
 		"king":
 			return KingsRite.new()
 	return super._new_part(field)
-
-
-## A choice of the parley the player has not answered: the envoys' (`step` of BattleEnvoys, and
-## `called` the enemy's opening), the champions' (`called` the enemy's caller, "" for none) or the
-## king's rite (BattleKingsRite).
-class Choice:
-	extends StateRecord
-	var token := ""
-	var kind := ""
-	var battle_id := 0
-	var step := ""
-	var called := ""
-	var choices: Array = []
-	var selected := ""
 
 
 ## The champions' step as it ended: who challenged, who rode or refused, the fight and its fate.

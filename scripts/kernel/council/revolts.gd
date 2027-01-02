@@ -39,7 +39,7 @@ static func _open(repo: DataRepository, state: GameState, faction: String) -> bo
 		if f.members[who].hidden and f.members[who].commitment >= far:
 			FactionCourse._find_out(repo, state, faction, who, Msg.make("faction.reason.rose_with_them"))
 	state.realm.rise(Revolt.of(faction, repo.resolve_realm(__REALM), state.absolute_day(), rising, __chief_town(repo, state, lands[rising[0]])))
-	EnemyAi.raise(state, state.realm.revolt.host, EnemyHost.make(EnemyHost.MODE_ASSEMBLE, "", "", state.absolute_day()))
+	EnemyRoll.raise(state, state.realm.revolt.host, EnemyHost.make(EnemyHost.MODE_ASSEMBLE, "", "", state.absolute_day()))
 	RevoltHostage._hold_back(repo, state)
 	for code in __going(repo, state, __claims(repo, state)):
 		__go_over(repo, state, code)
@@ -51,7 +51,7 @@ static func _open(repo: DataRepository, state: GameState, faction: String) -> bo
 	var parted := __part(repo, state, beside)
 	__leave_the_court(repo, state)
 	FactionCourse._rise(repo, state, faction, Msg.make("faction.reason.rose"),
-		RealmLetters.beside_rebels(repo, state, beside.keys(), parted, state.absolute_day() + int(repo.bal("revolt_parting_days"))))
+		RealmLetters._beside_rebels(repo, state, beside.keys(), parted, state.absolute_day() + int(repo.bal("revolt_parting_days"))))
 	return true
 
 
@@ -96,7 +96,7 @@ static func _end(repo: DataRepository, state: GameState, verdict: String, reason
 	revolt.ended_day = state.absolute_day()
 	revolt.verdict = verdict
 	revolt.reason = reason
-	MissiveLog.add(repo, state, RealmLetters.revolt_over(repo, state))
+	MissiveLog.add(repo, state, RealmLetters._revolt_over(repo, state))
 	if verdict == Revolt.LOST:
 		return
 	for province in _rebel_lands(repo, state):
@@ -501,6 +501,6 @@ static func __bring_home(repo: DataRepository, state: GameState) -> void:
 		ArmyGround.settle(repo, state, code)
 	if state.realm.revolt.is_open() or not EnemyHost.columns_of(state, state.realm.revolt.host).is_empty():
 		return
-	for host in __hosts(state):   # it goes once it holds and besieges nothing (HostSieges)
+	for host in __hosts(state):   # it goes once it holds and besieges nothing (SiegesDay)
 		if Siege.of_host(state, host) == null and SiegeSystem.occupation_of_host(state, host) == null:
-			EnemyAi.dismiss(state, host)
+			EnemyRoll.dismiss(state, host)

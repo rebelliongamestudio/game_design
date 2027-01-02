@@ -5,17 +5,17 @@ extends RefCounted
 ## (EnemyFoodNews): its food in a word, its road as far as the place it stood that day. Only a spy at the camp counts its
 ## depot. Read from what was told alone, but for the king's own regiments: where they stand, he knows.
 
-const AMPLE := "ample"
-const TIGHT := "tight"
+const _AMPLE := "ample"
+const _TIGHT := "tight"
 const STARVING := "starving"
 
 ## The `news` of an event that is no word for its food: its road is found, cut by the crown's `by`, or open again.
-const FOUND := "road_found"
+const _FOUND := "road_found"
 const CUT := "road_cut"
 const OPEN := "road_open"
 
 ## A spy's count of the depot at a host's camp, in days of what the host eats (data/intel/intel_facts.csv).
-const DAYS_FACT := "foe_food_days"
+const _DAYS_FACT := "foe_food_days"
 
 
 ## A host's road as the crown knows it, PACK px.
@@ -35,9 +35,9 @@ class KnownRoad:
 static func __word_of(hunger: String) -> String:
 	match hunger:
 		"":
-			return AMPLE
+			return _AMPLE
 		"forage":
-			return TIGHT
+			return _TIGHT
 	return STARVING
 
 
@@ -53,7 +53,7 @@ static func news_of(state: GameState, host: String) -> EnemyFoodNews:
 
 ## The end of a day, once the hosts have eaten and Sight is up to date: every host over the border with a column in sight
 ## is news of today, and what is told of one that is home again or was not heard of for ghost_keep_days is forgotten.
-## Told on the bus (HostNews.Food): FOUND for a host first heard of, and its food's new word.
+## Told on the bus (HostNews.Food): _FOUND for a host first heard of, and its food's new word.
 static func note_day(repo: DataRepository, state: GameState) -> void:
 	state.sight.keep_food_news(func(news: EnemyFoodNews) -> bool: return __stands(repo, state, news))
 	var seen := Sight.seen_foes(repo, state)
@@ -139,11 +139,11 @@ static func known_camps(repo: DataRepository, state: GameState) -> Array[String]
 ## The facts a spy at `at` (PACK px) reports of the depots he can see from there, an estimate as all his figures are.
 static func _depot_facts(repo: DataRepository, state: GameState, at: Vector2, q: int, bias: int) -> Array[Missive.Fact]:
 	var out: Array[Missive.Fact] = []
-	var known := SpySystem._fact_of(repo, DAYS_FACT)
+	var known := SpySystem._fact_of(repo, _DAYS_FACT)
 	for host: String in EnemyHost.host_codes(state):
 		if EnemyHost.of(state, host).parent == "" and HostDepots.has_one(repo, state, host) and __near_camp(repo, state, host, at):
 			var days := SpySystem._estimate(repo, HostDepots.days_left(repo, state, host), q, bias, known.round_to)
-			out.append(Missive.Span.new("%s@%s" % [DAYS_FACT, host], known.named(), int(days[0]), int(days[1])))
+			out.append(Missive.Span.new("%s@%s" % [_DAYS_FACT, host], known.named(), int(days[0]), int(days[1])))
 	return out
 
 
@@ -229,8 +229,8 @@ static func __note(repo: DataRepository, state: GameState, host: String, source:
 	var last := news_of(state, host)
 	state.sight.hear_of_food(news)
 	if last == null and HostDepots.has_one(repo, state, host):
-		__tell(repo, state, host, FOUND)
-	if word != (last.word if last != null else AMPLE):
+		__tell(repo, state, host, _FOUND)
+	if word != (last.word if last != null else _AMPLE):
 		__tell(repo, state, host, word)
 
 
@@ -247,7 +247,7 @@ static func __near_camp(repo: DataRepository, state: GameState, host: String, at
 
 ## The newest letter in which a spy counted the depot of `host`, null for none; none from before it was burned.
 static func __count(repo: DataRepository, state: GameState, host: String) -> Missive.Found:
-	var key := "%s@%s" % [DAYS_FACT, host]
+	var key := "%s@%s" % [_DAYS_FACT, host]
 	var found := MissiveLog.newest_with(state, key, func(_letter: Missive, _fact: Missive.Fact) -> bool: return true)
 	return found if found != null and state.absolute_day() - found.letter.day <= int(repo.bal("foe_count_keep_days")) \
 		and found.letter.day > EnemyHost.of(state, host).burnt_day else null

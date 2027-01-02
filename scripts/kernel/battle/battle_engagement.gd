@@ -84,7 +84,7 @@ static func __lines(repo: DataRepository, state: GameState, battle: Battle) -> A
 	var held: Array[String] = []
 	for side: String in Battle.SIDES:
 		for code: String in battle.side(side).units:
-			if BattleLines.cell_of(battle, code).is_empty() or not BattleDeployment._formed(battle, code) \
+			if BattleLines.cell_of(battle, code) == null or not BattleDeployment._formed(battle, code) \
 					or not stands(repo, state, battle, code) or _chases(repo, state, battle, code):
 				continue
 			ready.append(code)
@@ -105,7 +105,7 @@ static func __lines(repo: DataRepository, state: GameState, battle: Battle) -> A
 ## The fights of those of `targets`, units of `side`, whom a foe has reached.
 static func __struck(repo: DataRepository, state: GameState, battle: Battle, kind: String, side: String,
 		targets: Array) -> Array[LinePair]:
-	var strikes: Array[Dictionary] = []
+	var strikes: Array[BattleNews.Strike] = []
 	var shooters: Array[String] = []
 	var attacking: Array[String] = []
 	var there := targets.filter(func(code: String) -> bool:
@@ -120,7 +120,7 @@ static func __struck(repo: DataRepository, state: GameState, battle: Battle, kin
 			ranked.append([Units.at_m(repo, state, code).distance_squared_to(Units.at_m(repo, state, foe)), code, foe])
 	ranked.sort()
 	for row: Array in ranked:
-		strikes.append({"by": row[1], "on": row[2]})
+		strikes.append(BattleNews.Strike.of(row[1], row[2]))
 		if BattleLines.is_shooter(repo, state, row[1]):
 			shooters.append(row[1])
 	for code: String in battle.att.units + battle.def.units:
@@ -180,15 +180,15 @@ static func _powers(repo: DataRepository, state: GameState, battle: Battle, pair
 	for side: String in Battle.SIDES:
 		var foes := pair.fighters("def" if side == "att" else "att")
 		for code in pair.fighters(side) + pair.shots(side):
-			out[code] = int(BattleRounds._unit_strength(repo, state, code, stance,
-				BattleRounds.unit_action(repo, state, battle, code).kind == "attack", foes).get("power", 0))
+			out[code] = BattleRounds._unit_strength(repo, state, code, stance,
+				BattleRounds.unit_action(repo, state, battle, code).kind == "attack", foes).power
 	return out
 
 
 ## What scales `code`'s losses in its fight. A foe who leaves is cut
 ## down (`pursuit`); a block that horse charges takes the `shock`; horse that charge a block braced
 ## against them take more themselves (`braced`); one that only shooters face is
-## `ranged`; the rest is `melee`, of which two units of horse that ride at each other lose less (BattleTacticUse.clash). The battle's events may expose or cover a unit besides, and one that
+## `ranged`; the rest is `melee`, of which two units of horse that ride at each other lose less (BattleTacticUse._clash). The battle's events may expose or cover a unit besides, and one that
 ## harries loses less (SmallForce).
 static func _context(repo: DataRepository, state: GameState, battle: Battle, pair: LinePair, code: String) -> PendingRound.Context:
 	var side := Battle.side_of(battle, code)
@@ -207,7 +207,7 @@ static func _context(repo: DataRepository, state: GameState, battle: Battle, pai
 	if kind == "shock":
 		@warning_ignore("integer_division")
 		scale = scale * BattleCharge._shock_permille(repo, state, foes) / 1000
-	if foes.all(func(foe: String) -> bool: return BattleTacticUse.clash(repo, state, battle, code, foe)):
+	if foes.all(func(foe: String) -> bool: return BattleTacticUse._clash(repo, state, battle, code, foe)):
 		scale = int(repo.bal("battle_context_clash_permille"))
 	@warning_ignore("integer_division")
 	scale = scale * SmallForce._loss_permille(repo, battle, code) / 1000

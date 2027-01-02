@@ -47,7 +47,7 @@ func _met() -> Siege:
 
 
 func _card() -> Dictionary:
-	return MapCards.burg_card(repo, s, town).fact("wall").text
+	return MapCards._burg_card(repo, s, town).fact("wall").text
 
 
 func test_a_breach_stands_open_half_the_days_and_is_mended_in_all() -> void:
@@ -124,7 +124,7 @@ func test_a_host_that_leaves_and_the_day_that_mends() -> void:
 	assert_true(_damage().breach)
 	Siege.drop(s, host)
 	assert_eq(s.siege.sieges.size(), 0)
-	var view := BattlePresentation.map_snapshot(repo, s, repo.resolve_realm("player_realm"))
+	var view := BattlePresentation._map_snapshot(repo, s, repo.resolve_realm("player_realm"))
 	assert_eq(view.breached, {town: repo.burgs[town].at} as Dictionary[String, Vector2])
 	assert_eq(view.sieges.size(), 0)
 
@@ -135,7 +135,7 @@ func test_the_card_says_when_it_is_mended() -> void:
 	_work(open_days)
 	assert_eq(String(_card()["key"]), "card.wall.damaged")
 	_met()
-	assert_null(MapCards.burg_card(repo, s, town).fact("wall"), "the siege's own lines say it")
+	assert_null(MapCards._burg_card(repo, s, town).fact("wall"), "the siege's own lines say it")
 
 
 func test_a_save_keeps_it() -> void:

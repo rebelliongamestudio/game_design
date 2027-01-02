@@ -1,7 +1,7 @@
 """Bake the TUNIC MASK of the land arms whose art has no exported one, for the
 3D map's realm-coloured tunics (Map3DUnitDress, scenes/map3d/materials/
 unit_realm_tint*.tres). The infantry's mask comes from its export
-(tools/units3d/infantry_arp/tunic_mask.py), the archers', the militia's and
+(tools/units3d/infantry_arp/tunic_mask.py), the archers' and
 the commander's from theirs; these Tripo atlases have no cloth material, so
 the dyed cloth is picked by an HSV window per atlas (RECIPES), median-cleaned
 and feathered so seams do not alias. A recipe's `close` closes holes of that
@@ -32,7 +32,9 @@ RECIPES = {
     "cavalry": dict(atlas="cavalry/cavalry_cavalry_atlas.jpg", hue=(330, 12), sat=0.40, val=(0.15, 1.0),
                     close=2, anchor=(2048, 0, 3584, 1536),    # the horse's region of the atlas
                     also=[(2048, 1536, 2304, 1970), (2140, 1970, 2220, 2048)]),   # the face of the shield
-    "royal": dict(atlas="royal/royal_royal_atlas.jpg", hue=(100, 180), sat=0.30, val=(0.06, 1.0)),
+    "armoured_cavalry": dict(atlas="armoured_cavalry/armoured_cavalry_armoured_cavalry_atlas.jpg", hue=(330, 12), sat=0.40, val=(0.15, 1.0),
+                    close=2, anchor=(2048, 0, 3584, 1536),    # the cavalry's horse
+                    also=[(2048, 1536, 2304, 2048)]),         # the face of the kite
 }
 
 

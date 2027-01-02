@@ -133,7 +133,7 @@ func test_a_wall_besieged_and_never_stormed_is_known_by_the_siege_or_its_letter(
 	assert_eq(__named(), "")
 	for told: Array in [[came - 20, ""], [came + 20, main]]:
 		__at_day(told[0])
-		var letter := MissiveWriter.battle_report(repo, s, [], SiegeNews.of_rows([{"kind": "siege_lifted", "host": main, "town": town,
+		var letter := MissiveWriter._battle_report(repo, s, [], SiegeNews.of_rows([{"kind": "siege_lifted", "host": main, "town": town,
 			"day": s.absolute_day(), "why": "hungry"}]))
 		MissiveLog.add(repo, s, letter)
 		__at_day(came + 40)
@@ -144,7 +144,7 @@ func test_a_letter_of_another_town_or_of_the_crowns_own_siege_is_none() -> void:
 	__wall(came - 5)
 	__at_day(came + 20)
 	for event: Array in [["siege_lifted", TownStores.realm_towns(repo, s)[1]], ["siege_ours_lifted", town]]:
-		MissiveLog.add(repo, s, MissiveWriter.battle_report(repo, s, [], SiegeNews.of_rows([{"kind": event[0], "host": main, "town": event[1],
+		MissiveLog.add(repo, s, MissiveWriter._battle_report(repo, s, [], SiegeNews.of_rows([{"kind": event[0], "host": main, "town": event[1],
 			"day": s.absolute_day(), "why": "recalled"}])))
 	assert_eq(__named(), "")
 
@@ -271,6 +271,6 @@ func test_every_line_is_there_in_both_languages_with_its_names() -> void:
 	for locale: String in ["en", "zh"]:
 		TranslationServer.set_locale(locale)
 		for kind: String in params:
-			var said := Words.text(NameAnswers.of(repo, s), TemplateVoicer.line(repo, "prepared_" + kind, [], s.tick, params[kind]))
+			var said := Words.text(NameAnswers._of(repo, s), TemplateVoicer.line(repo, "prepared_" + kind, [], s.tick, params[kind]))
 			assert_false("{" in said or "missing" in said or "council." in said, said)
 	TranslationServer.set_locale("en")

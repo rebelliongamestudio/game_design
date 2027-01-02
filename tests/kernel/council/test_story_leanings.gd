@@ -66,7 +66,7 @@ func _agrees(row: EventChoice, code: String, params: Dictionary) -> void:
 ## The decree's params as LAW_SET judges them: a range law by the way it moves from where the reign starts.
 func _decree(law: String, value: String) -> Dictionary:
 	var rule: LawRule = data.laws[law]
-	if rule.kind != LawRule.RANGE:
+	if rule.kind != LawRule._RANGE:
 		return {"law": law, "value": value}
 	var relative := value.begins_with("+") or value.begins_with("-")
 	return {"law": law, "delta": int(value) if relative else int(value) - int(rule.default_value)}

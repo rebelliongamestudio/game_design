@@ -359,7 +359,7 @@ func test_one_who_joins_a_storm_part_way_through_a_day_waits_for_its_end() -> vo
 	battle.att.order = Battle.Order.new("attack", "a test")
 	state.battle.add_battle(battle)
 	var game := Map3DGameView.new(repo)
-	game.state_fn = func() -> GameState: return state
+	game.reign = ReignAnswers.of(game.repo, state)
 	game.revision_fn = func() -> int: return 1
 	var pieces := {}
 	for code: String in [foes[0], foes[1]]:

@@ -18,16 +18,16 @@ func test_marshal_kingdom_tools_are_his_seats_implemented_actions() -> void:
 	var advises := data.seats["marshal"].advises_on
 	var labels: Array = []
 	for t in tools:
-		assert_has(advises, String(t["code"]), "every kingdom tool comes from advises_on")
-		assert_true(data.actions.has(t["code"]), "only implemented actions are listed")
-		labels.append(Words.text(NameAnswers.of(data, state), t["label"]))
+		assert_has(advises, t.code, "every kingdom tool comes from advises_on")
+		assert_true(data.actions.has(t.code), "only implemented actions are listed")
+		labels.append(Words.text(NameAnswers._of(data, state), t.label))
 	assert_has(labels, "Train the standing army", "labels are the CSV's human-readable text")
 
 func test_unimplemented_advises_on_codes_are_not_listed() -> void:
 	# The marshal's seat advises on ARMY_MOVE etc., which have no action row
 	# yet — a tool the game cannot actually call must never be shown.
 	for t in CharacterTools.kingdom_tools(data, state.people.seat_of("char_marshal")):
-		assert_ne(String(t["code"]), "ARMY_MOVE")
+		assert_ne(t.code, "ARMY_MOVE")
 
 func test_unseated_courtier_has_personal_tools_only() -> void:
 	var princess := state.people.seat_of("char_princess")
@@ -35,7 +35,7 @@ func test_unseated_courtier_has_personal_tools_only() -> void:
 		"no seat, no kingdom operations")
 	var labels: Array = []
 	for t in CharacterTools.personal_tools(data, princess):
-		labels.append(Words.text(NameAnswers.of(data, state), t["label"]))
+		labels.append(Words.text(NameAnswers._of(data, state), t.label))
 	assert_has(labels, "Confide in a courtier")
 	assert_false("Rule on a council dispute" in labels,
 		"only actions flagged personal=yes qualify")
@@ -46,8 +46,8 @@ func test_personal_tools_never_repeat_a_kingdom_tool() -> void:
 	var seat := "chief_justice"
 	var kingdom_codes: Array = []
 	for t in CharacterTools.kingdom_tools(data, seat):
-		kingdom_codes.append(String(t["code"]))
+		kingdom_codes.append(t.code)
 	assert_has(kingdom_codes, "CHARACTER_PUNISH")
 	for t in CharacterTools.personal_tools(data, seat):
-		assert_false(String(t["code"]) in kingdom_codes,
-			"personal list must not repeat " + String(t["code"]))
+		assert_false(t.code in kingdom_codes,
+			"personal list must not repeat " + t.code)

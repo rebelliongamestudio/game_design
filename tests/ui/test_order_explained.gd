@@ -21,7 +21,7 @@ func __talk(beats: Array[ConversationBeats.Beat]) -> ConversationScene:
 
 func test_a_reply_in_the_talk_is_followed_by_the_explanation() -> void:
 	var chaplain: String = session.kernel.state.people.council["chaplain"]
-	var sug := {"seat": "chaplain", "request": ActionRequest.make("ROYAL_RELIEF"), "pitch_key": "royal_relief", "tradeoff": ""}
+	var sug := Suggestion.new("chaplain", ActionRequest.make("ROYAL_RELIEF"), "royal_relief")
 	var c := __talk([ConversationBeats.OfMinister.of(chaplain, "They are hungry.", [sug])])
 	await wait_process_frames(2)
 	c.reply_buttons()[0].pressed.emit()
@@ -51,8 +51,7 @@ func test_the_courts_record_has_it_after_an_order_of_its_column() -> void:
 	var court: CourtScreen = load("res://scenes/screens/court.tscn").instantiate()
 	add_child_autofree(court)
 	var report := TickReport.new()
-	report.suggestions = [{"seat": "chaplain", "request": ActionRequest.make("ROYAL_RELIEF"), "pitch_key": "royal_relief",
-		"tradeoff": "", "source": "standing"}]
+	report.suggestions = [Suggestion.new("chaplain", ActionRequest.make("ROYAL_RELIEF"), "royal_relief", "", Suggestion.STANDING)]
 	court.enter_court(report)
 	court.suggestion_buttons()[0].pressed.emit()
 	await wait_process_frames(2)

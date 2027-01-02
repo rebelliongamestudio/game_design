@@ -101,6 +101,33 @@ func test_a_third_side_takes_the_town_from_its_occupier() -> void:
 	assert_eq(__owner(), house, "the raider holds nothing here any more")
 
 
+## The raider takes a town of the crown's, the neighbour takes it from him, and then he storms it again: it is no town
+## of his, and he holds it as he did at first. The crown, whose own it is, wins it back from whoever has it.
+func test_only_its_own_realm_wins_a_town_back() -> void:
+	__take(first, raider)
+	__take(first, neighbour, raider)
+	__take(first, raider, neighbour)
+	assert_eq(s.land.occupation_of(first).occupier, raider)
+	assert_eq(__owner(), __house_of(raider))
+	__take(first, ours, raider)
+	assert_eq(s.land.occupied_towns(), [] as Array[String])
+	assert_eq(__owner(), house)
+
+
+## The house of the side that takes it had every manor already: none goes over, and the town is his all the same.
+func test_a_town_is_occupied_though_no_manor_goes_over() -> void:
+	var land := SiegeSystem._taken_cells(repo, s, first)
+	for manor: int in land:
+		MapManors.set_owner(repo, s, manor, __house_of(raider), "bought", true)
+	__take(first, raider)
+	assert_eq(s.land.occupation_of(first).occupier, raider)
+	assert_eq(MapOwnership.town_holder(repo, s, first), raider)
+	__take(first, ours, raider)
+	assert_eq(s.land.occupied_towns(), [] as Array[String])
+	for manor: int in land:
+		assert_eq(MapManors.owner_of(repo, s, manor), __house_of(raider), "they were his before, and stay so")
+
+
 func test_a_manor_bought_meanwhile_stays_the_buyers() -> void:
 	__take(first, raider)
 	__take(second, neighbour)
@@ -117,7 +144,7 @@ func test_what_passed_for_good_does_not_go_back_with_the_other() -> void:
 		__take(first, raider)
 		__take(second, raider)
 		var held := s.land.occupation_of(full)
-		TownPasses.keep_for_good(s, held)
+		TownPasses._keep_for_good(s, held)
 		s.land.end_occupation(full)
 		__leave(second if full == first else first)
 		assert_eq(__owner(), __house_of(raider), "%s is his for good" % full)
@@ -165,7 +192,7 @@ func test_what_passed_while_another_had_it() -> void:
 	__take(first, raider)
 	__take(second, neighbour)
 	var held := s.land.occupation_of(first)
-	TownPasses.keep_for_good(s, held)
+	TownPasses._keep_for_good(s, held)
 	s.land.end_occupation(first)
 	__leave(second)
 	assert_eq(__owner(), __house_of(raider))
@@ -178,26 +205,26 @@ func test_a_town_that_is_full_keeps_nothing_that_was_bought_from_it() -> void:
 	__take(first, raider)
 	assert_true(MapManors.set_owner(repo, s, cell, MapManors.crown(s), "bought"))
 	__take(second, neighbour)
-	TownPasses.keep_for_good(s, s.land.occupation_of(first))
+	TownPasses._keep_for_good(s, s.land.occupation_of(first))
 	s.land.end_occupation(first)
 	__leave(second)
 	assert_eq(__owner(), MapManors.crown(s))
 
 
 ## Forty stories by lot of two towns that three sides take, take from each other and leave: after each step the manor is
-## the newest's that stands. A side that takes a town back from him who took it from that side frees it (SiegeSystem.occupy).
+## the newest's that stands. The crown, whose own the towns are, frees one that it takes back (SiegeSystem.__wins_back).
 func test_any_story_ends_right() -> void:
 	seed(5)
 	var start := s
 	var sides: Array[String] = [raider, neighbour, repo.resolve_realm("empire_realm")]
 	for story in 40:
 		s = start.copy()
-		var standing: Array[Array] = []   # [town, realm, whom it took it from], the oldest first
+		var standing: Array[Array] = []   # [town, realm], the oldest first
 		var told := ""
 		for step in 7:
 			var town: String = [first, second].pick_random()
 			var at := standing.find_custom(func(one: Array) -> bool: return one[0] == town)
-			var by: String = sides.pick_random()
+			var by: String = ours if at >= 0 and randi() % 4 == 0 else sides.pick_random()
 			if at >= 0 and (randi() % 2 == 0 or standing[at][1] == by):
 				__leave(town)
 				told += " %s is left;" % town
@@ -205,12 +232,11 @@ func test_any_story_ends_right() -> void:
 			else:
 				__take(town, by, ours if at < 0 else standing[at][1])
 				told += " %s takes %s;" % [by, town]
-				var from: String = ours if at < 0 else standing[at][1]
-				var frees: bool = at >= 0 and standing[at][2] == by
+				var frees := by == ours
 				if at >= 0:
 					standing.remove_at(at)
 				if not frees:
-					standing.append([town, by, from])
+					standing.append([town, by])
 			if randi() % 4 == 0:
 				s = SuiteData.reloaded(s)
 			assert_eq(__owner(), house if standing.is_empty() else __house_of(standing.back()[1]), told)

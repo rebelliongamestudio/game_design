@@ -140,7 +140,7 @@ static func _fill_derived(data: DataRepository, owner: StringName, kept: Diction
 
 
 ## A state with nothing in it but the map's land, for a test that needs no campaign. The land answers only once the
-## map is laid under it (Land.lay), which `GameState.new()` and `GameState.from_dict` alone do not do: neither knows the map.
+## map is laid under it (Land.lay), which `GameState.new()` and `GameState._from_dict` alone do not do: neither knows the map.
 static func blank(data: DataRepository) -> GameState:
 	var out := GameState.new()
 	out.land.lay(LandMap.of(data))
@@ -220,7 +220,7 @@ static func grow_again(state: GameState) -> void:
 
 ## `state` saved and loaded again, through JSON as a save file goes, on the same map.
 static func reloaded(state: GameState) -> GameState:
-	var out := GameState.from_dict(JSON.parse_string(JSON.stringify(state.to_dict(), "", false, true)))
+	var out := GameState._from_dict(JSON.parse_string(JSON.stringify(state.to_dict(), "", false, true)))
 	if state.land.is_laid():
 		out.land.lay(state.land.map)
 	return out
@@ -236,7 +236,7 @@ static func load_file(data: DataRepository, path: String) -> GameState:
 
 ## The save `saved` (GameState.to_dict, as a test has changed it) loaded on the map of `data`.
 static func load_save(data: DataRepository, saved: Dictionary) -> GameState:
-	var out := GameState.from_dict(saved)
+	var out := GameState._from_dict(saved)
 	if out != null:
 		out.land.lay(LandMap.of(data))
 	return out
@@ -254,7 +254,7 @@ static func work_out(data: DataRepository, owner: StringName) -> void:
 	match owner:
 		&"map_economy":
 			MapEconomy.manors(data)   # the land's grid and the towns' cells on the way
-			MapEconomy.province_output(data)
+			MapEconomy._province_output(data)
 		&"land_map":
 			LandMap.of(data)
 		&"road_graph":
@@ -267,6 +267,11 @@ static func __lock(value: Variant) -> void:
 		for held: Variant in (value.values() if value is Dictionary else value):
 			__lock(held)
 		value.make_read_only()
+	elif value is MapEconomy._LandGrid:
+		for table: Dictionary in [value.grid, value.polys, value.boxes, value.centres]:
+			__lock(table)
+	elif value is MapEconomy.Works:
+		__lock((value as MapEconomy.Works).goods)
 	elif value is RoadGraph:
 		__lock((value as RoadGraph).nodes)
 		__lock((value as RoadGraph).edges)
@@ -446,7 +451,7 @@ static func __check_records(snapshot: GameState) -> void:
 static func __hash_records(snapshot: GameState) -> Array[int]:
 	var out: Array[int] = []
 	for field in SHARED_RECORDS:
-		out.append(StateRecord.fingerprint_of(snapshot.force.get(field)))
+		out.append(StateRecord._fingerprint_of(snapshot.force.get(field)))
 	return out
 
 
@@ -454,16 +459,16 @@ static func __hash_records(snapshot: GameState) -> Array[int]:
 ## field where the kernel would take a clone (StateRecord), and must not reach the state the copy
 ## was made of.
 static func own_records(state: GameState, shared: Array[String] = []) -> GameState:
-	for field in GameState.RECORDS:
+	for field in GameState._RECORDS:
 		if field in shared:
 			continue
 		var held: Variant = state.get(field)
 		if held is Dictionary:
 			for key: Variant in held:
-				StateRecord.edit(held, key)
+				StateRecord._edit_held(held, key)
 		elif held is Array:
 			for i in (held as Array).size():
-				StateRecord.edit_at(held, i)
+				StateRecord._edit_held_at(held, i)
 		elif held != null:
 			state.set(field, (held as StateRecord).to_write())
 	for subject in state.subjects():
@@ -483,7 +488,7 @@ static func summoned(data: DataRepository, state: GameState) -> GameState:
 	HouseLevies.ensure(data, state)
 	var player := data.resolve_realm("player_realm")
 	for code: String in state.force.regiments:
-		if ArmySystem.realm_of(data, code, state) == player \
+		if Units.realm_of(data, code, state) == player \
 				and not HouseMen.is_kings(data, state, code):
 			var stored := Regiment.edit_of(state, code)
 			stored.house_service.service = Regiment.Service.new(state.absolute_day())
@@ -644,4 +649,4 @@ static func let_go_of(repo: DataRepository, state: GameState, who: String) -> vo
 ## No host is at war with the crown in `state`.
 static func clear_hosts(state: GameState) -> void:
 	for code: String in state.force.hosts.keys():
-		EnemyAi.dismiss(state, code)
+		EnemyRoll.dismiss(state, code)

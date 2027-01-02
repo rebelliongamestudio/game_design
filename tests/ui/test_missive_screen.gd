@@ -106,7 +106,7 @@ func test_the_frame_fits_inside_the_viewport_with_all_art_installed() -> void:
 ## the window and Show on map stays in reach.
 func test_a_long_marshal_report_scrolls_inside_the_desk() -> void:
 	session.run(&"start_campaign", [42])
-	var rows: Array = session.fixture(func(st: GameState) -> Variant: return SupplyLines.settle_month(session.kernel.data, st))
+	var rows: Array[SupplyLines.Month] = session.fixture(func(st: GameState) -> Variant: return SupplyLines.settle_month(session.kernel.data, st))
 	var id: int = session.fixture(func(st: GameState) -> Variant: return MissiveLog.add(session.kernel.data, st, MonthLetters.marshal(session.kernel.data, st, 3, rows)))
 	var r := _root()
 	await _enter(r)
@@ -610,7 +610,7 @@ func test_a_factions_letter_offers_the_orders_against_it() -> void:
 	var id: int = session.fixture(func(st: GameState) -> Variant:
 		st.realm.treasury = 20000.0
 		FactionSystem.found(data, st, "half_brother", "petition", 75, ["char_lord_edgar"])
-		return MissiveLog.add(data, st, RealmLetters.faction_stage(data, st, "half_brother")))
+		return MissiveLog.add(data, st, RealmLetters._faction_stage(data, st, "half_brother")))
 	var r := _root()
 	await _enter(r)
 	r.tools.toggle_missives()
@@ -689,7 +689,7 @@ func test_a_letter_on_supplies_opens_before_the_next_town_is_found() -> void:
 		st.march.set_line(code, SupplyLines._new_record(town, 1000, 0))
 		st.march.line_to_write(code).state = SupplyLines.FLOWING
 		st.post.missives.clear()
-		ArmyLetters.file(data, st, SupplyLines.warn_day(data, st).filter(func(e: RegimentNews) -> bool: return e.kind == "town_low"))
+		ArmyLetters._file(data, st, SupplyLines.warn_day(data, st).filter(func(e: RegimentNews) -> bool: return e.kind == "town_low"))
 		return st.post.missives[0].id)
 	var r := _root()
 	await _enter(r)

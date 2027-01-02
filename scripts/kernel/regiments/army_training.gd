@@ -90,18 +90,10 @@ static func shift(repo: DataRepository, state: GameState, points: int, why: Vari
 ## The regiments `codes`, of those under his orders, lose `points` of training, as by gear that was not made good
 ## (ArmyGear). None falls under forage_training_floor by it. Returns what the realm's figure moved by, or null where
 ## no regiment lost a point.
-static func slacken(repo: DataRepository, state: GameState, codes: Array[String], points: int, why: Variant) -> Change.OfMetric:
+static func _slacken(repo: DataRepository, state: GameState, codes: Array[String], points: int, why: Variant) -> Change.OfMetric:
 	var before := __points(state, codes)
 	var out := __move(repo, state, codes, -points, 100, why)
 	return out if __points(state, codes) < before else null
-
-
-## The men of `code` learn `points` by what they came through; what they gained, for nobody knows more than 100.
-static func learn(state: GameState, code: String, points: int) -> int:
-	var entry := Regiment.edit_of(state, code)
-	var before := entry.training
-	entry.training = clampi(before + points, 0, 100)
-	return entry.training - before
 
 
 ## The training of `code` is `to` from now on (DEV MODE).

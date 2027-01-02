@@ -58,12 +58,22 @@ static func __open(repo: DataRepository, place: Vector2i, axis: Vector2, gap_m: 
 	return out
 
 
-## Where two sides that meet draw up: `{place, axis_deg, files}`. The middle between them, straight
+## The ground two sides draw up on: its middle, and the way its lines face, whole degrees.
+class Field:
+	var place := Vector2i.ZERO
+	var axis_deg := 0
+
+	func _init(p_place: Vector2i, p_axis_deg: int) -> void:
+		place = p_place
+		axis_deg = p_axis_deg
+
+
+## Where two sides that meet draw up: the middle between them, straight
 ## across the way from one to the other, unless another place or a turned line has more open files.
-static func _ground(repo: DataRepository, att_at: Vector2i, def_at: Vector2i, gap_m: int) -> Dictionary:
+static func _ground(repo: DataRepository, att_at: Vector2i, def_at: Vector2i, gap_m: int) -> Field:
 	var straight := MapCoords.facing_deg(Vector2(att_at - def_at)) if att_at != def_at else 0
 	var middle := Vector2i((Vector2(att_at + def_at) / 2.0).round())
-	var best := {}
+	var best: Field = null
 	var most := -1
 	for place: Vector2i in [middle, def_at, att_at]:
 		for turn: int in __TURNS_DEG:
@@ -71,11 +81,9 @@ static func _ground(repo: DataRepository, att_at: Vector2i, def_at: Vector2i, ga
 			var open := __open(repo, place, MapCoords.facing_vector(deg), gap_m)
 			if open.size() > most:
 				most = open.size()
-				best = {"place": place, "axis_deg": deg, "files": open}
+				best = Field.new(place, deg)
 			if most == _FILES.size():
 				return best
-	if most == 0:
-		(best["files"] as Array).append(_FILES[0])
 	return best
 
 

@@ -26,8 +26,8 @@ from pathlib import Path
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[3]
-sys.path.insert(0, str(ROOT / "tools/units3d/royal_install"))
-from install import read_glb, write_glb  # noqa: E402  (the king's GLB reader / writer)
+sys.path.insert(0, str(ROOT / "tools/units3d/helpers"))
+from glb_io import read_glb, write_glb  # noqa: E402
 
 MAIN = Path("/Users/samuelzhang/game_design")      # the git-ignored source lives in the main checkout
 SRC = Path(sys.argv[1]) if len(sys.argv) > 1 else MAIN / "assets/3D/model_wip/tripo_inbox/units/rigged-with-motion/cavalry/rig/cavalry_rigged.glb"

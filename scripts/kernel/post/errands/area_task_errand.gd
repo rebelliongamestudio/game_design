@@ -17,22 +17,22 @@ func said() -> Dictionary:
 	return ArmyTasks.reached_words(data, given, __warrant().task_revision) if given != null else super()
 
 
-func arrive(_local: bool) -> Delivery:
+func _arrive(_local: bool) -> Delivery:
 	var got := ArmyTasks.receive(data, state, __warrant().army_task_id, __warrant().task_revision, courier.target)
 	match got.status:
 		ArmyTasks.Receipt.SUPERSEDED:
-			return stale()
+			return _stale()
 		ArmyTasks.Receipt.RECEIVED, ArmyTasks.Receipt.CANCELLED:
 			var entry := _entry()
 			if entry != null and entry.order_id > courier.id:
 				_leave_tasks()
-				return stale()
+				return _stale()
 			_count()
 			return Delivery.new(Delivery.DELIVERED, got.said)
 	return Delivery.new(Delivery.LAPSED, got.said)
 
 
-func lapse(why: Dictionary) -> void:
+func _lapse(why: Dictionary) -> void:
 	ArmyTasks.lapse(state, __warrant().army_task_id, __warrant().task_revision, courier.target, why)
 
 

@@ -55,7 +55,7 @@ func test_a_units_army_its_drill_and_the_camp_it_could_burn() -> void:
 	var host: String = k.state.force.foes[k.state.force.foes.keys()[0]].host
 	var off := k.state.force.regiments[land[0]].at() - EnemyHost.home_m(k.data, k.state, host)
 	assert_eq(k.units.km_to_camp(land[0], host), roundi(Vector2(off).length() / 1000.0))
-	assert_eq(__said(k.units.burn_terms(land[0], host)), __said(CampBurning.terms(k.data, k.state, land[0], host)))
+	assert_eq(__said(k.units.burn_terms(land[0], host)), __said(CampCards._terms(k.data, k.state, land[0], host)))
 
 
 func __said(card: FactCard) -> Array:

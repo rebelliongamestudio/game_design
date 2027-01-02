@@ -4,7 +4,7 @@ extends RefCounted
 ## still and its record keeps the march (`departure`, as while its camp packs): it goes on the
 ## morning after (ArmyMarch.resume_departure). A regiment that falls back gives the march up: where it
 ## was bound stays on its record (`halt_aim_m`, with nobody it halted before), and the battle's letter
-## says so and offers the march again (BattleLetters.offers).
+## says so and offers the march again (MissiveBoard).
 
 
 ## A battle halts `code` where it stands (ArmyRoute.halt), and its march waits.
@@ -73,7 +73,7 @@ static func forget(state: GameState, code: String) -> void:
 
 ## The morning after: `code` marches on, by the waypoints it has left, to the front it was to take or the camp it was
 ## to burn.
-static func take_up(repo: DataRepository, state: GameState, code: String) -> void:
+static func _take_up(repo: DataRepository, state: GameState, code: String) -> void:
 	var entry := Regiment.edit_of(state, code)
 	var march := entry.march.departure
 	var hold := entry.hold_after

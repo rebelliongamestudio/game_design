@@ -10,18 +10,18 @@ func fields() -> Array[String]:
 	return super() + (["task", "target_unit"] as Array[String]) + __BOUNDS
 
 
-func form_refusal() -> Dictionary:
+func _form_refusal() -> Dictionary:
 	if request.target == "" and str(params.get("task", "")) == "cancel":
 		return Msg.make("order.refused.task_use_cancel")
 	return super()
 
 
-func unit_refusal(code: String) -> Dictionary:
+func _unit_refusal(code: String) -> Dictionary:
 	return Msg.make("order.refused.unit_task_leaving") if BattleEngagement.leaving(state, Battle.of(state, code), code) else super(code)
 
 
 func warrant() -> Dictionary:
-	var asked := warrant_for(params.get("task", ""))
+	var asked := _warrant_params(params.get("task", ""))
 	for field: String in __BOUNDS:
 		asked[field] = params.get(field, asked[field])
 	return asked

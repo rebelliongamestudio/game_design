@@ -10,8 +10,8 @@ extends RefCounted
 
 ## A manor's wealth a month, whole gold: what its line (ManorEconomy.line_of)
 ## pays in tax and makes in goods' worth, strategic and civil.
-static func _worth_of(line: Dictionary) -> int:
-	return int(line.get("tax", 0)) + int(line.get("strategic", 0)) + int(line.get("civil", 0))
+static func _worth_of(line: MonthYield) -> int:
+	return line.tax + line.strategic + line.civil
 
 
 ## Every manor the bars may show, in cell order.
@@ -76,7 +76,7 @@ static func row_of(repo: DataRepository, state: GameState, cell: int) -> ManorBa
 ## A manor the crown knows: its line's own figures.
 static func __known(repo: DataRepository, state: GameState, cell: int) -> ManorBar:
 	var line := RealmEconomy.line_of(repo, state, cell)
-	var people := int(line.get("people", 0))
+	var people := line.people
 	var worth := _worth_of(line)
 	return ManorBar.new(cell, false, ManorFigure.new(people, people), ManorFigure.new(worth, worth))
 
@@ -114,11 +114,11 @@ static func words_of(bar: ManorBar) -> Variant:
 	if not bar.estimate:
 		return Msg.make("manor.bars.exact", {"people": Msg.num(bar.people.middle()),
 			"worth": Msg.num(bar.worth.middle())})
-	var figures := {"people_lo": Msg.num(bar.people.lo), "people_hi": Msg.num(bar.people.hi)}
+	var words := {"people_lo": Msg.num(bar.people.lo), "people_hi": Msg.num(bar.people.hi)}
 	if bar.worth == null:
-		return Msg.make("manor.bars.estimate", figures)
-	figures.merge({"worth_lo": Msg.num(bar.worth.lo), "worth_hi": Msg.num(bar.worth.hi)})
-	return Msg.make("manor.bars.estimate_worth", figures)
+		return Msg.make("manor.bars.estimate", words)
+	words.merge({"worth_lo": Msg.num(bar.worth.lo), "worth_hi": Msg.num(bar.worth.hi)})
+	return Msg.make("manor.bars.estimate_worth", words)
 
 
 ## A manor's month in whole gold: ManorEconomy.line_of's tax and goods' worth.

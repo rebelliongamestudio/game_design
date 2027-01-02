@@ -18,7 +18,7 @@ class Known:
 
 
 ## A court's place, or why no letter can reach it.
-class Court:
+class __Court:
 	extends Answer
 	var at := Vector2i.ZERO
 
@@ -120,8 +120,8 @@ static func __would_settle(repo: DataRepository, state: GameState, id: String) -
 	return PrisonerDisposition._settle(repo, StateTx.trial(state), id)
 
 
-static func __court(repo: DataRepository, state: GameState, realm: String) -> Court:
-	var court := Court.new()
+static func __court(repo: DataRepository, state: GameState, realm: String) -> __Court:
+	var court := __Court.new()
 	var capital := repo.capital_of(realm)
 	if capital == null or state.land.realm_of(capital.province_code) != realm:
 		court.error = Msg.make("order.refused.prisoner_no_capital")
@@ -137,7 +137,7 @@ static func __send(repo: DataRepository, state: GameState, target: String, at: V
 	for c in CourierSystem.riders(state):
 		if c.is_letter() and c.target == target and c.waits(state.absolute_day()) \
 				and (c.first() as CourierOrder.Letter).phase == letter.phase:
-			CourierSystem.to_write(state, c.id).orders.append(letter)
+			CourierSystem.add_order(state, c.id, letter)
 			return
 	var fee := CourierKind.fee_of(repo, CourierKind.ORDINARY)
 	if Purses.available_gold(state) < fee:
@@ -150,7 +150,7 @@ static func __send(repo: DataRepository, state: GameState, target: String, at: V
 		return
 	done.effects.append(paid.in_order(true))
 	var from := RealmRear.at_m(repo, state)
-	var c := Courier.new(CourierSystem.number_an_order(state), CourierKind.ORDINARY, target, from, at, state.absolute_day())
+	var c := Courier.new(0, CourierKind.ORDINARY, target, from, at, state.absolute_day())
 	c.orders = [letter]
 	_route(repo, c, at)
 	CourierSystem.send_out(state, c)

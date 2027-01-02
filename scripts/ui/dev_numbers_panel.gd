@@ -29,7 +29,7 @@ func _ready() -> void:
 ## Shown or not, and its lists and numbers as the reign stands: asked as the menu opens, as DEV MODE turns and
 ## when the reign was run on.
 func refresh() -> void:
-	visible = DevMode.on and session.kernel.state != null and session.kernel.time.tick() > 0
+	visible = DevMode.on and session.kernel.has_reign() and session.kernel.time.tick() > 0
 	if not visible:
 		return
 	__said.text = ""

@@ -226,11 +226,11 @@ func test_a_letter_tells_of_the_end() -> void:
 
 ## His own letter tells of the end (above); the one of the enemy's hosts does not say besides that they go home.
 func test_the_hosts_of_a_revolt_that_is_over_go_home_without_another_letter() -> void:
-	LettersListener.of_the_day(s)
+	LettersListener._of_the_day(s)
 	Revolts._end(repo, s, Revolt.WON, Msg.make("revolt.reason.no_army"))
 	assert_eq(s.force.hosts[s.realm.revolt.host].mode, EnemyHost.MODE_WITHDRAW)
-	assert_gt(NewsBus.waiting(s, LettersListener.NAME).size(), 0, "it is told")
-	assert_eq(LettersListener.of_the_day(s).of_hosts, [] as Array[HostNews])
+	assert_gt(NewsBus._waiting(s, LettersListener._NAME).size(), 0, "it is told")
+	assert_eq(LettersListener._of_the_day(s).of_hosts, [] as Array[HostNews])
 
 
 ## Months later his party may be dealt with again, but not from the letter that tells how the war ended.
@@ -240,7 +240,7 @@ func test_the_letter_of_the_end_offers_no_bargain() -> void:
 	Faction.edit_of(s, PARTY).stage = "conspiracy"
 	s.realm.factions[PARTY].heard[repo.factions[PARTY].bargain_after] = 1
 	assert_gt(FactionOrders.offers(repo, s, PARTY).size(), 0, "the faction's own page does")
-	assert_eq(MissiveBoard.orders_of(repo, s, letter).size(), 0)
+	assert_eq(MissiveBoard._orders_of(repo, s, letter).size(), 0)
 
 
 ## The town of a province that is the crown's again is no conquest any longer, though his men still stand in it.
@@ -249,7 +249,7 @@ func test_the_crowns_occupation_ends_with_the_war() -> void:
 	var code: String = s.force.regiments.keys().filter(func(c: String) -> bool: return Units.can_fight(repo, s, c) and not Units.is_naval(repo, c, s))[0]
 	Play.place(repo, s, code, Play.town_m(repo, town), ArmySystem.ORDER_GARRISON)
 	__hold(town, ours)
-	HostSieges.settle_day(repo, s)
+	SiegesDay.settle_day(repo, s)
 	assert_true(s.land.occupation_of(town) != null)
 	Revolts._end(repo, s, Revolt.WON, "a test")
 	var ended := Play.sieges_day(repo, s, []).filter(func(e: SiegeNews) -> bool: return e.get("kind") == "siege_ours_liberated")
@@ -267,12 +267,12 @@ func test_prisoners_of_each_other_go_free() -> void:
 	__take(our_one, theirs_one)
 	__take(theirs_one, our_one)
 	assert_eq(StateRules.broken(repo, s, false), [] as Array[String])
-	assert_true(PrisonerSystem.held_counts(s, our_one).commoners > 0 and PrisonerSystem.held_counts(s, theirs_one).commoners > 0)
+	assert_true(PrisonerBatch.held_counts(s, our_one).commoners > 0 and PrisonerBatch.held_counts(s, theirs_one).commoners > 0)
 	Revolts._end(repo, s, Revolt.WON, "a test")
 	Revolts.step_day(repo, s)
 	assert_true(s.force.regiments.has(theirs_one))
 	for code: String in [our_one, theirs_one]:
-		assert_eq(PrisonerSystem.held_counts(s, code).commoners, 0, code)
+		assert_eq(PrisonerBatch.held_counts(s, code).commoners, 0, code)
 	assert_eq(StateRules.broken(repo, s, false), [] as Array[String])
 
 
