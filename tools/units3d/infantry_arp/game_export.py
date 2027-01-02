@@ -116,9 +116,9 @@ FIT = None
 # it, so the same keys hang over the ground in the game (the spearman's KNEEL, 17 mm). Not for a clip with a
 # contact lock, which sets its own soles, nor for a fall, whose dropped gear lies on the ground already.
 SETTLE = {"CROUCH_IN", "BRACE", "CROUCH_OUT"}
-# The game atlas's metallic (B) as a share of the authored map: on the map's light a near-pure metal
-# mirrors the dark ground and woods round it and reads black; x0.45 keeps the steel lit grey with
-# its sheen (bracketed x0.3 / x0.45 / x0.6 in real-window shots).
+# The game atlas's metallic (B) as a share of the authored map. It is a mark and not the metal drawn: the map's
+# material reads 0.38 and more as bare steel and gives it its colour and what it mirrors
+# (scenes/map3d/materials/steel.gdshaderinc). Every atlas keeps this one scale.
 GAME_METAL = 0.45
 # The shield's wood in the game atlas: planks and rim drawn to `shield_contrast` of their spread
 # about the mean colour (else one ochre plank stands out), then `shield_tone` (saturation share, value share; POLISH). The Tripo wood is new, bright

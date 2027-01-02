@@ -4,6 +4,7 @@ shader_type spatial;
 // so houses and woods never hide it. The WAR ROOM keeps reading the scene's own material.
 render_mode cull_disabled;
 #include "res://scenes/map3d/materials/figure_front.gdshaderinc"
+#include "res://scenes/map3d/materials/steel.gdshaderinc"
 
 uniform vec4 albedo_color : source_color = vec4(1.0);
 uniform sampler2D albedo_texture : source_color, hint_default_white, filter_linear_mipmap_anisotropic, repeat_enable;
@@ -56,18 +57,27 @@ void fragment() {
 	METALLIC = metallic * dot(texture(metallic_texture, UV), metallic_channel);
 	ROUGHNESS = roughness * dot(texture(roughness_texture, UV), roughness_channel);
 	SPECULAR = 0.0;  // his armour still shines: metal takes its shine from its own colour
+	float steel = steel_share(METALLIC);
+	float mail = 0.0;
 	if (normal_enabled) {
 		NORMAL_MAP = texture(normal_texture, UV).rgb;
 		NORMAL_MAP_DEPTH = normal_scale;
 	}
 	if (detail_enabled) {
 		float share = texture(detail_mask, UV).r;
+		mail = share;
 		vec2 at = UV2 * detail_scale;
 		ALBEDO *= mix(vec3(1.0), texture(detail_albedo, at).rgb, share);
 		vec3 bump = vec3(texture(detail_normal, at).rg * 2.0 - 1.0, 0.0);
 		bump.z = sqrt(max(1.0 - dot(bump.xy, bump.xy), 0.01));
 		NORMAL = normalize(mix(NORMAL, bumped(NORMAL, bump, VERTEX, UV2), share));
 	}
+	METALLIC = steel;
+	ALBEDO = mix(ALBEDO, steel_colour(ALBEDO), steel);
+	ROUGHNESS = mix(ROUGHNESS, steel_roughness(ROUGHNESS, mail), steel);
+	// The engine lays NORMAL_MAP on after this: what the steel mirrors goes by the same normal, worked out here.
+	vec3 facing = normal_enabled ? mapped_normal(NORMAL, TANGENT, BINORMAL, NORMAL_MAP, NORMAL_MAP_DEPTH) : NORMAL;
+	RADIANCE = vec4(steel_mirrors(mat3(INV_VIEW_MATRIX) * reflect(-VIEW, facing), ROUGHNESS), steel);
 	if (backlight_enabled) {
 		BACKLIGHT = backlight.rgb;
 	}

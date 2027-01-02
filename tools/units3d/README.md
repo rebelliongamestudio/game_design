@@ -30,6 +30,9 @@ Shared by several arms:
 - `short_sword/`: the straight crossguard of the sword of the infantry, the militia, the heavy and the scale infantry.
 - `soldier_arp/`: the foot arms' turns on the spot, hit reactions, planted blocks and cheer.
 - `archer_arp/`: the post-import scripts the units' `.glb.import` files name, and the transplant of a MARCH from one file to another.
+- `armour_review.gd`: every man side by side in the map's own sun and sky, by day, dusk and night, for his steel against
+  his cloth and leather; `helpers/steel_map.py` marks the grey plates of an atlas as steel, whole pieces at a time. What the
+  map makes of the mark: `scenes/map3d/materials/steel.gdshaderinc`.
 - `helpers/`: `crisp_atlas.py`, `loop_seam.py`, `shoot_glb.py`, `cloth_mask.py`,
   `bench_pivot_solve.gd`: atlas, loop, photograph and cloth helpers, and a bench; `glb_io.py`: a .glb read and written as its
   JSON and its binary part; `march_frames.gd` and `pivot_frames.gd`: pictures of an arm's MARCH over striped ground and of its turns; `quadkit.py`: the quad modelling kit and its `audit_game` gate for a game mesh (`field_camp/` builds with it); `march_gait_review.gd` with `data/cavalry_march_phase.json`: a gait review strip for one

@@ -75,6 +75,14 @@ daylight={
 "type": "color",
 "value": Color(1, 1, 1, 1)
 }
+sky_above={
+"type": "color",
+"value": Color(0.79, 0.88, 1, 0.41)
+}
+sky_below={
+"type": "color",
+"value": Color(0.78, 0.75, 0.66, 0.41)
+}
 night_lamps={
 "type": "float",
 "value": 0.0

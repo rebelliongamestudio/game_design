@@ -56,7 +56,7 @@ How a picture is made is in `assets/imagegen/README.md`. How a model is made and
 - **Hand-built, not machined.** Stone and timber are irregular; a perfectly straight edge or a clean wall reads as CG.
 - **Worn, not new.** Kit is field kit, paper is old, walls are stained at the foot.
 - **Cloth, leather and metal must read as different materials.** Padded cloth is matte and fibrous; broad oily highlights belong neither on tunics nor trousers.
-- **Plate is bare steel, in the mail's family.** A helmet or pauldron in a paint colour reads as cloth or hide; steel a shade warm of grey reads as armour, and cold blue-white steel reads as chalk. One piece carries one material edge to edge.
+- **Plate is bare steel, in the mail's family.** A helmet or pauldron in a paint colour reads as cloth or hide; steel a shade warm of grey reads as armour, and cold blue-white steel reads as chalk. One piece carries one material edge to edge. Steel is known by what it mirrors: a bright band toward the horizon, a deep sky above, the dark land below, softly parted, never a chrome mirror and never black. It is one steel on every man, a little duller in rings than in plate; by night it takes the moon and the fires and never glows of itself.
 - **Colour a little richer than true, never lighter.** Warmth and variety stay inside one palette; a shade that turns pink, chalky or garish is outside it. A map figure's tunic is richer than its cloth, so the sides are found from afar, and deeper, because the map's daylight pales a light dye to pink. By day it must still pass for dyed wool.
 
 ### Bodies, clothes and gear

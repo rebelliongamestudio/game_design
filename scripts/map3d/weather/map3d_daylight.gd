@@ -11,7 +11,8 @@ extends RefCounted
 ##
 ## It hands the hour to the light (Map3DSun) and the sky (Map3DSky), and to every shader
 ## that gives off colour of its own (the water, the far roads, the clouds, rain) as the
-## shader global `daylight`, and lights the towns by `night_lamps`.
+## shader global `daylight`, gives the light of the sky and of the ground to the soldiers' steel, which
+## mirrors them (`sky_above`, `sky_below`), and lights the towns by `night_lamps`.
 
 const HOURS := 24.0
 ## Farther than this many hours from the date's, the sky is set to it at once (a reign loaded);
@@ -109,5 +110,7 @@ func show(sun: Map3DSun, sky: Map3DSky) -> void:
 	var up := sun.height_deg(_hour)
 	sky.stand(up)
 	RenderingServer.global_shader_parameter_set(&"daylight", sky.own_light(up))
+	RenderingServer.global_shader_parameter_set(&"sky_above", sky.mirrored_above(up))
+	RenderingServer.global_shader_parameter_set(&"sky_below", sky.mirrored_below(up))
 	__lamps = sky.lamps(up)
 	RenderingServer.global_shader_parameter_set(&"night_lamps", __lamps)

@@ -162,3 +162,34 @@ func test_the_pull_keeps_a_large_triangle_flat() -> void:
 			return
 		d += 5.0
 	pass_test("the middle of a large triangle lies where a small one's corner would")
+
+
+## Steel mirrors the sky of the hour: the two globals it reads stand in the project, and follow the sun.
+func test_the_steel_mirrors_the_sky_of_the_hour() -> void:
+	for name: String in ["sky_above", "sky_below"]:
+		assert_true(ProjectSettings.has_setting("shader_globals/" + name), name)
+	var sky := Map3DEnvironment.make_environment()
+	add_child_autofree(sky)
+	assert_eq(ProjectSettings.get_setting("shader_globals/sky_above")["value"], sky.mirrored_above(40.0), "the project's own is the day's")
+	assert_eq(ProjectSettings.get_setting("shader_globals/sky_below")["value"], sky.mirrored_below(40.0), "and the ground's")
+	assert_lt(sky.mirrored_above(-40.0).a, sky.mirrored_above(40.0).a, "by night it mirrors less, or it would glow")
+	assert_gt(sky.mirrored_above(-40.0).b, sky.mirrored_above(-40.0).r, "and blue")
+
+
+## Every man's plates are marked as steel strongly enough for the shader to read them so.
+func test_every_mans_atlas_marks_his_steel() -> void:
+	var whole := 0.38  # steel.gdshaderinc, steel_from_to
+	var army := load("res://assets/3D/units/army_models.tres") as ArtTable
+	for model: String in army.art:
+		var fig := (army.art[model] as PackedScene).instantiate()
+		add_child_autofree(fig)
+		var own := _first_mesh(fig).get_active_material(0) as StandardMaterial3D
+		var map := own.metallic_texture.get_image()
+		if map.is_compressed():
+			map.decompress()
+		map.resize(128, 128, Image.INTERPOLATE_NEAREST)
+		var steel := 0
+		for y in 128:
+			for x in 128:
+				steel += int(map.get_pixel(x, y).b >= whole)
+		assert_gt(steel, 80, "%s: bare steel on his atlas" % model)
