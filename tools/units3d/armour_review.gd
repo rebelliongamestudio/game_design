@@ -3,9 +3,9 @@ extends SceneTree
 ## (Map3DFigureFront, his realm's dye), at one hour of the day: how his steel, cloth and leather read.
 ##
 ##   Godot --path . -s tools/units3d/armour_review.gd -- OUT_FOLDER [--hours 10,18.5,0.5] [--men infantry,cavalry]
-##       [--yaw 205] [--from 30]
+##       [--yaw 205] [--from 30] [--dye 2b4a8c]
 ##
-## `--yaw`: how he is turned; 205 shows his face, 25 his back.
+## `--yaw`: how he is turned; 205 shows his face, 25 his back. `--dye`: his realm's colour.
 ## Of each hour it writes HOUR_MAN.png (one man, `--from` degrees from above) and HOUR_row.png (all of them).
 
 const ReviewStage := preload("res://tools/units3d/helpers/review_stage.gd")
@@ -15,7 +15,6 @@ const ROW := Vector2i(2400, 700)
 ## true height would lay it over the mail on his chest.
 const LARGE := 20.0
 const APART := 4.0 * LARGE
-const REALM := Color(0.42, 0.10, 0.09)
 ## Men who are not in the army's table.
 const OTHERS: Dictionary[String, String] = {"commander": "res://scenes/models/units/commander.tscn",
 	"courier": "res://scenes/models/units/courier.tscn"}
@@ -25,6 +24,7 @@ var hours := PackedStringArray(["10", "18.5", "0.5"])
 var men := PackedStringArray()
 var yaw := 205.0
 var from := 30.0
+var realm := Color(0.42, 0.10, 0.09)
 
 
 func _initialize() -> void:
@@ -41,6 +41,7 @@ func __review() -> void:
 			"--men": men = args[i + 1].split(",")
 			"--yaw": yaw = float(args[i + 1])
 			"--from": from = float(args[i + 1])
+			"--dye": realm = Color(args[i + 1])
 	var world := Node3D.new()
 	root.add_child(world)
 	var ground := MeshInstance3D.new()
@@ -112,7 +113,7 @@ func __figures(world: Node3D) -> Dictionary[String, Node3D]:
 			var own := mesh.get_active_material(0) as BaseMaterial3D
 			# as Map3DUnitDress: only what is drawn from the picture the dye's mask is painted on
 			if dye != null and own != null and own.albedo_texture == dye.get_shader_parameter("albedo_atlas"):
-				mesh.material_overlay = Map3DUnitDress.dyed(dye, REALM)
+				mesh.material_overlay = Map3DUnitDress.dyed(dye, realm)
 		Map3DFigureFront.apply(fig)
 		figures[model] = fig
 	var k := 0

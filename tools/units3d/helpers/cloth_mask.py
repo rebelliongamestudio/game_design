@@ -35,7 +35,10 @@ RECIPES = {
     "armoured_cavalry": dict(atlas="armoured_cavalry/armoured_cavalry_armoured_cavalry_atlas.jpg", hue=(330, 12), sat=0.40, val=(0.15, 1.0),
                     close=2, anchor=(2048, 0, 3584, 1536),    # the cavalry's horse
                     also=[(2048, 1536, 2304, 2048)]),         # the face of the kite
+    "heavy_infantry": dict(atlas="heavy_infantry/heavy_infantry_heavy_infantry_atlas.jpg", hue=(338, 9), sat=0.40, val=(0.07, 0.50),
+                    close=1, within=(0, 500, 1536, 2048), bleed=3),     # the puffed sleeves and breeches
 }
+EMPTY = 0.07    # a texel no brighter is the black between the pieces
 
 
 def linear_luminance(rgb: np.ndarray) -> np.ndarray:
@@ -44,7 +47,7 @@ def linear_luminance(rgb: np.ndarray) -> np.ndarray:
     return lin @ np.array([0.2126, 0.7152, 0.0722])
 
 
-def mask_of(rgb: Image.Image, hue, sat, val, close=0, anchor=None, also=()):
+def mask_of(rgb: Image.Image, hue, sat, val, close=0, anchor=None, also=(), within=None, bleed=0):
     hsv = np.asarray(rgb.convert("HSV")).astype(np.float32) / 255.0
     h, s, v = hsv[..., 0] * 360.0, hsv[..., 1], hsv[..., 2]
 
@@ -52,12 +55,20 @@ def mask_of(rgb: Image.Image, hue, sat, val, close=0, anchor=None, also=()):
         in_hue = (h >= hue[0]) & (h <= hue[1]) if hue[0] <= hue[1] else (h >= hue[0]) | (h <= hue[1])
         return in_hue & (s >= sat) & (v >= val[0]) & (v <= val[1])
     m = window(hue, sat, val)
+    if within:
+        x0, y0, x1, y1 = within
+        inside = np.zeros_like(m)
+        inside[y0:y1, x0:x1] = True
+        m &= inside
     img = Image.fromarray((m * 255).astype(np.uint8), "L").filter(ImageFilter.MedianFilter(3))
     if close:                                # grow, then shrink back: holes this small are cloth
         img = img.filter(ImageFilter.MaxFilter(2 * close + 1)).filter(ImageFilter.MinFilter(2 * close + 1))
     fine = Image.fromarray((window(**ALSO) * 255).astype(np.uint8), "L")
     for box in also:
         img.paste(fine.crop(box), box[:2])
+    if bleed:
+        grown = np.asarray(img.filter(ImageFilter.MaxFilter(2 * bleed + 1)))
+        img = Image.fromarray(np.where(v <= EMPTY, grown, np.asarray(img)), "L")
     img = img.filter(ImageFilter.GaussianBlur(1.0))
     lin = linear_luminance(np.asarray(rgb).astype(np.float32))
     if anchor:
@@ -75,7 +86,7 @@ def main() -> None:
     for model, r in RECIPES.items():
         src = UNITS / r["atlas"]
         rgb = Image.open(src).convert("RGB")
-        m, lum = mask_of(rgb, r["hue"], r["sat"], r["val"], r.get("close", 0), r.get("anchor"), r.get("also", ()))
+        m, lum = mask_of(rgb, **{k: v for k, v in r.items() if k != "atlas"})
         out = src.parent / f"{model}_tunic_mask.png"
         m.save(out)
         print(f"{out}  coverage {np.asarray(m).mean() / 255:.3f}  tunic_luminance {lum:.3f}")
