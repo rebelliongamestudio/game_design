@@ -1763,6 +1763,27 @@ msgstr "王国的技艺"
 msgid "card.field.manors"
 msgstr "庄园"
 
+msgid "card.field.market_arms"
+msgstr "军械"
+
+msgid "card.field.market_arms_need"
+msgstr "一个月要"
+
+msgid "card.field.market_arms_stock"
+msgstr "存货"
+
+msgid "card.field.market_bread"
+msgstr "面包"
+
+msgid "card.field.market_bread_need"
+msgstr "一个月要"
+
+msgid "card.field.market_bread_stock"
+msgstr "存货"
+
+msgid "card.field.market_bread_why"
+msgstr "主要因为"
+
 msgid "card.field.ordered"
 msgstr "下令"
 
@@ -2075,6 +2096,15 @@ msgstr "{items}"
 
 msgid "card.log.loan"
 msgstr "借款 {change_signed} · 第 {year} 年{Season}第 {month} 日"
+
+msgid "card.market.price_down"
+msgstr "每车 {gold} 金，跌了 {by}"
+
+msgid "card.market.price_up"
+msgstr "每车 {gold} 金，涨了 {by}"
+
+msgid "card.market.stock"
+msgstr "{stock}，够 {months} 个月"
 
 msgid "card.months_left"
 msgid_plural "card.months_left"
@@ -7386,6 +7416,9 @@ msgstr "已知情报"
 
 msgid "data.card_section.land.label"
 msgstr "土地"
+
+msgid "data.card_section.market.label"
+msgstr "市场"
 
 msgid "data.card_section.military.label"
 msgstr "在役"
@@ -20547,6 +20580,9 @@ msgstr "你得 {gold} 金"
 msgid "economy.cart_price"
 msgstr "每车 {gold} 金"
 
+msgid "economy.cause"
+msgstr "{gold_signed}：{why}"
+
 msgid "economy.costs"
 msgstr "花你私库 {gold} 金"
 
@@ -27451,6 +27487,9 @@ msgstr "每月产出"
 msgid "ui.map.card.person_page"
 msgstr "{what}\n点击查看此人的档案。"
 
+msgid "ui.map.card.prices"
+msgstr "看物价"
+
 msgid "ui.map.card.rate_short"
 msgstr "+{carts} / 月"
 
@@ -29581,6 +29620,24 @@ msgstr "  — 你在这里"
 
 msgid "ui.ticker.none"
 msgstr "尚未听到任何消息。"
+
+msgid "ui.top.bread"
+msgstr "面包 {gold}"
+
+msgid "ui.top.bread_click"
+msgstr "点一下看物价。"
+
+msgid "ui.top.bread_less"
+msgstr "比上个月便宜 {by}"
+
+msgid "ui.top.bread_more"
+msgstr "比上个月贵 {by}"
+
+msgid "ui.top.bread_same"
+msgstr "和上个月一样"
+
+msgid "ui.top.bread_tip"
+msgstr "全国面包：每车 {gold} 金，{trend}。平常年景是 {base} 金。"
 
 msgid "ui.top.date_tip"
 msgstr "{date}\n本月到{closes}结束时结账。"

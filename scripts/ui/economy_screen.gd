@@ -261,17 +261,8 @@ func __draw_price() -> void:
 	for line in session.kernel.market.why(__place, __pool):
 		var row: EconomyReason = REASON.instantiate()
 		%Reasons.add_child(row)
-		row.show_line(line.gold, Words.say(names, __why_key(line.cause, line.gold)))
+		row.show_line(line.gold, Words.text(names, line.told(__place, __pool)))
 	%Nothing.visible = %Reasons.get_child_count() == 0
-
-
-## The words of one thing that pulls at a price. Over the whole realm the merchants, the land and the king's and
-## the army's buying are told otherwise than in a province.
-func __why_key(cause: String, gold: int) -> String:
-	var table := "economy.why"
-	if __place == "" and cause in ["trade", "land", "king", "army"]:
-		table = "economy.why_realm"
-	return "%s.%s.%s.%s" % [table, cause, __pool, "dearer" if gold > 0 else "cheaper"]
 
 
 ## The table: the realm's row, then the provinces sorted by the head chosen.

@@ -301,3 +301,76 @@ func test_the_cards_output_is_the_chief_good_the_spy_reports() -> void:
 	output = _known(MapCards._manor_card(repo, s, cell), "output")
 	assert_eq(Words.text(NameAnswers._of(repo, s), output.label), label)
 	assert_eq(Words.text(NameAnswers._of(repo, s), output.text), Words.text(NameAnswers._of(repo, s), said.told()), "the card shows the report's estimate")
+
+
+const MARKET_ROWS: Array[String] = ["market_bread", "market_bread_stock", "market_bread_need", "market_bread_why",
+	"market_arms", "market_arms_stock", "market_arms_need"]
+
+
+## A fact of the card as the player reads it, "" for one the card does not have.
+func _said(s: GameState, card: FactCard, code: String) -> String:
+	var fact := card.fact(code)
+	return "" if fact == null else Words.text(NameAnswers._of(repo, s), fact.text)
+
+
+## Sets the bread and the arms on the market of `code` to `price` per mille of the base, `before` a month ago.
+func _price(s: GameState, code: String, price: int, before: int) -> void:
+	for pool: String in GoodWorth.POOLS:
+		var shelf := s.market.market_to_write(code).shelf(pool)
+		shelf.price = price
+		shelf.before = before
+
+
+func test_a_province_of_the_realm_says_what_its_market_holds() -> void:
+	var s := SuiteData.campaign(repo, 7)
+	var home := MapManors.home_province(repo, s)
+	_price(s, home, 1500, 1400)
+	var card := MapCards._province_card(repo, s, home)
+	var names := NameAnswers._of(repo, s)
+	for pool: String in GoodWorth.POOLS:
+		var row := "market_bread" if pool == "civil" else "market_arms"
+		var gold := MarketCauses.gold_a_cart(repo, s, home, pool)
+		var by := gold - MarketCauses.gold_a_month_ago(repo, s, home, pool)
+		assert_gt(by, 0, "premise: dearer than a month ago")
+		assert_eq(_said(s, card, row), "%s gold a cart, up %d" % [Msg.grouped(gold), by])
+		assert_eq(_said(s, card, row + "_stock"), "%s, for %.1f months" % [
+			Words.text(names, GoodsFigure.stored(pool, ProvinceMarkets.market_of(s, home).shelf(pool).stock)),
+			ProvinceMarkets.cover_of(repo, s, home, pool) / 1000.0])
+		assert_eq(_said(s, card, row + "_need"), Words.text(names, GoodsFigure.cost(pool, ProvinceMarkets.need_of(repo, s, home, pool))))
+	_price(s, home, 700, 900)
+	assert_string_contains(_said(s, MapCards._province_card(repo, s, home), "market_bread"), ", down ")
+	_price(s, home, 700, 700)
+	assert_eq(_said(s, MapCards._province_card(repo, s, home), "market_bread"),
+		"%d gold a cart" % MarketCauses.gold_a_cart(repo, s, home, "civil"), "nothing after a price that stands")
+
+
+## The chief cause of a price pulls the way the price stands from an ordinary year's; at that price there is none.
+func test_the_chief_cause_of_bread_pulls_the_way_the_price_stands() -> void:
+	var s := SuiteData.campaign(repo, 7)
+	var home := MapManors.home_province(repo, s)
+	var names := NameAnswers._of(repo, s)
+	for price: int in [1500, 600]:
+		_price(s, home, price, price)
+		var lines := MarketCauses.of(repo, s, home, "civil")
+		var line: MarketCauses.Line = lines[0] if price > 1000 else lines[lines.size() - 1]
+		assert_eq(line.gold > 0, price > 1000, "premise: it pulls that way")
+		assert_eq(_said(s, MapCards._province_card(repo, s, home), "market_bread_why"),
+			"%s: %s" % [Words.text(names, Msg.signed(line.gold)), Words.text(names, line.told(home, "civil"))])
+	_price(s, home, 1000, 1000)
+	var card := MapCards._province_card(repo, s, home)
+	assert_not_null(card.fact("market_bread"), "premise: the market is on the card")
+	assert_null(card.fact("market_bread_why"), "no cause at an ordinary year's price")
+
+
+func test_a_foreign_province_and_a_town_say_nothing_of_a_market() -> void:
+	var s := SuiteData.campaign(repo, 7)
+	var realm := repo.resolve_realm("player_realm")
+	var foreign := ""
+	for code: String in repo.provinces:
+		if s.land.realm_of(code) != realm:
+			foreign = code
+			break
+	var town := repo.kingdoms[realm].capital_burg
+	for row in MARKET_ROWS:
+		assert_null(MapCards._province_card(repo, s, foreign).fact(row), "abroad: " + row)
+		assert_null(MapCards._burg_card(repo, s, town).fact(row), "a town: " + row)

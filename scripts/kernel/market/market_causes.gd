@@ -28,6 +28,14 @@ class Line extends RefCounted:
 		cause = of_cause
 		gold = of_gold
 
+	## The words of what this line says pulls at the price of `pool` on the market `code`, "" for the realm, over
+	## which the merchants, the land and the king's and the army's buying are told otherwise than in a province.
+	func told(code: String, pool: String) -> Dictionary:
+		var table := "economy.why"
+		if code == "" and cause in ["trade", _LAND, "king", "army"]:
+			table = "economy.why_realm"
+		return Msg.make("%s.%s.%s.%s" % [table, cause, pool, "dearer" if gold > 0 else "cheaper"])
+
 
 ## Adds `brought` units of `cause` to what `shelf` keeps, at once and without fading; a cause that comes to nothing
 ## leaves the list, which is in the order of _CODES. `shelf` is of a market taken to be written

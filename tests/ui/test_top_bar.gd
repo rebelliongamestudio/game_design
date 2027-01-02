@@ -254,3 +254,158 @@ func test_the_bar_shows_the_crowns_pools_and_the_lords_purse() -> void:
 	var menu := (bar.get_node("%MenuButton") as Control).get_global_rect()
 	assert_lte(menu.end.x, inner.end.x - style.content_margin_right + 0.5, "MENU stands inside the frame")
 	assert_gte(menu.position.y, inner.position.y + style.content_margin_top - 0.5, "below its top rule")
+
+
+## Sets every market's bread to `price` per mille of the base, `before` what it was a month ago.
+func __bread_at(price: int, before: int) -> void:
+	session.fixture(func(s: GameState) -> void:
+		for code: String in ProvinceMarkets.codes(s):
+			var shelf := s.market.market_to_write(code).civil
+			shelf.price = price
+			shelf.before = before)
+
+
+func test_the_bar_says_what_bread_fetches_over_the_realm() -> void:
+	session.run(&"start_campaign", [42])
+	var t := _bar()
+	await wait_process_frames(2)
+	var bread := t.bread_price()
+	assert_eq(bread.get_parent(), t.cell_of("grain"), "beside the crown's civil goods")
+	assert_gt(session.kernel.market.gold_a_cart("", "civil"), 0, "premise: the realm has markets")
+	assert_true(bread.visible)
+	assert_eq(bread.text, "Bread %d" % session.kernel.market.gold_a_cart("", "civil"))
+	__bread_at(1700, 1700)
+	await wait_process_frames(2)
+	var dear := bread.text
+	clear_event()
+	session.run(&"next_tick")
+	await wait_process_frames(2)
+	assert_eq(bread.text, "Bread %d" % session.kernel.market.gold_a_cart("", "civil"), "and follows it after a month")
+	assert_ne(bread.text, dear, "premise: the month moved the price")
+
+
+func test_the_bread_arrow_goes_the_way_the_price_went() -> void:
+	session.run(&"start_campaign", [42])
+	var t := _bar()
+	await wait_process_frames(2)
+	var up: Label = t.bread_price().get_node("Up")
+	var down: Label = t.bread_price().get_node("Down")
+	__bread_at(1500, 1000)
+	await wait_process_frames(2)
+	assert_true(up.visible and not down.visible, "dearer")
+	assert_eq(up.get_theme_color("font_color"), UiPalette.bad_color())
+	__bread_at(700, 1000)
+	await wait_process_frames(2)
+	assert_true(down.visible and not up.visible, "cheaper")
+	assert_eq(down.get_theme_color("font_color"), UiPalette.good_color())
+	__bread_at(1200, 1200)
+	await wait_process_frames(2)
+	assert_false(up.visible or down.visible, "where it has not moved there is no arrow")
+
+
+func test_a_realm_without_a_market_has_no_price_of_bread_in_the_bar() -> void:
+	session.run(&"start_campaign", [42])
+	var t := _bar()
+	await wait_process_frames(2)
+	session.fixture(func(s: GameState) -> void:
+		for code: String in ProvinceMarkets.codes(s):
+			s.market.close(code))
+	await wait_process_frames(2)
+	assert_false(t.bread_price().visible)
+
+
+## The hint is worked out when it is asked for: the price, then the causes of the most gold either way.
+func test_the_bread_hint_says_the_price_and_its_three_chief_causes() -> void:
+	session.run(&"start_campaign", [44])
+	for month in 8:
+		clear_event()
+		session.run(&"next_tick")
+	var t := _bar()
+	await wait_process_frames(2)
+	var gold := session.kernel.market.gold_a_cart("", "civil")
+	var lines := t.bread_price().get_tooltip().split("\n")
+	assert_string_contains(lines[0], "%d gold a cart" % gold)
+	assert_string_contains(lines[0], "a month ago")
+	assert_string_contains(lines[0], "it is %d." % GoodsFigure.units_a_cart("civil", session.kernel.data))
+	var why := session.kernel.market.why("", "civil")
+	assert_gt(why.size(), 3, "premise: more pulls at the price than the hint says")
+	var sizes := why.map(func(line: MarketCauses.Line) -> int: return absi(line.gold))
+	sizes.sort()
+	sizes.reverse()
+	var told: Array[int] = []
+	for at in range(1, lines.size() - 1):
+		var figure := int(lines[at].get_slice(":", 0).replace("−", "-"))
+		told.append(figure)
+		var words := lines[at].substr(lines[at].find(":") + 2)
+		assert_true(why.any(func(line: MarketCauses.Line) -> bool:
+			return line.gold == figure and Words.text(session.kernel.names, line.told("", "civil")) == words),
+			"a cause of the kernel's: " + lines[at])
+	var ordered := told.duplicate()
+	ordered.sort()
+	ordered.reverse()
+	assert_eq(told, ordered, "the dearest first")
+	var most := told.map(func(figure: int) -> int: return absi(figure))
+	most.sort()
+	most.reverse()
+	assert_eq(most, sizes.slice(0, 3), "the three of the most gold either way")
+	assert_eq(lines[lines.size() - 1], "Click for the prices.")
+
+
+func test_a_press_on_the_price_of_bread_asks_for_the_realms_prices() -> void:
+	session.run(&"start_campaign", [42])
+	var t := _bar()
+	await wait_process_frames(2)
+	watch_signals(session)
+	t.bread_price().pressed.emit()
+	assert_signal_emitted_with_parameters(session, "economy_requested", [""])
+
+
+## The price takes no height and the strip still fits the narrowest window, in either language.
+func test_the_price_of_bread_leaves_the_bar_as_high_and_as_wide_as_the_window() -> void:
+	var was := TranslationServer.get_locale()
+	session.run(&"start_campaign", [42])
+	var t := _bar()
+	for lang: String in ["en", "zh"]:
+		TranslationServer.set_locale(lang)
+		__bread_at(1500, 1000)
+		await wait_process_frames(3)
+		var with_it: Vector2 = (t.get_node("Bar") as Control).get_combined_minimum_size()
+		assert_lte(with_it.x, 1280.0, lang + ": the strip fits the window")
+		t.bread_price().visible = false
+		await wait_process_frames(1)
+		assert_eq((t.get_node("Bar") as Control).get_combined_minimum_size().y, with_it.y, lang + ": as high as without it")
+		t.bread_price().visible = true
+	TranslationServer.set_locale(was)
+	await wait_process_frames(2)
+
+
+## Reading the price weighs every market of the realm: it waits for a share of a frame, and what stood stands.
+func test_the_price_of_bread_waits_for_a_share_of_a_frame() -> void:
+	session.run(&"start_campaign", [42])
+	var t := _bar()
+	await wait_process_frames(2)
+	var stood := t.bread_price().text
+	LookTables.numbers["frame_share_ms"] = 6.0
+	session.frame_share = autofree(FrameShare.new())
+	__bread_at(1700, 1700)
+	await wait_process_frames(2)
+	assert_eq(t.bread_price().text, stood, "what stood stands")
+	session.frame_share.steps_a_frame = 1000
+	session.frame_share.share_out()
+	LookTables.numbers["frame_share_ms"] = 0.0
+	session.frame_share = null
+	assert_eq(t.bread_price().text, "Bread %d" % session.kernel.market.gold_a_cart("", "civil"))
+	assert_ne(t.bread_price().text, stood)
+
+
+## A bar just laid has nothing to stand by: its first reading is made at once.
+func test_the_first_reading_of_the_price_of_bread_does_not_wait() -> void:
+	LookTables.numbers["frame_share_ms"] = 6.0
+	session.frame_share = autofree(FrameShare.new())
+	session.run(&"start_campaign", [42])
+	var t := _bar()
+	await wait_process_frames(2)
+	LookTables.numbers["frame_share_ms"] = 0.0
+	session.frame_share = null
+	assert_true(t.bread_price().visible)
+	assert_eq(t.bread_price().text, "Bread %d" % session.kernel.market.gold_a_cart("", "civil"))

@@ -833,3 +833,33 @@ func test_a_build_entry_does_not_say_the_verb() -> void:
 		for i in p.card_slots.menu.item_count:
 			assert_false(p.card_slots.menu.get_item_text(i).begins_with(verb), "%s: %s" % [lang, p.card_slots.menu.get_item_text(i)])
 	TranslationServer.set_locale(was)
+
+
+## Under the facts of a province of the realm a button leads to its prices; no other card has it.
+func test_a_province_of_the_realm_leads_to_its_prices() -> void:
+	session.run(&"start_campaign", [42])
+	var p := _panel()
+	await wait_process_frames(1)
+	var mine := session.kernel.land.home_province()
+	p.show_province(mine)
+	await wait_process_frames(1)
+	var button := p.prices_button()
+	assert_true(button.visible)
+	assert_eq(button.text, "See the prices")
+	assert_not_null(p.fields().get_node_or_null("Section_market"), "the market's heading")
+	watch_signals(session)
+	button.pressed.emit()
+	assert_signal_emitted_with_parameters(session, "economy_requested", [mine])
+	var realm := session.kernel.data.resolve_realm("player_realm")
+	var foreign := ""
+	for code: String in session.kernel.data.provinces:
+		if session.kernel.data.provinces[code].kingdom_code != realm:
+			foreign = code
+			break
+	p.show_province(foreign)
+	await wait_process_frames(1)
+	assert_false(button.visible, "not abroad")
+	p.show_province(mine)
+	p.show_target(MapTarget.burg(session.kernel.data.kingdoms[realm].capital_burg))
+	await wait_process_frames(1)
+	assert_false(button.visible, "nor on a town")

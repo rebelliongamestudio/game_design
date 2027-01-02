@@ -1840,6 +1840,27 @@ msgstr "Loan"
 msgid "card.field.manors"
 msgstr "Manors"
 
+msgid "card.field.market_arms"
+msgstr "Arms"
+
+msgid "card.field.market_arms_need"
+msgstr "A month takes"
+
+msgid "card.field.market_arms_stock"
+msgstr "Stock"
+
+msgid "card.field.market_bread"
+msgstr "Bread"
+
+msgid "card.field.market_bread_need"
+msgstr "A month takes"
+
+msgid "card.field.market_bread_stock"
+msgstr "Stock"
+
+msgid "card.field.market_bread_why"
+msgstr "Chiefly"
+
 msgid "card.field.memory"
 msgstr "Memory"
 
@@ -2221,6 +2242,15 @@ msgstr "purse {change_signed} · {Season} {month}, Year {year}"
 
 msgid "card.log.regard"
 msgstr "regard {change_signed} · {Season} {month}, Year {year}"
+
+msgid "card.market.price_down"
+msgstr "{gold} gold a cart, down {by}"
+
+msgid "card.market.price_up"
+msgstr "{gold} gold a cart, up {by}"
+
+msgid "card.market.stock"
+msgstr "{stock}, for {months} months"
 
 msgid "card.men"
 msgid_plural "card.men"
@@ -7669,6 +7699,9 @@ msgstr "What We Know"
 
 msgid "data.card_section.land.label"
 msgstr "The Land"
+
+msgid "data.card_section.market.label"
+msgstr "The Market"
 
 msgid "data.card_section.men.label"
 msgstr "The Men"
@@ -20899,6 +20932,9 @@ msgstr "brings you {gold} gold"
 msgid "economy.cart_price"
 msgstr "{gold} gold a cart"
 
+msgid "economy.cause"
+msgstr "{gold_signed}: {why}"
+
 msgid "economy.costs"
 msgstr "costs your own purse {gold} gold"
 
@@ -28247,6 +28283,9 @@ msgstr "Output a month"
 msgid "ui.map.card.person_page"
 msgstr "{what}\nClick to open their page."
 
+msgid "ui.map.card.prices"
+msgstr "See the prices"
+
 msgid "ui.map.card.rate_short"
 msgstr "+{carts} / mo"
 
@@ -29024,6 +29063,9 @@ msgstr "Spring · Year 1"
 msgid "ui.scene.hud.top_bar.bar.row.menubutton.text"
 msgstr "Menu"
 
+msgid "ui.scene.hud.top_bar.bar.row.tallyboard.purses.cell_grain.bread.text"
+msgstr "Bread 31"
+
 msgid "ui.scene.hud.top_bar.bar.row.tallyboard.purses.cell_grain.change.text"
 msgstr "+4,424/mo"
 
@@ -29443,6 +29485,9 @@ msgstr "Close"
 
 msgid "ui.scene.panels.map_detail_panel.col.detailask.text"
 msgstr "Ask the Council"
+
+msgid "ui.scene.panels.map_detail_panel.col.detailprices.text"
+msgstr "See the prices"
 
 msgid "ui.scene.panels.march_confirm_panel.body.buttons.addwaypoint.text"
 msgstr "Add waypoint"
@@ -30507,6 +30552,24 @@ msgstr "  — you are here"
 
 msgid "ui.ticker.none"
 msgstr "Nothing has been heard yet."
+
+msgid "ui.top.bread"
+msgstr "Bread {gold}"
+
+msgid "ui.top.bread_click"
+msgstr "Click for the prices."
+
+msgid "ui.top.bread_less"
+msgstr "{by} less than a month ago"
+
+msgid "ui.top.bread_more"
+msgstr "{by} more than a month ago"
+
+msgid "ui.top.bread_same"
+msgstr "as much as a month ago"
+
+msgid "ui.top.bread_tip"
+msgstr "Bread over the whole realm: {gold} gold a cart, {trend}. In an ordinary year it is {base}."
 
 msgid "ui.top.date_tip"
 msgstr "{date}\nThe month closes at the end of {closes}."

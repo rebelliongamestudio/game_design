@@ -5,8 +5,10 @@ extends Control
 ##
 ## TWO PURSES, told apart at a glance: the crown's —
 ## the realm's treasury, strategic and civil goods — marked with a crown, and
-## the LORD's own purse, marked with the house's arms. No other figure sits in
-## the bar: the realm's temper is on the realm's card.
+## the LORD's own purse, marked with the house's arms. Beside the crown's civil
+## goods stands what a cart of bread fetches over the realm (BreadPrice), which
+## leads to the prices. No other figure sits in the bar: the realm's temper is on
+## the realm's card.
 ##
 ## The two
 ## purses are ONE grid — a mark and three pools a row — so gold stands over
@@ -131,6 +133,7 @@ func refresh() -> void:
 	# What this month brings (MonthAhead) takes tens of milliseconds, and so may the realm it is reckoned from:
 	# they wait for what is left of the next frames, with the figures shown standing meanwhile.
 	FrameShare.soon(session.frame_share, __monthly_later)
+	%Bread.refresh()   # behind the month's figures: they are handed over first
 
 
 ## Whether the figure beside `purse` is this month's to come, and not what the last one did.
@@ -285,6 +288,10 @@ func monthly_text(metric: String) -> String:
 ## Test seam: the icon standing in for a pool's name.
 func icon_for(metric: String) -> ResourceIcon:
 	return _icons.get(metric)
+
+## Test seam: the price of bread beside the crown's civil goods.
+func bread_price() -> BreadPrice:
+	return %Bread
 
 ## Test seams: the marks that tell the two purses apart.
 func crown_mark() -> Control:

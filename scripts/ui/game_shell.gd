@@ -404,6 +404,7 @@ func _finish_overlays() -> void:
 	_learning_screen.above = __windows_over_pages()
 	_ledger_screen.above = __windows_over_pages()
 	session.book_requested.connect(tools.open_book)
+	session.economy_requested.connect(tools.open_economy)
 	raise_overlays()
 
 

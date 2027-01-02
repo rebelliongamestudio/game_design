@@ -394,3 +394,21 @@ func test_the_page_stands_in_chinese() -> void:
 		assert_false(row.words_text().begins_with("economy."), row.words_text())
 	TranslationServer.set_locale(was)
 	await wait_process_frames(2)
+
+
+func test_the_price_of_bread_in_the_top_bar_opens_the_realms_page() -> void:
+	var r: GameRoot = await __court()
+	await __click(r, r.reign_screen().top_bar().bread_price())
+	assert_true(r.economy_screen().visible)
+	assert_eq(r.economy_screen().place(), "")
+
+
+func test_a_province_cards_button_opens_the_page_on_that_province() -> void:
+	var r: GameRoot = await __court()
+	var code := __first_province()
+	var card: MapDetailPanel = r.reign_screen().detail_panel()
+	card.show_province(code)
+	await wait_process_frames(3)
+	await __click(r, card.prices_button())
+	assert_true(r.economy_screen().visible)
+	assert_eq(r.economy_screen().place(), code)

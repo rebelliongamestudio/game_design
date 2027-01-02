@@ -6,6 +6,7 @@ town,The Town,group|type|culture|features|wall,0,burg,"what kind of place a town
 people,The People,population|towns,0,province|burg,
 land,The Land,terrain|area|weather|wasted|road|hazard|changed_hands,0,province|burg,
 trade,Trade,production|wealth|treasury,0,province|burg,"what the place makes (its chief goods, art + name + units) and its purses"
+market,The Market,market_bread|market_bread_stock|market_bread_need|market_bread_why|market_arms|market_arms_stock|market_arms_need,0,province,"a province of the realm's market: bread and arms, what a cart fetches, what lies there, what a month takes, and the chief cause of the price of bread"
 siege,The Siege,besieged_by|siege_days|siege_ways|siege_walls|siege_ladders|to_besiege,0,burg,"a besieged town the crown sees: its own, or one it besieges; of an enemy's town, what it takes to besiege it"
 stores,War Stores,in_store|buys_at|supply_lines|stores_last,0,burg,a realm town's strategic stores
 military,Under Arms,regiments,1,province,"list 1: the value is a list (MapCards.LIST_SEP), one line an item, no label"

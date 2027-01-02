@@ -211,6 +211,7 @@ static func _province_card(repo: DataRepository, state: GameState, code: String)
 		__say_wasted(card, state)
 	if state != null and owner == repo.resolve_realm("player_realm"):
 		__say_road(card, repo, state)
+		__say_market(card, repo, state)
 	var urban: Variant = WorldFigures.value_of(repo, state, "economy.provinces.%s.urban_population" % code)
 	var rural: Variant = WorldFigures.value_of(repo, state, "economy.provinces.%s.rural_population" % code)
 	if not card.is_full():
@@ -276,6 +277,45 @@ static func __say_road(card: FactCard.OfLand, repo: DataRepository, state: GameS
 		card.say("road", Msg.make("card.road.stands", {"gold": gain, "tick": state.land.province(card.code).road}))
 	elif gain != "0":
 		card.say("road", Msg.make("card.road.would_bring", {"gold": gain}))
+
+
+## What the province's market has of bread and of arms: what a cart fetches and how far that moved in a month, what
+## lies there and for how long, what a month takes, and for bread the chief cause of its price; nothing where the
+## province has no market.
+static func __say_market(card: FactCard.OfLand, repo: DataRepository, state: GameState) -> void:
+	var market := ProvinceMarkets.market_of(state, card.code)
+	if market == null:
+		return
+	for pool: String in GoodWorth.POOLS:
+		var row := "market_bread" if pool == "civil" else "market_arms"
+		var gold := MarketCauses.gold_a_cart(repo, state, card.code, pool)
+		var by := gold - MarketCauses.gold_a_month_ago(repo, state, card.code, pool)
+		var price := {"gold": Msg.grouped(gold)}
+		var key := "economy.cart_price"
+		if by != 0:
+			price["by"] = Msg.grouped(absi(by))
+			key = "card.market.price_up" if by > 0 else "card.market.price_down"
+		card.say(row, Msg.make(key, price))
+		card.say(row + "_stock", Msg.make("card.market.stock", {
+			"stock": GoodsFigure.stored(pool, market.shelf(pool).stock),
+			"months": "%.1f" % (ProvinceMarkets.cover_of(repo, state, card.code, pool) / 1000.0)}))
+		card.say(row + "_need", GoodsFigure.cost(pool, ProvinceMarkets.need_of(repo, state, card.code, pool)))
+		if pool == "civil":
+			__say_chief_cause(card, repo, state, gold)
+
+
+## Of what makes a cart of bread `gold`, the one cause that pulls hardest the way that stands from an ordinary year's
+## price: the first line where bread is dear, the last where it is cheap, none at that price (MarketCauses.of).
+static func __say_chief_cause(card: FactCard.OfLand, repo: DataRepository, state: GameState, gold: int) -> void:
+	var base := GoodsFigure.units_a_cart("civil", repo)   # at the base price a unit is one gold's worth
+	if gold == base:
+		return
+	var lines := MarketCauses.of(repo, state, card.code, "civil")
+	if lines.is_empty():
+		return
+	var line := lines[0] if gold > base else lines[lines.size() - 1]
+	card.say("market_bread_why", Msg.make("economy.cause",
+		{"gold_signed": line.gold, "why": line.told(card.code, "civil")}))
 
 
 ## That the province was laid waste, and when it is whole again. Whoever passes sees it, so the card says it of any
