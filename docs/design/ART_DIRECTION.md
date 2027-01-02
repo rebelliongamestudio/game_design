@@ -100,6 +100,7 @@ How a picture is made is in `assets/imagegen/README.md`. How a model is made and
 ### Motion
 
 - **Motion must be seen, and be the right motion.** Wind is a travelling crest, not a drifting veil; a shimmer too small to see is stillness.
+- **The map has no motion blur.** While the camera is dragged or a horse gallops, every unit and place name stays sharp, for that is when the player looks for them. Speed is shown by the movement itself: the wind-up, the quick stroke, the dust.
 - **A walking figure's feet hold the ground, and a group never moves as clones.** A foot that glides reads as floating, at every clock speed. Men in one file step out of time with each other, and the variety comes from the men themselves (height, stride, phase), never from feet that slip.
 - **A struck figure answers with its own action, never with a slide.** Whoever can be struck has hit actions of his own; what ground a blow takes from him he steps, and steps back.
 - **A march raises dust where the ground would give it.** It bursts at the feet and joins into a cloud behind the rear rank, billowed and the colour of the earth, never smoke or steam: plain on a road, half as much on grass, white on snow, next to none in rain. It adds weight and never costs a man: no piece is hidden by its own dust, and one behind another's dims as a whole.
@@ -126,6 +127,7 @@ How a picture is made is in `assets/imagegen/README.md`. How a model is made and
 - **The interface answers for its own legibility.** Labels, borders and panels read over a bright noon and a dark midnight alike; the land is never flattened, brightened or stripped of its shadows for their sake.
 - **Depth is blue air, never grey fog.**
 - **The sky is sparse, faint and even** over the whole world.
+- **Clouds are a flat deck with their shadows, not volumes, for now.** The map is seen from above, where a thick cloud hides the units and names under it. Depth comes from the sheet itself and from the shadow it draws over the land.
 - **Weather is a patch, not a blanket.** The look may be smaller than the rule.
 
 ## Lines and marks
