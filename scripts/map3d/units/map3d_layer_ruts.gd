@@ -18,6 +18,7 @@ const MATERIAL := preload("res://scenes/map3d/materials/march_ruts.tres")
 const ACROSS := 9  ## vertices across a row
 const PIECE_ROWS := 48  ## stretches a piece
 const BUCKET_M := 256.0  ## the houses are filed by squares of this
+const RISES := 6  ## the corn stands up again in this many steps
 const TICK_DAYS := 0.008  ## the marches are looked at no oftener
 
 @export var ruts_on := true
@@ -45,9 +46,10 @@ const TICK_DAYS := 0.008  ## the marches are looked at no oftener
 @export_range(0.0, 1.0) var tufts_middle := 0.1
 @export_range(0.0, 1.0) var tufts_side := 0.5
 ## It lies this far past the column's middle already, or it would stand between the men until the next telling.
-@export var corn_lead_m := 50.0
-## How often the spots are told anew while somebody walks there, and while nobody does (days).
-@export var corn_walk_days := 0.08
+@export var corn_lead_m := 90.0
+## How often the spots are told anew while somebody walks there, and while nobody does (days): every
+## tile of grass is laid again each time. A faster clock waits longer, by the root of its speed.
+@export var corn_walk_days := 0.1
 @export var corn_still_days := 1.0
 
 var __ctx: Map3DContext
@@ -98,6 +100,8 @@ class Piece:
 	var box := Rect2()
 	var rows: Array[Row] = []
 	var day := 0.0  ## the last one's
+	var corn := PackedVector3Array()  ## where the corn lies on it, as `risen` was
+	var risen := 0  ## of RISES
 
 
 func bind(ctx: Map3DContext, cam: Map3DCameraView, game: Map3DGameView, units: Map3DLayerUnits,
@@ -145,7 +149,7 @@ func clear() -> void:
 func step() -> void:
 	if __ctx == null:
 		return
-	if not ruts_on or not __game.has_reign():
+	if not ruts_on or not __game.has_reign() or __weather.look.mud_close <= 0.0:
 		clear()
 		return
 	var now := float(__game.time.today()) + __game.day_share()
@@ -259,7 +263,7 @@ func clear_of_houses(p: Vector2) -> float:
 
 ## The stretch from row `a` to row `b`, as march_ruts.gdshader unpacks it.
 func __lay(way: Way, a: Row, b: Row) -> void:
-	if way.piece == null or way.piece.count >= PIECE_ROWS:
+	if way.piece == null or way.piece.count >= PIECE_ROWS or way.piece.risen > 0:
 		way.piece = __new_piece(a)
 	var piece := way.piece
 	var mm := piece.node.multimesh
@@ -270,6 +274,8 @@ func __lay(way: Way, a: Row, b: Row) -> void:
 	piece.count += 1
 	mm.visible_instance_count = piece.count
 	piece.rows.append(b)
+	if piece.risen == 0:
+		lay_corn(piece.corn, b, corn_half_m)
 	piece.box = piece.box.expand(b.at - b.side * 0.5).expand(b.at + b.side * 0.5)
 	piece.node.custom_aabb = AABB(Vector3(piece.box.position.x, -Map3DShaderGround.TALL_M, piece.box.position.y),
 		Vector3(piece.box.size.x, Map3DShaderGround.TALL_M * 2.0, piece.box.size.y))
@@ -318,13 +324,13 @@ static func grid() -> ArrayMesh:
 
 
 ## Tells where the corn lies, when somebody has walked near the camera, the camera has come
-## elsewhere, or the corn has risen a little again.
+## elsewhere, or the corn has risen a little again; from high up, where no blade is drawn, nothing.
 func __tell(now: float) -> void:
-	if __pieces.is_empty() and not __told_any:
+	if __cam.distance > corn_reach_m or __pieces.is_empty() and not __told_any:
 		return
 	var moved := __told_at.distance_to(__cam.target) > corn_reach_m * 0.25
-	var due := absf(now - __told) >= (corn_walk_days if __walked_near else corn_still_days)
-	if not moved and not due:
+	var wait := corn_walk_days * sqrt(maxf(__game.clock_speed(), 1.0)) if __walked_near else corn_still_days
+	if not moved and absf(now - __told) < wait:
 		return
 	__told = now
 	__told_at = __cam.target
@@ -336,17 +342,23 @@ func __tell(now: float) -> void:
 	trodden.emit(spots)
 
 
-## The spots the corn lies on round `at`: whole when they are fresh, smaller as it rises again.
+## The spots the corn lies on round `at`: whole when they are fresh, smaller as it rises again. A
+## piece keeps its own, worked out again only as it rises by a step.
 func spots_near(at: Vector2, now: float) -> PackedVector3Array:
 	var out := PackedVector3Array()
 	var round_it := Rect2(at - Vector2.ONE * corn_reach_m, Vector2.ONE * corn_reach_m * 2.0)
 	for piece in __pieces:
 		if not piece.box.intersects(round_it):
 			continue
-		for row in piece.rows:
-			__lay_corn(out, row, now)
+		var risen := clampi(floori((now - piece.day) / lasts_days * RISES), 0, RISES)
+		if risen != piece.risen:
+			piece.risen = risen
+			piece.corn = PackedVector3Array()
+			for row in piece.rows:
+				lay_corn(piece.corn, row, corn_half_m * (1.0 - float(risen) / RISES))
+		out.append_array(piece.corn)
 	for way: Way in __ways.values():
-		if way.row == null or not round_it.has_point(way.last):
+		if way.row == null or now - way.row.day > corn_still_days or not round_it.has_point(way.last):
 			continue
 		var ahead := way.ahead.normalized()
 		for n in range(1, ceili((way.drawn.distance_to(way.last) + corn_lead_m) / step_m) + 1):
@@ -354,14 +366,13 @@ func spots_near(at: Vector2, now: float) -> PackedVector3Array:
 			row.at = way.row.at + ahead * n * step_m
 			row.side = way.row.side
 			row.arc = way.row.arc + n * step_m
-			row.day = way.row.day
 			row.depth = way.row.depth
-			__lay_corn(out, row, now)
+			lay_corn(out, row, corn_half_m)
 	return out
 
 
-func __lay_corn(out: PackedVector3Array, row: Row, now: float) -> void:
-	var half := corn_half_m * (1.0 - clampf((now - row.day) / lasts_days, 0.0, 1.0))
+## Adds the spots, `half` wide to either side, on which the corn lies along `row`.
+func lay_corn(out: PackedVector3Array, row: Row, half: float) -> void:
 	if half < 2.0:
 		return
 	var wide := row.side.length()

@@ -46,17 +46,21 @@ void vertex() {
 }
 
 void fragment() {
+	// the grid's own rates, asked for before any pixel leaves
 	float px = max(fwidth(v_xz.x), fwidth(v_xz.y));
 	vec3 dpdx = dFdx(VERTEX);
 	vec3 dpdy = dFdy(VERTEX);
-	float age = clamp((today - v_trod.y) / lasts_days, 0.0, 1.0);
+	float held = v_trod.x * (1.0 - clamp((today - v_trod.y) / lasts_days, 0.0, 1.0)) * mud_gain;
 	float edge = 1.0 - abs(v_way.y / v_way.z) * 2.0;
 	float tatters = mud_noise(v_xz / 11.0, px / 11.0) * 0.6 + mud_noise(v_xz / 29.0 + vec2(2.0, 7.0), px / 29.0) * 0.4;
 	float band = smoothstep(0.0, 0.5, edge + (tatters - 0.55) * 0.5) * smoothstep(0.0, 0.1, edge);
+	if (held * band < 0.02) {
+		discard;  // the light of what does not show is the dearest part of it
+	}
 	float lanes = 1.0 - smoothstep(lane_m * 0.2, lane_m * 0.45, px);
 
 	// Each file holds its own line, strength and gaps.
-	float rut = 0.35;
+	float rut = 0.2;
 	float steps = 0.5;
 	if (lanes > 0.0) {
 		float u = v_way.y / lane_m + (mud_noise(vec2(v_way.x / 160.0, 3.0), px / 160.0) - 0.5) * 0.5;
@@ -64,8 +68,8 @@ void fragment() {
 		float own = mud_hash(vec2(id, 1.7));
 		float line = 0.5 + (own - 0.5) * 0.3 + (mud_noise(vec2(v_way.x / 85.0 + own * 60.0, id * 3.3), px / 85.0) - 0.5) * 0.3;
 		float kept = smoothstep(0.42, 0.66, mud_noise(vec2(v_way.x / 46.0 + own * 50.0, id * 7.1), px / 46.0) * 0.6 + mud_hash(vec2(id, 9.1)) * 0.45);
-		rut = mix(0.35 * kept, smoothstep((0.12 + 0.16 * own) * 1.35, 0.03, abs(fract(u) - line)) * kept, lanes);
-		steps = mud_noise(v_xz / 2.3, px / 2.3) * 0.5 + mud_noise(v_xz / 5.5 + vec2(4.0), px / 5.5) * 0.5;
+		rut = mix(rut, smoothstep((0.12 + 0.16 * own) * 1.35, 0.03, abs(fract(u) - line)) * kept, lanes);
+		steps = mix(steps, mud_noise(v_xz / 2.3, px / 2.3) * 0.55 + tatters * 0.45, lanes);
 	}
 	float high = clamp(steps * 0.55 + 0.45 - rut * 0.5, 0.0, 1.0);  // the churned earth's height
 
@@ -86,7 +90,10 @@ void fragment() {
 	SPECULAR = mix(0.15, 0.3, water);
 
 	// the ruts are bare; between them the grass holds but where the whole ground is churned
-	float churned = smoothstep(0.46, 0.66, tatters * 0.62 + smoothstep(0.15, 0.8, edge) * 0.3 + (steps - 0.5) * 0.18 * lanes + 0.09)
+	float churned = smoothstep(0.46, 0.66, tatters * 0.62 + smoothstep(0.15, 0.8, edge) * 0.3 + (steps - 0.5) * 0.18 + 0.09)
 		* mix(0.2, 0.85, v_soaked);
-	ALPHA = min(band * max(rut, churned) * v_trod.x * (1.0 - age), 0.92) * mud_gain;
+	ALPHA = min(band * max(rut, churned) * held, 0.92);
+	if (ALPHA < 0.02) {
+		discard;
+	}
 }

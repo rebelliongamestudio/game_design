@@ -42,6 +42,7 @@ func before_each() -> void:
 	_told.clear()
 	_ctx = Map3DContext.new(repo, WORLD)
 	_ctx.game.reign = ReignAnswers.of(_ctx.game.repo, _s)
+	_ctx.cam.distance = 500.0
 	_ctx.game.clock_fn = func() -> int: return _clock
 	_ctx.game.day_fn = func() -> float: return _share
 	_ctx.height_fn = func(_xz: Vector2) -> float: return _ground_y
