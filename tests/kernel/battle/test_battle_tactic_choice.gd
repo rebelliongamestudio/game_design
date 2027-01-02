@@ -4,6 +4,7 @@ extends GutTest
 const SuiteData := preload("res://tests/suite_data.gd")
 const Rows := preload("res://tests/view_rows.gd")
 const Drawn := preload("res://tests/fixtures/battle_drawn_up.gd")
+const Personnel := preload("res://tests/kernel/personnel_helpers.gd")
 
 const SEED := 9471
 
@@ -143,6 +144,40 @@ func test_a_unit_that_joins_later_fights_by_its_own_commanders_tactic() -> void:
 	assert_eq(_offer(f).status, "none", "the king is not asked again")
 	assert_ne(BattleTacticUse.of(f.battle, f.att[1]), "")
 	assert_eq(BattleTacticUse.of(f.battle, f.att[0]), "turtle", "the first keeps his")
+
+
+## Horse held to restrained tactics, whose realm has not learnt the envelopment, has none of its arm to take.
+func _restrain(f: Dictionary, code: String) -> void:
+	f.state.country.hold("unit:" + code, LawsHeld.new({"battle_tactics": LawVersion.new("restrained", 100)}))
+
+
+func test_a_unit_with_no_tactic_to_take_does_not_stop_the_rounds_end() -> void:
+	var f := _field(["cavalry", "cavalry"], ["infantry"])
+	_restrain(f, f.att[0])
+	assert_eq(_choose(f, BattleTacticChoice.AS_PICKED).status, "accepted")
+	assert_eq(BattleTacticUse.of(f.battle, f.att[0]), "")
+	assert_eq(_offer(f).status, "none", "his answer stands: he is not asked again")
+	f.battle.conduct.tactics[f.att[1]] = "strike_flank"
+	BattleReport._enroll(f.state, f.battle, f.att[1], "att")   # his 200 men are on the battle's book
+	assert_true(Personnel.replace(f.repo, f.state, f.att[1], 80).is_ok())
+	for day: int in 3:
+		if f.battle.ground.joined_day >= 0:
+			break
+		Drawn.next_day(f)
+	assert_not_null(Drawn.fight(f))
+	assert_eq(BattleTacticUse.of(Battle.by_id(f.state, Drawn.ID), f.att[1]), "charge",
+		"the wings listed after it, their middle gone, go over to the charge")
+
+
+## The window sends a unit that has none to take with no name, and the foe set for it.
+func test_the_king_answers_for_a_unit_with_no_tactic_to_take() -> void:
+	var f := _field(["cavalry", "infantry"], ["infantry", "infantry"])
+	_restrain(f, f.att[0])
+	assert_eq(_choose(f, "%s=@%s,%s=turtle" % [f.att[0], f.def[1], f.att[1]]).status, "accepted")
+	assert_eq(BattleTacticUse.of(f.battle, f.att[0]), "")
+	assert_eq(f.battle.conduct.targets, {f.att[0]: f.def[1]})
+	var g := _field(["cavalry"], ["infantry"])
+	assert_eq(_choose(g, "%s=" % g.att[0]).status, "invalid", "one that has a tactic to take is not left without")
 
 
 func test_tactics_decide_a_fight_of_even_units() -> void:
