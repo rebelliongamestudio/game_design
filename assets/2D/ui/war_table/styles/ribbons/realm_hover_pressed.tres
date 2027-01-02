@@ -7,9 +7,9 @@
 [resource]
 resource_local_to_scene = false
 resource_name = ""
-content_margin_left = 9.0
+content_margin_left = 6.0
 content_margin_top = 11.0
-content_margin_right = 9.0
+content_margin_right = 6.0
 content_margin_bottom = 17.0
 script = ExtResource("1_pp51m")
 color = Color(0.47843137, 0.22745098, 0.1882353, 1)

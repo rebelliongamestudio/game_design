@@ -20821,6 +20821,234 @@ msgstr "Unknown"
 msgid "diplomacy.stance.vassal"
 msgstr "Vassal"
 
+msgid "economy.about"
+msgstr "about {gold} gold"
+
+msgid "economy.ahead"
+msgstr "As things stand, about {gold} gold in two months."
+
+msgid "economy.brings"
+msgstr "brings you {gold} gold"
+
+msgid "economy.cart_price"
+msgstr "{gold} gold a cart"
+
+msgid "economy.costs"
+msgstr "costs your own purse {gold} gold"
+
+msgid "economy.grain.market"
+msgstr "left to the market"
+
+msgid "economy.grain.ration"
+msgstr "on the ration"
+
+msgid "economy.head.civil.base"
+msgstr "What makes the price of bread"
+
+msgid "economy.head.civil.cheap"
+msgstr "Why bread is cheap"
+
+msgid "economy.head.civil.dear"
+msgstr "Why bread is dear"
+
+msgid "economy.head.strategic.base"
+msgstr "What makes the price of arms"
+
+msgid "economy.head.strategic.cheap"
+msgstr "Why arms are cheap"
+
+msgid "economy.head.strategic.dear"
+msgstr "Why arms are dear"
+
+msgid "economy.laws"
+msgstr "Tariff {value} · Grain: {policy}"
+
+msgid "economy.lever.mill"
+msgstr "Build a mill"
+
+msgid "economy.lever.ration"
+msgstr "Put the realm on the ration"
+
+msgid "economy.lever.road"
+msgstr "Build the king's road"
+
+msgid "economy.lever.sale"
+msgstr "Put {goods} on the market"
+
+msgid "economy.lever.tariff"
+msgstr "Tariff to {value}"
+
+msgid "economy.mill_slow"
+msgstr "slow, but it lasts"
+
+msgid "economy.price"
+msgstr "{gold} gold a cart. In an ordinary year it is {base}."
+
+msgid "economy.stock"
+msgstr "Stock for {months} months"
+
+msgid "economy.the_realm"
+msgstr "The realm"
+
+msgid "economy.whole_realm"
+msgstr "The whole realm"
+
+msgid "economy.why.army.civil.cheaper"
+msgstr "Your army left gear here"
+
+msgid "economy.why.army.civil.dearer"
+msgstr "Your army bought its gear here"
+
+msgid "economy.why.army.strategic.cheaper"
+msgstr "Your army left gear here"
+
+msgid "economy.why.army.strategic.dearer"
+msgstr "Your army bought its gear here"
+
+msgid "economy.why.fields.civil.cheaper"
+msgstr "Good harvests: more grain comes in"
+
+msgid "economy.why.fields.civil.dearer"
+msgstr "Bad harvests and ravaged land: less grain comes in"
+
+msgid "economy.why.fields.strategic.cheaper"
+msgstr "Good times on the land: mines and forges give more"
+
+msgid "economy.why.fields.strategic.dearer"
+msgstr "Bad times on the land: mines and forges give less"
+
+msgid "economy.why.hands.civil.cheaper"
+msgstr "Hands have left the workshops for the fields"
+
+msgid "economy.why.hands.civil.dearer"
+msgstr "Hands have left the fields for the workshops"
+
+msgid "economy.why.hands.strategic.cheaper"
+msgstr "The workshops have taken on more hands"
+
+msgid "economy.why.hands.strategic.dearer"
+msgstr "Hands have left the workshops for the fields"
+
+msgid "economy.why.king.civil.cheaper"
+msgstr "You put grain on the market"
+
+msgid "economy.why.king.civil.dearer"
+msgstr "You bought grain here"
+
+msgid "economy.why.king.strategic.cheaper"
+msgstr "You put arms on the market"
+
+msgid "economy.why.king.strategic.dearer"
+msgstr "You bought arms here"
+
+msgid "economy.why.land.civil.cheaper"
+msgstr "The land here feeds more than live on it"
+
+msgid "economy.why.land.civil.dearer"
+msgstr "The land here feeds fewer than live on it"
+
+msgid "economy.why.land.strategic.cheaper"
+msgstr "More arms are made here than are used"
+
+msgid "economy.why.land.strategic.dearer"
+msgstr "Fewer arms are made here than are used"
+
+msgid "economy.why.law.civil.cheaper"
+msgstr "Your laws have people buy less"
+
+msgid "economy.why.law.civil.dearer"
+msgstr "Your laws let people buy more"
+
+msgid "economy.why.law.strategic.cheaper"
+msgstr "Your laws have people buy less"
+
+msgid "economy.why.law.strategic.dearer"
+msgstr "Your laws let people buy more"
+
+msgid "economy.why.step.civil.cheaper"
+msgstr "There is less in store, and the price has still to go up"
+
+msgid "economy.why.step.civil.dearer"
+msgstr "There is more in store again, and the price has still to come down"
+
+msgid "economy.why.step.strategic.cheaper"
+msgstr "There is less in store, and the price has still to go up"
+
+msgid "economy.why.step.strategic.dearer"
+msgstr "There is more in store again, and the price has still to come down"
+
+msgid "economy.why.thrift.civil.cheaper"
+msgstr "Bread is dear, and people eat less of it"
+
+msgid "economy.why.thrift.civil.dearer"
+msgstr "Bread is cheap, and people eat more of it"
+
+msgid "economy.why.thrift.strategic.cheaper"
+msgstr "Arms are dear, and fewer are used"
+
+msgid "economy.why.thrift.strategic.dearer"
+msgstr "Arms are cheap, and more are used"
+
+msgid "economy.why.trade.civil.cheaper"
+msgstr "Merchants have brought grain in"
+
+msgid "economy.why.trade.civil.dearer"
+msgstr "Merchants have carried grain away"
+
+msgid "economy.why.trade.strategic.cheaper"
+msgstr "Merchants have brought arms in"
+
+msgid "economy.why.trade.strategic.dearer"
+msgstr "Merchants have carried arms away"
+
+msgid "economy.why_realm.army.civil.cheaper"
+msgstr "Your army left gear"
+
+msgid "economy.why_realm.army.civil.dearer"
+msgstr "Your army bought its gear"
+
+msgid "economy.why_realm.army.strategic.cheaper"
+msgstr "Your army left gear"
+
+msgid "economy.why_realm.army.strategic.dearer"
+msgstr "Your army bought its gear"
+
+msgid "economy.why_realm.king.civil.cheaper"
+msgstr "You put grain on the market"
+
+msgid "economy.why_realm.king.civil.dearer"
+msgstr "You bought grain"
+
+msgid "economy.why_realm.king.strategic.cheaper"
+msgstr "You put arms on the market"
+
+msgid "economy.why_realm.king.strategic.dearer"
+msgstr "You bought arms"
+
+msgid "economy.why_realm.land.civil.cheaper"
+msgstr "The realm grows more than it eats"
+
+msgid "economy.why_realm.land.civil.dearer"
+msgstr "The realm grows less than it eats"
+
+msgid "economy.why_realm.land.strategic.cheaper"
+msgstr "The realm makes more arms than it uses"
+
+msgid "economy.why_realm.land.strategic.dearer"
+msgstr "The realm makes fewer arms than it uses"
+
+msgid "economy.why_realm.trade.civil.cheaper"
+msgstr "Merchants move it between the provinces"
+
+msgid "economy.why_realm.trade.civil.dearer"
+msgstr "Merchants move it between the provinces"
+
+msgid "economy.why_realm.trade.strategic.cheaper"
+msgstr "Merchants move it between the provinces"
+
+msgid "economy.why_realm.trade.strategic.dearer"
+msgstr "Merchants move it between the provinces"
+
 msgid "faction.reason.alone"
 msgstr "nobody stands with its leader any more"
 
@@ -28577,6 +28805,9 @@ msgstr "THE BOOKS"
 msgid "ui.scene.hud.bottom_bar.bar.row.chronicle.text"
 msgstr "CHRONICLE"
 
+msgid "ui.scene.hud.bottom_bar.bar.row.economy.text"
+msgstr "ECONOMY"
+
 msgid "ui.scene.hud.bottom_bar.bar.row.families.text"
 msgstr "FAMILIES"
 
@@ -28955,6 +29186,30 @@ msgstr "Events get their first answer, battles the commander's. Press again to s
 msgid "ui.scene.panels.dev_tools.col.title.text"
 msgstr "Dev Mode"
 
+msgid "ui.scene.panels.economy_lever.do.text"
+msgstr "Build a mill"
+
+msgid "ui.scene.panels.economy_lever.note.text"
+msgstr "about 29 gold · brings you 3,462 gold"
+
+msgid "ui.scene.panels.economy_province.row.armstrend.down.tooltip_text"
+msgstr "Cheaper than a month ago."
+
+msgid "ui.scene.panels.economy_province.row.armstrend.up.tooltip_text"
+msgstr "Dearer than a month ago."
+
+msgid "ui.scene.panels.economy_province.row.breadtrend.down.tooltip_text"
+msgstr "Cheaper than a month ago."
+
+msgid "ui.scene.panels.economy_province.row.breadtrend.up.tooltip_text"
+msgstr "Dearer than a month ago."
+
+msgid "ui.scene.panels.economy_province.row.named.text"
+msgstr "The whole realm"
+
+msgid "ui.scene.panels.economy_reason.words.text"
+msgstr "Bad harvests and ravaged land: less grain comes in"
+
 msgid "ui.scene.panels.law_face.name.text"
 msgstr "Mirella"
 
@@ -29308,6 +29563,102 @@ msgstr "THE COURT RECORD"
 
 msgid "ui.scene.screens.court.sidepanel.svbox.sideheader.text"
 msgstr "THE COUNCIL ADVISES"
+
+msgid "ui.scene.screens.economy_screen.frame.col.head.arms.text"
+msgstr "Arms"
+
+msgid "ui.scene.screens.economy_screen.frame.col.head.bread.text"
+msgstr "Bread"
+
+msgid "ui.scene.screens.economy_screen.frame.col.head.close.text"
+msgstr "Close"
+
+msgid "ui.scene.screens.economy_screen.frame.col.head.title.text"
+msgstr "Economy"
+
+msgid "ui.scene.screens.economy_screen.frame.col.sheet.columns.middle.words.ahead.text"
+msgstr "As things stand, about 31 gold in two months."
+
+msgid "ui.scene.screens.economy_screen.frame.col.sheet.columns.middle.words.nothing.text"
+msgstr "Nothing pulls at it."
+
+msgid "ui.scene.screens.economy_screen.frame.col.sheet.columns.middle.words.place.text"
+msgstr "The realm"
+
+msgid "ui.scene.screens.economy_screen.frame.col.sheet.columns.middle.words.price.text"
+msgstr "29 gold a cart. In an ordinary year it is 20."
+
+msgid "ui.scene.screens.economy_screen.frame.col.sheet.columns.middle.words.told.text"
+msgstr "200 carts sold"
+
+msgid "ui.scene.screens.economy_screen.frame.col.sheet.columns.middle.words.why.text"
+msgstr "Why bread is dear"
+
+msgid "ui.scene.screens.economy_screen.frame.col.sheet.columns.realm.armskept.armsstore.text"
+msgstr "200 carts"
+
+msgid "ui.scene.screens.economy_screen.frame.col.sheet.columns.realm.armskept.armsstorename.text"
+msgstr "Strategic goods"
+
+msgid "ui.scene.screens.economy_screen.frame.col.sheet.columns.realm.armsline.armsprice.text"
+msgstr "70 gold a cart"
+
+msgid "ui.scene.screens.economy_screen.frame.col.sheet.columns.realm.armsline.armstrend.down.tooltip_text"
+msgstr "Cheaper than a month ago."
+
+msgid "ui.scene.screens.economy_screen.frame.col.sheet.columns.realm.armsline.armstrend.up.tooltip_text"
+msgstr "Dearer than a month ago."
+
+msgid "ui.scene.screens.economy_screen.frame.col.sheet.columns.realm.armsname.text"
+msgstr "Strategic goods"
+
+msgid "ui.scene.screens.economy_screen.frame.col.sheet.columns.realm.armsstock.text"
+msgstr "Stock for 2.3 months"
+
+msgid "ui.scene.screens.economy_screen.frame.col.sheet.columns.realm.breadkept.breadstore.text"
+msgstr "200 carts"
+
+msgid "ui.scene.screens.economy_screen.frame.col.sheet.columns.realm.breadkept.breadstorename.text"
+msgstr "Civil goods"
+
+msgid "ui.scene.screens.economy_screen.frame.col.sheet.columns.realm.breadline.breadprice.text"
+msgstr "25 gold a cart"
+
+msgid "ui.scene.screens.economy_screen.frame.col.sheet.columns.realm.breadline.breadtrend.down.tooltip_text"
+msgstr "Cheaper than a month ago."
+
+msgid "ui.scene.screens.economy_screen.frame.col.sheet.columns.realm.breadline.breadtrend.up.tooltip_text"
+msgstr "Dearer than a month ago."
+
+msgid "ui.scene.screens.economy_screen.frame.col.sheet.columns.realm.breadname.text"
+msgstr "Civil goods"
+
+msgid "ui.scene.screens.economy_screen.frame.col.sheet.columns.realm.breadstock.text"
+msgstr "Stock for 2.3 months"
+
+msgid "ui.scene.screens.economy_screen.frame.col.sheet.columns.realm.laws.text"
+msgstr "Laws"
+
+msgid "ui.scene.screens.economy_screen.frame.col.sheet.columns.realm.lawsline.text"
+msgstr "Tariff 3 · Grain: left to the market"
+
+msgid "ui.scene.screens.economy_screen.frame.col.sheet.columns.realm.realmhead.text"
+msgstr "The realm"
+
+msgid "ui.scene.screens.economy_screen.frame.col.sheet.columns.realm.storeshead.text"
+msgstr "Your stores"
+
+msgid "ui.scene.screens.economy_screen.frame.col.sheet.columns.realm.twogoods.text"
+msgstr "There are only two goods in the books. Bread, wheat, weapons and leather are how they look, not goods of their own."
+
+msgid "ui.scene.screens.economy_screen.frame.col.sheet.columns.table.headsedge.heads.armshead.text"
+msgstr "Arms"
+
+msgid "ui.scene.screens.economy_screen.frame.col.sheet.columns.table.headsedge.heads.breadhead.text"
+msgstr "Bread"
+
+msgid "ui.scene.screens.economy_screen.frame.col.sheet.columns.table.headsedge.heads.namehead.text"
+msgstr "Province"
 
 msgid "ui.scene.screens.graphics_page.panel.col.back.text"
 msgstr "Back"

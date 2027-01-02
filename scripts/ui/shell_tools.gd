@@ -1,6 +1,6 @@
 class_name ShellTools
 extends RefCounted
-## The tools over the map, one at a time: LEDGER, WAR ROOM, MISSIVE, LAWS, LEARNING and THE BOOKS,
+## The tools over the map, one at a time: LEDGER, WAR ROOM, MISSIVE, LAWS, LEARNING, ECONOMY and THE BOOKS,
 ## each toggled through one door that is shut on the title and goes round the
 ## WAR ROOM's question when it has drafts; laid over the map panel, they put
 ## the others and the info screen away. GameShell makes one (`tools`) and keeps
@@ -293,6 +293,32 @@ func open_law(law: String) -> void:
 
 func toggle_learning() -> void:
 	__toggle_page(host.learning_screen())
+
+
+func toggle_economy() -> void:
+	__toggle_page(host.economy_screen())
+
+
+## ECONOMY open on the province `province`, "" for the realm.
+func open_economy(province: String) -> void:
+	if not __door(open_economy.bind(province)):
+		return
+	if not host.economy_screen().visible:
+		toggle_economy()
+	host.economy_screen().show_place(province)
+
+
+## The list of manors out and the map looking at the province `province`: what the ECONOMY page asks for when a
+## mill is to be built (the list names every manor of the realm; it cannot be narrowed to one province).
+func open_manors(province: String) -> void:
+	host.economy_screen().close()
+	host.set_manor_view(true)
+	var screen := host.reign_screen()
+	if screen == null:
+		return
+	var view := screen.map3d_view()
+	if view != null:
+		view.look_at_pack(host.session.kernel.data.provinces[province].at)
 
 
 ## The page of the player's own realm in the left column, whatever lay over the map.

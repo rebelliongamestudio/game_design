@@ -1,0 +1,29 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/economy_lever.gd" id="1_lever"]
+
+[node name="EconomyLever" type="HBoxContainer"]
+editor_description = "One thing the king can do about a price (EconomyLever), on the ECONOMY page: its button, and beside it what it brings."
+mouse_filter = 2
+theme_override_constants/separation = 12
+script = ExtResource("1_lever")
+
+[node name="Do" type="Button" parent="."]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(244, 30)
+layout_mode = 2
+size_flags_vertical = 4
+focus_mode = 0
+theme_type_variation = &"CardCommand"
+text = "Build a mill"
+
+[node name="Note" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+autowrap_mode = 3
+theme_override_colors/font_color = Color(0.16862746, 0.12156863, 0.08235294, 1)
+theme_override_constants/line_spacing = -2
+theme_override_font_sizes/font_size = 17
+text = "about 29 gold · brings you 3,462 gold"

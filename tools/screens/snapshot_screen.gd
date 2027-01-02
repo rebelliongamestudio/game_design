@@ -129,6 +129,12 @@ var _laws_give := false
 ## --laws-decree LAW=VALUE@DAYS (with --layer laws): decree that law, then run DAYS days, so the
 ## screen shows a decree part-way home.
 var _laws_decree := ""
+## --economy-at PROVINCE (with --layer economy): the prices page with that province in hand ("first": the crown's
+## own); --economy-arms turns it to arms.
+var _economy_at := ""
+var _economy_arms := false
+## --months N: N months go by before the screen is made, each event answered by its first choice.
+var _months := 0
 ## --speaker <portrait_id> stands that courtier up at the talk sheet on the
 ## conversation screen (their beat of this month's report when they have one,
 ## else a stand-in line), which is the only way a shot can show the sheet and
@@ -560,6 +566,10 @@ func _ready() -> void:
 			_laws_give = true
 		elif args[i] == "--laws-decree":
 			_laws_decree = args[i + 1]
+		elif args[i] == "--economy-at":
+			_economy_at = args[i + 1]
+		elif args[i] == "--months":
+			_months = int(args[i + 1])
 		elif args[i] == "--speaker":
 			_speaker = args[i + 1]
 		elif args[i] == "--event":
@@ -828,6 +838,7 @@ func _ready() -> void:
 	_war_box = args.has("--war-box") or args.has("--war-box-hold")
 	_war_box_hold = args.has("--war-box-hold")
 	_war_supply = args.has("--war-supply")
+	_economy_arms = args.has("--economy-arms")
 	_war_supply_list = args.has("--war-supply-list")
 	_war_edit = args.has("--war-edit")
 	_war_hint = args.has("--war-hint")
@@ -885,6 +896,7 @@ func _ready() -> void:
 			return
 	else:
 		session.run(&"start_campaign", [_seed])
+	__go_by_months(_months)
 	if _summoned:
 		session.fixture(func(s: GameState) -> void: SuiteData.summoned(session.kernel.data, s))
 	if _figure != "":
@@ -1236,6 +1248,21 @@ var _talk: ConversationScene = null
 func _wants_talk() -> bool:
 	return _event != "" or _speaker != "" or _narration > 0 or _debate > 0
 
+## The reign `months` month's ends on, each event answered by its first choice.
+func __go_by_months(months: int) -> void:
+	for month in months:
+		__answer_first()
+		session.run(&"next_tick")
+	if months > 0:
+		__answer_first()
+
+
+func __answer_first() -> void:
+	var waiting := session.kernel.state.court.pending_event
+	if waiting != null:
+		session.run(&"apply_event_choice", [waiting.choices[0].choice_id])
+
+
 ## The court as it is entered; its column stands open for --council alone.
 func _enter_court(court: CourtScreen) -> void:
 	if not _council or _wants_talk():
@@ -1409,6 +1436,12 @@ func _process(delta: float) -> void:
 				for d in (int(at[1]) if at.size() > 1 else 0):
 					session.run(&"advance_day")
 			_root._on_bottom_tab(_layer.to_upper())
+			if _layer.to_upper() == "ECONOMY":
+				if _economy_at != "":
+					_root.economy_screen().show_place(_economy_at if _economy_at != "first"
+						else MapManors.home_province(session.kernel.data, session.kernel.state))
+				if _economy_arms:
+					_root.economy_screen().show_pool("strategic")
 			if _layer.to_upper() == "LAWS" and _laws_page != "":
 				_root._laws_screen.show_page(_laws_page)
 			if _laws_choose != "":

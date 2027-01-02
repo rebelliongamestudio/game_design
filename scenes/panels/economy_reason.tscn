@@ -1,0 +1,51 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/economy_reason.gd" id="1_reason"]
+[ext_resource type="FontVariation" path="res://assets/fonts/roles/figures.tres" id="2_figures"]
+
+[node name="EconomyReason" type="HBoxContainer"]
+editor_description = "One thing that makes a price what it is (EconomyReason), on the ECONOMY page: the gold a cart it adds, in red, or takes off, in green, and its words."
+mouse_filter = 2
+theme_override_constants/separation = 10
+script = ExtResource("1_reason")
+
+[node name="Cell" type="HBoxContainer" parent="."]
+custom_minimum_size = Vector2(36, 0)
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 0
+
+[node name="Dear" type="Label" parent="Cell"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 0
+horizontal_alignment = 2
+theme_override_colors/font_color = Color(0.6117647, 0.16862746, 0.12156863, 1)
+theme_override_fonts/font = ExtResource("2_figures")
+theme_override_constants/line_spacing = -2
+theme_override_font_sizes/font_size = 17
+text = "+2"
+
+[node name="Cheap" type="Label" parent="Cell"]
+unique_name_in_owner = true
+layout_mode = 2
+visible = false
+size_flags_horizontal = 3
+size_flags_vertical = 0
+horizontal_alignment = 2
+theme_override_colors/font_color = Color(0.24705882, 0.35686275, 0.13333334, 1)
+theme_override_fonts/font = ExtResource("2_figures")
+theme_override_constants/line_spacing = -2
+theme_override_font_sizes/font_size = 17
+text = "−2"
+
+[node name="Words" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+autowrap_mode = 3
+theme_override_colors/font_color = Color(0.16862746, 0.12156863, 0.08235294, 1)
+theme_override_constants/line_spacing = -2
+theme_override_font_sizes/font_size = 17
+text = "Bad harvests and ravaged land: less grain comes in"

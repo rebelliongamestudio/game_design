@@ -1,7 +1,7 @@
 @abstract
 class_name MapPage
 extends Control
-## A page over the map that a bookmark of the bottom bar opens and shuts (LAWS, LEARNING, THE BOOKS;
+## A page over the map that a bookmark of the bottom bar opens and shuts (LAWS, LEARNING, ECONOMY, THE BOOKS;
 ## GameShell.pages_made). While it is open it reads the state again after each change,
 ## once a frame, and Esc shuts it before it opens the pause menu. Its look is its scene's.
 

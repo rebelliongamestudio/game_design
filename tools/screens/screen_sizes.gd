@@ -250,6 +250,10 @@ func __tour() -> void:
 		await __open("LAW", (__root.laws_screen().rows()[0] as LawRow).pressed.emit if __root.laws_screen().rows()[0].has_signal("pressed") else func() -> void: pass)
 	tab.call("LAWS")
 	await __learning(tab)
+	await __open("ECONOMY", tab.bind("ECONOMY"))
+	await __open("ECONOMY PROVINCE", __root.economy_screen().show_place.bind(home))
+	await __open("ECONOMY ARMS", __root.economy_screen().show_pool.bind("strategic"))
+	tab.call("ECONOMY")
 	await __open("BOOKS", tab.bind("BOOKS"))
 	for entry in LookTables.all().book_entries:
 		await __open("BOOK", __root.books_screen().show_entry.bind(entry.code))

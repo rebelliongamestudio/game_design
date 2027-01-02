@@ -1,0 +1,153 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/economy_province.gd" id="1_province"]
+[ext_resource type="FontVariation" path="res://assets/fonts/roles/figures.tres" id="2_figures"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_row"]
+bg_color = Color(0.47843137, 0.3529412, 0.22745098, 0.06)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.47843137, 0.3529412, 0.22745098, 0.35)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_over"]
+bg_color = Color(0.47843137, 0.3529412, 0.22745098, 0.16)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.47843137, 0.3529412, 0.22745098, 0.6)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_chosen"]
+bg_color = Color(0.8784314, 0.7607843, 0.48235294, 0.75)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.47843137, 0.3019608, 0.12156863, 1)
+
+[node name="EconomyProvince" type="Button"]
+editor_description = "A row of the ECONOMY page's table (EconomyProvince): a province, or the whole realm. The whole row is pressed."
+custom_minimum_size = Vector2(0, 27)
+focus_mode = 0
+theme_override_styles/normal = SubResource("StyleBoxFlat_row")
+theme_override_styles/hover = SubResource("StyleBoxFlat_over")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_chosen")
+theme_override_styles/hover_pressed = SubResource("StyleBoxFlat_chosen")
+toggle_mode = true
+script = ExtResource("1_province")
+
+[node name="Row" type="HBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 8.0
+offset_right = -8.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="Named" type="Label" parent="Row"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+clip_text = true
+theme_override_colors/font_color = Color(0.16862746, 0.12156863, 0.08235294, 1)
+theme_override_constants/line_spacing = -2
+theme_override_font_sizes/font_size = 17
+text = "The whole realm"
+
+[node name="BreadGold" type="Label" parent="Row"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(44, 0)
+size_flags_vertical = 4
+horizontal_alignment = 2
+theme_override_colors/font_color = Color(0.16862746, 0.12156863, 0.08235294, 1)
+theme_override_fonts/font = ExtResource("2_figures")
+theme_override_constants/line_spacing = -2
+theme_override_font_sizes/font_size = 17
+text = "29"
+
+[node name="BreadTrend" type="HBoxContainer" parent="Row"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(14, 0)
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 0
+
+[node name="Up" type="Label" parent="Row/BreadTrend"]
+layout_mode = 2
+visible = false
+size_flags_horizontal = 3
+mouse_filter = 1
+tooltip_text = "Dearer than a month ago."
+horizontal_alignment = 1
+theme_override_colors/font_color = Color(0.6117647, 0.16862746, 0.12156863, 1)
+theme_override_constants/line_spacing = -2
+theme_override_font_sizes/font_size = 17
+text = "↑"
+
+[node name="Down" type="Label" parent="Row/BreadTrend"]
+layout_mode = 2
+visible = false
+size_flags_horizontal = 3
+mouse_filter = 1
+tooltip_text = "Cheaper than a month ago."
+horizontal_alignment = 1
+theme_override_colors/font_color = Color(0.24705882, 0.35686275, 0.13333334, 1)
+theme_override_constants/line_spacing = -2
+theme_override_font_sizes/font_size = 17
+text = "↓"
+
+[node name="Gap" type="Control" parent="Row"]
+custom_minimum_size = Vector2(8, 0)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="ArmsGold" type="Label" parent="Row"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(44, 0)
+size_flags_vertical = 4
+horizontal_alignment = 2
+theme_override_colors/font_color = Color(0.16862746, 0.12156863, 0.08235294, 1)
+theme_override_fonts/font = ExtResource("2_figures")
+theme_override_constants/line_spacing = -2
+theme_override_font_sizes/font_size = 17
+text = "80"
+
+[node name="ArmsTrend" type="HBoxContainer" parent="Row"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(14, 0)
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 0
+
+[node name="Up" type="Label" parent="Row/ArmsTrend"]
+layout_mode = 2
+visible = false
+size_flags_horizontal = 3
+mouse_filter = 1
+tooltip_text = "Dearer than a month ago."
+horizontal_alignment = 1
+theme_override_colors/font_color = Color(0.6117647, 0.16862746, 0.12156863, 1)
+theme_override_constants/line_spacing = -2
+theme_override_font_sizes/font_size = 17
+text = "↑"
+
+[node name="Down" type="Label" parent="Row/ArmsTrend"]
+layout_mode = 2
+visible = false
+size_flags_horizontal = 3
+mouse_filter = 1
+tooltip_text = "Cheaper than a month ago."
+horizontal_alignment = 1
+theme_override_colors/font_color = Color(0.24705882, 0.35686275, 0.13333334, 1)
+theme_override_constants/line_spacing = -2
+theme_override_font_sizes/font_size = 17
+text = "↓"

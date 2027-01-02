@@ -98,7 +98,7 @@ func __look() -> void:
 	assert_eq(session.clock.speed, 0, "the clock stands for %s" % on_sheet)
 	var over := [root.report_popup(), root.battles.report_panel, root.battles.encounter, root.battles.parley, root.battles.tactics,
 		root.battles.panel, root.cards.card(), root.pause_menu(), root.ledger_screen(), root.war_room_screen(),
-		root.missive_screen(), root.laws_screen()].filter(func(o: CanvasItem) -> bool: return o != null and o.visible)
+		root.missive_screen(), root.laws_screen(), root.economy_screen()].filter(func(o: CanvasItem) -> bool: return o != null and o.visible)
 	assert_eq(over, [], "%s opens over nothing" % on_sheet)
 	assert_true(session.kernel.query(&"pending_decision").is_empty(), "nor while a battle asks")
 

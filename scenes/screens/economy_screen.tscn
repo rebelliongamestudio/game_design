@@ -1,0 +1,572 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/economy_screen.gd" id="1_page"]
+[ext_resource type="StyleBox" uid="uid://v3vusure1mms" path="res://assets/2D/ui/panels/styles/leather_info.tres" id="2_leather"]
+[ext_resource type="StyleBox" path="res://assets/2D/ui/war_table/styles/law_sheet.tres" id="3_paper"]
+[ext_resource type="Theme" path="res://assets/2D/ui/theme/paper_theme.tres" id="4_theme"]
+[ext_resource type="FontVariation" path="res://assets/fonts/roles/header.tres" id="5_header"]
+[ext_resource type="FontVariation" path="res://assets/fonts/roles/body.tres" id="6_body"]
+[ext_resource type="PackedScene" path="res://scenes/panels/economy_province.tscn" id="7_row"]
+[ext_resource type="Script" path="res://scripts/ui/scroll_fade.gd" id="8_fade"]
+
+[sub_resource type="ButtonGroup" id="ButtonGroup_pool"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_head"]
+content_margin_bottom = 3.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_sorted"]
+content_margin_bottom = 3.0
+bg_color = Color(0, 0, 0, 0)
+border_width_bottom = 2
+border_color = Color(0.16862746, 0.12156863, 0.08235294, 1)
+
+[node name="EconomyScreen" type="Control"]
+editor_description = "The prices (EconomyScreen): GameRoot toggles it from the ECONOMY tab. Its root and Dim let clicks through, and the frame stops short of the top bar and the bottom bar, so both stay usable while it is open."
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1_page")
+
+[node name="Dim" type="ColorRect" parent="."]
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = 64.0
+offset_bottom = -56.0
+mouse_filter = 2
+color = Color(0.02, 0.015, 0.01, 0.62)
+
+[node name="Frame" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 48.0
+offset_top = 72.0
+offset_right = -48.0
+offset_bottom = -64.0
+theme_override_styles/panel = ExtResource("2_leather")
+
+[node name="Col" type="VBoxContainer" parent="Frame"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Head" type="HBoxContainer" parent="Frame/Col"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Title" type="Label" parent="Frame/Col/Head"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"TitleLabel"
+text = "Economy"
+
+[node name="Bread" type="Button" parent="Frame/Col/Head"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(92, 0)
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"Command"
+toggle_mode = true
+button_pressed = true
+button_group = SubResource("ButtonGroup_pool")
+text = "Bread"
+
+[node name="Arms" type="Button" parent="Frame/Col/Head"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(92, 0)
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"Command"
+toggle_mode = true
+button_group = SubResource("ButtonGroup_pool")
+text = "Arms"
+
+[node name="Gap" type="Control" parent="Frame/Col/Head"]
+custom_minimum_size = Vector2(24, 0)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Close" type="Button" parent="Frame/Col/Head"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"Command"
+text = "Close"
+
+[node name="Sheet" type="PanelContainer" parent="Frame/Col"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+theme = ExtResource("4_theme")
+theme_override_styles/panel = ExtResource("3_paper")
+metadata/paper_ground = Color(0.9137255, 0.8627451, 0.7529412, 1)
+
+[node name="Columns" type="HBoxContainer" parent="Frame/Col/Sheet"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Realm" type="VBoxContainer" parent="Frame/Col/Sheet/Columns"]
+custom_minimum_size = Vector2(224, 0)
+layout_mode = 2
+theme_override_constants/separation = 3
+
+[node name="RealmHead" type="Label" parent="Frame/Col/Sheet/Columns/Realm"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.47843137, 0.10980392, 0.09019608, 1)
+theme_override_fonts/font = ExtResource("5_header")
+theme_override_constants/line_spacing = -2
+theme_override_font_sizes/font_size = 23
+text = "The realm"
+
+[node name="BreadGap" type="Control" parent="Frame/Col/Sheet/Columns/Realm"]
+custom_minimum_size = Vector2(0, 4)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="BreadName" type="Label" parent="Frame/Col/Sheet/Columns/Realm"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.36078432, 0.27843139, 0.19215687, 1)
+theme_override_constants/line_spacing = -2
+theme_override_font_sizes/font_size = 15
+text = "Civil goods"
+
+[node name="BreadLine" type="HBoxContainer" parent="Frame/Col/Sheet/Columns/Realm"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="BreadPrice" type="Label" parent="Frame/Col/Sheet/Columns/Realm/BreadLine"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.16862746, 0.12156863, 0.08235294, 1)
+theme_override_constants/line_spacing = -2
+theme_override_font_sizes/font_size = 19
+text = "25 gold a cart"
+
+[node name="BreadTrend" type="HBoxContainer" parent="Frame/Col/Sheet/Columns/Realm/BreadLine"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(14, 0)
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 0
+
+[node name="Up" type="Label" parent="Frame/Col/Sheet/Columns/Realm/BreadLine/BreadTrend"]
+layout_mode = 2
+visible = false
+size_flags_horizontal = 3
+mouse_filter = 1
+tooltip_text = "Dearer than a month ago."
+horizontal_alignment = 1
+theme_override_colors/font_color = Color(0.6117647, 0.16862746, 0.12156863, 1)
+theme_override_constants/line_spacing = -2
+theme_override_font_sizes/font_size = 17
+text = "↑"
+
+[node name="Down" type="Label" parent="Frame/Col/Sheet/Columns/Realm/BreadLine/BreadTrend"]
+layout_mode = 2
+visible = false
+size_flags_horizontal = 3
+mouse_filter = 1
+tooltip_text = "Cheaper than a month ago."
+horizontal_alignment = 1
+theme_override_colors/font_color = Color(0.24705882, 0.35686275, 0.13333334, 1)
+theme_override_constants/line_spacing = -2
+theme_override_font_sizes/font_size = 17
+text = "↓"
+
+[node name="BreadStock" type="Label" parent="Frame/Col/Sheet/Columns/Realm"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.36078432, 0.27843139, 0.19215687, 1)
+theme_override_constants/line_spacing = -2
+theme_override_font_sizes/font_size = 17
+text = "Stock for 2.3 months"
+
+[node name="ArmsGap" type="Control" parent="Frame/Col/Sheet/Columns/Realm"]
+custom_minimum_size = Vector2(0, 4)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="ArmsName" type="Label" parent="Frame/Col/Sheet/Columns/Realm"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.36078432, 0.27843139, 0.19215687, 1)
+theme_override_constants/line_spacing = -2
+theme_override_font_sizes/font_size = 15
+text = "Strategic goods"
+
+[node name="ArmsLine" type="HBoxContainer" parent="Frame/Col/Sheet/Columns/Realm"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="ArmsPrice" type="Label" parent="Frame/Col/Sheet/Columns/Realm/ArmsLine"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.16862746, 0.12156863, 0.08235294, 1)
+theme_override_constants/line_spacing = -2
+theme_override_font_sizes/font_size = 19
+text = "70 gold a cart"
+
+[node name="ArmsTrend" type="HBoxContainer" parent="Frame/Col/Sheet/Columns/Realm/ArmsLine"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(14, 0)
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 0
+
+[node name="Up" type="Label" parent="Frame/Col/Sheet/Columns/Realm/ArmsLine/ArmsTrend"]
+layout_mode = 2
+visible = false
+size_flags_horizontal = 3
+mouse_filter = 1
+tooltip_text = "Dearer than a month ago."
+horizontal_alignment = 1
+theme_override_colors/font_color = Color(0.6117647, 0.16862746, 0.12156863, 1)
+theme_override_constants/line_spacing = -2
+theme_override_font_sizes/font_size = 17
+text = "↑"
+
+[node name="Down" type="Label" parent="Frame/Col/Sheet/Columns/Realm/ArmsLine/ArmsTrend"]
+layout_mode = 2
+visible = false
+size_flags_horizontal = 3
+mouse_filter = 1
+tooltip_text = "Cheaper than a month ago."
+horizontal_alignment = 1
+theme_override_colors/font_color = Color(0.24705882, 0.35686275, 0.13333334, 1)
+theme_override_constants/line_spacing = -2
+theme_override_font_sizes/font_size = 17
+text = "↓"
+
+[node name="ArmsStock" type="Label" parent="Frame/Col/Sheet/Columns/Realm"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.36078432, 0.27843139, 0.19215687, 1)
+theme_override_constants/line_spacing = -2
+theme_override_font_sizes/font_size = 17
+text = "Stock for 2.3 months"
+
+[node name="StoresGap" type="Control" parent="Frame/Col/Sheet/Columns/Realm"]
+custom_minimum_size = Vector2(0, 8)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="StoresHead" type="Label" parent="Frame/Col/Sheet/Columns/Realm"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.47843137, 0.10980392, 0.09019608, 1)
+theme_override_fonts/font = ExtResource("5_header")
+theme_override_constants/line_spacing = -2
+theme_override_font_sizes/font_size = 17
+text = "Your stores"
+
+[node name="BreadKept" type="HBoxContainer" parent="Frame/Col/Sheet/Columns/Realm"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="BreadStoreName" type="Label" parent="Frame/Col/Sheet/Columns/Realm/BreadKept"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_colors/font_color = Color(0.36078432, 0.27843139, 0.19215687, 1)
+theme_override_constants/line_spacing = -2
+theme_override_font_sizes/font_size = 17
+text = "Civil goods"
+
+[node name="BreadStore" type="Label" parent="Frame/Col/Sheet/Columns/Realm/BreadKept"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.16862746, 0.12156863, 0.08235294, 1)
+theme_override_constants/line_spacing = -2
+theme_override_font_sizes/font_size = 17
+text = "200 carts"
+
+[node name="ArmsKept" type="HBoxContainer" parent="Frame/Col/Sheet/Columns/Realm"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="ArmsStoreName" type="Label" parent="Frame/Col/Sheet/Columns/Realm/ArmsKept"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_colors/font_color = Color(0.36078432, 0.27843139, 0.19215687, 1)
+theme_override_constants/line_spacing = -2
+theme_override_font_sizes/font_size = 17
+text = "Strategic goods"
+
+[node name="ArmsStore" type="Label" parent="Frame/Col/Sheet/Columns/Realm/ArmsKept"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.16862746, 0.12156863, 0.08235294, 1)
+theme_override_constants/line_spacing = -2
+theme_override_font_sizes/font_size = 17
+text = "200 carts"
+
+[node name="Space" type="Control" parent="Frame/Col/Sheet/Columns/Realm"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="LawsLine" type="Label" parent="Frame/Col/Sheet/Columns/Realm"]
+unique_name_in_owner = true
+layout_mode = 2
+autowrap_mode = 3
+theme_override_colors/font_color = Color(0.16862746, 0.12156863, 0.08235294, 1)
+theme_override_constants/line_spacing = -2
+theme_override_font_sizes/font_size = 17
+text = "Tariff 3 · Grain: left to the market"
+
+[node name="Laws" type="Button" parent="Frame/Col/Sheet/Columns/Realm"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(120, 28)
+layout_mode = 2
+size_flags_horizontal = 0
+focus_mode = 0
+theme_type_variation = &"CardCommand"
+text = "Laws"
+
+[node name="NoteGap" type="Control" parent="Frame/Col/Sheet/Columns/Realm"]
+custom_minimum_size = Vector2(0, 4)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="NoteRule" type="ColorRect" parent="Frame/Col/Sheet/Columns/Realm"]
+custom_minimum_size = Vector2(0, 1)
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.47843137, 0.3529412, 0.22745098, 0.4)
+
+[node name="TwoGoods" type="Label" parent="Frame/Col/Sheet/Columns/Realm"]
+layout_mode = 2
+autowrap_mode = 3
+theme_override_colors/font_color = Color(0.36078432, 0.27843139, 0.19215687, 1)
+theme_override_constants/line_spacing = -2
+theme_override_font_sizes/font_size = 17
+text = "There are only two goods in the books. Bread, wheat, weapons and leather are how they look, not goods of their own."
+
+[node name="Foot" type="Control" parent="Frame/Col/Sheet/Columns/Realm"]
+custom_minimum_size = Vector2(0, 8)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="RuleLeft" type="ColorRect" parent="Frame/Col/Sheet/Columns"]
+custom_minimum_size = Vector2(1, 0)
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.47843137, 0.3529412, 0.22745098, 0.4)
+
+[node name="Middle" type="ScrollContainer" parent="Frame/Col/Sheet/Columns"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+horizontal_scroll_mode = 0
+
+[node name="Words" type="VBoxContainer" parent="Frame/Col/Sheet/Columns/Middle"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = 5
+
+[node name="Why" type="Label" parent="Frame/Col/Sheet/Columns/Middle/Words"]
+unique_name_in_owner = true
+layout_mode = 2
+autowrap_mode = 3
+theme_override_colors/font_color = Color(0.47843137, 0.10980392, 0.09019608, 1)
+theme_override_fonts/font = ExtResource("5_header")
+theme_override_constants/line_spacing = -2
+theme_override_font_sizes/font_size = 23
+text = "Why bread is dear"
+
+[node name="Place" type="Label" parent="Frame/Col/Sheet/Columns/Middle/Words"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.36078432, 0.27843139, 0.19215687, 1)
+theme_override_constants/line_spacing = -2
+theme_override_font_sizes/font_size = 17
+text = "The realm"
+
+[node name="Price" type="Label" parent="Frame/Col/Sheet/Columns/Middle/Words"]
+unique_name_in_owner = true
+layout_mode = 2
+autowrap_mode = 3
+theme_override_colors/font_color = Color(0.16862746, 0.12156863, 0.08235294, 1)
+theme_override_constants/line_spacing = -2
+theme_override_font_sizes/font_size = 17
+text = "29 gold a cart. In an ordinary year it is 20."
+
+[node name="Reasons" type="VBoxContainer" parent="Frame/Col/Sheet/Columns/Middle/Words"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 2
+
+[node name="Nothing" type="Label" parent="Frame/Col/Sheet/Columns/Middle/Words"]
+unique_name_in_owner = true
+layout_mode = 2
+visible = false
+theme_override_colors/font_color = Color(0.36078432, 0.27843139, 0.19215687, 1)
+theme_override_constants/line_spacing = -2
+theme_override_font_sizes/font_size = 17
+text = "Nothing pulls at it."
+
+[node name="AheadRule" type="ColorRect" parent="Frame/Col/Sheet/Columns/Middle/Words"]
+custom_minimum_size = Vector2(0, 1)
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.47843137, 0.3529412, 0.22745098, 0.4)
+
+[node name="Ahead" type="Label" parent="Frame/Col/Sheet/Columns/Middle/Words"]
+unique_name_in_owner = true
+layout_mode = 2
+autowrap_mode = 3
+theme_override_colors/font_color = Color(0.16862746, 0.12156863, 0.08235294, 1)
+theme_override_constants/line_spacing = -2
+theme_override_font_sizes/font_size = 17
+text = "As things stand, about 31 gold in two months."
+
+[node name="Levers" type="VBoxContainer" parent="Frame/Col/Sheet/Columns/Middle/Words"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 138)
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="Told" type="Label" parent="Frame/Col/Sheet/Columns/Middle/Words"]
+unique_name_in_owner = true
+layout_mode = 2
+visible = false
+autowrap_mode = 3
+theme_override_colors/font_color = Color(0.16862746, 0.12156863, 0.08235294, 1)
+theme_override_constants/line_spacing = -2
+theme_override_font_sizes/font_size = 17
+text = "200 carts sold"
+
+[node name="RuleRight" type="ColorRect" parent="Frame/Col/Sheet/Columns"]
+custom_minimum_size = Vector2(1, 0)
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.47843137, 0.3529412, 0.22745098, 0.4)
+
+[node name="Table" type="VBoxContainer" parent="Frame/Col/Sheet/Columns"]
+custom_minimum_size = Vector2(290, 0)
+layout_mode = 2
+theme_override_constants/separation = 3
+
+[node name="HeadsEdge" type="MarginContainer" parent="Frame/Col/Sheet/Columns/Table"]
+layout_mode = 2
+theme_override_constants/margin_left = 8
+theme_override_constants/margin_right = 26
+theme_override_constants/margin_top = 0
+theme_override_constants/margin_bottom = 0
+
+[node name="Heads" type="HBoxContainer" parent="Frame/Col/Sheet/Columns/Table/HeadsEdge"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="NameHead" type="Button" parent="Frame/Col/Sheet/Columns/Table/HeadsEdge/Heads"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+alignment = 0
+focus_mode = 0
+theme_override_colors/font_color = Color(0.36078432, 0.27843139, 0.19215687, 1)
+theme_override_colors/font_hover_color = Color(0.16862746, 0.12156863, 0.08235294, 1)
+theme_override_colors/font_pressed_color = Color(0.16862746, 0.12156863, 0.08235294, 1)
+theme_override_colors/font_hover_pressed_color = Color(0.16862746, 0.12156863, 0.08235294, 1)
+theme_override_fonts/font = ExtResource("6_body")
+theme_override_font_sizes/font_size = 15
+theme_override_styles/normal = SubResource("StyleBoxEmpty_head")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_head")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_sorted")
+theme_override_styles/hover_pressed = SubResource("StyleBoxFlat_sorted")
+toggle_mode = true
+text = "Province"
+
+[node name="BreadHead" type="Button" parent="Frame/Col/Sheet/Columns/Table/HeadsEdge/Heads"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(44, 0)
+alignment = 2
+focus_mode = 0
+theme_override_colors/font_color = Color(0.36078432, 0.27843139, 0.19215687, 1)
+theme_override_colors/font_hover_color = Color(0.16862746, 0.12156863, 0.08235294, 1)
+theme_override_colors/font_pressed_color = Color(0.16862746, 0.12156863, 0.08235294, 1)
+theme_override_colors/font_hover_pressed_color = Color(0.16862746, 0.12156863, 0.08235294, 1)
+theme_override_fonts/font = ExtResource("6_body")
+theme_override_font_sizes/font_size = 15
+theme_override_styles/normal = SubResource("StyleBoxEmpty_head")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_head")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_sorted")
+theme_override_styles/hover_pressed = SubResource("StyleBoxFlat_sorted")
+toggle_mode = true
+text = "Bread"
+
+[node name="HeadGap" type="Control" parent="Frame/Col/Sheet/Columns/Table/HeadsEdge/Heads"]
+custom_minimum_size = Vector2(26, 0)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="ArmsHead" type="Button" parent="Frame/Col/Sheet/Columns/Table/HeadsEdge/Heads"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(44, 0)
+alignment = 2
+focus_mode = 0
+theme_override_colors/font_color = Color(0.36078432, 0.27843139, 0.19215687, 1)
+theme_override_colors/font_hover_color = Color(0.16862746, 0.12156863, 0.08235294, 1)
+theme_override_colors/font_pressed_color = Color(0.16862746, 0.12156863, 0.08235294, 1)
+theme_override_colors/font_hover_pressed_color = Color(0.16862746, 0.12156863, 0.08235294, 1)
+theme_override_fonts/font = ExtResource("6_body")
+theme_override_font_sizes/font_size = 15
+theme_override_styles/normal = SubResource("StyleBoxEmpty_head")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_head")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_sorted")
+theme_override_styles/hover_pressed = SubResource("StyleBoxFlat_sorted")
+toggle_mode = true
+text = "Arms"
+
+[node name="RealmRow" parent="Frame/Col/Sheet/Columns/Table" instance=ExtResource("7_row")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="TableRule" type="ColorRect" parent="Frame/Col/Sheet/Columns/Table"]
+custom_minimum_size = Vector2(0, 1)
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.47843137, 0.3529412, 0.22745098, 0.4)
+
+[node name="List" type="ScrollContainer" parent="Frame/Col/Sheet/Columns/Table"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="Provinces" type="VBoxContainer" parent="Frame/Col/Sheet/Columns/Table/List"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 2
+
+[node name="Over" type="Control" parent="Frame/Col/Sheet"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="MiddleFade" type="Control" parent="Frame/Col/Sheet/Over" node_paths=PackedStringArray("scroll")]
+layout_mode = 0
+mouse_filter = 2
+script = ExtResource("8_fade")
+scroll = NodePath("../../Columns/Middle")
+
+[node name="ListFade" type="Control" parent="Frame/Col/Sheet/Over" node_paths=PackedStringArray("scroll")]
+layout_mode = 0
+mouse_filter = 2
+script = ExtResource("8_fade")
+scroll = NodePath("../../Columns/Table/List")

@@ -21,7 +21,8 @@ const COURT_SCENE := preload("res://scenes/screens/court.tscn")
 ## worker threads (BootLoads).
 const OVERLAY_SCENES := ["res://scenes/screens/ledger_screen.tscn", "res://scenes/screens/war_room_screen.tscn",
 	"res://scenes/screens/missive_screen.tscn", "res://scenes/screens/laws_screen.tscn",
-	"res://scenes/screens/learning_screen.tscn", "res://scenes/screens/books_screen.tscn",
+	"res://scenes/screens/learning_screen.tscn", "res://scenes/screens/economy_screen.tscn",
+	"res://scenes/screens/books_screen.tscn",
 	"res://scenes/panels/missive_report_popup.tscn", "res://scenes/screens/info_screen.tscn",
 	"res://scenes/hud/bottom_bar.tscn", "res://scenes/hud/news_ticker.tscn", "res://scenes/screens/pause_menu.tscn",
 	"res://scenes/hud/waiting_line.tscn",
@@ -42,6 +43,8 @@ var _recruitment_panel: Control
 var _laws_screen: LawsScreen  ## null until it is made: overlay_steps, or its first opening
 ## What the realm learns: toggled by its tab, as the laws are.
 var _learning_screen: LearningScreen
+## The prices: toggled by its tab.
+var _economy_screen: EconomyScreen  ## null until it is made: overlay_steps, or its first opening
 ## THE BOOKS, the game's reference: toggled by its tab.
 var _books_screen: BooksScreen  ## null until it is made: overlay_steps, or its first opening
 var _report_popup: MissiveReportPopup
@@ -87,14 +90,14 @@ signal overlays_ready
 var _overlays_made := false
 
 ## The overlay steps in the order they are made; each is one frame when stepwise. Heavy ones stand alone
-## (measured). The WAR ROOM, LAWS and THE BOOKS are made here only when stepwise, as in play: the loading wheel
-## covers what they take, which a player would feel at the first press. Made all at once (a test, a tool), they
-## wait until somebody opens them.
+## (measured). The WAR ROOM, LAWS, ECONOMY and THE BOOKS are made here only when stepwise, as in play: the loading
+## wheel covers what they take, which a player would feel at the first press. Made all at once (a test, a tool),
+## they wait until somebody opens them.
 func overlay_steps() -> Array[Callable]:
 	var out: Array[Callable] = [_make_ledger, _make_missive, _make_learning, _make_report_popup, _make_info,
 		_make_bottom_bar, _make_news_ticker, _make_waiting_line, _make_fps_counter, _build_pause_menu]
 	if stepwise_overlays:
-		out.append_array([war_room_screen, laws_screen, books_screen])
+		out.append_array([war_room_screen, laws_screen, economy_screen, books_screen])
 		out.append_array(WarSheetInk.pack_works(session.kernel.data))   # which the WAR ROOM would wait for
 	out.append(_finish_overlays)
 	return out
@@ -130,7 +133,7 @@ func overlays_are_ready() -> bool:
 
 # --- Overlays ---------------------------------------------------------------
 # The panels that live above whichever screen shows, made once (most at
-# launch, overlay_steps(); others on first use: the WAR ROOM, LAWS, THE BOOKS,
+# launch, overlay_steps(); others on first use: the WAR ROOM, LAWS, ECONOMY, THE BOOKS,
 # the recruitment window, the Graphics page) and kept across screen swaps.
 # Each is made by new_overlay and placed by place_overlay, which records
 # what it does when the screen beneath it changes (its switch rule, used by
@@ -183,7 +186,7 @@ func __shown_off_title(o: CanvasItem) -> Callable:
 func _overlays_in_order() -> Array[Node]:
 	return [_bottom_bar, _news_ticker, battles.strip, battles.orders,
 		battles.encounter, battles.parley, battles.tactics, battles.panel, _info_screen, _ledger_screen, _war_room_screen,
-		_missive_screen, _laws_screen, _learning_screen, _books_screen, _recruitment_panel, battles.report_panel, battles.prisoner_panel, battles.dossier, _waiting_line, cards.card(), _report_popup, _pause_menu, _graphics_page, _saves_page]
+		_missive_screen, _laws_screen, _learning_screen, _economy_screen, _books_screen, _recruitment_panel, battles.report_panel, battles.prisoner_panel, battles.dossier, _waiting_line, cards.card(), _report_popup, _pause_menu, _graphics_page, _saves_page]
 
 ## Puts the overlays back in their stacking order, topmost last.
 func raise_overlays() -> void:
@@ -218,7 +221,7 @@ func is_under_window() -> bool:
 ## The pages, which the player shuts himself; those not made yet are null.
 func __pages() -> Array[Node]:
 	return [_info_screen, _ledger_screen, _war_room_screen, _missive_screen, _laws_screen, _learning_screen,
-		_books_screen, _recruitment_panel, battles.report_panel, battles.prisoner_panel, battles.dossier]
+		_economy_screen, _books_screen, _recruitment_panel, battles.report_panel, battles.prisoner_panel, battles.dossier]
 
 ## Whether a page stands over the reign's screen.
 func is_page_open() -> bool:
@@ -322,6 +325,14 @@ func _make_learning() -> void:
 	place_overlay(_learning_screen, func(_s: State) -> void: _learning_screen.close())
 	session.on(&"revision", tools.refresh_learning_badge)
 
+func _make_economy() -> void:
+	_economy_screen = new_overlay("res://scenes/screens/economy_screen.tscn", "EconomyScreen", true)
+	_economy_screen.laws_wanted.connect(tools.open_law)
+	_economy_screen.manors_wanted.connect(tools.open_manors)
+	place_overlay(_economy_screen, func(_s: State) -> void: _economy_screen.close())
+	_economy_screen.above = __windows_over_pages()
+	raise_from(_economy_screen)
+
 func _make_books() -> void:
 	_books_screen = new_overlay("res://scenes/screens/books_screen.tscn", "BooksScreen", true)
 	place_overlay(_books_screen, func(_s: State) -> void: _books_screen.close())
@@ -411,7 +422,7 @@ func fps_counter() -> FpsCounter:
 	return _fps_counter
 
 # --- The tools over the map --------------------------------------------------
-# LEDGER, WAR ROOM, MISSIVE, LAWS, LEARNING and THE BOOKS lie over the map one at a time: each
+# LEDGER, WAR ROOM, MISSIVE, LAWS, LEARNING, ECONOMY and THE BOOKS lie over the map one at a time: each
 # toggle passes the same door and puts the others (and the info screen) away.
 
 
@@ -453,6 +464,13 @@ func learning_screen() -> LearningScreen:
 	return _learning_screen
 
 
+## ECONOMY, made when it is first asked for.
+func economy_screen() -> EconomyScreen:
+	if _economy_screen == null:
+		_make_economy()
+	return _economy_screen
+
+
 ## THE BOOKS, made when they are first asked for: to ask whether they are open, books_are_open.
 func books_screen() -> BooksScreen:
 	if _books_screen == null:
@@ -464,10 +482,10 @@ func books_are_open() -> bool:
 	return _books_screen != null and _books_screen.visible
 
 
-## The pages that a bookmark opens over the map, those made so far: LAWS, LEARNING and THE BOOKS.
+## The pages that a bookmark opens over the map, those made so far: LAWS, LEARNING, ECONOMY and THE BOOKS.
 func pages_made() -> Array[MapPage]:
 	var out: Array[MapPage] = []
-	for page: MapPage in [_laws_screen, _learning_screen, _books_screen]:
+	for page: MapPage in [_laws_screen, _learning_screen, _economy_screen, _books_screen]:
 		if page != null:
 			out.append(page)
 	return out
@@ -478,7 +496,7 @@ func report_popup() -> MissiveReportPopup:
 
 
 ## Bottom bar routing: HEIGHTS and MANORS switch the map's view (closing
-## every overlay); LEDGER, WAR ROOM, MISSIVE, LAWS, LEARNING and BOOKS toggle their screens;
+## every overlay); LEDGER, WAR ROOM, MISSIVE, LAWS, LEARNING, ECONOMY and BOOKS toggle their screens;
 ## the rest open their info table.
 func _on_bottom_tab(tab: String) -> void:
 	if tab != "WAR ROOM" and tools.room_must_ask():
@@ -514,6 +532,8 @@ func _on_bottom_tab(tab: String) -> void:
 			tools.toggle_laws()
 		"LEARNING":
 			tools.toggle_learning()
+		"ECONOMY":
+			tools.toggle_economy()
 		"BOOKS":
 			tools.toggle_books()
 		_:

@@ -43,9 +43,9 @@ func __load(root: GameRoot) -> void:
 	await wait_process_frames(3)
 
 
-## LAWS and THE BOOKS, which are made when they are first asked for.
+## LAWS, ECONOMY and THE BOOKS, which are made when they are first asked for.
 func __make_pages(root: GameRoot) -> void:
-	assert_false(root.laws_screen().visible or root.books_screen().visible, "made, not opened")
+	assert_false(root.laws_screen().visible or root.economy_screen().visible or root.books_screen().visible, "made, not opened")
 
 
 ## Every overlay the shell knows, those made on first use too, so a window added later is asked as well.
