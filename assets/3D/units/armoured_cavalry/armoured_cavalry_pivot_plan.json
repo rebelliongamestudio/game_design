@@ -1,0 +1,14 @@
+{
+ "note": "Read by Map3DHorsePivot. Same keys, meaning and values as cavalry_pivot_plan.json, whose horse and canter these are.",
+ "march_phase": 0.2708333333333333,
+ "step_deg": 15.0,
+ "lift_m": 0.06,
+ "support_m": 0.003,
+ "blend": 0.25,
+ "rider_root": "Saddle",
+ "lift_share": 0.4,
+ "patch_share": 0.8,
+ "patch_band_m": 0.005,
+ "stand_clip": "MARCH",
+ "body": "armoured_cavalry"
+}

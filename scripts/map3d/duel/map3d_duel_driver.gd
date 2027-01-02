@@ -124,7 +124,7 @@ func fall(child: Map3DPiece, art: FigureArt, tune: Map3DDuelTune, battle := -1, 
 
 ## The fights the kernel fights today, each with the front figures of its two blocks that are drawn
 ## and stand in their places. Those who strike with no foe of their own before them are `loose`: a
-## storm's stormers, who strike at the defences, and a main block whose arm has no duel (the king's).
+## storm's stormers, who strike at the defences, and a main block whose arm has no duel (the artillery's).
 static func gather(game: Map3DGameView, pieces: Dictionary) -> Array[Map3DDuelPairing.Fight]:
 	var out: Array[Map3DDuelPairing.Fight] = []
 	var battles: Dictionary[int, bool] = {}

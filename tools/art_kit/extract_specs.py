@@ -65,7 +65,7 @@ UNITS = {
     "militia": dict(FOOT, label="民兵"),
     "archers": dict(FOOT, label="弓兵", unplayed=["DODGE", "DODGE_L", "DODGE_R", "DRAW", "SPRINT"]),
     "cavalry": dict(HORSE, label="骑兵"),
-    "royal": dict(HORSE, label="国王"),
+    "armoured_cavalry": dict(HORSE, label="重甲骑兵"),
     "commander": dict(HORSE, label="指挥官"),
     "courier": dict(HORSE, label="信使", tris=20000, atlas_px=2048),
     "spy": dict(HORSE, label="间谍", tris=28000, unplayed=["WALK"]),

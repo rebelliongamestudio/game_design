@@ -13,9 +13,7 @@ extends RefCounted
 ## vertex touches the seated plane. Legs are solved by Map3DCavalryPivot against hoof frames planted
 ## in the ground (its START frame, turning with the body), so phase 0 and 1 are
 ## MARCH(PLAN.march_phase) exactly. Reads no clock or state.
-##
-## A plan (JSON; its `note` says what each value is) also names where the bones' landmarks come from:
-## `landmarks`, a Map3DRoyalLocomotionSource, or without it the skin's own bind pose (landmarks_of).
+## A plan is a JSON file whose `note` says what each value is.
 
 ## What solving a model's turns starts from (bind), or why it cannot be turned.
 class Bound:
@@ -348,9 +346,7 @@ static func bind(player: AnimationPlayer, skeleton: Skeleton3D, plan_path: Strin
 	if body == null:
 		return Bound.refused("mounted figure has no skinned body mesh")
 	if not body.mesh.has_meta(BOUND):
-		var marks: Dictionary = load(profile.landmarks).landmarks if profile.has("landmarks") \
-			else landmarks_of(skeleton, body.skin)
-		var rest := rest_of(skeleton, body.skin, marks)
+		var rest := rest_of(skeleton, body.skin, landmarks_of(skeleton, body.skin))
 		var hooves: Dictionary = patches(body, profile)
 		skeleton.reset_bone_poses()  # the clips key only some channels: seek the stand from the rest pose
 		var clip: String = profile.stand_clip

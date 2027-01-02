@@ -12,7 +12,7 @@ func before_all() -> void:
 
 
 func _piece(arm: String) -> Map3DPiece:
-	var model := (load("res://scenes/models/units/%s.tscn" % arm) as PackedScene).instantiate() as Node3D
+	var model := (load(GameArt.path(GameArt.ARMY_MODELS, arm)) as PackedScene).instantiate() as Node3D
 	add_child_autofree(model)
 	var piece := Fixture.of_model(arm, model, [Map3DUnits.find_anim(model)])
 	piece.clip.action = "STANDBY"

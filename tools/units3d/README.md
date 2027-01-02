@@ -16,7 +16,7 @@ older layout.
 | cavalry | `assets/3D/units/cavalry/` | `cavalry_arp/` |
 | artillery | `assets/3D/units/artillery/` | `artillery_arp/` |
 | commander (a figure, not an arm) | `assets/3D/units/commander/commander.glb` | `commander_arp/` |
-| royal regiment (the king) | `assets/3D/units/royal/` | `royal_install/` |
+| royal household (the armoured cavalryman) | `assets/3D/units/armoured_cavalry/` | `armoured_cavalry/` (`game_export.py` over `cavalry_arp/`'s) |
 | courier | `assets/3D/units/courier/courier.glb` | model: `courier/` (`build.py` is the one command); rig and clips: `courier_rig/` |
 | scale infantry (the scale soldier: #2474) | `assets/3D/units/scale_infantry/` | `scale_soldier/` (`install.py`) |
 | halberdier (the spearman with a halberd: #1901) | `assets/3D/units/halberdier/` | `halberdier/` (`game_export.py` over `spearman/`'s) |
@@ -31,7 +31,8 @@ Shared by several arms:
 - `soldier_arp/`: the foot arms' turns on the spot, hit reactions, planted blocks and cheer.
 - `archer_arp/`: the post-import scripts the units' `.glb.import` files name, and the transplant of a MARCH from one file to another.
 - `helpers/`: `crisp_atlas.py`, `loop_seam.py`, `shoot_glb.py`, `cloth_mask.py`,
-  `bench_pivot_solve.gd`: atlas, loop, photograph and cloth helpers, and a bench; `quadkit.py`: the quad modelling kit and its `audit_game` gate for a game mesh (`king_camp/` builds with it); `march_gait_review.gd` with `data/cavalry_march_phase.json`: a gait review strip for one
+  `bench_pivot_solve.gd`: atlas, loop, photograph and cloth helpers, and a bench; `glb_io.py`: a .glb read and written as its
+  JSON and its binary part; `march_frames.gd` and `pivot_frames.gd`: pictures of an arm's MARCH over striped ground and of its turns; `quadkit.py`: the quad modelling kit and its `audit_game` gate for a game mesh (`king_camp/` builds with it); `march_gait_review.gd` with `data/cavalry_march_phase.json`: a gait review strip for one
   arm's MARCH against the cavalry contract's measured atlas.
 - `refs/`: the ComfyUI reference sheets (`gen_cavalry_v2.py` holds the graphs and calls;
   `gen_arm_refs.py` and `gen_courier_designs.py` use it).
@@ -92,7 +93,7 @@ of one of them lets the rest of it go. Each folder's README says which of its fi
 
 | Folder or file | Its piece was replaced by | Still used by |
 | --- | --- | --- |
-| `royal_rig/` | `royal_install/` | `courier_rig/` |
+| `royal_rig/` | `armoured_cavalry/` | `courier_rig/` |
 | `cavalry_rig/` | `cavalry_arp/` | `courier_rig/`: `weights.py` alone |
 | `cavalry_tripo/` | `cavalry_arp/` | `cavalry_rig/`: its table of parts alone |
 | `infantry_tripo/`, `infantry_blueprint/` | `infantry_arp/` | nothing but each other |

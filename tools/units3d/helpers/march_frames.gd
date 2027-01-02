@@ -1,8 +1,8 @@
 extends SceneTree
-## Real-window frames of an arm's MARCH over ground (--arm, default royal) (for a visual review; NEVER --headless).
-##   Godot --path . -s res://tools/units3d/royal_install/march_frames.gd -- --out DIR [--arm ARM] [--frames N]
+## Real-window frames of an arm's MARCH over ground (--arm, default cavalry) (for a visual review; NEVER --headless).
+##   Godot --path . -s res://tools/units3d/helpers/march_frames.gd -- --out DIR [--arm ARM] [--frames N]
 ##       [--stride M] [--yaw DEG] [--near 1]
-## The royal figure plays MARCH from phase 0 over one loop and travels `stride` model metres (default
+## The figure plays MARCH from phase 0 over one loop and travels `stride` model metres (default
 ## army_art.csv's) along its forward axis, as the map carries it, over a plane at the seat (the seated
 ## plane) striped every 0.25 m across the way it goes; the camera stands still. A planted hoof holds
 ## its place on the stripes; one that glides moves along them. --near frames the legs only.
@@ -15,7 +15,7 @@ func _initialize() -> void:
 
 
 func run() -> void:
-	var args: Dictionary = {"out": "", "frames": "16", "stride": "", "yaw": "90", "near": "0", "arm": "royal"}
+	var args: Dictionary = {"out": "", "frames": "16", "stride": "", "yaw": "90", "near": "0", "arm": "cavalry"}
 	var user: PackedStringArray = OS.get_cmdline_user_args()
 	for i: int in range(0, user.size() - 1, 2):
 		args[user[i].trim_prefix("--")] = user[i + 1]

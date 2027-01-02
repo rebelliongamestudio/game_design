@@ -5,7 +5,7 @@
 [ext_resource type="Material" path="res://scenes/map3d/materials/unit_realm_tint_archers.tres" id="3_arc"]
 [ext_resource type="Material" path="res://scenes/map3d/materials/unit_realm_tint_cavalry.tres" id="4_cav"]
 [ext_resource type="Material" uid="uid://csnrv2c26otee" path="res://scenes/map3d/materials/unit_realm_tint_militia.tres" id="5_fpujd"]
-[ext_resource type="Material" path="res://scenes/map3d/materials/unit_realm_tint_royal.tres" id="5_roy"]
+[ext_resource type="Material" path="res://scenes/map3d/materials/unit_realm_tint_armoured_cavalry.tres" id="5_roy"]
 [ext_resource type="Material" path="res://scenes/map3d/materials/unit_realm_tint_spearman.tres" id="8_spear"]
 [ext_resource type="Material" path="res://scenes/map3d/materials/unit_realm_tint_halberdier.tres" id="9_halberd"]
 [ext_resource type="Material" uid="uid://or4li50sgs2a" path="res://scenes/map3d/materials/unit_realm_tint_commander.tres" id="7_0bxp6"]
