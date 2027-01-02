@@ -38,6 +38,7 @@ var _scene_path := ""
 @onready var _trees: Map3DLayerTrees = $Viewport/World/Trees
 @onready var _units: Map3DLayerUnits = $Viewport/World/Units
 @onready var _dust: Map3DLayerDust = $Viewport/World/Dust
+var __ruts: Map3DLayerRuts
 @onready var _couriers: Map3DLayerCouriers = $Viewport/World/Couriers
 @onready var _town_carts: Map3DLayerTownCarts = $Viewport/World/TownCarts
 @onready var _sky: Map3DSky = $Viewport/World/Environment
@@ -277,6 +278,9 @@ func _load_world() -> bool:
 	apply_snapshot(_snapshot)
 	apply_battle_snapshot(_battle_snapshot)
 	_dust.bind(_ctx, _ctx.cam, _ctx.game, _weather, _qual); _units.hear(_dust.ground)  # the dust the columns raise, the ground their feet sound on
+	__ruts = Map3DLayerRuts.new()
+	_dust.get_parent().add_child(__ruts)
+	__ruts.bind(_ctx, _ctx.game, _units, _weather, _dust.ground)
 	_couriers.bind(_ctx, _ctx.cam, _ctx.game)
 	_town_carts.bind(_ctx, _ctx.cam, _ctx.game, _units)
 	_sync_unit_mode()
@@ -426,6 +430,8 @@ func _process(delta: float) -> void:
 	if live:
 		_weather.step()
 		_dust.step()  # behind the pieces, the dust they raise
+		__ruts.step()
+		_weather.wear(_lines.road_materials())
 		_supply.step(delta)  # the flowing lines, to the pieces as drawn
 		__enemy_roads.step(delta)
 	_picker.step()

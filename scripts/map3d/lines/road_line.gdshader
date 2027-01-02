@@ -47,6 +47,14 @@ varying float v_hide;
 uniform float px_per_dist = 0.001;
 uniform float pull_m = 2.5;
 #include "res://scripts/map3d/base/terrain_ground.gdshaderinc"
+#include "res://scripts/map3d/ground/mud.gdshaderinc"
+uniform sampler2D weather_now : filter_linear, repeat_disable;
+uniform sampler2D weather_next : filter_linear, repeat_disable;
+uniform float weather_on = 0.0;
+uniform float weather_blend = 0.0;
+uniform float weather_step_m = 400.0;
+uniform vec2 pack_origin = vec2(0.0);
+varying vec2 v_xz;
 
 varying float v_arc;
 varying float v_across;
@@ -57,6 +65,7 @@ void vertex() {
 	float m_per_px = length(world - CAMERA_POSITION_WORLD) * px_per_dist;
 	float half_w = max(0.5 * width_px * m_per_px, 0.5 * width_m) * max(shoulder, 1.0);
 	VERTEX += NORMAL * half_w;
+	v_xz = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xz;
 	float over = world.y - ground(world.xz).x;
 	float side = ground(world.xz + (MODEL_MATRIX * vec4(NORMAL, 0.0)).xz * half_w).x;
 	VERTEX.y += (mix(side, max(world.y, side), smoothstep(0.3, 2.0, over)) - world.y) + lift_px * m_per_px;
@@ -94,4 +103,20 @@ void fragment() {
 	ROUGHNESS = mix(nrm.a, 0.9, v_far);
 	SPECULAR = 0.0;
 	ALPHA = max(colour.a * core, verge) * v_hide;
+	if (weather_on > 0.0 && mud_gain > 0.0) {
+		vec2 wuv = (v_xz - pack_origin) / (weather_step_m * vec2(textureSize(weather_now, 0)));
+		vec4 wx = mix(texture(weather_now, wuv), texture(weather_next, wuv), weather_blend);
+		float soaked = max(wx.g, wx.r * 0.7) * (1.0 - wx.b);
+		float px = max(fwidth(v_xz.x), fwidth(v_xz.y));
+		// two cart ruts, worn lower than the crown between them
+		float rut = smoothstep(0.17, 0.04, abs(t / r - 0.5 + (mud_noise(vec2(v_arc / 40.0, 2.0)) - 0.5) * 0.2)) * (1.0 - smoothstep(1.2, 3.0, px));
+		float grain = clamp(alb.a * 1.2 - 0.1, 0.0, 1.0);
+		vec3 muddy = mix(mud_deep.rgb, mud_ridge.rgb, grain * (1.0 - 0.6 * rut));
+		ALBEDO = mix(ALBEDO, muddy, soaked * mud_gain * mix(0.4, 0.5 + 0.4 * rut, core));
+		float water = smoothstep(0.5, 0.58, mud_noise(vec2(v_arc / 26.0, 7.0)) * 0.7 + mud_noise(v_xz / 7.0) * 0.3) * rut * soaked * mud_gain;
+		ALBEDO = mix(ALBEDO, mud_water.rgb, water);
+		NORMAL_MAP_DEPTH *= 1.0 - water;
+		ROUGHNESS = mix(mix(ROUGHNESS, 0.5, soaked * mud_gain), 0.07, water);
+		SPECULAR = mix(0.25 * soaked * mud_gain, 0.5, water);
+	}
 }

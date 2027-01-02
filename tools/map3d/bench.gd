@@ -616,6 +616,10 @@ func __turn(on: bool) -> void:
 		__set_camps(on)
 	elif _switch == SCORCH:
 		_view._weather.scorch_shown = on
+	elif _switch == "Mud":  # SAMPLE (#2498)
+		OS.set_environment("MUD_GAIN", "1" if on else "0")
+		_view._weather._apply_uniforms()
+		_view.find_children("*", "Map3DLayerRuts", true, false)[0].visible = on
 	else:
 		_view.set_layer_visible(_switch, on)
 

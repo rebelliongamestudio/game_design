@@ -94,6 +94,7 @@ func _apply_uniforms() -> void:
 	if _mat == null or _tex.is_empty():
 		return
 	var uniforms := ground_uniforms()
+	uniforms["mud_gain"] = mud_gain()
 	for key: String in uniforms:
 		_mat.call("set_shader_param", key, uniforms[key])
 
@@ -128,6 +129,27 @@ func fall_uniforms() -> Dictionary:
 	return {"fall_on": 1.0, "fall_now": _tex["fall_now"], "fall_next": _tex["fall_next"], "fall_blend": _blend,
 		"pack_origin": Vector2(float(origin[0]), float(origin[1])), "m_per_px": float(ctx.meta.get("m_per_px", 50.0)),
 		"step_px": float(field.step_px)}
+
+
+## SAMPLE (#2498): how much mud is drawn, 0 none .. 1 whole, from the environment.
+static func mud_gain() -> float:
+	var said := OS.get_environment("MUD_GAIN")
+	return float(said) if said != "" else 1.0
+
+
+## Lays the weather on the `roads`' materials.
+func wear(roads: Array[ShaderMaterial]) -> void:
+	if _tex.is_empty():
+		return
+	var origin: Array = ctx.meta.get("pack_origin", [0.0, 0.0])
+	for mat in roads:
+		mat.set_shader_parameter("mud_gain", mud_gain())
+		mat.set_shader_parameter("weather_on", 1.0)
+		mat.set_shader_parameter("weather_step_m", float(field.step_px) * float(ctx.meta.get("m_per_px", 50.0)))
+		mat.set_shader_parameter("pack_origin", Vector2(float(origin[0]), float(origin[1])))
+		mat.set_shader_parameter("weather_now", _tex["ground_now"])
+		mat.set_shader_parameter("weather_next", _tex["ground_next"])
+		mat.set_shader_parameter("weather_blend", _blend)
 
 
 ## Counts up each time ground_uniforms() has changed.
