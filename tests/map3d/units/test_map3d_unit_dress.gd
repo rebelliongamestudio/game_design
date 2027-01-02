@@ -148,7 +148,7 @@ func test_one_realms_figures_share_one_dyed_material() -> void:
 func test_no_figure_takes_a_place_for_a_value_of_its_own() -> void:
 	var repo := SuiteData.repo()
 	var realm := repo.resolve_realm("player_realm")
-	for key: String in ["infantry", "cavalry", "royal", "archers", "axemen", "militia"]:
+	for key: String in ["infantry", "heavy_infantry", "cavalry", "royal", "archers", "axemen", "militia", "spearman", "halberdier", "scale_infantry"]:
 		var fig := (GameArt.table(GameArt.ARMY_MODELS).of(key) as PackedScene).instantiate() as Node3D
 		add_child_autofree(fig)
 		Map3DUnitDress.dress(repo, Fixture.of_model(key, null, [], [fig]), realm, GameArt.table(GameArt.UNIT_REALM_TINT))
@@ -200,7 +200,7 @@ func test_every_installed_model_dresses_its_body_and_not_its_props() -> void:
 	var repo := SuiteData.repo()
 	var models := GameArt.table(GameArt.ARMY_MODELS)
 	var tints := GameArt.table(GameArt.UNIT_REALM_TINT)
-	for key: String in ["infantry", "cavalry", "royal", "archers", "axemen", "militia"]:
+	for key: String in ["infantry", "heavy_infantry", "cavalry", "royal", "archers", "axemen", "militia", "spearman", "halberdier", "scale_infantry"]:
 		var fig := (models.of(key) as PackedScene).instantiate() as Node3D
 		add_child_autofree(fig)
 		Map3DUnitDress.dress(repo, Fixture.of_model(key, null, [], [fig]), "", tints)
@@ -216,6 +216,31 @@ func test_every_installed_model_dresses_its_body_and_not_its_props() -> void:
 		var crests := 1 if fig.find_child(Map3DDuelShow.CREST, true, false) != null else 0   # the champion's (Map3DDuelShow)
 		assert_eq(dressed, 1 + crests, key + ": one body mesh on the tinted atlas, and the cavalry's crest")
 		assert_eq(crests, 1 if key == Map3DDuelShow.ARM else 0, key + ": only the champions' model has a crest")
+
+
+## The heavy foot's dye (tools/units3d/helpers/cloth_mask.py) is on his puffed sleeves and breeches and never on his
+## plate: no texel his metal map marks as steel takes it.
+func test_the_heavy_foots_dye_is_on_his_cloth_and_not_his_steel() -> void:
+	var tint := GameArt.table(GameArt.UNIT_REALM_TINT).of("heavy_infantry") as ShaderMaterial
+	var mask := _texels(tint, "tunic_mask")
+	var metal := _texels(tint, "mr_atlas")
+	assert_eq(mask.get_size(), metal.get_size())
+	var dyed := 0
+	var steel := 0
+	for y in range(0, mask.get_height(), 4):
+		for x in range(0, mask.get_width(), 4):
+			if mask.get_pixel(x, y).r > 0.5:
+				dyed += 1
+				steel += int(metal.get_pixel(x, y).b > 0.38)   # steel.gdshaderinc, `steel_from_to`: bare steel
+	assert_gt(dyed, 5000, "his sleeves and breeches")
+	assert_lt(steel, dyed / 50, "the dye keeps off the steel, but for a texel at a seam")
+
+
+func _texels(material: ShaderMaterial, map: String) -> Image:
+	var image := (material.get_shader_parameter(map) as Texture2D).get_image()
+	if image.is_compressed():
+		image.decompress()
+	return image
 
 
 ## The cavalry's crest takes its realm's colour only where the installed tunic mask covers its dye half. The

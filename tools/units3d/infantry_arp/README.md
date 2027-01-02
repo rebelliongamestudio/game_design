@@ -263,6 +263,9 @@ Steps after the export:
    script run drops the ext_resource UIDs, put them back and read `git diff`.
 4. Provider `scripts/map3d/figures/map3d_foot_pivot.gd` and this plan, both named in
    its `unit_locomotion.csv` row as above.
+5. The realm's dye: `python3 tools/units3d/helpers/cloth_mask.py` picks his red sleeves and breeches out of the
+   atlas (this body has no authored classes, so the export writes no tunic mask) and prints the
+   `tunic_luminance` of `scenes/map3d/materials/unit_realm_tint_heavy_infantry.tres`.
 
 ## The axemen (installed 2026-11-23)
 
