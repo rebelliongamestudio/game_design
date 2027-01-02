@@ -26,6 +26,9 @@ extends WorldEnvironment
 @export var below_low := Color(0.78, 0.62, 0.6)
 @export var below_night := Color(0.27, 0.38, 0.68)
 @export var ambient_energy := Vector3(0.41, 0.7, 0.8)
+## How strongly a soldier's steel mirrors them, x day, y low sun, z night. By night the light that fills the
+## shadows is stronger than the sky looks, and steel that mirrored all of it would glow.
+@export var mirrored_energy := Vector3(0.41, 0.5, 0.26)
 @export var haze_day := Color(0.458, 0.548, 0.671)
 @export var haze_low := Color(0.646, 0.514, 0.443)
 @export var haze_night := Color(0.105, 0.143, 0.187)
@@ -94,12 +97,25 @@ func stand(up: float) -> void:
 	var sky := environment.sky.sky_material as ShaderMaterial
 	sky.set_shader_parameter(&"light_above", of_hour(up, above_day, above_low, above_night))
 	sky.set_shader_parameter(&"light_below", of_hour(up, below_day, below_low, below_night))
-	sky.set_shader_parameter(&"light_energy", of_hour(up, Color(ambient_energy.x, 0, 0), Color(ambient_energy.y, 0, 0),
-		Color(ambient_energy.z, 0, 0)).r)
+	sky.set_shader_parameter(&"light_energy", __strength(up, ambient_energy))
 	environment.fog_light_color = of_hour(up, haze_day, haze_low, haze_night)
 	environment.adjustment_saturation = of_hour(up, Color(saturation.x, 0, 0), Color(saturation.y, 0, 0),
 		Color(saturation.z, 0, 0)).r
 	sky.set_shader_parameter(&"shine", own_light(up).get_luminance())
+
+
+## The sky and the ground as a soldier's steel mirrors them (steel.gdshaderinc) with the sun `up` degrees
+## high; how strongly is the alpha.
+func mirrored_above(up: float) -> Color:
+	return Color(of_hour(up, above_day, above_low, above_night), __strength(up, mirrored_energy))
+
+
+func mirrored_below(up: float) -> Color:
+	return Color(of_hour(up, below_day, below_low, below_night), __strength(up, mirrored_energy))
+
+
+func __strength(up: float, by_hour: Vector3) -> float:
+	return of_hour(up, Color(by_hour.x, 0, 0), Color(by_hour.y, 0, 0), Color(by_hour.z, 0, 0)).r
 
 
 ## The share of its own colour a self-lit surface keeps with the sun `up` degrees high.

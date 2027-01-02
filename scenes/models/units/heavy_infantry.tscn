@@ -15,6 +15,7 @@ metallic_texture_channel = 2
 roughness_texture = ExtResource("3_txj7d")
 roughness_texture_channel = 1
 normal_enabled = true
+normal_scale = 0.5
 normal_texture = ExtResource("4_ywfj7")
 metadata/_gltf_primary_texture_coord = 0
 
