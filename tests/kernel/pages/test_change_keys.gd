@@ -4,6 +4,7 @@ extends GutTest
 
 const SuiteData := preload("res://tests/suite_data.gd")
 const Personnel := preload("res://tests/kernel/personnel_helpers.gd")
+const Play := preload("res://tests/invasion_play.gd")
 
 var repo: DataRepository
 var state: GameState
@@ -168,7 +169,8 @@ func test_the_markets() -> void:
 		"the king's own purse": func() -> void: state.realm.set_figure("lord_gold", 3.0),
 		"the crown's house": func() -> void: state.family_name = "Another",
 		"where one stands": func() -> void: Regiment.edit_of(state, code).x_m += 30,
-		"a siege": func() -> void: state.siege.put("s", Siege.new()),
+		"a regiment before a seat": func() -> void: Play.place(repo, state, __besieger(), Play.town_m(repo, __seat()), ArmySystem.ORDER_GARRISON),
+		"a seat besieged": __besiege_the_seat,
 		"an order that rests": func() -> void: state.orders.rest("GOODS_SELL", 9),
 	})
 
@@ -229,3 +231,20 @@ func __move_a_manor() -> void:
 func __take_a_town() -> void:
 	var town: String = repo.burgs.keys()[0]
 	state.land.occupy(Occupation.make(town, theirs, mine, "", "", "a test", state.absolute_day(), {}))
+
+
+func __besieger() -> String:
+	return Play.land_regiments(repo, 200)[0]
+
+
+## The seat of the last of the realm's provinces.
+func __seat() -> String:
+	return state.land.seat_of(state.land.provinces_of(mine)[-1])
+
+
+func __besiege_the_seat() -> void:
+	var siege := Siege.new()
+	siege.town = __seat()
+	siege.attacker = mine
+	siege.units.assign([__besieger()])
+	state.siege.put("s", siege)

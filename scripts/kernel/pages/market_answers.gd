@@ -61,5 +61,5 @@ func key() -> int:
 	if state == null:
 		return 0
 	return hash([state.get_instance_id(), state.tick, state.family_name, state.world.hash(), state.story_hold.put_down,
-		state.market.revision, state.land.revision, state.country.revision, state.realm.revision,
-		state.people.revision, state.force.revision, state.siege.revision, state.orders.revision])
+		ProvinceMarkets.key_of(state), state.land.revision, state.country.revision, state.realm.revision,
+		state.people.revision, state.force.revision, TownPasses.besieged_seats(_repo, state), state.orders.revision])

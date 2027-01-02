@@ -41,7 +41,7 @@ var __pieces: Array[Callable] = []
 
 
 func _init(repo: DataRepository, state: GameState, code: String, pool: String, levers: Array[MarketLever] = []) -> void:
-	if code != "" and not state.market.provinces.has(code):
+	if code != "" and ProvinceMarkets.market_of(state, code) == null:
 		return
 	__repo = repo
 	__code = code

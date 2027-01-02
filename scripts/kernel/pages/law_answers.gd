@@ -45,5 +45,5 @@ func ahead_key(law: String) -> Array:
 		for unit in Units.regiments_of(_repo, _repo.resolve_realm("player_realm"), state):
 			out.append([unit.regiment_code, ArmySystem.headcount(_repo, unit)])
 	if law in ProvinceMarkets.LAWS:   # the price of bread two months on (MarketAhead)
-		out.append_array([state.market.revision, TownPasses.besieged_seats(_repo, state)])
+		out.append_array([ProvinceMarkets.key_of(state), TownPasses.besieged_seats(_repo, state)])
 	return out

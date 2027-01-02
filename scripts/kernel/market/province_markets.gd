@@ -74,6 +74,11 @@ static func codes(state: GameState) -> Array[String]:
 	return out
 
 
+## Moves with every write to a market or to the factor's barns: a change key.
+static func key_of(state: GameState) -> int:
+	return state.market.revision
+
+
 ## The market of the province `code`, to be read and never written; null where it has none.
 static func market_of(state: GameState, code: String) -> ProvinceMarket:
 	return state.market.provinces.get(code)

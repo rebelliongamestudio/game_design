@@ -192,7 +192,7 @@ func __drop_look() -> void:
 
 
 func _refresh() -> void:
-	if session.kernel.state == null:
+	if not session.kernel.has_reign():
 		return
 	if session.kernel.time.reign() != __reign:
 		__reign = session.kernel.time.reign()

@@ -68,6 +68,7 @@ ProvinceMarkets (RefCounted)
 		static func of(repo: DataRepository, state: GameState, code: String) -> Month
 	static func need_of(repo: DataRepository, state: GameState, code: String, pool: String) -> int
 	static func codes(state: GameState) -> Array[String]
+	static func key_of(state: GameState) -> int
 	static func market_of(state: GameState, code: String) -> ProvinceMarket
 	static func cover_of(repo: DataRepository, state: GameState, code: String, pool: String) -> int
 	static func set_figure(state: GameState, code: String, figure: String, to: int) -> void
