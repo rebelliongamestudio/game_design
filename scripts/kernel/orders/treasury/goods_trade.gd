@@ -32,5 +32,5 @@ static func market_of(named: Dictionary) -> String:
 
 
 ## The metric that holds a pool of the crown's: strategic -> strategic, civil -> grain.
-static func _crowns_metric(pool: String) -> String:
+static func crowns_metric(pool: String) -> String:
 	return "strategic" if pool == "strategic" else "grain"

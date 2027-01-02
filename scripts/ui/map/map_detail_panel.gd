@@ -75,6 +75,8 @@ var _hint: Label
 var _ask: Button
 var __siege: Button
 var __siege_town := ""   # the town whose siege it opens
+var __prices: Button
+var __prices_province := ""   # the province whose prices it opens
 var _close: Button
 var _ask_text := ""
 ## What the card is of, which it is read from again as the state moves; a regiment as the map
@@ -143,6 +145,8 @@ func _ready() -> void:
 	_ask.pressed.connect(func() -> void: ask_requested.emit(_ask_text))
 	__siege = $Col/DetailSiege
 	__siege.pressed.connect(func() -> void: siege_requested.emit(__siege_town))
+	__prices = $Col/DetailPrices
+	__prices.pressed.connect(func() -> void: session.economy_requested.emit(__prices_province))
 	_close = $Col/Commands/DetailClose
 	_close.pressed.connect(func() -> void:
 		_close_panel()
@@ -469,6 +473,7 @@ func __draw_facts(card: FactCard) -> void:
 		_hint.visible = land.estimates.is_empty()
 	_fill_orders(card)
 	__show_siege_way(card)
+	__show_prices_way(card)
 
 
 ## The way from a besieged town's card, or a besieger's, to the page the siege is commanded from. It stands
@@ -477,6 +482,13 @@ func __show_siege_way(card: FactCard) -> void:
 	__siege_town = session.kernel.sieges.town_on_card(card.kind, card.code)
 	__siege.text = Words.say(session.kernel.names, "ui.siege.open")
 	__siege.visible = __siege_town != ""
+
+
+## The way from the card of a province with a market to its prices, under the facts as the way to a siege is.
+func __show_prices_way(card: FactCard) -> void:
+	__prices_province = card.code if card.fact("market_bread") != null else ""
+	__prices.text = Words.say(session.kernel.names, "ui.map.card.prices")
+	__prices.visible = __prices_province != ""
 
 
 ## The card's shield, name and place.
@@ -1120,6 +1132,7 @@ func _clear() -> void:
 	card_slots.button = null
 	card_painting.clear()
 	__siege.visible = false
+	__prices.visible = false
 	_hint.visible = false
 	_hint.text = ""
 	_preview.visible = false
@@ -1146,6 +1159,9 @@ static func _num(v: float) -> String:
 
 
 ## Test seams.
+func prices_button() -> Button:
+	return __prices
+
 func shield() -> HeraldicShield:
 	return _shield
 

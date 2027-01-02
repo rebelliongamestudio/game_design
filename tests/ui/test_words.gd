@@ -143,9 +143,9 @@ const COMPUTED := ["card.foe_food.", "card.foe_food.told_", "chronicle.story.", 
 	"law.does.", "law.figure.", "law.untouched.", "law.value_", "law.channel_", "law.phrase_", "law.group_", "law.page_", "law.refusal_", "battle.duel.fate.", "battle.duel.worst.", "battle.duel.odds.",
 	"news.siege.", "revolt.reason.", "revolt.way.", "letter.text.revolt_", "letter.first_account.", "battle.tactic.name.", "battle.tactic.about.", "battle.tactic.foe.", "ui.battle.tactics.",
 	"siege.tactic.", "siege.role.", "dev.mode.", "dev.kept_home.", "council.vacancy.", "story.seat.",
-	"ui.learning.says.", "ui.learning.lawless."]
+	"ui.learning.says.", "ui.learning.lawless.", "economy.head.", "economy.why.", "economy.why_realm."]
 ## The domains a key literal starts with.
-const DOMAINS := "(?:dev|chronicle|revolt|territory|ui|order|outcome|prisoner|siege|army|battle|news|sighting|supply|intel|diplomacy|hazard|campaign|conduct|law|courier|court|words|war|goods|manor|opinion|attribute|ideology|card|world|model|development|record|calendar|ledger|letter|story|map|house|realm|loan|faction)"
+const DOMAINS := "(?:dev|chronicle|revolt|territory|ui|order|outcome|prisoner|siege|army|battle|news|sighting|supply|intel|diplomacy|hazard|campaign|conduct|law|courier|court|words|war|goods|manor|opinion|attribute|ideology|card|world|model|development|record|calendar|ledger|letter|story|map|house|realm|loan|faction|economy)"
 
 
 func _table() -> Dictionary:
@@ -464,6 +464,7 @@ const NOT_GOODS := {
 	"order.tradeoff.dear_grain_bond|price": "gold",
 	"data.book.chief_good.lines|grain_gold": "gold",
 	"data.book.chief_good.lines|grain_wait_as_months": "months",
+	"economy.lever.sale|goods": "a message: the carts put on the market",
 }
 
 
@@ -597,6 +598,14 @@ func test_every_code_word_is_in_the_table() -> void:
 		want.append("army.terrain." + terrain)
 	for row: HeightTier in repo.army_height_supply:
 		want.append("army.terrain." + row.tier)
+	for pool: String in GoodWorth.POOLS:
+		for stands: String in ["dear", "cheap", "base"]:
+			want.append("economy.head.%s.%s" % [pool, stands])
+		for way: String in ["dearer", "cheaper"]:
+			for cause: String in MarketCauses._CODES + [MarketCauses._LAND, MarketCauses._STEP]:
+				want.append("economy.why.%s.%s.%s" % [cause, pool, way])
+			for cause: String in ["trade", MarketCauses._LAND, "king", "army"]:
+				want.append("economy.why_realm.%s.%s.%s" % [cause, pool, way])
 	for row: RoundTier in repo.battle_outcomes:
 		want.append("battle.outcome." + row.tier)
 	for tactic: String in repo.battle_tactics:

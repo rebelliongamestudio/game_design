@@ -3,6 +3,7 @@ prompt_max_chars,200,free-text order length cap (resource limit)
 prompt_calls_per_tick,6,LLM parse calls allowed per tick (resource limit)
 news_ticker_speed,36,pixels per second the bottom chronicle strip crawls
 top_purse_lines,6,top bar: the most lines a purse's tooltip lists for each of the month and the king's orders; the rest stand as one
+top_bread_causes,3,"top bar: how many causes the hint of the price of bread names, those of the most gold either way"
 map_manor_ring_px,2,economy view: width of the badge's ring in the produce's category colour (data/goods_palette.csv) in screen px
 map_manor_icon_frac,0.82,economy view: the produce icon's height as a fraction of the badge
 map_manor_label_font_px,14,economy view: size of the units chip under a badge in screen px

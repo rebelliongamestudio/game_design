@@ -72,7 +72,7 @@ Each province has weather in spells, by season and terrain. It slows couriers an
 
 `LAWS` in the bottom bar opens the page (`LawsScreen`; its figures are `LawAhead`). One law is in the king's hand.
 
-- **Its sheet** sets the month as it is beside the month at the value he chose, once every courier has arrived: the dues to the treasury, the tax to his own purse, what the houses keep, and whatever else the law moves each month. It says what the men have of it while it stands, what is paid once as the word reaches the provinces, and whether contentment and legitimacy stay as they are.
+- **Its sheet** sets the month as it is beside the month at the value he chose, once every courier has arrived: the dues to the treasury, the tax to his own purse, what the houses keep, and whatever else the law moves each month. For the tariff and the grain law it says too what bread would fetch over the realm two months on, in gold a cart ([ECONOMY_SYSTEM.md](ECONOMY_SYSTEM.md) §13, "a look ahead"); that figure is worked out over the next moments, a mark standing in its place until it is told. It says what the men have of it while it stands, what is paid once as the word reaches the provinces, and whether contentment and legitimacy stay as they are.
 - **Under that are the people it would move**, the one who minds most first, each with the points and, on hover, the reasons.
 - A figure no rule can give is not shown. A law whose figures do not say what it settles says so in a sentence.
 - **The councillor who minds a decree most says so once**, on the sheet, as soon as it is given: the seated one whose opinion of the king fell furthest (`LawJudgement._objection`). The line, one of `law_minds_*` in `data/council/templates.csv`, names what weighed most with him: an axis and his side of it, a development axis, or the work it makes. No model is called. Where nobody seated minds, nobody speaks.
@@ -761,6 +761,16 @@ The court is a war table: the realm's map in 3D, under its own day and night, wh
 - **A click** (left, Shift or right) fans a stack out. A click on a card selects that unit and Shift adds it; a click elsewhere, Escape or a change of zoom closes it. A drag box takes every own land unit of the stacks it touches.
 - **A last-known unit** shows `?` in a dashed frame of no realm's colour. The legend is folded behind its tab.
 - **A company for hire** wears its own colour (`company_<code>` in `data/screens/ui/political_palette.csv`); its marks and counters keep the crown's, which tell the sides apart.
+
+### The prices
+
+`ECONOMY` in the bottom bar opens the page of what bread (civil goods) and arms (strategic goods) fetch: a switch at its head turns the middle from one to the other. Every figure is the kernel's ([ECONOMY_SYSTEM.md](ECONOMY_SYSTEM.md) §13).
+
+- **The realm**, at the left: what a cart of each fetches, its arrow against a month ago, how long the markets' stock lasts, the crown's own stores, and the laws on the tariff and the grain as they stand.
+- **In hand**, in the middle, the realm or one province: what makes the price what it is, line by line in gold a cart, dearest first; what it would be two months on as things stand; and what the king can do. The sale of the crown's goods is always there. A road or a decree stands only where it would bring that price down, the lower of the two tariffs and neither where they bring it alike; a decree that cannot be given yet is greyed, with the price it would bring and the reason. A mill has no figure, and its button shows the manors with the map on the province; a decree's button opens LAWS with that law in hand. What an order given here applied, or why it was refused, is written under them. After an order that was carried out the figures of the two months are worked out anew, and no lever can be pressed until they are told. A realm with no market has no levers, and the middle says so.
+- **The provinces**, at the right: the whole realm first, then every province with a market, dearest bread first; a column's head sorts by it, and again the other way. A province the realm loses leaves the list, and the page goes back to the realm.
+
+Two places lead to the page. **The top bar** says, beside the crown's civil goods, what a cart of bread fetches over the realm, with the arrow of the last month; its hint has that price against an ordinary year's and the three causes of the most gold either way, and a press opens the page on the realm. **The card of a province of the realm** says of bread and of arms what a cart fetches there and how far that moved in a month, what lies there and for how many months, and what a month takes, and of bread the chief cause of its price; the button under the card opens the page on that province.
 
 ### The other rooms
 

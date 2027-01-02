@@ -115,13 +115,20 @@ DevOrders (RefCounted)
 GoodsSellOrder (GoodsTrade)
 	func refusal(_fee: float) -> Dictionary
 	func carry_out() -> void
-	static func brings(repo: DataRepository, live: GameState, named: Dictionary) -> int
+	static func nets(repo: DataRepository, live: GameState, named: Dictionary) -> int
 
 GoodsTrade (CrownOrder)
 	static func market_of(named: Dictionary) -> String
+	static func crowns_metric(pool: String) -> String
 
 LordGoods (RefCounted)
 	static func said(repo: DataRepository, state: GameState, req: ActionRequest) -> Dictionary
+
+ManorBuildOrder (ManorOrder)
+	func refusal(_fee: float) -> Dictionary
+	func unfit(at: int) -> Dictionary
+	func carry_out() -> void
+	func site_but_for_price(province: String) -> int
 
 ManorOrder (CrownOrder)
 	func cell() -> int

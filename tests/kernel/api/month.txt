@@ -103,6 +103,7 @@ OrderPipeline (RefCounted)
 		var cost_effects: Array[Effect] = []
 		var ledger: Array = []
 	static func apply_order(data: DataRepository, state: GameState, engine: TickEngine, answer: CourtAnswer, source: String) -> Done
+	static func describe_effects(effects: Array[Effect], data: DataRepository) -> Dictionary
 
 OutsideListener (NewsListener)
 	func subject() -> String

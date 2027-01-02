@@ -9,13 +9,18 @@ extends HBoxContainer
 @export var worse := Color("9b2c1f")
 
 
-## `beside`: both sides are written, now and then; else only `then`.
+## `beside`: both sides are written, now and then; else only `then`. A side that is not told yet (LawAhead.step) has
+## a mark in its place.
 func show_figure(names: NameAnswers, figure: LawAhead.Figure, beside: bool) -> void:
 	%What.text = LawWords.named(figure.what)
-	%Now.text = LawWords.amount(names, figure.what, figure.now) if beside else ""
-	%Then.text = LawWords.amount(names, figure.what, figure.then)
+	%Now.text = __side(names, figure.what, figure.now, figure.now_known) if beside else ""
+	%Then.text = __side(names, figure.what, figure.then, figure.then_known)
 	var way := signf(figure.then - figure.now) * figure.good if figure.moves() else 0.0
 	%Then.add_theme_color_override(&"font_color", better if way > 0.0 else worse if way < 0.0 else ink)
+
+
+static func __side(names: NameAnswers, what: String, worth: float, known: bool) -> String:
+	return LawWords.amount(names, what, worth) if known else Words.word("law", "pending")
 
 
 ## Test seam.

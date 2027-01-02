@@ -4,6 +4,7 @@ extends GutTest
 
 const SuiteData := preload("res://tests/suite_data.gd")
 const Personnel := preload("res://tests/kernel/personnel_helpers.gd")
+const Play := preload("res://tests/invasion_play.gd")
 
 var repo: DataRepository
 var state: GameState
@@ -143,6 +144,35 @@ func test_with_no_reign_they_stand() -> void:
 	assert_eq(PeopleAnswers.new(repo, __now).fates_key(), 0)
 	assert_eq(SightAnswers.new(repo, __now).enemy_roads_key(), 0)
 	assert_eq(LandAnswers.new(repo, __now).weather_key(), 0)
+	assert_eq(MarketAnswers.new(repo, __now).key(), 0)
+
+
+## Everything an answer about the markets reads, and what makes a lever on a price legal or affordable.
+func test_the_markets() -> void:
+	var here := func() -> String: return state.land.provinces_of(mine)[0]
+	__turns(func() -> Variant: return MarketAnswers.new(repo, __now).key(), {
+		"a price": func() -> void: state.market.market_to_write(here.call()).shelf("civil").price += 10,
+		"a stock": func() -> void: state.market.market_to_write(here.call()).shelf("strategic").stock += 1,
+		"the factor's barns": func() -> void: GoodsFactor.take_in(state, "civil", 100),
+		"the roads of the month": func() -> void: state.market.keep_roads([]),
+		"the month": func() -> void: state.tick += 1,
+		"a law a province follows": func() -> void: LawsHeld.follow(state, LawsHeld.PROVINCE_PREFIX + here.call(), "tariff_rate", LawVersion.new("9", 5)),
+		"a decree": func() -> void: state.country.decree("grain_ration", LawDecree.new()),
+		"a hazard": func() -> void: Hazards.add(state, "x", "Plague", "x", [], 1, 9, "test"),
+		"the people": func() -> void: state.land.set_people(here.call(), "rural_population", 7),
+		"a road built": func() -> void: state.land.build_road(here.call(), state.tick),
+		"a province": __give_a_province,
+		"a manor": __move_a_manor,
+		"a town taken": __take_a_town,
+		"the crown's goods": func() -> void: state.realm.set_figure("grain", 3.0),
+		"the treasury": func() -> void: state.realm.set_figure("treasury", 3.0),
+		"the king's own purse": func() -> void: state.realm.set_figure("lord_gold", 3.0),
+		"the crown's house": func() -> void: state.family_name = "Another",
+		"where one stands": func() -> void: Regiment.edit_of(state, code).x_m += 30,
+		"a regiment before a seat": func() -> void: Play.place(repo, state, __besieger(), Play.town_m(repo, __seat()), ArmySystem.ORDER_GARRISON),
+		"a seat besieged": __besiege_the_seat,
+		"an order that rests": func() -> void: state.orders.rest("GOODS_SELL", 9),
+	})
 
 
 ## `key` stands until one of `moves` is made and turns with each; another reign, begun alike, has another.
@@ -201,3 +231,20 @@ func __move_a_manor() -> void:
 func __take_a_town() -> void:
 	var town: String = repo.burgs.keys()[0]
 	state.land.occupy(Occupation.make(town, theirs, mine, "", "", "a test", state.absolute_day(), {}))
+
+
+func __besieger() -> String:
+	return Play.land_regiments(repo, 200)[0]
+
+
+## The seat of the last of the realm's provinces.
+func __seat() -> String:
+	return state.land.seat_of(state.land.provinces_of(mine)[-1])
+
+
+func __besiege_the_seat() -> void:
+	var siege := Siege.new()
+	siege.town = __seat()
+	siege.attacker = mine
+	siege.units.assign([__besieger()])
+	state.siege.put("s", siege)

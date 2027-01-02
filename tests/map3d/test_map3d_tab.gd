@@ -64,10 +64,9 @@ func test_heights_stays_on_the_3d_map_and_reaches_it() -> void:
 	assert_eq(r.current_screen.map3d_view()._mode.theme, "")
 
 
-## MANORS draws on the 3D map too, and there is no ECONOMY theme.
+## MANORS draws on the 3D map too. ECONOMY is a page over the map and no view of it.
 func test_the_manors_theme_stays_on_the_3d_map_and_reaches_it() -> void:
 	var r: GameRoot = await _court()
-	assert_false("ECONOMY" in BottomBar.TABS, "no ECONOMY tab")
 	assert_false(r.has_method("set_economy_view"))
 	r.set_manor_view(true)
 	assert_true(_shows_3d(r))

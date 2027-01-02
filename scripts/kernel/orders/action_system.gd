@@ -65,7 +65,7 @@ func validate(req: ActionRequest, state: GameState, made: CrownOrder = null) -> 
 	# baggage train): EventEffects adds the row straight into the figure, so
 	# the refusal has to happen here.
 	for pool: String in ["strategic", "civil"]:
-		var metric := GoodsTrade._crowns_metric(pool)
+		var metric := GoodsTrade.crowns_metric(pool)
 		var pool_needs := OrderCost.metric_cost_of(data, req.action_code, metric)
 		var stock := state.realm.figure(metric)
 		if pool_needs > stock:

@@ -33,18 +33,18 @@ static func _barns(repo: DataRepository, state: GameState) -> int:
 
 
 ## The gold's worth of the pool's goods he still takes today.
-static func _room(repo: DataRepository, state: GameState, pool: String) -> int:
+static func room(repo: DataRepository, state: GameState, pool: String) -> int:
 	return maxi(_barns(repo, state) - _held(state, pool), 0)
 
 
 ## The gold's worth of the pool's goods he takes today and can sell on within a month.
 static func takes_for_a_month(repo: DataRepository, state: GameState, pool: String) -> int:
-	return mini(_a_month(repo, state), _room(repo, state, pool))
+	return mini(_a_month(repo, state), room(repo, state, pool))
 
 
 ## Why he does not take `units` more of the pool's goods; Msg.ok() when he does.
 static func refusal(repo: DataRepository, state: GameState, pool: String, units: int) -> Dictionary:
-	var left := _room(repo, state, pool)
+	var left := room(repo, state, pool)
 	if units <= left:
 		return Msg.ok()
 	return Msg.make("order.refused.goods_factor_full", {"pool": pool, "room": GoodsFigure.stored(pool, left),
@@ -73,7 +73,7 @@ static func said(repo: DataRepository, state: GameState, pool: String, market: S
 	@warning_ignore("integer_division")  # whole gold
 	words.merge({"full": GoodsFigure.units_a_cart(pool, repo) * full / 1_000_000,
 		"held": GoodsFigure.stored(pool, lying)})
-	return Msg.make("goods.factor.barns_fill" if _room(repo, state, pool) > 0 else "goods.factor.barns_full", words)
+	return Msg.make("goods.factor.barns_fill" if room(repo, state, pool) > 0 else "goods.factor.barns_full", words)
 
 
 ## How far the crown's buildings widen his trade in a pool's goods, or what would.

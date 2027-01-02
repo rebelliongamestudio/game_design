@@ -186,11 +186,14 @@ LawAhead (RefCounted)
 	const HOUSES := "houses"
 	const RATION := "ration"
 	const DESERTERS := "deserters"
+	const BREAD := "bread"
 	class Figure
 		var what := ""
 		var now := 0.0
 		var then := 0.0
 		var good := 0
+		var now_known := true
+		var then_known := true
 		func moves() -> bool
 	var law := ""
 	var value := ""
@@ -198,12 +201,14 @@ LawAhead (RefCounted)
 	var standing: Array[Figure] = []
 	var once: Array[Figure] = []
 	var judged: OrderOutcome
+	func is_known() -> bool
+	func step() -> bool
 	func touches(metric: String) -> bool
 
 LawAnswers (KernelAnswers)
 	func decreed(law: String) -> String
 	func decree_id(law: String) -> int
-	func ahead(law: String, value: String) -> LawAhead
+	func ahead(law: String, value: String, before: LawAhead = null) -> LawAhead
 	func objection(outcome: OrderOutcome) -> LawJudgement.Objection
 	func ahead_key(law: String) -> Array
 
@@ -339,10 +344,37 @@ LetterAnswers (KernelAnswers)
 MapCards (RefCounted)
 	const LIST_SEP := ", "
 
+MarketAhead (RefCounted)
+	func step() -> bool
+	func is_done() -> bool
+	func is_told(lever_index := __AS_IT_STANDS) -> bool
+	func gold(lever_index := __AS_IT_STANDS) -> int
+
 MarketAnswers (KernelAnswers)
 	func provinces() -> Array[String]
+	func base_gold(pool: String) -> int
 	func cover(code: String, pool: String) -> int
 	func gold_a_cart(code: String, pool: String) -> int
+	func trend(code: String, pool: String) -> int
+	func why(code: String, pool: String) -> Array[MarketCauses.Line]
+	func levers(code: String, pool: String) -> Array[MarketLever]
+	func ahead(code: String, pool: String, of_levers: Array[MarketLever]) -> MarketAhead
+	func key() -> int
+
+MarketLever (RefCounted)
+	const GOODS := "goods"
+	const ROAD := "road"
+	const HANDS := "hands"
+	const LAWS := "laws"
+	const MANORS := "manors"
+	var kind := ""
+	var request: ActionRequest = null
+	var opens := ""
+	var law := ""
+	var value := ""
+	var refused: Dictionary = Msg.ok()
+	var brings := 0
+	var costs := 0
 
 MissiveBoard (RefCounted)
 	class Page

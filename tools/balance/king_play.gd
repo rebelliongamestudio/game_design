@@ -530,7 +530,7 @@ func __build(most: int) -> void:
 			var site := __site_for(work)
 			if site == null or not __order(site):
 				break
-	var left := mini(most, GoodsFactor._room(repo, __state(), "civil"))
+	var left := mini(most, GoodsFactor.room(repo, __state(), "civil"))
 	var own := mini(int(__state().realm.lord_civil), left)
 	if own > 0:
 		var gift := ActionRequest.make("GOODS_GIVE", {"gold": own, "to": LordGoods._PEOPLE})

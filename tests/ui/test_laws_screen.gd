@@ -40,6 +40,8 @@ func after_each() -> void:
 		_gut_layer.visible = true
 	if session.kernel.state != null:
 		session.clock.set_speed(0)
+	LookTables.numbers["frame_share_ms"] = 0.0   # what a test of the sharing sets
+	session.frame_share = null
 
 
 ## A real left click: press and release at `at`, a frame apart.
@@ -471,6 +473,41 @@ func test_the_sheet_says_what_the_value_would_bring() -> void:
 	await _choose(r, screen.row("justice_severity"), "5")
 	assert_string_contains(screen.sheet().once_text(), "Unrest  −4")
 	assert_string_contains(screen.sheet().once_text(), "Contentment  −4")
+
+
+## The price of bread on the sheet of a law of the markets takes longer than a frame has: the sheet stands at once
+## with a mark where it goes, and the frames that follow fill it in (FrameShare). A shut page asks no more.
+func test_the_price_of_bread_is_filled_in_over_the_next_frames() -> void:
+	var r: GameRoot = await _court()
+	var screen := await _open(r)
+	await _click_on(r, screen.page_button("economy"))
+	LookTables.numbers["frame_share_ms"] = 6.0
+	var share: FrameShare = autofree(FrameShare.new())
+	share.steps_a_frame = 1
+	session.frame_share = share
+	await _choose(r, screen.row("grain_ration"), "ration")
+	var bread := LawWords.named(LawAhead.BREAD)
+	var pending := _word("pending")
+	assert_string_contains(screen.sheet().month_text(), "%s %s %s" % [bread, pending, pending])
+	var shares := 0
+	while screen.sheet().month_text().contains(pending) and shares < 1000:
+		share.share_out()
+		shares += 1
+	assert_gt(shares, session.kernel.land.provinces_of(session.kernel.data.resolve_realm("player_realm")).size())
+	var said := LawAhead._of(session.kernel.data, session.kernel.state, "grain_ration", "ration")
+	while not said.step():
+		pass
+	for figure in said.monthly:
+		assert_string_contains(screen.sheet().month_text(), "%s %s %s" % [LawWords.named(figure.what),
+			LawWords.amount(session.kernel.names, figure.what, figure.now), LawWords.amount(session.kernel.names, figure.what, figure.then)])
+	# another value of the tariff, and the page shut before it is told
+	await _choose(r, screen.row("tariff_rate"), "4")
+	assert_string_contains(screen.sheet().month_text(), "%s %s %s" % [bread, pending, pending])
+	share.share_out()
+	await _key(r, KEY_ESCAPE)
+	share.share_out()
+	share.share_out()
+	assert_string_contains(screen.sheet().month_text(), pending, "nothing fills a page that is shut")
 
 
 ## A house turns against the crown within the month: the tax law's sheet, opened again, reckons with the dues it holds

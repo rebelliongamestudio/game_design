@@ -55,7 +55,7 @@ func __why(req: ActionRequest) -> String:
 
 ## The order's effects in the ledger's words.
 func __ledger(outcome: OrderOutcome) -> String:
-	return Words.text(NameAnswers._of(data, s), OrderPipeline._describe_effects(outcome.effects, data))
+	return Words.text(NameAnswers._of(data, s), OrderPipeline.describe_effects(outcome.effects, data))
 
 
 func test_nothing_is_open_before_the_demand_is_heard() -> void:

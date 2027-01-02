@@ -1763,6 +1763,27 @@ msgstr "王国的技艺"
 msgid "card.field.manors"
 msgstr "庄园"
 
+msgid "card.field.market_arms"
+msgstr "军械"
+
+msgid "card.field.market_arms_need"
+msgstr "一个月要"
+
+msgid "card.field.market_arms_stock"
+msgstr "存货"
+
+msgid "card.field.market_bread"
+msgstr "面包"
+
+msgid "card.field.market_bread_need"
+msgstr "一个月要"
+
+msgid "card.field.market_bread_stock"
+msgstr "存货"
+
+msgid "card.field.market_bread_why"
+msgstr "主要因为"
+
 msgid "card.field.ordered"
 msgstr "下令"
 
@@ -2075,6 +2096,15 @@ msgstr "{items}"
 
 msgid "card.log.loan"
 msgstr "借款 {change_signed} · 第 {year} 年{Season}第 {month} 日"
+
+msgid "card.market.price_down"
+msgstr "每车 {gold} 金，跌了 {by}"
+
+msgid "card.market.price_up"
+msgstr "每车 {gold} 金，涨了 {by}"
+
+msgid "card.market.stock"
+msgstr "{stock}，够 {months} 个月"
 
 msgid "card.months_left"
 msgid_plural "card.months_left"
@@ -7386,6 +7416,9 @@ msgstr "已知情报"
 
 msgid "data.card_section.land.label"
 msgstr "土地"
+
+msgid "data.card_section.market.label"
+msgstr "市场"
 
 msgid "data.card_section.military.label"
 msgstr "在役"
@@ -20535,6 +20568,231 @@ msgstr "未知"
 msgid "diplomacy.stance.vassal"
 msgstr "附庸"
 
+msgid "economy.about"
+msgstr "约 {gold} 金"
+
+msgid "economy.ahead"
+msgstr "照现在这样，两个月后约 {gold} 金。"
+
+msgid "economy.brings"
+msgstr "你得 {gold} 金"
+
+msgid "economy.cart_price"
+msgstr "每车 {gold} 金"
+
+msgid "economy.cause"
+msgstr "{gold_signed} {why}"
+
+msgid "economy.costs"
+msgstr "从你的私库支付 {gold} 金"
+
+msgid "economy.head.civil.base"
+msgstr "面包的价钱是怎么来的"
+
+msgid "economy.head.civil.cheap"
+msgstr "面包为什么便宜"
+
+msgid "economy.head.civil.dear"
+msgstr "面包为什么贵"
+
+msgid "economy.head.strategic.base"
+msgstr "军械的价钱是怎么来的"
+
+msgid "economy.head.strategic.cheap"
+msgstr "军械为什么便宜"
+
+msgid "economy.head.strategic.dear"
+msgstr "军械为什么贵"
+
+msgid "economy.laws"
+msgstr "关税 {value} · 粮食：{policy}"
+
+msgid "economy.lever.mill"
+msgstr "建磨坊"
+
+msgid "economy.lever.ration"
+msgstr "全国实行配给"
+
+msgid "economy.lever.road"
+msgstr "修路"
+
+msgid "economy.lever.sale"
+msgstr "往市场放 {goods}"
+
+msgid "economy.lever.tariff"
+msgstr "关税改为 {value}"
+
+msgid "economy.mill_slow"
+msgstr "见效慢，但长久管用"
+
+msgid "economy.price"
+msgstr "每车 {gold} 金。平常年景是 {base} 金。"
+
+msgid "economy.stock"
+msgstr "存货够 {months} 个月"
+
+msgid "economy.the_realm"
+msgstr "全国"
+
+msgid "economy.whole_realm"
+msgstr "全国"
+
+msgid "economy.why.army.civil.cheaper"
+msgstr "你的军队在这里留下了军械"
+
+msgid "economy.why.army.civil.dearer"
+msgstr "你的军队在这里买走了军械"
+
+msgid "economy.why.army.strategic.cheaper"
+msgstr "你的军队在这里留下了军械"
+
+msgid "economy.why.army.strategic.dearer"
+msgstr "你的军队在这里买走了军械"
+
+msgid "economy.why.fields.civil.cheaper"
+msgstr "收成好：田里收得多"
+
+msgid "economy.why.fields.civil.dearer"
+msgstr "灾荒和战祸：田里收得少"
+
+msgid "economy.why.fields.strategic.cheaper"
+msgstr "年景好：矿场和作坊出得多"
+
+msgid "economy.why.fields.strategic.dearer"
+msgstr "灾荒和战祸：矿场和作坊出得少"
+
+msgid "economy.why.hands.civil.cheaper"
+msgstr "有人离开作坊，回到田里"
+
+msgid "economy.why.hands.civil.dearer"
+msgstr "有人离开田地，进了作坊"
+
+msgid "economy.why.hands.strategic.cheaper"
+msgstr "作坊多雇了人"
+
+msgid "economy.why.hands.strategic.dearer"
+msgstr "有人离开作坊，回到田里"
+
+msgid "economy.why.king.civil.cheaper"
+msgstr "你往市场上放了粮"
+
+msgid "economy.why.king.civil.dearer"
+msgstr "你在这里买走了粮"
+
+msgid "economy.why.king.strategic.cheaper"
+msgstr "你往市场上放了军械"
+
+msgid "economy.why.king.strategic.dearer"
+msgstr "你在这里买走了军械"
+
+msgid "economy.why.land.civil.cheaper"
+msgstr "本地出的粮吃不完"
+
+msgid "economy.why.land.civil.dearer"
+msgstr "本地出的粮不够本地吃"
+
+msgid "economy.why.land.strategic.cheaper"
+msgstr "本地出的军械用不完"
+
+msgid "economy.why.land.strategic.dearer"
+msgstr "本地出的军械不够本地用"
+
+msgid "economy.why.law.civil.cheaper"
+msgstr "你的法律让大家买得少"
+
+msgid "economy.why.law.civil.dearer"
+msgstr "你的法律让大家买得多"
+
+msgid "economy.why.law.strategic.cheaper"
+msgstr "你的法律让大家买得少"
+
+msgid "economy.why.law.strategic.dearer"
+msgstr "你的法律让大家买得多"
+
+msgid "economy.why.step.civil.cheaper"
+msgstr "存货少了，价还没涨上去"
+
+msgid "economy.why.step.civil.dearer"
+msgstr "存货多起来了，价还没跌下来"
+
+msgid "economy.why.step.strategic.cheaper"
+msgstr "存货少了，价还没涨上去"
+
+msgid "economy.why.step.strategic.dearer"
+msgstr "存货多起来了，价还没跌下来"
+
+msgid "economy.why.thrift.civil.cheaper"
+msgstr "前阵子面包贵，大家吃得少"
+
+msgid "economy.why.thrift.civil.dearer"
+msgstr "前阵子面包便宜，大家吃得多"
+
+msgid "economy.why.thrift.strategic.cheaper"
+msgstr "前阵子军械贵，大家用得少"
+
+msgid "economy.why.thrift.strategic.dearer"
+msgstr "前阵子军械便宜，大家用得多"
+
+msgid "economy.why.trade.civil.cheaper"
+msgstr "商人运来了粮"
+
+msgid "economy.why.trade.civil.dearer"
+msgstr "商人把粮运走了"
+
+msgid "economy.why.trade.strategic.cheaper"
+msgstr "商人运来了军械"
+
+msgid "economy.why.trade.strategic.dearer"
+msgstr "商人把军械运走了"
+
+msgid "economy.why_realm.army.civil.cheaper"
+msgstr "你的军队留下了军械"
+
+msgid "economy.why_realm.army.civil.dearer"
+msgstr "你的军队买走了军械"
+
+msgid "economy.why_realm.army.strategic.cheaper"
+msgstr "你的军队留下了军械"
+
+msgid "economy.why_realm.army.strategic.dearer"
+msgstr "你的军队买走了军械"
+
+msgid "economy.why_realm.king.civil.cheaper"
+msgstr "你往市场上放了粮"
+
+msgid "economy.why_realm.king.civil.dearer"
+msgstr "你买走了粮"
+
+msgid "economy.why_realm.king.strategic.cheaper"
+msgstr "你往市场上放了军械"
+
+msgid "economy.why_realm.king.strategic.dearer"
+msgstr "你买走了军械"
+
+msgid "economy.why_realm.land.civil.cheaper"
+msgstr "全国出的粮吃不完"
+
+msgid "economy.why_realm.land.civil.dearer"
+msgstr "全国出的粮不够吃"
+
+msgid "economy.why_realm.land.strategic.cheaper"
+msgstr "全国出的军械用不完"
+
+msgid "economy.why_realm.land.strategic.dearer"
+msgstr "全国出的军械不够用"
+
+msgid "economy.why_realm.trade.civil.cheaper"
+msgstr "商人在各省之间运粮"
+
+msgid "economy.why_realm.trade.civil.dearer"
+msgstr "商人在各省之间运粮"
+
+msgid "economy.why_realm.trade.strategic.cheaper"
+msgstr "商人在各省之间运军械"
+
+msgid "economy.why_realm.trade.strategic.dearer"
+msgstr "商人在各省之间运军械"
+
 msgid "faction.reason.alone"
 msgstr "再没有人站在领头的人身边"
 
@@ -20787,6 +21045,10 @@ msgstr "贫穷"
 msgid "intel.wealth.rich"
 msgstr "富庶"
 
+#. the gold a cart of goods fetches, in a narrow column of the LAWS sheet
+msgid "law.a_cart"
+msgstr "每车 {gold}"
+
 msgid "law.all_told"
 msgstr "各地均已告知。"
 
@@ -20901,6 +21163,9 @@ msgstr "每月"
 msgid "law.effects_paid"
 msgstr "法律在信使抵达之处生效"
 
+msgid "law.figure.bread"
+msgstr "两个月后的面包价"
+
 msgid "law.figure.church_opinion"
 msgstr "教会好感"
 
@@ -20997,6 +21262,10 @@ msgstr "军事"
 
 msgid "law.page_politics"
 msgstr "政治"
+
+#. stands on the LAWS sheet where a figure is still being worked out
+msgid "law.pending"
+msgstr "……"
 
 msgid "law.phrase"
 msgstr "{law_phrase}"
@@ -27212,6 +27481,9 @@ msgstr "每月产出"
 msgid "ui.map.card.person_page"
 msgstr "{what}\n点击查看此人的档案。"
 
+msgid "ui.map.card.prices"
+msgstr "看物价"
+
 msgid "ui.map.card.rate_short"
 msgstr "+{carts} / 月"
 
@@ -27841,6 +28113,9 @@ msgstr "典籍"
 msgid "ui.scene.hud.bottom_bar.bar.row.chronicle.text"
 msgstr "编年史"
 
+msgid "ui.scene.hud.bottom_bar.bar.row.economy.text"
+msgstr "经济"
+
 msgid "ui.scene.hud.bottom_bar.bar.row.families.text"
 msgstr "家族"
 
@@ -28219,6 +28494,30 @@ msgstr "事件一律选第一个答复，战斗由指挥官决定。再按一次
 msgid "ui.scene.panels.dev_tools.col.title.text"
 msgstr "开发模式"
 
+msgid "ui.scene.panels.economy_lever.do.text"
+msgstr "建磨坊"
+
+msgid "ui.scene.panels.economy_lever.note.text"
+msgstr "约 29 金 · 你得 3,462 金"
+
+msgid "ui.scene.panels.economy_province.row.armstrend.down.tooltip_text"
+msgstr "比一个月前便宜。"
+
+msgid "ui.scene.panels.economy_province.row.armstrend.up.tooltip_text"
+msgstr "比一个月前贵。"
+
+msgid "ui.scene.panels.economy_province.row.breadtrend.down.tooltip_text"
+msgstr "比一个月前便宜。"
+
+msgid "ui.scene.panels.economy_province.row.breadtrend.up.tooltip_text"
+msgstr "比一个月前贵。"
+
+msgid "ui.scene.panels.economy_province.row.named.text"
+msgstr "全国"
+
+msgid "ui.scene.panels.economy_reason.words.text"
+msgstr "灾荒和战祸：田里收得少"
+
 msgid "ui.scene.panels.law_face.name.text"
 msgstr "米蕾拉"
 
@@ -28560,6 +28859,105 @@ msgstr "宫廷记录"
 
 msgid "ui.scene.screens.court.sidepanel.svbox.sideheader.text"
 msgstr "议会进言"
+
+msgid "ui.scene.screens.economy_screen.frame.col.head.arms.text"
+msgstr "军械"
+
+msgid "ui.scene.screens.economy_screen.frame.col.head.bread.text"
+msgstr "面包"
+
+msgid "ui.scene.screens.economy_screen.frame.col.head.close.text"
+msgstr "关闭"
+
+msgid "ui.scene.screens.economy_screen.frame.col.head.title.text"
+msgstr "经济"
+
+msgid "ui.scene.screens.economy_screen.frame.col.sheet.columns.middle.words.ahead.text"
+msgstr "照现在这样，两个月后约 31 金。"
+
+msgid "ui.scene.screens.economy_screen.frame.col.sheet.columns.middle.words.nomarket.text"
+msgstr "你的省份都没有市场了。"
+
+msgid "ui.scene.screens.economy_screen.frame.col.sheet.columns.middle.words.nothing.text"
+msgstr "眼下没什么影响价钱。"
+
+msgid "ui.scene.screens.economy_screen.frame.col.sheet.columns.middle.words.place.text"
+msgstr "全国"
+
+msgid "ui.scene.screens.economy_screen.frame.col.sheet.columns.middle.words.price.text"
+msgstr "每车 29 金。平常年景是 20 金。"
+
+msgid "ui.scene.screens.economy_screen.frame.col.sheet.columns.middle.words.told.text"
+msgstr "卖出 200 车"
+
+msgid "ui.scene.screens.economy_screen.frame.col.sheet.columns.middle.words.why.text"
+msgstr "面包为什么贵"
+
+msgid "ui.scene.screens.economy_screen.frame.col.sheet.columns.realm.armskept.armsstore.text"
+msgstr "200 车"
+
+msgid "ui.scene.screens.economy_screen.frame.col.sheet.columns.realm.armskept.armsstorename.text"
+msgstr "战略物资"
+
+msgid "ui.scene.screens.economy_screen.frame.col.sheet.columns.realm.armsline.armsprice.text"
+msgstr "每车 70 金"
+
+msgid "ui.scene.screens.economy_screen.frame.col.sheet.columns.realm.armsline.armstrend.down.tooltip_text"
+msgstr "比一个月前便宜。"
+
+msgid "ui.scene.screens.economy_screen.frame.col.sheet.columns.realm.armsline.armstrend.up.tooltip_text"
+msgstr "比一个月前贵。"
+
+msgid "ui.scene.screens.economy_screen.frame.col.sheet.columns.realm.armsname.text"
+msgstr "战略物资"
+
+msgid "ui.scene.screens.economy_screen.frame.col.sheet.columns.realm.armsstock.text"
+msgstr "存货够 2.3 个月"
+
+msgid "ui.scene.screens.economy_screen.frame.col.sheet.columns.realm.breadkept.breadstore.text"
+msgstr "200 车"
+
+msgid "ui.scene.screens.economy_screen.frame.col.sheet.columns.realm.breadkept.breadstorename.text"
+msgstr "民用物资"
+
+msgid "ui.scene.screens.economy_screen.frame.col.sheet.columns.realm.breadline.breadprice.text"
+msgstr "每车 25 金"
+
+msgid "ui.scene.screens.economy_screen.frame.col.sheet.columns.realm.breadline.breadtrend.down.tooltip_text"
+msgstr "比一个月前便宜。"
+
+msgid "ui.scene.screens.economy_screen.frame.col.sheet.columns.realm.breadline.breadtrend.up.tooltip_text"
+msgstr "比一个月前贵。"
+
+msgid "ui.scene.screens.economy_screen.frame.col.sheet.columns.realm.breadname.text"
+msgstr "民用物资"
+
+msgid "ui.scene.screens.economy_screen.frame.col.sheet.columns.realm.breadstock.text"
+msgstr "存货够 2.3 个月"
+
+msgid "ui.scene.screens.economy_screen.frame.col.sheet.columns.realm.laws.text"
+msgstr "法律"
+
+msgid "ui.scene.screens.economy_screen.frame.col.sheet.columns.realm.lawsline.text"
+msgstr "关税 3 · 粮食：任由市场"
+
+msgid "ui.scene.screens.economy_screen.frame.col.sheet.columns.realm.realmhead.text"
+msgstr "全国"
+
+msgid "ui.scene.screens.economy_screen.frame.col.sheet.columns.realm.storeshead.text"
+msgstr "王室储备"
+
+msgid "ui.scene.screens.economy_screen.frame.col.sheet.columns.realm.twogoods.text"
+msgstr "账上只有两种物资。面包、小麦、兵器、皮革是它们的样子，不是另外的物资。"
+
+msgid "ui.scene.screens.economy_screen.frame.col.sheet.columns.table.headsedge.heads.armshead.text"
+msgstr "军械"
+
+msgid "ui.scene.screens.economy_screen.frame.col.sheet.columns.table.headsedge.heads.breadhead.text"
+msgstr "面包"
+
+msgid "ui.scene.screens.economy_screen.frame.col.sheet.columns.table.headsedge.heads.namehead.text"
+msgstr "省份"
 
 msgid "ui.scene.screens.graphics_page.panel.col.back.text"
 msgstr "返回"
@@ -29219,6 +29617,24 @@ msgstr "  — 你在这里"
 
 msgid "ui.ticker.none"
 msgstr "尚未听到任何消息。"
+
+msgid "ui.top.bread"
+msgstr "面包 {gold}"
+
+msgid "ui.top.bread_click"
+msgstr "点一下看物价。"
+
+msgid "ui.top.bread_less"
+msgstr "比上个月便宜 {by}"
+
+msgid "ui.top.bread_more"
+msgstr "比上个月贵 {by}"
+
+msgid "ui.top.bread_same"
+msgstr "和上个月一样"
+
+msgid "ui.top.bread_tip"
+msgstr "全国的面包价：每车 {gold} 金，{trend}。平常年景是 {base} 金。"
 
 msgid "ui.top.date_tip"
 msgstr "{date}\n本月到{closes}结束时结账。"

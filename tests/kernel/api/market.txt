@@ -13,6 +13,7 @@ CrownTrade (RefCounted)
 	static func take(repo: DataRepository, state: GameState, pool: String, market: String, units: int, cause := __CAUSE) -> void
 
 GoodsFactor (RefCounted)
+	static func room(repo: DataRepository, state: GameState, pool: String) -> int
 	static func takes_for_a_month(repo: DataRepository, state: GameState, pool: String) -> int
 	static func refusal(repo: DataRepository, state: GameState, pool: String, units: int) -> Dictionary
 	static func said(repo: DataRepository, state: GameState, pool: String, market: String) -> Dictionary
@@ -28,7 +29,10 @@ MarketCauses (RefCounted)
 	class Line
 		var cause := ""
 		var gold := 0
+		func told(code: String, pool: String) -> Dictionary
 	static func gold_a_cart(repo: DataRepository, state: GameState, code: String, pool: String) -> int
+	static func trend(repo: DataRepository, state: GameState, code: String, pool: String) -> int
+	static func base_gold(repo: DataRepository, pool: String) -> int
 	static func of(repo: DataRepository, state: GameState, code: String, pool: String) -> Array[Line]
 
 MarketShelf (StateRecord)
@@ -48,6 +52,7 @@ ProvinceMarket (StateRecord)
 	func shelf(pool: String) -> MarketShelf
 
 ProvinceMarkets (RefCounted)
+	const LAWS: Array[String] = ["grain_ration", "tariff_rate"]
 	class Month
 		var need: Dictionary[String, int] = {}
 		var plain: Dictionary[String, int] = {}
@@ -63,10 +68,12 @@ ProvinceMarkets (RefCounted)
 		static func of(repo: DataRepository, state: GameState, code: String) -> Month
 	static func need_of(repo: DataRepository, state: GameState, code: String, pool: String) -> int
 	static func codes(state: GameState) -> Array[String]
+	static func key_of(state: GameState) -> int
 	static func market_of(state: GameState, code: String) -> ProvinceMarket
 	static func cover_of(repo: DataRepository, state: GameState, code: String, pool: String) -> int
 	static func set_figure(state: GameState, code: String, figure: String, to: int) -> void
 	static func posted_price(state: GameState, code: String, pool: String) -> int
 	static func price_at(repo: DataRepository, state: GameState, code: String, pool: String) -> int
+	static func of_the_realm(repo: DataRepository, state: GameState) -> Array[String]
 	static func open_reign(repo: DataRepository, state: GameState) -> void
-	static func settle_month(repo: DataRepository, state: GameState, besieged: Array[String]) -> Dictionary[String, Month]
+	static func settle_month(repo: DataRepository, state: GameState, besieged: Array[String], rents: Dictionary[String, MonthYield] = {}) -> Dictionary[String, Month]

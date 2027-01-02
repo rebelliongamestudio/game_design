@@ -1,5 +1,5 @@
 extends SessionTest
-## The WAR ROOM, LAWS and THE BOOKS are made at launch only behind the loading wheel (GameShell.overlay_steps).
+## The WAR ROOM, LAWS, ECONOMY and THE BOOKS are made at launch only behind the loading wheel (GameShell.overlay_steps).
 ## A game whose overlays are made at once, as here, makes one when it is first opened: nothing that goes on
 ## around them makes one or misses it, and every way in finds the page as if it had always been there.
 
@@ -17,7 +17,7 @@ func _court() -> GameRoot:
 
 
 func __made(root: GameRoot) -> Array:
-	return [root._war_room_screen, root._laws_screen, root._books_screen].filter(func(o: Node) -> bool: return o != null)
+	return [root._war_room_screen, root._laws_screen, root._economy_screen, root._books_screen].filter(func(o: Node) -> bool: return o != null)
 
 
 func __tab(root: GameRoot, tab: String) -> void:
@@ -86,7 +86,7 @@ func test_a_page_made_late_lies_in_its_place() -> void:
 	var root := await _court()
 	root.open_recruitment()
 	root.recruitment_panel().close()
-	for page: MapPage in [root.laws_screen(), root.books_screen()]:
+	for page: MapPage in [root.laws_screen(), root.economy_screen(), root.books_screen()]:
 		assert_eq(page.above, [root.report_popup(), root.pause_menu(), root.recruitment_panel()] as Array[Control], page.name)
 	root.war_room_screen()
 	var stood := root._overlays_in_order().filter(func(o: Node) -> bool: return o != null)

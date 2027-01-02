@@ -64,7 +64,7 @@ func test_an_aimed_order_goes_before_the_choice() -> void:
 ## Every page that a bookmark opens goes on Escape, and only then does the menu open.
 func test_a_bookmarks_page_goes_before_the_menu() -> void:
 	var root := await __court()
-	for tab: String in ["CHRONICLE", "FAMILIES", "RELIGION", "LAWS", "LEARNING", "BOOKS", "MISSIVE"]:
+	for tab: String in ["CHRONICLE", "FAMILIES", "RELIGION", "LAWS", "LEARNING", "ECONOMY", "BOOKS", "MISSIVE"]:
 		root._on_bottom_tab(tab)
 		assert_true(root.is_under_window(), tab + " opens")
 		await __escape()

@@ -19,8 +19,8 @@
 [ext_resource type="StyleBox" uid="uid://bfns4vidk43qf" path="res://assets/2D/ui/war_table/styles/ribbons/realm_hover_pressed.tres" id="17_dnwb0"]
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_0nl1o"]
-content_margin_left = 30.0
-content_margin_right = 30.0
+content_margin_left = 20.0
+content_margin_right = 20.0
 
 [sub_resource type="StyleBoxLine" id="StyleBoxLine_ahnsp"]
 color = Color(0.65882355, 0.5411765, 0.29803923, 0.6)
@@ -51,7 +51,7 @@ theme_override_styles/panel = SubResource("StyleBoxEmpty_0nl1o")
 
 [node name="Row" type="HBoxContainer" parent="Bar" unique_id=1221483813]
 layout_mode = 2
-theme_override_constants/separation = 6
+theme_override_constants/separation = 4
 
 [node name="Heights" type="Button" parent="Bar/Row" unique_id=1296594534]
 layout_mode = 2
@@ -133,6 +133,17 @@ theme_override_styles/pressed = ExtResource("7_gus8n")
 theme_override_styles/hover = ExtResource("8_uq61d")
 theme_override_styles/hover_pressed = ExtResource("9_roat6")
 text = "LEARNING"
+
+[node name="Economy" type="Button" parent="Bar/Row"]
+layout_mode = 2
+size_flags_vertical = 0
+focus_mode = 0
+theme_type_variation = &"Bookmark"
+theme_override_styles/normal = ExtResource("6_ds4n4")
+theme_override_styles/pressed = ExtResource("7_gus8n")
+theme_override_styles/hover = ExtResource("8_uq61d")
+theme_override_styles/hover_pressed = ExtResource("9_roat6")
+text = "ECONOMY"
 
 [node name="Religion" type="Button" parent="Bar/Row" unique_id=1238922073]
 layout_mode = 2

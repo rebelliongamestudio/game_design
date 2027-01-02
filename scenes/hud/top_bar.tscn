@@ -13,12 +13,17 @@
 [ext_resource type="Script" uid="uid://xdngnt6rq1do" path="res://scripts/common/draw/resource_icon.gd" id="11_ij6vf"]
 [ext_resource type="FontVariation" path="res://assets/fonts/roles/tab.tres" id="12_d1wxp"]
 [ext_resource type="Texture2D" uid="uid://b11n6evd7paun" path="res://assets/2D/icons/resources/menu.png" id="13_h8hfe"]
+[ext_resource type="Script" uid="uid://bwg3h7b2afgp8" path="res://scripts/ui/bread_price.gd" id="14_bread"]
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_aabl5"]
 content_margin_left = 12.0
 content_margin_top = 6.0
 content_margin_right = 12.0
 content_margin_bottom = 4.0
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_bread"]
+content_margin_left = 6.0
+content_margin_right = 12.0
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_dlslw"]
 content_margin_left = 6.0
@@ -384,6 +389,61 @@ mouse_filter = 1
 theme_override_colors/font_color = Color(0.7490196, 0.68235296, 0.56078434, 1)
 theme_override_font_sizes/font_size = 12
 text = "+4,424/mo"
+
+[node name="Bread" type="Button" parent="Bar/Row/TallyBoard/Purses/Cell_grain" unique_id=1750788902]
+unique_name_in_owner = true
+editor_description = "What a cart of bread fetches over the realm, and the arrow of the last month at its end; a press opens the prices (BreadPrice)."
+layout_mode = 2
+size_flags_vertical = 4
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.9411765, 0.8901961, 0.76862746, 1)
+theme_override_colors/font_hover_color = Color(0.95686275, 0.85882354, 0.6039216, 1)
+theme_override_colors/font_pressed_color = Color(0.95686275, 0.85882354, 0.6039216, 1)
+theme_override_colors/font_hover_pressed_color = Color(0.95686275, 0.85882354, 0.6039216, 1)
+theme_override_font_sizes/font_size = 12
+theme_override_styles/normal = SubResource("StyleBoxEmpty_bread")
+theme_override_styles/pressed = SubResource("StyleBoxEmpty_bread")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_bread")
+theme_override_styles/hover_pressed = SubResource("StyleBoxEmpty_bread")
+theme_override_styles/disabled = SubResource("StyleBoxEmpty_bread")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_bread")
+text = "Bread 31"
+alignment = 0
+script = ExtResource("14_bread")
+
+[node name="Up" type="Label" parent="Bar/Row/TallyBoard/Purses/Cell_grain/Bread"]
+layout_mode = 1
+anchors_preset = 11
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -11.0
+grow_horizontal = 0
+grow_vertical = 2
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("5_rfjeh")
+theme_override_font_sizes/font_size = 15
+text = "↑"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Down" type="Label" parent="Bar/Row/TallyBoard/Purses/Cell_grain/Bread"]
+visible = false
+layout_mode = 1
+anchors_preset = 11
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -11.0
+grow_horizontal = 0
+grow_vertical = 2
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("5_rfjeh")
+theme_override_font_sizes/font_size = 15
+text = "↓"
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="HouseNameBox" type="HBoxContainer" parent="Bar/Row/TallyBoard/Purses" unique_id=1434864055]
 layout_mode = 2

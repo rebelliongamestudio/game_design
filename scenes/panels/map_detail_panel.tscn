@@ -145,6 +145,13 @@ layout_mode = 2
 focus_mode = 0
 theme_type_variation = &"CardCommand"
 
+[node name="DetailPrices" type="Button" parent="Col" unique_id=303853561]
+visible = false
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"CardCommand"
+text = "See the prices"
+
 [node name="DetailAsk" type="Button" parent="Col" unique_id=303853499]
 visible = false
 layout_mode = 2

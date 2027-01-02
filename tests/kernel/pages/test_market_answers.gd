@@ -89,12 +89,84 @@ func test_a_cover_is_what_lies_there_against_the_month_s_need() -> void:
 	assert_eq(k.market.cover(code, "civil"), 2000)
 
 
+func test_the_realm_s_cover_is_all_its_stock_over_all_its_need() -> void:
+	for pool: String in GoodWorth.POOLS:
+		var stock := 0
+		var need := 0
+		for code: String in __provinces():
+			stock += k.state.market.provinces[code].shelf(pool).stock
+			need += ProvinceMarkets.need_of(k.data, k.state, code, pool)
+		@warning_ignore("integer_division")  # whole per mille
+		assert_eq(k.market.cover("", pool), stock * 1000 / need, pool)
+
+
 func test_a_province_without_a_market_answers_nothing() -> void:
 	var abroad := k.state.land.provinces_of(k.data.resolve_realm("neighbor_realm"))[0]
 	assert_does_not_have(k.market.provinces(), abroad)
 	for code: String in [abroad, "nowhere"]:
 		for pool: String in GoodWorth.POOLS:
 			assert_eq([k.market.cover(code, pool), k.market.gold_a_cart(code, pool)], [0, 0], "%s %s" % [code, pool])
+
+
+func test_the_base_price_of_a_cart_is_its_units_worth() -> void:
+	for pool: String in GoodWorth.POOLS:
+		assert_eq(k.market.base_gold(pool), GoodsFigure.units_a_cart(pool, k.data), pool)
+		__ask(k, &"fixture", [func(s: GameState) -> void:
+			for code: String in s.market.provinces.keys():
+				s.market.market_to_write(code).shelf(pool).price = ProvinceMarket.BASE_PRICE])
+		assert_eq(k.market.gold_a_cart("", pool), k.market.base_gold(pool), pool)
+
+
+func test_a_cover_is_worded_in_months_to_one_decimal() -> void:
+	assert_eq(GoodsFigure.months_of_cover(2300), "2.3")
+	assert_eq(GoodsFigure.months_of_cover(0), "0.0")
+	assert_eq(GoodsFigure.months_of_cover(12000), "12.0")
+
+
+## A province the crown has lost keeps its market till the month's turn: nobody is answered it from the day it goes.
+func test_a_province_lost_is_answered_no_more() -> void:
+	var code := __provinces()[0]
+	var other := k.data.resolve_realm("neighbor_realm")
+	__ask(k, &"fixture", [func(s: GameState) -> void: MapOwnership.set_owner(k.data, s, code, other, "a test conquest")])
+	assert_true(k.state.market.provinces.has(code), "premise: its market still stands")
+	assert_eq(k.market.provinces(), __provinces())
+	assert_does_not_have(k.market.provinces(), code)
+	for pool: String in GoodWorth.POOLS:
+		assert_eq(k.market.levers(code, pool).size(), 0, pool)
+
+
+func test_a_realm_with_no_market_has_no_levers() -> void:
+	__ask(k, &"fixture", [func(s: GameState) -> void:
+		for code: String in s.market.provinces.keys():
+			s.market.close(code)])
+	assert_eq(k.market.provinces(), [] as Array[String])
+	for pool: String in GoodWorth.POOLS:
+		assert_eq(k.market.levers("", pool).size(), 0, pool)
+
+
+func test_the_trend_is_today_s_price_less_that_of_a_month_ago() -> void:
+	var codes := __provinces()
+	__ask(k, &"fixture", [func(s: GameState) -> void:
+		for code: String in s.market.provinces.keys():
+			var shelf := s.market.market_to_write(code).shelf("civil")
+			shelf.before = 1000
+			shelf.price = 1500 if code == codes[0] else 1250])
+	assert_eq(k.market.trend(codes[0], "civil"), 10, "from 20 gold a cart to 30")
+	assert_eq(k.market.trend(codes[1], "civil"), 5)
+	assert_eq(k.market.trend("", "civil"), k.market.gold_a_cart("", "civil") - 20, "the realm, weighed alike both times")
+	assert_between(k.market.trend("", "civil"), 5, 10)
+	assert_eq(k.market.trend("nowhere", "civil"), 0)
+
+
+func test_why_a_price_is_what_it_is() -> void:
+	__ask(k, &"next_tick")
+	for code: String in ["", __provinces()[0]]:
+		var lines := k.market.why(code, "civil")
+		assert_gt(lines.size(), 0)
+		var sum := 0
+		for line: MarketCauses.Line in lines:
+			sum += line.gold
+		assert_eq(sum, k.market.gold_a_cart(code, "civil") - 20, "%s: the lines make up the price" % code)
 
 
 ## A seat the crown's own siege record stands before: nothing comes on any market here, so that an empty one

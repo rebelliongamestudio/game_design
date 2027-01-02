@@ -69,7 +69,7 @@ func test_full_barns_take_no_more() -> void:
 		"order.refused.goods_factor_full")
 	assert_eq(Msg.key_of(GoodsFactor.said(data, s, "civil", CrownTrade.REALM)), "goods.factor.barns_full")
 	GoodsFactor.settle_month(data, s)
-	assert_eq(GoodsFactor._room(data, s, "civil"), a_month)
+	assert_eq(GoodsFactor.room(data, s, "civil"), a_month)
 
 
 func test_the_price_comes_back_month_by_month() -> void:

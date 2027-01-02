@@ -129,6 +129,14 @@ var _laws_give := false
 ## --laws-decree LAW=VALUE@DAYS (with --layer laws): decree that law, then run DAYS days, so the
 ## screen shows a decree part-way home.
 var _laws_decree := ""
+## --economy-at PROVINCE (with --layer economy): the prices page with that province in hand ("first": the crown's
+## own; "last": the table's last row); --economy-arms turns it to arms; --economy-sell presses the sale's button,
+## so the ledger lines of the order stand under the levers.
+var _economy_at := ""
+var _economy_arms := false
+var _economy_sell := false
+## --months N: N months go by before the screen is made, each event answered by its first choice.
+var _months := 0
 ## --speaker <portrait_id> stands that courtier up at the talk sheet on the
 ## conversation screen (their beat of this month's report when they have one,
 ## else a stand-in line), which is the only way a shot can show the sheet and
@@ -173,6 +181,12 @@ var _person := ""
 var _person_press := PackedStringArray()
 ## --lang zh draws the shot in that language, whatever the player's settings say.
 var _lang := ""
+## --province CODE opens that province's card in the left column ("first": the crown's own); --card-scroll PX
+## then scrolls the card that far down (a number past its end: to its foot).
+var _province := ""
+var _card_scroll := -1
+## --hover-bread rests the pointer on the price of bread in the top bar, so the shot shows its hint.
+var _hover_bread := false
 ## --town CODE selects that settlement as a click on the map does and opens
 ## its card in the left column; --hover-icon N then rests the pointer, by
 ## real mouse-motion events, on the Nth control of that card that carries a
@@ -560,6 +574,10 @@ func _ready() -> void:
 			_laws_give = true
 		elif args[i] == "--laws-decree":
 			_laws_decree = args[i + 1]
+		elif args[i] == "--economy-at":
+			_economy_at = args[i + 1]
+		elif args[i] == "--months":
+			_months = int(args[i + 1])
 		elif args[i] == "--speaker":
 			_speaker = args[i + 1]
 		elif args[i] == "--event":
@@ -589,6 +607,10 @@ func _ready() -> void:
 			_person = args[i + 1]
 		elif args[i] == "--person-press":
 			_person_press = args[i + 1].split(",")
+		elif args[i] == "--province":
+			_province = args[i + 1]
+		elif args[i] == "--card-scroll":
+			_card_scroll = int(args[i + 1])
 		elif args[i] == "--town":
 			_town = args[i + 1]
 		elif args[i] == "--wall":
@@ -828,6 +850,9 @@ func _ready() -> void:
 	_war_box = args.has("--war-box") or args.has("--war-box-hold")
 	_war_box_hold = args.has("--war-box-hold")
 	_war_supply = args.has("--war-supply")
+	_economy_arms = args.has("--economy-arms")
+	_economy_sell = args.has("--economy-sell")
+	_hover_bread = args.has("--hover-bread")
 	_war_supply_list = args.has("--war-supply-list")
 	_war_edit = args.has("--war-edit")
 	_war_hint = args.has("--war-hint")
@@ -885,6 +910,7 @@ func _ready() -> void:
 			return
 	else:
 		session.run(&"start_campaign", [_seed])
+	__go_by_months(_months)
 	if _summoned:
 		session.fixture(func(s: GameState) -> void: SuiteData.summoned(session.kernel.data, s))
 	if _figure != "":
@@ -1236,6 +1262,21 @@ var _talk: ConversationScene = null
 func _wants_talk() -> bool:
 	return _event != "" or _speaker != "" or _narration > 0 or _debate > 0
 
+## The reign `months` month's ends on, each event answered by its first choice.
+func __go_by_months(months: int) -> void:
+	for month in months:
+		__answer_first()
+		session.run(&"next_tick")
+	if months > 0:
+		__answer_first()
+
+
+func __answer_first() -> void:
+	var waiting := session.kernel.state.court.pending_event
+	if waiting != null:
+		session.run(&"apply_event_choice", [waiting.choices[0].choice_id])
+
+
 ## The court as it is entered; its column stands open for --council alone.
 func _enter_court(court: CourtScreen) -> void:
 	if not _council or _wants_talk():
@@ -1409,6 +1450,17 @@ func _process(delta: float) -> void:
 				for d in (int(at[1]) if at.size() > 1 else 0):
 					session.run(&"advance_day")
 			_root._on_bottom_tab(_layer.to_upper())
+			if _layer.to_upper() == "ECONOMY":
+				if _economy_arms:
+					_root.economy_screen().show_pool("strategic")
+				if _economy_at == "first":
+					_root.tools.open_economy(MapManors.home_province(session.kernel.data, session.kernel.state))
+				elif _economy_at == "last":
+					_root.tools.open_economy(_root.economy_screen().province_rows()[-1].code())
+				elif _economy_at != "":
+					_root.tools.open_economy(_economy_at)
+				if _economy_sell:
+					_root.economy_screen().lever_rows()[0].button().pressed.emit()
 			if _layer.to_upper() == "LAWS" and _laws_page != "":
 				_root._laws_screen.show_page(_laws_page)
 			if _laws_choose != "":
@@ -1565,6 +1617,17 @@ func _process(delta: float) -> void:
 	if _root != null and not _purses.is_empty() and _frames == _shot_frame - 1:
 		var bar := _root.reign_screen().top_bar()
 		print("purses: %s %s | %s" % [bar.metric_text("treasury"), bar.delta_text("treasury"), bar.value_label("treasury").tooltip_text])
+	if _root != null and _frames == 6 and _province != "" and _root.current_screen.has_method("detail_panel"):
+		var code := _province if _province != "first" else MapManors.home_province(session.kernel.data, session.kernel.state)
+		var view: Map3DView = _root.current_screen.map3d_view()
+		if view != null:
+			view.look_at_pack(session.kernel.data.provinces[code].at)
+			view.select_object(MapTarget.province(code))
+		_root.current_screen.detail_panel().show_province(code)
+	if _root != null and _card_scroll >= 0 and _frames == 30 and _root.current_screen.has_method("detail_panel"):
+		(_root.current_screen.detail_panel().find_child("CardScroll", true, false) as ScrollContainer).scroll_vertical = _card_scroll
+	if _root != null and _hover_bread and _frames == 40:
+		_hover_target = _root.reign_screen().top_bar().bread_price()
 	if _root != null and _frames == 6 and _town == "open":
 		_town = TownStores.realm_towns(session.kernel.data, session.kernel.state).filter(func(town: String) -> bool:
 			return TownWalls.works_of(session.kernel.data, session.kernel.state, town) == "town")[0]

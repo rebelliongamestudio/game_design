@@ -83,6 +83,12 @@ static func _span(pool: String, low: int, high: int) -> Dictionary:
 	return Msg.make("goods.figure.civil_span", {"low_as_civil_figure": low, "high_as_civil_carts": high})
 
 
+## How long a stock lasts in months to one decimal, from its cover in per mille of a month
+## (ProvinceMarkets.cover_of), as a value for a param.
+static func months_of_cover(cover: int) -> String:
+	return "%.1f" % (cover / 1000.0)
+
+
 ## The units of `pool` in one cart (data/economy/balance.csv).
 static func units_a_cart(pool: String, data: DataRepository) -> int:
 	return int(data.bal("cart_%s_units" % pool))

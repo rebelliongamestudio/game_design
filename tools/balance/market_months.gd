@@ -304,7 +304,7 @@ func __note(before: GameState) -> String:
 			here.made += settled[code].made[pool]
 			here.short += settled[code].short[pool]
 			weighed += state.market.provinces[code].shelf(pool).price * settled[code].need[pool]
-		for code: String in __player.kernel.market.provinces():
+		for code: String in ProvinceMarkets.codes(state):
 			var shelf := state.market.provinces[code].shelf(pool)
 			var price := shelf.price
 			covers.append(__player.kernel.market.cover(code, pool))
@@ -325,7 +325,7 @@ func __note(before: GameState) -> String:
 		here.price = weighed / maxi(here.need, 1)
 		month.pools[pool] = here
 	var hands: Array[int] = []
-	for code: String in __player.kernel.market.provinces():
+	for code: String in ProvinceMarkets.codes(state):
 		hands.append(state.market.provinces[code].hands)
 	month.hands_low = hands.min()
 	month.hands_high = hands.max()

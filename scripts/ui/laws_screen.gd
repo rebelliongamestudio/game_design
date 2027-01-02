@@ -21,9 +21,12 @@ var _detail_law := ""
 ## The law in the king's hand.
 var __held := ""
 ## What the sheet says of it, kept until what a month's figures are read from changes: the kernel works a
-## month out twice for it, too much for every day of a running clock.
+## month out twice for it, too much for every day of a running clock. Kept beside it, what it was asked of: the
+## value, and apart from that the rest, under which a sheet hands its look at the markets to the next.
 var __ahead: LawAhead
 var __ahead_for: Array = []
+## The steps of the figures that take longer than a frame has (LawAhead.step).
+var __look_later := FrameWork.new(FrameWork.For.NOW, __look_step)
 ## What the decree would take, kept for the day: every courier's ride is worked out for it.
 var __quote: LawDecrees.Quote
 var __quote_for: Array = []
@@ -99,6 +102,8 @@ func _build_rows() -> void:
 func _put_away() -> void:
 	_close_detail()
 	__lay_down()
+	__ahead = null   # what was still being told is dropped with it
+	__ahead_for = []
 
 
 ## Nothing is chosen any more, and nobody speaks; the page's first law is in hand.
@@ -168,22 +173,39 @@ func _refresh() -> void:
 ## The sheet of the law in hand, and the foot under it.
 func __write_sheet(places := _places_signature()) -> void:
 	var value := row(__held).chosen()
-	var asked := "%s|%s|%d|%s" % [__held, value, session.kernel.laws.decree_id(__held), places]
-	var month := [asked, session.kernel.laws.ahead_key(__held)]
+	var about := [__held, session.kernel.laws.decree_id(__held), places, session.kernel.laws.ahead_key(__held)]
+	var month := [value, about]
 	if month != __ahead_for:
+		var before := __ahead if not __ahead_for.is_empty() and __ahead_for[1] == about else null
 		__ahead_for = month
-		__ahead = session.kernel.laws.ahead(__held, value)
+		__ahead = session.kernel.laws.ahead(__held, value, before)
 	var day := [__held, value, session.kernel.couriers.decree_key()]
 	if day != __quote_for:
 		__quote_for = day
 		__quote = session.kernel.couriers.decree_quote(__held, value)
-	%Sheet.show_law(session.kernel.names, __ahead, __against, Words.text(session.kernel.names, __said))
+	__show_sheet()
 	if __quote.key == "unchanged":
 		%Price.text = _word("choose")
 	else:
 		%Price.text = LawWords.price(__quote) if __quote.is_ok() else LawWords.refusal(session.kernel.names, __quote)
 	%Decree.disabled = not __quote.is_ok()
 	%Decree.tooltip_text = LawWords.refusal(session.kernel.names, __quote) if __quote.key == "unchanged" else ""
+	if not __ahead.is_known():
+		FrameShare.soon(session.frame_share, __look_later)
+
+
+func __show_sheet() -> void:
+	%Sheet.show_law(session.kernel.names, __ahead, __against, Words.text(session.kernel.names, __said))
+
+
+## A step a frame's share, then the sheet again with what it told.
+func __look_step() -> bool:
+	if __ahead == null or __ahead.is_known():   # the page was shut, or the sheet now needs nothing
+		return true
+	if not __ahead.step():
+		return false
+	__show_sheet()
+	return true
 
 
 ## Who a decree would be sent to, cheaply: the realm's provinces and land

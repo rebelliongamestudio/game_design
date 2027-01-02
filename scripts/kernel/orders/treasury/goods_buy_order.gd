@@ -45,5 +45,5 @@ func carry_out() -> void:
 	pay("treasury", float(-CrownTrade.cost(data, state, pool, market, units)), Msg.make("outcome.goods.bought", {
 		"goods": GoodsFigure.stored(pool, units), "pool": pool, "where": CrownTrade.place(market),
 		"price": CrownTrade.cart_cost(data, state, pool, market)}))
-	pay(_crowns_metric(pool), float(units), Msg.make("outcome.goods.in", {"pool": pool}))
+	pay(crowns_metric(pool), float(units), Msg.make("outcome.goods.in", {"pool": pool}))
 	CrownTrade.take(data, state, pool, market, units)

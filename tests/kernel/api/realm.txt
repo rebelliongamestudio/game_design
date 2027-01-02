@@ -384,6 +384,7 @@ RealmEconomy (RefCounted)
 	static func realm_signature(state: GameState) -> String
 	static func is_warm(repo: DataRepository, state: GameState) -> bool
 	static func realm(repo: DataRepository, state: GameState) -> RealmMonth
+	static func province_rent(repo: DataRepository, state: GameState, code: String, tax_by_house: Dictionary[String, int] = {}) -> MonthYield
 	static func realm_province(repo: DataRepository, state: GameState, code: String) -> MonthYield
 	static func tax_of_house(repo: DataRepository, state: GameState, family: String) -> int
 	static func purses(repo: DataRepository, state: GameState) -> PurseSplit

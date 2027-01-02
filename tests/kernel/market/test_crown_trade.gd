@@ -255,7 +255,7 @@ func __round_trip(pool: String, from: String, to: String, units: int, months: Ar
 			gold -= CrownTrade.cost(repo, at, pool, from, held)
 			CrownTrade.take(repo, at, pool, from, held)
 		if month >= sold and held > 0:
-			var sells := mini(held, GoodsFactor._room(repo, at, pool))
+			var sells := mini(held, GoodsFactor.room(repo, at, pool))
 			gold += CrownTrade.brings(repo, at, pool, to, sells)
 			GoodsFactor.take_in(at, pool, sells)
 			CrownTrade.put(repo, at, pool, to, sells)
@@ -322,7 +322,7 @@ func __random_reigns(markets: Array[String], start: GameState) -> void:
 					held[pool] += units
 					bought += units
 				elif month >= QUIET_MONTHS or rng.randf() < 0.5:
-					var units := mini(held[pool], GoodsFactor._room(repo, at, pool))
+					var units := mini(held[pool], GoodsFactor.room(repo, at, pool))
 					if month < QUIET_MONTHS:
 						units = mini(units, rng.randi_range(20, 2000))
 					gold += CrownTrade.brings(repo, at, pool, market, units)
@@ -372,7 +372,7 @@ func test_a_sale_line_names_what_a_cart_really_fetched() -> void:
 	state.realm.lord_civil = 4000.0
 	var first := CrownTrade._cart_brings(repo, state, "civil", code)
 	var params := {"pool": "civil", "gold": 4000, "from": "lord", "market": code}
-	var paid := GoodsSellOrder.brings(repo, state, params)
+	var paid := GoodsSellOrder._brings(repo, state, params)
 	var average := roundi(float(paid) * GoodsFigure.units_a_cart("civil", repo) / 4000.0)
 	assert_lt(average, first, "premise: his price falls as his barns fill")
 	var out := __order("GOODS_SELL", params)
