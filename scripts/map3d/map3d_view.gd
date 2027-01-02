@@ -38,6 +38,7 @@ var _scene_path := ""
 @onready var _trees: Map3DLayerTrees = $Viewport/World/Trees
 @onready var _units: Map3DLayerUnits = $Viewport/World/Units
 @onready var _dust: Map3DLayerDust = $Viewport/World/Dust
+@onready var _ruts: Map3DLayerRuts = $Viewport/World/Ruts
 @onready var _couriers: Map3DLayerCouriers = $Viewport/World/Couriers
 @onready var _town_carts: Map3DLayerTownCarts = $Viewport/World/TownCarts
 @onready var _sky: Map3DSky = $Viewport/World/Environment
@@ -277,6 +278,7 @@ func _load_world() -> bool:
 	apply_snapshot(_snapshot)
 	apply_battle_snapshot(_battle_snapshot)
 	_dust.bind(_ctx, _ctx.cam, _ctx.game, _weather, _qual); _units.hear(_dust.ground)  # the dust the columns raise, the ground their feet sound on
+	_ruts.bind(_ctx, _ctx.cam, _ctx.game, _units, _weather, _dust.ground)
 	_couriers.bind(_ctx, _ctx.cam, _ctx.game)
 	_town_carts.bind(_ctx, _ctx.cam, _ctx.game, _units)
 	_sync_unit_mode()
@@ -298,9 +300,10 @@ func _load_lines() -> void:
 	_borders.bind(_ctx, _ctx.game, _lines, _qual)
 	_themes.bind(_ctx, _ctx.game, _lines, _qual)
 	_themes.prepare(_scene_path)
-	_weather.bind(_ctx, _ctx.cam, _ctx.game, _themes.tint_material(), $Viewport/World/Precip as Map3DLayerPrecip, _houses)
+	_weather.bind(_ctx, _ctx.cam, _ctx.game, _themes.tint_material(), $Viewport/World/Precip as Map3DLayerPrecip, _houses, _lines)
 	($Viewport/World/Sward as Map3DLayerSward).build(_ctx, _ctx.cam, _themes, _weather, _qual, _houses.fires)  # grass and corn up close, none round a fire; steps itself
 	_units.camps_stood.connect(($Viewport/World/Sward as Map3DLayerSward).tread_camps)  # nor in a camp
+	_ruts.trodden.connect(($Viewport/World/Sward as Map3DLayerSward).tread_marches)
 	if _houses.walls != null: _houses.walls.ground_worn.connect(($Viewport/World/Sward as Map3DLayerSward).tread_walls)
 	_picker.bind(_ctx, _ctx.cam, _ctx.game, _tooltip, _borders, _hud, _units, _couriers, _mode)
 	_selection.bind(_ctx, _ctx.cam, _ctx.game, _lines, _markers, aim, _picker, _hud, _qual)
@@ -426,6 +429,7 @@ func _process(delta: float) -> void:
 	if live:
 		_weather.step()
 		_dust.step()  # behind the pieces, the dust they raise
+		_ruts.step()
 		_supply.step(delta)  # the flowing lines, to the pieces as drawn
 		__enemy_roads.step(delta)
 	_picker.step()

@@ -41,6 +41,7 @@ var _wind: Map3DLayerWind
 var _bare: Map3DSwardBare
 var __trodden := PackedVector3Array()  ## the ground of the camps
 var __at_walls := PackedVector3Array()  ## and at the breaches and the ladders
+var __marched := PackedVector3Array()  ## and behind the columns
 var _kinds := PackedVector4Array()
 var _grain := -1.0
 var _levels: Array[Level] = []  ## nearest first
@@ -99,15 +100,24 @@ func __on_fires_opened(fires: Array[Map3DTownFires.Fire]) -> void:
 ## The soldiers' camps stand on ground trodden bare, `spots` as Map3DSwardBare takes them.
 func tread_camps(spots: PackedVector3Array) -> void:
 	__trodden = spots
-	if _bare != null:
-		_bare.tread_camps(__trodden + __at_walls)
+	__tread()
 
 
 ## The besiegers have worn the ground at the walls, `spots` as Map3DSwardBare takes them.
 func tread_walls(spots: PackedVector3Array) -> void:
 	__at_walls = spots
+	__tread()
+
+
+## The columns have trodden the corn down, `spots` as Map3DSwardBare takes them.
+func tread_marches(spots: PackedVector3Array) -> void:
+	__marched = spots
+	__tread()
+
+
+func __tread() -> void:
 	if _bare != null:
-		_bare.tread_camps(__trodden + __at_walls)
+		_bare.tread_camps(__trodden + __at_walls + __marched)
 
 
 ## The bare ground round `fires` as Map3DSwardBare files it: (x, z, half width), `small_m` round a

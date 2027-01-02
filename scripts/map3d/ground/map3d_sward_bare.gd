@@ -17,7 +17,7 @@ var texture: ImageTexture
 var at := Vector2.INF
 var _spots: Dictionary = {}  # Vector2i bucket -> PackedVector3Array (x, z, half width)
 var __found := PackedVector3Array()  ## spots found since, not yet filed
-var __camps := PackedVector3Array()  ## the soldiers' camps that stand now, never filed: they come and go
+var __camps := PackedVector3Array()  ## what the soldiers tread now (camps, walls, marches), never filed: it comes and goes
 var __camps_moved := false
 var __share: FrameShare
 var __job: FrameJob  ## the square being drawn
@@ -107,7 +107,7 @@ func add(spots: PackedVector3Array) -> void:
 	__found.append_array(spots)
 
 
-## The ground trodden in the soldiers' camps is `spots`, (x, z, half width) each, and no more what it was.
+## The ground the soldiers have trodden is `spots`, (x, z, half width) each, and no more what it was.
 func tread_camps(spots: PackedVector3Array) -> void:
 	__camps = spots
 	__camps_moved = true

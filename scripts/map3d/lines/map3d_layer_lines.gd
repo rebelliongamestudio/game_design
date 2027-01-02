@@ -196,3 +196,16 @@ func _scale_material(mat: ShaderMaterial) -> void:
 	var base: Dictionary = mat.get_meta("base_px", {})
 	for k: String in base:
 		mat.set_shader_parameter(k, float(base[k]) * s)
+
+
+## The roads' and the trails' materials as they are drawn (Map3DLayerWeather lays the weather on them).
+func road_materials() -> Array[ShaderMaterial]:
+	var out: Array[ShaderMaterial] = []
+	for line_name: String in ["Roads", "Trails"]:
+		var mi := get_node_or_null(line_name) as MeshInstance3D
+		if mi == null or mi.mesh == null:
+			continue
+		var mat := (mi.material_override if mi.material_override != null else mi.mesh.surface_get_material(0)) as ShaderMaterial
+		if mat != null:
+			out.append(mat)
+	return out

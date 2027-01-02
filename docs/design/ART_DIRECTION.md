@@ -104,6 +104,7 @@ How a picture is made is in `assets/imagegen/README.md`. How a model is made and
 - **A walking figure's feet hold the ground, and a group never moves as clones.** A foot that glides reads as floating, at every clock speed. Men in one file step out of time with each other, and the variety comes from the men themselves (height, stride, phase), never from feet that slip.
 - **A struck figure answers with its own action, never with a slide.** Whoever can be struck has hit actions of his own; what ground a blow takes from him he steps, and steps back.
 - **A march raises dust where the ground would give it.** It bursts at the feet and joins into a cloud behind the rear rank, billowed and the colour of the earth, never smoke or steam: plain on a road, half as much on grass, white on snow, next to none in rain. It adds weight and never costs a man: no piece is hidden by its own dust, and one behind another's dims as a whole.
+- **Soaked land turns to mud, and a march leaves its ruts in it.** Up close the mud gathers in patches on bare, level ground and water stands in some of them; roads and trails go to mud with the land they cross. Behind a column lies a band as wide as its men, churned to bare earth with broken ruts, its corn and grass trodden down but for a few tufts. It fades and the corn rises again over about twelve days. On dry ground it is a faint worn path, under snow nothing. It keeps out of yards and off water. From high up no puddle is drawn: it would read as a grey stain.
 
 ### A battle
 

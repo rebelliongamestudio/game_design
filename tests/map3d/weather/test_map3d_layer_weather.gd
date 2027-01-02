@@ -240,3 +240,30 @@ func test_off_leaves_the_ground_alone() -> void:
 	LookTables.numbers["map3d_weather_look"] = 0.0
 	_layer().step()
 	assert_false(mat.params.has("weather_on"))
+
+
+## The ground and the roads wear the same mud up close, and the same weather.
+func test_the_ground_and_the_roads_wear_the_mud() -> void:
+	var lines := Map3DLayerLines.new()
+	add_child_autofree(lines)
+	var road := ShaderMaterial.new()
+	road.shader = preload("res://scripts/map3d/lines/road_line.gdshader")
+	var mi := MeshInstance3D.new()
+	mi.name = "Roads"
+	mi.mesh = BoxMesh.new()
+	mi.material_override = road
+	lines.add_child(mi)
+	var w := Map3DLayerWeather.new()
+	w.bind(ctx, ctx.cam, ctx.game, mat, null, null, lines)
+	w.step()
+	var look := Map3DWeatherLook.shared()
+	for key: String in ["mud_gain", "mud_deep", "mud_ridge", "mud_water", "mud_waves"]:
+		assert_eq(mat.params.get(key), w.mud_uniforms()[key], "the ground: " + key)
+		assert_eq(road.get_shader_parameter(key), w.mud_uniforms()[key], "the road: " + key)
+	assert_eq(mat.params.get("mud_gain"), look.mud_close)
+	assert_eq(road.get_shader_parameter("weather_on"), 1.0)
+	assert_not_null(road.get_shader_parameter("weather_now"))
+	w.mud_shown = false
+	w.step()
+	assert_eq(mat.params.get("mud_gain"), 0.0, "a tool puts it away on the ground")
+	assert_eq(road.get_shader_parameter("mud_gain"), 0.0, "and on the roads")

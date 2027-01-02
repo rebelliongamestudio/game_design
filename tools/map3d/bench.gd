@@ -96,6 +96,8 @@ extends Node
 ##                       so that --switch Walls prices the wall as it stands.
 ##   --waste PROVINCE    the crown has just laid that province waste (ScorchedLand); --at frames it.
 ##                       With --switch Scorch it is burned and whole in turn.
+##   --switch Mud        with --weather mud and --march: the mud up close, the wet roads and the
+##                       columns' ruts, drawn and not in turn.
 ##   --wall-up TOWN      price the wall GOING UP instead: over that town, the frames after each of
 ##                       its stages (Map3DTownWall.STAGES) at three heights, the slowest printed,
 ##                       beside as many frames in which nothing is built. Gates nothing.
@@ -163,6 +165,7 @@ const RITE := "RiteShow"
 const TOWN_CARTS := "TownCarts"
 const CAMPS := "Camps"
 const SCORCH := "Scorch"
+const MUD := "Mud"
 ## --zoom: the frames one zoom takes (the same poses every run, however slow a frame is),
 ## how many zooms, the slowest frames printed of each, and the heights priced settled.
 const ZOOM_FRAMES := 90
@@ -616,6 +619,9 @@ func __turn(on: bool) -> void:
 		__set_camps(on)
 	elif _switch == SCORCH:
 		_view._weather.scorch_shown = on
+	elif _switch == MUD:
+		_view._weather.mud_shown = on
+		_view._ruts.visible = on
 	else:
 		_view.set_layer_visible(_switch, on)
 

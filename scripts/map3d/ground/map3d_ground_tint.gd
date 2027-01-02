@@ -108,6 +108,9 @@ vec3 wx_linear(vec3 c) {
 }
 
 #include "res://scripts/map3d/ground/scorch_edge.gdshaderinc"
+#include "res://scripts/map3d/ground/mud.gdshaderinc"
+uniform float mud_near_m = 5000.0;  // from the eye: whole up to here
+uniform float mud_far_m = 11000.0;  // and gone here
 """
 
 ## Terrain3D's vertex stage ends with the place in view space; the weather's wander is worked out
@@ -202,6 +205,21 @@ const TINTED_ALBEDO := """vec3 base_albedo = mat.albedo_height.rgb * color_map.r
 		base_albedo = mix(base_albedo, cool, wx.r * weather_wet_cool);
 		base_albedo *= 1.0 - wx.r * weather_wet_dark;
 		roughness = mix(roughness, weather_wet_rough, wx.r);
+		// up close the mud gathers on bare and level ground and water stands in it
+		float md_far = length(v_vertex - _camera_pos);
+		float md_soaked = mud_soaked(wx);
+		float md_px = max(fwidth(v_vertex.x), fwidth(v_vertex.z));
+		if (mud_gain > 0.0 && grain > 0.0 && md_far < mud_far_m && md_soaked > 0.01 && canopy_k < 1.0) {
+			float md_bare = smoothstep(-0.06, 0.16, (base_albedo.r - base_albedo.g) / max(base_albedo.r + base_albedo.g, 0.001));
+			vec2 md = mud_gather(v_vertex.xz, md_soaked, md_bare, w_normal.y, md_px)
+				* (1.0 - smoothstep(mud_near_m, mud_far_m, md_far)) * (1.0 - canopy_k);
+			float md_grain = clamp(mat.albedo_height.a * 1.3 - 0.15, 0.0, 1.0);
+			base_albedo = mix(base_albedo, mix(mud_deep.rgb, mud_ridge.rgb, md_grain), md.x * 0.85);
+			base_albedo = mix(base_albedo, mud_water.rgb, md.y);
+			roughness = mix(mix(roughness, 0.6, md.x), 0.15, md.y);
+			mat.normal_rough.a = mix(mat.normal_rough.a, 0.75, md.y);
+			mat.normal_rough.xyz = mix(mat.normal_rough.xyz, vec3(0.0, 1.0, 0.0), md.y);
+		}
 		// snow: the flat first, steep ground only lightly; light snow lies in
 		// patches, and the texture's high points (stones, tussocks) show
 		// through until it is deep; its edge is a soft ramp, not a line

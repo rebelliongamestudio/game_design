@@ -63,6 +63,18 @@ const PATH := "res://scenes/map3d/weather_look.tres"
 @export var mud_mix := 0.55
 @export var mud_dark := 0.18
 @export var mud_color := Color("5A4633")
+## Up close wet ground gathers mud in patches and water stands in it; roads turn to mud and a march
+## leaves its ruts (mud.gdshaderinc). How much of all that is drawn: 0 none, 1 whole.
+@export_range(0.0, 1.0) var mud_close := 1.0
+## The ground's share of it is whole up to this far from the eye, and gone at the second (metres).
+@export var mud_near_m := 5000.0
+@export var mud_far_m := 11000.0
+## Mud in its hollows, on its ridges, and the water standing in it.
+@export var mud_deep := Color(0.17, 0.125, 0.085)
+@export var mud_ridge := Color(0.31, 0.245, 0.165)
+@export var mud_water := Color(0.125, 0.12, 0.105)
+## The waves the patches, puddles and ruts are cut by: a tile of MUD_CELLS waves a side.
+@export var mud_waves: Texture2D
 
 @export_group("Snow")
 ## Fresh snow, below white: AgX at 1.4 blew white out.

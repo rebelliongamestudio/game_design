@@ -37,6 +37,12 @@ var scorch_shown := true:
 	set(value):
 		scorch_shown = value
 		__tell_scorch()
+## Whether the mud up close is drawn on the ground and the roads (a tool's switch, to price it).
+var mud_shown := true:
+	set(value):
+		mud_shown = value
+		__road_mats.clear()
+		_apply_uniforms()
 var _key_changed := false
 var _turns := 0
 var _maps := 0
@@ -65,16 +71,21 @@ class __NextField extends FrameLabour:
 ## field, and the houses, whose roofs take the snow.
 var precip: Map3DLayerPrecip
 var houses: Map3DLayerHouses
+## The lines, whose roads and trails turn wet with the land.
+var lines: Map3DLayerLines
+var __road_mats: Array[ShaderMaterial] = []
 
 
 func bind(p_ctx: Map3DContext, p_cam: Map3DCameraView, p_game: Map3DGameView, tint_material: Resource, p_precip: Map3DLayerPrecip = null,
-		p_houses: Map3DLayerHouses = null) -> void:
+		p_houses: Map3DLayerHouses = null, p_lines: Map3DLayerLines = null) -> void:
 	ctx = p_ctx
 	cam = p_cam
 	game = p_game
 	_mat = tint_material
 	precip = p_precip
 	houses = p_houses
+	lines = p_lines
+	__road_mats.clear()
 	if on():
 		field = Map3DWeatherField.new(ctx.repo, look)
 	if precip != null:
@@ -94,6 +105,8 @@ func _apply_uniforms() -> void:
 	if _mat == null or _tex.is_empty():
 		return
 	var uniforms := ground_uniforms()
+	uniforms.merge(mud_uniforms())
+	uniforms.merge({"mud_near_m": look.mud_near_m, "mud_far_m": look.mud_far_m})
 	for key: String in uniforms:
 		_mat.call("set_shader_param", key, uniforms[key])
 
@@ -128,6 +141,28 @@ func fall_uniforms() -> Dictionary:
 	return {"fall_on": 1.0, "fall_now": _tex["fall_now"], "fall_next": _tex["fall_next"], "fall_blend": _blend,
 		"pack_origin": Vector2(float(origin[0]), float(origin[1])), "m_per_px": float(ctx.meta.get("m_per_px", 50.0)),
 		"step_px": float(field.step_px)}
+
+
+## The mud up close, by uniform (mud.gdshaderinc): the ground, the roads and the ruts of a march wear the same.
+func mud_uniforms() -> Dictionary:
+	return {"mud_gain": look.mud_close if mud_shown and look.mud_waves != null else 0.0, "mud_waves": look.mud_waves,
+		"mud_deep": look.mud_deep, "mud_ridge": look.mud_ridge, "mud_water": look.mud_water}
+
+
+## The roads and the trails wear the weather as the houses do: all of it on a material not seen
+## before or when the maps were `laid` anew, else only the blend when it `turned`.
+func __wear_roads(laid: bool, turned: bool) -> void:
+	if lines == null:
+		return
+	var mats := lines.road_materials()
+	var anew := laid or mats != __road_mats
+	if not anew and not turned:
+		return
+	__road_mats = mats
+	var news := _house_weather().merged(mud_uniforms()) if anew else {"weather_blend": _blend}
+	for mat in mats:
+		for key: String in news:
+			mat.set_shader_parameter(key, news[key])
 
 
 ## Counts up each time ground_uniforms() has changed.
@@ -204,6 +239,7 @@ func step() -> void:
 		for mat: ShaderMaterial in houses.surface_mats:
 			for k: String in news:
 				mat.set_shader_parameter(k, news[k])
+	__wear_roads(laid, turned)
 	if precip != null:
 		precip.step()
 	if _mat != null:

@@ -1,0 +1,10 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://scripts/map3d/units/march_ruts.gdshader" id="1_ruts"]
+
+[resource]
+shader = ExtResource("1_ruts")
+shader_parameter/lane_m = 7.5
+shader_parameter/relief = 2.2
+shader_parameter/pull_m = 2.5
+shader_parameter/dry_earth = Color(0.47, 0.4, 0.27, 1)

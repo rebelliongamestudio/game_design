@@ -14,6 +14,8 @@ const RIVERS := 0
 ## so it never ties with the rivers (equal-priority transparents
 ## sort by distance and would flip as the camera moves); under the roads too.
 const APRONS := -3
+## The ruts of a march (Map3DLayerRuts): the aprons' row, which they never lie on, and under the roads.
+const RUTS := -3
 ## The settlements' own streets (Map3DLayerStreets): over the aprons, under the sea and the roads.
 const STREETS := -2
 const ROADS := 1

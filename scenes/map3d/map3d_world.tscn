@@ -46,6 +46,7 @@
 [ext_resource type="Material" path="res://scenes/map3d/materials/town_street.tres" id="53_street"]
 [ext_resource type="Script" path="res://scripts/map3d/town/map3d_layer_quays.gd" id="54_quays"]
 [ext_resource type="Material" path="res://scenes/map3d/materials/quay.tres" id="55_quay"]
+[ext_resource type="Script" path="res://scripts/map3d/units/map3d_layer_ruts.gd" id="41_ruts"]
 
 [sub_resource type="QuadMesh" id="QuadMesh_qhspj"]
 material = ExtResource("24_kme1k")
@@ -180,6 +181,9 @@ battle_herald = ExtResource("24_hisku")
 
 [node name="Dust" type="Node3D" parent="." unique_id=1688739781]
 script = ExtResource("20_cqcm7")
+
+[node name="Ruts" type="Node3D" parent="."]
+script = ExtResource("41_ruts")
 
 [node name="Couriers" type="Node3D" parent="." unique_id=210987654]
 script = ExtResource("21_tjjqj")

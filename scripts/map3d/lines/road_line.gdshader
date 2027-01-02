@@ -15,7 +15,8 @@
 // line. Each side of it lies on its own ground (Map3DShaderGround), so a road along a slope
 // is not half buried by it; on a bridge, over the ground, it is level across. Its depth is
 // `pull_m` nearer the eye than it lies, or the crest of a rise between two of its points
-// would stand over it.
+// would stand over it. It wears the weather of the land it crosses: soaked, it turns to mud with
+// two cart ruts and water in them (mud.gdshaderinc).
 shader_type spatial;
 render_mode blend_mix, cull_disabled, depth_draw_never;
 
@@ -47,6 +48,16 @@ varying float v_hide;
 uniform float px_per_dist = 0.001;
 uniform float pull_m = 2.5;
 #include "res://scripts/map3d/base/terrain_ground.gdshaderinc"
+#include "res://scripts/map3d/ground/mud.gdshaderinc"
+// the weather, as the houses wear it (Map3DLayerWeather)
+uniform sampler2D weather_now : filter_linear, repeat_disable;
+uniform sampler2D weather_next : filter_linear, repeat_disable;
+uniform float weather_on = 0.0;
+uniform float weather_blend = 0.0;
+uniform vec2 weather_origin = vec2(0.0);
+uniform float weather_m_per_px = 50.0;
+uniform float weather_step_px = 8.0;
+varying vec2 v_xz;
 
 varying float v_arc;
 varying float v_across;
@@ -57,6 +68,7 @@ void vertex() {
 	float m_per_px = length(world - CAMERA_POSITION_WORLD) * px_per_dist;
 	float half_w = max(0.5 * width_px * m_per_px, 0.5 * width_m) * max(shoulder, 1.0);
 	VERTEX += NORMAL * half_w;
+	v_xz = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xz;
 	float over = world.y - ground(world.xz).x;
 	float side = ground(world.xz + (MODEL_MATRIX * vec4(NORMAL, 0.0)).xz * half_w).x;
 	VERTEX.y += (mix(side, max(world.y, side), smoothstep(0.3, 2.0, over)) - world.y) + lift_px * m_per_px;
@@ -94,4 +106,25 @@ void fragment() {
 	ROUGHNESS = mix(nrm.a, 0.9, v_far);
 	SPECULAR = 0.0;
 	ALPHA = max(colour.a * core, verge) * v_hide;
+	float px = max(fwidth(v_xz.x), fwidth(v_xz.y));
+	if (weather_on > 0.0 && mud_gain > 0.0) {
+		vec2 wuv = (v_xz - weather_origin) / (weather_m_per_px * weather_step_px * vec2(textureSize(weather_now, 0)));
+		float soaked = mud_soaked(mix(textureLod(weather_now, wuv, 0.0), textureLod(weather_next, wuv, 0.0), weather_blend)) * mud_gain;
+		if (soaked > 0.01) {
+			// two cart ruts, worn lower than the crown between them
+			float seen = 1.0 - smoothstep(1.2, 3.0, px);
+			float rut = 0.0;
+			float water = 0.0;
+			if (seen > 0.0) {
+				rut = smoothstep(0.17, 0.04, abs(t / r - 0.5 + (mud_noise(vec2(v_arc / 40.0, 2.0), px / 40.0) - 0.5) * 0.2)) * seen;
+				water = smoothstep(0.5, 0.58, mud_noise(vec2(v_arc / 26.0, 7.0), px / 26.0) * 0.7
+					+ mud_noise(v_xz / 7.0, px / 7.0) * 0.3) * rut * soaked;
+			}
+			vec3 muddy = mix(mud_deep.rgb, mud_ridge.rgb, clamp(alb.a * 1.2 - 0.1, 0.0, 1.0) * (1.0 - 0.6 * rut));
+			ALBEDO = mix(mix(ALBEDO, muddy, soaked * mix(0.4, 0.5 + 0.4 * rut, core)), mud_water.rgb, water);
+			NORMAL_MAP_DEPTH *= 1.0 - water;
+			ROUGHNESS = mix(mix(ROUGHNESS, 0.5, soaked), 0.07, water);
+			SPECULAR = mix(0.25 * soaked, 0.5, water);
+		}
+	}
 }
