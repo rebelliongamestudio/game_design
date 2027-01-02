@@ -3,7 +3,8 @@ extends RefCounted
 ## A unit's tactic while its battle is fought: whether it attacks or holds, whether it acts on it
 ## today, whom its horse ride at, and what its strength is worth against the foe it meets. The
 ## tactics stand in `battle.conduct.tactics` (code -> tactic) from the stand-off on (BattleTacticChoice); a
-## unit with no entry fights as its side is ordered. The arithmetic is BattleTactics.
+## unit with no entry, or with "" for one (a unit of the crown's that had none to take when the player
+## answered), fights as its side is ordered. The arithmetic is BattleTactics.
 
 const _TASKS_LEFT: Array[String] = ["retreat", "pursue"]  ## the unit tasks a tactic does not take the place of
 
@@ -97,9 +98,10 @@ static func __martial(state: GameState, code: String) -> int:
 ## Units whose middle is gone go on as a charge (TacticRule.middle_permille); after a day's losses.
 static func _settle(repo: DataRepository, state: GameState, battle: Battle) -> void:
 	for code: String in battle.conduct.chosen():
-		if not code in battle.att.units + battle.def.units:
+		var tactic := of(battle, code)
+		if tactic == "" or not code in battle.att.units + battle.def.units:
 			continue
-		var gone := repo.battle_tactics[of(battle, code)].middle_permille
+		var gone := repo.battle_tactics[tactic].middle_permille
 		if gone == 0:
 			continue
 		var fit := ArmySystem.fit_count(repo, state, code)

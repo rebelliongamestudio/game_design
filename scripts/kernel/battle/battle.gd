@@ -381,7 +381,7 @@ class Reserve:
 class Conduct:
 	extends StateRecord
 	@export_group(_UNLESS_AT_REST)
-	## {unit: tactic} once the choice was offered, {} included; null before.
+	## {unit: tactic} once the choice was offered, {} included; null before. "": the crown's unit had none to take.
 	var tactics: Variant = null
 	## {unit: the one foe the king set it to face} (BattleTacticUse._aim); a unit he set to none faces the one opposite.
 	var targets: Dictionary = {}
