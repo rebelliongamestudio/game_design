@@ -143,6 +143,9 @@ def _atlases(mat, out_dir):
     ys, xs, w, h = box("shield")
     face = atlas["albedo"][ys, xs, :3]
     paint = np.clip((face[..., 0] - face[..., 1]) / np.maximum(face[..., 0], 0.02) * 5 - 2, 0, 1)
+    red = (face[..., 0] - face[..., 1]) / np.maximum(face[..., 0], 0.02)     # where the paint is worn thin the wood shows, not pink:
+    worn = (np.clip((red - 0.2) / 0.1, 0, 1) * np.clip(1 - paint * 2, 0, 1))[..., None]      # the realm's dye lies on whole paint only
+    face[:] = face * (1 - worn) + face[..., :1] * np.array([0.92, 0.76, 0.58], np.float32) * worn
     face[:] = _dye(face, paint)
     print("DYE paint", float(paint.mean()), "cloth", float(knight["cloth_mask"][..., 0].mean()))
     files, paths = {}, {}
