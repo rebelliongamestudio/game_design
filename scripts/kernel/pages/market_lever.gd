@@ -37,10 +37,12 @@ static func _decree(of_law: String, to: String) -> MarketLever:
 
 ## The levers on the price of `pool` in the province `code`, "" for the realm: the sale of the crown's goods, the
 ## province's road where one would bring the king something (ProvinceRoads.gain_of), the laws that reach the markets,
-## and a mill where a manor of his there can take one. None for a province without a market.
+## and a mill where a manor of his there can take one. None for a province that is not one of
+## `kernel.market.provinces`, nor for a realm with none.
 static func _of(repo: DataRepository, state: GameState, code: String, pool: String) -> Array[MarketLever]:
 	var out: Array[MarketLever] = []
-	if code != "" and not state.market.provinces.has(code):
+	var mine := MarketAnswers._provinces(repo, state)
+	if mine.is_empty() or (code != "" and not code in mine):
 		return out
 	var sale := __order(repo, state, GOODS, __sale(repo, state, code, pool))
 	if Msg.is_ok(sale.refused):

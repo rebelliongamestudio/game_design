@@ -5,8 +5,8 @@ extends RefCounted
 ## month (ProvinceMarkets.settle_month) and the rents of the two months to come, asked once for all. A lever that is
 ## an order is carried out on its copy as the order does it (CrownOrder.carry_out), without its fee and what the
 ## council thinks of it; a law is as if every courier had arrived (LawDecrees.arrive_everywhere). A lever that is
-## refused, or that two months cannot show (a building takes longer), is not settled and has no figure (`_tells`).
-## `add` hands it one more lever later: the copies and the rents serve that one too.
+## refused, or that two months cannot show (a building takes longer), is not settled and has no figure (`is_told`).
+## `_add` hands it one more lever later: the copies and the rents serve that one too.
 ##
 ## Left out: what the enemy does next (a seat besieged today stays so and no other is), the orders to come and the
 ## couriers on the road, what the month's end does before the markets (the gear the army buys there, the purses), and
@@ -16,7 +16,7 @@ extends RefCounted
 ## It takes longer than a frame has: `step` does a little of it, `_of` all at once. Its pieces are its methods, bound,
 ## and no lambdas, which would hold it: one that is dropped half way goes with its copies.
 
-## The month's ends it looks over.
+## The month's ends it looks over: the player's words name two months, so it is no value to tune.
 const _MONTHS := 2
 
 ## Of the figures: what stands for no lever.
@@ -55,7 +55,7 @@ func _init(repo: DataRepository, state: GameState, code: String, pool: String, l
 			__pieces.append(__ask_rent.bind(month, province))
 	__queue(__AS_IT_STANDS)
 	for lever in levers:
-		add(lever)
+		_add(lever)
 
 
 static func _of(repo: DataRepository, state: GameState, code: String, pool: String,
@@ -68,7 +68,7 @@ static func _of(repo: DataRepository, state: GameState, code: String, pool: Stri
 
 ## One more lever, to be settled on the same copies and rents as those before it: its place among the levers. A
 ## decree that was handed in already keeps its place.
-func add(lever: MarketLever) -> int:
+func _add(lever: MarketLever) -> int:
 	for at in __levers:
 		var had := __levers[at]
 		if lever.law != "" and had.law == lever.law and had.value == lever.value:
@@ -99,12 +99,6 @@ func is_done() -> bool:
 ## Whether the figure for the lever at `lever_index`, or for -1 as things stand, is settled: gold() has it.
 func is_told(lever_index := __AS_IT_STANDS) -> bool:
 	return __gold.has(lever_index)
-
-
-## Whether a figure is told for the lever at `lever_index` of those handed in, or for -1 as things stand: known from
-## the first.
-func _tells(lever_index := __AS_IT_STANDS) -> bool:
-	return __repo != null and (lever_index == __AS_IT_STANDS or __levers.has(lever_index))
 
 
 ## The gold a cart two month's ends on, as things stand or with that lever; 0 until it is settled (is_told), and

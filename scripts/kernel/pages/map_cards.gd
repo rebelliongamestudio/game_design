@@ -298,7 +298,7 @@ static func __say_market(card: FactCard.OfLand, repo: DataRepository, state: Gam
 		card.say(row, Msg.make(key, price))
 		card.say(row + "_stock", Msg.make("card.market.stock", {
 			"stock": GoodsFigure.stored(pool, market.shelf(pool).stock),
-			"months": "%.1f" % (ProvinceMarkets.cover_of(repo, state, card.code, pool) / 1000.0)}))
+			"months": GoodsFigure.months_of_cover(ProvinceMarkets.cover_of(repo, state, card.code, pool))}))
 		card.say(row + "_need", GoodsFigure.cost(pool, ProvinceMarkets.need_of(repo, state, card.code, pool)))
 		if pool == "civil":
 			__say_chief_cause(card, repo, state, gold)
@@ -307,7 +307,7 @@ static func __say_market(card: FactCard.OfLand, repo: DataRepository, state: Gam
 ## Of what makes a cart of bread `gold`, the one cause that pulls hardest the way that stands from an ordinary year's
 ## price: the first line where bread is dear, the last where it is cheap, none at that price (MarketCauses.of).
 static func __say_chief_cause(card: FactCard.OfLand, repo: DataRepository, state: GameState, gold: int) -> void:
-	var base := GoodsFigure.units_a_cart("civil", repo)   # at the base price a unit is one gold's worth
+	var base := MarketCauses.base_gold(repo, "civil")
 	if gold == base:
 		return
 	var lines := MarketCauses.of(repo, state, card.code, "civil")

@@ -80,7 +80,7 @@ static func _of(repo: DataRepository, state: GameState, p_law: String, p_value: 
 	if p_law in ProvinceMarkets.LAWS:
 		out.__look = before.__look if before != null and before.law == p_law \
 			else MarketAhead.new(repo, state, "", "civil")
-		out.__lever = out.__look.add(MarketLever._decree(p_law, p_value))
+		out.__lever = out.__look._add(MarketLever._decree(p_law, p_value))
 		out.__bread = Figure.new()
 		out.__bread.what = BREAD
 		out.__bread.good = __good(repo, BREAD)

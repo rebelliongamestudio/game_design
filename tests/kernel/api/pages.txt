@@ -345,7 +345,6 @@ MapCards (RefCounted)
 	const LIST_SEP := ", "
 
 MarketAhead (RefCounted)
-	func add(lever: MarketLever) -> int
 	func step() -> bool
 	func is_done() -> bool
 	func is_told(lever_index := __AS_IT_STANDS) -> bool
@@ -353,6 +352,7 @@ MarketAhead (RefCounted)
 
 MarketAnswers (KernelAnswers)
 	func provinces() -> Array[String]
+	func base_gold(pool: String) -> int
 	func cover(code: String, pool: String) -> int
 	func gold_a_cart(code: String, pool: String) -> int
 	func trend(code: String, pool: String) -> int

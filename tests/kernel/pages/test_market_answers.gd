@@ -108,6 +108,42 @@ func test_a_province_without_a_market_answers_nothing() -> void:
 			assert_eq([k.market.cover(code, pool), k.market.gold_a_cart(code, pool)], [0, 0], "%s %s" % [code, pool])
 
 
+func test_the_base_price_of_a_cart_is_its_units_worth() -> void:
+	for pool: String in GoodWorth.POOLS:
+		assert_eq(k.market.base_gold(pool), GoodsFigure.units_a_cart(pool, k.data), pool)
+		__ask(k, &"fixture", [func(s: GameState) -> void:
+			for code: String in s.market.provinces.keys():
+				s.market.market_to_write(code).shelf(pool).price = ProvinceMarket.BASE_PRICE])
+		assert_eq(k.market.gold_a_cart("", pool), k.market.base_gold(pool), pool)
+
+
+func test_a_cover_is_worded_in_months_to_one_decimal() -> void:
+	assert_eq(GoodsFigure.months_of_cover(2300), "2.3")
+	assert_eq(GoodsFigure.months_of_cover(0), "0.0")
+	assert_eq(GoodsFigure.months_of_cover(12000), "12.0")
+
+
+## A province the crown has lost keeps its market till the month's turn: nobody is answered it from the day it goes.
+func test_a_province_lost_is_answered_no_more() -> void:
+	var code := __provinces()[0]
+	var other := k.data.resolve_realm("neighbor_realm")
+	__ask(k, &"fixture", [func(s: GameState) -> void: MapOwnership.set_owner(k.data, s, code, other, "a test conquest")])
+	assert_true(k.state.market.provinces.has(code), "premise: its market still stands")
+	assert_eq(k.market.provinces(), __provinces())
+	assert_does_not_have(k.market.provinces(), code)
+	for pool: String in GoodWorth.POOLS:
+		assert_eq(k.market.levers(code, pool).size(), 0, pool)
+
+
+func test_a_realm_with_no_market_has_no_levers() -> void:
+	__ask(k, &"fixture", [func(s: GameState) -> void:
+		for code: String in s.market.provinces.keys():
+			s.market.close(code)])
+	assert_eq(k.market.provinces(), [] as Array[String])
+	for pool: String in GoodWorth.POOLS:
+		assert_eq(k.market.levers("", pool).size(), 0, pool)
+
+
 func test_the_trend_is_today_s_price_less_that_of_a_month_ago() -> void:
 	var codes := __provinces()
 	__ask(k, &"fixture", [func(s: GameState) -> void:

@@ -87,6 +87,11 @@ static func gold_a_month_ago(repo: DataRepository, state: GameState, code: Strin
 	return __whole_gold(repo, pool, ProvinceMarkets._priced(repo, state, code, pool, true))
 
 
+## The gold a cart of `pool` fetches at the base price: a unit of goods is worth one gold there.
+static func base_gold(repo: DataRepository, pool: String) -> int:
+	return GoodsFigure.units_a_cart(pool, repo)
+
+
 ## The lines of the price of `pool` in the province `code`, "" for the realm, its provinces' weighed by their needs:
 ## the dearest first, equal gold in the order of _CODES, _LAND, _STEP. They add up to gold_a_cart over the gold of a
 ## cart at the base price, and a line of no gold is left out. Where nothing is needed there are none.
@@ -108,8 +113,8 @@ static func of(repo: DataRepository, state: GameState, code: String, pool: Strin
 		weight += weights[province]
 	if weight == 0:
 		return []
-	var base_gold := GoodsFigure.units_a_cart(pool, repo)   # at the base price a unit is one gold's worth
-	return __in_gold(parts, base_gold, weight, __gold(base_gold, priced, weight) - base_gold)
+	var base := base_gold(repo, pool)
+	return __in_gold(parts, base, weight, __gold(base, priced, weight) - base)
 
 
 static func __fade(shelf: MarketShelf, kept: int) -> void:
@@ -122,13 +127,14 @@ static func __fade(shelf: MarketShelf, kept: int) -> void:
 
 ## The gold a cart of a price as ProvinceMarkets._priced gives it; 0 where nothing is weighed.
 static func __whole_gold(repo: DataRepository, pool: String, priced: PackedInt64Array) -> int:
-	return 0 if priced[1] == 0 else __gold(GoodsFigure.units_a_cart(pool, repo), priced[0], priced[1])
+	return 0 if priced[1] == 0 else __gold(base_gold(repo, pool), priced[0], priced[1])
 
 
-## The gold a cart of a price of `priced` / `weight` per mille of the base, to the nearest whole, a half up.
-static func __gold(base_gold: int, priced: int, weight: int) -> int:
+## The gold a cart of a price of `priced` / `weight` per mille of the base, which is `base` gold, to the nearest
+## whole, a half up.
+static func __gold(base: int, priced: int, weight: int) -> int:
 	@warning_ignore("integer_division")  # whole gold, the products first
-	return (base_gold * priced + 500 * weight) / (1000 * weight)
+	return (base * priced + 500 * weight) / (1000 * weight)
 
 
 ## The lines of one shelf against a month's need of `need`, cause -> per mille of the base price: they add up to what
@@ -152,7 +158,7 @@ static func __per_mille(repo: DataRepository, shelf: MarketShelf, need: int) -> 
 
 ## `parts` (cause -> thousandths of the base price, times `weight`) in whole gold that adds up to `total`: each is
 ## rounded down, and the gold still to give goes by the largest remainder, ties to the earlier of _CODES, _LAND, _STEP.
-static func __in_gold(parts: Dictionary[String, int], base_gold: int, weight: int, total: int) -> Array[Line]:
+static func __in_gold(parts: Dictionary[String, int], base: int, weight: int, total: int) -> Array[Line]:
 	var order: Array[String] = _CODES.duplicate()
 	order.append_array([_LAND, _STEP])
 	var out: Array[Line] = []
@@ -162,7 +168,7 @@ static func __in_gold(parts: Dictionary[String, int], base_gold: int, weight: in
 	for cause in order:
 		if not parts.has(cause):
 			continue
-		var exact := base_gold * parts[cause]
+		var exact := base * parts[cause]
 		left[cause] = posmod(exact, scale)
 		@warning_ignore("integer_division")  # it divides exactly, the remainder taken off
 		var line := Line.new(cause, (exact - left[cause]) / scale)

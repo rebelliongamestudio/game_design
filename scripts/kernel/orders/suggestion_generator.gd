@@ -318,7 +318,7 @@ func __sell_grain(state: GameState) -> Array[Suggestion]:
 	if params["gold"] == 0:
 		return []
 	var req := ActionRequest.make("GOODS_SELL", params)
-	var paid := Msg.grouped(GoodsSellOrder._brings(data, state, req.params) - int(OrderCost.gold_of(data, req.action_code)))
+	var paid := Msg.grouped(GoodsSellOrder.nets(data, state, req.params))
 	var why := GoodsFactor.said(data, state, "civil", CrownTrade.REALM)
 	var offer := _sug("steward", req, pitch)
 	offer.tradeoff = Msg.make("order.tradeoff.sell_grain_at", {"gold": paid, "why": why}) if gold > 0 \

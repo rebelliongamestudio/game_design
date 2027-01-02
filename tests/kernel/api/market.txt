@@ -32,6 +32,7 @@ MarketCauses (RefCounted)
 		func told(code: String, pool: String) -> Dictionary
 	static func gold_a_cart(repo: DataRepository, state: GameState, code: String, pool: String) -> int
 	static func gold_a_month_ago(repo: DataRepository, state: GameState, code: String, pool: String) -> int
+	static func base_gold(repo: DataRepository, pool: String) -> int
 	static func of(repo: DataRepository, state: GameState, code: String, pool: String) -> Array[Line]
 
 MarketShelf (StateRecord)

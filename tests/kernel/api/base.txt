@@ -749,6 +749,7 @@ GoodsFigure (RefCounted)
 	static func change(metric: String, units: int) -> Variant
 	static func of_good(repo: DataRepository, good: String, units: int) -> Variant
 	static func cost_of_good(repo: DataRepository, good: String, units: int) -> Variant
+	static func months_of_cover(cover: int) -> String
 	static func units_a_cart(pool: String, data: DataRepository) -> int
 
 KernelEvent (RefCounted)

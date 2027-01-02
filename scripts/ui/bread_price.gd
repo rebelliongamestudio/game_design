@@ -70,7 +70,7 @@ func _get_tooltip(_at: Vector2) -> String:
 		moved = Msg.make("ui.top.bread_more" if trend > 0 else "ui.top.bread_less", {"by": Msg.grouped(absi(trend))})
 	var lines: PackedStringArray = [Words.say(names, "ui.top.bread_tip", {
 		"gold": Msg.grouped(session.kernel.market.gold_a_cart("", "civil")), "trend": moved,
-		"base": Msg.grouped(GoodsFigure.units_a_cart("civil", session.kernel.data))})]
+		"base": Msg.grouped(session.kernel.market.base_gold("civil"))})]
 	for line: MarketCauses.Line in __chief(session.kernel.market.why("", "civil")):
 		lines.append(Words.say(names, "economy.cause", {"gold_signed": line.gold, "why": line.told("", "civil")}))
 	lines.append(Words.say(names, "ui.top.bread_click"))

@@ -262,7 +262,7 @@ func test_a_road_or_law_stands_only_where_it_would_bring_the_price_down() -> voi
 				var lever := levers[i]
 				if lever.kind == MarketLever.GOODS or lever.kind == MarketLever.HANDS:
 					want.append(lever.kind)
-				elif said._tells(i) and said.gold(i) < said.gold():
+				elif said.is_told(i) and said.gold(i) < said.gold():
 					if lever.law == "tariff_rate":
 						if tariff < 0 or said.gold(i) < said.gold(tariff):
 							tariff = i
