@@ -1,5 +1,5 @@
-"""Rebuild the king's and the field camp's runtime assets in isolated Blender; never runs in the live editor.
-Blender --factory-startup -b -t 2 --python tools/units3d/king_camp/build.py
+"""Rebuild the field camp's runtime assets in isolated Blender; never runs in the live editor.
+Blender --factory-startup -b -t 2 --python tools/units3d/field_camp/build.py
 """
 import bpy, bmesh, math, json, importlib.util, sys
 import numpy as np
@@ -9,11 +9,9 @@ ROOT = Path(__file__).resolve().parents[3]
 QUADKIT = ROOT/'tools/units3d/helpers/quadkit.py'
 spec = importlib.util.spec_from_file_location('quadkit', QUADKIT)
 qk = importlib.util.module_from_spec(spec); spec.loader.exec_module(qk)
-KING = ROOT/'assets/3D/characters/king'
 CAMP = ROOT/'assets/3D/buildings/field_camp'
-KW = ROOT/'assets/3D/model_wip/blender_output/characters/king'   # blends, renders, reports
-CW = ROOT/'assets/3D/model_wip/blender_output/buildings/field_camp'
-for d in (KING,CAMP,KW,CW):
+CW = ROOT/'assets/3D/model_wip/blender_output/buildings/field_camp'   # blends, renders, reports
+for d in (CAMP,CW):
  d.mkdir(parents=True, exist_ok=True)
 REPORT = {}
 
@@ -139,96 +137,6 @@ def render(path,objects,target,distance=9,az=.8):
  for o in list(sc.objects):
   if o.type in ('LIGHT','CAMERA'): bpy.data.objects.remove(o,do_unlink=True)
 
-def fcurves(action):
- return [fc for l in action.layers for s in l.strips for cb in s.channelbags for fc in cb.fcurves]
-
-def king():
- reset(); bpy.ops.import_scene.gltf(filepath=str(ROOT/'assets/3D/units/cavalry/cavalry.glb'))
- rig=next(o for o in bpy.context.scene.objects if o.type=='ARMATURE'); body=bpy.data.objects['cavalry']
- for o in list(bpy.context.scene.objects):
-  if o not in (rig,body): bpy.data.objects.remove(o,do_unlink=True)
- rig.name='king_rig'; body.name='KingBody'
- # Imported actions are seconds converted at scene fps; keep donor skin/locomotion untouched.
- rig.animation_data.action=None
- for t in list(rig.animation_data.nla_tracks): rig.animation_data.nla_tracks.remove(t)
- for p in rig.pose.bones: p.matrix_basis.identity()
- bpy.context.view_layer.update()
- brass=mat('KingBrass',(.43,.30,.095),.7); wool=mat('KingWineWool',(.19,.025,.04)); timber=mat('KingStandardWood',(.14,.08,.035))
- def skin(o,bone):
-  # Geometry is measured in Blender world coordinates, converted to donor rig bind space.
-  inv=rig.matrix_world.inverted()
-  for v in o.data.vertices: v.co=inv@v.co
-  o.parent=rig; o.matrix_parent_inverse.identity(); o.matrix_basis.identity()
-  o.vertex_groups.new(name=bone).add(list(range(len(o.data.vertices))),1,'REPLACE')
-  mod=o.modifiers.new('KingSkin','ARMATURE'); mod.object=rig
-  return o
- # Circlet sits around donor helmet at measured rider head, not a floating crown.
- h=rig.matrix_world@rig.data.bones['head'].head_local
- head_group=body.vertex_groups['head'].index
- head_points=[body.matrix_world@v.co for v in body.data.vertices if any(g.group==head_group and g.weight>.5 for g in v.groups)]
- h.z=max(p.z for p in head_points)-.12
- rows=[]; n=24
- for z in [h.z+.045,h.z+.095]:
-  rows.append([(h.x+.13*math.cos(i*2*math.pi/n),h.y+.12*math.sin(i*2*math.pi/n),z+( .028 if i%4==0 and z>h.z+.08 else 0)) for i in range(n+1)])
- crown=skin(join([grid('Crown',rows,brass)],'Crown'),'head')
- rows=[]
- for r in range(7):
-  t=r/6; rows.append([(-.02+(j/8-.5)*(.46+.18*t),-.17-.15*t+.024*math.cos(j*math.pi),2.06-.61*t+.012*math.cos(j*math.pi)) for j in range(9)])
- mantle=skin(grid('Mantle',rows,wool),'R_Chest')
- pole=skin(rod('RoyalStandardPole',(-.33,-.22,1.42),(-.33,-.22,3.0),.014,timber),'Saddle')
- flag=skin(grid('RoyalStandard',[[(-.33-j*.075,-.22+.025*math.sin(j*1.1+r),2.91-r*.14) for j in range(7)] for r in range(5)],wool),'Saddle')
- # A brass vertical stripe is a royal distinction without any camp royal marker.
- stripe=skin(grid('RoyalStandardStripe',[[(-.40,-.225,2.90),(-.44,-.225,2.90)],[(-.40,-.225,2.36),(-.44,-.225,2.36)]],brass),'Saddle')
- # Keep explicit attachment names inherited from the donor; no interchangeable equipment compatibility claim.
- additions=[crown,mantle,pole,flag,stripe]
- audits={o.name:qk.audit_game(o,20000,5,armature_required=True) for o in [body]+additions}
- # Donor GLTF seams are not corrupt topology; audit on a welded validation copy below.
- validation=body.copy(); validation.data=body.data.copy(); bpy.context.collection.objects.link(validation)
- validation=join([validation],'KingBodyValidation')
- audits['KingBody']=qk.audit_game(validation,20000,5,armature_required=True)
- bpy.data.objects.remove(validation,do_unlink=True)
- total=sum(a['tris'] for a in audits.values())
- # audits only contain six named meshes (KingBody original entry replaced above).
- assert total<=20000,(total,audits)
- assert all(a['pass'] for n,a in audits.items() if n!='KingBody'),audits
- actions={a.name:a for a in bpy.data.actions}
- idle=actions['STANDBY']; march=actions['MARCH']
- for name in ('OBSERVE','COMMAND','INSPIRE'):
-  a=idle.copy(); a.name=name
-  # Ease an expressive head/chest gesture over the donor's subtle moving hold.
-  for fc in fcurves(a):
-   if 'head' not in fc.data_path and 'R_Chest' not in fc.data_path: continue
-   for k in fc.keyframe_points:
-    share=k.co.x/120
-    if 'rotation_quaternion' in fc.data_path and fc.array_index in (1,2,3):
-     amp={'OBSERVE':.025,'COMMAND':.06,'INSPIRE':.09}[name]
-     k.co.y += amp*math.sin(math.pi*share)**2*math.sin(2*math.pi*share+(.3 if 'R_Chest' in fc.data_path else 0))
-  actions[name]=a
- # COMMAND/INSPIRE keep the lance hand's validated grip; the free hand leads the gesture.
- for name,amplitude in [('COMMAND',.14),('INSPIRE',.28)]:
-  for fc in fcurves(actions[name]):
-   if 'R_UpperArm.L' in fc.data_path and 'rotation_quaternion' in fc.data_path and fc.array_index==1:
-    for k in fc.keyframe_points: k.co.y+=amplitude*math.sin(math.pi*k.co.x/120)**2
- keep=[march,idle,actions['OBSERVE'],actions['COMMAND'],actions['INSPIRE']]
- rig.animation_data.action=None
- for a in keep:
-  t=rig.animation_data.nla_tracks.new(); t.name=a.name
-  s=t.strips.new(a.name,0,a); s.action_frame_start=0; s.action_frame_end=a.frame_range[1]
-  t.mute=True
- # Exporter considers muted NLA tracks when export animation mode is NLA_TRACKS.
- for t in rig.animation_data.nla_tracks: t.mute=False
- bpy.context.scene.frame_set(0)
- REPORT['king']={'audits':audits,'tris':total,'bones':len(rig.data.bones),'stride_m':2.4,'clips':{a.name:float(a.frame_range[1]-a.frame_range[0])/30 for a in keep},'bounds':bounds(body),'attachments':{b:rig.data.bones[b].parent.name if rig.data.bones[b].parent else None for b in ['Lance','Shield','Saddle','head']}}
- bpy.ops.wm.save_as_mainfile(filepath=str(KW/'king.blend'),compress=True)
- export(KING/'king.glb',[rig,body]+additions,True)
- for t in rig.animation_data.nla_tracks: t.mute=True
- for name in ('MARCH','STANDBY','OBSERVE','COMMAND','INSPIRE'):
-  rig.animation_data.action=actions[name]
-  for view,az in ([('side',1.57),('front',3.14)] if name=='MARCH' else [('quarter',.8)]):
-   for f in (list(range(0,16,2)) if name=='MARCH' else [0,30,60,90]):
-    bpy.context.scene.frame_set(f); render(KW/f'{name}_{view}_{f:03}.png',[body],(0,0,1.6),5.2,az)
- rig.animation_data.action=None
-
 def camp():
  reset(); cloth=mat('CampCanvas',(.48,.43,.31)); wood=mat('CampTimber',(.22,.12,.055)); iron=mat('CampIron',(.13,.14,.13),.6); rope=mat('CampRope',(.31,.25,.14)); dark=mat('CampCloth',(.19,.22,.17))
  facilities=[]
@@ -336,8 +244,6 @@ def camp():
  render(CW/'overview.png',facilities,(0,0,1),19,.65)
  render(CW/'overview_side.png',facilities,(0,0,1),19,1.8)
 
-if '--camp-only' not in sys.argv: king()
 camp()
-if 'king' in REPORT: (KW/'build_report.json').write_text(json.dumps(REPORT,indent=2))
 (CW/'build_report.json').write_text(json.dumps(REPORT,indent=2))
 print('P33_REPORT',json.dumps(REPORT))
