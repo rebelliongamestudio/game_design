@@ -23,7 +23,7 @@ older layout.
 | spearman | `assets/3D/units/spearman/` | `spearman/` (`game_export.py` over `infantry_arp/`'s) |
 | axemen (the infantry's body with the hand axe and their own clips) | `assets/3D/units/axemen/`, its maps in `mail_soldier/` | `mail_soldier/`, on the clips and with the gear of `axemen/` |
 | spy (rides as a courier) | `assets/3D/units/spy/spy.glb` | `spy_arp/` |
-| king and field camp | the camp scenes | `king_camp/` |
+| field camp | none: the camps on the map are `tools/map3d/soldier_camp/`'s | `field_camp/` |
 
 Shared by several arms:
 
@@ -32,7 +32,7 @@ Shared by several arms:
 - `archer_arp/`: the post-import scripts the units' `.glb.import` files name, and the transplant of a MARCH from one file to another.
 - `helpers/`: `crisp_atlas.py`, `loop_seam.py`, `shoot_glb.py`, `cloth_mask.py`,
   `bench_pivot_solve.gd`: atlas, loop, photograph and cloth helpers, and a bench; `glb_io.py`: a .glb read and written as its
-  JSON and its binary part; `march_frames.gd` and `pivot_frames.gd`: pictures of an arm's MARCH over striped ground and of its turns; `quadkit.py`: the quad modelling kit and its `audit_game` gate for a game mesh (`king_camp/` builds with it); `march_gait_review.gd` with `data/cavalry_march_phase.json`: a gait review strip for one
+  JSON and its binary part; `march_frames.gd` and `pivot_frames.gd`: pictures of an arm's MARCH over striped ground and of its turns; `quadkit.py`: the quad modelling kit and its `audit_game` gate for a game mesh (`field_camp/` builds with it); `march_gait_review.gd` with `data/cavalry_march_phase.json`: a gait review strip for one
   arm's MARCH against the cavalry contract's measured atlas.
 - `refs/`: the ComfyUI reference sheets (`gen_cavalry_v2.py` holds the graphs and calls;
   `gen_arm_refs.py` and `gen_courier_designs.py` use it).

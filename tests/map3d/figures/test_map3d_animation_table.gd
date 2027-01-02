@@ -27,8 +27,8 @@ func test_every_row_is_a_situation_a_resolver_emits() -> void:
 			assert_gt(row.blend_s, -0.0001, situation + " blends over no negative time")
 
 
-## The figures the map draws: its units, its characters (the king), its signals.
-const MODEL_DIRS := ["res://scenes/models/units", "res://scenes/models/characters", "res://scenes/models/signals"]
+## The figures the map draws: its units, its signals.
+const MODEL_DIRS := ["res://scenes/models/units", "res://scenes/models/signals"]
 
 
 func test_every_action_is_a_clip_a_model_carries_or_a_kind_its_art_lists() -> void:
@@ -42,7 +42,7 @@ func test_every_action_is_a_clip_a_model_carries_or_a_kind_its_art_lists() -> vo
 				player.get_parent().remove_child(player)
 				players.append(player)
 			node.free()
-	assert_gt(players.size(), 5, "the unit, king and signal figures are found")
+	assert_gt(players.size(), 5, "the unit and signal figures are found")
 	var kinds: Dictionary = {}  # every clip kind an arm's art lists (army_art.csv duel column)
 	for model: String in LookTables.all().army_art:
 		for kind: String in LookTables.all().army_art[model].duel:

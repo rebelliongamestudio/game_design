@@ -18,7 +18,7 @@ hoof lock. `game_export.py` here only names this rider's objects and clips.
 | --- | --- | --- |
 | `GALLOP` | `SPY_RUN`, 13 frames, hooves locked on 8 keys a frame | riding |
 | `IDLE` | `SPY_IDLE`, 160 frames | paused, or not yet set out |
-| `WALK` | `SPY_WALK`, 32 frames, stride 1.64 m | by nothing yet |
+| `WALK` | `SPY_WALK`, 32 frames, stride 1.64 m | a town's cart on its way (`scenes/models/units/supply_cart.tscn` has this figure in its shafts) |
 
 After a re-export, copy the printed `march.stride_m` to `stride_m` in `courier_art.csv` and to
 `assets/3D/units/units3d.json`. The loops, the 240 Hz import and the uncompressed mesh are `spy.glb.import`'s; the
